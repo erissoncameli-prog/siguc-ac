@@ -523,6 +523,21 @@ limpa — apagar ~30% de um arquivo histórico é irreversível. A coluna
 `dentro_acre` dela bate 100% com `geo_ponto_no_acre()` (conferido em
 2024: 47.805 × 47.805), e é por ela que a linha do tempo filtra.
 
+## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
+Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,
+mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do mapa do DIMA).
+- Chave própria por cliente no cabeçalho `x-api-key`; o banco guarda só o SHA-256 (`api_externa_clientes`, sem policy;
+  revogar = `ativo=false`). Trilha em `api_externa_acessos`; limite por minuto por cliente. A chave do DIMA nasce no banco
+  do DIMA (`integracao_chaves.siguc_api`) e nunca passou por aqui em claro.
+- Rotas: `/v1/alertas?dias` (DETER, sem queimada, 1–90 dias, com polígono simplificado), `/v1/focos?dias` (FIRMS +
+  BDQueimadas, 1–30), `/v1/resumo-anual`, `/v1/focos-ano?ano` (`vw_focos_linha_tempo`), `POST /v1/focos-poligono`,
+  `/v1/embargos?bbox`, `/v1/asv?bbox&car`, `/v1/coletas` (última coleta de cada fonte).
+- Tudo por `fn_apix_*` (SECURITY DEFINER, EXECUTE só service_role). Recorte pelo Acre = o mesmo do mapa
+  (`geo_ponto_no_acre`, `dentro_acre`). **ASV sai sem CPF/CNPJ, detentor e nome do imóvel; embargo sai sem a descrição.**
+  Campo novo com dado pessoal NÃO entra na API. Regra nova = na função SQL, não na Edge Function.
+- Achado ao criar (28/11/2026): o último alerta DETER gravado é de 19/10/2026 (focos em dia) — conferir `monitorar-alertas`.
+  As 46 ASV não têm polígono (só ponto): `fn_apix_asv` busca pelo ponto e pelo código do CAR (369b).
+
 ## Regra do sistema — linha do tempo do mapa lê o banco, nunca constante
 Migrations 340/340b/340c. O slider do modo "Anos" (`pages/mapa.html`)
 vai até o ano corrente, mas os totais eram constantes no código
