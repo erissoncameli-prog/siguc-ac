@@ -25,4 +25,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy Edge Functions
-        run: supabase functions deploy --project-ref atqtybcsvepdabsvgaly
+        # --yes: a CLI passou a pedir confirmação ("Deploy N Functions?") e o robô não responde; sem isso
+        # todo deploy falhou de 27/10 a 28/11/2026 sem publicar nada.
+        run: supabase functions deploy --project-ref atqtybcsvepdabsvgaly --yes
