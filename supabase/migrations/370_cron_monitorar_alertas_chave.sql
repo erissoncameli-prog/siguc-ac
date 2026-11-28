@@ -23,9 +23,10 @@
 --
 -- 3) API (fn_apix_alertas): "últimos N dias" passa a ser pela data do evento (data_referencia).
 --
--- 4) DADOS ANTIGOS — PENDENTE, decisão do dono (não aplicado):
+-- 4) DADOS ANTIGOS — APLICADO em 28/11/2026 com autorização do dono (2.253 registros: datas reais
+--    de 2018 a 17/11/2026; 341 passaram a degradação). Comando usado:
 --    os DETER já gravados têm data_referencia = dia da coleta e tipo sempre 'desmatamento'.
---    A data e a classe reais estão em raw_data. Para corrigir, colar no SQL Editor:
+--    A data e a classe reais estão em raw_data.
 --
 --    update public.alertas_ambientais a set
 --      data_referencia = (a.raw_data->>'view_date')::date,

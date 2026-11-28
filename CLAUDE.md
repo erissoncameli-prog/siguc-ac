@@ -539,7 +539,7 @@ mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do ma
   dia, e o cron dizia "succeeded"); `buscarDETER` pedia 200 alertas quaisquer do retângulo (gravava antigos, nunca os recentes); a
   data do evento caía na data da coleta (lia `data_imagem`, que não existe: o campo é `view_date`); tipo sempre desmatamento e sem
   polígono. Agora: `uf='AC'` + últimos 45 dias, data = `view_date`, tipo pela `classname`, polígono gravado (o gatilho calcula área e
-  severidade). `ano_deter` é coluna calculada: não gravar. **Pendente:** corrigir data/tipo dos DETER antigos (SQL no arquivo da 370).
+  severidade). `ano_deter` é coluna calculada: não gravar. Data/tipo dos DETER antigos corrigidos pelo `raw_data` (2.253 registros; área e severidade deles seguem aproximadas, sem polígono).
   O deploy automático (`.github/workflows/deploy.yml`) falhava desde 27/10 (a CLI pede confirmação): agora com `--yes`.
   As 46 ASV não têm polígono (só ponto): `fn_apix_asv` busca pelo ponto e pelo código do CAR (369b).
 
