@@ -96,11 +96,16 @@ async function buscarFIRMS(): Promise<any[]> {
 // ── Busca DETER (desmatamento recente) ──────────────────────
 
 async function buscarDETER(): Promise<any[]> {
+  // Antes pedia "200 alertas quaisquer do retângulo" (maxFeatures=200, sem data nem ordem):
+  // cada rodada gravava alertas ANTIGOS ainda não vistos e nunca os recentes (achado em 28/11/2026).
+  // Agora: só o Acre (uf) e só os últimos 45 dias, do mais recente para o mais antigo.
+  const desde = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10)
+  const cql = encodeURIComponent(`uf = 'AC' AND view_date >= '${desde}'`)
   const url = `https://terrabrasilis.dpi.inpe.br/geoserver/deter-amz/ows?` +
-    `service=WFS&version=1.0.0&request=GetFeature` +
-    `&typeName=deter-amz:deter_amz&outputFormat=application/json` +
-    `&BBOX=${ACRE_BBOX},EPSG:4326&maxFeatures=200`
-  const res = await fetch(url, { signal: AbortSignal.timeout(20000) })
+    `service=WFS&version=2.0.0&request=GetFeature` +
+    `&typeNames=deter-amz:deter_amz&outputFormat=application/json` +
+    `&count=2000&sortBy=view_date+D&CQL_FILTER=${cql}`
+  const res = await fetch(url, { signal: AbortSignal.timeout(30000) })
   if (!res.ok) return []
   const json = await res.json()
   return json.features ?? []
@@ -209,6 +214,22 @@ async function processarFIRMS(novos: number, erros: string[]): Promise<number> {
 
 // ── Processar DETER ─────────────────────────────────────────
 
+// DETER → tipo do alerta (classname do INPE). Corte seletivo e cicatriz de queimada
+// são degradação florestal no DETER; "queimada" fica para os focos (FIRMS/BDQueimadas).
+const DETER_TIPO: Record<string, string> = {
+  DESMATAMENTO_CR: 'desmatamento', DESMATAMENTO_VEG: 'desmatamento', MINERACAO: 'desmatamento',
+  DEGRADACAO: 'degradacao', CS_DESORDENADO: 'degradacao', CS_GEOMETRICO: 'degradacao', CICATRIZ_DE_QUEIMADA: 'degradacao',
+}
+
+// GeoJSON (Polygon/MultiPolygon) → WKT de MultiPolygon, para a coluna poligono.
+// O gatilho alertas_resolver_campos calcula a área (ha) e a severidade pelo polígono.
+function wktMultiPolygon(g: any): string | null {
+  const polis = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : null
+  if (!polis?.length) return null
+  const anel = (r: number[][]) => '(' + r.map(c => `${c[0]} ${c[1]}`).join(',') + ')'
+  return 'MULTIPOLYGON(' + polis.map((p: number[][][]) => '(' + p.map(anel).join(',') + ')').join(',') + ')'
+}
+
 async function processarDETER(novos: number, erros: string[]): Promise<number> {
   const feats = await buscarDETER()
   for (const f of feats) {
@@ -220,32 +241,28 @@ async function processarDETER(novos: number, erros: string[]): Promise<number> {
       .eq('fonte_id', fonteId)
     if ((count ?? 0) > 0) continue
 
-    const areaKm2 = parseFloat(props.area_km ?? props.areakm2 ?? '0')
-    const areaHa  = areaKm2 * 100
+    // Ponto = média do contorno externo do 1º polígono (o centro aproximado do alerta)
+    const anel = f.geometry?.type === 'MultiPolygon' ? f.geometry.coordinates?.[0]?.[0] : f.geometry?.coordinates?.[0]
+    if (!anel?.length) continue
+    const lng = anel.reduce((t: number, c: number[]) => t + c[0], 0) / anel.length
+    const lat = anel.reduce((t: number, c: number[]) => t + c[1], 0) / anel.length
 
-    // Centroide aproximado do bbox
-    const coords = f.geometry?.coordinates
-    let lat = -9.5, lng = -70.0
-    if (coords) {
-      // flatten coords para extrair primeiro ponto
-      const flat = coords.flat(5)
-      lng = parseFloat(flat[0]) ?? lng
-      lat = parseFloat(flat[1]) ?? lat
-    }
-
-    if (!noAcre(lat, lng)) continue  // WFS do DETER responde pelo bbox, não pelo estado
+    if (!noAcre(lat, lng)) continue  // pedido já vem filtrado por uf='AC'; segunda camada
 
     const uc = await ucParaPonto(lat, lng)
+    const dia = String(props.view_date ?? '').slice(0, 10)   // data da imagem em que o INPE viu o alerta
     const { error } = await db.from('alertas_ambientais').insert({
       fonte: 'DETER',
-      tipo: 'desmatamento',
-      severidade: severidadeAreaHa(areaHa),
+      tipo: DETER_TIPO[props.classname] ?? 'desmatamento',
+      severidade: 'baixa',                 // o gatilho recalcula pela área do polígono
       uc_id: uc?.id ?? null,
       uc_nome: uc?.nome ?? null,
-      area_ha: areaHa > 0 ? areaHa : null,
       geom: `POINT(${lng} ${lat})`,
+      poligono: wktMultiPolygon(f.geometry),
+      municipio: props.municipality ?? null,
+      ano_deter: dia ? Number(dia.slice(0, 4)) : null,
       fonte_id: fonteId,
-      data_referencia: props.data_imagem?.slice(0, 10) ?? hoje(),
+      data_referencia: dia || hoje(),
       raw_data: props,
     })
     if (error) erros.push(`DETER: ${error.message}`)
