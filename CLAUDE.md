@@ -535,7 +535,12 @@ mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do ma
 - Tudo por `fn_apix_*` (SECURITY DEFINER, EXECUTE só service_role). Recorte pelo Acre = o mesmo do mapa
   (`geo_ponto_no_acre`, `dentro_acre`). **ASV sai sem CPF/CNPJ, detentor e nome do imóvel; embargo sai sem a descrição.**
   Campo novo com dado pessoal NÃO entra na API. Regra nova = na função SQL, não na Edge Function.
-- Achado ao criar (28/11/2026): o último alerta DETER gravado é de 19/10/2026 (focos em dia) — conferir `monitorar-alertas`.
+- **DETER consertado (migration 370, 28/11/2026)**: o job `monitorar-alertas-diario` mandava "Bearer <SERVICE_ROLE_KEY>" (401 todo
+  dia, e o cron dizia "succeeded"); `buscarDETER` pedia 200 alertas quaisquer do retângulo (gravava antigos, nunca os recentes); a
+  data do evento caía na data da coleta (lia `data_imagem`, que não existe: o campo é `view_date`); tipo sempre desmatamento e sem
+  polígono. Agora: `uf='AC'` + últimos 45 dias, data = `view_date`, tipo pela `classname`, polígono gravado (o gatilho calcula área e
+  severidade). `ano_deter` é coluna calculada: não gravar. **Pendente:** corrigir data/tipo dos DETER antigos (SQL no arquivo da 370).
+  O deploy automático (`.github/workflows/deploy.yml`) falhava desde 27/10 (a CLI pede confirmação): agora com `--yes`.
   As 46 ASV não têm polígono (só ponto): `fn_apix_asv` busca pelo ponto e pelo código do CAR (369b).
 
 ## Regra do sistema — linha do tempo do mapa lê o banco, nunca constante
