@@ -19,7 +19,7 @@
 --    uf='AC' e view_date dos últimos 45 dias, do mais recente para o mais antigo. Também:
 --    data_referencia = view_date (antes lia `data_imagem`, que não existe, e caía na data da
 --    coleta), tipo pela classname do INPE, polígono gravado (o gatilho calcula área e
---    severidade), município e ano_deter.
+--    severidade), município (ano_deter é coluna calculada pelo banco).
 --
 -- 3) API (fn_apix_alertas): "últimos N dias" passa a ser pela data do evento (data_referencia).
 --
@@ -29,7 +29,6 @@
 --
 --    update public.alertas_ambientais a set
 --      data_referencia = (a.raw_data->>'view_date')::date,
---      ano_deter = extract(year from (a.raw_data->>'view_date')::date)::smallint,
 --      municipio = coalesce(a.municipio, a.raw_data->>'municipality'),
 --      tipo = (case a.raw_data->>'classname'
 --               when 'DEGRADACAO' then 'degradacao' when 'CS_DESORDENADO' then 'degradacao'

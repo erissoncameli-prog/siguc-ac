@@ -260,7 +260,6 @@ async function processarDETER(novos: number, erros: string[]): Promise<number> {
       geom: `POINT(${lng} ${lat})`,
       poligono: wktMultiPolygon(f.geometry),
       municipio: props.municipality ?? null,
-      ano_deter: dia ? Number(dia.slice(0, 4)) : null,
       fonte_id: fonteId,
       data_referencia: dia || hoje(),
       raw_data: props,
