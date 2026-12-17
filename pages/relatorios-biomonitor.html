@@ -1150,7 +1150,7 @@ body.mapa-em-tela-cheia { overflow:hidden; }
         ${taxaCard('Mortalidade em Berçário',k.taxa_mortalidade_bercario_pct+'—',k.taxa_mortalidade_bercario_pct,'#ef4444','Mortes no berçário / filhotes que entraram')}
       </div>
       <div style="font-size:11px;color:#6B7280;margin-top:-8px;margin-bottom:12px">
-        Período de incubação médio: <strong style="color:#111827">${v(k.incubacao_media_dias,' dias')}</strong>
+        Período de incubação médio: <strong style="color:#111827">${v(k.incubacao_media_dias,' dias')}</strong>${k.incubacao_ignorados > 0 ? ` <span title="Intervalos fora de 20–200 dias entre encontro e nascimento — provável data digitada errada; corrigir o registro">(${k.incubacao_ignorados} eclosão(ões) com data fora do plausível ignorada(s))</span>` : ''}
         &nbsp;·&nbsp; Predação por pessoas: <strong>${v(k.predacao_pessoas)}</strong>
         &nbsp;·&nbsp; Por animais: <strong>${v(k.predacao_animais)}</strong>
       </div>

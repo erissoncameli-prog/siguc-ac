@@ -524,7 +524,7 @@ function acSecTempos(ctx) {
   const corpo = `
     <p class="ac-prosa">A <strong>duração da incubação</strong> depende da temperatura — a faixa típica é de <strong>${ref[0]}–${ref[1]} dias</strong>; mais calor encurta o desenvolvimento e feminiza a coorte. O <strong>tempo em berçário</strong> prolonga a proteção até um tamanho de soltura mais seguro.</p>
     <div class="ac-kpis">
-      ${acKpi(inc.media_dias != null ? `${acNum1(inc.media_dias)} d` : '—', `incubação média observada (N = ${acFmt(nInc)})`, '#1D6FA8', nInc ? AC_SELO.obs : '', nInc ? '' : 'aguardando eclosões')}
+      ${acKpi(inc.media_dias != null ? `${acNum1(inc.media_dias)} d` : '—', `incubação média observada (N = ${acFmt(nInc)}${acN(inc.ignorados) ? `; ${acFmt(inc.ignorados)} ignorada(s) — data fora de 20–200 d` : ''})`, '#1D6FA8', nInc ? AC_SELO.obs : '', nInc ? '' : 'aguardando eclosões')}
       ${acKpi(`${ref[0]}–${ref[1]} d`, 'faixa de referência', '#6B7280', AC_SELO.ref)}
       ${acKpi(desvio != null ? `${desvio > 0 ? '+' : ''}${acNum1(desvio)} d` : '—', 'observado − previsto', desvio != null && Math.abs(desvio) > 5 ? '#B45309' : '#2A9D6F')}
       ${acKpi(berc.media_dias != null ? `${acNum1(berc.media_dias)} d` : '—', `permanência média em berçário (N = ${acFmt(nBerc)})`, '#2A9D6F')}
