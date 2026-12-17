@@ -257,3 +257,23 @@ sem UPDATE em massa por suposição).
   seguir o mesmo padrão (`n.contagem_ovos_metodo`, já disponível na
   view canônica).
 - `pwa/sw.js`: biomonitor v35 → v36.
+
+## Incubação média — só intervalos plausíveis (migration 371, 17/12/2026)
+
+`bio_dados_aba`, `bio_relatorio_completo` e `bio_analise_detalhada` faziam
+`AVG(e.data_nascimento - n.data_encontro)` sem filtro, cada uma com a própria
+cópia. Uma eclosão do ninho PRCG-TR-2026-002 gravada em 21/10/**0026** (ano
+digitado "26") deu −730.419 dias e levou a média da temporada 2026/2027 a
+**−4938** nas três telas (145 outras eclosões entre 31 e 87 dias, média 65).
+
+- **Regra única**: `bio_incubacao_dias_valido(dias)` → o próprio valor se
+  estiver entre 20 e 200 dias, senão NULL. As três funções usam ela.
+- **Ignorados são contados e mostrados**: `incubacao_ignorados` (app e
+  relatório oficial) / `incubacao.ignorados` (Análise Científica; `n`, mínimo,
+  máximo, desvio e série passam a contar só os válidos).
+- **Dado corrigido** na mesma migration (21/10/2026 → 66 dias).
+- **App**: `bioEclosaoConferirData` recusa ano fora de 2000..ano+1 e data
+  futura; fora de 20–200 dias do encontro (ou antes dele) pede confirmação.
+- Conferido em produção como super_admin: antes −4938 nas três; depois 65 dias
+  (Análise: 65,3, N 146), 0 ignorados.
+- Guarda: `tests/biomonitor-incubacao-media.test.js`.

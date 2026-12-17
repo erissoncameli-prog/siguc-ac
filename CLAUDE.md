@@ -3140,6 +3140,17 @@ nunca chegavam ao relatório oficial nem ao PDF por ninho.
   padrão de falha mais comum — ao adicionar algo lá, perguntar
   explicitamente se o relatório oficial e o PDF por ninho também
   precisam.
+- **"Incubação média" (migration 371)**: regra única
+  `bio_incubacao_dias_valido(dias)` — só entra o intervalo encontro→nascimento
+  entre 20 e 200 dias; fora disso é data digitada errada e fica fora da média,
+  contada em `incubacao_ignorados` (`bio_dados_aba`, `kpis` de
+  `bio_relatorio_completo`) / `incubacao.ignorados` (`bio_analise_detalhada`),
+  e a tela DIZ quantos foram ignorados. Nunca `AVG(data_nascimento -
+  data_encontro)` cru: uma eclosão com ano "0026" pôs a média da temporada
+  2026/2027 em -4938 dias (corrigida para 21/10/2026 na mesma migration). O
+  formulário de eclosão do app (`bioEclosaoConferirData`) recusa ano fora de
+  2000..ano+1 e data futura, e pede confirmação fora de 20–200 dias. Guarda:
+  `tests/biomonitor-incubacao-media.test.js`. `pwa/sw.js`: biomonitor 80 → 81.
 - **Nome de campo igual em toda RPC** (`taxa_eclosao_pct`,
   `total_ovos_viaveis` etc.) — nunca um sinônimo novo pro mesmo dado.
 - **Coluna nova numa view existente entra SEMPRE ao final da lista** —

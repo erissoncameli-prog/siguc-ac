@@ -2043,6 +2043,8 @@ async function bioAbrirFormEclosao(ninho) {
   document.getElementById('bio-ecl-ninho-num').textContent  = ninho.numero_ninho
   document.getElementById('bio-ecl-especie').textContent    = bioEspObj(ninho.especie)?.nome ?? ninho.especie
   document.getElementById('bio-ecl-data').value             = new Date().toISOString().slice(0, 10)
+  document.getElementById('bio-ecl-data').max               = new Date().toISOString().slice(0, 10)
+  if (ninho.data_encontro) document.getElementById('bio-ecl-data').min = String(ninho.data_encontro).slice(0, 10)
 
   // Fotos
   BioApp._fotosEcl = []
@@ -2147,6 +2149,27 @@ function bioIniciarContadores() {
   })
 }
 
+// Confere a data de nascimento da eclosão contra a data de encontro do
+// ninho. Pura (testada em tests/biomonitor-incubacao-media.test.js).
+// Mesma faixa de bio_incubacao_dias_valido() no banco: 20 a 200 dias.
+function bioEclosaoConferirData(dataNasc, dataEncontro, hojeISO) {
+  const hoje = hojeISO || new Date().toISOString().slice(0, 10)
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dataNasc || ''))
+  if (!m) return { erro: 'Informe a data de nascimento.' }
+  const ano = +m[1], anoHoje = +hoje.slice(0, 4)
+  if (ano < 2000 || ano > anoHoje + 1) {
+    return { erro: `Ano ${m[1]} não é válido — confira a data de nascimento (dd/mm/aaaa, com o ano completo).` }
+  }
+  if (dataNasc > hoje) return { erro: 'A data de nascimento não pode ser no futuro.' }
+  if (!dataEncontro) return {}
+  const dias = Math.round((Date.parse(dataNasc + 'T12:00:00Z') - Date.parse(String(dataEncontro).slice(0, 10) + 'T12:00:00Z')) / 86400000)
+  if (dias < 0) return { aviso: `A data de nascimento é ${-dias} dia(s) ANTES do encontro do ninho.`, dias }
+  if (dias < 20 || dias > 200) {
+    return { aviso: `São ${dias} dias entre o encontro e o nascimento — fora do esperado (20 a 200). Essa eclosão não entra na incubação média.`, dias }
+  }
+  return { dias }
+}
+
 async function bioSalvarEclosao() {
   const ninho       = BioApp.formNinhoAtualizar
   const data        = document.getElementById('bio-ecl-data').value
@@ -2158,6 +2181,15 @@ async function bioSalvarEclosao() {
   const anomaliaTipos = [...document.querySelectorAll('.bio-anom-opt.sel')].map(o => o.dataset.anom)
 
   if (!data)  { bioToast('Informe a data de nascimento.', 'err'); return }
+
+  // Data impossível (ano digitado pela metade, "0026" em vez de "2026")
+  // derrubava a incubação média dos relatórios para -4938 dias
+  // (migration 371). Ano fora do plausível ou data futura não grava;
+  // fora de 20–200 dias do encontro, pede confirmação — o relatório
+  // ignora o intervalo na média, mas a data pode ser de fato essa.
+  const conf = bioEclosaoConferirData(data, ninho.data_encontro)
+  if (conf.erro) { bioToast(conf.erro, 'err'); return }
+  if (conf.aviso && !confirm(conf.aviso + '\n\nConfirmar assim mesmo?')) return
 
   // Anomalia é subconjunto de vivos — nunca pode superar o total de vivos.
   if (anomalia > vivos) {
@@ -4963,6 +4995,11 @@ async function bioCarregarTelaDados() {
     _bioSetText('bio-kpi-ninhos',    data.grupo_ninhos)
     _bioSetText('bio-kpi-filhotes',  data.filhotes_vivos)
     _bioSetText('bio-kpi-incubacao', data.incubacao_media_dias, ' d')
+    // Intervalos fora de 20–200 dias não entram na média (migration 371).
+    const _incEl = document.getElementById('bio-kpi-incubacao')
+    if (_incEl) _incEl.title = data.incubacao_ignorados > 0
+      ? `${data.incubacao_ignorados} eclosão(ões) com data fora do plausível não entram na média`
+      : ''
     _bioSetText('bio-kpi-anomalia',  data.filhotes_anomalia)
 
     // KPIs — Tab Ninhos ("Eclodidos" = pós-eclosão: eclodido +
