@@ -5,14 +5,19 @@
 
 ## Estado atual — 27/11/2026
 
-- **Última entrega (25/11/2026)**: CAR na UC: inscrições por ano × status e pedido ao IMAC (migration 368, PR #425).
-- **Em andamento**: nada pela metade.
+- **Última entrega (19/12/2026)**: Visual do DIMA — Parte 0: inventário (`docs/visual/inventario.md`) e guarda das 52 telas
+  (`tests/visual-casca.test.js` + `tests/visual/linha-base.json`). Nada mudou na tela.
+- **Em andamento**: migração para o visual do DIMA (plano aprovado em `docs/visual/plano.md`). Próximo: Parte 1.
 - **Pendências e próximos passos por módulo**: seção "Próxima tarefa" no fim do `CLAUDE.md`
   (Diagnóstico Socioeconômico, Recursos Hídricos Fase D, Qualidade da Água).
 - **Antes de criar migration**: rodar `list_migrations` no Supabase; não confiar no número do repositório local.
 - **Próximo passo**: a definir com o usuário.
 
 ## Histórico
+
+### 19/12/2026
+- Plano do visual do DIMA aprovado (decisões no `docs/visual/plano.md`). Parte 0 entregue: inventário + guarda com linha de base.
+  Achado: Netflora abre sem menu lateral (bug antigo, fica para a Onda B).
 
 ### 27/11/2026
 - Criado este arquivo e a seção "Continuidade entre contas e dispositivos" no `CLAUDE.md`.

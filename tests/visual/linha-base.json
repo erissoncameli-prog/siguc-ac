@@ -1,0 +1,522 @@
+{
+  "admin-biomonitor": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 303
+    }
+  },
+  "admin-brigadas": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 236
+    }
+  },
+  "agua-conferencia": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 117
+    }
+  },
+  "agua-laudos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 172
+    }
+  },
+  "agua-mapa": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "agua-pontos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 259
+    }
+  },
+  "agua-relatorios": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "alertas-ambientais": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "analise-cientifica-biomonitor": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "ar-qualidade": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "biomonitor-bercarios": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "biomonitor-equipamentos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 306
+    }
+  },
+  "biomonitor-transferencias": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "biomonitor-validacao": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "brigadas": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 184
+    }
+  },
+  "configuracoes": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 479
+    }
+  },
+  "dashboard": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 80
+    }
+  },
+  "dashboard-executivo": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 229
+    }
+  },
+  "documentos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "equipe": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 148
+    }
+  },
+  "estrutura-organizacional": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 411
+    }
+  },
+  "frota-abastecimentos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 347
+    }
+  },
+  "frota-administrar": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "frota-contratos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 282
+    }
+  },
+  "frota-dashboard": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "frota-desempenho": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 514
+    }
+  },
+  "frota-inspecoes": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 167
+    }
+  },
+  "frota-manutencao": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 147
+    }
+  },
+  "frota-solicitar": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 83
+    }
+  },
+  "frota-tarefas": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "frota-veiculos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 170
+    }
+  },
+  "frota-viagens": {
+    "computador": {
+      "abre": true,
+      "transborda": 248
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 866
+    }
+  },
+  "historico-acessos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 184
+    }
+  },
+  "mapa": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "meus-dados": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 41
+    }
+  },
+  "monitoramento": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 112
+    }
+  },
+  "netflora": {
+    "computador": {
+      "abre": false,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": false,
+      "transborda": 0
+    }
+  },
+  "ocorrencias": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 166
+    }
+  },
+  "painel-fogo-desmatamento": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "painel-gestor": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 103
+    }
+  },
+  "pesquisas": {
+    "computador": {
+      "abre": true,
+      "transborda": 503
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 1121
+    }
+  },
+  "relatorios": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "relatorios-biomonitor": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "relatorios-brigadas": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 304
+    }
+  },
+  "rh-bacias": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "rh-boletim": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "rh-estacoes": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "saude-sistema": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "socio-questionarios": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "unidades": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 235
+    }
+  },
+  "usuarios": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 191
+    }
+  },
+  "validacao-campo": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  }
+}

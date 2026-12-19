@@ -9,3 +9,6 @@ Secrets/
 
 # Dependências — instaladas pelo npm/Vercel, não versionar
 node_modules/
+
+# Fotos das telas do guarda visual (tests/visual-casca.test.js) — só para comparar a olho
+tests/visual/saida/

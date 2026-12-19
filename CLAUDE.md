@@ -140,6 +140,21 @@ só para preservar o uso ANTIGO (faixa do IQA, `aguaIqaFaixasRoscaHTML`
   grande em destaque segue esta regra desde o nascimento: nunca
   Fraunces no valor, DM Sans (`var(--font-sans)`) por padrão.
 
+## Regra do sistema — migração para o visual do DIMA (em andamento, 19/12/2026)
+Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde da marca" como padrão entre as
+6 cores do DIMA, Fraunces só no nome "SIGUC", temas do Frota/Biomonitor aposentados na Onda C, escuro opcional).
+- **Placar**: `docs/visual/inventario.md`, gerado por `node scripts/inventario-visual.js` (CSS e cores fixas dentro
+  do HTML, emojis, JS inline e tema de módulo por tela). Rodar de novo a cada tela convertida e commitar junto.
+- **Guarda**: `tests/visual-casca.test.js` abre as 52 telas de mesa (Supabase falso genérico em
+  `tests/fixtures/supabase-falso.js`, super_admin, banco vazio; Leaflet/Chart.js da cópia em `tests/fixtures/vendor/`)
+  em 1280 e 390 px e compara com `tests/visual/linha-base.json`: tela que abria e parou reprova; tela que passa a
+  rolar MAIS para o lado reprova. Melhorou? `ATUALIZAR_BASE=1` e commitar a base nova. Fotos em
+  `tests/visual/saida/` (fora do git) para comparar antes × depois. Leva ~3 min (servidor: `python3 -m http.server 5500`).
+- Linha de base (19/12): 51 de 52 abrem; **Netflora abre sem menu** (`pages/netflora.html` chama `gerarLayout()` e
+  descarta o resultado — bug antigo, corrigir na Onda B); 29 telas já rolam de lado no celular e Viagens da Frota
+  (248 px) e Pesquisas (503 px) até no computador.
+- Tela nova de mesa entra sozinha no inventário e no teste (qualquer página que chame `gerarLayout('…')`).
+
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
 `.claude/skills/README.md`) contra `css/global.css` e as 45 páginas de
@@ -5456,6 +5471,9 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
   conferida; contrafactual conferido) e bloco 9c do `10_testes.sql`.
 
 ## Próxima tarefa
+**Visual do DIMA no SIGUC** — Parte 0 (guarda e inventário) entregue; próxima é a Parte 1 (base de cores e
+tema: `css/mesa.css` + `js/tema.js`, sem mudar nenhuma tela). Plano em `docs/visual/plano.md`.
+
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor
 visual de questionário, APK do app de campo, visita com vários instrumentos no
