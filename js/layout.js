@@ -25,6 +25,165 @@
   _mountBar();
 })();
 
+// ── Menu lateral: cor, trilho e vidro aplicados ANTES do 1º desenho ──────────
+// Visual do DIMA (Parte 2 de docs/visual/plano.md); estilos em css/global.css.
+// Escolhas só do aparelho: siguc_menu_cor (sem escolha = Verde da marca) e
+// siguc_menu_trilho ('1' = recolhido). Cor nova = tokens em global.css + item aqui.
+const SIGUC_MENU_CORES = [
+  { id: 'verde',    nome: 'Verde da marca (padrão)', amostra: '#2A6139' },
+  { id: 'petroleo', nome: 'Petróleo',                amostra: '#0E3A42' },
+  { id: 'floresta', nome: 'Floresta noturna',        amostra: '#12241B' },
+  { id: 'grafite',  nome: 'Grafite',                 amostra: '#1A1D23' },
+  { id: 'musgo',    nome: 'Musgo',                   amostra: '#33423A' },
+  { id: 'claro',    nome: 'Claro',                   amostra: '#F6F7F5' },
+];
+function sigucMenuCorAtual() { return document.documentElement.getAttribute('data-menu-cor') || 'verde'; }
+function sigucMenuCor(id) {
+  if (!SIGUC_MENU_CORES.some(c => c.id === id)) return;
+  const h = document.documentElement;
+  if (id === 'verde') h.removeAttribute('data-menu-cor'); else h.setAttribute('data-menu-cor', id);
+  try { localStorage.setItem('siguc_menu_cor', id); } catch (e) { /* navegação privada */ }
+  document.querySelectorAll('.sb-cor').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cor === id)));
+}
+
+// App de campo do Frota carrega este arquivo só pelos helpers: nada de menu lá.
+const _SIGUC_SEM_MENU = /\/frota-app\.html$/.test(location.pathname) ||
+  new URLSearchParams(location.search).get('embed') === '1';
+
+;(function () {
+  const h = document.documentElement;
+  let trilho = false, cor = null;
+  try { trilho = localStorage.getItem('siguc_menu_trilho') === '1'; cor = localStorage.getItem('siguc_menu_cor'); } catch (e) {}
+  h.classList.toggle('sb-trilho', trilho);
+  if (cor && cor !== 'verde' && SIGUC_MENU_CORES.some(c => c.id === cor)) h.setAttribute('data-menu-cor', cor);
+  const temBlur = window.CSS && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
+  const fraco = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+                (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+                (window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches) ||
+                (navigator.connection && navigator.connection.saveData);
+  h.classList.toggle('sb-vidro', !!temBlur && !fraco);
+  if (_SIGUC_SEM_MENU) return;
+  h.classList.add('sb-sem-anim');
+
+  // Prévia: o menu da tela anterior (mesma aba, mesma pessoa) desenhado já no 1º quadro,
+  // para a troca de tela não piscar e a aba poder deslizar. O menu de verdade
+  // (gerarLayout) a substitui assim que entra na página.
+  let previa = null;
+  try {
+    const c = JSON.parse(sessionStorage.getItem('siguc_menu_previa') || 'null');
+    if (c && c.html && c.uid && c.uid === _sigucUidSessao() && window.innerWidth > 768) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = c.html;
+      previa = tmp.firstElementChild;
+      if (previa) {
+        previa.id = 'sidebar-previa';
+        previa.setAttribute('aria-hidden', 'true');
+        previa.inert = true;
+        _sigucMarcarAtivo(previa);
+      }
+    }
+  } catch (e) { previa = null; }
+
+  const liberar = () => requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove('sb-sem-anim')));
+  const pronto = () => !!document.getElementById('sidebar');
+  const comBody = fn => {
+    if (document.body) return fn();
+    const mo = new MutationObserver(() => { if (document.body) { mo.disconnect(); fn(); } });
+    mo.observe(h, { childList: true });
+  };
+  comBody(() => {
+    if (previa && !pronto()) document.body.prepend(previa);
+    const mo = new MutationObserver(() => {
+      if (!pronto()) return;
+      mo.disconnect();
+      if (previa) previa.remove();
+      liberar();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    // página que não desenha o menu (erro, redireciona): a prévia não fica parada na tela
+    setTimeout(() => { if (!pronto()) { mo.disconnect(); if (previa) previa.remove(); liberar(); } }, 6000);
+  });
+})();
+
+// id da pessoa na sessão guardada pelo Supabase (sessionStorage — ver js/config.js):
+// só para nunca mostrar a prévia do menu de outra pessoa.
+function _sigucUidSessao() {
+  try {
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (/^sb-.*-auth-token$/.test(k)) return (JSON.parse(sessionStorage.getItem(k)) || {}).user?.id || null;
+    }
+  } catch (e) {}
+  return null;
+}
+
+// marca como ativo o item que aponta para esta página e abre os grupos dele
+function _sigucMarcarAtivo(raiz) {
+  const arq = location.pathname.split('/').pop() || '';
+  const itens = [...raiz.querySelectorAll('a.nav-item[href]')];
+  const alvo = itens.find(a => (a.getAttribute('href') || '').split('?')[0].split('/').pop() === arq);
+  if (!alvo) return;
+  itens.forEach(a => a.classList.remove('ativo'));
+  alvo.classList.add('ativo');
+  for (let g = alvo.closest('.nav-grupo'); g; g = g.parentElement && g.parentElement.closest('.nav-grupo')) g.classList.add('aberto');
+}
+
+function _sigucGuardarMenu() {
+  try {
+    const sb = document.getElementById('sidebar'); const uid = _sigucUidSessao();
+    if (!sb || !uid) return;
+    sessionStorage.setItem('siguc_menu_previa', JSON.stringify({ uid, html: sb.outerHTML }));
+  } catch (e) {}
+}
+if (!_SIGUC_SEM_MENU) window.addEventListener('pagehide', _sigucGuardarMenu);
+
+function alternarMenuTrilho() {
+  const h = document.documentElement;
+  const on = !h.classList.contains('sb-trilho');
+  h.classList.toggle('sb-trilho', on);
+  try { localStorage.setItem('siguc_menu_trilho', on ? '1' : '0'); } catch (e) {}
+  const rot = on ? 'Expandir o menu' : 'Recolher o menu';
+  const b = document.getElementById('sb-recolher');
+  if (b) { b.setAttribute('aria-label', rot); b.title = rot; b.setAttribute('aria-pressed', String(on)); }
+  const m = document.querySelector('.tb-menu-recolher span');
+  if (m) m.textContent = on ? 'Expandir o menu lateral' : 'Recolher o menu lateral';
+}
+
+// ── Menu da conta (foto no topo) ─────────────────────────────────
+function sigucContaAberta() { const m = document.getElementById('tb-menu'); return !!m && !m.hidden; }
+function sigucContaFechar(devolverFoco) {
+  const m = document.getElementById('tb-menu'); const b = document.getElementById('sidebar-avatar');
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  if (b) { b.setAttribute('aria-expanded', 'false'); if (devolverFoco) b.focus(); }
+}
+function sigucContaAlternar() {
+  const m = document.getElementById('tb-menu'); const b = document.getElementById('sidebar-avatar');
+  if (!m) return;
+  if (!m.hidden) { sigucContaFechar(true); return; }
+  m.hidden = false;
+  if (b) b.setAttribute('aria-expanded', 'true');
+  const primeiro = m.querySelector('.tb-menu-item');
+  if (primeiro) primeiro.focus();
+}
+document.addEventListener('click', ev => {
+  if (!sigucContaAberta()) return;
+  if (ev.target.closest && ev.target.closest('.tb-conta-wrap')) return;
+  sigucContaFechar(false);
+});
+document.addEventListener('keydown', ev => {
+  if (!sigucContaAberta()) return;
+  if (ev.key === 'Escape') { ev.preventDefault(); sigucContaFechar(true); return; }
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {   // setas andam entre os itens do menu
+    const itens = [...document.querySelectorAll('#tb-menu .tb-menu-item, #tb-menu .sb-cor')].filter(el => el.offsetParent);
+    const i = itens.indexOf(document.activeElement);
+    if (!itens.length) return;
+    ev.preventDefault();
+    const j = ev.key === 'ArrowDown' ? (i + 1) % itens.length : (i - 1 + itens.length) % itens.length;
+    itens[j].focus();
+  }
+});
+
 function _sigucBarCompleta() {
   const bar = window._sigucBar || document.getElementById('siguc-progress-bar');
   if (!bar || bar._concluida) return;
@@ -342,7 +501,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     .map(item => {
       const ativo   = paginaAtiva === item.id ? ' ativo' : '';
       const target  = item.target ? ` target="${item.target}" rel="noopener"` : '';
-      return `<a href="${item.href}"${target} class="nav-item${ativo}">${renderPill(item.id, 26)}<span>${item.label}</span></a>`;
+      return `<a href="${item.href}"${target} class="nav-item${ativo}" title="${esc(item.label)}">${renderPill(item.id, 26)}<span>${item.label}</span></a>`;
     }).join('');
 
   // Subgrupo: mesmo acordeão do grupo, um nível abaixo (mesma classe
@@ -355,7 +514,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     if (!itensHtml) return '';
     const aberto = sub.id === subgrupoAtivoId ? true : !!estadoGrupos[sub.id];
     return `<div class="nav-grupo nav-subgrupo${aberto ? ' aberto' : ''}" data-grupo="${sub.id}">
-      <button type="button" class="nav-section-toggle" onclick="toggleNavGrupo('${sub.id}')" aria-expanded="${aberto}">
+      <button type="button" class="nav-section-toggle" onclick="toggleNavGrupo('${sub.id}')" aria-expanded="${aberto}" title="${esc(sub.label)}" aria-label="${esc(sub.label)}">
         <span class="nav-section">${sub.label}</span>
         <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
@@ -380,7 +539,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
 
     const aberto = grupo.id === grupoAtivoId ? true : !!estadoGrupos[grupo.id];
     return `${prefixo}<div class="nav-grupo${aberto ? ' aberto' : ''}" data-grupo="${grupo.id}">
-      <button type="button" class="nav-section-toggle" onclick="toggleNavGrupo('${grupo.id}')" aria-expanded="${aberto}">
+      <button type="button" class="nav-section-toggle" onclick="toggleNavGrupo('${grupo.id}')" aria-expanded="${aberto}" title="${esc(grupo.label)}" aria-label="${esc(grupo.label)}">
         <span class="nav-section">${grupo.label}</span>
         <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
@@ -392,29 +551,30 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   const perfilDisplay = t(`perfis.${u?.perfil}`) || u?.perfil || '';
   const avatarInicial = iniciais(nomeDisplay);
 
+  const corAtual = sigucMenuCorAtual();
+  const trilho = document.documentElement.classList.contains('sb-trilho');
+  const rotRecolher = trilho ? 'Expandir o menu' : 'Recolher o menu';
+  const ICM = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  // Seletor Claro | Escuro só nas telas que já entraram no design system (body.mesa,
+  // css/mesa.css + js/tema.js no <head>); nas demais o tema não teria efeito.
+  const seletorTema = (document.body && document.body.classList.contains('mesa') && window.SigucTema)
+    ? SigucTema.seletorHTML() : '';
+
   return `
 <div class="app-layout">
   <div class="sidebar-overlay" onclick="fecharSidebarMobile()"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-      <div class="sidebar-brand-logo-wrap">
-        <div style="text-align:center">
-          <div style="font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:700;color:#1F4E2C;letter-spacing:-.02em">SIGUC</div>
-          <div style="font-size:9px;color:#6B7280;letter-spacing:.08em;text-transform:uppercase;margin-top:1px">Gestão de UCs · SEMA/AC</div>
-        </div>
-      </div>
+      <div class="sidebar-brand-logo">SIGUC</div>
+      <div class="sidebar-brand-sub">Gestão de UCs · SEMA/AC</div>
+      <button type="button" class="sb-recolher" id="sb-recolher" onclick="alternarMenuTrilho()"
+              aria-label="${rotRecolher}" title="${rotRecolher}" aria-pressed="${trilho}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
     </div>
-    <button type="button" class="sidebar-user" onclick="abrirPerfil()" aria-haspopup="dialog" title="Meu perfil">
-      <div class="sidebar-avatar" id="sidebar-avatar">${avatarInicial}</div>
-      <div class="sidebar-user-info">
-        <div class="sidebar-user-nome" id="sidebar-nome">${esc(nomeDisplay)}</div>
-        <div class="sidebar-user-perfil" id="sidebar-perfil">${esc(perfilDisplay)}</div>
-      </div>
-      <svg class="sidebar-user-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
     <nav class="sidebar-nav" id="sidebar-nav">${navHtml}</nav>
     <div class="sidebar-footer">
-      <button class="btn-sair" onclick="fazerLogout()">
+      <button class="btn-sair" onclick="fazerLogout()" title="Sair" aria-label="Sair">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Sair
       </button>
@@ -422,23 +582,58 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   </aside>
   <div class="main-content">
     <header class="topbar">
-      <button class="mobile-menu-btn" onclick="toggleSidebarMobile()">
+      <button class="mobile-menu-btn" onclick="toggleSidebarMobile()" aria-label="Abrir o menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
-      <div style="flex:1">
+      <div class="topbar-tit">
         <div class="topbar-breadcrumb"><span>SIGUC-AC</span><span>›</span><span>${esc(tituloPagina)}</span></div>
         <div class="topbar-title">${esc(tituloPagina)}</div>
       </div>
-      <!-- Entrada única dos guias de introdução (js/guia-app.js). Nasce
-           ESCONDIDA e só aparece na página que declarou um catálogo
-           (guiaDefinir a revela) — assim as 45 páginas de mesa ganham o
-           ponto de entrada sem que nenhuma sem conteúdo mostre um botão
-           que não faz nada. -->
-      <button class="topbar-guia" id="topbar-guia" hidden type="button"
-              aria-label="Ajuda e treinamento" title="Ajuda e treinamento">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span>Ajuda</span>
-      </button>
+      <div class="topbar-dir">
+        <!-- Entrada única dos guias de introdução (js/guia-app.js). Nasce
+             ESCONDIDA e só aparece na página que declarou um catálogo
+             (guiaDefinir a revela) — assim as telas de mesa ganham o
+             ponto de entrada sem que nenhuma sem conteúdo mostre um botão
+             que não faz nada. -->
+        <button class="topbar-guia" id="topbar-guia" hidden type="button"
+                aria-label="Ajuda e treinamento" title="Ajuda e treinamento">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Ajuda</span>
+        </button>
+        ${seletorTema}
+        <div class="tb-conta-wrap">
+          <!-- id sidebar-avatar/sidebar-nome mantidos: js/perfil.js pinta a foto e o nome por eles -->
+          <button type="button" class="tb-avatar" id="sidebar-avatar" onclick="sigucContaAlternar()"
+                  aria-haspopup="menu" aria-expanded="false" aria-controls="tb-menu"
+                  title="${esc(nomeDisplay)}" aria-label="Menu da conta: ${esc(nomeDisplay)}">${esc(avatarInicial)}</button>
+          <div class="tb-menu" id="tb-menu" role="menu" aria-label="Conta" hidden>
+            <div class="tb-menu-topo">
+              <div class="tb-menu-nome" id="sidebar-nome">${esc(nomeDisplay)}</div>
+              <div class="tb-menu-sub">${esc(u?.email || '')}</div>
+              <span class="tb-menu-selo" id="sidebar-perfil">${esc(perfilDisplay)}</span>
+            </div>
+            <div class="tb-menu-lista">
+              <button type="button" role="menuitem" class="tb-menu-item" onclick="sigucContaFechar(false);typeof abrirPerfil==='function'&&abrirPerfil()">
+                ${ICM('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')}Meu perfil
+              </button>
+              <div class="tb-menu-rot" id="tb-cor-rot">${ICM('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>')}Cor do menu lateral</div>
+              <div class="sb-cores" role="group" aria-labelledby="tb-cor-rot">
+                ${SIGUC_MENU_CORES.map(c => `<button type="button" class="sb-cor" data-cor="${c.id}" title="${c.nome}" aria-label="${c.nome}"
+                  aria-pressed="${corAtual === c.id}" style="background:${c.amostra}" onclick="sigucMenuCor('${c.id}')"></button>`).join('')}
+              </div>
+              <button type="button" role="menuitem" class="tb-menu-item tb-menu-recolher" onclick="sigucContaFechar(false);alternarMenuTrilho()">
+                ${ICM('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>')}<span>${trilho ? 'Expandir o menu lateral' : 'Recolher o menu lateral'}</span>
+              </button>
+            </div>
+            <div class="tb-menu-sep"></div>
+            <div class="tb-menu-lista">
+              <button type="button" role="menuitem" class="tb-menu-item" onclick="fazerLogout()">
+                ${ICM('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>')}Sair
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </header>
     <div class="page-body">`;
 }
@@ -449,12 +644,22 @@ function carregarLogosSidebar() {
   // privado, precisa ser assinada). perfil.js é carregado por
   // carregarUsuario() e pode ainda não ter chegado — o guard cobre.
   if (typeof perfilAtualizarAvatarSidebar === 'function') perfilAtualizarAvatarSidebar();
+  // 1ª visita a uma tela já convertida (body.mesa): pergunta Claro ou Escuro (js/tema.js)
+  if (document.body.classList.contains('mesa') && window.SigucTema && !SigucTema.escolhido()) {
+    setTimeout(() => SigucTema.perguntar(), 500);
+  }
+  // Navegador com troca de tela animada entre páginas (View Transitions, css/global.css):
+  // o link segue direto e o menu fica parado enquanto a aba desliza. Sem ela, o conteúdo
+  // esmaece antes de sair (como sempre foi).
+  const transicao = !!(window.CSS && CSS.supports && CSS.supports('view-transition-name: a') && 'onpagereveal' in window);
   document.querySelectorAll('a.nav-item[href]').forEach(link => {
     if (link._sigucNav) return;
     link._sigucNav = true;
     link.addEventListener('click', function(e) {
       const href = this.getAttribute('href');
       if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+      if (this.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (transicao) { fecharSidebarMobile(); return; }
       e.preventDefault();
       fecharSidebarMobile();
       document.body.classList.add('siguc-saindo');

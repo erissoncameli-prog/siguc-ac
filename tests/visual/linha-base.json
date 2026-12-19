@@ -6,7 +6,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 303
+      "transborda": 291
     }
   },
   "admin-brigadas": {
@@ -16,7 +16,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 236
+      "transborda": 223
     }
   },
   "agua-conferencia": {
@@ -26,7 +26,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 117
+      "transborda": 0
     }
   },
   "agua-laudos": {
@@ -36,7 +36,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 172
+      "transborda": 0
     }
   },
   "agua-mapa": {
@@ -56,7 +56,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 259
+      "transborda": 246
     }
   },
   "agua-relatorios": {
@@ -116,7 +116,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 306
+      "transborda": 0
     }
   },
   "biomonitor-transferencias": {
@@ -146,7 +146,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 184
+      "transborda": 46
     }
   },
   "configuracoes": {
@@ -156,7 +156,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 479
+      "transborda": 0
     }
   },
   "dashboard": {
@@ -166,7 +166,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 80
+      "transborda": 68
     }
   },
   "dashboard-executivo": {
@@ -176,7 +176,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 229
+      "transborda": 0
     }
   },
   "documentos": {
@@ -196,7 +196,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 148
+      "transborda": 0
     }
   },
   "estrutura-organizacional": {
@@ -206,7 +206,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 411
+      "transborda": 399
     }
   },
   "frota-abastecimentos": {
@@ -216,7 +216,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 347
+      "transborda": 0
     }
   },
   "frota-administrar": {
@@ -236,7 +236,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 282
+      "transborda": 0
     }
   },
   "frota-dashboard": {
@@ -256,7 +256,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 514
+      "transborda": 0
     }
   },
   "frota-inspecoes": {
@@ -266,7 +266,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 167
+      "transborda": 0
     }
   },
   "frota-manutencao": {
@@ -276,7 +276,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 147
+      "transborda": 0
     }
   },
   "frota-solicitar": {
@@ -286,7 +286,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 83
+      "transborda": 0
     }
   },
   "frota-tarefas": {
@@ -306,17 +306,17 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 170
+      "transborda": 0
     }
   },
   "frota-viagens": {
     "computador": {
       "abre": true,
-      "transborda": 248
+      "transborda": 0
     },
     "celular": {
       "abre": true,
-      "transborda": 866
+      "transborda": 0
     }
   },
   "historico-acessos": {
@@ -326,7 +326,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 184
+      "transborda": 153
     }
   },
   "mapa": {
@@ -346,7 +346,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 41
+      "transborda": 2
     }
   },
   "monitoramento": {
@@ -356,7 +356,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 112
+      "transborda": 0
     }
   },
   "netflora": {
@@ -376,7 +376,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 166
+      "transborda": 0
     }
   },
   "painel-fogo-desmatamento": {
@@ -396,17 +396,17 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 103
+      "transborda": 64
     }
   },
   "pesquisas": {
     "computador": {
       "abre": true,
-      "transborda": 503
+      "transborda": 0
     },
     "celular": {
       "abre": true,
-      "transborda": 1121
+      "transborda": 0
     }
   },
   "relatorios": {
@@ -436,7 +436,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 304
+      "transborda": 22
     }
   },
   "rh-bacias": {
@@ -496,7 +496,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 235
+      "transborda": 0
     }
   },
   "usuarios": {
@@ -506,7 +506,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 191
+      "transborda": 0
     }
   },
   "validacao-campo": {

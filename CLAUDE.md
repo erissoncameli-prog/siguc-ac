@@ -151,8 +151,10 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   rolar MAIS para o lado reprova. Melhorou? `ATUALIZAR_BASE=1` e commitar a base nova. Fotos em
   `tests/visual/saida/` (fora do git) para comparar antes × depois. Leva ~3 min (servidor: `python3 -m http.server 5500`).
 - Linha de base (19/12): 51 de 52 abrem; **Netflora abre sem menu** (`pages/netflora.html` chama `gerarLayout()` e
-  descarta o resultado — bug antigo, corrigir na Onda B); 29 telas já rolam de lado no celular e Viagens da Frota
-  (248 px) e Pesquisas (503 px) até no computador.
+  descarta o resultado — bug antigo, corrigir na Onda B); 29 telas rolavam de lado no celular e Viagens da Frota
+  (248 px) e Pesquisas (503 px) até no computador. Depois da Parte 2 (`min-width: 0` na área de conteúdo): 9 no celular,
+  0 no computador. Efeito colateral visto e corrigido: faixa que antes empurrava a página pode passar a ESPREMER
+  (etapas de Pesquisas sobrepostas) — item de faixa rolável leva `flex-shrink: 0`.
 - Tela nova de mesa entra sozinha no inventário e no teste (qualquer página que chame `gerarLayout('…')`).
 - **Parte 1 (19/12) — base de cores e tema, ainda sem tela usando**: `css/mesa.css` (tokens claro/escuro do DIMA,
   valendo SÓ sob `body.mesa`; redefine no escopo os nomes do `global.css`, então `.card/.btn/.form-control`, tabelas,
@@ -166,6 +168,25 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   2,94:1 no branco). Guarda: `tests/mesa-tema.test.js` (11, harness `tests/fixtures/mesa-harness.html`): contraste
   AA medido no navegador nos dois temas, nada muda fora de `body.mesa`, menu fora do escopo, seletor e outras abas,
   pergunta da 1ª visita (`SigucTema.perguntar`, só em `body.mesa`).
+- **Parte 2 (19/12) — menu de vidro e topo, vale nas 52 telas**: estilos do menu **em `css/global.css`** (carrega antes
+  de pintar; `css/sidebar.css` ficou só com a barra de progresso e a entrada da página). 6 cores
+  (`SIGUC_MENU_CORES` em `js/layout.js`, `localStorage siguc_menu_cor`; **padrão = Verde da marca, sem atributo**;
+  as outras em `html[data-menu-cor]`), cada uma com o par claro/escuro de `--acao-*` (cor de destaque que `css/mesa.css`
+  lê). Item ativo = aba na cor do fundo da página (`--sb-aba`; `body.mesa` = `#F3F5F3`/`#0B120E`), curvas por
+  pseudo-elemento — só o corpo ABERTO do grupo que tem o ativo deixa de cortar (`:has`). Trilho de 72 px
+  (`alternarMenuTrilho`, `siguc_menu_trilho`, só ≥ 769 px): rótulos somem e ficam no `title`; **o acordeão continua** —
+  o cabeçalho do grupo vira só a seta, com o nome em `title`/`aria-label`. Cor e trilho são aplicados por `layout.js`
+  no `<head>`, antes do 1º desenho (`html.sb-sem-anim` até o menu entrar). **Prévia do menu**: ao sair da tela o menu é
+  guardado (`sessionStorage siguc_menu_previa`, com o id da pessoa lido da sessão do supabase-js em sessionStorage) e
+  desenhado já no 1º quadro da tela seguinte; troca de tela com View Transitions (`@view-transition`, nomes
+  `siguc-menu`/`siguc-aba`) — com ela o link segue direto, sem o esmaecimento de 160 ms. `_SIGUC_SEM_MENU` desliga
+  prévia e animação no `frota-app.html` (carrega `layout.js` só pelos helpers) e no `?embed=1`.
+  **Bloco do nome saiu do menu**: a conta é a foto no topo (`#sidebar-avatar.tb-avatar`, ids mantidos porque
+  `js/perfil.js` pinta foto e nome por eles) com menu (`#tb-menu`: Meu perfil, cor do menu, recolher, Sair; Esc fecha e
+  devolve o foco, setas andam, clique fora fecha). Lado direito do topo = `.topbar-dir` (Ajuda, seletor de tema SÓ em
+  `body.mesa` com `SigucTema`, conta). `.main-content` ganhou `min-width: 0` (sem ele a página inteira rola de lado).
+  "SIGUC" em Fraunces é o único texto da mesa nessa fonte. Guarda: `tests/menu-vidro.test.js` (10) +
+  `tests/perfil-modal.test.js` (abre o perfil pelo menu da conta).
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -177,7 +198,7 @@ estimada. O que virou regra permanente:
   `css/global.css` tem um fallback `a/button/summary/[tabindex]/input/
   select/textarea:focus-visible` — controle novo nasce com anel visível
   sem ninguém precisar lembrar. As regras específicas (`.btn`,
-  `.sidebar-user`, `.form-control`) têm especificidade maior e vencem.
+  `.form-control`) têm especificidade maior e vencem.
   Na sidebar o anel é `--ouro-claro`: o verde some no fundo
   `--floresta`. **Sempre `:focus-visible`, nunca `:focus`** — clique de
   mouse não pode pintar anel. Motivo de existir: havia 43 regras
@@ -5483,8 +5504,8 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
   conferida; contrafactual conferido) e bloco 9c do `10_testes.sql`.
 
 ## Próxima tarefa
-**Visual do DIMA no SIGUC** — Partes 0 (guarda e inventário) e 1 (`css/mesa.css` + `js/tema.js`) entregues; próxima
-é a Parte 2 (menu de vidro, cores do menu, cor de destaque e barra de cima — muda as 52 telas juntas). Plano em `docs/visual/plano.md`.
+**Visual do DIMA no SIGUC** — Partes 0, 1 e 2 entregues (guarda, base de cores/tema, menu de vidro e topo); próxima
+é a Parte 3 (componentes comuns: janelas com pilha, confirmação em janela, abas segmentadas, números do topo). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor

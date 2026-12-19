@@ -23,7 +23,9 @@
 /* ── pipeline de etapas ── */
 .pipeline { display:flex; gap:0; margin:4px 0; overflow-x:auto; padding-bottom:4px; }
 .pipe-step {
-  flex:1; min-width:80px; text-align:center; padding:6px 4px;
+  /* flex-grow só: com shrink a etapa encolhia abaixo do texto (nowrap) e os nomes se
+     sobrepunham — a faixa .pipeline já rola de lado (overflow-x:auto). */
+  flex:1 0 auto; min-width:80px; text-align:center; padding:6px 8px;
   font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
   color:#9CA3AF; border-bottom:3px solid #E5E7EB; cursor:pointer; transition:all .15s;
   white-space:nowrap;

@@ -84,57 +84,119 @@ body { font-family: var(--font-sans); background: var(--cinza-50); color: var(--
 
 .app-layout { display: flex; min-height: 100vh; }
 
+/* ══ Menu lateral de vidro (visual do DIMA, Parte 2 do plano docs/visual/plano.md) ══════════
+   - Cor do menu escolhida pela pessoa, no <html> (js/layout.js, localStorage siguc_menu_cor,
+     aplicada ANTES do 1º desenho). Sem escolha = "Verde da marca" (decisão de 19/12/2026).
+     Cor nova = um bloco de --menu-* e um par claro/escuro de --acao-* abaixo + item em SIGUC_MENU_CORES.
+   - Cor de destaque (--acao-*) = acompanha a cor do menu. css/mesa.css (--pri-*) lê daqui:
+     botões, abas, links e foco das telas convertidas seguem a cor escolhida. 700 = botão;
+     900 = botão ao passar o mouse; 600 = link/destaque; 400 = destaque claro; 100/50 = fundo tingido.
+   - O desfoque (vidro) só liga em html.sb-vidro (aparelho que aguenta); sem ele, a mesma cor sólida.
+   - Item ativo = aba na cor do fundo da página, colada na borda direita (curvas por pseudo-elementos).
+   - html.sb-trilho = menu recolhido (72 px, só ícones; computador). O acordeão de grupos continua:
+     o cabeçalho do grupo vira um botão de seta com o nome no title.
+   - Troca de tela: View Transitions (@view-transition abaixo) com a prévia do menu (layout.js);
+     o menu fica parado e só a aba desliza. */
+:root {
+  --menu-bg: #2A6139; --menu-bg-2: #163A21; --menu-tx: #FFFFFF; --menu-linha: rgba(255,255,255,.35);
+  --acao-900: #123A26; --acao-700: #1D5A3C; --acao-600: #24704A; --acao-400: #52B788; --acao-100: #E3F1E8; --acao-50: #F1F8F3;
+}
+html[data-tema="escuro"] {
+  --acao-900: #123A26; --acao-700: #25774E; --acao-600: #58B584; --acao-400: #7CCBA0; --acao-100: rgba(88,181,132,.16); --acao-50: rgba(88,181,132,.09);
+}
+html[data-menu-cor="petroleo"] { --menu-bg: #0E3A42; --menu-bg-2: #0A2E35;
+  --acao-900: #0A2E35; --acao-700: #0E3A42; --acao-600: #155A66; --acao-400: #4FA3B0; --acao-100: #E0EFF1; --acao-50: #F0F7F8; }
+html[data-menu-cor="petroleo"][data-tema="escuro"] {
+  --acao-900: #0E3A42; --acao-700: #23727F; --acao-600: #5DB6C3; --acao-400: #86CBD5; --acao-100: rgba(93,182,195,.16); --acao-50: rgba(93,182,195,.09); }
+html[data-menu-cor="floresta"] { --menu-bg: #12241B; --menu-bg-2: #0C1A13;
+  --acao-900: #0C1A13; --acao-700: #1C3A2B; --acao-600: #2A5A42; --acao-400: #5E9C7C; --acao-100: #E4EEE8; --acao-50: #F2F7F4; }
+html[data-menu-cor="floresta"][data-tema="escuro"] {
+  --acao-900: #12241B; --acao-700: #2F6B4C; --acao-600: #6DB592; --acao-400: #93CBAE; --acao-100: rgba(109,181,146,.16); --acao-50: rgba(109,181,146,.09); }
+html[data-menu-cor="grafite"] { --menu-bg: #1A1D23; --menu-bg-2: #131519;
+  --acao-900: #131519; --acao-700: #2A2E36; --acao-600: #454B57; --acao-400: #8A919E; --acao-100: #E9EBEE; --acao-50: #F4F5F7; }
+html[data-menu-cor="grafite"][data-tema="escuro"] {
+  --acao-900: #1A1D23; --acao-700: #4A505C; --acao-600: #A9B0BC; --acao-400: #C3C8D1; --acao-100: rgba(169,176,188,.16); --acao-50: rgba(169,176,188,.09); }
+html[data-menu-cor="musgo"] { --menu-bg: #33423A; --menu-bg-2: #28342D;
+  --acao-900: #28342D; --acao-700: #3F5247; --acao-600: #56705F; --acao-400: #8FA898; --acao-100: #E8EEEA; --acao-50: #F3F7F4; }
+html[data-menu-cor="musgo"][data-tema="escuro"] {
+  --acao-900: #33423A; --acao-700: #5A6F62; --acao-600: #9DB8A7; --acao-400: #BCD0C3; --acao-100: rgba(157,184,167,.16); --acao-50: rgba(157,184,167,.09); }
+html[data-menu-cor="claro"] { --menu-bg: #F6F7F5; --menu-bg-2: #EDF0EC; --menu-tx: #1F2A24; --menu-linha: rgba(16,40,24,.16); }
+
 .sidebar {
+  /* tokens do menu; os blocos html[data-menu-cor] trocam a família inteira */
+  --sb-bg: var(--menu-bg); --sb-bg-2: var(--menu-bg-2);
+  --sb-borda: rgba(255,255,255,.14); --sb-hover: rgba(255,255,255,.10);
+  --sb-tx: #FFFFFF; --sb-tx-2: #F3F8F4; --sb-tx-3: rgba(240,247,242,.74);
+  --sb-forte: #FFFFFF; --sb-ouro: var(--ouro-claro, #F4D35E);   /* dourado da marca SIGUC */
+  --sb-aba: var(--cinza-50, #F9FAFB);  /* = fundo da página; body.mesa troca */
+  --sb-aba-tx: var(--acao-700);
   width: var(--sidebar-w);
-  background: linear-gradient(175deg, #2a7a50 0%, #1F4E2C 40%, #143520 75%, #0a1f12 100%);
+  background: linear-gradient(180deg, var(--sb-bg) 0%, var(--sb-bg-2) 100%);
   display: flex; flex-direction: column;
   position: fixed; top: 0; left: 0; bottom: 0;
   z-index: 100; overflow-y: hidden; overflow-x: hidden;
-  box-shadow: 4px 0 20px rgba(0,0,0,.2);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.06);
+  color: var(--sb-tx);
+  view-transition-name: siguc-menu;
+  transition: width .3s cubic-bezier(.2,.8,.2,1);
 }
-.sidebar::before {
-  content: ''; position: absolute; top: -60px; right: -50px;
-  width: 180px; height: 180px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(212,160,23,.1) 0%, transparent 70%);
-  pointer-events: none;
+html[data-menu-cor="petroleo"] .sidebar { --sb-borda: rgba(255,255,255,.12); --sb-hover: rgba(255,255,255,.09); --sb-tx-2: #EEF5F6; --sb-tx-3: rgba(226,238,240,.78); }
+html[data-menu-cor="floresta"] .sidebar { --sb-tx-2: #EDF4EF; --sb-tx-3: rgba(214,228,219,.76); }
+html[data-menu-cor="grafite"] .sidebar { --sb-borda: rgba(255,255,255,.10); --sb-hover: rgba(255,255,255,.07); --sb-tx-2: #F1F2F5; --sb-tx-3: rgba(222,225,231,.74); }
+html[data-menu-cor="musgo"] .sidebar { --sb-tx-2: #F2F6F3; --sb-tx-3: rgba(228,235,230,.80); }
+html[data-menu-cor="claro"] .sidebar {
+  --sb-borda: rgba(16,40,24,.10); --sb-hover: rgba(16,40,24,.06);
+  --sb-tx: #16201A; --sb-tx-2: #16201A; --sb-tx-3: #4F5B53;
+  --sb-forte: #13261A; --sb-aba-tx: #FFFFFF; --sb-ouro: #8A6408;
+  box-shadow: inset -1px 0 0 rgba(16,40,24,.10);
 }
+html.sb-vidro .sidebar {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--sb-bg) 88%, transparent) 0%,
+    color-mix(in srgb, var(--sb-bg-2) 92%, transparent) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+/* a aba do item ativo tem a cor do fundo de cada tela */
+body.mesa .sidebar { --sb-aba: #F3F5F3; }
+html[data-tema="escuro"] body.mesa .sidebar { --sb-aba: #0B120E; --sb-aba-tx: var(--acao-600); }
 
-.sidebar-brand { padding: 16px 14px 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
-.sidebar-brand-logo-wrap {
-  background: #ffffff; border-radius: 10px; padding: 14px 20px;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 20px rgba(0,0,0,.35); margin-bottom: 8px; width: 100%;
-}
+.sidebar-brand { padding: 18px 16px 12px; position: relative; text-align: center; }
+/* "SIGUC" é o ÚNICO lugar da mesa em Fraunces (decisão de 19/12/2026) */
+.sidebar-brand-logo { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--sb-forte); letter-spacing: -.02em; line-height: 1.1; }
+.sidebar-brand-sub { font-size: 9px; color: var(--sb-tx-3); letter-spacing: .08em; text-transform: uppercase; margin-top: 3px; text-align: center; }
 .sidebar-logo-img { height: 58px; width: 100%; max-width: 180px; display: block; object-fit: contain; object-position: center; }
-.sidebar-brand-logo { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -.02em; line-height: 1.1; }
-.sidebar-brand-sub { font-size: 9px; color: rgba(255,255,255,.45); letter-spacing: .07em; text-transform: uppercase; margin-top: 2px; text-align: center; }
 
-/* Bloco do nome: é BOTÃO — abre o modal "Meu Perfil" (js/perfil.js).
-   Herda font/text-align porque <button> não herda nenhum dos dois. */
-.sidebar-user { padding: 10px 12px; margin: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 10px; width: calc(100% - 20px); font: inherit; text-align: left; cursor: pointer; transition: background .16s, border-color .16s; }
-.sidebar-user:hover { background: rgba(255,255,255,.13); border-color: rgba(244,211,94,.45); }
-.sidebar-user:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
-.sidebar-user-chevron { color: rgba(255,255,255,.4); flex-shrink: 0; }
-.sidebar-user:hover .sidebar-user-chevron { color: var(--ouro-claro); }
+/* Avatar redondo com iniciais — usado também fora do menu (app Frota, fotos-privadas.js) */
 .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #F4D35E, #D4A017); color: #1F4E2C; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(212,160,23,.4); background-size: cover; background-position: center; overflow: hidden; }
-.sidebar-user-info { flex: 1; min-width: 0; }
-.sidebar-user-nome { font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sidebar-user-perfil { font-size: 10px; color: rgba(255,255,255,.55); }
 
-.sidebar-nav { padding: 10px 0; flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+.sidebar-nav { padding: 6px 0 10px; flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
 .sidebar-nav::-webkit-scrollbar { display: none; }
-.nav-section { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .1em; padding: 14px 18px 5px; }
-.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 18px; color: rgba(255,255,255,.72); text-decoration: none; font-size: 13px; font-weight: 400; transition: all .15s; cursor: pointer; border: 1px solid transparent; background: none; width: 100%; text-align: left; position: relative; }
-.nav-item:hover { background: rgba(255,255,255,.08); color: #fff; margin: 2px 8px; border-radius: 8px; padding: 9px 10px; }
-.nav-item.ativo { background: rgba(82,183,136,.16); border-color: rgba(82,183,136,.22); color: #fff; font-weight: 500; margin: 2px 8px; border-radius: 8px; padding: 9px 10px; }
-.nav-item.ativo::before { content: ''; position: absolute; left: -1px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: var(--ouro-claro); border-radius: 0 3px 3px 0; }
+.nav-section { font-size: 10px; font-weight: 700; color: var(--sb-tx-3); text-transform: uppercase; letter-spacing: .1em; padding: 14px 18px 5px; }
+.nav-item { display: flex; align-items: center; gap: 10px; margin: 1px 8px; padding: 6px 10px; width: calc(100% - 16px);
+  color: var(--sb-tx-2); text-decoration: none; font-size: 13.5px; font-weight: 500; border-radius: 12px;
+  transition: background-color .15s, color .15s; cursor: pointer; border: 0; background: none; text-align: left; position: relative; }
+.nav-item > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-item:hover { background: var(--sb-hover); color: var(--sb-tx); }
+.nav-item.ativo {
+  background: var(--sb-aba); color: var(--sb-aba-tx); font-weight: 600;
+  margin-right: 0; width: calc(100% - 8px); border-radius: 12px 0 0 12px;
+  view-transition-name: siguc-aba;
+}
+.nav-item.ativo::before, .nav-item.ativo::after { content: ""; position: absolute; right: 0; width: 14px; height: 14px; pointer-events: none; }
+.nav-item.ativo::before { top: -14px; border-bottom-right-radius: 12px; box-shadow: 5px 5px 0 5px var(--sb-aba); }
+.nav-item.ativo::after  { bottom: -14px; border-top-right-radius: 12px; box-shadow: 5px -5px 0 5px var(--sb-aba); }
+.nav-item.ativo > span:first-child { box-shadow: 0 2px 8px rgba(0,0,0,.12); }
 .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: .7; }
 .nav-item.ativo .nav-icon, .nav-item:hover .nav-icon { opacity: 1; }
+/* menu claro: o ativo vira pílula na cor de destaque (a aba na cor da página sumiria no fundo claro) */
+html[data-menu-cor="claro"] .sidebar .nav-item.ativo { background: var(--acao-700); color: #fff; margin-right: 8px; width: calc(100% - 16px); border-radius: 10px; }
+html[data-menu-cor="claro"] .sidebar .nav-item.ativo::before, html[data-menu-cor="claro"] .sidebar .nav-item.ativo::after { display: none; }
 
 /* Superbloco (ex.: "Diretoria Técnica", "Administrativo") — só um
    divisor visual acima de um ou mais grupos; não é ele mesmo
    recolhível. Cada grupo abaixo dele é seu próprio acordeão. */
-.nav-super { font-size: 9px; font-weight: 700; color: var(--ouro-claro); text-transform: uppercase; letter-spacing: .12em; padding: 16px 18px 2px; opacity: .8; }
+.nav-super { font-size: 9px; font-weight: 700; color: var(--sb-ouro); text-transform: uppercase; letter-spacing: .12em; padding: 16px 18px 2px; opacity: .9; }
 .nav-super:first-child { padding-top: 8px; }
 
 /* Acordeão dos grupos — cabeçalho vira botão; o corpo colapsa via
@@ -143,35 +205,81 @@ body { font-family: var(--font-sans); background: var(--cinza-50); color: var(--
    mesma armadilha documentada na barra do app Frota). */
 .nav-section-toggle { display: flex; align-items: center; width: 100%; background: none; border: none; cursor: pointer; padding: 0; margin: 0; text-align: left; color: inherit; font: inherit; }
 .nav-section-toggle .nav-section { flex: 1; padding: 12px 4px 5px 18px; }
-.nav-section-toggle:hover .nav-section { color: rgba(255,255,255,.55); }
-.nav-chevron { flex-shrink: 0; margin-right: 16px; color: rgba(255,255,255,.4); transition: transform .2s ease, opacity .2s ease; }
-.nav-grupo.aberto > .nav-section-toggle .nav-chevron { transform: rotate(180deg); opacity: .8; }
-.nav-grupo-corpo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
+.nav-section-toggle:hover .nav-section { color: var(--sb-tx-2); }
+.nav-chevron { flex-shrink: 0; margin-right: 16px; color: var(--sb-tx-3); transition: transform .2s ease, opacity .2s ease; }
+.nav-grupo.aberto > .nav-section-toggle .nav-chevron { transform: rotate(180deg); opacity: .9; }
+.nav-grupo-corpo { display: grid; grid-template-rows: 0fr; grid-template-columns: minmax(0, 1fr); transition: grid-template-rows .22s ease; }
+/* minmax(0,1fr): sem ele a coluna cresce com o rótulo mais comprido e o "…" nunca aparece */
 .nav-grupo.aberto > .nav-grupo-corpo { grid-template-rows: 1fr; }
 /* Combinador de FILHO nas duas regras acima, não descendente: com o
    subgrupo aninhado, `.nav-grupo.aberto .nav-grupo-corpo` abria também
    o corpo do subgrupo (e girava o chevron dele) sempre que o grupo pai
-   estava aberto — cada acordeão precisa responder só ao próprio estado. */
+   estava aberto — cada acordeão precisa responder só ao próprio estado.
+   As curvas da aba ativa passam 14 px para cima e para baixo: só o corpo ABERTO que contém o
+   item ativo deixa de cortar (fechado continua cortando, senão os itens vazariam). */
 .nav-grupo-corpo-inner { overflow: hidden; min-height: 0; }
+.nav-grupo.aberto > .nav-grupo-corpo > .nav-grupo-corpo-inner:has(.nav-item.ativo) { overflow: visible; }
 
 /* Subgrupo — 3º nível, hoje só no DERHQA (Qualidade da Água /
    Bacias Hidrográficas / Qualidade do Ar). Mesmo acordeão do grupo
    (mesma classe .nav-grupo, mesmo colapso por grid-template-rows),
    recuado e um pouco mais discreto para a hierarquia ficar legível
    sem inventar outro mecanismo. */
-.nav-subgrupo .nav-section-toggle .nav-section { padding: 9px 4px 4px 30px; font-size: 9px; color: rgba(255,255,255,.26); letter-spacing: .09em; }
-.nav-subgrupo .nav-section-toggle:hover .nav-section { color: rgba(255,255,255,.5); }
+.nav-subgrupo .nav-section-toggle .nav-section { padding: 9px 4px 4px 30px; font-size: 9px; letter-spacing: .09em; opacity: .85; }
 .nav-subgrupo .nav-chevron { margin-right: 18px; opacity: .75; }
-.nav-subgrupo .nav-item { padding-left: 30px; }
-.nav-subgrupo .nav-item:hover, .nav-subgrupo .nav-item.ativo { padding-left: 14px; margin-left: 12px; }
+.nav-subgrupo .nav-item { margin-left: 20px; width: calc(100% - 28px); }
+.nav-subgrupo .nav-item.ativo { width: calc(100% - 20px); }
 
-.sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; gap: 6px; }
-.btn-alterar-senha { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; background: transparent; border: 1px solid rgba(255,255,255,.1); border-radius: var(--raio); color: rgba(255,255,255,.55); font-family: var(--font-sans); font-size: 12px; cursor: pointer; transition: all .15s; text-decoration: none; }
-.btn-alterar-senha:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.85); border-color: rgba(255,255,255,.2); }
-.btn-sair { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: var(--raio); color: rgba(255,255,255,.7); font-family: var(--font-sans); font-size: 12px; cursor: pointer; transition: all .15s; }
-.btn-sair:hover { background: rgba(255,255,255,.15); color: #fff; }
+.sidebar-footer { padding: 12px 14px; border-top: 1px solid var(--sb-borda); display: flex; flex-direction: column; gap: 6px; }
+.btn-sair { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; background: var(--sb-hover); border: 1px solid var(--sb-borda); border-radius: 10px; color: var(--sb-tx-2); font-family: var(--font-sans); font-size: 12.5px; cursor: pointer; transition: background-color .15s; }
+.btn-sair:hover { background: var(--sb-borda); color: var(--sb-tx); }
 
-.main-content { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+/* botão recolher/expandir (só computador) */
+.sb-recolher { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0;
+  border: 1px solid var(--sb-borda); background: var(--sb-hover); color: var(--sb-tx-2); }
+.sb-recolher:hover { background: var(--sb-borda); }
+.sb-recolher svg { width: 14px; height: 14px; transition: transform .3s; }
+html.sb-trilho .sb-recolher svg { transform: rotate(180deg); }
+
+/* ── Trilho (menu recolhido, 72 px) ───────────────────────────── */
+@media (min-width: 769px) {
+  html.sb-trilho { --sidebar-w: 72px; }
+  html.sb-trilho .sidebar-brand { padding: 44px 6px 8px; }
+  html.sb-trilho .sidebar-brand-logo { font-size: 15px; }
+  html.sb-trilho .sidebar-brand-sub { display: none; }
+  html.sb-trilho .sb-recolher { right: 50%; transform: translateX(50%); }
+  html.sb-trilho .sidebar .nav-item,
+  html.sb-trilho .sidebar .nav-subgrupo .nav-item { justify-content: center; padding: 6px 0; margin: 2px 8px; width: calc(100% - 16px); }
+  html.sb-trilho .sidebar .nav-item.ativo { margin-right: 0; width: calc(100% - 8px); padding-right: 8px; }
+  html.sb-trilho .sidebar .nav-item > :not(:first-child) { display: none; }
+  /* superbloco: vira um filete dourado */
+  html.sb-trilho .nav-super { font-size: 0; padding: 0; height: 1px; margin: 12px 18px 4px; background: var(--sb-ouro); opacity: .5; }
+  /* cabeçalho do grupo: só a seta, centrada (o nome vai no title); continua abrindo e fechando */
+  html.sb-trilho .nav-section-toggle { justify-content: center; min-height: 24px; border-top: 1px solid var(--sb-borda); margin-top: 4px; }
+  html.sb-trilho .nav-section-toggle .nav-section { display: none; }
+  html.sb-trilho .nav-chevron { margin: 0; }
+  html.sb-trilho .nav-subgrupo > .nav-section-toggle { border-top: 0; margin-top: 0; }
+  html.sb-trilho .btn-sair { justify-content: center; font-size: 0; gap: 0; }
+  html.sb-trilho .sidebar-footer { padding: 10px 8px; }
+  .main-content { transition: margin-left .3s cubic-bezier(.2,.8,.2,1); }
+}
+@media (max-width: 768px) { .sb-recolher { display: none; } }
+
+/* 1º desenho e quem pede menos movimento: sem animação */
+html.sb-sem-anim .sidebar, html.sb-sem-anim .main-content, html.sb-sem-anim .sb-recolher svg,
+html.sb-sem-anim .nav-grupo-corpo { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .main-content, .sb-recolher svg { transition: none !important; }
+}
+
+/* ── Troca de tela: o menu fica, a aba desliza (View Transitions entre páginas) ── */
+@view-transition { navigation: auto; }
+::view-transition-group(siguc-aba) { animation-duration: .22s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* min-width: 0 — sem ele o item flex cresce com o conteúdo mais largo e a PÁGINA inteira rola de lado */
+.main-content { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; min-width: 0; }
 .topbar { height: var(--header-h); background: var(--branco); border-bottom: 1px solid var(--borda); box-shadow: 0 1px 4px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 28px; position: sticky; top: 0; z-index: 50; gap: 12px; }
 .topbar-title { font-size: 15px; font-weight: 600; color: var(--cinza-900); letter-spacing: -.01em; }
 .topbar-breadcrumb { font-size: 11px; color: var(--cinza-400); display: flex; align-items: center; gap: 5px; margin-bottom: 1px; }
@@ -182,6 +290,55 @@ body { font-family: var(--font-sans); background: var(--cinza-50); color: var(--
 .topbar-guia:hover { border-color: var(--verde-c, #52B788); color: var(--verde-escuro, #1F4E2C); }
 .topbar-guia[hidden] { display: none !important; }
 @media (max-width: 700px) { .topbar-guia span { display: none; } .topbar-guia { padding: 6px 8px; } }
+
+/* ── Lado direito da barra de cima: Ajuda, tema (só nas telas .mesa) e a conta ──
+   (js/layout.js). A foto abre o menu da conta: Meu perfil, cor do menu lateral,
+   recolher o menu e Sair. Cores com reserva: dentro de body.mesa seguem o tema. */
+.topbar-tit { flex: 1 1 auto; min-width: 0; }
+.topbar-dir { display: flex; align-items: center; gap: 10px; flex: none; margin-left: auto; }
+.tb-conta-wrap { position: relative; }
+.tb-avatar {
+  position: relative; width: 44px; height: 44px; flex: none; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden; cursor: pointer;
+  background: linear-gradient(135deg, #F4D35E, #D4A017) center / cover no-repeat; color: #1F4E2C;
+  font: inherit; font-size: 14px; font-weight: 700; border: 0;
+  box-shadow: 0 0 0 2px #fff, 0 2px 10px rgba(0,0,0,.18); transition: box-shadow .15s;
+}
+.tb-avatar[style*="background-image"] { color: transparent; background-color: #E9ECEA; }
+.tb-avatar:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 4px color-mix(in srgb, var(--acao-700) 40%, transparent), 0 2px 10px rgba(0,0,0,.18); }
+.tb-avatar:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--acao-700); }
+html[data-tema="escuro"] body.mesa .tb-avatar { box-shadow: 0 0 0 2px #1B2620, 0 2px 10px rgba(0,0,0,.4); }
+.tb-menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 1000; width: 292px;
+  background: var(--sup, #fff); color: var(--txt, #111827); border: 1px solid var(--lin, rgba(0,0,0,.12));
+  border-radius: 14px; box-shadow: var(--sh-2, 0 8px 32px rgba(0,0,0,.16)); overflow: hidden;
+}
+.tb-menu[hidden] { display: none; }
+.tb-menu-topo { padding: 16px 18px 14px; border-bottom: 1px solid var(--lin, #efefef); background: var(--sup-2, #fafafa); }
+.tb-menu-nome { font-size: 14.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-menu-sub { font-size: 12px; color: var(--txt-2, #5f6368); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-menu-selo { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 99px;
+  background: var(--acao-100); color: var(--acao-700); }
+html[data-tema="escuro"] body.mesa .tb-menu-selo { color: var(--acao-400); }
+.tb-menu-lista { padding: 6px 8px; }
+.tb-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px;
+  background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; text-decoration: none; }
+.tb-menu-item:hover, .tb-menu-item:focus-visible { background: var(--bg-2, #f1f3f4); outline: none; }
+.tb-menu-item svg { width: 18px; height: 18px; flex: none; stroke: var(--txt-2, #5f6368); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tb-menu-rot { display: flex; align-items: center; gap: 12px; padding: 10px 12px 4px; font-size: 13px; }
+.tb-menu-rot svg { width: 18px; height: 18px; flex: none; stroke: var(--txt-2, #5f6368); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tb-menu-sep { border-top: 1px solid var(--lin, #efefef); }
+.sb-cores { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 12px 10px 42px; }
+.sb-cor { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; padding: 0; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
+.sb-cor[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--acao-700); }
+.sb-cor:focus-visible { outline: 2px solid var(--acao-700); outline-offset: 2px; }
+@media (max-width: 768px) { .tb-avatar { width: 38px; height: 38px; font-size: 12.5px; } .tb-menu-recolher { display: none; } }
+/* barra de cima no celular (≤ 600 px): nada passa da largura da tela — título com "…" */
+@media (max-width: 600px) {
+  .topbar .topbar-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-dir { gap: 6px; }
+  .tb-menu { position: fixed; right: 8px; left: 8px; top: calc(var(--header-h) + 6px); width: auto; }
+}
 .page-body { padding: 24px 28px; flex: 1; }
 
 /* Modo embutido (?embed=1) — página existente dentro de um iframe em
@@ -258,7 +415,7 @@ tbody tr:hover td { background: #EDF7F1 !important; }
    navega por Tab (ou usa leitor de tela) não via onde estava.
    Fallback por ELEMENTO em vez de lista de classes: assim controle
    novo nasce com foco visível sem ninguém precisar lembrar. As regras
-   específicas que já existem (.btn, .sidebar-user, .form-control)
+   específicas que já existem (.btn, .form-control)
    têm especificidade maior e continuam vencendo esta.
    `:focus-visible`, nunca `:focus` — não pinta anel em clique de
    mouse, só quando o navegador julga que o foco deve ser sinalizado. */
@@ -271,12 +428,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline-offset: 2px;
   border-radius: 4px;
 }
-/* A sidebar é escura (--floresta): o verde do anel some no fundo. Usa
-   o mesmo ouro que .sidebar-user:focus-visible já usava. */
+/* No menu (fundo escuro) o verde do anel some: usa o dourado do menu. */
 .sidebar a:focus-visible,
 .sidebar button:focus-visible,
 .sidebar [tabindex]:focus-visible {
-  outline-color: var(--ouro-claro);
+  outline: 2px solid var(--sb-ouro, var(--ouro-claro));
+  outline-offset: 2px;
 }
 .btn-primary { background: var(--verde-medio); color: #fff; border-color: var(--verde-medio); box-shadow: 0 1px 3px rgba(45,106,79,.3); }
 .btn-primary:hover { background: var(--verde); border-color: var(--verde); }

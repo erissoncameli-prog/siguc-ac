@@ -84,11 +84,18 @@ async function montarComPerfil(page, usuarioExtra) {
   return chamadas;
 }
 
-test('clicar no bloco do nome abre o modal, não navega', async ({ page }) => {
+// O bloco do nome saiu do menu lateral (visual do DIMA, Parte 2): o "Meu perfil"
+// agora fica no menu da conta, aberto pela foto no topo (#sidebar-avatar).
+async function abrirMeuPerfil(page) {
+  await page.locator('#sidebar-avatar').click();
+  await page.locator('#tb-menu').getByRole('menuitem', { name: 'Meu perfil' }).click();
+}
+
+test('o Meu perfil do menu da conta abre o modal, não navega', async ({ page }) => {
   await montarComPerfil(page);
   await expect(page.locator('.perfil-overlay.aberto')).toHaveCount(0);
 
-  await page.locator('.sidebar-user').click();
+  await abrirMeuPerfil(page);
 
   await expect(page.locator('.perfil-overlay.aberto')).toHaveCount(1);
   await expect(page.locator('.perfil-modal')).toBeVisible();
@@ -97,7 +104,7 @@ test('clicar no bloco do nome abre o modal, não navega', async ({ page }) => {
 
 test('as três abas existem e alternam o painel visível', async ({ page }) => {
   await montarComPerfil(page);
-  await page.locator('.sidebar-user').click();
+  await abrirMeuPerfil(page);
 
   await expect(page.locator('.pf-painel[data-aba="perfil"]')).toHaveClass(/ativo/);
   await expect(page.locator('.pf-painel[data-aba="senha"]')).not.toHaveClass(/ativo/);
@@ -113,7 +120,7 @@ test('as três abas existem e alternam o painel visível', async ({ page }) => {
 
 test('Salvar manda só nome/telefone/cargo — nunca perfil, ativo, uc_id ou email', async ({ page }) => {
   const chamadas = await montarComPerfil(page);
-  await page.locator('.sidebar-user').click();
+  await abrirMeuPerfil(page);
 
   await page.fill('#pf-nome', 'Novo Nome Completo');
   await page.fill('#pf-tel', '(68) 90000-1111');
@@ -132,7 +139,7 @@ test('Salvar manda só nome/telefone/cargo — nunca perfil, ativo, uc_id ou ema
 
 test('campos definidos pela administração são somente leitura', async ({ page }) => {
   await montarComPerfil(page);
-  await page.locator('.sidebar-user').click();
+  await abrirMeuPerfil(page);
 
   const readonlyInputs = page.locator('.pf-inp[readonly]');
   await expect(readonlyInputs).toHaveCount(2); // e-mail e perfil de acesso
@@ -140,7 +147,7 @@ test('campos definidos pela administração são somente leitura', async ({ page
 
 test('trocar a foto chama a RPC perfil_atualizar_foto, nunca UPDATE direto em usuarios.foto_url', async ({ page }) => {
   const chamadas = await montarComPerfil(page);
-  await page.locator('.sidebar-user').click();
+  await abrirMeuPerfil(page);
 
   // PNG mínimo 2x2, gerado no navegador — evita depender de um
   // arquivo de fixture binário no repo.
@@ -170,7 +177,7 @@ test('trocar a foto chama a RPC perfil_atualizar_foto, nunca UPDATE direto em us
 
 test('Escape fecha o modal', async ({ page }) => {
   await montarComPerfil(page);
-  await page.locator('.sidebar-user').click();
+  await abrirMeuPerfil(page);
   await expect(page.locator('.perfil-overlay.aberto')).toHaveCount(1);
 
   await page.keyboard.press('Escape');

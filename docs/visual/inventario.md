@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 52 · **já no design system (body.mesa):** 0 · **CSS dentro do HTML:** 3664 linhas · **cores fixas:** 3678 · **emojis:** 620 · **style inline:** 3753 · **JS inline:** 36958 linhas
+**Telas de mesa:** 52 · **já no design system (body.mesa):** 0 · **CSS dentro do HTML:** 3666 linhas · **cores fixas:** 3678 · **emojis:** 620 · **style inline:** 3753 · **JS inline:** 36958 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -26,7 +26,7 @@
 | B | `documentos` | — | 213 | 23 | 15 | 9 | 257 |  |
 | B | `estrutura-organizacional` | — | 143 | 89 | 0 | 82 | 862 |  |
 | B | `painel-fogo-desmatamento` | — | 137 | 37 | 0 | 3 | 515 |  |
-| B | `pesquisas` | — | 116 | 209 | 86 | 136 | 1587 |  |
+| B | `pesquisas` | — | 118 | 209 | 86 | 136 | 1587 |  |
 | B | `relatorios` | — | 114 | 90 | 0 | 71 | 753 |  |
 | B | `netflora` | — | 93 | 85 | 4 | 31 | 368 |  |
 | B | `painel-gestor` | — | 90 | 87 | 18 | 51 | 497 |  |
