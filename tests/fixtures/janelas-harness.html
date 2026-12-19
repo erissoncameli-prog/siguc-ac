@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Harness das janelas (pilha, confirmação, aviso)</title>
+<link rel="stylesheet" href="/css/global.css">
+<link rel="stylesheet" href="/css/mesa.css">
+<script src="/js/tema.js"></script>
+</head><body class="mesa">
+<div class="app-layout"><div class="main-content" style="margin-left:0"><div class="page-body">
+  <button id="abrir-a" onclick="abrir('jan-a')">Abrir A</button>
+  <button id="abrir-d" onclick="document.getElementById('jan-d').style.display='flex'">Abrir D (por style)</button>
+  <button id="abrir-c" onclick="abrir('jan-c')">Abrir C (sem Esc)</button>
+  <div class="kpi-grid"><div class="kpi-card erro" id="kpi"><div class="kpi-label">Abertas</div><div class="kpi-valor">3</div></div></div>
+</div></div></div>
+
+<!-- A: abre B por dentro; fechar chama código da página (conta quantas vezes) -->
+<div class="modal-overlay" id="jan-a"><div class="modal">
+  <div class="modal-header"><span class="modal-title">Janela A</span><button class="modal-close" onclick="fechar('jan-a')" aria-label="Fechar">×</button></div>
+  <div class="modal-body"><input id="a-campo" placeholder="campo A"><button id="abrir-b" onclick="abrir('jan-b')">Abrir B</button></div>
+  <div class="modal-footer"><button class="btn btn-primary" id="a-ok">OK</button></div>
+</div></div>
+
+<div class="modal-overlay" id="jan-b"><div class="modal">
+  <div class="modal-header"><span class="modal-title">Janela B</span><button class="modal-close" onclick="fechar('jan-b')" aria-label="Fechar">×</button></div>
+  <div class="modal-body"><input id="b-campo"></div>
+  <div class="modal-footer"><button class="btn" id="b-ok">OK</button></div>
+</div></div>
+
+<div class="modal-overlay" id="jan-c" data-esc="nao"><div class="modal">
+  <div class="modal-header"><span class="modal-title">Decisão obrigatória</span></div>
+  <div class="modal-body"><button id="c-ok" onclick="fechar('jan-c')">Decidir</button></div>
+</div></div>
+
+<!-- D: aberta e fechada por style.display, sem botão de fechar -->
+<div class="mesa-ov" id="jan-d" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center"><div class="modal">
+  <div class="modal-body"><input id="d-campo"></div>
+</div></div>
+
+<script>
+  window.__fechou = {}
+  function abrir(id) { document.getElementById(id).classList.add('aberto') }
+  function fechar(id) { window.__fechou[id] = (window.__fechou[id] || 0) + 1; document.getElementById(id).classList.remove('aberto') }
+  // Esc da própria tela (como as 8 telas antigas): não pode rodar quando a pilha cuidou do Esc
+  window.__escDaTela = 0
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__escDaTela++ })
+</script>
+<script src="/js/janelas.js"></script>
+</body></html>

@@ -50,6 +50,15 @@ function sigucMenuCor(id) {
 const _SIGUC_SEM_MENU = /\/frota-app\.html$/.test(location.pathname) ||
   new URLSearchParams(location.search).get('embed') === '1';
 
+// Janelas (js/janelas.js): pilha com Esc/Tab/foco nas telas convertidas (body.mesa) e
+// sigucConfirmar/sigucAviso em todas. Carregado daqui para nenhuma tela de mesa nascer sem ele.
+if (!/\/frota-app\.html$/.test(location.pathname) && !window.SigucJanelas && !document.querySelector('script[src*="janelas.js"]')) {
+  const s = document.createElement('script');
+  const base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/layout\.js(\?.*)?$/, '') : '../js/';
+  s.src = base + 'janelas.js';
+  (document.head || document.documentElement).appendChild(s);
+}
+
 ;(function () {
   const h = document.documentElement;
   let trilho = false, cor = null;

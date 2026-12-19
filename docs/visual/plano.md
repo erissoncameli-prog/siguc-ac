@@ -35,7 +35,8 @@ Guarda: `tests/visual-casca.test.js` (abre as 52 telas em computador e celular c
   de destaque, troca de tela animada, foto no topo com menu da conta, seletor de tema, topo no celular.
   `frota-app.html` carrega `global.css` e `layout.js`: subir `VERSOES.frota` no `pwa/sw.js`. **Entregue 19/12.**
 - **Parte 3 — Componentes comuns**: janelas com pilha, confirmação em janela própria, abas segmentadas, chips,
-  selos, números do topo, tabelas. Regra: sem faixa colorida na lateral nem caixa de fundo tingido.
+  selos, números do topo, tabelas. Regra: sem faixa colorida na lateral nem caixa de fundo tingido. **Entregue 19/12**
+  (`js/janelas.js`: pilha só em `body.mesa`, `sigucConfirmar`/`sigucAviso` em todas).
 - **Parte 4 — Conversão tela a tela** (ondas no inventário): `body.mesa`, `<style>` → `css/<tela>.css` com
   prefixo, cor fixa → token, emoji → ícone SVG.
   - Onda A: telas simples (Usuários, Configurações, Água, Recursos Hídricos, Ar…).

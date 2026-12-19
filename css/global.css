@@ -596,6 +596,14 @@ select.form-control { cursor: pointer; }
   .btn { min-height: 40px; }
 }
 
+/* ── Confirmação e aviso em janela própria (js/janelas.js: sigucConfirmar/sigucAviso) ──
+   Acima de qualquer janela da tela (costuma ser aberta de dentro de uma) e abaixo do
+   aviso da LGPD. Em body.mesa as cores seguem o tema (.mesa-ov está no escopo de mesa.css). */
+.jan-dialogo { z-index: 1200; padding: 16px; }
+.jan-dialogo .modal { margin: 0; }
+.jan-texto { font-size: 13.5px; line-height: 1.55; color: var(--cinza-700); }
+.jan-texto p + p { margin-top: 8px; }
+
 /* ── Modal "Meu Perfil" (js/perfil.js) ──────────────────────
    z-index 240: acima do overlay da sidebar mobile (190) e do .modal
    comum (200), porque é acionado de dentro da sidebar aberta. Abaixo

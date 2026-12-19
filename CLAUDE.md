@@ -187,6 +187,19 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   `body.mesa` com `SigucTema`, conta). `.main-content` ganhou `min-width: 0` (sem ele a página inteira rola de lado).
   "SIGUC" em Fraunces é o único texto da mesa nessa fonte. Guarda: `tests/menu-vidro.test.js` (10) +
   `tests/perfil-modal.test.js` (abre o perfil pelo menu da conta).
+- **Parte 3 (19/12) — componentes comuns**: **`js/janelas.js`**, carregado pelo `layout.js` em toda tela de mesa (não no
+  `frota-app.html`). (1) **Pilha de janelas, só em `body.mesa`**: vigia `.modal-overlay`/`.mesa-ov` (classe `aberto`,
+  `style.display` ou `hidden`), leva o foco para dentro, põe `role=dialog`/`aria-modal`, Esc fecha SÓ a de cima clicando o
+  botão de fechar da própria janela (`[data-fechar]`, `.modal-close`, `.btn-close`…; sem botão, tira `aberto`), Tab preso, foco
+  volta a quem abriu. Esc em CAPTURA na `window` com `stopImmediatePropagation` quando fecha algo — o Esc da tela/mapa não roda
+  junto. Fora de `body.mesa` não age (8 telas antigas têm Esc próprio: ligar fecharia duas janelas por tecla). Janela que não
+  pode fechar no Esc: `data-esc="nao"`; janela que cuida de si: `data-pilha="propria"`. (2) **`sigucConfirmar({titulo, texto,
+  ok, cancelar, perigo})` → Promise<boolean>** e **`sigucAviso({titulo, texto})`** em QUALQUER tela, no lugar de `confirm()`/
+  `alert()` (61 e 8 usos em 19/12; trocados tela a tela na Parte 4): texto sempre escapado (parágrafos por linha em branco),
+  perigo = botão vermelho e foco em Cancelar, Esc/clique fora = cancelar, z 1200 (acima das janelas, abaixo da LGPD).
+  (3) Em `css/mesa.css`: número do topo sem a faixa colorida no alto (cor só no número), chips de filtro `.mesa-chip`
+  (`.on`/`aria-pressed`), `.mesa-sec` (cabeçalho de seção), `.mesa-nota`, abas `.mesa-aba` (Parte 1). Guarda:
+  `tests/janelas.test.js` (10; contrafactual conferido — sem o `stopImmediatePropagation` e sem a trava de `body.mesa` reprova).
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5504,8 +5517,8 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
   conferida; contrafactual conferido) e bloco 9c do `10_testes.sql`.
 
 ## Próxima tarefa
-**Visual do DIMA no SIGUC** — Partes 0, 1 e 2 entregues (guarda, base de cores/tema, menu de vidro e topo); próxima
-é a Parte 3 (componentes comuns: janelas com pilha, confirmação em janela, abas segmentadas, números do topo). Plano em `docs/visual/plano.md`.
+**Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
+componentes); próxima é a Parte 4, Onda A (converter as telas simples para `body.mesa`). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor

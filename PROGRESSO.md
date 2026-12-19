@@ -6,8 +6,8 @@
 ## Estado atual — 27/11/2026
 
 - **Última entrega (19/12/2026)**: Visual do DIMA — Parte 0: inventário (`docs/visual/inventario.md`) e guarda das 52 telas
-  (`tests/visual-casca.test.js` + `tests/visual/linha-base.json`); Parte 1: `css/mesa.css` + `js/tema.js`; Parte 2: menu de vidro, 6 cores, trilho, foto e menu da conta no topo (52 telas).
-- **Em andamento**: migração para o visual do DIMA (plano aprovado em `docs/visual/plano.md`). Próximo: Parte 3 (componentes comuns).
+  (`tests/visual-casca.test.js` + `tests/visual/linha-base.json`); Parte 1: `css/mesa.css` + `js/tema.js`; Parte 2: menu de vidro, 6 cores, trilho, foto e menu da conta no topo (52 telas); Parte 3: `js/janelas.js` (pilha de janelas, `sigucConfirmar`/`sigucAviso`) e componentes da mesa.
+- **Em andamento**: migração para o visual do DIMA (plano aprovado em `docs/visual/plano.md`). Próximo: Parte 4, Onda A (telas simples para `body.mesa`).
 - **Pendências e próximos passos por módulo**: seção "Próxima tarefa" no fim do `CLAUDE.md`
   (Diagnóstico Socioeconômico, Recursos Hídricos Fase D, Qualidade da Água).
 - **Antes de criar migration**: rodar `list_migrations` no Supabase; não confiar no número do repositório local.
@@ -20,6 +20,7 @@
   Achado: Netflora abre sem menu lateral (bug antigo, fica para a Onda B).
 - Parte 1 entregue: tokens claro/escuro em `css/mesa.css` (só sob `body.mesa`) e `js/tema.js`; teste `tests/mesa-tema.test.js`.
 - Parte 2 entregue: menu de vidro (Verde da marca padrão + 5 cores), trilho, prévia do menu, conta na foto do topo; `sw.js` frota 117 → 118.
+- Parte 3 entregue: `js/janelas.js` + componentes em `css/mesa.css`; `sw.js` frota 118 → 119.
 
 ### 27/11/2026
 - Criado este arquivo e a seção "Continuidade entre contas e dispositivos" no `CLAUDE.md`.
