@@ -6,8 +6,8 @@
 ## Estado atual — 27/11/2026
 
 - **Última entrega (19/12/2026)**: Visual do DIMA — Parte 0: inventário (`docs/visual/inventario.md`) e guarda das 52 telas
-  (`tests/visual-casca.test.js` + `tests/visual/linha-base.json`). Nada mudou na tela.
-- **Em andamento**: migração para o visual do DIMA (plano aprovado em `docs/visual/plano.md`). Próximo: Parte 1.
+  (`tests/visual-casca.test.js` + `tests/visual/linha-base.json`); Parte 1: `css/mesa.css` + `js/tema.js` (nenhuma tela usa ainda).
+- **Em andamento**: migração para o visual do DIMA (plano aprovado em `docs/visual/plano.md`). Próximo: Parte 2 (menu e barra de cima).
 - **Pendências e próximos passos por módulo**: seção "Próxima tarefa" no fim do `CLAUDE.md`
   (Diagnóstico Socioeconômico, Recursos Hídricos Fase D, Qualidade da Água).
 - **Antes de criar migration**: rodar `list_migrations` no Supabase; não confiar no número do repositório local.
@@ -18,6 +18,7 @@
 ### 19/12/2026
 - Plano do visual do DIMA aprovado (decisões no `docs/visual/plano.md`). Parte 0 entregue: inventário + guarda com linha de base.
   Achado: Netflora abre sem menu lateral (bug antigo, fica para a Onda B).
+- Parte 1 entregue: tokens claro/escuro em `css/mesa.css` (só sob `body.mesa`) e `js/tema.js`; teste `tests/mesa-tema.test.js`.
 
 ### 27/11/2026
 - Criado este arquivo e a seção "Continuidade entre contas e dispositivos" no `CLAUDE.md`.

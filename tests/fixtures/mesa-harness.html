@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="theme-color" content="#F3F5F3">
+<title>Harness da mesa (tema claro/escuro)</title>
+<link rel="stylesheet" href="/css/global.css">
+<link rel="stylesheet" href="/css/mesa.css">
+<script src="/js/tema.js"></script>
+</head><body class="mesa">
+<!-- o tema tem de estar posto ANTES de o corpo pintar: registra o que havia aqui -->
+<script>window.__temaNoInicio = document.documentElement.dataset.tema</script>
+<div class="app-layout">
+  <aside class="sidebar" id="sb"><a href="#" class="nav-item">menu</a></aside>
+  <div class="main-content">
+    <header class="topbar"><div class="topbar-title" id="titulo">Título</div><div id="slot-tema"></div></header>
+    <div class="page-body">
+      <div class="kpi-grid"><div class="kpi-card" id="kpi"><div class="kpi-label">Total</div><div class="kpi-valor" id="kpi-v">1.234</div></div></div>
+      <div class="card" id="card"><div class="card-header"><span class="card-title">Cartão</span></div><div class="card-body">
+        <p id="t1" style="color:var(--txt)">texto</p><p id="t2" style="color:var(--txt-2)">texto secundário</p><p id="t3" style="color:var(--txt-3)">terciário</p>
+        <button class="btn btn-primary" id="bp">Salvar</button>
+        <button class="btn btn-secondary" id="bs">Cancelar</button>
+        <button class="btn btn-danger" id="bd">Excluir</button>
+        <input class="form-control" id="in" value="campo">
+        <span class="badge badge-verde" id="bg-verde">ok</span>
+        <span class="badge badge-teal" id="bg-teal">teal</span>
+        <span class="badge badge-blue" id="bg-blue">info</span>
+        <span class="badge badge-ouro" id="bg-ouro">alerta</span>
+        <span class="badge badge-erro" id="bg-erro">erro</span>
+        <span class="badge badge-roxo" id="bg-roxo">roxo</span>
+        <span class="badge badge-cinza" id="bg-cinza">cinza</span>
+        <span class="badge badge-critica" id="bg-critica">crítica</span>
+        <div class="alert alert-warning" id="al-w">aviso</div>
+        <div class="alert alert-danger" id="al-d">erro</div>
+        <div class="alert alert-success" id="al-s">ok</div>
+        <div class="alert alert-info" id="al-i">info</div>
+        <div class="table-wrap"><table><thead><tr><th id="th">Coluna</th></tr></thead><tbody><tr><td id="td">dado</td></tr></tbody></table></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal"><div class="modal" id="modal-caixa"><div class="modal-header"><span class="modal-title" id="modal-tit">Janela</span></div></div></div>
+</body></html>

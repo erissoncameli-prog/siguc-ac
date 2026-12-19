@@ -29,8 +29,8 @@ Guarda: `tests/visual-casca.test.js` (abre as 52 telas em computador e celular c
 
 ## Partes
 
-- **Parte 0 — Guarda e inventário** (nada muda na tela): inventário por página e teste da casca das 52 telas.
-- **Parte 1 — Base de cores e tema** (nada muda na tela): `css/mesa.css` + `js/tema.js` + script no `<head>`.
+- **Parte 0 — Guarda e inventário** (nada muda na tela): inventário por página e teste da casca das 52 telas. **Entregue 19/12.**
+- **Parte 1 — Base de cores e tema** (nada muda na tela): `css/mesa.css` + `js/tema.js` no `<head>`. **Entregue 19/12.**
 - **Parte 2 — Menu e barra de cima** (as 52 telas mudam juntas): vidro, aba colada, trilho 72 px, 6 cores, cor
   de destaque, troca de tela animada, foto no topo com menu da conta, seletor de tema, topo no celular.
   `frota-app.html` carrega `global.css` e `layout.js`: subir `VERSOES.frota` no `pwa/sw.js`.

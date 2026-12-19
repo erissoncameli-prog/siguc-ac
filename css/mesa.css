@@ -1,0 +1,241 @@
+/* ── SIGUC · Mesa: design system com tema claro/escuro ─────────────────────
+   Visual trazido do DIMA (css/diagnostico-mesa.css de lá). Plano: docs/visual/plano.md.
+
+   COMO VALE: só sob body.mesa. Página que ainda não tem a classe não muda nada.
+   Os nomes do global.css (--branco, --cinza-*, --borda, --verde-*…) são
+   REDEFINIDOS no escopo, então .card/.btn/.form-control/tabelas/badges seguem o
+   tema sem regra própria. O menu lateral (.sidebar) fica FORA do escopo: ele tem
+   cores próprias (Parte 2 do plano).
+
+   ESCOPO: a área da página (.main-content) e as janelas que vivem no <body>, fora
+   dela (.modal-overlay, .perfil-overlay, .loading-overlay e qualquer janela nova
+   com a classe .mesa-ov). Janela nova anexada ao <body> sem uma dessas classes
+   fica sem cor — ponha .mesa-ov.
+
+   TEMA: html[data-tema="claro|escuro"], posto por js/tema.js (localStorage
+   'siguc_tema'), antes de pintar. Padrão = claro.
+
+   COR DE DESTAQUE: --pri-* lê --acao-* (a cor do menu escolhida pela pessoa,
+   Parte 2); sem ela, o verde da marca. Cor nova = token aqui, nos dois blocos,
+   nunca valor solto numa tela.
+
+   FONTE: dentro da mesa tudo é DM Sans — --font-display aponta para ela. A
+   Fraunces fica só no nome "SIGUC" do menu (decisão de 19/12/2026). */
+
+body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha) {
+  --pri-900: var(--acao-900, #123A26); --pri-700: var(--acao-700, #1D5A3C); --pri-600: var(--acao-600, #24704A);
+  --pri-400: var(--acao-400, #52B788); --pri-100: var(--acao-100, #E3F1E8); --pri-50: var(--acao-50, #F1F8F3); --no-pri: #FFFFFF;
+  --bg: #F3F5F3; --bg-2: #E9EDEA; --sup: #FFFFFF; --sup-2: #F7F9F7;
+  --lin: rgba(16, 32, 24, .09); --lin-forte: rgba(16, 32, 24, .18);
+  --txt: #0E1A13; --txt-2: #56655C; --txt-3: #77867D; --txt-forte-2: #34443B;  /* txt-3: o DIMA usa #8C9A92 = 2,94:1 no branco, abaixo de 3:1 */
+  --vidro: rgba(246, 248, 246, .9);
+  --ok: #1E8A55; --ok-bg: #E4F4EB; --ok-txt: #0F5132;
+  --alerta: #A86200; --alerta-bg: #FFF4DE; --alerta-txt: #6B4200; --alerta-borda: #F5D49A;
+  --erro: #B42318; --erro-bg: #FDECEA; --erro-txt: #7A1A12; --erro-borda: #F5C2BC;
+  --info: #1F5FBF; --info-bg: #E8F0FC; --info-txt: #173F7A; --info-borda: #C9DBF7;
+  --roxo: #6D28D9; --roxo-bg: #F3EEFF; --roxo-txt: #4C1D95;
+  --teal: #0F766E; --teal-bg: #E2F5F2; --teal-txt: #134E4A;
+  --r-ctl: 10px; --r-in: 12px; --r-card: 16px; --r-xl: 22px; --r-pill: 999px;
+  --sh-1: 0 1px 2px rgba(16, 32, 24, .05), 0 1px 1px rgba(16, 32, 24, .03);
+  --sh-2: 0 18px 50px rgba(16, 32, 24, .16), 0 2px 6px rgba(16, 32, 24, .06);
+  --anel: 0 0 0 4px color-mix(in srgb, var(--pri-600) 16%, transparent);
+  --ease: cubic-bezier(.22, 1, .36, 1); --dur-1: 160ms; --dur-2: 240ms; --dur-3: 320ms;
+  --font-display: var(--font-sans);
+  color-scheme: light;
+  /* nomes do global.css → tokens (só neste escopo) */
+  --verde: var(--pri-700); --verde-medio: var(--pri-600); --verde-claro: var(--pri-400); --verde-bg: var(--pri-100);
+  --branco: var(--sup); --cinza-50: var(--sup-2); --cinza-100: var(--bg-2); --cinza-200: var(--lin); --cinza-300: var(--lin-forte);
+  --cinza-400: var(--txt-3); --cinza-500: var(--txt-2); --cinza-600: var(--txt-2); --cinza-700: var(--txt-forte-2);
+  --cinza-800: var(--txt); --cinza-900: var(--txt);
+  --borda: var(--lin); --borda-forte: var(--lin-forte);
+  --sucesso: var(--ok); --sucesso-bg: var(--ok-bg); --aviso: var(--alerta); --aviso-bg: var(--alerta-bg);
+  --azul-medio: var(--info); --azul-bg: var(--info-bg);   /* --erro-bg já é token: não remapear (var de si mesma anula a cor) */
+  --sombra: var(--sh-1); --sombra-md: var(--sh-1); --sombra-lg: var(--sh-2);
+  --raio: var(--r-ctl); --raio-lg: var(--r-card); --raio-xl: var(--r-xl);
+}
+html[data-tema="escuro"] body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha) {
+  --pri-900: var(--acao-900, #123A26); --pri-700: var(--acao-700, #25774E); --pri-600: var(--acao-600, #58B584);
+  --pri-400: var(--acao-400, #7CCBA0); --pri-100: var(--acao-100, rgba(88, 181, 132, .16)); --pri-50: var(--acao-50, rgba(88, 181, 132, .09));
+  --bg: #0B120E; --bg-2: #18231D; --sup: #131C17; --sup-2: #1A251F;
+  --lin: rgba(255, 255, 255, .08); --lin-forte: rgba(255, 255, 255, .16);
+  --txt: #ECF3EF; --txt-2: #A3B2A9; --txt-3: #7C8B82; --txt-forte-2: #C9D5CE;
+  --vidro: rgba(14, 21, 17, .9);
+  --ok: #4CC389; --ok-bg: rgba(76, 195, 137, .14); --ok-txt: #A7E8C6;
+  --alerta: #F2B54A; --alerta-bg: rgba(242, 181, 74, .13); --alerta-txt: #F6D08C; --alerta-borda: rgba(242, 181, 74, .35);
+  --erro: #F07A6E; --erro-bg: rgba(240, 122, 110, .13); --erro-txt: #F8B4AC; --erro-borda: rgba(240, 122, 110, .35);
+  --info: #7FAEF5; --info-bg: rgba(127, 174, 245, .14); --info-txt: #BBD3FA; --info-borda: rgba(127, 174, 245, .3);
+  --roxo: #B79BF7; --roxo-bg: rgba(183, 155, 247, .13); --roxo-txt: #D9CBFB;
+  --teal: #5ECFC2; --teal-bg: rgba(94, 207, 194, .13); --teal-txt: #A9E7DF;
+  --sh-1: none; --sh-2: 0 18px 50px rgba(0, 0, 0, .55);
+  --anel: 0 0 0 4px color-mix(in srgb, var(--pri-600) 22%, transparent);
+  color-scheme: dark;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+body.mesa { background: #F3F5F3; }
+html[data-tema="escuro"] body.mesa { background: #0B120E; }
+body.mesa .main-content { background: var(--bg); color: var(--txt); }
+body.mesa .topbar { background: var(--vidro); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+  border-bottom: 1px solid var(--lin); box-shadow: none; }
+body.mesa .topbar-title { color: var(--txt); font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+body.mesa .topbar-breadcrumb { color: var(--txt-3); }
+body.mesa .topbar-breadcrumb span:last-child { color: var(--txt-2); }
+body.mesa .topbar-guia { background: var(--sup); color: var(--txt-2); border-color: var(--lin-forte); }
+body.mesa .topbar-guia:hover { border-color: var(--pri-600); color: var(--pri-700); }
+body.mesa .mobile-menu-btn { color: var(--txt-forte-2); }
+body.mesa .mobile-menu-btn:hover { background: var(--bg-2); }
+
+/* ── Cartões ──────────────────────────────────────────────────────── */
+body.mesa .card { background: var(--sup); border: 1px solid var(--lin); border-radius: var(--r-card); box-shadow: var(--sh-1); }
+body.mesa .card:hover { box-shadow: var(--sh-1); }
+body.mesa .card-header { background: transparent; border-bottom-color: var(--lin); border-radius: var(--r-card) var(--r-card) 0 0; }
+body.mesa .card-title { color: var(--txt); font-weight: 650; }
+body.mesa .card-subtitle { color: var(--txt-2); }
+body.mesa .card-footer { background: var(--sup-2); border-top-color: var(--lin); border-radius: 0 0 var(--r-card) var(--r-card); }
+
+/* números do topo: superfície do tema; valor em DM Sans com algarismos de mesma largura */
+body.mesa .kpi-card { background: var(--sup); border-color: var(--lin); border-radius: var(--r-card); box-shadow: var(--sh-1); }
+body.mesa .kpi-card:hover { box-shadow: var(--sh-1); }
+body.mesa .kpi-label { color: var(--txt-2); }
+body.mesa .kpi-valor { font-family: var(--font-sans); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* cor de cada número = token (o verde-claro do global.css some no branco) */
+body.mesa .kpi-card { --kpi-cor: var(--pri-600); }
+body.mesa .kpi-card.ouro { --kpi-cor: var(--alerta); }
+body.mesa .kpi-card.azul { --kpi-cor: var(--info); }
+body.mesa .kpi-card.erro { --kpi-cor: var(--erro); }
+body.mesa .kpi-card.roxo { --kpi-cor: var(--roxo); }
+
+/* ── Botões ───────────────────────────────────────────────────────── */
+body.mesa .btn { border-radius: var(--r-ctl); font-weight: 600;
+  transition: transform var(--dur-1) var(--ease), filter var(--dur-1) var(--ease), background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease); }
+body.mesa .btn:active:not([disabled]) { transform: scale(.97); }
+body.mesa .btn:focus-visible { outline: none; box-shadow: var(--anel); }
+body.mesa .btn-primary { background: var(--pri-700); border-color: var(--pri-700); color: var(--no-pri); box-shadow: none; }
+body.mesa .btn-primary:hover { background: var(--pri-900); border-color: var(--pri-900); }
+html[data-tema="escuro"] body.mesa .btn-primary:hover { filter: brightness(1.12); background: var(--pri-700); border-color: var(--pri-700); }
+body.mesa .btn-secondary { background: var(--sup); color: var(--txt-forte-2); border-color: var(--lin-forte); }
+body.mesa .btn-secondary:hover { background: var(--sup-2); border-color: var(--lin-forte); }
+body.mesa .btn-ghost { color: var(--txt-2); }
+body.mesa .btn-ghost:hover { background: var(--bg-2); color: var(--txt); }
+body.mesa .btn-danger { background: var(--erro); border-color: var(--erro); color: #fff; }
+body.mesa .btn-danger:hover { filter: brightness(.92); background: var(--erro); border-color: var(--erro); }
+html[data-tema="escuro"] body.mesa .btn-danger { color: #2A0E0B; }
+
+/* ── Campos ───────────────────────────────────────────────────────── */
+body.mesa :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea, .form-control) {
+  background-color: var(--sup); color: var(--txt); border-color: var(--lin-forte); }
+body.mesa :is(input, select, textarea, .form-control):focus { outline: none; border-color: var(--pri-600); box-shadow: var(--anel); }
+body.mesa .form-control { border-radius: var(--r-ctl); }
+body.mesa .form-control::placeholder { color: var(--txt-3); }
+body.mesa .form-label { color: var(--txt-forte-2); }
+body.mesa .form-hint { color: var(--txt-2); }
+body.mesa :is(.form-control:disabled, .form-control[readonly]) { background: var(--bg-2); color: var(--txt-2); }
+body.mesa :is(input[type=checkbox], input[type=radio], input[type=range]) { accent-color: var(--pri-600); }
+
+/* ── Tabelas: cabeçalho sem caixa alta, linha neutra, passar o mouse = tom da cor de destaque ── */
+body.mesa thead th { background: var(--sup-2); color: var(--txt-2); border-bottom: 1px solid var(--lin-forte); text-transform: none; letter-spacing: 0;
+  font-size: 11.5px; font-weight: 650; }
+body.mesa tbody td { color: var(--txt-forte-2); border-bottom-color: var(--lin); }
+body.mesa tbody tr:nth-child(even) td { background: transparent; }
+body.mesa tbody tr:hover td { background: var(--pri-50) !important; }
+body.mesa .mono { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+
+/* ── Selos: tingidos (selo pequeno pode), cada um com par claro/escuro ── */
+body.mesa .badge { font-weight: 650; letter-spacing: .03em; }
+body.mesa .badge-verde  { background: var(--ok-bg);     color: var(--ok-txt); }
+body.mesa .badge-teal   { background: var(--teal-bg);   color: var(--teal-txt); }
+body.mesa .badge-blue   { background: var(--info-bg);   color: var(--info-txt); }
+body.mesa .badge-ouro   { background: var(--alerta-bg); color: var(--alerta-txt); }
+body.mesa .badge-erro   { background: var(--erro-bg);   color: var(--erro-txt); }
+body.mesa .badge-roxo   { background: var(--roxo-bg);   color: var(--roxo-txt); }
+body.mesa .badge-cinza  { background: var(--lin);       color: var(--txt-2); }
+body.mesa .badge-dark   { background: var(--lin-forte); color: var(--txt); }
+body.mesa .badge-critica { background: var(--erro); color: #fff; }          /* o único selo SÓLIDO (regra de estados) */
+html[data-tema="escuro"] body.mesa .badge-critica { color: #2A0E0B; }
+body.mesa .badge-outline { background: transparent; }
+body.mesa .badge-verde.badge-outline { border-color: var(--ok); color: var(--ok); }
+body.mesa .badge-ouro.badge-outline  { border-color: var(--alerta); color: var(--alerta); }
+body.mesa .badge-erro.badge-outline  { border-color: var(--erro); color: var(--erro); }
+body.mesa .badge-blue.badge-outline  { border-color: var(--info); color: var(--info); }
+body.mesa .badge-cinza.badge-outline { border-color: var(--lin-forte); color: var(--txt-2); }
+
+/* ── Avisos: texto colorido em cartão neutro, sem caixa tingida nem faixa lateral ── */
+body.mesa .alert { background: var(--sup-2); border: 1px solid var(--lin); border-radius: var(--r-ctl); color: var(--txt-forte-2); }
+body.mesa .alert-warning { color: var(--alerta-txt); }
+body.mesa .alert-danger  { color: var(--erro-txt); }
+body.mesa .alert-success { color: var(--ok-txt); }
+body.mesa .alert-info    { color: var(--info-txt); }
+
+/* ── Barras, ranking, legenda ─────────────────────────────────────── */
+body.mesa :is(.prog-bar, .rank-barra-track) { background: var(--bg-2); }
+body.mesa .prog-fill { background: var(--pri-600); }
+body.mesa :is(.rank-barra-label, .donut-legenda-label) { color: var(--txt-forte-2); }
+body.mesa :is(.rank-barra-valor, .donut-legenda-valor) { color: var(--txt); font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+body.mesa :is(.rank-barra-sub, .donut-legenda-pct, .prog-pct) { color: var(--txt-2); }
+
+/* ── Janelas ──────────────────────────────────────────────────────── */
+body.mesa :is(.modal-overlay, .perfil-overlay, .mesa-ov) { background: rgba(6, 14, 10, .45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+body.mesa .modal { background: var(--sup); color: var(--txt); border-radius: var(--r-xl); box-shadow: var(--sh-2); }
+body.mesa :is(.modal-header, .modal-footer) { border-color: var(--lin); }
+body.mesa .modal-footer { background: var(--sup-2); }
+body.mesa .modal-title { color: var(--txt); font-weight: 700; letter-spacing: -.01em; }
+body.mesa .modal-close { background: var(--bg-2); color: var(--txt-2); border-radius: var(--r-pill); }
+body.mesa .modal-close:hover { background: var(--lin-forte); color: var(--txt); }
+body.mesa .loading-overlay { background: color-mix(in srgb, var(--bg) 72%, transparent); }
+body.mesa .loading-text { color: var(--txt-2); }
+@media (prefers-reduced-motion: no-preference) {
+  body.mesa .modal-overlay.aberto .modal { animation: mesa-janela var(--dur-3) var(--ease); }
+  @keyframes mesa-janela { from { transform: translateY(16px) scale(.98); opacity: 0; } }
+}
+
+/* ── Vazio, espera, divisória ─────────────────────────────────────── */
+body.mesa .empty-state { color: var(--txt-2); }
+body.mesa .spinner { border-color: var(--lin-forte); border-top-color: var(--pri-600); }
+body.mesa .divider { border-top-color: var(--lin); }
+body.mesa .skeleton { background: linear-gradient(90deg, var(--bg-2) 0%, var(--sup-2) 50%, var(--bg-2) 100%); background-size: 200% 100%; }
+
+/* ── Abas da página → controle segmentado (classe nova; telas adotam na Parte 4) ── */
+body.mesa .mesa-abas { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; margin-bottom: 20px; background: var(--bg-2); border-radius: var(--r-ctl); }
+body.mesa .mesa-aba { border: 0; border-radius: 8px; padding: 8px 16px; background: transparent; font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--txt-2); cursor: pointer; transition: background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease); }
+body.mesa .mesa-aba:hover { color: var(--txt); }
+body.mesa .mesa-aba:is(.ativa, [aria-selected="true"]) { background: var(--sup); color: var(--txt); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+html[data-tema="escuro"] body.mesa .mesa-aba:is(.ativa, [aria-selected="true"]) { background: #2A3830; }
+
+/* ── Seletor Claro/Escuro (js/tema.js → SigucTema.seletorHTML) ─────── */
+.mesa-tema { display: inline-flex; gap: 2px; padding: 3px; background: var(--bg-2, #E9EDEA); border-radius: var(--r-ctl, 10px); flex: none; }
+.mesa-tema button { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; border: 0; border-radius: 8px; background: transparent;
+  padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 600; color: var(--txt-2, #56655C); cursor: pointer; }
+.mesa-tema button[aria-pressed="true"] { background: var(--sup, #fff); color: var(--txt, #0E1A13); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+html[data-tema="escuro"] .mesa-tema button[aria-pressed="true"] { background: #2A3830; }
+.mesa-tema button:focus-visible { outline: none; box-shadow: var(--anel, 0 0 0 3px rgba(36, 112, 74, .3)); }
+.mesa-tema svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 600px) { .mesa-tema button { font-size: 0; gap: 0; padding: 6px 8px; } }
+
+/* ── Escolha do tema na 1ª visita (SigucTema.perguntar) ───────────── */
+.mesa-escolha { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 16px; background: rgba(6, 14, 10, .45);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-family: var(--font-sans); }
+.mesa-escolha[hidden] { display: none; }
+.mesa-escolha > div { width: min(460px, 100%); background: var(--sup); color: var(--txt); border-radius: var(--r-xl); padding: 26px 24px 22px;
+  box-shadow: var(--sh-2); text-align: center; }
+.mesa-escolha h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.mesa-escolha p { margin: 0; font-size: 13px; color: var(--txt-2); }
+.mesa-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 16px; }
+.mesa-op { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: var(--r-card); border: 2px solid var(--lin);
+  background: var(--sup); color: var(--txt); font: inherit; font-weight: 650; font-size: 14px; cursor: pointer; }
+.mesa-op[aria-pressed="true"] { border-color: var(--pri-600); box-shadow: var(--anel); }
+.mesa-op:focus-visible { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.mesa-op small { font-weight: 400; font-size: 12px; color: var(--txt-2); }
+.mesa-mini { width: 100%; aspect-ratio: 16/10; border-radius: 10px; display: grid; grid-template-columns: 22% 1fr; overflow: hidden; border: 1px solid rgba(0, 0, 0, .08); }
+.mesa-mini i { display: block; background: #1F4E2C; }
+.mesa-mini span { padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+.mesa-mini b { display: block; height: 7px; width: 50%; border-radius: 4px; }
+.mesa-mini em { display: block; flex: 1; border-radius: 6px; }
+.mesa-mini.claro span { background: #F3F5F3; } .mesa-mini.claro b { background: #0E1A13; } .mesa-mini.claro em { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.mesa-mini.escuro span { background: #0B120E; } .mesa-mini.escuro b { background: #ECF3EF; } .mesa-mini.escuro em { background: #18231D; }
+.mesa-escolha .btn { width: 100%; justify-content: center; height: 42px; }
+
+/* quem pede menos movimento: transições curtas da mesa desligadas */
+@media (prefers-reduced-motion: reduce) {
+  body.mesa :is(.btn, .mesa-aba) { transition: none; }
+}

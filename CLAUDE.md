@@ -154,6 +154,18 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   descarta o resultado — bug antigo, corrigir na Onda B); 29 telas já rolam de lado no celular e Viagens da Frota
   (248 px) e Pesquisas (503 px) até no computador.
 - Tela nova de mesa entra sozinha no inventário e no teste (qualquer página que chame `gerarLayout('…')`).
+- **Parte 1 (19/12) — base de cores e tema, ainda sem tela usando**: `css/mesa.css` (tokens claro/escuro do DIMA,
+  valendo SÓ sob `body.mesa`; redefine no escopo os nomes do `global.css`, então `.card/.btn/.form-control`, tabelas,
+  selos, avisos e `.modal` seguem o tema; `--pri-*` lê `--acao-*` com o verde da marca de reserva; `--font-display`
+  = DM Sans dentro da mesa) e `js/tema.js` (`SigucTema`, `localStorage siguc_tema`, padrão claro). **`js/tema.js` vai
+  no `<head>` sem `defer`** — aplica o tema ao ser lido, sem piscar. Escopo dos tokens: `.main-content`, `.modal-overlay`,
+  `.perfil-overlay`, `.loading-overlay`, `.mesa-escolha` e `.mesa-ov` — **janela nova anexada ao `<body>` leva
+  `.mesa-ov`**, senão fica sem cor. O menu lateral fica fora (cores próprias, Parte 2). Aviso (`.alert`) na mesa =
+  texto colorido em cartão neutro, sem caixa tingida. ⚠️ Token nunca aponta para si mesmo (`--erro-bg: var(--erro-bg)`
+  anula a cor; veio assim do DIMA e apagava o fundo do selo de erro). `--txt-3` do SIGUC é `#77867D` (o do DIMA dá
+  2,94:1 no branco). Guarda: `tests/mesa-tema.test.js` (11, harness `tests/fixtures/mesa-harness.html`): contraste
+  AA medido no navegador nos dois temas, nada muda fora de `body.mesa`, menu fora do escopo, seletor e outras abas,
+  pergunta da 1ª visita (`SigucTema.perguntar`, só em `body.mesa`).
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5471,8 +5483,8 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
   conferida; contrafactual conferido) e bloco 9c do `10_testes.sql`.
 
 ## Próxima tarefa
-**Visual do DIMA no SIGUC** — Parte 0 (guarda e inventário) entregue; próxima é a Parte 1 (base de cores e
-tema: `css/mesa.css` + `js/tema.js`, sem mudar nenhuma tela). Plano em `docs/visual/plano.md`.
+**Visual do DIMA no SIGUC** — Partes 0 (guarda e inventário) e 1 (`css/mesa.css` + `js/tema.js`) entregues; próxima
+é a Parte 2 (menu de vidro, cores do menu, cor de destaque e barra de cima — muda as 52 telas juntas). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor
