@@ -109,6 +109,7 @@ body.mesa .kpi-card.ouro { --kpi-cor: var(--alerta); }
 body.mesa .kpi-card.azul { --kpi-cor: var(--info); }
 body.mesa .kpi-card.erro { --kpi-cor: var(--erro); }
 body.mesa .kpi-card.roxo { --kpi-cor: var(--roxo); }
+body.mesa .kpi-card.neutro { --kpi-cor: var(--txt); }
 
 /* ── Botões ───────────────────────────────────────────────────────── */
 body.mesa .btn { border-radius: var(--r-ctl); font-weight: 600;

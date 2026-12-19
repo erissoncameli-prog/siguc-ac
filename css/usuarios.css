@@ -1,0 +1,41 @@
+/* ── Usuários (pages/usuarios.html) — visual da mesa ─────────────────────────
+   Tela convertida para o design system (Parte 4 de docs/visual/plano.md): body.mesa +
+   css/mesa.css. Números do topo = .kpi-card; só tokens; prefixo us-. */
+
+.us-cab { margin-bottom: 16px; }
+.us-cab h2 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--txt); margin: 0; }
+.us-cab p { font-size: 12.5px; color: var(--txt-2); margin: 2px 0 0; }
+
+.us-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.us-barra .us-busca { flex: 1 1 220px; min-width: 0; max-width: 340px; }
+.us-barra .us-perfil { width: 170px; }
+.us-barra .us-acoes { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* pessoa: avatar + nome + cargo */
+.us-pessoa { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+.us-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--pri-100); color: var(--pri-700); font-size: 11px; font-weight: 700; background-size: cover; background-position: center; }
+.us-nome { font-size: 13px; font-weight: 600; color: var(--txt); }
+.us-cargo { font-size: 11.5px; color: var(--txt-2); }
+.us-email { font-size: 12px; color: var(--txt-2); }
+.us-uc { font-size: 12px; }
+.us-quando { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.us-hora { display: block; font-size: 11px; color: var(--txt-2); }
+.us-mudo { color: var(--txt-3); }
+.us-acoes-lin { display: flex; gap: 4px; flex-wrap: nowrap; }
+.us-vazio { text-align: center; padding: 32px; color: var(--txt-2); }
+.us-erro { text-align: center; padding: 32px; color: var(--erro); }
+
+/* janelas */
+.us-modal-estreito { max-width: 400px; }
+.us-reset-quem { font-size: 13px; color: var(--txt-2); margin-bottom: 16px; }
+.us-foto { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 14px; }
+.us-foto .avatar-foto-wrap { width: 84px; height: 84px; }
+.us-foto .avatar-foto { font-size: 24px; }
+.us-foto .form-hint { text-align: center; }
+
+@media (max-width: 600px) {
+  .us-barra .us-busca, .us-barra .us-perfil { max-width: none; width: 100%; flex: 1 1 100%; }
+  .us-barra .us-acoes { margin-left: 0; width: 100%; }
+  .us-barra .us-acoes .btn { flex: 1 1 auto; justify-content: center; }
+}

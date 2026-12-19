@@ -200,6 +200,13 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   (3) Em `css/mesa.css`: número do topo sem a faixa colorida no alto (cor só no número), chips de filtro `.mesa-chip`
   (`.on`/`aria-pressed`), `.mesa-sec` (cabeçalho de seção), `.mesa-nota`, abas `.mesa-aba` (Parte 1). Guarda:
   `tests/janelas.test.js` (10; contrafactual conferido — sem o `stopImmediatePropagation` e sem a trava de `body.mesa` reprova).
+- **Parte 4, Onda A — receita de conversão de uma tela** (1º lote 19/12: Usuários, Histórico de acessos, Saúde do sistema):
+  no `<head>` `<meta name="theme-color" content="#F3F5F3">`, `css/mesa.css`, `css/<tela>.css` (prefixo próprio, só tokens) e
+  `js/tema.js` sem `defer`; `<body class="mesa">`; o `<style>` da página e todo `style=""` viram classes; números do topo =
+  `.kpi-card` (`neutro` = número na cor do texto, `ouro`/`erro` só quando o número pede atenção); filtros = `.mesa-chip` com
+  `aria-pressed`; ícones por `bico()`; espera por `skeleton*HTML()`; `confirm()` → `sigucConfirmar` (perigo explica o que
+  acontece). Achado junto em Usuários: o `onclick` levava o OBJETO inteiro em JSON (`editarUsuario({...})`) e quebrava com
+  apóstrofo no nome — ação de linha recebe o id e busca na lista carregada. Conferir em claro/escuro e 390 px, rodar a guarda.
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5518,7 +5525,8 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes); próxima é a Parte 4, Onda A (converter as telas simples para `body.mesa`). Plano em `docs/visual/plano.md`.
+componentes) e o 1º lote da Parte 4, Onda A (Usuários, Histórico de acessos, Saúde do sistema). Próximo: resto da Onda A
+(Configurações, Meus dados, Diagnóstico Socioeconômico, Água, Recursos Hídricos, Ar). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor

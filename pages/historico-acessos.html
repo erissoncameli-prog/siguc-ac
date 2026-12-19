@@ -3,36 +3,19 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>SIGUC-AC · Histórico de Acessos</title>
+<meta name="theme-color" content="#F3F5F3">
 <link rel="stylesheet" href="../css/global.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
-<style>
-.stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px }
-.stat-card { background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:16px 18px }
-.stat-label { font-size:11px; color:#9CA3AF; font-weight:500; letter-spacing:.04em; text-transform:uppercase; margin-bottom:6px }
-.stat-val { font-size:26px; font-weight:700; color:#111827; line-height:1 }
-.stat-sub { font-size:11px; color:#9CA3AF; margin-top:4px }
-.stat-card.danger .stat-val { color:#DC2626 }
-.stat-card.warn .stat-val { color:#D97706 }
-.stat-card.ok .stat-val { color:#059669 }
-.evento-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:6px; font-size:11px; font-weight:600 }
-.ev-login { background:#D1FAE5; color:#065F46 }
-.ev-falha { background:#FEE2E2; color:#991B1B }
-.ev-logout { background:#E0E7FF; color:#3730A3 }
-.ev-sessao { background:#FEF3C7; color:#92400E }
-.ip-cell { font-family:monospace; font-size:11.5px; color:#6B7280 }
-.ua-cell { font-size:11px; color:#9CA3AF; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.filter-chip { display:inline-flex; align-items:center; gap:4px; padding:5px 11px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; border:1.5px solid #E5E7EB; background:#fff; color:#374151; transition:all .15s }
-.filter-chip.ativo { background:#1F4E2C; color:#fff; border-color:#1F4E2C }
-.filter-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px }
-.vol-btn { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1.5px solid #E5E7EB; background:#fff; color:#374151; font-size:12px; font-weight:500; cursor:pointer; text-decoration:none; margin-bottom:16px; transition:all .15s }
-.vol-btn:hover { background:#F9FAFB; border-color:#D1D5DB }
-</style>
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/historico-acessos.css">
+<!-- tema antes de pintar (visual da mesa, docs/visual/plano.md) -->
+<script src="../js/tema.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <script>
@@ -52,44 +35,24 @@ const POR_PAGINA = 50
     gerarLayout('Histórico de Acessos', 'usuarios') +
     `<div class="fade-in">
       ${nomeUsuario
-        ? `<a class="vol-btn" href="usuarios.html">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            Voltar para Usuários
-           </a>
-           <div style="margin-bottom:16px">
-             <div style="font-size:18px;font-weight:700;color:#111827">${esc(nomeUsuario)}</div>
-             <div style="font-size:12px;color:#9CA3AF">Histórico de acessos deste usuário</div>
-           </div>`
-        : `<div style="margin-bottom:16px">
-             <div style="font-size:18px;font-weight:700;color:#111827">Histórico de Acessos</div>
-             <div style="font-size:12px;color:#9CA3AF">Registro completo de logins, falhas e sessões</div>
-           </div>`
+        ? `<a class="ha-volta" href="usuarios.html">${bico('chevron-left')} Voltar para Usuários</a>
+           <div class="ha-cab"><h2>${esc(nomeUsuario)}</h2><p>Histórico de acessos deste usuário</p></div>`
+        : `<div class="ha-cab"><h2>Histórico de Acessos</h2><p>Registro completo de logins, falhas e sessões</p></div>`
       }
-      <div class="stat-grid" id="stats-grid">
-        <div class="stat-card"><div class="stat-label">Carregando...</div><div class="stat-val">—</div></div>
-      </div>
+      <div class="kpi-grid" id="stats-grid">${skeletonBlocoHTML(2)}</div>
       <div class="card">
-        <div style="padding:16px 18px;border-bottom:1px solid #F3F4F6;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <div class="filter-chips" id="filter-chips">
-            <button class="filter-chip ativo" onclick="setTipo('')">Todos</button>
-            <button class="filter-chip" onclick="setTipo('login')">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Logins
-            </button>
-            <button class="filter-chip" onclick="setTipo('falha_login')">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              Falhas
-            </button>
-            <button class="filter-chip" onclick="setTipo('logout')">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              Logouts
-            </button>
+        <div class="ha-barra">
+          <div class="mesa-chips" id="filter-chips" role="group" aria-label="Tipo de evento">
+            <button type="button" class="mesa-chip" data-tipo="" aria-pressed="true" onclick="setTipo('')">Todos</button>
+            <button type="button" class="mesa-chip" data-tipo="login" aria-pressed="false" onclick="setTipo('login')">${bico('check')} Logins</button>
+            <button type="button" class="mesa-chip" data-tipo="falha_login" aria-pressed="false" onclick="setTipo('falha_login')">${bico('x')} Falhas</button>
+            <button type="button" class="mesa-chip" data-tipo="logout" aria-pressed="false" onclick="setTipo('logout')">${bico('logout')} Logouts</button>
           </div>
-          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-            <input type="date" class="form-control" id="fil-de" style="width:140px;font-size:12px" onchange="carregar()" title="A partir de">
-            <span style="font-size:12px;color:#9CA3AF">até</span>
-            <input type="date" class="form-control" id="fil-ate" style="width:140px;font-size:12px" onchange="carregar()" title="Até">
-            <input class="form-control" id="fil-busca" placeholder="Buscar e-mail ou IP..." style="width:190px;font-size:12px" oninput="renderTabela()">
+          <div class="ha-filtros">
+            <input type="date" class="form-control" id="fil-de" onchange="carregar()" title="A partir de" aria-label="A partir de">
+            <span>até</span>
+            <input type="date" class="form-control" id="fil-ate" onchange="carregar()" title="Até" aria-label="Até">
+            <input class="form-control ha-busca" id="fil-busca" placeholder="Buscar e-mail ou IP..." aria-label="Buscar e-mail ou IP" oninput="renderTabela()">
           </div>
         </div>
         <div class="table-wrap"><div class="table-scroll">
@@ -104,10 +67,10 @@ const POR_PAGINA = 50
                 <th>Status</th>
               </tr>
             </thead>
-            <tbody id="tbody"><tr><td colspan="6" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+            <tbody id="tbody">${skeletonTabelaHTML(_usuarioFiltro ? 5 : 6, 6)}</tbody>
           </table>
         </div></div>
-        <div id="paginacao" style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #F3F4F6;font-size:12px;color:#9CA3AF"></div>
+        <div id="paginacao" class="ha-pag"></div>
       </div>
     </div>` +
     '</div></div></div>'
@@ -134,7 +97,7 @@ async function carregar() {
   const { data, error } = await q
   if (error) {
     document.getElementById('tbody').innerHTML =
-      `<tr><td colspan="6" style="text-align:center;padding:32px;color:#DC2626">Erro: ${esc(error.message)}</td></tr>`
+      `<tr><td colspan="6" class="ha-erro">Erro: ${esc(error.message)}</td></tr>`
     return
   }
   _dados = data || []
@@ -149,27 +112,13 @@ function renderStats() {
   const hoje    = new Date().toISOString().slice(0,10)
   const hojeCt  = _dados.filter(r => r.created_at?.startsWith(hoje)).length
 
-  document.getElementById('stats-grid').innerHTML = `
-    <div class="stat-card ok">
-      <div class="stat-label">Logins bem-sucedidos</div>
-      <div class="stat-val">${logins}</div>
-      <div class="stat-sub">no período</div>
-    </div>
-    <div class="stat-card danger">
-      <div class="stat-label">Falhas de login</div>
-      <div class="stat-val">${falhas}</div>
-      <div class="stat-sub">tentativas incorretas</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Total de eventos</div>
-      <div class="stat-val">${total}</div>
-      <div class="stat-sub">todos os tipos</div>
-    </div>
-    <div class="stat-card ${hojeCt > 0 ? 'ok' : ''}">
-      <div class="stat-label">Acessos hoje</div>
-      <div class="stat-val">${hojeCt}</div>
-      <div class="stat-sub">${new Date().toLocaleDateString('pt-BR')}</div>
-    </div>`
+  // números do topo: cor só no número (falha em vermelho quando há; o resto neutro)
+  const kpi = (rot, val, sub, cls) => `<div class="kpi-card ${cls}"><div class="kpi-label">${rot}</div><div class="kpi-valor">${formatNum(val)}</div><div class="kpi-sub">${sub}</div></div>`
+  document.getElementById('stats-grid').innerHTML =
+    kpi('Logins bem-sucedidos', logins, 'no período', '') +
+    kpi('Falhas de login', falhas, 'tentativas incorretas', falhas ? 'erro' : 'neutro') +
+    kpi('Total de eventos', total, 'todos os tipos', 'neutro') +
+    kpi('Acessos hoje', hojeCt, new Date().toLocaleDateString('pt-BR'), 'neutro')
 }
 
 function renderTabela() {
@@ -188,7 +137,7 @@ function renderTabela() {
   const tbody = document.getElementById('tbody')
   if (!pagina.length) {
     const cols = _usuarioFiltro ? 5 : 6
-    tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum registro encontrado</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="${cols}" class="ha-vazio">Nenhum registro encontrado</td></tr>`
   } else {
     tbody.innerHTML = pagina.map(r => {
       const ev = eventoLabel(r.tipo_evento)
@@ -196,16 +145,16 @@ function renderTabela() {
       const dt = new Date(r.created_at)
       const dtStr = dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' })
       return `<tr>
-        <td style="font-size:12px;white-space:nowrap">${dtStr}</td>
+        <td class="ha-quando">${dtStr}</td>
         ${!_usuarioFiltro ? `<td>
-          <div style="font-size:12px;font-weight:600">${esc(r.usuarios?.nome_completo || '—')}</div>
-          <div style="font-size:11px;color:#9CA3AF">${esc(r.email)}</div>
+          <div class="ha-nome">${esc(r.usuarios?.nome_completo || '—')}</div>
+          <div class="ha-email">${esc(r.email)}</div>
         </td>` : ''}
-        <td><span class="evento-badge ${ev.cls}">${ev.icon} ${ev.label}</span>
-          ${r.motivo_falha ? `<div style="font-size:10px;color:#9CA3AF;margin-top:2px">${esc(r.motivo_falha)}</div>` : ''}
+        <td><span class="ha-ev ${ev.cls}">${bico(ev.icon)} ${ev.label}</span>
+          ${r.motivo_falha ? `<div class="ha-motivo">${esc(r.motivo_falha)}</div>` : ''}
         </td>
-        <td class="ip-cell">${esc(r.ip_address || '—')}</td>
-        <td class="ua-cell" title="${esc(r.user_agent || '')}">${esc(ua)}</td>
+        <td class="ha-ip">${esc(r.ip_address || '—')}</td>
+        <td class="ha-ua" title="${esc(r.user_agent || '')}">${esc(ua)}</td>
         <td><span class="badge ${r.sucesso ? 'badge-verde' : 'badge-erro'}">${r.sucesso ? 'Sucesso' : 'Falha'}</span></td>
       </tr>`
     }).join('')
@@ -216,9 +165,9 @@ function renderTabela() {
   pag.innerHTML = total <= POR_PAGINA
     ? `<span>${total} registro${total !== 1 ? 's' : ''}</span>`
     : `<span>${inicio + 1}–${Math.min(inicio + POR_PAGINA, total)} de ${total}</span>
-       <div style="display:flex;gap:4px">
-         <button class="btn btn-xs btn-ghost" onclick="mudarPag(${_paginaAtual - 1})" ${_paginaAtual <= 1 ? 'disabled' : ''}>‹ Anterior</button>
-         <button class="btn btn-xs btn-ghost" onclick="mudarPag(${_paginaAtual + 1})" ${_paginaAtual >= totalPags ? 'disabled' : ''}>Próximo ›</button>
+       <div>
+         <button class="btn btn-xs btn-ghost" onclick="mudarPag(${_paginaAtual - 1})" ${_paginaAtual <= 1 ? 'disabled' : ''}>${bico('chevron-left')} Anterior</button>
+         <button class="btn btn-xs btn-ghost" onclick="mudarPag(${_paginaAtual + 1})" ${_paginaAtual >= totalPags ? 'disabled' : ''}>Próximo ${bico('chevron-right')}</button>
        </div>`
 }
 
@@ -226,20 +175,18 @@ function mudarPag(n) { _paginaAtual = n; renderTabela(); document.querySelector(
 
 function setTipo(tipo) {
   _tipoFiltro = tipo
-  document.querySelectorAll('.filter-chip').forEach((el, i) => {
-    el.classList.toggle('ativo', (i === 0 && !tipo) || el.getAttribute('onclick')?.includes(`'${tipo}'`))
-  })
+  document.querySelectorAll('#filter-chips .mesa-chip').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.tipo === tipo)))
   carregar()
 }
 
 function eventoLabel(tipo) {
   const map = {
-    login:       { label: 'Login',    cls: 'ev-login',  icon: '✓' },
-    falha_login: { label: 'Falha',    cls: 'ev-falha',  icon: '✕' },
-    logout:      { label: 'Logout',   cls: 'ev-logout', icon: '→' },
-    sessao_expirada: { label: 'Expirou', cls: 'ev-sessao', icon: '⏱' },
+    login:       { label: 'Login',    cls: 'ha-ev-login',  icon: 'check' },
+    falha_login: { label: 'Falha',    cls: 'ha-ev-falha',  icon: 'x' },
+    logout:      { label: 'Logout',   cls: 'ha-ev-logout', icon: 'logout' },
+    sessao_expirada: { label: 'Expirou', cls: 'ha-ev-sessao', icon: 'clock' },
   }
-  return map[tipo] || { label: tipo, cls: 'ev-sessao', icon: '·' }
+  return map[tipo] || { label: esc(tipo), cls: 'ha-ev-sessao', icon: 'clock' }
 }
 
 function parseUA(ua) {

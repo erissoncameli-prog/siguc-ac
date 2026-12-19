@@ -39,7 +39,8 @@ Guarda: `tests/visual-casca.test.js` (abre as 52 telas em computador e celular c
   (`js/janelas.js`: pilha só em `body.mesa`, `sigucConfirmar`/`sigucAviso` em todas).
 - **Parte 4 — Conversão tela a tela** (ondas no inventário): `body.mesa`, `<style>` → `css/<tela>.css` com
   prefixo, cor fixa → token, emoji → ícone SVG.
-  - Onda A: telas simples (Usuários, Configurações, Água, Recursos Hídricos, Ar…).
+  - Onda A: telas simples (Usuários, Configurações, Água, Recursos Hídricos, Ar…). **1º lote entregue 19/12**:
+    Usuários, Histórico de acessos e Saúde do sistema (receita da conversão no `CLAUDE.md`).
   - Onda B: painéis (Dashboard, Executivo, Painel do Gestor, Fogo e Desmatamento, Alertas, Relatórios…).
   - Onda C: Frota, Biomonitor e Brigadas de mesa (aposenta os temas de módulo).
   - Onda D: telas pesadas (Mapa das UCs — moldura no tema, mapa sempre claro —, relatórios do Biomonitor e

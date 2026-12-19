@@ -1,0 +1,42 @@
+/* ── Histórico de Acessos (pages/historico-acessos.html) — visual da mesa ────
+   Tela convertida para o design system (Parte 4 de docs/visual/plano.md): body.mesa +
+   css/mesa.css. Números do topo = .kpi-card; filtros = .mesa-chip. Só tokens; prefixo ha-. */
+
+.ha-volta { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; color: var(--pri-600); font-size: 12.5px;
+  font-weight: 600; text-decoration: none; }
+.ha-volta:hover { text-decoration: underline; }
+.ha-cab { margin-bottom: 16px; }
+.ha-cab h2 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--txt); margin: 0; }
+.ha-cab p { font-size: 12.5px; color: var(--txt-2); margin: 2px 0 0; }
+
+.ha-barra { padding: 14px 18px; border-bottom: 1px solid var(--lin); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ha-barra .mesa-chips { margin-bottom: 0; }
+.ha-filtros { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ha-filtros .form-control { width: 140px; height: 36px; font-size: 12.5px; }
+.ha-filtros .ha-busca { width: 200px; }
+.ha-filtros span { font-size: 12px; color: var(--txt-2); }
+
+/* evento: selo tingido pequeno com ícone */
+.ha-ev { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--r-pill); font-size: 11.5px; font-weight: 650; }
+.ha-ev-login  { background: var(--ok-bg);     color: var(--ok-txt); }
+.ha-ev-falha  { background: var(--erro-bg);   color: var(--erro-txt); }
+.ha-ev-logout { background: var(--info-bg);   color: var(--info-txt); }
+.ha-ev-sessao { background: var(--alerta-bg); color: var(--alerta-txt); }
+.ha-motivo { font-size: 11.5px; color: var(--txt-2); margin-top: 3px; }
+
+.ha-quando { font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ha-nome { font-size: 12.5px; font-weight: 600; color: var(--txt); }
+.ha-email { font-size: 12px; color: var(--txt-2); }
+.ha-ip { font-size: 12px; color: var(--txt-2); font-variant-numeric: tabular-nums; }
+.ha-ua { font-size: 12px; color: var(--txt-2); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ha-vazio { text-align: center; padding: 32px; color: var(--txt-2); }
+.ha-erro { text-align: center; padding: 32px; color: var(--erro); }
+
+.ha-pag { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--lin);
+  font-size: 12.5px; color: var(--txt-2); font-variant-numeric: tabular-nums; }
+.ha-pag > div { display: flex; gap: 4px; }
+
+@media (max-width: 600px) {
+  .ha-filtros { margin-left: 0; width: 100%; }
+  .ha-filtros .form-control, .ha-filtros .ha-busca { flex: 1 1 130px; width: auto; }
+}

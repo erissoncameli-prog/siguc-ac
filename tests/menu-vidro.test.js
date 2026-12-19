@@ -176,8 +176,10 @@ test('menu da conta: abre, foco no 1º item, Esc fecha e devolve o foco, clique 
 
 test('seletor Claro | Escuro só nas telas com body.mesa; aba do menu na cor do fundo da mesa', async ({ page }) => {
   await preparar(page)
-  await abrir(page, 'usuarios')
+  await abrir(page, 'unidades')                    // tela ainda não convertida (sem body.mesa)
   await expect(page.locator('.topbar .mesa-tema')).toHaveCount(0)
+  await abrir(page, 'usuarios')                    // convertida na Onda A
+  await expect(page.locator('.topbar .mesa-tema')).toHaveCount(1)
 
   const p2 = await page.context().newPage()
   await preparar(p2, { mesa: true, local: { siguc_tema: 'claro' } })
