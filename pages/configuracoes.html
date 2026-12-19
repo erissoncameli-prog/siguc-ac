@@ -2,8 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Configurações</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/configuracoes.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -11,124 +15,8 @@
 <script src="../js/lgpd.js"></script>
 <script src="../js/layout.js"></script>
 <script src="../js/config-sistema.js"></script>
-<style>
-.cfg-tabs{display:flex;border-bottom:2px solid var(--borda);background:#fff;border-radius:var(--raio) var(--raio) 0 0;overflow-x:auto}
-.cfg-tab{padding:11px 18px;font-size:12px;font-weight:500;border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--cinza-500);font-family:inherit;white-space:nowrap;flex-shrink:0}
-.cfg-tab.ativo{color:var(--floresta);border-bottom-color:var(--verde-c);font-weight:700}
-.cfg-tab:hover:not(.ativo){background:var(--cinza-50)}
-
-.cfg-section{margin-bottom:20px}
-.cfg-section-title{font-size:11px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--cinza-100)}
-
-.field{margin-bottom:14px}
-.field label{display:block;font-size:11px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
-.field input,.field textarea,.field select{width:100%;padding:8px 10px;border:1px solid var(--borda);border-radius:6px;font-size:13px;color:var(--cinza-700);background:#fff;font-family:inherit}
-.field input:focus,.field textarea:focus{outline:none;border-color:var(--verde-c);box-shadow:0 0 0 2px rgba(82,183,136,.15)}
-.field .hint{font-size:10px;color:var(--cinza-400);margin-top:3px}
-.field textarea{resize:vertical;min-height:60px}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-
-.logo-drop{border:2px dashed var(--borda);border-radius:8px;padding:20px;text-align:center;cursor:pointer;transition:all .15s;background:var(--cinza-50)}
-.logo-drop:hover{border-color:var(--verde-c);background:#f0fdf4}
-.logo-drop input[type=file]{display:none}
-.logo-drop .ld-ico{font-size:28px;margin-bottom:6px}
-.logo-drop .ld-label{font-size:12px;font-weight:600;color:var(--cinza-600)}
-.logo-drop .ld-hint{font-size:10px;color:var(--cinza-400);margin-top:3px}
-
-.logo-preview-wrap{display:flex;align-items:center;gap:10px;padding:10px;background:var(--cinza-50);border-radius:6px;border:1px solid var(--borda)}
-.logo-preview-wrap img{height:52px;max-width:120px;object-fit:contain;border-radius:4px}
-.logo-preview-wrap .lp-info{flex:1}
-.logo-preview-wrap .lp-info .lp-nome{font-size:12px;font-weight:600;color:var(--cinza-700)}
-.logo-preview-wrap .lp-info .lp-hint{font-size:10px;color:var(--cinza-400);margin-top:2px}
-.logo-preview-wrap .lp-rem{font-size:11px;color:#dc2626;cursor:pointer;border:1px solid #fca5a5;background:#fef2f2;border-radius:4px;padding:4px 10px;font-family:inherit}
-
-/* Preview cabeçalho */
-.cab-preview{border:1.5px solid var(--borda);border-radius:var(--raio);overflow:hidden}
-.cab-preview-label{font-size:10px;font-weight:700;color:var(--cinza-400);text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;background:var(--cinza-50);border-bottom:1px solid var(--borda)}
-.cab-prev-body{padding:14px 18px;display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--floresta)}
-.cab-prev-logos{display:flex;align-items:center;gap:10px}
-.cab-prev-logo{width:48px;height:48px;background:var(--cinza-100);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
-.cab-prev-logo img{width:100%;height:100%;object-fit:contain}
-.cab-prev-div{width:1px;height:44px;background:var(--borda)}
-.cab-prev-txt{flex:1}
-.cab-prev-txt .gov{font-size:8px;color:var(--cinza-400);text-transform:uppercase;letter-spacing:.06em}
-.cab-prev-txt .sec{font-size:12px;font-weight:700;color:var(--floresta);line-height:1.2}
-.cab-prev-txt .dir{font-size:10px;color:var(--cinza-500)}
-.cab-prev-meta{text-align:right;font-size:9px;color:var(--cinza-400);line-height:1.6}
-.cab-prev-foot{padding:7px 18px;background:var(--cinza-50);display:flex;justify-content:space-between;font-size:9px;color:var(--cinza-400)}
-
-.alerta-info{display:flex;gap:10px;padding:10px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;font-size:11px;color:#1e40af;line-height:1.5;margin-bottom:16px}
-
-/* Tab content */
-.cfg-pane{display:none}.cfg-pane.ativo{display:block}
-
-/* Hierarquia drag */
-.hier-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:6px;margin-bottom:6px;cursor:grab}
-.hier-item:active{cursor:grabbing;opacity:.8}
-.hier-item .hi-handle{color:var(--cinza-400);font-size:16px;flex-shrink:0}
-.hier-item .hi-num{width:22px;height:22px;border-radius:50%;background:var(--floresta);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.hier-item .hi-label{flex:1;font-size:12px;font-weight:600;color:var(--cinza-700)}
-.hier-item .hi-toggle{font-size:11px;color:var(--cinza-500);cursor:pointer;border:1px solid var(--borda);border-radius:4px;padding:3px 8px;background:#fff;font-family:inherit}
-
-/* Form footer */
-.form-footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 18px;border-top:1px solid var(--borda);background:var(--cinza-50);border-radius:0 0 var(--raio) var(--raio)}
-
-/* ── Painel de Armazenamento ──────────────────────────────────────────── */
-.arm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
-@media(max-width:640px){.arm-grid{grid-template-columns:1fr}}
-
-/* Card rosca */
-.arm-rosca-card{background:#fff;border:1px solid var(--borda);border-radius:var(--raio-lg);padding:20px;display:flex;gap:20px;align-items:flex-start}
-.arm-rosca-wrap{position:relative;flex-shrink:0}
-.arm-rosca-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-.arm-rosca-used{font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:700;color:var(--floresta);line-height:1}
-.arm-rosca-lbl{font-size:9px;color:var(--cinza-400);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
-.arm-legenda{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center}
-.arm-leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--cinza-700)}
-.arm-leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.arm-leg-val{margin-left:auto;font-size:10px;font-weight:700;color:var(--cinza-500)}
-
-/* Card anéis de quota (estilo iOS) */
-.arm-quota-card{background:#fff;border:1px solid var(--borda);border-radius:var(--raio-lg);padding:20px;display:flex;flex-direction:column;gap:16px;justify-content:center}
-.arm-ring-row{display:flex;gap:14px}
-.arm-ring-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}
-.arm-ring-wrap{position:relative;width:104px;height:104px;flex-shrink:0}
-.arm-ring-wrap svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.06))}
-.arm-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-.arm-ring-pct{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:700;line-height:1}
-.arm-ring-title{font-size:10.5px;font-weight:700;color:var(--cinza-600);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
-.arm-ring-sub{font-size:10.5px;color:var(--cinza-500);font-weight:600}
-.arm-ring-sub-fine{font-size:9.5px;color:var(--cinza-400)}
-.arm-quota-foot{font-size:10px;color:var(--cinza-400);padding-top:12px;border-top:1px solid var(--cinza-100);text-align:center}
-
-/* Lista de categorias */
-.arm-cat-list{display:flex;flex-direction:column;gap:0}
-.arm-cat-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--cinza-100)}
-.arm-cat-item:last-child{border-bottom:none}
-.arm-cat-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
-.arm-cat-label{flex:1;font-size:12px;color:var(--cinza-700);font-weight:500}
-.arm-cat-bar-wrap{width:120px;background:var(--cinza-100);border-radius:99px;height:6px;flex-shrink:0}
-.arm-cat-bar{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
-.arm-cat-val{font-size:11px;font-weight:700;color:var(--cinza-600);width:56px;text-align:right;flex-shrink:0}
-@media(max-width:500px){.arm-cat-bar-wrap{display:none}}
-
-/* Lista de buckets storage */
-.arm-bucket-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--cinza-100)}
-.arm-bucket-item:last-child{border-bottom:none}
-.arm-bucket-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
-.arm-bucket-nome{flex:1;font-size:12px;font-weight:600;color:var(--cinza-700)}
-.arm-bucket-val{font-size:11px;color:var(--cinza-500);font-weight:700}
-
-/* Estado de carregamento */
-.arm-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:48px;color:var(--cinza-400)}
-.arm-spinner{width:28px;height:28px;border:3px solid var(--cinza-100);border-top-color:var(--verde-c);border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.arm-ts{font-size:10px;color:var(--cinza-400);text-align:right}
-.arm-section-title{font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.07em;margin:20px 0 10px}
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 ;(async function(){
@@ -140,16 +28,16 @@
 
   document.getElementById('app').innerHTML =
     gerarLayout('Configurações','configuracoes') +
-    `<div class="page-content">
-      <div class="page-header">
+    `<div class="fade-in cfg-wrap">
+      <div class="cfg-cab">
         <div>
-          <div class="page-title">⚙️ Configurações Institucionais</div>
-          <div class="page-subtitle">Identidade, logos e cabeçalho dos relatórios</div>
+          <h2>Configurações institucionais</h2>
+          <p>Identidade, logos, cabeçalho dos relatórios, armazenamento e privacidade</p>
         </div>
-        <div style="font-size:11px;color:var(--cinza-400)">Acesso restrito — <strong>super_admin</strong></div>
+        <span class="cfg-restrito">${bico('shield')} Acesso restrito ao super_admin</span>
       </div>
-      <div id="cfg-content" style="max-width:900px"></div>
-    </div></div></div></div>`;
+      <div id="cfg-content">${skeletonBlocoHTML(6)}</div>
+    </div>` + '</div></div></div>';
 
   // Carregar dados
   const cfg = await getConfigSistema();
@@ -158,62 +46,64 @@
 
 function renderCfg(cfg){
   const c = document.getElementById('cfg-content');
+  const aba = (id, ic, rot, sel) => `<button class="mesa-aba${sel?' ativa':''}" role="tab" aria-selected="${sel?'true':'false'}" data-aba="${id}" onclick="trocarAba('${id}',this)">${bico(ic)} ${rot}</button>`;
+  const nota = txt => `<p class="cfg-nota">${txt}</p>`;
   c.innerHTML = `
-  <div class="card" style="overflow:hidden;margin-bottom:20px">
-    <div class="cfg-tabs">
-      <button class="cfg-tab ativo" onclick="trocarAba('identidade',this)">🏛 Identidade</button>
-      <button class="cfg-tab"       onclick="trocarAba('logos',this)">🖼 Logos</button>
-      <button class="cfg-tab"       onclick="trocarAba('hierarquia',this)">🏗 Hierarquia</button>
-      <button class="cfg-tab"       onclick="trocarAba('relatorios',this)">📋 Relatórios</button>
-      <button class="cfg-tab"       onclick="trocarAba('armazenamento',this)" id="tab-armazenamento">☁ Armazenamento</button>
-      <button class="cfg-tab"       onclick="trocarAba('privacidade',this)" id="tab-privacidade" style="display:inline-flex;align-items:center;gap:6px">${bico('shield')} Privacidade</button>
-      <button class="cfg-tab"       onclick="trocarAba('agua-legal',this)" id="tab-agua-legal" style="display:inline-flex;align-items:center;gap:6px">${bico('clipboard')} Qualidade da Água</button>
-    </div>
+  <div class="mesa-abas" role="tablist" id="cfg-abas">
+    ${aba('identidade','building','Identidade',true)}
+    ${aba('logos','image','Logos')}
+    ${aba('hierarquia','list','Hierarquia')}
+    ${aba('relatorios','file-text','Relatórios')}
+    ${aba('armazenamento','monitor','Armazenamento')}
+    ${aba('privacidade','shield','Privacidade')}
+    ${aba('agua-legal','droplet','Qualidade da Água')}
+  </div>
+  <div class="card cfg-card">
 
     <!-- TAB: IDENTIDADE -->
-    <div id="pane-identidade" class="cfg-pane ativo" style="padding:20px">
-      <div class="alerta-info">ℹ️ Estas informações aparecem no cabeçalho de todos os relatórios do SIGUC-AC.</div>
+    <div id="pane-identidade" class="cfg-pane ativo" role="tabpanel">
+      ${nota('Estas informações aparecem no cabeçalho de todos os relatórios do SIGUC-AC.')}
 
       <div class="cfg-section">
         <div class="cfg-section-title">Governo Estadual</div>
         <div class="grid-2">
-          <div class="field"><label>Nome do Governo</label><input id="f-gov-nome" value="${esc(cfg.governo?.nome||'Governo do Estado do Acre')}"></div>
-          <div class="field"><label>Gestão / Mandato</label><input id="f-gov-gestao" value="${esc(cfg.governo?.gestao||'')}"></div>
+          <div class="field"><label for="f-gov-nome">Nome do Governo</label><input class="form-control" id="f-gov-nome" value="${esc(cfg.governo?.nome||'Governo do Estado do Acre')}"></div>
+          <div class="field"><label for="f-gov-gestao">Gestão / Mandato</label><input class="form-control" id="f-gov-gestao" value="${esc(cfg.governo?.gestao||'')}"></div>
         </div>
       </div>
 
       <div class="cfg-section">
         <div class="cfg-section-title">Secretaria</div>
         <div class="grid-2">
-          <div class="field"><label>Nome completo</label><input id="f-sec-nome" value="${esc(cfg.secretaria?.nome||'')}"></div>
-          <div class="field"><label>Sigla</label><input id="f-sec-sigla" value="${esc(cfg.secretaria?.sigla||'SEMA-AC')}"></div>
-          <div class="field"><label>Endereço</label><input id="f-sec-end" value="${esc(cfg.secretaria?.endereco||'')}"></div>
-          <div class="field"><label>CEP</label><input id="f-sec-cep" value="${esc(cfg.secretaria?.cep||'')}"></div>
-          <div class="field"><label>Telefone</label><input id="f-sec-tel" value="${esc(cfg.secretaria?.telefone||'')}"></div>
-          <div class="field"><label>E-mail</label><input id="f-sec-email" value="${esc(cfg.secretaria?.email||'')}"></div>
-          <div class="field" style="grid-column:1/-1"><label>Site</label><input id="f-sec-site" value="${esc(cfg.secretaria?.site||'')}"></div>
+          <div class="field"><label for="f-sec-nome">Nome completo</label><input class="form-control" id="f-sec-nome" value="${esc(cfg.secretaria?.nome||'')}"></div>
+          <div class="field"><label for="f-sec-sigla">Sigla</label><input class="form-control" id="f-sec-sigla" value="${esc(cfg.secretaria?.sigla||'SEMA-AC')}"></div>
+          <div class="field"><label for="f-sec-end">Endereço</label><input class="form-control" id="f-sec-end" value="${esc(cfg.secretaria?.endereco||'')}"></div>
+          <div class="field"><label for="f-sec-cep">CEP</label><input class="form-control" id="f-sec-cep" value="${esc(cfg.secretaria?.cep||'')}"></div>
+          <div class="field"><label for="f-sec-tel">Telefone</label><input class="form-control" id="f-sec-tel" value="${esc(cfg.secretaria?.telefone||'')}"></div>
+          <div class="field"><label for="f-sec-email">E-mail</label><input class="form-control" id="f-sec-email" value="${esc(cfg.secretaria?.email||'')}"></div>
+          <div class="field field-cheio"><label for="f-sec-site">Site</label><input class="form-control" id="f-sec-site" value="${esc(cfg.secretaria?.site||'')}"></div>
         </div>
       </div>
 
       <div class="cfg-section">
         <div class="cfg-section-title">Diretoria (DIMA)</div>
         <div class="grid-2">
-          <div class="field"><label>Nome</label><input id="f-dir-nome" value="${esc(cfg.diretoria?.nome||'')}"><div class="hint">Linha 2 do cabeçalho</div></div>
-          <div class="field"><label>Sigla</label><input id="f-dir-sigla" value="${esc(cfg.diretoria?.sigla||'DIMA')}"></div>
+          <div class="field"><label for="f-dir-nome">Nome</label><input class="form-control" id="f-dir-nome" value="${esc(cfg.diretoria?.nome||'')}"><div class="hint">Linha 2 do cabeçalho</div></div>
+          <div class="field"><label for="f-dir-sigla">Sigla</label><input class="form-control" id="f-dir-sigla" value="${esc(cfg.diretoria?.sigla||'DIMA')}"></div>
         </div>
       </div>
 
       <div class="cfg-section">
         <div class="cfg-section-title">Departamento (DEUC)</div>
         <div class="grid-2">
-          <div class="field"><label>Nome</label><input id="f-dep-nome" value="${esc(cfg.departamento?.nome||'')}"><div class="hint">Linha 3 do cabeçalho (opcional)</div></div>
-          <div class="field"><label>Sigla</label><input id="f-dep-sigla" value="${esc(cfg.departamento?.sigla||'DEUC')}"></div>
+          <div class="field"><label for="f-dep-nome">Nome</label><input class="form-control" id="f-dep-nome" value="${esc(cfg.departamento?.nome||'')}"><div class="hint">Linha 3 do cabeçalho (opcional)</div></div>
+          <div class="field"><label for="f-dep-sigla">Sigla</label><input class="form-control" id="f-dep-sigla" value="${esc(cfg.departamento?.sigla||'DEUC')}"></div>
         </div>
       </div>
     </div>
 
     <!-- TAB: LOGOS -->
-    <div id="pane-logos" class="cfg-pane" style="padding:20px">
+    <div id="pane-logos" class="cfg-pane" role="tabpanel">
       <div class="grid-2">
         <div>
           <div class="cfg-section-title">Logo do Governo</div>
@@ -224,64 +114,53 @@ function renderCfg(cfg){
           <div id="logo-sec-area">${_renderLogoArea('sec', cfg.logos?.secretaria_url)}</div>
         </div>
       </div>
-      <div class="hint" style="margin-top:10px">Formatos aceitos: PNG, SVG, JPG — máximo 2 MB. As logos são enviadas para o Supabase Storage.</div>
+      <div class="hint cfg-logos-nota">Formatos aceitos: PNG, SVG, JPG — máximo 2 MB. A logo é gravada assim que é enviada.</div>
     </div>
 
     <!-- TAB: HIERARQUIA -->
-    <div id="pane-hierarquia" class="cfg-pane" style="padding:20px">
-      <p style="font-size:12px;color:var(--cinza-500);margin-bottom:14px">Ordem dos níveis no cabeçalho dos relatórios. Desative os que não quiser exibir.</p>
+    <div id="pane-hierarquia" class="cfg-pane" role="tabpanel">
+      ${nota('Ordem dos níveis no cabeçalho dos relatórios. Por enquanto a ordem é só consulta — ainda não dá para mudar por esta tela.')}
       <div id="hier-list">
         ${(cfg.hierarquia_cabecalho||['governo','secretaria','diretoria','departamento']).map((k,i)=>`
-        <div class="hier-item" draggable="true" data-key="${k}">
-          <span class="hi-handle">⠿</span>
+        <div class="hier-item" data-key="${esc(k)}">
           <span class="hi-num">${i+1}</span>
-          <span class="hi-label">${_hierLabel(k)}</span>
-          <button class="hi-toggle">✓ Ativo</button>
+          <span class="hi-label">${esc(_hierLabel(k))}</span>
+          <span class="hi-estado">${bico('check')} Exibido</span>
         </div>`).join('')}
       </div>
     </div>
 
     <!-- TAB: RELATÓRIOS -->
-    <div id="pane-relatorios" class="cfg-pane" style="padding:20px">
-      <div class="field"><label>Texto de rodapé padrão</label><textarea id="f-rodape" rows="3">${esc(cfg.rodape_texto||'')}</textarea></div>
-      <div class="field"><label>Aviso legal</label><textarea id="f-aviso" rows="2">${esc(cfg.aviso_legal||'')}</textarea></div>
+    <div id="pane-relatorios" class="cfg-pane" role="tabpanel">
+      <div class="field"><label for="f-rodape">Texto de rodapé padrão</label><textarea class="form-control" id="f-rodape" rows="3">${esc(cfg.rodape_texto||'')}</textarea></div>
+      <div class="field"><label for="f-aviso">Aviso legal</label><textarea class="form-control" id="f-aviso" rows="2">${esc(cfg.aviso_legal||'')}</textarea></div>
       <div class="grid-2">
-        <div class="field"><label>Formato de protocolo</label><input id="f-proto" value="${esc(cfg.protocolo_formato||'SIGUC-{ANO}-{SEQ}')}"><div class="hint">Variáveis: {ANO}, {SEQ}</div></div>
-        <div class="field"><label>Sequencial atual</label><input id="f-seq" type="number" min="0" value="${cfg.protocolo_seq||0}"><div class="hint">Próximo relatório: ${_proxProtocolo(cfg)}</div></div>
+        <div class="field"><label for="f-proto">Formato de protocolo</label><input class="form-control" id="f-proto" value="${esc(cfg.protocolo_formato||'SIGUC-{ANO}-{SEQ}')}"><div class="hint">Variáveis: {ANO}, {SEQ}</div></div>
+        <div class="field"><label for="f-seq">Sequencial atual</label><input class="form-control" id="f-seq" type="number" min="0" value="${esc(String(cfg.protocolo_seq||0))}"><div class="hint">Próximo relatório: ${esc(_proxProtocolo(cfg))}</div></div>
       </div>
 
-      <div style="font-size:13px;font-weight:700;color:var(--cinza-800);margin:20px 0 4px">Responsáveis Técnicos</div>
-      <div class="hint" style="margin-bottom:8px">Assinam o laudo CAR. Na geração do relatório você escolhe entre estes cadastros e o usuário logado.</div>
-      <div id="resp-tec-list">${(cfg.responsaveis_tecnicos||[]).map(_respRowHTML).join('')}</div>
-      <button type="button" class="btn btn-outline" style="font-size:11px;margin-top:6px" onclick="_addRespTec()">+ Adicionar responsável</button>
-    </div>
-
-    <div class="form-footer">
-      <button class="btn btn-secondary" onclick="renderCfg(_configSistemaCache)">Cancelar</button>
-      <button class="btn btn-primary" onclick="salvarCfg()">💾 Salvar Configurações</button>
+      <div class="cfg-subtit">Responsáveis técnicos</div>
+      <div class="hint">Assinam o laudo CAR. Na geração do relatório você escolhe entre estes cadastros e o usuário logado.</div>
+      <div id="resp-tec-list" class="cfg-lista-rem">${(cfg.responsaveis_tecnicos||[]).map(_respRowHTML).join('')}</div>
+      <button type="button" class="btn btn-secondary btn-sm cfg-add" onclick="_addRespTec()">${bico('plus')} Adicionar responsável</button>
     </div>
 
     <!-- TAB: ARMAZENAMENTO -->
-    <div id="pane-armazenamento" class="cfg-pane" style="padding:20px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div id="pane-armazenamento" class="cfg-pane" role="tabpanel">
+      <div class="cfg-arm-cab">
         <div>
-          <div style="font-size:13px;font-weight:700;color:var(--cinza-800)">Armazenamento na Nuvem</div>
-          <div style="font-size:11px;color:var(--cinza-400);margin-top:2px">Uso real de banco de dados e arquivos no Supabase</div>
+          <div class="t">Armazenamento na nuvem</div>
+          <div class="s">Uso real de banco de dados e arquivos no Supabase</div>
         </div>
-        <button class="btn btn-outline" style="font-size:11px;gap:5px;display:flex;align-items:center" onclick="carregarArmazenamento(true)">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          Atualizar
-        </button>
+        <button class="btn btn-secondary btn-sm" onclick="carregarArmazenamento(true)">${bico('refresh-cw')} Atualizar</button>
       </div>
-      <div id="arm-conteudo">
-        <div class="arm-loading"><div class="arm-spinner"></div><span style="font-size:12px">Consultando banco...</span></div>
-      </div>
+      <div id="arm-conteudo">${skeletonBlocoHTML(5)}</div>
     </div>
 
     <!-- TAB: QUALIDADE DA ÁGUA — BASE LEGAL -->
-    <div id="pane-agua-legal" class="cfg-pane" style="padding:20px">
-      <div style="font-size:13px;font-weight:700;color:var(--cinza-800);margin:0 0 4px">Base Legal e Conformidade</div>
-      <div class="hint" style="margin-bottom:8px">
+    <div id="pane-agua-legal" class="cfg-pane" role="tabpanel">
+      <div class="cfg-subtit">Base legal e conformidade</div>
+      <div class="hint">
         Aparece no card "Base Legal e Conformidade" do painel da Qualidade da Água (mesa e link público) —
         para que os órgãos de fiscalização entendam qual norma respalda a classificação exibida.
         A Resolução CONAMA nº 357/2005 (Art. 14/15, limites da Classe 2) já vem fixa no sistema — ela é
@@ -289,32 +168,32 @@ function renderCfg(cfg){
         ADICIONAIS (portaria estadual, ato de enquadramento da bacia, resolução do órgão gestor de
         recursos hídricos etc.).
       </div>
-      <div id="agua-legal-list">${(cfg.agua?.base_legal||[]).map(_aguaLegalRowHTML).join('')}</div>
-      <button type="button" class="btn btn-outline" style="font-size:11px;margin-top:6px" onclick="_addAguaLegal()">+ Adicionar norma</button>
+      <div id="agua-legal-list" class="cfg-lista-rem">${(cfg.agua?.base_legal||[]).map(_aguaLegalRowHTML).join('')}</div>
+      <button type="button" class="btn btn-secondary btn-sm cfg-add" onclick="_addAguaLegal()">${bico('plus')} Adicionar norma</button>
 
-      <div class="cfg-section" style="margin-top:22px">
+      <div class="cfg-section cfg-espaco">
         <div class="cfg-section-title">Relatório diário de rios — destinatários</div>
-        <div class="hint" style="margin-bottom:8px">
+        <div class="hint cfg-hint-ab">
           Quem recebe por e-mail, toda manhã, o resumo de variação de nível e chuva por rio
           (Recursos Hídricos › Plataformas de Coleta). Um e-mail por linha. Lista vazia = ninguém
           recebe e-mail — o aviso de cota atingida continua chegando pelas notificações do sistema,
           que não dependem desta lista.
         </div>
         <div class="field">
-          <label>E-mails (um por linha)</label>
-          <textarea id="f-hidro-emails" rows="3" placeholder="defesacivil@ac.gov.br">${esc((cfg.hidro?.emails||[]).join('\n'))}</textarea>
+          <label for="f-hidro-emails">E-mails (um por linha)</label>
+          <textarea class="form-control" id="f-hidro-emails" rows="3" placeholder="defesacivil@ac.gov.br">${esc((cfg.hidro?.emails||[]).join('\n'))}</textarea>
         </div>
       </div>
     </div>
 
     <!-- TAB: PRIVACIDADE (LGPD) -->
-    <div id="pane-privacidade" class="cfg-pane" style="padding:20px">
-      <div class="alerta-info">ℹ️ Documentos versionados no banco. Editar um deles cria uma versão nova e volta a pedir a ciência de todos os usuários — por isso a edição não é feita por aqui.</div>
+    <div id="pane-privacidade" class="cfg-pane" role="tabpanel">
+      ${nota('Documentos versionados no banco. Editar um deles cria uma versão nova e volta a pedir a ciência de todos os usuários — por isso a edição não é feita por aqui.')}
 
       <div class="cfg-section">
         <div class="cfg-section-title">Documentos vigentes</div>
-        <div id="lgpd-docs-lista" style="font-size:12px;color:var(--cinza-400)">Carregando…</div>
-        <div class="hint" style="margin-top:10px">
+        <div id="lgpd-docs-lista" class="cfg-lista">${skeletonBlocoHTML(2)}</div>
+        <div class="hint cfg-hint-ac">
           A Política de Privacidade também fica disponível publicamente, sem login, em
           <a href="/pages/privacidade.html" target="_blank" rel="noopener">/pages/privacidade.html</a> —
           é o canal de transparência para quem tem dados no sistema mas não é usuário dele.
@@ -322,36 +201,36 @@ function renderCfg(cfg){
       </div>
 
       <div class="cfg-section">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
-          <div class="cfg-section-title" style="margin-bottom:0">Solicitações de titulares (Art. 18)</div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--cinza-500,#6b7280);cursor:pointer">
+        <div class="cfg-sec-cab">
+          <div class="cfg-section-title">Solicitações de titulares (Art. 18)</div>
+          <label class="cfg-check">
             <input type="checkbox" id="lgpd-solic-so-pendentes" checked onchange="carregarSolicitacoesLgpd()">
             Só pendentes
           </label>
         </div>
-        <div class="hint" style="margin:2px 0 10px">Canal do titular (LGPD Art. 18): pedidos de acesso, correção, exclusão e afins, vindos de servidores, brigadistas, monitores, motoristas e pesquisadores. Prazo de resposta: 15 dias.</div>
-        <div id="lgpd-solic-lista" style="font-size:12px;color:var(--cinza-400)">Carregando…</div>
+        <div class="hint cfg-hint-ab">Canal do titular (LGPD Art. 18): pedidos de acesso, correção, exclusão e afins, vindos de servidores, brigadistas, monitores, motoristas e pesquisadores. Prazo de resposta: 15 dias.</div>
+        <div id="lgpd-solic-lista" class="cfg-lista">${skeletonBlocoHTML(2)}</div>
       </div>
 
       <div class="cfg-section">
         <div class="cfg-section-title">Log de acesso a dado de terceiro — CAR</div>
-        <div class="hint" style="margin:2px 0 10px">
+        <div class="hint cfg-hint-ab">
           Quem viu o nome/CPF de qual proprietário rural no mapa (migration 216). O CAR é a única base de
           dado de TERCEIRO no sistema — pessoas que nunca interagiram com a SEMA-AC — daí o registro individual
           de cada consulta, mitigação declarada no ROPA para o TRAT-013.
         </div>
-        <div id="lgpd-acesso-car-lista" style="font-size:12px;color:var(--cinza-400)">Carregando…</div>
+        <div id="lgpd-acesso-car-lista" class="cfg-lista">${skeletonBlocoHTML(2)}</div>
       </div>
 
       <div class="cfg-section">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div class="cfg-sec-cab">
           <div>
-            <div class="cfg-section-title" style="margin-bottom:2px">Revisão anual de governança de LGPD</div>
-            <div id="lgpd-revisao-status" style="font-size:12px;color:var(--cinza-400)">Carregando…</div>
+            <div class="cfg-section-title">Revisão anual de governança de LGPD</div>
+            <div id="lgpd-revisao-status" class="cfg-lista">Carregando…</div>
           </div>
-          <button class="btn btn-outline" style="font-size:11px;flex-shrink:0" onclick="abrirMarcarRevisaoLgpd()">Marcar revisão feita</button>
+          <button class="btn btn-secondary btn-sm" onclick="abrirMarcarRevisaoLgpd()">Marcar revisão feita</button>
         </div>
-        <div class="hint" style="margin-top:8px">
+        <div class="hint">
           Reveja o <a href="#" onclick="lgpdAbrirDocumento('plano_incidente');return false">Plano de Resposta a Incidente</a>,
           os RIPDs de geolocalização e do CAR, e o ROPA (16 tratamentos) pelo menos uma vez por ano.
           Sem revisão registrada há mais de 12 meses, o sistema notifica automaticamente quem edita esta tela.
@@ -360,38 +239,43 @@ function renderCfg(cfg){
 
       <div class="cfg-section">
         <div class="cfg-section-title">Encarregado pelo Tratamento de Dados Pessoais (DPO)</div>
-        <div class="alerta-info" style="margin-bottom:12px">ℹ️ Indicação obrigatória para órgão público (LGPD, art. 41). Estes dados aparecem na seção Contato da Política de Privacidade pública.</div>
+        ${nota('Indicação obrigatória para órgão público (LGPD, art. 41). Estes dados aparecem na seção Contato da Política de Privacidade pública.')}
         <div class="grid-2">
-          <div class="field"><label>Nome</label><input id="f-dpo-nome" value="${esc(cfg.encarregado?.nome||'')}" placeholder="Nome do servidor designado"></div>
-          <div class="field"><label>E-mail</label><input id="f-dpo-email" value="${esc(cfg.encarregado?.email||'')}" placeholder="dpo@sema.ac.gov.br"></div>
-          <div class="field"><label>Telefone</label><input id="f-dpo-tel" value="${esc(cfg.encarregado?.telefone||'')}" placeholder="(68) 0000-0000"></div>
-          <div class="field"><label>Ato de designação</label><input id="f-dpo-portaria" value="${esc(cfg.encarregado?.portaria||'')}" placeholder="Portaria nº .../2026"></div>
+          <div class="field"><label for="f-dpo-nome">Nome</label><input class="form-control" id="f-dpo-nome" value="${esc(cfg.encarregado?.nome||'')}" placeholder="Nome do servidor designado"></div>
+          <div class="field"><label for="f-dpo-email">E-mail</label><input class="form-control" id="f-dpo-email" value="${esc(cfg.encarregado?.email||'')}" placeholder="dpo@sema.ac.gov.br"></div>
+          <div class="field"><label for="f-dpo-tel">Telefone</label><input class="form-control" id="f-dpo-tel" value="${esc(cfg.encarregado?.telefone||'')}" placeholder="(68) 0000-0000"></div>
+          <div class="field"><label for="f-dpo-portaria">Ato de designação</label><input class="form-control" id="f-dpo-portaria" value="${esc(cfg.encarregado?.portaria||'')}" placeholder="Portaria nº .../2026"></div>
         </div>
-        <div class="hint" style="margin-top:8px">Enquanto o nome estiver em branco, a página pública informa que a designação está em curso e exibe o canal institucional da secretaria.</div>
+        <div class="hint">Enquanto o nome estiver em branco, a página pública informa que a designação está em curso e exibe o canal institucional da secretaria.</div>
       </div>
+    </div>
+
+    <div class="form-footer" id="cfg-footer">
+      <button class="btn btn-secondary" onclick="renderCfg(_configSistemaCache)">Desfazer alterações</button>
+      <button class="btn btn-primary" id="cfg-salvar" onclick="salvarCfg()">${bico('salvar')} Salvar configurações</button>
     </div>
   </div>
 
-  <!-- Preview -->
+  <!-- Pré-visualização (papel: clara nos dois temas) -->
   <div class="cab-preview" id="cab-preview-live">
-    <div class="cab-preview-label">👁 Pré-visualização do cabeçalho</div>
+    <div class="cab-preview-label">${bico('eye')} Pré-visualização do cabeçalho</div>
     <div class="cab-prev-body">
       <div class="cab-prev-logos">
-        <div class="cab-prev-logo" id="prev-logo-gov">${cfg.logos?.governo_url?`<img src="${cfg.logos.governo_url}" alt="Logo Governo">`:'🌿'}</div>
+        <div class="cab-prev-logo" id="prev-logo-gov">${_prevLogo('gov', cfg.logos?.governo_url)}</div>
         <div class="cab-prev-div"></div>
-        <div class="cab-prev-logo" id="prev-logo-sec">${cfg.logos?.secretaria_url?`<img src="${cfg.logos.secretaria_url}" alt="Logo Secretaria">`:'🏛'}</div>
+        <div class="cab-prev-logo" id="prev-logo-sec">${_prevLogo('sec', cfg.logos?.secretaria_url)}</div>
       </div>
-      <div class="cab-prev-div" style="margin:0 6px"></div>
+      <div class="cab-prev-div sep"></div>
       <div class="cab-prev-txt">
-        <div class="gov" id="prev-gov">${esc(cfg.governo?.nome||'')}${cfg.governo?.gestao?' · '+cfg.governo.gestao:''}</div>
+        <div class="gov" id="prev-gov">${esc(cfg.governo?.nome||'')}${cfg.governo?.gestao?' · '+esc(cfg.governo.gestao):''}</div>
         <div class="sec" id="prev-sec">${esc(cfg.secretaria?.nome||'')} — ${esc(cfg.secretaria?.sigla||'')}</div>
         <div class="dir" id="prev-dir">${esc(cfg.diretoria?.nome||'')} · ${esc(cfg.departamento?.nome||'')}</div>
       </div>
-      <div class="cab-prev-meta">SIGUC-AC<br>Emitido: ${new Date().toLocaleDateString('pt-BR')}<br>Prot. ${_proxProtocolo(cfg)}</div>
+      <div class="cab-prev-meta">SIGUC-AC<br>Emitido: ${new Date().toLocaleDateString('pt-BR')}<br>Prot. ${esc(_proxProtocolo(cfg))}</div>
     </div>
     <div class="cab-prev-foot">
-      <span id="prev-end">${esc(cfg.secretaria?.endereco||'')}${cfg.secretaria?.cep?' · CEP '+cfg.secretaria.cep:''}</span>
-      <span id="prev-cont">${esc(cfg.secretaria?.telefone||'')}${cfg.secretaria?.email?' · '+cfg.secretaria.email:''}${cfg.secretaria?.site?' · '+cfg.secretaria.site:''}</span>
+      <span id="prev-end">${esc(cfg.secretaria?.endereco||'')}${cfg.secretaria?.cep?' · CEP '+esc(cfg.secretaria.cep):''}</span>
+      <span id="prev-cont">${esc(cfg.secretaria?.telefone||'')}${cfg.secretaria?.email?' · '+esc(cfg.secretaria.email):''}${cfg.secretaria?.site?' · '+esc(cfg.secretaria.site):''}</span>
     </div>
   </div>`;
 
@@ -408,17 +292,21 @@ function _proxProtocolo(cfg){
   return fmt.replace('{ANO}',new Date().getFullYear()).replace('{SEQ}',String(seq).padStart(4,'0'));
 }
 
+function _prevLogo(tipo, url){
+  return url ? `<img src="${esc(url)}" alt="Logo ${tipo==='gov'?'do Governo':'da Secretaria'}">` : (tipo==='gov' ? 'Governo' : 'Secretaria');
+}
+
 function _renderLogoArea(tipo, url){
   if(url) return `
   <div class="logo-preview-wrap">
-    <img src="${esc(url)}" alt="Logo ${tipo}">
-    <div class="lp-info"><div class="lp-nome">Logo carregada</div><div class="lp-hint">Clique em remover para trocar</div></div>
-    <button class="lp-rem" onclick="_removerLogo('${tipo}')">Remover</button>
+    <img src="${esc(url)}" alt="Logo ${tipo==='gov'?'do Governo':'da Secretaria'}">
+    <div class="lp-info"><div class="lp-nome">Logo carregada</div><div class="lp-hint">Para trocar, remova e envie outra</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="_removerLogo('${tipo}')">${bico('trash')} Remover</button>
   </div>`;
   return `
   <label class="logo-drop" onclick="document.getElementById('input-logo-${tipo}').click()">
     <input type="file" id="input-logo-${tipo}" accept="image/png,image/jpeg,image/svg+xml" onchange="_uploadLogo('${tipo}',this)">
-    <div class="ld-ico">🖼</div>
+    <div class="ld-ico">${bico('upload')}</div>
     <div class="ld-label">Clique para enviar</div>
     <div class="ld-hint">PNG, SVG ou JPG · máx. 2 MB</div>
   </label>`;
@@ -435,9 +323,13 @@ function _atualizarPreview(){
 
 function trocarAba(id, btn){
   document.querySelectorAll('.cfg-pane').forEach(p=>p.classList.remove('ativo'));
-  document.querySelectorAll('.cfg-tab').forEach(t=>t.classList.remove('ativo'));
+  document.querySelectorAll('#cfg-abas .mesa-aba').forEach(t=>{ t.classList.remove('ativa'); t.setAttribute('aria-selected','false'); });
   document.getElementById('pane-'+id)?.classList.add('ativo');
-  btn.classList.add('ativo');
+  btn.classList.add('ativa'); btn.setAttribute('aria-selected','true');
+  // Salvar vale para os campos de Identidade, Relatórios, Privacidade e Água. Logo grava ao enviar;
+  // Hierarquia é só consulta; Armazenamento é só leitura.
+  const ft = document.getElementById('cfg-footer');
+  if (ft) ft.hidden = ['logos','hierarquia','armazenamento'].includes(id);
   if(id === 'armazenamento') carregarArmazenamento();
   if(id === 'privacidade')  { carregarDocsLgpd(); carregarSolicitacoesLgpd(); carregarAcessoCarLgpd(); carregarRevisaoLgpd(); }
 }
@@ -452,16 +344,16 @@ async function carregarDocsLgpd(){
     const { data, error } = await db.from('vw_lgpd_documentos_vigentes')
       .select('tipo,titulo,versao,vigente_desde,hash_sha256').order('tipo');
     if(error) throw error;
-    if(!data?.length){ el.textContent = 'Nenhum documento publicado.'; return; }
+    if(!data?.length){ el.innerHTML = '<div class="cfg-mudo">Nenhum documento publicado.</div>'; return; }
     el.innerHTML = data.map(d => `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--cinza-100,#f3f4f6)">
-        <div style="min-width:0">
-          <div style="font-size:12.5px;font-weight:600;color:var(--cinza-800)">${esc(d.titulo)}</div>
-          <div style="font-size:11px;color:var(--cinza-400);margin-top:2px">
+      <div class="cfg-li">
+        <div class="cfg-li-txt">
+          <div class="cfg-li-tit">${esc(d.titulo)}</div>
+          <div class="cfg-li-sub">
             Versão ${esc(d.versao)} · em vigor desde ${formatData(d.vigente_desde)} · SHA-256 ${esc(String(d.hash_sha256).slice(0,16))}…
           </div>
         </div>
-        <button class="btn btn-outline" style="font-size:11px;flex-shrink:0" onclick="lgpdAbrirDocumento('${esc(d.tipo)}')">Ler</button>
+        <button class="btn btn-secondary btn-sm" onclick="lgpdAbrirDocumento('${esc(d.tipo)}')">Ler</button>
       </div>`).join('');
     el.dataset.pronto = '1';
   } catch(e){
@@ -488,7 +380,7 @@ async function carregarSolicitacoesLgpd(){
   const el = document.getElementById('lgpd-solic-lista');
   if(!el) return;
   const soPendentes = document.getElementById('lgpd-solic-so-pendentes')?.checked;
-  el.textContent = 'Carregando…';
+  el.innerHTML = skeletonBlocoHTML(2);
   try {
     let q = db.from('vw_lgpd_solicitacoes')
       .select('id,tipo,descricao,status,resposta,criado_em,prazo_em,respondido_em,solicitante_nome,solicitante_email,solicitante_papel,respondido_por_nome')
@@ -496,20 +388,20 @@ async function carregarSolicitacoesLgpd(){
     if (soPendentes) q = q.in('status', ['recebida','em_analise']);
     const { data, error } = await q;
     if(error) throw error;
-    if(!data?.length){ el.innerHTML = `<div style="font-size:12px;color:var(--cinza-400);padding:8px 0">Nenhuma solicitação${soPendentes ? ' pendente' : ''}.</div>`; return; }
+    if(!data?.length){ el.innerHTML = `<div class="cfg-mudo">Nenhuma solicitação${soPendentes ? ' pendente' : ''}.</div>`; return; }
 
     el.innerHTML = data.map(s => `
-      <div style="padding:11px 0;border-bottom:1px solid var(--cinza-100,#f3f4f6)">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+      <div class="cfg-solic">
+        <div class="cfg-solic-cab">
           <span class="badge ${LGPD_SOLIC_STATUS_BADGE[s.status]||'badge-cinza'}">${esc(LGPD_SOLIC_STATUS_LABEL[s.status]||s.status)}</span>
-          <strong style="font-size:12.5px">${esc(LGPD_SOLIC_TIPO_LABEL[s.tipo]||s.tipo)}</strong>
-          <span style="font-size:11px;color:var(--cinza-400)">${esc(s.solicitante_nome||'(sem nome)')} · ${esc(LGPD_SOLIC_PAPEL_LABEL[s.solicitante_papel]||s.solicitante_papel)}</span>
-          <span style="font-size:11px;color:var(--cinza-400);margin-left:auto">${formatData(s.criado_em)}</span>
+          <strong>${esc(LGPD_SOLIC_TIPO_LABEL[s.tipo]||s.tipo)}</strong>
+          <span class="cfg-li-sub">${esc(s.solicitante_nome||'(sem nome)')} · ${esc(LGPD_SOLIC_PAPEL_LABEL[s.solicitante_papel]||s.solicitante_papel)}</span>
+          <span class="cfg-li-quando">${formatData(s.criado_em)}</span>
         </div>
-        <div style="font-size:12.5px;color:var(--cinza-700);margin-bottom:6px">${esc(s.descricao)}</div>
-        ${s.resposta ? `<div style="font-size:11.5px;background:rgba(31,78,44,.07);padding:6px 9px;border-radius:7px;margin-bottom:6px"><strong>Resposta${s.respondido_por_nome?` de ${esc(s.respondido_por_nome)}`:''}:</strong> ${esc(s.resposta)}</div>`
-          : `<div style="font-size:11px;color:var(--cinza-400);margin-bottom:6px">Prazo de resposta: até ${formatData(s.prazo_em)}</div>`}
-        ${['recebida','em_analise'].includes(s.status) ? `<button class="btn btn-outline" style="font-size:11px" onclick="abrirRespostaLgpd('${s.id}')">Responder</button>` : ''}
+        <div class="cfg-solic-desc">${esc(s.descricao)}</div>
+        ${s.resposta ? `<div class="cfg-solic-resp"><strong>Resposta${s.respondido_por_nome?` de ${esc(s.respondido_por_nome)}`:''}:</strong> ${esc(s.resposta)}</div>`
+          : `<div class="cfg-solic-prazo">Prazo de resposta: até ${formatData(s.prazo_em)}</div>`}
+        ${['recebida','em_analise'].includes(s.status) ? `<button class="btn btn-secondary btn-sm" onclick="abrirRespostaLgpd('${esc(s.id)}')">Responder</button>` : ''}
       </div>`).join('');
   } catch(e){
     console.error('[lgpd] lista de solicitações', e);
@@ -517,38 +409,43 @@ async function carregarSolicitacoesLgpd(){
   }
 }
 
-// Modal simples de resposta — reaproveita o padrão de overlay do
-// próprio js/lgpd.js (lgpdInjetarCss/.lgpd-gate) para não introduzir
-// um terceiro estilo de modal na página.
-function abrirRespostaLgpd(id){
-  lgpdInjetarCss();
+// Janela da mesa (.modal-overlay): js/janelas.js cuida de foco, Esc e Tab. Devolve { ov, fechar }.
+function _cfgJanela(titulo, corpo, rotuloOk, idOk){
   const ov = document.createElement('div');
-  ov.className = 'lgpd-gate-ov';
+  ov.className = 'modal-overlay aberto';
   ov.innerHTML = `
-    <div class="lgpd-gate" style="max-width:480px">
-      <div class="lgpd-gate-head"><h2>Responder solicitação</h2></div>
-      <div class="lgpd-gate-body">
-        <div class="field" style="margin-bottom:12px">
-          <label>Status</label>
-          <select id="resp-lgpd-status" style="width:100%;padding:8px 10px;border:1px solid var(--borda,#D9D0BE);border-radius:8px">
-            <option value="em_analise">Em análise</option>
-            <option value="respondida">Respondida</option>
-            <option value="indeferida">Indeferida</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Resposta ao titular</label>
-          <textarea id="resp-lgpd-texto" rows="4" style="width:100%;padding:8px 10px;border:1px solid var(--borda,#D9D0BE);border-radius:8px;resize:vertical" placeholder="Texto que o titular vai ver..."></textarea>
-        </div>
+    <div class="modal cfg-jan">
+      <div class="modal-header">
+        <div class="modal-title">${esc(titulo)}</div>
+        <button class="modal-close" data-fechar aria-label="Fechar">${bico('x')}</button>
       </div>
-      <div class="lgpd-gate-foot">
-        <button class="lgpd-gate-btn" id="resp-lgpd-enviar">Enviar resposta</button>
+      <div class="modal-body">${corpo}</div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-cancelar>Cancelar</button>
+        <button class="btn btn-primary" id="${idOk}">${esc(rotuloOk)}</button>
       </div>
     </div>`;
   document.body.appendChild(ov);
-  document.body.style.overflow = 'hidden';
-  const fechar = () => { ov.remove(); document.body.style.overflow = ''; };
+  const fechar = () => { ov.classList.remove('aberto'); setTimeout(() => ov.remove(), 0); };
+  ov.querySelectorAll('[data-fechar],[data-cancelar]').forEach(b => b.addEventListener('click', fechar));
   ov.addEventListener('click', e => { if(e.target === ov) fechar(); });
+  return { ov, fechar };
+}
+
+function abrirRespostaLgpd(id){
+  const { ov, fechar } = _cfgJanela('Responder solicitação', `
+    <div class="field">
+      <label for="resp-lgpd-status">Situação</label>
+      <select class="form-control" id="resp-lgpd-status">
+        <option value="em_analise">Em análise</option>
+        <option value="respondida">Respondida</option>
+        <option value="indeferida">Indeferida</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="resp-lgpd-texto">Resposta ao titular</label>
+      <textarea class="form-control" id="resp-lgpd-texto" rows="4" placeholder="Texto que o titular vai ver..."></textarea>
+    </div>`, 'Enviar resposta', 'resp-lgpd-enviar');
 
   ov.querySelector('#resp-lgpd-enviar').addEventListener('click', async () => {
     const status = ov.querySelector('#resp-lgpd-status').value;
@@ -568,7 +465,7 @@ function abrirRespostaLgpd(id){
       carregarSolicitacoesLgpd();
     } catch(e){
       console.error('[lgpd] responder solicitação', e);
-    _btnRest0();
+      _btnRest0();
       toast('Não foi possível enviar a resposta','error');
     }
   });
@@ -593,17 +490,17 @@ async function carregarAcessoCarLgpd(){
       .select('cod_imovel,cpf_cnpj,acessado_em,usuario_nome,usuario_email')
       .limit(30);
     if(error) throw error;
-    if(!data?.length){ el.innerHTML = '<div style="font-size:12px;color:var(--cinza-400);padding:8px 0">Nenhum acesso registrado ainda.</div>'; return; }
+    if(!data?.length){ el.innerHTML = '<div class="cfg-mudo">Nenhum acesso registrado ainda.</div>'; return; }
     el.innerHTML = `
-      <div style="font-size:11px;color:var(--cinza-400);margin-bottom:6px">Mostrando os ${data.length} acessos mais recentes.</div>
+      <div class="cfg-li-sub">Mostrando os ${data.length} acessos mais recentes.</div>
       ` + data.map(a => `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--cinza-100,#f3f4f6);font-size:12px">
-        <div style="min-width:0">
+      <div class="cfg-li">
+        <div class="cfg-acesso-quem">
           <strong>${esc(a.usuario_nome||'(usuário removido)')}</strong>
-          <span style="color:var(--cinza-400)"> viu o imóvel </span>
-          <span class="mono" style="font-size:11px">${esc(a.cod_imovel||'—')}</span>
+          <span> viu o imóvel </span>
+          <span class="mono">${esc(a.cod_imovel||'—')}</span>
         </div>
-        <span style="color:var(--cinza-400);white-space:nowrap;font-size:11px">${_lgpdFmtDataHora(a.acessado_em)}</span>
+        <span class="cfg-li-quando">${_lgpdFmtDataHora(a.acessado_em)}</span>
       </div>`).join('');
   } catch(e){
     console.error('[lgpd] log de acesso ao CAR', e);
@@ -623,7 +520,7 @@ async function carregarRevisaoLgpd(){
       .select('revisado_em,revisado_por,observacoes')
       .order('revisado_em', { ascending:false }).limit(1).maybeSingle();
     if(error) throw error;
-    if(!data){ el.innerHTML = '<span style="color:#d97706;font-weight:600">Nenhuma revisão registrada ainda.</span>'; return; }
+    if(!data){ el.innerHTML = '<span class="cfg-atencao">Nenhuma revisão registrada ainda.</span>'; return; }
 
     let nomeRevisor = '';
     if (data.revisado_por) {
@@ -633,7 +530,7 @@ async function carregarRevisaoLgpd(){
 
     const atrasada = (Date.now() - new Date(data.revisado_em).getTime()) > 365*24*60*60*1000;
     el.innerHTML = `Última revisão: <strong>${formatData(data.revisado_em)}</strong>${nomeRevisor}`
-      + (atrasada ? ' <span style="color:#d97706;font-weight:600">(atrasada — mais de 12 meses)</span>' : ' <span style="color:#16a34a">(em dia)</span>');
+      + (atrasada ? ' <span class="cfg-atencao">(atrasada — mais de 12 meses)</span>' : ' <span class="cfg-ok">(em dia)</span>');
   } catch(e){
     console.error('[lgpd] revisão anual', e);
     el.textContent = 'Não foi possível carregar.';
@@ -641,29 +538,12 @@ async function carregarRevisaoLgpd(){
 }
 
 function abrirMarcarRevisaoLgpd(){
-  lgpdInjetarCss();
-  const ov = document.createElement('div');
-  ov.className = 'lgpd-gate-ov';
-  ov.innerHTML = `
-    <div class="lgpd-gate" style="max-width:480px">
-      <div class="lgpd-gate-head">
-        <h2>Marcar revisão de LGPD como feita</h2>
-        <p>Registra que a governança (ROPA, RIPD, políticas, log de acesso ao CAR) foi revisada hoje.</p>
-      </div>
-      <div class="lgpd-gate-body">
-        <div class="field">
-          <label>Observações (opcional)</label>
-          <textarea id="rev-lgpd-obs" rows="3" style="width:100%;padding:8px 10px;border:1px solid var(--borda,#D9D0BE);border-radius:8px;resize:vertical" placeholder="O que foi revisado, o que mudou..."></textarea>
-        </div>
-      </div>
-      <div class="lgpd-gate-foot">
-        <button class="lgpd-gate-btn" id="rev-lgpd-enviar">Confirmar revisão</button>
-      </div>
-    </div>`;
-  document.body.appendChild(ov);
-  document.body.style.overflow = 'hidden';
-  const fechar = () => { ov.remove(); document.body.style.overflow = ''; };
-  ov.addEventListener('click', e => { if(e.target === ov) fechar(); });
+  const { ov, fechar } = _cfgJanela('Marcar revisão de LGPD como feita', `
+    <p>Registra que a governança (ROPA, RIPD, políticas, log de acesso ao CAR) foi revisada hoje.</p>
+    <div class="field">
+      <label for="rev-lgpd-obs">Observações (opcional)</label>
+      <textarea class="form-control" id="rev-lgpd-obs" rows="3" placeholder="O que foi revisado, o que mudou..."></textarea>
+    </div>`, 'Confirmar revisão', 'rev-lgpd-enviar');
 
   ov.querySelector('#rev-lgpd-enviar').addEventListener('click', async () => {
     const observacoes = ov.querySelector('#rev-lgpd-obs').value.trim() || null;
@@ -678,7 +558,7 @@ function abrirMarcarRevisaoLgpd(){
       carregarRevisaoLgpd();
     } catch(e){
       console.error('[lgpd] marcar revisão', e);
-    _btnRest1();
+      _btnRest1();
       toast('Não foi possível registrar a revisão','error');
     }
   });
@@ -692,28 +572,28 @@ const _ARM_DB_LIMITE    = 8    * 1024 * 1024 * 1024;  // 8 GB   — plano Pro Su
 const _ARM_ST_LIMITE    = 100  * 1024 * 1024 * 1024;  // 100 GB — plano Pro Supabase
 let   _armCache         = null;
 
-// Mapeamento de tabelas → categorias visuais
+// Mapeamento de tabelas → categorias visuais. A cor é uma classe (arm-c1…c7 em
+// css/configuracoes.css), nunca hex aqui: muda com o tema claro/escuro.
 const _ARM_GRUPOS = {
-  'UCs & Monitoramento':    { cor:'#1F4E2C', icone:'🌿', tabelas:['unidades_conservacao','monitoramento_indicadores','monitoramento_registros'] },
-  'Registros de Campo':     { cor:'#d97706', icone:'📸', tabelas:['registros_campo','registro_fauna','especies_fauna','atividades_catalogo'] },
-  'Brigadistas & Equipes':  { cor:'#2563eb', icone:'👥', tabelas:['brigadas','brigadistas','equipes_brigada'] },
-  'Alertas & Focos':        { cor:'#dc2626', icone:'🔥', tabelas:['alertas_ambientais','focos_calor','prodes_desmatamento'] },
-  'Documentos & Pesquisas': { cor:'#7c3aed', icone:'📄', tabelas:['documentos','pesquisas','pesquisa_equipe','pesquisa_condicionantes','aap_emissoes','despachos_pesquisa','dof_transportes','netflora_inventarios'] },
-  'Ocorrências & Projetos': { cor:'#f97316', icone:'🚨', tabelas:['ocorrencias','projetos_analise'] },
-  'Sistema & Auditoria':    { cor:'#64748b', icone:'⚙️',  tabelas:['usuarios','auditoria_acessos','config_sistema','preferencias_mapa','equipe_servidores','unidades_organizacionais','cargos','cargo_ocupacoes','cargo_historico','delegacoes_temporarias','painel_notificacoes'] },
+  'UCs & Monitoramento':    { cor:'arm-c1', tabelas:['unidades_conservacao','monitoramento_indicadores','monitoramento_registros'] },
+  'Registros de Campo':     { cor:'arm-c2', tabelas:['registros_campo','registro_fauna','especies_fauna','atividades_catalogo'] },
+  'Brigadistas & Equipes':  { cor:'arm-c3', tabelas:['brigadas','brigadistas','equipes_brigada'] },
+  'Alertas & Focos':        { cor:'arm-c4', tabelas:['alertas_ambientais','focos_calor','prodes_desmatamento'] },
+  'Documentos & Pesquisas': { cor:'arm-c5', tabelas:['documentos','pesquisas','pesquisa_equipe','pesquisa_condicionantes','aap_emissoes','despachos_pesquisa','dof_transportes','netflora_inventarios'] },
+  'Ocorrências & Projetos': { cor:'arm-c6', tabelas:['ocorrencias','projetos_analise'] },
+  'Sistema & Auditoria':    { cor:'arm-c7', tabelas:['usuarios','auditoria_acessos','config_sistema','preferencias_mapa','equipe_servidores','unidades_organizacionais','cargos','cargo_ocupacoes','cargo_historico','delegacoes_temporarias','painel_notificacoes'] },
 };
 
 const _ARM_BUCKET_NOMES = {
-  'brigadas-fotos':   { label:'Fotos de Campo',      icone:'📸', cor:'#d97706' },
-  'documentos':       { label:'Documentos',           icone:'📄', cor:'#7c3aed' },
-  'config-logos':     { label:'Logos do Sistema',     icone:'🖼',  cor:'#64748b' },
-  'pesquisa-docs':    { label:'Docs de Pesquisa',     icone:'🔬', cor:'#2563eb' },
+  'brigadas-fotos':   { label:'Fotos de Campo',      icone:'camera',    cor:'arm-c2' },
+  'documentos':       { label:'Documentos',           icone:'file-text', cor:'arm-c5' },
+  'config-logos':     { label:'Logos do Sistema',     icone:'image',     cor:'arm-c7' },
+  'pesquisa-docs':    { label:'Docs de Pesquisa',     icone:'search',    cor:'arm-c3' },
 };
 
 async function carregarArmazenamento(forceRefresh = false){
   if(_armCache && !forceRefresh){ _renderArmazenamento(_armCache); return; }
-  document.getElementById('arm-conteudo').innerHTML =
-    '<div class="arm-loading"><div class="arm-spinner"></div><span style="font-size:12px">Consultando banco de dados...</span></div>';
+  document.getElementById('arm-conteudo').innerHTML = skeletonBlocoHTML(5);
   try{
     const { data, error } = await db.rpc('get_armazenamento_resumo');
     if(error) throw new Error(error.message);
@@ -721,7 +601,7 @@ async function carregarArmazenamento(forceRefresh = false){
     _renderArmazenamento(data);
   }catch(e){
     document.getElementById('arm-conteudo').innerHTML =
-      `<div class="arm-loading"><span style="font-size:30px">⚠️</span><span style="font-size:12px;color:#dc2626">${e.message}</span></div>`;
+      `<div class="arm-erro-msg">Não foi possível consultar o armazenamento: ${esc(e.message)}</div>`;
   }
 }
 
@@ -735,48 +615,42 @@ function _formatBytes(b){
 
 function _pct(usado, limite){ return Math.min(100, Math.max(0, (usado/limite)*100)); }
 
+// Faixa da cota: classe de cor (verde até 70%, âmbar até 90%, vermelho acima).
 function _corBarra(pct){
-  if(pct >= 90) return '#dc2626';
-  if(pct >= 70) return '#f97316';
-  return '#1F4E2C';
+  if(pct >= 90) return 'arm-erro';
+  if(pct >= 70) return 'arm-alerta';
+  return 'arm-ok';
 }
 
-function _desenharAnelPct(pct, cor, size = 104, sw = 11){
+function _desenharAnelPct(pct, size = 104, sw = 11){
   const r = (size - sw) / 2, cx = size / 2, cy = size / 2;
   const circ = 2 * Math.PI * r;
   const dash = Math.max(0, Math.min(100, pct)) / 100 * circ;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;transform:rotate(-90deg)">
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="${sw}"/>
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${cor}" stroke-width="${sw}" stroke-linecap="round"
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle class="arm-trilha" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="${sw}"/>
+    <circle class="arm-seg" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="${sw}" stroke-linecap="round"
       stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}"/>
   </svg>`;
 }
 
-function _desenharRosca(grupos, dbTotal){
+function _desenharRosca(grupos){
   const r = 54, cx = 70, cy = 70, sw = 20;
   const circ = 2 * Math.PI * r;
-  // Inclui "disponível" como último segmento cinza
-  const disponivel = Math.max(0, _ARM_DB_LIMITE - dbTotal);
   const grand = _ARM_DB_LIMITE;
   let startAngle = -90;
   let arcs = '';
-
-  const segmentos = grupos.map(g => ({ ...g, pct: grand > 0 ? g.valor / grand : 0 }));
-  segmentos.push({ cor:'#e5e7eb', pct: grand > 0 ? disponivel / grand : 1, label:'Disponível' });
-
-  for(const seg of segmentos){
-    if(seg.pct <= 0) continue;
-    const arcLen  = seg.pct * circ;
-    const gapLen  = circ - arcLen;
-    arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
-      stroke="${seg.cor}" stroke-width="${sw}"
-      stroke-dasharray="${arcLen.toFixed(2)} ${gapLen.toFixed(2)}"
-      transform="rotate(${startAngle.toFixed(2)} ${cx} ${cy})"/>`;
-    startAngle += seg.pct * 360;
+  // O que sobra até o limite fica na trilha (cor da linha), sem segmento próprio.
+  for(const g of grupos){
+    const pct = grand > 0 ? g.valor / grand : 0;
+    if(pct <= 0) continue;
+    const arcLen = pct * circ;
+    arcs += `<circle class="arm-seg ${g.cor}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="${sw}"
+      stroke-dasharray="${arcLen.toFixed(2)} ${(circ - arcLen).toFixed(2)}"
+      transform="rotate(${startAngle.toFixed(2)} ${cx} ${cy})"><title>${esc(g.nome)}: ${_formatBytes(g.valor)}</title></circle>`;
+    startAngle += pct * 360;
   }
-
-  return `<svg width="140" height="140" viewBox="0 0 140 140" style="display:block">
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="${sw}"/>
+  return `<svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Uso do banco por categoria">
+    <circle class="arm-trilha" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="${sw}"/>
     ${arcs}
   </svg>`;
 }
@@ -790,7 +664,7 @@ function _renderArmazenamento(dados){
   const tabelasUsadas = new Set();
   const grupos = Object.entries(_ARM_GRUPOS).map(([nome, cfg]) => {
     const valor = cfg.tabelas.reduce((s, t) => { tabelasUsadas.add(t); return s + (tabelas[t] || 0); }, 0);
-    return { nome, valor, cor: cfg.cor, icone: cfg.icone };
+    return { nome, valor, cor: cfg.cor };
   }).filter(g => g.valor > 0).sort((a,b) => b.valor - a.valor);
 
   // Tabelas sem grupo → adicionar em "Sistema"
@@ -799,7 +673,7 @@ function _renderArmazenamento(dados){
     const extra = semGrupo.reduce((s,[,v]) => s+v, 0);
     const idx = grupos.findIndex(g => g.nome === 'Sistema & Auditoria');
     if(idx >= 0) grupos[idx].valor += extra;
-    else grupos.push({ nome:'Sistema & Auditoria', valor:extra, cor:'#64748b', icone:'⚙️' });
+    else grupos.push({ nome:'Sistema & Auditoria', valor:extra, cor:'arm-c7' });
   }
 
   // A RPC agora devolve {bytes, arquivos} por bucket
@@ -815,79 +689,65 @@ function _renderArmazenamento(dados){
 
   // ── Legenda da rosca ────────────────────────────────────────────
   const legendaHTML = grupos.slice(0,6).map(g => `
-    <div class="arm-leg-item">
-      <span class="arm-leg-dot" style="background:${g.cor}"></span>
-      <span>${g.icone} ${g.nome}</span>
+    <div class="arm-leg-item ${g.cor}">
+      <span class="arm-leg-dot"></span>
+      <span>${esc(g.nome)}</span>
       <span class="arm-leg-val">${_formatBytes(g.valor)}</span>
     </div>`).join('');
 
-  // ── Anéis de cota estilo iOS (DB e Storage) ─────────────────────
-  const dbCor = _corBarra(dbPct), stCor = _corBarra(stPct);
+  // ── Anéis de cota (banco e arquivos) ────────────────────────────
+  const anel = (pct, titulo, sub, fino) => `
+      <div class="arm-ring-item ${_corBarra(pct)}">
+        <div class="arm-ring-wrap">
+          ${_desenharAnelPct(pct)}
+          <div class="arm-ring-center"><span class="arm-ring-pct">${pct.toFixed(0)}%</span></div>
+        </div>
+        <div class="arm-ring-title">${titulo}</div>
+        <div class="arm-ring-sub">${sub}</div>
+        ${fino ? `<div class="arm-ring-sub-fine">${fino}</div>` : ''}
+      </div>`;
   const quotaHTML = `
     <div class="arm-ring-row">
-      <div class="arm-ring-item">
-        <div class="arm-ring-wrap">
-          ${_desenharAnelPct(dbPct, dbCor)}
-          <div class="arm-ring-center">
-            <span class="arm-ring-pct" style="color:${dbCor}">${dbPct.toFixed(0)}%</span>
-          </div>
-        </div>
-        <div class="arm-ring-title">Banco de Dados</div>
-        <div class="arm-ring-sub">${_formatBytes(dbTotal)} de ${_formatBytes(_ARM_DB_LIMITE)}</div>
-      </div>
-      <div class="arm-ring-item">
-        <div class="arm-ring-wrap">
-          ${_desenharAnelPct(stPct, stCor)}
-          <div class="arm-ring-center">
-            <span class="arm-ring-pct" style="color:${stCor}">${stPct.toFixed(0)}%</span>
-          </div>
-        </div>
-        <div class="arm-ring-title">Arquivos &amp; Fotos</div>
-        <div class="arm-ring-sub">${_formatBytes(stTotal)} de ${_formatBytes(_ARM_ST_LIMITE)}</div>
-        <div class="arm-ring-sub-fine">${stArqTotal.toLocaleString('pt-BR')} arquivo${stArqTotal!==1?'s':''}</div>
-      </div>
+      ${anel(dbPct, 'Banco de dados', `${_formatBytes(dbTotal)} de ${_formatBytes(_ARM_DB_LIMITE)}`)}
+      ${anel(stPct, 'Arquivos e fotos', `${_formatBytes(stTotal)} de ${_formatBytes(_ARM_ST_LIMITE)}`, `${stArqTotal.toLocaleString('pt-BR')} arquivo${stArqTotal!==1?'s':''}`)}
     </div>
     <div class="arm-quota-foot">Plano Pro Supabase · 8 GB banco · 100 GB storage</div>`;
 
   // ── Lista de categorias do banco ─────────────────────────────────
   const maxValor = grupos[0]?.valor || 1;
   const catsHTML = grupos.map(g => `
-    <div class="arm-cat-item">
-      <span class="arm-cat-dot" style="background:${g.cor}"></span>
-      <span class="arm-cat-label">${g.icone} ${g.nome}</span>
-      <div class="arm-cat-bar-wrap">
-        <div class="arm-cat-bar" style="width:${_pct(g.valor, maxValor).toFixed(1)}%;background:${g.cor}"></div>
-      </div>
+    <div class="arm-cat-item ${g.cor}">
+      <span class="arm-cat-dot"></span>
+      <span class="arm-cat-label">${esc(g.nome)}</span>
+      <div class="arm-barra" style="--p:${_pct(g.valor, maxValor).toFixed(1)}%"><i></i></div>
       <span class="arm-cat-val">${_formatBytes(g.valor)}</span>
     </div>`).join('');
 
   // ── Buckets de storage ──────────────────────────────────────────
   const bucketsHTML = Object.keys(storage).length === 0
-    ? '<div style="font-size:12px;color:var(--cinza-400);padding:12px 0;text-align:center">Nenhum arquivo no storage.</div>'
+    ? '<div class="arm-vazio">Nenhum arquivo no storage.</div>'
     : Object.keys(storage)
         .sort((a,b) => _stBytes(b) - _stBytes(a))
         .map(id => {
           const bytes  = _stBytes(id);
           const arqs   = _stArqs(id);
-          const info   = _ARM_BUCKET_NOMES[id] || { label: id, icone:'📦', cor:'#64748b' };
+          const info   = _ARM_BUCKET_NOMES[id] || { label: id, icone:'paperclip', cor:'arm-c7' };
           const bpct   = _pct(bytes, stTotal > 0 ? stTotal : 1);
           const arqLbl = arqs > 0
             ? `${arqs.toLocaleString('pt-BR')} arquivo${arqs !== 1 ? 's' : ''}`
             : 'sem arquivos';
           return `
-          <div class="arm-bucket-item">
-            <div class="arm-bucket-ico" style="background:${info.cor}18">${info.icone}</div>
-            <div style="flex:1;min-width:0">
-              <div class="arm-bucket-nome">${info.label}</div>
-              <div style="font-size:10px;color:var(--cinza-400);margin-top:1px">${id}</div>
-              <div style="margin-top:5px;background:var(--cinza-100);border-radius:99px;height:4px;overflow:hidden">
-                <div style="height:100%;width:${bpct.toFixed(1)}%;background:${info.cor};border-radius:99px"></div>
-              </div>
+          <div class="arm-bucket-item ${info.cor}">
+            <div class="arm-bucket-ico">${bico(info.icone)}</div>
+            <div class="arm-bucket-meio">
+              <div class="arm-bucket-nome">${esc(info.label)}</div>
+              <div class="arm-bucket-id">${esc(id)}</div>
+              <div class="arm-barra" style="--p:${bpct.toFixed(1)}%"><i></i></div>
             </div>
-            <div style="text-align:right;flex-shrink:0;margin-left:12px">
+            <div class="arm-bucket-num">
               <div class="arm-bucket-val">${_formatBytes(bytes)}</div>
-              <div style="font-size:10px;color:var(--cinza-500);margin-top:2px;font-weight:600">${arqLbl}</div>
-              <div style="font-size:9px;color:var(--cinza-400);margin-top:1px">${bpct.toFixed(1)}% do storage</div>
+              <div class="arm-bucket-arq">${arqLbl}</div>
+              <div class="arm-bucket-pct">${bpct.toFixed(1)}% do storage</div>
             </div>
           </div>`;
         }).join('');
@@ -896,7 +756,7 @@ function _renderArmazenamento(dados){
     <div class="arm-grid">
       <div class="arm-rosca-card">
         <div class="arm-rosca-wrap">
-          ${_desenharRosca(grupos, dbTotal)}
+          ${_desenharRosca(grupos)}
           <div class="arm-rosca-center">
             <div class="arm-rosca-used">${_formatBytes(dbTotal)}</div>
             <div class="arm-rosca-lbl">banco</div>
@@ -908,16 +768,16 @@ function _renderArmazenamento(dados){
     </div>
 
     <div class="arm-section-title">Banco de dados por categoria</div>
-    <div class="card" style="padding:0 16px;margin-bottom:20px">
-      <div class="arm-cat-list">${catsHTML || '<div style="padding:16px;text-align:center;font-size:12px;color:var(--cinza-400)">Nenhum dado encontrado.</div>'}</div>
+    <div class="card arm-lista">
+      ${catsHTML || '<div class="arm-vazio">Nenhum dado encontrado.</div>'}
     </div>
 
     <div class="arm-section-title">Arquivos no storage</div>
-    <div class="card" style="padding:0 16px;margin-bottom:8px">
+    <div class="card arm-lista">
       ${bucketsHTML}
     </div>
 
-    <div class="arm-ts">Última varredura: ${ts}</div>`;
+    <div class="arm-ts">Última varredura: ${esc(ts)}</div>`;
 }
 
 async function _uploadLogo(tipo, input){
@@ -935,27 +795,32 @@ async function _uploadLogo(tipo, input){
   const novas = { ...cfg, logos: { ...(cfg.logos||{}), [tipo==='gov'?'governo_url':'secretaria_url']: publicUrl } };
   await _salvarDados(novas);
   document.getElementById('logo-'+tipo+'-area').innerHTML = _renderLogoArea(tipo, publicUrl);
-  document.getElementById('prev-logo-'+tipo).innerHTML = `<img src="${publicUrl}" alt="Logo">`;
+  document.getElementById('prev-logo-'+tipo).innerHTML = _prevLogo(tipo, publicUrl);
   toast('Logo salva com sucesso.','success');
 }
 
 async function _removerLogo(tipo){
+  const ok = await sigucConfirmar({ titulo: 'Remover logo', perigo: true, ok: 'Remover',
+    texto: `A logo ${tipo==='gov'?'do Governo':'da Secretaria'} sai do cabeçalho de todos os relatórios gerados a partir de agora.` });
+  if(!ok) return;
   const cfg = await getConfigSistema();
   const novas = { ...cfg, logos: { ...(cfg.logos||{}), [tipo==='gov'?'governo_url':'secretaria_url']: null } };
   await _salvarDados(novas);
   document.getElementById('logo-'+tipo+'-area').innerHTML = _renderLogoArea(tipo, null);
-  document.getElementById('prev-logo-'+tipo).innerHTML = tipo==='gov'?'🌿':'🏛';
+  document.getElementById('prev-logo-'+tipo).innerHTML = _prevLogo(tipo, null);
   toast('Logo removida.','info');
 }
 
 function _respRowHTML(r){
   r = r || {};
-  return `<div class="resp-tec-row grid-2" style="gap:8px;margin-bottom:8px;border:1px solid var(--borda);border-radius:8px;padding:10px;position:relative">
-    <div class="field"><label>Nome</label><input class="rt-nome" value="${esc(r.nome||'')}"></div>
-    <div class="field"><label>Cargo / Função</label><input class="rt-cargo" value="${esc(r.cargo||'')}"></div>
-    <div class="field"><label>Registro (CREA/CAU/CTF-IBAMA/Matrícula)</label><input class="rt-registro" value="${esc(r.registro||'')}"></div>
-    <div class="field"><label>Órgão</label><input class="rt-orgao" value="${esc(r.orgao||'')}"></div>
-    <button type="button" title="Remover" onclick="this.closest('.resp-tec-row').remove()" style="position:absolute;top:6px;right:6px;background:#fff;border:1px solid #fca5a5;color:#dc2626;border-radius:4px;font-size:11px;padding:2px 7px;cursor:pointer">✕</button>
+  return `<div class="resp-tec-row cfg-bloco-rem">
+    <div class="grid-2">
+      <div class="field"><label>Nome</label><input class="form-control rt-nome" value="${esc(r.nome||'')}"></div>
+      <div class="field"><label>Cargo / Função</label><input class="form-control rt-cargo" value="${esc(r.cargo||'')}"></div>
+      <div class="field"><label>Registro (CREA/CAU/CTF-IBAMA/Matrícula)</label><input class="form-control rt-registro" value="${esc(r.registro||'')}"></div>
+      <div class="field"><label>Órgão</label><input class="form-control rt-orgao" value="${esc(r.orgao||'')}"></div>
+    </div>
+    <button type="button" class="btn btn-ghost btn-xs cfg-rem" aria-label="Remover responsável" title="Remover" onclick="this.closest('.resp-tec-row').remove()">${bico('x')}</button>
   </div>`;
 }
 function _addRespTec(){
@@ -965,17 +830,15 @@ function _addRespTec(){
 
 function _aguaLegalRowHTML(r){
   r = r || {};
-  return `<div class="agua-legal-row" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;border:1px solid var(--borda);border-radius:8px;padding:10px;position:relative">
+  return `<div class="agua-legal-row cfg-bloco-rem">
     <div class="grid-2">
-      <div class="field"><label>Título / número do ato</label><input class="al-titulo" value="${esc(r.titulo||'')}" placeholder="Ex.: Portaria SEMA nº .../2026"></div>
-      <div class="field"><label>Órgão emissor</label><input class="al-orgao" value="${esc(r.orgao||'')}" placeholder="Ex.: SEMA-AC"></div>
+      <div class="field"><label>Título / número do ato</label><input class="form-control al-titulo" value="${esc(r.titulo||'')}" placeholder="Ex.: Portaria SEMA nº .../2026"></div>
+      <div class="field"><label>Órgão emissor</label><input class="form-control al-orgao" value="${esc(r.orgao||'')}" placeholder="Ex.: SEMA-AC"></div>
+      <div class="field"><label>Data</label><input class="form-control al-data" type="date" value="${esc(r.data||'')}"></div>
+      <div class="field"><label>Link (opcional)</label><input class="form-control al-link" value="${esc(r.link||'')}" placeholder="https://..."></div>
     </div>
-    <div class="grid-2">
-      <div class="field"><label>Data</label><input class="al-data" type="date" value="${esc(r.data||'')}"></div>
-      <div class="field"><label>Link (opcional)</label><input class="al-link" value="${esc(r.link||'')}" placeholder="https://..."></div>
-    </div>
-    <div class="field"><label>O que estabelece</label><textarea class="al-ementa" rows="2">${esc(r.ementa||'')}</textarea></div>
-    <button type="button" title="Remover" onclick="this.closest('.agua-legal-row').remove()" style="position:absolute;top:6px;right:6px;background:#fff;border:1px solid #fca5a5;color:#dc2626;border-radius:4px;font-size:11px;padding:2px 7px;cursor:pointer">✕</button>
+    <div class="field"><label>O que estabelece</label><textarea class="form-control al-ementa" rows="2">${esc(r.ementa||'')}</textarea></div>
+    <button type="button" class="btn btn-ghost btn-xs cfg-rem" aria-label="Remover norma" title="Remover" onclick="this.closest('.agua-legal-row').remove()">${bico('x')}</button>
   </div>`;
 }
 function _addAguaLegal(){
@@ -1005,6 +868,9 @@ function _coletarResponsaveis(){
 }
 
 async function salvarCfg(){
+  const btn = document.getElementById('cfg-salvar');
+  const restaurar = btn ? btnEspera(btn) : () => {};
+  try {
   const v = id => document.getElementById(id)?.value?.trim()||'';
   const cfg = await getConfigSistema();
   const novas = {
@@ -1028,6 +894,9 @@ async function salvarCfg(){
   };
   await _salvarDados(novas);
   toast('Configurações salvas com sucesso.','success');
+  } catch(e){
+    toast('Não foi possível salvar: '+e.message,'error');
+  } finally { restaurar(); }
 }
 
 async function _salvarDados(dados){

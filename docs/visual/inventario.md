@@ -3,11 +3,10 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 52 · **já no design system (body.mesa):** 3 · **CSS dentro do HTML:** 3583 linhas · **cores fixas:** 3595 · **emojis:** 619 · **style inline:** 3699 · **JS inline:** 36947 linhas
+**Telas de mesa:** 52 · **já no design system (body.mesa):** 5 · **CSS dentro do HTML:** 3482 linhas · **cores fixas:** 3545 · **emojis:** 589 · **style inline:** 3599 · **JS inline:** 36933 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
-| A | `configuracoes` | — | 99 | 49 | 30 | 102 | 833 |  |
 | A | `agua-mapa` | — | 40 | 15 | 1 | 19 | 335 |  |
 | A | `rh-bacias` | — | 35 | 4 | 0 | 13 | 212 |  |
 | A | `rh-estacoes` | — | 31 | 4 | 0 | 35 | 466 |  |
@@ -16,9 +15,10 @@
 | A | `agua-pontos` | — | 13 | 31 | 1 | 97 | 725 |  |
 | A | `agua-relatorios` | — | 9 | 1 | 0 | 3 | 374 |  |
 | A | `agua-laudos` | — | 5 | 27 | 0 | 47 | 509 |  |
-| A | `meus-dados` | — | 2 | 3 | 0 | 0 | 17 |  |
 | A | `agua-conferencia` | — | 0 | 10 | 0 | 36 | 372 |  |
+| A | `configuracoes` | sim | 0 | 1 | 0 | 2 | 815 |  |
 | A | `historico-acessos` | sim | 0 | 1 | 0 | 0 | 164 |  |
+| A | `meus-dados` | sim | 0 | 1 | 0 | 0 | 21 |  |
 | A | `saude-sistema` | sim | 0 | 1 | 0 | 0 | 247 |  |
 | A | `socio-questionarios` | — | 0 | 0 | 0 | 27 | 665 |  |
 | A | `usuarios` | sim | 0 | 1 | 0 | 0 | 341 |  |

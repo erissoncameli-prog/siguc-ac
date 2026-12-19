@@ -207,6 +207,13 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   `aria-pressed`; ícones por `bico()`; espera por `skeleton*HTML()`; `confirm()` → `sigucConfirmar` (perigo explica o que
   acontece). Achado junto em Usuários: o `onclick` levava o OBJETO inteiro em JSON (`editarUsuario({...})`) e quebrava com
   apóstrofo no nome — ação de linha recebe o id e busca na lista carregada. Conferir em claro/escuro e 390 px, rodar a guarda.
+  2º lote (19/12): Meus dados e Configurações. Achados: (1) `pages/meus-dados.html` nunca chamava `lgpdInjetarCss()` — a lista
+  saía sem formatação para quem já tinha dado ciência (o CSS só vinha pelo gate); o tema da mesa sobrepõe o de `js/lgpd.js` por
+  especificidade (`body.mesa .main-content .lgpd-md-*`), sem mexer no que os apps de campo veem. (2) Configurações: a barra
+  Salvar ficava NO MEIO das abas (antes de Armazenamento) e aparecia em todas; agora no fim do cartão e escondida em Logos (grava
+  ao enviar), Hierarquia e Armazenamento. A aba Hierarquia nunca funcionou (arrastar e "Ativo" sem código, e `salvarCfg` não
+  grava a ordem): virou consulta, dita na tela. Cores do Armazenamento = classes `arm-c1…c7` com par claro/escuro (nunca hex no
+  JS); janelas da LGPD passaram de `.lgpd-gate-ov` para `.modal-overlay` (pilha da mesa); remover logo pede confirmação.
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5525,8 +5532,8 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes) e o 1º lote da Parte 4, Onda A (Usuários, Histórico de acessos, Saúde do sistema). Próximo: resto da Onda A
-(Configurações, Meus dados, Diagnóstico Socioeconômico, Água, Recursos Hídricos, Ar). Plano em `docs/visual/plano.md`.
+componentes) e 2 lotes da Parte 4, Onda A (Usuários, Histórico de acessos, Saúde do sistema, Meus dados, Configurações).
+Próximo: resto da Onda A (Diagnóstico Socioeconômico, Água, Recursos Hídricos, Ar). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor

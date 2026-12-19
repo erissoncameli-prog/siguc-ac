@@ -1,0 +1,41 @@
+/* ── Meus Dados (pages/meus-dados.html) — visual da mesa ──────────────────────
+   O conteúdo vem de js/lgpd.js (lgpdMontarMeusDados), que também serve os apps de campo e injeta o
+   próprio CSS depois desta folha. Por isso tudo aqui é escopado em body.mesa .main-content (vence
+   pela especificidade, sem mexer no que os apps de campo veem). Só tokens; prefixo md-. */
+
+.md-cab { margin-bottom: 16px; }
+.md-cab h2 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--txt); margin: 0; }
+.md-cab p { font-size: 12.5px; color: var(--txt-2); margin: 4px 0 0; max-width: 680px; line-height: 1.55; }
+.md-cab a { color: var(--pri-600); font-weight: 600; }
+.md-card { max-width: 760px; padding: 22px 24px; }
+
+body.mesa .main-content .lgpd-md-secao h3 { color: var(--txt); font-size: 14px; font-weight: 700; }
+body.mesa .main-content .lgpd-md-dl { font-size: 13px; }
+body.mesa .main-content .lgpd-md-dl dt,
+body.mesa .main-content .lgpd-md-item-data,
+body.mesa .main-content .lgpd-md-vazio,
+body.mesa .main-content .lgpd-md-solic-prazo,
+body.mesa .main-content .lgpd-md-hint,
+body.mesa .main-content .lgpd-md-form label,
+body.mesa .main-content .lgpd-md-carregando { color: var(--txt-2); }
+body.mesa .main-content .lgpd-md-dl dd,
+body.mesa .main-content .lgpd-md-solic-desc { color: var(--txt); }
+body.mesa .main-content .lgpd-md-item,
+body.mesa .main-content .lgpd-md-solic { background: var(--sup-2); border: 1px solid var(--lin); }
+body.mesa .main-content .lgpd-md-solic-resp { background: transparent; padding: 0; color: var(--txt); }
+body.mesa .main-content .lgpd-md-erro { color: var(--erro); }
+body.mesa .main-content .lgpd-md-form select,
+body.mesa .main-content .lgpd-md-form textarea { background: var(--sup); color: var(--txt); border-color: var(--lin-forte); }
+body.mesa .main-content .lgpd-md-form .lgpd-gate-btn { width: auto; align-self: flex-start; padding: 9px 18px;
+  background: var(--pri-600); color: #fff; border-radius: var(--r-ctl); font-size: 13px; }
+body.mesa .main-content .lgpd-md-form .lgpd-gate-btn:hover { background: var(--pri-700); }
+body.mesa .main-content .lgpd-md-badge-verde { background: var(--ok-bg); color: var(--ok-txt); }
+body.mesa .main-content .lgpd-md-badge-ouro  { background: var(--alerta-bg); color: var(--alerta-txt); }
+body.mesa .main-content .lgpd-md-badge-erro  { background: var(--erro-bg); color: var(--erro-txt); }
+body.mesa .main-content .lgpd-md-badge-cinza { background: var(--lin); color: var(--txt-2); }
+
+@media (max-width: 600px) {
+  .md-card { padding: 16px; }
+  body.mesa .main-content .lgpd-md-dl { grid-template-columns: 1fr; gap: 2px 0; }
+  body.mesa .main-content .lgpd-md-dl dd { margin-bottom: 8px; }
+}
