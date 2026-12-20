@@ -12,3 +12,6 @@ node_modules/
 
 # Fotos das telas do guarda visual (tests/visual-casca.test.js) — só para comparar a olho
 tests/visual/saida/
+
+# Python
+__pycache__/

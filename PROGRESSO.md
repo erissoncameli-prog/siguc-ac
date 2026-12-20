@@ -3,17 +3,36 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 27/11/2026
+## Estado atual — 20/12/2026
 
-- **Última entrega (19/12/2026)**: Visual do DIMA — Parte 0: inventário (`docs/visual/inventario.md`) e guarda das 52 telas
-  (`tests/visual-casca.test.js` + `tests/visual/linha-base.json`); Parte 1: `css/mesa.css` + `js/tema.js`; Parte 2: menu de vidro, 6 cores, trilho, foto e menu da conta no topo (52 telas); Parte 3: `js/janelas.js` (pilha de janelas, `sigucConfirmar`/`sigucAviso`) e componentes da mesa; Parte 4, Onda A: Usuários, Histórico de acessos, Saúde do sistema, Meus dados, Configurações, Socioeconômico, as 3 telas de Recursos Hídricos, as 6 da Água e a de Qualidade do Ar em `body.mesa` (Onda A fechada); Onda B inteira: Visão Geral, Equipe, Monitoramento, Ocorrências, Netflora, Unidades, Documentos, Brigadas, Painel do Gestor, Executivo, Fogo e Desmatamento, Estrutura Org., Relatórios, Alertas Ambientais e Pesquisas (30 das 52 telas em `body.mesa`; a contagem anterior, 31 e 34, estava errada).
-- **Em andamento**: migração para o visual do DIMA (plano aprovado em `docs/visual/plano.md`). Próximo: Onda C (Frota, Biomonitor e Brigadas de mesa), com o ok do usuário.
+- **Em produção (20/12/2026)**: visual do DIMA nas Partes 0 a 3 (guarda, tokens claro/escuro, menu de vidro com 6 cores e
+  trilho, conta na foto do topo, pilha de janelas e `sigucConfirmar`) e na Parte 4, **Ondas A e B: 30 das 52 telas de mesa
+  em `body.mesa`**. Entrou na `main` de uma vez (12 commits do branch `claude/inspiring-albattani-fszhsv`); `pwa/sw.js`
+  frota 117 → 119 (dispara o APK do Frota sozinho).
+- **Em andamento**: migração para o visual do DIMA, plano em `docs/visual/plano.md`. **Próximo: Onda C** — as 22 telas que
+  faltam começam por Frota (11), Biomonitor de mesa (6, mais `relatorios-biomonitor` e `analise-cientifica-biomonitor` na
+  Onda D) e `admin-brigadas`/`relatorios-brigadas`; a Onda C **aposenta os temas de módulo** do Frota e do Biomonitor
+  (decisão de 19/12). Depois a Onda D: Mapa das UCs (moldura no tema, mapa sempre claro), Validação de campo e os
+  relatórios pesados. Lista exata do que falta: `grep -L '<body class="mesa' $(grep -l "gerarLayout('" pages/*.html)`.
+- **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
+  (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
+  `pw.config.js` — o `README.md` de lá tem o passo a passo). Trabalhar em lotes de 2 a 5 telas, um commit por lote, sempre
+  com `tests/visual-casca.test.js` + `tests/ui-estados.test.js` + os testes da própria tela, `node scripts/inventario-visual.js`
+  e `bash scripts/guardrails.sh`. Ao converter a `frota-contratos`, trocar a "tela ainda não convertida" de
+  `tests/menu-vidro.test.js`.
+- **Limites do ambiente de nuvem vistos nesta entrega** (não são defeito do sistema): `unpkg.com` e `cdn.jsdelivr.net`
+  bloqueados — os testes que pedem o Leaflet ou o supabase-js da internet (mapas da Água, `pesquisa-flow`) falham ali;
+  conferir essas telas por foto (`scripts/visual/foto.js` serve o Leaflet da cópia local).
+- **Para decidir depois, fora do visual**: em Gestão de Pesquisa a senha do despacho é conferida no navegador
+  (`signInWithPassword` em `_confirmarDespacho`), não no servidor.
 - **Pendências e próximos passos por módulo**: seção "Próxima tarefa" no fim do `CLAUDE.md`
   (Diagnóstico Socioeconômico, Recursos Hídricos Fase D, Qualidade da Água).
 - **Antes de criar migration**: rodar `list_migrations` no Supabase; não confiar no número do repositório local.
-- **Próximo passo**: a definir com o usuário.
 
 ## Histórico
+
+### 20/12/2026
+- Visual do DIMA publicado na `main` (Partes 0–3 + Ondas A e B). Ferramentas da conversão guardadas em `scripts/visual/`.
 
 ### 19/12/2026
 - Plano do visual do DIMA aprovado (decisões no `docs/visual/plano.md`). Parte 0 entregue: inventário + guarda com linha de base.

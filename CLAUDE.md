@@ -5590,8 +5590,9 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes) e a Parte 4, Ondas A e B inteiras (30 das 52 telas em `body.mesa`; faltam 22). Próximo: Onda C (Frota, Biomonitor e Brigadas de
-mesa — aposenta os temas de módulo), depois Onda D (Mapa das UCs e relatórios pesados). Plano em `docs/visual/plano.md`.
+componentes) e a Parte 4, Ondas A e B inteiras (30 das 52 telas em `body.mesa`; faltam 22) — **em produção desde 20/12/2026**.
+Próximo: Onda C (Frota, Biomonitor e Brigadas de mesa — aposenta os temas de módulo), depois Onda D (Mapa das UCs e
+relatórios pesados). Plano em `docs/visual/plano.md`; ferramentas da conversão em `scripts/visual/` (ver o `README.md` de lá).
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor
