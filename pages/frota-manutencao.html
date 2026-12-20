@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Frota — Manutenção</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/frota-wise-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/frota-mesa.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -12,6 +15,24 @@
 <script src="../js/layout.js"></script>
 <script src="../js/frota-wise.js"></script>
 <script src="../js/fotos-privadas.js"></script>
+<!-- Janela: descartar comunicado de defeito (no lugar do prompt()) -->
+<div class="modal-overlay" id="modal-descarte">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div class="modal-title">Descartar comunicado</div>
+      <button class="modal-close" data-fechar onclick="fecharDescarte(null)" aria-label="Fechar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label" for="desc-motivo">Motivo do descarte (opcional)</label>
+        <textarea class="form-control" id="desc-motivo" rows="3" placeholder="Ex.: defeito já resolvido, comunicado em duplicidade..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharDescarte(null)">Cancelar</button>
+      <button class="btn btn-danger" onclick="fecharDescarte(document.getElementById('desc-motivo').value.trim())">Descartar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // Rede de segurança para js/fotos-privadas.js. Se ele não carregar — deploy
 // a meio caminho, cache do navegador, bloqueio de rede — as funções
@@ -24,7 +45,7 @@ window.frotaAssinarFotos = window.frotaAssinarFotos || function () {}
 window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () { return null }
 </script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal Plano -->
@@ -55,7 +76,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
         <textarea class="form-control" id="pl-obs" rows="2"></textarea></div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" id="btn-excluir-plano" style="margin-right:auto;color:#DC2626;display:none" onclick="excluirPlano()" data-icon="trash">Inativar</button>
+      <button class="btn btn-secondary frm-erro" id="btn-excluir-plano" style="margin-right:auto;display:none" onclick="excluirPlano()" data-icon="trash">Inativar</button>
       <button class="btn btn-secondary" onclick="fecharModal('plano')">Cancelar</button>
       <button class="btn btn-primary" id="btn-salvar-plano" onclick="salvarPlano()">Salvar</button>
     </div>
@@ -68,7 +89,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
     <div class="modal-header">
       <div>
         <div class="modal-title" id="os-titulo">Nova Ordem de Serviço</div>
-        <div id="os-codigo-badge" style="font-size:11px;color:#9CA3AF;margin-top:2px"></div>
+        <div id="os-codigo-badge" style="font-size:11px;color:var(--cinza-400);margin-top:2px"></div>
       </div>
       <button class="modal-close" onclick="fecharModal('os')">×</button>
     </div>
@@ -128,7 +149,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
       </div>
       <div class="form-group" style="text-align:right;font-size:14px">
         Peças: <strong id="os-total-pecas">R$ 0,00</strong> · Mão de obra: <strong id="os-total-mo">R$ 0,00</strong> ·
-        Total da OS: <strong id="os-total" style="color:var(--verde-c,#52B788);font-size:16px">R$ 0,00</strong>
+        Total da OS: <strong id="os-total" class="frm-total">R$ 0,00</strong>
       </div>
       <div class="form-group"><label class="form-label">Observações</label>
         <textarea class="form-control" id="os-obs" rows="2"></textarea></div>
@@ -157,31 +178,29 @@ const STATUS_OS_BADGE = { aberta:'fw-badge fw-badge-inativo', em_andamento:'fw-b
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'frota' })
   if (!nivel || nivel === 'sem_acesso') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Você não tem acesso ao módulo Frota.</div>'
+    document.body.innerHTML = '<div class="frm-negado">Você não tem acesso ao módulo Frota.</div>'
     return
   }
   _podeEditar = nivel === 'editar'
 
   document.getElementById('app').innerHTML =
     gerarLayout('Frota — Manutenção', 'frota-manutencao') +
-    `<div class="fade-in fw-theme">
+    `<div class="fade-in">
       <div class="kpi-grid">
-        <div class="fw-kpi-card"><div class="fw-kpi-label">OS abertas</div><div class="fw-kpi-value" id="k-os-abertas">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Planos próximos do vencimento</div><div class="fw-kpi-value" id="k-plano-prox">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Planos vencidos</div><div class="fw-kpi-value" id="k-plano-venc">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Custo (últimos 30 dias)</div><div class="fw-kpi-value" id="k-custo" style="font-size:1.4rem">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">OS abertas</div><div class="kpi-valor" id="k-os-abertas">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Planos próximos do vencimento</div><div class="kpi-valor" id="k-plano-prox">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Planos vencidos</div><div class="kpi-valor" id="k-plano-venc">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Custo (últimos 30 dias)</div><div class="kpi-valor frm-kpi-txt" id="k-custo">—</div></div>
       </div>
 
-      <div class="card" style="margin-bottom:16px" id="card-comunicados">
-        <div class="form-section-label" style="padding:0 0 10px">Comunicados de defeito (reportados pelos motoristas)</div>
+      <div class="card card-body frm-bloco" id="card-comunicados">
+        <div class="form-section-label">Comunicados de defeito (reportados pelos motoristas)</div>
         <div id="lista-comunicados"></div>
       </div>
 
-      <div class="card" style="margin-bottom:16px">
-        <div style="display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.06);border-radius:10px;width:fit-content">
-          <button class="tab-btn ativo" id="tab-planos" onclick="mudarAba('planos')">Planos Preventivos</button>
-          <button class="tab-btn" id="tab-os" onclick="mudarAba('os')">Ordens de Serviço</button>
-        </div>
+      <div class="mesa-abas" role="tablist" aria-label="Manutenção">
+        <button type="button" class="mesa-aba" role="tab" aria-selected="true" aria-controls="aba-planos" id="tab-planos" onclick="mudarAba('planos')">Planos Preventivos</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-os" id="tab-os" onclick="mudarAba('os')">Ordens de Serviço</button>
       </div>
 
       <div id="aba-planos">
@@ -193,7 +212,7 @@ const STATUS_OS_BADGE = { aberta:'fw-badge fw-badge-inativo', em_andamento:'fw-b
           <div class="table-wrap"><div class="table-scroll">
             <table>
               <thead><tr><th>Veículo</th><th>Item</th><th>Intervalo</th><th>Última execução</th><th>Situação</th>${_podeEditar?'<th>Ações</th>':''}</tr></thead>
-              <tbody id="tbody-planos"><tr><td colspan="6" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+              <tbody id="tbody-planos"><tr><td colspan="6" class="frm-espera" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
             </table>
           </div></div>
         </div>
@@ -212,7 +231,7 @@ const STATUS_OS_BADGE = { aberta:'fw-badge fw-badge-inativo', em_andamento:'fw-b
           <div class="table-wrap"><div class="table-scroll">
             <table>
               <thead><tr><th>Código</th><th>Veículo</th><th>Tipo</th><th>Descrição</th><th>Oficina</th><th>Custo</th><th>Status</th><th>Datas</th>${_podeEditar?'<th>Ações</th>':''}</tr></thead>
-              <tbody id="tbody-os"><tr><td colspan="9" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+              <tbody id="tbody-os"><tr><td colspan="9" class="frm-espera" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
             </table>
           </div></div>
         </div>
@@ -226,11 +245,24 @@ const STATUS_OS_BADGE = { aberta:'fw-badge fw-badge-inativo', em_andamento:'fw-b
   await Promise.all([carregarPlanos(), carregarOS(), carregarSugestoes(), carregarComunicados()])
 })()
 
+// Motivo do descarte numa janela da mesa (antes era prompt()). Devolve o texto ou null se cancelou.
+let _descarteResolver = null
+function pedirMotivoDescarte() {
+  document.getElementById('desc-motivo').value = ''
+  document.getElementById('modal-descarte').classList.add('aberto')
+  return new Promise(resolve => { _descarteResolver = resolve })
+}
+function fecharDescarte(valor) {
+  document.getElementById('modal-descarte').classList.remove('aberto')
+  const r = _descarteResolver; _descarteResolver = null
+  if (r) r(valor)
+}
+
 function mudarAba(aba) {
   document.getElementById('aba-planos').style.display = aba === 'planos' ? '' : 'none'
   document.getElementById('aba-os').style.display     = aba === 'os'     ? '' : 'none'
-  document.getElementById('tab-planos').classList.toggle('ativo', aba === 'planos')
-  document.getElementById('tab-os').classList.toggle('ativo', aba === 'os')
+  document.getElementById('tab-planos').setAttribute('aria-selected', String(aba === 'planos'))
+  document.getElementById('tab-os').setAttribute('aria-selected', String(aba === 'os'))
 }
 
 // ── Cargas ────────────────────────────────────────────────────
@@ -300,7 +332,7 @@ function htmlFotosComunicado(c) {
     return `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${fotos}</div>`
   } catch (e) {
     console.error('[frota] htmlFotosComunicado', e)
-    return '<div style="font-size:11px;color:#9CA3AF;margin-top:8px">(não foi possível exibir as fotos)</div>'
+    return '<div style="font-size:11px;color:var(--cinza-400);margin-top:8px">(não foi possível exibir as fotos)</div>'
   }
 }
 
@@ -315,28 +347,28 @@ function renderComunicados() {
   card.style.display = ''
 
   if (_comunicadosErro) {
-    el.innerHTML = `<div style="font-size:12px;color:#B91C1C;background:#FEF2F2;border-radius:8px;padding:10px 12px">
-      Não foi possível carregar os comunicados.<br><span style="color:#6B7280">${esc(_comunicadosErro)}</span></div>`
+    el.innerHTML = `<div class="frm-falha" role="alert">
+      Não foi possível carregar os comunicados.<br><span class="frm-sub">${esc(_comunicadosErro)}</span></div>`
     return
   }
   if (!_comunicados.length) {
-    el.innerHTML = '<div style="font-size:12px;color:#9CA3AF">Nenhum comunicado de defeito pendente.</div>'
+    el.innerHTML = '<div class="frm-sub">Nenhum comunicado de defeito pendente.</div>'
     return
   }
 
   el.innerHTML = _comunicados.map(c => `
-    <div class="card" style="margin-bottom:8px;padding:12px 14px;border:1px solid #F3F4F6">
+    <div class="card frm-atrasada frm-bloco-col">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
         <div>
-          <div style="font-weight:600;font-size:13px">${esc(c.veiculo_placa)} · ${esc(c.veiculo_modelo)}</div>
-          <div style="font-size:11px;color:#9CA3AF">${esc(c.motorista_nome)} · ${formatDataHora(c.criado_em)}</div>
+          <div class="frm-atrasada-tit">${esc(c.veiculo_placa)} · ${esc(c.veiculo_modelo)}</div>
+          <div class="frm-sub">${esc(c.motorista_nome)} · ${formatDataHora(c.criado_em)}</div>
         </div>
         ${_podeEditar ? `<div style="display:flex;gap:8px">
           <button class="btn btn-xs btn-secondary" onclick="abrirOSDoComunicado('${c.id}')">${bico('edit')} Abrir OS</button>
-          <button class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="descartarComunicado('${c.id}')">Descartar</button>
+          <button class="btn btn-xs btn-ghost frm-erro" onclick="descartarComunicado('${c.id}')">Descartar</button>
         </div>` : ''}
       </div>
-      <div style="font-size:13px;color:#374151;margin-top:8px">${esc(c.descricao)}</div>
+      <div class="frm-linhas frm-desc">${esc(c.descricao)}</div>
       ${htmlFotosComunicado(c)}
     </div>`).join('')
   // Bucket privado (migration 200) — assina depois de montar a lista.
@@ -358,7 +390,7 @@ async function abrirOSDoComunicado(id) {
 }
 
 async function descartarComunicado(id) {
-  const motivo = prompt('Motivo do descarte (opcional):')
+  const motivo = await pedirMotivoDescarte()
   if (motivo === null) return
   try {
     const { error } = await db.from('frota_comunicados_manutencao')
@@ -412,7 +444,7 @@ function renderPlanos() {
   const tbody = document.getElementById('tbody-planos')
   if (!tbody) return
   const cols = _podeEditar ? 6 : 5
-  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum plano cadastrado</td></tr>`; return }
+  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${cols}" class="frm-vazio">Nenhum plano cadastrado</td></tr>`; return }
   tbody.innerHTML = lista.map(p => {
     const unidade = p.medidor === 'horimetro' ? 'h' : 'km'
     const intervalo = [
@@ -430,11 +462,11 @@ function renderPlanos() {
         ? (p.restante_uso != null && p.restante_uso <= (p.intervalo_km*0.1) ? `faltam ${formatNum(p.restante_uso,1)} ${unidade}` : `faltam ${p.restante_dias}d`)
         : ''
     return `<tr>
-      <td style="font-size:12px"><strong>${esc(p.placa)}</strong><br>${esc(p.modelo)}</td>
-      <td style="font-size:12px">${esc(p.item)}</td>
+      <td class="frm-pq"><strong>${esc(p.placa)}</strong><br>${esc(p.modelo)}</td>
+      <td class="frm-pq">${esc(p.item)}</td>
       <td class="mono" style="font-size:12px">${intervalo || '—'}</td>
       <td class="mono" style="font-size:12px">${ultima}</td>
-      <td><span class="badge ${SITUACAO_BADGE[sit]}">${SITUACAO_LABEL[sit]}</span>${detalhe ? `<div style="font-size:11px;color:#9CA3AF;margin-top:2px">${detalhe}</div>` : ''}</td>
+      <td><span class="badge ${SITUACAO_BADGE[sit]}">${SITUACAO_LABEL[sit]}</span>${detalhe ? `<div style="font-size:11px;color:var(--cinza-400);margin-top:2px">${detalhe}</div>` : ''}</td>
       ${_podeEditar ? `<td><button class="btn btn-xs btn-ghost" onclick="abrirModalPlano('${p.id}')">Editar</button></td>` : ''}
     </tr>`
   }).join('')
@@ -450,17 +482,17 @@ function renderOS() {
   const tbody = document.getElementById('tbody-os')
   if (!tbody) return
   const cols = _podeEditar ? 9 : 8
-  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma ordem de serviço encontrada</td></tr>`; return }
+  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${cols}" class="frm-vazio">Nenhuma ordem de serviço encontrada</td></tr>`; return }
   tbody.innerHTML = lista.map(o => `
     <tr>
       <td class="mono" style="font-size:12px">${esc(o.codigo||'—')}</td>
-      <td style="font-size:12px"><strong>${esc(o.placa||'—')}</strong><br>${esc(o.modelo||'')}</td>
+      <td class="frm-pq"><strong>${esc(o.placa||'—')}</strong><br>${esc(o.modelo||'')}</td>
       <td><span class="badge ${TIPO_OS_BADGE[o.tipo]}">${TIPO_OS_LABEL[o.tipo]}</span></td>
       <td style="font-size:12px;max-width:220px">${esc(o.descricao)}</td>
-      <td style="font-size:12px">${esc(o.oficina||'—')}</td>
-      <td class="mono" style="font-size:12px">${o.custo_total != null ? formatBRL(o.custo_total) : '—'}${o.custo_pecas > 0 ? `<div style="font-size:10px;color:#9CA3AF">peças ${formatBRL(o.custo_pecas)}</div>` : ''}</td>
+      <td class="frm-pq">${esc(o.oficina||'—')}</td>
+      <td class="mono" style="font-size:12px">${o.custo_total != null ? formatBRL(o.custo_total) : '—'}${o.custo_pecas > 0 ? `<div style="font-size:10px;color:var(--cinza-400)">peças ${formatBRL(o.custo_pecas)}</div>` : ''}</td>
       <td><span class="badge ${STATUS_OS_BADGE[o.status]}">${STATUS_OS_LABEL[o.status]}</span></td>
-      <td style="font-size:12px">${formatData(o.data_abertura)}${o.data_conclusao ? `<br>até ${formatData(o.data_conclusao)}` : ''}</td>
+      <td class="frm-pq">${formatData(o.data_abertura)}${o.data_conclusao ? `<br>até ${formatData(o.data_conclusao)}` : ''}</td>
       ${_podeEditar ? `<td><button class="btn btn-xs btn-ghost" onclick="abrirModalOS('${o.id}')">Editar</button></td>` : ''}
     </tr>`).join('')
 }
@@ -529,7 +561,7 @@ async function salvarPlano() {
 
 async function excluirPlano() {
   if (!_editPlanoId) return
-  if (!confirm('Inativar este plano preventivo?')) return
+  if (!(await sigucConfirmar({ titulo: 'Inativar plano preventivo', texto: 'O plano deixa de gerar avisos de manutenção para este veículo. O histórico das ordens de serviço continua.', ok: 'Inativar', perigo: true }))) return
   const { error } = await db.from('frota_planos_manutencao').update({ ativo: false }).eq('id', _editPlanoId)
   if (error) { toast(error.message, 'error'); return }
   toast('Plano inativado', 'success')
@@ -558,14 +590,14 @@ function ajustarDataConclusao() {
 function renderItensOS() {
   const el = document.getElementById('os-itens-lista')
   el.innerHTML = !_osItensAtual.length
-    ? '<div style="font-size:12px;color:#9CA3AF">Nenhum item adicionado</div>'
+    ? '<div style="font-size:12px;color:var(--cinza-400)">Nenhum item adicionado</div>'
     : _osItensAtual.map((it, i) => `
-      <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #F3F4F6;font-size:13px">
-        <span style="flex:2">${esc(it.descricao)}${it.marca ? `<span style="color:#9CA3AF"> · ${esc(it.marca)}</span>` : ''}</span>
+      <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--cinza-100);font-size:13px">
+        <span style="flex:2">${esc(it.descricao)}${it.marca ? `<span style="color:var(--cinza-400)"> · ${esc(it.marca)}</span>` : ''}</span>
         <span class="mono" style="width:60px;text-align:right">${formatNum(it.quantidade,2)}×</span>
         <span class="mono" style="width:90px;text-align:right">${formatBRL(it.valor_unitario)}</span>
         <span class="mono" style="width:90px;text-align:right;font-weight:600">${formatBRL(it.quantidade * it.valor_unitario)}</span>
-        <button type="button" class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="removerItemOS(${i})">${bico('trash')}</button>
+        <button type="button" class="btn btn-xs btn-ghost frm-erro" onclick="removerItemOS(${i})">${bico('trash')}</button>
       </div>`).join('')
   recalcularTotalOS()
 }
@@ -691,15 +723,5 @@ function fecharModal(qual) {
 }
 </script>
 
-<style>
-.tab-btn {
-  padding: 6px 18px; border: none; background: transparent;
-  border-radius: 7px; font-size: 13px; font-weight: 500;
-  color: var(--texto-secundario, #6B7280); cursor: pointer;
-  transition: background .15s, color .15s;
-}
-.tab-btn.ativo { background: white; color: var(--floresta, #0A1A0F); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.tab-btn:hover:not(.ativo) { background: rgba(255,255,255,.5); }
-</style>
 </body>
 </html>
