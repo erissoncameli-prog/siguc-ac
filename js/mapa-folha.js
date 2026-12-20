@@ -327,7 +327,7 @@ function folLegendaDoDesenho(lido, imagensOk) {
 function _folSimbolo(x, y, it) {
   const c = it.cor || '#888888', o = it.opacidade != null ? Math.max(it.opacidade, 0.25) : 0.6
   if (it.simbolo === 'circle') return `<circle cx="${_folF(x + 3)}" cy="${_folF(y)}" r="1.4" fill="${c}" fill-opacity="${o}" stroke="${c}" stroke-width="0.3"/>`
-  if (it.simbolo === 'line') return `<line x1="${_folF(x)}" y1="${_folF(y)}" x2="${_folF(x + 6)}" y2="${_folF(y)}" stroke="${c}" stroke-width="0.6"${it.dash ? ' stroke-dasharray="1 0.7"' : ''}/>`
+  if (it.simbolo === 'line') return (it.halo ? `<line x1="${_folF(x)}" y1="${_folF(y)}" x2="${_folF(x + 6)}" y2="${_folF(y)}" stroke="${it.halo}" stroke-width="1.2"/>` : '') + `<line x1="${_folF(x)}" y1="${_folF(y)}" x2="${_folF(x + 6)}" y2="${_folF(y)}" stroke="${c}" stroke-width="0.6"${it.dash ? ' stroke-dasharray="1 0.7"' : ''}/>`
   if (it.simbolo === 'degrade') {
     const cores = it.cores || ['#EEEEEE', '#333333'], N = 12
     let s = ''
@@ -367,9 +367,17 @@ function _folGrade(v, x0, y0, faixa) {
     const [, b] = _folPx(v, lon1, la)
     if (b < 4 || b > v.H - 4) continue
     r.rotulos += `<line x1="${_folF(x0 + v.W)}" y1="${_folF(y0 + b)}" x2="${_folF(x0 + v.W + 1.2)}" y2="${_folF(y0 + b)}" stroke="${FOLHA_COR.tinta}" stroke-width="0.25"/>`
-      + _folTexto(x0 + v.W + faixa - 1.4, y0 + b, _folGrauRotulo(la, 'N', 'S'), pt, { ancora: 'middle', cor: FOLHA_COR.suave, girar: 90 })
+      + _folTexto(x0 + v.W + 1.6, y0 + b, _folGrauRotulo(la, 'N', 'S'), pt, { ancora: 'middle', cor: FOLHA_COR.suave, girar: 90 })   // girado 90°, a letra cresce para fora
   }
-  if (typeof proj4 !== 'function') return r
+  // recorte largo (mais de 4° de longitude, ex. o Acre inteiro) atravessa fusos UTM: a grade em metros
+  // daria leste negativo ("-0 E"); aí a grade é a de graus (meridianos e paralelos)
+  if (lon1 - lon0 > 4 || typeof proj4 !== 'function') {
+    const cam = pts => pts.map((p, i) => (i ? 'L' : 'M') + _folF(x0 + p[0]) + ' ' + _folF(y0 + p[1])).join('')
+    for (let lo = Math.ceil(lon0 / pgLon) * pgLon; lo <= lon1; lo += pgLon) r.linhas += `<path d="${cam([_folPx(v, lo, lat0), _folPx(v, lo, lat1)])}"/>`
+    for (let la = Math.ceil(lat0 / pgLat) * pgLat; la <= lat1; la += pgLat) r.linhas += `<path d="${cam([_folPx(v, lon0, la), _folPx(v, lon1, la)])}"/>`
+    r.graus = true
+    return r
+  }
   const z = folZonaUtm((lon0 + lon1) / 2), def = _folUtmDef(z)
   r.zona = z
   const para = (lo, la) => proj4('EPSG:4326', def, [lo, la]), de = (e, n) => proj4(def, 'EPSG:4326', [e, n])
@@ -563,7 +571,7 @@ async function folMontar(opts) {
   grupos.forEach(g => { g.desenhos.forEach(d => { vet += _folDesenhoSVG(v, d) }) })
 
   const grade = _folGrade(v, mx0, my0, faixa)
-  if (grade.zona) elementos.add('grade'); else avisos.push('Grade UTM indisponível (biblioteca de coordenadas não carregou).')
+  if (grade.zona || grade.graus) elementos.add('grade')
   elementos.add('graus')
   const clip = `fol-clip-${Math.random().toString(36).slice(2, 8)}`
   let svgMapa = `<defs><clipPath id="${clip}"><rect x="${_folF(mx0)}" y="${_folF(my0)}" width="${_folF(mw)}" height="${_folF(mh)}"/></clipPath></defs>`
@@ -604,7 +612,7 @@ async function folMontar(opts) {
   }
   // 3. legenda
   const legenda = folLegendaDoDesenho(lido, imagensOk)
-  ;(opts.extras || []).forEach(e => (e.legenda || []).forEach(it => legenda.push({ ...it, label: _folSemTags(it.label) })))
+  legenda.push(...folLegendaGrupos(opts.extras || []))
   {
     const w = colunas[0].w
     let y = _folPt(7) + 2, s = cab7('Legenda')
@@ -622,7 +630,7 @@ async function folMontar(opts) {
   {
     const w = colunas[0].w
     const z = grade.zona
-    const ref = `Datum SIRGAS 2000${z ? ` · grade UTM fuso ${z}S (EPSG:${31960 + z}), em metros` : ''} · coordenadas geográficas nas bordas · desenho em Web Mercator (EPSG:3857).`
+    const ref = `Datum SIRGAS 2000${z ? ` · grade UTM fuso ${z}S (EPSG:${31960 + z}), em metros` : ' · grade em graus (o recorte atravessa fusos UTM)'} · coordenadas geográficas nas bordas · desenho em Web Mercator (EPSG:3857).`
     const utm = folUtmTexto(centro[0], centro[1])
     let y = _folPt(7) + 1.4, s = cab7('Referência espacial')
     const p1 = _folParagrafo(0, y, ref, w, 6.5); s += p1.svg; y += p1.altura + 1
@@ -695,6 +703,123 @@ async function folMontar(opts) {
     elementos: [...elementos], escala: opts._escala, zona: grade.zona, recorte, centro }
 }
 
+// ── Quadro de mapa para dentro de relatório (etapa 6) ─────────────────
+// Desenhos a partir de GeoJSON. estilo = objeto ou função(feature) →
+// { cor, preenchimento, opacidade, espessura (mm), tracejado, raio (mm) }.
+function folDesenhos(gj, estilo = {}) {
+  const feats = !gj ? [] : gj.type === 'FeatureCollection' ? gj.features : gj.type === 'Feature' ? [gj] : [{ type: 'Feature', properties: {}, geometry: gj }]
+  const out = []
+  ;(feats || []).forEach(f => {
+    const g = f && f.geometry; if (!g) return
+    const e = typeof estilo === 'function' ? (estilo(f) || {}) : estilo
+    const tipo = /Point/.test(g.type) ? 'ponto' : /Line/.test(g.type) ? 'linha' : 'area'
+    const cor = e.cor || '#1F2937'
+    if (tipo === 'ponto') out.push({ tipo, geom: g, cor: e.contorno || '#FFFFFF', preenchimento: e.preenchimento || cor, opacidade: e.opacidade ?? 1, raio: e.raio ?? 1.1, espessura: e.espessura ?? 0.25 })
+    else out.push({ tipo, geom: g, cor, preenchimento: tipo === 'area' ? (e.preenchimento === undefined ? cor : e.preenchimento) : 'none',
+      opacidade: e.opacidade ?? 0.25, opacidadeTraco: e.opacidadeTraco ?? 1, espessura: e.espessura ?? 0.45, tracejado: e.tracejado || null })
+  })
+  return out
+}
+// Legenda de grupos {rotulo, desenhos, legenda}: grupo sem desenho no quadro não entra; classe entra
+// se a cor dela foi usada (nenhuma casa = entram todas). Item sem cor (halo, nota) sempre entra.
+function folLegendaGrupos(grupos, v) {
+  const itens = []
+  ;(grupos || []).forEach(g => {
+    const ds = (g.desenhos || []).filter(d => !v || _folDesenhoNoQuadro(v, d))
+    if (!ds.length) return
+    const cores = new Set()
+    ds.forEach(d => [d.cor, d.preenchimento].forEach(c => { if (c && c !== 'none') cores.add(String(c).toLowerCase()) }))
+    const leg = g.legenda && g.legenda.length ? g.legenda : [{ simbolo: ds[0].tipo === 'ponto' ? 'circle' : ds[0].tipo === 'linha' ? 'line' : 'rect', cor: ds[0].tipo === 'ponto' ? ds[0].preenchimento : ds[0].cor, label: g.rotulo }]
+    const casam = leg.filter(it => !it.cor || it.simbolo === 'degrade' || cores.has(String(it.cor).toLowerCase()))
+    ;(casam.length ? casam : leg).forEach(it => itens.push({ ...it, label: _folSemTags(it.label) }))
+  })
+  return itens
+}
+function _folDesenhoNoQuadro(v, d) {
+  const bb = folVistaBbox(v)
+  let b = [Infinity, Infinity, -Infinity, -Infinity]
+  const pc = c => { if (typeof c[0] === 'number') { b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])] } else c.forEach(pc) }
+  try { pc(d.geom.type === 'GeometryCollection' ? d.geom.geometries.map(x => x.coordinates) : d.geom.coordinates) } catch (e) { return true }
+  return !(b[2] < bb[0] || b[0] > bb[2] || b[3] < bb[1] || b[1] > bb[3])
+}
+
+// Quadro: só o mapa, de W×H mm, com moldura dupla, grade UTM e graus nas bordas, norte e escala
+// gráfica e numérica no mapa e (opcional) a localização no Acre no canto. Para relatório em HTML
+// (inline) ou PDF (svg2pdf, folDesenharNoPdf com { svg, larguraMm, alturaMm } ou x/y).
+// opts: { bbox, larguraMm, alturaMm, fundo ('esri'|'sem'|…), grupos:[{rotulo, fonte, desenhos, legenda}],
+//         localizacao (true = Acre no canto), formato ('A4', p/ a nota da escala), margem (folga no bbox), titulo }
+// → { svg, larguraMm, alturaMm, legenda, fontes, escala, zona, referencia, notaEscala, avisos, recorte, centro }
+async function folQuadro(opts) {
+  const W = opts.larguraMm || 180, H = opts.alturaMm || 110, f = 4.6
+  const mw = W - 2 * f, mh = H - 2 * f
+  const v = folVista(opts.bbox, mw, mh, opts.margem ?? 0.06)
+  const recorte = folVistaBbox(v)
+  const avisos = []
+  let fundoImg = '', fundoNome = null
+  const fd = opts.fundo && opts.fundo !== 'sem' ? FOLHA_FUNDOS[opts.fundo] : null
+  if (fd) {
+    const url = await folQuadroTiles(v, folFonteUrl(fd.url), { maxZ: fd.maxZ, cor: fd.cor, ppm: opts.ppm || 6 })
+    if (url) { fundoImg = `<image href="${url}" x="${f}" y="${f}" width="${_folF(mw)}" height="${_folF(mh)}" preserveAspectRatio="none"/>`; fundoNome = fd.nome }
+    else avisos.push(`O fundo (${fd.nome}) não pôde ser montado: o mapa saiu sem fundo.`)
+  }
+  const grupos = opts.grupos || []
+  let vet = ''
+  grupos.forEach(g => (g.desenhos || []).forEach(d => { vet += _folDesenhoSVG(v, d) }))
+  const grade = _folGrade(v, f, f, f)
+  const clip = `fol-q-${Math.random().toString(36).slice(2, 8)}`
+  const claro = !fundoImg
+  let s = `<defs><clipPath id="${clip}"><rect x="${f}" y="${f}" width="${_folF(mw)}" height="${_folF(mh)}"/></clipPath></defs>`
+  s += `<rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF"/>`
+  s += `<rect x="${f}" y="${f}" width="${_folF(mw)}" height="${_folF(mh)}" fill="${claro ? '#F2F4F1' : '#FFFFFF'}"/>`
+  s += `<g clip-path="url(#${clip})">${fundoImg}<g fill="none" stroke="${claro ? '#64748B' : '#FFFFFF'}" stroke-width="0.16" stroke-dasharray="1.1 0.9" stroke-opacity="0.8">${grade.linhas}</g>`
+  s += `<g transform="translate(${f} ${f})">${vet}</g></g>`
+  s += `<rect x="0.3" y="0.3" width="${_folF(W - 0.6)}" height="${_folF(H - 0.6)}" fill="none" stroke="${FOLHA_COR.tinta}" stroke-width="0.5"/>`
+  s += `<rect x="${f}" y="${f}" width="${_folF(mw)}" height="${_folF(mh)}" fill="none" stroke="${FOLHA_COR.tinta}" stroke-width="0.22"/>`
+  s += grade.rotulos
+  // norte (canto de cima, à direita) e escala (canto de baixo, à esquerda), em caixas brancas sobre o mapa
+  const caixa = (x, y, w, h) => `<rect x="${_folF(x)}" y="${_folF(y)}" width="${_folF(w)}" height="${_folF(h)}" rx="0.6" fill="#FFFFFF" fill-opacity="0.9" stroke="${FOLHA_COR.linha}" stroke-width="0.15"/>`
+  s += caixa(f + mw - 10, f + 1.5, 8.5, 13) + _folNorte(f + mw - 5.75, f + 2.6, 7)
+  const mPorMm = folMetrosPorMm(v), alvo = mPorMm * Math.min(mw * 0.3, 40)
+  const p10 = 10 ** Math.floor(Math.log10(alvo)), r = alvo / p10
+  const total = (r < 2 ? 1 : r < 5 ? 2 : 5) * p10, wEsc = total / mPorMm, km = total >= 1000
+  const rot = m => km ? _folN(m / 1000, (m / 1000) % 1 ? 1 : 0) : _folN(m)
+  const den = folEscalaNumerica(v)
+  const ex = f + 3, ey = f + mh - 4.2
+  s += caixa(f + 1.2, ey - 6.2, wEsc + 9, 9.6)
+  for (let i = 0; i < 4; i++) s += `<rect x="${_folF(ex + i * wEsc / 4)}" y="${_folF(ey)}" width="${_folF(wEsc / 4)}" height="1" fill="${i % 2 ? '#FFFFFF' : FOLHA_COR.tinta}" stroke="${FOLHA_COR.tinta}" stroke-width="0.15"/>`
+  s += _folTexto(ex, ey - 0.7, '0', 6, { ancora: 'middle' }) + _folTexto(ex + wEsc, ey - 0.7, rot(total), 6, { ancora: 'middle' })
+    + _folTexto(ex + wEsc + 1.6, ey + 0.9, km ? 'km' : 'm', 6) + _folTexto(ex - 1.2, ey + 3.4, `1:${_folN(den)}`, 6, { negrito: true, cor: FOLHA_COR.tinta })
+  // localização no canto de baixo, à direita
+  if (opts.localizacao) {
+    const base = await folCarregarLocalizacao()
+    const ac = _folGeoms(base.acre)
+    if (ac.length) {
+      const lw = Math.min(30, mw * 0.24), lh = lw * 0.66
+      const ly = f + mh - lh - 1.4 - _folPt(6) - 1.2
+      s += caixa(f + mw - lw - 2.2, ly - 0.8, lw + 1.6, lh + _folPt(6) + 2.6)
+      s += _folInset(f + mw - lw - 1.4, ly, lw, lh, [], ac, recorte, 'Localização no Acre')
+    }
+  }
+  const legenda = folLegendaGrupos(grupos, v)
+  const fontes = []
+  grupos.forEach(g => { if (g.fonte && (g.desenhos || []).some(d => _folDesenhoNoQuadro(v, d)) && !fontes.includes(g.fonte)) fontes.push(g.fonte) })
+  fontes.push(fundoNome ? `Fundo: ${fundoNome} (data da imagem variável por local)` : 'Sem imagem de fundo')
+  const z = grade.zona
+  const referencia = `SIRGAS 2000${z ? ` · grade UTM ${z}S (EPSG:${31960 + z}), em metros` : ' · grade em graus (o recorte atravessa fusos UTM)'} · graus nas bordas · desenho em Web Mercator`
+  const notaEscala = `Escala 1:${_folN(den)} na folha ${opts.formato || 'A4'} impressa a 100%; a barra vale sempre.`
+  const centro = [(recorte[1] + recorte[3]) / 2, (recorte[0] + recorte[2]) / 2]
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" class="fol-quadro" role="img" aria-label="${_folEsc(opts.titulo || 'Mapa')}">${s}</svg>`
+  return { svg, larguraMm: W, alturaMm: H, legenda, fontes, escala: den, zona: z, referencia, notaEscala, avisos, recorte, centro }
+}
+// Legenda em HTML (texto pesquisável) a partir dos itens da folha/quadro
+function folLegendaHTML(itens) {
+  return (itens || []).map(it => {
+    const sim = `<svg viewBox="-0.5 -2.5 7 5" width="20" height="14" aria-hidden="true">${_folSimbolo(0, 0, it)}</svg>`
+    const txt = it.simbolo === 'degrade' && it.min != null ? `${it.label} (${_folSemTags(it.min)} a ${_folSemTags(it.max)})` : it.label
+    return `<span class="fol-leg-item">${sim}<span>${_folEsc(txt)}</span></span>`
+  }).join('')
+}
+
 // ── PDF vetorial (jsPDF + svg2pdf.js, vendorizados) ───────────────────
 let _folLibs = null
 function folCarregarLibs() {
@@ -731,7 +856,7 @@ async function folDesenharNoPdf(pdf, folha) {
   // O svg2pdf parte do princípio de que a fonte atual é a normal e só troca quando muda: se a página
   // anterior (autotable) deixou o negrito ligado, TODO texto da folha sairia em negrito.
   pdf.setFont('DMSans', 'normal'); pdf.setTextColor(0, 0, 0)
-  try { await pdf.svg(host.firstChild, { x: 0, y: 0, width: folha.larguraMm, height: folha.alturaMm }) }
+  try { await pdf.svg(host.firstChild, { x: folha.x || 0, y: folha.y || 0, width: folha.larguraMm, height: folha.alturaMm }) }
   finally { host.remove() }
 }
 async function folPdfDaFolha(folha) {
@@ -815,5 +940,5 @@ function folAbrirPrevia({ titulo, gerar, nomeArquivo, formulario = true, valores
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { folVista, folEscalaNumerica, folMetrosPorMm, folGrausTexto, folQuebrar, FOLHA_PT, FOLHA_LETRA_MIN_PT }
+  module.exports = { folQuadro, folDesenhos, folLegendaGrupos, folVista, folEscalaNumerica, folMetrosPorMm, folGrausTexto, folQuebrar, FOLHA_PT, FOLHA_LETRA_MIN_PT }
 }

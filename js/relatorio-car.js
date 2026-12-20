@@ -55,124 +55,11 @@ function _relCor(chave) {
   const sat = _relSat();
   return ({ car: sat ? '#FACC15' : '#1F4E2C', uc: sat ? '#FFFFFF' : '#0A1A0F', grade: sat ? '#FFFFFF' : '#475569' })[chave];
 }
-function _relCamadaFundo(map) {
-  if (_relSat() && typeof MOLD_SATELITE_URL !== 'undefined') {
-    L.tileLayer(MOLD_SATELITE_URL, { crossOrigin: 'anonymous', maxZoom: 19 }).addTo(map);
-  } else {
-    map.getContainer().style.background = typeof MOLD_SEM_FUNDO_COR !== 'undefined' ? MOLD_SEM_FUNDO_COR : '#EEF1EA';
-  }
-}
-function _relFonteMapa(fonte) {
-  const cred = _relSat() && typeof MOLD_SATELITE_CREDITO !== 'undefined' ? MOLD_SATELITE_CREDITO : 'Sem imagem de fundo';
-  return [fonte, cred].filter(Boolean).join(' · ');
-}
 
-// ── Cartografia ABNT/IBGE: UTM SIRGAS 2000, grid, norte, legenda, inset ────
-
-// Seta de norte cartográfica (Web Mercator é norte-acima, sem rotação)
-const _SETA_NORTE = typeof moldNorteSVG === 'function' ? moldNorteSVG() : '';
+// ── Cartografia: os mapas vêm de js/mapa-folha.js (folQuadro), ver _inicializarMapasRelatorio ────
 
 const _utmZone   = lon => Math.floor((lon + 180) / 6) + 1;
-const _utmDef    = zone => `+proj=utm +zone=${zone} +south +ellps=GRS80 +towgs84=0,0,0 +units=m +no_defs`;
-const _epsgUTM   = zone => 31960 + zone; // SIRGAS 2000 / UTM Sul: 18S=31978, 19S=31979, 20S=31980
-const _temProj4  = () => typeof proj4 !== 'undefined';
-const _toUTM     = (lon, lat, zone) => proj4('EPSG:4326', _utmDef(zone), [lon, lat]);
-const _fromUTM   = (e, n, zone)     => proj4(_utmDef(zone), 'EPSG:4326', [e, n]);
 function _zonaImovel(d){ return _utmZone((d?.centroide && d.centroide[0]) || -69); }
-
-function _niceStep(span, alvo = 4) {
-  const raw = Math.max(span / alvo, 1);
-  const pot = Math.pow(10, Math.floor(Math.log10(raw)));
-  const n = raw / pot;
-  return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * pot;
-}
-
-// Desenha a quadrícula UTM (linhas + rótulos nas bordas) sobre um mapa Leaflet
-function _desenharGridUTM(map, zone) {
-  if (!_temProj4()) return null;
-  const grp = L.layerGroup().addTo(map);
-  const b = map.getBounds();
-  const cantos = [b.getSouthWest(), b.getNorthWest(), b.getNorthEast(), b.getSouthEast()]
-    .map(ll => _toUTM(ll.lng, ll.lat, zone));
-  const Es = cantos.map(c => c[0]), Ns = cantos.map(c => c[1]);
-  const minE = Math.min(...Es), maxE = Math.max(...Es);
-  const minN = Math.min(...Ns), maxN = Math.max(...Ns);
-  const step = Math.max(_niceStep(maxE - minE), _niceStep(maxN - minN));
-  const NS = 24; // amostras p/ acompanhar a curvatura no Web Mercator
-  const estilo = { color: _relCor('grade'), weight: 0.6, opacity: 0.75, interactive: false, dashArray: '3 4' };
-  const lbl = (latlng, txt, pos) => L.marker(latlng, {
-    interactive: false, keyboard: false,
-    icon: L.divIcon({ className: 'rel-grid-anchor', html: `<span class="rel-grid-lbl rel-grid-${pos}">${txt}</span>`, iconSize: [0, 0] })
-  }).addTo(grp);
-  const fmt = m => (m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
-
-  // Linhas verticais (Easting constante)
-  for (let e = Math.ceil(minE / step) * step; e <= maxE; e += step) {
-    const pts = [];
-    for (let k = 0; k <= NS; k++) { const n = minN + (maxN - minN) * k / NS; const ll = _fromUTM(e, n, zone); pts.push([ll[1], ll[0]]); }
-    L.polyline(pts, estilo).addTo(grp);
-    lbl(pts[pts.length - 1], fmt(e), 'topo');
-    lbl(pts[0], fmt(e), 'base');
-  }
-  // Linhas horizontais (Northing constante)
-  for (let n = Math.ceil(minN / step) * step; n <= maxN; n += step) {
-    const pts = [];
-    for (let k = 0; k <= NS; k++) { const e = minE + (maxE - minE) * k / NS; const ll = _fromUTM(e, n, zone); pts.push([ll[1], ll[0]]); }
-    L.polyline(pts, estilo).addTo(grp);
-    lbl(pts[0], fmt(n), 'esq');
-    lbl(pts[pts.length - 1], fmt(n), 'dir');
-  }
-  return grp;
-}
-
-// Legenda com amostras de cor fiéis às camadas
-// Mesma amostra de cor de todo mapa do sistema (js/mapa-moldura.js).
-// `color: 'car'`/'uc' resolve pela cor do fundo escolhido.
-function _legendaHTML(camadas) {
-  const itens = (camadas || []).map(c => ({
-    rotulo: c.label, cor: c.color === 'car' || c.color === 'uc' ? _relCor(c.color) : c.color,
-    tipo: c.kind === 'line' ? 'linha' : c.kind === 'point' ? 'ponto' : 'area', tracejado: !!c.dash,
-    // Linha branca (UC no satélite) sumiria na legenda clara: ganha borda escura, como no mapa.
-    halo: c.color === 'uc' && _relSat() ? '#374151' : null,
-  }));
-  return typeof moldLegendaHTML === 'function' ? moldLegendaHTML(itens) : itens.map(i => `<span class="rel-leg-item">${_relEsc(i.rotulo)}</span>`).join('');
-}
-
-// Inset de localização: contorno do Acre (SVG) + ponto do imóvel
-let _acreOutline = null;
-async function _carregarAcreOutline() {
-  if (_acreOutline !== null) return _acreOutline;
-  try { const r = await fetch('/data/acre_estado.geojson'); _acreOutline = await r.json(); }
-  catch (e) { _acreOutline = false; }
-  return _acreOutline;
-}
-function _insetAcreSVG(centroide) {
-  const g = _acreOutline;
-  if (!g || !centroide) return '';
-  // bbox do Acre
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  const rings = [];
-  const coletar = geom => {
-    const polys = geom.type === 'MultiPolygon' ? geom.coordinates : geom.type === 'Polygon' ? [geom.coordinates] : [];
-    polys.forEach(poly => poly.forEach(ring => {
-      rings.push(ring);
-      ring.forEach(([x, y]) => { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; });
-    }));
-  };
-  (g.features || []).forEach(f => f.geometry && coletar(f.geometry));
-  if (!isFinite(minX)) return '';
-  const W = 116, H = 78, pad = 4;
-  const sx = (W - 2 * pad) / (maxX - minX), sy = (H - 2 * pad) / (maxY - minY);
-  const s = Math.min(sx, sy);
-  const px = x => pad + (x - minX) * s;
-  const py = y => H - pad - (y - minY) * s; // inverte Y
-  const polys = rings.map(ring => `<polygon points="${ring.map(([x, y]) => px(x).toFixed(1) + ',' + py(y).toFixed(1)).join(' ')}" fill="#dcfce7" stroke="#166534" stroke-width="0.7"/>`).join('');
-  const cx = px(centroide[0]), cy = py(centroide[1]);
-  return `<div class="rel-inset-tit">Localização no Acre</div>
-    <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">${polys}
-      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="#dc2626" stroke="#fff" stroke-width="1"/>
-    </svg>`;
-}
 
 // Legendas fiéis às camadas efetivamente desenhadas em cada mapa
 const _LEG_LOC = [{ label: 'Imóvel (CAR)', color: '#dc2626', kind: 'fill' }];
@@ -754,18 +641,21 @@ async function _montarDadosRelatorio(feat) {
 
 // ── Gera HTML de um mapa ABNT ─────────────────────────────────────────────
 
-function _htmlMapaABNT({ id, titulo, altura, fonte, camadas, zona }) {
-  const z = zona || 19;
+// Quadro do mapa: o desenho vem de js/mapa-folha.js (folQuadro) em _inicializarMapasRelatorio —
+// moldura dupla, grade UTM e graus, norte, escala gráfica e numérica no próprio quadro; legenda e
+// fontes geradas do que foi desenhado (antes: classes fixas, que mostravam "Ilegal" sem haver nada).
+// `meia` = metade da largura da folha (dois mapas lado a lado). `camadas`, `zona` e `fonte` ficaram só por
+// compatibilidade das chamadas: legenda, grade e fontes saem do desenho.
+const _REL_MM_PX = 210 / 794   // a folha .rel-a4 tem 794 px = 210 mm
+function _htmlMapaABNT({ id, titulo, altura, fonte, meia }) {
+  const w = meia ? 96 : 195, h = Math.round((altura || 240) * _REL_MM_PX)
   return `
-  <div class="rel-mapa-wrap">
+  <div class="rel-mapa-wrap rel-quadro-wrap">
     <div class="rel-mapa-titulo">${_relEsc(titulo)}</div>
-    <div id="${id}" class="rel-mapa-div" data-zona="${z}" style="height:${altura||240}px"></div>
-    <div class="rel-mapa-rodape">
-      <div class="rel-mapa-norte">${_SETA_NORTE}</div>
-      <div class="rel-mapa-info"><strong>Escala</strong><span id="${id}__esc" class="rel-mapa-escala">—</span></div>
-      <div class="rel-mapa-info"><strong>Sist. de Referência</strong>SIRGAS 2000<br>Grade UTM ${z}S · EPSG:${_epsgUTM(z)} (km)<br>Exibição Web Mercator</div>
-      <div class="rel-mapa-legenda">${_legendaHTML(camadas)}</div>
-      <div class="rel-mapa-fonte">${_relEsc(_relFonteMapa(fonte))}<br>Emitido: ${_relData()}</div>
+    <div id="${id}" class="rel-quadro" data-mm="${w},${h}" style="aspect-ratio:${w}/${h}"><div class="rel-quadro-carregando">Montando o mapa…</div></div>
+    <div class="rel-quadro-rodape">
+      <div class="rel-mapa-legenda" id="${id}__leg"></div>
+      <div class="rel-quadro-ref" id="${id}__ref"></div>
     </div>
   </div>`;
 }
@@ -932,9 +822,9 @@ function _htmlFolhaSintetica(d, cab, protocolo, idx, total, multi) {
 
       <!-- Mapas lado a lado -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        ${_htmlMapaABNT({ id: mapLocId, titulo:'Mapa 1 — Localização Regional', altura:200,
+        ${_htmlMapaABNT({ id: mapLocId, titulo:'Mapa 1 — Localização Regional', altura:200, meia:true,
           zona:_zonaImovel(d), fonte:'IBGE · SICAR/SFB', camadas:_LEG_LOC })}
-        ${_htmlMapaABNT({ id: mapDetId, titulo:'Mapa 2 — Detalhe do Imóvel', altura:200,
+        ${_htmlMapaABNT({ id: mapDetId, titulo:'Mapa 2 — Detalhe do Imóvel', altura:200, meia:true,
           zona:_zonaImovel(d), fonte:'PRODES/INPE · SICAR/SFB', camadas:_LEG_DET })}
       </div>
 
@@ -1281,11 +1171,13 @@ async function _montarDadosLaudoUC(ucNome) {
 
   // CAR na UC: imóveis sobrepostos (usa _carFeatures se carregado para esta UC)
   let nCarSobrep = 0, areaCarHa = 0;
+  const carsSobrep = [];
   const featsCar = (typeof _carFeatures !== 'undefined') ? _carFeatures : [];
   for (const cf of featsCar) {
     try {
       if (turf.booleanIntersects(ucFeat, cf)) {
         nCarSobrep++;
+        if (carsSobrep.length < 4000) carsSobrep.push(cf);
         const inter = turf.intersect(ucFeat, cf);
         if (inter) areaCarHa += turf.area(inter) / 10000;
       }
@@ -1307,6 +1199,7 @@ async function _montarDadosLaudoUC(ucNome) {
     diploma:       det.conselho_portaria || det.plano_manejo_portaria || null,
     camadasAnalise,
     nCarSobrep,
+    carsSobrep,
     areaCarHa,
     pctCarUC,
     carCarregado:  featsCar.length > 0,
@@ -1445,162 +1338,132 @@ function _htmlFolhasLaudoUC(d, cab, protocolo) {
 // ── Inicializar mapas Leaflet dentro do relatório ─────────────────────────
 
 // Renderiza camadas vetoriais do usuário num mapa Leaflet (leve, sem tooltips)
-function _renderizarCamadasNoMapa(mapa, camadasSel) {
-  for (const cam of (camadasSel || [])) {
-    if (!cam.geojson?.features?.length) continue;
-    try {
-      const tipo = _tipoGeomCamada(cam.geojson);
-      L.geoJSON(cam.geojson, {
-        pointToLayer: tipo === 'ponto'
-          ? (_, ll) => L.circleMarker(ll, { radius: 4, color: cam.cor || '#6b7280', fillColor: cam.cor || '#6b7280', fillOpacity: 0.8, weight: 1 })
-          : undefined,
-        style: tipo !== 'ponto'
-          ? { color: cam.cor || '#6b7280', weight: tipo === 'linha' ? 1.5 : 1, fillColor: cam.cor || '#6b7280', fillOpacity: tipo === 'linha' ? 0 : 0.3 }
-          : undefined,
-      }).addTo(mapa);
-    } catch (_) {}
+// ── Mapas do relatório: quadros da folha cartográfica (js/mapa-folha.js) ────
+// Estilos (espessura em mm). No satélite o contorno do imóvel é amarelo e o da UC branco com
+// traço escuro por baixo — verde-escuro some na floresta.
+function _relGrupoCAR(geom, rotulo = 'Limite do imóvel (CAR)') {
+  const cor = _relCor('car')
+  return { rotulo, fonte: 'SICAR/SFB', desenhos: folDesenhos(geom, { cor, preenchimento: 'none', espessura: 0.55, tracejado: '1.6 0.8' }),
+    legenda: [{ simbolo: 'line', cor, dash: true, label: rotulo }] }
+}
+function _relGrupoUC(feat, rotulo = 'Limite da UC') {
+  const cor = _relCor('uc'), sat = _relSat()
+  const desenhos = [
+    ...(sat ? folDesenhos(feat, { cor: '#111827', preenchimento: 'none', espessura: 1, opacidadeTraco: 0.55 }) : []),
+    ...folDesenhos(feat, { cor, preenchimento: sat ? 'none' : cor, opacidade: 0.06, espessura: 0.5 }),
+  ]
+  return { rotulo, fonte: 'SEMA-AC e ICMBio (limites das UCs)', desenhos, legenda: [{ simbolo: 'line', cor, halo: sat ? '#374151' : null, label: rotulo }] }
+}
+function _relGruposCamadas(camadasSel) {
+  return (camadasSel || []).filter(c => c.geojson?.features?.length).map(c => {
+    const cor = c.cor || '#6b7280', tipo = _tipoGeomCamada(c.geojson)
+    return { rotulo: c.nome, fonte: c.nome ? `${c.nome}: camada enviada ao sistema` : null,
+      desenhos: folDesenhos(c.geojson, { cor, preenchimento: tipo === 'linha' ? 'none' : cor, opacidade: 0.3, espessura: tipo === 'linha' ? 0.4 : 0.25, raio: 0.9 }),
+      legenda: [{ simbolo: tipo === 'ponto' ? 'circle' : tipo === 'linha' ? 'line' : 'rect', cor, opacidade: 0.3, label: c.nome || 'Camada' }] }
+  })
+}
+const _REL_CORES_IMOVEIS = ['#dc2626', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2']
+let _relRefCache = null
+async function _relReferencia() {
+  if (_relRefCache) return _relRefCache
+  const ler = async n => { try { const r = await fetch((typeof _FOLHA_DADOS !== 'undefined' ? _FOLHA_DADOS : '../data/') + n); return r.ok ? await r.json() : null } catch (e) { return null } }
+  const [acre, mun] = await Promise.all([ler('acre_estado.geojson'), ler('municipios_acre.geojson')])
+  _relRefCache = { acre, mun }
+  return _relRefCache
+}
+
+// Desenha um quadro no lugar reservado por _htmlMapaABNT
+async function _relDesenharQuadro(id, { bbox, grupos, localizacao, titulo, fundo }) {
+  const el = document.getElementById(id)
+  if (!el) return
+  const [w, h] = (el.dataset.mm || '195,80').split(',').map(Number)
+  if (typeof folQuadro !== 'function') { el.innerHTML = '<div class="rel-quadro-carregando">Mapa indisponível nesta página.</div>'; return }
+  let q = null
+  try { q = await folQuadro({ bbox, larguraMm: w, alturaMm: h, fundo: fundo || (_relSat() ? 'esri' : 'sem'), grupos, localizacao, titulo }) } catch (e) { console.warn('[relatório] mapa', e) }
+  if (!q) { el.innerHTML = '<div class="rel-quadro-carregando">Não foi possível montar o mapa.</div>'; return }
+  el.innerHTML = q.svg
+  const leg = document.getElementById(id + '__leg')
+  if (leg) leg.innerHTML = q.legenda.length ? folLegendaHTML(q.legenda) : '<span class="rel-quadro-vazio">Nada desenhado além do fundo.</span>'
+  const ref = document.getElementById(id + '__ref')
+  if (ref) {
+    ref.innerHTML = `<div><strong>Referência</strong> ${_relEsc(q.referencia)}. ${_relEsc(q.notaEscala)}</div>`
+      + `<div><strong>Fontes</strong> ${_relEsc(q.fontes.join(' · '))} · Emitido em ${_relData()}</div>`
+      + (q.avisos.length ? `<div class="rel-quadro-aviso">${_relEsc(q.avisos.join(' '))}</div>` : '')
   }
 }
 
 async function _inicializarMapasRelatorio(imoveis, multi, dadosUC) {
-  await _carregarAcreOutline();
-
-  // Helper: aguarda tiles carregarem
-  const aguardarMapa = (m) => new Promise(resolve => {
-    let done = false;
-    const ok = () => { if (!done) { done = true; resolve(); } };
-    m.once('load', ok);
-    setTimeout(ok, 4000); // fallback 4s
-  });
-  // Barra gráfica medida no próprio mapa (js/mapa-moldura.js) — nunca
-  // "1:N", que só vale num tamanho de impressão.
-  const setEscala = (map, id) => {
-    const el = document.getElementById(id + '__esc');
-    const m = typeof moldMetrosPorPxLeaflet === 'function' ? moldMetrosPorPxLeaflet(map) : null;
-    if (el) el.innerHTML = m ? moldEscalaSVG(m, '#0A1A0F', 70) : '—';
-  };
-
-  const mapPromises = [];
   const camadasSel = _relCamadasSelecionadas();
+  const tarefas = [];
 
-  // ── Mapa do Laudo de UC ──────────────────────────────────────────────────
+  // ── Laudo de UC: limite da UC, CARs sobrepostos (antes o laudo dizia "CAR sobrepostos" e não os desenhava)
   if (dadosUC) {
     const ucKey = dadosUC.ucNome.replace(/\W/g, '_');
-    const ucMapId = `rel-mapa-uc-${ucKey}`;
-    const elUC = document.getElementById(ucMapId);
-    if (elUC && dadosUC.ucFeat) {
-      const zona = dadosUC.zona;
-      const mUC = L.map(elUC, { zoomControl: true, attributionControl: false });
-      _relCamadaFundo(mUC);
-      try {
-        // Branco no satélite precisa de traço escuro por baixo para não sumir em nuvem/campo.
-        if (_relSat()) L.geoJSON(dadosUC.ucFeat, { style: { color: '#111827', weight: 5, opacity: .6, fill: false } }).addTo(mUC);
-        L.geoJSON(dadosUC.ucFeat, { style: { color: _relCor('uc'), weight: 2.5, fillOpacity: 0.08 } }).addTo(mUC);
-      } catch (_) {}
-      _renderizarCamadasNoMapa(mUC, camadasSel);
-      try { mUC.fitBounds([[dadosUC.bbox[1], dadosUC.bbox[0]], [dadosUC.bbox[3], dadosUC.bbox[2]]], { padding: [20, 20] }); } catch (_) {}
-      let gridUC = _desenharGridUTM(mUC, zona);
-      setEscala(mUC, ucMapId);
-      mUC.on('zoomend moveend', () => {
-        setEscala(mUC, ucMapId);
-        if (gridUC) mUC.removeLayer(gridUC);
-        gridUC = _desenharGridUTM(mUC, zona);
-      });
-      if (_acreOutline) {
-        const ins = document.createElement('div');
-        ins.className = 'rel-mapa-inset';
-        ins.innerHTML = _insetAcreSVG(dadosUC.centroide);
-        elUC.appendChild(ins);
-      }
-      mapPromises.push(aguardarMapa(mUC));
+    const grupos = [_relGrupoUC(dadosUC.ucFeat)]
+    if ((dadosUC.carsSobrep || []).length) {
+      const cor = _relCor('car')
+      grupos.push({ rotulo: 'Imóveis do CAR sobrepostos', fonte: 'SICAR/SFB', desenhos: folDesenhos({ type: 'FeatureCollection', features: dadosUC.carsSobrep }, { cor, preenchimento: cor, opacidade: 0.15, espessura: 0.3 }),
+        legenda: [{ simbolo: 'rect', cor, opacidade: 0.3, label: `Imóveis do CAR sobrepostos (${dadosUC.carsSobrep.length})` }] })
     }
-    await Promise.allSettled(mapPromises);
+    grupos.push(..._relGruposCamadas(camadasSel))
+    tarefas.push(_relDesenharQuadro(`rel-mapa-uc-${ucKey}`, { bbox: dadosUC.bbox, grupos, localizacao: true, titulo: 'Mapa da UC ' + dadosUC.ucNome }))
+    await Promise.allSettled(tarefas);
     return;
   }
 
-  // Mapa consolidado
+  // ── Consolidado: cada imóvel com a sua cor e o seu nome na legenda (antes: "linha vermelha" para 6 cores)
   if (multi) {
-    const elC = document.getElementById('rel-mapa-consolidado');
-    if (elC) {
-      const bboxAll = imoveis.reduce((acc,d)=>{
-        return [Math.min(acc[0],d.bbox[0]),Math.min(acc[1],d.bbox[1]),Math.max(acc[2],d.bbox[2]),Math.max(acc[3],d.bbox[3])];
-      }, [Infinity,Infinity,-Infinity,-Infinity]);
-      const mc = L.map(elC,{zoomControl:false,attributionControl:false});
-      _relCamadaFundo(mc);
-      imoveis.forEach((d,i) => {
-        try {
-          const cor = ['#dc2626','#2563eb','#16a34a','#d97706','#7c3aed','#0891b2'][i%6];
-          L.geoJSON({type:'Feature',geometry:d.geometry},{style:{color:cor,weight:2,fillOpacity:.2}}).addTo(mc);
-        } catch(_) {}
-      });
-      mc.fitBounds([[bboxAll[1],bboxAll[0]],[bboxAll[3],bboxAll[2]]],{padding:[20,20]});
-      _desenharGridUTM(mc, _zonaImovel(imoveis[0]));
-      setEscala(mc, 'rel-mapa-consolidado');
-      mc.on('zoomend moveend', () => setEscala(mc, 'rel-mapa-consolidado'));
-      mapPromises.push(aguardarMapa(mc));
-    }
+    const bboxAll = imoveis.reduce((acc, d) => [Math.min(acc[0], d.bbox[0]), Math.min(acc[1], d.bbox[1]), Math.max(acc[2], d.bbox[2]), Math.max(acc[3], d.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    const grupos = imoveis.map((d, i) => {
+      const cor = _REL_CORES_IMOVEIS[i % _REL_CORES_IMOVEIS.length]
+      const rot = `${i + 1}. ${d.nom_imovel || d.cod_imovel}`
+      return { rotulo: rot, fonte: 'SICAR/SFB', desenhos: folDesenhos({ type: 'Feature', properties: {}, geometry: d.geometry }, { cor, preenchimento: cor, opacidade: 0.2, espessura: 0.45 }),
+        legenda: [{ simbolo: 'rect', cor, opacidade: 0.3, label: rot }] }
+    })
+    tarefas.push(_relDesenharQuadro('rel-mapa-consolidado', { bbox: bboxAll, grupos, localizacao: true, titulo: 'Localização dos imóveis' }))
   }
 
+  const ref = await _relReferencia()
   for (const d of imoveis) {
-    const codKey = d.cod_imovel.replace(/\W/g,'_');
-    const zona = _zonaImovel(d);
+    const codKey = d.cod_imovel.replace(/\W/g, '_');
+    const geomCar = { type: 'Feature', properties: {}, geometry: d.geometry }
 
-    // Mapa de localização
-    const locId = `rel-mapa-loc-${codKey}`;
-    const elLoc = document.getElementById(locId);
-    if (elLoc) {
-      const mLoc = L.map(elLoc,{zoomControl:false,attributionControl:false}).setView([-9.5,-70.5],6);
-      _relCamadaFundo(mLoc);
-      try { L.geoJSON({type:'Feature',geometry:d.geometry},{style:{color:'#dc2626',weight:2,fillColor:'#dc2626',fillOpacity:.25}}).addTo(mLoc); } catch(_){}
-      setEscala(mLoc, locId);
-      mLoc.on('zoomend moveend', () => setEscala(mLoc, locId));
-      mapPromises.push(aguardarMapa(mLoc));
+    // Localização regional: o Acre inteiro com os municípios e o imóvel marcado — antes era zoom 6 fixo e o
+    // imóvel virava 1 px, sem limite do Acre nem municípios.
+    if (document.getElementById(`rel-mapa-loc-${codKey}`)) {
+      const grupos = []
+      if (ref.mun) grupos.push({ rotulo: 'Municípios', fonte: 'IBGE (municípios e limite do Acre)', desenhos: folDesenhos(ref.mun, { cor: '#64748B', preenchimento: 'none', espessura: 0.18 }),
+        legenda: [{ simbolo: 'line', cor: '#64748B', label: 'Limite municipal' }] })
+      if (ref.acre) grupos.push({ rotulo: 'Limite do Acre', fonte: 'IBGE (municípios e limite do Acre)', desenhos: folDesenhos(ref.acre, { cor: '#111827', preenchimento: 'none', espessura: 0.45 }),
+        legenda: [{ simbolo: 'line', cor: '#111827', label: 'Limite do Acre' }] })
+      grupos.push({ rotulo: 'Imóvel (CAR)', fonte: 'SICAR/SFB',
+        desenhos: [...folDesenhos(geomCar, { cor: '#DC2626', preenchimento: '#DC2626', opacidade: 0.4, espessura: 0.3 }),
+          ...folDesenhos({ type: 'Point', coordinates: d.centroide }, { preenchimento: '#DC2626', raio: 1.3, espessura: 0.35 })],
+        legenda: [{ simbolo: 'circle', cor: '#DC2626', label: 'Imóvel (CAR) — posição' }] })
+      // sempre sem fundo: na escala do Acre inteiro o satélite só escurece e esconde os limites
+      tarefas.push(_relDesenharQuadro(`rel-mapa-loc-${codKey}`, { bbox: [-74, -11.15, -66.6, -7.1], grupos, localizacao: false, fundo: 'sem', titulo: 'Localização do imóvel no Acre' }))
     }
 
-    // Mapa de detalhe (mapa temático principal)
-    const detId = `rel-mapa-det-${codKey}`;
-    const elDet = document.getElementById(detId);
-    if (elDet && d.bbox) {
-      const mDet = L.map(elDet,{zoomControl:true,attributionControl:false});
-      _relCamadaFundo(mDet);
-      // Limite CAR
-      try { L.geoJSON({type:'Feature',geometry:d.geometry},{style:{color:_relCor('car'),weight:2.5,fillOpacity:.05,dashArray:'6 3'}}).addTo(mDet); } catch(_){}
-      // PRODES anual (colorido por CF)
-      if (d.geojsonFeatAnual.length) {
-        L.geoJSON({type:'FeatureCollection',features:d.geojsonFeatAnual},{
-          style(f){ const cor=f.properties?.clf?.cor||'#dc2626'; return {fillColor:cor,fillOpacity:.5,color:cor,weight:1}; },
-          onEachFeature(f,l){ const p=f.properties||{}; l.bindTooltip(`PRODES ${p.ano||'—'} · ${_relF2(p.ha_calc||0)} ha`); }
-        }).addTo(mDet);
+    // Detalhe: limite do imóvel, PRODES por classe (legenda só das classes que aparecem), pré-2008, a UC
+    // quando o laudo aponta sobreposição (antes não era desenhada) e as camadas escolhidas.
+    if (document.getElementById(`rel-mapa-det-${codKey}`) && d.bbox) {
+      const grupos = []
+      if (d.emUC && d.ucNome && typeof _ucGeojson !== 'undefined') {
+        const uc = (_ucGeojson?.features || []).find(f => f.properties?.nome === d.ucNome)
+        if (uc) grupos.push(_relGrupoUC(uc, 'Limite da UC ' + d.ucNome))
       }
-      // PRODES pré-2008
-      if (d.geojsonFeatHist.length) {
-        L.geoJSON({type:'FeatureCollection',features:d.geojsonFeatHist},{
-          style:{fillColor:'#c2410c',fillOpacity:.4,color:'#c2410c',weight:1}
-        }).addTo(mDet);
-      }
-      // Camadas vetoriais do usuário
-      _renderizarCamadasNoMapa(mDet, camadasSel);
-      mDet.fitBounds([[d.bbox[1],d.bbox[0]],[d.bbox[3],d.bbox[2]]],{padding:[20,20]});
-      let gridGrp = _desenharGridUTM(mDet, zona);
-      setEscala(mDet, detId);
-      // Redesenha grid e escala ao interagir
-      mDet.on('zoomend moveend', () => {
-        setEscala(mDet, detId);
-        if (gridGrp) mDet.removeLayer(gridGrp);
-        gridGrp = _desenharGridUTM(mDet, zona);
-      });
-      // Inset de localização no canto
-      if (_acreOutline) {
-        const ins = document.createElement('div');
-        ins.className = 'rel-mapa-inset';
-        ins.innerHTML = _insetAcreSVG(d.centroide);
-        elDet.appendChild(ins);
-      }
-      mapPromises.push(aguardarMapa(mDet));
+      if (d.geojsonFeatHist.length) grupos.push({ rotulo: 'PRODES acumulado até 2007', fonte: 'PRODES/INPE',
+        desenhos: folDesenhos({ type: 'FeatureCollection', features: d.geojsonFeatHist }, { cor: '#c2410c', preenchimento: '#c2410c', opacidade: 0.4, espessura: 0.2 }),
+        legenda: [{ simbolo: 'rect', cor: '#c2410c', opacidade: 0.4, label: 'Desmatamento até 2007 (consolidado)' }] })
+      if (d.geojsonFeatAnual.length) grupos.push({ rotulo: 'PRODES anual', fonte: 'PRODES/INPE',
+        desenhos: folDesenhos({ type: 'FeatureCollection', features: d.geojsonFeatAnual }, f => { const cor = f.properties?.clf?.cor || '#dc2626'; return { cor, preenchimento: cor, opacidade: 0.5, espessura: 0.2 } }),
+        legenda: _LEG_DET.filter(x => x.color !== 'car' && x.color !== '#c2410c').map(x => ({ simbolo: 'rect', cor: x.color, opacidade: 0.5, label: x.label })) })
+      grupos.push(_relGrupoCAR(geomCar))
+      grupos.push(..._relGruposCamadas(camadasSel))
+      tarefas.push(_relDesenharQuadro(`rel-mapa-det-${codKey}`, { bbox: d.bbox, grupos, localizacao: true, titulo: 'Detalhe do imóvel ' + d.cod_imovel }))
     }
   }
-
-  await Promise.allSettled(mapPromises);
+  await Promise.allSettled(tarefas);
 }
 
 // ── Preview overlay ───────────────────────────────────────────────────────

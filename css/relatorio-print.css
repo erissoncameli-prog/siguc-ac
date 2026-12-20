@@ -289,3 +289,18 @@
   .rel-a4.rel-a4-paisagem { width: 297mm; min-height: 210mm; height: 210mm; }
   .rel-a4-paisagem .leaflet-control-container { display: none !important; }
 }
+
+/* ── Quadro do mapa (js/mapa-folha.js, folQuadro — WebGIS etapa 6) ─────────
+   O mapa é um SVG em mm (moldura dupla, grade, norte, escala gráfica e numérica dentro);
+   aqui só a legenda e a referência, geradas do desenho, com letra ≥ 6 pt (8 px). */
+.rel-quadro { position: relative; background: #fff; }
+.rel-quadro > svg { display: block; width: 100%; height: auto; }
+.rel-quadro-carregando { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 9px; color: #6b7280; }
+.rel-quadro-rodape { border-top: 1px solid #374151; background: #fff; padding: 4px 8px 5px; display: flex; flex-direction: column; gap: 3px; }
+.rel-quadro-rodape .rel-mapa-legenda { font-size: 8px; color: #1f2937; gap: 2px 12px; }
+.fol-leg-item { display: inline-flex; align-items: center; gap: 4px; }
+.fol-leg-item svg { flex-shrink: 0; }
+.rel-quadro-ref { font-size: 8px; color: #4b5563; line-height: 1.45; }
+.rel-quadro-ref strong { color: #0A1A0F; font-weight: 700; margin-right: 2px; }
+.rel-quadro-aviso { color: #92400e; }
+.rel-quadro-vazio { color: #6b7280; }
