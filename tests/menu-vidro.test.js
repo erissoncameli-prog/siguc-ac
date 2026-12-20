@@ -179,10 +179,7 @@ test('menu da conta: abre, foco no 1º item, Esc fecha e devolve o foco, clique 
 
 test('seletor Claro | Escuro só nas telas com body.mesa; aba do menu na cor do fundo da mesa', async ({ page }) => {
   await preparar(page)
-  // tela ainda NÃO convertida (sem body.mesa): o Mapa das UCs é o último lote da Onda D;
-  // com as 52 convertidas, esta checagem sai.
-  await abrir(page, 'mapa')
-  await expect(page.locator('.topbar .mesa-tema')).toHaveCount(0)
+  // As 52 telas de mesa estão em body.mesa desde a Onda D (20/12/2026): o seletor aparece em todas.
   await abrir(page, 'usuarios')                    // convertida na Onda A
   await expect(page.locator('.topbar .mesa-tema')).toHaveCount(1)
 

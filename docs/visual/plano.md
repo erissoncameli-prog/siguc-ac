@@ -53,7 +53,10 @@ Guarda: `tests/visual-casca.test.js` (abre as 52 telas em computador e celular c
     Motoristas), Biomonitor (Transferência, Equipamentos, Berçários; Validação, Administrar) e Administrar Brigadas. O tema do
     Frota fica só no app de campo; o do Biomonitor só nas duas telas da Onda D. 47 das 52 telas em `body.mesa`.
   - Onda D: telas pesadas (Mapa das UCs — moldura no tema, mapa sempre claro —, relatórios do Biomonitor e
-    das Brigadas, Validação de campo, Relatório científico).
+    das Brigadas, Validação de campo, Relatório científico). **Entregue 20/12** em 3 lotes: Relatório Científico e Relatórios
+    do Biomonitor (`biomonitor-mesa-theme.css` apagado); Relatórios das Brigadas e Validação de Campo; Mapa das UCs (casca e
+    cabeçalho no tema, a ferramenta do mapa como ilha clara; emojis e cores fixas da ferramenta ficam para depois).
+    **52 de 52 telas em `body.mesa` — Parte 4 fechada.**
 - **Parte 5 — Opcionais**, cada um decidido à parte: mini gráficos, tela de entrada nova, sino no topo.
 
 ## Fora do escopo

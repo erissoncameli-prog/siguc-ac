@@ -288,6 +288,21 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   em `SigucTema.aoMudar`; as cores de DADO ficam as validadas. `prompt()` virou janela própria (descartar comunicado em
   Manutenção, nova equipe em Brigadas) e os `confirm()` das 17 telas viraram `sigucConfirmar`. Validação de Ninhos perdeu o
   "vidro líquido" (superfície translúcida que não acompanhava o escuro). `scripts/visual/foto.js` serve também o Chart.js local.
+  **Onda D (20/12) — as 5 telas pesadas; fecha a Parte 4: as 52 telas de mesa em `body.mesa`.** O tema do Biomonitor de mesa
+  (`css/biomonitor-mesa-theme.css`) foi APAGADO. **Gráficos Chart.js dos relatórios** (Biomonitor, Brigadas): cores de texto,
+  grade, legenda e contorno lidas dos tokens (`relCoresGrafico`/`brCoresGrafico`), redesenho em `SigucTema.aoMudar`; o PDF do
+  Painel do Biomonitor e a impressão (`beforeprint`/`afterprint`) redesenham em cores claras (papel) e voltam — nunca capturar
+  gráfico do tema escuro para PDF. `js/chart-rosca-rotulos.js` ganhou `corCentroSub`. **Relatório Científico** = papel
+  (`.mesa-claro`, claro nos dois temas). **Tela cheia do mapa do Relatório do Biomonitor**: o `.mapa-outer` levado ao `<body>`
+  ganha `.mesa-ov` só pelos tokens (`data-pilha="propria"`; véu anulado no CSS). **Relatórios das Brigadas**: Álbum de Fauna e
+  janelas no tema; bug antigo — a janela de validação vinha depois do `<script>` e Cancelar/Salvar ficavam sem ação (agora
+  ligados em `DOMContentLoaded`). **Validação de Campo**: as variáveis inexistentes com cor de reserva (`--card-bg`, `--border`,
+  `--text-muted`, `--floresta`…) viraram tokens; emojis → ícones. **Mapa das UCs (decisão desta entrega)**: casca, cabeçalho e
+  botões no tema; a ferramenta do mapa (`.mapa-container`: faixa de camadas, painel lateral e o mapa) é **ilha clara**
+  (`.mesa-claro`) e os painéis do `<body>` (CAR, PRODES, projeto, resumo) seguem claros por estarem fora do `.main-content`.
+  Pendente no Mapa: ~280 linhas com emoji (cabeçalhos de painel, abas do CAR, opções) e as cores fixas da ferramenta — trocar
+  aos poucos, com os 17 testes do mapa (`tests/mapa-*.test.js`). `tests/menu-vidro.test.js` deixou de ter "tela não convertida".
+  ⚠️ `tests/mapa-zee.test.js` › "clique com UC/TI e CAR por cima" falha também sem esta entrega (navegação no meio do teste).
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5607,8 +5622,8 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
 componentes) e a Parte 4, Ondas A e B (em produção desde 20/12/2026) e **Onda C** (20/12, Frota/Biomonitor/Brigadas de mesa —
-temas de módulo aposentados nas telas de mesa): 47 das 52 telas em `body.mesa`. Próximo: Onda D (Mapa das UCs, Validação de
-campo e os relatórios pesados do Biomonitor e das Brigadas). Plano em `docs/visual/plano.md`; ferramentas da conversão em `scripts/visual/` (ver o `README.md` de lá).
+temas de módulo aposentados nas telas de mesa) e **Onda D** (20/12): **as 52 telas de mesa em `body.mesa`**, Parte 4 fechada.
+Fica do Mapa das UCs: emojis e cores fixas da ferramenta (ilha clara). Depois: Parte 5 (opcionais, cada um decidido à parte). Plano em `docs/visual/plano.md`; ferramentas da conversão em `scripts/visual/` (ver o `README.md` de lá).
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor

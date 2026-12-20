@@ -436,7 +436,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 22
+      "transborda": 0
     }
   },
   "rh-bacias": {

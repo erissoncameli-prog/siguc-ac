@@ -9,18 +9,16 @@
   trilho, conta na foto do topo, pilha de janelas e `sigucConfirmar`) e na Parte 4, **Ondas A e B: 30 das 52 telas de mesa
   em `body.mesa`**. Entrou na `main` de uma vez (12 commits do branch `claude/inspiring-albattani-fszhsv`); `pwa/sw.js`
   frota 117 → 119 (dispara o APK do Frota sozinho).
-- **Em andamento**: migração para o visual do DIMA, plano em `docs/visual/plano.md`. **Onda C entregue (20/12, branch
-  `claude/vigilant-hamilton-z3560h`, ainda NÃO na `main`)**: 17 telas — Frota (11), Biomonitor de mesa (5) e `admin-brigadas`;
-  47 das 52 telas em `body.mesa`. `pwa/sw.js` frota 119 → 120 (só `js/layout.js` mudou no shell). **Próximo: Onda D** — as 5
-  que faltam: `mapa` (moldura no tema, mapa sempre claro), `validacao-campo`, `relatorios-brigadas`, `relatorios-biomonitor` e
-  `analise-cientifica-biomonitor` (as duas últimas aposentam o `biomonitor-mesa-theme.css`). Lista exata:
-  `grep -L '<body class="mesa' $(grep -l "gerarLayout('" pages/*.html)`.
+- **Visual do DIMA**: Onda C na `main` (20/12; APK do Frota disparado à mão, `frota-v0.0.27`). **Onda D entregue (20/12,
+  branch `claude/vigilant-hamilton-z3560h`, ainda NÃO na `main`)**: Relatório Científico, Relatórios do Biomonitor (tema do
+  módulo apagado), Relatórios das Brigadas, Validação de Campo e Mapa das UCs → **52 de 52 telas em `body.mesa`, Parte 4
+  fechada**. Sem mudança em `pwa/sw.js` (só telas de mesa). Fica do Mapa: ~280 linhas com emoji e as cores fixas da ferramenta
+  (hoje ilha clara). Próximo: levar à `main` (com o OK do usuário) e, se quiserem, a Parte 5 (opcionais).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
   `pw.config.js` — o `README.md` de lá tem o passo a passo). Trabalhar em lotes de 2 a 5 telas, um commit por lote, sempre
   com `tests/visual-casca.test.js` + `tests/ui-estados.test.js` + os testes da própria tela, `node scripts/inventario-visual.js`
-  e `bash scripts/guardrails.sh`. Ao converter a `frota-contratos`, trocar a "tela ainda não convertida" de
-  `tests/menu-vidro.test.js`.
+  e `bash scripts/guardrails.sh`.
 - **Limites do ambiente de nuvem vistos nesta entrega** (não são defeito do sistema): `unpkg.com` e `cdn.jsdelivr.net`
   bloqueados — os testes que pedem o Leaflet ou o supabase-js da internet (mapas da Água, `pesquisa-flow`) falham ali;
   conferir essas telas por foto (`scripts/visual/foto.js` serve o Leaflet da cópia local).
