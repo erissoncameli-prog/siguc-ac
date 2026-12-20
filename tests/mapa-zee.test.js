@@ -144,7 +144,7 @@ test('popup: subzona como título, diretriz, situação legal, escala e aviso', 
   await abrirAba(page);
   await ligar(page, 'fase2_gestao');
   await page.evaluate(() => _zee.layer.getLayers()[0].openPopup());
-  const t = await page.locator('.leaflet-popup-content').last().innerText();
+  const t = await page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last().innerText();
   expect(t).toMatch(/subzona 1\.1 — alto potencial social/i);
   expect(t).toContain('Consolidar a produção agropecuária');
   expect(t).toContain('Em vigor — Lei Estadual nº 1.904');
@@ -252,10 +252,10 @@ test('arquivos REAIS (SEMA, 26/10/2026): Fase II só zonas, Fase III com subzona
   })
   let t0 = Date.now();
   await page.mouse.click(alvo.x, alvo.y);
-  await expect(page.locator('.leaflet-popup-content')).toBeVisible();
+  await expect(page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)')).toBeVisible();
   // arquivo de 15 MB (~716 mil vértices): medido ~0,1–0,5 s; o teto (folgado para CI carregado) pega regressão grosseira
   expect(Date.now() - t0).toBeLessThan(15000);
-  const t = await page.locator('.leaflet-popup-content').last().innerText();
+  const t = await page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last().innerText();
   expect(t).toMatch(/Unidade de manejo 1\.1\.1/i);
   expect(t).toContain('Zona 1 — Sistemas de Produção Agropecuários e Florestais Sustentáveis');
   expect(t).toContain('sem lei estadual que o institua');
@@ -273,7 +273,9 @@ test('clique com UC/TI e CAR por cima: o ZEE responde pelo ponto (arquivo real)'
   await abrirAba(page);
   await ligar(page, 'fase3_gestao');
   await page.click('#mlb-dropdown .mlb-close');
-  await page.evaluate(() => wgFechar());
+  // este teste é do BALÃO (o do celular): no computador as janelas das áreas vão para o "Neste ponto"
+  // (js/mapa-dados.js, coberto por tests/mapa-dados.test.js), então aqui o painel fica desligado
+  await page.evaluate(() => { window._wdAtivo = () => false; wgFechar() });
   await page.waitForTimeout(350);   // os controles do Leaflet (a legenda) voltam à esquerda com transição de .2s
   const alvo = await page.evaluate(() => {
     const l = _zee.layer.getLayers().find(l => l.feature.properties.unidade === '1.1.1')
@@ -292,7 +294,7 @@ test('clique com UC/TI e CAR por cima: o ZEE responde pelo ponto (arquivo real)'
     const pt = ll => { const p = mapaL.latLngToContainerPoint(ll), b = mapaL.getContainer().getBoundingClientRect(); return { x: b.left + p.x, y: b.top + p.y } }
     return { uc: pt(L.latLng(lat, lng - d / 2)), livre: pt(L.latLng(lat, lng + d / 2)), car: pt(L.latLng(lat + 0.027, lng + 0.028)) }
   });
-  const popup = page.locator('.leaflet-popup-content');
+  const popup = page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)');
   // 1) dentro da UC: abre o popup da UC, com o ZEE do ponto no fim
   await page.mouse.click(alvo.uc.x, alvo.uc.y);
   await expect(popup.locator('.uc-falsa')).toBeVisible();
@@ -332,7 +334,7 @@ test('Fase III liga e desliga a Fase II — nunca as duas no mapa', async ({ pag
   const n = await page.evaluate(() => { let k = 0; mapaL.eachLayer(l => { if (l.options && l.options.pane === 'zeePane' && l.feature) k++ }); return k });
   expect(n).toBe(1); // só o polígono da Fase III
   await page.evaluate(() => _zee.layer.getLayers()[0].openPopup());
-  const t = await page.locator('.leaflet-popup-content').last().innerText();
+  const t = await page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last().innerText();
   expect(t).toContain('sem lei estadual que o institua');
   expect(t).toContain('escala não informada pela fonte');
   expect(t).not.toMatch(/escala 1:/);
@@ -369,7 +371,7 @@ test('base fundiária: liga junto com a fase, cor por tipo, imóvel rural sem no
   expect(leg).toContain('Fundiário ZEE III — Imóvel rural (propriedade privada)');
   // popup do imóvel rural: tipo, sem nome, com o aviso
   await page.evaluate(() => _zee.comp.fase3_fundiario.getLayers()[1].openPopup());
-  const t = await page.locator('.leaflet-popup-content').last().innerText();
+  const t = await page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last().innerText();
   expect(t).toContain('Imóvel rural (propriedade privada)');
   expect(t).toContain('nome e titular não são exibidos');
   // desligar a fase não desliga o fundiário

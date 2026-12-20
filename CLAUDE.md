@@ -1834,6 +1834,36 @@ Substitui a "faixa de abas no topo" (25/10/2026). `js/mapa-webgis.js` (prefixo `
   camadas ativas, busca, status, ferramentas, sem emoji). `tests/mapa-barra-camadas.test.js` saiu.
 - `pwa/sw.js`: brigadas 278→279, biomonitor 80→81, frota 120→121, agua 47→48, socio 4→5 (só `js/config.js`).
 
+
+## Regra do sistema — dados do Mapa das UCs: "Neste ponto", tabela, exportar e vistas (WebGIS etapa 2, 20/12/2026)
+`js/mapa-dados.js` (prefixo `wd`) e `js/mapa-vista.js` (prefixo `wv`), peças do DIMA (mesmo autor), montados em `iniciarMapa`
+logo depois de `wgMontar`. Estilos no fim de `css/mapa-webgis.css`.
+- **"Neste ponto"** (`#wg-detalhes`, à direita, só no computador): `L.Popup.prototype.openOn` é interceptado — a janela de
+  uma camada de ÁREA (bindPopup de UC, TI, assentamento, zona, ZEE, meio físico, camada enviada) vira item do painel; as
+  outras áreas ligadas no ponto entram por ponto-no-polígono (até 5 por camada); PRODES e hidrografia do IBGE respondem por
+  GetFeatureInfo (`geoservicos.ibge.gov.br` entrou no `connect-src` do `vercel.json`). **Balão de PONTO continua balão**
+  (`_wdEhPonto`: marcador/círculo — carrossel de fotos e botões próprios). No celular, com medição, desenho de projeto ou
+  seleção por retângulo, ficam os balões de sempre. O CAR segue no painel próprio (abrir o CAR fecha o "Neste ponto").
+  ⚠️ **O Leaflet PARA o clique quando a camada abre a própria janela** (o mapa não recebe `click`): a captura da janela é
+  que agenda o resto (`_wdAgendarApos`, uma vez por clique). Janela que se completa depois de aberta (zonas de manejo da
+  UC, `popup.on('add')`) precisa também de `popup._wdAoMostrar = el => …` — o painel chama isso com o conteúdo.
+- **Tabela de atributos** (`#wg-tabela`, embaixo): Tabulator 6.7.1 **guardado em `js/vendor/`** (MIT, licença ao lado),
+  carregado no 1º uso. Linhas = folhas da camada (`wdFolhas(id)`; agrupamento de marcadores entra), área calculada,
+  procura sem acento, "só o que está na tela", seleção por retângulo, "O que está dentro" de uma área do painel (os
+  assentamentos ou o CAR de uma UC). Abre pelo painel, pelo cartão em Camadas ativas (`wdPodeTabela`) e por Ferramentas.
+- **Exportar** (CSV com `;`, BOM e centro em graus; GeoJSON; KML) só o que a tabela mostra (filtrado ou selecionado), sem
+  campos `_*`. CSV não deixa texto começar por `= + - @` virar fórmula na planilha.
+- **Vistas**: link `#v=lat,lng,zoom&b=fundo&l=id~opacidade,…&car=modo~chave` (`wvLink`/`wvCopiarLink`, só ids e
+  coordenadas; a área do CAR = nome da UC, do município ou código SIPRA, por `carAreaAtual`/`carAbrirArea` em
+  `pages/mapa.html`). Vistas salvas em `siguc_mapa_vistas` (Ferramentas). **"Como deixei"** (`siguc_mapa_ultima`, gravado
+  a cada mudança de camada ou de fundo): ao abrir sem link, camadas e fundo voltam; o enquadramento e a área do CAR não.
+- **Preferências na conta**: a tabela de sempre (`preferencias_mapa`, migration 064) ganhou `dados.chaves` = espelho das
+  chaves de `WV_CHAVES_CONTA` (`js/mapa-vista.js`). Chave nova de preferência do mapa que deva valer em outro aparelho
+  entra nessa lista. `_prefsCarregar` agora roda ANTES de montar o mapa (até 4 s) e **só se grava na conta depois de ler a
+  conta** (`_prefsLido`): aparelho novo sem rede não apaga a cópia.
+- Ícones novos em `BICON_PATHS`: `link`, `bookmark`, `box-select`.
+- Guarda: `tests/mapa-dados.test.js` (9; contrafactual conferido — sem o agendamento pela captura, a UC some do painel;
+  sem `_wdEhPonto`, o balão de ponto vira painel).
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,
 projeto de análise, análise do alerta, painel-resumo, barra de

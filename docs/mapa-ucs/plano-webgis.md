@@ -268,7 +268,16 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
   - Sem emoji na moldura (temas, títulos dos painéis, mapa base). Os ~280 emojis de dentro dos painéis e as cores fixas
     ficam para quando a ferramenta deixar de ser ilha clara.
   - Testes: `tests/mapa-webgis.test.js` (13) no lugar de `tests/mapa-barra-camadas.test.js`.
-- **Próximo: etapa 2 (dados)**.
+- **Etapa 2 — entregue (20/12/2026)**:
+  - `js/mapa-dados.js`: "Neste ponto" à direita (janelas das áreas + outras áreas no ponto + PRODES/IBGE por
+    GetFeatureInfo; balão de ponto continua balão), tabela de atributos (Tabulator 6.7.1 em `js/vendor/`) com procura,
+    seleção, "só o que está na tela", retângulo e "o que está dentro", exportar CSV/GeoJSON/KML.
+  - `js/mapa-vista.js`: link da vista, vistas salvas, "como deixei" (camadas e fundo voltam ao abrir) e espelho das chaves
+    na conta (`preferencias_mapa.dados.chaves`, sem tabela nova).
+  - Ações "Guardar no projeto", "Criar tarefa" e "Relatório do imóvel" do "Neste ponto" ficam para a etapa 3 (dependem do
+    projeto novo).
+  - Testes: `tests/mapa-dados.test.js` (9).
+- **Próximo: etapa 3 (projetos)**.
 
 ## 6. Perguntas que estavam abertas (respondidas acima)
 

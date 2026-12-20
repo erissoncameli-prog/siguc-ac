@@ -99,16 +99,16 @@ test('medir sobre uma UC não abre o popup dela (contrafactual: sem medir, abre)
   let p = await pontoDentroDeUC(page);
   // contrafactual — sem medição o clique abre o popup da UC
   await page.mouse.click(p.x, p.y);
-  await expect(page.locator('.leaflet-popup')).toHaveCount(1);
+  await expect(page.locator('.leaflet-popup, #wg-detalhes:not([hidden])')).toHaveCount(1);
   // o popup faz autoPan: fecha e reenquadra antes de medir
-  await page.evaluate(() => { mapaL.closePopup(); mapaL.stop() });
+  await page.evaluate(() => { mapaL.closePopup(); if (typeof wdDetalhesFechar === 'function') wdDetalhesFechar(); mapaL.stop() });
   p = await pontoDentroDeUC(page);
 
   await page.click('[data-med="dist"]');
   await expect(page.locator('[data-med="dist"]')).toHaveAttribute('aria-pressed', 'true');
   await page.mouse.click(p.x, p.y);
   await page.mouse.click(p.x + 120, p.y + 40);
-  await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+  await expect(page.locator('.leaflet-popup, #wg-detalhes:not([hidden])')).toHaveCount(0);
   await expect(page.locator('.med-painel .med-valor')).toContainText('Total');
   await page.click('[data-med-acao="concluir"]');
   await expect(page.locator('.med-rotulo')).toHaveCount(1);
@@ -117,7 +117,7 @@ test('medir sobre uma UC não abre o popup dela (contrafactual: sem medir, abre)
   // desligar a ferramenta devolve o clique às camadas
   await page.click('[data-med="dist"]');
   await page.mouse.click(p.x, p.y);
-  await expect(page.locator('.leaflet-popup')).toHaveCount(1);
+  await expect(page.locator('.leaflet-popup, #wg-detalhes:not([hidden])')).toHaveCount(1);
 });
 
 test('área: duplo clique conclui sem dar zoom; Backspace desfaz; Limpar apaga', async ({ page }) => {

@@ -23,8 +23,11 @@
   Plano + etapa 0 na `main` (20/12). **Etapa 1 entregue (20/12, branch)**: moldura WebGIS (`js/mapa-webgis.js` +
   `css/mapa-webgis.css`): mapa na área toda, trilho, gaveta com o Catálogo (os 11 temas + ocorrências/zonas/camadas
   enviadas), Camadas ativas (ordem, opacidade, legenda), busca (UC/TI/PA/município/CAR/coordenada), barra de status,
-  celular com trilho embaixo; regra no `CLAUDE.md` ("moldura WebGIS do Mapa das UCs"). Próximo: etapa 2 (dados: "Neste
-  ponto", tabela de atributos, exportar, link da vista, vistas salvas, preferências na conta). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
+  celular com trilho embaixo; regra no `CLAUDE.md` ("moldura WebGIS do Mapa das UCs"). Etapa 1 na `main` (20/12; APKs dos 4
+  apps gerados à mão e o disparo automático corrigido para comparar com o estado antes do push). **Etapa 2 entregue (20/12,
+  branch)**: "Neste ponto", tabela de atributos (Tabulator em `js/vendor/`), exportar CSV/GeoJSON/KML, link da vista,
+  vistas salvas, "como deixei" e espelho das chaves na conta (`js/mapa-dados.js`, `js/mapa-vista.js`; regra no `CLAUDE.md`).
+  Próximo: etapa 3 (projetos: migrations, Geoman, guardar do "Neste ponto"). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
   está no repositório (outra sessão, sem push?).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
@@ -34,7 +37,7 @@
 - **Limites do ambiente de nuvem vistos nesta entrega** (não são defeito do sistema): `unpkg.com` e `cdn.jsdelivr.net`
   bloqueados — os testes que pedem o Leaflet ou o supabase-js da internet (mapas da Água, `pesquisa-flow`) falham ali;
   conferir essas telas por foto (`scripts/visual/foto.js` serve o Leaflet da cópia local).
-- **Achado na publicação (20/12), sem correção ainda**: `.github/workflows/apk-auto-trigger.yml` compara só o ÚLTIMO
+- **Achado na publicação (20/12) — corrigido no mesmo dia (`a6940676`)**: `.github/workflows/apk-auto-trigger.yml` compara só o ÚLTIMO
   commit do push (`HEAD~1` × `HEAD`, `fetch-depth: 2`). Push com vários commits em que o contador de `pwa/sw.js` subiu num
   commit anterior NÃO dispara o APK ("Nenhum contador de VERSOES subiu"). Foi o caso desta entrega (frota 117 → 119): o
   APK do Frota foi disparado à mão (`frota-apk.yml`, 20/12). Correção sugerida: comparar com `github.event.before` e

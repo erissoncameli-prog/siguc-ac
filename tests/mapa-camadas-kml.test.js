@@ -134,7 +134,7 @@ test('HTML da descrição nunca é interpretado, nem na leitura nem no popup', a
     camadas = [c]; _renderizarCamada(c);
     c.layer.getLayers()[1].openPopup?.();
     await new Promise(r => setTimeout(r, 300));
-    return { xss: window._xss, html: document.querySelector('.leaflet-popup-content')?.innerHTML || '' };
+    return { xss: window._xss, html: document.querySelector(':is(.leaflet-popup-content, #wd-corpo .wd-conteudo)')?.innerHTML || '' };
   });
   expect(r.html).toContain('Acesso pela estrada'); // o popup abriu de verdade
   expect(r.xss).toBeUndefined();

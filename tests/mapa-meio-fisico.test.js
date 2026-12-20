@@ -106,7 +106,7 @@ test('popup com rótulos amigáveis, fonte, escala e aviso de mapeamento regiona
   await abrir(page);
   await ligarPedologia(page);
   await page.evaluate(() => _mf.camadas.pedologia.layer.getLayers()[1].openPopup());
-  const t = await page.locator('.leaflet-popup-content').last().innerText();
+  const t = await page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last().innerText();
   expect(t).toMatch(/latossolos amarelos/i);  // o CSS do popup põe o título em maiúsculas
   expect(t).toContain('Ordem');
   expect(t).toContain('Textura');
@@ -155,7 +155,7 @@ test('massas d\'água da ANA: cor por tipo, popup sem escala inventada', async (
   const leg = await page.evaluate(() => mfItensLegenda().map(i => i.label));
   expect(leg).toEqual(expect.arrayContaining(["Massas d'água — Natural", "Massas d'água — Artificial"]));
   await page.evaluate(() => _mf.camadas.massas_dagua.layer.getLayers()[0].openPopup());
-  const t = await page.locator('.leaflet-popup-content').last().innerText();
+  const t = await page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last().innerText();
   expect(t).toMatch(/lagoa sacado/i);
   expect(t).toContain('escala não informada pelo serviço');
   expect(t).not.toMatch(/escala 1:/);
@@ -188,7 +188,7 @@ test('aptidão agrícola do UZEE: diz que cobre só parte do Acre e mostra o có
   const leg = await page.evaluate(() => mfItensLegenda().map(i => i.label));
   expect(leg).toEqual(['Aptidão agrícola — ZEE/UZEE — B/P', 'Aptidão agrícola — ZEE/UZEE — R/A']);
   await page.evaluate(() => _mf.camadas.aptidao_agricola.layer.getLayers()[0].openPopup());
-  const t = await page.locator('.leaflet-popup-content').last().innerText();
+  const t = await page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last().innerText();
   expect(t).toContain('B/P');
   expect(t).toContain('não publica a legenda por extenso');
   expect(t).not.toMatch(/boa|regular|pastagem|lavoura/i);   // nenhum significado suposto

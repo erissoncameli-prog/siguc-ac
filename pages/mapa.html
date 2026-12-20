@@ -61,6 +61,8 @@
 <script src="../js/mapa-catalogo.js"></script>
 <script src="../js/mapa-catalogo-camadas.js"></script>
 <script src="../js/mapa-webgis.js"></script>
+<script src="../js/mapa-dados.js"></script>
+<script src="../js/mapa-vista.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
 </head>
@@ -690,15 +692,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     gerarLayout('Mapa das UCs','mapa') + renderPagina() + '</div></div></div>';
 
   setTimeout(async () => {
+    // preferências da conta ANTES de montar o mapa: as chaves do aparelho (meio físico, ZEE, vistas…)
+    // já valem para quem as lê ao montar. Sem rede, segue com as do aparelho (e não grava na conta).
+    await _prefsCarregar();
     iniciarMapa();
     await Promise.all([carregarCamadas(), carregarOcorrencias(), carregarDelimitacaoAcre(), carregarProjetos()]);
     vincularEventos();
     initScrollbarCustom();
     carregarLogosSidebar();
-    await _prefsCarregar(); // carrega preferências salvas na nuvem
     // Auto-abrir modal se vier de alertas-ambientais.html
     const _alertaProjetoId = new URLSearchParams(location.search).get('alerta_projeto')
     if (_alertaProjetoId) _abrirProjetoPorAlertaId(_alertaProjetoId)
+    else if (typeof wvAplicarAoAbrir === 'function') { try { await wvAplicarAoAbrir(); } catch(e){ console.warn('[vista]', e); } }
   }, 0);
 });
 
@@ -1069,6 +1074,19 @@ function renderPagina(){
               ${_wgFerr("tempo", "clock", "Linha do tempo", "Desmatamento e focos ano a ano")}
             </div>
             <div class="wg-ferr-grupo">
+              <h3>Dados</h3>
+              ${_wgFerr("tabela", "table", "Tabela de atributos", "Feições da camada; procurar, selecionar e exportar")}
+              ${_wgFerr("link", "link", "Copiar link da vista", "Quem abrir vê o mesmo lugar e as mesmas camadas")}
+            </div>
+            <div class="wg-ferr-grupo" id="wv-box">
+              <h3>Vistas salvas</h3>
+              <div class="wv-nova">
+                <input type="text" id="wv-nome" maxlength="60" placeholder="Nome da vista atual" aria-label="Nome da vista atual" autocomplete="off">
+                <button type="button" data-wv="salvar">Salvar</button>
+              </div>
+              <ul class="wv-lista" id="wv-lista" aria-label="Vistas salvas"></ul>
+            </div>
+            <div class="wg-ferr-grupo">
               <h3>Documentos e tela</h3>
               ${_wgFerr("imprimir", "printer", "Imprimir o mapa", "Folha com legenda, norte, escala e referência")}
               ${_wgFerr("telacheia", "maximize", "Tela cheia", "Tecla F; Esc sai")}
@@ -1283,6 +1301,9 @@ function iniciarMapa(){
   mapaCatalogoRegistrar(mapaL);
   // Moldura WebGIS: trilho, gaveta, camadas ativas, busca e barra de status (js/mapa-webgis.js)
   if(typeof wgMontar === 'function') wgMontar(mapaL);
+  // Etapa 2: "Neste ponto", tabela de atributos (js/mapa-dados.js) e vistas (js/mapa-vista.js)
+  if(typeof wdMontar === 'function') wdMontar(mapaL);
+  if(typeof wvMontar === 'function') wvMontar();
   // Pré-renderizar painel de Áreas Territoriais (UC+TI) no DOM (sem abrir
   // visualmente) — garante que os controles de UC existam p/ toggleUC.
   document.getElementById('mlb-dropdown').innerHTML = _renderDropdown('areas');
@@ -1296,6 +1317,7 @@ function _aplicarBasemap(modo){
   googleLayer = L.tileLayer(bm.url, bm.opts);
   googleLayer.addTo(mapaL);
   document.querySelectorAll('.bmg-tile').forEach(t => t.classList.toggle('ativo', t.dataset.modo===modo));
+  if(typeof wvLembrar === 'function') wvLembrar();
 }
 
 function _adicionarRosaDosVentos(){
@@ -4222,6 +4244,11 @@ function _renderizarUC(){
         const section = el && el.querySelector('.uc-zona-popup-section');
         if(section) _preencherZonaSection(section, _ucNome);
       });
+      // no painel "Neste ponto" (js/mapa-dados.js) a janela não abre: o painel chama isto
+      _popup._wdAoMostrar = el => {
+        const section = el && el.querySelector('.uc-zona-popup-section');
+        if(section) _preencherZonaSection(section, _ucNome);
+      };
       layer.bindPopup(_popup);
     }
   });
@@ -5457,6 +5484,7 @@ async function _popularFiltroMunicipio(){
 async function carregarDadosCARMunicipio(munNome){
   if(!munNome) return;
   if(_carCarregando) return;
+  _carMunAtual = munNome;
 
   const statusEl = document.getElementById('car-status-txt');
   const setStatus = html => { if(statusEl) statusEl.innerHTML = html; };
@@ -5645,17 +5673,48 @@ async function carregarDadosCARAssentamento(cdSipra){
 
 // Atalho da janela do assentamento ("Ver CARs deste assentamento"):
 // liga a camada CAR, passa para o modo assentamento e carrega.
-async function carAbrirAssentamento(cdSipra){
+async function carAbrirAssentamento(cdSipra){ return carAbrirArea('pa', cdSipra); }
+
+// Área do CAR carregada agora ({modo, chave}) — usada pelo link da vista (js/mapa-vista.js).
+// chave = nome da UC, nome do município ou código SIPRA do assentamento; nada de imóvel nem de pessoa.
+function carAreaAtual(){
+  if(!_carLayer || !_carFeatures.length) return null;
+  if(_carModo === 'pa') return _carPaAtual ? { modo:'pa', chave:String(_carPaAtual) } : null;
+  if(_carModo === 'municipio'){
+    const v = document.getElementById('car-sel-municipio')?.value || _carMunAtual;
+    return v ? { modo:'municipio', chave:v } : null;
+  }
+  const v = document.getElementById('car-sel-uc')?.value || (_carUCAtual && !/^Consulta: /.test(_carUCAtual) ? _carUCAtual : null);
+  return v && v !== 'todas' ? { modo:'uc', chave:v } : null;
+}
+
+// Liga o CAR e carrega a área pedida (por UC, município ou assentamento). Os controles do CAR só
+// existem com o tema aberto na gaveta: abre o tema antes, como faria a pessoa.
+async function carAbrirArea(modo, chave){
+  if(!['uc','municipio','pa'].includes(modo) || !chave) return;
   try{ mapaL?.closePopup(); }catch(e){}
+  if(!document.getElementById('car-toggle')){
+    if(typeof wgAbrirTema === 'function') wgAbrirTema('car'); else toggleLayerBar('car');
+  }
   const toggle = document.getElementById('car-toggle');
   if(toggle && !toggle.checked){ toggle.checked = true; await toggleCamadaCAR(toggle); }
-  const radio = document.querySelector('input[name="car-modo"][value="pa"]');
+  const radio = document.querySelector(`input[name="car-modo"][value="${modo}"]`);
   if(radio) radio.checked = true;
-  if(_carModo !== 'pa') carModoChange('pa');
-  await _popularFiltroCarPA();
-  const sel = document.getElementById('car-sel-pa'); if(sel) sel.value = cdSipra;
-  await carregarDadosCARAssentamento(cdSipra);
+  if(_carModo !== modo) carModoChange(modo);
+  if(modo === 'pa'){
+    await _popularFiltroCarPA();
+    const sel = document.getElementById('car-sel-pa'); if(sel) sel.value = chave;
+    await carregarDadosCARAssentamento(chave);
+  } else if(modo === 'municipio'){
+    await _popularFiltroMunicipio();
+    const sel = document.getElementById('car-sel-municipio'); if(sel) sel.value = chave;
+    await carregarDadosCARMunicipio(chave);
+  } else {
+    const sel = document.getElementById('car-sel-uc'); if(sel) sel.value = chave;
+    await carregarDadosCAR(chave);
+  }
 }
+let _carMunAtual = null;
 
 // ── Estado extra CAR ─────────────────────────────────────────────────────
 let _carSelecionado  = null;
@@ -8518,6 +8577,8 @@ function _prefsCapturar(){
     camadas_vis: (()=>{ try{ return JSON.parse(localStorage.getItem('siguc_camadas_vis')||'{}'); }catch(e){ return {}; } })(),
     tl_pos:      (()=>{ try{ return JSON.parse(localStorage.getItem('siguc_tl_pos')||'null'); }catch(e){ return null; } })(),
     car_width:   (()=>{ const v=localStorage.getItem('siguc_car_panel_width'); return v?parseInt(v):null; })(),
+    // espelho das chaves do aparelho (WebGIS: como deixei, vistas salvas, ordem, meio físico, ZEE…)
+    chaves:      typeof wvChavesConta==='function' ? wvChavesConta() : {},
   };
 }
 
@@ -8564,34 +8625,36 @@ function _prefsAplicar(dados){
   if(dados.tl_pos){
     try{ localStorage.setItem('siguc_tl_pos', JSON.stringify(dados.tl_pos)); }catch(e){}
   }
+  // Espelho das chaves do aparelho (js/mapa-vista.js → WV_CHAVES_CONTA)
+  if(dados.chaves && typeof wvChavesAplicar==='function') wvChavesAplicar(dados.chaves);
   // Largura painel CAR
   if(dados.car_width){
     try{ localStorage.setItem('siguc_car_panel_width', String(dados.car_width)); }catch(e){}
   }
 }
 
+let _prefsLido = false;   // só grava na conta depois de ler a conta (aparelho novo sem rede não apaga a cópia)
 async function _prefsCarregar(){
   try{
     const uid = appState.usuario?.id;
     if(!uid) return;
-    const { data, error } = await db
-      .from(_PREFS_TABLE)
-      .select('dados')
-      .eq('usuario_id', uid)
-      .single();
-    if(error || !data?.dados) return;
+    const consulta = db.from(_PREFS_TABLE).select('dados').eq('usuario_id', uid).maybeSingle();
+    const { data, error } = await Promise.race([consulta, new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), 4000))]);
+    if(error) throw error;
+    _prefsLido = true;
+    if(!data?.dados) return;
     _prefsAplicar(data.dados);
     // Reaplicar visualmente se a camada UC já está carregada
     // redesenha (não só restila): os filtros por tipo podem ter mudado
     if(_ucLayer){ _renderizarUC(); _atualizarLegendaMapa(); }
     if(_tiLayer) _tiLayer.setStyle(_getTIEstilo());
-  }catch(e){ console.warn('[prefs] carregar:', e); }
+  }catch(e){ console.warn('[prefs] carregar:', e?.message || e); }
 }
 
 async function _prefsFlush(){
   try{
     const uid = appState.usuario?.id;
-    if(!uid) return;
+    if(!uid || !_prefsLido) return;
     const dados = _prefsCapturar();
     await db.from(_PREFS_TABLE).upsert(
       { usuario_id: uid, dados, atualizado_em: new Date().toISOString() },

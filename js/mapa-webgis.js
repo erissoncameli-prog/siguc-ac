@@ -152,6 +152,8 @@ function wgFerramenta(t) {
   else if (t === 'tempo' && typeof toggleTimeline === 'function') toggleTimeline()
   else if (t === 'imprimir' && typeof CART !== 'undefined') CART.imprimir('Mapa das Unidades de Conservação — Acre')
   else if (t === 'telacheia' && typeof toggleTelaCheia === 'function') toggleTelaCheia()
+  else if (t === 'tabela' && typeof wdTabelaAbrir === 'function') wdTabelaAbrir()
+  else if (t === 'link' && typeof wvCopiarLink === 'function') wvCopiarLink()
   if (_wgCelular()) wgFechar()   // no celular o painel cobre o mapa: fecha para usar a ferramenta
 }
 
@@ -202,6 +204,7 @@ function _wgListaMontar() {
     if (a === 'olho') MapaCatalogo.ligar(id, !MapaCatalogo.ligada(id)).then(wgRenderAtivas)
     else if (a === 'enquadrar') { if (!MapaCatalogo.enquadrar(id) && typeof toast === 'function') toast('Esta camada não tem desenho na tela para enquadrar.', 'info') }
     else if (a === 'configurar') _wgConfigurar(id)
+    else if (a === 'tabela' && typeof wdTabelaAbrir === 'function') wdTabelaAbrir(id)
     else if (a === 'subir' || a === 'descer') _wgMover(id, a === 'subir' ? -1 : 1)
     else if (a === 'remover') { _wg.removidos.add(id); MapaCatalogo.ligar(id, false).then(wgRenderAtivas) }
   })
@@ -344,6 +347,7 @@ function wgRenderAtivas() {
       ${leg}
       <div class="wg-cam-acoes">
         <button type="button" class="wg-btn-ic" data-acao="enquadrar" title="Enquadrar no mapa" aria-label="Enquadrar ${n} no mapa"${on ? '' : ' disabled'}>${wgIc('scan')}</button>
+        ${on && typeof wdPodeTabela === 'function' && wdPodeTabela(d.id) ? `<button type="button" class="wg-btn-ic" data-acao="tabela" title="Tabela de atributos" aria-label="Abrir a tabela de ${n}">${wgIc('table')}</button>` : ''}
         ${conf ? `<button type="button" class="wg-btn-ic" data-acao="configurar" title="Configurar (filtros, cores, ano…)" aria-label="Configurar ${n}">${wgIc('sliders')}</button>` : ''}
         <button type="button" class="wg-btn-ic" data-acao="subir" title="Subir (desenha por cima)" aria-label="Subir ${n}"${i === 0 ? ' disabled' : ''}>${wgIc('chevron-up')}</button>
         <button type="button" class="wg-btn-ic" data-acao="descer" title="Descer (desenha por baixo)" aria-label="Descer ${n}"${i === lista.length - 1 ? ' disabled' : ''}>${wgIc('chevron-down')}</button>

@@ -64,7 +64,7 @@ async function abrir(page, { perfil = 'super_admin', permissoes = {} } = {}) {
 async function popup(page, i) {
   await page.evaluate(i => { mapaL.closePopup(); camadas[0].layer.getLayers()[i].openPopup() }, i);
   // o anterior ainda pode estar no fade de saída: o aberto agora é o último
-  const el = page.locator('.leaflet-popup-content').last();
+  const el = page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last();
   await expect(el).toBeVisible();
   return el.innerText();
 }

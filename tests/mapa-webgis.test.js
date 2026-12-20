@@ -201,7 +201,7 @@ test('ferramentas acionam a medição e a tela cheia; tela cheia troca o rótulo
 test('moldura sem emoji: temas, títulos dos painéis, trilho e mapa base com ícone SVG', async ({ page }) => {
   await abrir(page);
   const r = await page.evaluate(() => [...document.querySelectorAll('.mlb-tab, .wg-trilho button, .wg-ferr')].map(t => ({ svg: !!t.querySelector('svg.bico'), emoji: /\p{Extended_Pictographic}/u.test(t.textContent) })));
-  expect(r.length).toBe(11 + 5 + 8);
+  expect(r.length).toBe(11 + 5 + 10);
   for (const t of r) { expect(t.svg).toBe(true); expect(t.emoji).toBe(false); }
   for (const id of ['areas', 'veg', 'car', 'mun', 'acre', 'alertas', 'brigadas', 'hidro', 'projetos']) {
     await page.click(`#mlb-btn-${id}`);
