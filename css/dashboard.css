@@ -1,0 +1,17 @@
+/* Visão Geral (pages/dashboard.html) — prefixo dsh-. Só tokens: segue o tema da mesa (body.mesa). */
+.dsh-linha { gap: 16px; margin-bottom: 20px; }
+.dsh-estadual td { background: var(--pri-50); }
+.dsh-esfera { font-size: 10px; text-transform: capitalize; }
+.dsh-lista { padding: 8px 0; }
+.dsh-oc { display: flex; align-items: flex-start; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--lin); }
+.dsh-oc:last-child { border-bottom: 0; }
+.dsh-oc > .badge:first-child { flex-shrink: 0; margin-top: 2px; }
+.dsh-oc-corpo { flex: 1; min-width: 0; }
+.dsh-oc-tit { font-size: 12.5px; font-weight: 600; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-oc-sub { font-size: 11.5px; color: var(--txt-3); margin-top: 2px; }
+.dsh-vazio { text-align: center; padding: 24px; color: var(--txt-3); font-size: 13px; }
+.dsh-graf { min-height: 160px; }
+.dsh-barra { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.dsh-barra .badge { justify-content: center; }
+.dsh-barra .dsh-rot-cat { width: 52px; }
+.dsh-barra .dsh-rot-status { min-width: 120px; }

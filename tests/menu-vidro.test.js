@@ -45,7 +45,10 @@ async function preparar(page, { local = {}, sessao = false, mesa = false } = {})
   })
   await page.addInitScript({ path: FALSO })
   await page.addInitScript(([loc, sessao, uid]) => {
-    for (const [k, v] of Object.entries(loc)) localStorage.setItem(k, v)
+    // tema já escolhido: telas da mesa (Visão Geral desde a Onda B) perguntam o tema na 1ª visita
+    // (siguc_tema: null = sem escolha, para o teste da pergunta)
+    if (!('siguc_tema' in loc)) localStorage.setItem('siguc_tema', 'claro')
+    for (const [k, v] of Object.entries(loc)) if (v !== null) localStorage.setItem(k, v)
     // sessão como o supabase-js grava (sessionStorage): é dela que sai o "de quem é" a prévia
     if (sessao) sessionStorage.setItem('sb-falso-auth-token', JSON.stringify({ user: { id: sessao === true ? uid : sessao } }))
     // o que o <html> e a página tinham no instante em que o menu de verdade apareceu
@@ -193,7 +196,7 @@ test('seletor Claro | Escuro só nas telas com body.mesa; aba do menu na cor do 
 })
 
 test('tela convertida sem tema escolhido pergunta Claro ou Escuro na 1ª visita', async ({ page }) => {
-  await preparar(page, { mesa: true })
+  await preparar(page, { mesa: true, local: { siguc_tema: null } })
   await abrir(page, 'dashboard')
   await expect(page.locator('#mesa-escolha')).toBeVisible({ timeout: 5000 })
 })

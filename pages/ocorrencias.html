@@ -2,22 +2,26 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Ocorrências</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/gestao-listas.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <div class="modal-overlay" id="modal-oc">
-  <div class="modal" style="max-width:680px">
+  <div class="modal gst-modal-680">
     <div class="modal-header">
       <div class="modal-title" id="modal-titulo">Nova Ocorrência</div>
-      <button class="modal-close" onclick="fecharModal()">×</button>
+      <button class="modal-close" onclick="fecharModal()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label">Unidade de Conservação <span class="obrig">*</span></label>
@@ -80,36 +84,36 @@ let ocEditId = null
     gerarLayout('Ocorrências', 'ocorrencias') +
     `<div class="fade-in">
       <div class="kpi-grid">
-        <div class="kpi-card erro"><div class="kpi-label">Críticas/Altas Abertas</div><div class="kpi-valor" id="k-crit">—</div></div>
-        <div class="kpi-card ouro"><div class="kpi-label">Em Atendimento</div><div class="kpi-valor" id="k-atend">—</div></div>
-        <div class="kpi-card"><div class="kpi-label">Resolvidas (30 dias)</div><div class="kpi-valor" id="k-res">—</div></div>
-        <div class="kpi-card azul"><div class="kpi-label">Total Abertas</div><div class="kpi-valor" id="k-total">—</div></div>
+        <div class="kpi-card neutro" id="kc-crit"><div class="kpi-label">Críticas/Altas Abertas</div><div class="kpi-valor" id="k-crit">—</div></div>
+        <div class="kpi-card neutro" id="kc-atend"><div class="kpi-label">Em Atendimento</div><div class="kpi-valor" id="k-atend">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Resolvidas (30 dias)</div><div class="kpi-valor" id="k-res">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Total Abertas</div><div class="kpi-valor" id="k-total">—</div></div>
       </div>
       <div class="filter-bar">
         <input class="form-control search-input" id="busca" placeholder="Buscar ocorrência..." oninput="filtrar()">
-        <select class="form-control" id="fil-sev" style="width:130px" onchange="filtrar()">
+        <select class="form-control gst-sel-xs" id="fil-sev" onchange="filtrar()">
           <option value="">Severidade</option>
           <option value="critica">Crítica</option><option value="alta">Alta</option>
           <option value="media">Média</option><option value="baixa">Baixa</option>
         </select>
-        <select class="form-control" id="fil-tipo" style="width:150px" onchange="filtrar()">
+        <select class="form-control gst-sel-t" id="fil-tipo" onchange="filtrar()">
           <option value="">Tipo</option>
           <option value="incendio">Incêndio</option><option value="desmatamento">Desmatamento</option>
           <option value="invasao">Invasão</option><option value="caca_pesca_ilegal">Caça/Pesca</option>
           <option value="mineracao_ilegal">Mineração Ilegal</option>
         </select>
-        <select class="form-control" id="fil-status" style="width:140px" onchange="filtrar()">
+        <select class="form-control gst-sel-s" id="fil-status" onchange="filtrar()">
           <option value="">Status</option>
           <option value="aberta">Aberta</option><option value="em_atendimento">Em Atendimento</option>
           <option value="resolvida">Resolvida</option>
         </select>
-        ${podeEditar ? '<button class="btn btn-primary" onclick="abrirModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Registrar</button>' : ''}
+        ${podeEditar ? `<button class="btn btn-primary" onclick="abrirModal()">${bico('plus')} Registrar</button>` : ''}
       </div>
       <div class="card">
         <div class="table-wrap"><div class="table-scroll">
           <table>
             <thead><tr><th>UC</th><th>Título</th><th>Tipo</th><th>Severidade</th><th>Data</th><th>Área (ha)</th><th>Status</th>${podeEditar?'<th>Ações</th>':''}</tr></thead>
-            <tbody id="tbody"></tbody>
+            <tbody id="tbody">${skeletonTabelaHTML(8, 6)}</tbody>
           </table>
         </div></div>
       </div>
@@ -138,8 +142,15 @@ async function carregar() {
   _dados.forEach(o => { _mapaOcorrencias[o.id] = o })
 
   const hoje = new Date(); const d30 = new Date(hoje); d30.setDate(d30.getDate()-30)
-  document.getElementById('k-crit').textContent = _dados.filter(o=>['critica','alta'].includes(o.severidade)&&o.status==='aberta').length
-  document.getElementById('k-atend').textContent = _dados.filter(o=>o.status==='em_atendimento').length
+  const nCrit = _dados.filter(o=>['critica','alta'].includes(o.severidade)&&o.status==='aberta').length
+  const nAtend = _dados.filter(o=>o.status==='em_atendimento').length
+  document.getElementById('k-crit').textContent = nCrit
+  document.getElementById('k-atend').textContent = nAtend
+  // cor só quando o número pede atenção (regra da mesa)
+  document.getElementById('kc-crit').classList.toggle('neutro', !nCrit)
+  document.getElementById('kc-crit').classList.toggle('erro', nCrit > 0)
+  document.getElementById('kc-atend').classList.toggle('neutro', !nAtend)
+  document.getElementById('kc-atend').classList.toggle('ouro', nAtend > 0)
   document.getElementById('k-res').textContent = _dados.filter(o=>o.status==='resolvida'&&new Date(o.data_resolucao||o.atualizado_em)>=d30).length
   document.getElementById('k-total').textContent = _dados.filter(o=>o.status==='aberta').length
 
@@ -160,12 +171,12 @@ function filtrar() {
 function renderTabela(lista) {
   const pe = window._podeEditar
   const tbody = document.getElementById('tbody')
-  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?8:7}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma ocorrência encontrada</td></tr>`; return }
+  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?8:7}" class="gst-vazio">Nenhuma ocorrência encontrada</td></tr>`; return }
   tbody.innerHTML = lista.map(o => `
     <tr>
-      <td style="font-size:12px"><strong>${esc(o.unidades_conservacao?.codigo||'—')}</strong><br><span style="color:#9CA3AF">${esc(o.unidades_conservacao?.nome||'')}</span></td>
-      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.titulo)}</td>
-      <td style="font-size:12px">${esc(t('tipo_ocorrencia.'+o.tipo)||o.tipo)}</td>
+      <td class="gst-pequeno"><strong>${esc(o.unidades_conservacao?.codigo||'—')}</strong><br><span class="gst-sub">${esc(o.unidades_conservacao?.nome||'')}</span></td>
+      <td class="gst-corte">${esc(o.titulo)}</td>
+      <td class="gst-pequeno">${esc(t('tipo_ocorrencia.'+o.tipo)||o.tipo)}</td>
       <td><span class="badge ${BADGE_SEVERIDADE[o.severidade]||'badge-cinza'}">${esc(o.severidade)}</span></td>
       <td class="mono">${formatData(o.data_ocorrencia)}</td>
       <td class="mono">${o.area_afetada_ha ? formatNum(o.area_afetada_ha,1) : '—'}</td>

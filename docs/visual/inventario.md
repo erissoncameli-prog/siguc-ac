@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 52 · **já no design system (body.mesa):** 15 · **CSS dentro do HTML:** 3294 linhas · **cores fixas:** 3461 · **emojis:** 589 · **style inline:** 3307 · **JS inline:** 36934 linhas
+**Telas de mesa:** 52 · **já no design system (body.mesa):** 20 · **CSS dentro do HTML:** 3201 linhas · **cores fixas:** 3363 · **emojis:** 587 · **style inline:** 3214 · **JS inline:** 36952 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -28,15 +28,15 @@
 | B | `painel-fogo-desmatamento` | — | 137 | 37 | 0 | 3 | 515 |  |
 | B | `pesquisas` | — | 118 | 209 | 86 | 136 | 1587 |  |
 | B | `relatorios` | — | 114 | 90 | 0 | 71 | 753 |  |
-| B | `netflora` | — | 93 | 85 | 4 | 31 | 368 |  |
 | B | `painel-gestor` | — | 90 | 87 | 18 | 51 | 497 |  |
 | B | `dashboard-executivo` | — | 54 | 86 | 24 | 25 | 365 |  |
 | B | `alertas-ambientais` | — | 42 | 188 | 59 | 136 | 793 |  |
 | B | `brigadas` | — | 17 | 19 | 0 | 60 | 646 |  |
-| B | `dashboard` | — | 0 | 11 | 0 | 32 | 131 |  |
-| B | `equipe` | — | 0 | 2 | 0 | 11 | 118 |  |
-| B | `monitoramento` | — | 0 | 3 | 0 | 12 | 104 |  |
-| B | `ocorrencias` | — | 0 | 2 | 0 | 9 | 140 |  |
+| B | `dashboard` | sim | 0 | 1 | 0 | 2 | 135 |  |
+| B | `equipe` | sim | 0 | 1 | 0 | 0 | 118 |  |
+| B | `monitoramento` | sim | 0 | 1 | 0 | 0 | 104 |  |
+| B | `netflora` | sim | 0 | 1 | 2 | 0 | 375 |  |
+| B | `ocorrencias` | sim | 0 | 1 | 0 | 0 | 147 |  |
 | C | `frota-viagens` | — | 68 | 96 | 0 | 88 | 842 | frota-wise |
 | C | `admin-brigadas` | — | 58 | 51 | 10 | 112 | 1027 |  |
 | C | `frota-dashboard` | — | 54 | 27 | 0 | 46 | 846 |  |

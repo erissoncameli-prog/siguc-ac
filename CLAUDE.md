@@ -231,6 +231,13 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   não confirmada, confere) = cartão neutro com texto colorido (`.aq-estado`); recorte do papel fica branco nos dois temas.
   `confirm()` de Laudos e Conferência → `sigucConfirmar`. Situação do sensor do Ar por classe (`.arq-s-*`), não pela cor do
   marcador do mapa (o vermelho do mapa perde contraste no escuro). Gaveta do Mapa da Água = `mesa-ov` + `data-pilha="propria"`.
+  **Onda B, 1º lote (20/12)**: Visão Geral (`css/dashboard.css`), Equipe, Monitoramento e Ocorrências (CSS comum
+  `css/gestao-listas.css`, prefixo `gst-`) e Netflora (`css/netflora.css`). Número do topo nasce `neutro` e só ganha
+  `ouro`/`erro` quando o valor pede atenção (Ocorrências críticas/abertas). **Netflora abria sem menu**: chamava
+  `gerarLayout()` e jogava o resultado fora (e não mandava para o login sem sessão) — agora monta o layout como as outras
+  telas. A página redefinia `.kpi-card` e `.modal-overlay` no próprio `<style>`, por cima do sistema: saiu; a janela "Novo
+  inventário" usa `.modal`/`.form-control` do sistema, a gaveta de detalhe é `mesa-ov` com botão `data-fechar` (Esc fecha
+  pela pilha), cartão sem faixa lateral colorida, `toast('erro'/'sucesso')` → `error`/`success`.
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5549,9 +5556,9 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes) e a Parte 4, Onda A inteira (Usuários, Histórico de acessos, Saúde do sistema, Meus dados, Configurações,
-Diagnóstico Socioeconômico, Recursos Hídricos, as 6 telas da Água e Qualidade do Ar — 21 telas em `body.mesa`). Próximo: Onda B
-(painéis: Dashboard, Executivo, Painel do Gestor, Fogo e Desmatamento, Alertas, Relatórios; inclui o Netflora sem menu). Plano em `docs/visual/plano.md`.
+componentes), a Parte 4, Onda A inteira e o 1º lote da Onda B (Visão Geral, Equipe, Monitoramento, Ocorrências, Netflora
+— 26 telas em `body.mesa`). Próximo: resto da Onda B (Unidades, Documentos, Brigadas, Painel do Gestor, Executivo, Fogo e
+Desmatamento, Relatórios, Estrutura Organizacional, Alertas, Pesquisas). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor

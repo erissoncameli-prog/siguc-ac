@@ -2,22 +2,26 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Monitoramento</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/gestao-listas.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <div class="modal-overlay" id="modal">
-  <div class="modal" style="max-width:640px">
+  <div class="modal gst-modal-640">
     <div class="modal-header">
       <div class="modal-title">Novo Registro de Monitoramento</div>
-      <button class="modal-close" onclick="fecharModal()">×</button>
+      <button class="modal-close" onclick="fecharModal()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label">Unidade de Conservação <span class="obrig">*</span></label>
@@ -64,8 +68,8 @@
     `<div class="fade-in">
       <div class="filter-bar">
         <input class="form-control search-input" id="busca" placeholder="Buscar indicador ou UC..." oninput="filtrar()">
-        <select class="form-control" id="fil-uc" style="width:200px" onchange="filtrar()"><option value="">Todas as UCs</option></select>
-        <select class="form-control" id="fil-cat" style="width:160px" onchange="filtrar()">
+        <select class="form-control gst-sel-l" id="fil-uc" onchange="filtrar()"><option value="">Todas as UCs</option></select>
+        <select class="form-control gst-sel-m" id="fil-cat" onchange="filtrar()">
           <option value="">Categoria</option>
           <option value="biodiversidade">Biodiversidade</option>
           <option value="pressao_antropica">Pressão Antrópica</option>
@@ -80,7 +84,7 @@
         <div class="table-wrap"><div class="table-scroll">
           <table>
             <thead><tr><th>UC</th><th>Indicador</th><th>Categoria</th><th>Valor</th><th>Data Ref.</th><th>Metodologia</th></tr></thead>
-            <tbody id="tbody"><tr><td colspan="6" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+            <tbody id="tbody">${skeletonTabelaHTML(6, 6)}</tbody>
           </table>
         </div></div>
       </div>
@@ -126,15 +130,15 @@ function filtrar() {
 
 function renderTabela(lista) {
   const tbody = document.getElementById('tbody')
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum registro encontrado</td></tr>'; return }
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="6" class="gst-vazio">Nenhum registro encontrado</td></tr>'; return }
   tbody.innerHTML = lista.map(r => `
     <tr>
-      <td style="font-size:12px"><strong>${esc(r.unidades_conservacao?.codigo||'—')}</strong><br><span style="color:#9CA3AF">${esc(r.unidades_conservacao?.nome||'')}</span></td>
+      <td class="gst-pequeno"><strong>${esc(r.unidades_conservacao?.codigo||'—')}</strong><br><span class="gst-sub">${esc(r.unidades_conservacao?.nome||'')}</span></td>
       <td>${esc(r.nome_indicador||'—')}</td>
       <td>${r.categoria ? `<span class="badge ${CORES_CAT[r.categoria]||'badge-cinza'}">${esc(r.categoria)}</span>` : '—'}</td>
       <td class="mono">${r.valor != null ? `<strong>${formatNum(r.valor,2)}</strong> ${esc(r.unidade||'')}` : '—'}</td>
       <td class="mono">${formatData(r.data_referencia)}</td>
-      <td style="font-size:12px;color:#6B7280;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.metodologia||'—')}</td>
+      <td class="gst-corte-p">${esc(r.metodologia||'—')}</td>
     </tr>`).join('')
 }
 

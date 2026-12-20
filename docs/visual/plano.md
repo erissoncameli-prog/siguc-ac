@@ -43,7 +43,8 @@ Guarda: `tests/visual-casca.test.js` (abre as 52 telas em computador e celular c
     Usuários, Histórico de acessos e Saúde do sistema (receita da conversão no `CLAUDE.md`). **2º lote**: Meus dados e
     Configurações. **3º lote**: Diagnóstico Socioeconômico, Bacias, Plataformas de Coleta e Boletim. **4º lote (20/12, fecha a
     Onda A)**: Água (Pontos/Etiquetas/Capacitação, Laudos, Conferência, Mapa, Relatórios) e Qualidade do Ar.
-  - Onda B: painéis (Dashboard, Executivo, Painel do Gestor, Fogo e Desmatamento, Alertas, Relatórios…).
+  - Onda B: painéis (Dashboard, Executivo, Painel do Gestor, Fogo e Desmatamento, Alertas, Relatórios…). **1º lote
+    (20/12)**: Visão Geral, Equipe, Monitoramento, Ocorrências e Netflora (menu corrigido).
   - Onda C: Frota, Biomonitor e Brigadas de mesa (aposenta os temas de módulo).
   - Onda D: telas pesadas (Mapa das UCs — moldura no tema, mapa sempre claro —, relatórios do Biomonitor e
     das Brigadas, Validação de campo, Relatório científico).

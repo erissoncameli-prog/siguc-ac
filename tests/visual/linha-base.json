@@ -56,7 +56,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 246
+      "transborda": 0
     }
   },
   "agua-relatorios": {
@@ -166,7 +166,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 68
+      "transborda": 40
     }
   },
   "dashboard-executivo": {
@@ -326,7 +326,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 153
+      "transborda": 0
     }
   },
   "mapa": {
@@ -346,7 +346,7 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 2
+      "transborda": 0
     }
   },
   "monitoramento": {
@@ -361,11 +361,11 @@
   },
   "netflora": {
     "computador": {
-      "abre": false,
+      "abre": true,
       "transborda": 0
     },
     "celular": {
-      "abre": false,
+      "abre": true,
       "transborda": 0
     }
   },

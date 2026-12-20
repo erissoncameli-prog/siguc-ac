@@ -2,15 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Visão Geral</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 ;(async function () {
@@ -22,13 +26,13 @@
     `<div class="fade-in">
 
       <div class="kpi-grid" id="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">Total de UCs</div><div class="kpi-valor" id="kpi-total">—</div><div class="kpi-sub">Unidades cadastradas</div></div>
-        <div class="kpi-card ouro"><div class="kpi-label">Área Total</div><div class="kpi-valor" id="kpi-area">—</div><div class="kpi-sub">Hectares protegidos</div></div>
-        <div class="kpi-card azul"><div class="kpi-label">Ocorrências Abertas</div><div class="kpi-valor" id="kpi-oc">—</div><div class="kpi-sub">Requerem atenção</div></div>
-        <div class="kpi-card erro"><div class="kpi-label">Ocorrências Críticas</div><div class="kpi-valor" id="kpi-crit">—</div><div class="kpi-sub">Severidade crítica/alta</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Total de UCs</div><div class="kpi-valor" id="kpi-total">—</div><div class="kpi-sub">Unidades cadastradas</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Área Total</div><div class="kpi-valor" id="kpi-area">—</div><div class="kpi-sub">Hectares protegidos</div></div>
+        <div class="kpi-card neutro" id="kpi-card-oc"><div class="kpi-label">Ocorrências Abertas</div><div class="kpi-valor" id="kpi-oc">—</div><div class="kpi-sub">Requerem atenção</div></div>
+        <div class="kpi-card neutro" id="kpi-card-crit"><div class="kpi-label">Ocorrências Críticas</div><div class="kpi-valor" id="kpi-crit">—</div><div class="kpi-sub">Severidade crítica/alta</div></div>
       </div>
 
-      <div class="grid-60-40" style="gap:16px;margin-bottom:20px">
+      <div class="grid-60-40 dsh-linha">
         <div class="card">
           <div class="card-header">
             <div><div class="card-title">Unidades de Conservação</div><div class="card-subtitle">Estaduais em destaque · depois federais e municipais</div></div>
@@ -37,29 +41,29 @@
           <div class="table-wrap">
             <table id="tbl-ucs">
               <thead><tr><th>Código</th><th>Nome</th><th>Esfera</th><th>Categoria</th><th>Área (ha)</th><th>Status</th></tr></thead>
-              <tbody id="tbody-ucs"><tr><td colspan="5" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+              <tbody id="tbody-ucs">${skeletonTabelaHTML(6, 6)}</tbody>
             </table>
           </div>
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title">Ocorrências Recentes</div></div>
-          <div id="lista-ocorrencias" style="padding:8px 0">
-            <div style="text-align:center;padding:24px;color:#9CA3AF">Carregando...</div>
+          <div id="lista-ocorrencias" class="dsh-lista">
+            ${skeletonBlocoHTML(4)}
           </div>
         </div>
       </div>
 
-      <div class="grid-2" style="gap:16px">
+      <div class="grid-2 dsh-linha">
         <div class="card">
           <div class="card-header"><div class="card-title">UCs por Categoria</div></div>
-          <div class="card-body" id="chart-categoria" style="min-height:160px">
-            <div style="text-align:center;color:#9CA3AF">Carregando...</div>
+          <div class="card-body dsh-graf" id="chart-categoria">
+            ${skeletonBlocoHTML(4)}
           </div>
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title">UCs por Status</div></div>
-          <div class="card-body" id="chart-status" style="min-height:160px">
-            <div style="text-align:center;color:#9CA3AF">Carregando...</div>
+          <div class="card-body dsh-graf" id="chart-status">
+            ${skeletonBlocoHTML(4)}
           </div>
         </div>
       </div>
@@ -87,11 +91,16 @@ async function carregarDados() {
   document.getElementById('kpi-area').textContent = formatNum(areaTotal, 0)
   document.getElementById('kpi-oc').textContent = ocAbertas
   document.getElementById('kpi-crit').textContent = ocCriticas
+  // cor só quando o número pede atenção (regra da mesa)
+  document.getElementById('kpi-card-oc').classList.toggle('neutro', !ocAbertas)
+  document.getElementById('kpi-card-oc').classList.toggle('ouro', ocAbertas > 0)
+  document.getElementById('kpi-card-crit').classList.toggle('neutro', !ocCriticas)
+  document.getElementById('kpi-card-crit').classList.toggle('erro', ocCriticas > 0)
 
   // Tabela UCs — estaduais primeiro, depois federais, municipais por último
   const tbody = document.getElementById('tbody-ucs')
   if (!ucs?.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:24px">Nenhuma UC cadastrada</td></tr>'
+    tbody.innerHTML = '<tr><td colspan="6" class="dsh-vazio">Nenhuma UC cadastrada</td></tr>'
   } else {
     const ordemEsfera = { estadual: 0, federal: 1, municipal: 2 }
     const ucOrdenadas = [...ucs].sort((a, b) => {
@@ -102,11 +111,10 @@ async function carregarDados() {
     const BADGE_ESFERA = { estadual:'badge-verde', federal:'badge-blue', municipal:'badge-ouro' }
     tbody.innerHTML = ucOrdenadas.slice(0, 10).map(u => {
       const esfera = (u.esfera||'').toLowerCase()
-      const estadualDestaque = esfera === 'estadual' ? 'background:#f0fdf4;' : ''
-      return `<tr style="${estadualDestaque}">
+      return `<tr${esfera === 'estadual' ? ' class="dsh-estadual"' : ''}>
         <td class="mono">${esc(u.codigo)}</td>
         <td><strong>${esc(u.nome)}</strong></td>
-        <td><span class="badge ${BADGE_ESFERA[esfera]||'badge-cinza'}" style="font-size:10px;text-transform:capitalize">${esc(u.esfera||'—')}</span></td>
+        <td><span class="badge dsh-esfera ${BADGE_ESFERA[esfera]||'badge-cinza'}">${esc(u.esfera||'—')}</span></td>
         <td><span class="badge ${BADGE_CATEGORIA[u.categoria]||'badge-cinza'}">${esc(u.categoria)}</span></td>
         <td class="mono">${u.area_ha ? formatNum(u.area_ha, 0) : '—'}</td>
         <td><span class="badge ${BADGE_STATUS_UC[u.status]||'badge-cinza'}">${esc(t('status_uc.'+u.status))}</span></td>
@@ -117,14 +125,14 @@ async function carregarDados() {
   // Lista ocorrências
   const lista = document.getElementById('lista-ocorrencias')
   if (!ocorrencias?.length) {
-    lista.innerHTML = '<div style="text-align:center;padding:24px;color:#9CA3AF">Nenhuma ocorrência registrada</div>'
+    lista.innerHTML = '<div class="dsh-vazio">Nenhuma ocorrência registrada</div>'
   } else {
     lista.innerHTML = ocorrencias.slice(0, 6).map(o => `
-      <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid #F3F4F6">
-        <span class="badge ${BADGE_SEVERIDADE[o.severidade]||'badge-cinza'}" style="flex-shrink:0;margin-top:2px">${esc(o.severidade)}</span>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:12px;font-weight:600;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.titulo)}</div>
-          <div style="font-size:11px;color:#9CA3AF;margin-top:2px">${esc(o.unidades_conservacao?.nome||'—')} · ${formatData(o.data_ocorrencia)}</div>
+      <div class="dsh-oc">
+        <span class="badge ${BADGE_SEVERIDADE[o.severidade]||'badge-cinza'}">${esc(o.severidade)}</span>
+        <div class="dsh-oc-corpo">
+          <div class="dsh-oc-tit">${esc(o.titulo)}</div>
+          <div class="dsh-oc-sub">${esc(o.unidades_conservacao?.nome||'—')} · ${formatData(o.data_ocorrencia)}</div>
         </div>
         <span class="badge ${BADGE_STATUS_OC[o.status]||'badge-cinza'}">${esc(o.status)}</span>
       </div>`).join('')
@@ -136,26 +144,26 @@ async function carregarDados() {
   document.getElementById('chart-categoria').innerHTML = Object.entries(porCategoria)
     .sort((a,b)=>b[1]-a[1])
     .map(([cat, n]) => `
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <span class="badge ${BADGE_CATEGORIA[cat]||'badge-cinza'}" style="width:52px;justify-content:center">${esc(cat)}</span>
-        <div class="prog-bar" style="flex:1">
+      <div class="dsh-barra">
+        <span class="badge dsh-rot-cat ${BADGE_CATEGORIA[cat]||'badge-cinza'}">${esc(cat)}</span>
+        <div class="prog-bar">
           <div class="prog-fill" style="width:${Math.round(n/total*100)}%"></div>
         </div>
         <span class="prog-pct">${n}</span>
-      </div>`).join('') || '<div style="color:#9CA3AF;font-size:13px">Sem dados</div>'
+      </div>`).join('') || '<div class="dsh-vazio">Sem dados</div>'
 
   // Gráfico status
   const porStatus = {}
   ucs?.forEach(u => { porStatus[u.status] = (porStatus[u.status]||0)+1 })
   document.getElementById('chart-status').innerHTML = Object.entries(porStatus)
     .map(([s, n]) => `
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <span class="badge ${BADGE_STATUS_UC[s]||'badge-cinza'}" style="min-width:120px;justify-content:center">${esc(t('status_uc.'+s))}</span>
-        <div class="prog-bar" style="flex:1">
+      <div class="dsh-barra">
+        <span class="badge dsh-rot-status ${BADGE_STATUS_UC[s]||'badge-cinza'}">${esc(t('status_uc.'+s))}</span>
+        <div class="prog-bar">
           <div class="prog-fill" style="width:${Math.round(n/total*100)}%"></div>
         </div>
         <span class="prog-pct">${n}</span>
-      </div>`).join('') || '<div style="color:#9CA3AF;font-size:13px">Sem dados</div>'
+      </div>`).join('') || '<div class="dsh-vazio">Sem dados</div>'
 }
 </script>
 </body>
