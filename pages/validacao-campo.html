@@ -2,8 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Validação de Campo</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/validacao-campo.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -18,369 +22,13 @@
 <script src="../js/fotos-privadas.js"></script>
 <script src="../js/mapa-camadas.js"></script>
 <script src="../js/layout.js"></script>
-<style>
-/* ── Tokens de natureza (inline — brigada.css não está no shell principal) */
-:root {
-  --nat-prev : #12A66A;
-  --nat-comb : #EF5B3C;
-  --nat-moni : #3B82C4;
-  --nat-prev-bg : rgba(18,166,106,.12);
-  --nat-comb-bg : rgba(239,91,60,.12);
-  --nat-moni-bg : rgba(59,130,196,.12);
-}
 
-/* ── KPIs ─────────────────────────────────────────── */
-.kpi-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px }
-.kpi-box { flex:1; min-width:130px; background:var(--card-bg,#fff);
-           border:1.5px solid var(--border,#e5e7eb); border-radius:10px;
-           padding:14px 16px; display:flex; flex-direction:column; gap:2px;
-           cursor:pointer; transition:.15s; user-select:none }
-.kpi-box:hover { border-color:var(--verde-c,#52B788); box-shadow:0 2px 8px rgba(0,0,0,.07) }
-.kpi-box.kpi-ativo { border-color:var(--floresta,#0A1A0F);
-                     box-shadow:0 0 0 3px rgba(10,26,15,.1) }
-.kpi-n   { font-size:1.8rem; font-weight:700; line-height:1; color:var(--floresta,#0A1A0F) }
-.kpi-l   { font-size:.78rem; color:var(--text-muted,#6b7280) }
-.kpi-n.alerta { color:#EF5B3C }
-.kpi-n.verde  { color:#12A66A }
-
-/* ── Filtros ──────────────────────────────────────── */
-.filtros-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px }
-.tab-btn { padding:6px 16px; border-radius:999px; border:1.5px solid var(--border,#e5e7eb);
-           background:transparent; font-size:.83rem; cursor:pointer; font-weight:500;
-           color:var(--text-muted,#6b7280); white-space:nowrap; transition:.15s }
-.tab-btn.ativo { background:var(--floresta,#0A1A0F); color:#fff; border-color:var(--floresta,#0A1A0F) }
-.search-wrap { flex:1; min-width:200px; position:relative }
-.search-wrap input { width:100%; padding:7px 12px 7px 34px; border-radius:8px;
-                     border:1.5px solid var(--border,#e5e7eb); font-size:.85rem;
-                     background:var(--input-bg,#fff) }
-.search-wrap svg { position:absolute; left:10px; top:50%; transform:translateY(-50%);
-                   opacity:.45; pointer-events:none }
-
-/* ── Cards de registro ───────────────────────────── */
-#lista-registros { display:grid; gap:12px }
-
-.rc-card { background:var(--card-bg,#fff); border:1px solid var(--border,#e5e7eb);
-           border-radius:12px; padding:16px 18px; cursor:pointer;
-           transition:.15s; display:grid; grid-template-columns:1fr auto;
-           gap:8px; align-items:start }
-.rc-card:hover { border-color:var(--verde-c,#52B788); box-shadow:0 2px 8px rgba(0,0,0,.06) }
-/* Requer correção: destaque rosa/magenta para localizar rápido */
-.rc-card--correcao { border-left:4px solid #db2777; background:#fdf2f8 }
-.rc-card--correcao:hover { border-color:#db2777 }
-
-.rc-top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px }
-.nat-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 10px;
-            border-radius:999px; font-size:.75rem; font-weight:600 }
-.nat-chip.prevencao   { background:var(--nat-prev-bg); color:var(--nat-prev) }
-.nat-chip.combate     { background:var(--nat-comb-bg); color:var(--nat-comb) }
-.nat-chip.monitoramento { background:var(--nat-moni-bg); color:var(--nat-moni) }
-
-.rc-codigo { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-             font-size:.78rem; font-weight:700; letter-spacing:.4px; color:var(--floresta,#0A1A0F);
-             background:rgba(201,168,76,.16); padding:1px 7px; border-radius:6px; margin-bottom:3px }
-.rc-codigo-modal { font-size:.92rem; margin-bottom:10px }
-.rc-titulo { font-size:.92rem; font-weight:600; color:var(--floresta,#0A1A0F) }
-.rc-meta   { font-size:.8rem; color:var(--text-muted,#6b7280); display:flex; gap:12px; flex-wrap:wrap; margin-top:4px }
-.rc-meta span { display:flex; align-items:center; gap:3px }
-
-.rc-badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px }
-.badge-sm  { padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:600 }
-
-/* status validação */
-.badge-aguardando     { background:#fef3c7; color:#92400e }
-.badge-validado       { background:#d1fae5; color:#065f46 }
-.badge-requer_correcao { background:#fce7f3; color:#9d174d }
-.badge-rejeitado      { background:#fee2e2; color:#991b1b }
-
-/* fauna pendente */
-.badge-fauna-pend { background:rgba(59,130,196,.13); color:#1d4ed8 }
-.badge-fauna-ok   { background:rgba(18,166,106,.13); color:#065f46 }
-
-.rc-actions { display:flex; flex-direction:column; gap:6px; align-items:flex-end }
-.btn-ver { padding:6px 14px; border-radius:8px; font-size:.8rem; font-weight:600;
-           background:var(--floresta,#0A1A0F); color:#fff; border:none; cursor:pointer;
-           white-space:nowrap }
-.btn-ver:hover { opacity:.85 }
-
-/* ── Modal ───────────────────────────────────────── */
-#modal-detalhe .modal { max-width:780px; width:95vw }
-
-.modal-natureza-bar { height:4px; border-radius:4px 4px 0 0; margin:-1px -1px 0 -1px }
-.modal-natureza-bar.prevencao   { background:var(--nat-prev) }
-.modal-natureza-bar.combate     { background:var(--nat-comb) }
-.modal-natureza-bar.monitoramento { background:var(--nat-moni) }
-
-.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 24px;
-               margin-bottom:16px }
-@media(max-width:520px){ .detail-grid{ grid-template-columns:1fr } }
-
-.detail-field label { font-size:.73rem; color:var(--text-muted,#6b7280);
-                      font-weight:600; text-transform:uppercase; letter-spacing:.04em }
-.detail-field p     { margin:2px 0 0; font-size:.88rem; color:var(--floresta,#0A1A0F) }
-
-/* Fotos */
-.fotos-grid { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px }
-.foto-thumb-val { width:90px; height:68px; object-fit:cover; border-radius:7px;
-                  cursor:pointer; border:1.5px solid var(--border,#e5e7eb) }
-.foto-thumb-val:hover { border-color:var(--verde-c,#52B788) }
-
-/* ── Participantes (educação ambiental) ──────────────────────── */
-.part-table { width:100%; border-collapse:collapse; font-size:.83rem; margin-bottom:16px }
-.part-table th, .part-table td { text-align:left; padding:7px 10px;
-                                 border-bottom:1px solid var(--border,#e5e7eb) }
-.part-table th { font-weight:600; color:var(--muted,#6b7280); font-size:.74rem;
-                 text-transform:uppercase; letter-spacing:.3px }
-.part-table tbody tr:last-child td { border-bottom:none }
-
-/* ── Fauna cards ─────────────────────────────────────────────── */
-.fauna-card { border:1px solid var(--border,#e5e7eb); border-radius:10px;
-              margin-bottom:8px; overflow:hidden }
-.fauna-card:last-child { margin-bottom:0 }
-
-.fauna-card-head { display:grid; grid-template-columns:auto 1fr auto;
-                   gap:10px; align-items:center; padding:10px 14px;
-                   cursor:pointer; user-select:none; background:var(--card-bg,#fff);
-                   transition:.12s }
-.fauna-card-head:hover { background:var(--bg-light,#f9fafb) }
-.fauna-card-head.expandido { background:var(--bg-light,#f9fafb);
-                              border-bottom:1px solid var(--border,#e5e7eb) }
-
-.fauna-icon-val { font-size:1.4rem; line-height:1 }
-.fauna-det strong { font-size:.87rem; display:block }
-.fauna-det span   { font-size:.78rem; color:var(--text-muted,#6b7280) }
-
-.fauna-head-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px }
-.fauna-chevron { font-size:.75rem; color:var(--text-muted,#6b7280); transition:.2s }
-.fauna-card-head.expandido .fauna-chevron { transform:rotate(180deg) }
-
-.badge-conf   { background:#d1fae5; color:#065f46; padding:2px 9px;
-                border-radius:999px; font-size:.72rem; font-weight:600 }
-.badge-pend   { background:#fef3c7; color:#92400e; padding:2px 9px;
-                border-radius:999px; font-size:.72rem; font-weight:600 }
-
-/* corpo expandido */
-.fauna-card-body { display:none; padding:14px; background:var(--bg-light,#f9fafb) }
-.fauna-card-body.aberto { display:block }
-
-/* fotos da fauna */
-.fauna-fotos-grid { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px }
-.fauna-foto-thumb { width:82px; height:62px; object-fit:cover; border-radius:7px;
-                    cursor:pointer; border:1.5px solid var(--border,#e5e7eb) }
-.fauna-foto-thumb:hover { border-color:var(--verde-c,#52B788) }
-
-/* formulário de edição inline */
-.fauna-edit-form { background:#fff; border:1px solid var(--border,#e5e7eb);
-                   border-radius:8px; padding:12px 14px; margin-top:8px; display:none }
-.fauna-edit-form.aberto { display:block }
-.fauna-edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; margin-bottom:10px }
-@media(max-width:480px){ .fauna-edit-grid{ grid-template-columns:1fr } }
-.fauna-edit-grid label { font-size:.72rem; font-weight:600; color:var(--text-muted,#6b7280);
-                          text-transform:uppercase; letter-spacing:.04em; display:block; margin-bottom:2px }
-.fauna-edit-grid select,
-.fauna-edit-grid input,
-.fauna-edit-form  textarea { width:100%; padding:5px 9px; border-radius:7px;
-                              border:1.5px solid var(--border,#e5e7eb); font-size:.84rem;
-                              background:var(--input-bg,#fff) }
-.fauna-edit-form textarea { resize:vertical; min-height:52px }
-/* Autocomplete de espécies no campo "Nome científico" */
-.fauna-ac-lista { list-style:none; margin:2px 0 0; padding:0; position:absolute; z-index:50;
-                  width:100%; max-height:190px; overflow-y:auto; background:#fff;
-                  border:1.5px solid var(--border,#e5e7eb); border-radius:9px;
-                  box-shadow:0 4px 16px rgba(0,0,0,.12) }
-.fauna-ac-lista li { padding:7px 11px; cursor:pointer; font-size:.82rem;
-                     border-bottom:1px solid #f3f4f6 }
-.fauna-ac-lista li:last-child { border-bottom:none }
-.fauna-ac-lista li:hover { background:var(--prim-bg,#f0f9f4) }
-.fauna-ac-lista .fauna-ac-pop { color:#6b7280; font-style:italic; font-size:.76rem }
-.fauna-edit-actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap }
-.btn-fauna-salvar { background:#12A66A; color:#fff; padding:6px 16px; border-radius:8px;
-                    font-size:.82rem; font-weight:600; border:none; cursor:pointer }
-.btn-fauna-salvar:hover { opacity:.88 }
-.btn-fauna-cancelar { background:var(--border,#e5e7eb); color:#111; padding:6px 14px;
-                      border-radius:8px; font-size:.82rem; font-weight:600; border:none; cursor:pointer }
-
-/* Historico */
-.hist-timeline { display:flex; flex-direction:column; gap:0 }
-.hist-item { display:flex; gap:10px; padding:8px 0;
-             border-left:2px solid var(--border,#e5e7eb); padding-left:14px;
-             position:relative }
-.hist-item::before { content:''; position:absolute; left:-5px; top:14px;
-                     width:8px; height:8px; border-radius:50%;
-                     background:var(--verde-c,#52B788); border:2px solid #fff }
-.hist-data  { font-size:.74rem; color:var(--text-muted,#6b7280); white-space:nowrap }
-.hist-body  { flex:1 }
-.hist-body strong { font-size:.83rem; display:block }
-.hist-body span   { font-size:.78rem; color:var(--text-muted,#6b7280) }
-
-/* Ações do modal */
-.modal-acoes { display:flex; gap:8px; flex-wrap:wrap; padding-top:12px;
-               border-top:1px solid var(--border,#e5e7eb); margin-top:4px }
-.btn-validar    { background:#12A66A; color:#fff }
-.btn-correcao   { background:#f59e0b; color:#fff }
-.btn-rejeitar   { background:#EF5B3C; color:#fff }
-.btn-promover   { background:#3B82C4; color:#fff }
-.btn-acao { padding:8px 16px; border-radius:8px; font-size:.84rem; font-weight:600;
-            border:none; cursor:pointer }
-.btn-acao:hover { opacity:.88 }
-
-/* Motivo input (inline) */
-.motivo-wrap { margin:10px 0; display:none }
-.motivo-wrap.visivel { display:block }
-.motivo-wrap textarea { width:100%; padding:8px 10px; border-radius:8px;
-                        border:1.5px solid var(--border,#e5e7eb);
-                        font-size:.85rem; resize:vertical; min-height:60px }
-.veredito-row { display:flex; gap:8px; margin-bottom:6px }
-.veredito-btn { padding:4px 12px; border-radius:999px; font-size:.78rem; font-weight:600;
-                border:1.5px solid var(--border,#e5e7eb); background:transparent;
-                cursor:pointer; transition:.12s }
-.veredito-btn.sel { background:var(--floresta,#0A1A0F); color:#fff; border-color:var(--floresta,#0A1A0F) }
-
-/* Confirmar espécie modal inline */
-.confirmar-esp-wrap { background:var(--bg-light,#f9fafb); border-radius:8px;
-                      padding:10px 12px; margin-top:6px; display:none }
-.confirmar-esp-wrap.visivel { display:block }
-.confirmar-esp-wrap input { width:100%; padding:6px 10px; border-radius:7px;
-                            border:1.5px solid var(--border,#e5e7eb); font-size:.84rem }
-
-/* GPS link */
-.gps-link { font-size:.8rem; color:var(--verde-c,#52B788); text-decoration:none }
-.gps-link:hover { text-decoration:underline }
-
-/* Foto lightbox */
-#lightbox { position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:9999;
-            display:flex; align-items:center; justify-content:center; cursor:zoom-out }
-#lightbox img { max-width:92vw; max-height:92vh; border-radius:6px; object-fit:contain }
-#lightbox.oculto { display:none }
-
-/* ── Mapa de validação ── */
-.val-map-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
-.val-map-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
-.val-map-chk { font-size:.78rem; display:flex; align-items:center; gap:5px; cursor:pointer }
-.val-map-sel { font-size:.78rem; padding:4px 6px; border:1px solid var(--border,#e5e7eb); border-radius:6px; background:#fff }
-.val-mapa { width:100%; height:320px; border-radius:10px; border:1px solid var(--border,#e5e7eb); overflow:hidden; background:#eaf0ea }
-/* Blindagem: garante que nenhuma regra global de imagem encolha os tiles do Leaflet */
-.val-mapa .leaflet-tile,
-.val-mapa img.leaflet-image-layer,
-.val-mapa .leaflet-marker-icon { max-width:none !important; max-height:none !important }
-.val-map-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:8px }
-.val-evidencia { font-size:.8rem; font-weight:600; padding:4px 10px; border-radius:20px; background:#f3f4f6; color:#374151 }
-.val-evidencia.tem-fogo { background:#fee2e2; color:#991b1b }
-.val-evidencia.sem-fogo { background:#dcfce7; color:#166534 }
-.val-map-acoes { display:flex; gap:8px }
-.val-btn-edit { font-size:.78rem; font-weight:600; padding:6px 12px; border-radius:8px; cursor:pointer;
-                border:1px solid var(--verde-c,#52B788); background:#fff; color:#166534 }
-.val-btn-edit:hover { background:#f0fdf4 }
-.val-btn-edit svg { width:15px; height:15px; vertical-align:-.15em }
-.val-area-info { font-size:.8rem; color:#374151; margin:8px 0 0; min-height:1em }
-/* Tela cheia: a seção do mapa ocupa toda a viewport, com camadas/edição */
-#modal-mapa-sec.val-map-fs {
-  position:fixed; inset:0; z-index:5000; margin:0; padding:12px 14px;
-  background:var(--t1,#F4EFE6); display:flex; flex-direction:column; gap:8px; overflow:auto
-}
-#modal-mapa-sec.val-map-fs .val-map-head { flex:0 0 auto; margin:0 }
-#modal-mapa-sec.val-map-fs .val-mapa { flex:1 1 auto; height:auto; min-height:0 }
-#modal-mapa-sec.val-map-fs .val-map-foot,
-#modal-mapa-sec.val-map-fs .val-area-info { flex:0 0 auto }
-.val-area-info b { color:#166534 }
-
-/* ── Incêndio Evitado ──────────────────────────────── */
-.aie-banner { display:flex; align-items:center; justify-content:space-between; margin:16px 0 6px }
-.aie-banner .form-label { margin:0 }
-.aie-total-pill {
-  display:inline-flex; align-items:center; gap:6px;
-  background:rgba(124,58,237,.10); color:#5b21b6;
-  border:1.5px solid rgba(124,58,237,.28); border-radius:999px;
-  padding:4px 14px; font-size:.82rem; font-weight:700; white-space:nowrap
-}
-.aie-total-pill b { font-size:1.05rem }
-.aie-hint { font-size:.78rem; color:var(--text-muted,#6b7280); margin:0 0 10px }
-.aie-lista { display:grid; gap:8px; margin-bottom:10px }
-.aie-item {
-  display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
-  background:#f9f7ff; border:1px solid rgba(124,58,237,.2); border-radius:9px; padding:10px 12px
-}
-.aie-item-ha {
-  display:inline-block; background:rgba(124,58,237,.15); color:#5b21b6;
-  border-radius:6px; padding:2px 9px; font-size:.83rem; font-weight:700; margin-bottom:4px
-}
-.aie-item-desc { font-size:.82rem; color:#374151 }
-.aie-item-acoes { display:flex; flex-direction:column; gap:4px; flex-shrink:0 }
-.aie-item-acoes button {
-  padding:3px 10px; border-radius:6px; border:1.5px solid; font-size:.74rem;
-  font-weight:600; cursor:pointer; background:transparent; white-space:nowrap
-}
-.aie-item-acoes .btn-ed  { border-color:rgba(124,58,237,.4); color:#5b21b6 }
-.aie-item-acoes .btn-ed:hover  { background:rgba(124,58,237,.08) }
-.aie-item-acoes .btn-del { border-color:rgba(239,68,68,.35); color:#dc2626 }
-.aie-item-acoes .btn-del:hover { background:rgba(239,68,68,.07) }
-.aie-form-novo {
-  background:#f9f7ff; border:1.5px dashed rgba(124,58,237,.35);
-  border-radius:9px; padding:12px; margin-bottom:10px
-}
-.aie-form-titulo { font-size:.82rem; font-weight:700; color:#5b21b6; margin:0 0 8px }
-.aie-form-novo textarea {
-  width:100%; min-height:52px; resize:vertical; box-sizing:border-box;
-  border:1.5px solid rgba(124,58,237,.25); border-radius:7px;
-  padding:7px 10px; font-size:.83rem; font-family:inherit; margin-bottom:8px
-}
-.aie-preview-area { font-size:.82rem; color:#374151; margin:0 0 8px; min-height:1.2em }
-.aie-preview-area b { color:#5b21b6; font-size:.95rem }
-.aie-form-acoes { display:flex; gap:8px }
-.btn-aie-salvar {
-  flex:1; padding:7px 16px; border-radius:8px;
-  background:#5b21b6; color:#fff; border:none; font-size:.83rem; font-weight:600; cursor:pointer
-}
-.btn-aie-salvar:hover { background:#4c1d95 }
-.btn-aie-cancel {
-  padding:7px 14px; border-radius:8px; background:transparent; color:#6b7280;
-  border:1.5px solid var(--border,#e5e7eb); font-size:.83rem; cursor:pointer
-}
-.aie-btn-add {
-  width:100%; padding:8px; border-radius:8px;
-  border:1.5px dashed rgba(124,58,237,.4); background:transparent;
-  color:#5b21b6; font-size:.83rem; font-weight:600; cursor:pointer; transition:.15s
-}
-.aie-btn-add:hover { background:rgba(124,58,237,.06) }
-.aie-btn-sugerir {
-  width:100%; padding:9px; border-radius:8px; border:none;
-  display:inline-flex; align-items:center; justify-content:center; gap:7px;
-  background:#5b21b6; color:#fff; font-size:.85rem; font-weight:700;
-  cursor:pointer; transition:.15s
-}
-.aie-btn-sugerir:hover { background:#4c1d95 }
-.aie-btn-sugerir:disabled { opacity:.6; cursor:progress }
-.aie-btn-sugerir .aie-ic svg { width:17px; height:17px; vertical-align:middle }
-.aie-memoria {
-  font-size:.75rem; color:#5b21b6; background:rgba(124,58,237,.07);
-  border-radius:7px; padding:7px 10px; margin:0 0 8px; line-height:1.45
-}
-.aie-item-metodo {
-  display:inline-block; font-size:.66rem; font-weight:700; text-transform:uppercase;
-  letter-spacing:.03em; border-radius:5px; padding:1px 6px; margin-left:6px; vertical-align:middle
-}
-.aie-item-metodo.m-sugerido        { background:#ede9fe; color:#5b21b6 }
-.aie-item-metodo.m-sugerido_ajustado{ background:#e0f2fe; color:#075985 }
-.aie-fauna {
-  margin-top:14px; border:1px solid rgba(16,166,106,.25);
-  border-radius:10px; padding:12px 14px; background:#f6fdf9
-}
-.aie-fauna h4 { margin:0 0 8px; font-size:.85rem; color:#166534; font-weight:700 }
-.aie-fauna-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px }
-.aie-fauna-chip {
-  background:#fff; border:1px solid rgba(16,166,106,.3); border-radius:8px;
-  padding:5px 10px; font-size:.78rem; color:#374151
-}
-.aie-fauna-chip b { color:#166534 }
-.aie-fauna-est { font-size:.78rem; color:#374151; margin:6px 0 0; line-height:1.5 }
-.aie-fauna-est b { color:#166534 }
-.aie-fauna-fonte { font-size:.7rem; color:var(--text-muted,#6b7280); margin:6px 0 0; font-style:italic }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- ── Modal de detalhe/validação ──────────────────────────── -->
-<div class="modal-overlay" id="modal-detalhe" style="display:none">
+<div class="modal-overlay" id="modal-detalhe" data-pilha="propria" style="display:none">
   <div class="modal" style="max-width:780px;padding-bottom:0">
     <div class="modal-natureza-bar" id="modal-nat-bar"></div>
     <div class="modal-header">
@@ -454,13 +102,13 @@
 
       <!-- Fotos -->
       <div id="modal-fotos-sec" hidden>
-        <p class="form-label" style="margin-bottom:6px">📷 Fotos</p>
+        <p class="form-label vc-sec"><span data-icon="camera"></span> Fotos</p>
         <div class="fotos-grid" id="modal-fotos-grid"></div>
       </div>
 
       <!-- Fauna -->
       <div id="modal-fauna-sec" hidden>
-        <p class="form-label" style="margin-bottom:6px">🐾 Fauna Registrada</p>
+        <p class="form-label vc-sec"><span data-icon="paw"></span> Fauna Registrada</p>
         <div id="modal-fauna-lista"></div>
       </div>
 
@@ -478,7 +126,7 @@
 
       <!-- Histórico -->
       <div id="modal-hist-sec" hidden>
-        <p class="form-label" style="margin:14px 0 6px">📋 Histórico</p>
+        <p class="form-label vc-sec vc-sec-sep"><span data-icon="clipboard"></span> Histórico</p>
         <div class="hist-timeline" id="modal-hist"></div>
       </div>
 
@@ -498,7 +146,7 @@
         <textarea id="motivo-txt" placeholder="Motivo / observação (obrigatório para correção/rejeição)"></textarea>
         <div style="display:flex;gap:8px;margin-top:8px">
           <button class="btn-acao" id="btn-confirmar-acao" style="flex:1">Confirmar</button>
-          <button class="btn-acao" onclick="cancelarAcao()" style="background:var(--border,#e5e7eb);color:#111">Cancelar</button>
+          <button class="btn-acao" onclick="cancelarAcao()" style="background:var(--border,var(--cinza-200));color:var(--cinza-900)">Cancelar</button>
         </div>
       </div>
 
@@ -514,7 +162,7 @@
         </select>
         <div style="display:flex;gap:8px">
           <button class="btn-acao btn-promover" id="btn-confirmar-promover" style="flex:1">Criar Ocorrência</button>
-          <button class="btn-acao" onclick="cancelarAcao()" style="background:var(--border,#e5e7eb);color:#111">Cancelar</button>
+          <button class="btn-acao" onclick="cancelarAcao()" style="background:var(--border,var(--cinza-200));color:var(--cinza-900)">Cancelar</button>
         </div>
       </div>
 
@@ -542,9 +190,9 @@ let _acaoPendente = null  // 'validar'|'correcao'|'rejeitar'|'promover'
 
 // ── Cores / labels de referência ─────────────────────────────
 const NAT = {
-  prevencao:    { cor:'#12A66A', label:'Prevenção',    emoji:'🛡' },
-  combate:      { cor:'#EF5B3C', label:'Combate',      emoji:'🔥' },
-  monitoramento:{ cor:'#3B82C4', label:'Monitoramento', emoji:'🔭' },
+  prevencao:    { cor:'#12A66A', label:'Prevenção',    ic:'shield' },
+  combate:      { cor:'#EF5B3C', label:'Combate',      ic:'flame' },
+  monitoramento:{ cor:'#3B82C4', label:'Monitoramento', ic:'binoculo' },
 }
 const ATIV = {
   fogo:'Combate a fogo', educacao_ambiental:'Educação ambiental',
@@ -557,8 +205,9 @@ const STATUS_VALID = {
   requer_correcao:'Requer correção', rejeitado:'Rejeitado',
 }
 const FAUNA_ICONE = {
-  mamifero:'🦌', ave:'🦜', reptil:'🦎', anfibio:'🐸',
-  peixe:'🐟', invertebrado:'🦋', nao_sei:'❓',
+  // ícone único (sem emoji na mesa); a classe aparece escrita ao lado
+  mamifero:'paw', ave:'paw', reptil:'paw', anfibio:'paw',
+  peixe:'paw', invertebrado:'paw', nao_sei:'help',
 }
 const CONDICAO = {
   integro:'Íntegro', ferido:'Ferido', debilitado:'Debilitado',
@@ -633,10 +282,10 @@ const HIST_ACAO_LAB = {
 
   <!-- KPIs -->
   <div class="kpi-row" id="kpi-row">
-    <div class="kpi-box" data-kpi="aguardando"><span class="kpi-n alerta" id="kpi-aguardando">—</span><span class="kpi-l">Aguardando</span></div>
-    <div class="kpi-box" data-kpi="correcao"><span class="kpi-n alerta" id="kpi-correcao">—</span><span class="kpi-l">Requer correção</span></div>
+    <div class="kpi-box" data-kpi="aguardando"><span class="kpi-n" id="kpi-aguardando">—</span><span class="kpi-l">Aguardando</span></div>
+    <div class="kpi-box" data-kpi="correcao"><span class="kpi-n" id="kpi-correcao">—</span><span class="kpi-l">Requer correção</span></div>
     <div class="kpi-box" data-kpi="fauna_pend"><span class="kpi-n" id="kpi-fauna-pend">—</span><span class="kpi-l">Com fauna pendente</span></div>
-    <div class="kpi-box" data-kpi="validado_hoje"><span class="kpi-n verde" id="kpi-validado">—</span><span class="kpi-l">Validados hoje</span></div>
+    <div class="kpi-box" data-kpi="validado_hoje"><span class="kpi-n" id="kpi-validado">—</span><span class="kpi-l">Validados hoje</span></div>
   </div>
 
   <!-- Filtros -->
@@ -705,7 +354,7 @@ async function carregarDados() {
     .order('criado_em', { ascending: false })
     .limit(400)
 
-  if (error) { toast('Erro ao carregar registros: ' + error.message, 'erro'); return }
+  if (error) { toast('Erro ao carregar registros: ' + error.message, 'error'); return }
   _registros = data || []
   renderKpis()
   renderLista()
@@ -721,6 +370,9 @@ function renderKpis() {
   document.getElementById('kpi-correcao').textContent    = cor
   document.getElementById('kpi-fauna-pend').textContent  = fp
   document.getElementById('kpi-validado').textContent    = vhj
+  // Número na cor do texto; ganha cor só quando pede atenção (há pendência)
+  document.getElementById('kpi-aguardando').classList.toggle('alerta', ag > 0)
+  document.getElementById('kpi-correcao').classList.toggle('alerta', cor > 0)
 }
 
 function filtrados() {
@@ -754,46 +406,46 @@ function renderLista() {
 
   if (!rows.length) {
     lista.innerHTML = `<div style="text-align:center;padding:3rem;opacity:.5">
-      <div style="font-size:2rem">📭</div>
+      <div class="vc-vazio-ic">${bico('clipboard')}</div>
       <p style="margin-top:8px">Nenhum registro neste filtro</p>
     </div>`
     return
   }
 
   lista.innerHTML = rows.map(r => {
-    const nat  = NAT[r.natureza] || { cor:'#888', label:r.natureza, emoji:'📋' }
+    const nat  = NAT[r.natureza] || { cor:'#888', label:r.natureza, ic:'' }
     const ativ = ATIV[r.atividade] || r.atividade || '—'
     const dt   = r.data_hora_evento
       ? new Date(r.data_hora_evento).toLocaleString('pt-BR', { timeZone:'America/Rio_Branco', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
       : '—'
     const faunaBadge = r.n_fauna > 0
       ? (r.n_fauna_pendente > 0
-          ? `<span class="badge-sm badge-fauna-pend">🐾 ${r.n_fauna_pendente} fauna pendente</span>`
-          : `<span class="badge-sm badge-fauna-ok">🐾 ${r.n_fauna} fauna confirmada</span>`)
+          ? `<span class="badge-sm badge-fauna-pend">${bico('paw')} ${r.n_fauna_pendente} fauna pendente</span>`
+          : `<span class="badge-sm badge-fauna-ok">${bico('paw')} ${r.n_fauna} fauna confirmada</span>`)
       : ''
     const fotoBadge = (r.fotos_urls?.length > 0)
-      ? `<span class="badge-sm" style="background:#f3f4f6;color:#374151">📷 ${r.fotos_urls.length}</span>`
+      ? `<span class="badge-sm" style="background:var(--cinza-100);color:var(--cinza-700)">${bico('camera')} ${r.fotos_urls.length}</span>`
       : ''
 
     return `
     <div class="rc-card${r.status_validacao === 'requer_correcao' ? ' rc-card--correcao' : ''}" data-id="${r.id}" onclick="abrirDetalhe('${r.id}')">
       <div>
         <div class="rc-top">
-          <span class="nat-chip ${r.natureza}">${nat.emoji} ${nat.label}</span>
+          <span class="nat-chip ${r.natureza}">${nat.ic ? bico(nat.ic) : ''} ${nat.label}</span>
           <span class="badge-sm badge-${r.status_validacao}">${STATUS_VALID[r.status_validacao] || r.status_validacao}</span>
           ${r.n_fauna_pendente > 0
-            ? `<span class="badge-sm badge-fauna-pend">🐾 ${r.n_fauna_pendente} fauna pendente</span>`
+            ? `<span class="badge-sm badge-fauna-pend">${bico('paw')} ${r.n_fauna_pendente} fauna pendente</span>`
             : r.n_fauna > 0
-              ? `<span class="badge-sm badge-fauna-ok">🐾 ${r.n_fauna} fauna validada</span>`
+              ? `<span class="badge-sm badge-fauna-ok">${bico('paw')} ${r.n_fauna} fauna validada</span>`
               : ''}
         </div>
         ${r.codigo_ocorrencia ? `<div class="rc-codigo">${esc(r.codigo_ocorrencia)}</div>` : ''}
         <div class="rc-titulo">${esc(ativ)} · ${esc(r.brigada_nome || '—')}</div>
         <div class="rc-meta">
-          <span>👤 ${esc(r.brigadista_nome || '—')}</span>
-          ${r.uc_nome ? `<span>🌳 ${esc(r.uc_nome)}</span>` : ''}
-          <span>🕐 ${dt}</span>
-          ${r.lat ? `<span>📍 GPS</span>` : ''}
+          <span>${bico('user')} ${esc(r.brigadista_nome || '—')}</span>
+          ${r.uc_nome ? `<span>${bico('tree')} ${esc(r.uc_nome)}</span>` : ''}
+          <span>${bico('clock')} ${dt}</span>
+          ${r.lat ? `<span>${bico('pin')} GPS</span>` : ''}
         </div>
         <div class="rc-badges">${faunaBadge}${fotoBadge}</div>
       </div>
@@ -814,14 +466,14 @@ async function abrirDetalhe(id) {
   const r = _registros.find(x => x.id === id)
   if (!r) return
 
-  const nat = NAT[r.natureza] || { cor:'#888', label:r.natureza, emoji:'📋' }
+  const nat = NAT[r.natureza] || { cor:'#888', label:r.natureza, ic:'' }
 
   // Barra colorida
   const bar = document.getElementById('modal-nat-bar')
   bar.className = 'modal-natureza-bar ' + (r.natureza || '')
 
   document.getElementById('modal-titulo-det').textContent =
-    `${nat.emoji} ${nat.label} — ${ATIV[r.atividade] || r.atividade || ''}`
+    `${nat.label} — ${ATIV[r.atividade] || r.atividade || ''}`
 
   // Cabeçalho
   const dt = r.data_hora_evento
@@ -833,12 +485,12 @@ async function abrirDetalhe(id) {
     ${r.codigo_ocorrencia ? `<div class="rc-codigo rc-codigo-modal">${esc(r.codigo_ocorrencia)}</div>` : ''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
       <span class="badge-sm badge-${r.status_validacao}">${STATUS_VALID[r.status_validacao] || r.status_validacao}</span>
-      ${r.n_fauna_pendente > 0 ? '<span class="badge-sm badge-fauna-pend">🐾 Fauna pendente DEBIO</span>' : ''}
-      ${r.alerta_cigma ? '<span class="badge-sm" style="background:#fef3c7;color:#92400e">⚡ Alerta CIGMA</span>' : ''}
-      ${r.integrada_cbmac ? '<span class="badge-sm" style="background:#dbeafe;color:#1e40af">Apoio CBMAC</span>' : ''}
-      ${r.ocorrencia_id ? '<span class="badge-sm badge-validado">✓ Ocorrência criada</span>' : ''}
+      ${r.n_fauna_pendente > 0 ? '<span class="badge-sm badge-fauna-pend">' + bico('paw') + ' Fauna pendente DEBIO</span>' : ''}
+      ${r.alerta_cigma ? '<span class="badge-sm" style="background:var(--aviso-bg);color:var(--aviso)">Alerta CIGMA</span>' : ''}
+      ${r.integrada_cbmac ? '<span class="badge-sm" style="background:var(--azul-bg);color:var(--info)">Apoio CBMAC</span>' : ''}
+      ${r.ocorrencia_id ? '<span class="badge-sm badge-validado">' + bico('check') + ' Ocorrência criada</span>' : ''}
     </div>
-    ${r.motivo_rejeicao ? `<div style="background:#fee2e2;border-radius:7px;padding:8px 12px;margin-bottom:12px;font-size:.83rem"><strong>Motivo:</strong> ${esc(r.motivo_rejeicao)}</div>` : ''}`
+    ${r.motivo_rejeicao ? `<div class="vc-motivo"><strong>Motivo:</strong> ${esc(r.motivo_rejeicao)}</div>` : ''}`
 
   // Detail grid
   const gpsHtml = r.lat
@@ -1023,12 +675,12 @@ async function carregarFaunaModal(rcId) {
   const podeConfirmar = ['biologo','gestor','super_admin'].includes(_usuario.perfil)
 
   lista.innerHTML = data.map(f => {
-    const icon  = FAUNA_ICONE[f.classe] || '🐾'
+    const icon  = bico(FAUNA_ICONE[f.classe] || 'paw')
     const nome  = f.especie?.nome_cientifico || f.nome_cientifico || f.nome_popular || 'Não identificado'
     const cond  = CONDICAO[f.condicao] || f.condicao
     const tipo  = TIPO_EV[f.tipo_evento] || f.tipo_evento
     const dest  = f.destinacao ? (DESTIN[f.destinacao] || f.destinacao) : ''
-    const ameac = (f.ameacada || f.especie?.ameacada) ? '<span style="color:#ef4444;font-size:.72rem;font-weight:600">● Ameaçada</span>' : ''
+    const ameac = (f.ameacada || f.especie?.ameacada) ? '<span style="color:var(--erro);font-size:.72rem;font-weight:600">● Ameaçada</span>' : ''
 
     const fotosHtml = (f.fotos_urls?.length)
       ? `<div class="fauna-fotos-grid">
@@ -1133,12 +785,12 @@ async function carregarFaunaModal(rcId) {
             <label for="fedit-ameacada-${f.id}" style="text-transform:none;letter-spacing:0;font-size:.84rem;font-weight:500;color:inherit;margin:0">Espécie ameaçada de extinção</label>
           </div>
         </div>
-        <label style="font-size:.72rem;font-weight:600;color:var(--text-muted,#6b7280);text-transform:uppercase;letter-spacing:.04em">Observações</label>
+        <label style="font-size:.72rem;font-weight:600;color:var(--text-muted,var(--cinza-500));text-transform:uppercase;letter-spacing:.04em">Observações</label>
         <textarea id="fedit-obs-${f.id}" style="margin-top:4px">${esc(f.observacoes || '')}</textarea>
         <div class="fauna-edit-actions">
           <button class="btn-fauna-salvar" onclick="salvarCorrecaoFauna('${f.id}')">Salvar correção</button>
           ${podeConfirmar && !f.identificacao_confirmada
-            ? `<button class="btn-fauna-salvar" style="background:#3B82C4"
+            ? `<button class="btn-fauna-salvar" style="background:var(--info)"
                        onclick="salvarCorrecaoFauna('${f.id}', true)">Salvar e confirmar identificação</button>`
             : ''}
           <button class="btn-fauna-cancelar" onclick="toggleFaunaEdit('${f.id}',event)">Cancelar</button>
@@ -1156,15 +808,15 @@ async function carregarFaunaModal(rcId) {
         </div>
         <div class="fauna-head-right">
           ${f.identificacao_confirmada
-            ? `<span class="badge-conf">✓ Confirmado</span>`
+            ? `<span class="badge-conf">${bico('check')} Confirmado</span>`
             : `<span class="badge-pend">Pendente</span>`}
-          ${f.fotos_urls?.length ? `<span style="font-size:.72rem;color:var(--text-muted,#6b7280)">${f.fotos_urls.length} foto${f.fotos_urls.length>1?'s':''}</span>` : ''}
+          ${f.fotos_urls?.length ? `<span style="font-size:.72rem;color:var(--text-muted,var(--cinza-500))">${f.fotos_urls.length} foto${f.fotos_urls.length>1?'s':''}</span>` : ''}
           <span class="fauna-chevron">▼</span>
         </div>
       </div>
       <div class="fauna-card-body" id="fauna-body-${f.id}">
         ${fotosHtml}
-        ${f.observacoes ? `<p style="font-size:.82rem;font-style:italic;color:var(--text-muted,#6b7280);margin-bottom:10px">${esc(f.observacoes)}</p>` : ''}
+        ${f.observacoes ? `<p style="font-size:.82rem;font-style:italic;color:var(--text-muted,var(--cinza-500));margin-bottom:10px">${esc(f.observacoes)}</p>` : ''}
         ${editFormHtml}
       </div>
     </div>`
@@ -1276,9 +928,9 @@ async function salvarCorrecaoFauna(rfId, confirmar = false) {
   }
 
   const { error } = await db.from('registro_fauna').update(payload).eq('id', rfId)
-  if (error) { toast('Erro ao salvar: ' + error.message, 'erro'); return }
+  if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return }
 
-  toast(confirmar ? 'Correção salva e identificação confirmada' : 'Correção salva', 'ok')
+  toast(confirmar ? 'Correção salva e identificação confirmada' : 'Correção salva', 'success')
   await carregarFaunaModal(_detalheId)
   const idx = _registros.findIndex(r => r.id === _detalheId)
   if (idx >= 0) {
@@ -1300,19 +952,19 @@ function renderAcoes(r) {
   let html = ''
 
   if (r.status_validacao !== 'validado') {
-    html += `<button class="btn-acao btn-validar" onclick="iniciarAcao('validar')">✓ Validar</button>`
+    html += `<button class="btn-acao btn-validar" onclick="iniciarAcao('validar')">${bico('check')} Validar</button>`
   }
   if (r.status_validacao !== 'requer_correcao') {
     html += `<button class="btn-acao btn-correcao" onclick="iniciarAcao('correcao')">↩ Requer correção</button>`
   }
   if (podeRejeitar && r.status_validacao !== 'rejeitado') {
-    html += `<button class="btn-acao btn-rejeitar" onclick="iniciarAcao('rejeitar')">✕ Rejeitar</button>`
+    html += `<button class="btn-acao btn-rejeitar" onclick="iniciarAcao('rejeitar')">${bico('x')} Rejeitar</button>`
   }
   if (podePromover && !jaOcorrencia && r.status_validacao === 'validado') {
-    html += `<button class="btn-acao btn-promover" onclick="iniciarAcao('promover')">🔔 Criar Ocorrência</button>`
+    html += `<button class="btn-acao btn-promover" onclick="iniciarAcao('promover')">${bico('bell')} Criar Ocorrência</button>`
   }
   if (jaOcorrencia) {
-    html += `<a class="btn-acao btn-promover" href="ocorrencias.html" style="text-decoration:none">🔗 Ver Ocorrência</a>`
+    html += `<a class="btn-acao btn-promover" href="ocorrencias.html" style="text-decoration:none">${bico('share')} Ver Ocorrência</a>`
   }
 
   cont.innerHTML = html || '<span style="opacity:.5;font-size:.84rem">Nenhuma ação disponível</span>'
@@ -1375,7 +1027,7 @@ async function executarAcao() {
 
   if (!novoStatus) return
   if (['correcao','rejeitar'].includes(_acaoPendente) && !motivo) {
-    toast('Informe o motivo', 'warn'); return
+    toast('Informe o motivo', 'warning'); return
   }
 
   // Polígono editado pelo técnico no mapa (satélite) → vira a geometria validada
@@ -1389,16 +1041,16 @@ async function executarAcao() {
     p_geom:     pGeom,
   })
 
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
 
-  toast(STATUS_VALID[novoStatus] + ' com sucesso', 'ok')
+  toast(STATUS_VALID[novoStatus] + ' com sucesso', 'success')
   fecharDetalhe()
   await carregarDados()
 }
 
 async function confirmarPromover() {
   const titulo = document.getElementById('promover-titulo').value.trim()
-  if (!titulo) { toast('Informe o título da ocorrência', 'warn'); return }
+  if (!titulo) { toast('Informe o título da ocorrência', 'warning'); return }
   const sev = document.getElementById('promover-sev').value
 
   const { error } = await db.rpc('promover_registro_a_ocorrencia', {
@@ -1407,8 +1059,8 @@ async function confirmarPromover() {
     p_severidade: sev,
   })
 
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast('Ocorrência criada com sucesso', 'ok')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast('Ocorrência criada com sucesso', 'success')
   fecharDetalhe()
   await carregarDados()
 }
@@ -1656,7 +1308,7 @@ document.getElementById('val-btn-desfazer').addEventListener('click', _valDesfaz
 // migration 210) e assina na hora de exibir em tamanho cheio.
 async function abrirLightbox(url) {
   const assinada = await fotoUrlAssinada(url)
-  if (!assinada) { toast('Não foi possível carregar a foto', 'erro'); return }
+  if (!assinada) { toast('Não foi possível carregar a foto', 'error'); return }
   document.getElementById('lightbox-img').src = assinada
   document.getElementById('lightbox').classList.remove('oculto')
 }
@@ -1706,7 +1358,7 @@ function _aieRenderLista(areas) {
   }
 
   if (!areas.length) {
-    lista.innerHTML = '<p style="font-size:.8rem;color:var(--text-muted,#6b7280);margin:0 0 10px">Nenhuma área registrada ainda.</p>'
+    lista.innerHTML = '<p style="font-size:.8rem;color:var(--text-muted,var(--cinza-500));margin:0 0 10px">Nenhuma área registrada ainda.</p>'
     return
   }
 
@@ -1720,7 +1372,7 @@ function _aieRenderLista(areas) {
             : ''
         }</div>
         <div class="aie-item-desc">${a.descricao ? esc(a.descricao) : '<em style="opacity:.5">Sem descrição</em>'}</div>
-        ${a.criado_por_nome ? `<div style="font-size:.72rem;color:var(--text-muted,#6b7280);margin-top:3px">por ${esc(a.criado_por_nome)}</div>` : ''}
+        ${a.criado_por_nome ? `<div style="font-size:.72rem;color:var(--text-muted,var(--cinza-500));margin-top:3px">por ${esc(a.criado_por_nome)}</div>` : ''}
       </div>
       <div class="aie-item-acoes">
         <button class="btn-ed"  onclick="aie_editarItem('${a.id}')">Editar</button>
@@ -1803,7 +1455,7 @@ const GRUPO_FAUNA_PT = {
 }
 
 function aie_iniciarDesenho() {
-  if (!_valMap) { toast('Aguarde o mapa carregar antes de desenhar', 'warn'); return }
+  if (!_valMap) { toast('Aguarde o mapa carregar antes de desenhar', 'warning'); return }
   aie_cancelarDesenho()
 
   _aieEditandoId = null
@@ -2115,7 +1767,7 @@ function _aieRenderHidro(hidro) {
 }
 
 async function aie_sugerir() {
-  if (!_valMap) { toast('Aguarde o mapa carregar para sugerir a área', 'warn'); return }
+  if (!_valMap) { toast('Aguarde o mapa carregar para sugerir a área', 'warning'); return }
   const btn = document.getElementById('aie-btn-sugerir')
   if (btn) { btn.disabled = true }
   aie_cancelarDesenho()
@@ -2160,10 +1812,10 @@ async function aie_sugerir() {
       res = await _rpcSug(_forcas)
       _semRecortes = true
       _aieRenderHidro(null); _aieRenderCombustivel(null)
-      toast('Recortes não aplicados (dados extensos) — contorno aproximado, ajuste manual.', 'warn')
+      toast('Recortes não aplicados (dados extensos) — contorno aproximado, ajuste manual.', 'warning')
     } catch (e2) {
       if (btn) btn.disabled = false
-      toast('Não foi possível sugerir: ' + (e2.message || e2), 'erro')
+      toast('Não foi possível sugerir: ' + (e2.message || e2), 'error')
       return
     }
   }
@@ -2171,7 +1823,7 @@ async function aie_sugerir() {
   if (btn) btn.disabled = false
 
   if (!res || res.erro) {
-    toast(res?.msg || 'Sem geometria suficiente para sugerir a área.', 'warn')
+    toast(res?.msg || 'Sem geometria suficiente para sugerir a área.', 'warning')
     return
   }
 
@@ -2181,7 +1833,7 @@ async function aie_sugerir() {
     const tmp = L.geoJSON(res.geom)
     tmp.eachLayer(l => { if (!latlngs) latlngs = l.getLatLngs() })
   } catch (e) {}
-  if (!latlngs) { toast('Falha ao desenhar a sugestão no mapa.', 'erro'); return }
+  if (!latlngs) { toast('Falha ao desenhar a sugestão no mapa.', 'error'); return }
 
   _aieEditandoId = null
   _aieMetodo  = 'sugerido'
@@ -2196,7 +1848,7 @@ async function aie_sugerir() {
   const mem = document.getElementById('aie-memoria')
   if (mem) {
     const chip = (lab, estado, detalhe) => {
-      const cor = estado === 'ok' ? '#166534' : (estado === 'off' ? '#b91c1c' : '#6b7280')
+      const cor = estado === 'ok' ? 'var(--ok)' : (estado === 'off' ? 'var(--erro)' : 'var(--txt-2)')
       const ic  = estado === 'ok' ? '✓' : (estado === 'off' ? '✗' : '–')
       return `<span style="display:inline-flex;align-items:center;gap:3px;color:${cor};font-weight:600;margin-right:10px;white-space:nowrap">${ic} ${lab}`
         + (detalhe ? ` <span style="font-weight:400;opacity:.8">${detalhe}</span>` : '') + '</span>'
@@ -2225,7 +1877,7 @@ async function aie_sugerir() {
 
     let txt = `<div style="margin-bottom:5px"><b>Raio ${formatNum(Number(res.raio_m || 0), 0)} m</b>`
       + (raioFall
-          ? ` <span style="color:#b45309">— sem histórico de focos ali (estimativa grosseira)</span>`
+          ? ` <span style="color:var(--aviso)">— sem histórico de focos ali (estimativa grosseira)</span>`
           : ` — do histórico de focos da região`)
       + `</div>`
     txt += `<div style="margin-bottom:5px;line-height:1.9">${fatores}</div>`
@@ -2235,8 +1887,8 @@ async function aie_sugerir() {
       txt += `<div style="margin-bottom:5px">Recortes reduziram de <b>${formatNum(capHa, 0)}</b> para <b>${formatNum(finalHa, 0)} ha</b>.</div>`
     }
     if (!hidroOk && !combOk) {
-      txt += `<div style="color:#b91c1c;font-weight:600">⚠ Nenhuma barreira nem combustível foi aplicado — o contorno é aproximado. Ajuste os vértices manualmente.</div>`
-      toast('Sugestão aproximada: barreiras/combustível não carregaram. Ajuste manualmente.', 'warn')
+      txt += `<div style="color:var(--erro);font-weight:600">⚠ Nenhuma barreira nem combustível foi aplicado — o contorno é aproximado. Ajuste os vértices manualmente.</div>`
+      toast('Sugestão aproximada: barreiras/combustível não carregaram. Ajuste manualmente.', 'warning')
     } else {
       txt += `<div style="opacity:.75">Revise os vértices antes de salvar.</div>`
     }
@@ -2252,7 +1904,7 @@ async function aie_sugerir() {
   _aieAtualizarPreview()
   try { _valMap.fitBounds(_aieNovaLayer.getBounds().pad(0.3)) } catch (e) {}
 
-  toast('Área sugerida no mapa. Ajuste os vértices e salve.', 'ok')
+  toast('Área sugerida no mapa. Ajuste os vértices e salve.', 'success')
 }
 
 function _aieAtualizarPreview() {
@@ -2286,7 +1938,7 @@ function aie_cancelarDesenho(silent) {
 }
 
 async function aie_salvar() {
-  if (!_aieNovaLayer) { toast('Desenhe o polígono no mapa antes de salvar', 'warn'); return }
+  if (!_aieNovaLayer) { toast('Desenhe o polígono no mapa antes de salvar', 'warning'); return }
   const geom      = _aieNovaLayer.toGeoJSON().geometry
   const descricao = document.getElementById('aie-descricao').value.trim() || null
 
@@ -2298,8 +1950,8 @@ async function aie_salvar() {
     p_metodo:      _aieMetodo || 'manual',
     p_memoria:     _aieMemoria || null,
   })
-  if (error) { toast('Erro ao salvar: ' + error.message, 'erro'); return }
-  toast('Área evitada salva', 'ok')
+  if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return }
+  toast('Área evitada salva', 'success')
   aie_cancelarDesenho()
   await aie_carregar(_detalheId)
   _aieRenderNoMapa(_aieAreas)
@@ -2308,7 +1960,7 @@ async function aie_salvar() {
 async function aie_editarItem(id) {
   const area = _aieAreas.find(a => a.id === id)
   if (!area || !area.geom) return
-  if (!_valMap) { toast('Aguarde o mapa carregar para editar', 'warn'); return }
+  if (!_valMap) { toast('Aguarde o mapa carregar para editar', 'warning'); return }
   aie_cancelarDesenho()
 
   // Remove a layer existente do mapa para editar
@@ -2345,14 +1997,15 @@ async function aie_editarItem(id) {
 }
 
 async function aie_excluirItem(id) {
-  if (!confirm('Excluir esta área evitada?')) return
+  const ok = await sigucConfirmar({ titulo: 'Excluir área evitada', texto: 'A área sai deste registro e do total de incêndio evitado.', ok: 'Excluir', perigo: true })
+  if (!ok) return
   const { error } = await db.rpc('excluir_area_evitada', { p_id: id })
-  if (error) { toast('Erro ao excluir: ' + error.message, 'erro'); return }
+  if (error) { toast('Erro ao excluir: ' + error.message, 'error'); return }
   if (_aieAreasLayers[id]) {
     try { if (_valMap) _valMap.removeLayer(_aieAreasLayers[id]) } catch(e) {}
     delete _aieAreasLayers[id]
   }
-  toast('Área removida', 'ok')
+  toast('Área removida', 'success')
   await aie_carregar(_detalheId)
   _aieRenderNoMapa(_aieAreas)
 }

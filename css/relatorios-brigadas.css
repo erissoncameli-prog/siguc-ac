@@ -1,0 +1,238 @@
+/* Relatórios de Brigadas (Estado, Regional, UC, Fauna, Ed. Ambiental) — tela de mesa (body.mesa) */
+/* ── Tokens de natureza ──────────────────────────────── */
+:root {
+  --nat-prev:#12A66A; --nat-comb:#EF5B3C; --nat-moni:#3B82C4;
+  --nat-prev-bg:rgba(18,166,106,.12); --nat-comb-bg:rgba(239,91,60,.12); --nat-moni-bg:rgba(59,130,196,.12);
+}
+
+/* ── Header de filtros ───────────────────────────────── */
+.rel-topbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+              background:var(--branco); border:1px solid var(--borda);
+              border-radius:var(--raio-lg); padding:14px 16px; margin-bottom:18px }
+.rel-topbar label { font-size:.78rem; font-weight:600; color:var(--cinza-500);
+                    text-transform:uppercase; letter-spacing:.05em }
+.rel-topbar select, .rel-topbar input[type=date] {
+  padding:6px 10px; border-radius:7px; border:1.5px solid var(--borda);
+  font-size:.84rem; background:var(--branco); font-family:inherit }
+.periodo-custom { display:flex; gap:6px; align-items:center }
+
+
+/* ── Seção de nível ──────────────────────────────────── */
+.nivel-sel { display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap }
+.nivel-sel select { padding:7px 12px; border-radius:8px; border:1.5px solid var(--borda);
+                    font-size:.87rem; min-width:220px; font-family:inherit }
+
+/* ── Cards KPI de brigadas ───────────────────────────── */
+.kpi-row-brig { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+                gap:10px; margin-bottom:18px }
+.kpi-brig { background:var(--branco); border:1px solid var(--borda); border-radius:10px; padding:12px 14px }
+.kpi-brig-n { font-size:1.7rem; font-weight:700; line-height:1.1; color:var(--txt, var(--cinza-900));
+              font-family:var(--font-sans); font-variant-numeric:tabular-nums }
+/* Só o que pede atenção ganha cor no número (aguardando validação > 0) */
+.kpi-brig.warn.tem .kpi-brig-n { color:var(--alerta, var(--aviso)) }
+.kpi-brig-l { font-size:.75rem; color:var(--cinza-500); margin-top:2px }
+
+/* ── Gráfico de barras CSS ───────────────────────────── */
+.chart-card { background:var(--branco); border:1px solid var(--borda);
+              border-radius:var(--raio-lg); padding:16px;
+              box-shadow:0 2px 10px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04) }
+.chart-title { font-size:.78rem; font-weight:700; color:var(--cinza-500);
+               text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px }
+.bar-row { display:flex; align-items:center; gap:8px; margin-bottom:9px }
+.bar-label { font-size:.78rem; color:var(--cinza-700); min-width:140px; flex-shrink:0;
+             white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.bar-label.sm { min-width:90px }
+.bar-wrap { flex:1; height:8px; background:var(--cinza-100); border-radius:4px; overflow:hidden }
+.bar-fill { height:100%; border-radius:4px; transition:width .45s cubic-bezier(.4,0,.2,1) }
+.bar-val { font-size:.76rem; font-weight:600; color:var(--cinza-700); min-width:28px; text-align:right }
+.chart-empty { font-size:.82rem; color:var(--cinza-400); padding:8px 0 }
+
+/* ── Tabela de relatório ─────────────────────────────── */
+.rel-table { width:100%; border-collapse:collapse; font-size:.82rem }
+.rel-table th { padding:8px 10px; text-align:left; font-size:.72rem; font-weight:700;
+                color:var(--cinza-500); text-transform:uppercase; letter-spacing:.05em;
+                border-bottom:1.5px solid var(--borda) }
+.rel-table td { padding:9px 10px; border-bottom:1px solid var(--cinza-100);
+                color:var(--cinza-800) }
+.rel-table tr:last-child td { border-bottom:none }
+.rel-table tr:hover td { background:var(--cinza-50) }
+
+/* ── Chip de natureza ────────────────────────────────── */
+.nat-chip { display:inline-flex; align-items:center; gap:3px; padding:2px 8px;
+            border-radius:999px; font-size:.72rem; font-weight:600 }
+.nat-chip.prevencao   { background:var(--nat-prev-bg); color:var(--nat-prev) }
+.nat-chip.combate     { background:var(--nat-comb-bg); color:var(--nat-comb) }
+.nat-chip.monitoramento { background:var(--nat-moni-bg); color:var(--nat-moni) }
+
+
+/* ── Loading skeleton ────────────────────────────────── */
+.skel { background:linear-gradient(90deg,var(--cinza-100) 25%,var(--cinza-200) 50%,var(--cinza-100) 75%);
+        background-size:200% 100%; animation:skel .9s infinite; border-radius:6px; height:14px }
+@keyframes skel{ from{background-position:200% 0} to{background-position:-200% 0} }
+
+/* ── Canvas charts ───────────────────────────────────── */
+.chart-canvas-wrap { position:relative; width:100% }
+.chart-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px }
+@media(max-width:640px){ .chart-grid-2{ grid-template-columns:1fr } }
+
+/* ── Fauna tab ───────────────────────────────────────── */
+.fauna-kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px }
+@media(max-width:640px){ .fauna-kpi-row{ grid-template-columns:repeat(2,1fr) } }
+
+.fkpi { background:var(--branco); border:1px solid var(--borda); border-radius:12px; padding:16px 18px;
+        display:flex; flex-direction:column; gap:2px }
+.fkpi-n { font-size:2rem; font-weight:700; line-height:1; font-family:var(--font-sans);
+          font-variant-numeric:tabular-nums; color:var(--txt, var(--cinza-900)) }
+.fkpi-l { font-size:.72rem; font-weight:600; color:var(--txt-2, var(--cinza-500)); text-transform:uppercase;
+          letter-spacing:.06em; margin-top:4px }
+.fkpi-obito.tem .fkpi-n { color:var(--erro) }
+
+.fauna-grid-2x2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px }
+@media(max-width:680px){ .fauna-grid-2x2{ grid-template-columns:1fr } }
+
+.fauna-chart-card { background:var(--branco); border:1px solid var(--cinza-200); border-radius:14px;
+                    padding:20px 20px 14px; box-shadow:0 1px 4px rgba(0,0,0,.04) }
+.fcc-header { display:flex; justify-content:space-between; align-items:flex-start;
+              margin-bottom:16px }
+.fcc-title { font-size:.82rem; font-weight:700; color:var(--cinza-900); letter-spacing:-.01em }
+.fcc-sub { font-size:.72rem; color:var(--cinza-400); margin-top:2px }
+.fcc-badge { font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:999px;
+             background:var(--cinza-100); color:var(--cinza-700) }
+.fauna-full-card { margin-bottom:14px }
+.fauna-full-card .fauna-chart-card { border-radius:14px }
+
+/* ── Botão Álbum de Fauna ────────────────────────────────────── */
+.btn-abrir-album { display:inline-flex; align-items:center; gap:10px; padding:10px 20px }
+
+/* ── Overlay do Álbum (tela cheia) ──────────────────────────── */
+.album-ov { position:fixed; inset:0; background:var(--cinza-50); z-index:8000;
+            display:flex; flex-direction:column; overflow:hidden }
+.album-ov-head { display:flex; align-items:center; gap:12px;
+                 padding:14px 18px; background:var(--cinza-900); color:#fff; flex-shrink:0 }
+.album-ov-close { width:36px; height:36px; border-radius:50%; border:none;
+                  background:rgba(255,255,255,.15); color:#fff; font-size:20px;
+                  cursor:pointer; display:flex; align-items:center; justify-content:center;
+                  flex-shrink:0; transition:background .15s }
+.album-ov-close:hover { background:rgba(255,255,255,.3) }
+.album-ov-titulo { font-size:1rem; font-weight:700; flex:1 }
+.album-ov-count { font-size:.75rem; color:rgba(255,255,255,.6) }
+.album-ov-body { flex:1; overflow-y:auto; padding:14px 16px }
+.album-chips { display:flex; gap:7px; overflow-x:auto; padding-bottom:6px; margin-bottom:14px;
+               scrollbar-width:none; -webkit-overflow-scrolling:touch }
+.album-chips::-webkit-scrollbar { display:none }
+.album-chip { padding:6px 14px; border-radius:999px; font-size:.76rem; font-weight:600;
+              border:1.5px solid var(--cinza-200); background:var(--branco); color:var(--cinza-700); cursor:pointer;
+              white-space:nowrap; transition:all .15s; display:flex; align-items:center; gap:5px }
+.album-chip.ativo { background:var(--cinza-900); color:#fff; border-color:var(--cinza-900) }
+.album-chip img { width:13px; height:13px; object-fit:contain; filter:grayscale(1); opacity:.6 }
+.album-chip.ativo img { filter:brightness(0) invert(1); opacity:1 }
+.album-grupo { margin-bottom:22px }
+.album-grupo-header { font-size:.75rem; font-weight:700; color:var(--cinza-700); margin-bottom:8px;
+                      display:flex; align-items:center; gap:6px;
+                      text-transform:uppercase; letter-spacing:.05em }
+.album-grupo-count { font-size:.7rem; font-weight:500; color:var(--cinza-400);
+                     background:var(--cinza-100); border-radius:99px; padding:1px 8px }
+.album-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:3px }
+@media(max-width:480px){ .album-grid { grid-template-columns:repeat(2,1fr) } }
+.album-thumb { position:relative; aspect-ratio:1; overflow:hidden; cursor:pointer;
+               border-radius:3px; background:var(--cinza-200) }
+.album-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .2s }
+.album-thumb:hover img { transform:scale(1.05) }
+.album-thumb-badge { position:absolute; bottom:4px; right:4px; width:20px; height:20px;
+                     background:rgba(0,0,0,.5); border-radius:50%;
+                     display:flex; align-items:center; justify-content:center }
+.album-thumb-badge img { width:12px; height:12px; filter:brightness(0) invert(1) }
+.album-empty { text-align:center; padding:3rem 1rem; color:var(--cinza-400); font-size:.85rem;
+               border:1.5px dashed var(--cinza-200); border-radius:12px }
+
+/* ── Lightbox com flip de carta (acima do álbum) ────────────── */
+.lb-overlay { position:fixed; inset:0; background:rgba(0,0,0,.95); z-index:9000;
+              display:flex; flex-direction:column; align-items:center; justify-content:center }
+.lb-overlay[hidden], .album-ov[hidden], .val-modal-bg[hidden] { display:none !important }
+
+/* ── Botão validar registro ──────────────────────────────────── */
+.btn-validar-reg { background:none; border:none; cursor:pointer; color:var(--cinza-400);
+  padding:4px; border-radius:6px; line-height:0; transition:color .15s,background .15s }
+.btn-validar-reg:hover { color:var(--pri-600); background:rgba(82,183,136,.1) }
+.btn-validar-reg svg { width:16px; height:16px }
+
+/* ── Botão lista de presença (EA) ────────────────────────────── */
+.btn-ea-presenca { background:none; border:none; cursor:pointer; color:var(--cinza-400);
+  padding:4px; border-radius:6px; line-height:0; transition:color .15s,background .15s }
+.btn-ea-presenca:hover { color:var(--nat-moni); background:rgba(59,130,196,.1) }
+.btn-ea-presenca svg { width:16px; height:16px }
+
+/* ── Modal de validação ──────────────────────────────────────── */
+.val-modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:8000;
+  display:flex; align-items:center; justify-content:center; padding:1rem }
+.val-modal { background:var(--branco); border-radius:16px; width:100%; max-width:420px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25); overflow:hidden }
+.val-modal-header { display:flex; align-items:center; justify-content:space-between;
+  padding:1rem 1.25rem; border-bottom:1px solid var(--cinza-200); font-weight:700; font-size:.95rem }
+.val-modal-close { background:none; border:none; font-size:1.1rem; cursor:pointer;
+  color:var(--cinza-500); padding:4px 8px; border-radius:6px }
+.val-modal-close:hover { background:var(--cinza-100) }
+.val-modal-body { padding:1.25rem }
+.val-modal-footer { display:flex; gap:.75rem; padding:1rem 1.25rem;
+  border-top:1px solid var(--cinza-200); justify-content:flex-end }
+.lb-topbar { width:100%; display:flex; align-items:center; justify-content:space-between;
+             padding:12px 16px; flex-shrink:0 }
+.lb-counter { font-size:.74rem; color:rgba(255,255,255,.6); letter-spacing:.05em }
+.lb-close { width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,.3);
+            background:rgba(255,255,255,.12); color:#fff; font-size:22px; cursor:pointer;
+            display:flex; align-items:center; justify-content:center; transition:background .15s;
+            flex-shrink:0 }
+.lb-close:hover { background:rgba(255,255,255,.3) }
+.lb-mid { flex:1; display:flex; align-items:center; justify-content:center;
+          gap:12px; width:100%; padding:0 8px; min-height:0 }
+.lb-nav { background:rgba(255,255,255,.1); border:none; color:#fff; font-size:30px;
+          width:44px; height:72px; border-radius:8px; cursor:pointer; flex-shrink:0;
+          display:flex; align-items:center; justify-content:center; transition:background .15s }
+.lb-nav:hover { background:rgba(255,255,255,.25) }
+.lb-nav:disabled { opacity:.2; cursor:default }
+.lb-img-wrap { flex:1; display:flex; align-items:center; justify-content:center; min-width:0 }
+.lb-img-wrap img { max-width:100%; max-height:62vh; object-fit:contain; display:block;
+                   border-radius:8px; box-shadow:0 24px 80px rgba(0,0,0,.7);
+                   user-select:none; -webkit-user-drag:none }
+.lb-img-wrap.flip-out { animation:lbFlipOut .2s ease-in forwards }
+.lb-img-wrap.flip-in  { animation:lbFlipIn  .2s ease-out forwards }
+@keyframes lbFlipOut {
+  from { transform:perspective(900px) rotateY(0deg); opacity:1 }
+  to   { transform:perspective(900px) rotateY(-90deg); opacity:0 }
+}
+@keyframes lbFlipIn {
+  from { transform:perspective(900px) rotateY(90deg); opacity:0 }
+  to   { transform:perspective(900px) rotateY(0deg); opacity:1 }
+}
+.lb-meta { width:100%; padding:16px 24px 20px; text-align:center; flex-shrink:0;
+           background:linear-gradient(transparent,rgba(0,0,0,.6)); }
+.lb-meta-nome { font-size:.95rem; font-weight:700; color:#fff;
+                margin-bottom:3px }
+.lb-meta-cient { font-size:.73rem; color:#a1a1aa; font-style:italic; margin-bottom:8px }
+.lb-meta-chips { display:flex; gap:6px; justify-content:center; flex-wrap:wrap }
+.lb-meta-chip { font-size:.69rem; padding:3px 10px; border-radius:999px;
+                background:rgba(255,255,255,.18); color:#fff }
+
+/* ── Mesa (Onda D) ── */
+.rb-cab { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px }
+.rb-presenca { max-height:70vh; overflow:auto; background:var(--bg-2, var(--cinza-100)); min-height:200px }
+.rel-table-wrap, .rb-tabela { overflow-x:auto }
+/* Álbum: tela cheia no tema (cabeçalho e chips nos tokens; as fotos não mudam). */
+body.mesa .album-ov.mesa-ov { background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; color:var(--txt) }
+body.mesa .album-ov-head { background:var(--sup); color:var(--txt); border-bottom:1px solid var(--lin) }
+body.mesa .album-ov-close { background:var(--sup-2); color:var(--txt); border:1px solid var(--lin) }
+body.mesa .album-ov-close:hover { background:var(--bg-2) }
+body.mesa .album-ov-count { color:var(--txt-2) }
+body.mesa .album-chip { background:var(--sup); border-color:var(--lin); color:var(--txt-2) }
+body.mesa .album-chip.ativo { background:var(--txt); color:var(--sup); border-color:transparent }
+body.mesa .album-chip.ativo img { filter:none; opacity:1 }
+html[data-tema="escuro"] body.mesa .album-chip img { filter:grayscale(1) invert(1); }
+html[data-tema="escuro"] body.mesa .album-chip.ativo img { filter:none }
+body.mesa .album-grupo-header { color:var(--txt-forte-2) }
+body.mesa .album-grupo-count { background:var(--bg-2); color:var(--txt-2) }
+body.mesa .album-empty { color:var(--txt-2); border-color:var(--lin-forte) }
+/* Janelas (.mesa-ov): caixa e linhas no tema */
+body.mesa .val-modal { background:var(--sup); color:var(--txt); border:1px solid var(--lin) }
+body.mesa :is(.val-modal-header, .val-modal-footer) { border-color:var(--lin) }
+body.mesa .val-modal-close:hover { background:var(--bg-2) }
+.rel-tab svg { width:15px; height:15px; vertical-align:-2px; margin-right:4px }

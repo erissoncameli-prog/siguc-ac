@@ -2,8 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Relatórios de Brigadas</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/relatorios-brigadas.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -12,264 +16,8 @@
 <script src="../js/layout.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-<style>
-/* ── Tokens de natureza ──────────────────────────────── */
-:root {
-  --nat-prev:#12A66A; --nat-comb:#EF5B3C; --nat-moni:#3B82C4;
-  --nat-prev-bg:rgba(18,166,106,.12); --nat-comb-bg:rgba(239,91,60,.12); --nat-moni-bg:rgba(59,130,196,.12);
-}
-
-/* ── Header de filtros ───────────────────────────────── */
-.rel-topbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center;
-              background:var(--branco); border:1px solid var(--borda);
-              border-radius:var(--raio-lg); padding:14px 16px; margin-bottom:18px }
-.rel-topbar label { font-size:.78rem; font-weight:600; color:var(--cinza-500);
-                    text-transform:uppercase; letter-spacing:.05em }
-.rel-topbar select, .rel-topbar input[type=date] {
-  padding:6px 10px; border-radius:7px; border:1.5px solid var(--borda);
-  font-size:.84rem; background:var(--branco); font-family:inherit }
-.periodo-custom { display:flex; gap:6px; align-items:center }
-
-/* ── Tabs ────────────────────────────────────────────── */
-.rel-tabs { display:flex; gap:0; border-bottom:2px solid var(--borda); margin-bottom:18px }
-.rel-tab { padding:9px 20px; font-size:.85rem; font-weight:600; border:none;
-           background:transparent; cursor:pointer; color:var(--cinza-500);
-           border-bottom:2.5px solid transparent; margin-bottom:-2px; transition:.15s;
-           font-family:inherit }
-.rel-tab.ativo { color:var(--floresta); border-bottom-color:var(--verde-c) }
-.rel-tab:hover:not(.ativo) { color:var(--cinza-800) }
-
-/* ── Seção de nível ──────────────────────────────────── */
-.nivel-sel { display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap }
-.nivel-sel select { padding:7px 12px; border-radius:8px; border:1.5px solid var(--borda);
-                    font-size:.87rem; min-width:220px; font-family:inherit }
-
-/* ── Cards KPI de brigadas ───────────────────────────── */
-.kpi-row-brig { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
-                gap:10px; margin-bottom:18px }
-.kpi-brig { background:var(--branco); border:1px solid var(--borda); border-radius:10px;
-            padding:12px 14px; border-top:3px solid var(--borda) }
-.kpi-brig.prev  { border-top-color:var(--nat-prev) }
-.kpi-brig.comb  { border-top-color:var(--nat-comb) }
-.kpi-brig.moni  { border-top-color:var(--nat-moni) }
-.kpi-brig.ok    { border-top-color:#059669 }
-.kpi-brig.warn  { border-top-color:#f59e0b }
-.kpi-brig.fauna { border-top-color:#7c3aed }
-.kpi-brig-n { font-size:1.7rem; font-weight:700; line-height:1.1;
-              color:var(--floresta); font-family:'Fraunces',Georgia,serif }
-.kpi-brig-l { font-size:.75rem; color:var(--cinza-500); margin-top:2px }
-
-/* ── Gráfico de barras CSS ───────────────────────────── */
-.chart-card { background:var(--branco); border:1px solid var(--borda);
-              border-radius:var(--raio-lg); padding:16px;
-              box-shadow:0 2px 10px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04) }
-.chart-title { font-size:.78rem; font-weight:700; color:var(--cinza-500);
-               text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px }
-.bar-row { display:flex; align-items:center; gap:8px; margin-bottom:9px }
-.bar-label { font-size:.78rem; color:var(--cinza-700); min-width:140px; flex-shrink:0;
-             white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-.bar-label.sm { min-width:90px }
-.bar-wrap { flex:1; height:8px; background:var(--cinza-100); border-radius:4px; overflow:hidden }
-.bar-fill { height:100%; border-radius:4px; transition:width .45s cubic-bezier(.4,0,.2,1) }
-.bar-val { font-size:.76rem; font-weight:600; color:var(--cinza-700); min-width:28px; text-align:right }
-.chart-empty { font-size:.82rem; color:var(--cinza-400); padding:8px 0 }
-
-/* ── Tabela de relatório ─────────────────────────────── */
-.rel-table { width:100%; border-collapse:collapse; font-size:.82rem }
-.rel-table th { padding:8px 10px; text-align:left; font-size:.72rem; font-weight:700;
-                color:var(--cinza-500); text-transform:uppercase; letter-spacing:.05em;
-                border-bottom:1.5px solid var(--borda) }
-.rel-table td { padding:9px 10px; border-bottom:1px solid var(--cinza-100);
-                color:var(--cinza-800) }
-.rel-table tr:last-child td { border-bottom:none }
-.rel-table tr:hover td { background:var(--cinza-50) }
-
-/* ── Chip de natureza ────────────────────────────────── */
-.nat-chip { display:inline-flex; align-items:center; gap:3px; padding:2px 8px;
-            border-radius:999px; font-size:.72rem; font-weight:600 }
-.nat-chip.prevencao   { background:var(--nat-prev-bg); color:var(--nat-prev) }
-.nat-chip.combate     { background:var(--nat-comb-bg); color:var(--nat-comb) }
-.nat-chip.monitoramento { background:var(--nat-moni-bg); color:var(--nat-moni) }
-
-/* ── Exportar ────────────────────────────────────────── */
-.btn-export { display:flex; align-items:center; gap:5px; padding:7px 14px;
-              border-radius:8px; border:1.5px solid var(--borda); background:var(--branco);
-              font-size:.82rem; font-weight:600; cursor:pointer; color:var(--cinza-700);
-              font-family:inherit; white-space:nowrap }
-.btn-export:hover { background:var(--cinza-50) }
-
-/* ── Loading skeleton ────────────────────────────────── */
-.skel { background:linear-gradient(90deg,#f3f4f6 25%,#e9eaec 50%,#f3f4f6 75%);
-        background-size:200% 100%; animation:skel .9s infinite; border-radius:6px; height:14px }
-@keyframes skel{ from{background-position:200% 0} to{background-position:-200% 0} }
-
-/* ── Canvas charts ───────────────────────────────────── */
-.chart-canvas-wrap { position:relative; width:100% }
-.chart-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px }
-@media(max-width:640px){ .chart-grid-2{ grid-template-columns:1fr } }
-
-/* ── Fauna tab ───────────────────────────────────────── */
-.fauna-kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px }
-@media(max-width:640px){ .fauna-kpi-row{ grid-template-columns:repeat(2,1fr) } }
-
-.fkpi { border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:2px;
-        position:relative; overflow:hidden }
-.fkpi::before { content:''; position:absolute; top:0; right:0; width:64px; height:64px;
-                border-radius:50%; opacity:.08; transform:translate(20px,-20px) }
-.fkpi-total  { background:#0A1A0F; color:#fff }
-.fkpi-total::before  { background:#52B788 }
-.fkpi-resg   { background:#1e3a5f; color:#fff }
-.fkpi-resg::before   { background:#60a5fa }
-.fkpi-cetas  { background:#3d1f6e; color:#fff }
-.fkpi-cetas::before  { background:#c084fc }
-.fkpi-obito  { background:#3d1510; color:#fff }
-.fkpi-obito::before  { background:#f87171 }
-
-.fkpi-n { font-size:2rem; font-weight:700; line-height:1; font-family:'Fraunces',Georgia,serif;
-          letter-spacing:-.02em }
-.fkpi-l { font-size:.72rem; font-weight:500; opacity:.65; text-transform:uppercase;
-          letter-spacing:.06em; margin-top:4px }
-
-.fauna-grid-2x2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px }
-@media(max-width:680px){ .fauna-grid-2x2{ grid-template-columns:1fr } }
-
-.fauna-chart-card { background:#fff; border:1px solid #e5e7eb; border-radius:14px;
-                    padding:20px 20px 14px; box-shadow:0 1px 4px rgba(0,0,0,.04) }
-.fcc-header { display:flex; justify-content:space-between; align-items:flex-start;
-              margin-bottom:16px }
-.fcc-title { font-size:.82rem; font-weight:700; color:#0A1A0F; letter-spacing:-.01em }
-.fcc-sub { font-size:.72rem; color:#9ca3af; margin-top:2px }
-.fcc-badge { font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:999px;
-             background:#f3f4f6; color:#374151 }
-.fauna-full-card { margin-bottom:14px }
-.fauna-full-card .fauna-chart-card { border-radius:14px }
-
-/* ── Botão Álbum de Fauna ────────────────────────────────────── */
-.btn-abrir-album { display:inline-flex; align-items:center; gap:10px;
-  padding:15px 32px; border-radius:16px; border:none; cursor:pointer;
-  background:linear-gradient(135deg,#0A1A0F 0%,#2D6A4F 100%); color:#fff;
-  font-size:.95rem; font-weight:700; letter-spacing:-.01em;
-  font-family:'Fraunces',Georgia,serif;
-  box-shadow:0 6px 24px rgba(10,26,15,.28); transition:transform .15s,box-shadow .15s }
-.btn-abrir-album:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(10,26,15,.38) }
-.btn-abrir-album:active { transform:translateY(0) }
-
-/* ── Overlay do Álbum (tela cheia) ──────────────────────────── */
-.album-ov { position:fixed; inset:0; background:#f9fafb; z-index:8000;
-            display:flex; flex-direction:column; overflow:hidden }
-.album-ov-head { display:flex; align-items:center; gap:12px;
-                 padding:14px 18px; background:#0A1A0F; color:#fff; flex-shrink:0 }
-.album-ov-close { width:36px; height:36px; border-radius:50%; border:none;
-                  background:rgba(255,255,255,.15); color:#fff; font-size:20px;
-                  cursor:pointer; display:flex; align-items:center; justify-content:center;
-                  flex-shrink:0; transition:background .15s }
-.album-ov-close:hover { background:rgba(255,255,255,.3) }
-.album-ov-titulo { font-family:'Fraunces',Georgia,serif; font-size:1rem; font-weight:700; flex:1 }
-.album-ov-count { font-size:.75rem; color:rgba(255,255,255,.6) }
-.album-ov-body { flex:1; overflow-y:auto; padding:14px 16px }
-.album-chips { display:flex; gap:7px; overflow-x:auto; padding-bottom:6px; margin-bottom:14px;
-               scrollbar-width:none; -webkit-overflow-scrolling:touch }
-.album-chips::-webkit-scrollbar { display:none }
-.album-chip { padding:6px 14px; border-radius:999px; font-size:.76rem; font-weight:600;
-              border:1.5px solid #e5e7eb; background:#fff; color:#374151; cursor:pointer;
-              white-space:nowrap; transition:all .15s; display:flex; align-items:center; gap:5px }
-.album-chip.ativo { background:#0A1A0F; color:#fff; border-color:#0A1A0F }
-.album-chip img { width:13px; height:13px; object-fit:contain; filter:grayscale(1); opacity:.6 }
-.album-chip.ativo img { filter:brightness(0) invert(1); opacity:1 }
-.album-grupo { margin-bottom:22px }
-.album-grupo-header { font-size:.75rem; font-weight:700; color:#374151; margin-bottom:8px;
-                      display:flex; align-items:center; gap:6px;
-                      text-transform:uppercase; letter-spacing:.05em }
-.album-grupo-count { font-size:.7rem; font-weight:500; color:#9ca3af;
-                     background:#f3f4f6; border-radius:99px; padding:1px 8px }
-.album-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:3px }
-@media(max-width:480px){ .album-grid { grid-template-columns:repeat(2,1fr) } }
-.album-thumb { position:relative; aspect-ratio:1; overflow:hidden; cursor:pointer;
-               border-radius:3px; background:#e5e7eb }
-.album-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .2s }
-.album-thumb:hover img { transform:scale(1.05) }
-.album-thumb-badge { position:absolute; bottom:4px; right:4px; width:20px; height:20px;
-                     background:rgba(0,0,0,.5); border-radius:50%;
-                     display:flex; align-items:center; justify-content:center }
-.album-thumb-badge img { width:12px; height:12px; filter:brightness(0) invert(1) }
-.album-empty { text-align:center; padding:3rem 1rem; color:#9ca3af; font-size:.85rem;
-               border:1.5px dashed #e5e7eb; border-radius:12px }
-
-/* ── Lightbox com flip de carta (acima do álbum) ────────────── */
-.lb-overlay { position:fixed; inset:0; background:rgba(0,0,0,.95); z-index:9000;
-              display:flex; flex-direction:column; align-items:center; justify-content:center }
-.lb-overlay[hidden], .album-ov[hidden], .val-modal-bg[hidden] { display:none !important }
-
-/* ── Botão validar registro ──────────────────────────────────── */
-.btn-validar-reg { background:none; border:none; cursor:pointer; color:var(--cinza-400);
-  padding:4px; border-radius:6px; line-height:0; transition:color .15s,background .15s }
-.btn-validar-reg:hover { color:var(--verde-c); background:rgba(82,183,136,.1) }
-.btn-validar-reg svg { width:16px; height:16px }
-
-/* ── Botão lista de presença (EA) ────────────────────────────── */
-.btn-ea-presenca { background:none; border:none; cursor:pointer; color:var(--cinza-400);
-  padding:4px; border-radius:6px; line-height:0; transition:color .15s,background .15s }
-.btn-ea-presenca:hover { color:var(--nat-moni); background:rgba(59,130,196,.1) }
-.btn-ea-presenca svg { width:16px; height:16px }
-
-/* ── Modal de validação ──────────────────────────────────────── */
-.val-modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:8000;
-  display:flex; align-items:center; justify-content:center; padding:1rem }
-.val-modal { background:#fff; border-radius:16px; width:100%; max-width:420px;
-  box-shadow:0 20px 60px rgba(0,0,0,.25); overflow:hidden }
-.val-modal-header { display:flex; align-items:center; justify-content:space-between;
-  padding:1rem 1.25rem; border-bottom:1px solid #eee; font-weight:700; font-size:.95rem }
-.val-modal-close { background:none; border:none; font-size:1.1rem; cursor:pointer;
-  color:var(--cinza-500); padding:4px 8px; border-radius:6px }
-.val-modal-close:hover { background:#f3f4f6 }
-.val-modal-body { padding:1.25rem }
-.val-modal-footer { display:flex; gap:.75rem; padding:1rem 1.25rem;
-  border-top:1px solid #eee; justify-content:flex-end }
-.btn-sec { background:#f3f4f6; border:none; border-radius:8px; padding:.5rem 1rem;
-  cursor:pointer; font-weight:600; font-size:.85rem }
-.btn-prim { background:var(--floresta); color:#fff; border:none; border-radius:8px;
-  padding:.5rem 1.25rem; cursor:pointer; font-weight:700; font-size:.85rem }
-.btn-prim:hover { opacity:.9 }
-.lb-topbar { width:100%; display:flex; align-items:center; justify-content:space-between;
-             padding:12px 16px; flex-shrink:0 }
-.lb-counter { font-size:.74rem; color:rgba(255,255,255,.6); letter-spacing:.05em }
-.lb-close { width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,.3);
-            background:rgba(255,255,255,.12); color:#fff; font-size:22px; cursor:pointer;
-            display:flex; align-items:center; justify-content:center; transition:background .15s;
-            flex-shrink:0 }
-.lb-close:hover { background:rgba(255,255,255,.3) }
-.lb-mid { flex:1; display:flex; align-items:center; justify-content:center;
-          gap:12px; width:100%; padding:0 8px; min-height:0 }
-.lb-nav { background:rgba(255,255,255,.1); border:none; color:#fff; font-size:30px;
-          width:44px; height:72px; border-radius:8px; cursor:pointer; flex-shrink:0;
-          display:flex; align-items:center; justify-content:center; transition:background .15s }
-.lb-nav:hover { background:rgba(255,255,255,.25) }
-.lb-nav:disabled { opacity:.2; cursor:default }
-.lb-img-wrap { flex:1; display:flex; align-items:center; justify-content:center; min-width:0 }
-.lb-img-wrap img { max-width:100%; max-height:62vh; object-fit:contain; display:block;
-                   border-radius:8px; box-shadow:0 24px 80px rgba(0,0,0,.7);
-                   user-select:none; -webkit-user-drag:none }
-.lb-img-wrap.flip-out { animation:lbFlipOut .2s ease-in forwards }
-.lb-img-wrap.flip-in  { animation:lbFlipIn  .2s ease-out forwards }
-@keyframes lbFlipOut {
-  from { transform:perspective(900px) rotateY(0deg); opacity:1 }
-  to   { transform:perspective(900px) rotateY(-90deg); opacity:0 }
-}
-@keyframes lbFlipIn {
-  from { transform:perspective(900px) rotateY(90deg); opacity:0 }
-  to   { transform:perspective(900px) rotateY(0deg); opacity:1 }
-}
-.lb-meta { width:100%; padding:16px 24px 20px; text-align:center; flex-shrink:0;
-           background:linear-gradient(transparent,rgba(0,0,0,.6)); }
-.lb-meta-nome { font-size:.95rem; font-weight:700; color:#fff;
-                font-family:'Fraunces',Georgia,serif; margin-bottom:3px }
-.lb-meta-cient { font-size:.73rem; color:#a1a1aa; font-style:italic; margin-bottom:8px }
-.lb-meta-chips { display:flex; gap:6px; justify-content:center; flex-wrap:wrap }
-.lb-meta-chip { font-size:.69rem; padding:3px 10px; border-radius:999px;
-                background:rgba(255,255,255,.18); color:#fff }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 // ════════════════════════════════════════════════════════════════
@@ -338,12 +86,15 @@ const STATUS_LAB = {
   // Tabs
   document.querySelectorAll('.rel-tab').forEach(t => {
     t.addEventListener('click', () => {
-      document.querySelectorAll('.rel-tab').forEach(x => x.classList.remove('ativo'))
-      t.classList.add('ativo')
+      document.querySelectorAll('.rel-tab').forEach(x => x.setAttribute('aria-selected', String(x === t)))
       _tabAtiva = t.dataset.tab
       renderTabAtiva()
     })
   })
+
+  // Tema claro/escuro: gráficos com as cores do tema (texto, grade, contorno)
+  CR = brCoresGrafico()
+  if (window.SigucTema) SigucTema.aoMudar(() => { CR = brCoresGrafico(); if (_registros) renderTabAtiva() })
 
   // Filtros de nível regional / UC
   document.getElementById('sel-regional').addEventListener('change', renderRegional)
@@ -365,12 +116,12 @@ function htmlPagina() {
   const m2   = hoje.toISOString().slice(0,10)
 
   return `<div class="page-content">
-  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+  <div class="page-header rb-cab">
     <div>
       <h1 class="page-title">Relatórios de Brigadas</h1>
       <p class="page-subtitle">Análise em 3 níveis: estado, regional e por unidade de conservação</p>
     </div>
-    <button class="btn-export" id="btn-exportar">${bico('download')} Exportar CSV</button>
+    <button class="btn btn-secondary" id="btn-exportar">${bico('download')} Exportar CSV</button>
   </div>
 
   <!-- Filtro de período -->
@@ -395,12 +146,12 @@ function htmlPagina() {
   </div>
 
   <!-- Tabs -->
-  <div class="rel-tabs">
-    <button class="rel-tab ativo" data-tab="estado">${bico('map')} Estado do Acre</button>
-    <button class="rel-tab" data-tab="regional">${bico('pin')} Por Regional</button>
-    <button class="rel-tab" data-tab="uc">${bico('tree')} Por UC</button>
-    <button class="rel-tab" data-tab="fauna">${bico('paw')} Fauna</button>
-    <button class="rel-tab" data-tab="ea">${bico('users')} Ed. Ambiental</button>
+  <div class="mesa-abas rel-tabs" role="tablist" aria-label="Nível do relatório">
+    <button class="mesa-aba rel-tab" role="tab" aria-selected="true" data-tab="estado">${bico('map')} Estado do Acre</button>
+    <button class="mesa-aba rel-tab" role="tab" aria-selected="false" data-tab="regional">${bico('pin')} Por Regional</button>
+    <button class="mesa-aba rel-tab" role="tab" aria-selected="false" data-tab="uc">${bico('tree')} Por UC</button>
+    <button class="mesa-aba rel-tab" role="tab" aria-selected="false" data-tab="fauna">${bico('paw')} Fauna</button>
+    <button class="mesa-aba rel-tab" role="tab" aria-selected="false" data-tab="ea">${bico('users')} Ed. Ambiental</button>
   </div>
 
   <!-- Loading -->
@@ -628,12 +379,12 @@ function renderEstado() {
     <div class="kpi-row-brig">
       <div class="kpi-brig"><div class="kpi-brig-n">${total}</div><div class="kpi-brig-l">Registros no período</div></div>
       <div class="kpi-brig ok"><div class="kpi-brig-n">${validado}<span style="font-size:1rem"> (${pct}%)</span></div><div class="kpi-brig-l">Validados</div></div>
-      <div class="kpi-brig warn"><div class="kpi-brig-n">${aguard}</div><div class="kpi-brig-l">Aguardando validação</div></div>
+      <div class="kpi-brig warn${aguard > 0 ? ' tem' : ''}"><div class="kpi-brig-n">${aguard}</div><div class="kpi-brig-l">Aguardando validação</div></div>
       <div class="kpi-brig fauna"><div class="kpi-brig-n">${fauna}</div><div class="kpi-brig-l">Fauna registrada</div></div>
       <div class="kpi-brig"><div class="kpi-brig-n">${_brigadas.length}</div><div class="kpi-brig-l">Brigadas ativas</div></div>
       <div class="kpi-brig"><div class="kpi-brig-n">${_brists.length}</div><div class="kpi-brig-l">Brigadistas ativos</div></div>
       ${area > 0 ? `<div class="kpi-brig comb"><div class="kpi-brig-n">${formatNum(area,1)} ha</div><div class="kpi-brig-l">Área trabalhada</div></div>` : ''}
-      ${haEvitados > 0 ? `<div class="kpi-brig" style="border-top-color:#7C3AED"><div class="kpi-brig-n" style="color:#5b21b6">${formatNum(haEvitados,1)} ha</div><div class="kpi-brig-l" style="color:#5b21b6;font-weight:600">Incêndio evitado</div></div>` : ''}
+      ${haEvitados > 0 ? `<div class="kpi-brig"><div class="kpi-brig-n">${formatNum(haEvitados,1)} ha</div><div class="kpi-brig-l">Incêndio evitado</div></div>` : ''}
       ${pessoas > 0 ? `<div class="kpi-brig moni"><div class="kpi-brig-n">${pessoas}</div><div class="kpi-brig-l">Pessoas alcançadas</div></div>` : ''}
       ${participantes > 0 ? `<div class="kpi-brig moni"><div class="kpi-brig-n">${participantes}</div><div class="kpi-brig-l">Participantes cadastrados</div></div>` : ''}
       ${horasTot > 0 ? `<div class="kpi-brig"><div class="kpi-brig-n">${formatNum(horasTot,1)} h</div><div class="kpi-brig-l">Horas trabalhadas</div></div>` : ''}
@@ -820,6 +571,15 @@ function renderUC() {
 // ════════════════════════════════════════════════════════════════
 let _charts = {}
 
+// Cores de texto/grade/contorno dos gráficos lidas do tema; as de DADO ficam fixas.
+let CR = { tick:'#56655C', sub:'#77867D', txt2:'#34443B', grade:'rgba(16,32,24,.08)', fundo:'#FFFFFF' }
+function brCoresGrafico() {
+  const cs = getComputedStyle(document.querySelector('.main-content') || document.body)
+  const v = (n, r) => (cs.getPropertyValue(n) || '').trim() || r
+  return { tick:v('--txt-2','#56655C'), sub:v('--txt-3','#77867D'), txt2:v('--txt-forte-2','#34443B'),
+           grade:v('--lin','rgba(16,32,24,.08)'), fundo:v('--sup','#FFFFFF') }
+}
+
 function destroyCharts(...ids) {
   const alvo = ids.length ? ids : Object.keys(_charts)
   alvo.forEach(id => { if (_charts[id]) { _charts[id].destroy(); delete _charts[id] } })
@@ -857,7 +617,8 @@ function initChart(id, config) {
   ensureDatalabels()
   Chart.defaults.font.family = "'DM Sans', system-ui, sans-serif"
   Chart.defaults.font.size   = 11
-  Chart.defaults.color       = '#6b7280'
+  Chart.defaults.color       = CR.tick
+  Chart.defaults.borderColor = CR.grade
   _charts[id] = new Chart(canvas.getContext('2d'), config)
 }
 
@@ -919,7 +680,7 @@ function initChartNatureza(rows, sfx='') {
       datasets: [{
         data: [cnt.prevencao, cnt.combate, cnt.monitoramento],
         backgroundColor: ['#12A66A','#EF5B3C','#3B82C4'],
-        borderWidth: 3, borderColor: '#fff', hoverOffset: 10,
+        borderWidth: 3, borderColor: CR.fundo, hoverOffset: 10,
       }]
     },
     options: {
@@ -975,7 +736,7 @@ function initChartTempoNatureza(rows, sfx='') {
         tooltip: { callbacks: { label: ctx => ` ${fmtHoras(ctx.parsed.y)}` } }
       },
       scales: {
-        y: { beginAtZero:true, grid:{ color:'rgba(0,0,0,.05)' } },
+        y: { beginAtZero:true, grid:{ color:CR.grade } },
         x: { grid:{ display:false }, ticks:{ font:{ size:10 } } }
       }
     }
@@ -1018,7 +779,7 @@ function initChartTempoMensal(rows, sfx='') {
         backgroundColor: 'rgba(201,168,76,.14)',
         fill: true, tension: 0.35,
         pointRadius: 4, pointBackgroundColor: '#C9A84C',
-        pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverRadius: 6,
+        pointBorderColor: CR.fundo, pointBorderWidth: 2, pointHoverRadius: 6,
       }]
     },
     options: {
@@ -1028,7 +789,7 @@ function initChartTempoMensal(rows, sfx='') {
         tooltip: { callbacks: { label: ctx => ` ${fmtHoras(ctx.parsed.y)}` } }
       },
       scales: {
-        y: { beginAtZero:true, grid:{ color:'rgba(0,0,0,.05)' } },
+        y: { beginAtZero:true, grid:{ color:CR.grade } },
         x: { grid:{ display:false }, ticks:{ maxRotation:35, font:{ size:10 } } }
       }
     }
@@ -1053,7 +814,7 @@ function initChartStatus(rows, sfx='') {
       datasets: [{
         data: [cnt.aguardando, cnt.validado, cnt.requer_correcao, cnt.rejeitado],
         backgroundColor: ['#f59e0b','#059669','#a855f7','#ef4444'],
-        borderWidth: 3, borderColor: '#fff', hoverOffset: 8,
+        borderWidth: 3, borderColor: CR.fundo, hoverOffset: 8,
       }]
     },
     options: {
@@ -1100,7 +861,7 @@ function initChartAtividade(rows, sfx='') {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display:false } },
       scales: {
-        y: { beginAtZero:true, ticks:{ precision:0 }, grid:{ color:'rgba(0,0,0,.05)' } },
+        y: { beginAtZero:true, ticks:{ precision:0 }, grid:{ color:CR.grade } },
         x: { grid:{ display:false }, ticks:{ maxRotation:35, font:{ size:10 } } }
       }
     }
@@ -1141,14 +902,14 @@ function initChartMensal(rows, sfx='') {
         backgroundColor: 'rgba(59,130,196,.12)',
         fill: true, tension: 0.35,
         pointRadius: 4, pointBackgroundColor: '#3B82C4',
-        pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverRadius: 6,
+        pointBorderColor: CR.fundo, pointBorderWidth: 2, pointHoverRadius: 6,
       }]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display:false } },
       scales: {
-        y: { beginAtZero:true, ticks:{ precision:0 }, grid:{ color:'rgba(0,0,0,.05)' } },
+        y: { beginAtZero:true, ticks:{ precision:0 }, grid:{ color:CR.grade } },
         x: { grid:{ display:false }, ticks:{ maxRotation:35, font:{ size:10 } } }
       }
     }
@@ -1219,7 +980,7 @@ function initChartAreaAcumulada(rows, sfx='') {
           tension: 0.35,
           pointRadius: 5,
           pointBackgroundColor: '#EF5B3C',
-          pointBorderColor: '#fff',
+          pointBorderColor: CR.fundo,
           pointBorderWidth: 2,
           pointHoverRadius: 7,
           yAxisID: 'yAcum',
@@ -1244,7 +1005,7 @@ function initChartAreaAcumulada(rows, sfx='') {
           beginAtZero: true, position:'left',
           title:{ display:true, text:'Mensal (ha)', font:{ size:10 }, color:'#C9A84C' },
           ticks:{ color:'#C9A84C', font:{ size:10 } },
-          grid:{ color:'rgba(0,0,0,.05)' },
+          grid:{ color:CR.grade },
         },
         yAcum: {
           beginAtZero: true, position:'right',
@@ -1281,7 +1042,7 @@ function initChartRegional(rows, sfx='') {
       plugins: { legend:{ position:'bottom', labels:{ boxWidth:11, padding:12 } } },
       scales: {
         x: { stacked:true, grid:{ display:false }, ticks:{ font:{ size:10 } } },
-        y: { stacked:true, beginAtZero:true, ticks:{ precision:0 }, grid:{ color:'rgba(0,0,0,.05)' } }
+        y: { stacked:true, beginAtZero:true, ticks:{ precision:0 }, grid:{ color:CR.grade } }
       }
     }
   })
@@ -1318,12 +1079,12 @@ function renderTabelaEquipes() {
     cont.innerHTML = '<p class="chart-empty" style="padding:12px">Nenhuma equipe com registros no período</p>'
     return
   }
-  const on = m => _equipeSort === m ? ' style="font-weight:700;color:#0A1A0F"' : ''
+  const on = m => _equipeSort === m ? ' style="font-weight:700;color:var(--cinza-900)"' : ''
   const maxSort = Math.max(...rows.map(r => r[_equipeSort]), 1)
   const cel = (m, txt, v) => {
     if (m !== _equipeSort || !(v > 0)) return `<td${on(m)}>${txt}</td>`
     const pct = Math.round(v / maxSort * 100)
-    return `<td${on(m)}><div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap" style="width:44px"><div class="bar-fill" style="width:${pct}%;background:#2D6A4F"></div></div><span>${txt}</span></div></td>`
+    return `<td${on(m)}><div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap" style="width:44px"><div class="bar-fill" style="width:${pct}%;background:var(--verde-medio)"></div></div><span>${txt}</span></div></td>`
   }
   cont.innerHTML = `<table class="rel-table">
     <thead><tr>
@@ -1376,17 +1137,17 @@ function tabelaBrigadas(registros, brigadas) {
   return `<table class="rel-table">
     <thead><tr>
       <th>Brigada</th><th>Regional</th><th>Registros</th><th>Fauna</th>
-      <th style="color:#5b21b6">Área evitada</th><th>% Validado</th>
+      <th style="color:var(--roxo)">Área evitada</th><th>% Validado</th>
     </tr></thead>
     <tbody>${rows.map(r=>`<tr>
       <td>${esc(r.nome)}</td>
       <td>${r.regional ? (REGIONAL_LAB[r.regional]||r.regional) : '—'}</td>
-      <td><div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap" style="width:44px"><div class="bar-fill" style="width:${Math.round(r.n/maxN*100)}%;background:#2D6A4F"></div></div><strong>${r.n}</strong></div></td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap" style="width:44px"><div class="bar-fill" style="width:${Math.round(r.n/maxN*100)}%;background:var(--verde-medio)"></div></div><strong>${r.n}</strong></div></td>
       <td>${r.fauna > 0 ? `${bico('paw')} ${r.fauna}` : '—'}</td>
-      <td>${r.haEvit > 0 ? `<span style="color:#5b21b6;font-weight:700">${formatNum(r.haEvit,1)} ha</span>` : '—'}</td>
+      <td>${r.haEvit > 0 ? `<span style="color:var(--roxo);font-weight:700">${formatNum(r.haEvit,1)} ha</span>` : '—'}</td>
       <td>
         <div style="display:flex;align-items:center;gap:6px">
-          <div class="bar-wrap" style="width:60px"><div class="bar-fill" style="width:${r.pct}%;background:${r.pct>70?'#059669':r.pct>40?'#f59e0b':'#ef4444'}"></div></div>
+          <div class="bar-wrap" style="width:60px"><div class="bar-fill" style="width:${r.pct}%;background:${r.pct>70?'var(--sucesso)':r.pct>40?'var(--aviso)':'var(--erro)'}"></div></div>
           <span style="font-size:.76rem">${r.pct}%</span>
         </div>
       </td>
@@ -1414,7 +1175,7 @@ function tabelaBrigadistas(registros) {
     <tbody>${rows.map(r=>`<tr>
       <td>${esc(r.nome)}</td>
       <td>${r.nats.map(n=>`<span class="nat-chip ${n}">${natIco(n)}</span>`).join(' ')}</td>
-      <td><div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap" style="width:44px"><div class="bar-fill" style="width:${Math.round(r.n/maxN*100)}%;background:#2D6A4F"></div></div><strong>${r.n}</strong></div></td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap" style="width:44px"><div class="bar-fill" style="width:${Math.round(r.n/maxN*100)}%;background:var(--verde-medio)"></div></div><strong>${r.n}</strong></div></td>
       <td>${r.fauna > 0 ? `${bico('paw')} ${r.fauna}` : '—'}</td>
       <td style="font-size:.78rem;color:var(--cinza-500)">${r.ultima ? new Date(r.ultima).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'America/Rio_Branco'}) : '—'}</td>
     </tr>`).join('')}</tbody>
@@ -1435,7 +1196,7 @@ function tabelaRegional(registros) {
   return `<table class="rel-table">
     <thead><tr>
       <th>Regional</th><th>Registros</th><th>Prevenção</th><th>Combate</th><th>Monitoramento</th>
-      <th>Fauna</th><th style="color:#5b21b6">Área evitada</th><th>% Valid.</th>
+      <th>Fauna</th><th style="color:var(--roxo)">Área evitada</th><th>% Valid.</th>
     </tr></thead>
     <tbody>${rows.map(r=>{
       const regs = cnt[r.key]||[]
@@ -1443,7 +1204,7 @@ function tabelaRegional(registros) {
       const comb = regs.filter(x=>x.natureza==='combate').length
       const moni = regs.filter(x=>x.natureza==='monitoramento').length
       const barraN = r.n > 0
-        ? `<div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap" style="width:44px"><div class="bar-fill" style="width:${Math.round(r.n/maxN*100)}%;background:#2D6A4F"></div></div><strong>${r.n}</strong></div>`
+        ? `<div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap" style="width:44px"><div class="bar-fill" style="width:${Math.round(r.n/maxN*100)}%;background:var(--verde-medio)"></div></div><strong>${r.n}</strong></div>`
         : '—'
       return `<tr>
         <td><strong>${esc(r.regional)}</strong></td>
@@ -1452,7 +1213,7 @@ function tabelaRegional(registros) {
         <td>${comb||'—'}</td>
         <td>${moni||'—'}</td>
         <td>${r.fauna||'—'}</td>
-        <td>${r.haEvit > 0 ? `<span style="color:#5b21b6;font-weight:700">${formatNum(r.haEvit,1)} ha</span>` : '—'}</td>
+        <td>${r.haEvit > 0 ? `<span style="color:var(--roxo);font-weight:700">${formatNum(r.haEvit,1)} ha</span>` : '—'}</td>
         <td>${r.n?r.pct+'%':'—'}</td>
       </tr>`
     }).join('')}</tbody>
@@ -1535,16 +1296,16 @@ async function salvarValidacao() {
   const status = document.getElementById('vm-status').value
   const motivo = document.getElementById('vm-motivo').value.trim() || null
   if (['requer_correcao','rejeitado'].includes(status) && !motivo) {
-    alert('Por favor, informe o motivo antes de salvar.')
+    toast('Informe o motivo antes de salvar.', 'warning')
     return
   }
   const { error } = await db
     .from('registros_campo')
     .update({ status_validacao: status, motivo_rejeicao: motivo })
     .eq('id', _validModalId)
-  if (error) { alert('Erro ao salvar: ' + error.message); return }
+  if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return }
   fecharModalValidacao()
-  toast('Validação salva!', 'ok')
+  toast('Validação salva!', 'success')
   // Recarrega os dados para refletir a mudança
   await carregarDados()
 }
@@ -1589,7 +1350,7 @@ function renderFauna() {
   const cont = document.getElementById('tab-fauna')
 
   if (!f.length) {
-    cont.innerHTML = `<div style="text-align:center;padding:4rem 2rem;color:#9ca3af">
+    cont.innerHTML = `<div style="text-align:center;padding:4rem 2rem;color:var(--cinza-400)">
       <div style="font-size:2.5rem;margin-bottom:12px">${bico('paw')}</div>
       <div style="font-size:.9rem;font-weight:600">Sem registros de fauna no período</div>
       <div style="font-size:.8rem;margin-top:4px">Tente ampliar o intervalo de datas</div>
@@ -1605,7 +1366,7 @@ function renderFauna() {
   cont.innerHTML = `
     <!-- Botão Álbum -->
     <div style="margin-bottom:18px">
-      <button class="btn-abrir-album" onclick="abrirAlbumOverlay()">
+      <button class="btn btn-primary btn-abrir-album" onclick="abrirAlbumOverlay()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         Álbum de Fauna
       </button>
@@ -1625,7 +1386,7 @@ function renderFauna() {
         <div class="fkpi-n">${totalCetas}</div>
         <div class="fkpi-l">Enc. ao CETAS</div>
       </div>
-      <div class="fkpi fkpi-obito">
+      <div class="fkpi fkpi-obito${totalObito > 0 ? ' tem' : ''}">
         <div class="fkpi-n">${totalObito}</div>
         <div class="fkpi-l">Óbitos</div>
       </div>
@@ -1732,7 +1493,8 @@ function albumGetOverlay() {
   if (document.getElementById('album-overlay')) return
   const el = document.createElement('div')
   el.id = 'album-overlay'
-  el.className = 'album-ov'
+  el.className = 'album-ov mesa-ov'
+  el.dataset.pilha = 'propria'   // Esc e fechar são desta tela
   el.setAttribute('hidden', '')
   el.innerHTML = `
     <div class="album-ov-head">
@@ -1958,7 +1720,7 @@ function initFaunaClasse(f) {
         data: vals,
         backgroundColor: ativos.map(c => COR_CLASSE[c]),
         borderWidth: 2,
-        borderColor: 'rgba(255,255,255,.85)',
+        borderColor: CR.fundo,
         hoverBorderWidth: 0,
         hoverOffset: 10,
       }]
@@ -2026,15 +1788,15 @@ function initFaunaCond(f) {
         },
         datalabels: {
           display: true, formatter: dlValPct,
-          color: '#374151', anchor: 'end', align: 'end', offset: 2, clamp: true,
+          color: CR.txt2, anchor: 'end', align: 'end', offset: 2, clamp: true,
           font: { size: 10, weight: '600' }
         }
       },
       scales: {
         x: { grid: { display: false }, border: { display: false },
-             ticks: { font: { size: 11 }, color: '#6b7280' } },
-        y: { beginAtZero: true, ticks: { precision: 0, color: '#9ca3af', font: { size: 10 } },
-             grid: { color: 'rgba(0,0,0,.05)' }, border: { display: false } }
+             ticks: { font: { size: 11 }, color: CR.tick } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: CR.sub, font: { size: 10 } },
+             grid: { color: CR.grade }, border: { display: false } }
       }
     }
   })
@@ -2091,10 +1853,10 @@ function initFaunaRegional(f) {
         }
       },
       scales: {
-        x: { stacked: true, beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' },
-             border: { display: false }, ticks: { precision: 0, color: '#9ca3af', font: { size: 10 } } },
+        x: { stacked: true, beginAtZero: true, grid: { color: CR.grade },
+             border: { display: false }, ticks: { precision: 0, color: CR.sub, font: { size: 10 } } },
         y: { stacked: true, grid: { display: false }, border: { display: false },
-             ticks: { color: '#374151', font: { size: 12, weight: '500' } } }
+             ticks: { color: CR.txt2, font: { size: 12, weight: '500' } } }
       }
     }
   })
@@ -2148,15 +1910,15 @@ function initFaunaBrigada(f) {
         },
         datalabels: {
           display: true, formatter: dlValPct,
-          color: '#374151', anchor: 'end', align: 'end', offset: 4, clamp: true,
+          color: CR.txt2, anchor: 'end', align: 'end', offset: 4, clamp: true,
           font: { size: 10, weight: '600' }
         }
       },
       scales: {
-        x: { beginAtZero: true, grace: '18%', grid: { color: 'rgba(0,0,0,.05)' },
-             border: { display: false }, ticks: { precision: 0, color: '#9ca3af', font: { size: 10 } } },
+        x: { beginAtZero: true, grace: '18%', grid: { color: CR.grade },
+             border: { display: false }, ticks: { precision: 0, color: CR.sub, font: { size: 10 } } },
         y: { grid: { display: false }, border: { display: false },
-             ticks: { color: '#374151', font: { size: 12, weight: '500' } } }
+             ticks: { color: CR.txt2, font: { size: 12, weight: '500' } } }
       }
     }
   })
@@ -2220,15 +1982,15 @@ function initFaunaEspecie(f) {
         },
         datalabels: {
           display: true, formatter: dlValPct,
-          color: '#374151', anchor: 'end', align: 'end', offset: 4, clamp: true,
+          color: CR.txt2, anchor: 'end', align: 'end', offset: 4, clamp: true,
           font: { size: 10, weight: '600' }
         }
       },
       scales: {
-        x: { beginAtZero: true, grace: '18%', grid: { color: 'rgba(0,0,0,.05)' },
-             border: { display: false }, ticks: { precision: 0, color: '#9ca3af', font: { size: 10 } } },
+        x: { beginAtZero: true, grace: '18%', grid: { color: CR.grade },
+             border: { display: false }, ticks: { precision: 0, color: CR.sub, font: { size: 10 } } },
         y: { grid: { display: false }, border: { display: false },
-             ticks: { color: '#374151', font: { size: 12, weight: '500' } } }
+             ticks: { color: CR.txt2, font: { size: 12, weight: '500' } } }
       }
     }
   })
@@ -2360,7 +2122,7 @@ function renderEA() {
             .map(([id, nome]) => `<option value="${id}"${id === ucAtual ? ' selected' : ''}>${esc(nome)}</option>`).join('')}
         </select>
       </div>
-      <button class="btn-export" onclick="exportarEAParticipantes()">${bico('download')} Exportar Participantes CSV</button>
+      <button class="btn btn-secondary" onclick="exportarEAParticipantes()">${bico('download')} Exportar Participantes CSV</button>
     </div>`
 
   const secKPIs = `
@@ -2375,7 +2137,7 @@ function renderEA() {
 
   let secConteudo
   if (totalAcoes === 0) {
-    secConteudo = `<div style="text-align:center;padding:3rem 1rem;color:#9ca3af;border:1.5px dashed #e5e7eb;border-radius:12px;margin-bottom:14px">
+    secConteudo = `<div style="text-align:center;padding:3rem 1rem;color:var(--cinza-400);border:1.5px dashed var(--cinza-200);border-radius:12px;margin-bottom:14px">
       <div style="font-size:.9rem;font-weight:600;margin-bottom:4px">Nenhuma ação de EA no período selecionado</div>
       <div style="font-size:.8rem">Ajuste os filtros acima para ampliar a busca</div>
     </div>`
@@ -2484,7 +2246,7 @@ function initChartEAMensal(regs, parts) {
           borderColor: '#12A66A', backgroundColor: 'rgba(18,166,106,.12)',
           fill: true, tension: 0.35, yAxisID: 'y',
           pointRadius: 4, pointBackgroundColor: '#12A66A',
-          pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverRadius: 6,
+          pointBorderColor: CR.fundo, pointBorderWidth: 2, pointHoverRadius: 6,
         },
         {
           label: 'Participantes',
@@ -2492,7 +2254,7 @@ function initChartEAMensal(regs, parts) {
           borderColor: '#3B82C4', backgroundColor: 'rgba(59,130,196,.12)',
           fill: true, tension: 0.35, yAxisID: 'yParts',
           pointRadius: 4, pointBackgroundColor: '#3B82C4',
-          pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverRadius: 6,
+          pointBorderColor: CR.fundo, pointBorderWidth: 2, pointHoverRadius: 6,
         },
       ]
     },
@@ -2501,7 +2263,7 @@ function initChartEAMensal(regs, parts) {
       interaction: { mode: 'index', intersect: false },
       plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, padding: 12 } } },
       scales: {
-        y:      { beginAtZero: true, position: 'left',  ticks: { precision: 0, color: '#12A66A', font: { size: 10 } }, grid: { color: 'rgba(0,0,0,.05)' } },
+        y:      { beginAtZero: true, position: 'left',  ticks: { precision: 0, color: '#12A66A', font: { size: 10 } }, grid: { color: CR.grade } },
         yParts: { beginAtZero: true, position: 'right', ticks: { precision: 0, color: '#3B82C4', font: { size: 10 } }, grid: { drawOnChartArea: false } },
         x: { grid: { display: false }, ticks: { maxRotation: 35, font: { size: 10 } } }
       }
@@ -2524,7 +2286,7 @@ function initChartEASexo(parts) {
       datasets: [{
         data: [cnt.masculino, cnt.feminino, cnt.outro, cnt.nao_informado],
         backgroundColor: ['#3B82C4', '#EC4899', '#F59E0B', '#9CA3AF'],
-        borderWidth: 3, borderColor: '#fff', hoverOffset: 10,
+        borderWidth: 3, borderColor: CR.fundo, hoverOffset: 10,
       }]
     },
     options: {
@@ -2568,7 +2330,7 @@ function initChartEAFaixa(parts) {
         tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} (${Math.round(ctx.parsed.y / total * 100)}%)` } }
       },
       scales: {
-        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(0,0,0,.05)' } },
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: CR.grade } },
         x: { grid: { display: false }, ticks: { font: { size: 10 } } }
       }
     }
@@ -2603,11 +2365,11 @@ function initChartEARegional(regs, parts) {
       plugins: {
         legend: { display: false },
         tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x} participante${ctx.parsed.x !== 1 ? 's' : ''}` } },
-        datalabels: { display: true, formatter: dlValPct, color: '#374151', anchor: 'end', align: 'end', offset: 4, clamp: true, font: { size: 10, weight: '600' } }
+        datalabels: { display: true, formatter: dlValPct, color: CR.txt2, anchor: 'end', align: 'end', offset: 4, clamp: true, font: { size: 10, weight: '600' } }
       },
       scales: {
-        x: { beginAtZero: true, grace: '18%', grid: { color: 'rgba(0,0,0,.05)' }, border: { display: false }, ticks: { precision: 0, color: '#9ca3af', font: { size: 10 } } },
-        y: { grid: { display: false }, border: { display: false }, ticks: { color: '#374151', font: { size: 12, weight: '500' } } }
+        x: { beginAtZero: true, grace: '18%', grid: { color: CR.grade }, border: { display: false }, ticks: { precision: 0, color: CR.sub, font: { size: 10 } } },
+        y: { grid: { display: false }, border: { display: false }, ticks: { color: CR.txt2, font: { size: 12, weight: '500' } } }
       }
     }
   })
@@ -2643,11 +2405,11 @@ function initChartEAUC(regs, parts, regById) {
       plugins: {
         legend: { display: false },
         tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x} participante${ctx.parsed.x !== 1 ? 's' : ''}` } },
-        datalabels: { display: true, formatter: dlValPct, color: '#374151', anchor: 'end', align: 'end', offset: 4, clamp: true, font: { size: 10, weight: '600' } }
+        datalabels: { display: true, formatter: dlValPct, color: CR.txt2, anchor: 'end', align: 'end', offset: 4, clamp: true, font: { size: 10, weight: '600' } }
       },
       scales: {
-        x: { beginAtZero: true, grace: '18%', grid: { color: 'rgba(0,0,0,.05)' }, border: { display: false }, ticks: { precision: 0, color: '#9ca3af', font: { size: 10 } } },
-        y: { grid: { display: false }, border: { display: false }, ticks: { color: '#374151', font: { size: 12, weight: '500' } } }
+        x: { beginAtZero: true, grace: '18%', grid: { color: CR.grade }, border: { display: false }, ticks: { precision: 0, color: CR.sub, font: { size: 10 } } },
+        y: { grid: { display: false }, border: { display: false }, ticks: { color: CR.txt2, font: { size: 12, weight: '500' } } }
       }
     }
   })
@@ -2762,19 +2524,18 @@ async function abrirPresencaModal(url) {
   if (!modal) {
     modal = document.createElement('div')
     modal.id = 'ea-presenca-modal'
-    modal.className = 'val-modal-bg'
+    modal.className = 'val-modal-bg mesa-ov'
     modal.setAttribute('hidden', '')
     modal.innerHTML = `
       <div class="val-modal" style="max-width:720px;width:95vw">
         <div class="val-modal-header">
           <span>Lista de Presença</span>
-          <button class="val-modal-close" onclick="fecharPresencaModal()">&#x2715;</button>
+          <button class="val-modal-close" data-fechar aria-label="Fechar" onclick="fecharPresencaModal()">&#x2715;</button>
         </div>
-        <div id="ea-presenca-conteudo" style="max-height:70vh;overflow:auto;background:#f3f4f6;min-height:200px"></div>
+        <div id="ea-presenca-conteudo" class="rb-presenca"></div>
         <div class="val-modal-footer">
-          <button class="btn-sec" onclick="fecharPresencaModal()">Fechar</button>
-          <a id="ea-presenca-dl" href="#" target="_blank" rel="noopener" class="btn-prim"
-             style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">
+          <button class="btn btn-secondary" onclick="fecharPresencaModal()">Fechar</button>
+          <a id="ea-presenca-dl" href="#" target="_blank" rel="noopener" class="btn btn-primary">
             ${bico('download')} Abrir original
           </a>
         </div>
@@ -2859,30 +2620,34 @@ document.addEventListener('click', ev => {
   const btn = ev.target.closest('.btn-ea-presenca')
   if (btn) { ev.stopPropagation(); abrirPresencaModal(btn.dataset.url) }
 })
-document.getElementById('vm-status').addEventListener('change', function() {
-  document.getElementById('vm-motivo-wrap').hidden = !['requer_correcao','rejeitado'].includes(this.value)
-})
-document.getElementById('vm-cancelar').addEventListener('click', fecharModalValidacao)
-document.getElementById('vm-salvar').addEventListener('click', salvarValidacao)
-document.getElementById('validacao-modal').addEventListener('click', function(ev) {
-  if (ev.target === this) fecharModalValidacao()
+// A janela de validação vem DEPOIS deste <script> no HTML: ligar só quando a página
+// terminou de ler (antes, os botões Cancelar/Salvar ficavam sem ação e a página dava erro).
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('vm-status').addEventListener('change', function() {
+    document.getElementById('vm-motivo-wrap').hidden = !['requer_correcao','rejeitado'].includes(this.value)
+  })
+  document.getElementById('vm-cancelar').addEventListener('click', fecharModalValidacao)
+  document.getElementById('vm-salvar').addEventListener('click', salvarValidacao)
+  document.getElementById('validacao-modal').addEventListener('click', function(ev) {
+    if (ev.target === this) fecharModalValidacao()
+  })
 })
 </script>
 
 <!-- ══ MODAL DE VALIDAÇÃO (gestor) ════════════════════════════ -->
-<div id="validacao-modal" class="val-modal-bg" hidden>
+<div id="validacao-modal" class="val-modal-bg mesa-ov" hidden>
   <div class="val-modal">
     <div class="val-modal-header">
       <span>Validar Registro</span>
-      <button class="val-modal-close" id="vm-fechar-x" onclick="fecharModalValidacao()">&#x2715;</button>
+      <button class="val-modal-close" id="vm-fechar-x" data-fechar aria-label="Fechar" onclick="fecharModalValidacao()">&#x2715;</button>
     </div>
     <div class="val-modal-body">
       <p style="font-size:.85rem;color:var(--cinza-600);margin:.25rem 0 1rem">
         <strong id="vm-nome"></strong> · <span id="vm-ativ"></span>
       </p>
 
-      <label class="campo-label">Status de validação</label>
-      <select id="vm-status" class="campo-input">
+      <label class="form-label">Status de validação</label>
+      <select id="vm-status" class="form-control">
         <option value="aguardando">Aguardando</option>
         <option value="validado">Validado</option>
         <option value="requer_correcao">Requer correção</option>
@@ -2890,14 +2655,14 @@ document.getElementById('validacao-modal').addEventListener('click', function(ev
       </select>
 
       <div id="vm-motivo-wrap" hidden style="margin-top:.75rem">
-        <label class="campo-label">Motivo (obrigatório)</label>
-        <textarea id="vm-motivo" class="campo-input" rows="3"
+        <label class="form-label">Motivo (obrigatório)</label>
+        <textarea id="vm-motivo" class="form-control" rows="3"
           placeholder="Descreva o que o brigadista precisa corrigir ou o motivo da rejeição…"></textarea>
       </div>
     </div>
     <div class="val-modal-footer">
-      <button id="vm-cancelar" class="btn-sec">Cancelar</button>
-      <button id="vm-salvar" class="btn-prim">Salvar</button>
+      <button id="vm-cancelar" class="btn btn-secondary">Cancelar</button>
+      <button id="vm-salvar" class="btn btn-primary">Salvar</button>
     </div>
   </div>
 </div>

@@ -1,0 +1,366 @@
+/* Validação de Campo (Brigadas) — tela de mesa (body.mesa). Só tokens de css/mesa.css; cores de natureza = dado. */
+/* ── Tokens de natureza (inline — brigada.css não está no shell principal) */
+:root {
+  --nat-prev : #12A66A;
+  --nat-comb : #EF5B3C;
+  --nat-moni : #3B82C4;
+  --nat-prev-bg : rgba(18,166,106,.12);
+  --nat-comb-bg : rgba(239,91,60,.12);
+  --nat-moni-bg : rgba(59,130,196,.12);
+}
+
+/* ── KPIs ─────────────────────────────────────────── */
+.kpi-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px }
+.kpi-box { flex:1; min-width:130px; background:var(--sup);
+           border:1.5px solid var(--lin); border-radius:10px;
+           padding:14px 16px; display:flex; flex-direction:column; gap:2px;
+           cursor:pointer; transition:.15s; user-select:none }
+.kpi-box:hover { border-color:var(--pri-400); box-shadow:0 2px 8px rgba(0,0,0,.07) }
+.kpi-box.kpi-ativo { border-color:var(--txt);
+                     box-shadow:var(--anel) }
+.kpi-n   { font-size:1.8rem; font-weight:700; line-height:1; color:var(--txt); font-variant-numeric:tabular-nums }
+.kpi-l   { font-size:.78rem; color:var(--txt-2) }
+.kpi-n.alerta { color:var(--alerta) }
+.kpi-n.verde  { color:var(--ok) }
+
+/* ── Filtros ──────────────────────────────────────── */
+.filtros-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px }
+.tab-btn { padding:6px 16px; border-radius:999px; border:1.5px solid var(--lin);
+           background:transparent; font-size:.83rem; cursor:pointer; font-weight:500;
+           color:var(--txt-2); white-space:nowrap; transition:.15s }
+.tab-btn.ativo { background:var(--txt); color:var(--sup); border-color:var(--txt) }
+.search-wrap { flex:1; min-width:200px; position:relative }
+.search-wrap input { width:100%; padding:7px 12px 7px 34px; border-radius:8px;
+                     border:1.5px solid var(--lin); font-size:.85rem;
+                     background:var(--sup) }
+.search-wrap svg { position:absolute; left:10px; top:50%; transform:translateY(-50%);
+                   opacity:.45; pointer-events:none }
+
+/* ── Cards de registro ───────────────────────────── */
+#lista-registros { display:grid; gap:12px }
+
+.rc-card { background:var(--sup); border:1px solid var(--lin);
+           border-radius:12px; padding:16px 18px; cursor:pointer;
+           transition:.15s; display:grid; grid-template-columns:1fr auto;
+           gap:8px; align-items:start }
+.rc-card:hover { border-color:var(--pri-400); box-shadow:0 2px 8px rgba(0,0,0,.06) }
+/* Requer correção: destaque rosa/magenta para localizar rápido */
+.rc-card--correcao { border-color:var(--roxo) }
+.rc-card--correcao:hover { border-color:var(--roxo-txt) }
+
+.rc-top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px }
+.nat-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 10px;
+            border-radius:999px; font-size:.75rem; font-weight:600 }
+.nat-chip.prevencao   { background:var(--nat-prev-bg); color:var(--nat-prev) }
+.nat-chip.combate     { background:var(--nat-comb-bg); color:var(--nat-comb) }
+.nat-chip.monitoramento { background:var(--nat-moni-bg); color:var(--nat-moni) }
+
+.rc-codigo { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+             font-size:.78rem; font-weight:700; letter-spacing:.4px; color:var(--txt);
+             background:var(--bg-2); padding:1px 7px; border-radius:6px; margin-bottom:3px }
+.rc-codigo-modal { font-size:.92rem; margin-bottom:10px }
+.rc-titulo { font-size:.92rem; font-weight:600; color:var(--txt) }
+.rc-meta   { font-size:.8rem; color:var(--txt-2); display:flex; gap:12px; flex-wrap:wrap; margin-top:4px }
+.rc-meta span { display:flex; align-items:center; gap:3px }
+
+.rc-badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px }
+.badge-sm  { padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:600 }
+
+/* status validação */
+.badge-aguardando     { background:var(--aviso-bg); color:var(--aviso) }
+.badge-validado       { background:var(--verde-bg); color:var(--sucesso) }
+.badge-requer_correcao { background:var(--roxo-bg); color:var(--roxo-txt) }
+.badge-rejeitado      { background:var(--erro-bg); color:var(--erro) }
+
+/* fauna pendente */
+.badge-fauna-pend { background:var(--info-bg); color:var(--info) }
+.badge-fauna-ok   { background:var(--ok-bg); color:var(--sucesso) }
+
+.rc-actions { display:flex; flex-direction:column; gap:6px; align-items:flex-end }
+.btn-ver { padding:6px 14px; border-radius:8px; font-size:.8rem; font-weight:600;
+           background:var(--txt); color:var(--sup); border:none; cursor:pointer;
+           white-space:nowrap }
+.btn-ver:hover { opacity:.85 }
+
+/* ── Modal ───────────────────────────────────────── */
+#modal-detalhe .modal { max-width:780px; width:95vw }
+
+/* sem faixa colorida no topo da janela (regra da mesa): a natureza fica no selo */
+.modal-natureza-bar { display:none }
+.modal-natureza-bar.prevencao   { background:var(--nat-prev) }
+.modal-natureza-bar.combate     { background:var(--nat-comb) }
+.modal-natureza-bar.monitoramento { background:var(--nat-moni) }
+
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 24px;
+               margin-bottom:16px }
+@media(max-width:520px){ .detail-grid{ grid-template-columns:1fr } }
+
+.detail-field label { font-size:.73rem; color:var(--txt-2);
+                      font-weight:600; text-transform:uppercase; letter-spacing:.04em }
+.detail-field p     { margin:2px 0 0; font-size:.88rem; color:var(--txt) }
+
+/* Fotos */
+.fotos-grid { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px }
+.foto-thumb-val { width:90px; height:68px; object-fit:cover; border-radius:7px;
+                  cursor:pointer; border:1.5px solid var(--lin) }
+.foto-thumb-val:hover { border-color:var(--pri-400) }
+
+/* ── Participantes (educação ambiental) ──────────────────────── */
+.part-table { width:100%; border-collapse:collapse; font-size:.83rem; margin-bottom:16px }
+.part-table th, .part-table td { text-align:left; padding:7px 10px;
+                                 border-bottom:1px solid var(--lin) }
+.part-table th { font-weight:600; color:var(--txt-2); font-size:.74rem;
+                 text-transform:uppercase; letter-spacing:.3px }
+.part-table tbody tr:last-child td { border-bottom:none }
+
+/* ── Fauna cards ─────────────────────────────────────────────── */
+.fauna-card { border:1px solid var(--lin); border-radius:10px;
+              margin-bottom:8px; overflow:hidden }
+.fauna-card:last-child { margin-bottom:0 }
+
+.fauna-card-head { display:grid; grid-template-columns:auto 1fr auto;
+                   gap:10px; align-items:center; padding:10px 14px;
+                   cursor:pointer; user-select:none; background:var(--sup);
+                   transition:.12s }
+.fauna-card-head:hover { background:var(--sup-2) }
+.fauna-card-head.expandido { background:var(--sup-2);
+                              border-bottom:1px solid var(--lin) }
+
+.fauna-icon-val { font-size:1.4rem; line-height:1 }
+.fauna-det strong { font-size:.87rem; display:block }
+.fauna-det span   { font-size:.78rem; color:var(--txt-2) }
+
+.fauna-head-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px }
+.fauna-chevron { font-size:.75rem; color:var(--txt-2); transition:.2s }
+.fauna-card-head.expandido .fauna-chevron { transform:rotate(180deg) }
+
+.badge-conf   { background:var(--verde-bg); color:var(--sucesso); padding:2px 9px;
+                border-radius:999px; font-size:.72rem; font-weight:600 }
+.badge-pend   { background:var(--aviso-bg); color:var(--aviso); padding:2px 9px;
+                border-radius:999px; font-size:.72rem; font-weight:600 }
+
+/* corpo expandido */
+.fauna-card-body { display:none; padding:14px; background:var(--sup-2) }
+.fauna-card-body.aberto { display:block }
+
+/* fotos da fauna */
+.fauna-fotos-grid { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px }
+.fauna-foto-thumb { width:82px; height:62px; object-fit:cover; border-radius:7px;
+                    cursor:pointer; border:1.5px solid var(--lin) }
+.fauna-foto-thumb:hover { border-color:var(--pri-400) }
+
+/* formulário de edição inline */
+.fauna-edit-form { background:var(--branco); border:1px solid var(--lin);
+                   border-radius:8px; padding:12px 14px; margin-top:8px; display:none }
+.fauna-edit-form.aberto { display:block }
+.fauna-edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; margin-bottom:10px }
+@media(max-width:480px){ .fauna-edit-grid{ grid-template-columns:1fr } }
+.fauna-edit-grid label { font-size:.72rem; font-weight:600; color:var(--txt-2);
+                          text-transform:uppercase; letter-spacing:.04em; display:block; margin-bottom:2px }
+.fauna-edit-grid select,
+.fauna-edit-grid input,
+.fauna-edit-form  textarea { width:100%; padding:5px 9px; border-radius:7px;
+                              border:1.5px solid var(--lin); font-size:.84rem;
+                              background:var(--sup) }
+.fauna-edit-form textarea { resize:vertical; min-height:52px }
+/* Autocomplete de espécies no campo "Nome científico" */
+.fauna-ac-lista { list-style:none; margin:2px 0 0; padding:0; position:absolute; z-index:50;
+                  width:100%; max-height:190px; overflow-y:auto; background:var(--branco);
+                  border:1.5px solid var(--lin); border-radius:9px;
+                  box-shadow:0 4px 16px rgba(0,0,0,.12) }
+.fauna-ac-lista li { padding:7px 11px; cursor:pointer; font-size:.82rem;
+                     border-bottom:1px solid var(--cinza-100) }
+.fauna-ac-lista li:last-child { border-bottom:none }
+.fauna-ac-lista li:hover { background:var(--pri-50) }
+.fauna-ac-lista .fauna-ac-pop { color:var(--cinza-500); font-style:italic; font-size:.76rem }
+.fauna-edit-actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap }
+.btn-fauna-salvar { background:var(--ok); color:#fff; padding:6px 16px; border-radius:8px;
+                    font-size:.82rem; font-weight:600; border:none; cursor:pointer }
+.btn-fauna-salvar:hover { opacity:.88 }
+.btn-fauna-cancelar { background:var(--lin); color:var(--cinza-900); padding:6px 14px;
+                      border-radius:8px; font-size:.82rem; font-weight:600; border:none; cursor:pointer }
+
+/* Historico */
+.hist-timeline { display:flex; flex-direction:column; gap:0 }
+.hist-item { display:flex; gap:10px; padding:8px 0;
+             border-left:2px solid var(--lin); padding-left:14px;
+             position:relative }
+.hist-item::before { content:''; position:absolute; left:-5px; top:14px;
+                     width:8px; height:8px; border-radius:50%;
+                     background:var(--pri-400); border:2px solid var(--branco) }
+.hist-data  { font-size:.74rem; color:var(--txt-2); white-space:nowrap }
+.hist-body  { flex:1 }
+.hist-body strong { font-size:.83rem; display:block }
+.hist-body span   { font-size:.78rem; color:var(--txt-2) }
+
+/* Ações do modal */
+.modal-acoes { display:flex; gap:8px; flex-wrap:wrap; padding-top:12px;
+               border-top:1px solid var(--lin); margin-top:4px }
+.btn-validar    { background:var(--ok); color:#fff }
+.btn-correcao   { background:var(--alerta); color:#fff }
+.btn-rejeitar   { background:var(--erro); color:#fff }
+.btn-promover   { background:var(--info); color:#fff }
+.btn-acao { padding:8px 16px; border-radius:8px; font-size:.84rem; font-weight:600;
+            border:none; cursor:pointer }
+.btn-acao:hover { opacity:.88 }
+
+/* Motivo input (inline) */
+.motivo-wrap { margin:10px 0; display:none }
+.motivo-wrap.visivel { display:block }
+.motivo-wrap textarea { width:100%; padding:8px 10px; border-radius:8px;
+                        border:1.5px solid var(--lin);
+                        font-size:.85rem; resize:vertical; min-height:60px }
+.veredito-row { display:flex; gap:8px; margin-bottom:6px }
+.veredito-btn { padding:4px 12px; border-radius:999px; font-size:.78rem; font-weight:600;
+                border:1.5px solid var(--lin); background:transparent;
+                cursor:pointer; transition:.12s }
+.veredito-btn.sel { background:var(--txt); color:var(--sup); border-color:var(--txt) }
+
+/* Confirmar espécie modal inline */
+.confirmar-esp-wrap { background:var(--sup-2); border-radius:8px;
+                      padding:10px 12px; margin-top:6px; display:none }
+.confirmar-esp-wrap.visivel { display:block }
+.confirmar-esp-wrap input { width:100%; padding:6px 10px; border-radius:7px;
+                            border:1.5px solid var(--lin); font-size:.84rem }
+
+/* GPS link */
+.gps-link { font-size:.8rem; color:var(--pri-400); text-decoration:none }
+.gps-link:hover { text-decoration:underline }
+
+/* Foto lightbox */
+#lightbox { position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:9999;
+            display:flex; align-items:center; justify-content:center; cursor:zoom-out }
+#lightbox img { max-width:92vw; max-height:92vh; border-radius:6px; object-fit:contain }
+#lightbox.oculto { display:none }
+
+/* ── Mapa de validação ── */
+.val-map-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+.val-map-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.val-map-chk { font-size:.78rem; display:flex; align-items:center; gap:5px; cursor:pointer }
+.val-map-sel { font-size:.78rem; padding:4px 6px; border:1px solid var(--lin); border-radius:6px; background:var(--branco) }
+.val-mapa { width:100%; height:320px; border-radius:10px; border:1px solid var(--lin); overflow:hidden; background:var(--bg-2) }
+/* Blindagem: garante que nenhuma regra global de imagem encolha os tiles do Leaflet */
+.val-mapa .leaflet-tile,
+.val-mapa img.leaflet-image-layer,
+.val-mapa .leaflet-marker-icon { max-width:none !important; max-height:none !important }
+.val-map-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:8px }
+.val-evidencia { font-size:.8rem; font-weight:600; padding:4px 10px; border-radius:20px; background:var(--cinza-100); color:var(--cinza-700) }
+.val-evidencia.tem-fogo { background:var(--erro-bg); color:var(--erro) }
+.val-evidencia.sem-fogo { background:var(--verde-bg); color:var(--sucesso) }
+.val-map-acoes { display:flex; gap:8px }
+.val-btn-edit { font-size:.78rem; font-weight:600; padding:6px 12px; border-radius:8px; cursor:pointer;
+                border:1px solid var(--pri-400); background:var(--branco); color:var(--sucesso) }
+.val-btn-edit:hover { background:var(--verde-bg) }
+.val-btn-edit svg { width:15px; height:15px; vertical-align:-.15em }
+.val-area-info { font-size:.8rem; color:var(--cinza-700); margin:8px 0 0; min-height:1em }
+/* Tela cheia: a seção do mapa ocupa toda a viewport, com camadas/edição */
+#modal-mapa-sec.val-map-fs {
+  position:fixed; inset:0; z-index:5000; margin:0; padding:12px 14px;
+  background:var(--bg); display:flex; flex-direction:column; gap:8px; overflow:auto
+}
+#modal-mapa-sec.val-map-fs .val-map-head { flex:0 0 auto; margin:0 }
+#modal-mapa-sec.val-map-fs .val-mapa { flex:1 1 auto; height:auto; min-height:0 }
+#modal-mapa-sec.val-map-fs .val-map-foot,
+#modal-mapa-sec.val-map-fs .val-area-info { flex:0 0 auto }
+.val-area-info b { color:var(--sucesso) }
+
+/* ── Incêndio Evitado ──────────────────────────────── */
+.aie-banner { display:flex; align-items:center; justify-content:space-between; margin:16px 0 6px }
+.aie-banner .form-label { margin:0 }
+.aie-total-pill {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--roxo-bg); color:var(--roxo);
+  border:1.5px solid var(--lin-forte); border-radius:999px;
+  padding:4px 14px; font-size:.82rem; font-weight:700; white-space:nowrap
+}
+.aie-total-pill b { font-size:1.05rem }
+.aie-hint { font-size:.78rem; color:var(--txt-2); margin:0 0 10px }
+.aie-lista { display:grid; gap:8px; margin-bottom:10px }
+.aie-item {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+  background:var(--sup-2); border:1px solid var(--lin); border-radius:9px; padding:10px 12px
+}
+.aie-item-ha {
+  display:inline-block; background:var(--roxo-bg); color:var(--roxo);
+  border-radius:6px; padding:2px 9px; font-size:.83rem; font-weight:700; margin-bottom:4px
+}
+.aie-item-desc { font-size:.82rem; color:var(--cinza-700) }
+.aie-item-acoes { display:flex; flex-direction:column; gap:4px; flex-shrink:0 }
+.aie-item-acoes button {
+  padding:3px 10px; border-radius:6px; border:1.5px solid; font-size:.74rem;
+  font-weight:600; cursor:pointer; background:transparent; white-space:nowrap
+}
+.aie-item-acoes .btn-ed  { border-color:var(--lin-forte); color:var(--roxo) }
+.aie-item-acoes .btn-ed:hover  { background:var(--roxo-bg) }
+.aie-item-acoes .btn-del { border-color:var(--erro-borda); color:var(--erro) }
+.aie-item-acoes .btn-del:hover { background:var(--erro-bg) }
+.aie-form-novo {
+  background:var(--sup-2); border:1.5px dashed var(--lin-forte);
+  border-radius:9px; padding:12px; margin-bottom:10px
+}
+.aie-form-titulo { font-size:.82rem; font-weight:700; color:var(--roxo); margin:0 0 8px }
+.aie-form-novo textarea {
+  width:100%; min-height:52px; resize:vertical; box-sizing:border-box;
+  border:1.5px solid var(--lin-forte); border-radius:7px;
+  padding:7px 10px; font-size:.83rem; font-family:inherit; margin-bottom:8px
+}
+.aie-preview-area { font-size:.82rem; color:var(--cinza-700); margin:0 0 8px; min-height:1.2em }
+.aie-preview-area b { color:var(--roxo); font-size:.95rem }
+.aie-form-acoes { display:flex; gap:8px }
+.btn-aie-salvar {
+  flex:1; padding:7px 16px; border-radius:8px;
+  background:var(--roxo); color:#fff; border:none; font-size:.83rem; font-weight:600; cursor:pointer
+}
+.btn-aie-salvar:hover { background:var(--roxo-txt) }
+.btn-aie-cancel {
+  padding:7px 14px; border-radius:8px; background:transparent; color:var(--cinza-500);
+  border:1.5px solid var(--lin); font-size:.83rem; cursor:pointer
+}
+.aie-btn-add {
+  width:100%; padding:8px; border-radius:8px;
+  border:1.5px dashed var(--lin-forte); background:transparent;
+  color:var(--roxo); font-size:.83rem; font-weight:600; cursor:pointer; transition:.15s
+}
+.aie-btn-add:hover { background:var(--roxo-bg) }
+.aie-btn-sugerir {
+  width:100%; padding:9px; border-radius:8px; border:none;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  background:var(--roxo); color:#fff; font-size:.85rem; font-weight:700;
+  cursor:pointer; transition:.15s
+}
+.aie-btn-sugerir:hover { background:var(--roxo-txt) }
+.aie-btn-sugerir:disabled { opacity:.6; cursor:progress }
+.aie-btn-sugerir .aie-ic svg { width:17px; height:17px; vertical-align:middle }
+.aie-memoria {
+  font-size:.75rem; color:var(--roxo); background:var(--sup-2);
+  border-radius:7px; padding:7px 10px; margin:0 0 8px; line-height:1.45
+}
+.aie-item-metodo {
+  display:inline-block; font-size:.66rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:.03em; border-radius:5px; padding:1px 6px; margin-left:6px; vertical-align:middle
+}
+.aie-item-metodo.m-sugerido        { background:var(--roxo-bg); color:var(--roxo) }
+.aie-item-metodo.m-sugerido_ajustado{ background:var(--info-bg); color:var(--info-txt) }
+.aie-fauna {
+  margin-top:14px; border:1px solid var(--lin);
+  border-radius:10px; padding:12px 14px; background:var(--sup-2)
+}
+.aie-fauna h4 { margin:0 0 8px; font-size:.85rem; color:var(--sucesso); font-weight:700 }
+.aie-fauna-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px }
+.aie-fauna-chip {
+  background:var(--branco); border:1px solid var(--lin); border-radius:8px;
+  padding:5px 10px; font-size:.78rem; color:var(--cinza-700)
+}
+.aie-fauna-chip b { color:var(--sucesso) }
+.aie-fauna-est { font-size:.78rem; color:var(--cinza-700); margin:6px 0 0; line-height:1.5 }
+.aie-fauna-est b { color:var(--sucesso) }
+.aie-fauna-fonte { font-size:.7rem; color:var(--txt-2); margin:6px 0 0; font-style:italic }
+
+.nat-chip svg { width:13px; height:13px }
+.vc-sec { display:flex; align-items:center; gap:6px; margin-bottom:6px }
+.vc-sec-sep { margin-top:14px }
+.vc-sec svg, .rc-meta svg, .badge-sm svg, .btn-acao svg { width:14px; height:14px; vertical-align:-2px }
+.vc-vazio-ic svg { width:32px; height:32px; color:var(--txt-3) }
+.vc-motivo { background:var(--sup-2); border:1px solid var(--lin); border-radius:7px; padding:8px 12px; margin-bottom:12px; font-size:.83rem }
+.vc-motivo strong { color:var(--erro) }
+.fauna-icon-val svg { width:22px; height:22px; color:var(--txt-2) }
