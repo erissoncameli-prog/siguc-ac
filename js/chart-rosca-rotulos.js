@@ -77,7 +77,7 @@ const roscaRotulosPlugin = {
         ctx.fillStyle = opts.corCentro || '#111827'
         ctx.font = '700 18px "DM Sans", sans-serif'
         ctx.fillText(roscaFmtNum(total), arc0.x, arc0.y - 7)
-        ctx.fillStyle = '#6B7280'
+        ctx.fillStyle = opts.corCentroSub || '#6B7280'
         ctx.font = '500 11px "DM Sans", sans-serif'
         ctx.fillText(opts.centro, arc0.x, arc0.y + 11)
       }

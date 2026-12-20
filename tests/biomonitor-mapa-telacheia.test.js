@@ -40,6 +40,8 @@ async function abrirMapa(page) {
   await page.route('**/unpkg.com/leaflet@*/dist/leaflet.css', r => r.fulfill({ path: path.join(VENDOR, 'leaflet.css'), contentType: 'text/css' }))
   await page.route('**/unpkg.com/leaflet.heat**', r => r.fulfill({ body: 'L.heatLayer=function(){return L.layerGroup()}', contentType: 'application/javascript' }))
   await page.route('**/*.google.com/**', r => r.abort())
+  // Tela de mesa: tema já escolhido, senão a pergunta Claro/Escuro aparece por cima dos cliques
+  await page.addInitScript(() => localStorage.setItem('siguc_tema', 'claro'))
   await page.addInitScript(([usuario, praias, ninhos]) => {
     window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'fake-key' })
     const rpcs = {
