@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Frota — Minhas Tarefas</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/frota-wise-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/frota-mesa.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -12,7 +15,7 @@
 <script src="../js/layout.js"></script>
 <script src="../js/frota-wise.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <script>
@@ -46,13 +49,13 @@ const SUBTIPO_BADGE = {
 
   document.getElementById('app').innerHTML =
     gerarLayout('Frota — Minhas Tarefas', 'frota-tarefas') +
-    `<div class="fade-in fw-theme" style="max-width:900px">
-      <div class="card" style="margin-bottom:16px">
-        <div class="form-section-label" style="padding:0 0 12px">Pendentes</div>
+    `<div class="fade-in frm-estreita">
+      <div class="card card-body frm-bloco">
+        <h2 class="form-section-label">Pendentes</h2>
         <div id="lista-pendentes"></div>
       </div>
-      <div class="card">
-        <div class="form-section-label" style="padding:0 0 12px">Resolvidas recentemente</div>
+      <div class="card card-body">
+        <h2 class="form-section-label">Resolvidas recentemente</h2>
         <div id="lista-resolvidas"></div>
       </div>
     </div>` +
@@ -95,32 +98,31 @@ function renderTarefas() {
     const subtipo = n.meta?.subtipo
     const href = linkDaTarefa(n)
     const naoLida = n.status === 'gerada' || n.status === 'enviada'
-    return `<div class="card" style="margin-bottom:8px;${naoLida ? 'border-left:3px solid var(--verde-c,#52B788)' : ''}">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
-        <div style="flex:1;min-width:200px">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+    return `<div class="frm-tarefa">
+        <div class="frm-tarefa-corpo">
+          <div class="frm-tarefa-cab">
             ${bico(SUBTIPO_ICON[subtipo] || 'help')}
             <span class="badge ${SUBTIPO_BADGE[subtipo] || 'badge-cinza'}">${SUBTIPO_LABEL[subtipo] || 'Aviso'}</span>
-            <span style="font-size:11px;color:#9CA3AF">${formatDataHora(n.criado_em)}</span>
+            <span class="frm-tarefa-quando">${formatDataHora(n.criado_em)}</span>
+            ${naoLida ? '<span class="frm-tarefa-nova">Nova</span>' : ''}
           </div>
-          <div style="font-weight:700;font-size:14px">${esc(n.titulo)}</div>
-          <div style="font-size:13px;color:#6B7280;margin-top:2px">${esc(n.mensagem)}</div>
+          <div class="frm-tarefa-tit">${esc(n.titulo)}</div>
+          <div class="frm-tarefa-msg">${esc(n.mensagem)}</div>
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0">
+        <div class="frm-acoes">
           ${href && n.status !== 'resolvida' ? `<button class="btn btn-xs btn-secondary" onclick="abrirTarefa('${n.id}','${href}')">Ver</button>` : ''}
           ${n.status !== 'resolvida' ? `<button class="btn btn-xs btn-primary" onclick="resolverTarefa('${n.id}')">Concluir</button>` : ''}
         </div>
-      </div>
     </div>`
   }
 
   document.getElementById('lista-pendentes').innerHTML = pendentes.length
     ? pendentes.map(cartao).join('')
-    : '<div style="text-align:center;color:#9CA3AF;padding:24px">Nenhuma tarefa pendente</div>'
+    : '<div class="frm-vazio-bloco">Nenhuma tarefa pendente</div>'
 
   document.getElementById('lista-resolvidas').innerHTML = resolvidas.length
     ? resolvidas.map(cartao).join('')
-    : '<div style="text-align:center;color:#9CA3AF;padding:24px">Nenhuma tarefa resolvida ainda</div>'
+    : '<div class="frm-vazio-bloco">Nenhuma tarefa resolvida ainda</div>'
 
   bIconsAplicar()
 }
@@ -139,12 +141,5 @@ async function resolverTarefa(id) {
 }
 </script>
 
-<style>
-.form-section-label {
-  font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .06em; color: var(--verde-c, #52B788);
-  padding: 8px 0 4px; margin-bottom: 12px;
-}
-</style>
 </body>
 </html>

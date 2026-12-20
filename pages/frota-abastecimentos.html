@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Frota — Abastecimentos</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/frota-wise-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/frota-mesa.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -24,7 +27,7 @@ window.frotaAssinarFotos = window.frotaAssinarFotos || function () {}
 window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () { return null }
 </script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal Validar -->
@@ -35,17 +38,17 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
       <button class="modal-close" onclick="fecharModal('validar')">×</button>
     </div>
     <div class="modal-body">
-      <div id="vl-resumo" style="font-size:13px;color:#6B7280;margin-bottom:14px"></div>
+      <div id="vl-resumo" style="font-size:13px;color:var(--cinza-500);margin-bottom:14px"></div>
       <div class="form-group"><label class="form-label">Contrato de combustível <span class="obrig">*</span></label>
         <select class="form-control" id="vl-contrato" onchange="mostrarFonteContrato()"><option value="">Selecione...</option></select></div>
-      <div id="vl-fonte" style="font-size:12px;color:#6B7280;margin-bottom:14px"></div>
+      <div id="vl-fonte" style="font-size:12px;color:var(--cinza-500);margin-bottom:14px"></div>
       <div style="display:flex;gap:10px">
         <div class="form-group" style="flex:1"><label class="form-label">Litros (ajuste, opcional)</label>
           <input class="form-control" id="vl-litros-ajust" type="number" min="0" step="0.01"></div>
         <div class="form-group" style="flex:1"><label class="form-label">Valor (ajuste, opcional)</label>
           <input class="form-control" id="vl-valor-ajust" type="number" min="0" step="0.01"></div>
       </div>
-      <div style="font-size:11px;color:#9CA3AF">O informado pelo motorista é mantido; o ajuste, se houver, é usado nos totais e relatórios.</div>
+      <div style="font-size:11px;color:var(--cinza-400)">O informado pelo motorista é mantido; o ajuste, se houver, é usado nos totais e relatórios.</div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="fecharModal('validar')">Cancelar</button>
@@ -67,7 +70,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="fecharModal('rejeitar')">Voltar</button>
-      <button class="btn btn-primary" style="background:#DC2626" id="btn-confirmar-rejeitar" onclick="confirmarRejeitar()">Rejeitar</button>
+      <button class="btn btn-danger" id="btn-confirmar-rejeitar" onclick="confirmarRejeitar()">Rejeitar</button>
     </div>
   </div>
 </div>
@@ -100,27 +103,27 @@ const COMB = { gasolina:'Gasolina', etanol:'Etanol', flex:'Flex', diesel:'Diesel
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'frota' })
   if (nivel !== 'editar') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Apenas o setor de transporte pode validar abastecimentos.</div>'
+    document.body.innerHTML = '<div class="frm-negado">Apenas o setor de transporte pode validar abastecimentos.</div>'
     return
   }
 
   document.getElementById('app').innerHTML =
     gerarLayout('Frota — Abastecimentos', 'frota-abastecimentos') +
-    `<div class="fade-in fw-theme">
+    `<div class="fade-in">
       <div class="kpi-grid">
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Pendentes de validação</div><div class="fw-kpi-value" id="k-pend">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Validados (mês atual)</div><div class="fw-kpi-value" id="k-validados">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Litros validados (mês)</div><div class="fw-kpi-value" id="k-litros">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Custo validado (mês)</div><div class="fw-kpi-value" id="k-custo" style="font-size:1.4rem">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Pendentes de validação</div><div class="kpi-valor" id="k-pend">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Validados (mês atual)</div><div class="kpi-valor" id="k-validados">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Litros validados (mês)</div><div class="kpi-valor" id="k-litros">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Custo validado (mês)</div><div class="kpi-valor frm-kpi-txt" id="k-custo">—</div></div>
       </div>
 
-      <div class="card" style="margin-bottom:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="card frm-bloco frm-config">
         <div>
-          <div style="font-weight:600;font-size:13px">Captura de localização (GPS) no abastecimento</div>
-          <div style="font-size:12px;color:#9CA3AF" id="cfg-gps-abast-info">Carregando...</div>
+          <div class="frm-config-tit">Captura de localização (GPS) no abastecimento</div>
+          <div class="frm-sub" id="cfg-gps-abast-info">Carregando...</div>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
-          <input type="checkbox" id="cfg-gps-abast" style="width:auto" onchange="salvarConfigGpsAbastecimento()"> Ativada
+        <label class="frm-check">
+          <input type="checkbox" id="cfg-gps-abast" onchange="salvarConfigGpsAbastecimento()"> Ativada
         </label>
       </div>
       <div class="filter-bar">
@@ -140,24 +143,24 @@ const COMB = { gasolina:'Gasolina', etanol:'Etanol', flex:'Flex', diesel:'Diesel
         <div class="table-wrap"><div class="table-scroll">
           <table>
             <thead><tr><th>Código</th><th>Veículo</th><th>Motorista</th><th>Data</th><th>Litros</th><th>Valor</th><th>Contrato / Fonte</th><th>Status</th><th>Ações</th></tr></thead>
-            <tbody id="tbody"><tr><td colspan="9" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+            <tbody id="tbody"><tr><td colspan="9" class="frm-espera" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
           </table>
         </div></div>
       </div>
 
-      <div class="form-section-label" style="margin-top:20px">Totais por contrato (validados)</div>
+      <div class="form-section-label frm-entre">Totais por contrato (validados)</div>
       <div class="card"><div class="table-wrap"><div class="table-scroll">
         <table>
           <thead><tr><th>Contrato</th><th>Fornecedor</th><th>Fonte</th><th>Combustível</th><th>Litros</th><th>Valor</th></tr></thead>
-          <tbody id="tbody-contratos"><tr><td colspan="6" style="text-align:center;padding:20px;color:#9CA3AF">—</td></tr></tbody>
+          <tbody id="tbody-contratos"><tr><td colspan="6" class="frm-vazio">—</td></tr></tbody>
         </table>
       </div></div></div>
 
-      <div class="form-section-label" style="margin-top:20px">Totais por fonte de recurso (validados)</div>
+      <div class="form-section-label frm-entre">Totais por fonte de recurso (validados)</div>
       <div class="card"><div class="table-wrap"><div class="table-scroll">
         <table>
           <thead><tr><th>Fonte</th><th>Tipo</th><th>Combustível</th><th>Litros</th><th>Valor</th></tr></thead>
-          <tbody id="tbody-fontes"><tr><td colspan="5" style="text-align:center;padding:20px;color:#9CA3AF">—</td></tr></tbody>
+          <tbody id="tbody-fontes"><tr><td colspan="5" class="frm-vazio">—</td></tr></tbody>
         </table>
       </div></div></div>
     </div>` +
@@ -246,21 +249,21 @@ function renderTabela() {
     (!veiculo || a.veiculo_id === veiculo))
 
   const tbody = document.getElementById('tbody')
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum abastecimento encontrado</td></tr>'; return }
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="9" class="frm-vazio">Nenhum abastecimento encontrado</td></tr>'; return }
   tbody.innerHTML = lista.map(a => `
     <tr>
       <td class="mono">${esc(a.codigo || '—')}</td>
-      <td style="font-size:12px">${esc(a.modelo)} <span class="mono">(${esc(a.placa)})</span></td>
-      <td style="font-size:12px">${esc(a.motorista_nome)}</td>
-      <td style="font-size:12px">${formatDataHora(a.data_hora)}</td>
+      <td class="frm-pq">${esc(a.modelo)} <span class="mono">(${esc(a.placa)})</span></td>
+      <td class="frm-pq">${esc(a.motorista_nome)}</td>
+      <td class="frm-pq">${formatDataHora(a.data_hora)}</td>
       <td class="mono">${formatNum(a.litros_final, 2)} L</td>
       <td class="mono">${formatBRL(a.valor_final)}</td>
-      <td style="font-size:12px">${a.contrato_numero ? `${esc(a.contrato_numero)}<br><span style="color:#9CA3AF">${esc(FONTE_LABEL[a.fonte_tipo]||'')} · ${esc(a.fonte_codigo||'')}</span>` : '<span style="color:#9CA3AF">A classificar</span>'}</td>
+      <td class="frm-pq">${a.contrato_numero ? `${esc(a.contrato_numero)}<br><span style="color:var(--cinza-400)">${esc(FONTE_LABEL[a.fonte_tipo]||'')} · ${esc(a.fonte_codigo||'')}</span>` : '<span class="frm-sub">A classificar</span>'}</td>
       <td><span class="badge ${STATUS_BADGE[a.status]}">${STATUS_LABEL[a.status]}</span></td>
       <td style="white-space:nowrap">
         ${a.status === 'pendente' || a.status === 'rejeitado' ? `
           <button class="btn btn-xs btn-primary" onclick="abrirValidar('${a.id}')">Validar</button>
-          ${a.status === 'pendente' ? `<button class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="abrirRejeitar('${a.id}')">Rejeitar</button>` : ''}
+          ${a.status === 'pendente' ? `<button class="btn btn-xs btn-ghost frm-erro" onclick="abrirRejeitar('${a.id}')">Rejeitar</button>` : ''}
         ` : ''}
         <button class="btn btn-xs btn-ghost" onclick="abrirDetalhe('${a.id}')">Ver</button>
       </td>
@@ -280,10 +283,10 @@ function renderTotais() {
   const tbContratos = document.getElementById('tbody-contratos')
   const linhasContratos = Object.values(porContrato)
   tbContratos.innerHTML = linhasContratos.length ? linhasContratos.map(c => `
-    <tr><td class="mono">${esc(c.numero)}</td><td style="font-size:12px">${esc(c.fornecedor)}</td><td style="font-size:12px">${esc(c.fonte)}</td>
-      <td style="font-size:12px">${esc(COMB[c.combustivel] || '—')}</td>
+    <tr><td class="mono">${esc(c.numero)}</td><td class="frm-pq">${esc(c.fornecedor)}</td><td class="frm-pq">${esc(c.fonte)}</td>
+      <td class="frm-pq">${esc(COMB[c.combustivel] || '—')}</td>
       <td class="mono">${formatNum(c.litros,2)} L</td><td class="mono">${formatBRL(c.valor)}</td></tr>`).join('')
-    : '<tr><td colspan="6" style="text-align:center;padding:20px;color:#9CA3AF">Nenhum abastecimento validado ainda</td></tr>'
+    : '<tr><td colspan="6" class="frm-vazio">Nenhum abastecimento validado ainda</td></tr>'
 
   const porFonte = {}
   validados.forEach(a => {
@@ -295,17 +298,17 @@ function renderTotais() {
   const tbFontes = document.getElementById('tbody-fontes')
   const linhasFontes = Object.values(porFonte)
   tbFontes.innerHTML = linhasFontes.length ? linhasFontes.map(f => `
-    <tr><td style="font-size:12px">${esc(f.descricao)}</td><td style="font-size:12px">${esc(FONTE_LABEL[f.tipo]||'—')}</td>
-      <td style="font-size:12px">${esc(COMB[f.combustivel] || '—')}</td>
+    <tr><td class="frm-pq">${esc(f.descricao)}</td><td class="frm-pq">${esc(FONTE_LABEL[f.tipo]||'—')}</td>
+      <td class="frm-pq">${esc(COMB[f.combustivel] || '—')}</td>
       <td class="mono">${formatNum(f.litros,2)} L</td><td class="mono">${formatBRL(f.valor)}</td></tr>`).join('')
-    : '<tr><td colspan="5" style="text-align:center;padding:20px;color:#9CA3AF">Nenhum abastecimento validado ainda</td></tr>'
+    : '<tr><td colspan="5" class="frm-vazio">Nenhum abastecimento validado ainda</td></tr>'
 }
 
 function abrirValidar(id) {
   const a = _abastecimentos.find(x => x.id === id)
   _acaoId = id
   document.getElementById('vl-resumo').innerHTML =
-    `<strong>${esc(a.codigo||'')}</strong> — ${esc(a.modelo)} (${esc(a.placa)})<br>${esc(a.motorista_nome)} · ${formatNum(a.litros,2)} L · ${formatBRL(a.valor_total)}${a.motivo_rejeicao ? `<br><span style="color:#DC2626">Rejeitado anteriormente: ${esc(a.motivo_rejeicao)}</span>` : ''}`
+    `<strong>${esc(a.codigo||'')}</strong> — ${esc(a.modelo)} (${esc(a.placa)})<br>${esc(a.motorista_nome)} · ${formatNum(a.litros,2)} L · ${formatBRL(a.valor_total)}${a.motivo_rejeicao ? `<br><span style="color:var(--erro)">Rejeitado anteriormente: ${esc(a.motivo_rejeicao)}</span>` : ''}`
   document.getElementById('vl-contrato').innerHTML =
     '<option value="">Selecione...</option>' + _contratos.map(c => `<option value="${c.id}" ${c.id === a.contrato_id ? 'selected' : ''}>${esc(c.numero)} — ${esc(c.fornecedor)}</option>`).join('')
   document.getElementById('vl-litros-ajust').value = a.litros_ajustado ?? ''
@@ -380,7 +383,7 @@ function abrirDetalhe(id) {
       <div><strong>Status:</strong> <span class="badge ${STATUS_BADGE[a.status]}">${STATUS_LABEL[a.status]}</span></div>
       ${a.contrato_numero ? `<div><strong>Contrato:</strong> ${esc(a.contrato_numero)} — ${esc(a.contrato_fornecedor||'')}</div>` : ''}
       ${a.fonte_codigo ? `<div><strong>Fonte de recurso:</strong> ${esc(FONTE_LABEL[a.fonte_tipo]||'')} · ${esc(a.fonte_codigo)} — ${esc(a.fonte_descricao||'')}</div>` : ''}
-      ${a.motivo_rejeicao ? `<div style="color:#DC2626"><strong>Motivo da rejeição:</strong> ${esc(a.motivo_rejeicao)}</div>` : ''}
+      ${a.motivo_rejeicao ? `<div style="color:var(--erro)"><strong>Motivo da rejeição:</strong> ${esc(a.motivo_rejeicao)}</div>` : ''}
       ${a.foto_cupom_url ? `<div style="margin-top:10px"><strong>Cupom fiscal:</strong><br><a ${frotaFotoAttr(a.foto_cupom_url)} target="_blank" rel="noopener"><img ${frotaFotoAttr(a.foto_cupom_url)} style="max-width:200px;border-radius:8px;margin-top:6px"></a></div>` : ''}
       ${a.foto_hodometro_url ? `<div style="margin-top:10px"><strong>Foto do medidor:</strong><br><a ${frotaFotoAttr(a.foto_hodometro_url)} target="_blank" rel="noopener"><img ${frotaFotoAttr(a.foto_hodometro_url)} style="max-width:200px;border-radius:8px;margin-top:6px"></a></div>` : ''}
     </div>`

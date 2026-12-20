@@ -1,0 +1,6 @@
+/* Frota — Administrar (abas com as telas de gestão em iframe) — só tokens */
+.fa-frame-wrap { position: relative; }
+.fa-frame { display: none; width: 100%; border: 0; background: transparent; }
+.fa-frame.ativo { display: block; }
+.fa-loading { padding: 24px 4px; }
+.fa-loading[hidden] { display: none; }

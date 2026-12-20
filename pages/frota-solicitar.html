@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Solicitar Viagem</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/frota-wise-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/frota-mesa.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -26,7 +29,7 @@ window.frotaAssinarFotos = window.frotaAssinarFotos || function () {}
 window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () { return null }
 </script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <div class="modal-overlay" id="modal-cancelar">
@@ -41,7 +44,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="fecharModalCancelar()">Voltar</button>
-      <button class="btn btn-primary" style="background:#DC2626" id="btn-confirmar-cancelar" onclick="confirmarCancelar()">Cancelar Viagem</button>
+      <button class="btn btn-danger" id="btn-confirmar-cancelar" onclick="confirmarCancelar()">Cancelar Viagem</button>
     </div>
   </div>
 </div>
@@ -70,16 +73,16 @@ let _usuario = null, _setores = [], _ucs = [], _minhasViagens = [], _cancelarId 
 
   document.getElementById('app').innerHTML =
     gerarLayout('Solicitar Viagem', 'frota-solicitar') +
-    `<div class="fade-in fw-theme" style="max-width:1000px">
-      <div class="card" style="margin-bottom:20px">
-        <div class="form-section-label" style="padding:0 0 14px">Nova solicitação de viagem</div>
+    `<div class="fade-in" style="max-width:1000px">
+      <div class="card card-body frm-bloco">
+        <div class="form-section-label">Nova solicitação de viagem</div>
         <div class="grid-2">
           <div class="form-group"><label class="form-label">Setor solicitante</label>
             <select class="form-control" id="f-setor"><option value="">—</option></select></div>
           <div class="form-group"><label class="form-label">Nº de passageiros</label>
             <input class="form-control" id="f-passageiros" type="number" min="1" max="99" placeholder="1" oninput="checarPassageiros()"></div>
         </div>
-        <div id="aviso-passageiros" style="display:none;font-size:12px;background:#FEF3C7;color:#92400E;padding:8px 12px;border-radius:8px;margin-bottom:14px">
+        <div id="aviso-passageiros" class="frm-aviso alerta" style="display:none">
           Mais de 4 passageiros — o setor de transporte pode precisar escalar mais de um veículo para atender essa viagem.
         </div>
         ${fpFormHTML()}
@@ -90,10 +93,10 @@ let _usuario = null, _setores = [], _ucs = [], _minhasViagens = [], _cancelarId 
             <input class="form-control" id="f-cidade-destino" list="dl-cidades" placeholder="Ex.: Cruzeiro do Sul" oninput="checarIntermunicipal()"></div>
         </div>
         ${fwDatalistCidades('dl-cidades')}
-        <div id="aviso-intermunicipal" style="display:none;font-size:12px;background:#EFF6FF;color:#1E40AF;padding:8px 12px;border-radius:8px;margin-bottom:14px">
+        <div id="aviso-intermunicipal" class="frm-aviso info" style="display:none">
           Viagem intermunicipal — ao aprovar, a gestão receberá a sugestão do motorista da vez (escala por rodízio).
         </div>
-        <div id="preview-escala" style="display:none;font-size:12px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:8px 12px;border-radius:8px;margin-bottom:14px"></div>
+        <div id="preview-escala" class="frm-aviso ok" style="display:none" aria-live="polite"></div>
         <div class="form-group"><label class="form-label">Local / ponto de destino <span class="obrig">*</span></label>
           <input class="form-control" id="f-destino" placeholder="Ex.: Sede da UC, endereço, ponto específico..."></div>
         <div class="form-group"><label class="form-label">Unidade de Conservação (se aplicável)</label>
@@ -106,16 +109,16 @@ let _usuario = null, _setores = [], _ucs = [], _minhasViagens = [], _cancelarId 
           <div class="form-group"><label class="form-label">Retorno previsto <span class="obrig">*</span></label>
             <input class="form-control" id="f-retorno" type="datetime-local" onchange="checarDisponibilidade()"></div>
         </div>
-        <div id="aviso-disponibilidade" style="display:none;font-size:12px;padding:8px 12px;border-radius:8px;margin-bottom:14px"></div>
+        <div id="aviso-disponibilidade" class="frm-aviso neutro" style="display:none" aria-live="polite"></div>
         <button class="btn btn-primary" id="btn-solicitar" onclick="solicitar()">${bico('truck')} Solicitar Viagem</button>
       </div>
 
       <div class="card">
-        <div class="form-section-label" style="padding:0 0 14px">Minhas solicitações</div>
+        <div class="form-section-label">Minhas solicitações</div>
         <div class="table-wrap"><div class="table-scroll">
           <table>
             <thead><tr><th>Destino</th><th>Período</th><th>Veículo / Motorista</th><th>Status</th><th>Ações</th></tr></thead>
-            <tbody id="tbody-minhas"><tr><td colspan="5" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+            <tbody id="tbody-minhas"><tr><td colspan="5" class="frm-espera" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
           </table>
         </div></div>
       </div>
@@ -154,29 +157,29 @@ async function carregarMinhasViagens() {
 // solicitante (Em andamento / Próximas / Passadas) — a diferença é só
 // o formato, tabela em vez de card.
 function linhaGrupoViagens(titulo, n) {
-  return `<tr><td colspan="5" style="background:#F9FAFB;font-size:11px;font-weight:700;color:#6B7280;letter-spacing:.05em;text-transform:uppercase;padding:8px 12px">${titulo} · ${n}</td></tr>`
+  return `<tr class="frm-grupo-linha"><td colspan="5">${titulo} · ${n}</td></tr>`
 }
 
 function linhaMinhaViagem(v) {
   const st = fvStatus(v)
   const podeCancelar = ['solicitada','aprovada'].includes(st)
   const explicacao = fvExplicacao(v)
-  return `<tr style="cursor:pointer" onclick="abrirDetalheSolicitante('${v.id}')">
-    <td>${v.cidade_destino ? `<div style="font-size:12px;font-weight:600">${esc(v.cidade_origem||'Rio Branco')} → ${esc(v.cidade_destino)}</div>` : ''}<strong>${esc(v.destino)}</strong><br><span style="font-size:11px;color:#9CA3AF">${esc(v.finalidade)}</span></td>
-    <td style="font-size:12px">${formatDataHora(v.data_saida_prevista)}<br>até ${formatDataHora(v.data_retorno_prevista)}</td>
-    <td style="font-size:12px">${v.veiculo_placa ? `${esc(v.veiculo_modelo)} <span class="mono">(${esc(v.veiculo_placa)})</span><br>${esc(v.motorista_nome||'—')}` : '<span style="color:#9CA3AF">A definir</span>'}</td>
+  return `<tr class="frm-clicavel" onclick="abrirDetalheSolicitante('${v.id}')">
+    <td>${v.cidade_destino ? `<div class="frm-rota">${esc(v.cidade_origem||'Rio Branco')} → ${esc(v.cidade_destino)}</div>` : ''}<strong>${esc(v.destino)}</strong><br><span class="frm-mini">${esc(v.finalidade)}</span></td>
+    <td class="frm-pq">${formatDataHora(v.data_saida_prevista)}<br>até ${formatDataHora(v.data_retorno_prevista)}</td>
+    <td class="frm-pq">${v.veiculo_placa ? `${esc(v.veiculo_modelo)} <span class="mono">(${esc(v.veiculo_placa)})</span><br>${esc(v.motorista_nome||'—')}` : '<span class="frm-sub">A definir</span>'}</td>
     <td><span class="badge ${fvBadge(v)}">${fvLabel(v)}</span>
-      ${fvAtrasada(v) ? '<div style="font-size:11px;color:#DC2626;margin-top:4px">Sem check-in</div>' : ''}
-      ${explicacao ? `<div style="font-size:11px;color:#9CA3AF;margin-top:4px">${esc(explicacao)}</div>` : ''}
-      ${st === 'recusada' && v.motivo_recusa ? `<div style="font-size:11px;color:#9CA3AF;margin-top:4px">${esc(v.motivo_recusa)}</div>` : ''}</td>
-    <td onclick="event.stopPropagation()">${podeCancelar ? `<button class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="abrirModalCancelar('${v.id}')">Cancelar</button>` : ''}
+      ${fvAtrasada(v) ? '<div class="frm-mini erro">Sem check-in</div>' : ''}
+      ${explicacao ? `<div class="frm-mini">${esc(explicacao)}</div>` : ''}
+      ${st === 'recusada' && v.motivo_recusa ? `<div class="frm-mini">${esc(v.motivo_recusa)}</div>` : ''}</td>
+    <td onclick="event.stopPropagation()">${podeCancelar ? `<button class="btn btn-xs btn-ghost frm-erro" onclick="abrirModalCancelar('${v.id}')">Cancelar</button>` : ''}
       <button class="btn btn-xs btn-ghost" onclick="abrirDetalheSolicitante('${v.id}')">Acompanhar</button></td>
   </tr>`
 }
 
 function renderMinhasViagens() {
   const tbody = document.getElementById('tbody-minhas')
-  if (!_minhasViagens.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma solicitação ainda</td></tr>'; return }
+  if (!_minhasViagens.length) { tbody.innerHTML = '<tr><td colspan="5" class="frm-vazio">Nenhuma solicitação ainda</td></tr>'; return }
   const g = fvAgrupar(_minhasViagens)
   tbody.innerHTML = [
     ['Em andamento', g.andamento],
@@ -249,10 +252,10 @@ async function atualizarPreviewEscala() {
     box.innerHTML = '<strong>Motorista da vez</strong><br>Nenhum motorista elegível para o período no momento — a gestão de frota define na aprovação.'
     return
   }
-  const lista = sugeridos.map(x => `<span style="display:inline-flex;align-items:center;gap:10px;margin:4px 16px 4px 0">${_avatarEsc(x.foto_url, x.nome, 56)}<strong style="font-size:15px">${esc(x.nome)}</strong></span>`).join('')
+  const lista = sugeridos.map(x => `<span class="frm-escala-pessoa">${_avatarEsc(x.foto_url, x.nome, 56)}<strong>${esc(x.nome)}</strong></span>`).join('')
   const multi = sugeridos.length > 1
   box.innerHTML =
-    `<div>Motorista${multi ? 's' : ''} da vez (sugestão — a confirmar pela gestão de frota):</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center">${lista}</div>` +
+    `<div>Motorista${multi ? 's' : ''} da vez (sugestão — a confirmar pela gestão de frota):</div><div class="frm-escala-lista">${lista}</div>` +
     (multi ? `<div style="margin-top:4px">Esta viagem deve precisar de ${sugeridos.length} veículos; a gestão confirma a escala final.</div>` : '')
   // Bucket privado (migration 200) — assina as fotos da sugestão.
   frotaAssinarFotos(box)
@@ -266,7 +269,7 @@ async function checarDisponibilidade() {
   if (!saida || !retorno || new Date(retorno) <= new Date(saida)) { aviso.style.display = 'none'; _ultimaChecagemDisponivel = null; return }
 
   aviso.style.display = ''
-  aviso.style.background = '#F3F4F6'; aviso.style.color = '#6B7280'
+  aviso.className = 'frm-aviso neutro'
   aviso.textContent = 'Verificando disponibilidade de veículos...'
   const { data, error } = await db.rpc('frota_veiculos_disponiveis', {
     p_inicio: new Date(saida).toISOString(), p_fim: new Date(retorno).toISOString()
@@ -274,10 +277,10 @@ async function checarDisponibilidade() {
   if (error) { aviso.style.display = 'none'; return }
   _ultimaChecagemDisponivel = data?.length || 0
   if (_ultimaChecagemDisponivel > 0) {
-    aviso.style.background = '#DCFCE7'; aviso.style.color = '#166534'
+    aviso.className = 'frm-aviso ok'
     aviso.textContent = `${_ultimaChecagemDisponivel} veículo(s) disponível(is) nesse período.`
   } else {
-    aviso.style.background = '#FEE2E2'; aviso.style.color = '#991B1B'
+    aviso.className = 'frm-aviso erro'
     aviso.textContent = 'Nenhum veículo disponível para esse período no momento — o setor de transporte ainda pode conseguir remanejar, mas a solicitação pode demorar mais para ser aprovada.'
   }
 }
@@ -292,8 +295,10 @@ async function solicitar() {
   if (!cidadeOrigem || !cidadeDestino) { toast('Preencha a cidade de origem e de destino', 'error'); return }
   if (!destino || !finalidade || !saida || !retorno) { toast('Preencha destino, finalidade e o período da viagem', 'error'); return }
   if (new Date(retorno) <= new Date(saida)) { toast('O retorno deve ser depois da saída', 'error'); return }
-  if (_ultimaChecagemDisponivel === 0 &&
-      !confirm('Nenhum veículo está disponível para esse período no momento. Quer enviar a solicitação mesmo assim?')) return
+  if (_ultimaChecagemDisponivel === 0 && !(await sigucConfirmar({
+      titulo: 'Nenhum veículo disponível',
+      texto: 'Nenhum veículo está disponível para esse período no momento. O setor de transporte ainda pode remanejar, mas a aprovação pode demorar mais.\n\nQuer enviar a solicitação mesmo assim?',
+      ok: 'Enviar mesmo assim' }))) return
 
   // Viagem e passageiros numa transação só (RPC da migration 235) —
   // com tabela filha, dois .insert() separados deixariam viagem sem os
@@ -346,14 +351,14 @@ const FS_ETAPAS = ['solicitada', 'aprovada', 'em_andamento', 'concluida']
 
 function fsLinkMapa(lat, lng) {
   if (lat == null || lng == null) return ''
-  return ` <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${bico('pin')} ver no mapa</a>`
+  return ` <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" class="frm-link">${bico('pin')} ver no mapa</a>`
 }
 
 function fsLinkWhatsapp(telefone) {
   const digitos = (telefone || '').replace(/\D/g, '')
   if (!digitos) return ''
   const numero = digitos.length <= 11 ? '55' + digitos : digitos
-  return `<a href="https://wa.me/${numero}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${bico('chat')} ${esc(telefone)}</a>`
+  return `<a href="https://wa.me/${numero}" target="_blank" rel="noopener" class="frm-link">${bico('chat')} ${esc(telefone)}</a>`
 }
 
 function fecharModalDetalhe() { document.getElementById('modal-detalhe').classList.remove('aberto') }
@@ -369,14 +374,14 @@ function abrirDetalheSolicitante(id) {
   const podeCancelar = ['solicitada','aprovada'].includes(st)
 
   const timeline = finalizadaFora
-    ? `<div class="card" style="margin-bottom:14px;background:${st === 'recusada' ? '#FEF2F2' : '#F9FAFB'}">
-        <div style="font-weight:700;color:${st === 'recusada' ? '#991B1B' : '#374151'}">${fvLabel(v)}</div>
-        ${fvExplicacao(v) ? `<div style="font-size:13px;color:#6B7280;margin-top:4px">${esc(fvExplicacao(v))}</div>` : ''}
-        ${st === 'recusada' && v.motivo_recusa ? `<div style="font-size:13px;color:#6B7280;margin-top:4px">${esc(v.motivo_recusa)}</div>` : ''}
-        ${st === 'cancelada' && v.motivo_cancelamento ? `<div style="font-size:13px;color:#6B7280;margin-top:4px">${esc(v.motivo_cancelamento)}</div>` : ''}
+    ? `<div class="card card-body frm-situacao${st === 'recusada' ? ' erro' : ''}">
+        <div class="frm-situacao-tit">${fvLabel(v)}</div>
+        ${fvExplicacao(v) ? `<div class="frm-situacao-txt">${esc(fvExplicacao(v))}</div>` : ''}
+        ${st === 'recusada' && v.motivo_recusa ? `<div class="frm-situacao-txt">${esc(v.motivo_recusa)}</div>` : ''}
+        ${st === 'cancelada' && v.motivo_cancelamento ? `<div class="frm-situacao-txt">${esc(v.motivo_cancelamento)}</div>` : ''}
       </div>`
-    : `<div class="card" style="margin-bottom:14px">
-        <div style="display:flex;justify-content:space-between">
+    : `<div class="card card-body frm-situacao">
+        <div class="frm-etapas">
           ${[
             { s: 'solicitada', l: 'Solicitada', em: v.criado_em },
             { s: 'aprovada', l: 'Aprovada', em: v.aprovado_em },
@@ -384,10 +389,10 @@ function abrirDetalheSolicitante(id) {
             { s: 'concluida', l: 'Concluída', em: v.checkin_em },
           ].map((etapa, i) => {
             const feita = i <= etapaAtual
-            return `<div style="flex:1;text-align:center">
-              <div style="width:22px;height:22px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;background:${feita ? 'var(--verde-c,#52B788)' : '#E5E7EB'};color:#fff;font-size:11px">${feita ? bico('check') : ''}</div>
-              <div style="font-size:11px;color:${feita ? '#1F4E2C' : '#9CA3AF'};font-weight:${feita ? '700' : '400'}">${etapa.l}</div>
-              ${etapa.em ? `<div style="font-size:10px;color:#9CA3AF">${formatDataHora(etapa.em)}</div>` : ''}
+            return `<div class="frm-etapa${feita ? ' feita' : ''}">
+              <div class="frm-etapa-bola">${feita ? bico('check') : ''}</div>
+              <div class="frm-etapa-nome">${etapa.l}</div>
+              ${etapa.em ? `<div class="frm-etapa-quando">${formatDataHora(etapa.em)}</div>` : ''}
             </div>`
           }).join('')}
         </div>
@@ -395,7 +400,7 @@ function abrirDetalheSolicitante(id) {
 
   document.getElementById('det-corpo').innerHTML = `
     ${timeline}
-    <div style="font-size:13px;line-height:1.8">
+    <div class="frm-linhas">
       ${v.cidade_destino ? `<div><strong>Cidade:</strong> ${esc(v.cidade_origem||'Rio Branco')} → ${esc(v.cidade_destino)}</div>` : ''}
       <div><strong>Destino:</strong> ${esc(v.destino)}</div>
       <div><strong>Finalidade:</strong> ${esc(v.finalidade)}</div>
@@ -403,18 +408,18 @@ function abrirDetalheSolicitante(id) {
       ${v.passageiros ? `<div><strong>Passageiros:</strong> ${v.passageiros}</div>` : ''}
       ${fpResumoHTML(v)}
     </div>
-    ${v.veiculo_placa ? `<div class="card" style="margin-top:14px;padding:14px;display:flex;align-items:center;gap:12px">
-      <div style="width:40px;height:40px;border-radius:10px;background:rgba(82,183,136,.12);display:flex;align-items:center;justify-content:center;color:var(--verde-c,#52B788);flex-shrink:0">${bico('truck')}</div>
+    ${v.veiculo_placa ? `<div class="card frm-veiculo">
+      <div class="frm-veiculo-ic">${bico('truck')}</div>
       <div style="font-size:13px">
-        <div style="font-weight:700">${esc(v.veiculo_modelo)} <span class="mono" style="color:#9CA3AF">(${esc(v.veiculo_placa)})</span></div>
-        ${v.motorista_nome ? `<div style="color:#6B7280">${esc(v.motorista_nome)}${v.motorista_telefone ? ' · '+fsLinkWhatsapp(v.motorista_telefone) : ''}</div>` : ''}
+        <div style="font-weight:700">${esc(v.veiculo_modelo)} <span class="mono" style="color:var(--cinza-400)">(${esc(v.veiculo_placa)})</span></div>
+        ${v.motorista_nome ? `<div style="color:var(--cinza-500)">${esc(v.motorista_nome)}${v.motorista_telefone ? ' · '+fsLinkWhatsapp(v.motorista_telefone) : ''}</div>` : ''}
       </div>
     </div>` : ''}
     ${v.checkout_em ? `<div style="font-size:13px;margin-top:10px"><strong>Saída registrada:</strong> ${formatDataHora(v.checkout_em)}${fsLinkMapa(v.lat_saida, v.lng_saida)}</div>` : ''}
     ${v.checkin_em ? `<div style="font-size:13px;margin-top:4px"><strong>Chegada registrada:</strong> ${formatDataHora(v.checkin_em)}${fsLinkMapa(v.lat_chegada, v.lng_chegada)}</div>` : ''}
-    ${v.avarias ? `<div style="font-size:13px;color:#DC2626;margin-top:10px"><strong>Avarias registradas:</strong> ${esc(v.avarias)}</div>` : ''}
+    ${v.avarias ? `<div style="font-size:13px;color:var(--erro);margin-top:10px"><strong>Avarias registradas:</strong> ${esc(v.avarias)}</div>` : ''}
     <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
-      ${podeCancelar ? `<button class="btn btn-secondary btn-sm" style="color:#DC2626" onclick="fecharModalDetalhe();abrirModalCancelar('${v.id}')">Cancelar viagem</button>` : ''}
+      ${podeCancelar ? `<button class="btn btn-secondary btn-sm frm-erro" onclick="fecharModalDetalhe();abrirModalCancelar('${v.id}')">Cancelar viagem</button>` : ''}
       <button class="btn btn-secondary btn-sm" onclick="repetirSolicitacao('${v.id}')">${bico('truck')} Solicitar de novo</button>
     </div>`
   document.getElementById('modal-detalhe').classList.add('aberto')
@@ -468,12 +473,5 @@ async function confirmarCancelar() {
 }
 </script>
 
-<style>
-.form-section-label {
-  font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .06em; color: var(--verde-c, #52B788);
-  padding: 8px 0 4px; margin-bottom: 12px;
-}
-</style>
 </body>
 </html>

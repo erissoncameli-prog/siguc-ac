@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Frota — Contratos de Combustível</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/frota-wise-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/frota-mesa.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -12,7 +15,7 @@
 <script src="../js/layout.js"></script>
 <script src="../js/frota-wise.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal Fonte de Recurso -->
@@ -33,8 +36,8 @@
       <div class="form-group"><label class="form-label">Descrição <span class="obrig">*</span></label>
         <input class="form-control" id="f-descricao" placeholder="Ex.: Fundo Estadual do Meio Ambiente"></div>
       <div class="form-group">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
-          <input type="checkbox" id="f-ativo" checked style="width:auto"> Ativa
+        <label class="frm-check">
+          <input type="checkbox" id="f-ativo" checked> Ativa
         </label>
       </div>
     </div>
@@ -72,8 +75,8 @@
       <div class="form-group"><label class="form-label">Observações</label>
         <textarea class="form-control" id="c-observacoes" rows="2"></textarea></div>
       <div class="form-group">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
-          <input type="checkbox" id="c-ativo" checked style="width:auto"> Ativo
+        <label class="frm-check">
+          <input type="checkbox" id="c-ativo" checked> Ativo
         </label>
       </div>
     </div>
@@ -95,32 +98,32 @@ const FONTE_LABEL = { orcamentaria: 'Orçamentária', nao_orcamentaria: 'Não or
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'frota' })
   if (nivel !== 'editar') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Apenas o setor de transporte pode gerenciar contratos de combustível.</div>'
+    document.body.innerHTML = '<div class="frm-negado">Apenas o setor de transporte pode gerenciar contratos de combustível.</div>'
     return
   }
 
   document.getElementById('app').innerHTML =
     gerarLayout('Frota — Contratos de Combustível', 'frota-contratos') +
-    `<div class="fade-in fw-theme">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div class="form-section-label" style="margin:0">Fontes de recurso</div>
+    `<div class="fade-in">
+      <div class="frm-cab">
+        <div class="form-section-label">Fontes de recurso</div>
         <button class="btn btn-sm btn-primary" onclick="abrirFonte(null)">${bico('plus')} Nova fonte</button>
       </div>
-      <div class="card" style="margin-bottom:24px"><div class="table-wrap"><div class="table-scroll">
+      <div class="card frm-bloco"><div class="table-wrap"><div class="table-scroll">
         <table>
           <thead><tr><th>Código</th><th>Descrição</th><th>Tipo</th><th>Status</th><th>Ações</th></tr></thead>
-          <tbody id="tbody-fontes"><tr><td colspan="5" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+          <tbody id="tbody-fontes"><tr><td colspan="5" class="frm-espera" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
         </table>
       </div></div></div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div class="form-section-label" style="margin:0">Contratos de combustível</div>
+      <div class="frm-cab">
+        <div class="form-section-label">Contratos de combustível</div>
         <button class="btn btn-sm btn-primary" onclick="abrirContrato(null)">${bico('plus')} Novo contrato</button>
       </div>
       <div class="card"><div class="table-wrap"><div class="table-scroll">
         <table>
           <thead><tr><th>Número</th><th>Fornecedor</th><th>Fonte</th><th>Vigência</th><th>Valor global</th><th>Saldo</th><th>Status</th><th>Ações</th></tr></thead>
-          <tbody id="tbody-contratos"><tr><td colspan="8" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+          <tbody id="tbody-contratos"><tr><td colspan="8" class="frm-espera" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
         </table>
       </div></div></div>
     </div>` +
@@ -145,7 +148,7 @@ async function carregarFontes() {
 
 function renderFontes() {
   const tbody = document.getElementById('tbody-fontes')
-  if (!_fontes.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#9CA3AF">Nenhuma fonte cadastrada</td></tr>'; return }
+  if (!_fontes.length) { tbody.innerHTML = '<tr><td colspan="5" class="frm-vazio">Nenhuma fonte cadastrada</td></tr>'; return }
   tbody.innerHTML = _fontes.map(f => `
     <tr>
       <td class="mono">${esc(f.codigo)}</td>
@@ -198,17 +201,17 @@ async function carregarContratos() {
 
 function renderContratos() {
   const tbody = document.getElementById('tbody-contratos')
-  if (!_contratos.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#9CA3AF">Nenhum contrato cadastrado</td></tr>'; return }
+  if (!_contratos.length) { tbody.innerHTML = '<tr><td colspan="8" class="frm-vazio">Nenhum contrato cadastrado</td></tr>'; return }
   tbody.innerHTML = _contratos.map(c => {
     const saldoBaixo = c.saldo_atual != null && c.valor_global && c.saldo_atual <= c.valor_global * 0.1
     return `
     <tr>
       <td class="mono">${esc(c.numero)}</td>
       <td>${esc(c.fornecedor)}</td>
-      <td style="font-size:12px">${esc(c.frota_fontes_recurso?.codigo || '—')}</td>
-      <td style="font-size:12px">${formatData(c.vigencia_inicio)} — ${formatData(c.vigencia_fim)}</td>
+      <td class="frm-pq">${esc(c.frota_fontes_recurso?.codigo || '—')}</td>
+      <td class="frm-pq">${formatData(c.vigencia_inicio)} — ${formatData(c.vigencia_fim)}</td>
       <td class="mono">${c.valor_global != null ? formatBRL(c.valor_global) : '—'}</td>
-      <td class="mono" ${saldoBaixo ? 'style="color:#DC2626;font-weight:600"' : ''}>${c.saldo_atual != null ? formatBRL(c.saldo_atual) : '—'}</td>
+      <td class="mono${saldoBaixo ? ' frm-erro' : ''}">${c.saldo_atual != null ? formatBRL(c.saldo_atual) : '—'}</td>
       <td><span class="badge ${c.ativo ? 'fw-badge fw-badge-disponivel' : 'badge-cinza'}">${c.ativo ? 'Ativo' : 'Inativo'}</span></td>
       <td><button class="btn btn-xs btn-ghost" onclick="abrirContrato('${c.id}')">Editar</button></td>
     </tr>`

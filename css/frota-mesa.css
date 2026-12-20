@@ -1,0 +1,103 @@
+/* Frota — telas de mesa no visual do DIMA (body.mesa). Prefixo frm-. Só tokens de css/mesa.css.
+   Substitui o tema próprio do módulo (css/frota-wise-theme.css) NAS TELAS DE MESA — aposentado na Onda C
+   (decisão de 19/12/2026). O app de campo (pages/frota-app.html) continua com o tema dele.
+   Os nomes .fw-badge-* seguem vindo de js/frota-viagens-status.js (compartilhado com o app): aqui eles
+   viram os selos da mesa, com par claro/escuro, sem depender de .fw-theme. */
+
+/* Selos de situação (mesmo desenho do .badge da mesa) */
+body.mesa .fw-badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 650; padding: 3px 9px; border-radius: 99px;
+  white-space: nowrap; text-transform: uppercase; letter-spacing: .03em; line-height: 1.4; }
+body.mesa .fw-badge-disponivel   { background: var(--ok-bg);     color: var(--ok-txt); }
+body.mesa .fw-badge-em-rota      { background: var(--info-bg);   color: var(--info-txt); }
+body.mesa :is(.fw-badge-manutencao, .fw-badge-doc-vencendo) { background: var(--alerta-bg); color: var(--alerta-txt); }
+body.mesa .fw-badge-inativo      { background: var(--erro-bg);   color: var(--erro-txt); }
+
+/* Número do topo com texto (custo, tempo médio, %): menor que o número inteiro */
+body.mesa .kpi-valor.frm-kpi-txt { font-size: 22px; line-height: 1.15; }
+
+/* Cabeçalho de seção com botão à direita */
+.frm-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.frm-cab .form-section-label { margin: 0; }
+.frm-bloco { margin-bottom: 24px; }
+
+/* Caixa de marcar com rótulo na mesma linha */
+.frm-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--txt-forte-2); }
+.frm-check input { width: auto; }
+
+/* Linhas de tabela: vazio, texto pequeno, valor em alerta */
+.frm-vazio { text-align: center; padding: 24px !important; color: var(--txt-3); }
+.frm-pq { font-size: 12px; }
+.frm-sub { font-size: 12px; color: var(--txt-2); }
+.frm-erro { color: var(--erro); font-weight: 600; }
+.frm-alerta { color: var(--alerta); font-weight: 600; }
+.frm-ok { color: var(--ok); font-weight: 600; }
+
+/* Espera no carregamento da tabela */
+.frm-espera { padding: 12px 14px !important; }
+
+/* Aviso de acesso negado (a página troca o corpo inteiro) */
+.frm-negado { padding: 60px; text-align: center; font-family: 'DM Sans', sans-serif; color: var(--txt-2, #56655C); }
+
+/* Título de seção (vinha de um <style> em cada tela, e faltava em outras) */
+body.mesa .form-section-label { display: block; font-size: 14px; font-weight: 650; color: var(--txt); letter-spacing: -.01em;
+  text-transform: none; padding: 0; margin: 0 0 10px; }
+body.mesa .form-section-label.frm-entre { margin-top: 20px; }
+
+/* Minhas tarefas: lista de avisos (nova = selo, nunca faixa lateral) */
+.frm-estreita { max-width: 900px; }
+.frm-tarefa { padding: 12px 0; border-top: 1px solid var(--lin); display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.frm-tarefa:first-of-type { border-top: 0; padding-top: 0; }
+.frm-tarefa-corpo { flex: 1; min-width: 200px; }
+.frm-tarefa-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; color: var(--txt-2); }
+.frm-tarefa-quando { font-size: 11px; color: var(--txt-3); }
+.frm-tarefa-nova { font-size: 11px; font-weight: 700; color: var(--pri-700); }
+.frm-tarefa-tit { font-weight: 700; font-size: 14px; color: var(--txt); }
+.frm-tarefa-msg { font-size: 13px; color: var(--txt-2); margin-top: 2px; }
+.frm-acoes { display: flex; gap: 6px; flex-shrink: 0; }
+.frm-vazio-bloco { text-align: center; color: var(--txt-3); padding: 24px; }
+.frm-check-sep { margin-top: 8px; }
+body.mesa .form-section-label.frm-sem-margem { margin-bottom: 2px; }
+/* Cartão de configuração em uma linha (texto + chave) */
+.frm-config { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.frm-config-tit { font-weight: 600; font-size: 13px; color: var(--txt); }
+
+/* Aviso de formulário: texto colorido em cartão neutro (sem caixa tingida) */
+.frm-aviso { font-size: 12.5px; padding: 8px 12px; border-radius: var(--r-ctl, 10px); margin-bottom: 14px;
+  background: var(--sup-2); border: 1px solid var(--lin); color: var(--txt-forte-2); }
+.frm-aviso[hidden] { display: none; }
+.frm-aviso.alerta { color: var(--alerta-txt); }
+.frm-aviso.info { color: var(--info-txt); }
+.frm-aviso.ok { color: var(--ok-txt); }
+.frm-aviso.erro { color: var(--erro-txt); }
+.frm-aviso.neutro { color: var(--txt-2); }
+.frm-escala-lista { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; }
+.frm-escala-pessoa { display: inline-flex; align-items: center; gap: 10px; margin: 4px 16px 4px 0; }
+.frm-escala-pessoa strong { font-size: 15px; color: var(--txt); }
+
+/* Linha de grupo dentro da tabela (Em andamento / Próximas / Passadas) */
+.frm-grupo-linha td { background: var(--sup-2) !important; font-size: 11px; font-weight: 700; color: var(--txt-2); letter-spacing: .05em;
+  text-transform: uppercase; padding: 8px 12px; }
+.frm-clicavel { cursor: pointer; }
+.frm-mini { font-size: 11px; color: var(--txt-3); margin-top: 4px; }
+.frm-mini.erro { color: var(--erro); }
+.frm-rota { font-size: 12px; font-weight: 600; color: var(--txt); }
+
+/* Detalhe da viagem do solicitante: linha do tempo das etapas */
+.frm-situacao { margin-bottom: 14px; }
+.frm-situacao-tit { font-weight: 700; color: var(--txt-forte-2); }
+.frm-situacao.erro .frm-situacao-tit { color: var(--erro-txt); }
+.frm-situacao-txt { font-size: 13px; color: var(--txt-2); margin-top: 4px; }
+.frm-etapas { display: flex; justify-content: space-between; }
+.frm-etapa { flex: 1; text-align: center; }
+.frm-etapa-bola { width: 22px; height: 22px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-2); color: #fff; font-size: 11px; }
+.frm-etapa.feita .frm-etapa-bola { background: var(--pri-600); }
+.frm-etapa-bola svg { width: 13px; height: 13px; }
+.frm-etapa-nome { font-size: 11px; color: var(--txt-3); }
+.frm-etapa.feita .frm-etapa-nome { color: var(--txt); font-weight: 700; }
+.frm-etapa-quando { font-size: 10px; color: var(--txt-3); }
+.frm-linhas { font-size: 13px; line-height: 1.8; color: var(--txt-forte-2); }
+.frm-veiculo { margin-top: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; }
+.frm-veiculo-ic { width: 40px; height: 40px; border-radius: 10px; background: var(--pri-100); display: flex; align-items: center; justify-content: center;
+  color: var(--pri-700); flex-shrink: 0; }
+.frm-link { color: inherit; text-decoration: underline; }

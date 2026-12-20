@@ -654,7 +654,8 @@ function carregarLogosSidebar() {
   // carregarUsuario() e pode ainda não ter chegado — o guard cobre.
   if (typeof perfilAtualizarAvatarSidebar === 'function') perfilAtualizarAvatarSidebar();
   // 1ª visita a uma tela já convertida (body.mesa): pergunta Claro ou Escuro (js/tema.js)
-  if (document.body.classList.contains('mesa') && window.SigucTema && !SigucTema.escolhido()) {
+  // Não dentro da aba embutida (?embed=1, frota-administrar.html): quem pergunta é a página de fora.
+  if (!_SIGUC_SEM_MENU && document.body.classList.contains('mesa') && window.SigucTema && !SigucTema.escolhido()) {
     setTimeout(() => SigucTema.perguntar(), 500);
   }
   // Navegador com troca de tela animada entre páginas (View Transitions, css/global.css):
