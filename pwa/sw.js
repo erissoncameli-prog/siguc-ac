@@ -1,5 +1,5 @@
 // ── SIGUC — Service Worker (compartilhado por Brigadas, Biomonitor,
-// Frota, Água e Diagnóstico Socioeconômico) ─────────────────────────────────────────────────────────
+// Frota, Água, Diagnóstico Socioeconômico e Projetos em campo) ─────────────────────────────────────────────────────────
 // Um único arquivo, mas cache e versão isolados por app: cada página
 // registra este script com um `scope` próprio (ver registerServiceWorker
 // em cada .html), e o SW usa esse scope para decidir de qual app se
@@ -11,12 +11,13 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
   : SCOPE.includes('/pages/frota-app.html') ? 'frota'
   : SCOPE.includes('/pages/agua-app.html') ? 'agua'
   : SCOPE.includes('/pages/socio-app.html') ? 'socio'
+  : SCOPE.includes('/pages/projeto-campo.html') ? 'projetos'
   : 'brigadas'
 
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 281, biomonitor: 83, frota: 123, agua: 51, socio: 7 }
+const VERSOES = { brigadas: 281, biomonitor: 83, frota: 123, agua: 51, socio: 7, projetos: 1 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
@@ -180,6 +181,29 @@ const SHELLS = {
     '/js/socio-sync.js',
     '/pwa/manifest-socio.json',
     '/pwa/icons/icon-socio-192.png',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+  ],
+  // Projetos do Mapa das UCs em campo (WebGIS, etapa 7d). Sem APK: o apk-auto-trigger.yml só
+  // avisa e pula. Usa a base visual css/socio-app.css: mudou ela, subir também este contador.
+  projetos: [
+    '/pages/projeto-campo.html',
+    '/css/socio-app.css',
+    '/css/projeto-campo.css',
+    '/css/pin-baralho.css',
+    '/css/luz-nav.css',
+    '/js/config.js',
+    '/js/pin-baralho.js',
+    '/js/luz-nav.js',
+    '/js/vendor/turf-6.5.0.min.js',
+    '/js/projeto-campo-offline.js',
+    '/js/projeto-campo-sync.js',
+    '/js/projeto-campo.js',
+    '/data/uc_acre.geojson',
+    '/data/municipios_acre.geojson',
+    '/pwa/manifest-projetos.json',
+    '/pwa/icons/icon-192.png',
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   ],
 }

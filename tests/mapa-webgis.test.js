@@ -139,8 +139,12 @@ test('camadas ativas: esconder, mudar a ordem (lembrada) e opacidade da imagem',
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('siguc_mapa_ordem'))).slice(0, depois.length)).toEqual(depois);
   // opacidade da imagem pela barra do cartão
   const r = page.locator('.wg-cam[data-id="veg:hidrografia"] input[data-acao="opacidade"]');
-  await r.evaluate(e => { e.value = '30'; e.dispatchEvent(new Event('input', { bubbles: true })); });
-  expect(await page.evaluate(() => VEG_LAYERS.hidrografia.layer.options.opacity)).toBeCloseTo(0.3, 2);
+  // a lista é redesenhada quando outra camada termina de carregar: se o cartão foi trocado no meio,
+  // o evento cai num elemento que saiu da página — tenta de novo no cartão atual
+  await expect.poll(async () => {
+    await r.evaluate(e => { e.value = '30'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    return page.evaluate(() => VEG_LAYERS.hidrografia.layer.options.opacity)
+  }, { timeout: 5000 }).toBeCloseTo(0.3, 2);
   // tirar da lista desliga a camada
   await page.click('.wg-cam[data-id="veg:hidrografia"] [data-acao="remover"]');
   await page.waitForFunction(() => !MapaCatalogo.ligada('veg:hidrografia'));
@@ -201,7 +205,7 @@ test('ferramentas acionam a medição e a tela cheia; tela cheia troca o rótulo
 test('moldura sem emoji: temas, títulos dos painéis, trilho e mapa base com ícone SVG', async ({ page }) => {
   await abrir(page);
   const r = await page.evaluate(() => [...document.querySelectorAll('.mlb-tab, .wg-trilho button, .wg-ferr')].map(t => ({ svg: !!t.querySelector('svg.bico'), emoji: /\p{Extended_Pictographic}/u.test(t.textContent) })));
-  expect(r.length).toBe(11 + 5 + 10);
+  expect(r.length).toBe(11 + 6 + 12);   // 11 temas, 6 no trilho (Analisar entrou na etapa 7), 12 ferramentas
   for (const t of r) { expect(t.svg).toBe(true); expect(t.emoji).toBe(false); }
   for (const id of ['areas', 'veg', 'car', 'mun', 'acre', 'alertas', 'brigadas', 'hidro', 'projetos']) {
     await page.click(`#mlb-btn-${id}`);

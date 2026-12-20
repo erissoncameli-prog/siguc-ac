@@ -229,6 +229,7 @@ function _pjRenderDetalhe(raiz) {
       <button type="button" class="btn btn-secondary btn-sm" data-pj="seguir" aria-pressed="${!!d.segue}" title="Avisos no sino deste projeto">${_pjIc('bell')}${d.segue ? 'Seguindo' : 'Seguir'}</button>
       ${ger ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="editar">${_pjIc('edit')}Dados</button>` : ''}
       ${typeof pjRelatorio === 'function' ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="relatorio" title="Folha cartográfica e dados do projeto em PDF">${_pjIc('printer')}Relatório (A4)</button>` : ''}
+      <a class="btn btn-secondary btn-sm" href="projeto-campo.html?projeto=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" title="Abra no celular: o projeto fica no aparelho e dá para anotar sem internet">${_pjIc('smartphone')}Levar para o campo</a>
     </div>
 
     ${_pjMudHTML()}
@@ -277,8 +278,11 @@ function _pjRenderDetalhe(raiz) {
       </div>
       <ul class="pj-diario">${(d.diario || []).map(x => {
         const it = x.item_id && itens.find(i => i.id === x.item_id)
-        return `<li><div class="pj-diario-cab"><b>${_pjEsc(x.autor_nome || '—')}</b><span>${_pjDataHora(x.criado_em)}</span></div>
-          ${it ? `<div class="pj-diario-item">${_pjEsc(it.nome)}</div>` : ''}<p>${_pjEsc(x.texto)}</p></li>`
+        // anotação do app de campo: hora em que foi escrita (pode ter chegado depois, sem sinal) e o ponto
+        const campo = x.origem === 'campo'
+        return `<li><div class="pj-diario-cab"><b>${_pjEsc(x.autor_nome || '—')}</b><span>${_pjDataHora(campo && x.registrado_em ? x.registrado_em : x.criado_em)}</span>${campo ? '<span class="pj-selo-campo">em campo</span>' : ''}</div>
+          ${it ? `<div class="pj-diario-item">${_pjEsc(it.nome)}</div>` : ''}<p>${_pjEsc(x.texto)}</p>
+          ${x.lat != null ? `<button type="button" class="pj-link" data-pj="diario-ponto" data-lat="${Number(x.lat)}" data-lng="${Number(x.lng)}">${_pjIc('pin')}Ver o ponto no mapa${x.precisao_m != null ? ` (±${_pjNum(x.precisao_m, 0)} m)` : ''}</button>` : ''}</li>`
       }).join('')}</ul>
     </section>
 
@@ -329,6 +333,7 @@ function _pjAcao(e) {
   else if (a === 'pessoas') pjPessoas()
   else if (a === 'anotar') pjAnotar(b)
   else if (a === 'relatorio' && typeof pjRelatorio === 'function') pjRelatorio()
+  else if (a === 'diario-ponto') pjMostrarPonto(Number(b.dataset.lat), Number(b.dataset.lng))
 }
 
 // ── Enquadrar, vista, seguir, anotar ─────────────────────────────────────
@@ -494,6 +499,15 @@ async function pjItemRemover(it) {
   if (error) { _pjToast(_pjErro(error), 'error'); return }
   _pj.lista = null
   await pjRecarregarDetalhe(); pjCarregarMapa()
+}
+
+// Ponto de uma anotação de campo: marcador temporário no mapa (some ao abrir outro)
+function pjMostrarPonto(lat, lng) {
+  const m = _pj.mapa; if (!m || !isFinite(lat) || !isFinite(lng)) return
+  if (_pj.pontoNota) { try { m.removeLayer(_pj.pontoNota) } catch (e) { } }
+  _pj.pontoNota = L.circleMarker([lat, lng], { pane: 'wgDestaque', radius: 9, color: '#FFFFFF', weight: 3, fillColor: '#2563EB', fillOpacity: 1 })
+    .bindTooltip('Anotação de campo', { permanent: false }).addTo(m)
+  m.setView([lat, lng], Math.max(m.getZoom(), 15))
 }
 
 // ── Desenho com Geoman ───────────────────────────────────────────────────

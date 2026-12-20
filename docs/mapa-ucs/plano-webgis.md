@@ -327,7 +327,16 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
     revistos).
   - Testes: `tests/relatorios-mapa-padrao.test.js` (+2), `tests/car-uc-relatorio.test.js` (+1), `tests/car-uc-cancelamento.test.js`
     (mapas no dossiê), `tests/agua-relatorios.test.js` (+1), `tests/rh-estacoes.test.js` (+1), `tests/biomonitor-mapa-telacheia.test.js` (+1).
-- **Próximo: etapa 7 (opcionais: analisar área, 3D, FlatGeobuf, projeto sem sinal no celular) — a decidir com o dono**.
+- **Etapa 7 — entregue (20/12/2026; o dono escolheu os quatro opcionais)**:
+  - **Analisar área**: `js/mapa-analise.js` + migration 375 (`mapa_analisar_area`); nada gravado; relatório na folha.
+  - **Relevo 3D**: `js/mapa-3d.js`, MapLibre 5.6.0 em `js/vendor/`, CSP com Terrain Tiles e Esri em `connect-src`.
+  - **Camadas mais leves**: `scripts/camadas-leves.js` — versão de desenho do ZEE Fase III até o zoom 10 (ligar ~470 → ~270 ms,
+    cada zoom ~300–480 → ~140–250 ms, medido no navegador); `uc_acre`/`ti_acre` a 6 casas. FlatGeobuf medido e descartado
+    (feições do tamanho do estado; o custo é o número de vértices).
+  - **Projeto em campo sem sinal**: app `pages/projeto-campo.html` (6º PWA) + migration 376 (`projeto_diario_campo`).
+  - Testes: `tests/mapa-analise.test.js` (4), `tests/mapa-3d.test.js` (2), `tests/mapa-zee.test.js` (+2),
+    `tests/projeto-campo.test.js` (3), `supabase/tests/mapa/30_diario_campo.sql`.
+  - Ficam para depois: foto na anotação de campo, aviso de privacidade próprio do app de campo, APK do app de campo.
 
 ## 6. Perguntas que estavam abertas (respondidas acima)
 

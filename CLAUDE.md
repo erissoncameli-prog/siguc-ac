@@ -1978,6 +1978,45 @@ passam para ela na etapa 6 — até lá seguem com `js/mapa-moldura.js`.
 - Página que usa quadro: `<script src="../js/vendor/proj4-2.11.0.min.js">` (grade UTM) e `../js/mapa-folha.js` antes de quem chama;
   `css/mapa-folha.css` quando mostra quadro na tela.
 
+## Regra do sistema — Mapa das UCs: analisar área, 3D, camadas leves e projeto em campo (WebGIS etapa 7, 20/12/2026)
+Os 4 opcionais do plano (`docs/mapa-ucs/plano-webgis.md`, etapa 7), todos escolhidos pelo dono.
+- **Analisar área** (`js/mapa-analise.js`, prefixo `wan`, vista `analise` da gaveta + botão "Analisar" no trilho, "Analisar esta
+  área" no "Neste ponto" e nos itens de área dos projetos): desenhar (Geoman, `pjDesenharForma` de `js/mapa-projetos.js`),
+  enviar (KML/KMZ/GeoJSON/shapefile .zip) ou escolher uma área, faixa opcional (`turf.buffer`). Cruza no navegador UC, TI,
+  assentamentos, municípios (arquivos de `data/`), ZEE II e III (`_zeeCarregar`/`zim*`) e PRODES (`carucBuscarProdes`, a mesma
+  rotina do CAR na UC, `js/car-uc-relatorio.js` carregado sob demanda; até 1 milhão de ha); no banco, numa chamada,
+  `mapa_analisar_area(geojson)` (migration 375, `pode_ver('mapa')`, até 5 milhões de ha, ~2 s para 870 mil ha): alertas 90 dias,
+  focos 7 dias e por ano (`focos_linha_tempo_em`, só até 1 milhão de ha), embargos sem descrição, **ASV sem CPF/CNPJ/detentor/
+  nome do imóvel**, ocorrências só para quem vê Ocorrências. CAR opcional até 300 mil ha (SICAR). **Nada é gravado.** Relatório
+  na folha cartográfica (`wanRelatorio`, mesmo molde do relatório do projeto). A gaveta fecha enquanto desenha (ela cobria o mapa).
+  Testes: `tests/mapa-analise.test.js` (4).
+- **Relevo 3D** (`js/mapa-3d.js`, prefixo `w3d`, botão "3D" no alto e em Ferramentas): MapLibre GL 5.6.0 **guardada em
+  `js/vendor/`** (BSD-3, licença ao lado), Terrain Tiles (s3.amazonaws.com) + Esri até o nível 17; CSP `connect-src` ganhou
+  `https://s3.amazonaws.com` e `https://server.arcgisonline.com` (a MapLibre busca os ladrilhos por fetch). Camadas ligadas do
+  catálogo por cima com a cor da 1ª linha da legenda; altitude = terreno ÷ exagero; Esc (captura) volta ao 2D no lugar do 3D.
+  Testes: `tests/mapa-3d.test.js` (2; o navegador do teste roda com SwiftShader).
+- **Camadas mais leves** (`scripts/camadas-leves.js`, reprodutível, nunca editar os arquivos à mão; `--conferir` só confere):
+  medido — o ZEE Fase III (716 mil vértices, raster vetorizado) parava a tela ~0,3–0,5 s a cada zoom; canvas piorou o arrasto.
+  Até o zoom 10 o mapa desenha `data/zee/fase3_gestao_visual.geojson` (mapshaper 0.6.102 só no script, `-simplify 20%
+  keep-shapes`, 295 mil vértices; mesmas feições, ordem e propriedades, conferido pelo script; `gerado.origem_sha256`); o
+  arquivo inteiro só é baixado ao aproximar (`ZEE_VISUAL`, `_zeeZoomMudou`). **Clique, áreas, relatórios e análise usam o inteiro
+  quando ele já veio** (`_zeeReg` prefere o inteiro). Versão de desenho com nº de feições diferente do manifesto é ignorada.
+  O workflow `zee-acre.yml` roda o script ao converter. `uc_acre` (16 casas decimais) e `ti_acre` (8) foram a 6 casas
+  (4,6 → 1,1 MB e 1,9 → 1,6 MB). FlatGeobuf não entrou: as feições do ZEE cobrem o estado inteiro (filtro por retângulo não
+  ajuda) — o que pesa é o número de vértices.
+- **Projeto em campo sem sinal** (`pages/projeto-campo.html` + `js/projeto-campo.js`, `js/projeto-campo-offline.js` (IndexedDB
+  `siguc_projetos_v1`), `js/projeto-campo-sync.js`, `css/projeto-campo.css` sobre a base `css/socio-app.css`): 6º PWA
+  (`VERSOES.projetos`, escopo próprio; sem APK). Login SIGUC + PIN; "Levar para o campo" guarda o `projeto_detalhe` no aparelho;
+  sem internet abre o desenho, os limites das UCs/municípios (no shell) e a posição (watchPosition só com a tela do projeto
+  aberta; satélite só com internet). Anotação guardada no aparelho e enviada pela fila com `projeto_diario_campo` (migration 376,
+  idempotente por `uuid_cliente`; `projeto_diario` ganhou `origem`, `registrado_em`, `lat/lng/precisao_m`); o ponto só vai se a
+  pessoa deixar marcado. Erro `projeto: …` = "não enviada" com o motivo; queda de rede = pendente. Na mesa: botão "Levar para o
+  campo" no projeto e, no diário, selo "em campo" + "Ver o ponto no mapa". ROPA TRAT-023 atualizado. **Mudou
+  `css/socio-app.css`? Subir também `VERSOES.projetos`.** ⚠️ A base visual zera as transições com "reduzir movimento": o mapa do
+  app nasce com `zoomAnimation: false` nesse caso — com a animação ligada a camada ficava presa em escala 16× (achado no teste).
+  Testes: `tests/projeto-campo.test.js` (3) e `supabase/tests/mapa/30_diario_campo.sql` (produção, transação desfeita).
+  Pendente: foto na anotação de campo e o aviso de privacidade próprio (`lgpd_documentos`, `app = 'projetos'`).
+
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,
 projeto de análise, análise do alerta, painel-resumo, barra de
@@ -3271,7 +3310,7 @@ D) Gestão de Pesquisa (13 etapas)
 E) Dashboard Executivo por nível (UC / Diretoria / Secretaria)
 
 ## Versionamento (OBRIGATÓRIO — vale para TODA sessão)
-- `pwa/sw.js` é um único arquivo compartilhado pelos 4 PWAs (Brigadas,
+- `pwa/sw.js` é um único arquivo compartilhado pelos PWAs (Brigadas,
   Biomonitor, Frota, Água), mas cache e versão são ISOLADOS por app:
   cada página registra o SW com `scope` próprio (`/pages/brigada.html`,
   `/pages/biomonitor.html`, `/pages/frota-app.html`,
