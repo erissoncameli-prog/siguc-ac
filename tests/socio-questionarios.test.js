@@ -131,6 +131,7 @@ async function abrir(page, over) {
       }),
     };
   }, [EU, cenario(over)]);
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(`${BASE}/pages/socio-questionarios.html`);
   await page.locator('#soc-conteudo').waitFor({ state: 'visible', timeout: 20_000 });
 }

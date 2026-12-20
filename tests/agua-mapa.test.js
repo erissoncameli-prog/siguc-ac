@@ -51,6 +51,7 @@ const PONTOS_PRODUCAO = [
 ];
 
 test('limite do Acre carrega e geoNoAcre bate com os pontos de produção', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(PAGINA);
   await page.waitForFunction(() => typeof window.geoNoAcre === 'function' && typeof window.geoAcreCarregar === 'function', null, { timeout: 15_000 });
 
@@ -73,6 +74,7 @@ test('limite do Acre carrega e geoNoAcre bate com os pontos de produção', asyn
 });
 
 test('montarMarcadores NÃO filtra pontos de coleta pelo limite do Acre (dado curado, não ingestão por bbox)', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(PAGINA);
   await page.waitForFunction(() => typeof window.montarMarcadores === 'function' && typeof window.L !== 'undefined', null, { timeout: 15_000 });
 
@@ -94,6 +96,7 @@ test('montarMarcadores NÃO filtra pontos de coleta pelo limite do Acre (dado cu
 });
 
 test('gaveta lateral: não é modal, abre com dado real, fecha só via fecharGaveta (o ✕)', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(PAGINA);
   await page.waitForFunction(() => typeof window.abrirGaveta === 'function' && typeof window.fecharGaveta === 'function', null, { timeout: 15_000 });
 
@@ -137,6 +140,7 @@ test('gaveta lateral: não é modal, abre com dado real, fecha só via fecharGav
 });
 
 test('IQA e conformidade CONAMA são canais separados — um nunca substitui o outro', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(PAGINA);
   await page.waitForFunction(() => typeof window.montarCorpoGaveta === 'function', null, { timeout: 15_000 });
 
@@ -177,6 +181,7 @@ test('IQA e conformidade CONAMA são canais separados — um nunca substitui o o
 });
 
 test('ponto sem coleta na campanha fica vazado no marcador, nunca some do mapa', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(PAGINA);
   await page.waitForFunction(() => typeof window.renderCampanha === 'function' && typeof window.montarMarcadores === 'function' && typeof window.L !== 'undefined', null, { timeout: 15_000 });
 

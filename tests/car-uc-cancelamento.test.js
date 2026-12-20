@@ -154,6 +154,8 @@ async function abrir(page, hash = '#car') {
       }) },
     }) }
   }, [{ id: 'u1', nome_completo: 'Gestora Teste', email: 'g@x.invalid', perfil: 'gestor', ativo: true }, UC, UC_GEOM, CADASTRO, MODELOS, SOLS]);
+  // a tela é da mesa: com o tema já escolhido a pergunta da 1ª visita não cobre os cliques
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') });
   await page.goto(`${BASE}/pages/relatorios.html${hash}`);
 }
 

@@ -50,6 +50,7 @@ async function abrirLaudosComStub(page) {
     };
   }, USUARIO_STUB);
 
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(`${BASE}/pages/agua-laudos.html`);
   await page.locator('#topbar-guia').waitFor({ state: 'visible', timeout: 20_000 });
 }
@@ -105,6 +106,7 @@ test('aba Capacitação existe e lê a RPC do relatório, nunca a tabela direto'
     }) };
   }, USUARIO_STUB);
 
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(`${BASE}/pages/agua-pontos.html`);
   await page.locator('#tab-capacitacao').waitFor({ state: 'visible', timeout: 20_000 });
   await page.locator('#tab-capacitacao').click();

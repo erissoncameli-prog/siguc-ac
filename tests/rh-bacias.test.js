@@ -101,6 +101,7 @@ async function abrirPagina(page, coletas = fixtureColetas(), pontosGeom = PONTOS
     };
   }, { coletas, usuario: USUARIO_STUB, pontosGeom });
 
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(PAGINA);
   await page.waitForSelector('.rhb-bacias, .adash-vazio', { timeout: 15_000 });
 }
@@ -108,6 +109,7 @@ async function abrirPagina(page, coletas = fixtureColetas(), pontosGeom = PONTOS
 // ── Agregação (pura, sem render) ─────────────────────────────────
 test.describe('aguaRelPorBacia — comparativo entre bacias', () => {
   test('uma linha por bacia, com pontos/coletas/IQA/conformidade, e "sem bacia" por último', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelPorBacia === 'function');
 
@@ -134,6 +136,7 @@ test.describe('aguaRelPorBacia — comparativo entre bacias', () => {
   });
 
   test('série da bacia é o IQA MÉDIO por campanha, sem faixa (média nunca é classificada)', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelSerieBacia === 'function');
 

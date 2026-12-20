@@ -1,0 +1,124 @@
+/* Relatórios (pages/relatorios.html: Visão geral, CAR na UC, Solicitações ao IMAC). Cores em tokens (tema da mesa);
+   ficam fixas as cores de dado (pino do mapa = mesma cor do desenho em js/car-uc-mapa.js) e o fundo do mapa. */
+.tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:2px solid var(--cinza-200); flex-wrap:wrap; }
+.tab-btn {
+  padding:10px 20px; font-size:13px; font-weight:600; border:none; min-height:40px;
+  background:none; color:var(--cinza-500); cursor:pointer; border-bottom:2px solid transparent;
+  margin-bottom:-2px; transition:color .15s,border-color .15s;
+}
+/* --verde-c NÃO existe em css/global.css (lá é --verde-claro): usado aqui, a aba ativa,
+   a barra e o contador ficavam sem cor. */
+.tab-btn.ativo { color:var(--verde-medio); border-bottom-color:var(--verde-claro); }
+.tab-btn:hover:not(.ativo) { color:var(--cinza-700); }
+.tab-panel[hidden] { display:none; }
+/* .main-content é item flex com min-width:auto: sem isto ele cresce até
+   a largura mínima da tabela de imóveis e a PÁGINA inteira rola de lado
+   no celular (medido: 1.410px em 390px), apesar do .table-wrap. Com 0,
+   quem rola é só o .table-wrap, como a regra de estados de interface pede. */
+.main-content { min-width:0; }
+
+.caruc-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px 20px; align-items:start; }
+.caruc-form label.caruc-rot { display:block; font-size:11px; font-weight:700; color:var(--cinza-700); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
+.caruc-check { display:flex; align-items:flex-start; gap:8px; font-size:13px; color:var(--cinza-700); margin-bottom:8px; min-height:24px; cursor:pointer; }
+.caruc-check input { width:18px; height:18px; margin-top:1px; flex-shrink:0; }
+.caruc-check small { display:block; color:var(--cinza-400); font-size:11px; }
+.caruc-check.desab { opacity:.55; cursor:not-allowed; }
+.caruc-periodo { display:flex; align-items:center; gap:8px; margin:0 0 8px 26px; font-size:12px; color:var(--cinza-500); }
+.caruc-periodo select { width:auto; min-width:90px; }
+.caruc-info { font-size:12px; color:var(--cinza-500); line-height:1.5; margin-top:6px; }
+.caruc-prog { margin-top:14px; font-size:12px; color:var(--cinza-700); }
+.caruc-prog-barra { height:6px; background:var(--cinza-200); border-radius:99px; overflow:hidden; margin-top:6px; }
+.caruc-prog-barra > div { height:100%; background:var(--verde-claro); width:0; transition:width .2s; }
+.caruc-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
+.caruc-kpis .kpi-valor { font-family:var(--font-sans); font-size:26px; }
+.caruc-kpis .kpi-sub { font-size:11px; color:var(--cinza-500); margin-top:6px; }
+/* enquadramento: cartão neutro, a cor fica no rótulo (sem faixa lateral nem caixa tingida — regra da mesa) */
+.caruc-enq { border:1px solid var(--borda); padding:10px 14px; background:var(--branco); border-radius:6px; font-size:13px; line-height:1.55; color:var(--cinza-700); }
+.caruc-enq.conflito > strong:first-child { color:var(--erro); }
+.caruc-enq.verificar > strong:first-child { color:var(--aviso); }
+.caruc-enq.admitido > strong:first-child { color:var(--sucesso); }
+.caruc-grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+.caruc-mini { width:100%; border-collapse:collapse; font-size:12px; }
+.caruc-mini th { text-align:left; font-size:10px; color:var(--cinza-500); text-transform:uppercase; letter-spacing:.05em; padding:6px 8px; border-bottom:2px solid var(--cinza-200); }
+.caruc-mini td { padding:6px 8px; border-bottom:1px solid var(--cinza-100); }
+.caruc-mini td.num, .caruc-mini th.num { text-align:right; white-space:nowrap; }
+.caruc-zona { display:inline-block; font-size:10.5px; padding:2px 7px; border-radius:99px; margin:1px 2px 1px 0; border:1px solid var(--cinza-300); background:var(--branco); white-space:nowrap; }
+.caruc-zona.protecao { border-color:var(--erro); color:var(--erro); background:var(--erro-bg); }
+.caruc-zona.uso { border-color:var(--aviso); color:var(--aviso); background:var(--aviso-bg); }
+.caruc-atencao { display:block; font-size:10.5px; color:var(--erro); line-height:1.4; margin-top:3px; }
+#caruc-tabela td:nth-child(2) { min-width:170px; }
+.caruc-filtros { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+.caruc-filtros input[type=search] { flex:1; min-width:200px; }
+.caruc-nota { font-size:11px; color:var(--cinza-500); line-height:1.55; margin:4px 0; }
+.caruc-aviso { font-size:12px; color:var(--aviso); background:var(--branco); border:1px solid var(--borda); border-radius:6px; padding:8px 12px; margin-bottom:12px; }
+#caruc-tabela td { font-size:12px; vertical-align:top; }
+.caruc-filtros-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 14px; padding:12px; background:var(--cinza-50); border:1px solid var(--cinza-200); border-radius:8px; margin-bottom:10px; }
+.caruc-filtros-grid[hidden] { display:none; }
+.caruc-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.caruc-chip { display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:3px 10px; font-size:12px; border-radius:99px; border:1px solid var(--verde-claro); background:var(--verde-bg); color:#14532D; cursor:pointer; font-family:inherit; }
+.caruc-chip:hover { background:var(--verde-bg); }
+.btn .caruc-contador { display:inline-block; min-width:18px; padding:0 5px; border-radius:99px; background:var(--verde-medio); color:#fff; font-size:11px; line-height:18px; text-align:center; margin-left:4px; }
+.btn .caruc-contador[hidden] { display:none; }
+#caruc-tabela td:first-child { min-width:130px; }
+.caruc-prio { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:99px; white-space:nowrap; }
+.caruc-prio.alta { background:var(--erro); color:#fff; }
+.caruc-prio.media { background:var(--aviso-bg); color:var(--aviso); border:1px solid var(--aviso); }
+.caruc-prio.baixa { background:var(--cinza-100); color:var(--cinza-600); border:1px solid var(--cinza-300); }
+.caruc-cod { font-family:ui-monospace,monospace; font-size:11px; display:block; }
+.caruc-clic { cursor:pointer; }
+.caruc-mini tr.caruc-clic:hover td, .caruc-mini tr.caruc-clic:focus-visible td { background:var(--verde-bg); }
+.caruc-mini tr.caruc-clic td:first-child::after { content:""; display:inline-block; width:11px; height:11px; margin-left:6px; vertical-align:-1px; opacity:0; transition:opacity .15s;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232D6A4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3'/%3E%3C/svg%3E"); }
+.caruc-mini tr.caruc-clic:hover td:first-child::after, .caruc-mini tr.caruc-clic:focus-visible td:first-child::after { opacity:1; }
+.caruc-mini tr.caruc-clic.ativo td { background:var(--verde-bg); font-weight:600; }
+.caruc-mini tr.caruc-clic.ativo td:first-child { box-shadow:inset 3px 0 0 var(--verde-medio); }
+.caruc-mini tr.caruc-clic.ativo td:first-child::after { opacity:1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232D6A4F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); }
+.caruc-mini tr.caruc-clic:focus-visible { outline:2px solid var(--verde-medio); outline-offset:-2px; }
+.caruc-mini tr.caruc-clic-zero td { color:var(--cinza-400); }
+.kpi-card.caruc-clic:hover { box-shadow:0 0 0 2px var(--verde-claro), 0 6px 10px -3px rgba(0,0,0,.14); }
+.kpi-card.caruc-clic.ativo { box-shadow:0 0 0 3px var(--verde-medio); background:var(--verde-bg); }
+.kpi-card.caruc-clic:focus-visible { outline:2px solid var(--verde-medio); outline-offset:2px; }
+span.caruc-clic { text-decoration:underline; text-underline-offset:2px; color:var(--info); }
+span.caruc-clic.ativo { font-weight:700; color:var(--verde-medio); }
+span.caruc-clic:focus-visible { outline:2px solid var(--verde-medio); outline-offset:2px; border-radius:3px; }
+#caruc-tabela-card { scroll-margin-top:84px; }
+#caruc-tabela-titulo:focus { outline:none; }
+#caruc-tabela-titulo:focus-visible { outline:2px solid var(--verde-medio); outline-offset:2px; }
+.caruc-link { background:none; border:none; padding:0; color:var(--info); text-decoration:underline; cursor:pointer; font:inherit; min-height:24px; }
+#caruc-tabela tr.caruc-grupo-tr th { text-align:left; font-size:12px; font-weight:700; color:var(--sucesso); background:var(--verde-bg); padding:8px 10px; border-top:2px solid var(--verde-claro); }
+.caruc-tit { display:block; font-size:10.5px; color:var(--info); margin-top:2px; }
+#caruc-tabela td.num { text-align:right; white-space:nowrap; }
+/* Mapa por titular (js/car-uc-mapa.js): logo abaixo do cabeçalho do grupo. */
+#caruc-tabela tr.caruc-mapa-tr td { background:var(--branco); padding:10px 10px 14px; }
+/* A linha do mapa ocupa a largura da TABELA (larga, rola de lado); a caixa
+   gruda na borda esquerda e tem a largura VISÍVEL do card, senão o 3º
+   quadro ficava fora da tela até rolar a tabela. */
+.caruc-mapa-box { position:sticky; left:10px; }
+.caruc-mapas { display:grid; grid-template-columns:minmax(0,56fr) minmax(0,26fr) minmax(0,26fr); gap:10px; max-width:1080px; }
+.caruc-mapas.so-uc { grid-template-columns:minmax(0,56fr) minmax(0,26fr); max-width:820px; }
+@media (max-width:700px) { .caruc-mapas, .caruc-mapas.so-uc { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .caruc-mapas > .caruc-mapa:first-child { grid-column:1 / -1; } }
+.caruc-mapa { position:relative; border:1px solid var(--cinza-300); border-radius:8px; overflow:hidden; background:#EEF1EA; min-height:120px; }
+.caruc-mapa svg { display:block; width:100%; height:auto; }
+.caruc-mapa-rot { position:absolute; left:8px; top:8px; background:rgba(10,26,15,.78); color:#fff; font-size:11px; font-weight:700; border-radius:4px; padding:2px 7px; pointer-events:none; }
+.caruc-mapa-rodape { max-width:860px; margin-top:6px; border:1px solid var(--cinza-200); border-radius:6px; overflow:hidden; }
+.caruc-mapa-rodape svg { display:block; width:100%; height:auto; }
+.caruc-pino { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 4px; border-radius:99px; background:#EA580C; color:#fff; font-size:11px; font-weight:700; margin-right:6px; vertical-align:1px; }
+.caruc-pino.fora { background:#B45309; }
+#caruc-tabela tr.caruc-fora-tr th { text-align:left; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--aviso); background:var(--aviso-bg); padding:6px 10px; border-top:1px dashed var(--aviso); }
+#caruc-tabela tr.caruc-fora-linha td { background:var(--cinza-50); }
+.caruc-seg { display:inline-flex; border:1px solid var(--cinza-300); border-radius:8px; overflow:hidden; margin-top:4px; }
+.caruc-seg label { display:inline-flex; align-items:center; min-height:32px; padding:0 12px; font-size:13px; cursor:pointer; background:var(--branco); }
+.caruc-seg input { position:absolute; opacity:0; pointer-events:none; }
+.caruc-seg input:checked + span { font-weight:700; }
+.caruc-seg label:has(input:checked) { background:var(--verde-medio); color:#fff; }
+.caruc-leg { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; margin-bottom:6px; }
+.caruc-leg > span { display:inline-flex; align-items:center; gap:6px; min-height:24px; }
+.caruc-leg-cor { width:12px; height:12px; border-radius:3px; display:inline-block; }
+.caruc-seg label:has(input:focus-visible) { outline:2px solid var(--verde-medio); outline-offset:-2px; }
+
+/* ── Visão geral (conversão para a mesa) ── */
+.kpi-grid.rel-kpis { grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0; }
+.rel-kpis .kpi-card { padding: 14px 16px; }
+.rel-kpi-m { font-size: 18px; }
+.rel-rodape-resumo { margin-top: 14px; font-size: 12px; color: var(--cinza-500); }

@@ -2,8 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Relatórios</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/relatorios.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -19,125 +23,8 @@
 <script src="../js/vendor/proj4-2.11.0.min.js"></script>
 <script src="../js/mapa-moldura.js"></script>
 <script src="../js/car-uc-mapa.js"></script>
-<style>
-.tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:2px solid #E5E7EB; flex-wrap:wrap; }
-.tab-btn {
-  padding:10px 20px; font-size:13px; font-weight:600; border:none; min-height:40px;
-  background:none; color:#6B7280; cursor:pointer; border-bottom:2px solid transparent;
-  margin-bottom:-2px; transition:color .15s,border-color .15s;
-}
-/* --verde-c NÃO existe em css/global.css (lá é --verde-claro): usado aqui, a aba ativa,
-   a barra e o contador ficavam sem cor. */
-.tab-btn.ativo { color:var(--verde-medio); border-bottom-color:var(--verde-claro); }
-.tab-btn:hover:not(.ativo) { color:#374151; }
-.tab-panel[hidden] { display:none; }
-/* .main-content é item flex com min-width:auto: sem isto ele cresce até
-   a largura mínima da tabela de imóveis e a PÁGINA inteira rola de lado
-   no celular (medido: 1.410px em 390px), apesar do .table-wrap. Com 0,
-   quem rola é só o .table-wrap, como a regra de estados de interface pede. */
-.main-content { min-width:0; }
-
-.caruc-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px 20px; align-items:start; }
-.caruc-form label.caruc-rot { display:block; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
-.caruc-check { display:flex; align-items:flex-start; gap:8px; font-size:13px; color:#374151; margin-bottom:8px; min-height:24px; cursor:pointer; }
-.caruc-check input { width:18px; height:18px; margin-top:1px; flex-shrink:0; }
-.caruc-check small { display:block; color:#9CA3AF; font-size:11px; }
-.caruc-check.desab { opacity:.55; cursor:not-allowed; }
-.caruc-periodo { display:flex; align-items:center; gap:8px; margin:0 0 8px 26px; font-size:12px; color:#6B7280; }
-.caruc-periodo select { width:auto; min-width:90px; }
-.caruc-info { font-size:12px; color:#6B7280; line-height:1.5; margin-top:6px; }
-.caruc-prog { margin-top:14px; font-size:12px; color:#374151; }
-.caruc-prog-barra { height:6px; background:#E5E7EB; border-radius:99px; overflow:hidden; margin-top:6px; }
-.caruc-prog-barra > div { height:100%; background:var(--verde-claro); width:0; transition:width .2s; }
-.caruc-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
-.caruc-kpis .kpi-valor { font-family:var(--font-sans); font-size:26px; }
-.caruc-kpis .kpi-sub { font-size:11px; color:#6B7280; margin-top:6px; }
-.caruc-enq { border-left:4px solid var(--cinza-400); padding:10px 14px; background:#F9FAFB; border-radius:6px; font-size:13px; line-height:1.55; color:#374151; }
-.caruc-enq.conflito { border-left-color:#B91C1C; background:#FEF2F2; }
-.caruc-enq.verificar { border-left-color:#B45309; background:#FFFBEB; }
-.caruc-enq.admitido { border-left-color:#15803D; background:#F0FDF4; }
-.caruc-grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
-.caruc-mini { width:100%; border-collapse:collapse; font-size:12px; }
-.caruc-mini th { text-align:left; font-size:10px; color:#6B7280; text-transform:uppercase; letter-spacing:.05em; padding:6px 8px; border-bottom:2px solid #E5E7EB; }
-.caruc-mini td { padding:6px 8px; border-bottom:1px solid #F3F4F6; }
-.caruc-mini td.num, .caruc-mini th.num { text-align:right; white-space:nowrap; }
-.caruc-zona { display:inline-block; font-size:10.5px; padding:2px 7px; border-radius:99px; margin:1px 2px 1px 0; border:1px solid #D1D5DB; background:#fff; white-space:nowrap; }
-.caruc-zona.protecao { border-color:#B91C1C; color:#991B1B; background:#FEF2F2; }
-.caruc-zona.uso { border-color:#B45309; color:#92400E; background:#FFFBEB; }
-.caruc-atencao { display:block; font-size:10.5px; color:#991B1B; line-height:1.4; margin-top:3px; }
-#caruc-tabela td:nth-child(2) { min-width:170px; }
-.caruc-filtros { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
-.caruc-filtros input[type=search] { flex:1; min-width:200px; }
-.caruc-nota { font-size:11px; color:#6B7280; line-height:1.55; margin:4px 0; }
-.caruc-aviso { font-size:12px; color:#92400E; background:#FFFBEB; border:1px solid #FDE68A; border-radius:6px; padding:8px 12px; margin-bottom:12px; }
-#caruc-tabela td { font-size:12px; vertical-align:top; }
-.caruc-filtros-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 14px; padding:12px; background:#F9FAFB; border:1px solid #E5E7EB; border-radius:8px; margin-bottom:10px; }
-.caruc-filtros-grid[hidden] { display:none; }
-.caruc-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
-.caruc-chip { display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:3px 10px; font-size:12px; border-radius:99px; border:1px solid var(--verde-claro); background:#F0FDF4; color:#14532D; cursor:pointer; font-family:inherit; }
-.caruc-chip:hover { background:#DCFCE7; }
-.btn .caruc-contador { display:inline-block; min-width:18px; padding:0 5px; border-radius:99px; background:var(--verde-medio); color:#fff; font-size:11px; line-height:18px; text-align:center; margin-left:4px; }
-.btn .caruc-contador[hidden] { display:none; }
-#caruc-tabela td:first-child { min-width:130px; }
-.caruc-prio { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:99px; white-space:nowrap; }
-.caruc-prio.alta { background:#B91C1C; color:#fff; }
-.caruc-prio.media { background:#FFFBEB; color:#92400E; border:1px solid #D97706; }
-.caruc-prio.baixa { background:#F3F4F6; color:#4B5563; border:1px solid #D1D5DB; }
-.caruc-cod { font-family:ui-monospace,monospace; font-size:11px; display:block; }
-.caruc-clic { cursor:pointer; }
-.caruc-mini tr.caruc-clic:hover td, .caruc-mini tr.caruc-clic:focus-visible td { background:#F0FDF4; }
-.caruc-mini tr.caruc-clic td:first-child::after { content:""; display:inline-block; width:11px; height:11px; margin-left:6px; vertical-align:-1px; opacity:0; transition:opacity .15s;
-  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232D6A4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3'/%3E%3C/svg%3E"); }
-.caruc-mini tr.caruc-clic:hover td:first-child::after, .caruc-mini tr.caruc-clic:focus-visible td:first-child::after { opacity:1; }
-.caruc-mini tr.caruc-clic.ativo td { background:#DCFCE7; font-weight:600; }
-.caruc-mini tr.caruc-clic.ativo td:first-child { box-shadow:inset 3px 0 0 var(--verde-medio); }
-.caruc-mini tr.caruc-clic.ativo td:first-child::after { opacity:1;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232D6A4F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); }
-.caruc-mini tr.caruc-clic:focus-visible { outline:2px solid var(--verde-medio); outline-offset:-2px; }
-.caruc-mini tr.caruc-clic-zero td { color:#9CA3AF; }
-.kpi-card.caruc-clic:hover { box-shadow:0 0 0 2px var(--verde-claro), 0 6px 10px -3px rgba(0,0,0,.14); }
-.kpi-card.caruc-clic.ativo { box-shadow:0 0 0 3px var(--verde-medio); background:#F0FDF4; }
-.kpi-card.caruc-clic:focus-visible { outline:2px solid var(--verde-medio); outline-offset:2px; }
-span.caruc-clic { text-decoration:underline; text-underline-offset:2px; color:#1E3A8A; }
-span.caruc-clic.ativo { font-weight:700; color:var(--verde-medio); }
-span.caruc-clic:focus-visible { outline:2px solid var(--verde-medio); outline-offset:2px; border-radius:3px; }
-#caruc-tabela-card { scroll-margin-top:84px; }
-#caruc-tabela-titulo:focus { outline:none; }
-#caruc-tabela-titulo:focus-visible { outline:2px solid var(--verde-medio); outline-offset:2px; }
-.caruc-link { background:none; border:none; padding:0; color:#1E3A8A; text-decoration:underline; cursor:pointer; font:inherit; min-height:24px; }
-#caruc-tabela tr.caruc-grupo-tr th { text-align:left; font-size:12px; font-weight:700; color:#14532D; background:#E8F5EE; padding:8px 10px; border-top:2px solid var(--verde-claro); }
-.caruc-tit { display:block; font-size:10.5px; color:#1E3A8A; margin-top:2px; }
-#caruc-tabela td.num { text-align:right; white-space:nowrap; }
-/* Mapa por titular (js/car-uc-mapa.js): logo abaixo do cabeçalho do grupo. */
-#caruc-tabela tr.caruc-mapa-tr td { background:#fff; padding:10px 10px 14px; }
-/* A linha do mapa ocupa a largura da TABELA (larga, rola de lado); a caixa
-   gruda na borda esquerda e tem a largura VISÍVEL do card, senão o 3º
-   quadro ficava fora da tela até rolar a tabela. */
-.caruc-mapa-box { position:sticky; left:10px; }
-.caruc-mapas { display:grid; grid-template-columns:minmax(0,56fr) minmax(0,26fr) minmax(0,26fr); gap:10px; max-width:1080px; }
-.caruc-mapas.so-uc { grid-template-columns:minmax(0,56fr) minmax(0,26fr); max-width:820px; }
-@media (max-width:700px) { .caruc-mapas, .caruc-mapas.so-uc { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .caruc-mapas > .caruc-mapa:first-child { grid-column:1 / -1; } }
-.caruc-mapa { position:relative; border:1px solid #D1D5DB; border-radius:8px; overflow:hidden; background:#EEF1EA; min-height:120px; }
-.caruc-mapa svg { display:block; width:100%; height:auto; }
-.caruc-mapa-rot { position:absolute; left:8px; top:8px; background:rgba(10,26,15,.78); color:#fff; font-size:11px; font-weight:700; border-radius:4px; padding:2px 7px; pointer-events:none; }
-.caruc-mapa-rodape { max-width:860px; margin-top:6px; border:1px solid #E5E7EB; border-radius:6px; overflow:hidden; }
-.caruc-mapa-rodape svg { display:block; width:100%; height:auto; }
-.caruc-pino { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 4px; border-radius:99px; background:#EA580C; color:#fff; font-size:11px; font-weight:700; margin-right:6px; vertical-align:1px; }
-.caruc-pino.fora { background:#B45309; }
-#caruc-tabela tr.caruc-fora-tr th { text-align:left; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#92400E; background:#FFFBEB; padding:6px 10px; border-top:1px dashed #F59E0B; }
-#caruc-tabela tr.caruc-fora-linha td { background:#FFFDF7; }
-.caruc-seg { display:inline-flex; border:1px solid #D1D5DB; border-radius:8px; overflow:hidden; margin-top:4px; }
-.caruc-seg label { display:inline-flex; align-items:center; min-height:32px; padding:0 12px; font-size:13px; cursor:pointer; background:#fff; }
-.caruc-seg input { position:absolute; opacity:0; pointer-events:none; }
-.caruc-seg input:checked + span { font-weight:700; }
-.caruc-seg label:has(input:checked) { background:var(--verde-medio); color:#fff; }
-.caruc-leg { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; margin-bottom:6px; }
-.caruc-leg > span { display:inline-flex; align-items:center; gap:6px; min-height:24px; }
-.caruc-leg-cor { width:12px; height:12px; border-radius:3px; display:inline-block; }
-.caruc-seg label:has(input:focus-visible) { outline:2px solid var(--verde-medio); outline-offset:-2px; }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 ;(async function () {
@@ -209,12 +96,12 @@ span.caruc-clic:focus-visible { outline:2px solid var(--verde-medio); outline-of
 
         <div class="card" id="card-resumo">
           <div class="card-header"><div class="card-title">Resumo Geral do Sistema</div><button class="btn btn-sm btn-secondary" onclick="gerarResumoGeral()">Atualizar</button></div>
-          <div class="card-body" id="resumo-geral"><div style="color:#9CA3AF;font-size:13px">Clique em Atualizar</div></div>
+          <div class="card-body" id="resumo-geral"><div style="color:var(--cinza-400);font-size:13px">Clique em Atualizar</div></div>
         </div>
 
         <div class="card">
           <div class="card-header"><div class="card-title">Ocorrências por Tipo</div></div>
-          <div class="card-body" id="chart-tipo-oc"><div style="color:#9CA3AF;font-size:13px">Carregando...</div></div>
+          <div class="card-body" id="chart-tipo-oc"><div style="color:var(--cinza-400);font-size:13px">Carregando...</div></div>
         </div>
 
       </div>
@@ -261,7 +148,7 @@ async function carregarUCsOpcoes() {
 
 async function gerarResumoGeral() {
   const el = document.getElementById('resumo-geral')
-  el.innerHTML = '<div style="color:#9CA3AF">Carregando...</div>'
+  el.innerHTML = '<div style="color:var(--cinza-400)">Carregando...</div>'
   const [{ data: ucs }, { data: ocs }, { data: monit }, { data: docs }] = await Promise.all([
     db.from('unidades_conservacao').select('area_ha,categoria').eq('ativo',true),
     db.from('ocorrencias').select('status,severidade'),
@@ -272,13 +159,13 @@ async function gerarResumoGeral() {
   const ocAbertas = ocs?.filter(o=>o.status==='aberta').length||0
   const ocCrit = ocs?.filter(o=>['critica','alta'].includes(o.severidade)&&o.status!=='resolvida').length||0
   el.innerHTML = `
-    <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);gap:12px;margin:0">
-      <div class="kpi-card" style="padding:14px 16px"><div class="kpi-label">Total de UCs</div><div class="kpi-valor">${ucs?.length||0}</div></div>
-      <div class="kpi-card ouro" style="padding:14px 16px"><div class="kpi-label">Área Protegida</div><div class="kpi-valor" style="font-size:18px">${formatNum(areaTotal,0)} ha</div></div>
-      <div class="kpi-card azul" style="padding:14px 16px"><div class="kpi-label">Registros Monit.</div><div class="kpi-valor">${monit?.length||0}</div></div>
-      <div class="kpi-card ${ocCrit>0?'erro':''}" style="padding:14px 16px"><div class="kpi-label">Oc. Críticas/Altas</div><div class="kpi-valor">${ocCrit}</div></div>
+    <div class="kpi-grid rel-kpis">
+      <div class="kpi-card neutro"><div class="kpi-label">Total de UCs</div><div class="kpi-valor">${ucs?.length||0}</div></div>
+      <div class="kpi-card neutro"><div class="kpi-label">Área Protegida</div><div class="kpi-valor rel-kpi-m">${formatNum(areaTotal,0)} ha</div></div>
+      <div class="kpi-card neutro"><div class="kpi-label">Registros Monit.</div><div class="kpi-valor">${monit?.length||0}</div></div>
+      <div class="kpi-card ${ocCrit>0?'erro':'neutro'}"><div class="kpi-label">Oc. Críticas/Altas</div><div class="kpi-valor">${ocCrit}</div></div>
     </div>
-    <div style="margin-top:14px;font-size:12px;color:#6B7280">
+    <div class="rel-rodape-resumo">
       <strong>${docs?.length||0}</strong> documentos · <strong>${ocAbertas}</strong> ocorrências abertas
     </div>`
 }
@@ -290,10 +177,10 @@ async function carregarGraficos() {
   const total = ocs?.length || 1
   const el = document.getElementById('chart-tipo-oc')
   const TIPOS = { incendio:'Incêndio', desmatamento:'Desmatamento', invasao:'Invasão', caca_pesca_ilegal:'Caça/Pesca', mineracao_ilegal:'Mineração', contaminacao:'Contaminação', especie_invasora:'Esp. Invasora', outro:'Outro' }
-  if (!ocs?.length) { el.innerHTML = '<div style="color:#9CA3AF;font-size:13px">Sem ocorrências</div>'; return }
+  if (!ocs?.length) { el.innerHTML = '<div style="color:var(--cinza-400);font-size:13px">Sem ocorrências</div>'; return }
   el.innerHTML = Object.entries(porTipo).sort((a,b)=>b[1]-a[1]).map(([tipo,n]) => `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-      <span style="font-size:12px;width:120px;flex-shrink:0;color:#374151">${TIPOS[tipo]||tipo}</span>
+      <span style="font-size:12px;width:120px;flex-shrink:0;color:var(--cinza-700)">${TIPOS[tipo]||tipo}</span>
       <div class="prog-bar" style="flex:1"><div class="prog-fill" style="width:${Math.round(n/total*100)}%"></div></div>
       <span class="prog-pct">${n}</span>
     </div>`).join('')
@@ -303,7 +190,7 @@ async function gerarRelatorioUC() {
   const uc_id = document.getElementById('sel-uc').value
   const el = document.getElementById('relatorio-uc')
   if (!uc_id) { el.innerHTML = ''; return }
-  el.innerHTML = '<div style="color:#9CA3AF;padding:16px">Carregando...</div>'
+  el.innerHTML = '<div style="color:var(--cinza-400);padding:16px">Carregando...</div>'
 
   const [{ data: uc }, { data: ocs }, { data: monit }, { data: docs }, { data: equipe }] = await Promise.all([
     db.from('unidades_conservacao').select('*').eq('id',uc_id).single(),
@@ -322,22 +209,22 @@ async function gerarRelatorioUC() {
     </div>
     <div class="grid-2" style="gap:14px">
       <div>
-        <div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">Últimas Ocorrências</div>
+        <div style="font-size:12px;font-weight:700;color:var(--cinza-700);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">Últimas Ocorrências</div>
         ${ocs?.length ? ocs.slice(0,5).map(o=>`
-          <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #F3F4F6">
+          <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--cinza-100)">
             <span class="badge ${BADGE_SEVERIDADE[o.severidade]||'badge-cinza'}">${o.severidade}</span>
             <span style="flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.titulo)}</span>
             <span class="badge ${BADGE_STATUS_OC[o.status]||'badge-cinza'}">${o.status}</span>
-          </div>`).join('') : '<div style="color:#9CA3AF;font-size:13px">Nenhuma ocorrência</div>'}
+          </div>`).join('') : '<div style="color:var(--cinza-400);font-size:13px">Nenhuma ocorrência</div>'}
       </div>
       <div>
-        <div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">Monitoramento Recente</div>
+        <div style="font-size:12px;font-weight:700;color:var(--cinza-700);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">Monitoramento Recente</div>
         ${monit?.length ? monit.map(r=>`
-          <div style="padding:7px 0;border-bottom:1px solid #F3F4F6">
+          <div style="padding:7px 0;border-bottom:1px solid var(--cinza-100)">
             <div style="font-size:12px;font-weight:500">${esc(r.nome_indicador||'—')}</div>
-            <div style="font-size:11px;color:#9CA3AF">${r.valor!=null?formatNum(r.valor,2)+' '+(r.unidade||''):'—'} · ${formatData(r.data_referencia)}</div>
-          </div>`).join('') : '<div style="color:#9CA3AF;font-size:13px">Sem registros</div>'}
-        <div style="margin-top:12px;font-size:12px;color:#6B7280"><strong>${docs?.length||0}</strong> documento(s) associado(s)</div>
+            <div style="font-size:11px;color:var(--cinza-400)">${r.valor!=null?formatNum(r.valor,2)+' '+(r.unidade||''):'—'} · ${formatData(r.data_referencia)}</div>
+          </div>`).join('') : '<div style="color:var(--cinza-400);font-size:13px">Sem registros</div>'}
+        <div style="margin-top:12px;font-size:12px;color:var(--cinza-500)"><strong>${docs?.length||0}</strong> documento(s) associado(s)</div>
       </div>
     </div>
     ${CART.rodapeHTML('Relatório UC: ' + (uc?.nome||''))}`
@@ -780,7 +667,7 @@ function _carucConteudoHTML(rel) {
               + (mapa ? _carucForaHTML(g, nCols) : '')
           }).join('')
         : rel.imoveis.map(i => _carucLinhaHTML(i, o)).join(''))
-    : `<tr><td colspan="${nCols}" style="text-align:center;color:#9CA3AF;padding:16px">${rel.total_sem_filtro ? 'Nenhum imóvel com esses filtros.' : 'Nenhum imóvel do CAR se sobrepõe a esta UC.'}</td></tr>`
+    : `<tr><td colspan="${nCols}" style="text-align:center;color:var(--cinza-400);padding:16px">${rel.total_sem_filtro ? 'Nenhum imóvel com esses filtros.' : 'Nenhum imóvel do CAR se sobrepõe a esta UC.'}</td></tr>`
 
   return `
     <div class="card" style="margin-bottom:16px"><div class="card-body">
@@ -890,7 +777,7 @@ function _carucLinhaHTML(i, o, pino) {
   const tit = i.titular_grupo != null && (i.titular_cars_relatorio > 1 || i.titular_cars_estado > 1)
     ? `<span class="caruc-tit">Titular nº ${i.titular_grupo} · ${formatNum(i.titular_cars_relatorio, 0)} CAR(s) nesta UC · ${formatNum(i.titular_cars_estado, 0)} no Acre</span>` : ''
   const prio = i.prioridade || { nivel: 'baixa', motivos: [] }
-  const emb = (i.embargos || []).slice(0, 3).map(e => `<span class="caruc-nota" style="display:block;color:${e.situacao === 'vigente' ? '#B91C1C' : 'inherit'}">Embargo ${esc(carucEmbargoRotulo(e))} — ${esc(CARUC_EMBARGO_SITUACAO[e.situacao] || e.situacao)}</span>`).join('')
+  const emb = (i.embargos || []).slice(0, 3).map(e => `<span class="caruc-nota" style="display:block;color:${e.situacao === 'vigente' ? 'var(--erro)' : 'inherit'}">Embargo ${esc(carucEmbargoRotulo(e))} — ${esc(CARUC_EMBARGO_SITUACAO[e.situacao] || e.situacao)}</span>`).join('')
     + ((i.embargos || []).length > 3 ? `<span class="caruc-nota" style="display:block">+ ${i.embargos.length - 3} embargo(s) — lista completa no Excel</span>` : '')
   const amb = (o.focos ? `<td class="num">${i.ambiental ? formatNum(i.ambiental.focos_periodo, 0) : '—'}</td>` : '')
     + (o.deter ? `<td class="num">${i.ambiental ? `${formatNum(i.ambiental.deter_alertas, 0)}${i.ambiental.deter_alertas ? ` · ${formatNum(i.ambiental.deter_ha, 1)} ha` : ''}` : '—'}</td>` : '')

@@ -131,6 +131,7 @@ function fixtureColetasSemBacia() {
 
 test.describe('agregação (js/agua-relatorio-dados.js) — pura, sem rede', () => {
   test('lista bacias, trata bacia NULA como "Sem bacia definida"', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelListarBacias === 'function');
 
@@ -142,6 +143,7 @@ test.describe('agregação (js/agua-relatorio-dados.js) — pura, sem rede', () 
   });
 
   test('aguaRelMontar recorta por campanha, agrupa por ponto e resume — quarentena e CONAMA contados certo', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontar === 'function');
 
@@ -160,6 +162,7 @@ test.describe('agregação (js/agua-relatorio-dados.js) — pura, sem rede', () 
   });
 
   test('filtros de busca: rio, status, faixa do IQA e conformidade CONAMA refinam DENTRO da bacia', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontar === 'function' && typeof window.aguaRelRiosDe === 'function' && typeof window.aguaRelFiltrosTxt === 'function');
 
@@ -198,6 +201,7 @@ test.describe('agregação (js/agua-relatorio-dados.js) — pura, sem rede', () 
   });
 
   test('opts.bacia filtra DENTRO de um conjunto com várias bacias — o escopo "Acre todo"', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontar === 'function');
 
@@ -228,6 +232,7 @@ test.describe('agregação (js/agua-relatorio-dados.js) — pura, sem rede', () 
   });
 
   test('aguaRelBuscarTodasColetas busca sem filtro de bacia nenhum — o escopo "Acre todo"', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelBuscarTodasColetas === 'function');
 
@@ -255,6 +260,7 @@ test.describe('agregação (js/agua-relatorio-dados.js) — pura, sem rede', () 
   });
 
   test('aguaRelSerieIQA preenche gap com null, nunca omite a campanha', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontar === 'function' && typeof window.aguaRelSerieIQA === 'function');
 
@@ -274,6 +280,7 @@ test.describe('agregação (js/agua-relatorio-dados.js) — pura, sem rede', () 
 test.describe('geração real dos arquivos — PDF e PPTX', () => {
   test('PDF: gera de verdade, abre com pdf-parse e traz os dados certos (bacia com histórico)', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPdf === 'function' && typeof window.aguaRelMontar === 'function');
 
@@ -332,6 +339,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('PDF: cabeçalho institucional em TRÊS linhas — Secretaria, Diretoria e Departamento separados (js/relatorio-cabecalho-pdf.js)', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPdf === 'function' && typeof window.aguaRelMontar === 'function');
 
@@ -367,6 +375,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('PDF: capa não gera página em branco quando a nota de quarentena empurra o conteúdo', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPdf === 'function');
 
@@ -399,6 +408,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('PDF: bacia sem dado cadastrado (Rio Iquiri, NULL) não quebra o fluxo', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPdf === 'function');
 
@@ -422,6 +432,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('PDF: com filtro de rio ativo, a capa avisa "Filtros aplicados" e o ponto de fora do filtro não aparece', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPdf === 'function' && typeof window.aguaRelMontar === 'function');
 
@@ -445,6 +456,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('PPTX: com filtro de status ativo, a capa avisa "Filtros aplicados"', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPptx === 'function' && typeof window.aguaRelMontar === 'function');
 
@@ -466,6 +478,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('PPTX: gera de verdade, é um zip válido com slides e traz os dados certos', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPptx === 'function' && typeof window.aguaRelMontar === 'function');
 
@@ -498,6 +511,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('PPTX: slide 2 é o painel, com os gráficos NATIVOS (editáveis no PowerPoint)', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPptx === 'function');
 
@@ -537,6 +551,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('PPTX: bacia sem dado cadastrado (Rio Iquiri, NULL) não quebra o fluxo', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPptx === 'function');
 
@@ -565,6 +580,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
   // lançou exceção".
   test('Ficha de coleta: gera de verdade, traz IQA, CONAMA (com o parâmetro violado) e observações', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPdfColeta === 'function');
 
@@ -614,6 +630,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 
   test('Ficha de coleta: quarentena e sem parâmetros ainda não quebra o fluxo', async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelMontarPdfColeta === 'function');
 
@@ -648,6 +665,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
 // ── Agregações novas do painel ────────────────────────────────────
 test.describe('agregações do painel (pura, sem rede)', () => {
   test('aguaRelPorCampanha / aguaRelVariacaoIQA / aguaRelDistribuicaoFaixas / aguaRelIqaPorPonto', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelPorCampanha === 'function');
 
@@ -687,6 +705,7 @@ test.describe('agregações do painel (pura, sem rede)', () => {
   });
 
   test('variação é null com menos de duas campanhas com índice — nunca inventa tendência', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelVariacaoIQA === 'function');
     const v = await page.evaluate((coletas) => {
@@ -697,6 +716,7 @@ test.describe('agregações do painel (pura, sem rede)', () => {
   });
 
   test('aguaRelSerieIQA carrega faixa e status da linha do banco (para o gráfico colorir sem classificar)', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.aguaRelSerieIQA === 'function');
     const serie = await page.evaluate((coletas) => {
@@ -758,6 +778,7 @@ async function abrirPainelComStub(page, coletas, opts = {}) {
     };
   }, { coletas, usuario: USUARIO_STUB, pontosGeom });
 
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(PAGINA);
   // "Acre todo" é o escopo padrão: o painel carrega sozinho, sem exigir
   // escolha de bacia antes (pedido do usuário) — por isso não há mais

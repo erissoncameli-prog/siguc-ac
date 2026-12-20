@@ -1,0 +1,153 @@
+/* Painel de Fogo e Desmatamento (pages/painel-fogo-desmatamento.html). Neutros em tokens (tema da mesa);
+   as cores de DADO (queimada, desmatamento, floresta, esferas…) são as validadas para daltonismo e não mudam. */
+.pfd { display:flex; flex-direction:column; gap:16px; min-width:0; max-width:100%; }
+.pfd-intro { font-size:13px; color:var(--cinza-500); margin:0; max-width:900px; line-height:1.5; }
+
+/* ── filtros: uma linha acima dos gráficos ── */
+.pfd-filtros { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:flex-end;
+  background:var(--branco); border:1px solid var(--borda); border-radius:12px; padding:14px 16px; }
+.pfd-campo { display:flex; flex-direction:column; gap:4px; }
+.pfd-campo > span { font-size:11px; font-weight:700; color:var(--cinza-500); text-transform:uppercase; letter-spacing:.04em; }
+.pfd-seg { display:inline-flex; background:var(--cinza-100); border-radius:10px; padding:3px; gap:2px; }
+.pfd-seg button { border:0; background:transparent; font:inherit; font-size:13px; font-weight:600;
+  color:var(--cinza-600); padding:7px 14px; border-radius:8px; cursor:pointer; min-height:32px;
+  display:inline-flex; align-items:center; gap:6px; }
+.pfd-seg button[aria-pressed="true"] { background:var(--branco); color:var(--cinza-900); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.pfd-seg button:focus-visible { outline:3px solid rgba(82,183,136,.55); outline-offset:1px; }
+.pfd-seg .pfd-dot { width:9px; height:9px; }
+.pfd-filtros select.form-control { min-width:120px; height:38px; }
+#pfd-uc { min-width:260px; }
+/* trilha do recorte (Acre › Municípios › Feijó): cada nível volta ao anterior */
+.pfd-trilha { display:flex; flex-wrap:wrap; align-items:center; gap:4px; font-size:13px; color:var(--cinza-500); flex-basis:100%; margin-top:-2px; }
+.pfd-trilha button { border:0; background:transparent; font:inherit; color:var(--verde-medio, #2D6A4F); font-weight:600;
+  padding:4px 6px; border-radius:6px; cursor:pointer; min-height:28px; }
+.pfd-trilha button:hover { background:var(--cinza-100); }
+.pfd-trilha button:focus-visible { outline:3px solid rgba(82,183,136,.55); outline-offset:1px; }
+.pfd-trilha [aria-current="page"] { color:var(--cinza-900); font-weight:700; padding:4px 6px; }
+.pfd-trilha .pfd-sep { color:var(--cinza-400); }
+.pfd-filtros .btn { height:38px; }
+.pfd-filtros > * { min-width:0; }
+@media (max-width: 640px) {
+  .pfd-seg { display:flex; flex-wrap:wrap; width:100%; }
+  .pfd-seg button { flex:1 1 auto; justify-content:center; }
+  .pfd-campo { flex:1 1 130px; }
+  #pfd-uc, .pfd-filtros select.form-control { min-width:0; width:100%; }
+  .pfd-campo:has(#pfd-uc), .pfd-campo:has(#pfd-mun), .pfd-campo:has(.pfd-seg) { flex-basis:100%; }
+  .pfd-kpis { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .pfd-kpi-val { font-size:22px; }
+}
+
+/* ── KPIs (número em DM Sans, nunca Fraunces — regra do sistema) ── */
+.pfd-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+.pfd-kpi { background:var(--branco); border:1px solid var(--borda); border-radius:12px; padding:14px 16px; }
+.pfd-kpi-val { font-family:var(--font-sans, 'DM Sans', sans-serif); font-size:26px; font-weight:800; color:var(--cinza-900); line-height:1.1; }
+.pfd-kpi-val small { font-size:13px; font-weight:600; color:var(--cinza-500); }
+.pfd-kpi-lbl { font-size:11px; color:var(--cinza-500); margin-top:4px; text-transform:uppercase; letter-spacing:.04em; font-weight:700; }
+.pfd-kpi-sub { font-size:12px; color:var(--cinza-500); margin-top:4px; }
+
+/* ── cards de gráfico ── */
+.pfd-secao-titulo { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:var(--cinza-800); margin:4px 0 -4px; }
+.pfd-grade { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+@media (max-width: 1000px) { .pfd-grade { grid-template-columns:minmax(0,1fr); } }
+.pfd-card { background:var(--branco); border:1px solid var(--borda); border-radius:12px; padding:14px 16px; min-width:0; }
+.pfd-card h3 { font-size:13px; font-weight:800; color:var(--cinza-800); margin:0; }
+.pfd-card .pfd-sub { font-size:12px; color:var(--cinza-500); margin:2px 0 10px; }
+.pfd-vazio { font-size:13px; color:var(--cinza-400); padding:28px 0; text-align:center; margin:0; }
+
+.pfd-dot { display:inline-block; width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+.pfd-rosca { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.pfd-legenda { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; flex:1; min-width:180px; }
+.pfd-legenda li { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--cinza-700); }
+.pfd-leg-rot { flex:1; }
+.pfd-leg-val { font-weight:700; color:var(--cinza-900); font-variant-numeric:tabular-nums; }
+.pfd-leg-val small { font-weight:500; color:var(--cinza-500); margin-left:4px; }
+
+.pfd-notas { font-size:12px; color:var(--cinza-600); background:var(--cinza-50); border:1px solid var(--borda);
+  border-radius:10px; padding:12px 14px; line-height:1.55; }
+.pfd-notas ul { margin:6px 0 0; padding-left:18px; }
+/* ── taxa oficial do INPE (migration 361) ── */
+.pfd-taxa-topo { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:8px; }
+.pfd-taxa-num { font-family:var(--font-sans, 'DM Sans', sans-serif); font-size:30px; font-weight:800; color:var(--cinza-900);
+  line-height:1.1; font-variant-numeric:tabular-nums; }
+.pfd-taxa-num small { font-size:14px; font-weight:600; color:var(--cinza-500); }
+.pfd-taxa-ctx { flex:1; min-width:220px; font-size:13px; color:var(--cinza-700); line-height:1.5; }
+.pfd-selo { display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:1px 8px; margin-right:4px;
+  text-transform:uppercase; letter-spacing:.03em; }
+.pfd-selo-est { color:#166534; background:var(--branco); border:1.5px dashed #166534; }
+.pfd-selo-cons { color:#fff; background:#166534; border:1.5px solid #166534; }
+.pfd-taxa-leg { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--cinza-500); margin:4px 0 0; }
+.pfd-leg-sol, .pfd-leg-vaz { display:inline-block; width:12px; height:12px; border-radius:3px; margin-left:8px; }
+.pfd-leg-sol { background:#166534; margin-left:0; }
+.pfd-leg-vaz { background:var(--branco); border:1.5px dashed #166534; }
+.pfd-taxa-nota { font-size:12px; color:var(--cinza-600); background:var(--cinza-50); border:1px solid var(--borda);
+  border-radius:8px; padding:8px 12px; margin:8px 0 0; line-height:1.5; }
+.pfd-aviso { font-size:12px; color:var(--aviso); background:var(--branco); border:1px solid var(--borda); border-radius:8px; padding:8px 12px; }
+/* ── tendência ── */
+.pfd-card.largo { grid-column:1 / -1; }
+/* ranking em card largo: mantém a escala dos outros cards (não estica) */
+.pfd-card.largo .pfd-ranking svg { max-width:640px; }
+.pfd-tend { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-direction:column; gap:8px; }
+.pfd-tend-item { display:grid; grid-template-columns:28px minmax(150px, max-content) max-content 1fr; align-items:center; gap:4px 12px;
+  font-size:13px; color:var(--cinza-700); background:var(--cinza-50); border:1px solid var(--borda); border-radius:10px; padding:8px 12px; }
+.pfd-tend-traco { width:26px; height:0; border-top:3px solid var(--c); }
+.pfd-tend-traco.tracejado { border-top-style:dashed; }
+.pfd-tend-nome { font-weight:700; color:var(--cinza-800); }
+.pfd-tend-veredito { display:inline-flex; align-items:center; gap:4px; font-weight:800; font-size:14px; }
+.pfd-tend-detalhe { color:var(--cinza-600); }
+@media (max-width: 640px) {
+  .pfd-tend-item { grid-template-columns:28px 1fr; }
+  .pfd-tend-veredito, .pfd-tend-detalhe { grid-column:2; }
+}
+.pfd-legenda.pfd-legenda-linha { flex-direction:row; flex-wrap:wrap; gap:6px 18px; margin-top:8px; min-width:0; }
+.pfd-legenda.pfd-legenda-linha li { flex:0 1 auto; }
+.pfd-legenda.pfd-legenda-linha .pfd-leg-rot { flex:0 1 auto; }
+.pfd-cob-resumo, .pfd-terr-resumo { font-size:13px; color:var(--cinza-700); margin:0 0 8px; line-height:1.5; }
+.pfd-cob-resumo strong, .pfd-terr-resumo strong { font-family:var(--font-sans, 'DM Sans', sans-serif); }
+/* ── parecer ── */
+.pfd-par { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px 24px; }
+.pfd-par-bloco h4 { font-size:12px; font-weight:800; color:var(--cinza-800); margin:0 0 4px; text-transform:uppercase; letter-spacing:.04em; }
+.pfd-par-bloco p { font-size:13px; color:var(--cinza-700); line-height:1.55; margin:0 0 6px; max-width:72ch; }
+.pfd-parecer .pfd-aviso { margin:0 0 10px; }
+.pfd-par-fatores { margin-top:10px; min-width:0; }
+/* width:0 + min-width:100%: a tabela larga nunca empurra a largura da página
+   (a .main-content é item flex e cresceria até caber a tabela). */
+.pfd-par-fatores .table-wrap { width:0; min-width:100%; }
+.pfd-par-fatores summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--verde-medio, #2D6A4F); padding:6px 0; min-height:24px; }
+.pfd-par-fatores summary:focus-visible { outline:3px solid rgba(82,183,136,.55); outline-offset:2px; border-radius:4px; }
+.pfd-tabela { width:100%; border-collapse:collapse; font-size:12px; }
+.pfd-tabela th, .pfd-tabela td { padding:6px 8px; border-bottom:1px solid var(--borda); text-align:left; white-space:nowrap; }
+.pfd-tabela th { font-weight:700; color:var(--cinza-600); background:var(--cinza-50); }
+.pfd-tabela td.num { text-align:right; font-variant-numeric:tabular-nums; }
+/* ── território ── */
+.pfd-terr { display:grid; grid-template-columns:minmax(180px, 280px) minmax(0,1fr); gap:16px 24px; align-items:start; }
+
+.pfd-terr-mapa svg { display:block; width:100%; height:auto; }
+.pfd-terr-num { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin:0 0 10px; }
+.pfd-terr-num > div { background:var(--cinza-50); border:1px solid var(--borda); border-radius:10px; padding:10px 12px; }
+.pfd-terr-num dt { font-size:11px; font-weight:700; color:var(--cinza-500); text-transform:uppercase; letter-spacing:.04em; }
+.pfd-terr-num dd { margin:2px 0 0; white-space:nowrap; font-family:var(--font-sans, 'DM Sans', sans-serif); font-size:20px; font-weight:800; color:var(--cinza-900); }
+.pfd-terr-num dd small { font-size:12px; font-weight:600; color:var(--cinza-500); }
+.pfd-terr-num dd.pfd-terr-sub { font-size:12px; font-weight:600; color:var(--cinza-500); }
+.pfd-terr-h4 { font-size:12px; font-weight:800; color:var(--cinza-800); margin:12px 0 2px; text-transform:uppercase; letter-spacing:.04em; }
+.pfd-uso-legenda { margin-top:8px; }
+.pfd-uso-legenda .pfd-leg-val { text-align:right; }
+.pfd-uso-legenda .pfd-leg-val small + small { display:block; margin-top:1px; }
+@media (max-width: 640px) {
+  .pfd-terr { grid-template-columns:minmax(0,1fr); }
+  .pfd-terr-mapa { max-width:200px; }
+  .pfd-terr-num { grid-template-columns:minmax(0,1fr); }
+  .pfd-terr-num > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
+  .pfd-terr-num dt { flex-basis:100%; }
+  .pfd-terr-num dd { font-size:18px; }
+}.pfd-par-nota { font-size:11px; color:var(--cinza-500); margin:10px 0 0; line-height:1.5; }
+[hidden] { display:none !important; }
+
+/* ── tema escuro da mesa: os gráficos (SVG de js/painel-fogo-desmatamento.js) desenham grade, eixo e
+   separadores com cinzas/branco fixos nos atributos. Aqui eles seguem o tema; as cores de dado não mudam. ── */
+html[data-tema="escuro"] body.mesa .main-content svg [fill="#6B7280"] { fill: var(--txt-3); }
+html[data-tema="escuro"] body.mesa .main-content svg :is([fill="#374151"], [fill="#111827"]) { fill: var(--txt); }
+html[data-tema="escuro"] body.mesa .main-content svg [stroke="#E5E7EB"] { stroke: var(--lin); }
+html[data-tema="escuro"] body.mesa .main-content svg [stroke="#fff"] { stroke: var(--sup); }
+html[data-tema="escuro"] body.mesa .main-content svg [fill="#fff"] { fill: var(--sup); }
+html[data-tema="escuro"] body.mesa .main-content svg [fill="#F8FAFC"] { fill: var(--sup-2); }
+html[data-tema="escuro"] body.mesa .pfd-selo-est { color: var(--txt); }

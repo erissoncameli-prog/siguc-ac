@@ -337,6 +337,8 @@ async function abrir(page) {
       }),
     };
   }, [{ id: 'u1', nome_completo: 'Gestora Teste', email: 'g@x.invalid', perfil: 'gestor', ativo: true }, UC, UC_GEOM, CAMADAS, CADASTRO, FORA]);
+  // a tela é da mesa: com o tema já escolhido a pergunta da 1ª visita não cobre os cliques
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') });
   await page.goto(`${BASE}/pages/relatorios.html#car`);
   await page.locator('#caruc-uc option[value="uc-teste"]').waitFor({ state: 'attached', timeout: 20_000 });
 }

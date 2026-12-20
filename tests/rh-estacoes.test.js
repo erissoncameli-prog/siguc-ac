@@ -113,6 +113,7 @@ async function abrirPagina(page, { estacoes = fixtureEstacoes(), diario = fixtur
     };
   }, { estacoes, diario, medicoes, usuario: USUARIO_STUB });
 
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(PAGINA);
   await page.waitForSelector('.rhe-kpis .rhe-kpi, .rhe-vazio', { timeout: 15_000 });
 }
@@ -120,6 +121,7 @@ async function abrirPagina(page, { estacoes = fixtureEstacoes(), diario = fixtur
 // ── Funções puras ────────────────────────────────────────────────
 test.describe('js/rh-hidro.js — rótulos, resumo e planilha', () => {
   test('estação SEM cota cadastrada nunca vira "normal"', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.rhCotaLabel === 'function');
 
@@ -137,6 +139,7 @@ test.describe('js/rh-hidro.js — rótulos, resumo e planilha', () => {
   });
 
   test('resumo conta telemétricas, leitura recente e pior situação do conjunto', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.rhResumoEstacoes === 'function');
 
@@ -151,6 +154,7 @@ test.describe('js/rh-hidro.js — rótulos, resumo e planilha', () => {
   });
 
   test('parser de planilha aceita as grafias reais e descarta linha sem data — contando', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.rhParseCsvMedicoes === 'function');
 
@@ -171,6 +175,7 @@ test.describe('js/rh-hidro.js — rótulos, resumo e planilha', () => {
   });
 
   test('CSV sai com BOM e ponto-e-vírgula (o que o Excel pt-BR abre direto)', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.rhCsvEstacoes === 'function');
 
@@ -181,6 +186,7 @@ test.describe('js/rh-hidro.js — rótulos, resumo e planilha', () => {
   });
 
   test('hidrograma desenha nível, chuva e as linhas de cota rotuladas', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);
     await page.waitForFunction(() => typeof window.rhHidrogramaHTML === 'function');
 

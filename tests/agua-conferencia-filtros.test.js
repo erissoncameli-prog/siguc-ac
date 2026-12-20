@@ -101,6 +101,7 @@ async function abrirConferencia(page) {
     };
   }, [USUARIO_STUB, COLETAS]);
 
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(`${BASE}/pages/agua-conferencia.html`);
   await page.locator('#ag-f-ano').waitFor({ state: 'visible', timeout: 20_000 });
   await expect(page.locator('#tbody-ag tr')).toHaveCount(COLETAS.length);

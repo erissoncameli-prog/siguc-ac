@@ -2,169 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Estrutura Organizacional</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/estrutura-organizacional.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
-<style>
-/* ── Abas ─────────────────────────────────────────────── */
-.tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:2px solid #E5E7EB; }
-.tab-btn {
-  padding:10px 20px; font-size:13px; font-weight:600; border:none;
-  background:none; color:#6B7280; cursor:pointer; border-bottom:2px solid transparent;
-  margin-bottom:-2px; transition:color .15s,border-color .15s;
-}
-.tab-btn.ativo { color:var(--verde-c); border-bottom-color:var(--verde-c); }
-.tab-btn:hover:not(.ativo) { color:#374151; }
-.tab-panel { display:none; }
-.tab-panel.ativo { display:block; }
-
-/* ── Organograma (árvore pai_id) ──────────────────────── */
-.org-tree { display:flex; flex-direction:column; gap:0; }
-
-/* nó de unidade organizacional */
-.org-no {
-  display:flex; flex-direction:column;
-}
-.org-no-header {
-  display:flex; align-items:center; gap:10px;
-  padding:10px 14px; border-radius:10px; cursor:pointer;
-  transition:background .12s; user-select:none;
-}
-.org-no-header:hover { background:rgba(82,183,136,.07); }
-.org-no-filhos { padding-left:28px; border-left:2px solid #E5E7EB; margin-left:18px; }
-.org-no-filhos.colapsado { display:none; }
-
-.org-tipo-badge {
-  font-size:10px; font-weight:700; letter-spacing:.06em;
-  text-transform:uppercase; padding:2px 7px; border-radius:20px;
-  flex-shrink:0;
-}
-.org-tipo-secretaria { background:#FEF3C7; color:#92400E; }
-.org-tipo-diretoria  { background:#DCFCE7; color:#166534; }
-.org-tipo-departamento{ background:#EDE9FE; color:#5B21B6; }
-.org-tipo-coordenacao { background:#DBEAFE; color:#1E40AF; }
-.org-tipo-divisao    { background:#FFE4E6; color:#9F1239; }
-.org-tipo-nucleo     { background:#F3F4F6; color:#374151; }
-.org-tipo-setor      { background:#F0FDF4; color:#14532D; }
-
-.org-no-nome { font-size:13px; font-weight:700; color:#111827; flex:1; }
-.org-no-sigla { font-size:11px; color:#9CA3AF; }
-
-/* cargos dentro do nó */
-.org-cargos { display:flex; flex-wrap:wrap; gap:10px; padding:8px 14px 12px; }
-.org-cargo-card {
-  background:#fff; border:1px solid #E5E7EB; border-radius:8px;
-  padding:10px 14px; min-width:200px; flex:1; max-width:280px;
-  box-shadow:0 1px 3px rgba(0,0,0,.05);
-}
-.org-cargo-denom { font-size:12px; font-weight:600; color:#374151; margin-bottom:6px; }
-.org-cargo-titular { display:flex; align-items:center; gap:7px; }
-.org-avatar {
-  width:26px; height:26px; border-radius:50%;
-  background:linear-gradient(135deg,#F4D35E,#D4A017);
-  display:flex; align-items:center; justify-content:center;
-  font-size:9px; font-weight:700; color:#1F4E2C; flex-shrink:0;
-}
-.org-cargo-nome { font-size:11px; font-weight:600; color:#374151; }
-.org-cargo-portaria { font-size:10px; color:#9CA3AF; margin-top:1px; }
-.org-cargo-vago { font-size:11px; color:#D1D5DB; font-style:italic; }
-.org-badge-sub {
-  display:inline-flex; align-items:center; gap:4px;
-  background:#FEF3C7; color:#92400E; border-radius:20px;
-  font-size:9px; font-weight:600; padding:1px 6px; margin-top:4px;
-}
-.org-chevron {
-  transition:transform .2s; flex-shrink:0; color:#9CA3AF;
-}
-.org-chevron.aberto { transform:rotate(90deg); }
-
-/* ── Botão flutuante de ajuda ─────────────────────────── */
-.fab-ajuda {
-  position: fixed; bottom: 28px; right: 28px; z-index: 1100;
-  width: 48px; height: 48px; border-radius: 50%;
-  background: var(--verde-c); color: #fff; border: none; cursor: pointer;
-  box-shadow: 0 4px 16px rgba(82,183,136,.45);
-  display: flex; align-items: center; justify-content: center;
-  transition: transform .15s, box-shadow .15s;
-}
-.fab-ajuda:hover { transform: scale(1.08); box-shadow: 0 6px 22px rgba(82,183,136,.55); }
-.fab-ajuda svg { pointer-events: none; }
-
-.ajuda-painel {
-  position: fixed; bottom: 86px; right: 28px; z-index: 1100;
-  width: 340px; background: #fff;
-  border-radius: 14px; box-shadow: 0 8px 32px rgba(0,0,0,.16);
-  border: 1px solid #E5E7EB;
-  opacity: 0; pointer-events: none;
-  transform: translateY(10px) scale(.97);
-  transition: opacity .18s, transform .18s;
-}
-.ajuda-painel.aberto {
-  opacity: 1; pointer-events: auto; transform: translateY(0) scale(1);
-}
-.ajuda-painel-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 16px 10px;
-  border-bottom: 1px solid #F3F4F6;
-}
-.ajuda-painel-titulo {
-  font-size: 13px; font-weight: 700; color: #111827;
-  display: flex; align-items: center; gap: 7px;
-}
-.ajuda-painel-titulo svg { color: var(--verde-c); }
-.ajuda-fechar {
-  background: none; border: none; cursor: pointer;
-  color: #9CA3AF; font-size: 18px; line-height: 1; padding: 2px 4px;
-}
-.ajuda-fechar:hover { color: #374151; }
-.ajuda-passos { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
-.ajuda-passo { display: flex; gap: 12px; }
-.ajuda-num {
-  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
-  background: var(--verde-c); color: #fff;
-  font-size: 11px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  margin-top: 1px;
-}
-.ajuda-passo-label { font-size: 12px; font-weight: 700; color: #111827; margin-bottom: 3px; }
-.ajuda-passo-desc  { font-size: 12px; color: #6B7280; line-height: 1.55; }
-.ajuda-passo-desc a { color: var(--verde-c); font-weight: 600; }
-.ajuda-conector {
-  width: 2px; background: #E5E7EB; border-radius: 2px;
-  margin: 3px 0 3px 10px; height: 10px; flex-shrink: 0;
-}
-.ajuda-nota {
-  margin: 0 16px 16px;
-  background: #F0FDF4; border: 1px solid #BBF7D0;
-  border-radius: 8px; padding: 9px 12px;
-  font-size: 11px; color: #166534; line-height: 1.5;
-  display: flex; gap: 7px; align-items: flex-start;
-}
-.ajuda-nota svg { flex-shrink: 0; margin-top: 1px; color: #16A34A; }
-
-/* ── Aviso inline modal ───────────────────────────────── */
-.aviso-inline {
-  background: #FFF7ED; border: 1px solid #FED7AA;
-  border-radius: 8px; padding: 10px 14px;
-  font-size: 12px; color: #92400E; line-height: 1.5;
-  margin-bottom: 14px; display: flex; gap: 8px; align-items: flex-start;
-}
-.aviso-inline svg { flex-shrink: 0; margin-top: 1px; }
-.aviso-inline a { color: #92400E; font-weight: 700; text-decoration: underline; }
-
-/* ── Vazio ────────────────────────────────────────────── */
-.empty-state {
-  text-align:center; padding:48px 24px; color:#9CA3AF;
-}
-.empty-state svg { opacity:.3; margin-bottom:12px; }
-.empty-state p { font-size:14px; }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal: Unidade Organizacional -->
@@ -172,7 +22,7 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="unid-titulo">Nova Unidade</div>
-      <button class="modal-close" onclick="fecharModalUnidade()">×</button>
+      <button class="modal-close" onclick="fecharModalUnidade()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="grid-2">
@@ -216,7 +66,7 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="ocup-titulo">Registrar Ocupação</div>
-      <button class="modal-close" onclick="fecharModalOcupacao()">×</button>
+      <button class="modal-close" onclick="fecharModalOcupacao()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div id="ocup-aviso-usuarios" class="aviso-inline" style="display:none">
@@ -264,7 +114,7 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title">Nova Delegação Temporária</div>
-      <button class="modal-close" onclick="fecharModalDelegacao()">×</button>
+      <button class="modal-close" onclick="fecharModalDelegacao()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -321,7 +171,7 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title">Amarrar módulo a setor</div>
-      <button class="modal-close" onclick="fecharModalModuloUnidade()">×</button>
+      <button class="modal-close" onclick="fecharModalModuloUnidade()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -357,7 +207,7 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title">Nova Lotação</div>
-      <button class="modal-close" onclick="fecharModalLotacao()">×</button>
+      <button class="modal-close" onclick="fecharModalLotacao()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -400,7 +250,7 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="cred-titulo">Conceder credenciamento</div>
-      <button class="modal-close" onclick="fecharModalCredenciamento()">×</button>
+      <button class="modal-close" onclick="fecharModalCredenciamento()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -450,13 +300,13 @@
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
 </button>
 
-<div class="ajuda-painel" id="ajuda-painel">
+<div class="ajuda-painel mesa-ov" id="ajuda-painel" data-pilha="propria">
   <div class="ajuda-painel-header">
     <div class="ajuda-painel-titulo">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       Como vincular um servidor a um cargo
     </div>
-    <button class="ajuda-fechar" onclick="toggleAjuda()">×</button>
+    <button class="ajuda-fechar" onclick="toggleAjuda()" aria-label="Fechar ajuda"><span data-icon="x"></span></button>
   </div>
 
   <div class="ajuda-passos">
@@ -543,7 +393,7 @@ let _semLotacao = []
       </div>
 
       <div id="tab-organograma" class="tab-panel ativo">
-        <div id="organograma-content"><p style="color:#9CA3AF;padding:32px;text-align:center">Carregando...</p></div>
+        <div id="organograma-content"><p style="color:var(--cinza-400);padding:32px;text-align:center">Carregando...</p></div>
       </div>
 
       <div id="tab-cargos" class="tab-panel">
@@ -595,7 +445,7 @@ let _semLotacao = []
             Nova Unidade
           </button>` : ''}
         </div>
-        <div id="unidades-content"><p style="color:#9CA3AF;padding:32px;text-align:center">Carregando...</p></div>
+        <div id="unidades-content"><p style="color:var(--cinza-400);padding:32px;text-align:center">Carregando...</p></div>
       </div>
 
       <div id="tab-lotacoes" class="tab-panel">
@@ -633,7 +483,7 @@ let _semLotacao = []
             Amarrar módulo a setor
           </button>
         </div>
-        <div id="modulos-setor-content"><p style="color:#9CA3AF;padding:32px;text-align:center">Carregando...</p></div>
+        <div id="modulos-setor-content"><p style="color:var(--cinza-400);padding:32px;text-align:center">Carregando...</p></div>
       </div>
 
       <div id="tab-credenciamentos" class="tab-panel">
@@ -806,7 +656,7 @@ function renderCargos(lista) {
   const podeEditar = ['super_admin','gestor'].includes(_perfilUsuario)
   const tbody = document.getElementById('tbody-cargos')
   if (!lista.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum cargo encontrado</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--cinza-400)">Nenhum cargo encontrado</td></tr>`
     return
   }
   tbody.innerHTML = lista.map(c => `
@@ -814,20 +664,20 @@ function renderCargos(lista) {
       <td style="font-weight:600;font-size:13px">${esc(c.denominacao)}</td>
       <td><span class="badge badge-cinza">${esc(c.unidade_sigla)}</span></td>
       <td><span class="badge badge-blue">${esc(NIVEL_LABEL[c.nivel] || c.nivel)}</span></td>
-      <td style="font-size:12px;color:#6B7280">${c.simbolo ? esc(c.simbolo) : '<span style="color:#D1D5DB">—</span>'}</td>
+      <td style="font-size:12px;color:var(--cinza-500)">${c.simbolo ? esc(c.simbolo) : '<span style="color:var(--cinza-300)">—</span>'}</td>
       <td>
         ${c.titular_nome
           ? `<div style="display:flex;align-items:center;gap:8px">
                <div class="org-avatar" style="width:24px;height:24px;font-size:9px">${iniciais(c.titular_nome)}</div>
                <div>
                  <div style="font-size:12px;font-weight:600">${esc(c.titular_nome)}</div>
-                 ${c.substituto_nome ? `<div style="font-size:10px;color:#92400E;background:#FEF3C7;border-radius:4px;padding:1px 5px;display:inline-block;margin-top:2px">Sub: ${esc(c.substituto_nome)}</div>` : ''}
+                 ${c.substituto_nome ? `<div style="font-size:10px;color:var(--aviso);background:var(--aviso-bg);border-radius:4px;padding:1px 5px;display:inline-block;margin-top:2px">Sub: ${esc(c.substituto_nome)}</div>` : ''}
                </div>
              </div>`
-          : '<span style="color:#D1D5DB;font-size:12px">Vago</span>'}
+          : '<span style="color:var(--cinza-300);font-size:12px">Vago</span>'}
       </td>
-      <td style="font-size:12px;white-space:nowrap">${c.titular_desde ? formatData(c.titular_desde) : '<span style="color:#D1D5DB">—</span>'}</td>
-      <td style="font-size:11px;color:#6B7280">${c.portaria_nomeacao ? esc(c.portaria_nomeacao) : '<span style="color:#D1D5DB">—</span>'}</td>
+      <td style="font-size:12px;white-space:nowrap">${c.titular_desde ? formatData(c.titular_desde) : '<span style="color:var(--cinza-300)">—</span>'}</td>
+      <td style="font-size:11px;color:var(--cinza-500)">${c.portaria_nomeacao ? esc(c.portaria_nomeacao) : '<span style="color:var(--cinza-300)">—</span>'}</td>
       ${podeEditar ? `<td><button class="btn btn-xs btn-ghost" onclick="abrirModalOcupacao('${c.cargo_id}')">Registrar ocup.</button></td>` : ''}
     </tr>`).join('')
 }
@@ -847,7 +697,7 @@ function renderDelegacoes(lista) {
   const podeAdmin = _perfilUsuario === 'super_admin'
   const tbody = document.getElementById('tbody-delegacoes')
   if (!lista.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma delegação encontrada</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--cinza-400)">Nenhuma delegação encontrada</td></tr>`
     return
   }
   const hoje = new Date().toISOString().slice(0, 10)
@@ -858,8 +708,8 @@ function renderDelegacoes(lista) {
       <td style="font-size:12px">${esc(d.delegante?.nome_completo || '—')}</td>
       <td style="font-size:12px">${esc(d.delegado?.nome_completo || '—')}</td>
       <td style="font-size:12px;white-space:nowrap">${formatData(d.data_inicio)} → ${formatData(d.data_fim)}</td>
-      <td style="font-size:12px">${d.motivo ? esc(d.motivo) : '<span style="color:#D1D5DB">—</span>'}</td>
-      <td style="font-size:11px;color:#6B7280">${d.portaria ? esc(d.portaria) : '<span style="color:#D1D5DB">—</span>'}</td>
+      <td style="font-size:12px">${d.motivo ? esc(d.motivo) : '<span style="color:var(--cinza-300)">—</span>'}</td>
+      <td style="font-size:11px;color:var(--cinza-500)">${d.portaria ? esc(d.portaria) : '<span style="color:var(--cinza-300)">—</span>'}</td>
       <td><span class="badge ${ativa ? 'badge-verde' : 'badge-cinza'}">${ativa ? 'Ativa' : 'Encerrada'}</span></td>
       ${podeAdmin ? `<td><button class="btn btn-xs btn-ghost" onclick="encerrarDelegacao('${d.id}',${d.ativa})">Encerrar</button></td>` : ''}
     </tr>`
@@ -888,12 +738,12 @@ function renderUnidades() {
     const indent = nivel * 24
     const tipoClass = 'org-tipo-' + u.tipo
     const inativa = !u.ativo
-    let html = `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #F3F4F6;margin-left:${indent}px;${inativa ? 'opacity:.45;' : ''}">
+    let html = `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--cinza-100);margin-left:${indent}px;${inativa ? 'opacity:.45;' : ''}">
       <span class="org-tipo-badge ${tipoClass}" style="min-width:80px;text-align:center">${esc(u.tipo.replace(/_/g,' '))}</span>
-      <span style="font-size:11px;font-weight:700;color:#6B7280;min-width:70px">${esc(u.sigla)}</span>
+      <span style="font-size:11px;font-weight:700;color:var(--cinza-500);min-width:70px">${esc(u.sigla)}</span>
       <div style="flex:1">
-        <div style="font-size:13px;font-weight:600;color:#111827">${esc(u.nome)}</div>
-        ${inativa ? '<span style="font-size:10px;color:#EF4444">Inativa</span>' : ''}
+        <div style="font-size:13px;font-weight:600;color:var(--cinza-900)">${esc(u.nome)}</div>
+        ${inativa ? '<span style="font-size:10px;color:var(--erro)">Inativa</span>' : ''}
       </div>
       ${podeAdmin ? `<div style="display:flex;gap:4px;flex-shrink:0">
         <button class="btn btn-xs btn-ghost" onclick='editarUnidade(${JSON.stringify(u)})'>Editar</button>
@@ -974,7 +824,9 @@ async function salvarUnidade() {
 }
 
 async function toggleUnidade(id, ativoAtual) {
-  if (!confirm(ativoAtual ? 'Desativar esta unidade? Subunidades vinculadas continuarão ativas.' : 'Reativar esta unidade?')) return
+  if (!(await sigucConfirmar(ativoAtual
+    ? { titulo: 'Desativar esta unidade?', texto: 'As subunidades vinculadas continuam ativas.', ok: 'Desativar', perigo: true }
+    : { titulo: 'Reativar esta unidade?', texto: 'A unidade volta a aparecer no organograma.', ok: 'Reativar' }))) return
   const { error } = await db.from('unidades_organizacionais').update({ ativo: !ativoAtual }).eq('id', id)
   if (error) { toast(error.message, 'error'); return }
   toast(ativoAtual ? 'Unidade desativada' : 'Unidade reativada', 'success')
@@ -1086,7 +938,7 @@ async function salvarDelegacao() {
 
 async function encerrarDelegacao(id, ativa) {
   if (!ativa) return
-  if (!confirm('Encerrar esta delegação?')) return
+  if (!(await sigucConfirmar({ titulo: 'Encerrar esta delegação?', texto: 'O substituto deixa de responder pelo cargo a partir de agora.', ok: 'Encerrar', perigo: true }))) return
   const { error } = await db.from('delegacoes_temporarias')
     .update({ ativa: false, data_fim: new Date().toISOString().slice(0, 10) })
     .eq('id', id)
@@ -1145,18 +997,18 @@ function renderLotacoes() {
   const todas = [...porCargo, ...explicitas].sort((a, b) => (a.usuario_nome || '').localeCompare(b.usuario_nome || ''))
 
   if (!todas.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma lotação registrada ainda.</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--cinza-400)">Nenhuma lotação registrada ainda.</td></tr>`
     return
   }
-  tbody.innerHTML = todas.map(l => `<tr${l.origem === 'cargo' ? ' style="color:#6B7280"' : ''}>
+  tbody.innerHTML = todas.map(l => `<tr${l.origem === 'cargo' ? ' style="color:var(--cinza-500)"' : ''}>
     <td>${esc(l.usuario_nome)}</td>
     <td>${esc(l.unidade_sigla)} — ${esc(l.unidade_nome)}</td>
     <td>${l.origem === 'cargo'
-      ? '<span class="badge" style="background:rgba(148,163,184,.2);color:#374151">Chefia</span>'
+      ? '<span class="badge" style="background:rgba(148,163,184,.2);color:var(--cinza-700)">Chefia</span>'
       : (l.principal ? '<span class="badge badge-verde">Principal</span>' : '')}</td>
     <td>${formatData(l.data_inicio)}</td>
     <td>${esc(l.portaria || '—')}</td>
-    ${podeEditar ? `<td>${l.origem === 'explicita' ? `<button class="btn btn-xs btn-ghost" onclick="encerrarLotacao('${l.id}')">Encerrar</button>` : `<span style="font-size:11px;color:#9CA3AF">via aba Cargos</span>`}</td>` : ''}
+    ${podeEditar ? `<td>${l.origem === 'explicita' ? `<button class="btn btn-xs btn-ghost" onclick="encerrarLotacao('${l.id}')">Encerrar</button>` : `<span style="font-size:11px;color:var(--cinza-400)">via aba Cargos</span>`}</td>` : ''}
   </tr>`).join('')
 }
 
@@ -1206,7 +1058,7 @@ async function salvarLotacao() {
 }
 
 async function encerrarLotacao(id) {
-  if (!confirm('Encerrar esta lotação? O servidor deixa de ser alcançado por esta unidade a partir de hoje.')) return
+  if (!(await sigucConfirmar({ titulo: 'Encerrar esta lotação?', texto: 'O servidor deixa de ser alcançado por esta unidade a partir de hoje.', ok: 'Encerrar', perigo: true }))) return
   // nivel_efetivo()/usuario_unidades() tratam data_fim como limite
   // INCLUSIVO (data_fim >= CURRENT_DATE ainda conta como ativa) — gravar
   // hoje contradizia o próprio texto acima ("a partir de hoje"): a
@@ -1254,14 +1106,14 @@ function renderModulosUnidades() {
   let html = '<div class="card" style="overflow:hidden">'
   Object.keys(porModulo).sort().forEach(chave => {
     const grupo = porModulo[chave]
-    html += `<div style="padding:12px 16px;border-bottom:1px solid #F3F4F6">
-      <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px">${esc(grupo.nome)} <span style="font-weight:400;color:#9CA3AF">(${esc(chave)})</span></div>
+    html += `<div style="padding:12px 16px;border-bottom:1px solid var(--cinza-100)">
+      <div style="font-size:13px;font-weight:700;color:var(--cinza-900);margin-bottom:8px">${esc(grupo.nome)} <span style="font-weight:400;color:var(--cinza-400)">(${esc(chave)})</span></div>
       <div style="display:flex;flex-direction:column;gap:6px">
         ${grupo.linhas.map(mu => `
           <div style="display:flex;align-items:center;gap:10px">
-            <span style="font-size:11px;font-weight:700;color:#6B7280;min-width:90px">${esc(mu.unidade_sigla)}</span>
-            <span style="font-size:12px;color:#111827;flex:1">${esc(mu.unidade_nome)}</span>
-            <span class="badge" style="background:${mu.nivel_concedido === 'editar' ? 'rgba(82,183,136,.15)' : 'rgba(156,163,175,.2)'};color:${mu.nivel_concedido === 'editar' ? '#166534' : '#374151'}">${NIVEL_CONCEDIDO_LABEL[mu.nivel_concedido] || esc(mu.nivel_concedido)}</span>
+            <span style="font-size:11px;font-weight:700;color:var(--cinza-500);min-width:90px">${esc(mu.unidade_sigla)}</span>
+            <span style="font-size:12px;color:var(--cinza-900);flex:1">${esc(mu.unidade_nome)}</span>
+            <span class="badge" style="background:${mu.nivel_concedido === 'editar' ? 'rgba(82,183,136,.15)' : 'rgba(156,163,175,.2)'};color:${mu.nivel_concedido === 'editar' ? 'var(--sucesso)' : 'var(--cinza-700)'}">${NIVEL_CONCEDIDO_LABEL[mu.nivel_concedido] || esc(mu.nivel_concedido)}</span>
             <button class="btn btn-xs btn-ghost" onclick="removerModuloUnidade('${mu.id}')">Remover</button>
           </div>`).join('')}
       </div>
@@ -1308,7 +1160,7 @@ async function salvarModuloUnidade() {
 }
 
 async function removerModuloUnidade(id) {
-  if (!confirm('Remover esta amarração? Deixará de conceder acesso por lotação para este módulo/unidade (só tem efeito nos módulos com "exige lotação" ligado).')) return
+  if (!(await sigucConfirmar({ titulo: 'Remover esta amarração?', texto: 'Deixa de conceder acesso por lotação para este módulo/unidade (só tem efeito nos módulos com "exige lotação" ligado).', ok: 'Remover', perigo: true }))) return
   const { error } = await db.from('modulo_unidades').delete().eq('id', id)
   if (error) { toast(error.message, 'error'); return }
   toast('Amarração removida', 'success')
@@ -1323,10 +1175,10 @@ async function removerModuloUnidade(id) {
 
 const SITUACAO_CRED_LABEL = { ativo: 'Ativo', agendado: 'Agendado', expirado: 'Expirado', revogado: 'Revogado' }
 const SITUACAO_CRED_COR = {
-  ativo:     { bg: 'rgba(82,183,136,.15)', fg: '#166534' },
-  agendado:  { bg: 'rgba(126,206,232,.2)', fg: '#0F5549' },
-  expirado:  { bg: 'rgba(156,163,175,.2)', fg: '#374151' },
-  revogado:  { bg: 'rgba(239,68,68,.15)',  fg: '#991B1B' },
+  ativo:     { bg: 'var(--verde-bg)', fg: 'var(--sucesso)' },
+  agendado:  { bg: 'var(--azul-bg)',  fg: 'var(--info)' },
+  expirado:  { bg: 'var(--cinza-100)', fg: 'var(--cinza-700)' },
+  revogado:  { bg: 'var(--erro-bg)',  fg: 'var(--erro)' },
 }
 
 function filtrarCredenciamentos() {
@@ -1339,7 +1191,7 @@ function renderCredenciamentos(lista) {
   const tbody = document.getElementById('tbody-credenciamentos')
   if (!tbody) return
   if (!lista.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum credenciamento encontrado.</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--cinza-400)">Nenhum credenciamento encontrado.</td></tr>`
     return
   }
   tbody.innerHTML = lista.map(c => {
@@ -1351,7 +1203,7 @@ function renderCredenciamentos(lista) {
       <td>${esc(NIVEL_CONCEDIDO_LABEL[c.nivel] || c.nivel)}</td>
       <td>${formatData(c.data_inicio)} – ${formatData(c.data_fim)}</td>
       <td><span class="badge" style="background:${cor.bg};color:${cor.fg}">${SITUACAO_CRED_LABEL[c.situacao] || esc(c.situacao)}</span></td>
-      <td style="max-width:220px;font-size:12px;color:#6B7280" title="${esc(c.justificativa)}">${esc(c.justificativa)}</td>
+      <td style="max-width:220px;font-size:12px;color:var(--cinza-500)" title="${esc(c.justificativa)}">${esc(c.justificativa)}</td>
       <td>${esc(c.concedido_por_nome)}</td>
       <td style="white-space:nowrap">
         ${podeAgir ? `

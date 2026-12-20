@@ -179,7 +179,9 @@ test('menu da conta: abre, foco no 1º item, Esc fecha e devolve o foco, clique 
 
 test('seletor Claro | Escuro só nas telas com body.mesa; aba do menu na cor do fundo da mesa', async ({ page }) => {
   await preparar(page)
-  await abrir(page, 'unidades')                    // tela ainda não convertida (sem body.mesa)
+  // tela ainda NÃO convertida (sem body.mesa). Trocar por outra quando a Onda C chegar ao Frota;
+  // com as 52 convertidas, esta checagem sai.
+  await abrir(page, 'frota-contratos')
   await expect(page.locator('.topbar .mesa-tema')).toHaveCount(0)
   await abrir(page, 'usuarios')                    // convertida na Onda A
   await expect(page.locator('.topbar .mesa-tema')).toHaveCount(1)

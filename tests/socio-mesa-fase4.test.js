@@ -144,6 +144,7 @@ async function abrir(page, gestor = true) {
       }),
     };
   }, [EU, cenario(gestor), detalhe(gestor)]);
+  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(`${BASE}/pages/socio-questionarios.html`);
   await page.locator('#soc-tbody tr', { hasText: 'DSA' }).getByRole('button', { name: 'Abrir' }).click();
 }

@@ -247,6 +247,17 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   texto ("· vencido", "· menos de 6 h") colorido no próprio prazo; janelas `.modal-bg` ganharam `mesa-ov` + `data-fechar`.
   ⚠️ A guarda `tests/ui-estados.test.js` lê o HTML procurando `table-wrap|table-scroll|overflow-x`: contêiner de rolagem
   de tabela usa a classe do sistema `table-wrap`, nunca uma classe própria só no CSS (Ar, Bacias e Plataformas reprovaram).
+  **3º lote (20/12)**: Painel de Fogo e Desmatamento, Estrutura Organizacional e Relatórios (com CAR na UC e Solicitações ao
+  IMAC). **Gráfico SVG gerado em JS não muda de arquivo**: no Painel de Fogo só os NEUTROS viraram token (as cores de dado
+  validadas ficam fixas) e o escuro acerta os neutros do SVG por seletor de atributo em `css/painel-fogo-desmatamento.css`
+  (`svg [fill="#6B7280"]` → `--txt-3`, `[stroke="#E5E7EB"]` → `--lin`…) — `js/painel-fogo-desmatamento.js` intocado.
+  Estrutura Organizacional: `var(--verde-c)` (variável que não existe — aba ativa invisível) virou `--pri-600`; os 4
+  `confirm()` → `sigucConfirmar`; painel de ajuda = `mesa-ov` + `data-pilha="propria"`. Relatórios: enquadramento do CAR
+  (`.caruc-enq`) e avisos = cartão neutro com o rótulo colorido; pino do mapa do CAR segue laranja fixo (igual ao desenho de
+  `js/car-uc-mapa.js`). ⚠️ **Teste de tela `body.mesa` define o tema antes de abrir** (`addInitScript` gravando
+  `siguc_tema`): sem tema escolhido, a pergunta Claro/Escuro (`#mesa-escolha`) aparece 500 ms depois do layout e intercepta
+  os cliques — foi a causa das falhas dos testes do CAR e do teste intermitente de Ajuda da Água. Tela convertida = conferir
+  os testes dela. `tests/menu-vidro.test.js` usa `frota-contratos` como "tela ainda não convertida" (trocar na Onda C).
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5565,9 +5576,9 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes), a Parte 4, Onda A inteira e 2 lotes da Onda B (Visão Geral, Equipe, Monitoramento, Ocorrências, Netflora,
-Unidades, Documentos, Brigadas, Painel do Gestor, Executivo — 31 telas em `body.mesa`). Próximo: resto da Onda B (Fogo e
-Desmatamento, Relatórios, Estrutura Organizacional, Alertas, Pesquisas). Plano em `docs/visual/plano.md`.
+componentes), a Parte 4, Onda A inteira e 3 lotes da Onda B (Visão Geral, Equipe, Monitoramento, Ocorrências, Netflora,
+Unidades, Documentos, Brigadas, Painel do Gestor, Executivo, Fogo e Desmatamento, Estrutura Organizacional, Relatórios —
+34 telas em `body.mesa`). Próximo: fim da Onda B (Alertas Ambientais e Pesquisas). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor
