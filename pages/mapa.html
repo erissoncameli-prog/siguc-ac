@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet-minimap@3.6.1/dist/Control.MiniMap.min.css"/>
 <link rel="stylesheet" href="../css/mapa.css">
+<link rel="stylesheet" href="../css/mapa-webgis.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -59,6 +60,7 @@
 <script src="../js/mapa-zee.js"></script>
 <script src="../js/mapa-catalogo.js"></script>
 <script src="../js/mapa-catalogo-camadas.js"></script>
+<script src="../js/mapa-webgis.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
 </head>
@@ -703,53 +705,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ══════════════════════════════════════════════════════════════
 // HTML DA PÁGINA
 // ══════════════════════════════════════════════════════════════
+// Botão da vista Ferramentas da moldura WebGIS (js/mapa-webgis.js → wgFerramenta)
+function _wgFerr(t, ic, rot, sub){
+  return `<button type="button" class="wg-ferr" data-ferr="${t}" onclick="wgFerramenta('${t}')">${bico(ic)}<span><strong>${rot}</strong><small>${sub}</small></span></button>`;
+}
+
 function renderPagina(){
   const ehAdmin = appState.perfil === 'super_admin' || appState.perfil === 'gestor';
   return `
   <div class="mapa-wrapper">
-    <div class="mapa-topbar">
-      <div style="flex:1">
-        <h2 style="margin:0;font-size:17px;font-weight:600;color:var(--cinza-900)">Mapa das Unidades de Conservação</h2>
-        <p style="margin:2px 0 0;font-size:11px;color:var(--cinza-500)">Acre — SEMA/AC · ${new Date().getFullYear()} · SIRGAS 2000 / WGS 84</p>
-      </div>
-      <button onclick="toggleTelaCheia()" class="btn-mapa-fs" title="Ver o mapa em tela cheia (tecla F)">
-        ${bico('maximize')} Tela cheia
-      </button>
-      <button onclick="CART.imprimir('Mapa das Unidades de Conservação — Acre')" class="btn-mapa-fs btn-mapa-imprimir"
-        title="Imprimir / Exportar mapa com elementos cartográficos">
-        ${bico('printer')} Imprimir
-      </button>
-    </div>
-
-    <div class="mapa-container mesa-claro">
+    <!-- Moldura WebGIS (js/mapa-webgis.js): o mapa ocupa a área toda; trilho, gaveta, busca e
+         barra de status por cima. A ferramenta continua ILHA CLARA (.mesa-claro) até os painéis
+         dos temas serem convertidos para o tema; a moldura já usa só tokens. -->
+    <div class="mapa-container wg mesa-claro" id="wg">
       <div class="mapa-coluna">
-      <!-- Barra de camadas: faixa fixa no topo do mapa, uma linha, rola de lado -->
-      <div class="mapa-layerbar" id="mapa-layerbar">
-        <div class="mlb-trilho">
-          <button type="button" class="mlb-seta mlb-seta-esq" id="mlb-seta-esq" aria-label="Ver camadas anteriores" title="Camadas anteriores" hidden>${bico('chevron-left')}</button>
-          <div class="mlb-tabs" id="mlb-tabs" role="toolbar" aria-label="Camadas do mapa">
-          <button type="button" class="mlb-tab" id="mlb-btn-veg" onclick="toggleLayerBar('veg')">${bico('leaf')} Cobertura Vegetal</button>
-          <button type="button" class="mlb-tab" id="mlb-btn-car" onclick="toggleLayerBar('car')">${bico('home')} CAR — Imóveis Rurais <span class="mlb-badge" id="car-count-badge" style="display:none">0</span></button>
-          <button type="button" class="mlb-tab" id="mlb-btn-meio" onclick="toggleLayerBar('meio')">${bico('layers')} Meio Físico <span class="mlb-badge" id="meio-count-badge" style="display:none">0</span></button>
-          <button type="button" class="mlb-tab" id="mlb-btn-zee" onclick="toggleLayerBar('zee')">${bico('map')} ZEE <span class="mlb-badge" id="zee-count-badge" style="display:none">0</span></button>
-          <button type="button" class="mlb-tab" id="mlb-btn-areas" onclick="toggleLayerBar('areas')">${bico('shield')} Áreas Territoriais <span class="mlb-badge" id="uc-count-badge" title="Unidades de Conservação" style="display:none">0</span> <span class="mlb-badge" id="ti-count-badge" title="Terras Indígenas" style="display:none">0</span> <span class="mlb-badge" id="pa-count-badge" title="Projetos de Assentamento" style="display:none">0</span></button>
-          <button type="button" class="mlb-tab" id="mlb-btn-alertas" onclick="toggleLayerBar('alertas')">${bico('flame')} Alertas e Focos <span class="mlb-badge" id="alertas-count-badge" style="display:none">0</span></button>
-          <button type="button" class="mlb-tab" id="mlb-btn-hidro" onclick="toggleLayerBar('hidro')">${bico('droplet')} Rec. Hídricos <span class="mlb-badge" id="hidro-count-badge" style="display:none">0</span></button>
-          <button type="button" class="mlb-tab" id="mlb-btn-brigadas" onclick="toggleLayerBar('brigadas')">${bico('users')} Brigadas Comunitárias <span class="mlb-badge" id="brigadas-count-badge" style="display:none">0</span></button>
-          <button type="button" class="mlb-tab" id="mlb-btn-projetos" onclick="toggleLayerBar('projetos')">${bico('polygon')} Projetos de Análise <span class="mlb-badge" id="projetos-count-badge" style="display:none">0</span></button>
-          <button type="button" class="mlb-tab" id="mlb-btn-mun" onclick="toggleLayerBar('mun')">${bico('building')} Municípios</button>
-          <button type="button" class="mlb-tab" id="mlb-btn-acre" onclick="toggleLayerBar('acre')">${bico('map')} Delimitação do Acre</button>
-          </div>
-          <button type="button" class="mlb-seta mlb-seta-dir" id="mlb-seta-dir" aria-label="Ver mais camadas" title="Mais camadas" hidden>${bico('chevron-right')}</button>
-        </div>
-        <!-- Ações da tela cheia: só aparecem no imersivo, na mesma linha da faixa -->
-        <div class="mapa-fs-controls">
-          <button class="mapa-fs-btn" id="btn-fs-exibicao" onclick="toggleDrawerExibicao()" title="Exibição e filtros">${bico('sliders')} Exibição</button>
-          <button class="mapa-fs-btn icon-only" onclick="CART.imprimir('Mapa das Unidades de Conservação — Acre')" title="Imprimir / exportar">${bico('printer')}</button>
-          <button class="mapa-fs-btn sair" onclick="sairTelaCheia()" title="Sair da tela cheia (Esc)">${bico('minimize')} Sair</button>
-        </div>
-        <div class="mlb-dropdown" id="mlb-dropdown" style="display:none"></div>
-      </div>
       <!-- MAPA -->
       <div id="mapa" style="position:relative">
 
@@ -959,14 +928,49 @@ function renderPagina(){
       </div>
       </div><!-- /.mapa-coluna -->
 
-      <!-- PAINEL FILTROS -->
-      <div class="mapa-painel-wrap" id="mapa-painel-wrap">
-        <div class="mapa-painel-drawer-head">
-          <span class="ttl">Exibição</span>
-          <button id="btn-drawer-pin" onclick="toggleDrawerPin()" title="Fixar painel aberto">${bico('pin')}</button>
-          <button onclick="fecharDrawerExibicao(true)" title="Fechar painel">${bico('x')}</button>
+      <nav class="wg-trilho" aria-label="Painéis do mapa">
+        <button type="button" data-wg="catalogo" aria-pressed="false" title="Catálogo de camadas">${bico('layers')}<span>Catálogo</span></button>
+        <button type="button" data-wg="ativas" aria-pressed="false" title="Camadas ligadas: ordem, opacidade e legenda">${bico('list')}<span>Ativas</span><span class="wg-n" id="wg-n-ativas" hidden>0</span></button>
+        <button type="button" data-wg="tema:alertas" aria-pressed="false" title="Monitoramento: alertas de desmatamento e focos de calor">${bico('flame')}<span>Alertas</span></button>
+        <button type="button" data-wg="tema:projetos" aria-pressed="false" title="Projetos de análise">${bico('polygon')}<span>Projetos</span></button>
+        <button type="button" data-wg="ferramentas" aria-pressed="false" title="Medir, comparar imagens, linha do tempo, imprimir">${bico('wrench')}<span>Ferramentas</span></button>
+      </nav>
+
+      <aside class="wg-gaveta" id="wg-gaveta" aria-labelledby="wg-gav-tit" hidden>
+        <div class="wg-gav-cab">
+          <h2 id="wg-gav-tit">Catálogo de camadas</h2>
+          <button type="button" class="wg-btn-ic" onclick="wgFechar()" title="Fechar o painel" aria-label="Fechar o painel">${bico('x')}</button>
         </div>
-        <div class="mapa-painel" id="mapa-painel">
+        <div class="wg-gav-corpo">
+          <section class="wg-vista" data-vista="catalogo">
+            <div class="wg-cat-filtro"><input type="search" id="wg-cat-filtro" placeholder="Procurar tema…" aria-label="Procurar tema no catálogo" autocomplete="off"></div>
+            <!-- Temas do catálogo: a lista e, ao abrir um, o painel dele (#mlb-dropdown, único) -->
+            <div class="mapa-layerbar" id="mapa-layerbar">
+            <div class="mlb-tabs" id="mlb-tabs" role="list" aria-label="Temas do mapa">
+              <div class="wg-cat-grupo">Território</div>
+              <button type="button" class="mlb-tab" id="mlb-btn-areas" onclick="toggleLayerBar('areas')" data-busca="Unidades de conservação, terras indígenas e assentamentos">${bico('shield')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Áreas Territoriais</span><small>Unidades de conservação, terras indígenas e assentamentos</small></span><span class="mlb-badge" id="uc-count-badge" title="Unidades de Conservação" style="display:none">0</span><span class="mlb-badge" id="ti-count-badge" title="Terras Indígenas" style="display:none">0</span><span class="mlb-badge" id="pa-count-badge" title="Projetos de Assentamento" style="display:none">0</span></button>
+              <button type="button" class="mlb-tab" id="mlb-btn-mun" onclick="toggleLayerBar('mun')" data-busca="Limites municipais do IBGE">${bico('building')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Municípios</span><small>Limites municipais do IBGE</small></span></button>
+              <button type="button" class="mlb-tab" id="mlb-btn-acre" onclick="toggleLayerBar('acre')" data-busca="Limite estadual e estilo da borda">${bico('map')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Delimitação do Acre</span><small>Limite estadual e estilo da borda</small></span></button>
+              <div class="wg-cat-grupo">CAR</div>
+              <button type="button" class="mlb-tab" id="mlb-btn-car" onclick="toggleLayerBar('car')" data-busca="Por UC, município ou assentamento">${bico('home')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">CAR — Imóveis Rurais</span><small>Por UC, município ou assentamento</small></span><span class="mlb-badge" id="car-count-badge" style="display:none">0</span></button>
+              <div class="wg-cat-grupo">Monitoramento e campo</div>
+              <button type="button" class="mlb-tab" id="mlb-btn-alertas" onclick="toggleLayerBar('alertas')" data-busca="DETER, focos de calor e resumo">${bico('flame')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Alertas e Focos</span><small>DETER, focos de calor e resumo</small></span><span class="mlb-badge" id="alertas-count-badge" style="display:none">0</span></button>
+              <button type="button" class="mlb-tab" id="mlb-btn-brigadas" onclick="toggleLayerBar('brigadas')" data-busca="Registros de campo e área evitada">${bico('users')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Brigadas Comunitárias</span><small>Registros de campo e área evitada</small></span><span class="mlb-badge" id="brigadas-count-badge" style="display:none">0</span></button>
+              <button type="button" class="mlb-tab" id="mlb-btn-hidro" onclick="toggleLayerBar('hidro')" data-busca="Estações hidrometeorológicas e cotas">${bico('droplet')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Recursos Hídricos</span><small>Estações hidrometeorológicas e cotas</small></span><span class="mlb-badge" id="hidro-count-badge" style="display:none">0</span></button>
+              <div class="wg-cat-grupo">Imagens e cobertura vegetal</div>
+              <button type="button" class="mlb-tab" id="mlb-btn-veg" onclick="toggleLayerBar('veg')" data-busca="PRODES, MapBiomas, Sentinel-2, Planet, imagem do dia, rios">${bico('leaf')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Cobertura Vegetal</span><small>PRODES, MapBiomas, Sentinel-2, Planet, imagem do dia, rios</small></span></button>
+              <div class="wg-cat-grupo">Planejamento e meio físico</div>
+              <button type="button" class="mlb-tab" id="mlb-btn-zee" onclick="toggleLayerBar('zee')" data-busca="Zoneamento Ecológico-Econômico, fases II e III">${bico('map')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">ZEE</span><small>Zoneamento Ecológico-Econômico, fases II e III</small></span><span class="mlb-badge" id="zee-count-badge" style="display:none">0</span></button>
+              <button type="button" class="mlb-tab" id="mlb-btn-meio" onclick="toggleLayerBar('meio')" data-busca="Geologia, solos, relevo, vegetação, clima, bacias">${bico('layers')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Meio Físico</span><small>Geologia, solos, relevo, vegetação, clima, bacias</small></span><span class="mlb-badge" id="meio-count-badge" style="display:none">0</span></button>
+              <div class="wg-cat-grupo">Projetos</div>
+              <button type="button" class="mlb-tab" id="mlb-btn-projetos" onclick="toggleLayerBar('projetos')" data-busca="Áreas desenhadas para análise">${bico('polygon')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Projetos de Análise</span><small>Áreas desenhadas para análise</small></span><span class="mlb-badge" id="projetos-count-badge" style="display:none">0</span></button>
+            </div>
+            <div class="mlb-dropdown" id="mlb-dropdown" style="display:none"></div>
+            </div>
+            <!-- Mais camadas: ocorrências, zonas de manejo e camadas enviadas (antigo painel Exibição) -->
+            <div class="wg-mais" id="wg-mais">
+              <div class="wg-cat-grupo">Ocorrências, zonas e camadas enviadas</div>
+              <div class="mapa-painel" id="mapa-painel">
 
           <!-- Ocorrências -->
           <div class="filtro-bloco">
@@ -1042,17 +1046,62 @@ function renderPagina(){
             </div>
           </div>
 
+              </div>
+            </div>
+          </section>
+          <section class="wg-vista" data-vista="ativas" hidden>
+            <p class="wg-ajuda">A de cima desenha por cima. Arraste pela alça (ou use as setas) para mudar a ordem; as imagens ficam sempre por baixo dos desenhos.</p>
+            <p class="wg-vazio" id="wg-ativas-vazio" hidden>Nenhuma camada ligada. Abra o <button type="button" class="wg-link" onclick="wgAbrir('catalogo')">Catálogo</button> para escolher.</p>
+            <ul class="wg-ativas" id="wg-ativas" aria-label="Camadas ativas"></ul>
+            <button type="button" class="wg-link" id="wg-ordem-original" onclick="wgOrdemOriginal()" hidden>Voltar à ordem original</button>
+          </section>
+          <section class="wg-vista" data-vista="ferramentas" hidden>
+            <div class="wg-ferr-grupo">
+              <h3>Medir</h3>
+              ${_wgFerr("coord", "crosshair", "Coordenada de um ponto", "Graus e UTM, para copiar")}
+              ${_wgFerr("dist", "ruler", "Distância", "Clique ponto a ponto; duplo clique termina")}
+              ${_wgFerr("area", "polygon", "Área e perímetro", "Desenhe o contorno; Enter termina")}
+              ${_wgFerr("gps", "navigation", "Minha localização", "Mostra onde você está (nada é gravado)")}
+            </div>
+            <div class="wg-ferr-grupo">
+              <h3>Imagens no tempo</h3>
+              ${_wgFerr("comparar", "swap", "Comparar imagens", "Cortina entre duas datas ou fontes")}
+              ${_wgFerr("tempo", "clock", "Linha do tempo", "Desmatamento e focos ano a ano")}
+            </div>
+            <div class="wg-ferr-grupo">
+              <h3>Documentos e tela</h3>
+              ${_wgFerr("imprimir", "printer", "Imprimir o mapa", "Folha com legenda, norte, escala e referência")}
+              ${_wgFerr("telacheia", "maximize", "Tela cheia", "Tecla F; Esc sai")}
+            </div>
+          </section>
         </div>
-        <div id="mapa-scrollbar-outer"><div id="mapa-scrollbar-thumb"></div></div>
+      </aside>
+
+      <div class="wg-topo">
+        <div class="wg-busca" role="search">
+          ${bico('search')}
+          <input type="search" id="wg-busca" autocomplete="off" spellcheck="false"
+            placeholder="Buscar UC, terra indígena, assentamento, município, CAR ou coordenada"
+            aria-label="Buscar no mapa" role="combobox" aria-autocomplete="list" aria-controls="wg-busca-res" aria-expanded="false">
+          <kbd title="Atalho: tecla /">/</kbd>
+          <ul class="wg-busca-res" id="wg-busca-res" role="listbox" aria-label="Resultados da busca" hidden></ul>
+        </div>
+        <div class="wg-acoes" role="toolbar" aria-label="Ações do mapa">
+          <button type="button" id="btn-imprimir-mapa" onclick="CART.imprimir('Mapa das Unidades de Conservação — Acre')" title="Imprimir o mapa com os elementos cartográficos">${bico('printer')}<span>Imprimir</span></button>
+          <button type="button" id="btn-tela-cheia" onclick="toggleTelaCheia()" aria-pressed="false" title="Mostrar o mapa em tela cheia (tecla F; Esc sai)">${bico('maximize')}<span>Tela cheia</span></button>
+        </div>
+      </div>
+
+      <div class="wg-status" id="wg-status">
+        <span class="wg-st-item" id="wg-st-graus" title="Coordenada do cursor (graus decimais, SIRGAS 2000)"></span>
+        <span class="wg-st-item" id="wg-st-utm" title="Coordenada do cursor em UTM (SIRGAS 2000)"></span>
+        <label class="wg-st-item wg-st-escala" title="Digite a escala e aperte Enter">Escala 1:<input type="text" id="wg-escala" inputmode="numeric" aria-label="Escala do mapa (1 para N)"></label>
+        <span class="wg-st-sp"></span>
+        <span class="wg-st-item" id="wg-st-img"></span>
+        <span class="wg-st-item">SIRGAS 2000</span>
       </div>
     </div>
-
   </div>
-  <div class="mapa-backdrop" id="mapa-backdrop" onclick="fecharPainelMobile()"></div>
-  <button class="btn-filtros-mobile" onclick="abrirPainelMobile()">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-    Filtros
-  </button>
   `;
 }
 
@@ -1091,6 +1140,11 @@ function _sincBotaoTelaCheia(){
   const tt = _mapaImersivo ? 'Sair da tela cheia (Esc)' : 'Ver o mapa em tela cheia (tecla F)';
   const m = document.getElementById('btn-fs-mapa');
   if(m){ m.innerHTML = bico(ic); m.title = tt; }
+  const b = document.getElementById('btn-tela-cheia');
+  if(b){
+    b.innerHTML = bico(ic) + `<span>${_mapaImersivo ? 'Sair da tela cheia' : 'Tela cheia'}</span>`;
+    b.title = tt; b.setAttribute('aria-pressed', String(_mapaImersivo));
+  }
 }
 
 function entrarTelaCheia(){
@@ -1194,7 +1248,6 @@ function iniciarMapa(){
   _adicionarRosaDosVentos();
   _adicionarMiniMapa();
   _adicionarControleBasemap();
-  _adicionarControleTelaCheia();
   if(typeof medMontar === 'function') medMontar(mapaL);
   // UC só é dita quando o limite das UCs já carregou (undefined = não sei; null = fora)
   if(typeof gpsMontar === 'function') gpsMontar(mapaL, { ucEm: (lat,lng) => _ucGeojson?.features ? (_ucNomePorCoordenada(lat,lng) || null) : undefined });
@@ -1213,6 +1266,8 @@ function iniciarMapa(){
     // Comparação nunca mexe no painel (decisão do usuário): só avisa o que ficou por baixo
     camadasPorBaixo: () => Object.entries(VEG_LAYERS).filter(([,c]) => c.layer && mapaL.hasLayer(c.layer)).map(([k]) => _CMP_ROTULO_VEG[k] || k),
     prodesAnos: async () => Object.keys((await _tlCarregarResumo()).prodes || {}).map(Number),
+    // a gaveta da moldura cobre o lado esquerdo da cortina: fecha ao comparar
+    aoAbrir: () => { if(typeof wgFechar === 'function') wgFechar(); },
   });
   clusters = L.markerClusterGroup({ maxClusterRadius:40, disableClusteringAtZoom:14 });
   mapaL.addLayer(clusters);
@@ -1226,6 +1281,8 @@ function iniciarMapa(){
   CART.init(mapaL);
   // Catálogo único de camadas (js/mapa-catalogo*.js): a legenda sai dele.
   mapaCatalogoRegistrar(mapaL);
+  // Moldura WebGIS: trilho, gaveta, camadas ativas, busca e barra de status (js/mapa-webgis.js)
+  if(typeof wgMontar === 'function') wgMontar(mapaL);
   // Pré-renderizar painel de Áreas Territoriais (UC+TI) no DOM (sem abrir
   // visualmente) — garante que os controles de UC existam p/ toggleUC.
   document.getElementById('mlb-dropdown').innerHTML = _renderDropdown('areas');
@@ -1271,12 +1328,12 @@ function _adicionarControleBasemap(){
   const Ctrl = L.Control.extend({ options:{position:'topright'}, onAdd(){
     const div = L.DomUtil.create('div','mapa-modo-ctrl');
     div.innerHTML = `<div class="bmg-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">
-      <span class="bmg-header-title">🗺 Mapa Base</span><span style="font-size:11px;color:#9ca3af">▾</span></div>
+      <span class="bmg-header-title">${bico('map')} Mapa Base</span>${bico('chevron-down')}</div>
       <div class="bmg-body" style="display:none">` +
       BASEMAP_GROUPS.map(g=>`<div class="bmg-group-title">${escHtml(g.grupo)}</div><div class="bmg-grid">` +
         g.itens.map(b=>`<div class="bmg-tile${b.id===modoMapaAtual?' ativo':''}" data-modo="${b.id}" onclick="_aplicarBasemap('${b.id}')">
           <div class="bmg-thumb"><img src="${escHtml(b.thumb)}" loading="lazy" onerror="this.style.display='none'"></div>
-          <div class="bmg-label">${escHtml(b.emoji)} ${escHtml(b.label)}</div>
+          <div class="bmg-label">${escHtml(b.label)}</div>
         </div>`).join('')
       +'</div>').join('') + '</div>';
     L.DomEvent.disableClickPropagation(div); return div;
@@ -1290,7 +1347,7 @@ function _adicionarControleBasemap(){
 let _layerBarAtiva = null;
 function toggleLayerBar(id){
   const dd = document.getElementById('mlb-dropdown');
-  if(_layerBarAtiva === id){ dd.style.display='none'; _layerBarAtiva=null; document.querySelectorAll('.mlb-tab').forEach(t=>t.classList.remove('ativo')); return; }
+  if(_layerBarAtiva === id){ dd.style.display='none'; _layerBarAtiva=null; document.querySelectorAll('.mlb-tab').forEach(t=>t.classList.remove('ativo')); if(typeof wgTemaMudou==='function') wgTemaMudou(); return; }
   _layerBarAtiva = id;
   document.querySelectorAll('.mlb-tab').forEach(t => t.classList.toggle('ativo', t.id==='mlb-btn-'+id));
   dd.innerHTML = _renderDropdown(id);
@@ -1298,6 +1355,7 @@ function toggleLayerBar(id){
   dd.style.display = '';
   _layerbarMostrarAba(document.getElementById('mlb-btn-'+id));
   _layerbarPosicionarDropdown();
+  if(typeof wgTemaMudou==='function') wgTemaMudou();
   // Ao abrir a aba Áreas Territoriais, sincroniza os controles (UC e TI)
   // com o estado atual mantido nas variáveis.
   if((id === 'uc' || id === 'areas') && _ucGeojson) {
@@ -1366,13 +1424,11 @@ function toggleLayerBar(id){
     if(fd) fd.value = String(_focosNrtDias);
   }
 }
-document.addEventListener('click', e => {
-  const lb = document.getElementById('mapa-layerbar');
-  if(lb && (!lb.contains(e.target) || e.target.closest('.mapa-fs-controls'))){ document.getElementById('mlb-dropdown').style.display='none'; _layerBarAtiva=null; document.querySelectorAll('.mlb-tab').forEach(t=>t.classList.remove('ativo')); }
-});
+// Na moldura WebGIS o painel do tema mora na gaveta: clicar no mapa não o fecha
+// (antes, a faixa de abas fechava o menu a qualquer clique fora dela).
 
 function _renderDropdown(id){
-  const hdr = (titulo) => `<div class="mlb-dropdown-header"><span class="mlb-dropdown-title">${titulo}</span><button class="mlb-close" onclick="toggleLayerBar('${id}')">✕</button></div><div class="mlb-dropdown-body">`;
+  const hdr = (titulo) => `<div class="mlb-dropdown-header"><button type="button" class="mlb-close" onclick="toggleLayerBar('${id}')" title="Voltar ao catálogo" aria-label="Voltar ao catálogo">${bico('chevron-left')}<span>Catálogo</span></button><span class="mlb-dropdown-title">${titulo}</span></div><div class="mlb-dropdown-body">`;
   const foot = '</div>';
   // Aba unificada: reaproveita os corpos de UC e TI (mesmos IDs/handlers)
   // como duas seções recolhíveis, sem duplicar markup.
@@ -1394,13 +1450,13 @@ function _renderDropdown(id){
         </div>
         <div id="areas-sec-${k}" class="areas-sec-body"${aberta===k?'':' hidden'}>${corpoHtml}</div>
       </div>`;
-    return hdr('🌿 Áreas Territoriais')
+    return hdr('Áreas Territoriais')
       + sec('uc', 'Unidades de Conservação', 'toggleUC(this.checked)', corpo(_renderDropdown('uc')))
       + sec('ti', 'Terras Indígenas', 'toggleTI(this.checked)', corpo(_renderDropdown('ti')))
       + sec('pa', 'Projetos de Assentamento', 'togglePA(this.checked)', typeof paSecaoHTML==='function'?paSecaoHTML():'')
       + foot;
   }
-  if(id==='veg') return hdr('🌿 Cobertura Vegetal & Desmatamento') + `
+  if(id==='veg') return hdr('Cobertura Vegetal e Desmatamento') + `
     ${_vegCard('mapbiomas','MapBiomas Coleção 11','Uso e cobertura do solo. Resolução 30m. Ano 2025 — outros anos em Comparar imagens.','#16a34a')}
     ${_vegCard('prodes','PRODES — Desmatamento Anual','INPE/TerraBrasilis · Desmatamento incremental por ano.','#dc2626')}
     ${_vegCard('prodes_hist','PRODES — Desmatamento Acumulado','INPE · Desmatamento acumulado até 2008.','#d97706')}
@@ -1493,7 +1549,7 @@ function _renderDropdown(id){
       </div>
     </div>
   ` + foot;
-  if(id==='hidro') return hdr('💧 Recursos Hídricos — Estações') + `
+  if(id==='hidro') return hdr('Recursos Hídricos — Estações') + `
     <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer">
       <input type="checkbox" id="hidro-toggle" style="accent-color:#0891b2;width:14px;height:14px" onchange="toggleCamadaHidro(this)">
       Exibir estações hidrometeorológicas
@@ -1511,7 +1567,7 @@ function _renderDropdown(id){
     <div id="hidro-status-txt" style="font-size:11px;color:var(--cinza-500)"></div>
     <a href="rh-estacoes.html" style="display:inline-block;margin-top:8px;font-size:12px;color:#0891b2;font-weight:600;text-decoration:none">Abrir Plataformas de Coleta (hidrograma, relatório diário) →</a>
   ` + foot;
-  if(id==='car') return hdr('🏡 CAR — Cadastro Ambiental Rural') + `
+  if(id==='car') return hdr('CAR — Cadastro Ambiental Rural') + `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;flex:1">
         <input type="checkbox" id="car-toggle" style="accent-color:#1F4E2C;width:14px;height:14px" onchange="toggleCamadaCAR(this)">
@@ -1581,7 +1637,7 @@ function _renderDropdown(id){
       </div>
     </div>
   ` + foot;
-  if(id==='uc') return hdr('🌿 Unidades de Conservação') + `
+  if(id==='uc') return hdr('Unidades de Conservação') + `
     <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
       <label style="font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px"><input type="checkbox" id="uc-esfera-estadual" checked style="accent-color:#1F4E2C" onchange="toggleUCEsfera()"> Estadual</label>
       <label style="font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px"><input type="checkbox" id="uc-esfera-federal"   style="accent-color:#1F4E2C" onchange="toggleUCEsfera()"> Federal</label>
@@ -1596,7 +1652,7 @@ function _renderDropdown(id){
     ${_ucAparenciaHTML()}
     <div id="uc-stat" style="font-size:10px;color:var(--cinza-400);text-align:right;margin-top:6px"></div>
   ` + foot;
-  if(id==='ti') return hdr('🪶 Terras Indígenas') + `
+  if(id==='ti') return hdr('Terras Indígenas') + `
     <div>
       <p style="font-size:11px;color:var(--cinza-500);margin:0">Fonte: FUNAI · GeoJSON oficial. Inclui TIs homologadas, declaradas e em estudo.</p>
     </div>
@@ -1610,7 +1666,7 @@ function _renderDropdown(id){
     ${_tiAparenciaHTML()}
     <div id="ti-stat" style="font-size:10px;color:var(--cinza-400);text-align:right;margin-top:6px"></div>
   ` + foot;
-  if(id==='mun') return hdr('🏙 Municípios do Acre') + `
+  if(id==='mun') return hdr('Municípios do Acre') + `
     <div><label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer">
       <input type="checkbox" id="mun-toggle" style="accent-color:#6366f1;width:14px;height:14px" onchange="toggleMunicipios(this.checked)">
       Exibir limites municipais</label>
@@ -1670,7 +1726,7 @@ function _renderDropdown(id){
   // ZEE do Acre: conteúdo, documentos e delegação em js/mapa-zee.js
   if(id==='zee') return hdr('Zoneamento Ecológico-Econômico — ZEE') + `<div id="zee-painel" style="display:flex;flex-direction:column;gap:8px">${typeof zeePainelHTML==='function'?zeePainelHTML():''}</div>` + foot;
   if(id==='meio') return hdr('Meio Físico — IBGE') + `<div id="mf-painel" style="display:flex;flex-direction:column;gap:8px">${typeof mfPainelHTML==='function'?mfPainelHTML():''}</div>` + foot;
-  if(id==='acre') return hdr('🗺 Delimitação do Estado do Acre') + `
+  if(id==='acre') return hdr('Delimitação do Estado do Acre') + `
     <div style="display:flex;align-items:flex-start;gap:10px;padding:4px 0 10px">
       <div style="width:36px;height:36px;border-radius:8px;background:#f0fdf4;border:2px solid #1F4E2C;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px">🗺</div>
       <div>
@@ -1684,7 +1740,7 @@ function _renderDropdown(id){
     </div>
     <div style="font-size:10px;color:var(--cinza-400);margin-top:8px;text-align:center">O painel editor flutua sobre o mapa e pode ser arrastado</div>
   ` + foot;
-  if(id==='alertas') return hdr('🔥 Alertas e Focos Ambientais') + `
+  if(id==='alertas') return hdr('Alertas e Focos Ambientais') + `
     <div>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer">
         <input type="checkbox" id="alertas-toggle" style="accent-color:#f97316;width:14px;height:14px" onchange="toggleAlertasMapa(this.checked)">
@@ -1778,7 +1834,7 @@ function _renderDropdown(id){
       <a href="../pages/alertas-ambientais.html" style="font-size:11px;color:var(--verde-c);text-decoration:none;font-weight:600">→ Ver página completa de alertas</a>
     </div>
   ` + foot;
-  if(id==='brigadas') return hdr('🧯 Registros de Campo — Brigadas') + `
+  if(id==='brigadas') return hdr('Registros de Campo — Brigadas') + `
     <div>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer">
         <input type="checkbox" id="brigadas-toggle" style="accent-color:#12A66A;width:14px;height:14px" onchange="toggleBrigadasMapa(this.checked)">
@@ -1865,7 +1921,7 @@ function _renderDropdown(id){
       </div>
     </div>
   ` + foot;
-  if(id==='projetos') return hdr('📐 Projetos de Análise de Campo') + `
+  if(id==='projetos') return hdr('Projetos de Análise de Campo') + `
     <div style="display:flex;flex-direction:column;gap:10px">
       <p style="font-size:11px;color:var(--cinza-500);margin:0">Polígonos delimitados por técnicos vinculados a alertas ou criados independentemente.</p>
       <div style="display:flex;gap:6px">
@@ -4605,6 +4661,7 @@ function _layerbarPosicionarDropdown(){
   const dd = document.getElementById('mlb-dropdown');
   const lb = document.getElementById('mapa-layerbar');
   if(!dd || !lb || dd.style.display === 'none' || !_layerBarAtiva) return;
+  if(lb.closest('.wg')){ dd.style.left = ''; return; }   // moldura WebGIS: o painel ocupa a gaveta
   const tab = document.getElementById('mlb-btn-' + _layerBarAtiva);
   if(!tab) return;
   // Aparência aberta (menu estreito): o menu vai para a borda esquerda do mapa,

@@ -257,7 +257,18 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
     tinha nenhuma ocorrência em 20/12, então nada some da tela de ninguém.
   - Migration 372 versiona `listar_projetos_mapa()` (estava só no banco).
   - Teste `tests/mapa-catalogo.test.js`. CSP e bibliotecas novas ficam para as etapas 1 e 2, quando forem usadas.
-- **Próximo: etapa 1 (moldura)**.
+- **Etapa 1 — entregue (20/12/2026)**:
+  - `js/mapa-webgis.js` + `css/mapa-webgis.css` (do DIMA, com outro nome: o SIGUC já tem `js/mapa-moldura.js`).
+  - Mapa na área toda; trilho (Catálogo · Ativas · Alertas · Projetos · Ferramentas); gaveta com os 11 temas agrupados
+    e, no fim, os blocos do antigo painel Exibição; tema abre na gaveta e "Catálogo" volta; clicar no mapa não fecha.
+  - Camadas ativas com olho, opacidade (imagens e meio físico), legenda, enquadrar, configurar e ordem lembrada.
+  - Busca (UC, TI, assentamento, município, código do CAR no SICAR, coordenada em graus e UTM) e barra de status
+    (graus, UTM, escala que se digita, data da imagem, SIRGAS 2000).
+  - Celular: trilho embaixo e gaveta como folha de baixo. Comparar imagens fecha a gaveta; popups se afastam dela.
+  - Sem emoji na moldura (temas, títulos dos painéis, mapa base). Os ~280 emojis de dentro dos painéis e as cores fixas
+    ficam para quando a ferramenta deixar de ser ilha clara.
+  - Testes: `tests/mapa-webgis.test.js` (13) no lugar de `tests/mapa-barra-camadas.test.js`.
+- **Próximo: etapa 2 (dados)**.
 
 ## 6. Perguntas que estavam abertas (respondidas acima)
 

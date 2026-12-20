@@ -24,6 +24,12 @@ const VENDOR = path.join(__dirname, 'fixtures', 'vendor');
 const SIPRA = 'AC0016000'; // PAE CHICO MENDES
 
 async function abrir(page, opts = {}) {
+  // Supabase falso: sem ele o config.js para no createClient e os ícones (BICON_PATHS) nunca nascem —
+  // o painel do CAR passou a ter ícone no cabeçalho ("Catálogo", moldura WebGIS)
+  await page.addInitScript(() => {
+    const mk = pend => { const f = function () {}; const p = new Proxy(f, { get(t, k) { if (k === 'then') return pend ? () => {} : r => r({ data: null, error: null }); if (k === 'auth') return mk(true); return mk(pend) }, apply() { return p } }); return p };
+    window.supabase = { createClient: () => mk(false) };
+  });
   await page.route('**/cdn.jsdelivr.net/**', r => r.abort());
   await page.route('**/*.tile.openstreetmap.org/**', r => r.abort());
   await page.route('**/mt*.google.com/**', r => r.abort());

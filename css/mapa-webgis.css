@@ -1,0 +1,225 @@
+/* ── Mapa das UCs · moldura WebGIS (etapa 1, js/mapa-webgis.js) ─────────────────
+   Trazida do DIMA (css/mapa-moldura.css de lá) e adaptada. O mapa ocupa a área inteira
+   abaixo da barra de cima; por cima, recolhíveis: trilho (vistas), gaveta (Catálogo,
+   Camadas ativas, Ferramentas), busca + ações no alto e barra de status embaixo.
+   Prefixo wg-. Cores SÓ por token da mesa (css/mesa.css): enquanto a ferramenta for ilha
+   clara (.mesa-claro no .wg) os tokens dão os valores claros; quando os painéis dos temas
+   forem convertidos, basta tirar o .mesa-claro e a moldura segue o tema.
+   Medidas em variáveis no .wg: os controles do Leaflet e os painéis do mapa andam com a gaveta. */
+
+/* a página do mapa não rola: a área abaixo da barra de cima é do mapa */
+body.mesa .page-body:has(.mapa-wrapper) { padding: 0; display: flex; flex-direction: column;
+  height: calc(100vh - var(--header-h, 58px)); height: calc(100dvh - var(--header-h, 58px)); min-height: 420px; }
+body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; margin: 10px 12px 0; }
+.mapa-wrapper { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; height: auto; gap: 0; }
+
+.wg {
+  --wg-trilho: 64px; --wg-gav: 360px; --wg-status: 26px; --wg-m: 10px;
+  --wg-esq: calc(var(--wg-m) + var(--wg-trilho) + 8px);
+  position: relative; display: block; flex: 1; min-height: 0; overflow: hidden; gap: 0;
+}
+.wg.wg-aberta { --wg-esq: calc(var(--wg-m) + var(--wg-trilho) + 8px + var(--wg-gav) + 8px); }
+.wg .mapa-coluna { position: absolute; inset: 0; display: block; }
+.wg #mapa { position: absolute !important; inset: 0; border: 0; border-radius: 0; z-index: 0; height: auto; }
+
+/* Controles do Leaflet: abaixo da busca, à direita do trilho/gaveta e acima da barra de status */
+.wg .leaflet-top { top: 54px; }
+.wg .leaflet-bottom { bottom: var(--wg-status); }
+.wg .leaflet-top.leaflet-left, .wg .leaflet-bottom.leaflet-left { left: calc(var(--wg-esq) - 10px); transition: left .2s ease; }
+/* data e fonte da imagem e o rodapé de referência vão para a barra de status */
+.wg #cart-imgdata-ctrl, .wg #cart-info-strip { display: none !important; }
+/* legenda do mapa com altura limitada (rola por dentro): com o ZEE Fase III ligado são 30+ itens e ela
+   cobria o meio do mapa; a impressão lê o conteúdo, não a caixa */
+.wg .cart-legenda { max-height: min(38vh, 300px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.wg .cart-leg-title { position: sticky; top: -7px; margin-top: -7px; padding-top: 7px; background: inherit; z-index: 1; }
+/* a legenda solta some quando a vista Camadas ativas (que já mostra a legenda de cada uma) está aberta */
+.wg[data-vista="ativas"] #cart-legenda-ctrl { display: none; }
+
+/* Painéis que moram dentro do mapa: andam com a gaveta e ficam acima da barra de status */
+/* o quadro das UCs fica no alto à direita: embaixo à esquerda moram legenda, escala e norte */
+.wg #uc-stats-card { left: auto; right: var(--wg-m); top: 104px; bottom: auto; }
+.wg #acre-editor { top: 54px; left: var(--wg-esq); }
+.wg #tl-fab { top: 54px; left: calc(var(--wg-esq) + 44px); transition: left .2s ease; }
+.wg #auto-badge { top: auto; right: auto; bottom: calc(var(--wg-status) + 10px); left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); transform: translateX(-50%); }
+.wg #timeline-bar { left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); bottom: calc(var(--wg-status) + 10px); width: min(820px, calc(100% - var(--wg-esq) - 12px)); }
+.wg #tl-painel { top: 54px; left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); }
+.wg .cmp-painel { left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); bottom: calc(var(--wg-status) + 10px); width: min(560px, calc(100% - var(--wg-esq) - 12px)); }
+
+/* ── Superfícies flutuantes ── */
+.wg-trilho, .wg-gaveta, .wg-busca, .wg-acoes, .wg-busca-res {
+  background: var(--sup); color: var(--txt); border: 1px solid var(--lin); box-shadow: 0 6px 22px rgba(10, 24, 16, .16);
+}
+
+/* ── Trilho ── */
+.wg-trilho { position: absolute; z-index: 12; left: var(--wg-m); top: var(--wg-m); width: var(--wg-trilho); display: flex; flex-direction: column; gap: 2px; padding: 6px 5px; border-radius: 14px; box-sizing: border-box; }
+.wg-trilho button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px; border: 0; border-radius: 10px; background: transparent; color: var(--txt-2); font: 600 10px/1.15 var(--font-sans, 'DM Sans', sans-serif); cursor: pointer; text-align: center; }
+.wg-trilho button .bico { width: 20px; height: 20px; vertical-align: 0 !important; }
+.wg-trilho button:hover { background: var(--sup-2); color: var(--txt); }
+.wg-trilho button[aria-pressed="true"] { background: var(--pri-100); color: var(--pri-700); }
+.wg-trilho button:focus-visible { outline: 0; box-shadow: var(--anel); }
+.wg-n { position: absolute; top: 4px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--pri-600); color: #fff; font: 700 9.5px/16px var(--font-sans, 'DM Sans', sans-serif); box-sizing: border-box; }
+.wg-n[hidden] { display: none; }
+
+/* ── Gaveta ── */
+.wg-gaveta { position: absolute; z-index: 11; left: calc(var(--wg-m) + var(--wg-trilho) + 8px); top: var(--wg-m); bottom: calc(var(--wg-status) + var(--wg-m)); width: var(--wg-gav); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; box-sizing: border-box; animation: wg-entra .18s ease; }
+.wg-gaveta[hidden] { display: none; }
+@keyframes wg-entra { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+.wg-gav-cab { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--lin); }
+.wg-gav-cab h2 { flex: 1; margin: 0; font: 700 14px var(--font-sans, 'DM Sans', sans-serif); color: var(--txt); letter-spacing: -.01em; }
+.wg-gav-corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 18px; scrollbar-width: thin; }
+.wg-vista[hidden] { display: none; }
+.wg-ajuda { margin: 2px 2px 10px; font-size: 12px; line-height: 1.45; color: var(--txt-2); }
+.wg-vazio { margin: 18px 4px; font-size: 13px; color: var(--txt-2); }
+.wg-vazio[hidden] { display: none; }
+.wg-link { border: 0; background: none; padding: 0; color: var(--pri-700); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+#wg-ordem-original { display: block; margin: 10px 4px 0; font-size: 12px; }
+#wg-ordem-original[hidden] { display: none; }
+.wg-btn-ic { display: inline-grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--txt-2); cursor: pointer; padding: 0; }
+.wg-btn-ic:hover:not(:disabled) { background: var(--sup-2); border-color: var(--lin); color: var(--txt); }
+.wg-btn-ic:disabled { opacity: .35; cursor: default; }
+.wg-btn-ic:focus-visible, .wg-link:focus-visible { outline: 0; box-shadow: var(--anel); }
+.wg-btn-ic .bico { width: 16px; height: 16px; vertical-align: 0 !important; }
+
+/* ── Catálogo: a lista de temas e o painel do tema aberto (painéis antigos .mlb-*) ── */
+.wg-cat-filtro { margin: 0 0 8px; }
+.wg-cat-filtro input { width: 100%; box-sizing: border-box; height: 34px; padding: 0 10px; border: 1px solid var(--lin-forte); border-radius: 8px; background: var(--sup-2); color: var(--txt); font: 13px var(--font-sans, 'DM Sans', sans-serif); }
+.wg-cat-filtro input:focus { outline: 0; box-shadow: var(--anel); border-color: var(--pri-600); }
+.wg[data-tema]:not([data-tema=""]) .wg-cat-filtro, .wg[data-tema]:not([data-tema=""]) .wg-mais { display: none; }
+.wg .mapa-layerbar { position: static; display: block; }
+.wg .mlb-tabs { display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 1px; width: auto; overflow: visible; padding: 0; -webkit-mask-image: none; mask-image: none; }
+.wg .mapa-layerbar.mlb-com-painel .mlb-tabs { display: none; }
+.wg-cat-grupo { text-align: left; margin: 12px 4px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--txt-3); }
+.wg-cat-grupo:first-child { margin-top: 2px; }
+.wg-cat-grupo[hidden], .wg .mlb-tab[hidden], .wg-mais[hidden] { display: none; }
+.wg .mlb-tab { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 0; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--txt); font: 600 13px/1.25 var(--font-sans, 'DM Sans', sans-serif); text-align: left; white-space: normal; cursor: pointer; flex-shrink: 0; }
+.wg .mlb-tab:hover { background: var(--sup-2); border-color: transparent; }
+.wg .mlb-tab:focus-visible { outline: 0; box-shadow: var(--anel); }
+.wg .mlb-tab > .bico { width: 18px; height: 18px; color: var(--pri-600); vertical-align: 0 !important; }
+.wg .mlb-tab-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wg .mlb-tab-txt small { font-size: 11.5px; font-weight: 400; color: var(--txt-2); }
+.wg .mlb-tab .mlb-badge, .wg .mlb-tab:not(.ativo) .mlb-badge { background: var(--pri-100); color: var(--pri-700); font-size: 10px; padding: 1px 7px; border-radius: 99px; font-weight: 700; }
+.wg .mlb-tab.ativo { background: transparent; color: var(--txt); border-color: transparent; }
+
+.wg .mlb-dropdown { position: static !important; min-width: 0 !important; max-width: none !important; width: auto !important; left: auto !important; right: auto !important;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: visible; animation: none; }
+.wg .mlb-dropdown-header { position: sticky; top: -10px; z-index: 2; margin: -10px -12px 0; padding: 8px 12px; background: var(--sup); border-bottom: 1px solid var(--lin); justify-content: flex-start; gap: 8px; }
+.wg .mlb-dropdown-title { font-size: 12px; color: var(--txt); display: inline-flex; align-items: center; gap: 6px; }
+.wg .mlb-close { display: inline-flex; align-items: center; gap: 2px; padding: 4px 8px 4px 4px; border: 1px solid var(--lin-forte); border-radius: 7px; background: var(--sup-2); color: var(--txt-2); font: 600 11.5px var(--font-sans, 'DM Sans', sans-serif); cursor: pointer; flex-shrink: 0; }
+.wg .mlb-close:hover { color: var(--txt); background: var(--sup); }
+.wg .mlb-close:focus-visible { outline: 0; box-shadow: var(--anel); }
+.wg .mlb-close .bico { width: 14px; height: 14px; }
+.wg .mlb-dropdown-body { max-height: none; overflow: visible; padding: 12px 0 0; }
+.wg .mlb-dropdown.mlb-estreito { width: auto !important; }
+.wg .mlb-veg-grid { grid-template-columns: 1fr; }
+.wg .mlb-car-row { flex-direction: column; }
+.wg .mlb-car-col { min-width: 0; width: 100%; }
+
+/* Mais camadas: os blocos do antigo painel Exibição (ocorrências, zonas, camadas enviadas) */
+.wg-mais { margin-top: 6px; }
+.wg .mapa-painel { width: auto; overflow: visible; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wg #bloco-camadas-lista { max-height: none !important; overflow: visible !important; }
+
+/* ── Camadas ativas ── */
+.wg-ativas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wg-cam { border: 1px solid var(--lin); border-radius: 10px; background: var(--sup); padding: 8px 8px 6px; display: flex; flex-direction: column; gap: 6px; }
+.wg-cam.oculta { background: var(--sup-2); }
+.wg-cam.oculta .wg-cam-nome { color: var(--txt-2); }
+.wg-cam.arrastando { opacity: .55; outline: 2px dashed var(--pri-600); outline-offset: -2px; }
+.wg-cam-cab { display: flex; align-items: center; gap: 4px; }
+.wg-cam-alca { display: inline-grid; place-items: center; width: 18px; color: var(--txt-3); cursor: grab; }
+.wg-cam-alca .bico { width: 14px; height: 14px; }
+.wg-cam-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wg-cam-nome { font-size: 13px; font-weight: 600; color: var(--txt); line-height: 1.25; }
+.wg-cam-fonte { font-size: 11px; color: var(--txt-3); line-height: 1.3; }
+.wg-cam [data-acao="olho"][aria-pressed="true"] { color: var(--pri-700); }
+.wg-cam-op { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 26px; font-size: 11px; color: var(--txt-2); }
+.wg-cam-op input { flex: 1; min-width: 0; accent-color: var(--pri-600); height: 4px; cursor: pointer; }
+.wg-cam-op output { width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: var(--txt); }
+.wg-cam-leg { list-style: none; margin: 0; padding: 0 4px 0 26px; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--txt-2); }
+.wg-cam-leg li { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.wg-cam-leg li > span { min-width: 0; overflow-wrap: anywhere; }
+.wg-cam-leg svg { flex-shrink: 0; }
+.wg-cam-leg .wg-mais { color: var(--txt-3); font-style: italic; }
+.wg-cam-acoes { display: flex; gap: 2px; padding-left: 22px; }
+.wg-cam-acoes .wg-rem { margin-left: auto; }
+.wg-cam-acoes .wg-btn-ic { width: 28px; height: 28px; }
+
+/* ── Ferramentas ── */
+.wg-ferr-grupo { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+.wg-ferr-grupo h3 { margin: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--txt-3); }
+.wg-ferr { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--txt); text-align: left; cursor: pointer; font-family: var(--font-sans, 'DM Sans', sans-serif); }
+.wg-ferr:hover { background: var(--sup-2); }
+.wg-ferr:focus-visible { outline: 0; box-shadow: var(--anel); }
+.wg-ferr > .bico { width: 18px; height: 18px; color: var(--pri-600); vertical-align: 0 !important; }
+.wg-ferr span { display: flex; flex-direction: column; min-width: 0; }
+.wg-ferr strong { font-size: 13px; font-weight: 600; }
+.wg-ferr small { font-size: 11.5px; color: var(--txt-2); }
+
+/* ── Busca e ações (no alto) ── */
+.wg-topo { position: absolute; z-index: 13; top: var(--wg-m); left: var(--wg-esq); right: var(--wg-m); display: flex; align-items: flex-start; gap: 8px; pointer-events: none; transition: left .2s ease; }
+.wg-topo > * { pointer-events: auto; }
+.wg-busca { position: relative; flex: 0 1 480px; min-width: 0; height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; border-radius: 11px; box-sizing: border-box; }
+.wg-busca > .bico { width: 16px; height: 16px; color: var(--txt-3); vertical-align: 0 !important; }
+.wg-busca input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--txt); font: 13.5px var(--font-sans, 'DM Sans', sans-serif); }
+.wg-busca input:focus { outline: 0; }
+.wg-busca:focus-within { border-color: var(--pri-600); box-shadow: var(--anel), 0 6px 22px rgba(10, 24, 16, .16); }
+.wg-busca kbd { font: 600 10.5px ui-monospace, 'DM Mono', monospace; color: var(--txt-3); border: 1px solid var(--lin-forte); border-radius: 5px; padding: 1px 6px; }
+.wg-busca:focus-within kbd { display: none; }
+.wg-busca-res { position: absolute; top: calc(100% + 6px); left: 0; right: 0; margin: 0; padding: 4px; list-style: none; border-radius: 11px; max-height: min(420px, 60vh); overflow-y: auto; }
+.wg-busca-res[hidden] { display: none; }
+.wg-busca-res li { display: grid; grid-template-columns: 1fr; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+.wg-busca-res li[aria-selected="true"] { background: var(--pri-100); }
+.wg-res-tipo { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--pri-700); }
+.wg-res-nome { font-size: 13px; font-weight: 600; color: var(--txt); }
+.wg-res-sub { font-size: 11.5px; color: var(--txt-2); }
+.wg-busca-res .wg-res-nada { cursor: default; font-size: 12.5px; color: var(--txt-2); }
+.wg-acoes { margin-left: auto; display: flex; padding: 3px; border-radius: 11px; }
+.wg-acoes button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--txt); font: 600 12px var(--font-sans, 'DM Sans', sans-serif); cursor: pointer; white-space: nowrap; }
+.wg-acoes button + button { border-left: 1px solid var(--lin); border-radius: 0 8px 8px 0; }
+.wg-acoes button:hover { background: var(--sup-2); }
+.wg-acoes button[aria-pressed="true"] { background: var(--pri-100); color: var(--pri-700); }
+.wg-acoes button:focus-visible { outline: 0; box-shadow: var(--anel); }
+.wg-acoes .bico { color: var(--pri-600); }
+
+/* ── Barra de status ── */
+.wg-status { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: var(--wg-status); display: flex; align-items: center; gap: 18px; padding: 0 12px; box-sizing: border-box;
+  background: color-mix(in srgb, var(--sup) 94%, transparent); border-top: 1px solid var(--lin); color: var(--txt-2); font: 11px/1 ui-monospace, 'DM Mono', monospace; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.wg-st-sp { flex: 1; }
+.wg-st-item { flex-shrink: 0; }
+#wg-st-img { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-sans, 'DM Sans', sans-serif); }
+.wg-st-escala { display: inline-flex; align-items: center; gap: 2px; }
+.wg-st-escala input { width: 84px; height: 18px; padding: 0 4px; border: 1px solid var(--lin-forte); border-radius: 4px; background: var(--sup); color: var(--txt); font: inherit; box-sizing: border-box; }
+.wg-st-escala input:focus { outline: 0; box-shadow: var(--anel); }
+
+/* ── Tela cheia: a mesma moldura, de borda a borda ── */
+.mapa-wrapper.imersivo { padding: 0; }
+.mapa-wrapper.imersivo #mapa { border-radius: 0; }
+
+/* ── Celular: trilho vira barra de baixo; gaveta vira folha de baixo; status e ações somem ── */
+@media (max-width: 768px) {
+  .wg { --wg-trilho: 0px; --wg-status: 60px; --wg-esq: var(--wg-m); }
+  .wg.wg-aberta { --wg-esq: var(--wg-m); }
+  .wg-trilho { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 60px; flex-direction: row; justify-content: space-around; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); border-radius: 0; border-width: 1px 0 0; }
+  .wg-trilho button { flex: 1; min-width: 0; padding: 6px 2px; font-size: 10px; }
+  .wg-gaveta { left: 0; right: 0; top: auto; bottom: 60px; width: auto; height: 62%; border-radius: 16px 16px 0 0; border-width: 1px 0 0; animation-name: wg-sobe; }
+  @keyframes wg-sobe { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .wg-gav-cab { position: relative; padding-top: 16px; }
+  .wg-gav-cab::before { content: ''; position: absolute; left: 50%; top: 5px; width: 34px; height: 4px; margin-left: -17px; border-radius: 2px; background: var(--lin-forte); }
+  .wg-status, .wg-acoes { display: none; }
+  .wg .leaflet-top { top: 56px; }
+  .wg-busca { flex: 1; }
+  .wg-busca kbd { display: none; }
+  .wg #tl-fab { left: calc(var(--wg-m) + 44px); }
+  .wg #uc-stats-card { top: 104px; width: min(272px, calc(100% - 64px)); }
+  .wg.wg-aberta #uc-stats-card { display: none; }
+  .wg #timeline-bar, .wg .cmp-painel { left: 50%; width: calc(100% - 12px); }
+  .wg #auto-badge { left: 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-gaveta { animation: none; }
+  .wg .leaflet-top.leaflet-left, .wg .leaflet-bottom.leaflet-left, .wg-topo, .wg #tl-fab { transition: none; }
+}
+/* O botão "?" da ajuda (se houver) não cobre a barra de status nem o trilho do celular */
+body:has(.wg) #ajuda-btn { bottom: calc(26px + 14px); }
+@media (max-width: 768px) { body:has(.wg) #ajuda-btn { bottom: calc(60px + 12px); } }
+@media print { .wg-trilho, .wg-gaveta, .wg-topo, .wg-status { display: none !important; } }

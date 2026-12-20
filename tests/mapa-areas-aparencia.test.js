@@ -71,7 +71,7 @@ test('nenhuma seção espremida, uma aberta por vez e lembrada; chave não abre 
   await expect(page.locator('#areas-sec-pa')).toBeVisible();
   await expect(page.locator('#areas-sec-ti')).toBeHidden();
   // lembrada ao reabrir a guia
-  await page.click('#mlb-btn-areas'); await page.click('#mlb-btn-areas');
+  await page.click('#mlb-dropdown .mlb-close'); await page.click('#mlb-btn-areas');  // moldura WebGIS: "Catálogo" volta à lista
   await expect(page.locator('#areas-sec-pa')).toBeVisible();
   await expect(page.locator('#pa-toggle')).toBeChecked();
 });

@@ -289,6 +289,8 @@ function _cmpPadrao() {
 async function cmpAbrir() {
   if (_cmp.ativo || !_cmp.mapa) return
   _cmp.ativo = true
+  // quem monta pode liberar o mapa antes (a moldura WebGIS fecha a gaveta, que cobria o lado esquerdo)
+  try { _cmp.opts && typeof _cmp.opts.aoAbrir === 'function' && _cmp.opts.aoAbrir() } catch (e) {}
   _cmp.el.botao.classList.add('ativo')
   _cmp.el.botao.setAttribute('aria-pressed', 'true')
   await _cmpCarregarListas()

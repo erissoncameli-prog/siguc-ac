@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 52 · **já no design system (body.mesa):** 52 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1389 · **emojis:** 328 · **style inline:** 2625 · **JS inline:** 36953 linhas
+**Telas de mesa:** 52 · **já no design system (body.mesa):** 52 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1388 · **emojis:** 316 · **style inline:** 2621 · **JS inline:** 37006 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -54,7 +54,7 @@
 | C | `frota-tarefas` | sim | 0 | 1 | 0 | 0 | 106 |  |
 | C | `frota-veiculos` | sim | 0 | 1 | 0 | 125 | 1015 |  |
 | C | `frota-viagens` | sim | 0 | 9 | 0 | 44 | 842 |  |
-| D | `mapa` | sim | 1 | 868 | 316 | 1048 | 7667 |  |
+| D | `mapa` | sim | 1 | 867 | 304 | 1044 | 7720 |  |
 | D | `analise-cientifica-biomonitor` | sim | 0 | 1 | 0 | 1 | 108 |  |
 | D | `relatorios-biomonitor` | sim | 0 | 184 | 1 | 175 | 2748 |  |
 | D | `relatorios-brigadas` | sim | 0 | 95 | 0 | 132 | 2407 |  |

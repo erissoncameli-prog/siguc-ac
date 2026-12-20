@@ -235,6 +235,9 @@ test('arquivos REAIS (SEMA, 26/10/2026): Fase II só zonas, Fase III com subzona
   // clique de verdade no mapa: o popup abre na feição de baixo do cursor
   await page.click('#mlb-dropdown .mlb-close');
   await expect(page.locator('#mlb-dropdown')).toBeHidden();
+  // moldura WebGIS: a gaveta cobre o lado esquerdo do mapa; fechada, o ponto clicado fica à vista
+  await page.evaluate(() => wgFechar());
+  await page.waitForTimeout(350);   // os controles do Leaflet (a legenda) voltam à esquerda com transição de .2s
   const alvo = await page.evaluate(() => {
     const l = _zee.layer.getLayers().find(l => l.feature.properties.unidade === '1.1.1')
     // ponto dentro da MAIOR parte da unidade, longe das divisas (a simplificação
@@ -270,6 +273,8 @@ test('clique com UC/TI e CAR por cima: o ZEE responde pelo ponto (arquivo real)'
   await abrirAba(page);
   await ligar(page, 'fase3_gestao');
   await page.click('#mlb-dropdown .mlb-close');
+  await page.evaluate(() => wgFechar());
+  await page.waitForTimeout(350);   // os controles do Leaflet (a legenda) voltam à esquerda com transição de .2s
   const alvo = await page.evaluate(() => {
     const l = _zee.layer.getLayers().find(l => l.feature.properties.unidade === '1.1.1')
     const g = l.feature.geometry

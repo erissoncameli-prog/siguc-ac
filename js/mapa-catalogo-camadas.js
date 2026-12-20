@@ -178,6 +178,14 @@ function mapaCatalogoRegistrar(mapa) {
     ligada: () => !!VEG_LAYERS[k]?.layer,
     ligar: on => { caixa(`veg-${k}-chk`, on); return toggleCamadaVeg(k, !!on) },
     camadas: () => [VEG_LAYERS[k]?.layer],
+    // opacidade da imagem: a mesma barra do painel Cobertura Vegetal acompanha
+    opacidade: {
+      ler: () => VEG_LAYERS[k]?.layer?.options?.opacity ?? 0.7,
+      gravar: v => {
+        const l = VEG_LAYERS[k]?.layer; if (l && l.setOpacity) l.setOpacity(v)
+        const r = document.getElementById(`veg-${k}-opacity`); if (r) r.value = Math.round(v * 100)
+      },
+    },
     legenda,
   })
   veg('mapbiomas', 'MapBiomas', 'MapBiomas', () => [{ simbolo: 'rect', cor: '#16a34a', opacidade: 0.7, label: 'MapBiomas Coleção 11 (2025)' }])

@@ -511,6 +511,9 @@ window.CART = (function () {
   return {
     init:                init,
     legendaAtualizar:    legendaAtualizar,
+    // símbolos da legenda, também usados nos cartões das Camadas ativas (js/mapa-webgis.js)
+    simboloSVG:          _simboloSVG,
+    degradeHTML:         _degradeHTML,
     imagemDataAtualizar: imagemDataAtualizar,
     imprimir:            imprimir,
     rodapeHTML:          rodapeHTML,

@@ -1800,32 +1800,39 @@ Fecha o plano em `docs/mapa-ucs/plano-medicao-comparacao.md`.
 - `pwa/sw.js`: brigadas 276→277, biomonitor 78→79, frota 115→116, agua 45→46,
   socio 2→3 (só `js/config.js` — o ícone novo — está nos shells).
 
-## Regra do sistema — barra de camadas do Mapa das UCs: faixa fixa no topo (25/10/2026)
-`pages/mapa.html`, `#mapa-layerbar`. Pedido do usuário: a barra flutuava (arrastável
-pela alça ⋮⋮, posição salva em `siguc_lb_pos` e em `preferencias_mapa.dados.lb_pos`)
-e, no tamanho normal, quebrava em 2–3 linhas. Agora é UMA faixa:
-- **Mora na `.mapa-coluna`** (coluna nova em volta do `#mapa`): tem a largura do mapa
-  e fica numa linha própria ACIMA dele, sem cobri-lo — nenhum controle do Leaflet
-  precisou descer. Sem arrasto: `siguc_lb_pos` é apagada no init e `lb_pos` não é
-  mais salvo nem aplicado.
-- **Uma linha, rola de lado** (`.mlb-tabs`, `flex:1 1 0; width:0`): setas ‹ › só do
-  lado que tem aba escondida, esmaecido (`mask-image`) na borda, roda do mouse rola
-  de lado, aba aberta/focada rola até ficar à vista (`_layerbarMostrarAba`).
-  ⚠️ **`width:0` não é enfeite**: sem ele a largura intrínseca das abas em `nowrap`
-  sobe pela cadeia de itens flex (`.main-content` tem `min-width:auto`) e a PÁGINA
-  inteira rolava de lado (1.971px em 1366px) — achado pelo teste.
-- **Menu da aba** (`#mlb-dropdown`) abre colado na aba e limitado à largura do mapa
-  (`_layerbarPosicionarDropdown`, refeito na rolagem e por `ResizeObserver`). Exceção:
-  com "Aparência" aberta (`.mlb-estreito`) vai para a borda esquerda, de onde
-  `apAoAlternar` enquadra a camada à direita do painel.
-- **Tela cheia usa a mesma faixa** em vidro; Exibição/Imprimir/Sair
-  (`.mapa-fs-controls`) moram DENTRO da `#mapa-layerbar`, na mesma linha à direita
-  (no celular continuam fixos embaixo). Clique neles fecha o menu da aba.
-- Abas com ícone `bico()` (sem emoji); ícones novos em `BICON_PATHS`:
-  `chevron-left`, `chevron-right`, `droplet`, `building`.
-- Guarda: `tests/mapa-barra-camadas.test.js` (10 — 1366/768/390 px × normal/tela cheia).
-- `pwa/sw.js`: brigadas 277→278, biomonitor 79→80, frota 116→117, agua 46→47,
-  socio 3→4 (só `js/config.js` — os ícones — está nos shells).
+## Regra do sistema — moldura WebGIS do Mapa das UCs (etapa 1, 20/12/2026)
+Substitui a "faixa de abas no topo" (25/10/2026). `js/mapa-webgis.js` (prefixo `wg`, `wgMontar(mapaL)` chamado em
+`iniciarMapa` logo depois de `mapaCatalogoRegistrar`) + `css/mapa-webgis.css`; peça trazida do DIMA
+(`js/mapa-moldura.js` de lá) com OUTRO nome, porque o SIGUC já tem `js/mapa-moldura.js` (moldura dos relatórios, `mold`).
+- **O mapa ocupa a área toda** abaixo da barra de cima (`.page-body` sem padding); por cima: **trilho** `.wg-trilho`
+  (`data-wg` = `catalogo | ativas | tema:alertas | tema:projetos | ferramentas`), **gaveta** `#wg-gaveta` (`wgAbrir(vista)`,
+  `wgAbrirTema(id)`), **busca + ações** no alto (`.wg-topo`: Imprimir, Tela cheia) e **barra de status** `#wg-status`
+  (graus, UTM SIRGAS 2000 por `medCoordenada`, escala 1:N que se digita, data da imagem copiada de `#cart-imgdata-ctrl`).
+  O antigo cabeçalho da página, o painel "Exibição" da direita, o botão "Filtros" do celular e o controle de tela
+  cheia do Leaflet saíram.
+- **Catálogo = os painéis de sempre na gaveta**: `#mapa-layerbar` com os 11 `.mlb-tab` (mesmos ids e `toggleLayerBar`)
+  agrupados por `.wg-cat-grupo` e o `#mlb-dropdown` ÚNICO logo abaixo. Abrir um tema esconde a lista
+  (`.mlb-com-painel`, `wgTemaMudou()` chamado por `toggleLayerBar`); o `.mlb-close` do cabeçalho vira "Catálogo"
+  (voltar). Clicar no mapa **não** fecha mais o tema (o ouvinte de "clique fora" saiu). Os blocos do antigo painel
+  Exibição (ocorrências, zonas de manejo, camadas enviadas) ficam no fim do Catálogo (`#wg-mais`, mesmos ids).
+  Tema novo = `.mlb-tab` no grupo certo + ramo em `_renderDropdown`, sem emoji no título (`hdr('…')`).
+- **Camadas ativas** = cartões do catálogo único: olho, opacidade (quando a definição tem `opacidade` — imagens e meio
+  físico), legenda (`CART.simboloSVG/degradeHTML`), enquadrar, configurar (`WG_TEMA`/`WG_BLOCO` → tema ou bloco),
+  subir/descer/arrastar pela alça. Ordem da pessoa em `siguc_mapa_ordem`, aplicada por `wgAplicarOrdem` (imagens: z do
+  tile; desenhos: z do painel do Leaflet; o painel comum por `bringToFront`). Vista aberta em `siguc_mapa_vista`.
+- **Busca** (`_wgIndice` com os GeoJSON de `data/`: UC, TI, município, assentamento; `wgLerCoordenada` graus/UTM 18S–19S;
+  código do CAR por `_fetchCARgeomsPorCodigos`). Normaliza por **NFKD** (o arquivo das UCs tem a ligadura "ﬂ").
+- **Andam com a gaveta** (variáveis `--wg-esq`/`--wg-status` no `.wg`): controles do Leaflet, `#tl-fab`, `#acre-editor`,
+  `#timeline-bar`, `#tl-painel`, `#auto-badge`, `.cmp-painel`. O quadro das UCs foi para o alto à direita (embaixo à
+  esquerda moram legenda, escala e norte). Painel novo dentro do `#mapa` = posicionar pelas mesmas variáveis.
+- **Celular (≤ 768 px)**: trilho embaixo, gaveta como folha de baixo (nasce fechada), status e ações escondidos
+  (Imprimir e Tela cheia ficam em Ferramentas).
+- A ferramenta segue **ilha clara** (`.mesa-claro` no `.wg`): a moldura já usa só tokens; o tema escuro dela chega quando
+  os painéis dos temas (cores fixas e ~280 emojis ainda) forem convertidos — aí basta tirar o `.mesa-claro`.
+- Ícones novos em `BICON_PATHS`: `eye-off`, `grip`, `chevron-up`, `scan`.
+- Guarda: `tests/mapa-webgis.test.js` (13 — 1366/768/390 px × normal/tela cheia, tema na gaveta, filtro do catálogo,
+  camadas ativas, busca, status, ferramentas, sem emoji). `tests/mapa-barra-camadas.test.js` saiu.
+- `pwa/sw.js`: brigadas 278→279, biomonitor 80→81, frota 120→121, agua 47→48, socio 4→5 (só `js/config.js`).
 
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,
