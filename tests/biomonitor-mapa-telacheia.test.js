@@ -144,3 +144,22 @@ test('painel do ninho continua por cima da tela cheia', async ({ page }) => {
   await expect(page.locator('#mapa-slide-panel')).not.toHaveClass(/aberto/)
   await expect(page.locator('.mapa-outer.tela-cheia')).toHaveCount(1)
 })
+
+// Etapa 6 do WebGIS: "Mapa em PDF" monta a folha cartográfica do enquadramento da tela (antes era
+// window.print() da página: o painel de praias sumia e o mapa saía sem legenda nem escala).
+test('mapa em PDF: folha com praias e ninhos na legenda, escala e localização', async ({ page }) => {
+  await abrirMapa(page)
+  await page.route('**/server.arcgisonline.com/**', r => r.abort())
+  await page.evaluate(() => { window.gerarProtocolo = async () => 'SIGUC-2026-BIO' })
+  await page.evaluate(() => window.mapaExportarPDF())
+  await expect(page.locator('#fol-ov .fol-papel svg.fol-svg')).toHaveCount(1, { timeout: 20_000 })
+  const t = await page.evaluate(() => [...document.querySelectorAll('#fol-ov .fol-svg text')].map(x => x.textContent).join(' '))
+  expect(t).toContain('Mapa do monitoramento de quelônios')
+  expect(t).toMatch(/Ninho — .+ \(1\)/)
+  expect(t).toContain('Praia — ninhos')
+  expect(t).toContain('Escala 1:')
+  expect(t).toContain('Localização')
+  expect(t).toContain('Biomonitoramento')
+  expect(t).toContain('Borda vermelha no ninho')
+  await expect(page.locator('#fol-ov [data-fol="pdf"]')).toBeEnabled()
+})

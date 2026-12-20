@@ -1304,6 +1304,9 @@ agregação do quadro em `js/car-uc-relatorio.js` (`carucSerieInscricoes`/`caruc
 - Sem mudança em `pwa/sw.js` (tela de mesa).
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
+> Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha
+> cartográfica (`js/mapa-folha.js`, ver "folha cartográfica única"); o que segue abaixo sobre `js/mapa-moldura.js` vale para os
+> mapas por titular do CAR na UC e para o relatório de desmatamento por zona de manejo.
 Os 4 relatórios que saem do Mapa das UCs e do CAR na UC seguem um padrão só:
 relatório do imóvel CAR (`js/relatorio-car.js`), impressão do mapa
 (`CART.imprimir`, `js/mapa-cartografia.js`), desmatamento por zona de manejo
@@ -1925,7 +1928,7 @@ leaflet-draw (unpkg) saíram do mapa.
   o erro desfaz o `set_config` feito dentro dele e o resto do teste passa a rodar como outra pessoa. `tests/mapa-projetos.test.js`
   (17, página real + banco falso; contrafactual conferido: sem a trava do desenho, com botões para leitor, com a visita marcada
   antes de ler as novidades e com o raio liberado para leitor, reprova).
-## Regra do sistema — folha cartográfica única (WebGIS etapa 5, 20/12/2026)
+## Regra do sistema — folha cartográfica única (WebGIS etapas 5 e 6, 20/12/2026)
 `js/mapa-folha.js` (prefixo `fol`) é a fonte ÚNICA de mapa impresso nas saídas novas (decisão D3 de
 `docs/mapa-ucs/plano-webgis.md`). Usada hoje por "Imprimir" do Mapa das UCs (`js/mapa-imprimir.js`, chamado por `CART.imprimir`)
 e pelo "Relatório (A4)" do projeto (`js/mapa-projeto-relatorio.js`). Os relatórios antigos (laudos CAR, CAR na UC, dossiê…)
@@ -1956,6 +1959,24 @@ passam para ela na etapa 6 — até lá seguem com `js/mapa-moldura.js`.
   dois temas, `css/mapa-folha.css`).
 - Guarda: `tests/mapa-folha.test.js` (7; `FOLHA_SAIDA=<pasta>` guarda os PDFs). Contrafactual conferido: legenda sem o filtro
   por cor, camada sem desenho na legenda e o negrito vazando reprovam.
+- **Etapa 6 — os relatórios antigos passaram para ela**, pelo **`folQuadro`** (só o mapa, de W×H mm, para dentro de relatório
+  HTML ou PDF: moldura dupla, grade, norte, escala gráfica e numérica, localização no canto; legenda e fontes geradas do
+  desenho) + `folDesenhos(gj, estilo)` + `folLegendaGrupos` + `folLegendaHTML`/`folLegendaPdf`. Quem usa:
+  laudos CAR/UC (`js/relatorio-car.js`, `_relDesenharQuadro`: localização = o Acre inteiro sem satélite, com municípios e o
+  imóvel marcado; detalhe com a UC quando há sobreposição e só as classes PRODES desenhadas; consolidado com uma cor e um nome
+  por imóvel; laudo de UC desenha os CARs sobrepostos), CAR na UC (`carucMapaGeral`: **mapa geral da UC sempre**, tela e PDF),
+  dossiê ao IMAC (dois quadros vetoriais), Água (página do mapa no PDF e slide no PPTX, `js/relatorio-mapas.js`
+  `aguaRelMapaQuadro`, só quando a página passa as coordenadas — mesa e público passam), RH (mapa das estações no relatório
+  diário, `rhRelMapaQuadro`) e Biomonitor ("Mapa em PDF" = `folAbrirPrevia` com praias e ninhos). Os mapas por titular do CAR
+  na UC seguem com `js/car-uc-mapa.js` (SVG próprio, numerado como a tabela).
+- Recorte que atravessa fusos UTM (mais de 4° de longitude, ex. o Acre inteiro) usa **grade em graus** — a UTM dava leste
+  negativo ("-0 E"). Referência diz qual grade.
+- `folDesenharNoPdf` chama o svg2pdf **pela função** (`svg2pdf.svg2pdf`), não `pdf.svg`: o jsPDF copia os plugins na criação, e
+  um documento criado antes de o svg2pdf carregar não tem o método. E troca o `width="180mm"` por número: com "mm" o svg2pdf
+  aumentava o desenho (o mapa saía da página).
+- PowerPoint não lê o SVG: `folQuadroParaPng` (imagem) + legenda em texto ao lado.
+- Página que usa quadro: `<script src="../js/vendor/proj4-2.11.0.min.js">` (grade UTM) e `../js/mapa-folha.js` antes de quem chama;
+  `css/mapa-folha.css` quando mostra quadro na tela.
 
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,

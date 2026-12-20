@@ -36,7 +36,11 @@
   produção, tela (sino no botão Projetos do trilho). Etapa 4 na `main` (20/12). **Etapa 5 entregue (20/12, branch)**: folha
   cartográfica única (`js/mapa-folha.js`, SVG em mm com os 16 elementos, legenda/fontes geradas do desenho, letra ≥ 6 pt) com PDF
   vetorial (svg2pdf.js em `js/vendor/`), "Imprimir" do mapa (`js/mapa-imprimir.js`, A4/A3, deitada/em pé) e "Relatório (A4)" do
-  projeto (`js/mapa-projeto-relatorio.js`); sem banco, sem `pwa/sw.js`. Próximo: etapa 6 (relatórios antigos para a folha). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
+  projeto (`js/mapa-projeto-relatorio.js`); sem banco, sem `pwa/sw.js`. Etapa 5 na `main` (20/12). **Etapa 6 entregue (20/12, branch,
+  4 commits)**: `folQuadro` (mapa dentro de relatório) e os relatórios antigos passados para ele — laudos CAR/UC (defeitos da seção
+  1.3 corrigidos), CAR na UC (mapa geral sempre, tela e PDF), dossiê ao IMAC (quadros vetoriais), Água (mapa no PDF e no PPTX),
+  RH (mapa das estações) e Biomonitor ("Mapa em PDF"). `pwa/sw.js` agua 49 → 50 (`js/agua-relatorio-pdf.js` está no app).
+  Próximo: etapa 7 (opcionais, a decidir). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
   está no repositório (outra sessão, sem push?).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,

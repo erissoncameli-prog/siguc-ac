@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/bio-mesa.css">
 <link rel="stylesheet" href="../css/relatorios-biomonitor.css">
+<link rel="stylesheet" href="../css/mapa-folha.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -21,6 +22,8 @@
 <script src="../js/relatorio-cabecalho-pdf.js"></script>
 <script src="../js/biomonitor-relatorio-ninho.js"></script>
 <script src="../js/chart-rosca-rotulos.js"></script>
+<script src="../js/vendor/proj4-2.11.0.min.js"></script>
+<script src="../js/mapa-folha.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
@@ -1991,7 +1994,7 @@
             <div class="mapa-panel-header">Exportar</div>
             <button class="btn btn-secondary" style="width:100%;margin-bottom:6px;font-size:12px" onclick="mapaExportarPDF()">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              Imprimir / PDF
+              Mapa em PDF (folha A4/A3)
             </button>
             <button class="btn btn-secondary" style="width:100%;font-size:12px" onclick="mapaExportarExcel()">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -2941,7 +2944,65 @@
   }
 
   // ── Exportar PDF (mapa) ────────────────────────────────────────
-  window.mapaExportarPDF = function() { window.print() }
+  // Imprimir o mapa (WebGIS, etapa 6): folha cartográfica (js/mapa-folha.js) do enquadramento da tela, com
+  // praias pela densidade de ninhos e ninhos pela espécie — legenda, escala, grade e localização. Antes era
+  // window.print() da página: a impressão escondia o painel de praias e o mapa saía sem legenda nem escala.
+  window.mapaExportarPDF = function() {
+    if (!_mapaLeafletInst || typeof folAbrirPrevia !== 'function') { window.print(); return }
+    const b = _mapaLeafletInst.getBounds()
+    const bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]
+    const cb = id => document.getElementById(id)?.checked
+    let timbre = null, protocolo = null
+    const preparar = (async () => {
+      timbre = await folPrepararTimbre('biomonitor')
+      try { protocolo = await gerarProtocolo() } catch (e) {}
+    })()
+    const extras = () => {
+      const g = []
+      if (cb('ml-poligonos')) {
+        const maxN = Math.max(..._mapaPraiaData.map(p => p.ninhos_total), 1)
+        const classes = [[0.75, '#ef4444', '#b91c1c', '75% ou mais do maior'], [0.40, '#C9A84C', '#92700a', '40% a 75%'], [0.10, '#52B788', '#2E7D5B', '10% a 40%'], [0, '#7ECEE8', '#1A6B8C', 'menos de 10%']]
+        classes.forEach(([min, fill, borda, rot], k) => {
+          const max = k ? classes[k - 1][0] : Infinity
+          const ps = _mapaPraiaData.filter(p => _mapaPraiasSel.has(p.id) && p.ninhos_total / maxN >= min && p.ninhos_total / maxN < max)
+          if (!ps.length) return
+          const des = ps.flatMap(p => p.area_geojson ? folDesenhos(p.area_geojson, { cor: borda, preenchimento: fill, opacidade: 0.38, espessura: 0.45 })
+            : (p.lat != null && p.lng != null ? folDesenhos({ type: 'Point', coordinates: [p.lng, p.lat] }, { preenchimento: fill, contorno: borda, raio: 1.6, espessura: 0.4 }) : []))
+          g.push({ rotulo: 'Praias', fonte: 'SEMA-AC (praias do monitoramento)', desenhos: des,
+            legenda: [{ simbolo: 'rect', cor: borda, opacidade: 0.5, label: `Praia — ninhos: ${rot} (máx. ${maxN})` }] })
+        })
+      }
+      if (cb('ml-ninhos')) {
+        const porEsp = {}
+        _mapaNinhoData.filter(n => n.lat && n.lng).forEach(n => { (porEsp[n.especie] = porEsp[n.especie] || []).push(n) })
+        Object.entries(porEsp).forEach(([esp, ns]) => {
+          const cor = ESP_MAPA_COR[esp] || '#9CA3AF'
+          const nome = typeof bioEspecieNome === 'function' ? bioEspecieNome(esp) : esp
+          g.push({ rotulo: 'Ninhos ' + nome, fonte: 'App Biomonitor (registros de campo)',
+            desenhos: ns.flatMap(n => folDesenhos({ type: 'Point', coordinates: [n.lng, n.lat] }, n.localizacao_estimada
+              ? { preenchimento: 'none', contorno: (n.alertas?.length ? '#DC2626' : cor), raio: 1.1, espessura: 0.5 }
+              : { preenchimento: cor, contorno: (n.alertas?.length ? '#DC2626' : '#FFFFFF'), raio: 1.1, espessura: 0.35 })),
+            legenda: [{ simbolo: 'circle', cor, label: `Ninho — ${nome} (${ns.length})` }] })
+        })
+        const est = _mapaNinhoData.filter(n => n.lat && n.lng && n.localizacao_estimada).length
+        if (est) g.push({ rotulo: 'Posição estimada', desenhos: [], legenda: [] , _nota: est })
+      }
+      return g
+    }
+    folAbrirPrevia({
+      titulo: 'Mapa do monitoramento de quelônios', valores: { fundo: 'esri' },
+      gerar: async o => {
+        await preparar
+        const ex = extras()
+        const est = ex.find(x => x._nota)?._nota
+        const obs = [o.observacao, est ? `${est} ninho(s) com posição ESTIMADA dentro da praia (lançados de planilha): marcador vazado; não usar em análise espacial.` : '', 'Borda vermelha no ninho = alerta ativo.'].filter(Boolean).join(' ')
+        const folha = await folMontar({ ...o, fundo: o.fundo === 'tela' ? 'esri' : o.fundo, bbox, lido: { grupos: [], imagens: [] }, extras: ex.filter(x => !x._nota),
+          observacao: obs, timbre, protocolo, modulo: 'Biomonitoramento', origem: 'Relatório do Biomonitor',
+          elaborador: (typeof appState !== 'undefined' && appState.usuario?.nome_completo) || null })
+        return { folha }
+      },
+    })
+  }
 
   // ── Exportar Excel/CSV do mapa ────────────────────────────────
   window.mapaExportarExcel = function() {

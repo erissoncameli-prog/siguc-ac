@@ -313,7 +313,21 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
   - A3 entrou como opção da mesma folha (a pergunta 4 ficou respondida assim).
   - Testes: `tests/mapa-folha.test.js` (7: elementos, letra, papel, conta da escala, legenda = desenho, fundo, PDF vetorial A4/A3,
     relatório do projeto).
-- **Próximo: etapa 6 (os relatórios que já existem — laudos CAR/UC, CAR na UC, dossiê, Biomonitor, Água, RH — passam para a folha)**.
+- **Etapa 6 — entregue (20/12/2026)**, em 4 lotes:
+  - Peça nova `folQuadro` (mapa para dentro de relatório) em `js/mapa-folha.js`.
+  - Laudos CAR/UC: os mapas Leaflet viraram quadros; corrigidos os defeitos da seção 1.3 (localização de zoom fixo, legenda com
+    classes que não existem, UC não desenhada, consolidado com uma cor na legenda, laudo de UC sem os CARs). Código da grade
+    Leaflet removido.
+  - CAR na UC: mapa geral da UC sempre (tela e PDF, pela prioridade); satélite parcial tira o fundo de todos os quadros; quadro do
+    Acre com a UC em traço e o limite do Acre na legenda. Dossiê ao IMAC: dois quadros vetoriais (imóvel e UC com a área marcada).
+  - Água: página do mapa no PDF e slide no PPTX (mesa e público). RH: mapa das estações no relatório diário.
+  - Biomonitor: "Mapa em PDF" pela folha (praias pela densidade, ninhos pela espécie, posição estimada vazada).
+  - Ficaram de fora: Boletim do Tempo (RH, imagens enviadas por quem monta), Painel de Fogo e Alertas/Ocorrências (sem
+    exportação), ficha do ninho, AAP de pesquisa e desmatamento por zona de manejo (relatórios sem mapa; entram quando forem
+    revistos).
+  - Testes: `tests/relatorios-mapa-padrao.test.js` (+2), `tests/car-uc-relatorio.test.js` (+1), `tests/car-uc-cancelamento.test.js`
+    (mapas no dossiê), `tests/agua-relatorios.test.js` (+1), `tests/rh-estacoes.test.js` (+1), `tests/biomonitor-mapa-telacheia.test.js` (+1).
+- **Próximo: etapa 7 (opcionais: analisar área, 3D, FlatGeobuf, projeto sem sinal no celular) — a decidir com o dono**.
 
 ## 6. Perguntas que estavam abertas (respondidas acima)
 

@@ -612,7 +612,7 @@ async function folMontar(opts) {
   }
   // 3. legenda
   const legenda = folLegendaDoDesenho(lido, imagensOk)
-  legenda.push(...folLegendaGrupos(opts.extras || []))
+  legenda.push(...folLegendaGrupos(opts.extras || [], v))
   {
     const w = colunas[0].w
     let y = _folPt(7) + 2, s = cab7('Legenda')
@@ -643,7 +643,7 @@ async function folMontar(opts) {
   const addFonte = (nome, fonte) => { if (!fonte) return; const t = `${nome}: ${fonte}`; if (!fontes.includes(t)) fontes.push(t) }
   lido.grupos.forEach(g => addFonte(g.def.nome, g.def.fonte))
   imagensOk.forEach(d => addFonte(d.nome, d.fonte))
-  ;(opts.extras || []).forEach(e => { if (e.desenhos?.length || e.legenda?.length) addFonte(e.rotulo, e.fonte) })
+  ;(opts.extras || []).forEach(e => { if ((e.desenhos || []).some(d => _folDesenhoNoQuadro(v, d))) addFonte(e.rotulo, e.fonte) })
   if (imagensOk.length && opts.rotuloImagem) fontes.push(`Imagem exibida: ${opts.rotuloImagem}`)
   if (fundoNome) fontes.push(`Fundo: ${fundoNome} — data da imagem variável por local${opts.fundoNota ? ' (' + opts.fundoNota + ')' : ''}`)
   else fontes.push('Sem imagem de fundo.')
