@@ -23,6 +23,11 @@
 - **Limites do ambiente de nuvem vistos nesta entrega** (não são defeito do sistema): `unpkg.com` e `cdn.jsdelivr.net`
   bloqueados — os testes que pedem o Leaflet ou o supabase-js da internet (mapas da Água, `pesquisa-flow`) falham ali;
   conferir essas telas por foto (`scripts/visual/foto.js` serve o Leaflet da cópia local).
+- **Achado na publicação (20/12), sem correção ainda**: `.github/workflows/apk-auto-trigger.yml` compara só o ÚLTIMO
+  commit do push (`HEAD~1` × `HEAD`, `fetch-depth: 2`). Push com vários commits em que o contador de `pwa/sw.js` subiu num
+  commit anterior NÃO dispara o APK ("Nenhum contador de VERSOES subiu"). Foi o caso desta entrega (frota 117 → 119): o
+  APK do Frota foi disparado à mão (`frota-apk.yml`, 20/12). Correção sugerida: comparar com `github.event.before` e
+  buscar o histórico todo — decidir com o usuário antes de mexer no fluxo.
 - **Para decidir depois, fora do visual**: em Gestão de Pesquisa a senha do despacho é conferida no navegador
   (`signInWithPassword` em `_confirmarDespacho`), não no servidor.
 - **Pendências e próximos passos por módulo**: seção "Próxima tarefa" no fim do `CLAUDE.md`
