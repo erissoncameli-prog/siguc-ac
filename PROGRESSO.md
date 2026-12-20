@@ -17,7 +17,11 @@
 - **Mapa das UCs como WebGIS + padrão cartográfico dos relatórios (20/12, só plano, nada implementado)**: plano em
   `docs/mapa-ucs/plano-webgis.md` (levantamento do mapa, das peças do WebGIS do DIMA e dos 12 relatórios com mapa;
   decisões D1–D5; etapas 0–7; 6 perguntas ao dono). Proposta visual no canvas privado "Mapa das UCs — WebGIS (proposta)"
-  (claude.ai). Esperando o dono responder as perguntas e escolher por onde começar.
+  (claude.ai). Dono decidiu (20/12): projeto visível para o setor, aviso só no sino, começar pela tela do mapa.
+  **Etapa 0 entregue (20/12, branch)**: catálogo único de camadas (`js/mapa-catalogo*.js`) com a legenda lida dele,
+  ocorrência só com localização real, migration 372 (`listar_projetos_mapa` versionada, aplicada em produção).
+  Próximo: etapa 1 (moldura WebGIS). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
+  está no repositório (outra sessão, sem push?).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
   `pw.config.js` — o `README.md` de lá tem o passo a passo). Trabalhar em lotes de 2 a 5 telas, um commit por lote, sempre

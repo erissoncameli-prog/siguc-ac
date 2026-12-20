@@ -107,7 +107,8 @@ test('pages/mapa.html ligado ao módulo', () => {
   expect(html).toContain("sec('pa', 'Projetos de Assentamento'");
   expect(html).toContain('paSecaoHTML()');
   expect(html).toContain('id="pa-count-badge"');
-  expect(html).toContain('paItemLegenda()');          // legenda da tela e da impressão
+  // legenda da tela e da impressão: sai do catálogo único de camadas
+  expect(fs.readFileSync(path.join(RAIZ, 'js/mapa-catalogo-camadas.js'), 'utf8')).toContain('paItemLegenda()');
   expect(html).toContain('paPrefsCapturar()');        // preferências na nuvem
   expect(html).toContain('paPrefsAplicar(dados.pa)');
   expect(html).toContain('paAtualizarPainel()');      // sincroniza ao abrir a guia

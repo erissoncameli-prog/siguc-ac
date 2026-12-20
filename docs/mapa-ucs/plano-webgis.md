@@ -239,7 +239,27 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
 
 ---
 
-## 4. Perguntas para o dono
+## 4. Decisões do dono (20/12/2026)
+
+- **Visibilidade**: projeto novo nasce visível para o **setor** (lotação de quem cria, regra do organograma).
+- **Avisos**: **só no sino** (sem e-mail).
+- **Ordem**: começar pela **tela do mapa** (etapas 0–2).
+- Sem resposta, seguem o padrão proposto: projeto sem sinal no celular fica para a etapa 7; A3 só se pedirem na etapa
+  5; a lista global `car_marcados` é revista na etapa 3 (marcar = guardar no projeto).
+
+## 5. Andamento
+
+- **Etapa 0 — entregue (20/12/2026)**:
+  - `js/mapa-catalogo.js` (catálogo único, vindo do DIMA, grupos do SIGUC) e `js/mapa-catalogo-camadas.js` (os temas
+    registrados na mesma ordem da legenda antiga).
+  - `_atualizarLegendaMapa` só lê `MapaCatalogo.legenda()`.
+  - Ocorrência desenhada pela `localizacao` real; sem ponto, fica fora do mapa e o painel conta quantas. O banco não
+    tinha nenhuma ocorrência em 20/12, então nada some da tela de ninguém.
+  - Migration 372 versiona `listar_projetos_mapa()` (estava só no banco).
+  - Teste `tests/mapa-catalogo.test.js`. CSP e bibliotecas novas ficam para as etapas 1 e 2, quando forem usadas.
+- **Próximo: etapa 1 (moldura)**.
+
+## 6. Perguntas que estavam abertas (respondidas acima)
 
 1. **Visibilidade padrão** de um projeto novo: só quem criou, ou o setor inteiro?
 2. **Avisos por e-mail** ou só no sino?

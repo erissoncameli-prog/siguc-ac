@@ -57,6 +57,8 @@
 <script src="../js/mapa-camadas-config.js"></script>
 <script src="../js/mapa-meio-fisico.js"></script>
 <script src="../js/mapa-zee.js"></script>
+<script src="../js/mapa-catalogo.js"></script>
+<script src="../js/mapa-catalogo-camadas.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
 </head>
@@ -1222,6 +1224,8 @@ function iniciarMapa(){
   _iniciarDragTimeline();
   // Elementos cartográficos obrigatórios
   CART.init(mapaL);
+  // Catálogo único de camadas (js/mapa-catalogo*.js): a legenda sai dele.
+  mapaCatalogoRegistrar(mapaL);
   // Pré-renderizar painel de Áreas Territoriais (UC+TI) no DOM (sem abrir
   // visualmente) — garante que os controles de UC existam p/ toggleUC.
   document.getElementById('mlb-dropdown').innerHTML = _renderDropdown('areas');
@@ -2331,125 +2335,9 @@ async function salvarNovaCamada(){
 function _atualizarLegendaMapa(){
   areasAtualizarCabecalhos();
   if(typeof CART === 'undefined') return;
-  const itens = [];
-
-  // Unidades de Conservação — usa apenas as features realmente visíveis (esfera + checkboxes)
-  if(_ucAtivo && _ucGeojson){
-    const feats = _ucsFeaturesVisiveis();
-    const nomesAtivos = new Set(Array.from(document.querySelectorAll('[data-uc-nome]:checked')).map(e=>e.dataset.ucNome));
-    const filtradas = nomesAtivos.size ? feats.filter(f => nomesAtivos.has(f.properties.nome)) : feats;
-    const porTipo = uctItensLegenda(filtradas, _ucOpacity);
-    const temPI = !porTipo && filtradas.some(f => _ucGrupoId(f.properties?.grupo) === 'pi');
-    const temUS = !porTipo && filtradas.some(f => _ucGrupoId(f.properties?.grupo) === 'us');
-    if(porTipo) itens.push(...porTipo);
-    if(temPI) itens.push({ simbolo:'rect', cor:'#dc2626', opacidade:_ucOpacity, label:'UC — Proteção Integral' });
-    if(temUS) itens.push({ simbolo:'rect', cor:'#2563eb', opacidade:_ucOpacity, label:'UC — Uso Sustentável' });
-  }
-
-  // Terras Indígenas — usa _tiLayer para garantir que o GeoJSON já foi renderizado
-  if(_tiAtivo && _tiLayer){ const _tcl=document.getElementById('ti-cor-linha')?.value||'#d97706'; const _tcf=document.getElementById('ti-cor-fill')?.value||'#f59e0b'; itens.push({ simbolo:'rect', cor:_tcf, opacidade:(_tiOpacity||0.4), cor_borda:_tcl, label:'Terras Indígenas' }); }
-
-  // Projetos de Assentamento (INCRA) — js/mapa-assentamentos.js
-  const _paLeg = typeof paItemLegenda==='function' ? paItemLegenda() : null; if(_paLeg) itens.push(_paLeg);
-
-  // Municípios
-  if(_munAtivo){ const _mcl=document.getElementById('mun-cor-linha')?.value||'#6366f1'; itens.push({ simbolo:'rect', cor:_mcl, opacidade:0, somente_borda:true, label:'Municípios' }); }
-
-  // Delimitação do Acre
-  if(_acreAtivo) itens.push({ simbolo:'line', cor:_acreEstilo.cor, dash:_acreEstilo.dashArray!=='none', label:'Limite Estadual — Acre' });
-
-  // Ocorrências — só aparece na legenda se houver registros visíveis para a severidade
-  if(_todasOcorrencias && _todasOcorrencias.length){
-    const sevAtivas  = new Set(Array.from(document.querySelectorAll('[data-oc-sev]:checked')).map(e=>e.dataset.ocSev));
-    const tiposAtivos = new Set(Array.from(document.querySelectorAll('[data-oc-tipo]:checked')).map(e=>e.dataset.ocTipo));
-    ['critica','alta','media','baixa'].forEach(s => {
-      if(!sevAtivas.has(s)) return;
-      const temVisivel = _todasOcorrencias.some(o => o.severidade === s && tiposAtivos.has(o.tipo));
-      if(!temVisivel) return;
-      const cor = OC_CORES[s];
-      itens.push({ simbolo:'circle', cor, label:'Ocorrência — '+s.charAt(0).toUpperCase()+s.slice(1) });
-    });
-  }
-
-  // Zonas de Manejo — um item por tipo de zona marcado que tenha feições visíveis
-  if(_zonasAtivo){
-    const tiposAtivos = new Set(Array.from(document.querySelectorAll('[data-zona-tipo]:checked')).map(e=>e.dataset.zonaTipo));
-    const todasFeatures = _zonasTodasFeatures();
-    const featsVisiveis = todasFeatures.filter(f => {
-      const p = f.properties;
-      if(_zonasFiltroUC !== 'todas' && p.uc_nome !== _zonasFiltroUC) return false;
-      return tiposAtivos.has(p.zona_codigo);
-    });
-    [...new Set(todasFeatures.map(f=>f.properties.zona_codigo).filter(Boolean))].forEach(cod => {
-      if(!tiposAtivos.has(cod)) return;
-      const featsDoCod = featsVisiveis.filter(f => f.properties.zona_codigo === cod);
-      if(!featsDoCod.length) return;
-      const meta = _zonaMeta(cod, featsDoCod[0]?.properties._corCamada);
-      itens.push({ simbolo:'rect', cor:meta.cor, opacidade:_zonasOpacity, dash:true, label:'Zona — '+meta.nome });
-    });
-  }
-
-  // Alertas Ambientais
-  if(_alertasAtivo && _alertasLayer) itens.push({ simbolo:'circle', cor:'#dc2626', label:'DETER — Desmatamento' });
-
-  // Brigadas de Campo
-  if(_brigadasAtivo && _brigadasMapa.length) {
-    if(_brigModoExib === 'pontos' || _brigModoExib === 'ambos') {
-      [['prevencao','#12A66A','Brigadas — Prevenção'],['combate','#EF5B3C','Brigadas — Combate'],['monitoramento','#3B82C4','Brigadas — Monitoramento']].forEach(([nat,cor,label]) => {
-        if(_brigadasMapa.some(r => r.natureza === nat) &&
-           document.querySelector(`[data-brig-nat="${nat}"]`)?.checked) {
-          itens.push({ simbolo:'circle', cor, label });
-        }
-      });
-    }
-    if(_brigModoExib === 'mancha' || _brigModoExib === 'ambos') {
-      const _pesoLab = { densidade:'densidade', esforco:'esforço', natureza:'natureza' }[_brigPesoCalor] || _brigPesoCalor;
-      itens.push({ simbolo:'rect', cor:'#EF8E3C', opacidade:0.7, label:'Mancha de calor — ações ('+_pesoLab+')' });
-    }
-  }
-
-  // Área evitada (incêndio/queimada evitada)
-  if(_aieMapaAtivo && _aieMapaLayer) {
-    itens.push({ simbolo:'rect', cor:'#7C3AED', opacidade:0.35, label:'Área evitada (queimada)' });
-  }
-
-  // Focos de Calor em Tempo Real
-  if(_focosNrtAtivo && _focosNrtLayer) {
-    [['FIRMS','#7c3aed','Focos — FIRMS/NASA'],['BDQUEIMADAS','#ea580c','Focos — BDQueimadas/INPE']].forEach(([f,cor,label]) => {
-      if(document.querySelector(`[data-foco-fonte="${f}"]`)?.checked &&
-         _focosNrtMapa.some(x => x.fonte === f)) {
-        itens.push({ simbolo:'circle', cor, label });
-      }
-    });
-  }
-
-  // Projetos de Análise
-  if(_projetosLayer && _projetosLayer.getLayers?.().length)
-    itens.push({ simbolo:'rect', cor:'#2563eb', opacidade:0.18, dash:true, label:'Projetos de Análise' });
-
-  // CAR
-  if(_carLayer) itens.push({ simbolo:'rect', cor:'#d97706', opacidade:0.15, label:'CAR — Imóveis Rurais' });
-
-  // Recursos Hídricos — Estações
-  if(_hidroLayer) itens.push({ simbolo:'circle', cor:'#0891b2', label:'Estações hidrometeorológicas' });
-
-  // Cobertura Vegetal
-  if(VEG_LAYERS.mapbiomas?.layer)  itens.push({ simbolo:'rect', cor:'#16a34a', opacidade:0.7, label:'MapBiomas Coleção 11 (2025)' });
-  if(VEG_LAYERS.prodes?.layer)     itens.push({ simbolo:'rect', cor:'#dc2626', opacidade:0.7, label:'PRODES — Desmatamento' });
-  if(VEG_LAYERS.prodes_hist?.layer)itens.push({ simbolo:'rect', cor:'#b45309', opacidade:0.7, label:'PRODES — Acumulado' });
-  if(VEG_LAYERS.hidrografia?.layer)itens.push({ simbolo:'rect', cor:'#2563eb', opacidade:0.7, label:'Hidrografia — IBGE (rios/água)' });
-  if(VEG_LAYERS.gibs?.layer){ const gibsSel = document.getElementById('gibs-camada'); const gibsLabel = gibsSel ? GIBS_CAMADAS.find(c=>c.id===gibsSel.value)?.label : null; itens.push({ simbolo:'rect', cor:'#6366f1', opacidade:0.7, label: gibsLabel ? 'GIBS — '+gibsLabel : 'GIBS — NASA Earthdata' }); }
-  if(VEG_LAYERS.planet?.layer){ const pm = _planetMosaicos?.mosaicos?.find(m=>m.name===_planetMosaicoSel); itens.push({ simbolo:'rect', cor:'#2563eb', opacidade:0.7, label: 'Planet/NICFI — ' + (pm ? pm.label : 'mosaico') }); }
-  if(VEG_LAYERS.sentinel?.layer) itens.push({ simbolo:'rect', cor:'#059669', opacidade:0.7, label: 'Sentinel-2 — ' + _fmtDataBR(_sentinelDataSel) });
-
-  // Camadas personalizadas
-  if(typeof mfItensLegenda === 'function') itens.push(...mfItensLegenda());
-  if(typeof zeeItensLegenda === 'function') itens.push(...zeeItensLegenda());
-  camadas.filter(c=>c.visivel).forEach(c => {
-    const porClasse = typeof ccfItensLegenda === 'function' ? ccfItensLegenda(c, 0.5) : null;
-    if(porClasse) itens.push(...porClasse);
-    else itens.push({ simbolo:'rect', cor:c.cor, opacidade:0.4, dash:true, label:c.nome });
-  });
+  // A legenda é a do catálogo único (js/mapa-catalogo-camadas.js): cada camada
+  // ligada entrega os seus itens, na ordem de registro. Camada nova = registrar lá.
+  const itens = typeof MapaCatalogo !== 'undefined' ? MapaCatalogo.legenda() : [];
 
   CART.legendaAtualizar(itens);
 
@@ -2477,24 +2365,33 @@ function _atualizarLegendaMapa(){
 let _todasOcorrencias = [];
 async function carregarOcorrencias(){
   const { data } = await db.from('ocorrencias')
-    .select('id,titulo,tipo,severidade,status,data_ocorrencia,area_afetada_ha,descricao,uc_id,unidades_conservacao(nome,codigo)')
+    .select('id,titulo,tipo,severidade,status,data_ocorrencia,area_afetada_ha,descricao,uc_id,localizacao,unidades_conservacao(nome,codigo)')
     .neq('status','arquivada');
-  _todasOcorrencias = data||[];
+  _todasOcorrencias = (data||[]).map(o => ({ ...o, _latlng: geoLatLngDeGeom(o.localizacao) }));
   renderOcorrencias();
   const el = document.getElementById('oc-count-lbl');
-  if(el) el.textContent = _todasOcorrencias.length + ' registro(s)';
+  if(el){
+    const semPonto = _todasOcorrencias.filter(o => !o._latlng).length;
+    el.textContent = _todasOcorrencias.length + ' registro(s)' + (semPonto ? ` · ${semPonto} sem localização (fora do mapa)` : '');
+  }
+}
+
+// Ocorrências que estão no mapa agora: filtro de severidade e tipo E com
+// localização registrada. Sem ponto, a ocorrência não é desenhada (antes ia para
+// uma posição sorteada perto do centro do Acre, que parecia um lugar de verdade);
+// o painel conta quantas ficaram de fora. Legenda e desenho usam esta função.
+function _ocorrenciasVisiveis(){
+  const sevAtivas  = new Set(Array.from(document.querySelectorAll('[data-oc-sev]:checked')).map(e=>e.dataset.ocSev));
+  const tiposAtivos = new Set(Array.from(document.querySelectorAll('[data-oc-tipo]:checked')).map(e=>e.dataset.ocTipo));
+  return (_todasOcorrencias||[]).filter(o => o._latlng && sevAtivas.has(o.severidade) && tiposAtivos.has(o.tipo));
 }
 
 function renderOcorrencias(){
   if(!clusters||!mapaL) return;
   clusters.clearLayers();
-  const sevAtivas  = new Set(Array.from(document.querySelectorAll('[data-oc-sev]:checked')).map(e=>e.dataset.ocSev));
-  const tiposAtivos = new Set(Array.from(document.querySelectorAll('[data-oc-tipo]:checked')).map(e=>e.dataset.ocTipo));
-  _todasOcorrencias
-    .filter(o => sevAtivas.has(o.severidade) && tiposAtivos.has(o.tipo))
+  _ocorrenciasVisiveis()
     .forEach(o => {
-      // Sem coordenada: usa centroide aproximado da UC com jitter
-      const lat = -9.5 + (Math.random()-.5)*5, lng = -70+(Math.random()-.5)*8;
+      const [lat, lng] = o._latlng;
       const cor = OC_CORES[o.severidade]||'#6b7280';
       const icone = OC_ICONES[o.tipo]||'⚠';
       const marker = L.marker([lat,lng], { icon: L.divIcon({

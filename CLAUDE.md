@@ -707,6 +707,21 @@ mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do ma
   O deploy automático (`.github/workflows/deploy.yml`) falhava desde 27/10 (a CLI pede confirmação): agora com `--yes`.
   As 46 ASV não têm polígono (só ponto): `fn_apix_asv` busca pelo ponto e pelo código do CAR (369b).
 
+## Regra do sistema — catálogo único de camadas do Mapa das UCs (WebGIS, etapa 0, 20/12/2026)
+Plano em `docs/mapa-ucs/plano-webgis.md` (etapas 0–7; decisões do dono: projeto visível para o setor, aviso só no sino,
+começar pela tela). `js/mapa-catalogo.js` (`MapaCatalogo`: `lista`, `ligar`, `ligada`, `opacidade`, `legenda`,
+`feicoes`, `enquadrar`, evento `mapa:catalogo`; peça trazida do DIMA) + `js/mapa-catalogo-camadas.js`
+(`mapaCatalogoRegistrar(mapaL)`, chamado em `iniciarMapa` logo depois de `CART.init`).
+- **A legenda da tela e da impressão sai SÓ do catálogo** (`_atualizarLegendaMapa` → `MapaCatalogo.legenda()`), na
+  ordem de registro. **Camada nova no mapa = registrar no catálogo**; sem isso fica fora da legenda (e, nas próximas
+  etapas, das camadas ativas, da busca e do projeto salvo).
+- O catálogo não guarda estado: cada definição lê as variáveis do tema e chama a função do próprio painel.
+  `ligada()` é também a condição de entrar na legenda.
+- Ocorrência é desenhada pela coluna `localizacao` (PostGIS) — sem ponto, NÃO entra no mapa (antes ia para uma posição
+  sorteada). `_ocorrenciasVisiveis()` é a definição única do que está no mapa (desenho e legenda).
+- `listar_projetos_mapa()` versionada na migration 372 (estava só no banco, da `019_projetos_geojson_rpc`).
+- Guarda: `tests/mapa-catalogo.test.js` (4).
+
 ## Regra do sistema — linha do tempo do mapa lê o banco, nunca constante
 Migrations 340/340b/340c. O slider do modo "Anos" (`pages/mapa.html`)
 vai até o ano corrente, mas os totais eram constantes no código
