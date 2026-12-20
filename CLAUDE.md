@@ -1247,6 +1247,10 @@ opcionais. Sem mapa (pedido do usuário). Exporta PDF (timbre), Excel
   milissegundo e 27.484 (43% do Acre) depois disso — CAR cancelado em 2017 passou a mostrar 2026. A tela diz sempre
   "Cancelado · última atualização no SICAR em …", nunca "Cancelado em". A data de cancelamento confiável passa a ser
   a OBSERVADA pela foto diária do SICAR (`docs/car/plano-alerta-car-novo.md`, Fase 1), só para as UCs estaduais.
+- ⚠️ **O SICAR não responde a servidor fora do Brasil** (20/12/2026): o proxy `/api/car-proxy` na região padrão da Vercel
+  (`iad1`, EUA) devolvia 502 "fetch failed" — a camada do CAR no Mapa e o relatório "CAR na UC" estavam sem dados — e o runner
+  do GitHub também não conecta. O banco (`sa-east-1`) alcança. Por isso o `vercel.json` fixa **`"regions": ["gru1"]`** (São
+  Paulo) para as funções da Vercel. Nunca tirar; função nova que fale com o SICAR roda no Brasil.
 - **Leitura do WFS do SICAR (conferida em 20/12/2026)**: paginação sem `sortBy` é estável (ordem do identificador
   interno; 7.425/7.425 distintos); a contagem certa é `totalFeatures` do JSON — `resultType=hits` (XML) para em
   10.000; página de 1.000 com polígono ≈ 740 KB. No `CQL_FILTER` o `BBOX(geo_area_imovel, …)` é **lat, lon**
