@@ -102,7 +102,7 @@ function wdMontar(mapa) {
 function _wdAtivo() {
   if (!_wdComputador()) return false
   if (typeof medFerramentaAtiva === 'function' && medFerramentaAtiva()) return false
-  if (typeof _drawControl !== 'undefined' && _drawControl && _drawControl.enabled && _drawControl.enabled()) return false
+  if (typeof pjDesenhando === 'function' && pjDesenhando()) return false
   if (_wd.retangulo) return false
   return true
 }
@@ -248,6 +248,7 @@ function _wdRender() {
       ac.innerHTML = `<button type="button" data-wd="enquadrar">${_wdIc('scan')}Enquadrar</button>`
         + (temTabela ? `<button type="button" data-wd="tabela">${_wdIc('table')}Ver na tabela</button>` : '')
         + (poligono ? `<button type="button" data-wd="dentro">${_wdIc('box-select')}O que está dentro</button>` : '')
+        + (typeof pjGuardarFeicao === 'function' && !it.folha.feature?.properties?._item_id ? `<button type="button" data-wd="projeto">${_wdIc('bookmark')}Guardar no projeto</button>` : '')
       d.appendChild(ac)
     }
     corpo.appendChild(d)
@@ -271,6 +272,7 @@ function _wdAcao(e) {
   if (a === 'enquadrar') _wdEnquadrar([it.folha])
   else if (a === 'tabela') wdTabelaAbrir(it.defId, { folha: it.folha })
   else if (a === 'dentro') _wdEscolherAlvo(b, it)
+  else if (a === 'projeto') pjGuardarFeicao(it)
   else if (a === 'alvo') wdTabelaAbrir(b.dataset.alvo, { area: it.folha.feature, areaNome: it.nome || it.camada })
 }
 

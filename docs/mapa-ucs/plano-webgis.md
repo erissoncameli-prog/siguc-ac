@@ -277,7 +277,18 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
   - Ações "Guardar no projeto", "Criar tarefa" e "Relatório do imóvel" do "Neste ponto" ficam para a etapa 3 (dependem do
     projeto novo).
   - Testes: `tests/mapa-dados.test.js` (9).
-- **Próximo: etapa 3 (projetos)**.
+- **Etapa 3 — entregue (20/12/2026)**:
+  - Banco: migrations 373 (estrutura, RLS por `projeto_pode`, RPCs), 373b (setor dos projetos antigos, área antiga como
+    1º item, ROPA TRAT-023) e 373c ("setor" = a linha do setor: a unidade, acima e abaixo). 27 testes de acesso em produção
+    (transação desfeita): `supabase/tests/mapa/10_projetos.sql`.
+  - Tela: `js/mapa-projetos.js` — lista Meus/Comigo/Do setor com procura; detalhe com itens (desenhar área/linha/ponto,
+    mudar desenho, nome/cor, tirar), vista (guardar/abrir), pessoas (editor/leitor), seguir, diário e histórico;
+    "Guardar no projeto" no "Neste ponto"; Geoman 2.20.9 em `js/vendor/`; leaflet-draw saiu do mapa.
+  - `car_marcados` continua lista única (RLS aberta a quem está logado): virar "guardar no projeto" fica para quando o dono
+    decidir apagar a lista antiga — hoje há 1 imóvel marcado.
+  - "Criar tarefa" e "Relatório do imóvel" no "Neste ponto" ficam para a etapa 4 (tarefas ligadas ao projeto).
+  - Testes: `tests/mapa-projetos.test.js` (10).
+- **Próximo: etapa 4 (acompanhamento: o que mudou desde, avisos no sino a quem segue, tarefas ligadas, Painel do Gestor)**.
 
 ## 6. Perguntas que estavam abertas (respondidas acima)
 

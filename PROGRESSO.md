@@ -27,7 +27,11 @@
   apps gerados à mão e o disparo automático corrigido para comparar com o estado antes do push). **Etapa 2 entregue (20/12,
   branch)**: "Neste ponto", tabela de atributos (Tabulator em `js/vendor/`), exportar CSV/GeoJSON/KML, link da vista,
   vistas salvas, "como deixei" e espelho das chaves na conta (`js/mapa-dados.js`, `js/mapa-vista.js`; regra no `CLAUDE.md`).
-  Próximo: etapa 3 (projetos: migrations, Geoman, guardar do "Neste ponto"). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
+  Etapa 2 na `main` (20/12). **Etapa 3 entregue (20/12, branch `claude/vigilant-hamilton-z3560h`)**: projetos de
+  acompanhamento — migrations 373/373b/373c APLICADAS em produção (itens, pessoas, seguidores, diário, histórico, RLS por
+  `projeto_pode`, "setor" = linha do setor; ROPA TRAT-023), 27 testes de acesso em produção com transação desfeita, tela
+  `js/mapa-projetos.js` (Geoman em `js/vendor/`, "Guardar no projeto" no "Neste ponto"), regra no `CLAUDE.md`. Próximo:
+  etapa 4 (o que mudou desde, avisos no sino, tarefas ligadas). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
   está no repositório (outra sessão, sem push?).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,

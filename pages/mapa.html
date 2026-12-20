@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-minimap@3.6.1/dist/Control.MiniMap.min.css"/>
 <link rel="stylesheet" href="../css/mapa.css">
 <link rel="stylesheet" href="../css/mapa-webgis.css">
+<link rel="stylesheet" href="../css/mapa-projetos.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -29,8 +30,6 @@
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/leaflet-minimap@3.6.1/dist/Control.MiniMap.min.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"/>
-<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <!-- Turf.js (bundle UMD completo) servido localmente. O CDN chegou a
      entregar bundle parcial/ausente (turf.bbox/booleanIntersects
      indefinidos), quebrando o filtro de CAR por UC, o diagnóstico e o
@@ -63,6 +62,7 @@
 <script src="../js/mapa-webgis.js"></script>
 <script src="../js/mapa-dados.js"></script>
 <script src="../js/mapa-vista.js"></script>
+<script src="../js/mapa-projetos.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
 </head>
@@ -325,88 +325,6 @@
   </div>
 </div>
 
-<!-- Modal Projeto de Análise -->
-<div class="proj-overlay" id="proj-overlay" style="display:none" onclick="if(event.target===this)fecharModalProjeto()">
-  <div class="proj-modal">
-    <div class="proj-modal-header">
-      <span style="font-size:18px">📐</span>
-      <div class="proj-modal-titulo" id="proj-modal-titulo">Novo Projeto de Análise</div>
-      <button onclick="fecharModalProjeto()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:13px">✕</button>
-    </div>
-    <div class="proj-modal-body">
-
-      <!-- Card do alerta vinculado -->
-      <div class="proj-alerta-card" id="proj-alerta-card" style="display:none">
-        <div style="font-weight:700;margin-bottom:3px" id="proj-alerta-label"></div>
-        <div style="color:#374151" id="proj-alerta-detalhe"></div>
-      </div>
-
-      <!-- Título -->
-      <div class="proj-field">
-        <label class="proj-label">Título do Projeto</label>
-        <input class="proj-input" id="proj-titulo" type="text" placeholder="Ex: Verificação foco FIRMS — Reserva Chico Mendes">
-      </div>
-
-      <!-- Tipo + Status -->
-      <div style="display:flex;gap:10px">
-        <div class="proj-field" style="flex:1">
-          <label class="proj-label">Tipo</label>
-          <select class="proj-input" id="proj-tipo">
-            <option value="verificacao_campo">🥾 Verificação de Campo</option>
-            <option value="sobrevoo">✈ Sobrevoo</option>
-            <option value="analise_imagem">🛰 Análise de Imagem</option>
-            <option value="fiscalizacao">⚖ Fiscalização</option>
-            <option value="outro">📋 Outro</option>
-          </select>
-        </div>
-        <div class="proj-field" style="flex:1">
-          <label class="proj-label">Status</label>
-          <select class="proj-input" id="proj-status">
-            <option value="rascunho">📝 Rascunho</option>
-            <option value="em_analise">🔍 Em Análise</option>
-            <option value="concluido">✅ Concluído</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- UC -->
-      <div class="proj-field">
-        <label class="proj-label">Unidade de Conservação</label>
-        <input class="proj-input" id="proj-uc-nome" type="text" placeholder="Nome da UC (opcional)">
-        <input type="hidden" id="proj-uc-id">
-        <input type="hidden" id="proj-alerta-id">
-      </div>
-
-      <!-- Delimitação no mapa -->
-      <div class="proj-field">
-        <label class="proj-label">Área Delimitada no Mapa</label>
-        <div class="proj-draw-area" id="proj-draw-area" onclick="iniciarDesenho()">
-          <div id="proj-draw-instrucao">
-            <div style="font-size:22px;margin-bottom:4px">✏️</div>
-            <div style="font-size:12px;font-weight:600;color:#475569">Clique para delimitar a área no mapa</div>
-            <div style="font-size:11px;color:#94a3b8;margin-top:2px">Desenhe um polígono clicando nos vértices. Duplo-clique para fechar.</div>
-          </div>
-          <div id="proj-draw-resultado" style="display:none">
-            <div style="font-size:11px;color:#166534;font-weight:600">✅ Área delimitada</div>
-            <div class="proj-area-val" id="proj-area-val">— ha</div>
-            <button onclick="event.stopPropagation();redesenhar()" style="margin-top:6px;font-size:10px;background:none;border:1px solid #2D6A4F;color:#2D6A4F;border-radius:5px;padding:2px 8px;cursor:pointer">↺ Redesenhar</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Observações -->
-      <div class="proj-field">
-        <label class="proj-label">Observações</label>
-        <textarea class="proj-input" id="proj-obs" rows="3" placeholder="Descreva as características observadas, metodologia, condições de campo..."></textarea>
-      </div>
-
-    </div>
-    <div class="proj-modal-footer">
-      <button onclick="fecharModalProjeto()" style="flex:1;padding:8px;background:#fff;border:1px solid var(--borda);border-radius:var(--raio);font-size:13px;font-weight:600;cursor:pointer;color:var(--cinza-600);font-family:inherit">Cancelar</button>
-      <button onclick="salvarProjeto()" id="proj-btn-salvar" style="flex:2;padding:8px;background:#1F4E2C;border:none;border-radius:var(--raio);font-size:13px;font-weight:600;cursor:pointer;color:#fff;font-family:inherit">💾 Salvar Projeto</button>
-    </div>
-  </div>
-</div>
 
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -968,7 +886,7 @@ function renderPagina(){
               <button type="button" class="mlb-tab" id="mlb-btn-zee" onclick="toggleLayerBar('zee')" data-busca="Zoneamento Ecológico-Econômico, fases II e III">${bico('map')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">ZEE</span><small>Zoneamento Ecológico-Econômico, fases II e III</small></span><span class="mlb-badge" id="zee-count-badge" style="display:none">0</span></button>
               <button type="button" class="mlb-tab" id="mlb-btn-meio" onclick="toggleLayerBar('meio')" data-busca="Geologia, solos, relevo, vegetação, clima, bacias">${bico('layers')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Meio Físico</span><small>Geologia, solos, relevo, vegetação, clima, bacias</small></span><span class="mlb-badge" id="meio-count-badge" style="display:none">0</span></button>
               <div class="wg-cat-grupo">Projetos</div>
-              <button type="button" class="mlb-tab" id="mlb-btn-projetos" onclick="toggleLayerBar('projetos')" data-busca="Áreas desenhadas para análise">${bico('polygon')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Projetos de Análise</span><small>Áreas desenhadas para análise</small></span><span class="mlb-badge" id="projetos-count-badge" style="display:none">0</span></button>
+              <button type="button" class="mlb-tab" id="mlb-btn-projetos" onclick="toggleLayerBar('projetos')" data-busca="Projetos de acompanhamento: áreas, pontos, diário e vista">${bico('polygon')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Projetos</span><small>Áreas, pontos e diário que a equipe acompanha</small></span><span class="mlb-badge" id="projetos-count-badge" style="display:none">0</span></button>
             </div>
             <div class="mlb-dropdown" id="mlb-dropdown" style="display:none"></div>
             </div>
@@ -1304,6 +1222,8 @@ function iniciarMapa(){
   // Etapa 2: "Neste ponto", tabela de atributos (js/mapa-dados.js) e vistas (js/mapa-vista.js)
   if(typeof wdMontar === 'function') wdMontar(mapaL);
   if(typeof wvMontar === 'function') wvMontar();
+  // Etapa 3: projetos (js/mapa-projetos.js) — a camada nasce aqui; os itens vêm em carregarProjetos()
+  if(typeof pjMontar === 'function') pjMontar(mapaL);
   // Pré-renderizar painel de Áreas Territoriais (UC+TI) no DOM (sem abrir
   // visualmente) — garante que os controles de UC existam p/ toggleUC.
   document.getElementById('mlb-dropdown').innerHTML = _renderDropdown('areas');
@@ -1401,6 +1321,7 @@ function toggleLayerBar(id){
     document.querySelectorAll('.ap-bloco').forEach(apAtualizar);
     areasAtualizarCabecalhos();
   }
+  if(id === 'projetos' && typeof pjMontarPainel === 'function') pjMontarPainel(document.getElementById('pj-raiz'));
   if(id === 'meio' && typeof mfLigarPainel === 'function') mfLigarPainel(document.getElementById('mf-painel'));
   if(id === 'zee' && typeof zeeLigarPainel === 'function') zeeLigarPainel(document.getElementById('zee-painel'));
   // Cobertura Vegetal: carrega os mosaicos Planet/NICFI e as datas Sentinel-2.
@@ -1943,29 +1864,7 @@ function _renderDropdown(id){
       </div>
     </div>
   ` + foot;
-  if(id==='projetos') return hdr('Projetos de Análise de Campo') + `
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <p style="font-size:11px;color:var(--cinza-500);margin:0">Polígonos delimitados por técnicos vinculados a alertas ou criados independentemente.</p>
-      <div style="display:flex;gap:6px">
-        <button onclick="toggleLayerBar('projetos');abrirModalProjeto(null)"
-          style="flex:1;padding:7px 0;background:#1F4E2C;color:#fff;border:none;border-radius:var(--raio);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">
-          ＋ Novo Projeto
-        </button>
-        <button onclick="carregarProjetos();toggleLayerBar('projetos')"
-          style="padding:7px 12px;background:#fff;color:var(--cinza-600);border:1px solid var(--borda);border-radius:var(--raio);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">
-          ↺ Atualizar
-        </button>
-      </div>
-      <div style="font-size:10px;color:var(--cinza-400)">Legenda por status:</div>
-      <div style="display:flex;flex-direction:column;gap:3px;font-size:11px">
-        ${[['rascunho','#64748b','📝'],['em_analise','#2563eb','🔍'],['concluido','#16a34a','✅']].map(([s,c,i])=>
-          `<div style="display:flex;align-items:center;gap:6px">
-            <div style="width:28px;height:6px;background:${c};border-radius:3px;opacity:.8"></div>
-            <span style="color:${c};font-weight:600">${i} ${s.replace('_',' ')}</span>
-          </div>`).join('')}
-      </div>
-    </div>
-  ` + foot;
+  if(id==='projetos') return hdr('Projetos') + (typeof pjPainelHTML==='function' ? pjPainelHTML() : '') + foot;
   return '<div style="padding:16px;color:var(--cinza-500)">Em desenvolvimento</div>';
 }
 
@@ -3077,7 +2976,7 @@ function renderAlertasMapa() {
         </div>
         <button onclick="abrirModalProjeto(window['${alertaKey}'])"
           style="margin-top:8px;width:100%;padding:6px 0;background:#1F4E2C;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">
-          📐 Abrir Projeto de Análise
+          ${bico('polygon')} Criar projeto de acompanhamento
         </button>
         <button onclick="abrirAnaliseAlertaMapa('${alertaKey}')"
           style="margin-top:5px;width:100%;padding:5px 0;background:#fff;color:#1F4E2C;border:1.5px solid #1F4E2C;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">
@@ -8006,185 +7905,8 @@ function _preencherZonaSection(section, ucNome){
 }
 
 // ══════════════════════════════════════════════════════════════
-// PROJETOS DE ANÁLISE
+// PROJETOS — tela, camada e desenho em js/mapa-projetos.js (WebGIS, etapa 3)
 // ══════════════════════════════════════════════════════════════
-let _drawControl = null, _drawLayer = null, _projetoGeom = null, _projetosLayer = null
-
-function abrirModalProjeto(alerta) {
-  // Cancela qualquer desenho em curso
-  _cancelarDesenho()
-
-  // Limpa estado
-  _projetoGeom = null
-  document.getElementById('proj-draw-area').classList.remove('desenhado','ativo')
-  document.getElementById('proj-draw-instrucao').style.display = ''
-  document.getElementById('proj-draw-resultado').style.display = 'none'
-  document.getElementById('proj-area-val').textContent = '— ha'
-  document.getElementById('proj-obs').value = ''
-  document.getElementById('proj-status').value = 'rascunho'
-  document.getElementById('proj-tipo').value = 'verificacao_campo'
-  document.getElementById('proj-alerta-id').value = ''
-  document.getElementById('proj-uc-id').value = ''
-
-  if (alerta) {
-    // Pré-preenche com dados do alerta
-    const icone = { queimada:'🔥', desmatamento:'🌳', degradacao:'🍂' }[alerta.tipo] ?? '⚠'
-    const data  = alerta.data_referencia ?? ''
-    document.getElementById('proj-titulo').value =
-      `${icone} Verificação ${alerta.tipo} — ${alerta.uc_nome ?? 'Área sem UC'} — ${data}`
-    document.getElementById('proj-uc-nome').value  = alerta.uc_nome  ?? ''
-    document.getElementById('proj-uc-id').value    = alerta.uc_id    ?? ''
-    document.getElementById('proj-alerta-id').value = alerta.id      ?? ''
-
-    const corTipo = { queimada:'#DC2626', desmatamento:'#166534', degradacao:'#92400E' }[alerta.tipo] ?? '#374151'
-    document.getElementById('proj-alerta-card').style.display = ''
-    document.getElementById('proj-alerta-label').innerHTML =
-      `<span style="color:${corTipo}">${icone} Alerta vinculado — ${alerta.tipo} (${alerta.severidade})</span>`
-    document.getElementById('proj-alerta-detalhe').textContent =
-      `Fonte: ${alerta.fonte} · Data: ${data}` + (alerta.area_ha ? ` · ${Number(alerta.area_ha).toLocaleString('pt-BR')} ha` : '')
-
-    // Centraliza mapa no alerta
-    if (alerta._lat && alerta._lng) mapaL.setView([alerta._lat, alerta._lng], 14)
-  } else {
-    document.getElementById('proj-titulo').value = ''
-    document.getElementById('proj-uc-nome').value = ''
-    document.getElementById('proj-alerta-card').style.display = 'none'
-  }
-
-  document.getElementById('proj-overlay').style.display = 'flex'
-}
-
-function fecharModalProjeto() {
-  _cancelarDesenho()
-  document.getElementById('proj-overlay').style.display = 'none'
-}
-
-function iniciarDesenho() {
-  // Medição e desenho do leaflet-draw disputam o mesmo clique no mapa
-  if (typeof medDesativar === 'function') medDesativar()
-  // Fecha modal temporariamente para ver o mapa
-  document.getElementById('proj-overlay').style.display = 'none'
-  document.getElementById('proj-draw-area').classList.add('ativo')
-
-  // Cria layer de desenho se não existir
-  if (!_drawLayer) {
-    _drawLayer = new L.FeatureGroup()
-    mapaL.addLayer(_drawLayer)
-  } else {
-    _drawLayer.clearLayers()
-  }
-
-  // Toast instrução
-  toast('Clique no mapa para delimitar a área. Duplo-clique para finalizar.', 'success')
-
-  _drawControl = new L.Draw.Polygon(mapaL, {
-    shapeOptions: { color:'#2D6A4F', weight:2.5, opacity:.9, fillColor:'#2D6A4F', fillOpacity:.15 },
-    showArea: true,
-    metric: true,
-  })
-  _drawControl.enable()
-
-  // Listener único para quando o polígono for criado
-  mapaL.once(L.Draw.Event.CREATED, (e) => {
-    _drawLayer.clearLayers()
-    _drawLayer.addLayer(e.layer)
-    _projetoGeom = e.layer.toGeoJSON().geometry
-
-    // Calcula área em ha via Shoelace + fator geodésico aproximado
-    const areaM2 = _calcularAreaM2(_projetoGeom.coordinates[0])
-    const areaHa = (areaM2 / 10000).toFixed(2)
-
-    document.getElementById('proj-area-val').textContent = `${Number(areaHa).toLocaleString('pt-BR')} ha`
-    document.getElementById('proj-draw-instrucao').style.display = 'none'
-    document.getElementById('proj-draw-resultado').style.display = ''
-    document.getElementById('proj-draw-area').classList.remove('ativo')
-    document.getElementById('proj-draw-area').classList.add('desenhado')
-
-    // Reabre modal
-    document.getElementById('proj-overlay').style.display = 'flex'
-  })
-
-  // Se cancelar (ESC)
-  mapaL.once(L.Draw.Event.DRAWSTOP, () => {
-    if (!_projetoGeom) {
-      document.getElementById('proj-draw-area').classList.remove('ativo')
-      document.getElementById('proj-overlay').style.display = 'flex'
-    }
-  })
-}
-
-function redesenhar() {
-  _projetoGeom = null
-  if (_drawLayer) _drawLayer.clearLayers()
-  document.getElementById('proj-draw-instrucao').style.display = ''
-  document.getElementById('proj-draw-resultado').style.display = 'none'
-  document.getElementById('proj-draw-area').classList.remove('desenhado')
-  iniciarDesenho()
-}
-
-function _cancelarDesenho() {
-  if (_drawControl) { try { _drawControl.disable() } catch {} ; _drawControl = null }
-}
-
-// Área pelo método de Haversine aproximado (Shoelace em graus × fator lat)
-function _calcularAreaM2(coords) {
-  let area = 0
-  const R = 6371000 // raio médio Terra em metros
-  const toRad = d => d * Math.PI / 180
-  for (let i = 0, j = coords.length - 1; i < coords.length; j = i++) {
-    const [x1, y1] = coords[j], [x2, y2] = coords[i]
-    area += (toRad(x2) - toRad(x1)) * (2 + Math.sin(toRad(y1)) + Math.sin(toRad(y2)))
-  }
-  return Math.abs(area * R * R / 2)
-}
-
-async function salvarProjeto() {
-  const titulo = document.getElementById('proj-titulo').value.trim()
-  if (!titulo) { toast('Informe o título do projeto.', 'error'); return }
-
-  const btn = document.getElementById('proj-btn-salvar')
-  btn.disabled = true
-  btn.textContent = 'Salvando...'
-
-  const ucNome   = document.getElementById('proj-uc-nome').value.trim() || null
-  const ucId     = document.getElementById('proj-uc-id').value   || null
-  const alertaId = document.getElementById('proj-alerta-id').value || null
-
-  // Monta payload — geom como WKT se existir
-  const payload = {
-    titulo,
-    tipo:            document.getElementById('proj-tipo').value,
-    status:          document.getElementById('proj-status').value,
-    uc_nome:         ucNome,
-    uc_id:           ucId   || null,
-    alerta_id:       alertaId || null,
-    observacoes:     document.getElementById('proj-obs').value.trim() || null,
-    responsavel_id:  appState.usuario?.id ?? null,
-    criado_por:      appState.usuario?.id ?? null,
-  }
-
-  // Adiciona geometria como WKT se delimitada
-  if (_projetoGeom) {
-    const coords = _projetoGeom.coordinates[0]
-      .map(([lng, lat]) => `${lng} ${lat}`).join(', ')
-    payload.geom = `SRID=4326;POLYGON((${coords}))`
-  }
-
-  const { data, error } = await db.from('projetos_analise').insert(payload).select().single()
-
-  btn.disabled = false
-  btn.textContent = '💾 Salvar Projeto'
-
-  if (error) {
-    toast('Erro ao salvar: ' + error.message, 'error')
-    return
-  }
-
-  toast('✅ Projeto salvo com sucesso!', 'success')
-  fecharModalProjeto()
-  await carregarProjetos()
-}
-
 // Carrega alerta do banco e abre modal (chamado via URL param)
 async function _abrirProjetoPorAlertaId(id) {
   const { data } = await db.from('alertas_ambientais')
@@ -8193,8 +7915,11 @@ async function _abrirProjetoPorAlertaId(id) {
   if (!data) return
   let lat, lng
   try {
-    if (data.geom && typeof data.geom === 'object' && data.geom.coordinates) {
+    if (data.geom && typeof data.geom === 'object' && data.geom.type === 'Point') {
       lng = data.geom.coordinates[0]; lat = data.geom.coordinates[1]
+    } else if (data.geom && typeof data.geom === 'object' && data.geom.coordinates) {
+      // alerta DETER vem com polígono: o ponto do projeto fica no centro dele
+      const c = L.geoJSON(data.geom).getBounds().getCenter(); lat = c.lat; lng = c.lng
     } else {
       const m = String(data.geom).match(/POINT\(([^ ]+) ([^ )]+)\)/)
       if (m) { lng = parseFloat(m[1]); lat = parseFloat(m[2]) }
@@ -8206,50 +7931,6 @@ async function _abrirProjetoPorAlertaId(id) {
   history.replaceState(null, '', location.pathname)
 }
 
-// ── Camada de projetos no mapa ──────────────────────────────
-async function carregarProjetos() {
-  const { data } = await db.rpc('listar_projetos_mapa')
-
-  if (_projetosLayer) { mapaL.removeLayer(_projetosLayer) }
-  _projetosLayer = L.layerGroup()
-
-  const COR_STATUS = { rascunho:'#64748b', em_analise:'#2563eb', concluido:'#16a34a', arquivado:'#9ca3af' }
-  const ICONE_TIPO_PROJ = { verificacao_campo:'🥾', sobrevoo:'✈', analise_imagem:'🛰', fiscalizacao:'⚖', outro:'📋' }
-
-  ;(data || []).forEach(p => {
-    if (!p.geom_geojson) return
-    let geojsonGeom
-    try {
-      geojsonGeom = JSON.parse(p.geom_geojson)
-    } catch { return }
-
-    const cor = COR_STATUS[p.status] ?? '#64748b'
-    const icone = ICONE_TIPO_PROJ[p.tipo] ?? '📋'
-    const areaStr = p.area_calculada_ha
-      ? `${Number(p.area_calculada_ha).toLocaleString('pt-BR')} ha`
-      : 'sem área'
-
-    L.geoJSON({ type:'Feature', geometry: geojsonGeom }, {
-      style: { color: cor, weight: 2.5, opacity: .9, fillColor: cor, fillOpacity: .18, dashArray: '6 4' }
-    }).bindPopup(`<div class="camada-popup">
-      <div class="cp-header" style="background:${cor}">${icone} Projeto de Análise</div>
-      <div class="cp-layer">
-        <div class="cp-layer-nome">${escHtml(p.titulo)}</div>
-        <div class="cp-row"><strong>UC</strong><span>${escHtml(p.uc_nome ?? '—')}</span></div>
-        <div class="cp-row"><strong>Tipo</strong><span>${escHtml(p.tipo.replace(/_/g,' '))}</span></div>
-        <div class="cp-row"><strong>Área</strong><span>${areaStr}</span></div>
-        <div class="cp-row"><strong>Criado</strong><span>${new Date(p.criado_em).toLocaleDateString('pt-BR')}</span></div>
-        <div class="cp-badge" style="background:${cor}22;border-color:${cor};color:${cor}">${escHtml(p.status.replace(/_/g,' '))}</div>
-      </div>
-    </div>`).addTo(_projetosLayer)
-  })
-
-  _projetosLayer.addTo(mapaL)
-
-  // Atualiza badge
-  const badge = document.getElementById('projetos-count-badge')
-  if (badge) { badge.textContent = (data||[]).length; badge.style.display = (data||[]).length ? '' : 'none' }
-}
 
 // ══════════════════════════════════════════════════════════════
 // SCROLLBAR CUSTOMIZADA DO PAINEL

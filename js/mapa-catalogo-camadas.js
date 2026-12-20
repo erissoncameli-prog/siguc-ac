@@ -150,10 +150,11 @@ function mapaCatalogoRegistrar(mapa) {
 
   // ── Projetos ──
   C.registrar({
-    id: 'projetos', grupo: 'projetos', nome: 'Projetos de Análise', fonte: 'SIGUC-AC',
-    ligada: () => !!(_projetosLayer && _projetosLayer.getLayers?.().length),
+    id: 'projetos', grupo: 'projetos', nome: 'Projetos', fonte: 'SIGUC-AC',
+    ligada: () => (typeof pjCamadaLigada === 'function' ? pjCamadaLigada() : !!(_projetosLayer && _projetosLayer.getLayers?.().length)),
+    ligar: on => { if (typeof pjCamadaLigar === 'function') pjCamadaLigar(on) },
     camadas: () => [_projetosLayer],
-    legenda: () => [{ simbolo: 'rect', cor: '#2563eb', opacidade: 0.18, dash: true, label: 'Projetos de Análise' }],
+    legenda: () => [{ simbolo: 'rect', cor: '#2563eb', opacidade: 0.16, label: 'Projetos (cor escolhida em cada item)' }],
   })
 
   // ── CAR e recursos hídricos ──

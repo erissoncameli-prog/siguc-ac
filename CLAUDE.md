@@ -1864,6 +1864,40 @@ logo depois de `wgMontar`. Estilos no fim de `css/mapa-webgis.css`.
 - Ícones novos em `BICON_PATHS`: `link`, `bookmark`, `box-select`.
 - Guarda: `tests/mapa-dados.test.js` (9; contrafactual conferido — sem o agendamento pela captura, a UC some do painel;
   sem `_wdEhPonto`, o balão de ponto vira painel).
+## Regra do sistema — projetos de acompanhamento do Mapa das UCs (WebGIS etapa 3, migrations 373/373b/373c, 20/12/2026)
+Pedido do dono: "salvar projetos para acompanhamento por usuários". Tela em `js/mapa-projetos.js` (prefixo `pj`) +
+`css/mapa-projetos.css`, no tema "Projetos" da gaveta (`pjPainelHTML`/`pjMontarPainel`); a janela antiga `#proj-overlay` e o
+leaflet-draw (unpkg) saíram do mapa.
+- **Um projeto** = dados (título, tipo, situação, UC, observações), **itens** no mapa (`projeto_itens`: área, linha, ponto ou
+  feição guardada do "Neste ponto", PostGIS 4326, cor, `origem` jsonb ≤ 8 KB, medida em ha/m calculada no banco), a **vista**
+  (`projetos_analise.vista` = o mesmo objeto de `wvAtual()`), **pessoas** (`projeto_pessoas`, editor|leitor), quem **segue**
+  (`projeto_seguidores`), **diário** (`projeto_diario`, só inclusão) e **histórico** (`projeto_eventos`). Nada se apaga:
+  item e pessoa saem com `ativo = false`.
+- **Quem vê = `projeto_pode(projeto, 'ver'|'editar'|'gerir')`, fonte única** (policies e RPCs). super_admin tudo; quem criou e
+  o responsável tudo; `privado` = mais ninguém (nem gestor); gestor vê e gere o resto; editor escolhido edita (desenha,
+  guarda feição e vista), nunca gere (dados e pessoas); leitor e setor só veem; `setor` = **a linha do setor de quem criou**
+  (`projeto_mesmo_setor`: a própria unidade, acima e abaixo — DEBIO não vê projeto da DEUC). Criador sem lotação ⇒ vê quem
+  tem o módulo Mapa (fail-open; 14 de 71 servidores tinham lotação em 20/12/2026). Diário e seguir: basta ver.
+- **Escrita só por RPC** SECURITY DEFINER (`projeto_salvar`, `projeto_item_salvar`/`_remover`, `projeto_vista_salvar`,
+  `projeto_pessoas_salvar`, `projeto_seguir`, `projeto_diario_anotar`); tabelas novas com SELECT pela policy e sem escrita
+  pelo cliente. Leitura da tela: `projetos_listar()` (relação meu|comigo|setor) e `projeto_detalhe(id)` (jsonb). Camada do mapa:
+  `projetos_itens_mapa()`. Erro `projeto: texto` → a tela mostra só o texto. Trilha de auditoria em `projetos_analise` e
+  `projeto_pessoas`. ROPA TRAT-023.
+- `projetos_analise.geom` é LEGADO: a área antiga virou o 1º item (373b). `notificacoes.projeto_id` (FK) passou a existir —
+  as migrations 010/011 nunca tinham sido aplicadas e o Painel do Gestor embutia `projeto:projetos_analise` sem a coluna.
+- **Desenho**: Leaflet-Geoman Free **2.20.9 guardado em `js/vendor/`** (MIT), carregado no 1º uso (`pjGeoman`) e ligado no mapa
+  já criado (`L.PM.reInitLayer`). Barra `#pj-barra-desenho` com Concluir/Cancelar; Esc em captura cancela sem sair da tela
+  cheia. **Enquanto desenha, o "Neste ponto" não abre** (`pjDesenhando()` em `_wdAtivo`) — sem isso o clique do desenho dentro
+  de uma UC abria o painel e a área não fechava.
+- **"Guardar no projeto"** no "Neste ponto" (`pjGuardarFeicao`): lista só projetos que a pessoa edita (ou "Novo projeto…");
+  guarda uma CÓPIA do desenho e até 20 atributos (sem campos `_*`); feição com mais de 20 mil vértices é simplificada.
+- Alerta → projeto (`abrirModalProjeto(alerta)`, `?alerta_projeto=` de Alertas Ambientais) cria o projeto e o ponto "Local do
+  alerta" (centro do polígono do DETER). Títulos antigos com emoji aparecem limpos (`_pjTitulo`; o dado não mudou).
+- Janela do projeto = `.modal-overlay.mesa-ov.pj-ov` (z 700: acima do mapa em tela cheia, que é 300).
+- Avisos a quem segue, "o que mudou desde" e relatório A4 do projeto = **etapa 4** (só sino, decisão do dono).
+- Guardas: `supabase/tests/mapa/10_projetos.sql` (27 casos de acesso e validação, rodados em PRODUÇÃO numa transação que
+  termina com RAISE — nada fica gravado) e `tests/mapa-projetos.test.js` (10, página real + banco falso; contrafactual
+  conferido: sem a trava do desenho e com botões para leitor, reprova).
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,
 projeto de análise, análise do alerta, painel-resumo, barra de
