@@ -300,7 +300,20 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
     cópia no banco para comparar); "Criar tarefa" e "Relatório do imóvel" no "Neste ponto" (a tarefa nasce no projeto; o relatório
     do imóvel já está no painel do CAR); relatório A4 do projeto (etapa 5).
   - Testes: `tests/mapa-projetos.test.js` (17).
-- **Próximo: etapa 5 (folha cartográfica única: moldura SVG, PDF vetorial, aplicada à impressão do mapa e ao relatório do projeto)**.
+- **Etapa 5 — entregue (20/12/2026)**:
+  - `js/mapa-folha.js` (folha única em SVG, em milímetros, A4/A3, deitada/em pé, com os 16 elementos da D3; legenda e fontes
+    geradas do que está desenhado no recorte; nenhum texto abaixo de 6 pt) e PDF vetorial com svg2pdf.js 2.9.0 em
+    `js/vendor/` sobre o jsPDF 2.5.2 e a DM Sans já usados. Localização com `data/brasil_contorno.geojson` (Natural Earth,
+    domínio público) e o limite do Acre de sempre.
+  - `js/mapa-imprimir.js`: "Imprimir" do mapa abre a prévia com título, subtítulo, folha, orientação, fundo, camadas de imagem
+    e observação; baixa o PDF. O fundo Google da tela não libera a imagem: sai Esri/OSM e a troca fica escrita nas fontes.
+  - `js/mapa-projeto-relatorio.js`: "Relatório (A4)" no projeto — página 1 = a folha com os itens (nome e cor na legenda);
+    depois dados, itens com o centro em graus e UTM, o que mudou em 30 dias, tarefas, diário e histórico; timbre e
+    "Página X de Y · Prot." em todas.
+  - A3 entrou como opção da mesma folha (a pergunta 4 ficou respondida assim).
+  - Testes: `tests/mapa-folha.test.js` (7: elementos, letra, papel, conta da escala, legenda = desenho, fundo, PDF vetorial A4/A3,
+    relatório do projeto).
+- **Próximo: etapa 6 (os relatórios que já existem — laudos CAR/UC, CAR na UC, dossiê, Biomonitor, Água, RH — passam para a folha)**.
 
 ## 6. Perguntas que estavam abertas (respondidas acima)
 

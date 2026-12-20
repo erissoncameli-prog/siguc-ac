@@ -1,0 +1,18 @@
+/* ── SIGUC-AC · Folha cartográfica: janela de prévia (js/mapa-folha.js) ─
+   Prefixo fol-. A folha em si é papel: branca nos dois temas. */
+.fol-ov { z-index: 700; }                       /* acima do mapa em tela cheia (300) */
+.fol-ov .fol-caixa { width: min(1180px, 96vw); max-width: none; max-height: 94vh; display: flex; flex-direction: column; }
+.fol-corpo { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; padding: 14px 18px; overflow: auto; min-height: 0; }
+.fol-form { display: flex; flex-direction: column; gap: 10px; }
+.fol-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--txt-2, #4B5563); }
+.fol-form .fol-ck { flex-direction: row; align-items: flex-start; gap: 6px; font-weight: 500; }
+.fol-previa { min-width: 0; }
+.fol-papel { background: #fff; border: 1px solid var(--lin, #E5E7EB); box-shadow: 0 2px 10px rgba(0,0,0,.12); color: #111827; }
+.fol-papel .fol-svg { display: block; width: 100%; height: auto; }
+.fol-papel .fol-erro { padding: 24px; color: #B91C1C; }
+.fol-avisos { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--alerta, #92400E); }
+.fol-avisos:empty { display: none; }
+@media (max-width: 760px) {
+  .fol-corpo { grid-template-columns: minmax(0, 1fr); }
+}
+.fol-avisos .fol-nota { color: var(--txt-2, #4B5563); list-style: none; margin-left: -18px; }

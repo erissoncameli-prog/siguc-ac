@@ -228,6 +228,7 @@ function _pjRenderDetalhe(raiz) {
       ${ed ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="vista-guardar" title="Guarda o enquadramento, o fundo e as camadas ligadas agora">${_pjIc('bookmark')}Guardar a vista</button>` : ''}
       <button type="button" class="btn btn-secondary btn-sm" data-pj="seguir" aria-pressed="${!!d.segue}" title="Avisos no sino deste projeto">${_pjIc('bell')}${d.segue ? 'Seguindo' : 'Seguir'}</button>
       ${ger ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="editar">${_pjIc('edit')}Dados</button>` : ''}
+      ${typeof pjRelatorio === 'function' ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="relatorio" title="Folha cartográfica e dados do projeto em PDF">${_pjIc('printer')}Relatório (A4)</button>` : ''}
     </div>
 
     ${_pjMudHTML()}
@@ -325,6 +326,7 @@ function _pjAcao(e) {
   else if (a === 'aviso') pjAbrir(b.dataset.id)
   else if (a === 'pessoas') pjPessoas()
   else if (a === 'anotar') pjAnotar(b)
+  else if (a === 'relatorio' && typeof pjRelatorio === 'function') pjRelatorio()
 }
 
 // ── Enquadrar, vista, seguir, anotar ─────────────────────────────────────

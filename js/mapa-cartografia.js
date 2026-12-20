@@ -233,6 +233,10 @@ window.CART = (function () {
   // referência vêm das mesmas peças dos outros relatórios
   // (_htmlCabecalho + js/mapa-moldura.js).
   async function imprimir(titulo) {
+    // Folha cartográfica única (js/mapa-folha.js + js/mapa-imprimir.js, WebGIS
+    // etapa 5): PDF vetorial com os elementos completos. O caminho abaixo
+    // (mapa da tela levado à prévia) fica só para página sem a folha.
+    if (typeof mapaImprimirAbrir === 'function' && await mapaImprimirAbrir(titulo)) return;
     // Comparação de imagens (js/mapa-comparar.js) não acompanha a folha A4
     if (typeof cmpSairParaImprimir === 'function') cmpSairParaImprimir();
     const tituloFinal = titulo || 'Mapa das Unidades de Conservação — Acre';

@@ -33,7 +33,10 @@
   `js/mapa-projetos.js` (Geoman em `js/vendor/`, "Guardar no projeto" no "Neste ponto"), regra no `CLAUDE.md`. Etapa 3 na
   `main` (20/12). **Etapa 4 entregue (20/12, branch)**: migrations 374/374b APLICADAS (o que mudou, avisos no sino com escolha,
   rotina diária `projeto-avisos-diario`, tarefas ligadas, `criar_projeto_de_notificacao` do Painel do Gestor), 25 testes em
-  produção, tela (sino no botão Projetos do trilho). Próximo: etapa 5 (folha cartográfica). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
+  produção, tela (sino no botão Projetos do trilho). Etapa 4 na `main` (20/12). **Etapa 5 entregue (20/12, branch)**: folha
+  cartográfica única (`js/mapa-folha.js`, SVG em mm com os 16 elementos, legenda/fontes geradas do desenho, letra ≥ 6 pt) com PDF
+  vetorial (svg2pdf.js em `js/vendor/`), "Imprimir" do mapa (`js/mapa-imprimir.js`, A4/A3, deitada/em pé) e "Relatório (A4)" do
+  projeto (`js/mapa-projeto-relatorio.js`); sem banco, sem `pwa/sw.js`. Próximo: etapa 6 (relatórios antigos para a folha). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
   está no repositório (outra sessão, sem push?).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,

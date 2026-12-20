@@ -1925,6 +1925,38 @@ leaflet-draw (unpkg) saíram do mapa.
   o erro desfaz o `set_config` feito dentro dele e o resto do teste passa a rodar como outra pessoa. `tests/mapa-projetos.test.js`
   (17, página real + banco falso; contrafactual conferido: sem a trava do desenho, com botões para leitor, com a visita marcada
   antes de ler as novidades e com o raio liberado para leitor, reprova).
+## Regra do sistema — folha cartográfica única (WebGIS etapa 5, 20/12/2026)
+`js/mapa-folha.js` (prefixo `fol`) é a fonte ÚNICA de mapa impresso nas saídas novas (decisão D3 de
+`docs/mapa-ucs/plano-webgis.md`). Usada hoje por "Imprimir" do Mapa das UCs (`js/mapa-imprimir.js`, chamado por `CART.imprimir`)
+e pelo "Relatório (A4)" do projeto (`js/mapa-projeto-relatorio.js`). Os relatórios antigos (laudos CAR, CAR na UC, dossiê…)
+passam para ela na etapa 6 — até lá seguem com `js/mapa-moldura.js`.
+- **A folha inteira é UM SVG em milímetros** (A4 297×210 / A3 420×297, deitada ou em pé). O mesmo SVG é a prévia na tela e o
+  PDF: **vetorial**, pelo svg2pdf.js 2.9.0 (`js/vendor/`, MIT) sobre o jsPDF 2.5.2 e a DM Sans de `js/biomonitor-pdf-fonts.js`,
+  tudo carregado no 1º uso (`folCarregarLibs`). Só o fundo e as camadas de imagem são raster (ladrilhos montados num canvas,
+  `folQuadroTiles`). Nada sai do navegador. Nunca voltar a "fotografar" a tela nem a imprimir o `#mapa` da página.
+- **16 elementos**: timbre (Acre à esquerda, SEMA à direita, protocolo), título e subtítulo, moldura dupla, grade UTM rotulada
+  (E/N) + graus nas bordas, norte, escala gráfica **e** numérica (a numérica diz que vale só na folha a 100%), referência
+  (SIRGAS 2000 + fuso UTM), localização (Acre no Brasil + a área no Acre), legenda, fontes, notas ("sem valor registral"),
+  elaboração (quem, quando, de onde), coordenada do centro em graus e UTM, "Página X de Y · Prot.". `folMontar` devolve
+  `elementos`; bloco que não cabe sai e vira aviso.
+- **Legenda e fontes são GERADAS do que foi desenhado** (`folLerMapa` lê o catálogo único): camada ligada sem desenho no
+  recorte não entra; dentro da camada, classe entra se a cor dela foi usada (se nenhuma casar, entram todas). O que não está
+  no catálogo entra por `extras` (itens do projeto). Camada nova no mapa = registrar no catálogo, como já era a regra.
+- **Letra mínima 6 pt** (`FOLHA_LETRA_MIN_PT`, o próprio `_folTexto` não desce disso). Texto sempre com `font-weight`
+  explícito e `folDesenharNoPdf` põe a fonte normal antes do SVG: o svg2pdf só troca de fonte quando acha que mudou, e o
+  negrito deixado pela tabela (autotable) vazava para a folha inteira (achado no teste).
+- **A DM Sans do PDF não tem ′ nem ″**: minutos e segundos saem com `'` e `"` (o PDF apagava os dois em silêncio). Caractere
+  novo na folha = conferir no PDF de verdade.
+- **Fundo**: o Google da tela não libera a imagem (canvas contaminado). "Como na tela" troca satélite/híbrido por Esri World
+  Imagery e ruas por OSM, e a troca fica escrita nas fontes (`FOLHA_FUNDO_DA_TELA`). Fundo que falha = folha sem fundo + aviso;
+  camada de imagem que o servidor não libera = fora da folha + aviso. Nunca imagem em branco calada.
+- Relatório com várias páginas: página 1 em branco, texto (autotable) a partir da 2, conta o total, desenha a folha na 1 e o
+  timbre/rodapé (`folTimbreSVG`/`folRodapeSVG`, o mesmo desenho) nas outras.
+- Prévia = `folAbrirPrevia` (`.modal-overlay.mesa-ov.fol-ov`, z 700, acima do mapa em tela cheia; a folha é papel, branca nos
+  dois temas, `css/mapa-folha.css`).
+- Guarda: `tests/mapa-folha.test.js` (7; `FOLHA_SAIDA=<pasta>` guarda os PDFs). Contrafactual conferido: legenda sem o filtro
+  por cor, camada sem desenho na legenda e o negrito vazando reprovam.
+
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,
 projeto de análise, análise do alerta, painel-resumo, barra de

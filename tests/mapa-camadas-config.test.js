@@ -182,13 +182,13 @@ test('degradê (Fase 5): campo numérico nasce em degradê, legenda em barra com
   await expect(page.locator('.cart-legenda')).toContainText('Lotes de teste — sem valor');
   expect(await leg.locator('svg rect').count()).toBeGreaterThan(20);  // barra em segmentos, sem <linearGradient> (id repetido na impressão)
   expect(await leg.locator('linearGradient').count()).toBe(0);
-  // a folha de impressão leva a MESMA barra (CART.imprimir copia a legenda da tela)
-  await page.evaluate(() => CART.imprimir('Teste'));
-  const folha = page.locator('.rel-mapa-folha-lado .cart-leg-degrade');
-  await expect(folha).toHaveCount(1);
-  await expect(folha.locator('.cart-leg-degrade-rot')).toHaveText(/^50,0\s*123,5$/);
+  // a folha cartográfica (js/mapa-folha.js) leva a barra com mínimo e máximo, gerada do desenho
+  await page.evaluate(() => { mapaL.fitBounds(camadas[0].layer.getBounds(), { animate: false }); CART.imprimir('Teste') });
+  const folha = page.locator('#fol-ov .fol-svg');
+  await expect(folha).toHaveCount(1, { timeout: 20000 });
+  await expect(folha).toContainText('Lotes de teste — Area_ha (50,0 a 123,5)');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.rel-mapa-folha-lado')).toHaveCount(0);
+  await expect(page.locator('#fol-ov')).toHaveCount(0);
   // inverter troca as pontas
   await ed().locator('[data-ccf-acao="inverter"]').check();
   cores = await page.evaluate(() => camadas[0].layer.getLayers().map(l => l.options.fillColor));
