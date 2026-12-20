@@ -67,6 +67,7 @@
 <script src="../js/mapa-folha.js"></script>
 <script src="../js/mapa-imprimir.js"></script>
 <script src="../js/mapa-projeto-relatorio.js"></script>
+<script src="../js/mapa-analise.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
 </head>
@@ -861,6 +862,7 @@ function renderPagina(){
         <button type="button" data-wg="ativas" aria-pressed="false" title="Camadas ligadas: ordem, opacidade e legenda">${bico('list')}<span>Ativas</span><span class="wg-n" id="wg-n-ativas" hidden>0</span></button>
         <button type="button" data-wg="tema:alertas" aria-pressed="false" title="Monitoramento: alertas de desmatamento e focos de calor">${bico('flame')}<span>Alertas</span></button>
         <button type="button" data-wg="tema:projetos" aria-pressed="false" title="Projetos de acompanhamento">${bico('polygon')}<span>Projetos</span><span class="wg-n wg-n-aviso" id="wg-n-projetos" hidden>0</span></button>
+        <button type="button" data-wg="analise" aria-pressed="false" title="Analisar uma área: o que há dentro dela">${bico('target')}<span>Analisar</span></button>
         <button type="button" data-wg="ferramentas" aria-pressed="false" title="Medir, comparar imagens, linha do tempo, imprimir">${bico('wrench')}<span>Ferramentas</span></button>
       </nav>
 
@@ -983,6 +985,27 @@ function renderPagina(){
             <ul class="wg-ativas" id="wg-ativas" aria-label="Camadas ativas"></ul>
             <button type="button" class="wg-link" id="wg-ordem-original" onclick="wgOrdemOriginal()" hidden>Voltar à ordem original</button>
           </section>
+          <section class="wg-vista" data-vista="analise" hidden>
+            <p class="wg-ajuda">Escolha uma área e veja o que há dentro dela: UCs, terras indígenas, assentamentos, municípios, ZEE, desmatamento, alertas, focos, embargos e, se quiser, os imóveis do CAR. Nada fica guardado.</p>
+            <div class="wan-escolha">
+              <button type="button" class="btn btn-secondary btn-sm" data-wan="desenhar">${bico('polygon')}Desenhar a área</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-wan="arquivo">${bico('upload')}Enviar arquivo</button>
+              <input type="file" id="wan-arquivo" accept=".kml,.kmz,.geojson,.json,.zip" hidden>
+            </div>
+            <p class="wan-nota">Também dá para usar uma área do mapa: clique nela e, no painel "Neste ponto", escolha "Analisar esta área". Arquivo: KML, KMZ, GeoJSON ou shapefile (.zip).</p>
+            <div class="wan-area" id="wan-area" hidden></div>
+            <div class="wan-opcoes">
+              <label for="wan-faixa">Faixa em volta</label>
+              <select id="wan-faixa" class="form-control">
+                <option value="0">Sem faixa</option><option value="0.5">500 m</option><option value="1">1 km</option>
+                <option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option>
+              </select>
+              <label class="wan-check"><input type="checkbox" id="wan-car"> Buscar os imóveis do CAR (até 300 mil ha)</label>
+            </div>
+            <button type="button" class="btn btn-primary" data-wan="analisar" disabled>${bico('target')}Analisar</button>
+            <label class="wan-check" id="wan-mostrar-box" hidden><input type="checkbox" id="wan-mostrar" checked> Mostrar desmatamento, alertas, focos e CAR no mapa</label>
+            <div class="wan-res" id="wan-res" aria-live="polite"></div>
+          </section>
           <section class="wg-vista" data-vista="ferramentas" hidden>
             <div class="wg-ferr-grupo">
               <h3>Medir</h3>
@@ -999,6 +1022,7 @@ function renderPagina(){
             <div class="wg-ferr-grupo">
               <h3>Dados</h3>
               ${_wgFerr("tabela", "table", "Tabela de atributos", "Feições da camada; procurar, selecionar e exportar")}
+              ${_wgFerr("analise", "target", "Analisar uma área", "O que há dentro: UCs, ZEE, desmatamento, alertas, CAR")}
               ${_wgFerr("link", "link", "Copiar link da vista", "Quem abrir vê o mesmo lugar e as mesmas camadas")}
             </div>
             <div class="wg-ferr-grupo" id="wv-box">
@@ -1229,6 +1253,7 @@ function iniciarMapa(){
   if(typeof wvMontar === 'function') wvMontar();
   // Etapa 3: projetos (js/mapa-projetos.js) — a camada nasce aqui; os itens vêm em carregarProjetos()
   if(typeof pjMontar === 'function') pjMontar(mapaL);
+  if(typeof wanMontar === 'function') wanMontar(mapaL);
   // Pré-renderizar painel de Áreas Territoriais (UC+TI) no DOM (sem abrir
   // visualmente) — garante que os controles de UC existam p/ toggleUC.
   document.getElementById('mlb-dropdown').innerHTML = _renderDropdown('areas');

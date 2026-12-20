@@ -318,3 +318,35 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
 body:has(.wg) #ajuda-btn { bottom: calc(26px + 14px); }
 @media (max-width: 768px) { body:has(.wg) #ajuda-btn { bottom: calc(60px + 12px); } }
 @media print { .wg-trilho, .wg-gaveta, .wg-topo, .wg-status { display: none !important; } }
+
+/* ── Analisar área (etapa 7, js/mapa-analise.js) ─────────────────────── */
+.wan-escolha { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 6px; }
+.wan-escolha .btn svg, .wg-vista[data-vista="analise"] > .btn svg, .wan-acoes .btn svg { width: 15px; height: 15px; margin-right: 5px; vertical-align: -3px; }
+.wan-nota { margin: 4px 2px 8px; font-size: 12px; line-height: 1.45; color: var(--txt-2); }
+.wan-status { margin: 10px 2px; font-size: 12.5px; color: var(--txt-2); }
+.wan-alerta { margin: 6px 0; font-size: 12px; color: var(--alerta, #B45309); font-weight: 600; }
+.wan-area { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; padding: 8px 10px; border: 1px solid var(--lin); border-radius: 9px; background: var(--sup-2); }
+.wan-area[hidden] { display: none; }
+.wan-area > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wan-area b { font-size: 13px; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wan-area span { font-size: 12px; color: var(--txt-2); font-variant-numeric: tabular-nums; }
+.wan-opcoes { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 10px; margin: 0 2px 12px; font-size: 12.5px; color: var(--txt-2); }
+.wan-opcoes .form-control { height: 32px; padding: 0 8px; font-size: 12.5px; }
+.wan-check { display: flex; align-items: center; gap: 7px; grid-column: 1 / -1; margin: 8px 2px; font-size: 12.5px; color: var(--txt); cursor: pointer; }
+.wan-check[hidden] { display: none; }
+.wan-check input { width: 15px; height: 15px; accent-color: var(--pri-600); }
+.wg-vista[data-vista="analise"] > .btn-primary { width: 100%; justify-content: center; }
+.wan-res { margin-top: 10px; }
+.wan-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 8px; }
+.wan-resumo > div { padding-top: 6px; border-top: 2px solid var(--txt); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wan-resumo span { font-size: 11px; color: var(--txt-2); }
+.wan-resumo b { font: 600 14px var(--font-sans, 'DM Sans', sans-serif); font-variant-numeric: tabular-nums; color: var(--txt); }
+.wan-acoes { margin: 6px 0 10px; }
+.wan-sec { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--lin); }
+.wan-sec h3 { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: var(--txt); display: flex; align-items: baseline; gap: 6px; }
+.wan-sec h3 span { font-size: 11px; font-weight: 600; color: var(--txt-2); }
+.wan-sec p { margin: 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--txt); }
+.wan-tab { width: 100%; border-collapse: collapse; font-size: 12px; }
+.wan-tab td { padding: 3px 4px; border-bottom: 1px solid var(--lin); color: var(--txt); vertical-align: top; }
+.wan-tab td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--txt-2); }
+.wan-aviso { margin: 14px 2px 4px; font-size: 11.5px; line-height: 1.45; color: var(--txt-2); }

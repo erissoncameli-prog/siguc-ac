@@ -248,6 +248,7 @@ function _wdRender() {
       ac.innerHTML = `<button type="button" data-wd="enquadrar">${_wdIc('scan')}Enquadrar</button>`
         + (temTabela ? `<button type="button" data-wd="tabela">${_wdIc('table')}Ver na tabela</button>` : '')
         + (poligono ? `<button type="button" data-wd="dentro">${_wdIc('box-select')}O que está dentro</button>` : '')
+        + (poligono && typeof wanUsarArea === 'function' ? `<button type="button" data-wd="analisar">${_wdIc('target')}Analisar esta área</button>` : '')
         + (typeof pjGuardarFeicao === 'function' && !it.folha.feature?.properties?._item_id ? `<button type="button" data-wd="projeto">${_wdIc('bookmark')}Guardar no projeto</button>` : '')
       d.appendChild(ac)
     }
@@ -273,6 +274,7 @@ function _wdAcao(e) {
   else if (a === 'tabela') wdTabelaAbrir(it.defId, { folha: it.folha })
   else if (a === 'dentro') _wdEscolherAlvo(b, it)
   else if (a === 'projeto') pjGuardarFeicao(it)
+  else if (a === 'analisar') wanUsarArea(it.folha.feature, it.nome || it.camada, 'mapa')
   else if (a === 'alvo') wdTabelaAbrir(b.dataset.alvo, { area: it.folha.feature, areaNome: it.nome || it.camada })
 }
 

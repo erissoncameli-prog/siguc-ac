@@ -246,6 +246,7 @@ function _pjRenderDetalhe(raiz) {
             <span class="pj-item-sub">${_pjEsc([PJ_ITEM_TIPO[it.tipo], _pjMedida(it), it.origem?.camada ? 'de ' + it.origem.camada : ''].filter(Boolean).join(' · '))}</span></span>
           <span class="pj-item-acoes">
             <button type="button" class="pj-ib" data-pj="item-enquadrar" title="Enquadrar" aria-label="Enquadrar ${_pjEsc(it.nome)}">${_pjIc('scan')}</button>
+            ${typeof wanUsarArea === 'function' && /Polygon/.test(it.geometria?.type || '') ? `<button type="button" class="pj-ib" data-pj="item-analisar" title="Analisar esta área" aria-label="Analisar a área ${_pjEsc(it.nome)}">${_pjIc('target')}</button>` : ''}
             ${ed ? `<button type="button" class="pj-ib" data-pj="item-editar" title="Nome, cor e descrição" aria-label="Editar dados de ${_pjEsc(it.nome)}">${_pjIc('edit')}</button>
             ${it.tipo !== 'feicao' ? `<button type="button" class="pj-ib" data-pj="item-desenho" title="Mudar o desenho" aria-label="Mudar o desenho de ${_pjEsc(it.nome)}">${_pjIc('polygon')}</button>` : ''}
             <button type="button" class="pj-ib pj-ib-perigo" data-pj="item-remover" title="Tirar do projeto" aria-label="Tirar ${_pjEsc(it.nome)} do projeto">${_pjIc('trash')}</button>` : ''}
@@ -311,6 +312,7 @@ function _pjAcao(e) {
   else if (a === 'editar') pjForm(d.projeto)
   else if (a === 'enquadrar') pjEnquadrar(d.itens || [])
   else if (a === 'item-enquadrar') { const it = item(); if (it) pjEnquadrar([it]) }
+  else if (a === 'item-analisar') { const it = item(); if (it) wanUsarArea({ type: 'Feature', properties: {}, geometry: it.geometria }, it.nome, 'projeto') }
   else if (a === 'item-editar') { const it = item(); if (it) pjItemForm(it) }
   else if (a === 'item-desenho') { const it = item(); if (it) pjEditarDesenho(it) }
   else if (a === 'item-remover') { const it = item(); if (it) pjItemRemover(it) }
@@ -545,22 +547,33 @@ function _pjPrepararDesenho() {
   if (typeof wgFechar === 'function' && window.matchMedia('(max-width: 768px)').matches) wgFechar()
 }
 
-async function pjDesenhar(tipo) {
-  if (!_pj.aberto) return
-  try { await pjGeoman() } catch (e) { _pjToast('Não foi possível carregar a ferramenta de desenho agora.', 'error'); return }
+// Desenha UMA forma no mapa (Geoman) e devolve a camada, ou null se cancelou.
+// Usada pelos itens do projeto e pela "Analisar área" (js/mapa-analise.js).
+async function pjDesenharForma(forma, texto) {
+  await pjGeoman()
   _pjPrepararDesenho()
-  const m = _pj.mapa, forma = tipo === 'area' ? 'Polygon' : tipo === 'linha' ? 'Line' : 'Marker'
-  const projeto = _pj.aberto
-  const lay = await new Promise(res => {
+  const m = _pj.mapa
+  return new Promise(res => {
     const fim = l => { m.off('pm:create', criou); try { m.pm.disableDraw() } catch (e) { } _pjBarraFechar(); _pj.desenho = null; res(l) }
     const criou = e => fim(e.layer)
     m.on('pm:create', criou)
     m.pm.enableDraw(forma, { snappable: true, snapDistance: 15, finishOn: forma === 'Line' ? 'dblclick' : null, continueDrawing: false })
-    _pjBarra(tipo === 'area' ? 'Clique no mapa para marcar os cantos da área; clique no primeiro para fechar. Encaixa nos desenhos vizinhos.'
-      : tipo === 'linha' ? 'Clique no mapa para marcar os pontos da linha; duplo clique termina.'
-        : 'Clique no mapa onde fica o ponto.', { cancelar: () => fim(null) })
+    _pjBarra(texto, { cancelar: () => fim(null) })
     _pj.desenho = () => fim(null)
   })
+}
+
+async function pjDesenhar(tipo) {
+  if (!_pj.aberto) return
+  const forma = tipo === 'area' ? 'Polygon' : tipo === 'linha' ? 'Line' : 'Marker'
+  const projeto = _pj.aberto
+  let lay
+  try {
+    lay = await pjDesenharForma(forma, tipo === 'area' ? 'Clique no mapa para marcar os cantos da área; clique no primeiro para fechar. Encaixa nos desenhos vizinhos.'
+      : tipo === 'linha' ? 'Clique no mapa para marcar os pontos da linha; duplo clique termina.'
+        : 'Clique no mapa onde fica o ponto.')
+  } catch (e) { _pjToast('Não foi possível carregar a ferramenta de desenho agora.', 'error'); return }
+  const m = _pj.mapa
   if (!lay) return
   const geometria = lay.toGeoJSON().geometry
   m.removeLayer(lay)

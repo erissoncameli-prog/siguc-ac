@@ -20,6 +20,7 @@
 const WG_VISTAS = {
   catalogo: 'Catálogo de camadas',
   ativas: 'Camadas ativas',
+  analise: 'Analisar área',
   ferramentas: 'Ferramentas',
 }
 // Tema do catálogo (aba do #mapa-layerbar) que configura cada camada
@@ -154,6 +155,7 @@ function wgFerramenta(t) {
   else if (t === 'telacheia' && typeof toggleTelaCheia === 'function') toggleTelaCheia()
   else if (t === 'tabela' && typeof wdTabelaAbrir === 'function') wdTabelaAbrir()
   else if (t === 'link' && typeof wvCopiarLink === 'function') wvCopiarLink()
+  else if (t === 'analise') { wgAbrir('analise'); return }
   if (_wgCelular()) wgFechar()   // no celular o painel cobre o mapa: fecha para usar a ferramenta
 }
 
