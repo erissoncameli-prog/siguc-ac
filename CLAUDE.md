@@ -1218,12 +1218,16 @@ opcionais. Sem mapa (pedido do usuário). Exporta PDF (timbre), Excel
   cancelamento ao lado, ou escondia o cancelamento. A planilha só completa o
   que o WFS não trouxer (inclusive na lista "Fora da UC", que agora pega a
   situação na mesma consulta que baixa os polígonos).
-- **"Cancelado em" = `data_atualizacao` do SICAR**, no fuso do Acre (UTC−5).
-  O SICAR não publica data de cancelamento (12 atributos na camada, conferido
-  por DescribeFeatureType); nos cancelados a data se concentra nos dias dos
-  lotes (542 em 22/04/2026, 444 em 17/02/2025) e os ativos quase nunca caem
-  nesses dias (7 de 3.000). Rótulo sempre "última atualização no SICAR" + nota
-  no PDF: se o registro for alterado depois, a data anda junto.
+- **`data_atualizacao` do SICAR NÃO é a data do cancelamento** (revisto em 20/12/2026). O SICAR não publica data
+  de cancelamento (12 atributos na camada). Em 04/12/2026 um reprocessamento alterou 923 registros no mesmo
+  milissegundo e 27.484 (43% do Acre) depois disso — CAR cancelado em 2017 passou a mostrar 2026. A tela diz sempre
+  "Cancelado · última atualização no SICAR em …", nunca "Cancelado em". A data de cancelamento confiável passa a ser
+  a OBSERVADA pela foto diária do SICAR (`docs/car/plano-alerta-car-novo.md`, Fase 1), só para as UCs estaduais.
+- **Leitura do WFS do SICAR (conferida em 20/12/2026)**: paginação sem `sortBy` é estável (ordem do identificador
+  interno; 7.425/7.425 distintos); a contagem certa é `totalFeatures` do JSON — `resultType=hits` (XML) para em
+  10.000; página de 1.000 com polígono ≈ 740 KB. No `CQL_FILTER` o `BBOX(geo_area_imovel, …)` é **lat, lon**
+  (EPSG:4674) — em lon/lat devolve zero sem erro; o `BBOX=` do pedido é lon/lat. No Mapa as páginas vão 3 por vez
+  com uma repetição por página (`_carBaixarPaginas`).
 - **Embargos ambientais (migrations 360/360b)** — mesmas fontes do Selo
   Verde AC (CSR/UFMG, `csr.ufmg.br/mappiadb/api/run/327`). `embargos_ambientais`
   (IBAMA + IMAC; ICMBio previsto, arquivo público não localizado), SEM nome,

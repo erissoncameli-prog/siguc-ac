@@ -5131,6 +5131,37 @@ async function _carFetchJson(wfsUrl){
   return json;
 }
 
+// Páginas restantes do WFS do SICAR (a 1ª já veio): 3 por vez e cada página
+// que falhar é pedida mais uma vez. Antes eram todas ao mesmo tempo — num
+// município grande (10+ páginas) uma página com erro derrubava a carga inteira.
+// Conferido em 20/12/2026: sem sortBy o servidor já pagina pela ordem do
+// identificador (7.425 de 7.425 distintos na RESEX Chico Mendes); a deduplicação
+// por código fica só como defesa. A contagem certa é a do JSON (totalFeatures):
+// a do XML (resultType=hits) para em 10.000.
+async function _carBaixarPaginas(base, res0, aoProgresso){
+  const total = res0.numberMatched || res0.totalFeatures || (res0.features||[]).length;
+  const features = [...(res0.features||[])];
+  const npages = Math.ceil(total / CAR_PAGE);
+  const pagina = async i => {
+    const u = `${base}&maxFeatures=${CAR_PAGE}&startIndex=${i*CAR_PAGE}`;
+    try{ return await _carFetchJson(u); }
+    catch(e){ await new Promise(r=>setTimeout(r, 1500)); return _carFetchJson(u); }
+  };
+  for(let i=1; i<npages; i+=3){
+    const lote = [];
+    for(let k=i; k<Math.min(i+3, npages); k++) lote.push(pagina(k));
+    (await Promise.all(lote)).forEach(p => features.push(...(p.features||[])));
+    aoProgresso?.(Math.min(i+3, npages), npages);
+  }
+  const vistos = new Set();
+  return features.filter(f => {
+    const c = f.properties?.cod_imovel;
+    if(!c) return true;
+    if(vistos.has(c)) return false;
+    vistos.add(c); return true;
+  });
+}
+
 let _carCacheUC = new Map(); // ucNome → features[]
 
 function _popularFiltroCarUC(targetId = 'car-sel-uc'){
@@ -5285,23 +5316,8 @@ async function carregarDadosCAR(ucNome){
                + `&BBOX=${bbox}&maxFeatures=${CAR_PAGE}&startIndex=0`;
 
     const res0 = await _carFetchJson(url0);
-    const total = res0.numberMatched || res0.totalFeatures || (res0.features||[]).length;
-    const features = [...(res0.features || [])];
-
-    // Páginas adicionais em paralelo se houver mais de uma página
-    if(total > CAR_PAGE){
-      const npages = Math.ceil(total / CAR_PAGE);
-      setStatus(`⏳ Carregando ${npages} páginas de imóveis CAR...`);
-      const promises = [];
-      for(let i=1; i<npages; i++){
-        const u = `${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature`
-                + `&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json`
-                + `&BBOX=${bbox}&maxFeatures=${CAR_PAGE}&startIndex=${i*CAR_PAGE}`;
-        promises.push(_carFetchJson(u));
-      }
-      const pages = await Promise.all(promises);
-      pages.forEach(p => features.push(...(p.features||[])));
-    }
+    const features = await _carBaixarPaginas(`${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json&BBOX=${bbox}`, res0,
+      (f, n) => setStatus(`⏳ Carregando imóveis CAR — página ${f} de ${n}...`));
 
     // Filtra por interseção com o polígono da UC (desativado se BBOX mode estiver ativo)
     // booleanIntersects inclui CARs que cruzam a fronteira da UC, ao contrário do centroide
@@ -5438,22 +5454,8 @@ async function carregarDadosCARMunicipio(munNome){
                + `&BBOX=${bbox}&maxFeatures=${CAR_PAGE}&startIndex=0`;
 
     const res0 = await _carFetchJson(url0);
-    const total = res0.numberMatched || res0.totalFeatures || (res0.features||[]).length;
-    const features = [...(res0.features||[])];
-
-    if(total > CAR_PAGE){
-      const npages = Math.ceil(total / CAR_PAGE);
-      setStatus(`⏳ Carregando ${npages} páginas de imóveis em ${escHtml(munNome)}...`);
-      const promises = [];
-      for(let i=1; i<npages; i++){
-        const u = `${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature`
-                + `&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json`
-                + `&BBOX=${bbox}&maxFeatures=${CAR_PAGE}&startIndex=${i*CAR_PAGE}`;
-        promises.push(_carFetchJson(u));
-      }
-      const pages = await Promise.all(promises);
-      pages.forEach(p => features.push(...(p.features||[])));
-    }
+    const features = await _carBaixarPaginas(`${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json&BBOX=${bbox}`, res0,
+      (f, n) => setStatus(`⏳ Carregando imóveis em ${escHtml(munNome)} — página ${f} de ${n}...`));
 
     _carCacheUC.set(cacheKey, features);
     _carFeatures = features;
@@ -5553,14 +5555,8 @@ async function carregarDadosCARAssentamento(cdSipra){
     const base = `${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature`
                + `&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json&BBOX=${bbox}&maxFeatures=${CAR_PAGE}`;
     const res0 = await _carFetchJson(`${base}&startIndex=0`);
-    const total = res0.numberMatched || res0.totalFeatures || (res0.features||[]).length;
-    const features = [...(res0.features||[])];
-    if(total > CAR_PAGE){
-      const npages = Math.ceil(total / CAR_PAGE);
-      setStatus(`⏳ Carregando ${npages} páginas de imóveis em ${escHtml(rotulo)}...`);
-      const pages = await Promise.all(Array.from({length:npages-1}, (_,i)=>_carFetchJson(`${base}&startIndex=${(i+1)*CAR_PAGE}`)));
-      pages.forEach(pg => features.push(...(pg.features||[])));
-    }
+    const features = await _carBaixarPaginas(base.replace(`&maxFeatures=${CAR_PAGE}`, ''), res0,
+      (f, n) => setStatus(`⏳ Carregando imóveis em ${escHtml(rotulo)} — página ${f} de ${n}...`));
     let dentro = features;
     if(!_carPaBbox && typeof turf?.booleanIntersects === 'function'){
       dentro = features.filter(f=>{ if(!f.geometry) return false; try{ return turf.booleanIntersects(f, feat); }catch(e){ return false; } });

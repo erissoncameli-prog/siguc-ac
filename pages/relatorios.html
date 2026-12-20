@@ -615,10 +615,10 @@ function _carucMapaLinhaHTML(rel, g, nCols) {
 }
 
 // O SICAR não publica a data do cancelamento: é a última atualização do
-// registro (ver carucSituacaoAtual em js/car-uc-relatorio.js).
+// registro, que não é a data do cancelamento (ver carucSituacaoAtual).
 function _carucCanceladoHTML(i) {
   return i.data_cancelamento
-    ? `<span class="caruc-nota" style="display:block" title="O SICAR não publica a data do cancelamento: esta é a data da última atualização do registro no SICAR">Cancelado em ${formatData(i.data_cancelamento)}</span>`
+    ? `<span class="caruc-nota" style="display:block" title="O SICAR não publica a data do cancelamento: esta é a última alteração do registro, que pode ser bem posterior ao cancelamento (em 04/12/2026 um reprocessamento alterou milhares de registros de uma vez)">Cancelado · última atualização no SICAR em ${formatData(i.data_cancelamento)}</span>`
     : ''
 }
 
@@ -786,10 +786,10 @@ function _carucInscricoesHTML(rel) {
       <div class="caruc-leg">${leg}</div>
       ${grafico}
       <div class="table-wrap" style="margin-top:10px"><table class="caruc-mini">
-        <thead><tr><th>Ano de inscrição</th>${cols.map(st => `<th class="num">${esc(st)}</th>`).join('')}<th class="num">Total</th><th class="num" title="Pela data da última atualização no SICAR">Cancelados no ano*</th></tr></thead>
+        <thead><tr><th>Ano de inscrição</th>${cols.map(st => `<th class="num">${esc(st)}</th>`).join('')}<th class="num">Total</th><th class="num" title="Cancelados cuja última atualização no SICAR caiu no ano — não é o ano do cancelamento">Cancelados, última atualização no ano*</th></tr></thead>
         <tbody>${linhas}${sr.sem_data ? `<tr><td><span${_carucClic('ano_inscricao', 'Sem data', sr.sem_data)}>Sem data de inscrição</span></td>${cols.map(() => '<td></td>').join('')}<td class="num"><strong>${formatNum(sr.sem_data, 0)}</strong></td><td></td></tr>` : ''}</tbody>
       </table></div>
-      <p class="caruc-nota">* O SICAR não publica a data do cancelamento: conta pela data da última atualização do registro, que nos cancelados coincide com o lote de cancelamento. Status atual no SICAR, consultado agora.</p>
+      <p class="caruc-nota">* O SICAR não publica a data do cancelamento: a coluna conta os cancelados pela última atualização do registro, que pode ser bem posterior ao cancelamento (em 04/12/2026 um reprocessamento do SICAR alterou milhares de registros de uma vez). Status atual no SICAR, consultado agora.</p>
     </div></div>`
 }
 
