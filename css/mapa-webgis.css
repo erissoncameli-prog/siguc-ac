@@ -350,3 +350,27 @@ body:has(.wg) #ajuda-btn { bottom: calc(26px + 14px); }
 .wan-tab td { padding: 3px 4px; border-bottom: 1px solid var(--lin); color: var(--txt); vertical-align: top; }
 .wan-tab td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--txt-2); }
 .wan-aviso { margin: 14px 2px 4px; font-size: 11.5px; line-height: 1.45; color: var(--txt-2); }
+
+/* ── Relevo em 3D (etapa 7, js/mapa-3d.js; MapLibre em js/vendor) ──────── */
+.w3d { position: absolute; inset: 0; z-index: 40; background: #0b1a12; }
+.w3d[hidden] { display: none; }
+.w3d-mapa, #w3d .maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; }   /* o CSS da MapLibre (carregado depois) põe relative */
+.w3d-barra { position: absolute; z-index: 2; top: 10px; left: 10px; right: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 8px 10px 8px 14px;
+  border: 1px solid var(--lin); border-radius: 12px; background: var(--sup); color: var(--txt); font-size: 12.5px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.w3d-barra > b { font-size: 13.5px; }
+.w3d-ex { display: inline-flex; align-items: center; gap: 8px; }
+.w3d-ex input { width: 120px; accent-color: var(--pri-600); }
+.w3d-ex output { min-width: 30px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.w3d-chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.w3d-chk input { accent-color: var(--pri-600); }
+.w3d-alt { flex: 1; min-width: 180px; color: var(--txt-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.w3d-dica, .w3d-fonte { position: absolute; z-index: 2; margin: 0; padding: 4px 10px; border-radius: 8px; background: rgba(11, 26, 18, .72); color: #e7efe9; font-size: 11px; pointer-events: none; }
+.w3d-dica { left: 50%; transform: translateX(-50%); top: 70px; white-space: nowrap; }
+.w3d-fonte { right: 10px; bottom: 10px; max-width: 46%; text-align: right; }
+.wg.w3d-aberto > :not(#w3d) { visibility: hidden; }
+@media (max-width: 768px) {
+  .w3d-barra { right: 10px; }
+  .w3d-dica { display: none; }
+  .w3d-fonte { left: 10px; right: 10px; max-width: none; text-align: left; bottom: 30px; }
+  .w3d-ex input { width: 90px; }
+}

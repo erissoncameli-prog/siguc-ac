@@ -68,6 +68,7 @@
 <script src="../js/mapa-imprimir.js"></script>
 <script src="../js/mapa-projeto-relatorio.js"></script>
 <script src="../js/mapa-analise.js"></script>
+<script src="../js/mapa-3d.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
 </head>
@@ -1037,6 +1038,7 @@ function renderPagina(){
               <h3>Documentos e tela</h3>
               ${_wgFerr("imprimir", "printer", "Imprimir o mapa", "Folha com legenda, norte, escala e referência")}
               ${_wgFerr("telacheia", "maximize", "Tela cheia", "Tecla F; Esc sai")}
+              ${_wgFerr("3d", "mountain", "Relevo em 3D", "Terreno inclinável com a imagem de satélite")}
             </div>
           </section>
         </div>
@@ -1053,6 +1055,7 @@ function renderPagina(){
         </div>
         <div class="wg-acoes" role="toolbar" aria-label="Ações do mapa">
           <button type="button" id="btn-imprimir-mapa" onclick="CART.imprimir('Mapa das Unidades de Conservação — Acre')" title="Imprimir o mapa com os elementos cartográficos">${bico('printer')}<span>Imprimir</span></button>
+          <button type="button" id="btn-3d" onclick="w3dAbrir()" title="Ver o relevo em 3D (terreno com a imagem de satélite)">${bico('mountain')}<span>3D</span></button>
           <button type="button" id="btn-tela-cheia" onclick="toggleTelaCheia()" aria-pressed="false" title="Mostrar o mapa em tela cheia (tecla F; Esc sai)">${bico('maximize')}<span>Tela cheia</span></button>
         </div>
       </div>
