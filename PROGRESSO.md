@@ -13,7 +13,11 @@
   branch `claude/vigilant-hamilton-z3560h`, ainda NÃO na `main`)**: Relatório Científico, Relatórios do Biomonitor (tema do
   módulo apagado), Relatórios das Brigadas, Validação de Campo e Mapa das UCs → **52 de 52 telas em `body.mesa`, Parte 4
   fechada**. Sem mudança em `pwa/sw.js` (só telas de mesa). Fica do Mapa: ~280 linhas com emoji e as cores fixas da ferramenta
-  (hoje ilha clara). Próximo: levar à `main` (com o OK do usuário) e, se quiserem, a Parte 5 (opcionais).
+  (hoje ilha clara). **Onda D já está na `main` (20/12)**.
+- **Mapa das UCs como WebGIS + padrão cartográfico dos relatórios (20/12, só plano, nada implementado)**: plano em
+  `docs/mapa-ucs/plano-webgis.md` (levantamento do mapa, das peças do WebGIS do DIMA e dos 12 relatórios com mapa;
+  decisões D1–D5; etapas 0–7; 6 perguntas ao dono). Proposta visual no canvas privado "Mapa das UCs — WebGIS (proposta)"
+  (claude.ai). Esperando o dono responder as perguntas e escolher por onde começar.
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
   `pw.config.js` — o `README.md` de lá tem o passo a passo). Trabalhar em lotes de 2 a 5 telas, um commit por lote, sempre
