@@ -1,0 +1,78 @@
+/* Frota — Agenda de Viagens (linha do tempo) — só tokens; cor das barras = dado (no JS) */
+/* ── Linha do Tempo (Gantt 30 dias) — escopo .frota-tl, não vaza
+   pro resto do sistema. Ver prompt em conversa com o usuário. ── */
+.frota-tl-toggle { display:flex; gap:4px; padding:4px; background:var(--bg-2);
+  border-radius:10px; width:fit-content }
+.frota-tl-toggle button { padding:7px 16px; font-size:.82rem; font-weight:600; border:none;
+  border-radius:8px; background:transparent; cursor:pointer; color:var(--cinza-500); font-family:inherit;
+  transition:background .18s, color .18s }
+.frota-tl-toggle button.ativo { background:var(--sup); color:var(--txt); box-shadow:0 1px 4px rgba(0,0,0,.1) }
+
+.frota-tl-modos { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:14px 0 }
+.frota-tl-chip { padding:7px 15px; border-radius:999px; font-size:.8rem; font-weight:600;
+  background:var(--bg-2); color:var(--cinza-700); border:1.5px solid transparent; cursor:pointer;
+  transition:background .18s, color .18s, transform .12s; font-family:inherit }
+.frota-tl-chip.ativo { background:var(--txt); color:var(--sup) }
+.frota-tl-chip:active { transform:scale(.96) }
+.frota-tl-sel-veic { padding:7px 12px; border-radius:8px; border:1.5px solid var(--lin-forte); font-size:.82rem;
+  font-family:inherit; display:none }
+.frota-tl-sel-veic.visivel { display:inline-block }
+
+.frota-tl-wrap { background:var(--branco); border:1px solid var(--lin-forte); border-radius:16px; overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,.05) }
+.frota-tl-head { display:flex; border-bottom:1.5px solid var(--lin-forte); position:sticky; top:0; background:var(--branco); z-index:3 }
+.frota-tl-head-label { width:210px; flex-shrink:0; padding:10px 14px; font-size:.72rem; font-weight:700;
+  color:var(--cinza-400); text-transform:uppercase; letter-spacing:.05em; border-right:1px solid var(--lin-forte) }
+.frota-tl-head-days { flex:1; display:flex; overflow-x:auto; scrollbar-width:thin }
+.frota-tl-day { flex:1; min-width:34px; text-align:center; padding:8px 2px; font-size:.68rem;
+  font-weight:600; color:var(--cinza-400); border-right:1px solid var(--bg-2) }
+.frota-tl-day.finde { background:var(--sup-2) }
+.frota-tl-day.hoje { color:var(--txt); background:var(--pri-100) }
+.frota-tl-body { max-height:min(70vh,620px); overflow-y:auto; overflow-x:auto }
+.frota-tl-row { display:flex; border-bottom:1px solid var(--bg-2); position:relative; min-height:52px;
+  opacity:0; transform:translateY(8px); animation:frota-tl-fade .32s cubic-bezier(.2,.8,.2,1) forwards }
+.frota-tl-row:nth-child(1){animation-delay:.02s} .frota-tl-row:nth-child(2){animation-delay:.05s}
+.frota-tl-row:nth-child(3){animation-delay:.08s} .frota-tl-row:nth-child(4){animation-delay:.11s}
+.frota-tl-row:nth-child(5){animation-delay:.14s} .frota-tl-row:nth-child(n+6){animation-delay:.16s}
+@keyframes frota-tl-fade { to { opacity:1; transform:translateY(0) } }
+.frota-tl-row-label { width:210px; flex-shrink:0; padding:10px 14px; border-right:1px solid var(--lin-forte);
+  display:flex; align-items:center; gap:10px; background:var(--branco); position:sticky; left:0; z-index:2 }
+.frota-tl-row-avatar { width:32px; height:32px; border-radius:50%; background:var(--pri-100); color:var(--pri-700);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:15px }
+.frota-tl-row-txt { display:flex; flex-direction:column; justify-content:center; min-width:0 }
+.frota-tl-row-txt strong { font-size:.82rem; color:var(--txt); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.frota-tl-row-txt span { font-size:.72rem; color:var(--cinza-400); margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.frota-tl-lane { flex:1; position:relative; min-width:900px }
+.frota-tl-lane.vazia { background:repeating-linear-gradient(45deg,var(--sup-2),var(--sup-2) 8px,var(--sup) 8px,var(--sup) 16px) }
+.frota-tl-grid-col { position:absolute; top:0; bottom:0; border-right:1px solid var(--lin) }
+.frota-tl-now { position:absolute; top:0; bottom:0; width:2px; background:#EF5B3C; z-index:4;
+  box-shadow:0 0 0 rgba(239,91,60,.5); animation:frota-tl-pulse 2.4s ease-in-out infinite }
+@keyframes frota-tl-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(239,91,60,.35) } 50% { box-shadow:0 0 8px 2px rgba(239,91,60,.35) } }
+.frota-tl-bar { position:absolute; top:8px; height:36px; border-radius:9px; cursor:pointer;
+  display:flex; align-items:center; padding:0 10px; font-size:.72rem; font-weight:600; color:#fff;
+  overflow:hidden; white-space:nowrap; text-overflow:ellipsis; box-shadow:0 1px 4px rgba(0,0,0,.12);
+  transition:transform .16s cubic-bezier(.2,.8,.2,1), box-shadow .16s, filter .16s; z-index:1 }
+.frota-tl-bar:hover { transform:translateY(-2px) scale(1.015); box-shadow:0 6px 16px rgba(0,0,0,.22); z-index:2 }
+.frota-tl-bar.dim { opacity:.25; filter:grayscale(.4) }
+.frota-tl-bar.realce { outline:2px solid var(--txt); outline-offset:1px }
+.frota-tl-bar .tl-link-ico { flex-shrink:0; margin-right:4px; opacity:.85 }
+.frota-tl-ghost { position:absolute; top:8px; height:36px; border-radius:9px; border:1.5px dashed rgba(0,0,0,.25);
+  z-index:0 }
+.frota-tl-empty { padding:40px; text-align:center; color:var(--cinza-400); font-size:.85rem }
+
+.frota-tl-tip { position:fixed; z-index:9000; background:#0E0F0C; color:#fff; padding:10px 13px;
+  border-radius:10px; font-size:.78rem; line-height:1.5; max-width:260px; box-shadow:0 8px 24px rgba(0,0,0,.3);
+  pointer-events:none; opacity:0; transform:translateY(4px); transition:opacity .12s, transform .12s }
+.frota-tl-tip.show { opacity:1; transform:translateY(0) }
+.frota-tl-tip strong { color:#9FE870 }
+
+@media (prefers-reduced-motion: reduce) {
+  .frota-tl-row { animation:none; opacity:1; transform:none }
+  .frota-tl-now { animation:none }
+  .frota-tl-bar, .frota-tl-chip, .frota-tl-toggle button { transition:none }
+}
+html[data-tema="escuro"] .frota-tl-toggle button.ativo { background:#2A3830; }
+/* dica sobre a barra: sempre escura, nos dois temas (destaque do nome na cor clara da marca) */
+.frota-tl-tip strong { color:#9FE870; }
+.frota-tl-chip:focus-visible, .frota-tl-toggle button:focus-visible { outline:none; box-shadow:var(--anel); }
+html[data-tema="escuro"] .frota-tl-row-avatar { color:var(--pri-400); }

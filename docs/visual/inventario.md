@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 52 · **já no design system (body.mesa):** 39 · **CSS dentro do HTML:** 1932 linhas · **cores fixas:** 2433 · **emojis:** 370 · **style inline:** 2778 · **JS inline:** 36955 linhas
+**Telas de mesa:** 52 · **já no design system (body.mesa):** 41 · **CSS dentro do HTML:** 1824 linhas · **cores fixas:** 2271 · **emojis:** 369 · **style inline:** 2707 · **JS inline:** 36953 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -37,10 +37,8 @@
 | B | `pesquisas` | sim | 0 | 2 | 0 | 74 | 1602 |  |
 | B | `relatorios` | sim | 0 | 1 | 0 | 64 | 753 |  |
 | B | `unidades` | sim | 0 | 1 | 0 | 1 | 425 |  |
-| C | `frota-viagens` | — | 68 | 96 | 0 | 88 | 842 | frota-wise |
 | C | `admin-brigadas` | — | 58 | 51 | 10 | 112 | 1027 |  |
 | C | `biomonitor-validacao` | — | 45 | 60 | 1 | 127 | 869 | bio-mesa |
-| C | `frota-veiculos` | — | 40 | 76 | 1 | 152 | 1017 | frota-wise |
 | C | `biomonitor-bercarios` | — | 10 | 42 | 0 | 68 | 476 | bio-mesa |
 | C | `admin-biomonitor` | — | 3 | 39 | 1 | 152 | 1253 | bio-mesa |
 | C | `biomonitor-equipamentos` | — | 0 | 14 | 0 | 75 | 385 | bio-mesa |
@@ -54,6 +52,8 @@
 | C | `frota-manutencao` | sim | 0 | 1 | 0 | 41 | 527 |  |
 | C | `frota-solicitar` | sim | 0 | 1 | 0 | 20 | 388 |  |
 | C | `frota-tarefas` | sim | 0 | 1 | 0 | 0 | 106 |  |
+| C | `frota-veiculos` | sim | 0 | 1 | 0 | 125 | 1015 |  |
+| C | `frota-viagens` | sim | 0 | 9 | 0 | 44 | 842 |  |
 | D | `mapa` | — | 534 | 1133 | 317 | 1049 | 7758 |  |
 | D | `relatorios-biomonitor` | — | 386 | 372 | 1 | 190 | 2688 | bio-mesa |
 | D | `validacao-campo` | — | 323 | 192 | 35 | 61 | 1666 |  |

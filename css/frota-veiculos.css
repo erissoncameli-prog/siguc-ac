@@ -1,0 +1,28 @@
+/* Frota — Veículos e Motoristas — só tokens */
+/* Campo de foto do veículo */
+.veic-foto-wrap { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.veic-foto-preview {
+  width:120px; height:80px; border-radius:10px; object-fit:cover;
+  border:2px dashed var(--pri-600); background:var(--cinza-100);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--pri-600); font-size:28px; overflow:hidden; flex-shrink:0;
+}
+.veic-foto-preview img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+.veic-foto-btn {
+  display:block; font-size:12px; font-weight:600; color:var(--pri-600);
+  background:var(--pri-50); border:1px dashed var(--pri-600);
+  border-radius:8px; padding:6px 14px; cursor:pointer; transition:background .15s;
+}
+.veic-foto-btn:hover { background:var(--pri-100); }
+.veic-foto-remover { font-size:11px; color:var(--erro); cursor:pointer; display:none; margin-top:6px; }
+.veic-foto-remover.visivel { display:block; }
+/* Painel de disponibilidade */
+.veic-disp-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.veic-disp-card {
+  border:1px solid var(--lin); border-radius:10px; padding:8px 10px;
+  min-width:140px; background:var(--branco);
+}
+/* Linhas clicáveis da aba Manutenção + modal de detalhes */
+.v-manut-row:hover { background:var(--cinza-50); }
+.md2-campo { display:flex; gap:10px; padding:6px 0; border-bottom:1px solid var(--cinza-100); font-size:13px; }
+.md2-lbl { width:150px; flex-shrink:0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--cinza-400); }

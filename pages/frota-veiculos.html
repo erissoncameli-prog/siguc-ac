@@ -2,9 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Frota — Veículos e Motoristas</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/frota-wise-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/frota-mesa.css">
+<link rel="stylesheet" href="../css/frota-veiculos.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -26,7 +30,7 @@ window.frotaAssinarFotos = window.frotaAssinarFotos || function () {}
 window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () { return null }
 </script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal Veículo -->
@@ -37,12 +41,12 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
       <button class="modal-close" onclick="fecharModal('veiculo')">×</button>
     </div>
     <div class="modal-body">
-      <div id="v-tabs" style="display:none;gap:4px;padding:4px;background:rgba(0,0,0,.06);border-radius:10px;width:fit-content;margin-bottom:14px">
-        <button type="button" class="tab-btn ativo" id="v-tab-dados" onclick="mudarAbaVeiculo('dados')">Dados</button>
-        <button type="button" class="tab-btn" id="v-tab-manutencao" onclick="mudarAbaVeiculo('manutencao')">Manutenção</button>
-        <button type="button" class="tab-btn" id="v-tab-multas" onclick="mudarAbaVeiculo('multas')">Multas</button>
-        <button type="button" class="tab-btn" id="v-tab-consumo" onclick="mudarAbaVeiculo('consumo')">Consumo</button>
-        <button type="button" class="tab-btn" id="v-tab-autorizados" onclick="mudarAbaVeiculo('autorizados')">Autorizados</button>
+      <div id="v-tabs" class="mesa-abas" role="tablist" aria-label="Partes do cadastro do veículo" style="display:none">
+        <button type="button" class="mesa-aba" role="tab" aria-selected="true" aria-controls="v-aba-dados" id="v-tab-dados" onclick="mudarAbaVeiculo('dados')">Dados</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="v-aba-manutencao" id="v-tab-manutencao" onclick="mudarAbaVeiculo('manutencao')">Manutenção</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="v-aba-multas" id="v-tab-multas" onclick="mudarAbaVeiculo('multas')">Multas</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="v-aba-consumo" id="v-tab-consumo" onclick="mudarAbaVeiculo('consumo')">Consumo</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="v-aba-autorizados" id="v-tab-autorizados" onclick="mudarAbaVeiculo('autorizados')">Autorizados</button>
       </div>
 
       <div id="v-aba-dados">
@@ -103,7 +107,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
              decide quantos veículos uma viagem precisa (migration 242). -->
         <div class="form-group"><label class="form-label">Passageiros (além do motorista)</label>
           <input class="form-control" id="v-capacidade" type="number" min="1" max="99">
-          <div style="font-size:11px;color:#6B7280;margin-top:4px">Não conte quem dirige. Caminhonete cabine dupla de 5 lugares = 4.</div></div>
+          <div style="font-size:11px;color:var(--cinza-500);margin-top:4px">Não conte quem dirige. Caminhonete cabine dupla de 5 lugares = 4.</div></div>
       </div>
       <div class="grid-2">
         <div class="form-group"><label class="form-label">Medidor de uso</label>
@@ -130,18 +134,18 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
       <div class="form-group"><label class="form-label">Motorista vinculado (opcional)</label>
         <select class="form-control" id="v-motorista-padrao"><option value="">—</option></select></div>
       <div class="form-group">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+        <label class="frm-check">
           <input type="checkbox" id="v-dedicado"> Veículo dedicado ao setor (uso exclusivo da lotação)
         </label>
       </div>
       <div class="form-group">
         <label class="form-label" style="display:block;margin-bottom:6px">Equipamentos</label>
         <div style="display:flex;gap:18px;flex-wrap:wrap">
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+          <label class="frm-check">
             <input type="checkbox" id="v-starlink"> Starlink</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+          <label class="frm-check">
             <input type="checkbox" id="v-guincho"> Guincho</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+          <label class="frm-check">
             <input type="checkbox" id="v-reboque"> Reboque</label>
         </div>
       </div>
@@ -158,13 +162,13 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
 
       <div id="v-aba-multas" style="display:none">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap">
-          <div style="font-size:12px;color:#6B7280;max-width:360px">
+          <div style="font-size:12px;color:var(--cinza-500);max-width:360px">
             Consulte multas na página oficial do Detran-AC (placa/Renavam abaixo) e registre o resultado aqui.
           </div>
           <button type="button" class="btn btn-secondary btn-sm" onclick="consultarDetran()" data-icon="search">Consultar no Detran-AC</button>
         </div>
         <div id="v-multas-lista" style="margin-bottom:16px"></div>
-        <div id="v-multas-form" style="border-top:1px solid var(--borda,#E5E7EB);padding-top:14px">
+        <div id="v-multas-form" style="border-top:1px solid var(--borda,var(--cinza-200));padding-top:14px">
           <div class="form-section-label">Registrar multa</div>
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Data da infração</label><input class="form-control" id="mu-data" type="date"></div>
@@ -191,14 +195,14 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
       </div>
 
       <div id="v-aba-consumo" style="display:none">
-        <div style="font-size:12px;color:#6B7280;margin-bottom:14px">
+        <div style="font-size:12px;color:var(--cinza-500);margin-bottom:14px">
           Só abastecimentos <strong>validados</strong> entram nesses números (contrato/fonte já classificados pela gestão).
         </div>
         <div id="v-consumo-corpo">Carregando...</div>
       </div>
 
       <div id="v-aba-autorizados" style="display:none">
-        <div style="font-size:12px;color:#6B7280;margin-bottom:14px">
+        <div style="font-size:12px;color:var(--cinza-500);margin-bottom:14px">
           O <strong>motorista vinculado</strong> (aba Dados) sempre vê este veículo no abastecimento avulso.
           Libere abaixo outros motoristas que também podem usá-lo (ex.: empréstimo entre setores) — sem trocar o vinculado.
         </div>
@@ -210,7 +214,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" id="btn-excluir-veiculo" style="margin-right:auto;color:#DC2626;display:none" onclick="excluirVeiculo()" data-icon="trash">Inativar</button>
+      <button class="btn btn-secondary" id="btn-excluir-veiculo" style="margin-right:auto;color:var(--erro);display:none" onclick="excluirVeiculo()" data-icon="trash">Inativar</button>
       <button class="btn btn-secondary" onclick="fecharModal('veiculo')">Cancelar</button>
       <button class="btn btn-primary" id="btn-salvar-veiculo" onclick="salvarVeiculo()">Salvar</button>
     </div>
@@ -289,15 +293,15 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
           <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
             <input type="checkbox" id="m-criar-acesso" checked style="width:16px;height:16px;cursor:pointer;margin-top:2px">
             <span>Criar login no App Frota ao salvar
-              <span style="display:block;font-size:11px;color:#9CA3AF">Login pelo CPF (ou e-mail, se preferir gerar depois), com senha provisória gerada automaticamente e troca obrigatória no 1º acesso.</span>
+              <span style="display:block;font-size:11px;color:var(--cinza-400)">Login pelo CPF (ou e-mail, se preferir gerar depois), com senha provisória gerada automaticamente e troca obrigatória no 1º acesso.</span>
             </span>
           </label>
         </div>
-        <div id="m-acesso-existente" style="display:none;font-size:13px;color:#6B7280"></div>
+        <div id="m-acesso-existente" style="display:none;font-size:13px;color:var(--cinza-500)"></div>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" id="btn-excluir-motorista" style="margin-right:auto;color:#DC2626;display:none" onclick="excluirMotorista()" data-icon="trash">Inativar</button>
+      <button class="btn btn-secondary" id="btn-excluir-motorista" style="margin-right:auto;color:var(--erro);display:none" onclick="excluirMotorista()" data-icon="trash">Inativar</button>
       <button class="btn btn-secondary" onclick="fecharModal('motorista')">Cancelar</button>
       <button class="btn btn-primary" id="btn-salvar-motorista" onclick="salvarMotorista()">Salvar</button>
     </div>
@@ -312,18 +316,18 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
       <button class="modal-close" onclick="fecharModal('login-motorista')">×</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:#6B7280;margin-bottom:16px">
+      <p style="font-size:13px;color:var(--cinza-500);margin-bottom:16px">
         Será criado um acesso no App Frota para <strong id="login-nome-mot"></strong>.
         O motorista deverá trocar a senha provisória no primeiro acesso.
       </p>
-      <p id="login-mot-cpf-info" style="font-size:12px;color:#9CA3AF;margin-bottom:12px"></p>
+      <p id="login-mot-cpf-info" style="font-size:12px;color:var(--cinza-400);margin-bottom:12px"></p>
       <div class="form-group"><label class="form-label">E-mail (opcional)</label>
         <input class="form-control" id="login-mot-email" type="email" placeholder="Em branco: usa o CPF cadastrado">
-        <span style="font-size:11px;color:#9CA3AF">Sem e-mail nem CPF cadastrado, não é possível gerar o login.</span>
+        <span style="font-size:11px;color:var(--cinza-400)">Sem e-mail nem CPF cadastrado, não é possível gerar o login.</span>
       </div>
       <div class="form-group"><label class="form-label">Senha Provisória (opcional)</label>
         <input class="form-control" id="login-mot-senha" type="text" placeholder="Em branco: gerada automaticamente">
-        <span style="font-size:11px;color:#9CA3AF">Comunique a senha ao motorista pessoalmente ou via WhatsApp seguro.</span>
+        <span style="font-size:11px;color:var(--cinza-400)">Comunique a senha ao motorista pessoalmente ou via WhatsApp seguro.</span>
       </div>
     </div>
     <div class="modal-footer">
@@ -341,8 +345,8 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
       <button class="modal-close" onclick="fecharModal('credenciais-motorista')">×</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:#B45309;background:rgba(245,158,11,.12);border-radius:8px;padding:10px 12px;margin-bottom:14px">
-        ⚠ Anote ou copie as senhas agora — por segurança, elas não poderão ser
+      <p class="frm-aviso alerta" role="note">
+        Anote ou copie as senhas agora — por segurança, elas não poderão ser
         consultadas depois. Repasse a cada motorista pessoalmente ou via
         WhatsApp seguro. A troca de senha é obrigatória no primeiro acesso.
       </p>
@@ -352,7 +356,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
           <tbody id="cred-mot-tbody"></tbody>
         </table>
       </div></div>
-      <div id="cred-mot-erros" style="display:none;font-size:12px;color:#B91C1C;margin-top:12px"></div>
+      <div id="cred-mot-erros" style="display:none;font-size:12px;color:var(--erro);margin-top:12px"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="copiarCredenciaisMotorista()">Copiar tudo</button>
@@ -370,7 +374,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
     </div>
     <div class="modal-body">
       <div id="docs-lista" style="margin-bottom:16px"></div>
-      <div id="docs-form" style="border-top:1px solid var(--borda,#E5E7EB);padding-top:14px">
+      <div id="docs-form" style="border-top:1px solid var(--borda,var(--cinza-200));padding-top:14px">
         <div class="form-section-label">Adicionar documento</div>
         <div class="grid-2">
           <div class="form-group"><label class="form-label">Tipo</label>
@@ -404,7 +408,7 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
     <div class="modal-header">
       <div>
         <div class="modal-title" id="md2-titulo">Detalhes</div>
-        <div id="md2-subtitulo" style="font-size:11px;color:#9CA3AF;margin-top:2px"></div>
+        <div id="md2-subtitulo" style="font-size:11px;color:var(--cinza-400);margin-top:2px"></div>
       </div>
       <button class="modal-close" onclick="fecharModal('manut-detalhe')">×</button>
     </div>
@@ -447,33 +451,31 @@ const DETRAN_AC_URL = 'https://www.detran.ac.gov.br/site/apps/veiculo/consulta/f
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'frota' })
   if (!nivel || nivel === 'sem_acesso') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Você não tem acesso ao módulo Frota.</div>'
+    document.body.innerHTML = '<div class="frm-negado">Você não tem acesso ao módulo Frota.</div>'
     return
   }
   _podeEditar = nivel === 'editar'
 
   document.getElementById('app').innerHTML =
     gerarLayout('Frota — Veículos e Motoristas', 'frota-veiculos') +
-    `<div class="fade-in fw-theme">
+    `<div class="fade-in">
       <div class="kpi-grid">
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Veículos na frota</div><div class="fw-kpi-value" id="k-veic">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Disponíveis</div><div class="fw-kpi-value" id="k-disp">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Em manutenção</div><div class="fw-kpi-value" id="k-manut">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Motoristas ativos</div><div class="fw-kpi-value" id="k-mot">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Habilitações irregulares</div><div class="fw-kpi-value" id="k-cnh">0</div></div>
-        <div class="fw-kpi-card"><div class="fw-kpi-label">Docs a vencer (30d)</div><div class="fw-kpi-value" id="k-docs">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Veículos na frota</div><div class="kpi-valor" id="k-veic">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Disponíveis</div><div class="kpi-valor" id="k-disp">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Em manutenção</div><div class="kpi-valor" id="k-manut">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Motoristas ativos</div><div class="kpi-valor" id="k-mot">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Habilitações irregulares</div><div class="kpi-valor" id="k-cnh">0</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Docs a vencer (30d)</div><div class="kpi-valor" id="k-docs">0</div></div>
       </div>
 
-      <div class="card" style="margin-bottom:16px">
-        <div style="display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.06);border-radius:10px;width:fit-content">
-          <button class="tab-btn ativo" id="tab-veiculos" onclick="mudarAba('veiculos')">Veículos</button>
-          <button class="tab-btn" id="tab-motoristas" onclick="mudarAba('motoristas')">Motoristas</button>
-        </div>
+      <div class="mesa-abas" role="tablist" aria-label="Cadastros da frota">
+        <button type="button" class="mesa-aba" role="tab" aria-selected="true" aria-controls="aba-veiculos" id="tab-veiculos" onclick="mudarAba('veiculos')">Veículos</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-motoristas" id="tab-motoristas" onclick="mudarAba('motoristas')">Motoristas</button>
       </div>
 
       <div id="aba-veiculos">
-        <div class="card" style="margin-bottom:16px">
-          <div class="form-section-label" style="padding:0 0 12px">Disponibilidade da frota agora</div>
+        <div class="card card-body frm-bloco">
+          <div class="form-section-label">Disponibilidade da frota agora</div>
           <div id="painel-disponibilidade"></div>
         </div>
         <div class="filter-bar">
@@ -493,7 +495,7 @@ const DETRAN_AC_URL = 'https://www.detran.ac.gov.br/site/apps/veiculo/consulta/f
           <div class="table-wrap"><div class="table-scroll">
             <table>
               <thead><tr><th>Veículo</th><th>Tipo</th><th>Setor</th><th>Uso atual</th><th>Status</th><th>Documentos</th><th>Ações</th></tr></thead>
-              <tbody id="tbody-veiculos"><tr><td colspan="7" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+              <tbody id="tbody-veiculos"><tr><td colspan="7" class="frm-espera" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
             </table>
           </div></div>
         </div>
@@ -520,7 +522,7 @@ const DETRAN_AC_URL = 'https://www.detran.ac.gov.br/site/apps/veiculo/consulta/f
           <div class="table-wrap"><div class="table-scroll">
             <table>
               <thead><tr><th>Nome</th><th>Vínculo</th><th>CNH</th><th>Validade CNH</th><th>Setor</th><th>Telefone</th><th>Status</th>${_podeEditar?'<th>Ações</th>':''}</tr></thead>
-              <tbody id="tbody-motoristas"><tr><td colspan="8" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+              <tbody id="tbody-motoristas"><tr><td colspan="8" class="frm-espera" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
             </table>
           </div></div>
         </div>
@@ -538,8 +540,8 @@ const DETRAN_AC_URL = 'https://www.detran.ac.gov.br/site/apps/veiculo/consulta/f
 function mudarAba(aba) {
   document.getElementById('aba-veiculos').style.display   = aba === 'veiculos'   ? '' : 'none'
   document.getElementById('aba-motoristas').style.display = aba === 'motoristas' ? '' : 'none'
-  document.getElementById('tab-veiculos').classList.toggle('ativo', aba === 'veiculos')
-  document.getElementById('tab-motoristas').classList.toggle('ativo', aba === 'motoristas')
+  document.getElementById('tab-veiculos').setAttribute('aria-selected', String(aba === 'veiculos'))
+  document.getElementById('tab-motoristas').setAttribute('aria-selected', String(aba === 'motoristas'))
 }
 
 // ── Cargas ────────────────────────────────────────────────────
@@ -585,18 +587,18 @@ function renderDisponibilidade() {
     <div class="veic-disp-card">
       <span class="badge ${BADGE_STATUS_VEIC[v.status]||'badge-cinza'}">${STATUS_VEIC[v.status]||v.status}</span>
       <div style="font-weight:700;font-size:13px;margin-top:6px">${esc(v.marca ? v.marca + ' ' : '')}${esc(v.modelo)}</div>
-      <div class="mono" style="font-size:11px;color:#9CA3AF">${esc(v.placa)}${v.unidades_organizacionais ? ' · ' + esc(v.unidades_organizacionais.sigla) : ''}</div>
+      <div class="mono" style="font-size:11px;color:var(--cinza-400)">${esc(v.placa)}${v.unidades_organizacionais ? ' · ' + esc(v.unidades_organizacionais.sigla) : ''}</div>
     </div>`
-  if (!frota.length) { el.innerHTML = '<div style="text-align:center;color:#9CA3AF;padding:16px;font-size:13px">Nenhum veículo cadastrado</div>'; return }
+  if (!frota.length) { el.innerHTML = '<div style="text-align:center;color:var(--cinza-400);padding:16px;font-size:13px">Nenhum veículo cadastrado</div>'; return }
   el.innerHTML = `
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
       <div>
-        <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:8px">Disponíveis (${disponiveis.length})</div>
-        <div class="veic-disp-grid">${disponiveis.length ? disponiveis.map(card).join('') : '<div style="color:#9CA3AF;font-size:12px">Nenhum veículo disponível</div>'}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--sucesso);margin-bottom:8px">Disponíveis (${disponiveis.length})</div>
+        <div class="veic-disp-grid">${disponiveis.length ? disponiveis.map(card).join('') : '<div style="color:var(--cinza-400);font-size:12px">Nenhum veículo disponível</div>'}</div>
       </div>
       <div>
-        <div style="font-size:12px;font-weight:700;color:#991B1B;margin-bottom:8px">Ocupados (${ocupados.length})</div>
-        <div class="veic-disp-grid">${ocupados.length ? ocupados.map(card).join('') : '<div style="color:#9CA3AF;font-size:12px">Nenhum veículo ocupado</div>'}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--erro);margin-bottom:8px">Ocupados (${ocupados.length})</div>
+        <div class="veic-disp-grid">${ocupados.length ? ocupados.map(card).join('') : '<div style="color:var(--cinza-400);font-size:12px">Nenhum veículo ocupado</div>'}</div>
       </div>
     </div>`
 }
@@ -618,7 +620,7 @@ function diasAte(dataStr) {
 }
 function badgeVencimento(dataStr, rotuloVazio) {
   const dias = diasAte(dataStr)
-  if (dias === null) return `<span style="color:#9CA3AF">${rotuloVazio || '—'}</span>`
+  if (dias === null) return `<span style="color:var(--cinza-400)">${rotuloVazio || '—'}</span>`
   if (dias < 0)   return `<span class="badge badge-erro">Vencida ${formatData(dataStr)}</span>`
   if (dias <= 30) return `<span class="badge badge-ouro">${formatData(dataStr)} (${dias}d)</span>`
   return `<span class="badge badge-verde">${formatData(dataStr)}</span>`
@@ -655,7 +657,7 @@ function renderVeiculos() {
 
   const tbody = document.getElementById('tbody-veiculos')
   if (!tbody) return
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum veículo encontrado</td></tr>'; return }
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="7" class="frm-vazio">Nenhum veículo encontrado</td></tr>'; return }
   tbody.innerHTML = lista.map(v => {
     const docs = _docsPorVeiculo[v.id] || []
     const proxDoc = docs.filter(d => d.data_vencimento).sort((a,b) => a.data_vencimento.localeCompare(b.data_vencimento))[0]
@@ -672,17 +674,17 @@ function renderVeiculos() {
         ${frotaFotoAttr(v.foto_url) ? `<img ${frotaFotoAttr(v.foto_url)} alt="" style="width:40px;height:32px;object-fit:cover;border-radius:6px;flex-shrink:0">` : ''}
         <div>
           <strong>${esc(v.marca ? v.marca + ' ' : '')}${esc(v.modelo)}</strong><br>
-          <span class="mono" style="font-size:12px;color:#6B7280">${esc(v.placa)}</span>
-          ${v.frota_motoristas ? `<br><span style="font-size:11px;color:#9CA3AF">Motorista: ${esc(v.frota_motoristas.nome)}</span>` : ''}
+          <span class="mono" style="font-size:12px;color:var(--cinza-500)">${esc(v.placa)}</span>
+          ${v.frota_motoristas ? `<br><span style="font-size:11px;color:var(--cinza-400)">Motorista: ${esc(v.frota_motoristas.nome)}</span>` : ''}
           ${equipamentos ? `<div style="margin-top:3px">${equipamentos}</div>` : ''}
         </div>
       </div></td>
-      <td style="font-size:12px">${TIPO_VEIC[v.tipo] || esc(v.tipo)}</td>
-      <td style="font-size:12px">${v.unidades_organizacionais ? `<strong>${esc(v.unidades_organizacionais.sigla)}</strong>` : '—'}
+      <td class="frm-pq">${TIPO_VEIC[v.tipo] || esc(v.tipo)}</td>
+      <td class="frm-pq">${v.unidades_organizacionais ? `<strong>${esc(v.unidades_organizacionais.sigla)}</strong>` : '—'}
         ${v.dedicado_setor ? '<br><span class="badge badge-roxo">Dedicado</span>' : ''}</td>
       <td class="mono" style="font-size:12px">${uso}</td>
       <td><span class="badge ${BADGE_STATUS_VEIC[v.status]||'badge-cinza'}">${STATUS_VEIC[v.status]||esc(v.status)}</span></td>
-      <td style="font-size:12px">${proxDoc ? badgeVencimento(proxDoc.data_vencimento) : '<span style="color:#9CA3AF">—</span>'}</td>
+      <td class="frm-pq">${proxDoc ? badgeVencimento(proxDoc.data_vencimento) : '<span class="frm-sub">—</span>'}</td>
       <td style="white-space:nowrap">
         <button class="btn btn-xs btn-ghost" onclick="abrirModalDocs('${v.id}')">Docs${docs.length ? ` (${docs.length})` : ''}</button>
         ${_podeEditar ? `<button class="btn btn-xs btn-ghost" onclick="abrirModalVeiculo('${v.id}')">Editar</button>` : ''}
@@ -706,29 +708,29 @@ function renderMotoristas() {
   const tbody = document.getElementById('tbody-motoristas')
   if (!tbody) return
   const cols = _podeEditar ? 8 : 7
-  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum motorista encontrado</td></tr>`; return }
+  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${cols}" class="frm-vazio">Nenhum motorista encontrado</td></tr>`; return }
   tbody.innerHTML = lista.map(m => {
     const cnh = m.cnh_numero
       ? `<span class="mono">${esc(m.cnh_numero)}</span>${m.cnh_categoria ? ` <span class="badge badge-cinza">${esc(m.cnh_categoria)}</span>` : ''}`
       : (m.habilitacao_fluvial ? `<span class="mono">${esc(m.habilitacao_fluvial)}</span> <span class="badge badge-teal">Fluvial</span>` : '—')
     const validade = m.cnh_validade
       ? badgeVencimento(m.cnh_validade)
-      : (m.habilitacao_fluvial_validade ? badgeVencimento(m.habilitacao_fluvial_validade) : '<span style="color:#9CA3AF">—</span>')
+      : (m.habilitacao_fluvial_validade ? badgeVencimento(m.habilitacao_fluvial_validade) : '<span class="frm-sub">—</span>')
     const inicial = esc((m.nome || '?').charAt(0).toUpperCase())
     const avatar = frotaFotoAttr(m.foto_url, (m.nome || '?').charAt(0).toUpperCase())
       ? `<img ${frotaFotoAttr(m.foto_url, (m.nome || '?').charAt(0).toUpperCase())} alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;font-size:12px">`
-      : `<div style="width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#6B7280;flex-shrink:0">${inicial}</div>`
+      : `<div style="width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--cinza-500);flex-shrink:0">${inicial}</div>`
     return `<tr>
-      <td><div style="display:flex;align-items:center;gap:10px">${avatar}<div><strong>${esc(m.nome)}</strong>${m.matricula ? `<br><span class="mono" style="font-size:11px;color:#9CA3AF">Mat. ${esc(m.matricula)}</span>` : ''}</div></div></td>
+      <td><div style="display:flex;align-items:center;gap:10px">${avatar}<div><strong>${esc(m.nome)}</strong>${m.matricula ? `<br><span class="mono" style="font-size:11px;color:var(--cinza-400)">Mat. ${esc(m.matricula)}</span>` : ''}</div></div></td>
       <td><span class="badge ${m.vinculo === 'servidor' ? 'badge-verde' : 'badge-ouro'}">${m.vinculo === 'servidor' ? 'Servidor' : 'Terceirizado'}</span></td>
-      <td style="font-size:12px">${cnh}</td>
+      <td class="frm-pq">${cnh}</td>
       <td>${validade}</td>
-      <td style="font-size:12px">${m.unidades_organizacionais ? `<strong>${esc(m.unidades_organizacionais.sigla)}</strong>` : '—'}</td>
+      <td class="frm-pq">${m.unidades_organizacionais ? `<strong>${esc(m.unidades_organizacionais.sigla)}</strong>` : '—'}</td>
       <td class="mono" style="font-size:12px">${esc(m.telefone || '—')}</td>
       <td><span class="badge ${BADGE_STATUS_MOT[m.status]||'badge-cinza'}">${STATUS_MOT[m.status]||esc(m.status)}</span></td>
       ${_podeEditar ? `<td style="white-space:nowrap">
         <button class="btn btn-xs btn-ghost" onclick="abrirModalMotorista('${m.id}')">Editar</button>
-        ${!m.usuario_id ? `<button class="btn btn-xs" style="background:#F59E0B;color:#fff;border:none" onclick='abrirModalLoginMotorista("${m.id}","${esc(m.nome)}","${esc(m.cpf||'')}")'>Gerar login</button>` : ''}
+        ${!m.usuario_id ? `<button class="btn btn-xs btn-primary" onclick='abrirModalLoginMotorista("${m.id}","${esc(m.nome)}","${esc(m.cpf||'')}")'>Gerar login</button>` : ''}
       </td>` : ''}
     </tr>`
   }).join('')
@@ -848,7 +850,7 @@ function abrirModalVeiculo(id = null) {
   document.getElementById('v-foto-input').value = ''
   _setVeicFotoPreview(_vFotoUrlAtual)
 
-  document.getElementById('v-tabs').style.display = v ? 'flex' : 'none'
+  document.getElementById('v-tabs').style.display = v ? '' : 'none'
   mudarAbaVeiculo('dados')
   if (v) {
     carregarManutencaoVeiculo(v.id)
@@ -866,11 +868,11 @@ function mudarAbaVeiculo(aba) {
   document.getElementById('v-aba-multas').style.display       = aba === 'multas'       ? '' : 'none'
   document.getElementById('v-aba-consumo').style.display      = aba === 'consumo'      ? '' : 'none'
   document.getElementById('v-aba-autorizados').style.display  = aba === 'autorizados'  ? '' : 'none'
-  document.getElementById('v-tab-dados').classList.toggle('ativo', aba === 'dados')
-  document.getElementById('v-tab-manutencao').classList.toggle('ativo', aba === 'manutencao')
-  document.getElementById('v-tab-multas').classList.toggle('ativo', aba === 'multas')
-  document.getElementById('v-tab-consumo').classList.toggle('ativo', aba === 'consumo')
-  document.getElementById('v-tab-autorizados').classList.toggle('ativo', aba === 'autorizados')
+  document.getElementById('v-tab-dados').setAttribute('aria-selected', String(aba === 'dados'))
+  document.getElementById('v-tab-manutencao').setAttribute('aria-selected', String(aba === 'manutencao'))
+  document.getElementById('v-tab-multas').setAttribute('aria-selected', String(aba === 'multas'))
+  document.getElementById('v-tab-consumo').setAttribute('aria-selected', String(aba === 'consumo'))
+  document.getElementById('v-tab-autorizados').setAttribute('aria-selected', String(aba === 'autorizados'))
 }
 
 // ── Aba Consumo — abastecimentos VALIDADOS do veículo (padrão do
@@ -884,11 +886,11 @@ async function carregarConsumoVeiculo(veiculoId, medidor) {
   const { data, error } = await db.from('vw_frota_abastecimentos_detalhe').select('*')
     .eq('veiculo_id', veiculoId).eq('status', 'validado')
     .order('data_hora', { ascending: true })
-  if (error) { corpo.innerHTML = '<div style="color:#DC2626;font-size:13px">Erro ao carregar consumo</div>'; return }
+  if (error) { corpo.innerHTML = '<div style="color:var(--erro);font-size:13px">Erro ao carregar consumo</div>'; return }
 
   const regs = data || []
   if (!regs.length) {
-    corpo.innerHTML = '<div style="text-align:center;padding:20px;color:#9CA3AF">Nenhum abastecimento validado ainda para este veículo</div>'
+    corpo.innerHTML = '<div style="text-align:center;padding:20px;color:var(--cinza-400)">Nenhum abastecimento validado ainda para este veículo</div>'
     return
   }
 
@@ -912,11 +914,11 @@ async function carregarConsumoVeiculo(veiculoId, medidor) {
         <thead><tr><th>Data</th><th>Motorista</th><th>Litros</th><th>Valor</th><th>Contrato</th></tr></thead>
         <tbody>${recentes.map(a => `
           <tr>
-            <td style="font-size:12px">${new Date(a.data_hora).toLocaleDateString('pt-BR')}</td>
-            <td style="font-size:12px">${esc(a.motorista_nome)}</td>
+            <td class="frm-pq">${new Date(a.data_hora).toLocaleDateString('pt-BR')}</td>
+            <td class="frm-pq">${esc(a.motorista_nome)}</td>
             <td class="mono">${formatNum(a.litros_final, 2)} L</td>
             <td class="mono">${formatBRL(a.valor_final)}</td>
-            <td style="font-size:12px">${esc(a.contrato_numero || '—')}</td>
+            <td class="frm-pq">${esc(a.contrato_numero || '—')}</td>
           </tr>`).join('')}</tbody>
       </table>
     </div></div>`
@@ -933,7 +935,7 @@ async function carregarAutorizadosVeiculo(veiculoId) {
   lista.innerHTML = 'Carregando...'
   const { data, error } = await db.from('frota_veiculo_motoristas')
     .select('motorista_id, frota_motoristas(nome)').eq('veiculo_id', veiculoId)
-  if (error) { lista.innerHTML = '<div style="color:#DC2626;font-size:13px">Erro ao carregar autorizados</div>'; return }
+  if (error) { lista.innerHTML = '<div style="color:var(--erro);font-size:13px">Erro ao carregar autorizados</div>'; return }
   _autorizadosVeicAtual = data || []
   renderAutorizadosVeiculo()
 }
@@ -942,11 +944,11 @@ function renderAutorizadosVeiculo() {
   const lista = document.getElementById('v-autorizados-lista')
   lista.innerHTML = _autorizadosVeicAtual.length
     ? _autorizadosVeicAtual.map(a => `
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--borda,#E5E7EB);border-radius:8px;margin-bottom:6px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--borda,var(--cinza-200));border-radius:8px;margin-bottom:6px">
         <span style="font-size:13px">${esc(a.frota_motoristas?.nome || '—')}</span>
         <button type="button" class="btn-icon" onclick="removerAutorizado('${a.motorista_id}')" data-icon="x" title="Remover"></button>
       </div>`).join('')
-    : '<div style="text-align:center;padding:14px;color:#9CA3AF;font-size:13px">Nenhum motorista extra liberado</div>'
+    : '<div style="text-align:center;padding:14px;color:var(--cinza-400);font-size:13px">Nenhum motorista extra liberado</div>'
   bIconsAplicar(lista)
 
   const jaAutorizados = new Set(_autorizadosVeicAtual.map(a => a.motorista_id))
@@ -979,7 +981,7 @@ let _planosVeicAtual = [], _osVeicAtual = []
 async function carregarManutencaoVeiculo(veiculoId) {
   const elPlanos = document.getElementById('v-manut-planos')
   const elOs = document.getElementById('v-manut-os')
-  elPlanos.innerHTML = elOs.innerHTML = '<div style="text-align:center;color:#9CA3AF;padding:16px;font-size:13px">Carregando...</div>'
+  elPlanos.innerHTML = elOs.innerHTML = '<div style="text-align:center;color:var(--cinza-400);padding:16px;font-size:13px">Carregando...</div>'
   const [{ data: planos }, { data: os }] = await Promise.all([
     db.from('vw_frota_manutencoes_pendentes').select('*').eq('veiculo_id', veiculoId),
     db.from('vw_frota_os_detalhe').select('*').eq('veiculo_id', veiculoId).order('data_abertura', { ascending: false }),
@@ -987,7 +989,7 @@ async function carregarManutencaoVeiculo(veiculoId) {
   _planosVeicAtual = planos || []
   _osVeicAtual = os || []
   elPlanos.innerHTML = !_planosVeicAtual.length
-    ? '<div style="text-align:center;color:#9CA3AF;padding:16px;font-size:13px">Nenhum plano preventivo cadastrado</div>'
+    ? '<div style="text-align:center;color:var(--cinza-400);padding:16px;font-size:13px">Nenhum plano preventivo cadastrado</div>'
     : _planosVeicAtual.map(p => {
         const unidade = p.medidor === 'horimetro' ? 'h' : 'km'
         const intervalo = [
@@ -995,22 +997,22 @@ async function carregarManutencaoVeiculo(veiculoId) {
           p.intervalo_meses != null ? `${p.intervalo_meses} meses` : null
         ].filter(Boolean).join(' ou ')
         const sit = situacaoPlanoVeic(p)
-        return `<div class="v-manut-row" onclick="abrirDetalheManutencao('plano','${p.id}')" style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #F3F4F6;font-size:13px;cursor:pointer">
+        return `<div class="v-manut-row" onclick="abrirDetalheManutencao('plano','${p.id}')" style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--cinza-100);font-size:13px;cursor:pointer">
           <span style="flex:1">${esc(p.item)}</span>
-          <span class="mono" style="color:#6B7280">${intervalo || '—'}</span>
+          <span class="mono" style="color:var(--cinza-500)">${intervalo || '—'}</span>
           <span class="badge ${SITUACAO_BADGE_L[sit]}">${SITUACAO_LABEL_L[sit]}</span>
         </div>`
       }).join('')
   elOs.innerHTML = !_osVeicAtual.length
-    ? '<div style="text-align:center;color:#9CA3AF;padding:16px;font-size:13px">Nenhuma ordem de serviço registrada</div>'
+    ? '<div style="text-align:center;color:var(--cinza-400);padding:16px;font-size:13px">Nenhuma ordem de serviço registrada</div>'
     : _osVeicAtual.map(o => `
-      <div class="v-manut-row" onclick="abrirDetalheManutencao('os','${o.id}')" style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #F3F4F6;font-size:13px;flex-wrap:wrap;cursor:pointer">
-        <span class="mono" style="width:100px;color:#9CA3AF">${esc(o.codigo||'—')}</span>
+      <div class="v-manut-row" onclick="abrirDetalheManutencao('os','${o.id}')" style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--cinza-100);font-size:13px;flex-wrap:wrap;cursor:pointer">
+        <span class="mono" style="width:100px;color:var(--cinza-400)">${esc(o.codigo||'—')}</span>
         <span class="badge ${TIPO_OS_BADGE_L[o.tipo]||'badge-cinza'}">${TIPO_OS_LABEL_L[o.tipo]||o.tipo}</span>
         <span style="flex:1;min-width:120px">${esc(o.descricao)}</span>
         <span class="badge ${STATUS_OS_BADGE_L[o.status]||'badge-cinza'}">${STATUS_OS_LABEL_L[o.status]||o.status}</span>
         <span class="mono" style="width:90px;text-align:right">${o.custo_total != null ? formatBRL(o.custo_total) : '—'}</span>
-        <span style="width:90px;text-align:right;color:#9CA3AF">${formatData(o.data_abertura)}</span>
+        <span style="width:90px;text-align:right;color:var(--cinza-400)">${formatData(o.data_abertura)}</span>
       </div>`).join('')
 }
 
@@ -1043,12 +1045,12 @@ async function abrirDetalheManutencao(tipo, id) {
     if (!o) return
     document.getElementById('md2-titulo').textContent = 'Ordem de Serviço'
     document.getElementById('md2-subtitulo').textContent = o.codigo ? `Código ${o.codigo}` : ''
-    corpo.innerHTML = '<div style="text-align:center;color:#9CA3AF;padding:16px;font-size:13px">Carregando itens...</div>'
+    corpo.innerHTML = '<div style="text-align:center;color:var(--cinza-400);padding:16px;font-size:13px">Carregando itens...</div>'
     document.getElementById('modal-manut-detalhe').classList.add('aberto')
     const { data: itens } = await db.from('frota_os_itens').select('*').eq('os_id', o.id).order('criado_em')
     const linhasItens = (itens || []).map(it => `
       <tr>
-        <td>${esc(it.descricao)}${it.marca ? `<br><span style="font-size:11px;color:#9CA3AF">${esc(it.marca)}</span>` : ''}</td>
+        <td>${esc(it.descricao)}${it.marca ? `<br><span style="font-size:11px;color:var(--cinza-400)">${esc(it.marca)}</span>` : ''}</td>
         <td class="mono" style="text-align:right">${formatNum(it.quantidade,2)}</td>
         <td class="mono" style="text-align:right">${formatBRL(it.valor_unitario)}</td>
         <td class="mono" style="text-align:right;font-weight:600">${formatBRL(it.subtotal)}</td>
@@ -1065,12 +1067,12 @@ async function abrirDetalheManutencao(tipo, id) {
       ${itens?.length ? `
       <div class="md2-lbl" style="margin:12px 0 6px">Peças/itens</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px">
-        <thead><tr style="border-bottom:1px solid #E5E7EB"><th style="text-align:left;padding:4px 0">Descrição</th><th style="text-align:right;padding:4px 0">Qtd</th><th style="text-align:right;padding:4px 0">Valor</th><th style="text-align:right;padding:4px 0">Subtotal</th></tr></thead>
+        <thead><tr style="border-bottom:1px solid var(--cinza-200)"><th style="text-align:left;padding:4px 0">Descrição</th><th style="text-align:right;padding:4px 0">Qtd</th><th style="text-align:right;padding:4px 0">Valor</th><th style="text-align:right;padding:4px 0">Subtotal</th></tr></thead>
         <tbody>${linhasItens}</tbody>
       </table>` : ''}
       <div class="md2-campo" style="margin-top:10px"><span class="md2-lbl">Mão de obra</span><span class="mono">${formatBRL(o.custo_mao_obra||0)}</span></div>
       <div class="md2-campo"><span class="md2-lbl">Peças</span><span class="mono">${formatBRL(o.custo_pecas||0)}</span></div>
-      <div class="md2-campo"><span class="md2-lbl">Total</span><span class="mono" style="font-weight:700;color:var(--verde-c,#52B788)">${formatBRL(o.custo_total||0)}</span></div>
+      <div class="md2-campo"><span class="md2-lbl">Total</span><span class="mono" style="font-weight:700;color:var(--pri-700)">${formatBRL(o.custo_total||0)}</span></div>
       ${o.observacoes ? `<div class="md2-campo"><span class="md2-lbl">Observações</span><span>${esc(o.observacoes)}</span></div>` : ''}`
     return
   }
@@ -1097,7 +1099,7 @@ function consultarDetran() {
 
 async function carregarMultasVeiculo(veiculoId) {
   const el = document.getElementById('v-multas-lista')
-  el.innerHTML = '<div style="text-align:center;color:#9CA3AF;padding:16px;font-size:13px">Carregando...</div>'
+  el.innerHTML = '<div style="text-align:center;color:var(--cinza-400);padding:16px;font-size:13px">Carregando...</div>'
   const { data } = await db.from('frota_multas').select('*').eq('veiculo_id', veiculoId).order('data_infracao', { ascending: false })
   _multasVeiculoAtual = data || []
   document.getElementById('v-multas-form').style.display = _podeEditar ? '' : 'none'
@@ -1106,15 +1108,15 @@ async function carregarMultasVeiculo(veiculoId) {
 
 function renderMultasVeiculo() {
   const el = document.getElementById('v-multas-lista')
-  if (!_multasVeiculoAtual.length) { el.innerHTML = '<div style="text-align:center;color:#9CA3AF;padding:16px;font-size:13px">Nenhuma multa registrada</div>'; return }
+  if (!_multasVeiculoAtual.length) { el.innerHTML = '<div style="text-align:center;color:var(--cinza-400);padding:16px;font-size:13px">Nenhuma multa registrada</div>'; return }
   el.innerHTML = _multasVeiculoAtual.map(m => `
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F3F4F6;font-size:13px;flex-wrap:wrap">
-      <span style="color:#6B7280">${formatData(m.data_infracao)}</span>
-      <span style="flex:1;min-width:140px">${esc(m.descricao)}${m.orgao_autuador ? `<br><span style="font-size:11px;color:#9CA3AF">${esc(m.orgao_autuador)}</span>` : ''}</span>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--cinza-100);font-size:13px;flex-wrap:wrap">
+      <span style="color:var(--cinza-500)">${formatData(m.data_infracao)}</span>
+      <span style="flex:1;min-width:140px">${esc(m.descricao)}${m.orgao_autuador ? `<br><span style="font-size:11px;color:var(--cinza-400)">${esc(m.orgao_autuador)}</span>` : ''}</span>
       <span class="mono">${m.valor != null ? formatBRL(m.valor) : '—'}</span>
       ${m.pontos != null ? `<span class="badge badge-cinza">${m.pontos} pts</span>` : ''}
       <span class="badge ${STATUS_MULTA_BADGE[m.status]||'badge-cinza'}">${STATUS_MULTA_LABEL[m.status]||m.status}</span>
-      ${_podeEditar ? `<button class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="removerMulta('${m.id}')">${bico('trash')}</button>` : ''}
+      ${_podeEditar ? `<button class="btn btn-xs btn-ghost frm-erro" onclick="removerMulta('${m.id}')">${bico('trash')}</button>` : ''}
     </div>`).join('')
 }
 
@@ -1149,7 +1151,7 @@ async function adicionarMulta() {
 }
 
 async function removerMulta(id) {
-  if (!confirm('Remover este registro de multa?')) return
+  if (!(await sigucConfirmar({ titulo: 'Remover multa', texto: 'O registro desta multa sai do histórico do veículo.', ok: 'Remover', perigo: true }))) return
   const { error } = await db.from('frota_multas').delete().eq('id', id)
   if (error) { toast(error.message, 'error'); return }
   _multasVeiculoAtual = _multasVeiculoAtual.filter(m => m.id !== id)
@@ -1218,7 +1220,7 @@ async function salvarVeiculo() {
 
 async function excluirVeiculo() {
   if (!_editVeiculoId) return
-  if (!confirm('Inativar este veículo? Ele sai das listagens, mas o histórico é preservado.')) return
+  if (!(await sigucConfirmar({ titulo: 'Inativar veículo', texto: 'Ele sai das listagens, mas o histórico é preservado.', ok: 'Inativar', perigo: true }))) return
   const { error } = await db.from('frota_veiculos').update({ ativo: false }).eq('id', _editVeiculoId)
   if (error) { toast(error.message, 'error'); return }
   toast('Veículo inativado', 'success')
@@ -1391,7 +1393,7 @@ async function confirmarLoginMotorista() {
 async function gerarLoginsMotoristasPendentes() {
   const pendentes = _motoristas.filter(m => m.status === 'ativo' && !m.usuario_id).length
   if (!pendentes) { toast('Todos os motoristas ativos já possuem login no app', 'success'); return }
-  if (!confirm(`Criar acesso ao App Frota para ${pendentes} motorista(s) ativo(s) sem login? As senhas provisórias serão geradas automaticamente.`)) return
+  if (!(await sigucConfirmar({ titulo: 'Criar acesso ao App Frota', texto: `Criar acesso para ${pendentes} motorista(s) ativo(s) sem login?\n\nAs senhas provisórias serão geradas automaticamente.`, ok: 'Criar acessos' }))) return
   try {
     const result = await chamarGerarLoginMotorista({ lote: true })
     mostrarCredenciaisMotorista(result.resultados, result.erros)
@@ -1409,7 +1411,7 @@ function mostrarCredenciaisMotorista(lista, erros = []) {
         <td>${esc(r.login)}${r.login_por_cpf ? ' <span class="badge badge-ouro" style="font-size:10px">CPF</span>' : ''}</td>
         <td style="font-family:monospace;font-weight:600">${esc(r.senha_temp)}</td>
       </tr>`).join('')
-    : '<tr><td colspan="3" style="color:#9CA3AF">Nenhum acesso criado.</td></tr>'
+    : '<tr><td colspan="3" style="color:var(--cinza-400)">Nenhum acesso criado.</td></tr>'
   const errosEl = document.getElementById('cred-mot-erros')
   errosEl.style.display = erros.length ? '' : 'none'
   errosEl.innerHTML = erros.length
@@ -1427,7 +1429,7 @@ function copiarCredenciaisMotorista() {
 
 async function excluirMotorista() {
   if (!_editMotoristaId) return
-  if (!confirm('Inativar este motorista? Ele sai das listagens, mas o histórico é preservado.')) return
+  if (!(await sigucConfirmar({ titulo: 'Inativar motorista', texto: 'Ele sai das listagens, mas o histórico é preservado.', ok: 'Inativar', perigo: true }))) return
   const { error } = await db.from('frota_motoristas').update({ ativo: false }).eq('id', _editMotoristaId)
   if (error) { toast(error.message, 'error'); return }
   toast('Motorista inativado', 'success')
@@ -1447,13 +1449,13 @@ function abrirModalDocs(veiculoId) {
 function renderDocs() {
   const docs = _docsPorVeiculo[_docsVeiculoId] || []
   const el = document.getElementById('docs-lista')
-  if (!docs.length) { el.innerHTML = '<div style="text-align:center;color:#9CA3AF;padding:16px;font-size:13px">Nenhum documento cadastrado</div>'; return }
+  if (!docs.length) { el.innerHTML = '<div style="text-align:center;color:var(--cinza-400);padding:16px;font-size:13px">Nenhum documento cadastrado</div>'; return }
   el.innerHTML = docs.map(d => `
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F3F4F6;font-size:13px">
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--cinza-100);font-size:13px">
       <span class="badge badge-cinza">${TIPO_DOC[d.tipo] || esc(d.tipo)}</span>
       <span style="flex:1">${esc(d.numero || d.descricao || '—')}</span>
       ${badgeVencimento(d.data_vencimento, 'Sem vencimento')}
-      ${_podeEditar ? `<button class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="removerDoc('${d.id}')">${bico('trash')}</button>` : ''}
+      ${_podeEditar ? `<button class="btn btn-xs btn-ghost frm-erro" onclick="removerDoc('${d.id}')">${bico('trash')}</button>` : ''}
     </div>`).join('')
 }
 
@@ -1482,7 +1484,7 @@ async function adicionarDoc() {
 }
 
 async function removerDoc(id) {
-  if (!confirm('Remover este documento?')) return
+  if (!(await sigucConfirmar({ titulo: 'Remover documento', texto: 'O documento sai da lista do veículo.', ok: 'Remover', perigo: true }))) return
   const { error } = await db.from('frota_veiculo_documentos').delete().eq('id', id)
   if (error) { toast(error.message, 'error'); return }
   _docsPorVeiculo[_docsVeiculoId] = (_docsPorVeiculo[_docsVeiculoId] || []).filter(d => d.id !== id)
@@ -1498,47 +1500,5 @@ function fecharModal(qual) {
 }
 </script>
 
-<style>
-.tab-btn {
-  padding: 6px 18px; border: none; background: transparent;
-  border-radius: 7px; font-size: 13px; font-weight: 500;
-  color: var(--texto-secundario, #6B7280); cursor: pointer;
-  transition: background .15s, color .15s;
-}
-.tab-btn.ativo { background: white; color: var(--floresta, #0A1A0F); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.tab-btn:hover:not(.ativo) { background: rgba(255,255,255,.5); }
-.form-section-label {
-  font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .06em; color: var(--verde-c, #52B788);
-  padding: 8px 0 4px; margin-bottom: 12px;
-}
-/* Campo de foto do veículo */
-.veic-foto-wrap { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
-.veic-foto-preview {
-  width:120px; height:80px; border-radius:10px; object-fit:cover;
-  border:2px dashed var(--verde-c,#52B788); background:#f3f4f6;
-  display:flex; align-items:center; justify-content:center;
-  color:var(--verde-c,#52B788); font-size:28px; overflow:hidden; flex-shrink:0;
-}
-.veic-foto-preview img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
-.veic-foto-btn {
-  display:block; font-size:12px; font-weight:600; color:var(--verde-c,#52B788);
-  background:rgba(82,183,136,.1); border:1px dashed var(--verde-c,#52B788);
-  border-radius:8px; padding:6px 14px; cursor:pointer; transition:background .15s;
-}
-.veic-foto-btn:hover { background:rgba(82,183,136,.2); }
-.veic-foto-remover { font-size:11px; color:#EF4444; cursor:pointer; display:none; margin-top:6px; }
-.veic-foto-remover.visivel { display:block; }
-/* Painel de disponibilidade */
-.veic-disp-grid { display:flex; flex-wrap:wrap; gap:8px; }
-.veic-disp-card {
-  border:1px solid var(--borda,#E5E7EB); border-radius:10px; padding:8px 10px;
-  min-width:140px; background:#fff;
-}
-/* Linhas clicáveis da aba Manutenção + modal de detalhes */
-.v-manut-row:hover { background:#F9FAFB; }
-.md2-campo { display:flex; gap:10px; padding:6px 0; border-bottom:1px solid #F3F4F6; font-size:13px; }
-.md2-lbl { width:150px; flex-shrink:0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#9CA3AF; }
-</style>
 </body>
 </html>
