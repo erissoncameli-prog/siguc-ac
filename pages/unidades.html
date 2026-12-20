@@ -2,274 +2,24 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Unidades de Conservação</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/unidades.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
-<style>
-/* ── Abas ── */
-.page-tabs {
-  display: flex;
-  gap: 2px;
-  border-bottom: 2px solid var(--borda);
-  margin-bottom: 20px;
-}
-.page-tab {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 18px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--cinza-500);
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
-  transition: color .15s, border-color .15s;
-  user-select: none;
-  background: none;
-  border-top: none;
-  border-left: none;
-  border-right: none;
-}
-.page-tab:hover { color: var(--cinza-800); }
-.page-tab.ativo {
-  color: var(--verde-c);
-  border-bottom-color: var(--verde-c);
-  font-weight: 600;
-}
-.page-tab-badge {
-  font-size: 10px;
-  background: #f3f4f6;
-  color: var(--cinza-500);
-  border-radius: 8px;
-  padding: 1px 6px;
-}
-.page-tab.ativo .page-tab-badge {
-  background: rgba(82,183,136,.15);
-  color: var(--verde-c);
-}
-.tab-panel { display: none; }
-.tab-panel.ativo { display: block; }
-
-/* ── Árvore de documentos ── */
-.tree-uc {
-  background: var(--branco);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-lg);
-  overflow: hidden;
-  margin-bottom: 10px;
-}
-.tree-uc-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 16px;
-  cursor: pointer;
-  user-select: none;
-  transition: background .15s;
-}
-.tree-uc-header:hover { background: #f9fafb; }
-.tree-uc-header.aberto { border-bottom: 1px solid var(--borda); }
-.tree-uc-chevron {
-  width: 16px; height: 16px;
-  color: var(--cinza-400);
-  flex-shrink: 0;
-  transition: transform .2s;
-}
-.tree-uc-header.aberto .tree-uc-chevron { transform: rotate(90deg); }
-.tree-uc-icone { font-size: 18px; flex-shrink: 0; }
-.tree-uc-nome {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--cinza-900);
-  flex: 1;
-}
-.tree-uc-codigo {
-  font-size: 11px;
-  color: var(--cinza-400);
-  font-family: var(--font-mono);
-}
-.tree-uc-badge {
-  font-size: 10px;
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-  border-radius: 10px;
-  padding: 1px 8px;
-  flex-shrink: 0;
-}
-.tree-uc-body { display: none; }
-.tree-uc-body.aberto { display: block; }
-
-.tree-tipo { border-bottom: 1px solid #f3f4f6; }
-.tree-tipo:last-child { border-bottom: none; }
-.tree-tipo-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px 9px 36px;
-  cursor: pointer;
-  user-select: none;
-  background: #fafafa;
-  transition: background .15s;
-}
-.tree-tipo-header:hover { background: #f3f4f6; }
-.tree-tipo-header.aberto { border-bottom: 1px solid #f3f4f6; }
-.tree-tipo-chevron {
-  width: 13px; height: 13px;
-  color: var(--cinza-400);
-  flex-shrink: 0;
-  transition: transform .2s;
-}
-.tree-tipo-header.aberto .tree-tipo-chevron { transform: rotate(90deg); }
-.tree-tipo-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--cinza-600);
-  text-transform: uppercase;
-  letter-spacing: .05em;
-  flex: 1;
-}
-.tree-tipo-count {
-  font-size: 10px;
-  color: var(--cinza-400);
-  background: #f3f4f6;
-  border-radius: 8px;
-  padding: 1px 6px;
-}
-.tree-tipo-body { display: none; }
-.tree-tipo-body.aberto { display: block; }
-
-.tree-doc {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 16px 9px 52px;
-  border-bottom: 1px solid #f9fafb;
-  transition: background .12s;
-}
-.tree-doc:last-child { border-bottom: none; }
-.tree-doc:hover { background: #f9fafb; }
-.tree-doc-icone { font-size: 14px; flex-shrink: 0; color: var(--cinza-400); }
-.tree-doc-titulo {
-  font-size: 12px;
-  color: var(--cinza-800);
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tree-doc-acoes { display: flex; gap: 5px; flex-shrink: 0; }
-.tree-doc-ver {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: #166534;
-  text-decoration: none;
-  padding: 3px 8px;
-  border-radius: 5px;
-  border: 1px solid #bbf7d0;
-  background: #f0fdf4;
-  flex-shrink: 0;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background .12s;
-}
-.tree-doc-ver:hover { background: #dcfce7; }
-.tree-doc-baixar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: #1d4ed8;
-  text-decoration: none;
-  padding: 3px 8px;
-  border-radius: 5px;
-  border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  flex-shrink: 0;
-  white-space: nowrap;
-  transition: background .12s;
-}
-.tree-doc-baixar:hover { background: #dbeafe; }
-.tree-doc-pub {
-  font-size: 10px;
-  color: #166534;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 8px;
-  padding: 1px 6px;
-  flex-shrink: 0;
-}
-.tree-vazio {
-  padding: 32px;
-  text-align: center;
-  color: var(--cinza-400);
-  font-size: 13px;
-}
-
-/* Viewer modal */
-.doc-viewer-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.6);
-  z-index: 1000;
-  align-items: center;
-  justify-content: center;
-}
-.doc-viewer-overlay.aberto { display: flex; }
-.doc-viewer-box {
-  background: #fff;
-  border-radius: 12px;
-  width: 92vw;
-  height: 90vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0,0,0,.35);
-}
-.doc-viewer-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--borda);
-  flex-shrink: 0;
-}
-.doc-viewer-titulo {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--cinza-900);
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.doc-viewer-close {
-  background: none;
-  border: none;
-  font-size: 20px;
-  color: var(--cinza-400);
-  cursor: pointer;
-  line-height: 1;
-  padding: 0 4px;
-}
-.doc-viewer-close:hover { color: var(--cinza-700); }
-.doc-viewer-frame { flex: 1; border: none; width: 100%; }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal UC -->
 <div class="modal-overlay" id="modal-uc">
-  <div class="modal" style="max-width:720px">
+  <div class="modal und-modal-720">
     <div class="modal-header">
       <div class="modal-title" id="modal-titulo">Nova Unidade de Conservação</div>
       <button class="modal-close" onclick="fecharModalUC()">×</button>
@@ -355,7 +105,7 @@
 
 <!-- Modal Documento -->
 <div class="modal-overlay" id="modal-doc">
-  <div class="modal" style="max-width:640px">
+  <div class="modal und-modal-640">
     <div class="modal-header">
       <div class="modal-title">Novo Documento</div>
       <button class="modal-close" onclick="fecharModalDoc()">×</button>
@@ -396,16 +146,16 @@
 </div>
 
 <!-- Viewer de documento -->
-<div class="doc-viewer-overlay" id="doc-viewer">
+<div class="doc-viewer-overlay mesa-ov" id="doc-viewer" aria-labelledby="doc-viewer-titulo">
   <div class="doc-viewer-box">
     <div class="doc-viewer-header">
-      <span style="font-size:16px">📄</span>
+      <span class="und-viewer-ic" data-icon="file-text"></span>
       <span class="doc-viewer-titulo" id="doc-viewer-titulo"></span>
-      <a id="doc-viewer-baixar" href="#" target="_blank" download class="tree-doc-baixar" style="margin-right:4px">
+      <a id="doc-viewer-baixar" href="#" target="_blank" download class="tree-doc-baixar und-mr4">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Baixar
       </a>
-      <button class="doc-viewer-close" onclick="fecharViewer()">×</button>
+      <button class="doc-viewer-close" data-fechar onclick="fecharViewer()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <iframe class="doc-viewer-frame" id="doc-viewer-frame" src=""></iframe>
   </div>
@@ -419,8 +169,8 @@ const TIPO_LABEL = {
   contrato: 'Contrato', mapeamento: 'Mapeamento', outro: 'Outros Documentos'
 }
 const TIPO_ICONE = {
-  plano_manejo: '📋', decreto_criacao: '🏛️', ata_reuniao: '📝',
-  relatorio_tecnico: '📊', contrato: '📄', mapeamento: '🗺️', outro: '📁'
+  plano_manejo: 'clipboard', decreto_criacao: 'building', ata_reuniao: 'edit',
+  relatorio_tecnico: 'bar-chart', contrato: 'file-text', mapeamento: 'map', outro: 'paperclip'
 }
 const TIPO_ORDEM = ['decreto_criacao','plano_manejo','relatorio_tecnico','ata_reuniao','mapeamento','contrato','outro']
 
@@ -460,7 +210,7 @@ let _abaAtiva = 'lista'
       <div class="tab-panel ativo" id="tab-lista">
         <div class="filter-bar">
           <input class="form-control search-input" id="busca-uc" placeholder="Buscar UC..." oninput="filtrarUCs()">
-          <select class="form-control" id="fil-categoria" style="width:160px" onchange="filtrarUCs()">
+          <select class="form-control und-sel-m" id="fil-categoria" onchange="filtrarUCs()">
             <option value="">Todas as categorias</option>
             <option value="APA">APA</option><option value="ARIE">ARIE</option>
             <option value="ESEC">ESEC</option><option value="FLOE">FLOE</option><option value="FLONA">FLONA</option>
@@ -469,32 +219,32 @@ let _abaAtiva = 'lista'
             <option value="RESEX">RESEX</option><option value="RPPN">RPPN</option>
             <option value="RVS">RVS</option>
           </select>
-          <select class="form-control" id="fil-esfera" style="width:140px" onchange="filtrarUCs()">
+          <select class="form-control und-sel-s" id="fil-esfera" onchange="filtrarUCs()">
             <option value="">Todas as esferas</option>
             <option value="estadual" selected>Estadual</option>
             <option value="federal">Federal</option>
             <option value="municipal">Municipal</option>
             <option value="privada">Privada</option>
           </select>
-          <select class="form-control" id="fil-grupo" style="width:160px" onchange="filtrarUCs()">
+          <select class="form-control und-sel-m" id="fil-grupo" onchange="filtrarUCs()">
             <option value="">Todos os grupos</option>
             <option value="protecao_integral">Proteção Integral</option>
             <option value="uso_sustentavel">Uso Sustentável</option>
           </select>
-          <select class="form-control" id="fil-status" style="width:160px" onchange="filtrarUCs()">
+          <select class="form-control und-sel-m" id="fil-status" onchange="filtrarUCs()">
             <option value="">Todos os status</option>
             <option value="regularizada">Regularizada</option>
             <option value="em_regularizacao">Em Regularização</option>
             <option value="criada">Criada</option>
           </select>
-          ${_podeEditar ? '<button class="btn btn-primary" onclick="abrirModalUC()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova UC</button>' : ''}
+          ${_podeEditar ? `<button class="btn btn-primary" onclick="abrirModalUC()">${bico('plus')} Nova UC</button>` : ''}
         </div>
         <div class="card">
           <div class="table-wrap">
             <div class="table-scroll">
               <table>
                 <thead><tr><th>Código</th><th>Nome</th><th>Categoria</th><th>Grupo</th><th>Área (ha)</th><th>Municípios</th><th>Status</th>${_podeEditar?'<th>Ações</th>':''}</tr></thead>
-                <tbody id="tbody-ucs"><tr><td colspan="8" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+                <tbody id="tbody-ucs">${skeletonTabelaHTML(8, 6)}</tbody>
               </table>
             </div>
           </div>
@@ -505,7 +255,7 @@ let _abaAtiva = 'lista'
       <div class="tab-panel" id="tab-documentos">
         <div class="filter-bar">
           <input class="form-control search-input" id="busca-doc" placeholder="Buscar documento..." oninput="filtrarDocs()">
-          <select class="form-control" id="fil-tipo" style="width:180px" onchange="filtrarDocs()">
+          <select class="form-control und-sel-l" id="fil-tipo" onchange="filtrarDocs()">
             <option value="">Todos os tipos</option>
             <option value="plano_manejo">Plano de Manejo</option>
             <option value="decreto_criacao">Decreto de Criação</option>
@@ -514,8 +264,8 @@ let _abaAtiva = 'lista'
             <option value="mapeamento">Mapeamento</option>
             <option value="outro">Outros</option>
           </select>
-          <select class="form-control" id="fil-uc-lista" style="width:200px" onchange="filtrarDocs()"><option value="">Todas as UCs</option></select>
-          ${_podeEditarDoc ? '<button class="btn btn-primary" onclick="abrirModalDoc()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Adicionar</button>' : ''}
+          <select class="form-control und-sel-xl" id="fil-uc-lista" onchange="filtrarDocs()"><option value="">Todas as UCs</option></select>
+          ${_podeEditarDoc ? `<button class="btn btn-primary" onclick="abrirModalDoc()">${bico('plus')} Adicionar</button>` : ''}
         </div>
         <div id="arvore"></div>
       </div>
@@ -591,17 +341,17 @@ function renderTabelaUCs(lista) {
   const pe = _podeEditar
   const tbody = document.getElementById('tbody-ucs')
   if (!lista.length) {
-    tbody.innerHTML = `<tr><td colspan="${pe?8:7}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma unidade encontrada</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="${pe?8:7}" class="und-vazio">Nenhuma unidade encontrada</td></tr>`
     return
   }
   tbody.innerHTML = lista.map(u => `
     <tr>
       <td class="mono"><strong>${esc(u.codigo)}</strong></td>
-      <td>${esc(u.nome)}${u.sigla?` <span style="font-size:11px;color:#9CA3AF">(${esc(u.sigla)})</span>`:''}</td>
+      <td>${esc(u.nome)}${u.sigla?` <span class="und-sigla">(${esc(u.sigla)})</span>`:''}</td>
       <td><span class="badge ${BADGE_CATEGORIA[u.categoria]||'badge-cinza'}">${esc(u.categoria)}</span></td>
       <td><span class="badge ${u.grupo==='protecao_integral'?'badge-verde':'badge-teal'}">${u.grupo==='protecao_integral'?'Prot. Integral':'Uso Sust.'}</span></td>
       <td class="mono">${u.area_ha ? formatNum(u.area_ha, 0) : '—'}</td>
-      <td style="font-size:12px;color:#6B7280">${u.municipios?.join(', ')||'—'}</td>
+      <td class="und-mun">${u.municipios?.join(', ')||'—'}</td>
       <td><span class="badge ${BADGE_STATUS_UC[u.status]||'badge-cinza'}">${esc(t('status_uc.'+u.status))}</span></td>
       ${pe ? `<td>
         <button class="btn btn-xs btn-ghost" onclick='editarUC(${JSON.stringify(u)})'>Editar</button>
@@ -720,7 +470,7 @@ function filtrarDocs() {
 function renderArvore(lista) {
   const container = document.getElementById('arvore')
   if (!lista.length) {
-    container.innerHTML = '<div class="tree-vazio">📁 Nenhum documento encontrado</div>'
+    container.innerHTML = '<div class="tree-vazio">Nenhum documento encontrado</div>'
     return
   }
 
@@ -763,7 +513,7 @@ function renderArvore(lista) {
       const tipoId = `${ucId}-tipo-${tipoIdx++}`
       const docsHtml = tdocs.map(d => `
         <div class="tree-doc">
-          <span class="tree-doc-icone">📄</span>
+          <span class="tree-doc-icone">${bico('file-text')}</span>
           <span class="tree-doc-titulo" title="${esc(d.titulo)}">${esc(d.titulo)}</span>
           ${d.publico ? '<span class="tree-doc-pub">Público</span>' : ''}
           <div class="tree-doc-acoes">
@@ -782,7 +532,7 @@ function renderArvore(lista) {
         <div class="tree-tipo">
           <div class="tree-tipo-header" id="${tipoId}-h" onclick="toggleTipo('${tipoId}')">
             <svg class="tree-tipo-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            <span style="font-size:13px">${TIPO_ICONE[tipo]||'📁'}</span>
+            <span class="und-tipo-ic">${bico(TIPO_ICONE[tipo]||'paperclip')}</span>
             <span class="tree-tipo-label">${TIPO_LABEL[tipo]||tipo}</span>
             <span class="tree-tipo-count">${tdocs.length}</span>
           </div>
@@ -795,11 +545,11 @@ function renderArvore(lista) {
         <div class="tree-uc-header" id="${ucId}-h" onclick="toggleUC('${ucId}')">
           <svg class="tree-uc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           ${uc && _logoMap[uc.id]
-            ? `<img src="${_logoMap[uc.id]}" style="width:36px;height:36px;object-fit:contain;border-radius:4px;flex-shrink:0" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tree-uc-icone',textContent:'🌿'}))">`
-            : '<span class="tree-uc-icone">🌿</span>'}
-          <div style="flex:1;min-width:0">
+            ? `<img src="${esc(_logoMap[uc.id])}" alt="" class="und-uc-logo" onerror="undLogoFalhou(this)">`
+            : `<span class="tree-uc-icone">${bico('leaf')}</span>`}
+          <div class="und-uc-txt">
             <div class="tree-uc-nome">${nome}</div>
-            ${uc ? (() => { const info = _infoMap[uc.id]||{}; const area = info.area_ha ? Number(info.area_ha).toLocaleString('pt-BR',{maximumFractionDigits:0})+' ha' : ''; const gestor = info.gestor_nome || info.orgao_gestor || ''; return (area||gestor) ? `<div style="font-size:11px;color:var(--cinza-400);margin-top:1px;display:flex;gap:10px;flex-wrap:wrap">${area?`<span>📐 ${area}</span>`:''}${gestor?`<span>👤 ${gestor}</span>`:''}</div>` : ''; })() : ''}
+            ${uc ? (() => { const info = _infoMap[uc.id]||{}; const area = info.area_ha ? Number(info.area_ha).toLocaleString('pt-BR',{maximumFractionDigits:0})+' ha' : ''; const gestor = info.gestor_nome || info.orgao_gestor || ''; return (area||gestor) ? `<div class="und-uc-meta">${area?`<span>${bico('ruler')} ${esc(area)}</span>`:''}${gestor?`<span>${bico('user')} ${esc(gestor)}</span>`:''}</div>` : ''; })() : ''}
           </div>
           ${codigo ? `<span class="tree-uc-codigo">${codigo}</span>` : ''}
           <span class="tree-uc-badge">${docs.length} doc${docs.length !== 1 ? 's' : ''}</span>
@@ -869,6 +619,10 @@ function abrirViewer(titulo, url) {
   document.getElementById('doc-viewer-frame').src = url
   document.getElementById('doc-viewer-baixar').href = url
   document.getElementById('doc-viewer').classList.add('aberto')
+}
+// logo da UC que não carregou vira o ícone de folha
+function undLogoFalhou(img) {
+  const s = document.createElement('span'); s.className = 'tree-uc-icone'; s.innerHTML = bico('leaf'); img.replaceWith(s)
 }
 function fecharViewer() {
   document.getElementById('doc-viewer').classList.remove('aberto')

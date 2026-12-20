@@ -238,6 +238,15 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   telas. A página redefinia `.kpi-card` e `.modal-overlay` no próprio `<style>`, por cima do sistema: saiu; a janela "Novo
   inventário" usa `.modal`/`.form-control` do sistema, a gaveta de detalhe é `mesa-ov` com botão `data-fechar` (Esc fecha
   pela pilha), cartão sem faixa lateral colorida, `toast('erro'/'sucesso')` → `error`/`success`.
+  **2º lote (20/12)**: Unidades, Documentos (as duas com a mesma árvore de documentos: ícones por `bico()` em
+  `TIPO_ICONE`, logo da UC que falha vira folha por `undLogoFalhou`), Brigadas, Painel do Gestor e Dashboard Executivo.
+  Telas pesadas: o `<style>` foi para `css/<tela>.css` e as cores fixas — também dentro de `style=""` — viraram tokens por
+  um mapa de cores; `style=""` restante fica com token (o tema funciona), convertido em classe quando repetido. Texto
+  branco sobre fundo colorido continua `#fff` (`--branco` escurece no tema escuro). Cores de DADOS de gráfico (Executivo)
+  ficam fixas. **Painel do Gestor**: a situação do prazo (SLA) era só a faixa colorida na borda do cartão — agora é
+  texto ("· vencido", "· menos de 6 h") colorido no próprio prazo; janelas `.modal-bg` ganharam `mesa-ov` + `data-fechar`.
+  ⚠️ A guarda `tests/ui-estados.test.js` lê o HTML procurando `table-wrap|table-scroll|overflow-x`: contêiner de rolagem
+  de tabela usa a classe do sistema `table-wrap`, nunca uma classe própria só no CSS (Ar, Bacias e Plataformas reprovaram).
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5556,8 +5565,8 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes), a Parte 4, Onda A inteira e o 1º lote da Onda B (Visão Geral, Equipe, Monitoramento, Ocorrências, Netflora
-— 26 telas em `body.mesa`). Próximo: resto da Onda B (Unidades, Documentos, Brigadas, Painel do Gestor, Executivo, Fogo e
+componentes), a Parte 4, Onda A inteira e 2 lotes da Onda B (Visão Geral, Equipe, Monitoramento, Ocorrências, Netflora,
+Unidades, Documentos, Brigadas, Painel do Gestor, Executivo — 31 telas em `body.mesa`). Próximo: resto da Onda B (Fogo e
 Desmatamento, Relatórios, Estrutura Organizacional, Alertas, Pesquisas). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica

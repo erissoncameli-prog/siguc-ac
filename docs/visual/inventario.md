@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 52 · **já no design system (body.mesa):** 20 · **CSS dentro do HTML:** 3201 linhas · **cores fixas:** 3363 · **emojis:** 587 · **style inline:** 3214 · **JS inline:** 36952 linhas
+**Telas de mesa:** 52 · **já no design system (body.mesa):** 25 · **CSS dentro do HTML:** 2579 linhas · **cores fixas:** 3148 · **emojis:** 515 · **style inline:** 3173 · **JS inline:** 36959 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -22,21 +22,21 @@
 | A | `saude-sistema` | sim | 0 | 1 | 0 | 0 | 247 |  |
 | A | `socio-questionarios` | sim | 0 | 1 | 0 | 0 | 667 |  |
 | A | `usuarios` | sim | 0 | 1 | 0 | 0 | 341 |  |
-| B | `unidades` | — | 248 | 27 | 15 | 23 | 421 |  |
-| B | `documentos` | — | 213 | 23 | 15 | 9 | 257 |  |
 | B | `estrutura-organizacional` | — | 143 | 89 | 0 | 82 | 862 |  |
 | B | `painel-fogo-desmatamento` | — | 137 | 37 | 0 | 3 | 515 |  |
 | B | `pesquisas` | — | 118 | 209 | 86 | 136 | 1587 |  |
 | B | `relatorios` | — | 114 | 90 | 0 | 71 | 753 |  |
-| B | `painel-gestor` | — | 90 | 87 | 18 | 51 | 497 |  |
-| B | `dashboard-executivo` | — | 54 | 86 | 24 | 25 | 365 |  |
 | B | `alertas-ambientais` | — | 42 | 188 | 59 | 136 | 793 |  |
-| B | `brigadas` | — | 17 | 19 | 0 | 60 | 646 |  |
+| B | `brigadas` | sim | 0 | 2 | 0 | 55 | 646 |  |
 | B | `dashboard` | sim | 0 | 1 | 0 | 2 | 135 |  |
+| B | `dashboard-executivo` | sim | 0 | 22 | 0 | 25 | 365 |  |
+| B | `documentos` | sim | 0 | 1 | 0 | 0 | 256 |  |
 | B | `equipe` | sim | 0 | 1 | 0 | 0 | 118 |  |
 | B | `monitoramento` | sim | 0 | 1 | 0 | 0 | 104 |  |
 | B | `netflora` | sim | 0 | 1 | 2 | 0 | 375 |  |
 | B | `ocorrencias` | sim | 0 | 1 | 0 | 0 | 147 |  |
+| B | `painel-gestor` | sim | 0 | 1 | 0 | 46 | 501 |  |
+| B | `unidades` | sim | 0 | 1 | 0 | 1 | 425 |  |
 | C | `frota-viagens` | — | 68 | 96 | 0 | 88 | 842 | frota-wise |
 | C | `admin-brigadas` | — | 58 | 51 | 10 | 112 | 1027 |  |
 | C | `frota-dashboard` | — | 54 | 27 | 0 | 46 | 846 |  |

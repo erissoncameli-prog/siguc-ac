@@ -1,0 +1,24 @@
+/* Brigadas — gestão (pages/brigadas.html). Cores só de tokens: segue o tema da mesa (body.mesa). */
+.tab-btn {
+  padding: 6px 18px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto-secundario, var(--cinza-500));
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.tab-btn.ativo {
+  background: var(--branco);
+  color: var(--floresta, var(--cinza-900));
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+.tab-btn:hover:not(.ativo) { background: rgba(255,255,255,.5); }
+
+/* ── conversão para a mesa (Onda B) ── */
+.modal.brg-modal-480 { max-width: 480px; }
+.modal.brg-modal-560 { max-width: 560px; }
+.modal.brg-modal-640 { max-width: 640px; }
+.modal.brg-modal-680 { max-width: 680px; }

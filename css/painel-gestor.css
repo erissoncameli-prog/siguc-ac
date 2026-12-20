@@ -1,0 +1,110 @@
+/* Painel do Gestor (pages/painel-gestor.html). Cores só de tokens: segue o tema da mesa (body.mesa). */
+/* ── layout ── */
+.pg-wrapper { display:flex; flex-direction:column; gap:14px; height:calc(100vh - 108px); min-height:500px; }
+.pg-topbar  { display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex-shrink:0; }
+.pg-body    { display:flex; gap:12px; flex:1; min-height:0; }
+.pg-inbox   { flex:1; display:flex; flex-direction:column; gap:8px; overflow-y:auto; padding-right:2px; }
+.pg-detalhe { width:340px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; overflow-y:auto; }
+
+/* ── KPI bar ── */
+.kpi-bar   { display:flex; gap:8px; }
+.kpi-chip  { flex:1; background:var(--branco); border:1px solid var(--borda); border-radius:10px; padding:10px 14px; text-align:center; }
+.kpi-val   { font-size:22px; font-weight:800; color:var(--txt); line-height:1; font-variant-numeric:tabular-nums; }
+.kpi-lbl   { font-size:10px; color:var(--cinza-400); text-transform:uppercase; letter-spacing:.06em; margin-top:3px; }
+/* cor só quando o número pede atenção (classe .tem ligada pela tela quando > 0) */
+.kpi-chip.vencido.tem .kpi-val { color:var(--erro); }
+.kpi-chip.critico.tem .kpi-val { color:var(--erro); }
+
+/* ── tabs ── */
+.tab-row  { display:flex; gap:4px; background:var(--cinza-100); border-radius:10px; padding:3px; flex-shrink:0; }
+.tab-btn  { flex:1; white-space:nowrap; padding:6px 14px; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; background:transparent; color:var(--cinza-500); transition:all .15s; }
+.tab-btn.ativo { background:var(--sup); color:var(--txt); box-shadow:0 1px 3px rgba(0,0,0,.1); }
+
+/* ── notif card ── */
+.notif-card {
+  background:var(--branco); border:1px solid var(--borda); border-radius:10px;
+  padding:12px 14px; cursor:pointer;
+  transition:border-color .15s, box-shadow .15s; flex-shrink:0;
+}
+.notif-card:hover { box-shadow:0 2px 8px rgba(0,0,0,.08); border-color:var(--pri-600); }
+.notif-card.ativo { border-color:var(--pri-600); background:var(--verde-bg); }
+.notif-card.sla-vencido .notif-prazo, .notif-card.sla-critico .notif-prazo { color:var(--erro); font-weight:700; }
+.notif-card.sla-atencao .notif-prazo { color:var(--aviso); font-weight:700; }
+.pg-mt6 { margin-top:6px; }
+
+.notif-header { display:flex; align-items:flex-start; gap:8px; margin-bottom:4px; }
+.notif-tipo   { font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; flex-shrink:0; }
+.notif-titulo { font-size:13px; font-weight:700; color:var(--cinza-900); flex:1; line-height:1.3; }
+.notif-meta   { display:flex; gap:10px; font-size:11px; color:var(--cinza-400); margin-top:5px; align-items:center; }
+.notif-uc     { font-size:11px; color:var(--verde-claro); font-weight:600; }
+.notif-badge  { padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; }
+
+/* badge por status */
+.nb-gerada      { background:var(--azul-bg); color:var(--info); }
+.nb-enviada     { background:var(--azul-bg); color:var(--info); }
+.nb-visualizada { background:var(--roxo-bg); color:var(--roxo); }
+.nb-em_analise  { background:var(--aviso-bg); color:var(--aviso); }
+.nb-encaminhada { background:var(--aviso-bg); color:var(--aviso); }
+.nb-resolvida   { background:var(--verde-bg); color:var(--sucesso); }
+
+/* badge de projeto vinculado */
+.projeto-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; background:var(--roxo-bg); color:var(--roxo); border:1px solid var(--borda); }
+
+/* badge por tipo */
+.nt-alerta_ambiental   { background:var(--erro-bg); color:var(--erro); }
+.nt-ocorrencia         { background:var(--aviso-bg); color:var(--aviso); }
+.nt-documento_pendente { background:var(--aviso-bg); color:var(--aviso); }
+.nt-sla_vencendo       { background:var(--erro-bg); color:var(--erro); }
+.nt-escalamento        { background:var(--roxo-bg); color:var(--roxo); }
+.nt-sistema            { background:var(--cinza-100); color:var(--cinza-600); }
+
+/* ── painel detalhe ── */
+.det-card { background:var(--branco); border:1px solid var(--borda); border-radius:10px; padding:16px; }
+.det-titulo { font-size:15px; font-weight:800; color:var(--cinza-900); margin-bottom:4px; }
+.det-mensagem { font-size:13px; color:var(--cinza-700); line-height:1.6; margin-bottom:12px; }
+.det-row  { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--cinza-500); margin-bottom:4px; }
+.det-label { font-weight:700; color:var(--cinza-700); min-width:90px; }
+
+/* SLA visual */
+.sla-bar-wrap { background:var(--cinza-100); border-radius:8px; height:6px; margin:4px 0 8px; overflow:hidden; }
+.sla-bar      { height:100%; border-radius:8px; transition:width .3s; }
+.sla-ok       .sla-bar { background:var(--sucesso); }
+.sla-atencao  .sla-bar { background:var(--aviso); }
+.sla-critico  .sla-bar { background:var(--erro); }
+.sla-vencido  .sla-bar { background:var(--erro); width:100% !important; }
+
+/* ações */
+.acoes-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.btn-acao  { padding:7px 14px; border-radius:8px; border:1px solid var(--borda); font-size:12px; font-weight:600; cursor:pointer; background:var(--branco); color:var(--cinza-700); transition:all .15s; }
+.btn-acao:hover { background:var(--cinza-50); }
+.btn-acao.primary { background:var(--pri-600); color:#fff; border-color:var(--pri-600); }
+.btn-acao.primary:hover { background:var(--pri-700); }
+.btn-acao.danger  { background:var(--erro-bg); color:var(--erro); border-color:var(--erro-borda); }
+
+/* histórico timeline */
+.timeline { display:flex; flex-direction:column; gap:0; }
+.tl-item  { display:flex; gap:10px; position:relative; }
+.tl-dot   { width:10px; height:10px; border-radius:50%; background:var(--pri-600); flex-shrink:0; margin-top:4px; }
+.tl-line  { position:absolute; left:4px; top:14px; bottom:0; width:2px; background:var(--cinza-200); }
+.tl-content { padding-bottom:14px; flex:1; }
+.tl-status  { font-size:11px; font-weight:700; color:var(--cinza-700); }
+.tl-quando  { font-size:10px; color:var(--cinza-400); margin-top:1px; }
+.tl-obs     { font-size:11px; color:var(--cinza-500); margin-top:2px; font-style:italic; }
+
+/* modal escalamento */
+.modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:999; display:flex; align-items:center; justify-content:center; }
+.modal    { background:var(--branco); border-radius:14px; padding:24px; width:400px; max-width:92vw; }
+.modal h3 { font-size:16px; font-weight:800; margin-bottom:16px; }
+
+/* vazio */
+.vazio { text-align:center; padding:60px 20px; color:var(--cinza-400); }
+.vazio svg { opacity:.3; margin-bottom:12px; }
+
+/* search */
+.search-input { padding:8px 14px; border:1px solid var(--borda); border-radius:8px; font-size:13px; width:220px; outline:none; }
+.search-input:focus { border-color:var(--pri-600); }
+
+/* ── conversão para a mesa (Onda B): ícones e o projeto vinculado sem caixa tingida ── */
+.pg-proj-tit { font-size: 12.5px; font-weight: 800; color: var(--roxo); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.pg-proj-badge { background: transparent; color: var(--roxo); border: 1px solid var(--borda); }
+:is(.notif-tipo, .notif-uc, .projeto-chip, .btn-acao, .pg-proj-tit) svg { width: 13px; height: 13px; flex-shrink: 0; vertical-align: -2px; }

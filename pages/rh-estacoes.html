@@ -93,7 +93,7 @@
           <div><p class="adash-card-tit">Estações cadastradas</p>
             <p class="adash-card-tit-sub">Toque numa linha para ver a série de nível e chuva</p></div>
         </div>
-        <div class="rh-rola-x"><div id="rhe-lista"><div class="rhe-vazio">Carregando...</div></div></div>
+        <div class="table-wrap"><div id="rhe-lista"><div class="rhe-vazio">Carregando...</div></div></div>
       </div>
     </div>
     <div class="modal-overlay" id="rhe-modal"><div class="modal rh-modal-larga" id="rhe-modal-inner"></div></div>`
@@ -263,7 +263,7 @@
         <td class="num">${esc(rhChuva(l.chuva_max_mm))}</td>
         <td>${Number(l.estacoes_em_cota) > 0 ? chipCota(l.pior_situacao) + ` <span class="rhe-sub">(${formatNum(l.estacoes_em_cota)})</span>` : '<span class="rhe-sub">—</span>'}</td>
       </tr>`).join('')
-    alvo.innerHTML = `<div class="rh-rola-x"><table class="rhe-tab">
+    alvo.innerHTML = `<div class="table-wrap"><table class="rhe-tab">
       <thead><tr>
         <th>Rio</th><th class="rh-dir">Nível médio</th><th class="rh-dir">Nível máx.</th>
         <th class="rh-dir">Variação no dia</th><th class="rh-dir">Chuva total</th>

@@ -2,23 +2,27 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Brigadas</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/brigadas.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- ── Modal: Brigada ─────────────────────────────────────── -->
 <div class="modal-overlay" id="modal-brigada">
-  <div class="modal" style="max-width:640px">
+  <div class="modal brg-modal-640">
     <div class="modal-header">
       <div class="modal-title" id="mb-titulo">Nova Brigada</div>
-      <button class="modal-close" onclick="fecharModalBrigada()">×</button>
+      <button class="modal-close" onclick="fecharModalBrigada()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label">Unidade de Conservação <span class="obrig">*</span></label>
@@ -67,7 +71,7 @@
         <select class="form-control" id="mb-chefe">
           <option value="">— Selecione o chefe —</option>
         </select>
-        <small style="color:#9CA3AF;font-size:11px">Apenas brigadistas com função "Chefe de Brigada" aparecem aqui</small>
+        <small style="color:var(--cinza-400);font-size:11px">Apenas brigadistas com função "Chefe de Brigada" aparecem aqui</small>
       </div>
       <div class="grid-2">
         <div class="form-group"><label class="form-label">Coordenador</label>
@@ -95,10 +99,10 @@
 
 <!-- ── Modal: Brigadista ──────────────────────────────────── -->
 <div class="modal-overlay" id="modal-brigadista">
-  <div class="modal" style="max-width:680px">
+  <div class="modal brg-modal-680">
     <div class="modal-header">
       <div class="modal-title" id="mbr-titulo">Novo Brigadista</div>
-      <button class="modal-close" onclick="fecharModalBrigadista()">×</button>
+      <button class="modal-close" onclick="fecharModalBrigadista()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label">Brigada <span class="obrig">*</span></label>
@@ -111,7 +115,7 @@
         <div class="form-group"><label class="form-label">CPF <span class="obrig">*</span></label>
           <input class="form-control" id="mbr-cpf" placeholder="000.000.000-00" maxlength="14"
                  oninput="mascaraCPF(this)" onblur="validarCPFInput(this)">
-          <small id="mbr-cpf-erro" style="color:#ef4444;font-size:11px;display:none">CPF inválido</small>
+          <small id="mbr-cpf-erro" style="color:var(--erro);font-size:11px;display:none">CPF inválido</small>
         </div>
       </div>
       <div class="grid-2">
@@ -192,12 +196,12 @@
         <textarea class="form-control" id="mbr-obs" rows="2"></textarea>
       </div>
     </div>
-    <div id="mbr-login-status" style="display:none;padding:8px 20px;font-size:12px;background:rgba(74,222,128,0.12);border-top:1px solid rgba(74,222,128,0.2);color:#166534">
+    <div id="mbr-login-status" style="display:none;padding:8px 20px;font-size:12px;background:rgba(74,222,128,0.12);border-top:1px solid rgba(74,222,128,0.2);color:var(--sucesso)">
       ✓ Brigadista já possui acesso ao App de Campo
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="fecharModalBrigadista()">Cancelar</button>
-      <button class="btn" id="mbr-btn-login" style="display:none;background:#F59E0B;color:#fff;border:none" data-icon="key" onclick="abrirModalLoginBrig()">Gerar Login App</button>
+      <button class="btn" id="mbr-btn-login" style="display:none;background:var(--aviso);color:#fff;border:none" data-icon="key" onclick="abrirModalLoginBrig()">Gerar Login App</button>
       <button class="btn btn-primary" id="mbr-btn-salvar" onclick="salvarBrigadista()">Salvar</button>
     </div>
   </div>
@@ -205,13 +209,13 @@
 
 <!-- ── Modal: Gerar Login ─────────────────────────────────── -->
 <div class="modal-overlay" id="modal-login-brig">
-  <div class="modal" style="max-width:480px">
+  <div class="modal brg-modal-480">
     <div class="modal-header">
       <div class="modal-title">Gerar Login — App de Campo</div>
-      <button class="modal-close" onclick="document.getElementById('modal-login-brig').classList.remove('aberto')">×</button>
+      <button class="modal-close" onclick="document.getElementById('modal-login-brig').classList.remove('aberto')" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:#6B7280;margin-bottom:16px">
+      <p style="font-size:13px;color:var(--cinza-500);margin-bottom:16px">
         Crie as credenciais de acesso para <strong id="login-brig-nome"></strong> usar o App de Campo.
       </p>
       <div class="form-group"><label class="form-label">E-mail de acesso <span class="obrig">*</span></label>
@@ -219,7 +223,7 @@
       </div>
       <div class="form-group"><label class="form-label">Senha provisória <span class="obrig">*</span></label>
         <input class="form-control" id="login-brig-senha" type="text" placeholder="Mínimo 6 caracteres">
-        <small style="color:#9CA3AF;font-size:11px">O brigadista deverá criar um PIN no primeiro acesso</small>
+        <small style="color:var(--cinza-400);font-size:11px">O brigadista deverá criar um PIN no primeiro acesso</small>
       </div>
     </div>
     <div class="modal-footer">
@@ -231,10 +235,10 @@
 
 <!-- ── Modal: Atividade ───────────────────────────────────── -->
 <div class="modal-overlay" id="modal-atividade">
-  <div class="modal" style="max-width:640px">
+  <div class="modal brg-modal-640">
     <div class="modal-header">
       <div class="modal-title" id="mat-titulo">Nova Atividade</div>
-      <button class="modal-close" onclick="fecharModalAtividade()">×</button>
+      <button class="modal-close" onclick="fecharModalAtividade()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label">Brigada <span class="obrig">*</span></label>
@@ -287,10 +291,10 @@
 
 <!-- ── Modal: Equipamento ─────────────────────────────────── -->
 <div class="modal-overlay" id="modal-equipamento">
-  <div class="modal" style="max-width:560px">
+  <div class="modal brg-modal-560">
     <div class="modal-header">
       <div class="modal-title" id="meq-titulo">Novo Equipamento</div>
-      <button class="modal-close" onclick="fecharModalEquipamento()">×</button>
+      <button class="modal-close" onclick="fecharModalEquipamento()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label">Brigada <span class="obrig">*</span></label>
@@ -363,10 +367,10 @@ const LABEL_TIPO_AT = { patrulha: 'Patrulha', combate_incendio: 'Combate', aceir
     gerarLayout('Brigadas', 'brigadas') +
     `<div class="fade-in">
       <div class="kpi-grid">
-        <div class="kpi-card verde"><div class="kpi-label">Brigadas Ativas</div><div class="kpi-valor" id="k-brigadas">—</div></div>
-        <div class="kpi-card azul"><div class="kpi-label">Brigadistas Ativos</div><div class="kpi-valor" id="k-brigadistas">—</div></div>
-        <div class="kpi-card ouro"><div class="kpi-label">Atividades (30 dias)</div><div class="kpi-valor" id="k-ativ">—</div></div>
-        <div class="kpi-card"><div class="kpi-label">Equipamentos em Campo</div><div class="kpi-valor" id="k-equip">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Brigadas Ativas</div><div class="kpi-valor" id="k-brigadas">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Brigadistas Ativos</div><div class="kpi-valor" id="k-brigadistas">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Atividades (30 dias)</div><div class="kpi-valor" id="k-ativ">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Equipamentos em Campo</div><div class="kpi-valor" id="k-equip">—</div></div>
       </div>
 
       <div class="card" style="margin-bottom:16px">
@@ -572,18 +576,18 @@ function renderBrigadas() {
     (ativa === '' || ativa === undefined ? true : String(b.ativa) === ativa)
   )
   const tbody = document.getElementById('tbody-brigadas')
-  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?8:7}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma brigada encontrada</td></tr>`; return }
+  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?8:7}" style="text-align:center;padding:32px;color:var(--cinza-400)">Nenhuma brigada encontrada</td></tr>`; return }
   tbody.innerHTML = lista.map(b => {
     const temp = (b.temporada_inicio && b.temporada_fim) ? `${formatData(b.temporada_inicio)} – ${formatData(b.temporada_fim)}` : (b.temporada_inicio ? formatData(b.temporada_inicio) : '—')
     const ativos = b.brigadistas_ativos ?? '—'
     const total  = b.brigadistas_total  ?? '—'
     return `<tr>
-      <td style="font-size:12px"><strong>${esc(b.uc_sigla||'—')}</strong><br><span style="color:#9CA3AF;white-space:nowrap">${esc(b.uc_nome||'')}</span></td>
-      <td><strong>${esc(b.nome)}</strong>${b.coordenador_nome ? `<br><span style="font-size:11px;color:#9CA3AF">${esc(b.coordenador_nome)}</span>` : ''}</td>
+      <td style="font-size:12px"><strong>${esc(b.uc_sigla||'—')}</strong><br><span style="color:var(--cinza-400);white-space:nowrap">${esc(b.uc_nome||'')}</span></td>
+      <td><strong>${esc(b.nome)}</strong>${b.coordenador_nome ? `<br><span style="font-size:11px;color:var(--cinza-400)">${esc(b.coordenador_nome)}</span>` : ''}</td>
       <td><span class="badge ${BADGE_TIPO_BRIGADA[b.tipo]||'badge-cinza'}">${esc(b.tipo)}</span></td>
       <td style="font-size:12px">${esc(b.fonte_recurso||'—').toUpperCase()}</td>
       <td class="mono" style="font-size:12px;white-space:nowrap">${temp}</td>
-      <td class="mono">${ativos}<span style="color:#9CA3AF">/${total}</span></td>
+      <td class="mono">${ativos}<span style="color:var(--cinza-400)">/${total}</span></td>
       <td><span class="badge ${b.ativa ? 'badge-verde' : 'badge-cinza'}">${b.ativa ? 'Ativa' : 'Inativa'}</span></td>
       ${pe ? `<td><button class="btn btn-xs btn-ghost" onclick='abrirModalBrigada(${JSON.stringify(b)})'>Editar</button></td>` : ''}
     </tr>`
@@ -604,21 +608,21 @@ function renderBrigadistas() {
     (!status || b.status === status)
   )
   const tbody = document.getElementById('tbody-brigadistas')
-  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?10:9}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum brigadista encontrado</td></tr>`; return }
+  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?10:9}" style="text-align:center;padding:32px;color:var(--cinza-400)">Nenhum brigadista encontrado</td></tr>`; return }
   const eqNomeMap = Object.fromEntries(_equipes.map(e => [e.id, e.nome]))
   tbody.innerHTML = lista.map(b => {
     const periodo = b.data_inicio ? `${formatData(b.data_inicio)}${b.data_fim ? ' – ' + formatData(b.data_fim) : ''}` : '—'
     const brigNome = _brigadas.find(br => br.id === b.brigada_id)?.nome || '—'
     const eqNome = b.equipe_id ? (eqNomeMap[b.equipe_id] || '—') : '—'
     return `<tr>
-      <td><strong>${esc(b.nome_completo)}</strong>${b.municipio_residencia ? `<br><span style="font-size:11px;color:#9CA3AF">${esc(b.municipio_residencia)}</span>` : ''}</td>
+      <td><strong>${esc(b.nome_completo)}</strong>${b.municipio_residencia ? `<br><span style="font-size:11px;color:var(--cinza-400)">${esc(b.municipio_residencia)}</span>` : ''}</td>
       <td class="mono" style="font-size:12px">${esc(b.cpf||'—')}</td>
       <td style="font-size:12px">${esc(brigNome)}</td>
       <td><span class="badge ${BADGE_FUNCAO[b.funcao]||'badge-cinza'}" style="font-size:11px">${esc(b.funcao?.replace('_',' '))||'—'}</span></td>
       <td style="font-size:12px">${eqNome !== '—' ? `<span class="badge badge-azul">${esc(eqNome)}</span>` : '—'}</td>
       <td style="font-size:12px">${esc((b.fonte_recurso||'').toUpperCase())}</td>
       <td class="mono" style="font-size:12px;white-space:nowrap">${periodo}</td>
-      <td style="text-align:center">${b.treinamento_basico ? '<span class="badge badge-verde" style="font-size:11px">Sim</span>' : '<span style="color:#9CA3AF;font-size:12px">—</span>'}</td>
+      <td style="text-align:center">${b.treinamento_basico ? '<span class="badge badge-verde" style="font-size:11px">Sim</span>' : '<span style="color:var(--cinza-400);font-size:12px">—</span>'}</td>
       <td><span class="badge ${BADGE_STATUS_BR[b.status]||'badge-cinza'}">${esc(b.status)}</span></td>
       ${pe ? `<td><button class="btn btn-xs btn-ghost" onclick='abrirModalBrigadista(${JSON.stringify(b)})'>Editar</button></td>` : ''}
     </tr>`
@@ -637,7 +641,7 @@ function renderAtividades() {
     (!tipo || a.tipo === tipo)
   )
   const tbody = document.getElementById('tbody-atividades')
-  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?8:7}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma atividade encontrada</td></tr>`; return }
+  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?8:7}" style="text-align:center;padding:32px;color:var(--cinza-400)">Nenhuma atividade encontrada</td></tr>`; return }
   tbody.innerHTML = lista.map(a => {
     const brigNome = _brigadas.find(b => b.id === a.brigada_id)?.nome || (a.brigadas?.nome || '—')
     const dt = a.data_inicio ? new Date(a.data_inicio).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'
@@ -666,7 +670,7 @@ function renderEquipamentos() {
     (!cond || e.condicao === cond)
   )
   const tbody = document.getElementById('tbody-equipamentos')
-  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?8:7}" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum equipamento encontrado</td></tr>`; return }
+  if (!lista.length) { tbody.innerHTML = `<tr><td colspan="${pe?8:7}" style="text-align:center;padding:32px;color:var(--cinza-400)">Nenhum equipamento encontrado</td></tr>`; return }
   tbody.innerHTML = lista.map(e => {
     const brigNome = _brigadas.find(b => b.id === e.brigada_id)?.nome || (e.brigadas?.nome || '—')
     return `<tr>
@@ -829,7 +833,7 @@ function validarCPFInput(input) {
   const erro = document.getElementById('mbr-cpf-erro')
   if (input.value && !cpfValido(input.value)) {
     erro.style.display = 'block'
-    input.style.borderColor = '#ef4444'
+    input.style.borderColor = 'var(--erro)'
   } else {
     erro.style.display = 'none'
     input.style.borderColor = ''
@@ -1024,24 +1028,5 @@ async function salvarEquipamento() {
 }
 </script>
 
-<style>
-.tab-btn {
-  padding: 6px 18px;
-  border: none;
-  background: transparent;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--texto-secundario, #6B7280);
-  cursor: pointer;
-  transition: background .15s, color .15s;
-}
-.tab-btn.ativo {
-  background: white;
-  color: var(--floresta, #0A1A0F);
-  box-shadow: 0 1px 4px rgba(0,0,0,.12);
-}
-.tab-btn:hover:not(.ativo) { background: rgba(255,255,255,.5); }
-</style>
 </body>
 </html>

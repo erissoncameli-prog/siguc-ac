@@ -2,81 +2,20 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Dashboard Executivo</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/dashboard-executivo.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/donut-legenda.js"></script>
 <script src="../js/layout.js"></script>
-<style>
-/* ── layout ── */
-.dx-wrapper { display:flex; flex-direction:column; gap:16px; }
-
-/* ── seletor de nível ── */
-.nivel-tabs { display:flex; gap:4px; background:#F3F4F6; border-radius:12px; padding:4px; width:fit-content; }
-.nivel-btn  { padding:8px 20px; border:none; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer; background:transparent; color:#6B7280; transition:all .15s; font-family:inherit; }
-.nivel-btn.ativo { background:#fff; color:#1F4E2C; box-shadow:0 1px 4px rgba(0,0,0,.12); }
-
-/* ── KPI grid ── */
-.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; }
-.kpi-card { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:16px 18px; }
-.kpi-card.destaque { border-color:var(--verde-c); background:linear-gradient(135deg,#F0FDF4,#fff); }
-.kpi-icon  { font-size:22px; margin-bottom:6px; }
-.kpi-val   { font-size:28px; font-weight:800; color:#111827; line-height:1; }
-.kpi-lbl   { font-size:11px; color:#9CA3AF; margin-top:4px; text-transform:uppercase; letter-spacing:.05em; }
-.kpi-delta { font-size:11px; margin-top:4px; font-weight:600; }
-.kpi-up    { color:#16a34a; }
-.kpi-down  { color:#dc2626; }
-
-/* ── seção ── */
-.sec-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-.sec-title  { font-size:13px; font-weight:800; color:#374151; }
-.sec-sub    { font-size:11px; color:#9CA3AF; }
-
-/* ── barra horizontal ── */
-.bar-row    { display:flex; flex-direction:column; gap:12px; }
-.bar-item   { display:flex; align-items:center; gap:12px; }
-.bar-label  { font-size:13px; color:#374151; font-weight:500; width:150px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.bar-track  { flex:1; background:#F3F4F6; border-radius:7px; height:15px; overflow:hidden; }
-.bar-fill   { height:100%; border-radius:7px; background:var(--verde-c); transition:width .4s; }
-.bar-val    { font-family: var(--font-mono); font-size:13px; font-weight:800; color:#111827; width:36px; text-align:right; }
-
-/* ── cards de UC ── */
-.uc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
-.uc-card { background:#fff; border:1px solid var(--borda); border-radius:10px; padding:14px 16px; }
-.uc-card:hover { box-shadow:0 2px 8px rgba(0,0,0,.08); }
-.uc-nome { font-size:13px; font-weight:800; color:#111827; margin-bottom:6px; }
-.uc-meta { display:flex; gap:10px; flex-wrap:wrap; font-size:11px; color:#6B7280; margin-bottom:8px; }
-.uc-indicators { display:flex; gap:6px; flex-wrap:wrap; }
-.uc-ind  { display:flex; flex-direction:column; align-items:center; background:#F9FAFB; border-radius:8px; padding:6px 10px; min-width:50px; }
-.uc-ind-val { font-size:16px; font-weight:800; color:#1F4E2C; }
-.uc-ind-lbl { font-size:9px; color:#9CA3AF; text-transform:uppercase; margin-top:1px; }
-.uc-ind.alert .uc-ind-val { color:#DC2626; }
-.uc-ind.warn  .uc-ind-val { color:#F97316; }
-
-/* ── tabela resumo ── */
-.res-table { width:100%; border-collapse:collapse; font-size:12px; }
-.res-table th { background:#F9FAFB; padding:8px 12px; text-align:left; font-size:10px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--borda); }
-.res-table td { padding:10px 12px; border-bottom:1px solid #F3F4F6; }
-.res-table tr:last-child td { border-bottom:none; }
-
-/* ── alertas recentes ── */
-.alerta-mini { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #F3F4F6; }
-.alerta-mini:last-child { border-bottom:none; }
-.alerta-sev  { width:6px; height:32px; border-radius:3px; flex-shrink:0; }
-
-/* ── painel 2 colunas ── */
-.cols-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.cols-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
-@media(max-width:900px){ .cols-2,.cols-3 { grid-template-columns:1fr; } }
-
-/* ── card container ── */
-.card-box { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:16px; }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 let _nivel   = 'secretaria'  // 'uc' | 'diretoria' | 'secretaria'
@@ -104,13 +43,13 @@ function renderShell() {
   return `
 <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
   <div class="nivel-tabs">
-    <button class="nivel-btn ${_nivel==='uc'?'ativo':''}"          onclick="mudarNivel('uc')">🌿 Unidade de Conservação</button>
-    <button class="nivel-btn ${_nivel==='diretoria'?'ativo':''}"    onclick="mudarNivel('diretoria')">🏛 Diretoria (DIMA)</button>
-    <button class="nivel-btn ${_nivel==='secretaria'?'ativo':''}"   onclick="mudarNivel('secretaria')">🗂 Secretaria (SEMA)</button>
+    <button class="nivel-btn ${_nivel==='uc'?'ativo':''}"          onclick="mudarNivel('uc')">Unidade de Conservação</button>
+    <button class="nivel-btn ${_nivel==='diretoria'?'ativo':''}"    onclick="mudarNivel('diretoria')">Diretoria (DIMA)</button>
+    <button class="nivel-btn ${_nivel==='secretaria'?'ativo':''}"   onclick="mudarNivel('secretaria')">Secretaria (SEMA)</button>
   </div>
-  <span style="font-size:11px;color:#9CA3AF" id="dx-atualizado"></span>
+  <span style="font-size:11px;color:var(--cinza-400)" id="dx-atualizado"></span>
 </div>
-<div id="dx-corpo"><div style="text-align:center;padding:60px;color:#9CA3AF">Carregando…</div></div>`
+<div id="dx-corpo"><div style="text-align:center;padding:60px;color:var(--cinza-400)">Carregando…</div></div>`
 }
 
 async function mudarNivel(nivel) {
@@ -173,7 +112,7 @@ function renderUC() {
   <div class="uc-meta">
     <span>${uc.categoria || '—'}</span>
     <span>${uc.area_ha ? formatNum(uc.area_ha) + ' ha' : '—'}</span>
-    <span class="badge" style="background:#F0FDF4;color:#15803D;padding:1px 6px">${uc.status || '—'}</span>
+    <span class="badge" style="background:var(--verde-bg);color:var(--sucesso);padding:1px 6px">${uc.status || '—'}</span>
   </div>
   <div class="uc-indicators">
     <div class="uc-ind ${ocAbertos > 0 ? 'alert' : ''}">
@@ -196,11 +135,11 @@ function renderUC() {
 </div>`
   })
 
-  if (!ucCards.length) return '<div class="vazio" style="text-align:center;padding:60px;color:#9CA3AF">Nenhuma UC cadastrada</div>'
+  if (!ucCards.length) return '<div class="vazio" style="text-align:center;padding:60px;color:var(--cinza-400)">Nenhuma UC cadastrada</div>'
 
   return `
 <div class="sec-header">
-  <span class="sec-title">🌿 Unidades de Conservação — Visão Individual</span>
+  <span class="sec-title">Unidades de Conservação — Visão Individual</span>
   <span class="sec-sub">${ucs.length} UCs cadastradas</span>
 </div>
 <div class="uc-grid">${ucCards.join('')}</div>`
@@ -245,35 +184,35 @@ function renderDiretoria() {
 <!-- KPIs principais -->
 <div class="kpi-grid">
   <div class="kpi-card destaque">
-    <div class="kpi-icon">🌿</div>
+    <div class="kpi-icon">${bico('leaf')}</div>
     <div class="kpi-val">${totalUCs}</div>
     <div class="kpi-lbl">UCs Gerenciadas</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">⚠️</div>
-    <div class="kpi-val" style="color:${ocCriticas>0?'#DC2626':'#111827'}">${ocAbertas}</div>
+    <div class="kpi-icon">${bico('alert-triangle')}</div>
+    <div class="kpi-val" style="color:${ocCriticas>0?'var(--erro)':'var(--cinza-900)'}">${ocAbertas}</div>
     <div class="kpi-lbl">Ocorrências Abertas</div>
     ${ocCriticas > 0 ? `<div class="kpi-delta kpi-down">${ocCriticas} críticas</div>` : ''}
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">🔥</div>
-    <div class="kpi-val" style="color:${alertAtivos>10?'#DC2626':alertAtivos>5?'#F97316':'#111827'}">${alertAtivos}</div>
+    <div class="kpi-icon">${bico('flame')}</div>
+    <div class="kpi-val" style="color:${alertAtivos>10?'var(--erro)':alertAtivos>5?'var(--aviso)':'var(--cinza-900)'}">${alertAtivos}</div>
     <div class="kpi-lbl">Alertas Ativos</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">🔬</div>
+    <div class="kpi-icon">${bico('search')}</div>
     <div class="kpi-val">${pesqAtivas}</div>
     <div class="kpi-lbl">Pesquisas em Andamento</div>
     ${inad > 0 ? `<div class="kpi-delta kpi-down">${inad} inadimplentes</div>` : ''}
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">📐</div>
+    <div class="kpi-icon">${bico('ruler')}</div>
     <div class="kpi-val">${projAtivos}</div>
     <div class="kpi-lbl">Projetos de Campo</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">⏱️</div>
-    <div class="kpi-val" style="color:${slaVencidos>0?'#DC2626':'#111827'}">${slaVencidos}</div>
+    <div class="kpi-icon">${bico('clock')}</div>
+    <div class="kpi-val" style="color:${slaVencidos>0?'var(--erro)':'var(--cinza-900)'}">${slaVencidos}</div>
     <div class="kpi-lbl">SLA Vencidos</div>
   </div>
 </div>
@@ -282,23 +221,23 @@ function renderDiretoria() {
   <!-- Top UCs por alertas -->
   <div class="card-box">
     <div class="sec-header">
-      <span class="sec-title">🔥 UCs com mais alertas ativos</span>
+      <span class="sec-title">UCs com mais alertas ativos</span>
     </div>
     <div class="bar-row">
       ${ucAlertas.map(u => `
       <div class="bar-item">
         <div class="bar-label" title="${esc(u.nome)}">${esc(u.nome)}</div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(u.n/maxA*100)}%;background:${u.n>5?'#DC2626':u.n>2?'#F97316':'#52B788'}"></div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(u.n/maxA*100)}%;background:${u.n>5?'var(--erro)':u.n>2?'var(--aviso)':'var(--verde-claro)'}"></div></div>
         <div class="bar-val">${u.n}</div>
       </div>`).join('')}
-      ${!ucAlertas.length ? '<p style="font-size:12px;color:#9CA3AF">Nenhum alerta ativo</p>' : ''}
+      ${!ucAlertas.length ? '<p style="font-size:12px;color:var(--cinza-400)">Nenhum alerta ativo</p>' : ''}
     </div>
   </div>
 
   <!-- Pesquisas por fase -->
   <div class="card-box">
     <div class="sec-header">
-      <span class="sec-title">🔬 Pesquisas por fase</span>
+      <span class="sec-title">Pesquisas por fase</span>
       <span class="sec-sub">${pesquisas.length} total</span>
     </div>
     ${donutLegendaHTML(pesqBlocos)}
@@ -308,7 +247,7 @@ function renderDiretoria() {
 <div class="cols-2">
   <!-- Distribuição por grupo de UC -->
   <div class="card-box">
-    <div class="sec-header"><span class="sec-title">🌿 UCs por grupo</span></div>
+    <div class="sec-header"><span class="sec-title">UCs por grupo</span></div>
     ${donutLegendaHTML([
       { label:'Proteção Integral', n:pi, cor:'#1F4E2C' },
       { label:'Uso Sustentável',   n:us, cor:'#52B788' },
@@ -318,22 +257,22 @@ function renderDiretoria() {
   <!-- Alertas recentes -->
   <div class="card-box">
     <div class="sec-header">
-      <span class="sec-title">🔔 Alertas recentes</span>
+      <span class="sec-title">Alertas recentes</span>
     </div>
     <div>
       ${alertas.slice(0,6).map(a => {
-        const cor = {critica:'#DC2626',alta:'#F97316',media:'#F59E0B',baixa:'#22C55E'}[a.severidade] || '#9CA3AF'
+        const cor = {critica:'#DC2626',alta:'var(--aviso)',media:'#F59E0B',baixa:'#22C55E'}[a.severidade] || '#9CA3AF'
         const uc = ucs.find(u => u.id === a.uc_id)
         return `<div class="alerta-mini">
           <div class="alerta-sev" style="background:${cor}"></div>
           <div style="flex:1">
             <div style="font-size:12px;font-weight:600">${a.tipo ? a.tipo.replace('_',' ') : '—'}</div>
-            <div style="font-size:10px;color:#9CA3AF">${esc(uc?.nome||'—')} · ${formatData(a.detectado_em)}</div>
+            <div style="font-size:10px;color:var(--cinza-400)">${esc(uc?.nome||'—')} · ${formatData(a.detectado_em)}</div>
           </div>
-          <span class="badge" style="background:#FEF3C7;color:#92400E;font-size:9px">${a.severidade}</span>
+          <span class="badge" style="background:var(--aviso-bg);color:var(--aviso);font-size:9px">${a.severidade}</span>
         </div>`
       }).join('')}
-      ${!alertas.length ? '<p style="font-size:12px;color:#9CA3AF;text-align:center;padding:20px">Nenhum alerta</p>' : ''}
+      ${!alertas.length ? '<p style="font-size:12px;color:var(--cinza-400);text-align:center;padding:20px">Nenhum alerta</p>' : ''}
     </div>
   </div>
 </div>`
@@ -374,37 +313,37 @@ function renderSecretaria() {
 <!-- KPIs macro -->
 <div class="kpi-grid">
   <div class="kpi-card destaque">
-    <div class="kpi-icon">🌳</div>
+    <div class="kpi-icon">${bico('tree')}</div>
     <div class="kpi-val">${formatNum(Math.round(totalHa/1000))}k</div>
     <div class="kpi-lbl">Hectares Protegidos</div>
-    <div class="kpi-delta" style="color:#52B788">${ucs.length} UCs</div>
+    <div class="kpi-delta" style="color:var(--verde-claro)">${ucs.length} UCs</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">✅</div>
+    <div class="kpi-icon">${bico('check')}</div>
     <div class="kpi-val">${regularizadas}</div>
     <div class="kpi-lbl">UCs Regularizadas</div>
-    <div class="kpi-delta" style="color:#F97316">${emReg} em regularização</div>
+    <div class="kpi-delta" style="color:var(--aviso)">${emReg} em regularização</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">🔬</div>
+    <div class="kpi-icon">${bico('search')}</div>
     <div class="kpi-val">${pesqTotal}</div>
     <div class="kpi-lbl">Pesquisas (total)</div>
     <div class="kpi-delta kpi-up">${aapEmitidas} com AAP</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">🚨</div>
-    <div class="kpi-val" style="color:${ocTotal>0?'#DC2626':'#111827'}">${ocTotal}</div>
+    <div class="kpi-icon">${bico('alert-triangle')}</div>
+    <div class="kpi-val" style="color:${ocTotal>0?'var(--erro)':'var(--cinza-900)'}">${ocTotal}</div>
     <div class="kpi-lbl">Ocorrências Registradas</div>
     <div class="kpi-delta kpi-down">${ocSev.critica} críticas abertas</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">📋</div>
+    <div class="kpi-icon">${bico('clipboard')}</div>
     <div class="kpi-val">${pesquisas.filter(p=>p.etapa==='em_campo').length}</div>
     <div class="kpi-lbl">Pesquisas em Campo</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-icon">⏱️</div>
-    <div class="kpi-val" style="color:${slaVenc>0?'#DC2626':'#111827'}">${slaVenc}</div>
+    <div class="kpi-icon">${bico('clock')}</div>
+    <div class="kpi-val" style="color:${slaVenc>0?'var(--erro)':'var(--cinza-900)'}">${slaVenc}</div>
     <div class="kpi-lbl">SLA Vencidos</div>
   </div>
 </div>
@@ -412,7 +351,7 @@ function renderSecretaria() {
 <div class="cols-3">
   <!-- Status das UCs -->
   <div class="card-box">
-    <div class="sec-header"><span class="sec-title">🏷 Status das UCs</span></div>
+    <div class="sec-header"><span class="sec-title">Status das UCs</span></div>
     ${donutLegendaHTML([
       { label:'Regularizada',     n:statusUC.regularizada,     cor:'#22C55E' },
       { label:'Em Regularização', n:statusUC.em_regularizacao, cor:'#F59E0B' },
@@ -423,10 +362,10 @@ function renderSecretaria() {
 
   <!-- Ocorrências abertas por severidade -->
   <div class="card-box">
-    <div class="sec-header"><span class="sec-title">⚠️ Ocorrências abertas</span></div>
+    <div class="sec-header"><span class="sec-title">Ocorrências abertas</span></div>
     ${donutLegendaHTML([
       { label:'Crítica', n:ocSev.critica, cor:'#DC2626' },
-      { label:'Alta',    n:ocSev.alta,    cor:'#F97316' },
+      { label:'Alta',    n:ocSev.alta,    cor:'var(--aviso)' },
       { label:'Média',   n:ocSev.media,   cor:'#F59E0B' },
       { label:'Baixa',   n:ocSev.baixa,   cor:'#22C55E' },
     ])}
@@ -434,7 +373,7 @@ function renderSecretaria() {
 
   <!-- Alertas por tipo -->
   <div class="card-box">
-    <div class="sec-header"><span class="sec-title">🔥 Alertas por tipo</span></div>
+    <div class="sec-header"><span class="sec-title">Alertas por tipo</span></div>
     ${donutLegendaHTML([
       { label:'Queimada',     n:alertas.filter(a=>a.tipo==='queimada').length,     cor:'#DC2626' },
       { label:'Desmatamento', n:alertas.filter(a=>a.tipo==='desmatamento').length, cor:'#166534' },
@@ -446,7 +385,7 @@ function renderSecretaria() {
 <!-- Tabela macro por UC -->
 <div class="card-box">
   <div class="sec-header">
-    <span class="sec-title">📊 Consolidado por UC</span>
+    <span class="sec-title">Consolidado por UC</span>
     <span class="sec-sub">Todas as ${ucs.length} unidades</span>
   </div>
   <div class="table-wrap">
@@ -465,11 +404,11 @@ function renderSecretaria() {
         const pr = projetos.filter(p=>p.uc_id===uc.id&&p.status==='em_analise').length
         return `<tr>
           <td style="font-weight:600">${esc(uc.nome)}</td>
-          <td><span class="badge" style="background:#F0F9FF;color:#0369A1">${uc.categoria||'—'}</span></td>
+          <td><span class="badge" style="background:#F0F9FF;color:var(--info)">${uc.categoria||'—'}</span></td>
           <td>${uc.area_ha ? formatNum(uc.area_ha) : '—'}</td>
-          <td><span class="badge" style="background:#F0FDF4;color:#15803D">${uc.status||'—'}</span></td>
-          <td style="color:${al>0?(al>3?'#DC2626':'#F97316'):'#9CA3AF'};font-weight:${al>0?'700':'400'}">${al||'—'}</td>
-          <td style="color:${oc>0?'#DC2626':'#9CA3AF'};font-weight:${oc>0?'700':'400'}">${oc||'—'}</td>
+          <td><span class="badge" style="background:var(--verde-bg);color:var(--sucesso)">${uc.status||'—'}</span></td>
+          <td style="color:${al>0?(al>3?'var(--erro)':'var(--aviso)'):'var(--cinza-400)'};font-weight:${al>0?'700':'400'}">${al||'—'}</td>
+          <td style="color:${oc>0?'var(--erro)':'var(--cinza-400)'};font-weight:${oc>0?'700':'400'}">${oc||'—'}</td>
           <td>${pe||'—'}</td>
           <td>${pr||'—'}</td>
         </tr>`
