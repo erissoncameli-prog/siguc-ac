@@ -2,154 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Gestão de Pesquisa</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/pesquisas.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
-<style>
-/* ── layout ── */
-.ps-wrapper { display:flex; flex-direction:column; gap:14px; }
-.ps-topbar  { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-
-/* ── KPI bar ── */
-.kpi-bar  { display:flex; gap:8px; flex-wrap:wrap; }
-.kpi-chip { flex:1; min-width:110px; background:#fff; border:1px solid var(--borda); border-radius:10px; padding:10px 14px; text-align:center; }
-.kpi-val  { font-size:22px; font-weight:800; color:#1F4E2C; line-height:1; }
-.kpi-lbl  { font-size:10px; color:#9CA3AF; text-transform:uppercase; letter-spacing:.06em; margin-top:3px; }
-
-/* ── pipeline de etapas ── */
-.pipeline { display:flex; gap:0; margin:4px 0; overflow-x:auto; padding-bottom:4px; }
-.pipe-step {
-  /* flex-grow só: com shrink a etapa encolhia abaixo do texto (nowrap) e os nomes se
-     sobrepunham — a faixa .pipeline já rola de lado (overflow-x:auto). */
-  flex:1 0 auto; min-width:80px; text-align:center; padding:6px 8px;
-  font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
-  color:#9CA3AF; border-bottom:3px solid #E5E7EB; cursor:pointer; transition:all .15s;
-  white-space:nowrap;
-}
-.pipe-step:hover { color:#374151; }
-.pipe-step.ativo { color:#1F4E2C; border-bottom-color:var(--verde-claro); }
-.pipe-step.tem-itens::after { content:attr(data-count); display:inline-block; margin-left:4px; background:#E5E7EB; color:#374151; border-radius:20px; padding:0 5px; font-size:8px; }
-.pipe-step.ativo.tem-itens::after { background:var(--verde-claro); color:#fff; }
-
-/* ── tabela de pesquisas ── */
-.ps-table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--borda); border-radius:10px; overflow:hidden; font-size:13px; }
-.ps-table th { background:#F9FAFB; padding:10px 14px; text-align:left; font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--borda); }
-.ps-table td { padding:12px 14px; border-bottom:1px solid #F3F4F6; vertical-align:middle; }
-.ps-table tr:last-child td { border-bottom:none; }
-.ps-table tr:hover td { background:#F9FAFB; }
-.ps-table tr { cursor:pointer; }
-
-/* badges */
-.badge { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; }
-.badge-submetida      { background:#EFF6FF; color:#1E40AF; }
-.badge-triagem        { background:#FEF3C7; color:#92400E; }
-.badge-analise_tecnica{ background:#F5F3FF; color:#5B21B6; }
-.badge-parecer_juridico{background:#FFF7ED; color:#C2410C; }
-.badge-aap_emissao    { background:#ECFDF5; color:#065F46; }
-.badge-aap_assinatura { background:#D1FAE5; color:#065F46; }
-.badge-aap_publicada  { background:#A7F3D0; color:#064E3B; }
-.badge-em_campo       { background:#E0F2FE; color:#075985; }
-.badge-relatorio_parcial{background:#FEF9C3; color:#713F12; }
-.badge-relatorio_final{ background:#FEF08A; color:#713F12; }
-.badge-analise_relatorio{background:#F3E8FF; color:#581C87; }
-.badge-encerrada      { background:#F0FDF4; color:#15803D; }
-.badge-arquivada      { background:#F1F5F9; color:#475569; }
-.badge-inadimplente   { background:#FEF2F2; color:#DC2626; }
-
-/* sisbio/sisgen chips */
-.api-chip { display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:20px; font-size:9px; font-weight:700; }
-.api-ok   { background:#DCFCE7; color:#15803D; }
-.api-pend { background:#FEF9C3; color:#92400E; }
-.api-err  { background:#FEE2E2; color:#DC2626; }
-
-/* ── modal ── */
-.modal-bg  { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px; }
-.modal-box { background:#fff; border-radius:14px; width:680px; max-width:100%; max-height:90vh; overflow-y:auto; }
-.modal-header { padding:20px 24px 0; display:flex; align-items:center; justify-content:space-between; }
-.modal-header h3 { font-size:16px; font-weight:800; }
-.modal-body { padding:16px 24px; display:flex; flex-direction:column; gap:14px; }
-.modal-footer { padding:0 24px 20px; display:flex; gap:8px; justify-content:flex-end; }
-
-.field-label { font-size:11px; font-weight:700; color:#374151; display:block; margin-bottom:4px; }
-.field-input { width:100%; padding:8px 12px; border:1px solid var(--borda); border-radius:8px; font-size:13px; font-family:inherit; outline:none; box-sizing:border-box; }
-.field-input:focus { border-color:var(--verde-claro); }
-.field-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.field-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
-
-/* secções do modal */
-.sec-title { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:#6B7280; border-bottom:1px solid #F3F4F6; padding-bottom:6px; margin-bottom:2px; }
-
-/* ações */
-.btn-acao  { padding:8px 16px; border-radius:8px; border:1px solid var(--borda); font-size:12px; font-weight:600; cursor:pointer; background:#fff; color:#374151; font-family:inherit; }
-.btn-acao.primary { background:var(--verde-claro); color:#fff; border-color:var(--verde-claro); }
-.btn-acao.danger  { background:#FEF2F2; color:#DC2626; border-color:#FECACA; }
-.btn-acao:hover { opacity:.9; }
-
-/* detalhe lateral */
-.ps-detalhe { background:#fff; border:1px solid var(--borda); border-radius:10px; padding:20px; }
-.det-sec { margin-bottom:14px; }
-.det-sec-title { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:#9CA3AF; margin-bottom:8px; }
-.det-row { display:flex; gap:8px; font-size:12px; color:#6B7280; margin-bottom:5px; align-items:flex-start; }
-.det-key { font-weight:700; color:#374151; min-width:130px; flex-shrink:0; }
-
-/* timeline de etapas */
-.etapa-flow { display:flex; flex-direction:column; gap:6px; }
-.etapa-item { display:flex; align-items:center; gap:8px; font-size:11px; }
-.etapa-dot  { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; flex-shrink:0; }
-.etapa-done { background:#DCFCE7; color:#15803D; }
-.etapa-curr { background:#1F4E2C; color:#fff; }
-.etapa-pend { background:#F3F4F6; color:#9CA3AF; }
-
-/* sisbio validation */
-.api-validar-row { display:flex; gap:8px; align-items:flex-end; }
-.api-validar-row .field-input { flex:1; }
-.api-resultado { margin-top:8px; padding:10px 12px; border-radius:8px; font-size:12px; }
-.api-resultado.ok   { background:#F0FDF4; color:#166534; border:1px solid #BBF7D0; }
-.api-resultado.erro { background:#FEF2F2; color:#991B1B; border:1px solid #FECACA; }
-
-/* vazio */
-.vazio { text-align:center; padding:60px 20px; color:#9CA3AF; }
-
-/* ── despacho radio ── */
-.radio-group { display:flex; flex-direction:column; gap:8px; }
-.radio-opt   { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--borda); border-radius:8px; cursor:pointer; transition:all .15s; }
-.radio-opt:hover { border-color:var(--verde-claro); background:#F0FDF4; }
-.radio-opt input[type=radio] { margin-top:2px; accent-color:var(--verde-claro); }
-.radio-opt.selecionado { border-color:var(--verde-claro); background:#F0FDF4; }
-.radio-opt-label { font-size:13px; font-weight:700; color:#111827; }
-.radio-opt-desc  { font-size:11px; color:#6B7280; margin-top:2px; }
-
-/* ── bloco condicional ── */
-.bloco-condicional { background:#F9FAFB; border:1px solid var(--borda); border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:10px; }
-.bloco-condicional.danger { background:#FEF2F2; border-color:#FECACA; }
-.bloco-condicional.warning { background:#FFFBEB; border-color:#FDE68A; }
-
-/* ── checklist ── */
-.check-item { display:flex; align-items:center; gap:8px; font-size:12px; color:#374151; }
-.check-item input[type=checkbox] { accent-color:var(--verde-claro); width:14px; height:14px; }
-
-/* ── resumo pesquisa no modal ── */
-.resumo-pesquisa { background:#F0FDF4; border:1px solid #A7F3D0; border-radius:8px; padding:12px 16px; font-size:12px; }
-.resumo-pesquisa strong { color:#065F46; }
-
-/* ── selo de posição ── */
-.selo-posicao { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:20px; font-size:10px; font-weight:700; color:#1E40AF; }
-
-/* ── modal de confirmação com senha ── */
-.modal-senha-overlay { z-index:10000 !important; background:rgba(10,26,15,.75) !important; }
-.modal-senha-box { max-width:460px; border-top:3px solid var(--floresta); }
-.modal-senha-header { background:var(--floresta); padding:14px 20px; display:flex; align-items:center; justify-content:space-between; border-radius:10px 10px 0 0; }
-.modal-senha-header h3 { color:#fff; font-size:14px; font-weight:800; margin:0; display:flex; align-items:center; gap:8px; }
-.modal-senha-header button { background:none; border:none; font-size:20px; cursor:pointer; color:#9CA3AF; line-height:1; }
-.despacho-alerta { background:#FFF7ED; border:1px solid #FDE68A; border-radius:8px; padding:12px 14px; font-size:12px; color:#92400E; line-height:1.55; margin-bottom:14px; }
-.despacho-erro-box { display:none; color:#DC2626; font-size:12px; font-weight:600; margin-top:10px; padding:8px 12px; background:#FEF2F2; border:1px solid #FECACA; border-radius:7px; }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 // ── Constantes ───────────────────────────────────────────────
@@ -232,21 +97,20 @@ async function init() {
 
 function renderEstrutura() {
   const podeNova = _posicao && ['gestor_uc','analista_uc','chefe_deuc','chefe_debio','diretor','secretario'].includes(_posicao.nivel)
-  const nivelStr = _posicao ? `<span class="selo-posicao">👤 ${NIVEL_LABEL[_posicao.nivel] || _posicao.nivel}</span>` : ''
+  const nivelStr = _posicao ? `<span class="selo-posicao">${bico('user')} ${NIVEL_LABEL[_posicao.nivel] || _posicao.nivel}</span>` : ''
   return `
 <div class="kpi-bar" id="kpi-bar">
   <div class="kpi-chip"><div class="kpi-val" id="kpi-total">—</div><div class="kpi-lbl">Total</div></div>
   <div class="kpi-chip"><div class="kpi-val" id="kpi-ativas">—</div><div class="kpi-lbl">Em Andamento</div></div>
   <div class="kpi-chip"><div class="kpi-val" id="kpi-aap">—</div><div class="kpi-lbl">Com AAP</div></div>
-  <div class="kpi-chip"><div class="kpi-val" id="kpi-inad" style="color:#DC2626">—</div><div class="kpi-lbl">Inadimplentes</div></div>
+  <div class="kpi-chip"><div class="kpi-val" id="kpi-inad">—</div><div class="kpi-lbl">Inadimplentes</div></div>
 </div>
 
 <div class="ps-topbar">
   ${nivelStr}
   <div class="pipeline" id="pipeline"></div>
-  <input style="padding:8px 14px;border:1px solid var(--borda);border-radius:8px;font-size:13px;width:220px;outline:none"
-    placeholder="Buscar pesquisa…" oninput="buscar(this.value)">
-  ${podeNova ? `<button class="btn btn-primary" onclick="abrirModalNova()" style="margin-left:auto">+ Nova Pesquisa</button>` : ''}
+  <input class="ps-busca" type="search" aria-label="Buscar pesquisa" placeholder="Buscar pesquisa…" oninput="buscar(this.value)">
+  ${podeNova ? `<button type="button" class="btn btn-primary ps-nova" onclick="abrirModalNova()">${bico('plus')} Nova pesquisa</button>` : ''}
 </div>
 
 <div id="ps-corpo"></div>`
@@ -320,7 +184,7 @@ async function carregarPesquisas() {
   const { data, error } = await db.from('pesquisas')
     .select(`*, uc:unidades_conservacao(id,nome), analista:usuarios!pesquisas_analista_id_fkey(nome_completo)`)
     .order('criado_em', { ascending: false })
-  if (error) { toast('Erro ao carregar pesquisas', 'erro'); return }
+  if (error) { toast('Erro ao carregar pesquisas', 'error'); return }
   _pesquisas = data || []
   atualizarKPIs()
   renderPipeline()
@@ -347,6 +211,7 @@ function atualizarKPIs() {
   document.getElementById('kpi-ativas').textContent = ativas.length
   document.getElementById('kpi-aap').textContent    = comAAP.length
   document.getElementById('kpi-inad').textContent   = inad.length
+  document.getElementById('kpi-inad').classList.toggle('atencao', inad.length > 0)   // cor só quando pede atenção
 }
 
 // ── Pipeline ──────────────────────────────────────────────────
@@ -370,12 +235,10 @@ function estaAtrasada(p) {
 // se permanecer (validação abortada ou erro), o botão é restaurado.
 async function comBotao(btn, fn) {
   if (!btn || btn.disabled) return
-  const orig = btn.innerHTML
-  btn.disabled = true
-  btn.innerHTML = '⏳ Processando…'
+  const pronto = btnEspera(btn)
   try { await fn() }
   finally {
-    if (btn.isConnected) { btn.disabled = false; btn.innerHTML = orig }
+    if (btn.isConnected) pronto()
   }
 }
 
@@ -392,30 +255,29 @@ function pedirSenhaEDespachar(btn, fn) {
   document.getElementById('modal-senha-despacho')?.remove()
 
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg modal-senha-overlay" id="modal-senha-despacho">
+<div class="modal-bg mesa-ov modal-senha-overlay" id="modal-senha-despacho">
 <div class="modal-box modal-senha-box" onclick="event.stopPropagation()">
   <div class="modal-senha-header">
-    <h3>🔐 Confirmar Despacho Oficial</h3>
-    <button onclick="document.getElementById('modal-senha-despacho').remove()">✕</button>
+    <h3>${bico('key')} Confirmar despacho oficial</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-senha-despacho').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     <div class="despacho-alerta">
-      ⚠️ Esta ação movimenta o processo oficial e é <strong>irreversível</strong>.
+      Esta ação movimenta o processo oficial e é <strong>irreversível</strong>.
       O despacho será registrado no histórico com data, hora e sua identidade.
     </div>
 
     <div style="margin-bottom:14px">
-      <label class="field-label">Despacho / Justificativa oficial <span style="color:#DC2626">✱</span></label>
+      <label class="field-label" for="ds-texto">Despacho / Justificativa oficial <span class="obrig">*</span></label>
       <textarea class="field-input" id="ds-texto" rows="4"
-        placeholder="Descreva a justificativa ou fundamentação deste despacho…"
-        style="border-color:#FCA5A5"></textarea>
-      <div style="font-size:11px;color:#9CA3AF;margin-top:3px">
+        placeholder="Descreva a justificativa ou fundamentação deste despacho…"></textarea>
+      <div class="field-dica">
         Mínimo 10 caracteres · Registrado no histórico do processo
       </div>
     </div>
 
     <div>
-      <label class="field-label">Confirme sua senha de acesso <span style="color:#DC2626">✱</span></label>
+      <label class="field-label" for="ds-senha">Confirme sua senha de acesso <span class="obrig">*</span></label>
       <input class="field-input" type="password" id="ds-senha"
         placeholder="Sua senha do SIGUC-AC…"
         autocomplete="current-password"
@@ -425,8 +287,8 @@ function pedirSenhaEDespachar(btn, fn) {
     <div class="despacho-erro-box" id="ds-erro"></div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-senha-despacho').remove()">Cancelar</button>
-    <button class="btn-acao primary" id="ds-btn-ok" onclick="_confirmarDespacho()">🔐 Confirmar e Despachar</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-senha-despacho').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" id="ds-btn-ok" onclick="_confirmarDespacho()">Confirmar e despachar</button>
   </div>
 </div>
 </div>`)
@@ -458,8 +320,7 @@ async function _confirmarDespacho() {
     return
   }
 
-  btn.disabled = true
-  btn.innerHTML = '⏳ Verificando…'
+  const pronto = btnEspera(btn)
 
   try {
     const email = appState.usuario?.email
@@ -481,8 +342,7 @@ async function _confirmarDespacho() {
     }
   } catch (err) {
     _mostrarErro(err.message)
-    btn.disabled = false
-    btn.innerHTML = '🔐 Confirmar e Despachar'
+    pronto()
     if (document.getElementById('ds-senha')) {
       document.getElementById('ds-senha').value = ''
       document.getElementById('ds-senha').focus()
@@ -496,7 +356,7 @@ function _getDespacho(textoComplementar = '') {
   const t = window._despachoTextoFinal || ''
   window._despachoTextoFinal = null
   if (!t) {
-    toast('Despacho não confirmado. Use o botão "Confirmar e Despachar".', 'erro')
+    toast('Despacho não confirmado. Use o botão "Confirmar e Despachar".', 'error')
     return null
   }
   return textoComplementar ? t + '\n' + textoComplementar : t
@@ -507,14 +367,14 @@ function renderPipeline() {
   ETAPAS.forEach(e => { contagem[e.id] = _pesquisas.filter(p => p.etapa === e.id).length })
   const nAtras = _pesquisas.filter(estaAtrasada).length
   document.getElementById('pipeline').innerHTML =
-    `<div class="pipe-step ${!_etapaFiltro?'ativo':''}" onclick="filtrarEtapa('')">Todas (${_pesquisas.length})</div>` +
-    `<div class="pipe-step ${_etapaFiltro==='__atrasadas__'?'ativo':''} ${nAtras?'tem-itens':''}" data-count="${nAtras}"
-       style="color:#DC2626;font-weight:700" onclick="filtrarEtapa('__atrasadas__')">⚠ Atrasadas (${nAtras})</div>` +
+    `<button type="button" class="pipe-step ${!_etapaFiltro?'ativo':''}" aria-pressed="${!_etapaFiltro}" onclick="filtrarEtapa('')">Todas (${_pesquisas.length})</button>` +
+    `<button type="button" class="pipe-step atrasadas ${_etapaFiltro==='__atrasadas__'?'ativo':''}" aria-pressed="${_etapaFiltro==='__atrasadas__'}"
+       onclick="filtrarEtapa('__atrasadas__')">${bico('alert-triangle')} Atrasadas (${nAtras})</button>` +
     ETAPAS.map(e => {
       const n    = contagem[e.id] || 0
       const curr = _etapaFiltro === e.id
-      return `<div class="pipe-step ${curr?'ativo':''} ${n?'tem-itens':''}" data-count="${n}"
-        onclick="filtrarEtapa('${e.id}')">${e.label}</div>`
+      return `<button type="button" class="pipe-step ${curr?'ativo':''} ${n?'tem-itens':''}" data-count="${n}" aria-pressed="${curr}"
+        onclick="filtrarEtapa('${e.id}')">${e.label}</button>`
     }).join('')
 }
 
@@ -548,6 +408,7 @@ function renderTabela() {
     return
   }
   el.innerHTML = `
+<div class="table-wrap">
 <table class="ps-table">
   <thead>
     <tr>
@@ -558,33 +419,34 @@ function renderTabela() {
   <tbody>
     ${lista.map(p => `
     <tr onclick="verDetalhe('${p.id}')">
-      <td style="font-family:monospace;font-size:11px;color:#6B7280">${esc(p.numero_processo || '—')}</td>
+      <td class="sub">${esc(p.numero_processo || '—')}</td>
       <td style="font-weight:600;max-width:200px">
         ${esc(p.titulo)}
-        ${p.inadimplente ? '<span class="badge badge-inadimplente" style="margin-left:4px">⚠ Inadimplente</span>' : ''}
+        ${p.inadimplente ? '<span class="badge badge-inadimplente ml">Inadimplente</span>' : ''}
       </td>
       <td style="font-size:12px">${esc(p.uc?.nome || '—')}</td>
-      <td><span class="badge" style="background:#F0F9FF;color:#0369A1">${TIPO_LABEL[p.tipo]||p.tipo}</span></td>
+      <td><span class="badge badge-tipo">${esc(TIPO_LABEL[p.tipo]||p.tipo)}</span></td>
       <td style="font-size:12px">${esc(p.pesquisador_nome || '—')}</td>
       <td><span class="badge badge-${p.etapa}">${ETAPAS.find(e=>e.id===p.etapa)?.label||p.etapa}</span></td>
       <td>${(() => {
-        if (['encerrada','arquivada'].includes(p.etapa)) return '<span style="font-size:11px;color:#9CA3AF">—</span>'
+        if (['encerrada','arquivada'].includes(p.etapa)) return '<span class="sub">—</span>'
         const d = diasParado(p)
-        if (d == null) return '<span style="font-size:11px;color:#9CA3AF">—</span>'
-        const cor = estaAtrasada(p) ? '#DC2626' : (d > 15 ? '#D97706' : '#059669')
-        return `<span style="font-size:11px;font-weight:700;color:${cor}">${d}d</span>`
+        if (d == null) return '<span class="sub">—</span>'
+        const cls = estaAtrasada(p) ? 'atraso' : (d > 15 ? 'atencao' : 'ok')
+        return `<span class="ps-dias ${cls}">${d} d</span>`
       })()}</td>
       <td>
-        ${p.sisbio_numero ? `<span class="api-chip ${p.sisbio_status==='validado'?'api-ok':p.sisbio_status==='invalido'?'api-err':'api-pend'}">SB ${p.sisbio_status==='validado'?'✓':p.sisbio_status==='invalido'?'✗':'?'}</span>` : ''}
-        ${p.sisgen_numero ? `<span class="api-chip ${p.sisgen_status==='validado'?'api-ok':p.sisgen_status==='invalido'?'api-err':'api-pend'}" style="margin-left:3px">SG ${p.sisgen_status==='validado'?'✓':p.sisgen_status==='invalido'?'✗':'?'}</span>` : ''}
-        ${!p.sisbio_numero && !p.sisgen_numero ? '<span style="font-size:11px;color:#9CA3AF">—</span>' : ''}
+        ${p.sisbio_numero ? `<span class="api-chip ${p.sisbio_status==='validado'?'api-ok':p.sisbio_status==='invalido'?'api-err':'api-pend'}">SB ${p.sisbio_status==='validado'?bico('check'):p.sisbio_status==='invalido'?bico('x'):'?'}</span>` : ''}
+        ${p.sisgen_numero ? `<span class="api-chip ${p.sisgen_status==='validado'?'api-ok':p.sisgen_status==='invalido'?'api-err':'api-pend'}">SG ${p.sisgen_status==='validado'?bico('check'):p.sisgen_status==='invalido'?bico('x'):'?'}</span>` : ''}
+        ${!p.sisbio_numero && !p.sisgen_numero ? '<span class="sub">—</span>' : ''}
       </td>
       <td onclick="event.stopPropagation()">
-        <button class="btn-acao" style="padding:5px 10px;font-size:11px" onclick="verDetalhe('${p.id}')">Ver</button>
+        <button type="button" class="btn-acao mini" onclick="verDetalhe('${p.id}')">Ver</button>
       </td>
     </tr>`).join('')}
   </tbody>
-</table>`
+</table>
+</div>`
 }
 
 // ── Detalhe ───────────────────────────────────────────────────
@@ -623,26 +485,26 @@ async function verDetalhe(id) {
 
   // Fases simples (em_campo → rel_parcial → rel_final → analise_relatorio)
   const fasesSimples = {
-    em_campo:          { prox:'relatorio_parcial',  label:'Registrar início em campo',         icon:'🌿' },
-    relatorio_parcial: { prox:'relatorio_final',    label:'Registrar entrega do rel. parcial', icon:'📄' },
-    relatorio_final:   { prox:'analise_relatorio',  label:'Registrar entrega do rel. final',   icon:'📋' },
+    em_campo:          { prox:'relatorio_parcial',  label:'Registrar início em campo',         icon:'leaf' },
+    relatorio_parcial: { prox:'relatorio_final',    label:'Registrar entrega do rel. parcial', icon:'file-text' },
+    relatorio_final:   { prox:'analise_relatorio',  label:'Registrar entrega do rel. final',   icon:'clipboard' },
   }
   const faseSimples = fasesSimples[_detalhe.etapa]
   const btFaseSimples = faseSimples && podeDespachar('fase_simples')
 
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-detalhe" onclick="if(event.target.id==='modal-detalhe')fecharDetalhe()">
+<div class="modal-bg mesa-ov" id="modal-detalhe" onclick="if(event.target.id==='modal-detalhe')fecharDetalhe()">
 <div class="modal-box" onclick="event.stopPropagation()" style="width:760px">
   <div class="modal-header">
     <div>
       <h3>${esc(_detalhe.titulo)}</h3>
       <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <span class="badge badge-${_detalhe.etapa}">${ETAPAS.find(e=>e.id===_detalhe.etapa)?.label}</span>
-        ${_detalhe.inadimplente ? '<span class="badge badge-inadimplente">⚠ Inadimplente</span>' : ''}
-        ${_detalhe.aap_numero ? `<span style="font-size:11px;font-weight:700;color:#065F46">📋 ${esc(_detalhe.aap_numero)}</span>` : ''}
+        ${_detalhe.inadimplente ? '<span class="badge badge-inadimplente">Inadimplente</span>' : ''}
+        ${_detalhe.aap_numero ? `<span class="ps-aap-num">${bico('clipboard')} ${esc(_detalhe.aap_numero)}</span>` : ''}
       </div>
     </div>
-    <button onclick="fecharDetalhe()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="fecharDetalhe()">${bico('x')}</button>
   </div>
 
   <div class="modal-body">
@@ -652,7 +514,7 @@ async function verDetalhe(id) {
       <div class="field-grid-2">
         <div>
           <div class="det-row"><span class="det-key">Processo</span>${esc(_detalhe.numero_processo||'Aguardando triagem')}</div>
-          <div class="det-row"><span class="det-key">Tipo</span>${TIPO_LABEL[_detalhe.tipo]||_detalhe.tipo}</div>
+          <div class="det-row"><span class="det-key">Tipo</span>${esc(TIPO_LABEL[_detalhe.tipo]||_detalhe.tipo)}</div>
           <div class="det-row"><span class="det-key">UC</span>${esc(_detalhe.uc?.nome||'—')}</div>
           <div class="det-row"><span class="det-key">Área</span>${_detalhe.area_pesquisa_ha ? _detalhe.area_pesquisa_ha + ' ha' : '—'}</div>
         </div>
@@ -660,7 +522,7 @@ async function verDetalhe(id) {
           <div class="det-row"><span class="det-key">Pesquisador</span>${esc(_detalhe.pesquisador_nome||'—')}</div>
           <div class="det-row"><span class="det-key">E-mail</span>${esc(_detalhe.pesquisador_email||'—')}</div>
           <div class="det-row"><span class="det-key">Instituição</span>${esc(_detalhe.pesquisador_instituicao||'—')}</div>
-          <div class="det-row"><span class="det-key">Período</span>${_detalhe.data_inicio_prevista||'?'} → ${_detalhe.data_fim_prevista||'?'}</div>
+          <div class="det-row"><span class="det-key">Período</span>${esc(_detalhe.data_inicio_prevista||'?')} a ${esc(_detalhe.data_fim_prevista||'?')}</div>
         </div>
       </div>
     </div>
@@ -673,14 +535,14 @@ async function verDetalhe(id) {
           <div class="det-row"><span class="det-key">SISBIO nº</span>${esc(_detalhe.sisbio_numero||'—')}</div>
           <div class="det-row"><span class="det-key">Status SISBIO</span>
             <span class="api-chip ${_detalhe.sisbio_status==='validado'?'api-ok':_detalhe.sisbio_status==='invalido'?'api-err':'api-pend'}">${_detalhe.sisbio_status}</span>
-            ${_detalhe.sisbio_numero && _detalhe.sisbio_status !== 'validado' ? `<button class="btn-acao" style="padding:3px 8px;font-size:10px;margin-left:6px" onclick="validarAPI('sisbio')">Validar</button>` : ''}
+            ${_detalhe.sisbio_numero && _detalhe.sisbio_status !== 'validado' ? `<button type="button" class="btn-acao mini" onclick="validarAPI('sisbio')">Validar</button>` : ''}
           </div>
         </div>
         <div>
           <div class="det-row"><span class="det-key">SISGEN nº</span>${esc(_detalhe.sisgen_numero||'—')}</div>
           <div class="det-row"><span class="det-key">Status SISGEN</span>
             <span class="api-chip ${_detalhe.sisgen_status==='validado'?'api-ok':_detalhe.sisgen_status==='invalido'?'api-err':'api-pend'}">${_detalhe.sisgen_status}</span>
-            ${_detalhe.sisgen_numero && _detalhe.sisgen_status !== 'validado' ? `<button class="btn-acao" style="padding:3px 8px;font-size:10px;margin-left:6px" onclick="validarAPI('sisgen')">Validar</button>` : ''}
+            ${_detalhe.sisgen_numero && _detalhe.sisgen_status !== 'validado' ? `<button type="button" class="btn-acao mini" onclick="validarAPI('sisgen')">Validar</button>` : ''}
           </div>
         </div>
       </div>
@@ -695,49 +557,46 @@ async function verDetalhe(id) {
 
     <!-- Equipe -->
     <div class="det-sec">
-      <div class="det-sec-title" style="display:flex;align-items:center;gap:8px">
-        👥 Equipe de Pesquisa
-        ${_equipe.length ? `<span style="background:#F0FDF4;color:#15803D;border:1px solid #A7F3D0;border-radius:20px;padding:1px 9px;font-size:10px;font-weight:700">${_equipe.length} membro${_equipe.length>1?'s':''}</span>` : ''}
+      <div class="det-sec-title">
+        ${bico('users')} Equipe de pesquisa
+        ${_equipe.length ? `<span class="badge badge-encerrada">${_equipe.length} membro${_equipe.length>1?'s':''}</span>` : ''}
       </div>
       ${_equipe.length ? `
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
         ${_equipe.map(m => `
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#F9FAFB;border:1px solid var(--borda);border-radius:8px">
-          <div style="width:34px;height:34px;border-radius:50%;background:var(--floresta);color:var(--ouro-c);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">${iniciais(m.nome_completo)}</div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:8px">
+          <div style="width:34px;height:34px;border-radius:50%;background:var(--pri-700);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">${iniciais(m.nome_completo)}</div>
           <div style="flex:1;min-width:0">
-            <div style="font-size:13px;font-weight:700;color:#111827">${esc(m.nome_completo)}</div>
-            <div style="font-size:11px;color:#374151;margin-top:2px">
-              ${FUNCAO_EQUIPE_LABEL[m.funcao]||m.funcao}
+            <div style="font-size:13px;font-weight:700;color:var(--cinza-900)">${esc(m.nome_completo)}</div>
+            <div style="font-size:11px;color:var(--cinza-700);margin-top:2px">
+              ${esc(FUNCAO_EQUIPE_LABEL[m.funcao]||m.funcao)}
               ${m.titulacao ? ` · <em>${esc(m.titulacao)}</em>` : ''}
             </div>
-            <div style="font-size:11px;color:#6B7280;margin-top:2px">
+            <div style="font-size:11px;color:var(--cinza-500);margin-top:2px">
               ${esc(m.instituicao||'—')} · ${esc(m.email)}
               ${m.telefone ? ' · ' + esc(m.telefone) : ''}
             </div>
-            <div style="font-size:10px;color:#9CA3AF;margin-top:2px">
+            <div style="font-size:10px;color:var(--cinza-400);margin-top:2px">
               CPF: ${esc(m.cpf)}${m.rg ? ' · RG: ' + esc(m.rg) : ''}
-              ${m.lattes ? ` · <a href="${esc(m.lattes)}" target="_blank" style="color:var(--verde-claro)">Lattes</a>` : ''}
+              ${m.lattes ? ` · <a href="${esc(m.lattes)}" target="_blank" rel="noopener noreferrer" style="color:var(--info)">Lattes</a>` : ''}
             </div>
           </div>
         </div>`).join('')}
-      </div>` : `<div style="font-size:12px;color:#9CA3AF;padding:8px 0">Nenhum membro de equipe cadastrado.</div>`}
+      </div>` : `<div style="font-size:12px;color:var(--cinza-400);padding:8px 0">Nenhum membro de equipe cadastrado.</div>`}
     </div>
 
     <!-- AAP -->
     ${_detalhe.aap_numero ? `
-    <div class="det-sec" data-aap-card
-      style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:14px;cursor:pointer;transition:background .15s"
-      onclick="aapAcao('${esc(_detalhe.id)}','${esc(_detalhe.aap_pdf_path||'')}')"
-      onmouseenter="this.style.background='#DCFCE7'"
-      onmouseleave="this.style.background='#F0FDF4'">
+    <div class="det-sec ps-cartao ps-aap" data-aap-card
+      onclick="aapAcao('${esc(_detalhe.id)}','${esc(_detalhe.aap_pdf_path||'')}')">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <div class="det-sec-title" style="color:#15803D;margin-bottom:0">📋 Autorização de Acesso e Pesquisa (AAP)</div>
+        <div class="det-sec-title ps-aap-tit">${bico('clipboard')} Autorização de Acesso e Pesquisa (AAP)</div>
         <div data-aap-actions style="display:flex;gap:6px;align-items:center">
           ${_detalhe.aap_pdf_path
-            ? `<span style="font-size:11px;background:#DCFCE7;color:#166534;border:1px solid #86EFAC;border-radius:5px;padding:3px 8px;font-weight:600;pointer-events:none">📥 Baixar PDF</span>
-               <button class="btn-acao" style="font-size:11px;background:#DBEAFE;border:1px solid #93C5FD;color:#1E40AF;padding:4px 8px"
-                 onclick="event.stopPropagation();comBotao(this,()=>gerarPdfAAP('${esc(_detalhe.id)}'))">🔄 Reimprimir</button>`
-            : `<span style="font-size:11px;background:#FEF9C3;color:#854D0E;border:1px solid #FDE047;border-radius:5px;padding:3px 8px;font-weight:600;pointer-events:none">📄 Clique para gerar PDF</span>`
+            ? `<span class="ps-aap-dica ok">${bico('download')} Baixar PDF</span>
+               <button type="button" class="btn-acao mini info"
+                 onclick="event.stopPropagation();comBotao(this,()=>gerarPdfAAP('${esc(_detalhe.id)}'))">${bico('refresh-cw')} Reimprimir</button>`
+            : `<span class="ps-aap-dica pend">${bico('file-text')} Clique para gerar o PDF</span>`
           }
         </div>
       </div>
@@ -749,26 +608,26 @@ async function verDetalhe(id) {
         </div>
         <div>
           <div class="det-row"><span class="det-key">Autorizado por</span>${_detalhe.aap_assinado_em ? formatData(_detalhe.aap_assinado_em) : 'Pendente'}</div>
-          <div class="det-row"><span class="det-key">Token QR</span><span style="font-family:monospace;font-size:10px">${esc(_detalhe.aap_qr_token||'—')}</span></div>
+          <div class="det-row"><span class="det-key">Token QR</span><span class="ps-token">${esc(_detalhe.aap_qr_token||'—')}</span></div>
         </div>
       </div>
     </div>` : ''}
 
     <!-- Sub-etapa de relatório -->
     ${_detalhe.etapa === 'analise_relatorio' ? `
-    <div class="det-sec" style="background:#F5F3FF;border-radius:8px;padding:12px">
-      <div class="det-sec-title" style="color:#5B21B6">Avaliação de Relatórios</div>
+    <div class="det-sec ps-cartao ps-pad">
+      <div class="det-sec-title">Avaliação de relatórios</div>
       <div class="det-row">
         <span class="det-key">Avaliação analista</span>
         ${_detalhe.relatorio_avaliado_em
-          ? `<span style="color:#15803D;font-weight:700">✓ Concluída em ${formatData(_detalhe.relatorio_avaliado_em)}</span>`
-          : `<span style="color:#92400E">⏳ Pendente</span>`}
+          ? `<span class="ps-ok">${bico('check')} Concluída em ${formatData(_detalhe.relatorio_avaliado_em)}</span>`
+          : `<span class="ps-pend">Pendente</span>`}
       </div>
       <div class="det-row">
         <span class="det-key">Homologação chefe</span>
         ${_detalhe.relatorio_homologado_em
-          ? `<span style="color:#15803D;font-weight:700">✓ Homologado em ${formatData(_detalhe.relatorio_homologado_em)}</span>`
-          : `<span style="color:#92400E">⏳ Pendente</span>`}
+          ? `<span class="ps-ok">${bico('check')} Homologado em ${formatData(_detalhe.relatorio_homologado_em)}</span>`
+          : `<span class="ps-pend">Pendente</span>`}
       </div>
     </div>` : ''}
 
@@ -778,17 +637,17 @@ async function verDetalhe(id) {
       <div class="etapa-flow">
         ${ETAPAS.map((e, i) => {
           const cls = i < etapaIdx ? 'etapa-done' : i === etapaIdx ? 'etapa-curr' : 'etapa-pend'
-          const icon = i < etapaIdx ? '✓' : i === etapaIdx ? '●' : String(i+1)
+          const icon = i < etapaIdx ? bico('check') : i === etapaIdx ? '●' : String(i+1)
           const h = hist?.find(h => h.etapa_nova === e.id)
           const autor = h?.usuario?.nome_completo || (h && !h.usuario_id ? 'Pesquisador (portal)' : null)
           return `<div class="etapa-item">
             <div class="etapa-dot ${cls}">${icon}</div>
             <div style="flex:1">
-              <span style="font-size:12px;font-weight:${i===etapaIdx?'800':'500'};color:${i<=etapaIdx?'#111827':'#9CA3AF'}">${e.label}</span>
+              <span style="font-size:12px;font-weight:${i===etapaIdx?'800':'500'};color:${i<=etapaIdx?'var(--cinza-900)':'var(--cinza-400)'}">${e.label}</span>
               ${h ? `<div style="margin-top:2px">
-                <span style="font-size:10px;color:#9CA3AF">${formatData(h.criado_em)}</span>
-                ${autor ? `<span style="font-size:10px;color:#374151;margin-left:4px">· <strong>${esc(autor)}</strong></span>` : ''}
-                ${h.observacao ? `<div style="font-size:10px;color:#6B7280;margin-top:1px;font-style:italic">${esc(h.observacao)}</div>` : ''}
+                <span style="font-size:10px;color:var(--cinza-400)">${formatData(h.criado_em)}</span>
+                ${autor ? `<span style="font-size:10px;color:var(--cinza-700);margin-left:4px">· <strong>${esc(autor)}</strong></span>` : ''}
+                ${h.observacao ? `<div style="font-size:10px;color:var(--cinza-500);margin-top:1px;font-style:italic">${esc(h.observacao)}</div>` : ''}
               </div>` : ''}
             </div>
           </div>`
@@ -797,20 +656,20 @@ async function verDetalhe(id) {
     </div>
 
     <!-- Botões de despacho -->
-    <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #F3F4F6;padding-top:14px">
-      ${btTriagem      ? `<button class="btn-acao primary" onclick="abrirModalTriagem()">📋 Realizar Triagem</button>` : ''}
-      ${btAnaliseTec   ? `<button class="btn-acao primary" onclick="abrirModalAnaliseTec()">🔬 Emitir Parecer Técnico</button>` : ''}
-      ${btParecerDima  ? `<button class="btn-acao primary" onclick="abrirModalParecerDima()">📨 Parecer DIMA</button>` : ''}
-      ${btAutoSec      ? `<button class="btn-acao primary" onclick="abrirModalAutoSecretario()">✅ Autorização Secretário</button>` : ''}
-      ${btEmissaoAAP   ? `<button class="btn-acao primary" onclick="abrirModalEmissaoAAP()">📋 Emitir AAP</button>` : ''}
-      ${btEntregaAAP   ? `<button class="btn-acao primary" onclick="abrirModalEntregaAAP()">📤 Registrar Entrega da AAP</button>` : ''}
-      ${btFaseSimples  ? `<button class="btn-acao primary" onclick="abrirModalFaseSimples('${faseSimples?.prox}','${faseSimples?.label}')">${faseSimples?.icon} ${faseSimples?.label}</button>` : ''}
-      ${btAvaliarRel   ? `<button class="btn-acao primary" onclick="abrirModalAvaliarRelatorio()">📊 Avaliar Relatório</button>` : ''}
-      ${btHomologarRel ? `<button class="btn-acao primary" onclick="abrirModalHomologarRelatorio()">✅ Homologar Relatório</button>` : ''}
-      ${btEncerramento ? `<button class="btn-acao primary" onclick="abrirModalEncerramento()">🔒 Encerrar Processo</button>` : ''}
-      ${btInad         ? `<button class="btn-acao danger" onclick="abrirModalInadimplencia()">⚠ Marcar Inadimplente</button>` : ''}
-      ${_detalhe.inadimplente && _posicao && ['chefe_deuc','chefe_debio','diretor'].includes(_posicao.nivel) ? `<button class="btn-acao" onclick="comBotao(this, regularizar)">✓ Regularizar</button>` : ''}
-      ${_detalhe.aap_numero ? `<button class="btn-acao" style="background:#F0F9FF;border:1px solid #BAE6FD;color:#0369A1" onclick="comBotao(this, () => gerarPdfAAP('${_detalhe.id}'))">${_detalhe.aap_pdf_path ? '🔄 Reimprimir AAP' : '📄 Gerar PDF da AAP'}</button>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--cinza-100);padding-top:14px">
+      ${btTriagem      ? `<button type="button" class="btn-acao primary" onclick="abrirModalTriagem()">Realizar Triagem</button>` : ''}
+      ${btAnaliseTec   ? `<button type="button" class="btn-acao primary" onclick="abrirModalAnaliseTec()">Emitir Parecer Técnico</button>` : ''}
+      ${btParecerDima  ? `<button type="button" class="btn-acao primary" onclick="abrirModalParecerDima()">Parecer DIMA</button>` : ''}
+      ${btAutoSec      ? `<button type="button" class="btn-acao primary" onclick="abrirModalAutoSecretario()">Autorização Secretário</button>` : ''}
+      ${btEmissaoAAP   ? `<button type="button" class="btn-acao primary" onclick="abrirModalEmissaoAAP()">Emitir AAP</button>` : ''}
+      ${btEntregaAAP   ? `<button type="button" class="btn-acao primary" onclick="abrirModalEntregaAAP()">Registrar Entrega da AAP</button>` : ''}
+      ${btFaseSimples  ? `<button type="button" class="btn-acao primary" onclick="abrirModalFaseSimples('${faseSimples?.prox}','${faseSimples?.label}')">${bico(faseSimples?.icon)} ${faseSimples?.label}</button>` : ''}
+      ${btAvaliarRel   ? `<button type="button" class="btn-acao primary" onclick="abrirModalAvaliarRelatorio()">Avaliar Relatório</button>` : ''}
+      ${btHomologarRel ? `<button type="button" class="btn-acao primary" onclick="abrirModalHomologarRelatorio()">Homologar Relatório</button>` : ''}
+      ${btEncerramento ? `<button type="button" class="btn-acao primary" onclick="abrirModalEncerramento()">Encerrar Processo</button>` : ''}
+      ${btInad         ? `<button type="button" class="btn-acao danger" onclick="abrirModalInadimplencia()">Marcar Inadimplente</button>` : ''}
+      ${_detalhe.inadimplente && _posicao && ['chefe_deuc','chefe_debio','diretor'].includes(_posicao.nivel) ? `<button type="button" class="btn-acao" onclick="abrirModalRegularizar()">${bico('check')} Regularizar</button>` : ''}
+      ${_detalhe.aap_numero ? `<button type="button" class="btn-acao info" onclick="comBotao(this, () => gerarPdfAAP('${_detalhe.id}'))">${_detalhe.aap_pdf_path ? bico('refresh-cw') + ' Reimprimir AAP' : bico('file-text') + ' Gerar PDF da AAP'}</button>` : ''}
     </div>
   </div>
 </div>
@@ -834,7 +693,7 @@ async function _posDespacho(modalId) {
 function _resumoPesquisa() {
   return `<div class="resumo-pesquisa">
     <strong>${esc(_detalhe.numero_processo||'Sem nº')}</strong> · ${esc(_detalhe.titulo)}<br>
-    <span style="color:#6B7280">Pesquisador: ${esc(_detalhe.pesquisador_nome||'—')} · UC: ${esc(_detalhe.uc?.nome||'—')}</span>
+    Pesquisador: ${esc(_detalhe.pesquisador_nome||'—')} · UC: ${esc(_detalhe.uc?.nome||'—')}
   </div>`
 }
 
@@ -850,16 +709,16 @@ function abrirModalTriagem() {
     .map(u => `<option value="${u.id}">${esc(u.nome_completo)}</option>`).join('')
 
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-triagem" onclick="if(event.target.id==='modal-triagem')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-triagem" onclick="if(event.target.id==='modal-triagem')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header">
-    <h3>📋 Realizar Triagem</h3>
-    <button onclick="document.getElementById('modal-triagem').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Realizar Triagem</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-triagem').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:8px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:8px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
     <div>
@@ -867,17 +726,17 @@ function abrirModalTriagem() {
       <div class="radio-group">
         <label class="radio-opt" onclick="selecionarRadio(this,'triagem-resultado','aprovada');toggleBlocoTriagem()">
           <input type="radio" name="triagem-resultado" value="aprovada">
-          <div><div class="radio-opt-label">✅ Aprovada — encaminhar para Análise Técnica</div>
+          <div><div class="radio-opt-label">Aprovada — encaminhar para Análise Técnica</div>
           <div class="radio-opt-desc">Documentação completa. Processo segue para análise técnica do DEUC.</div></div>
         </label>
         <label class="radio-opt" onclick="selecionarRadio(this,'triagem-resultado','exigencia');toggleBlocoTriagem()">
           <input type="radio" name="triagem-resultado" value="exigencia">
-          <div><div class="radio-opt-label">⚠ Exigência — devolver para complementação</div>
+          <div><div class="radio-opt-label">Exigência — devolver para complementação</div>
           <div class="radio-opt-desc">Documentação incompleta. Pesquisador deverá complementar e reenviar.</div></div>
         </label>
         <label class="radio-opt" onclick="selecionarRadio(this,'triagem-resultado','rejeitada');toggleBlocoTriagem()">
           <input type="radio" name="triagem-resultado" value="rejeitada">
-          <div><div class="radio-opt-label">❌ Rejeitada — arquivar processo</div>
+          <div><div class="radio-opt-label">Rejeitada — arquivar processo</div>
           <div class="radio-opt-desc">Pesquisa não atende requisitos mínimos. O processo será arquivado definitivamente.</div></div>
         </label>
       </div>
@@ -903,8 +762,8 @@ function abrirModalTriagem() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-triagem').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarTriagem)">🔐 Confirmar Despacho</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-triagem').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarTriagem)">Confirmar Despacho</button>
   </div>
 </div>
 </div>`)
@@ -918,13 +777,13 @@ function toggleBlocoTriagem() {
 
 async function confirmarTriagem() {
   const resultado = document.querySelector('input[name="triagem-resultado"]:checked')?.value
-  if (!resultado) { toast('Selecione um resultado', 'aviso'); return }
+  if (!resultado) { toast('Selecione um resultado', 'warning'); return }
   const motivo  = document.getElementById('triagem-motivo')?.value.trim()
   const obs     = document.getElementById('triagem-obs')?.value.trim()
   const analista = document.getElementById('triagem-analista')?.value || null
 
   if ((resultado === 'exigencia' || resultado === 'rejeitada') && !motivo) {
-    toast('Informe o motivo / pendências', 'aviso'); return
+    toast('Informe o motivo / pendências', 'warning'); return
   }
 
   const extras   = [motivo, obs].filter(Boolean).join('\n')
@@ -936,8 +795,8 @@ async function confirmarTriagem() {
     p_observacao:  observacao,
     p_analista_id: analista || null
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast(resultado === 'aprovada' ? 'Triagem aprovada — processo avançado' : resultado === 'exigencia' ? 'Exigência registrada — pesquisador será notificado' : 'Processo rejeitado e arquivado', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast(resultado === 'aprovada' ? 'Triagem aprovada — processo avançado' : resultado === 'exigencia' ? 'Exigência registrada — pesquisador será notificado' : 'Processo rejeitado e arquivado', 'success')
   await _posDespacho('modal-triagem')
 }
 
@@ -945,16 +804,16 @@ async function confirmarTriagem() {
 
 function abrirModalAnaliseTec() {
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-analise" onclick="if(event.target.id==='modal-analise')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-analise" onclick="if(event.target.id==='modal-analise')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header">
-    <h3>🔬 Parecer Técnico DEUC</h3>
-    <button onclick="document.getElementById('modal-analise').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Parecer Técnico DEUC</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-analise').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:8px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:8px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
     <div>
@@ -972,12 +831,12 @@ function abrirModalAnaliseTec() {
       <div class="radio-group">
         <label class="radio-opt" onclick="selecionarRadio(this,'analise-resultado','favoravel');toggleBlocoAnalise()">
           <input type="radio" name="analise-resultado" value="favoravel">
-          <div><div class="radio-opt-label">✅ Favorável — encaminhar ao Diretor DIMA</div>
+          <div><div class="radio-opt-label">Favorável — encaminhar ao Diretor DIMA</div>
           <div class="radio-opt-desc">Pesquisa aprovada tecnicamente. Seguirá para Parecer da DIMA.</div></div>
         </label>
         <label class="radio-opt" onclick="selecionarRadio(this,'analise-resultado','desfavoravel');toggleBlocoAnalise()">
           <input type="radio" name="analise-resultado" value="desfavoravel">
-          <div><div class="radio-opt-label">🔄 Devolver para Triagem</div>
+          <div><div class="radio-opt-label">Devolver para Triagem</div>
           <div class="radio-opt-desc">Inconsistências identificadas. Processo retorna à triagem com pendências.</div></div>
         </label>
       </div>
@@ -994,8 +853,8 @@ function abrirModalAnaliseTec() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-analise').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarAnaliseTec)">🔐 Confirmar Parecer</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-analise').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarAnaliseTec)">Confirmar Parecer</button>
   </div>
 </div>
 </div>`)
@@ -1008,12 +867,12 @@ function toggleBlocoAnalise() {
 
 async function confirmarAnaliseTec() {
   const resultado = document.querySelector('input[name="analise-resultado"]:checked')?.value
-  if (!resultado) { toast('Selecione um resultado', 'aviso'); return }
+  if (!resultado) { toast('Selecione um resultado', 'warning'); return }
   const pendencias = document.getElementById('analise-pendencias')?.value.trim()
   const obs        = document.getElementById('analise-obs')?.value.trim()
 
   if (resultado === 'desfavoravel' && !pendencias) {
-    toast('Informe as pendências técnicas', 'aviso'); return
+    toast('Informe as pendências técnicas', 'warning'); return
   }
 
   const extras     = [pendencias, obs].filter(Boolean).join('\n')
@@ -1025,8 +884,8 @@ async function confirmarAnaliseTec() {
     p_favoravel:   resultado === 'favoravel',
     p_observacao:  observacao
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast(resultado === 'favoravel' ? 'Parecer favorável — encaminhado ao Diretor DIMA' : 'Processo devolvido para triagem', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast(resultado === 'favoravel' ? 'Parecer favorável — encaminhado ao Diretor DIMA' : 'Processo devolvido para triagem', 'success')
   await _posDespacho('modal-analise')
 }
 
@@ -1034,27 +893,27 @@ async function confirmarAnaliseTec() {
 
 function abrirModalParecerDima() {
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-dima" onclick="if(event.target.id==='modal-dima')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-dima" onclick="if(event.target.id==='modal-dima')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header">
-    <h3>📨 Parecer DIMA</h3>
-    <button onclick="document.getElementById('modal-dima').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Parecer DIMA</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-dima').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
     <div class="radio-group">
       <label class="radio-opt" onclick="selecionarRadio(this,'dima-resultado','encaminhar');toggleBlocoDima()">
         <input type="radio" name="dima-resultado" value="encaminhar">
-        <div><div class="radio-opt-label">✅ Visto e encaminhar ao Secretário de Estado</div>
+        <div><div class="radio-opt-label">Visto e encaminhar ao Secretário de Estado</div>
         <div class="radio-opt-desc">Parecer técnico do DEUC satisfatório. Encaminha para autorização do Secretário.</div></div>
       </label>
       <label class="radio-opt" onclick="selecionarRadio(this,'dima-resultado','diligencia');toggleBlocoDima()">
         <input type="radio" name="dima-resultado" value="diligencia">
-        <div><div class="radio-opt-label">🔄 Diligência — devolver para análise técnica</div>
+        <div><div class="radio-opt-label">Diligência — devolver para análise técnica</div>
         <div class="radio-opt-desc">Necessário complementação técnica antes de encaminhar ao Secretário.</div></div>
       </label>
     </div>
@@ -1068,8 +927,8 @@ function abrirModalParecerDima() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-dima').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarParecerDima)">🔐 Confirmar Despacho</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-dima').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarParecerDima)">Confirmar Despacho</button>
   </div>
 </div>
 </div>`)
@@ -1082,10 +941,10 @@ function toggleBlocoDima() {
 
 async function confirmarParecerDima() {
   const resultado   = document.querySelector('input[name="dima-resultado"]:checked')?.value
-  if (!resultado) { toast('Selecione uma opção', 'aviso'); return }
+  if (!resultado) { toast('Selecione uma opção', 'warning'); return }
   const pendencias  = document.getElementById('dima-pendencias')?.value.trim()
   const obs         = document.getElementById('dima-obs')?.value.trim()
-  if (resultado === 'diligencia' && !pendencias) { toast('Informe as pendências da diligência', 'aviso'); return }
+  if (resultado === 'diligencia' && !pendencias) { toast('Informe as pendências da diligência', 'warning'); return }
   const extras      = [pendencias, obs].filter(Boolean).join('\n')
   const observacao  = _getDespacho(extras)
   if (!observacao) return
@@ -1094,8 +953,8 @@ async function confirmarParecerDima() {
     p_encaminhar:  resultado === 'encaminhar',
     p_observacao:  observacao
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast(resultado === 'encaminhar' ? 'Encaminhado ao Secretário de Estado' : 'Diligência registrada — devolvido para análise técnica', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast(resultado === 'encaminhar' ? 'Encaminhado ao Secretário de Estado' : 'Diligência registrada — devolvido para análise técnica', 'success')
   await _posDespacho('modal-dima')
 }
 
@@ -1103,31 +962,31 @@ async function confirmarParecerDima() {
 
 function abrirModalAutoSecretario() {
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-secretario" onclick="if(event.target.id==='modal-secretario')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-secretario" onclick="if(event.target.id==='modal-secretario')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header">
-    <h3>✅ Autorização — Secretário de Estado</h3>
-    <button onclick="document.getElementById('modal-secretario').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Autorização — Secretário de Estado</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-secretario').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
-    <div style="background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:14px;font-size:12px;color:#065F46">
+    <div class="ps-nota ok">
       <strong>Esta ação autoriza formalmente a pesquisa</strong> nas Unidades de Conservação do Estado do Acre.<br>
       Após autorização, o DEUC emitirá a Autorização de Acesso e Pesquisa (AAP).
     </div>
     <div class="radio-group">
       <label class="radio-opt" onclick="selecionarRadio(this,'sec-resultado','autorizar');toggleBlocoSec()">
         <input type="radio" name="sec-resultado" value="autorizar">
-        <div><div class="radio-opt-label">✅ Autorizar — emitir AAP</div>
+        <div><div class="radio-opt-label">Autorizar — emitir AAP</div>
         <div class="radio-opt-desc">Pesquisa autorizada pelo Secretário. DEUC procederá com a emissão da AAP.</div></div>
       </label>
       <label class="radio-opt" onclick="selecionarRadio(this,'sec-resultado','negar');toggleBlocoSec()">
         <input type="radio" name="sec-resultado" value="negar">
-        <div><div class="radio-opt-label">❌ Negar — arquivar processo</div>
+        <div><div class="radio-opt-label">Negar — arquivar processo</div>
         <div class="radio-opt-desc">Pesquisa não autorizada. Processo arquivado definitivamente. Pesquisador será notificado.</div></div>
       </label>
     </div>
@@ -1141,8 +1000,8 @@ function abrirModalAutoSecretario() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-secretario').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarAutoSecretario)">🔐 Confirmar Despacho</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-secretario').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarAutoSecretario)">Confirmar Despacho</button>
   </div>
 </div>
 </div>`)
@@ -1155,10 +1014,10 @@ function toggleBlocoSec() {
 
 async function confirmarAutoSecretario() {
   const resultado = document.querySelector('input[name="sec-resultado"]:checked')?.value
-  if (!resultado) { toast('Selecione uma opção', 'aviso'); return }
+  if (!resultado) { toast('Selecione uma opção', 'warning'); return }
   const motivo = document.getElementById('sec-motivo')?.value.trim()
   const obs    = document.getElementById('sec-obs')?.value.trim()
-  if (resultado === 'negar' && !motivo) { toast('Informe o fundamento da negativa', 'aviso'); return }
+  if (resultado === 'negar' && !motivo) { toast('Informe o fundamento da negativa', 'warning'); return }
   const extras     = [motivo, obs].filter(Boolean).join('\n')
   const observacao = _getDespacho(extras)
   if (!observacao) return
@@ -1167,8 +1026,8 @@ async function confirmarAutoSecretario() {
     p_autorizado:  resultado === 'autorizar',
     p_observacao:  observacao
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast(resultado === 'autorizar' ? 'Pesquisa autorizada — DEUC pode emitir a AAP' : 'Pesquisa negada e arquivada', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast(resultado === 'autorizar' ? 'Pesquisa autorizada — DEUC pode emitir a AAP' : 'Pesquisa negada e arquivada', 'success')
   await _posDespacho('modal-secretario')
 }
 
@@ -1179,19 +1038,19 @@ function abrirModalEmissaoAAP() {
   const validade = new Date(hoje.getFullYear() + 1, hoje.getMonth(), hoje.getDate())
     .toISOString().split('T')[0]
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-aap" onclick="if(event.target.id==='modal-aap')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-aap" onclick="if(event.target.id==='modal-aap')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header">
-    <h3>📋 Emissão da AAP</h3>
-    <button onclick="document.getElementById('modal-aap').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Emissão da AAP</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-aap').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
-    <div style="background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:12px;font-size:12px;color:#065F46">
+    <div class="ps-nota ok">
       Pesquisa autorizada pelo Secretário de Estado em ${formatData(_detalhe.aap_assinado_em)}.<br>
       Preencha os dados para gerar a Autorização de Acesso e Pesquisa.
     </div>
@@ -1213,8 +1072,8 @@ function abrirModalEmissaoAAP() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-aap').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarEmissaoAAP)">🔐 Gerar AAP</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-aap').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarEmissaoAAP)">Gerar AAP</button>
   </div>
 </div>
 </div>`)
@@ -1230,11 +1089,11 @@ function atualizarValidadeAAP(dias) {
 async function confirmarEmissaoAAP() {
   const validadeStr    = document.getElementById('aap-validade')?.value
   const condicionantes = document.getElementById('aap-condicionantes')?.value.trim() || null
-  if (!validadeStr) { toast('Informe a validade da AAP', 'aviso'); return }
+  if (!validadeStr) { toast('Informe a validade da AAP', 'warning'); return }
   const hoje = new Date(); hoje.setHours(0,0,0,0)
   const val  = new Date(validadeStr)
   const dias = Math.round((val - hoje) / 86400000)
-  if (dias < 1) { toast('Data de validade deve ser futura', 'aviso'); return }
+  if (dias < 1) { toast('Data de validade deve ser futura', 'warning'); return }
   const extras     = condicionantes ? 'Condicionantes: ' + condicionantes : ''
   const observacao = _getDespacho(extras)
   if (!observacao) return
@@ -1243,8 +1102,8 @@ async function confirmarEmissaoAAP() {
     p_validade_dias:  dias,
     p_condicionantes: condicionantes
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast('AAP emitida — gerando PDF…', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast('AAP emitida — gerando PDF…', 'success')
   await _posDespacho('modal-aap')
   // Gera o PDF em background e abre ao concluir
   gerarPdfAAP(_detalhe?.id || _pesquisas.find(p => p.aap_numero)?.id)
@@ -1264,9 +1123,9 @@ async function gerarPdfAAP(pesquisaId) {
     })
     const json = await resp.json()
     if (!resp.ok || !json.url) {
-      toast('PDF não gerado: ' + (json.error || 'erro desconhecido'), 'erro'); return
+      toast('PDF não gerado: ' + (json.error || 'erro desconhecido'), 'error'); return
     }
-    toast('PDF da AAP gerado!', 'sucesso')
+    toast('PDF da AAP gerado!', 'success')
     window.open(json.url, '_blank')
     // Atualiza estado local e reabre modal com card atualizado
     const p = _pesquisas.find(x => x.id === pesquisaId)
@@ -1275,17 +1134,17 @@ async function gerarPdfAAP(pesquisaId) {
     fecharDetalhe()
     await verDetalhe(pesquisaId)
   } catch (e) {
-    toast('Erro ao gerar PDF: ' + e.message, 'erro')
+    toast('Erro ao gerar PDF: ' + e.message, 'error')
   }
 }
 
 function _btnBaixarAAP() {
   if (!_detalhe?.aap_pdf_path) return ''
   return `
-    <button class="btn-acao" style="background:#F0FDF4;border:1px solid #A7F3D0;color:#065F46"
-      onclick="abrirDocumento('${esc(_detalhe.aap_pdf_path)}','AAP.pdf')">📥 Baixar AAP (PDF)</button>
-    <button class="btn-acao" style="background:#F0F9FF;border:1px solid #BAE6FD;color:#0369A1;font-size:11px"
-      onclick="comBotao(this, () => gerarPdfAAP('${esc(_detalhe.id)}'))">🔄 Reimprimir</button>`
+    <button type="button" class="btn-acao"
+      onclick="abrirDocumento('${esc(_detalhe.aap_pdf_path)}','AAP.pdf')">${bico('download')} Baixar AAP (PDF)</button>
+    <button type="button" class="btn-acao info"
+      onclick="comBotao(this, () => gerarPdfAAP('${esc(_detalhe.id)}'))">${bico('refresh-cw')} Reimprimir</button>`
 }
 
 // ── Ação do card AAP (clique no card verde) ───────────────────
@@ -1302,19 +1161,19 @@ async function aapAcao(pesquisaId, pdfPath) {
 function abrirModalEntregaAAP() {
   const hoje = new Date().toISOString().split('T')[0]
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-entrega-aap" onclick="if(event.target.id==='modal-entrega-aap')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-entrega-aap" onclick="if(event.target.id==='modal-entrega-aap')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header">
-    <h3>📤 Registrar Entrega da AAP</h3>
-    <button onclick="document.getElementById('modal-entrega-aap').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Registrar Entrega da AAP</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-entrega-aap').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
-    <div style="background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:12px;font-size:12px">
+    <div class="ps-nota">
       <strong>AAP:</strong> ${esc(_detalhe.aap_numero||'—')} · <strong>Válida até:</strong> ${_detalhe.aap_validade||'—'}
     </div>
     <div class="field-grid-2">
@@ -1337,8 +1196,8 @@ function abrirModalEntregaAAP() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-entrega-aap').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarEntregaAAP)">🔐 Confirmar Entrega</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-entrega-aap').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarEntregaAAP)">Confirmar Entrega</button>
   </div>
 </div>
 </div>`)
@@ -1356,8 +1215,8 @@ async function confirmarEntregaAAP() {
     p_data_inicio_real: inicio,
     p_observacao:       observacao
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast('AAP entregue — pesquisa em campo', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast('AAP entregue — pesquisa em campo', 'success')
   await _posDespacho('modal-entrega-aap')
 }
 
@@ -1366,16 +1225,16 @@ async function confirmarEntregaAAP() {
 function abrirModalFaseSimples(novaEtapa, labelAcao) {
   const hoje = new Date().toISOString().split('T')[0]
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-fase-simples" onclick="if(event.target.id==='modal-fase-simples')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-fase-simples" onclick="if(event.target.id==='modal-fase-simples')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()" style="width:520px">
   <div class="modal-header">
     <h3>${esc(labelAcao)}</h3>
-    <button onclick="document.getElementById('modal-fase-simples').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-fase-simples').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
     ${novaEtapa === 'relatorio_parcial' || novaEtapa === 'relatorio_final' ? `
@@ -1389,8 +1248,8 @@ function abrirModalFaseSimples(novaEtapa, labelAcao) {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-fase-simples').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, ()=>confirmarFaseSimples('${novaEtapa}'))">🔐 Confirmar</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-fase-simples').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, ()=>confirmarFaseSimples('${novaEtapa}'))">Confirmar</button>
   </div>
 </div>
 </div>`)
@@ -1407,8 +1266,8 @@ async function confirmarFaseSimples(novaEtapa) {
     p_nova_etapa:  novaEtapa,
     p_observacao:  observacao
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast('Etapa avançada com sucesso', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast('Etapa avançada com sucesso', 'success')
   await _posDespacho('modal-fase-simples')
 }
 
@@ -1416,16 +1275,16 @@ async function confirmarFaseSimples(novaEtapa) {
 
 function abrirModalAvaliarRelatorio() {
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-avaliar-rel" onclick="if(event.target.id==='modal-avaliar-rel')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-avaliar-rel" onclick="if(event.target.id==='modal-avaliar-rel')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header">
-    <h3>📊 Avaliação de Relatório — Analista</h3>
-    <button onclick="document.getElementById('modal-avaliar-rel').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Avaliação de Relatório — Analista</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-avaliar-rel').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
     <div>
@@ -1440,11 +1299,11 @@ function abrirModalAvaliarRelatorio() {
     <div class="radio-group">
       <label class="radio-opt" onclick="selecionarRadio(this,'avaliar-resultado','aprovado');toggleBlocoAvaliar()">
         <input type="radio" name="avaliar-resultado" value="aprovado">
-        <div><div class="radio-opt-label">✅ Aprovado — encaminhar para homologação do Chefe DEUC</div></div>
+        <div><div class="radio-opt-label">Aprovado — encaminhar para homologação do Chefe DEUC</div></div>
       </label>
       <label class="radio-opt" onclick="selecionarRadio(this,'avaliar-resultado','exigencia');toggleBlocoAvaliar()">
         <input type="radio" name="avaliar-resultado" value="exigencia">
-        <div><div class="radio-opt-label">🔄 Exigência — devolver ao pesquisador para complementação</div></div>
+        <div><div class="radio-opt-label">Exigência — devolver ao pesquisador para complementação</div></div>
       </label>
     </div>
     <div id="bloco-avaliar-exig" class="bloco-condicional warning" style="display:none">
@@ -1457,8 +1316,8 @@ function abrirModalAvaliarRelatorio() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-avaliar-rel').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarAvaliarRelatorio)">🔐 Confirmar Avaliação</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-avaliar-rel').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarAvaliarRelatorio)">Confirmar Avaliação</button>
   </div>
 </div>
 </div>`)
@@ -1471,10 +1330,10 @@ function toggleBlocoAvaliar() {
 
 async function confirmarAvaliarRelatorio() {
   const resultado   = document.querySelector('input[name="avaliar-resultado"]:checked')?.value
-  if (!resultado) { toast('Selecione um resultado', 'aviso'); return }
+  if (!resultado) { toast('Selecione um resultado', 'warning'); return }
   const pendencias  = document.getElementById('avaliar-pendencias')?.value.trim()
   const obs         = document.getElementById('avaliar-obs')?.value.trim()
-  if (resultado === 'exigencia' && !pendencias) { toast('Informe as pendências', 'aviso'); return }
+  if (resultado === 'exigencia' && !pendencias) { toast('Informe as pendências', 'warning'); return }
   const extras      = [pendencias, obs].filter(Boolean).join('\n')
   const observacao  = _getDespacho(extras)
   if (!observacao) return
@@ -1483,8 +1342,8 @@ async function confirmarAvaliarRelatorio() {
     p_aprovado:    resultado === 'aprovado',
     p_observacao:  observacao
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast(resultado === 'aprovado' ? 'Relatório avaliado — aguarda homologação do Chefe DEUC' : 'Exigência registrada — pesquisador será notificado', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast(resultado === 'aprovado' ? 'Relatório avaliado — aguarda homologação do Chefe DEUC' : 'Exigência registrada — pesquisador será notificado', 'success')
   await _posDespacho('modal-avaliar-rel')
 }
 
@@ -1492,31 +1351,31 @@ async function confirmarAvaliarRelatorio() {
 
 function abrirModalHomologarRelatorio() {
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-homologar-rel" onclick="if(event.target.id==='modal-homologar-rel')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-homologar-rel" onclick="if(event.target.id==='modal-homologar-rel')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header">
-    <h3>✅ Homologação de Relatório — Chefe DEUC</h3>
-    <button onclick="document.getElementById('modal-homologar-rel').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Homologação de Relatório — Chefe DEUC</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-homologar-rel').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
-    <div style="background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:12px;font-size:12px;color:#065F46">
-      ✓ Relatório avaliado pelo analista em <strong>${formatData(_detalhe.relatorio_avaliado_em)}</strong>.<br>
+    <div class="ps-nota ok">
+      Relatório avaliado pelo analista em <strong>${formatData(_detalhe.relatorio_avaliado_em)}</strong>.<br>
       Homologação do Chefe DEUC encerra o processo e marca a pesquisa como concluída.
     </div>
     <div class="radio-group">
       <label class="radio-opt" onclick="selecionarRadio(this,'homologar-resultado','homologar')">
         <input type="radio" name="homologar-resultado" value="homologar">
-        <div><div class="radio-opt-label">✅ Homologar — encerrar processo</div>
+        <div><div class="radio-opt-label">Homologar — encerrar processo</div>
         <div class="radio-opt-desc">Relatório aceito. O processo será formalmente encerrado.</div></div>
       </label>
       <label class="radio-opt" onclick="selecionarRadio(this,'homologar-resultado','devolver')">
         <input type="radio" name="homologar-resultado" value="devolver">
-        <div><div class="radio-opt-label">🔄 Não homologar — devolver ao pesquisador</div>
+        <div><div class="radio-opt-label">Não homologar — devolver ao pesquisador</div>
         <div class="radio-opt-desc">Relatório não aceito pelo Chefe DEUC. Pesquisador deverá reenviar.</div></div>
       </label>
     </div>
@@ -1526,8 +1385,8 @@ function abrirModalHomologarRelatorio() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-homologar-rel').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarHomologarRelatorio)">🔐 Confirmar</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-homologar-rel').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarHomologarRelatorio)">Confirmar</button>
   </div>
 </div>
 </div>`)
@@ -1535,7 +1394,7 @@ function abrirModalHomologarRelatorio() {
 
 async function confirmarHomologarRelatorio() {
   const resultado = document.querySelector('input[name="homologar-resultado"]:checked')?.value
-  if (!resultado) { toast('Selecione uma opção', 'aviso'); return }
+  if (!resultado) { toast('Selecione uma opção', 'warning'); return }
   const obs        = document.getElementById('homologar-obs')?.value.trim()
   const observacao = _getDespacho(obs || '')
   if (!observacao) return
@@ -1544,8 +1403,8 @@ async function confirmarHomologarRelatorio() {
     p_aprovado:    resultado === 'homologar',
     p_observacao:  observacao
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast(resultado === 'homologar' ? 'Relatório homologado — processo encerrado' : 'Não homologado — devolvido ao pesquisador', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast(resultado === 'homologar' ? 'Relatório homologado — processo encerrado' : 'Não homologado — devolvido ao pesquisador', 'success')
   await _posDespacho('modal-homologar-rel')
 }
 
@@ -1554,19 +1413,19 @@ async function confirmarHomologarRelatorio() {
 function abrirModalEncerramento() {
   const hoje = new Date().toISOString().split('T')[0]
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-encerramento" onclick="if(event.target.id==='modal-encerramento')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-encerramento" onclick="if(event.target.id==='modal-encerramento')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()" style="width:520px">
   <div class="modal-header">
-    <h3>🔒 Encerrar e Arquivar Processo</h3>
-    <button onclick="document.getElementById('modal-encerramento').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Encerrar e Arquivar Processo</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-encerramento').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
-    <div style="background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:12px;font-size:12px;color:#065F46">
+    <div class="ps-nota ok">
       Relatório homologado. Esta ação move o processo para o status <strong>Arquivado</strong> definitivamente.
     </div>
     <div>
@@ -1579,12 +1438,12 @@ function abrirModalEncerramento() {
     </div>
     <label class="check-item" style="margin-top:4px">
       <input type="checkbox" id="encerr-confirma">
-      <span style="font-size:12px;font-weight:700;color:#374151">Confirmo o encerramento formal deste processo de pesquisa</span>
+      <span style="font-size:12px;font-weight:700;color:var(--cinza-700)">Confirmo o encerramento formal deste processo de pesquisa</span>
     </label>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-encerramento').remove()">Cancelar</button>
-    <button class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarEncerramento)">🔐 Arquivar</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-encerramento').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="pedirSenhaEDespachar(this, confirmarEncerramento)">Arquivar</button>
   </div>
 </div>
 </div>`)
@@ -1592,7 +1451,7 @@ function abrirModalEncerramento() {
 
 async function confirmarEncerramento() {
   if (!document.getElementById('encerr-confirma')?.checked) {
-    toast('Confirme o encerramento marcando a caixa', 'aviso'); return
+    toast('Confirme o encerramento marcando a caixa', 'warning'); return
   }
   const data       = document.getElementById('encerr-data')?.value || null
   const obs        = document.getElementById('encerr-obs')?.value.trim()
@@ -1603,8 +1462,8 @@ async function confirmarEncerramento() {
     p_data_fim_real: data,
     p_observacao:    observacao
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast('Processo encerrado e arquivado', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast('Processo encerrado e arquivado', 'success')
   await _posDespacho('modal-encerramento')
 }
 
@@ -1612,20 +1471,20 @@ async function confirmarEncerramento() {
 
 function abrirModalInadimplencia() {
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-inad" onclick="if(event.target.id==='modal-inad')this.remove()">
+<div class="modal-bg mesa-ov" id="modal-inad" onclick="if(event.target.id==='modal-inad')this.remove()">
 <div class="modal-box" onclick="event.stopPropagation()" style="width:520px">
   <div class="modal-header">
-    <h3>⚠ Marcar Inadimplência</h3>
-    <button onclick="document.getElementById('modal-inad').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <h3>Marcar Inadimplência</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-inad').remove()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     ${_resumoPesquisa()}
     <div>
-      <div class="sec-title" style="margin-bottom:6px">📎 Documentos do Pesquisador</div>
+      <div class="sec-title" style="margin-bottom:6px">Documentos do Pesquisador</div>
       <div style="display:flex;flex-direction:column;gap:5px">${_renderDocsList(_docs)}</div>
     </div>
-    <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px;font-size:12px;color:#991B1B">
-      ⚠ Pesquisadores inadimplentes têm o avanço de etapas bloqueado até regularização.
+    <div class="ps-nota erro">
+      Pesquisadores inadimplentes têm o avanço de etapas bloqueado até regularização.
     </div>
     <div>
       <label class="field-label">Motivo da inadimplência *</label>
@@ -1633,8 +1492,8 @@ function abrirModalInadimplencia() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="document.getElementById('modal-inad').remove()">Cancelar</button>
-    <button class="btn-acao danger" onclick="pedirSenhaEDespachar(this, confirmarInadimplencia)">🔐 Confirmar Inadimplência</button>
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-inad').remove()">Cancelar</button>
+    <button type="button" class="btn-acao danger" onclick="pedirSenhaEDespachar(this, confirmarInadimplencia)">Confirmar Inadimplência</button>
   </div>
 </div>
 </div>`)
@@ -1642,23 +1501,49 @@ function abrirModalInadimplencia() {
 
 async function confirmarInadimplencia() {
   const motivo = document.getElementById('inad-motivo')?.value.trim()
-  if (!motivo) { toast('Informe o motivo', 'aviso'); return }
+  if (!motivo) { toast('Informe o motivo', 'warning'); return }
   const observacao = _getDespacho(motivo)
   if (!observacao) return
   const { error } = await db.rpc('marcar_inadimplencia', { p_pesquisa_id: _detalhe.id, p_motivo: observacao })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast('Inadimplência registrada', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast('Inadimplência registrada', 'success')
   await _posDespacho('modal-inad')
 }
 
+function abrirModalRegularizar() {
+  document.getElementById('modal-regularizar')?.remove()
+  document.body.insertAdjacentHTML('beforeend', `
+<div class="modal-bg mesa-ov" id="modal-regularizar" onclick="if(event.target.id==='modal-regularizar')this.remove()">
+<div class="modal-box modal-senha-box" onclick="event.stopPropagation()">
+  <div class="modal-header">
+    <h3>Regularizar pesquisador</h3>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="document.getElementById('modal-regularizar').remove()">${bico('x')}</button>
+  </div>
+  <div class="modal-body">
+    ${_resumoPesquisa()}
+    <div>
+      <label class="field-label" for="reg-obs">Observação da regularização (opcional)</label>
+      <textarea class="field-input" id="reg-obs" rows="3"></textarea>
+      <div class="field-dica">A regularização libera de novo o avanço de etapas desta pesquisa.</div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn-acao" onclick="document.getElementById('modal-regularizar').remove()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="comBotao(this, regularizar)">Regularizar</button>
+  </div>
+</div>
+</div>`)
+}
+
 async function regularizar() {
-  const obs = prompt('Observação da regularização (opcional):') || null
+  const obs = document.getElementById('reg-obs')?.value.trim() || null
   const { error } = await db.rpc('regularizar_pesquisador', {
     p_pesquisa_id: _detalhe.id,
     p_observacao:  obs
   })
-  if (error) { toast('Erro: ' + error.message, 'erro'); return }
-  toast('Pesquisador regularizado', 'sucesso')
+  if (error) { toast('Erro: ' + error.message, 'error'); return }
+  toast('Pesquisador regularizado', 'success')
+  document.getElementById('modal-regularizar')?.remove()
   fecharDetalhe()
   await carregarPesquisas()
 }
@@ -1667,7 +1552,7 @@ async function regularizar() {
 
 async function abrirDocumento(path, nome) {
   const { data, error } = await db.storage.from('pesquisa-documentos').createSignedUrl(path, 3600)
-  if (error || !data?.signedUrl) { toast('Não foi possível gerar o link do documento', 'erro'); return }
+  if (error || !data?.signedUrl) { toast('Não foi possível gerar o link do documento', 'error'); return }
   window.open(data.signedUrl, '_blank')
 }
 
@@ -1686,40 +1571,36 @@ function nomeEnviadoPor(enviado_por) {
 
 function contextoDoc(doc) {
   if (['relatorio_parcial','relatorio_final'].includes(doc.tipo))
-    return { label: 'Relatório', cor: '#5B21B6', bg: '#F5F3FF' }
+    return { label: 'Relatório', cls: 'relatorio' }
   if (doc.tipo === 'complementar')
-    return { label: 'Complementação', cor: '#B45309', bg: '#FFFBEB' }
+    return { label: 'Complementação', cls: 'complementacao' }
   if (_detalhe?.criado_em) {
     const diff = new Date(doc.criado_em) - new Date(_detalhe.criado_em)
-    if (diff <= 48 * 3600 * 1000) return { label: 'Submissão', cor: '#065F46', bg: '#F0FDF4' }
+    if (diff <= 48 * 3600 * 1000) return { label: 'Submissão', cls: 'submissao' }
   }
-  return { label: 'Posterior', cor: '#374151', bg: '#F3F4F6' }
+  return { label: 'Posterior', cls: 'posterior' }
 }
 
 function _renderDocsList(docs) {
-  if (!docs?.length) return `<div style="font-size:11px;color:#9CA3AF;padding:8px 0">Nenhum documento anexado.</div>`
+  if (!docs?.length) return `<div style="font-size:11px;color:var(--cinza-400);padding:8px 0">Nenhum documento anexado.</div>`
   return docs.map(d => {
     const ctx   = contextoDoc(d)
     const quem  = nomeEnviadoPor(d.enviado_por)
-    const icone = d.mime_type?.includes('pdf') ? '📄' : d.mime_type?.includes('image') ? '🖼️' : '📎'
+    const icone = bico(d.mime_type?.includes('pdf') ? 'file-text' : d.mime_type?.includes('image') ? 'image' : 'paperclip')
     const clk   = d.storage_path ? `onclick="abrirDocumento('${esc(d.storage_path)}','${esc(d.nome_original)}')"` : ''
-    const cursor = d.storage_path ? 'cursor:pointer' : ''
     return `
-  <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#F9FAFB;border:1px solid var(--borda);border-radius:8px;${cursor};transition:background .12s"
-    ${clk}
-    onmouseenter="if(this.onclick)this.style.background='#F0F9FF'"
-    onmouseleave="this.style.background='#F9FAFB'">
-    <span style="font-size:16px;flex-shrink:0">${icone}</span>
+  <div class="ps-doc${d.storage_path ? ' abre' : ''}" ${clk}>
+    <span class="ps-doc-ic">${icone}</span>
     <div style="flex:1;min-width:0">
-      <div style="font-size:12px;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.nome_original)}</div>
-      <div style="font-size:10px;color:#6B7280;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <span style="background:${ctx.bg};color:${ctx.cor};padding:1px 6px;border-radius:4px;font-weight:600;font-size:9px">${ctx.label}</span>
-        <span>${TIPO_DOC_LABEL[d.tipo]||d.tipo}${d.tamanho_bytes ? ' · '+formatBytes(d.tamanho_bytes) : ''}</span>
+      <div style="font-size:12px;font-weight:600;color:var(--cinza-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.nome_original)}</div>
+      <div style="font-size:10px;color:var(--cinza-500);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span class="ps-ctx ${ctx.cls}">${ctx.label}</span>
+        <span>${esc(TIPO_DOC_LABEL[d.tipo]||d.tipo)}${d.tamanho_bytes ? ' · '+formatBytes(d.tamanho_bytes) : ''}</span>
         <span>${formatData(d.criado_em)}</span>
         <span>por ${esc(quem)}</span>
       </div>
     </div>
-    ${d.storage_path ? '<span style="font-size:13px;color:#93C5FD;flex-shrink:0" title="Abrir documento">↗</span>' : ''}
+    ${d.storage_path ? `<span class="ps-doc-abrir" title="Abrir documento">${bico('chevron-right')}</span>` : ''}
   </div>`
   }).join('')
 }
@@ -1740,7 +1621,7 @@ async function validarAPI(sistema) {
   const numero = sistema === 'sisbio' ? _detalhe.sisbio_numero : _detalhe.sisgen_numero
   if (!numero) return
   const el = document.getElementById('api-resultado')
-  el.innerHTML = `<div class="api-resultado" style="background:#F9FAFB;color:#6B7280">⏳ Validando ${sistema.toUpperCase()} nº ${esc(numero)}…</div>`
+  el.innerHTML = `<div class="api-resultado" role="status">Validando ${sistema.toUpperCase()} nº ${esc(numero)}…</div>`
 
   const { data: { session } } = await db.auth.getSession()
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/sisbio-sisgen`, {
@@ -1754,9 +1635,9 @@ async function validarAPI(sistema) {
   const resultado = await resp.json()
 
   if (resultado.valido) {
-    el.innerHTML = `<div class="api-resultado ok">✓ ${sistema.toUpperCase()} válido — Titular: ${esc(resultado.dados?.titular||'—')} · Validade: ${esc(resultado.dados?.validade||'—')}</div>`
+    el.innerHTML = `<div class="api-resultado ok">${bico('check')} ${sistema.toUpperCase()} válido — Titular: ${esc(resultado.dados?.titular||'—')} · Validade: ${esc(resultado.dados?.validade||'—')}</div>`
   } else {
-    el.innerHTML = `<div class="api-resultado erro">✗ ${resultado.erro || sistema.toUpperCase() + ' inválido ou não encontrado'}</div>`
+    el.innerHTML = `<div class="api-resultado erro">${bico('x')} ${esc(resultado.erro || sistema.toUpperCase() + ' inválido ou não encontrado')}</div>`
   }
   await carregarPesquisas()
 }
@@ -1769,10 +1650,10 @@ function abrirModalNova() {
                              .map(u=>`<option value="${u.id}">${esc(u.nome_completo)}</option>`).join('')
 
   document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-bg" id="modal-nova" onclick="if(event.target.id==='modal-nova')fecharModalNova()">
+<div class="modal-bg mesa-ov" id="modal-nova" onclick="if(event.target.id==='modal-nova')fecharModalNova()">
 <div class="modal-box" onclick="event.stopPropagation()">
   <div class="modal-header"><h3>+ Nova Pesquisa</h3>
-    <button onclick="fecharModalNova()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9CA3AF">✕</button>
+    <button type="button" class="ps-x" data-fechar aria-label="Fechar" onclick="fecharModalNova()">${bico('x')}</button>
   </div>
   <div class="modal-body">
     <div>
@@ -1837,8 +1718,8 @@ function abrirModalNova() {
     </div>
   </div>
   <div class="modal-footer">
-    <button class="btn-acao" onclick="fecharModalNova()">Cancelar</button>
-    <button class="btn-acao primary" onclick="comBotao(this, salvarNova)">Cadastrar Pesquisa</button>
+    <button type="button" class="btn-acao" onclick="fecharModalNova()">Cancelar</button>
+    <button type="button" class="btn-acao primary" onclick="comBotao(this, salvarNova)">Cadastrar Pesquisa</button>
   </div>
 </div>
 </div>`)
@@ -1850,7 +1731,7 @@ async function salvarNova() {
   const titulo  = document.getElementById('n-titulo').value.trim()
   const resumo  = document.getElementById('n-resumo').value.trim()
   const pnome   = document.getElementById('n-pnome').value.trim()
-  if (!titulo || !resumo || !pnome) { toast('Preencha os campos obrigatórios (*)', 'aviso'); return }
+  if (!titulo || !resumo || !pnome) { toast('Preencha os campos obrigatórios (*)', 'warning'); return }
 
   const sisbio  = document.getElementById('n-sisbio').value.trim() || null
   const sisgen  = document.getElementById('n-sisgen').value.trim() || null
@@ -1877,8 +1758,8 @@ async function salvarNova() {
   }
 
   const { error } = await db.from('pesquisas').insert(payload)
-  if (error) { toast('Erro ao cadastrar: ' + error.message, 'erro'); return }
-  toast('Pesquisa cadastrada com sucesso', 'sucesso')
+  if (error) { toast('Erro ao cadastrar: ' + error.message, 'error'); return }
+  toast('Pesquisa cadastrada com sucesso', 'success')
   fecharModalNova()
   await carregarPesquisas()
 }

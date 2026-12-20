@@ -258,6 +258,20 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   `siguc_tema`): sem tema escolhido, a pergunta Claro/Escuro (`#mesa-escolha`) aparece 500 ms depois do layout e intercepta
   os cliques — foi a causa das falhas dos testes do CAR e do teste intermitente de Ajuda da Água. Tela convertida = conferir
   os testes dela. `tests/menu-vidro.test.js` usa `frota-contratos` como "tela ainda não convertida" (trocar na Onda C).
+  **4º lote (20/12, fecha a Onda B)**: Alertas Ambientais (`css/alertas-ambientais.css`, prefixo `ale-`) e Gestão de Pesquisa
+  (`css/pesquisas.css`). Alertas: marcador e janela do mapa ficam com as cores de dado fixas (`COR_SEV`/`COR_TIPO`, ilha
+  clara) e ícone por `bico()`; na lista e no painel de análise a severidade é TEXTO colorido (`.ale-sev-*`), sem faixa
+  lateral; caixas tingidas da análise (PRODES, focos, enquadramento legal) = `.ale-box` neutra com rótulo colorido; no
+  celular o mapa fica em cima e a página rola. Pesquisas: as ~14 janelas criadas pelo JS (`.modal-bg`) levam `mesa-ov` e
+  botão `data-fechar` (Esc fecha só a de cima, inclusive a da senha sobre a do despacho); selos de etapa por família de cor
+  do tema; tabela dentro de `.table-wrap`; faixa de etapas em `<button>`; `prompt()` da regularização virou janela;
+  `toast('erro'|'sucesso'|'aviso')` → `error|success|warning`.
+  ⚠️ **Gaveta/painel lateral = `.mesa-ov.mesa-gaveta`** (20/12): `.mesa-ov` sozinho recebe o véu translúcido das janelas
+  (`css/mesa.css`) — o detalhe do Netflora, a ajuda da Estrutura Organizacional e a gaveta do Mapa da Água estavam com
+  fundo transparente. E a pilha (`js/janelas.js`) só conta gaveta como aberta pela CLASSE (`aberto`/`aberta`): gaveta
+  fechada fica no DOM, visível e só deslocada, e entrava na pilha ao carregar, prendendo o Tab nela. Gaveta fechada leva
+  também `visibility:hidden` (com atraso igual ao da animação). Guardas: `tests/mesa-tema.test.js` (fundo + toda gaveta de
+  `pages/` com a classe) e `tests/janelas.test.js` (gaveta fechada fora da pilha), as duas com contrafactual conferido.
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5576,9 +5590,8 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes), a Parte 4, Onda A inteira e 3 lotes da Onda B (Visão Geral, Equipe, Monitoramento, Ocorrências, Netflora,
-Unidades, Documentos, Brigadas, Painel do Gestor, Executivo, Fogo e Desmatamento, Estrutura Organizacional, Relatórios —
-34 telas em `body.mesa`). Próximo: fim da Onda B (Alertas Ambientais e Pesquisas). Plano em `docs/visual/plano.md`.
+componentes) e a Parte 4, Ondas A e B inteiras (30 das 52 telas em `body.mesa`; faltam 22). Próximo: Onda C (Frota, Biomonitor e Brigadas de
+mesa — aposenta os temas de módulo), depois Onda D (Mapa das UCs e relatórios pesados). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor

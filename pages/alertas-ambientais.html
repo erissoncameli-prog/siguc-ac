@@ -2,8 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Alertas Ambientais</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/alertas-ambientais.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -15,88 +19,38 @@
 <!-- Recorte geográfico (limite do Acre + ponto-em-UC): helper único,
      compartilhado com pages/mapa.html. Ver js/mapa-recorte.js. -->
 <script src="../js/mapa-recorte.js"></script>
-<style>
-.alerta-wrapper { display:flex; flex-direction:column; gap:12px; height:calc(100vh - 108px); min-height:500px; }
-.alerta-topbar  { display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0; }
-.alerta-body    { display:flex; gap:12px; flex:1; min-height:0; }
-#alerta-mapa    { flex:1; border-radius:var(--raio-lg); border:1px solid var(--borda); z-index:0; }
-.alerta-painel  { width:300px; flex-shrink:0; display:flex; flex-direction:column; gap:8px; overflow-y:auto; }
-
-/* KPI cards */
-.kpi-row  { display:flex; gap:8px; flex-shrink:0; }
-.kpi-card { flex:1; background:#fff; border:1px solid var(--borda); border-radius:10px; padding:10px 14px; text-align:center; }
-.kpi-val  { font-size:22px; font-weight:800; color:#1F4E2C; line-height:1; }
-.kpi-lbl  { font-size:10px; color:#9CA3AF; text-transform:uppercase; letter-spacing:.06em; margin-top:3px; }
-.kpi-card.critica .kpi-val { color:#DC2626; }
-.kpi-card.alta    .kpi-val { color:#F97316; }
-
-/* Lista de alertas */
-.alerta-item {
-  background:#fff; border:1px solid var(--borda); border-radius:8px;
-  padding:10px 12px; cursor:pointer; transition:border-color .15s;
-  border-left:4px solid #E5E7EB;
-}
-.alerta-item:hover { border-color:var(--verde-c); }
-.alerta-item.sev-critica { border-left-color:#DC2626; }
-.alerta-item.sev-alta    { border-left-color:#F97316; }
-.alerta-item.sev-media   { border-left-color:#F59E0B; }
-.alerta-item.sev-baixa   { border-left-color:#059669; }
-.alerta-item-header { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
-.alerta-item-tipo   { font-size:11px; font-weight:700; color:#374151; flex:1; }
-.alerta-item-fonte  { font-size:9px; font-weight:700; background:#EDE9FE; color:#5B21B6; padding:1px 6px; border-radius:20px; }
-.alerta-item-uc     { font-size:11px; color:#6B7280; }
-.alerta-item-meta   { display:flex; gap:8px; margin-top:4px; font-size:10px; color:#9CA3AF; }
-
-/* Filtros */
-.fil-group { background:#fff; border:1px solid var(--borda); border-radius:8px; padding:10px 12px; }
-.fil-label  { font-size:10px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
-
-/* Marcador no mapa */
-.alerta-dot { width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,255,255,.8); box-shadow:0 1px 4px rgba(0,0,0,.4); }
-
-/* Painel análise ambiental */
-.analise-panel{position:fixed;top:0;right:0;width:420px;height:100vh;background:#fff;z-index:650;display:flex;flex-direction:column;box-shadow:-4px 0 32px rgba(0,0,0,.22);transition:transform .28s cubic-bezier(.4,0,.2,1);overflow:hidden;min-width:300px;max-width:640px;transform:translateX(100%);}
-.analise-panel.aberto{transform:translateX(0);}
-.analise-tabs-bar{display:flex;border-bottom:1px solid var(--borda);flex-shrink:0;background:#fff;}
-.analise-tab{flex:1;padding:10px 0;font-size:12px;font-weight:500;border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;color:#6B7280;font-family:'DM Sans',sans-serif;transition:all .15s;}
-.analise-tab.ativo{color:#1F4E2C;border-bottom-color:#1F4E2C;}
-.analise-tab:hover:not(.ativo){background:#f9fafb;}
-.analise-body{flex:1;overflow-y:auto;padding:14px 16px;}
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
-<div id="analise-overlay" onclick="fecharAnalise()" style="display:none;position:fixed;inset:0;z-index:640;background:rgba(0,0,0,.2)"></div>
-<div id="analise-panel" class="analise-panel">
+<div id="analise-overlay" class="ale-sombra" onclick="fecharAnalise()" hidden></div>
+<div id="analise-panel" class="analise-panel mesa-ov mesa-gaveta" aria-label="Análise ambiental do alerta">
   <div id="analise-header"></div>
   <div class="analise-tabs-bar">
-    <button class="analise-tab ativo" id="atab-prodes" onclick="tabAnalise('prodes')">🌳 PRODES</button>
-    <button class="analise-tab" id="atab-focos" onclick="tabAnalise('focos')">🔥 Focos</button>
-    <button class="analise-tab" id="atab-legal" onclick="tabAnalise('legal')">⚖ Legal</button>
+    <button type="button" class="analise-tab ativo" id="atab-prodes" onclick="tabAnalise('prodes')"><span data-icon="tree"></span>PRODES</button>
+    <button type="button" class="analise-tab" id="atab-focos" onclick="tabAnalise('focos')"><span data-icon="flame"></span>Focos</button>
+    <button type="button" class="analise-tab" id="atab-legal" onclick="tabAnalise('legal')"><span data-icon="shield"></span>Legal</button>
   </div>
   <div id="analise-body" class="analise-body"></div>
 </div>
 
 <script>
+// Cores de DADO do mapa (tipo × severidade): fixas — o mapa é ilha clara nos dois temas.
+// Na lista e no painel a severidade é texto com as classes .ale-sev-* (seguem o tema).
 const COR_SEV   = { critica:'#DC2626', alta:'#F97316', media:'#F59E0B', baixa:'#059669' }
 const COR_TIPO  = { queimada:'#DC2626', desmatamento:'#166534', degradacao:'#92400E' }
-const ICONE_TIPO = { queimada:'🔥', desmatamento:'🌳', degradacao:'🍂' }
+const ICONE_TIPO = { queimada:'flame', desmatamento:'tree', degradacao:'leaf' }
 const LABEL_FONTE = { FIRMS:'FIRMS/NASA', DETER:'DETER/INPE', BDQUEIMADAS:'BDQueimadas', PRODES:'PRODES' }
+const SEVS = ['critica','alta','media','baixa']
+const sevClasse = s => SEVS.includes(s) ? 'ale-sev-' + s : ''
+const tipoIcone = t => bico(ICONE_TIPO[t] ?? 'alert-triangle')
 
 function _alertaIcone(tipo, severidade) {
-  const emoji = ICONE_TIPO[tipo] ?? '⚠'
   const cor   = COR_TIPO[tipo]   ?? '#6B7280'
   const borda = COR_SEV[severidade] ?? '#6B7280'
   const sz    = severidade === 'critica' ? 32 : severidade === 'alta' ? 27 : 22
   return L.divIcon({
     className: '',
-    html: `<div style="
-      width:${sz}px;height:${sz}px;border-radius:50%;
-      background:${cor};border:3px solid ${borda};
-      display:flex;align-items:center;justify-content:center;
-      font-size:${sz * 0.55}px;line-height:1;
-      box-shadow:0 2px 6px rgba(0,0,0,.45);
-      cursor:pointer">${emoji}</div>`,
+    html: `<div class="ale-marca" style="width:${sz}px;height:${sz}px;background:${cor};border:3px solid ${borda};font-size:${Math.round(sz * 0.5)}px">${tipoIcone(tipo)}</div>`,
     iconSize: [sz, sz],
     iconAnchor: [sz/2, sz/2],
     popupAnchor: [0, -sz/2 - 4]
@@ -135,40 +89,38 @@ async function _carregarUCGeojson() {
 
       <!-- Topbar -->
       <div class="alerta-topbar">
-        <div style="flex:1">
-          <h2 style="margin:0;font-size:17px;font-weight:600;color:var(--cinza-900)">Alertas Ambientais</h2>
-          <p style="margin:2px 0 0;font-size:11px;color:var(--cinza-500)">Focos de calor e desmatamento — FIRMS · DETER · BDQueimadas</p>
+        <div class="ale-tit">
+          <h2>Alertas Ambientais</h2>
+          <p>Focos de calor e desmatamento — FIRMS · DETER · BDQueimadas</p>
         </div>
         ${['super_admin','gestor'].includes(usuario.perfil) ? `
-        <div style="display:flex;gap:8px">
-          <button id="btn-testar" class="btn btn-secondary" onclick="testarFontes()" title="Testa as APIs (FIRMS, DETER, BDQueimadas) sem gravar nada">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            Testar APIs
+        <div class="ale-acoes">
+          <button type="button" id="btn-testar" class="btn btn-secondary" onclick="testarFontes()" title="Testa as APIs (FIRMS, DETER, BDQueimadas) sem gravar nada">
+            ${bico('check')} Testar APIs
           </button>
-          <button id="btn-disparar" class="btn btn-primary" onclick="dispararMonitoramento()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            Monitorar Agora
+          <button type="button" id="btn-disparar" class="btn btn-primary" onclick="dispararMonitoramento()">
+            ${bico('refresh-cw')} Monitorar agora
           </button>
         </div>` : ''}
       </div>
 
       <!-- Painel de diagnóstico das fontes -->
-      <div id="diag-panel" style="display:none;background:#fff;border:1px solid var(--borda);border-radius:10px;padding:12px 14px;flex-shrink:0">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-          <div style="font-size:12px;font-weight:700;color:var(--cinza-800)">Diagnóstico de Fontes</div>
-          <button onclick="document.getElementById('diag-panel').style.display='none'" style="border:none;background:none;cursor:pointer;color:var(--cinza-400);font-size:16px;line-height:1">✕</button>
+      <div id="diag-panel" class="ale-diag" hidden>
+        <div class="ale-diag-topo">
+          <div class="ale-diag-tit">Diagnóstico de fontes</div>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="document.getElementById('diag-panel').hidden = true" aria-label="Fechar diagnóstico">${bico('x')}</button>
         </div>
-        <div id="diag-body" style="font-size:12px;color:var(--cinza-600)">Testando…</div>
+        <div id="diag-body" class="ale-diag-corpo">Testando…</div>
       </div>
 
       <!-- KPIs -->
-      <div class="kpi-row" id="kpi-row">
-        <div class="kpi-card"><div class="kpi-val" id="kpi-total">—</div><div class="kpi-lbl">Total</div></div>
-        <div class="kpi-card critica"><div class="kpi-val" id="kpi-criticos">—</div><div class="kpi-lbl">Críticos</div></div>
-        <div class="kpi-card alta"><div class="kpi-val" id="kpi-altos">—</div><div class="kpi-lbl">Altos</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="kpi-ucs">—</div><div class="kpi-lbl">UCs afetadas</div></div>
+      <div class="ale-kpis" id="kpi-row">
+        <div class="kpi-card neutro"><div class="kpi-valor" id="kpi-total">—</div><div class="kpi-label">Total</div></div>
+        <div class="kpi-card neutro" id="kpi-card-criticos"><div class="kpi-valor" id="kpi-criticos">—</div><div class="kpi-label">Críticos</div></div>
+        <div class="kpi-card neutro" id="kpi-card-altos"><div class="kpi-valor" id="kpi-altos">—</div><div class="kpi-label">Altos</div></div>
+        <div class="kpi-card neutro"><div class="kpi-valor" id="kpi-ucs">—</div><div class="kpi-label">UCs afetadas</div></div>
       </div>
-      <div id="recorte-nota" style="display:none;margin:-4px 0 10px;font-size:11px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:7px 10px;line-height:1.45"></div>
+      <div id="recorte-nota" class="ale-nota" hidden></div>
 
       <!-- Body: mapa + painel -->
       <div class="alerta-body">
@@ -178,8 +130,8 @@ async function _carregarUCGeojson() {
 
           <!-- Filtros -->
           <div class="fil-group">
-            <div class="fil-label">Período</div>
-            <select class="form-control" id="fil-dias" onchange="filtrar()" style="font-size:12px">
+            <label class="fil-label" for="fil-dias">Período</label>
+            <select class="form-control" id="fil-dias" onchange="filtrar()">
               <option value="1">Últimas 24h</option>
               <option value="7" selected>Últimos 7 dias</option>
               <option value="30">Últimos 30 dias</option>
@@ -189,54 +141,43 @@ async function _carregarUCGeojson() {
 
           <div class="fil-group">
             <div class="fil-label">Severidade</div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px">
-              ${['critica','alta','media','baixa'].map(s => `
-              <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer">
-                <input type="checkbox" checked data-sev="${s}" onchange="filtrar()" style="accent-color:${COR_SEV[s]}">
-                <span style="color:${COR_SEV[s]};font-weight:600">${s}</span>
+            <div class="ale-opcoes linha">
+              ${SEVS.map(s => `
+              <label class="ale-op">
+                <input type="checkbox" checked data-sev="${s}" onchange="filtrar()">
+                <span class="cap ${sevClasse(s)}">${s}</span>
               </label>`).join('')}
             </div>
           </div>
 
           <div class="fil-group">
             <div class="fil-label">Localização</div>
-            <div style="display:flex;flex-direction:column;gap:3px">
-              <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer">
-                <input type="radio" name="fil-loc" value="todos" checked onchange="filtrar()" style="accent-color:#52B788">
-                <span>Todos os alertas</span>
-              </label>
-              <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer">
-                <input type="radio" name="fil-loc" value="em_uc" onchange="filtrar()" style="accent-color:#52B788">
-                <span>🌿 Somente dentro de UCs</span>
-              </label>
-              <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer">
-                <input type="radio" name="fil-loc" value="fora_uc" onchange="filtrar()" style="accent-color:#52B788">
-                <span>⚠ Somente fora de UCs</span>
-              </label>
+            <div class="ale-opcoes">
+              <label class="ale-op"><input type="radio" name="fil-loc" value="todos" checked onchange="filtrar()"><span>Todos os alertas</span></label>
+              <label class="ale-op"><input type="radio" name="fil-loc" value="em_uc" onchange="filtrar()"><span>Somente dentro de UCs</span></label>
+              <label class="ale-op"><input type="radio" name="fil-loc" value="fora_uc" onchange="filtrar()"><span>Somente fora de UCs</span></label>
             </div>
           </div>
 
           <div class="fil-group">
             <div class="fil-label">Fonte</div>
-            <div style="display:flex;flex-direction:column;gap:3px">
+            <div class="ale-opcoes">
               ${[
-                ['FIRMS',      '🛰 FIRMS / NASA',        '#7c3aed'],
-                ['DETER',      '🌳 DETER / INPE',        '#dc2626'],
-                ['BDQUEIMADAS','🔥 BDQueimadas / INPE',  '#ea580c'],
-                ['PRODES',     '📊 PRODES / INPE',       '#b45309'],
-              ].map(([f, label, cor]) => `
-              <label style="display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:2px 0">
-                <input type="checkbox" checked data-fonte="${f}" onchange="filtrar()" style="accent-color:${cor}">
+                ['FIRMS',      'FIRMS / NASA'],
+                ['DETER',      'DETER / INPE'],
+                ['BDQUEIMADAS','BDQueimadas / INPE'],
+                ['PRODES',     'PRODES / INPE'],
+              ].map(([f, label]) => `
+              <label class="ale-op">
+                <input type="checkbox" checked data-fonte="${f}" onchange="filtrar()">
                 <span>${label}</span>
               </label>`).join('')}
             </div>
           </div>
 
           <!-- Lista -->
-          <div style="font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em">Registros</div>
-          <div id="lista-alertas" style="display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1">
-            <div style="text-align:center;padding:24px;color:#9CA3AF;font-size:13px">Carregando...</div>
-          </div>
+          <div class="ale-rotulo-lista">Registros</div>
+          <div id="lista-alertas">${skeletonBlocoHTML(4)}</div>
         </div>
       </div>
     </div>` +
@@ -270,10 +211,9 @@ function _planetControl() {
   const ctl = L.control({ position: 'topright' })
   ctl.onAdd = function () {
     const div = L.DomUtil.create('div', 'leaflet-bar')
-    div.style.cssText = 'background:#fff;padding:6px 8px;font:11px DM Sans,sans-serif;line-height:1.4'
-    div.innerHTML = `<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600">
-        <input type="checkbox" id="alerta-planet-chk" disabled> Planet/NICFI</label>
-      <select id="alerta-planet-mosaico" style="margin-top:4px;width:100%;font:11px inherit" disabled></select>`
+    div.classList.add('ale-planet')
+    div.innerHTML = `<label><input type="checkbox" id="alerta-planet-chk" disabled> Planet/NICFI</label>
+      <select id="alerta-planet-mosaico" aria-label="Mosaico Planet/NICFI" disabled></select>`
     L.DomEvent.disableClickPropagation(div)
     return div
   }
@@ -350,9 +290,15 @@ function filtrar() {
 }
 
 function atualizarKPIs(lista) {
+  const criticos = lista.filter(a => a.severidade === 'critica').length
+  const altos    = lista.filter(a => a.severidade === 'alta').length
   document.getElementById('kpi-total').textContent = lista.length
-  document.getElementById('kpi-criticos').textContent = lista.filter(a => a.severidade === 'critica').length
-  document.getElementById('kpi-altos').textContent = lista.filter(a => a.severidade === 'alta').length
+  document.getElementById('kpi-criticos').textContent = criticos
+  document.getElementById('kpi-altos').textContent = altos
+  // o número só ganha cor quando pede atenção (há crítico / há alto)
+  const marcar = (id, cls, liga) => { const c = document.getElementById(id); c.classList.toggle(cls, liga); c.classList.toggle('neutro', !liga) }
+  marcar('kpi-card-criticos', 'erro', criticos > 0)
+  marcar('kpi-card-altos', 'ouro', altos > 0)
   // Conta por nome resolvido no cruzamento local: uc_id vem nulo em
   // todas as linhas gravadas pela ingestão, então contar uc_id
   // mostrava sempre zero.
@@ -361,7 +307,7 @@ function atualizarKPIs(lista) {
 
   const nota = document.getElementById('recorte-nota')
   if (nota) {
-    nota.style.display = _alertasForaAcre ? '' : 'none'
+    nota.hidden = !_alertasForaAcre
     nota.innerHTML = _alertasForaAcre
       ? `<strong>${_alertasForaAcre}</strong> alerta${_alertasForaAcre !== 1 ? 's' : ''} fora do limite do Acre ${_alertasForaAcre !== 1 ? 'foram descartados' : 'foi descartado'}. As fontes entregam os dados por retângulo, que invade AM, RO, Peru e Bolívia.`
       : ''
@@ -397,28 +343,20 @@ function renderMarcadores(lista) {
     const marker = L.marker([lat, lng], { icon: _alertaIcone(a.tipo, a.severidade) })
 
     marker.bindPopup(`
-      <div style="font-family:'DM Sans',sans-serif;min-width:200px">
-        <div style="background:${corTipo};color:#fff;padding:6px 10px;margin:-7px -11px 8px;border-radius:4px 4px 0 0;font-weight:700;font-size:12px">
-          ${ICONE_TIPO[a.tipo] ?? '⚠'} ${a.tipo.charAt(0).toUpperCase()+a.tipo.slice(1)}
-        </div>
-        <div style="font-size:12px;color:#374151;display:flex;flex-direction:column;gap:3px">
+      <div class="ale-pop">
+        <div class="ale-pop-topo" style="--c:${corTipo}">${tipoIcone(a.tipo)} ${esc(a.tipo)}</div>
+        <div class="ale-pop-corpo">
           <div><strong>UC:</strong> ${esc(ucNome ?? 'Fora de UC')}</div>
           <div><strong>Fonte:</strong> ${esc(LABEL_FONTE[a.fonte] ?? a.fonte)}</div>
-          <div><strong>Data evento:</strong> ${a.data_referencia}</div>
+          <div><strong>Data do evento:</strong> ${esc(a.data_referencia ?? '—')}</div>
           ${a.area_ha ? `<div><strong>Área:</strong> ${Number(a.area_ha).toLocaleString('pt-BR')} ha</div>` : ''}
-          <div style="font-size:10px;color:#9CA3AF;margin-top:2px">📍 ${coordStr}</div>
-          <div style="margin-top:4px;display:flex;gap:5px;align-items:center;flex-wrap:wrap">
-            <span style="background:${corTipo}22;color:${corTipo};border:1px solid ${corTipo};border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700">${ICONE_TIPO[a.tipo]??'⚠'} ${a.tipo}</span>
-            <span style="background:${cor}22;color:${cor};border:1px solid ${cor};border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700">${a.severidade}</span>
+          <div class="ale-pop-coord">${bico('pin')} ${coordStr}</div>
+          <div class="ale-pop-chips">
+            <span class="ale-chip" style="--c:${corTipo}">${esc(a.tipo)}</span>
+            <span class="ale-chip" style="--c:${cor}">${esc(a.severidade)}</span>
           </div>
-          <a href="../pages/mapa.html?alerta_projeto=${encodeURIComponent(a.id)}"
-            style="display:block;margin-top:8px;text-align:center;padding:6px 0;background:#1F4E2C;color:#fff;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;font-family:'DM Sans',sans-serif">
-            📐 Abrir Projeto de Análise
-          </a>
-          <button onclick="_abrirAnaliseAlerta('${a.id}')"
-            style="display:block;width:100%;margin-top:5px;padding:5px 0;background:#fff;color:#1F4E2C;border:1.5px solid #1F4E2C;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">
-            🔬 Ver análise ambiental
-          </button>
+          <a class="btn btn-primary btn-sm ale-pop-btn" href="../pages/mapa.html?alerta_projeto=${encodeURIComponent(a.id)}">${bico('polygon')} Abrir projeto de análise</a>
+          <button type="button" class="btn btn-secondary btn-sm ale-pop-btn" onclick="_abrirAnaliseAlerta('${a.id}')">${bico('search')} Ver análise ambiental</button>
         </div>
       </div>`)
 
@@ -430,27 +368,24 @@ function renderMarcadores(lista) {
 function renderLista(lista) {
   const el = document.getElementById('lista-alertas')
   if (!lista.length) {
-    el.innerHTML = `<div style="text-align:center;padding:32px;color:#9CA3AF;font-size:13px">Nenhum alerta no período</div>`
+    el.innerHTML = `<div class="ale-vazio">Nenhum alerta no período</div>`
     return
   }
-  el.innerHTML = lista.slice(0, 100).map(a => {
-    const cor = COR_SEV[a.severidade] ?? '#6B7280'
-    return `<div class="alerta-item sev-${a.severidade}" onclick="focarAlerta('${a.id}')">
+  el.innerHTML = lista.slice(0, 100).map(a => `<button type="button" class="alerta-item" onclick="focarAlerta('${a.id}')">
       <div class="alerta-item-header">
-        <span class="alerta-item-tipo">${ICONE_TIPO[a.tipo] ?? '⚠'} ${a.tipo}</span>
+        <span class="alerta-item-tipo">${tipoIcone(a.tipo)} ${esc(a.tipo)}</span>
         <span class="alerta-item-fonte">${esc(a.fonte)}</span>
       </div>
       <div class="alerta-item-uc">${esc(a.uc_nome ?? 'Fora de UC cadastrada')}</div>
       <div class="alerta-item-meta">
-        <span>${a.data_referencia}</span>
+        <span>${esc(a.data_referencia ?? '')}</span>
         ${a.area_ha ? `<span>· ${Number(a.area_ha).toLocaleString('pt-BR')} ha</span>` : ''}
-        <span style="color:${cor};font-weight:700">· ${a.severidade}</span>
+        <span class="sev ${sevClasse(a.severidade)}">· ${esc(a.severidade)}</span>
       </div>
-    </div>`
-  }).join('')
+    </button>`).join('')
 
   if (lista.length > 100) {
-    el.innerHTML += `<div style="text-align:center;font-size:11px;color:#9CA3AF;padding:8px">Exibindo 100 de ${lista.length} alertas</div>`
+    el.innerHTML += `<div class="ale-rodape-lista">Exibindo 100 de ${lista.length} alertas</div>`
   }
 }
 
@@ -536,21 +471,17 @@ async function _abrirAnaliseAlerta(id) {
   _analiseAberta = a
   const cor = COR_TIPO[a.tipo] ?? '#1F4E2C'
   document.getElementById('analise-header').innerHTML = `
-    <div style="display:flex;align-items:flex-start;gap:8px;padding:14px 16px 12px;background:linear-gradient(135deg,${cor}ee,${cor}99)">
-      <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.3">
-          ${ICONE_TIPO[a.tipo]??'⚠'} ${a.tipo.charAt(0).toUpperCase()+a.tipo.slice(1)}
-          <span style="font-size:10px;font-weight:600;background:rgba(255,255,255,.2);border-radius:99px;padding:1px 7px;margin-left:4px">${a.severidade.toUpperCase()}</span>
-        </div>
-        <div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-          ${esc(a.uc_nome ?? 'Fora de UC')} · ${a.data_referencia ?? ''}
-        </div>
-        <div style="font-size:10px;color:rgba(255,255,255,.65);margin-top:1px">${LABEL_FONTE[a.fonte]??esc(a.fonte)}</div>
+    <div class="ale-an-topo">
+      <div class="ale-an-ic" style="--c:${cor}">${tipoIcone(a.tipo)}</div>
+      <div class="ale-an-tx">
+        <div class="ale-an-tit">${esc(a.tipo)}<span class="ale-an-sev ${sevClasse(a.severidade)}">${esc(a.severidade)}</span></div>
+        <div class="ale-an-sub">${esc(a.uc_nome ?? 'Fora de UC')} · ${esc(a.data_referencia ?? '')}</div>
+        <div class="ale-an-fonte">${esc(LABEL_FONTE[a.fonte] ?? a.fonte)}</div>
       </div>
-      <button onclick="fecharAnalise()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;cursor:pointer;padding:4px 9px;font-size:14px;line-height:1;flex-shrink:0">✕</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-fechar onclick="fecharAnalise()" aria-label="Fechar análise">${bico('x')}</button>
     </div>`
 
-  document.getElementById('analise-overlay').style.display = ''
+  document.getElementById('analise-overlay').hidden = false
   document.getElementById('analise-panel').classList.add('aberto')
   tabAnalise('prodes')
   document.getElementById('analise-body').innerHTML = _htmlAnaliseLoading()
@@ -589,14 +520,14 @@ function _renderAbaAnalise(tab, dados, a) {
   else bod.innerHTML = _htmlLegalAlerta(a, dados.prodes)
 }
 
+// Esc, foco e Tab preso vêm da pilha de janelas da mesa (js/janelas.js): o painel é .mesa-ov
+// e o Esc aciona o botão [data-fechar] do cabeçalho.
 function fecharAnalise() {
   document.getElementById('analise-panel').classList.remove('aberto')
-  document.getElementById('analise-overlay').style.display = 'none'
+  document.getElementById('analise-overlay').hidden = true
   _analiseAberta = null
   _analiseDados  = null
 }
-
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharAnalise() })
 
 async function _fetchProdesAlerta(bbox) {
   try {
@@ -626,18 +557,17 @@ async function _fetchFocosAlerta(bbox) {
 }
 
 function _htmlAnaliseLoading() {
-  return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 16px;gap:12px">
-    <div style="width:28px;height:28px;border:3px solid #e5e7eb;border-top-color:#52B788;border-radius:50%;animation:_anlspin .8s linear infinite"></div>
-    <div style="font-size:12px;color:#9CA3AF">Consultando PRODES/INPE e FIRMS...</div>
-    <style>@keyframes _anlspin{to{transform:rotate(360deg)}}</style>
+  return `<div class="ale-espera" role="status">
+    <div class="ale-giro"></div>
+    <div>Consultando PRODES/INPE e FIRMS…</div>
   </div>`
 }
 
 function _htmlProdesAlerta(d, alerta) {
   const f2 = n => Number(n||0).toLocaleString('pt-BR', { maximumFractionDigits:1 })
-  if (!d || d.erro) return `<div style="padding:14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;font-size:12px;color:#dc2626;display:flex;flex-direction:column;gap:8px">
-    <div>⚠ ${esc(d?.erro ?? 'Dados indisponíveis')}</div>
-    <a href="https://terrabrasilis.dpi.inpe.br" target="_blank" style="font-size:11px;color:#2563eb">Acessar TerraBrasilis →</a>
+  if (!d || d.erro) return `<div class="ale-col">
+    <div class="ale-box"><div class="ale-leg-tit ale-t-erro">${bico('alert-triangle')} ${esc(d?.erro ?? 'Dados indisponíveis')}</div></div>
+    <a class="ale-link" href="https://terrabrasilis.dpi.inpe.br" target="_blank" rel="noopener noreferrer">Acessar o TerraBrasilis</a>
   </div>`
 
   const anualFeats = d.anual?.features  || []
@@ -654,62 +584,57 @@ function _htmlProdesAlerta(d, alerta) {
   const maxHa = Math.max(...Object.values(porAno), 0.01)
   const bboxInfo = alerta.uc_nome ? `UC: ${esc(alerta.uc_nome)}` : 'Buffer ~0.05° ao redor do ponto'
 
-  if (total < 0.01) return `<div style="padding:16px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;text-align:center;font-size:12px;color:#16a34a">
-    ✅ Nenhum polígono de desmatamento PRODES detectado no entorno.
-    <div style="font-size:10px;color:#9CA3AF;margin-top:6px">${bboxInfo}</div>
+  if (total < 0.01) return `<div class="ale-box centro">
+    <div class="ale-t-ok ale-forte">${bico('check')} Nenhum polígono de desmatamento PRODES detectado no entorno.</div>
+    <div class="ale-mini">${bboxInfo}</div>
   </div>`
 
-  const corTotal = total > 100 ? '#dc2626' : total > 20 ? '#d97706' : '#f59e0b'
+  const clsTotal = total > 100 ? 'ale-t-erro' : total > 20 ? 'ale-t-alta' : 'ale-t-alerta'
   const anoMaior = anos.length ? anos.reduce((m,a) => porAno[a] > (porAno[m]||0) ? a : m, anos[0]) : null
 
   const barras = anos.map(ano => {
     const ha = porAno[ano], w = (ha/maxHa*100).toFixed(1)
-    return `<div style="display:flex;align-items:center;gap:6px;padding:2px 0">
-      <span style="font-size:10px;color:#6b7280;width:32px;flex-shrink:0">${ano}</span>
-      <div style="flex:1;height:13px;background:#f3f4f6;border-radius:3px;overflow:hidden">
-        <div style="height:100%;width:${w}%;background:#dc2626;border-radius:3px"></div>
-      </div>
-      <span style="font-size:10px;font-weight:600;color:#374151;width:58px;text-align:right">${f2(ha)} ha</span>
+    return `<div class="ale-barra-l">
+      <span class="ale-barra-ano">${esc(ano)}</span>
+      <div class="ale-barra-trilho"><div class="ale-barra-fill" style="width:${w}%"></div></div>
+      <span class="ale-barra-v">${f2(ha)} ha</span>
     </div>`
   }).join('')
 
-  return `<div style="display:flex;flex-direction:column;gap:10px">
-    <div style="padding:14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;text-align:center">
-      <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Total desmatado — PRODES/INPE</div>
-      <div style="font-size:30px;font-weight:700;color:${corTotal};line-height:1.1">${f2(total)} ha</div>
-      <div style="font-size:10px;color:#9CA3AF;margin-top:3px">${bboxInfo}</div>
+  return `<div class="ale-col">
+    <div class="ale-box centro">
+      <div class="ale-rot">Total desmatado — PRODES/INPE</div>
+      <div class="ale-num ${clsTotal}">${f2(total)} ha</div>
+      <div class="ale-mini">${bboxInfo}</div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px">
-        <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;margin-bottom:3px">🕰 Pré-2008</div>
-        <div style="font-size:18px;font-weight:700;color:#c2410c">${f2(totalHist)} ha</div>
-        <div style="font-size:9px;color:#9a3412">Área consolidada</div>
+    <div class="ale-duo">
+      <div class="ale-box">
+        <div class="ale-rot">Antes de 2008</div>
+        <div class="ale-num m">${f2(totalHist)} ha</div>
+        <div class="ale-mini">Área consolidada</div>
       </div>
-      <div style="padding:10px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px">
-        <div style="font-size:9px;font-weight:700;color:#991b1b;text-transform:uppercase;margin-bottom:3px">📅 2008–hoje</div>
-        <div style="font-size:18px;font-weight:700;color:#dc2626">${f2(totalAnual)} ha</div>
-        <div style="font-size:9px;color:#991b1b">${anos.length} ano(s) com dado</div>
+      <div class="ale-box">
+        <div class="ale-rot">2008 até hoje</div>
+        <div class="ale-num m ale-t-erro">${f2(totalAnual)} ha</div>
+        <div class="ale-mini">${anos.length} ano(s) com dado</div>
       </div>
     </div>
-    ${anoMaior ? `<div style="padding:8px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;font-size:11px;color:#92400e">
-      📌 Maior registro: <strong>${anoMaior}</strong> — <strong>${f2(porAno[anoMaior])} ha</strong>
+    ${anoMaior ? `<div class="ale-box">Maior registro: <strong class="ale-forte">${esc(anoMaior)}</strong> — <strong class="ale-forte">${f2(porAno[anoMaior])} ha</strong></div>` : ''}
+    ${anos.length ? `<div class="ale-box">
+      <div class="ale-rot">Desmatamento anual</div>
+      <div class="ale-barras">${barras}</div>
     </div>` : ''}
-    ${anos.length ? `<div style="padding:10px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px">
-      <div style="font-size:10px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Desmatamento anual</div>
-      ${barras}
-    </div>` : ''}
-    <div style="padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:10px;color:#92400e;line-height:1.5">
-      ⚠ Dados referem-se ao entorno do ponto do alerta. Resolução PRODES: 30m. Para análise de imóvel rural, use o painel CAR no Mapa.
+    <div class="ale-box ale-t-alerta">
+      Os dados se referem ao entorno do ponto do alerta. Resolução do PRODES: 30 m. Para análise de imóvel rural, use o painel do CAR no Mapa.
     </div>
-    <a href="https://terrabrasilis.dpi.inpe.br/app/dashboard/deforestation/biomes/amazon/increments" target="_blank"
-      style="font-size:11px;color:#2563eb;text-align:center;display:block">📊 Ver painel oficial PRODES/INPE →</a>
+    <a class="ale-link" href="https://terrabrasilis.dpi.inpe.br/app/dashboard/deforestation/biomes/amazon/increments" target="_blank" rel="noopener noreferrer">Ver o painel oficial do PRODES/INPE</a>
   </div>`
 }
 
 function _htmlFocosAlerta(focos, prodesData) {
   const f2 = n => Number(n||0).toLocaleString('pt-BR')
-  if (!focos || (focos.erro && !focos.historico?.length)) return `<div style="padding:10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;font-size:11px;color:#dc2626">
-    ⚠️ Focos de calor: ${focos?.erro ?? 'indisponível'}</div>`
+  if (!focos || (focos.erro && !focos.historico?.length)) return `<div class="ale-box">
+    <div class="ale-leg-tit ale-t-erro">${bico('alert-triangle')} Focos de calor: ${esc(focos?.erro ?? 'indisponível')}</div></div>`
   const hist     = focos.historico || []
   const recentes = focos.recentes  || { total:0, focos:[] }
   const totalHist = hist.reduce((s,r) => s+Number(r.total||0), 0)
@@ -717,8 +642,8 @@ function _htmlFocosAlerta(focos, prodesData) {
   const ultimo = hist.reduce((m,r) => r.ultimo_registro>m ? r.ultimo_registro : m, '') ||
                  recentes.focos[0]?.acq_date || '—'
 
-  if (!total) return `<div style="padding:14px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;font-size:11px;color:#16a34a">
-    ✅ Nenhum foco de calor registrado no entorno deste alerta.</div>`
+  if (!total) return `<div class="ale-box centro">
+    <div class="ale-t-ok ale-forte">${bico('check')} Nenhum foco de calor registrado no entorno deste alerta.</div></div>`
 
   const anosProdes = new Set()
   if (prodesData && !prodesData.erro)
@@ -727,51 +652,45 @@ function _htmlFocosAlerta(focos, prodesData) {
       if (a) anosProdes.add(a)
     })
 
+  // cores de dado das barras: laranja = focos; vermelho = ano que também tem desmatamento PRODES
+  // (o triângulo ao lado repete a marca, para não depender só da cor)
   const maxTotal = Math.max(...hist.map(r=>Number(r.total||0)), recentes.total||1, 1)
   const barras = hist.map(r => {
     const n = Number(r.total||0), w = (n/maxTotal*100).toFixed(1)
-    const corrProdes = anosProdes.has(String(r.ano)), cor = corrProdes ? '#ef4444' : '#f97316'
-    return `<div style="display:flex;align-items:center;gap:6px;padding:2px 0">
-      <span style="font-size:10px;color:#6b7280;width:32px;flex-shrink:0">${r.ano}</span>
-      <div style="flex:1;height:13px;background:#f3f4f6;border-radius:3px;overflow:hidden">
-        <div style="height:100%;width:${w}%;background:${cor};border-radius:3px"></div>
-      </div>
-      <span style="font-size:10px;font-weight:600;color:#374151;width:30px;text-align:right">${n}</span>
-      ${corrProdes?`<span style="font-size:9px;color:#dc2626" title="Desmatamento PRODES no mesmo ano">⚠</span>`:`<span style="width:12px"></span>`}
+    const corrProdes = anosProdes.has(String(r.ano)), cor = corrProdes ? '#EF4444' : '#F97316'
+    return `<div class="ale-barra-l">
+      <span class="ale-barra-ano">${esc(r.ano)}</span>
+      <div class="ale-barra-trilho"><div class="ale-barra-fill" style="width:${w}%;--c:${cor}"></div></div>
+      <span class="ale-barra-v curto">${n}</span>
+      <span class="ale-barra-marca"${corrProdes ? ' title="Desmatamento PRODES no mesmo ano"' : ''}>${corrProdes ? bico('alert-triangle') : ''}</span>
     </div>`
   }).join('')
 
-  const recHtml = recentes.total > 0 ? `<div style="padding:7px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;font-size:11px;display:flex;align-items:center;gap:8px;margin-bottom:8px">
-    <span style="font-size:16px">🔥</span>
-    <div><strong style="color:#dc2626">${recentes.total} foco(s) nos últimos 3 dias</strong>
-    <div style="font-size:10px;color:#9CA3AF">VIIRS/NOAA-20 · Tempo Real (NRT)</div></div>
+  const recHtml = recentes.total > 0 ? `<div class="ale-box linha">
+    <span class="ale-t-erro">${bico('flame')}</span>
+    <div><strong class="ale-t-erro">${recentes.total} foco(s) nos últimos 3 dias</strong>
+    <div class="ale-mini">VIIRS/NOAA-20 · tempo real (NRT)</div></div>
   </div>` : ''
 
-  return `<div style="display:flex;flex-direction:column;gap:10px">
-    <div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
-        <div>
-          <div style="font-size:10px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">🔥 Focos de Calor — INPE/FIRMS</div>
-          <div style="font-size:26px;font-weight:700;color:#ea580c;line-height:1.1">${f2(total)}</div>
-          <div style="font-size:10px;color:#9a3412">focos históricos (jul–out)</div>
-        </div>
-        <div style="text-align:right">
-          <div style="font-size:9px;color:#9a3412;font-weight:600">Último</div>
-          <div style="font-size:11px;font-weight:700;color:#7c2d12">${ultimo}</div>
-          ${anosProdes.size ? `<div style="font-size:9px;color:#dc2626;margin-top:3px">⚠ Correlação c/ PRODES</div>` : ''}
-        </div>
+  return `<div class="ale-col">
+    <div class="ale-box topo">
+      <div>
+        <div class="ale-rot">Focos de calor — INPE/FIRMS</div>
+        <div class="ale-num g">${f2(total)}</div>
+        <div class="ale-mini">focos históricos (jul–out)</div>
       </div>
-      ${recHtml}
-      ${hist.length ? `<div>
-        <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">
-          Série histórica · <span style="color:#ef4444">■</span> com desmatamento PRODES
-        </div>
-        ${barras}
-      </div>` : ''}
-      <div style="font-size:9px;color:#d97706;margin-top:8px;line-height:1.4">
-        📊 MODIS Terra/Aqua (2001+) e VIIRS SNPP (2012+) via NASA FIRMS
+      <div class="ale-dir">
+        <div class="ale-rot">Último</div>
+        <div class="ale-forte">${esc(ultimo)}</div>
+        ${anosProdes.size ? `<div class="ale-mini ale-t-erro">${bico('alert-triangle')} Coincide com PRODES</div>` : ''}
       </div>
     </div>
+    ${recHtml}
+    ${hist.length ? `<div class="ale-box">
+      <div class="ale-rot">Série histórica · <span class="ale-quadro" style="--c:#EF4444"></span> ano com desmatamento PRODES</div>
+      <div class="ale-barras">${barras}</div>
+    </div>` : ''}
+    <div class="ale-mini">MODIS Terra/Aqua (2001+) e VIIRS S-NPP (2012+) via NASA FIRMS</div>
   </div>`
 }
 
@@ -779,21 +698,22 @@ function _htmlLegalAlerta(a, prod) {
   const emUC = !!(a.uc_id || a.uc_nome)
   const tipo = a.tipo, sev = a.severidade
   const itens = []
+  // nivel: 'erro' (vedado/crime), 'alta' (verificar com urgência), 'alerta' (verificar)
 
   if (emUC) {
-    itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
+    itens.push({ nivel:'erro',
       titulo:'Ocorrência dentro de Unidade de Conservação',
       desc:'Supressão vedada pelo Art. 28 da Lei 9.985/2000 (SNUC) e Art. 26 da Lei 12.651/2012 (Código Florestal).' })
-    if (tipo==='queimada') itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
+    if (tipo==='queimada') itens.push({ nivel:'erro',
       titulo:'Incêndio em Unidade de Conservação',
       desc:'Art. 41 da Lei 9.605/1998 (Crimes Ambientais) — reclusão de 2 a 4 anos, acrescida de multa.' })
-    if (tipo==='desmatamento') itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
+    if (tipo==='desmatamento') itens.push({ nivel:'erro',
       titulo:'Desmatamento em UC',
       desc:'Art. 38 CF e Art. 50 da Lei 9.605/1998. Acionar IBAMA/SEMA e Ministério Público.' })
-    if (tipo==='mineracao_ilegal') itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
+    if (tipo==='mineracao_ilegal') itens.push({ nivel:'erro',
       titulo:'Mineração em UC — Gravíssima',
       desc:'Art. 55 da Lei 9.605/1998 + Art. 44 da Lei 9.985/2000. Comunicar DNPM/ANM e autoridades.' })
-    if (tipo==='invasao') itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
+    if (tipo==='invasao') itens.push({ nivel:'erro',
       titulo:'Invasão de Unidade de Conservação',
       desc:'Art. 42 da Lei 9.985/2000. Encaminhar ao Ministério Público e forças de segurança.' })
   } else {
@@ -801,46 +721,46 @@ function _htmlLegalAlerta(a, prod) {
       const anualFeats = prod?.anual?.features || []
       const histFeats  = prod?.historico?.features || []
       if (histFeats.length > 0 && anualFeats.length === 0)
-        itens.push({ icon:'🟡', cor:'#d97706', bg:'#fffbeb', bord:'#fde68a',
+        itens.push({ nivel:'alerta',
           titulo:'Provável área consolidada anterior a 2008',
           desc:'Art. 61-A do Código Florestal: consolidação de uso admitida. Verificar CAR e adesão ao PRA.' })
       else
-        itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
+        itens.push({ nivel:'erro',
           titulo:'Desmatamento fora de UC — verificar autorização',
           desc:'Art. 26 CF: supressão exige ASV. Consultar SINAFLOR. Art. 38 CF: destruição sem autorização é crime.' })
     }
-    if (tipo==='queimada') itens.push({ icon:'🟠', cor:'#f97316', bg:'#fff7ed', bord:'#fed7aa',
+    if (tipo==='queimada') itens.push({ nivel:'alta',
       titulo:'Foco de calor fora de UC — verificar',
       desc:'Art. 38-A CF: uso de fogo exige autorização do órgão ambiental (queima controlada).' })
-    if (tipo==='mineracao_ilegal') itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
+    if (tipo==='mineracao_ilegal') itens.push({ nivel:'erro',
       titulo:'Mineração sem licença',
       desc:'Art. 55 da Lei 9.605/1998. Comunicar DNPM/ANM e SEMA-AC.' })
-    if (tipo==='invasao') itens.push({ icon:'🟠', cor:'#f97316', bg:'#fff7ed', bord:'#fed7aa',
+    if (tipo==='invasao') itens.push({ nivel:'alta',
       titulo:'Invasão de área — verificar titularidade',
       desc:'Art. 161 do Código Penal. Comunicar ao ITERACRE e forças de segurança.' })
-    if (tipo==='degradacao') itens.push({ icon:'🟡', cor:'#d97706', bg:'#fffbeb', bord:'#fde68a',
+    if (tipo==='degradacao') itens.push({ nivel:'alerta',
       titulo:'Degradação de vegetação nativa',
       desc:'Arts. 38 e 61-A CF + Art. 50 Lei 9.605/1998. Verificar extensão e forma de recuperação.' })
   }
 
-  const acao = { critica:{ label:'🚨 Ação imediata — acionar fiscalização', cor:'#dc2626' },
-                 alta:   { label:'⚠ Alta prioridade — responder em 24h',    cor:'#f97316' },
-                 media:  { label:'👁 Monitorar — verificar em campo',         cor:'#d97706' },
-                 baixa:  { label:'📋 Registro preventivo — monitorar',        cor:'#059669' }
-               }[sev] || { label:'Verificar', cor:'#6b7280' }
+  const acao = { critica:'Ação imediata — acionar fiscalização',
+                 alta:   'Alta prioridade — responder em 24h',
+                 media:  'Monitorar — verificar em campo',
+                 baixa:  'Registro preventivo — monitorar'
+               }[sev] || 'Verificar'
 
-  return `<div style="display:flex;flex-direction:column;gap:8px">
-    <div style="padding:10px 12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px">
-      <div style="font-size:12px;font-weight:700;color:${acao.cor}">${acao.label}</div>
-      <div style="font-size:10px;color:#6b7280;margin-top:2px">Severidade: ${sev.toUpperCase()} · ${emUC ? `UC: ${esc(a.uc_nome)}` : 'Fora de UC cadastrada'}</div>
+  return `<div class="ale-col">
+    <div class="ale-box">
+      <div class="ale-leg-tit ${sevClasse(sev)}">${acao}</div>
+      <div class="ale-mini">Severidade: ${esc(String(sev).toUpperCase())} · ${emUC ? `UC: ${esc(a.uc_nome)}` : 'Fora de UC cadastrada'}</div>
     </div>
-    ${itens.map(i => `<div style="padding:10px 12px;background:${i.bg};border:1px solid ${i.bord};border-radius:8px">
-      <div style="font-size:13px;margin-bottom:4px">${i.icon} <strong style="font-size:12px;color:${i.cor}">${i.titulo}</strong></div>
-      <div style="font-size:11px;color:#374151;line-height:1.5">${i.desc}</div>
+    ${itens.map(i => `<div class="ale-box">
+      <div class="ale-leg-tit ale-t-${i.nivel}">${bico('alert-triangle')} <span>${i.titulo}</span></div>
+      <div class="ale-leg-desc">${i.desc}</div>
     </div>`).join('')}
-    ${!itens.length?`<div style="padding:14px;text-align:center;color:#6b7280;font-size:12px">Sem disposições legais específicas identificadas automaticamente.</div>`:''}
-    <div style="padding:8px 10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:10px;color:#6b7280;line-height:1.5">
-      ℹ Análise automática e orientativa. Para fins legais e administrativos, consultar a assessoria jurídica da SEMA-AC.
+    ${!itens.length?`<div class="ale-vazio">Sem disposições legais específicas identificadas automaticamente.</div>`:''}
+    <div class="ale-mini">
+      Análise automática e orientativa. Para fins legais e administrativos, consultar a assessoria jurídica da SEMA-AC.
     </div>
   </div>`
 }
@@ -850,9 +770,9 @@ async function testarFontes() {
   const btn = document.getElementById('btn-testar')
   const panel = document.getElementById('diag-panel')
   const body = document.getElementById('diag-body')
-  panel.style.display = 'block'
+  panel.hidden = false
   body.innerHTML = 'Testando APIs (pode levar até 30s)…'
-  if (btn) { btn.disabled = true }
+  const pronto = btnEspera(btn)
 
   // Em paralelo: dry-run das APIs + última coleta gravada no banco
   const [diag, coletas] = await Promise.all([
@@ -860,46 +780,42 @@ async function testarFontes() {
     _ultimasColetas(),
   ])
 
-  if (btn) { btn.disabled = false }
+  pronto()
 
   if (diag.error || !diag.data?.fontes) {
-    body.innerHTML = `<div style="color:#DC2626">Falha ao testar: ${esc(diag.error?.message ?? 'resposta inesperada')}</div>`
+    body.innerHTML = `<div class="ale-t-erro">Falha ao testar: ${esc(diag.error?.message ?? 'resposta inesperada')}</div>`
     return
   }
   const f = diag.data.fontes
   const linhas = [
-    ['🛰 FIRMS / NASA',       f.firms,       coletas.FIRMS,       'focos de calor'],
-    ['🌳 DETER / INPE',       f.deter,       coletas.DETER,       'desmatamento'],
-    ['🔥 BDQueimadas / INPE', f.bdqueimadas, coletas.BDQUEIMADAS, 'focos de calor'],
+    ['FIRMS / NASA',       f.firms,       coletas.FIRMS,       'focos de calor'],
+    ['DETER / INPE',       f.deter,       coletas.DETER,       'desmatamento'],
+    ['BDQueimadas / INPE', f.bdqueimadas, coletas.BDQUEIMADAS, 'focos de calor'],
   ]
   const fmtData = d => d ? new Date(d).toLocaleString('pt-BR', { timeZone:'America/Rio_Branco', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—'
   body.innerHTML = `
-    <div style="overflow-x:auto">
-    <table style="width:100%;border-collapse:collapse;font-size:11px">
-      <thead><tr style="text-align:left;color:#9CA3AF;text-transform:uppercase;font-size:9px;letter-spacing:.05em">
-        <th style="padding:5px 6px">Fonte</th><th style="padding:5px 6px">Status</th>
-        <th style="padding:5px 6px">HTTP</th><th style="padding:5px 6px">Registros agora</th>
-        <th style="padding:5px 6px">Última coleta no banco</th></tr></thead>
+    <div class="table-wrap">
+    <table class="ale-tb">
+      <thead><tr>
+        <th>Fonte</th><th>Situação</th><th>HTTP</th><th>Registros agora</th><th>Última coleta no banco</th></tr></thead>
       <tbody>
       ${linhas.map(([nome, st, ult, tipo]) => {
         const ok = st?.ok
-        const cor = ok ? '#059669' : '#DC2626'
-        const sigla = ok ? '🟢 OK' : '🔴 Falha'
-        const erro = !ok && st?.erro ? `<div style="color:#DC2626;font-size:10px;margin-top:2px">${esc(String(st.erro).slice(0,120))}</div>` : ''
-        return `<tr style="border-top:1px solid #f1f1f1">
-          <td style="padding:6px;font-weight:600">${nome}<div style="color:#9CA3AF;font-weight:400;font-size:10px">${tipo}</div></td>
-          <td style="padding:6px;color:${cor};font-weight:700">${sigla}${erro}</td>
-          <td style="padding:6px">${st?.http_status ?? '—'}</td>
-          <td style="padding:6px">${st?.registros ?? 0}</td>
-          <td style="padding:6px">${fmtData(ult)}</td>
+        const erro = !ok && st?.erro ? `<div class="sub ale-t-erro">${esc(String(st.erro).slice(0,120))}</div>` : ''
+        return `<tr>
+          <td><strong>${nome}</strong><div class="sub">${tipo}</div></td>
+          <td><strong class="${ok ? 'ale-t-ok' : 'ale-t-erro'}">${bico(ok ? 'check' : 'x')} ${ok ? 'OK' : 'Falha'}</strong>${erro}</td>
+          <td>${esc(st?.http_status ?? '—')}</td>
+          <td>${esc(st?.registros ?? 0)}</td>
+          <td>${fmtData(ult)}</td>
         </tr>`
       }).join('')}
       </tbody>
     </table>
     </div>
-    <div style="font-size:10px;color:#9CA3AF;margin-top:8px;line-height:1.5">
-      ${diag.data.firms_key_configurada ? '' : '⚠ FIRMS_MAP_KEY não está nos secrets (usando chave de fallback). '}
-      "Registros agora" = quantos a API retorna neste instante (0 é normal fora da seca). "Última coleta" = dado mais recente já gravado pelo cron. Teste em modo dry-run — não grava nem envia e-mail.
+    <div class="ale-diag-nota">
+      ${diag.data.firms_key_configurada ? '' : 'FIRMS_MAP_KEY não está nos secrets (usando chave de reserva). '}
+      "Registros agora" = quantos a API retorna neste instante (0 é normal fora da seca). "Última coleta" = dado mais recente já gravado pelo cron. Teste sem gravação — não grava nem envia e-mail.
     </div>`
 }
 
@@ -920,22 +836,20 @@ async function _ultimasColetas() {
 }
 
 async function dispararMonitoramento() {
-  const btn = document.getElementById('btn-disparar')
-  btn.disabled = true
-  btn.textContent = 'Monitorando...'
+  const pronto = btnEspera(document.getElementById('btn-disparar'))
   toast('Monitoramento iniciado. Pode levar até 30 segundos.', 'success')
   try {
     const { data, error } = await db.functions.invoke('monitorar-alertas', { method: 'POST', body: {} })
     if (error) throw error
     if (data?.ok) {
-      toast(`✅ ${data.novos_alertas} novos alertas detectados`, 'success')
+      toast(`${data.novos_alertas} novos alertas detectados`, 'success')
       // FIRMS usa chave de fallback se o secret não estiver configurado
       if (data.firms_key_configurada === false) {
-        toast('ℹ FIRMS_MAP_KEY não está nos secrets — usando chave de fallback.', 'success')
+        toast('FIRMS_MAP_KEY não está nos secrets — usando chave de reserva.', 'info')
       }
       if (data.erros?.length) {
         console.warn('[Monitoramento] Erros:', data.erros)
-        data.erros.forEach(e => toast('⚠ ' + e, 'error'))
+        data.erros.forEach(e => toast(String(e), 'error'))
       }
       await carregar()
     } else {
@@ -944,9 +858,7 @@ async function dispararMonitoramento() {
   } catch (e) {
     toast('Erro ao disparar: ' + e.message, 'error')
   } finally {
-    btn.disabled = false
-    btn.textContent = 'Monitorar Agora'
-    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg> Monitorar Agora`
+    pronto()
   }
 }
 </script>

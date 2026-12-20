@@ -36,6 +36,10 @@
 
   function aberta(el) {
     if (!el.isConnected || el.hidden || el.dataset.pilha === 'propria') return false
+    // Gaveta (.mesa-gaveta) fica sempre no DOM, só deslocada para fora da tela: display e visibility
+    // não dizem se está aberta (a visibility ainda vale 'visible' durante a animação de saída).
+    // Vale a classe. Sem isto a gaveta FECHADA entrava na pilha ao carregar e prendia o Tab nela.
+    if (el.classList.contains('mesa-gaveta')) return el.classList.contains('aberto') || el.classList.contains('aberta')
     const cs = getComputedStyle(el)
     return cs.display !== 'none' && cs.visibility !== 'hidden'
   }

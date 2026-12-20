@@ -168,3 +168,29 @@ test('telas reais carregam o janelas.js pelo layout (sigucConfirmar na Visão Ge
   await page.waitForFunction(() => typeof window.sigucConfirmar === 'function', null, { timeout: 15_000 })
   expect(await page.locator('script[src*="janelas.js"]').count()).toBe(1)
 })
+
+test('gaveta (.mesa-gaveta) fechada não entra na pilha; aberta entra, Esc fecha e o foco volta', async ({ page }) => {
+  await abrirH(page)
+  await page.evaluate(() => {
+    const g = document.createElement('div')
+    g.id = 'gav'; g.className = 'mesa-ov mesa-gaveta'
+    // gaveta de verdade: sempre no DOM e visível, só deslocada para fora da tela
+    g.style.cssText = 'position:fixed;top:0;right:0;width:300px;height:100vh;transform:translateX(100%)'
+    g.innerHTML = '<button type="button" data-fechar onclick="this.parentElement.classList.remove(\'aberto\')">Fechar</button><button type="button" id="gav-b">Ação</button>'
+    const abre = document.createElement('button')
+    abre.id = 'gav-abre'; abre.textContent = 'Abrir gaveta'
+    abre.onclick = () => g.classList.add('aberto')
+    document.body.append(abre, g)
+  })
+  await page.waitForTimeout(100)
+  expect(await pilha(page)).not.toContain('gav')          // fechada: fora da pilha
+  expect(await page.evaluate(() => document.getElementById('gav').contains(document.activeElement))).toBe(false)
+
+  await page.locator('#gav-abre').focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => pilha(page)).toContain('gav')
+  await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe('gav-b')
+  await page.keyboard.press('Escape')
+  await expect.poll(() => pilha(page)).not.toContain('gav')
+  await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe('gav-abre')
+})

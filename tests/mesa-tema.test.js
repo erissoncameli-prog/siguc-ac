@@ -197,3 +197,31 @@ test('ilha clara: .mesa-claro e mapa Leaflet ficam claros no tema escuro (mapa e
   expect(r.txt.toUpperCase()).toBe('#0E1A13')
   expect(r.solto.toUpperCase()).toBe('#131C17')   // fora da ilha segue escuro
 })
+
+test('gaveta (.mesa-ov.mesa-gaveta) tem fundo de superfície, não o véu translúcido das janelas', async ({ page }) => {
+  for (const [tema, cor] of [['claro', 'rgb(255, 255, 255)'], ['escuro', 'rgb(19, 28, 23)']]) {
+    await abrir(page, tema)
+    const r = await page.evaluate(() => {
+      const g = document.createElement('div'); g.className = 'mesa-ov mesa-gaveta'
+      const v = document.createElement('div'); v.className = 'mesa-ov'
+      document.body.append(g, v)
+      const c = el => getComputedStyle(el)
+      return { gaveta: c(g).backgroundColor, blur: c(g).backdropFilter, veu: c(v).backgroundColor }
+    })
+    expect(r.gaveta, `gaveta no tema ${tema}`).toBe(cor)
+    expect(r.blur).toBe('none')
+    expect(r.veu).toBe('rgba(6, 14, 10, 0.45)')   // janela comum segue com o véu
+  }
+})
+
+test('gavetas das telas convertidas levam .mesa-gaveta', async () => {
+  const dir = require('path').join(__dirname, '..', 'pages')
+  const faltam = []
+  for (const arq of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) {
+    const html = fs.readFileSync(require('path').join(dir, arq), 'utf8')
+    for (const m of html.matchAll(/class="([^"]*\bmesa-ov\b[^"]*)"/g)) {
+      if (/gaveta|painel|detalhe|drawer/.test(m[1]) && !/\bmesa-gaveta\b/.test(m[1]) && !/overlay|sombra|modal-bg/.test(m[1])) faltam.push(`${arq}: ${m[1]}`)
+    }
+  }
+  expect(faltam).toEqual([])
+})
