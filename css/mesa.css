@@ -19,10 +19,14 @@
    Parte 2); sem ela, o verde da marca. Cor nova = token aqui, nos dois blocos,
    nunca valor solto numa tela.
 
+   ILHA CLARA: .mesa-claro (e todo mapa Leaflet) recebe de novo os tokens CLAROS, mesmo no tema
+   escuro — mapa e papel (prévia de relatório, folha) não escurecem. O bloco escuro não lista
+   essas classes, então ali vale o claro declarado no próprio elemento.
+
    FONTE: dentro da mesa tudo é DM Sans — --font-display aponta para ela. A
    Fraunces fica só no nome "SIGUC" do menu (decisão de 19/12/2026). */
 
-body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha) {
+body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha, .mesa-claro, .leaflet-container) {
   --pri-900: var(--acao-900, #123A26); --pri-700: var(--acao-700, #1D5A3C); --pri-600: var(--acao-600, #24704A);
   --pri-400: var(--acao-400, #52B788); --pri-100: var(--acao-100, #E3F1E8); --pri-50: var(--acao-50, #F1F8F3); --no-pri: #FFFFFF;
   --bg: #F3F5F3; --bg-2: #E9EDEA; --sup: #FFFFFF; --sup-2: #F7F9F7;

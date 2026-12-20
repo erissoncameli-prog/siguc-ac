@@ -2,9 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Boletim do Tempo / Relatório Hidrometeorológico</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/agua-painel.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/rh.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -24,37 +28,8 @@
 <script src="../js/agua-relatorio-pdf.js"></script>
 <script src="../js/rh-relatorio-pdf.js"></script>
 <script src="../js/rh-boletim-pdf.js"></script>
-<style>
-.rhb-lista-item {
-  display:flex; align-items:center; justify-content:space-between; gap:14px;
-  padding:14px 4px; border-top:1px solid var(--borda);
-}
-.rhb-lista-item:first-child { border-top:none }
-.rhb-badge { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:2px 10px; border-radius:999px }
-.rhb-badge-rascunho  { background:rgba(202,138,4,.14); color:#92400E }
-.rhb-badge-publicado { background:rgba(5,150,105,.14); color:#065F46 }
-.rhb-vazio { text-align:center; color:var(--cinza-500); padding:36px 16px; font-size:13px }
-
-.rhb-bloco { border-top:1px solid var(--borda); padding-top:16px; margin-top:16px }
-.rhb-bloco:first-child { border-top:none; margin-top:0; padding-top:0 }
-.rhb-bloco-tit { font-weight:700; font-size:14px; color:var(--cinza-900); margin-bottom:8px }
-.rhb-bloco-sub { font-size:12px; color:var(--cinza-500); margin:-4px 0 10px }
-.rhb-form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px }
-.rhb-form-grid label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--cinza-600); font-weight:600 }
-.rhb-form-grid input, .rhb-form-grid select, .rhb-form-grid textarea {
-  border:1px solid var(--borda-forte); border-radius:9px; padding:8px 10px; font:inherit; font-size:13px; font-weight:400;
-}
-.rhb-full { grid-column:1/-1 }
-.rhb-prev-tab { width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:6px }
-.rhb-prev-tab th { text-align:left; font-size:10.5px; text-transform:uppercase; color:var(--cinza-500); padding:0 6px 6px 0 }
-.rhb-prev-tab td { padding:3px 6px 3px 0; vertical-align:top }
-.rhb-prev-tab input { width:100%; border:1px solid var(--borda-forte); border-radius:7px; padding:5px 7px; font:inherit; font-size:12.5px }
-.rhb-img-preview { max-width:260px; max-height:140px; border:1px solid var(--borda); border-radius:9px; margin-top:6px; display:block }
-.rhb-hint { font-size:11.5px; color:var(--cinza-500); line-height:1.5 }
-.rhb-auto { background:var(--cinza-50); border:1px dashed var(--borda-forte); border-radius:9px; padding:10px 12px; font-size:12.5px; color:var(--cinza-700) }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 ;(async function () {
@@ -63,7 +38,7 @@
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'bacias' })
   if (!nivel || nivel === 'sem_acesso') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Você não tem acesso ao módulo Bacias Hidrográficas.</div>'
+    document.body.innerHTML = '<div class="rh-sem-acesso">Você não tem acesso ao módulo Bacias Hidrográficas.</div>'
     return
   }
   const podeEditar = nivel === 'editar'
@@ -124,12 +99,12 @@
     alvo.innerHTML = _boletins.map(b => `
       <div class="rhb-lista-item">
         <div>
-          <div style="font-weight:600;color:var(--cinza-900)">${esc(RH_BOLETIM_TIPO_LABEL[b.tipo] || b.tipo)} — ${esc(rhBoletimNumeroTxt(b))}</div>
+          <div class="rhb-lista-tit">${esc(RH_BOLETIM_TIPO_LABEL[b.tipo] || b.tipo)} — ${esc(rhBoletimNumeroTxt(b))}</div>
           <div class="rhb-hint">${esc(rhBoletimDataTxt(b))}${b.publicado_em ? ' · publicado em ' + esc(formatData(b.publicado_em)) : ''}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px">
+        <div class="rhb-lista-acoes">
           <span class="rhb-badge ${b.status === 'publicado' ? 'rhb-badge-publicado' : 'rhb-badge-rascunho'}">${b.status === 'publicado' ? 'Publicado' : 'Rascunho'}</span>
-          <button class="btn btn-secondary" style="padding:6px 12px;font-size:12.5px" onclick="abrirEditor('${b.id}')">${podeEditar && b.status !== 'publicado' ? 'Editar' : 'Ver / Exportar'}</button>
+          <button class="btn btn-secondary btn-sm" onclick="abrirEditor('${b.id}')">${podeEditar && b.status !== 'publicado' ? 'Editar' : 'Ver / Exportar'}</button>
         </div>
       </div>`).join('')
   }
@@ -162,7 +137,7 @@
       await carregarLista()
       abrirEditor(data.id)
     } catch (e) {
-      toast('Não foi possível criar a edição: ' + e.message, 'erro')
+      toast('Não foi possível criar a edição: ' + e.message, 'error')
     }
   }
 
@@ -175,7 +150,7 @@
         .limit(1)
       if (error) throw error
       const anterior = data?.[0]
-      if (!anterior) { toast('Não há edição anterior deste tipo para copiar.', 'erro'); return }
+      if (!anterior) { toast('Não há edição anterior deste tipo para copiar.', 'error'); return }
       ;['previsao_regional', 'aviso_meteorologico', 'prognostico_chuva_texto',
         'texto_risco_fogo', 'texto_risco_fogo_ucs', 'qualidade_ar_purpleair_texto',
         'qualidade_ar_sisam_texto', 'prognostico_sazonal_texto'].forEach(campo => {
@@ -183,9 +158,9 @@
       })
       _atual.previsao_regional = rhBoletimPrevisaoNormalizar(anterior.previsao_regional)
       renderEditor()
-      toast('Copiado da edição anterior — revise antes de salvar.', 'sucesso')
+      toast('Copiado da edição anterior — revise antes de salvar.', 'success')
     } catch (e) {
-      toast('Não foi possível copiar: ' + e.message, 'erro')
+      toast('Não foi possível copiar: ' + e.message, 'error')
     }
   }
 
@@ -197,7 +172,7 @@
       _atual = data
       _atual.previsao_regional = rhBoletimPrevisaoNormalizar(data.previsao_regional)
     } catch (e) {
-      toast('Não foi possível abrir a edição: ' + e.message, 'erro')
+      toast('Não foi possível abrir a edição: ' + e.message, 'error')
       return
     }
     document.getElementById('rhb-lista-view').hidden = true
@@ -219,7 +194,7 @@
   function blocoImagem(idBase, label, urlAtual, textoId, textoLabel, textoValor) {
     return `<div class="rhb-bloco">
       <div class="rhb-bloco-tit">${label}</div>
-      ${textoId ? `<label style="display:block;margin-bottom:8px">${textoLabel}<textarea id="${textoId}" rows="2" style="width:100%;margin-top:4px;border:1px solid var(--borda-forte);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px">${esc(textoValor || '')}</textarea></label>` : ''}
+      ${textoId ? `<label class="rhb-rotulo-texto">${textoLabel}<textarea id="${textoId}" rows="2" class="rhb-texto">${esc(textoValor || '')}</textarea></label>` : ''}
       ${podeEditar ? `<input type="file" id="${idBase}-arquivo" accept="image/png,image/jpeg,image/webp">` : ''}
       ${urlAtual ? `<img class="rhb-img-preview" data-foto-privada="" id="${idBase}-preview" src="">` : (podeEditar ? '' : '<p class="rhb-hint">Sem imagem anexada.</p>')}
     </div>`
@@ -263,7 +238,7 @@
               <td><input id="prev-${i}-tmin" value="${esc(l.temp_min)}"${dis}></td>
               <td><input id="prev-${i}-urmax" value="${esc(l.ur_max)}"${dis}></td>
               <td><input id="prev-${i}-urmin" value="${esc(l.ur_min)}"${dis}></td>
-              <td><input id="prev-${i}-vento" value="${esc(l.vento_dir)}"${dis} style="width:70px"></td>
+              <td><input id="prev-${i}-vento" value="${esc(l.vento_dir)}"${dis} class="rhb-vento"></td>
               <td><input id="prev-${i}-cond" value="${esc(l.condicao)}"${dis}></td>
             </tr>`).join('')}</tbody>
             </table>
@@ -272,15 +247,15 @@
 
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Aviso meteorológico (INMET)</div>
-          <textarea id="f-aviso" rows="3" style="width:100%;border:1px solid var(--borda-forte);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px"${dis}>${esc(b.aviso_meteorologico || '')}</textarea>
-          ${somenteLeitura ? '' : `<button class="btn btn-secondary" type="button" style="margin-top:8px" onclick="buscarAvisoInmet()" data-icon="refresh-cw">Buscar avisos ativos do INMET</button>`}
-          <div id="rhb-inmet-resultado" style="margin-top:8px"></div>
+          <textarea id="f-aviso" rows="3" class="rhb-texto"${dis}>${esc(b.aviso_meteorologico || '')}</textarea>
+          ${somenteLeitura ? '' : `<button class="btn btn-secondary rh-mt8" type="button" onclick="buscarAvisoInmet()" data-icon="refresh-cw">Buscar avisos ativos do INMET</button>`}
+          <div id="rhb-inmet-resultado" class="rh-mt8"></div>
         </div>
 
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Nível dos rios / PCD por bacia</div>
           <div class="rhb-auto" id="rhb-auto-diario">Carregando o relatório diário do dia selecionado...</div>
-          <p class="rhb-hint" style="margin-top:6px">Automático — vem de "Plataformas de Coleta" (rh_relatorio_diario) na data de referência acima. Não é editável aqui; ajuste as leituras em Plataformas de Coleta.</p>
+          <p class="rhb-hint rh-mt6">Automático — vem de "Plataformas de Coleta" (rh_relatorio_diario) na data de referência acima. Não é editável aqui; ajuste as leituras em Plataformas de Coleta.</p>
         </div>
 
         <div class="rhb-bloco">
@@ -290,14 +265,14 @@
 
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Prognóstico de chuva da semana</div>
-          <textarea id="f-prognostico-chuva" rows="3" style="width:100%;border:1px solid var(--borda-forte);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px"${dis}>${esc(b.prognostico_chuva_texto || '')}</textarea>
+          <textarea id="f-prognostico-chuva" rows="3" class="rhb-texto"${dis}>${esc(b.prognostico_chuva_texto || '')}</textarea>
         </div>
         ${blocoImagem('mapa-chuva', 'Mapa de previsão de chuva / anomalia (upload — gerado no QGIS)', b.mapa_chuva_url)}
 
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Focos de calor por município</div>
           <div class="rhb-auto" id="rhb-auto-focos">Carregando...</div>
-          <p class="rhb-hint" style="margin-top:6px">Automático — focos_calor classificado por município (ponto-em-polígono contra o limite de cada município), acumulado do mês e do ano corrente.</p>
+          <p class="rhb-hint rh-mt6">Automático — focos_calor classificado por município (ponto-em-polígono contra o limite de cada município), acumulado do mês e do ano corrente.</p>
         </div>
 
         ${blocoImagem('mapa-risco', 'Risco de fogo — mapa do estado (upload — gerado no QGIS)', b.mapa_risco_fogo_url, 'f-texto-risco', 'Leitura do mapa', b.texto_risco_fogo)}
@@ -306,7 +281,7 @@
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Qualidade do ar — Rede PurpleAir/MPAC (PM2.5)</div>
           <div class="rhb-auto" id="rhb-auto-ar">Carregando...</div>
-          <p class="rhb-hint" style="margin-top:6px">Automático — leitura mais recente de cada sensor da rede MPAC no Acre.
+          <p class="rhb-hint rh-mt6">Automático — leitura mais recente de cada sensor da rede MPAC no Acre.
             PM2.5 <strong>bruto</strong>, sem calibração LRAPA (ainda não confirmada contra um boletim publicado — ver
             <code>ar_leituras_purpleair</code>). Referência OMS: média diária não deveria ultrapassar 15 µg/m³.</p>
         </div>
@@ -316,12 +291,12 @@
         ${b.tipo === 'relatorio_hidrometeorologico' ? `
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Prognóstico climático sazonal (CPTEC/INPE, INMET, FUNCEME — trimestral)</div>
-          <textarea id="f-sazonal" rows="4" style="width:100%;border:1px solid var(--borda-forte);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px"${dis}>${esc(b.prognostico_sazonal_texto || '')}</textarea>
+          <textarea id="f-sazonal" rows="4" class="rhb-texto"${dis}>${esc(b.prognostico_sazonal_texto || '')}</textarea>
         </div>` : ''}
 
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Observações</div>
-          <textarea id="f-obs" rows="2" style="width:100%;border:1px solid var(--borda-forte);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px"${dis}>${esc(b.observacoes || '')}</textarea>
+          <textarea id="f-obs" rows="2" class="rhb-texto"${dis}>${esc(b.observacoes || '')}</textarea>
         </div>
       </div>`
     bIconsAplicar(alvo)
@@ -418,7 +393,7 @@
     try {
       const focos = await calcularFocos(data)
       window._rhbCtxFocos = focos
-      elFocos.innerHTML = `<div style="margin-bottom:6px">${esc(focos.anual.texto)}</div><div>${esc(focos.mensal.texto)}</div>`
+      elFocos.innerHTML = `<div class="rh-mb6">${esc(focos.anual.texto)}</div><div>${esc(focos.mensal.texto)}</div>`
     } catch (e) { elFocos.textContent = 'Não foi possível calcular: ' + e.message }
 
     try {
@@ -456,7 +431,7 @@
     const a = (window._rhbInmet?.[bucket] || [])[idx]
     if (!a) return
     document.getElementById('f-aviso').value = _rhbAvisoTextoPadrao(a)
-    toast('Texto inserido — revise antes de salvar.', 'sucesso')
+    toast('Texto inserido — revise antes de salvar.', 'success')
   }
 
   window.buscarAvisoInmet = async function () {
@@ -467,10 +442,10 @@
       const j = await r.json()
       if (!j.ok) throw new Error(j.erro || 'Falha na consulta.')
       window._rhbInmet = { hoje: j.hoje, futuro: j.futuro }
-      const linha = (a, i, bucket) => `<div style="border:1px solid var(--borda);border-radius:9px;padding:8px 10px;margin-top:6px">
-          <div style="font-weight:600">${esc(a.evento)} — ${esc(a.severidade)}</div>
+      const linha = (a, i, bucket) => `<div class="rhb-inmet-item">
+          <div class="t">${esc(a.evento)} — ${esc(a.severidade)}</div>
           <div class="rhb-hint">${esc(a.inicio)}${a.fim ? ' até ' + esc(a.fim) : ''} · ${a.municipiosAcre.length} município(s) do Acre</div>
-          <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px;margin-top:6px" onclick="usarAvisoInmet(${i},'${bucket}')">Usar este texto</button>
+          <button class="btn btn-secondary rh-btn-linha rh-mt6" onclick="usarAvisoInmet(${i},'${bucket}')">Usar este texto</button>
         </div>`
       const todos = [...j.hoje.map((a, i) => linha(a, i, 'hoje')), ...j.futuro.map((a, i) => linha(a, i, 'futuro'))]
       alvo.innerHTML = todos.length ? todos.join('') : '<p class="rhb-hint">Nenhum aviso ativo do INMET para o Acre no momento.</p>'
@@ -545,23 +520,25 @@
       if (error) throw error
       _atual = data
       _atual.previsao_regional = rhBoletimPrevisaoNormalizar(data.previsao_regional)
-      toast('Rascunho salvo.', 'sucesso')
+      toast('Rascunho salvo.', 'success')
       renderEditor()
     } catch (e) {
-      toast('Não foi possível salvar: ' + e.message, 'erro')
+      toast('Não foi possível salvar: ' + e.message, 'error')
     }
   }
 
   window.publicar = async function () {
-    if (!confirm('Publicar esta edição? Depois de publicada, o número é atribuído e ela não pode mais ser editada.')) return
+    const ok = await sigucConfirmar({ titulo: 'Publicar boletim', ok: 'Publicar',
+      texto: 'Depois de publicada, a edição recebe o número e não pode mais ser editada.' })
+    if (!ok) return
     try {
       await window.salvarRascunho()
       const { data: numero, error } = await db.rpc('rh_publicar_boletim', { p_id: _atual.id })
       if (error) throw error
-      toast(`Publicado como Nº${numero}.`, 'sucesso')
+      toast(`Publicado como Nº${numero}.`, 'success')
       fecharEditor()
     } catch (e) {
-      toast('Não foi possível publicar: ' + e.message, 'erro')
+      toast('Não foi possível publicar: ' + e.message, 'error')
     }
   }
 
@@ -582,7 +559,7 @@
       const pdf = await rhBoletimMontarPdf(b, ctxDados, cab, protocolo)
       aguaRelBaixarPdf(pdf, `${b.tipo}-${data}.pdf`)
     } catch (e) {
-      toast('Não foi possível gerar o PDF: ' + e.message, 'erro')
+      toast('Não foi possível gerar o PDF: ' + e.message, 'error')
     }
   }
 

@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Diagnóstico Socioeconômico</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/socio.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -18,15 +21,15 @@
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/socio-indicadores.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- ── Novo questionário ── -->
 <div class="modal-overlay" id="modal-novo" role="dialog" aria-modal="true" aria-labelledby="novo-titulo">
-  <div class="modal" style="max-width:600px">
+  <div class="modal soc-modal-m">
     <div class="modal-header">
       <div class="modal-title" id="novo-titulo">Novo questionário</div>
-      <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('novo')">×</button>
+      <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('novo')"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label" for="nv-dep">Departamento dono <span class="obrig">*</span></label>
@@ -61,7 +64,7 @@
   <div class="modal soc-editor-modal">
     <div class="modal-header">
       <div class="modal-title" id="ed-titulo">Versão</div>
-      <button class="modal-close" type="button" aria-label="Fechar" onclick="fecharEditor()">×</button>
+      <button class="modal-close" type="button" aria-label="Fechar" onclick="fecharEditor()"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div class="soc-editor">
@@ -91,27 +94,27 @@
 
 <!-- ── Pedir acesso ── -->
 <div class="modal-overlay" id="modal-pedir" role="dialog" aria-modal="true" aria-labelledby="pd-titulo">
-  <div class="modal" style="max-width:600px">
+  <div class="modal soc-modal-m">
     <div class="modal-header">
       <div class="modal-title" id="pd-titulo">Pedir acesso</div>
-      <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('pedir')">×</button>
+      <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('pedir')"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <p class="soc-intro" id="pd-quest"></p>
-      <fieldset class="form-group" style="border:none;padding:0;margin:0 0 12px">
+      <fieldset class="form-group soc-fieldset">
         <legend class="form-label">O que você precisa <span class="obrig">*</span></legend>
-        <label class="soc-papel" style="display:flex;align-items:flex-start"><input type="radio" name="pd-nivel" value="agregados" checked>
+        <label class="soc-papel soc-papel-bloco"><input type="radio" name="pd-nivel" value="agregados" checked>
           <span><strong>Números</strong> — estrutura do questionário e indicadores, sem fichas.</span></label>
-        <label class="soc-papel" style="display:flex;align-items:flex-start"><input type="radio" name="pd-nivel" value="leitor">
+        <label class="soc-papel soc-papel-bloco"><input type="radio" name="pd-nivel" value="leitor">
           <span><strong>Ler fichas</strong> — respostas sem nome nem localização das famílias.</span></label>
-        <label class="soc-papel" style="display:flex;align-items:flex-start"><input type="radio" name="pd-nivel" value="aplicador">
+        <label class="soc-papel soc-papel-bloco"><input type="radio" name="pd-nivel" value="aplicador">
           <span><strong>Aplicar</strong> — entrevistar em campo (o gestor ainda escala você numa campanha).</span></label>
       </fieldset>
       <div class="form-group"><label class="form-label" for="pd-just">Para que precisa <span class="obrig">*</span></label>
         <textarea class="form-control" id="pd-just" rows="3" maxlength="1000" oninput="socContar('pd-just','pd-cont',20)"></textarea>
         <div class="soc-cont falta" id="pd-cont">mínimo de 20 caracteres</div></div>
       <div class="form-group"><label class="form-label" for="pd-fim">Até quando <span class="obrig">*</span></label>
-        <input class="form-control" id="pd-fim" type="date" style="max-width:200px">
+        <input class="form-control soc-data" id="pd-fim" type="date">
         <div class="form-hint">No máximo 1 ano. Vencido o prazo, o acesso cai sozinho.</div></div>
     </div>
     <div class="modal-footer">
@@ -123,20 +126,20 @@
 
 <!-- ── Decidir pedido ── -->
 <div class="modal-overlay" id="modal-decidir" role="dialog" aria-modal="true" aria-labelledby="dc-titulo">
-  <div class="modal" style="max-width:600px">
+  <div class="modal soc-modal-m">
     <div class="modal-header">
       <div class="modal-title" id="dc-titulo">Decidir pedido de acesso</div>
-      <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('decidir')">×</button>
+      <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('decidir')"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div id="dc-resumo" class="soc-intro"></div>
-      <fieldset class="form-group" style="border:none;padding:0;margin:0 0 12px">
+      <fieldset class="form-group soc-fieldset">
         <legend class="form-label">Decisão <span class="obrig">*</span></legend>
         <label class="soc-papel"><input type="radio" name="dc-dec" value="sim" checked onchange="dcMudou()"><span>Aprovar</span></label>
         <label class="soc-papel"><input type="radio" name="dc-dec" value="nao" onchange="dcMudou()"><span>Recusar</span></label>
       </fieldset>
       <div class="form-group" id="dc-fim-grupo"><label class="form-label" for="dc-fim">Vale até</label>
-        <input class="form-control" id="dc-fim" type="date" style="max-width:200px">
+        <input class="form-control soc-data" id="dc-fim" type="date">
         <div class="form-hint">Pode encurtar o prazo pedido, nunca estender.</div></div>
       <div class="form-group"><label class="form-label" for="dc-parecer">Parecer <span class="obrig" id="dc-obrig" hidden>*</span></label>
         <textarea class="form-control" id="dc-parecer" rows="3" maxlength="1000"></textarea>
@@ -151,14 +154,14 @@
 
 <!-- ── Confirmação genérica (com texto obrigatório opcional) ── -->
 <div class="modal-overlay" id="modal-confirmar" role="dialog" aria-modal="true" aria-labelledby="cf-titulo">
-  <div class="modal" style="max-width:520px">
+  <div class="modal soc-modal-s">
     <div class="modal-header">
       <div class="modal-title" id="cf-titulo">Confirmar</div>
-      <button class="modal-close" type="button" aria-label="Fechar" onclick="cfResponder(null)">×</button>
+      <button class="modal-close" type="button" aria-label="Fechar" onclick="cfResponder(null)"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
-      <div id="cf-texto" class="soc-intro" style="margin:0"></div>
-      <div class="form-group" id="cf-campo-grupo" hidden style="margin-top:12px">
+      <div id="cf-texto" class="soc-intro soc-m0"></div>
+      <div class="form-group soc-mt12" id="cf-campo-grupo" hidden>
         <label class="form-label" for="cf-campo" id="cf-campo-rotulo">Justificativa</label>
         <textarea class="form-control" id="cf-campo" rows="3" maxlength="1000" oninput="cfContar()"></textarea>
         <div class="soc-cont" id="cf-cont"></div>
@@ -225,6 +228,8 @@ function socAbrir(qual) {
   // a de cima fica por cima, qualquer que seja a ordem no DOM (as janelas
   // da Fase 4 são injetadas no fim do <body>, depois da de confirmação)
   el.style.zIndex = 200 + _pilha.length
+  // a tela tem pilha própria (Esc, foco, confirmação): js/janelas.js não mexe nela
+  el.dataset.pilha = 'propria'
   el.classList.add('aberto')
   const alvo = el.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([readonly]), select, button:not(.modal-close)')
   // só puxa o foco se ninguém já entrou na janela (senão o texto digitado
@@ -415,12 +420,12 @@ function pedidosHTML() {
   const rec = pedidosRecebidos(), meus = meusPedidos()
   const nomeQ = id => { const c = catPorId(id); return c ? `<span class="soc-cod">${esc(c.codigo)}</span> ${esc(c.titulo)}` : '—' }
   return `
-    <div class="card" style="margin-bottom:16px"><div class="card-header"><div class="card-title">Aguardando sua decisão</div></div>
+    <div class="card soc-mb16"><div class="card-header"><div class="card-title">Aguardando sua decisão</div></div>
       <div class="table-wrap"><table class="soc-tab"><thead><tr><th>Quem pede</th><th>Questionário</th><th>Precisa de</th><th>Para quê</th><th>Até</th><th><span class="sr-only">Ações</span></th></tr></thead>
       <tbody>${rec.length ? rec.map(a => `<tr>
         <td><div class="soc-tit">${esc(a.solicitante?.nome_completo || '—')}</div><div class="soc-sub">${esc(a.solicitante?.email || '')}</div></td>
         <td>${nomeQ(a.instrumento_id)}</td><td>${esc(NIVEL_ROTULO[a.nivel])}</td>
-        <td style="max-width:320px">${esc(a.justificativa)}</td><td class="soc-num">${fmtDia(a.data_fim)}</td>
+        <td class="soc-td-texto">${esc(a.justificativa)}</td><td class="soc-num">${fmtDia(a.data_fim)}</td>
         <td><div class="soc-acoes"><button class="btn btn-primary btn-sm" type="button" onclick="abrirDecidir('${a.id}')">Decidir</button></div></td></tr>`).join('')
         : `<tr><td colspan="6"><div class="empty-state">Nenhum pedido aguardando você.</div></td></tr>`}</tbody></table></div></div>
     <div class="card"><div class="card-header"><div class="card-title">Meus pedidos</div></div>
@@ -430,7 +435,7 @@ function pedidosHTML() {
         const vencido = a.status === 'aprovado' && a.data_fim < hojeAcre()
         return `<tr><td>${nomeQ(a.instrumento_id)}</td><td>${esc(NIVEL_ROTULO[a.nivel])}</td>
           <td>${vencido ? badge('badge-cinza', 'Vencido') : badge(cls, txt)}</td><td class="soc-num">${fmtDia(a.data_fim)}</td>
-          <td style="max-width:300px">${esc(a.parecer || '')}</td>
+          <td class="soc-td-texto">${esc(a.parecer || '')}</td>
           <td><div class="soc-acoes">${a.status === 'pendente' ? `<button class="btn btn-secondary btn-sm" type="button" onclick="cancelarPedido('${a.id}')">Cancelar</button>` : ''}</div></td></tr>`
       }).join('') : `<tr><td colspan="6"><div class="empty-state">Você não fez nenhum pedido.</div></td></tr>`}</tbody></table></div></div>`
 }
@@ -471,7 +476,7 @@ async function abrirInstrumento(id, manterSub) {
   const c = catPorId(id)
   const raiz = document.getElementById('soc-raiz')
   raiz.innerHTML = `<button class="btn btn-ghost btn-sm soc-voltar" type="button" onclick="voltarLista()">← Voltar aos questionários</button>
-    <div class="card" style="margin-bottom:16px"><div class="soc-det-cab"><div>
+    <div class="card soc-mb16"><div class="soc-det-cab"><div>
       <span class="soc-cod">${esc(c.codigo)}</span> ${c.ativo ? '' : badge('badge-cinza', 'Arquivado')}
       <h2 class="soc-det-titulo">${esc(c.titulo)}</h2>
       <div class="soc-sub">${esc(c.departamento_sigla)} — ${esc(c.departamento_nome)} · ${esc(SocioPrevia.UNIDADE[c.unidade_analise] || c.unidade_analise)}</div>
@@ -519,7 +524,7 @@ async function versoesHTML() {
   const c = catPorId(_sel)
   const g = c.pode_gerir
   const temRascunho = _versoes.some(v => v.status === 'rascunho')
-  const topo = g ? `<div class="filter-bar" style="justify-content:flex-end">
+  const topo = g ? `<div class="filter-bar soc-fb-dir">
       ${temRascunho ? '<span class="soc-sub">Já existe um rascunho — continue nele.</span>'
         : `<button class="btn btn-primary" type="button" onclick="novaVersao()">${bico('plus')} Nova versão</button>`}</div>` : ''
   if (!_versoes.length) {
@@ -539,7 +544,7 @@ async function versoesHTML() {
         <td><code title="${esc(v.hash_sha256)}">${esc((v.hash_sha256 || '').slice(0, 12))}…</code></td>
         <td><div class="soc-acoes">${ac.join('')}</div></td></tr>`
     }).join('')}</tbody></table></div></div>
-    <p class="soc-intro" style="margin-top:12px">Versão publicada não muda mais — corrigir é publicar uma versão nova. As fichas guardam a versão com que foram aplicadas, e a prova (SHA-256) mostra que o texto não foi alterado depois.</p>`
+    <p class="soc-intro soc-mt12">Versão publicada não muda mais — corrigir é publicar uma versão nova. As fichas guardam a versão com que foram aplicadas, e a prova (SHA-256) mostra que o texto não foi alterado depois.</p>`
 }
 function novaVersao() {
   const base = _versoes.find(v => v.status === 'publicado') || _versoes[0]
@@ -701,7 +706,7 @@ async function equipeHTML() {
       <td>${caixa(p, 'gestor', 'Gestor')}${caixa(p, 'aplicador', 'Aplicador')}${caixa(p, 'leitor', 'Lê fichas')}</td></tr>`).join('')
       : `<tr><td colspan="2"><div class="empty-state">Ninguém com lotação ou cargo neste departamento.</div></td></tr>`}
     </tbody></table></div></div>
-    <p class="soc-intro" style="margin-top:12px"><strong>Gestor</strong>: escreve e publica versões, monta a equipe, decide pedidos e valida fichas.
+    <p class="soc-intro soc-mt12"><strong>Gestor</strong>: escreve e publica versões, monta a equipe, decide pedidos e valida fichas.
       <strong>Aplicador</strong>: entrevista em campo e vê as próprias fichas. <strong>Lê fichas</strong>: vê as respostas, sem nome nem localização.</p>`
 }
 async function definirPapel(uid, papel, caixa) {
@@ -730,17 +735,17 @@ function acessosHTML() {
   const hist = doInstr.filter(a => !pend.includes(a) && !vig.includes(a))
   const g = (catPorId(_sel) || {}).pode_gerir
   const linha = (a, acao) => `<tr><td><div class="soc-tit">${esc(a.solicitante?.nome_completo || '—')}</div><div class="soc-sub">${esc(a.solicitante?.email || '')}</div></td>
-    <td>${esc(NIVEL_ROTULO[a.nivel])}</td><td style="max-width:320px">${esc(a.justificativa)}</td>
+    <td>${esc(NIVEL_ROTULO[a.nivel])}</td><td class="soc-td-texto">${esc(a.justificativa)}</td>
     <td class="soc-num">${fmtDia(a.data_fim)}</td><td><div class="soc-acoes">${acao}</div></td></tr>`
-  const tabela = (titulo, rows, vazio, acao) => `<div class="card" style="margin-bottom:16px"><div class="card-header"><div class="card-title">${titulo}</div></div>
+  const tabela = (titulo, rows, vazio, acao) => `<div class="card soc-mb16"><div class="card-header"><div class="card-title">${titulo}</div></div>
     <div class="table-wrap"><table class="soc-tab"><thead><tr><th>Pessoa</th><th>Acesso</th><th>Para quê</th><th>Até</th><th><span class="sr-only">Ações</span></th></tr></thead>
     <tbody>${rows.length ? rows.map(a => linha(a, acao(a))).join('') : `<tr><td colspan="5"><div class="empty-state">${vazio}</div></td></tr>`}</tbody></table></div></div>`
   return `<p class="soc-intro">Pessoas de outros departamentos. Quem decide é o gestor do departamento dono — nunca quem pediu.</p>` +
     (g ? '' : `<div class="soc-aviso" role="note">${bico('shield')}<div><strong>Só o gestor do departamento dono decide pedidos.</strong>Como administrador você acompanha, mas não decide no lugar dele.</div></div>`) +
     tabela('Aguardando decisão', pend, 'Nenhum pedido aguardando.', a => g ? `<button class="btn btn-primary btn-sm" type="button" onclick="abrirDecidir('${a.id}')">Decidir</button>` : '') +
     tabela('Em vigor', vig, 'Ninguém de fora tem acesso agora.', a => g ? `<button class="btn btn-secondary btn-sm" type="button" onclick="revogar('${a.id}')">Revogar</button>` : '') +
-    `<details class="card soc-corpo"><summary class="card-title" style="cursor:pointer">Histórico (${hist.length})</summary>
-      <div class="table-wrap" style="margin-top:12px"><table class="soc-tab"><thead><tr><th>Pessoa</th><th>Acesso</th><th>Situação</th><th>Até</th><th>Parecer</th></tr></thead><tbody>
+    `<details class="card soc-corpo"><summary class="card-title soc-resumo">Histórico (${hist.length})</summary>
+      <div class="table-wrap soc-mt12"><table class="soc-tab"><thead><tr><th>Pessoa</th><th>Acesso</th><th>Situação</th><th>Até</th><th>Parecer</th></tr></thead><tbody>
       ${hist.length ? hist.map(a => { const [cls, txt] = STATUS_PEDIDO[a.status] || ['badge-cinza', a.status]
         return `<tr><td>${esc(a.solicitante?.nome_completo || '—')}</td><td>${esc(NIVEL_ROTULO[a.nivel])}</td>
           <td>${a.status === 'aprovado' ? badge('badge-cinza', 'Vencido') : badge(cls, txt)}</td><td class="soc-num">${fmtDia(a.data_fim)}</td><td>${esc(a.parecer || '')}</td></tr>` }).join('')
@@ -751,13 +756,13 @@ function acessosHTML() {
 function cadastroHTML() {
   const c = catPorId(_sel)
   const deps = _admin ? _deps.filter(d => d.unidade_org_id !== c.unidade_org_id) : []
-  return `<div class="card" style="margin-bottom:16px"><div class="card-header"><div class="card-title">Cadastro</div></div><div class="soc-corpo">
+  return `<div class="card soc-mb16"><div class="card-header"><div class="card-title">Cadastro</div></div><div class="soc-corpo">
       <div class="form-group"><label class="form-label" for="cd-titulo">Título</label><input class="form-control" id="cd-titulo" maxlength="200" value="${esc(c.titulo)}"></div>
       <div class="form-group"><label class="form-label" for="cd-fin">Para que serve</label><textarea class="form-control" id="cd-fin" rows="3" maxlength="2000">${esc(c.finalidade)}</textarea></div>
       <div class="grid-2"><div class="form-group"><label class="form-label" for="cd-unid">O que é entrevistado</label>
         <select class="form-control" id="cd-unid">${Object.entries(SocioPrevia.UNIDADE).map(([k, t]) => `<option value="${k}" ${k === c.unidade_analise ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="form-group"><label class="soc-papel" style="margin-top:28px"><input type="checkbox" id="cd-ativo" ${c.ativo ? 'checked' : ''}><span>Ativo (aparece no catálogo)</span></label></div></div>
-      <div class="form-hint" style="margin-bottom:12px">O código (${esc(c.codigo)}) não muda: ele está no código de cada ficha.</div>
+        <div class="form-group"><label class="soc-papel soc-mt28"><input type="checkbox" id="cd-ativo" ${c.ativo ? 'checked' : ''}><span>Ativo (aparece no catálogo)</span></label></div></div>
+      <div class="form-hint soc-mb12">O código (${esc(c.codigo)}) não muda: ele está no código de cada ficha.</div>
       <button class="btn btn-primary" type="button" id="cd-salvar" onclick="salvarCadastro()">Salvar</button></div></div>
     ${_admin ? `<div class="card"><div class="card-header"><div class="card-title">Trocar o departamento dono</div></div><div class="soc-corpo">
       <p class="soc-intro">Só o administrador. Os papéis do departamento atual deixam de valer, e quem é do novo departamento passa a ver o questionário e as fichas.</p>

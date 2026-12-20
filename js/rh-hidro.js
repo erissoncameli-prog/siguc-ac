@@ -98,7 +98,7 @@ function rhHidrogramaHTML(medicoes, opts) {
   const o = Object.assign({ width: 720, height: 260 }, opts || {})
   const dados = (medicoes || []).filter(m => m && m.data_hora)
   if (!dados.length) {
-    return '<p style="text-align:center;color:#9CA3AF;font-size:13px;padding:32px 0">Sem leituras no período selecionado</p>'
+    return '<p style="text-align:center;color:var(--cinza-400,#9CA3AF);font-size:13px;padding:32px 0">Sem leituras no período selecionado</p>'
   }
 
   const PAD_L = 46, PAD_R = 46, PAD_T = 14, PAD_B = 26
@@ -128,7 +128,7 @@ function rhHidrogramaHTML(medicoes, opts) {
   const barras = dados.filter(m => m.chuva_mm != null && Number(m.chuva_mm) > 0).map(m => {
     const cx = x(m.data_hora), alt = yChuva(Number(m.chuva_mm)) - PAD_T
     return `<rect x="${(cx - larguraBarra / 2).toFixed(1)}" y="${PAD_T}" width="${larguraBarra.toFixed(1)}" height="${Math.max(1, alt).toFixed(1)}"
-      fill="#2563A8" fill-opacity=".68" rx="1"><title>${_rhEsc(rhChuva(m.chuva_mm))}</title></rect>`
+      class="rhh-chuva" fill="#2563A8" fill-opacity=".68" rx="1"><title>${_rhEsc(rhChuva(m.chuva_mm))}</title></rect>`
   }).join('')
 
   // Pontos de leitura, um por passo de tempo. Servem a duas coisas que
@@ -149,7 +149,7 @@ function rhHidrogramaHTML(medicoes, opts) {
     if (m.chuva_mm != null) partes.push(`chuva ${rhChuva(m.chuva_mm)}`)
     if (m.vazao_m3s != null) partes.push(`vazão ${rhVazao(m.vazao_m3s)}`)
     return `<circle data-gt-ponto cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4"
-      fill="#1F4E2C" fill-opacity="${nivel == null ? 0 : .01}"><title>${_rhEsc(quando)} — ${_rhEsc(partes.join(' · '))}</title></circle>`
+      class="rhh-ponto" fill="#1F4E2C" fill-opacity="${nivel == null ? 0 : .01}"><title>${_rhEsc(quando)} — ${_rhEsc(partes.join(' · '))}</title></circle>`
   }).join('')
 
   // Linhas de cota — pontilhadas, rotuladas à direita.
@@ -170,26 +170,26 @@ function rhHidrogramaHTML(medicoes, opts) {
   })
   if (atual.length > 1) segmentos.push(atual)
   const linhaNivel = segmentos.map(seg =>
-    `<polyline points="${seg.join(' ')}" fill="none" stroke="#1F4E2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+    `<polyline class="rhh-nivel" points="${seg.join(' ')}" fill="none" stroke="#1F4E2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
 
   // Eixos: nível à esquerda, chuva à direita.
   const ticksNivel = [nMin, (nMin + nMax) / 2, nMax].map(v => `
-    <line x1="${PAD_L}" y1="${yNivel(v).toFixed(1)}" x2="${w - PAD_R}" y2="${yNivel(v).toFixed(1)}" stroke="#E5E7EB" stroke-width="1"/>
-    <text x="${PAD_L - 6}" y="${(yNivel(v) + 3).toFixed(1)}" font-size="9" fill="#9CA3AF" text-anchor="end">${_rhNum(v, 0)}</text>`).join('')
-  const ticksChuva = `<text x="${w - PAD_R + 4}" y="${PAD_T + 8}" font-size="9" fill="#2563A8">${_rhNum(chuvaMax, 1)} mm</text>`
+    <line x1="${PAD_L}" y1="${yNivel(v).toFixed(1)}" x2="${w - PAD_R}" y2="${yNivel(v).toFixed(1)}" class="rhh-grade" stroke="#E5E7EB" stroke-width="1"/>
+    <text x="${PAD_L - 6}" y="${(yNivel(v) + 3).toFixed(1)}" font-size="9" class="rhh-eixo" fill="#9CA3AF" text-anchor="end">${_rhNum(v, 0)}</text>`).join('')
+  const ticksChuva = `<text x="${w - PAD_R + 4}" y="${PAD_T + 8}" font-size="9" class="rhh-chuva-txt" fill="#2563A8">${_rhNum(chuvaMax, 1)} mm</text>`
 
   const fmtData = ts => {
     const d = new Date(ts)
     return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
   }
   const rotulosX = [dados[0], dados[Math.floor(dados.length / 2)], dados[dados.length - 1]]
-    .map((m, i, arr) => `<text x="${x(m.data_hora).toFixed(1)}" y="${h - 8}" font-size="9" fill="#9CA3AF"
+    .map((m, i, arr) => `<text x="${x(m.data_hora).toFixed(1)}" y="${h - 8}" font-size="9" class="rhh-eixo" fill="#9CA3AF"
       text-anchor="${i === 0 ? 'start' : i === arr.length - 1 ? 'end' : 'middle'}">${fmtData(m.data_hora)}</text>`).join('')
 
   const svgHidro = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img"
          aria-label="Hidrograma: nível do rio em centímetros e chuva em milímetros ao longo do período">
       ${ticksNivel}${barras}${linhasCota}${linhaNivel}${pontosLeitura}${rotulosX}${ticksChuva}
-      <text x="${PAD_L - 6}" y="${PAD_T + faixaChuva + 12}" font-size="8.5" fill="#9CA3AF" text-anchor="end">cm</text>
+      <text x="${PAD_L - 6}" y="${PAD_T + faixaChuva + 12}" font-size="8.5" class="rhh-eixo" fill="#9CA3AF" text-anchor="end">cm</text>
     </svg>`
 
   // Degrada em silêncio se js/grafico-teclado.js não estiver carregado.
@@ -199,9 +199,9 @@ function rhHidrogramaHTML(medicoes, opts) {
 
   return `
     ${corpoHidro}
-    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:2px;font-size:10.5px;color:#6B7280">
-      <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:2px;background:#1F4E2C;display:inline-block"></span>Nível do rio (cm)</span>
-      <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:9px;height:9px;background:#2563A8;opacity:.68;display:inline-block;border-radius:1px"></span>Chuva (mm)</span>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:2px;font-size:10.5px;color:var(--cinza-500,#6B7280)">
+      <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:2px;background:var(--rhh-nivel,#1F4E2C);display:inline-block"></span>Nível do rio (cm)</span>
+      <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:9px;height:9px;background:var(--rhh-chuva,#2563A8);opacity:.68;display:inline-block;border-radius:1px"></span>Chuva (mm)</span>
       ${['atencao', 'alerta', 'inundacao'].filter(k => cotas[k] != null).map(k =>
         `<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;border-top:2px dashed ${RH_COTA_COR[k]};display:inline-block"></span>Cota de ${RH_COTA_LABEL[k].toLowerCase()}</span>`).join('')}
     </div>`

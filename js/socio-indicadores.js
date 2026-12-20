@@ -95,7 +95,7 @@ async function indicadoresHTML() {
   const kpis = `<div class="soc-kpis">${kpi(d.n_fichas, 'fichas validadas', 'entram nos números')}
     ${kpi(d.n_recusas, 'recusaram a entrevista')}${kpi(d.n_aguardando, 'aguardando validação', 'ainda fora dos números')}</div>`
   const muns = (d.por_municipio || []).length && !_indFiltro.cd_mun
-    ? `<div class="card" style="margin-bottom:16px"><div class="card-header"><div class="card-title">Fichas por município</div></div>
+    ? `<div class="card soc-mb16"><div class="card-header"><div class="card-title">Fichas por município</div></div>
         <div class="soc-corpo">${_indGrafico('Fichas por município', d.por_municipio.map(m => ({ r: m.nome, n: m.n })), d.n_fichas)}
         <p class="soc-sub">Município com menos de ${d.minimo} fichas entra em "Outros municípios" (e some se mesmo assim não chegar a ${d.minimo}).</p></div></div>` : ''
   let corpo
@@ -119,11 +119,11 @@ async function indicadoresHTML() {
     }
   }
   const podeExp = c.pode_ler_fichas || c.pode_gerir
-  const exp = podeExp ? `<div class="card" style="margin-top:16px"><div class="card-header"><div class="card-title">Exportar fichas validadas</div></div>
-      <div class="soc-corpo"><p class="soc-intro" style="margin:0 0 12px">Planilha com uma linha por ficha validada${_indFiltro.campanha ? ' da campanha escolhida acima' : ''}.
+  const exp = podeExp ? `<div class="card soc-mt16"><div class="card-header"><div class="card-title">Exportar fichas validadas</div></div>
+      <div class="soc-corpo"><p class="soc-intro soc-mb12 soc-mt0">Planilha com uma linha por ficha validada${_indFiltro.campanha ? ' da campanha escolhida acima' : ''}.
         ${c.pode_gerir ? 'Sem identificação por padrão; marque abaixo só se precisar do nome e da localização.' : 'Sai sem identificação e sem as respostas em texto livre, que podem trazer nomes.'}
         Toda exportação fica registrada com o seu nome e a data.</p>
-      <div class="soc-acoes" style="justify-content:flex-start">
+      <div class="soc-acoes soc-acoes-esq">
         ${c.pode_gerir ? '<label class="soc-papel"><input type="checkbox" id="in-ident"><span>Incluir identificação (nome do entrevistado e localização)</span></label>' : ''}
         <button class="btn btn-primary" type="button" id="in-exportar" onclick="indExportar()">${bico('download')} Exportar planilha</button></div></div></div>` : ''
   return `<p class="soc-intro">Números das fichas <strong>validadas</strong>, sem treino. Abaixo de ${d.minimo || 5} fichas no recorte,

@@ -2,9 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Plataformas de Coleta</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/agua-painel.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/rh.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -23,44 +27,8 @@
 <script src="../js/agua-relatorio-pdf.js"></script>
 <script src="../js/rh-hidro.js"></script>
 <script src="../js/rh-relatorio-pdf.js"></script>
-<style>
-/* Só o que é DESTA tela — cards, mapa e pílulas vêm de
-   css/agua-painel.css; hidrograma e cores de cota, de js/rh-hidro.js. */
-.rhe-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; margin-bottom:16px }
-.rhe-kpi { background:var(--branco); border:1px solid var(--borda); border-radius:var(--adash-raio); padding:16px 18px; box-shadow:var(--sombra) }
-.rhe-kpi-val { font-size:28px; font-weight:700; line-height:1.05; font-variant-numeric:tabular-nums; color:var(--cinza-900) }
-.rhe-kpi-lab { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--cinza-500); margin-top:3px }
-.rhe-kpi-sub { font-size:11.5px; color:var(--cinza-500); margin-top:6px }
-
-.rhe-tab { width:100%; border-collapse:collapse; font-size:13px }
-.rhe-tab th { text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--cinza-500); font-weight:700; padding:0 10px 8px 0; white-space:nowrap }
-.rhe-tab td { padding:9px 10px 9px 0; border-top:1px solid var(--borda); vertical-align:middle }
-.rhe-tab td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
-.rhe-tab tbody tr { cursor:pointer }
-.rhe-tab tbody tr:hover { background:var(--cinza-50) }
-.rhe-nome { font-weight:600; color:var(--cinza-900) }
-.rhe-sub { font-size:11px; color:var(--cinza-500) }
-
-.rhe-cota {
-  display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
-  padding:2px 9px; border-radius:999px; border:1px solid currentColor; white-space:nowrap;
-}
-.rhe-cota-dot { width:8px; height:8px; border-radius:50%; background:currentColor; flex:none }
-.rhe-sobe { color:var(--erro); font-weight:700 }
-.rhe-desce { color:var(--sucesso); font-weight:700 }
-
-.rhe-vazio { text-align:center; color:var(--cinza-500); padding:36px 16px; font-size:13px }
-.rhe-form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px }
-.rhe-form-grid label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--cinza-600); font-weight:600 }
-.rhe-form-grid input, .rhe-form-grid select, .rhe-form-grid textarea {
-  border:1px solid var(--borda-forte); border-radius:9px; padding:8px 10px; font:inherit; font-size:13px; font-weight:400;
-}
-.rhe-form-full { grid-column:1/-1 }
-.rhe-hint { font-size:11.5px; color:var(--cinza-500); line-height:1.5 }
-.rhe-mapa-legenda-chip { display:inline-flex; align-items:center; gap:4px; font-size:10px; color:var(--cinza-700) }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 ;(async function () {
@@ -69,7 +37,7 @@
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'bacias' })
   if (!nivel || nivel === 'sem_acesso') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Você não tem acesso ao módulo Bacias Hidrográficas.</div>'
+    document.body.innerHTML = '<div class="rh-sem-acesso">Você não tem acesso ao módulo Bacias Hidrográficas.</div>'
     return
   }
   const podeEditar = nivel === 'editar'
@@ -111,12 +79,11 @@
         <div class="adash-mapa-wrap"><div id="rhe-mapa"></div></div>
       </div>
 
-      <div class="adash-card" style="margin-bottom:16px">
+      <div class="adash-card rh-mb16">
         <div class="adash-card-topo">
           <div><p class="adash-card-tit">Relatório diário por rio</p>
             <p class="adash-card-tit-sub">Variação de nível e chuva acumulada no dia escolhido</p></div>
-          <input type="date" id="rhe-data" value="${hoje}" max="${hoje}"
-                 style="border:1px solid var(--borda-forte);border-radius:9px;padding:7px 10px;font:inherit;font-size:13px">
+          <input type="date" id="rhe-data" value="${hoje}" max="${hoje}" class="rh-campo rh-campo-data" aria-label="Dia do relatório">
         </div>
         <div id="rhe-diario"><div class="rhe-vazio">Carregando...</div></div>
       </div>
@@ -126,10 +93,10 @@
           <div><p class="adash-card-tit">Estações cadastradas</p>
             <p class="adash-card-tit-sub">Toque numa linha para ver a série de nível e chuva</p></div>
         </div>
-        <div style="overflow-x:auto"><div id="rhe-lista"><div class="rhe-vazio">Carregando...</div></div></div>
+        <div class="rh-rola-x"><div id="rhe-lista"><div class="rhe-vazio">Carregando...</div></div></div>
       </div>
     </div>
-    <div class="modal-overlay" id="rhe-modal"><div class="modal" id="rhe-modal-inner" style="max-width:820px"></div></div>`
+    <div class="modal-overlay" id="rhe-modal"><div class="modal rh-modal-larga" id="rhe-modal-inner"></div></div>`
 
   bIconsAplicar(document.getElementById('app'))
 
@@ -163,13 +130,13 @@
       `<span class="rhe-mapa-legenda-chip"><span class="adash-mapa-legenda-dot" style="background:${RH_COTA_COR[s]}"></span>${RH_COTA_LABEL[s]}</span>`).join('')
     return `<div class="adash-mapa-legenda-tit">Situação da cota</div>
       <div class="adash-mapa-legenda-linha">${chips}</div>
-      <div class="adash-mapa-legenda-linha" style="margin-top:4px">
+      <div class="adash-mapa-legenda-linha rh-mt4">
         <span class="rhe-mapa-legenda-chip"><span class="adash-mapa-legenda-dot" style="background:${RH_SEM_COTA_COR}"></span>Sem cota cadastrada</span>
       </div>
-      <div class="adash-mapa-legenda-linha" style="margin-top:4px">
+      <div class="adash-mapa-legenda-linha rh-mt4">
         <span class="rhe-mapa-legenda-chip">Contorno tracejado = sem leitura recente</span>
       </div>
-      <div class="adash-mapa-legenda-tit" style="margin-top:6px">Camadas de referência</div>
+      <div class="adash-mapa-legenda-tit rh-mt6">Camadas de referência</div>
       <div class="adash-mapa-legenda-linha">
         <span class="rhe-mapa-legenda-chip"><span class="adash-mapa-legenda-linha-cor" style="background:#FACC15"></span>Limite / municípios</span>
         <span class="rhe-mapa-legenda-chip"><span class="adash-mapa-legenda-linha-cor" style="background:#2563eb"></span>Rios (IBGE)</span>
@@ -236,7 +203,7 @@
         <div class="rhe-kpi-sub">${r.semLeitura ? formatNum(r.semLeitura) + ' sem nenhuma leitura' : 'Todas já receberam leitura'}</div>
       </div>
       <div class="rhe-kpi">
-        <div class="rhe-kpi-val" style="color:${r.emCota ? rhCotaCor(r.pior) : 'var(--cinza-900)'}">${formatNum(r.emCota)}</div>
+        <div class="rhe-kpi-val"${r.emCota ? ` style="color:${rhCotaCor(r.pior)}"` : ''}>${formatNum(r.emCota)}</div>
         <div class="rhe-kpi-lab">Acima de alguma cota</div>
         <div class="rhe-kpi-sub">${r.pior ? 'Pior situação: ' + esc(rhCotaLabel(r.pior)) : 'Nenhuma estação em cota'}</div>
       </div>
@@ -268,14 +235,14 @@
         <td class="num">${esc(rhChuva(e.chuva_7d))}</td>
         <td>${chipCota(e.situacao_cota)}</td>
         <td class="num"><span class="rhe-sub">${e.ultima_leitura ? esc(formatData(e.ultima_leitura)) : 'sem leitura'}</span></td>
-        ${podeEditar ? `<td><button class="btn btn-secondary" style="padding:4px 10px;font-size:12px" onclick="event.stopPropagation();abrirEstacao('${e.id}')">Editar</button></td>` : ''}
+        ${podeEditar ? `<td><button class="btn btn-secondary rh-btn-linha" onclick="event.stopPropagation();abrirEstacao('${e.id}')">Editar</button></td>` : ''}
       </tr>`
     }).join('')
     alvo.innerHTML = `<table class="rhe-tab">
       <thead><tr>
-        <th>Estação</th><th>Tipo</th><th style="text-align:right">Nível</th>
-        <th style="text-align:right">24h</th><th style="text-align:right">Chuva 24h</th>
-        <th style="text-align:right">Chuva 7d</th><th>Cota</th><th style="text-align:right">Última leitura</th>
+        <th>Estação</th><th>Tipo</th><th class="rh-dir">Nível</th>
+        <th class="rh-dir">24h</th><th class="rh-dir">Chuva 24h</th>
+        <th class="rh-dir">Chuva 7d</th><th>Cota</th><th class="rh-dir">Última leitura</th>
         ${podeEditar ? '<th></th>' : ''}
       </tr></thead><tbody>${linhas}</tbody></table>`
   }
@@ -296,11 +263,11 @@
         <td class="num">${esc(rhChuva(l.chuva_max_mm))}</td>
         <td>${Number(l.estacoes_em_cota) > 0 ? chipCota(l.pior_situacao) + ` <span class="rhe-sub">(${formatNum(l.estacoes_em_cota)})</span>` : '<span class="rhe-sub">—</span>'}</td>
       </tr>`).join('')
-    alvo.innerHTML = `<div style="overflow-x:auto"><table class="rhe-tab">
+    alvo.innerHTML = `<div class="rh-rola-x"><table class="rhe-tab">
       <thead><tr>
-        <th>Rio</th><th style="text-align:right">Nível médio</th><th style="text-align:right">Nível máx.</th>
-        <th style="text-align:right">Variação no dia</th><th style="text-align:right">Chuva total</th>
-        <th style="text-align:right">Chuva máx.</th><th>Estações em cota</th>
+        <th>Rio</th><th class="rh-dir">Nível médio</th><th class="rh-dir">Nível máx.</th>
+        <th class="rh-dir">Variação no dia</th><th class="rh-dir">Chuva total</th>
+        <th class="rh-dir">Chuva máx.</th><th>Estações em cota</th>
       </tr></thead><tbody>${linhas}</tbody></table></div>`
   }
 
@@ -311,7 +278,7 @@
     abrir(`<div class="modal-header">
         <div><div class="modal-title">${esc(e.nome)}</div>
           <p class="rhe-sub">${esc([e.codigo_ana, e.rio, e.municipio].filter(Boolean).join(' · '))}</p></div>
-        <button class="modal-close" onclick="fecharModalRh()">×</button>
+        <button class="modal-close" onclick="fecharModalRh()" aria-label="Fechar">${bico('x')}</button>
       </div>
       <div class="modal-body"><div class="rhe-vazio">Carregando leituras...</div></div>`)
 
@@ -324,7 +291,7 @@
       medicoes = data || []
     } catch (err) {
       abrir(`<div class="modal-header"><div class="modal-title">${esc(e.nome)}</div>
-          <button class="modal-close" onclick="fecharModalRh()">×</button></div>
+          <button class="modal-close" onclick="fecharModalRh()" aria-label="Fechar">${bico('x')}</button></div>
         <div class="modal-body"><p class="rhe-hint">Não foi possível carregar as leituras: ${esc(err.message)}</p></div>`)
       return
     }
@@ -334,17 +301,17 @@
     abrir(`<div class="modal-header">
         <div><div class="modal-title">${esc(e.nome)}</div>
           <p class="rhe-sub">${esc([e.codigo_ana, e.rio, e.municipio].filter(Boolean).join(' · '))} · últimos 30 dias</p></div>
-        <button class="modal-close" onclick="fecharModalRh()">×</button>
+        <button class="modal-close" onclick="fecharModalRh()" aria-label="Fechar">${bico('x')}</button>
       </div>
       <div class="modal-body">
-        <div style="display:flex;flex-wrap:wrap;gap:18px;margin-bottom:12px">
-          <div><div class="rhe-kpi-val" style="font-size:22px">${esc(rhNivel(e.nivel_atual_cm))}</div><div class="rhe-kpi-lab">Nível atual</div></div>
-          <div><div class="rhe-kpi-val" style="font-size:22px">${esc(rhVariacao(e.variacao_24h_cm))}</div><div class="rhe-kpi-lab">Variação 24h</div></div>
-          <div><div class="rhe-kpi-val" style="font-size:22px">${esc(rhChuva(e.chuva_24h))}</div><div class="rhe-kpi-lab">Chuva 24h</div></div>
-          <div style="align-self:center">${chipCota(e.situacao_cota)}</div>
+        <div class="rhe-serie-nums">
+          <div><div class="rhe-kpi-val medio">${esc(rhNivel(e.nivel_atual_cm))}</div><div class="rhe-kpi-lab">Nível atual</div></div>
+          <div><div class="rhe-kpi-val medio">${esc(rhVariacao(e.variacao_24h_cm))}</div><div class="rhe-kpi-lab">Variação 24h</div></div>
+          <div><div class="rhe-kpi-val medio">${esc(rhChuva(e.chuva_24h))}</div><div class="rhe-kpi-lab">Chuva 24h</div></div>
+          <div class="rh-centro">${chipCota(e.situacao_cota)}</div>
         </div>
         ${rhHidrogramaHTML(medicoes, { cotas, width: 740, height: 268 })}
-        <p class="rhe-hint" style="margin-top:10px">${medicoes.length} leitura(s) no período.
+        <p class="rhe-hint rh-mt10">${medicoes.length} leitura(s) no período.
           ${e.cota_alerta_cm == null && e.cota_atencao_cm == null && e.cota_inundacao_cm == null
             ? 'Esta estação não tem cota cadastrada — sem elas o sistema não classifica a situação.' : ''}</p>
       </div>
@@ -368,7 +335,7 @@
     const opt = (v, atual, label) => `<option value="${v}"${v === atual ? ' selected' : ''}>${label}</option>`
     abrir(`<div class="modal-header">
         <div class="modal-title">${id ? 'Editar estação' : 'Nova estação'}</div>
-        <button class="modal-close" onclick="fecharModalRh()">×</button>
+        <button class="modal-close" onclick="fecharModalRh()" aria-label="Fechar">${bico('x')}</button>
       </div>
       <div class="modal-body">
         <div class="rhe-form-grid">
@@ -390,7 +357,7 @@
           <label class="rhe-form-full">Link da fonte<input id="f-link" value="${esc(e.link_fonte || '')}" placeholder="Página da estação no HidroWeb, por exemplo"></label>
           <label class="rhe-form-full">Observações<textarea id="f-obs" rows="2">${esc(e.observacoes || '')}</textarea></label>
         </div>
-        <p class="rhe-hint" style="margin-top:10px">As cotas são valores de referência da operadora — deixe em branco
+        <p class="rhe-hint rh-mt10">As cotas são valores de referência da operadora — deixe em branco
           se a estação não tiver cota definida. Sem cota, o sistema não classifica a situação (e nunca supõe "normal").</p>
       </div>
       <div class="modal-footer">
@@ -404,9 +371,9 @@
 
   window.salvarEstacao = async function (id) {
     const nome = val('f-nome')
-    if (!nome) { toast('Informe o nome da estação.', 'erro'); return }
+    if (!nome) { toast('Informe o nome da estação.', 'error'); return }
     const lat = num('f-lat'), lng = num('f-lng')
-    if ((lat == null) !== (lng == null)) { toast('Informe latitude E longitude, ou nenhuma das duas.', 'erro'); return }
+    if ((lat == null) !== (lng == null)) { toast('Informe latitude E longitude, ou nenhuma das duas.', 'error'); return }
 
     const linha = {
       nome,
@@ -434,11 +401,11 @@
         : db.from('rh_estacoes').insert({ ...linha, criado_por: usuario.id })
       const { error } = await q
       if (error) throw error
-      toast(id ? 'Estação atualizada.' : 'Estação cadastrada.', 'sucesso')
+      toast(id ? 'Estação atualizada.' : 'Estação cadastrada.', 'success')
       fechar()
       await carregar()
     } catch (err) {
-      toast('Não foi possível salvar: ' + err.message, 'erro')
+      toast('Não foi possível salvar: ' + err.message, 'error')
     }
   }
 
@@ -447,14 +414,14 @@
     const opcoes = _estacoes.map(e => `<option value="${e.id}">${esc(e.nome)}${e.codigo_ana ? ' (' + esc(e.codigo_ana) + ')' : ''}</option>`).join('')
     abrir(`<div class="modal-header">
         <div class="modal-title">Importar leituras</div>
-        <button class="modal-close" onclick="fecharModalRh()">×</button>
+        <button class="modal-close" onclick="fecharModalRh()" aria-label="Fechar">${bico('x')}</button>
       </div>
       <div class="modal-body">
         <p class="rhe-hint">Arquivo CSV com uma linha por leitura. O cabeçalho pode vir do HidroWeb ou da
           planilha do estado — são aceitas as grafias mais comuns:
           <strong>data_hora</strong> (ou data), <strong>nivel_cm</strong> (ou cota), <strong>chuva_mm</strong>
           (ou precipitação), <strong>vazao_m3s</strong>. Datas em dd/mm/aaaa ou ISO.</p>
-        <div class="rhe-form-grid" style="margin-top:12px">
+        <div class="rhe-form-grid rh-mt12">
           <label class="rhe-form-full">Estação<select id="f-imp-estacao">${opcoes}</select></label>
           <label class="rhe-form-full">Arquivo<input type="file" id="f-imp-arquivo" accept=".csv,text/csv"></label>
           <label>Origem<select id="f-imp-origem">
@@ -464,7 +431,7 @@
             <option value="manual">Digitada</option>
           </select></label>
         </div>
-        <div id="rhe-imp-msg" class="rhe-hint" style="margin-top:10px"></div>
+        <div id="rhe-imp-msg" class="rhe-hint rh-mt10"></div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="fecharModalRh()">Cancelar</button>
@@ -497,7 +464,7 @@
       const { data, error } = await db.rpc('rh_registrar_medicoes', { p_medicoes: payload })
       if (error) throw error
       msg.innerHTML = `<strong>${data} leitura(s) gravada(s).</strong> ${esc(erros.join(' '))}`
-      toast(`${data} leitura(s) importada(s).`, 'sucesso')
+      toast(`${data} leitura(s) importada(s).`, 'success')
       await carregar()
     } catch (err) {
       msg.innerHTML = `<strong>Falhou:</strong> ${esc(err.message)}`
@@ -525,7 +492,7 @@
       const pdf = await rhRelMontarPdfDiario(_diario, dataTxt(), cab, protocolo, _estacoes)
       aguaRelBaixarPdf(pdf, `relatorio-hidro-${dataSel()}.pdf`)
     } catch (err) {
-      toast('Não foi possível gerar o PDF: ' + err.message, 'erro')
+      toast('Não foi possível gerar o PDF: ' + err.message, 'error')
     } finally {
       btn.disabled = false
     }

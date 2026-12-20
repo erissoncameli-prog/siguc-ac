@@ -113,7 +113,7 @@ function _fichaModal() {
   <div class="modal-overlay" id="modal-ficha" role="dialog" aria-modal="true" aria-labelledby="fd-titulo">
     <div class="modal soc-ficha-modal">
       <div class="modal-header"><div class="modal-title" id="fd-titulo">Ficha</div>
-        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('ficha')">×</button></div>
+        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('ficha')">${bico('x')}</button></div>
       <div class="modal-body" id="fd-corpo"></div>
       <div class="modal-footer" id="fd-acoes"></div>
     </div>

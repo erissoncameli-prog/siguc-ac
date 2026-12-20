@@ -180,3 +180,20 @@ test('dentro da mesa a fonte é DM Sans (nunca Fraunces), inclusive no número d
   expect(f.display).not.toMatch(/Fraunces/)
   expect(f.tabular).toBe('tabular-nums')
 })
+
+test('ilha clara: .mesa-claro e mapa Leaflet ficam claros no tema escuro (mapa e papel não escurecem)', async ({ page }) => {
+  await abrir(page, 'escuro')
+  const r = await page.evaluate(() => {
+    const main = document.querySelector('.main-content')
+    const ilha = document.createElement('div'); ilha.className = 'mesa-claro'
+    const mapa = document.createElement('div'); mapa.className = 'leaflet-container'
+    const solto = document.createElement('div')
+    main.append(ilha, mapa, solto)
+    const v = (el, n) => getComputedStyle(el).getPropertyValue(n).trim()
+    return { ilha: v(ilha, '--branco'), mapa: v(mapa, '--sup'), solto: v(solto, '--sup'), txt: v(ilha, '--cinza-900') }
+  })
+  expect(r.ilha.toUpperCase()).toBe('#FFFFFF')
+  expect(r.mapa.toUpperCase()).toBe('#FFFFFF')
+  expect(r.txt.toUpperCase()).toBe('#0E1A13')
+  expect(r.solto.toUpperCase()).toBe('#131C17')   // fora da ilha segue escuro
+})

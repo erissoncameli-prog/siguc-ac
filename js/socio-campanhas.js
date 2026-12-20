@@ -40,10 +40,10 @@ async function campanhasHTML() {
   const [lista] = await Promise.all([rpc('socio_campanhas_resumo', { p_instrumento: _sel }), socTerritorio(), carregarVersoes()])
   _camps = lista || []
   const publicadas = _versoes.filter(v => v.status === 'publicado')
-  const topo = g ? `<div class="filter-bar" style="justify-content:flex-end">
+  const topo = g ? `<div class="filter-bar soc-fb-dir">
       ${publicadas.length ? `<button class="btn btn-primary" type="button" onclick="campAbrir(null)">${bico('plus')} Nova campanha</button>`
         : '<span class="soc-sub">Publique uma versão do questionário antes de criar campanha.</span>'}</div>` : ''
-  const tabela = `<div class="card" style="margin-bottom:16px"><div class="table-wrap"><table class="soc-tab"><thead><tr>
+  const tabela = `<div class="card soc-mb16"><div class="table-wrap"><table class="soc-tab"><thead><tr>
       <th>Campanha</th><th>Período</th><th>Situação</th><th>Versão</th><th>Onde</th><th>Equipe</th><th>Fichas</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
     ${_camps.length ? _camps.map(k => {
       const [cls, txt] = SIT_CAMP[k.situacao] || ['badge-cinza', k.situacao]
@@ -75,9 +75,9 @@ function _campModal() {
   if (document.getElementById('modal-campanha')) return
   document.body.insertAdjacentHTML('beforeend', `
   <div class="modal-overlay" id="modal-campanha" role="dialog" aria-modal="true" aria-labelledby="cp-titulo">
-    <div class="modal" style="max-width:720px">
+    <div class="modal soc-modal-l">
       <div class="modal-header"><div class="modal-title" id="cp-titulo">Campanha</div>
-        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('campanha')">×</button></div>
+        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('campanha')">${bico('x')}</button></div>
       <div class="modal-body">
         <div class="form-group"><label class="form-label" for="cp-nome">Nome <span class="obrig">*</span></label>
           <input class="form-control" id="cp-nome" maxlength="150" placeholder="Ex.: Campanha 2026 — Alto Juruá"></div>
@@ -88,13 +88,13 @@ function _campModal() {
         <div class="form-group"><label class="form-label" for="cp-versao">Versão do questionário <span class="obrig">*</span></label>
           <select class="form-control" id="cp-versao"></select>
           <div class="form-hint" id="cp-versao-dica">Só versões publicadas. Com fichas já enviadas, a versão e o início não mudam.</div></div>
-        <fieldset class="form-group" style="border:none;padding:0;margin:0 0 12px"><legend class="form-label">O que o entrevistador informa</legend>
+        <fieldset class="form-group soc-fieldset"><legend class="form-label">O que o entrevistador informa</legend>
           <label class="soc-papel"><input type="checkbox" id="cp-ex-mun"><span>Município é obrigatório</span></label>
           <label class="soc-papel"><input type="checkbox" id="cp-ex-uc"><span>Unidade de conservação é obrigatória</span></label></fieldset>
-        <fieldset class="form-group" style="border:none;padding:0;margin:0 0 12px"><legend class="form-label">Municípios da campanha</legend>
+        <fieldset class="form-group soc-fieldset"><legend class="form-label">Municípios da campanha</legend>
           <div class="form-hint">Nenhum marcado = qualquer município do Acre.</div>
           <div class="soc-checks" id="cp-muns"></div></fieldset>
-        <fieldset class="form-group" style="border:none;padding:0;margin:0"><legend class="form-label">Unidades de conservação</legend>
+        <fieldset class="form-group soc-fieldset soc-m0"><legend class="form-label">Unidades de conservação</legend>
           <div class="form-hint">Nenhuma marcada = qualquer UC (ou nenhuma, se não for obrigatória).</div>
           <div class="soc-checks soc-checks-alto" id="cp-ucs"></div></fieldset>
       </div>
@@ -178,9 +178,9 @@ function _equipeModal() {
   if (document.getElementById('modal-equipe-camp')) return
   document.body.insertAdjacentHTML('beforeend', `
   <div class="modal-overlay" id="modal-equipe-camp" role="dialog" aria-modal="true" aria-labelledby="eq-titulo">
-    <div class="modal" style="max-width:640px">
+    <div class="modal soc-modal-ml">
       <div class="modal-header"><div class="modal-title" id="eq-titulo">Equipe da campanha</div>
-        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('equipe-camp')">×</button></div>
+        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('equipe-camp')">${bico('x')}</button></div>
       <div class="modal-body" id="eq-corpo"></div>
       <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="socFechar('equipe-camp')">Fechar</button></div>
     </div>
@@ -235,7 +235,7 @@ function comunidadesHTML() {
   const coms = t.comunidades.slice().sort((a, b) => nomeMun(a.cd_mun).localeCompare(nomeMun(b.cd_mun)) || a.nome.localeCompare(b.nome))
   return `<div class="card"><div class="card-header"><div class="card-title">Comunidades</div>
       <button class="btn btn-secondary btn-sm" type="button" onclick="comAbrir(null)">${bico('plus')} Nova comunidade</button></div>
-    <div class="soc-corpo"><p class="soc-intro" style="margin:0 0 12px">Cadastro comum a todos os questionários da SEMA. O entrevistador escolhe da lista;
+    <div class="soc-corpo"><p class="soc-intro soc-mb12 soc-mt0">Cadastro comum a todos os questionários da SEMA. O entrevistador escolhe da lista;
       se a comunidade não estiver nela, ele digita o nome e você liga a ficha à comunidade certa na aba Fichas.</p>
     <div class="table-wrap"><table class="soc-tab"><thead><tr><th>Comunidade</th><th>Município</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
     ${coms.length ? coms.map(c => `<tr><td>${esc(c.nome)}</td><td>${esc(nomeMun(c.cd_mun))}</td>
@@ -247,9 +247,9 @@ function _comModal() {
   if (document.getElementById('modal-comunidade')) return
   document.body.insertAdjacentHTML('beforeend', `
   <div class="modal-overlay" id="modal-comunidade" role="dialog" aria-modal="true" aria-labelledby="cm-titulo">
-    <div class="modal" style="max-width:520px">
+    <div class="modal soc-modal-s">
       <div class="modal-header"><div class="modal-title" id="cm-titulo">Comunidade</div>
-        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('comunidade')">×</button></div>
+        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('comunidade')">${bico('x')}</button></div>
       <div class="modal-body">
         <div class="form-group"><label class="form-label" for="cm-nome">Nome <span class="obrig">*</span></label><input class="form-control" id="cm-nome" maxlength="150"></div>
         <div class="form-group"><label class="form-label" for="cm-mun">Município <span class="obrig">*</span></label><select class="form-control" id="cm-mun"></select></div>
