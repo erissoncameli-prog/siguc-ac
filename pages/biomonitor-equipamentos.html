@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Biomonitor — Equipamentos</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/biomonitor-mesa-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/bio-mesa.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="../css/biomonitor.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -20,7 +23,7 @@ window.fotoAttr = window.fotoAttr || function () { return '' }
 window.assinarFotos = window.assinarFotos || function () {}
 </script>
 </head>
-<body class="bio-mesa-theme">
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal: cadastro/edição de equipamento -->
@@ -107,7 +110,7 @@ window.assinarFotos = window.assinarFotos || function () {}
       <button class="modal-close" onclick="fecharModal('validar')">×</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:#6B7280;margin:0 0 12px">
+      <p style="font-size:13px;color:var(--cinza-500);margin:0 0 12px">
         Ao validar, você passa a ser o responsável por acompanhar o prazo desta cautela — os avisos de vencimento chegam para você.
       </p>
       <div class="form-group"><label class="form-label">Data prevista de devolução</label>
@@ -185,17 +188,17 @@ async function carregarGrupos() {
 function htmlPagina() {
   return `<div class="fade-in">
     <div class="kpi-grid">
-      <div class="card" style="padding:14px"><div style="font-size:12px;color:#6B7280">Total de equipamentos</div><div style="font-size:22px;font-weight:700" id="k-total">0</div></div>
-      <div class="card" style="padding:14px"><div style="font-size:12px;color:#6B7280">Disponíveis</div><div style="font-size:22px;font-weight:700" id="k-disp">0</div></div>
-      <div class="card" style="padding:14px"><div style="font-size:12px;color:#6B7280">Em cautela</div><div style="font-size:22px;font-weight:700" id="k-cautela">0</div></div>
-      <div class="card" style="padding:14px"><div style="font-size:12px;color:#6B7280">Manutenção/baixado</div><div style="font-size:22px;font-weight:700" id="k-outros">0</div></div>
+      <div class="kpi-card neutro"><div class="kpi-label">Total de equipamentos</div><div class="kpi-valor" id="k-total">0</div></div>
+      <div class="kpi-card neutro"><div class="kpi-label">Disponíveis</div><div class="kpi-valor" id="k-disp">0</div></div>
+      <div class="kpi-card neutro"><div class="kpi-label">Em cautela</div><div class="kpi-valor" id="k-cautela">0</div></div>
+      <div class="kpi-card neutro"><div class="kpi-label">Manutenção/baixado</div><div class="kpi-valor" id="k-outros">0</div></div>
     </div>
 
-    <div class="card" style="margin-bottom:16px">
+    <div class="card card-body frm-bloco">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
         <div>
           <div style="font-weight:700;font-size:14px">Catálogo de equipamentos</div>
-          <div style="font-size:12px;color:#6B7280">Cadastro na mesa. A cautela (entrega ao monitor) é assinada no app de campo.</div>
+          <div style="font-size:12px;color:var(--cinza-500)">Cadastro na mesa. A cautela (entrega ao monitor) é assinada no app de campo.</div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="abrirModalEquip()">${bico('plus')} Novo equipamento</button>
       </div>
@@ -208,7 +211,7 @@ function htmlPagina() {
       </table></div>
     </div>
 
-    <div class="card" style="margin-bottom:16px">
+    <div class="card card-body frm-bloco">
       <div style="font-weight:700;font-size:14px;margin-bottom:6px">Cautelas — relatório de patrimônio</div>
       <div class="table-wrap"><table class="table">
         <thead><tr>
@@ -256,12 +259,12 @@ function renderEquipamentos() {
   document.getElementById('k-outros').textContent = _equipamentos.filter(e => e.status === 'manutencao' || e.status === 'baixado').length
 
   if (!_equipamentos.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum equipamento cadastrado</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="9" class="frm-vazio">Nenhum equipamento cadastrado</td></tr>`
     return
   }
   tbody.innerHTML = _equipamentos.map(e => `<tr>
     <td>${e.foto_url ? `<img ${fotoAttr(e.foto_url)} style="width:36px;height:36px;object-fit:cover;border-radius:6px;display:block">` : '—'}</td>
-    <td><strong>${esc(e.descricao)}</strong>${e.marca || e.modelo ? `<br><span style="font-size:11px;color:#9CA3AF">${esc([e.marca, e.modelo].filter(Boolean).join(' · '))}</span>` : ''}</td>
+    <td><strong>${esc(e.descricao)}</strong>${e.marca || e.modelo ? `<br><span style="font-size:11px;color:var(--cinza-400)">${esc([e.marca, e.modelo].filter(Boolean).join(' · '))}</span>` : ''}</td>
     <td style="font-size:12px">${esc(CATEGORIA_LABEL[e.categoria] || e.categoria)}</td>
     <td style="font-size:12px">${esc(e.grupo_nome || '—')}</td>
     <td class="mono">${esc(e.codigo || '—')}</td>
@@ -398,7 +401,7 @@ function renderCautelas() {
   const tbody = document.getElementById('tbody-cautelas')
   if (!tbody) return
   if (!_cautelas.length) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma cautela registrada</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="7" class="frm-vazio">Nenhuma cautela registrada</td></tr>`
     return
   }
   const STATUS_LABEL = { aberta: 'Aberta', parcial: 'Devolução parcial', devolvida: 'Devolvida' }
@@ -411,8 +414,8 @@ function renderCautelas() {
     return `<tr>
     <td style="font-size:12px">${formatDataHora(c.assinado_em)}</td>
     <td style="font-size:12px">${esc(c.monitor_nome || '—')}</td>
-    <td style="font-size:12px">${(c.itens || []).map(i => esc(i.descricao) + (i.devolvido_em ? ' <span style="color:#9CA3AF">(devolvido)</span>' : '')).join(', ')}</td>
-    <td style="font-size:12px${venceu ? ';color:#DC2626;font-weight:700' : ''}">${prazoFmt}${venceu ? ' (vencida)' : ''}</td>
+    <td style="font-size:12px">${(c.itens || []).map(i => esc(i.descricao) + (i.devolvido_em ? ' <span style="color:var(--cinza-400)">(devolvido)</span>' : '')).join(', ')}</td>
+    <td class="frm-pq${venceu ? ' bim-erro bim-forte' : ''}">${prazoFmt}${venceu ? ' (vencida)' : ''}</td>
     <td>${c.validado_por ? '<span class="badge badge-verde">Validada</span>' : `<button class="btn btn-xs btn-ghost" onclick="abrirValidacao('${c.id}')">Validar</button>`}</td>
     <td><span class="badge ${STATUS_BADGE[c.status] || 'badge-cinza'}">${STATUS_LABEL[c.status] || c.status}</span></td>
     <td>${c.status !== 'devolvida' ? `<button class="btn btn-xs btn-ghost" onclick="abrirDevolucao('${c.id}')">Devolver</button>` : ''}</td>
@@ -456,14 +459,14 @@ function renderOcorrencias() {
   const tbody = document.getElementById('tbody-ocorrencias')
   if (!tbody) return
   if (!_ocorrencias.length) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma ocorrência registrada</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="7" class="frm-vazio">Nenhuma ocorrência registrada</td></tr>`
     return
   }
   const STATUS_LABEL = { aberta: 'Aberta', em_analise: 'Em análise', resolvida: 'Resolvida' }
   const STATUS_BADGE = { aberta: 'badge-red', em_analise: 'badge-ouro', resolvida: 'badge-verde' }
   tbody.innerHTML = _ocorrencias.map(o => `<tr>
     <td style="font-size:12px">${formatDataHora(o.criado_em)}</td>
-    <td style="font-size:12px">${esc(o.equipamento_descricao)}${o.equipamento_codigo ? ` <span class="mono" style="color:#9CA3AF">(${esc(o.equipamento_codigo)})</span>` : ''}</td>
+    <td style="font-size:12px">${esc(o.equipamento_descricao)}${o.equipamento_codigo ? ` <span class="mono" style="color:var(--cinza-400)">(${esc(o.equipamento_codigo)})</span>` : ''}</td>
     <td style="font-size:12px">${esc(o.monitor_nome || '—')}</td>
     <td style="font-size:12px">${esc(TIPO_OCORRENCIA_LABEL[o.tipo] || o.tipo)}</td>
     <td style="font-size:12px;max-width:220px">${esc(o.descricao)}</td>
@@ -520,9 +523,9 @@ function abrirDevolucao(cautelaId) {
   _devCautelaId = cautelaId
   const pendentes = (c.itens || []).filter(i => !i.devolvido_em)
   document.getElementById('dev-itens').innerHTML = pendentes.map(i => `
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
-      <input type="checkbox" class="dev-item-chk" value="${i.equipamento_id}" style="width:auto" checked>
-      ${esc(i.descricao)}${i.codigo ? ` <span class="mono" style="color:#9CA3AF">(${esc(i.codigo)})</span>` : ''}
+    <label class="frm-check">
+      <input type="checkbox" class="dev-item-chk" value="${i.equipamento_id}" checked>
+      ${esc(i.descricao)}${i.codigo ? ` <span class="mono" style="color:var(--cinza-400)">(${esc(i.codigo)})</span>` : ''}
     </label>`).join('')
   document.getElementById('dev-observacao').value = ''
   document.getElementById('modal-devolucao').classList.add('aberto')

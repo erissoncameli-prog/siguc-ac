@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 52 · **já no design system (body.mesa):** 41 · **CSS dentro do HTML:** 1824 linhas · **cores fixas:** 2271 · **emojis:** 369 · **style inline:** 2707 · **JS inline:** 36953 linhas
+**Telas de mesa:** 52 · **já no design system (body.mesa):** 44 · **CSS dentro do HTML:** 1814 linhas · **cores fixas:** 2244 · **emojis:** 369 · **style inline:** 2673 · **JS inline:** 36951 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -39,10 +39,10 @@
 | B | `unidades` | sim | 0 | 1 | 0 | 1 | 425 |  |
 | C | `admin-brigadas` | — | 58 | 51 | 10 | 112 | 1027 |  |
 | C | `biomonitor-validacao` | — | 45 | 60 | 1 | 127 | 869 | bio-mesa |
-| C | `biomonitor-bercarios` | — | 10 | 42 | 0 | 68 | 476 | bio-mesa |
 | C | `admin-biomonitor` | — | 3 | 39 | 1 | 152 | 1253 | bio-mesa |
-| C | `biomonitor-equipamentos` | — | 0 | 14 | 0 | 75 | 385 | bio-mesa |
-| C | `biomonitor-transferencias` | — | 0 | 7 | 0 | 33 | 211 | bio-mesa |
+| C | `biomonitor-bercarios` | sim | 0 | 32 | 0 | 60 | 474 |  |
+| C | `biomonitor-equipamentos` | sim | 0 | 1 | 0 | 55 | 385 |  |
+| C | `biomonitor-transferencias` | sim | 0 | 3 | 0 | 27 | 211 |  |
 | C | `frota-abastecimentos` | sim | 0 | 1 | 0 | 25 | 287 |  |
 | C | `frota-administrar` | sim | 0 | 1 | 0 | 0 | 55 |  |
 | C | `frota-contratos` | sim | 0 | 1 | 0 | 10 | 162 |  |

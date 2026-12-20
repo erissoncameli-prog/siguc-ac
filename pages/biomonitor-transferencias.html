@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Transferência em lote</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/biomonitor-mesa-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/bio-mesa.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="../css/biomonitor.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -14,7 +17,7 @@
 <script src="../js/layout.js"></script>
 <script src="../js/biomonitor-especies.js"></script>
 </head>
-<body class="bio-mesa-theme">
+<body class="mesa">
 <div id="app"></div>
 
 <script>
@@ -84,7 +87,7 @@
           </span>
         </div>
         <div id="tl-ninhos" style="max-height:340px;overflow:auto;border:1px solid var(--borda);border-radius:8px;padding:4px 10px">
-          <p style="color:var(--cinza-500);font-size:13px;margin:8px 4px">Selecione a praia de origem.</p>
+          <p class="bim-vazio">Selecione a praia de origem.</p>
         </div>
 
         <div style="margin-top:16px;text-align:right">
@@ -134,12 +137,12 @@
     const origem = document.getElementById('tl-origem').value
     const cont = document.getElementById('tl-ninhos')
     document.getElementById('tl-count').textContent = '0'
-    if (!origem) { cont.innerHTML = '<p style="color:var(--cinza-500);font-size:13px;margin:8px 4px">Selecione a praia de origem.</p>'; return }
+    if (!origem) { cont.innerHTML = '<p class="bim-vazio">Selecione a praia de origem.</p>'; return }
     const elig = _ninhos
       .filter(n => (n.praia_atual_id || n.praia_id) === origem)
       .sort((a, b) => (a.numero_ninho || '').localeCompare(b.numero_ninho || ''))
     if (!elig.length) {
-      cont.innerHTML = '<p style="color:var(--cinza-500);font-size:13px;margin:8px 4px">Nenhum ninho transferível (status encontrado/transferido) nesta praia.</p>'
+      cont.innerHTML = '<p class="bim-vazio">Nenhum ninho transferível (status encontrado/transferido) nesta praia.</p>'
       return
     }
     cont.innerHTML = elig.map(n => `
@@ -147,7 +150,7 @@
         <input type="checkbox" class="tl-chk" value="${n.id}" onchange="tlCount()">
         <span style="flex:1"><strong>${esc(n.numero_atual || n.numero_ninho || '—')}</strong>
           · ${esc(SPECIES_NOME[n.especie] || n.especie || '—')}
-          · <span style="color:${NINHO_CLR[n.status] || '#666'}">${NINHO_LBL[n.status] || n.status}</span>
+          · <span style="color:${NINHO_CLR[n.status] || 'var(--cinza-500)'}">${NINHO_LBL[n.status] || n.status}</span>
           · ${n.ninho_qtd_ovos ?? '?'} ovos</span>
       </label>`).join('')
   }
@@ -193,7 +196,7 @@
           <span style="color:var(--cinza-400)">→</span>
           <input class="form-control tl-placa" data-ninho="${x.ninho_id}" style="width:200px" value="${esc(x.numero_atual_sugerido || '')}">
         </div>`).join('') +
-        (inelig.length ? `<p style="font-size:12px;color:#b45309;margin-top:10px">
+        (inelig.length ? `<p class="bim-aviso alerta bim-mt10">
           ${inelig.length} ninho(s) ignorado(s): ${inelig.map(x => esc(x.numero_ninho || '') + ' (' + esc(x.motivo_inelegivel || '') + ')').join(', ')}</p>` : '')
       document.getElementById('tl-conf-problemas').innerHTML = ''
       document.getElementById('tl-btn-confirmar').textContent = `Confirmar transferência (${_sug.length})`
@@ -226,9 +229,9 @@
       if (error) throw error
       if (!res.ok) {
         document.getElementById('tl-conf-problemas').innerHTML =
-          `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#991b1b">
+          `<div class="bim-aviso erro" role="alert">
             Corrija antes de confirmar:
-            <ul style="margin:6px 0 0 16px">${res.problemas.map(p => `<li>${esc(p.numero_ninho || p.ninho_id)}: ${esc(p.motivo)}</li>`).join('')}</ul>
+            <ul>${res.problemas.map(p => `<li>${esc(p.numero_ninho || p.ninho_id)}: ${esc(p.motivo)}</li>`).join('')}</ul>
           </div>`
         return
       }

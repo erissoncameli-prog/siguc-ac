@@ -1,0 +1,28 @@
+/* Biomonitor — telas de mesa no visual do DIMA (body.mesa). Prefixo bim-. Só tokens de css/mesa.css.
+   Substitui o tema de botões do módulo (css/biomonitor-mesa-theme.css) nas telas de mesa — aposentado na
+   Onda C (decisão de 19/12/2026): os botões seguem o padrão único da mesa (cor de destaque do menu). */
+
+/* Aviso: texto colorido em cartão neutro (sem caixa tingida nem faixa lateral) */
+.bim-aviso { font-size: 12.5px; padding: 8px 12px; border-radius: var(--r-ctl, 10px); background: var(--sup-2);
+  border: 1px solid var(--lin); color: var(--txt-forte-2); }
+.bim-aviso.alerta { color: var(--alerta-txt); }
+.bim-aviso.erro { color: var(--erro-txt); }
+.bim-aviso.ok { color: var(--ok-txt); }
+.bim-aviso.info { color: var(--info-txt); }
+.bim-aviso ul { margin: 6px 0 0 16px; }
+.bim-sub { font-size: 12px; color: var(--txt-2); }
+.bim-vazio { color: var(--txt-2); font-size: 13px; margin: 8px 4px; }
+.bim-erro { color: var(--erro); }
+.bim-mt10 { margin-top: 10px; }
+.bim-forte { font-weight: 700; }
+.frm-pq { font-size: 12px; }
+.frm-vazio { text-align: center; padding: 24px !important; color: var(--txt-3); }
+.frm-sub { font-size: 12px; color: var(--txt-2); }
+.frm-erro { color: var(--erro); font-weight: 600; }
+.frm-espera { padding: 12px 14px !important; }
+.frm-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--txt-forte-2); }
+.frm-check input { width: auto; }
+.frm-check-sep { margin-top: 8px; }
+.frm-bloco { margin-bottom: 24px; }
+/* link solto (sem classe) na cor de destaque do tema — o azul/roxo padrão some no escuro */
+body.mesa .main-content a:not([class]) { color: var(--pri-600); }

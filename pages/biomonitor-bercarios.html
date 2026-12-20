@@ -2,9 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Berçários</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/biomonitor-mesa-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/bio-mesa.css">
+<link rel="stylesheet" href="../css/biomonitor-bercarios.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="../css/biomonitor.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -13,20 +17,8 @@
 <script src="../js/fotos-privadas.js"></script>
 <script src="../js/layout.js"></script>
 <script src="../js/biomonitor-especies.js"></script>
-<style>
-.berc-tab-btn { background:transparent;border:none;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--bio-prim,#1A6B8C);opacity:.6;transition:all .15s }
-.berc-tab-btn.ativo { background:white;color:var(--bio-prim,#1A6B8C);opacity:1;box-shadow:0 1px 4px rgba(0,0,0,.12) }
-.berc-card { background:var(--branco);border-radius:12px;padding:16px;border:1px solid var(--borda);box-shadow:var(--sombra);display:flex;flex-direction:column;gap:10px }
-.berc-bar-track { width:100%;height:8px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden }
-.berc-bar-fill { height:100%;border-radius:99px;transition:width .2s }
-.det-lote-card { background:rgba(0,0,0,.02);border-radius:10px;padding:12px 14px;border:1px solid var(--borda) }
-.ind-chart-card { background:var(--branco);border-radius:10px;padding:14px 16px;border:1px solid var(--borda) }
-.ind-chart-title { font-size:.85rem;font-weight:700;color:var(--cinza-900);margin:0 0 4px }
-.ind-chart-sub { font-size:.72rem;color:var(--cinza-500);margin:0 0 10px }
-.ind-chart-wrap { position:relative;height:200px }
-</style>
 </head>
-<body class="bio-mesa-theme">
+<body class="mesa">
 <div id="app"></div>
 
 <!-- ── Modal: Detalhe do berçário ─────────────────────────── -->
@@ -37,15 +29,15 @@
       <button class="modal-close" onclick="fecharModalBercario()">×</button>
     </div>
     <div class="modal-body">
-      <div style="display:flex;gap:6px;background:rgba(0,0,0,.04);border-radius:10px;padding:4px;margin-bottom:14px;flex-wrap:wrap">
-        <button class="berc-tab-btn ativo" id="dtab-ativos"      onclick="renderAbaDetalhe('ativos')">Lotes ativos</button>
-        <button class="berc-tab-btn"       id="dtab-historico"   onclick="renderAbaDetalhe('historico')">Histórico</button>
-        <button class="berc-tab-btn"       id="dtab-ocorrencias" onclick="renderAbaDetalhe('ocorrencias')">Ocorrências</button>
-        <button class="berc-tab-btn"       id="dtab-individuos"  onclick="renderAbaDetalhe('individuos')">Indivíduos</button>
-        <button class="berc-tab-btn"       id="dtab-indicadores" onclick="renderAbaDetalhe('indicadores')">Indicadores</button>
-        <button class="berc-tab-btn"       id="dtab-alertas"     onclick="renderAbaDetalhe('alertas')">Alertas</button>
+      <div class="mesa-abas" role="tablist" aria-label="Partes do berçário">
+        <button type="button" class="mesa-aba" role="tab" aria-selected="true" id="dtab-ativos" onclick="renderAbaDetalhe('ativos')">Lotes ativos</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" id="dtab-historico" onclick="renderAbaDetalhe('historico')">Histórico</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" id="dtab-ocorrencias" onclick="renderAbaDetalhe('ocorrencias')">Ocorrências</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" id="dtab-individuos" onclick="renderAbaDetalhe('individuos')">Indivíduos</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" id="dtab-indicadores" onclick="renderAbaDetalhe('indicadores')">Indicadores</button>
+        <button type="button" class="mesa-aba" role="tab" aria-selected="false" id="dtab-alertas" onclick="renderAbaDetalhe('alertas')">Alertas</button>
       </div>
-      <div id="detalhe-conteudo" style="display:flex;flex-direction:column;gap:10px;max-height:56vh;overflow-y:auto">
+      <div id="detalhe-conteudo" class="berc-detalhe">
         <p style="color:var(--cinza-500)">Carregando...</p>
       </div>
     </div>
@@ -97,7 +89,7 @@
         </select>
       </div>
 
-      <div id="stats-bar" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap"></div>
+      <div id="stats-bar" class="kpi-grid"></div>
 
       <div id="grid-bercarios" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px">
         <p style="color:var(--cinza-500)">Carregando...</p>
@@ -163,18 +155,17 @@
     const alertasAbertos = _bercarios.reduce((s, b) => s + (b.alertas_abertos || 0), 0)
     const mortalidadePct = entradaTotal ? Math.round((mortesTotal / entradaTotal) * 1000) / 10 : null
 
-    const kpi = (l, v, c) => `
-      <div style="background:var(--branco);border-radius:10px;padding:10px 16px;min-width:130px;border-left:3px solid ${c};border-top:1px solid var(--borda);border-right:1px solid var(--borda);border-bottom:1px solid var(--borda);box-shadow:var(--sombra)">
-        <div style="font-size:1.5rem;font-weight:700;color:${c}">${v}</div>
-        <div style="font-size:.78rem;color:var(--cinza-500)">${l}</div>
-      </div>`
+    // número do topo neutro; cor só quando pede atenção (sem faixa lateral)
+    const kpi = (l, v, cls) => `
+      <div class="kpi-card ${cls || 'neutro'}"><div class="kpi-label">${l}</div><div class="kpi-valor">${v}</div></div>`
+    const ocupPct = capacidade ? (vivos / capacidade) * 100 : 0
 
     document.getElementById('stats-bar').innerHTML = [
-      kpi('Berçários ativos', ativos.length, '#1A6B8C'),
-      kpi('Ocupação atual', `${vivos}${capacidade ? ' / ' + capacidade : ''}`, corOcupacao(capacidade ? (vivos / capacidade) * 100 : 0)),
-      kpi('Lotes ativos', lotesAtivos, '#2A9D6F'),
-      kpi('Mortalidade histórica', mortalidadePct != null ? mortalidadePct + '%' : '—', corMortalidade(mortalidadePct)),
-      kpi('Alertas abertos', alertasAbertos, alertasAbertos ? '#DC2626' : '#6b7280'),
+      kpi('Berçários ativos', ativos.length),
+      kpi('Ocupação atual', `${vivos}${capacidade ? ' / ' + capacidade : ''}`, ocupPct >= 90 ? 'erro' : ocupPct >= 70 ? 'ouro' : ''),
+      kpi('Lotes ativos', lotesAtivos),
+      kpi('Mortalidade histórica', mortalidadePct != null ? mortalidadePct + '%' : '—', mortalidadePct >= 30 ? 'erro' : mortalidadePct >= 15 ? 'ouro' : ''),
+      kpi('Alertas abertos', alertasAbertos, alertasAbertos ? 'erro' : ''),
     ].join('')
   }
 
@@ -295,8 +286,7 @@
   }
 
   window.renderAbaDetalhe = function(tab) {
-    document.querySelectorAll('.berc-tab-btn').forEach(btn => btn.classList.remove('ativo'))
-    document.getElementById('dtab-' + tab)?.classList.add('ativo')
+    document.querySelectorAll('#modal-bercario .mesa-aba').forEach(btn => btn.setAttribute('aria-selected', String(btn.id === 'dtab-' + tab)))
 
     if (!_detAtual) return
     const cont = document.getElementById('detalhe-conteudo')
@@ -314,7 +304,7 @@
           </div>
           <div style="font-size:.83rem;color:var(--cinza-500);display:grid;gap:3px;margin:8px 0">
             <div>Entrada: ${formatData(l.data_entrada)} · ${l.qtd_entrada} filhotes</div>
-            <div>Vivos atual: <strong style="color:#2A9D6F">${l.vivos_atual}</strong> · Mortes: <strong style="color:#DC2626">${l.mortes}</strong></div>
+            <div>Vivos atual: <strong style="color:#2A9D6F">${l.vivos_atual}</strong> · Mortes: <strong style="color:var(--erro)">${l.mortes}</strong></div>
           </div>
           ${l.observacoes ? `<p style="font-size:.8rem;font-style:italic;color:var(--cinza-500);margin:0 0 8px">${esc(l.observacoes)}</p>` : ''}
           ${(l.solturas || []).map((s, i) => `
@@ -343,7 +333,7 @@
             ${o.comprimento_medio_cm != null ? `<span>Compr. médio da carapaça: <strong>${o.comprimento_medio_cm} cm</strong></span>` : ''}
             ${o.peso_medio_g != null ? `<span>Peso médio: <strong>${o.peso_medio_g} g</strong></span>` : ''}
             ${o.n_amostrados != null ? `<span>Amostrados: <strong>${o.n_amostrados}</strong></span>` : ''}
-            ${o.qtd_afetados ? `<span>Afetados: <strong style="color:#DC2626">${o.qtd_afetados}</strong></span>` : ''}
+            ${o.qtd_afetados ? `<span>Afetados: <strong style="color:var(--erro)">${o.qtd_afetados}</strong></span>` : ''}
           </div>
           ${o.causa ? `<div style="font-size:.82rem;color:var(--cinza-500);margin-top:4px">Causa: ${esc(o.causa)}</div>` : ''}
           ${o.descricao ? `<p style="font-size:.82rem;color:var(--cinza-500);font-style:italic;margin:6px 0 0">${esc(o.descricao)}</p>` : ''}
@@ -358,8 +348,8 @@
           <th>Nº</th><th>Status</th><th>Última medição</th><th>Compr. carapaça</th><th>Larg. carapaça</th><th>Compr. plastrão</th><th>Larg. plastrão</th><th>Peso</th><th>Total med.</th>
         </tr></thead><tbody>
           ${_detAtual.individuos.map(f => `<tr>
-            <td style="font-weight:700;color:${f.status === 'morto' ? '#DC2626' : f.doente ? '#7C3AED' : '#2A9D6F'}">${f.numero}</td>
-            <td><span class="badge ${f.status === 'ativo' ? 'badge-verde' : f.status === 'soltado' ? 'badge-blue' : 'badge-erro'}">${{ativo:'Ativo',soltado:'Solto',morto:'Morto'}[f.status] || f.status}</span>${f.doente ? ` <span class="badge" style="background:#7C3AED22;color:#7C3AED">Doente</span>` : ''}</td>
+            <td style="font-weight:700;color:${f.status === 'morto' ? 'var(--erro)' : f.doente ? 'var(--roxo)' : '#2A9D6F'}">${f.numero}</td>
+            <td><span class="badge ${f.status === 'ativo' ? 'badge-verde' : f.status === 'soltado' ? 'badge-blue' : 'badge-erro'}">${{ativo:'Ativo',soltado:'Solto',morto:'Morto'}[f.status] || f.status}</span>${f.doente ? ` <span class="badge badge-roxo">Doente</span>` : ''}</td>
             <td>${f.ultima_data_medicao ? formatData(f.ultima_data_medicao) : '—'}</td>
             <td>${f.ultimo_comprimento_cm != null ? f.ultimo_comprimento_cm + ' cm' : '—'}</td>
             <td>${f.ultimo_largura_carapaca_cm != null ? f.ultimo_largura_carapaca_cm + ' cm' : '—'}</td>
@@ -380,7 +370,7 @@
     if (tab === 'alertas') {
       cont.innerHTML = _detAtual.alertas.length ? _detAtual.alertas.map(a => {
         const c = SEV_CLR[a.severidade] || '#6b7280'
-        return `<div class="det-lote-card" style="border-left:3px solid ${c}">
+        return `<div class="det-lote-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
             <div>
               <span class="badge" style="background:${c}22;color:${c}">${SEV_LBL[a.severidade] || a.severidade}</span>
