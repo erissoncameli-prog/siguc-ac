@@ -148,6 +148,12 @@ async function rhRelMontarPdfDiario(linhas, dataTxt, cab, protocolo, estacoes) {
   // informação (pode ser telemetria caída), nunca se esconde.
   _rhpdfBlocoInventario(ctx, estacoes)
 
+  // Mapa das estações pela situação de cota (etapa 6; antes o relatório não tinha mapa)
+  if (typeof rhRelMapaQuadro === 'function') {
+    const q = await rhRelMapaQuadro(estacoes, { larguraMm: 180, alturaMm: 125 }).catch(() => null)
+    if (q) await relPdfPaginaMapa(ctx, q, 'Mapa das estações — situação em relação às cotas')
+  }
+
   _agpdfParagrafo(ctx,
     'Níveis e chuvas conforme as leituras recebidas das estações no período. Cotas de atenção, alerta e ' +
     'inundação são valores cadastrados por estação — a classificação é feita pelo banco, comparando a ' +

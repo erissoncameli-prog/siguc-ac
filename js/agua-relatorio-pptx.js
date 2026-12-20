@@ -241,7 +241,24 @@ function _agpptxSlideConama(pres, relatorio) {
 }
 
 // ── Montagem completa → devolve um Blob .pptx ────────────────────
-async function aguaRelMontarPptx(relatorio, labelBacia, periodoTxt, protocolo) {
+// Mapa dos pontos (etapa 6): o quadro da folha cartográfica vira imagem (o PowerPoint não lê SVG com
+// segurança). Os gráficos seguem nativos (editáveis); o mapa é figura, com legenda em texto ao lado.
+async function _agpptxSlideMapa(pres, relatorio, geomsPorId, labelBacia) {
+  if (!geomsPorId || typeof aguaRelMapaQuadro !== 'function') return
+  let q = null, png = null
+  try { q = await aguaRelMapaQuadro(relatorio, geomsPorId, { larguraMm: 150, alturaMm: 110 }); if (q) png = await folQuadroParaPng(q, 8) } catch (e) { console.warn('[pptx] mapa', e) }
+  if (!q || !png) return
+  const slide = pres.addSlide()
+  _agpptxHeader(pres, slide, 'Mapa dos pontos de coleta', labelBacia)
+  slide.addImage({ data: png, x: 0.4, y: 1.15, w: 6.2, h: 6.2 * q.alturaMm / q.larguraMm })
+  slide.addText(q.legenda.flatMap(it => [
+    { text: '●  ', options: { color: String(it.cor || '#888888').replace('#', ''), fontSize: 12 } },
+    { text: it.label, options: { color: '1F2937', fontSize: 11, breakLine: true } }]), { x: 6.8, y: 1.15, w: 2.9, h: 2.6, valign: 'top', fontFace: 'Arial' })
+  slide.addText(`${q.notaPontos} Referência: ${q.referencia}. ${q.notaEscala.replace('folha A4', 'folha do PDF')} Fontes: ${q.fontes.join(' · ')}.`,
+    { x: 6.8, y: 3.85, w: 2.9, h: 1.6, fontSize: 8, color: '6B7280', valign: 'top', fontFace: 'Arial' })
+}
+
+async function aguaRelMontarPptx(relatorio, labelBacia, periodoTxt, protocolo, geomsPorId) {
   await _agpptxCarregarLib()
   const pres = new window.PptxGenJS()
   pres.layout = 'LAYOUT_16x9'
@@ -250,6 +267,7 @@ async function aguaRelMontarPptx(relatorio, labelBacia, periodoTxt, protocolo) {
 
   _agpptxSlideCapa(pres, labelBacia, periodoTxt, protocolo, aguaRelFiltrosTxt(relatorio.filtros))
   _agpptxSlidePainel(pres, relatorio)
+  await _agpptxSlideMapa(pres, relatorio, geomsPorId, labelBacia)
   _agpptxSlideEvolucao(pres, relatorio)
   _agpptxSlideConama(pres, relatorio)
 

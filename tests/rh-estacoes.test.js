@@ -138,6 +138,25 @@ test.describe('js/rh-hidro.js — rótulos, resumo e planilha', () => {
     expect(r.corSemCota).not.toBe(r.corAlerta);
   });
 
+  // Etapa 6 do WebGIS: mapa das estações no relatório diário (antes o PDF não tinha mapa)
+  test('mapa das estações: cor pela situação de cota, sem cota nunca vira "Normal"', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') });
+    await page.goto(PAGINA);
+    await page.waitForFunction(() => typeof rhRelMapaQuadro === 'function');
+    const q = await page.evaluate(async () => {
+      const q = await rhRelMapaQuadro([
+        { nome: 'A', lat: -9.97, lng: -67.81, situacao_cota: 'alerta' },
+        { nome: 'B', lat: -8.2, lng: -70.7, situacao_cota: null },
+        { nome: 'C', lat: -10.6, lng: -68.5, situacao_cota: 'normal' },
+        { nome: 'sem posição', lat: null, lng: null, situacao_cota: 'inundacao' }])
+      return { leg: q.legenda.map(i => i.label), nota: q.notaPontos, escala: q.escala, svg: q.svg.length }
+    });
+    expect(q.leg).toEqual(expect.arrayContaining(['Alerta (1)', 'Normal (1)', 'Sem cota cadastrada (1)', 'Limite do Acre']));
+    expect(q.leg.join(' ')).not.toContain('Inundação');          // estação sem posição não entra no mapa nem na legenda
+    expect(q.nota).toContain('não significa nível normal');
+    expect(q.escala).toBeGreaterThan(1000000);                    // o Acre inteiro
+  });
+
   test('resumo conta telemétricas, leitura recente e pior situação do conjunto', async ({ page }) => {
     await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
     await page.goto(PAGINA);

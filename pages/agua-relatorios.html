@@ -28,6 +28,9 @@
 <script src="../js/agua-iqa-visual.js"></script>
 <script src="../js/agua-relatorio-dados.js"></script>
 <script src="../js/agua-painel.js"></script>
+<script src="../js/vendor/proj4-2.11.0.min.js"></script>
+<script src="../js/mapa-folha.js"></script>
+<script src="../js/relatorio-mapas.js"></script>
 <script src="../js/agua-relatorio-pdf.js"></script>
 <script src="../js/agua-relatorio-pptx.js"></script>
 <script src="../js/agua-relatorio-xlsx.js"></script>
@@ -388,7 +391,7 @@
     btn.textContent = 'Gerando PDF...'
     try {
       const { cab, protocolo } = await prepararCabecalho()
-      const pdf = await aguaRelMontarPdf(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), cab, protocolo)
+      const pdf = await aguaRelMontarPdf(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), cab, protocolo, _pontosGeomPorId)
       aguaRelBaixarPdf(pdf, `${nomeArquivo()}.pdf`)
       toast('PDF gerado.', 'success')
     } catch (e) {
@@ -406,7 +409,7 @@
     btn.textContent = 'Gerando PPTX...'
     try {
       const { protocolo } = await prepararCabecalho()
-      const blob = await aguaRelMontarPptx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), protocolo)
+      const blob = await aguaRelMontarPptx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), protocolo, _pontosGeomPorId)
       aguaRelBaixarPptx(blob, `${nomeArquivo()}.pptx`)
       toast('PPTX gerado.', 'success')
     } catch (e) {
@@ -424,7 +427,7 @@
     btn.textContent = 'Gerando planilha...'
     try {
       const { cab, protocolo } = await prepararCabecalho()
-      const buffer = await aguaRelMontarXlsx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), cab, protocolo)
+      const buffer = await aguaRelMontarXlsx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), cab, protocolo, _pontosGeomPorId)
       aguaRelBaixarXlsx(buffer, `${nomeArquivo()}.xlsx`)
       toast('Planilha gerada.', 'success')
     } catch (e) {

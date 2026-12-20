@@ -509,6 +509,42 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
     expect(textoTodosSlides).toContain('SIGUC-2026-TESTE');
   });
 
+  // Etapa 6 do WebGIS: com as coordenadas dos pontos, o PDF ganha a página do mapa (vetor, folha
+  // cartográfica) e o PPTX o slide do mapa (imagem + legenda em texto). Sem coordenadas, nada muda.
+  test('mapa dos pontos: página no PDF (vetor, legenda pelo IQA) e slide no PPTX', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') });
+    await page.route('**/server.arcgisonline.com/**', r => r.abort());
+    await page.goto(PAGINA);
+    await page.waitForFunction(() => typeof window.aguaRelMontarPdf === 'function' && typeof aguaRelMapaQuadro === 'function');
+    const r = await page.evaluate(async (coletas) => {
+      const relatorio = window.aguaRelMontar(coletas, {});
+      const geoms = {}
+      relatorio.pontos.forEach((p, k) => { geoms[p.ponto_id] = [-9.97 + k * 0.08, -67.81 + k * 0.1] })
+      const cab = { secretaria: 'Secretaria de Estado do Meio Ambiente do Acre', siglaSecr: 'SEMA-AC', diretoria: 'Diretoria de Meio Ambiente', siglaDiret: 'DIMA', departamento: 'Departamento X', logoGoverno: null, logoSecr: null };
+      const b64 = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s) }
+      const semMapa = (await window.aguaRelMontarPdf(relatorio, 'Rio Acre', 'período', cab, 'SIGUC-2026-MAPA')).internal.getNumberOfPages()
+      const pdf = await window.aguaRelMontarPdf(relatorio, 'Rio Acre', 'período', cab, 'SIGUC-2026-MAPA', geoms)
+      const pptx = await window.aguaRelMontarPptx(relatorio, 'Rio Acre', 'período', 'SIGUC-2026-MAPA', geoms)
+      return { semMapa, comMapa: pdf.internal.getNumberOfPages(), pdf: await b64(pdf.output('blob')), pptx: await b64(pptx) }
+    }, fixtureColetasRioAcre());
+    expect(r.comMapa).toBe(r.semMapa + 1);
+    const texto = (await extrairTextoPdf(Buffer.from(r.pdf, 'base64'))).text.replace(/\s+/g, ' ');
+    expect(texto).toContain('MAPA DOS PONTOS DE COLETA — RIO ACRE');
+    expect(texto).toMatch(/IQA Boa \(\d+\)/);
+    expect(texto).toContain('Limite do Acre');
+    expect(texto).toContain('Localização no Acre');
+    expect(texto).toContain('SIRGAS 2000');
+    expect(texto).toContain('Escala 1:');
+    expect(texto).toContain('Sem imagem de fundo');           // mapa de pontos sai sem satélite (o fundo escurecia as cores do IQA)
+    const zip = await JSZip.loadAsync(Buffer.from(r.pptx, 'base64'));
+    const slides = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+    const xml = (await Promise.all(slides.map(n => zip.files[n].async('text')))).join('\n');
+    expect(xml).toContain('Mapa dos pontos de coleta');
+    expect(xml).toMatch(/IQA Boa \(\d+\)/);
+    expect(Object.keys(zip.files).some(n => /^ppt\/media\/.*\.png$/.test(n))).toBe(true);
+  });
+
   test('PPTX: slide 2 é o painel, com os gráficos NATIVOS (editáveis no PowerPoint)', async ({ page }) => {
     test.setTimeout(60_000);
     await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita

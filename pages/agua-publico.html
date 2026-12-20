@@ -19,6 +19,9 @@
 <script src="../js/agua-painel.js"></script>
 <script src="../js/biomonitor-pdf-fonts.js"></script>
 <script src="../js/relatorio-cabecalho-pdf.js"></script>
+<script src="../js/vendor/proj4-2.11.0.min.js"></script>
+<script src="../js/mapa-folha.js"></script>
+<script src="../js/relatorio-mapas.js"></script>
 <script src="../js/agua-relatorio-pdf.js"></script>
 <script src="../js/agua-relatorio-pptx.js"></script>
 <script src="../js/agua-relatorio-xlsx.js"></script>
@@ -453,7 +456,7 @@ body { background:var(--cinza-50) }
     btn.disabled = true; const htmlOrig = btn.innerHTML
     btn.textContent = 'Gerando PDF...'
     try {
-      const pdf = await aguaRelMontarPdf(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), _cab, PROTOCOLO_PUBLICO)
+      const pdf = await aguaRelMontarPdf(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), _cab, PROTOCOLO_PUBLICO, _pontosGeomPorId)
       aguaRelBaixarPdf(pdf, `${nomeArquivo()}.pdf`)
       toast('PDF gerado.', 'success')
     } catch (e) {
@@ -470,7 +473,7 @@ body { background:var(--cinza-50) }
     btn.disabled = true; const htmlOrig = btn.innerHTML
     btn.textContent = 'Gerando PPTX...'
     try {
-      const blob = await aguaRelMontarPptx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), PROTOCOLO_PUBLICO)
+      const blob = await aguaRelMontarPptx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), PROTOCOLO_PUBLICO, _pontosGeomPorId)
       aguaRelBaixarPptx(blob, `${nomeArquivo()}.pptx`)
       toast('PPTX gerado.', 'success')
     } catch (e) {
@@ -487,7 +490,7 @@ body { background:var(--cinza-50) }
     btn.disabled = true; const htmlOrig = btn.innerHTML
     btn.textContent = 'Gerando planilha...'
     try {
-      const buffer = await aguaRelMontarXlsx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), _cab, PROTOCOLO_PUBLICO)
+      const buffer = await aguaRelMontarXlsx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), _cab, PROTOCOLO_PUBLICO, _pontosGeomPorId)
       aguaRelBaixarXlsx(buffer, `${nomeArquivo()}.xlsx`)
       toast('Planilha gerada.', 'success')
     } catch (e) {

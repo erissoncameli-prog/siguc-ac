@@ -839,6 +839,39 @@ function folLegendaPdf(pdf, itens, x, y, largura, colunas = 2) {
   return Math.ceil((itens || []).length / colunas) * 5
 }
 
+// Limite do Acre e municípios (data/ do próprio site), uma vez por página.
+let _folRefAcre = null
+function folReferenciaAcre() {
+  if (_folRefAcre) return _folRefAcre
+  const ler = async n => { try { const r = await fetch(_FOLHA_DADOS + n); return r.ok ? await r.json() : null } catch (e) { return null } }
+  _folRefAcre = Promise.all([ler('acre_estado.geojson'), ler('municipios_acre.geojson')]).then(([acre, mun]) => ({ acre, mun }))
+  return _folRefAcre
+}
+// Grupos de referência (municípios e Acre) para quadros regionais
+async function folGruposReferencia() {
+  const ref = await folReferenciaAcre()
+  const g = []
+  if (ref.mun) g.push({ rotulo: 'Municípios', fonte: 'IBGE (municípios e limite do Acre)', desenhos: folDesenhos(ref.mun, { cor: '#64748B', preenchimento: 'none', espessura: 0.18 }),
+    legenda: [{ simbolo: 'line', cor: '#64748B', label: 'Limite municipal' }] })
+  if (ref.acre) g.push({ rotulo: 'Limite do Acre', fonte: 'IBGE (municípios e limite do Acre)', desenhos: folDesenhos(ref.acre, { cor: '#111827', preenchimento: 'none', espessura: 0.45 }),
+    legenda: [{ simbolo: 'line', cor: '#111827', label: 'Limite do Acre' }] })
+  return g
+}
+// Quadro → PNG (para quem não aceita vetor, como o PowerPoint). ppm = pixels por mm.
+function folQuadroParaPng(q, ppm = 8) {
+  return new Promise((res, rej) => {
+    const img = new Image()
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = Math.round(q.larguraMm * ppm); c.height = Math.round(q.alturaMm * ppm)
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height)
+      ctx.drawImage(img, 0, 0, c.width, c.height)
+      try { res(c.toDataURL('image/png')) } catch (e) { rej(e) }
+    }
+    img.onerror = () => rej(new Error('Falha ao desenhar o mapa.'))
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(q.svg)
+  })
+}
+
 // ── PDF vetorial (jsPDF + svg2pdf.js, vendorizados) ───────────────────
 let _folLibs = null
 function folCarregarLibs() {
@@ -964,5 +997,5 @@ function folAbrirPrevia({ titulo, gerar, nomeArquivo, formulario = true, valores
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { folLegendaPdf, folQuadro, folDesenhos, folLegendaGrupos, folVista, folEscalaNumerica, folMetrosPorMm, folGrausTexto, folQuebrar, FOLHA_PT, FOLHA_LETRA_MIN_PT }
+  module.exports = { folReferenciaAcre, folGruposReferencia, folQuadroParaPng, folLegendaPdf, folQuadro, folDesenhos, folLegendaGrupos, folVista, folEscalaNumerica, folMetrosPorMm, folGrausTexto, folQuebrar, FOLHA_PT, FOLHA_LETRA_MIN_PT }
 }

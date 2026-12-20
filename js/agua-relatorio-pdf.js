@@ -517,7 +517,9 @@ function _agpdfSecaoPonto(ctx, ponto) {
 }
 
 // ── Montagem completa → devolve o objeto jsPDF ──────────────────────
-async function aguaRelMontarPdf(relatorio, labelBacia, periodoTxt, cab, protocolo) {
+// `geomsPorId` (opcional, { ponto_id: [lat, lng] }): com ele, o PDF ganha a página do mapa dos pontos
+// (js/relatorio-mapas.js → folha cartográfica, vetor). Sem ele, o documento sai como sempre saiu.
+async function aguaRelMontarPdf(relatorio, labelBacia, periodoTxt, cab, protocolo, geomsPorId) {
   await _agpdfCarregarLibs()
   const pdf = _agpdfNovoDocumento()
   const ctx = _agpdfCtx(pdf, cab, protocolo)
@@ -528,6 +530,10 @@ async function aguaRelMontarPdf(relatorio, labelBacia, periodoTxt, cab, protocol
   }
 
   _agpdfCapa(ctx, relatorio, labelBacia, periodoTxt)
+  if (geomsPorId && typeof aguaRelMapaQuadro === 'function' && relatorio.pontos.length) {
+    const q = await aguaRelMapaQuadro(relatorio, geomsPorId, { larguraMm: 180, alturaMm: 150 }).catch(() => null)
+    if (q) await relPdfPaginaMapa(ctx, q, `Mapa dos pontos de coleta — ${labelBacia}`)
+  }
   // Se a nota de quarentena já tiver empurrado a capa para a página
   // seguinte, `y` volta ao topo — adicionar outra página deixaria uma
   // em branco no meio do documento.
