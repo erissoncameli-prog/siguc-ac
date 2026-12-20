@@ -4,7 +4,8 @@ Pedido do dono (20/12/2026): o gestor da UC recebe todo dia um aviso quando um C
 o sistema analisa se o polígono já existia com outro código/outro nome ou se é o mesmo, e estima a chance de ser
 uma redeclaração depois de um CAR anterior ter sido cancelado. Junto: conferir se a baixa do SICAR está funcionando.
 
-**Nada foi codado.** Este documento é a proposta; as perguntas do fim decidem o desenho.
+**Andamento (20/12/2026)**: Entregas 0 e 1 no ar (linha de base da foto gravada: 2.452 imóveis dentro das 9 UCs). O proxy
+do SICAR estava fora do ar em produção (502) — corrigido com as funções da Vercel em São Paulo (`gru1`). Próximo: Entrega 2.
 
 ---
 
