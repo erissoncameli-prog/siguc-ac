@@ -135,12 +135,30 @@ SICAR" sem chamar de data de cancelamento e, depois da Fase 1, usar a data obser
 | 3 | Aviso (sino + e-mail), filtro e fila na tela, ROPA. |
 | 4 | Envio da planilha de titulares (quando a origem estiver definida). |
 
-## 5. Perguntas ao dono
+## 5. Decisões do dono (20/12/2026)
 
-1. **Quem é o gestor de cada UC?** Hoje não há nenhum cadastrado. Cadastrar em Unidades (`gestor_id` + substituto) ou
-   pelo organograma (cargo ligado à UC)? Enquanto não houver, mando para a chefia do DEUC?
-2. **UCs federais** (RESEX Chico Mendes, PARNA Serra do Divisor, FLONAs…) entram? Quem recebe nelas?
-3. Área do aviso: só dentro da UC, ou também zona de amortecimento e um entorno (quantos km)?
-4. Canal: sino + e-mail resumido diário está bom? Algum horário preferido?
-5. **De onde vem a planilha `car_dados_locais`** (nome e CPF)? Dá para receber uma atualização periódica?
-6. "Baixar no SICAR" era a leitura dos dados (download) ou a baixa = cancelamento? O diagnóstico acima cobre os dois.
+1. **Só as UCs estaduais** (9) e **só dentro da UC** — sem zona de amortecimento, sem entorno, sem as federais e a municipal.
+2. **Os gestores já existem** — estão em `data/uc_detalhes.json` (nome, cargo, portaria) e os 6 têm conta ativa no
+   SIGUC (perfil `gestor`). Só não estavam ligados à UC no banco (`unidades_conservacao.gestor_id` vazio):
+
+   | UC | Gestor(a) | Portaria |
+   |---|---|---|
+   | UC-008 Parque Estadual Chandless | Jomara Katrine Vitoriano de Souza | SEMA nº 104, 30/04/2025 |
+   | UC-009 APA Lago do Amapá | Samyr Vieira de Farias | SEMAPI nº 224, 09/08/2023 |
+   | UC-012 APA Igarapé São Francisco | Ricardo Antônio de Andrade Plácido | SEMAPI nº 130, 11/05/2023 |
+   | UC-016 FE do Antimary | Átila de Araújo Magalhães | SEMA nº 160, 22/07/2024 |
+   | UC-017 FE do Afluente | Raco Tanomaru Junior | SEMA nº 161, 16/07/2024 |
+   | UC-018 FE do Mogno | Claudia Lima Silva | SEMA nº 136, 11/05/2023 |
+   | UC-019 FE do Rio Liberdade | Claudia Lima Silva | SEMA nº 136, 11/05/2023 |
+   | UC-020 FE do Rio Gregório | Claudia Lima Silva | SEMA nº 136, 11/05/2023 |
+   | UC-021 ARIE Japiim-Pentecoste | Claudia Lima Silva | SEMA nº 166, 14/07/2025 |
+
+   Na Fase 3, a migration grava `gestor_id` dessas 9 (casando pela conta, não pelo e-mail do arquivo), e o aviso vai
+   para o `gestor_id` — trocar de gestor passa a ser editar a UC, não o arquivo. Claudia recebe um resumo só, com as 4 UCs.
+3. **Planilha de titulares**: atualizar depois. Até lá, "mesmo titular / outro titular" sai como "não dá para saber"
+   para CAR inscrito depois de 26/08/2025, e a classificação de redeclaração se apoia no desenho, na data e no tipo.
+4. Ainda em aberto, com o padrão proposto: sino + e-mail resumido diário; "baixa" coberta nas duas leituras (seção 2).
+
+**Achado ao procurar os gestores (LGPD)**: `data/uc_detalhes.json` é servido publicamente pelo site e traz o
+**e-mail pessoal (gmail) dos 6 gestores estaduais** e telefones. A cópia que o DIMA usa já foi limpa disso. Proposta:
+tirar e-mail/telefone pessoal do arquivo e deixar o contato no banco (atrás do login), na mesma entrega da Fase 3.
