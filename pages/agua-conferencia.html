@@ -2,10 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Qualidade da Água — Conferência de Quarentena</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/guia-app.css">
 <link rel="stylesheet" href="../css/agua-painel.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/agua-painel-mesa.css">
+<link rel="stylesheet" href="../css/agua-mesa.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -21,19 +26,19 @@
 <script src="../js/agua-laudo-kpis.js"></script>
 <script src="../js/fotos-privadas.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal de conferência -->
 <div class="modal-overlay" id="modal-ag">
-  <div class="modal" style="max-width:680px">
+  <div class="modal aq-modal-680">
     <div class="modal-header">
       <div class="modal-title">Conferir coleta — linha <span id="ag-linha"></span> da planilha</div>
-      <button class="modal-close" onclick="fecharModalAg()">×</button>
+      <button class="modal-close" onclick="fecharModalAg()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
-      <div id="ag-motivo" style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:10px 12px;font-size:13px;color:#92400E;margin-bottom:16px;white-space:pre-wrap"></div>
-      <div style="font-size:12px;color:#6B7280;margin-bottom:12px" id="ag-contexto"></div>
+      <div id="ag-motivo" class="aq-nota-motivo"></div>
+      <div class="aq-contexto" id="ag-contexto"></div>
       <div id="ag-alertas"></div>
 
       <div class="grid-2">
@@ -43,25 +48,25 @@
           <input class="form-control" id="ag-hora" type="time"></div>
       </div>
 
-      <div class="form-section-label" style="margin-top:8px">Laboratório responsável e laudo</div>
+      <div class="form-section-label aq-mt8">Laboratório responsável e laudo</div>
       <div class="grid-2">
         <div class="form-group"><label class="form-label">Laboratório</label>
           <select class="form-control" id="ag-laboratorio"><option value="">Selecione...</option></select></div>
         <div class="form-group"><label class="form-label">&nbsp;</label>
           <a id="ag-arquivo-atual" class="btn btn-sm btn-secondary" style="display:none" target="_blank" rel="noopener">Ver laudo anexado</a>
-          <span id="ag-sem-laudo" style="font-size:12px;color:#9CA3AF">Nenhum laudo anexado nesta coleta.</span></div>
+          <span id="ag-sem-laudo" class="aq-sem-dado">Nenhum laudo anexado nesta coleta.</span></div>
       </div>
 
-      <div class="form-section-label" style="margin-top:8px">Campo</div>
+      <div class="form-section-label aq-mt8">Campo</div>
       <div class="grid-3" id="ag-campo"></div>
 
-      <div class="form-section-label" style="margin-top:16px">Laboratório</div>
+      <div class="form-section-label aq-mt16">Laboratório</div>
       <div class="grid-3" id="ag-lab"></div>
 
-      <div class="form-group" style="margin-top:12px"><label class="form-label">Observações desta conferência</label>
+      <div class="form-group aq-mt12"><label class="form-label">Observações desta conferência</label>
         <textarea class="form-control" id="ag-observacoes" rows="2" placeholder="Ex.: conferido com o laudo físico — valor confere, mantido em quarentena por unidade divergente."></textarea></div>
     </div>
-    <div class="modal-footer" style="justify-content:space-between">
+    <div class="modal-footer aq-footer-entre">
       <button class="btn btn-secondary" onclick="salvarAg(false)" id="btn-manter">Salvar e manter em quarentena</button>
       <button class="btn btn-primary" onclick="salvarAg(true)" id="btn-promover">Corrigido — promover a completo</button>
     </div>
@@ -105,22 +110,22 @@ let _coletas = [], _labs = [], _editandoId = null
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'agua' })
   if (nivel !== 'editar') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Sem acesso à conferência de Qualidade da Água.</div>'
+    document.body.innerHTML = '<div class="mesa-sem-acesso">Sem acesso à conferência de Qualidade da Água.</div>'
     return
   }
 
   document.getElementById('app').innerHTML =
     gerarLayout('Qualidade da Água — Conferência', 'agua-conferencia') +
     `<div class="fade-in adash">
-      <p style="color:#6B7280;font-size:13px;margin:0 0 16px">
+      <p class="aq-intro">
         Coletas da série histórica que caíram em quarentena na importação (migration 253) — valor fisicamente
         impossível ou sólidos em suspensão com unidade sob suspeita. Conferir com o laudo físico da linha indicada
         e decidir: corrigir e promover, ou manter quarentenada com justificativa.
       </p>
       <div id="ag-kpis"></div>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-        <input class="form-control" id="ag-filtro" placeholder="Filtrar por ponto, código ANA, código da amostra ou nº da linha..." style="max-width:340px" oninput="renderLista()">
-        <span id="ag-contador" style="font-size:12px;color:#6B7280"></span>
+      <div class="aq-barra">
+        <input class="form-control aq-busca" id="ag-filtro" placeholder="Filtrar por ponto, código ANA, código da amostra ou nº da linha..." aria-label="Filtrar coletas" oninput="renderLista()">
+        <span id="ag-contador" class="aq-contador"></span>
       </div>
       <!-- Filtros por atributo. Todos operam sobre as coletas JÁ
            carregadas (a quarentena inteira cabe numa consulta só), então
@@ -128,20 +133,20 @@ let _coletas = [], _labs = [], _editandoId = null
            texto já recortou — os dois se combinam. Cada select só lista
            o que EXISTE na quarentena: opção que não filtraria nada seria
            promessa falsa. -->
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap" id="ag-filtros-attr">
-        <select class="form-control" id="ag-f-ano"      style="width:auto;min-width:145px" onchange="renderLista()"></select>
-        <select class="form-control" id="ag-f-campanha" style="width:auto;min-width:175px" onchange="renderLista()"></select>
-        <select class="form-control" id="ag-f-bacia"    style="width:auto;min-width:175px" onchange="renderLista()"></select>
-        <select class="form-control" id="ag-f-rio"      style="width:auto;min-width:165px" onchange="renderLista()"></select>
-        <select class="form-control" id="ag-f-municipio" style="width:auto;min-width:200px" onchange="renderLista()"></select>
-        <select class="form-control" id="ag-f-ponto"    style="width:auto;min-width:185px" onchange="renderLista()"></select>
-        <select class="form-control" id="ag-f-motivo"   style="width:auto;min-width:265px" onchange="renderLista()"></select>
+      <div class="aq-barra aq-mb12" id="ag-filtros-attr">
+        <select class="form-control" id="ag-f-ano" aria-label="Ano" onchange="renderLista()"></select>
+        <select class="form-control" id="ag-f-campanha" aria-label="Campanha" onchange="renderLista()"></select>
+        <select class="form-control" id="ag-f-bacia" aria-label="Bacia" onchange="renderLista()"></select>
+        <select class="form-control" id="ag-f-rio" aria-label="Rio" onchange="renderLista()"></select>
+        <select class="form-control" id="ag-f-municipio" aria-label="Município" onchange="renderLista()"></select>
+        <select class="form-control" id="ag-f-ponto" aria-label="Ponto" onchange="renderLista()"></select>
+        <select class="form-control" id="ag-f-motivo" aria-label="Tipo de inconsistência" onchange="renderLista()"></select>
         <button class="btn btn-xs btn-ghost" id="ag-limpar" onclick="limparFiltros()" style="display:none">Limpar filtros</button>
       </div>
       <div class="card"><div class="table-wrap"><div class="table-scroll">
         <table>
           <thead><tr><th>Linha</th><th>Código</th><th>Ponto</th><th>Campanha</th><th>Data</th><th>Motivo</th><th>Ações</th></tr></thead>
-          <tbody id="tbody-ag"><tr><td colspan="6" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+          <tbody id="tbody-ag">${skeletonTabelaHTML(7, 6)}</tbody>
         </table>
       </div></div></div>
     </div>` +
@@ -298,7 +303,7 @@ function renderLista() {
     // Distingue "acabou a quarentena" (boa notícia) de "seus filtros não
     // acharam nada" (é só afrouxar) — a mesma frase para os dois casos
     // faria o conferente achar que a fila zerou.
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#9CA3AF">${algumFiltro
+    tbody.innerHTML = `<tr><td colspan="7" class="aq-vazio">${algumFiltro
       ? 'Nenhuma coleta em quarentena com esses filtros — <a href="#" onclick="limparFiltros();return false">limpar filtros</a>'
       : 'Nenhuma coleta em quarentena'}</td></tr>`
     return
@@ -308,12 +313,12 @@ function renderLista() {
     return `
     <tr>
       <td class="mono">${esc(c.linha_origem_planilha ?? '—')}</td>
-      <td class="mono" style="font-size:11px">${esc(c.codigo_amostra || '—')}</td>
-      <td>${esc(c.agua_pontos_coleta?.nome || '—')} <span style="color:#9CA3AF;font-size:11px">(${esc(c.agua_pontos_coleta?.codigo_ana || '')})</span></td>
-      <td style="font-size:12px">${esc(c.agua_campanhas?.ano ?? '')}/${c.agua_campanhas?.ordem === 'segunda' ? '2ª' : '1ª'}</td>
-      <td style="font-size:12px">${formatData(c.data_coleta)}</td>
-      <td style="font-size:12px;max-width:360px;white-space:normal">
-        <span class="badge ${nInc > 1 ? 'badge-erro' : 'badge-cinza'}" title="${nInc} inconsistência${nInc === 1 ? '' : 's'} apontada${nInc === 1 ? '' : 's'} nesta linha" style="margin-right:6px;vertical-align:top">${nInc}</span>
+      <td class="mono aq-mono-p">${esc(c.codigo_amostra || '—')}</td>
+      <td>${esc(c.agua_pontos_coleta?.nome || '—')} <span class="aq-sub">(${esc(c.agua_pontos_coleta?.codigo_ana || '')})</span></td>
+      <td class="aq-pequeno">${esc(c.agua_campanhas?.ano ?? '')}/${c.agua_campanhas?.ordem === 'segunda' ? '2ª' : '1ª'}</td>
+      <td class="aq-pequeno">${formatData(c.data_coleta)}</td>
+      <td class="aq-motivo-cel">
+        <span class="badge ${nInc > 1 ? 'badge-erro' : 'badge-cinza'}" title="${nInc} inconsistência${nInc === 1 ? '' : 's'} apontada${nInc === 1 ? '' : 's'} nesta linha">${nInc}</span>
         ${esc((c.quarentena_motivo || '').slice(0, 140))}${(c.quarentena_motivo || '').length > 140 ? '…' : ''}
       </td>
       <td><button class="btn btn-xs btn-ghost" onclick="abrirAg('${c.id}')">Conferir</button></td>
@@ -434,7 +439,7 @@ async function salvarAg(promover) {
       return
     }
     const texto = aguaAlertasTextoConfirmacao(alertas)
-    if (texto && !confirm(texto)) return
+    if (texto && !(await sigucConfirmar({ titulo: 'Valores fora do esperado', texto, ok: 'Promover mesmo assim' }))) return
 
     // Mesma regra de pages/agua-laudos.html (migration 310): promover
     // sem NENHUM resultado de laboratório preenchido devolveria a

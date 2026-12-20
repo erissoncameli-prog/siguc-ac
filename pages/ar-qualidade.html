@@ -5,8 +5,11 @@
 <title>SIGUC-AC · Qualidade do Ar</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/agua-painel.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/agua-painel-mesa.css">
+<link rel="stylesheet" href="../css/ar-qualidade.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="../js/observability.js"></script>
@@ -19,41 +22,8 @@
 <script src="../js/agua-painel.js"></script>
 <script src="../js/ar-qualidade.js"></script>
 <script src="../js/ar-fumaca.js"></script>
-<style>
-.ar-fumaca-canvas { position:absolute; top:0; left:0; z-index:450; pointer-events:none }
-.ar-fumaca-ctrl { margin:10px !important }
-.ar-fumaca-btn {
-  background:var(--branco); border:none; border-radius:4px; padding:6px 10px; font:inherit; font-size:11.5px;
-  font-weight:600; color:var(--cinza-700); cursor:pointer; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.35);
-}
-.ar-fumaca-btn:hover { background:var(--cinza-50) }
-.ar-fumaca-btn[aria-pressed="true"] { color:var(--floresta) }
-.arq-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; margin-bottom:16px }
-.arq-kpi { background:var(--branco); border:1px solid var(--borda); border-radius:var(--adash-raio); padding:16px 18px; box-shadow:var(--sombra) }
-.arq-kpi-val { font-size:28px; font-weight:700; line-height:1.05; font-variant-numeric:tabular-nums; color:var(--cinza-900) }
-.arq-kpi-lab { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--cinza-500); margin-top:3px }
-.arq-kpi-sub { font-size:11.5px; color:var(--cinza-500); margin-top:6px }
-
-.arq-tab { width:100%; border-collapse:collapse; font-size:13px }
-.arq-tab th { text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--cinza-500); font-weight:700; padding:0 10px 8px 0; white-space:nowrap }
-.arq-tab td { padding:9px 10px 9px 0; border-top:1px solid var(--borda); vertical-align:middle }
-.arq-tab td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
-.arq-tab tbody tr { cursor:pointer }
-.arq-tab tbody tr:hover { background:var(--cinza-50) }
-.arq-nome { font-weight:600; color:var(--cinza-900) }
-.arq-sub { font-size:11px; color:var(--cinza-500) }
-
-.arq-situacao {
-  display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
-  padding:2px 9px; border-radius:999px; border:1px solid currentColor; white-space:nowrap;
-}
-.arq-situacao-dot { width:8px; height:8px; border-radius:50%; background:currentColor; flex:none }
-.arq-vazio { text-align:center; color:var(--cinza-500); padding:36px 16px; font-size:13px }
-.arq-hint { font-size:11.5px; color:var(--cinza-500); line-height:1.5 }
-.arq-mapa-legenda-chip { display:inline-flex; align-items:center; gap:4px; font-size:10px; color:var(--cinza-700) }
-</style>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 <script>
 ;(async function () {
@@ -62,7 +32,7 @@
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'ar' })
   if (!nivel || nivel === 'sem_acesso') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Você não tem acesso ao módulo Qualidade do Ar.</div>'
+    document.body.innerHTML = '<div class="mesa-sem-acesso">Você não tem acesso ao módulo Qualidade do Ar.</div>'
     return
   }
 
@@ -95,10 +65,10 @@
           <div><p class="adash-card-tit">Sensores da rede MPAC</p>
             <p class="adash-card-tit-sub">Toque numa linha para ver a série dos últimos 30 dias</p></div>
         </div>
-        <div style="overflow-x:auto"><div id="arq-lista"><div class="arq-vazio">Carregando...</div></div></div>
+        <div class="arq-rolagem"><div id="arq-lista"><div class="arq-vazio">Carregando...</div></div></div>
       </div>
 
-      <p class="arq-hint" style="margin-top:14px">
+      <p class="arq-hint arq-mt14">
         <strong>Sem classificação por faixa (tipo IQAr).</strong> A Resolução CONAMA Nº 506/2024 define um índice
         oficial de qualidade do ar, mas as faixas numéricas dela não foram confirmadas contra o texto oficial nesta
         entrega — mostrar uma classificação "boa/ruim" sem essa confirmação seria arriscar uma leitura errada de
@@ -106,7 +76,7 @@
         boletins. Quando as faixas da 506/2024 forem confirmadas, entram no cálculo — nunca na tela sozinha.
       </p>
     </div>
-    <div class="modal-overlay" id="arq-modal"><div class="modal" id="arq-modal-inner" style="max-width:820px"></div></div>`
+    <div class="modal-overlay" id="arq-modal"><div class="modal arq-modal" id="arq-modal-inner"></div></div>`
 
   bIconsAplicar(document.getElementById('app'))
 
@@ -174,8 +144,9 @@
 
   // ── Render ───────────────────────────────────────────────────────
   function chipSituacao(pm25) {
-    const cor = arPm25Cor(pm25)
-    return `<span class="arq-situacao" style="color:${cor}"><span class="arq-situacao-dot"></span>${esc(arPm25Situacao(pm25))}</span>`
+    // cor por classe (token do tema), não pela cor do marcador do mapa: no escuro o vermelho do mapa perde contraste
+    const est = (pm25 == null || !isFinite(pm25)) ? 'sem' : (Number(pm25) <= AR_OMS_LIMITE_24H ? 'ok' : 'acima')
+    return `<span class="arq-situacao arq-s-${est}"><span class="arq-situacao-dot"></span>${esc(arPm25Situacao(pm25))}</span>`
   }
 
   function renderKpis() {
@@ -193,7 +164,7 @@
         <div class="arq-kpi-sub">Referência OMS: ≤ 15 µg/m³ (média diária)</div>
       </div>
       <div class="arq-kpi">
-        <div class="arq-kpi-val" style="color:${r.acima ? '#DC2626' : 'var(--cinza-900)'}">${formatNum(r.acima)}</div>
+        <div class="arq-kpi-val${r.acima ? ' arq-acima' : ''}">${formatNum(r.acima)}</div>
         <div class="arq-kpi-lab">Acima da referência OMS</div>
         <div class="arq-kpi-sub">${r.pior ? 'Pior leitura: ' + esc(r.pior.nome) + ' (' + arPm25Txt(r.pior.pm25_bruto) + ')' : 'Sem leitura'}</div>
       </div>`
@@ -216,8 +187,8 @@
       </tr>`).join('')
     alvo.innerHTML = `<table class="arq-tab">
       <thead><tr>
-        <th>Sensor</th><th style="text-align:right">PM2.5 bruto</th><th style="text-align:right">Umidade</th>
-        <th style="text-align:right">Temperatura</th><th>Situação</th><th style="text-align:right">Última leitura</th>
+        <th>Sensor</th><th class="num">PM2.5 bruto</th><th class="num">Umidade</th>
+        <th class="num">Temperatura</th><th>Situação</th><th class="num">Última leitura</th>
       </tr></thead><tbody>${linhas}</tbody></table>`
   }
 
@@ -228,7 +199,7 @@
     abrir(`<div class="modal-header">
         <div><div class="modal-title">${esc(s.nome)}</div>
           <p class="arq-sub">Sensor ${s.sensor_index}</p></div>
-        <button class="modal-close" onclick="fecharModalAr()">×</button>
+        <button class="modal-close" onclick="fecharModalAr()" aria-label="Fechar"><span data-icon="x"></span></button>
       </div>
       <div class="modal-body"><div class="arq-vazio">Carregando leituras...</div></div>`)
 
@@ -242,7 +213,7 @@
       leituras = data || []
     } catch (err) {
       abrir(`<div class="modal-header"><div class="modal-title">${esc(s.nome)}</div>
-          <button class="modal-close" onclick="fecharModalAr()">×</button></div>
+          <button class="modal-close" onclick="fecharModalAr()" aria-label="Fechar"><span data-icon="x"></span></button></div>
         <div class="modal-body"><p class="arq-hint">Não foi possível carregar as leituras: ${esc(err.message)}</p></div>`)
       return
     }
@@ -251,15 +222,15 @@
     abrir(`<div class="modal-header">
         <div><div class="modal-title">${esc(s.nome)}</div>
           <p class="arq-sub">Sensor ${s.sensor_index} · últimos 30 dias</p></div>
-        <button class="modal-close" onclick="fecharModalAr()">×</button>
+        <button class="modal-close" onclick="fecharModalAr()" aria-label="Fechar"><span data-icon="x"></span></button>
       </div>
       <div class="modal-body">
-        <div style="display:flex;flex-wrap:wrap;gap:18px;margin-bottom:12px">
-          <div><div class="arq-kpi-val" style="font-size:22px">${esc(arPm25Txt(s.pm25_bruto))}</div><div class="arq-kpi-lab">PM2.5 atual (bruto)</div></div>
-          <div style="align-self:center">${chipSituacao(s.pm25_bruto)}</div>
+        <div class="arq-serie-topo">
+          <div><div class="arq-kpi-val arq-kpi-val-m">${esc(arPm25Txt(s.pm25_bruto))}</div><div class="arq-kpi-lab">PM2.5 atual (bruto)</div></div>
+          <div class="arq-centro">${chipSituacao(s.pm25_bruto)}</div>
         </div>
         ${arSerieHTML(leituras, { width: 740, height: 220 })}
-        <p class="arq-hint" style="margin-top:10px">${leituras.length} leitura(s) no período.</p>
+        <p class="arq-hint arq-mt10">${leituras.length} leitura(s) no período.</p>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="fecharModalAr()">Fechar</button>

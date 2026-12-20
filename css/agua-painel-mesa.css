@@ -1,0 +1,20 @@
+/* ── Painel da Água/RH no visual da mesa (Parte 4 de docs/visual/plano.md) ──────────────────
+   css/agua-painel.css é COMPARTILHADO com o painel PÚBLICO (agua-publico.html, sem body.mesa):
+   tudo aqui é escopado em body.mesa, então o público não muda. Carregar DEPOIS de agua-painel.css.
+   Usado por agua-relatorios, agua-mapa, rh-bacias, rh-estacoes, rh-boletim e ar-qualidade. */
+
+/* título do painel em DM Sans dentro da mesa: a serifada (Source Serif 4) foi trocada a pedido do
+   usuário em agua-relatorios ("cara de IA") e a regra da mesa é uma fonte só (só "SIGUC" em Fraunces) */
+body.mesa .adash-titulo, body.mesa .rhb-bacia-nome { font-family: var(--font-sans); letter-spacing: -.02em; }
+
+body.mesa .adash-card { background: var(--sup); border-color: var(--lin); box-shadow: none; }
+body.mesa .adet-param-violado { background: transparent; }
+body.mesa .adet-param-violado span, body.mesa .adet-param-violado strong { color: var(--erro); }
+body.mesa a.adash-pill { text-decoration: none; }
+
+/* aviso/estado do painel: texto em cartão neutro, sem caixa tingida */
+body.mesa .adash-aviso { background: var(--sup); border-color: var(--lin); color: var(--alerta); }
+
+.mesa-sem-acesso { padding: 60px; text-align: center; color: #56655C; font-family: 'DM Sans', sans-serif; }
+.modal.mesa-modal-560 { max-width: 560px; }
+.modal.mesa-modal-600 { max-width: 600px; }

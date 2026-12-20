@@ -1,15 +1,11 @@
 /* ── Recursos Hídricos — Bacias (rh-bacias), Plataformas de Coleta (rh-estacoes) e Boletim (rh-boletim) ──
    Telas convertidas para o visual da mesa (Parte 4 de docs/visual/plano.md): body.mesa + css/mesa.css.
    Cards, mapa e gráficos do painel vêm de css/agua-painel.css (compartilhado com a Água e com o painel
-   PÚBLICO): o que muda no tema da mesa fica aqui, escopado em body.mesa, para não mexer no público.
+   PÚBLICO): o que muda no tema da mesa fica em css/agua-painel-mesa.css, escopado em body.mesa.
    O mapa (Leaflet) fica sempre claro (ilha clara de css/mesa.css). Só tokens; cor de dado (cota, IQA) vem do JS. */
 
 .rh-sem-acesso { padding: 60px; text-align: center; color: #56655C; font-family: 'DM Sans', sans-serif; }
 
-/* ── painel compartilhado (agua-painel.css) no tema da mesa ── */
-body.mesa .adash-card { background: var(--sup); border-color: var(--lin); box-shadow: none; }
-body.mesa .adet-param-violado { background: transparent; }
-body.mesa .adet-param-violado span, body.mesa .adet-param-violado strong { color: var(--erro); }
 .rh-mb16 { margin-bottom: 16px; }
 .rh-rola-x { overflow-x: auto; }
 .rh-dir { text-align: right; }
@@ -126,4 +122,3 @@ html[data-tema="escuro"] body.mesa { --rhh-nivel: #7CCBA0; --rhh-chuva: #7FAEF5;
 .rhb-inmet-item { border: 1px solid var(--borda); border-radius: 9px; padding: 8px 10px; margin-top: 6px; }
 .rhb-inmet-item .t { font-weight: 600; }
 .rh-mb6 { margin-bottom: 6px; }
-body.mesa a.adash-pill { text-decoration: none; }

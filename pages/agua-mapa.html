@@ -2,9 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Qualidade da Água — Mapa</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/guia-app.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/agua-mapa.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -20,16 +24,16 @@
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/agua-iqa-visual.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
-<div id="amapa-gaveta" class="amapa-gaveta">
+<div id="amapa-gaveta" class="amapa-gaveta mesa-ov" data-pilha="propria" role="complementary" aria-label="Detalhe do ponto">
   <div class="amapa-gaveta-head">
     <div>
       <div class="amapa-gaveta-titulo" id="ag-titulo">—</div>
       <div class="amapa-gaveta-sub" id="ag-sub"></div>
     </div>
-    <button class="modal-close" onclick="fecharGaveta()">×</button>
+    <button class="modal-close" onclick="fecharGaveta()" aria-label="Fechar"><span data-icon="x"></span></button>
   </div>
   <div class="amapa-gaveta-body" id="ag-corpo"></div>
 </div>
@@ -127,7 +131,7 @@ let _gavetaAberta = false, _gavetaPontoId = null
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'agua' })
   if (!nivel || nivel === 'sem_acesso') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Você não tem acesso ao módulo Qualidade da Água.</div>'
+    document.body.innerHTML = '<div class="mesa-sem-acesso">Você não tem acesso ao módulo Qualidade da Água.</div>'
     return
   }
 
@@ -150,32 +154,32 @@ let _gavetaAberta = false, _gavetaPontoId = null
 
 function montarConteudo() {
   return `<div class="fade-in">
-    <div class="card" style="margin-bottom:12px;padding:12px 16px">
+    <div class="card amapa-tl-card">
       <div class="amapa-tl">
-        <button class="amapa-tl-btn" id="amapa-tl-prev" onclick="tlAguaAndar(-1)" title="Campanha anterior">‹</button>
+        <button class="amapa-tl-btn" id="amapa-tl-prev" onclick="tlAguaAndar(-1)" title="Campanha anterior" aria-label="Campanha anterior">${bico('chevron-left')}</button>
         <input type="range" id="amapa-tl-slider" min="0" max="0" value="0" oninput="tlAguaSlide()">
-        <button class="amapa-tl-btn" id="amapa-tl-next" onclick="tlAguaAndar(1)" title="Próxima campanha">›</button>
+        <button class="amapa-tl-btn" id="amapa-tl-next" onclick="tlAguaAndar(1)" title="Próxima campanha" aria-label="Próxima campanha">${bico('chevron-right')}</button>
         <div class="amapa-tl-info">
           <strong id="amapa-tl-label">—</strong>
-          <span id="amapa-tl-periodo" style="font-size:11px;color:var(--cinza-500)"></span>
+          <span id="amapa-tl-periodo" class="amapa-tl-periodo"></span>
         </div>
-        <span id="amapa-tl-resumo" style="font-size:12px;color:var(--cinza-500);margin-left:auto"></span>
+        <span id="amapa-tl-resumo" class="amapa-tl-resumo"></span>
       </div>
     </div>
     <div class="amapa-wrapper">
       <div id="amapa"></div>
-      <div id="amapa-legenda" class="amapa-legenda">
+      <div id="amapa-legenda" class="amapa-legenda mesa-claro">
         <div class="amapa-legenda-tit">IQA (preenchimento)</div>
         <div class="amapa-legenda-linha">
           ${Object.entries(IQA_FAIXA_COR).map(([faixa, cor]) => `<span class="amapa-chip"><span class="amapa-dot" style="background:${cor}"></span>${faixa}</span>`).join('')}
         </div>
-        <div class="amapa-legenda-tit" style="margin-top:8px">Conformidade CONAMA (borda)</div>
+        <div class="amapa-legenda-tit esp">Conformidade CONAMA (borda)</div>
         <div class="amapa-legenda-linha">
-          <span class="amapa-chip"><span class="amapa-dot" style="background:#fff;border:2px solid #16A34A"></span>Conforme</span>
-          <span class="amapa-chip"><span class="amapa-dot" style="background:#fff;border:3px solid #DC2626"></span>Violação</span>
+          <span class="amapa-chip"><span class="amapa-dot amapa-dot-conforme"></span>Conforme</span>
+          <span class="amapa-chip"><span class="amapa-dot amapa-dot-violacao"></span>Violação</span>
           <span class="amapa-chip"><span class="amapa-dot amapa-dot-tracejado"></span>Sem limites p/ a classe</span>
         </div>
-        <div class="amapa-legenda-linha" style="margin-top:6px">
+        <div class="amapa-legenda-linha esp">
           <span class="amapa-chip"><span class="amapa-dot amapa-dot-vazado"></span>Sem coleta na campanha</span>
         </div>
         <div class="amapa-legenda-linha">
@@ -341,7 +345,7 @@ function montarCorpoGaveta(p, coleta, camp) {
     </div>
     <div class="divider"></div>
     <div class="ag-secao">
-      <div class="form-section-label" style="padding-top:0">${camp ? camp.ano + ' · ' + ordemLbl : 'Sem campanha selecionada'}</div>`
+      <div class="form-section-label topo">${camp ? camp.ano + ' · ' + ordemLbl : 'Sem campanha selecionada'}</div>`
 
   if (!camp) {
     html += `<div class="form-hint">Nenhuma campanha cadastrada ainda.</div>`
@@ -353,10 +357,10 @@ function montarCorpoGaveta(p, coleta, camp) {
       <div class="ag-linha"><span>Coletor</span><strong>${esc(coleta.coletor_nome || '—')}</strong></div>
       <div class="ag-linha"><span>Laboratório</span><strong>${esc(coleta.laboratorio_nome || '—')}</strong></div>
       <div class="ag-linha"><span>Status</span><span class="badge ${coleta.status === 'completo' ? 'badge-verde' : 'badge-ouro'}">${coleta.status === 'completo' ? 'Completo' : 'Em conferência'}</span></div>
-      ${coleta.status === 'quarentena' && coleta.quarentena_motivo ? `<div class="form-hint" style="margin-top:2px">${esc(coleta.quarentena_motivo)}</div>` : ''}
-      ${coleta.laudo_url ? `<div style="margin-top:8px"><a href="#" ${fotoAttr(coleta.laudo_url)} target="_blank" rel="noopener" class="btn btn-xs btn-secondary">${bico('download')} Ver laudo</a></div>` : ''}
+      ${coleta.status === 'quarentena' && coleta.quarentena_motivo ? `<div class="form-hint ag-mt2">${esc(coleta.quarentena_motivo)}</div>` : ''}
+      ${coleta.laudo_url ? `<div class="ag-mt8"><a href="#" ${fotoAttr(coleta.laudo_url)} target="_blank" rel="noopener" class="btn btn-xs btn-secondary">${bico('download')} Ver laudo</a></div>` : ''}
 
-      <div class="grid-2" style="margin-top:14px">
+      <div class="grid-2 ag-mt14">
         <div class="ag-card-metrica">
           <div class="ag-card-tit">IQA</div>
           <div class="ag-card-valor" style="color:${IQA_FAIXA_COR[coleta.iqa_faixa] || SEM_IQA_COR}">${coleta.iqa != null ? Number(coleta.iqa).toFixed(1) : '—'}</div>
@@ -369,18 +373,18 @@ function montarCorpoGaveta(p, coleta, camp) {
             : coleta.conama_violacoes.length === 0
               ? `<span class="badge badge-verde">Conforme</span>`
               : `<span class="badge badge-erro">${coleta.conama_violacoes.length} violação${coleta.conama_violacoes.length > 1 ? 'ões' : ''}</span>
-                 <div style="margin-top:6px;font-size:11.5px;color:var(--cinza-600)">${coleta.conama_violacoes.map(v => esc(PARAM_LABEL[v] || v)).join(', ')}</div>`}
+                 <div class="ag-violacoes">${coleta.conama_violacoes.map(v => esc(PARAM_LABEL[v] || v)).join(', ')}</div>`}
         </div>
       </div>
 
-      <div class="form-section-label" style="margin-top:16px">Parâmetros medidos</div>
+      <div class="form-section-label esp16">Parâmetros medidos</div>
       <div class="ag-params">
         ${PARAM_FIELDS.filter(([campo]) => coleta[campo] != null).map(([campo, rotulo]) => `
           <div class="ag-param-linha${coleta.conama_violacoes?.includes(campo) ? ' ag-param-violado' : ''}">
             <span>${rotulo}</span><strong>${_fmtN(coleta[campo])}</strong>
           </div>`).join('') || '<div class="form-hint">Nenhum parâmetro numérico registrado.</div>'}
       </div>
-      ${coleta.observacoes ? `<div class="form-section-label" style="margin-top:14px">Observações</div><p style="font-size:12.5px;color:var(--cinza-600);margin:0">${esc(coleta.observacoes)}</p>` : ''}
+      ${coleta.observacoes ? `<div class="form-section-label esp14">Observações</div><p class="ag-obs">${esc(coleta.observacoes)}</p>` : ''}
     `
   }
   html += `</div>`
@@ -403,54 +407,5 @@ function montarCorpoGaveta(p, coleta, camp) {
   return html
 }
 </script>
-<style>
-.amapa-wrapper { position: relative; height: calc(100vh - 176px); min-height: 480px; border-radius: var(--raio-lg); overflow: hidden; border: 1px solid var(--borda); }
-#amapa { position: absolute; inset: 0; z-index: 0; }
-
-.amapa-tl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.amapa-tl-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--borda-forte); background: #fff; cursor: pointer; font-size: 17px; line-height: 1; display: flex; align-items: center; justify-content: center; color: var(--verde-medio); flex-shrink: 0; }
-.amapa-tl-btn:hover:not(:disabled) { background: var(--cinza-50); }
-.amapa-tl-btn:disabled { opacity: .35; cursor: default; }
-#amapa-tl-slider { flex: 1; min-width: 140px; accent-color: var(--verde-medio); }
-.amapa-tl-info { display: flex; flex-direction: column; min-width: 170px; font-size: 13px; }
-
-.amapa-legenda { position: absolute; bottom: 14px; left: 14px; z-index: 500; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.18); padding: 12px 14px; font-family: 'DM Sans', sans-serif; max-width: 240px; }
-.amapa-legenda-tit { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--cinza-500); }
-.amapa-legenda-linha { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; align-items: center; }
-.amapa-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--cinza-700); }
-.amapa-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
-.amapa-dot-tracejado { background: #fff; border: 2px dashed #9CA3AF; }
-.amapa-dot-vazado { background: #fff; border: 2px dashed #9CA3AF; }
-
-.amapa-gaveta { position: fixed; top: 0; right: 0; width: 400px; max-width: 100vw; height: 100vh; background: #fff; z-index: 650; box-shadow: -4px 0 32px rgba(0,0,0,.22); transform: translateX(100%); transition: transform .28s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; overflow: hidden; }
-.amapa-gaveta.aberta { transform: translateX(0); }
-.amapa-gaveta-head { padding: 16px 20px; border-bottom: 1px solid var(--borda); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-shrink: 0; }
-.amapa-gaveta-titulo { font-size: 15px; font-weight: 700; color: var(--cinza-800); }
-.amapa-gaveta-sub { font-size: 12px; color: var(--cinza-500); margin-top: 2px; }
-.amapa-gaveta-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
-@media (max-width: 520px) { .amapa-gaveta { width: 100vw; } }
-
-.ag-secao { font-size: 13px; }
-.ag-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--cinza-50); font-size: 12.5px; color: var(--cinza-600); }
-.ag-linha strong { color: var(--cinza-800); font-weight: 600; text-align: right; }
-.form-section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--verde-medio); padding: 8px 0 4px; margin-bottom: 8px; }
-
-.ag-card-metrica { background: var(--cinza-50); border-radius: var(--raio); padding: 12px; text-align: center; }
-.ag-card-tit { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--cinza-500); margin-bottom: 4px; }
-.ag-card-valor { font-size: 26px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
-
-.ag-params { display: flex; flex-direction: column; }
-.ag-param-linha { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px; font-size: 12px; color: var(--cinza-600); border-radius: 6px; }
-.ag-param-linha strong { color: var(--cinza-800); }
-.ag-param-violado { background: #FEE2E2; }
-.ag-param-violado strong { color: #991B1B; }
-
-.ag-historico { display: flex; flex-direction: column; gap: 4px; }
-.ag-hist-linha { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid transparent; background: transparent; cursor: pointer; font-family: inherit; font-size: 12px; color: var(--cinza-700); text-align: left; }
-.ag-hist-linha:hover { background: var(--cinza-50); }
-.ag-hist-atual { border-color: var(--verde-claro); background: var(--verde-bg); }
-.ag-hist-linha strong { margin-left: auto; color: var(--cinza-800); }
-.ag-hist-conama { font-size: 10px; color: var(--cinza-400); min-width: 48px; text-align: right; }
-</style>
 </body>
 </html>

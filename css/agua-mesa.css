@@ -1,0 +1,72 @@
+/* ── Qualidade da Água · telas de cadastro e lançamento (agua-laudos, agua-conferencia, agua-pontos) ──
+   Visual da mesa (Parte 4 de docs/visual/plano.md): body.mesa + css/mesa.css. Peças comuns às três
+   telas; só tokens; prefixo aq-. Aviso = texto colorido em cartão neutro (sem caixa tingida). */
+
+.form-section-label { font-size: 12.5px; font-weight: 700; color: var(--cinza-800); padding: 8px 0 4px; margin-bottom: 10px;
+  border-bottom: 1px solid var(--borda); }
+
+.aq-intro { color: var(--cinza-500); font-size: 13px; margin: 0 0 16px; max-width: 860px; line-height: 1.55; }
+.aq-nota-motivo { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px;
+  font-size: 13px; color: var(--aviso); margin-bottom: 16px; white-space: pre-wrap; }
+.aq-contexto { font-size: 12px; color: var(--cinza-500); margin-bottom: 12px; }
+.aq-sem-dado { font-size: 12px; color: var(--cinza-400); }
+.aq-barra { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.aq-barra.aq-mb12 { margin-bottom: 12px; }
+.aq-barra .form-control { width: auto; }
+.aq-busca { max-width: 340px; flex: 1 1 240px; }
+.aq-contador { font-size: 12px; color: var(--cinza-500); }
+.aq-vazio { text-align: center; padding: 24px; color: var(--cinza-400); }
+.aq-pequeno { font-size: 12px; }
+.aq-mono-p { font-size: 11px; }
+.aq-sub { color: var(--cinza-400); font-size: 11px; }
+.aq-motivo-cel { font-size: 12px; max-width: 360px; white-space: normal; }
+.aq-motivo-cel .badge { margin-right: 6px; vertical-align: top; }
+.aq-footer-entre { justify-content: space-between; }
+.modal.aq-modal-680 { max-width: 680px; }
+.modal.aq-modal-760 { max-width: 760px; }
+.modal.aq-modal-520 { max-width: 520px; }
+.aq-mt8 { margin-top: 8px; } .aq-mt12 { margin-top: 12px; } .aq-mt16 { margin-top: 16px; }
+.aq-mb12 { margin-bottom: 12px; } .aq-mb16 { margin-bottom: 16px; }
+
+/* filtros da conferência: largura mínima por campo (o rótulo da 1ª opção é o nome do filtro) */
+#ag-f-ano { min-width: 145px; } #ag-f-campanha, #ag-f-bacia { min-width: 175px; } #ag-f-rio { min-width: 165px; }
+#ag-f-municipio { min-width: 200px; } #ag-f-ponto { min-width: 185px; } #ag-f-motivo { min-width: 265px; }
+@media (max-width: 600px) { .aq-barra .form-control, .aq-busca { width: 100%; max-width: none; min-width: 0 !important; flex: 1 1 100%; } }
+
+
+/* ── leitura assistida do laudo (agua-laudos.html) ── */
+.aq-estado { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px; font-size: 12.5px; margin: 8px 0; }
+.aq-estado.erro { color: var(--erro); } .aq-estado.alerta { color: var(--aviso); } .aq-estado.ok { color: var(--sucesso); }
+.aq-estado-tit { font-weight: 650; margin-bottom: 4px; }
+.aq-estado ul { margin: 4px 0 0; padding-left: 18px; }
+.aq-estado-txt { color: var(--cinza-700); }
+.aq-recorte-lin { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; color: var(--cinza-700); font-size: 11.5px; }
+.aq-recorte-rot { min-width: 104px; }
+.aq-recorte-img { height: 24px; border: 1px solid #E5E7EB; border-radius: 4px; background: #fff; }   /* papel: claro nos dois temas */
+.aq-recorte-img.maior { height: 28px; }
+.aq-leitura { border: 1px solid var(--borda); border-radius: var(--raio); padding: 8px 12px; }
+.aq-leitura-lin { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--cinza-100); font-size: 12.5px; }
+.aq-leitura-lin:last-child { border-bottom: 0; }
+.aq-leitura-rot { flex: 1; }
+.aq-leitura-val { min-width: 70px; text-align: right; }
+.aq-conf { font-size: 10.5px; min-width: 36px; text-align: right; color: var(--cinza-400); }
+.aq-conf.alta { color: var(--sucesso); } .aq-conf.media { color: var(--aviso); }
+.aq-prazo { font-size: 11.5px; } .aq-prazo.ok { color: var(--sucesso); } .aq-prazo.alerta { color: var(--aviso); }
+.aq-parser-status { font-size: 12px; color: var(--cinza-500); margin-left: 8px; }
+.aq-link-laudo { font-size: 12px; }
+
+/* ── cadastro (agua-pontos.html) ── */
+.aq-mapa-ponto { height: 240px; border-radius: var(--raio); overflow: hidden; border: 1px solid var(--borda); margin-bottom: 12px; }
+.aq-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.aq-check input { width: auto; }
+.aq-mb6 { margin-bottom: 6px; }
+.aq-json { font-size: 12px; }
+.aq-json-prev { font-size: 11.5px; color: var(--cinza-500); margin-top: 4px; }
+.aq-sel { max-width: 260px; }
+.aq-data { max-width: 160px; }
+.aq-th-check { width: 36px; }
+.aq-acoes-fim { display: flex; justify-content: flex-end; margin: 12px 0 28px; }
+.aq-sub-bloco { font-size: 11.5px; color: var(--cinza-500); }
+.aq-ok-txt { color: var(--sucesso); }
+.aq-erro-txt { color: var(--erro); }
+.aq-alerta-txt { color: var(--aviso); font-weight: 600; }

@@ -2,10 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Qualidade da Água — Laudos</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/guia-app.css">
 <link rel="stylesheet" href="../css/agua-painel.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/agua-painel-mesa.css">
+<link rel="stylesheet" href="../css/agua-mesa.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -23,30 +28,30 @@
 <script src="../js/agua-laudo-kpis.js"></script>
 <script src="../js/qr-scanner.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- Modal de lançamento de laudo -->
 <div class="modal-overlay" id="modal-laudo">
-  <div class="modal" style="max-width:760px">
+  <div class="modal aq-modal-760">
     <div class="modal-header">
       <div class="modal-title">Lançar laudo — <span id="lz-contexto"></span></div>
-      <button class="modal-close" onclick="fecharModalLaudo()">×</button>
+      <button class="modal-close" onclick="fecharModalLaudo()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
       <div id="lz-alertas"></div>
       <div class="form-group"><label class="form-label">Laboratório <span class="obrig">*</span></label>
         <select class="form-control" id="lz-laboratorio"><option value="">Selecione...</option></select></div>
 
-      <div class="form-section-label" style="margin-top:8px">Laudo (PDF ou imagem)</div>
+      <div class="form-section-label aq-mt8">Laudo (PDF ou imagem)</div>
       <div class="form-group">
         <input type="file" id="lz-arquivo" accept="application/pdf,image/*" onchange="lzArquivoEscolhido()">
         <div class="form-hint">Anexado ao lançar. Fica disponível para conferência posterior (leitura só de quem tem acesso ao módulo).</div>
-        <a id="lz-arquivo-atual" style="display:none;font-size:12px" target="_blank" rel="noopener">Ver laudo já anexado</a>
+        <a id="lz-arquivo-atual" class="aq-link-laudo" style="display:none" target="_blank" rel="noopener">Ver laudo já anexado</a>
       </div>
       <div class="form-group" id="lz-parser-area" style="display:none">
         <button class="btn btn-sm btn-secondary" type="button" id="btn-ler-laudo" onclick="lzLerLaudoAutomatico()">Ler laudo automaticamente</button>
-        <span id="lz-parser-status" style="font-size:12px;color:#6B7280;margin-left:8px"></span>
+        <span id="lz-parser-status" class="aq-parser-status"></span>
       </div>
       <div id="lz-identidade-alerta"></div>
       <div id="lz-conferencia-parser"></div>
@@ -54,7 +59,7 @@
       <div class="form-section-label">Campo (conferir/corrigir se necessário)</div>
       <div class="grid-3" id="lz-campo"></div>
 
-      <div class="form-section-label" style="margin-top:8px">Laboratório</div>
+      <div class="form-section-label aq-mt8">Laboratório</div>
       <div class="grid-3" id="lz-lab"></div>
 
       <div class="grid-2">
@@ -133,7 +138,7 @@ let _fila = [], _labs = [], _editandoId = null, _podeEditar = false
 
   const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'agua' })
   if (!nivel || nivel === 'sem_acesso') {
-    document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:\'DM Sans\',sans-serif;color:#6B7280">Você não tem acesso ao módulo Qualidade da Água.</div>'
+    document.body.innerHTML = '<div class="mesa-sem-acesso">Você não tem acesso ao módulo Qualidade da Água.</div>'
     return
   }
   _podeEditar = nivel === 'editar'
@@ -141,19 +146,19 @@ let _fila = [], _labs = [], _editandoId = null, _podeEditar = false
   document.getElementById('app').innerHTML =
     gerarLayout('Qualidade da Água — Laudos', 'agua-laudos') +
     `<div class="fade-in adash">
-      <p style="color:#6B7280;font-size:13px;margin:0 0 16px">
+      <p class="aq-intro">
         Coletas com o campo já preenchido, aguardando o laudo do laboratório. Ordenadas pela mais antiga primeiro.
       </p>
       <div id="lz-kpis"></div>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
-        <input class="form-control" id="lz-filtro" placeholder="Filtrar por ponto, código ANA..." style="max-width:340px" oninput="renderFila()">
+      <div class="aq-barra aq-mb12">
+        <input class="form-control aq-busca" id="lz-filtro" placeholder="Filtrar por ponto, código ANA..." aria-label="Filtrar coletas" oninput="renderFila()">
         <button class="btn btn-secondary" id="lz-btn-scan" onclick="lzEscanearQR()" style="display:none">${bico('camera')} Escanear QR</button>
-        <span id="lz-contador" style="font-size:12px;color:#6B7280"></span>
+        <span id="lz-contador" class="aq-contador"></span>
       </div>
       <div class="card"><div class="table-wrap"><div class="table-scroll">
         <table>
           <thead><tr><th>Código</th><th>Ponto</th><th>Campanha</th><th>Data da coleta</th><th>Aguardando há</th><th>Ações</th></tr></thead>
-          <tbody id="tbody-fila"><tr><td colspan="5" style="padding:12px 14px" aria-busy="true" aria-label="Carregando"><div class="skeleton skeleton-linha" style="width:86%"></div><div class="skeleton skeleton-linha" style="width:72%"></div><div class="skeleton skeleton-linha" style="width:90%"></div><div class="skeleton skeleton-linha" style="width:64%"></div></td></tr></tbody>
+          <tbody id="tbody-fila">${skeletonTabelaHTML(6, 6)}</tbody>
         </table>
       </div></div></div>
     </div>` +
@@ -222,15 +227,15 @@ function renderFila() {
     || (c.ponto_nome || '').toLowerCase().includes(termo)
     || (c.codigo_ana || '').includes(termo))
   document.getElementById('lz-contador').textContent = `${lista.length} de ${_fila.length} aguardando laudo`
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#9CA3AF">Nenhuma coleta aguardando laudo</td></tr>'; return }
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="6" class="aq-vazio">Nenhuma coleta aguardando laudo</td></tr>'; return }
   tbody.innerHTML = lista.map(c => {
     const dias = diasEsperando(c.data_coleta)
     return `
     <tr>
-      <td class="mono" style="font-size:11px">${esc(c.codigo_amostra || '—')}</td>
-      <td>${esc(c.ponto_nome)} <span style="color:#9CA3AF;font-size:11px">(${esc(c.codigo_ana)})</span></td>
-      <td style="font-size:12px">${c.campanha_ano}/${c.campanha_ordem === 'segunda' ? '2ª' : '1ª'}</td>
-      <td style="font-size:12px">${formatData(c.data_coleta)}</td>
+      <td class="mono aq-mono-p">${esc(c.codigo_amostra || '—')}</td>
+      <td>${esc(c.ponto_nome)} <span class="aq-sub">(${esc(c.codigo_ana)})</span></td>
+      <td class="aq-pequeno">${c.campanha_ano}/${c.campanha_ordem === 'segunda' ? '2ª' : '1ª'}</td>
+      <td class="aq-pequeno">${formatData(c.data_coleta)}</td>
       <td><span class="badge ${dias > 30 ? 'badge-erro' : dias > 15 ? 'badge-ouro' : 'badge-cinza'}">${dias} dia${dias === 1 ? '' : 's'}</span></td>
       <td>${_podeEditar ? `<button class="btn btn-xs btn-primary" onclick="abrirLaudo('${c.id}')">Lançar laudo</button>` : '—'}</td>
     </tr>`
@@ -368,11 +373,11 @@ async function lzLerLaudoAutomatico() {
 function _lzRecorteIdentidadeHTML(campo, textoTela) {
   const url = _resultadoParser?.identidade?.recortes?.[campo]
   const rotulo = campo === 'data_coleta' ? 'Data da coleta' : 'Procedência'
-  return `<div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-    <div style="min-width:104px;font-size:11.5px;opacity:.85">${rotulo} no laudo</div>
-    ${url ? `<img src="${url}" alt="recorte de ${esc(rotulo.toLowerCase())} no laudo" style="height:24px;border:1px solid #E5E7EB;border-radius:4px;background:#fff">`
-          : '<span style="font-size:11.5px;opacity:.7">(não foi possível recortar)</span>'}
-    <div style="font-size:11.5px;opacity:.85">· na coleta aberta: <strong>${esc(textoTela)}</strong></div>
+  return `<div class="aq-recorte-lin">
+    <div class="aq-recorte-rot">${rotulo} no laudo</div>
+    ${url ? `<img src="${url}" alt="recorte de ${esc(rotulo.toLowerCase())} no laudo" class="aq-recorte-img">`
+          : '<span>(não foi possível recortar)</span>'}
+    <div>· na coleta aberta: <strong>${esc(textoTela)}</strong></div>
   </div>`
 }
 
@@ -387,13 +392,13 @@ function lzMontarConferenciaParser() {
   // como sempre bloqueou; agora com o recorte junto, para o técnico
   // conferir sem abrir o PDF.
   if (nivel === 'divergente') {
-    alertaEl.innerHTML = `<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#991B1B;margin:8px 0">
-      <div style="font-weight:600;margin-bottom:4px">O laudo parece ser de outra amostra — nada foi preenchido automaticamente</div>
-      <ul style="margin:4px 0 0;padding-left:18px">
+    alertaEl.innerHTML = `<div class="aq-estado erro" role="alert">
+      <div class="aq-estado-tit">O laudo parece ser de outra amostra — nada foi preenchido automaticamente</div>
+      <ul>
         ${r.identidade.problemas.map(p => `<li>${esc(p.campo === 'data_coleta' ? 'Data da coleta' : 'Procedência')}: o laudo diz "${esc(p.pdf)}", a coleta aberta é "${esc(p.tela)}"</li>`).join('')}
       </ul>
       ${r.identidade.problemas.map(p => _lzRecorteIdentidadeHTML(p.campo, p.tela)).join('')}
-      <div style="margin-top:6px">Confira se escolheu o laudo certo antes de digitar manualmente.</div>
+      <div class="aq-estado-txt aq-mt8">Confira se escolheu o laudo certo antes de digitar manualmente.</div>
     </div>`
     document.getElementById('lz-conferencia-parser').innerHTML = ''
     return
@@ -403,45 +408,45 @@ function lzMontarConferenciaParser() {
   // scanner ruim, não amostra errada. Não preenche sozinho: mostra o
   // recorte e deixa o técnico liberar com o olho dele.
   if (nivel === 'nao_confirmado' && !_identidadeLiberada) {
-    alertaEl.innerHTML = `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#92400E;margin:8px 0">
-      <div style="font-weight:600;margin-bottom:4px">Não deu para confirmar sozinho que este laudo é desta amostra</div>
-      <div>A leitura da identificação saiu ilegível — o que não quer dizer que o laudo esteja errado. Compare o recorte do papel com a coleta aberta e libere, se for a mesma.</div>
+    alertaEl.innerHTML = `<div class="aq-estado alerta">
+      <div class="aq-estado-tit">Não deu para confirmar sozinho que este laudo é desta amostra</div>
+      <div class="aq-estado-txt">A leitura da identificação saiu ilegível — o que não quer dizer que o laudo esteja errado. Compare o recorte do papel com a coleta aberta e libere, se for a mesma.</div>
       ${(r.identidade.avisos || []).map(a => _lzRecorteIdentidadeHTML(a.campo, a.tela)).join('')}
-      <button class="btn btn-xs btn-secondary" type="button" style="margin-top:8px" onclick="lzLiberarIdentidade()">Conferi o recorte — é esta amostra</button>
+      <button class="btn btn-xs btn-secondary aq-mt8" type="button" onclick="lzLiberarIdentidade()">Conferi o recorte — é esta amostra</button>
     </div>`
     document.getElementById('lz-conferencia-parser').innerHTML = ''
     return
   }
 
   const avisos = (r.identidade.avisos || []).filter(a => a.motivo === 'ano_ilegivel')
-  alertaEl.innerHTML = `<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;font-size:12.5px;color:#166534;margin:8px 0">
+  alertaEl.innerHTML = `<div class="aq-estado ok">
     ${_identidadeLiberada
       ? 'Identidade liberada por conferência sua — a leitura automática do papel estava ilegível.'
       : `Identidade da amostra confere com o laudo (${esc(r.numeroLaudo || 'nº não lido')}).`}
     Confira cada valor abaixo antes de aceitar — o recorte da imagem é a prova, o texto lido pode errar um dígito.
-    ${avisos.map(a => `<div style="margin-top:4px">Dia e mês da coleta batem; o ano saiu ilegível no papel ("${esc(a.pdf)}") — erro conhecido do scanner, não da amostra.</div>`).join('')}
+    ${avisos.map(a => `<div class="aq-mt8">Dia e mês da coleta batem; o ano saiu ilegível no papel ("${esc(a.pdf)}") — erro conhecido do scanner, não da amostra.</div>`).join('')}
   </div>`
 
   const TODOS = [...CAMPO_FIELDS, ...LAB_FIELDS]
   const linhas = TODOS.filter(([campo]) => _resultadoParser.campos[campo]).map(([campo, rotulo]) => {
     const c = r.campos[campo]
     const semLeitura = c.valor == null
-    const corConf = c.confianca >= 80 ? 'var(--sucesso,#059669)' : c.confianca >= 60 ? 'var(--alerta,#D97706)' : '#9CA3AF'
-    return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F3F4F6">
-      <img src="${c.recorteDataURL}" alt="recorte do laudo" style="height:28px;border:1px solid #E5E7EB;border-radius:4px;background:#fff">
-      <div style="flex:1;font-size:12.5px">${esc(rotulo)}</div>
-      <div style="font-size:12.5px;min-width:70px;text-align:right">
-        ${semLeitura ? '<span style="color:#9CA3AF">sem leitura</span>' : `<strong>${esc(String(c.valor))}</strong>${c.censurado ? ' <span title="valor censurado no laudo">(&lt;LQ)</span>' : ''}`}
+    const classeConf = c.confianca >= 80 ? 'alta' : c.confianca >= 60 ? 'media' : ''
+    return `<div class="aq-leitura-lin">
+      <img src="${c.recorteDataURL}" alt="recorte do laudo" class="aq-recorte-img maior">
+      <div class="aq-leitura-rot">${esc(rotulo)}</div>
+      <div class="aq-leitura-val">
+        ${semLeitura ? '<span class="aq-sem-dado">sem leitura</span>' : `<strong>${esc(String(c.valor))}</strong>${c.censurado ? ' <span title="valor censurado no laudo">(&lt;LQ)</span>' : ''}`}
       </div>
-      <span style="font-size:10.5px;color:${corConf};min-width:36px;text-align:right">${semLeitura ? '' : c.confianca + '%'}</span>
+      <span class="aq-conf ${classeConf}">${semLeitura ? '' : c.confianca + '%'}</span>
       <button class="btn btn-xs btn-secondary" type="button" ${semLeitura ? 'disabled' : ''} onclick="lzAceitarCampo('${campo}')">Aceitar</button>
     </div>`
   }).join('')
 
   document.getElementById('lz-conferencia-parser').innerHTML = `
-    <div class="form-section-label" style="margin-top:8px">Conferência do laudo lido</div>
-    <div style="border:1px solid #E5E7EB;border-radius:8px;padding:8px 12px">${linhas}</div>
-    <button class="btn btn-xs btn-primary" type="button" style="margin-top:8px" onclick="lzAceitarTodosAltaConfianca()">Aceitar todos os de alta confiança (≥80%)</button>
+    <div class="form-section-label aq-mt8">Conferência do laudo lido</div>
+    <div class="aq-leitura">${linhas}</div>
+    <button class="btn btn-xs btn-primary aq-mt8" type="button" onclick="lzAceitarTodosAltaConfianca()">Aceitar todos os de alta confiança (≥80%)</button>
   `
 }
 
@@ -493,10 +498,10 @@ async function lzAvaliarPrazo() {
   if (error) { alertaEl.innerHTML = ''; return [] }
 
   if (!alertas?.length) {
-    alertaEl.innerHTML = '<span style="font-size:11px;color:#059669">Dentro do prazo de preservação para os parâmetros preenchidos.</span>'
+    alertaEl.innerHTML = '<span class="aq-prazo ok">Dentro do prazo de preservação para os parâmetros preenchidos.</span>'
     return alertas || []
   }
-  alertaEl.innerHTML = `<div style="font-size:11px;color:#B45309">
+  alertaEl.innerHTML = `<div class="aq-prazo alerta">
     ${alertas.length} parâmetro${alertas.length > 1 ? 's' : ''} recebido${alertas.length > 1 ? 's' : ''} após o prazo de preservação — só um registro, não impede salvar.
   </div>`
   return alertas
@@ -567,7 +572,7 @@ async function salvarLaudo() {
     return
   }
   const texto = aguaAlertasTextoConfirmacao(alertas)
-  if (texto && !confirm(texto)) return
+  if (texto && !(await sigucConfirmar({ titulo: 'Valores fora do esperado', texto, ok: 'Salvar mesmo assim' }))) return
 
   // Achado real: duas coletas lançadas via app foram marcadas
   // "completo" com o PDF anexado mas ZERO campos de LABORATÓRIO
@@ -645,12 +650,5 @@ function fecharModalLaudo() {
   _editandoId = null
 }
 </script>
-<style>
-.form-section-label {
-  font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .06em; color: var(--verde-medio);
-  padding: 8px 0 4px; margin-bottom: 12px;
-}
-</style>
 </body>
 </html>

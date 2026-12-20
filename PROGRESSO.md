@@ -6,8 +6,8 @@
 ## Estado atual — 27/11/2026
 
 - **Última entrega (19/12/2026)**: Visual do DIMA — Parte 0: inventário (`docs/visual/inventario.md`) e guarda das 52 telas
-  (`tests/visual-casca.test.js` + `tests/visual/linha-base.json`); Parte 1: `css/mesa.css` + `js/tema.js`; Parte 2: menu de vidro, 6 cores, trilho, foto e menu da conta no topo (52 telas); Parte 3: `js/janelas.js` (pilha de janelas, `sigucConfirmar`/`sigucAviso`) e componentes da mesa; Parte 4, Onda A: Usuários, Histórico de acessos, Saúde do sistema, Meus dados, Configurações, Socioeconômico e as 3 telas de Recursos Hídricos em `body.mesa`.
-- **Em andamento**: migração para o visual do DIMA (plano aprovado em `docs/visual/plano.md`). Próximo: resto da Onda A (6 telas da Água e Qualidade do Ar).
+  (`tests/visual-casca.test.js` + `tests/visual/linha-base.json`); Parte 1: `css/mesa.css` + `js/tema.js`; Parte 2: menu de vidro, 6 cores, trilho, foto e menu da conta no topo (52 telas); Parte 3: `js/janelas.js` (pilha de janelas, `sigucConfirmar`/`sigucAviso`) e componentes da mesa; Parte 4, Onda A: Usuários, Histórico de acessos, Saúde do sistema, Meus dados, Configurações, Socioeconômico, as 3 telas de Recursos Hídricos, as 6 da Água e a de Qualidade do Ar em `body.mesa` (Onda A fechada).
+- **Em andamento**: migração para o visual do DIMA (plano aprovado em `docs/visual/plano.md`). Próximo: Onda B (painéis), a confirmar com o usuário.
 - **Pendências e próximos passos por módulo**: seção "Próxima tarefa" no fim do `CLAUDE.md`
   (Diagnóstico Socioeconômico, Recursos Hídricos Fase D, Qualidade da Água).
 - **Antes de criar migration**: rodar `list_migrations` no Supabase; não confiar no número do repositório local.
@@ -24,6 +24,7 @@
 - Parte 4, Onda A, 1º lote: Usuários (números do topo, confirmação em janela, ações por id), Histórico de acessos e Saúde do sistema.
 - Onda A, 2º lote: Meus dados (estilo da LGPD que nunca carregava) e Configurações (barra Salvar no lugar, Hierarquia como consulta).
 - Onda A, 3º lote (20/12): Socioeconômico e Recursos Hídricos; ilha clara para mapas em `css/mesa.css`.
+- Onda A, 4º lote (20/12): Água (6 telas) e Qualidade do Ar; título do painel em DM Sans na mesa (público segue serifado).
 
 ### 27/11/2026
 - Criado este arquivo e a seção "Continuidade entre contas e dispositivos" no `CLAUDE.md`.

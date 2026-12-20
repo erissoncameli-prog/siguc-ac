@@ -221,8 +221,16 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   `css/agua-painel.css` é COMPARTILHADO com o painel público: ajuste de tema dele vai escopado em `body.mesa` (ex.: `css/rh.css`),
   nunca no arquivo. Hidrograma (`js/rh-hidro.js`, também usado no Mapa das UCs): classes `rhh-*` vencem os atributos de cor do SVG
   só no escuro da mesa; fora dela valem os atributos. Achado: Boletim e Plataformas chamavam `toast(…, 'erro'|'sucesso')`, que o
-  `toast` não conhece — erro saía azul como informação; trocado para `error`/`success`. O título do painel da Água/RH segue em
-  Source Serif (escolha do usuário para esse painel; a regra "só o SIGUC em Fraunces" é sobre a Fraunces).
+  `toast` não conhece — erro saía azul como informação; trocado para `error`/`success`.
+  4º lote (20/12, fecha a Onda A): as 6 telas da Água (Pontos — com Etiquetas e Capacitação, que são abas dela —, Laudos,
+  Conferência, Mapa, Relatórios) e Qualidade do Ar. CSS novos: **`css/agua-painel-mesa.css`** (ajustes do painel `adash-*` só
+  em `body.mesa`; usado por Relatórios, Bacias, Plataformas, Boletim e Ar — o painel público não o carrega), **`css/agua-mesa.css`**
+  (prefixo `aq-`, comum a Pontos, Laudos e Conferência), `css/agua-mapa.css`, `css/ar-qualidade.css`. **Título do painel em DM
+  Sans na mesa** (era Source Serif 4; o link do Google Fonts saiu das 5 telas de mesa e ficou só no `agua-publico.html`, que
+  segue serifado). Abas de Pontos viraram `.mesa-aba` com `aria-selected`. Avisos da leitura do laudo (identidade divergente,
+  não confirmada, confere) = cartão neutro com texto colorido (`.aq-estado`); recorte do papel fica branco nos dois temas.
+  `confirm()` de Laudos e Conferência → `sigucConfirmar`. Situação do sensor do Ar por classe (`.arq-s-*`), não pela cor do
+  marcador do mapa (o vermelho do mapa perde contraste no escuro). Gaveta do Mapa da Água = `mesa-ov` + `data-pilha="propria"`.
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5541,8 +5549,9 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes) e 3 lotes da Parte 4, Onda A (Usuários, Histórico de acessos, Saúde do sistema, Meus dados, Configurações,
-Diagnóstico Socioeconômico, Bacias, Plataformas de Coleta, Boletim). Próximo: resto da Onda A (6 telas da Água e Qualidade do Ar). Plano em `docs/visual/plano.md`.
+componentes) e a Parte 4, Onda A inteira (Usuários, Histórico de acessos, Saúde do sistema, Meus dados, Configurações,
+Diagnóstico Socioeconômico, Recursos Hídricos, as 6 telas da Água e Qualidade do Ar — 21 telas em `body.mesa`). Próximo: Onda B
+(painéis: Dashboard, Executivo, Painel do Gestor, Fogo e Desmatamento, Alertas, Relatórios; inclui o Netflora sem menu). Plano em `docs/visual/plano.md`.
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor
