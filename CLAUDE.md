@@ -3253,6 +3253,11 @@ caracteres, com a versão legível em comentário ao lado
   Continua tudo igual: mudança web/PWA vai à produção normalmente,
   service worker invalidado pelo contador de sempre — só que agora,
   além disso, o Android também recebe um Release novo sem intervenção.
+  ⚠️ **A comparação é com o estado ANTES DO PUSH** (`github.event.before`,
+  checkout com histórico inteiro), não com o commit anterior: em
+  20/12/2026 a etapa 1 do Mapa das UCs foi à `main` em 2 commits, a
+  subida dos contadores estava no 1º e o disparo (que olhava só HEAD~1)
+  não gerou APK nenhum. Sem o "antes" (branch nova), cai no HEAD~1.
 - DUPLICAÇÃO OBRIGATÓRIA — Frota tem o MESMO fluxo em duas superfícies
   (páginas web de mesa E o app unificado frota-app.html). Qualquer
   mudança FUNCIONAL num dos pares abaixo (alerta novo, validação nova,

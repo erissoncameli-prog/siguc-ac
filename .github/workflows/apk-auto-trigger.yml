@@ -38,13 +38,16 @@ jobs:
   detectar-e-disparar:
     runs-on: ubuntu-latest
     steps:
+      # Histórico inteiro: o "antes" é o estado anterior ao PUSH (github.event.before), que pode
+      # estar vários commits atrás — com fetch-depth 2 só o commit anterior existia aqui.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Comparar VERSOES (antes × depois) e disparar o(s) app(s) que subiram
         env:
           GH_TOKEN: ${{ github.token }}
+          ANTES: ${{ github.event.before }}
         run: |
           set -euo pipefail
 
@@ -55,8 +58,17 @@ jobs:
               sed -E 's/: */ /'
           }
 
-          if git cat-file -e HEAD~1:pwa/sw.js 2>/dev/null; then
-            git show HEAD~1:pwa/sw.js > /tmp/sw_antes.js
+          # Compara com o estado ANTES DO PUSH inteiro, não com o commit anterior: num push de
+          # vários commits a subida do contador pode estar num commit do meio (20/12/2026: a
+          # etapa 1 do Mapa das UCs subiu os 5 contadores no 1º de 2 commits e nada disparou).
+          # Sem o "antes" (branch nova, 000…0 ou commit fora do histórico), cai no anterior.
+          BASE="HEAD~1"
+          if [ -n "${ANTES:-}" ] && ! echo "$ANTES" | grep -qE '^0+$' && git cat-file -e "${ANTES}^{commit}" 2>/dev/null; then
+            BASE="$ANTES"
+          fi
+          echo "Comparando pwa/sw.js de $BASE com HEAD"
+          if git cat-file -e "$BASE:pwa/sw.js" 2>/dev/null; then
+            git show "$BASE:pwa/sw.js" > /tmp/sw_antes.js
           else
             echo "" > /tmp/sw_antes.js   # primeiro commit com o arquivo — trata tudo como 'subiu'
           fi
