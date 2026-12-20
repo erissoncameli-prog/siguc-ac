@@ -687,6 +687,28 @@ limpa — apagar ~30% de um arquivo histórico é irreversível. A coluna
 `dentro_acre` dela bate 100% com `geo_ponto_no_acre()` (conferido em
 2024: 47.805 × 47.805), e é por ela que a linha do tempo filtra.
 
+## Regra do sistema — foto diária do SICAR nas UCs estaduais (migrations 376–376d, 20/12/2026)
+Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/plano-alerta-car-novo.md`).
+- **Escopo = `car_sicar_ucs_monitoradas()`** (fonte única): UCs **estaduais**, ativas, só o que cai **dentro** da UC (sem
+  zona de amortecimento nem entorno). Gestores: `data/uc_detalhes.json` — os 6 têm conta; ligar `gestor_id` é a Fase 3.
+- **Quem baixa**: `scripts/car_sicar_foto.py` no workflow `.github/workflows/car-sicar.yml` (diário, 09:37 UTC; também roda no
+  push que muda o script). Baixa TODO dia os retângulos das 9 UCs (~7.800 imóveis, ~6 MB) — mais simples e seguro que buscar
+  só o que mudou. Trava: por UC, códigos distintos = `totalFeatures`, senão nada é processado e a execução fica `falhou`.
+- **A regra mora em `car_sicar_processar(execucao)`** (só postgres executa): grava `car_sicar_imoveis` (foto; inclui cancelados),
+  `car_sicar_imovel_uc` (área e % na UC; < 0,01 ha = ruído de divisa) e `car_sicar_eventos` (só inclusão: `novo`,
+  `entrou_na_uc`, `saiu_da_uc`, `cancelado`, `reativado`, `situacao_mudou`, `poligono_mudou`, `sumiu`, `voltou`).
+  **1ª execução = linha de base, sem evento.** `novo` = nunca visto e inscrito depois da foto anterior (−7 dias); CAR antigo
+  que passa a cair na UC = `entrou_na_uc`; quem sumiu e voltou gera só `voltou`.
+- **Data de cancelamento confiável = a observada**: `situacao_desde` (foto em que o SIGUC viu a troca) e `situacao_desde_min`
+  (foto anterior) — "cancelado entre X e Y". `NULL` = já estava assim na linha de base (data desconhecida). Nunca usar
+  `data_atualizacao` do SICAR como data de cancelamento.
+- Sem tabela temporária (a função roda duas vezes na mesma transação nos testes): staging em `car_sicar_staging`/`_staging_uc`
+  (UNLOGGED, limpas pelo script). Leitura por `pode_ver('monitoramento')`; sem dado pessoal (WFS público).
+- ⚠️ `NULL` sem tipo num ramo de `UNION ALL` vira `text` — com coluna `uuid` dá "UNION types text and uuid cannot be matched"
+  (achado pelo teste, 376b). Tipar o `NULL` (`NULL::uuid`).
+- Guarda: `supabase/tests/car/10_foto_sicar.sql` (3 rodadas, produção em transação desfeita; só roda com as tabelas vazias)
+  e `python scripts/car_sicar_foto.py --autoteste` (paginação, contagem, eixo trocado; contrafactual conferido).
+
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
 Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,
 mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do mapa do DIMA).

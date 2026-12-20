@@ -1,0 +1,56 @@
+name: Foto diária do SICAR nas UCs estaduais
+
+# Baixa do WFS do SICAR todos os imóveis que caem nos retângulos das UCs
+# estaduais e grava a foto do dia (migration 376): o banco decide o que é
+# novo, cancelado, mudou de desenho ou sumiu. Roda FORA do banco de
+# propósito — polígono de camada vetorial grande pelo pg_net já reiniciou a
+# produção (ver CLAUDE.md). Grava pela API de gerenciamento, com o mesmo
+# SUPABASE_ACCESS_TOKEN do deploy. A 1ª execução é a linha de base (sem
+# eventos). Plano: docs/car/plano-alerta-car-novo.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'grava = baixa, grava e processa; seco = só mostra o resumo'
+        type: choice
+        options: [grava, seco]
+        default: grava
+  schedule:
+    # 09:37 UTC = 04:37 no Acre: antes do expediente, com o resumo pronto de manhã.
+    - cron: '37 9 * * *'
+  push:
+    # Mudar o script ou o workflow já roda — é o que permite testar a partir
+    # de uma branch (workflow_dispatch só existe na main).
+    paths:
+      - 'scripts/car_sicar_foto.py'
+      - '.github/workflows/car-sicar.yml'
+
+concurrency:
+  group: car-sicar-foto
+  cancel-in-progress: false
+
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Dependências
+        run: pip install 'requests==2.32.5'
+      - name: Autoteste (sem rede)
+        run: python scripts/car_sicar_foto.py --autoteste
+      - name: Foto do SICAR
+        env:
+          MODO: ${{ inputs.modo || 'grava' }}
+        run: |
+          ARGS=""
+          [ "$MODO" = "seco" ] && ARGS="--seco"
+          python scripts/car_sicar_foto.py $ARGS
