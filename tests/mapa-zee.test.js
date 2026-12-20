@@ -62,7 +62,7 @@ async function abrir(page, { manifesto = MANIFESTO, geojsonStatus = 200, reais =
   if (!reais) await page.route('**/data/zee/*.geojson', r => {
     const u = new URL(r.request().url()).pathname; pedidos.push(u);
     if (geojsonStatus !== 200) return r.fulfill({ status: geojsonStatus, body: '' });
-    r.fulfill({ json: u.endsWith('/fase3_gestao.geojson') ? FASE3 : u.endsWith('/fase3_fundiario.geojson') ? FUND : FASE2 });
+    r.fulfill({ json: /\/fase3_gestao(_visual)?\.geojson$/.test(u) ? FASE3 : u.endsWith('/fase3_fundiario.geojson') ? FUND : FASE2 });
   });
   await page.goto(`${BASE}/pages/mapa.html`);
   await page.waitForFunction(() => typeof renderPagina === 'function' && typeof L !== 'undefined' && typeof zeeMontar === 'function');
@@ -388,4 +388,42 @@ test('arquivo listado no manifesto que falha: aviso e a caixa volta a desmarcada
   await expect(page.locator('[data-zee-camada="fase2_gestao"] .zee-status')).toHaveText('Não foi possível carregar o arquivo.');
   await expect(page.locator('[data-zee-camada="fase2_gestao"] [data-zee-acao="ligar"]')).not.toBeChecked();
   expect(await page.evaluate(() => zeeAtiva())).toBe(null);
+});
+
+// Camadas mais leves (WebGIS, etapa 7): no zoom baixo o mapa desenha a versão de desenho do ZEE Fase III
+// (scripts/camadas-leves.js) e NÃO baixa o arquivo inteiro; ao aproximar (zoom 11) troca para o inteiro.
+test('Fase III no zoom baixo usa a versão de desenho; o arquivo inteiro só vem ao aproximar (arquivos reais)', async ({ page }) => {
+  test.setTimeout(120000)
+  const baixados = []
+  page.on('request', r => { const u = r.url(); if (/\/data\/zee\/fase3_gestao/.test(u)) baixados.push(u.split('/').pop()) })
+  await abrir(page, { reais: true });
+  await page.waitForFunction(() => typeof mapaL !== 'undefined' && mapaL);
+  await page.evaluate(() => mapaL.setView([-9.3, -70.5], 8, { animate: false }));
+  await abrirAba(page);
+  await ligar(page, 'fase3_gestao');
+  await page.waitForFunction(() => _zee.layer && _zee.layerFonte);
+  expect(await page.evaluate(() => _zee.layerFonte)).toBe('visual');
+  expect(baixados).toEqual(['fase3_gestao_visual.geojson']);
+  // mesmas 30 feições e o clique responde (pela versão de desenho)
+  expect(await page.evaluate(() => _zee.visual.fase3_gestao.gj.features.length)).toBe(30);
+  expect(await page.evaluate(() => !!zeeNoPonto(L.latLng(-9.3, -70.5)))).toBe(true);
+  await page.evaluate(() => mapaL.setZoom(11, { animate: false }));
+  await page.waitForFunction(() => _zee.layerFonte === 'inteiro', null, { timeout: 30000 });
+  expect(baixados).toContain('fase3_gestao.geojson');
+  // de volta ao zoom baixo, sem baixar de novo
+  await page.evaluate(() => mapaL.setZoom(9, { animate: false }));
+  await page.waitForFunction(() => _zee.layerFonte === 'visual');
+  expect(baixados.filter(b => b === 'fase3_gestao.geojson')).toHaveLength(1);
+});
+
+test('versão de desenho de outro arquivo (feições diferentes do manifesto) não é usada', async ({ page }) => {
+  await abrir(page);
+  await page.route('**/data/zee/fase3_gestao_visual.geojson', r => r.fulfill({ json: FASE2 }));   // 3 feições; o manifesto diz 1
+  await page.waitForFunction(() => typeof mapaL !== 'undefined' && mapaL);
+  await page.evaluate(() => mapaL.setView([-9.3, -70.5], 8, { animate: false }));
+  await abrirAba(page);
+  await ligar(page, 'fase3_gestao');
+  await page.waitForFunction(() => _zee.layer && _zee.layerFonte);
+  expect(await page.evaluate(() => _zee.layerFonte)).toBe('inteiro');
+  expect(await page.evaluate(() => _zee.visual.fase3_gestao)).toBeNull();
 });

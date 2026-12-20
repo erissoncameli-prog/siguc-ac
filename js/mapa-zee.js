@@ -77,7 +77,12 @@ const ZEE_COMP_PANE = 'zeeCompPane'
 const ZEE_ZONA_COR = { 1: '#E69F00', 2: '#009E73', 3: '#CC79A7', 4: '#0072B2' }
 const ZEE_COR_SEM = '#9CA3AF'
 
-const _zee = { mapa: null, aoMudar: null, manifesto: undefined, docs: undefined, quant: undefined, cache: {}, ativa: null, layer: null, pref: {}, comp: {} }
+const _zee = { mapa: null, aoMudar: null, manifesto: undefined, docs: undefined, quant: undefined, cache: {}, visual: {}, ativa: null, layer: null, layerFonte: null, pref: {}, comp: {} }
+// Versão de DESENHO (mais leve) para o zoom baixo, gerada por scripts/camadas-leves.js (WebGIS,
+// etapa 7): o ZEE Fase III inteiro tem 716 mil vértices e cada zoom parava a tela ~0,3–0,5 s.
+// Só desenho: clique, áreas, relatórios e análise usam o arquivo inteiro quando ele já veio
+// (_zeeReg prefere o inteiro); o inteiro só é baixado ao passar do zoom ou quando alguém precisa.
+const ZEE_VISUAL = { fase3_gestao: { arquivo: 'fase3_gestao_visual.geojson', ateZoom: 10 } }
 const ZEE_MODOS = ['zona', 'subzona', 'unidade']
 
 function _zeeEsc(s) { return typeof ccfEsc === 'function' ? ccfEsc(s) : String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) }
@@ -113,6 +118,7 @@ function zeeMontar(mapa, opts = {}) {
   // pelo PONTO clicado, não pelo polígono desenhado.
   mapa.on('click', _zeeCliqueMapa)
   mapa.on('popupopen', _zeePopupAberto)
+  mapa.on('zoomend', _zeeZoomMudou)
   _zeePrefCarregar()
   if (_zee.pref.ativa) zeeAlternar(_zee.pref.ativa, true)
   _zee.pref.comp.forEach(id => zeeComplementar(id, true))
@@ -212,12 +218,8 @@ function _zeeRotuloSubzona(p) {
   return p.zona || 'Zona não informada'
 }
 
-async function _zeeCarregar(id) {
-  if (_zee.cache[id]) return _zee.cache[id]
-  const arq = (_zee.manifesto && _zee.manifesto[id] && _zee.manifesto[id].arquivo) || (id + '.geojson')
-  const r = await fetch(ZEE_BASE + arq)
-  if (!r.ok) throw new Error(`HTTP ${r.status}`)
-  const gj = await r.json()
+// Propriedades de exibição (título e áreas oficiais) e cores de cada modo
+async function _zeePreparar(id, gj) {
   const q = id === 'fase3_gestao' ? await zeeQuantificacoes() : null
   ;(gj.features || []).forEach(f => {
     const p = f.properties = f.properties || {}
@@ -225,8 +227,53 @@ async function _zeeCarregar(id) {
     const of = q && q.classes && q.classes[p.unidade || p.subzona]
     if (of) { p.area_oficial_ha = of.area_2020_ha; p.area_2007_ha = of.area_2007_ha }
   })
-  _zee.cache[id] = { gj, cores: { subzona: _zeeCoresPor(gj, 'subzona'), unidade: _zeeCoresPor(gj, 'unidade') } }
+  return { gj, cores: { subzona: _zeeCoresPor(gj, 'subzona'), unidade: _zeeCoresPor(gj, 'unidade') } }
+}
+
+async function _zeeCarregar(id) {
+  if (_zee.cache[id]) return _zee.cache[id]
+  const arq = (_zee.manifesto && _zee.manifesto[id] && _zee.manifesto[id].arquivo) || (id + '.geojson')
+  const r = await fetch(ZEE_BASE + arq)
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  _zee.cache[id] = await _zeePreparar(id, await r.json())
   return _zee.cache[id]
+}
+
+// Versão de desenho; null se não houver (aí o mapa usa o arquivo inteiro)
+async function _zeeCarregarVisual(id) {
+  const cfg = ZEE_VISUAL[id]
+  if (!cfg) return null
+  if (_zee.visual[id] !== undefined) return _zee.visual[id]
+  try {
+    const r = await fetch(ZEE_BASE + cfg.arquivo)
+    const gj = r.ok ? await r.json() : null
+    // versão de desenho de OUTRO arquivo inteiro (ZEE regerado sem rodar o script): não usa
+    const man = _zee.manifesto && _zee.manifesto[id]
+    const ok = gj && Array.isArray(gj.features) && (!man || man.feicoes == null || man.feicoes === gj.features.length)
+    _zee.visual[id] = ok ? await _zeePreparar(id, gj) : null
+  } catch (_) { _zee.visual[id] = null }
+  return _zee.visual[id]
+}
+
+// Registro para ler propriedades, cores e classes: o inteiro se já veio, senão o de desenho
+function _zeeReg(id) { return _zee.cache[id] || _zee.visual[id] || null }
+function _zeeQuerVisual(id) { const c = ZEE_VISUAL[id]; return !!(c && _zee.mapa && _zee.mapa.getZoom() <= c.ateZoom && _zee.visual[id] !== null) }
+
+// Passou do zoom da versão de desenho: troca a fonte (baixa o inteiro na 1ª vez)
+async function _zeeZoomMudou() {
+  const id = _zee.ativa
+  if (!id || !ZEE_VISUAL[id]) return
+  const quer = _zeeQuerVisual(id) ? 'visual' : 'inteiro'
+  if (quer === _zee.layerFonte) return
+  if (quer === 'visual' && !_zee.visual[id]) await _zeeCarregarVisual(id)
+  if (quer === 'inteiro' && !_zee.cache[id]) {
+    _zeeStatus(id, 'Carregando o desenho detalhado…')
+    try { await _zeeCarregar(id) } catch (e) { _zeeStatus(id, 'Não foi possível carregar o desenho detalhado.', true); return }
+    _zeeStatus(id, `${(_zee.cache[id].gj.features || []).length.toLocaleString('pt-BR')} polígonos`)
+  }
+  if (_zee.ativa !== id) return
+  const agora = _zeeQuerVisual(id) ? 'visual' : 'inteiro'
+  if (agora !== _zee.layerFonte) _zeeDesenhar()
 }
 
 const _ZEE_POPUP = {
@@ -245,7 +292,7 @@ const _ZEE_POPUP = {
 
 function zeePopupHTML(id, feature) {
   const cfg = ZEE_CAMADAS[id]
-  const reg = _zee.cache[id]
+  const reg = _zeeReg(id)
   const c = { id: 'zee-' + id, nome: cfg.curto, cor: zeeCor(feature.properties, reg), geojson: null, style_config: { popup: _ZEE_POPUP } }
   const corpo = typeof ccfPopupHTML === 'function'
     ? ccfPopupHTML(c, feature, {})
@@ -260,7 +307,7 @@ function zeePopupHTML(id, feature) {
 // Feição do ZEE ligado que contém o ponto (só as classes visíveis). Divisa
 // simplificada deixa faixas finas de sobreposição: vale a primeira.
 function zeeNoPonto(latlng) {
-  const id = zeeAtiva(), reg = id && _zee.cache[id]
+  const id = zeeAtiva(), reg = id && _zeeReg(id)
   if (!reg || !latlng || typeof turf === 'undefined') return null
   if (!reg.bbs) reg.bbs = (reg.gj.features || []).map(f => { try { return turf.bbox(f) } catch (_) { return null } })
   const x = latlng.lng, y = latlng.lat, pt = turf.point([x, y])
@@ -334,11 +381,13 @@ document.addEventListener('click', ev => {
 }, true)
 
 function _zeeDesenhar() {
-  if (_zee.layer) { _zee.mapa.removeLayer(_zee.layer); _zee.layer = null }
+  if (_zee.layer) { _zee.mapa.removeLayer(_zee.layer); _zee.layer = null; _zee.layerFonte = null }
   const id = _zee.ativa
-  const reg = id && _zee.cache[id]
+  const visual = _zeeQuerVisual(id) && _zee.visual[id]
+  const reg = id && (visual || _zee.cache[id] || _zee.visual[id])
   if (!reg) return
   const op = _zee.pref.opacidade
+  _zee.layerFonte = reg === _zee.cache[id] ? 'inteiro' : 'visual'
   _zee.layer = L.geoJSON(reg.gj, {
     pane: ZEE_PANE,
     filter: f => _zeeVisivel(f.properties || {}),
@@ -363,7 +412,8 @@ async function zeeAlternar(id, ligar) {
   await zeeManifesto()
   try {
     if (!zeeDisponivel(id)) throw new Error('sem-dado')
-    const reg = await _zeeCarregar(id)
+    // zoom baixo: basta a versão de desenho (o arquivo inteiro vem ao aproximar)
+    const reg = (_zeeQuerVisual(id) && await _zeeCarregarVisual(id)) || await _zeeCarregar(id)
     if (_zee.ativa !== id) return // trocou ou desligou enquanto baixava
     _zeeDesenhar()
     _zeeStatus(id, `${(reg.gj.features || []).length.toLocaleString('pt-BR')} polígonos`)
@@ -477,7 +527,8 @@ function _zeeItensLegendaComp() {
 // "outros" esconderia a que o usuário procura). Classe oculta não entra.
 function _zeeItensLegendaFase() {
   const id = zeeAtiva(); if (!id) return []
-  const reg = _zee.cache[id], op = _zee.pref.opacidade, nome = ZEE_CAMADAS[id].curto, modo = _zee.pref.colorir
+  const reg = _zeeReg(id), op = _zee.pref.opacidade, nome = ZEE_CAMADAS[id].curto, modo = _zee.pref.colorir
+  if (!reg) return []
   const nomes = new Map()
   ;(reg.gj.features || []).forEach(f => {
     const p = f.properties
@@ -515,7 +566,7 @@ function _zeeCamadasHTML() {
   const html = Object.entries(ZEE_CAMADAS).map(([id, t]) => {
     const disp = zeeDisponivel(id)
     const man = (_zee.manifesto && _zee.manifesto[id]) || {}
-    const reg = _zee.cache[id]
+    const reg = _zeeReg(id)
     const status = _zee.manifesto === undefined ? 'Verificando…'
       : !disp ? 'Arquivo ainda não recebido.'
         : (_zee.ativa === id && reg ? `${reg.gj.features.length.toLocaleString('pt-BR')} polígonos` : '')
@@ -595,7 +646,7 @@ function _zeeClasseLinha(cod, rotulo, nome, cor, area, nivel, pai) {
 }
 
 function _zeeClassesHTML() {
-  const id = zeeAtiva(), reg = id && _zee.cache[id]
+  const id = zeeAtiva(), reg = id && _zeeReg(id)
   if (!reg) return ''
   const modo = _zee.pref.colorir, o = _zee.pref.ocultos, fase3 = id === 'fase3_gestao'
   const corDe = (p, k) => { const c = modo !== 'zona' && reg.cores[modo] && reg.cores[modo][_zeeChave(p, modo)]; return c || ZEE_ZONA_COR[p.zona_cod] || ZEE_COR_SEM }

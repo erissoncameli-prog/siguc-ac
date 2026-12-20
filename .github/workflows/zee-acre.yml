@@ -108,6 +108,10 @@ jobs:
           path: zee_extraido.zip
           retention-days: 3
           compression-level: 0   # já é .zip
+      - name: Versão de desenho do ZEE Fase III (scripts/camadas-leves.js)
+        if: ${{ inputs.modo == 'converter' }}
+        # o mapa desenha a versão leve até o zoom 10; regerar junto com o arquivo inteiro
+        run: node scripts/camadas-leves.js
       - name: Gravar no branch
         if: ${{ inputs.modo == 'converter' || inputs.modo == 'fundiario' }}
         # Commit feito com GITHUB_TOKEN não dispara workflow — sem laço.
