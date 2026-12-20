@@ -820,6 +820,25 @@ function folLegendaHTML(itens) {
   }).join('')
 }
 
+// Legenda de quadro desenhada no PDF (jsPDF), em colunas; devolve a altura usada (mm).
+function folLegendaPdf(pdf, itens, x, y, largura, colunas = 2) {
+  const colW = largura / colunas
+  ;(itens || []).forEach((it, k) => {
+    const xx = x + (k % colunas) * colW, yy = y + Math.floor(k / colunas) * 5
+    const hex = String(it.cor || '#888888').replace('#', ''), rgb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) || 0)
+    if (it.simbolo === 'line') {
+      if (it.halo) { pdf.setDrawColor(55, 65, 81); pdf.setLineWidth(1.3); pdf.line(xx, yy - 1.2, xx + 6, yy - 1.2) }
+      pdf.setDrawColor(...rgb); pdf.setLineWidth(it.dash ? 0.4 : 0.7)
+      if (it.dash) pdf.setLineDashPattern([1, 0.7], 0)
+      pdf.line(xx, yy - 1.2, xx + 6, yy - 1.2); pdf.setLineDashPattern([], 0)
+    } else if (it.simbolo === 'circle') { pdf.setFillColor(...rgb); pdf.setDrawColor(255, 255, 255); pdf.setLineWidth(0.3); pdf.circle(xx + 3, yy - 1.2, 1.3, 'FD') }
+    else { pdf.setFillColor(...rgb); pdf.setDrawColor(...rgb); pdf.setLineWidth(0.3); pdf.rect(xx, yy - 2.6, 6, 3, it.somente_borda ? 'S' : 'FD') }
+    pdf.setFont('DMSans', 'normal'); pdf.setFontSize(8); pdf.setTextColor(31, 41, 55)
+    pdf.text(pdf.splitTextToSize(String(it.label || ''), colW - 10)[0], xx + 8, yy)
+  })
+  return Math.ceil((itens || []).length / colunas) * 5
+}
+
 // ── PDF vetorial (jsPDF + svg2pdf.js, vendorizados) ───────────────────
 let _folLibs = null
 function folCarregarLibs() {
@@ -849,6 +868,8 @@ function folNovoPdf(larguraMm, alturaMm) {
 // Desenha a folha na página ATUAL do PDF, como vetor.
 async function folDesenharNoPdf(pdf, folha) {
   const el = new DOMParser().parseFromString(folha.svg, 'image/svg+xml').documentElement
+  // "180mm" no width/height é para a tela; no PDF a unidade já é o mm (com "mm" o svg2pdf aumentava o desenho)
+  el.setAttribute('width', folha.larguraMm); el.setAttribute('height', folha.alturaMm)
   const host = document.createElement('div')
   host.style.cssText = 'position:fixed;left:-99999px;top:0;width:10px;height:10px;overflow:hidden'
   host.appendChild(document.importNode(el, true))
@@ -856,7 +877,10 @@ async function folDesenharNoPdf(pdf, folha) {
   // O svg2pdf parte do princípio de que a fonte atual é a normal e só troca quando muda: se a página
   // anterior (autotable) deixou o negrito ligado, TODO texto da folha sairia em negrito.
   pdf.setFont('DMSans', 'normal'); pdf.setTextColor(0, 0, 0)
-  try { await pdf.svg(host.firstChild, { x: folha.x || 0, y: folha.y || 0, width: folha.larguraMm, height: folha.alturaMm }) }
+  // Pela função (e não por pdf.svg): o jsPDF copia os plugins na criação, e um documento criado antes de o
+  // svg2pdf carregar (PDF do CAR na UC) não teria o método.
+  const desenhar = window.svg2pdf?.svg2pdf || ((el, doc, o) => doc.svg(el, o))
+  try { await desenhar(host.firstChild, pdf, { x: folha.x || 0, y: folha.y || 0, width: folha.larguraMm, height: folha.alturaMm }) }
   finally { host.remove() }
 }
 async function folPdfDaFolha(folha) {
@@ -940,5 +964,5 @@ function folAbrirPrevia({ titulo, gerar, nomeArquivo, formulario = true, valores
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { folQuadro, folDesenhos, folLegendaGrupos, folVista, folEscalaNumerica, folMetrosPorMm, folGrausTexto, folQuebrar, FOLHA_PT, FOLHA_LETRA_MIN_PT }
+  module.exports = { folLegendaPdf, folQuadro, folDesenhos, folLegendaGrupos, folVista, folEscalaNumerica, folMetrosPorMm, folGrausTexto, folQuebrar, FOLHA_PT, FOLHA_LETRA_MIN_PT }
 }

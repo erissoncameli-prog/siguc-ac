@@ -228,6 +228,14 @@ test('emitir: PDF sem dado do titular, com minuta e SNUC; hash = SHA-256 do arqu
   expect(texto).toContain('Gestora Teste')
   expect(texto).not.toContain('Maria Teste')
   expect(texto).not.toContain('456.789')
+  // mapas (etapa 6): dois quadros vetoriais com escala numérica, legenda e localização no Acre
+  expect(texto).toContain('4. MAPAS')
+  expect(texto).toMatch(/Mapa 1: o imóvel .*\(escala 1:[\d.]+\)/)
+  expect(texto).toContain('Imóvel do CAR objeto do pedido (1)')
+  expect(texto).toContain('Área ampliada no mapa 1')
+  expect(texto).toContain('Localização no Acre')
+  expect(texto).toContain('SIRGAS 2000')
+  if (process.env.FOLHA_SAIDA) fs.writeFileSync(require('node:path').join(process.env.FOLHA_SAIDA, 'dossie.pdf'), buf)
 })
 
 test('aba Solicitações: lista, atualiza situação e mostra os modelos com as marcas [CONFERIR]', async ({ page }) => {

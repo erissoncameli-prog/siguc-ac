@@ -545,6 +545,27 @@ test('PDF e Excel saem com o CPF mascarado e a relação completa', async ({ pag
   expect(strings).toContain('**.345.678/****-**');
 });
 
+test('mapa geral da UC: sempre (também sem agrupar), pela prioridade, e vai para o PDF como vetor', async ({ page }) => {
+  await abrir(page);
+  await gerar(page);
+  const geral = page.locator('#caruc-geral svg.fol-quadro');
+  await expect(geral).toHaveCount(1, { timeout: 15000 });
+  const leg = await page.locator('#caruc-geral-leg').textContent();
+  expect(leg).toContain('Limite da UC');
+  expect(leg).toMatch(/CAR — prioridade (alta|média|baixa) \(\d+\)/);
+  expect(await page.locator('#caruc-geral-ref').textContent()).toContain('SIRGAS 2000');
+  const t = await geral.evaluate(svg => [...svg.querySelectorAll('text')].map(x => x.textContent).join(' '));
+  expect(t).toMatch(/1:[\d.]+/);                                          // escala numérica
+  expect(t).toContain('N');
+  await expect(page.locator('#caruc-agrupar')).not.toBeChecked();
+  const [dPdf] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.click('button:has-text("PDF")')]);
+  const { PDFParse } = require('pdf-parse');
+  const texto = (await new PDFParse({ data: fs.readFileSync(await dPdf.path()) }).getText()).text.replace(/\s+/g, ' ');
+  expect(texto).toContain('MAPA GERAL DA UC');                           // antes: sem agrupar, o PDF não tinha mapa
+  expect(texto).toMatch(/CAR — prioridade (alta|média|baixa)/);
+  expect(texto).toContain('Escala 1:');
+});
+
 test('celular (390px): filtros abertos e tabela sem rolagem lateral da página', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await abrir(page);

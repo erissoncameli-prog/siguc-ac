@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/relatorios.css">
+<link rel="stylesheet" href="../css/mapa-folha.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -22,6 +23,7 @@
 <script src="../js/car-uc-cancelamento.js"></script>
 <script src="../js/vendor/proj4-2.11.0.min.js"></script>
 <script src="../js/mapa-moldura.js"></script>
+<script src="../js/mapa-folha.js"></script>
 <script src="../js/car-uc-mapa.js"></script>
 </head>
 <body class="mesa">
@@ -538,6 +540,22 @@ function carucAtualizar(focarChave) {
   document.getElementById('caruc-conteudo').innerHTML = _carucConteudoHTML(relF)
   _carucAjustarMapaBox()
   _carucDesenharMapas(relF)
+  _carucDesenharMapaGeral(relF)
+}
+
+// Mapa geral da UC (js/car-uc-mapa.js → folQuadro): o recorte inteiro, pela prioridade.
+let _carucGeralVez = 0
+async function _carucDesenharMapaGeral(rel) {
+  const vez = ++_carucGeralVez
+  const alvo = document.getElementById('caruc-geral')
+  if (!alvo) return
+  let q = null
+  try { q = typeof carucMapaGeral === 'function' ? await carucMapaGeral(rel, { fundo: rel.opcoes.fundoMapa || 'satelite' }) : null } catch (e) { console.warn('[caruc] mapa geral', e) }
+  if (vez !== _carucGeralVez || !document.getElementById('caruc-geral')) return
+  if (!q) { alvo.innerHTML = '<p class="caruc-nota">Mapa geral indisponível (sem o limite da UC).</p>'; return }
+  alvo.innerHTML = q.svg
+  document.getElementById('caruc-geral-leg').innerHTML = folLegendaHTML(q.legenda)
+  document.getElementById('caruc-geral-ref').textContent = `${q.referencia}. ${q.notaEscala} Fontes: ${q.fontes.join(' · ')}.${q.avisos.length ? ' ' + q.avisos.join(' ') : ''}`
 }
 
 // Mapas por titular: o vetor sai na hora; com satélite, a imagem entra
@@ -707,6 +725,13 @@ function _carucConteudoHTML(rel) {
       ${_carucMiniTabela('Por classe SICAR', r.por_classe, 'Classe', 'classe')}
       ${_carucMiniTabela('Por tipo de imóvel', r.por_tipo, 'Tipo', 'tipo')}
       ${_carucMiniTabela('Por tamanho (módulos fiscais)', r.por_faixa, 'Faixa', 'faixaMF')}
+    </div>
+
+    <div class="card" style="margin-bottom:16px" id="caruc-geral-card">
+      <div class="card-header"><div><div class="card-title">Mapa geral da UC</div>
+        <div class="card-subtitle">Os ${formatNum(rel.imoveis.length, 0)} imóveis da relação, pela prioridade para fiscalização. Vai também para o PDF.</div></div></div>
+      <div class="card-body"><div id="caruc-geral" class="caruc-geral" aria-live="polite" style="aspect-ratio:190/135">${skeletonBlocoHTML(4)}</div>
+        <div id="caruc-geral-leg" class="caruc-geral-leg"></div><div id="caruc-geral-ref" class="caruc-nota"></div></div>
     </div>
 
     <div class="card" style="margin-bottom:16px" id="caruc-tabela-card">

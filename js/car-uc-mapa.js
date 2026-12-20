@@ -256,7 +256,7 @@ function carucMapaSVGs(dados, vistas, opts = {}) {
     const v = vistas.acre, cor = CARUC_MAPA_COR[img.acre ? 'satelite' : 'sem']
     let s = _carucMapaAbrir(v, img.acre, cor, `Acre com ${dados.fora.length} CAR(s) do titular fora da UC`)
     if (dados.acre) s += `<path d="${_carucMapaPath(dados.acre, v.proj)}" fill="${cor.acreFill}" stroke="${cor.uc}" stroke-width="1.6"/>`
-    if (dados.uc) s += `<path d="${_carucMapaPath(dados.uc, v.proj)}" fill="${cor.carFill}" stroke="${cor.car}" stroke-width="1.4"><title>UC</title></path>`
+    if (dados.uc) s += `<path d="${_carucMapaPath(dados.uc, v.proj)}" fill="none" stroke="${cor.uc}" stroke-width="2.2"><title>UC</title></path>`
     const rotular = dados.fora.length <= CARUC_MAPA_ROTULOS_FORA
     for (const f of dados.fora) {
       s += `<path d="${_carucMapaPath(f.geom, v.proj)}" fill="${cor.fora}" stroke="${cor.fora}" stroke-width="1"/>`
@@ -286,6 +286,7 @@ function carucMapaRodapeSVG(dados, vistas, opts = {}) {
   if (dados.zonas?.length) itens.push({ rotulo: 'Zonas de manejo', cor: sat ? '#FFFFFF' : '#0A1A0F', tipo: 'linha', tracejado: true, halo })
   if (vistas.zoom && vistas.uc) itens.push({ rotulo: 'Área ampliada no 1º quadro', cor: cor.destaque, tipo: 'contorno' })
   if (dados.fora?.length) itens.push({ rotulo: 'CAR do titular fora da UC (F1, F2…)', cor: cor.fora, tipo: 'ponto' })
+  if (vistas.acre && dados.acre) itens.push({ rotulo: 'Limite do Acre', cor: cor.uc, tipo: 'contorno', halo })
   const zona = vistas.zoom ? carucMapaZonaUtm(vistas.zoom) : null
   const fundo = opts.fundo === 'satelite'
     ? (opts.semSatelite ? 'Imagem de satélite indisponível nesta geração — mapa sem fundo' : CARUC_MAPA_CREDITO)
@@ -359,6 +360,46 @@ async function carucMapaFundoSatelite(vista, fator = 2) {
   return r
 }
 
+// ── Mapa geral da UC (WebGIS, etapa 6) ───────────────────────────────
+// Todos os imóveis da relação (o recorte dos filtros) sobre a UC e as zonas,
+// pela prioridade para fiscalização — antes o PDF sem "Agrupar por titular"
+// não tinha mapa nenhum. Desenho de js/mapa-folha.js (folQuadro): moldura,
+// grade, norte, escala gráfica e numérica, localização, legenda e fontes
+// geradas do desenho. Vetor no PDF (svg2pdf), nunca imagem da tela.
+const CARUC_GERAL_PRIO = [
+  ['baixa', '#2563EB', 'Prioridade baixa'],
+  ['media', '#F59E0B', 'Prioridade média'],
+  ['alta', '#DC2626', 'Prioridade alta'],          // por último: fica por cima
+]
+async function carucMapaGeral(rel, { fundo = 'satelite', larguraMm = 190, alturaMm = 135 } = {}) {
+  const uc = rel?.geo?.uc
+  if (!uc || typeof folQuadro !== 'function') return null
+  const sat = fundo === 'satelite'
+  const imoveis = (rel.imoveis || []).filter(i => i._mapa)
+  const grupos = []
+  if (rel.geo.zonas?.length) {
+    const cor = sat ? '#FFFFFF' : '#0A1A0F'
+    grupos.push({ rotulo: 'Zonas de manejo', fonte: rel.zoneamento?.fonte ? `Zoneamento: ${rel.zoneamento.fonte}` : null,
+      desenhos: folDesenhos({ type: 'FeatureCollection', features: rel.geo.zonas.map(g => ({ type: 'Feature', properties: {}, geometry: g })) }, { cor, preenchimento: 'none', espessura: 0.25, tracejado: '1 0.8', opacidadeTraco: 0.8 }),
+      legenda: [{ simbolo: 'line', cor, dash: true, halo: sat ? '#374151' : null, label: 'Zonas de manejo' }] })
+  }
+  for (const [nivel, cor, rot] of CARUC_GERAL_PRIO) {
+    const l = imoveis.filter(i => (i.prioridade?.nivel || 'baixa') === nivel)
+    if (!l.length) continue
+    grupos.push({ rotulo: rot, fonte: 'SICAR/SFB (consulta ao vivo)',
+      desenhos: folDesenhos({ type: 'FeatureCollection', features: l.map(i => ({ type: 'Feature', properties: {}, geometry: i._mapa })) }, { cor, preenchimento: cor, opacidade: 0.3, espessura: 0.22 }),
+      legenda: [{ simbolo: 'rect', cor, opacidade: 0.35, label: `CAR — ${rot.toLowerCase()} (${l.length})` }] })
+  }
+  const corUc = sat ? '#FFFFFF' : '#0A1A0F'
+  grupos.push({ rotulo: 'Limite da UC', fonte: 'SEMA-AC e ICMBio (limites das UCs)',
+    desenhos: [...(sat ? folDesenhos(uc, { cor: '#111827', preenchimento: 'none', espessura: 0.9, opacidadeTraco: 0.55 }) : []), ...folDesenhos(uc, { cor: corUc, preenchimento: 'none', espessura: 0.45 })],
+    legenda: [{ simbolo: 'line', cor: corUc, halo: sat ? '#374151' : null, label: 'Limite da UC' }] })
+  const bbox = carucMapaBbox([uc, ...imoveis.map(i => i._mapa)])
+  if (!bbox) return null
+  return folQuadro({ bbox, larguraMm, alturaMm, fundo: sat ? 'esri' : 'sem', grupos, localizacao: true, margem: 0.04,
+    titulo: `Mapa geral — ${rel.uc?.nome || 'UC'}` })
+}
+
 // ── Limite do Acre (painel dos CARs de fora) ─────────────────────────
 let _carucAcrePromise = null
 function carucMapaAcre() {
@@ -406,10 +447,13 @@ async function carucMapaGrupo(rel, g, fundo, acre) {
       vistas.acre ? carucMapaFundoSatelite(vistas.acre) : null,
     ])
     semSatelite = !!((vistas.zoom && !imagemZoom) || (vistas.uc && !imagemUC) || (vistas.acre && !imagemAcre))
+    // Se um quadro ficou sem imagem, todos saem sem: com um quadro no satélite e outro sem, a legenda
+    // (uma só) mostrava as cores de um e o desenho do outro.
+    if (semSatelite) { fundo = 'sem'; imagemZoom = imagemUC = imagemAcre = null }
   }
   return {
     ...carucMapaSVGs(dados, vistas, { fundo, imagemZoom, imagemUC, imagemAcre }),
-    rodape: carucMapaRodapeSVG(dados, vistas, { fundo, semSatelite }),
+    rodape: carucMapaRodapeSVG(dados, vistas, { fundo: semSatelite ? 'satelite' : fundo, semSatelite }),
     dados, semSatelite,
   }
 }
@@ -437,6 +481,6 @@ function carucMapaSvgParaImagem(svg, fator = 2, jpeg = false) {
 if (typeof module !== 'undefined') {
   module.exports = {
     carucMercX, carucMercY, carucMapaBbox, carucMapaVista, carucMapaVistas, carucMapaSVGs,
-    carucMapaGrupoTemMapa, carucMapaDadosGrupo, CARUC_MAPA_MIN_CARS, carucMapaRodapeSVG, carucMapaMetrosPorPx,
+    carucMapaGrupoTemMapa, carucMapaDadosGrupo, carucMapaGeral, CARUC_MAPA_MIN_CARS, carucMapaRodapeSVG, carucMapaMetrosPorPx,
   }
 }

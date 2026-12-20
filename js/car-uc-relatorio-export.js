@@ -122,6 +122,10 @@ async function carucMontarPdf(rel, protocolo) {
   _carucTabelaContagem(ctx, 'Por tipo de imóvel', r.por_tipo, 'Tipo')
   _carucTabelaContagem(ctx, 'Por tamanho (módulos fiscais)', r.por_faixa, 'Faixa')
 
+  // Mapa geral da UC — sempre (antes, sem "Agrupar por titular", o PDF não tinha mapa nenhum).
+  // Vetor (svg2pdf) do MESMO quadro da tela.
+  await _carucPdfMapaGeral(ctx, rel)
+
   // Relação completa — nova página. O PDF leva uma tabela de LEITURA
   // (11 colunas, larguras fixas, texto longo numa linha própria por
   // imóvel); Excel/CSV continuam com todas as colunas separadas.
@@ -257,6 +261,28 @@ function _carucPdfNota(i) {
 // Mapa do titular no PDF: zoom nos CARs + UC inteira (+ Acre quando há
 // CARs de fora), lado a lado, 66 mm de altura — cabe na paisagem com
 // folga. Devolve true se o satélite entrou.
+async function _carucPdfMapaGeral(ctx, rel) {
+  if (typeof carucMapaGeral !== 'function' || typeof folDesenharNoPdf !== 'function') return
+  try {
+    await folCarregarLibs()
+    _agpdfNovaPagina(ctx)
+    _agpdfTitulo(ctx, `Mapa geral da UC — ${rel.imoveis.length} imóveis da relação, pela prioridade`)
+    // o mapa cabe na página junto com a legenda (a folha do relatório é deitada)
+    const larg = ctx.W - 2 * AGPDF_M
+    const alt = Math.round(Math.min(larg * 0.72, ctx.H - AGPDF_RODAPE - ctx.y - 30))
+    const q = await carucMapaGeral(rel, { fundo: rel.opcoes.fundoMapa || 'satelite', larguraMm: larg, alturaMm: alt })
+    if (!q) { _agpdfParagrafo(ctx, 'Mapa geral indisponível (sem o limite da UC).', { muted: true }); return }
+    await folDesenharNoPdf(ctx.pdf, { svg: q.svg, larguraMm: q.larguraMm, alturaMm: q.alturaMm, x: AGPDF_M, y: ctx.y })
+    ctx.y += q.alturaMm + 4
+    ctx.y += folLegendaPdf(ctx.pdf, q.legenda, AGPDF_M, ctx.y, larg) + 3
+    _agpdfParagrafo(ctx, `Referência: ${q.referencia}. ${q.notaEscala}`, { muted: true })
+    _agpdfParagrafo(ctx, `Fontes: ${q.fontes.join(' · ')}.${q.avisos.length ? ' ' + q.avisos.join(' ') : ''}`, { muted: true })
+  } catch (e) {
+    console.warn('[caruc] mapa geral no PDF', e)
+    _agpdfParagrafo(ctx, 'Mapa geral da UC indisponível nesta geração.', { muted: true })
+  }
+}
+
 async function _carucPdfMapaGrupo(ctx, rel, g, fundo, acre) {
   const ALT = 66
   try {

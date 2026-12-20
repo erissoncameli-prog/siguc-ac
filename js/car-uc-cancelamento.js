@@ -314,7 +314,7 @@ async function carucDossieEmitir(btn, c) {
     sol = { id: r.id, protocolo: r.protocolo, emitido_em: new Date().toISOString(), tipo_pedido: c.tipo,
       modelo_versao: c.mod.versao, modelo_situacao: c.mod.situacao, modelo_hash: c.mod.hash_sha256,
       fundamentacao_texto: c.texto, snapshot: c.sn, assinante_nome: nome, assinante_cargo: cargo }
-    const pdf = carucDossieMontarPdf(sol, { cab, logos, mapas })
+    const pdf = await carucDossieMontarPdf(sol, { cab, logos, mapas })
     blob = pdf.output('blob')
     nomeArq = `dossie-car-imac_${sol.protocolo}.pdf`
     carucBaixarBlob(blob, nomeArq)
@@ -339,26 +339,38 @@ async function carucDossieEmitir(btn, c) {
   }
 }
 
-// Mapas rasterizados ANTES do protocolo: zoom no imóvel + UC inteira, no
-// fundo escolhido na consulta (satélite cai para sem fundo se falhar).
+// Mapas montados ANTES do protocolo (o que pode falhar devagar vem antes): dois quadros da folha
+// cartográfica (js/mapa-folha.js) — o imóvel ampliado e a UC inteira com a área ampliada marcada —,
+// vetoriais no PDF (antes: imagens da tela com letra de ~5 pt, sem escala numérica nem localização).
 async function _cdMapasParaPdf(rel, im) {
-  if (!im._mapa || typeof carucMapaVistas !== 'function') return null
-  const dados = _cdMapaDados(rel, im), vistas = carucMapaVistas(dados)
-  const querSat = (rel.opcoes?.fundoMapa || 'satelite') === 'satelite'
-  let imagemZoom = null, imagemUC = null
-  if (querSat) [imagemZoom, imagemUC] = await Promise.all([
-    vistas.zoom ? carucMapaFundoSatelite(vistas.zoom) : null,
-    vistas.uc ? carucMapaFundoSatelite(vistas.uc) : null,
-  ])
-  const sat = querSat && !!imagemZoom && (!vistas.uc || !!imagemUC)
-  const fundo = sat ? 'satelite' : 'sem'
-  const svgs = carucMapaSVGs(dados, vistas, { fundo, imagemZoom, imagemUC })
-  const rodape = carucMapaRodapeSVG(dados, vistas, { fundo: querSat ? 'satelite' : 'sem', semSatelite: querSat && !sat, rotuloCar: CARUC_DOSSIE_ROTULO_MAPA, largura: 860 })
-  const out = { sat, semSatelite: querSat && !sat }
-  if (svgs.zoom) out.zoom = await carucMapaSvgParaImagem(svgs.zoom, 2, sat)
-  if (svgs.uc) out.uc = await carucMapaSvgParaImagem(svgs.uc, 2, sat)
-  if (rodape) out.rodape = await carucMapaSvgParaImagem(rodape, 2, false)
-  return out
+  if (!im._mapa || typeof folQuadro !== 'function') return null
+  await folCarregarLibs()
+  const sat = (rel.opcoes?.fundoMapa || 'satelite') === 'satelite'
+  const fundo = sat ? 'esri' : 'sem'
+  const zonas = rel.geo?.zonas || [], uc = rel.geo?.uc || null
+  const corUc = sat ? '#FFFFFF' : '#0A1A0F', corCar = sat ? '#FACC15' : '#9A3412'
+  const grupoZonas = zonas.length ? [{ rotulo: 'Zonas de manejo', fonte: rel.zoneamento?.fonte ? `Zoneamento: ${rel.zoneamento.fonte}` : null,
+    desenhos: folDesenhos({ type: 'FeatureCollection', features: zonas.map(g => ({ type: 'Feature', properties: {}, geometry: g })) }, { cor: corUc, preenchimento: 'none', espessura: 0.25, tracejado: '1 0.8', opacidadeTraco: 0.8 }),
+    legenda: [{ simbolo: 'line', cor: corUc, dash: true, halo: sat ? '#374151' : null, label: 'Zonas de manejo' }] }] : []
+  const grupoUc = uc ? [{ rotulo: 'Limite da UC', fonte: 'SEMA-AC e ICMBio (limites das UCs)',
+    desenhos: [...(sat ? folDesenhos(uc, { cor: '#111827', preenchimento: 'none', espessura: 0.9, opacidadeTraco: 0.55 }) : []), ...folDesenhos(uc, { cor: corUc, preenchimento: 'none', espessura: 0.45 })],
+    legenda: [{ simbolo: 'line', cor: corUc, halo: sat ? '#374151' : null, label: 'Limite da UC' }] }] : []
+  const grupoCar = { rotulo: CARUC_DOSSIE_ROTULO_MAPA, fonte: 'SICAR/SFB (consulta ao vivo)',
+    desenhos: folDesenhos(im._mapa, { cor: corCar, preenchimento: corCar, opacidade: 0.3, espessura: 0.45 }),
+    legenda: [{ simbolo: 'rect', cor: corCar, opacidade: 0.35, label: CARUC_DOSSIE_ROTULO_MAPA }] }
+  // 1º: o imóvel (lado mínimo ~2,2 km, como o mapa por titular)
+  const b = carucMapaBbox([im._mapa]), min = CARUC_MAPA_ZOOM_MIN_GRAUS
+  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, mw = Math.max(b[2] - b[0], min) / 2 * 1.25, mh = Math.max(b[3] - b[1], min) / 2 * 1.25
+  const bImovel = [cx - mw, cy - mh, cx + mw, cy + mh]
+  const zoom = await folQuadro({ bbox: bImovel, larguraMm: 88, alturaMm: 78, fundo, grupos: [...grupoZonas, grupoCar, ...grupoUc], titulo: 'Imóvel objeto do pedido' })
+  // 2º: a UC inteira com a área do 1º marcada e a localização no Acre
+  const area = { rotulo: 'Área ampliada no mapa 1', desenhos: folDesenhos({ type: 'Polygon', coordinates: [[[zoom.recorte[0], zoom.recorte[1]], [zoom.recorte[2], zoom.recorte[1]], [zoom.recorte[2], zoom.recorte[3]], [zoom.recorte[0], zoom.recorte[3]], [zoom.recorte[0], zoom.recorte[1]]]] }, { cor: '#DC2626', preenchimento: 'none', espessura: 0.5 }),
+    legenda: [{ simbolo: 'rect', cor: '#DC2626', somente_borda: true, label: 'Área ampliada no mapa 1' }] }
+  const geral = uc ? await folQuadro({ bbox: carucMapaBbox([uc, im._mapa]), larguraMm: 88, alturaMm: 78, fundo, grupos: [...grupoZonas, grupoCar, ...grupoUc, area], localizacao: true, titulo: 'UC inteira' }) : null
+  const legenda = [], vistos = new Set()
+  ;[zoom, geral].filter(Boolean).forEach(q => q.legenda.forEach(it => { if (!vistos.has(it.label)) { vistos.add(it.label); legenda.push(it) } }))
+  const fontes = [...new Set([zoom, geral].filter(Boolean).flatMap(q => q.fontes))]
+  return { zoom, geral, legenda, fontes, sat: fontes.some(f => /Esri/.test(f)), avisos: [...new Set([zoom, geral].filter(Boolean).flatMap(q => q.avisos))] }
 }
 
 // ── PDF do dossiê (retrato) ─────────────────────────────────────────
@@ -378,7 +390,7 @@ function _cdLinhas(ctx, texto, opts = {}) {
   ctx.y += opts.depois ?? 2
 }
 
-function carucDossieMontarPdf(sol, { cab, logos, mapas }) {
+async function carucDossieMontarPdf(sol, { cab, logos, mapas }) {
   const { jsPDF } = window.jspdf
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true })
   pdf.addFileToVFS('DMSans-Regular.ttf', BIOPDF_FONT_REGULAR_B64); pdf.addFont('DMSans-Regular.ttf', 'DMSans', 'normal')
@@ -447,30 +459,18 @@ function carucDossieMontarPdf(sol, { cab, logos, mapas }) {
   } else _cdLinhas(ctx, sn.zoneamento_fonte ? 'O imóvel não atinge nenhuma zona de manejo cadastrada.' : 'UC sem zoneamento cadastrado no sistema.', { tam: 8, cor: AGPDF_COR.muted2 })
   if (sn.zee?.length) _cdLinhas(ctx, 'ZEE Fase III (parte na UC): ' + sn.zee.map(z => z.cod + (z.ha != null ? ` (${_cdN(z.ha)} ha)` : '')).join('; ') + '.', { tam: 8 })
 
-  if (mapas && (mapas.zoom || mapas.uc)) {
+  if (mapas && mapas.zoom) {
     const larg = ctx.W - AGPDF_M * 2
-    const imgs = [mapas.zoom, mapas.uc].filter(Boolean)
-    const alt = 78
-    const ws = imgs.map(im => alt * im.w / im.h)
-    const escala = Math.min(1, (larg - 3 * (imgs.length - 1)) / ws.reduce((a, b) => a + b, 0))
     // Título e mapas na mesma página: o título nunca fica sozinho no pé.
-    _agpdfGarantirEspaco(ctx, alt * escala + 18)
+    _agpdfGarantirEspaco(ctx, mapas.zoom.alturaMm + 30)
     _agpdfTitulo(ctx, '4. Mapas')
-    let x = AGPDF_M
-    imgs.forEach((im, k) => {
-      const w = ws[k] * escala, h = alt * escala
-      pdf.addImage(im.dataUrl, mapas.sat ? 'JPEG' : 'PNG', x, ctx.y, w, h)
-      pdf.setDrawColor(...AGPDF_COR.borda); pdf.setLineWidth(0.2); pdf.rect(x, ctx.y, w, h)
-      x += w + 3
-    })
-    ctx.y += alt * escala + 4.5
-    _cdLinhas(ctx, 'À esquerda, o imóvel (1) com o limite e as zonas da UC; à direita, a UC inteira com a área ampliada marcada.', { tam: 7.6, cor: AGPDF_COR.muted2 })
-    if (mapas.rodape) {
-      const h = larg * mapas.rodape.h / mapas.rodape.w
-      _agpdfGarantirEspaco(ctx, h + 2)
-      pdf.addImage(mapas.rodape.dataUrl, 'PNG', AGPDF_M, ctx.y, larg, h)
-      ctx.y += h + 4
-    }
+    await folDesenharNoPdf(pdf, { ...mapas.zoom, x: AGPDF_M, y: ctx.y })
+    if (mapas.geral) await folDesenharNoPdf(pdf, { ...mapas.geral, x: ctx.W - AGPDF_M - mapas.geral.larguraMm, y: ctx.y })
+    ctx.y += mapas.zoom.alturaMm + 4.5
+    _cdLinhas(ctx, `Mapa 1: o imóvel com o limite e as zonas da UC (escala 1:${mapas.zoom.escala.toLocaleString('pt-BR')}).${mapas.geral ? ` Mapa 2: a UC inteira com a área ampliada marcada e a localização no Acre (1:${mapas.geral.escala.toLocaleString('pt-BR')}).` : ''} Escalas numéricas na folha A4 impressa a 100%.`, { tam: 7.6, cor: AGPDF_COR.muted2 })
+    _agpdfGarantirEspaco(ctx, Math.ceil(mapas.legenda.length / 2) * 5 + 12)
+    ctx.y += folLegendaPdf(pdf, mapas.legenda, AGPDF_M, ctx.y + 2, larg) + 3
+    _cdLinhas(ctx, `Referência: ${mapas.zoom.referencia}. Fontes: ${mapas.fontes.join(' · ')}.${mapas.avisos.length ? ' ' + mapas.avisos.join(' ') : ''}`, { tam: 7.6, cor: AGPDF_COR.muted2 })
   }
 
   _agpdfTitulo(ctx, `${mapas ? 5 : 4}. Outras informações das bases oficiais`)
