@@ -36,6 +36,12 @@ import requests
 
 REF = os.environ.get('SUPABASE_REF', 'atqtybcsvepdabsvgaly')
 WFS = 'https://geoserver.car.gov.br/geoserver/sicar/wfs'
+# O runner do GitHub não conecta direto no SICAR (1ª execução, 20/12/2026: tempo
+# esgotado na conexão — o servidor do governo não responde a esses IPs). O banco e
+# o proxy do próprio SIGUC na Vercel alcançam; o pedido vai pelo proxy, o mesmo que
+# o Mapa das UCs usa. CAR_DIRETO=1 pede direto (ex.: rodar de uma máquina no Brasil).
+PROXY = os.environ.get('CAR_PROXY', 'https://siguc-ac.vercel.app/api/car-proxy')
+DIRETO = os.environ.get('CAR_DIRETO') == '1'
 TIPO = 'sicar:sicar_imoveis_ac'
 PAGINA = 1000
 UA = {'User-Agent': 'SIGUC-AC/1.0 (SEMA-AC; foto diaria do CAR nas UCs)'}
@@ -78,10 +84,14 @@ def wfs_pagina(bbox, inicio, sessao=None):
         'BBOX': '{:.6f},{:.6f},{:.6f},{:.6f},EPSG:4326'.format(*bbox),
     }
     s = sessao or requests
+    url_wfs = requests.Request('GET', WFS, params=params).prepare().url
     erro = None
     for tentativa in range(4):
         try:
-            r = s.get(WFS, params=params, headers=UA, timeout=180)
+            if DIRETO:
+                r = s.get(url_wfs, headers=UA, timeout=(30, 150))
+            else:
+                r = s.get(PROXY, params={'url': url_wfs}, headers=UA, timeout=(30, 150))
             texto = r.text
             if texto.lstrip().startswith('<'):
                 raise RuntimeError('SICAR devolveu erro em XML: ' + texto[:300])

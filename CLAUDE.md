@@ -694,6 +694,8 @@ Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/pl
 - **Quem baixa**: `scripts/car_sicar_foto.py` no workflow `.github/workflows/car-sicar.yml` (diário, 09:37 UTC; também roda no
   push que muda o script). Baixa TODO dia os retângulos das 9 UCs (~7.800 imóveis, ~6 MB) — mais simples e seguro que buscar
   só o que mudou. Trava: por UC, códigos distintos = `totalFeatures`, senão nada é processado e a execução fica `falhou`.
+  ⚠️ **O runner do GitHub não conecta direto no SICAR** (conexão expira; 1ª execução, 20/12/2026): os pedidos vão pelo proxy
+  do próprio SIGUC (`/api/car-proxy`, o mesmo do Mapa). `CAR_DIRETO=1` pede direto, para rodar de uma máquina no Brasil.
 - **A regra mora em `car_sicar_processar(execucao)`** (só postgres executa): grava `car_sicar_imoveis` (foto; inclui cancelados),
   `car_sicar_imovel_uc` (área e % na UC; < 0,01 ha = ruído de divisa) e `car_sicar_eventos` (só inclusão: `novo`,
   `entrou_na_uc`, `saiu_da_uc`, `cancelado`, `reativado`, `situacao_mudou`, `poligono_mudou`, `sumiu`, `voltou`).
