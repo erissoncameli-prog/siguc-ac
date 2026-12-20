@@ -9,11 +9,12 @@
   trilho, conta na foto do topo, pilha de janelas e `sigucConfirmar`) e na Parte 4, **Ondas A e B: 30 das 52 telas de mesa
   em `body.mesa`**. Entrou na `main` de uma vez (12 commits do branch `claude/inspiring-albattani-fszhsv`); `pwa/sw.js`
   frota 117 → 119 (dispara o APK do Frota sozinho).
-- **Em andamento**: migração para o visual do DIMA, plano em `docs/visual/plano.md`. **Próximo: Onda C** — as 22 telas que
-  faltam começam por Frota (11), Biomonitor de mesa (6, mais `relatorios-biomonitor` e `analise-cientifica-biomonitor` na
-  Onda D) e `admin-brigadas`/`relatorios-brigadas`; a Onda C **aposenta os temas de módulo** do Frota e do Biomonitor
-  (decisão de 19/12). Depois a Onda D: Mapa das UCs (moldura no tema, mapa sempre claro), Validação de campo e os
-  relatórios pesados. Lista exata do que falta: `grep -L '<body class="mesa' $(grep -l "gerarLayout('" pages/*.html)`.
+- **Em andamento**: migração para o visual do DIMA, plano em `docs/visual/plano.md`. **Onda C entregue (20/12, branch
+  `claude/vigilant-hamilton-z3560h`, ainda NÃO na `main`)**: 17 telas — Frota (11), Biomonitor de mesa (5) e `admin-brigadas`;
+  47 das 52 telas em `body.mesa`. `pwa/sw.js` frota 119 → 120 (só `js/layout.js` mudou no shell). **Próximo: Onda D** — as 5
+  que faltam: `mapa` (moldura no tema, mapa sempre claro), `validacao-campo`, `relatorios-brigadas`, `relatorios-biomonitor` e
+  `analise-cientifica-biomonitor` (as duas últimas aposentam o `biomonitor-mesa-theme.css`). Lista exata:
+  `grep -L '<body class="mesa' $(grep -l "gerarLayout('" pages/*.html)`.
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
   `pw.config.js` — o `README.md` de lá tem o passo a passo). Trabalhar em lotes de 2 a 5 telas, um commit por lote, sempre
@@ -37,6 +38,8 @@
 ## Histórico
 
 ### 20/12/2026
+- Onda C do visual do DIMA (6 lotes, 17 telas) no branch `claude/vigilant-hamilton-z3560h`. O teste
+  `frota-passageiros` › "busca de passageiro" falha neste ambiente também SEM a mudança (supabase-js do CDN bloqueado).
 - Visual do DIMA publicado na `main` (Partes 0–3 + Ondas A e B). Ferramentas da conversão guardadas em `scripts/visual/`.
 
 ### 19/12/2026

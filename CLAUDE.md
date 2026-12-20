@@ -257,7 +257,7 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   `js/car-uc-mapa.js`). ⚠️ **Teste de tela `body.mesa` define o tema antes de abrir** (`addInitScript` gravando
   `siguc_tema`): sem tema escolhido, a pergunta Claro/Escuro (`#mesa-escolha`) aparece 500 ms depois do layout e intercepta
   os cliques — foi a causa das falhas dos testes do CAR e do teste intermitente de Ajuda da Água. Tela convertida = conferir
-  os testes dela. `tests/menu-vidro.test.js` usa `frota-contratos` como "tela ainda não convertida" (trocar na Onda C).
+  os testes dela. `tests/menu-vidro.test.js` usa `relatorios-brigadas` como "tela ainda não convertida" (Onda D; sai quando as 52 virarem mesa).
   **4º lote (20/12, fecha a Onda B)**: Alertas Ambientais (`css/alertas-ambientais.css`, prefixo `ale-`) e Gestão de Pesquisa
   (`css/pesquisas.css`). Alertas: marcador e janela do mapa ficam com as cores de dado fixas (`COR_SEV`/`COR_TIPO`, ilha
   clara) e ícone por `bico()`; na lista e no painel de análise a severidade é TEXTO colorido (`.ale-sev-*`), sem faixa
@@ -272,6 +272,22 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   fechada fica no DOM, visível e só deslocada, e entrava na pilha ao carregar, prendendo o Tab nela. Gaveta fechada leva
   também `visibility:hidden` (com atraso igual ao da animação). Guardas: `tests/mesa-tema.test.js` (fundo + toda gaveta de
   `pages/` com a classe) e `tests/janelas.test.js` (gaveta fechada fora da pilha), as duas com contrafactual conferido.
+  **Onda C (20/12) — Frota, Biomonitor e Brigadas de mesa; temas de módulo aposentados**: as 11 telas de mesa do Frota, 5 do
+  Biomonitor e `admin-brigadas` em `body.mesa` (faltam só as 5 da Onda D). **`frota-wise-theme.css` agora vale só no app de
+  campo** (`frota-app.html`); **`biomonitor-mesa-theme.css` só em `relatorios-biomonitor` e `analise-cientifica-biomonitor`**
+  (Onda D) — nunca voltar a ligá-los numa tela de mesa. CSS comuns: **`css/frota-mesa.css`** (prefixo `frm-`) e
+  **`css/bio-mesa.css`** (prefixo `bim-`); próprios: `frota-administrar`, `frota-dashboard`, `frota-viagens`, `frota-veiculos`,
+  `biomonitor-bercarios`, `biomonitor-validacao`, `admin-brigadas`. Os selos **`.fw-badge-*` continuam** (vêm de
+  `js/frota-viagens-status.js`, compartilhado com o app): sob `body.mesa` o `frota-mesa.css` os pinta com par claro/escuro, sem
+  `.fw-theme`; `.fw-kpi-*` viraram `.kpi-card neutro`. **Número do topo que pede atenção** (atrasados, sem login, manutenção
+  vencida, alerta aberto, ocupação alta) troca `neutro` por `erro`/`ouro` só quando > 0 — ⚠️ é preciso **tirar** o `neutro`
+  junto (`.kpi-card.neutro` vem depois de `.erro` no `mesa.css` e vence com a mesma especificidade). **Abas embutidas**
+  (`frota-administrar.html`, iframe `?embed=1`): as páginas de dentro também são `body.mesa` e seguem o tema da de fora pelo
+  evento `storage`; a pergunta Claro/Escuro não abre dentro do iframe (`_SIGUC_SEM_MENU` em `js/layout.js`). **Gráfico Chart.js
+  na mesa** (Painel de Frota): texto/linhas/separador lidos dos tokens (`--txt-2`, `--lin`, `--sup`) no `initChart` e redesenho
+  em `SigucTema.aoMudar`; as cores de DADO ficam as validadas. `prompt()` virou janela própria (descartar comunicado em
+  Manutenção, nova equipe em Brigadas) e os `confirm()` das 17 telas viraram `sigucConfirmar`. Validação de Ninhos perdeu o
+  "vidro líquido" (superfície translúcida que não acompanhava o escuro). `scripts/visual/foto.js` serve também o Chart.js local.
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
@@ -5590,9 +5606,9 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
-componentes) e a Parte 4, Ondas A e B inteiras (30 das 52 telas em `body.mesa`; faltam 22) — **em produção desde 20/12/2026**.
-Próximo: Onda C (Frota, Biomonitor e Brigadas de mesa — aposenta os temas de módulo), depois Onda D (Mapa das UCs e
-relatórios pesados). Plano em `docs/visual/plano.md`; ferramentas da conversão em `scripts/visual/` (ver o `README.md` de lá).
+componentes) e a Parte 4, Ondas A e B (em produção desde 20/12/2026) e **Onda C** (20/12, Frota/Biomonitor/Brigadas de mesa —
+temas de módulo aposentados nas telas de mesa): 47 das 52 telas em `body.mesa`. Próximo: Onda D (Mapa das UCs, Validação de
+campo e os relatórios pesados do Biomonitor e das Brigadas). Plano em `docs/visual/plano.md`; ferramentas da conversão em `scripts/visual/` (ver o `README.md` de lá).
 
 **Diagnóstico Socioeconômico** — as 5 fases do plano estão entregues. O que fica
 para depois (§5 do plano, linha "depois"): áudio + transcrição local, editor

@@ -1,0 +1,46 @@
+/* Administrar Brigadas — só tokens. Prefixo abr- (classes antigas brig-/perigo- mantidas). */
+body.mesa .form-section-label { display:block; font-size:14px; font-weight:650; color:var(--txt); letter-spacing:-.01em; text-transform:none;
+  padding:0 0 8px; border-bottom:1px solid var(--lin); margin:0 0 12px; }
+/* Campo de foto do brigadista */
+.brig-foto-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:16px; }
+.brig-foto-avatar { width:96px; height:96px; border-radius:50%; object-fit:cover; border:3px solid var(--pri-600); background:var(--bg-2);
+  display:flex; align-items:center; justify-content:center; color:var(--txt-3); overflow:hidden; flex-shrink:0; }
+.brig-foto-avatar svg { width:40px; height:40px; }
+.brig-foto-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.brig-foto-btn { font-size:12px; font-weight:600; color:var(--pri-700); background:var(--pri-50); border:1px dashed var(--pri-600);
+  border-radius:8px; padding:6px 14px; cursor:pointer; transition:background .15s; }
+html[data-tema="escuro"] .brig-foto-btn { color:var(--pri-400); }
+.brig-foto-btn:hover { background:var(--pri-100); }
+.brig-foto-remover { font-size:11px; color:var(--erro); cursor:pointer; display:none; align-items:center; gap:4px; background:none; border:0; font-family:inherit; }
+.brig-foto-remover svg { width:12px; height:12px; }
+.brig-foto-remover.visivel { display:inline-flex; }
+.abr-foto-acoes { display:flex; flex-direction:column; align-items:center; gap:4px; }
+
+/* Zona de Perigo: título e números em vermelho, cartões neutros (sem caixa tingida) */
+.mesa-aba.tab-perigo { color:var(--erro); }
+.mesa-aba.tab-perigo svg { width:14px; height:14px; vertical-align:-2px; margin-right:4px; }
+.perigo-card { border:1px solid var(--erro-borda); padding:20px; }
+.perigo-header { display:flex; align-items:flex-start; gap:14px; margin-bottom:20px; }
+.perigo-icon { color:var(--erro); flex-shrink:0; }
+.perigo-titulo { font-size:1rem; font-weight:700; color:var(--erro-txt); margin-bottom:2px; }
+.perigo-sub { font-size:.82rem; color:var(--txt-2); }
+.perigo-stats-wrap { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.perigo-stat { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 20px; background:var(--sup-2);
+  border:1px solid var(--lin); border-radius:10px; min-width:100px; }
+.perigo-stat-val { font-size:1.5rem; font-weight:700; color:var(--erro); font-variant-numeric:tabular-nums; }
+.perigo-stat-label { font-size:.72rem; color:var(--txt-2); margin-top:2px; }
+.perigo-acao { display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap; background:var(--sup-2); border:1px solid var(--lin);
+  border-radius:10px; padding:16px 18px; margin-top:4px; }
+.perigo-acao-info { flex:1; min-width:220px; }
+.perigo-acao-info p { font-size:.82rem; color:var(--txt-2); margin:.4rem 0 0; }
+
+/* Natureza da atividade: selo com ícone */
+.abr-nat { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:600; }
+.abr-nat svg { width:12px; height:12px; }
+.abr-nat.prev { background:var(--ok-bg); color:var(--ok-txt); }
+.abr-nat.comb { background:var(--erro-bg); color:var(--erro-txt); }
+.abr-nat.moni { background:var(--info-bg); color:var(--info-txt); }
+.abr-check-ic svg { width:14px; height:14px; vertical-align:-2px; }
+.abr-aviso { font-size:12.5px; padding:10px 12px; border-radius:var(--r-ctl,10px); margin-bottom:14px; background:var(--sup-2);
+  border:1px solid var(--lin); color:var(--alerta-txt); }
+.abr-vazio { text-align:center; padding:24px !important; color:var(--txt-3); }

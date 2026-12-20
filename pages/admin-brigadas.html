@@ -2,8 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Admin Brigadas</title>
 <link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/admin-brigadas.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
@@ -13,21 +17,21 @@
 <script src="../js/qrcode-generator.js"></script>
 <script src="../js/layout.js"></script>
 </head>
-<body>
+<body class="mesa">
 <div id="app"></div>
 
 <!-- ── Modal: Confirmar Senha (Zona de Perigo) ────────────── -->
 <div class="modal-overlay" id="modal-zerar">
   <div class="modal" style="max-width:440px">
-    <div class="modal-header" style="border-bottom-color:#FCA5A5">
-      <div class="modal-title" style="color:#B91C1C;display:flex;align-items:center;gap:8px">
+    <div class="modal-header" style="border-bottom-color:var(--erro-borda)">
+      <div class="modal-title" style="color:var(--erro);display:flex;align-items:center;gap:8px">
         <span data-icon="alert-triangle"></span>
         Confirmar exclusão
       </div>
       <button class="modal-close" onclick="fecharModal('zerar')">×</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:#7F1D1D;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:10px 12px;margin-bottom:16px;line-height:1.5">
+      <p style="font-size:13px;color:var(--erro);background:var(--erro-bg);border:1px solid var(--erro-borda);border-radius:8px;padding:10px 12px;margin-bottom:16px;line-height:1.5">
         Esta ação apagará <strong>permanentemente</strong> todos os registros de campo,
         fauna e fotos de todas as brigadas e <strong>não pode ser desfeita</strong>.
       </p>
@@ -36,7 +40,7 @@
         <input class="form-control" id="zerar-senha" type="password"
                placeholder="Sua senha de acesso ao SIGUC"
                onkeydown="if(event.key==='Enter')confirmarSenhaEZerar()">
-        <span id="zerar-senha-erro" style="font-size:12px;color:#B91C1C;margin-top:4px;display:block"></span>
+        <span id="zerar-senha-erro" style="font-size:12px;color:var(--erro);margin-top:4px;display:block"></span>
       </div>
     </div>
     <div class="modal-footer">
@@ -75,13 +79,13 @@
       <div class="form-group"><label class="form-label">Naturezas vinculadas <span class="obrig">*</span></label>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
           <label style="display:flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer">
-            <input type="checkbox" id="mat-nat-prev" value="prevencao"> 🛡 Prevenção
+            <input type="checkbox" id="mat-nat-prev" value="prevencao"> <span class="abr-check-ic" data-icon="shield"></span> Prevenção
           </label>
           <label style="display:flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer">
-            <input type="checkbox" id="mat-nat-comb" value="combate"> 🔥 Combate
+            <input type="checkbox" id="mat-nat-comb" value="combate"> <span class="abr-check-ic" data-icon="flame"></span> Combate
           </label>
           <label style="display:flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer">
-            <input type="checkbox" id="mat-nat-moni" value="monitoramento"> 🔭 Monitoramento
+            <input type="checkbox" id="mat-nat-moni" value="monitoramento"> <span class="abr-check-ic" data-icon="binoculo"></span> Monitoramento
           </label>
         </div>
       </div>
@@ -186,10 +190,10 @@
 
       <!-- Foto -->
       <div class="brig-foto-wrap">
-        <div class="brig-foto-avatar" id="mbr-foto-preview">🧑</div>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div class="brig-foto-avatar" id="mbr-foto-preview" data-icon="user"></div>
+        <div class="abr-foto-acoes">
           <button type="button" class="brig-foto-btn" data-icon="camera" onclick="document.getElementById('mbr-foto-input').click()">Selecionar foto</button>
-          <span class="brig-foto-remover" id="mbr-foto-remover" onclick="removerFotoBrigadista()">✕ Remover foto</span>
+          <button type="button" class="brig-foto-remover" id="mbr-foto-remover" onclick="removerFotoBrigadista()" data-icon="x">Remover foto</button>
         </div>
         <input type="file" id="mbr-foto-input" accept="image/*" style="display:none" onchange="previewFotoBrigadista(this)">
       </div>
@@ -373,7 +377,7 @@
         <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
           <input type="checkbox" id="mbr-criar-acesso" checked style="width:16px;height:16px;cursor:pointer;margin-top:2px">
           <span>Criar acesso ao SIGUC Brigadas ao salvar
-            <span style="display:block;font-size:11px;color:#9CA3AF">Login pelo e-mail da ficha (ou CPF, se não tiver e-mail), com senha provisória gerada automaticamente e troca obrigatória no 1º acesso.</span>
+            <span style="display:block;font-size:11px;color:var(--cinza-400)">Login pelo e-mail da ficha (ou CPF, se não tiver e-mail), com senha provisória gerada automaticamente e troca obrigatória no 1º acesso.</span>
           </span>
         </label>
       </div>
@@ -393,18 +397,18 @@
       <button class="modal-close" onclick="fecharModal('login')">×</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:#6B7280;margin-bottom:16px">
+      <p style="font-size:13px;color:var(--cinza-500);margin-bottom:16px">
         Será criado um acesso no SIGUC Brigadas para
         <strong id="login-nome-brig"></strong>. O brigadista deverá trocar
         a senha provisória no primeiro acesso.
       </p>
       <div class="form-group"><label class="form-label">E-mail (opcional)</label>
         <input class="form-control" id="login-email" type="email" placeholder="Em branco: usa o e-mail da ficha ou o CPF">
-        <span style="font-size:11px;color:#9CA3AF">Sem e-mail, o brigadista entra no app digitando o CPF.</span>
+        <span style="font-size:11px;color:var(--cinza-400)">Sem e-mail, o brigadista entra no app digitando o CPF.</span>
       </div>
       <div class="form-group"><label class="form-label">Senha Provisória (opcional)</label>
         <input class="form-control" id="login-senha" type="text" placeholder="Em branco: gerada automaticamente">
-        <span style="font-size:11px;color:#9CA3AF">Comunique a senha ao brigadista pessoalmente ou via WhatsApp seguro.</span>
+        <span style="font-size:11px;color:var(--cinza-400)">Comunique a senha ao brigadista pessoalmente ou via WhatsApp seguro.</span>
       </div>
     </div>
     <div class="modal-footer">
@@ -422,8 +426,8 @@
       <button class="modal-close" onclick="fecharModal('credenciais')">×</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:#B45309;background:rgba(245,158,11,.12);border-radius:8px;padding:10px 12px;margin-bottom:14px">
-        ⚠ Anote ou copie as senhas agora — por segurança, elas não poderão ser
+      <p class="abr-aviso" role="note">
+        Anote ou copie as senhas agora — por segurança, elas não poderão ser
         consultadas depois. Repasse a cada brigadista pessoalmente ou via
         WhatsApp seguro. A troca de senha é obrigatória no primeiro acesso.
       </p>
@@ -433,7 +437,7 @@
           <tbody id="cred-tbody"></tbody>
         </table>
       </div></div>
-      <div id="cred-erros" style="display:none;font-size:12px;color:#B91C1C;margin-top:12px"></div>
+      <div id="cred-erros" style="display:none;font-size:12px;color:var(--erro);margin-top:12px"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="copiarCredenciais()">Copiar tudo</button>
@@ -450,8 +454,8 @@
       <button class="modal-close" onclick="fecharModal('qr')">×</button>
     </div>
     <div class="modal-body" style="display:flex;flex-direction:column;align-items:center;gap:16px">
-      <img id="qr-img" src="" alt="QR Code" style="width:220px;height:220px;border-radius:8px;border:1px solid #E5E7EB">
-      <div id="qr-link" style="font-size:12px;color:#6B7280;word-break:break-all;max-width:340px"></div>
+      <img id="qr-img" src="" alt="QR Code" style="width:220px;height:220px;border-radius:8px;border:1px solid var(--cinza-200)">
+      <div id="qr-link" style="font-size:12px;color:var(--cinza-500);word-break:break-all;max-width:340px"></div>
       <button class="btn btn-secondary" style="width:100%" onclick="window.print()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         Imprimir
@@ -468,7 +472,7 @@
       <button class="modal-close" onclick="fecharModal('equipes')">×</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:12px;color:#6B7280;margin:0 0 12px">
+      <p style="font-size:12px;color:var(--cinza-500);margin:0 0 12px">
         Renomeie as equipes e defina o líder de cada uma. Brigadistas são
         vinculados à equipe na edição de cada brigadista.
       </p>
@@ -583,6 +587,24 @@
   </div>
 </div>
 
+<!-- Janela: nome da nova equipe (no lugar do prompt()) -->
+<div class="modal-overlay" id="modal-nova-equipe">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <div class="modal-title">Nova equipe</div>
+      <button class="modal-close" data-fechar onclick="fecharNomeEquipe(null)" aria-label="Fechar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label" for="neq-nome">Nome da equipe</label>
+        <input class="form-control" id="neq-nome" maxlength="40" onkeydown="if(event.key==='Enter')fecharNomeEquipe(this.value)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharNomeEquipe(null)">Cancelar</button>
+      <button class="btn btn-primary" onclick="fecharNomeEquipe(document.getElementById('neq-nome').value)">Criar equipe</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ── URL base do PWA (atualizar quando o app for publicado) ───
 const PWA_BASE_URL = 'https://brigada.siguc.ac.gov.br'
@@ -616,21 +638,19 @@ const LABEL_REGIONAL = {
     gerarLayout('Admin — Brigadas', 'admin-brigadas') +
     `<div class="fade-in">
       <div class="kpi-grid">
-        <div class="kpi-card verde"><div class="kpi-label">Brigadas Ativas</div><div class="kpi-valor" id="k-b">—</div></div>
-        <div class="kpi-card azul"><div class="kpi-label">Brigadistas Ativos</div><div class="kpi-valor" id="k-br">—</div></div>
-        <div class="kpi-card ouro"><div class="kpi-label">Com Login no App</div><div class="kpi-valor" id="k-login">—</div></div>
-        <div class="kpi-card erro"><div class="kpi-label">Sem Login no App</div><div class="kpi-valor" id="k-sem-login">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Brigadas Ativas</div><div class="kpi-valor" id="k-b">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Brigadistas Ativos</div><div class="kpi-valor" id="k-br">—</div></div>
+        <div class="kpi-card neutro"><div class="kpi-label">Com Login no App</div><div class="kpi-valor" id="k-login">—</div></div>
+        <div class="kpi-card neutro" id="kc-sem-login"><div class="kpi-label">Sem Login no App</div><div class="kpi-valor" id="k-sem-login">—</div></div>
       </div>
 
-      <div class="card" style="margin-bottom:16px">
-        <div style="display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.06);border-radius:10px;width:fit-content">
-          <button class="tab-btn ativo" id="tab-brigadas"    onclick="mudarAba('brigadas')">Brigadas</button>
-          <button class="tab-btn"       id="tab-brigadistas" onclick="mudarAba('brigadistas')">Brigadistas</button>
-          <button class="tab-btn"       id="tab-diario"      onclick="mudarAba('diario')">Diário de Atividades</button>
-          <button class="tab-btn"       id="tab-equipamentos" onclick="mudarAba('equipamentos')">Equipamentos</button>
-          <button class="tab-btn"       id="tab-atividades"  onclick="mudarAba('atividades')">Catálogo de Atividades</button>
-          ${usuario.perfil === 'super_admin' ? `<button class="tab-btn tab-perigo" id="tab-perigo" onclick="mudarAba('perigo')" title="Ações destrutivas irreversíveis" data-icon="alert-triangle">Zona de Perigo</button>` : ''}
-        </div>
+      <div class="mesa-abas" role="tablist" aria-label="Administração das brigadas">
+          <button type="button" class="mesa-aba" role="tab" aria-selected="true" aria-controls="aba-brigadas" id="tab-brigadas" onclick="mudarAba('brigadas')">Brigadas</button>
+          <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-brigadistas" id="tab-brigadistas" onclick="mudarAba('brigadistas')">Brigadistas</button>
+          <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-diario" id="tab-diario" onclick="mudarAba('diario')">Diário de Atividades</button>
+          <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-equipamentos" id="tab-equipamentos" onclick="mudarAba('equipamentos')">Equipamentos</button>
+          <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-atividades" id="tab-atividades" onclick="mudarAba('atividades')">Catálogo de Atividades</button>
+          ${usuario.perfil === 'super_admin' ? `<button type="button" class="mesa-aba tab-perigo" role="tab" aria-selected="false" aria-controls="aba-perigo" id="tab-perigo" onclick="mudarAba('perigo')" title="Ações destrutivas irreversíveis">${bico('alert-triangle')}Zona de Perigo</button>` : ''}
       </div>
 
       <!-- Aba Brigadas -->
@@ -842,7 +862,10 @@ async function carregarDados() {
   document.getElementById('k-b').textContent        = _brigadas.filter(b => b.ativa).length
   document.getElementById('k-br').textContent       = _brigadistas.filter(b => b.status === 'ativo').length
   document.getElementById('k-login').textContent    = _brigadistas.filter(b => b.usuario_id).length
-  document.getElementById('k-sem-login').textContent = _brigadistas.filter(b => b.status === 'ativo' && !b.usuario_id).length
+  const semLogin = _brigadistas.filter(b => b.status === 'ativo' && !b.usuario_id).length
+  document.getElementById('k-sem-login').textContent = semLogin
+  const kcSem = document.getElementById('kc-sem-login')   // vermelho só quando falta login
+  if (kcSem) { kcSem.classList.toggle('erro', semLogin > 0); kcSem.classList.toggle('neutro', !semLogin) }
 
   // Popula selects de brigada nos filtros e modais
   ;['fil-brigada-br','mbr-brigada','mb-chefe','fil-brigada-diario','md-brigada','fil-brigada-eq','meq-brigada'].forEach(id => {
@@ -868,7 +891,7 @@ function mudarAba(aba) {
     const abaEl = document.getElementById('aba-' + a)
     const tabEl = document.getElementById('tab-' + a)
     if (abaEl) abaEl.style.display = a === aba ? '' : 'none'
-    if (tabEl) tabEl.classList.toggle('ativo', a === aba)
+    if (tabEl) tabEl.setAttribute('aria-selected', String(a === aba))
   })
   if (aba === 'atividades') carregarAtividades()
   if (aba === 'perigo')     carregarEstatisticasCampo()
@@ -971,9 +994,9 @@ async function confirmarSenhaEZerar() {
 let _atividades    = []
 let _ativEditId    = null
 const NAT_CHIP_ADM = {
-  prevencao:     '<span style="background:rgba(18,166,106,.15);color:#12A66A;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600">🛡 Prevenção</span>',
-  combate:       '<span style="background:rgba(239,91,60,.15);color:#EF5B3C;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600">🔥 Combate</span>',
-  monitoramento: '<span style="background:rgba(59,130,196,.15);color:#3B82C4;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600">🔭 Monitoramento</span>',
+  prevencao:     `<span class="abr-nat prev">${bico('shield')}Prevenção</span>`,
+  combate:       `<span class="abr-nat comb">${bico('flame')}Combate</span>`,
+  monitoramento: `<span class="abr-nat moni">${bico('binoculo')}Monitoramento</span>`,
 }
 
 async function carregarAtividades() {
@@ -990,14 +1013,14 @@ function renderAtividades() {
   const tbody = document.getElementById('tbody-ativ')
   if (!tbody) return
   if (!_atividades.length) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#9CA3AF">Nenhuma atividade cadastrada</td></tr>'
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--cinza-400)">Nenhuma atividade cadastrada</td></tr>'
     return
   }
   tbody.innerHTML = _atividades.map(a => `
     <tr>
       <td style="font-size:1.3rem;text-align:center">${a.icone || '—'}</td>
       <td><strong>${esc(a.label)}</strong></td>
-      <td><code style="font-size:.78rem;background:#f3f4f6;padding:2px 6px;border-radius:4px">${esc(a.slug)}</code></td>
+      <td><code style="font-size:.78rem;background:var(--cinza-100);padding:2px 6px;border-radius:4px">${esc(a.slug)}</code></td>
       <td style="display:flex;gap:4px;flex-wrap:wrap;padding-top:10px">${(a.naturezas||[]).map(n => NAT_CHIP_ADM[n]||n).join('')}</td>
       <td style="text-align:center">${a.ordem}</td>
       <td><span class="badge ${a.ativo ? 'badge-verde' : 'badge-cinza'}">${a.ativo ? 'Ativa' : 'Inativa'}</span></td>
@@ -1084,7 +1107,7 @@ function renderBrigadas() {
     (ativa === '' || ativa == null ? true : String(b.ativa) === ativa)
   )
   const tbody = document.getElementById('tbody-b')
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma brigada encontrada</td></tr>'; return }
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="9" class="abr-vazio">Nenhuma brigada encontrada</td></tr>'; return }
   const chefeMap = Object.fromEntries(_brigadistas.map(b => [b.id, b.nome_completo]))
   tbody.innerHTML = lista.map(b => {
     const chefe = b.chefe_id ? (chefeMap[b.chefe_id] || '—') : '—'
@@ -1119,7 +1142,7 @@ function renderBrigadistas() {
     (!status || b.status === status)
   )
   const tbody = document.getElementById('tbody-br')
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum brigadista encontrado</td></tr>'; return }
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="10" class="abr-vazio">Nenhum brigadista encontrado</td></tr>'; return }
   const brigNomeMap = Object.fromEntries(_brigadas.map(b => [b.id, b.nome]))
   const eqNomeMap   = Object.fromEntries(_equipes.map(e => [e.id, e.nome]))
   tbody.innerHTML = lista.map(b => {
@@ -1128,7 +1151,7 @@ function renderBrigadistas() {
     const eqNome   = b.equipe_id ? (eqNomeMap[b.equipe_id] || '—') : '—'
     const appBadge = b.usuario_id
       ? '<span class="badge badge-verde" style="font-size:11px">Com login</span>'
-      : `<button class="btn btn-xs" style="background:#F59E0B;color:#fff;border:none" onclick='abrirModalLogin("${b.id}","${esc(b.nome_completo)}","")'>Gerar login</button>`
+      : `<button class="btn btn-xs" style="background:var(--aviso);color:#fff;border:none" onclick='abrirModalLogin("${b.id}","${esc(b.nome_completo)}","")'>Gerar login</button>`
     return `<tr>
       <td><strong>${esc(b.nome_completo)}</strong></td>
       <td class="mono" style="font-size:12px">${esc(b.cpf||'—')}</td>
@@ -1214,7 +1237,7 @@ function _setBrigFotoPreview(url) {
     if (attr) assinarFotos(wrap)
     rem.classList.add('visivel')
   } else {
-    wrap.innerHTML = '🧑'
+    wrap.innerHTML = bico('user')
     rem.classList.remove('visivel')
   }
 }
@@ -1422,7 +1445,7 @@ async function confirmarLogin() {
 async function gerarLoginsPendentes() {
   const pendentes = _brigadistas.filter(b => b.status === 'ativo' && !b.usuario_id).length
   if (!pendentes) { toast('Todos os brigadistas ativos já possuem login no app', 'success'); return }
-  if (!confirm(`Criar acesso ao app para ${pendentes} brigadista(s) ativo(s) sem login? As senhas provisórias serão geradas automaticamente.`)) return
+  if (!(await sigucConfirmar({ titulo: 'Criar acesso ao app', texto: `Criar acesso para ${pendentes} brigadista(s) ativo(s) sem login?\n\nAs senhas provisórias serão geradas automaticamente.`, ok: 'Criar acessos' }))) return
   try {
     const result = await chamarGerarLogin({ lote: true })
     mostrarCredenciais(result.resultados, result.erros)
@@ -1443,7 +1466,7 @@ function mostrarCredenciais(lista, erros = []) {
         <td>${esc(r.login)}${r.login_por_cpf ? ' <span class="badge badge-ouro" style="font-size:10px">CPF</span>' : ''}</td>
         <td style="font-family:monospace;font-weight:600">${esc(r.senha_temp)}</td>
       </tr>`).join('')
-    : '<tr><td colspan="3" style="color:#9CA3AF">Nenhum acesso criado.</td></tr>'
+    : '<tr><td colspan="3" style="color:var(--cinza-400)">Nenhum acesso criado.</td></tr>'
   const errosEl = document.getElementById('cred-erros')
   errosEl.style.display = erros.length ? '' : 'none'
   errosEl.innerHTML = erros.length
@@ -1483,7 +1506,7 @@ function renderEquipesModal() {
   const eqs = _equipes.filter(e => e.brigada_id === _eqBrigadaId)
   const membros = _brigadistas.filter(b => b.brigada_id === _eqBrigadaId && b.status === 'ativo')
   if (!eqs.length) {
-    cont.innerHTML = '<p style="font-size:13px;color:#9CA3AF;padding:8px 0">Nenhuma equipe cadastrada.</p>'
+    cont.innerHTML = '<p style="font-size:13px;color:var(--cinza-400);padding:8px 0">Nenhuma equipe cadastrada.</p>'
     return
   }
   cont.innerHTML = eqs.map(e => {
@@ -1510,8 +1533,22 @@ async function salvarEquipe(id) {
   await recarregarEquipes()
 }
 
+// Nome da equipe numa janela da mesa (antes era prompt()). Devolve o texto ou null se cancelou.
+let _nomeEquipeResolver = null
+function pedirNomeEquipe() {
+  document.getElementById('neq-nome').value = 'D'
+  document.getElementById('modal-nova-equipe').classList.add('aberto')
+  setTimeout(() => document.getElementById('neq-nome').select(), 50)
+  return new Promise(resolve => { _nomeEquipeResolver = resolve })
+}
+function fecharNomeEquipe(valor) {
+  document.getElementById('modal-nova-equipe').classList.remove('aberto')
+  const r = _nomeEquipeResolver; _nomeEquipeResolver = null
+  if (r) r(valor)
+}
+
 async function adicionarEquipe() {
-  const nome = prompt('Nome da nova equipe:', 'D')
+  const nome = await pedirNomeEquipe()
   if (!nome || !nome.trim()) return
   const { error } = await db.from('equipes_brigada').insert({ brigada_id: _eqBrigadaId, nome: nome.trim() })
   if (error) { toast('Erro ao criar: ' + error.message, 'error'); return }
@@ -1520,7 +1557,7 @@ async function adicionarEquipe() {
 }
 
 async function excluirEquipe(id) {
-  if (!confirm('Excluir esta equipe? Brigadistas e registros vinculados ficarão sem equipe.')) return
+  if (!(await sigucConfirmar({ titulo: 'Excluir equipe', texto: 'Brigadistas e registros vinculados ficarão sem equipe.', ok: 'Excluir', perigo: true }))) return
   const { error } = await db.from('equipes_brigada').delete().eq('id', id)
   if (error) { toast('Erro ao excluir: ' + error.message, 'error'); return }
   toast('Equipe excluída', 'success')
@@ -1548,7 +1585,7 @@ function renderDiarioAtividades() {
   )
   const tbody = document.getElementById('tbody-diario')
   if (!tbody) return
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:#9CA3AF">Nenhuma atividade encontrada</td></tr>'; return }
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="8" class="abr-vazio">Nenhuma atividade encontrada</td></tr>'; return }
   const brigNomeMap = Object.fromEntries(_brigadas.map(b => [b.id, b.nome]))
   tbody.innerHTML = lista.map(a => {
     const brigNome = brigNomeMap[a.brigada_id] || (a.brigadas?.nome || '—')
@@ -1626,7 +1663,7 @@ function renderEquipamentos() {
   )
   const tbody = document.getElementById('tbody-equipamentos')
   if (!tbody) return
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:#9CA3AF">Nenhum equipamento encontrado</td></tr>'; return }
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="8" class="abr-vazio">Nenhum equipamento encontrado</td></tr>'; return }
   const brigNomeMap = Object.fromEntries(_brigadas.map(b => [b.id, b.nome]))
   tbody.innerHTML = lista.map(e => {
     const brigNome = brigNomeMap[e.brigada_id] || (e.brigadas?.nome || '—')
@@ -1699,66 +1736,5 @@ function fecharModal(tipo) {
 }
 </script>
 
-<style>
-.tab-btn {
-  padding: 6px 18px; border: none; background: transparent;
-  border-radius: 7px; font-size: 13px; font-weight: 500;
-  color: var(--texto-secundario, #6B7280); cursor: pointer;
-  transition: background .15s, color .15s;
-}
-.tab-btn.ativo { background: white; color: var(--floresta, #0A1A0F); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.tab-btn:hover:not(.ativo) { background: rgba(255,255,255,.5); }
-.form-section-label {
-  font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .06em; color: var(--verde-c, #52B788);
-  padding: 8px 0 4px; border-bottom: 1px solid rgba(82,183,136,.2);
-  margin-bottom: 12px;
-}
-/* Campo de foto do brigadista */
-.brig-foto-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:16px; }
-.brig-foto-avatar {
-  width:96px; height:96px; border-radius:50%; object-fit:cover;
-  border:3px solid var(--verde-c,#52B788); background:#f3f4f6;
-  display:flex; align-items:center; justify-content:center;
-  font-size:38px; overflow:hidden; flex-shrink:0;
-}
-.brig-foto-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
-.brig-foto-btn {
-  font-size:12px; font-weight:600; color:var(--verde-c,#52B788);
-  background:rgba(82,183,136,.1); border:1px dashed var(--verde-c,#52B788);
-  border-radius:8px; padding:6px 14px; cursor:pointer; transition:background .15s;
-}
-.brig-foto-btn:hover { background:rgba(82,183,136,.2); }
-.brig-foto-remover { font-size:11px; color:#EF4444; cursor:pointer; display:none; }
-.brig-foto-remover.visivel { display:block; }
-
-/* ── Zona de Perigo ─────────────────────────────────────────── */
-.tab-perigo { color: #B91C1C !important; }
-.tab-perigo.ativo { color: #B91C1C !important; background: #FEF2F2 !important; }
-.tab-perigo:hover:not(.ativo) { background: rgba(185,28,28,.08) !important; }
-.perigo-card { border: 2px solid #FCA5A5; background: #FFF5F5; }
-.perigo-header { display:flex; align-items:flex-start; gap:14px; margin-bottom:20px; }
-.perigo-icon { color: #B91C1C; flex-shrink:0; }
-.perigo-titulo { font-size:1rem; font-weight:700; color:#B91C1C; margin-bottom:2px; }
-.perigo-sub { font-size:.82rem; color:#7F1D1D; }
-.perigo-stats-wrap {
-  display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px;
-}
-.perigo-stat {
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  padding:10px 20px; background:#fff; border:1px solid #FCA5A5; border-radius:10px;
-  min-width:100px;
-}
-.perigo-stat-val { font-size:1.5rem; font-weight:700; color:#B91C1C; }
-.perigo-stat-label { font-size:.72rem; color:#6B7280; margin-top:2px; }
-.perigo-acao {
-  display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap;
-  background:#fff; border:1px solid #FCA5A5; border-radius:10px;
-  padding:16px 18px; margin-top:4px;
-}
-.perigo-acao-info { flex:1; min-width:220px; }
-.perigo-acao-info p { font-size:.82rem; color:#6B7280; margin:.4rem 0 0; }
-.btn-danger:disabled { opacity:.6; cursor:not-allowed; }
-</style>
 </body>
 </html>

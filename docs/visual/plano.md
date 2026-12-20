@@ -48,7 +48,10 @@ Guarda: `tests/visual-casca.test.js` (abre as 52 telas em computador e celular c
     Documentos, Brigadas, Painel do Gestor e Dashboard Executivo. **3º lote**: Painel de Fogo e Desmatamento, Estrutura
     Organizacional e Relatórios (CAR na UC, Solicitações ao IMAC). **4º lote (20/12, fecha a Onda B)**: Alertas
     Ambientais e Gestão de Pesquisa; gaveta lateral passa a ser `.mesa-ov.mesa-gaveta`.
-  - Onda C: Frota, Biomonitor e Brigadas de mesa (aposenta os temas de módulo).
+  - Onda C: Frota, Biomonitor e Brigadas de mesa (aposenta os temas de módulo). **Entregue 20/12** em 6 lotes: Frota (Contratos,
+    Tarefas, Inspeções, Abastecimentos, Solicitar, Administrar; Desempenho, Manutenção, Painel; Agenda de Viagens, Veículos e
+    Motoristas), Biomonitor (Transferência, Equipamentos, Berçários; Validação, Administrar) e Administrar Brigadas. O tema do
+    Frota fica só no app de campo; o do Biomonitor só nas duas telas da Onda D. 47 das 52 telas em `body.mesa`.
   - Onda D: telas pesadas (Mapa das UCs — moldura no tema, mapa sempre claro —, relatórios do Biomonitor e
     das Brigadas, Validação de campo, Relatório científico).
 - **Parte 5 — Opcionais**, cada um decidido à parte: mini gráficos, tela de entrada nova, sino no topo.
