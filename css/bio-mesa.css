@@ -26,3 +26,5 @@
 .frm-bloco { margin-bottom: 24px; }
 /* link solto (sem classe) na cor de destaque do tema — o azul/roxo padrão some no escuro */
 body.mesa .main-content a:not([class]) { color: var(--pri-600); }
+.bim-code { font-size: .78rem; background: var(--bg-2); color: var(--txt); padding: 2px 6px; border-radius: 4px; }
+.bim-abas-topo { margin-bottom: 0; }

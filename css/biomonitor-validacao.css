@@ -1,0 +1,22 @@
+/* Biomonitor — Validação de Ninhos — só tokens.
+   O "vidro líquido" antigo (fundo ambiente + superfícies translúcidas) saiu: superfície sólida da mesa, que
+   segue o tema claro/escuro. A cor de cada situação (--ac) fica só no número e no anel do filtro ativo. */
+.lg-surface { position: relative; background: var(--sup); border: 1px solid var(--lin); box-shadow: var(--sh-1); }
+.lg-kpi { min-width: 110px; padding: 12px 16px; border-radius: var(--r-card); cursor: pointer; font: inherit; color: inherit; text-align: left;
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+.lg-kpi:hover { border-color: var(--lin-forte); }
+.lg-kpi:focus-visible { outline: none; box-shadow: var(--anel); }
+.lg-kpi-num, .lg-kpi-lbl { display: block; }
+.lg-kpi-num { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.lg-kpi-lbl { font-size: .78rem; color: var(--txt-2); margin-top: 2px; }
+.lg-kpi.ativo { border-color: color-mix(in srgb, var(--ac) 70%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac) 45%, transparent); }
+.lg-card { padding: 16px; border-radius: var(--r-card); }
+/* alerta do ninho: texto colorido, sem caixa tingida nem faixa lateral */
+.val-alerta { border: 1px solid var(--lin); border-radius: 8px; padding: 6px 9px; font-size: .78rem; background: var(--sup-2); }
+.val-alerta span { color: var(--txt-2); }
+.val-campo { display: inline-flex; align-items: center; gap: 5px; color: var(--alerta-txt); font-size: .74rem; font-weight: 600; margin-bottom: 10px; }
+.val-campo svg { width: 14px; height: 14px; }
+/* histórico da validação: ponto na cor da situação, sem faixa lateral */
+.val-hist { padding: 6px 10px; background: var(--sup-2); border: 1px solid var(--lin); border-radius: 8px; font-size: .85rem; color: var(--txt-forte-2); }
+.val-ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.val-hist-sub { color: var(--txt-2); }

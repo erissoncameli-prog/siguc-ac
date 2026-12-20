@@ -2,9 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Admin Biomonitor</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/biomonitor-mesa-theme.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/bio-mesa.css">
+<script src="../js/tema.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -19,7 +22,7 @@
 <script src="../js/etiqueta-termica.js"></script>
 <script src="../js/biomonitor-etiqueta.js"></script>
 </head>
-<body class="bio-mesa-theme">
+<body class="mesa">
 <div id="app"></div>
 
 <!-- ── Modal: Grupo ─────────────────────────────────────── -->
@@ -284,7 +287,7 @@
           Use a ferramenta de polígono (canto sup. esquerdo) para contornar a faixa de areia.
           Comprimento e área são calculados automaticamente. Arraste o marcador para o ponto de acesso.
         </small>
-        <div id="mpr-mapa" style="height:300px;border-radius:8px;overflow:hidden;border:1px solid var(--linha,#ddd)"></div>
+        <div id="mpr-mapa" style="height:300px;border-radius:8px;overflow:hidden;border:1px solid var(--linha,var(--cinza-300))"></div>
         <small class="form-hint" id="mpr-mapa-metrica" style="display:block;margin-top:6px"></small>
       </div>
       <div class="form-group">
@@ -355,7 +358,7 @@
         <textarea class="form-control" id="mt-obs" rows="2"></textarea>
       </div>
       <div class="form-group" id="mt-novas-opcoes" style="background:rgba(82,183,136,.08);border-radius:10px;padding:10px 12px">
-        <div style="font-size:.82rem;color:var(--t2,#888);margin-bottom:6px">Nova temporada — reinício do ciclo</div>
+        <div style="font-size:.82rem;color:var(--t2,var(--cinza-500));margin-bottom:6px">Nova temporada — reinício do ciclo</div>
         <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer"><input type="checkbox" id="mt-clonar" checked> Clonar as praias participantes da temporada anterior</label>
         <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-top:6px;cursor:pointer"><input type="checkbox" id="mt-ativar"> Ativar agora (encerra e <strong>congela</strong> a temporada atual)</label>
       </div>
@@ -409,7 +412,7 @@
       <button class="modal-close" onclick="fecharModal('temp-praias')">×</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:.82rem;color:var(--t2,#888);margin:0 0 10px">Marque as praias que participam desta temporada e defina a meta de ninhos (opcional). As praias são as mesmas; a configuração é por temporada.</p>
+      <p style="font-size:.82rem;color:var(--t2,var(--cinza-500));margin:0 0 10px">Marque as praias que participam desta temporada e defina a meta de ninhos (opcional). As praias são as mesmas; a configuração é por temporada.</p>
       <div id="mtp-lista"></div>
     </div>
     <div class="modal-footer">
@@ -436,15 +439,15 @@
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
         <h2 style="margin:0;font-size:1.25rem">Administração — Biomonitor</h2>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <div style="display:flex;gap:6px;background:rgba(255,255,255,.07);border-radius:10px;padding:4px">
-            <button class="tab-btn ativo" id="tab-grupos"     onclick="mudarAba('grupos')">Grupos</button>
-            <button class="tab-btn"       id="tab-monitores"  onclick="mudarAba('monitores')">Monitores</button>
-            <button class="tab-btn"       id="tab-praias"     onclick="mudarAba('praias')">Praias</button>
-            <button class="tab-btn"       id="tab-temporadas" onclick="mudarAba('temporadas')">Temporadas</button>
-            <button class="tab-btn"       id="tab-especies"   onclick="mudarAba('especies')">Espécies</button>
-            <button class="tab-btn"       id="tab-mapa"       onclick="mudarAba('mapa')">Mapa</button>
-            <button class="tab-btn"       id="tab-bercarios"  onclick="mudarAba('bercarios')">Berçários</button>
-            <button class="tab-btn"       id="tab-alertas"    onclick="mudarAba('alertas')">Alertas</button>
+          <div class="mesa-abas bim-abas-topo" role="tablist" aria-label="Administração do Biomonitor">
+            <button type="button" class="mesa-aba" role="tab" aria-selected="true" aria-controls="aba-grupos" id="tab-grupos" onclick="mudarAba('grupos')">Grupos</button>
+            <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-monitores" id="tab-monitores" onclick="mudarAba('monitores')">Monitores</button>
+            <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-praias" id="tab-praias" onclick="mudarAba('praias')">Praias</button>
+            <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-temporadas" id="tab-temporadas" onclick="mudarAba('temporadas')">Temporadas</button>
+            <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-especies" id="tab-especies" onclick="mudarAba('especies')">Espécies</button>
+            <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-mapa" id="tab-mapa" onclick="mudarAba('mapa')">Mapa</button>
+            <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-bercarios" id="tab-bercarios" onclick="mudarAba('bercarios')">Berçários</button>
+            <button type="button" class="mesa-aba" role="tab" aria-selected="false" aria-controls="aba-alertas" id="tab-alertas" onclick="mudarAba('alertas')">Alertas</button>
           </div>
           <button class="btn btn-secondary" onclick="window.open('biomonitor-apresentacao.html','_blank')" title="Abre a apresentação institucional do BioMonitor em nova aba">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
@@ -541,7 +544,7 @@
       <!-- ABA: Espécies -->
       <div id="aba-especies" style="display:none">
         <div class="filter-bar">
-          <span style="font-size:.85rem;color:var(--cinza-600,#6b7280)">Controla as espécies de quelônio disponíveis para seleção ao registrar um ninho no app. Desative espécies que não ocorrem na região em vez de excluí-las — ninhos já registrados continuam com o histórico.</span>
+          <span style="font-size:.85rem;color:var(--cinza-600,var(--cinza-500))">Controla as espécies de quelônio disponíveis para seleção ao registrar um ninho no app. Desative espécies que não ocorrem na região em vez de excluí-las — ninhos já registrados continuam com o histórico.</span>
           <button class="btn btn-primary" style="margin-left:auto" onclick="abrirModalEspecieQuelonio()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Nova Espécie
@@ -564,7 +567,7 @@
             <input type="checkbox" id="fil-fluxo-mapa" checked onchange="renderMapaPraias()" style="width:15px;height:15px">
             Fluxo de transferências
           </label>
-          <span id="mapa-info" style="font-size:.8rem;color:var(--t2,#888)"></span>
+          <span id="mapa-info" style="font-size:.8rem;color:var(--t2,var(--cinza-500))"></span>
         </div>
         <div class="card" style="padding:0;overflow:hidden">
           <div id="mapa-praias" style="height:70vh;min-height:460px;width:100%"></div>
@@ -592,7 +595,7 @@
 
       <!-- ABA: Alertas de incubação (quelônios) -->
       <div id="aba-alertas" style="display:none">
-        <p style="margin:0 0 14px;font-size:.85rem;color:var(--t2,#888);max-width:760px">
+        <p style="margin:0 0 14px;font-size:.85rem;color:var(--t2,var(--cinza-500));max-width:760px">
           Alertas gerados automaticamente quando temperatura, umidade, alagamento, predação ou a razão sexual
           da praia saem da faixa ideal para os quelônios amazônicos. Cada alerta traz a providência recomendada.
           Os limiares são científicos e podem ser ajustados abaixo.
@@ -623,7 +626,7 @@
         </div></div></div>
 
         <h3 style="margin:24px 0 8px;font-size:1rem">Limiares científicos (editáveis)</h3>
-        <p style="margin:0 0 12px;font-size:.82rem;color:var(--t2,#888);max-width:760px">
+        <p style="margin:0 0 12px;font-size:.82rem;color:var(--t2,var(--cinza-500));max-width:760px">
           Temperaturas em °C; umidade em %; distância ao rio em m. <strong>Pivotal</strong> = razão sexual 1:1
           (acima → fêmeas, abaixo → machos). <strong>Crítico</strong> = calor extremo (feminização total + mortalidade).
         </p>
@@ -846,7 +849,7 @@
       <td style="white-space:nowrap;text-align:right">
         <button class="btn btn-sm btn-secondary" onclick="gerenciarPraiasTemporada('${t.id}')">Praias</button>
         ${!t.is_atual && t.status !== 'arquivada' ? `<button class="btn btn-sm btn-primary" onclick="ativarTemporada('${t.id}','${esc(t.nome)}')">Ativar</button>` : ''}
-        ${t.status === 'em_andamento' ? `<button class="btn btn-sm" style="background:#f59e0b22;color:#b45309;border:none;border-radius:6px;padding:4px 10px;cursor:pointer" onclick="encerrarTemporada('${t.id}','${esc(t.nome)}')">Encerrar</button>` : ''}
+        ${t.status === 'em_andamento' ? `<button class="btn btn-sm btn-secondary" onclick="encerrarTemporada('${t.id}','${esc(t.nome)}')">Encerrar</button>` : ''}
         <button class="btn btn-sm btn-secondary" onclick="editarTemporada('${t.id}')">Editar</button>
       </td>
     </tr>`).join('')
@@ -863,7 +866,7 @@
   window.mudarAba = function(aba) {
     _abas.forEach(a => {
       document.getElementById('aba-' + a).style.display = a === aba ? '' : 'none'
-      document.getElementById('tab-' + a).classList.toggle('ativo', a === aba)
+      document.getElementById('tab-' + a).setAttribute('aria-selected', String(a === aba))
     })
     if (aba === 'mapa') ensureMapaPraias()
     if (aba === 'alertas') ensureAlertas()
@@ -900,9 +903,9 @@
     tbody.innerHTML = _especies.map(e => `
       <tr>
         <td style="text-align:center">${e.ordem}</td>
-        <td><code style="font-size:.78rem;background:#f3f4f6;padding:2px 6px;border-radius:4px">${esc(e.sigla_placa || '—')}</code></td>
+        <td><code class="bim-code">${esc(e.sigla_placa || '—')}</code></td>
         <td><strong>${esc(e.nome_popular)}</strong></td>
-        <td><em style="color:var(--t2,#888)">${esc(e.nome_cientifico || '—')}</em></td>
+        <td><em style="color:var(--t2,var(--cinza-500))">${esc(e.nome_cientifico || '—')}</em></td>
         <td><span class="badge ${e.ativo ? 'badge-success' : 'badge-neutral'}">${e.ativo ? 'Ativa' : 'Inativa'}</span></td>
         <td style="display:flex;gap:4px">
           <button class="btn btn-sm btn-secondary" onclick="editarEspecie('${e.id}')">Editar</button>
@@ -1006,13 +1009,13 @@
         <td style="white-space:nowrap">${esc(a.faixa)}</td>
         <td style="max-width:240px">${esc(a.titulo)}</td>
         <td style="font-size:.82rem">${esc(local)}</td>
-        <td style="max-width:260px;font-size:.8rem;color:var(--t2,#888)">${esc(a.providencia || '')}</td>
+        <td style="max-width:260px;font-size:.8rem;color:var(--t2,var(--cinza-500))">${esc(a.providencia || '')}</td>
         <td style="white-space:nowrap;font-size:.82rem">${formatData(a.criado_em)}</td>
         <td><span style="color:${stc};font-weight:600;font-size:.82rem">${stl}</span></td>
         <td style="white-space:nowrap;text-align:right">
           ${a.status === 'aberto' ? `<button class="btn btn-sm btn-secondary" onclick="tratarAlerta('${a.id}','ciente')">Ciente</button>` : ''}
           ${aberto ? `<button class="btn btn-sm btn-primary" onclick="tratarAlerta('${a.id}','resolvido')">Resolver</button>` : ''}
-          ${aberto ? `<button class="btn btn-sm" style="background:#88888822;border:none;border-radius:6px;padding:4px 10px;cursor:pointer" onclick="tratarAlerta('${a.id}','descartado')">Descartar</button>` : ''}
+          ${aberto ? `<button class="btn btn-sm btn-ghost" onclick="tratarAlerta('${a.id}','descartado')">Descartar</button>` : ''}
         </td>
       </tr>`
     }).join('')
@@ -1183,7 +1186,7 @@
     const taxa = (p.taxa_eclosao_pct != null) ? p.taxa_eclosao_pct + '%' : '—'
     return `<div style="min-width:212px;font-size:12.5px;line-height:1.5">
       <div style="font-weight:700;font-size:14px;margin-bottom:2px">${esc(p.nome)}${p.experimental ? ' <span style="color:#9a6b00">· experimental</span>' : ''}</div>
-      <div style="color:#888;margin-bottom:6px">${esc(p.codigo || '')} · ${esc(p.uc_sigla || p.area_display || p.uc_nome || '')}</div>
+      <div style="color:var(--cinza-500);margin-bottom:6px">${esc(p.codigo || '')} · ${esc(p.uc_sigla || p.area_display || p.uc_nome || '')}</div>
       ${linha('Comprimento', p.comprimento_m ? formatNum(p.comprimento_m)+' m' : '—')}
       ${linha('Área', p.area_ha ? formatNum(p.area_ha,2)+' ha' : '—')}
       ${linha('Ninhos (total)', p.ninhos_total ?? 0)}
@@ -1440,7 +1443,7 @@
   window.gerarLoginsPendentes = async function() {
     const sem = _monitores.filter(m => m.status === 'ativo' && !m.usuario_id).length
     if (!sem) { toast('Todos os monitores ativos já possuem login.', 'success'); return }
-    if (!confirm(`Criar acesso ao app para ${sem} monitor(es) ativo(s) sem login?`)) return
+    if (!(await sigucConfirmar({ titulo: 'Criar acesso ao app', texto: `Criar acesso ao app para ${sem} monitor(es) ativo(s) sem login?`, ok: 'Criar acessos' }))) return
     try {
       const { data: { session } } = await db.auth.getSession()
       const resp = await fetch(`${SUPABASE_URL}/functions/v1/gerar-login-monitor`, {
@@ -1537,7 +1540,7 @@
       toast('Informe a referência de localização.', 'error'); return
     }
     if (!payload.area_geom) {
-      if (!confirm('Esta praia não tem polígono cadastrado. O alerta de perímetro não funcionará no app de campo. Continuar assim mesmo?')) return
+      if (!(await sigucConfirmar({ titulo: 'Praia sem polígono', texto: 'Esta praia não tem polígono cadastrado. O alerta de perímetro não funcionará no app de campo.\n\nSalvar assim mesmo?', ok: 'Salvar assim mesmo' }))) return
     }
     const { error } = _editPraiaId
       ? await db.from('praias_monitoramento').update(payload).eq('id', _editPraiaId)
@@ -1608,13 +1611,13 @@
 
   // ── Ativar / Encerrar temporada (RPCs) ────────────────────────
   window.ativarTemporada = async function(id, nome) {
-    if (!confirm(`Ativar "${nome}"?\n\nA temporada atual será encerrada e CONGELADA (não aceita novos ninhos). Os dados dela ficam preservados e consultáveis.`)) return
+    if (!(await sigucConfirmar({ titulo: `Ativar "${nome}"`, texto: 'A temporada atual será encerrada e CONGELADA (não aceita novos ninhos). Os dados dela ficam preservados e consultáveis.', ok: 'Ativar temporada' }))) return
     const { error } = await db.rpc('ativar_temporada', { p_temporada_id: id })
     if (error) { toast(error.message, 'error'); return }
     toast('Temporada ativada.', 'success'); await carregarDados()
   }
   window.encerrarTemporada = async function(id, nome) {
-    if (!confirm(`Encerrar "${nome}"?\n\nEla deixa de aceitar novos ninhos (congelada). Dados preservados.`)) return
+    if (!(await sigucConfirmar({ titulo: `Encerrar "${nome}"`, texto: 'Ela deixa de aceitar novos ninhos (congelada). Os dados ficam preservados.', ok: 'Encerrar', perigo: true }))) return
     const { error } = await db.rpc('encerrar_temporada', { p_temporada_id: id, p_arquivar: false })
     if (error) { toast(error.message, 'error'); return }
     toast('Temporada encerrada.', 'success'); await carregarDados()
@@ -1634,7 +1637,7 @@
     document.getElementById('mtp-lista').innerHTML = praiasPrograma.map(p => `
       <div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.15)">
         <input type="checkbox" class="mtp-chk" data-praia="${p.id}" ${mapa[p.id] ? 'checked' : ''} style="width:18px;height:18px;flex-shrink:0">
-        <div style="flex:1"><strong>${esc(p.nome)}</strong> <span style="color:var(--t2,#888);font-size:.8rem">${esc(p.sigla || p.codigo || '')}</span></div>
+        <div style="flex:1"><strong>${esc(p.nome)}</strong> <span style="color:var(--t2,var(--cinza-500));font-size:.8rem">${esc(p.sigla || p.codigo || '')}</span></div>
         <input type="number" min="0" placeholder="meta" data-meta="${p.id}" value="${mapa[p.id]?.meta_ninhos ?? ''}"
           style="width:84px;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.25);border-radius:6px;padding:5px 7px;color:inherit;font-size:.82rem">
       </div>`).join('')
@@ -1746,7 +1749,7 @@
 
   window.salvarBercario = async function() {
     const nome = document.getElementById('mb-nome').value.trim()
-    if (!nome) { alert('Informe o nome do berçário.'); return }
+    if (!nome) { toast('Informe o nome do berçário.', 'error'); return }
     const payload = {
       nome,
       tipo:                  document.getElementById('mb-tipo').value,
@@ -1761,7 +1764,7 @@
     const { error } = _editBercarioId
       ? await db.from('bercarios').update(payload).eq('id', _editBercarioId)
       : await db.from('bercarios').insert(payload)
-    if (error) { alert('Erro ao salvar: ' + error.message); return }
+    if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return }
     fecharModal('bercario')
     await carregarDados()
   }
@@ -1818,10 +1821,5 @@
   </div>
 </div>
 
-<style>
-.tab-btn { background:transparent;border:none;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:.88rem;font-weight:600;color:var(--floresta,#0A1A0F);opacity:.62;transition:all .15s }
-.tab-btn.ativo { background:white;color:var(--floresta,#0A1A0F);opacity:1;box-shadow:0 1px 4px rgba(0,0,0,.12) }
-.tab-btn:hover:not(.ativo) { background:rgba(10,26,15,.06);opacity:.9 }
-</style>
 </body>
 </html>
