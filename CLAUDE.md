@@ -1864,7 +1864,7 @@ logo depois de `wgMontar`. Estilos no fim de `css/mapa-webgis.css`.
 - Ícones novos em `BICON_PATHS`: `link`, `bookmark`, `box-select`.
 - Guarda: `tests/mapa-dados.test.js` (9; contrafactual conferido — sem o agendamento pela captura, a UC some do painel;
   sem `_wdEhPonto`, o balão de ponto vira painel).
-## Regra do sistema — projetos de acompanhamento do Mapa das UCs (WebGIS etapa 3, migrations 373/373b/373c, 20/12/2026)
+## Regra do sistema — projetos de acompanhamento do Mapa das UCs (WebGIS etapas 3 e 4, migrations 373–374b, 20/12/2026)
 Pedido do dono: "salvar projetos para acompanhamento por usuários". Tela em `js/mapa-projetos.js` (prefixo `pj`) +
 `css/mapa-projetos.css`, no tema "Projetos" da gaveta (`pjPainelHTML`/`pjMontarPainel`); a janela antiga `#proj-overlay` e o
 leaflet-draw (unpkg) saíram do mapa.
@@ -1894,10 +1894,37 @@ leaflet-draw (unpkg) saíram do mapa.
 - Alerta → projeto (`abrirModalProjeto(alerta)`, `?alerta_projeto=` de Alertas Ambientais) cria o projeto e o ponto "Local do
   alerta" (centro do polígono do DETER). Títulos antigos com emoji aparecem limpos (`_pjTitulo`; o dado não mudou).
 - Janela do projeto = `.modal-overlay.mesa-ov.pj-ov` (z 700: acima do mapa em tela cheia, que é 300).
-- Avisos a quem segue, "o que mudou desde" e relatório A4 do projeto = **etapa 4** (só sino, decisão do dono).
-- Guardas: `supabase/tests/mapa/10_projetos.sql` (27 casos de acesso e validação, rodados em PRODUÇÃO numa transação que
-  termina com RAISE — nada fica gravado) e `tests/mapa-projetos.test.js` (10, página real + banco falso; contrafactual
-  conferido: sem a trava do desenho e com botões para leitor, reprova).
+- **Etapa 4 (migrations 374/374b, 20/12/2026) — acompanhamento:**
+  - **Avisos = notificações** (`notificacoes.projeto_id`, `meta.subtipo` = `projeto_alertas|projeto_focos|projeto_diario|projeto_mudancas`)
+    para quem segue, com a escolha de cada um em `projeto_seguidores.avisar_*` (`projeto_avisos_salvar`). Só no sino, sem e-mail
+    (decisão do dono). **O sino é o botão Projetos do trilho do mapa** (contador `#wg-n-projetos` + lista "Avisos" no painel,
+    `pjAvisosAtualizar` a cada 5 min): o Painel do Gestor só existe no menu da DEUC e quem segue de outro setor nunca veria o aviso
+    lá. Um aviso não lido por assunto: o próximo soma nele (`meta.contagem`), sem enxurrada. Quem fez a mudança não é avisado.
+    Regra em `_projeto_avisar` (interna), chamada por `_projeto_evento` (menos vista e criação) e pelo diário.
+  - **Rotina diária** `projeto_avisos_rotina()` (pg_cron `projeto-avisos-diario`, 10:05 UTC, depois de alertas 09:00 e focos 09:15):
+    alertas e focos dos últimos 3 dias que caem nas áreas do projeto ou até `projetos_analise.raio_km` (0–20; ponto/linha sem raio =
+    200 m), só projetos em rascunho/análise com quem siga; dedupe em `projeto_avisos_enviados` (um aviso por alerta/foco por projeto).
+  - **"O que mudou desde…"** = `projeto_mudancas(projeto, desde)` (desde NULL = última visita, `projeto_visitas`; senão 30 dias):
+    alertas (pela data em que o sistema os recebeu), focos, área desmatada somada, anotações e alterações de OUTRAS pessoas. A tela lê
+    as novidades ANTES de `projeto_marcar_visto` (que também marca os avisos do projeto como lidos) — o contrário zeraria tudo; o teste
+    trava a ordem. A visita usa `clock_timestamp()` (374b): com `now()` a alteração feita na mesma transação contava como novidade.
+    "Mostrar no mapa" desenha alertas (vermelho) e focos (laranja) numa camada temporária, fora do catálogo.
+  - **Tarefas ligadas**: `projeto_tarefa_criar` (quem edita; destinatário que não vê o projeto entra como leitor; prazo vira `sla_prazo`)
+    → notificação `meta.subtipo = 'tarefa_projeto'`; conclui quem recebeu ou quem edita (`projeto_tarefa_concluir`). A seção Tarefas
+    lista também a notificação de origem (Painel do Gestor). Projeto **concluído/arquivado resolve** a notificação de origem e as
+    tarefas; **em análise** põe a de origem em análise (gatilho `trg_projeto_sincronizar_notificacoes`).
+  - **Painel do Gestor**: `criar_projeto_de_notificacao` nunca tinha existido no banco (só no arquivo da 010) — o botão "Criar projeto"
+    dava erro. Recriada no modelo novo: setor de quem cria, a área do alerta vira item, quem cria passa a seguir. A 010 previa também
+    `projetos_analise.notificacao_id`: **não entra** (duas chaves entre as tabelas tornariam ambíguo o embed `projeto:projetos_analise`
+    do Painel). Card do projeto no Painel ganhou "Abrir no mapa" (`mapa.html?projeto=<id>`, `pjAbrirDoEndereco`).
+  - `projeto_pode` virou atalho de `projeto_pode_u(uid, projeto, ação)` (interna), usada pela rotina e pelos avisos.
+  - Relatório A4 do projeto = etapa 5 (folha cartográfica).
+- Guardas: `supabase/tests/mapa/10_projetos.sql` (27 casos de acesso e validação) e `20_acompanhamento.sql` (25: o que mudou,
+  avisos com escolha e soma, rotina com dedupe, visita, raio, tarefas, Painel do Gestor), rodados em PRODUÇÃO numa transação que
+  termina com RAISE — nada fica gravado. ⚠️ Nesses testes a troca de usuário (`set_config`) fica FORA do bloco `BEGIN…EXCEPTION`:
+  o erro desfaz o `set_config` feito dentro dele e o resto do teste passa a rodar como outra pessoa. `tests/mapa-projetos.test.js`
+  (17, página real + banco falso; contrafactual conferido: sem a trava do desenho, com botões para leitor, com a visita marcada
+  antes de ler as novidades e com o raio liberado para leitor, reprova).
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,
 projeto de análise, análise do alerta, painel-resumo, barra de

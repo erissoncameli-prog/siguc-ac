@@ -15,7 +15,8 @@ const PJ_CORES = ['#2563EB', '#DC2626', '#16A34A', '#D97706', '#7C3AED', '#0891B
 const PJ_ITEM_TIPO = { area: 'Área', linha: 'Linha', ponto: 'Ponto', feicao: 'Feição guardada' }
 
 let _projetosLayer = null
-const _pj = { mapa: null, lista: null, filtro: 'todos', busca: '', aberto: null, det: null, desenho: null, geoman: null, camadaOn: true }
+const _pj = { mapa: null, lista: null, filtro: 'todos', busca: '', aberto: null, det: null, desenho: null, geoman: null, camadaOn: true,
+  novidades: {}, avisos: [], mud: null, desde: 'visita', mudCamada: null }
 
 const _pjEsc = s => (typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])))
 const _pjIc = n => (typeof bico === 'function' ? bico(n) : '')
@@ -39,6 +40,8 @@ function pjMontar(mapa) {
   _pj.mapa = mapa
   _projetosLayer = L.layerGroup()
   if (_pj.camadaOn) _projetosLayer.addTo(mapa)
+  setTimeout(pjAvisosAtualizar, 1500)
+  setInterval(() => { if (!document.hidden) pjAvisosAtualizar() }, 5 * 60 * 1000)
   // botões das janelas e do "Neste ponto" (o conteúdo é HTML montado em outro lugar)
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-pj-abrir]')
@@ -94,16 +97,19 @@ function pjPainelHTML() { return '<div id="pj-raiz" class="pj" aria-live="polite
 
 function pjMontarPainel(raiz) {
   raiz = raiz || document.getElementById('pj-raiz'); if (!raiz) return
-  if (!raiz._pjLigado) { raiz.addEventListener('click', _pjAcao); raiz.addEventListener('input', _pjEntrada); raiz._pjLigado = true }
+  if (!raiz._pjLigado) { raiz.addEventListener('click', _pjAcao); raiz.addEventListener('input', _pjEntrada); raiz.addEventListener('change', _pjEntrada); raiz._pjLigado = true }
   if (_pj.aberto && _pj.det) { _pjRenderDetalhe(raiz); return }
   _pjRenderLista(raiz)
   if (!_pj.lista) pjRecarregarLista()
 }
 
 async function pjRecarregarLista() {
-  const { data, error } = await db.rpc('projetos_listar')
-  if (error) { _pjToast('Não foi possível carregar os projetos: ' + _pjErro(error), 'error'); _pj.lista = []; }
-  else _pj.lista = data || []
+  const [lst, nov] = await Promise.all([db.rpc('projetos_listar'), db.rpc('projetos_novidades')])
+  if (lst.error) { _pjToast('Não foi possível carregar os projetos: ' + _pjErro(lst.error), 'error'); _pj.lista = []; }
+  else _pj.lista = lst.data || []
+  _pj.novidades = {}
+  ;(nov.data || []).forEach(x => { _pj.novidades[x.projeto_id] = x })
+  pjAvisosAtualizar()
   const raiz = document.getElementById('pj-raiz')
   if (raiz && !_pj.aberto) _pjRenderLista(raiz)
 }
@@ -131,6 +137,7 @@ function _pjRenderLista(raiz) {
       <button type="button" class="btn btn-primary btn-sm" data-pj="novo">${_pjIc('plus')}Novo projeto</button>
       <button type="button" class="btn btn-secondary btn-sm" data-pj="recarregar" title="Atualizar a lista" aria-label="Atualizar a lista">${_pjIc('refresh-cw')}</button>
     </div>
+    ${_pjAvisosHTML()}
     <div class="pj-chips" role="group" aria-label="Filtrar projetos">
       ${chip('todos', 'Todos')}${chip('meu', 'Meus')}${chip('comigo', 'Comigo')}${chip('setor', 'Do setor')}
     </div>
@@ -145,6 +152,7 @@ function _pjRenderLista(raiz) {
             <span>${p.n_itens} ${p.n_itens === 1 ? 'item' : 'itens'}</span>
             ${p.n_diario ? `<span>${p.n_diario} ${p.n_diario === 1 ? 'anotação' : 'anotações'}</span>` : ''}
             ${p.segue ? `<span class="pj-segue">${_pjIc('bell')}Seguindo</span>` : ''}
+            ${_pj.novidades[p.id]?.n_novidades ? `<span class="pj-novo">${_pj.novidades[p.id].n_novidades} ${_pj.novidades[p.id].n_novidades === 1 ? 'novidade' : 'novidades'}</span>` : ''}
             ${p.visibilidade === 'privado' ? `<span>${_pjIc('eye-off')}Só você</span>` : ''}
           </span></button>`).join('')}
     </div>`
@@ -152,12 +160,13 @@ function _pjRenderLista(raiz) {
 
 // ── Abrir um projeto ─────────────────────────────────────────────────────
 async function pjAbrir(id) {
-  _pj.aberto = id; _pj.det = null
+  if (_pj.aberto !== id) { _pj.desde = 'visita'; _pjMudCamadaLimpar() }
+  _pj.aberto = id; _pj.det = null; _pj.mud = null
   if (typeof _layerBarAtiva !== 'undefined' && _layerBarAtiva === 'projetos') { const r = document.getElementById('pj-raiz'); if (r) r.innerHTML = typeof skeletonBlocoHTML === 'function' ? skeletonBlocoHTML(4) : '' }
   else if (typeof wgAbrirTema === 'function') wgAbrirTema('projetos')
   else if (typeof toggleLayerBar === 'function') toggleLayerBar('projetos')
   if (typeof wgAbrir === 'function' && typeof _layerBarAtiva !== 'undefined' && _layerBarAtiva === 'projetos') wgAbrir('catalogo')
-  await pjRecarregarDetalhe()
+  await Promise.all([pjRecarregarDetalhe(), pjCarregarMudancas(true)])
 }
 
 async function pjRecarregarDetalhe() {
@@ -169,8 +178,25 @@ async function pjRecarregarDetalhe() {
   const raiz = document.getElementById('pj-raiz'); if (raiz) _pjRenderDetalhe(raiz)
 }
 
+// "O que mudou desde…": lido ANTES de marcar a visita (senão a visita de agora zeraria tudo)
+async function pjCarregarMudancas(marcarVisto) {
+  const id = _pj.aberto; if (!id) return
+  const dias = { '7': 7, '30': 30, '365': 365 }[_pj.desde]
+  const p_desde = dias ? new Date(Date.now() - dias * 864e5).toISOString() : null
+  const { data, error } = await db.rpc('projeto_mudancas', { p_projeto: id, p_desde })
+  if (id !== _pj.aberto) return
+  _pj.mud = error ? { erro: _pjErro(error) } : data
+  if (marcarVisto) {
+    await db.rpc('projeto_marcar_visto', { p_projeto: id })
+    if (_pj.novidades[id]) { _pj.novidades[id].n_novidades = 0; _pj.novidades[id].n_avisos = 0 }
+    pjAvisosAtualizar()
+  }
+  const box = document.getElementById('pj-mud'); if (box) box.outerHTML = _pjMudHTML()
+}
+
 function pjFecharDetalhe() {
-  _pj.aberto = null; _pj.det = null
+  _pjMudCamadaLimpar()
+  _pj.aberto = null; _pj.det = null; _pj.mud = null
   const raiz = document.getElementById('pj-raiz'); if (raiz) { _pjRenderLista(raiz); pjRecarregarLista() }
 }
 
@@ -200,9 +226,11 @@ function _pjRenderDetalhe(raiz) {
       <button type="button" class="btn btn-secondary btn-sm" data-pj="enquadrar"${itens.length ? '' : ' disabled'}>${_pjIc('scan')}Enquadrar</button>
       <button type="button" class="btn btn-secondary btn-sm" data-pj="vista-abrir"${p.vista ? '' : ' disabled'} title="${p.vista ? 'Vista guardada em ' + _pjEsc(_pjDataHora(p.vista_em)) + (p.vista_por_nome ? ' por ' + _pjEsc(p.vista_por_nome) : '') : 'Ainda sem vista guardada'}">${_pjIc('layers')}Abrir a vista</button>
       ${ed ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="vista-guardar" title="Guarda o enquadramento, o fundo e as camadas ligadas agora">${_pjIc('bookmark')}Guardar a vista</button>` : ''}
-      <button type="button" class="btn btn-secondary btn-sm" data-pj="seguir" aria-pressed="${!!d.segue}">${_pjIc('bell')}${d.segue ? 'Seguindo' : 'Seguir'}</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-pj="seguir" aria-pressed="${!!d.segue}" title="Avisos no sino deste projeto">${_pjIc('bell')}${d.segue ? 'Seguindo' : 'Seguir'}</button>
       ${ger ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="editar">${_pjIc('edit')}Dados</button>` : ''}
     </div>
+
+    ${_pjMudHTML()}
 
     <section class="pj-sec" aria-labelledby="pj-sec-itens">
       <h4 class="pj-sec-t" id="pj-sec-itens">No mapa <span>${itens.length}</span></h4>
@@ -223,6 +251,8 @@ function _pjRenderDetalhe(raiz) {
           </span></li>`).join('')}</ul>`
         : `<p class="pj-vazio">${ed ? 'Desenhe uma área, linha ou ponto, ou guarde uma feição pelo "Neste ponto" (clique numa área do mapa).' : 'O projeto ainda não tem nada no mapa.'}</p>`}
     </section>
+
+    ${_pjTarefasHTML(d, ed)}
 
     <section class="pj-sec" aria-labelledby="pj-sec-pessoas">
       <h4 class="pj-sec-t" id="pj-sec-pessoas">Pessoas <span>${(d.pessoas || []).length}</span>
@@ -258,6 +288,7 @@ function _pjRenderDetalhe(raiz) {
 
 function _pjEntrada(e) {
   const el = e.target.closest('[data-pj-in]'); if (!el) return
+  if (el.dataset.pjIn === 'raio') { if (e.type === 'change') pjRaio(el); return }
   if (el.dataset.pjIn === 'busca') {
     _pj.busca = el.value
     const raiz = document.getElementById('pj-raiz'); if (!raiz) return
@@ -285,7 +316,13 @@ function _pjAcao(e) {
   else if (a === 'desenhar') pjDesenhar(b.dataset.v)
   else if (a === 'vista-guardar') pjVistaGuardar()
   else if (a === 'vista-abrir') pjVistaAbrir()
-  else if (a === 'seguir') pjSeguir(!d.segue)
+  else if (a === 'seguir') pjSeguirJanela()
+  else if (a === 'desde') { _pj.desde = b.dataset.v; _pj.mud = null; const x = document.getElementById('pj-mud'); if (x) x.outerHTML = _pjMudHTML(); pjCarregarMudancas(false) }
+  else if (a === 'mud-mapa') pjMudNoMapa()
+  else if (a === 'mud-alerta') pjMudEnquadrar(b.dataset.i)
+  else if (a === 'tarefa-nova') pjTarefaNova()
+  else if (a === 'tarefa-concluir') pjTarefaConcluir(b.dataset.id)
+  else if (a === 'aviso') pjAbrir(b.dataset.id)
   else if (a === 'pessoas') pjPessoas()
   else if (a === 'anotar') pjAnotar(b)
 }
@@ -649,3 +686,241 @@ async function pjGuardarFeicao(it) {
 // ── Compatibilidade com quem chamava a tela antiga ───────────────────────
 function abrirModalProjeto(alerta) { return pjNovo({ alerta: alerta || null }) }
 function carregarProjetos() { return pjCarregarMapa() }
+
+// ── Avisos no sino (etapa 4) ─────────────────────────────────────────────
+// Os avisos são notificações (notificacoes.projeto_id) da própria pessoa: alertas, focos, anotações e
+// alterações dos projetos que ela segue, e tarefas recebidas. Aparecem aqui (o Painel do Gestor só existe
+// no menu da DEUC) e no contador do botão "Projetos" do trilho.
+async function pjAvisosAtualizar() {
+  const uid = typeof appState !== 'undefined' ? appState.usuario?.id : null
+  if (!uid || typeof db === 'undefined') return
+  const { data, error } = await db.from('notificacoes')
+    .select('id,titulo,mensagem,criado_em,projeto_id,status,meta,sla_prazo')
+    .eq('destinatario_id', uid).not('projeto_id', 'is', null).neq('status', 'resolvida')
+    .order('criado_em', { ascending: false }).limit(40)
+  if (error) return
+  _pj.avisos = (data || []).filter(n => {
+    const st = n.meta?.subtipo || ''
+    return (st.startsWith('projeto_') && ['gerada', 'enviada'].includes(n.status)) || st === 'tarefa_projeto'
+  })
+  const b = document.getElementById('wg-n-projetos')
+  if (b) { b.textContent = _pj.avisos.length; b.hidden = !_pj.avisos.length; b.title = `${_pj.avisos.length} ${_pj.avisos.length === 1 ? 'aviso' : 'avisos'} nos seus projetos` }
+  const box = document.getElementById('pj-avisos'); if (box) box.outerHTML = _pjAvisosHTML()
+}
+
+function _pjAvisosHTML() {
+  if (!_pj.avisos.length) return '<div id="pj-avisos" hidden></div>'
+  const tit = id => _pjTitulo((_pj.lista || []).find(p => p.id === id)?.titulo || '')
+  return `<section id="pj-avisos" class="pj-avisos" aria-label="Avisos dos seus projetos">
+    <h4 class="pj-sec-t">${_pjIc('bell')}Avisos <span>${_pj.avisos.length}</span></h4>
+    <ul>${_pj.avisos.slice(0, 8).map(n => {
+      const tarefa = n.meta?.subtipo === 'tarefa_projeto'
+      const vencida = tarefa && n.sla_prazo && new Date(n.sla_prazo) < new Date()
+      return `<li><button type="button" class="pj-aviso" data-pj="aviso" data-id="${_pjEsc(n.projeto_id)}">
+        <span class="pj-aviso-tit">${tarefa ? 'Tarefa: ' : ''}${_pjEsc(_pjTitulo(n.titulo))}</span>
+        <span class="pj-aviso-msg">${_pjEsc(n.mensagem || '')}</span>
+        <span class="pj-aviso-pe">${_pjEsc(tarefa ? (tit(n.projeto_id) || 'Projeto') : _pjDataHora(n.criado_em))}${tarefa && n.sla_prazo ? ` · <span class="${vencida ? 'pj-vencida' : ''}">prazo ${_pjDataHora(n.sla_prazo)}</span>` : ''}</span>
+      </button></li>`
+    }).join('')}</ul></section>`
+}
+
+// ?projeto=<id> no endereço (link do Painel do Gestor) abre o projeto
+function pjAbrirDoEndereco() {
+  const q = new URLSearchParams(location.search), id = q.get('projeto')
+  if (!id) return false
+  try { q.delete('projeto'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash) } catch (e) { }
+  pjAbrir(id)
+  return true
+}
+
+// ── O que mudou desde… ───────────────────────────────────────────────────
+function _pjMudHTML() {
+  const m = _pj.mud, d = _pj.det, ed = !!d?.permissoes?.editar
+  const op = (v, r) => `<button type="button" class="mesa-chip${_pj.desde === v ? ' on' : ''}" aria-pressed="${_pj.desde === v}" data-pj="desde" data-v="${v}">${r}</button>`
+  const raio = Number(d?.projeto?.raio_km || 0)
+  let corpo
+  if (!m) corpo = typeof skeletonBlocoHTML === 'function' ? skeletonBlocoHTML(2) : ''
+  else if (m.erro) corpo = `<p class="pj-vazio">Não foi possível ver as novidades: ${_pjEsc(m.erro)}</p>`
+  else {
+    const n = (k, s, p) => `<div class="pj-num"><b>${_pjNum(m[k] || 0)}</b><span>${(m[k] || 0) === 1 ? s : p}</span></div>`
+    const outros = (m.eventos || []).length
+    corpo = `<p class="pj-nota">${_pj.desde === 'visita' && m.visto_em ? `Desde a sua última visita, em ${_pjDataHora(m.visto_em)}` : _pj.desde === 'visita' ? 'Primeira visita: últimos 30 dias' : 'Desde ' + _pjData(m.desde)}.</p>
+      <div class="pj-nums">${n('n_alertas', 'alerta', 'alertas')}${n('n_focos', 'foco de calor', 'focos de calor')}
+        <div class="pj-num"><b>${_pjNum(m.area_desmatada_ha || 0, Number(m.area_desmatada_ha) % 1 ? 1 : 0)} ha</b><span>desmatamento e degradação</span></div>
+        <div class="pj-num"><b>${_pjNum((m.n_diario || 0) + outros)}</b><span>anotações e alterações</span></div></div>
+      ${(m.alertas || []).length ? `<ul class="pj-mud-lista">${m.alertas.slice(0, 6).map((a, i) => `<li><button type="button" class="pj-mud-al" data-pj="mud-alerta" data-i="${i}">
+          <span>${_pjEsc([a.fonte, a.tipo].filter(Boolean).join(' · '))}${a.area_ha ? ' · ' + _pjNum(a.area_ha, 1) + ' ha' : ''}</span>
+          <span class="pj-nota">${_pjEsc(a.data_referencia ? _pjData(a.data_referencia + 'T12:00:00') : '')}${a.item_nome ? ' · perto de ' + _pjEsc(a.item_nome) : ''}</span></button></li>`).join('')}
+        ${m.alertas.length > 6 ? `<li class="pj-nota">e mais ${m.alertas.length - 6}</li>` : ''}</ul>` : ''}
+      ${outros ? `<ul class="pj-eventos">${m.eventos.slice(0, 5).map(x => `<li><span>${_pjDataHora(x.criado_em)}</span> <b>${_pjEsc(x.usuario_nome || '—')}</b> — ${_pjEsc(x.resumo)}</li>`).join('')}</ul>` : ''}
+      ${(m.n_alertas || m.n_focos) ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="mud-mapa" aria-pressed="${!!_pj.mudCamada}">${_pjIc('pin')}${_pj.mudCamada ? 'Tirar do mapa' : 'Mostrar no mapa'}</button>` : ''}`
+  }
+  return `<section class="pj-sec" id="pj-mud" aria-labelledby="pj-sec-mud">
+    <h4 class="pj-sec-t" id="pj-sec-mud">O que mudou</h4>
+    <div class="pj-chips" role="group" aria-label="Período">${op('visita', 'Desde a última visita')}${op('7', '7 dias')}${op('30', '30 dias')}${op('365', '1 ano')}</div>
+    ${corpo}
+    <div class="pj-raio">
+      <label for="pj-raio-sel">Alertas e focos</label>
+      <select id="pj-raio-sel" class="form-control" data-pj-in="raio"${ed ? '' : ' disabled'}>
+        ${[[0, 'só dentro das áreas'], [1, 'até 1 km'], [2, 'até 2 km'], [5, 'até 5 km'], [10, 'até 10 km'], [20, 'até 20 km']].map(([v, r]) => `<option value="${v}"${raio === v ? ' selected' : ''}>${r}</option>`).join('')}
+        ${[0, 1, 2, 5, 10, 20].includes(raio) ? '' : `<option value="${raio}" selected>até ${_pjNum(raio, 1)} km</option>`}
+      </select>
+    </div>
+  </section>`
+}
+
+function _pjMudCamadaLimpar() {
+  if (_pj.mudCamada && _pj.mapa) _pj.mapa.removeLayer(_pj.mudCamada)
+  _pj.mudCamada = null
+}
+
+function pjMudNoMapa() {
+  if (_pj.mudCamada) { _pjMudCamadaLimpar() }
+  else if (_pj.mud && _pj.mapa) {
+    const g = L.featureGroup()
+    ;(_pj.mud.alertas || []).forEach(a => {
+      if (!a.geometria) return
+      L.geoJSON(a.geometria, { style: { color: '#DC2626', weight: 2, fillColor: '#DC2626', fillOpacity: 0.25 },
+        pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#DC2626', fillOpacity: 1 }) })
+        .bindTooltip(`${a.fonte || ''} · ${a.tipo || ''}${a.area_ha ? ' · ' + _pjNum(a.area_ha, 1) + ' ha' : ''}`).addTo(g)
+    })
+    ;(_pj.mud.focos || []).forEach(f => {
+      if (!isFinite(f.lat) || !isFinite(f.lon)) return
+      L.circleMarker([f.lat, f.lon], { radius: 5, color: '#fff', weight: 1.5, fillColor: '#EA580C', fillOpacity: 1 })
+        .bindTooltip(`Foco · ${f.satelite || f.fonte || ''} · ${_pjDataHora(f.data_hora)}`).addTo(g)
+    })
+    g.addTo(_pj.mapa); _pj.mudCamada = g
+    const b = g.getBounds(); if (b.isValid()) _pj.mapa.fitBounds(b, _pjFolga())
+  }
+  const box = document.getElementById('pj-mud'); if (box) box.outerHTML = _pjMudHTML()
+}
+
+function pjMudEnquadrar(i) {
+  const a = _pj.mud?.alertas?.[Number(i)]; if (!a || !_pj.mapa) return
+  if (!_pj.mudCamada) pjMudNoMapa()
+  try { const b = L.geoJSON(a.geometria).getBounds(); if (b.isValid()) _pj.mapa.fitBounds(b, { ..._pjFolga(), maxZoom: 15 }) } catch (e) { }
+}
+
+async function pjRaio(sel) {
+  const v = Number(sel.value)
+  const { error } = await db.rpc('projeto_raio_salvar', { p_projeto: _pj.aberto, p_raio_km: v })
+  if (error) { _pjToast(_pjErro(error), 'error'); return }
+  if (_pj.det) _pj.det.projeto.raio_km = v
+  _pj.mud = null
+  const box = document.getElementById('pj-mud'); if (box) box.outerHTML = _pjMudHTML()
+  pjCarregarMudancas(false)
+}
+
+// ── Seguir: quais avisos ─────────────────────────────────────────────────
+async function pjSeguirJanela() {
+  const d = _pj.det; if (!d) return
+  const av = d.avisos || { alertas: true, focos: true, diario: true, mudancas: true }
+  const op = (k, r) => `<label class="pj-ck"><input type="checkbox" name="pj-av" value="${k}"${av[k] ? ' checked' : ''}> ${r}</label>`
+  const corpo = `<p class="pj-nota">Os avisos aparecem no sino dos projetos (botão Projetos do mapa) e no Painel do Gestor. Não há e-mail.</p>
+    <fieldset class="pj-vis-op"><legend class="form-label">Avisar quando houver</legend>
+      ${op('alertas', 'Alertas novos (DETER e outros) nas áreas do projeto')}${op('focos', 'Focos de calor nas áreas do projeto')}
+      ${op('diario', 'Anotação nova no diário')}${op('mudancas', 'Alteração no projeto (itens, situação, pessoas)')}</fieldset>
+    <p class="pj-nota">Alertas e focos são conferidos uma vez por dia, depois da coleta da manhã.</p>
+    ${d.segue ? '<button type="button" class="btn btn-secondary btn-sm pj-parar" data-parar>Deixar de seguir</button>' : ''}`
+  const pr = _pjJanela(d.segue ? 'Avisos deste projeto' : 'Seguir o projeto', corpo, { ok: d.segue ? 'Salvar' : 'Seguir' })
+  const ov = _pjJanela.ultima
+  let parar = false
+  ov.querySelector('[data-parar]')?.addEventListener('click', () => { parar = true; ov.querySelector('[data-pj-ok]').click() })
+  const o = await pr; if (!o) return
+  if (parar) { await pjSeguir(false); return }
+  const marc = new Set([...o.querySelectorAll('input[name="pj-av"]:checked')].map(x => x.value))
+  const avisos = { alertas: marc.has('alertas'), focos: marc.has('focos'), diario: marc.has('diario'), mudancas: marc.has('mudancas') }
+  const { error } = await db.rpc('projeto_avisos_salvar', { p_projeto: _pj.aberto, p_avisos: avisos })
+  if (error) { _pjToast(_pjErro(error), 'error'); return }
+  _pjToast(d.segue ? 'Avisos atualizados.' : 'Você passa a seguir este projeto.', 'success')
+  _pj.lista = null
+  pjRecarregarDetalhe()
+}
+
+// ── Tarefas ligadas ──────────────────────────────────────────────────────
+function _pjTarefasHTML(d, ed) {
+  const t = d.tarefas || []
+  const abertas = t.filter(x => x.status !== 'resolvida').length
+  const ST = { gerada: 'Nova', enviada: 'Enviada', visualizada: 'Vista', em_analise: 'Em análise', encaminhada: 'Encaminhada', resolvida: 'Concluída' }
+  return `<section class="pj-sec" aria-labelledby="pj-sec-tarefas">
+    <h4 class="pj-sec-t" id="pj-sec-tarefas">Tarefas <span>${abertas}${t.length > abertas ? ' de ' + t.length : ''}</span>
+      ${ed ? '<button type="button" class="pj-link" data-pj="tarefa-nova">Encaminhar</button>' : ''}</h4>
+    ${t.length ? `<ul class="pj-tarefas">${t.map(x => {
+      const vencida = x.status !== 'resolvida' && x.sla_prazo && new Date(x.sla_prazo) < new Date()
+      return `<li class="${x.status === 'resolvida' ? 'pj-feita' : ''}">
+        <div class="pj-tarefa-cab"><b>${_pjEsc(x.titulo)}</b><span class="pj-selo${x.status === 'resolvida' ? ' pj-st-concluido' : ''}">${_pjEsc(ST[x.status] || x.status)}</span></div>
+        <div class="pj-nota">${x.origem === 'tarefa' ? 'Para ' + _pjEsc(x.destinatario_nome || '—') : 'Notificação de origem · ' + _pjEsc(x.destinatario_nome || '—')}${x.sla_prazo && x.status !== 'resolvida' ? ` · <span class="${vencida ? 'pj-vencida' : ''}">prazo ${_pjDataHora(x.sla_prazo)}${vencida ? ' (vencido)' : ''}</span>` : ''}</div>
+        ${x.mensagem && x.origem === 'tarefa' ? `<p>${_pjEsc(x.mensagem)}</p>` : ''}
+        ${x.pode_concluir ? `<button type="button" class="btn btn-secondary btn-sm" data-pj="tarefa-concluir" data-id="${_pjEsc(x.id)}">${_pjIc('check')}Concluir</button>` : ''}
+      </li>`
+    }).join('')}</ul>` : `<p class="pj-vazio">${ed ? 'Encaminhe uma tarefa a alguém (ir a campo, conferir um imóvel…). Ela aparece nos avisos da pessoa.' : 'Nenhuma tarefa.'}</p>`}
+    <p class="pj-nota">Concluir ou arquivar o projeto fecha as tarefas e a notificação que o originou.</p>
+  </section>`
+}
+
+async function pjTarefaNova() {
+  const d = _pj.det; if (!d) return
+  const itens = d.itens || []
+  const corpo = `<div class="form-group"><label class="form-label" for="pj-t-pessoa">Para quem</label>
+      <input id="pj-t-busca" class="form-control" type="search" autocomplete="off" placeholder="Digite o nome…" aria-label="Procurar pessoa">
+      <ul class="pj-p-res" id="pj-t-res" role="listbox" aria-label="Pessoas encontradas"></ul>
+      <input type="hidden" id="pj-t-pessoa"><p class="pj-nota" id="pj-t-escolhida">Ninguém escolhido.</p></div>
+    <div class="form-group"><label class="form-label" for="pj-t-tit">O que fazer</label>
+      <input id="pj-t-tit" class="form-control" maxlength="200" placeholder="Ex.: Ir a campo conferir o ramal"></div>
+    <div class="form-group"><label class="form-label" for="pj-t-msg">Detalhes (opcional)</label>
+      <textarea id="pj-t-msg" class="form-control" rows="3" maxlength="2000"></textarea></div>
+    <div class="pj-2col">
+      <div class="form-group"><label class="form-label" for="pj-t-prazo">Prazo</label>
+        <select id="pj-t-prazo" class="form-control"><option value="">Sem prazo</option><option value="24">1 dia</option><option value="72" selected>3 dias</option><option value="168">7 dias</option><option value="360">15 dias</option><option value="720">30 dias</option></select></div>
+      <div class="form-group"><label class="form-label" for="pj-t-item">Sobre</label>
+        <select id="pj-t-item" class="form-control"><option value="">O projeto todo</option>${itens.map(i => `<option value="${_pjEsc(i.id)}">${_pjEsc(i.nome)}</option>`).join('')}</select></div>
+    </div>
+    <p class="pj-nota">Quem não vê o projeto passa a vê-lo (como leitor) para poder fazer a tarefa.</p>`
+  const pr = _pjJanela('Encaminhar tarefa', corpo, { ok: 'Encaminhar', largura: 520 })
+  const ov = _pjJanela.ultima
+  const busca = ov.querySelector('#pj-t-busca'), res = ov.querySelector('#pj-t-res')
+  let t = null, seq = 0
+  busca.addEventListener('input', () => {
+    clearTimeout(t); const q = busca.value.trim()
+    if (q.length < 2) { res.innerHTML = ''; return }
+    t = setTimeout(async () => {
+      const meu = ++seq
+      const { data } = await db.from('usuarios').select('id,nome_completo,perfil').eq('ativo', true).neq('perfil', 'brigadista').ilike('nome_completo', `%${q.replace(/[%_]/g, '')}%`).order('nome_completo').limit(8)
+      if (meu !== seq) return
+      res.innerHTML = (data || []).length ? data.map(u => `<li><button type="button" data-add="${_pjEsc(u.id)}" data-nome="${_pjEsc(u.nome_completo)}">${_pjEsc(u.nome_completo)}</button></li>`).join('') : '<li class="pj-vazio">Ninguém encontrado.</li>'
+    }, 250)
+  })
+  res.addEventListener('click', e => {
+    const b = e.target.closest('[data-add]'); if (!b) return
+    ov.querySelector('#pj-t-pessoa').value = b.dataset.add
+    ov.querySelector('#pj-t-escolhida').textContent = 'Para: ' + b.dataset.nome
+    res.innerHTML = ''; busca.value = ''
+    ov.querySelector('#pj-t-tit').focus()
+  })
+  ov._validar = o => {
+    if (!o.querySelector('#pj-t-pessoa').value) { _pjToast('Escolha para quem é a tarefa.', 'warning'); busca.focus(); return null }
+    if (o.querySelector('#pj-t-tit').value.trim().length < 3) { _pjToast('Diga o que fazer (pelo menos 3 letras).', 'warning'); o.querySelector('#pj-t-tit').focus(); return null }
+    return o
+  }
+  const o = await pr; if (!o) return
+  const prazo = o.querySelector('#pj-t-prazo').value
+  const { error } = await db.rpc('projeto_tarefa_criar', {
+    p_projeto: _pj.aberto, p_destinatario: o.querySelector('#pj-t-pessoa').value, p_titulo: o.querySelector('#pj-t-tit').value.trim(),
+    p_mensagem: o.querySelector('#pj-t-msg').value.trim() || null, p_sla_horas: prazo ? Number(prazo) : null, p_item: o.querySelector('#pj-t-item').value || null,
+  })
+  if (error) { _pjToast(_pjErro(error), 'error'); return }
+  _pjToast('Tarefa encaminhada. Ela aparece nos avisos da pessoa.', 'success')
+  pjRecarregarDetalhe()
+}
+
+async function pjTarefaConcluir(id) {
+  const ok = typeof sigucConfirmar === 'function'
+    ? await sigucConfirmar({ titulo: 'Concluir a tarefa?', texto: 'A tarefa fica como concluída no projeto e some dos avisos de quem a recebeu.', ok: 'Concluir' })
+    : window.confirm('Concluir a tarefa?')
+  if (!ok) return
+  const { error } = await db.rpc('projeto_tarefa_concluir', { p_tarefa: id, p_observacao: null })
+  if (error) { _pjToast(_pjErro(error), 'error'); return }
+  _pjToast('Tarefa concluída.', 'success')
+  pjAvisosAtualizar()
+  pjRecarregarDetalhe()
+}

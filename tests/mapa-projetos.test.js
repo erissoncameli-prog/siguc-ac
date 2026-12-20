@@ -44,11 +44,17 @@ async function abrir(page, largura = 1366, altura = 768, opts = {}) {
       { id: 'p1', titulo: 'Análise do desmatamento no Antimary', tipo: 'verificacao_campo', status: 'em_analise', visibilidade: 'setor', relacao: 'meu', papel: 'dono', pode_editar: true, pode_gerir: true, segue: false, dono_nome: 'Ana Teste', unidade_sigla: 'DEUC', n_itens: 0, n_diario: 0, criado_por: 'u1', criado_em: agora(), atualizado_em: agora() },
       { id: 'p2', titulo: '\u{1F525} Verificação queimada — Rio Gregório — 2026-08-09', tipo: 'verificacao_campo', status: 'rascunho', visibilidade: 'setor', relacao: 'comigo', papel: perm.papel || 'leitor', pode_editar: perm.papel === 'editor', pode_gerir: false, segue: true, dono_nome: 'Bruno', unidade_sigla: 'DIMA', n_itens: 0, n_diario: 2, criado_por: 'u2', criado_em: agora(), atualizado_em: agora() },
       { id: 'p3', titulo: 'Ugai do Chandless', tipo: 'outro', status: 'concluido', visibilidade: 'setor', relacao: 'setor', papel: null, pode_editar: false, pode_gerir: false, segue: false, dono_nome: 'Carla', unidade_sigla: 'DEUC', n_itens: 0, n_diario: 0, criado_por: 'u3', criado_em: agora(), atualizado_em: agora() },
-    ], itens: [], diario: [] }
+    ], itens: [], diario: [], notifs: [], tarefas: [],
+      usuarios: [{ id: 'u9', nome_completo: 'Diego Campo', perfil: 'tecnico' }, { id: 'u8', nome_completo: 'Diana Souza', perfil: 'tecnico' }],
+      mud: { n_alertas: 2, n_focos: 3, area_desmatada_ha: 12.5, n_diario: 1, alertas: [
+        { id: 'a1', fonte: 'DETER', tipo: 'desmatamento', area_ha: 8, data_referencia: '2026-12-18', item_nome: 'Área do ramal', lat: -9.6, lng: -68.4, geometria: { type: 'Polygon', coordinates: [[[-68.41, -9.61], [-68.39, -9.61], [-68.39, -9.59], [-68.41, -9.61]]] } },
+        { id: 'a2', fonte: 'DETER', tipo: 'degradacao', area_ha: 4.5, data_referencia: '2026-12-17', item_nome: 'Área do ramal', lat: -9.62, lng: -68.42, geometria: { type: 'Point', coordinates: [-68.42, -9.62] } }],
+        focos: [{ id: 1, lat: -9.6, lon: -68.4, data_hora: agora(), satelite: 'NOAA-20' }], eventos: [{ resumo: 'Item alterado: Área do ramal', usuario_nome: 'Bruno', criado_em: agora() }] } }
     const det = id => {
       const p = B.projetos.find(x => x.id === id)
       return { projeto: { ...p, dono_nome: p.dono_nome, vista: p.vista || null }, permissoes: { editar: p.pode_editar, gerir: p.pode_gerir }, segue: p.segue, n_seguidores: 0,
-        pessoas: [], itens: B.itens.filter(i => i.projeto_id === id && i.ativo !== false), diario: B.diario.filter(d => d.projeto_id === id), eventos: [] }
+        pessoas: [], itens: B.itens.filter(i => i.projeto_id === id && i.ativo !== false), diario: B.diario.filter(d => d.projeto_id === id), eventos: [],
+        tarefas: B.tarefas.filter(t => t.projeto_id === id), avisos: p.segue ? (p.avisos || { alertas: true, focos: true, diario: true, mudancas: true }) : null }
     }
     const rpc = async (fn, a) => {
       B.chamadas.push({ fn, a: JSON.parse(JSON.stringify(a || {})) })
@@ -68,9 +74,17 @@ async function abrir(page, largura = 1366, altura = 768, opts = {}) {
       }
       if (fn === 'projeto_diario_anotar') { B.diario.unshift({ id: 'd' + B.diario.length, projeto_id: a.p_projeto, item_id: a.p_item, texto: a.p_texto, autor_nome: 'Ana Teste', criado_em: agora() }); return { data: 'd', error: null } }
       if (fn === 'projeto_seguir') { B.projetos.find(x => x.id === a.p_projeto).segue = a.p_segue; return { data: null, error: null } }
+      if (fn === 'projeto_avisos_salvar') { const p = B.projetos.find(x => x.id === a.p_projeto); p.segue = true; p.avisos = a.p_avisos; return { data: null, error: null } }
+      if (fn === 'projetos_novidades') return { data: B.projetos.map(p => ({ projeto_id: p.id, n_novidades: p.id === 'p2' ? 3 : 0, n_avisos: B.notifs.filter(n => n.projeto_id === p.id).length })), error: null }
+      if (fn === 'projeto_mudancas') return { data: { ...B.mud, desde: a.p_desde || agora(), visto_em: null, raio_km: 0 }, error: null }
+      if (fn === 'projeto_marcar_visto') { B.notifs = B.notifs.filter(n => n.projeto_id !== a.p_projeto || (n.meta?.subtipo === 'tarefa_projeto')); return { data: null, error: null } }
+      if (fn === 'projeto_raio_salvar') { B.projetos.find(x => x.id === a.p_projeto).raio_km = a.p_raio_km; return { data: null, error: null } }
+      if (fn === 'projeto_tarefa_criar') { B.tarefas.push({ id: 't' + B.tarefas.length, projeto_id: a.p_projeto, titulo: a.p_titulo, mensagem: a.p_mensagem, status: 'gerada', destinatario_nome: 'Diego Campo', origem: 'tarefa', pode_concluir: true, sla_prazo: null }); return { data: 't', error: null } }
+      if (fn === 'projeto_tarefa_concluir') { B.tarefas.forEach(t => { if (t.id === a.p_tarefa) { t.status = 'resolvida'; t.pode_concluir = false } }); return { data: null, error: null } }
       return { data: null, error: null }
     }
-    db = { rpc, from: () => { const q = new Proxy({}, { get: (t, k) => k === 'then' ? r => r({ data: [], error: null }) : () => q }); return q } }
+    // from(tabela): devolve a tabela do banco falso (os filtros não são aplicados — o teste monta só o que interessa)
+    db = { rpc, from: tab => { const q = new Proxy({}, { get: (t, k) => k === 'then' ? r => r({ data: tab === 'notificacoes' ? B.notifs : tab === 'usuarios' ? B.usuarios : [], error: null }) : () => q }); return q } }
     iniciarMapa();
     carregarProjetos();
   }, opts);
@@ -240,4 +254,105 @@ test('celular: lista e detalhe sem rolagem lateral', async ({ page }) => {
   const larg = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, raiz: document.getElementById('pj-raiz').scrollWidth - document.getElementById('pj-raiz').clientWidth }));
   expect(larg.doc).toBeLessThanOrEqual(390);
   expect(larg.raiz).toBeLessThanOrEqual(1);
+});
+
+
+test('o que mudou: lê antes de marcar a visita, troca o período e mostra no mapa', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => pjAbrir('p1'));
+  await expect(page.locator('#pj-mud .pj-num b').first()).toHaveText('2');
+  const ordem = await page.evaluate(() => _B.chamadas.map(c => c.fn).filter(f => f === 'projeto_mudancas' || f === 'projeto_marcar_visto'));
+  expect(ordem, 'a visita só é marcada depois de ler as novidades').toEqual(['projeto_mudancas', 'projeto_marcar_visto']);
+  await expect(page.locator('#pj-mud')).toContainText('12,5 ha');
+  await expect(page.locator('#pj-mud .pj-mud-al')).toHaveCount(2);
+  await page.click('#pj-mud [data-pj="desde"][data-v="7"]');
+  await expect(page.locator('#pj-mud [data-v="7"]')).toHaveAttribute('aria-pressed', 'true');
+  const c = await chamadas(page, 'projeto_mudancas');
+  expect(c).toHaveLength(2);
+  const dias = (Date.now() - new Date(c[1].a.p_desde).getTime()) / 864e5;
+  expect(dias).toBeGreaterThan(6.9); expect(dias).toBeLessThan(7.1);
+  await page.click('#pj-mud [data-pj="mud-mapa"]');
+  expect(await page.evaluate(() => !!_pj.mudCamada && mapaL.hasLayer(_pj.mudCamada) && _pj.mudCamada.getLayers().length)).toBe(3);
+  await page.click('#pj-mud [data-pj="mud-mapa"]');
+  expect(await page.evaluate(() => _pj.mudCamada)).toBeNull();
+});
+
+test('raio: quem edita muda; quem só lê vê travado', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => pjAbrir('p1'));
+  await page.selectOption('#pj-raio-sel', '5');
+  await expect.poll(() => chamadas(page, 'projeto_raio_salvar')).toHaveLength(1);
+  expect((await chamadas(page, 'projeto_raio_salvar'))[0].a).toEqual({ p_projeto: 'p1', p_raio_km: 5 });
+  await page.evaluate(() => pjAbrir('p2'));
+  await expect(page.locator('#pj-raiz .pj-titulo')).toContainText('Rio Gregório');
+  await expect(page.locator('#pj-raio-sel')).toBeDisabled();
+});
+
+test('avisos: contador no trilho, lista no painel e abrir zera', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    _B.notifs = [{ id: 'n1', titulo: 'Nova anotação — Verificação queimada', mensagem: 'Bruno: equipe foi ao local', criado_em: new Date().toISOString(), projeto_id: 'p2', status: 'gerada', meta: { subtipo: 'projeto_diario' } },
+                 { id: 'n2', titulo: 'Ir a campo', mensagem: 'Ver o ramal', criado_em: new Date().toISOString(), projeto_id: 'p1', status: 'gerada', sla_prazo: new Date(Date.now() - 864e5).toISOString(), meta: { subtipo: 'tarefa_projeto' } }]
+    return pjAvisosAtualizar()
+  });
+  await expect(page.locator('#wg-n-projetos')).toHaveText('2');
+  await page.evaluate(() => wgAbrirTema('projetos'));
+  await expect(page.locator('#pj-avisos .pj-aviso')).toHaveCount(2);
+  await expect(page.locator('#pj-avisos .pj-vencida')).toHaveCount(1);
+  await expect(page.locator('#pj-raiz .pj-novo')).toHaveText('3 novidades');
+  await page.locator('#pj-avisos .pj-aviso').first().click();
+  await expect(page.locator('#pj-raiz .pj-titulo')).toContainText('Rio Gregório');
+  await expect(page.locator('#wg-n-projetos')).toHaveText('1');  // a tarefa continua até ser concluída
+});
+
+test('seguir: escolhe os avisos (sem e-mail)', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => pjAbrir('p1'));
+  await page.click('#pj-raiz [data-pj="seguir"]');
+  await expect(page.locator('.pj-ov input[name="pj-av"]')).toHaveCount(4);
+  await expect(page.locator('.pj-ov')).toContainText('Não há e-mail');
+  await page.uncheck('.pj-ov input[value="focos"]');
+  await page.click('.pj-ov [data-pj-ok]');
+  await expect(page.locator('.pj-ov')).toHaveCount(0);
+  const c = await chamadas(page, 'projeto_avisos_salvar');
+  expect(c[0].a).toEqual({ p_projeto: 'p1', p_avisos: { alertas: true, focos: false, diario: true, mudancas: true } });
+  await expect(page.locator('#pj-raiz [data-pj="seguir"]')).toHaveText(/Seguindo/);
+});
+
+test('tarefas: quem edita encaminha; quem recebe conclui; leitor não encaminha', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => pjAbrir('p1'));
+  await page.click('#pj-raiz [data-pj="tarefa-nova"]');
+  await page.fill('#pj-t-busca', 'Die');
+  await page.click('#pj-t-res [data-add="u9"]');
+  await expect(page.locator('#pj-t-escolhida')).toHaveText('Para: Diego Campo');
+  await page.fill('#pj-t-tit', 'Ir a campo conferir o ramal');
+  await page.selectOption('#pj-t-prazo', '168');
+  await page.click('.pj-ov [data-pj-ok]');
+  await expect(page.locator('.pj-ov')).toHaveCount(0);
+  const c = await chamadas(page, 'projeto_tarefa_criar');
+  expect(c[0].a).toMatchObject({ p_projeto: 'p1', p_destinatario: 'u9', p_titulo: 'Ir a campo conferir o ramal', p_sla_horas: 168, p_item: null });
+  await expect(page.locator('#pj-raiz .pj-tarefas li')).toHaveCount(1);
+  await page.click('#pj-raiz [data-pj="tarefa-concluir"]');
+  await expect(page.locator('#pj-raiz .pj-tarefas .pj-feita')).toHaveCount(1);
+  await page.evaluate(() => pjAbrir('p2'));
+  await expect(page.locator('#pj-raiz .pj-titulo')).toContainText('Rio Gregório');
+  await expect(page.locator('#pj-raiz [data-pj="tarefa-nova"]')).toHaveCount(0);
+});
+
+test('tarefa sem pessoa não encaminha', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => pjAbrir('p1'));
+  await page.click('#pj-raiz [data-pj="tarefa-nova"]');
+  await page.fill('#pj-t-tit', 'Ir a campo');
+  await page.click('.pj-ov [data-pj-ok]');
+  await expect(page.locator('.pj-ov')).toBeVisible();
+  expect(await chamadas(page, 'projeto_tarefa_criar')).toHaveLength(0);
+});
+
+test('?projeto= no endereço abre o projeto (link do Painel do Gestor) e sai do endereço', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => { history.replaceState(null, '', location.pathname + '?projeto=p3'); pjAbrirDoEndereco() });
+  await expect(page.locator('#pj-raiz .pj-titulo')).toHaveText('Ugai do Chandless');
+  expect(await page.evaluate(() => location.search)).toBe('');
 });

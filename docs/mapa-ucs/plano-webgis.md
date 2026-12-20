@@ -288,7 +288,19 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
     decidir apagar a lista antiga — hoje há 1 imóvel marcado.
   - "Criar tarefa" e "Relatório do imóvel" no "Neste ponto" ficam para a etapa 4 (tarefas ligadas ao projeto).
   - Testes: `tests/mapa-projetos.test.js` (10).
-- **Próximo: etapa 4 (acompanhamento: o que mudou desde, avisos no sino a quem segue, tarefas ligadas, Painel do Gestor)**.
+- **Etapa 4 — entregue (20/12/2026)**:
+  - Banco: migrations 374 e 374b (aplicadas). "O que mudou desde" (alertas, focos, área desmatada, anotações e alterações),
+    avisos a quem segue com escolha por assunto (só sino), rotina diária com dedupe (pg_cron 10:05 UTC), raio em km, visitas,
+    tarefas ligadas, situação do projeto fechando a notificação de origem, `criar_projeto_de_notificacao` (o "Criar projeto" do
+    Painel do Gestor nunca tinha funcionado). 25 testes em produção (transação desfeita): `supabase/tests/mapa/20_acompanhamento.sql`.
+  - Tela: sino no botão Projetos do trilho (o Painel do Gestor só aparece no menu da DEUC), lista de avisos, "N novidades" nos
+    cartões, seção "O que mudou" com período e "Mostrar no mapa", raio, janela de avisos ao seguir, seção Tarefas; Painel do
+    Gestor com "Abrir no mapa".
+  - Ficaram de fora: imóveis do CAR que mudaram de situação e "imagem nova sem nuvem" (os dois vêm de serviço externo, sem
+    cópia no banco para comparar); "Criar tarefa" e "Relatório do imóvel" no "Neste ponto" (a tarefa nasce no projeto; o relatório
+    do imóvel já está no painel do CAR); relatório A4 do projeto (etapa 5).
+  - Testes: `tests/mapa-projetos.test.js` (17).
+- **Próximo: etapa 5 (folha cartográfica única: moldura SVG, PDF vetorial, aplicada à impressão do mapa e ao relatório do projeto)**.
 
 ## 6. Perguntas que estavam abertas (respondidas acima)
 

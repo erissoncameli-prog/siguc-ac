@@ -303,15 +303,16 @@ function renderDetalhe() {
 
   const projetoCard = n.projeto ? `
 <div class="det-card">
-  <div class="pg-proj-tit">${bico('search')} Projeto de Análise Vinculado</div>
+  <div class="pg-proj-tit">${bico('search')} Projeto de acompanhamento vinculado</div>
   <div class="det-row"><span class="det-label">Título</span>${esc(n.projeto.titulo)}</div>
-  <div class="det-row"><span class="det-label">Tipo</span>${n.projeto.tipo}</div>
+  <div class="det-row"><span class="det-label">Tipo</span>${esc(LABEL_TIPO_PROJETO?.[n.projeto.tipo] || n.projeto.tipo)}</div>
   <div class="det-row"><span class="det-label">Status</span>
     <span class="notif-badge pg-proj-badge">${LABEL_PROJETO_STATUS[n.projeto.status] || n.projeto.status}</span>
   </div>
   <div style="margin-top:10px;font-size:11px;color:var(--cinza-500)">
-    Alterações no projeto atualizam automaticamente esta notificação.
+    Concluir ou arquivar o projeto resolve esta notificação.
   </div>
+  <a class="btn btn-secondary btn-sm" style="margin-top:10px" href="mapa.html?projeto=${encodeURIComponent(n.projeto.id)}">${bico('map')} Abrir no mapa</a>
 </div>` : '';
 
   document.getElementById('pg-detalhe').innerHTML = `
@@ -567,7 +568,7 @@ async function confirmarCriarProjeto() {
   const tipo   = document.getElementById('proj-tipo').value;
   const obs    = document.getElementById('proj-obs').value.trim() || null;
 
-  if (!titulo) { toast('Informe o título do projeto', 'aviso'); return; }
+  if (!titulo) { toast('Informe o título do projeto', 'warning'); return; }
 
   const { data: projetoId, error } = await db.rpc('criar_projeto_de_notificacao', {
     p_notificacao_id: _notifAtiva.id,
@@ -576,10 +577,10 @@ async function confirmarCriarProjeto() {
     p_observacoes: obs
   });
 
-  if (error) { toast('Erro ao criar projeto: ' + error.message, 'erro'); return; }
+  if (error) { toast('Erro ao criar projeto: ' + String(error.message || '').replace(/^projeto:\s*/, ''), 'error'); return; }
 
   fecharModalProjeto();
-  toast('Projeto criado e notificação atualizada para Em Análise', 'sucesso');
+  toast('Projeto criado e notificação em análise. Abra no mapa para desenhar e acompanhar.', 'success');
   await carregarNotifs();
   _notifAtiva = _notifs.find(n => n.id === _notifAtiva.id);
   if (_notifAtiva) {

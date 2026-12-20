@@ -126,3 +126,38 @@
 @media print { .pj-barra-desenho { display: none !important; } }
 /* rótulo só para leitor de tela */
 .pj-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── etapa 4: avisos, o que mudou, tarefas ── */
+.pj-novo { color: var(--pri-700); font-weight: 600; }
+.pj-avisos { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--lin); border-radius: var(--r-card, 10px); background: var(--sup); }
+.pj-avisos ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pj-aviso { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 7px 0; border: 0; border-top: 1px solid var(--lin);
+  background: none; color: var(--txt); font: inherit; cursor: pointer; }
+.pj-avisos li:first-child .pj-aviso { border-top: 0; }
+.pj-aviso:hover .pj-aviso-tit { color: var(--pri-700); }
+.pj-aviso-tit { font-weight: 600; font-size: 12.5px; }
+.pj-aviso-msg { font-size: 12px; color: var(--txt-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pj-aviso-pe { font-size: 11px; color: var(--txt-3); }
+.pj-vencida { color: var(--erro); font-weight: 600; }
+.wg-n.wg-n-aviso { background: var(--erro, #DC2626); }
+
+.pj-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pj-num { display: flex; flex-direction: column; padding-top: 6px; border-top: 2px solid var(--lin-forte, var(--lin)); }
+.pj-num b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--txt); font-family: var(--font-sans, inherit); }
+.pj-num span { font-size: 11.5px; color: var(--txt-3); }
+.pj-mud-lista { list-style: none; margin: 0; padding: 0; }
+.pj-mud-al { display: flex; flex-direction: column; gap: 1px; width: 100%; text-align: left; padding: 5px 0; border: 0; border-bottom: 1px solid var(--lin);
+  background: none; color: var(--txt); font: inherit; font-size: 12.5px; cursor: pointer; }
+.pj-mud-al:hover { color: var(--pri-700); }
+.pj-raio { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--txt-2); }
+.pj-raio select { flex: 1; min-width: 0; }
+.pj-tarefas { list-style: none; margin: 0; padding: 0; }
+.pj-tarefas li { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--lin); }
+.pj-tarefas li:last-child { border-bottom: 0; }
+.pj-tarefas li p { margin: 0; font-size: 12.5px; white-space: pre-wrap; }
+.pj-tarefas .btn { align-self: flex-start; }
+.pj-tarefa-cab { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.pj-feita b { color: var(--txt-3); text-decoration: line-through; }
+.pj-ck { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; padding: 3px 0; }
+.pj-ck input { margin-top: 3px; }
+.pj-parar { align-self: flex-start; }

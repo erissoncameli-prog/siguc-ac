@@ -621,6 +621,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Auto-abrir modal se vier de alertas-ambientais.html
     const _alertaProjetoId = new URLSearchParams(location.search).get('alerta_projeto')
     if (_alertaProjetoId) _abrirProjetoPorAlertaId(_alertaProjetoId)
+    else if (typeof pjAbrirDoEndereco === 'function' && pjAbrirDoEndereco()) { /* ?projeto= (Painel do Gestor, avisos) */ }
     else if (typeof wvAplicarAoAbrir === 'function') { try { await wvAplicarAoAbrir(); } catch(e){ console.warn('[vista]', e); } }
   }, 0);
 });
@@ -855,7 +856,7 @@ function renderPagina(){
         <button type="button" data-wg="catalogo" aria-pressed="false" title="Catálogo de camadas">${bico('layers')}<span>Catálogo</span></button>
         <button type="button" data-wg="ativas" aria-pressed="false" title="Camadas ligadas: ordem, opacidade e legenda">${bico('list')}<span>Ativas</span><span class="wg-n" id="wg-n-ativas" hidden>0</span></button>
         <button type="button" data-wg="tema:alertas" aria-pressed="false" title="Monitoramento: alertas de desmatamento e focos de calor">${bico('flame')}<span>Alertas</span></button>
-        <button type="button" data-wg="tema:projetos" aria-pressed="false" title="Projetos de análise">${bico('polygon')}<span>Projetos</span></button>
+        <button type="button" data-wg="tema:projetos" aria-pressed="false" title="Projetos de acompanhamento">${bico('polygon')}<span>Projetos</span><span class="wg-n wg-n-aviso" id="wg-n-projetos" hidden>0</span></button>
         <button type="button" data-wg="ferramentas" aria-pressed="false" title="Medir, comparar imagens, linha do tempo, imprimir">${bico('wrench')}<span>Ferramentas</span></button>
       </nav>
 
