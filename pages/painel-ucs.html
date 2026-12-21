@@ -178,7 +178,8 @@ function puPainelHTML(linhas) {
     ${sel('pucs-comp', 'Comparar com', 'comparar', anosDesc.filter(a => a < f.ano), f.comparar)}
     ${seg('Índice do ranking', 'indice', [['ano', 'Último ano'], ['media5', 'Média de 5 anos']])}
     ${seg('Ordenar por', 'ordem', PUCS_ORDENS)}
-    <button type="button" class="btn btn-primary pucs-exportar" onclick="puExportar(this)"><span data-icon="download"></span> Planilha (Excel)</button>
+    <div class="pucs-exportar"><button type="button" class="btn btn-secondary" onclick="puPdf(this)"><span data-icon="download"></span> PDF</button>
+    <button type="button" class="btn btn-primary" onclick="puExportar(this)"><span data-icon="download"></span> Planilha (Excel)</button></div>
   </div>
   ${puFontesHTML(f)}
   <div class="pucs-kpis">
@@ -282,7 +283,8 @@ function puDetalheHTML(linhas) {
   <button type="button" class="pucs-voltar" onclick="puVoltar()">← Voltar ao ranking das UCs</button>
   <div class="pucs-cab pucs-cab-det"><div><h1 id="pucs-titulo" tabindex="-1">${esc(l.nome)}</h1>
     <p>${esc(l.categoria || '')} · ${pucsNum(l.area_ha)} ha · ${pos}ª de ${linhas.length} no índice de desmatamento ${f.ano}</p></div>
-    <div class="pucs-acoes"><a class="btn btn-secondary" href="mapa.html">Abrir o Mapa das UCs</a><a class="btn btn-primary" href="${linkCar}">Relatório CAR na UC</a></div></div>
+    <div class="pucs-acoes"><a class="btn btn-secondary" href="mapa.html">Abrir o Mapa das UCs</a><a class="btn btn-secondary" href="${linkCar}">Relatório CAR na UC</a>
+      <button type="button" class="btn btn-primary" onclick="puPdf(this, '${l.id}')"><span data-icon="download"></span> Exportar a ficha (PDF)</button></div></div>
   <div class="pucs-kpis">
     ${puKpi(`Índice ${f.ano}`, pucsNum(l.indiceAno, 2), `ha por 1.000 ha · média de 5 anos: ${pucsNum(l.indiceMedia5, 2)}`)}
     ${puKpi(`Desmatado ${f.ano}`, `${pucsNum(l.des)} ha`, `${l.desComp === 0 && l.des > 0 ? 'novo' : vD.txt} sobre ${f.comparar} (${pucsNum(l.desComp)} ha)`, 'pucs-' + vD.classe)}
@@ -302,6 +304,46 @@ function puDetalheHTML(linhas) {
       <tbody>${linhasAno}</tbody></table></div>
       ${leitura ? `<p class="pucs-frase"><strong>Leitura:</strong> ${leitura}</p>` : ''}</section>
   </div>`
+}
+
+// ── PDF (timbre institucional; js/painel-ucs-pdf.js) ──────────────
+// Tudo carregado só no clique, na ordem de dependência.
+let _puPdfScripts = null
+function puCarregarPdf() {
+  if (typeof puPdfPainel === 'function') return Promise.resolve()
+  if (_puPdfScripts) return _puPdfScripts
+  const um = src => new Promise((res, rej) => {
+    const el = document.createElement('script'); el.src = src
+    el.onload = res; el.onerror = () => rej(new Error('Falha ao carregar ' + src))
+    document.head.appendChild(el)
+  })
+  const lista = []
+  if (typeof getCabecalhoRelatorio !== 'function') lista.push('../js/config-sistema.js')
+  if (typeof BIOPDF_FONT_REGULAR_B64 === 'undefined') lista.push('../js/biomonitor-pdf-fonts.js')
+  if (typeof relatorioPdfDesenharCabecalho !== 'function') lista.push('../js/relatorio-cabecalho-pdf.js')
+  if (typeof _agpdfNovoDocumento !== 'function') lista.push('../js/agua-relatorio-pdf.js')
+  lista.push('../js/painel-ucs-pdf.js')
+  _puPdfScripts = lista.reduce((p, src) => p.then(() => um(src)), Promise.resolve()).catch(e => { _puPdfScripts = null; throw e })
+  return _puPdfScripts
+}
+
+async function puPdf(btn, ucId) {
+  const fim = btnEspera(btn)
+  try {
+    await puCarregarPdf()
+    const [cab, protocolo] = await Promise.all([getCabecalhoRelatorio('monitoramento'), gerarProtocolo()])
+    const f = { ..._pu.f }
+    if (ucId) {
+      const pdf = await puPdfUc(_pu.d, f, ucId, cab, protocolo)
+      const u = (_pu.d.ucs || []).find(x => x.id === ucId)
+      aguaRelBaixarPdf(pdf, `ficha-uc_${(u?.codigo || 'uc').toLowerCase()}_${f.ano}.pdf`)
+    } else {
+      const pdf = await puPdfPainel(_pu.d, f, cab, protocolo)
+      aguaRelBaixarPdf(pdf, `painel-ucs_${f.ano}.pdf`)
+    }
+  } catch (e) {
+    console.error(e); toast('Não foi possível gerar o PDF.', 'error')
+  } finally { fim() }
 }
 
 // ── Planilha ──────────────────────────────────────────────────────

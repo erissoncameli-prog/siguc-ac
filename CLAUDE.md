@@ -740,7 +740,13 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
   PRELIMINAR e fica fora da comparação e da tendência; 0 → 0 é "—", 0 → n é "novo", nunca %. Fogo e desmatamento nunca somados.
 - Ano analisado padrão = o último com PRODES E temporada de fogo fechada. Estado no endereço (`#ano=&comp=&ind=&ord=&de=&ate=&uc=`);
   abrir a UC e voltar passam pelo histórico. O link "Abrir no CAR na UC" leva o período (`inscrito_de/ate`).
-- Planilha (ExcelJS): Ranking, Série anual, Notas. Guarda: `tests/painel-ucs.test.js` (10; fixture com a série REAL em
+- **PDF** (`js/painel-ucs-pdf.js`, carregado no clique com as dependências): `puPdfPainel` (4 folhas: números e ranking,
+  halteres, tendência + CAR por período, CAR por UC + fontes) e `puPdfUc` (ficha da UC numa folha). Reaproveita os primitivos
+  `_agpdf*` de `js/agua-relatorio-pdf.js` (timbre, tabela, rodapé com protocolo), como o PDF das plataformas; os gráficos são
+  os MESMOS SVG da tela, em vetor pelo svg2pdf — `pupdfSvgPapel` troca as classes de tema por cor de papel (por isso
+  `_pucsTxt` com cor de dado não leva classe: o atributo `fill` sairia repetido e o SVG não abre). Tabela curta não se
+  parte e o total sai uma vez (`_pupdfTabelaJunta`); título nunca fica sozinho no pé da página (`_pupdfSecaoTexto`).
+- Planilha (ExcelJS): Ranking, Série anual, Notas. Guarda: `tests/painel-ucs.test.js` (13; fixture com a série REAL em
   `tests/fixtures/painel-ucs-dados.json`). `pwa/sw.js`: frota 123 → 124 (`js/layout.js`).
 
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)

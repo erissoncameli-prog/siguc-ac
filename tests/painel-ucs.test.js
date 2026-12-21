@@ -179,3 +179,57 @@ test('sem acesso ao grupo Gestão: diz isso, sem quebrar', async ({ page }) => {
   await page.goto(`${BASE}/pages/painel-ucs.html`)
   await expect(page.locator('.pucs-aviso')).toHaveText('Você não tem acesso ao grupo Gestão.')
 })
+
+async function textoPdf(buf) {
+  const { PDFParse } = require('pdf-parse')   // preguiçoso: binding nativo (ver tests/agua-relatorios.test.js)
+  const parser = new PDFParse({ data: buf })
+  const info = await parser.getInfo(), t = await parser.getText()
+  await parser.destroy()
+  return { paginas: info.total, texto: t.text }
+}
+
+test('PDF do painel: timbre, números, ranking, gráficos vetoriais e CAR', async ({ page }) => {
+  await abrir(page, '#de=2026-07-01&ate=2026-12-21')
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), page.getByRole('button', { name: 'PDF', exact: true }).click()])
+  expect(dl.suggestedFilename()).toBe('painel-ucs_2025.pdf')
+  const buf = fs.readFileSync(await dl.path())
+  if (process.env.PUCS_SAIDA) fs.writeFileSync(path.join(process.env.PUCS_SAIDA, 'painel-ucs.pdf'), buf)
+  const { paginas, texto } = await textoPdf(buf)
+  expect(paginas).toBe(4)
+  expect(texto).toContain('PAINEL DAS UCS ESTADUAIS')
+  expect(texto).toContain('Floresta Estadual do Antimary')
+  expect(texto).toContain('16,80')
+  expect(texto).toContain('Temporada 2026'.replace('Temporada', 'temporada'))   // fontes: temporada 2026 preliminar
+  expect(texto).toContain('FE Rio Gregório')        // texto que só existe DENTRO do SVG (vetor, não imagem)
+  expect(texto).toContain('171 inscrição(ões)')
+  expect(texto).toContain('Pág. 4/4')
+  expect(texto.match(/Total\s/g) || []).toHaveLength(1)   // total da tabela do CAR só uma vez
+  expect(texto).not.toContain('pucs-')              // nenhuma classe de tela vazou para o papel
+})
+
+test('PDF da ficha da UC: título, tendência e ano a ano', async ({ page }) => {
+  await abrir(page, `#uc=${ID['UC-016']}`)
+  await expect(page.locator('#pucs-titulo')).toHaveText('Floresta Estadual do Antimary')
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), page.getByRole('button', { name: /Exportar a ficha/ }).click()])
+  expect(dl.suggestedFilename()).toBe('ficha-uc_uc-016_2025.pdf')
+  const buf = fs.readFileSync(await dl.path())
+  if (process.env.PUCS_SAIDA) fs.writeFileSync(path.join(process.env.PUCS_SAIDA, 'ficha-uc.pdf'), buf)
+  const { paginas, texto } = await textoPdf(buf)
+  expect(paginas).toBe(1)   // a ficha cabe numa folha (tabela ano a ano inteira)
+  expect(texto).toContain('FICHA DA UC')
+  expect(texto).toContain('1ª de 9')
+  expect(texto).toContain('tendência: +63 ha/ano')
+  expect(texto).toContain('ANO A ANO')
+})
+
+test('papel: classe de tema vira cor fixa, sem atributo repetido', async ({ page }) => {
+  await modulo(page)
+  await page.addScriptTag({ path: path.join(__dirname, '..', 'js', 'painel-ucs-pdf.js') })
+  const r = await page.evaluate(d => {
+    const l = pucsMontar(d, { ano: 2025, comparar: 2024 })
+    const svgs = [pucsTendenciaSVG(l), pucsHalteresSVG(l, { a: x => x.desComp, b: x => x.des, cor: '#166534', un: 'ha', anoA: 2024, anoB: 2025, rotulo: 'x' }),
+      pucsBarrasSVG(l[3].serie, { cor: '#166534', un: 'ha', rotulo: 'x', tend: l[3].tend })].map(pupdfSvgPapel)
+    return svgs.map(s => ({ erro: !!new DOMParser().parseFromString(s, 'image/svg+xml').querySelector('parsererror'), classe: /class="pucs/.test(s) }))
+  }, DADOS)
+  for (const x of r) expect(x).toEqual({ erro: false, classe: false })
+})

@@ -210,7 +210,8 @@ function pucsMesRotulo(mes) { return `${PUCS_MES[Number(mes.slice(5)) - 1]}/${me
 
 // ── Gráficos (SVG; texto neutro por classe, cor de dado por atributo) ──
 function _pucsTxt(x, y, t, o = {}) {
-  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${o.cls || 'pucs-t'}" text-anchor="${o.anchor || 'start'}"${o.peso ? ` font-weight="${o.peso}"` : ''}${o.tam ? ` font-size="${o.tam}"` : ''}${o.cor ? ` fill="${o.cor}"` : ''}>${_pucsEsc(t)}</text>`
+  // Com cor de dado, sem classe: o PDF troca classe por fill (um atributo só).
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"${o.cor ? '' : ` class="${o.cls || 'pucs-t'}"`} text-anchor="${o.anchor || 'start'}"${o.peso ? ` font-weight="${o.peso}"` : ''}${o.tam ? ` font-size="${o.tam}"` : ''}${o.cor ? ` fill="${o.cor}"` : ''}>${_pucsEsc(t)}</text>`
 }
 function _pucsTeto(m) {
   if (m <= 0) return 10

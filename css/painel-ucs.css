@@ -16,7 +16,8 @@
 .pucs-campo > span { font-size: 12px; font-weight: 600; color: var(--txt-2); }
 .pucs-campo select.form-control, .pucs-campo input.form-control { height: 38px; min-width: 110px; width: auto; }
 .pucs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.pucs-exportar { margin-left: auto; height: 38px; }
+.pucs-exportar { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.pucs-exportar .btn { height: 38px; }
 .pucs-fontes { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--txt-2); max-width: 1100px; }
 
 .pucs-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }

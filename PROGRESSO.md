@@ -64,7 +64,7 @@
   **21/12**: filtro "Inscrito entre" no CAR na UC (datas + atalhos; link `?uc=&inscrito_de=&inscrito_ate=#car`).
   **Painel das UCs estaduais — FEITO (21/12, na `main`)**: `pages/painel-ucs.html` + `js/painel-ucs.js` + migration 380
   APLICADA (`painel_ucs_dados`); decisões do dono: página própria em Gestão, só as 9 estaduais, índice do último ano com opção
-  de média de 5 anos. Falta: exportar em PDF (hoje só planilha). Achado: temporada de fogo 2026 na base = 1.390 focos (2025: 14.527) — FIRMS diário
+  de média de 5 anos. PDF do painel (4 folhas) e ficha da UC (1 folha) feitos no mesmo dia. Achado: temporada de fogo 2026 na base = 1.390 focos (2025: 14.527) — FIRMS diário
   incompleto; o painel deixa 2026 como preliminar até o arquivo consolidado (~fev/2027).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
