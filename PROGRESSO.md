@@ -8,7 +8,8 @@
 - **Sino de avisos no topo (21/12, `main`)**: todas as telas de mesa ganharam o sino ao lado da foto (`js/sino.js`,
   migration 381 aplicada: `sino_resumo`/`sino_marcar_lidos`, só os avisos da própria pessoa, últimos 30 dias).
   `pwa/sw.js` frota 124 → 125 (`js/layout.js`/`css/global.css` no shell do Frota → APK do Frota sai sozinho).
-  Achado, não corrigido: `avancar_notificacao` não confere quem chama (ver CLAUDE.md, regra do sino).
+  `avancar_notificacao` passou a conferir quem chama (migration 382, aplicada): só destinatário, remetente, encaminhado,
+  gestor/super_admin e rotina do servidor mudam a situação de um aviso.
 - **Aviso de CAR novo**: até 21/12 de madrugada nenhum evento (só a linha de base de 20/12 e fotos sem mudança); a foto
   diária roda às 09:37 UTC. E-mail segue parado por falta da `RESEND_API_KEY` no Supabase.
 

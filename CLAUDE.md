@@ -744,8 +744,12 @@ Projetos do Mapa. Agora todas as telas de mesa têm o sino ao lado da foto, com 
   aparece com "sem tela ligada" e só é marcado como lido). O link só leva à tela; quem decide acesso é a tela.
 - Atualiza a cada 2 min com a aba à vista, ao voltar para a aba e ao abrir. Esc fecha e devolve o foco; clique fora fecha;
   abrir o sino fecha o menu da conta. Teste de página que conta chamadas ao banco: procurar a RPC pelo NOME (o sino também chama).
-- Guarda: `tests/sino.test.js` (8; contrafactual conferido). ⚠️ `avancar_notificacao` (usada pelo Painel do Gestor e pelo app do
-  Frota) não confere quem chama — qualquer logado muda a situação de qualquer aviso. Pendente, não mexido aqui.
+- Guarda: `tests/sino.test.js` (8; contrafactual conferido).
+- **Quem muda a situação de um aviso (migration 382)**: `avancar_notificacao` (Painel do Gestor, `frota-tarefas.html`,
+  `frota-app.html`) não conferia quem chamava — qualquer logado mudava qualquer aviso. Agora só o destinatário, o remetente, para
+  quem foi encaminhado (`escalado_para`), gestor/super_admin ativo (os mesmos da policy `notif_update`) e rotina do servidor (sem
+  usuário, fora de anon/authenticated); os outros recebem `42501`. Testado em produção (transação desfeita): outro técnico
+  recusado; destinatário, gestor e serviço passam; anon sem EXECUTE.
 
 ## Regra do sistema — Painel das UCs estaduais (migration 380, 21/12/2026)
 `pages/painel-ucs.html` (Gestão › Painel das UCs, logo abaixo do Painel de Fogo e Desmatamento) compara as UCs
