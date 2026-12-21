@@ -62,9 +62,9 @@
   fila guarda). **Próximo**: Entrega 4 (envio da planilha de titulares), quando a planilha nova existir. As 2 execuções
   "falhou" em `car_sicar_execucoes` são do teste no runner antes do proxy.
   **21/12**: filtro "Inscrito entre" no CAR na UC (datas + atalhos; link `?uc=&inscrito_de=&inscrito_ate=#car`).
-  **Painel das UCs estaduais — PROPOSTA (não codado)**: artifact "Painel das UCs estaduais — proposta" (ranking por índice
-  ha/1.000 ha, 2024×2025, tendência de Sen 2016–2025 com Mann-Kendall, CAR por período e por UC, detalhe da UC) feito com os
-  números reais. Esperando o ok do dono. Achado: temporada de fogo 2026 na base = 1.390 focos (2025: 14.527) — FIRMS diário
+  **Painel das UCs estaduais — FEITO (21/12, na `main`)**: `pages/painel-ucs.html` + `js/painel-ucs.js` + migration 380
+  APLICADA (`painel_ucs_dados`); decisões do dono: página própria em Gestão, só as 9 estaduais, índice do último ano com opção
+  de média de 5 anos. Falta: exportar em PDF (hoje só planilha). Achado: temporada de fogo 2026 na base = 1.390 focos (2025: 14.527) — FIRMS diário
   incompleto; o painel deixa 2026 como preliminar até o arquivo consolidado (~fev/2027).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,

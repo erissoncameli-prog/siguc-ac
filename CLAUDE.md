@@ -727,6 +727,22 @@ Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/pl
 - **`data/uc_detalhes.json` é público**: nunca e-mail pessoal nem celular nele (só `.gov.br` e telefone fixo); contato do
   gestor estadual = `gestor_id` → `usuarios`, atrás do login.
 
+## Regra do sistema — Painel das UCs estaduais (migration 380, 21/12/2026)
+`pages/painel-ucs.html` (Gestão › Painel das UCs, logo abaixo do Painel de Fogo e Desmatamento) compara as UCs
+monitoradas (`car_sicar_ucs_monitoradas()`, as 9 estaduais) lado a lado. Decisões do dono: página própria, só as 9
+estaduais, índice do último ano com a opção "Média de 5 anos". Proposta aprovada no artifact "Painel das UCs estaduais — proposta".
+- **Uma chamada**: `painel_ucs_dados()` (SECURITY DEFINER, `pode_ver('monitoramento')`, sem EXECUTE para anon) devolve área,
+  `prodes_uc_ano`, `focos_uc_mes` por ano, anos publicados de cada fonte, CAR (vigentes, cancelados, novos e chance alta em
+  30 dias da foto diária) e inscrições no CAR por UC × mês. Só contagens — nada de dado pessoal.
+- **Regras em `js/painel-ucs.js` (prefixo `pucs`), nunca na página**: índice = ha ÷ área × 1.000 (ha por 1.000 ha); ano PRODES
+  publicado sem polígono = 0; tendência = `pfdTendencia` do Painel de Fogo (Mann-Kendall + Sen, "subindo/caindo" só com
+  p < 0,05) — nunca outra conta; temporada de focos só com o FIRMS diário (`focos_resumo_ano.origem <> 'serie_historica'`) é
+  PRELIMINAR e fica fora da comparação e da tendência; 0 → 0 é "—", 0 → n é "novo", nunca %. Fogo e desmatamento nunca somados.
+- Ano analisado padrão = o último com PRODES E temporada de fogo fechada. Estado no endereço (`#ano=&comp=&ind=&ord=&de=&ate=&uc=`);
+  abrir a UC e voltar passam pelo histórico. O link "Abrir no CAR na UC" leva o período (`inscrito_de/ate`).
+- Planilha (ExcelJS): Ranking, Série anual, Notas. Guarda: `tests/painel-ucs.test.js` (10; fixture com a série REAL em
+  `tests/fixtures/painel-ucs-dados.json`). `pwa/sw.js`: frota 123 → 124 (`js/layout.js`).
+
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
 Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,
 mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do mapa do DIMA).

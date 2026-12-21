@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
+<title>SIGUC-AC · Painel das UCs</title>
+<link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/painel-ucs.css">
+<script src="../js/tema.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/observability.js"></script>
+<script src="../js/queryLogger.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/layout.js"></script>
+<script src="../js/grafico-teclado.js"></script>
+<script src="../js/painel-fogo-desmatamento.js"></script>
+<script src="../js/painel-ucs.js"></script>
+</head>
+<body class="mesa">
+<div id="app"></div>
+<script>
+// Painel das UCs estaduais — comparação entre UCs (regras em js/painel-ucs.js).
+// Estado da tela no endereço: #ano=&comp=&ind=&ord=&de=&ate=&uc=
+const _pu = { d: null, f: { ano: null, comparar: null, indice: 'ano', ordem: 'indice', de: '', ate: '' }, uc: null }
+const PU_ATALHOS = [['1m', 'Último mês'], ['3m', '3 meses'], ['6m', '6 meses'], ['12m', '12 meses'], ['ano', 'Ano corrente']]
+
+function puHoje() { return new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10) }   // hora do Acre
+function puAtalho(tipo) {
+  const h = puHoje(), [a, m, d] = h.split('-').map(Number)
+  const menos = n => new Date(Date.UTC(a, m - 1 - n, d)).toISOString().slice(0, 10)
+  return { '1m': [menos(1), h], '3m': [menos(3), h], '6m': [menos(6), h], '12m': [menos(12), h], ano: [`${a}-01-01`, h] }[tipo] || ['', '']
+}
+function puDataBr(d) { return d ? d.split('-').reverse().join('/') : '' }
+
+async function init() {
+  await carregarUsuario()
+  document.getElementById('app').innerHTML =
+    gerarLayout('Painel das UCs', 'painel-ucs') +
+    `<div class="fade-in pucs" id="pucs">${skeletonBlocoHTML(8)}</div></div></div></div>`
+  try {
+    const { data, error } = await db.rpc('painel_ucs_dados')
+    if (error) throw error
+    _pu.d = data
+    puLerEndereco()
+    puRender()
+  } catch (e) {
+    console.error(e)
+    const semAcesso = String(e?.code) === '42501' || /sem acesso/.test(e?.message || '')
+    document.getElementById('pucs').innerHTML = `<p class="pucs-aviso">${semAcesso
+      ? 'Você não tem acesso ao grupo Gestão.' : 'Não foi possível carregar os dados do painel. Tente recarregar a página.'}</p>`
+  }
+  if (typeof _sigucBarCompleta === 'function') _sigucBarCompleta()
+  window.addEventListener('hashchange', () => {
+    const antes = _pu.uc
+    puLerEndereco(); puRender()
+    if (antes !== _pu.uc) { window.scrollTo({ top: 0 }); document.getElementById('pucs-titulo')?.focus({ preventScroll: true }) }
+  })
+}
+
+function puLerEndereco() {
+  const p = new URLSearchParams(location.hash.slice(1))
+  const anos = pucsAnos(_pu.d)
+  const ano = Number(p.get('ano'))
+  _pu.f.ano = anos.prodes.includes(ano) ? ano : anos.padrao
+  const comp = Number(p.get('comp'))
+  _pu.f.comparar = anos.prodes.includes(comp) && comp < _pu.f.ano ? comp : _pu.f.ano - 1
+  _pu.f.indice = p.get('ind') === 'media5' ? 'media5' : 'ano'
+  _pu.f.ordem = PUCS_ORDENS.some(o => o[0] === p.get('ord')) ? p.get('ord') : 'indice'
+  const de = p.get('de'), ate = p.get('ate')
+  if (/^\d{4}-\d{2}-\d{2}$/.test(de || '') || /^\d{4}-\d{2}-\d{2}$/.test(ate || '')) { _pu.f.de = de || ''; _pu.f.ate = ate || '' }
+  else if (!_pu.f.de && !_pu.f.ate) [_pu.f.de, _pu.f.ate] = puAtalho('6m')
+  const uc = p.get('uc')
+  _pu.uc = (_pu.d.ucs || []).some(u => u.id === uc) ? uc : null
+}
+
+function puGravarEndereco(extra = {}) {
+  const novo = _puHash(extra.uc || '')
+  if (location.hash !== novo) history.replaceState(null, '', novo)
+}
+
+function puMudar(campo, valor) {
+  _pu.f[campo] = campo === 'ano' || campo === 'comparar' ? Number(valor) : valor
+  if (campo === 'ano' && _pu.f.comparar >= _pu.f.ano) _pu.f.comparar = _pu.f.ano - 1
+  puGravarEndereco({ uc: _pu.uc || '' })
+  puRender(campo)
+}
+function puPeriodo(de, ate) {
+  if (de && ate && de > ate) [de, ate] = [ate, de]
+  _pu.f.de = de || ''; _pu.f.ate = ate || ''
+  puGravarEndereco({ uc: _pu.uc || '' })
+  puRender('periodo')
+}
+// Abrir e voltar passam pelo histórico (o botão Voltar do navegador funciona).
+function _puHash(uc) {
+  const f = _pu.f
+  const p = new URLSearchParams({ ano: f.ano, comp: f.comparar, ind: f.indice, ord: f.ordem, de: f.de, ate: f.ate })
+  if (uc) p.set('uc', uc)
+  return '#' + p.toString()
+}
+function puAbrirUc(id) { location.hash = _puHash(id) }
+function puVoltar() { location.hash = _puHash('') }
+
+function puRender(focar) {
+  const el = document.getElementById('pucs')
+  const linhas = pucsMontar(_pu.d, _pu.f)
+  el.innerHTML = _pu.uc ? puDetalheHTML(linhas) : puPainelHTML(linhas)
+  if (typeof bIconsAplicar === 'function') bIconsAplicar(el)
+  if (focar) document.querySelector(`[data-foco="${focar}"]`)?.focus()
+}
+
+// ── Painel (todas as UCs) ─────────────────────────────────────────
+function puFontesHTML(f) {
+  const fa = new Map((_pu.d.focos_anos || []).map(a => [Number(a.ano), a]))
+  const prelim = [...fa.values()].filter(a => a.origem !== 'serie_historica').map(a => a.ano)
+  const fotoEm = _pu.d.foto_em ? new Date(_pu.d.foto_em).toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco' }) : null
+  return `<p class="pucs-fontes">Desmatamento: PRODES/INPE por ano-PRODES (${f.ano} = ago/${f.ano - 1} a jul/${f.ano}), recortado pelo limite de cada UC.
+  Focos: FIRMS (VIIRS + MODIS), temporada de fogo 1º/jul a 4/nov.
+  ${prelim.length ? `<strong class="pucs-aviso-txt">Temporada ${prelim.join(', ')}: preliminar (só o registro diário do satélite, incompleto) — fica fora da comparação e da tendência até o arquivo consolidado sair.</strong>` : ''}
+  CAR: SICAR, foto diária${fotoEm ? ` (última em ${esc(fotoEm)})` : ''}.</p>`
+}
+
+function puKpi(rot, val, sub, cls) {
+  return `<div class="kpi-card neutro pucs-kpi"><div class="pucs-kpi-rot">${rot}</div><div class="pucs-kpi-val">${val}</div><div class="pucs-kpi-sub ${cls || ''}">${sub}</div></div>`
+}
+
+function puPainelHTML(linhas) {
+  const f = _pu.f
+  const anos = pucsAnos(_pu.d)
+  const ord = pucsOrdenar(linhas, f.ordem)
+  const t = pucsTotais(linhas)
+  const vD = pucsVarTexto(t.desVar), vF = pucsVarTexto(t.focosVar)
+  const anosDesc = anos.prodes.slice().reverse()
+  const indRot = f.indice === 'media5' ? `Índice (média ${f.ano - 4}–${f.ano})` : `Índice ${f.ano}`
+  const sel = (id, rot, campo, opcoes, valor) => `<label class="pucs-campo"><span>${rot}</span>
+    <select class="form-control" id="${id}" data-foco="${campo}" onchange="puMudar('${campo}', this.value)">${opcoes.map(a => `<option value="${a}"${a === valor ? ' selected' : ''}>${a}</option>`).join('')}</select></label>`
+  const seg = (rot, campo, itens) => `<div class="pucs-campo"><span>${rot}</span><div class="pucs-chips">${itens.map(([v, r]) =>
+    `<button type="button" class="mesa-chip" data-foco="${campo}-${v}" aria-pressed="${f[campo] === v}" onclick="puMudar('${campo}', '${v}')">${r}</button>`).join('')}</div></div>`
+
+  const linhasTab = ord.map((l, i) => {
+    const vt = pucsVarTexto(l.desVar), tt = pucsTendenciaTexto(l.tend)
+    return `<tr>
+      <td class="c">${i + 1}</td>
+      <th scope="row" class="l"><button type="button" class="pucs-uc" onclick="puAbrirUc('${l.id}')">${esc(l.nome)}</button><div class="pucs-sub">${esc(l.categoria || '')} · ${pucsNum(l.area_ha)} ha</div></th>
+      <td class="n"><strong>${pucsNum(l.indice, 2)}</strong></td>
+      <td class="n">${pucsNum(l.des)}</td>
+      <td class="n pucs-sec">${pucsNum(l.desComp)}</td>
+      <td class="n pucs-${vt.classe}">${l.desComp === 0 && l.des > 0 ? 'novo' : vt.txt}</td>
+      <td class="l pucs-tend"><span class="pucs-${tt.classe} pucs-forte">${tt.seta} ${tt.rotulo}</span>${tt.detalhe ? `<div class="pucs-sub">${tt.detalhe}</div>` : ''}</td>
+      <td class="l">${pucsMiniSVG(l.serieRecente, PUCS_COR.desmatamento)}</td>
+      <td class="n">${pucsNum(l.focos)}${l.focosParcial ? '<span class="pucs-sub">*</span>' : ''}</td>
+      <td class="n pucs-sec">${pucsNum(l.focosArea, 1)}</td>
+    </tr>`
+  }).join('')
+
+  const car = pucsCarPeriodo(_pu.d, f.de, f.ate)
+  const mesAtual = puHoje().slice(0, 7)
+  const meses = pucsMesesAte(f.ate && f.ate.slice(0, 7) > mesAtual ? f.ate.slice(0, 7) : mesAtual, 24)
+  const ucNome = new Map(linhas.map(l => [l.id, l.curto]))
+  const periodoTxt = f.de || f.ate ? `${f.de ? puDataBr(f.de) : 'o início'} a ${f.ate ? puDataBr(f.ate) : 'hoje'}` : 'todo o período'
+  const picoTxt = car.pico && car.pico.n > 0
+    ? ` O mês com mais inscrições foi <strong>${pucsMesRotulo(car.pico.mes)}</strong> (${pucsNum(car.pico.n)}), sobretudo ${car.pico.ucs.slice(0, 2).map(([id, n]) => `${esc(ucNome.get(id) || '')} (${pucsNum(n)})`).join(' e ')}.` : ''
+  const atalhoAtivo = PU_ATALHOS.find(([k]) => { const [a, b] = puAtalho(k); return a === f.de && b === f.ate })?.[0]
+
+  const carLinhas = ord.map(l => {
+    const nP = car.porUc.get(l.id) || 0
+    const link = `relatorios.html?uc=${encodeURIComponent(l.id)}${f.de ? `&inscrito_de=${f.de}` : ''}${f.ate ? `&inscrito_ate=${f.ate}` : ''}#car`
+    return `<tr><th scope="row" class="l">${esc(l.nome)}</th><td class="n">${pucsNum(l.car.vigentes)}</td><td class="n pucs-sec">${pucsNum(l.car.cancelados)}</td>
+      <td class="n"><strong>${pucsNum(nP)}</strong></td><td class="n">${pucsNum(l.car.novos30)}</td><td class="n ${l.car.alta30 ? 'pucs-subindo pucs-forte' : ''}">${pucsNum(l.car.alta30)}</td>
+      <td class="l"><a href="${link}">Abrir no CAR na UC</a></td></tr>`
+  }).join('')
+
+  return `
+  <div class="pucs-cab"><h1 id="pucs-titulo" tabindex="-1">Painel das UCs estaduais</h1>
+    <p>Desmatamento, focos de queimada e CAR das ${linhas.length} UCs estaduais, lado a lado, ano a ano.</p></div>
+  <div class="pucs-filtros" role="group" aria-label="Filtros do painel">
+    ${sel('pucs-ano', 'Ano analisado', 'ano', anosDesc.filter(a => a > anos.prodes[0]), f.ano)}
+    ${sel('pucs-comp', 'Comparar com', 'comparar', anosDesc.filter(a => a < f.ano), f.comparar)}
+    ${seg('Índice do ranking', 'indice', [['ano', 'Último ano'], ['media5', 'Média de 5 anos']])}
+    ${seg('Ordenar por', 'ordem', PUCS_ORDENS)}
+    <button type="button" class="btn btn-primary pucs-exportar" onclick="puExportar(this)"><span data-icon="download"></span> Planilha (Excel)</button>
+  </div>
+  ${puFontesHTML(f)}
+  <div class="pucs-kpis">
+    ${puKpi(`Desmatado nas UCs · PRODES ${f.ano}`, `${pucsNum(t.des)} ha`, `${vD.txt} sobre ${f.comparar} (${pucsNum(t.desComp)} ha)`, 'pucs-' + vD.classe)}
+    ${puKpi(`Focos de queimada · temporada ${f.ano}`, pucsNum(t.focos), t.focosParcial ? 'temporada preliminar — sem comparação' : `${vF.txt} sobre ${f.comparar} (${pucsNum(t.focosComp)})`, t.focosParcial ? 'pucs-aviso-txt' : 'pucs-' + vF.classe)}
+    ${puKpi(`UCs com desmatamento subindo`, `${t.subindo.length} de ${linhas.length}`, t.subindo.length ? esc(t.subindo.map(l => l.curto).join(', ')) + ` (${f.ano - PUCS_TEND_ANOS + 1}–${f.ano})` : `nenhuma com alta confirmada (${f.ano - PUCS_TEND_ANOS + 1}–${f.ano})`, t.subindo.length ? 'pucs-subindo' : '')}
+    ${puKpi('CARs vigentes nas UCs', pucsNum(t.vigentes), `${pucsNum(t.cancelados)} cancelados`)}
+    ${puKpi('CAR novo · últimos 30 dias', pucsNum(t.novos30), t.alta30 ? `${pucsNum(t.alta30)} com chance alta de redeclaração` : 'pela foto diária do SICAR', t.alta30 ? 'pucs-subindo' : '')}
+  </div>
+
+  <section class="card pucs-card">
+    <div class="pucs-card-cab"><h2>Ranking — onde o desmatamento pesa mais</h2>
+      <p>Índice = hectares desmatados ${f.indice === 'media5' ? `por ano, em média de ${f.ano - 4} a ${f.ano},` : `em ${f.ano}`} para cada 1.000 ha da UC — compara UCs de tamanhos diferentes. Clique na UC para abrir o detalhe.</p></div>
+    <div class="table-wrap"><table class="pucs-tab" id="pucs-ranking">
+      <thead><tr><th scope="col" class="c">#</th><th scope="col" class="l">Unidade de Conservação</th><th scope="col" class="n">${indRot}</th>
+        <th scope="col" class="n">Desmat. ${f.ano} (ha)</th><th scope="col" class="n">${f.comparar} (ha)</th><th scope="col" class="n">Variação</th>
+        <th scope="col" class="l">Tendência ${f.ano - PUCS_TEND_ANOS + 1}–${f.ano}</th><th scope="col" class="l">Série ${f.ano - 9}–${f.ano}</th>
+        <th scope="col" class="n">Focos ${f.ano}</th><th scope="col" class="n">Focos / 100 km²</th></tr></thead>
+      <tbody>${linhasTab}</tbody>
+      <tfoot><tr><td></td><th scope="row" class="l">${linhas.length} UCs estaduais</th><td class="n">—</td><td class="n">${pucsNum(t.des)}</td><td class="n">${pucsNum(t.desComp)}</td>
+        <td class="n pucs-${vD.classe}">${vD.txt}</td><td></td><td></td><td class="n">${pucsNum(t.focos)}</td><td class="n">—</td></tr></tfoot>
+    </table></div>
+    ${t.focosParcial ? '<p class="pucs-nota">* temporada preliminar.</p>' : ''}
+  </section>
+
+  <div class="pucs-grade">
+    <section class="card pucs-card"><div class="pucs-card-cab"><h2>Desmatamento: ${f.comparar} × ${f.ano}</h2>
+      <p>Cada linha vai do ano de comparação (círculo vazio) ao ano analisado (cheio). Para a direita = mais desmatamento.</p></div>
+      ${puLegenda(PUCS_COR.desmatamento, f.comparar, f.ano)}
+      <div class="pucs-svgbox">${pucsHalteresSVG(ord, { a: l => l.desComp, b: l => l.des, cor: PUCS_COR.desmatamento, un: 'ha', anoA: f.comparar, anoB: f.ano, rotulo: `Desmatamento por UC, ${f.comparar} e ${f.ano}` })}</div></section>
+    <section class="card pucs-card"><div class="pucs-card-cab"><h2>Focos de queimada: ${f.comparar} × ${f.ano}</h2>
+      <p>Mesma leitura, em focos na temporada. Fogo e desmatamento nunca são somados: períodos e unidades diferentes.</p></div>
+      ${puLegenda(PUCS_COR.queimada, f.comparar, f.ano)}
+      ${t.focosParcial ? `<p class="pucs-aviso-txt pucs-nota">A temporada ${f.ano} é preliminar (pontos claros).</p>` : ''}
+      <div class="pucs-svgbox">${pucsHalteresSVG(ord, { a: l => l.focosComp, b: l => l.focos, cor: PUCS_COR.queimada, un: 'focos', anoA: f.comparar, anoB: f.ano, parcial: l => l.focosParcial, rotulo: `Focos de queimada por UC, ${f.comparar} e ${f.ano}` })}</div></section>
+  </div>
+
+  <div class="pucs-grade">
+    <section class="card pucs-card"><div class="pucs-card-cab"><h2>Tendência de crescimento do desmatamento</h2>
+      <p>Hectares a mais (ou a menos) por ano, de ${f.ano - PUCS_TEND_ANOS + 1} a ${f.ano} (inclinação de Sen). Barra cheia = tendência confirmada (Mann-Kendall, p &lt; 0,05); tracejada = não dá para afirmar.</p></div>
+      <div class="pucs-legenda"><span><i class="pucs-q" style="background:${PUCS_COR.subindo}"></i>Subindo</span><span><i class="pucs-q" style="background:${PUCS_COR.caindo}"></i>Caindo</span><span><i class="pucs-q pucs-q-vazio"></i>Não confirmada</span></div>
+      <div class="pucs-svgbox">${pucsTendenciaSVG(linhas)}</div></section>
+    <section class="card pucs-card"><div class="pucs-card-cab"><h2>CAR nas UCs: inscrições por período</h2>
+      <p>Imóveis do CAR que tocam as UCs, pela data de inscrição no SICAR. O período vale para o gráfico e para a tabela abaixo.</p></div>
+      <div class="pucs-periodo" role="group" aria-label="Inscrito entre">
+        <label class="pucs-campo"><span>Inscrito de</span><input type="date" class="form-control" id="pucs-de" data-foco="periodo" value="${f.de}" onchange="puPeriodo(this.value, document.getElementById('pucs-ate').value)"></label>
+        <label class="pucs-campo"><span>até</span><input type="date" class="form-control" id="pucs-ate" value="${f.ate}" onchange="puPeriodo(document.getElementById('pucs-de').value, this.value)"></label>
+        <div class="pucs-chips">${PU_ATALHOS.map(([k, r]) => `<button type="button" class="mesa-chip" aria-pressed="${atalhoAtivo === k}" onclick="puPeriodo(...puAtalho('${k}'))">${r}</button>`).join('')}</div>
+      </div>
+      <div class="pucs-svgbox">${pucsCarMesesSVG(meses, car.porMes, car.mDe, car.mAte)}</div>
+      <p class="pucs-frase" id="pucs-car-frase"><strong>${pucsNum(car.total)} inscrição(ões)</strong> de ${periodoTxt} nas ${linhas.length} UCs.${picoTxt}</p>
+    </section>
+  </div>
+
+  <section class="card pucs-card">
+    <div class="pucs-card-cab"><h2>CAR por UC</h2>
+      <p>Vigentes = ativos e pendentes. "Novos" e "chance alta de redeclaração" vêm da foto diária do SICAR (últimos 30 dias). O link abre o relatório CAR na UC já no período escolhido.</p></div>
+    <div class="table-wrap"><table class="pucs-tab" id="pucs-car">
+      <thead><tr><th scope="col" class="l">Unidade de Conservação</th><th scope="col" class="n">Vigentes</th><th scope="col" class="n">Cancelados</th>
+        <th scope="col" class="n">Inscritos no período</th><th scope="col" class="n">Novos (30 dias)</th><th scope="col" class="n">Chance alta (30 dias)</th><th scope="col" class="l"><span class="pucs-sr">Abrir</span></th></tr></thead>
+      <tbody>${carLinhas}</tbody>
+      <tfoot><tr><th scope="row" class="l">Total</th><td class="n">${pucsNum(t.vigentes)}</td><td class="n">${pucsNum(t.cancelados)}</td><td class="n">${pucsNum(car.total)}</td><td class="n">${pucsNum(t.novos30)}</td><td class="n">${pucsNum(t.alta30)}</td><td></td></tr></tfoot>
+    </table></div>
+  </section>
+  <p class="pucs-nota">Um CAR que toca duas UCs aparece nas duas. Ano PRODES sem polígono na UC conta como zero; ano ainda não publicado pelo INPE não entra. A tendência usa a mesma conta do Painel de Fogo e Desmatamento.</p>`
+}
+
+function puLegenda(cor, a, b) {
+  return `<div class="pucs-legenda"><span><i class="pucs-c pucs-c-vazio" style="border-color:${cor}"></i>${a}</span><span><i class="pucs-c" style="background:${cor}"></i>${b}</span></div>`
+}
+
+// ── Detalhe de uma UC ─────────────────────────────────────────────
+function puDetalheHTML(linhas) {
+  const f = _pu.f
+  const ord = pucsOrdenar(linhas, 'indice')
+  const l = linhas.find(x => x.id === _pu.uc)
+  const pos = ord.findIndex(x => x.id === l.id) + 1
+  const vD = pucsVarTexto(l.desVar), vF = pucsVarTexto(l.focosVar), tt = pucsTendenciaTexto(l.tend)
+  const serieDes = l.serie.filter(p => p.ano <= f.ano)
+  const anos5 = serieDes.slice(-5)
+  const fMap = new Map(l.serieFocos.map(p => [p.ano, p]))
+  const linhasAno = anos5.map(p => {
+    const ant = serieDes.find(x => x.ano === p.ano - 1)
+    const v1 = pucsVarTexto(ant && ant.valor ? (p.valor - ant.valor) / ant.valor * 100 : null)
+    const fo = fMap.get(p.ano), foA = fMap.get(p.ano - 1)
+    const v2 = pucsVarTexto(fo && foA && !fo.parcial && !foA.parcial && foA.valor ? (fo.valor - foA.valor) / foA.valor * 100 : null)
+    return `<tr><th scope="row" class="l">${p.ano}</th><td class="n">${pucsNum(p.valor)}</td><td class="n pucs-${v1.classe}">${v1.txt}</td>
+      <td class="n">${l.area_ha ? pucsNum(p.valor / l.area_ha * 1000, 2) : '—'}</td><td class="n">${fo ? pucsNum(fo.valor) + (fo.parcial ? '*' : '') : '—'}</td><td class="n pucs-${v2.classe}">${v2.txt}</td></tr>`
+  }).join('')
+  const car = pucsCarPeriodo(_pu.d, f.de, f.ate)
+  const linkCar = `relatorios.html?uc=${encodeURIComponent(l.id)}${f.de ? `&inscrito_de=${f.de}` : ''}${f.ate ? `&inscrito_ate=${f.ate}` : ''}#car`
+  // Leitura por regra (nunca causa): compara o sentido do desmatamento e do fogo.
+  let leitura = ''
+  if (l.desVar != null && l.focosVar != null) {
+    if (l.desVar > 0 && l.focosVar < 0) leitura = `O desmatamento subiu em ${f.ano} enquanto os focos caíram — hipóteses a verificar: derrubada sem queima ou queima fora da temporada. Vale cruzar com os alertas DETER e com os CARs novos da UC.`
+    else if (l.desVar < 0 && l.focosVar > 0) leitura = `Os focos subiram em ${f.ano} com menos desmatamento novo — o fogo pode estar em áreas já abertas (pasto, capoeira). Vale conferir no mapa.`
+    else if (l.desVar > 0 && l.focosVar > 0) leitura = `Desmatamento e focos subiram juntos em ${f.ano}.`
+    else if (l.desVar < 0 && l.focosVar < 0) leitura = `Desmatamento e focos caíram juntos em ${f.ano}.`
+  }
+  return `
+  <button type="button" class="pucs-voltar" onclick="puVoltar()">← Voltar ao ranking das UCs</button>
+  <div class="pucs-cab pucs-cab-det"><div><h1 id="pucs-titulo" tabindex="-1">${esc(l.nome)}</h1>
+    <p>${esc(l.categoria || '')} · ${pucsNum(l.area_ha)} ha · ${pos}ª de ${linhas.length} no índice de desmatamento ${f.ano}</p></div>
+    <div class="pucs-acoes"><a class="btn btn-secondary" href="mapa.html">Abrir o Mapa das UCs</a><a class="btn btn-primary" href="${linkCar}">Relatório CAR na UC</a></div></div>
+  <div class="pucs-kpis">
+    ${puKpi(`Índice ${f.ano}`, pucsNum(l.indiceAno, 2), `ha por 1.000 ha · média de 5 anos: ${pucsNum(l.indiceMedia5, 2)}`)}
+    ${puKpi(`Desmatado ${f.ano}`, `${pucsNum(l.des)} ha`, `${l.desComp === 0 && l.des > 0 ? 'novo' : vD.txt} sobre ${f.comparar} (${pucsNum(l.desComp)} ha)`, 'pucs-' + vD.classe)}
+    ${puKpi(`Tendência ${f.ano - PUCS_TEND_ANOS + 1}–${f.ano}`, tt.detalhe ? tt.detalhe.replace(' (não confirmada)', '') : '—', `${tt.rotulo}${l.tend && !l.tend.insuficiente ? ` (p = ${pucsNum(l.tend.p, 3)})` : ''}`, 'pucs-' + tt.classe)}
+    ${puKpi(`Focos ${f.ano}`, pucsNum(l.focos), l.focosParcial ? 'temporada preliminar' : `${vF.txt} sobre ${f.comparar} (${pucsNum(l.focosComp)})`, l.focosParcial ? 'pucs-aviso-txt' : 'pucs-' + vF.classe)}
+    ${puKpi('CAR na UC', `${pucsNum(l.car.vigentes)} vigentes`, `${pucsNum(l.car.cancelados)} cancelados · ${pucsNum(car.porUc.get(l.id) || 0)} inscritos no período`)}
+  </div>
+  <section class="card pucs-card"><div class="pucs-card-cab"><h2>Desmatamento por ano — PRODES ${serieDes[0]?.ano || ''} a ${f.ano}</h2>
+    <p>Hectares desmatados dentro da UC em cada ano-PRODES (ago a jul).${l.tend && l.tend.direcao !== 'estavel' && !l.tend.insuficiente ? ' A linha tracejada é a tendência confirmada.' : ''}</p></div>
+    <div class="pucs-svgbox pucs-svgbox-largo">${pucsBarrasSVG(serieDes, { cor: PUCS_COR.desmatamento, un: 'ha', rotulo: `Desmatamento anual — ${l.nome}`, destaque: [f.comparar, f.ano], tend: l.tend })}</div></section>
+  <div class="pucs-grade">
+    <section class="card pucs-card"><div class="pucs-card-cab"><h2>Focos de queimada por temporada</h2>
+      <p>Temporada 1º/jul a 4/nov, desde ${PUCS_FOCOS_DESDE} (antes o satélite era outro e os números não se comparam).${l.serieFocos.some(p => p.parcial) ? ' * preliminar.' : ''}</p></div>
+      <div class="pucs-svgbox">${pucsBarrasSVG(l.serieFocos, { cor: PUCS_COR.queimada, un: 'focos', rotulo: `Focos por temporada — ${l.nome}`, destaque: [f.comparar, f.ano], W: 600, H: 250 })}</div></section>
+    <section class="card pucs-card"><div class="pucs-card-cab"><h2>Ano a ano</h2><p>Cada ano comparado com o anterior. Índice = ha por 1.000 ha da UC.</p></div>
+      <div class="table-wrap"><table class="pucs-tab"><thead><tr><th scope="col" class="l">Ano</th><th scope="col" class="n">Desmat. (ha)</th><th scope="col" class="n">Variação</th><th scope="col" class="n">Índice</th><th scope="col" class="n">Focos</th><th scope="col" class="n">Variação</th></tr></thead>
+      <tbody>${linhasAno}</tbody></table></div>
+      ${leitura ? `<p class="pucs-frase"><strong>Leitura:</strong> ${leitura}</p>` : ''}</section>
+  </div>`
+}
+
+// ── Planilha ──────────────────────────────────────────────────────
+let _puXlsx = null
+function puCarregarExcel() {
+  if (window.ExcelJS) return Promise.resolve()
+  if (_puXlsx) return _puXlsx
+  _puXlsx = new Promise((res, rej) => {
+    const s = document.createElement('script')
+    s.src = '../js/vendor/exceljs-4.4.0.bare.min.js'
+    s.onload = res; s.onerror = () => { _puXlsx = null; rej(new Error('Falha ao carregar a biblioteca de planilha.')) }
+    document.head.appendChild(s)
+  })
+  return _puXlsx
+}
+
+async function puExportar(btn) {
+  const fim = btnEspera(btn)
+  try {
+    await puCarregarExcel()
+    const f = _pu.f
+    const linhas = pucsOrdenar(pucsMontar(_pu.d, f), f.ordem)
+    const car = pucsCarPeriodo(_pu.d, f.de, f.ate)
+    const wb = new ExcelJS.Workbook(); wb.creator = 'SIGUC-AC'
+    const cab = ws => { ws.getRow(1).font = { bold: true }; ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6EFE9' } }; ws.views = [{ state: 'frozen', ySplit: 1 }] }
+    const r = wb.addWorksheet('Ranking')
+    r.columns = [
+      { header: 'Posição', width: 9 }, { header: 'UC', width: 38 }, { header: 'Categoria', width: 12 }, { header: 'Área (ha)', width: 12 },
+      { header: `Índice ${f.indice === 'media5' ? `média ${f.ano - 4}–${f.ano}` : f.ano} (ha/1.000 ha)`, width: 18 },
+      { header: `Desmatado ${f.ano} (ha)`, width: 16 }, { header: `Desmatado ${f.comparar} (ha)`, width: 16 }, { header: 'Variação (%)', width: 12 },
+      { header: `Tendência ${f.ano - PUCS_TEND_ANOS + 1}–${f.ano}`, width: 20 }, { header: 'Inclinação (ha/ano)', width: 16 }, { header: 'p (Mann-Kendall)', width: 14 },
+      { header: `Focos ${f.ano}`, width: 11 }, { header: `Focos ${f.comparar}`, width: 11 }, { header: 'Focos por 100 km²', width: 15 },
+      { header: 'CAR vigentes', width: 12 }, { header: 'CAR cancelados', width: 13 }, { header: `CAR inscritos no período`, width: 18 },
+    ]
+    linhas.forEach((l, i) => r.addRow([i + 1, l.nome, l.categoria, l.area_ha, l.indice != null ? +l.indice.toFixed(3) : null, l.des, l.desComp,
+      l.desVar != null ? +l.desVar.toFixed(1) : null, pucsTendenciaTexto(l.tend).rotulo, l.tend && !l.tend.insuficiente ? +l.tend.inclinacao.toFixed(2) : null,
+      l.tend && !l.tend.insuficiente ? +l.tend.p.toFixed(4) : null, l.focos, l.focosComp, l.focosArea != null ? +l.focosArea.toFixed(2) : null,
+      l.car.vigentes, l.car.cancelados, car.porUc.get(l.id) || 0]))
+    cab(r)
+    const s = wb.addWorksheet('Série anual')
+    s.columns = [{ header: 'UC', width: 38 }, { header: 'Ano', width: 8 }, { header: 'Desmatado (ha)', width: 15 }, { header: 'Focos na temporada', width: 18 }, { header: 'Temporada preliminar', width: 20 }]
+    for (const l of linhas) {
+      const fm = new Map(l.serieFocos.map(p => [p.ano, p]))
+      const anos = [...new Set([...l.serie.map(p => p.ano), ...fm.keys()])].sort((a, b) => a - b)
+      for (const a of anos) { const d = l.serie.find(p => p.ano === a), fo = fm.get(a); s.addRow([l.nome, a, d ? d.valor : null, fo ? fo.valor : null, fo?.parcial ? 'sim' : '']) }
+    }
+    cab(s)
+    const n = wb.addWorksheet('Notas')
+    n.columns = [{ header: 'Item', width: 28 }, { header: 'Valor', width: 100 }]
+    ;[['Gerado em', new Date().toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco' })], ['Ano analisado', f.ano], ['Comparado com', f.comparar],
+      ['Índice', f.indice === 'media5' ? 'média de 5 anos' : 'último ano'], ['Inscrito entre', `${puDataBr(f.de) || 'início'} a ${puDataBr(f.ate) || 'hoje'}`],
+      ['Desmatamento', 'PRODES/INPE, ano-PRODES (ago a jul), recortado pelo limite de cada UC. Ano sem polígono = 0.'],
+      ['Focos', 'FIRMS (VIIRS + MODIS), temporada 1º/jul a 4/nov; temporada só com o registro diário = preliminar.'],
+      ['Tendência', 'Mann-Kendall + inclinação de Sen; "Subindo/Caindo" só com p < 0,05.'],
+      ['CAR', 'SICAR, foto diária; um CAR que toca duas UCs conta nas duas.']].forEach(x => n.addRow(x))
+    cab(n)
+    const buf = await wb.xlsx.writeBuffer()
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
+    a.download = `painel-ucs_${f.ano}.xlsx`
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  } catch (e) {
+    console.error(e); toast('Não foi possível gerar a planilha.', 'error')
+  } finally { fim() }
+}
+
+init()
+</script>
+</body>
+</html>

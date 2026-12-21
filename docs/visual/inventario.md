@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 52 · **já no design system (body.mesa):** 52 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1373 · **emojis:** 288 · **style inline:** 2594 · **JS inline:** 36971 linhas
+**Telas de mesa:** 53 · **já no design system (body.mesa):** 53 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1374 · **emojis:** 288 · **style inline:** 2602 · **JS inline:** 37383 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -33,9 +33,9 @@
 | B | `netflora` | sim | 0 | 1 | 2 | 0 | 375 |  |
 | B | `ocorrencias` | sim | 0 | 1 | 0 | 0 | 147 |  |
 | B | `painel-fogo-desmatamento` | sim | 0 | 2 | 0 | 3 | 515 |  |
-| B | `painel-gestor` | sim | 0 | 1 | 0 | 47 | 502 |  |
+| B | `painel-gestor` | sim | 0 | 1 | 0 | 50 | 536 |  |
 | B | `pesquisas` | sim | 0 | 2 | 0 | 74 | 1602 |  |
-| B | `relatorios` | sim | 0 | 1 | 0 | 66 | 774 |  |
+| B | `relatorios` | sim | 0 | 1 | 0 | 67 | 827 |  |
 | B | `unidades` | sim | 0 | 1 | 0 | 1 | 425 |  |
 | C | `admin-biomonitor` | sim | 0 | 25 | 1 | 148 | 1253 |  |
 | C | `admin-brigadas` | sim | 0 | 2 | 1 | 102 | 1041 |  |
@@ -54,10 +54,11 @@
 | C | `frota-tarefas` | sim | 0 | 1 | 0 | 0 | 106 |  |
 | C | `frota-veiculos` | sim | 0 | 1 | 0 | 125 | 1015 |  |
 | C | `frota-viagens` | sim | 0 | 9 | 0 | 44 | 842 |  |
-| D | `mapa` | sim | 1 | 840 | 276 | 1014 | 7605 |  |
+| D | `mapa` | sim | 1 | 840 | 276 | 1014 | 7602 |  |
 | D | `analise-cientifica-biomonitor` | sim | 0 | 1 | 0 | 1 | 108 |  |
 | D | `relatorios-biomonitor` | sim | 0 | 196 | 1 | 175 | 2806 |  |
 | D | `relatorios-brigadas` | sim | 0 | 95 | 0 | 132 | 2407 |  |
 | D | `validacao-campo` | sim | 0 | 25 | 5 | 56 | 1671 |  |
+| — | `painel-ucs` | sim | 0 | 1 | 0 | 4 | 328 |  |
 
 Ondas (Parte 4 do plano): A = telas simples · B = painéis · C = módulos com tema próprio (Frota, Biomonitor, Brigadas) · D = telas pesadas.
