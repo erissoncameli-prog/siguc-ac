@@ -126,3 +126,34 @@ test('botão da janela do assentamento liga a camada CAR e carrega', async ({ pa
   expect(await page.evaluate(() => document.querySelector('input[name="car-modo"][value="pa"]').checked)).toBe(true);
   await expect(page.locator('#car-sel-pa')).toHaveValue(SIPRA);
 });
+
+// Páginas do SICAR (20/12/2026): 3 por vez, página com erro pedida de novo,
+// nenhum imóvel perdido nem repetido. Antes eram todas juntas e uma página
+// com erro derrubava a carga inteira.
+test('páginas do SICAR: no máximo 3 de uma vez, repete a que falhou, sem perder nem repetir', async ({ page }) => {
+  await abrir(page, { semLigar: true });
+  const r = await page.evaluate(async () => {
+    const TOTAL = 2500, pag = 1000;
+    let simult = 0, maxSimult = 0, pedidos = 0, falhou = false;
+    const feat = i => ({ type: 'Feature', properties: { cod_imovel: 'AC-' + i }, geometry: null });
+    window._carFetchJson = async url => {
+      pedidos++; simult++; maxSimult = Math.max(maxSimult, simult);
+      await new Promise(res => setTimeout(res, 30));
+      simult--;
+      const ini = Number(new URL(url, location.href).searchParams.get('startIndex') || (url.match(/startIndex=(\d+)/) || [])[1] || 0);
+      if (ini === 2000 && !falhou) { falhou = true; throw new Error('erro passageiro') }
+      const fs = []; for (let i = ini; i < Math.min(ini + pag, TOTAL); i++) fs.push(feat(i));
+      if (ini === 1000) fs.push(feat(5)); // o servidor repetiu um imóvel
+      return { type: 'FeatureCollection', totalFeatures: TOTAL, features: fs };
+    };
+    const res0 = await window._carFetchJson('x?startIndex=0');
+    pedidos = 0; maxSimult = 0;
+    const out = await _carBaixarPaginas('x?a=1', res0);
+    return { n: out.length, distintos: new Set(out.map(f => f.properties.cod_imovel)).size, pedidos, maxSimult, falhou };
+  });
+  expect(r.falhou).toBe(true);
+  expect(r.n).toBe(2500);
+  expect(r.distintos).toBe(2500);
+  expect(r.pedidos).toBe(3); // páginas 2 e 3 + a repetição da 3
+  expect(r.maxSimult).toBeLessThanOrEqual(3);
+});

@@ -185,7 +185,7 @@ async function carucMontarPdf(rel, protocolo) {
     'Geometria dos imóveis: WFS público do SICAR, consultado no momento da geração. Atributos cadastrais: planilha SICAR local importada no sistema; CPF/CNPJ sempre mascarado. A consulta foi registrada no log de acesso a dado de terceiro (LGPD).',
     'Área na UC/ZA: interseção do polígono do imóvel com o limite da UC (ou da zona de amortecimento), calculada no sistema.',
   ]
-  notas.push('Situação e status vêm do SICAR no momento da consulta (a planilha local só completa o que o SICAR não trouxer). O SICAR não publica a data do cancelamento: "Cancelado em" é a data da última atualização do registro no SICAR, que nos cancelados coincide com o lote de cancelamento — se o registro for alterado depois, a data acompanha.')
+  notas.push('Situação e status vêm do SICAR no momento da consulta (a planilha local só completa o que o SICAR não trouxer). O SICAR não publica a data do cancelamento: nos cancelados aparece a data da última atualização do registro no SICAR, que NÃO é a data do cancelamento — pode ser bem posterior (em 04/12/2026 um reprocessamento do SICAR alterou milhares de registros de uma vez).')
   notas.push(carucEmbargosFonteTexto(rel))
   if (o.focos) notas.push(`Focos: mesma série da linha do tempo do mapa — temporada de fogo (1º/jul a 4/nov), VIIRS S-NPP + MODIS; antes de 2012 não é comparável (entrada do VIIRS).`)
   if (o.deter) notas.push('DETER: alertas gravados no sistema, que começam em jun/2026.')
@@ -239,9 +239,10 @@ function _carucPdfColunas(rel, agrupado) {
   return cols
 }
 
-// "Cancelado em dd/mm/aaaa" — data_atualizacao do SICAR (ver carucSituacaoAtual).
+// "Cancelado · última atualização no SICAR em dd/mm/aaaa" — não é a data do
+// cancelamento (ver carucSituacaoAtual).
 function _carucCanceladoEm(i) {
-  return i.data_cancelamento ? 'Cancelado em ' + i.data_cancelamento.split('-').reverse().join('/') : ''
+  return i.data_cancelamento ? 'Cancelado · última atualização no SICAR em ' + i.data_cancelamento.split('-').reverse().join('/') : ''
 }
 
 // Linha própria, de largura inteira, abaixo do imóvel: o texto longo que
@@ -380,7 +381,7 @@ async function carucMontarXlsx(rel) {
         { header: 'Titular nº', width: 11 }, { header: 'Titular', width: 36 }, { header: 'No mapa', width: 9 },
         { header: 'Nº do CAR', width: 48 }, { header: 'Imóvel', width: 30 }, { header: 'Município', width: 20 },
         { header: 'Situação', width: 14 }, { header: 'Área declarada (ha)', width: 18 },
-        { header: 'Cancelado em (última atualização no SICAR)', width: 22 },
+        { header: 'Cancelado — última atualização no SICAR', width: 24 },
       ]
       for (const g of comFora) g.fora.forEach((f, k) => {
         const l = wf.addRow([g.grupo, g.titular || '', 'F' + (k + 1), f.cod, f.nome_imovel || '', f.municipio || '', f.situacao || '',

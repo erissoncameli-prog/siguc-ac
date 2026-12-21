@@ -107,10 +107,11 @@ function carucDataAcre(v) {
 // que é um retrato de ago/2025: ~1/3 dos cancelados da amostra conferida
 // em 17/10/2026 ainda estava "Ativo" nela. A planilha só completa o que o
 // WFS não trouxer. O SICAR não publica data de cancelamento: a única data
-// é data_atualizacao (última alteração do registro). Nos cancelados ela se
-// concentra nos dias dos lotes de cancelamento, e os ativos quase nunca
-// caem nesses dias — por isso vale como data do cancelamento, sempre com
-// o rótulo "última atualização no SICAR".
+// é data_atualizacao (última alteração do registro). Ela NÃO é a data do
+// cancelamento — em 04/12/2026 um reprocessamento do SICAR alterou milhares
+// de registros de uma vez (CAR cancelado em 2017 passou a mostrar 2026).
+// O campo segue com o nome data_cancelamento por compatibilidade, mas a
+// tela diz sempre "última atualização no SICAR", nunca "Cancelado em".
 function carucSituacaoAtual(l, p) {
   p = p || {}
   const statusCod = p.status_imovel || l?.ind_status || p.ind_status || null
@@ -599,8 +600,8 @@ function carucAgregar(imoveis, uc) {
 // ── Inscrições no CAR por ano × status (aba CAR na UC) ───────────────
 // Status = o do SICAR ao vivo (AT/PE/SU/CA → carucStatus). Ano = data
 // de inscrição (planilha local, ou dat_criacao do WFS). Cancelados no
-// ano = data_cancelamento, que é a ÚLTIMA ATUALIZAÇÃO do registro no
-// SICAR (o SICAR não publica a data do cancelamento).
+// ano = cancelados cuja ÚLTIMA ATUALIZAÇÃO no SICAR caiu no ano — não é o
+// ano do cancelamento (o SICAR não o publica; ver carucSituacaoAtual).
 // Paleta validada no validate_palette.js da skill de dataviz (light):
 // azul × âmbar × roxo × rosa — chroma, CVD e contraste PASS.
 const CARUC_STATUS_ORDEM = ['Ativo', 'Pendente', 'Suspenso', 'Cancelado', 'Não informado']
@@ -1248,7 +1249,7 @@ function carucColunasExportacao(rel) {
     { rotulo: 'Município', valor: i => i.municipio || '' },
     { rotulo: 'Situação', valor: i => i.situacao || '' },
     { rotulo: 'Status', valor: i => i.status || '' },
-    { rotulo: 'Cancelado em (última atualização no SICAR)', valor: i => i.data_cancelamento ? i.data_cancelamento.split('-').reverse().join('/') : '' },
+    { rotulo: 'Cancelado — última atualização no SICAR', valor: i => i.data_cancelamento ? i.data_cancelamento.split('-').reverse().join('/') : '' },
     { rotulo: 'Classe SICAR', valor: i => i.classe || '' },
     { rotulo: 'Tipo', valor: i => carucTipoImovel(i.tipo_imovel) },
     { rotulo: 'Módulos fiscais', valor: i => n(i.modulos), casas: 2 },

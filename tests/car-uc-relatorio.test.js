@@ -111,7 +111,7 @@ test('situação atual: o SICAR ao vivo vence a planilha e o cancelado traz a da
   // UTC → dia do Acre (UTC−5): 02h UTC ainda é o dia anterior.
   expect(caruc.carucDataAcre('2026-04-23T02:00:00Z')).toBe('2026-04-22')
   // A coluna entra na exportação.
-  const col = caruc.carucColunasExportacao({ opcoes: {} }).find(c => /^Cancelado em/.test(c.rotulo))
+  const col = caruc.carucColunasExportacao({ opcoes: {} }).find(c => /^Cancelado — última atualização/.test(c.rotulo))
   expect(col.valor({ data_cancelamento: '2026-04-22' })).toBe('22/04/2026')
   expect(col.valor({ data_cancelamento: null })).toBe('')
 })
@@ -740,8 +740,8 @@ test('CARs do mesmo titular fora da UC: só quando pedidos, no mapa do Acre e nu
   await expect(page.locator('tr.caruc-fora-linha')).toHaveCount(2);
   await expect(page.locator('tr.caruc-fora-linha').nth(1)).toContainText('sem polígono no SICAR');
   await expect(page.locator('tr.caruc-fora-linha').nth(0)).toContainText('Cancelado por decisão administrativa');
-  await expect(page.locator('tr.caruc-fora-linha').nth(0)).toContainText('Cancelado em 22/04/2026');
-  await expect(page.locator('tr.caruc-fora-linha').nth(1)).not.toContainText('Cancelado em');
+  await expect(page.locator('tr.caruc-fora-linha').nth(0)).toContainText('Cancelado · última atualização no SICAR em 22/04/2026');
+  await expect(page.locator('tr.caruc-fora-linha').nth(1)).not.toContainText('Cancelado ·');
   // os de fora nunca entram nos totais da UC
   await expect(page.locator(LINHAS)).toHaveCount(2);
   await expect(page.locator('.caruc-kpis')).toContainText('Imóveis na UC2');

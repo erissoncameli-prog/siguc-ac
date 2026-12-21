@@ -48,6 +48,17 @@
   RH (mapa das estações) e Biomonitor ("Mapa em PDF"). `pwa/sw.js` agua 49 → 50 (`js/agua-relatorio-pdf.js` está no app).
   Próximo: etapa 7 (opcionais, a decidir). ⚠ Produção tem a migration `371_biomonitor_incubacao_media_plausivel` que não
   está no repositório (outra sessão, sem push?).
+- **CAR novo na UC — aviso ao gestor (20/12/2026, na `main`)**: plano em `docs/car/plano-alerta-car-novo.md` (decisões do
+  dono: só as 9 UCs estaduais, só dentro da UC; gestores achados em `data/uc_detalhes.json`, os 6 com conta; planilha de
+  titulares fica para depois). **Feito**: Entrega 0 (relatórios não chamam mais `data_atualizacao` de "Cancelado em";
+  páginas do SICAR 3 por vez no Mapa) e Entrega 1 (migrations 376–376d APLICADAS; `scripts/car_sicar_foto.py` +
+  `.github/workflows/car-sicar.yml`, diário 09:37 UTC; **linha de base gravada**: 7.230 baixados, 2.452 dentro das UCs).
+  **Achado e corrigido**: o proxy `/api/car-proxy` dava 502 em produção (SICAR não responde fora do Brasil) — `vercel.json`
+  com `"regions": ["gru1"]`, conferido 200 depois do deploy. **Próximo**: Entrega 2 (análise do CAR novo: mesmo desenho /
+  retificado / sobreposição, chance de redeclaração; testar a regra no histórico antes de fixar limiares) e Entrega 3
+  (gravar `gestor_id` das 9 UCs, aviso no sino + e-mail diário, fila no Painel do Gestor; tirar e-mail pessoal dos gestores
+  de `data/uc_detalhes.json`, que é público). As 2 execuções "falhou" em `car_sicar_execucoes` são do teste no runner antes
+  do proxy (não conectava ao SICAR).
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
   `pw.config.js` — o `README.md` de lá tem o passo a passo). Trabalhar em lotes de 2 a 5 telas, um commit por lote, sempre

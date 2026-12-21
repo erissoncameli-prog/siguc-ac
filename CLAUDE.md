@@ -687,6 +687,30 @@ limpa — apagar ~30% de um arquivo histórico é irreversível. A coluna
 `dentro_acre` dela bate 100% com `geo_ponto_no_acre()` (conferido em
 2024: 47.805 × 47.805), e é por ela que a linha do tempo filtra.
 
+## Regra do sistema — foto diária do SICAR nas UCs estaduais (migrations 376–376d, 20/12/2026)
+Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/plano-alerta-car-novo.md`).
+- **Escopo = `car_sicar_ucs_monitoradas()`** (fonte única): UCs **estaduais**, ativas, só o que cai **dentro** da UC (sem
+  zona de amortecimento nem entorno). Gestores: `data/uc_detalhes.json` — os 6 têm conta; ligar `gestor_id` é a Fase 3.
+- **Quem baixa**: `scripts/car_sicar_foto.py` no workflow `.github/workflows/car-sicar.yml` (diário, 09:37 UTC; também roda no
+  push que muda o script). Baixa TODO dia os retângulos das 9 UCs (~7.800 imóveis, ~6 MB) — mais simples e seguro que buscar
+  só o que mudou. Trava: por UC, códigos distintos = `totalFeatures`, senão nada é processado e a execução fica `falhou`.
+  ⚠️ **O runner do GitHub não conecta direto no SICAR** (conexão expira; 1ª execução, 20/12/2026): os pedidos vão pelo proxy
+  do próprio SIGUC (`/api/car-proxy`, o mesmo do Mapa). `CAR_DIRETO=1` pede direto, para rodar de uma máquina no Brasil.
+- **A regra mora em `car_sicar_processar(execucao)`** (só postgres executa): grava `car_sicar_imoveis` (foto; inclui cancelados),
+  `car_sicar_imovel_uc` (área e % na UC; < 0,01 ha = ruído de divisa) e `car_sicar_eventos` (só inclusão: `novo`,
+  `entrou_na_uc`, `saiu_da_uc`, `cancelado`, `reativado`, `situacao_mudou`, `poligono_mudou`, `sumiu`, `voltou`).
+  **1ª execução = linha de base, sem evento.** `novo` = nunca visto e inscrito depois da foto anterior (−7 dias); CAR antigo
+  que passa a cair na UC = `entrou_na_uc`; quem sumiu e voltou gera só `voltou`.
+- **Data de cancelamento confiável = a observada**: `situacao_desde` (foto em que o SIGUC viu a troca) e `situacao_desde_min`
+  (foto anterior) — "cancelado entre X e Y". `NULL` = já estava assim na linha de base (data desconhecida). Nunca usar
+  `data_atualizacao` do SICAR como data de cancelamento.
+- Sem tabela temporária (a função roda duas vezes na mesma transação nos testes): staging em `car_sicar_staging`/`_staging_uc`
+  (UNLOGGED, limpas pelo script). Leitura por `pode_ver('monitoramento')`; sem dado pessoal (WFS público).
+- ⚠️ `NULL` sem tipo num ramo de `UNION ALL` vira `text` — com coluna `uuid` dá "UNION types text and uuid cannot be matched"
+  (achado pelo teste, 376b). Tipar o `NULL` (`NULL::uuid`).
+- Guarda: `supabase/tests/car/10_foto_sicar.sql` (3 rodadas, produção em transação desfeita; só roda com as tabelas vazias)
+  e `python scripts/car_sicar_foto.py --autoteste` (paginação, contagem, eixo trocado; contrafactual conferido).
+
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
 Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,
 mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do mapa do DIMA).
@@ -1218,12 +1242,20 @@ opcionais. Sem mapa (pedido do usuário). Exporta PDF (timbre), Excel
   cancelamento ao lado, ou escondia o cancelamento. A planilha só completa o
   que o WFS não trouxer (inclusive na lista "Fora da UC", que agora pega a
   situação na mesma consulta que baixa os polígonos).
-- **"Cancelado em" = `data_atualizacao` do SICAR**, no fuso do Acre (UTC−5).
-  O SICAR não publica data de cancelamento (12 atributos na camada, conferido
-  por DescribeFeatureType); nos cancelados a data se concentra nos dias dos
-  lotes (542 em 22/04/2026, 444 em 17/02/2025) e os ativos quase nunca caem
-  nesses dias (7 de 3.000). Rótulo sempre "última atualização no SICAR" + nota
-  no PDF: se o registro for alterado depois, a data anda junto.
+- **`data_atualizacao` do SICAR NÃO é a data do cancelamento** (revisto em 20/12/2026). O SICAR não publica data
+  de cancelamento (12 atributos na camada). Em 04/12/2026 um reprocessamento alterou 923 registros no mesmo
+  milissegundo e 27.484 (43% do Acre) depois disso — CAR cancelado em 2017 passou a mostrar 2026. A tela diz sempre
+  "Cancelado · última atualização no SICAR em …", nunca "Cancelado em". A data de cancelamento confiável passa a ser
+  a OBSERVADA pela foto diária do SICAR (`docs/car/plano-alerta-car-novo.md`, Fase 1), só para as UCs estaduais.
+- ⚠️ **O SICAR não responde a servidor fora do Brasil** (20/12/2026): o proxy `/api/car-proxy` na região padrão da Vercel
+  (`iad1`, EUA) devolvia 502 "fetch failed" — a camada do CAR no Mapa e o relatório "CAR na UC" estavam sem dados — e o runner
+  do GitHub também não conecta. O banco (`sa-east-1`) alcança. Por isso o `vercel.json` fixa **`"regions": ["gru1"]`** (São
+  Paulo) para as funções da Vercel. Nunca tirar; função nova que fale com o SICAR roda no Brasil.
+- **Leitura do WFS do SICAR (conferida em 20/12/2026)**: paginação sem `sortBy` é estável (ordem do identificador
+  interno; 7.425/7.425 distintos); a contagem certa é `totalFeatures` do JSON — `resultType=hits` (XML) para em
+  10.000; página de 1.000 com polígono ≈ 740 KB. No `CQL_FILTER` o `BBOX(geo_area_imovel, …)` é **lat, lon**
+  (EPSG:4674) — em lon/lat devolve zero sem erro; o `BBOX=` do pedido é lon/lat. No Mapa as páginas vão 3 por vez
+  com uma repetição por página (`_carBaixarPaginas`).
 - **Embargos ambientais (migrations 360/360b)** — mesmas fontes do Selo
   Verde AC (CSR/UFMG, `csr.ufmg.br/mappiadb/api/run/327`). `embargos_ambientais`
   (IBAMA + IMAC; ICMBio previsto, arquivo público não localizado), SEM nome,

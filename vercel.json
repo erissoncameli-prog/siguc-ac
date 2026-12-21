@@ -84,6 +84,7 @@
       ]
     }
   ],
+  "regions": ["gru1"],
   "functions": {
     "api/health.js":         { "maxDuration": 10 },
     "api/geo-proxy/[fonte].js": { "maxDuration": 60 },

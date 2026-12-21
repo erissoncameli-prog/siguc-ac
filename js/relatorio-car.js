@@ -20,7 +20,8 @@ function _traduzStatusCAR(v) {
 // Situação ATUAL: o SICAR ao vivo (WFS) vence a planilha local (retrato de
 // ago/2025, em que ~1/3 dos cancelados ainda constava "Ativo"). O SICAR não
 // publica data de cancelamento; a única é data_atualizacao (última alteração
-// do registro, em UTC → dia no fuso do Acre). Mesma regra de
+// do registro, em UTC → dia no fuso do Acre), que NÃO é a data do
+// cancelamento (reprocessamento em massa em 04/12/2026). Mesma regra de
 // carucSituacaoAtual (js/car-uc-relatorio.js) — mudou lá, muda aqui.
 function _relSituacaoAtual(local, p) {
   const cod = p.status_imovel || local.ind_status || null;
@@ -901,7 +902,7 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
           <tr><td>Módulos fiscais</td><td>${d.num_modulo>0?_relF1(d.num_modulo)+' módulos'+(d.pequenaPropriedade?' (pequena propriedade — Art. 67 CF)':''):'—'}</td></tr>
           <tr><td>Situação CAR</td><td>${_relEsc(d.ind_status)}</td></tr>
           ${d.condicao_analise?`<tr><td>Condição (análise)</td><td>${_relEsc(d.condicao_analise)}</td></tr>`:''}
-          ${d.dat_cancelamento?`<tr><td>Cancelado em</td><td>${_relEsc(d.dat_cancelamento)} <span style="color:#9ca3af">(data da última atualização do registro no SICAR — o SICAR não publica a data do cancelamento)</span></td></tr>`:''}
+          ${d.dat_cancelamento?`<tr><td>Cancelado — última atualização no SICAR</td><td>${_relEsc(d.dat_cancelamento)} <span style="color:#9ca3af">(o SICAR não publica a data do cancelamento; esta é a última alteração do registro e pode ser bem posterior a ele)</span></td></tr>`:''}
           <tr><td>Classificação SICAR</td><td>${d.nome_class==='Vermelho'?'<strong style="color:#dc2626">🔴 Vermelho — Art. 78-A CF aplicável</strong>':_relEsc(d.nome_class)}</td></tr>
           ${d.dat_criaca&&d.dat_criaca!=='—'?`<tr><td>Data de cadastro</td><td>${_relEsc(d.dat_criaca)}</td></tr>`:''}
           ${!d.naPlanilha?`<tr><td>Cadastro local</td><td><strong style="color:#d97706">⚠️ Imóvel não consta na planilha SICAR local — proprietário e CPF/CNPJ não disponíveis</strong></td></tr>`:''}
