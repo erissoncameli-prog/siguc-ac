@@ -161,9 +161,10 @@ test('trocar a foto chama a RPC perfil_atualizar_foto, nunca UPDATE direto em us
     await perfilFotoEscolhida(document.getElementById('pf-file'));
   });
 
-  await expect.poll(() => chamadas.rpcs.length).toBeGreaterThan(0);
-  expect(chamadas.rpcs[0].nome).toBe('perfil_atualizar_foto');
-  expect(chamadas.rpcs[0].args.p_url).toContain('/avatares/u1/');
+  // procura pelo nome: o sino do topo (js/sino.js) também chama o banco ao abrir a tela
+  await expect.poll(() => chamadas.rpcs.filter(r => r.nome === 'perfil_atualizar_foto').length).toBeGreaterThan(0);
+  const rpcFoto = chamadas.rpcs.find(r => r.nome === 'perfil_atualizar_foto');
+  expect(rpcFoto.args.p_url).toContain('/avatares/u1/');
 
   // Nenhum UPDATE direto na tabela usuarios setando foto_url — a
   // propagação para brigadistas/frota_motoristas/monitores é

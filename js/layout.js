@@ -59,6 +59,15 @@ if (!/\/frota-app\.html$/.test(location.pathname) && !window.SigucJanelas && !do
   (document.head || document.documentElement).appendChild(s);
 }
 
+// Sino de avisos no topo (js/sino.js): mesmo motivo — toda tela de mesa ganha o sino sem
+// lembrar de carregar nada. Fora do app do Frota e da aba embutida (?embed=1).
+if (!_SIGUC_SEM_MENU && !window.SigucSino && !document.querySelector('script[src*="sino.js"]')) {
+  const s = document.createElement('script');
+  const base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/layout\.js(\?.*)?$/, '') : '../js/';
+  s.src = base + 'sino.js';
+  (document.head || document.documentElement).appendChild(s);
+}
+
 ;(function () {
   const h = document.documentElement;
   let trilho = false, cor = null;
@@ -612,6 +621,15 @@ function gerarLayout(tituloPagina, paginaAtiva) {
           <span>Ajuda</span>
         </button>
         ${seletorTema}
+        <!-- Sino de avisos (js/sino.js): nasce escondido e aparece quando a leitura dos avisos dá certo. -->
+        <div class="tb-sino-wrap" id="tb-sino-wrap" hidden>
+          <button type="button" class="tb-sino" id="tb-sino" aria-haspopup="dialog" aria-expanded="false"
+                  aria-controls="tb-sino-painel" aria-label="Avisos" title="Avisos">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="tb-sino-n" id="tb-sino-n" hidden></span>
+          </button>
+          <div class="tb-sino-painel" id="tb-sino-painel" role="dialog" aria-label="Avisos" hidden></div>
+        </div>
         <div class="tb-conta-wrap">
           <!-- id sidebar-avatar/sidebar-nome mantidos: js/perfil.js pinta a foto e o nome por eles -->
           <button type="button" class="tb-avatar" id="sidebar-avatar" onclick="sigucContaAlternar()"

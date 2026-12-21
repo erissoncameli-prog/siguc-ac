@@ -727,6 +727,26 @@ Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/pl
 - **`data/uc_detalhes.json` é público**: nunca e-mail pessoal nem celular nele (só `.gov.br` e telefone fixo); contato do
   gestor estadual = `gestor_id` → `usuarios`, atrás do login.
 
+## Regra do sistema — sino de avisos no topo (migration 381, 21/12/2026)
+O SIGUC não tinha sino: os avisos (`notificacoes`) só apareciam no Painel do Gestor (menu Gestão, só DEUC) e no contador de
+Projetos do Mapa. Agora todas as telas de mesa têm o sino ao lado da foto, com o número de não lidos e a lista.
+- **Botão no `gerarLayout()`** (`js/layout.js`, `#tb-sino-wrap`, nasce `hidden`) e **lógica em `js/sino.js`** (`SigucSino`),
+  carregado pelo próprio `layout.js` como o `janelas.js` — tela nova ganha o sino sem fazer nada. Fora do app do Frota e da
+  aba embutida (`?embed=1`). Estilo em `css/global.css` (`tb-sino-*`). Falha na leitura = sino continua escondido.
+- **Lê só os avisos da PRÓPRIA pessoa**: `sino_resumo()` (SECURITY INVOKER + `destinatario_id = auth.uid()`; a policy
+  `notif_select` deixa gestor/super_admin lerem os de todos, por isso o filtro explícito). Marcar lido = `sino_marcar_lidos(ids)`
+  (só os da pessoa, `visualizada` + linha em `notificacoes_historico`, como o Painel do Gestor); `NULL` = todos da janela.
+- **Janela de 30 dias** no número e na lista: há ~6.270 alertas de quelônios antigos não lidos (~350 por pessoa) — contar tudo
+  deixaria o sino em "99+" para sempre. Os antigos seguem no banco e no Painel do Gestor.
+- **Para onde cada aviso leva = `sinoLink(n)`** (fonte única): projeto → `mapa.html?projeto=`, CAR → `relatorios.html?uc=…&novos=1#car`,
+  frota por destinatário (`meta.para`: chefe → Viagens, solicitante → Solicitar, motorista → app; defeito → Manutenção), quelônios →
+  Relatórios do Biomonitor, cautela → Equipamentos, etc. Tipo/subtipo novo de aviso ⇒ uma linha em `sinoLink` (sem linha, o aviso
+  aparece com "sem tela ligada" e só é marcado como lido). O link só leva à tela; quem decide acesso é a tela.
+- Atualiza a cada 2 min com a aba à vista, ao voltar para a aba e ao abrir. Esc fecha e devolve o foco; clique fora fecha;
+  abrir o sino fecha o menu da conta. Teste de página que conta chamadas ao banco: procurar a RPC pelo NOME (o sino também chama).
+- Guarda: `tests/sino.test.js` (8; contrafactual conferido). ⚠️ `avancar_notificacao` (usada pelo Painel do Gestor e pelo app do
+  Frota) não confere quem chama — qualquer logado muda a situação de qualquer aviso. Pendente, não mexido aqui.
+
 ## Regra do sistema — Painel das UCs estaduais (migration 380, 21/12/2026)
 `pages/painel-ucs.html` (Gestão › Painel das UCs, logo abaixo do Painel de Fogo e Desmatamento) compara as UCs
 monitoradas (`car_sicar_ucs_monitoradas()`, as 9 estaduais) lado a lado. Decisões do dono: página própria, só as 9
