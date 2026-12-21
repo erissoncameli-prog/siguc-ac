@@ -1,5 +1,7 @@
--- 376 · Projetos do Mapa das UCs — anotação feita em campo, sem sinal (WebGIS, etapa 7d)
+-- 377 · Projetos do Mapa das UCs — anotação feita em campo, sem sinal (WebGIS, etapa 7d)
 --
+-- (Numerada 377 ao juntar com a main: outra sessão usou 376 para a foto do SICAR no mesmo dia. Os comentários
+--  gravados no banco ainda dizem "Migration 376".)
 -- O app de campo dos projetos (pages/projeto-campo.html) leva o projeto para o celular e
 -- guarda as anotações no aparelho; quando há internet, a fila envia cada uma por
 -- projeto_diario_campo, idempotente por uuid_cliente (mandar de novo nunca duplica).

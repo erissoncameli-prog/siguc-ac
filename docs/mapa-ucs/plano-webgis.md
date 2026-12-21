@@ -333,7 +333,7 @@ revisão dos relatórios e podem andar em paralelo com 3–4.
   - **Camadas mais leves**: `scripts/camadas-leves.js` — versão de desenho do ZEE Fase III até o zoom 10 (ligar ~470 → ~270 ms,
     cada zoom ~300–480 → ~140–250 ms, medido no navegador); `uc_acre`/`ti_acre` a 6 casas. FlatGeobuf medido e descartado
     (feições do tamanho do estado; o custo é o número de vértices).
-  - **Projeto em campo sem sinal**: app `pages/projeto-campo.html` (6º PWA) + migration 376 (`projeto_diario_campo`).
+  - **Projeto em campo sem sinal**: app `pages/projeto-campo.html` (6º PWA) + migration 377 (`projeto_diario_campo`).
   - Testes: `tests/mapa-analise.test.js` (4), `tests/mapa-3d.test.js` (2), `tests/mapa-zee.test.js` (+2),
     `tests/projeto-campo.test.js` (3), `supabase/tests/mapa/30_diario_campo.sql`.
   - Ficam para depois: foto na anotação de campo, aviso de privacidade próprio do app de campo, APK do app de campo.

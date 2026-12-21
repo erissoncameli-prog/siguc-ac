@@ -1,7 +1,7 @@
 // ── SIGUC-AC · Projetos do Mapa das UCs — app de campo: fila de envio ──
 // (WebGIS, etapa 7d, docs/mapa-ucs/plano-webgis.md)
 //
-// Cada anotação escrita no aparelho vai por projeto_diario_campo (migration 376), idempotente por
+// Cada anotação escrita no aparelho vai por projeto_diario_campo (migration 377), idempotente por
 // uuid_cliente — mandar de novo nunca duplica. Erro do banco no formato 'projeto: texto' é de
 // CONTEÚDO (sem acesso, texto curto…): a anotação vai para `erro`, com o texto, e continua no
 // aparelho. Qualquer outro erro (rede, sessão) deixa a anotação `pendente` e a próxima rodada

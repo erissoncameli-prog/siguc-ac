@@ -7,8 +7,8 @@
 
 - **WebGIS etapa 7 entregue (20/12, branch `claude/vigilant-hamilton-z3560h`, ainda NÃO na `main`)**: Analisar área
   (migration 375), relevo 3D (MapLibre em `js/vendor/`, CSP), camadas mais leves (`scripts/camadas-leves.js`: ZEE Fase III de
-  desenho até o zoom 10, `uc_acre`/`ti_acre` a 6 casas) e o app de campo dos projetos `pages/projeto-campo.html` (migration 376,
-  6º PWA, sem APK). Migrations 375 e 376 aplicadas em produção. `pwa/sw.js`: brigadas 281, biomonitor 83, frota 123, agua 51,
+  desenho até o zoom 10, `uc_acre`/`ti_acre` a 6 casas) e o app de campo dos projetos `pages/projeto-campo.html` (migration 377,
+  6º PWA, sem APK). Migrations 375 e 377 aplicadas em produção. `pwa/sw.js`: brigadas 281, biomonitor 83, frota 123, agua 51,
   socio 7 (ícones novos em `js/config.js`), projetos 1 (novo). Plano do WebGIS fechado (etapas 0–7).
 
 - **Em produção (20/12/2026)**: visual do DIMA nas Partes 0 a 3 (guarda, tokens claro/escuro, menu de vidro com 6 cores e

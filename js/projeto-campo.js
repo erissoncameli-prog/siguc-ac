@@ -1,6 +1,6 @@
 // ── SIGUC-AC · Projetos do Mapa das UCs — app de campo (WebGIS, etapa 7d, docs/mapa-ucs/plano-webgis.md) ──
 // pages/projeto-campo.html. Leva um projeto de acompanhamento para o celular e deixa anotar no
-// diário SEM internet; a fila envia quando houver sinal (projeto_diario_campo, migration 376).
+// diário SEM internet; a fila envia quando houver sinal (projeto_diario_campo, migration 377).
 // REGRA QUE MANDA AQUI: nada impede o trabalho de campo. A anotação é guardada no aparelho no
 // toque em "Guardar"; enviar é tarefa da fila, que tenta de novo sozinha.
 //   • Sem internet: o desenho do projeto (itens), os limites das UCs e dos municípios (arquivos do

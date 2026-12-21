@@ -2040,7 +2040,7 @@ Os 4 opcionais do plano (`docs/mapa-ucs/plano-webgis.md`, etapa 7), todos escolh
   `siguc_projetos_v1`), `js/projeto-campo-sync.js`, `css/projeto-campo.css` sobre a base `css/socio-app.css`): 6º PWA
   (`VERSOES.projetos`, escopo próprio; sem APK). Login SIGUC + PIN; "Levar para o campo" guarda o `projeto_detalhe` no aparelho;
   sem internet abre o desenho, os limites das UCs/municípios (no shell) e a posição (watchPosition só com a tela do projeto
-  aberta; satélite só com internet). Anotação guardada no aparelho e enviada pela fila com `projeto_diario_campo` (migration 376,
+  aberta; satélite só com internet). Anotação guardada no aparelho e enviada pela fila com `projeto_diario_campo` (migration 377,
   idempotente por `uuid_cliente`; `projeto_diario` ganhou `origem`, `registrado_em`, `lat/lng/precisao_m`); o ponto só vai se a
   pessoa deixar marcado. Erro `projeto: …` = "não enviada" com o motivo; queda de rede = pendente. Na mesa: botão "Levar para o
   campo" no projeto e, no diário, selo "em campo" + "Ver o ponto no mapa". ROPA TRAT-023 atualizado. **Mudou
