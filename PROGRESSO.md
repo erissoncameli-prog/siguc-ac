@@ -54,11 +54,13 @@
   páginas do SICAR 3 por vez no Mapa) e Entrega 1 (migrations 376–376d APLICADAS; `scripts/car_sicar_foto.py` +
   `.github/workflows/car-sicar.yml`, diário 09:37 UTC; **linha de base gravada**: 7.230 baixados, 2.452 dentro das UCs).
   **Achado e corrigido**: o proxy `/api/car-proxy` dava 502 em produção (SICAR não responde fora do Brasil) — `vercel.json`
-  com `"regions": ["gru1"]`, conferido 200 depois do deploy. **Próximo**: Entrega 2 (análise do CAR novo: mesmo desenho /
-  retificado / sobreposição, chance de redeclaração; testar a regra no histórico antes de fixar limiares) e Entrega 3
-  (gravar `gestor_id` das 9 UCs, aviso no sino + e-mail diário, fila no Painel do Gestor; tirar e-mail pessoal dos gestores
-  de `data/uc_detalhes.json`, que é público). As 2 execuções "falhou" em `car_sicar_execucoes` são do teste no runner antes
-  do proxy (não conectava ao SICAR).
+  com `"regions": ["gru1"]`, conferido 200 depois do deploy. **Entregas 2 e 3 (21/12, na `main`)**: migrations 378/379/379b/379c APLICADAS (`car_sicar_comparar`, análise,
+  aviso, `gestor_id` das 9 UCs, ROPA); Edge Function `car-aviso-diario` publicada + cron `car-aviso-email`; script chama
+  `car_sicar_pos_processar`; Painel do Gestor e filtro "CAR novo" no CAR na UC; `data/uc_detalhes.json` sem e-mail pessoal
+  nem celular. Regra no histórico: 107 alta / 168 média / 451 baixa (726 CARs de 2025–2026). **Pendente humano**: a chave do
+  Resend (`RESEND_API_KEY`) NÃO está nos segredos do Supabase — nenhum e-mail automático do SIGUC sai (o sino funciona; a
+  fila guarda). **Próximo**: Entrega 4 (envio da planilha de titulares), quando a planilha nova existir. As 2 execuções
+  "falhou" em `car_sicar_execucoes` são do teste no runner antes do proxy.
 - **Como continuar numa sessão nova**: ler a seção "Regra do sistema — migração para o visual do DIMA" do `CLAUDE.md`
   (receita, regras e achados de cada lote) e usar as ferramentas de `scripts/visual/` (`conv.py`, `foto.js`,
   `pw.config.js` — o `README.md` de lá tem o passo a passo). Trabalhar em lotes de 2 a 5 telas, um commit por lote, sempre

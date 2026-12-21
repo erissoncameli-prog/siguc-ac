@@ -267,6 +267,15 @@ def main():
         print(f'Gravados no staging: {n}')
         r = sql(f'SELECT car_sicar_processar({lit(execucao)}) AS r')[0]['r']
         print('Processado:', json.dumps(r, ensure_ascii=False))
+        # Análise dos CARs novos e aviso ao gestor (migration 379), ainda com o
+        # staging cheio. Falhar aqui não desfaz a foto: fica anotado na execução.
+        try:
+            a2 = sql(f'SELECT car_sicar_pos_processar({lit(execucao)}) AS r')[0]['r']
+            print('Análise e aviso:', json.dumps(a2, ensure_ascii=False))
+        except Exception as e3:  # noqa: BLE001
+            print(f'análise/aviso falhou: {e3}', file=sys.stderr)
+            sql(f"UPDATE car_sicar_execucoes SET observacao = {lit(('análise/aviso falhou: ' + str(e3))[:500])} "
+                f"WHERE id = {lit(execucao)}")
         limpar_staging(execucao)
     except Exception as e:  # noqa: BLE001
         print(f'FALHOU: {e}', file=sys.stderr)

@@ -108,3 +108,14 @@
 .pg-proj-tit { font-size: 12.5px; font-weight: 800; color: var(--roxo); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
 .pg-proj-badge { background: transparent; color: var(--roxo); border: 1px solid var(--borda); }
 :is(.notif-tipo, .notif-uc, .projeto-chip, .btn-acao, .pg-proj-tit) svg { width: 13px; height: 13px; flex-shrink: 0; vertical-align: -2px; }
+
+/* Aviso diário de CAR novo (migration 379) — estado em texto colorido, sem caixa tingida */
+.pg-car-tab { width:100%; border-collapse:collapse; font-size:12px; }
+.pg-car-tab th { text-align:left; font-size:10px; color:var(--cinza-500); text-transform:uppercase; letter-spacing:.05em; padding:5px 6px; border-bottom:1px solid var(--cinza-200); }
+.pg-car-tab td { padding:6px; border-bottom:1px solid var(--cinza-100); vertical-align:top; }
+.pg-car-tab .num { text-align:right; white-space:nowrap; }
+.pg-car-cod { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; word-break:break-all; }
+.pg-car-nota { font-size:11px; color:var(--cinza-500); line-height:1.45; }
+.pg-car-classe.alta { color:var(--erro); }
+.pg-car-classe.media { color:var(--aviso); }
+.pg-car-classe.baixa { color:var(--cinza-600); }

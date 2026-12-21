@@ -4,9 +4,10 @@ Pedido do dono (20/12/2026): o gestor da UC recebe todo dia um aviso quando um C
 o sistema analisa se o polígono já existia com outro código/outro nome ou se é o mesmo, e estima a chance de ser
 uma redeclaração depois de um CAR anterior ter sido cancelado. Junto: conferir se a baixa do SICAR está funcionando.
 
-**Andamento (20/12/2026)**: Entregas 0 e 1 no ar (linha de base da foto gravada: 2.452 imóveis dentro das 9 UCs). O proxy
-do SICAR estava fora do ar em produção (502) — corrigido com as funções da Vercel em São Paulo (`gru1`). Próximo: Entrega 2.
-
+**Andamento (21/12/2026)**: Entregas 0 a 3 no ar. Linha de base da foto gravada (2.452 imóveis dentro das 9 UCs);
+análise do CAR novo e aviso diário ao gestor funcionando (sino); o e-mail espera a chave do Resend
+(`RESEND_API_KEY` não está nos segredos do Supabase — nenhum e-mail automático do SIGUC sai hoje). Falta só a Entrega 4
+(planilha de titulares). Proxy do SICAR consertado (funções da Vercel em São Paulo, `gru1`).
 ---
 
 ## 1. O que já existe (levantado em 20/12/2026)
@@ -163,3 +164,34 @@ SICAR" sem chamar de data de cancelamento e, depois da Fase 1, usar a data obser
 **Achado ao procurar os gestores (LGPD)**: `data/uc_detalhes.json` é servido publicamente pelo site e traz o
 **e-mail pessoal (gmail) dos 6 gestores estaduais** e telefones. A cópia que o DIMA usa já foi limpa disso. Proposta:
 tirar e-mail/telefone pessoal do arquivo e deixar o contato no banco (atrás do login), na mesma entrega da Fase 3.
+
+## 6. Limiares medidos (Entrega 2, 21/12/2026)
+
+Rodada sobre os **726 CARs inscritos nas 9 UCs desde 2025** contra todos os CARs mais antigos da foto (sem AST, que é
+assentamento: lote dentro de PA é esperado e não conta):
+
+| Coincidência com um CAR **cancelado** (área comum ÷ união) | CARs novos |
+|---|---|
+| ≥ 95% (mesmo desenho) | 77 |
+| 80–95% (desenho com ajustes) | 36 |
+| 50–80% | 63 |
+
+Os pares ≥ 80% com cancelado estão **todos no mesmo município**. Só 10 deles tinham os dois titulares no cadastro
+local — nenhum com o mesmo documento (indício de venda/ocupação, a conferir), o resto "não dá para saber".
+
+Regra fixada (`car_sicar_comparar`, migration 379): **Alta** = coincidência ≥ 80% com cancelado, mesmo tipo e mesmo
+município, ou Média com cancelamento observado até 30 dias antes; **Média** = ≥ 80% com tipo/município diferente,
+50–80%, ou metade da área de um dentro do outro; **Baixa** = o resto. Resultado no histórico: 107 alta, 168 média,
+451 baixa. Coincidência ≥ 80% com CAR ainda ativo vira "possível duplicidade" (motivo à parte, não muda a classe).
+
+## 7. O que foi entregue na Entrega 3
+
+- `gestor_id` gravado nas 9 UCs (casado pela conta). UC sem gestor → chefia do DEUC.
+- Aviso: uma notificação por UC por foto (`notificacoes.tipo = 'car'`, Painel do Gestor mostra a tabela dos CARs e
+  o link para o relatório já filtrado); e-mail por pessoa (Claudia recebe as 4 UCs num só), pela fila
+  `car_sicar_avisos_email` + Edge Function `car-aviso-diario` (cron `car-aviso-email`, de hora em hora, só com pendência).
+- "CAR na UC": filtro "CAR novo (foto diária)", marca na linha com o motivo, ponto de atenção "Possível redeclaração",
+  coluna no Excel/CSV, link `relatorios.html?uc=<id>&novos=1#car`.
+- `data/uc_detalhes.json` sem e-mail pessoal nem celular (11 e-mails e 4 celulares saíram; ficaram só e-mails
+  `.gov.br` e telefones fixos). O histórico do git ainda guarda as versões antigas.
+- ROPA TRAT-013 atualizado (379c).

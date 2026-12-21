@@ -690,7 +690,7 @@ limpa — apagar ~30% de um arquivo histórico é irreversível. A coluna
 ## Regra do sistema — foto diária do SICAR nas UCs estaduais (migrations 376–376d, 20/12/2026)
 Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/plano-alerta-car-novo.md`).
 - **Escopo = `car_sicar_ucs_monitoradas()`** (fonte única): UCs **estaduais**, ativas, só o que cai **dentro** da UC (sem
-  zona de amortecimento nem entorno). Gestores: `data/uc_detalhes.json` — os 6 têm conta; ligar `gestor_id` é a Fase 3.
+  zona de amortecimento nem entorno). Gestores: `unidades_conservacao.gestor_id` (gravado na 379).
 - **Quem baixa**: `scripts/car_sicar_foto.py` no workflow `.github/workflows/car-sicar.yml` (diário, 09:37 UTC; também roda no
   push que muda o script). Baixa TODO dia os retângulos das 9 UCs (~7.800 imóveis, ~6 MB) — mais simples e seguro que buscar
   só o que mudou. Trava: por UC, códigos distintos = `totalFeatures`, senão nada é processado e a execução fica `falhou`.
@@ -710,6 +710,22 @@ Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/pl
   (achado pelo teste, 376b). Tipar o `NULL` (`NULL::uuid`).
 - Guarda: `supabase/tests/car/10_foto_sicar.sql` (3 rodadas, produção em transação desfeita; só roda com as tabelas vazias)
   e `python scripts/car_sicar_foto.py --autoteste` (paginação, contagem, eixo trocado; contrafactual conferido).
+- **Análise do CAR novo e aviso ao gestor (migrations 378–379c, 21/12/2026)**: a regra mora em `car_sicar_comparar(cod)`
+  (só postgres; compara com toda a foto + o staging da execução, **sem AST**): relação do desenho (`mesmo_desenho` ≥ 95% de
+  coincidência área comum ÷ união, `desenho_retificado` ≥ 80%, `parte_de_outro` ≥ 50% de um dentro do outro, `sobreposicao`
+  ≥ 10%) e chance de redeclaração (alta = ≥ 80% com CANCELADO + mesmo tipo + mesmo município; média = demais casos com
+  cancelado parecido; baixa = sem cancelado parecido), com os motivos escritos. Limiares medidos nos 726 CARs de 2025–2026
+  (plano, §6). Titular comparado DENTRO do banco (`_car_docs`), guarda só mesmo/outro/desconhecido. O script chama
+  `car_sicar_pos_processar(execucao)` logo depois de processar (análise + aviso; idempotente). Aviso = 1 notificação por UC
+  por foto (`tipo = 'car'`, `meta.cars`), para `unidades_conservacao.gestor_id` (gravado nas 9 UCs; sem gestor = chefia do
+  DEUC); e-mail por pessoa pela fila `car_sicar_avisos_email` → Edge Function `car-aviso-diario` (cron `car-aviso-email`,
+  só com pendência), sem nome nem CPF. ⚠️ **`RESEND_API_KEY` não está configurada no Supabase (21/12/2026): nenhum e-mail
+  automático do SIGUC sai** (a fila guarda e manda quando a chave entrar). Na tela: Painel do Gestor (`carNovoCardHTML`) e
+  filtro "CAR novo (foto diária)" no CAR na UC (`carucBuscarNovos`, link `relatorios.html?uc=<id>&novos=1#car`).
+  ⚠️ `text[] || 'literal'` lê o literal como ARRAY ("malformed array literal") — usar `array_append` (379b).
+  Guarda: `supabase/tests/car/20_analise_aviso.sql` e 2 testes em `tests/car-uc-relatorio.test.js` (contrafactual conferido).
+- **`data/uc_detalhes.json` é público**: nunca e-mail pessoal nem celular nele (só `.gov.br` e telefone fixo); contato do
+  gestor estadual = `gestor_id` → `usuarios`, atrás do login.
 
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
 Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,

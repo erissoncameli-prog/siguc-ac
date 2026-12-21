@@ -46,6 +46,9 @@
 .caruc-zona.protecao { border-color:var(--erro); color:var(--erro); background:var(--erro-bg); }
 .caruc-zona.uso { border-color:var(--aviso); color:var(--aviso); background:var(--aviso-bg); }
 .caruc-atencao { display:block; font-size:10.5px; color:var(--erro); line-height:1.4; margin-top:3px; }
+.caruc-novo strong { color:var(--cinza-700); }
+.caruc-novo.alta strong { color:var(--erro); }
+.caruc-novo.media strong { color:var(--aviso); }
 #caruc-tabela td:nth-child(2) { min-width:170px; }
 .caruc-filtros { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
 .caruc-filtros input[type=search] { flex:1; min-width:200px; }

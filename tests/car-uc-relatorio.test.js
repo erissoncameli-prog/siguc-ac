@@ -270,7 +270,7 @@ const FORA_PROPS = { 'AC-FORA-1': { status_imovel: 'CA', condicao: 'Cancelado po
 // Ladrilho de satélite falso (1×1 verde) com CORS liberado, como a Esri responde.
 const TILE_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADgQF/e4nZ2AAAAABJRU5ErkJggg==', 'base64');
 
-async function abrir(page) {
+async function abrir(page, destino) {
   page.__tiles = 0;
   await page.route('**/cdn.jsdelivr.net/**', route => route.abort());
   await page.route('**/server.arcgisonline.com/**', route => { page.__tiles++; route.fulfill({ contentType: 'image/png', body: TILE_PNG, headers: { 'Access-Control-Allow-Origin': '*' } }); });
@@ -289,7 +289,7 @@ async function abrir(page) {
     const consulta = (tabela) => {
       const f = {};
       const q = {
-        select: (c) => { f.select = c; return q }, order: () => q, limit: () => q, in: () => q, is: () => q, or: () => q,
+        select: (c) => { f.select = c; return q }, order: () => q, limit: () => q, in: () => q, is: () => q, or: () => q, gte: () => q,
         eq: (col, val) => { f[col] = val; return q },
         single: async () => {
           if (tabela === 'unidades_conservacao') return { data: { geom: ucGeom }, error: null };
@@ -301,6 +301,7 @@ async function abrir(page) {
           let data = [];
           if (tabela === 'unidades_conservacao') data = [uc];
           if (tabela === 'camadas_mapa') data = camadas;
+          if (tabela === 'car_sicar_analises') data = window.__ANALISES || [];
           return Promise.resolve({ data, error: null }).then(r);
         },
       };
@@ -339,7 +340,7 @@ async function abrir(page) {
   }, [{ id: 'u1', nome_completo: 'Gestora Teste', email: 'g@x.invalid', perfil: 'gestor', ativo: true }, UC, UC_GEOM, CAMADAS, CADASTRO, FORA]);
   // a tela é da mesa: com o tema já escolhido a pergunta da 1ª visita não cobre os cliques
   await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') });
-  await page.goto(`${BASE}/pages/relatorios.html#car`);
+  await page.goto(`${BASE}/pages/relatorios.html${destino || '#car'}`);
   await page.locator('#caruc-uc option[value="uc-teste"]').waitFor({ state: 'attached', timeout: 20_000 });
 }
 
@@ -787,4 +788,32 @@ test('PDF sem fundo: mapa entra sem imagem de satélite e sem crédito', async (
   expect(texto).toContain('Situação / classe');
   expect(texto).not.toContain('Esri World Imagery');
   expect(page.__tiles).toBe(0);
+});
+
+// Aviso de CAR novo (migration 379): a análise vem pronta do banco
+// (car_sicar_analises); a tela marca o imóvel, filtra e abre pelo link do aviso.
+const ANALISE_B = [{ cod_imovel: 'AC-B', classe: 'alta', relacao: 'mesmo_desenho', titular: 'desconhecido',
+  motivos: ['Mesmo desenho do CAR AC-VELHO, cancelado (97% de coincidência).'], criado_em: new Date().toISOString() }];
+
+test('CAR novo da foto diária: marca o imóvel, vira filtro e ponto de atenção', async ({ page }) => {
+  await page.addInitScript(a => { window.__ANALISES = a }, ANALISE_B);
+  await abrir(page);
+  await gerar(page);
+  const b = linhaCar(page, 'AC-B');
+  await expect(b).toContainText('CAR novo · Chance alta de redeclaração');
+  await expect(b).toContainText('Mesmo desenho do CAR AC-VELHO');
+  await expect(b).toContainText('Possível redeclaração de CAR cancelado');
+  await expect(linhaCar(page, 'AC-A')).not.toContainText('CAR novo');
+  const csv = await page.evaluate(() => carucCsv(_carucRel));
+  expect(csv).toContain('CAR novo (foto diária)');
+  expect(csv).toContain('Chance alta de redeclaração');
+});
+
+test('link do aviso abre a UC já gerada e filtrada nos CARs novos', async ({ page }) => {
+  await page.addInitScript(a => { window.__ANALISES = a }, ANALISE_B);
+  await abrir(page, '?uc=uc-teste&novos=1#car');
+  await page.locator(LINHAS).first().waitFor({ timeout: 20_000 });
+  await expect(page.locator(LINHAS)).toHaveCount(1);
+  await expect(linhaCar(page, 'AC-B')).toBeVisible();
+  await expect(page.locator('#caruc-chips')).toContainText('Novo nos últimos 90 dias');
 });

@@ -240,6 +240,7 @@ function carucAtencoes(im, uc, enqCat) {
   if ((im.zonas || []).some(z => z.nivel === 'protecao' && z.ha >= CARUC_HA_MIN)) a.push('Atinge zona de proteção')
   const st = carucNorm(im.status + ' ' + im.situacao)
   if (/cancel|suspens/.test(st)) a.push('CAR cancelado ou suspenso')
+  if (im.novo && im.novo.classe !== 'baixa') a.push('Possível redeclaração de CAR cancelado')
   if (im.prodes && im.prodes.pos_marco_ha >= CARUC_HA_MIN) a.push('Desmatamento PRODES após 22/07/2008')
   if (im.ambiental && im.ambiental.deter_alertas > 0) a.push('Alerta DETER')
   const embV = carucEmbargosVigentes(im)
@@ -369,8 +370,35 @@ async function carucSobreposicoesEntreCars(imoveis, aoProgresso) {
 // ── Filtros (definição única: tela, contagens e texto da exportação) ─
 // `valores(i)` devolve a lista de rótulos do imóvel naquela dimensão
 // (uma dimensão "multi" pode ter vários: um imóvel atinge 2 zonas).
+// Aviso de CAR novo: janela olhada pelo relatório e rótulos da classe.
+const CARUC_NOVO_DIAS = 90
+const CARUC_NOVO_FILTRO = `Novo nos últimos ${CARUC_NOVO_DIAS} dias`
+const CARUC_NOVO_ROTULO = { alta: 'Chance alta de redeclaração', media: 'Chance média de redeclaração', baixa: 'Chance baixa de redeclaração' }
+
+// Análises da foto diária para a UC (car_sicar_analises). Falha = relatório
+// sem a marca de CAR novo, nunca erro: a foto é complemento.
+async function carucBuscarNovos(ucId) {
+  try {
+    const desde = new Date(Date.now() - CARUC_NOVO_DIAS * 86400000).toISOString()
+    const { data, error } = await db.from('car_sicar_analises')
+      .select('cod_imovel,classe,relacao,titular,motivos,criado_em').eq('uc_id', ucId).gte('criado_em', desde)
+      .order('criado_em', { ascending: false })
+    if (error) throw error
+    const m = new Map()
+    for (const a of data || []) if (!m.has(a.cod_imovel)) m.set(a.cod_imovel, a)
+    return m
+  } catch (e) {
+    console.warn('[caruc] análises de CAR novo indisponíveis:', e?.message || e)
+    return new Map()
+  }
+}
+
 const CARUC_FILTROS = [
   { chave: 'prioridade', rotulo: 'Prioridade', ordem: ['Alta', 'Média', 'Baixa'], valores: i => [CARUC_PRIORIDADE_ROTULO[i.prioridade?.nivel] || 'Baixa'] },
+  // CAR novo visto pela foto diária do SICAR (migrations 376/379). A análise
+  // (desenho × CARs anteriores, chance de redeclaração) é do BANCO.
+  { chave: 'novo', rotulo: 'CAR novo (foto diária)', ordem: [CARUC_NOVO_FILTRO, 'Chance alta de redeclaração', 'Chance média de redeclaração', 'Chance baixa de redeclaração', 'Sem aviso de CAR novo'],
+    valores: i => i.novo ? [CARUC_NOVO_FILTRO, CARUC_NOVO_ROTULO[i.novo.classe]] : ['Sem aviso de CAR novo'] },
   { chave: 'municipio', rotulo: 'Município', valores: i => [i.municipio || 'Não informado'] },
   { chave: 'situacao', rotulo: 'Situação', valores: i => [i.situacao || 'Não informado'] },
   { chave: 'status', rotulo: 'Status', valores: i => [i.status || 'Não informado'] },
@@ -1211,6 +1239,11 @@ async function carucGerarRelatorio(uc, ucGeom, fontesZonas, opcoes, aoEtapa) {
     }
   }
 
+  const novos = await carucBuscarNovos(uc.id)
+  for (const i of imoveis) {
+    const a = novos.get(i.cod)
+    if (a) i.novo = { classe: a.classe, relacao: a.relacao, titular: a.titular, motivos: a.motivos || [], visto_em: a.criado_em }
+  }
   const enqCat = carucEnquadrarCategoria(uc)
   carucEnriquecer(imoveis, uc, enqCat)
   for (const i of imoveis) delete i._geom
@@ -1275,6 +1308,7 @@ function carucColunasExportacao(rel) {
   }
   cols.push({ rotulo: 'Embargos vigentes', valor: i => carucEmbargosVigentes(i).length, casas: 0 })
   cols.push({ rotulo: 'Embargos (fonte, nº, data, situação, ha no imóvel)', valor: i => (i.embargos || []).map(e => `${carucEmbargoRotulo(e)} (${CARUC_EMBARGO_SITUACAO[e.situacao] || e.situacao}${e.data_desembargo ? ' em ' + e.data_desembargo.split('-').reverse().join('/') : ''})`).join('; ') })
+  cols.push({ rotulo: 'CAR novo (foto diária)', valor: i => i.novo ? `${CARUC_NOVO_ROTULO[i.novo.classe]} — ${(i.novo.motivos || []).join(' ')}` : '' })
   cols.push({ rotulo: 'Prioridade', valor: i => CARUC_PRIORIDADE_ROTULO[i.prioridade?.nivel] || '' })
   cols.push({ rotulo: 'Motivo da prioridade', valor: i => (i.prioridade?.motivos || []).join('; ') })
   cols.push({ rotulo: 'Pontos de atenção', valor: i => (i.atencoes || []).join('; ') })

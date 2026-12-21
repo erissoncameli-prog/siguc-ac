@@ -27,11 +27,11 @@ const LABEL_STATUS = {
 const LABEL_TIPO = {
   alerta_ambiental:'Alerta Ambiental', ocorrencia:'Ocorrência',
   documento_pendente:'Documento Pendente', sla_vencendo:'SLA Vencendo',
-  escalamento:'Escalamento', sistema:'Sistema'
+  escalamento:'Escalamento', sistema:'Sistema', car:'CAR novo na UC'
 };
 const ICONE_TIPO = {
   alerta_ambiental:'flame', ocorrencia:'alert-triangle', documento_pendente:'file-text',
-  sla_vencendo:'clock', escalamento:'arrow-up', sistema:'bell'
+  sla_vencendo:'clock', escalamento:'arrow-up', sistema:'bell', car:'map'
 };
 
 // Ordem dos status (para lógica de avanço)
@@ -315,13 +315,15 @@ function renderDetalhe() {
   <a class="btn btn-secondary btn-sm" style="margin-top:10px" href="mapa.html?projeto=${encodeURIComponent(n.projeto.id)}">${bico('map')} Abrir no mapa</a>
 </div>` : '';
 
+  const carCard = n.tipo === 'car' ? carNovoCardHTML(n) : '';
+
   document.getElementById('pg-detalhe').innerHTML = `
 <div class="det-card">
   <div class="det-titulo">${esc(n.titulo)}</div>
   <span class="notif-badge nb-${n.status}" style="display:inline-block;margin-bottom:10px">${LABEL_STATUS[n.status]}</span>
   <p class="det-mensagem">${esc(n.mensagem)}</p>
 
-  <div class="det-row"><span class="det-label">Tipo</span>${ICONE_TIPO[n.tipo]} ${LABEL_TIPO[n.tipo]}</div>
+  <div class="det-row"><span class="det-label">Tipo</span>${bico(ICONE_TIPO[n.tipo] || 'bell')} ${LABEL_TIPO[n.tipo] || n.tipo}</div>
   ${n.uc ? `<div class="det-row"><span class="det-label">UC</span>${esc(n.uc.nome)}</div>` : ''}
   ${n.destinatario ? `<div class="det-row"><span class="det-label">Destinatário</span>${esc(n.destinatario.nome_completo)}</div>` : ''}
   ${n.remetente ? `<div class="det-row"><span class="det-label">Remetente</span>${esc(n.remetente.nome_completo)}</div>` : ''}
@@ -343,9 +345,44 @@ function renderDetalhe() {
 
 ${projetoCard}
 
+${carCard}
+
 <div class="det-card">
   <div style="font-size:12px;font-weight:800;color:var(--cinza-700);margin-bottom:10px">Histórico de Status</div>
   ${histHtml}
+</div>`;
+}
+
+// ── Aviso diário de CAR novo (migration 379) ───────────────────
+// A análise (desenho × CARs anteriores, chance de redeclaração) vem pronta
+// do banco em meta.cars; aqui só desenha. Sem nome nem CPF.
+const CAR_CLASSE = { alta: 'Chance alta', media: 'Chance média', baixa: 'Chance baixa' };
+const CAR_RELACAO = {
+  mesmo_desenho: 'Mesmo desenho de outro CAR', desenho_retificado: 'Desenho de outro CAR, com ajustes',
+  parte_de_outro: 'Parte de outro CAR', sobreposicao: 'Sobrepõe outro CAR', sem_relacao: 'Desenho novo'
+};
+function carNovoCardHTML(n) {
+  const m = n.meta || {};
+  const cars = Array.isArray(m.cars) ? m.cars : [];
+  const canc = Array.isArray(m.cancelados) ? m.cancelados : [];
+  const linhas = cars.map(c => `
+    <tr>
+      <td><span class="pg-car-cod">${esc(c.cod)}</span><div class="pg-car-nota">${esc(c.municipio || '—')} · ${esc(c.tipo || '—')}</div></td>
+      <td class="num">${c.area_na_uc_ha != null ? formatNum(c.area_na_uc_ha, 2) + ' ha' : '—'}<div class="pg-car-nota">${c.pct_imovel_na_uc != null ? formatNum(c.pct_imovel_na_uc, 0) + '% do imóvel' : ''}</div></td>
+      <td><strong class="pg-car-classe ${esc(c.classe)}">${esc(CAR_CLASSE[c.classe] || c.classe)}</strong><div class="pg-car-nota">${esc(CAR_RELACAO[c.relacao] || '')}</div></td>
+      <td class="pg-car-nota">${esc(c.motivo || '')}</td>
+    </tr>`).join('');
+  const link = n.uc_id ? `relatorios.html?uc=${encodeURIComponent(n.uc_id)}&novos=1#car` : 'relatorios.html#car';
+  return `
+<div class="det-card">
+  <div class="pg-proj-tit">${bico('map')} CARs novos nesta foto do SICAR</div>
+  <p class="pg-car-nota" style="margin:0 0 8px">Chance de ser <strong>redeclaração de CAR cancelado</strong>, pelo desenho, pelo tipo, pelo município e pela data. É sinal a conferir, não conclusão.</p>
+  <div class="table-wrap"><table class="pg-car-tab">
+    <thead><tr><th>CAR</th><th class="num">Na UC</th><th>Redeclaração</th><th>Motivo principal</th></tr></thead>
+    <tbody>${linhas || '<tr><td colspan="4">Nenhum CAR na lista.</td></tr>'}</tbody>
+  </table></div>
+  ${canc.length ? `<p class="pg-car-nota" style="margin-top:8px">${canc.length} CAR(s) desta UC cancelado(s) no mesmo período: ${canc.slice(0, 8).map(c => esc(c.cod)).join(', ')}${canc.length > 8 ? '…' : ''}</p>` : ''}
+  <a class="btn btn-secondary btn-sm" style="margin-top:10px" href="${link}">${bico('file-text')} Abrir no relatório CAR na UC</a>
 </div>`;
 }
 

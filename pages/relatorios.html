@@ -132,7 +132,7 @@
     '</div></div></div>'
 
   carregarLogosSidebar()
-  carucIniciar()
+  carucIniciar().then(carucAbrirDoEndereco)
   if (location.hash === '#car') ativarAbaRel('car')
   else if (location.hash === '#sol') ativarAbaRel('sol')
   await carregarUCsOpcoes()
@@ -320,6 +320,23 @@ async function carucUcAlterada() {
     zaDica.textContent = 'Esta UC não tem zona de amortecimento cadastrada.'
   }
   btn.disabled = false
+}
+
+// Link do aviso diário de CAR novo (e-mail e Painel do Gestor):
+// relatorios.html?uc=<id>&novos=1#car abre a UC já gerada e filtrada.
+async function carucAbrirDoEndereco() {
+  const p = new URLSearchParams(location.search)
+  const id = p.get('uc')
+  if (!id || !_carucUCs.has(id)) return
+  ativarAbaRel('car')
+  const sel = document.getElementById('caruc-uc')
+  sel.value = id
+  await carucUcAlterada()
+  await carucGerar()
+  if (p.get('novos') === '1' && _carucRel) {
+    _carucFiltro.novo = CARUC_NOVO_FILTRO
+    carucAtualizar()
+  }
 }
 
 function _carucProgresso(texto, feito, total) {
@@ -802,6 +819,8 @@ function _carucLinhaHTML(i, o, pino) {
   const tit = i.titular_grupo != null && (i.titular_cars_relatorio > 1 || i.titular_cars_estado > 1)
     ? `<span class="caruc-tit">Titular nº ${i.titular_grupo} · ${formatNum(i.titular_cars_relatorio, 0)} CAR(s) nesta UC · ${formatNum(i.titular_cars_estado, 0)} no Acre</span>` : ''
   const prio = i.prioridade || { nivel: 'baixa', motivos: [] }
+  // CAR novo visto pela foto diária (análise do banco, migration 379): texto, sem caixa colorida.
+  const novo = i.novo ? `<span class="caruc-nota caruc-novo ${esc(i.novo.classe)}" style="display:block"><strong>CAR novo · ${esc(CARUC_NOVO_ROTULO[i.novo.classe] || '')}</strong> (visto em ${esc(formatData(i.novo.visto_em))}). ${esc((i.novo.motivos || []).join(' '))}</span>` : ''
   const emb = (i.embargos || []).slice(0, 3).map(e => `<span class="caruc-nota" style="display:block;color:${e.situacao === 'vigente' ? 'var(--erro)' : 'inherit'}">Embargo ${esc(carucEmbargoRotulo(e))} — ${esc(CARUC_EMBARGO_SITUACAO[e.situacao] || e.situacao)}</span>`).join('')
     + ((i.embargos || []).length > 3 ? `<span class="caruc-nota" style="display:block">+ ${i.embargos.length - 3} embargo(s) — lista completa no Excel</span>` : '')
   const amb = (o.focos ? `<td class="num">${i.ambiental ? formatNum(i.ambiental.focos_periodo, 0) : '—'}</td>` : '')
@@ -809,7 +828,7 @@ function _carucLinhaHTML(i, o, pino) {
     + (o.prodes ? `<td class="num">${i.prodes ? formatNum(i.prodes.pos_marco_ha, 2) : '—'}</td>` : '')
   return `<tr class="caruc-imovel-tr">
     <td><span class="caruc-prio ${prio.nivel}">${esc(CARUC_PRIORIDADE_ROTULO[prio.nivel])}</span>${prio.motivos.length ? `<span class="caruc-nota" style="display:block;max-width:180px">${esc(prio.motivos.join('; '))}</span>` : ''}</td>
-    <td>${pino ? `<span class="caruc-pino" title="Nº no mapa do titular">${pino}</span>` : ''}<span class="caruc-cod"${pino ? ' style="display:inline"' : ''}>${esc(i.cod)}</span>${i.local === 'za' ? '<br><span class="caruc-nota">só na zona de amortecimento</span>' : ''}${aten}${emb}${sob ? `<span class="caruc-nota" style="display:block">Sobrepõe: ${sob}</span>` : ''}${typeof carucDossieBotaoHTML === 'function' ? carucDossieBotaoHTML(i) : ''}</td>
+    <td>${pino ? `<span class="caruc-pino" title="Nº no mapa do titular">${pino}</span>` : ''}<span class="caruc-cod"${pino ? ' style="display:inline"' : ''}>${esc(i.cod)}</span>${i.local === 'za' ? '<br><span class="caruc-nota">só na zona de amortecimento</span>' : ''}${aten}${novo}${emb}${sob ? `<span class="caruc-nota" style="display:block">Sobrepõe: ${sob}</span>` : ''}${typeof carucDossieBotaoHTML === 'function' ? carucDossieBotaoHTML(i) : ''}</td>
     <td>${esc(i.nome_imovel || '—')}<br><span class="caruc-nota">${esc(i.titular || 'sem dados na planilha local')}${i.documento ? ' · ' + esc(i.documento) : ''}</span>${tit}${i.homonimo ? '<span class="caruc-tit">mesmo nome de outro titular — verificar</span>' : ''}</td>
     <td>${esc(i.municipio || '—')}</td>
     <td>${esc(i.situacao || '—')}${_carucCanceladoHTML(i)}${i.classe ? `<br><span class="caruc-nota">${esc(i.classe)}</span>` : ''}</td>
