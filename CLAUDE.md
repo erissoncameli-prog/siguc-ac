@@ -705,7 +705,12 @@ Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/pl
   (foto anterior) — "cancelado entre X e Y". `NULL` = já estava assim na linha de base (data desconhecida). Nunca usar
   `data_atualizacao` do SICAR como data de cancelamento.
 - Sem tabela temporária (a função roda duas vezes na mesma transação nos testes): staging em `car_sicar_staging`/`_staging_uc`
-  (UNLOGGED, limpas pelo script). Leitura por `pode_ver('monitoramento')`; sem dado pessoal (WFS público).
+  (UNLOGGED, limpas pelo script).
+- ⚠️ **Estatística do staging (migration 383)**: a coleta de 21/12/2026 falhou por tempo esgotado. Sem estatística nova o
+  planejador acha o staging vazio e refaz o `ST_Subdivide` das UCs uma vez POR IMÓVEL (> 2 min); as execuções de antes só
+  passaram porque o autovacuum analisou a tabela no meio da gravação. `car_sicar_processar` agora roda `ANALYZE
+  car_sicar_staging` antes da conta e o recorte das UCs é `WITH … AS MATERIALIZED` (1,7 s em produção). Tabela de
+  staging nova consultada logo depois de cheia = `ANALYZE` antes, sempre. Leitura por `pode_ver('monitoramento')`; sem dado pessoal (WFS público).
 - ⚠️ `NULL` sem tipo num ramo de `UNION ALL` vira `text` — com coluna `uuid` dá "UNION types text and uuid cannot be matched"
   (achado pelo teste, 376b). Tipar o `NULL` (`NULL::uuid`).
 - Guarda: `supabase/tests/car/10_foto_sicar.sql` (3 rodadas, produção em transação desfeita; só roda com as tabelas vazias)
