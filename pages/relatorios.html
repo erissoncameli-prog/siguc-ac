@@ -333,10 +333,11 @@ async function carucAbrirDoEndereco() {
   sel.value = id
   await carucUcAlterada()
   await carucGerar()
-  if (p.get('novos') === '1' && _carucRel) {
-    _carucFiltro.novo = CARUC_NOVO_FILTRO
-    carucAtualizar()
-  }
+  if (!_carucRel) return
+  if (p.get('novos') === '1') _carucFiltro.novo = CARUC_NOVO_FILTRO
+  // ?inscrito_de=AAAA-MM-DD&inscrito_ate=AAAA-MM-DD (um dos dois basta)
+  const per = carucPeriodoValor(p.get('inscrito_de'), p.get('inscrito_ate'))
+  if (per) _carucPeriodoAplicar(per); else if (p.get('novos') === '1') carucAtualizar()
 }
 
 function _carucProgresso(texto, feito, total) {
@@ -452,6 +453,13 @@ function carucRender(rel) {
           <button class="btn btn-sm btn-secondary" id="caruc-btn-filtros" aria-expanded="false" aria-controls="caruc-filtros-grid" onclick="carucAlternarFiltros()">Filtros <span id="caruc-filtros-n" class="caruc-contador" hidden></span></button>
           <button class="btn btn-sm btn-secondary" id="caruc-limpar" onclick="carucLimparFiltros()" hidden>Limpar filtros</button>
         </div>
+        <div class="caruc-inscr" role="group" aria-labelledby="caruc-per-rot">
+          <span class="caruc-rot" id="caruc-per-rot">Inscrito entre</span>
+          <input type="date" class="form-control" id="caruc-per-de" aria-label="Inscrito a partir de" onchange="carucPeriodoAlterado()">
+          <span class="caruc-per-e">e</span>
+          <input type="date" class="form-control" id="caruc-per-ate" aria-label="Inscrito até" onchange="carucPeriodoAlterado()">
+          <div class="caruc-per-atalhos" id="caruc-per-atalhos">${CARUC_PERIODO_ATALHOS.map(([k, r]) => `<button type="button" class="mesa-chip" data-atalho="${k}" aria-pressed="false" onclick="carucPeriodoUsarAtalho('${k}')">${r}</button>`).join('')}</div>
+        </div>
         <div class="caruc-filtros-grid" id="caruc-filtros-grid" hidden></div>
         <div class="caruc-chips" id="caruc-chips"></div>
         <div class="caruc-nota" id="caruc-recorte" aria-live="polite"></div>
@@ -511,6 +519,34 @@ function carucBuscaAlterada(v) {
   _carucBuscaTimer = setTimeout(() => { _carucBusca = v; carucAtualizar() }, 200)
 }
 
+// Inscrito entre: as duas datas e os atalhos escrevem _carucFiltro.inscrito
+// (regra em carucNoPeriodo, js/car-uc-relatorio.js).
+const CARUC_PERIODO_ATALHOS = [['mes', 'Último mês'], ['3m', '3 meses'], ['6m', '6 meses'], ['12m', '12 meses'], ['ano', 'Ano corrente']]
+
+function _carucPeriodoAplicar(v) {
+  if (v) _carucFiltro.inscrito = v; else delete _carucFiltro.inscrito
+  const { de, ate } = v ? { de: v.split('|')[0], ate: v.split('|')[1] } : { de: '', ate: '' }
+  const iDe = document.getElementById('caruc-per-de'), iAte = document.getElementById('caruc-per-ate')
+  if (iDe) iDe.value = de
+  if (iAte) iAte.value = ate
+  carucAtualizar()
+}
+
+function carucPeriodoAlterado() {
+  _carucPeriodoAplicar(carucPeriodoValor(document.getElementById('caruc-per-de')?.value, document.getElementById('caruc-per-ate')?.value))
+}
+
+function carucPeriodoUsarAtalho(tipo) {
+  const v = carucPeriodoAtalho(tipo)
+  _carucPeriodoAplicar(_carucFiltro.inscrito === v ? '' : v)
+}
+
+function _carucPeriodoMarcarAtalhos() {
+  for (const b of document.querySelectorAll('#caruc-per-atalhos [data-atalho]')) {
+    b.setAttribute('aria-pressed', _carucFiltro.inscrito && carucPeriodoAtalho(b.dataset.atalho) === _carucFiltro.inscrito ? 'true' : 'false')
+  }
+}
+
 function carucFiltroAlterado(chave, valor) {
   if (valor) _carucFiltro[chave] = valor; else delete _carucFiltro[chave]
   carucAtualizar(chave)
@@ -521,6 +557,7 @@ function carucLimparFiltros() {
   _carucBusca = ''
   _carucAgruparManual = null
   const b = document.getElementById('caruc-busca'); if (b) b.value = ''
+  for (const id of ['caruc-per-de', 'caruc-per-ate']) { const i = document.getElementById(id); if (i) i.value = '' }
   carucAtualizar()
 }
 
@@ -548,8 +585,11 @@ function carucAtualizar(focarChave) {
   const cont = document.getElementById('caruc-filtros-n')
   cont.hidden = !nAtivos; cont.textContent = nAtivos
   document.getElementById('caruc-limpar').hidden = !(nAtivos || _carucBusca)
-  document.getElementById('caruc-chips').innerHTML = CARUC_FILTROS.filter(d => _carucFiltro[d.chave]).map(d =>
+  const chipPeriodo = _carucFiltro.inscrito
+    ? `<button class="caruc-chip" onclick="_carucPeriodoAplicar('')" aria-label="Remover filtro ${CARUC_PERIODO_ROTULO}: ${esc(carucPeriodoTexto(_carucFiltro.inscrito))}">${CARUC_PERIODO_ROTULO}: <strong>${esc(carucPeriodoTexto(_carucFiltro.inscrito))}</strong> <span aria-hidden="true">×</span></button>` : ''
+  document.getElementById('caruc-chips').innerHTML = chipPeriodo + CARUC_FILTROS.filter(d => _carucFiltro[d.chave]).map(d =>
     `<button class="caruc-chip" onclick="carucFiltroAlterado('${d.chave}', '')" aria-label="Remover filtro ${esc(d.rotulo)}: ${esc(_carucFiltro[d.chave])}">${esc(d.rotulo)}: <strong>${esc(_carucFiltro[d.chave])}</strong> <span aria-hidden="true">×</span></button>`).join('')
+  _carucPeriodoMarcarAtalhos()
   document.getElementById('caruc-recorte').textContent = (nAtivos || _carucBusca)
     ? `Filtrado: ${formatNum(relF.imoveis.length, 0)} de ${formatNum(_carucRel.imoveis.length, 0)} imóveis — resumo, tabelas e exportação seguem o recorte.`
     : `${formatNum(_carucRel.imoveis.length, 0)} imóveis, sem filtro.`

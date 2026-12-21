@@ -465,10 +465,64 @@ function carucOpcoesFiltro(imoveis, filtro, busca) {
   return saida
 }
 
+// ── Inscrito entre (período da data de inscrição no CAR) ──────────
+// Guardado no MESMO objeto de filtro, chave 'inscrito', como texto
+// 'AAAA-MM-DD|AAAA-MM-DD' (um lado pode ficar vazio). Não entra em
+// CARUC_FILTROS porque não é lista de valores; mas recorta junto com os
+// outros (facetas contam dentro do período) e vai escrito na exportação.
+const CARUC_PERIODO_ROTULO = 'Inscrito entre'
+
+function carucPeriodoValor(de, ate) {
+  de = carucData(de) || ''; ate = carucData(ate) || ''
+  if (de && ate && de > ate) [de, ate] = [ate, de]
+  return de || ate ? `${de}|${ate}` : ''
+}
+
+function carucPeriodoLer(v) {
+  const [de = '', ate = ''] = String(v || '').split('|')
+  return { de, ate }
+}
+
+function carucPeriodoTexto(v) {
+  const { de, ate } = carucPeriodoLer(v)
+  const br = d => d.split('-').reverse().join('/')
+  if (de && ate) return `${br(de)} a ${br(ate)}`
+  if (de) return `a partir de ${br(de)}`
+  if (ate) return `até ${br(ate)}`
+  return ''
+}
+
+// Sem data de inscrição = fora do período (nunca entra por engano).
+function carucNoPeriodo(i, v) {
+  const { de, ate } = carucPeriodoLer(v)
+  if (!de && !ate) return true
+  const d = carucData(i?.data_inscricao)
+  if (!d) return false
+  return (!de || d >= de) && (!ate || d <= ate)
+}
+
+// Atalhos: 'mes' (últimos 30 dias), '3m', '6m', '12m', 'ano' (ano corrente).
+function carucPeriodoAtalho(tipo, hoje) {
+  const h = carucData(hoje || new Date().toISOString())
+  const [a, m, d] = h.split('-').map(Number)
+  const menos = meses => {
+    const x = new Date(Date.UTC(a, m - 1 - meses, d))
+    return x.toISOString().slice(0, 10)
+  }
+  if (tipo === 'mes') return carucPeriodoValor(new Date(Date.UTC(a, m - 1, d) - 29 * 864e5).toISOString().slice(0, 10), h)
+  if (tipo === '3m') return carucPeriodoValor(menos(3), h)
+  if (tipo === '6m') return carucPeriodoValor(menos(6), h)
+  if (tipo === '12m') return carucPeriodoValor(menos(12), h)
+  if (tipo === 'ano') return carucPeriodoValor(`${a}-01-01`, h)
+  return ''
+}
+
 function carucFiltrar(imoveis, filtro, busca) {
   const termo = carucNorm(busca || '')
   const ativos = CARUC_FILTROS.filter(d => filtro?.[d.chave])
+  const periodo = filtro?.inscrito
   return imoveis.filter(i => {
+    if (periodo && !carucNoPeriodo(i, periodo)) return false
     for (const d of ativos) if (!d.valores(i).includes(filtro[d.chave])) return false
     if (termo && !carucNorm([i.cod, i.nome_imovel, i.titular, i.municipio].join(' ')).includes(termo)) return false
     return true
@@ -477,6 +531,7 @@ function carucFiltrar(imoveis, filtro, busca) {
 
 function carucDescreverFiltros(filtro, busca) {
   const t = CARUC_FILTROS.filter(d => filtro?.[d.chave]).map(d => `${d.rotulo}: ${filtro[d.chave]}`)
+  if (filtro?.inscrito) t.unshift(`${CARUC_PERIODO_ROTULO}: ${carucPeriodoTexto(filtro.inscrito)}`)
   if (busca && busca.trim()) t.push(`Busca: "${busca.trim()}"`)
   return t
 }
@@ -1341,6 +1396,7 @@ if (typeof module !== 'undefined') {
     carucEnquadrarZona, carucZonaDePropriedades, carucZonasDaUC, carucAtencoes, carucAgregar,
     carucFocosNoPeriodo, carucColunasExportacao, carucFormatarValor, carucCsv, CARUC_ZONAS_ARQUIVO_UC,
     carucFaixaNaUC, carucPrioridade, carucEnriquecer, carucOpcoesFiltro, carucFiltrar,
+    carucPeriodoValor, carucPeriodoTexto, carucNoPeriodo, carucPeriodoAtalho, CARUC_PERIODO_ROTULO,
     carucDescreverFiltros, carucRelFiltrado, CARUC_FILTROS, carucAgruparPorTitular, carucGrupoRotulo,
     carucGeomMapa, carucSituacaoAtual, carucDataAcre,
     carucAnoInscricao, carucSerieInscricoes, carucSerieSVG, CARUC_STATUS_ORDEM, CARUC_STATUS_COR,

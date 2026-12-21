@@ -1166,6 +1166,11 @@ opcionais. Sem mapa (pedido do usuário). Exporta PDF (timbre), Excel
     Resumo, tabelas e **exportação seguem o recorte** (decisão do
     usuário), com os filtros escritos no PDF/Excel e `_filtrado` no nome
     do arquivo.
+- **Inscrito entre** (21/12/2026, pedido do dono): período da data de inscrição no CAR, guardado em
+  `_carucFiltro.inscrito` como `'AAAA-MM-DD|AAAA-MM-DD'` (um lado pode ficar vazio). Regra única `carucNoPeriodo`
+  (sem data de inscrição = fora); atalhos `carucPeriodoAtalho` (último mês, 3/6/12 meses, ano corrente). Não entra em
+  `CARUC_FILTROS` (não é lista), mas recorta junto (as facetas contam dentro do período), vira chip e vai escrito no PDF
+  e no Excel (`rel.filtros`). Link: `relatorios.html?uc=<id>&inscrito_de=…&inscrito_ate=…#car`.
 - **Resumo clicável** (3ª rodada, pedido do usuário): todo número de
   card do resumo (KPIs, Titulares, Prioridade, Quanto está na UC,
   Município, Situação, Classe, Tipo, Tamanho, Zonas) é um atalho para o

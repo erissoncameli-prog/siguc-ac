@@ -55,6 +55,11 @@
 .caruc-nota { font-size:11px; color:var(--cinza-500); line-height:1.55; margin:4px 0; }
 .caruc-aviso { font-size:12px; color:var(--aviso); background:var(--branco); border:1px solid var(--borda); border-radius:6px; padding:8px 12px; margin-bottom:12px; }
 #caruc-tabela td { font-size:12px; vertical-align:top; }
+.caruc-inscr { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px; }
+.caruc-inscr input[type=date] { width:auto; min-width:150px; }
+.caruc-inscr .caruc-rot { margin:0; font-size:12px; font-weight:700; color:var(--txt-2, var(--cinza-700)); }
+.caruc-per-e { font-size:13px; color:var(--txt-2, var(--cinza-600)); }
+.caruc-per-atalhos { display:flex; flex-wrap:wrap; gap:6px; }
 .caruc-filtros-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 14px; padding:12px; background:var(--cinza-50); border:1px solid var(--cinza-200); border-radius:8px; margin-bottom:10px; }
 .caruc-filtros-grid[hidden] { display:none; }
 .caruc-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }

@@ -817,3 +817,45 @@ test('link do aviso abre a UC já gerada e filtrada nos CARs novos', async ({ pa
   await expect(linhaCar(page, 'AC-B')).toBeVisible();
   await expect(page.locator('#caruc-chips')).toContainText('Novo nos últimos 90 dias');
 });
+
+test('Inscrito entre: período fechado, aberto, sem data e atalhos', () => {
+  const v = caruc.carucPeriodoValor('2026-07-01', '2026-12-21');
+  expect(v).toBe('2026-07-01|2026-12-21');
+  expect(caruc.carucPeriodoValor('2026-12-21', '2026-07-01')).toBe(v); // datas trocadas viram a ordem certa
+  expect(caruc.carucPeriodoTexto(v)).toBe('01/07/2026 a 21/12/2026');
+  expect(caruc.carucPeriodoTexto('2026-07-01|')).toBe('a partir de 01/07/2026');
+  expect(caruc.carucNoPeriodo({ data_inscricao: '2026-07-01' }, v)).toBe(true);
+  expect(caruc.carucNoPeriodo({ data_inscricao: '2026-12-21' }, v)).toBe(true);
+  expect(caruc.carucNoPeriodo({ data_inscricao: '2026-06-30' }, v)).toBe(false);
+  expect(caruc.carucNoPeriodo({ data_inscricao: null }, v)).toBe(false);
+  expect(caruc.carucPeriodoAtalho('ano', '2026-12-21')).toBe('2026-01-01|2026-12-21');
+  expect(caruc.carucPeriodoAtalho('6m', '2026-12-21')).toBe('2026-06-21|2026-12-21');
+  expect(caruc.carucPeriodoAtalho('mes', '2026-12-21')).toBe('2026-11-22|2026-12-21');
+  const filtrados = caruc.carucFiltrar([{ cod: 'X', data_inscricao: '2026-08-10' }, { cod: 'Y', data_inscricao: '2020-01-01' }], { inscrito: v }, '');
+  expect(filtrados.map(i => i.cod)).toEqual(['X']);
+  expect(caruc.carucDescreverFiltros({ inscrito: v }, '')).toEqual(['Inscrito entre: 01/07/2026 a 21/12/2026']);
+});
+
+test('Inscrito entre na tela: recorta a relação, vira chip, vai para a exportação e abre pelo link', async ({ page }) => {
+  await abrir(page);
+  await gerar(page);
+  const total = await page.locator(LINHAS).count();
+  await page.fill('#caruc-per-de', '2010-01-01');
+  await page.dispatchEvent('#caruc-per-de', 'change');
+  await expect(page.locator(LINHAS)).toHaveCount(1);
+  await expect(linhaCar(page, 'AC-A')).toBeVisible();
+  await expect(page.locator('#caruc-chips')).toContainText('Inscrito entre: a partir de 01/01/2010');
+  const rel = await page.evaluate(() => { const r = _carucRelAtual(); return { filtros: r.filtros, n: r.imoveis.length } });
+  expect(rel.filtros).toContain('Inscrito entre: a partir de 01/01/2010'); // PDF e Excel escrevem rel.filtros
+  expect(rel.n).toBe(1);
+  await page.locator('#caruc-chips .caruc-chip').first().click();
+  await expect(page.locator(LINHAS)).toHaveCount(total);
+  await expect(page.locator('#caruc-per-de')).toHaveValue('');
+
+  const p2 = await page.context().newPage();
+  await abrir(p2, '?uc=uc-teste&inscrito_de=2015-06-01&inscrito_ate=2015-06-01#car');
+  await p2.locator(LINHAS).first().waitFor({ timeout: 20_000 });
+  await expect(p2.locator(LINHAS)).toHaveCount(1);
+  await expect(p2.locator('#caruc-per-ate')).toHaveValue('2015-06-01');
+  await expect(p2.locator('#caruc-per-atalhos [aria-pressed="true"]')).toHaveCount(0);
+});
