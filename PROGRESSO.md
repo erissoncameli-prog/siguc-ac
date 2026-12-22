@@ -3,8 +3,11 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 21/12/2026
+## Estado atual — 22/12/2026
 
+- **Fundo Amazônia, painel novo (22/12, `main`)**: o Painel abre na visão da gestão e tem um botão para a mesa de controle
+  (mapa de itens, fila das contratações, financeiro × físico). Sem migration. Ritmo e gráfico mensal aparecem depois de
+  importar os dois relatórios do SICAF; as fotos, depois de enviadas pela aba Relatório.
 - **Fundo Amazônia, relatório técnico (22/12, `main`)**: aba Relatório emite o documento em Word (ABNT) com os dados do
   momento. Migration 385 e textos de dezembro aplicados em produção (a carga fica fora do repositório). Falta enviar as
   29 fotos pela tela e importar os dois relatórios do SICAF; até lá o documento avisa que o valor pago está incompleto.

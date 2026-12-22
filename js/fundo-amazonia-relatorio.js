@@ -42,9 +42,9 @@ const _frLista = l => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')}
 function famRelAvisos(c, d, hoje = famHoje()) {
   const a = [], ano = hoje.slice(0, 4), fontes = famFontes(d.importacoes)
   const doAno = d.importacoes.filter(i => String(i.exercicio) === ano)
-  if (!doAno.length) a.push(`Nenhum relatório do SICAF de ${ano} foi importado. O valor pago está incompleto.`)
-  else {
-    if (new Set(doAno.map(i => i.fonte)).size === 1) a.push(`Só a fonte ${doAno[0].fonte} do SICAF foi importada em ${ano}. Se houver outra fonte, o valor pago está incompleto.`)
+  const falta = famFaltaSicaf(d, hoje)
+  if (falta) a.push(falta)
+  if (doAno.length) {
     for (const f of fontes) if (f.atrasada) a.push(`A fonte ${f.fonte} do SICAF só vai até ${famDataBr(f.ate)}.`)
     const dias = famDias(c.corte, hoje)
     if (dias > FAM_REL_DIAS_CORTE) a.push(`O último relatório do SICAF importado tem ${dias} dias.`)

@@ -818,6 +818,15 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
   - Dado que falta (SICAF não importado, foto não enviada, texto antigo) AVISA na tela, nunca impede a emissão. O valor
     pago incompleto é dito também dentro do documento.
   - Texto, legenda e foto reais nunca entram no repositório.
+- **Painel com duas visões** (22/12/2026, `js/fundo-amazonia-painel.js`, prefixo `fap`; estilo em `css/fundo-amazonia.css`):
+  abre na **visão da gestão** (prazo e saldo em destaque, cartão por produto, ritmo, próximas decisões) e o botão do topo
+  troca para a **mesa de controle** (`ver=mesa` no endereço: mapa de itens, fila das contratações, financeiro × físico, "Pede
+  atenção"). Clicar num item, processo ou produto abre a gaveta `#fam-gaveta`; só quem edita vê o botão de editar.
+  - As contas do painel ficam em `js/fundo-amazonia.js`: `famMeses` (vazio sem SICAF; mês do corte sai como parcial),
+    `famRitmo` (só meses fechados; `null` sem prazo futuro), `famPrazoFinal`, `famArranjo` (mapa de itens).
+  - Sem SICAF importado: avisa que o pago está incompleto e **não** mostra ritmo nem saldo no título.
+  - Fotos = as de `fa_evidencias` já enviadas (`famFotos`), assinadas na hora; sem foto, o cartão fica verde.
+  - O mapa de itens é uma parada de Tab; as setas andam do maior para o menor.
 - Guarda: `tests/fundo-amazonia.test.js`.
 
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)

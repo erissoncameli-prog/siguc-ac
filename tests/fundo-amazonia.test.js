@@ -151,7 +151,7 @@ test('contas: por item, sem item, centavos e alertas', async ({ page }) => {
 
 test('tela: painel, abas pelo teclado, filtro por produto e texto escapado', async ({ page }) => {
   await abrir(page)
-  await expect(page.locator('.fam-kpis')).toContainText('2.000,30')
+  await expect(page.locator('.fam-trilho')).toContainText('2.000,30')
   await page.locator('#fam-aba-painel').press('ArrowRight')
   await expect(page.locator('#fam-aba-itens')).toBeFocused()
   await expect(page.locator('.fam-tab tbody tr')).toHaveCount(3)
@@ -159,6 +159,94 @@ test('tela: painel, abas pelo teclado, filtro por produto e texto escapado', asy
   await page.getByRole('button', { name: 'P2', exact: true }).click()
   await expect(page.locator('.fam-tab tbody tr')).toHaveCount(1)
   expect(page.url()).toContain('prod=P2')
+})
+
+test('contas do painel: meses, ritmo, prazo final e mapa', async ({ page }) => {
+  await modulo(page)
+  const r = await page.evaluate(d => {
+    d.prazos[1].data = '2026-08-01'
+    const c = famCalcular(d, '2026-07-01'), prazo = famPrazoFinal(c), meses = famMeses(c, d)
+    const futuro = famCalcular({ ...d, prazos: [d.prazos[1]] }, '2026-07-01')
+    const parcial = { ...d, importacoes: [{ exercicio: 2026, fonte: 'x', periodo_fim: '2026-03-14' }] }, cp = famCalcular(parcial, '2026-07-01')
+    const m = famArranjo([{ a: 6 }, { a: 3 }, { a: 1 }, { a: 0 }], 400, 200)
+    return { prazo: prazo.titulo, meses, vencido: famRitmo(c, meses, prazo), ritmo: famRitmo(futuro, meses, famPrazoFinal(futuro)), parcial: famMeses(cp, parcial), semSicaf: famMeses(famCalcular({ ...d, importacoes: [] }), { ...d, importacoes: [] }),
+      areas: m.map(q => Math.round(q.w * q.h)), dentro: m.every(q => q.x >= 0 && q.y >= 0 && q.x + q.w <= 400.01 && q.y + q.h <= 200.01), falta: famFaltaSicaf({ importacoes: [] }, '2026-07-01') }
+  }, structuredClone(DADOS))
+  expect(r.prazo).toBe('Prazo vencido de teste')
+  expect(r.vencido).toBeNull()
+  expect(r.meses.map(m => m.valor)).toEqual([0, 0.1, 2000, 0, 0, 0])
+  expect(r.ritmo.media).toBeCloseTo(333.35, 2)
+  expect(r.ritmo.preciso).toBeCloseTo(12999.7 / (31 / 30.4375), 1)
+  expect(r.parcial.map(m => m.parcial)).toEqual([false, false, true])
+  expect(r.semSicaf).toEqual([])
+  expect(r.areas).toEqual([48000, 24000, 8000])
+  expect(r.dentro).toBe(true)
+  expect(r.falta).toContain('incompleto')
+})
+
+test('painel: abre na gestão, vai para a mesa pelo botão e abre o detalhe', async ({ page }) => {
+  await abrir(page)
+  await expect(page.locator('.fam-heroi h1')).toContainText('Prazo vencido há')
+  await expect(page.locator('.fam-prod')).toHaveCount(2)
+  await expect(page.locator('.fam-prod').nth(1)).toContainText('sem informação')
+  await page.getByRole('button', { name: 'Mesa de controle', exact: true }).click()
+  expect(page.url()).toContain('ver=mesa')
+  await expect(page.getByRole('button', { name: 'Visão da gestão' })).toBeFocused()
+  await expect(page.locator('.fam-fila')).toContainText('Contratação de teste')
+  await expect(page.locator('.fam-alertas')).toContainText('1 empenho sem item')
+  await page.locator('.fam-leg button', { hasText: 'Não iniciado' }).click()
+  await expect(page.locator('#fam-mapa button')).toHaveCount(1)
+  await page.locator('.fam-leg button', { hasText: 'Não iniciado' }).click()
+  // uma parada de Tab; as setas percorrem do maior para o menor
+  await expect(page.locator('#fam-mapa button[tabindex="0"]')).toHaveCount(1)
+  await page.locator('#fam-mapa button').first().focus()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  const gaveta = page.locator('#fam-gaveta')
+  await expect(gaveta).toContainText('Compra <b>de teste</b>')
+  await expect(gaveta).toContainText('1.300,00')
+  await page.keyboard.press('Escape')
+  await expect(gaveta).toBeHidden()
+  await page.reload()
+  await expect(page.locator('#fam-mapa')).toBeVisible()
+  await page.getByRole('button', { name: 'P2', exact: true }).click()
+  await expect(page.locator('#fam-mapa button')).toHaveCount(1)
+  await page.locator('#fam-mapa button').click()
+  await page.getByRole('button', { name: 'Editar processo' }).click()
+  await expect(page.locator('#fam-janela')).toBeVisible()
+  await expect(gaveta).toBeHidden()
+})
+
+test('painel: o aviso da gestão leva até "Pede atenção" na mesa', async ({ page }) => {
+  await abrir(page)
+  await page.getByRole('button', { name: /pedem atenção na mesa/ }).click()
+  await expect(page.locator('.fam-alertas')).toBeInViewport()
+  await page.waitForTimeout(400)
+  await expect(page.locator('.fam-alertas')).toBeInViewport()
+})
+
+test('painel: sem SICAF avisa e não mostra ritmo; quem só consulta não edita', async ({ page }) => {
+  await abrir(page, { dados: { ...DADOS, pode_editar: false, importacoes: [], pagamentos: [], prazos: [DADOS.prazos[1]] } })
+  await expect(page.locator('.fam-heroi')).toContainText('está incompleto')
+  await expect(page.locator('.fam-heroi h1')).toContainText('para o fim do prazo')
+  await expect(page.locator('.fam-meses, .fam-ritmo')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Importar/ })).toHaveCount(0)
+  await page.locator('.fam-prod').first().click()
+  await expect(page.locator('#fam-gaveta')).toContainText('Serviço de teste')
+  await expect(page.locator('#fam-gaveta .btn')).toHaveText(['Fechar'])
+})
+
+test('painel: a foto enviada aparece; a que falha deixa o cartão verde', async ({ page }) => {
+  const dados = structuredClone(DADOS)
+  dados.evidencias[0].fotos = [{ arquivo: 'a.png', url: 'https://x.supabase.co/storage/v1/object/public/fa-evidencias/ev-1/a.png' }]
+  await abrir(page, { dados })
+  await expect(page.locator('.fam-prod img')).toBeVisible()
+  await expect(page.locator('.fam-heroi-foto')).toBeVisible()
+  await page.route('**/mascote.png', r => r.abort())
+  await page.reload()
+  await expect(page.locator('.fam-prod')).toHaveCount(2)
+  await page.waitForTimeout(500)
+  await expect(page.locator('.fam-prod img')).toBeHidden()
 })
 
 test('gravação: classificar empenho, editar item e recusa da RLS', async ({ page }) => {
@@ -273,6 +361,10 @@ test('sem acesso', async ({ page }) => {
 test('celular: nenhuma aba rola de lado', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await abrir(page)
+  await page.getByRole('button', { name: 'Mesa de controle', exact: true }).click()
+  await expect(page.locator('#fam-mapa button')).toHaveCount(3)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'mesa').toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: 'Visão da gestão' }).click()
   for (const a of ['painel', 'itens', 'processos', 'pagamentos', 'prazos', 'relatorio']) {
     await page.locator(`#fam-aba-${a}`).click()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), a).toBeLessThanOrEqual(0)

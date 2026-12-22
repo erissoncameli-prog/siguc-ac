@@ -20,16 +20,18 @@
 <script src="../js/foto-otimizar.js"></script>
 <script src="../js/fundo-amazonia-relatorio.js"></script>
 <script src="../js/fundo-amazonia-relatorio-tela.js"></script>
+<script src="../js/fundo-amazonia-painel.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
 <script>
 // Fundo Amazônia — controle dos produtos da SEMA (contas em js/fundo-amazonia.js,
 // leitura do SICAF em js/fundo-amazonia-sicaf.js, aba Relatório em
-// js/fundo-amazonia-relatorio-tela.js, banco nas migrations 384 e 385).
-// Estado da tela no endereço: #aba=&prod=
+// js/fundo-amazonia-relatorio-tela.js, aba Painel em
+// js/fundo-amazonia-painel.js, banco nas migrations 384 e 385).
+// Estado da tela no endereço: #aba=&prod=&ver=mesa (painel: gestão ou mesa)
 const FA_ABAS = [['painel', 'Painel'], ['itens', 'Itens'], ['processos', 'Processos'], ['pagamentos', 'Pagamentos'], ['prazos', 'Prazos'], ['relatorio', 'Relatório']]
-const _fa = { d: null, c: null, aba: 'painel', prod: '' }
+const _fa = { d: null, c: null, aba: 'painel', prod: '', ver: '' }
 const faBRL = v => formatBRL(Number(v || 0))
 const faPct = v => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(v)}%`
 const faOpcoes = (pares, valor) => pares.map(([v, r]) => `<option value="${esc(v)}"${v === (valor ?? '') ? ' selected' : ''}>${esc(r)}</option>`).join('')
@@ -65,10 +67,12 @@ function faLerEndereco() {
   const p = new URLSearchParams(location.hash.slice(1))
   _fa.aba = FA_ABAS.some(a => a[0] === p.get('aba')) ? p.get('aba') : 'painel'
   _fa.prod = _fa.d.produtos.some(x => x.codigo === p.get('prod')) ? p.get('prod') : ''
+  _fa.ver = p.get('ver') === 'mesa' ? 'mesa' : ''
 }
 function faIr(aba, prod = _fa.prod) {
   const h = new URLSearchParams({ aba })
   if (prod) h.set('prod', prod)
+  if (_fa.ver) h.set('ver', _fa.ver)
   location.hash = h.toString()
 }
 // Setas entre as abas (padrão de teclado de tablist).
@@ -81,53 +85,34 @@ function faTeclaAba(ev) {
   faIr(nova)
 }
 
+function faAcoesHTML(emitir) {
+  return `<div class="fam-acoes">${emitir ? '<button type="button" class="btn btn-primary" onclick="faEmitir(this)">Emitir relatório técnico</button>' : ''}
+    ${_fa.d.pode_editar ? `<button type="button" class="btn ${emitir ? 'btn-secondary' : 'btn-primary'}" id="fam-btn-importar" onclick="document.getElementById('fam-arquivo').click()">Importar relatório do SICAF</button>` : ''}</div>`
+}
+
 function faRender() {
-  const { c, d } = _fa
-  const corpo = { painel: faPainelHTML, itens: faItensHTML, processos: faProcessosHTML, pagamentos: faPagamentosHTML, prazos: faPrazosHTML, relatorio: faRelatorioHTML }[_fa.aba]()
+  const { c, d } = _fa, painel = _fa.aba === 'painel', gestao = painel && !_fa.ver
+  const foco = document.activeElement?.dataset?.foco   // a tela é redesenhada: devolve o foco ao mesmo botão
+  const corpo = { painel: fapHTML, itens: faItensHTML, processos: faProcessosHTML, pagamentos: faPagamentosHTML, prazos: faPrazosHTML, relatorio: faRelatorioHTML }[_fa.aba]()
+  // Na visão da gestão o título e os botões ficam na abertura (fapGestaoHTML).
   document.getElementById('fam').innerHTML = `
-    <header class="fam-cab"><div><h1>Fundo Amazônia</h1>
-      <p>Rumo ao Desmatamento Ilegal Zero no Acre, Fase II. Produtos sob responsabilidade da SEMA.${c.corte ? ` Pagamentos até ${famDataBr(c.corte)}.` : ''}</p></div>
-      ${d.pode_editar ? `<button type="button" class="btn btn-primary" onclick="document.getElementById('fam-arquivo').click()">Importar relatório do SICAF</button>
-      <input type="file" id="fam-arquivo" accept="application/pdf,.pdf" hidden onchange="faImportar(this)">` : ''}</header>
-    <div class="mesa-abas" role="tablist" aria-label="Partes do controle" onkeydown="faTeclaAba(event)">${FA_ABAS.map(([id, r]) =>
+    <div class="fam-topo"><div class="mesa-abas" role="tablist" aria-label="Partes do controle" onkeydown="faTeclaAba(event)">${FA_ABAS.map(([id, r]) =>
       `<button type="button" class="mesa-aba" role="tab" id="fam-aba-${id}" aria-controls="fam-corpo" aria-selected="${id === _fa.aba}" tabindex="${id === _fa.aba ? 0 : -1}" onclick="faIr('${id}')">${r}</button>`).join('')}</div>
+      ${painel ? `<button type="button" class="btn btn-secondary" data-foco="ver" onclick="fapTrocar()">${bico(gestao ? 'layers' : 'bar-chart')} ${gestao ? 'Mesa de controle' : 'Visão da gestão'}</button>` : ''}</div>
+    ${gestao ? '' : `<header class="fam-cab"><div><h1>${painel ? 'Mesa de controle' : 'Fundo Amazônia'}</h1>
+      <p>Rumo ao Desmatamento Ilegal Zero no Acre, Fase II. Produtos sob responsabilidade da SEMA.${c.corte ? ` Pagamentos até ${famDataBr(c.corte)}.` : ''}</p></div>${faAcoesHTML(painel)}</header>`}
+    ${d.pode_editar ? '<input type="file" id="fam-arquivo" accept="application/pdf,.pdf" hidden onchange="faImportar(this)">' : ''}
     <div class="fam-corpo" id="fam-corpo" role="tabpanel" aria-labelledby="fam-aba-${_fa.aba}">${corpo}</div>`
+  fapPronto()
+  if (foco) document.querySelector(`#fam [data-foco="${foco}"]`)?.focus({ preventScroll: true })
 }
 
 function faFiltroHTML() {
   return `<div class="fam-filtros" role="group" aria-label="Filtrar por produto">${[['', 'Todos'], ..._fa.d.produtos.map(p => [p.codigo, p.codigo])].map(([v, r]) =>
-    `<button type="button" class="mesa-chip" aria-pressed="${_fa.prod === v}" onclick="faFiltrar('${v}')">${r}</button>`).join('')}</div>`
+    `<button type="button" class="mesa-chip" data-foco="prod-${v}" aria-pressed="${_fa.prod === v}" onclick="faFiltrar('${v}')">${r}</button>`).join('')}</div>`
 }
 function faFiltrar(prod) { _fa.prod = prod; faIr(_fa.aba, prod) }
 const faNoFiltro = item => !_fa.prod || (item && _fa.d.itens.find(i => i.codigo === item)?.produto === _fa.prod)
-
-// ── Painel ────────────────────────────────────────────────────────
-function faPainelHTML() {
-  const { c, d } = _fa, t = c.total
-  const kpi = (rot, val, sub, cls = 'neutro') => `<div class="kpi-card ${cls}"><div class="kpi-label">${rot}</div><div class="kpi-valor">${val}</div><div class="fam-sub">${sub}</div></div>`
-  const alertas = famAlertas(c, d)
-  const prox = c.prazos.filter(z => !z.concluido_em && z.tipo !== 'encaminhamento')[0]
-  const barra = v => `<span class="fam-barra" aria-hidden="true"><i style="width:${Math.min(100, Math.max(0, v))}%"></i></span>`
-  return `
-    <div class="fam-kpis">
-      ${kpi('Orçamento da SEMA', faBRL(t.orcado), `${d.produtos.length} produtos, ${d.itens.length} itens`)}
-      ${kpi('Pago', faBRL(t.pago), `${faPct(t.pct)} do orçamento`)}
-      ${kpi('A executar', faBRL(t.saldo), 'orçamento menos pago')}
-      ${prox ? kpi('Próximo prazo', prox.dias < 0 ? 'Vencido' : `${prox.dias} ${prox.dias === 1 ? 'dia' : 'dias'}`, `${esc(prox.titulo)}, ${famDataBr(prox.data)}`, prox.dias < 0 ? 'erro' : prox.dias <= FAM_DIAS_AVISO ? 'ouro' : 'neutro') : ''}
-    </div>
-    <section class="card fam-card"><h2>Pede atenção</h2>${alertas.length
-      ? `<ul class="fam-alertas">${alertas.map(a => `<li class="${a.grave ? 'grave' : ''}"><button type="button" onclick="faIr('${a.aba}', '')">${esc(a.texto)}<span>${esc(a.detalhe)}</span></button></li>`).join('')}</ul>`
-      : '<p>Nenhuma pendência agora.</p>'}</section>
-    <section class="card fam-card"><h2>Produtos</h2>
-      <div class="table-wrap"><table class="fam-tab"><thead><tr><th>Produto</th><th class="n">Orçamento</th><th class="n">Pago</th><th class="n">Saldo</th><th>Financeiro</th><th>Físico</th></tr></thead>
-      <tbody>${c.produtos.map(p => `<tr><th scope="row"><button type="button" class="fam-link" onclick="faIr('itens', '${p.codigo}')">${p.codigo} ${esc(p.nome)}</button><span class="fam-min">${esc(p.area || '')}</span></th>
-        <td class="n">${faBRL(p.valor)}</td><td class="n">${faBRL(p.pago)}</td><td class="n">${faBRL(p.saldo)}</td>
-        <td>${faPct(p.pct)}${barra(p.pct)}</td>
-        <td>${p.fisico_pct == null ? 'Sem informação' : `${faPct(Number(p.fisico_pct))}${barra(Number(p.fisico_pct))}<span class="fam-min">${esc(p.fisico_fonte)}, ${famDataBr(p.fisico_data)}</span>`}
-        ${d.pode_editar ? `<button type="button" class="fam-link" onclick="faEditarFisico('${p.codigo}')" aria-label="Atualizar físico do ${p.codigo}">Atualizar</button>` : ''}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><th>Total</th><td class="n">${faBRL(t.orcado)}</td><td class="n">${faBRL(t.pago)}</td><td class="n">${faBRL(t.saldo)}</td><td>${faPct(t.pct)}</td><td></td></tr></tfoot></table></div>
-      <p>O saldo de um produto não pode cobrir outro: os produtos são independentes no Manual Operacional do Projeto.${t.semItem ? ` Há ${faBRL(t.semItem)} pagos sem item, incluídos só no total.` : ''}</p></section>`
-}
 
 // ── Itens ─────────────────────────────────────────────────────────
 const FA_SELO = { nao_iniciado: 'badge-cinza', em_contratacao: 'badge-ouro', em_execucao: 'badge-blue', concluido: 'badge-verde', cancelado: 'badge-dark' }
@@ -203,7 +188,7 @@ async function faImportar(input) {
   const arq = input.files[0]
   input.value = ''
   if (!arq) return
-  const pronto = btnEspera(document.querySelector('.fam-cab .btn'))
+  const pronto = btnEspera(document.getElementById('fam-btn-importar'))
   try {
     const r = await famLerSicafPdf(arq)
     const tem = new Set(_fa.d.pagamentos.map(g => g.nota))
