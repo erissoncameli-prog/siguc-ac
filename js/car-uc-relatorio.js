@@ -240,7 +240,7 @@ function carucAtencoes(im, uc, enqCat) {
   if ((im.zonas || []).some(z => z.nivel === 'protecao' && z.ha >= CARUC_HA_MIN)) a.push('Atinge zona de proteção')
   const st = carucNorm(im.status + ' ' + im.situacao)
   if (/cancel|suspens/.test(st)) a.push('CAR cancelado ou suspenso')
-  if (im.novo && im.novo.classe !== 'baixa') a.push('Possível redeclaração de CAR cancelado')
+  if (carucRedeclClasse(im)) a.push('Possível redeclaração de CAR cancelado')
   if (im.prodes && im.prodes.pos_marco_ha >= CARUC_HA_MIN) a.push('Desmatamento PRODES após 22/07/2008')
   if (im.ambiental && im.ambiental.deter_alertas > 0) a.push('Alerta DETER')
   const embV = carucEmbargosVigentes(im)
@@ -292,6 +292,8 @@ function carucPrioridade(im, enqCat) {
   if (im.fracionamento) m.push('possível fracionamento')
   if (carucNorm(im.classe) === 'vermelho') m.push('classe Vermelho')
   if ((im.sobreposicoes || []).length) m.push('sobreposição com outro CAR')
+  const rc = carucRedeclClasse(im)
+  if (rc) m.push(`possível redeclaração de CAR cancelado (chance ${rc === 'alta' ? 'alta' : 'média'})`)
   if (embV.length) m.push(`embargo vigente ${embV.map(carucEmbargoRotulo).join('; ')}`)
   if (m.length) return { nivel: 'media', motivos: m }
   return { nivel: 'baixa', motivos: [] }
@@ -346,6 +348,8 @@ function carucEnriquecer(imoveis, uc, enqCat) {
 // Sobreposição entre CARs na área analisada (parte na UC/ZA). Varredura
 // ordenada pelo x mínimo: só compara quem se cruza no eixo x, e o
 // retângulo antes do polígono. Nada abaixo de CARUC_SOBREP_HA_MIN.
+function _carucCancelado(i) { return /cancel/.test(carucNorm(`${i.status || ''} ${i.situacao || ''}`)) }
+
 async function carucSobreposicoesEntreCars(imoveis, aoProgresso) {
   const itens = imoveis.filter(i => i._geom).map(i => ({ i, bb: turf.bbox(i._geom) }))
   itens.sort((a, b) => a.bb[0] - b.bb[0])
@@ -359,8 +363,8 @@ async function carucSobreposicoesEntreCars(imoveis, aoProgresso) {
       const ha = inter ? carucAreaHa(inter) : 0
       if (ha < CARUC_SOBREP_HA_MIN) continue
       const mesmo = A.i.titular_grupo != null && A.i.titular_grupo === B.i.titular_grupo
-      A.i.sobreposicoes.push({ cod: B.i.cod, ha, mesmo_titular: mesmo })
-      B.i.sobreposicoes.push({ cod: A.i.cod, ha, mesmo_titular: mesmo })
+      A.i.sobreposicoes.push({ cod: B.i.cod, ha, mesmo_titular: mesmo, cancelado: _carucCancelado(B.i) })
+      B.i.sobreposicoes.push({ cod: A.i.cod, ha, mesmo_titular: mesmo, cancelado: _carucCancelado(A.i) })
     }
     if (a % 50 === 0) { aoProgresso?.(a, itens.length); await new Promise(r => setTimeout(r, 0)) }
   }
@@ -374,6 +378,92 @@ async function carucSobreposicoesEntreCars(imoveis, aoProgresso) {
 const CARUC_NOVO_DIAS = 90
 const CARUC_NOVO_FILTRO = `Novo nos últimos ${CARUC_NOVO_DIAS} dias`
 const CARUC_NOVO_ROTULO = { alta: 'Chance alta de redeclaração', media: 'Chance média de redeclaração', baixa: 'Chance baixa de redeclaração' }
+
+// Possível redeclaração de CAR cancelado em TODO o estoque da UC (migration
+// 386, car_sicar_redeclaracoes): mesma regra do aviso diário, refeita todo
+// dia pelo banco, só nas UCs estaduais da foto do SICAR. O CAR novo (aviso
+// diário) também conta, enquanto o estoque não o alcança.
+const CARUC_REDECL_COM = 'Com indício de redeclaração'
+const CARUC_REDECL_ROTULO = { alta: 'Chance alta', media: 'Chance média' }
+const CARUC_REDECL_SEM = 'Sem indício'
+const CARUC_REDECL_NAO = 'Não analisado (UC fora da foto diária)'
+
+function carucRedeclClasse(i) {
+  if (i.redecl) return i.redecl.classe
+  if (i.novo && (i.novo.classe === 'alta' || i.novo.classe === 'media')) return i.novo.classe
+  return null
+}
+
+function _carucPct(x) { return Math.round(100 * Number(x || 0)) }
+
+// Frase direta para quem lê: qual CAR cancelado, quanto do desenho, o que bate.
+function carucRedeclFrase(r) {
+  if (!r) return ''
+  const cobre = Math.max(Number(r.cobre_novo || 0), Number(r.cobre_cancelado || 0))
+  let base
+  if (r.relacao === 'mesmo_desenho' || r.relacao === 'desenho_retificado') {
+    base = `Pode redeclarar o CAR ${r.cod_cancelado}, cancelado: ${_carucPct(r.coincidencia)}% do mesmo desenho`
+      + (r.relacao === 'desenho_retificado' ? ' (com ajustes)' : '')
+  } else if (Number(r.cobre_novo || 0) >= Number(r.cobre_cancelado || 0)) {
+    base = `${_carucPct(r.cobre_novo)}% da área fica dentro do CAR ${r.cod_cancelado}, cancelado`
+  } else {
+    base = `Cobre ${_carucPct(cobre)}% do CAR ${r.cod_cancelado}, cancelado`
+  }
+  const bate = []
+  bate.push(r.mesmo_tipo ? 'mesmo tipo' : 'tipo diferente')
+  bate.push(r.mesmo_municipio ? 'mesmo município' : 'município diferente')
+  if (r.titular === 'mesmo') bate.push('mesmo titular no cadastro local')
+  else if (r.titular === 'outro') bate.push('outro titular no cadastro local')
+  const a = carucData(r.inscrito_em), b = carucData(r.cancelado_inscrito_em)   // 'AAAA-MM-DD'
+  if (a && b && a >= b) {
+    const anos = (Date.parse(a) - Date.parse(b)) / (365.25 * 86400000)
+    bate.push(anos >= 1 ? `inscrito ${Math.floor(anos)} ano(s) depois do cancelado` : 'inscrito menos de 1 ano depois do cancelado')
+  }
+  return `${base}; ${bate.join(', ')}.`
+}
+
+// Desenho dos dois CARs, um por cima do outro (SVG pequeno, sem fundo): o
+// cancelado tracejado, o que segue valendo em linha cheia. Dado do WFS público.
+function carucRedeclMapaSVG(r, larg = 240, alt = 170) {
+  if (!r || !r.geom_imovel || !r.geom_cancelado) return ''
+  const aneis = g => g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []
+  const todos = [...aneis(r.geom_imovel), ...aneis(r.geom_cancelado)].flat(2)
+  if (!todos.length) return ''
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const [x, y] of todos) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+  const k = Math.cos(((y0 + y1) / 2) * Math.PI / 180)
+  const w = Math.max((x1 - x0) * k, 1e-9), h = Math.max(y1 - y0, 1e-9)
+  const m = 8, esc = Math.min((larg - 2 * m) / w, (alt - 2 * m) / h)
+  const ox = (larg - w * esc) / 2, oy = (alt - h * esc) / 2
+  const pt = ([x, y]) => `${(ox + (x - x0) * k * esc).toFixed(1)},${(oy + (y1 - y) * esc).toFixed(1)}`
+  const caminho = g => aneis(g).map(pol => pol.map(anel => 'M' + anel.map(pt).join('L') + 'Z').join('')).join('')
+  return `<svg class="caruc-redecl-svg" viewBox="0 0 ${larg} ${alt}" width="${larg}" height="${alt}" role="img"
+      aria-label="Desenho do CAR ${esc_(r.cod_imovel)} sobre o do CAR cancelado ${esc_(r.cod_cancelado)}">
+    <path d="${caminho(r.geom_cancelado)}" fill="#D55E00" fill-opacity="0.12" stroke="#D55E00" stroke-width="2" stroke-dasharray="5 3" fill-rule="evenodd"><title>CAR cancelado ${esc_(r.cod_cancelado)}</title></path>
+    <path d="${caminho(r.geom_imovel)}" fill="#0072B2" fill-opacity="0.12" stroke="#0072B2" stroke-width="1.6" fill-rule="evenodd"><title>CAR que segue valendo ${esc_(r.cod_imovel)}</title></path>
+  </svg>`
+}
+function esc_(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+
+// Estoque da UC: Map cod → análise. `monitorada` = a UC está na foto diária
+// (senão a tela diz "não analisado", nunca "sem indício"). Falha = sem marca.
+async function carucBuscarRedeclaracoes(ucId) {
+  try {
+    const [r, m] = await Promise.all([
+      db.from('vw_car_sicar_redeclaracoes_uc')
+        .select('cod_imovel,cod_cancelado,classe,relacao,titular,coincidencia,cobre_novo,cobre_cancelado,mesmo_tipo,mesmo_municipio,inscrito_em,cancelado_inscrito_em,cancelado_desde,cancelado_desde_min,motivos,geom_imovel,geom_cancelado,calculado_em')
+        .eq('uc_id', ucId),
+      db.from('car_sicar_imovel_uc').select('cod_imovel').eq('uc_id', ucId).limit(1),
+    ])
+    if (r.error) throw r.error
+    const mapa = new Map()
+    for (const a of r.data || []) mapa.set(a.cod_imovel, a)
+    return { mapa, monitorada: !m.error && (m.data || []).length > 0 }
+  } catch (e) {
+    console.warn('[caruc] análise de redeclaração indisponível:', e?.message || e)
+    return { mapa: new Map(), monitorada: false, falhou: true }
+  }
+}
 
 // Análises da foto diária para a UC (car_sicar_analises). Falha = relatório
 // sem a marca de CAR novo, nunca erro: a foto é complemento.
@@ -397,8 +487,14 @@ const CARUC_FILTROS = [
   { chave: 'prioridade', rotulo: 'Prioridade', ordem: ['Alta', 'Média', 'Baixa'], valores: i => [CARUC_PRIORIDADE_ROTULO[i.prioridade?.nivel] || 'Baixa'] },
   // CAR novo visto pela foto diária do SICAR (migrations 376/379). A análise
   // (desenho × CARs anteriores, chance de redeclaração) é do BANCO.
-  { chave: 'novo', rotulo: 'CAR novo (foto diária)', ordem: [CARUC_NOVO_FILTRO, 'Chance alta de redeclaração', 'Chance média de redeclaração', 'Chance baixa de redeclaração', 'Sem aviso de CAR novo'],
-    valores: i => i.novo ? [CARUC_NOVO_FILTRO, CARUC_NOVO_ROTULO[i.novo.classe]] : ['Sem aviso de CAR novo'] },
+  { chave: 'redecl', rotulo: 'Redeclaração de CAR cancelado', ordem: [CARUC_REDECL_COM, 'Chance alta', 'Chance média', CARUC_REDECL_SEM, CARUC_REDECL_NAO],
+    valores: i => {
+      const c = carucRedeclClasse(i)
+      if (c) return [CARUC_REDECL_COM, CARUC_REDECL_ROTULO[c]]
+      return [i.redecl_analisado ? CARUC_REDECL_SEM : CARUC_REDECL_NAO]
+    } },
+  { chave: 'novo', rotulo: 'CAR novo (foto diária)', ordem: [CARUC_NOVO_FILTRO, 'Sem aviso de CAR novo'],
+    valores: i => [i.novo ? CARUC_NOVO_FILTRO : 'Sem aviso de CAR novo'] },
   { chave: 'municipio', rotulo: 'Município', valores: i => [i.municipio || 'Não informado'] },
   { chave: 'situacao', rotulo: 'Situação', valores: i => [i.situacao || 'Não informado'] },
   { chave: 'status', rotulo: 'Status', valores: i => [i.status || 'Não informado'] },
@@ -426,7 +522,15 @@ const CARUC_FILTROS = [
     } },
   { chave: 'ano_inscricao', rotulo: 'Ano de inscrição', valores: i => [carucAnoInscricao(i)] },
   { chave: 'inscricao', rotulo: 'Inscrição no CAR', valores: i => [{ antes: 'Antes da criação da UC', depois: 'Depois da criação da UC' }[i.inscricao_vs_uc] || 'Sem data'] },
-  { chave: 'sobreposicao', rotulo: 'Sobreposição com outro CAR', valores: i => [(i.sobreposicoes || []).length ? 'Com sobreposição' : 'Sem sobreposição'] },
+  { chave: 'sobreposicao', rotulo: 'Sobreposição com outro CAR', ordem: ['Com sobreposição', 'Sobrepõe CAR cancelado', 'Sobrepõe CAR que segue valendo', 'Sem sobreposição'],
+    valores: i => {
+      const s = i.sobreposicoes || []
+      if (!s.length) return ['Sem sobreposição']
+      const v = ['Com sobreposição']
+      if (s.some(x => x.cancelado)) v.push('Sobrepõe CAR cancelado')
+      if (s.some(x => !x.cancelado)) v.push('Sobrepõe CAR que segue valendo')
+      return v
+    } },
   { chave: 'ambiental', rotulo: 'Dado ambiental', valores: i => {
       const t = []
       if (i.prodes && i.prodes.pos_marco_ha >= CARUC_HA_MIN) t.push('Desmatamento PRODES após 2008')
@@ -1294,10 +1398,13 @@ async function carucGerarRelatorio(uc, ucGeom, fontesZonas, opcoes, aoEtapa) {
     }
   }
 
-  const novos = await carucBuscarNovos(uc.id)
+  const [novos, redecl] = await Promise.all([carucBuscarNovos(uc.id), carucBuscarRedeclaracoes(uc.id)])
   for (const i of imoveis) {
     const a = novos.get(i.cod)
     if (a) i.novo = { classe: a.classe, relacao: a.relacao, titular: a.titular, motivos: a.motivos || [], visto_em: a.criado_em }
+    const r = redecl.mapa.get(i.cod)
+    if (r) i.redecl = r
+    i.redecl_analisado = redecl.monitorada
   }
   const enqCat = carucEnquadrarCategoria(uc)
   carucEnriquecer(imoveis, uc, enqCat)
@@ -1346,7 +1453,7 @@ function carucColunasExportacao(rel) {
     { rotulo: '% do imóvel na UC/ZA', valor: i => n(i.pct_analise), casas: 1 },
     { rotulo: 'Quanto está na UC', valor: i => i.faixa_uc || '' },
     { rotulo: 'Área declarada (ha)', valor: i => n(i.area_declarada_ha), casas: 2 },
-    { rotulo: 'Sobreposição com outros CARs', valor: i => (i.sobreposicoes || []).map(o => `${o.cod} (${Number(o.ha).toFixed(2).replace('.', ',')} ha${o.mesmo_titular ? ', mesmo titular' : ''})`).join('; ') },
+    { rotulo: 'Sobreposição com outros CARs', valor: i => (i.sobreposicoes || []).map(o => `${o.cod} (${Number(o.ha).toFixed(2).replace('.', ',')} ha${o.cancelado ? ', cancelado' : ''}${o.mesmo_titular ? ', mesmo titular' : ''})`).join('; ') },
     { rotulo: 'Zonas atingidas', valor: i => (i.zonas || []).map(z => `${z.nome} (${Number(z.ha).toFixed(2).replace('.', ',')} ha)`).join('; ') },
     { rotulo: 'Inscrição no CAR', valor: i => i.data_inscricao ? i.data_inscricao.split('-').reverse().join('/') : '' },
     { rotulo: 'ZEE Fase III (classe, ha e % da parte na UC/ZA)', valor: i => !i.zee ? 'não conferido' : i.zee.length ? zimTextoLongo(i.zee) : 'fora do ZEE' },
@@ -1363,6 +1470,12 @@ function carucColunasExportacao(rel) {
   }
   cols.push({ rotulo: 'Embargos vigentes', valor: i => carucEmbargosVigentes(i).length, casas: 0 })
   cols.push({ rotulo: 'Embargos (fonte, nº, data, situação, ha no imóvel)', valor: i => (i.embargos || []).map(e => `${carucEmbargoRotulo(e)} (${CARUC_EMBARGO_SITUACAO[e.situacao] || e.situacao}${e.data_desembargo ? ' em ' + e.data_desembargo.split('-').reverse().join('/') : ''})`).join('; ') })
+  cols.push({ rotulo: 'Possível redeclaração de CAR cancelado', valor: i => {
+    if (i.redecl) return `${CARUC_REDECL_ROTULO[i.redecl.classe]} — ${carucRedeclFrase(i.redecl)}`
+    if (i.novo && carucRedeclClasse(i)) return `${CARUC_REDECL_ROTULO[i.novo.classe]} — ${(i.novo.motivos || [])[0] || ''}`
+    return i.redecl_analisado ? '' : 'não analisado (UC fora da foto diária)'
+  } })
+  cols.push({ rotulo: 'CAR cancelado de desenho parecido', valor: i => i.redecl?.cod_cancelado || '' })
   cols.push({ rotulo: 'CAR novo (foto diária)', valor: i => i.novo ? `${CARUC_NOVO_ROTULO[i.novo.classe]} — ${(i.novo.motivos || []).join(' ')}` : '' })
   cols.push({ rotulo: 'Prioridade', valor: i => CARUC_PRIORIDADE_ROTULO[i.prioridade?.nivel] || '' })
   cols.push({ rotulo: 'Motivo da prioridade', valor: i => (i.prioridade?.motivos || []).join('; ') })
@@ -1401,5 +1514,6 @@ if (typeof module !== 'undefined') {
     carucGeomMapa, carucSituacaoAtual, carucDataAcre,
     carucAnoInscricao, carucSerieInscricoes, carucSerieSVG, CARUC_STATUS_ORDEM, CARUC_STATUS_COR,
     carucEmbargosDoImovel, carucEmbargosVigentes, carucEmbargoRotulo, CARUC_EMBARGO_FONTE, carucEmbargosFonteTexto,
+    carucRedeclClasse, carucRedeclFrase, carucRedeclMapaSVG,
   }
 }

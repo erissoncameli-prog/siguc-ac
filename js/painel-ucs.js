@@ -117,7 +117,7 @@ function pucsMontar(d, f) {
       focosVar: fo && foComp && !fo.parcial && !foComp.parcial ? _pucsVar(foComp.valor, fo.valor) : null,
       focosArea: fo && area ? fo.valor / area * 10000 : null,  // focos por 100 km²
       serieFocos: focos,
-      car: { vigentes: u.car_vigentes || 0, cancelados: u.car_cancelados || 0, novos30: u.car_novos_30d || 0, alta30: u.car_alta_30d || 0 },
+      car: { vigentes: u.car_vigentes || 0, cancelados: u.car_cancelados || 0, novos30: u.car_novos_30d || 0, alta30: u.car_alta_30d || 0, redecl: u.car_redecl || 0, redeclAlta: u.car_redecl_alta || 0 },
     }
   })
 }
@@ -149,6 +149,8 @@ function pucsTotais(linhas) {
     cancelados: linhas.reduce((x, l) => x + l.car.cancelados, 0),
     novos30: linhas.reduce((x, l) => x + l.car.novos30, 0),
     alta30: linhas.reduce((x, l) => x + l.car.alta30, 0),
+    redecl: linhas.reduce((x, l) => x + l.car.redecl, 0),
+    redeclAlta: linhas.reduce((x, l) => x + l.car.redeclAlta, 0),
   }
   t.desVar = _pucsVar(t.desComp, t.des)
   t.focosVar = focosFechado ? _pucsVar(t.focosComp, t.focos) : null

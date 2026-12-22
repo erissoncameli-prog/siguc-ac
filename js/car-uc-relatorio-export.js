@@ -251,10 +251,11 @@ function _carucPdfNota(i) {
   const partes = []
   if (i.prioridade?.motivos?.length) partes.push('Motivo: ' + i.prioridade.motivos.join('; '))
   if (i.atencoes?.length) partes.push('Atenção: ' + i.atencoes.join('; '))
+  if (i.redecl) partes.push(`Redeclaração (${(CARUC_REDECL_ROTULO[i.redecl.classe] || '').toLowerCase()}): ${carucRedeclFrase(i.redecl)}`)
   if (i.zee?.length) partes.push('ZEE III: ' + zimTexto(i.zee))
   if (i.embargos?.length) partes.push('Embargo: ' + i.embargos.slice(0, 4).map(e => `${carucEmbargoRotulo(e)} (${CARUC_EMBARGO_SITUACAO[e.situacao] || e.situacao})`).join('; ')
     + (i.embargos.length > 4 ? ` e mais ${i.embargos.length - 4}` : ''))
-  if (i.sobreposicoes?.length) partes.push('Sobrepõe: ' + i.sobreposicoes.slice(0, 4).map(s => `${s.cod} (${_carucN(s.ha)} ha${s.mesmo_titular ? ', mesmo titular' : ''})`).join('; ')
+  if (i.sobreposicoes?.length) partes.push('Sobrepõe: ' + i.sobreposicoes.slice(0, 4).map(s => `${s.cod} (${_carucN(s.ha)} ha${s.cancelado ? ', cancelado' : ''}${s.mesmo_titular ? ', mesmo titular' : ''})`).join('; ')
     + (i.sobreposicoes.length > 4 ? ` e mais ${i.sobreposicoes.length - 4}` : ''))
   return partes.join('   ·   ')
 }

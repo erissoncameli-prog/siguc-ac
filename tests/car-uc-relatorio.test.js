@@ -302,6 +302,8 @@ async function abrir(page, destino) {
           if (tabela === 'unidades_conservacao') data = [uc];
           if (tabela === 'camadas_mapa') data = camadas;
           if (tabela === 'car_sicar_analises') data = window.__ANALISES || [];
+          if (tabela === 'vw_car_sicar_redeclaracoes_uc') data = window.__REDECL || [];
+          if (tabela === 'car_sicar_imovel_uc') data = window.__REDECL ? [{ cod_imovel: 'qualquer' }] : [];
           return Promise.resolve({ data, error: null }).then(r);
         },
       };
@@ -816,6 +818,67 @@ test('link do aviso abre a UC já gerada e filtrada nos CARs novos', async ({ pa
   await expect(page.locator(LINHAS)).toHaveCount(1);
   await expect(linhaCar(page, 'AC-B')).toBeVisible();
   await expect(page.locator('#caruc-chips')).toContainText('Novo nos últimos 90 dias');
+});
+
+// Possível redeclaração no ESTOQUE (migration 386): análise pronta do banco
+// (vw_car_sicar_redeclaracoes_uc); o 1º cartão leva à lista e a linha diz qual cancelado.
+const QUAD = (x, y, d) => ({ type: 'Polygon', coordinates: [[[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]]] });
+const REDECL_B = [{ cod_imovel: 'AC-B', cod_cancelado: 'AC-VELHO', classe: 'alta', relacao: 'mesmo_desenho', titular: 'desconhecido',
+  coincidencia: 0.97, cobre_novo: 0.99, cobre_cancelado: 0.98, mesmo_tipo: true, mesmo_municipio: true,
+  inscrito_em: '2021-05-10T00:00:00Z', cancelado_inscrito_em: '2016-03-01T00:00:00Z', motivos: ['Mesmo desenho do CAR AC-VELHO, cancelado (97% de coincidência).'],
+  geom_imovel: QUAD(-68.5, -10.0, 0.01), geom_cancelado: QUAD(-68.5002, -10.0002, 0.0101) }];
+
+test('redeclaração no estoque: frase direta, mesmo regra nos dois caminhos', () => {
+  const f = caruc.carucRedeclFrase(REDECL_B[0]);
+  expect(f).toBe('Pode redeclarar o CAR AC-VELHO, cancelado: 97% do mesmo desenho; mesmo tipo, mesmo município, inscrito 5 ano(s) depois do cancelado.');
+  expect(caruc.carucRedeclFrase({ ...REDECL_B[0], relacao: 'parte_de_outro', coincidencia: 0.3, cobre_novo: 0.8, cobre_cancelado: 0.3, mesmo_municipio: false, titular: 'outro' }))
+    .toMatch(/^80% da área fica dentro do CAR AC-VELHO, cancelado; mesmo tipo, município diferente, outro titular no cadastro local/);
+  expect(caruc.carucRedeclClasse({ redecl: { classe: 'media' } })).toBe('media');
+  expect(caruc.carucRedeclClasse({ novo: { classe: 'alta' } })).toBe('alta');
+  expect(caruc.carucRedeclClasse({ novo: { classe: 'baixa' } })).toBe(null);
+  const svg = caruc.carucRedeclMapaSVG(REDECL_B[0]);
+  expect((svg.match(/<path /g) || []).length).toBe(2);
+  expect(svg).toContain('stroke-dasharray');
+});
+
+test('redeclaração no estoque: cartão no topo filtra, a linha mostra o cancelado e os dois desenhos', async ({ page }) => {
+  await page.addInitScript(r => { window.__REDECL = r }, REDECL_B);
+  await abrir(page);
+  await gerar(page);
+  const card = page.locator('.kpi-card', { hasText: 'Possível redeclaração de CAR cancelado' });
+  await expect(card).toContainText('1');
+  await expect(card).toContainText('1 com chance alta');
+  const b = linhaCar(page, 'AC-B');
+  await expect(b).toContainText('Possível redeclaração · Chance alta');
+  await expect(b).toContainText('Pode redeclarar o CAR AC-VELHO, cancelado: 97% do mesmo desenho');
+  await expect(b).toContainText('Possível redeclaração de CAR cancelado');   // ponto de atenção
+  await b.locator('summary', { hasText: 'Ver os dois desenhos' }).click();
+  await expect(b.locator('svg.caruc-redecl-svg path')).toHaveCount(2);
+  await expect(linhaCar(page, 'AC-A')).not.toContainText('Possível redeclaração');
+  await card.click();
+  await expect(page.locator(LINHAS)).toHaveCount(1);
+  await expect(page.locator('#caruc-chips')).toContainText('Com indício de redeclaração');
+  const csv = await page.evaluate(() => carucCsv(_carucRel));
+  expect(csv).toContain('CAR cancelado de desenho parecido');
+  expect(csv).toContain('AC-VELHO');
+});
+
+test('redeclaração: UC fora da foto diária diz "não analisado", nunca "sem indício"', async ({ page }) => {
+  await abrir(page);
+  await gerar(page);
+  const card = page.locator('.kpi-card', { hasText: 'Possível redeclaração de CAR cancelado' });
+  await expect(card).toContainText('—');
+  await expect(card).toContainText('só nas UCs estaduais');
+  const v = await page.evaluate(() => CARUC_FILTROS.find(f => f.chave === 'redecl').valores(_carucRel.imoveis[0]));
+  expect(v).toEqual(['Não analisado (UC fora da foto diária)']);
+});
+
+test('link do Painel das UCs (?redecl=1) abre a lista de possíveis redeclarações', async ({ page }) => {
+  await page.addInitScript(r => { window.__REDECL = r }, REDECL_B);
+  await abrir(page, '?uc=uc-teste&redecl=1#car');
+  await page.locator(LINHAS).first().waitFor({ timeout: 20_000 });
+  await expect(page.locator(LINHAS)).toHaveCount(1);
+  await expect(linhaCar(page, 'AC-B')).toBeVisible();
 });
 
 test('Inscrito entre: período fechado, aberto, sem data e atalhos', () => {

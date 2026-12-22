@@ -49,6 +49,14 @@
 .caruc-novo strong { color:var(--cinza-700); }
 .caruc-novo.alta strong { color:var(--erro); }
 .caruc-novo.media strong { color:var(--aviso); }
+/* Possível redeclaração (386): os dois desenhos num quadro claro nos dois temas (cores de dado fixas) */
+.caruc-redecl-det { margin:2px 0 6px; font-size:11px; }
+.caruc-redecl-det summary { cursor:pointer; color:var(--pri-600, var(--verde-medio)); font-weight:600; min-height:24px; display:inline-flex; align-items:center; }
+.caruc-redecl-svg { display:block; margin:6px 0 4px; background:#fff; border:1px solid var(--cinza-200); border-radius:6px; max-width:100%; height:auto; }
+.caruc-redecl-leg { display:flex; gap:6px; align-items:center; flex-wrap:wrap; color:var(--cinza-500); font-size:10.5px; }
+.caruc-redecl-l { display:inline-block; width:16px; height:0; border-top:2px solid; }
+.caruc-redecl-l.can { border-color:#D55E00; border-top-style:dashed; }
+.caruc-redecl-l.val { border-color:#0072B2; margin-left:8px; }
 #caruc-tabela td:nth-child(2) { min-width:170px; }
 .caruc-filtros { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
 .caruc-filtros input[type=search] { flex:1; min-width:200px; }

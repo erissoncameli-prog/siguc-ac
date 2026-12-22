@@ -194,11 +194,11 @@ async function puPdfPainel(d, f, cab, protocolo) {
   _agpdfGarantirEspaco(ctx, 10 + 10 + ord.length * 7.2 + 7)
   _agpdfTitulo(ctx, 'CAR por UC')
   _pupdfTabelaJunta(ctx, {
-    head: [['Unidade de Conservação', 'Vigentes', 'Cancelados', 'Inscritos no período', 'Novos (30 dias)', 'Chance alta (30 dias)']],
-    body: ord.map(l => [l.nome, pucsNum(l.car.vigentes), pucsNum(l.car.cancelados), pucsNum(car.porUc.get(l.id) || 0), pucsNum(l.car.novos30), pucsNum(l.car.alta30)]),
-    foot: [['Total', pucsNum(t.vigentes), pucsNum(t.cancelados), pucsNum(car.total), pucsNum(t.novos30), pucsNum(t.alta30)]],
+    head: [['Unidade de Conservação', 'Vigentes', 'Cancelados', 'Inscritos no período', 'Novos (30 dias)', 'Chance alta (30 dias)', 'Possível redeclaração']],
+    body: ord.map(l => [l.nome, pucsNum(l.car.vigentes), pucsNum(l.car.cancelados), pucsNum(car.porUc.get(l.id) || 0), pucsNum(l.car.novos30), pucsNum(l.car.alta30), pucsNum(l.car.redecl)]),
+    foot: [['Total', pucsNum(t.vigentes), pucsNum(t.cancelados), pucsNum(car.total), pucsNum(t.novos30), pucsNum(t.alta30), pucsNum(t.redecl)]],
     footStyles: { fillColor: AGPDF_COR.claro, textColor: AGPDF_COR.texto, fontStyle: 'bold' },
-    columnStyles: { 0: { cellWidth: 70 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } },
+    columnStyles: { 0: { cellWidth: 62 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' } },
   })
   _pupdfSecaoTexto(ctx, 'Fontes e método', _pupdfFontes(d, f))
 

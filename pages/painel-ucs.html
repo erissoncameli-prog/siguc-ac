@@ -167,6 +167,7 @@ function puPainelHTML(linhas) {
     const link = `relatorios.html?uc=${encodeURIComponent(l.id)}${f.de ? `&inscrito_de=${f.de}` : ''}${f.ate ? `&inscrito_ate=${f.ate}` : ''}#car`
     return `<tr><th scope="row" class="l">${esc(l.nome)}</th><td class="n">${pucsNum(l.car.vigentes)}</td><td class="n pucs-sec">${pucsNum(l.car.cancelados)}</td>
       <td class="n"><strong>${pucsNum(nP)}</strong></td><td class="n">${pucsNum(l.car.novos30)}</td><td class="n ${l.car.alta30 ? 'pucs-subindo pucs-forte' : ''}">${pucsNum(l.car.alta30)}</td>
+      <td class="n">${l.car.redecl ? `<a class="${l.car.redeclAlta ? 'pucs-subindo pucs-forte' : ''}" href="relatorios.html?uc=${encodeURIComponent(l.id)}&redecl=1#car" title="${pucsNum(l.car.redeclAlta)} com chance alta — abrir a lista no CAR na UC">${pucsNum(l.car.redecl)}</a>` : '0'}</td>
       <td class="l"><a href="${link}">Abrir no CAR na UC</a></td></tr>`
   }).join('')
 
@@ -236,12 +237,12 @@ function puPainelHTML(linhas) {
 
   <section class="card pucs-card">
     <div class="pucs-card-cab"><h2>CAR por UC</h2>
-      <p>Vigentes = ativos e pendentes. "Novos" e "chance alta de redeclaração" vêm da foto diária do SICAR (últimos 30 dias). O link abre o relatório CAR na UC já no período escolhido.</p></div>
+      <p>Vigentes = ativos e pendentes. "Novos" e "chance alta de redeclaração" vêm da foto diária do SICAR (últimos 30 dias). "Possível redeclaração" = CARs que seguem valendo e repetem, no todo ou em boa parte, o desenho de um CAR cancelado (todo o estoque; o número abre a lista). O link abre o relatório CAR na UC já no período escolhido.</p></div>
     <div class="table-wrap"><table class="pucs-tab" id="pucs-car">
       <thead><tr><th scope="col" class="l">Unidade de Conservação</th><th scope="col" class="n">Vigentes</th><th scope="col" class="n">Cancelados</th>
-        <th scope="col" class="n">Inscritos no período</th><th scope="col" class="n">Novos (30 dias)</th><th scope="col" class="n">Chance alta (30 dias)</th><th scope="col" class="l"><span class="pucs-sr">Abrir</span></th></tr></thead>
+        <th scope="col" class="n">Inscritos no período</th><th scope="col" class="n">Novos (30 dias)</th><th scope="col" class="n">Chance alta (30 dias)</th><th scope="col" class="n">Possível redeclaração</th><th scope="col" class="l"><span class="pucs-sr">Abrir</span></th></tr></thead>
       <tbody>${carLinhas}</tbody>
-      <tfoot><tr><th scope="row" class="l">Total</th><td class="n">${pucsNum(t.vigentes)}</td><td class="n">${pucsNum(t.cancelados)}</td><td class="n">${pucsNum(car.total)}</td><td class="n">${pucsNum(t.novos30)}</td><td class="n">${pucsNum(t.alta30)}</td><td></td></tr></tfoot>
+      <tfoot><tr><th scope="row" class="l">Total</th><td class="n">${pucsNum(t.vigentes)}</td><td class="n">${pucsNum(t.cancelados)}</td><td class="n">${pucsNum(car.total)}</td><td class="n">${pucsNum(t.novos30)}</td><td class="n">${pucsNum(t.alta30)}</td><td class="n">${pucsNum(t.redecl)}</td><td></td></tr></tfoot>
     </table></div>
   </section>
   <p class="pucs-nota">Um CAR que toca duas UCs aparece nas duas. Ano PRODES sem polígono na UC conta como zero; ano ainda não publicado pelo INPE não entra. A tendência usa a mesma conta do Painel de Fogo e Desmatamento.</p>`

@@ -145,7 +145,12 @@ test('tela: período do CAR muda tabela e frase, e o link leva o período ao CAR
   await expect(page.locator('#pucs-car-frase')).toContainText('ago/2026 (100)')
   const sf = page.locator('#pucs-car tbody tr', { hasText: 'APA Igarapé São Francisco' })
   await expect(sf).toContainText('132')
-  await expect(sf.locator('a')).toHaveAttribute('href', `relatorios.html?uc=${ID['UC-012']}&inscrito_de=2026-07-01&inscrito_ate=2026-12-21#car`)
+  await expect(sf.locator('a', { hasText: 'Abrir no CAR na UC' })).toHaveAttribute('href', `relatorios.html?uc=${ID['UC-012']}&inscrito_de=2026-07-01&inscrito_ate=2026-12-21#car`)
+  // Possível redeclaração (estoque, migration 386): o número abre a lista no CAR na UC
+  await expect(page.locator('#pucs-car thead')).toContainText('Possível redeclaração')
+  const red = sf.locator('a', { hasText: /^37$/ })
+  await expect(red).toHaveAttribute('href', `relatorios.html?uc=${ID['UC-012']}&redecl=1#car`)
+  await expect(page.locator('#pucs-car tfoot')).toContainText('143')
   await page.fill('#pucs-de', '2026-10-01')
   await page.dispatchEvent('#pucs-de', 'change')
   await expect(page.locator('#pucs-car-frase')).toContainText('71 inscrição(ões)')

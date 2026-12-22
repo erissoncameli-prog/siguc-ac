@@ -335,9 +335,11 @@ async function carucAbrirDoEndereco() {
   await carucGerar()
   if (!_carucRel) return
   if (p.get('novos') === '1') _carucFiltro.novo = CARUC_NOVO_FILTRO
+  // ?redecl=1 (Painel das UCs): só os CARs com indício de redeclaração
+  if (p.get('redecl') === '1') _carucFiltro.redecl = CARUC_REDECL_COM
   // ?inscrito_de=AAAA-MM-DD&inscrito_ate=AAAA-MM-DD (um dos dois basta)
   const per = carucPeriodoValor(p.get('inscrito_de'), p.get('inscrito_ate'))
-  if (per) _carucPeriodoAplicar(per); else if (p.get('novos') === '1') carucAtualizar()
+  if (per) _carucPeriodoAplicar(per); else if (p.get('novos') === '1' || p.get('redecl') === '1') carucAtualizar()
 }
 
 function _carucProgresso(texto, feito, total) {
@@ -707,6 +709,14 @@ function _carucConteudoHTML(rel) {
     kpi('Titulares com mais de um CAR', formatNum(r.titulares_multi, 0), `${formatNum(r.imoveis_titular_multi, 0)} imóveis`, 'azul', ['titular', 'Mais de um CAR nesta UC', r.imoveis_titular_multi]),
     kpi('CARs sobrepostos entre si', formatNum(r.com_sobreposicao, 0), 'imóveis com conflito de área ≥ 0,1 ha', r.com_sobreposicao ? 'roxo' : '', ['sobreposicao', 'Com sobreposição', r.com_sobreposicao]),
   ]
+  // Possível redeclaração de CAR cancelado (migration 386): o 1º cartão, porque
+  // é a pergunta que mais se faz desta tela. Só existe nas UCs da foto diária.
+  const analisada = rel.imoveis.some(i => i.redecl_analisado)
+  const redN = rel.imoveis.filter(i => carucRedeclClasse(i)).length
+  const redA = rel.imoveis.filter(i => carucRedeclClasse(i) === 'alta').length
+  kpis.unshift(analisada
+    ? kpi('Possível redeclaração de CAR cancelado', formatNum(redN, 0), redN ? `${formatNum(redA, 0)} com chance alta · clique para ver a lista` : 'nenhum CAR que segue valendo repete o desenho de um cancelado', redN ? 'erro' : 'neutro', redN ? ['redecl', CARUC_REDECL_COM, redN] : null)
+    : kpi('Possível redeclaração de CAR cancelado', '—', 'análise só nas UCs estaduais da foto diária do SICAR', 'neutro'))
   if (o.focos) kpis.push(kpi(`Focos ${o.focosDe}–${o.focosAte}`, formatNum(r.focos_total, 0), 'na parte do imóvel na UC/ZA', 'erro', ['ambiental', 'Focos no período', comAmb(i => i.ambiental && i.ambiental.focos_periodo > 0)]))
   if (o.deter) kpis.push(kpi('Alertas DETER', formatNum(r.deter_alertas, 0), `${formatNum(r.deter_ha, 1)} ha · desde jun/2026`, 'roxo', ['ambiental', 'Alerta DETER', comAmb(i => i.ambiental && i.ambiental.deter_alertas > 0)]))
   if (o.prodes) kpis.push(kpi('PRODES após 2008', formatNum(r.prodes_pos_marco_ha, 0) + ' ha', `até 2007: ${formatNum(r.prodes_ate2007_ha, 0)} ha`, 'azul', ['ambiental', 'Desmatamento PRODES após 2008', comAmb(i => i.prodes && i.prodes.pos_marco_ha >= 0.01)]))
@@ -854,13 +864,18 @@ function _carucLinhaHTML(i, o, pino) {
   const zonas = (i.zonas || []).map(z => `<span class="caruc-zona ${z.nivel}" title="${esc(formatNum(z.ha, 2))} ha">${esc(z.nome)}</span>`).join('')
   // Um parágrafo só, separado por " · ": um por linha deixava a linha da tabela alta demais.
   const aten = (i.atencoes || []).length ? `<span class="caruc-atencao">${i.atencoes.map(esc).join(' · ')}</span>` : ''
-  const sob = (i.sobreposicoes || []).slice(0, 3).map(s => `${esc(s.cod)} (${formatNum(s.ha, 1)} ha${s.mesmo_titular ? ', mesmo titular' : ''})`).join('<br>')
+  const sob = (i.sobreposicoes || []).slice(0, 3).map(s => `${esc(s.cod)} (${formatNum(s.ha, 1)} ha${s.cancelado ? ', cancelado' : ''}${s.mesmo_titular ? ', mesmo titular' : ''})`).join('<br>')
     + ((i.sobreposicoes || []).length > 3 ? `<br>+ ${i.sobreposicoes.length - 3}` : '')
   const tit = i.titular_grupo != null && (i.titular_cars_relatorio > 1 || i.titular_cars_estado > 1)
     ? `<span class="caruc-tit">Titular nº ${i.titular_grupo} · ${formatNum(i.titular_cars_relatorio, 0)} CAR(s) nesta UC · ${formatNum(i.titular_cars_estado, 0)} no Acre</span>` : ''
   const prio = i.prioridade || { nivel: 'baixa', motivos: [] }
   // CAR novo visto pela foto diária (análise do banco, migration 379): texto, sem caixa colorida.
   const novo = i.novo ? `<span class="caruc-nota caruc-novo ${esc(i.novo.classe)}" style="display:block"><strong>CAR novo · ${esc(CARUC_NOVO_ROTULO[i.novo.classe] || '')}</strong> (visto em ${esc(formatData(i.novo.visto_em))}). ${esc((i.novo.motivos || []).join(' '))}</span>` : ''
+  // Estoque (migration 386): a frase direta e os dois desenhos, um por cima do outro.
+  const red = i.redecl ? `<span class="caruc-nota caruc-novo caruc-redecl ${esc(i.redecl.classe)}" style="display:block"><strong>Possível redeclaração · ${esc(CARUC_REDECL_ROTULO[i.redecl.classe] || '')}</strong>. ${esc(carucRedeclFrase(i.redecl))}</span>
+    <details class="caruc-redecl-det"><summary>Ver os dois desenhos</summary>${carucRedeclMapaSVG(i.redecl)}
+      <span class="caruc-redecl-leg"><span class="caruc-redecl-l can"></span>Cancelado ${esc(i.redecl.cod_cancelado)} <span class="caruc-redecl-l val"></span>Este CAR</span>
+      ${(i.redecl.motivos || []).length ? `<span class="caruc-nota" style="display:block">${esc(i.redecl.motivos.join(' '))}</span>` : ''}</details>` : ''
   const emb = (i.embargos || []).slice(0, 3).map(e => `<span class="caruc-nota" style="display:block;color:${e.situacao === 'vigente' ? 'var(--erro)' : 'inherit'}">Embargo ${esc(carucEmbargoRotulo(e))} — ${esc(CARUC_EMBARGO_SITUACAO[e.situacao] || e.situacao)}</span>`).join('')
     + ((i.embargos || []).length > 3 ? `<span class="caruc-nota" style="display:block">+ ${i.embargos.length - 3} embargo(s) — lista completa no Excel</span>` : '')
   const amb = (o.focos ? `<td class="num">${i.ambiental ? formatNum(i.ambiental.focos_periodo, 0) : '—'}</td>` : '')
@@ -868,7 +883,7 @@ function _carucLinhaHTML(i, o, pino) {
     + (o.prodes ? `<td class="num">${i.prodes ? formatNum(i.prodes.pos_marco_ha, 2) : '—'}</td>` : '')
   return `<tr class="caruc-imovel-tr">
     <td><span class="caruc-prio ${prio.nivel}">${esc(CARUC_PRIORIDADE_ROTULO[prio.nivel])}</span>${prio.motivos.length ? `<span class="caruc-nota" style="display:block;max-width:180px">${esc(prio.motivos.join('; '))}</span>` : ''}</td>
-    <td>${pino ? `<span class="caruc-pino" title="Nº no mapa do titular">${pino}</span>` : ''}<span class="caruc-cod"${pino ? ' style="display:inline"' : ''}>${esc(i.cod)}</span>${i.local === 'za' ? '<br><span class="caruc-nota">só na zona de amortecimento</span>' : ''}${aten}${novo}${emb}${sob ? `<span class="caruc-nota" style="display:block">Sobrepõe: ${sob}</span>` : ''}${typeof carucDossieBotaoHTML === 'function' ? carucDossieBotaoHTML(i) : ''}</td>
+    <td>${pino ? `<span class="caruc-pino" title="Nº no mapa do titular">${pino}</span>` : ''}<span class="caruc-cod"${pino ? ' style="display:inline"' : ''}>${esc(i.cod)}</span>${i.local === 'za' ? '<br><span class="caruc-nota">só na zona de amortecimento</span>' : ''}${aten}${red}${novo}${emb}${sob ? `<span class="caruc-nota" style="display:block">Sobrepõe: ${sob}</span>` : ''}${typeof carucDossieBotaoHTML === 'function' ? carucDossieBotaoHTML(i) : ''}</td>
     <td>${esc(i.nome_imovel || '—')}<br><span class="caruc-nota">${esc(i.titular || 'sem dados na planilha local')}${i.documento ? ' · ' + esc(i.documento) : ''}</span>${tit}${i.homonimo ? '<span class="caruc-tit">mesmo nome de outro titular — verificar</span>' : ''}</td>
     <td>${esc(i.municipio || '—')}</td>
     <td>${esc(i.situacao || '—')}${_carucCanceladoHTML(i)}${i.classe ? `<br><span class="caruc-nota">${esc(i.classe)}</span>` : ''}</td>

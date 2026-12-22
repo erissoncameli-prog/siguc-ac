@@ -729,6 +729,19 @@ Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/pl
   filtro "CAR novo (foto diária)" no CAR na UC (`carucBuscarNovos`, link `relatorios.html?uc=<id>&novos=1#car`).
   ⚠️ `text[] || 'literal'` lê o literal como ARRAY ("malformed array literal") — usar `array_append` (379b).
   Guarda: `supabase/tests/car/20_analise_aviso.sql` e 2 testes em `tests/car-uc-relatorio.test.js` (contrafactual conferido).
+- **Possível redeclaração em TODO o estoque (migration 386, 22/12/2026)**: o aviso diário só olhava CAR novo, e a foto de
+  base é de 20/12 — os CARs que já existiam sobre o desenho de um cancelado nunca apareciam (relato do dono: "confuso onde
+  encontrar os CARs redeclarados"). `car_sicar_redeclaracoes` = uma linha por CAR que segue valendo nas UCs da foto e que a
+  MESMA `car_sicar_comparar` classifica com chance média ou alta (139 em 22/12: 49 alta, 90 média); refeita todo dia por
+  `car_sicar_redeclaracao_atualizar()` dentro de `car_sicar_pos_processar` (~3,5 s; sai com `ativo = false`, nada se apaga),
+  com o desenho simplificado dos dois CARs (WFS público, sem titular). Leitura por `vw_car_sicar_redeclaracoes_uc`
+  (`pode_ver('monitoramento')`). Na tela do CAR na UC: 1º cartão "Possível redeclaração de CAR cancelado" (clique filtra),
+  filtro `redecl` (Com indício / Chance alta / Chance média / Sem indício / **Não analisado** — UC fora da foto diária nunca
+  vira "sem indício"), frase direta na linha (`carucRedeclFrase`) e "Ver os dois desenhos" (`carucRedeclMapaSVG`, cancelado
+  tracejado laranja × este CAR azul, quadro claro nos dois temas). O filtro `novo` ficou só "Novo nos últimos 90 dias".
+  Sobreposição entre CARs agora diz se o outro está cancelado (filtro "Sobrepõe CAR cancelado"). Painel das UCs: coluna
+  "Possível redeclaração", o número abre `relatorios.html?uc=<id>&redecl=1#car`. Guardas: 4 testes em
+  `tests/car-uc-relatorio.test.js` (contrafactual conferido) e o de CAR em `tests/painel-ucs.test.js`.
 - **`data/uc_detalhes.json` é público**: nunca e-mail pessoal nem celular nele (só `.gov.br` e telefone fixo); contato do
   gestor estadual = `gestor_id` → `usuarios`, atrás do login.
 
