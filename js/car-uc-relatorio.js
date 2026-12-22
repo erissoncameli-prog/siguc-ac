@@ -422,8 +422,9 @@ function carucRedeclFrase(r) {
   return `${base}; ${bate.join(', ')}.`
 }
 
-// Desenho dos dois CARs, um por cima do outro (SVG pequeno, sem fundo): o
-// cancelado tracejado, o que segue valendo em linha cheia. Dado do WFS público.
+// Desenho dos dois CARs, um por cima do outro (SVG pequeno, sem fundo): o que
+// segue valendo em linha cheia e, POR CIMA, o cancelado tracejado — com o mesmo
+// desenho, o tracejado laranja aparece sobre a linha azul. Dado do WFS público.
 function carucRedeclMapaSVG(r, larg = 240, alt = 170) {
   if (!r || !r.geom_imovel || !r.geom_cancelado) return ''
   const aneis = g => g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []
@@ -439,8 +440,8 @@ function carucRedeclMapaSVG(r, larg = 240, alt = 170) {
   const caminho = g => aneis(g).map(pol => pol.map(anel => 'M' + anel.map(pt).join('L') + 'Z').join('')).join('')
   return `<svg class="caruc-redecl-svg" viewBox="0 0 ${larg} ${alt}" width="${larg}" height="${alt}" role="img"
       aria-label="Desenho do CAR ${esc_(r.cod_imovel)} sobre o do CAR cancelado ${esc_(r.cod_cancelado)}">
-    <path d="${caminho(r.geom_cancelado)}" fill="#D55E00" fill-opacity="0.12" stroke="#D55E00" stroke-width="2" stroke-dasharray="5 3" fill-rule="evenodd"><title>CAR cancelado ${esc_(r.cod_cancelado)}</title></path>
-    <path d="${caminho(r.geom_imovel)}" fill="#0072B2" fill-opacity="0.12" stroke="#0072B2" stroke-width="1.6" fill-rule="evenodd"><title>CAR que segue valendo ${esc_(r.cod_imovel)}</title></path>
+    <path d="${caminho(r.geom_imovel)}" fill="#0072B2" fill-opacity="0.14" stroke="#0072B2" stroke-width="2.4" fill-rule="evenodd"><title>CAR que segue valendo ${esc_(r.cod_imovel)}</title></path>
+    <path d="${caminho(r.geom_cancelado)}" fill="none" stroke="#D55E00" stroke-width="1.8" stroke-dasharray="5 3" fill-rule="evenodd"><title>CAR cancelado ${esc_(r.cod_cancelado)}</title></path>
   </svg>`
 }
 function esc_(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
