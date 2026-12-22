@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
+<title>SIGUC-AC · Fundo Amazônia</title>
+<link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/fundo-amazonia.css">
+<script src="../js/tema.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/observability.js"></script>
+<script src="../js/queryLogger.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/layout.js"></script>
+<script src="../js/fundo-amazonia.js"></script>
+<script src="../js/fundo-amazonia-sicaf.js"></script>
+</head>
+<body class="mesa">
+<div id="app"></div>
+<script>
+// Fundo Amazônia — controle dos produtos da SEMA (contas em js/fundo-amazonia.js,
+// leitura do SICAF em js/fundo-amazonia-sicaf.js, banco na migration 384).
+// Estado da tela no endereço: #aba=&prod=
+const FA_ABAS = [['painel', 'Painel'], ['itens', 'Itens'], ['processos', 'Processos'], ['pagamentos', 'Pagamentos'], ['prazos', 'Prazos']]
+const _fa = { d: null, c: null, aba: 'painel', prod: '' }
+const faBRL = v => formatBRL(Number(v || 0))
+const faPct = v => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(v)}%`
+const faOpcoes = (pares, valor) => pares.map(([v, r]) => `<option value="${esc(v)}"${v === (valor ?? '') ? ' selected' : ''}>${esc(r)}</option>`).join('')
+
+async function init() {
+  await carregarUsuario()
+  document.getElementById('app').innerHTML =
+    gerarLayout('Fundo Amazônia', 'fundo-amazonia') +
+    `<div class="fade-in fam" id="fam">${skeletonBlocoHTML(8)}</div></div></div></div>`
+  try {
+    await faCarregar()
+    faLerEndereco()
+    faRender()
+  } catch (e) {
+    console.error(e)
+    const semAcesso = String(e?.code) === '42501' || /sem acesso/.test(e?.message || '')
+    document.getElementById('fam').innerHTML = `<p class="mesa-nota">${semAcesso
+      ? 'Você não tem acesso ao módulo Fundo Amazônia. Peça a liberação à administração do SIGUC.' : 'Não foi possível carregar os dados. Tente recarregar a página.'}</p>`
+  }
+  if (typeof _sigucBarCompleta === 'function') _sigucBarCompleta()
+  window.addEventListener('hashchange', () => { if (_fa.d) { faLerEndereco(); faRender() } })
+}
+
+async function faCarregar() {
+  const { data, error } = await db.rpc('fa_dados')
+  if (error) throw error
+  if (!data) throw new Error('fa_dados vazio')
+  _fa.d = data
+  _fa.c = famCalcular(data)
+}
+
+function faLerEndereco() {
+  const p = new URLSearchParams(location.hash.slice(1))
+  _fa.aba = FA_ABAS.some(a => a[0] === p.get('aba')) ? p.get('aba') : 'painel'
+  _fa.prod = _fa.d.produtos.some(x => x.codigo === p.get('prod')) ? p.get('prod') : ''
+}
+function faIr(aba, prod = _fa.prod) {
+  const h = new URLSearchParams({ aba })
+  if (prod) h.set('prod', prod)
+  location.hash = h.toString()
+}
+// Setas entre as abas (padrão de teclado de tablist).
+function faTeclaAba(ev) {
+  const i = FA_ABAS.findIndex(a => a[0] === _fa.aba), passo = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]
+  if (!passo) return
+  ev.preventDefault()
+  const nova = FA_ABAS[(i + passo + FA_ABAS.length) % FA_ABAS.length][0]
+  window.addEventListener('hashchange', () => document.getElementById(`fam-aba-${nova}`)?.focus(), { once: true })
+  faIr(nova)
+}
+
+function faRender() {
+  const { c, d } = _fa
+  const corpo = { painel: faPainelHTML, itens: faItensHTML, processos: faProcessosHTML, pagamentos: faPagamentosHTML, prazos: faPrazosHTML }[_fa.aba]()
+  document.getElementById('fam').innerHTML = `
+    <header class="fam-cab"><div><h1>Fundo Amazônia</h1>
+      <p>Rumo ao Desmatamento Ilegal Zero no Acre, Fase II. Produtos sob responsabilidade da SEMA.${c.corte ? ` Pagamentos até ${famDataBr(c.corte)}.` : ''}</p></div>
+      ${d.pode_editar ? `<button type="button" class="btn btn-primary" onclick="document.getElementById('fam-arquivo').click()">Importar relatório do SICAF</button>
+      <input type="file" id="fam-arquivo" accept="application/pdf,.pdf" hidden onchange="faImportar(this)">` : ''}</header>
+    <div class="mesa-abas" role="tablist" aria-label="Partes do controle" onkeydown="faTeclaAba(event)">${FA_ABAS.map(([id, r]) =>
+      `<button type="button" class="mesa-aba" role="tab" id="fam-aba-${id}" aria-controls="fam-corpo" aria-selected="${id === _fa.aba}" tabindex="${id === _fa.aba ? 0 : -1}" onclick="faIr('${id}')">${r}</button>`).join('')}</div>
+    <div class="fam-corpo" id="fam-corpo" role="tabpanel" aria-labelledby="fam-aba-${_fa.aba}">${corpo}</div>`
+}
+
+function faFiltroHTML() {
+  return `<div class="fam-filtros" role="group" aria-label="Filtrar por produto">${[['', 'Todos'], ..._fa.d.produtos.map(p => [p.codigo, p.codigo])].map(([v, r]) =>
+    `<button type="button" class="mesa-chip" aria-pressed="${_fa.prod === v}" onclick="faFiltrar('${v}')">${r}</button>`).join('')}</div>`
+}
+function faFiltrar(prod) { _fa.prod = prod; faIr(_fa.aba, prod) }
+const faNoFiltro = item => !_fa.prod || (item && _fa.d.itens.find(i => i.codigo === item)?.produto === _fa.prod)
+
+// ── Painel ────────────────────────────────────────────────────────
+function faPainelHTML() {
+  const { c, d } = _fa, t = c.total
+  const kpi = (rot, val, sub, cls = 'neutro') => `<div class="kpi-card ${cls}"><div class="kpi-label">${rot}</div><div class="kpi-valor">${val}</div><div class="fam-sub">${sub}</div></div>`
+  const alertas = famAlertas(c, d)
+  const prox = c.prazos.filter(z => !z.concluido_em)[0]
+  const barra = v => `<span class="fam-barra" aria-hidden="true"><i style="width:${Math.min(100, Math.max(0, v))}%"></i></span>`
+  return `
+    <div class="fam-kpis">
+      ${kpi('Orçamento da SEMA', faBRL(t.orcado), `${d.produtos.length} produtos, ${d.itens.length} itens`)}
+      ${kpi('Pago', faBRL(t.pago), `${faPct(t.pct)} do orçamento`)}
+      ${kpi('A executar', faBRL(t.saldo), 'orçamento menos pago')}
+      ${prox ? kpi('Próximo prazo', prox.dias < 0 ? 'Vencido' : `${prox.dias} ${prox.dias === 1 ? 'dia' : 'dias'}`, `${esc(prox.titulo)}, ${famDataBr(prox.data)}`, prox.dias < 0 ? 'erro' : prox.dias <= FAM_DIAS_AVISO ? 'ouro' : 'neutro') : ''}
+    </div>
+    <section class="card fam-card"><h2>Pede atenção</h2>${alertas.length
+      ? `<ul class="fam-alertas">${alertas.map(a => `<li class="${a.grave ? 'grave' : ''}"><button type="button" onclick="faIr('${a.aba}', '')">${esc(a.texto)}<span>${esc(a.detalhe)}</span></button></li>`).join('')}</ul>`
+      : '<p>Nenhuma pendência agora.</p>'}</section>
+    <section class="card fam-card"><h2>Produtos</h2>
+      <div class="table-wrap"><table class="fam-tab"><thead><tr><th>Produto</th><th class="n">Orçamento</th><th class="n">Pago</th><th class="n">Saldo</th><th>Financeiro</th><th>Físico</th></tr></thead>
+      <tbody>${c.produtos.map(p => `<tr><th scope="row"><button type="button" class="fam-link" onclick="faIr('itens', '${p.codigo}')">${p.codigo} ${esc(p.nome)}</button><span class="fam-min">${esc(p.area || '')}</span></th>
+        <td class="n">${faBRL(p.valor)}</td><td class="n">${faBRL(p.pago)}</td><td class="n">${faBRL(p.saldo)}</td>
+        <td>${faPct(p.pct)}${barra(p.pct)}</td>
+        <td>${p.fisico_pct == null ? 'Sem informação' : `${faPct(Number(p.fisico_pct))}${barra(Number(p.fisico_pct))}<span class="fam-min">${esc(p.fisico_fonte)}, ${famDataBr(p.fisico_data)}</span>`}
+        ${d.pode_editar ? `<button type="button" class="fam-link" onclick="faEditarFisico('${p.codigo}')" aria-label="Atualizar físico do ${p.codigo}">Atualizar</button>` : ''}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><th>Total</th><td class="n">${faBRL(t.orcado)}</td><td class="n">${faBRL(t.pago)}</td><td class="n">${faBRL(t.saldo)}</td><td>${faPct(t.pct)}</td><td></td></tr></tfoot></table></div>
+      <p>O saldo de um produto não pode cobrir outro: os produtos são independentes no Manual Operacional do Projeto.${t.semItem ? ` Há ${faBRL(t.semItem)} pagos sem item, incluídos só no total.` : ''}</p></section>`
+}
+
+// ── Itens ─────────────────────────────────────────────────────────
+const FA_SELO = { nao_iniciado: 'badge-cinza', em_contratacao: 'badge-ouro', em_execucao: 'badge-blue', concluido: 'badge-verde', cancelado: 'badge-dark' }
+function faItensHTML() {
+  const itens = _fa.c.itens.filter(i => !_fa.prod || i.produto === _fa.prod)
+  return `${faFiltroHTML()}<section class="card fam-card"><h2>Itens do Plano de Trabalho</h2><div class="table-wrap"><table class="fam-tab">
+    <thead><tr><th>Item</th><th>Situação</th><th>Responsável</th><th class="n">Previsto</th><th class="n">Pago</th><th class="n">Saldo</th></tr></thead>
+    <tbody>${itens.map(i => `<tr><th scope="row">${_fa.d.pode_editar
+      ? `<button type="button" class="fam-link" onclick="faEditarItem('${i.codigo}')">${i.codigo} ${esc(i.descricao)}</button>` : `${i.codigo} ${esc(i.descricao)}`}
+      <span class="fam-min">${esc([i.rubrica, i.quantidade ? `${formatNum(Number(i.quantidade), 2)} ${i.unidade || ''}`.trim() : ''].filter(Boolean).join(' · '))}</span>
+      ${i.observacao ? `<span class="fam-min">${esc(i.observacao)}</span>` : ''}</th>
+      <td><span class="badge ${FA_SELO[i.situacao]}">${FAM_SITUACOES[i.situacao]}</span></td><td>${esc(i.responsavel) || 'Sem responsável'}</td>
+      <td class="n">${faBRL(i.valor)}</td><td class="n">${faBRL(i.pago)}</td><td class="n${i.saldo < 0 ? ' fam-neg' : ''}">${faBRL(i.saldo)}</td></tr>`).join('')}</tbody></table></div></section>`
+}
+
+// ── Processos ─────────────────────────────────────────────────────
+function faProcessosHTML() {
+  const l = _fa.c.processos.filter(p => faNoFiltro(p.item))
+  return `${faFiltroHTML()}<section class="card fam-card"><div class="fam-card-cab"><h2>Processos de contratação</h2>${_fa.d.pode_editar ? '<button type="button" class="btn btn-secondary" onclick="faEditarProcesso()">Novo processo</button>' : ''}</div>
+    ${l.length ? `<div class="table-wrap"><table class="fam-tab"><thead><tr><th>Processo</th><th>Etapa</th><th>Com quem está</th><th class="n">Há</th><th>Próximo passo</th><th>Prazo</th></tr></thead>
+    <tbody>${l.map(p => `<tr><th scope="row">${_fa.d.pode_editar ? `<button type="button" class="fam-link" onclick="faEditarProcesso('${p.id}')">${esc(p.assunto)}</button>` : esc(p.assunto)}
+      <span class="fam-min">Item ${p.item}${p.numero_sei ? ` · SEI ${esc(p.numero_sei)}` : ''}</span></th><td>${FAM_ETAPAS[p.etapa]}</td><td>${esc(p.com_quem) || '—'}</td>
+      <td class="n${famTramitando(p) && p.dias >= FAM_DIAS_PARADO ? ' fam-neg' : ''}">${p.dias} ${p.dias === 1 ? 'dia' : 'dias'}</td><td>${esc(p.proximo_passo) || '—'}${p.responsavel ? `<span class="fam-min">${esc(p.responsavel)}</span>` : ''}</td><td>${famDataBr(p.prazo)}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p>Nenhum processo cadastrado. Registre cada contratação em andamento para acompanhar onde ela está e há quanto tempo.</p>'}</section>`
+}
+
+// ── Pagamentos ────────────────────────────────────────────────────
+function faPagamentosHTML() {
+  const { c, d } = _fa
+  const pagos = new Map()
+  for (const g of c.pagamentos) pagos.set(g.empenho, (pagos.get(g.empenho) || 0) + Math.round(g.liquido * 100))
+  const opc = [['', 'Escolher item'], ...d.itens.map(i => [i.codigo, `${i.codigo} ${i.descricao}`])]
+  const emp = d.empenhos.filter(e => faNoFiltro(e.item)).sort((a, b) => !!a.item - !!b.item || a.empenho.localeCompare(b.empenho))
+  const pag = c.pagamentos.filter(g => faNoFiltro(g.item))
+  const ant = c.itens.filter(i => Number(i.pago_anterior) > 0 && faNoFiltro(i.codigo))
+  return `${faFiltroHTML()}
+    <section class="card fam-card"><h2>Relatórios importados</h2>${d.importacoes.length ? `<p>${famFontes(d.importacoes).map(f => `Fonte ${esc(f.fonte)}: até ${famDataBr(f.ate)}${f.atrasada ? ' (desatualizada)' : ''}`).join('. ')}.</p>` : '<p>Nenhum relatório importado ainda.</p>'}
+      ${ant.length ? `<p>Além dos relatórios, ${faBRL(ant.reduce((s, i) => s + Math.round(Number(i.pago_anterior) * 100), 0) / 100)} foram informados nos itens como pagos em anos sem relatório importado: ${ant.map(i => i.codigo).join(', ')}.</p>` : ''}</section>
+    <section class="card fam-card"><h2>Empenhos</h2><p>O item escolhido vale para todos os pagamentos do empenho, inclusive os próximos.</p>
+      <div class="table-wrap"><table class="fam-tab"><thead><tr><th>Empenho</th><th>Credor</th><th class="n">Pago líquido</th><th>Item</th></tr></thead><tbody>${emp.map(e => `<tr>
+        <th scope="row">${esc(e.empenho)}</th><td>${esc(e.credor)}<span class="fam-min">${esc((e.historico || '').slice(0, 160))}</span></td><td class="n">${faBRL((pagos.get(e.empenho) || 0) / 100)}</td>
+        <td>${d.pode_editar ? `<select class="form-control" aria-label="Item do empenho ${esc(e.empenho)}" data-empenho="${esc(e.empenho)}" onchange="faClassificar(this)">${faOpcoes(opc, e.item)}</select>` : e.item || 'Sem item'}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="card fam-card"><h2>Pagamentos</h2><div class="table-wrap"><table class="fam-tab"><thead><tr><th>Data</th><th>Nota</th><th>Credor</th><th>Item</th><th>Fonte</th><th class="n">Valor</th><th class="n">Anulado</th><th class="n">Líquido</th></tr></thead>
+      <tbody>${pag.map(g => `<tr><td>${famDataBr(g.data)}</td><td>${esc(g.nota)}</td><td>${esc(g.credor)}</td><td>${g.item || 'Sem item'}</td><td>${esc(g.fonte)}</td><td class="n">${faBRL(g.valor)}</td><td class="n">${Number(g.valor_anulado) ? faBRL(g.valor_anulado) : '—'}</td><td class="n">${faBRL(g.liquido)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><th colspan="7">Total líquido</th><td class="n">${faBRL(pag.reduce((s, g) => s + Math.round(g.liquido * 100), 0) / 100)}</td></tr></tfoot></table></div></section>`
+}
+
+async function faClassificar(sel) {
+  sel.disabled = true
+  await faGravar(() => db.from('fa_empenhos').update({ item: sel.value || null }).eq('empenho', sel.dataset.empenho).select('empenho'), 'Empenho atualizado.')
+}
+
+// Toda gravação passa aqui. `.select()` na chamada é de propósito: UPDATE
+// barrado pela RLS volta sem erro e com zero linhas — precisa virar erro.
+async function faGravar(fn, ok) {
+  try {
+    const { data, error } = await fn()
+    if (error) throw error
+    if (!data?.length) throw new Error('nenhuma linha gravada')
+  } catch (e) {
+    console.error(e)
+    toast('Não foi possível salvar. Confira os campos e tente de novo.', 'error')
+    faRender()
+    return false
+  }
+  toast(ok, 'success')
+  try { await faCarregar() } catch (e) { console.error(e); toast('Salvo, mas a tela não atualizou. Recarregue a página.', 'warning') }
+  faRender()
+  return true
+}
+
+async function faImportar(input) {
+  const arq = input.files[0]
+  input.value = ''
+  if (!arq) return
+  const pronto = btnEspera(document.querySelector('.fam-cab .btn'))
+  try {
+    const r = await famLerSicafPdf(arq)
+    const tem = new Set(_fa.d.pagamentos.map(g => g.nota))
+    const novos = r.pagamentos.filter(p => !tem.has(p.nota)).length
+    const ok = await sigucConfirmar({
+      titulo: 'Importar este relatório?', ok: 'Importar',
+      texto: `Fonte ${r.fonte}, exercício ${r.exercicio}, até ${famDataBr(r.periodo_fim)}. São ${r.pagamentos.length} pagamentos (${novos} novos), total líquido de ${faBRL(r.total_liquido)}. A soma confere com o total do relatório.`,
+    })
+    if (!ok) return
+    // Sugestão lida do histórico só vale se o item existir no Plano de Trabalho.
+    const itens = new Set(_fa.d.itens.map(i => i.codigo))
+    r.pagamentos.forEach(p => { if (!itens.has(p.item)) p.item = null })
+    const { data, error } = await db.rpc('fa_importar_sicaf', { p: r })
+    if (error) throw error
+    await faCarregar()
+    faIr('pagamentos', ''); faLerEndereco(); faRender()
+    toast(`Relatório importado: ${data.novos} pagamentos novos.`, 'success')
+    if (data.fora_do_relatorio.length) sigucAviso({ titulo: 'Pagamentos que saíram do relatório', texto: `Estavam no sistema e não aparecem neste relatório: ${data.fora_do_relatorio.join(', ')}. Eles foram mantidos. Confira com o financeiro.` })
+  } catch (e) {
+    console.error(e)
+    sigucAviso({ titulo: 'Relatório não importado', texto: e?.message || 'Não foi possível ler o arquivo.' })
+  } finally { pronto() }
+}
+
+// ── Prazos ────────────────────────────────────────────────────────
+function faPrazosHTML() {
+  const l = _fa.c.prazos.filter(z => !_fa.prod || z.produto === _fa.prod)
+  return `${faFiltroHTML()}<section class="card fam-card"><div class="fam-card-cab"><h2>Prazos</h2>${_fa.d.pode_editar ? '<button type="button" class="btn btn-secondary" onclick="faEditarPrazo()">Novo prazo</button>' : ''}</div>
+    ${l.length ? `<div class="table-wrap"><table class="fam-tab"><thead><tr><th>Prazo</th><th>Data</th><th>Situação</th><th>Responsável</th></tr></thead><tbody>${l.map(z => {
+      const [cls, txt] = z.concluido_em ? ['badge-verde', `Concluído em ${famDataBr(z.concluido_em)}`] : z.dias < 0 ? ['badge-erro', `Vencido há ${-z.dias} ${z.dias === -1 ? 'dia' : 'dias'}`]
+        : [z.dias <= FAM_DIAS_AVISO ? 'badge-ouro' : 'badge-cinza', z.dias === 0 ? 'Vence hoje' : `Faltam ${z.dias} ${z.dias === 1 ? 'dia' : 'dias'}`]
+      return `<tr><th scope="row">${_fa.d.pode_editar ? `<button type="button" class="fam-link" onclick="faEditarPrazo('${z.id}')">${esc(z.titulo)}</button>` : esc(z.titulo)}<span class="fam-min">${esc([z.produto, z.observacao].filter(Boolean).join(' · '))}</span></th>
+        <td>${famDataBr(z.data)}</td><td><span class="badge ${cls}">${txt}</span></td><td>${esc(z.responsavel) || 'Sem responsável'}</td></tr>` }).join('')}</tbody></table></div>` : '<p>Nenhum prazo cadastrado.</p>'}</section>`
+}
+
+// ── Janela de edição ──────────────────────────────────────────────
+// campos: [nome, rótulo, tipo ('text'|'date'|'number'|'textarea'|[[valor, rótulo]…]), valor, { obrig, larga }]
+function faJanela(titulo, campos, salvar, extra = '') {
+  document.getElementById('fam-janela')?.remove()
+  const ov = document.createElement('div')
+  ov.id = 'fam-janela'; ov.className = 'modal-overlay aberto'
+  ov.innerHTML = `<div class="modal"><form><div class="modal-header"><h2 class="modal-title">${esc(titulo)}</h2><button type="button" class="modal-close" aria-label="Fechar">${bico('x') || '×'}</button></div>
+    <div class="modal-body"><div class="fam-form">${campos.map(([n, r, t, v, o = {}]) => {
+      const a = `class="form-control" name="${n}"${o.obrig ? ' required' : ''}`
+      return `<label class="${o.larga || t === 'textarea' ? 'larga' : ''}"><span>${esc(r)}</span>${Array.isArray(t) ? `<select ${a}>${faOpcoes(t, v)}</select>`
+        : t === 'textarea' ? `<textarea ${a} rows="3">${esc(v)}</textarea>`
+        : `<input ${a} type="${t}" value="${esc(String(v ?? ''))}"${t === 'number' ? ` step="0.01" min="0"${o.max ? ` max="${o.max}"` : ''}` : ''}>`}</label>`
+    }).join('')}</div>${extra}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-fechar>Cancelar</button><button type="submit" class="btn btn-primary">Salvar</button></div></form></div>`
+  ov.querySelectorAll('.modal-close, [data-fechar]').forEach(b => b.addEventListener('click', () => ov.remove()))
+  ov.querySelector('form').addEventListener('submit', async ev => {
+    ev.preventDefault()
+    const pronto = btnEspera(ov.querySelector('[type=submit]'))
+    const v = Object.fromEntries([...new FormData(ev.target)].map(([k, x]) => [k, x.trim() || null]))
+    if (await faGravar(() => salvar(v), 'Salvo.')) ov.remove()
+    else pronto()
+  })
+  document.body.appendChild(ov)
+}
+
+function faEditarFisico(cod) {
+  const p = _fa.d.produtos.find(x => x.codigo === cod)
+  faJanela(`Avanço físico do ${cod}`, [['fisico_pct', 'Percentual executado', 'number', p.fisico_pct, { obrig: true, max: 100 }], ['fisico_data', 'Data de referência', 'date', p.fisico_data || famHoje(), { obrig: true }],
+    ['fisico_fonte', 'Fonte (ex.: relatório de desempenho)', 'text', p.fisico_fonte, { obrig: true, larga: true }]],
+  v => db.from('fa_produtos').update(v).eq('codigo', cod).select('codigo'))
+}
+function faEditarItem(cod) {
+  const i = _fa.d.itens.find(x => x.codigo === cod)
+  faJanela(`${cod} ${i.descricao}`, [['situacao', 'Situação', Object.entries(FAM_SITUACOES), i.situacao], ['responsavel', 'Responsável', 'text', i.responsavel],
+    ['pago_anterior', 'Pago em ano sem relatório importado (R$)', 'number', i.pago_anterior], ['pago_anterior_ano', 'Ano desse pagamento', 'number', i.pago_anterior_ano], ['observacao', 'Observação', 'textarea', i.observacao]],
+  v => db.from('fa_itens').update({ ...v, pago_anterior: v.pago_anterior || 0 }).eq('codigo', cod).select('codigo'))
+}
+function faEditarProcesso(id) {
+  const p = _fa.d.processos.find(x => x.id === id) || { etapa: 'instrucao', desde: famHoje() }
+  faJanela(id ? 'Processo' : 'Novo processo', [['assunto', 'Assunto', 'text', p.assunto, { obrig: true, larga: true }],
+    ['item', 'Item do Plano de Trabalho', _fa.d.itens.map(i => [i.codigo, `${i.codigo} ${i.descricao}`]), p.item, { larga: true }],
+    ['numero_sei', 'Número SEI', 'text', p.numero_sei], ['etapa', 'Etapa', Object.entries(FAM_ETAPAS), p.etapa], ['com_quem', 'Com quem está', 'text', p.com_quem], ['desde', 'Desde', 'date', p.desde, { obrig: true }],
+    ['responsavel', 'Responsável na SEMA', 'text', p.responsavel], ['prazo', 'Prazo', 'date', p.prazo], ['proximo_passo', 'Próximo passo', 'textarea', p.proximo_passo]],
+  v => (id ? db.from('fa_processos').update(v).eq('id', id) : db.from('fa_processos').insert(v)).select('id'),
+  p.historico?.length > 1 ? `<h3 class="mesa-sec">Por onde passou</h3><ul class="fam-hist">${p.historico.map(h => `<li>${famDataBr(h.desde)}: ${FAM_ETAPAS[h.etapa]}${h.com_quem ? `, ${esc(h.com_quem)}` : ''}</li>`).join('')}</ul>` : '')
+}
+function faEditarPrazo(id) {
+  const z = _fa.d.prazos.find(x => x.id === id) || {}
+  faJanela(id ? 'Prazo' : 'Novo prazo', [['titulo', 'O que vence', 'text', z.titulo, { obrig: true, larga: true }], ['data', 'Data', 'date', z.data, { obrig: true }],
+    ['produto', 'Produto', [['', 'Projeto todo'], ..._fa.d.produtos.map(p => [p.codigo, `${p.codigo} ${p.nome}`])], z.produto], ['responsavel', 'Responsável', 'text', z.responsavel], ['concluido_em', 'Concluído em', 'date', z.concluido_em], ['observacao', 'Observação', 'textarea', z.observacao]],
+  v => (id ? db.from('fa_prazos').update(v).eq('id', id) : db.from('fa_prazos').insert(v)).select('id'))
+}
+
+init()
+</script>
+</body>
+</html>

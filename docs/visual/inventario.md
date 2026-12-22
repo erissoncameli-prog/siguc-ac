@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 53 · **já no design system (body.mesa):** 53 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1374 · **emojis:** 288 · **style inline:** 2602 · **JS inline:** 37423 linhas
+**Telas de mesa:** 54 · **já no design system (body.mesa):** 54 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1376 · **emojis:** 288 · **style inline:** 2603 · **JS inline:** 37675 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -59,6 +59,7 @@
 | D | `relatorios-biomonitor` | sim | 0 | 196 | 1 | 175 | 2806 |  |
 | D | `relatorios-brigadas` | sim | 0 | 95 | 0 | 132 | 2407 |  |
 | D | `validacao-campo` | sim | 0 | 25 | 5 | 56 | 1671 |  |
+| — | `fundo-amazonia` | sim | 0 | 2 | 0 | 1 | 252 |  |
 | — | `painel-ucs` | sim | 0 | 1 | 0 | 4 | 368 |  |
 
 Ondas (Parte 4 do plano): A = telas simples · B = painéis · C = módulos com tema próprio (Frota, Biomonitor, Brigadas) · D = telas pesadas.

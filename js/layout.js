@@ -277,6 +277,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     'rh-bacias':                { svg: '<path d="M2 6c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M2 12c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M2 18c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/>', cor: '#0891b2', bg: 'rgba(8,145,178,0.22)' },
     'rh-boletim':               { svg: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M8 14l2.5 2.5L16 11"/>', cor: '#0e7490', bg: 'rgba(14,116,144,0.22)' },
     'socio-questionarios':      { svg: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/>', cor: '#7c3aed', bg: 'rgba(124,58,237,0.20)' },
+    'fundo-amazonia':           { svg: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>', cor: '#4ade80', bg: 'rgba(74,222,128,0.22)' },
     'ar-qualidade':             { svg: '<path d="M9.6 4.6a2 2 0 1 1 2 3.4H2"/><path d="M12.6 19.4a2 2 0 1 0 2-3.4H2"/><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>', cor: '#0369a1', bg: 'rgba(3,105,161,0.22)' },
   };
 
@@ -313,6 +314,16 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       id: 'socio', label: 'Diagnóstico Socioeconômico',
       itens: [
         { id: 'socio-questionarios', href: '../pages/socio-questionarios.html', label: 'Questionários' },
+      ]
+    },
+    {
+      // Fundo Amazônia (migration 384): projeto que atravessa as diretorias
+      // (UCEGEO, DEUC, ZEE, CAR/PRA), por isso fora dos superblocos. O
+      // módulo não tem padrão de grupo no catálogo: quem não foi liberado
+      // tem 'sem_acesso' e não vê o grupo.
+      id: 'fundo-amazonia', label: 'Fundo Amazônia', modulo: 'fundo-amazonia',
+      itens: [
+        { id: 'fundo-amazonia', href: '../pages/fundo-amazonia.html', label: 'Controle do Projeto' },
       ]
     },
     {

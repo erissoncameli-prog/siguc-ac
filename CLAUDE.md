@@ -778,6 +778,18 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
 - Planilha (ExcelJS): Ranking, Série anual, Notas. Guarda: `tests/painel-ucs.test.js` (13; fixture com a série REAL em
   `tests/fixtures/painel-ucs-dados.json`). `pwa/sw.js`: frota 123 → 124 (`js/layout.js`).
 
+## Fundo Amazônia (migration 384)
+`pages/fundo-amazonia.html` controla os produtos da SEMA no projeto, com os itens do Plano de Trabalho como base.
+- **REPOSITÓRIO PÚBLICO: nenhum valor, pagamento, credor ou responsável real** em migration, fixture ou script. O teste usa dado
+  inventado. A carga inicial fica fora do repositório.
+- **Contas em `js/fundo-amazonia.js`** (prefixo `fam`), leitura do SICAF em `js/fundo-amazonia-sicaf.js`, nunca na página.
+- **O item é do EMPENHO, não do pagamento**: classificar o empenho classifica todos os pagamentos dele.
+- **Relatório do SICAF**: um PDF por fonte de recurso. A leitura e a RPC `fa_importar_sicaf` recusam soma diferente do total
+  impresso e relatório mais antigo que o último. A nota é a chave: reimportar atualiza. Nota que sumiu é avisada, não apagada.
+- **`pago_anterior`** no item é só para exercício sem relatório importado; ao importar aquele ano, zerar (a tela avisa).
+- Módulo `fundo-amazonia` sem padrão de grupo: super_admin e diretor editam, secretario vê, o resto precisa ser liberado.
+- Guarda: `tests/fundo-amazonia.test.js`.
+
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
 Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,
 mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do mapa do DIMA).

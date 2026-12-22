@@ -1,0 +1,202 @@
+// ── Fundo Amazônia (pages/fundo-amazonia.html) ───────────────────────
+// Executar: python3 -m http.server 5500 (na raiz) e
+//           npx playwright test tests/fundo-amazonia.test.js
+//
+// TODOS os dados aqui são inventados (repositório público): credor, nota,
+// valor e item não existem. Nunca trocar por relatório real.
+//
+// O que trava:
+//  • leitura do SICAF: retenção ("*") e "Anul. Consignação" não são pagamento;
+//    anulação abate a nota certa; soma que não fecha = erro, nunca parcial;
+//  • contas: pago por item vem do empenho; pagamento sem item entra só no
+//    total; centavos exatos; pago anterior somado e avisado se duplicar;
+//  • tela: abas, filtro, classificar empenho, importar, gravação negada pela
+//    RLS (zero linhas) vira erro, quem só consulta não vê botão de editar.
+const fs = require('node:fs')
+const path = require('node:path')
+const { test, expect } = require('@playwright/test')
+
+const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500'
+const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
+if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
+const FALSO = path.join(__dirname, 'fixtures', 'supabase-falso.js')
+
+const RELATORIO = [
+  'SICAF - Sistema Integrado de Contabilidade, Administração Financeira e Orçamentária do Estado do Acre',
+  'Filtros: Exercício: 2026 Órgão: 720 a 720 Unidade: 000 a 001 Período: 01/01/2026 a 30/06/2026 Código da Despesa: 0 a 999999999999 Fonte: 99990202 a 99990202 Reduzido',
+  '10/02/2026 10/02/2026 9900010001/2026 EMPRESA FICTICIA UM LTDA 05/01/2026 9900010801/2026 2026.720.001.11110000 3390370000 99990202 1.000,10',
+  'Nota de Empenho: SERVICO INVENTADO PARA TESTE, CONFORME',
+  'Módulo: ARFirl38m Página: 1 de 2 Usuário: 0000 - Teste',
+  'SICAF - Sistema Integrado de Contabilidade, Administração Financeira e Orçamentária do Estado do Acre',
+  'Nota de Empenho: SERVICO INVENTADO PARA TESTE, CONFORME LINHA1.2 AREA',
+  '* 999900107 ISS-IMP.S/SERVICOS (CÓD.BARRA) 50,00',
+  '15/03/2026 / / 9900010002/2026 EMPRESA 2 FICTICIA SA 06/01/2026 9900010802/2026 2026.720.001.22220000 4490520000 99990202 2.500,00',
+  'Nota de Empenho: COMPRA INVENTADA',
+  'Anulações de Pagamento do Órgão/Unidade: 720 / 001',
+  '16/03/2026 9900010001 9900010002 15/03/2026 -500,00',
+  'Anul. Consignação 9900010001 Dt. Anulação 16/03/2026 Valor: 25,00 Dt. Consignação: 16/03/2026',
+  'Qtde Pagamentos: 2 Total dos Pagamentos: 3.500,10', 'Qtde Anulações: 1 Total das Anulações: -500,00', 'Total Líquido 3.000,10',
+]
+const DADOS = {
+  pode_editar: true,
+  produtos: [
+    { codigo: 'P1', ordem: 1, nome: 'Produto de teste', area: 'Área A', valor: 10000, fisico_pct: 25, fisico_data: '2026-06-30', fisico_fonte: 'Relatório de teste' },
+    { codigo: 'P2', ordem: 2, nome: 'Outro produto', area: 'Área B', valor: 5000, fisico_pct: null },
+  ],
+  itens: [
+    { codigo: '1.1', produto: 'P1', ordem: 1, rubrica: 'Serviços', descricao: 'Serviço de teste', quantidade: 2, unidade: 'meses', valor: 9000, situacao: 'em_execucao', responsavel: 'Pessoa Um', pago_anterior: 0.2, pago_anterior_ano: 2025 },
+    { codigo: '1.2', produto: 'P1', ordem: 2, rubrica: 'Compras', descricao: 'Compra <b>de teste</b>', quantidade: 1, unidade: 'un', valor: 1000, situacao: 'concluido', pago_anterior: 0 },
+    { codigo: '2.1', produto: 'P2', ordem: 3, rubrica: 'Compras', descricao: 'Item parado', quantidade: 1, unidade: 'un', valor: 5000, situacao: 'nao_iniciado', pago_anterior: 0 },
+  ],
+  processos: [{ id: 'proc-1', item: '2.1', assunto: 'Contratação de teste', etapa: 'seplan_ugp', com_quem: 'UGP', desde: '2026-01-01', historico: [] }],
+  empenhos: [{ empenho: 'E1', item: '1.1', credor: 'Um' }, { empenho: 'E2', item: '1.2', credor: 'Dois' }, { empenho: 'E3', item: null, credor: 'Três' }],
+  pagamentos: [
+    { nota: 'N1', data: '2026-02-01', credor: 'Um', empenho: 'E1', fonte: '99990202', valor: 0.1, valor_anulado: 0 },
+    { nota: 'N2', data: '2026-03-01', credor: 'Dois', empenho: 'E2', fonte: '99990202', valor: 1500, valor_anulado: 200 },
+    { nota: 'N3', data: '2026-03-02', credor: 'Três', empenho: 'E3', fonte: '99990303', valor: 700, valor_anulado: 0 },
+  ],
+  importacoes: [{ exercicio: 2026, fonte: '99990202', periodo_fim: '2026-06-30' }, { exercicio: 2026, fonte: '99990303', periodo_fim: '2026-05-31' }],
+  prazos: [{ id: 'pz-1', titulo: 'Prazo vencido de teste', data: '2026-01-10' }, { id: 'pz-2', titulo: 'Prazo longe', data: '2099-01-01' }],
+}
+
+async function modulo(page) {
+  await page.setContent('<!doctype html><html><body></body></html>')
+  for (const f of ['fundo-amazonia.js', 'fundo-amazonia-sicaf.js']) await page.addScriptTag({ path: path.join(__dirname, '..', 'js', f) })
+}
+
+async function abrir(page, { dados = DADOS, hash = '', linhas = 1, erro = null, tema = 'claro' } = {}) {
+  await page.route('**/*', r => (new URL(r.request().url()).origin === new URL(BASE).origin ? r.continue() : r.abort()))
+  await page.addInitScript({ path: FALSO })
+  await page.addInitScript(o => {
+    localStorage.setItem('siguc_tema', o.tema)
+    window.__gravou = []
+    const orig = window.supabase.createClient
+    window.supabase.createClient = (...a) => {
+      const c = orig(...a)
+      return new Proxy(c, { get(t, k) {
+        if (k === 'rpc') return (fn, args) => {
+          if (fn === 'fa_dados') return Promise.resolve(o.erro ? { data: null, error: o.erro } : { data: structuredClone(o.dados), error: null })
+          if (fn === 'fa_importar_sicaf') { window.__gravou.push([fn, args]); return Promise.resolve({ data: { pagamentos: 2, novos: 2, fora_do_relatorio: [] }, error: null }) }
+          return t.rpc(fn, args)
+        }
+        if (k === 'from') return tab => {
+          if (!tab.startsWith('fa_')) return t.from(tab)
+          const q = { update(v) { this.v = ['update', v]; return this }, insert(v) { this.v = ['insert', v]; return this }, eq(c2, v) { this.onde = [c2, v]; return this },
+            select() { window.__gravou.push([tab, ...this.v, this.onde || null]); return Promise.resolve({ data: Array(o.linhas).fill({}), error: null }) } }
+          return q
+        }
+        return t[k]
+      } })
+    }
+  }, { dados, linhas, erro, tema })
+  await page.goto(`${BASE}/pages/fundo-amazonia.html${hash}`)
+  await page.locator(erro ? '#fam .mesa-nota' : '#fam-corpo').waitFor({ timeout: 20_000 })
+}
+
+test('SICAF: lê pagamentos, anulação, histórico em duas páginas e item citado', async ({ page }) => {
+  await modulo(page)
+  const r = await page.evaluate(l => famLerSicaf(l), RELATORIO)
+  expect(r).toMatchObject({ exercicio: 2026, fonte: '99990202', periodo_fim: '2026-06-30', total_liquido: 3000.1 })
+  expect(r.pagamentos).toHaveLength(2)
+  expect(r.pagamentos[0]).toMatchObject({ nota: '9900010001/2026', data: '2026-02-10', credor: 'EMPRESA FICTICIA UM LTDA', empenho: '9900010801/2026', valor: 1000.1, valor_anulado: 0, item: '1.2' })
+  expect(r.pagamentos[1]).toMatchObject({ credor: 'EMPRESA 2 FICTICIA SA', valor: 2500, valor_anulado: 500, item: null })
+})
+
+test('SICAF: relatório incompleto, de outro tipo ou com duas fontes é recusado', async ({ page }) => {
+  await modulo(page)
+  const erros = await page.evaluate(l => {
+    const e = x => { try { famLerSicaf(x); return 'passou' } catch (err) { return err.message } }
+    return [e(l.filter(x => !x.includes('9900010001/2026'))), e(['qualquer coisa']), e(l.map(x => x.replace('a 99990202', 'a 99990303'))), e(l.slice(0, -1)), e(l.map(x => x.replace(' 1.000,10', ' 1.000,1')))]
+  }, RELATORIO)
+  expect(erros[0]).toMatch(/não fechou/)
+  expect(erros[1]).toMatch(/não parece ser/)
+  expect(erros[2]).toMatch(/mais de uma fonte/)
+  expect(erros[3]).toMatch(/total líquido/)
+  expect(erros[4]).toMatch(/Não consegui ler/)
+})
+
+test('contas: por item, sem item, centavos e alertas', async ({ page }) => {
+  await modulo(page)
+  const r = await page.evaluate(d => {
+    const c = famCalcular(d, '2026-07-01')
+    const dobro = structuredClone(d); dobro.importacoes.push({ exercicio: 2025, fonte: '99990202', periodo_fim: '2025-12-31' })
+    return { p1: c.produtos[0], p2: c.produtos[1].pago, i: c.itens.map(x => [x.pago, x.saldo]), t: c.total, a: famAlertas(c, d).map(x => `${x.texto}: ${x.detalhe}`), fontes: famFontes(d.importacoes),
+      dobro: famAlertas(famCalcular(dobro, '2026-07-01'), dobro).filter(x => /duas vezes/.test(x.detalhe)).length }
+  }, DADOS)
+  expect(r.i).toEqual([[0.3, 8999.7], [1300, -300], [0, 5000]])
+  expect(r.p1.pago).toBe(1300.3)
+  expect(r.t).toMatchObject({ orcado: 15000, pago: 2000.3, semItem: 700, saldo: 12999.7 })
+  expect(r.fontes.map(f => f.atrasada)).toEqual([false, true])
+  expect(r.a).toContain('Prazo vencido de teste: venceu há 172 dias')
+  expect(r.a).toContain('Contratação de teste: 181 dias em Análise SEPLAN/UGP')
+  expect(r.a).toContain('1 empenho sem item do Plano de Trabalho: fora do pago por produto')
+  expect(r.a.some(x => /pago acima do previsto/.test(x))).toBe(true)
+  expect(r.dobro).toBe(1)
+})
+
+test('tela: painel, abas pelo teclado, filtro por produto e texto escapado', async ({ page }) => {
+  await abrir(page)
+  await expect(page.locator('.fam-kpis')).toContainText('2.000,30')
+  await page.locator('#fam-aba-painel').press('ArrowRight')
+  await expect(page.locator('#fam-aba-itens')).toBeFocused()
+  await expect(page.locator('.fam-tab tbody tr')).toHaveCount(3)
+  await expect(page.locator('.fam-tab')).toContainText('Compra <b>de teste</b>')
+  await page.getByRole('button', { name: 'P2', exact: true }).click()
+  await expect(page.locator('.fam-tab tbody tr')).toHaveCount(1)
+  expect(page.url()).toContain('prod=P2')
+})
+
+test('gravação: classificar empenho, editar item e recusa da RLS', async ({ page }) => {
+  await abrir(page, { hash: '#aba=pagamentos' })
+  await page.getByLabel('Item do empenho E3').selectOption('2.1')
+  await expect.poll(() => page.evaluate(() => window.__gravou)).toEqual([['fa_empenhos', 'update', { item: '2.1' }, ['empenho', 'E3']]])
+  await page.locator('#fam-aba-itens').click()
+  await page.getByRole('button', { name: /^1\.1 / }).click()
+  await page.getByLabel('Responsável').fill('Pessoa Dois')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.locator('#fam-janela')).toHaveCount(0)
+  expect((await page.evaluate(() => window.__gravou))[1]).toEqual(['fa_itens', 'update', expect.objectContaining({ responsavel: 'Pessoa Dois' }), ['codigo', '1.1']])
+})
+
+test('gravação com zero linhas não é tratada como salva', async ({ page }) => {
+  await abrir(page, { hash: '#aba=prazos', linhas: 0 })
+  await page.getByRole('button', { name: 'Novo prazo' }).click()
+  await page.getByLabel('O que vence').fill('Teste')
+  await page.getByLabel('Data', { exact: true }).fill('2027-01-01')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText('Não foi possível salvar')).toBeVisible()
+  await expect(page.locator('#fam-janela')).toHaveCount(1)
+  await expect(page.getByLabel('O que vence')).toHaveValue('Teste')
+})
+
+test('importar: confirma antes de gravar e só manda item que existe', async ({ page }) => {
+  await abrir(page)
+  await page.evaluate(l => { window.famLerSicafPdf = async f => ({ ...famLerSicaf(l.map(x => x.replace('LINHA1.2', 'LINHA9.9'))), arquivo: f.name }) }, RELATORIO)
+  await page.locator('#fam-arquivo').setInputFiles({ name: 'teste.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') })
+  await expect(page.getByText('São 2 pagamentos (2 novos)')).toBeVisible()
+  expect(await page.evaluate(() => window.__gravou.length)).toBe(0)
+  await page.getByRole('button', { name: 'Importar', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => window.__gravou.length)).toBe(1)
+  const [fn, { p }] = (await page.evaluate(() => window.__gravou))[0]
+  expect(fn).toBe('fa_importar_sicaf')
+  expect(p.pagamentos.map(x => x.item)).toEqual([null, null])
+})
+
+test('quem só consulta não edita; quem não tem acesso recebe a explicação', async ({ page }) => {
+  await abrir(page, { dados: { ...DADOS, pode_editar: false }, hash: '#aba=pagamentos' })
+  await expect(page.getByRole('button', { name: /Importar/ })).toHaveCount(0)
+  await expect(page.locator('#fam select')).toHaveCount(0)
+})
+test('sem acesso', async ({ page }) => {
+  await abrir(page, { erro: { code: '42501', message: 'sem acesso' } })
+  await expect(page.locator('#fam')).toContainText('não tem acesso')
+})
+
+test('celular: nenhuma aba rola de lado', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await abrir(page)
+  for (const a of ['painel', 'itens', 'processos', 'pagamentos', 'prazos']) {
+    await page.locator(`#fam-aba-${a}`).click()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), a).toBeLessThanOrEqual(0)
+  }
+})
