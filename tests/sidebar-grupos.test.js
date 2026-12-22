@@ -91,7 +91,7 @@ test('superbloco "Administrativo" cerca só o grupo Frota; "Diretoria Técnica" 
   // questionário é de um departamento de qualquer diretoria —, então fica
   // fora dos dois superblocos, logo abaixo de Principal.
   expect(ordem).toEqual([
-    'principal', 'socio', 'fundo-amazonia',
+    'principal', 'socio', 'projetos',
     'super:Diretoria Técnica', 'gestao', 'brigadas', 'biomonitor', 'derhqa',
     'super:Administrativo', 'frota',
     'sistema',

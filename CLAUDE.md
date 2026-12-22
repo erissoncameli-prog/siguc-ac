@@ -787,6 +787,8 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
 - **Relatório do SICAF**: um PDF por fonte de recurso. A leitura e a RPC `fa_importar_sicaf` recusam soma diferente do total
   impresso e relatório mais antigo que o último. A nota é a chave: reimportar atualiza. Nota que sumiu é avisada, não apagada.
 - **`pago_anterior`** no item é só para exercício sem relatório importado; ao importar aquele ano, zerar (a tela avisa).
+- No menu fica no grupo **Projetos** (`js/layout.js`; outro projeto = outro item, com o próprio `modulo:`). O grupo não tem
+  `modulo:`: some sozinho para quem não vê nenhum item. `modulos.grupo` continua 'Fundo Amazônia' (é regra de acesso, não rótulo).
 - Módulo `fundo-amazonia` sem padrão de grupo: super_admin e diretor editam, secretario vê, o resto precisa ser liberado.
 - Guarda: `tests/fundo-amazonia.test.js`.
 

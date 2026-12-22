@@ -155,17 +155,14 @@ BEGIN
                            'fa_importacoes','fa_pagamentos','fa_prazos'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('REVOKE ALL ON %I FROM anon', t);
-    EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_ver', t);
     EXECUTE format('CREATE POLICY %I ON %I FOR SELECT TO authenticated USING (pode_ver(''fundo-amazonia''))', t || '_ver', t);
   END LOOP;
   -- Edição direta só do que a tela edita. Pagamento e importação: só pela RPC.
   -- Nada se apaga (sem policy de DELETE): prazo se conclui, processo se encerra.
   FOREACH t IN ARRAY ARRAY['fa_produtos','fa_itens','fa_processos','fa_empenhos','fa_prazos'] LOOP
-    EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_upd', t);
     EXECUTE format('CREATE POLICY %I ON %I FOR UPDATE TO authenticated USING (pode_editar(''fundo-amazonia'')) WITH CHECK (pode_editar(''fundo-amazonia''))', t || '_upd', t);
   END LOOP;
   FOREACH t IN ARRAY ARRAY['fa_processos','fa_prazos'] LOOP
-    EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_ins', t);
     EXECUTE format('CREATE POLICY %I ON %I FOR INSERT TO authenticated WITH CHECK (pode_editar(''fundo-amazonia''))', t || '_ins', t);
   END LOOP;
   FOREACH t IN ARRAY ARRAY['fa_produtos','fa_itens','fa_processos','fa_empenhos','fa_prazos'] LOOP

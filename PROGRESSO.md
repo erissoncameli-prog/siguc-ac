@@ -5,10 +5,10 @@
 
 ## Estado atual — 21/12/2026
 
-- **Fundo Amazônia, fase 1 (22/12, branch `fundo-amazonia-fase1`, NÃO está na `main`)**: módulo novo com página própria
-  (Painel, Itens, Processos, Pagamentos, Prazos) e importação do relatório do SICAF. **Migration 384 ainda NÃO aplicada em
-  produção** (esperando o ok do usuário). Ordem: aplicar a 384, rodar a carga inicial (fica fora do repositório, que é
-  público), publicar, importar os relatórios pela tela. `pwa/sw.js` frota 125 → 126 (`js/layout.js` → APK do Frota sai sozinho).
+- **Fundo Amazônia, fase 1 (22/12, `main`)**: grupo novo **Projetos** no menu, com a página Fundo Amazônia (Painel, Itens,
+  Processos, Pagamentos, Prazos) e importação do relatório do SICAF. Migration 384 e carga inicial aplicadas em produção
+  (a carga fica fora do repositório, que é público). Falta importar pela tela os dois relatórios do SICAF e definir os
+  responsáveis. `pwa/sw.js` frota 125 → 126 (`js/layout.js` → APK do Frota sai sozinho).
 - **Sino de avisos no topo (21/12, `main`)**: todas as telas de mesa ganharam o sino ao lado da foto (`js/sino.js`,
   migration 381 aplicada: `sino_resumo`/`sino_marcar_lidos`, só os avisos da própria pessoa, últimos 30 dias).
   `pwa/sw.js` frota 124 → 125 (`js/layout.js`/`css/global.css` no shell do Frota → APK do Frota sai sozinho).

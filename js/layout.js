@@ -321,9 +321,9 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       // (UCEGEO, DEUC, ZEE, CAR/PRA), por isso fora dos superblocos. O
       // módulo não tem padrão de grupo no catálogo: quem não foi liberado
       // tem 'sem_acesso' e não vê o grupo.
-      id: 'fundo-amazonia', label: 'Fundo Amazônia', modulo: 'fundo-amazonia',
+      id: 'projetos', label: 'Projetos',
       itens: [
-        { id: 'fundo-amazonia', href: '../pages/fundo-amazonia.html', label: 'Controle do Projeto' },
+        { id: 'fundo-amazonia', href: '../pages/fundo-amazonia.html', label: 'Fundo Amazônia', modulo: 'fundo-amazonia' },
       ]
     },
     {
