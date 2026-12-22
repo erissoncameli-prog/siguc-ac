@@ -438,6 +438,8 @@ function carucRender(rel) {
   if (rel.falhas.fora_sem_geom) avisos.push(`${rel.falhas.fora_sem_geom} CAR(s) do mesmo titular fora da UC não vieram do SICAR — aparecem na lista, mas não no mapa.`)
   if (rel.resumo.sem_planilha) avisos.push(`${rel.resumo.sem_planilha} imóvel(is) do SICAR não estão na planilha local — aparecem sem titular, classe e módulos.`)
 
+  // Botão do PDF das redeclarações: só quando a foto diária achou algum caso.
+  const nRedecl = rel.imoveis.filter(i => i.redecl && (i.redecl.classe === 'alta' || i.redecl.classe === 'media')).length
   document.getElementById('caruc-resultado').innerHTML = `
     ${avisos.map(a => `<div class="caruc-aviso">${esc(a)}</div>`).join('')}
     <div class="card" style="margin-bottom:16px">
@@ -447,6 +449,7 @@ function carucRender(rel) {
           <button class="btn btn-sm btn-secondary" onclick="carucExportar('pdf', this)"><span data-icon="download"></span> PDF</button>
           <button class="btn btn-sm btn-secondary" onclick="carucExportar('xlsx', this)"><span data-icon="download"></span> Excel</button>
           <button class="btn btn-sm btn-secondary" onclick="carucExportar('csv', this)"><span data-icon="download"></span> CSV</button>
+          ${nRedecl ? `<button class="btn btn-sm btn-secondary" id="caruc-btn-redecl" onclick="carucExportar('redecl', this)" title="Lista e ficha de cada CAR que pode ter redeclarado um CAR cancelado (a lista inteira da UC, sem os filtros da tela)"><span data-icon="download"></span> PDF das redeclarações (${nRedecl})</button>` : ''}
         </div>
       </div>
       <div class="card-body">
@@ -899,7 +902,7 @@ function _carucLinhaHTML(i, o, pino) {
 // PDF sozinhas têm 150 KB).
 let _carucExportPromise = null
 function _carucCarregarExportacao() {
-  if (typeof carucMontarPdf === 'function') return Promise.resolve()
+  if (typeof carucMontarPdfRedeclaracoes === 'function') return Promise.resolve()
   if (_carucExportPromise) return _carucExportPromise
   const carregar = src => new Promise((res, rej) => {
     const s = document.createElement('script')
@@ -929,6 +932,13 @@ async function carucExportar(tipo, btn) {
       return
     }
     await _carucCarregarExportacao()
+    if (tipo === 'redecl') {
+      // A lista INTEIRA da UC (o relatório sem os filtros da tela).
+      const protocolo = await gerarProtocolo()
+      const pdf = await carucMontarPdfRedeclaracoes(_carucRel, protocolo)
+      carucBaixarBlob(pdf.output('blob'), carucNomeArquivoRedecl(_carucRel))
+      return
+    }
     if (tipo === 'xlsx') {
       const buf = await carucMontarXlsx(rel)
       carucBaixarBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), carucNomeArquivo(rel, 'xlsx'))

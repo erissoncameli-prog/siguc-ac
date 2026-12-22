@@ -445,3 +445,178 @@ function carucNomeArquivo(rel, ext) {
   const slug = carucNorm(rel.uc.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   return `car-na-uc_${slug}_${rel.gerado_em.slice(0, 10)}${rel.filtros?.length ? '_filtrado' : ''}.${ext}`
 }
+
+// ── PDF "Possível redeclaração de CAR cancelado" ─────────────────────
+// Lista + uma ficha por CAR que segue valendo e repete o desenho de um CAR
+// cancelado (vw_car_sicar_redeclaracoes_uc, migration 386/387). Frase, classe
+// e desenho saem das MESMAS funções da tela (carucRedeclFrase/Classe/MapaSVG):
+// o PDF nunca diz outra coisa. Sempre a lista INTEIRA da UC — os filtros da
+// tela não recortam este documento. Sem nome nem CPF (não estão na análise).
+const CARUC_RD_SIT = { AT: 'Ativo', PE: 'Pendente', SU: 'Suspenso', CA: 'Cancelado' }
+const CARUC_RD_TIPO = { IRU: 'Imóvel rural (IRU)', PCT: 'Povos e comunidades tradicionais (PCT)', AST: 'Assentamento (AST)' }
+const CARUC_RD_REL = { mesmo_desenho: 'Mesmo desenho', desenho_retificado: 'Desenho com ajustes', parte_de_outro: 'Dentro de outro / contém outro', sobreposicao: 'Sobreposição parcial' }
+const CARUC_RD_COR = { alta: [180, 35, 24], media: [161, 92, 7] }
+
+// Itens do relatório com indício, na ordem do documento: alta antes de média,
+// depois o desenho mais parecido primeiro.
+function carucRedeclItens(rel) {
+  const forte = r => Math.max(Number(r.coincidencia || 0), Number(r.cobre_novo || 0), Number(r.cobre_cancelado || 0))
+  return (rel.imoveis || []).filter(i => i.redecl && (i.redecl.classe === 'alta' || i.redecl.classe === 'media'))
+    .map(i => ({ i, r: i.redecl }))
+    .sort((a, b) => (a.r.classe === b.r.classe ? 0 : a.r.classe === 'alta' ? -1 : 1) || forte(b.r) - forte(a.r) || String(a.r.cod_imovel).localeCompare(String(b.r.cod_imovel)))
+}
+
+function carucNomeArquivoRedecl(rel) {
+  const slug = carucNorm(rel.uc.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return `redeclaracao-car_${slug}_${rel.gerado_em.slice(0, 10)}.pdf`
+}
+
+async function carucMontarPdfRedeclaracoes(rel, protocolo) {
+  await _agpdfCarregarLibs()
+  const itens = carucRedeclItens(rel)
+  if (!itens.length) throw new Error('nenhum CAR com indício de redeclaração nesta UC.')
+  const cab = await getCabecalhoRelatorio(CARUC_PDF_MODULO)
+  const pdf = _agpdfNovoDocumento()
+  const ctx = _agpdfCtx(pdf, cab, protocolo)
+  ctx.linhaModulo = 'Relatório CAR na UC'
+  const M = AGPDF_M, larg = ctx.W - 2 * M
+  const pct = v => v == null ? '—' : Math.round(100 * Number(v)) + '%'
+  const dt = v => { const d = carucData(v); return d ? d.split('-').reverse().join('/') : '—' }
+  const area = v => v == null ? '—' : _carucN(v) + ' ha'
+  const medida = r => (r.relacao === 'mesmo_desenho' || r.relacao === 'desenho_retificado')
+    ? `${pct(r.coincidencia)} igual` : `${pct(Math.max(Number(r.cobre_novo || 0), Number(r.cobre_cancelado || 0)))} sobreposto`
+  const nAlta = itens.filter(x => x.r.classe === 'alta').length, nMedia = itens.length - nAlta
+  const porRel = k => itens.filter(x => x.r.relacao === k).length
+  const titMesmo = itens.filter(x => x.r.titular === 'mesmo').length, titOutro = itens.filter(x => x.r.titular === 'outro').length
+  const naUc = x => x.r.area_na_uc_ha ?? x.i.area_uc_ha
+  const areaUc = itens.reduce((s, x) => s + Number(naUc(x) || 0), 0)
+  const mun = {}; itens.forEach(x => { const m = x.r.municipio || x.i.municipio || '—'; mun[m] = (mun[m] || 0) + 1 })
+  const calc = itens.map(x => x.r.calculado_em).filter(Boolean).sort().pop()
+
+  // Título
+  pdf.setFont('DMSans', 'bold'); pdf.setFontSize(14); pdf.setTextColor(...AGPDF_COR.floresta)
+  pdf.text('Possível redeclaração de CAR cancelado', M, ctx.y + 2)
+  pdf.setFont('DMSans', 'normal'); pdf.setFontSize(8.6); pdf.setTextColor(...AGPDF_COR.muted)
+  pdf.text(`${rel.uc.nome} · foto diária do SICAR${calc ? ' (análise de ' + new Date(calc).toLocaleDateString('pt-BR') + ')' : ''} · emitido em ${new Date().toLocaleDateString('pt-BR')}`, M, ctx.y + 8)
+  ctx.y += 15
+
+  // Números do topo
+  const kpis = [
+    [String(itens.length), 'CARs que seguem valendo e repetem o desenho de um cancelado', AGPDF_COR.texto],
+    [String(nAlta), 'chance alta', CARUC_RD_COR.alta],
+    [String(nMedia), 'chance média', CARUC_RD_COR.media],
+    [_carucN(areaUc, 0) + ' ha', 'dentro da UC (soma da parte de cada CAR)', AGPDF_COR.texto],
+  ]
+  const kw = (larg - 3 * 5) / 4
+  pdf.setFont('DMSans', 'normal'); pdf.setFontSize(7.2)
+  const linhasKpi = Math.max(...kpis.map(([, rot]) => pdf.splitTextToSize(rot, kw).length))
+  kpis.forEach(([v, rot, cor], k) => {
+    const x = M + k * (kw + 5)
+    pdf.setDrawColor(...AGPDF_COR.floresta); pdf.setLineWidth(0.5); pdf.line(x, ctx.y, x + kw, ctx.y)
+    pdf.setFont('DMSans', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...cor); pdf.text(v, x, ctx.y + 7)
+    pdf.setFont('DMSans', 'normal'); pdf.setFontSize(7.2); pdf.setTextColor(...AGPDF_COR.muted)
+    pdf.text(pdf.splitTextToSize(rot, kw), x, ctx.y + 11.5)
+  })
+  ctx.y += 14 + linhasKpi * 3 + 4
+
+  _agpdfTitulo(ctx, 'Como ler esta lista')
+  _agpdfParagrafo(ctx, `Cada CAR desta lista está ativo ou pendente, toca a ${rel.uc.nome} e tem o desenho parecido com o de um CAR cancelado do mesmo lugar, inscrito antes dele. É sinal a conferir, não conclusão: a regra é a mesma do aviso diário de CAR novo do SIGUC.`)
+  const bul = [
+    nAlta ? `Chance alta (${nAlta}): ${porRel('mesmo_desenho')} com o mesmo desenho (95% ou mais de coincidência) e ${porRel('desenho_retificado')} com o desenho ajustado (80% a 95%), todos do mesmo tipo e no mesmo município do cancelado.` : 'Chance alta: nenhum caso nesta UC.',
+    nMedia ? `Chance média (${nMedia}): a maior parte de um está dentro do outro (50% ou mais), sem chegar a ser o mesmo desenho. Pode ser redeclaração de parte do imóvel, divisão ou junção de áreas.` : 'Chance média: nenhum caso nesta UC.',
+    'Coincidência = área comum ÷ área somada dos dois desenhos. Lotes de assentamento (AST) ficam fora da comparação.',
+    `Titular: ${titMesmo + titOutro === 0 ? 'em nenhum caso foi possível comparar' : `comparado em ${titMesmo + titOutro} de ${itens.length} caso(s) — ${titMesmo} com o mesmo titular do cancelado e ${titOutro} com outro titular (mesmo terreno declarado por outra pessoa: venda, herança ou ocupação, a conferir); nos demais não foi possível comparar`}. A planilha de titulares do SIGUC não tem os CARs mais recentes. Nenhum nome ou CPF entra neste relatório.`,
+    `Municípios: ${Object.entries(mun).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${m} (${n})`).join(', ')}.`,
+    'Os desenhos são os do WFS público do SICAR, simplificados para o quadro; medidas não registrais. Os filtros da tela não recortam este documento: ele traz a lista inteira da UC.',
+  ]
+  bul.forEach(b => _agpdfParagrafo(ctx, '• ' + b))
+
+  _agpdfTitulo(ctx, 'Lista')
+  _agpdfTabela(ctx, {
+    head: [['Nº', 'CAR atual', 'Município', 'Na UC', 'CAR cancelado', 'Desenho', 'Chance']],
+    body: itens.map((x, k) => [String(k + 1), x.r.cod_imovel, x.r.municipio || x.i.municipio || '—',
+      `${_carucN(naUc(x))} ha\n${x.r.pct_imovel_na_uc != null ? _carucN(x.r.pct_imovel_na_uc, 1) + '% do imóvel' : ''}`,
+      x.r.cod_cancelado, medida(x.r), CARUC_REDECL_ROTULO[x.r.classe] || '']),
+    styles: { font: 'DMSans', fontSize: 7, textColor: AGPDF_COR.texto, cellPadding: 1.3, lineColor: AGPDF_COR.borda, lineWidth: 0.1, overflow: 'linebreak' },
+    columnStyles: { 0: { halign: 'right', cellWidth: 8 }, 1: { cellWidth: 44 }, 2: { cellWidth: 24 }, 3: { halign: 'right', cellWidth: 22 }, 4: { cellWidth: 44 }, 5: { cellWidth: 18 }, 6: { cellWidth: 20, fontStyle: 'bold' } },
+    didParseCell: d => { if (d.section === 'body' && d.column.index === 6) d.cell.styles.textColor = CARUC_RD_COR[itens[d.row.index].r.classe] },
+  })
+
+  // Fichas: cabe uma ficha inteira por vez (nunca partida entre páginas).
+  _agpdfNovaPagina(ctx)
+  _agpdfTitulo(ctx, 'Ficha de cada CAR')
+  const imgW = 58, colX = M + imgW + 5, colW = ctx.W - M - colX
+  for (const [k, x] of itens.entries()) {
+    const r = x.r
+    pdf.setFont('DMSans', 'bold'); pdf.setFontSize(8.2)
+    const frase = pdf.splitTextToSize(carucRedeclFrase(r), larg - 6)
+    pdf.setFont('DMSans', 'normal'); pdf.setFontSize(6.8)
+    const mot = (r.motivos || []).length ? pdf.splitTextToSize(r.motivos.join(' '), larg - 6) : []
+    const altura = 7 + frase.length * 3.8 + 44 + (mot.length ? mot.length * 3 + 2 : 0) + 3
+    _agpdfGarantirEspaco(ctx, altura + 3)
+    const y0 = ctx.y
+    // cabeçalho da ficha
+    pdf.setFillColor(...AGPDF_COR.floresta); pdf.circle(M + 6, y0 + 4.2, 2.8, 'F')
+    pdf.setFont('DMSans', 'bold'); pdf.setFontSize(7.5); pdf.setTextColor(255, 255, 255)
+    pdf.text(String(k + 1), M + 6, y0 + 5.3, { align: 'center' })
+    pdf.setFontSize(8.6); pdf.setTextColor(...CARUC_RD_COR[r.classe]); pdf.text(CARUC_REDECL_ROTULO[r.classe] || '', M + 11, y0 + 5.3)
+    pdf.setFont('DMSans', 'normal'); pdf.setTextColor(...AGPDF_COR.muted)
+    pdf.text(CARUC_RD_REL[r.relacao] || r.relacao || '', M + 11 + pdf.getTextWidth((CARUC_REDECL_ROTULO[r.classe] || '') + '   ') + 1, y0 + 5.3)
+    let y = y0 + 9.5
+    pdf.setFont('DMSans', 'bold'); pdf.setFontSize(8.2); pdf.setTextColor(...AGPDF_COR.texto)
+    pdf.text(frase, M + 3, y); y += frase.length * 3.8 + 0.5
+    // desenho
+    let imgH = 0
+    try {
+      const svg = carucRedeclMapaSVG(r, 240, 150).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+      if (svg) {
+        const im = await carucMapaSvgParaImagem(svg, 3)
+        imgH = imgW * im.h / im.w
+        pdf.setDrawColor(...AGPDF_COR.borda); pdf.setLineWidth(0.2)
+        pdf.addImage(im.dataUrl, 'PNG', M + 3, y, imgW, imgH); pdf.rect(M + 3, y, imgW, imgH)
+        // legenda
+        const ly = y + imgH + 3
+        pdf.setLineWidth(0.6); pdf.setDrawColor(213, 94, 0); pdf.setLineDashPattern([1, 0.7], 0); pdf.line(M + 3, ly - 1, M + 8, ly - 1)
+        pdf.setLineDashPattern([], 0); pdf.setDrawColor(0, 114, 178); pdf.line(M + 24, ly - 1, M + 29, ly - 1)
+        pdf.setFont('DMSans', 'normal'); pdf.setFontSize(6.6); pdf.setTextColor(...AGPDF_COR.muted)
+        pdf.text('Cancelado', M + 9.5, ly); pdf.text('Atual', M + 30.5, ly)
+        imgH += 4
+      }
+    } catch (e) { console.warn('[caruc] desenho da redeclaração', e) }
+    // tabela ao lado
+    pdf.autoTable({
+      startY: y, margin: { left: colX, right: M, top: AGPDF_TOPO, bottom: AGPDF_RODAPE }, tableWidth: colW,
+      head: [['', 'CAR atual (segue valendo)', 'CAR cancelado']],
+      body: [
+        ['Número', r.cod_imovel, r.cod_cancelado],
+        ['Situação', CARUC_RD_SIT[r.situacao] || r.situacao || x.i.situacao || '—', 'Cancelado'],
+        ['Tipo', CARUC_RD_TIPO[r.tipo_imovel] || r.tipo_imovel || '—', CARUC_RD_TIPO[r.tipo_cancelado] || r.tipo_cancelado || '—'],
+        ['Área do polígono', area(r.area_ha), area(r.area_cancelado_ha)],
+        ['Inscrição no CAR', dt(r.inscrito_em), dt(r.cancelado_inscrito_em)],
+        ['Na UC', `${area(naUc(x))}${r.pct_imovel_na_uc != null ? ` (${_carucN(r.pct_imovel_na_uc, 1)}% do imóvel)` : ''}`, ''],
+        ['Desenho', { content: `Coincidência ${pct(r.coincidencia)} · ${pct(r.cobre_novo)} do atual dentro do cancelado · ${pct(r.cobre_cancelado)} do cancelado coberto pelo atual`, colSpan: 2 }],
+      ],
+      theme: 'plain',
+      styles: { font: 'DMSans', fontSize: 6.8, textColor: AGPDF_COR.texto, cellPadding: 0.8, overflow: 'linebreak', lineColor: AGPDF_COR.borda },
+      headStyles: { fontStyle: 'bold', textColor: AGPDF_COR.muted, lineWidth: { bottom: 0.3 }, lineColor: AGPDF_COR.floresta },
+      bodyStyles: { lineWidth: { bottom: 0.1 } },
+      columnStyles: { 0: { fontStyle: 'bold', textColor: AGPDF_COR.muted, cellWidth: 22 } },
+    })
+    y = Math.max(y + imgH, pdf.lastAutoTable.finalY) + 2
+    if (mot.length) {
+      pdf.setFont('DMSans', 'normal'); pdf.setFontSize(6.8); pdf.setTextColor(...AGPDF_COR.muted)
+      pdf.text(mot, M + 3, y + 2); y += mot.length * 3 + 2
+    }
+    y += 1.5
+    pdf.setDrawColor(...AGPDF_COR.borda); pdf.setLineWidth(0.25)
+    pdf.roundedRect(M, y0, larg, y - y0, 1.5, 1.5)
+    ctx.y = y + 4
+  }
+
+  const logos = {
+    gov: cab.logoGoverno ? await _agpdfBuscarDataURL(cab.logoGoverno) : null,
+    secr: cab.logoSecr ? await _agpdfBuscarDataURL(cab.logoSecr) : null,
+  }
+  _agpdfAplicarCabecalhoRodapeGlobal(ctx, logos)
+  return pdf
+}

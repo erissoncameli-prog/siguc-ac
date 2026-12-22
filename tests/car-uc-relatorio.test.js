@@ -869,8 +869,35 @@ test('redeclaração: UC fora da foto diária diz "não analisado", nunca "sem i
   const card = page.locator('.kpi-card', { hasText: 'Possível redeclaração de CAR cancelado' });
   await expect(card).toContainText('—');
   await expect(card).toContainText('só nas UCs estaduais');
+  await expect(page.locator('#caruc-btn-redecl')).toHaveCount(0);
   const v = await page.evaluate(() => CARUC_FILTROS.find(f => f.chave === 'redecl').valores(_carucRel.imoveis[0]));
   expect(v).toEqual(['Não analisado (UC fora da foto diária)']);
+});
+
+test('PDF das redeclarações: botão só com caso, lista inteira (sem os filtros) e ficha com o desenho', async ({ page }) => {
+  const r = [{ ...REDECL_B[0], situacao: 'AT', tipo_imovel: 'IRU', municipio: 'Sena Madureira', area_ha: 120.5,
+    area_na_uc_ha: 118.2, pct_imovel_na_uc: 98.1, tipo_cancelado: 'IRU', area_cancelado_ha: 121.3, calculado_em: '2026-12-22T10:00:00Z' }];
+  await page.addInitScript(x => { window.__REDECL = x }, r);
+  await abrir(page);
+  await gerar(page);
+  const btn = page.locator('#caruc-btn-redecl');
+  await expect(btn).toContainText('PDF das redeclarações (1)');
+  // um filtro que esconde o AC-B na tela não tira o caso do documento
+  await page.evaluate(() => { _carucBusca = 'AC-A'; carucAtualizar() });
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), btn.click()]);
+  expect(d.suggestedFilename()).toMatch(/^redeclaracao-car_resex-de-teste_\d{4}-\d{2}-\d{2}\.pdf$/);
+  const buf = fs.readFileSync(await d.path());
+  const { PDFParse } = require('pdf-parse');
+  const texto = (await new PDFParse({ data: buf }).getText()).text.replace(/\s+/g, ' ');
+  expect(texto).toContain('Possível redeclaração de CAR cancelado');
+  expect(texto).toContain('RESEX de Teste');
+  expect(texto).toContain('Pode redeclarar o CAR AC-VELHO, cancelado: 97% do mesmo desenho');
+  expect(texto).toContain('Chance alta');
+  expect(texto).toContain('Imóvel rural (IRU)');
+  expect(texto).toContain('121,30 ha');
+  expect(texto).toContain('98,1% do imóvel');
+  expect(texto).not.toMatch(/\d{3}\.\d{3}\.\d{3}-\d{2}/);   // nenhum CPF
+  expect(buf.toString('latin1')).toMatch(/\/Subtype\s*\/Image/);   // o desenho dos dois CARs
 });
 
 test('link do Painel das UCs (?redecl=1) abre a lista de possíveis redeclarações', async ({ page }) => {

@@ -740,6 +740,12 @@ Fase 1 do aviso de CAR novo ao gestor (plano e decisões do dono em `docs/car/pl
   vira "sem indício"), frase direta na linha (`carucRedeclFrase`) e "Ver os dois desenhos" (`carucRedeclMapaSVG`, cancelado
   tracejado laranja × este CAR azul, quadro claro nos dois temas). O filtro `novo` ficou só "Novo nos últimos 90 dias".
   Sobreposição entre CARs agora diz se o outro está cancelado (filtro "Sobrepõe CAR cancelado"). Painel das UCs: coluna
+- **PDF das redeclarações** (migration 387, 22/12/2026): botão "PDF das redeclarações (N)" no CAR na UC, só quando há caso.
+  `carucMontarPdfRedeclaracoes` (`js/car-uc-relatorio-export.js`): resumo (números, como ler, lista) + uma ficha por CAR com a
+  frase, o desenho (`carucRedeclMapaSVG` rasterizado) e o quadro atual × cancelado. Sempre a lista INTEIRA da UC (`_carucRel`), os
+  filtros da tela não recortam. A view `vw_car_sicar_redeclaracoes_uc` ganhou situação, tipo, município, áreas e parte na UC do CAR
+  atual e tipo/área do cancelado (colunas ao final). No desenho, o cancelado tracejado fica POR CIMA do atual (com o mesmo
+  desenho, o contorno dele sumia).
   "Possível redeclaração", o número abre `relatorios.html?uc=<id>&redecl=1#car`. Guardas: 4 testes em
   `tests/car-uc-relatorio.test.js` (contrafactual conferido) e o de CAR em `tests/painel-ucs.test.js`.
 - **`data/uc_detalhes.json` é público**: nunca e-mail pessoal nem celular nele (só `.gov.br` e telefone fixo); contato do

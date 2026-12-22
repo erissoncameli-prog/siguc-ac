@@ -452,7 +452,7 @@ async function carucBuscarRedeclaracoes(ucId) {
   try {
     const [r, m] = await Promise.all([
       db.from('vw_car_sicar_redeclaracoes_uc')
-        .select('cod_imovel,cod_cancelado,classe,relacao,titular,coincidencia,cobre_novo,cobre_cancelado,mesmo_tipo,mesmo_municipio,inscrito_em,cancelado_inscrito_em,cancelado_desde,cancelado_desde_min,motivos,geom_imovel,geom_cancelado,calculado_em')
+        .select('cod_imovel,cod_cancelado,classe,relacao,titular,coincidencia,cobre_novo,cobre_cancelado,mesmo_tipo,mesmo_municipio,inscrito_em,cancelado_inscrito_em,cancelado_desde,cancelado_desde_min,motivos,geom_imovel,geom_cancelado,calculado_em,situacao,tipo_imovel,municipio,area_ha,area_na_uc_ha,pct_imovel_na_uc,tipo_cancelado,area_cancelado_ha')
         .eq('uc_id', ucId),
       db.from('car_sicar_imovel_uc').select('cod_imovel').eq('uc_id', ucId).limit(1),
     ])
