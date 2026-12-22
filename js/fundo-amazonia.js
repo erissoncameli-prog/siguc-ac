@@ -1,6 +1,6 @@
 // ── SIGUC-AC · Fundo Amazônia — regras de cálculo (prefixo fam) ───────
 // Usado por pages/fundo-amazonia.html. Só conta: nada de tela aqui.
-// Dado vem de fa_dados() (migration 384).
+// Dado vem de fa_dados() (migrations 384 e 385).
 
 const FAM_ETAPAS = {
   instrucao: 'Instrução na SEMA', seplan_ugp: 'Análise SEPLAN/UGP', selic: 'Licitação (SELIC)', pge: 'Parecer da PGE',
@@ -66,7 +66,8 @@ function famFontes(importacoes) {
 function famAlertas(c, d) {
   const a = []
   for (const z of c.prazos) {
-    if (z.concluido_em || z.dias > FAM_DIAS_AVISO) continue
+    // Encaminhamento (migration 385) só alerta depois de vencido.
+    if (z.concluido_em || z.dias > (z.tipo === 'encaminhamento' ? -1 : FAM_DIAS_AVISO)) continue
     a.push({ grave: z.dias < 0, aba: 'prazos', texto: z.titulo, detalhe: z.dias < 0 ? `venceu há ${-z.dias} ${z.dias === -1 ? 'dia' : 'dias'}` : z.dias === 0 ? 'vence hoje' : `vence em ${z.dias} ${z.dias === 1 ? 'dia' : 'dias'}` })
   }
   for (const i of c.itens) if (i.saldo < 0) a.push({ grave: true, aba: 'itens', texto: `${i.codigo} ${i.descricao}`, detalhe: 'pago acima do previsto no item' })

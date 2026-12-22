@@ -5,6 +5,9 @@
 
 ## Estado atual — 21/12/2026
 
+- **Fundo Amazônia, relatório técnico (22/12, `main`)**: aba Relatório emite o documento em Word (ABNT) com os dados do
+  momento. Migration 385 e textos de dezembro aplicados em produção (a carga fica fora do repositório). Falta enviar as
+  29 fotos pela tela e importar os dois relatórios do SICAF; até lá o documento avisa que o valor pago está incompleto.
 - **Fundo Amazônia, fase 1 (22/12, `main`)**: grupo novo **Projetos** no menu, com a página Fundo Amazônia (Painel, Itens,
   Processos, Pagamentos, Prazos) e importação do relatório do SICAF. Migration 384 e carga inicial aplicadas em produção
   (a carga fica fora do repositório, que é público). Falta importar pela tela os dois relatórios do SICAF e definir os

@@ -15,14 +15,20 @@
 <script src="../js/layout.js"></script>
 <script src="../js/fundo-amazonia.js"></script>
 <script src="../js/fundo-amazonia-sicaf.js"></script>
+<script src="../js/config-sistema.js"></script>
+<script src="../js/fotos-privadas.js"></script>
+<script src="../js/foto-otimizar.js"></script>
+<script src="../js/fundo-amazonia-relatorio.js"></script>
+<script src="../js/fundo-amazonia-relatorio-tela.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
 <script>
 // Fundo Amazônia — controle dos produtos da SEMA (contas em js/fundo-amazonia.js,
-// leitura do SICAF em js/fundo-amazonia-sicaf.js, banco na migration 384).
+// leitura do SICAF em js/fundo-amazonia-sicaf.js, aba Relatório em
+// js/fundo-amazonia-relatorio-tela.js, banco nas migrations 384 e 385).
 // Estado da tela no endereço: #aba=&prod=
-const FA_ABAS = [['painel', 'Painel'], ['itens', 'Itens'], ['processos', 'Processos'], ['pagamentos', 'Pagamentos'], ['prazos', 'Prazos']]
+const FA_ABAS = [['painel', 'Painel'], ['itens', 'Itens'], ['processos', 'Processos'], ['pagamentos', 'Pagamentos'], ['prazos', 'Prazos'], ['relatorio', 'Relatório']]
 const _fa = { d: null, c: null, aba: 'painel', prod: '' }
 const faBRL = v => formatBRL(Number(v || 0))
 const faPct = v => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(v)}%`
@@ -77,7 +83,7 @@ function faTeclaAba(ev) {
 
 function faRender() {
   const { c, d } = _fa
-  const corpo = { painel: faPainelHTML, itens: faItensHTML, processos: faProcessosHTML, pagamentos: faPagamentosHTML, prazos: faPrazosHTML }[_fa.aba]()
+  const corpo = { painel: faPainelHTML, itens: faItensHTML, processos: faProcessosHTML, pagamentos: faPagamentosHTML, prazos: faPrazosHTML, relatorio: faRelatorioHTML }[_fa.aba]()
   document.getElementById('fam').innerHTML = `
     <header class="fam-cab"><div><h1>Fundo Amazônia</h1>
       <p>Rumo ao Desmatamento Ilegal Zero no Acre, Fase II. Produtos sob responsabilidade da SEMA.${c.corte ? ` Pagamentos até ${famDataBr(c.corte)}.` : ''}</p></div>
@@ -100,7 +106,7 @@ function faPainelHTML() {
   const { c, d } = _fa, t = c.total
   const kpi = (rot, val, sub, cls = 'neutro') => `<div class="kpi-card ${cls}"><div class="kpi-label">${rot}</div><div class="kpi-valor">${val}</div><div class="fam-sub">${sub}</div></div>`
   const alertas = famAlertas(c, d)
-  const prox = c.prazos.filter(z => !z.concluido_em)[0]
+  const prox = c.prazos.filter(z => !z.concluido_em && z.tipo !== 'encaminhamento')[0]
   const barra = v => `<span class="fam-barra" aria-hidden="true"><i style="width:${Math.min(100, Math.max(0, v))}%"></i></span>`
   return `
     <div class="fam-kpis">
@@ -183,7 +189,7 @@ async function faGravar(fn, ok) {
     if (!data?.length) throw new Error('nenhuma linha gravada')
   } catch (e) {
     console.error(e)
-    toast('Não foi possível salvar. Confira os campos e tente de novo.', 'error')
+    toast(e?.aviso || 'Não foi possível salvar. Confira os campos e tente de novo.', 'error')
     faRender()
     return false
   }
@@ -229,12 +235,12 @@ function faPrazosHTML() {
     ${l.length ? `<div class="table-wrap"><table class="fam-tab"><thead><tr><th>Prazo</th><th>Data</th><th>Situação</th><th>Responsável</th></tr></thead><tbody>${l.map(z => {
       const [cls, txt] = z.concluido_em ? ['badge-verde', `Concluído em ${famDataBr(z.concluido_em)}`] : z.dias < 0 ? ['badge-erro', `Vencido há ${-z.dias} ${z.dias === -1 ? 'dia' : 'dias'}`]
         : [z.dias <= FAM_DIAS_AVISO ? 'badge-ouro' : 'badge-cinza', z.dias === 0 ? 'Vence hoje' : `Faltam ${z.dias} ${z.dias === 1 ? 'dia' : 'dias'}`]
-      return `<tr><th scope="row">${_fa.d.pode_editar ? `<button type="button" class="fam-link" onclick="faEditarPrazo('${z.id}')">${esc(z.titulo)}</button>` : esc(z.titulo)}<span class="fam-min">${esc([z.produto, z.observacao].filter(Boolean).join(' · '))}</span></th>
+      return `<tr><th scope="row">${_fa.d.pode_editar ? `<button type="button" class="fam-link" onclick="faEditarPrazo('${z.id}')">${esc(z.titulo)}</button>` : esc(z.titulo)}<span class="fam-min">${esc([z.tipo === 'encaminhamento' ? 'Encaminhamento' : '', z.produto, z.observacao].filter(Boolean).join(' · '))}</span></th>
         <td>${famDataBr(z.data)}</td><td><span class="badge ${cls}">${txt}</span></td><td>${esc(z.responsavel) || 'Sem responsável'}</td></tr>` }).join('')}</tbody></table></div>` : '<p>Nenhum prazo cadastrado.</p>'}</section>`
 }
 
 // ── Janela de edição ──────────────────────────────────────────────
-// campos: [nome, rótulo, tipo ('text'|'date'|'number'|'textarea'|[[valor, rótulo]…]), valor, { obrig, larga }]
+// campos: [nome, rótulo, tipo ('text'|'date'|'number'|'textarea'|[[valor, rótulo]…]), valor, { obrig, larga, max, linhas, dica }]
 function faJanela(titulo, campos, salvar, extra = '') {
   document.getElementById('fam-janela')?.remove()
   const ov = document.createElement('div')
@@ -243,8 +249,8 @@ function faJanela(titulo, campos, salvar, extra = '') {
     <div class="modal-body"><div class="fam-form">${campos.map(([n, r, t, v, o = {}]) => {
       const a = `class="form-control" name="${n}"${o.obrig ? ' required' : ''}`
       return `<label class="${o.larga || t === 'textarea' ? 'larga' : ''}"><span>${esc(r)}</span>${Array.isArray(t) ? `<select ${a}>${faOpcoes(t, v)}</select>`
-        : t === 'textarea' ? `<textarea ${a} rows="3">${esc(v)}</textarea>`
-        : `<input ${a} type="${t}" value="${esc(String(v ?? ''))}"${t === 'number' ? ` step="0.01" min="0"${o.max ? ` max="${o.max}"` : ''}` : ''}>`}</label>`
+        : t === 'textarea' ? `<textarea ${a} rows="${o.linhas || 3}">${esc(v)}</textarea>`
+        : `<input ${a} type="${t}" value="${esc(String(v ?? ''))}"${t === 'number' ? ` step="0.01" min="0"${o.max ? ` max="${o.max}"` : ''}` : ''}>`}${o.dica ? `<small class="fam-min">${esc(o.dica)}</small>` : ''}</label>`
     }).join('')}</div>${extra}</div>
     <div class="modal-footer"><button type="button" class="btn btn-secondary" data-fechar>Cancelar</button><button type="submit" class="btn btn-primary">Salvar</button></div></form></div>`
   ov.querySelectorAll('.modal-close, [data-fechar]').forEach(b => b.addEventListener('click', () => ov.remove()))
@@ -282,7 +288,7 @@ function faEditarProcesso(id) {
 function faEditarPrazo(id) {
   const z = _fa.d.prazos.find(x => x.id === id) || {}
   faJanela(id ? 'Prazo' : 'Novo prazo', [['titulo', 'O que vence', 'text', z.titulo, { obrig: true, larga: true }], ['data', 'Data', 'date', z.data, { obrig: true }],
-    ['produto', 'Produto', [['', 'Projeto todo'], ..._fa.d.produtos.map(p => [p.codigo, `${p.codigo} ${p.nome}`])], z.produto], ['responsavel', 'Responsável', 'text', z.responsavel], ['concluido_em', 'Concluído em', 'date', z.concluido_em], ['observacao', 'Observação', 'textarea', z.observacao]],
+    ['produto', 'Produto', [['', 'Projeto todo'], ..._fa.d.produtos.map(p => [p.codigo, `${p.codigo} ${p.nome}`])], z.produto], ['responsavel', 'Responsável', 'text', z.responsavel], ['tipo', 'Tipo', [['prazo', 'Prazo'], ['encaminhamento', 'Encaminhamento à gestão']], z.tipo || 'prazo'], ['concluido_em', 'Concluído em', 'date', z.concluido_em], ['observacao', 'Observação', 'textarea', z.observacao]],
   v => (id ? db.from('fa_prazos').update(v).eq('id', id) : db.from('fa_prazos').insert(v)).select('id'))
 }
 

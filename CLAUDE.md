@@ -778,7 +778,7 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
 - Planilha (ExcelJS): Ranking, Série anual, Notas. Guarda: `tests/painel-ucs.test.js` (13; fixture com a série REAL em
   `tests/fixtures/painel-ucs-dados.json`). `pwa/sw.js`: frota 123 → 124 (`js/layout.js`).
 
-## Fundo Amazônia (migration 384)
+## Fundo Amazônia (migrations 384 e 385)
 `pages/fundo-amazonia.html` controla os produtos da SEMA no projeto, com os itens do Plano de Trabalho como base.
 - **REPOSITÓRIO PÚBLICO: nenhum valor, pagamento, credor ou responsável real** em migration, fixture ou script. O teste usa dado
   inventado. A carga inicial fica fora do repositório.
@@ -790,6 +790,15 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
 - No menu fica no grupo **Projetos** (`js/layout.js`; outro projeto = outro item, com o próprio `modulo:`). O grupo não tem
   `modulo:`: some sozinho para quem não vê nenhum item. `modulos.grupo` continua 'Fundo Amazônia' (é regra de acesso, não rótulo).
 - Módulo `fundo-amazonia` sem padrão de grupo: super_admin e diretor editam, secretario vê, o resto precisa ser liberado.
+- **Relatório técnico emitido a qualquer hora** (migration 385, aba Relatório): `js/fundo-amazonia-relatorio.js` (`famRel*`)
+  monta o Word em ABNT no navegador (`js/vendor/docx-9.19.0.min.js`, carregado no clique) e
+  `js/fundo-amazonia-relatorio-tela.js` cuida da aba. **Número sai sempre de `fa_dados()` na emissão; análise é texto
+  editável em `fa_relatorio_textos`, com a data a que se refere.** Nunca escrever número calculável dentro do gerador.
+  - Encaminhamento = linha de `fa_prazos` com `tipo = 'encaminhamento'`.
+  - Fotos em `fa_evidencias` + bucket PRIVADO `fa-evidencias` (quem edita pode apagar o arquivo). ROPA TRAT-024.
+  - Dado que falta (SICAF não importado, foto não enviada, texto antigo) AVISA na tela, nunca impede a emissão. O valor
+    pago incompleto é dito também dentro do documento.
+  - Texto, legenda e foto reais nunca entram no repositório.
 - Guarda: `tests/fundo-amazonia.test.js`.
 
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)

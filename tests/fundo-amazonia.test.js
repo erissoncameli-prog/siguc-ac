@@ -11,9 +11,12 @@
 //  • contas: pago por item vem do empenho; pagamento sem item entra só no
 //    total; centavos exatos; pago anterior somado e avisado se duplicar;
 //  • tela: abas, filtro, classificar empenho, importar, gravação negada pela
-//    RLS (zero linhas) vira erro, quem só consulta não vê botão de editar.
+//    RLS (zero linhas) vira erro, quem só consulta não vê botão de editar;
+//  • relatório técnico: o .docx sai com os números da emissão, os textos e as
+//    fotos do banco; texto vazio ou foto pendente é avisado e fica de fora.
 const fs = require('node:fs')
 const path = require('node:path')
+const JSZip = require('jszip')
 const { test, expect } = require('@playwright/test')
 
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500'
@@ -56,8 +59,15 @@ const DADOS = {
     { nota: 'N3', data: '2026-03-02', credor: 'Três', empenho: 'E3', fonte: '99990303', valor: 700, valor_anulado: 0 },
   ],
   importacoes: [{ exercicio: 2026, fonte: '99990202', periodo_fim: '2026-06-30' }, { exercicio: 2026, fonte: '99990303', periodo_fim: '2026-05-31' }],
-  prazos: [{ id: 'pz-1', titulo: 'Prazo vencido de teste', data: '2026-01-10' }, { id: 'pz-2', titulo: 'Prazo longe', data: '2099-01-01' }],
+  prazos: [{ id: 'pz-1', titulo: 'Prazo vencido de teste', data: '2026-01-10' }, { id: 'pz-2', titulo: 'Prazo longe', data: '2099-01-01' },
+    { id: 'pz-3', titulo: 'Decisão de teste', data: '2099-02-01', tipo: 'encaminhamento', responsavel: 'Setor X' }],
+  textos: [
+    { id: 'tx-1', secao: 'introducao', produto: null, titulo: null, texto: 'Primeiro parágrafo inventado.\n\nSegundo com **destaque**.\n\n- ponto um\n- ponto dois', ordem: 0, posicao: '2026-01-05' },
+    { id: 'tx-2', secao: 'produto', produto: 'P1', titulo: 'O que foi entregue', texto: 'Entrega inventada & conferida.', ordem: 1, posicao: '2026-01-05' },
+  ],
+  evidencias: [{ id: 'ev-1', texto_id: 'tx-2', legenda: 'Foto de teste', fonte: 'acervo de teste', ordem: 0, fotos: [{ arquivo: 'Fig01.jpg', url: null }, { arquivo: 'fig02.jpg', url: null }] }],
 }
+const FOTO = fs.readFileSync(path.join(__dirname, '..', 'data', 'logos', 'fundo-amazonia.png'))
 
 async function modulo(page) {
   await page.setContent('<!doctype html><html><body></body></html>')
@@ -75,10 +85,15 @@ async function abrir(page, { dados = DADOS, hash = '', linhas = 1, erro = null, 
       const c = orig(...a)
       return new Proxy(c, { get(t, k) {
         if (k === 'rpc') return (fn, args) => {
-          if (fn === 'fa_dados') return Promise.resolve(o.erro ? { data: null, error: o.erro } : { data: structuredClone(o.dados), error: null })
+          if (fn === 'fa_dados') return Promise.resolve(o.erro ? { data: null, error: o.erro } : { data: (d => { window.__mudar?.(d); return d })(structuredClone(o.dados)), error: null })
           if (fn === 'fa_importar_sicaf') { window.__gravou.push([fn, args]); return Promise.resolve({ data: { pagamentos: 2, novos: 2, fora_do_relatorio: [] }, error: null }) }
           return t.rpc(fn, args)
         }
+        if (k === 'storage') return { from: b => ({
+          upload: (p, blob) => { window.__gravou.push(['storage', b, blob.type]); return Promise.resolve({ data: { path: p }, error: null }) },
+          getPublicUrl: p => ({ data: { publicUrl: `https://x.supabase.co/storage/v1/object/public/${b}/${p}` } }),
+          remove: () => Promise.resolve({ error: null }),
+          createSignedUrl: () => Promise.resolve({ data: { signedUrl: '../pwa/icons/mascote.png' }, error: null }) }) }
         if (k === 'from') return tab => {
           if (!tab.startsWith('fa_')) return t.from(tab)
           const q = { update(v) { this.v = ['update', v]; return this }, insert(v) { this.v = ['insert', v]; return this }, eq(c2, v) { this.onde = [c2, v]; return this },
@@ -182,6 +197,69 @@ test('importar: confirma antes de gravar e só manda item que existe', async ({ 
   expect(p.pagamentos.map(x => x.item)).toEqual([null, null])
 })
 
+// Emite pela tela e devolve o nome e o XML do Word.
+async function emitir(page) {
+  await page.getByRole('button', { name: 'Emitir relatório (Word)' }).click()
+  await expect(page.getByText('Emitir com estes avisos?')).toBeVisible()
+  const [baixado] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Emitir', exact: true }).click()])
+  const zip = await JSZip.loadAsync(fs.readFileSync(await baixado.path()))
+  const xml = await zip.file('word/document.xml').async('string')
+  return { nome: baixado.suggestedFilename(), xml, texto: xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, ''), fotos: Object.keys(zip.files).filter(f => /^word\/media\/./.test(f)).length }
+}
+
+test('relatório: Word com os números da emissão, textos do banco e foto pendente avisada', async ({ page }) => {
+  await abrir(page, { hash: '#aba=relatorio' })
+  await expect(page.locator('#fam-corpo')).toContainText('2 fotos ainda não foram enviadas')
+  // muda no banco depois de a tela abrir: o arquivo sai com o valor novo
+  await page.evaluate(() => { window.__mudar = d => { d.pagamentos[1].valor = 1700 } })
+  const r = await emitir(page)
+  expect(r.nome).toMatch(/^Relatorio_Tecnico_Fundo_Amazonia_\d{4}-\d\d-\d\d\.docx$/)
+  expect(r.texto).toContain('2.200,30')
+  expect(r.texto).not.toContain('2.000,30')
+  expect(r.texto).toContain('Entrega inventada &amp; conferida.')
+  expect(r.texto).toContain('Decisão de teste')
+  expect(r.texto).toMatch(/a\) ?ponto um|ponto um;/)
+  expect(r.texto).not.toContain('**')
+  expect(r.texto).not.toMatch(/undefined|NaN|\[object/)
+  expect(r.texto).not.toContain('Foto de teste')
+})
+
+test('relatório: envia as fotos pendentes pelo nome do arquivo, sem repetir', async ({ page }) => {
+  await abrir(page, { hash: '#aba=relatorio' })
+  await page.locator('#fam-fotos').setInputFiles([{ name: 'FIG01.JPG', mimeType: 'image/png', buffer: FOTO }, { name: 'outra.jpg', mimeType: 'image/png', buffer: FOTO }])
+  await expect.poll(() => page.evaluate(() => window.__gravou.length)).toBe(2)
+  const [subiu, gravou] = await page.evaluate(() => window.__gravou)
+  expect(subiu.slice(0, 2)).toEqual(['storage', 'fa-evidencias'])
+  expect(subiu[2]).toMatch(/image\/(jpeg|png)/)
+  expect(gravou[3]).toEqual(['id', 'ev-1'])
+  expect(gravou[2].fotos).toEqual([{ arquivo: 'Fig01.jpg', url: expect.stringContaining('/fa-evidencias/ev-1/') }, { arquivo: 'fig02.jpg', url: null }])
+})
+
+test('relatório: a foto enviada entra no Word com a legenda', async ({ page }) => {
+  const dados = structuredClone(DADOS)
+  dados.evidencias[0].fotos = [{ arquivo: 'a.png', url: 'https://x.supabase.co/storage/v1/object/public/fa-evidencias/ev-1/a.png' }]
+  await abrir(page, { dados, hash: '#aba=relatorio' })
+  const r = await emitir(page)
+  expect(r.texto).toMatch(/Figura 2 – Foto de teste/)
+  expect(r.texto).toContain('Fonte: acervo de teste.')
+  expect(r.fotos).toBeGreaterThanOrEqual(3)
+})
+
+test('relatório: editar um texto grava a posição', async ({ page }) => {
+  await abrir(page, { hash: '#aba=relatorio' })
+  await page.getByRole('button', { name: 'O que foi entregue' }).click()
+  await page.locator('#fam-janela textarea').fill('Texto novo')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.locator('#fam-janela')).toHaveCount(0)
+  expect((await page.evaluate(() => window.__gravou))[0]).toEqual(['fa_relatorio_textos', 'update', expect.objectContaining({ texto: 'Texto novo', posicao: expect.stringMatching(/^\d{4}-/) }), ['id', 'tx-2']])
+})
+
+test('relatório: quem só consulta emite, mas não edita', async ({ page }) => {
+  await abrir(page, { dados: { ...DADOS, pode_editar: false }, hash: '#aba=relatorio' })
+  await expect(page.getByRole('button', { name: 'Emitir relatório (Word)' })).toBeVisible()
+  await expect(page.locator('#fam .fam-tab-textos button')).toHaveCount(0)
+})
+
 test('quem só consulta não edita; quem não tem acesso recebe a explicação', async ({ page }) => {
   await abrir(page, { dados: { ...DADOS, pode_editar: false }, hash: '#aba=pagamentos' })
   await expect(page.getByRole('button', { name: /Importar/ })).toHaveCount(0)
@@ -195,7 +273,7 @@ test('sem acesso', async ({ page }) => {
 test('celular: nenhuma aba rola de lado', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await abrir(page)
-  for (const a of ['painel', 'itens', 'processos', 'pagamentos', 'prazos']) {
+  for (const a of ['painel', 'itens', 'processos', 'pagamentos', 'prazos', 'relatorio']) {
     await page.locator(`#fam-aba-${a}`).click()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), a).toBeLessThanOrEqual(0)
   }
