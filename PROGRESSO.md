@@ -28,6 +28,11 @@
 - **Quem acompanha as demandas ao IMAC (25/12, `main`)**: a chefia libera, pelo botão "Quem acompanha" no Painel do Gestor,
   técnicos lotados no DEUC para ver e agir em todas as demandas (motivo, prazo opcional, revogar com motivo). Migration 390
   aplicada em produção. **Ninguém foi liberado ainda**: o chefe do DEUC escolhe quem.
+- **Registro no SEI das demandas ao IMAC (25/12, `main`)**: campos de processo e documento SEI em cada demanda, com aviso na faixa
+  Hoje do que ainda não foi registrado. Migration 393 aplicada. **Integração automática com o SEI (gerar processo/documento): pendente
+  de decisão** — depende do administrador do SEI do Governo do Acre cadastrar o SIGUC como sistema (webservice SOAP do SEI:
+  `gerarProcedimento`, `incluirDocumento`, bloco de assinatura), liberar a chave/endereço de rede e dizer a versão do SEI. Assinatura
+  continua sendo feita pela pessoa dentro do SEI.
 
 
 - **Fundo Amazônia, painel novo (22/12, `main`)**: o Painel abre na visão da gestão e tem um botão para a mesa de controle

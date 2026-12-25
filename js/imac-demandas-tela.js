@@ -89,6 +89,7 @@ function imdDesenhar() {
     + cartaoHoje('conferir', hoje.conferir, hoje.conferir === 1 ? 'mudança no SICAR para conferir' : 'mudanças no SICAR para conferir', 'alerta')
     + cartaoHoje('enviar', hoje.enviar, hoje.enviar === 1 ? 'demanda pronta, ainda não enviada' : 'demandas prontas, ainda não enviadas', '')
     + cartaoHoje('concluir', hoje.concluir, hoje.concluir === 1 ? 'demanda atendida para concluir' : 'demandas atendidas para concluir', 'ok')
+    + cartaoHoje('sei', hoje.sei, hoje.sei === 1 ? 'demanda sem registro no SEI' : 'demandas sem registro no SEI', 'sei')
 
   corpo.innerHTML = `
     <div class="imd-topo">
@@ -144,6 +145,8 @@ function imdCartao(d) {
     <div class="imd-card-l1"><span class="imd-prot">${esc(d.protocolo)}</span><span class="imd-chip">${bico(a.icone)} ${esc(a.rotulo)}</span></div>
     <div class="imd-card-tit">${esc(d.titulo)}</div>
     <div class="imd-card-meta">${esc(d.uc_nome || 'Sem UC')}${nV ? ` · ${nV} ${nV === 1 ? 'item ligado' : 'itens ligados'}` : ''}</div>
+    ${d.sei_processo ? `<div class="imd-card-sei">SEI <span class="imd-cod">${esc(d.sei_processo)}</span>${d.sei_documento ? ` · doc. ${esc(d.sei_documento)}` : ''}</div>`
+      : (imdSemSei(d) ? '<div class="imd-card-sei falta">Sem registro no SEI</div>' : '')}
     <div class="imd-card-sit">${p ? `<span class="imd-prazo ${p.nivel}">${bico('clock')} ${esc(p.texto)}</span>` : `<span class="imd-sit-${esc(d.situacao)}">${esc(sit.rotulo)}</span>`}
       ${d.reiteracoes ? `<span class="imd-reit">${d.reiteracoes}ª cobrança</span>` : ''}</div>
     ${IMD.pode && prox ? `<button type="button" class="btn btn-xs ${prox.urgente ? 'btn-danger' : 'btn-primary'} imd-card-acao" data-imd-acao="${prox.acao}" data-id="${esc(d.id)}">${esc(prox.rotulo)}</button>` : ''}
@@ -151,18 +154,20 @@ function imdCartao(d) {
 }
 
 function _imdClique(ev) {
-  const t = ev.target.closest('[data-imd],[data-imd-rapido],[data-imd-assunto],[data-imd-acao],[data-imd-abrir],[data-imd-doc],[data-imd-canc]')
+  const t = ev.target.closest('[data-imd],[data-imd-rapido],[data-imd-assunto],[data-imd-acao],[data-imd-abrir],[data-imd-doc],[data-imd-canc],[data-imd-copiar]')
   if (!t) return
   if (t.dataset.imdAcao !== undefined) {
     ev.stopPropagation()
     const d = IMD.lista.find(x => x.id === t.dataset.id) || IMD.ficha
     if (t.dataset.imdAcao === 'editar') imdAbrirForm(d)
+    else if (t.dataset.imdAcao === 'sei') imdAbrirSei(d)
     else imdAbrirAcao(d, t.dataset.imdAcao)
     return
   }
   if (t.dataset.imdRapido !== undefined) { IMD.filtro.rapido = IMD.filtro.rapido === t.dataset.imdRapido ? '' : t.dataset.imdRapido; imdDesenhar(); return }
   if (t.dataset.imdAssunto !== undefined) { IMD.filtro.assunto = t.dataset.imdAssunto; imdDesenhar(); return }
   if (t.dataset.imdDoc !== undefined) { imdAbrirDocumento(t.dataset.imdBucket, t.dataset.imdDoc, t); return }
+  if (t.dataset.imdCopiar !== undefined) { _imdCopiar(t.dataset.imdCopiar, t); return }
   if (t.dataset.imdCanc !== undefined) { IMD.cancSoPedido = !IMD.cancSoPedido; imdDesenharCancelamentos(); return }
   if (t.dataset.imdAbrir) { imdAbrirFicha(t.dataset.imdAbrir); return }
   const a = t.dataset.imd
@@ -232,7 +237,7 @@ function imdFichaHTML(d) {
         ${linha('UC', esc(d.uc_nome || '—'))}
         ${linha('Responsável', esc(d.responsavel_nome || '—'))}
         ${linha('Enviado em', d.enviado_em ? esc(imdDataBR(d.enviado_em)) : '')}
-        ${linha('Ofício / SEI', esc(d.numero_oficio || ''))}
+        ${linha('Ofício', esc(d.numero_oficio || ''))}
         ${linha('Processo no IMAC', esc(d.numero_processo || ''))}
         ${linha('Prazo', d.prazo_em ? esc(imdDataBR(d.prazo_em)) + ` (${d.prazo_dias} dias)` : '')}
         ${linha('Cobranças', d.reiteracoes ? String(d.reiteracoes) : '')}
@@ -245,6 +250,7 @@ function imdFichaHTML(d) {
       ${d.descricao ? `<p class="imd-desc">${esc(d.descricao)}</p>` : ''}
       <div class="imd-docs">${doc(d.documento_bucket, d.documento_path, d.dossie_protocolo ? 'PDF do dossiê' : 'Documento enviado')}${doc('imac-documentos', d.resposta_path, 'Resposta do IMAC')}</div>
       </section>
+      ${imdSeiSecaoHTML(d)}
       <section class="imd-sec"><h4>O que esta demanda trata</h4>${vinc ? `<ul class="imd-vincs">${vinc}</ul>` : '<p class="imd-vazio">Nada ligado.</p>'}
         ${(d.vinculos_detalhe || []).some(v => v.tipo === 'car') ? '<p class="imd-nota">A situação no SICAR vem da foto diária das UCs estaduais; CAR fora delas é conferido pelo código no mesmo horário. O cancelamento visto no SICAR fica registrado aqui mesmo que o IMAC não responda.</p>' : ''}
       </section>
@@ -265,7 +271,7 @@ async function imdAbrirDocumento(bucket, path, btn) {
 // ── Janela genérica ─────────────────────────────────────────────────
 function imdJanela(titulo, corpo, rotuloOk, largura) {
   const ov = document.createElement('div')
-  ov.className = 'modal-overlay aberto'
+  ov.className = 'modal-overlay aberto imd-ov'   // imd-ov: acima da gaveta da ficha (z 250)
   ov.innerHTML = `<div class="modal imd-janela" style="max-width:${largura || 560}px" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
     <div class="modal-header"><div class="modal-title">${esc(titulo)}</div><button type="button" class="modal-close" data-fechar aria-label="Fechar">✕</button></div>
     <div class="modal-body">${corpo}</div>
@@ -295,7 +301,7 @@ function imdAbrirAcao(d, acao) {
   if (!d) return
   const hoje = imdHoje()
   const campo = {
-    numero: (rot, obrig) => `<label class="imd-rot" for="imd-a-num">${esc(rot)}${obrig ? '' : ' <span class="imd-opc">(opcional)</span>'}</label><input class="form-control" id="imd-a-num" maxlength="120" placeholder="Ex.: Ofício nº 123/2026 ou SEI 0820.000000/2026-00">`,
+    numero: (rot, obrig) => `<label class="imd-rot" for="imd-a-num">${esc(rot)}${obrig ? '' : ' <span class="imd-opc">(opcional)</span>'}</label><input class="form-control" id="imd-a-num" maxlength="120" placeholder="Ex.: Ofício nº 123/2026/SEMA">`,
     data: rot => `<label class="imd-rot" for="imd-a-data">${esc(rot)}</label><input class="form-control" type="date" id="imd-a-data" value="${hoje}" max="${hoje}">`,
     prazo: () => `<label class="imd-rot" for="imd-a-prazo">Prazo para o IMAC responder (dias)</label><input class="form-control" type="number" id="imd-a-prazo" min="1" max="365" value="${d.prazo_dias || 30}">`,
     texto: (rot, obrig) => `<label class="imd-rot" for="imd-a-txt">${esc(rot)}${obrig ? '' : ' <span class="imd-opc">(opcional)</span>'}</label><textarea class="form-control" id="imd-a-txt" rows="4" maxlength="3000"></textarea>`,
@@ -304,7 +310,7 @@ function imdAbrirAcao(d, acao) {
   const cab = `<p class="imd-acao-cab"><strong>${esc(d.protocolo)}</strong> · ${esc(d.titulo)}</p>`
   let corpo = '', titulo = IMD_ACAO_ROTULO[acao] || acao, ok = 'Salvar'
   if (acao === 'enviar') {
-    corpo = campo.numero('Nº do ofício ou processo SEI do envio', true) + campo.data('Data do envio') + campo.prazo() + campo.arquivo('Cópia do documento enviado')
+    corpo = campo.numero('Nº do ofício do envio', true) + campo.data('Data do envio') + campo.prazo() + campo.arquivo('Cópia do documento enviado')
     ok = 'Registrar envio'
   } else if (acao === 'em_analise') {
     corpo = campo.numero('Nº do processo aberto no IMAC', true) + campo.texto('Observação', false)
@@ -370,11 +376,13 @@ function imdAbrirForm(d) {
     </div>
     <div id="imd-n-vinc"></div>
     <label class="imd-rot" for="imd-n-desc">Descrição <span class="imd-opc">(opcional)</span></label><textarea class="form-control" id="imd-n-desc" rows="3" maxlength="3000">${esc((d && d.descricao) || '')}</textarea>
-    ${novo ? `<div class="imd-passo"><span class="imd-passo-n">3</span> Envio</div>
+    <div class="imd-passo"><span class="imd-passo-n">3</span> Registro no SEI <span class="imd-opc">(opcional — pode preencher depois)</span></div>
+    ${_imdSeiCampos('imd-n', d)}
+    ${novo ? `<div class="imd-passo"><span class="imd-passo-n">4</span> Envio</div>
     <label class="imd-check"><input type="checkbox" id="imd-n-jaenv"> Já foi enviado ao IMAC</label>
     <div id="imd-n-env" hidden>
       <div class="imd-2col">
-        <div><label class="imd-rot" for="imd-n-num">Nº do ofício ou SEI</label><input class="form-control" id="imd-n-num" maxlength="120"></div>
+        <div><label class="imd-rot" for="imd-n-num">Nº do ofício</label><input class="form-control" id="imd-n-num" maxlength="120" placeholder="Ex.: Ofício nº 123/2026/SEMA"></div>
         <div><label class="imd-rot" for="imd-n-data">Data do envio</label><input class="form-control" type="date" id="imd-n-data" value="${imdHoje()}" max="${imdHoje()}"></div>
       </div>
     </div>` : ''}
@@ -467,11 +475,18 @@ function imdAbrirForm(d) {
       responsavel_id: v('imd-n-resp'), descricao: v('imd-n-desc'), prazo_dias: v('imd-n-prazo'), vinculos: vinc }
     if (bloqueado) { p.assunto = d.assunto; p.tipo_documento = d.tipo_documento }
     const enviar = je && je.checked
-    if (enviar && v('imd-n-num').trim().length < 3) { toast('Informe o nº do ofício ou SEI do envio.', 'warning'); return }
+    if (enviar && v('imd-n-num').trim().length < 3) { toast('Informe o nº do ofício do envio.', 'warning'); return }
+    if (!imdSeiProcessoOk(v('imd-n-seiproc'))) { toast('Nº do processo SEI fora do formato (ex.: 0000.000000/2026-00).', 'warning'); return }
+    if (!imdSeiDocumentoOk(v('imd-n-seidoc'))) { toast('Nº do documento SEI: só algarismos.', 'warning'); return }
     const restaurar = btnEspera(j.ok)
     try {
       const { data: id, error } = await db.rpc('imac_demanda_salvar', { p })
       if (error) throw error
+      const sp = imdSeiNormProcesso(v('imd-n-seiproc')), sd = imdSeiNormDocumento(v('imd-n-seidoc'))
+      if (sp !== ((d && d.sei_processo) || '') || sd !== ((d && d.sei_documento) || '')) {
+        const r = await db.rpc('imac_demanda_sei', { p_id: id, p_processo: sp, p_documento: sd })
+        if (r.error) toast('Demanda salva, mas o registro no SEI não foi gravado: ' + _imdMsg(r.error), 'warning')
+      }
       if (enviar) {
         const r = await db.rpc('imac_demanda_acao', { p_id: id, p_acao: 'enviar', p: { numero: v('imd-n-num'), data: v('imd-n-data'), prazo_dias: v('imd-n-prazo') } })
         if (r.error) toast('Demanda salva, mas o envio não foi registrado: ' + _imdMsg(r.error), 'warning')
@@ -602,4 +617,62 @@ function _imdAcompRevogar(p, depois) {
     toast('Acompanhamento revogado.', 'success')
     j.fechar(); depois()
   })
+}
+
+
+// ── Registro no SEI (migration 393) ─────────────────────────────────
+// Campos do processo e do documento no SEI. A conferência do formato também está no banco (imac_demanda_sei).
+function _imdSeiCampos(pref, d) {
+  return `<div class="imd-2col">
+      <div><label class="imd-rot" for="${pref}-seiproc">Nº do processo no SEI</label>
+        <input class="form-control imd-cod" id="${pref}-seiproc" maxlength="40" inputmode="numeric" autocomplete="off" value="${esc((d && d.sei_processo) || '')}" placeholder="0000.000000/2026-00"></div>
+      <div><label class="imd-rot" for="${pref}-seidoc">Nº do documento no SEI</label>
+        <input class="form-control imd-cod" id="${pref}-seidoc" maxlength="15" inputmode="numeric" autocomplete="off" value="${esc((d && d.sei_documento) || '')}" placeholder="Ex.: 10094128"></div>
+    </div>
+    <p class="imd-nota">O número do documento é o que aparece ao lado dele na árvore do processo no SEI.</p>`
+}
+
+function imdSeiSecaoHTML(d) {
+  const tem = d.sei_processo || d.sei_documento
+  const copiar = (val, rot) => `<button type="button" class="btn btn-xs btn-secondary" data-imd-copiar="${esc(val)}" aria-label="Copiar ${esc(rot)}">${bico('clipboard')} Copiar</button>`
+  const botao = IMD.pode && !['arquivado'].includes(d.situacao)
+    ? `<button type="button" class="btn btn-xs ${tem ? 'btn-secondary' : 'btn-primary'}" data-imd-acao="sei">${tem ? 'Corrigir' : 'Registrar nº do SEI'}</button>` : ''
+  if (!tem) {
+    return `<section class="imd-sec"><h4>Registro no SEI</h4>
+      <p class="imd-sei-falta">${imdSemSei(d) ? 'Ainda sem o nº do processo no SEI.' : 'Sem registro no SEI.'}</p>${botao}</section>`
+  }
+  return `<section class="imd-sec"><h4>Registro no SEI</h4><dl class="imd-dl">
+      ${d.sei_processo ? `<div class="imd-dl-l"><dt>Processo</dt><dd><span class="imd-cod">${esc(d.sei_processo)}</span> ${copiar(d.sei_processo, 'nº do processo')}</dd></div>` : ''}
+      ${d.sei_documento ? `<div class="imd-dl-l"><dt>Documento</dt><dd><span class="imd-cod">${esc(d.sei_documento)}</span> ${copiar(d.sei_documento, 'nº do documento')}</dd></div>` : ''}
+      ${d.sei_registrado_em ? `<div class="imd-dl-l"><dt>Registrado em</dt><dd>${esc(new Date(d.sei_registrado_em).toLocaleDateString('pt-BR'))}</dd></div>` : ''}
+    </dl>${botao}</section>`
+}
+
+function imdAbrirSei(d) {
+  if (!d) return
+  const j = imdJanela('Registro no SEI', `<p class="imd-acao-cab"><strong>${esc(d.protocolo)}</strong> · ${esc(d.titulo)}</p>
+    ${_imdSeiCampos('imd-s', d)}
+    <p class="imd-nota">Para apagar o registro, deixe os dois campos em branco. Cada mudança fica na linha do tempo.</p>`, 'Salvar', 560)
+  j.ok.addEventListener('click', async () => {
+    const proc = j.el.querySelector('#imd-s-seiproc').value, doc = j.el.querySelector('#imd-s-seidoc').value
+    if (!imdSeiProcessoOk(proc)) { toast('Nº do processo SEI fora do formato (ex.: 0000.000000/2026-00).', 'warning'); return }
+    if (!imdSeiDocumentoOk(doc)) { toast('Nº do documento SEI: só algarismos.', 'warning'); return }
+    const restaurar = btnEspera(j.ok)
+    const { error } = await db.rpc('imac_demanda_sei', { p_id: d.id, p_processo: imdSeiNormProcesso(proc), p_documento: imdSeiNormDocumento(doc) })
+    restaurar()
+    if (error) { toast(_imdMsg(error), 'error'); return }
+    toast('Registro no SEI salvo.', 'success')
+    j.fechar()
+    await imdRecarregar()
+    imdAbrirFicha(d.id)
+  })
+}
+
+async function _imdCopiar(texto, btn) {
+  try {
+    await navigator.clipboard.writeText(texto)
+    const antes = btn.innerHTML
+    btn.innerHTML = `${bico('check')} Copiado`
+    setTimeout(() => { btn.innerHTML = antes }, 1500)
+  } catch (_) { toast('Não foi possível copiar. Selecione o número e copie à mão.', 'warning') }
 }

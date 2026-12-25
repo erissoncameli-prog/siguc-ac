@@ -1515,8 +1515,16 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
   (`_imac_no_deuc`, por `usuario_unidades`); quem sai do DEUC perde o acesso sozinho. Quem acompanha não libera outras pessoas e é
   avisado no sino (`subtipo imac_acompanhante`). Tela: botão "Quem acompanha" ao lado da frase do escopo (só chefia) e frase própria
   para quem acompanha; leitura da tela por `imac_minha_visao()`. Guarda: `supabase/tests/car/32_imac_acompanhantes.sql`.
+- **Registro no SEI (migration 393, pedido do dono)**: campos próprios `imac_demandas.sei_processo` (formato livre por instalação:
+  algarismos, ponto, barra e hífen, terminando em `/AAAA-DV`) e `sei_documento` (só algarismos, 5–12), com quem/quando registrou;
+  escrita só por `imac_demanda_sei(id, processo, documento)` (mesma permissão das ações; vazio apaga; cada mudança vira evento). O
+  antigo "Ofício ou SEI" virou só "Ofício". Tela: passo "Registro no SEI" no formulário, seção na ficha (copiar, corrigir), linha no
+  cartão e cartão "sem registro no SEI" na faixa Hoje (abertas sem processo). Regras em `imdSeiProcessoOk`/`imdSemSei`
+  (`js/imac-demandas.js`). Janelas das ações usam `.modal-overlay.imd-ov` (z 300): abertas de dentro da ficha (gaveta z 250) ficavam
+  ATRÁS dela. **Integração com o webservice do SEI** (gerar processo e documento direto no SEI) ainda não existe: depende do cadastro do
+  SIGUC como sistema pelo administrador do SEI do Estado (ver PROGRESSO.md). Guarda: `supabase/tests/car/33_imac_sei.sql`.
 - Guardas: `supabase/tests/car/30_imac_demandas.sql` (9 passos, produção em transação desfeita) e `tests/imac-demandas.test.js`
-  (11; contrafactual conferido na gaveta, no celular e no botão da chefia); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
+  (13; contrafactual conferido na gaveta, no celular e no botão da chefia); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha

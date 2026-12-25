@@ -125,20 +125,32 @@ const IMD_ACAO_ROTULO = {
   enviar: 'Registrar envio', em_analise: 'IMAC abriu processo', reiterar: 'Registrar cobrança',
   responder: 'Registrar resposta', concluir: 'Concluir', confirmar_sicar: 'Mudança no SICAR atende',
   descartar_sicar: 'Mudança no SICAR não atende', arquivar: 'Arquivar', reabrir: 'Reabrir',
-  nota: 'Anotar ou anexar', editar: 'Editar dados',
+  nota: 'Anotar ou anexar', editar: 'Editar dados', sei: 'Registro no SEI',
 }
+
+// ── Registro no SEI (migration 393) ─────────────────────────────────
+// Mesma conferência do banco (imac_demanda_sei); aqui só para avisar antes de enviar.
+// O formato do processo muda de uma instalação do SEI para outra: só algarismos, ponto, barra e hífen,
+// terminando em /AAAA-DV. O documento é o "número SEI": só algarismos.
+function imdSeiNormProcesso(s) { return String(s || '').replace(/\s/g, '') }
+function imdSeiNormDocumento(s) { return String(s || '').replace(/[\s.]/g, '') }
+function imdSeiProcessoOk(s) { const v = imdSeiNormProcesso(s); return !v || /^[0-9][0-9./-]{6,28}\/[0-9]{4}-[0-9]{2}$/.test(v) }
+function imdSeiDocumentoOk(s) { const v = imdSeiNormDocumento(s); return !v || /^[0-9]{5,12}$/.test(v) }
+// Demanda aberta ainda sem o processo no SEI — o que a faixa "Hoje" lembra de registrar.
+function imdSemSei(d) { return !['concluido', 'arquivado'].includes(d.situacao) && !d.sei_processo }
 
 // Faixa "Hoje": o que pede ação (só aparece o que for > 0).
 function imdHojeContagem(lista, hoje = imdHoje()) {
-  let cobrar = 0, conferir = 0, enviar = 0, concluir = 0
+  let cobrar = 0, conferir = 0, enviar = 0, concluir = 0, sei = 0
   for (const d of lista) {
     const p = imdPrazo(d, hoje)
     if (p && p.nivel === 'vencido') cobrar++
     if (d.situacao === 'conferir_sicar') conferir++
     if (d.situacao === 'rascunho') enviar++
     if (['atendido_sicar', 'respondido'].includes(d.situacao)) concluir++
+    if (imdSemSei(d)) sei++
   }
-  return { cobrar, conferir, enviar, concluir }
+  return { cobrar, conferir, enviar, concluir, sei }
 }
 
 function imdNorm(s) {
@@ -157,12 +169,13 @@ function imdFiltrar(lista, f = {}, hoje = imdHoje()) {
     if (f.rapido === 'conferir' && d.situacao !== 'conferir_sicar') return false
     if (f.rapido === 'enviar' && d.situacao !== 'rascunho') return false
     if (f.rapido === 'concluir' && !['atendido_sicar', 'respondido'].includes(d.situacao)) return false
+    if (f.rapido === 'sei' && !imdSemSei(d)) return false
     if (!f.todasConcluidas && imdColuna(d) === 'concluidas') {
       const ref = String(d.concluido_em || d.atualizado_em || '').slice(0, 10)
       if (ref && imdDiasEntre('2000-01-01', ref) < limite) return false
     }
     if (q) {
-      const alvo = imdNorm([d.protocolo, d.titulo, d.uc_nome, d.numero_oficio, d.numero_processo, d.responsavel_nome,
+      const alvo = imdNorm([d.protocolo, d.titulo, d.uc_nome, d.numero_oficio, d.numero_processo, d.sei_processo, d.sei_documento, d.responsavel_nome,
         ...(d.vinculos || []).map(v => v.ref + ' ' + (v.rotulo || ''))].join(' '))
       if (!alvo.includes(q)) return false
     }
@@ -204,5 +217,6 @@ function imdSicarFrase(v) {
 
 if (typeof module !== 'undefined') {
   module.exports = { IMD_ASSUNTOS, IMD_TIPOS, IMD_SITUACAO, IMD_COLUNAS, imdPrazo, imdProximoPasso, imdOutrasAcoes,
-    imdHojeContagem, imdFiltrar, imdOrdenar, imdLerCodigosCar, imdSicarFrase, imdColuna, imdDataBR }
+    imdHojeContagem, imdFiltrar, imdOrdenar, imdLerCodigosCar, imdSicarFrase, imdColuna, imdDataBR,
+    imdSeiProcessoOk, imdSeiDocumentoOk, imdSeiNormProcesso, imdSeiNormDocumento, imdSemSei }
 }

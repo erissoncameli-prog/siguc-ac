@@ -28,7 +28,8 @@ const CAR = 'AC-1200500-' + 'A'.repeat(32)
 
 const DEMANDAS = [
   { id: 'd1', protocolo: 'IMAC-2026-0001', assunto: 'car', tipo_documento: 'cancelamento_car', titulo: 'Cancelamento do CAR da ESEC', situacao: 'enviado',
-    prazo_em: dia(-4), prazo_dias: 30, enviado_em: dia(-34), uc_id: 'uc1', uc_nome: 'Estação Ecológica Teste', n_vinculos: 1, vinculos: [{ tipo: 'car', ref: CAR, rotulo: CAR }], reiteracoes: 0, atualizado_em: dia(-34) },
+    prazo_em: dia(-4), prazo_dias: 30, enviado_em: dia(-34), uc_id: 'uc1', uc_nome: 'Estação Ecológica Teste', n_vinculos: 1, vinculos: [{ tipo: 'car', ref: CAR, rotulo: CAR }], reiteracoes: 0, atualizado_em: dia(-34),
+    sei_processo: '0820.013140.00049/2026-46', sei_documento: '10094128', sei_registrado_em: dia(-30) + 'T12:00:00Z' },
   { id: 'd2', protocolo: 'IMAC-2026-0002', assunto: 'alertas', tipo_documento: 'comunicacao_irregularidade', titulo: 'Desmatamento no Antimary', situacao: 'rascunho',
     uc_id: 'uc2', uc_nome: 'Floresta Estadual do Antimary', n_vinculos: 0, vinculos: [], atualizado_em: dia(-1) },
   { id: 'd3', protocolo: 'IMAC-2026-0003', assunto: 'car', tipo_documento: 'oficio', titulo: 'Ofício sobre CAR sobreposto', situacao: 'conferir_sicar',
@@ -116,7 +117,14 @@ test('regras: prazo, próximo passo, filtro e códigos do CAR', () => {
   expect(R.imdProximoPasso({ situacao: 'respondido', resposta_resultado: 'pede_complemento' }).acao).toBe('enviar')
   expect(R.imdProximoPasso({ situacao: 'atendido_sicar' }).acao).toBe('concluir')
   expect(R.imdProximoPasso({ situacao: 'arquivado' })).toBeNull()
-  expect(R.imdHojeContagem(DEMANDAS, HOJE)).toEqual({ cobrar: 1, conferir: 1, enviar: 1, concluir: 0 })
+  expect(R.imdHojeContagem(DEMANDAS, HOJE)).toEqual({ cobrar: 1, conferir: 1, enviar: 1, concluir: 0, sei: 2 })
+  expect(R.imdFiltrar(DEMANDAS, { rapido: 'sei' }, HOJE).map(d => d.id)).toEqual(['d2', 'd3'])   // abertas sem processo SEI
+  expect(R.imdFiltrar(DEMANDAS, { busca: '10094128' }, HOJE).map(d => d.id)).toEqual(['d1'])
+  expect(R.imdSeiProcessoOk('0820.013140.00049/2026-46')).toBe(true)
+  expect(R.imdSeiProcessoOk(' 00000.000000/2026-00 ')).toBe(true)
+  expect(R.imdSeiProcessoOk('Ofício 12/2026')).toBe(false)
+  expect(R.imdSeiDocumentoOk('10.094.128')).toBe(true)
+  expect(R.imdSeiDocumentoOk('12a45')).toBe(false)
   expect(R.imdFiltrar(DEMANDAS, { assunto: 'car' }, HOJE).map(d => d.id)).toEqual(['d1', 'd3'])
   expect(R.imdFiltrar(DEMANDAS, { busca: 'antimary' }, HOJE).map(d => d.id)).toEqual(['d2'])
   expect(R.imdFiltrar(DEMANDAS, { busca: CAR.toLowerCase().slice(0, 20) }, HOJE).map(d => d.id)).toEqual(['d1'])
@@ -137,7 +145,7 @@ test('quadro: colunas, faixa "Hoje" e próximo passo do cartão', async ({ page 
   await expect(col(3)).toContainText('IMAC-2026-0004')
   await expect(page.locator('.imd-modo-b.on')).toHaveText(/Demandas ao IMAC/)
   // faixa Hoje: 3 cartões (cobrar, conferir, enviar); clicar filtra
-  await expect(page.locator('.imd-hoje-c')).toHaveCount(3)
+  await expect(page.locator('.imd-hoje-c')).toHaveCount(4)
   await page.click('[data-imd-rapido="cobrar"]')
   await expect(page.locator('.imd-card')).toHaveCount(1)
   await page.click('.imd-hoje [data-imd-rapido=""]')
@@ -189,6 +197,40 @@ test('nova demanda: recusa CAR inválido e manda os vínculos', async ({ page })
   await expect.poll(() => page.evaluate(() => window.__RPC.filter(r => r.fn === 'imac_demanda_salvar').length)).toBe(1)
   const p = await page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_demanda_salvar').args.p)
   expect(p).toMatchObject({ assunto: 'car', tipo_documento: 'cancelamento_car', vinculos: [{ tipo: 'car', ref: CAR }] })
+})
+
+test('SEI: cartão mostra o número, ficha copia e corrige, faixa Hoje lembra o que falta', async ({ page }) => {
+  await abrir(page)
+  await expect(page.locator('.imd-card', { hasText: 'IMAC-2026-0001' })).toContainText('SEI 0820.013140.00049/2026-46', { timeout: 20_000 })
+  await expect(page.locator('.imd-card', { hasText: 'IMAC-2026-0002' })).toContainText('Sem registro no SEI')
+  await page.click('[data-imd-rapido="sei"]')
+  await expect(page.locator('.imd-card')).toHaveCount(2)
+  await page.click('.imd-hoje [data-imd-rapido=""]')
+  // ficha: número e botão Corrigir; formato errado não chega ao banco; certo chega normalizado
+  await page.click('[data-imd-abrir="d1"]')
+  const f = page.locator('#imd-ficha')
+  await expect(f).toContainText('0820.013140.00049/2026-46')
+  await expect(f.locator('[data-imd-copiar="10094128"]')).toBeVisible()
+  await f.locator('.imd-sec [data-imd-acao="sei"]').click()
+  await page.fill('#imd-s-seiproc', 'Ofício 1/2026')
+  await page.click('.modal-overlay.aberto [data-ok]')
+  expect(await page.evaluate(() => window.__RPC.filter(r => r.fn === 'imac_demanda_sei').length)).toBe(0)
+  await page.fill('#imd-s-seiproc', ' 0820.013140.00050/2026-11 ')
+  await page.fill('#imd-s-seidoc', '10.094.200')
+  await page.click('.modal-overlay.aberto [data-ok]')
+  await expect.poll(() => page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_demanda_sei')?.args))
+    .toEqual({ p_id: 'd1', p_processo: '0820.013140.00050/2026-11', p_documento: '10094200' })
+})
+
+test('nova demanda com nº do SEI grava o registro depois de salvar', async ({ page }) => {
+  await abrir(page)
+  await page.click('[data-imd="nova"]', { timeout: 20_000 })
+  await page.locator('#imd-n-ass [data-v="outro"]').click()
+  await page.fill('#imd-n-tit', 'Ofício sobre a ESEC')
+  await page.fill('#imd-n-seiproc', '0820.013140.00049/2026-46')
+  await page.click('.modal-overlay.aberto [data-ok]')
+  await expect.poll(() => page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_demanda_sei')?.args))
+    .toEqual({ p_id: 'd9', p_processo: '0820.013140.00049/2026-46', p_documento: '' })
 })
 
 test('escopo da chefia: vê todas as UCs', async ({ page }) => {
