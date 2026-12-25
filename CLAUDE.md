@@ -847,7 +847,12 @@ mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do ma
   polígono. Agora: `uf='AC'` + últimos 45 dias, data = `view_date`, tipo pela `classname`, polígono gravado (o gatilho calcula área e
   severidade). `ano_deter` é coluna calculada: não gravar. Data/tipo dos DETER antigos corrigidos pelo `raw_data` (2.253 registros; área e severidade deles seguem aproximadas, sem polígono).
   O deploy automático (`.github/workflows/deploy.yml`) falhava desde 27/10 (a CLI pede confirmação): agora com `--yes`.
-  As 46 ASV não têm polígono (só ponto): `fn_apix_asv` busca pelo ponto e pelo código do CAR (369b).
+  As ASV não têm polígono (só ponto): `fn_apix_asv` busca pelo ponto e pelo código do CAR (369b).
+- **ASV do SINAFLOR** (Edge Function `sincronizar-sinaflor`, diária 08:00 UTC; leitura do CSV em `asv.ts`): ficou parada de
+  06/06 a 25/12/2026 porque o IBAMA passou o cabeçalho para MAIÚSCULAS; a função achava 0 do Acre e respondia 200. Agora o nome da
+  coluna é lido sem diferenciar maiúsculas, coluna que falta ou Acre vazio = HTTP 500, e a mesma autorização repetida (uma linha por
+  responsável técnico) vira um registro só, senão o upsert recusa o lote. O cron diz "succeeded" de qualquer jeito: conferir a
+  carga por `max(atualizado_em)` de `sinaflor_asv`. Guarda: `tests/sinaflor-asv.test.js`.
 
 ## Regra do sistema — catálogo único de camadas do Mapa das UCs (WebGIS, etapa 0, 20/12/2026)
 Plano em `docs/mapa-ucs/plano-webgis.md` (etapas 0–7; decisões do dono: projeto visível para o setor, aviso só no sino,
