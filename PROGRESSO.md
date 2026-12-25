@@ -5,9 +5,9 @@
 
 ## Estado atual — 25/12/2026
 
-- **Avisos do Biomonitor no DEBIO (25/12, branch `claude/laughing-lamport-n1sgtv`, ainda NÃO na `main`)**: alerta de ninho e cautela
+- **Avisos do Biomonitor no DEBIO (25/12, `main`)**: alerta de ninho e cautela
   pendente passam a ir só ao DEBIO e ao coordenador do grupo (migration 391, já aplicada em produção). O Painel do Gestor deixa de
-  listar avisos de quelônios, equipamentos, frota e cotas de rio (falta publicar). Sem mudança em `pwa/sw.js`. Os ~6.270 avisos
+  listar avisos de quelônios, equipamentos, frota e cotas de rio. Sem mudança em `pwa/sw.js`. Os ~6.270 avisos
   antigos ficam no banco. Pendente de decisão: o "SLA vencido" do Dashboard Executivo ainda conta esses avisos antigos.
 - **Menu da DEUC, etapa 1 (25/12, `main`)**: grupo Gestão renomeado para DEUC, com
   Brigadas dentro como subgrupo; saíram Monitoramento, Netflora e a tela Documentos repetida; Relatórios virou "CAR nas UCs"; Dashboard
