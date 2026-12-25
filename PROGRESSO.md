@@ -5,9 +5,9 @@
 
 ## Estado atual — 25/12/2026
 
-- **Gestão de Pesquisa, Fase 0 (25/12, branch `claude/epic-euler-zjqyrq`, falta ir à `main`)**: migrations 396 a 396c aplicadas em
-  produção (quem vê, envia e despacha; o envio pelo portal falhava sempre e voltou). As telas e as Edge Functions `gerar-aap` e
-  `sisbio-sisgen` só valem depois da `main`. Falta a `RESEND_API_KEY` (6 e-mails parados desde junho). Próximo: Fase 1, pela norma, em
+- **Gestão de Pesquisa, Fase 0 (25/12, na `main`)**: migrations 396 a 396c aplicadas em
+  produção (quem vê, envia e despacha; o envio pelo portal falhava sempre e voltou). Junto, a 397: duas funções das
+  Brigadas recusam conta sem cadastro em `usuarios`. Falta a `RESEND_API_KEY` (6 e-mails parados desde junho). Próximo: Fase 1, pela norma, em
   `docs/pesquisa/plano.md`; antes, conferir a IN com o DOE nº 13.117.
 - **Onde parou (25/12)**: ajuda guiada completa (fases 0 a 5) e as duas correções abaixo publicadas; Deploy, QA e APKs em sucesso.
   Nada pela metade; nenhuma migration nesta entrega. Próximo passo: alguém de cada setor (DEUC, Transporte, DEBIO, DERHQA, quem
