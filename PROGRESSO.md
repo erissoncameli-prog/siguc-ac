@@ -9,11 +9,16 @@
   filhotes soltos = 2.189 contados + 4.311 estimados; 50 ninhos predados; 409 ninhos encerrados sem registro individual. Migrations 398 a
   398d aplicadas. `pwa/sw.js` biomonitor 84 → 86 (APKs novos). Visão Geral, Painel e aba Dados do app somam a estimativa nos cartões e gráficos (o dono notou que só apareciam os contados). Falta: conferir as telas em produção com usuário real; abrir os celulares dos monitores com
   internet (o que chegar substitui a estimativa).
+- **Onde parou (25/12, fim do dia)**: tudo na `main`; Deploy e QA em sucesso; nada pela metade. Próximo passo: conferir o leitor de QR
+  com câmera real e fazer um pedido de pesquisa completo em produção (itens abaixo).
+- **Leitor de QR (25/12, na `main`)**: a câmera estava bloqueada em Laudos da Água pelo `vercel.json`; liberada só nessa página. Com a jsQR
+  1.4.0 (`js/vendor/`) o leitor passa a valer também para Windows, iPhone e Firefox, em Laudos e no app de pesquisa (`pwa/sw.js` pesquisa 1 → 2).
+  Testado com câmera simulada. Falta: conferir com câmera real no Android, num Windows com câmera e num iPhone.
 - **Gestão de Pesquisa, Fases 0 a 5 PUBLICADAS (25/12)**: mesa em quadro, portal, app `pesquisa-campo.html`, consulta pública com 198
   estudos. Migrations 399 a 405 aplicadas (corpo das 66 funções igual ao do banco de teste), telas e Edge Functions na `main`, fluxo antigo
   desligado e os 3 pedidos de teste arquivados. Falta do dono: PDF do DOE nº 13.117 (conferir prazos), `RESEND_API_KEY` (sem ela nenhum
   e-mail sai) e escolher a UC do piloto. Falta conferir: um pedido completo em produção, com conta de pesquisador e de gestor.
-- **Onde parou (25/12)**: ajuda guiada completa (fases 0 a 5) e as duas correções abaixo publicadas; Deploy, QA e APKs em sucesso.
+- **Ajuda guiada, fechamento (25/12)**: ajuda guiada completa (fases 0 a 5) e as duas correções abaixo publicadas; Deploy, QA e APKs em sucesso.
   Nada pela metade; nenhuma migration nesta entrega. Próximo passo: alguém de cada setor (DEUC, Transporte, DEBIO, DERHQA, quem
   usa os apps em campo) conferir os textos da ajuda; conferir no site se "com AAP" bate com a tela Gestão de Pesquisa. Texto
   corrigido = editar `js/ajuda/<grupo>.js` (ou `js/<app>-guias.js`) e subir a `versao` do guia.
