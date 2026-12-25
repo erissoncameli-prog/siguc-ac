@@ -76,6 +76,18 @@ def lit(v):
 
 
 # ── SICAR ───────────────────────────────────────────────────────────────
+def conferir_resposta(r):
+    """Erro com a causa que o proxy informou (manutenção, recusa), não só o código HTTP."""
+    if r.status_code >= 400:
+        try:
+            causa = r.json().get('error')
+        except Exception:  # noqa: BLE001 — corpo que não é JSON
+            causa = None
+        if causa:
+            raise RuntimeError(causa)
+    r.raise_for_status()
+
+
 def wfs_pagina(bbox, inicio, sessao=None):
     params = {
         'service': 'WFS', 'version': '1.1.0', 'request': 'GetFeature', 'typeName': TIPO,
@@ -95,7 +107,7 @@ def wfs_pagina(bbox, inicio, sessao=None):
             texto = r.text
             if texto.lstrip().startswith('<'):
                 raise RuntimeError('SICAR devolveu erro em XML: ' + texto[:300])
-            r.raise_for_status()
+            conferir_resposta(r)
             return r.json()
         except Exception as e:  # noqa: BLE001 — repete e, na 4ª, desiste alto
             erro = e
@@ -210,7 +222,7 @@ def wfs_por_codigos(lote, sessao=None):
         r = s.get(url_wfs, headers=UA, timeout=(30, 150))
     else:
         r = s.get(PROXY, params={'url': url_wfs}, headers=UA, timeout=(30, 150))
-    r.raise_for_status()
+    conferir_resposta(r)
     return r.json().get('features') or []
 
 
@@ -266,6 +278,16 @@ def autoteste():
         {'properties': {'cod_imovel': 'AC-A', 'status_imovel': 'CA', 'tipo_imovel': 'IRU', 'nome': 'NÃO PODE'}},
         {'properties': {'cod_imovel': 'AC-X', 'status_imovel': 'AT'}}])
     assert sit == [{'cod_imovel': 'AC-A', 'situacao': 'CA', 'tipo_imovel': 'IRU', 'fonte': 'sicar_wfs_codigo'}], sit
+    class Resp:
+        status_code = 503
+
+        def json(self):
+            return {'tipo': 'manutencao', 'error': 'SICAR em manutenção pela Dataprev'}
+    try:
+        conferir_resposta(Resp())
+        raise AssertionError('deveria falhar')
+    except RuntimeError as e:
+        assert 'manutenção' in str(e)
     print('autoteste ok')
 
 
