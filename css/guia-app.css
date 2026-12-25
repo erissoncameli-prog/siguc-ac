@@ -309,3 +309,37 @@ body.guia-aberto { overflow: hidden; }
   .guia-raiz { padding: 10px; }
   .guia-painel { padding: 16px 14px 14px; max-height: 84vh; }
 }
+
+/* ── Telas de mesa: tema claro/escuro e balão junto do elemento ─────
+   Só sob body.mesa; os apps de campo não mudam. Tokens de css/mesa.css
+   (a raiz do guia e a gaveta da ajuda levam a classe .ajuda-ov). */
+body.mesa .guia-raiz { --guia-cor: var(--pri-600); }
+body.mesa .guia-painel { background: var(--sup); color: var(--txt); font-family: var(--font-sans); }
+body.mesa .guia-titulo { color: var(--txt); font-family: var(--font-sans); font-weight: 700; letter-spacing: -.01em; }
+body.mesa .guia-corpo, body.mesa .guia-lista-itens li { color: var(--txt-forte-2); }
+body.mesa .guia-migalha { color: var(--txt-2); text-transform: none; letter-spacing: 0; }
+body.mesa .guia-progresso, body.mesa .guia-rodape, body.mesa .guia-pular, body.mesa .guia-item-txt span { color: var(--txt-2); }
+body.mesa .guia-fechar, body.mesa .guia-btn-sec, body.mesa .guia-chip-n { background: var(--bg-2); color: var(--txt-forte-2); }
+body.mesa .guia-fechar:hover, body.mesa .guia-btn-sec:hover { background: var(--lin-forte); }
+body.mesa .guia-btn-prim { background: var(--pri-700); color: var(--no-pri); }
+body.mesa .guia-item { background: var(--sup); border-color: var(--lin); }
+body.mesa .guia-item:hover { background: var(--sup-2); }
+body.mesa .guia-item-ic, body.mesa .guia-passo-ic { background: var(--pri-100); color: var(--pri-700); }
+body.mesa .guia-chip-ok { background: var(--ok-bg); color: var(--ok-txt); }
+body.mesa .guia-nota { background: none; border-left: 0; padding: 0; color: var(--txt-2); }
+body.mesa .guia-ponto:not(.ativo) { background: var(--lin-forte); }
+.guia-vez { margin: 12px 0 0; font-size: 14.5px; font-weight: 600; color: var(--pri-700, #1D5A3C); }
+
+.guia-raiz.guia-balao { padding: 0; align-items: center; }
+.guia-raiz.guia-balao .guia-painel { width: min(350px, calc(100vw - 24px)); padding: 14px 16px 16px; border-radius: 14px; }
+.guia-raiz.guia-balao.com-alvo .guia-painel { position: fixed; margin: 0; animation: none; }
+.guia-raiz.guia-balao .guia-titulo { font-size: 17px; }
+.guia-raiz.guia-balao .guia-acoes { margin-top: 14px; }
+.guia-raiz.guia-balao .guia-btn { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+.guia-raiz.guia-balao .guia-spot { outline-color: #F0CB6A; outline-width: 3px; animation: none; }
+/* "Fazer comigo": a tela continua viva por baixo; só o balão recebe clique para si */
+.guia-raiz.guia-fazer { pointer-events: none; }
+.guia-raiz.guia-fazer .guia-painel { pointer-events: auto; }
+.guia-raiz.guia-fazer:not(.com-alvo) { background: rgba(6, 18, 10, .3); }
+.guia-raiz.guia-pausado { visibility: hidden; }
+body.mesa.guia-aberto { overflow: visible; }

@@ -109,6 +109,7 @@
   // o Esc é dela (fecha só ela) e não sai da tela cheia nem desliga ferramenta.
   window.addEventListener('keydown', ev => {
     if (!ativa() || !pilha.length) return
+    if (window.guiaEstaAberto && window.guiaEstaAberto()) return   // guia aberto por cima: Esc e Tab são dele (js/guia-app.js)
     sincronizar()
     if (!pilha.length) return
     const topo = pilha[pilha.length - 1].el

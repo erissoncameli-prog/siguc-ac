@@ -26,7 +26,7 @@
    FONTE: dentro da mesa tudo é DM Sans — --font-display aponta para ela. A
    Fraunces fica só no nome "SIGUC" do menu (decisão de 19/12/2026). */
 
-body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha, .mesa-claro, .leaflet-container) {
+body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha, .ajuda-ov, .mesa-claro, .leaflet-container) {
   --pri-900: var(--acao-900, #123A26); --pri-700: var(--acao-700, #1D5A3C); --pri-600: var(--acao-600, #24704A);
   --pri-400: var(--acao-400, #52B788); --pri-100: var(--acao-100, #E3F1E8); --pri-50: var(--acao-50, #F1F8F3); --no-pri: #FFFFFF;
   --bg: #F3F5F3; --bg-2: #E9EDEA; --sup: #FFFFFF; --sup-2: #F7F9F7;
@@ -57,7 +57,7 @@ body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading
   --sombra: var(--sh-1); --sombra-md: var(--sh-1); --sombra-lg: var(--sh-2);
   --raio: var(--r-ctl); --raio-lg: var(--r-card); --raio-xl: var(--r-xl);
 }
-html[data-tema="escuro"] body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha) {
+html[data-tema="escuro"] body.mesa :is(.main-content, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha, .ajuda-ov) {
   --pri-900: var(--acao-900, #123A26); --pri-700: var(--acao-700, #25774E); --pri-600: var(--acao-600, #58B584);
   --pri-400: var(--acao-400, #7CCBA0); --pri-100: var(--acao-100, rgba(88, 181, 132, .16)); --pri-50: var(--acao-50, rgba(88, 181, 132, .09));
   --bg: #0B120E; --bg-2: #18231D; --sup: #131C17; --sup-2: #1A251F;

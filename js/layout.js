@@ -68,6 +68,17 @@ if (!_SIGUC_SEM_MENU && !window.SigucSino && !document.querySelector('script[src
   (document.head || document.documentElement).appendChild(s);
 }
 
+// Ajuda da tela (js/ajuda.js): botão Ajuda, gaveta e guias. ?guia=<slug> é lido já aqui
+// porque algumas telas reescrevem o endereço ao abrir.
+if (!_SIGUC_SEM_MENU && !window.SigucAjuda && !document.querySelector('script[src$="/ajuda.js"]')) {
+  const q = new URLSearchParams(location.search);
+  window._SIGUC_GUIA = { slug: q.get('guia'), fazer: q.get('modo') === 'fazer' };
+  const s = document.createElement('script');
+  const base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/layout\.js(\?.*)?$/, '') : '../js/';
+  s.src = base + 'ajuda.js';
+  (document.head || document.documentElement).appendChild(s);
+}
+
 ;(function () {
   const h = document.documentElement;
   let trilho = false, cor = null;

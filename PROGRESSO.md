@@ -9,6 +9,9 @@
   painel só no lugar da legenda e do cartão "UCs do Acre", com área por categoria e caixa de mostrar/ocultar; cores novas das categorias;
   "Chandles" → Chandless nos arquivos de `data/`; Terras Indígenas voltam à legenda; na folha impressa o ZEE fica por baixo das UCs. Sem
   migration. `pwa/sw.js` projetos 1 → 2 (`data/uc_acre.geojson` no shell). Falta conferir em produção com usuário real.
+- **Ajuda guiada, fase 0 (25/12, na `main`; falta o dono testar no uso real)**: botão Ajuda com gaveta, busca, "Me mostre" e
+  "Fazer comigo" no Painel do Gestor; passeio e convite na Visão Geral. Sem migration. `pwa/sw.js` biomonitor 83 → 84, frota 129 → 130,
+  agua 51 → 52 (indo à `main`, saem 3 APKs). Próximo: o dono testa; depois a fase 1 (DEUC). Plano em `docs/ajuda/plano.md`.
 - **Aviso de SICAR em manutenção (25/12, `main`)**: o SICAR parou para manutenção da
   Dataprev (volta prevista 26/12, 7h) e a tela dizia "tente em alguns minutos". Agora diz manutenção e a previsão. A coleta diária de 25/12
   falhou por isso; conferir a de 26/12. Sem migration e sem mudança em `pwa/sw.js`.
