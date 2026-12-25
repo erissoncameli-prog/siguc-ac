@@ -1498,6 +1498,15 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
   (o `display:flex` da gaveta vencia o atributo e a página rolava 378 px de lado no celular). ⚠️ `css/painel-gestor.css` fixa todo
   `.modal` em 400 px com padding: janela nova nesta página usa classe própria (`.modal.imd-janela`).
 - Aba "Solicitações ao IMAC" de Relatórios segue listando os dossiês e os modelos; o botão "Acompanhar" leva ao Painel.
+- **Quem vê o quê (migration 389, pedido do dono)**: vê TODAS as demandas quem é super_admin ou titular vigente (ou substituto
+  por `delegacoes_temporarias`) de cargo de nível `secretario`, `diretor` ou `chefe_deuc` — `imac_ve_tudo()`. Pelo CARGO, não pelo
+  perfil: no cadastro ninguém tem perfil secretario/diretor/chefe_departamento (12 "gestor", 3 "super_admin"). Os demais veem só as
+  demandas das UCs em que são `unidades_conservacao.gestor_id`, mais as que criaram ou de que são responsáveis — `imac_acesso()`, nas
+  policies de demanda, vínculos, eventos, arquivos (`imac_pode_pasta`), na `vw_imac_cancelamentos_observados` e nas RPCs SECURITY
+  DEFINER (ficha devolve NULL, ação responde "inexistente"; registrar demanda em UC que não gere é recusado). A mesma regra passou a
+  valer para os dossiês do CAR na UC (`car_solicitacoes_imac`, histórico e PDF em `car-dossies`). Técnico do DEUC que não gere UC vê só
+  o que criou ou de que é responsável. Tela: frase do escopo no topo (`imdEscopoTexto`) e, no formulário, só as UCs que a pessoa gere.
+  Guarda: `supabase/tests/car/31_imac_por_uc.sql` (com os cargos reais, transação desfeita).
 - Guardas: `supabase/tests/car/30_imac_demandas.sql` (9 passos, produção em transação desfeita) e `tests/imac-demandas.test.js`
   (7; contrafactual conferido na gaveta e no celular); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
 

@@ -4,7 +4,7 @@
 // e a consulta "Cancelamentos observados" (CAR cancelado no SICAR × pedido de origem).
 
 const IMD = {
-  lista: [], ucs: [], usuarios: [], pode: false, eu: null,
+  lista: [], ucs: [], usuarios: [], pode: false, eu: null, veTudo: false,
   filtro: { assunto: '', uc: '', busca: '', minhas: false, rapido: '', todasConcluidas: false },
   vista: 'quadro', ficha: null, canc: [], cancSoPedido: false,
 }
@@ -39,12 +39,16 @@ async function imdMontar(el, vista) {
   document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' && IMD.ficha && !document.querySelector('.modal-overlay.aberto')) imdFecharFicha()
   })
-  const [pode, ucs, us] = await Promise.all([
+  const [pode, veTudo, ucs, us] = await Promise.all([
     db.rpc('pode_editar', { p_modulo_chave: 'monitoramento' }).then(r => !!r.data, () => false),
-    db.from('unidades_conservacao').select('id,nome').order('nome').then(r => r.data || [], () => []),
+    db.rpc('imac_ve_tudo').then(r => !!r.data, () => false),
+    db.from('unidades_conservacao').select('id,nome,gestor_id').order('nome').then(r => r.data || [], () => []),
     db.from('usuarios').select('id,nome_completo').eq('ativo', true).order('nome_completo').then(r => r.data || [], () => []),
   ])
-  IMD.pode = pode; IMD.ucs = ucs; IMD.usuarios = us
+  IMD.pode = pode; IMD.veTudo = veTudo; IMD.usuarios = us
+  // Quem não é chefia (secretário, diretor, chefe do DEUC) só registra demanda nas UCs que gere (migration 389).
+  IMD.ucsMinhas = ucs.filter(u => u.gestor_id && u.gestor_id === IMD.eu)
+  IMD.ucs = veTudo ? ucs : IMD.ucsMinhas
   await imdRecarregar()
 }
 
@@ -55,6 +59,14 @@ async function imdRecarregar() {
   if (error) { corpo.innerHTML = `<p class="imd-erro">Não foi possível carregar as demandas: ${esc(error.message)}</p>`; return }
   IMD.lista = data || []
   imdDesenhar()
+}
+
+// Diz de quem é a visão: a regra está no banco (imac_ve_tudo / imac_acesso), aqui só a frase.
+function imdEscopoTexto() {
+  if (IMD.veTudo) return 'Você vê as demandas de todas as UCs (secretário, diretor e chefe do DEUC veem tudo).'
+  const n = (IMD.ucsMinhas || []).map(u => u.nome)
+  if (!n.length) return 'Você vê só as demandas que criou ou de que é responsável.'
+  return `Você vê as demandas ${n.length === 1 ? 'da UC que gere' : 'das UCs que gere'} (${n.join(', ')}), além das que criou ou de que é responsável.`
 }
 
 // ── Quadro ──────────────────────────────────────────────────────────
@@ -78,6 +90,7 @@ function imdDesenhar() {
       <div>
         <h2 class="imd-titulo">Demandas ao IMAC</h2>
         <p class="imd-sub">Tudo o que a SEMA pediu ao IMAC, do envio à resposta. Prazo padrão de 30 dias. CAR cancelado no SICAR marca o pedido como atendido sozinho.</p>
+        <p class="imd-escopo">${bico(IMD.veTudo ? 'eye' : 'shield')} ${esc(imdEscopoTexto())}</p>
       </div>
       ${IMD.pode ? `<button type="button" class="btn btn-primary" data-imd="nova">${bico('plus')} Nova demanda</button>` : ''}
     </div>
@@ -345,7 +358,7 @@ function imdAbrirForm(d) {
     <label class="imd-rot" for="imd-n-tipo">Tipo de documento</label><select class="form-control" id="imd-n-tipo"${bloqueado ? ' disabled' : ''}></select>
     <label class="imd-rot" for="imd-n-tit">Assunto da demanda (aparece no quadro)</label><input class="form-control" id="imd-n-tit" maxlength="200" value="${esc((d && d.titulo) || '')}" placeholder="Ex.: Cancelamento de CAR sobreposto à ESEC">
     <div class="imd-2col">
-      <div><label class="imd-rot" for="imd-n-uc">UC</label><select class="form-control" id="imd-n-uc"><option value="">Sem UC</option>${IMD.ucs.map(u => `<option value="${esc(u.id)}"${d && d.uc_id === u.id ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></div>
+      <div><label class="imd-rot" for="imd-n-uc">UC</label><select class="form-control" id="imd-n-uc"><option value="">Sem UC</option>${(d && d.uc_id && !IMD.ucs.some(u => u.id === d.uc_id) ? [{ id: d.uc_id, nome: d.uc_nome || 'UC atual' }, ...IMD.ucs] : IMD.ucs).map(u => `<option value="${esc(u.id)}"${d && d.uc_id === u.id ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></div>
       <div><label class="imd-rot" for="imd-n-resp">Responsável</label><select class="form-control" id="imd-n-resp">${IMD.usuarios.map(u => `<option value="${esc(u.id)}"${((d && d.responsavel_id) || IMD.eu) === u.id ? ' selected' : ''}>${esc(u.nome_completo)}</option>`).join('')}</select></div>
     </div>
     <div id="imd-n-vinc"></div>

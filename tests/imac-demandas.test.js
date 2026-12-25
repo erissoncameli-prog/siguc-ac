@@ -49,7 +49,7 @@ const CANC = [
   { cod_imovel: 'AC-1200500-' + 'B'.repeat(32), situacao_desde_min: dia(-5), situacao_desde: dia(-4), tipo_imovel: 'IRU', uc_nome: 'Floresta Estadual do Antimary', demanda_id: null },
 ]
 
-async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=imac', tema = 'claro' } = {}) {
+async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=imac', tema = 'claro', veTudo = true } = {}) {
   await page.setViewportSize({ width: largura, height: 860 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/*', route => {
@@ -57,12 +57,12 @@ async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=ima
     return u.origin === new URL(BASE).origin ? route.continue() : route.abort()
   })
   await page.addInitScript({ path: FALSO })
-  await page.addInitScript(([dem, det, canc, tema]) => {
+  await page.addInitScript(([dem, det, canc, tema, veTudo]) => {
     localStorage.setItem('siguc_tema', tema)
     window.__RPC = []
     const tabelas = { vw_imac_demandas: dem, vw_imac_cancelamentos_observados: canc,
-      unidades_conservacao: [{ id: 'uc1', nome: 'Estação Ecológica Teste' }, { id: 'uc2', nome: 'Floresta Estadual do Antimary' }],
-      usuarios: [{ id: '00000000-0000-4000-8000-000000000001', nome_completo: 'Pessoa de Teste' }] }
+      unidades_conservacao: [{ id: 'uc1', nome: 'Estação Ecológica Teste', gestor_id: 'outra-pessoa' }, { id: 'uc2', nome: 'Floresta Estadual do Antimary', gestor_id: '00000000-0000-4000-8000-000000000001' }],
+      usuarios: [{ id: '00000000-0000-4000-8000-000000000001', nome_completo: 'Pessoa de Teste', perfil: 'gestor', ativo: true, email: 'teste@exemplo.invalid' }] }
     const cadeia = dados => {
       const p = new Proxy(function () {}, {
         get(_, k) {
@@ -84,6 +84,7 @@ async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=ima
             if (!/^(imac_|pode_)/.test(fn)) return t.rpc(fn, args)
             window.__RPC.push({ fn, args })
             if (fn === 'pode_editar') return Promise.resolve({ data: true, error: null })
+            if (fn === 'imac_ve_tudo') return Promise.resolve({ data: veTudo, error: null })
             if (fn === 'imac_demanda_detalhe') return Promise.resolve({ data: args.p_id === 'd1' ? det : { ...dem.find(d => d.id === args.p_id), vinculos_detalhe: [], eventos: [] }, error: null })
             if (fn === 'imac_demanda_salvar') return Promise.resolve({ data: 'd9', error: null })
             return Promise.resolve({ data: null, error: null })
@@ -91,7 +92,7 @@ async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=ima
         },
       })
     }
-  }, [DEMANDAS, DETALHE, CANC, tema])
+  }, [DEMANDAS, DETALHE, CANC, tema, veTudo])
   await page.goto(`${BASE}/pages/${url}`)
 }
 
@@ -179,6 +180,21 @@ test('nova demanda: recusa CAR inválido e manda os vínculos', async ({ page })
   await expect.poll(() => page.evaluate(() => window.__RPC.filter(r => r.fn === 'imac_demanda_salvar').length)).toBe(1)
   const p = await page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_demanda_salvar').args.p)
   expect(p).toMatchObject({ assunto: 'car', tipo_documento: 'cancelamento_car', vinculos: [{ tipo: 'car', ref: CAR }] })
+})
+
+test('escopo da chefia: vê todas as UCs', async ({ page }) => {
+  await abrir(page)
+  await expect(page.locator('.imd-escopo')).toContainText('todas as UCs', { timeout: 20_000 })
+  await page.click('[data-imd="nova"]')
+  await expect(page.locator('#imd-n-uc option')).toHaveCount(3)          // Sem UC + as duas
+})
+
+test('escopo do gestor comum: frase das suas UCs e só elas no formulário', async ({ page }) => {
+  await abrir(page, { veTudo: false })
+  await expect(page.locator('.imd-escopo')).toContainText('da UC que gere (Floresta Estadual do Antimary)', { timeout: 20_000 })
+  await page.click('[data-imd="nova"]')
+  await expect(page.locator('#imd-n-uc option')).toHaveCount(2)          // Sem UC + a que gere
+  await expect(page.locator('#imd-n-uc')).not.toContainText('Estação Ecológica Teste')
 })
 
 test('cancelamentos observados: pedido de origem e "sem pedido da SEMA"', async ({ page }) => {

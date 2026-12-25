@@ -10,6 +10,9 @@
   SICAR ligado ao pedido de origem (atendido sozinho). Migration 388 (388, 388b, 388c) aplicada em produção; os 4 dossiês de
   2026 entraram como "Para enviar" — registrar o envio de cada um no Painel quando o ofício sair. A foto diária também confere,
   pelo código, os CARs de demandas fora das 9 UCs. Sem mudança em `pwa/sw.js`.
+- **Demandas ao IMAC por UC (25/12, `main`)**: cada gestor vê só as demandas das UCs que gere (e as que criou ou de que é
+  responsável); secretário, diretor da DIMA e chefe do DEUC veem todas, reconhecidos pelo cargo no organograma. Vale também
+  para os dossiês do CAR na UC. Migration 389 aplicada em produção.
 
 
 - **Fundo Amazônia, painel novo (22/12, `main`)**: o Painel abre na visão da gestão e tem um botão para a mesa de controle
