@@ -5,6 +5,8 @@
 
 ## Estado atual — 25/12/2026
 
+- **Ajuda guiada em todas as telas (25/12, só plano)**: diagnóstico, 3 soluções e fases em `docs/ajuda/plano.md`. Nada codado;
+  espera o dono decidir a solução (recomendada: B), o primeiro acesso, a ordem dos setores e quem confere os textos.
 - **ASV no Mapa das UCs (25/12, `main`)**: camada "Autorizações de desmate" com filtro dentro/fora de UC e por situação; "Analisar área"
   volta a contar ASV; prazo encerrado = vencida. Migrations 395 e 395b aplicadas. 6 das 48 estão dentro de UC, 15 no prazo. Sem mudança em
   `pwa/sw.js`. Falta conferir em produção com usuário real.
