@@ -5,7 +5,7 @@
 
 ## Estado atual — 25/12/2026
 
-- **Duas correções achadas ao escrever a ajuda (25/12, só no branch, aguarda o ok do dono para a `main`)**: Validar em Validação de
+- **Duas correções achadas ao escrever a ajuda (25/12, na `main`)**: Validar em Validação de
   Ninhos pede confirmação; "com AAP" no Dashboard Executivo conta só pesquisa com `aap_numero` (antes, toda que saiu de Submetida).
 - **Ajuda guiada, fase 5 — apps de campo e Portal do Pesquisador, a última (25/12, na `main`;
   APKs novos de Brigadas e Frota)**: Brigadas, Frota, Socioeconômico, Projetos em campo e Portal, 23 guias. Falta: quem usa em campo
