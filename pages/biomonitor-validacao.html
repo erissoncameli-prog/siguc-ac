@@ -190,6 +190,7 @@
           <option value="em_bercario">Em berçário</option>
           <option value="soltado">Soltado</option>
           <option value="perdido">Perdido</option>
+          <option value="encerrado">Encerrado sem registro</option>
         </select>
         <select class="form-control" id="fil-temporada" style="width:180px" onchange="renderLista()">
           <option value="">Todas as temporadas</option>
@@ -237,8 +238,8 @@
   })
   const STATUS_CLR = { pendente:'#f59e0b', validado:'#10b981', rejeitado:'#ef4444', em_correcao:'#6366f1' }
   const STATUS_LBL = { pendente:'Pendente', validado:'Validado', rejeitado:'Rejeitado', em_correcao:'Em correção' }
-  const NINHO_CLR = { encontrado:'#3b82f6', transferido:'#8b5cf6', eclodido:'#10b981', em_bercario:'#eab308', soltado:'#06b6d4', perdido:'#ef4444' }
-  const NINHO_LBL = { encontrado:'Encontrado', transferido:'Transferido', eclodido:'Eclodido', em_bercario:'Em berçário', soltado:'Soltado', perdido:'Perdido' }
+  const NINHO_CLR = { encontrado:'#3b82f6', transferido:'#8b5cf6', eclodido:'#10b981', em_bercario:'#eab308', soltado:'#06b6d4', perdido:'#ef4444', encerrado:'#6b7280' }
+  const NINHO_LBL = { encontrado:'Encontrado', transferido:'Transferido', eclodido:'Eclodido', em_bercario:'Em berçário', soltado:'Soltado', perdido:'Perdido', encerrado:'Encerrado sem registro' }
 
   // Cores dos desfechos do ovo — mesma paleta já usada nos gráficos de
   // relatorios-biomonitor.html (desfecho/perdas por causa), para manter

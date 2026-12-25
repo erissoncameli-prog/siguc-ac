@@ -153,12 +153,15 @@ window.acAplicar = async function (filtros) {
     p_praia_id:     filtros.praia     || null,
   }
 
-  const [rRel, rAna, rDet, rPr, rComp] = await Promise.all([
+  // Total por praia berçário: não se divide por UC nem por localização
+  const semRecorte = !filtros.uc && !filtros.localizacao
+  const [rRel, rAna, rDet, rPr, rComp, rFec] = await Promise.all([
     db.rpc('bio_relatorio_completo', { ...params, p_tipo_localizacao: filtros.localizacao || null }),
     db.rpc('bio_analise_cientifica', { ...params, p_ref_date: null }),
     db.rpc('bio_analise_detalhada', params),
     db.rpc('bio_analise_praias', params),
     db.rpc('bio_analise_complementar', params),
+    semRecorte ? db.rpc('bio_fechamento_temporada', { p_temporada_id: params.p_temporada_id, p_praia_id: params.p_praia_id, p_programa_id: params.p_programa_id }) : { data: null },
   ])
 
   if (rRel.error && rAna.error) {
@@ -175,7 +178,8 @@ window.acAplicar = async function (filtros) {
   const posturaEstat = (typeof accPosturaEstat === 'function')
     ? accPosturaEstat(comp.postura || [], window.BIO_ESPECIES_REF || {}) : []
   const fase = (typeof accFaseBiologica === 'function') ? accFaseBiologica(comp.eventos, hoje) : { atual: null, etapas: [] }
-  const ctx = { dados, ana, det, pr, comp, kpis, hoje, posturaEstat, fase }
+  const fechamento = (rFec && !rFec.error && rFec.data) || null
+  const ctx = { dados, ana, det, pr, comp, kpis, hoje, posturaEstat, fase, fechamento }
 
   await acCarregarChartJS()
 
@@ -190,7 +194,7 @@ window.acAplicar = async function (filtros) {
   _acSecN = 0
   _acIndice = []
   acAbrirParte('A', 'Temporada')
-  const pA = acParte('A', 'Temporada', [acSecSumario(ctx), acSecFase(ctx), acSecCompletude(ctx)])
+  const pA = acParte('A', 'Temporada', [acSecSumario(ctx), acSecFechamento(ctx), acSecFase(ctx), acSecCompletude(ctx)])
   acAbrirParte('B', 'Reprodução')
   const pB = acParte('B', 'Reprodução', [acSecEspecies(ctx), acSecFunil(ctx), acSecOvos(ctx), acSecEclosao(ctx),
     acSecPerdas(ctx), acSecTempos(ctx), acSecCalendario(ctx)])
@@ -319,6 +323,12 @@ function acSecSumario(ctx) {
       : `<div class="ac-flag">Nenhum ninho registrado nos filtros escolhidos.</div>`}
     <div class="ac-kpis ac-kpis-4">${kpiCards}</div>`
   return acSec('resumo', 'Resumo e principais achados', 'Frases geradas por regras a partir dos números abaixo — nenhuma interpretação automática', corpo)
+}
+
+// ── A1b · Fechamento da temporada (contado × estimado) ───────────────
+function acSecFechamento(ctx) {
+  const html = typeof bioFechamentoHTML === 'function' ? bioFechamentoHTML(ctx.fechamento, { semTitulo: true }) : ''
+  return html ? acSec('fechamento', 'Fechamento da temporada', 'Total informado pela equipe: o que foi contado ninho a ninho e o que é estimativa', html) : ''
 }
 
 // ── A2 · Fases pelos eventos de campo ────────────────────────────────

@@ -1785,7 +1785,7 @@ async function bioCarregarOcupacaoDestino(praia, especie) {
   const locais = await bioOfflineListarNinhos({ praiaAtualId: praia.id })
   const ocupados = locais
     .filter(n => (!especie || n.especie === especie)
-      && !['perdido', 'soltado'].includes(n.status)
+      && !['perdido', 'soltado', 'encerrado'].includes(n.status)
       && (!temporadaId || (n.temporada_id ?? temporadaId) === temporadaId))
     .map(n => {
       const num = n.numero_atual ?? n.numero_ninho ?? ''
@@ -3877,7 +3877,7 @@ async function bioCarregarAbertos() {
   const POS_ECLOSAO = ['eclodido', 'em_bercario', 'soltado']
   const estaAberto = n => filtroStatus
     ? (filtroStatus === 'eclodido' ? POS_ECLOSAO.includes(n.status) : n.status === filtroStatus)
-    : n.status !== 'perdido'
+    : !['perdido', 'encerrado'].includes(n.status)
   const soCorrecao = lista => BioApp.abertosSoCorrecao
     ? lista.filter(n => n.status_validacao === 'em_correcao') : lista
 
@@ -3950,7 +3950,7 @@ async function bioCarregarAbertos() {
     } else if (filtroStatus) {
       q = q.eq('status', filtroStatus)
     } else {
-      q = q.neq('status', 'perdido')
+      q = q.neq('status', 'perdido').neq('status', 'encerrado')
     }
     // Filtra pela praia de ORIGEM (onde foi cadastrado) OU pela praia atual
     // (onde incuba agora): o ninho transferido continua listado na praia de
@@ -4148,7 +4148,7 @@ function bioNinhoCardInner(n, opts = {}) {
     <div class="bio-nfc-acoes bio-nfc-acoes-ninho">
       ${n.status_validacao === 'em_correcao' ? `<button class="bio-btn-sm prim" data-acao="corrigir">${bico('edit')} Corrigir</button>` : ''}
       ${status === 'encontrado' || status === 'transferido' ? `<button class="bio-btn-sm prim" data-acao="transferencia">${bico('swap')} + Transferência</button>` : ''}
-      ${['encontrado', 'transferido'].includes(status) ? `<button class="bio-btn-sm ouro" data-acao="eclosao">${bico('egg')} Eclosão</button>` : ''}
+      ${['encontrado', 'transferido', 'encerrado'].includes(status) ? `<button class="bio-btn-sm ouro" data-acao="eclosao">${bico('egg')} Eclosão</button>` : ''}
       ${status === 'eclodido' ? `<button class="bio-btn-sm prim" data-acao="soltar">${bico('leaf')} Soltar</button>` : ''}
       ${status !== 'perdido' ? `<button class="bio-btn-sm verde" data-acao="visita">${bico('eye')} Visita</button>` : ''}
       <button class="bio-btn-sm ghost" data-acao="pdf" ${navigator.onLine ? '' : 'disabled title="Requer conexão"'}>${bico('file-text')} Gerar PDF</button>
@@ -4676,9 +4676,9 @@ function _bioRenderizarGraficos(d, Chart) {
   // 349), e "Descartados" soma registro + visitas (descartes_ovos).
   const df = d.desfecho_ovos || {}
   _bioBarsStatusH('chart-desfecho', 'card-desfecho',
-    ['Em incubação', 'Filhotes vivos', 'Filhotes mortos', 'Não nascidos', 'Ninho perdido', 'Descartados'],
-    [df.ovos_em_incubacao || 0, df.filhotes_vivos || 0, df.filhotes_mortos || 0, df.ovos_nao_nascidos || 0, df.ovos_ninho_perdido || 0, df.ovos_descartados || 0],
-    ['#C9A84C', '#2A9D6F', '#DC2626', '#D97706', '#7B57B0', '#9CA3AF'],
+    ['Em incubação', 'Filhotes vivos', 'Filhotes mortos', 'Não nascidos', 'Ninho perdido', 'Descartados', 'Sem registro'],
+    [df.ovos_em_incubacao || 0, df.filhotes_vivos || 0, df.filhotes_mortos || 0, df.ovos_nao_nascidos || 0, df.ovos_ninho_perdido || 0, df.ovos_descartados || 0, df.ovos_encerrados || 0],
+    ['#C9A84C', '#2A9D6F', '#DC2626', '#D97706', '#7B57B0', '#9CA3AF', '#6B7280'],
     Chart,
     'Nenhum desfecho registrado nesta temporada.'
   )
@@ -4687,9 +4687,9 @@ function _bioRenderizarGraficos(d, Chart) {
   // pós-eclosão (em berçário / soltado), senão o ninho some do gráfico
   const ps = d.por_status || {}
   _bioBarsStatusH('chart-status', 'card-status',
-    ['Encontrado', 'Transferido', 'Eclodido', 'Em berçário', 'Soltado', 'Perdido'],
-    [ps.encontrado || 0, ps.transferido || 0, ps.eclodido || 0, ps.em_bercario || 0, ps.soltado || 0, ps.perdido || 0],
-    ['#7ECEE8', '#C9A84C', '#2A9D6F', '#8B5CF6', '#1A6B8C', '#DC2626'],
+    ['Encontrado', 'Transferido', 'Eclodido', 'Em berçário', 'Soltado', 'Perdido', 'Encerrado'],
+    [ps.encontrado || 0, ps.transferido || 0, ps.eclodido || 0, ps.em_bercario || 0, ps.soltado || 0, ps.perdido || 0, ps.encerrado || 0],
+    ['#7ECEE8', '#C9A84C', '#2A9D6F', '#8B5CF6', '#1A6B8C', '#DC2626', '#6B7280'],
     Chart,
     'Nenhum ninho registrado nesta temporada.'
   )
@@ -4978,6 +4978,20 @@ async function bioCarregarTelaDados() {
     _bioSetText('bio-kpi-berc-entrada', data.bercario_total_entrada)
     _bioSetText('bio-kpi-berc-soltado', data.bercario_total_soltado)
     _bioSetText('bio-kpi-berc-mortos',  data.bercario_mortalidade)
+
+    // Fechamento da temporada (contado × estimado) — total não é por espécie
+    const _elFech = document.getElementById('bio-fechamento')
+    if (_elFech) {
+      _elFech.hidden = true
+      if (!_espDados) {
+        bioSupabase().rpc('bio_fechamento_temporada', { p_temporada_id: _tempDados || null, p_praia_id: null, p_programa_id: null })
+          .then(({ data: fe }) => {
+            const html = fe ? bioFechamentoHTML(fe) : ''
+            _elFech.innerHTML = html
+            _elFech.hidden = !html
+          })
+      }
+    }
 
     // Taxas científicas
     _bioSetRate('bio-r-eclosao',       'bio-rb-eclosao',       data.taxa_eclosao_pct)
@@ -5705,6 +5719,7 @@ const bioLabels = {
     perdido:     'Perdido',
     em_bercario: 'Em berçário',
     soltado:     'Soltado',
+    encerrado:   'Encerrado',
   },
 }
 

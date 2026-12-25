@@ -257,3 +257,10 @@ sem UPDATE em massa por suposição).
   seguir o mesmo padrão (`n.contagem_ovos_metodo`, já disponível na
   view canônica).
 - `pwa/sw.js`: biomonitor v35 → v36.
+
+## Fechamento da temporada (migration 398, 25/12/2026)
+
+Ninho sem desfecho individual ao fim da temporada recebe status `encerrado`. Os ovos dele aparecem como "Sem registro
+individual" (nunca como em incubação, não nascidos ou descartados) e ficam fora dos denominadores das taxas por ninho.
+O total de filhotes soltos com a parte estimada vem só de `bio_fechamento_temporada()`; `total_filhotes_vivos` e as
+solturas continuam sendo apenas o que foi contado.

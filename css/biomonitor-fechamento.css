@@ -1,0 +1,12 @@
+/* Fechamento da temporada (js/biomonitor-fechamento.js) — mesa e app */
+.bfe { color: var(--txt, #1F2937); font-size: 13px; line-height: 1.5; }
+.bfe-tit { font-family: var(--font-sans, 'DM Sans', sans-serif); font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+.bfe-frase { font-size: 14px; margin: 0 0 10px; }
+.bfe-rolar { overflow-x: auto; margin-bottom: 10px; }
+.bfe-tab { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bfe-tab th, .bfe-tab td { padding: 7px 8px; border-bottom: 1px solid var(--borda, #E5E7EB); text-align: right; font-weight: 400; background: none; color: inherit; text-transform: none; letter-spacing: 0; }
+.bfe-tab th:first-child { text-align: left; }
+.bfe-tab thead th { font-size: 12px; font-weight: 600; color: var(--txt-2, #4B5563); }
+.bfe-nota { font-size: 12px; color: var(--txt-2, #4B5563); margin: 0 0 8px; }
+.bfe-nota:last-child { margin-bottom: 0; }
+.bfe-tab tbody tr:last-child th, .bfe-tab tbody tr:last-child td { border-bottom: 0; }

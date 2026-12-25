@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/bio-mesa.css">
 <link rel="stylesheet" href="../css/relatorios-biomonitor.css">
+<link rel="stylesheet" href="../css/biomonitor-fechamento.css">
 <link rel="stylesheet" href="../css/mapa-folha.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,6 +18,7 @@
 <script src="../js/config-sistema.js"></script>
 <script src="../js/layout.js"></script>
 <script src="../js/biomonitor-especies.js"></script>
+<script src="../js/biomonitor-fechamento.js"></script>
 <script src="../js/biomonitor-timeline.js"></script>
 <script src="../js/biomonitor-pdf-fonts.js"></script>
 <script src="../js/relatorio-cabecalho-pdf.js"></script>
@@ -210,6 +212,7 @@
   // estimativa" (migration 322). Fonte única: bio_relatorio_postura_
   // estimada, nunca recalculada aqui.
   let _posturaEstimada = null
+  let _fechamento = null   // bio_fechamento_temporada (contado × estimado)
   let _chartJsCarregado = false
   let _bercMortalidade = []
   let _bercCrescimento = []
@@ -390,6 +393,19 @@
     })
     _posturaEstimada = pe || null
 
+    // Fechamento da temporada: total por praia berçário. Com filtro de UC ou
+    // localização não se aplica (o total não é dividido por esses recortes).
+    _fechamento = null
+    if (!sel('fil-uc').value && !sel('fil-localizacao').value) {
+      const { data: fe, error: erroFe } = await db.rpc('bio_fechamento_temporada', {
+        p_temporada_id: sel('fil-temporada').value || null,
+        p_praia_id:     sel('fil-praia').value     || null,
+        p_programa_id:  sel('fil-programa').value  || null,
+      })
+      if (erroFe) console.warn('[biomonitor fechamento]', erroFe.message)
+      _fechamento = fe || null
+    }
+
     // Metas por praia (só faz sentido com uma temporada específica)
     _metasPraia = []
     if (tmp) {
@@ -534,6 +550,7 @@
     if (window.mapaEmTelaCheia && window.mapaEmTelaCheia()) window.mapaAlternarTelaCheia(false)
     _mapaLeafletInst = null  // força reinicialização do mapa ao re-aplicar filtros
     el.innerHTML = `
+      ${_fechamento ? `<div class="rel-sec" id="sec-fechamento"><div class="rel-sec-title">Fechamento da temporada</div>${bioFechamentoHTML(_fechamento, { semTitulo: true })}</div>` : ''}
       ${htmlSecGeral(k)}
       ${htmlSecDescartes(_descAgg, d)}
       ${htmlSecTaxas(k)}
@@ -702,6 +719,7 @@
         ${kpiCard('Profundidade média',  v(k.profundidade_media_cm,'cm'),'#94a3b8')}
         ${kpiCard('Eclodidos',           v(k.eclodidos),            '#10b981')}
         ${kpiCard('Perdidos / Predados', v(k.perdidos),             '#ef4444')}
+        ${k.encerrados > 0 ? kpiCard('Encerrados sem registro individual', v(k.encerrados), '#6b7280') : ''}
       </div>
       <div class="rel-charts-row">
         <div class="rel-chart-card"><p class="rel-chart-title">Desfecho dos ninhos</p><div class="rel-chart-wrap"><canvas id="graf-status"></canvas></div></div>
@@ -745,10 +763,10 @@
         ${taxaCard('Taxa de Eclosão',k.taxa_eclosao_pct+'—',k.taxa_eclosao_pct,'#2A9D6F','Filhotes vivos / (vivos + mortos + não nascidos)')}
         ${taxaCard('Mortalidade Embrionária',k.taxa_mortalidade_embrionaria_pct+'—',k.taxa_mortalidade_embrionaria_pct,'#ef4444','(Mortos + não nascidos) / total de ovos que chegaram à eclosão')}
         ${taxaCard('Taxa de Anomalia',k.taxa_anomalia_pct+'—',k.taxa_anomalia_pct,'#d97706','Filhotes com anomalia congênita / total de filhotes vivos')}
-        ${taxaCard('Sucesso de Nidificação',k.taxa_sucesso_nidificacao_pct+'—',k.taxa_sucesso_nidificacao_pct,'#1A6B8C','Ninhos eclodidos / total de ninhos monitorados')}
+        ${taxaCard('Sucesso de Nidificação',k.taxa_sucesso_nidificacao_pct+'—',k.taxa_sucesso_nidificacao_pct,'#1A6B8C','Ninhos eclodidos / ninhos com desfecho registrado ou ainda abertos')}
         ${taxaCard('Taxa de Fertilidade',k.taxa_fertilidade_pct+'—',k.taxa_fertilidade_pct,'#C9A84C','Ovos íntegros / ovos totais na postura')}
-        ${taxaCard('Eficiência do Ninho',k.eficiencia_ninho_pct+'—',k.eficiencia_ninho_pct,'#7ECEE8','Filhotes vivos / ovos íntegros registrados')}
-        ${taxaCard('Taxa de Predação',k.taxa_predacao_pct+'—',k.taxa_predacao_pct,'#ef4444','Ninhos perdidos / total de ninhos (perda total)')}
+        ${taxaCard('Eficiência do Ninho',k.eficiencia_ninho_pct+'—',k.eficiencia_ninho_pct,'#7ECEE8','Filhotes vivos / ovos íntegros, sem os ninhos encerrados sem registro')}
+        ${taxaCard('Taxa de Predação',k.taxa_predacao_pct+'—',k.taxa_predacao_pct,'#ef4444','Ninhos perdidos / ninhos com desfecho registrado ou ainda abertos')}
         ${taxaCard('Taxa de Transferência',k.taxa_transferencia_pct+'—',k.taxa_transferencia_pct,'#D97706','Ninhos transferidos para local mais seguro')}
         ${taxaCard('Sobrevivência em Berçário',k.taxa_sobrevivencia_bercario_pct+'—',k.taxa_sobrevivencia_bercario_pct,'#2A9D6F','Filhotes soltados / filhotes que entraram no berçário')}
         ${taxaCard('Mortalidade em Berçário',k.taxa_mortalidade_bercario_pct+'—',k.taxa_mortalidade_bercario_pct,'#ef4444','Mortes no berçário / filhotes que entraram')}
@@ -1106,6 +1124,7 @@
     { k:'transferidos',     lbl:'Transferido', cor:'#1A6B8C' },
     { k:'pendentes',        lbl:'Encontrado',  cor:'#C9A84C' },
     { k:'perdidos',         lbl:'Perdido',     cor:'#ef4444' },
+    { k:'encerrados',       lbl:'Encerrado sem registro', cor:'#6b7280' },
   ]
   // Perdas de ovos por causa — mesma ordem/cor no Painel (pizza) e no
   // detalhado (colunas). "Natural (postura)" = perda natural lançada no
@@ -1189,6 +1208,7 @@
       { lbl:'Ovos não nascidos', v:k.total_ovos_nao_nascidos,  cor:'#D97706' },
       { lbl:'Ninho perdido',     v:k.total_ovos_ninho_perdido, cor:'#7B57B0' },
       { lbl:'Descartados',       v:k.total_ovos_descartes ?? k.total_ovos_descartados, cor:'#6b7280' },
+      { lbl:'Sem registro individual', v:k.total_ovos_encerrados, cor:'#9CA3AF' },
     ]
     mkChart('graf-desfecho', {
       type:'doughnut',
@@ -1628,8 +1648,8 @@
     const kpis = `<div class="painel-kpis">
       ${painelKpi('Ninhos monitorados', v(k.total_ninhos), '#2A9D6F', `${k.pendentes||0} encontrados · ${k.transferidos||0} transferidos`)}
       ${painelKpi('Ovos viáveis', v(k.total_ovos_viaveis), '#1E6B4A', `postura ${formatNum(k.total_ovos_postura||0)} − ${formatNum(baixados)} baixados`)}
-      ${painelKpi('Filhotes vivos', v(k.total_filhotes_vivos), '#C9A84C', `${v(k.bercario_total_soltado)} soltos via berçário`)}
-      ${painelKpi('Sucesso de nidificação', pct(k.taxa_sucesso_nidificacao_pct), '#1A6B8C', 'ninhos eclodidos ÷ monitorados')}
+      ${painelKpi('Filhotes vivos', v(k.total_filhotes_vivos), '#C9A84C', _fechamento ? `registrados · ${formatNum(_fechamento.soltos_total)} soltos na temporada, com estimativa` : `${v(k.bercario_total_soltado)} soltos via berçário`)}
+      ${painelKpi('Sucesso de nidificação', pct(k.taxa_sucesso_nidificacao_pct), '#1A6B8C', k.encerrados > 0 ? 'ninhos eclodidos ÷ com desfecho registrado' : 'ninhos eclodidos ÷ monitorados')}
       ${painelKpi('Alertas ativos', String(alertas.length), alertas.length ? (nCrit ? '#DC2626' : '#EA580C') : '#2A9D6F', `${nCrit} crítico(s) · ${nAlta} alto(s)`)}
     </div>`
 
@@ -1954,7 +1974,7 @@
     const chipsStatus = [
       ['encontrado','Encontrado'],['transferido','Transferido'],
       ['eclodido','Eclodido'],['em_bercario','Em berçário'],
-      ['soltado','Soltado'],['perdido','Perdido']
+      ['soltado','Soltado'],['perdido','Perdido'],['encerrado','Encerrado']
     ].map(([v,l]) =>
       `<span class="mapa-chip" data-status="${v}" onclick="mapaToggleChip(this,'status')">${l}</span>`
     ).join('')
@@ -2048,7 +2068,7 @@
   }
   const STATUS_MAPA_COR = {
     encontrado:'#7ECEE8', transferido:'#C9A84C', eclodido:'#2A9D6F',
-    em_bercario:'#8b5cf6', soltado:'#1A6B8C', perdido:'#ef4444'
+    em_bercario:'#8b5cf6', soltado:'#1A6B8C', perdido:'#ef4444', encerrado:'#6b7280'
   }
   const ESP_MAPA_LABEL = (typeof bioEspNomes === 'function' ? bioEspNomes : m => m)({
     tracaja:'Tracajá', tartaruga:'Tartaruga', cabecudo:'Cabeçudo',

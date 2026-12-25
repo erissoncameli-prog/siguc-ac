@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/css/avatar-foto.css">
   <link rel="stylesheet" href="/css/guia-app.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/biomonitor-fechamento.css">
   <style>
     /* Cor de destaque dos guias neste app (js/guia-app.js). Entra como
        variável da PÁGINA — o módulo nunca declara cor própria, mesma
@@ -1641,6 +1642,7 @@
     <button class="bio-sfil-btn" data-sfil="transferido" type="button">Transferido</button>
     <button class="bio-sfil-btn" data-sfil="eclodido" type="button">Eclodido</button>
     <button class="bio-sfil-btn" data-sfil="perdido" type="button">Perdido</button>
+    <button class="bio-sfil-btn" data-sfil="encerrado" type="button">Encerrado</button>
   </div>
 
   <div class="bio-form-body">
@@ -1742,6 +1744,7 @@
     <div id="bio-dtab-taxas">
 
       <!-- KPIs topo -->
+      <div class="bio-fechamento-card" id="bio-fechamento" hidden></div>
       <div class="bio-dados-kpi-row">
         <div class="bio-kpi2" style="--c:var(--bio-prim)">
           <span class="bio-kpi2-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg></span>
@@ -1810,7 +1813,7 @@
             <span class="bio-rate-val" id="bio-r-sucesso">—</span>
           </div>
           <div class="bio-rate-bar"><div class="bio-rate-fill" id="bio-rb-sucesso" style="background:var(--bio-prim)"></div></div>
-          <span class="bio-rate-desc">Ninhos eclodidos / ninhos totais monitorados</span>
+          <span class="bio-rate-desc">Ninhos eclodidos / ninhos com desfecho registrado ou ainda abertos</span>
         </div>
         <div class="bio-rate-card">
           <div class="bio-rate-top">
@@ -1834,7 +1837,7 @@
             <span class="bio-rate-val" id="bio-r-predacao" style="color:var(--bio-perigo)">—</span>
           </div>
           <div class="bio-rate-bar"><div class="bio-rate-fill" id="bio-rb-predacao" style="background:var(--bio-perigo)"></div></div>
-          <span class="bio-rate-desc">Ninhos perdidos / ninhos totais monitorados</span>
+          <span class="bio-rate-desc">Ninhos perdidos / ninhos com desfecho registrado ou ainda abertos</span>
         </div>
         <div class="bio-rate-card">
           <div class="bio-rate-top">
@@ -2445,6 +2448,7 @@ const _bioReady = _dbReady.then(function () {
 <script src="/js/biomonitor-pdf-fonts.js"></script>
 <script src="/js/relatorio-cabecalho-pdf.js"></script>
 <script src="/js/biomonitor-especies.js"></script>
+<script src="/js/biomonitor-fechamento.js"></script>
 <script src="/js/biomonitor-relatorio-ninho.js"></script>
 <script src="/js/compartilhar-arquivo.js"></script>
 <script src="/js/biomonitor-relatorio-campo.js"></script>

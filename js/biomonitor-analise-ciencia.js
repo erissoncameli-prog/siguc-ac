@@ -209,6 +209,10 @@ function accFunilEtapas(f, ev) {
     { chave: 'viaveis', lbl: 'Ovos viáveis (postura − perdas)', v: _accNum(f.viaveis) },
   ]
   if (pend > 0 && abertos > 0) etapas.push({ chave: 'pendente', lbl: `Ainda em incubação (${_accFmt(pend)} ninhos fechados)`, v: _accNum(f.em_incubacao), pendente: true })
+  // Ninho encerrado sem registro individual (migration 398): os ovos não
+  // somem do funil nem entram nas etapas de eclosão.
+  const enc = _accNum(ev.ninhos_encerrados)
+  if (enc > 0) etapas.push({ chave: 'encerrado', lbl: `Sem registro individual (${_accFmt(enc)} ninhos encerrados)`, v: _accNum(f.encerrados), pendente: true })
   if (abertos > 0) {
     etapas.push({ chave: 'incubados', lbl: `Ovos incubados nos ${_accFmt(abertos)} ninhos abertos`, v: _accNum(f.incubados_abertos) })
     etapas.push({ chave: 'eclodidos', lbl: 'Eclodidos (vivos + mortos)', v: _accNum(f.eclodidos), base: 'incubados' })

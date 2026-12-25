@@ -4113,6 +4113,22 @@ Iaçá, *Podocnemis sextuberculata* (confirmado pela SEMA em 03/10/2026).
   as 3 listas de `app-biomonitor/scripts/build-www.mjs` atualizadas);
   68 → 69 (cabeçudo = *P. dumerilianus* nas reservas e na fundamentação).
 
+## Regra do sistema — fechamento da temporada do Biomonitor (migrations 398–398d, 25/12/2026)
+Temporada 2026/2027: 409 dos 568 ninhos ficaram sem eclosão lançada e só existe o total informado pela equipe (~6.500 filhotes
+soltos em 17/12; 50 ninhos comidos por cachorro na Praia Berçário 01 JE; o resto gorou). Decisão do dono: o total entra
+AGREGADO por praia berçário e marcado como estimado. **Nunca criar eclosão ou soltura inventada por ninho.**
+- `bio_fechamentos_temporada` guarda só o INFORMADO; a parte estimada é derivada em `bio_fechamento_temporada()` (informado −
+  contado). Registro real que chegar depois reduz a estimativa sozinho e o total não muda. Sem tela de cadastro: outra
+  temporada = nova migration de dados, no molde da 398c.
+- Ninho sem registro individual = status **`encerrado`** (+ `fechamento_id`): fora de "em incubação", dos alertas de atraso e da
+  lista padrão do app (filtro "Encerrado"; o botão Eclosão continua lá). Tela com lista de status de ninho inclui `encerrado`.
+- Sucesso de nidificação, predação e eficiência **excluem** os encerrados do denominador; taxa de transferência olha
+  `praia_atual_id <> praia_id`, não o status. Total do fechamento não aparece com filtro de UC, localização ou espécie.
+- Quadro único `js/biomonitor-fechamento.js` (`bioFechamentoHTML`): relatório, Relatório Científico e aba Dados do app.
+- Estado anterior dos registros alterados em `bio_fechamento_398_backup` (sem acesso pelo cliente). Lote repetido de berçário
+  = `cancelado` E sem ninho/berçário/grupo/temporada, porque as RPCs não filtram `cancelado`.
+- Guarda: `tests/biomonitor-fechamento.test.js`.
+
 ## Biomonitor — Anomalias congênitas em filhotes (migration 321)
 Registro de eclosão ganhou contador `filhotes_anomalia` (SUBCONJUNTO
 de `filhotes_vivos`, CHECK `<=`, nunca um 4º balde somado ao total —

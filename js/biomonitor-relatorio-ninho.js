@@ -30,7 +30,7 @@ const BIOREL_ESPECIE = (typeof bioEspNomes === 'function' ? bioEspNomes : m => m
 })
 const BIOREL_STATUS_NINHO = {
   encontrado: 'Encontrado', transferido: 'Transferido', eclodido: 'Eclodido',
-  em_bercario: 'Em berçário', soltado: 'Soltado', perdido: 'Perdido',
+  em_bercario: 'Em berçário', soltado: 'Soltado', perdido: 'Perdido', encerrado: 'Encerrado sem registro individual',
 }
 const BIOREL_STATUS_VALID = {
   pendente: 'Pendente', validado: 'Validado', rejeitado: 'Rejeitado', em_correcao: 'Em correção',
