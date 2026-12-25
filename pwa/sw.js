@@ -17,12 +17,15 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 281, biomonitor: 84, frota: 130, agua: 52, socio: 7, projetos: 2 }
+const VERSOES = { brigadas: 282, biomonitor: 84, frota: 131, agua: 52, socio: 8, projetos: 3 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
   brigadas: [
     '/pages/brigada.html',
+    '/css/guia-app.css',
+    '/js/guia-app.js',
+    '/js/brigada-guias.js',
     '/css/brigada.css',
     '/css/global.css',
     '/css/avatar-foto.css',
@@ -95,6 +98,9 @@ const SHELLS = {
   ],
   frota: [
     '/pages/frota-app.html',
+    '/css/guia-app.css',
+    '/js/guia-app.js',
+    '/js/frota-guias.js',
     '/pwa/icons/logo-frota.png',
     '/css/global.css',
     '/css/avatar-foto.css',
@@ -164,6 +170,9 @@ const SHELLS = {
   // apk-auto-trigger.yml só avisa e pula app sem workflow mapeado.
   socio: [
     '/pages/socio-app.html',
+    '/css/guia-app.css',
+    '/js/guia-app.js',
+    '/js/socio-guias.js',
     '/css/socio-app.css',
     '/css/pin-baralho.css',
     '/css/luz-nav.css',
@@ -187,6 +196,9 @@ const SHELLS = {
   // avisa e pula. Usa a base visual css/socio-app.css: mudou ela, subir também este contador.
   projetos: [
     '/pages/projeto-campo.html',
+    '/css/guia-app.css',
+    '/js/guia-app.js',
+    '/js/projeto-campo-guias.js',
     '/css/socio-app.css',
     '/css/projeto-campo.css',
     '/css/pin-baralho.css',

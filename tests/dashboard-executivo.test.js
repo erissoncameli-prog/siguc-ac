@@ -36,6 +36,9 @@ async function abrir(page, { quebrar = false } = {}) {
             const ruim = sel.split(',').find(c => !colunas.includes(c.trim()));
             r = quebrar || ruim ? { data: null, error: { message: `column ${ruim} does not exist` } } : { data: alertas.slice(de, Math.min(ate, de + 999) + 1), error: null };
           }
+          // só devolve aap_numero se a tela pedir a coluna, como o banco de verdade
+          if (tabela === 'pesquisas') r.data = [['submetida'], ['triagem'], ['arquivada'], ['em_campo', 'AAP-TESTE-1']].map(([etapa, aap], i) => ({
+            id: 'p' + i, etapa, uc_id: 'uc1', inadimplente: false, ...(sel.includes('aap_numero') ? { aap_numero: aap || null } : {}) }));
           if (tabela === 'notificacoes') {
             const l = avisos.filter(filtro).filter(n => !prazo || n.sla_prazo < prazo);
             r = { data: null, count: l.length, error: null };
@@ -70,4 +73,11 @@ test('consulta que falha avisa em vez de mostrar zero calado', async ({ page }) 
 test('SLA Vencidos conta só avisos do DEUC com prazo passado', async ({ page }) => {
   await abrir(page);
   await expect(page.locator('.kpi-card', { hasText: 'SLA Vencidos' }).locator('.kpi-val')).toHaveText('2', { timeout: 20_000 });
+});
+
+test('"com AAP" conta só pesquisa que tem o número da autorização', async ({ page }) => {
+  await abrir(page);
+  await page.getByRole('button', { name: 'Secretaria (SEMA)' }).click();
+  await expect(page.locator('.kpi-card', { hasText: 'Pesquisas (total)' })).toContainText('4');
+  await expect(page.getByText('1 com AAP', { exact: true })).toBeVisible({ timeout: 20_000 });
 });

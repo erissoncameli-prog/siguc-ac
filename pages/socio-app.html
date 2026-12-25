@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/css/socio-app.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/guia-app.css">
 </head>
 <body class="socio-app">
 
@@ -128,6 +129,7 @@
     <h2>Este aparelho</h2>
     <p class="card-sub" id="cfg-aparelho"></p>
     <div class="btn-linha">
+      <button type="button" class="btn" id="btn-ajuda" data-icon="help">Ajuda</button>
       <button type="button" class="btn" id="btn-trocar-pin" data-icon="key">Trocar PIN</button>
       <button type="button" class="btn" id="btn-privacidade" data-icon="shield">Aviso de privacidade</button>
     </div>
@@ -181,6 +183,8 @@ const _socioReady = _dbReady.then(function () {
 <script src="/js/brigada-captura.js"></script>
 <script src="/js/pin-baralho.js"></script>
 <script src="/js/luz-nav.js"></script>
+<script src="/js/guia-app.js"></script>
+<script src="/js/socio-guias.js"></script>
 <script src="/js/socio-regras.js"></script>
 <script src="/js/socio-form.js"></script>
 <script src="/js/socio-offline.js"></script>
@@ -245,6 +249,7 @@ function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id })
   const nav = TELAS_COM_NAV.includes(id)
   $('pill-nav').hidden = !nav
+  if (typeof guiaBotaoFlutuanteVisivel === 'function') guiaBotaoFlutuanteVisivel(nav)
   document.body.classList.toggle('com-nav', nav)
   document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('ativa', b.dataset.tela === id))
   if (nav && typeof luzNavMontar === 'function') luzNavMontar('.pill-nav')
@@ -429,9 +434,18 @@ async function conciliarMinhasFichas(lista) {
 // ════════════════════════════════════════════════════════════════
 // Início
 // ════════════════════════════════════════════════════════════════
+// Guias (js/guia-app.js + js/socio-guias.js). Nunca bloqueiam: sem os arquivos, o app segue igual.
+function iniciarGuias() {
+  if (typeof guiaDefinir !== 'function' || typeof SOCIO_GUIAS === 'undefined') { $('btn-ajuda').hidden = true; return }
+  guiaDefinir(SOCIO_GUIAS)
+  guiaConvite({ container: '#tela-home', guia: 'antes-de-sair', texto: 'Um guia curto mostra o que fazer antes de ir a campo.' })
+  guiaBotaoFlutuante()
+}
+
 async function entrarHome() {
   App.desbloqueado = true
   mostrarTela('tela-home')
+  iniciarGuias()
   atualizarConexao()
   if (typeof lgpdCampoIniciar === 'function') lgpdCampoIniciar()
   if (await sSyncTemConexao()) {
@@ -1044,6 +1058,7 @@ $('fila-lista').addEventListener('click', aoClicarFila)
 $('btn-enviar-agora').addEventListener('click', () => rodarFila(true))
 $('btn-atualizar-pacote').addEventListener('click', atualizarPacoteManual)
 $('btn-trocar-pin').addEventListener('click', () => abrirPin('criar'))
+$('btn-ajuda').addEventListener('click', () => guiaAbrirCentral())
 $('btn-privacidade').addEventListener('click', () => { if (typeof lgpdCampoAbrir === 'function') lgpdCampoAbrir() })
 $('btn-sair').addEventListener('click', sair)
 window.addEventListener('online', () => { atualizarConexao(); if (App.desbloqueado) rodarFila() })

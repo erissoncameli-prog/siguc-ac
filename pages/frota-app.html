@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../css/frota-wise-theme.css">
 <link rel="stylesheet" href="../css/pin-baralho.css">
 <link rel="stylesheet" href="../css/luz-nav.css">
+<link rel="stylesheet" href="../css/guia-app.css">
 <script>
 // Stub de segurança: se o CDN não carregar (offline), config.js não quebra.
 window.supabase = window.supabase || { createClient: () => null }
@@ -62,6 +63,8 @@ const _frotaReady = _dbReady.then(function () {
 <script src="../js/frota-viagens-status.js"></script>
 <script src="../js/pin-baralho.js"></script>
 <script src="../js/luz-nav.js"></script>
+<script src="../js/guia-app.js"></script>
+<script src="../js/frota-guias.js"></script>
 <script>
 // Rede de segurança para js/fotos-privadas.js. Se ele não carregar — deploy
 // a meio caminho, cache do navegador, bloqueio de rede — as funções
@@ -810,6 +813,16 @@ function montarBarraNav(modo) {
   // é idempotente: religa sozinha no <nav> novo, ou não faz nada se
   // `modo` limpou a barra (host.innerHTML = '').
   if (typeof luzNavMontar === 'function') luzNavMontar('.fm-pill-nav')
+  montarGuias(modo && FM_NAVS[modo] ? modo : null)
+}
+
+// Guias do perfil em uso (js/guia-app.js + js/frota-guias.js). Sem os arquivos, o app segue igual.
+function montarGuias(modo) {
+  if (typeof guiaDefinir !== 'function' || typeof FROTA_GUIAS === 'undefined') return
+  if (!modo) { guiaBotaoFlutuanteVisivel(false); return }
+  guiaDefinir({ ...FROTA_GUIAS, guias: FROTA_GUIAS.guias.filter(g => !g.modos || g.modos.includes(modo)) })
+  guiaBotaoFlutuante()
+  guiaBotaoFlutuanteVisivel(true)
 }
 
 // Marca a aba ativa. Os três modos faziam exatamente isto inline; virou
@@ -890,6 +903,7 @@ async function renderSolicitanteConfig() {
     <div class="card" style="padding:0">
       ${_papeis.length > 1 ? `<button class="fm-config-item" onclick="trocarPerfil()">${bico('shield')} Trocar perfil</button>` : ''}
       <button class="fm-config-item" onclick="abrirTarefasFrota()">${bico('clipboard')} Minhas Tarefas</button>
+      <button class="fm-config-item" onclick="guiaAbrirCentral()">${bico('help')} Ajuda</button>
       <button class="fm-config-item" onclick="alterarPinFrota()">${bico('key')} Alterar PIN</button>
       <button class="fm-config-item" onclick="abrirInstalarFrota()">${bico('qr')} Instalar o app</button>
       <button class="fm-config-item" id="btn-verificar-update-frota" onclick="verificarAtualizacaoFrota()">${bico('download')} Verificar atualização</button>
@@ -1216,6 +1230,7 @@ async function renderGestorConfig() {
       ${_papeis.length > 1 ? `<button class="fm-config-item" onclick="trocarPerfil()">${bico('shield')} Trocar perfil</button>` : ''}
       <button class="fm-config-item" onclick="entrarModo('solicitante', false)">${bico('truck')} Solicitar viagem</button>
       <button class="fm-config-item" onclick="abrirTarefasFrota()">${bico('clipboard')} Minhas Tarefas</button>
+      <button class="fm-config-item" onclick="guiaAbrirCentral()">${bico('help')} Ajuda</button>
       <button class="fm-config-item" onclick="alterarPinFrota()">${bico('key')} Alterar PIN</button>
       <button class="fm-config-item" onclick="abrirInstalarFrota()">${bico('qr')} Instalar o app</button>
       <button class="fm-config-item" id="btn-verificar-update-frota" onclick="verificarAtualizacaoFrota()">${bico('download')} Verificar atualização</button>
@@ -2107,6 +2122,7 @@ async function renderFmConfig() {
     <div class="card" style="padding:0">
       ${_papeis.length > 1 ? `<button class="fm-config-item" onclick="trocarPerfil()">${bico('shield')} Trocar perfil</button>` : ''}
       <button class="fm-config-item" onclick="abrirTarefasFrota()">${bico('clipboard')} Minhas Tarefas</button>
+      <button class="fm-config-item" onclick="guiaAbrirCentral()">${bico('help')} Ajuda</button>
       <button class="fm-config-item" onclick="alterarPinFrota()">${bico('key')} Alterar PIN</button>
       <button class="fm-config-item" onclick="abrirInstalarFrota()">${bico('qr')} Instalar o app</button>
       <button class="fm-config-item" id="btn-verificar-update-frota" onclick="verificarAtualizacaoFrota()">${bico('download')} Verificar atualização</button>
@@ -4616,8 +4632,9 @@ if ('serviceWorker' in navigator && !fEhAppNativoFrota()) {
 .fm-logo-chip { max-width: 132px; height: 38px; display: flex; align-items: center; }
 .fm-logo-chip.gov { max-width: 297px; height: 86px; }
 .fm-logo-chip img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,.3)); }
+body { --guia-cor: #1F4E2C; --guia-fab-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 .fm-conteudo {
-  flex: 1; padding: 16px; padding-bottom: 112px;
+  flex: 1; padding: 16px; padding-bottom: 164px;  /* barra + botão de ajuda */
   max-width: 640px; margin: 0 auto; width: 100%; box-sizing: border-box;
 }
 

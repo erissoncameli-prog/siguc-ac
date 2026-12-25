@@ -6001,6 +6001,10 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
   mostra a ajuda da aba aberta; o guia abre a aba em tela inteira, porque dentro do iframe o destaque sairia do lugar.
 - Guia cuja tarefa depende de um botão leva `requer: '<seletor>'`: sem o botão na tela, o guia some.
 - `acao: 'clique'` nunca com alvo amplo (o mapa inteiro): qualquer zoom avançaria o guia. Lista `<select>` usa `acao: 'escrever'`.
+- **Apps de campo e Portal (fase 5, 25/12/2026)**: motor no modo antigo (sem `cat.balao`), conteúdo em `js/<app>-guias.js` (brigada, frota, socio,
+  projeto-campo, portal). O guia nunca troca de tela (apagaria o formulário). Frota: `modos` por perfil, remontado em `montarBarraNav`.
+  `js/guia-app.js`/`css/guia-app.css` agora estão em TODOS os shells: mudou o motor ⇒ subir os 6 contadores de `pwa/sw.js` (4 APKs).
+  Arquivo novo de guia entra no `SHELLS` e no `build-www.mjs` do app. Guarda: `tests/ajuda-campo.test.js`.
 - `tests/ajuda-telas.test.js` percorre todo guia na página real (4 larguras/temas) e reprova qualquer gravação. Tela nova entra lá.
 - **Toda tela de mesa tem ajuda** (fase 4, 25/12/2026); `tests/ajuda.test.js` reprova tela nova sem conteúdo. Exceção: `brigadas.html` (nenhuma
   tela leva até ela). A Água veio do catálogo antigo (`js/agua-guias-mesa.js`, apagado) com os MESMOS slugs: não renomear, a aba Capacitação

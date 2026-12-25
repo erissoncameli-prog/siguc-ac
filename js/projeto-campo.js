@@ -63,6 +63,7 @@ function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id })
   const nav = TELAS_COM_NAV.includes(id)
   $('pill-nav').hidden = !nav
+  if (typeof guiaBotaoFlutuanteVisivel === 'function') guiaBotaoFlutuanteVisivel(nav)
   document.body.classList.toggle('com-nav', nav)
   document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('ativa', b.dataset.tela === id))
   if (nav && typeof luzNavMontar === 'function') luzNavMontar('.pill-nav')
@@ -188,8 +189,17 @@ async function pinConferir() {
 // ════════════════════════════════════════════════════════════════
 // Início: projetos no aparelho e projetos para levar
 // ════════════════════════════════════════════════════════════════
+// Guias (js/guia-app.js + js/projeto-campo-guias.js). Nunca bloqueiam: sem os arquivos, o app segue igual.
+function iniciarGuias() {
+  if (typeof guiaDefinir !== 'function' || typeof PROJETOS_GUIAS === 'undefined') { $('btn-ajuda').hidden = true; return }
+  guiaDefinir(PROJETOS_GUIAS)
+  guiaConvite({ container: '#tela-home', guia: 'levar-projeto', texto: 'Um guia curto mostra como levar um projeto para o campo.' })
+  guiaBotaoFlutuante()
+}
+
 async function entrarHome() {
   mostrarTela('tela-home')
+  iniciarGuias()
   atualizarBadge()
   if (await atualizarConexao()) {
     pcSyncRodar().then(() => { atualizarBadge(); renderHome() })
@@ -523,6 +533,7 @@ function ligar() {
   })
   $('btn-enviar-agora').addEventListener('click', enviarAgora)
   $('btn-trocar-pin').addEventListener('click', () => abrirPin('criar'))
+  $('btn-ajuda').addEventListener('click', () => guiaAbrirCentral())
   $('btn-sair').addEventListener('click', sair)
   window.addEventListener('online', () => { atualizarConexao(); pcSyncRodar().then(() => atualizarBadge()) })
   window.addEventListener('offline', atualizarConexao)

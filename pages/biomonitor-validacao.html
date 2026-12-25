@@ -678,6 +678,13 @@
 
   // ── Ações de validação ─────────────────────────────────────────
   window.validar = async function(id) {
+    const n = _ninhos.find(x => x.id === id) || {}
+    const praia = n.praia_atual_nome || n.praia_nome
+    if (!(await sigucConfirmar({
+      titulo: n.numero_ninho ? `Validar o ninho ${n.numero_ninho}?` : 'Validar este ninho?',
+      texto: `${[praia && `Praia: ${praia}.`, n.qtd_ovos != null && `Ovos: ${n.qtd_ovos}.`].filter(Boolean).join(' ')}\n\nO registro passa a valer como conferido por você.`.trim(),
+      ok: 'Validar',
+    }))) return
     const { error } = await db.from('ninhos_quelonios').update({
       status_validacao: 'validado',
       validado_por: usuario.id,
