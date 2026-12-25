@@ -213,6 +213,7 @@ function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt
 
 function fmtData(dt) {
   if (!dt) return '—'
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dt)) return dt.split('-').reverse().join('/')   // data pura: new Date() voltaria um dia no Acre
   const d = new Date(dt)
   return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric' })
 }
@@ -226,11 +227,17 @@ function fmtDataHora(dt) {
 
 async function validar() {
   const params = new URLSearchParams(location.search)
-  const token  = params.get('token')
+  const _credencial = params.has('c')
+  const token  = params.get('c') || params.get('token')
 
   if (!token) {
     renderErro('Token não informado', 'Acesse esta página via QR code ou com o parâmetro <code>?token=...</code> na URL.')
     return
+  }
+
+  if (_credencial) {
+    const { data } = await db.rpc('buscar_credencial_por_token', { p_token: token })
+    return data ? renderCredencial(data) : renderErro('Credencial não encontrada', 'O código lido não é de uma credencial emitida pela SEMA/AC.')
   }
 
   const { data, error } = await db
@@ -242,6 +249,15 @@ async function validar() {
   }
 
   renderAAP(data)
+}
+
+// Credencial de uma pessoa (art. 12). Só o que está escrito nela.
+function renderCredencial(d) {
+  const ok = d.situacao === 'valida', t = { valida: 'Credencial válida', suspensa: 'Credencial suspensa', cancelada: 'Credencial cancelada' }[d.situacao] || 'Credencial vencida'
+  const i = (r, v) => v ? `<div class="info-item"><div class="info-key">${r}</div><div class="info-val">${esc(v)}</div></div>` : ''
+  document.getElementById('conteudo').innerHTML = `<div class="card"><div class="card-status"><div class="status-icon ${ok ? 'valida' : 'expirada'}">${ok ? '✓' : '✕'}</div><div>
+      <div class="status-badge ${ok ? 'valida' : 'expirada'}">${t}</div><div class="status-title">${esc(d.nome)}</div><div style="font-size:13px;color:#4B5563;margin-top:2px">${ok ? 'Confira com o documento de identidade.' : 'Não permite atividade de campo.'}</div></div></div>
+    <div class="card-body"><div class="info-grid">${i('Pesquisa', d.titulo)}${i('Responsável', d.responsavel)}${i('Instituição', d.instituicao)}${i('Unidade de Conservação', d.uc)}${i('Autorização', d.aap_numero)}${i('Válida até', fmtData(d.validade))}${i('Coleta', d.coleta ? 'Conforme a licença SISBIO ' + (d.sisbio || '') : 'Não autorizada')}${i('Credencial', d.numero)}</div></div></div>`
 }
 
 function renderAAP(d) {
@@ -297,14 +313,6 @@ function renderAAP(d) {
         <div class="info-item">
           <div class="info-key">Instituição</div>
           <div class="info-val">${esc(d.pesquisador_instituicao ?? '—')}</div>
-        </div>
-        <div class="info-item">
-          <div class="info-key">CPF</div>
-          <div class="info-val">${esc(d.pesquisador_cpf ?? '—')}</div>
-        </div>
-        <div class="info-item">
-          <div class="info-key">E-mail</div>
-          <div class="info-val" style="font-size:12px">${esc(d.pesquisador_email ?? '—')}</div>
         </div>
       </div>
     </div>

@@ -54,3 +54,4 @@
   .ps-2, .ps-crit-form { grid-template-columns: 1fr; }
   .ps-crit-form { gap: 4px; }
 }
+.imd-topo > div:first-child { flex: 1; min-width: 0; }

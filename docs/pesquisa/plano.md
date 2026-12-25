@@ -20,16 +20,21 @@ Lida numa versão em Word com marcas de revisão. **Conferir com o DOE nº 13.11
 - Relatório de coleta em 30 dias (art. 17), declaração da coleção (art. 18), relatório final em 60 dias (Anexo 2).
 
 ## Fases
-| Fase | Entrega | Situação |
+| Fase | Entrega | Situação em 25/12/2026 |
 |---|---|---|
-| 0 | Acesso, envio de documentos e login corrigidos | Banco aplicado em 25/12/2026; e-mail depende da `RESEND_API_KEY` |
-| 1 | Fluxo pela norma: 8 etapas, prazos, dois pareceres, manifestação, fila "é a minha vez" | A fazer |
-| 2 | Documentos: versões, situação, SHA-256, níveis de acesso, dossiê para o SEI | A fazer |
-| 3 | Portal: termos, credencial com QR, agenda de campo | A fazer |
-| 4 | App (PWA, base `projeto-campo`/`socio-app`): credencial sem sinal, ida a campo, coleta, conferência pelo gestor | A fazer |
-| 5 | Banco público de estudos: os 198 da planilha do DEUC, busca por UC, exportação Darwin Core para o SiBBr | A fazer |
+| 0 | Acesso, envio de documentos e login corrigidos | No ar. E-mail depende da `RESEND_API_KEY` |
+| 1 e 2 | Fluxo pela norma, dois pareceres, manifestação, "é a sua vez"; documentos com versão, SHA-256 e dossiê para o SEI | Banco no ar (399 a 400c). Telas na branch |
+| 3 | Termos preenchidos, credencial com QR, mudança de equipe, ida a campo | Na branch (402, 403) |
+| 4 | App `pages/pesquisa-campo.html`: credencial, entrada e saída, coleta e conferência pelo gestor, sem sinal | Na branch (403) |
+| 5 | Consulta pública com os 198 estudos, relatório liberado pelo pesquisador, pacote Darwin Core para o SiBBr | Na branch (404, 404b) |
 
-As etapas de hoje (parecer da DIMA e depois autorização do Secretário) seguem valendo até a Fase 1.
+**Ordem para publicar:** aplicar 401b, 402, 403, 404, 404b e 405; publicar as telas; aplicar a 401 logo em seguida (ela desliga o que a tela antiga usa).
+
+## O que ficou de fora
+- Assinatura eletrônica do termo por cada pessoa: a equipe não tem conta. O termo sai preenchido, é assinado (gov.br ou à mão) e enviado.
+- O gestor confere a coleta pela mesa; no app ele confere a credencial.
+- Envio direto ao SiBBr: o pacote sai pronto, mas a SEMA precisa ter cadastro de publicadora lá.
+- Saída piloto (art. 10) e exploração comercial (art. 9º): só a marcação no pedido.
 
 ## Repositórios avaliados
 Aproveitar: `tus/tus-js-client` (MIT, envio de arquivo grande que retoma), padrão `OCFL/spec` (guarda de versões), `gbif/ipt` (Darwin Core).

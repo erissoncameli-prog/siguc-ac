@@ -6074,19 +6074,25 @@ monitor para aquele `auth.uid()`. Achado em produção com 1 monitor
   `tests/biomonitor-admin-monitor.test.js` (consistência de fonte entre
   o payload de `salvarMonitor` e o `select` de `carregarDados`).
 
-## Regra do sistema — Gestão de Pesquisa: acesso e documentos (migrations 396–396c, 25/12/2026)
-Plano, decisões e fases em `docs/pesquisa/plano.md` (a Fase 1 troca o fluxo atual pelas 8 etapas da IN SEMAPI nº 1/2021).
-- **Quem pode = `pesquisa_pode(pesquisa, 'ver'|'enviar'|'conferir')`, fonte única** (tabelas filhas, bucket e Edge Functions).
-  `conferir` nunca vale para o próprio pesquisador. Cargo = `pesquisa_tem_cargo(niveis, uc)`; nunca comparar `nivel <> 'x'` numa
-  variável: quem não tem cargo dá NULL e o `IF` deixa passar.
-- **Nada em `pesquisa*` se grava pela tela**, só por função (exceção: o cadastro interno em `pesquisas`, limitado pela policy; e o
-  pesquisador edita os próprios dados de contato, por coluna). Coluna nova em `pesquisadores` que ele edite = `GRANT UPDATE (coluna)`.
-- Bucket `pesquisa-documentos`: caminho **`<pesquisa_id>/<arquivo>`**. O código de acompanhamento mostra o andamento; abrir e enviar
-  documento exige a conta do pesquisador. `anexar_documento_publico` confere se o arquivo chegou.
-- Nome de arquivo e texto do pesquisador vão em `data-*`, nunca dentro de `onclick`: `esc()` não escapa apóstrofo.
-- Consulta do supabase-js não tem `.catch()`: use `try/await`. O login do pesquisador parava por isso.
-- Falha ao consultar SISBIO/SisGen deixa `pendente`; `invalido` só com resposta que diga isso.
-- Guardas: `supabase/tests/pesquisa/10_controle_de_acesso.sql` e `tests/pesquisa-acesso.test.js`.
+## Regra do sistema — Gestão de Pesquisa (migrations 396 a 405, 25/12/2026)
+Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/plano.md`. Norma: IN SEMAPI nº 1/2021; os prazos ficam em
+`pesquisa_prazos_regras` (`conferido = false` até comparar com o DOE nº 13.117).
+- **Quem pode = `pesquisa_pode` e `_pesq_papel`; de quem é a vez = `_pesq_vez`** (fontes únicas). A tela só lê `posso` e `vez`. O próprio
+  pesquisador nunca confere, dá parecer nem decide, mesmo sendo servidor. Quem decide é o titular da DIMA; super_admin não decide.
+- **Escrita só pelas funções `pesq_*`**, com erro `pesquisa: texto` (a tela mostra o texto). `_pesq_*` nunca com EXECUTE para o cliente:
+  toda migration nova termina com o bloco de permissões da 400c. Coluna nova que o pesquisador edite = `GRANT UPDATE (coluna)`.
+- **Rótulo, prazo em texto e envio de arquivo em `js/pesquisa-regras.js`** (mesa, portal e app). Documento é avaliado só depois de aberto e com o
+  SHA-256 do arquivo baixado. Credencial, termos e planilha de coletas em `js/pesquisa-impressos.js`.
+- Bucket `pesquisa-documentos`: `<pesquisa_id>/<arquivo>`. O código de acompanhamento mostra o andamento; documento só com a conta.
+- **App `pages/pesquisa-campo.html`** (`VERSOES.pesquisa`, sem APK): grava no aparelho e a fila envia. Função chamada pela fila tem de ser
+  idempotente (`uuid`). O gestor recebe o SHA-256 do código do QR, nunca o código. Mudou `css/socio-app.css` ⇒ subir também `VERSOES.pesquisa`.
+- **Câmera**: o `vercel.json` a bloqueia no site todo (`camera=()`); página que lê QR precisa de bloco próprio, como a do app.
+- **Público** (`pesquisa_banco_publico`, `pages/pesquisas-publicas.html`): sem nome do pesquisador e sem ponto de coleta. Relatório só com
+  `pesq_relatorio_liberar`, pela Edge Function `pesquisa-relatorio-publico`. Espécie ameaçada sai do Darwin Core com ponto de 0,1 grau.
+- E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
+- Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
+- Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.
+- **Neste ambiente os testes de tela rodam com `--config scripts/visual/pw.config.js`**; sem ela falham por falta do navegador.
 
 ## Regra do sistema — Diagnóstico Socioeconômico (migrations 362/362b/362c)
 Questionários de campo de VÁRIOS instrumentos, cada um DONO de um departamento.

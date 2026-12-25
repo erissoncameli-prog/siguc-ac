@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A1A0F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="author" content="SEMA/AC">
+  <title>SIGUC Pesquisa em campo</title>
+  <link rel="manifest" href="/pwa/manifest-pesquisa.json">
+  <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700&display=swap" rel="stylesheet">
+  <!-- base comum dos apps de campo (telas de bloqueio, cartões, barra de baixo) -->
+  <link rel="stylesheet" href="/css/socio-app.css">
+  <link rel="stylesheet" href="/css/pesquisa-campo.css">
+  <link rel="stylesheet" href="/css/pin-baralho.css">
+  <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/guia-app.css">
+</head>
+<body class="socio-app pqcampo">
+
+<!-- ══ LOGIN ═════════════════════════════════════════════════════ -->
+<main id="tela-login" class="tela lock" hidden>
+  <div class="lock-marca">
+    <img class="lock-img" src="/pwa/icons/icon-192.png" alt="">
+    <h1 class="lock-titulo">Pesquisa em campo</h1>
+    <p class="lock-sub">Unidades de Conservação · SEMA-AC</p>
+  </div>
+  <p class="lock-dica">Entre com a conta do portal do pesquisador ou do SIGUC</p>
+  <form class="login-form" id="form-login" novalidate>
+    <label class="sr-only" for="login-email">E-mail</label>
+    <input type="email" id="login-email" class="login-input" placeholder="E-mail" autocomplete="username" required>
+    <label class="sr-only" for="login-senha">Senha</label>
+    <input type="password" id="login-senha" class="login-input" placeholder="Senha" autocomplete="current-password" required>
+    <button type="submit" id="btn-login" class="btn-lock">Entrar</button>
+  </form>
+  <p class="lock-erro" id="login-erro" role="alert"></p>
+</main>
+
+<!-- ══ PIN (desbloquear ou criar) ═══════════════════════════════ -->
+<main id="tela-pin" class="tela lock" hidden>
+  <div class="lock-marca">
+    <img class="lock-img" src="/pwa/icons/icon-192.png" alt="">
+    <p class="lock-nome" id="pin-nome"></p>
+  </div>
+  <p class="lock-off" id="pin-off" hidden>Sem internet — usando os dados do aparelho</p>
+  <p class="lock-dica" id="pin-dica">Digite seu PIN de campo</p>
+  <div class="pin-display" id="pin-display" aria-live="polite">
+    <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+  </div>
+  <div class="pin-keypad" id="pin-keypad">
+    <button class="pin-key" type="button" data-v="1">1</button><button class="pin-key" type="button" data-v="2">2</button><button class="pin-key" type="button" data-v="3">3</button>
+    <button class="pin-key" type="button" data-v="4">4</button><button class="pin-key" type="button" data-v="5">5</button><button class="pin-key" type="button" data-v="6">6</button>
+    <button class="pin-key" type="button" data-v="7">7</button><button class="pin-key" type="button" data-v="8">8</button><button class="pin-key" type="button" data-v="9">9</button>
+    <button class="pin-key" type="button" id="pin-apagar" data-icon="backspace" aria-label="Apagar"></button>
+    <button class="pin-key" type="button" data-v="0">0</button>
+    <button class="pin-key" type="button" id="pin-ok" data-icon="check" aria-label="Confirmar"></button>
+  </div>
+  <button type="button" class="btn-link-lock" id="btn-esqueci-pin">Esqueci o PIN — entrar com a senha</button>
+  <p class="lock-erro" id="pin-erro" role="alert"></p>
+</main>
+
+<!-- ══ INÍCIO ════════════════════════════════════════════════════ -->
+<main id="tela-home" class="tela tela-trab" hidden>
+  <div class="topo"><div><h1 id="home-ola">Olá</h1><p id="home-dados"></p></div><span class="chip-con off" id="chip-con">Offline</span></div>
+  <div class="btn-linha"><button type="button" class="btn" id="btn-atualizar" data-icon="refresh-cw">Atualizar</button><button type="button" class="btn btn-prim" id="btn-conferir" data-icon="search" hidden>Conferir credencial</button></div>
+  <div id="home-aviso"></div>
+  <div id="home-minhas"></div>
+  <div id="home-confiro"></div>
+</main>
+
+<!-- ══ Credencial, coleta e conferência (uma tela por vez) ══════ -->
+<main id="tela-det" class="tela tela-trab" hidden>
+  <div class="topo"><button type="button" class="btn" id="btn-voltar" data-icon="chevron-left" aria-label="Voltar"></button><h1 id="det-tit" style="flex:1"></h1></div>
+  <div id="det"></div>
+</main>
+
+<!-- ══ ENVIOS ════════════════════════════════════════════════════ -->
+<main id="tela-fila" class="tela tela-trab" hidden>
+  <div class="topo"><div><h1>Envios</h1><p id="fila-sub"></p></div><button type="button" class="btn btn-prim" id="btn-enviar-agora" data-icon="upload">Enviar</button></div>
+  <div id="fila-lista"></div>
+</main>
+
+<!-- ══ AJUSTES ═══════════════════════════════════════════════════ -->
+<main id="tela-config" class="tela tela-trab" hidden>
+  <div class="topo"><div><h1>Ajustes</h1><p id="cfg-nome"></p></div></div>
+  <div class="card"><h2>Este aparelho</h2>
+    <p class="card-sub">O app guarda as credenciais e as idas para funcionar sem internet. A posição só é lida quando você registra uma coleta, a entrada, a saída ou uma conferência, e vai junto do registro. Nada é acompanhado.</p>
+    <div class="btn-linha"><button type="button" class="btn" id="btn-ajuda" data-icon="help">Ajuda</button><button type="button" class="btn" id="btn-trocar-pin" data-icon="key">Trocar PIN</button></div></div>
+  <div class="card"><h2>Conta</h2><p class="card-sub">Ao sair, as credenciais guardadas são apagadas deste aparelho. O que ainda não foi enviado continua aqui e sobe quando você entrar de novo.</p>
+    <button type="button" class="btn btn-perigo btn-larg" id="btn-sair" data-icon="logout">Sair da conta</button></div>
+  <p class="card-sub">Versão <span id="cfg-versao"></span></p>
+</main>
+
+<nav class="pill-nav" id="pill-nav" aria-label="Seções do app" hidden>
+  <button type="button" class="pill-btn" data-tela="tela-home"><span data-icon="home" aria-hidden="true"></span>Início</button>
+  <button type="button" class="pill-btn" data-tela="tela-fila"><span data-icon="upload" aria-hidden="true"></span>Envios<span class="pill-badge" id="badge-fila" hidden></span></button>
+  <button type="button" class="pill-btn" data-tela="tela-config"><span data-icon="sliders" aria-hidden="true"></span>Ajustes</button>
+</nav>
+
+<!-- ── Scripts ─────────────────────────────────────────────── -->
+<script>
+window.supabase = window.supabase || { createClient: () => null }
+window.__API_MONITOR_OFF = true
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+        onerror="console.warn('[pesquisa-campo] Supabase CDN indisponível — modo offline')"></script>
+<script src="/js/config.js"></script>
+<script>
+// Cliente Supabase ISOLADO do app de campo — sessão persistente em localStorage com chave
+// própria (mesmo padrão dos outros apps de campo). O PIN protege a reabertura.
+const _pqReady = _dbReady.then(function () {
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') return
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return
+  try {
+    const c = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { storageKey: 'siguc-pesquisa-session', storage: window.localStorage, persistSession: true,
+              autoRefreshToken: true, detectSessionInUrl: false },
+    })
+    if (c) { db = c; window.db = c }
+  } catch (e) { console.error('[pesquisa-campo] cliente isolado falhou:', e) }
+})
+</script>
+<script src="/js/pin-baralho.js"></script>
+<script src="/js/luz-nav.js"></script>
+<script src="/js/guia-app.js"></script>
+<script src="/js/pesquisa-campo-guias.js"></script>
+<script src="/js/qrcode-generator.js"></script>
+<script src="/js/qr-scanner.js"></script>
+<script src="/js/pesquisa-regras.js"></script>
+<script src="/js/pesquisa-impressos.js"></script>
+<script src="/js/pesquisa-campo.js"></script>
+</body>
+</html>

@@ -55,7 +55,7 @@ test('lê o QR e fecha o overlay sozinho (caminho feliz)', async ({ page }) => {
   const resultadoPromise = page.evaluate(async () => {
     window.BarcodeDetector = class {
       constructor() {}
-      async detect() { return [{ rawValue: 'COL-2026-0042' }]; }
+      async detect() { await new Promise(r => setTimeout(r, 400)); return [{ rawValue: 'COL-2026-0042' }]; }   // dá tempo de ver a janela aberta
     };
     navigator.mediaDevices.getUserMedia = async () => new MediaStream();
     return qrScannerAbrir({ titulo: 'Escanear etiqueta' });

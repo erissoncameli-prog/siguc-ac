@@ -92,6 +92,7 @@ const AVISOS: Record<string, (d: Dados) => [string, string, string, string]> = {
   aap_emitida: d => ['Autorização emitida', 'A sua autorização foi emitida', `Autorização <strong>${d.aap_numero}</strong>, válida até <strong>${d.validade}</strong>. Leve uma cópia a campo.`, 'Baixar a autorização'],
   relatorio_solicitado: d => ['Relatório da pesquisa', 'Entregue o relatório da pesquisa', `${d.prazo_etapa ? `O próximo prazo é <strong>${d.prazo_etapa}</strong>. ` : ''}Com relatório vencido não é possível pedir nova pesquisa.`, 'Enviar o relatório'],
   relatorio_exigencia: () => ['Relatório devolvido para correção', 'O relatório precisa de correção', 'Veja no portal o que corrigir e envie de novo.', 'Ver o que corrigir'],
+  ida_respondida: () => ['Resposta sobre a ida a campo', 'A UC respondeu sobre a sua ida a campo', 'Veja a resposta no portal antes de sair. Leve a credencial de cada pessoa.', 'Ver a resposta'],
   encerrada: () => ['Pesquisa encerrada', 'A sua pesquisa foi encerrada', 'Todos os relatórios foram aprovados. Obrigado por contribuir com as Unidades de Conservação do Acre.', 'Ver o processo'],
 }
 

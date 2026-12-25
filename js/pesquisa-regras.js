@@ -25,6 +25,8 @@ const PSQ_NOTAS = { adequado: 'Adequado', ressalva: 'Com ressalva', inadequado: 
 const PSQ_REL = { final: 'Relatório final', coleta: 'Relatório de coleta', parcial: 'Relatório parcial', complementar: 'Relatório complementar' }
 const PSQ_SIT_REL = { pendente: 'A entregar', entregue: 'Em avaliação', aprovado: 'Aprovado', exigencia: 'Devolvido para correção', reprovado: 'Reprovado' }
 const PSQ_FUNCOES = { co_orientador: 'Coorientação', pesquisador_colaborador: 'Pesquisador(a) colaborador(a)', mestrando: 'Mestrado', doutorando: 'Doutorado', bolsista: 'Bolsista', tecnico_campo: 'Técnico(a) de campo', estagiario: 'Estágio', auxiliar: 'Auxiliar' }
+const PSQ_IDA = { pedida: 'Aguardando a UC', falta_termo: 'Falta o termo de riscos', confirmada: 'Confirmada', recusada: 'Recusada', cancelada: 'Cancelada' }
+const PSQ_MATERIAL = { animal: 'Animal', vegetal: 'Planta', fungo: 'Fungo', mineral: 'Mineral', historico: 'Histórico ou arqueológico', outro: 'Outro' }
 const PSQ_BUCKET = 'pesquisa-documentos'
 const PSQ_TAM_MAX = 20 * 1024 * 1024
 

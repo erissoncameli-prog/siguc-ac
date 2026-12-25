@@ -1,0 +1,29 @@
+/* Banco público de pesquisas (art. 23 da IN SEMAPI nº 1/2021). Página sem login. */
+:root { --verde:#1F4E2C; --tinta:#111827; --tinta-2:#4B5563; --lin:#D9DFD9; --fundo:#F7F9F6; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { font:16px/1.55 'DM Sans',system-ui,sans-serif; color:var(--tinta); background:var(--fundo); }
+a { color:var(--verde); font-weight:600; }
+:is(a,button,input,select):focus-visible { outline:2px solid var(--verde); outline-offset:2px; }
+.pp-lim { max-width:860px; margin:0 auto; padding:0 20px; }
+.pp-topo { background:var(--verde); color:#fff; }
+.pp-topo .pp-lim { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:56px; }
+.pp-topo a { color:#fff; } .pp-topo a:focus-visible { outline-color:#fff; }
+.pp-marca { font-weight:700; }
+main { padding-top:36px !important; padding-bottom:56px !important; }
+h1 { font-size:clamp(24px,5vw,32px); line-height:1.2; letter-spacing:-.02em; text-wrap:balance; }
+.pp-sub { color:var(--tinta-2); margin-top:8px; }
+.pp-filtros { display:grid; grid-template-columns:2fr 1.3fr 1fr; gap:14px; margin:26px 0 18px; }
+.pp-filtros label { font-size:14px; font-weight:600; }
+.pp-filtros :is(input,select) { display:block; width:100%; min-height:46px; margin-top:6px; padding:10px 12px; font:400 16px 'DM Sans',sans-serif; color:var(--tinta); background:#fff; border:1px solid #9CA3AF; border-radius:8px; }
+.pp-conta { font-size:14px; color:var(--tinta-2); }
+.pp-lista { list-style:none; padding:0; margin-top:8px; }
+.pp-lista li { padding:18px 0; border-top:1px solid var(--lin); }
+.pp-tit { font-size:17px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+.pp-meta { font-size:14px; color:var(--tinta-2); margin-top:4px; overflow-wrap:anywhere; }
+.pp-lista details { margin-top:8px; font-size:15px; } .pp-lista summary { cursor:pointer; color:var(--verde); font-weight:600; padding:4px 0; }
+.pp-lista details p { white-space:pre-line; margin-top:6px; }
+.pp-mais, .pp-rel { min-height:44px; padding:10px 18px; border:1px solid var(--verde); border-radius:8px; background:#fff; color:var(--verde); font:600 15px 'DM Sans',sans-serif; cursor:pointer; }
+.pp-rel { margin-top:10px; }
+.pp-rodape { margin-top:36px; padding-top:18px; border-top:1px solid var(--lin); font-size:15px; }
+@media (max-width:640px) { .pp-filtros { grid-template-columns:1fr; } main { padding-top:24px !important; } }

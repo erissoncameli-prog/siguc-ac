@@ -73,6 +73,10 @@ body { font-family:'DM Sans',sans-serif; background:var(--t1); min-height:100vh;
 .ac-campo small { display:block; font-weight:400; font-size:13px; color:#4B5563; margin-top:4px; }
 .ac-campo input, .ac-campo textarea, .ac-campo select { display:block; width:100%; margin-top:6px; padding:10px 12px; border:1px solid #9CA3AF; border-radius:8px; font:400 16px 'DM Sans',sans-serif; color:#111827; background:#fff; }
 .ac-extra { margin-top:18px; padding-top:18px; border-top:1px solid var(--borda); }
+.ac-extra summary { cursor:pointer; font-weight:700; color:#166534; font-size:14px; padding:6px 0; }
+.ac-extra form { margin-top:12px; }
+.ac-marcas { border:1px solid var(--borda); border-radius:8px; padding:8px 12px; margin:0 0 16px; } .ac-marcas legend { font-size:14px; font-weight:700; padding:0 4px; }
+.ac-marca { display:flex; align-items:center; gap:10px; min-height:36px; font-size:14px; margin-bottom:4px; } .ac-marca input { width:20px; height:20px; }
 .doc-list, .ac-tempo { list-style:none; }
 .doc-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--borda); font-size:14px; }
 .doc-item:first-child { border-top:0; }
@@ -133,6 +137,8 @@ body { font-family:'DM Sans',sans-serif; background:var(--t1); min-height:100vh;
 <div class="toast-pub" id="toast-pub"></div>
 
 <script src="../js/pesquisa-regras.js"></script>
+<script src="../js/qrcode-generator.js"></script>
+<script src="../js/pesquisa-impressos.js"></script>
 <script src="../js/pesquisa-acompanhar.js"></script>
 </body>
 </html>

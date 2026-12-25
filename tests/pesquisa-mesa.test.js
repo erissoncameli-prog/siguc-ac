@@ -46,6 +46,7 @@ async function abrir(page, detalhe, { largura = 1366, tema = 'claro', resposta =
         window.__rpc.push([fn, args])
         if (fn === 'pesq_painel') return Promise.resolve({ data: painel, error: null })
         if (fn === 'pesq_detalhe') return Promise.resolve({ data: detalhe, error: null })
+        if (fn === 'pesq_campo') return Promise.resolve({ data: detalhe?.campo || null, error: null })
         if (fn in resposta) return Promise.resolve(resposta[fn])
         return o.rpc(fn, args)
       }
@@ -94,10 +95,10 @@ test('"hoje" filtra o quadro e encerradas abrem em lista', async ({ page }) => {
 test('documento só pode ser avaliado depois de aberto, e vai com o código do arquivo baixado', async ({ page }) => {
   await abrir(page, ficha('submetida', {}, { conferir: true }), { id: '?pesquisa=0011' })
   await page.locator('[data-ps-doc="d2"]').click()
-  await expect(page.getByLabel('Recusar')).toBeDisabled()
+  await expect(page.getByRole('radio', { name: 'Recusar' })).toBeDisabled()
   await page.locator('[data-abrir]').click()
-  await expect(page.getByLabel('Recusar')).toBeEnabled()
-  await page.getByLabel('Recusar').check()
+  await expect(page.getByRole('radio', { name: 'Recusar' })).toBeEnabled()
+  await page.getByRole('radio', { name: 'Recusar' }).check()
   await page.locator('[name=m]').fill('Falta a assinatura')
   await page.locator('[data-ok]').click()
   await expect(page.locator('.modal-overlay')).toHaveCount(0)
@@ -153,4 +154,26 @@ test('dossiê traz todos os arquivos, inclusive a versão antiga, com os código
   expect(indice.split(SHA).length - 1).toBe(3)
   expect(await z.file('processo.html').async('string')).toContain('Resumo do projeto.')
   expect((await chamadas(page, 'pesq_dossie_registrar'))[0].p_arquivos).toBe(4)
+})
+
+test('em campo: responder a ida, conferir coleta e acervo com pacote do SiBBr', async ({ page }) => {
+  const campo = { idas: [{ id: 'i1', inicio: '2027-01-20', fim: '2027-01-22', local: 'Trilha norte', atividades: 'Coleta', situacao: 'pedida', quem: ['Pessoa Um'] }], equipe_pendente: [{ id: 'e9', nome: 'Pessoa Nova', funcao: 'bolsista' }],
+    credenciais: [{ id: 'c1', numero: 'AAP-01', nome: 'Pessoa Um', funcao: 'responsavel', situacao: 'valida', token: 't' }], coletas: [{ id: 'k1', nome_cientifico: 'Astyanax sp.', material: 'animal', quantidade: 2, unidade: 'exemplar', lat: -9.9, lng: -67.8, coletado_em: '2027-01-20T12:00:00Z', coletor: 'Pessoa Um' }],
+    abordagens: [{ em: '2027-01-21T12:00:00Z', regular: true, nome: 'Pessoa Um', por: 'Gestor' }] }
+  const acervo = { ucs: [{ id: 'u', nome: 'Parque' }], estudos: [{ id: 'e1', titulo: 'Aves do parque', autores: 'Autora', ano: 2020, ucs: ['u'] }], pesquisas: [] }
+  await abrir(page, { ...ficha('em_campo', { pesquisa: { aap_numero: 'AAP/1', aap_validade: '2027-08-31' } }, { conferir: true }), campo }, { id: '?pesquisa=0011', resposta: {
+    pesquisa_banco_publico: { data: acervo, error: null }, pesq_acervo_posso: { data: true, error: null }, pesq_ocorrencias: { data: [{ occurrenceID: 'x1', scientificName: 'Astyanax\tsp.', decimalLatitude: -9.9 }], error: null } } })
+  await expect(page.locator('#ps-prox')).toContainText('ida a campo para responder')
+  await foto(page, 'ficha-campo')
+  await page.locator('[data-ps-campo="ida"]').click(); await page.getByRole('radio', { name: /Tem risco/ }).check(); await page.locator('[name=t]').fill('Trecho com corredeira'); await page.locator('[data-ok]').click()
+  await expect(page.locator('.modal-overlay')).toHaveCount(0)
+  expect(await chamadas(page, 'pesq_ida_responder')).toEqual([{ p_ida: 'i1', p_resposta: 'falta_termo', p_texto: 'Trecho com corredeira' }])
+  await page.locator('[data-ps-campo="coleta"]').click(); await page.getByRole('radio', { name: 'Confere', exact: true }).check(); await page.locator('[data-ok]').click()
+  await expect(page.locator('.modal-overlay')).toHaveCount(0); expect((await chamadas(page, 'pesq_coleta_conferir'))[0].p_confere).toBe(true)
+  await page.keyboard.press('Escape'); await expect(page.locator('#ps-ficha')).toBeHidden()
+  await page.getByRole('button', { name: 'Estudos publicados' }).click(); await expect(page.locator('[data-lista] li')).toHaveCount(1)
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.locator('[data-ps="dwc"]').click()])
+  const z = await JSZip.loadAsync(fs.readFileSync(await zip.path()))
+  expect((await z.file('occurrence.txt').async('string')).split('\n')).toEqual(['occurrenceID\tscientificName\tdecimalLatitude', 'x1\tAstyanax sp.\t-9.9'])
+  expect(await z.file('meta.xml').async('string')).toContain('fieldsTerminatedBy="\\t"')
 })

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pesquisas nas UCs do Acre · SEMA/AC</title>
+<meta name="description" content="Estudos publicados e pesquisas autorizadas nas Unidades de Conservação estaduais do Acre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/pesquisas-publicas.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/env-loader.js"></script>
+</head>
+<body>
+<header class="pp-topo"><div class="pp-lim"><span class="pp-marca">SIGUC · SEMA/AC</span><a href="login-pesquisador.html">Área do pesquisador</a></div></header>
+<main class="pp-lim">
+  <h1>Pesquisas nas Unidades de Conservação do Acre</h1>
+  <p class="pp-sub">Estudos já publicados e pesquisas autorizadas pela SEMA/AC.</p>
+  <form class="pp-filtros" id="pp-filtros" role="search">
+    <label class="pp-busca">Buscar<input type="search" id="pp-q" placeholder="Título, autor, espécie ou assunto" autocomplete="off"></label>
+    <label>Unidade de Conservação<select id="pp-uc"><option value="">Todas</option></select></label>
+    <label>Mostrar<select id="pp-tipo"><option value="">Tudo</option><option value="estudo">Estudos publicados</option><option value="pesquisa">Pesquisas autorizadas</option></select></label>
+  </form>
+  <p class="pp-conta" id="pp-conta" role="status">Carregando…</p>
+  <ul class="pp-lista" id="pp-lista"></ul>
+  <button type="button" class="pp-mais" id="pp-mais" hidden>Mostrar mais</button>
+  <p class="pp-rodape">Quer pesquisar numa UC estadual? <a href="login-pesquisador.html">Peça a autorização</a>. O ponto exato das coletas não é divulgado.</p>
+</main>
+<script src="../js/pesquisas-publicas.js"></script>
+</body>
+</html>

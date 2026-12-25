@@ -26,6 +26,7 @@ async function preparar(page, cfg = {}) {
       window.__chamadas.push(nome); window.__args[nome] = args
       if (cfg.erros?.[nome]) return { data: null, error: { message: cfg.erros[nome] } }
       if (nome === 'rpc:pesq_detalhe') return { data: cfg.detalhe || null }
+      if (nome === 'rpc:pesq_campo') return { data: cfg.campo || null }
       if (nome === 'rpc:pesq_documento_registrar') return { data: 'doc-novo' }
       if (nome === 'rpc:buscar_pesquisa_por_token') return { data: cfg.pesquisa }
       if (nome === 'rpc:pesq_submeter') return { data: { id: 'p1', numero_processo: 'PESQ/1', token_publico: 'tok' } }
@@ -112,6 +113,31 @@ test('relatórios: a declaração da coleção vai antes do relatório final', a
   const ups = await page.evaluate(() => window.__chamadas.filter(c => c.startsWith('upload:')))
   expect(ups.map(u => u.replace(/_\d+\.pdf/, ''))).toEqual(['upload:p1/declaracao_colecao', 'upload:p1/relatorio_final'])
   expect(await page.evaluate(() => window.__args['rpc:pesq_relatorio_entregar'])).toEqual({ p_rel: 'r1', p_doc: 'doc-novo' })
+})
+
+const CAMPO = { primeira_ida: '2027-01-04', primeira_ida_alojamento: '2027-01-10', idas: [{ id: 'i1', inicio: '2027-01-20', fim: '2027-01-22', local: 'Trilha', situacao: 'falta_termo', resposta: 'Trecho com corredeira', quem: ['Pessoa'] }], equipe_pendente: null,
+  coletas: [{ id: 'k', nome_cientifico: '=1+1', material: 'animal', quantidade: 1, unidade: 'exemplar', lat: -9.9, lng: -67.8, coletado_em: '2027-01-20T12:00:00Z', coletor: 'Pessoa' }],
+  credenciais: [{ id: 'c1', numero: 'AAP-01', nome: 'Pessoa', funcao: 'responsavel', situacao: 'valida', token: 'tok' }, { id: 'c2', numero: 'AAP-02', nome: 'Dois', funcao: 'bolsista', situacao: 'valida', token: 'tok2', equipe_id: 'e2' }] }
+const EM_CAMPO = { ...DETALHE, pesquisa: { ...DETALHE.pesquisa, etapa: 'em_campo', aap_numero: 'AAP', aap_validade: '2027-08-31', coleta_biologica: true, pesquisador_nome: 'Pessoa <b>Um</b>' } }
+
+test('em campo: pede a ida com seguro e pessoas; termo, credencial e planilha saem prontos', async ({ page }) => {
+  await abrirStatus(page, { detalhe: EM_CAMPO, campo: CAMPO })
+  const [termo] = await Promise.all([page.waitForEvent('popup'), page.locator('[data-imp="riscos"]').click()])
+  await expect(termo.locator('h1')).toHaveText('Termo de Assunção de Riscos'); expect(await termo.locator('p b').first().textContent()).toBe('Pessoa <b>Um</b>')
+  const [cred] = await Promise.all([page.waitForEvent('popup'), page.locator('[data-imp="credenciais"]').click()])
+  await expect(cred.locator('.cr-qr svg')).toHaveCount(2)
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.locator('[data-imp="coletas"]').click()])
+  expect(fs.readFileSync(await csv.path(), 'utf8')).toContain(`"'=1+1"`)
+  await page.getByText('Pedir uma ida a campo').click()
+  const f = page.locator('[data-form="ida"]')
+  await f.locator('[name=inicio]').fill('2027-01-20'); await f.locator('[name=fim]').fill('2027-01-21'); await f.locator('[name=local]').fill('Lago'); await f.locator('[name=atividades]').fill('Coleta de peixes')
+  await f.locator('[type=submit]').click(); await expect(f.locator('.ac-erro')).toHaveText('Marque quem vai.')
+  await f.locator('[value=c2]').check(); await f.locator('[name=seguro]').setInputFiles(pdf('seguro.pdf')); await f.locator('[type=submit]').click()
+  await expect(page.locator('#toast-pub')).toHaveText('Enviado')
+  expect(await page.evaluate(() => window.__args['rpc:pesq_ida_pedir'].p)).toMatchObject({ participantes: ['c2'], local: 'Lago', alojamento: false })
+  // tirar da equipe só no segundo toque
+  await page.locator('[data-campo="retirar"]').click(); expect(await page.evaluate(() => window.__chamadas.includes('rpc:pesq_equipe_retirar'))).toBe(false)
+  await page.locator('[data-campo="retirar"]').click(); await expect.poll(() => page.evaluate(() => window.__chamadas.includes('rpc:pesq_equipe_retirar'))).toBe(true)
 })
 
 test('erro do banco aparece em português, sem o prefixo, e o texto digitado fica', async ({ page }) => {

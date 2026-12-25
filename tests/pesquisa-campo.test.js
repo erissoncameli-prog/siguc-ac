@@ -1,0 +1,142 @@
+// ── Pesquisa em campo e consulta pública (migrations 403 e 404) ──
+// Executar: npx playwright test tests/pesquisa-campo.test.js --config scripts/visual/pw.config.js   (servidor estático na raiz, porta 5500)
+// A regra é do banco (supabase/tests/pesquisa/local/30_campo.sql). Aqui: o app sem internet, o portal e a página pública.
+const { test, expect } = require('@playwright/test')
+const fs = require('node:fs')
+const crypto = require('node:crypto')
+
+const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500'
+const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
+if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
+const sha = t => crypto.createHash('sha256').update(t).digest('hex')
+const dia = n => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA')
+const foto = (page, n) => process.env.PESQ_FOTOS ? page.screenshot({ path: `${process.env.PESQ_FOTOS}/${n}.png`, fullPage: true }) : null
+
+const CRED = [{ id: 'c1', numero: 'AAP/SEMA-AC/2026/0012-01', nome: 'Pessoa Um', funcao: 'responsavel', situacao: 'valida', token: 'tok1' }, { id: 'c2', numero: 'AAP/SEMA-AC/2026/0012-02', nome: 'Bolsista Dois', funcao: 'bolsista', situacao: 'valida', token: 'tok2', equipe_id: 'e2' }]
+const PESQ = { id: 'p1', numero: 'PESQ/1', titulo: 'Peixes do igarapé', uc: 'Parque de Teste', instituicao: 'Universidade', responsavel: 'Pessoa Um', aap_numero: 'AAP/SEMA-AC/2026/0012', validade: dia(100), suspensa: false, coleta: true, sisbio: '1-1' }
+const IDA = { id: 'i1', inicio: dia(0), fim: dia(2), local: 'Trilha norte', situacao: 'confirmada', participantes: ['c1'] }
+const PACOTE = { em: new Date().toISOString(), minhas: [{ ...PESQ, campo: { credenciais: CRED, idas: [IDA] } }],
+  confiro: [{ ...PESQ, credenciais: CRED.map(({ token, ...c }) => ({ ...c, resumo: sha(token) })), idas: [{ ...IDA }] }] }
+
+async function abrirApp(page, { pacote = PACOTE, erros = {}, qr = null } = {}) {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.context().grantPermissions(['geolocation'])
+  await page.context().setGeolocation({ latitude: -9.975, longitude: -67.81, accuracy: 6 })
+  const rede = { on: true }
+  await page.route('**/*', r => {
+    const u = new URL(r.request().url())
+    if (u.hostname === 'supabase.falso') return rede.on ? r.fulfill({ status: 200, body: '' }) : r.abort()
+    return u.origin === new URL(BASE).origin ? r.continue() : r.abort()
+  })
+  await page.addInitScript(([pacote, erros, qr]) => {
+    window.__rpc = []
+    window._sigucEnvPromise = Promise.resolve({ supabaseUrl: 'http://supabase.falso', supabaseKey: 'k' }); window.loadEnv = () => window._sigucEnvPromise
+    const sessao = { user: { id: 'u1' }, access_token: 't', expires_at: 4102444800 }
+    let logado = sessionStorage.getItem('log') === '1'
+    const linha = t => ({ select: () => linha(t), eq: () => linha(t), maybeSingle: async () => ({ data: t === 'pesquisadores' ? { nome_completo: 'Pessoa Um', ativo: true } : null }) })
+    window.supabase = { createClient: () => ({ from: linha,
+      auth: { getSession: async () => ({ data: { session: logado ? sessao : null } }), signInWithPassword: async () => { logado = true; sessionStorage.setItem('log', '1'); return { data: { session: sessao }, error: null } }, signOut: async () => { logado = false; sessionStorage.removeItem('log'); return {} }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
+      rpc: async (fn, args) => { if (fn === 'pesq_app_pacote') return { data: pacote, error: null }; window.__rpc.push([fn, args]); return erros[fn] ? { data: null, error: { message: erros[fn] } } : { data: 'ok', error: null } } }) }
+    if (qr) { window.BarcodeDetector = class { async detect() { return [{ rawValue: qr }] } }; navigator.mediaDevices.getUserMedia = async () => new MediaStream() }
+  }, [pacote, erros, qr])
+  await page.goto(`${BASE}/pages/pesquisa-campo.html`)
+  await page.locator('#login-email').fill('p@x.invalid'); await page.locator('#login-senha').fill('x'); await page.locator('#btn-login').click()
+  await expect(page.locator('#pin-dica')).toContainText('Crie um PIN')
+  await pin(page); await expect(page.locator('#pin-dica')).toContainText('de novo'); await pin(page)
+  await expect(page.locator('#home-dados')).toContainText('Dados de')
+  await page.evaluate(() => document.querySelectorAll('.guia-convite [data-guia-fechar], .guia-convite button').forEach(b => /agora|não|fechar/i.test(b.textContent + b.ariaLabel) && b.click()))
+  return rede
+}
+const pin = async page => { for (const n of '1234') await page.locator(`.pin-key[data-v="${n}"]`).click(); }
+const chamadas = page => page.evaluate(() => window.__rpc)
+
+test('sem internet: credencial abre, coleta e entrada ficam no aparelho e sobem quando o sinal volta', async ({ page }) => {
+  const erros = []; page.on('pageerror', e => erros.push(e.message))
+  const rede = await abrirApp(page)
+  await foto(page, 'app-inicio')
+  rede.on = false
+  await page.locator('[data-a="credencial"]').click()
+  await expect(page.locator('.pq-sit')).toHaveText('Válida'); await expect(page.locator('.cr-qr svg')).toBeVisible()
+  await page.locator('#cr-quem').selectOption('c2'); await expect(page.locator('.cr-nome')).toHaveText('Bolsista Dois')
+  await foto(page, 'app-credencial')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await page.locator('#btn-voltar').click()
+  await page.locator('[data-a="entrada"]').click(); await expect(page.locator('[data-a="saida"]')).toBeVisible()
+  await page.locator('[data-a="coleta"]').click()
+  await expect(page.locator('[name=lat]')).toHaveValue('-9.975')
+  await page.locator('#f-coleta [type=submit]').click(); await expect(page.locator('#f-coleta .pq-erro')).toContainText('nome comum')
+  await page.locator('[name=nome_cientifico]').fill('Astyanax sp.'); await page.locator('[name=ameacada]').check()
+  await foto(page, 'app-coleta')
+  await page.locator('#f-coleta [type=submit]').click()
+  await expect(page.locator('#badge-fila')).toHaveText('2')
+  expect(await chamadas(page)).toEqual([])
+  rede.on = true
+  await page.locator('[data-tela="tela-fila"]').click(); await page.locator('#btn-enviar-agora').click()
+  await expect(page.locator('#fila-sub')).toHaveText('Tudo enviado')
+  const c = await chamadas(page)
+  expect(c.map(x => x[0])).toEqual(['pesq_ida_marcar', 'pesq_coleta_salvar'])
+  expect(c[1][1].p).toMatchObject({ pesquisa_id: 'p1', ida_id: 'i1', lat: -9.975, lng: -67.81, precisao: 6, ameacada: true, coletor: 'Pessoa Um' })
+  await page.locator('#btn-enviar-agora').click(); expect(await chamadas(page)).toHaveLength(2)     // enviado não vai de novo
+  expect(erros).toEqual([])
+})
+
+test('registro recusado pelo banco fica no aparelho com o motivo', async ({ page }) => {
+  await abrirApp(page, { erros: { pesq_ida_marcar: 'pesquisa: confira a data e a hora do aparelho.' } })
+  await page.locator('[data-a="entrada"]').click()
+  await page.locator('[data-tela="tela-fila"]').click()
+  await expect(page.locator('#fila-lista .pq-erro')).toHaveText('Confira a data e a hora do aparelho.')
+  await expect(page.locator('#fila-sub')).toContainText('1 no aparelho')
+})
+
+test('gestor: lê o QR, vê a situação e registra; número digitado também acha', async ({ page }) => {
+  await abrirApp(page, { pacote: { ...PACOTE, minhas: null }, qr: 'https://x.invalid/pages/validar-aap.html?c=tok2' })
+  await page.locator('#btn-conferir').click(); await page.locator('#cf-cam').click()
+  await expect(page.locator('#det .pq-tit').first()).toHaveText('Bolsista Dois')
+  await expect(page.locator('#det')).toContainText('Não há ida a campo confirmada para esta pessoa hoje')
+  await foto(page, 'app-conferir')
+  await page.locator('button[value="0"]').click(); await expect(page.locator('#cf-reg .pq-erro')).toBeVisible()
+  await page.locator('[name=obs]').fill('Estava coletando sem licença'); await page.locator('button[value="0"]').click()
+  await expect.poll(async () => (await chamadas(page))[0]?.[1].p).toMatchObject({ credencial_id: 'c2', regular: false, lat: -9.975 })
+  await page.locator('#btn-conferir').click(); await page.locator('#cf-num').fill('2026/0012-01'); await page.locator('#cf-form [type=submit]').click()
+  await expect(page.locator('#det .pq-tit').first()).toHaveText('Pessoa Um')
+  await page.locator('#btn-voltar').click(); await page.locator('#btn-conferir').click(); await page.locator('#cf-num').fill('2026/9999-01'); await page.locator('#cf-form [type=submit]').click()
+  await expect(page.locator('#cf-erro')).toContainText('não encontrado')
+})
+
+test('QR de fora não vale, credencial vence sozinha no aparelho e sair apaga os dados', async ({ page }) => {
+  const velho = { ...PACOTE, em: new Date(Date.now() - 5 * 864e5).toISOString(), minhas: [{ ...PACOTE.minhas[0], validade: dia(-1) }] }
+  await abrirApp(page, { pacote: velho, qr: 'https://x.invalid/pages/validar-aap.html?c=inventado' })
+  await expect(page.locator('#home-aviso')).toContainText('mais de 3 dias')
+  await page.locator('#btn-conferir').click(); await page.locator('#cf-cam').click(); await expect(page.locator('#cf-erro')).toContainText('não encontrada')
+  await page.locator('#btn-voltar').click(); await page.locator('[data-a="credencial"]').click(); await expect(page.locator('.pq-sit')).toHaveText('Vencida')
+  await page.locator('#btn-voltar').click(); await page.locator('[data-tela="tela-config"]').click(); await page.locator('#btn-sair').click(); await page.locator('#btn-sair').click()
+  await expect(page.locator('#tela-login')).toBeVisible()
+  expect(await page.evaluate(() => cfg('pacote'))).toBeNull()
+})
+
+// ── página pública e QR da credencial ──
+async function publico(page, pagina, rpcs) {
+  await page.route('**/*', r => new URL(r.request().url()).origin === new URL(BASE).origin ? r.continue() : r.abort())
+  await page.addInitScript(rpcs => { window.loadEnv = window.loadEnv || (() => Promise.resolve({ supabaseUrl: 'http://x', supabaseKey: 'k' })); window._sigucEnvPromise = Promise.resolve({ supabaseUrl: 'http://x', supabaseKey: 'k' })
+    window.supabase = { createClient: () => ({ rpc: async f => ({ data: rpcs[f] ?? null, error: null }), functions: { invoke: async () => ({ data: null }) }, auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: null }) }) }) }) }) } }, rpcs)
+  await page.goto(`${BASE}/pages/${pagina}`)
+}
+test('consulta pública: busca sem acento, filtro por UC no endereço e texto sempre escapado', async ({ page }) => {
+  const erros = []; page.on('pageerror', e => erros.push(e.message))
+  await page.setViewportSize({ width: 390, height: 800 })
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: { ucs: [{ id: 'a', nome: 'Antimary' }, { id: 'b', nome: 'Chandless' }],
+    estudos: [...Array(35)].map((_, i) => ({ id: 'e' + i, titulo: i ? 'Estudo ' + i : 'Pássaros <img src=x onerror="window.__x=1">', autores: 'Autor', ano: 2000 + (i % 20), ucs: ['a'] })),
+    pesquisas: [{ id: 'p', titulo: 'Peixes', resumo: 'Resumo público', instituicao: 'Universidade', ano: 2026, situacao: 'Em andamento', ucs: ['b'], relatorio: true }] } })
+  await expect(page.locator('#pp-conta')).toHaveText('36 resultados'); await expect(page.locator('#pp-lista li')).toHaveCount(30)
+  await foto(page, 'publica')
+  await page.locator('#pp-mais').click(); await expect(page.locator('#pp-lista li')).toHaveCount(36)
+  await page.locator('#pp-q').fill('passaros'); await expect(page.locator('#pp-conta')).toHaveText('1 resultado')
+  await page.locator('#pp-q').fill(''); await page.locator('#pp-uc').selectOption('b'); await expect(page.locator('[data-rel]')).toBeVisible()
+  expect(page.url()).toContain('uc=b')
+  expect(await page.evaluate(() => [window.__x, document.documentElement.scrollWidth <= innerWidth])).toEqual([undefined, true]); expect(erros).toEqual([])
+})
+test('QR da credencial: situação em destaque e validade no dia certo', async ({ page }) => {
+  await publico(page, 'validar-aap.html?c=tok', { buscar_credencial_por_token: { nome: 'Pessoa Um', situacao: 'suspensa', titulo: 'Peixes', uc: 'Parque', aap_numero: 'AAP', validade: '2027-08-31', numero: 'AAP-01', coleta: false } })
+  await expect(page.locator('.status-badge')).toHaveText('Credencial suspensa'); await expect(page.locator('#conteudo')).toContainText('31/08/2027')
+})

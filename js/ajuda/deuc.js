@@ -171,7 +171,7 @@
         { titulo: 'Filtros', alvo: '.imd-filtros', texto: 'Escolha a UC, busque por nome ou número, ou abra as encerradas e arquivadas.' },
         { titulo: 'Quem faz o quê', texto: 'A chefia do DEUC ou quem ela definir confere os documentos. A UC e a biodiversidade dão um parecer cada uma. A **Diretoria Técnica** decide. Você só vê os botões que são seus.' },
       ],
-      palavras: ['aap', 'sisbio', 'parecer', 'termo de compromisso', 'dossiê', 'sei', 'uc'],
+      palavras: ['aap', 'sisbio', 'parecer', 'termo_compromisso', 'sei', 'inadimplente', 'uc'],
       guias: [
         { slug: 'pesquisa-tratar', titulo: 'Dar andamento a uma pesquisa', icone: 'clock', versao: 2, soMostrar: true, passos: [
           { titulo: 'Comece pela sua vez', alvo: '#ps-hoje', texto: 'Clique no número dos pedidos que esperam por você.' },

@@ -7,6 +7,8 @@ SigucAjuda.registrar({
     car:     { nome: 'CAR', texto: 'Cadastro Ambiental Rural. É o registro obrigatório de cada imóvel rural, com o desenho dos limites. **Não prova** que a pessoa é dona da terra.' },
     sicar:   { nome: 'SICAR', texto: 'Sistema nacional onde ficam os CARs. O SIGUC confere nele, todo dia, os imóveis das UCs estaduais.' },
     imac:    { nome: 'IMAC', texto: 'Instituto de Meio Ambiente do Acre. É quem analisa, cancela ou manda corrigir um CAR e quem licencia e fiscaliza.' },
+    parecer: { nome: 'Parecer', texto: 'Análise escrita por um técnico, com a conclusão dele. Na pesquisa são dois: um da UC e um da biodiversidade.' },
+    termo_compromisso: { nome: 'Termo de Compromisso', texto: 'Documento em que a equipe e a instituição assumem as obrigações da pesquisa. É assinado depois da decisão e antes da autorização.' },
     sei:     { nome: 'SEI', texto: 'Sistema Eletrônico de Informações, onde ficam os processos e ofícios do Governo. O SIGUC só guarda o número; o documento é feito lá.' },
     sla:     { nome: 'SLA', texto: 'Prazo combinado para tratar um aviso. **Vencido** quer dizer que o prazo passou.' },
     reiterar:{ nome: 'Cobrança', texto: 'Novo ofício pedindo resposta para algo que o IMAC ainda não respondeu. Fica na mesma demanda e o prazo recomeça.' },

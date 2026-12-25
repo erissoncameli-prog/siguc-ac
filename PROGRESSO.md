@@ -9,10 +9,10 @@
   filhotes soltos = 2.189 contados + 4.311 estimados; 50 ninhos predados; 409 ninhos encerrados sem registro individual. Migrations 398 a
   398d aplicadas. `pwa/sw.js` biomonitor 84 → 85 (APK novo). Falta: conferir as telas em produção com usuário real; abrir os celulares dos monitores com
   internet (o que chegar substitui a estimativa).
-- **Gestão de Pesquisa, Fase 0 (25/12, na `main`)**: migrations 396 a 396c aplicadas em
-  produção (quem vê, envia e despacha; o envio pelo portal falhava sempre e voltou). Junto, a 397: duas funções das
-  Brigadas recusam conta sem cadastro em `usuarios`. Falta a `RESEND_API_KEY` (6 e-mails parados desde junho). Próximo: Fase 1, pela norma, em
-  `docs/pesquisa/plano.md`; antes, conferir a IN com o DOE nº 13.117.
+- **Gestão de Pesquisa, Fases 1 a 5 (25/12, na branch `claude/epic-euler-zjqyrq`, AINDA NÃO publicadas)**: mesa em quadro, portal, app
+  `pesquisa-campo.html`, consulta pública e 198 estudos. Em produção: Fase 0 e o banco do fluxo novo (399 a 400c). **Não aplicadas:** 401, 401b,
+  402, 403, 404, 404b e 405; a ordem está em `docs/pesquisa/plano.md` (a 401 só depois das telas). Falta do dono: autorizar a publicação, o PDF do
+  DOE nº 13.117 (conferir prazos) e a `RESEND_API_KEY`. Depois: piloto numa UC.
 - **Onde parou (25/12)**: ajuda guiada completa (fases 0 a 5) e as duas correções abaixo publicadas; Deploy, QA e APKs em sucesso.
   Nada pela metade; nenhuma migration nesta entrega. Próximo passo: alguém de cada setor (DEUC, Transporte, DEBIO, DERHQA, quem
   usa os apps em campo) conferir os textos da ajuda; conferir no site se "com AAP" bate com a tela Gestão de Pesquisa. Texto

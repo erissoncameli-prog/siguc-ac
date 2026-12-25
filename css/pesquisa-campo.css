@@ -1,0 +1,21 @@
+/* Pesquisa em campo (pages/pesquisa-campo.html), sobre a base css/socio-app.css. Só o que é próprio. */
+.pq-tit { font-weight:700; margin:0 0 4px; overflow-wrap:anywhere; }
+.pq-linha { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.pq-ida { border-top:1px solid var(--borda); margin-top:12px; padding-top:12px; font-size:15px; }
+.pq-ida p { margin:0 0 8px; }
+.pq-campo { display:block; font-weight:600; font-size:15px; margin-bottom:14px; }
+.pq-campo :is(input,select,textarea) { display:block; width:100%; min-height:48px; margin-top:6px; padding:11px 12px; font-weight:400; font-size:16px; border:1px solid #8A968E; border-radius:10px; background:var(--superficie); }
+.pq-campo small, .pq-dica { display:block; font-weight:400; font-size:14px; color:var(--tinta-2); margin-top:4px; }
+.pq-marca { display:flex; align-items:center; gap:12px; min-height:48px; font-size:16px; } .pq-marca input { width:24px; height:24px; accent-color:var(--verde); }
+.pq-dupla { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.pq-erro { color:var(--erro); font-weight:600; font-size:15px; }
+.pq-sit { font-size:26px; font-weight:700; margin:0 0 4px; } .pq-sit.ok { color:var(--ok); } .pq-sit.nao { color:var(--erro); }
+.pq-dl { margin:12px 0 0; font-size:15px; } .pq-dl div { padding:7px 0; border-top:1px solid var(--borda); } .pq-dl dt { color:var(--tinta-3); font-size:13px; } .pq-dl dd { margin:0; overflow-wrap:anywhere; }
+/* credencial na tela: cartão claro com o QR grande, para ler ao sol */
+.cr { background:#fff; border:1px solid var(--borda); border-radius:var(--raio); overflow:hidden; }
+.cr header { background:var(--verde); color:#fff; padding:12px 16px; display:flex; justify-content:space-between; gap:10px; font-size:14px; }
+.cr-corpo { padding:16px; display:flex; flex-direction:column-reverse; gap:14px; }
+.cr-qr { text-align:center; } .cr-qr svg { width:min(70vw,280px); height:auto; } .cr-qr small { display:block; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+.cr-nome { font-size:22px; font-weight:700; margin:0; line-height:1.2; } .cr-func { margin:2px 0 10px; color:var(--tinta-2); }
+.cr-l { font-size:15px; padding:6px 0; border-top:1px solid var(--borda); overflow-wrap:anywhere; } .cr-l span { display:block; font-size:13px; color:var(--tinta-3); } .cr-l b { font-weight:500; }
+.cr footer { padding:10px 16px; font-size:13px; color:var(--tinta-2); border-top:1px solid var(--borda); }

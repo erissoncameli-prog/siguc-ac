@@ -1,4 +1,5 @@
 -- Mínimo do banco do SIGUC para testar a migration 400 num Postgres local e descartável.
+CREATE ROLE service_role;
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE SCHEMA auth; CREATE SCHEMA storage; CREATE SCHEMA extensions;
 CREATE EXTENSION pgcrypto SCHEMA extensions;
 GRANT USAGE ON SCHEMA auth, storage, extensions TO authenticated;
@@ -11,7 +12,7 @@ CREATE TABLE unidades_organizacionais (id uuid PRIMARY KEY DEFAULT gen_random_uu
 CREATE TABLE cargos_t (unidade_id uuid, usuario_id uuid);
 CREATE VIEW cargos_atuais AS SELECT c.unidade_id AS cargo_id, u.sigla AS unidade_sigla, c.usuario_id AS responsavel_atual_id FROM cargos_t c JOIN unidades_organizacionais u ON u.id = c.unidade_id;
 CREATE FUNCTION usuario_unidades(p uuid) RETURNS TABLE(unidade_org_id uuid, origem text, principal boolean) LANGUAGE sql STABLE AS $$ SELECT unidade_id, 'cargo', false FROM cargos_t WHERE usuario_id = p $$;
-CREATE TABLE unidades_conservacao (id uuid PRIMARY KEY, nome text, gestor_id uuid);
+CREATE TABLE unidades_conservacao (id uuid PRIMARY KEY, nome text, gestor_id uuid, codigo text, esfera text DEFAULT 'estadual');
 CREATE TYPE tipo_notificacao AS ENUM ('sistema'); CREATE TYPE status_notificacao AS ENUM ('gerada','resolvida');
 CREATE TABLE notificacoes (id uuid DEFAULT gen_random_uuid(), tipo tipo_notificacao, status status_notificacao DEFAULT 'gerada', titulo text NOT NULL, mensagem text NOT NULL, destinatario_id uuid, remetente_id uuid REFERENCES usuarios(id), uc_id uuid, sla_prazo timestamptz, resolvido_em timestamptz, meta jsonb DEFAULT '{}', criado_em timestamptz DEFAULT now());
 CREATE TYPE etapa_pesquisa AS ENUM ('submetida','triagem','analise_tecnica','parecer_juridico','aap_emissao','aap_assinatura','aap_publicada','em_campo','relatorio_parcial','relatorio_final','analise_relatorio','encerrada','arquivada');
@@ -24,7 +25,7 @@ CREATE TABLE pesquisas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), numero_pr
   data_inicio_prevista date, data_fim_prevista date, data_fim_real date, pesquisador_id uuid, pesquisador_nome text, pesquisador_cpf text, pesquisador_email text, pesquisador_instituicao text,
   triagem_resultado resultado_triagem DEFAULT 'pendente', triagem_responsavel uuid, triagem_em timestamptz, triagem_observacao text, aap_numero text UNIQUE, aap_emitida_em timestamptz, aap_validade date, aap_qr_token text, aap_assinado_por uuid, aap_assinado_em timestamptz, aap_pdf_path text, aap_condicionantes text, aap_emitido_por uuid,
   inadimplente boolean DEFAULT false, inadimplencia_motivo text, inadimplencia_em timestamptz, analista_id uuid, gestor_uc_id uuid, criado_em timestamptz DEFAULT now(), token_publico text,
-  coleta_biologica boolean DEFAULT false, pesquisa_humanos boolean DEFAULT false, complementacao_solicitada boolean NOT NULL DEFAULT false, complementacao_motivo text, complementacao_prazo date, pesquisador_conta_id uuid);
+  coleta_biologica boolean DEFAULT false, pesquisa_humanos boolean DEFAULT false, complementacao_solicitada boolean NOT NULL DEFAULT false, complementacao_motivo text, complementacao_prazo date, pesquisador_conta_id uuid, sisbio_numero text);
 CREATE TABLE pesquisa_documentos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), pesquisa_id uuid, tipo tipo_documento_pesquisa, nome_original text NOT NULL, storage_path text NOT NULL, tamanho_bytes bigint, mime_type text, enviado_por text, observacao text, criado_em timestamptz DEFAULT now());
 CREATE TABLE pesquisa_relatorios (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), pesquisa_id uuid, tipo tipo_relatorio_pesquisa, status status_relatorio, periodo_ref text, prazo date, entregue_em timestamptz, avaliado_em timestamptz, avaliado_por uuid, arquivo_path text, observacoes text, criado_em timestamptz DEFAULT now());
 CREATE TABLE pesquisa_historico (id uuid DEFAULT gen_random_uuid(), pesquisa_id uuid, etapa_anterior etapa_pesquisa, etapa_nova etapa_pesquisa NOT NULL, usuario_id uuid REFERENCES usuarios(id), observacao text, criado_em timestamptz DEFAULT clock_timestamp());
@@ -48,3 +49,4 @@ INSERT INTO unidades_organizacionais (sigla, pai_id) SELECT x, id FROM unidades_
 INSERT INTO cargos_t SELECT u.id, ('00000000-0000-0000-0000-0000000000' || x.n)::uuid FROM (VALUES ('DEUC','03'),('DEBIO','04'),('DIMA','05'),('SECRETARIA','06')) x(s, n) JOIN unidades_organizacionais u ON u.sigla = x.s;
 INSERT INTO unidades_conservacao VALUES ('00000000-0000-0000-0001-000000000001', 'UC A', '00000000-0000-0000-0000-000000000002'), ('00000000-0000-0000-0001-000000000002', 'UC B', '00000000-0000-0000-0000-000000000010');
 INSERT INTO pesquisadores (user_id, nome_completo, email) VALUES ('00000000-0000-0000-0000-000000000001', 'Ana', 'ana@t'), ('00000000-0000-0000-0000-000000000010', 'Beto', 'beto@t');
+INSERT INTO unidades_conservacao (id, nome, codigo) SELECT gen_random_uuid(), 'UC ' || n, 'UC-' || lpad(n::text, 3, '0') FROM unnest(ARRAY[8,9,12,16,18,19,20,21]) n;

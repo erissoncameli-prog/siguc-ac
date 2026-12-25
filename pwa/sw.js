@@ -12,12 +12,13 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
   : SCOPE.includes('/pages/agua-app.html') ? 'agua'
   : SCOPE.includes('/pages/socio-app.html') ? 'socio'
   : SCOPE.includes('/pages/projeto-campo.html') ? 'projetos'
+  : SCOPE.includes('/pages/pesquisa-campo.html') ? 'pesquisa'
   : 'brigadas'
 
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 282, biomonitor: 85, frota: 131, agua: 52, socio: 8, projetos: 3 }
+const VERSOES = { brigadas: 282, biomonitor: 85, frota: 131, agua: 52, socio: 8, projetos: 3, pesquisa: 1 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
@@ -192,6 +193,28 @@ const SHELLS = {
     '/js/socio-sync.js',
     '/pwa/manifest-socio.json',
     '/pwa/icons/icon-socio-192.png',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+  ],
+  // Pesquisa em campo (docs/pesquisa/plano.md, Fase 4). Sem APK. Base visual css/socio-app.css: mudou ela, subir também aqui.
+  pesquisa: [
+    '/pages/pesquisa-campo.html',
+    '/css/socio-app.css',
+    '/css/pesquisa-campo.css',
+    '/css/pin-baralho.css',
+    '/css/luz-nav.css',
+    '/css/guia-app.css',
+    '/js/guia-app.js',
+    '/js/pesquisa-campo-guias.js',
+    '/js/config.js',
+    '/js/pin-baralho.js',
+    '/js/luz-nav.js',
+    '/js/qrcode-generator.js',
+    '/js/qr-scanner.js',
+    '/js/pesquisa-regras.js',
+    '/js/pesquisa-impressos.js',
+    '/js/pesquisa-campo.js',
+    '/pwa/manifest-pesquisa.json',
+    '/pwa/icons/icon-192.png',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   ],
   // Projetos do Mapa das UCs em campo (WebGIS, etapa 7d). Sem APK: o apk-auto-trigger.yml só

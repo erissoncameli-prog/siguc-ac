@@ -27,6 +27,7 @@ const APPS = {
   frota: { pagina: 'frota-app', arq: 'frota-guias.js', cat: 'FROTA_GUIAS', nav: '.fm-pill-nav', build: 'app-frota' },
   socio: { pagina: 'socio-app', arq: 'socio-guias.js', cat: 'SOCIO_GUIAS', nav: '#pill-nav', entrar: () => { App.usuario = { id: 'u1', nome: 'Pessoa de Teste' }; return entrarHome() } },
   projetos: { pagina: 'projeto-campo', arq: 'projeto-campo-guias.js', cat: 'PROJETOS_GUIAS', nav: '#pill-nav', js: 'js/projeto-campo.js', entrar: () => { App.usuario = { id: 'u1', nome: 'Pessoa de Teste' }; return entrarHome() } },
+  pesquisa: { pagina: 'pesquisa-campo', arq: 'pesquisa-campo-guias.js', cat: 'PESQUISA_GUIAS', nav: '#pill-nav', js: 'js/pesquisa-campo.js', entrar: () => { App.usuario = { id: 'u1', nome: 'Pessoa de Teste' }; return home() } },
 }
 
 test('conteúdo: alvos e ícones existem; arquivos no cache sem internet e nos builds nativos', () => {
@@ -94,7 +95,7 @@ async function botaoLivre(page, nav) {
   expect(f.y + f.height).toBeLessThanOrEqual(n.y)
 }
 
-for (const nome of ['brigadas', 'socio', 'projetos']) {
+for (const nome of ['brigadas', 'socio', 'projetos', 'pesquisa']) {
   test(`${nome}: ajuda dentro do app, todos os guias até o fim`, async ({ page }) => {
     const a = APPS[nome], erros = await abrir(page, a.pagina)
     await telaDeBloqueio(page)

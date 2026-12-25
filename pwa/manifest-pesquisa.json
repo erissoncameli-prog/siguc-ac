@@ -1,0 +1,31 @@
+{
+  "name": "SIGUC Pesquisa em campo",
+  "short_name": "Pesquisa",
+  "description": "Credencial, idas a campo e coletas de pesquisa nas UCs do Acre, com ou sem internet. SEMA/AC",
+  "start_url": "/pages/pesquisa-campo.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A1A0F",
+  "theme_color": "#0A1A0F",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "categories": [
+    "government",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/pwa/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "prefer_related_applications": false
+}

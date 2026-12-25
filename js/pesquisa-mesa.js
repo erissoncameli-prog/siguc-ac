@@ -70,8 +70,8 @@ function psmDesenhar() {
   el.innerHTML = `
     <div class="imd-topo">
       <div><h2 class="imd-titulo">Pesquisas nas UCs</h2>
-        <p class="imd-sub">Do pedido ao relatório final, pela Instrução Normativa SEMAPI nº 1/2021. A Diretoria Técnica decide depois de dois pareceres.</p></div>
-      ${psmPodeNova() ? `<button type="button" class="btn btn-primary" onclick="abrirModalNova()">${bico('plus')} Nova pesquisa</button>` : ''}
+        <p class="imd-sub">Do pedido ao relatório final, pela Instrução Normativa SEMAPI nº 1/2021. A Diretoria Técnica decide depois de dois pareceres. Para conferir credencial na UC, abra no celular o <a href="pesquisa-campo.html">app de campo</a>.</p></div>
+      <div class="imd-docs"><button type="button" class="btn btn-secondary" data-ps="acervo">Estudos publicados</button>${psmPodeNova() ? `<button type="button" class="btn btn-primary" onclick="abrirModalNova()">${bico('plus')} Nova pesquisa</button>` : ''}</div>
     </div>
     <div class="imd-hoje" id="ps-hoje" aria-label="O que pede ação hoje">${hoje || `<p class="imd-hoje-vazio">${bico('check')} Nada pede ação hoje.</p>`}
       ${f.rapido ? '<button type="button" class="btn btn-xs btn-secondary" data-ps-rapido="">Mostrar tudo</button>' : ''}</div>
@@ -122,9 +122,10 @@ async function psmAbrir(id, manter) {
     el.innerHTML = `<div class="imd-ficha-cab"><span>Carregando…</span><button type="button" class="modal-close" data-ps="fechar" data-fechar aria-label="Fechar">${bico('x')}</button></div>${skeletonBlocoHTML(8)}`
     requestAnimationFrame(() => el.classList.add('aberta'))
   }
-  const { data, error } = await db.rpc('pesq_detalhe', { p_id: id })
+  const [{ data, error }, campo] = await Promise.all([db.rpc('pesq_detalhe', { p_id: id }), db.rpc('pesq_campo', { p_id: id })])
   if (error || !data) { const s = el.querySelector('.imd-ficha-cab span'); if (s) s.textContent = error ? psqMsg(error) : 'Pesquisa não encontrada'; return }
   const topo = manter ? el.querySelector('.imd-ficha-corpo')?.scrollTop : 0
+  data.campo = data.pesquisa.aap_numero ? campo.data || {} : null
   PSM.ficha = data
   el.innerHTML = psmFichaHTML(data)
   if (topo) el.querySelector('.imd-ficha-corpo').scrollTop = topo
@@ -169,7 +170,8 @@ function psmProximo(d) {
     b = (q.emitir && !falta.length ? psmBtn('emitir', 'Emitir a autorização', 'btn-primary') : '') + (q.conferir && falta.length ? psmBtn('complemento', 'Pedir correção ao pesquisador') : '')
       + (q.conferir && falta.length && psqDias(p.prazo_etapa) < 0 ? psmBtn('arquivar', 'Arquivar por falta de resposta') : '')
   } else if (p.etapa === 'em_campo') {
-    t = p.suspensa_em ? `Autorização suspensa em ${psqData(p.suspensa_em)}: ${p.suspensa_motivo}` : `Autorização ${p.aap_numero}, válida até ${psqData(p.aap_validade)}.`
+    const ida = (d.campo?.idas || []).filter(i => i.situacao === 'pedida').length, ent = (d.campo?.equipe_pendente || []).length
+    t = ida ? 'Há ida a campo para responder. Veja abaixo, em Idas a campo.' : ent ? 'Há mudança na equipe para conferir. Veja abaixo, em Equipe e credenciais.' : p.suspensa_em ? `Autorização suspensa em ${psqData(p.suspensa_em)}: ${p.suspensa_motivo}` : `Autorização ${p.aap_numero}, válida até ${psqData(p.aap_validade)}.`
     if (q.conferir) b = psmBtn('campo', 'Registrar o fim do campo')
   } else if (p.etapa === 'relatorios') {
     const r = (d.relatorios || []).filter(x => x.status !== 'aprovado')
@@ -192,6 +194,37 @@ function psmDocsHTML(d) {
   return `<ul class="ps-docs">${faltam}${atuais.map(linha).join('')}</ul>
     ${velhos.length ? `<details class="ps-velhos"><summary>Versões anteriores (${velhos.length})</summary><ul class="ps-docs">${velhos.map(linha).join('')}</ul></details>` : ''}
     ${q.conferir && !fechado ? `<div class="imd-docs">${psmBtn('anexar', bico('paperclip') + ' Anexar documento')}</div>` : ''}`
+}
+// Em campo (migration 403): equipe, credenciais, idas, coletas e o que foi conferido lá
+function psmCampoHTML(d) {
+  const c = d.campo, conf = d.posso?.conferir && ['em_campo', 'relatorios'].includes(d.pesquisa.etapa)
+  if (!c) return ''
+  const b = (acao, id, rot, pri) => `<button type="button" class="btn btn-xs ${pri ? 'btn-primary' : 'btn-secondary'}" data-ps-campo="${acao}" data-id="${esc(id)}">${rot}</button>`
+  const item = (t, sub, sit, cls, bt) => `<li class="ps-doc"><div class="ps-doc-n">${t}<small>${sub}</small></div>${sit ? `<span class="ps-sit ${cls}">${sit}</span>` : ''}${bt || ''}</li>`
+  const idas = (c.idas || []).map(i => item(`${psqData(i.inicio)} a ${psqData(i.fim)} · ${esc(i.local)}`, `${esc((i.quem || []).join(', '))}<br>${esc(i.atividades)}${i.apoio ? '<br>Apoio pedido: ' + esc(i.apoio) : ''}${i.alojamento ? '<br>Pede alojamento' : ''}${i.resposta ? '<br>Resposta: ' + esc(i.resposta) : ''}${i.entrada_em ? '<br>Entrou em ' + psqDataHora(i.entrada_em) + (i.saida_em ? ', saiu em ' + psqDataHora(i.saida_em) : '') : ''}`,
+    PSQ_IDA[i.situacao], { confirmada: 'aceito', recusada: 'recusado', pedida: 'enviado', falta_termo: 'falta' }[i.situacao] || '', conf && i.situacao === 'pedida' ? b('ida', i.id, 'Responder', true) : '')).join('')
+  const pend = (c.equipe_pendente || []).map(e => item(esc(e.nome), esc(PSQ_FUNCOES[e.funcao] || e.funcao), 'Quer entrar na equipe', 'enviado', conf ? b('equipe', e.id, 'Aceitar', true) : '')).join('')
+  const cred = (c.credenciais || []).map(k => item(esc(k.nome), esc(k.numero), PSQ_SIT_CRED[k.situacao], k.situacao === 'valida' ? 'aceito' : 'recusado')).join('')
+  const col = (c.coletas || []).map(k => item(esc(k.nome_cientifico || k.nome_comum), `${esc(PSQ_MATERIAL[k.material])}, ${k.quantidade} ${esc(k.unidade)} · ${psqDataHora(k.coletado_em)} · ${esc(k.coletor)}${k.ameacada ? ' · espécie ameaçada' : ''}${k.conferencia_obs ? '<br>' + esc(k.conferencia_obs) : ''}`,
+    k.conferida == null ? 'Sem conferir' : k.conferida ? 'Confere' : 'Não confere', k.conferida == null ? 'enviado' : k.conferida ? 'aceito' : 'recusado', conf && k.conferida == null ? b('coleta', k.id, 'Conferir', true) : '')).join('')
+  const ab = (c.abordagens || []).map(a => item(`${esc(a.nome || '')}`, `${psqDataHora(a.em)} · ${esc(a.por)}${a.observacao ? '<br>' + esc(a.observacao) : ''}`, a.regular ? 'Regular' : 'Irregular', a.regular ? 'aceito' : 'recusado')).join('')
+  const ul = x => x ? `<ul class="ps-docs">${x}</ul>` : ''
+  return psmSec('Idas a campo', ul(idas)) + psmSec('Equipe e credenciais', ul(pend + cred) + (conf && (c.credenciais || []).some(k => k.token) ? `<div class="imd-docs">${b('imprimir', '', 'Imprimir credenciais')}</div>` : ''))
+    + psmSec('Coletas', ul(col) + (col && conf ? `<div class="imd-docs">${b('csv', '', 'Baixar planilha')}</div>` : '')) + psmSec('Conferências em campo', ul(ab))
+}
+const PSM_CAMPO = {
+  ida: id => { const i = PSM.ficha.campo.idas.find(x => x.id === id)
+    return psmJanela({ titulo: `Ida de ${psqData(i.inicio)} a ${psqData(i.fim)}`, ok: 'Responder', corpo: `<p>${esc(i.local)}. ${esc(i.atividades)}</p>
+      <fieldset class="ps-escolha ps-col"><legend>Resposta</legend><label><input type="radio" name="a" value="confirmada"> Confirmar</label><label><input type="radio" name="a" value="falta_termo"> Tem risco: pedir o Termo de Assunção de Riscos</label><label><input type="radio" name="a" value="recusada"> Não pode</label></fieldset>
+      ${psmArea('t', 'Recado ao pesquisador', 'Obrigatório, menos para confirmar. Diga quem acompanha, o ponto de encontro ou o motivo.', 3)}`,
+      fn: v => v.a ? psmRpc('pesq_ida_responder', { p_ida: id, p_resposta: v.a, p_texto: v.t }) : 'Escolha a resposta.' }) },
+  equipe: id => psmJanela({ titulo: 'Aceitar na equipe', ok: 'Aceitar e emitir a credencial', corpo: '<p>Confira antes se o Termo de Compromisso assinado por essa pessoa foi aceito, na lista de documentos.</p>', fn: () => psmRpc('pesq_equipe_aceitar', { p_equipe: id }) }),
+  coleta: id => { const c = PSM.ficha.campo.coletas.find(x => x.id === id)
+    return psmJanela({ titulo: 'Conferir a coleta', ok: 'Registrar', corpo: `<p><b>${esc(c.nome_cientifico || c.nome_comum)}</b>, ${c.quantidade} ${esc(c.unidade)}. Ponto: ${c.lat}, ${c.lng}.</p>
+      <fieldset class="ps-escolha"><legend>O material é este?</legend><label><input type="radio" name="a" value="1"> Confere</label><label><input type="radio" name="a" value="0"> Não confere</label></fieldset>${psmArea('t', 'Observação', 'Obrigatória se não confere.', 2)}`,
+      fn: v => v.a === undefined ? 'Diga se confere.' : psmRpc('pesq_coleta_conferir', { p_id: id, p_confere: v.a === '1', p_obs: v.t }) }) },
+  imprimir: () => { if (!psqImprimirCredenciais(PSM.ficha, PSM.ficha.campo.credenciais)) toast('O navegador bloqueou a janela de impressão', 'warning') },
+  csv: () => psqBaixar(`coletas-${PSM.ficha.pesquisa.aap_numero.replace(/\W+/g, '-')}.csv`, psqColetasCSV(PSM.ficha.campo.coletas), 'text/csv'),
 }
 function psmPareceresHTML(d) {
   return (d.pareceres || []).map(r => {
@@ -228,6 +261,7 @@ function psmFichaHTML(d) {
       ${psmSec('Pareceres e decisão', psmPareceresHTML(d))}
       ${psmSec('Relatórios', (d.relatorios || []).map(r => `<div class="ps-rel"><div><b>${PSQ_REL[r.tipo]}</b><small>${r.status === 'aprovado' ? '' : 'Prazo: ' + psqData(r.prazo) + '. '}${esc(r.observacoes || '')}</small></div><span class="ps-sit ${r.status}">${PSQ_SIT_REL[r.status]}</span>
           ${r.status === 'entregue' && q.conferir ? `<button type="button" class="btn btn-xs btn-primary" data-ps-rel="${esc(r.id)}">Avaliar</button>` : ''}</div>`).join(''))}
+      ${psmCampoHTML(d)}
       ${psmSec('Pedido', `<dl class="imd-dl">${psmLinha('Pesquisador', esc(p.pesquisador_nome))}${psmLinha('Instituição', esc(p.pesquisador_instituicao))}${psmLinha('E-mail', esc(p.pesquisador_email))}${psmLinha('CPF', esc(p.pesquisador_cpf))}
           ${psmLinha('UC', esc(d.uc?.nome) || '<span class="ps-mal">não informada</span>')}${psmLinha('Período', `${psqData(p.data_inicio_prevista)} a ${psqData(p.data_fim_prevista)}`)}${psmLinha('SISBIO', esc(p.sisbio_numero))}${psmLinha('SisGen', esc(p.sisgen_numero))}
           ${psmLinha('Envolve', esc(marcas.join(', ')))}${psmLinha('Autorização', p.aap_numero ? esc(p.aap_numero) + ', até ' + psqData(p.aap_validade) : '')}${psmLinha('Quem confere', esc(d.conferente))}</dl><p class="imd-desc">${esc(p.resumo)}</p>`)}
@@ -306,6 +340,9 @@ const PSM_ACOES = {
     psmJanela({ titulo: 'Anexar documento', ok: 'Enviar', corpo: psmCampo('tipo', 'Documento', `<select @>${(data || []).map(t => `<option value="${esc(t.tipo)}">${esc(t.nome)}</option>`).join('')}</select>`) + psmCampo('arq', 'Arquivo', '<input @ type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">', 'Até 20 MB. Se já houver um igual, este vira a versão nova.'), fn: async v => { await psqEnviarDoc(db, id, v.tipo, v.arq) } })
   },
   dossie: (id, d) => psmDossie(d),
+  acervo: () => psmAcervo(),
+  dwc: () => psmDarwinCore(),
+  'estudo-novo': () => psmEstudo(null),
 }
 const psmSuspender = (id, acao, titulo, aviso) => psmJanela({ titulo, ok: titulo.split(' ')[0], perigo: acao !== 'reativar', corpo: `${aviso ? `<p>${aviso}</p>` : ''}${psmArea('t', 'Motivo', 'Pelo menos 20 letras.', 3)}`, fn: v => psmRpc('pesq_suspender', { p_id: id, p_acao: acao, p_texto: v.t }) })
 const psmDesignar = (id, setor, titulo, atual) => psmJanela({ titulo, ok: 'Definir', corpo: `${atual ? `<p>Hoje: <b>${esc(atual)}</b>.</p>` : ''}${psmCampo('u', 'Servidor', `<select @><option value="">Escolha</option>${PSM.usuarios.filter(u => ['tecnico', 'gestor', 'super_admin', 'biologo', 'gestor_uc', 'chefe_departamento'].includes(u.perfil)).map(u => `<option value="${esc(u.id)}">${esc(u.nome_completo)}</option>`).join('')}</select>`)}`, fn: v => v.u ? psmRpc('pesq_designar', { p_id: id, p_setor: setor, p_usuario: v.u }) : 'Escolha a pessoa.' })
@@ -349,7 +386,7 @@ async function psmAap(id) {
 async function psmDossie(d) {
   toast('Montando o dossiê…', 'info')
   try {
-    if (!window.JSZip) await new Promise((ok, er) => { const s = document.createElement('script'); s.src = '../js/vendor/jszip-3.10.1.min.js'; s.onload = ok; s.onerror = er; document.head.appendChild(s) })
+    await psmZip()
     const z = new JSZip(), p = d.pesquisa, indice = [], falhas = []
     const docs = [...(d.documentos || [])].sort((a, b) => String(a.criado_em).localeCompare(b.criado_em))
     for (const [i, x] of docs.entries()) {
@@ -417,10 +454,51 @@ async function salvarNova() {
   await psmRecarregar(); if (data?.id) psmAbrir(data.id)
 }
 
+// ── Acervo de estudos (migration 404) e ocorrências para o SiBBr ──
+async function psmAcervo() {
+  const [{ data, error }, posso] = await Promise.all([db.rpc('pesquisa_banco_publico'), db.rpc('pesq_acervo_posso')])
+  if (error || !data) return toast('Não foi possível carregar os estudos', 'error')
+  PSM.acervo = data
+  const nome = id => (data.ucs || []).find(u => u.id === id)?.nome || ''
+  const ov = psmJanela({ titulo: 'Estudos publicados', largo: true, corpo: `<p>${(data.estudos || []).length} estudos nas UCs estaduais. É o que o público vê em <a href="pesquisas-publicas.html" target="_blank" rel="noopener">Pesquisas nas UCs do Acre</a>.</p>
+    ${posso.data ? `<div class="imd-docs" style="margin-bottom:12px"><button type="button" class="btn btn-primary btn-sm" data-ps="estudo-novo">${bico('plus')} Incluir estudo</button><button type="button" class="btn btn-secondary btn-sm" data-ps="dwc">${bico('download')} Coletas para o SiBBr</button></div>` : ''}
+    <input class="form-control" type="search" data-busca placeholder="Buscar título, autor, UC ou ano" aria-label="Buscar estudo"><ul class="ps-docs" data-lista></ul>` })
+  ov.querySelector('.modal-footer').remove()
+  const desenha = () => { const b = psmNorm(ov.querySelector('[data-busca]').value), l = (data.estudos || []).filter(e => psmNorm([e.titulo, e.autores, e.ano, ...(e.ucs || []).map(nome)].join(' ')).includes(b))
+    ov.querySelector('[data-lista]').innerHTML = l.slice(0, 60).map(e => `<li class="ps-doc"><div class="ps-doc-n">${esc(e.titulo)}<small>${esc(e.autores)}, ${e.ano || 's/d'} · ${esc((e.ucs || []).map(nome).join(', '))}</small></div>${posso.data ? `<button type="button" class="btn btn-xs btn-secondary" data-ps-estudo="${esc(e.id)}">Editar</button>` : ''}</li>`).join('') + (l.length > 60 ? `<li class="ps-dica">Mostrando 60 de ${l.length}. Busque para achar os outros.</li>` : l.length ? '' : '<li class="ps-dica">Nenhum estudo com essa busca.</li>') }
+  ov.querySelector('[data-busca]').addEventListener('input', desenha); desenha()
+}
+function psmEstudo(id) {
+  const e = (PSM.acervo.estudos || []).find(x => x.id === id) || {}
+  psmJanela({ titulo: id ? 'Editar estudo' : 'Incluir estudo', ok: 'Salvar', corpo: psmCampo('titulo', 'Título', `<input @ value="${esc(e.titulo || '')}">`) + psmCampo('autores', 'Autores', `<input @ value="${esc(e.autores || '')}">`) + psmCampo('ano', 'Ano', `<input @ type="number" value="${e.ano || ''}">`) + psmCampo('link', 'Endereço na internet (se houver)', `<input @ type="url" value="${esc(e.link || '')}">`)
+    + `<fieldset class="ps-escolha ps-col"><legend>UCs</legend>${(PSM.acervo.ucs || []).map(u => `<label><input type="checkbox" name="uc_${esc(u.id)}"${(e.ucs || []).includes(u.id) ? ' checked' : ''}> ${esc(u.nome)}</label>`).join('')}</fieldset>${id ? '<fieldset class="ps-escolha"><legend>Consulta pública</legend><label><input type="checkbox" name="fora"> Tirar este estudo da lista</label></fieldset>' : ''}`,
+    fn: async v => { const er = await psmRpc('pesq_estudo_salvar', { p: { id, titulo: v.titulo, autores: v.autores, ano: v.ano, link: v.link, ativo: !v.fora, ucs: Object.keys(v).filter(k => k.startsWith('uc_')).map(k => k.slice(3)) } }); if (er) return er
+      document.querySelectorAll('.modal-overlay').forEach(o => o.remove()); psmAcervo() } })
+}
+// Pacote Darwin Core (o que o IPT do SiBBr recebe): tabela, descrição das colunas e metadados
+async function psmDarwinCore() {
+  const { data, error } = await db.rpc('pesq_ocorrencias')
+  if (error) return toast(psqMsg(error), 'error')
+  if (!data.length) return toast('Ainda não há coleta conferida com nome científico', 'info')
+  await psmZip()
+  const col = Object.keys(data.reduce((a, x) => ({ ...a, ...x }), {})), lim = v => v == null ? '' : String(v).replace(/[\t\r\n]+/g, ' ')
+  const z = new JSZip(), xml = s => esc(s)
+  z.file('occurrence.txt', [col.join('\t'), ...data.map(x => col.map(c => lim(x[c])).join('\t'))].join('\n'))
+  z.file('meta.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<archive xmlns="http://rs.tdwg.org/dwc/text/" metadata="eml.xml">\n<core encoding="UTF-8" fieldsTerminatedBy="\\t" linesTerminatedBy="\\n" fieldsEnclosedBy="" ignoreHeaderLines="1" rowType="http://rs.tdwg.org/dwc/terms/Occurrence">\n<files><location>occurrence.txt</location></files>\n<id index="${col.indexOf('occurrenceID')}"/>\n${col.map((c, i) => `<field index="${i}" term="http://rs.tdwg.org/dwc/terms/${c}"/>`).join('\n')}\n</core>\n</archive>`)
+  const t = 'Coletas de pesquisas autorizadas nas Unidades de Conservação estaduais do Acre', hoje = new Date().toLocaleDateString('en-CA'), org = 'Secretaria de Estado do Meio Ambiente do Acre'
+  z.file('eml.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<eml:eml xmlns:eml="https://eml.ecoinformatics.org/eml-2.2.0" packageId="siguc-ac/${hoje}" system="siguc-ac"><dataset><title>${xml(t)}</title><creator><organizationName>${org}</organizationName></creator><pubDate>${hoje}</pubDate><abstract><para>${xml(t)}. Espécies ameaçadas têm o ponto arredondado para 0,1 grau.</para></abstract><contact><organizationName>${org}</organizationName></contact></dataset></eml:eml>`)
+  psqBaixar(`siguc-ac-dwca-${hoje}.zip`, await z.generateAsync({ type: 'blob' }))
+}
+async function psmZip() { if (!window.JSZip) await new Promise((ok, er) => { const s = document.createElement('script'); s.src = '../js/vendor/jszip-3.10.1.min.js'; s.onload = ok; s.onerror = er; document.head.appendChild(s) }) }
+
 function psmClique(ev) {
+  const est = ev.target.closest('[data-ps-estudo]')
+  if (est) return psmEstudo(est.dataset.psEstudo)
   const t = ev.target, r = t.closest('[data-ps-rapido]'), a = t.closest('[data-ps]'), doc = t.closest('[data-ps-doc]'), rel = t.closest('[data-ps-rel]'), ab = t.closest('[data-ps-abrir]')
   if (r) { PSM.filtro.rapido = PSM.filtro.rapido === r.dataset.psRapido ? '' : r.dataset.psRapido; PSM.filtro.fechadas = false; return psmDesenhar() }
   if (a) return PSM_ACOES[a.dataset.ps](PSM.ficha?.pesquisa.id, PSM.ficha)
+  const cp = t.closest('[data-ps-campo]')
+  if (cp) return PSM_CAMPO[cp.dataset.psCampo](cp.dataset.id)
   if (doc) return psmDoc(doc.dataset.psDoc, doc)
   if (rel) return psmRel(rel.dataset.psRel)
   if (ab) psmAbrir(ab.dataset.psAbrir)
