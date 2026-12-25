@@ -5,7 +5,7 @@
 
 ## Estado atual — 25/12/2026
 
-- **Menu da DEUC, etapa 1 (25/12, branch `claude/happy-bohr-86v7mo`, ainda NÃO na `main`)**: grupo Gestão renomeado para DEUC, com
+- **Menu da DEUC, etapa 1 (25/12, `main`)**: grupo Gestão renomeado para DEUC, com
   Brigadas dentro como subgrupo; saíram Monitoramento, Netflora e a tela Documentos repetida; Relatórios virou "CAR nas UCs"; Dashboard
   Executivo voltou a contar alertas. Sem migration. `pwa/sw.js` frota 126 → 127 (`js/layout.js` → APK do Frota sai sozinho na `main`).
   Próximo: etapas 2 (Mapa recebe Alertas e Ocorrências) e 3 (Painel do Gestor, Equipe) — regra no `CLAUDE.md`, "grupo DEUC no menu".
