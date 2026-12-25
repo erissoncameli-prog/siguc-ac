@@ -5,7 +5,7 @@
 
 ## Estado atual — 25/12/2026
 
-- **Aviso de SICAR em manutenção (25/12, branch `claude/fervent-goldberg-viddhh`, falta levar à `main`)**: o SICAR parou para manutenção da
+- **Aviso de SICAR em manutenção (25/12, `main`)**: o SICAR parou para manutenção da
   Dataprev (volta prevista 26/12, 7h) e a tela dizia "tente em alguns minutos". Agora diz manutenção e a previsão. A coleta diária de 25/12
   falhou por isso; conferir a de 26/12. Sem migration e sem mudança em `pwa/sw.js`.
 - **ASV no Mapa das UCs (25/12, `main`)**: camada "Autorizações de desmate" com filtro dentro/fora de UC e por situação; "Analisar área"
