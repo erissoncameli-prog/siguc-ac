@@ -3150,7 +3150,18 @@ o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redire
     `openPopup()` do próprio marcador; `L.popup()` solto cai no painel "Neste ponto".
   - `promover_registro_a_ocorrencia` (Validação de Campo das Brigadas) falhava sempre (`criado_por` não existia): coluna criada,
     e a ocorrência leva ponto e área. Guardas: `tests/mapa-ocorrencias.test.js` (9), `supabase/tests/mapa/40_ocorrencias.sql`.
-- **Etapa 3**: Painel do Gestor abre nas Demandas ao IMAC e mostra só avisos da DEUC; gestor da UC em Unidades; sai Equipe.
+- **Etapa 3**: Painel do Gestor abre nas Demandas ao IMAC; gestor da UC em Unidades; sai Equipe. **Só avisos da DEUC: feito em
+  25/12/2026** (`PG_TIPOS_OUTROS` em `pages/painel-gestor.html`, filtro no servidor por causa do limite de 200).
+
+## Regra do sistema — aviso vai para o departamento dono do módulo, nunca por perfil (migration 391, 25/12/2026)
+Os alertas de ninho iam a todo `perfil` gestor/super_admin (13 a 16 pessoas por alerta, a maioria do DEUC). Perfil não diz
+departamento: quem diz é `modulo_unidades` + `usuario_unidades()`.
+- Avisos do Biomonitor = **`biomonitor_destinatarios(grupo)`** (interna): lotados ou com cargo na unidade dona do módulo (DEBIO) +
+  coordenador ativo do grupo; lista vazia ⇒ super_admin (alerta nunca se perde). Usada em `quelonio_emitir_notificacoes` e na cautela
+  pendente. Vencimento de cautela e ocorrência de equipamento seguem com validador + super_admin.
+- Quem entra ou sai do DEBIO: mudar a lotação em Estrutura Organizacional, nunca a função.
+- Tipo de aviso novo de outro departamento ⇒ entra em `PG_TIPOS_OUTROS`.
+- Guardas: `supabase/tests/biomonitor/10_avisos_debio.sql` e `tests/painel-gestor-avisos.test.js`.
 
 ## Regra do sistema — sidebar de mesa (grupos recolhíveis)
 A sidebar (`js/layout.js`, `gerarLayout()`, usado pelas 45 páginas de
