@@ -5,6 +5,9 @@
 
 ## Estado atual — 25/12/2026
 
+- **Ajuda guiada, fase 3 — Brigadas e Biomonitor (25/12, só no branch `claude/busy-bohr-68qld1`, aguarda o ok do dono para a `main`)**: 3 telas
+  de Brigadas e 7 do Biomonitor, 17 guias. `pages/brigadas.html` ficou sem ajuda: nenhuma tela leva até ela (candidata a sair). Visto e não
+  mexido: na Validação de Ninhos o botão Validar grava na hora, sem confirmação. Falta: DEUC e DEBIO conferirem os textos; depois, fase 4.
 - **Ajuda guiada, fase 2 — Frota (25/12, na `main`)**: as 5 telas do menu e as 6 abas de
   Administrar Frota, 16 guias. Administrar Frota aceita `#<aba>` no endereço. Falta: o setor de transporte conferir os textos;
   depois, fase 3 (Brigadas e Biomonitor).

@@ -22,6 +22,9 @@
     'painel-gestor': 'deuc', 'painel-ucs': 'deuc', 'painel-fogo-desmatamento': 'deuc', 'relatorios': 'deuc', 'pesquisas': 'deuc',
     'frota-tarefas': 'frota', 'frota-solicitar': 'frota', 'frota-viagens': 'frota', 'frota-dashboard': 'frota', 'frota-administrar': 'frota',
     'frota-manutencao': 'frota', 'frota-abastecimentos': 'frota', 'frota-contratos': 'frota', 'frota-veiculos': 'frota', 'frota-inspecoes': 'frota', 'frota-desempenho': 'frota',
+    'validacao-campo': 'brigadas', 'relatorios-brigadas': 'brigadas', 'admin-brigadas': 'brigadas',
+    'biomonitor-validacao': 'biomonitor', 'biomonitor-transferencias': 'biomonitor', 'biomonitor-bercarios': 'biomonitor', 'biomonitor-equipamentos': 'biomonitor',
+    'relatorios-biomonitor': 'biomonitor', 'analise-cientifica-biomonitor': 'biomonitor', 'admin-biomonitor': 'biomonitor',
   }
   // Telas que são ABAS de outra (cada uma num iframe ?embed=1). A de fora marca o botão da aba com
   // data-ajuda-tela: a gaveta mostra a ajuda da aba aberta, e o guia abre a aba em tela inteira.

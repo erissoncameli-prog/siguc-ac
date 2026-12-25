@@ -1,4 +1,4 @@
-// ── SIGUC · Ajuda da tela, fases 1 e 2 (Principal, DEUC e Frota): guias percorridos na página REAL ──
+// ── SIGUC · Ajuda da tela, fases 1 a 3 (Principal, DEUC, Frota, Brigadas e Biomonitor): guias percorridos na página REAL ──
 // Executar: npx playwright test tests/ajuda-telas.test.js   (servidor estático na raiz, porta 5500)
 // AJUDA_FOTOS=<pasta> guarda uma foto de cada passo. O conteúdo (alvo existe, nada clica em salvar) é de tests/ajuda.test.js.
 //
@@ -33,9 +33,14 @@ const TELAS = {
   'frota-tarefas': '#lista-pendentes > *', 'frota-solicitar': '#f-destino', 'frota-viagens': '#card-timeline .frota-tl-chip', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#card-comunicados', 'frota-abastecimentos': '#tbody', 'frota-contratos': '#tbody-fontes',
   'frota-veiculos': '#aba-veiculos', 'frota-inspecoes': '#tbody-itens', 'frota-desempenho': '#tbody-pendentes',
+  'validacao-campo': '#lista-registros > *', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#aba-brigadas',
+  'biomonitor-validacao': '#stats-bar > *', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#stats-bar > *', 'biomonitor-equipamentos': '#tbody-equip',
+  'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#aba-grupos',
 }
 // Passos que prometem um alvo que só existe depois de uma ação da pessoa (resultado do SICAR, ponto no mapa, lista aberta).
 const SEM_ALVO = {
+  'campo-validar': ['Leia os dados', 'Veja o lugar', 'Decida', 'Agora é com você'],
+  'ninhos-transferir': ['Confira os números', 'Agora é com você'],
   'frota-aprovar': ['Leia o pedido', 'Escolha o veículo', 'Escolha o motorista', 'Agora é com você'],
   'frota-validar-abast': ['Escolha o contrato', 'Corrija, se precisar', 'Agora é com você'],
   'fogo-consultar': ['Escolha o nome'], 'ucs-comparar': ['Volte para comparar'],
@@ -53,6 +58,9 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
   await page.route('**/*', r => {
     const u = new URL(r.request().url())
     if (u.origin === new URL(BASE).origin) return r.continue()
+    // Desenho de polígono (CDN): só o bastante para a janela da praia abrir
+    if (/leaflet-draw@.*\.js$/.test(u.href)) return r.fulfill({ contentType: 'application/javascript', body:
+      "L.Control.Draw = L.Control.extend({ onAdd: () => L.DomUtil.create('div') }); L.Draw = { Event: { CREATED: 'draw:created', EDITED: 'draw:edited', DELETED: 'draw:deleted' } }" })
     const f = /unpkg\.com\/leaflet@1\.9\.4\/dist\/(leaflet\.(?:js|css))$/.exec(u.href)
     if (/chart\.js/.test(u.href)) return r.fulfill({ path: path.join(VENDOR, 'chart-4.5.1.umd.min.js'), contentType: 'application/javascript' })
     if (!f) return r.abort()
