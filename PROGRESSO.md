@@ -5,7 +5,7 @@
 
 ## Estado atual — 25/12/2026
 
-- **Ajuda guiada, fase 1 (25/12, branch `claude/busy-bohr-68qld1`, ainda fora da `main`)**: ajuda em mais 7 telas (Dashboard
+- **Ajuda guiada, fase 1 (25/12, na `main`)**: ajuda em mais 7 telas (Dashboard
   Executivo, Mapa, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas), 19 guias. Mapa: o botão Catálogo volta à lista
   com um tema aberto. Falta: alguém do DEUC conferir os textos; depois, fase 2 (Frota). Visto e não mexido: no Dashboard Executivo,
   "com AAP" conta toda pesquisa que saiu de Submetida, não só as que têm autorização. Teste antigo intermitente:
