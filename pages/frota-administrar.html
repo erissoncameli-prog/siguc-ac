@@ -38,13 +38,15 @@ const FA_ABAS = [
   document.getElementById('app').innerHTML =
     gerarLayout('Frota — Administrar', 'frota-administrar') +
     `<div class="fade-in">
-      <div class="mesa-abas" role="tablist" aria-label="Áreas da administração da frota">${FA_ABAS.map((a, i) => `<button type="button" class="mesa-aba" role="tab" aria-selected="${i === 0}" aria-controls="fa-frame-${a.id}" id="fa-tab-${a.id}" onclick="faMudarAba('${a.id}')">${a.label}</button>`).join('')}</div>
+      <div class="mesa-abas" role="tablist" aria-label="Áreas da administração da frota">${FA_ABAS.map((a, i) => `<button type="button" class="mesa-aba" role="tab" data-ajuda-tela="frota-${a.id}" aria-selected="${i === 0}" aria-controls="fa-frame-${a.id}" id="fa-tab-${a.id}" onclick="faMudarAba('${a.id}')">${a.label}</button>`).join('')}</div>
       <div class="fa-frame-wrap">${FA_ABAS.map((a, i) => `
         <div id="fa-loading-${a.id}" class="fa-loading"${i === 0 ? '' : ' hidden'}>${skeletonBlocoHTML(6)}</div>
         <iframe id="fa-frame-${a.id}" class="fa-frame${i === 0 ? ' ativo' : ''}" title="${a.label}"></iframe>`).join('')}</div>
     </div>`
   carregarLogosSidebar()
-  faCarregarAba(FA_ABAS[0])
+  // #<aba> no endereço abre direto nela (volta da ajuda, link copiado)
+  const pedida = FA_ABAS.find(a => '#' + a.id === location.hash)
+  if (pedida) faMudarAba(pedida.id); else faCarregarAba(FA_ABAS[0])
 })()
 
 function faMudarAba(id) {
@@ -52,6 +54,7 @@ function faMudarAba(id) {
     document.getElementById(`fa-tab-${a.id}`).setAttribute('aria-selected', String(a.id === id))
     document.getElementById(`fa-frame-${a.id}`).classList.toggle('ativo', a.id === id)
   })
+  history.replaceState(null, '', '#' + id)
   const aba = FA_ABAS.find(a => a.id === id)
   if (aba && !document.getElementById(`fa-frame-${id}`).src) faCarregarAba(aba)
 }

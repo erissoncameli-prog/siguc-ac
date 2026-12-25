@@ -1,6 +1,6 @@
 # Ajuda guiada em todas as telas — plano
 
-Status: **solução B aprovada; fase 0 publicada e aprovada pelo dono; fase 1 publicada (25/12/2026)**. Pedido do dono: guia de ajuda e orientação
+Status: **solução B aprovada; fase 0 publicada e aprovada pelo dono; fase 1 publicada; fase 2 pronta (25/12/2026)**. Pedido do dono: guia de ajuda e orientação
 guiada em todas as telas, bem claro e intuitivo.
 
 ## 1. O que existe hoje (medido em 25/12/2026)
@@ -77,7 +77,7 @@ Regras:
 4. Elemento ausente (lista vazia, sem permissão): o passo vira texto. "Fazer comigo" oferece sempre "Pular este passo".
 5. Texto: frase curta, uma ação por passo, nome do botão igual ao da tela e em negrito, sigla explicada, sem emoji, até 8 passos.
 6. Conteúdo no código, junto da tela (decisão da migration 327): tela mudou, guia muda no mesmo commit; funciona sem internet.
-7. Abas da Frota (`?embed=1`): a página de fora mostra a ajuda da aba aberta.
+7. Abas da Frota (`?embed=1`): a página de fora mostra a ajuda da aba aberta; o guia abre a aba em tela inteira.
 8. Celular: a gaveta vira folha de baixo; o balão fica em cima ou embaixo do alvo.
 9. Registro: escopo `<modulo>-mesa` (`frota-mesa`, `brigadas-mesa`…) usa a tabela existente, **sem migration**.
 
@@ -89,7 +89,7 @@ Cada fase vai à produção sozinha e já serve a quem usa aquele setor.
 |---|---|---|
 | 0 | Motor corrigido, gaveta, busca, passeio "Conhecer o SIGUC" na Visão Geral e **piloto no Painel do Gestor**. O dono testa antes de seguir. **Pronta** | 2 |
 | 1 | Principal e DEUC: Dashboard Executivo, Mapa das UCs, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas. **Pronta** | 7 |
-| 2 | Frota: Minhas Tarefas, Solicitar Viagem, Agenda, Painel, Administrar e as 6 abas dela | 11 |
+| 2 | Frota: Minhas Tarefas, Solicitar Viagem, Agenda, Painel, Administrar e as 6 abas dela. **Pronta** | 11 |
 | 3 | Brigadas (4) e Biomonitor (7) | 11 |
 | 4 | Água convertida para a gaveta (5), Bacias, Plataformas, Boletim e Ar (4), Socioeconômico, Fundo Amazônia, Sistema (6) | 17 |
 | 5 | Apps de campo sem guia (Brigadas, Frota, Socioeconômico, Projeto em campo) e Portal do Pesquisador | 4 apps + portal |

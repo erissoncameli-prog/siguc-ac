@@ -20,11 +20,17 @@
   const TELAS = {
     'dashboard': 'geral', 'dashboard-executivo': 'principal', 'mapa': 'principal', 'unidades': 'principal',
     'painel-gestor': 'deuc', 'painel-ucs': 'deuc', 'painel-fogo-desmatamento': 'deuc', 'relatorios': 'deuc', 'pesquisas': 'deuc',
+    'frota-tarefas': 'frota', 'frota-solicitar': 'frota', 'frota-viagens': 'frota', 'frota-dashboard': 'frota', 'frota-administrar': 'frota',
+    'frota-manutencao': 'frota', 'frota-abastecimentos': 'frota', 'frota-contratos': 'frota', 'frota-veiculos': 'frota', 'frota-inspecoes': 'frota', 'frota-desempenho': 'frota',
   }
+  // Telas que são ABAS de outra (cada uma num iframe ?embed=1). A de fora marca o botão da aba com
+  // data-ajuda-tela: a gaveta mostra a ajuda da aba aberta, e o guia abre a aba em tela inteira.
+  const DENTRO = Object.fromEntries(['manutencao', 'abastecimentos', 'contratos', 'veiculos', 'inspecoes', 'desempenho'].map(a => ['frota-' + a, 'frota-administrar']))
   const PASSEIO = 'conhecer-o-siguc'
 
   const BASE = (document.currentScript && document.currentScript.src || '../js/ajuda.js').replace(/js\/ajuda\.js(\?.*)?$/, '')
   const TELA = (location.pathname.split('/').pop() || '').replace(/\.html$/, '')
+  const vista = () => (document.querySelector('[data-ajuda-tela][aria-selected="true"]') || { dataset: {} }).dataset.ajudaTela || TELA
   const conteudo = { telas: {}, palavras: {} }
   let gaveta = null
 
@@ -65,7 +71,7 @@
   // ── Quem vê o quê ───────────────────────────────────────────────────────────
   // Tela: a que está no menu da pessoa (o menu já aplica as permissões). Guia: `nivel: 'editar'`
   // some para quem só visualiza. Sem a informação, mostra (a tela e o banco é que decidem).
-  const telaLiberada = t => t === TELA || !!document.querySelector(`#sidebar .nav-item[href$="/${t}.html"]`)
+  const telaLiberada = t => t === TELA || !!document.querySelector(`#sidebar .nav-item[href$="/${DENTRO[t] || t}.html"]`)
   function guiaLiberado(g) {
     if (g.nivel !== 'editar' || !g.modulo || typeof appState === 'undefined') return true
     if (appState.perfil === 'super_admin' || (appState.usuario && appState.usuario.perfil === 'super_admin')) return true
@@ -111,13 +117,13 @@
   const palavraHTML = k => { const p = conteudo.palavras[k]; return p ? `<details class="aju-item"><summary>${esc(p.nome)}</summary><p>${txt(p.texto)}</p></details>` : '' }
 
   function corpoTela() {
-    const c = conteudo.telas[TELA] || {}
+    const v = vista(), c = conteudo.telas[v] || {}
     const passeio = TELA === 'dashboard' ? [] : guiasDe('dashboard').filter(g => g.slug === PASSEIO)
     return `
       <h3>O que você quer fazer?</h3>
-      <ul class="aju-guias">${guiasDe(TELA).map(g => cartaoGuia(TELA, g)).join('')}${passeio.map(g => cartaoGuia('dashboard', g)).join('')}</ul>
+      <ul class="aju-guias">${guiasDe(v).map(g => cartaoGuia(v, g)).join('')}${v === TELA ? '' : guiasDe(TELA).map(g => cartaoGuia(TELA, g)).join('')}${passeio.map(g => cartaoGuia('dashboard', g)).join('')}</ul>
       ${(c.partes || []).length ? `<h3>Entenda esta tela</h3>${c.partes.map((p, i) => `<details class="aju-item"><summary>${esc(p.titulo)}</summary><p>${txt(p.texto)}</p>
-        ${p.alvo ? `<button type="button" class="btn btn-xs btn-secondary" data-aju-parte="${i}">${ic('eye')} Ver na tela</button>` : ''}</details>`).join('')}` : ''}
+        ${p.alvo && v === TELA ? `<button type="button" class="btn btn-xs btn-secondary" data-aju-parte="${i}">${ic('eye')} Ver na tela</button>` : ''}</details>`).join('')}` : ''}
       ${(c.palavras || []).length ? `<h3>Palavras desta tela</h3>${c.palavras.map(palavraHTML).join('')}` : ''}`
   }
 
@@ -158,6 +164,8 @@
       try { await Promise.all([...new Set(Object.values(TELAS))].map(a => script(`js/ajuda/${a}.js`))) } catch (e) { /* busca no que já veio */ }
       if (el('aju-busca').value.trim() === q) c.innerHTML = corpoBusca(q)
     })
+    // Trocou de aba com a ajuda aberta: mostra a ajuda da aba nova
+    document.addEventListener('click', ev => { if (ev.target.closest('[data-ajuda-tela]') && !gaveta.hidden) abrir() })
     // Bolha no document: com uma janela da tela aberta por cima, o Esc é dela (js/janelas.js para o evento antes).
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && gaveta && !gaveta.hidden && !document.querySelector('.jan-dialogo')) { ev.stopImmediatePropagation(); fechar(true) } })
   }
@@ -165,17 +173,19 @@
   async function abrir() {
     try { await preparar() } catch (e) { if (typeof toast === 'function') toast('Não foi possível abrir a ajuda. Confira a internet e tente de novo.', 'error'); return }
     if (!gaveta) montar()
-    const c = conteudo.telas[TELA] || {}
+    const v = vista(), c = conteudo.telas[v] || {}, fora = DENTRO[TELA], estava = !gaveta.hidden
     gaveta.innerHTML = `
-      <div class="aju-cab"><div><h2>Ajuda</h2><span>${esc(c.titulo || '')}</span></div>
+      <div class="aju-cab"><div><h2>Ajuda</h2><span>${esc(v === TELA ? c.titulo || '' : `${conteudo.telas[TELA].titulo} · ${c.titulo}`)}</span></div>
         <button type="button" class="modal-close" data-aju-fechar aria-label="Fechar a ajuda">${ic('x')}</button></div>
       ${c.resumo ? `<p class="aju-resumo">${txt(c.resumo)}</p>` : ''}
+      ${v === TELA ? '' : '<p class="aju-resumo">Ao começar um guia, esta aba abre em tela inteira.</p>'}
+      ${fora ? `<p class="aju-resumo"><a href="${fora}.html#${TELA.replace('frota-', '')}">Voltar para ${esc(conteudo.telas[fora].titulo)}</a></p>` : ''}
       <input class="form-control" type="search" id="aju-busca" placeholder="Buscar em toda a ajuda" aria-label="Buscar em toda a ajuda" autocomplete="off">
       <div id="aju-corpo" aria-live="polite">${corpoTela()}</div>`
     gaveta.hidden = false
     document.body.classList.add('ajuda-aberta')
     el('topbar-guia')?.setAttribute('aria-expanded', 'true')
-    gaveta.querySelector('[data-aju-fechar]').focus({ preventScroll: true })
+    if (!estava) gaveta.querySelector('[data-aju-fechar]').focus({ preventScroll: true })
     window.dispatchEvent(new Event('resize'))   // mapas e gráficos se ajustam à largura nova
   }
   function fechar(devolverFoco) {

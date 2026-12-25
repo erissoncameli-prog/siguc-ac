@@ -5997,6 +5997,8 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
 - **Esc com guia aberto é só do guia**: `js/janelas.js` cede a vez por `guiaEstaAberto()`. Antes fechava o formulário de trás.
 - Quem vê: tela = a que está no menu da pessoa; guia com `nivel: 'editar'` some para quem só visualiza. Progresso e convite por
   pessoa no aparelho; conclusão em `capacitacao_conclusoes`, escopo `<módulo>-mesa` (sem migration).
+- **Tela que é aba de outra (iframe `?embed=1`)**: botão da aba com `data-ajuda-tela="<tela>"` e entrada em `DENTRO` (`js/ajuda.js`). A gaveta
+  mostra a ajuda da aba aberta; o guia abre a aba em tela inteira, porque dentro do iframe o destaque sairia do lugar.
 - Guia cuja tarefa depende de um botão leva `requer: '<seletor>'`: sem o botão na tela, o guia some.
 - `acao: 'clique'` nunca com alvo amplo (o mapa inteiro): qualquer zoom avançaria o guia. Lista `<select>` usa `acao: 'escrever'`.
 - `tests/ajuda-telas.test.js` percorre todo guia na página real (4 larguras/temas) e reprova qualquer gravação. Tela nova entra lá.

@@ -7,6 +7,7 @@
 .aju-cab span { color: var(--txt-2); font-size: 13px; }
 .aju-cab .modal-close { width: 34px; height: 34px; display: grid; place-items: center; flex: none; }
 .aju-resumo { margin: 10px 0 12px; color: var(--txt-forte-2); }
+.aju-resumo a { color: var(--pri-700); }
 .aju-gaveta h3 { margin: 22px 0 8px; font-size: 14px; font-weight: 700; }
 .aju-guias { list-style: none; margin: 0; padding: 0; }
 .aju-guia { display: flex; gap: 12px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--lin-forte); border-radius: var(--r-in, 12px); }

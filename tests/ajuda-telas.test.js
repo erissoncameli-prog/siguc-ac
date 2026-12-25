@@ -1,9 +1,9 @@
-// ── SIGUC · Ajuda da tela, fase 1 (Principal e DEUC): guias percorridos na página REAL ──
+// ── SIGUC · Ajuda da tela, fases 1 e 2 (Principal, DEUC e Frota): guias percorridos na página REAL ──
 // Executar: npx playwright test tests/ajuda-telas.test.js   (servidor estático na raiz, porta 5500)
 // AJUDA_FOTOS=<pasta> guarda uma foto de cada passo. O conteúdo (alvo existe, nada clica em salvar) é de tests/ajuda.test.js.
 //
 // O QUE ESTE TESTE TRAVA
-// 1. "Me mostre" de TODO guia das 7 telas, em 1366/390 px e claro/escuro: balão inteiro na tela, sem cobrir o que
+// 1. "Me mostre" de TODO guia das telas de TELAS, em 1366/390 px e claro/escuro: balão inteiro na tela, sem cobrir o que
 //    explica, sem rolagem lateral, e o elemento destacado existe onde o passo promete (ver SEM_ALVO).
 // 2. Percorrer os guias não grava nada (nenhum insert/update/upsert/delete nem RPC de escrita).
 // 3. "Fazer comigo" nas tarefas com formulário: o clique da pessoa leva ao passo seguinte.
@@ -24,14 +24,20 @@ const TABELAS = {
   unidades_conservacao: [UC],
   municipios_acre: [{ cd_ibge: '1200401', nome: 'Rio Branco' }],
   documentos: [{ id: 'd1', titulo: 'Plano', tipo: 'plano_manejo', uc_id: 'uc1', arquivo_url: 'https://exemplo.invalid/a.pdf', criado_em: '2026-01-01', uc: UC }],
+  frota_fontes_recurso: [{ id: 'f1', tipo: 'orcamentaria', codigo: 'FR-1', descricao: 'Fonte de teste', ativo: true }],
   pesquisas: [{ id: 'p1', titulo: 'Aves', tipo: 'fauna', etapa: 'triagem', uc: UC, uc_id: 'uc1', atualizado_em: '2026-10-01', criado_em: '2026-09-01' }],
 }
 const TELAS = {
   'dashboard-executivo': '.nivel-tabs', 'unidades': '#tab-lista tbody tr', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-corpo tr', 'mapa': '.wg-trilho',
+  'frota-tarefas': '#lista-pendentes > *', 'frota-solicitar': '#f-destino', 'frota-viagens': '#card-timeline .frota-tl-chip', 'frota-dashboard': '.rank-tabbar',
+  'frota-administrar': '.mesa-abas', 'frota-manutencao': '#card-comunicados', 'frota-abastecimentos': '#tbody', 'frota-contratos': '#tbody-fontes',
+  'frota-veiculos': '#aba-veiculos', 'frota-inspecoes': '#tbody-itens', 'frota-desempenho': '#tbody-pendentes',
 }
 // Passos que prometem um alvo que só existe depois de uma ação da pessoa (resultado do SICAR, ponto no mapa, lista aberta).
 const SEM_ALVO = {
+  'frota-aprovar': ['Leia o pedido', 'Escolha o veículo', 'Escolha o motorista', 'Agora é com você'],
+  'frota-validar-abast': ['Escolha o contrato', 'Corrija, se precisar', 'Agora é com você'],
   'fogo-consultar': ['Escolha o nome'], 'ucs-comparar': ['Volte para comparar'],
   'car-gerar': ['Aguarde o resultado', 'Clique nos números', 'Refine a busca', 'Baixe o relatório'],
   'car-redeclarado': ['Olhe o primeiro número', 'Leve para o processo'], 'car-pedido-imac': ['Botão Pedido ao IMAC'],
@@ -48,6 +54,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
     const u = new URL(r.request().url())
     if (u.origin === new URL(BASE).origin) return r.continue()
     const f = /unpkg\.com\/leaflet@1\.9\.4\/dist\/(leaflet\.(?:js|css))$/.exec(u.href)
+    if (/chart\.js/.test(u.href)) return r.fulfill({ path: path.join(VENDOR, 'chart-4.5.1.umd.min.js'), contentType: 'application/javascript' })
     if (!f) return r.abort()
     // os plugins do Leaflet também vêm da internet: aqui, versões vazias logo depois dele
     const vazio = '\n;L.Control.MiniMap = L.Control.extend({ onAdd() { return L.DomUtil.create("div") } }); L.markerClusterGroup = () => L.layerGroup();'
@@ -200,6 +207,29 @@ test('quem não tem o botão não vê o guia; pelo endereço, cai na lista da aj
   await page.goto(`${BASE}/pages/unidades.html?guia=uc-cadastrar`)
   await expect(page.locator('#aju-gaveta')).toBeVisible({ timeout: 15000 })
   await expect(page.locator('#guia-raiz .guia-titulo')).toHaveCount(0)
+})
+
+test('Administrar Frota: a ajuda acompanha a aba, o guia abre a aba em tela inteira e o link volta para ela', async ({ page }) => {
+  await abrir(page, 'frota-administrar')
+  await abrirAjuda(page)
+  await expect(page.locator('#aju-gaveta')).toContainText('Administrar Frota · Manutenção')
+  await expect(guia(page, 'frota-nova-os')).toBeVisible()
+  await page.click('#fa-tab-contratos')
+  await expect(page.locator('#aju-gaveta')).toContainText('Administrar Frota · Contratos de Combustível')
+  await expect(guia(page, 'frota-nova-os')).toHaveCount(0)
+  await guia(page, 'frota-contrato', true).click()
+  await page.waitForURL(/frota-contratos\.html/)
+  await expect(titulo(page)).toHaveText('A fonte já existe?', { timeout: 15000 })
+  await prox(page).click()
+  await page.locator('[onclick="abrirContrato(null)"]').click()
+  await expect(titulo(page)).toHaveText('Número')
+  await page.keyboard.press('Escape')
+  await page.locator('#modal-contrato .modal-close').click()
+  await abrirAjuda(page)
+  await page.getByRole('link', { name: 'Voltar para Administrar Frota' }).click()
+  await expect(page.locator('#fa-tab-contratos')).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('#fa-frame-contratos')).toHaveClass(/ativo/)
+  expect(await gravou(page)).toEqual([])
 })
 
 test('Mapa: Catálogo com um tema aberto volta para a lista de temas', async ({ page }) => {
