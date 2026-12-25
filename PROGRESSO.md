@@ -5,7 +5,7 @@
 
 ## Estado atual — 25/12/2026
 
-- **Ajuda guiada, fase 2 — Frota (25/12, branch `claude/busy-bohr-68qld1`, ainda fora da `main`)**: as 5 telas do menu e as 6 abas de
+- **Ajuda guiada, fase 2 — Frota (25/12, na `main`)**: as 5 telas do menu e as 6 abas de
   Administrar Frota, 16 guias. Administrar Frota aceita `#<aba>` no endereço. Falta: o setor de transporte conferir os textos;
   depois, fase 3 (Brigadas e Biomonitor).
 - **Ajuda guiada, fase 1 (25/12, na `main`)**: ajuda em mais 7 telas (Dashboard
