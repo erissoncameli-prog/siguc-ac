@@ -49,7 +49,15 @@ const CANC = [
   { cod_imovel: 'AC-1200500-' + 'B'.repeat(32), situacao_desde_min: dia(-5), situacao_desde: dia(-4), tipo_imovel: 'IRU', uc_nome: 'Floresta Estadual do Antimary', demanda_id: null },
 ]
 
-async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=imac', tema = 'claro', veTudo = true } = {}) {
+// Lista de quem pode acompanhar (imac_acompanhantes_lista, migration 390)
+const ACOMP = [
+  { usuario_id: 'u-chefe', nome: 'Chefia de Teste', no_deuc: true, chefia: true, ucs: ['Floresta Estadual do Afluente'], acompanhamento: null },
+  { usuario_id: 'u-tec1', nome: 'Técnica Um', no_deuc: true, chefia: false, ucs: [], acompanhamento: null },
+  { usuario_id: 'u-tec2', nome: 'Técnico Dois', no_deuc: true, chefia: false, ucs: [],
+    acompanhamento: { id: 'a2', motivo: 'Acompanha os ofícios ao IMAC', valido_ate: null, concedido_em: dia(-3) + 'T12:00:00Z', concedido_por: 'Chefia de Teste', vencido: false } },
+]
+
+async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=imac', tema = 'claro', veTudo = true, visao = null } = {}) {
   await page.setViewportSize({ width: largura, height: 860 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/*', route => {
@@ -57,7 +65,7 @@ async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=ima
     return u.origin === new URL(BASE).origin ? route.continue() : route.abort()
   })
   await page.addInitScript({ path: FALSO })
-  await page.addInitScript(([dem, det, canc, tema, veTudo]) => {
+  await page.addInitScript(([dem, det, canc, tema, visao, acomp]) => {
     localStorage.setItem('siguc_tema', tema)
     window.__RPC = []
     const tabelas = { vw_imac_demandas: dem, vw_imac_cancelamentos_observados: canc,
@@ -84,7 +92,8 @@ async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=ima
             if (!/^(imac_|pode_)/.test(fn)) return t.rpc(fn, args)
             window.__RPC.push({ fn, args })
             if (fn === 'pode_editar') return Promise.resolve({ data: true, error: null })
-            if (fn === 'imac_ve_tudo') return Promise.resolve({ data: veTudo, error: null })
+            if (fn === 'imac_minha_visao') return Promise.resolve({ data: visao, error: null })
+            if (fn === 'imac_acompanhantes_lista') return Promise.resolve({ data: acomp, error: null })
             if (fn === 'imac_demanda_detalhe') return Promise.resolve({ data: args.p_id === 'd1' ? det : { ...dem.find(d => d.id === args.p_id), vinculos_detalhe: [], eventos: [] }, error: null })
             if (fn === 'imac_demanda_salvar') return Promise.resolve({ data: 'd9', error: null })
             return Promise.resolve({ data: null, error: null })
@@ -92,7 +101,7 @@ async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=ima
         },
       })
     }
-  }, [DEMANDAS, DETALHE, CANC, tema, veTudo])
+  }, [DEMANDAS, DETALHE, CANC, tema, visao || (veTudo ? { chefia: true, acompanha: false } : { chefia: false, acompanha: false }), ACOMP])
   await page.goto(`${BASE}/pages/${url}`)
 }
 
@@ -195,6 +204,42 @@ test('escopo do gestor comum: frase das suas UCs e só elas no formulário', asy
   await page.click('[data-imd="nova"]')
   await expect(page.locator('#imd-n-uc option')).toHaveCount(2)          // Sem UC + a que gere
   await expect(page.locator('#imd-n-uc')).not.toContainText('Estação Ecológica Teste')
+})
+
+test('chefia: "Quem acompanha" lista o DEUC, libera e revoga com motivo', async ({ page }) => {
+  await abrir(page)
+  await page.click('[data-imd="acompanhantes"]', { timeout: 20_000 })
+  const li = page.locator('.imd-acomp-li')
+  await expect(li).toHaveCount(3)
+  await expect(page.locator('.imd-janela .modal-footer [data-fechar]')).toHaveCount(0)   // só "Pronto"
+  await expect(li.nth(0)).toContainText('Vê tudo pelo cargo')
+  await expect(li.nth(0).locator('button')).toHaveCount(0)                 // chefia não se libera
+  await expect(li.nth(2)).toContainText('Acompanha tudo')
+  // liberar: motivo curto não chega ao banco; motivo e prazo certos chegam
+  await li.nth(1).locator('[data-ac="liberar"]').click()
+  await page.fill('#imd-ac-motivo', 'curto')
+  await page.locator('.imd-janela').last().locator('[data-ok]').click()
+  expect(await page.evaluate(() => window.__RPC.filter(r => r.fn === 'imac_acompanhante_salvar').length)).toBe(0)
+  await page.fill('#imd-ac-motivo', 'Técnica do DEUC que prepara os ofícios')
+  await page.fill('#imd-ac-ate', dia(60))
+  await page.locator('.imd-janela').last().locator('[data-ok]').click()
+  await expect.poll(() => page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_acompanhante_salvar')?.args))
+    .toEqual({ p_usuario: 'u-tec1', p_motivo: 'Técnica do DEUC que prepara os ofícios', p_valido_ate: dia(60) })
+  // revogar manda o id da designação
+  await li.nth(2).locator('[data-ac="revogar"]').click()
+  await page.fill('#imd-ac-rmotivo', 'Mudou de função no departamento')
+  await page.locator('.imd-janela').last().locator('[data-ok]').click()
+  await expect.poll(() => page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_acompanhante_revogar')?.args))
+    .toEqual({ p_id: 'a2', p_motivo: 'Mudou de função no departamento' })
+})
+
+test('acompanhante: frase própria, vê todas as UCs e não libera ninguém', async ({ page }) => {
+  await abrir(page, { visao: { chefia: false, acompanha: true, valido_ate: dia(30) } })
+  const [a, m, d] = dia(30).split('-')
+  await expect(page.locator('.imd-escopo')).toContainText(`acompanha as demandas de todas as UCs, liberado pela chefia até ${d}/${m}/${a}`, { timeout: 20_000 })
+  await expect(page.locator('[data-imd="acompanhantes"]')).toHaveCount(0)
+  await page.click('[data-imd="nova"]')
+  await expect(page.locator('#imd-n-uc option')).toHaveCount(3)
 })
 
 test('cancelamentos observados: pedido de origem e "sem pedido da SEMA"', async ({ page }) => {

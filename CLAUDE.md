@@ -1507,8 +1507,16 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
   valer para os dossiês do CAR na UC (`car_solicitacoes_imac`, histórico e PDF em `car-dossies`). Técnico do DEUC que não gere UC vê só
   o que criou ou de que é responsável. Tela: frase do escopo no topo (`imdEscopoTexto`) e, no formulário, só as UCs que a pessoa gere.
   Guarda: `supabase/tests/car/31_imac_por_uc.sql` (com os cargos reais, transação desfeita).
+- **Quem acompanha todas as demandas (migration 390, pedido do dono)**: a chefia (`imac_chefia()` = o antigo `imac_ve_tudo` da 389)
+  libera técnicos do DEUC para ver e agir em todas as demandas, como ela. `imac_ve_tudo()` = chefia OU `imac_acompanha()` (mesma
+  assinatura: policies e RPCs não mudaram). Designação em `imac_acompanhantes` (motivo ≥ 10, prazo opcional, revogar com motivo, nada
+  se apaga, trilha de auditoria; só leitura pelo cliente: a própria pessoa e a chefia), escrita só por `imac_acompanhante_salvar` e
+  `imac_acompanhante_revogar`, lista por `imac_acompanhantes_lista()` — tudo só para a chefia. **Só lotados no DEUC ou abaixo dele**
+  (`_imac_no_deuc`, por `usuario_unidades`); quem sai do DEUC perde o acesso sozinho. Quem acompanha não libera outras pessoas e é
+  avisado no sino (`subtipo imac_acompanhante`). Tela: botão "Quem acompanha" ao lado da frase do escopo (só chefia) e frase própria
+  para quem acompanha; leitura da tela por `imac_minha_visao()`. Guarda: `supabase/tests/car/32_imac_acompanhantes.sql`.
 - Guardas: `supabase/tests/car/30_imac_demandas.sql` (9 passos, produção em transação desfeita) e `tests/imac-demandas.test.js`
-  (7; contrafactual conferido na gaveta e no celular); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
+  (11; contrafactual conferido na gaveta, no celular e no botão da chefia); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha
