@@ -9,6 +9,18 @@ function _bfeEsc(t) {
 function _bfeN(v) { return v == null ? '—' : Number(v).toLocaleString('pt-BR') }
 function _bfeData(iso) { return iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—' }
 
+// Parcela estimada a SOMAR aos números contados de uma tela (cartões e roscas).
+// Só vale se a tela conta os MESMOS ninhos encerrados do fechamento: filtro que
+// o fechamento não conhece (espécie, UC) ⇒ null, e a tela segue só com o contado.
+function bioFechamentoParcela(f, ninhosEncerradosDaTela) {
+  if (!f || !(Number(f.ninhos_encerrados) > 0) || Number(f.ninhos_encerrados) !== Number(ninhosEncerradosDaTela)) return null
+  const n = c => Number(f[c]) || 0
+  return { filhotes: n('soltos_estimados'), ninhosPredados: n('predados_estimados'),
+           ovosPredados: n('ovos_predados_estimados'), ovosGorados: n('ovos_gorados_estimados') }
+}
+// "2.189 contados + 4.311 estimados"
+function bioFechamentoSub(contado, estimado) { return `${_bfeN(contado || 0)} contados + ${_bfeN(estimado)} estimados` }
+
 function bioFechamentoHTML(f, opts) {
   if (!f || !(Number(f.ninhos) > 0)) return ''
   const o = opts || {}

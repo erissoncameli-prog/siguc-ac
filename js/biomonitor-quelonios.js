@@ -4951,13 +4951,32 @@ async function bioCarregarTelaDados() {
   if (statusEl) statusEl.textContent = 'carregando…'
 
   try {
-    const { data, error } = await bioSupabase().rpc('bio_dados_aba', { p_temporada_id: _tempDados, p_especie: _espDados })
+    const [{ data, error }, fechamento] = await Promise.all([
+      bioSupabase().rpc('bio_dados_aba', { p_temporada_id: _tempDados, p_especie: _espDados }),
+      // Fechamento da temporada (contado × estimado) — total não é por espécie
+      _espDados ? null : Promise.resolve(bioSupabase().rpc('bio_fechamento_temporada', { p_temporada_id: _tempDados || null, p_praia_id: null, p_programa_id: null }))
+        .then(r => r.data || null).catch(() => null),
+    ])
     if (error || !data) {
       if (statusEl) statusEl.textContent = error ? 'erro' : 'sem dados'
       return
     }
 
     if (statusEl) statusEl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+    // Parcela estimada do fechamento somada a filhotes, ninhos perdidos e
+    // gráficos; as taxas seguem só com o que foi conferido.
+    const _est = bioFechamentoParcela(fechamento, data.por_status?.encerrado)
+    if (_est) {
+      const s = data.por_status, o = data.desfecho_ovos || (data.desfecho_ovos = {})
+      data.filhotes_vivos = (data.filhotes_vivos || 0) + _est.filhotes
+      s.perdido   = (s.perdido || 0) + _est.ninhosPredados
+      s.encerrado -= _est.ninhosPredados
+      o.filhotes_vivos     = (o.filhotes_vivos || 0) + _est.filhotes
+      o.ovos_nao_nascidos  = (o.ovos_nao_nascidos || 0) + _est.ovosGorados
+      o.ovos_ninho_perdido = (o.ovos_ninho_perdido || 0) + _est.ovosPredados
+      o.ovos_encerrados    = Math.max((o.ovos_encerrados || 0) - _est.filhotes - _est.ovosGorados - _est.ovosPredados, 0)
+    }
 
     // KPIs — Tab Taxas
     _bioSetText('bio-kpi-ninhos',    data.grupo_ninhos)
@@ -4979,18 +4998,11 @@ async function bioCarregarTelaDados() {
     _bioSetText('bio-kpi-berc-soltado', data.bercario_total_soltado)
     _bioSetText('bio-kpi-berc-mortos',  data.bercario_mortalidade)
 
-    // Fechamento da temporada (contado × estimado) — total não é por espécie
     const _elFech = document.getElementById('bio-fechamento')
     if (_elFech) {
-      _elFech.hidden = true
-      if (!_espDados) {
-        bioSupabase().rpc('bio_fechamento_temporada', { p_temporada_id: _tempDados || null, p_praia_id: null, p_programa_id: null })
-          .then(({ data: fe }) => {
-            const html = fe ? bioFechamentoHTML(fe) : ''
-            _elFech.innerHTML = html
-            _elFech.hidden = !html
-          })
-      }
+      const html = fechamento ? bioFechamentoHTML(fechamento) : ''
+      _elFech.innerHTML = html + (_est ? '<p class="bfe-nota">Os números e gráficos abaixo incluem essa estimativa; as taxas, não.</p>' : '')
+      _elFech.hidden = !html
     }
 
     // Taxas científicas

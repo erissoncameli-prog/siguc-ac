@@ -7,7 +7,7 @@
 
 - **Fechamento da temporada do Biomonitor (25/12; banco e telas na `main`)**: 6.500
   filhotes soltos = 2.189 contados + 4.311 estimados; 50 ninhos predados; 409 ninhos encerrados sem registro individual. Migrations 398 a
-  398d aplicadas. `pwa/sw.js` biomonitor 84 → 85 (APK novo). Falta: conferir as telas em produção com usuário real; abrir os celulares dos monitores com
+  398d aplicadas. `pwa/sw.js` biomonitor 84 → 86 (APKs novos). Visão Geral, Painel e aba Dados do app somam a estimativa nos cartões e gráficos (o dono notou que só apareciam os contados). Falta: conferir as telas em produção com usuário real; abrir os celulares dos monitores com
   internet (o que chegar substitui a estimativa).
 - **Gestão de Pesquisa, Fase 0 (25/12, na `main`)**: migrations 396 a 396c aplicadas em
   produção (quem vê, envia e despacha; o envio pelo portal falhava sempre e voltou). Junto, a 397: duas funções das

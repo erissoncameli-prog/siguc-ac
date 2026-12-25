@@ -17,7 +17,7 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 282, biomonitor: 85, frota: 131, agua: 52, socio: 8, projetos: 3 }
+const VERSOES = { brigadas: 282, biomonitor: 86, frota: 131, agua: 52, socio: 8, projetos: 3 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
