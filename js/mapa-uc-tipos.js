@@ -12,18 +12,22 @@
 const UCT_MODOS = [['uc', 'Cada UC'], ['grupo', 'Grupo'], ['categoria', 'Categoria'], ['esfera', 'Esfera']];
 const UCT_GRUPO_NOME = { pi: 'Proteção Integral', us: 'Uso Sustentável' };
 const UCT_ESFERAS = ['federal', 'estadual', 'municipal'];
-// Cores iniciais: PI/US mantêm a convenção do mapa (vermelho/azul); categoria
-// e esfera usam Okabe-Ito (segura para daltonismo) + vinho de Paul Tol.
+// Paleta das UCs (25/12/2026, medida): cada tipo de unidade tem uma cor; o par federal da mesma
+// unidade é o tom claro dela (Parque Nacional, Floresta Nacional). Escolhida para aparecer sobre a
+// floresta do satélite e longe das cores do ZEE (js/mapa-zee.js), em visão normal e daltônica
+// (tests/mapa-legenda.test.js mede os pares). A cor vem também em `cor` de data/uc_acre.geojson
+// (modo "Cada UC"): mudou aqui, muda lá — o teste compara os dois.
 const UCT_PADRAO = {
-  grupo: { pi: '#dc2626', us: '#2563eb' },
-  esfera: { federal: '#0072B2', estadual: '#009E73', municipal: '#E69F00' },
+  grupo: { pi: '#EF3E42', us: '#2FB4F0' },
+  esfera: { federal: '#9A66F5', estadual: '#2FB4F0', municipal: '#FFF07A' },
   categoria: {
-    'Reserva Extrativista': '#E69F00', 'Floresta Estadual': '#009E73', 'Floresta Nacional': '#56B4E9',
-    'Área de Proteção Ambiental': '#F0E442', 'Área de Relevante Interesse Ecológico': '#CC79A7',
-    'Estação Ecológica': '#D55E00', 'Parque Estadual': '#0072B2', 'Parque Nacional': '#882255',
+    'Parque Estadual': '#EF3E42', 'Parque Nacional': '#FF9E9E', 'Estação Ecológica': '#D9489B',
+    'Floresta Estadual': '#2FB4F0', 'Floresta Nacional': '#BFE6FA', 'Reserva Extrativista': '#A3C93A',
+    'Área de Proteção Ambiental': '#FFF07A', 'Área de Relevante Interesse Ecológico': '#9A66F5',
   },
 };
-const UCT_CICLO = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#882255'];
+const UCT_CICLO = Object.values(UCT_PADRAO.categoria);
+const UCT_CURTO = { 'Área de Proteção Ambiental': 'APA', 'Área de Relevante Interesse Ecológico': 'ARIE' };
 
 function _uctLer(chave, padrao) { try { return JSON.parse(localStorage.getItem(chave) || 'null') ?? padrao } catch (e) { return padrao } }
 let _uctModo = _uctLer('siguc_uc_colorir', 'uc');
@@ -94,7 +98,6 @@ function _uctRedesenhar() {
   if (typeof _renderizarUC === 'function') _renderizarUC();
   if (typeof _atualizarLegendaMapa === 'function') _atualizarLegendaMapa();
   if (typeof renderCamadasHtml === 'function') renderCamadasHtml();
-  if (typeof _ucStatsAtualizar === 'function' && typeof _ucsFeaturesVisiveis === 'function') _ucStatsAtualizar(_ucsFeaturesVisiveis());
 }
 
 // Bloco "Colorir por" (vai no corpo da seção de UCs)
@@ -185,31 +188,67 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   if (!ev.target.matches || !ev.target.matches('[data-uct-mostrar]')) return;
-  const chave = ev.target.dataset.uctMostrar, on = ev.target.checked;
+  uctMostrar(ev.target.dataset.uctMostrar, ev.target.checked);
+});
+
+// Mostrar/ocultar um tipo ("categoria:Parque Estadual", "esfera:federal"…): caixa do painel de UCs e
+// caixa da legenda (js/mapa-legenda.js) passam por aqui.
+function uctMostrar(chave, on) {
   const i = chave.indexOf(':'); const modo = chave.slice(0, i), v = chave.slice(i + 1);
   if (modo === 'esfera') {
-    // a esfera usa o filtro de sempre — marca a caixa original e deixa ela agir
-    const el = document.getElementById('uc-esfera-' + v);
-    if (el) { el.checked = on; if (typeof toggleUCEsfera === 'function') toggleUCEsfera() }
+    // a esfera usa o filtro de sempre: muda a variável e a caixa original, que pode nem estar na página
+    if (v === 'federal') _ucEsfFed = on; else if (v === 'estadual') _ucEsfEst = on; else if (v === 'municipal') _ucEsfMun = on;
+    const el = document.getElementById('uc-esfera-' + v); if (el) el.checked = on;
+    if (typeof toggleUCEsfera === 'function') toggleUCEsfera();
   } else {
     if (on) _uctOcultos.delete(chave); else _uctOcultos.add(chave);
     _uctSalvar(); _uctRedesenhar();
   }
   uctAtualizarPainel();
-});
+}
 
 function _uctHexDe(rgb) {
   const m = String(rgb).match(/\d+/g); if (!m) return rgb;
   return '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('');
 }
 
-// Itens da legenda (tela e impressão) para os modos por tipo; null = modo "Cada UC"
-function uctItensLegenda(feats, opacidade) {
-  if (_uctModo === 'uc') return null;
-  const presentes = new Set(feats.map(f => uctValor(f.properties, _uctModo)));
-  return uctTipos(_uctModo).filter(t => presentes.has(t.valor)).map(t => ({
-    simbolo: 'rect', cor: uctCorTipo(_uctModo, t.valor), opacidade, label: 'UC — ' + uctRotulo(_uctModo, t.valor),
-  }));
+// Área oficial da UC (uc_detalhes; o geojson é a reserva), em ha
+function uctAreaHa(p) { return parseFloat((typeof _ucDetalhes !== 'undefined' && _ucDetalhes[p?.nome] || {}).area_ha) || parseFloat(p?.area_ha) || 0 }
+
+// Itens da legenda, com a cor que está no mapa, o nº de UCs e a área. "Cada UC" agrupa por categoria
+// (é a cor de fábrica); UC com cor trocada à mão ganha a própria linha. `ocultas` traz também os tipos
+// desmarcados (ligado: false), para a legenda da tela poder ligá-los de volta; sem ela, só o desenhado.
+function uctItensLegenda({ ocultas = false } = {}) {
+  if (!_ucGeojson) return [];
+  const modo = _uctModo === 'uc' ? 'categoria' : _uctModo;
+  const nomes = new Set(Array.from(document.querySelectorAll('[data-uc-nome]:checked')).map(e => e.dataset.ucNome));
+  const linhas = new Map();
+  _ucGeojson.features.forEach(({ properties: p }) => {
+    const esf = _uctEsferaLigada(uctValor(p, 'esfera'));
+    if ((!esf && modo !== 'esfera') || (nomes.size && !nomes.has(p.nome))) return;
+    const v = uctValor(p, modo), visivel = esf && uctVisivel(p);
+    const propria = _uctModo === 'uc' && String(uctCor(p)).toLowerCase() !== String(p.cor || '').toLowerCase();
+    const k = propria ? 'uc:' + p.nome : modo + ':' + v;
+    const l = linhas.get(k) || { k, v, propria, pi: uctValor(p, 'grupo') === 'pi', cor: uctCor(p), n: 0, ha: 0, vis: 0, haVis: 0 };
+    l.n++; l.ha += uctAreaHa(p);
+    if (visivel) { l.vis++; l.haVis += uctAreaHa(p) }
+    linhas.set(k, l);
+  });
+  return [...linhas.values()].filter(l => ocultas || l.vis)
+    .sort((a, b) => (modo === 'categoria' ? b.pi - a.pi : 0) || b.ha - a.ha)
+    .map(l => {
+      const nome = l.propria ? l.v : uctRotulo(modo, l.v), n = l.vis || l.n;
+      return {
+        simbolo: 'rect', cor: l.cor, opacidade: _ucOpacity, label: 'UC — ' + nome,
+        curto: l.propria ? l.k.slice(3) : (UCT_CURTO[nome] || nome), titulo: `${nome}: ${n} UC${n === 1 ? '' : 's'}`,
+        valor: l.vis ? l.haVis : l.ha, unidade: 'ha', chave: l.k, ligado: l.vis > 0,
+        alternar: l.propria ? null : on => {
+          // tipo escondido por outro filtro (ex.: o grupo dele está oculto): ligar tira os dois
+          if (on && modo === 'categoria') _uctOcultos.delete('grupo:' + (l.pi ? 'pi' : 'us'));
+          uctMostrar(l.k, on);
+        },
+      };
+    });
 }
 
 // Preferências na nuvem (preferencias_mapa.dados)

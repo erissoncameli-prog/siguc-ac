@@ -14,12 +14,16 @@
 //   id        texto único ('veg:prodes', 'uc', 'cam:<uuid>'…)
 //   grupo     chave de MapaCatalogo.GRUPOS
 //   nome      como a pessoa reconhece a camada
+//   titulo    nome mais curto para a legenda (opcional; padrão: nome)
 //   fonte     quem produz o dado (opcional)
 //   tipo      'imagem' (tiles/WMS) | 'vetor' | 'pontos' | 'temporaria'
 //   ligada()  true/false — é também a condição para a camada entrar na legenda
 //   ligar(on) liga/desliga pelo próprio tema (pode ser async)
 //   opacidade { ler() → 0..1, gravar(v 0..1) } (opcional)
-//   legenda() itens no formato de CART.legendaAtualizar: { simbolo, cor, label, opacidade, dash… }
+//   legenda({ ocultas }) itens { simbolo, cor, label, opacidade, dash… } e, para a legenda da tela e a da folha:
+//             curto (rótulo sem o nome da camada), titulo (por extenso), valor + unidade ('ha' | 'n'),
+//             chave + ligado + alternar(on) quando a classe pode ser ligada e desligada pela legenda.
+//             Sem `ocultas`, só o que está desenhado; com `ocultas: true`, também as classes desmarcadas.
 //   camadas() camadas do Leaflet que a desenham (para enquadrar e ler feições)
 //   ordem     posição na lista (padrão: ordem de registro = ordem da legenda)
 // Família = função que devolve várias definições na hora (camadas enviadas pelo usuário).
@@ -112,6 +116,18 @@ const MapaCatalogo = (() => {
     return it
   }
 
+  // A mesma legenda, separada por camada: [{ def, itens }] (js/mapa-legenda.js).
+  function legendaGrupos(opts) {
+    return lista({ ligadas: true }).map(def => ({ def, itens: (_ok(() => def.legenda(opts)) || []).filter(Boolean) })).filter(g => g.itens.length)
+  }
+
+  // Rótulo sem o prefixo da camada: "ASV — Vencida" vira "Vencida" quando a linha já está sob o título dela.
+  function rotuloCurto(it, def) {
+    if (it.curto) return it.curto
+    const l = String(it.label || ''), p = def ? def.nome + ' — ' : ''
+    return p && l.startsWith(p) ? l.slice(p.length) : l.replace(/^[^—]+ — /, '')
+  }
+
   function camadasLeaflet(id) {
     const d = obter(id); if (!d) return []
     return (_ok(d.camadas) || []).filter(l => l && (!_mapa || _mapa.hasLayer(l)))
@@ -157,6 +173,6 @@ const MapaCatalogo = (() => {
     mapa.on('layeradd layerremove', avisar)
   }
 
-  return { GRUPOS, registrar, registrarFamilia, remover, lista, obter, ligada, ligar, opacidade, legenda,
+  return { GRUPOS, registrar, registrarFamilia, remover, lista, obter, ligada, ligar, opacidade, legenda, legendaGrupos, rotuloCurto,
     camadasLeaflet, feicoes, limites, enquadrar, avisar, observar }
 })()

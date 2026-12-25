@@ -73,7 +73,7 @@ UC_ARQUIVO_UNICO = {
     'Parque Estadual Chandless': {
         'shp':        os.path.join('DADOS RENOMEADOS', 'zoneamento5.shp'),
         'campo_tipo': 'Tipo_Zonea',
-        'uc_nome':    'Chandles',   # nome exato de uc_acre.geojson
+        'uc_nome':    'Chandless',   # nome exato de uc_acre.geojson
     },
 }
 

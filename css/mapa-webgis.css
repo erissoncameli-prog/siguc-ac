@@ -28,16 +28,7 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
 .wg .leaflet-top.leaflet-left, .wg .leaflet-bottom.leaflet-left { left: calc(var(--wg-esq) - 10px); transition: left .2s ease; }
 /* data e fonte da imagem e o rodapé de referência vão para a barra de status */
 .wg #cart-imgdata-ctrl, .wg #cart-info-strip { display: none !important; }
-/* legenda do mapa com altura limitada (rola por dentro): com o ZEE Fase III ligado são 30+ itens e ela
-   cobria o meio do mapa; a impressão lê o conteúdo, não a caixa */
-.wg .cart-legenda { max-height: min(38vh, 300px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.wg .cart-leg-title { position: sticky; top: -7px; margin-top: -7px; padding-top: 7px; background: inherit; z-index: 1; }
-/* a legenda solta some quando a vista Camadas ativas (que já mostra a legenda de cada uma) está aberta */
-.wg[data-vista="ativas"] #cart-legenda-ctrl { display: none; }
-
 /* Painéis que moram dentro do mapa: andam com a gaveta e ficam acima da barra de status */
-/* o quadro das UCs fica no alto à direita: embaixo à esquerda moram legenda, escala e norte */
-.wg #uc-stats-card { left: auto; right: var(--wg-m); top: 104px; bottom: auto; }
 .wg #acre-editor { top: 54px; left: var(--wg-esq); }
 .wg #tl-fab { top: 54px; left: calc(var(--wg-esq) + 44px); transition: left .2s ease; }
 .wg #auto-badge { top: auto; right: auto; bottom: calc(var(--wg-status) + 10px); left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); transform: translateX(-50%); }
@@ -210,8 +201,6 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
   .wg-busca { flex: 1; }
   .wg-busca kbd { display: none; }
   .wg #tl-fab { left: calc(var(--wg-m) + 44px); }
-  .wg #uc-stats-card { top: 104px; width: min(272px, calc(100% - 64px)); }
-  .wg.wg-aberta #uc-stats-card { display: none; }
   .wg #timeline-bar, .wg .cmp-painel { left: 50%; width: calc(100% - 12px); }
   .wg #auto-badge { left: 50%; }
 }
@@ -219,7 +208,6 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
 .wg { --wg-det: 344px; --wg-dir: var(--wg-m); --wg-tab-h: min(300px, 40%); }
 .wg.wg-det-aberto { --wg-dir: calc(var(--wg-det) + var(--wg-m) * 2); }
 .wg.wg-det-aberto .leaflet-right { right: calc(var(--wg-det) + var(--wg-m)); }
-.wg.wg-det-aberto #uc-stats-card { right: var(--wg-dir); }
 .wg.wg-tab-aberta .leaflet-bottom, .wg.wg-tab-aberta #timeline-bar, .wg.wg-tab-aberta .cmp-painel, .wg.wg-tab-aberta #auto-badge { bottom: calc(var(--wg-status) + var(--wg-tab-h) + 20px); }
 .wg-detalhes, .wg-tabela, .wt-menu { background: var(--sup); color: var(--txt); border: 1px solid var(--lin); box-shadow: 0 6px 22px rgba(10, 24, 16, .16); }
 
@@ -299,8 +287,6 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
 .wv-abrir .bico { width: 15px; height: 15px; flex-shrink: 0; color: var(--ouro, #B8901A); vertical-align: 0 !important; }
 .wv-vazio { padding: 4px 8px; font-size: 12px; color: var(--txt-3); }
 
-/* tela baixa: com a tabela aberta a legenda solta subiria por cima dos controles (ela está em Camadas ativas) */
-@media (max-height: 900px) { .wg.wg-tab-aberta #cart-legenda-ctrl { display: none; } }
 @media (max-width: 768px) {
   .wg { --wg-tab-h: 46%; }
   .wg-tabela { left: 0; right: 0; bottom: 60px; border-radius: 14px 14px 0 0; }
@@ -373,4 +359,55 @@ body:has(.wg) #ajuda-btn { bottom: calc(26px + 14px); }
   .w3d-dica { display: none; }
   .w3d-fonte { left: 10px; right: 10px; max-width: none; text-align: left; bottom: 30px; }
   .w3d-ex input { width: 90px; }
+}
+
+/* ── Legenda que mede (js/mapa-legenda.js): um painel no alto à direita, sob o Mapa Base ── */
+/* mora dentro do #mapa: acima dos desenhos (400) e abaixo dos controles (1000), para o menu do Mapa Base abrir por cima */
+.lgm { position: absolute; z-index: 500; right: var(--wg-dir, 10px); top: 114px; width: 306px; max-height: calc(100% - 114px - var(--wg-status) - 128px); display: flex; flex-direction: column; box-sizing: border-box;
+  background: var(--sup); color: var(--txt); border: 1px solid var(--lin); border-radius: 6px; box-shadow: 0 6px 22px rgba(10, 24, 16, .16); font: 13px/1.35 var(--font-sans, 'DM Sans', sans-serif); }
+.lgm[hidden] { display: none; }
+.lgm-cab { display: flex; align-items: flex-start; gap: 8px; padding: 11px 8px 10px 14px; }
+.lgm-res { flex: 1; min-width: 0; }
+.lgm-tit { font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.lgm-sub { margin-top: 2px; font-size: 12.5px; color: var(--txt-2); }
+.lgm-bt { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--txt-2); font: 600 13px var(--font-sans, 'DM Sans', sans-serif); cursor: pointer; }
+.lgm-bt span { display: none; }
+.lgm-bt:hover, .lgm-gt:hover { background: var(--sup-2); color: var(--txt); }
+.lgm-bt .bico, .lgm-gt .bico { width: 16px; height: 16px; transition: transform .15s ease; }
+.lgm-bt[aria-expanded="true"] .bico, .lgm-gt[aria-expanded="true"] .bico { transform: rotate(180deg); }
+.lgm :is(button, input):focus-visible { outline: 0; box-shadow: var(--anel); }
+.lgm-corpo { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 4px; }
+.lgm-corpo[hidden] { display: none; }
+.lgm-g { border-top: 1px solid var(--lin); padding: 5px 14px 7px; }
+.lgm-um + .lgm-um { border-top: 0; padding-top: 0; }
+.lgm-gt { display: flex; align-items: center; gap: 8px; width: calc(100% + 12px); min-height: 28px; margin: 0 -6px; padding: 2px 6px; border: 0; border-radius: 6px; background: none; color: var(--txt); font: 600 13px/1.3 var(--font-sans, 'DM Sans', sans-serif); text-align: left; cursor: pointer; }
+.lgm-gt > span { flex: 1; min-width: 0; }
+.lgm-gt small { font-size: 12px; font-weight: 400; color: var(--txt-2); }
+.lgm-li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; min-height: 27px; }
+.lgm-chk { grid-template-columns: 16px 22px minmax(0, 1fr) auto; cursor: pointer; }
+.lgm-li input { width: 15px; height: 15px; margin: 0; accent-color: var(--pri-600); cursor: pointer; }
+.lgm-li svg { justify-self: center; }
+.lgm-nome { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.lgm-med { color: var(--txt-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lgm-barra { grid-column: 2 / -1; height: 3px; margin-bottom: 3px; background: var(--sup-2); }
+.lgm-chk .lgm-barra { grid-column: 3 / -1; }
+.lgm-barra i { display: block; height: 3px; }
+.lgm-li.off { color: var(--txt-2); }
+.lgm-li.off svg, .lgm-li.off .lgm-barra i { opacity: .3; }
+.lgm-corpo .cart-leg-degrade { padding: 3px 0; font-size: 13px; color: var(--txt); margin: 0; }
+.lgm-corpo .cart-leg-degrade-rot { font-size: 12px; color: var(--txt-2); }
+.lgm-nota { margin: 0; padding: 7px 14px 5px; border-top: 1px solid var(--lin); font-size: 12px; color: var(--txt-2); }
+.wg.wg-tab-aberta .lgm { max-height: calc(100% - 114px - var(--wg-status) - var(--wg-tab-h) - 24px); }
+@media (max-width: 768px) {
+  .lgm { z-index: 1100; left: 0; right: 0; top: auto; bottom: var(--wg-status); width: auto; max-height: 58%; border-width: 1px 0 0; border-radius: 14px 14px 0 0; }
+  .lgm.fechada { z-index: 500; left: auto; right: var(--wg-m); top: 116px; bottom: auto; border-width: 1px; border-radius: 10px; }
+  .lgm.fechada .lgm-res { display: none; }
+  .lgm.fechada .lgm-cab { padding: 0; }
+  .lgm.fechada .lgm-bt { height: 40px; padding: 0 12px; color: var(--txt); }
+  .lgm.fechada .lgm-bt span { display: inline; }
+  .lgm-bt { min-width: 40px; height: 40px; }
+  .lgm-bt[aria-expanded="true"] .bico { transform: none; }
+  .lgm-li { min-height: 36px; }
+  .lgm-gt { min-height: 40px; }
+  .wg.wg-aberta .lgm, .wg.wg-tab-aberta .lgm { display: none; }
 }

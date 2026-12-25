@@ -5,6 +5,10 @@
 
 ## Estado atual — 25/12/2026
 
+- **Legenda que mede e paleta nova das UCs (25/12, no branch `claude/happy-bohr-86v7mo`, aguardando o dono aprovar a paleta)**: um
+  painel só no lugar da legenda e do cartão "UCs do Acre", com área por categoria e caixa de mostrar/ocultar; cores novas das categorias;
+  "Chandles" → Chandless nos arquivos de `data/`; Terras Indígenas voltam à legenda; na folha impressa o ZEE fica por baixo das UCs. Sem
+  migration. `pwa/sw.js` projetos 1 → 2 (`data/uc_acre.geojson` no shell).
 - **ASV no Mapa das UCs (25/12, `main`)**: camada "Autorizações de desmate" com filtro dentro/fora de UC e por situação; "Analisar área"
   volta a contar ASV; prazo encerrado = vencida. Migrations 395 e 395b aplicadas. 6 das 48 estão dentro de UC, 15 no prazo. Sem mudança em
   `pwa/sw.js`. Falta conferir em produção com usuário real.

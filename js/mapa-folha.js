@@ -283,6 +283,8 @@ function folLerMapa(bbox, { mapa } = {}) {
       if (++out.n > FOLHA_MAX_FEICOES) { out.cortado = true; break }
       const d = folDesenhoDeLeaflet(l)
       if (!d) continue
+      // altura do painel do Leaflet onde a camada mora: a folha empilha na mesma ordem da tela
+      if (g.z === undefined) { try { g.z = parseInt(getComputedStyle(l.getPane()).zIndex, 10) || 0 } catch (e) { g.z = 0 } }
       g.desenhos.push(d)
       ;[d.cor, d.preenchimento].forEach(c => { if (c && c !== 'none') g.cores.add(String(c).toLowerCase()) })
     }
@@ -310,6 +312,14 @@ function _folDesenhoSVG(v, d) {
 // Só entra a camada que tem desenho no quadro (ou imagem que entrou). Dentro
 // da camada, a classe entra se a cor dela foi usada; se nenhuma classe casa
 // pela cor (cor calculada de outro jeito), entram todas — nunca some tudo.
+const _folTituloCamada = id => { const d = typeof MapaCatalogo !== 'undefined' && MapaCatalogo.obter(id); return d ? d.titulo || d.nome : '' }
+// Medida de um item da legenda por extenso curto: 1.444.770 ha → "1,44 mi ha"; contagem → "1.234".
+function folMedida(it) {
+  const v = Number(it && it.valor); if (!v || !Number.isFinite(v)) return ''
+  const f = (n, d) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
+  if (it.unidade !== 'ha') return f(v, 0)
+  return v >= 999500 ? f(v / 1e6, 2) + ' mi ha' : v >= 1000 ? f(v / 1e3, v < 99950 ? 1 : 0) + ' mil ha' : f(v, 0) + ' ha'
+}
 function folLegendaDoDesenho(lido, imagensOk) {
   const itens = []
   const add = (def, lista) => (lista || []).filter(Boolean).forEach(it => itens.push({ ...it, camada: def.id, label: _folSemTags(it.label) }))
@@ -324,6 +334,17 @@ function folLegendaDoDesenho(lido, imagensOk) {
   const vistos = new Set()
   return itens.filter(it => { const k = it.label + '|' + (it.cor || '') + '|' + it.simbolo; if (vistos.has(k)) return false; vistos.add(k); return true })
 }
+// Cor de traço que aparece sobre papel (ou mapa base claro): a mesma cor, escurecida só o que falta
+// para o contraste mínimo com o branco. O amarelo da APA some no branco; as outras não mudam.
+function folCorNoPapel(hex, min = 2) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '')); if (!m) return hex
+  const rgb = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16))
+  const lum = c => c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0)
+  let c = rgb, k = 1
+  while (1.05 / (lum(c) + 0.05) < min && k > 0.1) { k -= 0.04; c = rgb.map(v => Math.round(v * k)) }
+  return k === 1 ? hex : '#' + c.map(v => v.toString(16).padStart(2, '0')).join('')
+}
+
 function _folSimbolo(x, y, it) {
   const c = it.cor || '#888888', o = it.opacidade != null ? Math.max(it.opacidade, 0.25) : 0.6
   if (it.simbolo === 'circle') return `<circle cx="${_folF(x + 3)}" cy="${_folF(y)}" r="1.4" fill="${c}" fill-opacity="${o}" stroke="${c}" stroke-width="0.3"/>`
@@ -334,7 +355,7 @@ function _folSimbolo(x, y, it) {
     for (let i = 0; i < N; i++) s += `<rect x="${_folF(x + i * 6 / N)}" y="${_folF(y - 1.6)}" width="${_folF(6 / N + 0.05)}" height="3.2" fill="${cores[Math.round(i / (N - 1) * (cores.length - 1))]}"/>`
     return s
   }
-  const borda = it.somente_borda ? c : (it.cor_borda || c)
+  const borda = folCorNoPapel(it.somente_borda ? c : (it.cor_borda || c))
   return `<rect x="${_folF(x)}" y="${_folF(y - 1.6)}" width="6" height="3.2" rx="0.4" fill="${it.somente_borda ? 'none' : c}" fill-opacity="${o}" stroke="${borda}" stroke-width="0.35"${it.dash ? ' stroke-dasharray="0.8 0.5"' : ''}/>`
 }
 
@@ -451,7 +472,9 @@ function _folInset(x, y, w, h, geomsFundo, geomsDestaque, alvo, rotulo) {
   let s = `<rect x="${_folF(x)}" y="${_folF(y)}" width="${_folF(w)}" height="${_folF(h)}" fill="#FFFFFF" stroke="${FOLHA_COR.linha}" stroke-width="0.25"/>`
   s += `<g>${p(geomsFundo, '#EEF2EF', '#6B7280', 0.2)}${p(geomsDestaque, geomsFundo.length ? '#1F4E2C' : '#E6EEE8', '#1F4E2C', 0.25)}</g>`
   if (alvo) {
-    const a = _folPx(v, alvo[0], alvo[3]), b = _folPx(v, alvo[2], alvo[1])
+    // recorte maior que o quadro (Acre inteiro com folga): o retângulo encosta na borda, não vaza
+    const cabe = ([a, b]) => [Math.max(0, Math.min(w, a)), Math.max(0, Math.min(h, b))]
+    const a = cabe(_folPx(v, alvo[0], alvo[3])), b = cabe(_folPx(v, alvo[2], alvo[1]))
     const rw = b[0] - a[0], rh = b[1] - a[1]
     s += rw > 1.6 && rh > 1.6
       ? `<rect x="${_folF(x + a[0])}" y="${_folF(y + a[1])}" width="${_folF(rw)}" height="${_folF(rh)}" fill="none" stroke="${FOLHA_COR.destaque}" stroke-width="0.45"/>`
@@ -566,8 +589,11 @@ async function folMontar(opts) {
   if (lido.cortado) avisos.push(`Havia mais de ${_folN(FOLHA_MAX_FEICOES)} desenhos no recorte; aproxime o mapa para imprimir todos.`)
 
   // vetores
+  // papel ou base clara: traço claro demais escurece (no satélite fica a cor pura)
+  if (!fundoImg || opts.fundo !== 'esri') lido.grupos.forEach(g => g.desenhos.forEach(d => { if (d.tipo !== 'ponto') d.cor = folCorNoPapel(d.cor) }))
   let vet = ''
-  const grupos = [...lido.grupos, ...(opts.extras || []).map(e => ({ extra: e, desenhos: e.desenhos || [] }))]
+  // ordem do desenho = ordem da tela (o ZEE fica por baixo das UCs); a legenda segue a do catálogo
+  const grupos = [...[...lido.grupos].sort((a, b) => (a.z || 0) - (b.z || 0)), ...(opts.extras || []).map(e => ({ extra: e, desenhos: e.desenhos || [] }))]
   grupos.forEach(g => { g.desenhos.forEach(d => { vet += _folDesenhoSVG(v, d) }) })
 
   const grade = _folGrade(v, mx0, my0, faixa)
@@ -617,9 +643,22 @@ async function folMontar(opts) {
     const w = colunas[0].w
     let y = _folPt(7) + 2, s = cab7('Legenda')
     if (!legenda.length) { s += _folTexto(0, y + 2, 'Nenhuma camada temática no recorte.', 6.5, { cor: FOLHA_COR.fraco }); y += 4 }
+    // Camada com 2+ classes ganha título, e a classe sai sem repetir o nome da camada (como na tela);
+    // a medida (área ou contagem) é a da camada inteira, não a do recorte.
+    const nDaCamada = {}; legenda.forEach(it => { if (it.camada) nDaCamada[it.camada] = (nDaCamada[it.camada] || 0) + 1 })
+    let camAtual = null
     legenda.forEach(it => {
-      const p = _folParagrafo(8, y, it.simbolo === 'degrade' && it.min != null ? `${it.label} (${_folSemTags(it.min)} a ${_folSemTags(it.max)})` : it.label, w - 8, 6.5)
+      const grupo = nDaCamada[it.camada] > 1 && it.simbolo !== 'degrade'
+      if (it.camada !== camAtual) {
+        if (camAtual && nDaCamada[camAtual] > 1) y += 0.8
+        if (grupo) { const t = _folParagrafo(0, y, _folTituloCamada(it.camada) || it.label, w, 6.5, { negrito: true }); s += t.svg; y += t.altura + 0.5 }
+        camAtual = it.camada
+      }
+      const med = folMedida(it), wMed = med ? 15 : 0
+      const rot = it.simbolo === 'degrade' && it.min != null ? `${it.label} (${_folSemTags(it.min)} a ${_folSemTags(it.max)})` : grupo ? _folSemTags(it.titulo ? it.titulo.replace(/: \d+ UCs?$/, '') : MapaCatalogo.rotuloCurto(it, MapaCatalogo.obter(it.camada))) : it.label
+      const p = _folParagrafo(8, y, rot, w - 8 - wMed, 6.5)
       s += _folSimbolo(0, y + Math.min(p.altura, 3.2) / 2 + 0.2, it) + p.svg
+      if (med) s += _folTexto(w, y + _folPt(6.5) * 1.32 * 0.8, med, 6.5, { ancora: 'end', cor: FOLHA_COR.suave })
       y += Math.max(3.6, p.altura + 0.6)
     })
     blocos.push({ id: 'legenda', altura: y + 1, svg: s })

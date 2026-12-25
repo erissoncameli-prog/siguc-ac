@@ -525,23 +525,34 @@ function _zeeItensLegendaComp() {
 
 // Legenda por zona, subzona ou unidade (sem teto: cada classe tem a sua cor —
 // "outros" esconderia a que o usuário procura). Classe oculta não entra.
-function _zeeItensLegendaFase() {
+// `ocultas`: inclui as classes desmarcadas (ligado: false), para a legenda da tela religar.
+const ZEE_ZONA_CURTO = { 1: 'Zona 1, produção sustentável', 2: 'Zona 2, uso sustentável e proteção', 3: 'Zona 3, a ordenar', 4: 'Zona 4, cidades' }
+function _zeeItensLegendaFase({ ocultas = false } = {}) {
   const id = zeeAtiva(); if (!id) return []
   const reg = _zeeReg(id), op = _zee.pref.opacidade, nome = ZEE_CAMADAS[id].curto, modo = _zee.pref.colorir
   if (!reg) return []
   const nomes = new Map()
   ;(reg.gj.features || []).forEach(f => {
-    const p = f.properties
-    if (!_zeeVisivel(p)) return
+    const p = f.properties, vis = _zeeVisivel(p)
+    if (!vis && !ocultas) return
     const k = _zeeChave(p, modo)
-    if (nomes.has(k)) return
+    if (nomes.has(k)) { nomes.get(k).vis ||= vis; return }
     const n = k === p.unidade ? p.unidade_nome : k === p.subzona ? p.subzona_nome : p.zona
-    nomes.set(k, { n, tipo: k === p.unidade ? 'Unidade' : k === p.subzona ? 'Subzona' : null })
+    nomes.set(k, { n, vis, zona: p.zona_cod, tipo: k === p.unidade ? 'Unidade' : k === p.subzona ? 'Subzona' : null })
   })
+  // áreas: a oficial da SEMA na Fase III, a do desenho na Fase II (a mesma árvore do painel do ZEE)
+  const area = {}, of = id === 'fase3_gestao'
+  _zeeArvore(reg.gj).forEach(z => { area[z.cod] = (of && z.of) || z.area; z.subs.forEach(s => { area[s.cod] = (of && s.of) || s.area; s.unis.forEach(u => { area[u.cod] = (of && u.of) || u.area }) }) })
   return [...nomes.keys()].sort(_zeeOrdem).map(k => {
-    const { n, tipo } = nomes.get(k)
+    const { n, tipo, vis, zona } = nomes.get(k)
     const cor = modo === 'zona' ? (ZEE_ZONA_COR[k] || ZEE_COR_SEM) : reg.cores[modo][k]
-    return { simbolo: 'rect', cor, opacidade: op, label: tipo ? `${nome} — ${tipo} ${k}${n ? ' (' + n + ')' : ''}` : `${nome} — ${n || 'Zona ' + k}` }
+    return {
+      simbolo: 'rect', cor, opacidade: op, label: tipo ? `${nome} — ${tipo} ${k}${n ? ' (' + n + ')' : ''}` : `${nome} — ${n || 'Zona ' + k}`,
+      curto: tipo ? `${k} ${n || tipo}` : ZEE_ZONA_CURTO[k] || `Zona ${k}`, titulo: tipo ? `${tipo} ${k}${n ? ' — ' + n : ''}` : n || `Zona ${k}`,
+      valor: area[k], unidade: 'ha', chave: 'zee:' + k, ligado: vis,
+      // classe dentro de uma zona oculta só volta com a zona
+      alternar: on => { if (on && tipo && _zee.pref.ocultos.includes(zona)) zeeMostrarClasse(zona, true); zeeMostrarClasse(k, on) },
+    }
   })
 }
 

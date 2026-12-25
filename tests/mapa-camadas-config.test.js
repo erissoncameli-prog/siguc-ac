@@ -131,9 +131,9 @@ test('editor: colorir por atributo pinta por classe e a legenda acompanha; desma
   const cores = await page.evaluate(() => camadas[0].layer.getLayers().map(l => l.options.fillColor));
   expect(cores[1]).toBe(cores[2]);           // as duas ZUS com a mesma cor
   expect(cores[0]).not.toBe(cores[1]);       // ZPI diferente
-  const leg = await page.evaluate(() => document.querySelector('.cart-legenda')?.innerText || '');
-  expect(leg).toContain('Lotes de teste — ZUS');
-  expect(leg).toContain('Lotes de teste — ZPI');
+  const leg = await page.evaluate(() => document.querySelector('.lgm')?.innerText || '');
+  expect(leg).toMatch(/Lotes de teste\s[\s\S]*ZUS/); // camada no título, classe na linha
+  expect(leg).toContain('ZPI');
   // trocar a cor de uma classe muda o desenho
   await page.evaluate(() => { const i = document.querySelector('[data-ccf-editor="cam-1"] [data-ccf-acao="cor"][data-ccf-valor="ZPI"]'); i.value = '#123456'; i.dispatchEvent(new Event('input', { bubbles: true })) });
   expect(await page.evaluate(() => camadas[0].layer.getLayers()[0].options.fillColor)).toBe('#123456');
@@ -175,11 +175,11 @@ test('degradê (Fase 5): campo numérico nasce em degradê, legenda em barra com
   let cores = await page.evaluate(() => camadas[0].layer.getLayers().map(l => l.options.fillColor));
   expect(cores).toEqual(['#FDE725', '#440154', '#9CA3AF']);           // maior = claro, menor = escuro, vazio = cinza
   // legenda: uma barra com mínimo e máximo + "sem valor"
-  const leg = page.locator('.cart-legenda .cart-leg-degrade');
+  const leg = page.locator('.lgm .cart-leg-degrade');
   await expect(leg).toHaveCount(1);
-  await expect(leg).toContainText('Lotes de teste — Area_ha');
+  await expect(leg).toContainText('Area_ha');
   await expect(leg.locator('.cart-leg-degrade-rot')).toHaveText(/^50,0\s*123,5$/);
-  await expect(page.locator('.cart-legenda')).toContainText('Lotes de teste — sem valor');
+  await expect(page.locator('.lgm .lgm-g', { hasText: 'Lotes de teste' })).toContainText('sem valor');
   expect(await leg.locator('svg rect').count()).toBeGreaterThan(20);  // barra em segmentos, sem <linearGradient> (id repetido na impressão)
   expect(await leg.locator('linearGradient').count()).toBe(0);
   // a folha cartográfica (js/mapa-folha.js) leva a barra com mínimo e máximo, gerada do desenho
@@ -195,10 +195,10 @@ test('degradê (Fase 5): campo numérico nasce em degradê, legenda em barra com
   expect(cores.slice(0, 2)).toEqual(['#440154', '#FDE725']);
   // log e volta para classes
   await ed().locator('[data-ccf-acao="modo"]').selectOption('log');
-  await expect(page.locator('.cart-legenda .cart-leg-degrade')).toContainText('escala log');
+  await expect(page.locator('.lgm .cart-leg-degrade')).toContainText('escala log');
   await ed().locator('[data-ccf-acao="modo"]').selectOption('classes');
   await expect(ed().locator('.ccf-classe')).toHaveCount(3);
-  await expect(page.locator('.cart-legenda .cart-leg-degrade')).toHaveCount(0);
+  await expect(page.locator('.lgm .cart-leg-degrade')).toHaveCount(0);
   const sc = await page.evaluate(() => camadas[0].style_config.colorirPor);
   expect(sc).toEqual({ campo: 'Area_ha', cores: {} });
 });

@@ -132,9 +132,12 @@ test('ligar a Fase II: cor por zona, pane abaixo das UCs, legenda e contador', a
   expect(r.cores).toEqual(['#E69F00', '#E69F00', '#009E73']); // zona 1, zona 1, zona 2
   expect(r.z[0]).toBeLessThan(r.z[1]);
   expect(r.z[1]).toBeLessThan(r.z[2]);
-  const leg = await page.evaluate(() => document.querySelector('.cart-legenda')?.innerText || '');
+  const leg = await page.evaluate(() => MapaCatalogo.legenda().map(i => i.label));
   expect(leg).toContain(`ZEE Fase II — ${Z1}`);
   expect(leg).toContain(`ZEE Fase II — ${Z2}`);
+  // na tela: tema no título, nome curto na linha e o nome oficial na dica
+  await expect(page.locator('.lgm .lgm-gt', { hasText: 'Zoneamento (ZEE Fase II)' })).toHaveCount(1);
+  await expect(page.locator('.lgm .lgm-li', { hasText: 'Zona 1, produção sustentável' })).toHaveAttribute('title', Z1);
   await expect(page.locator('#zee-count-badge')).toHaveText('1');
   await expect(page.locator('[data-zee-camada="fase2_gestao"] .zee-status')).toHaveText('3 polígonos');
 });
@@ -345,7 +348,7 @@ test('Fase III liga e desliga a Fase II — nunca as duas no mapa', async ({ pag
   // desligar some do mapa e da legenda
   await page.locator('[data-zee-camada="fase3_gestao"] [data-zee-acao="ligar"]').uncheck();
   expect(await page.evaluate(() => zeeAtiva())).toBe(null);
-  const leg = await page.evaluate(() => document.querySelector('.cart-legenda')?.innerText || '');
+  const leg = await page.evaluate(() => document.querySelector('.lgm')?.innerText || '');
   expect(leg).not.toContain('ZEE');
 });
 
@@ -370,9 +373,9 @@ test('base fundiária: liga junto com a fase, cor por tipo, imóvel rural sem no
   expect(r.z[0]).toBeLessThan(r.z[1]);
   expect(r.z[1]).toBeLessThan(r.z[2]);
   await expect(page.locator('#zee-count-badge')).toHaveText('2');
-  const leg = await page.evaluate(() => document.querySelector('.cart-legenda')?.innerText || '');
-  expect(leg).toContain('Fundiário ZEE III — UC de uso sustentável');
-  expect(leg).toContain('Fundiário ZEE III — Imóvel rural (propriedade privada)');
+  const leg = await page.evaluate(() => document.querySelector('.lgm')?.innerText || '');
+  expect(leg).toContain('UC de uso sustentável');
+  expect(leg).toContain('Imóvel rural (propriedade privada)');
   // popup do imóvel rural: tipo, sem nome, com o aviso
   await page.evaluate(() => _zee.comp.fase3_fundiario.getLayers()[1].openPopup());
   const t = await page.locator(':is(.leaflet-popup-content, #wd-corpo .wd-item[open] .wd-conteudo)').last().innerText();

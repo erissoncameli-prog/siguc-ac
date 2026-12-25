@@ -41,7 +41,7 @@ const CARUC_HA_MIN = 0.01            // abaixo disso é ruído de borda entre po
 // retângulo do polígono), não a FLONA São Francisco.
 const CARUC_ZONAS_ARQUIVO_UC = {
   'Antimary': 'UC-016',
-  'Chandles': 'UC-008',
+  'Chandless': 'UC-008',
   'Rio Gregório': 'UC-020',
   'Mogno': 'UC-018',
   'Rio Liberdade': 'UC-019',

@@ -46,7 +46,7 @@ async function abrir(page) {
   await page.waitForFunction(() => _ucLayer && _ucGeojson);
 }
 
-const legendaTela = page => page.$$eval('#cart-legenda-ctrl .cart-leg-item span', els => els.map(e => e.textContent));
+const legendaTela = page => page.evaluate(() => { lgmAtualizar(); return MapaCatalogo.legenda().map(i => i.label) });
 
 test('todo tema do mapa está no catálogo, uma vez, num grupo válido', async ({ page }) => {
   await abrir(page);
@@ -69,9 +69,10 @@ test('todo tema do mapa está no catálogo, uma vez, num grupo válido', async (
 
 test('a legenda da tela é a do catálogo e acompanha ligar/desligar', async ({ page }) => {
   await abrir(page);
-  await page.waitForFunction(() => document.querySelectorAll('#cart-legenda-ctrl .cart-leg-item').length > 0);
+  await page.waitForFunction(() => document.querySelectorAll('#mapa-legenda .lgm-li').length > 0);
   let leg = await legendaTela(page);
-  expect(leg).toEqual(await page.evaluate(() => MapaCatalogo.legenda().map(i => i.label)));
+  // a tela mostra uma linha por item do catálogo
+  expect(await page.locator('#mapa-legenda .lgm-li').count()).toBe(leg.length);
   expect(leg.some(l => l.startsWith('UC —'))).toBe(true);
   expect(leg).toContain('Limite Estadual — Acre');
 

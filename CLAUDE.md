@@ -1162,7 +1162,7 @@ cobrindo a viewport (`inset:0`) com onclick de fechar, e isso fazia
 duas coisas erradas: fechava a qualquer clique fora E matava o mapa —
 arrastar, zoom e clique em marcador não chegavam ao Leaflet. Resumo do
 que está no mapa tem de ser lido COM o mapa em uso; é gaveta lateral,
-como o `#uc-stats-card`. Fecha só no ✕ ou ao desligar a camada.
+como a legenda do mapa. Fecha só no ✕ ou ao desligar a camada.
 Qualquer painel novo que descreva o mapa segue a mesma regra —
 overlay de tela cheia só para diálogo que exige decisão.
 `fecharResumoAlertas(porEscolha)`: `false` é o fechamento automático ao
@@ -2056,8 +2056,8 @@ Substitui a "faixa de abas no topo" (25/10/2026). `js/mapa-webgis.js` (prefixo `
 - **Busca** (`_wgIndice` com os GeoJSON de `data/`: UC, TI, município, assentamento; `wgLerCoordenada` graus/UTM 18S–19S;
   código do CAR por `_fetchCARgeomsPorCodigos`). Normaliza por **NFKD** (o arquivo das UCs tem a ligadura "ﬂ").
 - **Andam com a gaveta** (variáveis `--wg-esq`/`--wg-status` no `.wg`): controles do Leaflet, `#tl-fab`, `#acre-editor`,
-  `#timeline-bar`, `#tl-painel`, `#auto-badge`, `.cmp-painel`. O quadro das UCs foi para o alto à direita (embaixo à
-  esquerda moram legenda, escala e norte). Painel novo dentro do `#mapa` = posicionar pelas mesmas variáveis.
+  `#timeline-bar`, `#tl-painel`, `#auto-badge`, `.cmp-painel`. A legenda fica no alto à
+  direita (ver "legenda que mede"). Painel novo dentro do `#mapa` = posicionar pelas mesmas variáveis.
 - **Celular (≤ 768 px)**: trilho embaixo, gaveta como folha de baixo (nasce fechada), status e ações escondidos
   (Imprimir e Tela cheia ficam em Ferramentas).
 - A ferramenta segue **ilha clara** (`.mesa-claro` no `.wg`): a moldura já usa só tokens; o tema escuro dela chega quando
@@ -2067,6 +2067,21 @@ Substitui a "faixa de abas no topo" (25/10/2026). `js/mapa-webgis.js` (prefixo `
   camadas ativas, busca, status, ferramentas, sem emoji). `tests/mapa-barra-camadas.test.js` saiu.
 - `pwa/sw.js`: brigadas 278→279, biomonitor 80→81, frota 120→121, agua 47→48, socio 4→5 (só `js/config.js`).
 
+
+## Regra do sistema — legenda que mede e paleta das UCs (Mapa das UCs, 25/12/2026)
+Pedido do dono: a legenda e o cartão "UCs do Acre" estavam "com cara de IA". Escolheu a "legenda que mede" entre três propostas.
+- **Um painel só**: `js/mapa-legenda.js` (`lgmAtualizar`, `#mapa-legenda`, estilos `.lgm-*` em `css/mapa-webgis.css`). Cada cor traz a
+  área ou a contagem; a 1ª linha diz quanto do Acre está no mapa. O cartão antigo e o controle de legenda do `CART` não voltam.
+- **Nada é listado no painel**: tudo vem de `MapaCatalogo.legendaGrupos({ ocultas: true })`. Item da legenda pode levar `curto`, `titulo`,
+  `valor` + `unidade` ('ha' | 'n') e `chave`/`ligado`/`alternar(on)` (a caixa de mostrar/ocultar). `legenda()` sem `ocultas` = só o desenhado.
+- A folha impressa (`js/mapa-folha.js`) usa os mesmos itens: título da camada uma vez, classe e medida (`folMedida`), e empilha as camadas
+  na ordem da tela (altura do painel do Leaflet; antes o ZEE saía por cima das UCs).
+- **Paleta das UCs = `UCT_PADRAO.categoria`** (`js/mapa-uc-tipos.js`), igual ao `cor` de `data/uc_acre.geojson` (o teste compara). Um tipo, uma
+  cor; o federal do mesmo tipo é o tom claro (Parque Nacional, Floresta Nacional). Medida contra a floresta do satélite, as zonas do ZEE e
+  daltonismo em `tests/mapa-legenda.test.js`: cor nova passa pelo teste. Cor clara sobre papel ou mapa base claro escurece por `folCorNoPapel`.
+- Soma com Terras Indígenas: só UC federal se sobrepõe a TI (cerca de 115 mil ha contados duas vezes), e o painel diz isso.
+- No celular nasce fechada, atrás do botão "Legenda". Preferência em `siguc_mapa_legenda`.
+- O nome do parque é **Chandless** nos arquivos de `data/` (estava "Chandles", sem casar com o cadastro).
 
 ## Regra do sistema — dados do Mapa das UCs: "Neste ponto", tabela, exportar e vistas (WebGIS etapa 2, 20/12/2026)
 `js/mapa-dados.js` (prefixo `wd`) e `js/mapa-vista.js` (prefixo `wv`), peças do DIMA (mesmo autor), montados em `iniciarMapa`
