@@ -179,16 +179,6 @@
       "transborda": 0
     }
   },
-  "documentos": {
-    "computador": {
-      "abre": true,
-      "transborda": 0
-    },
-    "celular": {
-      "abre": true,
-      "transborda": 0
-    }
-  },
   "equipe": {
     "computador": {
       "abre": true,
@@ -340,26 +330,6 @@
     }
   },
   "meus-dados": {
-    "computador": {
-      "abre": true,
-      "transborda": 0
-    },
-    "celular": {
-      "abre": true,
-      "transborda": 0
-    }
-  },
-  "monitoramento": {
-    "computador": {
-      "abre": true,
-      "transborda": 0
-    },
-    "celular": {
-      "abre": true,
-      "transborda": 0
-    }
-  },
-  "netflora": {
     "computador": {
       "abre": true,
       "transborda": 0

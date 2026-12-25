@@ -92,7 +92,7 @@ test('superbloco "Administrativo" cerca só o grupo Frota; "Diretoria Técnica" 
   // fora dos dois superblocos, logo abaixo de Principal.
   expect(ordem).toEqual([
     'principal', 'socio', 'projetos',
-    'super:Diretoria Técnica', 'gestao', 'brigadas', 'biomonitor', 'derhqa',
+    'super:Diretoria Técnica', 'gestao', 'biomonitor', 'derhqa',
     'super:Administrativo', 'frota',
     'sistema',
   ]);
@@ -240,20 +240,40 @@ test('App Frota volta a exigir perfil próprio (2026-08-16) — Solicitar Viagem
   await expect(page.locator('.nav-grupo[data-grupo="frota"] a[href*="frota-app"]')).toHaveCount(1);
 });
 
-test('grupo Gestão some sem acesso a monitoramento (proxy do grupo) e aparece quando libera', async ({ page }) => {
-  await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { monitoramento: 'sem_acesso' } });
-  await expect(page.locator('.nav-grupo[data-grupo="gestao"]')).toHaveCount(0);
+// DEUC (era "Gestão"): Brigadas de Incêndio é subgrupo dela com permissão
+// própria — quem tem Brigadas sem ser da DEUC vê o grupo só com Brigadas.
+const deucLinks = page => page.locator('.nav-grupo[data-grupo="gestao"] > .nav-grupo-corpo > .nav-grupo-corpo-inner > a.nav-item');
 
-  await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { monitoramento: 'editar' } });
-  await expect(page.locator('.nav-grupo[data-grupo="gestao"]')).toHaveCount(1);
+test('grupo DEUC: nome, itens próprios e Brigadas como subgrupo', async ({ page }) => {
+  await montarSidebar(page, 'painel-ucs', { perfil: 'super_admin' });
+  const grupo = page.locator('.nav-grupo[data-grupo="gestao"]');
+  await expect(grupo.locator('> .nav-section-toggle .nav-section')).toHaveText('DEUC — Departamento de Unidades de Conservação');
+  await expect(deucLinks(page).filter({ hasText: 'Fogo e Desmate no Acre' })).toHaveCount(1);
+  await expect(deucLinks(page).filter({ hasText: 'CAR nas UCs' })).toHaveAttribute('href', /relatorios\.html$/);
+  await expect(page.locator('a[href*="monitoramento.html"], a[href*="netflora.html"]')).toHaveCount(0);
+  const sub = grupo.locator('.nav-subgrupo[data-grupo="brigadas"]');
+  await expect(sub.locator('.nav-item')).toHaveCount(4);
+  await expect(grupo).toHaveClass(/aberto/);
+  await expect(sub).not.toHaveClass(/aberto/);
 });
 
-test('grupo Brigadas de Incêndio some sem acesso a brigadas (proxy do grupo) e aparece quando libera', async ({ page }) => {
-  await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { brigadas: 'sem_acesso' } });
+test('página de Brigadas abre a DEUC e o subgrupo', async ({ page }) => {
+  await montarSidebar(page, 'admin-brigadas', { perfil: 'super_admin' });
+  await expect(page.locator('.nav-grupo[data-grupo="gestao"]')).toHaveClass(/aberto/);
+  await expect(page.locator('.nav-grupo[data-grupo="brigadas"]')).toHaveClass(/aberto/);
+});
+
+test('DEUC e Brigadas têm permissões separadas', async ({ page }) => {
+  await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { monitoramento: 'sem_acesso', brigadas: 'editar' } });
+  await expect(deucLinks(page)).toHaveCount(0);
+  await expect(page.locator('.nav-grupo[data-grupo="brigadas"]')).toHaveCount(1);
+
+  await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { monitoramento: 'editar', brigadas: 'sem_acesso' } });
+  await expect(deucLinks(page)).toHaveCount(8);
   await expect(page.locator('.nav-grupo[data-grupo="brigadas"]')).toHaveCount(0);
 
-  await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { brigadas: 'editar' } });
-  await expect(page.locator('.nav-grupo[data-grupo="brigadas"]')).toHaveCount(1);
+  await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { monitoramento: 'sem_acesso', brigadas: 'sem_acesso' } });
+  await expect(page.locator('.nav-grupo[data-grupo="gestao"]')).toHaveCount(0);
 });
 
 test('Agenda/Painel/Administrar Frota somem sem lotação, mesmo com o perfil no array', async ({ page }) => {

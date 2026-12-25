@@ -228,7 +228,6 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     dashboard:    { svg: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>', cor: '#60a5fa', bg: 'rgba(96,165,250,0.22)' },
     mapa:         { svg: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', cor: '#2dd4bf', bg: 'rgba(45,212,191,0.22)' },
     unidades:     { svg: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>', cor: '#34d399', bg: 'rgba(52,211,153,0.22)' },
-    monitoramento:{ svg: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>', cor: '#a78bfa', bg: 'rgba(167,139,250,0.22)' },
     ocorrencias:  { svg: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', cor: '#fb7185', bg: 'rgba(251,113,133,0.22)' },
     documentos:   { svg: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', cor: '#fbbf24', bg: 'rgba(251,191,36,0.22)' },
     relatorios:   { svg: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>', cor: '#f97316', bg: 'rgba(249,115,22,0.22)' },
@@ -243,7 +242,6 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     'painel-gestor':            { svg: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><circle cx="18" cy="5" r="3" fill="currentColor"/>', cor: '#818cf8', bg: 'rgba(129,140,248,0.22)' },
     'pesquisas':                { svg: '<path d="M9 2H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 2v20m0 0h10a2 2 0 0 0 2-2V8M9 22H5a2 2 0 0 1-2-2V8m0 0h18"/>', cor: '#38bdf8', bg: 'rgba(56,189,248,0.22)' },
     'dashboard-executivo':      { svg: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>', cor: '#4ade80', bg: 'rgba(74,222,128,0.22)' },
-    'netflora':                 { svg: '<path d="M12 2a10 10 0 0 1 10 10c0 4-2 7-5 9M12 2a10 10 0 0 0-10 10c0 4 2 7 5 9M12 2v20M2 12h20"/>', cor: '#86efac', bg: 'rgba(134,239,172,0.22)' },
     'brigadas':                 { svg: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><line x1="12" y1="16" x2="12" y2="22"/><line x1="9" y1="19" x2="15" y2="19"/>', cor: '#f87171', bg: 'rgba(248,113,113,0.22)' },
     'brigada-app':              { svg: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>', cor: '#fb923c', bg: 'rgba(251,146,60,0.22)' },
     'admin-brigadas':           { svg: '<circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/><line x1="19" y1="11" x2="19" y2="17"/><line x1="16" y1="14" x2="22" y2="14"/>', cor: '#f87171', bg: 'rgba(248,113,113,0.18)' },
@@ -327,48 +325,47 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       ]
     },
     {
-      id: 'gestao', label: 'Gestão', super: 'Diretoria Técnica',
-      // Gate por `modulo` usando 'monitoramento' como PROXY do grupo
-      // inteiro (não uma chave própria de "gestao" — não existe). Os 8
-      // itens têm chave 1:1 no catálogo, mas só monitoramento/netflora/
-      // alertas-ambientais/equipe foram convertidos e ligados por
-      // exige_lotacao nesta sessão (todos DEUC); painel-gestor/
-      // pesquisas/ocorrencias/relatorios continuam com RLS antiga, sem
-      // checagem de drift feita — usar a chave própria de cada um
-      // esconderia/mostraria errado pra quem não foi conferido.
-      // 'monitoramento' já está validado (mesmo dono, sem drift), serve
-      // de indicador confiável pro grupo todo. Decisão do usuário:
-      // esconder o grupo inteiro pra quem não é do DEUC, mesmo sabendo
-      // que a leitura das tabelas continua aberta por baixo (só o menu
-      // muda, não o RLS) — ver docs/acesso-por-organograma.md §3.1.
-      modulo: 'monitoramento',
+      // DEUC (até 25/12/2026 o grupo se chamava "Gestão"). Só o RÓTULO
+      // mudou: `modulos.grupo` = 'Gestão' no banco é chave das permissões
+      // padrão por perfil — trocar lá tiraria acesso em silêncio.
+      // O id 'gestao' fica, para a preferência de acordeão já salva valer.
+      //
+      // `modulo` por ITEM, não no grupo: Brigadas é subgrupo daqui e tem
+      // permissão própria — gate no grupo esconderia Brigadas de quem tem
+      // acesso a ela sem ser lotado na DEUC. A chave 'monitoramento' é
+      // PROXY do departamento (dono DEUC, conferida sem drift; ver
+      // docs/acesso-por-organograma.md §3.1): continua ATIVA mesmo sem a
+      // tela Monitoramento, e também libera o CAR e as demandas ao IMAC.
+      id: 'gestao', label: 'DEUC — Departamento de Unidades de Conservação', super: 'Diretoria Técnica',
       itens: [
-        { id: 'monitoramento',      href: '../pages/monitoramento.html',      label: t('nav.monitoramento') },
-        { id: 'netflora',           href: '../pages/netflora.html',           label: 'Netflora — Inventário' },
-        { id: 'alertas-ambientais', href: '../pages/alertas-ambientais.html', label: 'Alertas Ambientais' },
-        { id: 'painel-fogo-desmatamento', href: '../pages/painel-fogo-desmatamento.html', label: 'Painel de Fogo e Desmatamento' },
-        { id: 'painel-ucs',         href: '../pages/painel-ucs.html',         label: 'Painel das UCs' },
-        { id: 'painel-gestor',      href: '../pages/painel-gestor.html',      label: 'Painel do Gestor' },
-        { id: 'pesquisas',          href: '../pages/pesquisas.html',          label: 'Pesquisas' },
-        { id: 'ocorrencias',        href: '../pages/ocorrencias.html',        label: t('nav.ocorrencias') },
-        { id: 'relatorios',         href: '../pages/relatorios.html',         label: t('nav.relatorios') },
-        { id: 'equipe',             href: '../pages/equipe.html',             label: t('nav.equipe') },
-      ]
-    },
-    {
-      id: 'brigadas', label: 'Brigadas de Incêndio', super: 'Diretoria Técnica',
-      // 'brigadas' é a chave já convertida e ligada por exige_lotacao
-      // (DEUC) nesta sessão — mesmo raciocínio do grupo Gestão acima.
-      // Cobre também `brigada-app`, que não tem chave própria no
-      // catálogo (link só abre o app de campo).
-      modulo: 'brigadas',
-      itens: [
-        { id: 'brigada-app',         href: '../pages/brigada.html',             label: 'App de Campo', target: '_blank' },
-        { id: 'validacao-campo',     href: '../pages/validacao-campo.html',     label: 'Validação de Campo',
-          perfis: ['gestor','tecnico','super_admin','biologo'] },
-        { id: 'relatorios-brigadas', href: '../pages/relatorios-brigadas.html', label: 'Relatórios' },
-        { id: 'admin-brigadas',      href: '../pages/admin-brigadas.html',      label: 'Administrar',
-          perfis: ['super_admin','gestor'] },
+        { id: 'painel-gestor',      href: '../pages/painel-gestor.html',      label: 'Painel do Gestor', modulo: 'monitoramento' },
+        { id: 'painel-ucs',         href: '../pages/painel-ucs.html',         label: 'Painel das UCs', modulo: 'monitoramento' },
+        // Entrada própria (decisão do dono): cobre o Acre todo e os
+        // municípios, não só as UCs — por isso não entra no Painel das UCs.
+        { id: 'painel-fogo-desmatamento', href: '../pages/painel-fogo-desmatamento.html', label: 'Fogo e Desmate no Acre', modulo: 'monitoramento' },
+        { id: 'relatorios',         href: '../pages/relatorios.html',         label: 'CAR nas UCs', modulo: 'monitoramento' },
+        { id: 'pesquisas',          href: '../pages/pesquisas.html',          label: 'Pesquisas', modulo: 'monitoramento' },
+        { id: 'alertas-ambientais', href: '../pages/alertas-ambientais.html', label: 'Alertas Ambientais', modulo: 'monitoramento' },
+        { id: 'ocorrencias',        href: '../pages/ocorrencias.html',        label: t('nav.ocorrencias'), modulo: 'monitoramento' },
+        { id: 'equipe',             href: '../pages/equipe.html',             label: t('nav.equipe'), modulo: 'monitoramento' },
+      ],
+      subgrupos: [
+        {
+          id: 'brigadas', label: 'Brigadas de Incêndio',
+          // 'brigadas' é a chave já convertida e ligada por exige_lotacao
+          // (DEUC) nesta sessão — mesmo raciocínio do grupo Gestão acima.
+          // Cobre também `brigada-app`, que não tem chave própria no
+          // catálogo (link só abre o app de campo).
+          modulo: 'brigadas',
+          itens: [
+            { id: 'brigada-app',         href: '../pages/brigada.html',             label: 'App de Campo', target: '_blank' },
+            { id: 'validacao-campo',     href: '../pages/validacao-campo.html',     label: 'Validação de Campo',
+              perfis: ['gestor','tecnico','super_admin','biologo'] },
+            { id: 'relatorios-brigadas', href: '../pages/relatorios-brigadas.html', label: 'Relatórios' },
+            { id: 'admin-brigadas',      href: '../pages/admin-brigadas.html',      label: 'Administrar',
+              perfis: ['super_admin','gestor'] },
+          ]
+        },
       ]
     },
     {
@@ -504,10 +501,10 @@ function gerarLayout(tituloPagina, paginaAtiva) {
 
   const u = appState.usuario;
 
-  // Um grupo tem `itens` OU `subgrupos` (acordeão aninhado, usado hoje
-  // só pelo DERHQA). Daqui pra baixo, tudo que precisa "os links deste
+  // Um grupo tem `itens`, `subgrupos` (acordeão aninhado, DERHQA) ou os
+  // dois (DEUC: os itens e, abaixo, Brigadas de Incêndio). Daqui pra baixo, tudo que precisa "os links deste
   // grupo" passa por aqui, para os dois formatos responderem igual.
-  const itensDoGrupo = g => (g.subgrupos ? g.subgrupos.flatMap(s => s.itens) : g.itens);
+  const itensDoGrupo = g => [...(g.itens || []), ...(g.subgrupos || []).flatMap(s => s.itens)];
 
   // Grupo da página atual: nasce sempre aberto, sem depender do que foi
   // salvo — chegar numa página e ver o próprio link escondido seria pior
@@ -557,9 +554,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   const navHtml = navGroups.map(grupo => {
     if (grupo.perfis && u && !grupo.perfis.includes(u.perfil)) return '';
     if (semAcesso(grupo.modulo)) return '';
-    const itensHtml = grupo.subgrupos
-      ? grupo.subgrupos.map(renderSubgrupo).join('')
-      : renderItens(grupo.itens);
+    const itensHtml = renderItens(grupo.itens || []) + (grupo.subgrupos || []).map(renderSubgrupo).join('');
     if (!itensHtml) return '';
 
     let prefixo = '';

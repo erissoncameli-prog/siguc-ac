@@ -35,8 +35,8 @@ Sistema já tem login, sidebar, layout e páginas funcionando.
 
 ## Estrutura de pastas
 - index.html → tela de login
-- pages/ → dashboard, mapa, unidades, monitoramento, ocorrencias,
-  documentos, relatorios, equipe, usuarios, historico-acessos, trocar-senha
+- pages/ → dashboard, mapa, unidades (com a aba Documentos), ocorrencias,
+  relatorios (no menu: "CAR nas UCs"), equipe, usuarios, historico-acessos, trocar-senha
   - App Brigadas: brigada.html (app de campo), brigadas.html e
     admin-brigadas.html (gestão), relatorios-brigadas.html,
     instalar-brigadas.html (página pública de instalação/atualização)
@@ -776,7 +776,7 @@ Projetos do Mapa. Agora todas as telas de mesa têm o sino ao lado da foto, com 
   recusado; destinatário, gestor e serviço passam; anon sem EXECUTE.
 
 ## Regra do sistema — Painel das UCs estaduais (migration 380, 21/12/2026)
-`pages/painel-ucs.html` (Gestão › Painel das UCs, logo abaixo do Painel de Fogo e Desmatamento) compara as UCs
+`pages/painel-ucs.html` (DEUC › Painel das UCs) compara as UCs
 monitoradas (`car_sicar_ucs_monitoradas()`, as 9 estaduais) lado a lado. Decisões do dono: página própria, só as 9
 estaduais, índice do último ano com a opção "Média de 5 anos". Proposta aprovada no artifact "Painel das UCs estaduais — proposta".
 - **Uma chamada**: `painel_ucs_dados()` (SECURITY DEFINER, `pode_ver('monitoramento')`, sem EXECUTE para anon) devolve área,
@@ -1176,7 +1176,7 @@ Guardas: `tests/mapa-recorte.test.js` (geometria) e
 gaveta anima 0,28s: esperar o `transform` virar identidade antes de
 medir ou clicar, senão o alvo está em movimento.
 
-## Regra do sistema — relatório "CAR na UC" (Gestão › Relatórios, migration 350)
+## Regra do sistema — relatório "CAR na UC" (DEUC › CAR nas UCs, migration 350)
 Aba "CAR na UC" em `pages/relatorios.html` (a página ganhou abas; a
 "Visão geral" é o conteúdo antigo, intacto). Lista os imóveis do CAR que
 se sobrepõem a uma UC: nº, situação, classe, tipo, titular, área na UC,
@@ -3111,6 +3111,28 @@ conformidade em vez de entregá-la. Ficam aqui até alguém trazer o dado:
 Quando qualquer um desses chegar, é edição pontual — não precisa
 reabrir o plano.
 
+## Regra do sistema — grupo DEUC no menu (25/12/2026)
+O grupo "Gestão" virou **"DEUC — Departamento de Unidades de Conservação"** (levantamento tela a tela e decisões do dono no
+artifact "Menu da DEUC"). Objetivo: de 10 telas para 5 + Brigadas, em 3 etapas; tela só sai do menu depois que o destino faz
+o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redirects`).
+- **Só o rótulo do menu mudou.** `modulos.grupo = 'Gestão'` no banco é chave das permissões padrão por perfil: não renomear. O id
+  do grupo em `js/layout.js` segue `gestao` (preferência de acordeão salva).
+- **A chave `monitoramento` continua ATIVA** mesmo sem a tela Monitoramento: é o proxy do departamento no menu e a permissão do
+  CAR, do IMAC e dos painéis. Nunca desativar em `modulos`.
+- **Brigadas de Incêndio é subgrupo da DEUC, com permissão própria** (`brigadas`). Por isso o `modulo:` da DEUC é por ITEM: no
+  grupo, esconderia Brigadas de quem a tem sem ser da DEUC. Grupo do menu pode ter `itens` E `subgrupos`.
+- **Fogo e Desmatamento tem entrada própria** ("Fogo e Desmate no Acre"): cobre o Acre todo e os municípios; dentro do Painel
+  das UCs pareceria só das UCs (decisão do dono). O rótulo é curto porque o menu corta por volta de 22 letras.
+- **Etapa 1 (feita)**: saíram Monitoramento e Netflora (nunca tiveram registro; tabelas mantidas, telas no histórico do git) e a
+  tela Documentos repetida (`documentos.html` → aba de Unidades). `relatorios.html` = "CAR nas UCs", sem "Visão geral"; a aba
+  "Solicitações ao IMAC" virou "Modelos de fundamentação" (`#sol`) — o acompanhamento é no Painel do Gestor. Dashboard Executivo
+  mostrava 0 alertas (pedia `status`/`detectado_em`, que não existem): agora conta os últimos 30 dias por `data_referencia`, em
+  páginas de 1.000, e consulta que falha AVISA. Guarda: `tests/dashboard-executivo.test.js`, `tests/sidebar-grupos.test.js`.
+- **Etapa 2**: Mapa recebe alertas de até 30 dias sem corte + "atualizar agora", e registrar/editar ocorrência no ponto; corrigir
+  `promover_registro_a_ocorrencia` (grava em `criado_por`, coluna que não existe — falha sempre — e não leva a localização).
+  Depois saem Alertas Ambientais e Ocorrências do menu.
+- **Etapa 3**: Painel do Gestor abre nas Demandas ao IMAC e mostra só avisos da DEUC; gestor da UC em Unidades; sai Equipe.
+
 ## Regra do sistema — sidebar de mesa (grupos recolhíveis)
 A sidebar (`js/layout.js`, `gerarLayout()`, usado pelas 45 páginas de
 mesa) tinha 7 grupos soltos, 37 links — lista comprida demais. Virou
@@ -3128,7 +3150,7 @@ acordeão de 2 níveis, sem tocar nenhuma das 45 páginas (só
   class="nav-super">` antes do primeiro grupo daquela leva — a função
   compara `grupo.super` com o super do grupo anterior renderizado, só
   imprime de novo quando muda. Frota — Transporte é o único grupo em
-  `'Administrativo'`; Gestão/Brigadas/Biomonitor/Água ficam em
+  `'Administrativo'`; DEUC (com Brigadas)/Biomonitor/DERHQA ficam em
   `'Diretoria Técnica'`. `Principal` (Dashboard/Mapa/Unidades) e
   `Sistema` (Usuários/Estrutura Org./Configurações/Saúde do Sistema,
   renomeado de "Administração" nesta entrega) ficam SEM `super` —

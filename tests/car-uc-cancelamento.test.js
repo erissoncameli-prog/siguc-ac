@@ -13,7 +13,7 @@
 //    dispositivo do SNUC da categoria e o aviso de MINUTA.
 // 4. O hash gravado é o SHA-256 do PDF que foi baixado.
 // 5. "Quantos CARs por situação e por data": quadro ano × status.
-// 6. A aba "Solicitações ao IMAC" lista, atualiza e mostra os modelos.
+// 6. A aba "Modelos de fundamentação" mostra os modelos e leva ao Painel do Gestor.
 
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
@@ -238,14 +238,12 @@ test('emitir: PDF sem dado do titular, com minuta e SNUC; hash = SHA-256 do arqu
   if (process.env.FOLHA_SAIDA) fs.writeFileSync(require('node:path').join(process.env.FOLHA_SAIDA, 'dossie.pdf'), buf)
 })
 
-test('aba Solicitações: lista, leva ao Painel do Gestor e mostra os modelos com as marcas [CONFERIR]', async ({ page }) => {
+test('aba Modelos: leva ao Painel do Gestor e mostra os modelos com as marcas [CONFERIR]', async ({ page }) => {
   await abrir(page, '#sol');
   const aba = page.locator('#aba-sol')
-  await expect(aba).toContainText('SOLCAR-2026-0007', { timeout: 20_000 })
+  await expect(aba.locator('#carsol-modelos tbody tr')).toHaveCount(3, { timeout: 20_000 })
   await expect(aba).toContainText('minuta')
-  await expect(aba.locator('#carsol-modelos tbody tr')).toHaveCount(3)
   await expect(aba.locator('#carsol-modelos button:has-text("Validar")').first()).toBeDisabled()   // ainda há [CONFERIR]
   // migration 388: o acompanhamento passou para o Painel do Gestor › Demandas ao IMAC
-  await expect(aba.locator('a:has-text("Acompanhar")').first()).toHaveAttribute('href', 'painel-gestor.html?visao=imac')
-  await expect(aba.locator('[data-acao="status"]')).toHaveCount(0)
+  await expect(aba.locator('a:has-text("Acompanhar os pedidos")').first()).toHaveAttribute('href', 'painel-gestor.html?visao=imac')
 })

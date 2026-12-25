@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 54 · **já no design system (body.mesa):** 54 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1376 · **emojis:** 288 · **style inline:** 2604 · **JS inline:** 37714 linhas
+**Telas de mesa:** 51 · **já no design system (body.mesa):** 51 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1373 · **emojis:** 286 · **style inline:** 2572 · **JS inline:** 36882 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -25,17 +25,14 @@
 | B | `alertas-ambientais` | sim | 0 | 18 | 0 | 8 | 750 |  |
 | B | `brigadas` | sim | 0 | 2 | 0 | 55 | 646 |  |
 | B | `dashboard` | sim | 0 | 1 | 0 | 2 | 135 |  |
-| B | `dashboard-executivo` | sim | 0 | 22 | 0 | 25 | 365 |  |
-| B | `documentos` | sim | 0 | 1 | 0 | 0 | 256 |  |
+| B | `dashboard-executivo` | sim | 0 | 22 | 0 | 25 | 387 |  |
 | B | `equipe` | sim | 0 | 1 | 0 | 0 | 118 |  |
 | B | `estrutura-organizacional` | sim | 0 | 1 | 0 | 82 | 864 |  |
-| B | `monitoramento` | sim | 0 | 1 | 0 | 0 | 104 |  |
-| B | `netflora` | sim | 0 | 1 | 2 | 0 | 375 |  |
 | B | `ocorrencias` | sim | 0 | 1 | 0 | 0 | 147 |  |
 | B | `painel-fogo-desmatamento` | sim | 0 | 2 | 0 | 3 | 515 |  |
 | B | `painel-gestor` | sim | 0 | 1 | 0 | 50 | 564 |  |
 | B | `pesquisas` | sim | 0 | 2 | 0 | 74 | 1602 |  |
-| B | `relatorios` | sim | 0 | 1 | 0 | 69 | 852 |  |
+| B | `relatorios` | sim | 0 | 1 | 0 | 37 | 733 |  |
 | B | `unidades` | sim | 0 | 1 | 0 | 1 | 425 |  |
 | C | `admin-biomonitor` | sim | 0 | 25 | 1 | 148 | 1253 |  |
 | C | `admin-brigadas` | sim | 0 | 2 | 1 | 102 | 1041 |  |

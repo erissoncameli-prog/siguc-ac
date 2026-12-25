@@ -30,7 +30,7 @@ const ONDAS = {
       'agua-conferencia', 'agua-laudos', 'agua-pontos', 'agua-relatorios', 'agua-mapa', 'rh-bacias', 'rh-estacoes',
       'rh-boletim', 'ar-qualidade'],
   B: ['dashboard', 'dashboard-executivo', 'painel-gestor', 'painel-fogo-desmatamento', 'alertas-ambientais',
-      'relatorios', 'unidades', 'documentos', 'pesquisas', 'netflora', 'estrutura-organizacional', 'monitoramento',
+      'relatorios', 'unidades', 'pesquisas', 'estrutura-organizacional',
       'ocorrencias', 'equipe', 'brigadas'],
   C: ['frota-abastecimentos', 'frota-administrar', 'frota-contratos', 'frota-dashboard', 'frota-desempenho',
       'frota-inspecoes', 'frota-manutencao', 'frota-solicitar', 'frota-tarefas', 'frota-veiculos', 'frota-viagens',

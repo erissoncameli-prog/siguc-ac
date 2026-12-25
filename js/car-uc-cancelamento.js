@@ -6,7 +6,7 @@
 //   carucSolCarregarUC(ucId)      → pedidos da UC (marca nas linhas)
 //   carucDossieBotaoHTML(i)       → botão/selo na linha do imóvel
 //   carucDossieAbrir(cod)         → janela de emissão
-//   carsolRenderAba(el)           → aba "Solicitações ao IMAC"
+//   carsolRenderAba(el)           → aba "Modelos de fundamentação"
 //
 // Regras que mandam aqui (decisões do usuário, 25/11/2026):
 //   • destinatário IMAC; quem assina é o(a) gestor(a) da UC;
@@ -38,11 +38,6 @@ const CARSOL_STATUS = {
   arquivado: { rotulo: 'Arquivado', badge: 'badge-cinza' },
 }
 const CARSOL_ABERTOS = ['emitido', 'enviado_imac', 'declarante_notificado']
-const CARSOL_PROXIMOS = {
-  emitido: ['enviado_imac', 'arquivado'],
-  enviado_imac: ['declarante_notificado', 'deferido', 'indeferido', 'retificado', 'arquivado'],
-  declarante_notificado: ['deferido', 'indeferido', 'retificado', 'arquivado'],
-}
 
 const CARUC_CATEGORIA_NOME = {
   ESEC: 'Estação Ecológica', REBIO: 'Reserva Biológica', PARNA: 'Parque Nacional', PARES: 'Parque Estadual',
@@ -249,7 +244,7 @@ async function carucDossieAbrir(cod) {
   const u = appState?.usuario || {}
   const corpo = `
     <div class="caruc-enq ${esc(rel.enquadramento.nivel)}" style="margin-bottom:10px"><strong>${esc(CARUC_PEDIDO[tipo.tipo].rotulo)}.</strong> ${esc(tipo.motivo)}</div>
-    ${mod.situacao !== 'validado' ? `<div class="caruc-aviso" style="margin-bottom:10px">Fundamentação em <strong>minuta</strong> (modelo v${mod.versao}), ainda não validada pelo Jurídico da SEMA — o PDF sai marcado como minuta. A validação é feita na aba "Solicitações ao IMAC".</div>` : ''}
+    ${mod.situacao !== 'validado' ? `<div class="caruc-aviso" style="margin-bottom:10px">Fundamentação em <strong>minuta</strong> (modelo v${mod.versao}), ainda não validada pelo Jurídico da SEMA — o PDF sai marcado como minuta. A validação é feita na aba "Modelos de fundamentação".</div>` : ''}
     <div class="table-wrap"><table class="caruc-mini"><tbody>
       <tr><td>Nº do CAR</td><td><strong>${esc(sn.cod_imovel)}</strong></td></tr>
       <tr><td>Tipo · situação no SICAR</td><td>${esc(carucTipoImovel(sn.tipo_imovel))} · ${esc([sn.status_sicar, sn.condicao_sicar].filter(Boolean).join(' — ') || '—')}</td></tr>
@@ -519,168 +514,22 @@ async function carucDossieMontarPdf(sol, { cab, logos, mapas }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// Aba "Solicitações ao IMAC" — acompanhamento + modelos jurídicos
+// Aba "Modelos de fundamentação". O acompanhamento dos pedidos é no
+// Painel do Gestor › Demandas ao IMAC (migration 388).
 // ══════════════════════════════════════════════════════════════════════
-let _carsolLista = []
-let _carsolFiltro = { uc: '', status: 'abertos' }
-
 async function carsolRenderAba(el) {
   el.innerHTML = `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-header"><div><div class="card-title">Pedidos ao IMAC — CAR em UC</div>
-        <div class="card-subtitle">Cancelamento ou retificação de inscrições que incidem em unidade de conservação. O pedido nasce na aba "CAR na UC", pelo botão de cada imóvel. O envio, a resposta e o prazo são acompanhados no <a href="painel-gestor.html?visao=imac">Painel do Gestor › Demandas ao IMAC</a>.</div></div>
-        <button type="button" class="btn btn-sm btn-secondary" id="carsol-conferir">Conferir situação no SICAR</button></div>
-      <div class="card-body">
-        <div class="filter-bar" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-          <select class="form-control" id="carsol-f-uc" style="max-width:320px" aria-label="Filtrar por UC"><option value="">Todas as UCs</option></select>
-          <select class="form-control" id="carsol-f-status" style="max-width:240px" aria-label="Filtrar por situação">
-            <option value="abertos">Em andamento</option><option value="">Todos</option>
-            ${Object.entries(CARSOL_STATUS).map(([k, v]) => `<option value="${k}">${esc(v.rotulo)}</option>`).join('')}
-          </select>
-        </div>
-        <div id="carsol-lista">${skeletonTabelaHTML(7, 4)}</div>
-      </div>
-    </div>
     <div class="card" style="margin-bottom:20px">
       <div class="card-header"><div><div class="card-title">Modelos de fundamentação jurídica</div>
-        <div class="card-subtitle">Editar cria uma versão nova. A validação pelo Jurídico exige resolver todas as marcas [CONFERIR …].</div></div></div>
+        <div class="card-subtitle">Textos usados no pedido ao IMAC. Editar cria uma versão nova. A validação pelo Jurídico exige resolver todas as marcas [CONFERIR …].</div></div>
+        <a class="btn btn-sm btn-secondary" href="painel-gestor.html?visao=imac">Acompanhar os pedidos</a></div>
       <div class="card-body" id="carsol-modelos">${skeletonBlocoHTML(3)}</div>
     </div>`
-  el.querySelector('#carsol-f-uc').addEventListener('change', ev => { _carsolFiltro.uc = ev.target.value; _carsolDesenharLista() })
-  el.querySelector('#carsol-f-status').addEventListener('change', ev => { _carsolFiltro.status = ev.target.value; _carsolDesenharLista() })
-  el.querySelector('#carsol-conferir').addEventListener('click', ev => carsolConferirSicar(ev.currentTarget))
-  el.querySelector('#carsol-lista').addEventListener('click', ev => {
-    const b = ev.target.closest('[data-acao]')
-    if (!b) return
-    const s = _carsolLista.find(x => x.id === b.dataset.id)
-    if (!s) return
-    if (b.dataset.acao === 'pdf') carsolBaixarPdf(s, b)
-    else if (b.dataset.acao === 'status') carsolAbrirStatus(s)
-    else if (b.dataset.acao === 'hist') carsolAbrirHistorico(s)
-  })
   el.querySelector('#carsol-modelos').addEventListener('click', ev => {
     const b = ev.target.closest('[data-modelo]')
     if (b) carsolAbrirModelo(b.dataset.modelo, b.dataset.acao)
   })
-  await Promise.all([carsolCarregar(), carsolDesenharModelos()])
-}
-
-async function carsolCarregar() {
-  const { data, error } = await db.from('vw_car_solicitacoes_imac')
-    .select('id,protocolo,uc_id,uc_nome,uc_sigla,cod_imovel,tipo_pedido,status,modelo_versao,modelo_situacao,snapshot->area_uc_ha,snapshot->pct_uc,assinante_nome,pdf_path,pdf_sha256,numero_oficio,numero_processo,situacao_sicar_emissao,situacao_sicar_atual,sicar_conferido_em,emitido_por_nome,emitido_em,ultimo_evento_em')
-    .order('emitido_em', { ascending: false }).limit(1000)
-  const box = document.getElementById('carsol-lista')
-  if (error) { box.innerHTML = `<div class="caruc-aviso">Não foi possível carregar os pedidos: ${esc(error.message)}</div>`; return }
-  _carsolLista = data || []
-  const sel = document.getElementById('carsol-f-uc')
-  const ucs = [...new Map(_carsolLista.map(s => [s.uc_id, s.uc_nome])).entries()].sort((a, b) => a[1].localeCompare(b[1]))
-  sel.innerHTML = '<option value="">Todas as UCs</option>' + ucs.map(([id, n]) => `<option value="${esc(id)}"${_carsolFiltro.uc === id ? ' selected' : ''}>${esc(n)}</option>`).join('')
-  _carsolDesenharLista()
-}
-
-function _carsolDesenharLista() {
-  const box = document.getElementById('carsol-lista')
-  if (!box) return
-  const f = _carsolFiltro
-  const lista = _carsolLista.filter(s => (!f.uc || s.uc_id === f.uc)
-    && (!f.status || (f.status === 'abertos' ? CARSOL_ABERTOS.includes(s.status) : s.status === f.status)))
-  if (!lista.length) {
-    box.innerHTML = `<p class="caruc-nota" style="padding:12px 0">${_carsolLista.length ? 'Nenhum pedido com esses filtros.' : 'Nenhum pedido emitido ainda. Gere o relatório "CAR na UC" e use o botão "Pedido ao IMAC" na linha do imóvel.'}</p>`
-    return
-  }
-  box.innerHTML = `<div class="table-wrap"><table class="table">
-    <thead><tr><th>Protocolo</th><th>UC · CAR</th><th>Pedido</th><th class="num">Na UC</th><th>Situação do pedido</th><th>SICAR (emissão → agora)</th><th>Emitido</th><th>Ações</th></tr></thead>
-    <tbody>${lista.map(s => {
-      const st = CARSOL_STATUS[s.status] || { rotulo: s.status, badge: 'badge-cinza' }
-      const mudouSicar = s.situacao_sicar_atual && s.situacao_sicar_atual !== s.situacao_sicar_emissao
-      return `<tr>
-        <td style="white-space:nowrap"><strong>${esc(s.protocolo)}</strong>${s.modelo_situacao !== 'validado' ? '<br><span class="badge badge-erro" title="Fundamentação não validada pelo Jurídico na emissão">minuta</span>' : ''}</td>
-        <td>${esc(s.uc_nome)}<br><span class="caruc-cod">${esc(s.cod_imovel)}</span></td>
-        <td>${esc(CARUC_PEDIDO[s.tipo_pedido]?.rotulo || s.tipo_pedido)}</td>
-        <td class="num">${_cdN(s.area_uc_ha)} ha<br><span class="caruc-nota">${_cdN(s.pct_uc, 1)}%</span></td>
-        <td><span class="badge ${st.badge}">${esc(st.rotulo)}</span>${s.numero_oficio ? `<br><span class="caruc-nota">Ofício: ${esc(s.numero_oficio)}</span>` : ''}${s.numero_processo ? `<br><span class="caruc-nota">Processo: ${esc(s.numero_processo)}</span>` : ''}</td>
-        <td>${esc(s.situacao_sicar_emissao || '—')} → <strong${mudouSicar ? ' style="color:#BE123C"' : ''}>${esc(s.situacao_sicar_atual || '—')}</strong>${s.sicar_conferido_em ? `<br><span class="caruc-nota">conferido em ${formatData(s.sicar_conferido_em)}</span>` : ''}</td>
-        <td>${formatData(s.emitido_em)}<br><span class="caruc-nota">${esc(s.emitido_por_nome || '')}</span></td>
-        <td style="white-space:nowrap">
-          ${s.pdf_path ? `<button type="button" class="btn btn-xs btn-secondary" data-acao="pdf" data-id="${s.id}">PDF</button>` : '<span class="caruc-nota" title="O PDF não chegou a ser guardado. Arquive este pedido e emita outro.">sem PDF</span>'}
-          <button type="button" class="btn btn-xs btn-secondary" data-acao="hist" data-id="${s.id}">Histórico</button>
-          <a class="btn btn-xs btn-primary" href="painel-gestor.html?visao=imac">Acompanhar</a>
-        </td></tr>`
-    }).join('')}</tbody></table></div>
-    <p class="caruc-nota">Situação no SICAR: o botão "Conferir situação no SICAR" consulta o SICAR ao vivo para os pedidos em andamento. Cada pedido virou uma demanda no Painel do Gestor, onde o envio, a resposta e o cancelamento visto no SICAR são registrados.</p>`
-}
-
-async function carsolBaixarPdf(s, btn) {
-  const restaurar = btnEspera(btn)
-  try {
-    const { data, error } = await db.storage.from('car-dossies').createSignedUrl(s.pdf_path, 300)
-    if (error) throw error
-    window.open(data.signedUrl, '_blank', 'noopener')
-  } catch (e) { toast('Não foi possível abrir o PDF: ' + _cdMsgErro(e), 'error') } finally { restaurar() }
-}
-
-const CARSOL_DOC_ROTULO = {
-  enviado_imac: 'Nº do ofício ou processo do envio (obrigatório)',
-  declarante_notificado: 'Nº da notificação / processo no IMAC',
-  deferido: 'Nº do ato / processo da decisão', indeferido: 'Nº do ato / processo da decisão', retificado: 'Referência da retificação (opcional)', arquivado: 'Referência (opcional)',
-}
-
-function carsolAbrirStatus(s) {
-  const prox = CARSOL_PROXIMOS[s.status] || []
-  const corpo = `<p style="margin-top:0">Pedido <strong>${esc(s.protocolo)}</strong> · CAR ${esc(s.cod_imovel)} · hoje: ${esc(CARSOL_STATUS[s.status]?.rotulo || s.status)}</p>
-    <label class="caruc-rot" for="carsol-novo">Nova situação</label>
-    <select class="form-control" id="carsol-novo">${prox.map(k => `<option value="${k}">${esc(CARSOL_STATUS[k].rotulo)}</option>`).join('')}</select>
-    <label class="caruc-rot" for="carsol-doc" id="carsol-doc-rot" style="margin-top:10px">${esc(CARSOL_DOC_ROTULO[prox[0]] || 'Referência')}</label>
-    <input class="form-control" id="carsol-doc" maxlength="120">
-    <label class="caruc-rot" for="carsol-obs" style="margin-top:10px">Observação <span class="caruc-nota">(obrigatória para deferido, indeferido, retificado e arquivado)</span></label>
-    <textarea class="form-control" id="carsol-obs" rows="4" maxlength="2000"></textarea>`
-  const m = _cdModal('carsol-modal-status', 'Atualizar pedido', corpo,
-    `<button type="button" class="btn btn-secondary" data-fechar>Cancelar</button><button type="button" class="btn btn-primary" id="carsol-salvar">Salvar</button>`, 560)
-  m.el.querySelector('#carsol-novo').addEventListener('change', ev => { m.el.querySelector('#carsol-doc-rot').textContent = CARSOL_DOC_ROTULO[ev.target.value] || 'Referência' })
-  m.el.querySelector('#carsol-salvar').addEventListener('click', async ev => {
-    const restaurar = btnEspera(ev.currentTarget)
-    try {
-      const { error } = await db.rpc('car_solicitacao_mudar_status', {
-        p_id: s.id, p_status: m.el.querySelector('#carsol-novo').value,
-        p_observacao: m.el.querySelector('#carsol-obs').value, p_documento_ref: m.el.querySelector('#carsol-doc').value,
-      })
-      if (error) throw error
-      toast('Pedido atualizado.', 'success')
-      m.fechar()
-      await carsolCarregar()
-    } catch (e) { toast(_cdMsgErro(e), 'error') } finally { restaurar() }
-  })
-}
-
-async function carsolAbrirHistorico(s) {
-  const m = _cdModal('carsol-modal-hist', 'Histórico — ' + esc(s.protocolo), skeletonBlocoHTML(3), '<button type="button" class="btn btn-secondary" data-fechar>Fechar</button>', 640)
-  const { data, error } = await db.from('vw_car_solicitacoes_imac_historico').select('status_de,status_para,observacao,documento_ref,por_nome,em')
-    .eq('solicitacao_id', s.id).order('em')
-  m.el.querySelector('.modal-body').innerHTML = error ? `<div class="caruc-aviso">${esc(error.message)}</div>`
-    : `<ol style="padding-left:18px;margin:0">${(data || []).map(h => `<li style="margin-bottom:10px"><strong>${esc(CARSOL_STATUS[h.status_para]?.rotulo || h.status_para)}</strong> · ${esc(new Date(h.em).toLocaleString('pt-BR'))} · ${esc(h.por_nome || '—')}
-        ${h.documento_ref ? `<br><span class="caruc-nota">Referência: ${esc(h.documento_ref)}</span>` : ''}${h.observacao ? `<br>${esc(h.observacao)}` : ''}</li>`).join('')}</ol>
-       ${s.pdf_sha256 ? `<p class="caruc-nota">SHA-256 do PDF guardado: <code style="word-break:break-all">${esc(s.pdf_sha256)}</code></p>` : ''}`
-}
-
-// Consulta o SICAR (WFS, via /api/car-proxy) para os pedidos em andamento.
-async function carsolConferirSicar(btn) {
-  const abertos = _carsolLista.filter(s => CARSOL_ABERTOS.includes(s.status))
-  if (!abertos.length) { toast('Nenhum pedido em andamento para conferir.', 'info'); return }
-  const restaurar = btnEspera(btn)
-  try {
-    const geo = await carucBuscarGeomsPorCodigos([...new Set(abertos.map(s => s.cod_imovel))])
-    let mudou = 0, falhou = 0
-    for (const s of abertos) {
-      const w = geo.get(s.cod_imovel)
-      const sit = w ? carucSituacaoAtual(null, w.properties) : null
-      const txt = !w ? 'Não encontrado no SICAR' : (sit.status || sit.situacao || 'Não informado')
-      const { error } = await db.rpc('car_solicitacao_conferir_sicar', { p_id: s.id, p_situacao: txt })
-      if (error) falhou++
-      else if (txt !== s.situacao_sicar_atual) mudou++
-    }
-    toast(`${abertos.length} pedido(s) conferido(s) no SICAR · ${mudou} com situação nova${falhou ? ` · ${falhou} falha(s)` : ''}.`, falhou ? 'warning' : 'success')
-    await carsolCarregar()
-  } catch (e) { toast('SICAR indisponível: ' + _cdMsgErro(e), 'error') } finally { restaurar() }
+  await carsolDesenharModelos()
 }
 
 async function carsolDesenharModelos() {
@@ -741,5 +590,5 @@ function carsolAbrirModelo(chave, acao) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { carucDossieTipo, carucDossieSnapshot, carucDossieVariaveis, carucPreencherModelo, CARUC_PEDIDO, CARSOL_PROXIMOS }
+  module.exports = { carucDossieTipo, carucDossieSnapshot, carucDossieVariaveis, carucPreencherModelo, CARUC_PEDIDO }
 }

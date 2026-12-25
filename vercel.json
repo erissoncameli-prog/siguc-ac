@@ -3,6 +3,11 @@
     "SUPABASE_URL": "https://atqtybcsvepdabsvgaly.supabase.co",
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0cXR5YmNzdmVwZGFic3ZnYWx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MjMzNzgsImV4cCI6MjA5NTk5OTM3OH0.hWx1AB2rK7xdco1Dgagm0XUOBPQbxZVE614SW4SKoLk"
   },
+  "redirects": [
+    { "source": "/pages/monitoramento.html", "destination": "/pages/painel-ucs.html", "permanent": false },
+    { "source": "/pages/netflora.html", "destination": "/pages/mapa.html", "permanent": false },
+    { "source": "/pages/documentos.html", "destination": "/pages/unidades.html#documentos", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/api/health/live", "destination": "/api/health" },
     { "source": "/api/metrics", "destination": "/api/health" },

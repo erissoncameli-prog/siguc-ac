@@ -1,5 +1,5 @@
 // ── Painel das UCs estaduais · comparação entre UCs ────────────────
-// Página: pages/painel-ucs.html (Gestão › Painel das UCs).
+// Página: pages/painel-ucs.html (DEUC › Painel das UCs).
 // Dados: RPC painel_ucs_dados() (migration 380) — área, PRODES por ano,
 // focos por temporada, anos publicados e o CAR da foto diária.
 //

@@ -1,4 +1,4 @@
-// ── SIGUC-AC · Relatório "CAR na UC" (Gestão › Relatórios) ────────────
+// ── SIGUC-AC · Relatório "CAR na UC" (DEUC › CAR nas UCs) ────────────
 // Quais imóveis do CAR estão registrados numa UC, com número, situação,
 // titular (CPF/CNPJ mascarado), área sobreposta, zonas de manejo
 // atingidas e, opcionalmente, focos, DETER e PRODES na parte do imóvel

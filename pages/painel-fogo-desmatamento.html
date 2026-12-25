@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#F3F5F3">
-<title>SIGUC-AC · Painel de Fogo e Desmatamento</title>
+<title>SIGUC-AC · Fogo e Desmatamento no Acre</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/painel-fogo-desmatamento.css">
@@ -29,7 +29,7 @@ const _pfd = { dados: null, f: PFD_FILTRO_PADRAO() }
 async function init() {
   await carregarUsuario()
   document.getElementById('app').innerHTML =
-    gerarLayout('Painel de Fogo e Desmatamento', 'painel-fogo-desmatamento') +
+    gerarLayout('Fogo e Desmatamento no Acre', 'painel-fogo-desmatamento') +
     `<div class="fade-in pfd">
       <p class="pfd-intro">Histórico de focos de calor (satélites MODIS e VIIRS S-NPP, temporada de fogo)
       e de desmatamento (PRODES/INPE) no Acre, por município e por Unidade de Conservação.</p>

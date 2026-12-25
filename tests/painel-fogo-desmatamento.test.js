@@ -813,7 +813,7 @@ test('página: "Só queimadas" esconde o desmatamento e vice-versa', async ({ pa
 test('página: escolher uma UC recorta os números e muda a rosca para "nesta UC"', async ({ page }) => {
   await abrirPainel(page);
   await page.selectOption('#pfd-ini', '2023');
-  await page.getByRole('button', { name: 'Unidades de Conservação' }).click();
+  await page.getByRole('button', { name: 'Unidades de Conservação', exact: true }).click();
   await page.selectOption('#pfd-uc', 'A');
   await expect(page.locator('.pfd-secao-titulo').first()).toContainText('RESEX Chico Mendes');
   await expect(page.locator('.pfd-kpi').first()).toContainText('400');       // 300 + 100 focos na UC
@@ -833,7 +833,7 @@ test('página: período invertido é corrigido, nunca vira tela vazia', async ({
 
 test('página: filtro por esfera e "Todas as UCs" com a rosca por esfera', async ({ page }) => {
   await abrirPainel(page);
-  await page.getByRole('button', { name: 'Unidades de Conservação' }).click();
+  await page.getByRole('button', { name: 'Unidades de Conservação', exact: true }).click();
   // "Todas as UCs" é o primeiro passo do nível UC
   await expect(page.locator('.pfd-card h3', { hasText: 'Focos em UCs por esfera' })).toBeVisible();
   const opcoes = await page.locator('#pfd-esfera option').allInnerTexts();
@@ -867,7 +867,7 @@ test('página: saldo desmatado × floresta que resta segue o local e o "Até"', 
   await expect(resumo).toContainText('2.034.279 ha');
   await expect(resumo).toContainText('Até 2024');
   await expect(page.locator('.pfd-card h3', { hasText: 'Área desmatada × floresta que resta' }).locator('xpath=..').locator('svg text').first()).toContainText('%');
-  await page.getByRole('button', { name: 'Unidades de Conservação' }).click();
+  await page.getByRole('button', { name: 'Unidades de Conservação', exact: true }).click();
   await page.selectOption('#pfd-uc', 'A');
   await expect(resumo).toContainText('926.748 ha no total');   // a área da UC vira o total
   await expect(page.locator('.pfd-card h3', { hasText: 'Como chegou até aqui — RESEX Chico Mendes' })).toBeVisible();
@@ -883,7 +883,7 @@ test('página: filtro em etapas — cada nível revela só o próximo campo', as
   await page.getByRole('button', { name: 'Municípios' }).click();
   await expect(page.locator('#pfd-mun')).toBeVisible();
   await expect(page.locator('#pfd-uc')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Unidades de Conservação' }).click();
+  await page.getByRole('button', { name: 'Unidades de Conservação', exact: true }).click();
   await expect(page.locator('#pfd-mun')).toHaveCount(0);
   await expect(page.locator('#pfd-esfera')).toBeVisible();
   await expect(page.locator('#pfd-uc')).toBeVisible();
@@ -971,7 +971,7 @@ test('página: território mostra área total, desmatado, minimapa e o que a ár
   await expect(card.locator('.pfd-uso-legenda')).toContainText('Pastagem');
   await expect(card.locator('.pfd-uso-legenda')).toContainText('+10.000 ha desde 2022');
   // UC: área e desmatado sim; uso do solo declara que ainda não tem
-  await page.getByRole('button', { name: 'Unidades de Conservação' }).click();
+  await page.getByRole('button', { name: 'Unidades de Conservação', exact: true }).click();
   await page.selectOption('#pfd-uc', 'A');
   await expect(card.locator('.pfd-terr-resumo')).toContainText('926.748 ha');
   await expect(card.locator('.pfd-uso-legenda')).toContainText('31.000 ha');     // recorte da própria UC (terraclass_uc)

@@ -61,14 +61,33 @@ async function mudarNivel(nivel) {
 
 // ── Carga de dados ────────────────────────────────────────────
 
+const DX_DIAS = 30
+
+// Alertas dos últimos DX_DIAS pela data do EVENTO, em páginas: o banco
+// devolve no máximo 1.000 linhas por consulta e a seca passa disso.
+async function _dxAlertas() {
+  const desde = new Date(Date.now() - DX_DIAS * 86400000).toISOString().slice(0, 10)
+  const todos = []
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await db.from('alertas_ambientais')
+      .select('id,severidade,tipo,uc_id,data_referencia')
+      .eq('ativo', true).gte('data_referencia', desde)
+      .order('data_referencia', { ascending: false }).order('id')
+      .range(de, de + 999)
+    if (error) return { data: todos, error }
+    todos.push(...(data || []))
+    if (!data || data.length < 1000) return { data: todos, error: null }
+  }
+}
+
 async function carregarTodos() {
   const [ucs, ocorr, alertas, pesquisas, projetos, notifs] = await Promise.all([
     db.from('unidades_conservacao').select('id,nome,categoria,grupo,area_ha,status'),
     db.from('ocorrencias').select('id,severidade,status,uc_id,criado_em'),
-    db.from('alertas_ambientais').select('id,severidade,tipo,status,uc_id,detectado_em').order('detectado_em',{ascending:false}).limit(200),
+    _dxAlertas(),
     db.from('pesquisas').select('id,etapa,uc_id,inadimplente'),
     db.from('projetos_analise').select('id,status,uc_id'),
-    db.from('notificacoes').select('id,status,sla_prazo').neq('status','resolvida'),
+    db.from('notificacoes').select('id,status,sla_prazo').neq('status','resolvida').not('sla_prazo','is',null),
   ])
 
   _dados = {
@@ -79,6 +98,12 @@ async function carregarTodos() {
     projetos:  projetos.data || [],
     notifs:    notifs.data || [],
   }
+
+  // Consulta que falha NÃO pode virar zero calado (foi assim que os
+  // alertas ficaram em 0: a tela pedia colunas que não existem).
+  const falhas = Object.entries({ UCs: ucs, 'ocorrências': ocorr, alertas, pesquisas, projetos, prazos: notifs }).filter(([, r]) => r.error)
+  falhas.forEach(([nome, r]) => console.error('[dashboard-executivo]', nome, r.error))
+  if (falhas.length) toast('Não foi possível carregar: ' + falhas.map(([n]) => n).join(', ') + '. Os números delas aparecem zerados.', 'error')
 
   const agora = new Date().toLocaleString('pt-BR')
   document.getElementById('dx-atualizado').textContent = `Atualizado às ${agora}`
@@ -102,7 +127,7 @@ function renderUC() {
 
   const ucCards = ucs.map(uc => {
     const ocAbertos  = ocorr.filter(o => o.uc_id === uc.id && o.status === 'aberta').length
-    const alertAtivos = alertas.filter(a => a.uc_id === uc.id && a.status !== 'resolvido').length
+    const alertAtivos = alertas.filter(a => a.uc_id === uc.id).length
     const pesqAtivas = pesquisas.filter(p => p.uc_id === uc.id && !['encerrada','arquivada'].includes(p.etapa)).length
     const projAtivos = projetos.filter(p => p.uc_id === uc.id && p.status === 'em_analise').length
 
@@ -121,7 +146,7 @@ function renderUC() {
     </div>
     <div class="uc-ind ${alertAtivos > 0 ? (alertAtivos > 3 ? 'alert' : 'warn') : ''}">
       <div class="uc-ind-val">${alertAtivos}</div>
-      <div class="uc-ind-lbl">Alertas</div>
+      <div class="uc-ind-lbl">Alertas 30 d</div>
     </div>
     <div class="uc-ind">
       <div class="uc-ind-val">${pesqAtivas}</div>
@@ -155,7 +180,7 @@ function renderDiretoria() {
   const totalUCs    = ucs.length
   const ocAbertas   = ocorr.filter(o => o.status === 'aberta').length
   const ocCriticas  = ocorr.filter(o => o.status === 'aberta' && o.severidade === 'critica').length
-  const alertAtivos = alertas.filter(a => a.status !== 'resolvido').length
+  const alertAtivos = alertas.length
   const pesqAtivas  = pesquisas.filter(p => !['encerrada','arquivada'].includes(p.etapa)).length
   const inad        = pesquisas.filter(p => p.inadimplente).length
   const slaVencidos = notifs.filter(n => n.sla_prazo && new Date(n.sla_prazo) < agora).length
@@ -164,7 +189,7 @@ function renderDiretoria() {
   // Top UCs por alertas
   const ucAlertas = ucs.map(uc => ({
     nome: uc.nome,
-    n: alertas.filter(a => a.uc_id === uc.id && a.status !== 'resolvido').length
+    n: alertas.filter(a => a.uc_id === uc.id).length
   })).sort((a,b) => b.n - a.n).slice(0, 6)
   const maxA = ucAlertas[0]?.n || 1
 
@@ -197,7 +222,7 @@ function renderDiretoria() {
   <div class="kpi-card">
     <div class="kpi-icon">${bico('flame')}</div>
     <div class="kpi-val" style="color:${alertAtivos>10?'var(--erro)':alertAtivos>5?'var(--aviso)':'var(--cinza-900)'}">${alertAtivos}</div>
-    <div class="kpi-lbl">Alertas Ativos</div>
+    <div class="kpi-lbl">Alertas (30 dias)</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-icon">${bico('search')}</div>
@@ -221,7 +246,7 @@ function renderDiretoria() {
   <!-- Top UCs por alertas -->
   <div class="card-box">
     <div class="sec-header">
-      <span class="sec-title">UCs com mais alertas ativos</span>
+      <span class="sec-title">UCs com mais alertas (30 dias)</span>
     </div>
     <div class="bar-row">
       ${ucAlertas.map(u => `
@@ -230,7 +255,7 @@ function renderDiretoria() {
         <div class="bar-track"><div class="bar-fill" style="width:${Math.round(u.n/maxA*100)}%;background:${u.n>5?'var(--erro)':u.n>2?'var(--aviso)':'var(--verde-claro)'}"></div></div>
         <div class="bar-val">${u.n}</div>
       </div>`).join('')}
-      ${!ucAlertas.length ? '<p style="font-size:12px;color:var(--cinza-400)">Nenhum alerta ativo</p>' : ''}
+      ${!ucAlertas.length ? '<p style="font-size:12px;color:var(--cinza-400)">Nenhum alerta no período</p>' : ''}
     </div>
   </div>
 
@@ -267,7 +292,7 @@ function renderDiretoria() {
           <div class="alerta-sev" style="background:${cor}"></div>
           <div style="flex:1">
             <div style="font-size:12px;font-weight:600">${a.tipo ? a.tipo.replace('_',' ') : '—'}</div>
-            <div style="font-size:10px;color:var(--cinza-400)">${esc(uc?.nome||'—')} · ${formatData(a.detectado_em)}</div>
+            <div style="font-size:10px;color:var(--cinza-400)">${esc(uc?.nome||'Fora de UC')} · ${formatData(a.data_referencia)}</div>
           </div>
           <span class="badge" style="background:var(--aviso-bg);color:var(--aviso);font-size:9px">${a.severidade}</span>
         </div>`
@@ -373,7 +398,7 @@ function renderSecretaria() {
 
   <!-- Alertas por tipo -->
   <div class="card-box">
-    <div class="sec-header"><span class="sec-title">Alertas por tipo</span></div>
+    <div class="sec-header"><span class="sec-title">Alertas por tipo (30 dias)</span></div>
     ${donutLegendaHTML([
       { label:'Queimada',     n:alertas.filter(a=>a.tipo==='queimada').length,     cor:'#DC2626' },
       { label:'Desmatamento', n:alertas.filter(a=>a.tipo==='desmatamento').length, cor:'#166534' },
@@ -393,12 +418,12 @@ function renderSecretaria() {
     <thead>
       <tr>
         <th>UC</th><th>Categoria</th><th>Área (ha)</th><th>Status</th>
-        <th>Alertas</th><th>Ocorr.</th><th>Pesquisas</th><th>Projetos</th>
+        <th>Alertas (30 dias)</th><th>Ocorr.</th><th>Pesquisas</th><th>Projetos</th>
       </tr>
     </thead>
     <tbody>
       ${ucs.map(uc => {
-        const al = alertas.filter(a=>a.uc_id===uc.id&&a.status!=='resolvido').length
+        const al = alertas.filter(a=>a.uc_id===uc.id).length
         const oc = ocorr.filter(o=>o.uc_id===uc.id&&o.status==='aberta').length
         const pe = pesquisas.filter(p=>p.uc_id===uc.id&&!['encerrada','arquivada'].includes(p.etapa)).length
         const pr = projetos.filter(p=>p.uc_id===uc.id&&p.status==='em_analise').length
