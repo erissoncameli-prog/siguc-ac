@@ -212,6 +212,8 @@ body{font-family:var(--ff-ui);background:var(--bg);color:var(--texto);min-height
 .lgpd-gate-btn:disabled{opacity:.48;cursor:not-allowed}
 .lgpd-gate-erro{font-size:11.5px;color:#B91C1C;margin-top:8px;text-align:center}
 </style>
+<link rel="stylesheet" href="../css/guia-app.css">
+<style>body { --guia-cor: #2D6A4F; --guia-fab-bottom: 20px; }</style>
 </head>
 <body>
 
@@ -334,6 +336,8 @@ body{font-family:var(--ff-ui);background:var(--bg);color:var(--texto);min-height
      perfil-pesquisador.html: evita reescrever o parser de markdown
      pela quarta vez no projeto. -->
 <script src="../js/lgpd.js"></script>
+<script src="../js/guia-app.js"></script>
+<script src="../js/portal-guias.js"></script>
 <script>
 const { createClient } = supabase
 let db
@@ -706,6 +710,7 @@ async function carregarPortal() {
   }
 
   document.getElementById('loading').style.display = 'none'
+  portalGuiasIniciar()
 }
 
 // ── Gate de ciência — Aviso de Privacidade do portal (LGPD) ─────

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/css/projeto-campo.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/guia-app.css">
 </head>
 <body class="socio-app pcampo">
 
@@ -111,7 +112,10 @@
   <div class="card">
     <h2>Este aparelho</h2>
     <p class="card-sub">A posição só é lida com o app aberto na tela de um projeto, e só vai para o servidor junto de uma anotação quando você deixa marcado. Nada é rastreado.</p>
-    <button type="button" class="btn" id="btn-trocar-pin" data-icon="key">Trocar PIN</button>
+    <div class="btn-linha">
+      <button type="button" class="btn" id="btn-ajuda" data-icon="help">Ajuda</button>
+      <button type="button" class="btn" id="btn-trocar-pin" data-icon="key">Trocar PIN</button>
+    </div>
   </div>
   <div class="card">
     <h2>Conta</h2>
@@ -155,6 +159,8 @@ const _pcReady = _dbReady.then(function () {
 </script>
 <script src="/js/pin-baralho.js"></script>
 <script src="/js/luz-nav.js"></script>
+<script src="/js/guia-app.js"></script>
+<script src="/js/projeto-campo-guias.js"></script>
 <script src="/js/projeto-campo-offline.js"></script>
 <script src="/js/projeto-campo-sync.js"></script>
 <script src="/js/projeto-campo.js"></script>

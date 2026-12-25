@@ -1,6 +1,6 @@
 # Ajuda guiada em todas as telas — plano
 
-Status: **solução B aprovada; fase 0 publicada e aprovada pelo dono; fase 1 publicada; fase 2 publicada; fase 3 publicada; fase 4 publicada (25/12/2026)**. Pedido do dono: guia de ajuda e orientação
+Status: **solução B aprovada; fase 0 publicada e aprovada pelo dono; fase 1 publicada; fase 2 publicada; fase 3 publicada; fase 4 publicada; fase 5 pronta, aguarda o ok para publicar (25/12/2026)**. Pedido do dono: guia de ajuda e orientação
 guiada em todas as telas, bem claro e intuitivo.
 
 ## 1. O que existe hoje (medido em 25/12/2026)
@@ -92,7 +92,7 @@ Cada fase vai à produção sozinha e já serve a quem usa aquele setor.
 | 2 | Frota: Minhas Tarefas, Solicitar Viagem, Agenda, Painel, Administrar e as 6 abas dela. **Pronta** | 11 |
 | 3 | Brigadas (3; `brigadas.html` ficou fora, nenhuma tela leva até ela) e Biomonitor (7). **Pronta** | 10 |
 | 4 | Água convertida para a gaveta (5), Bacias, Plataformas, Boletim e Ar (4), Socioeconômico, Fundo Amazônia, Sistema (6). **Pronta** | 17 |
-| 5 | Apps de campo sem guia (Brigadas, Frota, Socioeconômico, Projeto em campo) e Portal do Pesquisador | 4 apps + portal |
+| 5 | Apps de campo sem guia (Brigadas, Frota, Socioeconômico, Projeto em campo) e Portal do Pesquisador. **Pronta** | 4 apps + portal |
 
 Total 48 telas de mesa. Nas fases 0 a 4 toda tela sai com resumo, partes e palavras; e com 1 a 3 guias de tarefa (o Mapa das UCs, mais).
 

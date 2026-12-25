@@ -261,3 +261,7 @@ textarea.sq-txt { min-height: 96px; resize: vertical; }
 .btn-prim.carregando::after, .btn-lock.carregando::after { border-color: rgba(255,255,255,.35); border-top-color: #fff; }
 @keyframes socio-giro { to { transform: rotate(360deg); } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+/* Botão flutuante e painel dos guias (js/guia-app.js) */
+body.socio-app { --guia-cor: #2D6A4F; --guia-fab-bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom, 0px)); }
+.socio-app .guia-fab { z-index: 15; } .socio-app .guia-fab-balao { z-index: 14; }   /* abaixo da barra (20) e dos diálogos (50) */
+body.socio-app.com-nav { padding-bottom: calc(var(--nav-h) + 92px + env(safe-area-inset-bottom, 0px)); }   /* o botão não cobre o fim da página */

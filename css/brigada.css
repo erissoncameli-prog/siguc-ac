@@ -1585,3 +1585,6 @@ body { margin: 0; }
   -webkit-tap-highlight-color: transparent;
 }
 .medir-confirmar:disabled { opacity: .45; cursor: not-allowed; }
+/* Botão flutuante e painel dos guias (js/guia-app.js) */
+body { --guia-cor: #2D6A4F; --guia-fab-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px)); }
+.tela:not(.lock-screen) { padding-bottom: calc(var(--nav-h) + 92px + env(safe-area-inset-bottom, 0px)); }   /* o botão não cobre o Salvar */

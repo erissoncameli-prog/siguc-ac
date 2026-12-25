@@ -5,6 +5,9 @@
 
 ## Estado atual — 25/12/2026
 
+- **Ajuda guiada, fase 5 — apps de campo e Portal do Pesquisador, a última (25/12, só no branch `claude/busy-bohr-68qld1`, aguarda o ok do
+  dono para a `main`; ao publicar, saem APKs novos de Brigadas e Frota)**: Brigadas, Frota, Socioeconômico, Projetos em campo e Portal, 23 guias. Falta: quem usa em campo
+  conferir os textos. Testes locais nesta sessão: sempre com `--config scripts/visual/pw.config.js` (sem ela o navegador nem abre e tudo "falha igual").
 - **Ajuda guiada, fase 4 — a última das telas de mesa (25/12, na `main`)**:
   Água, Bacias, Plataformas, Boletim, Ar, Socioeconômico, Fundo Amazônia e Sistema: 17 telas, 29 guias. Saíram a ajuda antiga da Água
   (`js/agua-guias-mesa.js`) e o botão "?" da Estrutura Organizacional, com o conteúdo levado para a gaveta. Falta: cada setor conferir os

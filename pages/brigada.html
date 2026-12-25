@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/avatar-foto.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/guia-app.css">
 </head>
 <body class="brigada-app">
 
@@ -812,6 +813,7 @@
     </div>
 
     <button class="btn-config-item" id="btn-trocar-brigada" data-icon="truck" hidden>Trocar de brigada</button>
+    <button class="btn-config-item" id="btn-ajuda" data-icon="help">Ajuda</button>
     <button class="btn-config-item" id="btn-alterar-pin" data-icon="key">Alterar PIN de campo</button>
     <button class="btn-config-item" id="btn-buscar-especies" data-icon="leaf">Atualizar catálogo de espécies</button>
     <button class="btn-config-item" id="btn-qr-instalar" data-icon="qr">Instalar em outro aparelho (QR)</button>
@@ -997,6 +999,8 @@ const _brigReady = _dbReady.then(function () {
 </script>
 <script src="/js/pin-baralho.js"></script>
 <script src="/js/luz-nav.js"></script>
+<script src="/js/guia-app.js"></script>
+<script src="/js/brigada-guias.js"></script>
 <script src="/js/brigada-offline.js"></script>
 <script src="/js/brigada-sync.js"></script>
 <script src="/js/foto-otimizar.js"></script>
@@ -1057,6 +1061,7 @@ function mostrarTela(id, empurrar = true) {
 
   const temNav = !['tela-bloqueio', 'tela-config-pin', 'tela-login', 'tela-trocar-senha', 'tela-escolher-brigada'].includes(id)
   document.getElementById('pill-nav').hidden = !temNav
+  if (typeof guiaBotaoFlutuanteVisivel === 'function') guiaBotaoFlutuanteVisivel(temNav)
 
   if (empurrar && App.telasHistorico.at(-1) !== id) {
     App.telasHistorico.push(id)
@@ -1854,6 +1859,14 @@ function popularSelectAtividade(natureza) {
   })
 }
 
+// Guias (js/guia-app.js + js/brigada-guias.js). Nunca bloqueiam: sem os arquivos, o app segue igual.
+function iniciarGuias() {
+  if (typeof guiaDefinir !== 'function' || typeof BRIGADA_GUIAS === 'undefined') { document.getElementById('btn-ajuda').hidden = true; return }
+  guiaDefinir(BRIGADA_GUIAS)
+  guiaConvite({ container: '#tela-home', guia: 'primeiros-passos', texto: 'Um guia curto mostra como o app funciona.' })
+  guiaBotaoFlutuante()
+}
+
 async function entrarHome() {
   document.getElementById('home-saudacao').textContent = saudacao()
   document.getElementById('home-nome').textContent =
@@ -1865,6 +1878,7 @@ async function entrarHome() {
   popularSelectEquipe()
 
   mostrarTela('tela-home')
+  iniciarGuias()
   mascoteVideoTocar()
 
   // Aviso de privacidade do app (LGPD Art. 9º, migration 213). Nunca
@@ -3628,6 +3642,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-verificar-update').addEventListener('click', verificarAtualizacao)
   document.getElementById('btn-aviso-privacidade').addEventListener('click', lgpdCampoAbrir)
   document.getElementById('btn-meus-dados').addEventListener('click', lgpdAbrirMeusDados)
+  document.getElementById('btn-ajuda').addEventListener('click', () => guiaAbrirCentral())
   document.getElementById('btn-qr-instalar').addEventListener('click', abrirQRInstalacao)
   document.getElementById('qr-overlay-fechar').addEventListener('click', () => {
     document.getElementById('qr-overlay').hidden = true
