@@ -15,7 +15,6 @@ const fs = require('node:fs');
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
 const CHROMIUM_PATH = '/opt/pw-browsers/chromium';
 if (fs.existsSync(CHROMIUM_PATH)) {
-  test.use({ launchOptions: { executablePath: CHROMIUM_PATH } });
 }
 
 test('qrScannerSuportado() reflete a presença de BarcodeDetector', async ({ page }) => {
@@ -114,4 +113,28 @@ test('erro de câmera (permissão negada) mostra aviso e resolve null', async ({
 
   const resultado = await resultadoPromise;
   expect(resultado).toBeNull();
+});
+
+// O vercel.json bloqueia a câmera no site todo; página que abre a câmera precisa de bloco próprio.
+// A página é servida com o cabeçalho que a Vercel manda (o último bloco que casa vence) e a câmera é aberta de verdade (falsa do Chromium).
+test.describe('câmera liberada em produção', () => {
+  const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '..');
+  const politica = url => JSON.parse(fs.readFileSync(path.join(raiz, 'vercel.json'), 'utf8')).headers
+    .filter(b => new RegExp('^' + b.source + '$').test(url)).flatMap(b => b.headers).filter(h => h.key === 'Permissions-Policy').pop()?.value;
+  const comLeitor = fs.readdirSync(path.join(raiz, 'pages')).filter(f => /js\/(qr-scanner|pesquisa-campo)\.js/.test(fs.readFileSync(path.join(raiz, 'pages', f), 'utf8')));
+
+  test('toda página com leitor de QR consegue abrir a câmera', async ({ playwright, launchOptions }) => {
+    const nav = await playwright.chromium.launch({ ...launchOptions, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+    const page = await nav.newPage();
+    expect(comLeitor).toContain('agua-laudos.html');
+    const abrir = () => page.evaluate(() => navigator.mediaDevices.getUserMedia({ video: true }).then(s => { s.getTracks().forEach(t => t.stop()); return 'abriu'; }, e => e.name));
+    await page.route('**/pages/*', r => r.fulfill({ contentType: 'text/html', body: '<p>ok</p>', headers: { 'Permissions-Policy': politica(new URL(r.request().url()).pathname) } }));
+    for (const f of comLeitor) {
+      await page.goto(`${BASE}/pages/${f}`);
+      expect(await abrir(), f).toBe('abriu');
+    }
+    await page.goto(`${BASE}/pages/dashboard.html`);   // as demais seguem bloqueadas
+    expect(await abrir()).toBe('NotAllowedError');
+    await nav.close();
+  });
 });
