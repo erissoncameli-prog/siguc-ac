@@ -1,10 +1,16 @@
-// Ajuda — DEUC. Por enquanto só o Painel do Gestor (piloto). Regras de texto em docs/ajuda/plano.md (§4).
+// Ajuda — DEUC: Painel do Gestor, Painel das UCs, Fogo e Desmate, CAR nas UCs e Pesquisas. Regras de texto em docs/ajuda/plano.md (§4).
 ;(function () {
   // O que cada passo precisa à vista: a aba certa e, no cadastro, a janela "Nova demanda".
   const ABA_IMAC   = { abrir: '[data-modo="imac"]', janela: '.imd-quadro' }
   const ABA_CANC   = { abrir: '[data-modo="cancelamentos"]', janela: '#imd-raiz .imd-hoje-c.neutro' }
   const ABA_AVISOS = { abrir: '[data-modo="avisos"]', janela: '#pg-avisos .pg-wrapper' }
   const NOVA       = { abrir: '[data-imd="nova"]', janela: '#imd-n-ass', fechar: '.imd-ov .modal-close' }
+
+  // Painel das UCs (o ranking some quando a ficha de uma UC está aberta), CAR nas UCs e Pesquisas
+  const RANKING  = { abrir: '.pucs-voltar', janela: '#pucs-ranking' }
+  const CAR_ABA  = { abrir: '#aba-btn-car', janela: '#aba-car' }
+  const MODELOS  = { abrir: '#aba-btn-sol', janela: '#aba-sol' }
+  const PESQ_NOVA = { abrir: '[onclick="abrirModalNova()"]', janela: '#n-titulo', fechar: '#modal-nova .ps-x' }
 
   SigucAjuda.registrar({ telas: {
     'painel-gestor': {
@@ -63,6 +69,125 @@
           { titulo: 'Decida o que fazer', alvo: '#pg-detalhe', dentro: ABA_AVISOS,
             texto: 'Com o aviso aberto, aqui ficam os botões:',
             lista: ['**Mover para**: diz em que ponto está.', '**Escalar**: passa para outra pessoa.', '**Criar Projeto de Análise**: abre um acompanhamento no mapa.', '**Resolver**: encerra o aviso.'] },
+        ] },
+      ],
+    },
+
+    'painel-ucs': {
+      titulo: 'Painel das UCs', escopo: 'monitoramento-mesa',
+      resumo: 'Compara as UCs estaduais: desmatamento, focos de calor e CAR, lado a lado e ano a ano.',
+      partes: [
+        { titulo: 'Filtros do alto', alvo: '.pucs-filtros', texto: 'Escolha o ano analisado e o ano para comparar. Os números, a tabela e os gráficos mudam juntos.' },
+        { titulo: 'O que é o índice', alvo: '#pucs-ranking', dentro: RANKING, texto: 'Quantos hectares foram desmatados para cada 1.000 hectares da UC. Assim dá para comparar uma UC grande com uma pequena.' },
+        { titulo: 'Número preliminar', alvo: '.pucs-fontes', texto: 'A temporada de fogo mais recente pode estar incompleta. A tela avisa e deixa esse ano fora das comparações.' },
+        { titulo: 'CAR por UC', alvo: '#pucs-car', dentro: RANKING, texto: 'Mostra os CARs que valem, os cancelados, os novos e os que podem repetir um CAR cancelado.' },
+        { titulo: 'Baixar', alvo: '.pucs-exportar', dentro: RANKING, texto: '**PDF** gera o relatório pronto. **Planilha** traz os números para o Excel.' },
+      ],
+      palavras: ['prodes', 'foco', 'tendencia', 'car', 'redeclaracao', 'sicar'],
+      guias: [
+        { slug: 'ucs-comparar', titulo: 'Ver qual UC está pior e por quê', icone: 'bar-chart', versao: 1, passos: [
+          { titulo: 'Escolha o ano', alvo: '#pucs-ano', dentro: RANKING, acao: 'escrever', texto: 'A tela abre no último ano completo. Mude só se precisar de outro.', faca: 'confira o ano e clique em **Continuar**.' },
+          { titulo: 'Escolha com que ano comparar', alvo: '#pucs-comp', dentro: RANKING, texto: 'A coluna **Variação** mostra quanto mudou entre os dois anos.' },
+          { titulo: 'Leia a tabela', alvo: '#pucs-ranking thead', dentro: RANKING, texto: 'A UC com o índice mais alto vem primeiro. A **tendência** diz se o desmatamento vem subindo ou caindo.' },
+          { titulo: 'Abra uma UC', alvo: '.pucs-uc', dentro: RANKING, acao: 'clique', clicavel: '.pucs-uc', texto: 'O nome da UC abre a ficha dela, com os anos anteriores.', faca: 'clique no nome de uma UC.' },
+          { titulo: 'Na ficha da UC', texto: 'A ficha mostra o desmatamento e os focos por ano, o CAR e uma leitura curta. Dali você abre o **Relatório CAR na UC** ou baixa a ficha em PDF.' },
+          { titulo: 'Volte para comparar', alvo: '.pucs-voltar', texto: 'Na ficha, use **Voltar ao ranking das UCs**, no alto da página.' },
+        ] },
+        { slug: 'ucs-car-novo', titulo: 'Ver os CARs novos de cada UC', icone: 'home', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Escolha o período', alvo: '.pucs-periodo', dentro: RANKING, texto: 'Use um atalho, como **3 meses**, ou escolha as datas. Vale a data em que o CAR foi inscrito.' },
+          { titulo: 'Veja quantos entraram', alvo: '#pucs-car', dentro: RANKING, texto: 'A coluna **Inscritos no período** conta os CARs daquelas datas em cada UC.' },
+          { titulo: 'Atenção a estas colunas', alvo: '#pucs-car thead', dentro: RANKING, texto: '**Possível redeclaração** conta os CARs que repetem o desenho de um cancelado. Clique no número para ver a lista.' },
+          { titulo: 'Abra a lista da UC', alvo: '#pucs-car tbody tr:first-child', dentro: RANKING, texto: '**Abrir no CAR na UC** leva à lista dos imóveis, já com o período escolhido.' },
+        ] },
+      ],
+    },
+
+    'painel-fogo-desmatamento': {
+      titulo: 'Fogo e Desmate no Acre', escopo: 'monitoramento-mesa',
+      resumo: 'A história do fogo e do desmatamento no Acre, por ano. Vale para o estado, um município ou uma UC.',
+      partes: [
+        { titulo: 'Filtros', alvo: '#pfd-filtros', texto: 'Escolha o que mostrar, onde e de que ano a que ano. Tudo na tela acompanha a escolha.' },
+        { titulo: 'Leitura do período', alvo: '.pfd-parecer', texto: 'Um resumo em texto do que subiu ou caiu e do que o clima diz sobre isso. É montado por regras fixas, sem inteligência artificial.' },
+        { titulo: 'Fogo e desmatamento separados', texto: 'Nunca são somados. O fogo é contado em **focos** e o desmatamento em **hectares**, em meses diferentes do ano.' },
+        { titulo: 'Duas fontes de focos', alvo: '#pfd-campo-fonte', texto: '**FIRMS/NASA** serve para acompanhar o ano atual. **BDQueimadas/INPE** é a série oficial, com o ano inteiro. Os números são diferentes e não se misturam.' },
+        { titulo: 'Ponto vazado no gráfico', texto: 'O ano ainda não terminou. O número vai mudar.' },
+      ],
+      palavras: ['prodes', 'foco', 'tendencia', 'esfera', 'uc'],
+      guias: [
+        { slug: 'fogo-consultar', titulo: 'Consultar um município ou uma UC', icone: 'search', versao: 1, passos: [
+          { titulo: 'O que você quer ver', alvo: '[aria-labelledby="pfd-lbl-tipo"]', texto: 'Dá para ver fogo e desmatamento juntos na página ou só um deles.' },
+          { titulo: 'Escolha onde', alvo: '#pfd-onde', acao: 'escolher', clicavel: '#pfd-onde button', texto: 'Comece pelo tipo de lugar.', faca: 'clique em **Municípios** ou **Unidades de Conservação**.' },
+          { titulo: 'Escolha o nome', alvo: '#pfd-mun, #pfd-uc', texto: 'Ao escolher Municípios ou Unidades de Conservação, aparece uma lista com os nomes. Sem escolher nenhum, a tela compara todos.' },
+          { titulo: 'Escolha o período', alvo: '#pfd-ini', texto: 'Use **De** e **Até**. A tendência só aparece com 5 anos ou mais.' },
+          { titulo: 'Leia o resumo', alvo: '.pfd-parecer h3', texto: 'Comece por aqui. O texto diz o que mudou no período. Os gráficos logo abaixo mostram de onde vieram os números.' },
+          { titulo: 'Mande para alguém', texto: 'Copie o endereço do navegador. Quem abrir vê a tela com os mesmos filtros.' },
+        ] },
+      ],
+    },
+
+    'relatorios': {
+      titulo: 'CAR nas UCs', escopo: 'monitoramento-mesa',
+      resumo: 'Lista os imóveis do CAR que caem dentro de uma UC e mostra quais pedem atenção primeiro.',
+      partes: [
+        { titulo: 'Escolha da UC', alvo: '#caruc-uc', dentro: CAR_ABA, texto: 'Os imóveis são buscados no SICAR na hora. Por isso, uma UC grande demora mais.' },
+        { titulo: 'Prioridade', texto: 'Cada imóvel recebe **Alta**, **Média** ou **Baixa**, com o motivo escrito ao lado. A prioridade alta só aparece se você pedir os dados de desmatamento (PRODES ou DETER).' },
+        { titulo: 'CPF e nome', alvo: '#caruc-gerar', dentro: CAR_ABA, texto: 'O CPF sai sempre com parte escondida. Cada consulta fica registrada com o seu nome. Use só para o trabalho.' },
+        { titulo: 'Filtros e relatório', texto: 'O PDF, o Excel e o CSV saem com o que está filtrado na tela. O filtro usado vai escrito no documento.' },
+        { titulo: 'Modelos de fundamentação', alvo: '#aba-sol', dentro: MODELOS, texto: 'Os textos jurídicos usados no pedido ao IMAC. Enquanto o Jurídico não valida, o pedido sai marcado como minuta.' },
+      ],
+      palavras: ['car', 'sicar', 'redeclaracao', 'amortecimento', 'prodes', 'deter', 'embargo', 'zee', 'imac'],
+      guias: [
+        { slug: 'car-gerar', titulo: 'Gerar a lista de imóveis de uma UC', icone: 'file-text', versao: 1, passos: [
+          { titulo: 'Escolha a UC', alvo: '#caruc-uc', dentro: CAR_ABA, acao: 'escrever', texto: 'Ao escolher, a tela mostra a área da UC e se ela tem zoneamento cadastrado.', faca: 'escolha a UC na lista.' },
+          { titulo: 'Quer dados ambientais?', alvo: '.caruc-check:has(#caruc-prodes)', dentro: CAR_ABA, texto: 'Marque **Focos**, **DETER** ou **PRODES** para cruzar com os imóveis. O **PRODES** demora mais, mas é ele que mostra a prioridade alta.' },
+          { titulo: 'Gere a lista', alvo: '#caruc-gerar', dentro: CAR_ABA, acao: 'clique', texto: 'A consulta fica registrada com o seu nome, porque traz dados de pessoas.', faca: 'clique em **Gerar relatório** e espere.' },
+          { titulo: 'Aguarde o resultado', alvo: '#caruc-prog', texto: 'A barra mostra o andamento. Quando ela sumir, a lista aparece embaixo. Se o SICAR estiver fora do ar, a tela avisa.' },
+          { titulo: 'Clique nos números', alvo: '#caruc-conteudo .kpi-card', texto: 'Cada número do resumo filtra a lista. Clique de novo para voltar.' },
+          { titulo: 'Refine a busca', alvo: '#caruc-btn-filtros', texto: 'Em **Filtros** você combina município, situação, tamanho, zona e outros.' },
+          { titulo: 'Baixe o relatório', alvo: '[onclick="carucExportar(\'pdf\', this)"]', texto: 'Escolha **PDF** para o processo ou **Excel** para trabalhar os dados. Sai só o que está filtrado.' },
+        ] },
+        { slug: 'car-redeclarado', titulo: 'Achar CAR cancelado que voltou', icone: 'refresh-cw', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Gere a lista da UC', alvo: '#caruc-uc', dentro: CAR_ABA, texto: 'Escolha uma UC **estadual** e gere a lista. Só essas são conferidas todo dia no SICAR.' },
+          { titulo: 'Olhe o primeiro número', alvo: '#caruc-conteudo .kpi-card', texto: '**Possível redeclaração de CAR cancelado** é o primeiro cartão do resumo. Clique nele para ver só esses imóveis.' },
+          { titulo: 'Compare os desenhos', texto: 'Na linha do imóvel, abra **Ver os dois desenhos**. O cancelado aparece tracejado em laranja e o atual em azul.', nota: 'É um indício. Confira antes de afirmar que é o mesmo caso.' },
+          { titulo: 'Leve para o processo', alvo: '#caruc-btn-redecl', texto: 'Quando há casos, aparece o botão **PDF das redeclarações**, com uma ficha para cada um.' },
+        ] },
+        { slug: 'car-pedido-imac', titulo: 'Preparar um pedido ao IMAC', icone: 'clipboard', versao: 1, modulo: 'monitoramento', nivel: 'editar', soMostrar: true, passos: [
+          { titulo: 'Gere a lista da UC', alvo: '#caruc-gerar', dentro: CAR_ABA, texto: 'O pedido nasce da lista de imóveis. Gere a lista e encontre o imóvel.' },
+          { titulo: 'Botão Pedido ao IMAC', alvo: '[data-dossie]', texto: 'Ele aparece na linha do imóvel, só quando cabe um pedido. O SIGUC indica se é para **cancelar** ou para **corrigir** o CAR.' },
+          { titulo: 'Confira antes de emitir', texto: 'Leia o texto e os dados. O PDF sai com protocolo e **não pode ser trocado** depois. O nome e o CPF do titular não vão no documento.' },
+          { titulo: 'Confira o texto jurídico', alvo: '#aba-btn-sol', texto: 'Os modelos ficam nesta aba. Pedido feito com modelo não validado sai com a marca **MINUTA**.' },
+          { titulo: 'Acompanhe a resposta', texto: 'O pedido aparece no **Painel do Gestor**, em **Demandas ao IMAC**, na coluna **Para enviar**. Registre lá o envio e a resposta.' },
+        ] },
+      ],
+    },
+
+    'pesquisas': {
+      titulo: 'Pesquisas', escopo: 'monitoramento-mesa',
+      resumo: 'Acompanha os pedidos de pesquisa nas UCs, da entrada até o encerramento.',
+      partes: [
+        { titulo: 'Números do alto', alvo: '#kpi-bar', texto: 'Total de pesquisas, quantas estão em andamento, quantas têm autorização e quantos pesquisadores estão inadimplentes.' },
+        { titulo: 'As 13 etapas', alvo: '#pipeline', texto: 'Clique numa etapa para ver só as pesquisas que estão nela. **Atrasadas** mostra as paradas há mais de 30 dias, com prazo vencido ou inadimplentes.' },
+        { titulo: 'A lista', alvo: '#ps-corpo', texto: 'Clique numa linha para abrir a pesquisa. A coluna **Parada há** conta os dias sem movimento.' },
+        { titulo: 'Quem faz o quê', texto: 'Cada etapa tem um responsável: a UC faz a triagem, o analista dá o parecer técnico, a diretoria e o secretário decidem. Você só vê os botões que são seus.' },
+      ],
+      palavras: ['aap', 'sisbio', 'inadimplente', 'uc'],
+      guias: [
+        { slug: 'pesquisa-tratar', titulo: 'Dar andamento a uma pesquisa', icone: 'clock', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Comece pelas atrasadas', alvo: '[onclick="filtrarEtapa(\'__atrasadas__\')"]', texto: 'São as que estão esperando há mais tempo.' },
+          { titulo: 'Abra a pesquisa', alvo: '#ps-corpo', texto: 'Clique na linha. A ficha mostra os dados, os documentos, a equipe e o histórico.' },
+          { titulo: 'Confira as autorizações', texto: 'Veja os números do SISBIO e do SISGEN e os documentos anexados antes de decidir.' },
+          { titulo: 'Faça o despacho', texto: 'No fim da ficha ficam os botões da sua etapa. Se não houver botão, a pesquisa está com outra pessoa.' },
+          { titulo: 'Confirme com a senha', texto: 'Todo despacho pede uma justificativa e a sua senha. Ele fica no histórico com o seu nome e **não pode ser desfeito**.' },
+        ] },
+        { slug: 'pesquisa-nova', titulo: 'Cadastrar uma pesquisa', icone: 'plus', versao: 1, requer: '[onclick="abrirModalNova()"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalNova()"]', acao: 'clique', texto: 'Use quando o pedido chegou por fora, em papel ou e-mail.', faca: 'clique em **Nova pesquisa**.' },
+          { titulo: 'Título', alvo: '#n-titulo', dentro: PESQ_NOVA, acao: 'escrever', texto: 'Escreva como está no projeto.', faca: 'escreva o título.' },
+          { titulo: 'Resumo', alvo: '#n-resumo', dentro: PESQ_NOVA, texto: 'Conte em poucas linhas o que será estudado.' },
+          { titulo: 'Tipo e UC', alvo: '#n-uc', dentro: PESQ_NOVA, texto: 'Escolha a UC onde a pesquisa vai acontecer. Ao lado, o tipo.' },
+          { titulo: 'Pesquisador', alvo: '#n-pnome', dentro: PESQ_NOVA, texto: 'O nome é obrigatório. O e-mail ajuda a equipe a falar com a pessoa.' },
+          { titulo: 'SISBIO e SISGEN', alvo: '#n-sisbio', dentro: PESQ_NOVA, texto: 'Se já houver, informe os números. Dá para conferir depois, na ficha.' },
+          { titulo: 'Agora é com você', alvo: '[onclick="comBotao(this, salvarNova)"]', dentro: PESQ_NOVA, texto: 'Confira e clique em **Cadastrar Pesquisa**. Ela entra na etapa **1. Submetida**.', nota: 'O guia não salva por você.' },
         ] },
       ],
     },

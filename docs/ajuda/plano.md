@@ -1,6 +1,6 @@
 # Ajuda guiada em todas as telas — plano
 
-Status: **solução B aprovada; fase 0 publicada (25/12/2026)**, esperando o teste do dono antes da fase 1. Pedido do dono: guia de ajuda e orientação
+Status: **solução B aprovada; fase 0 publicada e aprovada pelo dono; fase 1 pronta (25/12/2026)**. Pedido do dono: guia de ajuda e orientação
 guiada em todas as telas, bem claro e intuitivo.
 
 ## 1. O que existe hoje (medido em 25/12/2026)
@@ -88,7 +88,7 @@ Cada fase vai à produção sozinha e já serve a quem usa aquele setor.
 | Fase | Entrega | Telas |
 |---|---|---|
 | 0 | Motor corrigido, gaveta, busca, passeio "Conhecer o SIGUC" na Visão Geral e **piloto no Painel do Gestor**. O dono testa antes de seguir. **Pronta** | 2 |
-| 1 | Principal e DEUC: Dashboard Executivo, Mapa das UCs, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas | 7 |
+| 1 | Principal e DEUC: Dashboard Executivo, Mapa das UCs, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas. **Pronta** | 7 |
 | 2 | Frota: Minhas Tarefas, Solicitar Viagem, Agenda, Painel, Administrar e as 6 abas dela | 11 |
 | 3 | Brigadas (4) e Biomonitor (7) | 11 |
 | 4 | Água convertida para a gaveta (5), Bacias, Plataformas, Boletim e Ar (4), Socioeconômico, Fundo Amazônia, Sistema (6) | 17 |

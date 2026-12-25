@@ -5,6 +5,11 @@
 
 ## Estado atual — 25/12/2026
 
+- **Ajuda guiada, fase 1 (25/12, branch `claude/busy-bohr-68qld1`, ainda fora da `main`)**: ajuda em mais 7 telas (Dashboard
+  Executivo, Mapa, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas), 19 guias. Mapa: o botão Catálogo volta à lista
+  com um tema aberto. Falta: alguém do DEUC conferir os textos; depois, fase 2 (Frota). Visto e não mexido: no Dashboard Executivo,
+  "com AAP" conta toda pesquisa que saiu de Submetida, não só as que têm autorização. Teste antigo intermitente:
+  `mapa-ocorrencias` "banco recusa em silêncio" (falha também sem esta entrega).
 - **Saúde do Sistema testa o SICAR de verdade (25/12, `main`)**: a linha CAR / SICAR dizia "Operacional"
   com o SICAR parado; agora consulta 1 imóvel e mostra "Em manutenção" com a previsão. Conferir "Operacional" quando o SICAR voltar.
 - **Legenda que mede e paleta nova das UCs (25/12, `main`; paleta aprovada pelo dono)**: um

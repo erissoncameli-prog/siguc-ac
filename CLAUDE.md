@@ -5997,6 +5997,9 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
 - **Esc com guia aberto é só do guia**: `js/janelas.js` cede a vez por `guiaEstaAberto()`. Antes fechava o formulário de trás.
 - Quem vê: tela = a que está no menu da pessoa; guia com `nivel: 'editar'` some para quem só visualiza. Progresso e convite por
   pessoa no aparelho; conclusão em `capacitacao_conclusoes`, escopo `<módulo>-mesa` (sem migration).
+- Guia cuja tarefa depende de um botão leva `requer: '<seletor>'`: sem o botão na tela, o guia some.
+- `acao: 'clique'` nunca com alvo amplo (o mapa inteiro): qualquer zoom avançaria o guia. Lista `<select>` usa `acao: 'escrever'`.
+- `tests/ajuda-telas.test.js` percorre todo guia na página real (4 larguras/temas) e reprova qualquer gravação. Tela nova entra lá.
 - As 5 telas da Água seguem com o catálogo antigo (`js/agua-guias-mesa.js`) até a fase 4.
 
 ## Regra do sistema — identidade do monitor no app Biomonitor (migration 323)

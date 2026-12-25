@@ -58,6 +58,8 @@ function wgMontar(mapa) {
   document.querySelectorAll('.wg-trilho [data-wg]').forEach(b => b.addEventListener('click', () => {
     const alvo = b.dataset.wg
     if (alvo.startsWith('tema:')) { const t = alvo.slice(5); if (_wg.vista === 'catalogo' && _wgTemaAberto() === t) wgAbrir(null); else wgAbrirTema(t) }
+    // Catálogo com um tema aberto volta para a lista de temas (antes o clique não fazia nada)
+    else if (alvo === 'catalogo' && _wgTemaAberto() && typeof toggleLayerBar === 'function') { toggleLayerBar(_wgTemaAberto()); wgAbrir('catalogo') }
     else wgAlternar(alvo)
   }))
   document.getElementById('wg-cat-filtro')?.addEventListener('input', e => _wgFiltrarCatalogo(e.target.value))

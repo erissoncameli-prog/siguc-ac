@@ -11,12 +11,16 @@
 //     partes: [{ titulo, texto, alvo, dentro }], palavras: ['sicar'],
 //     guias: [{ slug, titulo, icone, versao, modulo, nivel: 'editar', soMostrar, passos: [...] }] }
 //   `escopo` = '<chave do módulo>-mesa' (registro em capacitacao_conclusoes).
+//   `requer` = seletor do botão que a tarefa usa: sem ele na tela (perfil sem permissão), o guia some.
 //   `soMostrar` = guia sem ação da pessoa: sem o botão "Fazer comigo".
 ;(function () {
   if (window.SigucAjuda) return
 
   // tela → arquivo de conteúdo. As que faltam entram por fase (docs/ajuda/plano.md, §5).
-  const TELAS = { 'dashboard': 'geral', 'painel-gestor': 'deuc' }
+  const TELAS = {
+    'dashboard': 'geral', 'dashboard-executivo': 'principal', 'mapa': 'principal', 'unidades': 'principal',
+    'painel-gestor': 'deuc', 'painel-ucs': 'deuc', 'painel-fogo-desmatamento': 'deuc', 'relatorios': 'deuc', 'pesquisas': 'deuc',
+  }
   const PASSEIO = 'conhecer-o-siguc'
 
   const BASE = (document.currentScript && document.currentScript.src || '../js/ajuda.js').replace(/js\/ajuda\.js(\?.*)?$/, '')
@@ -68,7 +72,8 @@
     const n = (appState.permissoes || {})[g.modulo]
     return !n || n === 'editar'
   }
-  const guiasDe = t => ((conteudo.telas[t] || {}).guias || []).filter(guiaLiberado)
+  const cabeNaTela = (t, g) => !g.requer || t !== TELA || !!document.querySelector(g.requer)
+  const guiasDe = t => ((conteudo.telas[t] || {}).guias || []).filter(g => guiaLiberado(g) && cabeNaTela(t, g))
 
   // ── Motor: um catálogo por tela ─────────────────────────────────────────────
   const chave = escopo => `${escopo}_${eu()}`
@@ -218,11 +223,13 @@
   }
   async function abrirPedido({ slug, fazer }) {
     try { await preparar() } catch (e) { return }
-    const t = [TELA, 'dashboard'].find(x => guiasDe(x).some(g => g.slug === slug))
+    const achar = x => ((conteudo.telas[x] || {}).guias || []).find(g => g.slug === slug)
+    const t = [TELA, 'dashboard'].find(achar)
     if (!t) return
-    const primeiro = guiasDe(t).find(g => g.slug === slug).passos.find(p => p.alvo && !p.dentro)
+    const g = achar(t), primeiro = g.passos.find(p => p.alvo && !p.dentro)
     if (primeiro) await _guiaEsperar(primeiro.alvo, 8000)   // os dados da tela chegam depois do layout
-    iniciar(t, slug, fazer)
+    if (g.requer) for (let i = 0; i < 50 && !document.querySelector(g.requer); i++) await new Promise(r => setTimeout(r, 100))
+    if (guiasDe(t).includes(g)) iniciar(t, slug, fazer); else abrir()
   }
   function esperarBotao() {
     if (el('topbar-guia')) { ligar(); return }

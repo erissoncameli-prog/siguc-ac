@@ -1,0 +1,213 @@
+// ── SIGUC · Ajuda da tela, fase 1 (Principal e DEUC): guias percorridos na página REAL ──
+// Executar: npx playwright test tests/ajuda-telas.test.js   (servidor estático na raiz, porta 5500)
+// AJUDA_FOTOS=<pasta> guarda uma foto de cada passo. O conteúdo (alvo existe, nada clica em salvar) é de tests/ajuda.test.js.
+//
+// O QUE ESTE TESTE TRAVA
+// 1. "Me mostre" de TODO guia das 7 telas, em 1366/390 px e claro/escuro: balão inteiro na tela, sem cobrir o que
+//    explica, sem rolagem lateral, e o elemento destacado existe onde o passo promete (ver SEM_ALVO).
+// 2. Percorrer os guias não grava nada (nenhum insert/update/upsert/delete nem RPC de escrita).
+// 3. "Fazer comigo" nas tarefas com formulário: o clique da pessoa leva ao passo seguinte.
+// 4. Guia com `requer` some para quem não tem o botão.
+// 5. Mapa: Catálogo com um tema aberto volta à lista (antes o clique não fazia nada).
+const { test, expect } = require('@playwright/test')
+const fs = require('node:fs')
+const path = require('node:path')
+
+const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500'
+const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
+if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
+const FALSO = path.join(__dirname, 'fixtures', 'supabase-falso.js')
+const VENDOR = path.join(__dirname, 'fixtures', 'vendor')
+const PAINEL = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'painel-ucs-dados.json'), 'utf8'))
+const UC = { id: 'uc1', codigo: 'UC-001', nome: 'UC de Teste', categoria: 'FLOE', grupo: 'uso_sustentavel', esfera: 'estadual', status: 'criada', area_ha: 1000, municipios: ['Rio Branco'] }
+const TABELAS = {
+  unidades_conservacao: [UC],
+  municipios_acre: [{ cd_ibge: '1200401', nome: 'Rio Branco' }],
+  documentos: [{ id: 'd1', titulo: 'Plano', tipo: 'plano_manejo', uc_id: 'uc1', arquivo_url: 'https://exemplo.invalid/a.pdf', criado_em: '2026-01-01', uc: UC }],
+  pesquisas: [{ id: 'p1', titulo: 'Aves', tipo: 'fauna', etapa: 'triagem', uc: UC, uc_id: 'uc1', atualizado_em: '2026-10-01', criado_em: '2026-09-01' }],
+}
+const TELAS = {
+  'dashboard-executivo': '.nivel-tabs', 'unidades': '#tab-lista tbody tr', 'painel-ucs': '#pucs-ranking',
+  'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-corpo tr', 'mapa': '.wg-trilho',
+}
+// Passos que prometem um alvo que só existe depois de uma ação da pessoa (resultado do SICAR, ponto no mapa, lista aberta).
+const SEM_ALVO = {
+  'fogo-consultar': ['Escolha o nome'], 'ucs-comparar': ['Volte para comparar'],
+  'car-gerar': ['Aguarde o resultado', 'Clique nos números', 'Refine a busca', 'Baixe o relatório'],
+  'car-redeclarado': ['Olhe o primeiro número', 'Leve para o processo'], 'car-pedido-imac': ['Botão Pedido ao IMAC'],
+  'mapa-ocorrencia': ['Marque o lugar', 'Dê um título', 'Tipo e gravidade', 'Conte o que aconteceu', 'Agora é com você'],
+  'mapa-alertas': ['Escolha o período', 'Dentro ou fora das UCs', 'Veja o resumo'],
+}
+// Escondidos no celular pela própria tela do Mapa
+const SEM_ALVO_CELULAR = ['Imprimir']
+
+async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = null } = {}) {
+  await page.setViewportSize({ width: largura, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/*', r => {
+    const u = new URL(r.request().url())
+    if (u.origin === new URL(BASE).origin) return r.continue()
+    const f = /unpkg\.com\/leaflet@1\.9\.4\/dist\/(leaflet\.(?:js|css))$/.exec(u.href)
+    if (!f) return r.abort()
+    // os plugins do Leaflet também vêm da internet: aqui, versões vazias logo depois dele
+    const vazio = '\n;L.Control.MiniMap = L.Control.extend({ onAdd() { return L.DomUtil.create("div") } }); L.markerClusterGroup = () => L.layerGroup();'
+    return r.fulfill({ body: fs.readFileSync(path.join(VENDOR, f[1]), 'utf8') + (f[1].endsWith('js') ? vazio : ''), contentType: f[1].endsWith('js') ? 'application/javascript' : 'text/css' })
+  })
+  if (usuario) await page.addInitScript(u => { window.__USUARIO_TESTE = u }, usuario)
+  await page.addInitScript({ path: FALSO })
+  await page.addInitScript(([tema, tabelas, painel]) => {
+    localStorage.setItem('siguc_tema', tema)
+    window.__GRAVOU = []
+    const base = window.supabase.createClient
+    window.supabase.createClient = (...a) => {
+      const c = base(...a)
+      return new Proxy(c, { get(o, k) {
+        if (k === 'rpc') return (fn, args) => {
+          if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach/.test(fn)) window.__GRAVOU.push(fn)
+          return fn === 'painel_ucs_dados' ? Promise.resolve({ data: painel, error: null })
+            : fn === 'minha_posicao' ? Promise.resolve({ data: [{ nivel: 'chefe_deuc' }], error: null }) : o.rpc(fn, args)
+        }
+        if (k === 'from') return t => {
+          let n = 0
+          const p = new Proxy(function () {}, { get: (_, m) => {
+            if (['insert', 'update', 'upsert', 'delete'].includes(m)) window.__GRAVOU.push(t + '.' + m)
+            if (m === 'then') return (f, g) => Promise.resolve({ data: n ? [] : tabelas[t], error: null }).then(f, g)
+            if (m === 'range') return de => { n = de; return p }      // 2ª página em diante vazia
+            return () => p
+          } })
+          return tabelas[t] ? p : o.from(t)
+        }
+        return o[k]
+      } })
+    }
+  }, [tema, TABELAS, PAINEL])
+  await page.goto(`${BASE}/pages/${tela}.html`)
+  await page.locator(TELAS[tela]).first().waitFor({ state: 'attached', timeout: 20000 })
+  if (tela === 'mapa') await page.waitForFunction(() => typeof _wg !== 'undefined' && _wg.mapa && document.querySelector('[data-moc="nova"]'), null, { timeout: 20000 })
+}
+const abrirAjuda = async page => { await page.locator('#topbar-guia').click(); await expect(page.locator('#aju-gaveta')).toBeVisible() }
+const guia = (page, slug, fazer) => page.locator(`[data-aju-guia="${slug}"]${fazer ? '[data-fazer]' : ':not([data-fazer])'}`)
+const titulo = page => page.locator('#guia-raiz .guia-titulo')
+const prox = page => page.locator('[data-guia-prox]')
+const gravou = page => page.evaluate(() => window.__GRAVOU)
+
+for (const tela of Object.keys(TELAS)) for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [390, 'claro'], [390, 'escuro']]) {
+  test(`${tela}: todos os guias — ${largura}px ${tema}`, async ({ page }) => {
+    test.setTimeout(120000)
+    const erros = []
+    page.on('pageerror', e => erros.push(e.message))
+    await abrir(page, tela, { largura, tema })
+    const saida = process.env.AJUDA_FOTOS
+    await abrirAjuda(page)
+    if (saida) await page.screenshot({ path: `${saida}/${tela}-gaveta-${largura}-${tema}.png` })
+    const slugs = await page.evaluate(t => SigucAjuda.conteudo.telas[t].guias.map(g => g.slug), tela)
+    for (const slug of slugs) {
+      if (!await page.locator('#aju-gaveta').isVisible()) await abrirAjuda(page)
+      await guia(page, slug).click()
+      const passos = await page.evaluate(([t, s]) => SigucAjuda.conteudo.telas[t].guias.find(g => g.slug === s).passos.map(p => ({ t: p.titulo, alvo: !!p.alvo })), [tela, slug])
+      for (let i = 0; i < passos.length; i++) {
+        await expect(titulo(page)).toHaveText(passos[i].t, { timeout: 6000 })
+        await page.waitForTimeout(230)
+        const m = await page.evaluate(() => {
+          const p = document.querySelector('.guia-painel').getBoundingClientRect(), s = document.querySelector('.guia-spot')
+          const r = s.hidden ? null : s.getBoundingClientRect()
+          return { dentro: p.left >= 0 && p.top >= 0 && p.right <= innerWidth && p.bottom <= innerHeight, alvo: !!r,
+            cobre: !!r && !(p.right <= r.left || p.left >= r.right || p.bottom <= r.top || p.top >= r.bottom), pequeno: !!r && r.height < innerHeight * .45 }
+        })
+        const onde = `${slug} · "${passos[i].t}"`
+        expect(m.dentro, `${onde} fora da tela`).toBe(true)
+        if (m.pequeno) expect.soft(m.cobre, `${onde} cobre o que explica`).toBe(false)
+        if (passos[i].alvo && !(SEM_ALVO[slug] || []).includes(passos[i].t) && !(largura < 769 && SEM_ALVO_CELULAR.includes(passos[i].t))) expect.soft(m.alvo, `${onde} não achou o elemento`).toBe(true)
+        if (saida) await page.screenshot({ path: `${saida}/${tela}-${slug}-${i}-${largura}-${tema}.png` })
+        await prox(page).click()
+      }
+      await expect(page.locator('#aju-gaveta')).toBeVisible()
+    }
+    // Rolagem lateral: a ajuda não pode criar uma que a tela não tinha
+    await page.keyboard.press('Escape')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largura)
+    expect(await gravou(page)).toEqual([])
+    expect(erros).toEqual([])
+  })
+}
+
+test('"Fazer comigo": cadastrar UC, cadastrar pesquisa e criar projeto avançam com a ação da pessoa, sem gravar', async ({ page, context }) => {
+  test.setTimeout(90000)
+  await abrir(page, 'unidades')
+  await abrirAjuda(page); await guia(page, 'uc-cadastrar', true).click()
+  await page.locator('[onclick="abrirModalUC()"]').click()
+  await expect(titulo(page)).toHaveText('Nome oficial')
+  await page.keyboard.type('Parque')
+  await expect(page.locator('#f-nome')).toHaveValue('Parque')
+  await expect(prox(page)).toHaveText('Continuar')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#f-nome')).toBeVisible()          // Esc fechou só o guia
+  expect(await gravou(page)).toEqual([])
+
+  const p2 = await context.newPage()
+  await abrir(p2, 'pesquisas')
+  await abrirAjuda(p2); await guia(p2, 'pesquisa-nova', true).click()
+  await p2.locator('[onclick="abrirModalNova()"]').click()
+  await expect(titulo(p2)).toHaveText('Título')
+  await p2.locator('#modal-nova .ps-x').click()                // desistiu: o guia sai junto
+  await expect(p2.locator('#guia-raiz')).toBeHidden()
+
+  const p3 = await context.newPage()
+  await abrir(p3, 'mapa')
+  await abrirAjuda(p3); await guia(p3, 'mapa-projeto', true).click()
+  await p3.locator('.wg-trilho [data-wg="tema:projetos"]').click()
+  await expect(titulo(p3)).toHaveText('Comece um novo')
+  await p3.locator('[data-pj="novo"]').click()
+  await expect(titulo(p3)).toHaveText('Dê um título')
+  await expect(p3.locator('#pj-f-titulo')).toBeVisible()
+  expect(await gravou(p3)).toEqual([])
+})
+
+test('"Fazer comigo" no Mapa: registrar ocorrência vai do ponto no mapa ao formulário, sem salvar', async ({ page }) => {
+  await abrir(page, 'mapa')
+  await abrirAjuda(page); await guia(page, 'mapa-ocorrencia', true).click()
+  await expect(titulo(page)).toHaveText('O que registrar aqui')
+  await prox(page).click()
+  await page.locator('[data-moc="nova"]').click()
+  await expect(titulo(page)).toHaveText('Marque o lugar')
+  await expect(page.locator('#pj-barra-desenho')).toBeVisible({ timeout: 10000 })
+  const p = [990, 510]                                          // dentro do Acre, longe do balão e da legenda
+  await page.mouse.move(p[0] - 5, p[1] - 5); await page.mouse.move(p[0], p[1]); await page.mouse.click(p[0], p[1])
+  await expect(page.locator('#moc-titulo')).toBeVisible({ timeout: 10000 })
+  await expect(titulo(page)).toHaveText('Marque o lugar')      // mexer no mapa não adianta o guia
+  await prox(page).click()
+  await expect(titulo(page)).toHaveText('Dê um título')
+  await expect(page.locator('.guia-spot')).toBeVisible()
+  expect(await gravou(page)).toEqual([])
+})
+
+test('"Fazer comigo" no Fogo: escolher Municípios mostra a lista de nomes no passo seguinte', async ({ page }) => {
+  await abrir(page, 'painel-fogo-desmatamento')
+  await abrirAjuda(page); await guia(page, 'fogo-consultar', true).click()
+  await prox(page).click()
+  await expect(titulo(page)).toHaveText('Escolha onde')
+  await page.locator('#pfd-onde button', { hasText: 'Municípios' }).click()
+  await expect(titulo(page)).toHaveText('Escolha o nome')
+  await expect(page.locator('.guia-spot')).toBeVisible()
+})
+
+test('quem não tem o botão não vê o guia; pelo endereço, cai na lista da ajuda', async ({ page }) => {
+  const usuario = { id: '00000000-0000-4000-8000-0000000000fd', nome_completo: 'Só Vê', email: 'v@exemplo.invalid', perfil: 'visualizador', ativo: true }
+  await abrir(page, 'unidades', { usuario })
+  await abrirAjuda(page)
+  await expect(page.locator('#aju-gaveta')).toContainText('Encontrar uma UC')
+  await expect(page.locator('#aju-gaveta')).not.toContainText('Cadastrar uma UC')
+  await page.goto(`${BASE}/pages/unidades.html?guia=uc-cadastrar`)
+  await expect(page.locator('#aju-gaveta')).toBeVisible({ timeout: 15000 })
+  await expect(page.locator('#guia-raiz .guia-titulo')).toHaveCount(0)
+})
+
+test('Mapa: Catálogo com um tema aberto volta para a lista de temas', async ({ page }) => {
+  await abrir(page, 'mapa')
+  await page.click('.wg-trilho [data-wg="tema:alertas"]')
+  await expect(page.locator('#mlb-btn-areas')).toBeHidden()
+  await page.click('.wg-trilho [data-wg="catalogo"]')
+  await expect(page.locator('#mlb-btn-areas')).toBeVisible()
+  await page.click('.wg-trilho [data-wg="catalogo"]')
+  await expect(page.locator('#wg-gaveta')).toBeHidden()
+})
