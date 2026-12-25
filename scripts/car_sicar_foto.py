@@ -185,6 +185,44 @@ def limpar_staging(execucao=None):
     sql(f'DELETE FROM car_sicar_staging_uc {onde}; DELETE FROM car_sicar_staging {onde};')
 
 
+# ── CARs ligados a demandas ao IMAC fora das UCs da foto (migration 388) ─────
+def situacao_por_codigo(cods, buscar):
+    """Situação de cada CAR pelo código (só atributos, sem polígono). buscar(lote) -> features."""
+    saida = []
+    for i in range(0, len(cods), 60):
+        lote = cods[i:i + 60]
+        for f in buscar(lote):
+            p = f.get('properties') or {}
+            if p.get('cod_imovel') in lote and p.get('status_imovel'):
+                saida.append({'cod_imovel': p['cod_imovel'], 'situacao': p['status_imovel'],
+                              'tipo_imovel': p.get('tipo_imovel'), 'fonte': 'sicar_wfs_codigo'})
+    return saida
+
+
+def wfs_por_codigos(lote, sessao=None):
+    lista = ','.join("'" + c.replace("'", "''") + "'" for c in lote)
+    params = {'service': 'WFS', 'version': '1.1.0', 'request': 'GetFeature', 'typeName': TIPO,
+              'outputFormat': 'application/json', 'maxFeatures': len(lote),
+              'propertyName': 'cod_imovel,status_imovel,tipo_imovel', 'CQL_FILTER': f'cod_imovel IN ({lista})'}
+    s = sessao or requests
+    url_wfs = requests.Request('GET', WFS, params=params).prepare().url
+    if DIRETO:
+        r = s.get(url_wfs, headers=UA, timeout=(30, 150))
+    else:
+        r = s.get(PROXY, params={'url': url_wfs}, headers=UA, timeout=(30, 150))
+    r.raise_for_status()
+    return r.json().get('features') or []
+
+
+def imac_conferir_fora(sessao):
+    cods = [r['c'] for r in sql('SELECT imac_car_codigos_fora() AS c') if r.get('c')]
+    if not cods:
+        return {'codigos': 0}
+    sit = situacao_por_codigo(cods, lambda lote: wfs_por_codigos(lote, sessao))
+    r = sql(f"SELECT imac_car_situacao_registrar({lit(json.dumps(sit))}::jsonb) AS r")[0]['r']
+    return {'codigos': len(cods), 'resultado': r}
+
+
 # ── Autoteste (sem rede) ────────────────────────────────────────────────
 def autoteste():
     def quad(x, y, d=0.001):
@@ -224,6 +262,10 @@ def autoteste():
         assert 'fora do Acre' in str(e)
     v = valores('e', "AC-1'2", {'props': {'municipio': "Feijó d'Água"}, 'geom': quad(-68, -9)})
     assert "AC-1''2" in v and "d''Água" in v and 'ST_GeomFromGeoJSON' in v
+    sit = situacao_por_codigo(['AC-A', 'AC-B'], lambda lote: [
+        {'properties': {'cod_imovel': 'AC-A', 'status_imovel': 'CA', 'tipo_imovel': 'IRU', 'nome': 'NÃO PODE'}},
+        {'properties': {'cod_imovel': 'AC-X', 'status_imovel': 'AT'}}])
+    assert sit == [{'cod_imovel': 'AC-A', 'situacao': 'CA', 'tipo_imovel': 'IRU', 'fonte': 'sicar_wfs_codigo'}], sit
     print('autoteste ok')
 
 
@@ -277,6 +319,11 @@ def main():
             sql(f"UPDATE car_sicar_execucoes SET observacao = {lit(('análise/aviso falhou: ' + str(e3))[:500])} "
                 f"WHERE id = {lit(execucao)}")
         limpar_staging(execucao)
+        # Demandas ao IMAC com CAR fora das UCs da foto: situação pelo código. Falhar aqui não desfaz nada.
+        try:
+            print('Demandas ao IMAC (fora da foto):', json.dumps(imac_conferir_fora(sessao), ensure_ascii=False))
+        except Exception as e4:  # noqa: BLE001
+            print(f'conferência das demandas ao IMAC falhou: {e4}', file=sys.stderr)
     except Exception as e:  # noqa: BLE001
         print(f'FALHOU: {e}', file=sys.stderr)
         if execucao:

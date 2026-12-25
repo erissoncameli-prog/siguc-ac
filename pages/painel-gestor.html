@@ -7,12 +7,15 @@
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/painel-gestor.css">
+<link rel="stylesheet" href="../css/imac-demandas.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/imac-demandas.js"></script>
+<script src="../js/imac-demandas-tela.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
@@ -51,9 +54,40 @@ async function init() {
   await carregarUsuario();
   document.getElementById('app').innerHTML =
     gerarLayout('Painel do Gestor', 'painel-gestor') +
-    `<div class="fade-in">${renderEstrutura()}</div></div></div>`;
+    `<div class="fade-in">${modoHTML()}<div id="pg-avisos">${renderEstrutura()}</div><div id="imd-raiz" hidden></div></div></div></div>`;
+  const q = new URLSearchParams(location.search);
+  const visao = q.get('visao');
   await Promise.all([carregarNotifs(), carregarUsuariosList()]);
+  if (visao === 'imac' || visao === 'cancelamentos') await mudarModo(visao, q.get('demanda'));
   _sigucBarCompleta();
+}
+
+// ── Avisos × Demandas ao IMAC × Cancelamentos observados ──────
+const PG_MODOS = [
+  { id: 'avisos', rotulo: 'Avisos', icone: 'bell' },
+  { id: 'imac', rotulo: 'Demandas ao IMAC', icone: 'file-text' },
+  { id: 'cancelamentos', rotulo: 'Cancelamentos observados', icone: 'map' },
+];
+let _pgModo = 'avisos';
+let _imdMontado = null;
+
+function modoHTML() {
+  return `<div class="imd-modo" role="tablist" aria-label="O que acompanhar">${PG_MODOS.map(m =>
+    `<button type="button" role="tab" class="imd-modo-b${m.id === _pgModo ? ' on' : ''}" aria-selected="${m.id === _pgModo}" data-modo="${m.id}" onclick="mudarModo('${m.id}')">${bico(m.icone)} ${m.rotulo}</button>`).join('')}</div>`;
+}
+
+async function mudarModo(m, demandaId) {
+  _pgModo = m;
+  document.querySelectorAll('.imd-modo-b').forEach(b => { const on = b.dataset.modo === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.getElementById('pg-avisos').hidden = m !== 'avisos';
+  const raiz = document.getElementById('imd-raiz');
+  raiz.hidden = m === 'avisos';
+  try { history.replaceState(null, '', location.pathname + (m === 'avisos' ? '' : '?visao=' + m + (demandaId ? '&demanda=' + encodeURIComponent(demandaId) : ''))); } catch (_) {}
+  if (m === 'avisos') return;
+  const vista = m === 'imac' ? 'quadro' : 'cancelamentos';
+  if (_imdMontado === null) { await imdMontar(raiz, vista); _imdMontado = vista; }
+  else if (_imdMontado !== vista) { IMD.vista = vista; _imdMontado = vista; document.getElementById('imd-corpo').innerHTML = skeletonBlocoHTML(6); await imdRecarregar(); }
+  if (demandaId) imdAbrirFicha(demandaId);
 }
 
 function renderEstrutura() {

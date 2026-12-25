@@ -1,0 +1,210 @@
+// ── Demandas ao IMAC no Painel do Gestor (migration 388; js/imac-demandas*.js) ──
+// Executar: npx playwright test tests/imac-demandas.test.js   (servidor estático na raiz, porta 5500)
+//
+// Página REAL (Painel do Gestor) com o Supabase falso genérico e as consultas/RPCs das demandas
+// simuladas em memória. A regra de verdade mora no banco (supabase/tests/car/30_imac_demandas.sql).
+//
+// O QUE ESTE TESTE TRAVA
+// 1. Prazo, próximo passo, filtro e leitura de códigos do CAR (funções puras).
+// 2. O quadro põe cada demanda na coluna certa e a faixa "Hoje" conta o que pede ação; clicar filtra.
+// 3. O botão do cartão faz o próximo passo (prazo vencido ⇒ cobrança) e manda à RPC o que foi digitado.
+// 4. A ficha mostra o próximo passo, o CAR cancelado no SICAR com o intervalo e a linha do tempo; Esc fecha.
+// 5. Nova demanda recusa código de CAR inválido e manda os vínculos certos.
+// 6. Cancelamentos observados mostra o pedido de origem e abre a ficha dele.
+// 7. Celular: nada rola de lado. 8. O sino leva à demanda.
+const { test, expect } = require('@playwright/test')
+const fs = require('node:fs')
+const path = require('node:path')
+
+const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500'
+const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
+if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
+const FALSO = path.join(__dirname, 'fixtures', 'supabase-falso.js')
+const R = require('../js/imac-demandas.js')
+
+const HOJE = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10)
+const dia = n => new Date(Date.parse(HOJE + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10)
+const CAR = 'AC-1200500-' + 'A'.repeat(32)
+
+const DEMANDAS = [
+  { id: 'd1', protocolo: 'IMAC-2026-0001', assunto: 'car', tipo_documento: 'cancelamento_car', titulo: 'Cancelamento do CAR da ESEC', situacao: 'enviado',
+    prazo_em: dia(-4), prazo_dias: 30, enviado_em: dia(-34), uc_id: 'uc1', uc_nome: 'Estação Ecológica Teste', n_vinculos: 1, vinculos: [{ tipo: 'car', ref: CAR, rotulo: CAR }], reiteracoes: 0, atualizado_em: dia(-34) },
+  { id: 'd2', protocolo: 'IMAC-2026-0002', assunto: 'alertas', tipo_documento: 'comunicacao_irregularidade', titulo: 'Desmatamento no Antimary', situacao: 'rascunho',
+    uc_id: 'uc2', uc_nome: 'Floresta Estadual do Antimary', n_vinculos: 0, vinculos: [], atualizado_em: dia(-1) },
+  { id: 'd3', protocolo: 'IMAC-2026-0003', assunto: 'car', tipo_documento: 'oficio', titulo: 'Ofício sobre CAR sobreposto', situacao: 'conferir_sicar',
+    uc_id: 'uc1', uc_nome: 'Estação Ecológica Teste', n_vinculos: 1, vinculos: [], atualizado_em: dia(-2) },
+  { id: 'd4', protocolo: 'IMAC-2026-0004', assunto: 'embargos', tipo_documento: 'pedido_informacao', titulo: 'Situação do embargo 123', situacao: 'concluido',
+    concluido_em: dia(-3), atualizado_em: dia(-3), uc_id: null, uc_nome: null, n_vinculos: 0, vinculos: [] },
+]
+const DETALHE = {
+  ...DEMANDAS[0], responsavel_nome: 'Pessoa de Teste', numero_oficio: 'OF 1/2026',
+  vinculos_detalhe: [{ tipo: 'car', ref: CAR, rotulo: CAR, sicar_no_envio: { situacao: 'AT' },
+    sicar_atual: { situacao: 'CA', situacao_desde: dia(-1) + 'T12:00:00Z', situacao_desde_min: dia(-2) + 'T12:00:00Z' } }],
+  eventos: [{ tipo: 'criada', descricao: 'Demanda registrada', por_nome: 'Pessoa de Teste', em: dia(-35) + 'T12:00:00Z' },
+            { tipo: 'sicar', descricao: 'SICAR: CAR cancelado', por_nome: 'Sistema', em: dia(-1) + 'T13:00:00Z' }],
+}
+const CANC = [
+  { cod_imovel: CAR, situacao_desde_min: dia(-2), situacao_desde: dia(-1), tipo_imovel: 'IRU', municipio: 'Xapuri', uc_nome: 'Estação Ecológica Teste',
+    demanda_id: 'd1', protocolo: 'IMAC-2026-0001', tipo_documento: 'cancelamento_car', enviado_em: dia(-34), resposta_resultado: null },
+  { cod_imovel: 'AC-1200500-' + 'B'.repeat(32), situacao_desde_min: dia(-5), situacao_desde: dia(-4), tipo_imovel: 'IRU', uc_nome: 'Floresta Estadual do Antimary', demanda_id: null },
+]
+
+async function abrir(page, { largura = 1366, url = 'painel-gestor.html?visao=imac', tema = 'claro' } = {}) {
+  await page.setViewportSize({ width: largura, height: 860 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/*', route => {
+    const u = new URL(route.request().url())
+    return u.origin === new URL(BASE).origin ? route.continue() : route.abort()
+  })
+  await page.addInitScript({ path: FALSO })
+  await page.addInitScript(([dem, det, canc, tema]) => {
+    localStorage.setItem('siguc_tema', tema)
+    window.__RPC = []
+    const tabelas = { vw_imac_demandas: dem, vw_imac_cancelamentos_observados: canc,
+      unidades_conservacao: [{ id: 'uc1', nome: 'Estação Ecológica Teste' }, { id: 'uc2', nome: 'Floresta Estadual do Antimary' }],
+      usuarios: [{ id: '00000000-0000-4000-8000-000000000001', nome_completo: 'Pessoa de Teste' }] }
+    const cadeia = dados => {
+      const p = new Proxy(function () {}, {
+        get(_, k) {
+          if (k === 'then') return (ok, er) => Promise.resolve({ data: dados, error: null }).then(ok, er)
+          if (k === 'single' || k === 'maybeSingle') return () => Promise.resolve({ data: dados[0] || null, error: null })
+          return () => p
+        },
+      })
+      return p
+    }
+    const orig = window.supabase.createClient
+    window.supabase.createClient = (...a) => {
+      const c = orig(...a)
+      return new Proxy(c, {
+        get(t, k) {
+          if (k === 'from') return nome => (tabelas[nome] ? cadeia(tabelas[nome]) : t.from(nome))
+          if (k !== 'rpc') return t[k]
+          return (fn, args) => {
+            if (!/^(imac_|pode_)/.test(fn)) return t.rpc(fn, args)
+            window.__RPC.push({ fn, args })
+            if (fn === 'pode_editar') return Promise.resolve({ data: true, error: null })
+            if (fn === 'imac_demanda_detalhe') return Promise.resolve({ data: args.p_id === 'd1' ? det : { ...dem.find(d => d.id === args.p_id), vinculos_detalhe: [], eventos: [] }, error: null })
+            if (fn === 'imac_demanda_salvar') return Promise.resolve({ data: 'd9', error: null })
+            return Promise.resolve({ data: null, error: null })
+          }
+        },
+      })
+    }
+  }, [DEMANDAS, DETALHE, CANC, tema])
+  await page.goto(`${BASE}/pages/${url}`)
+}
+
+test('regras: prazo, próximo passo, filtro e códigos do CAR', () => {
+  expect(R.imdPrazo({ situacao: 'enviado', prazo_em: dia(-4) }, HOJE)).toMatchObject({ nivel: 'vencido', dias: -4 })
+  expect(R.imdPrazo({ situacao: 'enviado', prazo_em: dia(3) }, HOJE).nivel).toBe('breve')
+  expect(R.imdPrazo({ situacao: 'enviado', prazo_em: dia(20) }, HOJE).nivel).toBe('ok')
+  expect(R.imdPrazo({ situacao: 'concluido', prazo_em: dia(-4) }, HOJE)).toBeNull()   // concluída não cobra prazo
+  expect(R.imdProximoPasso({ situacao: 'enviado', prazo_em: dia(-1) }, HOJE)).toMatchObject({ acao: 'reiterar', urgente: true })
+  expect(R.imdProximoPasso({ situacao: 'enviado', prazo_em: dia(9) }, HOJE).acao).toBe('responder')
+  expect(R.imdProximoPasso({ situacao: 'rascunho' }).acao).toBe('enviar')
+  expect(R.imdProximoPasso({ situacao: 'respondido', resposta_resultado: 'pede_complemento' }).acao).toBe('enviar')
+  expect(R.imdProximoPasso({ situacao: 'atendido_sicar' }).acao).toBe('concluir')
+  expect(R.imdProximoPasso({ situacao: 'arquivado' })).toBeNull()
+  expect(R.imdHojeContagem(DEMANDAS, HOJE)).toEqual({ cobrar: 1, conferir: 1, enviar: 1, concluir: 0 })
+  expect(R.imdFiltrar(DEMANDAS, { assunto: 'car' }, HOJE).map(d => d.id)).toEqual(['d1', 'd3'])
+  expect(R.imdFiltrar(DEMANDAS, { busca: 'antimary' }, HOJE).map(d => d.id)).toEqual(['d2'])
+  expect(R.imdFiltrar(DEMANDAS, { busca: CAR.toLowerCase().slice(0, 20) }, HOJE).map(d => d.id)).toEqual(['d1'])
+  const c = R.imdLerCodigosCar(`${CAR.toLowerCase()}\nAC-1200500–${'B'.repeat(32)}, xyz`)
+  expect(c.validos).toEqual([CAR, 'AC-1200500-' + 'B'.repeat(32)])   // minúsculas e hífen tipográfico
+  expect(c.invalidos).toEqual(['XYZ'])
+  expect(R.imdSicarFrase(DETALHE.vinculos_detalhe[0])).toMatchObject({ nivel: 'ok' })
+  expect(R.imdSicarFrase(DETALHE.vinculos_detalhe[0]).texto).toContain('Cancelado no SICAR entre')
+})
+
+test('quadro: colunas, faixa "Hoje" e próximo passo do cartão', async ({ page }) => {
+  await abrir(page)
+  const col = n => page.locator('.imd-col').nth(n)
+  await expect(col(0)).toContainText('IMAC-2026-0002', { timeout: 20_000 })   // rascunho → Para enviar
+  await expect(col(1)).toContainText('IMAC-2026-0001')                         // enviado → Aguardando
+  await expect(col(1)).toContainText('Vencido há 4 dias')
+  await expect(col(2)).toContainText('IMAC-2026-0003')                         // conferir → Para concluir
+  await expect(col(3)).toContainText('IMAC-2026-0004')
+  await expect(page.locator('.imd-modo-b.on')).toHaveText(/Demandas ao IMAC/)
+  // faixa Hoje: 3 cartões (cobrar, conferir, enviar); clicar filtra
+  await expect(page.locator('.imd-hoje-c')).toHaveCount(3)
+  await page.click('[data-imd-rapido="cobrar"]')
+  await expect(page.locator('.imd-card')).toHaveCount(1)
+  await page.click('.imd-hoje [data-imd-rapido=""]')
+  await expect(page.locator('.imd-card')).toHaveCount(4)
+  // filtro por assunto
+  await page.click('[data-imd-assunto="alertas"]')
+  await expect(page.locator('.imd-card')).toHaveCount(1)
+  await page.click('[data-imd-assunto=""]')
+  // cartão vencido oferece a cobrança e manda o número digitado
+  const btn = page.locator('.imd-card[data-imd-abrir="d1"] .imd-card-acao')
+  await expect(btn).toHaveText('Registrar cobrança')
+  await btn.click()
+  await expect(page.locator('.modal-overlay.aberto')).toContainText('IMAC-2026-0001')
+  await page.fill('#imd-a-num', 'Ofício nº 50/2026')
+  await page.click('.modal-overlay.aberto [data-ok]')
+  await expect(page.locator('.modal-overlay.aberto')).toHaveCount(0)
+  const acao = await page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_demanda_acao').args)
+  expect(acao).toMatchObject({ p_id: 'd1', p_acao: 'reiterar', p: { numero: 'Ofício nº 50/2026', prazo_dias: '30' } })
+})
+
+test('ficha: próximo passo, CAR cancelado no SICAR, linha do tempo e Esc', async ({ page }) => {
+  await abrir(page)
+  await page.click('.imd-card[data-imd-abrir="d1"] .imd-card-tit', { timeout: 20_000 })
+  const f = page.locator('#imd-ficha')
+  await expect(f).toHaveClass(/aberta/)
+  // a gaveta ocupa a altura toda da janela (dentro do .fade-in ela saía cortada — transform vira containing block)
+  await expect.poll(async () => { const r = await f.boundingBox(); return r && Math.round(r.y) === 0 && Math.round(r.height) === 860 }).toBe(true)
+  await expect(f.locator('.imd-prox')).toContainText('Próximo passo')
+  await expect(f.locator('.imd-prox button')).toHaveText('Registrar cobrança')
+  await expect(f.locator('.imd-sicar')).toContainText('Cancelado no SICAR entre')
+  await expect(f.locator('.imd-evs li').first()).toContainText('SICAR: CAR cancelado')   // mais recente primeiro
+  expect(page.url()).toContain('demanda=d1')
+  await page.keyboard.press('Escape')
+  await expect(f).not.toHaveClass(/aberta/)
+})
+
+test('nova demanda: recusa CAR inválido e manda os vínculos', async ({ page }) => {
+  await abrir(page)
+  await page.click('[data-imd="nova"]', { timeout: 20_000 })
+  const j = page.locator('.modal-overlay.aberto')
+  await expect(j.locator('#imd-n-tipo option').first()).toHaveText('Pedido de cancelamento de CAR')
+  await page.fill('#imd-n-tit', 'Cancelamento de CAR na ESEC')
+  await page.fill('#imd-n-car', 'AC-123')
+  await page.click('.modal-overlay.aberto [data-ok]')
+  expect(await page.evaluate(() => window.__RPC.filter(r => r.fn === 'imac_demanda_salvar').length)).toBe(0)
+  await page.fill('#imd-n-car', CAR.toLowerCase())
+  await expect(j.locator('#imd-n-car-av')).toContainText('1 CAR reconhecido')
+  await page.click('.modal-overlay.aberto [data-ok]')
+  await expect.poll(() => page.evaluate(() => window.__RPC.filter(r => r.fn === 'imac_demanda_salvar').length)).toBe(1)
+  const p = await page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_demanda_salvar').args.p)
+  expect(p).toMatchObject({ assunto: 'car', tipo_documento: 'cancelamento_car', vinculos: [{ tipo: 'car', ref: CAR }] })
+})
+
+test('cancelamentos observados: pedido de origem e "sem pedido da SEMA"', async ({ page }) => {
+  await abrir(page, { url: 'painel-gestor.html?visao=cancelamentos' })
+  const t = page.locator('.imd-tab')
+  await expect(t.locator('tbody tr')).toHaveCount(2, { timeout: 20_000 })
+  await expect(t).toContainText('Sem pedido da SEMA')
+  await expect(t).toContainText('sem resposta oficial')
+  await page.click('[data-imd-canc]')
+  await expect(t.locator('tbody tr')).toHaveCount(1)
+  await t.locator('[data-imd-abrir="d1"]').click()
+  await expect(page.locator('#imd-ficha')).toHaveClass(/aberta/)
+})
+
+test('celular: o quadro empilha e nada rola de lado', async ({ page }) => {
+  await abrir(page, { largura: 390 })
+  await expect(page.locator('.imd-card').first()).toBeVisible({ timeout: 20_000 })
+  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  if (sobra > 1) console.log(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > 392).slice(0, 12).map(e => e.tagName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().right))))
+  expect(sobra).toBeLessThanOrEqual(1)
+})
+
+test('sino: aviso de demanda leva ao Painel do Gestor com a demanda aberta', async ({ page }) => {
+  await abrir(page)
+  const link = await page.evaluate(() => window.SigucSino && window.SigucSino.link
+    ? window.SigucSino.link({ tipo: 'sistema', subtipo: 'imac_prazo', demanda_id: 'd1' }) : null)
+  if (link !== null) expect(link).toContain('painel-gestor.html?visao=imac&demanda=d1')
+  else expect(fs.readFileSync(path.join(__dirname, '..', 'js', 'sino.js'), 'utf8')).toContain("sub.indexOf('imac_') === 0")
+})

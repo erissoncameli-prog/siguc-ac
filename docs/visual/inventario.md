@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 54 · **já no design system (body.mesa):** 54 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1376 · **emojis:** 288 · **style inline:** 2604 · **JS inline:** 37686 linhas
+**Telas de mesa:** 54 · **já no design system (body.mesa):** 54 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1376 · **emojis:** 288 · **style inline:** 2604 · **JS inline:** 37714 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -33,7 +33,7 @@
 | B | `netflora` | sim | 0 | 1 | 2 | 0 | 375 |  |
 | B | `ocorrencias` | sim | 0 | 1 | 0 | 0 | 147 |  |
 | B | `painel-fogo-desmatamento` | sim | 0 | 2 | 0 | 3 | 515 |  |
-| B | `painel-gestor` | sim | 0 | 1 | 0 | 50 | 536 |  |
+| B | `painel-gestor` | sim | 0 | 1 | 0 | 50 | 564 |  |
 | B | `pesquisas` | sim | 0 | 2 | 0 | 74 | 1602 |  |
 | B | `relatorios` | sim | 0 | 1 | 0 | 69 | 852 |  |
 | B | `unidades` | sim | 0 | 1 | 0 | 1 | 425 |  |

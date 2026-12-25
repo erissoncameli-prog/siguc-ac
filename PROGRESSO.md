@@ -3,7 +3,14 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 22/12/2026
+## Estado atual — 25/12/2026
+
+- **Demandas ao IMAC no Painel do Gestor (25/12, `main`)**: troca no topo Avisos | Demandas ao IMAC | Cancelamentos
+  observados. Quadro com próximo passo, prazo de 30 dias com aviso no sino, ficha com linha do tempo, e o CAR cancelado no
+  SICAR ligado ao pedido de origem (atendido sozinho). Migration 388 (388, 388b, 388c) aplicada em produção; os 4 dossiês de
+  2026 entraram como "Para enviar" — registrar o envio de cada um no Painel quando o ofício sair. A foto diária também confere,
+  pelo código, os CARs de demandas fora das 9 UCs. Sem mudança em `pwa/sw.js`.
+
 
 - **Fundo Amazônia, painel novo (22/12, `main`)**: o Painel abre na visão da gestão e tem um botão para a mesa de controle
   (mapa de itens, fila das contratações, financeiro × físico). Sem migration. Ritmo e gráfico mensal aparecem depois de

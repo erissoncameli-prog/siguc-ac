@@ -238,17 +238,14 @@ test('emitir: PDF sem dado do titular, com minuta e SNUC; hash = SHA-256 do arqu
   if (process.env.FOLHA_SAIDA) fs.writeFileSync(require('node:path').join(process.env.FOLHA_SAIDA, 'dossie.pdf'), buf)
 })
 
-test('aba Solicitações: lista, atualiza situação e mostra os modelos com as marcas [CONFERIR]', async ({ page }) => {
+test('aba Solicitações: lista, leva ao Painel do Gestor e mostra os modelos com as marcas [CONFERIR]', async ({ page }) => {
   await abrir(page, '#sol');
   const aba = page.locator('#aba-sol')
   await expect(aba).toContainText('SOLCAR-2026-0007', { timeout: 20_000 })
   await expect(aba).toContainText('minuta')
   await expect(aba.locator('#carsol-modelos tbody tr')).toHaveCount(3)
   await expect(aba.locator('#carsol-modelos button:has-text("Validar")').first()).toBeDisabled()   // ainda há [CONFERIR]
-  await aba.locator('[data-acao="status"]').click()
-  await page.fill('#carsol-doc', 'Ofício nº 12/2026')
-  await page.click('#carsol-salvar')
-  await expect(page.locator('#carsol-modal-status')).toHaveCount(0)
-  const st = await page.evaluate(() => window.__rpc.find(r => r.nome === 'car_solicitacao_mudar_status').args)
-  expect(st).toMatchObject({ p_id: 's1', p_status: 'enviado_imac', p_documento_ref: 'Ofício nº 12/2026' })
+  // migration 388: o acompanhamento passou para o Painel do Gestor › Demandas ao IMAC
+  await expect(aba.locator('a:has-text("Acompanhar")').first()).toHaveAttribute('href', 'painel-gestor.html?visao=imac')
+  await expect(aba.locator('[data-acao="status"]')).toHaveCount(0)
 })

@@ -1440,7 +1440,8 @@ agregação do quadro em `js/car-uc-relatorio.js` (`carucSerieInscricoes`/`caruc
   vez só). Mapas e bibliotecas são preparados ANTES de pedir o protocolo — o que
   pode falhar devagar não deixa pedido órfão. PDF que não chegou a ser guardado:
   arquivar e emitir outro.
-- **Fluxo** (`car_solicitacao_mudar_status`): emitido → enviado ao IMAC (nº do
+- **Fluxo** (desde a migration 388 o acompanhamento é no Painel do Gestor › Demandas ao IMAC, ver seção própria; o texto
+  abaixo descreve a regra original, hoje espelhada pela demanda) (`car_solicitacao_mudar_status`): emitido → enviado ao IMAC (nº do
   ofício obrigatório) → declarante notificado → deferido/indeferido/retificado
   (decisão descrita); aberto → arquivado. Um pedido aberto por CAR+UC (índice único
   parcial). Histórico em `car_solicitacoes_imac_historico`; trilha de auditoria (269)
@@ -1457,6 +1458,48 @@ agregação do quadro em `js/car-uc-relatorio.js` (`carucSerieInscricoes`/`caruc
 - Pendente (dado humano): Jurídico resolver os `[CONFERIR …]` e validar os 3
   modelos; cadastrar o gestor das UCs (`unidades_conservacao.gestor_id`).
 - Sem mudança em `pwa/sw.js` (tela de mesa).
+
+## Regra do sistema — Demandas ao IMAC no Painel do Gestor (migration 388, 25/12/2026)
+Pedido do dono: acompanhar TODA demanda enviada ao IMAC (não só o dossiê do CAR) e ligar o CAR cancelado no SICAR ao
+pedido de origem, porque o IMAC pode nunca responder oficialmente. Decisões: prazo padrão **30 dias**; CAR cancelado visto no
+SICAR passa a demanda a **"atendido_sicar" sozinho**; organização por **assunto** (CAR, alertas, ocorrências, embargos,
+projetos de análise, outro); os outros departamentos entram depois. Proposta aprovada no artifact "Demandas ao IMAC — proposta".
+- **Banco**: `imac_demandas` (protocolo IMAC-AAAA-NNNN, assunto, tipo de documento, situação rascunho → enviado → em_analise →
+  respondido / conferir_sicar / atendido_sicar → concluido / arquivado, prazo, ofício, resposta), `imac_demanda_vinculos`
+  (car | alerta | ocorrencia | embargo | projeto; rótulo montado no banco; `sicar_no_envio`/`sicar_visto`), `imac_demanda_eventos`
+  (linha do tempo, só inclusão), `imac_car_situacao` (CAR fora das UCs da foto). Leitura `pode_ver('monitoramento')`, **escrita
+  só por** `imac_demanda_salvar(p)` e `imac_demanda_acao(id, ação, p)` (enviar, em_analise, reiterar, responder, concluir,
+  confirmar_sicar, descartar_sicar, arquivar, reabrir, nota) — regra e textos mínimos no banco; a tela (`js/imac-demandas.js`)
+  só repete rótulo, prazo e "próximo passo". Leitura da tela: `vw_imac_demandas` e `imac_demanda_detalhe(id)`.
+- **Cobrança = evento da mesma demanda** (reiteracoes + 1, prazo recomeça), nunca demanda nova. Resposta "pede complemento"
+  deixa reenviar. Concluir sem resposta oficial (atendido/conferir) exige texto. Datas no futuro são recusadas.
+- **Documentos** no bucket privado `imac-documentos` (`<demanda_id>/<uuid>.ext`, SHA-256 do navegador, conferido em
+  `storage.objects`; sem UPDATE/DELETE).
+- **Dossiê do CAR na UC vira demanda** por gatilho (`trg_imac_dossie_ins`; PDF copiado ao ser guardado) e as ações da demanda
+  espelham o status antigo do dossiê (`_imac_espelho_car`). `car_solicitacao_mudar_status` agora só recusa (o acompanhamento é no
+  Painel). Os 4 dossiês de 2026 entraram como rascunho (emitido ≠ enviado).
+- **SICAR**: `imac_sicar_conferir()` roda no fim de `car_sicar_pos_processar` (também na linha de base): compara o estado atual
+  do CAR (foto diária; fora das UCs, `imac_car_situacao`, preenchida por `scripts/car_sicar_foto.py` pela lista
+  `imac_car_codigos_fora()` → `imac_car_situacao_registrar`) com o do envio. Cancelamento de TODOS os CARs de um pedido de
+  cancelamento ⇒ `atendido_sicar` com o evento "cancelado entre X e Y"; outra mudança relevante (cancelado em outro tipo de
+  demanda, polígono ou tipo do imóvel mudou) ⇒ `conferir_sicar` (o gestor confirma ou descarta com motivo). CAR já cancelado
+  no envio não conta como atendimento. Aviso no sino uma vez por mudança. Consulta `vw_imac_cancelamentos_observados` = CAR
+  cancelado observado + o pedido de origem (ou "sem pedido da SEMA").
+- **Prazos**: `imac_prazos_rotina()` (pg_cron `imac-prazos-diario`, 11:17 UTC) avisa responsável e gestor da UC 5 dias antes e
+  no vencimento, uma vez por prazo (`meta.ref`). Avisos = `tipo 'sistema'`, `meta.modulo='imac'`, subtipos `imac_*`, com
+  `demanda_id` (o `sino_resumo` passou a devolver) → `sinoLink` leva a `painel-gestor.html?visao=imac&demanda=<id>`.
+- **Tela** (`pages/painel-gestor.html`): troca no topo **Avisos | Demandas ao IMAC | Cancelamentos observados**
+  (`?visao=imac|cancelamentos`). Quadro em 4 colunas (Para enviar · Aguardando o IMAC, prazo mais perto primeiro · Para concluir ·
+  Concluídas 30 dias), faixa "Hoje" (prazo vencido, SICAR para conferir, para enviar, para concluir — só o que for > 0, clique
+  filtra), filtros por assunto/UC/busca/"só as minhas", botão do próximo passo no próprio cartão, ficha em gaveta (próximo passo,
+  dados, vínculos com a situação no SICAR, outras ações, linha do tempo) e "Nova demanda" em 3 passos. Código em
+  `js/imac-demandas-tela.js` (`imd*`), CSS `css/imac-demandas.css` (prefixo `imd-`, só tokens).
+  ⚠️ Gaveta fica no `<body>` (dentro do `.fade-in` saía cortada — transform) e `.imd-ficha[hidden]` precisa de `display:none`
+  (o `display:flex` da gaveta vencia o atributo e a página rolava 378 px de lado no celular). ⚠️ `css/painel-gestor.css` fixa todo
+  `.modal` em 400 px com padding: janela nova nesta página usa classe própria (`.modal.imd-janela`).
+- Aba "Solicitações ao IMAC" de Relatórios segue listando os dossiês e os modelos; o botão "Acompanhar" leva ao Painel.
+- Guardas: `supabase/tests/car/30_imac_demandas.sql` (9 passos, produção em transação desfeita) e `tests/imac-demandas.test.js`
+  (7; contrafactual conferido na gaveta e no celular); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha

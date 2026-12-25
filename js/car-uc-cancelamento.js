@@ -528,7 +528,7 @@ async function carsolRenderAba(el) {
   el.innerHTML = `
     <div class="card" style="margin-bottom:16px">
       <div class="card-header"><div><div class="card-title">Pedidos ao IMAC — CAR em UC</div>
-        <div class="card-subtitle">Cancelamento ou retificação de inscrições que incidem em unidade de conservação. O pedido nasce na aba "CAR na UC", pelo botão de cada imóvel.</div></div>
+        <div class="card-subtitle">Cancelamento ou retificação de inscrições que incidem em unidade de conservação. O pedido nasce na aba "CAR na UC", pelo botão de cada imóvel. O envio, a resposta e o prazo são acompanhados no <a href="painel-gestor.html?visao=imac">Painel do Gestor › Demandas ao IMAC</a>.</div></div>
         <button type="button" class="btn btn-sm btn-secondary" id="carsol-conferir">Conferir situação no SICAR</button></div>
       <div class="card-body">
         <div class="filter-bar" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
@@ -588,7 +588,6 @@ function _carsolDesenharLista() {
     box.innerHTML = `<p class="caruc-nota" style="padding:12px 0">${_carsolLista.length ? 'Nenhum pedido com esses filtros.' : 'Nenhum pedido emitido ainda. Gere o relatório "CAR na UC" e use o botão "Pedido ao IMAC" na linha do imóvel.'}</p>`
     return
   }
-  const pode = carucSolPodeEditar()
   box.innerHTML = `<div class="table-wrap"><table class="table">
     <thead><tr><th>Protocolo</th><th>UC · CAR</th><th>Pedido</th><th class="num">Na UC</th><th>Situação do pedido</th><th>SICAR (emissão → agora)</th><th>Emitido</th><th>Ações</th></tr></thead>
     <tbody>${lista.map(s => {
@@ -605,10 +604,10 @@ function _carsolDesenharLista() {
         <td style="white-space:nowrap">
           ${s.pdf_path ? `<button type="button" class="btn btn-xs btn-secondary" data-acao="pdf" data-id="${s.id}">PDF</button>` : '<span class="caruc-nota" title="O PDF não chegou a ser guardado. Arquive este pedido e emita outro.">sem PDF</span>'}
           <button type="button" class="btn btn-xs btn-secondary" data-acao="hist" data-id="${s.id}">Histórico</button>
-          ${pode && CARSOL_PROXIMOS[s.status] ? `<button type="button" class="btn btn-xs btn-primary" data-acao="status" data-id="${s.id}">Atualizar</button>` : ''}
+          <a class="btn btn-xs btn-primary" href="painel-gestor.html?visao=imac">Acompanhar</a>
         </td></tr>`
     }).join('')}</tbody></table></div>
-    <p class="caruc-nota">Situação no SICAR: o botão "Conferir situação no SICAR" consulta o SICAR ao vivo para os pedidos em andamento. CAR que aparece cancelado avisa quem emitiu, mas o status do pedido só muda quando alguém registra a decisão do IMAC.</p>`
+    <p class="caruc-nota">Situação no SICAR: o botão "Conferir situação no SICAR" consulta o SICAR ao vivo para os pedidos em andamento. Cada pedido virou uma demanda no Painel do Gestor, onde o envio, a resposta e o cancelamento visto no SICAR são registrados.</p>`
 }
 
 async function carsolBaixarPdf(s, btn) {

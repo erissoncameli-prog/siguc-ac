@@ -1,0 +1,133 @@
+/* Demandas ao IMAC — Painel do Gestor (migration 388). Prefixo imd-. Só tokens da mesa (claro e escuro).
+   Situação sempre em TEXTO; cor só reforça. */
+
+/* Troca Avisos × Demandas × Cancelamentos */
+.imd-modo { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--sup-2); border: 1px solid var(--lin); border-radius: var(--raio-lg); width: max-content; max-width: 100%; overflow-x: auto; }
+.imd-modo-b { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 7px 14px; border: none; border-radius: var(--raio); background: transparent; color: var(--txt-2); font: 600 13px var(--font-sans); cursor: pointer; }
+.imd-modo-b:hover { color: var(--txt); }
+.imd-modo-b.on { background: var(--sup); color: var(--txt); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.imd-modo + #pg-avisos .pg-wrapper { height: calc(100vh - 160px); }
+
+.imd { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.imd-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.imd-titulo { font: 700 18px var(--font-sans); color: var(--txt); margin: 0 0 4px; }
+.imd-sub { margin: 0; color: var(--txt-2); font-size: 13px; max-width: 760px; line-height: 1.5; }
+.imd-erro { color: var(--erro); }
+
+/* Faixa "Hoje" */
+.imd-hoje { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+.imd-hoje-c { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--sup); border: 1px solid var(--lin); border-radius: var(--raio-lg); color: var(--txt); font: 500 13px var(--font-sans); text-align: left; cursor: pointer; }
+span.imd-hoje-c { cursor: default; }
+.imd-hoje-c:hover { border-color: var(--lin-forte); }
+.imd-hoje-c.on { border-color: var(--pri-600); box-shadow: inset 0 0 0 1px var(--pri-600); }
+.imd-hoje-n { font: 700 22px var(--font-sans); font-variant-numeric: tabular-nums; line-height: 1; }
+.imd-hoje-c.erro .imd-hoje-n { color: var(--erro); }
+.imd-hoje-c.alerta .imd-hoje-n { color: var(--alerta); }
+.imd-hoje-c.ok .imd-hoje-n { color: var(--ok); }
+.imd-hoje-vazio { margin: 0; color: var(--txt-2); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+
+/* Filtros */
+.imd-filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.imd-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.imd-chips .mesa-chip { display: inline-flex; align-items: center; gap: 5px; }
+.imd-sel { max-width: 260px; }
+.imd-busca { max-width: 280px; flex: 1 1 200px; }
+.imd-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--txt); cursor: pointer; }
+.imd-mt { margin-top: 12px; }
+
+/* Quadro */
+.imd-quadro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.imd-col { background: var(--sup-2); border: 1px solid var(--lin); border-radius: var(--raio-lg); padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.imd-col-cab { display: flex; justify-content: space-between; align-items: center; font: 700 12px var(--font-sans); color: var(--txt-2); text-transform: uppercase; letter-spacing: .04em; padding: 2px 4px; }
+.imd-col-n { font-variant-numeric: tabular-nums; color: var(--txt); }
+.imd-col-lista { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 380px); min-height: 60px; overflow-y: auto; }
+.imd-vazio { color: var(--txt-3); font-size: 12.5px; margin: 6px 4px; }
+.imd-ver-todas { align-self: flex-start; }
+
+.imd-card { background: var(--sup); border: 1px solid var(--lin); border-radius: var(--raio); padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+.imd-card:hover { border-color: var(--lin-forte); }
+.imd-card:focus-visible { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.imd-card-l1 { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.imd-prot { font: 600 11.5px var(--font-mono, ui-monospace, monospace); color: var(--txt-2); }
+.imd-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--txt-2); background: var(--sup-2); border: 1px solid var(--lin); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.imd-card-tit { font: 600 13.5px var(--font-sans); color: var(--txt); line-height: 1.35; overflow-wrap: anywhere; }
+.imd-card-meta { font-size: 12px; color: var(--txt-2); }
+.imd-card-sit { font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--txt-2); }
+.imd-card-acao { align-self: flex-start; margin-top: 2px; }
+.imd-reit { color: var(--alerta-txt); }
+
+.imd-prazo { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.imd-prazo.vencido { color: var(--erro); }
+.imd-prazo.breve { color: var(--alerta); }
+.imd-prazo.ok { color: var(--txt-2); font-weight: 500; }
+.imd-sit-conferir_sicar { color: var(--alerta); font-weight: 600; }
+.imd-sit-atendido_sicar, .imd-sit-concluido { color: var(--ok); font-weight: 600; }
+.imd-sit-respondido { color: var(--info); font-weight: 600; }
+.imd-sit-arquivado { color: var(--txt-3); }
+
+/* Ficha (gaveta à direita) */
+.imd-ficha { position: fixed; top: 0; right: 0; bottom: 0; z-index: 250; width: min(520px, 100vw); display: flex; flex-direction: column; border-left: 1px solid var(--lin); box-shadow: -12px 0 32px rgba(0, 0, 0, .14);
+  transform: translateX(100%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
+.imd-ficha[hidden] { display: none; }
+.imd-ficha.aberta { transform: none; visibility: visible; transition: transform .22s ease, visibility 0s; }
+.imd-ficha-cab { display: flex; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--lin); flex-shrink: 0; }
+.imd-ficha-tit { font: 700 16px var(--font-sans); margin: 6px 0 4px; color: var(--txt); overflow-wrap: anywhere; }
+.imd-ficha-sit { font-size: 13px; }
+.imd-ficha-corpo { padding: 16px 20px 28px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+.imd-prox { border: 1px solid var(--lin-forte); border-radius: var(--raio-lg); padding: 14px 16px; background: var(--sup-2); }
+.imd-prox.urgente { border-color: var(--erro); }
+.imd-prox-rot { font: 700 11px var(--font-sans); text-transform: uppercase; letter-spacing: .05em; color: var(--pri-600); }
+.imd-prox.urgente .imd-prox-rot { color: var(--erro); }
+.imd-prox p { margin: 6px 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--txt); }
+.imd-sec h4 { font: 700 12px var(--font-sans); text-transform: uppercase; letter-spacing: .04em; color: var(--txt-2); margin: 0 0 8px; }
+.imd-dl { margin: 0; display: grid; gap: 6px; }
+.imd-dl-l { display: grid; grid-template-columns: 150px 1fr; gap: 10px; font-size: 13px; }
+.imd-dl-l dt { color: var(--txt-2); }
+.imd-dl-l dd { margin: 0; color: var(--txt); overflow-wrap: anywhere; }
+.imd-desc { font-size: 13px; color: var(--txt); white-space: pre-wrap; margin: 10px 0 0; }
+.imd-docs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.imd-vincs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.imd-vinc { display: grid; grid-template-columns: 82px 1fr; gap: 2px 10px; font-size: 13px; padding: 8px 10px; border: 1px solid var(--lin); border-radius: var(--raio); background: var(--sup); }
+.imd-vinc-tipo { color: var(--txt-2); font-size: 12px; }
+.imd-vinc-rot { overflow-wrap: anywhere; }
+.imd-sicar { grid-column: 2; font-size: 12.5px; font-weight: 600; }
+.imd-sicar.ok { color: var(--ok); }
+.imd-sicar.alerta { color: var(--alerta); }
+.imd-sicar.neutro { color: var(--txt-2); font-weight: 500; }
+.imd-cod { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; word-break: break-all; }
+.imd-nota { font-size: 12px; color: var(--txt-2); line-height: 1.45; margin: 8px 0 0; }
+.imd-outras { display: flex; gap: 8px; flex-wrap: wrap; }
+.imd-evs { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--lin); display: flex; flex-direction: column; gap: 12px; }
+.imd-ev { position: relative; font-size: 13px; }
+.imd-ev::before { content: ''; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--sup); border: 2px solid var(--lin-forte); }
+.imd-ev-sicar::before { border-color: var(--alerta); }
+.imd-ev-respondida::before, .imd-ev-concluida::before { border-color: var(--ok); }
+.imd-ev-enviada::before, .imd-ev-reiterada::before { border-color: var(--pri-600); }
+.imd-ev-quando { font-size: 11.5px; color: var(--txt-3); }
+.imd-ev-txt { color: var(--txt); overflow-wrap: anywhere; margin: 2px 0 4px; }
+
+/* Formulários */
+.imd-acao-cab { margin: 0 0 10px; font-size: 13px; color: var(--txt-2); }
+.imd-rot { display: block; font: 600 12.5px var(--font-sans); color: var(--txt); margin: 12px 0 5px; }
+.imd-opc { font-weight: 400; color: var(--txt-3); }
+.imd-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.imd-curto { max-width: 140px; }
+.imd-passo { display: flex; align-items: center; gap: 8px; font: 700 13px var(--font-sans); color: var(--txt); margin: 16px 0 8px; }
+.imd-passo:first-child { margin-top: 0; }
+.imd-passo-n { width: 22px; height: 22px; border-radius: 50%; background: var(--pri-600); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.imd-pick { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; padding: 6px 2px; }
+.imd-pick-l { align-items: flex-start; }
+.imd-tab td { vertical-align: top; }
+
+@media (max-width: 1100px) { .imd-quadro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .imd-quadro { grid-template-columns: minmax(0, 1fr); }
+  .imd-col-lista { max-height: none; }
+  .imd-2col { grid-template-columns: 1fr; }
+  .imd-dl-l { grid-template-columns: 1fr; gap: 0; }
+  .imd-sel, .imd-busca { max-width: none; flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .imd-ficha, .imd-ficha.aberta { transition: none; } }
+
+/* painel-gestor.css fixa todo .modal em 400 px com padding próprio: as janelas das demandas usam o molde do sistema */
+.modal.imd-janela { width: 100%; padding: 0; }
