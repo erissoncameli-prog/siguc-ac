@@ -1,6 +1,6 @@
 # Ajuda guiada em todas as telas — plano
 
-Status: **PROPOSTA (25/12/2026), nada codado.** Aguarda as decisões da §7. Pedido do dono: guia de ajuda e orientação
+Status: **solução B aprovada; fase 0 pronta (25/12/2026)**, esperando o teste do dono antes da fase 1. Pedido do dono: guia de ajuda e orientação
 guiada em todas as telas, bem claro e intuitivo.
 
 ## 1. O que existe hoje (medido em 25/12/2026)
@@ -54,8 +54,7 @@ Licença do driver.js lida no próprio pacote; as demais, do registro do npm.
 js/guia-app.js            motor (corrigido): balão junto do alvo, Esc só do guia, tema, "fazer comigo", espera do elemento
 css/guia-app.css          tokens da mesa com reserva para os apps de campo
 js/ajuda.js               SigucAjuda: gaveta, busca, ?guia=<slug>, passeio inicial. Carregado pelo layout.js (como o sino)
-js/ajuda/indice.js        lista leve de todas as telas e guias (para a busca); carregada ao abrir a gaveta
-js/ajuda/<grupo>.js       conteúdo: principal, deuc, brigadas, biomonitor, derhqa, frota, projetos, sistema
+js/ajuda/<grupo>.js       conteúdo: geral (Visão Geral, passeio, glossário), deuc, brigadas, biomonitor, derhqa, frota, projetos, sistema
 tests/ajuda-*.test.js     guardas da §6
 ```
 
@@ -88,9 +87,9 @@ Cada fase vai à produção sozinha e já serve a quem usa aquele setor.
 
 | Fase | Entrega | Telas |
 |---|---|---|
-| 0 | Motor corrigido, gaveta, busca, passeio "Conhecer o SIGUC" e **piloto no Painel do Gestor**. O dono testa antes de seguir | 1 |
-| 1 | Principal e DEUC: Visão Geral, Dashboard Executivo, Mapa das UCs, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas | 8 |
-| 2 | Frota: Minhas Tarefas, Solicitar Viagem, Agenda, Painel, Desempenho, Administrar e as 5 abas dela | 11 |
+| 0 | Motor corrigido, gaveta, busca, passeio "Conhecer o SIGUC" na Visão Geral e **piloto no Painel do Gestor**. O dono testa antes de seguir. **Pronta** | 2 |
+| 1 | Principal e DEUC: Dashboard Executivo, Mapa das UCs, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas | 7 |
+| 2 | Frota: Minhas Tarefas, Solicitar Viagem, Agenda, Painel, Administrar e as 6 abas dela | 11 |
 | 3 | Brigadas (4) e Biomonitor (7) | 11 |
 | 4 | Água convertida para a gaveta (5), Bacias, Plataformas, Boletim e Ar (4), Socioeconômico, Fundo Amazônia, Sistema (6) | 17 |
 | 5 | Apps de campo sem guia (Brigadas, Frota, Socioeconômico, Projeto em campo) e Portal do Pesquisador | 4 apps + portal |
@@ -108,9 +107,7 @@ Impacto em aplicativos: `js/layout.js` está no pacote do Frota e o motor no da 
 - Esc com janela aberta fecha só o guia; a janela e o que foi digitado ficam.
 - Claro/escuro, 1280 e 390 px, só teclado. Os testes atuais da Água e do Biomonitor continuam passando.
 
-## 7. Decisões pendentes
+## 7. Decisões
 
-1. Solução A, B ou C. Recomendação: **B**.
-2. Primeiro acesso: convite discreto que a pessoa pode dispensar (recomendado) ou passeio que abre sozinho.
-3. Ordem dos setores depois do piloto. Recomendação: a da §5 (DEUC, Frota, Brigadas e Biomonitor, demais).
-4. Quem do setor confere os textos de cada fase antes de publicar.
+- 25/12/2026: solução **B**; primeiro acesso = **convite que a pessoa pode dispensar** (dentro da Visão Geral, uma vez por pessoa no aparelho).
+- Pendente: ordem dos setores (vale a da §5 se nada for dito) e quem confere os textos de cada setor.

@@ -25,13 +25,24 @@ const _GUIA_PENDENTE = 'siguc_guia_pendentes'   // conclusões ainda não enviad
 //         passos:[{titulo,texto,icone,alvo,tela,lista:[],figura}]}],
 //         verbetes:{chave:{titulo,texto,figura}}, aoTrocarTela(idTela) }
 //   figura = função que devolve HTML (desenho declarado no código)
+//
+// Telas de MESA (js/ajuda.js) declaram cat.balao = true e ganham:
+//   • o texto num balão JUNTO do elemento destacado, que acompanha a tela;
+//   • passo.dentro = { abrir, janela, fechar }: o passo mora numa janela/aba. Se `janela` não está à
+//     vista, o motor clica em `abrir` (só botão que ABRE algo, nunca grava) e espera; em "Me mostre",
+//     clica em `fechar` ao sair;
+//   • guiaAbrir(slug, { fazer: true }) = "Fazer comigo": a tela fica viva e o passo com
+//     acao 'clique' | 'escolher' (`clicavel` = o que conta como escolha) avança quando a PESSOA age;
+//     acao 'escrever' só muda o botão para Continuar. `faca` é a frase do "Sua vez".
+//     O guia NUNCA clica em salvar/enviar/aprovar/apagar: o último passo só destaca o botão.
+//   • cat.chave (progresso por pessoa no aparelho), cat.semBotao, cat.aoConcluir(slug, fazer).
 function guiaDefinir(cat) {
   _guiaCat = cat
   _guiaEnviarPendentes()
   // Topbar das telas de mesa (js/layout.js): o botão nasce escondido e
   // só aparece onde há catálogo declarado.
   const btn = typeof document !== 'undefined' && document.getElementById('topbar-guia')
-  if (btn) {
+  if (btn && !cat.semBotao) {
     btn.hidden = false
     if (!btn.dataset.ligado) {
       btn.dataset.ligado = '1'
@@ -65,7 +76,7 @@ function _guiaPorSlug(slug) {
 }
 
 // ── Progresso (local; o banco é registro secundário) ───────────
-function _guiaChave() { return 'siguc_guia_' + (_guiaCat?.escopo || 'geral') }
+function _guiaChave() { return 'siguc_guia_' + (_guiaCat?.chave || _guiaCat?.escopo || 'geral') }
 
 function _guiaLerProgresso() {
   try { return JSON.parse(localStorage.getItem(_guiaChave()) || '{}') || {} }
@@ -212,8 +223,182 @@ function guiaAbrirCentral() {
 // ── Leitura de um guia ────────────────────────────────────────
 function guiaAbrir(slug, opts = {}) {
   const g = _guiaPorSlug(slug); if (!g) return
-  _guiaEst = { slug, guia: g, i: Math.max(0, opts.passo || 0), voltarCentral: opts.voltarCentral !== false }
+  _guiaIniciar({ slug, guia: g, i: Math.max(0, opts.passo || 0), voltarCentral: opts.voltarCentral !== false,
+    fazer: !!opts.fazer && !!_guiaCat.balao })
+}
+
+// Um passo só, fora de qualquer guia ("Ver na tela"): não marca nada como concluído.
+function guiaMostrarPasso(passo) {
+  _guiaIniciar({ slug: null, avulso: true, guia: { titulo: '', passos: [passo] }, i: 0, voltarCentral: false, fazer: false })
+}
+
+function _guiaIniciar(est) {
+  _guiaLimparPasso()
+  _guiaFecharAberta()
+  _guiaEst = est
+  _guiaEst.origem = document.activeElement
   _guiaRenderPasso()
+}
+
+function guiaEstaAberto() {
+  const r = typeof document !== 'undefined' && document.getElementById('guia-raiz')
+  return !!r && !r.hidden
+}
+
+// ── Balão, janela do passo e "Fazer comigo" (só com cat.balao) ──
+// Primeiro elemento do seletor que está mesmo à vista (menu recolhido para fora da tela não conta).
+function _guiaAlvoEl(seletor) {
+  if (!seletor) return null
+  return [...document.querySelectorAll(seletor)].find(el => {
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && r.right > 4 && r.left < window.innerWidth - 4 &&
+      getComputedStyle(el).visibility !== 'hidden'
+  }) || null
+}
+
+function _guiaEsperar(seletor, ms) {
+  return new Promise(ok => {
+    const t0 = Date.now()
+    ;(function ver() {
+      if (_guiaAlvoEl(seletor) || Date.now() - t0 > ms) { ok(); return }
+      setTimeout(ver, 60)
+    })()
+  })
+}
+
+function _guiaFecharAberta() {
+  const d = _guiaEst?.abriu
+  if (!d) return
+  _guiaEst.abriu = null
+  if (_guiaAlvoEl(d.janela)) _guiaAlvoEl(d.fechar)?.click()
+}
+
+async function _guiaPreparar(p, est) {
+  const d = p.dentro
+  if (est.abriu && (!d || d.janela !== est.abriu.janela)) _guiaFecharAberta()
+  if (d && !_guiaAlvoEl(d.janela)) {
+    const botao = _guiaAlvoEl(d.abrir)
+    if (botao) {
+      if (d.fechar && !est.fazer) est.abriu = d
+      botao.click()
+      await _guiaEsperar(d.janela, 3000)
+    }
+  }
+  if (p.alvo && d) await _guiaEsperar(p.alvo, 1200)
+}
+
+function _guiaLimparPasso() {
+  if (!_guiaEst) return
+  clearInterval(_guiaEst.relogio); _guiaEst.relogio = null
+  _guiaEst.soltar?.(); _guiaEst.soltar = null
+}
+
+function _guiaIrPara(i) { _guiaLimparPasso(); _guiaEst.i = i; _guiaRenderPasso() }
+
+// Balão ao lado do alvo: embaixo, em cima, à direita, à esquerda; sem lugar, no canto de baixo.
+function _guiaPosicionar(rolar) {
+  const raiz = _guiaRaiz(), spot = raiz.querySelector('.guia-spot'), painel = raiz.querySelector('.guia-painel')
+  if (!spot || !painel || !_guiaEst) return
+  const passo = _guiaEst.guia.passos[_guiaEst.i]
+  const el = _guiaAlvoEl(passo.alvo)
+  raiz.classList.toggle('com-alvo', !!el)
+  spot.hidden = !el
+  if (!el) { painel.style.top = painel.style.left = ''; return }
+  if (rolar) { try { el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' }) } catch {} }
+  const r = el.getBoundingClientRect(), m = 6, folga = 14, W = window.innerWidth, H = window.innerHeight
+  const x1 = Math.max(4, r.left - m), y1 = Math.max(4, r.top - m)
+  const x2 = Math.min(W - 4, r.right + m), y2 = Math.min(H - 4, r.bottom + m)
+  spot.style.left = x1 + 'px'; spot.style.top = y1 + 'px'
+  spot.style.width = Math.max(0, x2 - x1) + 'px'; spot.style.height = Math.max(0, y2 - y1) + 'px'
+  const w = painel.offsetWidth, h = painel.offsetHeight
+  const cabe = (v, tam, total) => Math.max(12, Math.min(v, total - tam - 12))
+  let top, left
+  if (y2 + folga + h <= H - 8)      { top = y2 + folga; left = cabe(x1, w, W) }
+  else if (y1 - folga - h >= 8)     { top = y1 - folga - h; left = cabe(x1, w, W) }
+  else if (x2 + folga + w <= W - 8) { left = x2 + folga; top = cabe(y1, h, H) }
+  else if (x1 - folga - w >= 8)     { left = x1 - folga - w; top = cabe(y1, h, H) }
+  else                              { left = W - w - 16; top = H - h - 16 }
+  painel.style.left = Math.max(12, left) + 'px'; painel.style.top = Math.max(8, top) + 'px'
+}
+
+// Liga o passo à tela viva: reposiciona, percebe janela fechada e avança quando a pessoa age.
+function _guiaLigarPasso(p, proximo) {
+  const est = _guiaEst, raiz = _guiaRaiz()
+  let visto = !!_guiaAlvoEl(p.alvo), sumido = 0, agiu = false
+  est.relogio = setInterval(() => {
+    if (_guiaEst !== est) { clearInterval(est.relogio); return }
+    // confirmação do sistema aberta por cima: o guia sai da frente até ela fechar
+    raiz.classList.toggle('guia-pausado', !!document.querySelector('.jan-dialogo'))
+    const agora = !!_guiaAlvoEl(p.alvo)
+    if (est.fazer && visto && !agora && p.dentro && !_guiaAlvoEl(p.dentro.janela)) {
+      if (++sumido < 3) return
+      if (agiu) _guiaConcluir(); else guiaFechar()   // salvou = concluiu; fechou a janela = desistiu
+      return
+    }
+    sumido = 0; visto = visto || agora
+    _guiaPosicionar(false)
+  }, 200)
+  if (!est.fazer) return
+  const aoClicar = ev => {
+    if (!p.alvo || !ev.target.closest) return
+    if (!p.acao) { if (ev.target.closest(p.alvo)) agiu = true; return }
+    if (p.acao === 'escrever' || !ev.target.closest(p.clicavel || p.alvo)) return
+    clearInterval(est.relogio)
+    setTimeout(() => { if (_guiaEst === est && proximo >= 0) _guiaIrPara(proximo) }, 180)
+  }
+  const rotulo = () => {
+    const b = raiz.querySelector('[data-guia-prox]'), c = _guiaAlvoEl(p.alvo)
+    if (!b || p.acao !== 'escrever') return
+    const cheio = !!(c && String(c.value || '').trim())
+    b.textContent = cheio ? 'Continuar' : 'Pular este passo'
+    b.classList.toggle('guia-btn-prim', cheio); b.classList.toggle('guia-btn-sec', !cheio)
+  }
+  document.addEventListener('click', aoClicar, true)
+  document.addEventListener('input', rotulo, true)
+  rotulo()
+  est.soltar = () => {
+    document.removeEventListener('click', aoClicar, true)
+    document.removeEventListener('input', rotulo, true)
+  }
+}
+
+function _guiaDesenharBalao(i) {
+  const est = _guiaEst, { guia } = est, passos = guia.passos, p = passos[i]
+  const prox = _guiaProximoValido(i + 1, 1), ultimo = prox < 0
+  const ant = _guiaProximoValido(i - 1, -1)
+  // Em "Fazer comigo", voltar para antes da janela aberta desmontaria o que a pessoa já fez.
+  const podeVoltar = ant >= 0 && !(est.fazer && p.dentro && !passos[ant].dentro)
+  const vez = est.fazer && p.acao
+  const lista = (p.lista || []).map(x => `<li>${_guiaTexto(x)}</li>`).join('')
+  _guiaAbrirPainel(`
+    <div class="guia-cab">
+      <span class="guia-migalha">${est.avulso ? 'Nesta tela' : `Passo ${i + 1} de ${passos.length}`}</span>
+      <button class="guia-fechar" type="button" data-guia-fechar aria-label="Sair do guia">${_guiaIcone('x') || '✕'}</button>
+    </div>
+    <div class="guia-passo">
+      <h2 class="guia-titulo">${_guiaEsc(p.titulo)}</h2>
+      <p class="guia-corpo">${_guiaTexto(p.texto || '')}</p>
+      ${_guiaFigura(p.figura)}
+      ${lista ? `<ul class="guia-lista-itens">${lista}</ul>` : ''}
+      ${p.nota ? `<p class="guia-nota">${_guiaTexto(p.nota)}</p>` : ''}
+      ${vez ? `<p class="guia-vez">Sua vez: ${_guiaTexto(p.faca || '')}</p>` : ''}
+    </div>
+    <div class="guia-acoes">
+      ${est.avulso ? '' : `<button class="guia-btn guia-btn-sec" type="button" data-guia-ant ${podeVoltar ? '' : 'disabled'}>Voltar</button>`}
+      <button class="guia-btn ${vez ? 'guia-btn-sec' : 'guia-btn-prim'}" type="button" data-guia-prox>${
+        est.avulso ? 'Voltar à ajuda' : ultimo ? 'Concluir guia' : vez ? 'Pular este passo' : 'Próximo'}</button>
+    </div>`, { modo: 'passo', alvo: p.alvo })
+  const raiz = _guiaRaiz()
+  raiz.querySelector('[data-guia-prox]').addEventListener('click', () => { if (ultimo) _guiaConcluir(); else _guiaIrPara(prox) })
+  raiz.querySelector('[data-guia-ant]')?.addEventListener('click', () => { if (podeVoltar) _guiaIrPara(ant) })
+  _guiaLigarPasso(p, prox)
+  const focar = () => {
+    if (_guiaEst !== est || est.i !== i) return
+    const alvo = est.fazer && p.alvo ? _guiaAlvoEl(p.alvo) : null
+    const f = alvo && (alvo.matches('button, input, select, textarea, a') ? alvo : alvo.querySelector('button, input, select, textarea'))
+    try { (f || raiz.querySelector('[data-guia-prox]')).focus({ preventScroll: true }) } catch {}
+  }
+  focar(); setTimeout(focar, 90)   // a janela que acabou de abrir puxa o foco para si (js/janelas.js)
 }
 
 // Índice do próximo passo que tem o que mostrar.
@@ -242,6 +427,7 @@ function _guiaProximoValido(i, dir) {
 // Configurações vira cartão de texto, e lido dentro da tela certa
 // vira tour com destaque — sem duas versões do conteúdo.
 function _guiaAlvoVisivel(seletor) {
+  if (_guiaCat?.balao) return !!_guiaAlvoEl(seletor)
   const el = document.querySelector(seletor)
   if (!el) return false
   const r = el.getBoundingClientRect()
@@ -251,6 +437,13 @@ function _guiaAlvoVisivel(seletor) {
 function _guiaRenderPasso() {
   const { guia } = _guiaEst
   const passos = guia.passos || []
+  if (_guiaCat?.balao || _guiaEst.avulso) {
+    const k = _guiaProximoValido(_guiaEst.i, 1), est = _guiaEst
+    if (k < 0) { _guiaConcluir(); return }
+    est.i = k
+    _guiaPreparar(passos[k], est).then(() => { if (_guiaEst === est && est.i === k) _guiaDesenharBalao(k) })
+    return
+  }
   // Levar à tela certa ANTES de procurar o alvo (o app é single-page).
   const alvoPasso = passos[_guiaEst.i]
   if (alvoPasso?.tela && typeof _guiaCat.aoTrocarTela === 'function') {
@@ -301,6 +494,12 @@ function _guiaConcluir() {
   const slug = _guiaEst?.slug
   const voltar = _guiaEst?.voltarCentral
   if (slug) _guiaMarcarConcluido(slug)
+  if (_guiaCat?.balao) {
+    const fazer = !!_guiaEst?.fazer
+    guiaFechar()
+    try { _guiaCat.aoConcluir?.(slug, fazer) } catch {}
+    return
+  }
   if (voltar) guiaAbrirCentral(); else guiaFechar()
 }
 
@@ -348,20 +547,27 @@ function _guiaAbrirPainel(html, opts = {}) {
     raiz.dataset.pronto = '1'
     raiz.addEventListener('click', ev => {
       if (ev.target.closest('[data-guia-fechar]')) { guiaFechar(); return }
-      if (ev.target === raiz) guiaFechar()   // clique no fundo fecha
+      if (ev.target === raiz && !_guiaCat?.balao) guiaFechar()   // clique no fundo fecha
     })
   }
   if (!_guiaEscListener) {
     _guiaEscListener = ev => {
-      if (ev.key === 'Escape' && !_guiaRaiz().hidden) guiaFechar()
-      else if (ev.key === 'Tab' && !_guiaRaiz().hidden) _guiaPrenderFoco(ev)
+      if (!guiaEstaAberto() || _guiaRaiz().classList.contains('guia-pausado')) return
+      // O Esc é do guia e SÓ do guia: a janela da tela que está atrás continua aberta.
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); guiaFechar() }
+      else if (ev.key === 'Tab') _guiaPrenderFoco(ev)
     }
-    document.addEventListener('keydown', _guiaEscListener)
+    // captura na window: antes do Esc das telas (js/janelas.js cede a vez com guiaEstaAberto)
+    window.addEventListener('keydown', _guiaEscListener, true)
   }
   raiz.innerHTML = `<div class="guia-spot" hidden></div>
-    <div class="guia-painel" role="dialog" aria-modal="true" aria-label="Guia">${html}</div>`
+    <div class="guia-painel" role="dialog" aria-modal="${!_guiaEst?.fazer}" aria-live="polite" aria-label="Guia">${html}</div>`
+  raiz.classList.toggle('guia-balao', !!_guiaCat?.balao)
+  raiz.classList.toggle('guia-fazer', !!_guiaEst?.fazer)
+  raiz.classList.add('ajuda-ov')   // recebe os tokens do tema nas telas .mesa (css/mesa.css)
   raiz.hidden = false
   document.body.classList.add('guia-aberto')
+  if (_guiaCat?.balao) { _guiaPosicionar(true); return }
   _guiaDestacar(opts.alvo)
   const foco = raiz.querySelector('.guia-btn-prim, .guia-item, .guia-fechar')
   foco?.focus()
@@ -370,6 +576,18 @@ function _guiaAbrirPainel(html, opts = {}) {
 let _guiaEscListener = null
 
 function _guiaPrenderFoco(ev) {
+  // "Fazer comigo": o Tab anda entre a janela da tela e o balão; sem janela aberta, anda livre.
+  if (_guiaEst?.fazer) {
+    const jan = _guiaAlvoEl(_guiaEst.guia.passos[_guiaEst.i]?.alvo)?.closest('.modal-overlay, .mesa-ov')
+    if (!jan) return
+    const de = el => [...el.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])')]
+      .filter(f => f.offsetParent !== null)
+    const todos = [...de(jan), ...de(_guiaRaiz())]
+    const k = todos.indexOf(document.activeElement)
+    ev.preventDefault()
+    todos[(k + (ev.shiftKey ? -1 : 1) + todos.length) % todos.length]?.focus()
+    return
+  }
   const foco = _guiaRaiz().querySelectorAll(
     'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
   if (!foco.length) return
@@ -403,10 +621,14 @@ function _guiaDestacar(seletor) {
 }
 
 function guiaFechar() {
+  _guiaLimparPasso()
+  _guiaFecharAberta()
+  const origem = _guiaCat?.balao && !_guiaEst?.fazer ? _guiaEst?.origem : null
   const raiz = document.getElementById('guia-raiz')
-  if (raiz) { raiz.hidden = true; raiz.innerHTML = ''; raiz.classList.remove('com-alvo') }
+  if (raiz) { raiz.hidden = true; raiz.innerHTML = ''; raiz.classList.remove('com-alvo', 'guia-pausado') }
   document.body.classList.remove('guia-aberto')
   _guiaEst = null
+  if (origem?.isConnected) { try { origem.focus({ preventScroll: true }) } catch {} }
 }
 
 // ── Botão flutuante de ajuda ────────────────────────────────────
@@ -509,6 +731,8 @@ if (typeof window !== 'undefined') {
   window.guiaDefinir = guiaDefinir
   window.guiaAutoDefinir = guiaAutoDefinir
   window.guiaAbrir = guiaAbrir
+  window.guiaMostrarPasso = guiaMostrarPasso
+  window.guiaEstaAberto = guiaEstaAberto
   window.guiaAbrirCentral = guiaAbrirCentral
   window.guiaFechar = guiaFechar
   window.guiaVerbete = guiaVerbete
@@ -521,7 +745,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('online', () => _guiaEnviarPendentes())
   window.addEventListener('resize', () => {
     const raiz = document.getElementById('guia-raiz')
-    if (raiz && !raiz.hidden && _guiaEst) {
+    if (raiz && !raiz.hidden && _guiaEst && !_guiaCat?.balao) {
       const p = (_guiaEst.guia.passos || [])[_guiaEst.i]
       if (p?.alvo) _guiaDestacar(p.alvo)
     }
