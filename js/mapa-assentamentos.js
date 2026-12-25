@@ -215,7 +215,8 @@ function paPrefsAplicar(d) {
 // Item da legenda do mapa (tela e impressão)
 function paItemLegenda() {
   if (!_paAtivo || !_paLayer) return null;
-  return { simbolo: 'rect', cor: _paEstado.fill, opacidade: (parseFloat(_paEstado.opacity) || 0) / 100, cor_borda: _paEstado.cor, label: 'Projetos de Assentamento (INCRA)' };
+  return { simbolo: 'rect', cor: _paEstado.fill, opacidade: (parseFloat(_paEstado.opacity) || 0) / 100, cor_borda: _paEstado.cor, label: 'Projetos de Assentamento (INCRA)', curto: 'Projetos de Assentamento',
+    valor: paFeaturesVisiveis().reduce((s, f) => s + (parseFloat(f.properties?.area_poligono_ha) || 0), 0), unidade: 'ha' };
 }
 
 function paSecaoHTML() {

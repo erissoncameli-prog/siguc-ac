@@ -7,6 +7,10 @@
 
 - **Saúde do Sistema testa o SICAR de verdade (25/12, `main`)**: a linha CAR / SICAR dizia "Operacional"
   com o SICAR parado; agora consulta 1 imóvel e mostra "Em manutenção" com a previsão. Conferir "Operacional" quando o SICAR voltar.
+- **Legenda que mede e paleta nova das UCs (25/12, `main`; paleta aprovada pelo dono)**: um
+  painel só no lugar da legenda e do cartão "UCs do Acre", com área por categoria e caixa de mostrar/ocultar; cores novas das categorias;
+  "Chandles" → Chandless nos arquivos de `data/`; Terras Indígenas voltam à legenda; na folha impressa o ZEE fica por baixo das UCs. Sem
+  migration. `pwa/sw.js` projetos 1 → 2 (`data/uc_acre.geojson` no shell). Falta conferir em produção com usuário real.
 - **Ajuda guiada, fase 0 (25/12, na `main`; falta o dono testar no uso real)**: botão Ajuda com gaveta, busca, "Me mostre" e
   "Fazer comigo" no Painel do Gestor; passeio e convite na Visão Geral. Sem migration. `pwa/sw.js` biomonitor 83 → 84, frota 129 → 130,
   agua 51 → 52 (indo à `main`, saem 3 APKs). Próximo: o dono testa; depois a fase 1 (DEUC). Plano em `docs/ajuda/plano.md`.

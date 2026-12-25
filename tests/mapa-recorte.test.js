@@ -121,9 +121,8 @@ test('ponto-em-UC acerta polígono côncavo e ignora buraco', async ({ page }) =
       }
       return [y, (xs[melhor] + xs[melhor + 1]) / 2];
     };
-    // Nomes exatamente como estão em data/uc_acre.geojson — é
-    // 'Chandles', não 'Chandless'.
-    const alvos = ['Serra do Divisor', 'Chandles', 'Chico Mendes'];
+    // Nomes exatamente como estão em data/uc_acre.geojson.
+    const alvos = ['Serra do Divisor', 'Chandless', 'Chico Mendes'];
     return alvos.map(nome => {
       const p = interior(nome);
       return { nome, achado: p ? window.geoUCEm(p[0], p[1]) : null, temPonto: !!p };

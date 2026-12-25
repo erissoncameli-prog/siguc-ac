@@ -173,7 +173,7 @@ test('exportar: CSV (; e BOM, centro em graus), GeoJSON e KML do que a tabela mo
   const linhas = csv.txt.slice(1).split('\r\n');
   expect(linhas.length, 'cabeçalho + 1 feição').toBe(2);
   expect(linhas[0]).toContain('latitude_centro;longitude_centro');
-  expect(linhas[1]).toMatch(/Chandles/);
+  expect(linhas[1]).toMatch(/Chandless/);
   expect(linhas[1]).toMatch(/;-\d+,\d{6};-\d+,\d{6}$/);
   const gj = JSON.parse((await baixar('geojson')).txt);
   expect(gj.type).toBe('FeatureCollection');

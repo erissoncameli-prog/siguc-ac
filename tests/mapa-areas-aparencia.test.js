@@ -160,7 +160,7 @@ test('colorir por categoria: cor do tipo no mapa, linhas com contagem e legenda'
   const porCat = {}; f.forEach(([c, , cor]) => { (porCat[c] = porCat[c] || new Set()).add(cor) });
   Object.values(porCat).forEach(s => expect(s.size).toBe(1));                 // uma cor por categoria
   expect(new Set(Object.values(porCat).map(s => [...s][0])).size).toBe(8);   // e oito cores diferentes
-  const leg = await page.evaluate(() => uctItensLegenda(_ucsFeaturesVisiveis(), 0.4).map(i => i.label));
+  const leg = await page.evaluate(() => uctItensLegenda().map(i => i.label));
   expect(leg).toContain('UC — Reserva Extrativista');
   // mudar a cor de uma categoria
   await page.click('[data-uct-cor="categoria:Reserva Extrativista"]');

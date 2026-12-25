@@ -109,8 +109,8 @@ function asvAtualizarPainel() {
 
 const asvItensLegenda = () => {
   const vis = asvVisiveis()
-  return ASV_SITUACOES.filter(([k]) => vis.some(a => a.situacao === k)).map(([, r, cor]) => ({ simbolo: 'circle', cor, label: 'ASV — ' + r }))
-    .concat(vis.some(_asvNaUC) ? [{ simbolo: 'circle', cor: '#FACC15', label: 'ASV com contorno amarelo: dentro de UC' }] : [])
+  return ASV_SITUACOES.filter(([k]) => vis.some(a => a.situacao === k)).map(([k, r, cor]) => ({ simbolo: 'circle', cor, label: 'ASV — ' + r, valor: vis.filter(a => a.situacao === k).length, unidade: 'n' }))
+    .concat(vis.some(_asvNaUC) ? [{ simbolo: 'circle', cor: '#FACC15', label: 'ASV com contorno amarelo: dentro de UC', curto: 'Contorno amarelo: dentro de UC', valor: vis.filter(_asvNaUC).length, unidade: 'n' }] : [])
 }
 
 function asvVer(id) {

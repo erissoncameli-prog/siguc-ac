@@ -60,6 +60,7 @@
 <script src="../js/mapa-zee.js"></script>
 <script src="../js/mapa-catalogo.js"></script>
 <script src="../js/mapa-catalogo-camadas.js"></script>
+<script src="../js/mapa-legenda.js"></script>
 <script src="../js/mapa-webgis.js"></script>
 <script src="../js/mapa-dados.js"></script>
 <script src="../js/mapa-vista.js"></script>
@@ -585,7 +586,7 @@ let _ucCorLinha = '', _ucDash = '', _ucPeso = 2;
 // Estado das esferas — persiste mesmo quando o dropdown é trocado
 let _ucEsfEst = true, _ucEsfFed = false, _ucEsfMun = false;
 let _ucNomesAtivos = null; // null = todos visíveis
-let _tiGeojson = null, _tiLayer = null, _tiAtivo = false;
+let _tiGeojson = null, _tiLayer = null, _tiAtivo = false, _tiOpacity = 0.4;
 let _munGeojson = null, _munLayer = null, _munAtivo = false;
 let _acreGeojson = null, _acreLayers = [], _acreAtivo = true;
 let _zonasGeojson = null, _zonasLayer = null, _zonasAtivo = false, _zonasOpacity = 0.55;
@@ -797,66 +798,8 @@ function renderPagina(){
           </div>
         </div>
 
-        <div id="uc-stats-card">
-          <div class="usc-header" id="usc-drag-handle" style="cursor:grab">
-            <div style="flex:1">
-              <div class="usc-header-titulo">UCs do Acre</div>
-              <div class="usc-header-sub" id="usc-sub">Carregando...</div>
-            </div>
-            <button onclick="document.getElementById('uc-stats-card').classList.remove('visivel')" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px">✕</button>
-          </div>
-          <!-- Filtros ativos -->
-          <div id="usc-filtros-ativos" style="padding:5px 12px 0;display:flex;gap:4px;flex-wrap:wrap"></div>
-          <div class="usc-body">
-            <!-- Totais UCs -->
-            <div class="usc-totais">
-              <div class="usc-total-bloco"><div class="usc-total-val" id="usc-total">—</div><div class="usc-total-lbl">UCs</div></div>
-              <div class="usc-total-bloco"><div class="usc-total-val" id="usc-area">—</div><div class="usc-total-lbl">Milhões ha</div></div>
-              <div class="usc-total-bloco"><div class="usc-total-val" id="usc-pct">—</div><div class="usc-total-lbl">% Acre</div></div>
-            </div>
-            <!-- Totais TI (visível só quando TI ativa) -->
-            <div id="usc-ti-bloco" style="display:none;background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:7px 10px">
-              <div style="font-size:9px;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">🪶 Terras Indígenas</div>
-              <div class="usc-totais" style="gap:6px">
-                <div class="usc-total-bloco" style="background:#fff"><div class="usc-total-val" id="usc-ti-total">—</div><div class="usc-total-lbl">TIs</div></div>
-                <div class="usc-total-bloco" style="background:#fff"><div class="usc-total-val" id="usc-ti-area">—</div><div class="usc-total-lbl">Milhões ha</div></div>
-                <div class="usc-total-bloco" style="background:#fff"><div class="usc-total-val" id="usc-ti-pct">—</div><div class="usc-total-lbl">% Acre</div></div>
-              </div>
-            </div>
-            <!-- Gráfico de rosca multi-segmento -->
-            <div style="display:flex;align-items:center;gap:10px">
-              <svg id="usc-donut" width="68" height="68" viewBox="0 0 68 68" style="flex-shrink:0">
-                <circle cx="34" cy="34" r="26" fill="none" stroke="#e5e7eb" stroke-width="9"/>
-                <circle id="usc-donut-arc-ti" cx="34" cy="34" r="26" fill="none" stroke="#f59e0b" stroke-width="9"
-                  stroke-dasharray="0 163.4" stroke-dashoffset="0"
-                  transform="rotate(-90 34 34)" style="transition:stroke-dasharray .5s ease,stroke-dashoffset .5s ease"/>
-                <circle id="usc-donut-arc" cx="34" cy="34" r="26" fill="none" stroke="#1F4E2C" stroke-width="9"
-                  stroke-dasharray="0 163.4" stroke-dashoffset="0"
-                  transform="rotate(-90 34 34)" style="transition:stroke-dasharray .5s ease,stroke-dashoffset .5s ease"/>
-                <text id="usc-donut-txt" x="34" y="37" text-anchor="middle" font-size="11" font-weight="700" font-family="DM Sans,sans-serif" fill="#1F4E2C">0%</text>
-              </svg>
-              <div style="flex:1;font-size:10px;color:var(--cinza-600);line-height:1.5">
-                <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">
-                  <span style="width:10px;height:10px;border-radius:2px;background:#1F4E2C;flex-shrink:0;display:inline-block"></span>
-                  <span>Unidades de Conservação</span>
-                </div>
-                <div id="usc-donut-leg-ti" style="display:none;align-items:center;gap:5px;margin-bottom:3px">
-                  <span style="width:10px;height:10px;border-radius:2px;background:#f59e0b;flex-shrink:0;display:inline-block"></span>
-                  <span>Terras Indígenas</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:5px">
-                  <span style="width:10px;height:10px;border-radius:2px;background:#e5e7eb;flex-shrink:0;display:inline-block"></span>
-                  <span>Restante do Acre</span>
-                </div>
-                <div id="usc-donut-prot" style="margin-top:5px;font-size:9px;color:var(--cinza-400)">Área total: 16,4 M ha</div>
-              </div>
-            </div>
-            <!-- Breakdown por esfera -->
-            <div id="usc-esferas" style="display:none;border-top:1px solid var(--cinza-100);padding-top:6px"></div>
-            <!-- PI vs US -->
-            <div id="usc-grupos" style="border-top:1px solid var(--cinza-100);padding-top:6px;font-size:11px;color:var(--cinza-600)"></div>
-          </div>
-        </div>
+        <!-- Legenda que mede (js/mapa-legenda.js): nasce vazia, preenchida por lgmAtualizar() -->
+        <section id="mapa-legenda" class="lgm" aria-label="Legenda do mapa" hidden></section>
       </div>
       </div><!-- /.mapa-coluna -->
 
@@ -1250,7 +1193,7 @@ function iniciarMapa(){
   mapaL.createPane('carPane'); mapaL.getPane('carPane').style.zIndex = 450;
   requestAnimationFrame(() => mapaL.invalidateSize());
   mapaL.on('click', onMapaClick);
-  _iniciarDragCard('uc-stats-card','uc-stats-card');
+  lgmMontar();
   _iniciarLayerbar();
   _iniciarDragTimeline();
   // Elementos cartográficos obrigatórios
@@ -1278,6 +1221,7 @@ function _aplicarBasemap(modo){
   googleLayer = L.tileLayer(bm.url, bm.opts);
   googleLayer.addTo(mapaL);
   document.querySelectorAll('.bmg-tile').forEach(t => t.classList.toggle('ativo', t.dataset.modo===modo));
+  if(_ucLayer && !_ucCorLinha) _ucLayer.setStyle(f => ({ color:_ucTraco(uctCor(f.properties)) }));
   if(typeof wvLembrar === 'function') wvLembrar();
 }
 
@@ -2374,6 +2318,7 @@ function _atualizarLegendaMapa(){
   const itens = typeof MapaCatalogo !== 'undefined' ? MapaCatalogo.legenda() : [];
 
   CART.legendaAtualizar(itens);
+  if(typeof lgmAtualizar === 'function') lgmAtualizar();
 
   // Rótulo fixo com a data da imagem de satélite ativa (a mais precisa primeiro).
   if(_tlAberta && _tlImgLabel){
@@ -2519,7 +2464,7 @@ function aplicarFiltroLocalizacao() {
 // Lê _filtrarAlertas()/_filtrarFocos(), as MESMAS funções que
 // desenham os marcadores: o resumo descreve o que está na tela, não
 // o banco inteiro. Gráficos em SVG à mão — o projeto não tem
-// biblioteca de gráfico e o padrão já é esse (ver #usc-donut).
+// biblioteca de gráfico e o padrão já é esse (js/painel-fogo-desmatamento.js).
 //
 // Cores validadas para daltonismo (protanopia/deuteranopia), sem sair
 // das cores que os marcadores já usam no mapa:
@@ -3965,8 +3910,6 @@ async function toggleUC(ativo){
   _ucAtivo = ativo;
   if(ativo && !_ucGeojson) await _carregarUC();
   else _renderizarUC();
-  if(ativo) document.getElementById('uc-stats-card').classList.add('visivel');
-  else document.getElementById('uc-stats-card').classList.remove('visivel');
   _atualizarLegendaMapa();
 }
 function ucToggleLabels(v){ _ucLabels=v; _renderizarUC(); }
@@ -3978,10 +3921,14 @@ function _aplicarEstiloUCGlobal(){
   _ucDash     = document.getElementById('uc-dash')?.value     || '';
   _ucPeso     = parseFloat(document.getElementById('uc-peso')?.value) || 2;
   try{ localStorage.setItem('siguc_uc_estilo', JSON.stringify({cor:_ucCorLinha,dash:_ucDash,peso:_ucPeso})); }catch(e){}
-  if(_ucLayer) _ucLayer.setStyle(f=>{ const cor=uctCor(f.properties); return {color:_ucCorLinha||cor,weight:_ucPeso,dashArray:_ucDash||null,opacity:.9,fillColor:cor,fillOpacity:_ucOpacity}; });
+  if(_ucLayer) _ucLayer.setStyle(f=>{ const cor=uctCor(f.properties); return {color:_ucCorLinha||_ucTraco(cor),weight:_ucPeso,dashArray:_ucDash||null,opacity:.9,fillColor:cor,fillOpacity:_ucOpacity}; });
   _atualizarLegendaMapa?.();
   _prefsAgendarSalvamento();
 }
+// Contorno da UC sobre mapa base claro: a mesma cor, escurecida só o que falta para aparecer
+// (o amarelo da APA some no OpenStreetMap). No satélite e no híbrido, a cor pura.
+const _BASES_ESCURAS = ['satelite','hibrido'];
+function _ucTraco(cor){ return _BASES_ESCURAS.includes(modoMapaAtual) || typeof folCorNoPapel !== 'function' ? cor : folCorNoPapel(cor); }
 function ucUsarCorPropria(){ _aplicarEstiloUCGlobal(); }
 const AP_PESOS = [['0.8','Fina'],['2','Normal'],['3','Grossa'],['4','Muito grossa']];
 function _ucAparenciaHTML(){
@@ -4093,7 +4040,6 @@ async function _carregarUC(){
   document.getElementById('uc-loading').style.display='none';
   document.getElementById('uc-controles').style.display='';
   _ucConstruirPainel(); _renderizarUC();
-  document.getElementById('uc-stats-card').classList.add('visivel');
   // Popular select do CAR com as UCs
   _popularFiltroCarUC();
 }
@@ -4190,7 +4136,7 @@ function _renderizarUC(){
   const nomesAtivos=new Set(Array.from(document.querySelectorAll('[data-uc-nome]:checked')).map(e=>e.dataset.ucNome));
   let count=0;
   _ucLayer=L.geoJSON(_ucGeojson,{
-    style: f => { const p=f.properties; const cor=uctCor(p); return {color:_ucCorLinha||cor,weight:_ucPeso,dashArray:_ucDash||null,opacity:.9,fillColor:cor,fillOpacity:_ucOpacity}; },
+    style: f => { const p=f.properties; const cor=uctCor(p); return {color:_ucCorLinha||_ucTraco(cor),weight:_ucPeso,dashArray:_ucDash||null,opacity:.9,fillColor:cor,fillOpacity:_ucOpacity}; },
     filter: f => {
       const esf=(f.properties.esfera||'').toLowerCase();
       if(esf==='federal'&&!esfFed) return false;
@@ -4209,7 +4155,7 @@ function _renderizarUC(){
       const ha=_areaHa?_areaHa.toLocaleString('pt-BR',{maximumFractionDigits:0}):'';
       if(_ucLabels&&p.centro_lon&&p.centro_lat){
         const tt=L.tooltip({permanent:true,direction:'center',className:'uc-label-tt',interactive:false});
-        tt.setContent(`<span style="color:${cor}">${escHtml(p.sigla||'')}</span> ${escHtml(p.nome||'')}`);
+        tt.setContent(`<i style="background:${cor}"></i><span>${escHtml(p.sigla||'')}</span> ${escHtml(p.nome||'')}`);
         tt.setLatLng([p.centro_lat,p.centro_lon]); tt.addTo(mapaL);
         layer._ucLabel=tt; layer.on('remove',()=>{ try{mapaL.removeLayer(tt);}catch(x){} });
       }
@@ -4237,7 +4183,7 @@ function _renderizarUC(){
       const _popupHtml = `<div class="camada-popup">
         <div class="cp-header" style="background:#1a5f38">🌿 Unidade de Conservação</div>
         <div class="cp-layer">
-          <div class="cp-layer-nome" style="color:${cor}">${escHtml((p.sigla||'')+(p.sigla?' — ':'')+p.nome)}</div>
+          <div class="cp-layer-nome uc-pop-nome"><i style="background:${cor}"></i>${escHtml((p.sigla||'')+(p.sigla?' — ':'')+p.nome)}</div>
           <div class="cp-row"><strong>Categoria</strong><span>${escHtml(p.categoria||p.sigla||'')}</span></div>
           <div class="cp-row"><strong>Esfera</strong><span style="text-transform:capitalize">${escHtml(p.esfera||'')}</span></div>
           ${p.municipios?`<div class="cp-row"><strong>Municípios</strong><span>${escHtml(p.municipios)}</span></div>`:''}
@@ -4272,167 +4218,11 @@ function _renderizarUC(){
   _ucLayer.addTo(mapaL);
   const stat=document.getElementById('uc-stat'); if(stat) stat.textContent=count+' UC'+(count!==1?'s':'')+' exibida'+(count!==1?'s':'');
   const badge=document.getElementById('uc-count-badge'); if(badge){badge.textContent=count;badge.style.display=count?'':'none';}
-  // Coletar features visíveis para o stats card
-  const _filteredFeats=(_ucGeojson?.features||[]).filter(f=>{
-    const esf=(f.properties.esfera||'').toLowerCase();
-    if(esf==='federal'&&!esfFed) return false;
-    if(esf==='estadual'&&!esfEst) return false;
-    if(esf==='municipal'&&!esfMun) return false;
-    if(nomesAtivos.size>0&&!nomesAtivos.has(f.properties.nome)) return false;
-    return true;
-  });
-  _ucStatsAtualizar(_ucsFeaturesVisiveis());
+  _ucFiltroMudou();
 }
 
-function _ucStatsAtualizar(filteredFeats){
-  const ACRE_HA = 16421980;
-  const CIRC = 163.36;
-  const feats = filteredFeats || [];
-  const total = feats.length;
-
-  // Área UCs
-  const areaUC = feats.reduce((s,f)=>{
-    const det=_ucDetalhes[f.properties?.nome]||{};
-    return s+(parseFloat(det.area_ha)||parseFloat(f.properties?.area_ha)||0);
-  },0);
-  const pctUC = (areaUC/ACRE_HA)*100;
-
-  // Totais UCs
-  document.getElementById('usc-total').textContent = total;
-  document.getElementById('usc-area').textContent = (areaUC/1e6).toFixed(2);
-  document.getElementById('usc-pct').textContent = pctUC.toFixed(1)+'%';
-  document.getElementById('usc-sub').textContent = total+' UC'+(total!==1?'s':'')+' · '+areaUC.toLocaleString('pt-BR',{maximumFractionDigits:0})+' ha';
-
-  // Área TIs (quando ativas)
-  let areaTI = 0, totalTI = 0;
-  const tiAtivo = _tiAtivo && _tiLayer && _tiGeojson;
-  if(tiAtivo){
-    const tiFeats = _tiGeojson.features || [];
-    totalTI = tiFeats.length;
-    areaTI = tiFeats.reduce((s,f)=>{
-      const p = f.properties||{};
-      return s+(parseFloat(p.superficie_perimetro_ha||p.area_ha||p.areaha||p.AREAHA||p.area||0));
-    },0);
-    const pctTI = (areaTI/ACRE_HA)*100;
-    document.getElementById('usc-ti-total').textContent = totalTI;
-    document.getElementById('usc-ti-area').textContent = (areaTI/1e6).toFixed(2);
-    document.getElementById('usc-ti-pct').textContent = pctTI.toFixed(1)+'%';
-  }
-  const tiBloco = document.getElementById('usc-ti-bloco');
-  const tiLeg   = document.getElementById('usc-donut-leg-ti');
-  if(tiBloco) tiBloco.style.display = tiAtivo ? '' : 'none';
-  if(tiLeg)   tiLeg.style.display   = tiAtivo ? 'flex' : 'none';
-
-  // Donut multi-segmento
-  const ucFrac = Math.min(areaUC/ACRE_HA, 1);
-  const tiFrac = Math.min(areaTI/ACRE_HA, 1 - ucFrac);
-  const ucArc  = ucFrac * CIRC;
-  const tiArc  = tiFrac * CIRC;
-
-  const donutUC  = document.getElementById('usc-donut-arc');
-  const donutTI  = document.getElementById('usc-donut-arc-ti');
-  const donutTxt = document.getElementById('usc-donut-txt');
-
-  // UC: começa no topo (offset=0 com rotate-90), vai ucArc
-  if(donutUC){
-    donutUC.setAttribute('stroke-dasharray', ucArc.toFixed(1)+' '+CIRC.toFixed(1));
-    donutUC.setAttribute('stroke-dashoffset', '0');
-  }
-  // TI: começa logo após o arco UC (offset negativo = avança sentido horário)
-  if(donutTI){
-    donutTI.setAttribute('stroke-dasharray', tiArc.toFixed(1)+' '+CIRC.toFixed(1));
-    donutTI.setAttribute('stroke-dashoffset', (-ucArc).toFixed(1));
-  }
-
-  // Texto central: % área protegida total
-  const pctTotal = ((areaUC + areaTI)/ACRE_HA*100);
-  if(donutTxt){
-    donutTxt.textContent = pctTotal.toFixed(1)+'%';
-    donutTxt.setAttribute('fill', tiAtivo ? '#92400e' : '#1F4E2C');
-  }
-
-  // Texto informativo abaixo do donut
-  const protEl = document.getElementById('usc-donut-prot');
-  if(protEl){
-    if(tiAtivo){
-      const pctProt = pctTotal.toFixed(1);
-      protEl.innerHTML = `<strong style="color:#166534">${pctProt}%</strong> do Acre protegido<br><span style="color:var(--cinza-400)">UC + TI · 16,4 M ha total</span>`;
-    } else {
-      protEl.innerHTML = 'Área total: 16,4 M ha';
-    }
-  }
-
-  // Filtros ativos (badges de esfera) — usa variáveis de estado, não o DOM
-  const esfFed = _ucEsfFed;
-  const esfEst = _ucEsfEst;
-  const esfMun = _ucEsfMun;
-  const badgeCfg = {
-    estadual:{label:'Estadual',bg:'#fefce8',co:'#854d0e',brd:'#fde68a'},
-    federal:{label:'Federal',bg:'#eff6ff',co:'#1d4ed8',brd:'#bfdbfe'},
-    municipal:{label:'Municipal',bg:'#f0fdf4',co:'#166534',brd:'#86efac'},
-  };
-  const ativosBadge = [esfEst&&'estadual',esfFed&&'federal',esfMun&&'municipal'].filter(Boolean);
-  const filtrosEl = document.getElementById('usc-filtros-ativos');
-  if(filtrosEl) filtrosEl.innerHTML = ativosBadge.map(e=>{
-    const c=badgeCfg[e];
-    return `<span class="usc-filtro-badge" style="background:${c.bg};color:${c.co};border-color:${c.brd}">${c.label}</span>`;
-  }).join('');
-
-  // Breakdown por esfera (só mostra se >1 esfera ativa)
-  const esfEl = document.getElementById('usc-esferas');
-  const esfCores = {estadual:'#d97706',federal:'#2563eb',municipal:'#16a34a'};
-  if(esfEl){
-    if(ativosBadge.length > 1){
-      const byEsfera = {};
-      feats.forEach(f=>{
-        const esf=(f.properties.esfera||'outro').toLowerCase();
-        if(!byEsfera[esf]) byEsfera[esf]={count:0,area:0};
-        byEsfera[esf].count++;
-        const det=_ucDetalhes[f.properties?.nome]||{};
-        byEsfera[esf].area += parseFloat(det.area_ha)||parseFloat(f.properties.area_ha)||0;
-      });
-      const maxArea = Math.max(...Object.values(byEsfera).map(v=>v.area),1);
-      esfEl.style.display='';
-      esfEl.innerHTML = '<div style="font-size:9px;font-weight:700;color:var(--cinza-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Por esfera de gestão</div>' +
-        ativosBadge.map(esf=>{
-          const d=byEsfera[esf]||{count:0,area:0};
-          const barW = areaUC>0 ? Math.max(4,(d.area/maxArea)*100).toFixed(0) : 4;
-          const cor = esfCores[esf]||'#6b7280';
-          return `<div class="usc-esfera-row">
-            <span style="width:52px;color:var(--cinza-700);text-transform:capitalize;flex-shrink:0">${badgeCfg[esf]?.label||esf}</span>
-            <div style="flex:1;display:flex;align-items:center;gap:4px">
-              <div class="usc-esfera-bar" style="width:${barW}%;background:${cor}"></div>
-            </div>
-            <span style="width:22px;text-align:right;font-weight:700;color:${cor}">${d.count}</span>
-            <span style="width:52px;text-align:right;color:var(--cinza-500)">${(d.area/1e6).toFixed(2)}M</span>
-          </div>`;
-        }).join('');
-    } else {
-      esfEl.style.display='none';
-    }
-  }
-
-  // PI vs US
-  const pi = feats.filter(f=>_ucGrupoId(f.properties?.grupo)==='pi');
-  const us = feats.filter(f=>_ucGrupoId(f.properties?.grupo)==='us');
-  const piArea = pi.reduce((s,f)=>{ const d=_ucDetalhes[f.properties?.nome]||{}; return s+(parseFloat(d.area_ha)||parseFloat(f.properties.area_ha)||0); },0);
-  const usArea = us.reduce((s,f)=>{ const d=_ucDetalhes[f.properties?.nome]||{}; return s+(parseFloat(d.area_ha)||parseFloat(f.properties.area_ha)||0); },0);
-  const tiLinhaHtml = tiAtivo ? `
-    <div style="display:flex;justify-content:space-between;font-size:10px;margin-top:4px;padding-top:4px;border-top:1px dashed #fde68a">
-      <span style="font-weight:700;color:#92400e">🪶 ${totalTI} Terra${totalTI!==1?'s':''} Indígena${totalTI!==1?'s':''}</span>
-      <span style="color:var(--cinza-500)">${(areaTI/1e6).toFixed(2)}M ha</span>
-    </div>` : '';
-  document.getElementById('usc-grupos').innerHTML=`
-    <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px">
-      <span style="font-weight:700;color:#dc2626">${pi.length} Proteção Integral</span>
-      <span style="color:var(--cinza-500)">${(piArea/1e6).toFixed(2)}M ha</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:10px">
-      <span style="font-weight:700;color:#2563eb">${us.length} Uso Sustentável</span>
-      <span style="color:var(--cinza-500)">${(usArea/1e6).toFixed(2)}M ha</span>
-    </div>
-    ${tiLinhaHtml}`;
-
+// Muda o conjunto de UCs no mapa ⇒ muda o filtro dentro/fora de UC dos alertas e focos
+function _ucFiltroMudou(){
   // Re-renderiza alertas se o filtro de localização estiver ativo
   if (_alertasAtivo && _alertaLocFiltro() !== 'todos') {
     renderAlertasMapa()
@@ -4604,38 +4394,6 @@ function _sincronizarEditor(){
   if(get('acre-scor-hex')) get('acre-scor-hex').textContent = e.sombraCor;
 }
 
-function _iniciarDragCard(cardId, handleId){
-  const card=document.getElementById(cardId), handle=document.getElementById(handleId);
-  if(!card||!handle) return;
-  // Impede que cliques e scroll no card se propaguem ao mapa Leaflet
-  if(typeof L !== 'undefined'){
-    L.DomEvent.disableClickPropagation(card);
-    L.DomEvent.disableScrollPropagation(card);
-  }
-  let drag=false, sx=0, sy=0, ox=0, oy=0;
-  handle.addEventListener('mousedown', e=>{
-    if(e.target.closest('input,button,select,a')) return;
-    drag=true;
-    sx=e.clientX; sy=e.clientY;
-    ox=card.offsetLeft; oy=card.offsetTop;
-    card.style.left=ox+'px'; card.style.top=oy+'px';
-    card.style.right='auto'; card.style.bottom='auto';
-    card.style.cursor='grabbing';
-    e.preventDefault();
-    e.stopPropagation();
-  });
-  document.addEventListener('mousemove', e=>{
-    if(!drag) return;
-    const par=card.offsetParent||document.body;
-    const maxW=par.clientWidth-card.offsetWidth;
-    const maxH=par.clientHeight-card.offsetHeight;
-    const nx=ox+(e.clientX-sx), ny=oy+(e.clientY-sy);
-    card.style.left=Math.max(0,Math.min(nx,maxW))+'px';
-    card.style.top =Math.max(0,Math.min(ny,maxH))+'px';
-  });
-  document.addEventListener('mouseup', ()=>{ drag=false; card.style.cursor='grab'; });
-}
-
 function _iniciarDragEditor(){
   const card  = document.getElementById('acre-editor');
   const handle= document.getElementById('acre-ed-drag');
@@ -4779,7 +4537,7 @@ function _iniciarDragTimeline(){
 async function toggleTI(ativo){
   _tiAtivo=ativo;
   if(ativo&&!_tiGeojson) await _carregarTI();
-  else { _renderizarTI(); _ucStatsAtualizar(_ucsFeaturesVisiveis()); }
+  else _renderizarTI();
   _atualizarLegendaMapa();
 }
 function _getTIEstilo(){
@@ -4816,7 +4574,7 @@ function _tiAtualizarResumo(){
   const ACRE_HA = 16421980; // área do Acre (ha) — mesma constante usada no card
   const feats = _tiGeojson?.features || [];
   if(!feats.length){ box.style.display = 'none'; return; }
-  const area = feats.reduce((s,f)=>{ const p=f.properties||{}; return s+(parseFloat(p.superficie_perimetro_ha||p.area_ha||p.areaha||p.AREAHA||p.area||0)); }, 0);
+  const area = tiAreaHa();
   const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent = v; };
   set('ti-res-total', feats.length);
   set('ti-res-area', (area/1e6).toFixed(2));
@@ -4843,6 +4601,10 @@ function _aplicarEstiloTI(){
   }
   _atualizarLegendaMapa();
 }
+// Área oficial (FUNAI) somada das TIs do arquivo, em ha
+function tiAreaHa(){
+  return (_tiGeojson?.features||[]).reduce((s,f)=>{ const p=f.properties||{}; return s+(parseFloat(p.superficie_perimetro_ha||p.area_ha||p.areaha||p.AREAHA||p.area)||0); },0);
+}
 function tiAlterarOpacidade(v){ _tiOpacity=v/100; _renderizarTI(); }
 async function _carregarTI(){
   try{
@@ -4850,7 +4612,6 @@ async function _carregarTI(){
     _tiGeojson=await r.json();
   }catch(e){ document.getElementById('ti-stat').textContent='⚠ Erro: '+e.message; return; }
   _renderizarTI();
-  _ucStatsAtualizar(_ucsFeaturesVisiveis());
   const count=_tiGeojson.features?.length||0;
   const stat=document.getElementById('ti-stat'); if(stat) stat.textContent=count+' Terra'+(count!==1?'s':'')+' Indígena'+(count!==1?'s':'')+' carregada'+(count!==1?'s':'');
   const badge=document.getElementById('ti-count-badge'); if(badge){badge.textContent=count;badge.style.display=count?'':'none';}
@@ -8556,7 +8317,7 @@ async function _ultimasColetasMapaAPI(){
      está no mapa, então precisa ser lido COM o mapa em uso. Um
      overlay em cima da viewport fecharia o painel a cada clique e,
      pior, bloquearia arrastar/zoom/clicar marcador no Leaflet. Mesmo
-     padrão do #uc-stats-card. Fecha só no ✕ ou ao desligar a camada. -->
+     padrão da legenda (js/mapa-legenda.js). Fecha só no ✕ ou ao desligar a camada. -->
 <div id="resumo-panel" class="malerta-panel">
   <div id="resumo-resize" class="painel-resize" title="Arraste para estreitar ou alargar"></div>
   <div style="display:flex;align-items:flex-start;gap:8px;padding:14px 16px 12px;background:linear-gradient(135deg,#1F4E2Cee,#1F4E2C99)">

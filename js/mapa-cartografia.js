@@ -22,7 +22,6 @@ window.CART = (function () {
 
   // ─── Estado ───────────────────────────────────────────────────
   let _map   = null;
-  let _legCtrl = null;
   let _infoCtrl = null;
   let _imgDataCtrl = null;
 
@@ -37,88 +36,15 @@ window.CART = (function () {
     }).addTo(_map);
   }
 
-  // ─── 2. LEGENDA DINÂMICA ─────────────────────────────────────
-  function _criarControleLegenada() {
-    const Ctrl = L.Control.extend({
-      options: { position: 'bottomleft' },
-      onAdd() {
-        const div = L.DomUtil.create('div', 'cart-legenda');
-        div.id = 'cart-legenda-ctrl';
-        div.innerHTML = _legendaVazia();
-        L.DomEvent.disableClickPropagation(div);
-        L.DomEvent.disableScrollPropagation(div);
-        return div;
-      }
-    });
-    _legCtrl = new Ctrl();
-    _legCtrl.addTo(_map);
-    // Aguarda o DOM montar e ativa drag
-    requestAnimationFrame(() => _ativarDragLegenda());
-  }
-
-  function _ativarDragLegenda() {
-    const div = document.getElementById('cart-legenda-ctrl');
-    if (!div) return;
-    div.style.cursor = 'grab';
-
-    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-
-    div.addEventListener('mousedown', e => {
-      // Ignora cliques em checkboxes/botões dentro do card
-      if (e.target.closest('input,button,select')) return;
-      dragging = true;
-      const r = div.getBoundingClientRect();
-      // Converte para posição fixed desacoplando do container Leaflet
-      div.style.position = 'fixed';
-      div.style.left   = r.left + 'px';
-      div.style.top    = r.top  + 'px';
-      div.style.bottom = 'auto';
-      div.style.right  = 'auto';
-      div.style.margin = '0';
-      origLeft = r.left;
-      origTop  = r.top;
-      startX   = e.clientX;
-      startY   = e.clientY;
-      div.style.cursor = 'grabbing';
-      e.preventDefault();
-      L.DomEvent.stopPropagation(e);
-    });
-
-    document.addEventListener('mousemove', e => {
-      if (!dragging) return;
-      const nx = origLeft + (e.clientX - startX);
-      const ny = origTop  + (e.clientY - startY);
-      div.style.left = Math.max(0, Math.min(nx, window.innerWidth  - div.offsetWidth))  + 'px';
-      div.style.top  = Math.max(0, Math.min(ny, window.innerHeight - div.offsetHeight)) + 'px';
-    });
-
-    document.addEventListener('mouseup', () => {
-      if (!dragging) return;
-      dragging = false;
-      div.style.cursor = 'grab';
-    });
-  }
-
-  function _legendaVazia() {
-    return '<div class="cart-leg-title">Legenda</div>'
-         + '<div class="cart-leg-empty">Nenhuma camada ativa</div>';
-  }
-
+  // ─── 2. LEGENDA ──────────────────────────────────────────────
+  // A legenda da tela é js/mapa-legenda.js. Aqui fica a lista (para o caminho
+  // antigo da impressão, sem a folha cartográfica) e o desenho dos símbolos.
   // itens: [{ simbolo:'rect'|'circle'|'line', cor:'#hex', label:'texto', dash?:bool }, ...]
   //   ou { simbolo:'degrade', cores:['#hex',…], min:'texto', max:'texto', label } —
-  //   barra contínua (js/mapa-camadas-config.js, campo numérico). A impressão
-  //   (imprimir) copia este mesmo HTML, então tela e folha saem iguais.
-  function legendaAtualizar(itens) {
-    const el = document.getElementById('cart-legenda-ctrl');
-    if (!el) return;
-    if (!itens || !itens.length) { el.innerHTML = _legendaVazia(); return; }
-    const linhas = itens.map(it => {
-      if (it.simbolo === 'degrade') return _degradeHTML(it);
-      const s = _simboloSVG(it);
-      return `<div class="cart-leg-item">${s}<span>${it.label}</span></div>`;
-    }).join('');
-    el.innerHTML = '<div class="cart-leg-title">Legenda</div>' + linhas;
-  }
+  //   barra contínua (js/mapa-camadas-config.js, campo numérico).
+  let _itensLegenda = [];
+  function legendaAtualizar(itens) { _itensLegenda = itens || []; }
+  const _itemHTML = it => it.simbolo === 'degrade' ? _degradeHTML(it) : `<div class="cart-leg-item">${_simboloSVG(it)}<span>${_esc(it.label)}</span></div>`;
 
   // Barra em segmentos de <rect> (sem <linearGradient>: um id de gradiente
   // repetido no DOM clonado da impressão faria a folha pintar a cor errada).
@@ -154,13 +80,15 @@ window.CART = (function () {
       </svg>`;
     }
     // rect (polígono)
-    const stroke = it.somente_borda ? c : (it.cor_borda || c);
+    // contorno claro (amarelo da APA) escurece o bastante para aparecer no painel branco
+    const legivel = x => typeof folCorNoPapel === 'function' ? folCorNoPapel(x) : x;
+    const stroke = legivel(it.somente_borda ? c : (it.cor_borda || c));
     const fill   = it.somente_borda ? 'none' : c;
     const dash   = it.dash ? '3 2' : '0';
-    return `<svg width="16" height="12" viewBox="0 0 16 12">
-      <rect x="1" y="1" width="14" height="10" rx="2"
-        fill="${fill}" fill-opacity="${o}"
-        stroke="${stroke}" stroke-width="1.8" stroke-dasharray="${dash}"/>
+    return `<svg width="22" height="14" viewBox="0 0 22 14">
+      <rect x="0.75" y="0.75" width="20.5" height="12.5"
+        fill="${fill}" fill-opacity="${Math.max(o, 0.45)}"
+        stroke="${stroke}" stroke-width="1.5" stroke-dasharray="${dash}"/>
     </svg>`;
   }
 
@@ -219,7 +147,6 @@ window.CART = (function () {
     if (!mapaLeaflet) return;
     _map = mapaLeaflet;
     _adicionarEscala();
-    _criarControleLegenada();
     _criarControleInfo();
     _criarControleImagemData();
     _injetarEstilos();
@@ -248,8 +175,7 @@ window.CART = (function () {
     let cab = null;
     try { cab = await getCabecalhoRelatorio('monitoramento'); cab.linhaModulo = 'Mapa interativo'; } catch (_) {}
     const cabecalho = cab && typeof _htmlCabecalho === 'function' ? _htmlCabecalho(cab, null, hoje) : '';
-    const legEl = document.getElementById('cart-legenda-ctrl');
-    const legenda = legEl && legEl.querySelector('.cart-leg-item') ? legEl.innerHTML : '<div style="color:#9ca3af">Nenhuma camada temática ligada.</div>';
+    const legenda = _itensLegenda.length ? _itensLegenda.map(_itemHTML).join('') : '<div style="color:#9ca3af">Nenhuma camada temática ligada.</div>';
     const html = `<div class="rel-a4 rel-a4-paisagem">
       ${cabecalho}
       <div class="rel-mapa-titulo" style="margin:10px 24px 0">${_esc(tituloFinal)}</div>
@@ -332,29 +258,7 @@ window.CART = (function () {
     const s = document.createElement('style');
     s.id = 'cart-styles';
     s.textContent = `
-/* ── Legenda cartográfica ── */
-.cart-legenda {
-  background: rgba(255,255,255,.95);
-  border: 1px solid rgba(0,0,0,.15);
-  border-radius: 8px;
-  padding: 7px 10px 8px;
-  min-width: 130px;
-  max-width: 210px;
-  box-shadow: 0 2px 10px rgba(0,0,0,.22);
-  backdrop-filter: blur(3px);
-  font-family: 'DM Sans', Arial, sans-serif;
-  pointer-events: auto;
-}
-.cart-leg-title {
-  font-size: 9px;
-  font-weight: 700;
-  color: #1F4E2C;
-  text-transform: uppercase;
-  letter-spacing: .07em;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #e5e7eb;
-  margin-bottom: 5px;
-}
+/* ── Itens da legenda (impressão antiga e barra de degradê) ── */
 .cart-leg-item {
   display: flex;
   align-items: center;
@@ -367,11 +271,6 @@ window.CART = (function () {
 .cart-leg-item svg { flex-shrink: 0; }
 .cart-leg-item.cart-leg-degrade { flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 5px; }
 .cart-leg-degrade-rot { display: flex; justify-content: space-between; width: 120px; font-size: 9.5px; color: #4b5563; font-variant-numeric: tabular-nums; }
-.cart-leg-empty {
-  font-size: 10px;
-  color: #9ca3af;
-  font-style: italic;
-}
 
 /* ── Info strip (datum / fontes) ── */
 .cart-info-strip {
@@ -467,7 +366,7 @@ window.CART = (function () {
   .mapa-painel-wrap, .btn-filtros-mobile, .mapa-backdrop,
   .car-det-panel, .acre-editor, .leaflet-control-zoom,
   .leaflet-control-minimap, .mapa-modo-ctrl,
-  .uc-stats-card, #uc-stats-card,
+  .lgm,
   .leaflet-control-attribution,
   nav, .nav, [class*="sidebar"] { display: none !important; }
 
@@ -484,7 +383,7 @@ window.CART = (function () {
   }
 
   /* Controles cartográficos ficam visíveis */
-  .cart-legenda, .cart-info-strip, .cart-imgdata,
+  .cart-info-strip, .cart-imgdata,
   .leaflet-control-scale, .rosa-norte { display: block !important; }
 
   /* Título impresso */

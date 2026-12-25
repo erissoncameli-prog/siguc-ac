@@ -19,18 +19,7 @@ function mapaCatalogoRegistrar(mapa) {
     ligada: () => !!(_ucAtivo && _ucGeojson),
     ligar: on => { caixa('uc-toggle', on); return toggleUC(on) },
     camadas: () => [_ucLayer],
-    legenda: () => {
-      // só as UCs realmente visíveis (esfera, tipo e caixas de nome)
-      const feats = _ucsFeaturesVisiveis()
-      const nomes = marcados('data-uc-nome')
-      const filtradas = nomes.size ? feats.filter(f => nomes.has(f.properties.nome)) : feats
-      const porTipo = typeof uctItensLegenda === 'function' ? uctItensLegenda(filtradas, _ucOpacity) : null
-      if (porTipo) return porTipo
-      const it = []
-      if (filtradas.some(f => _ucGrupoId(f.properties?.grupo) === 'pi')) it.push({ simbolo: 'rect', cor: '#dc2626', opacidade: _ucOpacity, label: 'UC — Proteção Integral' })
-      if (filtradas.some(f => _ucGrupoId(f.properties?.grupo) === 'us')) it.push({ simbolo: 'rect', cor: '#2563eb', opacidade: _ucOpacity, label: 'UC — Uso Sustentável' })
-      return it
-    },
+    legenda: o => uctItensLegenda(o),
   })
   C.registrar({
     id: 'ti', grupo: 'territorio', nome: 'Terras Indígenas', fonte: 'FUNAI',
@@ -40,7 +29,7 @@ function mapaCatalogoRegistrar(mapa) {
     legenda: () => {
       const linha = document.getElementById('ti-cor-linha')?.value || '#d97706'
       const fundo = document.getElementById('ti-cor-fill')?.value || '#f59e0b'
-      return [{ simbolo: 'rect', cor: fundo, opacidade: (_tiOpacity || 0.4), cor_borda: linha, label: 'Terras Indígenas' }]
+      return [{ simbolo: 'rect', cor: fundo, opacidade: (_tiOpacity || 0.4), cor_borda: linha, label: 'Terras Indígenas', valor: tiAreaHa(), unidade: 'ha' }]
     },
   })
   C.registrar({
@@ -62,7 +51,7 @@ function mapaCatalogoRegistrar(mapa) {
     ligada: () => !!_acreAtivo,
     ligar: on => acreToggle(!!on),
     camadas: () => _acreLayers || [],
-    legenda: () => [{ simbolo: 'line', cor: _acreEstilo.cor, dash: _acreEstilo.dashArray !== 'none', label: 'Limite Estadual — Acre' }],
+    legenda: () => [{ simbolo: 'line', cor: _acreEstilo.cor, dash: _acreEstilo.dashArray !== 'none', label: 'Limite Estadual — Acre', curto: 'Limite do Acre' }],
   })
 
   // ── Alertas, focos e ocorrências ──
@@ -73,7 +62,7 @@ function mapaCatalogoRegistrar(mapa) {
     legenda: () => {
       const vis = _ocorrenciasVisiveis()
       return ['critica', 'alta', 'media', 'baixa'].filter(s => vis.some(o => o.severidade === s))
-        .map(s => ({ simbolo: 'circle', cor: OC_CORES[s], label: 'Ocorrência — ' + s.charAt(0).toUpperCase() + s.slice(1) }))
+        .map(s => ({ simbolo: 'circle', cor: OC_CORES[s], label: 'Ocorrência — ' + s.charAt(0).toUpperCase() + s.slice(1), valor: vis.filter(o => o.severidade === s).length, unidade: 'n' }))
     },
   })
   C.registrar({
@@ -106,7 +95,7 @@ function mapaCatalogoRegistrar(mapa) {
     ligada: () => !!(_alertasAtivo && _alertasLayer),
     ligar: on => toggleAlertasMapa(!!on),
     camadas: () => [_alertasLayer],
-    legenda: () => [{ simbolo: 'circle', cor: '#dc2626', label: 'DETER — Desmatamento' }],
+    legenda: () => [{ simbolo: 'circle', cor: '#dc2626', label: 'DETER — Desmatamento', curto: 'Alertas de desmatamento (DETER)', valor: _filtrarAlertas().length, unidade: 'n' }],
   })
 
   C.registrar({
@@ -153,7 +142,7 @@ function mapaCatalogoRegistrar(mapa) {
     camadas: () => [_focosNrtLayer],
     legenda: () => [['FIRMS', '#7c3aed', 'Focos — FIRMS/NASA'], ['BDQUEIMADAS', '#ea580c', 'Focos — BDQueimadas/INPE']]
       .filter(([f]) => _alertaFiltroLer().focos.has(f) && _focosNrtMapa.some(x => x.fonte === f))
-      .map(([, cor, label]) => ({ simbolo: 'circle', cor, label })),
+      .map(([f, cor, label]) => ({ simbolo: 'circle', cor, label, valor: _filtrarFocos().filter(x => x.fonte === f).length, unidade: 'n' })),
   })
 
   // ── Projetos ──
@@ -171,14 +160,20 @@ function mapaCatalogoRegistrar(mapa) {
     ligada: () => !!_carLayer,
     ligar: on => { const el = caixa('car-toggle', on); if (el) return toggleCamadaCAR(el) },
     camadas: () => [_carLayer],
-    legenda: () => [{ simbolo: 'rect', cor: '#d97706', opacidade: 0.15, label: 'CAR — Imóveis Rurais' }],
+    // uma linha por situação, na cor em que o imóvel é desenhado (o painel do CAR troca as cores)
+    legenda: () => {
+      const n = {}
+      _carLayer.eachLayer(l => { const k = _carStatusKey(l.feature?.properties?.condicao); n[k] = (n[k] || 0) + 1 })
+      return [['ativo', 'Ativo'], ['aguardando', 'Aguardando análise'], ['analise', 'Em análise'], ['cancelado', 'Cancelado'], ['outro', 'Outra situação']]
+        .filter(([k]) => n[k]).map(([k, r]) => ({ simbolo: 'rect', cor: _carCor(k), opacidade: _carGlobal.fillOpacity, label: 'CAR — ' + r, valor: n[k], unidade: 'n' }))
+    },
   })
   C.registrar({
     id: 'hidro', grupo: 'hidro', nome: 'Estações hidrometeorológicas', fonte: 'ANA e SEMA/AC', tipo: 'pontos',
     ligada: () => !!_hidroLayer,
     ligar: on => { const el = caixa('hidro-toggle', on); if (el) return toggleCamadaHidro(el) },
     camadas: () => [_hidroLayer],
-    legenda: () => [{ simbolo: 'circle', cor: '#0891b2', label: 'Estações hidrometeorológicas' }],
+    legenda: () => [{ simbolo: 'circle', cor: '#0891b2', label: 'Estações hidrometeorológicas', valor: _hidroLayer?.getLayers?.().length, unidade: 'n' }],
   })
 
   // ── Imagens e cobertura vegetal (VEG_LAYERS) ──
@@ -229,11 +224,11 @@ function mapaCatalogoRegistrar(mapa) {
   // ── ZEE (uma fase por vez) e camadas complementares ──
   if (typeof ZEE_CAMADAS !== 'undefined') {
     Object.keys(ZEE_CAMADAS).forEach(k => C.registrar({
-      id: 'zee:' + k, grupo: 'zee', nome: ZEE_CAMADAS[k].rotulo || k, fonte: 'Governo do Acre · ZEE',
+      id: 'zee:' + k, grupo: 'zee', nome: ZEE_CAMADAS[k].rotulo || k, titulo: `Zoneamento (${ZEE_CAMADAS[k].curto})`, fonte: 'Governo do Acre · ZEE',
       ligada: () => zeeAtiva() === k,
       ligar: on => zeeAlternar(k, !!on),
       camadas: () => [zeeAtiva() === k ? _zee.layer : null],
-      legenda: () => _zeeItensLegendaFase(),
+      legenda: o => _zeeItensLegendaFase(o),
     }))
     C.registrar({
       id: 'zee:complementares', grupo: 'zee', nome: 'ZEE — camadas complementares', fonte: 'Governo do Acre · ZEE',

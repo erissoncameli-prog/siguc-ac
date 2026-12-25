@@ -95,9 +95,9 @@ test('ligar pedologia: colore por ordem, legenda por classe, contador e pane aba
   expect(r.cores[0]).not.toBe(r.cores[1]);
   expect(r.z[0]).toBeLessThan(r.z[1]);
   expect(r.z[1]).toBeLessThan(r.z[2]);
-  const leg = await page.evaluate(() => document.querySelector('.cart-legenda')?.innerText || '');
-  expect(leg).toContain('Solos (pedologia) — ARGISSOLOS');
-  expect(leg).toContain('Solos (pedologia) — LATOSSOLOS');
+  const leg = await page.evaluate(() => document.querySelector('.lgm')?.innerText || '');
+  expect(leg).toMatch(/Solos \(pedologia\)[\s\S]*ARGISSOLOS/); // tema no título, classe na linha
+  expect(leg).toContain('LATOSSOLOS');
   await expect(page.locator('#meio-count-badge')).toHaveText('1');
   await expect(page.locator('[data-mf-tema="pedologia"] .mf-status')).toHaveText('3 polígonos');
 });
@@ -128,7 +128,7 @@ test('colorir por e opacidade mudam o desenho e ficam salvos', async ({ page }) 
   // desligar some do mapa e da legenda
   await page.locator('[data-mf-tema="pedologia"] [data-mf-acao="ligar"]').uncheck();
   expect(await page.evaluate(() => mfAtivos().length)).toBe(0);
-  const leg = await page.evaluate(() => document.querySelector('.cart-legenda')?.innerText || '');
+  const leg = await page.evaluate(() => document.querySelector('.lgm')?.innerText || '');
   expect(leg).not.toContain('pedologia');
 });
 
@@ -169,7 +169,7 @@ test('massas d\'água por área: degradê em escala log com legenda em barra', a
   await page.locator('[data-mf-tema="massas_dagua"] [data-mf-acao="colorir"]').selectOption('nuareaha');
   const cores = await page.evaluate(() => _mf.camadas.massas_dagua.layer.getLayers().map(l => l.options.fillColor));
   expect(cores).toEqual(['#440154', '#FDE725']);
-  const leg = page.locator('.cart-legenda .cart-leg-degrade');
+  const leg = page.locator('.lgm .cart-leg-degrade');
   await expect(leg).toContainText("Massas d'água — Área (cadastro ANA) (escala log)");
   await expect(leg.locator('.cart-leg-degrade-rot')).toHaveText(/^3\s*412$/);
 });

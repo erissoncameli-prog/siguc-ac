@@ -318,12 +318,12 @@ function wgAplicarOrdem() {
   })
 }
 
-function _wgLegendaHTML(itens) {
+function _wgLegendaHTML(itens, def) {
   if (!Array.isArray(itens) || !itens.length || typeof CART === 'undefined') return ''
   const max = 8, mostra = itens.slice(0, max)
   const sim = it => (typeof CART.simboloSVG === 'function' ? CART.simboloSVG(it) : '')
   return `<ul class="wg-cam-leg">${mostra.map(it => it.simbolo === 'degrade' && typeof CART.degradeHTML === 'function' ? `<li>${CART.degradeHTML(it)}</li>`
-    : `<li>${sim(it)}<span>${_wgEsc(it.label)}</span></li>`).join('')}${itens.length > max ? `<li class="wg-mais">mais ${itens.length - max}</li>` : ''}</ul>`
+    : `<li>${sim(it)}<span>${_wgEsc(itens.length > 1 ? it.titulo?.replace(/: \d+ UCs?$/, '') || MapaCatalogo.rotuloCurto(it, def) : it.label)}</span></li>`).join('')}${itens.length > max ? `<li class="wg-mais">mais ${itens.length - max}</li>` : ''}</ul>`
 }
 
 function wgRenderAtivas() {
@@ -337,7 +337,7 @@ function wgRenderAtivas() {
   ul.innerHTML = lista.map((d, i) => {
     const on = MapaCatalogo.ligada(d.id)
     const op = d.opacidade ? MapaCatalogo.opacidade(d.id) : null
-    const leg = on ? _wgLegendaHTML(d.legenda && (() => { try { return d.legenda() } catch (e) { return [] } })()) : ''
+    const leg = on ? _wgLegendaHTML(d.legenda && (() => { try { return d.legenda() } catch (e) { return [] } })(), d) : ''
     const conf = WG_TEMA(d.id) || WG_BLOCO(d.id)
     const nomeGrupo = MapaCatalogo.GRUPOS[d.grupo] || ''
     const n = _wgEsc(d.nome)
