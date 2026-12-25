@@ -169,16 +169,6 @@
       "transborda": 0
     }
   },
-  "equipe": {
-    "computador": {
-      "abre": true,
-      "transborda": 0
-    },
-    "celular": {
-      "abre": true,
-      "transborda": 0
-    }
-  },
   "estrutura-organizacional": {
     "computador": {
       "abre": true,

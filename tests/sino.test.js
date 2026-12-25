@@ -179,7 +179,7 @@ test('para onde cada aviso leva e o "99+"', async ({ page }) => {
   expect(r).toEqual({
     projeto: '../pages/mapa.html?projeto=p1',
     car: '../pages/relatorios.html?uc=u1&novos=1#car',
-    carSemUc: '../pages/painel-gestor.html',
+    carSemUc: '../pages/painel-gestor.html?visao=avisos',
     defeito: '../pages/frota-manutencao.html',
     chefe: '../pages/frota-viagens.html',
     solicitante: '../pages/frota-solicitar.html',

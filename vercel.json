@@ -8,7 +8,8 @@
     { "source": "/pages/netflora.html", "destination": "/pages/mapa.html", "permanent": false },
     { "source": "/pages/documentos.html", "destination": "/pages/unidades.html#documentos", "permanent": false },
     { "source": "/pages/alertas-ambientais.html", "destination": "/pages/mapa.html?tema=alertas", "permanent": false },
-    { "source": "/pages/ocorrencias.html", "destination": "/pages/mapa.html?tema=ocorrencias", "permanent": false }
+    { "source": "/pages/ocorrencias.html", "destination": "/pages/mapa.html?tema=ocorrencias", "permanent": false },
+    { "source": "/pages/equipe.html", "destination": "/pages/unidades.html", "permanent": false }
   ],
   "rewrites": [
     { "source": "/api/health/live", "destination": "/api/health" },

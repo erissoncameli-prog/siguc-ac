@@ -55,26 +55,27 @@ async function init() {
   await carregarUsuario();
   document.getElementById('app').innerHTML =
     gerarLayout('Painel do Gestor', 'painel-gestor') +
-    `<div class="fade-in">${modoHTML()}<div id="pg-avisos">${renderEstrutura()}</div><div id="imd-raiz" hidden></div></div></div></div>`;
+    `<div class="fade-in">${modoHTML()}<div id="pg-avisos" hidden>${renderEstrutura()}</div><div id="imd-raiz"></div></div></div></div>`;
   const q = new URLSearchParams(location.search);
   const visao = q.get('visao');
-  await Promise.all([carregarNotifs(), carregarUsuariosList()]);
-  if (visao === 'imac' || visao === 'cancelamentos') await mudarModo(visao, q.get('demanda'));
+  // Abre nas Demandas ao IMAC (25/12/2026); os avisos ficam na 3ª aba, com o número de pendentes à vista.
+  const modo = visao === 'avisos' || visao === 'cancelamentos' ? visao : 'imac';
+  await Promise.all([carregarNotifs(), carregarUsuariosList(), mudarModo(modo, q.get('demanda'))]);
   _sigucBarCompleta();
 }
 
-// ── Avisos × Demandas ao IMAC × Cancelamentos observados ──────
+// ── Demandas ao IMAC × Cancelamentos observados × Avisos ──────
 const PG_MODOS = [
-  { id: 'avisos', rotulo: 'Avisos', icone: 'bell' },
   { id: 'imac', rotulo: 'Demandas ao IMAC', icone: 'file-text' },
   { id: 'cancelamentos', rotulo: 'Cancelamentos observados', icone: 'map' },
+  { id: 'avisos', rotulo: 'Avisos', icone: 'bell' },
 ];
-let _pgModo = 'avisos';
+let _pgModo = 'imac';
 let _imdMontado = null;
 
 function modoHTML() {
   return `<div class="imd-modo" role="tablist" aria-label="O que acompanhar">${PG_MODOS.map(m =>
-    `<button type="button" role="tab" class="imd-modo-b${m.id === _pgModo ? ' on' : ''}" aria-selected="${m.id === _pgModo}" data-modo="${m.id}" onclick="mudarModo('${m.id}')">${bico(m.icone)} ${m.rotulo}</button>`).join('')}</div>`;
+    `<button type="button" role="tab" class="imd-modo-b${m.id === _pgModo ? ' on' : ''}" aria-selected="${m.id === _pgModo}" data-modo="${m.id}" onclick="mudarModo('${m.id}')">${bico(m.icone)} ${m.rotulo}${m.id === 'avisos' ? '<span class="imd-modo-n" id="pg-n-avisos" hidden></span>' : ''}</button>`).join('')}</div>`;
 }
 
 async function mudarModo(m, demandaId) {
@@ -83,7 +84,7 @@ async function mudarModo(m, demandaId) {
   document.getElementById('pg-avisos').hidden = m !== 'avisos';
   const raiz = document.getElementById('imd-raiz');
   raiz.hidden = m === 'avisos';
-  try { history.replaceState(null, '', location.pathname + (m === 'avisos' ? '' : '?visao=' + m + (demandaId ? '&demanda=' + encodeURIComponent(demandaId) : ''))); } catch (_) {}
+  try { history.replaceState(null, '', location.pathname + '?visao=' + m + (demandaId ? '&demanda=' + encodeURIComponent(demandaId) : '')); } catch (_) {}
   if (m === 'avisos') return;
   const vista = m === 'imac' ? 'quadro' : 'cancelamentos';
   if (_imdMontado === null) { await imdMontar(raiz, vista); _imdMontado = vista; }
@@ -151,7 +152,7 @@ async function carregarNotifs() {
     .order('criado_em', { ascending: false })
     .limit(200);
 
-  if (error) { toast('Erro ao carregar notificações', 'erro'); return; }
+  if (error) { toast('Erro ao carregar notificações', 'error'); return; }
   _notifs = data || [];
   atualizarKPIs();
   renderInbox();
@@ -186,6 +187,8 @@ function atualizarKPIs() {
     return d.toDateString() === agora.toDateString();
   });
   document.getElementById('kpi-total').textContent = pendentes.length;
+  const nAv = document.getElementById('pg-n-avisos');
+  nAv.hidden = !pendentes.length; nAv.textContent = pendentes.length; nAv.title = pendentes.length + ' pendente(s)';
   document.getElementById('kpi-venc').textContent  = vencidos.length;
   document.getElementById('kpi-crit').textContent  = criticos.length;
   document.getElementById('kpi-hoje').textContent  = hoje.length;
@@ -438,7 +441,7 @@ async function avancarStatus(novoStatus, observacao = null, reload = true) {
     p_novo_status: novoStatus,
     p_observacao: observacao
   });
-  if (error) { toast('Erro ao atualizar status', 'erro'); return; }
+  if (error) { toast('Erro ao atualizar status', 'error'); return; }
   _notifAtiva.status = novoStatus;
   // Atualiza localmente
   const idx = _notifs.findIndex(n => n.id === _notifAtiva.id);
@@ -448,7 +451,7 @@ async function avancarStatus(novoStatus, observacao = null, reload = true) {
     await carregarHistorico(_notifAtiva.id);
     renderInbox();
     renderDetalhe();
-    toast('Status atualizado', 'sucesso');
+    toast('Status atualizado', 'success');
   }
 }
 
@@ -496,9 +499,9 @@ async function confirmarEscalar() {
     p_usuario_destino: uid,
     p_observacao: obs
   });
-  if (error) { toast('Erro ao escalar', 'erro'); return; }
+  if (error) { toast('Erro ao escalar', 'error'); return; }
   fecharModalEscalar();
-  toast('Notificação escalada', 'sucesso');
+  toast('Notificação escalada', 'success');
   await carregarNotifs();
   if (_notifAtiva) {
     _notifAtiva = _notifs.find(n => n.id === _notifAtiva.id);
@@ -577,9 +580,9 @@ async function criarNotificacao() {
     status: 'enviada'
   });
 
-  if (error) { toast('Erro ao criar notificação', 'erro'); return; }
+  if (error) { toast('Erro ao criar notificação', 'error'); return; }
   fecharModalNova();
-  toast('Notificação criada com sucesso', 'sucesso');
+  toast('Notificação criada com sucesso', 'success');
   await carregarNotifs();
 }
 

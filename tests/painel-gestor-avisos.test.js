@@ -39,9 +39,19 @@ test('avisos de outros departamentos ficam fora e não escondem os do DEUC', asy
       get: (t, k) => k === 'from' ? nome => nome === 'notificacoes' ? consulta() : t.from(nome) : t[k],
     })
   })
-  await page.goto(`${BASE}/pages/painel-gestor.html`)
+  await page.goto(`${BASE}/pages/painel-gestor.html?visao=avisos`)
   const cards = page.locator('.notif-card')
   await expect(cards).toHaveCount(4)
   for (const t of ['CAR novo na UC', 'Prazo do IMAC', 'Nova pesquisa', 'Escrito à mão']) await expect(cards.filter({ hasText: t })).toHaveCount(1)
   await expect(page.locator('#kpi-total')).toHaveText('4')
+
+  // sem ?visao= o Painel abre nas Demandas ao IMAC, com o número de avisos à vista
+  await page.goto(`${BASE}/pages/painel-gestor.html`)
+  await expect(page.locator('.imd-modo-b.on')).toContainText('Demandas ao IMAC')
+  await expect(page.locator('#imd-raiz')).toBeVisible()
+  await expect(page.locator('#pg-avisos')).toBeHidden()
+  await expect(page.locator('#pg-n-avisos')).toHaveText('4')
+  await page.locator('.imd-modo-b[data-modo="avisos"]').click()
+  await expect(cards).toHaveCount(4)
+  await expect(page).toHaveURL(/visao=avisos/)
 })

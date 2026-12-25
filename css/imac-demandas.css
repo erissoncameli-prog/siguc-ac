@@ -6,6 +6,7 @@
 .imd-modo-b { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 7px 14px; border: none; border-radius: var(--raio); background: transparent; color: var(--txt-2); font: 600 13px var(--font-sans); cursor: pointer; }
 .imd-modo-b:hover { color: var(--txt); }
 .imd-modo-b.on { background: var(--sup); color: var(--txt); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.imd-modo-n { padding: 1px 7px; border-radius: 9px; background: var(--sup-2); border: 1px solid var(--lin); font-size: 11px; font-variant-numeric: tabular-nums; }
 .imd-modo + #pg-avisos .pg-wrapper { height: calc(100vh - 160px); }
 
 .imd { display: flex; flex-direction: column; gap: 14px; min-width: 0; }

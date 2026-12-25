@@ -35,8 +35,8 @@ Sistema já tem login, sidebar, layout e páginas funcionando.
 
 ## Estrutura de pastas
 - index.html → tela de login
-- pages/ → dashboard, mapa, unidades (com a aba Documentos), ocorrencias,
-  relatorios (no menu: "CAR nas UCs"), equipe, usuarios, historico-acessos, trocar-senha
+- pages/ → dashboard, mapa, unidades (com a aba Documentos e o gestor da UC),
+  relatorios (no menu: "CAR nas UCs"), usuarios, historico-acessos, trocar-senha
   - App Brigadas: brigada.html (app de campo), brigadas.html e
     admin-brigadas.html (gestão), relatorios-brigadas.html,
     instalar-brigadas.html (página pública de instalação/atualização)
@@ -1488,8 +1488,8 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
 - **Prazos**: `imac_prazos_rotina()` (pg_cron `imac-prazos-diario`, 11:17 UTC) avisa responsável e gestor da UC 5 dias antes e
   no vencimento, uma vez por prazo (`meta.ref`). Avisos = `tipo 'sistema'`, `meta.modulo='imac'`, subtipos `imac_*`, com
   `demanda_id` (o `sino_resumo` passou a devolver) → `sinoLink` leva a `painel-gestor.html?visao=imac&demanda=<id>`.
-- **Tela** (`pages/painel-gestor.html`): troca no topo **Avisos | Demandas ao IMAC | Cancelamentos observados**
-  (`?visao=imac|cancelamentos`). Quadro em 4 colunas (Para enviar · Aguardando o IMAC, prazo mais perto primeiro · Para concluir ·
+- **Tela** (`pages/painel-gestor.html`): troca no topo **Demandas ao IMAC (abre aqui) | Cancelamentos observados | Avisos**
+  (`?visao=imac|cancelamentos|avisos`). Quadro em 4 colunas (Para enviar · Aguardando o IMAC, prazo mais perto primeiro · Para concluir ·
   Concluídas 30 dias), faixa "Hoje" (prazo vencido, SICAR para conferir, para enviar, para concluir — só o que for > 0, clique
   filtra), filtros por assunto/UC/busca/"só as minhas", botão do próximo passo no próprio cartão, ficha em gaveta (próximo passo,
   dados, vínculos com a situação no SICAR, outras ações, linha do tempo) e "Nova demanda" em 3 passos. Código em
@@ -3158,8 +3158,15 @@ o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redire
     `openPopup()` do próprio marcador; `L.popup()` solto cai no painel "Neste ponto".
   - `promover_registro_a_ocorrencia` (Validação de Campo das Brigadas) falhava sempre (`criado_por` não existia): coluna criada,
     e a ocorrência leva ponto e área. Guardas: `tests/mapa-ocorrencias.test.js` (9), `supabase/tests/mapa/40_ocorrencias.sql`.
-- **Etapa 3**: Painel do Gestor abre nas Demandas ao IMAC; gestor da UC em Unidades; sai Equipe. **Só avisos da DEUC: feito em
-  25/12/2026** (`js/avisos-deuc.js`, filtro no servidor por causa do limite de 200).
+- **Etapa 3 (feita, migration 394)**:
+  - **Painel do Gestor abre nas Demandas ao IMAC**; os avisos são a última aba, com o número de pendentes. Link para a caixa de
+    avisos leva sempre `?visao=avisos` (sem isso cai nas demandas). Só avisos da DEUC: `js/avisos-deuc.js`, filtro no servidor
+    por causa do limite de 200.
+  - **Gestor(a) da UC = `unidades_conservacao.gestor_id`, visto e trocado em Unidades.** Ele decide quem vê as demandas ao IMAC e
+    quem recebe aviso de CAR novo: só `imac_chefia()` troca, e só por usuário ativo (gatilho `trg_uc_gestor_so_chefia`; rotina do
+    servidor passa). A tela só desabilita o campo. UC estadual sem gestor e gestor com conta desativada aparecem em vermelho.
+  - **Equipe saiu** (endereço antigo → Unidades). A tabela `equipe_servidores` ficou no banco (cargo e vínculo), sem tela.
+  - Guardas: `tests/unidades-gestor.test.js` (4), `tests/painel-gestor-avisos.test.js`, `supabase/tests/car/34_gestor_da_uc.sql`.
 
 ## Regra do sistema — aviso vai para o departamento dono do módulo, nunca por perfil (migration 391, 25/12/2026)
 Os alertas de ninho iam a todo `perfil` gestor/super_admin (13 a 16 pessoas por alerta, a maioria do DEUC). Perfil não diz

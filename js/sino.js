@@ -36,7 +36,7 @@
     if (n.projeto_id) return p + 'mapa.html?projeto=' + encodeURIComponent(n.projeto_id);
     switch (n.tipo) {
       case 'car':
-        return n.uc_id ? p + 'relatorios.html?uc=' + encodeURIComponent(n.uc_id) + '&novos=1#car' : p + 'painel-gestor.html';
+        return n.uc_id ? p + 'relatorios.html?uc=' + encodeURIComponent(n.uc_id) + '&novos=1#car' : p + 'painel-gestor.html?visao=avisos';
       case 'frota':
         if (sub === 'defeito') return p + 'frota-manutencao.html';
         if (n.para === 'solicitante') return p + 'frota-solicitar.html';
@@ -47,7 +47,7 @@
       case 'hidro': return p + 'rh-estacoes.html';
       case 'alerta_ambiental': return p + 'mapa.html?tema=alertas';
       case 'ocorrencia': return p + 'mapa.html?tema=ocorrencias';
-      case 'sla_vencendo': case 'escalamento': case 'documento_pendente': return p + 'painel-gestor.html';
+      case 'sla_vencendo': case 'escalamento': case 'documento_pendente': return p + 'painel-gestor.html?visao=avisos';
       case 'sistema':
         if (sub.indexOf('imac_') === 0) return p + 'painel-gestor.html?visao=imac' + (n.demanda_id ? '&demanda=' + encodeURIComponent(n.demanda_id) : '');
         if (sub === 'resposta_solicitacao') return p + 'meus-dados.html';
@@ -136,7 +136,7 @@
         : `<div class="tb-sino-vazio">${_ic('bell')}<p>Nenhum aviso nos últimos ${_dados.dias || 30} dias.</p></div>`}
       <div class="tb-sino-rodape">
         <span>Avisos dos últimos ${_dados.dias || 30} dias.</span>
-        ${painelGestor ? '<a href="../pages/painel-gestor.html">Painel do Gestor</a>' : ''}
+        ${painelGestor ? '<a href="../pages/painel-gestor.html?visao=avisos">Avisos no Painel do Gestor</a>' : ''}
       </div>`;
   }
 

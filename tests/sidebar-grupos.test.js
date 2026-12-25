@@ -269,7 +269,7 @@ test('DEUC e Brigadas têm permissões separadas', async ({ page }) => {
   await expect(page.locator('.nav-grupo[data-grupo="brigadas"]')).toHaveCount(1);
 
   await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { monitoramento: 'editar', brigadas: 'sem_acesso' } });
-  await expect(deucLinks(page)).toHaveCount(6);
+  await expect(deucLinks(page)).toHaveCount(5);
   await expect(page.locator('.nav-grupo[data-grupo="brigadas"]')).toHaveCount(0);
 
   await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { monitoramento: 'sem_acesso', brigadas: 'sem_acesso' } });

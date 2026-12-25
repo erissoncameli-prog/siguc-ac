@@ -1,9 +1,0 @@
-/* Listas da Gestão (Equipe, Monitoramento, Ocorrências) — prefixo gst-. Só tokens: segue o tema da mesa. */
-.gst-sel-s { width: 140px; } .gst-sel-m { width: 160px; } .gst-sel-l { width: 200px; } .gst-sel-xs { width: 130px; } .gst-sel-t { width: 150px; }
-.gst-vazio { text-align: center; padding: 32px; color: var(--txt-3); font-size: 13px; }
-.gst-pequeno { font-size: 12.5px; }
-.gst-sub { color: var(--txt-3); }
-.gst-corte { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gst-corte-p { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--txt-2); }
-.modal.gst-modal-640 { max-width: 640px; } .modal.gst-modal-680 { max-width: 680px; }
-@media (max-width: 600px) { :is(.gst-sel-s, .gst-sel-m, .gst-sel-l, .gst-sel-xs, .gst-sel-t) { width: 100%; } }

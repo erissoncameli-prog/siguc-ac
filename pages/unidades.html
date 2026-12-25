@@ -94,6 +94,10 @@
           </select>
         </div>
       </div>
+      <div class="form-group"><label class="form-label" for="f-gestor">Gestor(a) da UC</label>
+        <select class="form-control" id="f-gestor"><option value="">Sem gestor definido</option></select>
+        <div class="und-dica" id="f-gestor-dica"></div>
+      </div>
       <div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="f-obs" rows="3"></textarea></div>
     </div>
     <div class="modal-footer">
@@ -181,6 +185,8 @@ let _logoMap = {}
 let _infoMap = {}
 let _podeEditar = false
 let _podeEditarDoc = false
+let _podeTrocarGestor = false   // chefia (imac_chefia no banco, migration 394)
+let _pessoas = []
 let _abaAtiva = 'lista'
 
 ;(async function () {
@@ -209,7 +215,7 @@ let _abaAtiva = 'lista'
       <!-- Aba: Lista de UCs -->
       <div class="tab-panel ativo" id="tab-lista">
         <div class="filter-bar">
-          <input class="form-control search-input" id="busca-uc" placeholder="Buscar UC..." oninput="filtrarUCs()">
+          <input class="form-control search-input" id="busca-uc" placeholder="Buscar UC ou gestor..." oninput="filtrarUCs()">
           <select class="form-control und-sel-m" id="fil-categoria" onchange="filtrarUCs()">
             <option value="">Todas as categorias</option>
             <option value="APA">APA</option><option value="ARIE">ARIE</option>
@@ -243,8 +249,8 @@ let _abaAtiva = 'lista'
           <div class="table-wrap">
             <div class="table-scroll">
               <table>
-                <thead><tr><th>Código</th><th>Nome</th><th>Categoria</th><th>Grupo</th><th>Área (ha)</th><th>Municípios</th><th>Status</th>${_podeEditar?'<th>Ações</th>':''}</tr></thead>
-                <tbody id="tbody-ucs">${skeletonTabelaHTML(8, 6)}</tbody>
+                <thead><tr><th>Código</th><th>Nome</th><th>Categoria</th><th>Grupo</th><th>Área (ha)</th><th>Municípios</th><th>Gestor(a)</th><th>Status</th>${_podeEditar?'<th>Ações</th>':''}</tr></thead>
+                <tbody id="tbody-ucs">${skeletonTabelaHTML(_podeEditar ? 9 : 8, 6)}</tbody>
               </table>
             </div>
           </div>
@@ -292,10 +298,21 @@ function trocarAba(aba, pushHash = true) {
 
 // ── UCs ──
 async function carregarUCs() {
-  const [ucRes, detRes] = await Promise.all([
-    db.from('unidades_conservacao').select('*').eq('ativo', true).order('esfera').order('codigo'),
-    fetch('../data/uc_detalhes.json').then(r => r.ok ? r.json() : {})
+  const [ucRes, detRes, pesRes, visRes] = await Promise.all([
+    // colunas citadas (nunca '*'): o limite e o zoneamento em geom pesam e não são usados aqui
+    db.from('unidades_conservacao')
+      .select('id,codigo,nome,sigla,categoria,grupo,esfera,status,area_ha,ato_criacao,data_criacao,municipios,regional,observacoes,gestor_id,gestor:usuarios!unidades_conservacao_gestor_id_fkey(id,nome_completo,ativo)')
+      .eq('ativo', true).order('esfera').order('codigo'),
+    fetch('../data/uc_detalhes.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    _podeEditar ? db.from('usuarios').select('id,nome_completo,perfil').eq('ativo', true).neq('perfil', 'brigadista').order('nome_completo') : { data: [] },
+    _podeEditar ? db.rpc('imac_minha_visao') : { data: null },
   ])
+  if (ucRes.error) {
+    document.getElementById('tbody-ucs').innerHTML = `<tr><td colspan="${_podeEditar?9:8}" class="und-vazio">Não foi possível carregar as unidades. Recarregue a página.</td></tr>`
+    toast('Erro ao carregar as unidades', 'error'); return
+  }
+  _pessoas = pesRes.data || []
+  _podeTrocarGestor = !!visRes.data?.chefia
   const detalhes = detRes || {}
   delete detalhes._meta
 
@@ -305,7 +322,7 @@ async function carregarUCs() {
     if (match?.logo_url) _logoMap[u.id] = match.logo_url
     _infoMap[u.id] = {
       area_ha: u.area_ha || match?.area_ha || null,
-      gestor_nome: match?.gestor_nome || null,
+      gestor_nome: u.gestor?.nome_completo || match?.gestor_nome || null,
       gestor_cargo: match?.gestor_cargo || null,
       orgao_gestor: match?.orgao_gestor || null
     }
@@ -329,7 +346,7 @@ function filtrarUCs() {
   const grupo = document.getElementById('fil-grupo').value
   const status = document.getElementById('fil-status').value
   renderTabelaUCs(_ucs.filter(u =>
-    (!q || u.nome.toLowerCase().includes(q) || u.codigo.toLowerCase().includes(q)) &&
+    (!q || u.nome.toLowerCase().includes(q) || u.codigo.toLowerCase().includes(q) || (_infoMap[u.id]?.gestor_nome || '').toLowerCase().includes(q)) &&
     (!cat || u.categoria === cat) &&
     (!esfera || u.esfera === esfera) &&
     (!grupo || u.grupo === grupo) &&
@@ -341,7 +358,7 @@ function renderTabelaUCs(lista) {
   const pe = _podeEditar
   const tbody = document.getElementById('tbody-ucs')
   if (!lista.length) {
-    tbody.innerHTML = `<tr><td colspan="${pe?8:7}" class="und-vazio">Nenhuma unidade encontrada</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="${pe?9:8}" class="und-vazio">Nenhuma unidade encontrada</td></tr>`
     return
   }
   tbody.innerHTML = lista.map(u => `
@@ -351,16 +368,25 @@ function renderTabelaUCs(lista) {
       <td><span class="badge ${BADGE_CATEGORIA[u.categoria]||'badge-cinza'}">${esc(u.categoria)}</span></td>
       <td><span class="badge ${u.grupo==='protecao_integral'?'badge-verde':'badge-teal'}">${u.grupo==='protecao_integral'?'Prot. Integral':'Uso Sust.'}</span></td>
       <td class="mono">${u.area_ha ? formatNum(u.area_ha, 0) : '—'}</td>
-      <td class="und-mun">${u.municipios?.join(', ')||'—'}</td>
+      <td class="und-mun">${esc(u.municipios?.join(', ')||'—')}</td>
+      <td class="und-gestor">${gestorHTML(u)}</td>
       <td><span class="badge ${BADGE_STATUS_UC[u.status]||'badge-cinza'}">${esc(t('status_uc.'+u.status))}</span></td>
       ${pe ? `<td>
-        <button class="btn btn-xs btn-ghost" onclick='editarUC(${JSON.stringify(u)})'>Editar</button>
+        <button class="btn btn-xs btn-ghost" onclick="editarUC('${u.id}')">Editar</button>
         <button class="btn btn-xs btn-ghost" onclick="trocarAba('documentos');setTimeout(()=>filtrarPorUC('${u.id}'),50)" title="Ver documentos desta UC" style="margin-left:4px">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
           Docs
         </button>
       </td>` : ''}
     </tr>`).join('')
+}
+
+// Quem gere a UC: a conta ligada em gestor_id. UC estadual sem gestor pede atenção (ninguém recebe os avisos dela).
+function gestorHTML(u) {
+  const nome = _infoMap[u.id]?.gestor_nome
+  if (u.gestor_id) return esc(nome || 'Definido') + (u.gestor && u.gestor.ativo === false ? '<br><span class="und-alerta">conta desativada</span>' : '')
+  if (u.esfera === 'estadual') return '<span class="und-alerta">Sem gestor definido</span>'
+  return '—'
 }
 
 // Atalho para filtrar documentos de uma UC específica a partir da tabela
@@ -386,9 +412,18 @@ function abrirModalUC(uc = null) {
   document.getElementById('f-municipios').value = uc?.municipios?.join(', ') || ''
   document.getElementById('f-regional').value   = uc?.regional || ''
   document.getElementById('f-obs').value = uc?.observacoes || ''
+  const sg = document.getElementById('f-gestor'), atual = uc?.gestor_id || ''
+  const lista = _pessoas.slice()
+  if (atual && !lista.some(p => p.id === atual)) lista.unshift({ id: atual, nome_completo: (_infoMap[uc.id]?.gestor_nome || 'Gestor atual') + ' (conta desativada)' })
+  sg.innerHTML = '<option value="">Sem gestor definido</option>' + lista.map(p => `<option value="${p.id}">${esc(p.nome_completo)}</option>`).join('')
+  sg.value = atual
+  sg.disabled = !_podeTrocarGestor
+  document.getElementById('f-gestor-dica').textContent = _podeTrocarGestor
+    ? 'Quem gere a UC vê as demandas dela ao IMAC e recebe os avisos de CAR novo.'
+    : 'Só o secretário, o diretor ou a chefia do DEUC troca o gestor.'
   document.getElementById('modal-uc').classList.add('aberto')
 }
-function editarUC(uc) { abrirModalUC(uc) }
+function editarUC(id) { const uc = _ucs.find(u => u.id === id); if (uc) abrirModalUC(uc) }
 function fecharModalUC() { document.getElementById('modal-uc').classList.remove('aberto'); ucEditId = null }
 
 function autoGrupo() {
@@ -420,13 +455,17 @@ async function salvarUC() {
     regional:   document.getElementById('f-regional').value || null,
     observacoes: document.getElementById('f-obs').value.trim() || null,
   }
+  // gestor só entra quando a chefia de fato trocou (o banco recusa os demais)
+  const gestor = document.getElementById('f-gestor').value || null
+  if (_podeTrocarGestor && gestor !== (_ucs.find(u => u.id === ucEditId)?.gestor_id || null)) payload.gestor_id = gestor
 
   const btn = document.getElementById('btn-salvar-uc')
   const _btnRest0 = btnEspera(btn)
   try {
     if (ucEditId) {
-      const { error } = await db.from('unidades_conservacao').update(payload).eq('id', ucEditId)
+      const { data, error } = await db.from('unidades_conservacao').update(payload).eq('id', ucEditId).select('id')
       if (error) throw error
+      if (!data?.length) throw new Error('Você não tem permissão para editar esta unidade.')
       toast('UC atualizada com sucesso!', 'success')
     } else {
       const { error } = await db.from('unidades_conservacao').insert(payload)
@@ -517,7 +556,7 @@ function renderArvore(lista) {
           <span class="tree-doc-titulo" title="${esc(d.titulo)}">${esc(d.titulo)}</span>
           ${d.publico ? '<span class="tree-doc-pub">Público</span>' : ''}
           <div class="tree-doc-acoes">
-            <button class="tree-doc-ver" onclick="abrirViewer(${JSON.stringify(esc(d.titulo))},${JSON.stringify(esc(d.arquivo_url))})">
+            <button class="tree-doc-ver" onclick="abrirViewer(${esc(JSON.stringify(d.titulo))},${esc(JSON.stringify(d.arquivo_url))})">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
               Visualizar
             </button>

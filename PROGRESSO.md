@@ -5,10 +5,12 @@
 
 ## Estado atual — 25/12/2026
 
+- **Menu da DEUC, etapa 3 — fecha o plano (25/12, `main`)**: Painel do Gestor abre nas Demandas ao IMAC (avisos na última aba);
+  Unidades mostra e troca o gestor de cada UC, só pela chefia (migration 394, aplicada em produção); Equipe saiu do menu (dados
+  mantidos no banco). `pwa/sw.js` frota 128 → 129. Falta conferir as telas em produção com usuário real.
 - **Menu da DEUC, etapa 2 (25/12, `main`)**: Alertas Ambientais e Ocorrências saíram do menu; o Mapa das UCs mostra alertas de até
   30 dias sem corte, tem "Atualizar agora" e registra/edita ocorrência clicando no ponto. Migration 392 aplicada em produção (também
-  conserta "Promover a ocorrência" das Brigadas). `pwa/sw.js` frota 127 → 128. **Próximo: etapa 3** — Painel do Gestor abre nas
-  Demandas ao IMAC (os avisos só da DEUC já saíram); gestor da UC em Unidades; sai Equipe.
+  conserta "Promover a ocorrência" das Brigadas). `pwa/sw.js` frota 127 → 128.
 - **Avisos do Biomonitor no DEBIO (25/12, `main`)**: alerta de ninho e cautela
   pendente passam a ir só ao DEBIO e ao coordenador do grupo (migration 391, já aplicada em produção). O Painel do Gestor e o
   "SLA Vencidos" do Dashboard Executivo contam só avisos do DEUC (`js/avisos-deuc.js`). Sem mudança em `pwa/sw.js`. Os ~6.270 avisos
