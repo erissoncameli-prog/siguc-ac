@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 51 · **já no design system (body.mesa):** 51 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1373 · **emojis:** 286 · **style inline:** 2572 · **JS inline:** 36882 linhas
+**Telas de mesa:** 49 · **já no design system (body.mesa):** 49 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1353 · **emojis:** 275 · **style inline:** 2564 · **JS inline:** 36061 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -22,13 +22,11 @@
 | A | `saude-sistema` | sim | 0 | 1 | 0 | 0 | 247 |  |
 | A | `socio-questionarios` | sim | 0 | 1 | 0 | 0 | 667 |  |
 | A | `usuarios` | sim | 0 | 1 | 0 | 0 | 341 |  |
-| B | `alertas-ambientais` | sim | 0 | 18 | 0 | 8 | 750 |  |
 | B | `brigadas` | sim | 0 | 2 | 0 | 55 | 646 |  |
 | B | `dashboard` | sim | 0 | 1 | 0 | 2 | 135 |  |
 | B | `dashboard-executivo` | sim | 0 | 22 | 0 | 25 | 387 |  |
 | B | `equipe` | sim | 0 | 1 | 0 | 0 | 118 |  |
 | B | `estrutura-organizacional` | sim | 0 | 1 | 0 | 82 | 864 |  |
-| B | `ocorrencias` | sim | 0 | 1 | 0 | 0 | 147 |  |
 | B | `painel-fogo-desmatamento` | sim | 0 | 2 | 0 | 3 | 515 |  |
 | B | `painel-gestor` | sim | 0 | 1 | 0 | 50 | 564 |  |
 | B | `pesquisas` | sim | 0 | 2 | 0 | 74 | 1602 |  |
@@ -51,7 +49,7 @@
 | C | `frota-tarefas` | sim | 0 | 1 | 0 | 0 | 106 |  |
 | C | `frota-veiculos` | sim | 0 | 1 | 0 | 125 | 1015 |  |
 | C | `frota-viagens` | sim | 0 | 9 | 0 | 44 | 842 |  |
-| D | `mapa` | sim | 1 | 840 | 276 | 1014 | 7602 |  |
+| D | `mapa` | sim | 1 | 839 | 265 | 1014 | 7678 |  |
 | D | `analise-cientifica-biomonitor` | sim | 0 | 1 | 0 | 1 | 108 |  |
 | D | `relatorios-biomonitor` | sim | 0 | 196 | 1 | 175 | 2806 |  |
 | D | `relatorios-brigadas` | sim | 0 | 95 | 0 | 132 | 2407 |  |

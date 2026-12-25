@@ -6,7 +6,9 @@
   "redirects": [
     { "source": "/pages/monitoramento.html", "destination": "/pages/painel-ucs.html", "permanent": false },
     { "source": "/pages/netflora.html", "destination": "/pages/mapa.html", "permanent": false },
-    { "source": "/pages/documentos.html", "destination": "/pages/unidades.html#documentos", "permanent": false }
+    { "source": "/pages/documentos.html", "destination": "/pages/unidades.html#documentos", "permanent": false },
+    { "source": "/pages/alertas-ambientais.html", "destination": "/pages/mapa.html?tema=alertas", "permanent": false },
+    { "source": "/pages/ocorrencias.html", "destination": "/pages/mapa.html?tema=ocorrencias", "permanent": false }
   ],
   "rewrites": [
     { "source": "/api/health/live", "destination": "/api/health" },

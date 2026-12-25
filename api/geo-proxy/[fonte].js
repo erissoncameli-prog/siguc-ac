@@ -17,7 +17,7 @@
 // `/api/prodes-proxy`) continuam existindo — vercel.json reescreve cada
 // uma para `/api/geo-proxy/<fonte>`, preservando querystring/método/corpo
 // (rewrite é transparente, diferente de redirect) — NENHUM arquivo de
-// frontend (pages/mapa.html, pages/alertas-ambientais.html,
+// frontend (pages/mapa.html,
 // pages/saude-sistema.html) precisou mudar.
 //
 // Corpo de cada handler é o mesmo de antes, só movido para dentro de uma

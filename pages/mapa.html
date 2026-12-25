@@ -45,7 +45,7 @@
 <script src="../js/mapa-kml.js"></script>
 <script src="../js/mapa-cartografia.js"></script>
 <!-- Recorte geográfico (limite do Acre + ponto-em-UC): helper único,
-     compartilhado com pages/alertas-ambientais.html. Ver js/mapa-recorte.js. -->
+     única fonte do ponto-em-polígono. Ver js/mapa-recorte.js. -->
 <script src="../js/mapa-recorte.js"></script>
 <script src="../js/mapa-aparencia.js"></script>
 <script src="../js/mapa-uc-tipos.js"></script>
@@ -64,6 +64,7 @@
 <script src="../js/mapa-dados.js"></script>
 <script src="../js/mapa-vista.js"></script>
 <script src="../js/mapa-projetos.js"></script>
+<script src="../js/mapa-ocorrencias.js"></script>
 <script src="../js/mapa-folha.js"></script>
 <script src="../js/mapa-imprimir.js"></script>
 <script src="../js/mapa-projeto-relatorio.js"></script>
@@ -601,7 +602,6 @@ let _carLayer = null, _carFeatures = [], _carCarregado = false, _carCarregando =
 let _carAbertoCod = null, _carUCAtual = null;
 const SUBBACIA_PALETTE = ['#16a34a','#2563eb','#d97706','#7c3aed','#0891b2','#dc2626','#65a30d','#db2777','#ea580c'];
 const OC_CORES = { critica:'#DC2626', alta:'#F97316', media:'#F59E0B', baixa:'#059669' };
-const OC_ICONES = { incendio:'🔥', desmatamento:'🌳', invasao:'🚨', caca_pesca_ilegal:'🎣', mineracao_ilegal:'⛏', contaminacao:'☠', especie_invasora:'🦎', outro:'⚠' };
 
 function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -624,11 +624,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     vincularEventos();
     initScrollbarCustom();
     carregarLogosSidebar();
-    // Auto-abrir modal se vier de alertas-ambientais.html
+    // ?alerta_projeto=<id>: cria o projeto a partir do alerta
     const _alertaProjetoId = new URLSearchParams(location.search).get('alerta_projeto')
     if (_alertaProjetoId) _abrirProjetoPorAlertaId(_alertaProjetoId)
     else if (typeof pjAbrirDoEndereco === 'function' && pjAbrirDoEndereco()) { /* ?projeto= (Painel do Gestor, avisos) */ }
     else if (typeof wvAplicarAoAbrir === 'function') { try { await wvAplicarAoAbrir(); } catch(e){ console.warn('[vista]', e); } }
+    try { await mocAbrirDoEndereco(); } catch(e){ console.warn('[endereço]', e); }
   }, 0);
 });
 
@@ -906,22 +907,26 @@ function renderPagina(){
           <!-- Ocorrências -->
           <div class="filtro-bloco">
             <div class="filtro-bloco-header" onclick="toggleBloco('bloco-oc')">
-              <h4>⚠ Ocorrências</h4>
+              <h4>Ocorrências</h4>
               <span id="oc-count-lbl" style="font-size:10px;color:var(--cinza-400)"></span>
               <span style="font-size:11px;color:var(--cinza-300)">▾</span>
             </div>
             <div class="filtro-bloco-body" id="bloco-oc" style="display:none">
+              <div id="moc-painel" class="moc-painel"></div>
               <div style="font-size:11px;color:var(--cinza-600);margin-bottom:8px">Filtrar por severidade:</div>
               ${['critica','alta','media','baixa'].map(s=>`
               <div class="filtro-item"><input type="checkbox" checked data-oc-sev="${s}" onchange="renderOcorrencias()">
                 <div style="width:10px;height:10px;border-radius:50%;background:${OC_CORES[s]};flex-shrink:0;margin-top:2px"></div>
-                <span style="text-transform:capitalize">${s}</span>
+                <span>${mocSeveridade(s)}</span>
               </div>`).join('')}
+              <div style="font-size:11px;color:var(--cinza-600);margin:8px 0 4px">Filtrar por situação:</div>
+              ${MOC_STATUS.filter(([k])=>k!=='arquivada').map(([k,r])=>`
+              <div class="filtro-item"><input type="checkbox" checked data-oc-status="${k}" aria-label="${r}" onchange="renderOcorrencias()"><span style="font-size:11px">${r}</span></div>`).join('')}
               <div style="font-size:11px;color:var(--cinza-600);margin:8px 0 4px">Filtrar por tipo:</div>
-              ${Object.keys(OC_ICONES).map(tipo=>`
+              ${MOC_TIPOS.map(([tipo,rot])=>`
               <div class="filtro-item"><input type="checkbox" checked data-oc-tipo="${tipo}" onchange="renderOcorrencias()">
-                <span>${OC_ICONES[tipo]}</span>
-                <span style="font-size:11px">${escHtml(tipo.replace(/_/g,' '))}</span>
+                <span class="moc-ic">${mocIcone(tipo)}</span>
+                <span style="font-size:11px">${rot}</span>
               </div>`).join('')}
             </div>
           </div>
@@ -1325,7 +1330,9 @@ function toggleLayerBar(id){
   if(_layerBarAtiva === id){ dd.style.display='none'; _layerBarAtiva=null; document.querySelectorAll('.mlb-tab').forEach(t=>t.classList.remove('ativo')); if(typeof wgTemaMudou==='function') wgTemaMudou(); return; }
   _layerBarAtiva = id;
   document.querySelectorAll('.mlb-tab').forEach(t => t.classList.toggle('ativo', t.id==='mlb-btn-'+id));
+  const _filtroAlertas = _alertaFiltroLer();   // antes de o painel atual sair da página
   dd.innerHTML = _renderDropdown(id);
+  if(id === 'alertas') _alertaFiltroAplicarNoPainel(_filtroAlertas);
   dd.classList.remove('mlb-estreito');
   dd.style.display = '';
   _layerbarMostrarAba(document.getElementById('mlb-btn-'+id));
@@ -1398,6 +1405,9 @@ function toggleLayerBar(id){
     if(fw) fw.style.display = _alertasAtivo ? 'flex' : 'none';
     const fd = document.getElementById('focos-dias');
     if(fd) fd.value = String(_focosNrtDias);
+    const ad = document.getElementById('alertas-dias');
+    if(ad) ad.value = String(_alertasDias);
+    _alertasStat(); _focosStat();
   }
 }
 // Na moldura WebGIS o painel do tema mora na gaveta: clicar no mapa não o fecha
@@ -1742,13 +1752,23 @@ function _renderDropdown(id){
         </div>
       </div>
 
-      <!-- Período (focos) -->
+      <!-- Período: o do DETER conta pela data do evento, não pela data em que o sistema o recebeu -->
       <div>
-        <div style="font-size:10px;font-weight:700;color:var(--cinza-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Período dos focos</div>
+        <label for="alertas-dias" style="display:block;font-size:10px;font-weight:700;color:var(--cinza-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Período do desmatamento</label>
+        <select id="alertas-dias" onchange="recarregarAlertasMapa()" style="width:100%;padding:6px 8px;font-size:11px;border:1px solid var(--borda);border-radius:6px;font-family:'DM Sans',sans-serif">
+          <option value="7">Últimos 7 dias</option>
+          <option value="15">Últimos 15 dias</option>
+          <option value="30" selected>Últimos 30 dias</option>
+        </select>
+      </div>
+      <div>
+        <label for="focos-dias" style="display:block;font-size:10px;font-weight:700;color:var(--cinza-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Período dos focos</label>
         <select id="focos-dias" onchange="recarregarFocosMapa()" style="width:100%;padding:6px 8px;font-size:11px;border:1px solid var(--borda);border-radius:6px;font-family:'DM Sans',sans-serif">
           <option value="1">Últimas 24 h</option>
           <option value="3" selected>Últimos 3 dias</option>
           <option value="7">Últimos 7 dias</option>
+          <option value="15">Últimos 15 dias</option>
+          <option value="30">Últimos 30 dias</option>
         </select>
       </div>
 
@@ -1794,6 +1814,7 @@ function _renderDropdown(id){
       <div id="alertas-recorte-stat" style="font-size:10px;color:#b45309;display:none"></div>
       ${['super_admin','gestor'].includes(appState.perfil) ? `
       <div style="border-top:1px solid var(--cinza-100);padding-top:10px;margin-top:4px">
+        <button type="button" id="btn-atualizar-alertas" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;margin-bottom:6px" onclick="atualizarAlertasAgora()">${bico('refresh-cw')} Atualizar agora</button>
         <button id="btn-testar-mapa" onclick="testarFontesMapaAPI()" style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;font-family:inherit;background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:var(--raio);padding:5px 10px;cursor:pointer;width:100%">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           Testar APIs
@@ -1807,7 +1828,6 @@ function _renderDropdown(id){
         </div>
       </div>
       ` : ''}
-      <a href="../pages/alertas-ambientais.html" style="font-size:11px;color:var(--verde-c);text-decoration:none;font-weight:600">→ Ver página completa de alertas</a>
     </div>
   ` + foot;
   if(id==='brigadas') return hdr('Registros de Campo — Brigadas') + `
@@ -2374,16 +2394,15 @@ function _atualizarLegendaMapa(){
 // ══════════════════════════════════════════════════════════════
 let _todasOcorrencias = [];
 async function carregarOcorrencias(){
-  const { data } = await db.from('ocorrencias')
+  const { data, error } = await db.from('ocorrencias')
     .select('id,titulo,tipo,severidade,status,data_ocorrencia,area_afetada_ha,descricao,uc_id,localizacao,unidades_conservacao(nome,codigo)')
-    .neq('status','arquivada');
+    .neq('status','arquivada').order('data_ocorrencia', { ascending: false });
+  if(error){ toast('Não foi possível carregar as ocorrências.', 'error'); return; }
   _todasOcorrencias = (data||[]).map(o => ({ ...o, _latlng: geoLatLngDeGeom(o.localizacao) }));
   renderOcorrencias();
+  mocMontarPainel();
   const el = document.getElementById('oc-count-lbl');
-  if(el){
-    const semPonto = _todasOcorrencias.filter(o => !o._latlng).length;
-    el.textContent = _todasOcorrencias.length + ' registro(s)' + (semPonto ? ` · ${semPonto} sem localização (fora do mapa)` : '');
-  }
+  if(el) el.textContent = _todasOcorrencias.length + (_todasOcorrencias.length === 1 ? ' registro' : ' registros');
 }
 
 // Ocorrências que estão no mapa agora: filtro de severidade e tipo E com
@@ -2393,7 +2412,8 @@ async function carregarOcorrencias(){
 function _ocorrenciasVisiveis(){
   const sevAtivas  = new Set(Array.from(document.querySelectorAll('[data-oc-sev]:checked')).map(e=>e.dataset.ocSev));
   const tiposAtivos = new Set(Array.from(document.querySelectorAll('[data-oc-tipo]:checked')).map(e=>e.dataset.ocTipo));
-  return (_todasOcorrencias||[]).filter(o => o._latlng && sevAtivas.has(o.severidade) && tiposAtivos.has(o.tipo));
+  const stAtivos = new Set(Array.from(document.querySelectorAll('[data-oc-status]:checked')).map(e=>e.dataset.ocStatus));
+  return (_todasOcorrencias||[]).filter(o => o._latlng && sevAtivas.has(o.severidade) && tiposAtivos.has(o.tipo) && stAtivos.has(o.status || 'aberta'));
 }
 
 function renderOcorrencias(){
@@ -2403,25 +2423,13 @@ function renderOcorrencias(){
     .forEach(o => {
       const [lat, lng] = o._latlng;
       const cor = OC_CORES[o.severidade]||'#6b7280';
-      const icone = OC_ICONES[o.tipo]||'⚠';
       const marker = L.marker([lat,lng], { icon: L.divIcon({
         className:'',
-        html:`<div class="oc-marker" style="background:${cor}">${icone}</div>`,
+        html:`<div class="oc-marker" style="background:${cor}">${mocIcone(o.tipo)}</div>`,
         iconSize:[28,28], iconAnchor:[14,14], popupAnchor:[0,-16]
       })});
-      const ucNome = o.unidades_conservacao?.nome || '—';
-      marker.bindPopup(`<div class="camada-popup">
-        <div class="cp-header" style="background:${cor}">⚠ Ocorrência</div>
-        <div class="cp-layer">
-          <div class="cp-layer-nome">${escHtml(o.titulo)}</div>
-          <div class="cp-row"><strong>UC</strong><span>${escHtml(ucNome)}</span></div>
-          <div class="cp-row"><strong>Tipo</strong><span>${escHtml(o.tipo.replace(/_/g,' '))}</span></div>
-          <div class="cp-row"><strong>Data</strong><span>${o.data_ocorrencia||'—'}</span></div>
-          ${o.area_afetada_ha?`<div class="cp-row"><strong>Área</strong><span>${Number(o.area_afetada_ha).toLocaleString('pt-BR')} ha</span></div>`:''}
-          ${o.descricao?`<div class="cp-row" style="margin-top:4px"><span style="font-size:11px;color:#6B7280">${escHtml(o.descricao.substring(0,140))}${o.descricao.length>140?'…':''}</span></div>`:''}
-          <div class="cp-badge" style="background:${cor}11;border-color:${cor};color:${cor}">${escHtml(o.severidade)}</div>
-        </div>
-      </div>`);
+      marker.feature = mocFeicao(o); marker._mocId = o.id;
+      marker.bindPopup(mocPopupHTML(o), { maxWidth: 280 });
       clusters.addLayer(marker);
     });
   _atualizarLegendaMapa();
@@ -2441,8 +2449,27 @@ let _alertasResumo = null
 // Vale para as DUAS camadas: DETER e focos de calor. Antes o rádio
 // era lido só por renderAlertasMapa — por isso o fogo continuava
 // aparecendo no mapa inteiro com "Somente dentro de UCs" ligado.
-function _alertaLocFiltro() {
-  return document.querySelector('[name="alerta-loc"]:checked')?.value ?? 'todos'
+function _alertaLocFiltro() { return _alertaFiltroLer().loc }
+
+// O que está marcado no painel de Alertas. O painel é redesenhado (ou some) ao abrir outro tema: sem
+// guardar as escolhas, a atualização automática lia "nada marcado" e limpava os alertas do mapa.
+const _alertaFiltro = { sev: new Set(['critica','alta','media','baixa']), fontes: new Set(['DETER']), focos: new Set(['FIRMS','BDQUEIMADAS']), loc: 'todos' }
+function _alertaFiltroLer() {
+  if (document.getElementById('alertas-filtros-wrap')) {
+    const marc = (sel, k) => new Set([...document.querySelectorAll(sel)].filter(e => e.checked).map(e => e.dataset[k]))
+    _alertaFiltro.sev    = marc('[data-alerta-sev]', 'alertaSev')
+    _alertaFiltro.fontes = marc('[data-alerta-fonte]', 'alertaFonte')
+    _alertaFiltro.focos  = marc('[data-foco-fonte]', 'focoFonte')
+    _alertaFiltro.loc    = document.querySelector('[name="alerta-loc"]:checked')?.value ?? 'todos'
+  }
+  return _alertaFiltro
+}
+// Chamado logo depois de o painel ser redesenhado, antes de qualquer leitura
+function _alertaFiltroAplicarNoPainel(f) {
+  document.querySelectorAll('[data-alerta-sev]').forEach(e => { e.checked = f.sev.has(e.dataset.alertaSev) })
+  document.querySelectorAll('[data-alerta-fonte]').forEach(e => { e.checked = f.fontes.has(e.dataset.alertaFonte) })
+  document.querySelectorAll('[data-foco-fonte]').forEach(e => { e.checked = f.focos.has(e.dataset.focoFonte) })
+  document.querySelectorAll('[name="alerta-loc"]').forEach(e => { e.checked = e.value === f.loc })
 }
 
 // Item já vem classificado da carga (_ucNome carimbado por
@@ -2460,9 +2487,7 @@ function _passaFiltroLoc(item, loc, visiveis) {
 // o que garante que os gráficos batam com os marcadores desenhados,
 // em vez de recontarem o banco por conta própria.
 function _filtrarAlertas() {
-  const sevs   = new Set([...document.querySelectorAll('[data-alerta-sev]:checked')].map(e => e.dataset.alertaSev))
-  const fontes = new Set([...document.querySelectorAll('[data-alerta-fonte]:checked')].map(e => e.dataset.alertaFonte))
-  const loc    = _alertaLocFiltro()
+  const { sev: sevs, fontes, loc } = _alertaFiltroLer()
   const ucVis  = _ucNomesEmExibicao()
   return _alertasMapa.filter(a =>
     sevs.has(a.severidade) && fontes.has(a.fonte) && _passaFiltroLoc(a, loc, ucVis))
@@ -2470,8 +2495,7 @@ function _filtrarAlertas() {
 
 // _focosNrtMapa já vem recortado pelo limite do Acre em _carregarFocos.
 function _filtrarFocos() {
-  const fontes = new Set([...document.querySelectorAll('[data-foco-fonte]')].filter(c => c.checked).map(c => c.dataset.focoFonte))
-  const loc    = _alertaLocFiltro()
+  const { focos: fontes, loc } = _alertaFiltroLer()
   const ucVis  = _ucNomesEmExibicao()
   return _focosNrtMapa.filter(f =>
     fontes.has(f.fonte) && f.lat && f.lon && _passaFiltroLoc(f, loc, ucVis))
@@ -2728,17 +2752,17 @@ function _rsColuna(x, y, w, h, r, cor, topo, base) {
   return `<path d="${d}" fill="${cor}"/>`
 }
 
-// Série diária empilhada (desmatamento + queimada), 7 dias.
-function _rsSerieHTML(dias) {
+// Série diária empilhada (desmatamento + queimada), no maior período escolhido no painel.
+function _rsSerieHTML(dias, n = 7) {
   const hoje = new Date()
   const chaves = []
-  for (let i = 6; i >= 0; i--) {
+  for (let i = n - 1; i >= 0; i--) {
     const d = new Date(hoje.getTime() - i * 86400000)
     chaves.push(d.toLocaleDateString('en-CA', { timeZone: 'America/Rio_Branco' }))
   }
   const vals = chaves.map(k => dias.get(k) || { desmat: 0, focos: 0 })
   const max  = Math.max(1, ...vals.map(v => v.desmat + v.focos))
-  const W = 280, H = 92, bw = 26, esp = (W - chaves.length * bw) / (chaves.length + 1)
+  const W = 280, H = 92, bw = Math.min(26, W / n * 0.7), cada = Math.ceil(n / 7), esp = (W - chaves.length * bw) / (chaves.length + 1)
   const barras = vals.map((v, i) => {
     const x  = esp + i * (bw + esp)
     const hD = (v.desmat / max) * H
@@ -2750,11 +2774,11 @@ function _rsSerieHTML(dias) {
       ${hF ? _rsColuna(x, yF, bw, Math.max(2,hF), 4, RS_COR.queimada, !hD, true) : ''}
       ${hD ? _rsColuna(x, Math.max(0,yD), bw, Math.max(2,hD), 4, RS_COR.desmatamento, true, !hF) : ''}
       ${!hD && !hF ? `<rect x="${x}" y="${H-2}" width="${bw}" height="2" rx="1" fill="#E5E7EB"/>` : ''}
-      <text x="${x + bw/2}" y="${H + 13}" text-anchor="middle" font-size="8.5" font-family="DM Sans,sans-serif" fill="#9CA3AF">${dia}</text>
+      ${(n - 1 - i) % cada === 0 ? `<text x="${x + bw/2}" y="${H + 13}" text-anchor="middle" font-size="8.5" font-family="DM Sans,sans-serif" fill="#9CA3AF">${dia}</text>` : ''}
     </g>`
   }).join('')
-  return `<svg viewBox="0 0 ${W} ${H + 18}" width="100%" role="img"
-    aria-label="Registros por dia nos últimos 7 dias">${barras}</svg>`
+  return `<svg viewBox="0 0 ${W} ${H + 18}" width="100%" role="img" style="overflow:visible"
+    aria-label="Registros por dia nos últimos ${n} dias">${barras}</svg>`
 }
 
 function _rsLegenda(itens) {
@@ -2860,7 +2884,7 @@ function renderResumoAlertas() {
         + _rsLegenda([[RS_COR.dentro, 'Dentro de UCs'], [RS_COR.fora, 'Fora de UCs']])
       : '<div style="font-size:11px;color:var(--cinza-400)">Nenhuma fonte ativa.</div>')}
 
-    ${_rsSecao('Últimos 7 dias', _rsSerieHTML(r.dias)
+    ${_rsSecao(`Últimos ${Math.max(_alertasDias, _focosNrtDias, 7)} dias`, _rsSerieHTML(r.dias, Math.max(_alertasDias, _focosNrtDias, 7))
       + _rsLegenda([[RS_COR.desmatamento, 'Desmatamento'], [RS_COR.queimada, 'Focos de calor']]))}
 
     ${_rsSecao('UCs mais atingidas', ucsOrd.length
@@ -2873,8 +2897,8 @@ function renderResumoAlertas() {
     ${_rsSecao('Tabela por UC', tabela)}
 
     <div style="padding:10px 14px 22px;font-size:9.5px;color:var(--cinza-400);line-height:1.5">
-      Desmatamento: DETER/INPE, últimos 7 dias. Focos de calor: FIRMS/NASA e BDQueimadas/INPE,
-      período escolhido no painel. Só entram registros dentro do limite do Acre (IBGE).
+      Desmatamento: DETER/INPE, últimos ${_alertasDias} dias pela data do aviso. Focos de calor: FIRMS/NASA e
+      BDQueimadas/INPE, últimos ${_focosNrtDias} dias. Só entram registros dentro do limite do Acre (IBGE).
       “Dentro de UC” considera as UCs visíveis no mapa.
     </div>`
 }
@@ -2919,7 +2943,9 @@ function _alertaMarkerIcon(tipo, severidade, animar = true) {
 
 async function toggleAlertasMapa(ativo) {
   _alertasAtivo = ativo
-  document.getElementById('alertas-filtros-wrap').style.display = ativo ? 'flex' : 'none'
+  const wrap = document.getElementById('alertas-filtros-wrap')   // o painel pode não estar aberto (vista, link)
+  if (wrap) wrap.style.display = ativo ? 'flex' : 'none'
+  const chave = document.getElementById('alertas-toggle'); if (chave) chave.checked = !!ativo
 
   // Focos (FIRMS/BDQueimadas) vêm de focos_calor (tempo real) — modelo híbrido.
   _focosNrtAtivo = ativo
@@ -2942,16 +2968,70 @@ async function toggleAlertasMapa(ativo) {
   else fecharResumoAlertas(false)
 }
 
+// Traz TODAS as linhas da consulta. A API devolve no máximo 1.000 por pedido, em silêncio: um .limit()
+// maior não resolve. `montar` devolve a consulta nova a cada página, com ordem fixa.
+async function _buscarTudo(montar) {
+  const linhas = [], PAGINA = 1000
+  for (let de = 0; ; de += PAGINA) {
+    const { data, error } = await montar().range(de, de + PAGINA - 1)
+    if (error) return { data: null, error }
+    linhas.push(...(data || []))
+    if (!data || data.length < PAGINA) return { data: linhas, error: null }
+  }
+}
+let _alertasDias = 30
+async function recarregarAlertasMapa() {
+  _alertasDias = parseInt(document.getElementById('alertas-dias')?.value || '30', 10)
+  if (!_alertasAtivo) return
+  await _carregarAlertas()
+  renderAlertasMapa()
+}
+
+// "Atualizar agora" (gestor e super_admin): pede às fontes o que há de novo e recarrega o mapa
+async function atualizarAlertasAgora() {
+  const pronto = btnEspera(document.getElementById('btn-atualizar-alertas'))
+  toast('Buscando avisos novos nas fontes. Pode levar até 30 segundos.', 'info')
+  try {
+    const { data, error } = await db.functions.invoke('monitorar-alertas', { method: 'POST', body: {} })
+    if (error) throw error
+    if (!data?.ok) throw new Error(data?.erro || 'a coleta não respondeu como esperado')
+    const n = data.novos_alertas || 0
+    toast(n ? `${n} ${n === 1 ? 'aviso novo' : 'avisos novos'}.` : 'Nenhum aviso novo nas fontes.', 'success')
+    ;(data.erros || []).forEach(e => toast(String(e), 'warning'))
+    await _carregarFocos(); await _carregarAlertas()
+    _autoLast = Date.now(); _autoBadgeUpdate()
+    renderFocosMapa(); renderAlertasMapa()
+  } catch (e) { toast('Não foi possível atualizar: ' + e.message, 'error') }
+  finally { pronto() }
+}
+
+function _alertasStat() {
+  const stat = document.getElementById('alertas-mapa-stat'); if (!stat || !_alertasAtivo) return
+  const n = _filtrarAlertas().length
+  const ult = _alertasMapa.reduce((m, a) => a.data_referencia > m ? a.data_referencia : m, '')
+  stat.textContent = _alertasMapa.length
+    ? `${n} ${n === 1 ? 'alerta exibido' : 'alertas exibidos'} · o mais recente é de ${ult.slice(0, 10).split('-').reverse().join('/')}`
+    : `Nenhum alerta do DETER com data nos últimos ${_alertasDias} dias. O INPE publica com dias de atraso: amplie o período.`
+}
+function _focosStat() {
+  const stat = document.getElementById('focos-mapa-stat'); if (!stat || !_focosNrtAtivo) return
+  const n = _filtrarFocos().length
+  stat.textContent = `${n} ${n === 1 ? 'foco exibido' : 'focos exibidos'}`
+}
+
 // Carrega DETER/desmatamento (focos vêm separados de focos_calor)
 async function _carregarAlertas() {
   await _geoPrepararRecorte()
-  const corte = new Date(Date.now() - 7 * 86400000).toISOString()
-  const { data } = await db.from('alertas_ambientais')
+  // Data do EVENTO (data_referencia), não a de chegada: uma recarga antiga traz de uma vez avisos de
+  // meses atrás, e pela data de chegada eles apareciam como "últimos 7 dias".
+  const corte = _rsDiaLocal(new Date(Date.now() - _alertasDias * 86400000).toISOString())
+  const { data, error } = await _buscarTudo(() => db.from('alertas_ambientais')
     .select('id,tipo,severidade,fonte,uc_id,uc_nome,area_ha,data_referencia,geom')
     .eq('ativo', true)
     .neq('tipo', 'queimada')
-    .gte('data_deteccao', corte)
-    .limit(500)
+    .gte('data_referencia', corte)
+    .order('data_referencia', { ascending: false }).order('id'))
+  if (error) { toast('Não foi possível carregar os alertas de desmatamento.', 'error'); return }
   // Mesmo recorte dos focos: o DETER também é pedido por bounding box
   // (WFS &BBOX=), então ~29% dos alertas gravados caem fora do estado.
   // A classificação carimba _lat/_lng/_noAcre/_ucNome de uma vez — o
@@ -2967,7 +3047,8 @@ async function _carregarAlertas() {
 function renderAlertasMapa() {
   if (_alertasLayer) { mapaL.removeLayer(_alertasLayer); _alertasLayer = null }
   if (_tlAberta) return  // linha do tempo assume o controle da exibição
-  if (!_alertasAtivo || !_alertasMapa.length) return
+  _alertasStat()
+  if (!_alertasAtivo || !_alertasMapa.length) { if (_resumoAberto) renderResumoAlertas(); _atualizarLegendaMapa(); return }
 
   const visiveis = _filtrarAlertas()
 
@@ -2994,8 +3075,9 @@ function renderAlertasMapa() {
     const alertaKey   = `_alerta_${a.id}`
     window[alertaKey] = alertaModal
 
-    L.marker([lat, lng], { icon: _alertaMarkerIcon(a.tipo, a.severidade, _animarDeter) })
-    .bindPopup(`<div class="camada-popup">
+    const mk = L.marker([lat, lng], { icon: _alertaMarkerIcon(a.tipo, a.severidade, _animarDeter) })
+    mk.feature = { type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { nome: `${a.tipo} · ${a.data_referencia || ''}`, uc: ucNome || 'Fora de UC', tipo: a.tipo, severidade: a.severidade, fonte: a.fonte, data: a.data_referencia, area_ha: a.area_ha == null ? null : Number(a.area_ha) } }
+    mk.bindPopup(`<div class="camada-popup">
       <div class="cp-header" style="background:${corTipo}">${icone} ${escHtml(a.tipo.charAt(0).toUpperCase()+a.tipo.slice(1))}</div>
       <div class="cp-layer">
         <div class="cp-row"><strong>UC</strong><span>${escHtml(ucNome ?? 'Fora de UC')}</span></div>
@@ -3020,8 +3102,7 @@ function renderAlertasMapa() {
   })
   _alertasLayer.addTo(mapaL)
 
-  const stat = document.getElementById('alertas-mapa-stat')
-  if (stat) stat.textContent = `${visiveis.length} alertas exibidos`
+  _alertasStat()
   _atualizarNotaRecorte()
   if (_resumoAberto) renderResumoAlertas()
   _atualizarLegendaMapa()
@@ -3394,13 +3475,13 @@ async function _geoPrepararRecorte() {
 async function _carregarFocos() {
   await _geoPrepararRecorte()
   const corte = new Date(Date.now() - _focosNrtDias * 86400000).toISOString()
-  const { data } = await db
+  const { data, error } = await _buscarTudo(() => db
     .from('focos_calor')
     .select('id,lat,lon,data_hora,satelite,fonte,frp,confianca')
     .in('fonte', ['FIRMS', 'BDQUEIMADAS'])
     .gte('data_hora', corte)
-    .order('data_hora', { ascending: false })
-    .limit(5000)
+    .order('data_hora', { ascending: false }).order('id'))
+  if (error) { toast('Não foi possível carregar os focos de calor.', 'error'); return }
   // Recorte pelo limite do Acre. A ingestão FIRMS pede os focos por
   // bounding box retangular, que engloba AM, RO, Peru e Bolívia — sem
   // este corte, ~31% dos focos caem fora do estado. A migration 239
@@ -3442,7 +3523,7 @@ function _focoFogoIcon(cor, animar = true) {
 function renderFocosMapa() {
   if (_focosNrtLayer) { mapaL.removeLayer(_focosNrtLayer); _focosNrtLayer = null }
   if (_tlAberta) return  // linha do tempo assume o controle da exibição
-  if (!_focosNrtAtivo || !_focosNrtMapa.length) { _atualizarNotaRecorte(); _atualizarLegendaMapa(); return }
+  if (!_focosNrtAtivo || !_focosNrtMapa.length) { _focosStat(); if (_resumoAberto) renderResumoAlertas(); _atualizarNotaRecorte(); _atualizarLegendaMapa(); return }
 
   const visiveis = _filtrarFocos()
   const _animarFogo = visiveis.length <= 200  // desliga animação em volume alto
@@ -3453,8 +3534,9 @@ function renderFocosMapa() {
     const dt  = f.data_hora
       ? new Date(f.data_hora).toLocaleString('pt-BR', { timeZone:'America/Rio_Branco', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
       : '—'
-    L.marker([f.lat, f.lon], { icon: _focoFogoIcon(cor, _animarFogo) })
-    .bindPopup(`<div class="camada-popup">
+    const mk = L.marker([f.lat, f.lon], { icon: _focoFogoIcon(cor, _animarFogo) })
+    mk.feature = { type: 'Feature', geometry: { type: 'Point', coordinates: [Number(f.lon), Number(f.lat)] }, properties: { nome: `Foco · ${dt}`, uc: f._ucNome || 'Fora de UC', fonte: f.fonte, satelite: f.satelite, deteccao: dt, frp: f.frp == null ? null : Number(f.frp), confianca: f.confianca } }
+    mk.bindPopup(`<div class="camada-popup">
       <div class="cp-header" style="background:${cor}">Foco de Calor</div>
       <div class="cp-layer">
         <div class="cp-row"><strong>UC</strong><span>${f._ucNome ? escHtml(f._ucNome) : 'Fora de UC'}</span></div>
@@ -3469,8 +3551,7 @@ function renderFocosMapa() {
   })
   _focosNrtLayer.addTo(mapaL)
 
-  const stat = document.getElementById('focos-mapa-stat')
-  if (stat) stat.textContent = `${visiveis.length} foco${visiveis.length !== 1 ? 's' : ''} exibido${visiveis.length !== 1 ? 's' : ''}`
+  _focosStat()
   _atualizarNotaRecorte()
   if (_resumoAberto) renderResumoAlertas()
   _atualizarLegendaMapa()
@@ -4349,7 +4430,7 @@ function _ucStatsAtualizar(filteredFeats){
     ${tiLinhaHtml}`;
 
   // Re-renderiza alertas se o filtro de localização estiver ativo
-  if (_alertasAtivo && document.querySelector('[name="alerta-loc"]:checked')?.value !== 'todos') {
+  if (_alertasAtivo && _alertaLocFiltro() !== 'todos') {
     renderAlertasMapa()
   }
 }

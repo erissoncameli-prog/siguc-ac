@@ -6,7 +6,7 @@
 //   2. este ponto está dentro de qual UC?
 //
 // Existe porque a mesma resposta era calculada (e errada) em dois
-// lugares: pages/mapa.html e pages/alertas-ambientais.html tinham
+// lugares: pages/mapa.html e a antiga tela de Alertas tinham
 // cada um sua cópia de _pipGeom, e NENHUM dos dois testava o limite
 // do estado — por isso focos de calor do Peru, da Bolívia, do
 // Amazonas e de Rondônia apareciam no mapa das UCs. Mesma lição do

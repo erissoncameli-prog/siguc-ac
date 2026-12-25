@@ -69,16 +69,6 @@
       "transborda": 0
     }
   },
-  "alertas-ambientais": {
-    "computador": {
-      "abre": true,
-      "transborda": 0
-    },
-    "celular": {
-      "abre": true,
-      "transborda": 0
-    }
-  },
   "analise-cientifica-biomonitor": {
     "computador": {
       "abre": true,
@@ -330,16 +320,6 @@
     }
   },
   "meus-dados": {
-    "computador": {
-      "abre": true,
-      "transborda": 0
-    },
-    "celular": {
-      "abre": true,
-      "transborda": 0
-    }
-  },
-  "ocorrencias": {
     "computador": {
       "abre": true,
       "transborda": 0

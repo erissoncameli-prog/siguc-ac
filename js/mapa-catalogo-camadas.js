@@ -144,7 +144,7 @@ function mapaCatalogoRegistrar(mapa) {
     ligar: on => toggleAlertasMapa(!!on),
     camadas: () => [_focosNrtLayer],
     legenda: () => [['FIRMS', '#7c3aed', 'Focos — FIRMS/NASA'], ['BDQUEIMADAS', '#ea580c', 'Focos — BDQueimadas/INPE']]
-      .filter(([f]) => document.querySelector(`[data-foco-fonte="${f}"]`)?.checked && _focosNrtMapa.some(x => x.fonte === f))
+      .filter(([f]) => _alertaFiltroLer().focos.has(f) && _focosNrtMapa.some(x => x.fonte === f))
       .map(([, cor, label]) => ({ simbolo: 'circle', cor, label })),
   })
 

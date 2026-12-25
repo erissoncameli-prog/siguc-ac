@@ -5,10 +5,14 @@
 
 ## Estado atual — 25/12/2026
 
+- **Menu da DEUC, etapa 2 (25/12, `main`)**: Alertas Ambientais e Ocorrências saíram do menu; o Mapa das UCs mostra alertas de até
+  30 dias sem corte, tem "Atualizar agora" e registra/edita ocorrência clicando no ponto. Migration 391 aplicada em produção (também
+  conserta "Promover a ocorrência" das Brigadas). `pwa/sw.js` frota 127 → 128. **Próximo: etapa 3** — Painel do Gestor abre nas
+  Demandas ao IMAC e mostra só avisos da DEUC; gestor da UC em Unidades; sai Equipe.
 - **Menu da DEUC, etapa 1 (25/12, `main`)**: grupo Gestão renomeado para DEUC, com
   Brigadas dentro como subgrupo; saíram Monitoramento, Netflora e a tela Documentos repetida; Relatórios virou "CAR nas UCs"; Dashboard
   Executivo voltou a contar alertas. Sem migration. `pwa/sw.js` frota 126 → 127 (`js/layout.js` → APK do Frota sai sozinho na `main`).
-  Próximo: etapas 2 (Mapa recebe Alertas e Ocorrências) e 3 (Painel do Gestor, Equipe) — regra no `CLAUDE.md`, "grupo DEUC no menu".
+  Regra no `CLAUDE.md`, "grupo DEUC no menu".
 - **Demandas ao IMAC no Painel do Gestor (25/12, `main`)**: troca no topo Avisos | Demandas ao IMAC | Cancelamentos
   observados. Quadro com próximo passo, prazo de 30 dias com aviso no sino, ficha com linha do tempo, e o CAR cancelado no
   SICAR ligado ao pedido de origem (atendido sozinho). Migration 388 (388, 388b, 388c) aplicada em produção; os 4 dossiês de

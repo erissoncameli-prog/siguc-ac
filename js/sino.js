@@ -45,8 +45,8 @@
       case 'alerta_quelonios': return p + 'relatorios-biomonitor.html';
       case 'biomonitor': return p + 'biomonitor-equipamentos.html';
       case 'hidro': return p + 'rh-estacoes.html';
-      case 'alerta_ambiental': return p + 'alertas-ambientais.html';
-      case 'ocorrencia': return p + 'ocorrencias.html';
+      case 'alerta_ambiental': return p + 'mapa.html?tema=alertas';
+      case 'ocorrencia': return p + 'mapa.html?tema=ocorrencias';
       case 'sla_vencendo': case 'escalamento': case 'documento_pendente': return p + 'painel-gestor.html';
       case 'sistema':
         if (sub.indexOf('imac_') === 0) return p + 'painel-gestor.html?visao=imac' + (n.demanda_id ? '&demanda=' + encodeURIComponent(n.demanda_id) : '');

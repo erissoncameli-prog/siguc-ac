@@ -345,8 +345,6 @@ function gerarLayout(tituloPagina, paginaAtiva) {
         { id: 'painel-fogo-desmatamento', href: '../pages/painel-fogo-desmatamento.html', label: 'Fogo e Desmate no Acre', modulo: 'monitoramento' },
         { id: 'relatorios',         href: '../pages/relatorios.html',         label: 'CAR nas UCs', modulo: 'monitoramento' },
         { id: 'pesquisas',          href: '../pages/pesquisas.html',          label: 'Pesquisas', modulo: 'monitoramento' },
-        { id: 'alertas-ambientais', href: '../pages/alertas-ambientais.html', label: 'Alertas Ambientais', modulo: 'monitoramento' },
-        { id: 'ocorrencias',        href: '../pages/ocorrencias.html',        label: t('nav.ocorrencias'), modulo: 'monitoramento' },
         { id: 'equipe',             href: '../pages/equipe.html',             label: t('nav.equipe'), modulo: 'monitoramento' },
       ],
       subgrupos: [

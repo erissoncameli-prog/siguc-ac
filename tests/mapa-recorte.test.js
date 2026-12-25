@@ -4,7 +4,7 @@
 //  http://localhost:5500, igual ao tests/frota-app-barra.test.js)
 //
 // Guarda de js/mapa-recorte.js, o arquivo único que pages/mapa.html e
-// pages/alertas-ambientais.html usam para responder "este ponto está
+// as telas usam para responder "este ponto está
 // no Acre?" e "em qual UC?".
 //
 // POR QUE ESTE TESTE EXISTE: FIRMS e DETER só aceitam consulta por
@@ -29,7 +29,7 @@ const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
 
 // Página leve que carrega só o helper — o mapa.html inteiro exige
 // sessão Supabase, e aqui o alvo é a geometria, não a tela.
-const PAGINA = `${BASE}/pages/alertas-ambientais.html`;
+const PAGINA = `${BASE}/pages/mapa.html`;
 
 async function prepararHelper(page) {
   await page.goto(PAGINA);

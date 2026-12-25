@@ -964,7 +964,7 @@ function renderAcoes(r) {
     html += `<button class="btn-acao btn-promover" onclick="iniciarAcao('promover')">${bico('bell')} Criar Ocorrência</button>`
   }
   if (jaOcorrencia) {
-    html += `<a class="btn-acao btn-promover" href="ocorrencias.html" style="text-decoration:none">${bico('share')} Ver Ocorrência</a>`
+    html += `<a class="btn-acao btn-promover" href="mapa.html?ocorrencia=${encodeURIComponent(r.ocorrencia_id)}" style="text-decoration:none">${bico('share')} Ver Ocorrência</a>`
   }
 
   cont.innerHTML = html || '<span style="opacity:.5;font-size:.84rem">Nenhuma ação disponível</span>'

@@ -3136,9 +3136,20 @@ o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redire
   "Solicitações ao IMAC" virou "Modelos de fundamentação" (`#sol`) — o acompanhamento é no Painel do Gestor. Dashboard Executivo
   mostrava 0 alertas (pedia `status`/`detectado_em`, que não existem): agora conta os últimos 30 dias por `data_referencia`, em
   páginas de 1.000, e consulta que falha AVISA. Guarda: `tests/dashboard-executivo.test.js`, `tests/sidebar-grupos.test.js`.
-- **Etapa 2**: Mapa recebe alertas de até 30 dias sem corte + "atualizar agora", e registrar/editar ocorrência no ponto; corrigir
-  `promover_registro_a_ocorrencia` (grava em `criado_por`, coluna que não existe — falha sempre — e não leva a localização).
-  Depois saem Alertas Ambientais e Ocorrências do menu.
+- **Etapa 2 (feita, migration 391)**: Alertas Ambientais e Ocorrências saíram; tudo no **Mapa das UCs** (endereços antigos →
+  `mapa.html?tema=alertas|ocorrencias`; `?ocorrencia=<id>` abre o balão dela).
+  - **Alertas**: período 7/15/30 dias (padrão 30) pela data do EVENTO (`data_referencia`), nunca pela de chegada
+    (`data_deteccao`: uma recarga da base punha avisos de meses atrás nos "últimos 7 dias"). Carga por `_buscarTudo` (a API corta
+    em 1.000 linhas em silêncio; `.limit()` maior não resolve). "Atualizar agora" = gestor/super_admin.
+  - **O filtro do painel de Alertas vive em `_alertaFiltro`** (`_alertaFiltroLer()`), nunca lido direto das caixas: o painel some
+    ao abrir outro tema, e a atualização automática lia "nada marcado" e limpava os alertas do mapa.
+  - **Ocorrências = `js/mapa-ocorrencias.js`** (prefixo `moc`): nasce de um clique no mapa, UC pelo ponto
+    (`encontrar_uc_por_ponto`), ponto fora do Acre recusado; sem ponto fica na lista com "Marcar no mapa". UPDATE recusado pela RLS
+    volta com zero linhas e sem erro: conferir sempre o `.select('id')`.
+  - Marcador de alerta, foco e ocorrência leva `feature` (é o que a tabela e a exportação leem). Balão aberto por código =
+    `openPopup()` do próprio marcador; `L.popup()` solto cai no painel "Neste ponto".
+  - `promover_registro_a_ocorrencia` (Validação de Campo das Brigadas) falhava sempre (`criado_por` não existia): coluna criada,
+    e a ocorrência leva ponto e área. Guardas: `tests/mapa-ocorrencias.test.js` (9), `supabase/tests/mapa/40_ocorrencias.sql`.
 - **Etapa 3**: Painel do Gestor abre nas Demandas ao IMAC e mostra só avisos da DEUC; gestor da UC em Unidades; sai Equipe.
 
 ## Regra do sistema — sidebar de mesa (grupos recolhíveis)
