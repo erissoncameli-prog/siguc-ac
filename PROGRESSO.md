@@ -5,6 +5,8 @@
 
 ## Estado atual — 25/12/2026
 
+- **Duas correções achadas ao escrever a ajuda (25/12, só no branch, aguarda o ok do dono para a `main`)**: Validar em Validação de
+  Ninhos pede confirmação; "com AAP" no Dashboard Executivo conta só pesquisa com `aap_numero` (antes, toda que saiu de Submetida).
 - **Ajuda guiada, fase 5 — apps de campo e Portal do Pesquisador, a última (25/12, na `main`;
   APKs novos de Brigadas e Frota)**: Brigadas, Frota, Socioeconômico, Projetos em campo e Portal, 23 guias. Falta: quem usa em campo
   conferir os textos. Testes locais nesta sessão: sempre com `--config scripts/visual/pw.config.js` (sem ela o navegador nem abre e tudo "falha igual").
@@ -13,15 +15,13 @@
   (`js/agua-guias-mesa.js`) e o botão "?" da Estrutura Organizacional, com o conteúdo levado para a gaveta. Falta: cada setor conferir os
   textos; depois, fase 5 (apps de campo e Portal do Pesquisador; gera APK). `tests/agua-mapa.test.js` não roda nesta sessão (unpkg bloqueado).
 - **Ajuda guiada, fase 3 — Brigadas e Biomonitor (25/12, na `main`)**: 3 telas
-  de Brigadas e 7 do Biomonitor, 17 guias. `pages/brigadas.html` ficou sem ajuda: nenhuma tela leva até ela (candidata a sair). Visto e não
-  mexido: na Validação de Ninhos o botão Validar grava na hora, sem confirmação. Falta: DEUC e DEBIO conferirem os textos; depois, fase 4.
+  de Brigadas e 7 do Biomonitor, 17 guias. `pages/brigadas.html` ficou sem ajuda: nenhuma tela leva até ela (candidata a sair). Falta: DEUC e DEBIO conferirem os textos; depois, fase 4.
 - **Ajuda guiada, fase 2 — Frota (25/12, na `main`)**: as 5 telas do menu e as 6 abas de
   Administrar Frota, 16 guias. Administrar Frota aceita `#<aba>` no endereço. Falta: o setor de transporte conferir os textos;
   depois, fase 3 (Brigadas e Biomonitor).
 - **Ajuda guiada, fase 1 (25/12, na `main`)**: ajuda em mais 7 telas (Dashboard
   Executivo, Mapa, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas), 19 guias. Mapa: o botão Catálogo volta à lista
-  com um tema aberto. Falta: alguém do DEUC conferir os textos; depois, fase 2 (Frota). Visto e não mexido: no Dashboard Executivo,
-  "com AAP" conta toda pesquisa que saiu de Submetida, não só as que têm autorização. Teste antigo intermitente:
+  com um tema aberto. Falta: alguém do DEUC conferir os textos; depois, fase 2 (Frota). Teste antigo intermitente:
   `mapa-ocorrencias` "banco recusa em silêncio" (falha também sem esta entrega).
 - **Saúde do Sistema testa o SICAR de verdade (25/12, `main`)**: a linha CAR / SICAR dizia "Operacional"
   com o SICAR parado; agora consulta 1 imóvel e mostra "Em manutenção" com a previsão. Conferir "Operacional" quando o SICAR voltar.

@@ -86,7 +86,7 @@ async function carregarTodos() {
     db.from('unidades_conservacao').select('id,nome,categoria,grupo,area_ha,status'),
     db.from('ocorrencias').select('id,severidade,status,uc_id,criado_em'),
     _dxAlertas(),
-    db.from('pesquisas').select('id,etapa,uc_id,inadimplente'),
+    db.from('pesquisas').select('id,etapa,uc_id,inadimplente,aap_numero'),
     db.from('projetos_analise').select('id,status,uc_id'),
     // só avisos do DEUC, contados no servidor: a lista parava em 1.000 linhas e somava os alertas de ninho do DEBIO
     db.from('notificacoes').select('id', { count: 'exact', head: true }).or(AVISOS_DEUC).neq('status','resolvida').lt('sla_prazo', new Date().toISOString()),
@@ -314,7 +314,7 @@ function renderSecretaria() {
   const regularizadas = ucs.filter(u => u.status === 'regularizada').length
   const emReg       = ucs.filter(u => u.status === 'em_regularizacao').length
   const pesqTotal   = pesquisas.length
-  const aapEmitidas = pesquisas.filter(p => p.etapa !== 'submetida').length
+  const aapEmitidas = pesquisas.filter(p => p.aap_numero).length  // a mesma conta de Gestão de Pesquisa
   const ocTotal     = ocorr.length
 
   // Status das UCs

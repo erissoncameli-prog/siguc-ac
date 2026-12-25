@@ -21,10 +21,10 @@
       ],
       palavras: ['temporada', 'postura', 'transferencia', 'viaveis'],
       guias: [
-        { slug: 'ninho-validar', titulo: 'Conferir um ninho', icone: 'check', versao: 1, soMostrar: true, passos: [
+        { slug: 'ninho-validar', titulo: 'Conferir um ninho', icone: 'check', versao: 2, soMostrar: true, passos: [
           { titulo: 'Comece pelos pendentes', alvo: '#fil-status', texto: 'O filtro já vem assim. Para seguir uma ordem, filtre também por praia.' },
           { titulo: 'Leia o ninho', alvo: '#lista-ninhos', texto: 'Veja número, espécie, praia, data e quantidade de ovos. Abra as fotos e confira a espécie.' },
-          { titulo: 'Está certo?', texto: 'Clique em **Validar**. Atenção: ele vale na hora, sem pedir confirmação.' },
+          { titulo: 'Está certo?', texto: 'Clique em **Validar**. O SIGUC mostra o número do ninho e pede sua confirmação.' },
           { titulo: 'Tem algo errado?', texto: '**Correção** devolve ao monitor, com o motivo. **Rejeitar** é para registro que não deve ser usado.' },
           { titulo: 'Validou sem querer?', texto: 'Mude o filtro para **Validados**, ache o ninho e peça **Correção**. O **Histórico** guarda cada mudança e quem fez.' },
         ] },
