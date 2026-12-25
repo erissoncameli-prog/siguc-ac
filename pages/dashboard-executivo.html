@@ -14,6 +14,7 @@
 <script src="../js/config.js"></script>
 <script src="../js/donut-legenda.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/avisos-deuc.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
@@ -87,7 +88,8 @@ async function carregarTodos() {
     _dxAlertas(),
     db.from('pesquisas').select('id,etapa,uc_id,inadimplente'),
     db.from('projetos_analise').select('id,status,uc_id'),
-    db.from('notificacoes').select('id,status,sla_prazo').neq('status','resolvida').not('sla_prazo','is',null),
+    // só avisos do DEUC, contados no servidor: a lista parava em 1.000 linhas e somava os alertas de ninho do DEBIO
+    db.from('notificacoes').select('id', { count: 'exact', head: true }).or(AVISOS_DEUC).neq('status','resolvida').lt('sla_prazo', new Date().toISOString()),
   ])
 
   _dados = {
@@ -96,7 +98,7 @@ async function carregarTodos() {
     alertas:   alertas.data || [],
     pesquisas: pesquisas.data || [],
     projetos:  projetos.data || [],
-    notifs:    notifs.data || [],
+    slaVencidos: notifs.count || 0,
   }
 
   // Consulta que falha NÃO pode virar zero calado (foi assim que os
@@ -173,7 +175,7 @@ function renderUC() {
 // ══ NÍVEL DIRETORIA (DIMA) ════════════════════════════════════
 
 function renderDiretoria() {
-  const { ucs, ocorr, alertas, pesquisas, projetos, notifs } = _dados
+  const { ucs, ocorr, alertas, pesquisas, projetos, slaVencidos } = _dados
   const agora = new Date()
 
   // KPIs
@@ -183,7 +185,6 @@ function renderDiretoria() {
   const alertAtivos = alertas.length
   const pesqAtivas  = pesquisas.filter(p => !['encerrada','arquivada'].includes(p.etapa)).length
   const inad        = pesquisas.filter(p => p.inadimplente).length
-  const slaVencidos = notifs.filter(n => n.sla_prazo && new Date(n.sla_prazo) < agora).length
   const projAtivos  = projetos.filter(p => p.status === 'em_analise').length
 
   // Top UCs por alertas
@@ -306,7 +307,7 @@ function renderDiretoria() {
 // ══ NÍVEL SECRETARIA (SEMA) ═══════════════════════════════════
 
 function renderSecretaria() {
-  const { ucs, ocorr, alertas, pesquisas, projetos, notifs } = _dados
+  const { ucs, ocorr, alertas, pesquisas, projetos, slaVencidos } = _dados
   const agora = new Date()
 
   const totalHa     = ucs.reduce((s,u) => s + (parseFloat(u.area_ha)||0), 0)
@@ -315,7 +316,6 @@ function renderSecretaria() {
   const pesqTotal   = pesquisas.length
   const aapEmitidas = pesquisas.filter(p => p.etapa !== 'submetida').length
   const ocTotal     = ocorr.length
-  const slaVenc     = notifs.filter(n => n.sla_prazo && new Date(n.sla_prazo) < agora).length
 
   // Status das UCs
   const statusUC = {
@@ -368,7 +368,7 @@ function renderSecretaria() {
   </div>
   <div class="kpi-card">
     <div class="kpi-icon">${bico('clock')}</div>
-    <div class="kpi-val" style="color:${slaVenc>0?'var(--erro)':'var(--cinza-900)'}">${slaVenc}</div>
+    <div class="kpi-val" style="color:${slaVencidos>0?'var(--erro)':'var(--cinza-900)'}">${slaVencidos}</div>
     <div class="kpi-lbl">SLA Vencidos</div>
   </div>
 </div>

@@ -14,6 +14,7 @@
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/avisos-deuc.js"></script>
 <script src="../js/imac-demandas.js"></script>
 <script src="../js/imac-demandas-tela.js"></script>
 </head>
@@ -36,11 +37,6 @@ const ICONE_TIPO = {
   alerta_ambiental:'flame', ocorrencia:'alert-triangle', documento_pendente:'file-text',
   sla_vencendo:'clock', escalamento:'arrow-up', sistema:'bell', car:'map'
 };
-
-// Avisos de outros departamentos não entram no Painel do Gestor (DEUC): quelônios e equipamentos são do DEBIO,
-// frota é do Transporte, cotas de rio são do DERHQA. Cada um chega ao destinatário pelo sino e à tela do módulo.
-// Filtrado no servidor: no cliente, eles ocupariam o limite de 200 e esconderiam os do DEUC.
-const PG_TIPOS_OUTROS = ['alerta_quelonios', 'biomonitor', 'frota', 'hidro'];
 
 // Ordem dos status (para lógica de avanço)
 const STATUS_ORD = ['gerada','enviada','visualizada','em_analise','encaminhada','resolvida'];
@@ -151,7 +147,7 @@ async function carregarNotifs() {
       uc:unidades_conservacao(id, nome),
       projeto:projetos_analise(id, titulo, status, tipo)
     `)
-    .not('tipo', 'in', `(${PG_TIPOS_OUTROS.join(',')})`)
+    .or(AVISOS_DEUC)   // só os do departamento (js/avisos-deuc.js)
     .order('criado_em', { ascending: false })
     .limit(200);
 
