@@ -4,7 +4,7 @@
 // e a consulta "Cancelamentos observados" (CAR cancelado no SICAR × pedido de origem).
 
 const IMD = {
-  lista: [], ucs: [], usuarios: [], pode: false, eu: null, veTudo: false,
+  lista: [], ucs: [], usuarios: [], pode: false, eu: null, veTudo: false, chefia: false, acompanha: false, acompAte: null,
   filtro: { assunto: '', uc: '', busca: '', minhas: false, rapido: '', todasConcluidas: false },
   vista: 'quadro', ficha: null, canc: [], cancSoPedido: false,
 }
@@ -39,12 +39,15 @@ async function imdMontar(el, vista) {
   document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' && IMD.ficha && !document.querySelector('.modal-overlay.aberto')) imdFecharFicha()
   })
-  const [pode, veTudo, ucs, us] = await Promise.all([
+  const [pode, visao, ucs, us] = await Promise.all([
     db.rpc('pode_editar', { p_modulo_chave: 'monitoramento' }).then(r => !!r.data, () => false),
-    db.rpc('imac_ve_tudo').then(r => !!r.data, () => false),
+    db.rpc('imac_minha_visao').then(r => r.data || {}, () => ({})),
     db.from('unidades_conservacao').select('id,nome,gestor_id').order('nome').then(r => r.data || [], () => []),
     db.from('usuarios').select('id,nome_completo').eq('ativo', true).order('nome_completo').then(r => r.data || [], () => []),
   ])
+  // chefia = secretário, diretor, chefe do DEUC ou super_admin; acompanha = técnico do DEUC liberado pela chefia (migration 390)
+  IMD.chefia = !!visao.chefia; IMD.acompanha = !!visao.acompanha; IMD.acompAte = visao.valido_ate || null
+  const veTudo = IMD.chefia || IMD.acompanha
   IMD.pode = pode; IMD.veTudo = veTudo; IMD.usuarios = us
   // Quem não é chefia (secretário, diretor, chefe do DEUC) só registra demanda nas UCs que gere (migration 389).
   IMD.ucsMinhas = ucs.filter(u => u.gestor_id && u.gestor_id === IMD.eu)
@@ -63,7 +66,9 @@ async function imdRecarregar() {
 
 // Diz de quem é a visão: a regra está no banco (imac_ve_tudo / imac_acesso), aqui só a frase.
 function imdEscopoTexto() {
-  if (IMD.veTudo) return 'Você vê as demandas de todas as UCs (secretário, diretor e chefe do DEUC veem tudo).'
+  if (IMD.chefia) return 'Você vê as demandas de todas as UCs (secretário, diretor e chefe do DEUC veem tudo).'
+  if (IMD.acompanha) return 'Você acompanha as demandas de todas as UCs, liberado pela chefia'
+    + (IMD.acompAte ? ` até ${imdDataBR(IMD.acompAte)}` : '') + '.'
   const n = (IMD.ucsMinhas || []).map(u => u.nome)
   if (!n.length) return 'Você vê só as demandas que criou ou de que é responsável.'
   return `Você vê as demandas ${n.length === 1 ? 'da UC que gere' : 'das UCs que gere'} (${n.join(', ')}), além das que criou ou de que é responsável.`
@@ -90,7 +95,8 @@ function imdDesenhar() {
       <div>
         <h2 class="imd-titulo">Demandas ao IMAC</h2>
         <p class="imd-sub">Tudo o que a SEMA pediu ao IMAC, do envio à resposta. Prazo padrão de 30 dias. CAR cancelado no SICAR marca o pedido como atendido sozinho.</p>
-        <p class="imd-escopo">${bico(IMD.veTudo ? 'eye' : 'shield')} ${esc(imdEscopoTexto())}</p>
+        <p class="imd-escopo">${bico(IMD.veTudo ? 'eye' : 'shield')} ${esc(imdEscopoTexto())}
+          ${IMD.chefia ? `<button type="button" class="btn btn-xs btn-secondary" data-imd="acompanhantes">${bico('users')} Quem acompanha</button>` : ''}</p>
       </div>
       ${IMD.pode ? `<button type="button" class="btn btn-primary" data-imd="nova">${bico('plus')} Nova demanda</button>` : ''}
     </div>
@@ -163,6 +169,7 @@ function _imdClique(ev) {
   if (a === 'nova') imdAbrirForm(null)
   else if (a === 'todas') { IMD.filtro.todasConcluidas = !IMD.filtro.todasConcluidas; imdDesenhar() }
   else if (a === 'fechar-ficha') imdFecharFicha()
+  else if (a === 'acompanhantes') imdAbrirAcompanhantes()
 }
 
 // ── Ficha ───────────────────────────────────────────────────────────
@@ -513,3 +520,86 @@ function imdDesenharCancelamentos() {
 }
 
 if (typeof module !== 'undefined') module.exports = { imdMontar }
+
+
+// ── Quem acompanha todas as demandas (migration 390) ────────────────
+// A chefia libera técnicos do DEUC para ver e agir em todas as demandas. A regra (só lotados no DEUC,
+// motivo, prazo, revogar) está no banco; aqui só a lista e as janelas.
+async function imdAbrirAcompanhantes() {
+  const j = imdJanela('Quem acompanha todas as demandas', `<div id="imd-acomp">${skeletonBlocoHTML(5)}</div>`, 'Pronto', 680)
+  j.ok.addEventListener('click', j.fechar)
+  j.el.querySelector('.modal-footer [data-fechar]').remove()
+  const caixa = j.el.querySelector('#imd-acomp')
+  const desenhar = async () => {
+    const { data, error } = await db.rpc('imac_acompanhantes_lista')
+    if (error) { caixa.innerHTML = `<p class="imd-erro">${esc(_imdMsg(error))}</p>`; return }
+    const lista = (data || [])
+    const linha = p => {
+      const a = p.acompanhamento
+      let sit
+      if (p.chefia) sit = `<span class="imd-acomp-sit">${bico('eye')} Vê tudo pelo cargo</span>`
+      else if (!p.no_deuc) sit = `<span class="imd-acomp-sit alerta">Saiu do DEUC — o acesso não vale mais</span>`
+      else if (a && a.vencido) sit = `<span class="imd-acomp-sit alerta">Prazo vencido em ${esc(imdDataBR(a.valido_ate))}</span>`
+      else if (a) sit = `<span class="imd-acomp-sit ok">${bico('check')} Acompanha tudo${a.valido_ate ? ' até ' + esc(imdDataBR(a.valido_ate)) : ''}</span>`
+      else if ((p.ucs || []).length) sit = `<span class="imd-acomp-sit">Vê as demandas ${p.ucs.length === 1 ? 'da UC que gere' : 'das UCs que gere'}</span>`
+      else sit = `<span class="imd-acomp-sit">Vê só o que criou ou de que é responsável</span>`
+      const det = a ? `<span class="imd-acomp-det">${esc(a.motivo)} — liberado por ${esc(a.concedido_por || '—')} em ${esc(imdDataBR(String(a.concedido_em).slice(0, 10)))}</span>` : ''
+      const ucs = (p.ucs || []).length ? `<span class="imd-acomp-det">Gestor(a): ${esc(p.ucs.join(', '))}</span>` : ''
+      let acoes = ''
+      if (!p.chefia && a) acoes = `<button type="button" class="btn btn-xs btn-secondary" data-ac="editar" data-u="${esc(p.usuario_id)}">Alterar</button>
+          <button type="button" class="btn btn-xs btn-danger" data-ac="revogar" data-u="${esc(p.usuario_id)}">Revogar</button>`
+      else if (!p.chefia && p.no_deuc) acoes = `<button type="button" class="btn btn-xs btn-primary" data-ac="liberar" data-u="${esc(p.usuario_id)}">Liberar</button>`
+      return `<li class="imd-acomp-li"><div class="imd-acomp-info"><strong>${esc(p.nome)}</strong>${sit}${ucs}${det}</div><div class="imd-acomp-acoes">${acoes}</div></li>`
+    }
+    caixa.innerHTML = `<p class="imd-sub">Quem é liberado aqui vê e age em todas as demandas ao IMAC, como a chefia, mas não libera outras pessoas.
+        Só aparecem servidores lotados no DEUC; quem sair do departamento perde o acesso sozinho.</p>
+      ${lista.length ? `<ul class="imd-acomp-lista">${lista.map(linha).join('')}</ul>`
+        : '<p class="imd-vazio">Nenhum servidor lotado no DEUC. Cadastre a lotação na Estrutura Organizacional.</p>'}`
+    caixa.querySelectorAll('[data-ac]').forEach(b => b.addEventListener('click', () => {
+      const p = lista.find(x => x.usuario_id === b.dataset.u)
+      if (b.dataset.ac === 'revogar') _imdAcompRevogar(p, desenhar)
+      else _imdAcompLiberar(p, desenhar)
+    }))
+  }
+  await desenhar()
+}
+
+function _imdAcompLiberar(p, depois) {
+  const a = p.acompanhamento
+  const j = imdJanela(a ? 'Alterar acompanhamento' : 'Liberar acompanhamento', `
+    <p class="imd-sub"><strong>${esc(p.nome)}</strong> passará a ver e agir em todas as demandas ao IMAC.</p>
+    <label class="imd-rot" for="imd-ac-motivo">Motivo</label>
+    <textarea class="form-control" id="imd-ac-motivo" rows="3" placeholder="Ex.: técnico do DEUC que prepara e acompanha os ofícios ao IMAC">${esc(a ? a.motivo : '')}</textarea>
+    <label class="imd-rot" for="imd-ac-ate">Até quando <span class="imd-opc">(opcional)</span></label>
+    <input class="form-control" type="date" id="imd-ac-ate" min="${imdHoje()}" value="${esc(a && a.valido_ate ? a.valido_ate : '')}">
+    <p class="imd-nota">Sem data, vale enquanto a pessoa estiver lotada no DEUC.</p>`, a ? 'Salvar' : 'Liberar', 520)
+  j.ok.addEventListener('click', async () => {
+    const motivo = j.el.querySelector('#imd-ac-motivo').value.trim()
+    const ate = j.el.querySelector('#imd-ac-ate').value || null
+    if (motivo.length < 10) { toast('Escreva o motivo (pelo menos 10 letras).', 'warning'); return }
+    const restaurar = btnEspera(j.ok)
+    const { error } = await db.rpc('imac_acompanhante_salvar', { p_usuario: p.usuario_id, p_motivo: motivo, p_valido_ate: ate })
+    restaurar()
+    if (error) { toast(_imdMsg(error), 'error'); return }
+    toast(a ? 'Acompanhamento alterado.' : `${p.nome} passou a acompanhar todas as demandas.`, 'success')
+    j.fechar(); depois()
+  })
+}
+
+function _imdAcompRevogar(p, depois) {
+  const j = imdJanela('Revogar acompanhamento', `
+    <p class="imd-sub"><strong>${esc(p.nome)}</strong> volta a ver só as demandas das UCs que gere e as que criou ou de que é responsável.</p>
+    <label class="imd-rot" for="imd-ac-rmotivo">Motivo</label>
+    <textarea class="form-control" id="imd-ac-rmotivo" rows="3" placeholder="Ex.: mudou de função dentro do departamento"></textarea>`, 'Revogar', 520)
+  j.ok.classList.replace('btn-primary', 'btn-danger')
+  j.ok.addEventListener('click', async () => {
+    const motivo = j.el.querySelector('#imd-ac-rmotivo').value.trim()
+    if (motivo.length < 10) { toast('Escreva o motivo (pelo menos 10 letras).', 'warning'); return }
+    const restaurar = btnEspera(j.ok)
+    const { error } = await db.rpc('imac_acompanhante_revogar', { p_id: p.acompanhamento.id, p_motivo: motivo })
+    restaurar()
+    if (error) { toast(_imdMsg(error), 'error'); return }
+    toast('Acompanhamento revogado.', 'success')
+    j.fechar(); depois()
+  })
+}

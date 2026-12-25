@@ -132,3 +132,18 @@ span.imd-hoje-c { cursor: default; }
 
 /* painel-gestor.css fixa todo .modal em 400 px com padding próprio: as janelas das demandas usam o molde do sistema */
 .modal.imd-janela { width: 100%; padding: 0; }
+
+/* Quem acompanha todas as demandas (migration 390) */
+.imd-escopo .btn { margin-left: 4px; }
+.imd-acomp-lista { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
+.imd-acomp-li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--lin); }
+.imd-acomp-li:first-child { border-top: 0; }
+.imd-acomp-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.imd-acomp-sit { font-size: 12.5px; color: var(--txt-2); display: inline-flex; gap: 4px; align-items: center; }
+.imd-acomp-sit.ok { color: var(--ok); }
+.imd-acomp-sit.alerta { color: var(--alerta); }
+.imd-acomp-det { font-size: 12px; color: var(--txt-3); overflow-wrap: anywhere; }
+.imd-acomp-acoes { display: flex; gap: 6px; flex-shrink: 0; }
+@media (max-width: 560px) {
+  .imd-acomp-li { flex-direction: column; align-items: flex-start; }
+}
