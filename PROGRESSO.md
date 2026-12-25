@@ -5,7 +5,7 @@
 
 ## Estado atual — 25/12/2026
 
-- **Ajuda guiada, fase 0 (25/12, branch `claude/busy-bohr-68qld1`, ainda fora da `main`)**: botão Ajuda com gaveta, busca, "Me mostre" e
+- **Ajuda guiada, fase 0 (25/12, na `main`; falta o dono testar no uso real)**: botão Ajuda com gaveta, busca, "Me mostre" e
   "Fazer comigo" no Painel do Gestor; passeio e convite na Visão Geral. Sem migration. `pwa/sw.js` biomonitor 83 → 84, frota 129 → 130,
   agua 51 → 52 (indo à `main`, saem 3 APKs). Próximo: o dono testa; depois a fase 1 (DEUC). Plano em `docs/ajuda/plano.md`.
 - **Aviso de SICAR em manutenção (25/12, `main`)**: o SICAR parou para manutenção da

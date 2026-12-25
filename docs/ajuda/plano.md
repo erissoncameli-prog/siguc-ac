@@ -1,6 +1,6 @@
 # Ajuda guiada em todas as telas — plano
 
-Status: **solução B aprovada; fase 0 pronta (25/12/2026)**, esperando o teste do dono antes da fase 1. Pedido do dono: guia de ajuda e orientação
+Status: **solução B aprovada; fase 0 publicada (25/12/2026)**, esperando o teste do dono antes da fase 1. Pedido do dono: guia de ajuda e orientação
 guiada em todas as telas, bem claro e intuitivo.
 
 ## 1. O que existe hoje (medido em 25/12/2026)
