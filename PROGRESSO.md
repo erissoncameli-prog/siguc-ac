@@ -9,7 +9,7 @@
   30 dias sem corte, tem "Atualizar agora" e registra/edita ocorrência clicando no ponto. Migration 392 aplicada em produção (também
   conserta "Promover a ocorrência" das Brigadas). `pwa/sw.js` frota 127 → 128. **Próximo: etapa 3** — Painel do Gestor abre nas
   Demandas ao IMAC (os avisos só da DEUC já saíram); gestor da UC em Unidades; sai Equipe.
-- **Avisos do Biomonitor no DEBIO (25/12; a parte do Painel e do SLA está só no branch `claude/laughing-lamport-n1sgtv`)**: alerta de ninho e cautela
+- **Avisos do Biomonitor no DEBIO (25/12, `main`)**: alerta de ninho e cautela
   pendente passam a ir só ao DEBIO e ao coordenador do grupo (migration 391, já aplicada em produção). O Painel do Gestor e o
   "SLA Vencidos" do Dashboard Executivo contam só avisos do DEUC (`js/avisos-deuc.js`). Sem mudança em `pwa/sw.js`. Os ~6.270 avisos
   antigos ficam no banco.
