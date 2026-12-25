@@ -6,7 +6,7 @@
 ## Estado atual — 25/12/2026
 
 - **Menu da DEUC, etapa 2 (25/12, `main`)**: Alertas Ambientais e Ocorrências saíram do menu; o Mapa das UCs mostra alertas de até
-  30 dias sem corte, tem "Atualizar agora" e registra/edita ocorrência clicando no ponto. Migration 391 aplicada em produção (também
+  30 dias sem corte, tem "Atualizar agora" e registra/edita ocorrência clicando no ponto. Migration 392 aplicada em produção (também
   conserta "Promover a ocorrência" das Brigadas). `pwa/sw.js` frota 127 → 128. **Próximo: etapa 3** — Painel do Gestor abre nas
   Demandas ao IMAC e mostra só avisos da DEUC; gestor da UC em Unidades; sai Equipe.
 - **Menu da DEUC, etapa 1 (25/12, `main`)**: grupo Gestão renomeado para DEUC, com

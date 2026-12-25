@@ -1,4 +1,4 @@
--- Ocorrências no Mapa das UCs (migration 391). Roda em PRODUÇÃO numa transação que termina com RAISE
+-- Ocorrências no Mapa das UCs (migration 392). Roda em PRODUÇÃO numa transação que termina com RAISE
 -- (nada fica gravado). Esperado:
 --   promovida ponto:t area:t uc:t criado_por:t idempotente:t sem_perfil_recusado:t insert_mapa:t uc_do_ponto:t tecnico_outra_uc_recusado:t
 DO $$
@@ -12,7 +12,7 @@ BEGIN
   BEGIN PERFORM promover_registro_a_ocorrencia(rc.id, 'x', 'alta'); EXCEPTION WHEN OTHERS THEN semperfil := SQLERRM LIKE 'Apenas gestor%'; END;
 
   PERFORM set_config('request.jwt.claims', json_build_object('sub', g, 'role', 'authenticated')::text, true);
-  a := promover_registro_a_ocorrencia(rc.id, ' Teste 391 ', 'alta');
+  a := promover_registro_a_ocorrencia(rc.id, ' Teste 392 ', 'alta');
   b := promover_registro_a_ocorrencia(rc.id, 'De novo', 'alta');
   SELECT * INTO o FROM ocorrencias WHERE id = a;
 
@@ -23,7 +23,7 @@ BEGIN
   UPDATE usuarios SET uc_id = uc2 WHERE id = tec;
   SET LOCAL ROLE authenticated;
   INSERT INTO ocorrencias (uc_id, titulo, tipo, data_ocorrencia, localizacao)
-    VALUES (uc1, 'Teste mapa 391', 'invasao', current_date, 'SRID=4326;POINT(-68.5 -9.5)') RETURNING id, criado_por INTO m, quem;
+    VALUES (uc1, 'Teste mapa 392', 'invasao', current_date, 'SRID=4326;POINT(-68.5 -9.5)') RETURNING id, criado_por INTO m, quem;
   SELECT e.id INTO achou FROM encontrar_uc_por_ponto(ST_Y(pt)::numeric, ST_X(pt)::numeric) e;
   PERFORM set_config('request.jwt.claims', json_build_object('sub', tec, 'role', 'authenticated')::text, true);
   BEGIN

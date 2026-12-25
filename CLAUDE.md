@@ -3136,7 +3136,7 @@ o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redire
   "Solicitações ao IMAC" virou "Modelos de fundamentação" (`#sol`) — o acompanhamento é no Painel do Gestor. Dashboard Executivo
   mostrava 0 alertas (pedia `status`/`detectado_em`, que não existem): agora conta os últimos 30 dias por `data_referencia`, em
   páginas de 1.000, e consulta que falha AVISA. Guarda: `tests/dashboard-executivo.test.js`, `tests/sidebar-grupos.test.js`.
-- **Etapa 2 (feita, migration 391)**: Alertas Ambientais e Ocorrências saíram; tudo no **Mapa das UCs** (endereços antigos →
+- **Etapa 2 (feita, migration 392)**: Alertas Ambientais e Ocorrências saíram; tudo no **Mapa das UCs** (endereços antigos →
   `mapa.html?tema=alertas|ocorrencias`; `?ocorrencia=<id>` abre o balão dela).
   - **Alertas**: período 7/15/30 dias (padrão 30) pela data do EVENTO (`data_referencia`), nunca pela de chegada
     (`data_deteccao`: uma recarga da base punha avisos de meses atrás nos "últimos 7 dias"). Carga por `_buscarTudo` (a API corta

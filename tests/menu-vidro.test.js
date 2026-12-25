@@ -229,9 +229,10 @@ test('prévia do menu: só da mesma pessoa, no 1º quadro, e sai quando o menu c
 test('rótulo comprido no menu termina em "…" dentro do menu, não cortado na borda', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await preparar(page)
-  await abrir(page, 'pesquisas')    // grupo Gestão aberto, com "Painel de Fogo e Desmatamento"
+  await abrir(page, 'pesquisas')    // grupo DEUC aberto
   const r = await page.locator('.sidebar a.nav-item[href*="painel-fogo"]').evaluate(a => {
-    const s = a.querySelector('span:last-child'), sb = document.getElementById('sidebar')
+    const s = a.querySelector('span:last-child'); s.textContent = 'Painel de Fogo e Desmatamento no Acre'   // rótulo comprido de propósito
+    const sb = document.getElementById('sidebar')
     return { cortado: s.scrollWidth > s.clientWidth, dentro: a.getBoundingClientRect().right <= sb.getBoundingClientRect().right }
   })
   expect(r).toEqual({ cortado: true, dentro: true })

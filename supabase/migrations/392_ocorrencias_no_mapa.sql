@@ -1,4 +1,5 @@
--- 391 — Ocorrências no Mapa das UCs (menu da DEUC, etapa 2)
+-- 392 — Ocorrências no Mapa das UCs (menu da DEUC, etapa 2). No histórico do banco: "391_ocorrencias_no_mapa"
+-- (outra sessão usou o 391 no mesmo dia: 391_biomonitor_avisos_debio).
 -- 1) ocorrencias.criado_por: a coluna não existia, e promover_registro_a_ocorrencia gravava nela — o
 --    botão "Promover a ocorrência" da Validação de Campo (Brigadas) falhava em TODA chamada.
 --    A referência é a auth.users, e não a usuarios, de propósito: uma 2ª chave para usuarios (já há
