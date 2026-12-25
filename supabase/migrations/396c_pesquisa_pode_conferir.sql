@@ -1,5 +1,5 @@
 -- 396c: ação 'conferir' em pesquisa_pode = equipe da SEMA no processo, nunca o próprio pesquisador. Usada pela Edge
--- Function sisbio-sisgen, que gravava a situação da licença de qualquer pesquisa a pedido de qualquer pessoa logada.
+-- Function sisbio-sisgen antes de gravar a situação da licença.
 CREATE OR REPLACE FUNCTION public.pesquisa_pode(p_pesquisa uuid, p_acao text)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT EXISTS (
