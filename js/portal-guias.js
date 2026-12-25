@@ -6,17 +6,17 @@ const PORTAL_GUIAS = {
   escopo: 'pesquisa-portal',
   titulo: 'Ajuda',
   guias: [
-    { slug: 'enviar-pesquisa', titulo: 'Enviar uma pesquisa', icone: 'file', versao: 1, resumo: 'O pedido de autorização para pesquisar numa UC.', passos: [
-      { titulo: 'Tenha em mãos', texto: 'O projeto da pesquisa em PDF, os dados da equipe e, se for coletar material, o comprovante do SISBIO.' },
+    { slug: 'enviar-pesquisa', titulo: 'Enviar uma pesquisa', icone: 'file', versao: 2, resumo: 'O pedido de autorização para pesquisar numa UC.', passos: [
+      { titulo: 'Tenha em mãos', texto: 'O ofício, o formulário assinado, o projeto da pesquisa e os dados da equipe. Se for coletar material, também a licença do SISBIO.' },
       { titulo: 'Comece', alvo: '#btn-nova', texto: 'Clique em **Nova pesquisa**. Primeiro aparece a norma da SEMA: leia até o fim para poder continuar.' },
       { titulo: 'Quatro partes', texto: 'Preencha **Identificação**, **Projeto**, **Equipe** e **Documentos**. Dá para voltar e corrigir antes de enviar.' },
       { titulo: 'Depois de enviar', texto: 'Guarde o número do processo. Ainda não é autorização: espere a análise antes de ir a campo.' },
     ] },
-    { slug: 'acompanhar-pesquisa', titulo: 'Acompanhar o pedido', icone: 'list', versao: 1, resumo: 'Em que etapa está e o que falta.', passos: [
-      { titulo: 'Suas pesquisas', alvo: '#tab-pesquisas', texto: 'Cada cartão mostra a etapa, de 1 a 13.' },
-      { titulo: 'Aviso no cartão', texto: 'Se a SEMA pedir mais documentos, o aviso diz quais e até quando. Clique em **Ver detalhes**.' },
-      { titulo: 'Autorização pronta', texto: 'Quando sair, aparece o botão **AAP** no cartão. É a Autorização de Acesso e Pesquisa. Leve uma cópia a campo e veja a validade.' },
-      { titulo: 'Relatórios', texto: 'Durante e no fim da pesquisa, é preciso enviar relatórios. Sem eles, você não consegue pedir novas pesquisas.' },
+    { slug: 'acompanhar-pesquisa', titulo: 'Acompanhar o pedido', icone: 'list', versao: 2, resumo: 'Em que etapa está e o que falta.', passos: [
+      { titulo: 'Suas pesquisas', alvo: '#tab-pesquisas', texto: 'Cada cartão mostra em que passo está o pedido e se é a sua vez.' },
+      { titulo: 'Aviso no cartão', texto: 'Quando for a sua vez, o aviso diz o que fazer e até quando. Clique em **Ver detalhes** para responder.' },
+      { titulo: 'Autorização pronta', texto: 'Aprovada a pesquisa, envie o **Termo de Compromisso** assinado. Depois disso aparece o botão **Autorização** no cartão. Leve uma cópia a campo e veja a validade.' },
+      { titulo: 'Relatórios', texto: 'Ao terminar o campo, informe a data. O relatório de coleta vence em 30 dias e o final em 60. Com relatório vencido, não dá para pedir nova pesquisa.' },
     ] },
     { slug: 'perfil-pesquisador', titulo: 'Seu cadastro e seus dados', icone: 'user', versao: 1, resumo: 'Atualizar contato e pedir correção.', passos: [
       { titulo: 'Abra o perfil', alvo: '#h-nome', texto: 'Clique no seu nome, no alto da página.' },

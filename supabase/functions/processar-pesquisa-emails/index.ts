@@ -20,25 +20,17 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SUPABASE_SRK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 const SUPABASE_ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
 
-// Eventos cujo e-mail interno (cópia SEMA) também deve ser enviado
-const COPIA_SEMA = new Set(['submissao'])
-
 const db = createClient(SUPABASE_URL, SUPABASE_SRK)
 
-async function dispararEmail(emailLogId: string, evento: string): Promise<boolean> {
+async function dispararEmail(emailLogId: string): Promise<boolean> {
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/pesquisa-email`, {
     method: 'POST',
     headers: {
-      // apikey (anon, público) roteia no gateway; bearer (service role)
-      // é a autenticação interna verificada por pesquisa-email.
       'Authorization': `Bearer ${SUPABASE_SRK}`,
       'apikey': SUPABASE_ANON || SUPABASE_SRK,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      email_log_id: emailLogId,
-      enviar_copia_sema: COPIA_SEMA.has(evento),
-    }),
+    body: JSON.stringify({ email_log_id: emailLogId }),
   })
   return resp.ok
 }
@@ -57,6 +49,8 @@ Deno.serve(async (req) => {
       .from('pesquisa_emails')
       .select('id, evento, destinatario, criado_em, status')
       .or('status.eq.pendente,status.eq.erro')
+      // aviso velho não sai mais: a chave de envio pode ser ligada meses depois
+      .gte('criado_em', new Date(Date.now() - 15 * 864e5).toISOString())
       .order('criado_em', { ascending: true })
       .limit(50)
 
@@ -72,7 +66,7 @@ Deno.serve(async (req) => {
         continue
       }
       try {
-        const ok = await dispararEmail(log.id, log.evento)
+        const ok = await dispararEmail(log.id)
         if (ok) processados++
         else { falhas++; erros.push(`log ${log.id}: pesquisa-email não OK`) }
       } catch (e) {

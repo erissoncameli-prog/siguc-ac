@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
         emitente:usuarios!aap_emitido_por(nome_completo)`)
       .eq("id", pesquisa_id).single(),
     svc.from("cargos_atuais")
-      .select("nivel, responsavel_atual_id, responsavel_atual_nome, denominacao"),
+      .select("nivel, unidade_sigla, responsavel_atual_id, responsavel_atual_nome, denominacao"),
     svc.from("pesquisa_equipe")
       .select("nome_completo, cpf, rg, funcao, titulacao, instituicao")
       .eq("pesquisa_id", pesquisa_id).order("criado_em"),
@@ -190,18 +190,13 @@ Deno.serve(async (req) => {
   const equipe = (equipeRes.data ?? []) as Array<Record<string, string>>
 
   // ── Identidades para as assinaturas ──────────────────────────────────────
-  // Esquerda: Secretário de Estado (quem autorizou o processo)
-  const secretarioCargo = cargos.find(c => c.nivel === "secretario")
-  const nomeSecretario  = p.autorizador?.nome_completo
-    ?? secretarioCargo?.responsavel_atual_nome
-    ?? "Leonardo das Neves Carvalho"
-
-  // Direita: Chefe DEUC (quem clicou "Emitir AAP")
-  const chefeCargo  = cargos.find(c => c.nivel === "chefe_deuc" || c.nivel === "chefe_debio")
-  const nomeChefe   = p.emitente?.nome_completo
-    ?? chefeCargo?.responsavel_atual_nome
-    ?? "Chefe do Departamento de Unidades de Conservação"
-  const cargoChefe  = chefeCargo?.denominacao ?? "Chefe do Departamento de Unidades de Conservação"
+  // Esquerda: quem decidiu (Diretoria Técnica, art. 3º da IN SEMAPI nº 1/2021). Direita: chefia do DEUC, que emite.
+  // O cargo só é escrito quando a pessoa ocupa mesmo o cargo: super_admin que emite sai sem cargo de chefia.
+  const cargoDe = (id: string, padrao: string) => cargos.find(c => c.responsavel_atual_id === id)?.denominacao ?? padrao
+  const nomeDecide  = p.autorizador?.nome_completo ?? "—"
+  const cargoDecide = cargoDe(p.aap_assinado_por, "Diretoria Técnica")
+  const nomeChefe   = p.emitente?.nome_completo ?? "—"
+  const cargoChefe  = cargoDe(p.aap_emitido_por, "Departamento de Unidades de Conservação")
 
   // ── URL de validação por QR ───────────────────────────────────────────────
   const baseUrl    = Deno.env.get("PUBLIC_URL") ?? "https://siguc-ac.vercel.app"
@@ -436,12 +431,13 @@ Deno.serve(async (req) => {
   // ── CONDICIONANTES ────────────────────────────────────────────────────────
   secN++
   sec(`${secN}. CONDICIONANTES E OBRIGAÇÕES`)
-  const condTxt = p.aap_condicionantes ??
+  const condTxt =
     "I - Cumprir integralmente as condições estabelecidas nesta autorização; " +
     "II - Comunicar à SEMA/AC qualquer alteração no projeto de pesquisa ou na composição da equipe; " +
-    "III - Entregar relatórios parciais semestrais e relatório final ao término da vigência; " +
+    "III - Entregar o relatório final em até 60 dias e, havendo coleta, o relatório de coleta em até 30 dias depois do campo; " +
     "IV - Fornecer cópia dos dados e amostras coletadas ao acervo da Unidade de Conservação; " +
-    "V - Zelar pela integridade dos ecossistemas, não causando danos ao ambiente durante a execução."
+    "V - Zelar pela integridade dos ecossistemas, não causando danos ao ambiente durante a execução." +
+    (p.aap_condicionantes ? " CONDIÇÕES DESTA PESQUISA: " + p.aap_condicionantes : "")
   const condLines = wrapText(condTxt, BODY_W - 12, fontR, 8)
   for (const line of condLines.slice(0, 8)) {
     page.drawText(line, { x: ML + 6, y, size: 8, font: fontR, color: C_PRETO })
@@ -466,7 +462,7 @@ Deno.serve(async (req) => {
   )
   y -= 28
 
-  // ─── Layout de assinaturas: [QR] [Secretário] [Chefe DEUC] ───────────────
+  // ─── Layout de assinaturas: [QR] [Diretoria] [Chefe DEUC] ───────────────
   const QR_SIZE = 72
   const QR_X   = ML
   const QR_Y   = y - QR_SIZE
@@ -487,17 +483,17 @@ Deno.serve(async (req) => {
   const BLK_H   = QR_SIZE
   const BLK_Y   = QR_Y
 
-  // Bloco Secretário (fundo verde escuro, letras claras)
+  // Bloco da Diretoria (fundo verde escuro, letras claras)
   page.drawRectangle({ x: SIGN_X, y: BLK_Y, width: SIGN_W, height: BLK_H, color: C_VERDE2, borderColor: C_OURO, borderWidth: 0.6 })
   page.drawRectangle({ x: SIGN_X, y: BLK_Y + BLK_H - 14, width: SIGN_W, height: 14, color: C_VERDE })
 
   const lbl1 = "AUTORIZADO POR"
   page.drawText(lbl1, { x: SIGN_X + (SIGN_W - fontB.widthOfTextAtSize(lbl1, 6.5)) / 2, y: BLK_Y + BLK_H - 10, size: 6.5, font: fontB, color: C_OURO_C })
 
-  const nSec = trunc(nomeSecretario, 30)
+  const nSec = trunc(nomeDecide, 30)
   page.drawText(nSec, { x: SIGN_X + (SIGN_W - fontB.widthOfTextAtSize(nSec, 8.5)) / 2, y: BLK_Y + BLK_H - 30, size: 8.5, font: fontB, color: C_BRANCO })
 
-  ;["Secretário de Estado do", "Meio Ambiente do Acre"].forEach((t, i) => {
+  ;wrapText(cargoDecide, SIGN_W - 8, fontR, 7).slice(0, 2).forEach((t, i) => {
     page.drawText(t, { x: SIGN_X + (SIGN_W - fontR.widthOfTextAtSize(t, 7)) / 2, y: BLK_Y + BLK_H - 43 - i * 10, size: 7, font: fontR, color: C_OURO_C })
   })
 

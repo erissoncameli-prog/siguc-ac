@@ -200,9 +200,9 @@ function renderDiretoria() {
 
   // Pesquisas por etapa (simplificado em 4 blocos)
   const pesqBlocos = [
-    { label:'Tramitação', n: pesquisas.filter(p=>['submetida','triagem','analise_tecnica','parecer_juridico'].includes(p.etapa)).length, cor:'#818cf8' },
-    { label:'AAP', n: pesquisas.filter(p=>['aap_emissao','aap_assinatura','aap_publicada'].includes(p.etapa)).length, cor:'#34d399' },
-    { label:'Em Campo', n: pesquisas.filter(p=>['em_campo','relatorio_parcial','relatorio_final','analise_relatorio'].includes(p.etapa)).length, cor:'#38bdf8' },
+    { label:'Tramitação', n: pesquisas.filter(p=>['submetida','pareceres','decisao','manifestacao'].includes(p.etapa)).length, cor:'#818cf8' },
+    { label:'Termo', n: pesquisas.filter(p=>['termos'].includes(p.etapa)).length, cor:'#34d399' },
+    { label:'Em Campo', n: pesquisas.filter(p=>['em_campo','relatorios'].includes(p.etapa)).length, cor:'#38bdf8' },
     { label:'Encerradas', n: pesquisas.filter(p=>['encerrada','arquivada'].includes(p.etapa)).length, cor:'#9ca3af' },
   ]
 

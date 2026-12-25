@@ -337,6 +337,7 @@ body{font-family:var(--ff-ui);background:var(--bg);color:var(--texto);min-height
      pela quarta vez no projeto. -->
 <script src="../js/lgpd.js"></script>
 <script src="../js/guia-app.js"></script>
+<script src="../js/pesquisa-regras.js"></script>
 <script src="../js/portal-guias.js"></script>
 <script>
 const { createClient } = supabase
@@ -366,23 +367,6 @@ let _pesquisas   = []
 let _mapaIniciado = false
 let _graficosRenderizados = false
 
-const ETAPAS = [
-  { key:'submetida',         label:'Submetida',            pos:1  },
-  { key:'triagem',           label:'Em triagem',            pos:2  },
-  { key:'analise_tecnica',   label:'Análise técnica',       pos:3  },
-  { key:'parecer_juridico',  label:'Parecer jurídico',      pos:4  },
-  { key:'aap_emissao',       label:'Emissão de AAP',        pos:5  },
-  { key:'aap_assinatura',    label:'Assinatura de AAP',     pos:6  },
-  { key:'aap_publicada',     label:'AAP publicada',         pos:7  },
-  { key:'em_campo',          label:'Em campo',              pos:8  },
-  { key:'relatorio_parcial', label:'Relatório parcial',     pos:9  },
-  { key:'relatorio_final',   label:'Relatório final',       pos:10 },
-  { key:'analise_relatorio', label:'Análise dos relatórios',pos:11 },
-  { key:'encerrada',         label:'Encerrada',             pos:12 },
-  { key:'arquivada',         label:'Arquivada',             pos:13 },
-]
-const TOTAL_ETAPAS = ETAPAS.length
-
 const TIPO_BADGE  = { fauna:'badge-fauna', flora:'badge-flora', genetica:'badge-genetica', ecossistema:'badge-ecossistema', socioambiental:'badge-socioambiental', outro:'badge-outro' }
 const TIPO_LABEL  = { fauna:'Fauna', flora:'Flora', genetica:'Genética', ecossistema:'Ecossistema', socioambiental:'Socioambiental', outro:'Outro' }
 const TIPO_CORES  = { fauna:'#0EA5E9', flora:'#22C55E', genetica:'#A855F7', ecossistema:'#F97316', socioambiental:'#10B981', outro:'#94A3B8' }
@@ -398,7 +382,6 @@ function esc(s) {
 }
 function fmtData(d) { if (!d) return '—'; return new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}) }
 function fmtDataCurta(d) { if (!d) return '—'; return new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}) }
-function diasRestantes(data) { if (!data) return null; return Math.ceil((new Date(data) - Date.now()) / 86400000) }
 
 function toggleDropdown() { document.getElementById('dropdown').classList.toggle('aberto') }
 document.addEventListener('click', e => {
@@ -407,65 +390,51 @@ document.addEventListener('click', e => {
 })
 async function sair() { await db.auth.signOut(); window.location.replace('login-pesquisador.html') }
 
-function etapaPos(key) { return ETAPAS.find(e => e.key === key)?.pos || 1 }
-
-function statusBadge(pesquisa) {
-  const { etapa, inadimplente, complementacao_solicitada, triagem_resultado } = pesquisa
-  if (inadimplente)                    return { cls:'badge-status-problema', label:'Inadimplente' }
-  if (triagem_resultado === 'rejeitada') return { cls:'badge-status-problema', label:'Rejeitada' }
-  if (['encerrada','arquivada'].includes(etapa)) return { cls:'badge-status-encerrada', label:etapa==='encerrada'?'Encerrada':'Arquivada' }
-  if (complementacao_solicitada)       return { cls:'badge-status-acao', label:'Complementação pendente' }
-  if (etapa === 'em_campo')            return { cls:'badge-status-campo', label:'Em campo' }
-  if (['relatorio_parcial','relatorio_final'].includes(etapa)) return { cls:'badge-status-acao', label:'Relatório pendente' }
-  return { cls:'badge-status-aguardando', label:'Aguardando SEMA' }
+// Situação no cartão: de quem é a vez (rótulos em js/pesquisa-regras.js)
+function statusBadge(p) {
+  if (p.inadimplente) return { cls:'badge-status-problema', label:'Relatório vencido' }
+  if (['encerrada','arquivada'].includes(p.etapa)) return { cls:'badge-status-encerrada', label:PSQ_RESULTADO[p.resultado] || psqEtapa(p.etapa) }
+  if (p.suspensa_em) return { cls:'badge-status-problema', label:'Suspensa' }
+  if (p.complementacao_solicitada || ['manifestacao','termos','relatorios'].includes(p.etapa)) return { cls:'badge-status-acao', label:'Veja o que fazer' }
+  if (p.etapa === 'em_campo') return { cls:'badge-status-campo', label:'Em campo' }
+  return { cls:'badge-status-aguardando', label:'Com a SEMA' }
 }
 
 function pendenciasCard(pesquisa) {
-  const alertas = []
-  if (pesquisa.inadimplente) {
-    alertas.push({ tipo:'problema', icone:'⛔', titulo:'Pesquisador inadimplente', desc: pesquisa.inadimplencia_motivo || 'Regularize pendências com o DEUC/SEMA-AC para prosseguir.' })
-  }
-  if (pesquisa.complementacao_solicitada) {
-    const prazo = pesquisa.complementacao_prazo
-    const dias  = diasRestantes(prazo)
-    const prazoTxt = prazo ? ` — prazo: ${fmtData(prazo)}${dias !== null && dias <= 5 ? ` (<strong>${dias <= 0 ? 'VENCIDO' : dias + ' dias'}</strong>)` : ''}` : ''
-    alertas.push({ tipo:'acao', icone:'📎', titulo:'Documentação complementar solicitada', desc: (pesquisa.complementacao_motivo||'Envie os documentos solicitados pelo DEUC.') + prazoTxt })
-  }
-  if (pesquisa.etapa === 'relatorio_parcial') {
-    alertas.push({ tipo:'acao', icone:'📋', titulo:'Relatório parcial pendente', desc:'Você está em campo. Lembre-se de enviar o relatório parcial conforme o cronograma.' })
-  }
-  if (pesquisa.etapa === 'relatorio_final') {
-    alertas.push({ tipo:'acao', icone:'📋', titulo:'Relatório final pendente', desc:'A pesquisa de campo foi concluída. Envie o relatório final para encerrar o processo.' })
-  }
-  if (pesquisa.aap_numero && pesquisa.aap_validade) {
-    const diasVal = diasRestantes(pesquisa.aap_validade)
-    if (diasVal !== null && diasVal <= 30 && diasVal > 0) {
-      alertas.push({ tipo:'acao', icone:'⏳', titulo:`AAP vence em ${diasVal} dias`, desc:`A AAP ${pesquisa.aap_numero} vence em ${fmtData(pesquisa.aap_validade)}. Contate o DEUC se precisar de prorrogação.` })
-    } else if (diasVal !== null && diasVal <= 0) {
-      alertas.push({ tipo:'problema', icone:'⚠️', titulo:'AAP vencida', desc:`A Autorização de Acesso e Pesquisa venceu em ${fmtData(pesquisa.aap_validade)}. Não é permitida pesquisa de campo sem AAP válida.` })
-    }
+  const alertas = [], prazo = d => { const x = psqPrazo(d); return x ? ` Prazo: ${psqData(d)}, ${x.txt}.` : '' }
+  const abrir = (tipo, titulo, desc) => alertas.push({ tipo, titulo, desc: esc(desc) })
+  if (pesquisa.inadimplente) abrir('problema', 'Relatório vencido', pesquisa.inadimplencia_motivo || 'Entregue o relatório para poder pedir novas pesquisas.')
+  if (pesquisa.suspensa_em) abrir('problema', 'Autorização suspensa', (pesquisa.suspensa_motivo || '') + ' Não vá a campo até a SEMA reativar.')
+  if (pesquisa.complementacao_solicitada) abrir('acao', 'Envie o que falta', (pesquisa.complementacao_motivo || 'A SEMA pediu documentos.') + prazo(pesquisa.complementacao_prazo))
+  else if (pesquisa.etapa === 'manifestacao') abrir('acao', 'O pedido foi negado', 'Você pode se manifestar.' + prazo(pesquisa.prazo_etapa))
+  else if (pesquisa.etapa === 'termos') abrir('acao', 'Termo de Compromisso', 'A pesquisa foi autorizada. A autorização sai depois do termo assinado.' + prazo(pesquisa.prazo_etapa))
+  else if (pesquisa.etapa === 'relatorios') abrir('acao', 'Relatórios', 'Entregue os relatórios da pesquisa.' + prazo(pesquisa.prazo_etapa))
+  if (pesquisa.aap_numero && pesquisa.etapa === 'em_campo') {
+    const n = psqDias(pesquisa.aap_validade)
+    if (n !== null && n < 0) abrir('problema', 'Autorização vencida', `Venceu em ${psqData(pesquisa.aap_validade)}. Não vá a campo sem autorização válida.`)
+    else if (n !== null && n <= 30) abrir('acao', 'Autorização perto do fim', `A autorização ${pesquisa.aap_numero} ${psqPrazo(pesquisa.aap_validade).txt}.`)
   }
   return alertas
 }
 
 function renderCard(p) {
-  const pos     = etapaPos(p.etapa)
-  const pct     = Math.round(((pos - 1) / (TOTAL_ETAPAS - 1)) * 100)
+  const pos     = (PSQ_ETAPAS[p.etapa] || {}).passo || 0
+  const pct     = pos ? Math.round(((pos - 1) / (PSQ_PASSOS.length - 1)) * 100) : 0
   const status  = statusBadge(p)
   const alertas = pendenciasCard(p)
   const tipoBadge  = TIPO_BADGE[p.tipo] || 'badge-outro'
   const tipoLabel  = TIPO_LABEL[p.tipo] || p.tipo
-  const etapaLabel = ETAPAS.find(e => e.key === p.etapa)?.label || p.etapa
-  const hasProblema = p.inadimplente || p.triagem_resultado === 'rejeitada'
+  const etapaLabel = (PSQ_ETAPAS[p.etapa] || {}).portal || psqEtapa(p.etapa)
+  const hasProblema = p.inadimplente || p.suspensa_em
   const hasPendencia = alertas.length > 0
-  const dotsHtml = ETAPAS.map((e,i) => `<div class="etapa-dot ${i < pos-1 ? 'feita' : i === pos-1 ? 'atual' : ''}" title="${e.label}"></div>`).join('')
-  const alertasHtml = alertas.map(a => `<div class="pendencia-box ${a.tipo}"><div class="pendencia-icon">${a.icone}</div><div class="pendencia-txt"><div class="pendencia-titulo">${esc(a.titulo)}</div><div class="pendencia-desc">${a.desc}</div></div></div>`).join('')
+  const dotsHtml = PSQ_PASSOS.map((r,i) => `<div class="etapa-dot ${i < pos-1 ? 'feita' : i === pos-1 ? 'atual' : ''}" title="${r}"></div>`).join('')
+  const alertasHtml = alertas.map(a => `<div class="pendencia-box ${a.tipo}"><div class="pendencia-txt"><div class="pendencia-titulo">${esc(a.titulo)}</div><div class="pendencia-desc">${a.desc}</div></div></div>`).join('')
   const aapBtn = p.aap_numero
-    ? `<button class="btn-sm btn-sm-aap" onclick="baixarAAP('${esc(p.id)}','${esc(p.aap_pdf_path||'')}','${esc(p.aap_qr_token||'')}')">📄 AAP</button>`
+    ? `<button class="btn-sm btn-sm-aap" onclick="baixarAAP('${esc(p.id)}','${esc(p.aap_pdf_path||'')}','${esc(p.aap_qr_token||'')}')">Autorização</button>`
     : ''
   const periodos = []
-  if (p.data_inicio_prevista) periodos.push(`Início: ${fmtData(p.data_inicio_prevista)}`)
-  if (p.data_fim_prevista)    periodos.push(`Fim: ${fmtData(p.data_fim_prevista)}`)
+  if (p.data_inicio_prevista) periodos.push(`Início: ${psqData(p.data_inicio_prevista)}`)
+  if (p.data_fim_prevista)    periodos.push(`Fim: ${psqData(p.data_fim_prevista)}`)
   return `
   <div class="pesquisa-card ${hasPendencia && !hasProblema ? 'com-pendencia' : ''} ${hasProblema ? 'inadimplente' : ''} ${['encerrada','arquivada'].includes(p.etapa) ? 'encerrada' : ''}">
     <div class="pc-topo">
@@ -474,18 +443,18 @@ function renderCard(p) {
     </div>
     <div class="pc-titulo">${esc(p.titulo)}</div>
     <div class="pc-meta">
-      ${p.uc_nome ? `<span>🌿 ${esc(p.uc_nome)}</span>` : ''}
-      ${periodos.length ? `<span>📅 ${periodos.join(' — ')}</span>` : ''}
-      <span>📍 Etapa ${pos}/13: ${etapaLabel}</span>
+      ${p.uc_nome ? `<span>${esc(p.uc_nome)}</span>` : ''}
+      ${periodos.length ? `<span>${periodos.join(' — ')}</span>` : ''}
+      <span>${esc(etapaLabel)}</span>
     </div>
-    <div class="etapas-wrap">
-      <div class="etapas-label"><span>Progresso</span><span>${pos}/13 etapas</span></div>
+    ${pos ? `<div class="etapas-wrap">
+      <div class="etapas-label"><span>${PSQ_PASSOS[pos-1]}</span><span>${pos} de ${PSQ_PASSOS.length}</span></div>
       <div class="etapas-bar"><div class="etapas-fill" style="width:${pct}%"></div></div>
       <div class="etapas-dots">${dotsHtml}</div>
-    </div>
+    </div>` : ''}
     ${alertasHtml}
     <div class="pc-footer">
-      <div class="pc-data">Submetida em ${fmtDataCurta(p.criado_em)}</div>
+      <div class="pc-data">Enviada em ${fmtDataCurta(p.criado_em)}</div>
       <div class="pc-acoes">
         ${aapBtn}
         <a href="pesquisa-status.html?token=${encodeURIComponent(p.token_publico || '')}" class="btn-sm btn-sm-ver">Ver detalhes →</a>
@@ -559,7 +528,7 @@ function renderGraficos() {
   // Barras horizontais por etapa
   const contEtapa = {}
   _pesquisas.forEach(p => { contEtapa[p.etapa] = (contEtapa[p.etapa]||0) + 1 })
-  const etOrdem = ETAPAS.filter(e => contEtapa[e.key])
+  const etOrdem = Object.keys(PSQ_ETAPAS).filter(k => contEtapa[k]).map(k => ({ key: k, label: psqEtapa(k) }))
   const etLabels = etOrdem.map(e => e.label)
   const etVals   = etOrdem.map(e => contEtapa[e.key])
 
@@ -666,7 +635,7 @@ async function carregarPortal() {
       aap_numero, aap_validade, aap_pdf_path, aap_qr_token, token_publico,
       inadimplente, inadimplencia_motivo, inadimplencia_em,
       complementacao_solicitada, complementacao_motivo, complementacao_prazo,
-      triagem_resultado, uc_id,
+      prazo_etapa, resultado, suspensa_em, suspensa_motivo, uc_id,
       unidades_conservacao!uc_id ( nome )
     `)
     .order('criado_em', { ascending: false })
@@ -687,7 +656,7 @@ async function carregarPortal() {
     const b = document.getElementById('alerta-banner')
     b.classList.add('inadimplente')
     b.style.display = 'flex'
-    document.getElementById('alerta-icon').textContent = '⛔'
+    document.getElementById('alerta-icon').textContent = ''
     document.getElementById('alerta-titulo').textContent = 'Situação de inadimplência'
     document.getElementById('alerta-txt').textContent = `Você possui ${inadimplentes.length} pesquisa(s) com inadimplência registrada. Regularize a situação com o DEUC/SEMA-AC para continuar enviando novos projetos e avançar nas etapas vigentes.`
     document.getElementById('btn-nova').style.opacity = '0.4'

@@ -247,18 +247,18 @@ async function validar() {
 function renderAAP(d) {
   const valida   = d.status_validade === 'valida'
   const statusCls = valida ? 'valida' : 'expirada'
-  const statusIcon = valida ? '✅' : '❌'
-  const statusLabel = valida ? 'Documento válido' : 'Documento expirado'
-  const statusSub   = valida
-    ? `Válido até ${fmtData(d.aap_validade)}`
-    : `Venceu em ${fmtData(d.aap_validade)}`
+  const [rotulo, statusLabel, statusSub, statusIcon] = {
+    valida:    ['AAP válida',    'Documento válido',         `Válido até ${fmtData(d.aap_validade)}`, '✓'],
+    suspensa:  ['AAP suspensa',  'Autorização suspensa',     'Não permite atividade de campo até ser reativada.', '✕'],
+    cancelada: ['AAP cancelada', 'Autorização cancelada',    'Não permite atividade de campo.', '✕'],
+  }[d.status_validade] || ['AAP expirada', 'Documento expirado', `Venceu em ${fmtData(d.aap_validade)}`, '✕']
 
   document.getElementById('conteudo').innerHTML = `
 <div class="card">
   <div class="card-status">
     <div class="status-icon ${statusCls}">${statusIcon}</div>
     <div>
-      <div class="status-badge ${statusCls}">${valida ? 'AAP Válida' : 'AAP Expirada'}</div>
+      <div class="status-badge ${statusCls}">${rotulo}</div>
       <div class="status-title">${esc(statusLabel)}</div>
       <div style="font-size:12px;color:#6B7280;margin-top:2px">${esc(statusSub)}</div>
     </div>

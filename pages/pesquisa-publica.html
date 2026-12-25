@@ -1072,28 +1072,11 @@ body {
     <p>Preencha o formulário para submeter sua proposta nas Unidades de Conservação Estaduais do Acre. Após o envio você receberá um e-mail de confirmação com o número do processo.</p>
     <div class="docs-header">Documentos necessários</div>
     <div class="doc-chips">
-      <div class="doc-chip">
-        <span class="chip-dot"></span>
-        <strong class="chip-obrig">✱</strong>
-        Formulário assinado
-        <span style="color:var(--texto-s)">· PDF</span>
-      </div>
-      <div class="doc-chip">
-        <span class="chip-dot"></span>
-        <strong class="chip-obrig">✱</strong>
-        Proposta do projeto
-        <span style="color:var(--texto-s)">· PDF/DOCX</span>
-      </div>
-      <div class="doc-chip">
-        <span class="chip-dot cond"></span>
-        Comprovante SISBIO
-        <span class="chip-cond-tag">⚠ coleta biológica</span>
-      </div>
-      <div class="doc-chip">
-        <span class="chip-dot cond"></span>
-        Registro CONEP
-        <span class="chip-cond-tag">⚠ pesquisa humanos</span>
-      </div>
+      <div class="doc-chip">Ofício</div>
+      <div class="doc-chip">Formulário assinado</div>
+      <div class="doc-chip">Projeto de pesquisa</div>
+      <div class="doc-chip">Licença SISBIO, se houver coleta</div>
+      <div class="doc-chip">Comitê de ética, se envolver pessoas ou animais</div>
     </div>
   </div>
 
@@ -1401,20 +1384,30 @@ body {
       </div>
 
       <div class="secao-divider">
-        <div class="divider-label">Autorizações especiais — marque se aplicável</div>
-        <label class="toggle-field">
+        <div class="divider-label">Marque o que a pesquisa envolve</div>
+        <label class="toggle-field" style="margin-top:8px">
           <input type="checkbox" id="p-coleta" onchange="atualizarCondicionais()">
-          <div>
-            <div class="toggle-label">🧬 Haverá coleta de material biológico</div>
-            <div class="toggle-sub">Requer comprovante de registro no SISBIO (IBAMA)</div>
-          </div>
+          <div><div class="toggle-label">Haverá coleta de material biológico</div><div class="toggle-sub">Pede a licença do SISBIO</div></div>
         </label>
         <label class="toggle-field" style="margin-top:8px">
           <input type="checkbox" id="p-humanos" onchange="atualizarCondicionais()">
-          <div>
-            <div class="toggle-label">👥 A pesquisa envolve seres humanos</div>
-            <div class="toggle-sub">Requer registro na CONEP</div>
-          </div>
+          <div><div class="toggle-label">A pesquisa envolve pessoas</div><div class="toggle-sub">Pede o parecer do comitê de ética (CEP ou CONEP)</div></div>
+        </label>
+        <label class="toggle-field" style="margin-top:8px">
+          <input type="checkbox" id="p-animais" onchange="atualizarCondicionais()">
+          <div><div class="toggle-label">Haverá captura ou manejo de animais</div><div class="toggle-sub">Pede o parecer do comitê de ética no uso de animais</div></div>
+        </label>
+        <label class="toggle-field" style="margin-top:8px">
+          <input type="checkbox" id="p-imagem" onchange="atualizarCondicionais()">
+          <div><div class="toggle-label">Haverá uso de imagem de pessoas</div><div class="toggle-sub">Pede a autorização de uso de imagem</div></div>
+        </label>
+        <label class="toggle-field" style="margin-top:8px">
+          <input type="checkbox" id="p-particular" onchange="atualizarCondicionais()">
+          <div><div class="toggle-label">Haverá trabalho em área particular ou de morador</div><div class="toggle-sub">Pede o consentimento do morador ou proprietário</div></div>
+        </label>
+        <label class="toggle-field" style="margin-top:8px">
+          <input type="checkbox" id="p-comercial" onchange="atualizarCondicionais()">
+          <div><div class="toggle-label">O resultado pode ter uso comercial</div><div class="toggle-sub">A SEMA orienta sobre a autorização própria</div></div>
         </label>
       </div>
 
@@ -1549,55 +1542,10 @@ body {
 
   <!-- ── Passo 4: Documentos ───────────────────────────────────── -->
   <div class="passo-card" id="passo4" style="display:none">
-    <div class="passo-title">📎 Documentos Obrigatórios</div>
+    <div class="passo-title">Documentos</div>
     <div class="field-group">
 
-      <div class="field">
-        <label>Formulário de pesquisa assinado <span class="req">✱ obrigatório</span></label>
-        <div class="hint" style="margin-bottom:8px">
-          <a href="https://sema.ac.gov.br" target="_blank" style="color:var(--verde-c);font-weight:600">Baixe o formulário aqui →</a>, assine e envie em PDF.
-        </div>
-        <div class="upload-zone upload-obrigatorio" id="uz-formulario" ondragover="dragOver(event,'formulario')" ondragleave="dragLeave('formulario')" ondrop="dropFile(event,'formulario')">
-          <input type="file" accept=".pdf,.PDF" onchange="selecionarArquivo(this,'formulario')">
-          <span class="upload-icon">📄</span>
-          <div class="upload-label">Clique ou arraste o formulário aqui</div>
-          <div class="upload-sub">Somente PDF · Máx. 10 MB</div>
-          <div class="upload-file-info" id="fi-formulario"></div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Proposta digital do projeto <span class="req">✱ obrigatório</span></label>
-        <div class="upload-zone upload-obrigatorio" id="uz-proposta" ondragover="dragOver(event,'proposta')" ondragleave="dragLeave('proposta')" ondrop="dropFile(event,'proposta')">
-          <input type="file" accept=".pdf,.PDF,.doc,.docx" onchange="selecionarArquivo(this,'proposta')">
-          <span class="upload-icon">📝</span>
-          <div class="upload-label">Clique ou arraste a proposta aqui</div>
-          <div class="upload-sub">PDF ou Word · Máx. 20 MB</div>
-          <div class="upload-file-info" id="fi-proposta"></div>
-        </div>
-      </div>
-
-      <div class="field" id="field-sisbio" style="display:none">
-        <label>Comprovante SISBIO <span class="req">✱ obrigatório (coleta biológica)</span></label>
-        <div class="upload-zone upload-obrigatorio" id="uz-sisbio" ondragover="dragOver(event,'sisbio')" ondragleave="dragLeave('sisbio')" ondrop="dropFile(event,'sisbio')">
-          <input type="file" accept=".pdf,.PDF,.jpg,.jpeg,.png" onchange="selecionarArquivo(this,'sisbio')">
-          <span class="upload-icon">🧬</span>
-          <div class="upload-label">Clique ou arraste o comprovante SISBIO</div>
-          <div class="upload-sub">PDF ou imagem · Máx. 10 MB</div>
-          <div class="upload-file-info" id="fi-sisbio"></div>
-        </div>
-      </div>
-
-      <div class="field" id="field-conep" style="display:none">
-        <label>Registro CONEP <span class="req">✱ obrigatório (pesquisa com humanos)</span></label>
-        <div class="upload-zone upload-obrigatorio" id="uz-conep" ondragover="dragOver(event,'conep')" ondragleave="dragLeave('conep')" ondrop="dropFile(event,'conep')">
-          <input type="file" accept=".pdf,.PDF,.jpg,.jpeg,.png" onchange="selecionarArquivo(this,'conep')">
-          <span class="upload-icon">👥</span>
-          <div class="upload-label">Clique ou arraste o registro CONEP</div>
-          <div class="upload-sub">PDF ou imagem · Máx. 10 MB</div>
-          <div class="upload-file-info" id="fi-conep"></div>
-        </div>
-      </div>
+      <div id="docs-pedidos"></div>
 
       <div class="alert-success">
         ✅ Após o envio você receberá um e-mail com o número do processo e poderá acompanhar o andamento pelo portal.
@@ -1643,6 +1591,7 @@ body {
 <div class="toast-pub" id="toast-pub"></div>
 
 <script src="../js/env-loader.js"></script>
+<script src="../js/pesquisa-regras.js"></script>
 <script>
 const { createClient } = supabase
 let db
@@ -1694,7 +1643,20 @@ function preencherDadosPesquisador(p) {
 }
 
 // ── Estado ────────────────────────────────────────────────────
-const _arquivos   = { formulario: null, proposta: null, sisbio: null, conep: null }
+const _arquivos   = {}
+// Documentos do art. 6º da IN SEMAPI nº 1/2021. `se` = opção marcada no passo 2 que pede o documento.
+const DOCS_PEDIDO = [
+  { tipo: 'oficio', nome: 'Ofício', dica: 'Pede a anuência e diz se precisa de apoio da SEMA.' },
+  { tipo: 'formulario', nome: 'Formulário de solicitação assinado', dica: 'Um por participante. Junte todos num só PDF.' },
+  { tipo: 'proposta', nome: 'Projeto de pesquisa' },
+  { tipo: 'sisbio', nome: 'Licença SISBIO', dica: 'Com o nome de quem vai coletar.', se: 'coleta' },
+  { tipo: 'conep', nome: 'Comitê de ética (pessoas)', dica: 'Parecer do CEP ou da CONEP.', se: 'humanos' },
+  { tipo: 'comite_etica', nome: 'Comitê de ética (animais)', se: 'animais' },
+  { tipo: 'uso_imagem', nome: 'Autorização de uso de imagem', se: 'imagem' },
+  { tipo: 'autorizacao_morador', nome: 'Consentimento do morador ou proprietário', se: 'particular' },
+]
+const marcado = id => document.getElementById('p-' + id).checked
+const docsPedidos = () => DOCS_PEDIDO.filter(d => !d.se || marcado(d.se))
 let   _equipe     = []
 let   _passoAtual = 1
 let   _ucs        = []
@@ -1749,6 +1711,7 @@ async function init() {
   gerarCaptcha()
 
   if (_pesquisadorConta) preencherDadosPesquisador(_pesquisadorConta)
+  atualizarCondicionais()
 
   const sel = document.getElementById('p-uc')
   try {
@@ -1860,6 +1823,8 @@ function validarPasso(n) {
     const resumo = document.getElementById('p-resumo').value.trim()
     const uc     = document.getElementById('p-uc').value
     if (!titulo || !resumo || !uc) { toastPub('Preencha título, resumo e UC', true); return false }
+    const ini = document.getElementById('p-inicio').value, fim = document.getElementById('p-fim').value
+    if (!ini || !fim || fim < ini) { toastPub('Informe o início e o fim previstos', true); return false }
     if (resumo.length < 100)       { toastPub('O resumo deve ter ao menos 100 caracteres', true); return false }
     return true
   }
@@ -1868,11 +1833,13 @@ function validarPasso(n) {
 
 // ── Condicionais SISBIO / CONEP ───────────────────────────────
 function atualizarCondicionais() {
-  const coleta  = document.getElementById('p-coleta').checked
-  const humanos = document.getElementById('p-humanos').checked
-  document.getElementById('sisbio-row').style.display   = coleta  ? '' : 'none'
-  document.getElementById('field-sisbio').style.display = coleta  ? '' : 'none'
-  document.getElementById('field-conep').style.display  = humanos ? '' : 'none'
+  document.getElementById('sisbio-row').style.display = marcado('coleta') ? '' : 'none'
+  document.getElementById('docs-pedidos').innerHTML = docsPedidos().map(({ tipo, nome, dica }) => `<div class="field" style="margin-bottom:16px">
+    <label>${nome} <span class="req">✱</span></label>${dica ? `<div class="hint" style="margin-bottom:8px">${dica}</div>` : ''}
+    <div class="upload-zone ${_arquivos[tipo] ? 'has-file' : 'upload-obrigatorio'}" id="uz-${tipo}" ondragover="dragOver(event,'${tipo}')" ondragleave="dragLeave('${tipo}')" ondrop="dropFile(event,'${tipo}')">
+      <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-label="${nome}" onchange="selecionarArquivo(this,'${tipo}')">
+      <div class="upload-label">Clique ou arraste o arquivo aqui</div><div class="upload-sub">PDF, Word ou imagem, até 20 MB</div>
+      <div class="upload-file-info" id="fi-${tipo}">${_arquivos[tipo] ? '✓ ' + esc(_arquivos[tipo].name) : ''}</div></div></div>`).join('')
 }
 
 // ── Equipe ────────────────────────────────────────────────────
@@ -1993,13 +1960,12 @@ function esc(s) {
 }
 
 // ── Upload ────────────────────────────────────────────────────
-const MAX_MB = { formulario: 10, proposta: 20, sisbio: 10, conep: 10 }
 
 function selecionarArquivo(input, tipo) {
   const file = input.files?.[0]
   if (!file) return
-  if (file.size > MAX_MB[tipo] * 1024 * 1024) {
-    toastPub(`Arquivo muito grande. Máx ${MAX_MB[tipo]}MB`, true)
+  if (file.size > PSQ_TAM_MAX) {
+    toastPub('O arquivo passa de 20 MB', true)
     input.value = ''; return
   }
   _arquivos[tipo] = file
@@ -2021,9 +1987,6 @@ function dropFile(e, tipo)   {
 // ── Envio ─────────────────────────────────────────────────────
 const _enviado = { pedido: null, equipe: false, docs: new Set() }
 async function enviarSubmissao() {
-  const coleta  = document.getElementById('p-coleta').checked
-  const humanos = document.getElementById('p-humanos').checked
-
   // Camada 1: Honeypot
   if (document.getElementById('hp-website').value) {
     await new Promise(r => setTimeout(r, 1200))
@@ -2047,30 +2010,20 @@ async function enviarSubmissao() {
     return
   }
 
-  if (!_arquivos.formulario) { toastPub('Anexe o formulário de pesquisa assinado', true); return }
-  if (!_arquivos.proposta)   { toastPub('Anexe a proposta do projeto', true); return }
-  if (coleta  && !_arquivos.sisbio) { toastPub('Anexe o comprovante SISBIO', true); return }
-  if (humanos && !_arquivos.conep)  { toastPub('Anexe o registro CONEP', true); return }
+  const falta = docsPedidos().find(d => !_arquivos[d.tipo])
+  if (falta) { toastPub('Falta anexar: ' + falta.nome, true); return }
 
   const btn = document.getElementById('btn-enviar')
   btn.disabled = true; btn.textContent = 'Enviando…'
 
   try {
     // Falhou no meio (internet caiu num arquivo)? Tentar de novo continua o MESMO pedido, sem abrir outro.
-    const { data: resultado, error } = _enviado.pedido ? { data: _enviado.pedido } : await db.rpc('submeter_pesquisa_autenticada', {
-      p_titulo:               document.getElementById('p-titulo').value.trim(),
-      p_resumo:               document.getElementById('p-resumo').value.trim(),
-      p_tipo:                 document.getElementById('p-tipo').value,
-      p_uc_id:                document.getElementById('p-uc').value || null,
-      p_data_inicio_prevista: document.getElementById('p-inicio').value || null,
-      p_data_fim_prevista:    document.getElementById('p-fim').value || null,
-      p_area_ha:              parseFloat(document.getElementById('p-area').value) || null,
-      p_sisbio_numero:        document.getElementById('p-sisbio')?.value.trim() || null,
-      p_sisgen_numero:        document.getElementById('p-sisgen')?.value.trim() || null,
-      p_coleta_biologica:     coleta,
-      p_pesquisa_humanos:     humanos,
-    })
-    if (error) throw new Error(error.message)
+    const { data: resultado, error } = _enviado.pedido ? { data: _enviado.pedido } : await db.rpc('pesq_submeter', { p: {
+      ...Object.fromEntries(['titulo', 'resumo', 'tipo', 'inicio', 'fim', 'sisbio', 'sisgen'].map(c => [c, document.getElementById('p-' + c).value.trim()])),
+      uc_id: document.getElementById('p-uc').value, area_ha: parseFloat(document.getElementById('p-area').value) || null,
+      coleta: marcado('coleta'), humanos: marcado('humanos'), animais: marcado('animais'), imagem: marcado('imagem'), area_particular: marcado('particular'), comercial: marcado('comercial'),
+    } })
+    if (error) throw new Error(psqMsg(error))
 
     _enviado.pedido = resultado
     const { id: pesquisaId, numero_processo, token_publico } = resultado
@@ -2086,27 +2039,9 @@ async function enviarSubmissao() {
     }
 
     btn.textContent = 'Enviando documentos…'
-    const uploads = [
-      { tipo: 'formulario', arquivo: _arquivos.formulario },
-      { tipo: 'proposta',   arquivo: _arquivos.proposta   },
-      coleta  ? { tipo: 'sisbio', arquivo: _arquivos.sisbio } : null,
-      humanos ? { tipo: 'conep',  arquivo: _arquivos.conep  } : null,
-    ].filter(Boolean)
-
-    for (const { tipo, arquivo } of uploads) {
+    for (const { tipo } of docsPedidos()) {
       if (_enviado.docs.has(tipo)) continue
-      const ext  = (arquivo.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'bin').toLowerCase()
-      const path = `${pesquisaId}/${tipo}_${Date.now()}.${ext}`
-      const { error: upErr } = await db.storage
-        .from('pesquisa-documentos')
-        .upload(path, arquivo, { contentType: arquivo.type })
-      if (upErr) throw new Error(`Erro ao enviar ${tipo}: ${upErr.message}`)
-      const { error: docErr } = await db.rpc('anexar_documento_publico', {
-        p_token: token_publico, p_tipo: tipo,
-        p_nome: arquivo.name, p_storage_path: path,
-        p_tamanho: arquivo.size, p_mime: arquivo.type,
-      })
-      if (docErr) throw new Error(`Erro ao registrar ${tipo}: ${docErr.message}`)
+      await psqEnviarDoc(db, pesquisaId, tipo, _arquivos[tipo])
       _enviado.docs.add(tipo)
     }
 

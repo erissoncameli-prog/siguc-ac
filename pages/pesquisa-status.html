@@ -22,7 +22,7 @@ body { font-family:'DM Sans',sans-serif; background:var(--t1); min-height:100vh;
 
 /* Busca */
 .busca-card { background:#fff; border-radius:14px; border:1px solid var(--borda); padding:28px 32px; margin-bottom:24px; }
-.busca-card h1 { font-family:'Fraunces',serif; font-size:22px; font-weight:800; color:var(--floresta); margin-bottom:8px; }
+.busca-card .busca-t { font-family:'Fraunces',serif; font-size:22px; font-weight:800; color:var(--floresta); margin-bottom:8px; }
 .busca-card p  { font-size:13px; color:#6B7280; margin-bottom:16px; }
 .busca-row { display:flex; gap:10px; }
 .busca-input { flex:1; padding:12px 16px; border:1px solid var(--borda); border-radius:var(--raio); font-size:14px; font-family:inherit; outline:none; }
@@ -49,52 +49,47 @@ body { font-family:'DM Sans',sans-serif; background:var(--t1); min-height:100vh;
 .info-val   { font-size:13px; color:#374151; font-weight:600; }
 
 /* AAP box */
-.aap-box { background:linear-gradient(135deg,#0A1A0F,#1F4E2C); border-radius:12px; padding:20px 24px; color:#fff; margin:16px 0; transition:opacity .15s; }
-.aap-box.abrivel { cursor:pointer; }
-.aap-box.abrivel:hover { opacity:.88; }
+.aap-box { background:#1F4E2C; border-radius:12px; padding:18px 20px; color:#fff; margin:16px 0 0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .aap-num  { font-size:18px; font-weight:800; color:var(--ouro-c); font-family:monospace; }
-.aap-sub  { font-size:11px; color:#9CA3AF; margin-top:4px; }
+.aap-sub  { font-size:13px; color:#D1FAE5; }
 .aap-val  { font-size:12px; color:#A7F3D0; margin-top:6px; font-weight:600; }
-.aap-dl   { display:inline-block; margin-top:10px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:6px; padding:5px 14px; font-size:12px; font-weight:700; color:#F0CB6A; }
+.aap-dl   { font-family:inherit; cursor:pointer; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:6px; padding:9px 14px; font-size:14px; font-weight:700; color:#F0CB6A; }
 
-/* Timeline */
-.timeline { display:flex; flex-direction:column; gap:0; }
-.tl-item  { display:flex; gap:12px; }
-.tl-left  { display:flex; flex-direction:column; align-items:center; }
-.tl-dot   { width:22px; height:22px; border-radius:50%; background:var(--verde-c); display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; font-weight:800; flex-shrink:0; }
-.tl-dot.pend { background:#E5E7EB; color:#9CA3AF; }
-.tl-line  { width:2px; flex:1; background:#E5E7EB; margin:4px 0; min-height:16px; }
-.tl-content { padding-bottom:16px; flex:1; }
-.tl-etapa   { font-size:13px; font-weight:700; color:#111827; }
-.tl-etapa.pend { color:#9CA3AF; font-weight:500; }
-.tl-quando  { font-size:11px; color:#9CA3AF; margin-top:2px; }
-.tl-obs     { font-size:12px; color:#6B7280; margin-top:3px; font-style:italic; background:#F9FAFB; border-radius:6px; padding:6px 10px; }
-
-/* Alerta complementação */
-.comp-box { background:#FFFBEB; border:1px solid #FDE68A; border-radius:var(--raio); padding:16px 18px; margin:16px 0; }
-.comp-title { font-size:13px; font-weight:800; color:#92400E; margin-bottom:6px; }
-.comp-msg   { font-size:13px; color:#78350F; line-height:1.6; }
-.comp-prazo { font-size:11px; font-weight:700; color:#B45309; margin-top:6px; }
-
-/* Upload complementar */
-.upload-comp { border:2px dashed #FDE68A; border-radius:var(--raio); padding:16px; text-align:center; cursor:pointer; background:#FFFBEB; position:relative; margin-top:10px; }
-.upload-comp input { position:absolute; inset:0; opacity:0; cursor:pointer; }
-.upload-comp:hover { border-color:#F59E0B; background:#FEF9C3; }
-.upload-comp.has-file { border-color:#22C55E; background:#F0FDF4; }
-
-/* Documentos */
-.doc-list { display:flex; flex-direction:column; gap:8px; }
-.doc-item { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#F9FAFB; border-radius:8px; border:1px solid #F3F4F6; transition:background .12s; }
-.doc-item.abrivel { cursor:pointer; }
-.doc-item.abrivel:hover { background:#EFF6FF; border-color:#BAE6FD; }
-.doc-tipo  { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; padding:2px 8px; border-radius:20px; background:#E5E7EB; color:#374151; flex-shrink:0; }
-.doc-nome  { font-size:12px; color:#374151; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.doc-data  { font-size:10px; color:#9CA3AF; flex-shrink:0; }
-.doc-seta  { font-size:13px; color:#93C5FD; flex-shrink:0; }
+/* Passos do processo */
+.ac-passos { display:flex; list-style:none; gap:4px; margin:0 0 18px; }
+.ac-passos li { flex:1; min-width:0; border-top:4px solid #E5E7EB; padding-top:6px; font-size:11px; color:#6B7280; overflow-wrap:anywhere; }
+.ac-passos li.feito { border-color:#52B788; }
+.ac-passos li.atual { border-color:#1F4E2C; color:#111827; font-weight:700; }
+.ac-h { font-size:16px; font-weight:800; color:var(--floresta); margin-bottom:10px; }
+.ac-txt { font-size:14px; line-height:1.55; color:#374151; margin-bottom:10px; }
+.ac-txt a { color:#166534; font-weight:700; }
+.ac-pre { white-space:pre-line; overflow-wrap:anywhere; }
+.ac-centro { text-align:center; padding:32px; }
+.ac-vez { border-color:#1F4E2C; }
+.ac-prazo { font-size:14px; font-weight:700; color:#374151; margin-bottom:8px; }
+.ac-prazo.breve { color:#92400E; } .ac-prazo.vencido, .ac-erro { color:#B91C1C; }
+.ac-erro { font-size:14px; font-weight:600; margin-bottom:12px; }
+.ac-campo { display:block; font-size:14px; font-weight:700; color:#111827; margin-bottom:16px; }
+.ac-campo small { display:block; font-weight:400; font-size:13px; color:#4B5563; margin-top:4px; }
+.ac-campo input, .ac-campo textarea, .ac-campo select { display:block; width:100%; margin-top:6px; padding:10px 12px; border:1px solid #9CA3AF; border-radius:8px; font:400 16px 'DM Sans',sans-serif; color:#111827; background:#fff; }
+.ac-extra { margin-top:18px; padding-top:18px; border-top:1px solid var(--borda); }
+.doc-list, .ac-tempo { list-style:none; }
+.doc-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--borda); font-size:14px; }
+.doc-item:first-child { border-top:0; }
+.doc-nome { flex:1; min-width:0; overflow-wrap:anywhere; }
+.doc-nome small { display:block; font-size:13px; color:#4B5563; }
+.doc-nome .ac-motivo { color:#B91C1C; }
+.ac-sit { font-size:13px; font-weight:600; color:#92400E; text-align:right; }
+.ac-sit.aceito { color:#166534; } .ac-sit.recusado { color:#B91C1C; }
+.ac-tempo li { padding:10px 0; border-top:1px solid var(--borda); font-size:14px; color:#374151; overflow-wrap:anywhere; }
+.ac-tempo li:first-child { border-top:0; }
+.ac-tempo small { display:block; color:#6B7280; } .ac-tempo span { display:block; margin-top:2px; }
+:is(a,button,input,select,textarea):focus-visible { outline:2px solid #1F4E2C; outline-offset:2px; }
+[hidden] { display:none !important; }
 
 /* Botões */
 .btn { padding:10px 22px; border-radius:var(--raio); font-size:13px; font-weight:700; cursor:pointer; border:none; font-family:inherit; }
-.btn-primary   { background:var(--verde-c); color:#fff; }
+.btn-primary   { background:#1F4E2C; color:#fff; }
 .btn-secondary { background:#fff; color:#374151; border:1px solid var(--borda); }
 .btn:hover { opacity:.9; }
 .btn:disabled { opacity:.5; cursor:not-allowed; }
@@ -104,8 +99,12 @@ body { font-family:'DM Sans',sans-serif; background:var(--t1); min-height:100vh;
 .toast-pub.show { opacity:1; transform:translateY(0); }
 .toast-pub.erro { background:#DC2626; }
 
-/* Inadimplente */
-.inad-box { background:#FEF2F2; border:1px solid #FECACA; border-radius:var(--raio); padding:14px 16px; color:#991B1B; font-size:13px; margin:12px 0; }
+@media(max-width:560px) {
+  .status-card, .busca-card { padding:20px 16px; }
+  .busca-row { flex-direction:column; }
+  .ac-passos { flex-wrap:wrap; } .ac-passos li { flex:0 0 calc(25% - 3px); }
+  .doc-item { flex-wrap:wrap; } .doc-nome { flex-basis:100%; } .ac-sit { flex:1; text-align:left; }
+}
 </style>
 </head>
 <body>
@@ -122,345 +121,18 @@ body { font-family:'DM Sans',sans-serif; background:var(--t1); min-height:100vh;
 
 <main class="pub-main">
 
-  <!-- Busca -->
-  <div class="busca-card">
-    <h1>Acompanhamento de Pesquisa</h1>
-    <p>Informe o token de acompanhamento recebido por e-mail após a submissão.</p>
-    <div class="busca-row">
-      <input class="busca-input" id="campo-token" placeholder="Cole aqui o token de acompanhamento…"
-        value="" onkeydown="if(event.key==='Enter')buscar()">
-      <button class="busca-btn" onclick="buscar()">Consultar →</button>
-    </div>
-    <div id="erro-busca" style="margin-top:10px;font-size:13px;color:#DC2626;display:none"></div>
-  </div>
-
-  <!-- Resultado (oculto até busca) -->
-  <div id="resultado" style="display:none"></div>
-
+  <form class="busca-card" id="form-busca">
+    <p class="busca-t">Acompanhar pesquisa</p>
+    <label for="campo-token" style="display:block;font-size:14px;color:#374151;margin-bottom:10px">Código que você recebeu por e-mail depois de enviar o pedido</label>
+    <div class="busca-row"><input class="busca-input" id="campo-token" autocomplete="off"><button class="busca-btn" type="submit">Consultar</button></div>
+    <p class="ac-erro" id="erro-busca" role="alert" style="margin:10px 0 0" hidden></p>
+  </form>
+  <div id="resultado" hidden></div>
 </main>
 
 <div class="toast-pub" id="toast-pub"></div>
 
-<script>
-const { createClient } = supabase
-let db
-
-const ETAPAS_LABEL = {
-  submetida:'Submetida', triagem:'Triagem', analise_tecnica:'Análise Técnica',
-  parecer_juridico:'Parecer Jurídico', aap_emissao:'Emissão de AAP',
-  aap_assinatura:'Assinatura da AAP', aap_publicada:'AAP Publicada',
-  em_campo:'Em Campo', relatorio_parcial:'Relatório Parcial',
-  relatorio_final:'Relatório Final', analise_relatorio:'Análise do Relatório',
-  encerrada:'Encerrada', arquivada:'Arquivada',
-}
-const ETAPAS_ORD = Object.keys(ETAPAS_LABEL)
-
-const DOC_LABEL = {
-  formulario:'Formulário', proposta:'Proposta', sisbio:'SISBIO',
-  conep:'CONEP', aap_pdf:'AAP (PDF)', relatorio_parcial:'Rel. Parcial',
-  relatorio_final:'Rel. Final', complementar:'Complementar', outro:'Outro',
-}
-
-let _pesquisa = null
-let _arquivoComp = null
-// Documentos só com a conta do pesquisador: o código de acompanhamento mostra o andamento, não abre arquivos.
-let _logado = false
-const AVISO_LOGIN = `<p style="font-size:13px;color:#374151;margin:12px 0 0">Para abrir ou enviar documentos,
-  <a href="login-pesquisador.html" style="color:#166534;font-weight:700">entre com a sua conta de pesquisador</a>.</p>`
-
-// ── Inicialização: carrega env e auto-busca por token na URL ─────
-loadEnv().then(({ supabaseUrl, supabaseKey }) => {
-  db = createClient(supabaseUrl, supabaseKey)
-  const token = new URLSearchParams(location.search).get('token')
-  if (token) {
-    document.getElementById('campo-token').value = token
-    buscar()
-  }
-})
-
-// ── Busca ─────────────────────────────────────────────────────
-async function buscar() {
-  const token = document.getElementById('campo-token').value.trim()
-  if (!token) { mostrarErro('Informe o token de acompanhamento.'); return }
-
-  mostrarErro('')
-  _logado = !!(await db.auth.getSession()).data?.session
-  document.getElementById('resultado').innerHTML =
-    '<div style="text-align:center;padding:40px;color:#9CA3AF">Consultando…</div>'
-  document.getElementById('resultado').style.display = ''
-
-  const { data, error } = await db.rpc('buscar_pesquisa_por_token', { p_token: token })
-
-  if (error || !data) {
-    mostrarErro('Token não encontrado. Verifique o código recebido por e-mail.')
-    document.getElementById('resultado').style.display = 'none'
-    return
-  }
-
-  _pesquisa = data
-  renderResultado()
-}
-
-function mostrarErro(msg) {
-  const el = document.getElementById('erro-busca')
-  el.textContent = msg
-  el.style.display = msg ? '' : 'none'
-}
-
-// ── Render resultado ──────────────────────────────────────────
-function renderResultado() {
-  const p = _pesquisa
-  const etapaIdx = ETAPAS_ORD.indexOf(p.etapa)
-  const isComp   = p.complementacao_solicitada
-  const isInad   = p.inadimplente
-
-  const tipoLabel = { fauna:'Fauna', flora:'Flora', genetica:'Genética', ecossistema:'Ecossistema', socioambiental:'Socioambiental', outro:'Outro' }
-
-  // Badge da etapa
-  const badgeClass = p.etapa === 'arquivada' ? 'danger' : isComp ? 'alerta' : ''
-  const etapaLabel = ETAPAS_LABEL[p.etapa] || p.etapa
-
-  // Documentos entregues
-  const docs = p.documentos || []
-  const docsHtml = docs.length ? `
-<div class="doc-list">
-  ${docs.map(d => {
-    const icone = d.mime_type?.includes('pdf') ? '📄' : d.mime_type?.includes('image') ? '🖼️' : '📎'
-    const tam   = d.tamanho_bytes ? ' · ' + fmtBytes(d.tamanho_bytes) : ''
-    const clk   = d.storage_path && _logado ? `data-doc="${esc(d.storage_path)}" role="button" tabindex="0"` : ''
-    return `
-  <div class="doc-item${clk ? ' abrivel' : ''}" ${clk}>
-    <span style="font-size:16px;flex-shrink:0">${icone}</span>
-    <span class="doc-tipo">${DOC_LABEL[d.tipo] || d.tipo}</span>
-    <span class="doc-nome" title="${esc(d.nome_original)}">${esc(d.nome_original)}</span>
-    <span class="doc-data">${fmtData(d.criado_em)}${tam}</span>
-    ${clk ? '<span class="doc-seta">↗</span>' : ''}
-  </div>`
-  }).join('')}
-</div>` : '<p style="font-size:12px;color:#9CA3AF">Nenhum documento registrado.</p>'
-
-  // Timeline
-  const hist = p.historico || []
-  const timelineHtml = ETAPAS_ORD.map((e, i) => {
-    const h      = hist.find(h => h.etapa_nova === e)
-    const feita  = i <= etapaIdx
-    const atual  = i === etapaIdx
-    const ultimo = i === ETAPAS_ORD.length - 1
-    const autor  = h?.usuario_nome || (h && !h.usuario_nome ? 'Pesquisador (portal)' : null)
-    return `
-<div class="tl-item">
-  <div class="tl-left">
-    <div class="tl-dot ${feita ? '' : 'pend'}">${feita ? (atual ? '●' : '✓') : String(i + 1)}</div>
-    ${!ultimo ? '<div class="tl-line"></div>' : ''}
-  </div>
-  <div class="tl-content">
-    <div class="tl-etapa ${feita ? '' : 'pend'}">${ETAPAS_LABEL[e]}</div>
-    ${h ? `<div class="tl-quando">${fmtData(h.criado_em)}${autor ? ` · <strong>${esc(autor)}</strong>` : ''}</div>` : ''}
-    ${h?.observacao ? `<div class="tl-obs">${esc(h.observacao)}</div>` : ''}
-  </div>
-</div>`
-  }).join('')
-
-  document.getElementById('resultado').innerHTML = `
-
-<!-- Card principal -->
-<div class="status-card">
-  <div class="status-header">
-    <div>
-      <div class="status-numero">${esc(p.numero_processo || '—')}</div>
-      <div class="status-titulo">${esc(p.titulo)}</div>
-    </div>
-    <span class="etapa-badge ${badgeClass}">${etapaLabel}</span>
-  </div>
-
-  ${isInad ? `<div class="inad-box">⚠️ <strong>Atenção:</strong> Há pendências registradas no seu processo que impedem o avanço. Entre em contato com a DEUC/DIMA para regularização.</div>` : ''}
-
-  <div class="info-grid">
-    <div class="info-item"><div class="info-key">Pesquisador</div><div class="info-val">${esc(p.pesquisador_nome || '—')}</div></div>
-    <div class="info-item"><div class="info-key">Tipo</div><div class="info-val">${tipoLabel[p.tipo] || p.tipo}</div></div>
-    <div class="info-item"><div class="info-key">UC de interesse</div><div class="info-val">${esc(p.uc_nome || '—')}</div></div>
-    <div class="info-item"><div class="info-key">Período previsto</div><div class="info-val">${p.data_inicio_prevista || '?'} → ${p.data_fim_prevista || '?'}</div></div>
-    <div class="info-item"><div class="info-key">Submetida em</div><div class="info-val">${fmtData(p.criado_em)}</div></div>
-    <div class="info-item"><div class="info-key">Processo</div><div class="info-val" style="font-family:monospace">${esc(p.numero_processo || '—')}</div></div>
-  </div>
-
-  ${p.aap_numero ? `
-  <div class="aap-box${p.aap_pdf_path && _logado ? ' abrivel' : ''}"
-    ${p.aap_pdf_path && _logado ? `data-doc="${esc(p.aap_pdf_path)}" role="button" tabindex="0"` : ''}>
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <div>
-        <div style="font-size:11px;color:#A7F3D0;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Autorização de Acesso e Pesquisa</div>
-        <div class="aap-num">📋 ${esc(p.aap_numero)}</div>
-        <div class="aap-sub">Autorizado por ${esc(p.aap_assinado_por || '—')}</div>
-        ${p.aap_validade ? `<div class="aap-val">✓ Válida até ${p.aap_validade}</div>` : ''}
-      </div>
-      ${p.aap_pdf_path && _logado ? `<span class="aap-dl">📥 Baixar PDF</span>` : ''}
-    </div>
-  </div>` : ''}
-</div>
-
-<!-- Complementação solicitada -->
-${isComp ? `
-<div class="status-card">
-  <div class="comp-box">
-    <div class="comp-title">📎 Documentação complementar solicitada</div>
-    <div class="comp-msg">${esc(p.complementacao_motivo || '')}</div>
-    ${p.complementacao_prazo ? `<div class="comp-prazo">⏰ Prazo: ${p.complementacao_prazo}</div>` : ''}
-  </div>
-  ${!_logado ? AVISO_LOGIN : `<div style="margin-top:4px">
-    <label style="font-size:12px;font-weight:700;color:#374151;display:block;margin-bottom:6px">Enviar documento solicitado:</label>
-    <div class="upload-comp" id="uz-comp" ondragover="event.preventDefault();this.classList.add('has-file')" ondrop="dropComp(event)">
-      <input type="file" accept=".pdf,.PDF,.doc,.docx,.jpg,.jpeg,.png" onchange="selecionarComp(this)">
-      📎 Clique ou arraste o documento aqui
-      <div id="fi-comp" style="font-size:12px;color:#15803D;font-weight:600;margin-top:6px;display:none"></div>
-    </div>
-    <button class="btn btn-primary" id="btn-comp" onclick="enviarComplementacao()" style="margin-top:12px">Enviar documento →</button>
-  </div>`}
-</div>` : ''}
-
-<!-- Documentos -->
-<div class="status-card">
-  <div style="font-size:14px;font-weight:800;color:#374151;margin-bottom:14px">📁 Documentos entregues</div>
-  ${docsHtml}
-
-  ${!_logado && !isComp ? AVISO_LOGIN : ''}
-  ${_logado && !isComp && !['encerrada','arquivada'].includes(p.etapa) ? `
-  <div style="margin-top:16px;padding-top:16px;border-top:1px solid #F3F4F6">
-    <div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px">Enviar documento adicional:</div>
-    <div class="upload-comp" id="uz-extra" ondragover="event.preventDefault()" ondrop="dropExtra(event)">
-      <input type="file" onchange="selecionarExtra(this)">
-      📎 Documento adicional (relatórios, adendos…)
-      <div id="fi-extra" style="display:none;font-size:12px;color:#15803D;font-weight:600;margin-top:6px"></div>
-    </div>
-    <button class="btn btn-secondary" onclick="enviarExtra()" style="margin-top:10px">Enviar</button>
-  </div>` : ''}
-</div>
-
-<!-- Timeline -->
-<div class="status-card">
-  <div style="font-size:14px;font-weight:800;color:#374151;margin-bottom:16px">📋 Histórico do processo</div>
-  <div class="timeline">${timelineHtml}</div>
-</div>
-
-<!-- Contato -->
-<div style="text-align:center;padding:20px;font-size:12px;color:#9CA3AF;line-height:1.8">
-  Dúvidas? Entre em contato com a DEUC/DIMA<br>
-  <a href="mailto:sema.gabin@gmail.com" style="color:var(--verde-c);font-weight:700">sema.gabin@gmail.com</a>
-  · Seg–Sex 7h–14h
-</div>`
-}
-
-// ── Upload complementação ─────────────────────────────────────
-let _arquivoExtra = null
-
-function selecionarComp(input) {
-  _arquivoComp = input.files?.[0]
-  if (_arquivoComp) {
-    const uz = document.getElementById('uz-comp')
-    uz.classList.add('has-file')
-    document.getElementById('fi-comp').textContent = `✓ ${_arquivoComp.name}`
-    document.getElementById('fi-comp').style.display = ''
-  }
-}
-
-function dropComp(e) {
-  e.preventDefault()
-  const file = e.dataTransfer.files?.[0]
-  if (!file) return
-  _arquivoComp = file
-  document.getElementById('uz-comp').classList.add('has-file')
-  document.getElementById('fi-comp').textContent = `✓ ${file.name}`
-  document.getElementById('fi-comp').style.display = ''
-}
-
-function selecionarExtra(input) {
-  _arquivoExtra = input.files?.[0]
-  if (_arquivoExtra) {
-    document.getElementById('fi-extra').textContent = `✓ ${_arquivoExtra.name}`
-    document.getElementById('fi-extra').style.display = ''
-  }
-}
-
-function dropExtra(e) {
-  e.preventDefault()
-  const file = e.dataTransfer.files?.[0]
-  if (!file) return
-  _arquivoExtra = file
-  document.getElementById('fi-extra').textContent = `✓ ${file.name}`
-  document.getElementById('fi-extra').style.display = ''
-}
-
-async function enviarComplementacao() {
-  if (!_arquivoComp) { toastPub('Selecione o arquivo antes de enviar', true); return }
-  await uploadDoc(_arquivoComp, 'complementar')
-}
-
-async function enviarExtra() {
-  if (!_arquivoExtra) { toastPub('Selecione o arquivo antes de enviar', true); return }
-  await uploadDoc(_arquivoExtra, 'outro')
-}
-
-async function uploadDoc(arquivo, tipo) {
-  const ext  = (arquivo.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'bin').toLowerCase()
-  const path = `${_pesquisa.id}/${tipo}_${Date.now()}.${ext}`
-
-  const { error: upErr } = await db.storage
-    .from('pesquisa-documentos')
-    .upload(path, arquivo, { contentType: arquivo.type })
-
-  if (upErr) { toastPub('Erro ao enviar arquivo: ' + upErr.message, true); return }
-
-  // Registro via RPC SECURITY DEFINER (valida o token e limpa a
-  // pendência de complementação). O INSERT direto do anon não é
-  // mais permitido pelo RLS.
-  const token = document.getElementById('campo-token').value.trim()
-  const { error: rpcErr } = await db.rpc('anexar_documento_publico', {
-    p_token:        token,
-    p_tipo:         tipo,
-    p_nome:         arquivo.name,
-    p_storage_path: path,
-    p_tamanho:      arquivo.size,
-    p_mime:         arquivo.type,
-  })
-  if (rpcErr) { toastPub('Erro ao registrar documento: ' + rpcErr.message, true); return }
-
-  toastPub('Documento enviado com sucesso!')
-  await buscar()
-}
-
-// ── Helpers ───────────────────────────────────────────────────
-function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
-function fmtData(d) {
-  if (!d) return '—'
-  return new Date(d).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
-}
-function fmtBytes(b) {
-  if (!b) return ''
-  if (b < 1024) return b + ' B'
-  if (b < 1048576) return Math.round(b/1024) + ' KB'
-  return (b/1048576).toFixed(1) + ' MB'
-}
-
-for (const ev of ['click', 'keydown']) document.addEventListener(ev, e => {
-  const el = e.target.closest?.('[data-doc]')
-  if (!el || (ev === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return
-  e.preventDefault()
-  abrirDoc(el.dataset.doc)
-})
-
-async function abrirDoc(path) {
-  const { data, error } = await db.storage.from('pesquisa-documentos').createSignedUrl(path, 300)
-  if (error || !data?.signedUrl) { toastPub('Não foi possível abrir o documento', true); return }
-  window.open(data.signedUrl, '_blank')
-}
-
-function toastPub(msg, erro = false) {
-  const el = document.getElementById('toast-pub')
-  el.textContent = msg
-  el.className   = 'toast-pub show' + (erro ? ' erro' : '')
-  clearTimeout(el._t)
-  el._t = setTimeout(() => el.classList.remove('show'), 3500)
-}
-</script>
+<script src="../js/pesquisa-regras.js"></script>
+<script src="../js/pesquisa-acompanhar.js"></script>
 </body>
 </html>

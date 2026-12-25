@@ -25,11 +25,11 @@ const TABELAS = {
   municipios_acre: [{ cd_ibge: '1200401', nome: 'Rio Branco' }],
   documentos: [{ id: 'd1', titulo: 'Plano', tipo: 'plano_manejo', uc_id: 'uc1', arquivo_url: 'https://exemplo.invalid/a.pdf', criado_em: '2026-01-01', uc: UC }],
   frota_fontes_recurso: [{ id: 'f1', tipo: 'orcamentaria', codigo: 'FR-1', descricao: 'Fonte de teste', ativo: true }],
-  pesquisas: [{ id: 'p1', titulo: 'Aves', tipo: 'fauna', etapa: 'triagem', uc: UC, uc_id: 'uc1', atualizado_em: '2026-10-01', criado_em: '2026-09-01' }],
 }
 // Projetos: números inventados (repositório público)
 const RPCS = {
-  painel_ucs_dados: PAINEL, minha_posicao: [{ nivel: 'chefe_deuc' }],
+  painel_ucs_dados: PAINEL,
+  pesq_painel: [{ id: 'p1', numero: 'PESQ/1', titulo: 'Aves', tipo: 'fauna', etapa: 'submetida', uc: UC.nome, uc_id: 'uc1', pesquisador: 'Pessoa', vez: [{ nome: 'Pessoa', tarefa: 'Conferir os documentos', eu: true }] }], minha_posicao: [{ nivel: 'chefe_deuc' }],
   fa_dados: { pode_editar: true, produtos: [{ codigo: 'P1', ordem: 1, nome: 'Produto de teste', area: 'Área A', valor: 10000, fisico_pct: 25 }],
     itens: [{ codigo: '1.1', produto: 'P1', ordem: 1, rubrica: 'Serviços', descricao: 'Serviço de teste', quantidade: 1, unidade: 'un', valor: 10000, situacao: 'nao_iniciado', pago_anterior: 0 }],
     processos: [], empenhos: [], pagamentos: [], importacoes: [], prazos: [], textos: [], evidencias: [] },
@@ -38,7 +38,7 @@ const RPCS = {
 }
 const TELAS = {
   'dashboard-executivo': '.nivel-tabs', 'unidades': '#tab-lista tbody tr', 'painel-ucs': '#pucs-ranking',
-  'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-corpo tr', 'mapa': '.wg-trilho',
+  'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-corpo .imd-card', 'mapa': '.wg-trilho',
   'frota-tarefas': '#lista-pendentes > *', 'frota-solicitar': '#f-destino', 'frota-viagens': '#card-timeline .frota-tl-chip', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#card-comunicados', 'frota-abastecimentos': '#tbody', 'frota-contratos': '#tbody-fontes',
   'frota-veiculos': '#aba-veiculos', 'frota-inspecoes': '#tbody-itens', 'frota-desempenho': '#tbody-pendentes',
@@ -180,7 +180,7 @@ test('"Fazer comigo": cadastrar UC, cadastrar pesquisa e criar projeto avançam 
   await abrirAjuda(p2); await guia(p2, 'pesquisa-nova', true).click()
   await p2.locator('[onclick="abrirModalNova()"]').click()
   await expect(titulo(p2)).toHaveText('Título')
-  await p2.locator('#modal-nova .ps-x').click()                // desistiu: o guia sai junto
+  await p2.locator('#modal-nova .modal-close').click()                // desistiu: o guia sai junto
   await expect(p2.locator('#guia-raiz')).toBeHidden()
 
   const p3 = await context.newPage()

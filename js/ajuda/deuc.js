@@ -10,7 +10,7 @@
   const RANKING  = { abrir: '.pucs-voltar', janela: '#pucs-ranking' }
   const CAR_ABA  = { abrir: '#aba-btn-car', janela: '#aba-car' }
   const MODELOS  = { abrir: '#aba-btn-sol', janela: '#aba-sol' }
-  const PESQ_NOVA = { abrir: '[onclick="abrirModalNova()"]', janela: '#n-titulo', fechar: '#modal-nova .ps-x' }
+  const PESQ_NOVA = { abrir: '[onclick="abrirModalNova()"]', janela: '#n-titulo', fechar: '#modal-nova .modal-close' }
 
   SigucAjuda.registrar({ telas: {
     'painel-gestor': {
@@ -164,30 +164,35 @@
 
     'pesquisas': {
       titulo: 'Pesquisas', escopo: 'monitoramento-mesa',
-      resumo: 'Acompanha os pedidos de pesquisa nas UCs, da entrada até o encerramento.',
+      resumo: 'Do pedido de pesquisa ao relatório final, com os pareceres e a decisão.',
       partes: [
-        { titulo: 'Números do alto', alvo: '#kpi-bar', texto: 'Total de pesquisas, quantas estão em andamento, quantas têm autorização e quantos pesquisadores estão inadimplentes.' },
-        { titulo: 'As 13 etapas', alvo: '#pipeline', texto: 'Clique numa etapa para ver só as pesquisas que estão nela. **Atrasadas** mostra as paradas há mais de 30 dias, com prazo vencido ou inadimplentes.' },
-        { titulo: 'A lista', alvo: '#ps-corpo', texto: 'Clique numa linha para abrir a pesquisa. A coluna **Parada há** conta os dias sem movimento.' },
-        { titulo: 'Quem faz o quê', texto: 'Cada etapa tem um responsável: a UC faz a triagem, o analista dá o parecer técnico, a diretoria e o secretário decidem. Você só vê os botões que são seus.' },
+        { titulo: 'O que pede ação hoje', alvo: '#ps-hoje', texto: 'Mostra quantos pedidos esperam por **você**, quais passaram do prazo e quais estão com o pesquisador. Clique no número para ver só esses.' },
+        { titulo: 'O quadro', alvo: '#ps-corpo', texto: 'Cada coluna é uma fase: **Conferência**, **Pareceres**, **Decisão**, **Termo e autorização** e **Campo e relatórios**. No cartão está escrito de quem é a vez.' },
+        { titulo: 'Filtros', alvo: '.imd-filtros', texto: 'Escolha a UC, busque por nome ou número, ou abra as encerradas e arquivadas.' },
+        { titulo: 'Quem faz o quê', texto: 'A chefia do DEUC ou quem ela definir confere os documentos. A UC e a biodiversidade dão um parecer cada uma. A **Diretoria Técnica** decide. Você só vê os botões que são seus.' },
       ],
-      palavras: ['aap', 'sisbio', 'inadimplente', 'uc'],
+      palavras: ['aap', 'sisbio', 'parecer', 'termo de compromisso', 'dossiê', 'sei', 'uc'],
       guias: [
-        { slug: 'pesquisa-tratar', titulo: 'Dar andamento a uma pesquisa', icone: 'clock', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Comece pelas atrasadas', alvo: '[onclick="filtrarEtapa(\'__atrasadas__\')"]', texto: 'São as que estão esperando há mais tempo.' },
-          { titulo: 'Abra a pesquisa', alvo: '#ps-corpo', texto: 'Clique na linha. A ficha mostra os dados, os documentos, a equipe e o histórico.' },
-          { titulo: 'Confira as autorizações', texto: 'Veja os números do SISBIO e do SISGEN e os documentos anexados antes de decidir.' },
-          { titulo: 'Faça o despacho', texto: 'No fim da ficha ficam os botões da sua etapa. Se não houver botão, a pesquisa está com outra pessoa.' },
-          { titulo: 'Confirme com a senha', texto: 'Todo despacho pede uma justificativa e a sua senha. Ele fica no histórico com o seu nome e **não pode ser desfeito**.' },
+        { slug: 'pesquisa-tratar', titulo: 'Dar andamento a uma pesquisa', icone: 'clock', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Comece pela sua vez', alvo: '#ps-hoje', texto: 'Clique no número dos pedidos que esperam por você.' },
+          { titulo: 'Abra o pedido', alvo: '#ps-corpo', texto: 'Clique no cartão. No alto da ficha está o próximo passo e o botão para fazer.' },
+          { titulo: 'Confira os documentos', texto: 'Clique em **Conferir**, abra o arquivo e escolha aceitar ou recusar. Para recusar, diga o motivo: é ele que o pesquisador lê.' },
+          { titulo: 'Falta alguma coisa?', texto: 'Use **Pedir correção ao pesquisador**. O prazo da SEMA para até ele responder.' },
+          { titulo: 'Pareceres e decisão', texto: 'Quem dá parecer ou decide assina com a própria senha. Um parecerista só lê o outro depois que os dois assinam.' },
         ] },
-        { slug: 'pesquisa-nova', titulo: 'Cadastrar uma pesquisa', icone: 'plus', versao: 1, requer: '[onclick="abrirModalNova()"]', passos: [
+        { slug: 'pesquisa-dossie', titulo: 'Levar o processo para o SEI', icone: 'file', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Abra a pesquisa', alvo: '#ps-corpo', texto: 'Clique no cartão. Se já terminou, abra antes **Encerradas e arquivadas**.' },
+          { titulo: 'Baixe o dossiê', texto: 'Em **Outras ações**, clique em **Dossiê para o SEI**. Vem um arquivo .zip com todos os documentos, os pareceres, a decisão e o índice.' },
+          { titulo: 'Anote o número do SEI', texto: 'Depois de criar o processo lá, volte à ficha e informe o número em **Registro no SEI**.' },
+        ] },
+        { slug: 'pesquisa-nova', titulo: 'Cadastrar uma pesquisa', icone: 'plus', versao: 2, requer: '[onclick="abrirModalNova()"]', passos: [
           { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalNova()"]', acao: 'clique', texto: 'Use quando o pedido chegou por fora, em papel ou e-mail.', faca: 'clique em **Nova pesquisa**.' },
           { titulo: 'Título', alvo: '#n-titulo', dentro: PESQ_NOVA, acao: 'escrever', texto: 'Escreva como está no projeto.', faca: 'escreva o título.' },
           { titulo: 'Resumo', alvo: '#n-resumo', dentro: PESQ_NOVA, texto: 'Conte em poucas linhas o que será estudado.' },
           { titulo: 'Tipo e UC', alvo: '#n-uc', dentro: PESQ_NOVA, texto: 'Escolha a UC onde a pesquisa vai acontecer. Ao lado, o tipo.' },
           { titulo: 'Pesquisador', alvo: '#n-pnome', dentro: PESQ_NOVA, texto: 'O nome é obrigatório. O e-mail ajuda a equipe a falar com a pessoa.' },
-          { titulo: 'SISBIO e SISGEN', alvo: '#n-sisbio', dentro: PESQ_NOVA, texto: 'Se já houver, informe os números. Dá para conferir depois, na ficha.' },
-          { titulo: 'Agora é com você', alvo: '[onclick="comBotao(this, salvarNova)"]', dentro: PESQ_NOVA, texto: 'Confira e clique em **Cadastrar Pesquisa**. Ela entra na etapa **1. Submetida**.', nota: 'O guia não salva por você.' },
+          { titulo: 'O que a pesquisa envolve', alvo: '#n-coleta', dentro: PESQ_NOVA, texto: 'Marque o que houver. Cada opção pede um documento a mais.' },
+          { titulo: 'Agora é com você', alvo: '[onclick="comBotao(this, salvarNova)"]', dentro: PESQ_NOVA, texto: 'Confira e clique em **Cadastrar pesquisa**. Depois, anexe os documentos na ficha.', nota: 'O guia não salva por você.' },
         ] },
       ],
     },

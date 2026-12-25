@@ -1,181 +1,56 @@
-/* Gestão de Pesquisa — as classes que a tela já tinha (ps-, pipe-, det-, etapa-, radio-…), agora só com tokens:
-   segue o tema da mesa. Sem faixa lateral nem caixa tingida: aviso = texto colorido em cartão neutro; só os
-   selos pequenos (etapa, SISBIO/SISGEN, posição) continuam tingidos. */
+/* Pesquisas, mesa da SEMA. O quadro e a gaveta são os de css/imac-demandas.css; aqui só o que é próprio (ps-). Só tokens. */
+.ps-quadro { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ps-ficha { width: min(600px, 100vw); }
+.ps-ficha .imd-ficha-sit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ps-vez { font-size: 12.5px; color: var(--txt-2); border-top: 1px solid var(--lin); padding-top: 6px; }
+.ps-vez.eu { color: var(--txt); }
+.ps-mal { color: var(--erro); font-weight: 600; }
+.ps-ok { color: var(--ok); }
+.ps-link { background: none; border: 0; padding: 4px 0; font: 600 13.5px var(--font-sans); color: var(--pri-600); text-align: left; cursor: pointer; }
 
-/* ── layout ── */
-.ps-wrapper { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.ps-topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-.ps-busca { padding: 8px 14px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); font: 13px var(--font-sans); width: 220px; background: var(--sup); color: var(--txt); }
-.ps-nova { margin-left: auto; }
+.ps-docs, .ps-equipe, .ps-crit, .ps-tempo { list-style: none; margin: 0; padding: 0; }
+.ps-doc { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--lin); font-size: 13px; color: var(--txt); }
+.ps-doc:first-child { border-top: 0; }
+.ps-doc.velho .ps-doc-n { color: var(--txt-2); }
+.ps-doc-n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ps-doc small, .ps-rel small, .ps-parecer small, .ps-equipe small, .ps-tempo small { display: block; font-size: 12px; color: var(--txt-2); }
+.ps-doc small.ps-motivo { color: var(--txt); }
+.ps-sit { font-size: 12px; font-weight: 600; color: var(--txt-2); text-align: right; flex-shrink: 0; max-width: 110px; }
+.ps-sit.aceito, .ps-sit.aprovado { color: var(--ok); }
+.ps-sit.falta, .ps-sit.enviado, .ps-sit.entregue { color: var(--alerta); }
+.ps-sit.recusado, .ps-sit.exigencia { color: var(--erro); }
+.ps-velhos { margin-top: 8px; font-size: 13px; }
+.ps-velhos summary, .ps-parecer summary { cursor: pointer; color: var(--txt); padding: 3px 0; }
 
-/* ── números do topo ── */
-.kpi-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.kpi-chip { background: var(--sup); border: 1px solid var(--lin); border-radius: var(--r-card); padding: 12px 16px; }
-.kpi-val { font-size: 22px; font-weight: 700; color: var(--txt); line-height: 1; font-variant-numeric: tabular-nums; }
-.kpi-val.atencao { color: var(--erro); }
-.kpi-lbl { font-size: 12px; color: var(--txt-2); margin-top: 6px; }
+.ps-parecer { padding: 10px 0; border-top: 1px solid var(--lin); font-size: 13px; color: var(--txt); }
+.ps-parecer:first-child { border-top: 0; padding-top: 0; }
+.ps-parecer p { margin: 6px 0; }
+.ps-conc { font-weight: 600; }
+.ps-conc.favoravel, .n-adequado { color: var(--ok); }
+.ps-conc.favoravel_condicoes, .n-ressalva { color: var(--alerta); }
+.ps-conc.contrario, .n-inadequado { color: var(--erro); }
+.ps-crit li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 12.5px; }
+.ps-rel { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 13px; color: var(--txt); }
+.ps-rel > div { flex: 1; }
+.ps-equipe li { padding: 5px 0; font-size: 13px; color: var(--txt); }
+.ps-tempo li { padding: 8px 0 8px 14px; border-left: 1px solid var(--lin-forte); font-size: 13px; color: var(--txt); display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 
-/* ── faixa de etapas ── */
-.pipeline { display: flex; gap: 0; margin: 4px 0; overflow-x: auto; padding-bottom: 4px; flex: 1 1 320px; min-width: 0; }
-.pipe-step {
-  /* flex-grow só: com shrink a etapa encolhia abaixo do texto (nowrap) e os nomes se
-     sobrepunham — a faixa .pipeline já rola de lado (overflow-x:auto). */
-  flex: 1 0 auto; min-width: 80px; text-align: center; padding: 7px 10px;
-  font: 600 11.5px var(--font-sans); color: var(--txt-2); background: none; border: 0; border-bottom: 3px solid var(--lin);
-  cursor: pointer; transition: color var(--dur-1), border-color var(--dur-1); white-space: nowrap;
+.modal.ps-largo { max-width: 720px; width: 100%; }
+.ps-form p { margin: 0 0 12px; font-size: 13.5px; color: var(--txt); }
+.ps-form .ps-erro { color: var(--erro); font-weight: 600; margin: 8px 0 0; }
+.ps-dica { display: block; font-size: 12px; color: var(--txt-2); margin-top: 4px; }
+.ps-escolha { border: 1px solid var(--lin); border-radius: var(--raio); padding: 8px 12px 12px; margin: 0 0 14px; display: flex; gap: 18px; flex-wrap: wrap; }
+.ps-escolha legend { font-size: 12.5px; color: var(--txt-2); padding: 0 4px; }
+.ps-escolha label { display: inline-flex; align-items: center; gap: 7px; min-height: 26px; font-size: 13.5px; color: var(--txt); cursor: pointer; }
+.ps-escolha.ps-col { flex-direction: column; gap: 6px; }
+.ps-escolha:disabled label { opacity: .55; cursor: not-allowed; }
+.ps-crit-form { display: grid; grid-template-columns: 1fr 180px; gap: 8px 14px; align-items: center; margin-bottom: 14px; font-size: 13.5px; color: var(--txt); }
+.ps-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+
+@media (max-width: 1180px) { .ps-quadro { grid-template-columns: repeat(5, 240px); overflow-x: auto; padding-bottom: 8px; } }
+@media (max-width: 640px) {
+  .ps-quadro { grid-template-columns: minmax(0, 1fr); overflow-x: visible; }
+  .ps-quadro .imd-col-lista { max-height: none; }
+  .ps-2, .ps-crit-form { grid-template-columns: 1fr; }
+  .ps-crit-form { gap: 4px; }
 }
-.pipe-step:hover { color: var(--txt); }
-.pipe-step.ativo { color: var(--pri-600); border-bottom-color: var(--pri-600); }
-.pipe-step.atrasadas { color: var(--erro); font-weight: 700; }
-.pipe-step.atrasadas.ativo { border-bottom-color: var(--erro); }
-.pipe-step.tem-itens::after { content: attr(data-count); display: inline-block; margin-left: 5px; background: var(--bg-2); color: var(--txt-2); border-radius: 20px; padding: 0 6px; font-size: 10.5px; }
-.pipe-step.ativo.tem-itens::after { background: var(--pri-100); color: var(--pri-600); }
-
-/* ── tabela de pesquisas ── */
-.ps-table { width: 100%; border-collapse: collapse; background: var(--sup); font-size: 13px; color: var(--txt); }
-.ps-table th { background: var(--sup-2); padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 600; color: var(--txt-2); border-bottom: 1px solid var(--lin); white-space: nowrap; }
-.ps-table td { padding: 12px 14px; border-bottom: 1px solid var(--lin); vertical-align: middle; }
-.ps-table tr:last-child td { border-bottom: none; }
-.ps-table tbody tr { cursor: pointer; }
-.ps-table tbody tr:hover td { background: var(--sup-2); }
-.ps-table .sub { font-size: 11.5px; color: var(--txt-3); margin-top: 2px; }
-.ps-table td.sub { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ps-dias { font-weight: 700; font-variant-numeric: tabular-nums; }
-.ps-dias.ok { color: var(--ok); } .ps-dias.atencao { color: var(--alerta); } .ps-dias.atraso { color: var(--erro); }
-
-/* selos de etapa: famílias de cor do tema (o nome da etapa vai sempre escrito) */
-.badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 700; }
-:is(.badge-submetida, .badge-em_campo) { background: var(--info-bg); color: var(--info-txt); }
-:is(.badge-triagem, .badge-parecer_juridico, .badge-relatorio_parcial, .badge-relatorio_final) { background: var(--alerta-bg); color: var(--alerta-txt); }
-:is(.badge-analise_tecnica, .badge-analise_relatorio) { background: var(--roxo-bg); color: var(--roxo-txt); }
-:is(.badge-aap_emissao, .badge-aap_assinatura, .badge-aap_publicada) { background: var(--teal-bg); color: var(--teal-txt); }
-.badge-encerrada { background: var(--ok-bg); color: var(--ok-txt); }
-.badge-arquivada { background: var(--lin); color: var(--txt-2); }
-.badge-inadimplente { background: var(--erro-bg); color: var(--erro-txt); }
-.badge-tipo { background: var(--info-bg); color: var(--info-txt); }
-.badge.ml { margin-left: 4px; }
-
-/* SISBIO / SISGEN */
-.api-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 20px; font-size: 10.5px; font-weight: 700; }
-.api-chip + .api-chip { margin-left: 3px; }
-.api-ok { background: var(--ok-bg); color: var(--ok-txt); }
-.api-pend { background: var(--alerta-bg); color: var(--alerta-txt); }
-.api-err { background: var(--erro-bg); color: var(--erro-txt); }
-
-/* ── janelas (criadas pelo JS; .modal-bg leva .mesa-ov para o véu, os tokens e a pilha) ── */
-.modal-bg { position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal-box { background: var(--sup); color: var(--txt); border-radius: var(--r-xl); box-shadow: var(--sh-2); width: 680px; max-width: 100%; max-height: 90vh; overflow-y: auto; }
-body.mesa .modal-box .modal-header { padding: 20px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; }
-body.mesa .modal-box .modal-header h3 { font-size: 16px; font-weight: 700; color: var(--txt); margin: 0; }
-body.mesa .modal-box .modal-body { padding: 16px 24px; display: flex; flex-direction: column; gap: 14px; }
-body.mesa .modal-box .modal-footer { padding: 0 24px 20px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; background: none; border: 0; }
-.ps-x { background: none; border: 0; cursor: pointer; color: var(--txt-3); font-size: 18px; line-height: 1; padding: 4px; border-radius: 8px; display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; flex-shrink: 0; }
-.ps-x:hover { color: var(--txt); background: var(--sup-2); }
-
-.field-label { font-size: 12px; font-weight: 600; color: var(--txt-forte-2); display: block; margin-bottom: 4px; }
-.field-label .obrig { color: var(--erro); }
-.field-input { width: 100%; padding: 8px 12px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); font: 13px var(--font-sans); box-sizing: border-box; background: var(--sup); color: var(--txt); }
-.field-input:focus { border-color: var(--pri-600); }
-.field-dica { font-size: 11.5px; color: var(--txt-3); margin-top: 3px; }
-.field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.field-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-@media (max-width: 600px) { .field-grid-2, .field-grid-3 { grid-template-columns: 1fr; } }
-
-.sec-title { font-size: 12px; font-weight: 700; color: var(--txt-2); border-bottom: 1px solid var(--lin); padding-bottom: 6px; margin-bottom: 2px; }
-
-/* ações */
-.btn-acao { padding: 8px 16px; border-radius: var(--r-ctl); border: 1px solid var(--lin-forte); font: 600 12.5px var(--font-sans); cursor: pointer; background: var(--sup); color: var(--txt-forte-2);
-  display: inline-flex; align-items: center; gap: 6px; }
-.btn-acao:hover { background: var(--sup-2); }
-.btn-acao.primary { background: var(--pri-700); color: var(--no-pri); border-color: var(--pri-700); }
-.btn-acao.primary:hover { filter: brightness(1.1); background: var(--pri-700); }
-.btn-acao.danger { color: var(--erro); border-color: var(--erro-borda); }
-.btn-acao.info { color: var(--info); border-color: var(--info-borda); }
-.btn-acao.mini { font-size: 11.5px; padding: 4px 8px; }
-
-/* detalhe */
-.ps-detalhe { background: var(--sup); border: 1px solid var(--lin); border-radius: var(--r-card); padding: 20px; color: var(--txt); min-width: 0; }
-.det-sec { margin-bottom: 14px; }
-.det-sec-title { font-size: 12px; font-weight: 700; color: var(--txt-2); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-.det-row { display: flex; gap: 8px; font-size: 12.5px; color: var(--txt-2); margin-bottom: 5px; align-items: flex-start; }
-.det-key { font-weight: 600; color: var(--txt-forte-2); min-width: 130px; flex-shrink: 0; }
-.ps-ok { color: var(--ok); font-weight: 700; } .ps-pend { color: var(--alerta); } .ps-erro { color: var(--erro); }
-.ps-aap-num { font-size: 12px; font-weight: 700; color: var(--teal); display: inline-flex; align-items: center; gap: 4px; }
-.ps-cartao { background: var(--sup-2); border: 1px solid var(--lin); border-radius: 10px; }
-
-/* linha do tempo de etapas */
-.etapa-flow { display: flex; flex-direction: column; gap: 6px; }
-.etapa-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.etapa-dot { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.etapa-done { background: var(--ok-bg); color: var(--ok-txt); }
-.etapa-curr { background: var(--pri-700); color: #fff; }
-.etapa-pend { background: var(--bg-2); color: var(--txt-3); }
-
-/* validação SISBIO/SISGEN */
-.api-validar-row { display: flex; gap: 8px; align-items: flex-end; }
-.api-validar-row .field-input { flex: 1; }
-.api-resultado { margin-top: 8px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; background: var(--sup-2); border: 1px solid var(--lin); color: var(--txt-2); }
-.api-resultado.ok { color: var(--ok); }
-.api-resultado.erro { color: var(--erro); }
-
-.vazio { text-align: center; padding: 60px 20px; color: var(--txt-3); }
-
-/* opções de despacho */
-.radio-group { display: flex; flex-direction: column; gap: 8px; }
-.radio-opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--lin); border-radius: 10px; cursor: pointer; transition: border-color var(--dur-1), background var(--dur-1); }
-.radio-opt:hover { border-color: var(--pri-600); background: var(--pri-50); }
-.radio-opt input[type=radio] { margin-top: 2px; }
-.radio-opt.selecionado { border-color: var(--pri-600); background: var(--pri-50); }
-.radio-opt-label { font-size: 13px; font-weight: 700; color: var(--txt); }
-.radio-opt-desc { font-size: 11.5px; color: var(--txt-2); margin-top: 2px; }
-
-/* bloco condicional: cartão neutro; o que muda é a cor do texto de aviso dentro dele */
-.bloco-condicional { background: var(--sup-2); border: 1px solid var(--lin); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.bloco-condicional.danger > :is(.field-label, strong):first-child { color: var(--erro); }
-.bloco-condicional.warning > :is(.field-label, strong):first-child { color: var(--alerta); }
-.ps-nota { font-size: 12px; line-height: 1.55; color: var(--txt-2); background: var(--sup-2); border: 1px solid var(--lin); border-radius: 10px; padding: 10px 12px; }
-.ps-nota.alerta { color: var(--alerta); } .ps-nota.erro { color: var(--erro); } .ps-nota.ok { color: var(--ok); } .ps-nota.info { color: var(--info); }
-
-.check-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--txt-forte-2); }
-.check-item input[type=checkbox] { width: 14px; height: 14px; }
-
-.resumo-pesquisa { background: var(--sup-2); border: 1px solid var(--lin); border-radius: 10px; padding: 12px 16px; font-size: 12.5px; color: var(--txt-2); }
-.resumo-pesquisa strong { color: var(--txt); }
-
-.selo-posicao { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: var(--info-bg); border: 1px solid var(--info-borda); border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--info-txt); }
-
-/* documentos do pesquisador */
-.ps-doc { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--sup-2); border: 1px solid var(--lin); border-radius: 8px; font-size: 12.5px; color: var(--txt); }
-.ps-doc.abre { cursor: pointer; }
-.ps-doc.abre:hover { border-color: var(--lin-forte); background: var(--pri-50); }
-.ps-doc-ic { color: var(--txt-2); font-size: 15px; flex-shrink: 0; }
-.ps-doc-abrir { color: var(--info); font-size: 14px; flex-shrink: 0; }
-.ps-ctx { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 20px; flex-shrink: 0; }
-.ps-ctx.relatorio { background: var(--roxo-bg); color: var(--roxo-txt); }
-.ps-ctx.complementacao { background: var(--alerta-bg); color: var(--alerta-txt); }
-.ps-ctx.submissao { background: var(--ok-bg); color: var(--ok-txt); }
-.ps-ctx.posterior { background: var(--lin); color: var(--txt-2); }
-
-/* ── confirmação do despacho com senha ── */
-.modal-senha-overlay { z-index: 10000 !important; }
-.modal-senha-box { max-width: 460px; }
-.modal-senha-header { padding: 16px 20px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--lin); }
-.modal-senha-header h3 { color: var(--txt); font-size: 15px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; }
-.despacho-alerta { background: var(--sup-2); border: 1px solid var(--lin); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: var(--alerta); line-height: 1.55; margin-bottom: 14px; }
-.despacho-erro-box { display: none; color: var(--erro); font-size: 12.5px; font-weight: 600; margin-top: 10px; padding: 8px 12px; background: var(--sup-2); border: 1px solid var(--lin); border-radius: 8px; }
-
-@media (max-width: 700px) {
-  .kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ps-busca { width: 100%; }
-  .det-key { min-width: 100px; }
-}
-
-/* cartão da AAP e da avaliação de relatórios */
-.ps-cartao.ps-pad, .ps-aap { padding: 14px; }
-.ps-aap { cursor: pointer; transition: border-color var(--dur-1); }
-.ps-aap:hover { border-color: var(--lin-forte); }
-.ps-aap-tit { color: var(--teal); margin-bottom: 0; }
-.ps-aap-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.ps-aap-dica { font-size: 11.5px; font-weight: 600; pointer-events: none; display: inline-flex; align-items: center; gap: 4px; }
-.ps-aap-dica.ok { color: var(--ok); } .ps-aap-dica.pend { color: var(--alerta); }
-.ps-token { font-family: ui-monospace, monospace; font-size: 11px; overflow-wrap: anywhere; }

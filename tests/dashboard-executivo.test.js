@@ -37,7 +37,7 @@ async function abrir(page, { quebrar = false } = {}) {
             r = quebrar || ruim ? { data: null, error: { message: `column ${ruim} does not exist` } } : { data: alertas.slice(de, Math.min(ate, de + 999) + 1), error: null };
           }
           // só devolve aap_numero se a tela pedir a coluna, como o banco de verdade
-          if (tabela === 'pesquisas') r.data = [['submetida'], ['triagem'], ['arquivada'], ['em_campo', 'AAP-TESTE-1']].map(([etapa, aap], i) => ({
+          if (tabela === 'pesquisas') r.data = [['submetida'], ['pareceres'], ['arquivada'], ['em_campo', 'AAP-TESTE-1']].map(([etapa, aap], i) => ({
             id: 'p' + i, etapa, uc_id: 'uc1', inadimplente: false, ...(sel.includes('aap_numero') ? { aap_numero: aap || null } : {}) }));
           if (tabela === 'notificacoes') {
             const l = avisos.filter(filtro).filter(n => !prazo || n.sla_prazo < prazo);

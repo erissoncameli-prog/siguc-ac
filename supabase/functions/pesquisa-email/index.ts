@@ -22,14 +22,9 @@ function aplicarCors(req: Request) {
   CORS['Access-Control-Allow-Origin'] = ALLOWED.includes(origin) ? origin : ALLOWED[0]
 }
 
-// Segredo interno: só quem possui a service role (a função drainer)
-// pode invocar. Substitui o verify_jwt do gateway (que rejeitava a
-// service role em projetos com novo formato de chave).
-const AUTH_SECRET    = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 const RESEND_KEY     = Deno.env.get('RESEND_API_KEY') ?? ''
 const FROM_EMAIL     = Deno.env.get('EMAIL_FROM')     ?? 'noreply@siguc.sema.ac.gov.br'
 const FROM_NAME      = 'SIGUC · SEMA/AC'
-const SEMA_EMAIL     = Deno.env.get('SEMA_EMAIL')     ?? 'sema.gabin@gmail.com'
 const BASE_URL       = Deno.env.get('BASE_URL')       ?? 'https://siguc.sema.ac.gov.br'
 
 // ── Templates de e-mail ──────────────────────────────────────
@@ -84,165 +79,26 @@ function infoTable(linhas: string[]) {
 }
 
 type Dados = Record<string, string>
+const esc = (t: unknown) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const data = (v?: string | null) => v ? String(v).slice(0, 10).split('-').reverse().join('/') : ''
 
-const TEMPLATES: Record<string, (d: Dados) => { assunto: string; html: string }> = {
+// evento da fila → [assunto, título, texto, rótulo do botão]. O motivo e os documentos ficam no portal, atrás do login.
+const AVISOS: Record<string, (d: Dados) => [string, string, string, string]> = {
+  submissao: d => ['Pedido recebido', 'Recebemos o seu pedido de pesquisa', `Guarde o número do processo: <strong>${d.numero}</strong>. Ainda não é autorização: espere a decisão antes de ir a campo.`, 'Acompanhar o pedido'],
+  complementacao: d => ['Falta documento no seu pedido', 'Precisamos que você corrija ou envie algo', `Veja no portal o que falta e responda${d.prazo ? ` até <strong>${d.prazo}</strong>` : ''}. Sem resposta no prazo, o pedido é arquivado.`, 'Ver o que falta'],
+  triagem_aprovada: () => ['Documentos aceitos', 'Os documentos foram aceitos', 'O pedido segue para os pareceres técnicos e depois para a decisão da Diretoria. Você não precisa fazer nada agora.', 'Acompanhar o pedido'],
+  termo_pendente: d => ['Pesquisa autorizada: falta o termo', 'A sua pesquisa foi autorizada', `Falta o Termo de Compromisso assinado por toda a equipe e pelo responsável da instituição${d.prazo_etapa ? `, até <strong>${d.prazo_etapa}</strong>` : ''}. A autorização só é emitida depois dele.`, 'Enviar o termo'],
+  autorizacao_negada: d => ['Decisão sobre o seu pedido', 'O pedido de pesquisa foi negado', d.etapa === 'manifestacao' ? `Leia a justificativa no portal. Você pode se manifestar até <strong>${d.prazo_etapa}</strong>.` : 'A decisão é definitiva. A justificativa está no portal.', 'Ler a decisão'],
+  aap_emitida: d => ['Autorização emitida', 'A sua autorização foi emitida', `Autorização <strong>${d.aap_numero}</strong>, válida até <strong>${d.validade}</strong>. Leve uma cópia a campo.`, 'Baixar a autorização'],
+  relatorio_solicitado: d => ['Relatório da pesquisa', 'Entregue o relatório da pesquisa', `${d.prazo_etapa ? `O próximo prazo é <strong>${d.prazo_etapa}</strong>. ` : ''}Com relatório vencido não é possível pedir nova pesquisa.`, 'Enviar o relatório'],
+  relatorio_exigencia: () => ['Relatório devolvido para correção', 'O relatório precisa de correção', 'Veja no portal o que corrigir e envie de novo.', 'Ver o que corrigir'],
+  encerrada: () => ['Pesquisa encerrada', 'A sua pesquisa foi encerrada', 'Todos os relatórios foram aprovados. Obrigado por contribuir com as Unidades de Conservação do Acre.', 'Ver o processo'],
+}
 
-  submissao: (d) => ({
-    assunto: `[SIGUC] Pesquisa ${d.numero} recebida — aguarda análise`,
-    html: wrapLayout('Pesquisa recebida', `
-      ${h2('✅ Sua pesquisa foi recebida!')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>! Recebemos a submissão da sua pesquisa e ela já está em análise pela equipe técnica da SEMA/AC.`)}
-      ${infoTable([
-        info('Número do processo', d.numero),
-        info('Título', d.titulo),
-        info('UC de interesse', d.uc || 'A definir'),
-        info('Data de submissão', d.data),
-      ])}
-      ${p('Guarde o número do processo acima — você pode acompanhar o status a qualquer momento pelo link abaixo:')}
-      ${btn('Acompanhar minha pesquisa', `${BASE_URL}/pages/pesquisa-status.html?token=${d.token}`)}
-      ${p('Em caso de dúvidas, entre em contato com a DEUC/DIMA pelo e-mail <a href="mailto:sema.gabin@gmail.com" style="color:#52B788">sema.gabin@gmail.com</a>.')}
-    `),
-  }),
-
-  submissao_sema: (d) => ({
-    assunto: `[SIGUC] Nova pesquisa submetida — ${d.numero}`,
-    html: wrapLayout('Nova pesquisa submetida', `
-      ${h2('Nova pesquisa aguarda triagem')}
-      ${infoTable([
-        info('Número', d.numero),
-        info('Pesquisador', d.pesquisador_nome),
-        info('E-mail', d.pesquisador_email),
-        info('Instituição', d.instituicao || '—'),
-        info('Título', d.titulo),
-        info('UC', d.uc || 'A definir'),
-      ])}
-      ${btn('Abrir no sistema', `${BASE_URL}/pages/pesquisas.html`)}
-    `),
-  }),
-
-  triagem_aprovada: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — Pesquisa aceita para análise técnica`,
-    html: wrapLayout('Pesquisa aceita', `
-      ${h2('🎉 Sua pesquisa foi aceita!')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>! A equipe técnica da DEUC/DIMA aceitou sua pesquisa na triagem inicial. Ela seguirá para análise técnica.`)}
-      ${infoTable([
-        info('Número do processo', d.numero),
-        info('Próxima etapa', 'Análise técnica'),
-      ])}
-      ${d.observacao ? p(`<em>Observação do analista: ${d.observacao}</em>`) : ''}
-      ${btn('Acompanhar status', `${BASE_URL}/pages/pesquisa-status.html?token=${d.token}`)}
-    `),
-  }),
-
-  triagem_rejeitada: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — Pesquisa não aceita`,
-    html: wrapLayout('Pesquisa não aceita', `
-      ${h2('Pesquisa não aceita')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>. Após análise da triagem, sua pesquisa <strong>${d.numero}</strong> não foi aceita.`)}
-      ${d.observacao ? `<div style="background:#FEF2F2;border-left:4px solid #DC2626;padding:12px 16px;border-radius:4px;margin:12px 0"><p style="font-size:13px;color:#991B1B;margin:0"><strong>Motivo:</strong> ${d.observacao}</p></div>` : ''}
-      ${p('Se desejar contestar ou obter mais informações, entre em contato com a DEUC/DIMA.')}
-      <a href="mailto:sema.gabin@gmail.com" style="display:inline-block;margin:12px 0;padding:10px 22px;background:#0A1A0F;color:#fff;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700">Entrar em contato</a>
-    `),
-  }),
-
-  complementacao: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — Documentação complementar solicitada`,
-    html: wrapLayout('Documentação solicitada', `
-      ${h2('📎 Documentação complementar necessária')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>. A equipe técnica solicita documentação complementar para continuar a análise da sua pesquisa.`)}
-      <div style="background:#FFFBEB;border-left:4px solid #F59E0B;padding:14px 16px;border-radius:4px;margin:16px 0">
-        <p style="font-size:13px;color:#92400E;margin:0"><strong>O que é solicitado:</strong><br>${d.motivo}</p>
-        ${d.prazo ? `<p style="font-size:12px;color:#B45309;margin:8px 0 0"><strong>Prazo:</strong> ${d.prazo}</p>` : ''}
-      </div>
-      ${p('Acesse o portal abaixo para enviar os documentos solicitados:')}
-      ${btn('Enviar documentos agora', `${BASE_URL}/pages/pesquisa-status.html?token=${d.token}`)}
-    `),
-  }),
-
-  aap_emitida: (d) => ({
-    assunto: `[SIGUC] AAP emitida — ${d.aap_numero}`,
-    html: wrapLayout('AAP emitida', `
-      ${h2('📋 Autorização de Acesso e Pesquisa emitida!')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>! Sua Autorização de Acesso e Pesquisa (AAP) foi emitida e está disponível no sistema.`)}
-      ${infoTable([
-        info('Número da AAP', d.aap_numero),
-        info('Processo', d.numero),
-        info('Validade', d.validade),
-      ])}
-      ${p('Acesse o portal para baixar o documento. A AAP deve ser apresentada sempre que solicitado durante as atividades de campo.')}
-      ${btn('Acessar minha AAP', `${BASE_URL}/pages/pesquisa-status.html?token=${d.token}`)}
-      ${p('<strong>Verificação:</strong> a autenticidade desta AAP pode ser verificada em qualquer momento através do QR Code impresso no documento.')}
-    `),
-  }),
-
-  relatorio_solicitado: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — ${d.tipo_relatorio} aguardado`,
-    html: wrapLayout('Relatório solicitado', `
-      ${h2(`📄 ${d.tipo_relatorio} aguardado`)}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>. Conforme cronograma da sua pesquisa, o ${d.tipo_relatorio.toLowerCase()} está sendo aguardado.`)}
-      ${d.prazo ? infoTable([info('Prazo de entrega', d.prazo)]) : ''}
-      ${p('Acesse o portal para enviar o documento:')}
-      ${btn('Enviar relatório', `${BASE_URL}/pages/pesquisa-status.html?token=${d.token}`)}
-    `),
-  }),
-
-  encerrada: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — Pesquisa encerrada`,
-    html: wrapLayout('Pesquisa encerrada', `
-      ${h2('✅ Pesquisa encerrada com sucesso')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>. Sua pesquisa <strong>${d.numero}</strong> foi formalmente encerrada pela DEUC/DIMA.`)}
-      ${p('Agradecemos pela contribuição ao conhecimento científico das Unidades de Conservação do Acre. Os resultados da sua pesquisa são fundamentais para a gestão e conservação dessas áreas.')}
-      ${btn('Ver histórico completo', `${BASE_URL}/pages/pesquisa-status.html?token=${d.token}`)}
-    `),
-  }),
-
-  triagem_exigencia: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — Documentação complementar necessária (triagem)`,
-    html: wrapLayout('Exigência na triagem', `
-      ${h2('📎 Sua pesquisa precisa de ajustes')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>. Na triagem da pesquisa <strong>${d.numero}</strong> foram identificadas pendências que precisam ser atendidas antes de prosseguir.`)}
-      ${d.motivo ? `<div style="background:#FFFBEB;border-left:4px solid #F59E0B;padding:14px 16px;border-radius:4px;margin:16px 0"><p style="font-size:13px;color:#92400E;margin:0"><strong>O que é solicitado:</strong><br>${d.motivo}</p></div>` : ''}
-      ${p('Acesse o portal abaixo para enviar os documentos ou esclarecimentos solicitados:')}
-      ${btn('Atender exigência', `${BASE_URL}/pages/pesquisa-status.html?token=${d.token}`)}
-    `),
-  }),
-
-  relatorio_exigencia: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — Complementação do relatório necessária`,
-    html: wrapLayout('Complementação do relatório', `
-      ${h2('📄 Relatório precisa de complementação')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>. A análise do relatório da pesquisa <strong>${d.numero}</strong> apontou a necessidade de complementação.`)}
-      ${d.motivo ? `<div style="background:#FFFBEB;border-left:4px solid #F59E0B;padding:14px 16px;border-radius:4px;margin:16px 0"><p style="font-size:13px;color:#92400E;margin:0"><strong>Observações:</strong><br>${d.motivo}</p></div>` : ''}
-      ${p('Acesse o portal para reenviar o relatório com os ajustes solicitados:')}
-      ${btn('Reenviar relatório', `${BASE_URL}/pages/pesquisa-status.html?token=${d.token}`)}
-    `),
-  }),
-
-  autorizacao_negada: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — Pesquisa não autorizada`,
-    html: wrapLayout('Pesquisa não autorizada', `
-      ${h2('Pesquisa não autorizada')}
-      ${p(`Olá, <strong>${d.pesquisador_nome}</strong>. Após análise final, a pesquisa <strong>${d.numero}</strong> não foi autorizada pelo Secretário de Estado do Meio Ambiente.`)}
-      ${d.motivo ? `<div style="background:#FEF2F2;border-left:4px solid #DC2626;padding:12px 16px;border-radius:4px;margin:12px 0"><p style="font-size:13px;color:#991B1B;margin:0"><strong>Fundamento:</strong> ${d.motivo}</p></div>` : ''}
-      ${p('Para mais informações ou eventual recurso, entre em contato com a DEUC/DIMA.')}
-      <a href="mailto:sema.gabin@gmail.com" style="display:inline-block;margin:12px 0;padding:10px 22px;background:#0A1A0F;color:#fff;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700">Entrar em contato</a>
-    `),
-  }),
-
-  // Evento interno: avisa o Secretário que há pesquisa aguardando autorização
-  aviso_secretario: (d) => ({
-    assunto: `[SIGUC] ${d.numero} — Pesquisa aguarda autorização do Secretário`,
-    html: wrapLayout('Pesquisa aguarda autorização', `
-      ${h2('Pesquisa aguardando autorização')}
-      ${p('Uma pesquisa concluiu o parecer da DIMA e aguarda autorização do Gabinete.')}
-      ${infoTable([
-        info('Número', d.numero),
-        info('Título', d.titulo),
-        info('UC', d.uc || 'A definir'),
-      ])}
-      ${btn('Abrir no sistema', `${BASE_URL}/pages/pesquisas.html`)}
-    `),
-  }),
+function montar(evento: string, d: Dados) {
+  const [assunto, titulo, texto, rotulo] = AVISOS[evento](d)
+  return { assunto: `[SIGUC] ${d.numero}: ${assunto}`, html: wrapLayout(titulo, `${h2(titulo)}${p(`Olá, ${d.nome}.`)}${p(texto)}${infoTable([info('Pesquisa', d.titulo), info('UC', d.uc || 'A definir')])}
+    ${btn(rotulo, `${BASE_URL}/pages/pesquisa-status.html?token=${encodeURIComponent(d.token)}`)}`) }
 }
 
 // ── Envio via Resend ─────────────────────────────────────────
@@ -267,109 +123,33 @@ async function enviarEmail(para: string, assunto: string, html: string): Promise
 
 // ── Handler ───────────────────────────────────────────────────
 
+// Só recebe o id de um e-mail que JÁ está na fila (quem põe na fila é o banco). Destinatário, texto e pesquisa saem do
+// banco, nunca do pedido: por isso não depende de segredo, e chamar de fora não envia nada que já não fosse sair.
 serve(async (req) => {
   aplicarCors(req)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
-
-  // Autenticação interna (a função roda com verify_jwt=false).
-  const auth = req.headers.get('Authorization') ?? ''
-  if (!AUTH_SECRET || auth !== `Bearer ${AUTH_SECRET}`) {
-    return new Response(JSON.stringify({ error: 'não autorizado' }), {
-      status: 401, headers: { ...CORS, 'Content-Type': 'application/json' },
-    })
-  }
-
-  const supabaseAdmin = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-  )
-
+  const responder = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   try {
-    const body = await req.json() as {
-      email_log_id?: string   // ID do registro em pesquisa_emails para processar
-      evento?: string         // ou chamar diretamente com evento + dados
-      dados?: Dados
-      destinatario?: string
-      pesquisa_id?: string
-      enviar_copia_sema?: boolean
-    }
-
-    let evento = body.evento
-    let dados  = body.dados || {}
-    let para   = body.destinatario || dados.pesquisador_email || ''
-    let pesquisa_id = body.pesquisa_id
-
-    // Se vier por email_log_id, busca do banco
-    if (body.email_log_id) {
-      const { data: log } = await supabaseAdmin
-        .from('pesquisa_emails').select('*').eq('id', body.email_log_id).single()
-      if (log) {
-        evento = log.evento
-        para   = log.destinatario
-        pesquisa_id = log.pesquisa_id
-      }
-    }
-
-    // Busca dados da pesquisa se necessário
-    if (pesquisa_id && (!dados.numero || !dados.token)) {
-      const { data: p } = await supabaseAdmin
-        .from('pesquisas')
-        .select('*, uc:unidades_conservacao(nome)')
-        .eq('id', pesquisa_id).single()
-      if (p) {
-        dados = {
-          numero:           p.numero_processo || '',
-          titulo:           p.titulo,
-          pesquisador_nome: p.pesquisador_nome || '',
-          pesquisador_email:p.pesquisador_email || '',
-          instituicao:      p.pesquisador_instituicao || '',
-          uc:               p.uc?.nome || '',
-          token:            p.token_publico || '',
-          data:             new Date(p.criado_em).toLocaleDateString('pt-BR'),
-          aap_numero:       p.aap_numero || '',
-          validade:         p.aap_validade || '',
-          motivo:           p.complementacao_motivo || '',
-          prazo:            p.complementacao_prazo || '',
-          ...dados,
-        }
-      }
-    }
-
-    if (!evento || !para || !TEMPLATES[evento]) {
-      return new Response(JSON.stringify({ error: 'evento ou destinatário inválido' }), {
-        status: 400, headers: { ...CORS, 'Content-Type': 'application/json' },
-      })
-    }
-
-    const template = TEMPLATES[evento](dados)
-    const resultado = await enviarEmail(para, template.assunto, template.html)
-
-    // Atualiza log no banco
-    if (pesquisa_id || body.email_log_id) {
-      const filtro = body.email_log_id
-        ? { id: body.email_log_id }
-        : { pesquisa_id, evento }
-
-      await supabaseAdmin.from('pesquisa_emails').update({
-        status:    resultado.erro ? 'erro' : 'enviado',
-        resend_id: resultado.id || null,
-        erro:      resultado.erro || null,
-        enviado_em:new Date().toISOString(),
-      }).match(filtro)
-    }
-
-    // Cópia para SEMA se solicitada
-    if (body.enviar_copia_sema && evento === 'submissao') {
-      const tplSema = TEMPLATES['submissao_sema'](dados)
-      await enviarEmail(SEMA_EMAIL, tplSema.assunto, tplSema.html)
-    }
-
-    return new Response(JSON.stringify(resultado), {
-      headers: { ...CORS, 'Content-Type': 'application/json' },
+    const { email_log_id } = await req.json() as { email_log_id?: string }
+    if (!email_log_id) return responder({ error: 'email_log_id obrigatório' }, 400)
+    if (!RESEND_KEY) return responder({ erro: 'RESEND_API_KEY não configurada' })   // fica na fila até a chave existir
+    const { data: log } = await db.from('pesquisa_emails').select('*').eq('id', email_log_id).in('status', ['pendente', 'erro']).maybeSingle()
+    if (!log) return responder({ error: 'nada a enviar' }, 404)
+    const { data: q } = await db.from('pesquisas').select('*, uc:unidades_conservacao(nome)').eq('id', log.pesquisa_id).maybeSingle()
+    if (!q || q.resultado === 'teste' || !AVISOS[log.evento]) return responder({ error: 'evento sem texto' }, 400)
+    // reserva antes de enviar: duas chamadas ao mesmo tempo não mandam dois e-mails
+    const { data: reservado } = await db.from('pesquisa_emails').update({ status: 'enviado', enviado_em: new Date().toISOString(), erro: null })
+      .eq('id', log.id).eq('status', log.status).select('id')
+    if (!reservado?.length) return responder({ error: 'já em envio' }, 409)
+    const m = montar(log.evento, {
+      numero: esc(q.numero_processo), titulo: esc(q.titulo), nome: esc(q.pesquisador_nome), uc: esc(q.uc?.nome), token: q.token_publico ?? '',
+      aap_numero: esc(q.aap_numero), validade: data(q.aap_validade), prazo: data(q.complementacao_prazo), prazo_etapa: data(q.prazo_etapa), etapa: q.etapa,
     })
+    const r = await enviarEmail(log.destinatario, m.assunto, m.html)
+    await db.from('pesquisa_emails').update(r.erro ? { status: 'erro', erro: r.erro, enviado_em: null } : { resend_id: r.id ?? null }).eq('id', log.id)
+    return responder(r)
   } catch (err) {
-    return new Response(JSON.stringify({ error: (err as Error).message }), {
-      status: 500, headers: { ...CORS, 'Content-Type': 'application/json' },
-    })
+    return responder({ error: (err as Error).message }, 500)
   }
 })

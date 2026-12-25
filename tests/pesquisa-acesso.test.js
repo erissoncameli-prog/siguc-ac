@@ -1,4 +1,4 @@
-// ── Pesquisa: envio pelo portal, documentos e login do pesquisador (migration 396) ──
+// ── Pesquisa: envio pelo portal, documentos e login do pesquisador (migrations 396 a 400c) ──
 // Executar: npx playwright test tests/pesquisa-acesso.test.js   (servidor estático na raiz, porta 5500)
 // A regra de quem pode o quê é do banco (supabase/tests/pesquisa/10_controle_de_acesso.sql); aqui é o que a tela faz.
 const { test, expect } = require('@playwright/test')
@@ -21,16 +21,20 @@ async function preparar(page, cfg = {}) {
     window.loadEnv = () => window._sigucEnvPromise
     const sessao = { user: { id: 'u1', email: 'p@x.invalid' }, access_token: 't' }
     const conta = { id: 'c1', nome_completo: 'Pessoa Teste', email: 'p@x.invalid', ativo: true }
+    window.__args = {}
     const resp = (nome, args) => {
-      window.__chamadas.push(nome)
+      window.__chamadas.push(nome); window.__args[nome] = args
+      if (cfg.erros?.[nome]) return { data: null, error: { message: cfg.erros[nome] } }
+      if (nome === 'rpc:pesq_detalhe') return { data: cfg.detalhe || null }
+      if (nome === 'rpc:pesq_documento_registrar') return { data: 'doc-novo' }
       if (nome === 'rpc:buscar_pesquisa_por_token') return { data: cfg.pesquisa }
-      if (nome === 'rpc:submeter_pesquisa_autenticada') return { data: { id: 'p1', numero_processo: 'PESQ/1', token_publico: 'tok' } }
+      if (nome === 'rpc:pesq_submeter') return { data: { id: 'p1', numero_processo: 'PESQ/1', token_publico: 'tok' } }
       if (nome === 'from:pesquisadores') return { data: conta }
       return { data: null }
     }
-    const consulta = nome => {
+    const consulta = (nome, args) => {
       const q = new Proxy({}, { get: (t, k) => {
-        if (k === 'then') return (ok, er) => Promise.resolve({ error: null, ...resp(nome) }).then(ok, er)
+        if (k === 'then') return (ok, er) => Promise.resolve({ error: null, ...resp(nome, args) }).then(ok, er)
         if (k === 'catch') return undefined
         return () => q
       } })
@@ -38,7 +42,7 @@ async function preparar(page, cfg = {}) {
     }
     let falhas = cfg.falharEnvio || 0
     window.supabase = { createClient: () => ({
-      from: t => consulta('from:' + t), rpc: f => consulta('rpc:' + f),
+      from: t => consulta('from:' + t), rpc: (f, a) => consulta('rpc:' + f, a),
       auth: {
         getSession: async () => ({ data: { session: cfg.logado === false ? null : sessao } }),
         signInWithPassword: async () => ({ data: sessao, error: null }), signOut: async () => ({}),
@@ -66,20 +70,56 @@ test('acompanhamento sem login mostra o andamento, mas não abre nem recebe docu
   await expect(page.getByText('entre com a sua conta de pesquisador')).toBeVisible()
 })
 
+const DETALHE = {
+  pesquisa: { ...PESQUISA, complementacao_solicitada: false }, uc: { nome: 'UC' }, eh_pesquisador: true, relatorios: [], decisoes: [], historico: [],
+  exigidos: [{ tipo: 'oficio', nome: 'Ofício', situacao: 'recusado' }, { tipo: 'proposta', nome: 'Projeto de pesquisa', situacao: 'aceito' }],
+  documentos: [{ id: 'd1', tipo: 'proposta', tipo_nome: 'Projeto de pesquisa', nome: NOME_MAU, situacao: 'aceito', caminho: PESQUISA.documentos[0].storage_path, criado_em: '2026-12-01' }],
+}
+const abrirStatus = async (page, cfg) => { await preparar(page, { pesquisa: PESQUISA, ...cfg }); await page.goto(`${BASE}/pages/pesquisa-status.html?token=tok`); await expect(page.getByText('PESQ/1').first()).toBeVisible() }
+const pdf = nome => ({ name: nome, mimeType: 'application/pdf', buffer: Buffer.from(nome) })
+
 test('acompanhamento com login abre o documento e o nome do arquivo não vira código', async ({ page }) => {
-  await preparar(page, { pesquisa: PESQUISA })
-  await page.goto(`${BASE}/pages/pesquisa-status.html?token=tok`)
+  await abrirStatus(page, { detalhe: DETALHE })
   await page.locator('[data-doc]').click()
   expect(await page.evaluate(() => window.__chamadas.filter(c => c.startsWith('assinar')))).toEqual(['assinar:' + PESQUISA.documentos[0].storage_path])
   expect(await page.evaluate(() => window.__invadiu)).toBeUndefined()
-  await expect(page.locator('#uz-extra input[type=file]')).toHaveCount(1)
+  await expect(page.locator('#ac-acao')).toContainText('Está com a SEMA')
 })
 
-test('complementação pedida: com login aparece um só lugar de envio', async ({ page }) => {
-  await preparar(page, { pesquisa: { ...PESQUISA, complementacao_solicitada: true, complementacao_motivo: 'Falta o seguro' } })
-  await page.goto(`${BASE}/pages/pesquisa-status.html?token=tok`)
-  await expect(page.locator('input[type=file]')).toHaveCount(1)
-  await expect(page.locator('#btn-comp')).toBeVisible()
+test('com login em conta de outra pessoa: só o andamento', async ({ page }) => {
+  await abrirStatus(page, { detalhe: null })
+  await expect(page.locator('[data-doc], input[type=file]')).toHaveCount(0)
+  await expect(page.getByText('não está na sua conta')).toBeVisible()
+})
+
+test('pendência: pede só o documento que falta, envia com o código de integridade e responde', async ({ page }) => {
+  await abrirStatus(page, { detalhe: { ...DETALHE, pesquisa: { ...DETALHE.pesquisa, complementacao_solicitada: true, complementacao_motivo: 'Refaça o ofício', complementacao_prazo: '2026-12-20' } } })
+  await expect(page.locator('#ac-acao input[type=file]')).toHaveCount(1)
+  await page.locator('#ac-acao input[type=file]').setInputFiles(pdf('oficio.PDF'))
+  await page.locator('#ac-acao [type=submit]').click()
+  await expect(page.locator('#toast-pub')).toHaveText('Enviado')
+  const a = await page.evaluate(() => window.__args['rpc:pesq_documento_registrar'].p)
+  expect(a.tipo).toBe('oficio'); expect(a.sha256).toMatch(/^[0-9a-f]{64}$/); expect(a.caminho).toMatch(/^p1\/oficio_\d+\.pdf$/)
+  expect(await page.evaluate(() => window.__chamadas.includes('rpc:pesq_responder_complemento'))).toBe(true)
+})
+
+test('relatórios: a declaração da coleção vai antes do relatório final', async ({ page }) => {
+  await abrirStatus(page, { detalhe: { ...DETALHE, pesquisa: { ...DETALHE.pesquisa, etapa: 'relatorios', coleta_biologica: true }, relatorios: [{ id: 'r1', tipo: 'final', status: 'pendente', prazo: '2027-01-10' }] } })
+  await page.locator('[name="rel:r1"]').setInputFiles(pdf('final.pdf'))
+  await page.locator('[name="doc:declaracao_colecao"]').setInputFiles(pdf('decl.pdf'))
+  await page.locator('#ac-acao [type=submit]').click()
+  await expect(page.locator('#toast-pub')).toHaveText('Enviado')
+  const ups = await page.evaluate(() => window.__chamadas.filter(c => c.startsWith('upload:')))
+  expect(ups.map(u => u.replace(/_\d+\.pdf/, ''))).toEqual(['upload:p1/declaracao_colecao', 'upload:p1/relatorio_final'])
+  expect(await page.evaluate(() => window.__args['rpc:pesq_relatorio_entregar'])).toEqual({ p_rel: 'r1', p_doc: 'doc-novo' })
+})
+
+test('erro do banco aparece em português, sem o prefixo, e o texto digitado fica', async ({ page }) => {
+  await abrirStatus(page, { erros: { 'rpc:pesq_manifestar': 'pesquisa: escreva a sua manifestação (pelo menos 50 letras).' }, detalhe: { ...DETALHE, pesquisa: { ...DETALHE.pesquisa, etapa: 'manifestacao', prazo_etapa: '2027-01-10' } } })
+  await page.locator('#ac-acao textarea').fill('curto')
+  await page.locator('#ac-acao [type=submit]').click()
+  await expect(page.locator('#ac-acao .ac-erro')).toHaveText('Escreva a sua manifestação (pelo menos 50 letras).')
+  await expect(page.locator('#ac-acao textarea')).toHaveValue('curto')
 })
 
 test('envio que cai no meio continua o mesmo pedido, sem abrir outro', async ({ page }) => {
@@ -90,7 +130,10 @@ test('envio que cai no meio continua o mesmo pedido, sem abrir outro', async ({ 
     _formInicio = Date.now() - 200000
     document.getElementById('captcha-resp').value = _captchaResp
     _arquivos.formulario = new File(['a'], 'form.PDF', { type: 'application/pdf' })
+    _arquivos.oficio = new File(['o'], 'oficio.pdf', { type: 'application/pdf' })
     _arquivos.proposta = new File(['b'], 'proposta sem extensao', { type: 'application/pdf' })
+    document.getElementById('p-imagem').checked = true; atualizarCondicionais()
+    _arquivos.uso_imagem = new File(['i'], 'imagem.pdf', { type: 'application/pdf' })
     _equipe = [{ nome_completo: 'A' }]
     await enviarSubmissao()
   })
@@ -99,12 +142,12 @@ test('envio que cai no meio continua o mesmo pedido, sem abrir outro', async ({ 
   await enviar()
   await expect(page.locator('#passo-sucesso')).toBeVisible()
   const c = await page.evaluate(() => window.__chamadas)
-  expect(c.filter(x => x === 'rpc:submeter_pesquisa_autenticada')).toHaveLength(1)
+  expect(c.filter(x => x === 'rpc:pesq_submeter')).toHaveLength(1)
   expect(c.filter(x => x === 'rpc:inserir_equipe_pesquisa_publica')).toHaveLength(1)
-  expect(c.filter(x => x === 'rpc:anexar_documento_publico')).toHaveLength(2)
+  expect(c.filter(x => x === 'rpc:pesq_documento_registrar')).toHaveLength(4)
   const ups = c.filter(x => x.startsWith('upload:'))
-  expect(ups[0]).toMatch(/^upload:p1\/formulario_\d+\.pdf$/)
-  expect(ups[2]).toMatch(/^upload:p1\/proposta_\d+\.bin$/)
+  expect(ups.map(u => u.replace(/_\d+\./, '.'))).toEqual(['oficio.pdf', 'formulario.pdf', 'proposta.bin', 'proposta.bin', 'uso_imagem.pdf'].map(x => 'upload:p1/' + x))
+  expect(await page.evaluate(() => window.__args['rpc:pesq_submeter'].p.imagem)).toBe(true)
 })
 
 test('login do pesquisador chega ao portal', async ({ page }) => {
@@ -114,19 +157,4 @@ test('login do pesquisador chega ao portal', async ({ page }) => {
     await page.evaluate(() => { document.getElementById('inp-email').value = 'p@x.invalid'; document.getElementById('inp-senha').value = 'Senha123'; return fazerLogin() }).catch(() => {})
   }
   await page.waitForURL('**/portal-pesquisador.html')
-})
-
-test('mesa: nome de arquivo do pesquisador não vira código e o documento abre', async ({ page }) => {
-  await page.route('**/*', r => new URL(r.request().url()).origin === new URL(BASE).origin ? r.continue() : r.abort())
-  await page.addInitScript({ path: path.join(__dirname, 'fixtures', 'supabase-falso.js') })
-  await page.addInitScript(() => localStorage.setItem('siguc_tema', 'claro'))
-  await page.goto(`${BASE}/pages/pesquisas.html`)
-  await expect(page.locator('#pipeline')).toBeVisible()
-  await page.evaluate(d => {
-    window.__abriu = null
-    abrirDocumento = async p => { window.__abriu = p }
-    document.body.insertAdjacentHTML('beforeend', `<div id="t" class="mesa-ov" style="position:fixed;inset:0;z-index:9999">${_renderDocsList([d])}</div>`)
-  }, PESQUISA.documentos[0])
-  await page.locator('#t [data-ps-doc]').click()
-  expect(await page.evaluate(() => [window.__abriu, window.__invadiu])).toEqual([PESQUISA.documentos[0].storage_path, undefined])
 })
