@@ -5,9 +5,9 @@
 
 ## Estado atual — 25/12/2026
 
-- **ASV do SINAFLOR paradas desde 06/06 (25/12, branch `claude/happy-bohr-86v7mo`)**: o IBAMA mudou o cabeçalho do arquivo;
-  corrigido em `supabase/functions/sincronizar-sinaflor`. Falta ir à `main` (o deploy publica a função) e rodar a carga uma vez.
-  Esperado: 46 → 48 autorizações, 11 passam a vencida e 1 a suspensa.
+- **ASV do SINAFLOR paradas desde 06/06 (25/12, `main`)**: o IBAMA mudou o cabeçalho do arquivo; corrigido em
+  `supabase/functions/sincronizar-sinaflor`, publicado e carga rodada em 25/12: 48 autorizações (17 vigentes, 28 vencidas, 3 suspensas).
+  Pendente à parte: 6 e-mails da Gestão de Pesquisa parados desde junho (401 em `pesquisa-email` e falta `RESEND_API_KEY`).
 - **Menu da DEUC, etapa 3 — fecha o plano (25/12, `main`)**: Painel do Gestor abre nas Demandas ao IMAC (avisos na última aba);
   Unidades mostra e troca o gestor de cada UC, só pela chefia (migration 394, aplicada em produção); Equipe saiu do menu (dados
   mantidos no banco). `pwa/sw.js` frota 128 → 129. Falta conferir as telas em produção com usuário real.
