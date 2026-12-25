@@ -5,7 +5,6 @@
 <meta name="theme-color" content="#F3F5F3">
 <title>SIGUC-AC · Qualidade da Água — Pontos e Laboratórios</title>
 <link rel="stylesheet" href="../css/global.css">
-<link rel="stylesheet" href="../css/guia-app.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/agua-mesa.css">
 <script src="../js/tema.js"></script>
@@ -16,10 +15,7 @@
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
-<script src="../js/guia-app.js"></script>
-<script src="../js/agua-guias-mesa.js"></script>
 <script src="../js/agua-guias.js"></script>
-<script>guiaAutoDefinir(AGUA_GUIAS_MESA)</script>
 <script src="../js/mapa-recorte.js"></script>
 <script src="../js/reautenticar.js"></script>
 <script src="../js/qrcode-generator.js"></script>
@@ -339,7 +335,7 @@ const ACRE_CENTRO = [-9.5, -70.0]
       </div>
       <div id="aba-capacitacao" style="display:none">
         <p class="aq-intro">
-          Quem já concluiu cada guia de introdução do módulo (js/guia-app.js). É histórico de
+          Quem já concluiu cada guia de introdução do módulo. É histórico de
           capacitação, nunca controle de acesso — nenhum guia libera ou bloqueia função nenhuma
           do sistema, e concluir não é obrigatório.
         </p>
@@ -424,13 +420,13 @@ function mudarAbaAgua(aba) {
 // Lê a RPC capacitacao_relatorio (migration 327), que decide o acesso
 // por pode_ver do módulo e devolve só nome + conclusão — nunca a linha
 // crua de `usuarios`. Os TÍTULOS dos guias vêm dos catálogos do
-// próprio cliente (js/agua-guias.js / js/agua-guias-mesa.js), então o
+// próprio cliente (js/agua-guias.js / js/ajuda/agua.js), então o
 // banco não guarda texto de guia nenhum.
 let _capCarregada = false
 
-function _capCatalogo(escopo) {
+async function _capCatalogo(escopo) {
   if (escopo === 'agua-app'  && typeof AGUA_GUIAS      !== 'undefined') return AGUA_GUIAS
-  if (escopo === 'agua-mesa' && typeof AGUA_GUIAS_MESA !== 'undefined') return AGUA_GUIAS_MESA
+  if (escopo === 'agua-mesa') return { guias: await SigucAjuda.guiasDoEscopo('agua', escopo) }
   return { guias: [] }
 }
 
@@ -447,7 +443,7 @@ async function carregarCapacitacao() {
     return
   }
 
-  const cat = _capCatalogo(escopo)
+  const cat = await _capCatalogo(escopo)
   const totalGuias = cat.guias.length
   const titulo = Object.fromEntries(cat.guias.map(g => [g.slug, g.titulo]))
 
@@ -458,7 +454,9 @@ async function carregarCapacitacao() {
   for (const l of (data || [])) {
     if (!porPessoa.has(l.usuario_id)) porPessoa.set(l.usuario_id, { nome: l.nome, guias: [], ultimo: null })
     const p = porPessoa.get(l.usuario_id)
-    p.guias.push(titulo[l.guia] || l.guia)
+    // o mesmo guia concluído em duas versões conta uma vez
+    const nome = titulo[l.guia] || l.guia
+    if (!p.guias.includes(nome)) p.guias.push(nome)
     if (!p.ultimo || l.concluido_em > p.ultimo) p.ultimo = l.concluido_em
   }
 

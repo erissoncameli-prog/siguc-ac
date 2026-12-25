@@ -5747,7 +5747,7 @@ Interface de treinamento do sistema. Fonte ÚNICA: `js/guia-app.js` +
 `css/guia-app.css` — nenhuma página desenha overlay de guia, navegação
 de passos, destaque de elemento ou marcação de "já visto" (mesma lição
 de `js/frota-consumo.js`). A página só declara CONTEÚDO
-(`js/agua-guias.js`, app de campo; `js/agua-guias-mesa.js`, telas de
+(`js/agua-guias.js`, app de campo; `js/ajuda/agua.js`, telas de
 mesa) e chama `guiaDefinir`/`guiaAutoDefinir`.
 
 - **NADA bloqueia.** Todo guia é dispensável, todo passo tem "Pular",
@@ -6002,7 +6002,9 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
 - Guia cuja tarefa depende de um botão leva `requer: '<seletor>'`: sem o botão na tela, o guia some.
 - `acao: 'clique'` nunca com alvo amplo (o mapa inteiro): qualquer zoom avançaria o guia. Lista `<select>` usa `acao: 'escrever'`.
 - `tests/ajuda-telas.test.js` percorre todo guia na página real (4 larguras/temas) e reprova qualquer gravação. Tela nova entra lá.
-- As 5 telas da Água seguem com o catálogo antigo (`js/agua-guias-mesa.js`) até a fase 4.
+- **Toda tela de mesa tem ajuda** (fase 4, 25/12/2026); `tests/ajuda.test.js` reprova tela nova sem conteúdo. Exceção: `brigadas.html` (nenhuma
+  tela leva até ela). A Água veio do catálogo antigo (`js/agua-guias-mesa.js`, apagado) com os MESMOS slugs: não renomear, a aba Capacitação
+  de `agua-pontos.html` lê os títulos por `SigucAjuda.guiasDoEscopo('agua', 'agua-mesa')`.
 
 ## Regra do sistema — identidade do monitor no app Biomonitor (migration 323)
 Quem autentica é `monitores_biodiversidade.usuario_id` → `auth.users`.

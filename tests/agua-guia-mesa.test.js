@@ -2,13 +2,10 @@
 // Executar: npx playwright test tests/agua-guia-mesa.test.js
 //
 // Complementa tests/agua-guia.test.js (app de campo). O que trava:
-//  - o botão "Ajuda" da topbar (js/layout.js) só aparece onde há
-//    catálogo declarado — e aparece MESMO o layout sendo injetado
-//    depois, de dentro do init assíncrono da página (foi o motivo de
-//    guiaAutoDefinir existir);
-//  - abrir um guia com a tela aberta destaca o elemento real;
-//  - integridade do catálogo: todo verbete aponta para um guia que
-//    existe, todo guia tem passos, e nenhum slug se repete.
+//  - a ajuda da mesa vem da gaveta comum (js/ajuda.js + js/ajuda/agua.js), com os guias do
+//    catálogo antigo sob os MESMOS slugs: a aba Capacitação reconhece quem já concluiu;
+//  - nenhuma das 5 telas declara um identificador global duas vezes.
+// O conteúdo e os guias na tela são de tests/ajuda.test.js e tests/ajuda-telas.test.js.
 
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
@@ -55,26 +52,11 @@ async function abrirLaudosComStub(page) {
   await page.locator('#topbar-guia').waitFor({ state: 'visible', timeout: 20_000 });
 }
 
-test('o botão "Ajuda" aparece na topbar depois que o layout é injetado', async ({ page }) => {
+test('Ajuda da tela de Laudos abre na gaveta nova, com os guias de antes', async ({ page }) => {
   await abrirLaudosComStub(page);
-  await expect(page.locator('#topbar-guia')).toBeVisible();
-
   await page.locator('#topbar-guia').click();
-  await expect(page.locator('.guia-painel')).toBeVisible();
-  await expect(page.locator('.guia-lista')).toContainText('Lançar o laudo do laboratório');
-});
-
-test('guia da tela aberta destaca o elemento real', async ({ page }) => {
-  await abrirLaudosComStub(page);
-  await page.evaluate(() => guiaAbrir('lancar-laudo', { voltarCentral: false }));
-
-  await expect(page.locator('.guia-spot')).toBeVisible();
-  const cobre = await page.evaluate(() => {
-    const s = document.querySelector('.guia-spot').getBoundingClientRect();
-    const a = document.getElementById('tbody-fila').getBoundingClientRect();
-    return s.left <= a.left + 1 && s.right >= a.right - 1 && s.top <= a.top + 1;
-  });
-  expect(cobre).toBe(true);
+  await expect(page.locator('#aju-gaveta')).toContainText('Lançar um laudo');
+  await expect(page.locator('#aju-gaveta')).toContainText('O caminho de uma coleta');
 });
 
 test('aba Capacitação existe e lê a RPC do relatório, nunca a tabela direto', async ({ page }) => {
@@ -115,6 +97,13 @@ test('aba Capacitação existe e lê a RPC do relatório, nunca a tabela direto'
   // Os TÍTULOS vêm do catálogo do cliente — o banco não guarda texto de guia.
   await expect(page.locator('#tbody-capacitacao')).toContainText('Fazer uma coleta');
 
+  // Telas de mesa: títulos do catálogo da gaveta (js/ajuda/agua.js), inclusive os slugs antigos.
+  await page.evaluate(() => { document.getElementById('tbody-capacitacao').innerHTML = '' });
+  await page.locator('#cap-escopo').selectOption('agua-mesa');
+  await expect(page.locator('#tbody-capacitacao')).toContainText('Ana');
+  expect(await page.evaluate(() => SigucAjuda.guiasDoEscopo('agua', 'agua-mesa').then(g => g.map(x => x.slug))))
+    .toEqual(expect.arrayContaining(['caminho-do-dado', 'lancar-laudo', 'conferir-quarentena', 'cadastros-agua', 'ler-o-painel', 'mapa-das-coletas']));
+
   const r = await page.evaluate(() => ({
     rpcs: window.__rpcChamadas.map(c => c.nome),
     tabelas: window.__tabelas || [],
@@ -123,30 +112,6 @@ test('aba Capacitação existe e lê a RPC do relatório, nunca a tabela direto'
   // A tabela nunca é lida direto: a RLS só devolveria as linhas do
   // próprio usuário, e o relatório precisa do módulo inteiro.
   expect(r.tabelas).not.toContain('capacitacao_conclusoes');
-});
-
-test('catálogo da mesa é íntegro (slugs únicos, passos presentes, verbetes apontando para guia existente)', async ({ page }) => {
-  await abrirLaudosComStub(page);
-  const r = await page.evaluate(() => {
-    const g = AGUA_GUIAS_MESA.guias;
-    const slugs = g.map(x => x.slug);
-    return {
-      duplicados: slugs.filter((s, i) => slugs.indexOf(s) !== i),
-      semPassos: g.filter(x => !(x.passos || []).length).map(x => x.slug),
-      semTitulo: g.filter(x => !x.titulo || !x.resumo).map(x => x.slug),
-      verbetesOrfaos: Object.entries(AGUA_GUIAS_MESA.verbetes || {})
-        .filter(([, v]) => v.guia && !slugs.includes(v.guia)).map(([k]) => k),
-      escopo: AGUA_GUIAS_MESA.escopo,
-    };
-  });
-  expect(r.duplicados).toEqual([]);
-  expect(r.semPassos).toEqual([]);
-  expect(r.semTitulo).toEqual([]);
-  expect(r.verbetesOrfaos).toEqual([]);
-  // O escopo alimenta capacitacao_conclusoes.escopo (migration 327) e
-  // dele sai o módulo — 'agua-mesa' precisa continuar começando por
-  // 'agua', senão o relatório de capacitação checa a permissão errada.
-  expect(r.escopo.split('-')[0]).toBe('agua');
 });
 
 // Guarda geral, achada por um bug REAL desta entrega: `js/agua-laudo-kpis.js`

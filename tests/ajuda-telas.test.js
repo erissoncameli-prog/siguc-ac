@@ -1,4 +1,4 @@
-// ── SIGUC · Ajuda da tela, fases 1 a 3 (Principal, DEUC, Frota, Brigadas e Biomonitor): guias percorridos na página REAL ──
+// ── SIGUC · Ajuda da tela, telas de mesa das fases 1 a 4: guias percorridos na página REAL ──
 // Executar: npx playwright test tests/ajuda-telas.test.js   (servidor estático na raiz, porta 5500)
 // AJUDA_FOTOS=<pasta> guarda uma foto de cada passo. O conteúdo (alvo existe, nada clica em salvar) é de tests/ajuda.test.js.
 //
@@ -27,6 +27,15 @@ const TABELAS = {
   frota_fontes_recurso: [{ id: 'f1', tipo: 'orcamentaria', codigo: 'FR-1', descricao: 'Fonte de teste', ativo: true }],
   pesquisas: [{ id: 'p1', titulo: 'Aves', tipo: 'fauna', etapa: 'triagem', uc: UC, uc_id: 'uc1', atualizado_em: '2026-10-01', criado_em: '2026-09-01' }],
 }
+// Projetos: números inventados (repositório público)
+const RPCS = {
+  painel_ucs_dados: PAINEL, minha_posicao: [{ nivel: 'chefe_deuc' }],
+  fa_dados: { pode_editar: true, produtos: [{ codigo: 'P1', ordem: 1, nome: 'Produto de teste', area: 'Área A', valor: 10000, fisico_pct: 25 }],
+    itens: [{ codigo: '1.1', produto: 'P1', ordem: 1, rubrica: 'Serviços', descricao: 'Serviço de teste', quantidade: 1, unidade: 'un', valor: 10000, situacao: 'nao_iniciado', pago_anterior: 0 }],
+    processos: [], empenhos: [], pagamentos: [], importacoes: [], prazos: [], textos: [], evidencias: [] },
+  socio_catalogo: [{ id: 's1', codigo: 'TESTE', titulo: 'Questionário de teste', finalidade: 'Teste', unidade_analise: 'domicilio', ativo: true, departamento_sigla: 'DEP', departamento_nome: 'Departamento' }],
+  socio_meus_departamentos: [{ unidade_org_id: 'd1', sigla: 'DEP', nome: 'Departamento', origem: 'lotacao' }],
+}
 const TELAS = {
   'dashboard-executivo': '.nivel-tabs', 'unidades': '#tab-lista tbody tr', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-corpo tr', 'mapa': '.wg-trilho',
@@ -36,9 +45,17 @@ const TELAS = {
   'validacao-campo': '#lista-registros > *', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#aba-brigadas',
   'biomonitor-validacao': '#stats-bar > *', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#stats-bar > *', 'biomonitor-equipamentos': '#tbody-equip',
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#aba-grupos',
+  'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#tbody-fila', 'agua-conferencia': '#tbody-ag', 'agua-relatorios': '#rl-conteudo',
+  'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhe-lista', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
+  'socio-questionarios': '#aba-catalogo', 'fundo-amazonia': '#fam-btn-importar',
+  'usuarios': '#us-kpis', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#tab-cargos', 'configuracoes': '#pane-privacidade',
+  'saude-sistema': '#saude-essenciais > *', 'meus-dados': '#lgpd-md-root',
 }
 // Passos que prometem um alvo que só existe depois de uma ação da pessoa (resultado do SICAR, ponto no mapa, lista aberta).
 const SEM_ALVO = {
+  'lancar-laudo': ['Escolha o laboratório', 'Anexe o PDF', 'Deixe o SIGUC ler', 'Confira os números', 'Data de recebimento', 'Agora é com você'],
+  'conferir-quarentena': ['Leia o motivo', 'Compare com o laudo', 'Escreva o que achou', 'Tem certeza?', 'Ainda em dúvida?'],
+  'boletim-fazer': ['Data', 'Avisos'], 'socio-pedir': ['Para quê', 'Até quando', 'Agora é com você'],
   'campo-validar': ['Leia os dados', 'Veja o lugar', 'Decida', 'Agora é com você'],
   'ninhos-transferir': ['Confira os números', 'Agora é com você'],
   'frota-aprovar': ['Leia o pedido', 'Escolha o veículo', 'Escolha o motorista', 'Agora é com você'],
@@ -70,7 +87,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
   })
   if (usuario) await page.addInitScript(u => { window.__USUARIO_TESTE = u }, usuario)
   await page.addInitScript({ path: FALSO })
-  await page.addInitScript(([tema, tabelas, painel]) => {
+  await page.addInitScript(([tema, tabelas, rpcs]) => {
     localStorage.setItem('siguc_tema', tema)
     window.__GRAVOU = []
     const base = window.supabase.createClient
@@ -79,8 +96,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
       return new Proxy(c, { get(o, k) {
         if (k === 'rpc') return (fn, args) => {
           if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach/.test(fn)) window.__GRAVOU.push(fn)
-          return fn === 'painel_ucs_dados' ? Promise.resolve({ data: painel, error: null })
-            : fn === 'minha_posicao' ? Promise.resolve({ data: [{ nivel: 'chefe_deuc' }], error: null }) : o.rpc(fn, args)
+          return fn in rpcs ? Promise.resolve({ data: structuredClone(rpcs[fn]), error: null }) : o.rpc(fn, args)
         }
         if (k === 'from') return t => {
           let n = 0
@@ -95,7 +111,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
         return o[k]
       } })
     }
-  }, [tema, TABELAS, PAINEL])
+  }, [tema, TABELAS, RPCS])
   await page.goto(`${BASE}/pages/${tela}.html`)
   await page.locator(TELAS[tela]).first().waitFor({ state: 'attached', timeout: 20000 })
   if (tela === 'mapa') await page.waitForFunction(() => typeof _wg !== 'undefined' && _wg.mapa && document.querySelector('[data-moc="nova"]'), null, { timeout: 20000 })

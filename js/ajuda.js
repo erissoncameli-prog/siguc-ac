@@ -16,7 +16,7 @@
 ;(function () {
   if (window.SigucAjuda) return
 
-  // tela → arquivo de conteúdo. As que faltam entram por fase (docs/ajuda/plano.md, §5).
+  // tela → arquivo de conteúdo (toda tela de mesa; tests/ajuda.test.js reprova a que faltar)
   const TELAS = {
     'dashboard': 'geral', 'dashboard-executivo': 'principal', 'mapa': 'principal', 'unidades': 'principal',
     'painel-gestor': 'deuc', 'painel-ucs': 'deuc', 'painel-fogo-desmatamento': 'deuc', 'relatorios': 'deuc', 'pesquisas': 'deuc',
@@ -25,10 +25,15 @@
     'validacao-campo': 'brigadas', 'relatorios-brigadas': 'brigadas', 'admin-brigadas': 'brigadas',
     'biomonitor-validacao': 'biomonitor', 'biomonitor-transferencias': 'biomonitor', 'biomonitor-bercarios': 'biomonitor', 'biomonitor-equipamentos': 'biomonitor',
     'relatorios-biomonitor': 'biomonitor', 'analise-cientifica-biomonitor': 'biomonitor', 'admin-biomonitor': 'biomonitor',
+    'agua-mapa': 'agua', 'agua-pontos': 'agua', 'agua-laudos': 'agua', 'agua-conferencia': 'agua', 'agua-relatorios': 'agua',
+    'rh-bacias': 'agua', 'rh-estacoes': 'agua', 'rh-boletim': 'agua', 'ar-qualidade': 'agua',
+    'socio-questionarios': 'projetos', 'fundo-amazonia': 'projetos',
+    'usuarios': 'sistema', 'historico-acessos': 'sistema', 'estrutura-organizacional': 'sistema', 'configuracoes': 'sistema', 'saude-sistema': 'sistema', 'meus-dados': 'sistema',
   }
   // Telas que são ABAS de outra (cada uma num iframe ?embed=1). A de fora marca o botão da aba com
   // data-ajuda-tela: a gaveta mostra a ajuda da aba aberta, e o guia abre a aba em tela inteira.
   const DENTRO = Object.fromEntries(['manutencao', 'abastecimentos', 'contratos', 'veiculos', 'inspecoes', 'desempenho'].map(a => ['frota-' + a, 'frota-administrar']))
+  DENTRO['historico-acessos'] = 'usuarios'   // não está no menu: chega-se por Usuários
   const PASSEIO = 'conhecer-o-siguc'
 
   const BASE = (document.currentScript && document.currentScript.src || '../js/ajuda.js').replace(/js\/ajuda\.js(\?.*)?$/, '')
@@ -74,7 +79,7 @@
   // ── Quem vê o quê ───────────────────────────────────────────────────────────
   // Tela: a que está no menu da pessoa (o menu já aplica as permissões). Guia: `nivel: 'editar'`
   // some para quem só visualiza. Sem a informação, mostra (a tela e o banco é que decidem).
-  const telaLiberada = t => t === TELA || !!document.querySelector(`#sidebar .nav-item[href$="/${DENTRO[t] || t}.html"]`)
+  const telaLiberada = t => t === TELA || t === 'meus-dados' || !!document.querySelector(`#sidebar .nav-item[href$="/${DENTRO[t] || t}.html"]`)
   function guiaLiberado(g) {
     if (g.nivel !== 'editar' || !g.modulo || typeof appState === 'undefined') return true
     if (appState.perfil === 'super_admin' || (appState.usuario && appState.usuario.perfil === 'super_admin')) return true
@@ -252,5 +257,11 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', esperarBotao); else esperarBotao()
 
-  window.SigucAjuda = { registrar, abrir, fechar, TELAS, conteudo }
+  // Títulos dos guias de um escopo (aba Capacitação de pages/agua-pontos.html)
+  async function guiasDoEscopo(arquivo, escopo) {
+    try { await script(`js/ajuda/${arquivo}.js`) } catch (e) { return [] }
+    return Object.values(conteudo.telas).filter(c => c.escopo === escopo).flatMap(c => c.guias)
+  }
+
+  window.SigucAjuda = { registrar, abrir, fechar, guiasDoEscopo, TELAS, conteudo }
 })()

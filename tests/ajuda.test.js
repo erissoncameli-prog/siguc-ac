@@ -67,6 +67,12 @@ const titulo = page => page.locator('#guia-raiz .guia-titulo')
 const prox = page => page.locator('[data-guia-prox]')
 const gravou = page => page.evaluate(() => window.__RPC.filter(r => /_salvar|demanda_acao|demanda_sei|avancar/.test(r[0])).map(r => r[0]))
 
+test('conteúdo completo: toda tela de mesa tem ajuda', () => {
+  const SEM_AJUDA = ['brigadas', 'frota-app']   // sem entrada no menu · app de campo (só usa os helpers do layout)
+  const mesa = fs.readdirSync(path.join(RAIZ, 'pages')).filter(f => f.endsWith('.html') && /gerarLayout\('/.test(ler('pages/' + f))).map(f => f.replace('.html', ''))
+  expect(mesa.filter(t => !TELAS.includes(t) && !SEM_AJUDA.includes(t))).toEqual([])
+})
+
 test('conteúdo completo, alvos existem e nenhum passo clica em botão que grava', () => {
   const layout = ler('js/layout.js') + ler('js/tema.js')
   for (const t of TELAS) {
@@ -110,7 +116,7 @@ test('botão só onde há conteúdo; gaveta, busca sem acento e Esc', async ({ p
   await expect(page.locator('#aju-gaveta')).toBeHidden()
   await expect(page.locator('#topbar-guia')).toBeFocused()
 
-  await abrir(page, 'usuarios.html')
+  await abrir(page, 'brigadas.html')   // única tela de mesa sem ajuda: nenhuma outra leva até ela
   await page.waitForTimeout(400)
   await expect(page.locator('#topbar-guia')).toBeHidden()
 })

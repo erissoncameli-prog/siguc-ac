@@ -190,7 +190,7 @@ e registro de capacitação no banco. O que mudou em relação ao estudo:
   com destaque de elemento (Fase 2) e o app ganhou o sandbox (Fase 3).
 - **§6 — as telas de mesa entraram** (`agua-laudos`, `agua-conferencia`,
   `agua-pontos`, `agua-relatorios`, `agua-mapa`), com catálogo próprio
-  (`js/agua-guias-mesa.js`, escopo 'agua-mesa') e entrada pelo botão
+  (hoje `js/ajuda/agua.js`, escopo 'agua-mesa') e entrada pelo botão
   "Ajuda" da topbar.
 - **§5 vale como escrito**: conteúdo no código. Mas o PROGRESSO passou a
   ser também registrado no banco (migration 327), a pedido do usuário —

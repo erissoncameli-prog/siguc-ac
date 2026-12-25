@@ -1,0 +1,82 @@
+// Ajuda — Diagnóstico Socioeconômico e Fundo Amazônia. Regras de texto em docs/ajuda/plano.md (§4).
+// Mudou o texto de um guia ⇒ versao + 1.
+;(function () {
+  const N_QU = { abrir: '[onclick="abrirNovo()"]', janela: '#nv-codigo', fechar: '#modal-novo .modal-close' }
+  const CATAL = { abrir: '#aba-catalogo', janela: '#aba-catalogo[aria-selected="true"]' }
+  const fa = a => ({ abrir: `[data-aba="${a}"]`, janela: `[data-aba="${a}"][aria-selected="true"]` })
+  const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
+
+  SigucAjuda.registrar({ telas: {
+    'socio-questionarios': {
+      titulo: 'Questionários', escopo: 'socio-mesa',
+      resumo: 'Os questionários aplicados nas comunidades. Cada um tem um departamento dono, que decide quem vê.',
+      partes: [
+        { titulo: 'Do meu departamento', alvo: '#aba-meus', texto: 'Os do seu departamento e os que outros liberaram para você.' },
+        { titulo: 'Catálogo', alvo: '#aba-catalogo', texto: 'Todos os questionários da SEMA. Para ver as respostas de outro departamento, peça acesso.' },
+        { titulo: 'Pedidos', alvo: '#aba-pedidos', texto: 'Os que você fez e, se for gestor do questionário, os que esperam a sua decisão.' },
+        { titulo: 'Dentro do questionário', texto: '**Versões** são as perguntas. **Campanhas** são as idas a campo. **Fichas** são as entrevistas. **Indicadores** são os resultados.' },
+        { titulo: 'Nome e localização', texto: 'Só o gestor do questionário e quem fez a entrevista veem quem respondeu.' },
+      ],
+      palavras: ['versao_quest', 'campanha_quest', 'ficha', 'lotacao'],
+      guias: [
+        { slug: 'socio-novo', titulo: 'Criar um questionário', icone: 'plus', versao: 1, requer: '[onclick="abrirNovo()"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirNovo()"]', acao: 'clique', texto: 'Aqui você cria só a capa. As perguntas vêm depois.', faca: 'clique em **Novo questionário**.' },
+          { titulo: 'Departamento', alvo: '#nv-dep', dentro: N_QU, texto: 'O dono do questionário. É ele que decide quem tem acesso.' },
+          { titulo: 'Código', alvo: '#nv-codigo', dentro: N_QU, acao: 'escrever', texto: 'Uma palavra curta, como **PESCA**. Ela aparece no número de cada ficha.', faca: 'escreva o código.' },
+          { titulo: 'Título', alvo: '#nv-titulo', dentro: N_QU, acao: 'escrever', texto: 'O nome completo da pesquisa.', faca: 'escreva o título.' },
+          { titulo: 'Para que serve', alvo: '#nv-finalidade', dentro: N_QU, texto: 'Explique em uma ou duas frases. Todos leem isto no catálogo.' },
+          { titulo: 'Agora é com você', alvo: '#nv-salvar', dentro: N_QU, texto: 'Clique em **Criar**. Depois monte as perguntas em **Versões** e chame a equipe em **Equipe**.', nota: NAO_SALVA },
+        ] },
+        { slug: 'socio-pedir', titulo: 'Pedir acesso a um questionário', icone: 'key', versao: 1, passos: [
+          { titulo: 'Abra o catálogo', alvo: '#aba-catalogo', acao: 'clique', texto: 'Ele mostra os questionários de todos os departamentos.', faca: 'clique em **Catálogo**.' },
+          { titulo: 'Ache o questionário', alvo: '#soc-tbody', dentro: CATAL, acao: 'clique', clicavel: '#soc-tbody .btn-primary', texto: 'Use a busca, se a lista for longa.', faca: 'clique em **Pedir acesso** na linha dele.' },
+          { titulo: 'O que você precisa', texto: 'Peça só o necessário: **Números**, **Ler fichas** ou **Aplicar**. Ninguém recebe nome nem localização por aqui.' },
+          { titulo: 'Para quê', alvo: '#pd-just', texto: 'Explique o uso, com pelo menos 20 letras. O gestor decide por este texto.' },
+          { titulo: 'Até quando', alvo: '#pd-fim', texto: 'No máximo um ano. Depois disso, o acesso termina sozinho.' },
+          { titulo: 'Agora é com você', alvo: '#pd-enviar', texto: 'Clique em **Enviar pedido** e acompanhe a resposta em **Pedidos**.', nota: 'O guia não envia por você.' },
+        ] },
+        { slug: 'socio-campo', titulo: 'Da pergunta ao resultado', icone: 'list', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Monte as perguntas', texto: 'Abra o questionário e vá em **Versões**. Versão publicada não muda mais: para corrigir, crie outra.' },
+          { titulo: 'Escolha a equipe', texto: 'Em **Equipe**, diga quem vai entrevistar.' },
+          { titulo: 'Crie a campanha', texto: 'Em **Campanhas**, informe o período e o lugar e escale os entrevistadores.' },
+          { titulo: 'Vá a campo', texto: 'As entrevistas são feitas no **App de campo**, mesmo sem internet. Dá para treinar antes, sem misturar com as de verdade.' },
+          { titulo: 'Valide as fichas', texto: 'Em **Fichas**, confira cada entrevista. Se faltar algo, devolva dizendo o quê.' },
+          { titulo: 'Veja os resultados', texto: '**Indicadores** conta só as fichas validadas. Com menos de 5, o número não aparece, para ninguém ser identificado.' },
+        ] },
+      ],
+    },
+
+    'fundo-amazonia': {
+      titulo: 'Fundo Amazônia', escopo: 'fundo-amazonia-mesa',
+      resumo: 'O dinheiro e as entregas da SEMA no projeto do Fundo Amazônia.',
+      partes: [
+        { titulo: 'As abas', alvo: '.fam-topo', texto: 'O **Painel** resume. As outras mostram os itens, as contratações, os pagamentos, os prazos e o relatório técnico.' },
+        { titulo: 'Duas visões', alvo: '[onclick="fapTrocar()"]', texto: 'O Painel abre na **visão da gestão**, mais direta. **Mesa de controle** traz cada item e o que pede atenção.' },
+        { titulo: 'Financeiro e físico', texto: '**Financeiro** é quanto já foi pago. **Físico** é quanto do trabalho está pronto. Os dois não precisam andar juntos.' },
+        { titulo: 'Um produto não cobre o outro', texto: 'O saldo de um produto não pode ser usado em outro.' },
+        { titulo: 'Pagamentos incompletos', texto: 'Quando falta importar um relatório do SICAF, a tela avisa. Até lá, o valor pago aparece menor do que é.' },
+      ],
+      palavras: ['sicaf', 'empenho', 'sei'],
+      guias: [
+        { slug: 'fundo-sicaf', titulo: 'Atualizar os pagamentos', icone: 'upload', versao: 1, modulo: 'fundo-amazonia', nivel: 'editar', requer: '#fam-btn-importar', soMostrar: true, passos: [
+          { titulo: 'Tenha o relatório em mãos', texto: 'É o PDF que sai do SICAF, um para cada fonte de recurso. Não use foto nem papel digitalizado.' },
+          { titulo: 'Importe', alvo: '#fam-btn-importar', texto: 'Escolha o PDF. O SIGUC mostra quantos pagamentos achou e o total, e só grava se você confirmar.' },
+          { titulo: 'Confira o total', texto: 'Compare com o que está impresso no papel. Importar o mesmo relatório de novo não repete pagamento.' },
+          { titulo: 'Diga de qual item é', alvo: '[data-aba="pagamentos"]', dentro: fa('pagamentos'), texto: 'Em **Pagamentos**, escolha o item de cada empenho novo. Vale para todos os pagamentos dele, inclusive os próximos.' },
+        ] },
+        { slug: 'fundo-processo', titulo: 'Acompanhar uma contratação', icone: 'clipboard', versao: 1, modulo: 'fundo-amazonia', nivel: 'editar', requer: '#fam-btn-importar', soMostrar: true, passos: [
+          { titulo: 'Abra Processos', alvo: '[data-aba="processos"]', texto: 'Cada contratação em andamento fica nesta aba.' },
+          { titulo: 'Registre', alvo: '[onclick="faEditarProcesso()"]', dentro: fa('processos'), texto: '**Novo processo** pede o item, a etapa, com quem está e o próximo passo.' },
+          { titulo: 'Mantenha em dia', texto: 'Clique no nome do processo sempre que ele mudar de mão. Parado há 30 dias ou mais, ele fica vermelho.' },
+          { titulo: 'Veja a fila', texto: 'Na **Mesa de controle**, a fila mostra em que etapa está cada um.' },
+        ] },
+        { slug: 'fundo-relatorio', titulo: 'Emitir o relatório técnico', icone: 'file-text', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Abra Relatório', alvo: '[data-aba="relatorio"]', dentro: fa('relatorio'), texto: 'Os números entram sozinhos. Os textos são escritos aqui.' },
+          { titulo: 'Leia os textos', texto: 'Veja a data de cada um. Texto antigo pode não combinar com os números de hoje.' },
+          { titulo: 'Emita', alvo: '[onclick="faEmitir(this)"]', dentro: fa('relatorio'), texto: 'O SIGUC gera um arquivo do Word. Se faltar algum dado, ele avisa, mas emite.' },
+          { titulo: 'Revise antes de assinar', texto: 'Abra no Word e leia do começo ao fim.' },
+        ] },
+      ],
+    },
+  } })
+})()

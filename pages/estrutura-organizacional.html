@@ -295,64 +295,7 @@
   </div>
 </div>
 
-<!-- Botão flutuante de ajuda -->
-<button class="fab-ajuda" onclick="toggleAjuda()" title="Como funciona" aria-label="Ajuda">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-</button>
-
-<div class="ajuda-painel mesa-ov mesa-gaveta" id="ajuda-painel" data-pilha="propria">
-  <div class="ajuda-painel-header">
-    <div class="ajuda-painel-titulo">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      Como vincular um servidor a um cargo
-    </div>
-    <button class="ajuda-fechar" onclick="toggleAjuda()" aria-label="Fechar ajuda"><span data-icon="x"></span></button>
-  </div>
-
-  <div class="ajuda-passos">
-    <div class="ajuda-passo">
-      <div class="ajuda-num">1</div>
-      <div>
-        <div class="ajuda-passo-label">Crie a unidade organizacional</div>
-        <div class="ajuda-passo-desc">Acesse a aba <strong>Unidades</strong> e clique em <em>Nova Unidade</em>. Informe sigla, nome e tipo (divisão, departamento etc.). O cargo de chefia é criado automaticamente.</div>
-      </div>
-    </div>
-    <div class="ajuda-conector"></div>
-    <div class="ajuda-passo">
-      <div class="ajuda-num">2</div>
-      <div>
-        <div class="ajuda-passo-label">Cadastre o servidor como usuário</div>
-        <div class="ajuda-passo-desc">O servidor precisa ter um cadastro ativo no sistema antes de ser vinculado a um cargo. Acesse <a href="usuarios.html">Usuários</a> e registre-o caso ainda não esteja cadastrado.</div>
-      </div>
-    </div>
-    <div class="ajuda-conector"></div>
-    <div class="ajuda-passo">
-      <div class="ajuda-num">3</div>
-      <div>
-        <div class="ajuda-passo-label">Registre a ocupação do cargo</div>
-        <div class="ajuda-passo-desc">Na aba <strong>Cargos</strong>, localize o cargo desejado e clique em <em>Registrar ocup.</em> Selecione o servidor, informe a portaria de nomeação e a data de início.</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="ajuda-nota">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-    Um servidor pode ocupar cargos em mais de uma unidade. Basta registrar múltiplas ocupações para o mesmo usuário.
-  </div>
-</div>
-
 <script>
-function toggleAjuda() {
-  document.getElementById('ajuda-painel').classList.toggle('aberto')
-}
-document.addEventListener('click', e => {
-  const painel = document.getElementById('ajuda-painel')
-  if (!painel) return
-  if (!painel.contains(e.target) && !e.target.closest('.fab-ajuda')) {
-    painel.classList.remove('aberto')
-  }
-})
-
 const NIVEL_LABEL = {
   secretario:'Secretário', diretor:'Diretor', coordenador:'Coordenador',
   chefe_deuc:'Chefe de Depto.', gestor_uc:'Gestor de UC',
@@ -382,14 +325,14 @@ let _semLotacao = []
     gerarLayout('Estrutura Organizacional', 'estrutura-organizacional') +
     `<div class="fade-in">
       <div class="tabs">
-        <button class="tab-btn ativo" onclick="ativarAba('organograma', this)">Organograma</button>
-        <button class="tab-btn" onclick="ativarAba('cargos', this)">Cargos</button>
-        <button class="tab-btn" onclick="ativarAba('delegacoes', this)">Delegações</button>
-        <button class="tab-btn" onclick="ativarAba('unidades', this)">Unidades</button>
-        <button class="tab-btn" onclick="ativarAba('lotacoes', this)">Lotações</button>
+        <button class="tab-btn ativo" data-aba="organograma" onclick="ativarAba('organograma', this)">Organograma</button>
+        <button class="tab-btn" data-aba="cargos" onclick="ativarAba('cargos', this)">Cargos</button>
+        <button class="tab-btn" data-aba="delegacoes" onclick="ativarAba('delegacoes', this)">Delegações</button>
+        <button class="tab-btn" data-aba="unidades" onclick="ativarAba('unidades', this)">Unidades</button>
+        <button class="tab-btn" data-aba="lotacoes" onclick="ativarAba('lotacoes', this)">Lotações</button>
         ${usuario.perfil === 'super_admin' ? `
-        <button class="tab-btn" onclick="ativarAba('modulos-setor', this)">Acesso por Setor</button>
-        <button class="tab-btn" onclick="ativarAba('credenciamentos', this)">Credenciamentos</button>` : ''}
+        <button class="tab-btn" data-aba="modulos-setor" onclick="ativarAba('modulos-setor', this)">Acesso por Setor</button>
+        <button class="tab-btn" data-aba="credenciamentos" onclick="ativarAba('credenciamentos', this)">Credenciamentos</button>` : ''}
       </div>
 
       <div id="tab-organograma" class="tab-panel ativo">

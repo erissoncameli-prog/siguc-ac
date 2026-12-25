@@ -5,6 +5,10 @@
 
 ## Estado atual — 25/12/2026
 
+- **Ajuda guiada, fase 4 — a última das telas de mesa (25/12, só no branch `claude/busy-bohr-68qld1`, aguarda o ok do dono para a `main`)**:
+  Água, Bacias, Plataformas, Boletim, Ar, Socioeconômico, Fundo Amazônia e Sistema: 17 telas, 28 guias. Saíram a ajuda antiga da Água
+  (`js/agua-guias-mesa.js`) e o botão "?" da Estrutura Organizacional, com o conteúdo levado para a gaveta. Falta: cada setor conferir os
+  textos; depois, fase 5 (apps de campo e Portal do Pesquisador; gera APK). `tests/agua-mapa.test.js` não roda nesta sessão (unpkg bloqueado).
 - **Ajuda guiada, fase 3 — Brigadas e Biomonitor (25/12, na `main`)**: 3 telas
   de Brigadas e 7 do Biomonitor, 17 guias. `pages/brigadas.html` ficou sem ajuda: nenhuma tela leva até ela (candidata a sair). Visto e não
   mexido: na Validação de Ninhos o botão Validar grava na hora, sem confirmação. Falta: DEUC e DEBIO conferirem os textos; depois, fase 4.

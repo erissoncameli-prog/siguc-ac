@@ -97,7 +97,7 @@ function faRender() {
   // Na visão da gestão o título e os botões ficam na abertura (fapGestaoHTML).
   document.getElementById('fam').innerHTML = `
     <div class="fam-topo"><div class="mesa-abas" role="tablist" aria-label="Partes do controle" onkeydown="faTeclaAba(event)">${FA_ABAS.map(([id, r]) =>
-      `<button type="button" class="mesa-aba" role="tab" id="fam-aba-${id}" aria-controls="fam-corpo" aria-selected="${id === _fa.aba}" tabindex="${id === _fa.aba ? 0 : -1}" onclick="faIr('${id}')">${r}</button>`).join('')}</div>
+      `<button type="button" class="mesa-aba" role="tab" id="fam-aba-${id}" data-aba="${id}" aria-controls="fam-corpo" aria-selected="${id === _fa.aba}" tabindex="${id === _fa.aba ? 0 : -1}" onclick="faIr('${id}')">${r}</button>`).join('')}</div>
       ${painel ? `<button type="button" class="btn btn-secondary" data-foco="ver" onclick="fapTrocar()">${bico(gestao ? 'layers' : 'bar-chart')} ${gestao ? 'Mesa de controle' : 'Visão da gestão'}</button>` : ''}</div>
     ${gestao ? '' : `<header class="fam-cab"><div><h1>${painel ? 'Mesa de controle' : 'Fundo Amazônia'}</h1>
       <p>Rumo ao Desmatamento Ilegal Zero no Acre, Fase II. Produtos sob responsabilidade da SEMA.${c.corte ? ` Pagamentos até ${famDataBr(c.corte)}.` : ''}</p></div>${faAcoesHTML(painel)}</header>`}
