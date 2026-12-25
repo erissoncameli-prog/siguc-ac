@@ -5,6 +5,9 @@
 
 ## Estado atual — 25/12/2026
 
+- **ASV no Mapa das UCs (25/12, `main`)**: camada "Autorizações de desmate" com filtro dentro/fora de UC e por situação; "Analisar área"
+  volta a contar ASV; prazo encerrado = vencida. Migrations 395 e 395b aplicadas. 6 das 48 estão dentro de UC, 15 no prazo. Sem mudança em
+  `pwa/sw.js`. Falta conferir em produção com usuário real.
 - **ASV do SINAFLOR paradas desde 06/06 (25/12, `main`)**: o IBAMA mudou o cabeçalho do arquivo; corrigido em
   `supabase/functions/sincronizar-sinaflor`, publicado e carga rodada em 25/12: 48 autorizações (17 vigentes, 28 vencidas, 3 suspensas).
   Pendente à parte: 6 e-mails da Gestão de Pesquisa parados desde junho (401 em `pesquisa-email` e falta `RESEND_API_KEY`).

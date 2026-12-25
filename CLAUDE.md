@@ -3173,6 +3173,19 @@ o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redire
   - **Equipe saiu** (endereço antigo → Unidades). A tabela `equipe_servidores` ficou no banco (cargo e vínculo), sem tela.
   - Guardas: `tests/unidades-gestor.test.js` (4), `tests/painel-gestor-avisos.test.js`, `supabase/tests/car/34_gestor_da_uc.sql`.
 
+## Regra do sistema — autorizações de desmate (ASV) no Mapa das UCs (migrations 395/395b, 25/12/2026)
+Tema "Autorizações de desmate" do Catálogo, `js/mapa-asv.js` (prefixo `asv`), dados de `mapa_asv()` (`pode_ver('mapa')`, sem CPF/CNPJ,
+detentor nem nome do imóvel).
+- **O IBAMA publica só o ponto central** (`sinaflor_asv.geom` é sempre nulo): "dentro da UC" = o ponto cai na UC; linha de transmissão
+  pode atravessar uma UC com o ponto fora. A tela diz isso; nunca desenhar círculo do tamanho da área. Consulta nova de ASV por área usa o
+  ponto (`mapa_analisar_area` procurava o polígono e mostrava 0 em qualquer lugar).
+- **Situação = `situacao_atual(sinaflor_asv)`, fonte única**: "Emitida" com prazo encerrado = vencida, calculada na leitura. A coluna
+  `status` é o que o IBAMA disse: não usar em tela. No cliente: `select('status:situacao_atual')`.
+- Filtros (localização × situação) recortam mapa, legenda, lista e tabela por `asvVisiveis()`. Autorizações no mesmo ponto saem juntas no balão.
+- UC mais próxima pelo índice (`<->`) e só então a distância em metros: medir as 21 UCs em `geography` levava 3 s.
+- Balões do mapa abrem depois da coluna de botões e abaixo da "Linha do Tempo" (`_wgFolgaPopups`).
+- Guardas: `tests/mapa-asv.test.js` (5), `supabase/tests/mapa/50_asv.sql`.
+
 ## Regra do sistema — aviso vai para o departamento dono do módulo, nunca por perfil (migration 391, 25/12/2026)
 Os alertas de ninho iam a todo `perfil` gestor/super_admin (13 a 16 pessoas por alerta, a maioria do DEUC). Perfil não diz
 departamento: quem diz é `modulo_unidades` + `usuario_unidades()`.

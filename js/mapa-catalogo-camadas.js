@@ -109,6 +109,14 @@ function mapaCatalogoRegistrar(mapa) {
     legenda: () => [{ simbolo: 'circle', cor: '#dc2626', label: 'DETER — Desmatamento' }],
   })
 
+  C.registrar({
+    id: 'asv', grupo: 'monitoramento', nome: 'Autorizações de desmate (ASV)', fonte: 'IBAMA · SINAFLOR', tipo: 'pontos',
+    ligada: () => asvLigada(),
+    ligar: on => asvLigar(!!on),
+    camadas: () => [_asv.layer],
+    legenda: () => asvItensLegenda(),
+  })
+
   // ── Brigadas e campo ──
   C.registrar({
     id: 'brigadas', grupo: 'campo', nome: 'Registros das brigadas', fonte: 'App Brigadas', tipo: 'pontos',

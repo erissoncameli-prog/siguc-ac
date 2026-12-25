@@ -112,7 +112,7 @@ test('procurar tema no catálogo filtra a lista e os grupos', async ({ page }) =
   await expect(page.locator('#mlb-btn-car')).toBeHidden();
   expect(await page.locator('.wg-cat-grupo:visible').count()).toBe(1);
   await page.fill('#wg-cat-filtro', '');
-  expect(await page.locator('.mlb-tab:visible').count()).toBe(11);
+  expect(await page.locator('.mlb-tab:visible').count()).toBe(12);
 });
 
 test('camadas ativas: esconder, mudar a ordem (lembrada) e opacidade da imagem', async ({ page }) => {
@@ -205,9 +205,9 @@ test('ferramentas acionam a medição e a tela cheia; tela cheia troca o rótulo
 test('moldura sem emoji: temas, títulos dos painéis, trilho e mapa base com ícone SVG', async ({ page }) => {
   await abrir(page);
   const r = await page.evaluate(() => [...document.querySelectorAll('.mlb-tab, .wg-trilho button, .wg-ferr')].map(t => ({ svg: !!t.querySelector('svg.bico'), emoji: /\p{Extended_Pictographic}/u.test(t.textContent) })));
-  expect(r.length).toBe(11 + 6 + 12);   // 11 temas, 6 no trilho (Analisar entrou na etapa 7), 12 ferramentas
+  expect(r.length).toBe(12 + 6 + 12);   // 12 temas, 6 no trilho (Analisar entrou na etapa 7), 12 ferramentas
   for (const t of r) { expect(t.svg).toBe(true); expect(t.emoji).toBe(false); }
-  for (const id of ['areas', 'veg', 'car', 'mun', 'acre', 'alertas', 'brigadas', 'hidro', 'projetos']) {
+  for (const id of ['areas', 'veg', 'car', 'mun', 'acre', 'alertas', 'asv', 'brigadas', 'hidro', 'projetos']) {
     await page.click(`#mlb-btn-${id}`);
     const t = await page.locator('#mlb-dropdown .mlb-dropdown-title').innerText();
     expect(/\p{Extended_Pictographic}/u.test(t), `título do painel ${id}`).toBe(false);

@@ -30,7 +30,7 @@ const WG_TEMA = id => {
   if (id.startsWith('mf:')) return 'meio'
   if (id.startsWith('zee:')) return 'zee'
   if (['uc', 'ti', 'pa'].includes(id)) return 'areas'
-  return ({ municipios: 'mun', acre: 'acre', alertas: 'alertas', focos: 'alertas', brigadas: 'brigadas',
+  return ({ municipios: 'mun', acre: 'acre', alertas: 'alertas', focos: 'alertas', asv: 'asv', brigadas: 'brigadas',
     'area-evitada': 'brigadas', projetos: 'projetos', car: 'car', hidro: 'hidro' })[id] || null
 }
 // Camadas configuradas nos blocos "Mais camadas" do catálogo (ocorrências, zonas, enviadas)
@@ -104,9 +104,10 @@ function _wgFolgaPopups() {
   const r = m.getContainer().getBoundingClientRect()
   const ocupa = sel => { const e = cont.querySelector(sel); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? b : null }
   const gav = ocupa('.wg-gaveta'), tri = ocupa('.wg-trilho'), topo = ocupa('.wg-busca'), st = ocupa('.wg-status')
+  const botoes = ocupa('.leaflet-top.leaflet-left'), linha = ocupa('#tl-fab')   // zoom, medição… cobriam o começo do balão
   const celular = _wgCelular()
-  const esq = celular ? 12 : Math.max(12, ((gav || tri) ? (gav || tri).right - r.left : 0) + 12)
-  const cima = Math.max(12, (topo ? topo.bottom - r.top : 0) + 12)
+  const esq = celular ? 12 : Math.max(12, ((gav || tri) ? (gav || tri).right - r.left : 0) + 12, botoes ? botoes.right - r.left + 8 : 0)
+  const cima = Math.max(12, (topo ? topo.bottom - r.top : 0) + 12, !celular && linha ? linha.bottom - r.top + 8 : 0)
   const baixo = celular ? Math.max(12, (gav ? r.bottom - gav.top : 0) + (tri ? tri.height : 0) + 12) : Math.max(12, (st ? st.height : 0) + 12)
   L.Popup.prototype.options.autoPanPaddingTopLeft = L.point(esq, cima)
   L.Popup.prototype.options.autoPanPaddingBottomRight = L.point(12, baixo)

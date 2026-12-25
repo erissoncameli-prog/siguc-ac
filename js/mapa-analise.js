@@ -291,7 +291,7 @@ function wanResultadoHTML(r) {
     banco = `<p><b>${al.length}</b> alerta(s) nos últimos 90 dias${al.length ? ` (${_wanN(al.reduce((t, a) => t + (Number(a.area_na_analise_ha ?? a.area_ha) || 0), 0))} ha na área)` : ''}.</p>
       <p><b>${fo.length}</b> foco(s) de calor nos últimos 7 dias.</p>
       ${Array.isArray(fa) && fa.length ? `<p>Focos por ano (temporada de fogo, 1º/jul a 4/nov): ${fa.slice(-5).map(x => `${x.ano}: <b>${x.focos}</b>`).join(' · ')}.</p>` : (b.focos_ano_nota ? `<p class="wan-nota">${_wanEsc(b.focos_ano_nota)}</p>` : '')}
-      <p><b>${emb.filter(e => e.situacao === 'vigente').length}</b> embargo(s) vigente(s) de ${emb.length} na área · <b>${asv.length}</b> autorização(ões) de supressão (ASV).</p>
+      <p><b>${emb.filter(e => e.situacao === 'vigente').length}</b> embargo(s) vigente(s) de ${emb.length} na área · <b>${asv.length}</b> autorização(ões) de supressão (ASV) com o ponto central na área${asv.length ? `, ${asv.filter(a => /vigente/i.test(a.situacao)).length} no prazo` : ''}.</p>
       ${Array.isArray(b.ocorrencias) ? `<p><b>${b.ocorrencias.length}</b> ocorrência(s) registrada(s) com ponto na área.</p>` : ''}`
   }
   const car = r.car == null ? '' : r.car.erro ? `<p class="wan-nota">CAR: ${_wanEsc(r.car.erro)}</p>`
