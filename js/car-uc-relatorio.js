@@ -966,7 +966,11 @@ async function _carucFetchWfs(url) {
     const msg = texto.match(/<ows:ExceptionText>([\s\S]*?)<\/ows:ExceptionText>/)?.[1] || `resposta XML (HTTP ${r.status})`
     throw new Error('SICAR: ' + msg.trim().slice(0, 160))
   }
-  if (!r.ok) throw new Error(`SICAR indisponível (HTTP ${r.status})`)
+  if (!r.ok) {
+    let j = null
+    try { j = JSON.parse(texto) } catch (_) {}
+    throw new Error(j?.tipo ? j.error : `SICAR indisponível (HTTP ${r.status})`)
+  }
   return JSON.parse(texto)
 }
 

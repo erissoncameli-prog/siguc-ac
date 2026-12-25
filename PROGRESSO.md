@@ -9,6 +9,9 @@
   painel só no lugar da legenda e do cartão "UCs do Acre", com área por categoria e caixa de mostrar/ocultar; cores novas das categorias;
   "Chandles" → Chandless nos arquivos de `data/`; Terras Indígenas voltam à legenda; na folha impressa o ZEE fica por baixo das UCs. Sem
   migration. `pwa/sw.js` projetos 1 → 2 (`data/uc_acre.geojson` no shell).
+- **Aviso de SICAR em manutenção (25/12, `main`)**: o SICAR parou para manutenção da
+  Dataprev (volta prevista 26/12, 7h) e a tela dizia "tente em alguns minutos". Agora diz manutenção e a previsão. A coleta diária de 25/12
+  falhou por isso; conferir a de 26/12. Sem migration e sem mudança em `pwa/sw.js`.
 - **ASV no Mapa das UCs (25/12, `main`)**: camada "Autorizações de desmate" com filtro dentro/fora de UC e por situação; "Analisar área"
   volta a contar ASV; prazo encerrado = vencida. Migrations 395 e 395b aplicadas. 6 das 48 estão dentro de UC, 15 no prazo. Sem mudança em
   `pwa/sw.js`. Falta conferir em produção com usuário real.

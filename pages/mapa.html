@@ -4994,7 +4994,9 @@ async function _carFetchJson(wfsUrl){
   // HTTP não-2xx = erro do proxy (ex: 502 timeout, 403, etc.)
   if(!res.ok){
     let detalhe = text.substring(0, 150);
-    try{ detalhe = JSON.parse(text)?.error || detalhe; }catch(e){}
+    let j = null;
+    try{ j = JSON.parse(text); detalhe = j?.error || detalhe; }catch(e){}
+    if(j?.tipo) throw new Error(j.error); // manutenção ou recusa do SICAR
     throw new Error(`Proxy HTTP ${res.status}: ${detalhe}`);
   }
   const json = JSON.parse(text);
