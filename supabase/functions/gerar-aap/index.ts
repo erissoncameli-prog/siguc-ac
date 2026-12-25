@@ -178,6 +178,14 @@ Deno.serve(async (req) => {
   }
 
   const p      = pesqRes.data as Record<string, any>
+  // O PDF tem CPF e RG da equipe: só para quem enxerga o processo, e só com a autorização já emitida.
+  const { data: podeVer } = await userSupa.rpc("pesquisa_pode", { p_pesquisa: pesquisa_id, p_acao: "ver" })
+  if (podeVer !== true) {
+    return new Response(JSON.stringify({ error: "Sem permissao para esta pesquisa" }), { status: 403, headers: CORS })
+  }
+  if (!p.aap_numero || !p.aap_assinado_por) {
+    return new Response(JSON.stringify({ error: "A AAP ainda nao foi emitida" }), { status: 409, headers: CORS })
+  }
   const cargos = (cargosRes.data ?? []) as Array<Record<string, string>>
   const equipe = (equipeRes.data ?? []) as Array<Record<string, string>>
 

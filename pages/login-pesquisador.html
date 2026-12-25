@@ -322,7 +322,8 @@ async function fazerLogin() {
     }
 
     // Vincula submissões públicas antigas pelo e-mail, se houver
-    await db.rpc('vincular_pesquisas_por_email').catch(() => {})
+    // consulta do Supabase não tem .catch: com ele o login parava aqui com "Erro ao conectar"
+    try { await db.rpc('vincular_pesquisas_por_email') } catch (_) {}
 
     window.location.replace('portal-pesquisador.html')
   } catch (e) {

@@ -6074,6 +6074,20 @@ monitor para aquele `auth.uid()`. Achado em produção com 1 monitor
   `tests/biomonitor-admin-monitor.test.js` (consistência de fonte entre
   o payload de `salvarMonitor` e o `select` de `carregarDados`).
 
+## Regra do sistema — Gestão de Pesquisa: acesso e documentos (migrations 396–396c, 25/12/2026)
+Plano, decisões e fases em `docs/pesquisa/plano.md` (a Fase 1 troca o fluxo atual pelas 8 etapas da IN SEMAPI nº 1/2021).
+- **Quem pode = `pesquisa_pode(pesquisa, 'ver'|'enviar'|'conferir')`, fonte única** (tabelas filhas, bucket e Edge Functions).
+  `conferir` nunca vale para o próprio pesquisador. Cargo = `pesquisa_tem_cargo(niveis, uc)`; nunca comparar `nivel <> 'x'` numa
+  variável: quem não tem cargo dá NULL e o `IF` deixa passar.
+- **Nada em `pesquisa*` se grava pela tela**, só por função (exceção: o cadastro interno em `pesquisas`, limitado pela policy; e o
+  pesquisador edita os próprios dados de contato, por coluna). Coluna nova em `pesquisadores` que ele edite = `GRANT UPDATE (coluna)`.
+- Bucket `pesquisa-documentos`: caminho **`<pesquisa_id>/<arquivo>`**. O código de acompanhamento mostra o andamento; abrir e enviar
+  documento exige a conta do pesquisador. `anexar_documento_publico` confere se o arquivo chegou.
+- Nome de arquivo e texto do pesquisador vão em `data-*`, nunca dentro de `onclick`: `esc()` não escapa apóstrofo.
+- Consulta do supabase-js não tem `.catch()`: use `try/await`. O login do pesquisador parava por isso.
+- Falha ao consultar SISBIO/SisGen deixa `pendente`; `invalido` só com resposta que diga isso.
+- Guardas: `supabase/tests/pesquisa/10_controle_de_acesso.sql` e `tests/pesquisa-acesso.test.js`.
+
 ## Regra do sistema — Diagnóstico Socioeconômico (migrations 362/362b/362c)
 Questionários de campo de VÁRIOS instrumentos, cada um DONO de um departamento.
 Plano, formato da estrutura e decisões em `docs/socioeconomico/plano.md`. Fase 1

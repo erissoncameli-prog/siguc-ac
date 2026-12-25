@@ -5,10 +5,18 @@
 
 ## Estado atual — 25/12/2026
 
-- **Fechamento da temporada do Biomonitor (25/12; banco já em produção, telas na branch `claude/dreamy-clarke-4g82cg`)**: 6.500
+- **Fechamento da temporada do Biomonitor (25/12; banco e telas na `main`)**: 6.500
   filhotes soltos = 2.189 contados + 4.311 estimados; 50 ninhos predados; 409 ninhos encerrados sem registro individual. Migrations 398 a
-  398d aplicadas. `pwa/sw.js` biomonitor 84 → 85 (na `main`, sai APK). Falta: levar à `main`; abrir os celulares dos monitores com
+  398d aplicadas. `pwa/sw.js` biomonitor 84 → 85 (APK novo). Falta: conferir as telas em produção com usuário real; abrir os celulares dos monitores com
   internet (o que chegar substitui a estimativa).
+- **Gestão de Pesquisa, Fase 0 (25/12, na `main`)**: migrations 396 a 396c aplicadas em
+  produção (quem vê, envia e despacha; o envio pelo portal falhava sempre e voltou). Junto, a 397: duas funções das
+  Brigadas recusam conta sem cadastro em `usuarios`. Falta a `RESEND_API_KEY` (6 e-mails parados desde junho). Próximo: Fase 1, pela norma, em
+  `docs/pesquisa/plano.md`; antes, conferir a IN com o DOE nº 13.117.
+- **Onde parou (25/12)**: ajuda guiada completa (fases 0 a 5) e as duas correções abaixo publicadas; Deploy, QA e APKs em sucesso.
+  Nada pela metade; nenhuma migration nesta entrega. Próximo passo: alguém de cada setor (DEUC, Transporte, DEBIO, DERHQA, quem
+  usa os apps em campo) conferir os textos da ajuda; conferir no site se "com AAP" bate com a tela Gestão de Pesquisa. Texto
+  corrigido = editar `js/ajuda/<grupo>.js` (ou `js/<app>-guias.js`) e subir a `versao` do guia.
 - **Duas correções achadas ao escrever a ajuda (25/12, na `main`)**: Validar em Validação de
   Ninhos pede confirmação; "com AAP" no Dashboard Executivo conta só pesquisa com `aap_numero` (antes, toda que saiu de Submetida).
 - **Ajuda guiada, fase 5 — apps de campo e Portal do Pesquisador, a última (25/12, na `main`;

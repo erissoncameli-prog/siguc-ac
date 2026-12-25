@@ -379,11 +379,11 @@ async function cadastrar() {
 
     // Se sessão imediata (confirmação desabilitada), cria o perfil agora
     if (data.session && data.user) {
-      await db.from('pesquisadores').insert({
+      try { await db.from('pesquisadores').insert({
         user_id: data.user.id, nome_completo: nome, cpf, email,
         rg: rg||null, telefone: tel||null, instituicao: inst,
         titulacao: tit, area_formacao: area, especialidade: esp||null, lattes: lattes||null
-      }).catch(() => {})
+      }) } catch (_) {}
       window.location.replace('portal-pesquisador.html')
       return
     }

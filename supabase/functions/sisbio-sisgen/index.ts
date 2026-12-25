@@ -185,6 +185,16 @@ serve(async (req) => {
       })
     }
 
+    // Só quem trabalha no processo grava o resultado; o pesquisador não valida a própria licença.
+    if (pesquisa_id) {
+      const { data: pode } = await supabase.rpc('pesquisa_pode', { p_pesquisa: pesquisa_id, p_acao: 'conferir' })
+      if (pode !== true) {
+        return new Response(JSON.stringify({ error: 'Sem permissão para esta pesquisa' }), {
+          status: 403, headers: { ...CORS, 'Content-Type': 'application/json' },
+        })
+      }
+    }
+
     // Executa validação
     const resultado = sistema === 'sisbio'
       ? await validarSISBIO(numero.trim())
@@ -197,12 +207,12 @@ serve(async (req) => {
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
       )
       const campo = sistema === 'sisbio' ? {
-        sisbio_status:      resultado.valido ? 'validado' : (resultado.erro ? 'invalido' : 'pendente'),
+        sisbio_status:      resultado.valido ? 'validado' : (resultado.erro ? 'pendente' : 'invalido'),  // falha na consulta não é licença inválida
         sisbio_dados:       resultado.dados,
         sisbio_validado_em: new Date().toISOString(),
         sisbio_validade:    (resultado.dados.validade as string) || null,
       } : {
-        sisgen_status:      resultado.valido ? 'validado' : (resultado.erro ? 'invalido' : 'pendente'),
+        sisgen_status:      resultado.valido ? 'validado' : (resultado.erro ? 'pendente' : 'invalido'),  // falha na consulta não é licença inválida
         sisgen_dados:       resultado.dados,
         sisgen_validado_em: new Date().toISOString(),
       }

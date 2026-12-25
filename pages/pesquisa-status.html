@@ -163,6 +163,10 @@ const DOC_LABEL = {
 
 let _pesquisa = null
 let _arquivoComp = null
+// Documentos só com a conta do pesquisador: o código de acompanhamento mostra o andamento, não abre arquivos.
+let _logado = false
+const AVISO_LOGIN = `<p style="font-size:13px;color:#374151;margin:12px 0 0">Para abrir ou enviar documentos,
+  <a href="login-pesquisador.html" style="color:#166534;font-weight:700">entre com a sua conta de pesquisador</a>.</p>`
 
 // ── Inicialização: carrega env e auto-busca por token na URL ─────
 loadEnv().then(({ supabaseUrl, supabaseKey }) => {
@@ -180,6 +184,7 @@ async function buscar() {
   if (!token) { mostrarErro('Informe o token de acompanhamento.'); return }
 
   mostrarErro('')
+  _logado = !!(await db.auth.getSession()).data?.session
   document.getElementById('resultado').innerHTML =
     '<div style="text-align:center;padding:40px;color:#9CA3AF">Consultando…</div>'
   document.getElementById('resultado').style.display = ''
@@ -222,14 +227,14 @@ function renderResultado() {
   ${docs.map(d => {
     const icone = d.mime_type?.includes('pdf') ? '📄' : d.mime_type?.includes('image') ? '🖼️' : '📎'
     const tam   = d.tamanho_bytes ? ' · ' + fmtBytes(d.tamanho_bytes) : ''
-    const clk   = d.storage_path ? `onclick="abrirDoc('${esc(d.storage_path)}','${esc(d.nome_original)}')"` : ''
+    const clk   = d.storage_path && _logado ? `data-doc="${esc(d.storage_path)}" role="button" tabindex="0"` : ''
     return `
-  <div class="doc-item${d.storage_path ? ' abrivel' : ''}" ${clk}>
+  <div class="doc-item${clk ? ' abrivel' : ''}" ${clk}>
     <span style="font-size:16px;flex-shrink:0">${icone}</span>
     <span class="doc-tipo">${DOC_LABEL[d.tipo] || d.tipo}</span>
     <span class="doc-nome" title="${esc(d.nome_original)}">${esc(d.nome_original)}</span>
     <span class="doc-data">${fmtData(d.criado_em)}${tam}</span>
-    ${d.storage_path ? '<span class="doc-seta">↗</span>' : ''}
+    ${clk ? '<span class="doc-seta">↗</span>' : ''}
   </div>`
   }).join('')}
 </div>` : '<p style="font-size:12px;color:#9CA3AF">Nenhum documento registrado.</p>'
@@ -280,8 +285,8 @@ function renderResultado() {
   </div>
 
   ${p.aap_numero ? `
-  <div class="aap-box${p.aap_pdf_path ? ' abrivel' : ''}"
-    ${p.aap_pdf_path ? `onclick="abrirDoc('${esc(p.aap_pdf_path)}','AAP.pdf')"` : ''}>
+  <div class="aap-box${p.aap_pdf_path && _logado ? ' abrivel' : ''}"
+    ${p.aap_pdf_path && _logado ? `data-doc="${esc(p.aap_pdf_path)}" role="button" tabindex="0"` : ''}>
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <div>
         <div style="font-size:11px;color:#A7F3D0;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Autorização de Acesso e Pesquisa</div>
@@ -289,7 +294,7 @@ function renderResultado() {
         <div class="aap-sub">Autorizado por ${esc(p.aap_assinado_por || '—')}</div>
         ${p.aap_validade ? `<div class="aap-val">✓ Válida até ${p.aap_validade}</div>` : ''}
       </div>
-      ${p.aap_pdf_path ? `<span class="aap-dl">📥 Baixar PDF</span>` : ''}
+      ${p.aap_pdf_path && _logado ? `<span class="aap-dl">📥 Baixar PDF</span>` : ''}
     </div>
   </div>` : ''}
 </div>
@@ -302,7 +307,7 @@ ${isComp ? `
     <div class="comp-msg">${esc(p.complementacao_motivo || '')}</div>
     ${p.complementacao_prazo ? `<div class="comp-prazo">⏰ Prazo: ${p.complementacao_prazo}</div>` : ''}
   </div>
-  <div style="margin-top:4px">
+  ${!_logado ? AVISO_LOGIN : `<div style="margin-top:4px">
     <label style="font-size:12px;font-weight:700;color:#374151;display:block;margin-bottom:6px">Enviar documento solicitado:</label>
     <div class="upload-comp" id="uz-comp" ondragover="event.preventDefault();this.classList.add('has-file')" ondrop="dropComp(event)">
       <input type="file" accept=".pdf,.PDF,.doc,.docx,.jpg,.jpeg,.png" onchange="selecionarComp(this)">
@@ -310,7 +315,7 @@ ${isComp ? `
       <div id="fi-comp" style="font-size:12px;color:#15803D;font-weight:600;margin-top:6px;display:none"></div>
     </div>
     <button class="btn btn-primary" id="btn-comp" onclick="enviarComplementacao()" style="margin-top:12px">Enviar documento →</button>
-  </div>
+  </div>`}
 </div>` : ''}
 
 <!-- Documentos -->
@@ -318,7 +323,8 @@ ${isComp ? `
   <div style="font-size:14px;font-weight:800;color:#374151;margin-bottom:14px">📁 Documentos entregues</div>
   ${docsHtml}
 
-  ${!isComp && !['encerrada','arquivada'].includes(p.etapa) ? `
+  ${!_logado && !isComp ? AVISO_LOGIN : ''}
+  ${_logado && !isComp && !['encerrada','arquivada'].includes(p.etapa) ? `
   <div style="margin-top:16px;padding-top:16px;border-top:1px solid #F3F4F6">
     <div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px">Enviar documento adicional:</div>
     <div class="upload-comp" id="uz-extra" ondragover="event.preventDefault()" ondrop="dropExtra(event)">
@@ -395,7 +401,7 @@ async function enviarExtra() {
 }
 
 async function uploadDoc(arquivo, tipo) {
-  const ext  = arquivo.name.split('.').pop()
+  const ext  = (arquivo.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'bin').toLowerCase()
   const path = `${_pesquisa.id}/${tipo}_${Date.now()}.${ext}`
 
   const { error: upErr } = await db.storage
@@ -435,7 +441,14 @@ function fmtBytes(b) {
   return (b/1048576).toFixed(1) + ' MB'
 }
 
-async function abrirDoc(path, nome) {
+for (const ev of ['click', 'keydown']) document.addEventListener(ev, e => {
+  const el = e.target.closest?.('[data-doc]')
+  if (!el || (ev === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return
+  e.preventDefault()
+  abrirDoc(el.dataset.doc)
+})
+
+async function abrirDoc(path) {
   const { data, error } = await db.storage.from('pesquisa-documentos').createSignedUrl(path, 300)
   if (error || !data?.signedUrl) { toastPub('Não foi possível abrir o documento', true); return }
   window.open(data.signedUrl, '_blank')

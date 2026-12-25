@@ -578,7 +578,7 @@ async function verDetalhe(id) {
             </div>
             <div style="font-size:10px;color:var(--cinza-400);margin-top:2px">
               CPF: ${esc(m.cpf)}${m.rg ? ' · RG: ' + esc(m.rg) : ''}
-              ${m.lattes ? ` · <a href="${esc(m.lattes)}" target="_blank" rel="noopener noreferrer" style="color:var(--info)">Lattes</a>` : ''}
+              ${/^https?:\/\//i.test(m.lattes || '') ? ` · <a href="${esc(m.lattes)}" target="_blank" rel="noopener noreferrer" style="color:var(--info)">Lattes</a>` : ''}
             </div>
           </div>
         </div>`).join('')}
@@ -1097,6 +1097,7 @@ async function confirmarEmissaoAAP() {
   const extras     = condicionantes ? 'Condicionantes: ' + condicionantes : ''
   const observacao = _getDespacho(extras)
   if (!observacao) return
+  const pesquisaId = _detalhe.id   // _posDespacho limpa _detalhe; sem isto o PDF saía da primeira pesquisa com AAP
   const { error } = await db.rpc('despachar_emissao_aap', {
     p_pesquisa_id:    _detalhe.id,
     p_validade_dias:  dias,
@@ -1106,7 +1107,7 @@ async function confirmarEmissaoAAP() {
   toast('AAP emitida — gerando PDF…', 'success')
   await _posDespacho('modal-aap')
   // Gera o PDF em background e abre ao concluir
-  gerarPdfAAP(_detalhe?.id || _pesquisas.find(p => p.aap_numero)?.id)
+  gerarPdfAAP(pesquisaId)
 }
 
 async function gerarPdfAAP(pesquisaId) {
@@ -1556,6 +1557,13 @@ async function abrirDocumento(path, nome) {
   window.open(data.signedUrl, '_blank')
 }
 
+for (const ev of ['click', 'keydown']) document.addEventListener(ev, e => {
+  const el = e.target.closest?.('[data-ps-doc]')
+  if (!el || (ev === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return
+  e.preventDefault()
+  abrirDocumento(el.dataset.psDoc)
+})
+
 function formatBytes(bytes) {
   if (!bytes) return ''
   if (bytes < 1024) return bytes + ' B'
@@ -1587,7 +1595,8 @@ function _renderDocsList(docs) {
     const ctx   = contextoDoc(d)
     const quem  = nomeEnviadoPor(d.enviado_por)
     const icone = bico(d.mime_type?.includes('pdf') ? 'file-text' : d.mime_type?.includes('image') ? 'image' : 'paperclip')
-    const clk   = d.storage_path ? `onclick="abrirDocumento('${esc(d.storage_path)}','${esc(d.nome_original)}')"` : ''
+    // nome e caminho vêm do pesquisador: vão como dado, nunca dentro de um onclick (aspas no nome viravam código)
+    const clk   = d.storage_path ? `data-ps-doc="${esc(d.storage_path)}" role="button" tabindex="0"` : ''
     return `
   <div class="ps-doc${d.storage_path ? ' abre' : ''}" ${clk}>
     <span class="ps-doc-ic">${icone}</span>
@@ -1637,7 +1646,7 @@ async function validarAPI(sistema) {
   if (resultado.valido) {
     el.innerHTML = `<div class="api-resultado ok">${bico('check')} ${sistema.toUpperCase()} válido — Titular: ${esc(resultado.dados?.titular||'—')} · Validade: ${esc(resultado.dados?.validade||'—')}</div>`
   } else {
-    el.innerHTML = `<div class="api-resultado erro">${bico('x')} ${esc(resultado.erro || sistema.toUpperCase() + ' inválido ou não encontrado')}</div>`
+    el.innerHTML = `<div class="api-resultado erro">${bico('x')} ${esc(resultado.erro || resultado.error || sistema.toUpperCase() + ' não confirmado')}</div>`
   }
   await carregarPesquisas()
 }

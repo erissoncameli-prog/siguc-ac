@@ -2019,6 +2019,7 @@ function dropFile(e, tipo)   {
 }
 
 // ── Envio ─────────────────────────────────────────────────────
+const _enviado = { pedido: null, equipe: false, docs: new Set() }
 async function enviarSubmissao() {
   const coleta  = document.getElementById('p-coleta').checked
   const humanos = document.getElementById('p-humanos').checked
@@ -2055,7 +2056,8 @@ async function enviarSubmissao() {
   btn.disabled = true; btn.textContent = 'Enviando…'
 
   try {
-    const { data: resultado, error } = await db.rpc('submeter_pesquisa_autenticada', {
+    // Falhou no meio (internet caiu num arquivo)? Tentar de novo continua o MESMO pedido, sem abrir outro.
+    const { data: resultado, error } = _enviado.pedido ? { data: _enviado.pedido } : await db.rpc('submeter_pesquisa_autenticada', {
       p_titulo:               document.getElementById('p-titulo').value.trim(),
       p_resumo:               document.getElementById('p-resumo').value.trim(),
       p_tipo:                 document.getElementById('p-tipo').value,
@@ -2070,15 +2072,17 @@ async function enviarSubmissao() {
     })
     if (error) throw new Error(error.message)
 
+    _enviado.pedido = resultado
     const { id: pesquisaId, numero_processo, token_publico } = resultado
 
-    if (_equipe.length > 0) {
+    if (_equipe.length > 0 && !_enviado.equipe) {
       btn.textContent = `Cadastrando equipe (${_equipe.length} membros)…`
       const { error: eqErr } = await db.rpc('inserir_equipe_pesquisa_publica', {
         p_token:   token_publico,
         p_membros: _equipe
       })
       if (eqErr) throw new Error('Erro ao cadastrar equipe: ' + eqErr.message)
+      _enviado.equipe = true
     }
 
     btn.textContent = 'Enviando documentos…'
@@ -2090,7 +2094,8 @@ async function enviarSubmissao() {
     ].filter(Boolean)
 
     for (const { tipo, arquivo } of uploads) {
-      const ext  = arquivo.name.split('.').pop()
+      if (_enviado.docs.has(tipo)) continue
+      const ext  = (arquivo.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'bin').toLowerCase()
       const path = `${pesquisaId}/${tipo}_${Date.now()}.${ext}`
       const { error: upErr } = await db.storage
         .from('pesquisa-documentos')
@@ -2102,6 +2107,7 @@ async function enviarSubmissao() {
         p_tamanho: arquivo.size, p_mime: arquivo.type,
       })
       if (docErr) throw new Error(`Erro ao registrar ${tipo}: ${docErr.message}`)
+      _enviado.docs.add(tipo)
     }
 
     ;['passo1','passo2','passo3','passo4','steps-bar'].forEach(id => {
