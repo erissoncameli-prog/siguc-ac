@@ -7,6 +7,9 @@
 
 - **Saúde do Sistema testa o SICAR de verdade (25/12, `main`)**: a linha CAR / SICAR dizia "Operacional"
   com o SICAR parado; agora consulta 1 imóvel e mostra "Em manutenção" com a previsão. Conferir "Operacional" quando o SICAR voltar.
+- **Ajuda guiada, fase 0 (25/12, na `main`; falta o dono testar no uso real)**: botão Ajuda com gaveta, busca, "Me mostre" e
+  "Fazer comigo" no Painel do Gestor; passeio e convite na Visão Geral. Sem migration. `pwa/sw.js` biomonitor 83 → 84, frota 129 → 130,
+  agua 51 → 52 (indo à `main`, saem 3 APKs). Próximo: o dono testa; depois a fase 1 (DEUC). Plano em `docs/ajuda/plano.md`.
 - **Aviso de SICAR em manutenção (25/12, `main`)**: o SICAR parou para manutenção da
   Dataprev (volta prevista 26/12, 7h) e a tela dizia "tente em alguns minutos". Agora diz manutenção e a previsão. A coleta diária de 25/12
   falhou por isso; conferir a de 26/12. Sem migration e sem mudança em `pwa/sw.js`.

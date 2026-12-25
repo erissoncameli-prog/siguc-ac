@@ -5971,6 +5971,19 @@ antes, só a existência/visibilidade da faixa).
   outra sessão mesclou 6 PRs de faixa institucional/nav no meio —
   version bump combinado no merge, não perdido).
 
+## Regra do sistema — ajuda da tela nas telas de mesa (25/12/2026, em fases)
+Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida pelo dono; primeiro acesso = convite dispensável).
+- **`js/ajuda.js` (`SigucAjuda`) carregado pelo `layout.js`**; o botão Ajuda só aparece em tela que está em `TELAS`. Conteúdo em
+  `js/ajuda/<grupo>.js`, baixado ao abrir; glossário único em `js/ajuda/geral.js`. Tela nova = linha em `TELAS` + entrada no grupo.
+- **O guia nunca grava**: passo só clica em botão que ABRE algo (`dentro.abrir`); o de salvar é só destacado. `tests/ajuda.test.js`
+  reprova passo que clique em salvar/enviar/resolver e `alvo` que não existe na tela. **Tela mudou ⇒ conferir o guia dela.**
+- "Me mostre" explica (abre a janela e a fecha ao sair); "Fazer comigo" deixa a tela viva e avança quando a pessoa age.
+  Mecânica no motor `js/guia-app.js`, só com `cat.balao` — os apps de campo não usam.
+- **Esc com guia aberto é só do guia**: `js/janelas.js` cede a vez por `guiaEstaAberto()`. Antes fechava o formulário de trás.
+- Quem vê: tela = a que está no menu da pessoa; guia com `nivel: 'editar'` some para quem só visualiza. Progresso e convite por
+  pessoa no aparelho; conclusão em `capacitacao_conclusoes`, escopo `<módulo>-mesa` (sem migration).
+- As 5 telas da Água seguem com o catálogo antigo (`js/agua-guias-mesa.js`) até a fase 4.
+
 ## Regra do sistema — identidade do monitor no app Biomonitor (migration 323)
 Quem autentica é `monitores_biodiversidade.usuario_id` → `auth.users`.
 `monitores_biodiversidade.email` é só CADASTRO: editá-lo NÃO troca o
