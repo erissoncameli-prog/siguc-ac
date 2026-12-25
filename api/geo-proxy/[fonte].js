@@ -23,6 +23,8 @@
 // Corpo de cada handler é o mesmo de antes, só movido para dentro de uma
 // função nomeada — nenhuma lógica foi alterada.
 
+const { lerPaginaSicar } = require('../_sicar-pagina.js');
+
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://atqtybcsvepdabsvgaly.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY;
 const FIRMS_KEY     = process.env.FIRMS_KEY;
@@ -62,11 +64,22 @@ async function handleCar(req, res) {
     const contentType = upstream.headers.get('content-type') || 'application/json';
     const body = await upstream.text();
 
+    // Manutenção ou recusa: motivo em JSON, para a tela e a coleta diária dizerem a causa.
+    const pagina = lerPaginaSicar(body);
+    if (pagina) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(503).json(pagina);
+      return;
+    }
+
+    // Erro nunca fica guardado no navegador: o SICAR voltaria e a tela seguiria com a falha.
+    const deuCerto = upstream.ok && !body.trimStart().startsWith('<');
     res.status(upstream.status)
        .setHeader('Content-Type', contentType)
-       .setHeader('Cache-Control', 'public, max-age=3600')
+       .setHeader('Cache-Control', deuCerto ? 'public, max-age=3600' : 'no-store')
        .end(body);
   } catch (err) {
+    res.setHeader('Cache-Control', 'no-store');
     res.status(502).json({ error: `Falha ao contatar SICAR: ${err.message}` });
   }
 }

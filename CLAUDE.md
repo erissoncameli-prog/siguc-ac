@@ -1381,6 +1381,10 @@ opcionais. Sem mapa (pedido do usuário). Exporta PDF (timbre), Excel
   (`iad1`, EUA) devolvia 502 "fetch failed" — a camada do CAR no Mapa e o relatório "CAR na UC" estavam sem dados — e o runner
   do GitHub também não conecta. O banco (`sa-east-1`) alcança. Por isso o `vercel.json` fixa **`"regions": ["gru1"]`** (São
   Paulo) para as funções da Vercel. Nunca tirar; função nova que fale com o SICAR roda no Brasil.
+- **SICAR em manutenção = `api/_sicar-pagina.js`, no proxy** (25/12/2026): a página da Dataprev traz sempre os textos "Acesso negado" e
+  "Manutenção"; o que vale é o `<body>` (`data-event` + `data-url`), nunca a palavra. O proxy devolve 503 `{tipo, previsao, error}`,
+  lido pelo aviso (`js/api-monitor.js`), pelo relatório, pelo Mapa e pela coleta diária. Resposta de erro do proxy sai `no-store`.
+  Guarda: `tests/sicar-manutencao.test.js`.
 - **Leitura do WFS do SICAR (conferida em 20/12/2026)**: paginação sem `sortBy` é estável (ordem do identificador
   interno; 7.425/7.425 distintos); a contagem certa é `totalFeatures` do JSON — `resultType=hits` (XML) para em
   10.000; página de 1.000 com polígono ≈ 740 KB. No `CQL_FILTER` o `BBOX(geo_area_imovel, …)` é **lat, lon**

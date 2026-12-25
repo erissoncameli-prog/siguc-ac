@@ -5,8 +5,12 @@
 
 ## Estado atual — 25/12/2026
 
-- **Ajuda guiada em todas as telas (25/12, só plano)**: diagnóstico, 3 soluções e fases em `docs/ajuda/plano.md`. Nada codado;
-  espera o dono decidir a solução (recomendada: B), o primeiro acesso, a ordem dos setores e quem confere os textos.
+- **Ajuda guiada, fase 0 (25/12, branch `claude/busy-bohr-68qld1`, ainda fora da `main`)**: botão Ajuda com gaveta, busca, "Me mostre" e
+  "Fazer comigo" no Painel do Gestor; passeio e convite na Visão Geral. Sem migration. `pwa/sw.js` biomonitor 83 → 84, frota 129 → 130,
+  agua 51 → 52 (indo à `main`, saem 3 APKs). Próximo: o dono testa; depois a fase 1 (DEUC). Plano em `docs/ajuda/plano.md`.
+- **Aviso de SICAR em manutenção (25/12, `main`)**: o SICAR parou para manutenção da
+  Dataprev (volta prevista 26/12, 7h) e a tela dizia "tente em alguns minutos". Agora diz manutenção e a previsão. A coleta diária de 25/12
+  falhou por isso; conferir a de 26/12. Sem migration e sem mudança em `pwa/sw.js`.
 - **ASV no Mapa das UCs (25/12, `main`)**: camada "Autorizações de desmate" com filtro dentro/fora de UC e por situação; "Analisar área"
   volta a contar ASV; prazo encerrado = vencida. Migrations 395 e 395b aplicadas. 6 das 48 estão dentro de UC, 15 no prazo. Sem mudança em
   `pwa/sw.js`. Falta conferir em produção com usuário real.

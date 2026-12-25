@@ -69,7 +69,7 @@ const ApiMonitor = (() => {
   }
 
   // ── Report (pode ser chamado manualmente também) ──────────────
-  function report({ url = '', motivo = 'rede' } = {}) {
+  function report({ url = '', motivo = 'rede', aviso = null } = {}) {
     if (window.__API_MONITOR_OFF) return;
     const fonte = _classificarFonte(url) || { nome: 'Serviço externo', solucao: 'Tente novamente em alguns instantes.' };
 
@@ -87,7 +87,26 @@ const ApiMonitor = (() => {
       });
       return;
     }
-    _card({ titulo: fonte.nome, motivo: _motivoLegivel(motivo), solucao: fonte.solucao });
+    _card(aviso || { titulo: `Falha em ${fonte.nome}`, motivo: _motivoLegivel(motivo), solucao: fonte.solucao });
+  }
+
+  // O proxy do CAR diz quando o SICAR está em manutenção ou recusou a consulta
+  // (api/_sicar-pagina.js). Devolve null para qualquer outra falha.
+  async function _avisoSicar(url, resp) {
+    if (!/\/api\/car-proxy/.test(url)) return null;
+    let j;
+    try { j = await resp.clone().json(); } catch (_) { return null; }
+    if (j?.tipo === 'manutencao') return {
+      titulo: 'SICAR em manutenção',
+      motivo: j.previsao ? `Previsão de volta: ${j.previsao}` : 'Sem previsão de volta informada',
+      solucao: 'A Dataprev tirou o SICAR do ar para manutenção. O SIGUC está funcionando; só as consultas ao CAR ficam paradas até a volta.',
+    };
+    if (j?.tipo === 'recusado') return {
+      titulo: 'O SICAR recusou a consulta',
+      motivo: 'Página "Acesso Negado" da Dataprev',
+      solucao: 'O servidor do SICAR não aceitou o pedido do SIGUC. Se continuar, avise a equipe técnica.',
+    };
+    return null;
   }
 
   // ── Card visual (canto inferior direito, empilhável) ──────────
@@ -121,7 +140,7 @@ const ApiMonitor = (() => {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
         </div>
         <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:700;color:#111827;line-height:1.3">Falha em ${_esc(titulo)}</div>
+          <div style="font-size:13px;font-weight:700;color:#111827;line-height:1.3">${_esc(titulo)}</div>
           <div style="font-size:12px;color:#B91C1C;margin-top:2px">${_esc(motivo)}</div>
           <div style="font-size:12px;color:#4B5563;margin-top:6px;line-height:1.5">${_esc(solucao)}</div>
           <a href="/pages/saude-sistema.html" style="display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:12px;font-weight:600;color:#047857;text-decoration:none">
@@ -160,7 +179,8 @@ const ApiMonitor = (() => {
         const resp = await _orig(input, init);
         // 5xx = falha de servidor/upstream; 4xx é erro esperado de cliente.
         if (_isMonitorada(url) && resp.status >= 500) {
-          report({ url, motivo: `HTTP ${resp.status}` });
+          // sem await: o aviso não atrasa a resposta para a página
+          _avisoSicar(url, resp).then(aviso => report({ url, motivo: `HTTP ${resp.status}`, aviso }));
         }
         return resp;
       } catch (err) {
