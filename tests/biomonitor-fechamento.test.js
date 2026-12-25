@@ -18,7 +18,8 @@ const FECH = {
     { praia: 'Praia Berçário 02 FA', soltos_contados: 396, soltos_estimados: 3930, ninhos_encerrados: 335 }],
 }
 const KPIS = { total_ninhos: 568, eclodidos: 147, perdidos: 12, encerrados: 409, transferidos: 0, pendentes: 0, soltados: 145,
-  eclodidos_status: 2, em_bercario: 0, total_ovos_postura: 12451, total_ovos_viaveis: 12180, total_filhotes_vivos: 2189,
+  eclodidos_status: 2, em_bercario: 0, total_ovos_postura: 12451, media_ovos_postura: 21.9, total_ovos_viaveis: 12180, total_filhotes_vivos: 2189, total_filhotes_vivos_liquido: 2189,
+  total_ovos_predados: 257, total_ovos_nao_nascidos: 814, total_ovos_ninho_perdido: 125,
   total_ovos_encerrados: 8970, total_ovos_em_incubacao: 0, taxa_sucesso_nidificacao_pct: 92.5, bercario_total_soltado: 2062 }
 
 async function abrir(page, pagina, { fech = FECH, comp = null } = {}) {
@@ -46,20 +47,31 @@ async function abrir(page, pagina, { fech = FECH, comp = null } = {}) {
 
 test('relatório: contado e estimado separados, encerrados no gráfico e UC tira o total', async ({ page }) => {
   await abrir(page, 'relatorios-biomonitor')
-  await expect(page.locator('#painel-conteudo')).toContainText('6.500 soltos na temporada, com estimativa')
+  await expect(page.locator('#painel-conteudo')).toContainText('2.189 contados + 4.311 estimados')
   await page.evaluate(() => relTab('detalhado'))
   const sec = page.locator('#sec-fechamento')
   await expect(sec).toContainText('6.500 filhotes soltos: 2.189 contados e 4.311 estimados. Soltura em 17/12/2026.')
   await expect(sec.locator('tr', { hasText: 'Ninhos predados por cachorro' })).toContainText('123850')
   await expect(sec).toContainText('3.894 goraram')
-  await expect(page.locator('#sec-geral')).toContainText('Encerrados sem registro individual')
+  await expect(page.locator('#sec-geral')).toContainText('Ninhos encerrados sem registro individual')
   const rosca = await page.evaluate(() => { const c = Chart.getChart('graf-status'); return c.data.datasets[0].data[c.data.labels.indexOf('Encerrado sem registro')] })
-  expect(rosca).toBe(409)
+  expect(rosca).toBe(371)
+  const cartao = lbl => page.locator('#sec-geral .rel-kpi', { hasText: lbl }).first()
+  await expect(cartao('Filhotes vivos')).toContainText(/^6\.500Filhotes vivos2\.189 contados \+ 4\.311 estimados$/)
+  await expect(cartao('Ovos predados')).toContainText('1.022')
+  await expect(cartao('Ninhos perdidos / predados')).toContainText('50')
+  await expect(cartao('Ninhos encerrados sem registro')).toContainText('371')
+  const ovos = await page.evaluate(() => { const c = Chart.getChart('graf-desfecho').data; return Object.fromEntries(c.labels.map((l, i) => [l, c.datasets[0].data[i]])) })
+  expect(ovos).toMatchObject({ 'Filhotes vivos': 6500, 'Ovos não nascidos': 3894 + 814, 'Ninho perdido': 765 + 125, 'Sem registro individual': 0 })
+  await expect(cartao('Média ovos')).toContainText('21,9')
+  await expect(page.locator('#sec-taxas')).toContainText('92.5%')
+  if (process.env.FOTO_GERAL) await page.locator('#sec-geral').screenshot({ path: process.env.FOTO_GERAL })
 
   await page.evaluate(async () => {
     const s = document.getElementById('fil-uc'); s.add(new Option('UC', 'uc-1')); s.value = 'uc-1'; window._rpc = []; await aplicar()
   })
   await expect(page.locator('#sec-fechamento')).toHaveCount(0)
+  await expect(cartao('Filhotes vivos')).toContainText('2.189')
   expect(await page.evaluate(() => window._rpc.some(r => r.nome === 'bio_fechamento_temporada'))).toBe(false)
 })
 
@@ -86,4 +98,39 @@ test('390 px: a página não rola de lado', async ({ page }) => {
   await page.locator('#sec-fechamento').scrollIntoViewIfNeeded()
   if (process.env.FOTO) await page.locator('#sec-fechamento').screenshot({ path: process.env.FOTO })
   expect(await page.evaluate(() => { const r = document.querySelector('.bfe').getBoundingClientRect(); return r.right <= innerWidth })).toBe(true)
+})
+
+test('app, aba Dados: cartões somam a estimativa; com espécie escolhida, só o contado', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/*', r => new URL(r.request().url()).hostname === 'localhost' ? r.continue() : r.abort())
+  await page.addInitScript({ path: path.join(__dirname, 'fixtures/supabase-falso.js') })
+  await page.route('**/api/env', r => r.fulfill({ json: { supabaseUrl: 'https://stub.supabase.co', supabaseKey: 'stub' } }))
+  await page.goto(`${BASE}/pages/biomonitor.html`)
+  await page.locator('#tela-login').waitFor()
+  await page.evaluate(async fech => {
+    const dados = () => ({ grupo_ninhos: 568, filhotes_vivos: 2189, eclodidos: 147, taxa_sucesso_nidificacao_pct: 92.5,
+      por_status: { perdido: 12, encerrado: 409, soltado: 145, eclodido: 2 },
+      desfecho_ovos: { filhotes_vivos: 2189, ovos_nao_nascidos: 775, ovos_encerrados: 8970 } })
+    window._rpcApp = { bio_dados_aba: dados, bio_fechamento_temporada: () => fech }
+    window._bioDB_client = new Proxy(window._bioDB_client || {}, { get: (o, k) => k !== 'rpc' ? o[k] : n => Promise.resolve({ data: window._rpcApp[n]?.() ?? null, error: null }) })
+    window._graf = null
+    _bioCarregarChartJS = async () => null
+    _bioRenderizarGraficos = d => { window._graf = d }
+    bioMostrarTela('tela-dados')
+    await bioCarregarTelaDados()
+  }, FECH)
+  await expect(page.locator('#bio-kpi-filhotes')).toHaveText('6500')
+  await expect(page.locator('#bio-kpi2-perdidos')).toHaveText('50')
+  await expect(page.locator('#bio-fechamento')).toContainText('2.189 contados e 4.311 estimados')
+  const g = await page.evaluate(() => window._graf)
+  expect(g.desfecho_ovos).toMatchObject({ filhotes_vivos: 6500, ovos_nao_nascidos: 4669, ovos_ninho_perdido: 765, ovos_encerrados: 0 })
+  expect(g.por_status.encerrado).toBe(371)
+  if (process.env.FOTO_APP) await page.screenshot({ path: process.env.FOTO_APP })
+  // Por espécie o banco devolve outro nº de encerrados: a parcela não entra
+  await page.evaluate(async () => {
+    const antes = window._rpcApp.bio_dados_aba
+    window._rpcApp.bio_dados_aba = () => { const d = antes(); d.por_status.encerrado = 100; return d }
+    await bioCarregarTelaDados()
+  })
+  await expect(page.locator('#bio-kpi-filhotes')).toHaveText('2189')
 })

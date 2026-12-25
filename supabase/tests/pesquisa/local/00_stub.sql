@@ -50,3 +50,4 @@ INSERT INTO cargos_t SELECT u.id, ('00000000-0000-0000-0000-0000000000' || x.n):
 INSERT INTO unidades_conservacao VALUES ('00000000-0000-0000-0001-000000000001', 'UC A', '00000000-0000-0000-0000-000000000002'), ('00000000-0000-0000-0001-000000000002', 'UC B', '00000000-0000-0000-0000-000000000010');
 INSERT INTO pesquisadores (user_id, nome_completo, email) VALUES ('00000000-0000-0000-0000-000000000001', 'Ana', 'ana@t'), ('00000000-0000-0000-0000-000000000010', 'Beto', 'beto@t');
 INSERT INTO unidades_conservacao (id, nome, codigo) SELECT gen_random_uuid(), 'UC ' || n, 'UC-' || lpad(n::text, 3, '0') FROM unnest(ARRAY[8,9,12,16,18,19,20,21]) n;
+CREATE TABLE lgpd_tratamentos (codigo text, tabelas text[], observacoes text, atualizado_em timestamptz); INSERT INTO lgpd_tratamentos VALUES ('TRAT-012', ARRAY['pesquisas'], 'x', now());

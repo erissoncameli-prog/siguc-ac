@@ -596,9 +596,27 @@
   // ── Utilitários de renderização ─────────────────────────────────
   function v(val, suf) { return val != null ? val + (suf || '') : '—' }
   function pct(val) { return val != null ? val + '%' : '—' }
-  function kpiCard(lbl, val, cor) {
-    return `<div class="rel-kpi"><div class="rel-kpi-val">${val}</div><div class="rel-kpi-lbl">${lbl}</div></div>`
+  function kpiCard(lbl, val, cor, sub) {
+    return `<div class="rel-kpi"><div class="rel-kpi-val">${val}</div><div class="rel-kpi-lbl">${lbl}</div>${sub ? `<div class="rel-kpi-sub">${sub}</div>` : ''}</div>`
   }
+  // Números da temporada com a parcela estimada do fechamento já somada
+  // (Visão Geral, Painel e PDF do Painel). As TAXAS seguem com `d.kpis`.
+  // `_est` guarda a parcela, para a tela dizer o que é estimativa.
+  function kpisComFechamento(k) {
+    const e = bioFechamentoParcela(_fechamento, k.encerrados)
+    if (!e) return k
+    return { ...k, _est: e, _cont: k,
+      total_filhotes_vivos:         (k.total_filhotes_vivos || 0) + e.filhotes,
+      total_filhotes_vivos_liquido: k.total_filhotes_vivos_liquido == null ? null : k.total_filhotes_vivos_liquido + e.filhotes,
+      total_ovos_predados:          (k.total_ovos_predados || 0) + e.ovosPredados,
+      perdidos:                     (k.perdidos || 0) + e.ninhosPredados,
+      encerrados:                   k.encerrados - e.ninhosPredados,
+      total_ovos_nao_nascidos:      (k.total_ovos_nao_nascidos || 0) + e.ovosGorados,
+      total_ovos_ninho_perdido:     (k.total_ovos_ninho_perdido || 0) + e.ovosPredados,
+      total_ovos_encerrados:        Math.max((k.total_ovos_encerrados || 0) - e.filhotes - e.ovosGorados - e.ovosPredados, 0),
+    }
+  }
+  const NOTA_ESTIMATIVA = 'Inclui a estimativa do fechamento da temporada.'
   function taxaCard(lbl, elId, pctVal, cor, desc) {
     return `
       <div class="rel-taxa-card">
@@ -699,34 +717,38 @@
     </div>`
   }
 
-  function htmlSecGeral(k) {
+  function htmlSecGeral(kc) {
+    const k = kpisComFechamento(kc), e = k._est
+    const n = x => x == null ? '—' : formatNum(x)
+    const est = (campo, parcela) => e && parcela > 0 ? bioFechamentoSub(kc[campo], parcela) : ''
     return `<div class="rel-sec" id="sec-geral">
       <div class="rel-sec-title">Visão Geral</div>
       <div class="rel-kpi-grid">
-        ${kpiCard('Total de ninhos',     v(k.total_ninhos),         '#3b82f6')}
-        ${kpiCard('Ovos na postura',     v(k.total_ovos_postura),   '#C9A84C')}
-        ${kpiCard('Ovos predados',       v(k.total_ovos_predados),  '#ef4444')}
-        ${kpiCard('Ovos viáveis',        v(k.total_ovos_viaveis),   '#2A9D6F')}
-        ${kpiCard('Ovos íntegros',       v(k.total_ovos_integros),  '#4ade80')}
-        ${kpiCard('Filhotes vivos',      v(k.total_filhotes_vivos), '#34d399')}
-        ${kpiCard('Filhotes vivos (líquido)', v(k.total_filhotes_vivos_liquido), '#10b981')}
+        ${kpiCard('Total de ninhos',     n(k.total_ninhos),         '#3b82f6')}
+        ${kpiCard('Ovos na postura',     n(k.total_ovos_postura),   '#C9A84C')}
+        ${kpiCard('Ovos predados',       n(k.total_ovos_predados),  '#ef4444', est('total_ovos_predados', e?.ovosPredados))}
+        ${kpiCard('Ovos viáveis',        n(k.total_ovos_viaveis),   '#2A9D6F')}
+        ${kpiCard('Ovos íntegros',       n(k.total_ovos_integros),  '#4ade80')}
+        ${kpiCard('Filhotes vivos',      n(k.total_filhotes_vivos), '#34d399', est('total_filhotes_vivos', e?.filhotes))}
+        ${kpiCard('Filhotes vivos (líquido)', n(k.total_filhotes_vivos_liquido), '#10b981', est('total_filhotes_vivos_liquido', e?.filhotes))}
         ${kpiCard('Filhotes com anomalia', v(k.total_filhotes_anomalia), '#d97706')}
-        ${kpiCard('Filhotes mortos',     v(k.total_filhotes_mortos),'#f87171')}
-        ${kpiCard('Média ovos/postura',  v(k.media_ovos_postura),   '#e5e7eb')}
+        ${kpiCard('Filhotes mortos',     n(k.total_filhotes_mortos),'#f87171')}
+        ${kpiCard('Média ovos/postura',  k.media_ovos_postura == null ? '—' : formatNum(k.media_ovos_postura, 1),   '#e5e7eb')}
         ${kpiCard('Dist. média ao rio',  v(k.dist_rio_media_m,'m'), '#38bdf8')}
         ${kpiCard('Temp. média substrato',v(k.temp_media_c,'°C'),   '#fb923c')}
         ${kpiCard('Umidade média',       v(k.umidade_media_pct,'%'),'#a78bfa')}
         ${kpiCard('Profundidade média',  v(k.profundidade_media_cm,'cm'),'#94a3b8')}
-        ${kpiCard('Eclodidos',           v(k.eclodidos),            '#10b981')}
-        ${kpiCard('Perdidos / Predados', v(k.perdidos),             '#ef4444')}
-        ${k.encerrados > 0 ? kpiCard('Encerrados sem registro individual', v(k.encerrados), '#6b7280') : ''}
+        ${e ? kpiCard('Ovos que goraram', n(k.total_ovos_nao_nascidos), '#D97706', est('total_ovos_nao_nascidos', e.ovosGorados)) : ''}
+        ${kpiCard(e ? 'Ninhos com eclosão conferida' : 'Eclodidos', n(k.eclodidos), '#10b981')}
+        ${kpiCard(e ? 'Ninhos perdidos / predados' : 'Perdidos / Predados', n(k.perdidos), '#ef4444', est('perdidos', e?.ninhosPredados))}
+        ${k.encerrados > 0 ? kpiCard('Ninhos encerrados sem registro individual', n(k.encerrados), '#6b7280', e?.ninhosPredados ? `${n(kc.encerrados)} menos os ${n(e.ninhosPredados)} predados estimados` : '') : ''}
       </div>
       <div class="rel-charts-row">
         <div class="rel-chart-card"><p class="rel-chart-title">Desfecho dos ninhos</p><div class="rel-chart-wrap"><canvas id="graf-status"></canvas></div></div>
         <div class="rel-chart-card"><p class="rel-chart-title">Desfecho dos Ovos</p><div class="rel-chart-wrap"><canvas id="graf-desfecho"></canvas></div></div>
       </div>
       <div style="font-size:11px;color:var(--cinza-500);margin-top:8px">
-        "Filhotes vivos (líquido)" desconta as mortes já confirmadas em berçário — é o número que de fato deve chegar ao rio.
+        ${e ? `Cartões e gráficos acima incluem a estimativa do fechamento da temporada. As taxas abaixo usam só os ninhos com desfecho registrado. ` : ''}"Filhotes vivos (líquido)" desconta as mortes já confirmadas em berçário — é o número que de fato deve chegar ao rio.
       </div>
       ${htmlPosturaEstimada()}
     </div>`
@@ -1137,7 +1159,8 @@
     { k:'natural',    lbl:'Natural (postura)', cor:'#38bdf8' },
   ]
 
-  function roscaDesfechoNinhos(id, k) {
+  function roscaDesfechoNinhos(id, kc) {
+    const k = kpisComFechamento(kc)
     mkChart(id, {
       type:'doughnut',
       rosca:{ centro:'ninhos' },
@@ -1200,7 +1223,8 @@
   // "Ninho perdido" = ovos viáveis de ninho ainda sem eclosão (migration
   // 349); "Descartados" = soma de descartes_ovos (registro + visitas) —
   // a coluna antiga ninhos_quelonios.ovos_descartados fica só de fallback.
-  function grafDesfecho(k) {
+  function grafDesfecho(kc) {
+    const k = kpisComFechamento(kc)
     const F = [
       { lbl:'Em incubação',      v:k.total_ovos_em_incubacao,  cor:'#C9A84C' },
       { lbl:'Filhotes vivos',    v:k.total_filhotes_vivos,     cor:'#2A9D6F' },
@@ -1645,10 +1669,11 @@
     const baixados = Math.max((k.total_ovos_postura || 0) - (k.total_ovos_viaveis || 0), 0)
 
     // KPIs
+    const kf = kpisComFechamento(k)
     const kpis = `<div class="painel-kpis">
       ${painelKpi('Ninhos monitorados', v(k.total_ninhos), '#2A9D6F', `${k.pendentes||0} encontrados · ${k.transferidos||0} transferidos`)}
       ${painelKpi('Ovos viáveis', v(k.total_ovos_viaveis), '#1E6B4A', `postura ${formatNum(k.total_ovos_postura||0)} − ${formatNum(baixados)} baixados`)}
-      ${painelKpi('Filhotes vivos', v(k.total_filhotes_vivos), '#C9A84C', _fechamento ? `registrados · ${formatNum(_fechamento.soltos_total)} soltos na temporada, com estimativa` : `${v(k.bercario_total_soltado)} soltos via berçário`)}
+      ${painelKpi('Filhotes vivos', kf._est ? formatNum(kf.total_filhotes_vivos) : v(k.total_filhotes_vivos), '#C9A84C', kf._est ? bioFechamentoSub(k.total_filhotes_vivos, kf._est.filhotes) : `${v(k.bercario_total_soltado)} soltos via berçário`)}
       ${painelKpi('Sucesso de nidificação', pct(k.taxa_sucesso_nidificacao_pct), '#1A6B8C', k.encerrados > 0 ? 'ninhos eclodidos ÷ com desfecho registrado' : 'ninhos eclodidos ÷ monitorados')}
       ${painelKpi('Alertas ativos', String(alertas.length), alertas.length ? (nCrit ? '#DC2626' : '#EA580C') : '#2A9D6F', `${nCrit} crítico(s) · ${nAlta} alto(s)`)}
     </div>`
@@ -1702,7 +1727,7 @@
         </div>
       </div>
       <div class="painel-charts">
-        <div class="painel-card"><h3>Desfecho dos ninhos</h3><p class="cap">Distribuição por status.</p><div class="rel-chart-wrap"><canvas id="graf-p-desfecho"></canvas></div></div>
+        <div class="painel-card"><h3>Desfecho dos ninhos</h3><p class="cap">Distribuição por status.${kf._est ? ' ' + NOTA_ESTIMATIVA : ''}</p><div class="rel-chart-wrap"><canvas id="graf-p-desfecho"></canvas></div></div>
         <div class="painel-card"><h3>Perdas de ovos por causa</h3><p class="cap">Ovos baixados nas visitas/registro · por temporada/UC/praia.</p><div class="rel-chart-wrap"><canvas id="graf-p-perdas"></canvas></div></div>
         <div class="painel-card"><h3>Fenologia da temporada</h3><p class="cap">Ninhos encontrados e filhotes vivos por mês.</p><div class="rel-chart-wrap"><canvas id="graf-p-fenologia"></canvas></div></div>
         <div class="painel-card"><h3>Ovos por praia (top 8)</h3><p class="cap">Postura × viáveis × perdidos · por temporada/UC/praia.</p><div class="rel-chart-wrap tall"><canvas id="graf-p-ovospraia"></canvas></div></div>
@@ -1798,13 +1823,14 @@
     const nCrit = alertas.filter(a => a.sev === 'crit').length
     const nAlta = alertas.filter(a => a.sev === 'alta').length
     const baixados = Math.max((k.total_ovos_postura || 0) - (k.total_ovos_viaveis || 0), 0)
+    const kf = kpisComFechamento(k)
     _biopdfTitulo(ctx, 'Indicadores Gerais')
     _biopdfTabela(ctx, {
       head: [['Indicador', 'Valor', 'Detalhe']],
       body: [
         ['Ninhos monitorados', v(k.total_ninhos), `${k.pendentes || 0} encontrados · ${k.transferidos || 0} transferidos`],
         ['Ovos viáveis', v(k.total_ovos_viaveis), `postura ${formatNum(k.total_ovos_postura || 0)} − ${formatNum(baixados)} baixados`],
-        ['Filhotes vivos', v(k.total_filhotes_vivos), `${v(k.bercario_total_soltado)} soltos via berçário`],
+        ['Filhotes vivos', kf._est ? formatNum(kf.total_filhotes_vivos) : v(k.total_filhotes_vivos), kf._est ? bioFechamentoSub(k.total_filhotes_vivos, kf._est.filhotes) : `${v(k.bercario_total_soltado)} soltos via berçário`],
         ['Sucesso de nidificação', pct(k.taxa_sucesso_nidificacao_pct), 'ninhos eclodidos ÷ monitorados'],
         ['Alertas ativos', String(alertas.length), `${nCrit} crítico(s) · ${nAlta} alto(s)`],
       ],

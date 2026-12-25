@@ -4124,6 +4124,8 @@ AGREGADO por praia berçário e marcado como estimado. **Nunca criar eclosão ou
   lista padrão do app (filtro "Encerrado"; o botão Eclosão continua lá). Tela com lista de status de ninho inclui `encerrado`.
 - Sucesso de nidificação, predação e eficiência **excluem** os encerrados do denominador; taxa de transferência olha
   `praia_atual_id <> praia_id`, não o status. Total do fechamento não aparece com filtro de UC, localização ou espécie.
+- **Cartões e roscas somam a parcela estimada** (Visão Geral, Painel, PDF do Painel e aba Dados do app), por `bioFechamentoParcela`; o cartão
+  diz "contados + estimados". As taxas e as tabelas por praia, espécie e monitor seguem só com o contado.
 - Quadro único `js/biomonitor-fechamento.js` (`bioFechamentoHTML`): relatório, Relatório Científico e aba Dados do app.
 - Estado anterior dos registros alterados em `bio_fechamento_398_backup` (sem acesso pelo cliente). Lote repetido de berçário
   = `cancelado` E sem ninho/berçário/grupo/temporada, porque as RPCs não filtram `cancelado`.
