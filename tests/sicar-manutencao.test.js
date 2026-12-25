@@ -68,3 +68,52 @@ test('aviso na tela: título, previsão e, em outra falha, o texto de sempre', a
   await expect(card).toContainText('Falha em CAR / SICAR');
   await expect(card).toContainText('HTTP 500');
 });
+
+test('Saúde do Sistema consulta o SICAR de verdade e não o repete a cada atualização', async ({ page }) => {
+  const resposta = (status, corpo) => ({ status, contentType: 'application/json', body: JSON.stringify(corpo) });
+  const imovel = resposta(200, { type: 'FeatureCollection', features: [{ properties: { cod_imovel: 'AC-1' } }] });
+  let sicar = resposta(503, lerPaginaSicar(MANUT));
+  const pedidos = [];
+  let soltar;
+  let espera = new Promise(r => { soltar = r; });
+  await page.addInitScript(() => localStorage.setItem('siguc_tema', 'claro'));
+  await page.addInitScript({ path: 'tests/fixtures/supabase-falso.js' });
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  await page.route('**/api/**', async r => {
+    const u = new URL(r.request().url());
+    if (u.pathname === '/api/car-proxy') { pedidos.push(u.searchParams.get('url')); await espera; return r.fulfill(sicar); }
+    return r.fulfill(resposta(200, { status: 'healthy', checks: { database: { status: 'healthy', latency: 5 }, auth: { status: 'healthy', latency: 5 } } }));
+  });
+  await page.goto(`${BASE}/pages/saude-sistema.html`);
+  const linha = n => page.locator('#saude-externas .saude-linha', { hasText: n });
+  const car = linha('CAR / SICAR');
+
+  // SICAR lento não segura as outras linhas
+  await expect(linha('PRODES')).toContainText('Operacional');
+  await expect(car).toContainText('Verificando');
+  soltar();
+  await expect(car).toContainText('Em manutenção');
+  await expect(car).toContainText('7h de 26/12/2026');
+  await expect(car).not.toContainText('Operacional');
+  expect(pedidos[0]).toContain('sicar_imoveis_ac');
+  expect(pedidos[0]).toContain('maxFeatures=1');
+
+  // atualização automática reaproveita; o botão consulta de novo
+  await page.evaluate(() => rodarVerificacoes());
+  expect(pedidos).toHaveLength(1);
+  await expect(car).toContainText('Em manutenção');
+
+  const atualizar = page.getByRole('button', { name: 'Atualizar', exact: true });
+  for (const [r, texto] of [
+    [imovel, 'Operacional'],
+    [resposta(200, { features: [] }), 'sem dados de imóveis'],
+    [resposta(502, { error: 'Falha ao contatar SICAR: timeout' }), 'Falha ao contatar SICAR'],
+  ]) {
+    sicar = r;
+    await atualizar.click();
+    await expect(car).toContainText(texto);
+  }
+  await expect(car).toContainText('Fora do ar');
+  expect(pedidos).toHaveLength(4);
+  if (process.env.FOTO) { sicar = resposta(503, lerPaginaSicar(MANUT)); await atualizar.click(); await expect(car).toContainText('Em manutenção'); await page.screenshot({ path: process.env.FOTO, fullPage: true }); }
+});

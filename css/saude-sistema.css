@@ -31,13 +31,13 @@
 
 /* estados: ponto colorido + selo tingido (selo pequeno pode) */
 .st-ok   { background: var(--ok); }
-.st-lento{ background: var(--alerta); }
+.st-lento, .st-manut { background: var(--alerta); }
 .st-fora { background: var(--erro); }
 .st-load { background: var(--lin-forte); animation: saude-pulse 1s ease-in-out infinite; }
 @keyframes saude-pulse { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
 
 .pill-ok   { background: var(--ok-bg);     color: var(--ok-txt); }
-.pill-lento{ background: var(--alerta-bg); color: var(--alerta-txt); }
+.pill-lento, .pill-manut { background: var(--alerta-bg); color: var(--alerta-txt); }
 .pill-fora { background: var(--erro-bg);   color: var(--erro-txt); }
 .pill-load { background: var(--bg-2);      color: var(--txt-2); }
 

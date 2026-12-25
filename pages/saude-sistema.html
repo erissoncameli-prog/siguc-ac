@@ -26,6 +26,8 @@
 const LIMITE_LENTO = 1500;     // serviços essenciais
 const LIMITE_LENTO_EXT = 4000; // integrações externas (toleram mais)
 const AUTO_MS = 30000;
+const SICAR_REUSO_MS = 5 * 60000; // consulta real ao SICAR: no automático, no máximo uma a cada 5 min
+const SICAR_TIMEOUT_MS = 30000;
 let _autoTimer = null;
 
 // Estado de cada verificação (preenchido pelos probes)
@@ -96,28 +98,75 @@ async function checarDbNav() {
   }
 }
 
+// ── SICAR de verdade: pede 1 imóvel do Acre, sem o desenho ──────
+// Proxy no ar não quer dizer SICAR no ar: só conta como operacional se vier imóvel.
+const SICAR_URL = '/api/car-proxy?url=' + encodeURIComponent(
+  'https://geoserver.car.gov.br/geoserver/sicar/wfs?service=WFS&version=1.1.0&request=GetFeature'
+  + '&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json&maxFeatures=1&propertyName=cod_imovel');
+let _sicarEm = 0;
+let _sicarRodando = null;
+
+async function consultarSicar() {
+  const start = performance.now();
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), SICAR_TIMEOUT_MS);
+  let http = 0;
+  let estado;
+  try {
+    const r = await fetch(SICAR_URL, { signal: ctrl.signal, cache: 'no-store' });
+    http = r.status;
+    const texto = await r.text();
+    let j = null;
+    try { j = JSON.parse(texto); } catch (_) {}
+    if (j?.tipo === 'manutencao') estado = { status: 'manut', detalhe: j.error };
+    else if (!r.ok) estado = { status: 'fora', detalhe: j?.error || `HTTP ${r.status}` };
+    else if (!j?.features?.length) estado = { status: 'fora', detalhe: 'O SICAR respondeu sem dados de imóveis' };
+    else estado = { status: performance.now() - start > LIMITE_LENTO_EXT ? 'lento' : 'ok' };
+  } catch (e) {
+    estado = { status: 'fora', detalhe: e.name === 'AbortError'
+      ? `O SICAR não respondeu em ${SICAR_TIMEOUT_MS / 1000} s` : (e.message || 'falha de rede') };
+  } finally { clearTimeout(tid); }
+  estado.ms = Math.round(performance.now() - start);
+  try { Observability?.recordLatency?.('car-proxy', estado.ms, http); } catch (_) {}
+  return estado;
+}
+
+// Corre à parte: o SICAR lento não segura as outras linhas da tela.
+function checarSicar(forcar) {
+  if (_sicarRodando) return _sicarRodando;
+  if (!forcar && VERIF.car && Date.now() - _sicarEm < SICAR_REUSO_MS) return Promise.resolve();
+  VERIF.car = null;
+  _sicarRodando = consultarSicar().then(estado => {
+    VERIF.car = estado;
+    _sicarEm = Date.now();
+    _sicarRodando = null;
+    renderExternas();
+  });
+  return _sicarRodando;
+}
+
 // ── Executa todas as verificações ───────────────────────────────
-async function rodarVerificacoes() {
+async function rodarVerificacoes(forcar) {
+  checarSicar(forcar);
   marcarCarregando();
   // proxies: requisição mínima inválida → 400/403 = função no ar; 5xx/timeout = fora
   const proxyOk = (r) => r.status < 500;
-  const [, live, dbnav, car, prodes, focos, dof] = await Promise.all([
+  const [, live, dbnav, prodes, focos, dof] = await Promise.all([
     checarHealth(),
     probe('/api/health/live', { rota: '/api/health/live' }),
     checarDbNav(),
-    probe('/api/car-proxy', { okFn: proxyOk, limite: LIMITE_LENTO_EXT, rota: 'car-proxy' }),
     probe('/api/prodes-proxy', { method: 'POST', body: {}, okFn: proxyOk, limite: LIMITE_LENTO_EXT, rota: 'prodes-proxy' }),
     probe('/api/focos-proxy', { okFn: proxyOk, limite: LIMITE_LENTO_EXT, rota: 'focos-proxy' }),
     probe('/api/dof-proxy', { okFn: proxyOk, limite: LIMITE_LENTO_EXT, rota: 'dof-proxy' }),
   ]);
   VERIF.live = live; VERIF.dbnav = dbnav;
-  VERIF.car = car; VERIF.prodes = prodes; VERIF.focos = focos; VERIF.dof = dof;
+  VERIF.prodes = prodes; VERIF.focos = focos; VERIF.dof = dof;
   renderResultados();
 }
 
 // ── Render ──────────────────────────────────────────────────────
 const ROTULO = {
-  ok: 'Operacional', lento: 'Lento', fora: 'Fora do ar', load: 'Verificando',
+  ok: 'Operacional', lento: 'Lento', fora: 'Fora do ar', manut: 'Em manutenção', load: 'Verificando',
 };
 function pillHtml(estado) {
   const st = estado?.status || 'load';
@@ -142,10 +191,21 @@ function piorEstado(...estados) {
 }
 
 function marcarCarregando() {
-  Object.keys(VERIF).forEach(k => { VERIF[k] = null; });
+  Object.keys(VERIF).forEach(k => { if (k !== 'car') VERIF[k] = null; }); // o SICAR tem ritmo próprio
   renderResultados(true);
   const upd = document.getElementById('saude-update');
   if (upd) upd.textContent = 'Verificando serviços…';
+}
+
+function renderExternas() {
+  const ext = document.getElementById('saude-externas');
+  if (!ext) return;
+  const hora = VERIF.car ? ` · conferido às ${new Date(_sicarEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : '';
+  ext.innerHTML =
+    linha('CAR / SICAR', 'Consulta real ao SICAR' + hora, VERIF.car) +
+    linha('PRODES / TerraBrasilis', 'Proxy INPE', VERIF.prodes) +
+    linha('Focos de calor', 'Proxy FIRMS / Supabase', VERIF.focos) +
+    linha('DOF / IBAMA', 'Proxy dados abertos', VERIF.dof);
 }
 
 function renderResultados(carregando) {
@@ -178,12 +238,7 @@ function renderResultados(carregando) {
     linha('Conexão do navegador', 'Cliente Supabase desta sessão', VERIF.dbnav);
 
   // Integrações externas
-  const ext = document.getElementById('saude-externas');
-  if (ext) ext.innerHTML =
-    linha('CAR / SICAR', 'Proxy geoserver.car.gov.br', VERIF.car) +
-    linha('PRODES / TerraBrasilis', 'Proxy INPE', VERIF.prodes) +
-    linha('Focos de calor', 'Proxy FIRMS / Supabase', VERIF.focos) +
-    linha('DOF / IBAMA', 'Proxy dados abertos', VERIF.dof);
+  renderExternas();
 
   // Métricas (sessão atual)
   const mt = document.getElementById('saude-metricas');
@@ -221,7 +276,7 @@ function formatarUptime(seg) {
 // ── Auto-refresh ────────────────────────────────────────────────
 function alternarAuto(ativo) {
   clearInterval(_autoTimer);
-  if (ativo) _autoTimer = setInterval(rodarVerificacoes, AUTO_MS);
+  if (ativo) _autoTimer = setInterval(() => rodarVerificacoes(), AUTO_MS);
 }
 
 // ── Bootstrap ───────────────────────────────────────────────────
@@ -248,7 +303,7 @@ function alternarAuto(ativo) {
         </div>
         <div class="saude-head-acoes">
           <label class="saude-auto"><input type="checkbox" id="saude-auto-chk" checked onchange="alternarAuto(this.checked)"> Atualizar a cada 30s</label>
-          <button class="btn btn-primary" onclick="rodarVerificacoes()">
+          <button class="btn btn-primary" onclick="rodarVerificacoes(true)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
             Atualizar
           </button>
@@ -271,7 +326,7 @@ function alternarAuto(ativo) {
         <div id="saude-externas" class="saude-lista"></div>
         <div class="saude-nota">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-          As integrações externas verificam a disponibilidade do <em>proxy</em> (endpoint no ar), sem consultar os serviços de origem a cada atualização para não sobrecarregá-los.
+          O CAR / SICAR é testado com uma consulta real, no máximo a cada 5 minutos (ou no botão Atualizar). As outras integrações verificam só o <em>proxy</em> (endpoint no ar), sem consultar o serviço de origem.
         </div>
       </div>
 

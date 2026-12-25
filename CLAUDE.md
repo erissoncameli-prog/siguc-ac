@@ -1384,6 +1384,7 @@ opcionais. Sem mapa (pedido do usuário). Exporta PDF (timbre), Excel
 - **SICAR em manutenção = `api/_sicar-pagina.js`, no proxy** (25/12/2026): a página da Dataprev traz sempre os textos "Acesso negado" e
   "Manutenção"; o que vale é o `<body>` (`data-event` + `data-url`), nunca a palavra. O proxy devolve 503 `{tipo, previsao, error}`,
   lido pelo aviso (`js/api-monitor.js`), pelo relatório, pelo Mapa e pela coleta diária. Resposta de erro do proxy sai `no-store`.
+  Saúde do Sistema pede 1 imóvel ao SICAR (proxy no ar não é SICAR no ar): sozinha, no máximo a cada 5 min; o botão consulta na hora.
   Guarda: `tests/sicar-manutencao.test.js`.
 - **Leitura do WFS do SICAR (conferida em 20/12/2026)**: paginação sem `sortBy` é estável (ordem do identificador
   interno; 7.425/7.425 distintos); a contagem certa é `totalFeatures` do JSON — `resultType=hits` (XML) para em

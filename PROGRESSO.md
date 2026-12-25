@@ -5,6 +5,8 @@
 
 ## Estado atual — 25/12/2026
 
+- **Saúde do Sistema testa o SICAR de verdade (25/12, branch `claude/fervent-goldberg-viddhh`)**: a linha CAR / SICAR dizia "Operacional"
+  com o SICAR parado; agora consulta 1 imóvel e mostra "Em manutenção" com a previsão. Conferir "Operacional" quando o SICAR voltar.
 - **Aviso de SICAR em manutenção (25/12, `main`)**: o SICAR parou para manutenção da
   Dataprev (volta prevista 26/12, 7h) e a tela dizia "tente em alguns minutos". Agora diz manutenção e a previsão. A coleta diária de 25/12
   falhou por isso; conferir a de 26/12. Sem migration e sem mudança em `pwa/sw.js`.
