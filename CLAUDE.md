@@ -5532,11 +5532,12 @@ foi homologada ainda.
 O QR da etiqueta (acima) só carrega o texto puro do `codigo_amostra` —
 não tinha, em nenhuma tela, quem o LESSE de volta. `js/qr-scanner.js`
 (novo, genérico — não sabe nada de "coleta"/"laudo", reaproveitável
-por qualquer tela que precise ler QR) usa a API nativa
-`BarcodeDetector` do navegador, sem lib vendorizada nova.
-- **Sem suporte (Firefox/Safari) = sem o botão**, nunca um caminho
-  quebrado: `qrScannerSuportado()` decide se `#lz-btn-scan` aparece;
-  a busca manual por texto continua exatamente como sempre foi.
+por qualquer tela que precise ler QR).
+- **Quem lê (25/12/2026)**: a API nativa `BarcodeDetector` se ela disser que lê `qr_code` (Android, Mac); senão a **jsQR 1.4.0**
+  (`js/vendor/`, Apache-2.0, a mesma do DIMA), baixada na 1ª leitura — vale para Windows, iPhone e Firefox. Sem câmera no
+  navegador, `qrScannerSuportado()` é falso e o botão some; a busca manual continua.
+- Página nova com leitor = bloco próprio de `Permissions-Policy` no `vercel.json` (`camera=(self)`); o teste reprova sem ele. App
+  offline: pôr também a jsQR no `SHELLS`.
 - **Escanear abre direto a coleta** (`lzEscanearQR` em
   `agua-laudos.html` chama `abrirLaudo(id)` quando o código bate com
   algo na fila de `aguardando_lab`). Se o código existir mas já tiver
@@ -5555,8 +5556,8 @@ por qualquer tela que precise ler QR) usa a API nativa
   travava a função inteira antes de o loop de detecção começar.
   Corrigido disparando `play()` sem aguardar (dispara e segue pro
   loop; funciona igual numa câmera de verdade, que resolve rápido).
-- Guarda: `tests/qr-scanner.test.js` (5 testes, câmera sempre stubada
-  — `BarcodeDetector`/`getUserMedia` nunca são reais neste ambiente),
+- Guarda: `tests/qr-scanner.test.js` (8; a jsQR lê um QR de verdade
+  num vídeo gerado),
   `tests/fixtures/qr-scanner-harness.html` (módulo não depende de
   config.js/Supabase).
 - Sem mudança em `pwa/sw.js`: `agua-laudos.html` é tela de mesa, não

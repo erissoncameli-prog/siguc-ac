@@ -165,8 +165,8 @@ let _fila = [], _labs = [], _editandoId = null, _podeEditar = false
   await Promise.all([carregarLabsAtivos(), carregarFila()])
 })()
 
-// Leitor de QR da etiqueta do frasco (js/qr-scanner.js, câmera nativa
-// do navegador) — abre direto a coleta em vez de procurar na tabela.
+// Leitor de QR da etiqueta do frasco (js/qr-scanner.js, câmera do
+// aparelho) — abre direto a coleta em vez de procurar na tabela.
 // O QR só tem o texto puro do código (js/agua-etiqueta.js), então
 // achar a coleta é a mesma busca por codigo_amostra de sempre.
 // Nome LOCAL de propósito: js/agua-laudo-kpis.js (carregado no <head>

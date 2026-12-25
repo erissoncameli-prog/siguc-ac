@@ -238,7 +238,7 @@ async function telaColeta(pid) {
 // ── Conferir (gestor) ───────────────────────────────────────
 const achar = fn => { for (const p of App.pacote?.confiro || []) for (const c of p.credenciais || []) if (fn(c)) return { p, c } }
 async function telaConferir() {
-  detalhe('Conferir credencial', `${qrScannerSuportado() ? '<button type="button" class="btn btn-prim btn-larg" id="cf-cam" data-icon="search">Ler o QR com a câmera</button>' : '<p class="faixa faixa-aviso">Este celular não lê QR pelo app. Digite o número da credencial.</p>'}
+  detalhe('Conferir credencial', `${qrScannerSuportado() ? '<button type="button" class="btn btn-prim btn-larg" id="cf-cam" data-icon="search">Ler o QR com a câmera</button>' : '<p class="faixa faixa-aviso">Este navegador não abre a câmera. Digite o número da credencial.</p>'}
     <form id="cf-form" style="margin-top:18px"><label class="pq-campo">Número da credencial<input id="cf-num" autocomplete="off" placeholder="Ex.: 2026/0012-01"><small>Está embaixo do QR. Bastam o ano, o número e o final.</small></label><p class="pq-erro" id="cf-erro" role="alert" hidden></p><button class="btn btn-larg" type="submit">Procurar</button></form>`)
   const nao = t => { $('cf-erro').textContent = t; $('cf-erro').hidden = false }
   $('cf-cam')?.addEventListener('click', async () => {

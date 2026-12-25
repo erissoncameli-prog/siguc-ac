@@ -17,35 +17,57 @@ const CHROMIUM_PATH = '/opt/pw-browsers/chromium';
 if (fs.existsSync(CHROMIUM_PATH)) {
 }
 
-test('qrScannerSuportado() reflete a presença de BarcodeDetector', async ({ page }) => {
+test('sem câmera no navegador, não é suportado e resolve null na hora', async ({ page }) => {
   await page.goto(`${BASE}/tests/fixtures/qr-scanner-harness.html`);
-
-  const semSuporte = await page.evaluate(() => {
-    delete window.BarcodeDetector;
-    return qrScannerSuportado();
+  expect(await page.evaluate(() => { delete window.BarcodeDetector; return qrScannerSuportado(); })).toBe(true);
+  const r = await page.evaluate(async () => {
+    Object.defineProperty(navigator, 'mediaDevices', { value: undefined });
+    return [qrScannerSuportado(), await qrScannerAbrir({ titulo: 'Teste' })];
   });
-  expect(semSuporte).toBe(false);
-
-  const comSuporte = await page.evaluate(() => {
-    window.BarcodeDetector = class {};
-    return qrScannerSuportado();
-  });
-  expect(comSuporte).toBe(true);
+  expect(r).toEqual([false, null]);
 });
 
-test('sem suporte do navegador, resolve null na hora — nunca pede câmera', async ({ page }) => {
-  await page.goto(`${BASE}/tests/fixtures/qr-scanner-harness.html`);
-
-  const r = await page.evaluate(async () => {
-    delete window.BarcodeDetector;
-    let pediuCamera = false;
-    navigator.mediaDevices.getUserMedia = () => { pediuCamera = true; return Promise.reject(new Error('não deveria chamar')); };
-    const resultado = await qrScannerAbrir({ titulo: 'Teste' });
-    return { resultado, pediuCamera };
+// Windows, iPhone e Firefox: sem a API nativa (ou com ela sem QR), a jsQR lê um QR de verdade no vídeo.
+for (const caso of ['sem BarcodeDetector', 'BarcodeDetector sem QR']) {
+  test(`${caso}: lê o QR do vídeo com a jsQR`, async ({ page }) => {
+    const pedidos = [];
+    page.on('request', r => { if (/jsqr/.test(r.url())) pedidos.push(r.url()); });
+    await page.goto(`${BASE}/tests/fixtures/qr-scanner-harness.html`);
+    await page.addScriptTag({ url: '/js/qrcode-generator.js' });
+    expect(pedidos).toHaveLength(0);
+    const texto = 'https://siguc-ac.vercel.app/pages/validar-aap.html?c=' + 'a1'.repeat(18);
+    const r = await page.evaluate(async ([caso, texto]) => {
+      delete window.BarcodeDetector;
+      if (caso !== 'sem BarcodeDetector') window.BarcodeDetector = class { static async getSupportedFormats() { return []; } async detect() { return []; } };
+      const qr = qrcode(0, 'M'); qr.addData(texto); qr.make();
+      const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
+      const cx = cv.getContext('2d'), n = qr.getModuleCount(), m = 9, x0 = 640 - n * m / 2, y0 = 360 - n * m / 2;
+      const desenha = () => {
+        cx.fillStyle = '#ddd'; cx.fillRect(0, 0, 1280, 720); cx.save(); cx.translate(640, 360); cx.rotate(0.12); cx.translate(-640, -360);
+        cx.fillStyle = '#fff'; cx.fillRect(x0 - 36, y0 - 36, n * m + 72, n * m + 72); cx.fillStyle = '#111';
+        for (let l = 0; l < n; l++) for (let c = 0; c < n; c++) if (qr.isDark(l, c)) cx.fillRect(x0 + c * m, y0 + l * m, m, m);
+        cx.restore();
+      };
+      desenha(); setInterval(desenha, 50);
+      const st = cv.captureStream(20);
+      navigator.mediaDevices.getUserMedia = async () => st;
+      return [await qrScannerAbrir({}), st.getTracks()[0].readyState];
+    }, [caso, texto]);
+    expect(r).toEqual([texto, 'ended']);
+    expect(pedidos).toHaveLength(1);
   });
+}
 
-  expect(r.resultado).toBeNull();
-  expect(r.pediuCamera).toBe(false);
+test('cancelar enquanto a câmera ainda abre desliga a câmera', async ({ page }) => {
+  await page.goto(`${BASE}/tests/fixtures/qr-scanner-harness.html`);
+  const r = await page.evaluate(async () => {
+    const st = document.createElement('canvas').captureStream();
+    let abre; navigator.mediaDevices.getUserMedia = () => new Promise(ok => { abre = () => ok(st); });
+    const p = qrScannerAbrir({}); document.getElementById('qrscan-fechar').click();
+    const v = await p; abre(); await new Promise(ok => setTimeout(ok, 50));
+    return [v, st.getTracks()[0].readyState];
+  });
+  expect(r).toEqual([null, 'ended']);
 });
 
 test('lê o QR e fecha o overlay sozinho (caminho feliz)', async ({ page }) => {
@@ -53,6 +75,7 @@ test('lê o QR e fecha o overlay sozinho (caminho feliz)', async ({ page }) => {
 
   const resultadoPromise = page.evaluate(async () => {
     window.BarcodeDetector = class {
+      static async getSupportedFormats() { return ['qr_code']; }
       constructor() {}
       async detect() { await new Promise(r => setTimeout(r, 400)); return [{ rawValue: 'COL-2026-0042' }]; }   // dá tempo de ver a janela aberta
     };
@@ -74,6 +97,7 @@ test('cancelar fecha a câmera e resolve null (nunca deixa a câmera ligada)', a
 
   const paradaPromise = page.evaluate(() => {
     window.BarcodeDetector = class {
+      static async getSupportedFormats() { return ['qr_code']; }
       constructor() {}
       async detect() { return []; } // nunca acha nada — só o cancelamento resolve
     };
@@ -100,7 +124,7 @@ test('erro de câmera (permissão negada) mostra aviso e resolve null', async ({
   await page.goto(`${BASE}/tests/fixtures/qr-scanner-harness.html`);
 
   const resultadoPromise = page.evaluate(() => {
-    window.BarcodeDetector = class {};
+    delete window.BarcodeDetector;
     navigator.mediaDevices.getUserMedia = async () => {
       const erro = new Error('negado'); erro.name = 'NotAllowedError';
       throw erro;

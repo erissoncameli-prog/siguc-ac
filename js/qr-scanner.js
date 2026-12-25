@@ -6,12 +6,11 @@
 // "laudo") pra ser reaproveitado por QUALQUER tela que precise ler um
 // QR — nunca reimplementar câmera+detecção numa página nova.
 //
-// USA A API NATIVA DO NAVEGADOR (BarcodeDetector), sem lib vendorizada
-// nova: suportada em Chrome/Edge (desktop e Android) desde 2020, que é
-// o parque de máquina real da SEMA-AC. Sem suporte em Firefox/Safari —
-// `qrScannerSuportado()` deixa cada página decidir se mostra o botão
-// de escanear; SEM o botão, a busca manual de sempre continua
-// funcionando igual. Nunca é a única forma de achar algo no sistema.
+// Quem lê: a API nativa do navegador (BarcodeDetector: Chrome no Android,
+// Mac e Chromebook); onde ela não existe ou não lê QR (Windows, iPhone,
+// Firefox), a jsQR guardada em js/vendor, baixada só na primeira leitura.
+// Sem câmera no navegador, `qrScannerSuportado()` é falso e a página
+// esconde o botão — a busca digitada nunca deixa de existir.
 //
 // API:
 //   qrScannerSuportado() → boolean, síncrono
@@ -19,8 +18,38 @@
 //     resolve com o texto lido, ou null se o usuário cancelar/fechar
 //     sem ler nada (erro de câmera incluso — nunca rejeita a Promise).
 
+const _QR_JSQR = new URL('vendor/jsqr-1.4.0.js', document.currentScript.src).href
+
 function qrScannerSuportado() {
-  return typeof window !== 'undefined' && 'BarcodeDetector' in window
+  return !!navigator.mediaDevices?.getUserMedia
+}
+
+// Devolve lerQuadro(video) → texto lido ou null.
+async function _qrScannerLeitor() {
+  try {
+    if ('BarcodeDetector' in window && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) {
+      const d = new window.BarcodeDetector({ formats: ['qr_code'] })
+      return async v => (await d.detect(v))[0]?.rawValue || null
+    }
+  } catch (_) { /* API presente mas quebrada: segue para a jsQR */ }
+  if (!window.jsQR) {
+    await new Promise((ok, falha) => {
+      const el = document.createElement('script')
+      el.src = _QR_JSQR; el.onload = ok
+      el.onerror = () => { el.remove(); falha(Object.assign(new Error('jsQR'), { name: 'LeitorIndisponivel' })) }
+      document.head.appendChild(el)
+    })
+  }
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true })
+  let ultima = 0
+  return async v => {
+    const lado = Math.min(v.videoWidth, v.videoHeight), agora = performance.now()
+    if (!lado || agora - ultima < 120) return null   // a conta é na CPU: uns 8 quadros por segundo bastam
+    ultima = agora
+    const n = cv.width = cv.height = Math.min(lado, 720)   // o quadrado do meio, que é o que a pessoa vê
+    cx.drawImage(v, (v.videoWidth - lado) / 2, (v.videoHeight - lado) / 2, lado, lado, 0, 0, n, n)
+    return window.jsQR(cx.getImageData(0, 0, n, n).data, n, n, { inversionAttempts: 'dontInvert' })?.data || null
+  }
 }
 
 let _qrScannerOverlay = null
@@ -79,31 +108,39 @@ function qrScannerAbrir(opts = {}) {
     const video = document.getElementById('qrscan-video')
     overlay.classList.add('aberto')
 
-    const finalizar = valor => { _qrScannerParar(); resolve(valor) }
+    let fim = false
+    const finalizar = valor => { if (fim) return; fim = true; _qrScannerParar(); resolve(valor) }
     document.getElementById('qrscan-fechar').onclick = () => finalizar(null)
 
     try {
-      _qrScannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-      video.srcObject = _qrScannerStream
+      const leitor = _qrScannerLeitor()
+      leitor.catch(() => {})   // o erro aparece no await abaixo
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } })
+      if (fim) { stream.getTracks().forEach(t => t.stop()); return }   // cancelou enquanto a câmera abria
+      _qrScannerStream = stream
+      video.srcObject = stream
       // Nunca aguardar a Promise de play(): em alguns navegadores/
       // stream sem track ela não resolve nem rejeita, travando aqui
       // pra sempre — dispara e segue pro loop de detecção.
       video.play().catch(() => {})
 
-      const detector = new window.BarcodeDetector({ formats: ['qr_code'] })
+      const lerQuadro = await leitor
       const tick = async () => {
-        if (!_qrScannerStream) return // já foi fechado (cancelado) entre frames
+        if (fim) return
         try {
-          const codigos = await detector.detect(video)
-          if (codigos.length && codigos[0].rawValue) { finalizar(codigos[0].rawValue); return }
+          const lido = await lerQuadro(video)
+          if (lido) { finalizar(lido); return }
         } catch (e) { /* frame ilegível — tenta o próximo, câmera às vezes falha um quadro */ }
-        _qrScannerLoopId = requestAnimationFrame(tick)
+        if (!fim) _qrScannerLoopId = requestAnimationFrame(tick)
       }
-      _qrScannerLoopId = requestAnimationFrame(tick)
+      tick()
     } catch (e) {
+      if (fim) return
       elErro.hidden = false
       elErro.textContent = e.name === 'NotAllowedError'
         ? 'Permissão de câmera negada — habilite nas configurações do navegador.'
+        : e.name === 'NotFoundError' ? 'Nenhuma câmera encontrada neste aparelho.'
+        : e.name === 'LeitorIndisponivel' ? 'O leitor não carregou. Confira a internet e tente de novo.'
         : 'Não foi possível acessar a câmera.'
       setTimeout(() => finalizar(null), 2500)
     }

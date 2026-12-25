@@ -38,7 +38,7 @@ async function abrirApp(page, { pacote = PACOTE, erros = {}, qr = null } = {}) {
     window.supabase = { createClient: () => ({ from: linha,
       auth: { getSession: async () => ({ data: { session: logado ? sessao : null } }), signInWithPassword: async () => { logado = true; sessionStorage.setItem('log', '1'); return { data: { session: sessao }, error: null } }, signOut: async () => { logado = false; sessionStorage.removeItem('log'); return {} }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
       rpc: async (fn, args) => { if (fn === 'pesq_app_pacote') return { data: pacote, error: null }; window.__rpc.push([fn, args]); return erros[fn] ? { data: null, error: { message: erros[fn] } } : { data: 'ok', error: null } } }) }
-    if (qr) { window.BarcodeDetector = class { async detect() { return [{ rawValue: qr }] } }; navigator.mediaDevices.getUserMedia = async () => new MediaStream() }
+    if (qr) { window.BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code'] } async detect() { return [{ rawValue: qr }] } }; navigator.mediaDevices.getUserMedia = async () => new MediaStream() }
   }, [pacote, erros, qr])
   await page.goto(`${BASE}/pages/pesquisa-campo.html`)
   await page.locator('#login-email').fill('p@x.invalid'); await page.locator('#login-senha').fill('x'); await page.locator('#btn-login').click()
