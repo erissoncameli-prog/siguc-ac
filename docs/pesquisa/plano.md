@@ -23,12 +23,12 @@ Lida numa versão em Word com marcas de revisão. **Conferir com o DOE nº 13.11
 | Fase | Entrega | Situação em 25/12/2026 |
 |---|---|---|
 | 0 | Acesso, envio de documentos e login corrigidos | No ar. E-mail depende da `RESEND_API_KEY` |
-| 1 e 2 | Fluxo pela norma, dois pareceres, manifestação, "é a sua vez"; documentos com versão, SHA-256 e dossiê para o SEI | Banco no ar (399 a 400c). Telas na branch |
-| 3 | Termos preenchidos, credencial com QR, mudança de equipe, ida a campo | Na branch (402, 403) |
-| 4 | App `pages/pesquisa-campo.html`: credencial, entrada e saída, coleta e conferência pelo gestor, sem sinal | Na branch (403) |
-| 5 | Consulta pública com os 198 estudos, relatório liberado pelo pesquisador, pacote Darwin Core para o SiBBr | Na branch (404, 404b) |
+| 1 e 2 | Fluxo pela norma, dois pareceres, manifestação, "é a sua vez"; documentos com versão, SHA-256 e dossiê para o SEI | No ar (399 a 401b) |
+| 3 | Termos preenchidos, credencial com QR, mudança de equipe, ida a campo | No ar (402, 403) |
+| 4 | App `pages/pesquisa-campo.html`: credencial, entrada e saída, coleta e conferência pelo gestor, sem sinal | No ar (403) |
+| 5 | Consulta pública com os 198 estudos, relatório liberado pelo pesquisador, pacote Darwin Core para o SiBBr | No ar (404, 404b) |
 
-**Ordem para publicar:** aplicar 401b, 402, 403, 404, 404b e 405; publicar as telas; aplicar a 401 logo em seguida (ela desliga o que a tela antiga usa).
+**Publicado em 25/12/2026**, nesta ordem: 401b, 402, 403, 404, 404b e 405; telas e Edge Functions; por último a 401. No banco a 403 entrou em duas partes (`403_pesquisa_campo_parte1` e `_parte2`), com o mesmo conteúdo do arquivo.
 
 ## O que ficou de fora
 - Assinatura eletrônica do termo por cada pessoa: a equipe não tem conta. O termo sai preenchido, é assinado (gov.br ou à mão) e enviado.
