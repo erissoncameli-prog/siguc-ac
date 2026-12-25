@@ -302,7 +302,9 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   (`.mesa-claro`) e os painéis do `<body>` (CAR, PRODES, projeto, resumo) seguem claros por estarem fora do `.main-content`.
   Pendente no Mapa: ~280 linhas com emoji (cabeçalhos de painel, abas do CAR, opções) e as cores fixas da ferramenta — trocar
   aos poucos, com os 17 testes do mapa (`tests/mapa-*.test.js`). `tests/menu-vidro.test.js` deixou de ter "tela não convertida".
-  ⚠️ `tests/mapa-zee.test.js` › "clique com UC/TI e CAR por cima" falha também sem esta entrega (navegação no meio do teste).
+  ⚠️ **Teste do mapa**: chamada que devolve o mapa vai com chaves (`evaluate(() => { mapaL.closePopup() })`) — sem elas o Playwright
+  copia o mapa inteiro para fora e cai com "Execution context was destroyed", que parece navegação. Depois de fechar um balão, esperar
+  `toHaveCount(0)` antes do próximo clique (saindo, ele ainda recebe o clique).
 
 ## Regra do sistema — estados de interface (foco, espera, desabilitado)
 Auditoria de UI feita com a skill `ui-ux-pro-max` (ver
