@@ -51,8 +51,8 @@ async function abrir(page, { perfil = 'super_admin', permissoes = {} } = {}) {
     if (!L.Control.MiniMap) L.Control.MiniMap = L.Control.extend({ onAdd() { return L.DomUtil.create('div') } });
     if (!L.markerClusterGroup) L.markerClusterGroup = () => L.layerGroup();
     iniciarMapa();
-    window._rpcChamadas = [];
-    db = { rpc: async (nome, args) => { window._rpcChamadas.push({ nome, args }); return { data: [{ campo: 'CPF', valor: '***.456.789-**' }, { campo: 'Nome_Ocupa', valor: 'Fulano de Tal' }], error: null } } };
+    window._rpcChamadas = [];   // sem o sino de avisos (sino_resumo), que consulta sozinho em toda tela
+    db = { rpc: async (nome, args) => { if (nome !== 'sino_resumo') window._rpcChamadas.push({ nome, args }); return { data: [{ campo: 'CPF', valor: '***.456.789-**' }, { campo: 'Nome_Ocupa', valor: 'Fulano de Tal' }], error: null } } };
     camadas = [JSON.parse(JSON.stringify(camada))];
     _renderizarCamada(camadas[0]);
     renderCamadasHtml();

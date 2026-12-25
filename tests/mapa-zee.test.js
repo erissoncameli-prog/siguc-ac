@@ -305,19 +305,23 @@ test('clique com UC/TI e CAR por cima: o ZEE responde pelo ponto (arquivo real)'
   expect(await popup.innerText()).toMatch(/Área na Fase II \(2007\):\s*134\.673 ha/);
   // 2) CAR carregado: o canvas dele cobre o mapa inteiro (carPane 450). Fora
   //    dos imóveis, o clique é do ZEE; num imóvel, só do CAR.
+  // com chaves: closePopup() devolve o mapa, e copiar o ZEE inteiro para fora da página derruba o teste
+  await page.evaluate(() => { mapaL.closePopup() });
+  await expect(popup).toHaveCount(0);   // espera a animação de saída: senão o próximo clique acha dois balões
   await page.evaluate(() => {
-    mapaL.closePopup()
     const { lat, lng } = window.__ll, r = L.canvas({ pane: 'carPane' })
     const car = L.polygon([[lat + 0.02, lng + 0.02], [lat + 0.02, lng + 0.035], [lat + 0.035, lng + 0.035], [lat + 0.035, lng + 0.02]], { renderer: r, pane: 'carPane' }).addTo(mapaL)
     car.on('click', e => { L.DomEvent.stopPropagation(e); window.__car = (window.__car || 0) + 1 })
   });
   let q = await page.evaluate(() => __px(0, __ll.d / 2));
   await page.mouse.click(q.x, q.y);
+  await expect(popup).toHaveCount(1);
   await expect(popup).toBeVisible();
   const t = await popup.innerText();
   expect(t).toMatch(/Unidade de manejo 1\.1\.1/i);
   expect(t).toMatch(/Área oficial \(SEMA, 2020\):\s*206\.336 ha/);
-  await page.evaluate(() => mapaL.closePopup());
+  await page.evaluate(() => { mapaL.closePopup() });
+  await expect(popup).toHaveCount(0);   // saindo, ele ainda receberia o clique do imóvel
   q = await page.evaluate(() => __px(0.027, 0.028));
   await page.mouse.click(q.x, q.y);
   await page.waitForTimeout(300);
