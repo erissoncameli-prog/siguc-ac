@@ -253,3 +253,54 @@ test('capas na lista, filtros com e sem PDF, e PDF guardado que recebe a autoriz
   await m.locator('[data-c=autorizacao]').setInputFiles({ name: 'c.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }); await m.locator('[data-ok]').click()
   await expect.poll(async () => (await chamadas(page, 'pesq_arquivo_motivo'))[0]).toMatchObject({ p_id: 'a1', p: { motivo: 'autor' } }); expect((await chamadas(page, 'pesq_arquivo_motivo'))[0].p.autorizacao).toMatch(/^e1\/autorizacao-/)
 })
+
+// ── Autorização dos autores (427). Nomes inventados. ──
+const AUT = x => ({ data: { email: 'setor@x.org', texto: { id: 3, assunto: 'Pedido', corpo: 'Corpo {{autor}}', cobranca: 'Lembrete {{estudos}}', criado_em: '2026-12-26T12:00:00Z', validado_em: '2026-12-26T12:00:00Z', parecer: 'Parecer 1/2027', validado_por: 'Fulana' },
+  autores: [{ id: 'p1', nome: 'Autora Exemplo Silva', email: 'autora@x.org', origem: '', estudos: ['e1', 'e3'] }], estudos: {}, ...x }, error: null })
+const abrirAutores = async (page, aut, sit = {}, opc = {}) => {
+  EST[2].autores = 'SILVA, A. E.; OUTRO, B.'
+  await abrir(page, ficha('em_campo', {}, {}), { ...opc, id: '?autores=1', resposta: { pesquisa_banco_publico: { data: { ucs: [{ id: 'u', nome: 'Parque' }], estudos: EST, pesquisas: [] }, error: null }, pesq_acervo_situacao: { data: { edita: true, confirma: true, admin: true, confirmados: [], licencas: { e2: 'cc-by' }, arquivos: {}, publicacao: null, ...sit }, error: null },
+    pesq_autores_dados: aut, pesq_autor_pedido_texto: { data: { texto_id: 3, validado: !!aut.data.texto.validado_em, para: 'autora@x.org', setor: 'setor@x.org', assunto: 'Pedido', corpo: 'Olá.\n1. Estudo <b>x</b>' }, error: null }, ...Object.fromEntries(['pesq_autor_salvar', 'pesq_autor_pedido_registrar', 'pesq_autor_cobrar', 'pesq_autor_responder', 'pesq_autor_texto_salvar', 'pesq_autor_texto_validar', 'pesq_autor_remover'].map(f => [f, { data: null, error: null }])) } })
+  const d = page.getByRole('dialog', { name: 'Autorização dos autores' }); await expect(d).toBeVisible(); return d
+}
+const cabe = page => page.evaluate(() => [...document.querySelectorAll('.modal-body')].every(b => b.scrollWidth <= b.clientWidth))
+test('autores: monta o e-mail com os estudos marcados e só registra quando a pessoa diz que enviou', async ({ page }) => {
+  const d = await abrirAutores(page, AUT(), {}, { largura: 390 }); await expect(d).toContainText('2 estudos dependem'); await expect(d).toContainText('2 para pedir'); expect(await cabe(page)).toBe(true); await foto(page, 'autores-390')
+  await d.getByRole('button', { name: /^Montar e-mail/ }).click(); const m = page.getByRole('dialog', { name: 'Pedir autorização' })
+  await expect(m.locator('[data-corpo]')).toHaveText(/1\. Estudo <b>x<\/b>/); await expect(m.locator('[data-abrir]')).toHaveAttribute('href', 'mailto:autora%40x.org?subject=Pedido'); expect(await cabe(page)).toBe(true); await foto(page, 'autores-email-390')
+  await m.locator('[data-est] input[value=e3]').uncheck(); await expect.poll(async () => (await chamadas(page, 'pesq_autor_pedido_texto')).at(-1)).toEqual({ p_autor: 'p1', p_estudos: ['e1'], p_pedido: null })
+  expect(await chamadas(page, 'pesq_autor_pedido_registrar')).toEqual([]); await m.locator('[data-ok]').click()
+  await expect.poll(async () => (await chamadas(page, 'pesq_autor_pedido_registrar'))[0]).toMatchObject({ p_autor: 'p1', p_estudos: ['e1'], p_texto: 3 })
+})
+test('autores: texto em rascunho mostra o e-mail mas não deixa copiar nem registrar; administrador registra o parecer; Word sai', async ({ page }) => {
+  const a = AUT(); a.data.texto.validado_em = null; a.data.texto.parecer = null
+  const d = await abrirAutores(page, a); await expect(d).toContainText('rascunho'); await d.getByRole('button', { name: /^Montar e-mail/ }).click()
+  const m = page.getByRole('dialog', { name: 'Pedir autorização' }); await expect(m).toContainText('Só para conferir'); await expect(m.locator('[data-ok], [data-cp], [data-abrir]')).toHaveCount(0); await foto(page, 'autores-rascunho'); await m.locator('.modal-footer button').click()
+  await d.getByRole('button', { name: 'Ver o texto' }).click(); const t = page.getByRole('dialog', { name: 'Texto do pedido' }); await expect(t.locator('[name=corpo]')).toHaveValue('Corpo {{autor}}'); await foto(page, 'autores-texto')
+  const [w] = await Promise.all([page.waitForEvent('download'), t.locator('[data-word]').click()]); expect(w.suggestedFilename()).toBe('pedido-de-autorizacao-versao-3.docx'); const x = await (await JSZip.loadAsync(fs.readFileSync(await w.path()))).file('word/document.xml').async('string'); expect(x).toContain('rascunho para análise'); expect(x).toContain('Corpo {{autor}}')
+  await t.locator('[data-ok]').click(); await expect(t.locator('.ps-erro')).toContainText('Nada mudou')
+  await t.locator('[data-val]').click(); const v = page.getByRole('dialog', { name: 'Parecer do Jurídico' }); await v.locator('[name=t]').fill('Parecer 1/2027'); await v.locator('[data-ok]').click(); await expect.poll(() => chamadas(page, 'pesq_autor_texto_validar')).toEqual([{ p_id: 3, p_parecer: 'Parecer 1/2027' }])
+})
+test('autores: 30 dias sem resposta pede lembrete; resposta exige o anexo e guarda uma cópia por estudo', async ({ page }) => {
+  const r = { situacao: 'cobrar', pedido: 'd1', autor: 'p1', enviado_em: '2026-11-01', cobrado_em: null, cobrancas: 0 }
+  const d = await abrirAutores(page, AUT({ estudos: { e1: r, e3: { ...r } } }), {}, { tema: 'escuro' }); await page.evaluate(() => { const o = db; db = new Proxy(o, { get: (x, k) => k === 'storage' ? { from: () => ({ upload: async n => { (window.__up ||= []).push(n); return { error: null } } }) } : x[k] }) })
+  await d.getByLabel('Mostrar contatos').selectOption('pedir'); await expect(d).toContainText('Nenhum contato nesta situação'); await d.getByLabel('Mostrar contatos').selectOption('cobrar'); await foto(page, 'autores-escuro')
+  await d.getByRole('button', { name: /^Lembrar/ }).click(); const l = page.getByRole('dialog', { name: 'Lembrar o autor' }); await l.locator('[data-ok]').click(); await expect.poll(async () => (await chamadas(page, 'pesq_autor_cobrar'))[0]?.p_pedido).toBe('d1')
+  await d.getByRole('button', { name: /^Registrar resposta/ }).click(); const m = page.getByRole('dialog', { name: 'Registrar resposta' }); await expect(m.locator('[data-est] input:checked')).toHaveCount(2)
+  await m.locator('[data-ok]').click(); await expect(m.locator('.ps-erro')).toContainText('Diga o que'); await m.getByLabel('Autorizou', { exact: true }).check(); await m.locator('[data-ok]').click(); await expect(m.locator('.ps-erro')).toContainText('Anexe'); await foto(page, 'autores-resposta')
+  await m.locator('[data-arq]').setInputFiles({ name: 'r.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }); await m.locator('[data-ok]').click()
+  await expect.poll(async () => (await chamadas(page, 'pesq_autor_responder'))[0]?.p).toMatchObject({ resposta: 'autorizado', itens: [{ estudo: 'e1' }, { estudo: 'e3' }] })
+  expect(await page.evaluate(() => window.__up.map(n => n.replace(/-[0-9a-f]{64}-\d+/, '')))).toEqual(['e1/autorizacao.pdf', 'e3/autorizacao.pdf'])
+})
+test('autores: incluir contato sugere pelo nome sem marcar sozinho, e a lista principal mostra a situação e filtra', async ({ page }) => {
+  const d = await abrirAutores(page, AUT({ autores: [], estudos: { e1: { situacao: 'recusado', respondido_em: '2026-12-20' } } })); await d.getByRole('button', { name: 'Incluir contato' }).click()
+  const m = page.getByRole('dialog', { name: 'Incluir contato' }); await m.locator('[name=nome]').fill('Ana Exemplo Silva'); await expect(m.locator('[data-est] label')).toHaveCount(1); await expect(m.locator('[data-est] input')).not.toBeChecked(); await foto(page, 'autores-contato')
+  await m.locator('[data-est] input').check(); await m.locator('[name=email]').fill('ana@x.org'); await m.locator('[data-ok]').click(); await expect.poll(async () => (await chamadas(page, 'pesq_autor_salvar'))[0]?.p).toMatchObject({ id: '', nome: 'Ana Exemplo Silva', email: 'ana@x.org', estudos: ['e3'] })
+  await d.locator('[data-fechar]').click(); const f = page.getByLabel('Mostrar', { exact: true }), n = page.locator('#pac-lista [data-lista] li')
+  await f.selectOption('contato'); await expect(n).toHaveCount(1); await expect(n).toContainText('falta o contato do autor'); await f.selectOption('recusado'); await expect(n).toHaveCount(1); await expect(n).toContainText('Recusado em 20/12/2026')
+  expect(await page.evaluate(() => [['Marcus Vinicio Neves d’Oliveira', "OLIVEIRA, M. V. N. d'"], ['Evandro José Linhares Ferreira', 'Hechenberger, S. Ferreira, E. J. L.; Silva, R.'], ['Ana Souza', 'SOUZA, Eliete dos Santos'], ['Souza', 'SOUZA, A.']].map(x => pauMesmo(...x)))).toEqual([true, true, false, false])
+})
+test('autores: PDF que chega depois usa a autorização já guardada, sem pedir o anexo de novo', async ({ page }) => {
+  const d = await abrirAutores(page, AUT({ estudos: { e3: { situacao: 'autorizado', arquivo: 'e3/autorizacao-x.pdf' } } })); await d.locator('[data-fechar]').click()
+  expect(await page.evaluate(async () => { document.body.insertAdjacentHTML('beforeend', `<div id="zz">${pacCamposMotivo()}</div>`); const z = document.getElementById('zz'); z.querySelector('[data-c=motivo]').value = 'autor'; let e; try { pacLerMotivo(z, 'e1') } catch (x) { e = x.message } return [e, (await pacLerMotivo(z, 'e3')('e3')).autorizacao] })).toEqual(['Anexe a autorização do autor.', 'e3/autorizacao-x.pdf'])
+})

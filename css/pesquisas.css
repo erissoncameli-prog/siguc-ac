@@ -66,7 +66,15 @@
 .pac-cab { display: flex; align-items: center; gap: 10px; font-size: 13.5px; } .pac-cab b { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pac-cab small { color: var(--txt-2); }
 .pac-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 8px; } .pac-campos[hidden], .pac-campos [hidden] { display: none; }
 .pac-campos label { font-size: 13px; color: var(--txt-2); min-width: 0; } .pac-campos label:first-child { grid-column: 1 / -1; } .pac-campos .form-control { margin-top: 4px; width: 100%; }
-@media (max-width: 640px) { .pac-campos { grid-template-columns: 1fr; } #pac-lista .ps-doc { flex-wrap: wrap; } #pac-lista .ps-doc-n { flex: 1 1 60%; } #pac-lista .pac-acoes { flex-basis: 100%; justify-content: flex-start; } }
+@media (max-width: 640px) { .pac-campos { grid-template-columns: 1fr; } :is(#pac-lista, #pau-lista) .ps-doc { flex-wrap: wrap; } :is(#pac-lista, #pau-lista) .ps-doc-n { flex: 1 1 60%; } :is(#pac-lista, #pau-lista) .pac-acoes { flex-basis: 100%; justify-content: flex-start; } }
 .pac-capa { flex: none; align-self: flex-start; width: 64px; height: 86px; padding: 0; border: 1px solid var(--lin); border-radius: 4px; overflow: hidden; background: #fff; cursor: pointer; }
 .pac-capa img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; } .pac-capa:hover { border-color: var(--pri-600); }
 .pac-um { grid-template-columns: 1fr; }
+/* Autorização dos autores */
+.pau-sit { font-weight: 600; } .pau-autorizado { color: var(--pri-600); } .pau-recusado, .pau-cobrar { color: var(--erro); }
+.pau-est { max-height: 300px; overflow-y: auto; margin-top: 6px; border: 1px solid var(--lin); border-radius: 8px; } .pau-est:empty { display: none; }
+.pau-est label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; font-size: 13.5px; cursor: pointer; } .pau-est label + label { border-top: 1px solid var(--lin); }
+.pau-est input { margin-top: 3px; flex: none; } .pau-est small { display: block; color: var(--txt-2); overflow-wrap: anywhere; }
+.pau-mail { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px; margin: 12px 0; } .pau-mail dt { color: var(--txt-2); } .pau-mail dd { margin: 0; overflow-wrap: anywhere; }
+.pau-texto { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13.5px; line-height: 1.5; max-height: 340px; overflow-y: auto; padding: 14px; border: 1px solid var(--lin); border-radius: 8px; margin: 0 0 12px; }
+.imd-docs + .ps-dica { margin-top: 10px; } .ps-form input[type=file].form-control { padding-top: 7px; }

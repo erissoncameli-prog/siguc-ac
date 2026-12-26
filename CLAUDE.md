@@ -6305,6 +6305,10 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - **Capa e PDF sem autorização (migration 420)**: motivo `pendente` = guardado só para a equipe; o banco não deixa confirmar nem publicar. A
   autorização entra depois por `pesq_arquivo_motivo`, que derruba a confirmação. A capa é a primeira página do PDF (JPEG, `capa-<sha256>.jpg`):
   também é parte da obra, então o público só vê a de PDF já liberado. A carga de 26/12/2026 pôs 133 PDFs (37 com motivo, 96 pendentes).
+- **Autorização dos autores (migration 427)**: `js/pesquisa-autores.js` (prefixo `pau`). O e-mail sai pela caixa do setor; o SIGUC monta, guarda o que foi
+  pedido, lembra no sino em 30 dias e registra a resposta. Situação do estudo = `_pesq_aut_situacao`, em um lugar só. O texto nasce rascunho e o banco não
+  aceita pedido antes do parecer do Jurídico; texto mudado volta a rascunho. Autorizou = a resposta vira o motivo do PDF; recusou ou cancelou = o PDF sai do ar.
+  Contato (nome e e-mail) só por função, fora da trilha de auditoria para que a remoção seja completa; nunca em migration, teste ou commit. ROPA TRAT-026.
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.

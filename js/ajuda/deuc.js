@@ -195,9 +195,17 @@
           { titulo: 'Escolha os arquivos', texto: 'Em **Estudos publicados**, clique em **Enviar PDFs**. Pode escolher vários de uma vez.' },
           { titulo: 'Confira a sugestão', texto: 'O sistema lê o arquivo e sugere o estudo. PDF escaneado não tem texto: escolha você.' },
           { titulo: 'Diga por que pode publicar', texto: 'Licença aberta, documento da SEMA ou autorização do autor. Estar aberto em outro site não basta. Ainda sem autorização? Escolha **Ainda não tem autorização**: o arquivo fica guardado só para a equipe.' },
-          { titulo: 'A autorização chegou', texto: 'Filtre por **Com PDF, falta autorização**, abra o PDF do estudo e use **Registrar autorização**. O DEBIO confere depois.' },
+          { titulo: 'A autorização chegou', texto: 'Filtre por **Com PDF, falta autorização**, abra o PDF do estudo e use **Registrar autorização**. O DEBIO confere depois. Se o pedido foi feito pelo SIGUC, use **Autorização dos autores**.' },
           { titulo: 'O DEBIO confere', texto: 'Em **Conferir PDF**, abra o arquivo, marque os três itens e confirme. Só depois disso ele pode ir ao público.' },
           { titulo: 'Reclamação de autor ou editora', texto: 'Abra o PDF e use **Retirar este PDF**. Ele sai do site na hora.' },
+        ] },
+        { slug: 'pesquisa-autores', titulo: 'Pedir autorização aos autores', icone: 'users', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Cadastre o contato', texto: 'Em **Estudos publicados**, abra **Autorização dos autores** e use **Incluir contato**. Marque todos os estudos da mesma pessoa: ela recebe um pedido só.' },
+          { titulo: 'Monte o e-mail', texto: 'Clique em **Montar e-mail**, copie o texto e envie pelo e-mail do setor. O SIGUC não envia sozinho.' },
+          { titulo: 'Marque que enviou', texto: 'Volte à mesma janela, confira a data e clique em **Já enviei este e-mail**. O envio só é liberado depois do parecer do Jurídico sobre o texto.' },
+          { titulo: 'Sem resposta em 30 dias', texto: 'Você recebe um aviso no sino. Abra **Lembrar** e envie o lembrete pronto.' },
+          { titulo: 'O autor respondeu', texto: 'Use **Registrar resposta** e anexe o e-mail em PDF. Se autorizou, a resposta já vale como motivo do PDF e o DEBIO confere. Se recusou, ninguém pede de novo.' },
+          { titulo: 'O autor mudou de ideia', texto: 'Registre a nova resposta. Se ele cancelou, o PDF sai do site na hora.' },
         ] },
         { slug: 'pesquisa-nova', titulo: 'Cadastrar uma pesquisa', icone: 'plus', versao: 2, requer: '[onclick="abrirModalNova()"]', passos: [
           { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalNova()"]', acao: 'clique', texto: 'Use quando o pedido chegou por fora, em papel ou e-mail.', faca: 'clique em **Nova pesquisa**.' },

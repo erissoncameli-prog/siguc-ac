@@ -42,6 +42,7 @@ async function psmIniciar() {
   if (typeof _sigucBarCompleta === 'function') _sigucBarCompleta()
   const id = new URLSearchParams(location.search).get('pesquisa')
   if (id) psmAbrir(id)
+  else if (new URLSearchParams(location.search).has('autores')) { await psmAcervo(); if (PSM.sit?.edita) pauAbrir() } // aviso do sino
 }
 
 async function psmRecarregar() {
