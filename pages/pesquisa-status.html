@@ -1,141 +1,33 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>SIGUC-AC · Acompanhamento de Pesquisa</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acompanhar pesquisa · SIGUC</title>
+<meta name="theme-color" content="#F3F5F3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/portal.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/env-loader.js"></script>
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --floresta:#0A1A0F; --verde-c:#52B788; --ouro-c:#F0CB6A; --t1:#F4EFE6; --borda:#E5E7EB; --raio:10px; }
-body { font-family:'DM Sans',sans-serif; background:var(--t1); min-height:100vh; color:#111827; }
-
-.pub-header { background:var(--floresta); padding:20px 32px; display:flex; align-items:center; gap:16px; }
-.pub-logo    { font-family:'Fraunces',serif; font-size:26px; font-weight:800; color:var(--ouro-c); letter-spacing:-.02em; }
-.pub-logo-sub{ font-size:10px; color:#9CA3AF; letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
-.pub-header-right { margin-left:auto; font-size:12px; color:#9CA3AF; }
-.pub-header-right a { color:var(--verde-c); text-decoration:none; font-weight:600; }
-
-.pub-main { max-width:720px; margin:0 auto; padding:32px 16px 64px; }
-
-/* Busca */
-.busca-card { background:#fff; border-radius:14px; border:1px solid var(--borda); padding:28px 32px; margin-bottom:24px; }
-.busca-card .busca-t { font-family:'Fraunces',serif; font-size:22px; font-weight:800; color:var(--floresta); margin-bottom:8px; }
-.busca-card p  { font-size:13px; color:#6B7280; margin-bottom:16px; }
-.busca-row { display:flex; gap:10px; }
-.busca-input { flex:1; padding:12px 16px; border:1px solid var(--borda); border-radius:var(--raio); font-size:14px; font-family:inherit; outline:none; }
-.busca-input:focus { border-color:var(--verde-c); }
-.busca-btn { padding:12px 24px; background:var(--floresta); color:#fff; border:none; border-radius:var(--raio); font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; }
-.busca-btn:hover { background:#1F4E2C; }
-
-/* Status card */
-.status-card { background:#fff; border-radius:14px; border:1px solid var(--borda); padding:28px 32px; margin-bottom:16px; }
-.status-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
-.status-numero { font-family:monospace; font-size:13px; color:#6B7280; font-weight:700; }
-.status-titulo { font-size:18px; font-weight:800; color:var(--floresta); margin-top:4px; }
-
-/* Etapa badge */
-.etapa-badge { display:inline-block; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:800; background:#F0FDF4; color:#15803D; }
-.etapa-badge.alerta { background:#FFF7ED; color:#C2410C; }
-.etapa-badge.danger { background:#FEF2F2; color:#DC2626; }
-
-/* Info grid */
-.info-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0; }
-@media(max-width:500px){ .info-grid { grid-template-columns:1fr; } }
-.info-item { background:#F9FAFB; border-radius:8px; padding:10px 14px; }
-.info-key   { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#9CA3AF; margin-bottom:3px; }
-.info-val   { font-size:13px; color:#374151; font-weight:600; }
-
-/* AAP box */
-.aap-box { background:#1F4E2C; border-radius:12px; padding:18px 20px; color:#fff; margin:16px 0 0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.aap-num  { font-size:18px; font-weight:800; color:var(--ouro-c); font-family:monospace; }
-.aap-sub  { font-size:13px; color:#D1FAE5; }
-.aap-val  { font-size:12px; color:#A7F3D0; margin-top:6px; font-weight:600; }
-.aap-dl   { font-family:inherit; cursor:pointer; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:6px; padding:9px 14px; font-size:14px; font-weight:700; color:#F0CB6A; }
-
-/* Passos do processo */
-.ac-passos { display:flex; list-style:none; gap:4px; margin:0 0 18px; }
-.ac-passos li { flex:1; min-width:0; border-top:4px solid #E5E7EB; padding-top:6px; font-size:11px; color:#6B7280; overflow-wrap:anywhere; }
-.ac-passos li.feito { border-color:#52B788; }
-.ac-passos li.atual { border-color:#1F4E2C; color:#111827; font-weight:700; }
-.ac-h { font-size:16px; font-weight:800; color:var(--floresta); margin-bottom:10px; }
-.ac-txt { font-size:14px; line-height:1.55; color:#374151; margin-bottom:10px; }
-.ac-txt a { color:#166534; font-weight:700; }
-.ac-pre { white-space:pre-line; overflow-wrap:anywhere; }
-.ac-centro { text-align:center; padding:32px; }
-.ac-vez { border-color:#1F4E2C; }
-.ac-prazo { font-size:14px; font-weight:700; color:#374151; margin-bottom:8px; }
-.ac-prazo.breve { color:#92400E; } .ac-prazo.vencido, .ac-erro { color:#B91C1C; }
-.ac-erro { font-size:14px; font-weight:600; margin-bottom:12px; }
-.ac-campo { display:block; font-size:14px; font-weight:700; color:#111827; margin-bottom:16px; }
-.ac-campo small { display:block; font-weight:400; font-size:13px; color:#4B5563; margin-top:4px; }
-.ac-campo input, .ac-campo textarea, .ac-campo select { display:block; width:100%; margin-top:6px; padding:10px 12px; border:1px solid #9CA3AF; border-radius:8px; font:400 16px 'DM Sans',sans-serif; color:#111827; background:#fff; }
-.ac-extra { margin-top:18px; padding-top:18px; border-top:1px solid var(--borda); }
-.ac-extra summary { cursor:pointer; font-weight:700; color:#166534; font-size:14px; padding:6px 0; }
-.ac-extra form { margin-top:12px; }
-.ac-marcas { border:1px solid var(--borda); border-radius:8px; padding:8px 12px; margin:0 0 16px; } .ac-marcas legend { font-size:14px; font-weight:700; padding:0 4px; }
-.ac-marca { display:flex; align-items:center; gap:10px; min-height:36px; font-size:14px; margin-bottom:4px; } .ac-marca input { width:20px; height:20px; }
-.doc-list, .ac-tempo { list-style:none; }
-.doc-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--borda); font-size:14px; }
-.doc-item:first-child { border-top:0; }
-.doc-nome { flex:1; min-width:0; overflow-wrap:anywhere; }
-.doc-nome small { display:block; font-size:13px; color:#4B5563; }
-.doc-nome .ac-motivo { color:#B91C1C; }
-.ac-sit { font-size:13px; font-weight:600; color:#92400E; text-align:right; }
-.ac-sit.aceito { color:#166534; } .ac-sit.recusado { color:#B91C1C; }
-.ac-tempo li { padding:10px 0; border-top:1px solid var(--borda); font-size:14px; color:#374151; overflow-wrap:anywhere; }
-.ac-tempo li:first-child { border-top:0; }
-.ac-tempo small { display:block; color:#6B7280; } .ac-tempo span { display:block; margin-top:2px; }
-:is(a,button,input,select,textarea):focus-visible { outline:2px solid #1F4E2C; outline-offset:2px; }
-[hidden] { display:none !important; }
-
-/* Botões */
-.btn { padding:10px 22px; border-radius:var(--raio); font-size:13px; font-weight:700; cursor:pointer; border:none; font-family:inherit; }
-.btn-primary   { background:#1F4E2C; color:#fff; }
-.btn-secondary { background:#fff; color:#374151; border:1px solid var(--borda); }
-.btn:hover { opacity:.9; }
-.btn:disabled { opacity:.5; cursor:not-allowed; }
-
-/* Toast */
-.toast-pub { position:fixed; bottom:24px; right:24px; background:#1F4E2C; color:#fff; padding:12px 20px; border-radius:var(--raio); font-size:13px; font-weight:600; z-index:9999; opacity:0; transform:translateY(10px); transition:all .25s; pointer-events:none; }
-.toast-pub.show { opacity:1; transform:translateY(0); }
-.toast-pub.erro { background:#DC2626; }
-
-@media(max-width:560px) {
-  .status-card, .busca-card { padding:20px 16px; }
-  .busca-row { flex-direction:column; }
-  .ac-passos { flex-wrap:wrap; } .ac-passos li { flex:0 0 calc(25% - 3px); }
-  .doc-item { flex-wrap:wrap; } .doc-nome { flex-basis:100%; } .ac-sit { flex:1; text-align:left; }
-}
-</style>
 </head>
-<body>
-
-<header class="pub-header">
-  <div>
-    <div class="pub-logo">SIGUC</div>
-    <div class="pub-logo-sub">Gestão de UCs · SEMA/AC</div>
-  </div>
-  <div class="pub-header-right">
-    <a href="login-pesquisador.html">Área do Pesquisador →</a>
-  </div>
-</header>
-
-<main class="pub-main">
-
-  <form class="busca-card" id="form-busca">
-    <p class="busca-t">Acompanhar pesquisa</p>
-    <label for="campo-token" style="display:block;font-size:14px;color:#374151;margin-bottom:10px">Código que você recebeu por e-mail depois de enviar o pedido</label>
-    <div class="busca-row"><input class="busca-input" id="campo-token" autocomplete="off"><button class="busca-btn" type="submit">Consultar</button></div>
-    <p class="ac-erro" id="erro-busca" role="alert" style="margin:10px 0 0" hidden></p>
-  </form>
-  <div id="resultado" hidden></div>
+<body class="mesa">
+<div class="portal">
+<header id="pt-topo" data-ativo="inicio" data-conta="ver"></header>
+<main class="pt-lim">
+<form class="status-card" id="form-busca">
+  <h1>Acompanhar pesquisa</h1>
+  <label class="ac-campo pt-folga">Código de acompanhamento<input id="campo-token" autocomplete="off"><small>Está no endereço da página aberta logo depois do envio do pedido.</small></label>
+  <p class="ac-erro" id="erro-busca" role="alert" hidden></p>
+  <button class="btn btn-primary" type="submit">Consultar</button>
+</form>
+<div id="resultado" hidden></div>
 </main>
-
-<div class="toast-pub" id="toast-pub"></div>
-
+<footer id="pt-rodape"></footer>
+</div>
+<script src="../js/portal.js"></script>
 <script src="../js/pesquisa-regras.js"></script>
 <script src="../js/qrcode-generator.js"></script>
 <script src="../js/pesquisa-impressos.js"></script>

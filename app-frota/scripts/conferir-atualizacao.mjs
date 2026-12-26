@@ -20,7 +20,7 @@ const servidor = createServer((q, r) => { try { r.end(readFileSync(join(PASTA, q
 async function naTela(codigo) {
   const pid = adb('shell', 'pidof', PKG)
   adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`)
-  // Porta de depuração do emulador, na própria máquina: não sai para a rede e não tem https.
+  // http de propósito: é a porta do adb nesta máquina, nada sai para a rede, e a depuração da WebView não oferece https
   // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
   const alvo = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(p => p.type === 'page')
   const ws = new WebSocket(alvo.webSocketDebuggerUrl)

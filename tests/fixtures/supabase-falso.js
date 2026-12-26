@@ -6,6 +6,7 @@
 // Regra: TODA chamada devolve algo válido e vazio, para a casca (menu + topo)
 // sempre desenhar. Nunca simula dado — quem precisa de dado escreve stub próprio.
 //   from('usuarios')...single()  → o usuário de teste (super_admin)
+//   from('pesquisadores')...single() → a mesma pessoa, com conta ativa
 //   ...single() / maybeSingle()  → null
 //   qualquer consulta            → []  (count 0)
 //   rpc(...)                     → null (as telas são fail-open); nivel_efetivo → 'editar', pode_* → true
@@ -34,7 +35,7 @@
       return { publicUrl: '', signedUrl: '', path: '' }
     }
     const unico = /\.(single|maybeSingle)$/.test(p)
-    if (unico) return caminho[0] === 'from:usuarios' ? USUARIO : null
+    if (unico) return caminho[0] === 'from:usuarios' || caminho[0] === 'from:pesquisadores' ? USUARIO : null
     if (caminho[0] && caminho[0].startsWith('rpc:')) {
       const fn = caminho[0].slice(4)
       if (fn === 'nivel_efetivo') return 'editar'          // telas que conferem o módulo antes de desenhar
