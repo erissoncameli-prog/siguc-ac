@@ -1,3 +1,4 @@
+-- SUBSTITUÍDA pela 410 (26/12/2026). NÃO APLICAR: prenderia a fila dos aparelhos com o app antigo.
 -- ═══════════════════════════════════════════════════════════
 -- SIGUC-AC · Qualidade da Água — fecha UPDATE/DELETE direto
 --

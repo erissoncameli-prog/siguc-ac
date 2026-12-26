@@ -54,6 +54,7 @@
           <a id="ag-arquivo-atual" class="btn btn-sm btn-secondary" style="display:none" target="_blank" rel="noopener">Ver laudo anexado</a>
           <span id="ag-sem-laudo" class="aq-sem-dado">Nenhum laudo anexado nesta coleta.</span></div>
       </div>
+      <div id="ag-arquivos"></div>
 
       <div class="form-section-label aq-mt8">Campo</div>
       <div class="grid-3" id="ag-campo"></div>
@@ -333,6 +334,7 @@ function abrirAg(id) {
   linkLaudo.style.display = temLaudo ? 'inline-flex' : 'none'
   semLaudo.style.display = temLaudo ? 'none' : 'inline'
   if (temLaudo) assinarFotos(document.getElementById('modal-ag'))
+  aguaMostrarArquivos(document.getElementById('ag-arquivos'), c, () => _aberta === c)
 
   document.getElementById('ag-campo').innerHTML = aguaCamposHTML('ag', AGUA_CAMPOS_CAMPO, c, 'agAgendarAvaliacao')
   document.getElementById('ag-lab').innerHTML   = aguaCamposHTML('ag', AGUA_CAMPOS_LAB, c, 'agAgendarAvaliacao')

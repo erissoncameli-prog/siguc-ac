@@ -27,7 +27,7 @@ const AGUA_GUIAS = {
           lista: ['O PIN é deste aparelho — não é senha do sistema e ninguém o recupera por e-mail.',
                   'Trocar o PIN: Configurações › Alterar PIN de campo.',
                   'Sair e trocar de conta apaga a sessão local; a fila de coletas não enviadas é preservada.'],
-          nota: 'Se esquecer o PIN, use "Sair / Trocar conta" e entre de novo com e-mail e senha.' },
+          nota: 'Depois de alguns PINs errados o app pede para esperar. Se esquecer, toque em **Esqueci o PIN** e entre com e-mail e senha; as coletas da fila continuam guardadas.' },
         { titulo: 'O que cada aba faz', icone: 'home',
           texto: 'A barra de baixo tem cinco abas.',
           lista: ['**Início** — atalho para a coleta e situação da conexão.',

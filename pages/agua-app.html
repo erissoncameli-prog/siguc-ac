@@ -898,6 +898,7 @@ function agPedirPin(coletor) {
   document.getElementById('lock-nome').textContent = agPrimeiroNome(coletor)
   document.getElementById('lock-offline').hidden = navigator.onLine
   document.getElementById('lock-erro').hidden = true
+  agPinConferirEspera()
   mostrarTela('tela-bloqueio', false)
 }
 
@@ -1296,22 +1297,49 @@ async function pinBaralhoResultado(displayEl, aprovado) {
   atualizarPinDisplay(displayEl, '')
 }
 
+// Muitos PINs errados: o teclado espera (regra em aPinEspera). A conta fica no aparelho, então fechar
+// o app não recomeça. Nada é apagado, e "Esqueci o PIN" continua valendo.
+let _pinRelogio = null
+async function agPinConferirEspera() {
+  clearInterval(_pinRelogio); _pinRelogio = null
+  const { ate = 0 } = await aOfflineGetConfig('pin_erros') || {}
+  const fim = Math.min(ate, Date.now() + aPinEspera(Infinity))   // relógio do aparelho atrasado não prende
+  const erro = document.getElementById('lock-erro'), teclas = document.querySelectorAll('#pin-keypad .pin-key')
+  const pintar = () => {
+    const s = Math.ceil((fim - Date.now()) / 1000), preso = s > 0
+    teclas.forEach(b => { b.disabled = preso })
+    if (preso) {
+      erro.hidden = false
+      erro.textContent = `Muitas tentativas. Espere ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} ou entre com a senha.`
+    } else if (_pinRelogio) { clearInterval(_pinRelogio); _pinRelogio = null; erro.hidden = true }
+    return preso
+  }
+  if (!pintar()) return
+  _pinRelogio = setInterval(pintar, 1000)
+  _pinAtual = ''
+  atualizarPinDisplay(document.getElementById('pin-display'), '')
+}
+
 async function tentarDesbloquear() {
   const display = document.getElementById('pin-display')
   try {
+    const erros = ((await aOfflineGetConfig('pin_erros'))?.n || 0) + 1
+    await aOfflineSetConfig('pin_erros', { n: erros, ate: Date.now() + aPinEspera(erros) })   // conta antes: fechar o app não escapa
     const hash = await pinHash(_pinAtual, App.coletor.id)
     const hashSalvo = await aOfflineGetConfig('pin_hash')
     if (hash === hashSalvo) {
       _pinAtual = ''
+      await aOfflineSetConfig('pin_erros', null)
       aOfflineSetConfig('saiu', false).catch(() => {})
       await pinBaralhoResultado(display, true)
       atualizarPinDisplay(display, '')
       entrarHome()
     } else {
       document.getElementById('lock-erro').hidden = false
-      document.getElementById('lock-erro').textContent = 'PIN incorreto. Tente novamente.'
+      document.getElementById('lock-erro').textContent = erros === 4 ? 'PIN incorreto. Mais um erro e o app pede para esperar.' : 'PIN incorreto. Tente novamente.'
       _pinAtual = ''
       await pinBaralhoResultado(display, false)
+      await agPinConferirEspera()
     }
   } catch (e) {
     console.error('[tentarDesbloquear]', e)
@@ -1385,6 +1413,7 @@ async function confirmarPinSetup() {
     const hash = await pinHash(_pinSetupAtual, App.coletor.id)
     await aOfflineSetConfig('pin_hash', hash)
     await aOfflineSetConfig('pin_dono', App.coletor.id)
+    await aOfflineSetConfig('pin_erros', null)
     _pinSetupAtual = ''; _pinSetupPrim = ''; _pinSetupFase = 1
     await pinBaralhoResultado(display, true)
     atualizarPinDisplay(display, '')

@@ -206,7 +206,7 @@ test('sincronização move pendente → confirmado e monta o payload esperado', 
   });
 
   // Stub do cliente Supabase — captura exatamente o payload que
-  // aSyncMontarPayload monta, sem rede real (bloqueada neste ambiente).
+  // aSyncGravar monta, sem rede real (bloqueada neste ambiente).
   const payloadCapturado = await page.evaluate(async () => {
     let capturado = null
     window.db = {
@@ -214,18 +214,11 @@ test('sincronização move pendente → confirmado e monta o payload esperado', 
         getSession: async () => ({ data: { session: { expires_at: Math.floor(Date.now() / 1000) + 3600 } } }),
         refreshSession: async () => ({ error: null }),
       },
-      from: (tabela) => ({
-        upsert: (payload, opts) => {
-          if (tabela === 'agua_campanhas') {
-            return { select: () => ({ single: async () => ({ data: { id: 'campanha-teste-0001' }, error: null }) }) }
-          }
-          if (tabela === 'agua_coletas') {
-            capturado = payload
-            return { select: async () => ({ data: [{ id: 'c1' }], error: null }) }
-          }
-          throw new Error('upsert inesperado em ' + tabela)
-        },
-      }),
+      rpc: async (nome, args) => {
+        if (nome !== 'agua_coleta_enviar') throw new Error('função inesperada: ' + nome)
+        capturado = args.p
+        return { data: { id: 'c1', codigo: 'COL-2026-0001', situacao: 'gravada' }, error: null }
+      },
       storage: { from: () => ({ upload: async () => ({ error: null }), getPublicUrl: () => ({ data: { publicUrl: 'https://x/agua-fotos-campo/foo.jpg' } }) }) },
     }
     db = window.db // `db` é `let` no escopo global do script da página
@@ -239,20 +232,17 @@ test('sincronização move pendente → confirmado e monta o payload esperado', 
 
   expect(payloadCapturado.resultado).toBe('ok');
   const p = payloadCapturado.capturado;
-  expect(p.campanha_id).toBe('campanha-teste-0001');
+  expect([p.campanha_ano, p.campanha_ordem]).toEqual([2026, 'segunda']);   // o banco acha ou cria a campanha
   expect(p.ponto_id).toBe('ponto-teste-0001');
   expect(p.data_coleta).toBe('2026-08-14');
   expect(p.temp_ar).toBe(28);
   expect(p.ph).toBe(7.0);
-  expect(p.localizacao).toBe('SRID=4326;POINT(-67.826 -9.976)');
+  expect([p.lat, p.lng]).toEqual([-9.976, -67.826]);
+  expect(p.corrigida).toBe(false);
   expect(p.foto_url).toBeNull();
   // Campos internos do IndexedDB não podem vazar para o payload do banco
   expect(p.foto_blob).toBeUndefined();
   expect(p.status).toBeUndefined();
-  expect(p.campanha_ano).toBeUndefined();
-  expect(p.campanha_ordem).toBeUndefined();
-  expect(p.lat).toBeUndefined();
-  expect(p.lng).toBeUndefined();
 
   const todos = await page.evaluate(() => aOfflineListarTodos());
   expect(todos).toHaveLength(1);

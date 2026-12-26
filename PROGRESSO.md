@@ -5,6 +5,11 @@
 
 ## Estado atual — 26/12/2026
 
+- **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
+  produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
+  laudo e foto não se trocam nem se apagam, com impressão digital e versões na Conferência; PIN com espera depois de quatro erros; sair da
+  mesa não derruba o app. `pwa/sw.js` agua 53 → 54 (APK novo). Próximas: 3 (campanhas e números), 4 (app), 5 (mesa). Daqui a uns meses,
+  sem aparelho abaixo da versão 54: retirar os trechos [compat] da 410.
 - **Água, entrega 1 da revisão "não perder nem trocar dado" (26/12, na `main`)**: app abre e
   coleta sem sinal, com rascunho e fila que se recupera; mesa prende o laudo à coleta certa, aceita vírgula e "<1" e pergunta antes de descartar;
   painel legível nos dois temas. Workflow novo `agua-apk-conferir.yml` compila o APK no ramo, sem publicar. Migration 408 JÁ aplicada em produção (compatível com a tela antiga). `pwa/sw.js` agua 52 → 53 (APK novo).

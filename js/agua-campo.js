@@ -53,6 +53,26 @@ function aFetchComPrazo(url, opts = {}) {
   return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(t))
 }
 
+// SHA-256 de um arquivo, em hexadecimal.
+async function aSha256(blob) {
+  const b = await crypto.subtle.digest('SHA-256', await new Response(blob).arrayBuffer())
+  return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('')
+}
+
+// Envia foto ou laudo com a impressão digital no nome: repetir o envio cai no mesmo arquivo, e
+// nenhum arquivo já enviado é trocado (o banco também não deixa, migration 410).
+async function aSubirArquivo(db, bucket, pasta, blob, ext) {
+  const sha256 = await aSha256(blob), area = db.storage.from(bucket)
+  const caminho = `${pasta}/${sha256}.${ext}`
+  const { error } = await area.upload(caminho, blob, { contentType: blob.type || (ext === 'pdf' ? 'application/pdf' : 'image/jpeg') })
+  const jaEsta = error && (String(error.statusCode ?? error.status) === '409' || /already exists|duplicate/i.test(`${error.error || ''} ${error.message || ''}`))
+  if (error && !jaEsta) throw error
+  return { sha256, url: area.getPublicUrl(caminho).data.publicUrl }
+}
+
+// Espera depois de PIN errado: quatro erros livres, depois 1, 2, 5 e 15 minutos. Nada é apagado.
+function aPinEspera(erros) { return erros < 5 ? 0 : [1, 2, 5, 15][Math.min(erros - 5, 3)] * 60e3 }
+
 // Queda de rede não é recusa: a coleta continua na fila e ninguém precisa fazer nada.
 function aErroDeRede(e) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true
@@ -70,7 +90,7 @@ function aErroDeSessao(e) {
 // Motivo da recusa em português, para quem está em campo.
 function aMotivoRecusa(e) {
   const c = String(e?.code || ''), txt = `${e?.message || ''} ${e?.details || ''}`
-  if (c === 'AGUA_JA_RECEBIDA') return e.message
+  if (/^agua: /.test(e?.message || '')) return e.message.slice(6)   // recusa escrita pelo banco para a pessoa
   if (c === '23505' && /codigo_amostra/.test(txt)) return 'Este código de amostra já foi usado em outra coleta. Toque em Corrigir e confira o código do frasco.'
   if (c === '42501' || /row-level security|permission denied/i.test(txt)) return 'Sua conta não tem permissão para enviar coletas. Fale com a gestão do módulo.'
   if (c === '23503') return 'O ponto ou o equipamento escolhido não existe mais no sistema. Atualize a lista de pontos e corrija a coleta.'
@@ -78,4 +98,4 @@ function aMotivoRecusa(e) {
   return 'O sistema não aceitou o envio. Tente de novo; se continuar, avise o suporte.'
 }
 
-if (typeof module !== 'undefined') module.exports = { aDiaLocal, aLerNumero, aNumeroNoCampo, aComPrazo, aErroDeRede, aErroDeSessao, aMotivoRecusa }
+if (typeof module !== 'undefined') module.exports = { aDiaLocal, aLerNumero, aNumeroNoCampo, aComPrazo, aErroDeRede, aErroDeSessao, aMotivoRecusa, aPinEspera }

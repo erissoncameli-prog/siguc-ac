@@ -102,7 +102,7 @@ test('código repetido: a fila diz o motivo em português e dá para corrigir al
   await page.locator('#btn-salvar').click()
   await expect(page.locator('#home-fila-sub')).toContainText('não foi aceita')
   await page.locator('#btn-ver-fila').click()
-  await expect(page.locator('#fila-lista')).toContainText('Este código de amostra já foi usado')
+  await expect(page.locator('#fila-lista')).toContainText('O código FRASCO-7 já foi usado em outra coleta')
   const antes = srv.chamadas.length
   await page.evaluate(() => aSyncRodar())
   expect(srv.chamadas.length).toBe(antes)                            // não insiste sozinha a cada 45 s
@@ -119,7 +119,8 @@ test('código repetido: a fila diz o motivo em português e dá para corrigir al
   await expect(page.locator('#tela-fila')).toBeVisible()
   await expect.poll(() => srv.coletas.length).toBe(2)
   expect(srv.coletas[1]).toMatchObject({ codigo_amostra: 'FRASCO-8', ph: 7.1 })
-  expect(srv.coletas[1].foto_url).toContain('agua-fotos-campo')
+  // nome da foto = impressão digital dela, na pasta da coleta: nunca troca um arquivo já enviado
+  expect(srv.coletas[1].foto_url).toMatch(new RegExp(`/agua-fotos-campo/${srv.coletas[1].uuid_cliente}/[0-9a-f]{64}\\.(webp|jpg)$`))
 })
 
 test('corrigir coleta que já chegou: vale até o laudo; depois, a tela explica', async ({ page }) => {
@@ -142,7 +143,7 @@ test('corrigir coleta que já chegou: vale até o laudo; depois, a tela explica'
   await page.evaluate(async () => { const r = (await aOfflineListarTodos())[0]; await aOfflineMarcar(r.uuid_cliente, 'pendente') })
   srv.coletas[0].status = 'completo'
   await corrigir('6,5')
-  await expect(page.locator('#fila-lista')).toContainText('o laudo já foi lançado')
+  await expect(page.locator('#fila-lista')).toContainText('não pode mais ser corrigida pelo app')
   expect(srv.coletas[0].ph).toBe(6.8)
 })
 
@@ -299,4 +300,52 @@ test('voltar do aparelho fecha o que está por cima e nunca perde a coleta', asy
   await expect(page.locator('#tela-home')).toBeVisible()
   await expect(page.locator('#nova-titulo')).toHaveText('Continuar coleta')
   expect(await page.evaluate(() => agVoltar())).toBe(false)          // no Início: minimiza, não fecha tela
+})
+
+test('foto que já tinha chegado não prende o envio', async ({ page }) => {
+  const srv = criar()
+  await abrir(page, srv)
+  await page.evaluate(async () => {
+    const foto_blob = 'data:image/jpeg;base64,' + btoa('foto')
+    await aSubirArquivo(db, 'agua-fotos-campo', 'u-9', aSyncBase64ParaBlob(foto_blob), 'jpg')   // a resposta deste envio se perdeu
+    await aOfflineSalvar({ uuid_cliente: 'u-9', ponto_id: 'p1', campanha_ano: 2026, campanha_ordem: 'segunda', data_coleta: '2026-12-10', foto_blob })
+    await aSyncRodar()
+  })
+  await expect.poll(async () => (await fila(page))[0].status).toBe('confirmado')
+  expect(srv.arquivos[0]).toBe(srv.arquivos[1])
+  expect(srv.coletas[0].foto_url).toContain(srv.arquivos[0])
+  expect((await fila(page))[0].codigo_amostra).toBe('COL-2026-0001')   // código do sistema volta para a etiqueta
+})
+
+test('PIN errado várias vezes: o teclado espera, fechar o app não escapa e nada se perde', async ({ page }) => {
+  test.setTimeout(60000)
+  await page.clock.install({ time: new Date('2026-12-26T15:00:00Z') })
+  const srv = criar(); srv.rede = false
+  await aparelho(page, srv)
+  await page.evaluate(() => aOfflineSalvar({ uuid_cliente: 'u-1', ponto_id: 'p1', campanha_ano: 2026, campanha_ordem: 'segunda', data_coleta: '2026-12-10' }))
+  await page.reload()
+  const erro = page.locator('#lock-erro'), tecla = n => page.locator(`#pin-keypad [data-v="${n}"]`)
+  const errar = async () => { for (const n of '9999') await tecla(n).click(); await page.clock.runFor(1500) }
+  await expect(page.locator('#tela-bloqueio')).toBeVisible()
+  for (let i = 0; i < 4; i++) { await errar(); await expect(erro).toContainText('PIN incorreto') }
+  await expect(erro).toContainText('Mais um erro')
+  await errar()
+  await expect(erro).toContainText('Muitas tentativas')
+  await expect(tecla(1)).toBeDisabled()
+  await expect(page.locator('#btn-esqueci-pin')).toBeEnabled()
+
+  await page.reload()
+  await expect(erro).toContainText(/Espere 0:5\d/)
+  await expect(tecla(1)).toBeDisabled()
+  await page.clock.fastForward(61000)
+  await expect(tecla(1)).toBeEnabled()
+  await expect(erro).toBeHidden()
+  await errar()
+  await expect(erro).toContainText(/Espere (1:5\d|2:00)/)                // a espera cresce
+  await page.clock.fastForward(121000)
+  for (const n of '1234') await tecla(n).click()
+  await page.clock.runFor(2000)
+  await expect(page.locator('#tela-home')).toBeVisible()
+  expect(await page.evaluate(() => aOfflineGetConfig('pin_erros'))).toBeNull()
+  expect(await fila(page)).toHaveLength(1)
 })
