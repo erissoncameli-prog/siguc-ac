@@ -25,6 +25,12 @@
   Falta: testar em Android e iPhone reais em modo avião. Decisões do dono (26/12): **quatro campanhas por ano**; CONAMA com parâmetro
   faltando sai como "3 de 6 avaliados", fora do percentual; **senha uma vez por sessão**, justificativa só ao mudar valor já gravado; coleta sem
   GPS, foto ou medição nunca trava, o app pergunta o motivo. Próximas: entrega 2 (banco), depois 3 (campanhas e números), 4 (app), 5 (mesa). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
+- **App Frota, entrega 3 sem o Firebase (26/12, na `main`)**: o app se atualiza sem baixar APK; erros do aplicativo em Saúde do Sistema; um
+  aviso por viagem, atualizado a cada andamento; quem pede viagem dividida em vários veículos passa a ser avisado da aprovação. Migrations
+  411 e 412 JÁ aplicadas em produção. `pwa/sw.js` frota 134 → 135 (APK novo). **Este APK precisa ser instalado à mão uma última vez em cada
+  celular**; daí em diante o app se atualiza sozinho. Conferido num Android de verdade na nuvem, quatro vezes. Falta: ver a primeira atualização
+  sozinha num celular real; conta do Firebase (o dono vai criar) para aviso com o app fechado; entrega 4 (cupom pela câmera). O `app-agua` está no
+  Capacitor 8.5.0 e deve ir para 8.7.2, como o da Frota. Regra em `CLAUDE.md`, "App Frota: atualização sem APK, erros e avisos".
 - **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409 (o 408 é de outra sessão, Água) e chamada
   com conferência. Saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo
   de teste; ficaram 5 veículos com medidor em zero (o app aceita a próxima leitura como a primeira), 4 motoristas e o contrato com saldo cheio.
