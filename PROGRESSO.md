@@ -13,6 +13,9 @@
   `cli`; arquivos gerados pelo `cap sync` em dia no repositório. Workflow novo `biomonitor-apk-conferir.yml` compila no ramo, sem publicar (passou).
   `pwa/sw.js` biomonitor 87 → 88 (APK novo). Falta: num aparelho real, conferir barra do relógio, barra de baixo e teclado (o cálculo
   das margens mudou), câmera, GPS e o envio da ficha em PDF.
+- **Conta desativada no Brigadas e na Água (26/12, na `main`)**: o
+  Brigadas passa a barrar quem está com a conta desativada (antes entrava) e a Água, que já barrava, encerra todas as sessões da pessoa. Nenhuma
+  das contas de brigadista, gestor ou super_admin está desativada hoje. `pwa/sw.js`: brigadas 283 → 284, agua 60 → 61 (2 APKs).
 - **Sair de um app não derruba os outros (26/12, na `main`)**: toda
   saída encerra só a sessão deste app; conta desativada encerra todas; falha de rede não desconecta mais ninguém (mesa, login, Socioeconômico,
   Projetos, Pesquisa, Biomonitor e portal). Sem migration. `pwa/sw.js`: os 7 apps sobem (brigadas 283, biomonitor 87, frota 137, agua 60,

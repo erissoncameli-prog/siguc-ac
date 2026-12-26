@@ -81,7 +81,8 @@ async function instalar(page, srv, { sessao = true } = {}) {
         if (await window.__auth('travada')) return new Promise(() => {})
         return { data: { session: JSON.parse(localStorage.getItem(CHAVE) || 'null') }, error: null }
       },
-      async signOut() {   // como a biblioteca de verdade: sem servidor, a sessão continua no aparelho
+      async signOut(o) {   // como a biblioteca de verdade: sem servidor, a sessão continua no aparelho
+        (window.__saidas ||= []).push(o?.scope || 'sem escopo')
         if (!await window.__auth('rede')) return { error: { message: 'Failed to fetch' } }
         localStorage.removeItem(CHAVE); return { error: null }
       },
