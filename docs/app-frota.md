@@ -44,6 +44,21 @@ absolutos (`/css/`, `/js/`), já que `index.html` passa a viver na raiz do
 `www/` em vez de `pages/`. A versão do build fica em `window.FROTA_BUILD`
 (mostrada em Perfil › Procurar atualização).
 
+## Atualização sem baixar APK
+
+O app baixa por trás o pacote de telas da versão nova e passa a usá-lo na abertura seguinte. APK novo só quando muda a parte do Android.
+
+- **No celular** (`js/frota-atualiza.js` + plugin `@capawesome/capacitor-live-update`, que não fala com servidor nenhum por conta própria):
+  pergunta a `/api/apk-latest?app=frota&info=1`, no máximo uma vez por hora e nunca com viagem em andamento. Se a versão nova não abrir em
+  30 segundos, o app volta sozinho para a última que abriu bem e não tenta aquela de novo.
+- **Na publicação** (`frota-apk.yml` + `scripts/pacote-web.mjs`): o Release leva `siguc-frota.apk` e `siguc-frota-web.zip`, assinado com a
+  mesma chave do APK. Nas notas vai a linha `<!-- web {…} -->`, com a assinatura e o `nativo_min` (o APK mais antigo que aceita o pacote).
+  Quem decide o `nativo_min` é o script: mudou `android/`, a configuração ou a versão de um plugin, só o APK novo serve.
+- **A chave pública não fica no repositório**: `capacitor.config.json` tem `SEM-CHAVE`, e o workflow põe a verdadeira antes de compilar. Um
+  APK compilado sem ela recusa qualquer pacote.
+- **Teste num Android de verdade**: `frota-apk-conferir.yml`, job `atualizar` (emulador; `scripts/conferir-atualizacao.mjs`).
+- Celular com a versão 0.0.41 ou anterior precisa instalar o APK mais uma vez para ganhar isso.
+
 **Regra de ouro: toda alteração no app é feita nos arquivos web
 (`pages/frota-app.html`, `js/frota-*.js`, `css/frota-app.css`,
 `css/frota-motorista.css`, `css/global.css`). O app herda automaticamente no próximo build.**
@@ -124,5 +139,4 @@ reamostra essas duas primeiras artes para os tamanhos do Android (mipmaps), sem 
 
 ## Lacunas conhecidas
 
-- Aviso com o app fechado só para lembrete de viagem (agendado no aparelho). Os outros dependem do Firebase (entrega 3).
-- O APK novo é baixado à mão, em Perfil › Procurar atualização (entrega 3).
+- Aviso com o app fechado só para lembrete de viagem (agendado no aparelho). Os outros dependem da conta do Firebase, que ainda será criada.

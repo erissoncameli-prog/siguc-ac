@@ -18,7 +18,7 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 282, biomonitor: 86, frota: 134, agua: 56, socio: 8, projetos: 3, pesquisa: 2 }
+const VERSOES = { brigadas: 282, biomonitor: 86, frota: 135, agua: 56, socio: 8, projetos: 3, pesquisa: 2 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
@@ -118,6 +118,7 @@ const SHELLS = {
     '/js/foto-otimizar.js',
     '/js/qrcode-generator.js',
     '/js/frota-wise.js',
+    '/js/app-erros.js', '/js/frota-atualiza.js',
     '/js/frota-campo.js',
     '/js/frota-offline.js',
     '/js/frota-sync.js',
@@ -360,6 +361,7 @@ self.addEventListener('push', ev => {
       icon: '/pwa/icons/icon-192.png',
       badge: '/pwa/icons/icon-192.png',
       data: { url: data.url ?? '/', notif: data.notif ?? null, meta: data.meta ?? null },
+      ...(data.notif ? { tag: data.notif, renotify: true } : {}), // aviso atualizado troca o anterior na barra do celular
     })
   )
 })

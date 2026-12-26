@@ -1287,7 +1287,7 @@ body {
             <option value="ciencias_agrarias">Ciências Agrárias</option>
             <option value="ciencias_exatas">Ciências Exatas e da Terra</option>
             <option value="engenharias">Engenharias</option>
-            <option value="ciencias_saude">Ciências da Saúde</option>
+            <option value="ciencias_da_saude">Ciências da Saúde</option>
             <option value="ciencias_sociais">Ciências Sociais Aplicadas</option>
             <option value="ciencias_humanas">Ciências Humanas</option>
             <option value="linguistica">Linguística, Letras e Artes</option>
@@ -1626,7 +1626,7 @@ function preencherDadosPesquisador(p) {
   }
   for (const [id, val] of Object.entries(mapa)) {
     const el = document.getElementById(id)
-    if (el) { el.value = val; el.readOnly = true; el.style.opacity = '0.7'; el.style.cursor = 'default' }
+    if (el && val) { el.value = val; el.readOnly = true; el.style.opacity = '0.7'; el.style.cursor = 'default' }
   }
   const selTit = document.getElementById('p-titulacao')
   if (selTit && p.titulacao) { selTit.value = p.titulacao; selTit.disabled = true }
@@ -1776,6 +1776,7 @@ function gerarCaptcha() {
 // ── Navegação de passos ───────────────────────────────────────
 function irPasso(n) {
   if (n > _passoAtual && !validarPasso(_passoAtual)) return
+  if (_passoAtual === 1 && n === 2) completarCadastro()
 
   ;['passo1','passo2','passo3','passo4'].forEach((id, i) => {
     const el = document.getElementById(id)
@@ -1798,6 +1799,18 @@ function irPasso(n) {
 
   _passoAtual = n
   window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+// O que faltava no cadastro e foi preenchido aqui vai para o cadastro; os dados da pessoa não viajam no pedido
+async function completarCadastro() {
+  const novo = {}
+  for (const [col, id] of [['rg', 'p-rg'], ['telefone', 'p-tel'], ['instituicao', 'p-inst'], ['titulacao', 'p-titulacao'], ['area_formacao', 'p-area-formacao']]) {
+    const v = document.getElementById(id).value.trim()
+    if (v && !_pesquisadorConta[col]) novo[col] = v
+  }
+  if (!Object.keys(novo).length) return
+  const { error } = await db.from('pesquisadores').update(novo).eq('id', _pesquisadorConta.id)
+  if (!error) Object.assign(_pesquisadorConta, novo)
 }
 
 function validarPasso(n) {

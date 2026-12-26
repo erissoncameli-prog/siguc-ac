@@ -290,7 +290,7 @@ function abrirInstalarFrota() {
 }
 
 // ── Versão e atualização ──
-// No APK não há service worker: compara com o último Release do GitHub. No navegador, pelo service worker.
+// No APK, por js/frota-atualiza.js: troca as telas sem baixar o app de novo. No navegador, pelo service worker.
 async function atualizarVersaoFrota() {
   const el = document.getElementById('fm-cfg-versao')
   if (!el) return
@@ -298,22 +298,8 @@ async function atualizarVersaoFrota() {
   if (!v && !fEhAppNativoFrota() && 'caches' in window) {
     try { const c = (await caches.keys()).find(k => k.startsWith('siguc-frota-v')); v = c && `v${c.split('-v').pop()}` } catch (e) { /* sem versão */ }
   }
-  el.textContent = v ? `Versão ${String(v).replace(/^v/, '').replace(' (app)', '')}` : ''
-}
-function fCmpVersao(a, b) {
-  const pa = a.split('.').map(Number), pb = b.split('.').map(Number)
-  for (let i = 0; i < 3; i++) {
-    if ((pa[i] || 0) > (pb[i] || 0)) return 1
-    if ((pa[i] || 0) < (pb[i] || 0)) return -1
-  }
-  return 0
-}
-
-// window.FROTA_BUILD tem o formato 'v1.1.0 (app)', estampado pelo build
-// nativo (app-frota/scripts/build-www.mjs).
-function fVersaoAtualApp() {
-  const m = String(window.FROTA_BUILD || '').match(/(\d+\.\d+\.\d+)/)
-  return m ? m[1] : null
+  const nova = { pronta: '. A nova entra na próxima vez que você abrir', apk: '. Há uma nova para baixar' }[_fatEstado?.estado] || ''
+  el.textContent = v ? `Versão ${String(v).replace(/^v/, '').replace(' (app)', '')}${nova}` : ''
 }
 async function verificarAtualizacaoFrota() {
   if (!navigator.onLine) return toast('Sem sinal para procurar atualização.')
@@ -321,16 +307,21 @@ async function verificarAtualizacaoFrota() {
   return fEhAppNativoFrota() ? verificarUpdateAndroidFrota() : verificarUpdateWebFrota()
 }
 async function verificarUpdateAndroidFrota() {
-  const atual = fVersaoAtualApp()
-  try {
-    const lista = await (await fetch('https://api.github.com/repos/erissoncameli-prog/siguc-ac/releases?per_page=30', { headers: { Accept: 'application/vnd.github+json' } })).json()
-    const rel = (lista || []).find(r => !r.draft && !r.prerelease && /^frota-v\d/.test(r.tag_name || ''))
-    if (!rel) return toast('Não deu para conferir agora. Tente mais tarde.')
-    const ultima = rel.tag_name.replace('frota-v', '')
-    if (!atual || fCmpVersao(ultima, atual) <= 0) return toast(`Você já está na versão mais nova (${atual || ultima}).`)
-    if (await fmPerguntar({ titulo: `Versão ${ultima}`, ok: 'Baixar', texto: `Este celular está com a ${atual}. O que você registrou continua guardado.` }))
-      window.open(rel.assets?.find(a => a.name?.endsWith('.apk'))?.browser_download_url || rel.html_url, '_blank')
-  } catch (e) { toast('Não deu para conferir agora. Tente mais tarde.') }
+  const r = await fatProcurar(true)
+  if (!r) return toast('Não deu para conferir agora. Tente mais tarde.')
+  if (r.estado === 'em-dia') return toast(`Você já está na versão mais nova (${r.versao}).`)
+  if (r.estado === 'apk') return fOferecerApk(r)
+  if (await fmPerguntar({ titulo: `Versão ${r.versao} pronta`, ok: 'Usar agora', cancelar: 'Depois', texto: 'O app abre de novo e pede o seu PIN. O que você registrou continua guardado.' })) fatUsar()
+}
+async function fOferecerApk({ versao, apk }) {
+  if (await fmPerguntar({ titulo: `Versão ${versao}`, ok: 'Baixar', cancelar: 'Depois', texto: 'Esta versão precisa ser instalada de novo, por cima da atual. O que você registrou continua guardado.' }))
+    window.open(apk || 'https://siguc-ac.vercel.app/api/apk-latest?app=frota', '_blank')
+}
+// Chamada por js/frota-atualiza.js. Versão que precisa de APK é oferecida uma vez só, e nunca por cima do que a pessoa está fazendo.
+function fatMudou(r, manual) {
+  atualizarVersaoFrota()
+  if (manual || r.estado !== 'apk' || !_modoAtivo || !fmLivre() || !document.getElementById('fm-pin-tela').hidden || fatLer().oferecida === r.versao) return
+  fatGuardar({ oferecida: r.versao }); fOferecerApk(r)
 }
 async function verificarUpdateWebFrota() {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('/pages/frota-app.html').catch(() => null) : null
@@ -355,7 +346,7 @@ if ('serviceWorker' in navigator && !fEhAppNativoFrota()) {
   // Versão nova instalada com o app aberto: troca quando ele sai da frente, nunca no meio de um registro.
   let tinha = !!navigator.serviceWorker.controller, nova = false
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinha) nova = true; tinha = true })
-  document.addEventListener('visibilitychange', () => { if (nova && document.hidden && !_et && !_ped && !document.querySelector('.fm-folha.aberto')) location.reload() })
+  document.addEventListener('visibilitychange', () => { if (nova && document.hidden && fmLivre()) location.reload() })
 }
 
 // ── Logos do Governo e da SEMA (abertura e Perfil), em branco sobre o verde ──

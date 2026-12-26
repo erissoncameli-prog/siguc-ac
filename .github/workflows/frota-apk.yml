@@ -79,12 +79,6 @@ jobs:
           echo "APP_VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           echo "Versão definida: $VER (build ${GITHUB_RUN_NUMBER})"
 
-      - name: Montar www/ e sincronizar Android
-        working-directory: app-frota
-        run: |
-          node scripts/build-www.mjs
-          npx cap sync android
-
       - name: Preparar keystore (se configurada)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -96,6 +90,28 @@ jobs:
           else
             echo "::warning::Secrets de assinatura ausentes — APK sairá com chave de debug."
           fi
+
+      # O pacote de telas (atualização sem APK, js/frota-atualiza.js) é assinado com a MESMA chave do APK. Sem ela não sai
+      # pacote, e o app oferece o APK como antes.
+      - name: Chave do pacote de telas
+        if: env.ANDROID_KEYSTORE_PATH != ''
+        working-directory: app-frota
+        env:
+          KS_SENHA: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CHAVE_SENHA: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keytool -importkeystore -noprompt -srckeystore "$ANDROID_KEYSTORE_PATH" -srcstorepass:env KS_SENHA -srcalias "$KS_ALIAS" -srckeypass:env CHAVE_SENHA \
+            -destkeystore "$RUNNER_TEMP/chave.p12" -deststoretype PKCS12 -deststorepass:env KS_SENHA -destkeypass:env KS_SENHA
+          (umask 077; openssl pkcs12 -in "$RUNNER_TEMP/chave.p12" -passin env:KS_SENHA -nodes -nocerts -out "$RUNNER_TEMP/chave.pem")
+          rm -f "$RUNNER_TEMP/chave.p12"
+          node scripts/pacote-web.mjs chave "$RUNNER_TEMP/chave.pem"
+
+      - name: Montar www/ e sincronizar Android
+        working-directory: app-frota
+        run: |
+          node scripts/build-www.mjs
+          npx cap sync android
 
       - name: Compilar APK (release)
         working-directory: app-frota/android
@@ -115,16 +131,25 @@ jobs:
           path: ${{ runner.temp }}/siguc-frota.apk
           if-no-files-found: error
 
+      - name: Pacote de telas
+        if: env.ANDROID_KEYSTORE_PATH != ''
+        working-directory: app-frota
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ANTES=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.draft==false and .prerelease==false and (.tag_name | startswith("frota-v")))][0].body // ""')
+          printf '%s' "$ANTES" > "$RUNNER_TEMP/antes.md"
+          node scripts/pacote-web.mjs montar "$RUNNER_TEMP/chave.pem" "$RUNNER_TEMP/siguc-frota-web.zip" "$RUNNER_TEMP/antes.md" > "$RUNNER_TEMP/web.md"
+          rm -f "$RUNNER_TEMP/chave.pem"
+
       - name: Publicar Release (tag ou dispatch com versão)
         if: env.PUBLICAR_RELEASE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="frota-v$APP_VERSION_NAME"
+          { echo "App de campo SIGUC Frota (versão $APP_VERSION_NAME, build $APP_VERSION_CODE)."; echo; cat "$RUNNER_TEMP/web.md" 2>/dev/null || true; } > "$RUNNER_TEMP/notas.md"
+          ARQS=("$RUNNER_TEMP/siguc-frota.apk"); [ -f "$RUNNER_TEMP/siguc-frota-web.zip" ] && ARQS+=("$RUNNER_TEMP/siguc-frota-web.zip")
           # gh release create cria a tag no commit atual se ela não existir
-          gh release create "$TAG" \
-            --target "$GITHUB_SHA" \
-            --title "SIGUC Frota $APP_VERSION_NAME" \
-            --notes "APK do app de campo SIGUC Frota (versão $APP_VERSION_NAME, build $APP_VERSION_CODE)." \
-            "$RUNNER_TEMP/siguc-frota.apk" || \
-          gh release upload "$TAG" "$RUNNER_TEMP/siguc-frota.apk" --clobber
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "SIGUC Frota $APP_VERSION_NAME" --notes-file "$RUNNER_TEMP/notas.md" "${ARQS[@]}" || \
+          { gh release upload "$TAG" "${ARQS[@]}" --clobber && gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notas.md"; }

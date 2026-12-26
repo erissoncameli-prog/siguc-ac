@@ -11,6 +11,8 @@ on:
     branches: ['claude/**']
     paths:
       - 'app-frota/**'
+      - 'js/frota-atualiza.js'
+      - 'js/frota-offline.js'
       - '.github/workflows/frota-apk-conferir.yml'
 
 permissions:
@@ -63,3 +65,77 @@ jobs:
           APK=app-frota/android/app/build/outputs/apk/release/app-release.apk
           "$AAPT" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdk|uses-permission|launchable"
           "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" | grep -iE "allowBackup|enableOnBackInvoked"
+
+  # A atualização sem APK (js/frota-atualiza.js) num Android de verdade: troca, volta sozinha se a versão nova não abrir, assinatura.
+  # Chave de teste, criada aqui e jogada fora.
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Quatro vezes: defeito que depende do momento em que o Android fecha o app não aparece numa vez só
+    strategy:
+      fail-fast: false
+      matrix:
+        vez: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app-frota/package-lock.json
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Ligar o Android (segue ligando enquanto os APKs compilam)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          echo "$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin" | tr ':' '\n' >> "$GITHUB_PATH"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          # Sem os serviços do Google: na imagem que os tem, eles se atualizam sozinhos e o Android fecha os apps no meio do teste
+          IMG="system-images;android-34;default;x86_64"
+          (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+          # avdmanager e emulator procuram o aparelho em pastas diferentes se isto não for dito
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n teste -k "$IMG" -d pixel_6
+          nohup emulator -avd teste -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulador.log" 2>&1 &
+          sleep 5; kill -0 $! || { cat "$RUNNER_TEMP/emulador.log"; exit 1; }
+
+      - name: Montar os dois APKs e os pacotes
+        working-directory: app-frota
+        run: |
+          npm ci
+          P="$RUNNER_TEMP/conferir"; mkdir -p "$P" android/app/src/debug
+          # Só no APK de teste: baixar o pacote do próprio computador, sem https
+          echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:usesCleartextTraffic="true"/></manifest>' > android/app/src/debug/AndroidManifest.xml
+          openssl genrsa -out "$P/chave.pem" 2048; openssl genrsa -out "$P/outra.pem" 2048
+          node scripts/pacote-web.mjs chave "$P/chave.pem"
+          for V in 1 6; do
+            export APP_VERSION_NAME=0.0.$V APP_VERSION_CODE=$V
+            node scripts/build-www.mjs && npx cap sync android > /dev/null
+            (cd android && chmod +x gradlew && ./gradlew assembleDebug -q)
+            cp android/app/build/outputs/apk/debug/app-debug.apk "$P/app-$V.apk"
+          done
+          # Cada pacote lê as notas do anterior, como na publicação: o Android não mudou, então todos servem ao APK 0.0.1
+          for V in 1 2 3 4; do
+            export APP_VERSION_NAME=0.0.$V
+            node scripts/build-www.mjs
+            [ $V = 3 ] && sed -i "1i indexedDB.open('siguc_frota_v1', 2); throw new Error('versao quebrada de proposito')" www/js/frota-acesso.js
+            K=chave; [ $V = 4 ] && K=outra
+            node scripts/pacote-web.mjs montar "$P/$K.pem" "$P/web-$V.zip" "$P/web-$((V-1)).md" > "$P/web-$V.md"
+          done
+          ls -la "$P"
+
+      - name: Esperar o Android abrir
+        run: |
+          timeout 420 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || { tail -30 "$RUNNER_TEMP/emulador.log"; exit 1; }
+          adb shell settings put global window_animation_scale 0
+          adb shell dumpsys webviewupdate | grep -m1 'Current WebView'
+
+      - name: Conferir
+        working-directory: app-frota
+        run: node scripts/conferir-atualizacao.mjs "$RUNNER_TEMP/conferir"

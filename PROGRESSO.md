@@ -10,7 +10,15 @@
   verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
   no Excel e na página pública. **Ordem de publicação**: aplicar 413, depois 414, e enviar à `main` logo em seguida (a tela antiga dá nome errado às
   épocas novas). `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: cinco coletas com a data provavelmente errada na planilha.
-
+- **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
+  pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,
+  solução B aprovada pelo dono** (portal abre no que falta fazer, pedido com rascunho, sem abas de gráfico e mapa, sem conta de somar), no ramo
+  `claude/kind-heisenberg-v8baw9`.
+- **Páginas que paravam com /api/env demorado (26/12, na `main`)**: perfil,
+  nova senha e login do pesquisador usavam `db` antes de ele existir (página vazia, formulário de nova senha que nunca abria). Link vencido
+  nunca abre o formulário. Tela de entrada (`index.html`), decisão do dono: sessão aberta na aba vai direto ao sistema, só com o cadastro lido
+  e a conta ativa; depois da inatividade sempre pede a senha. Teste: `tests/env-atrasado.test.js` (15). Sem migration e sem mudança em
+  `pwa/sw.js`. O portal foi consertado na entrega abaixo.
 - **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
   laudo e foto não se trocam nem se apagam, com impressão digital e versões na Conferência; PIN com espera depois de quatro erros; sair da
@@ -22,6 +30,12 @@
   Falta: testar em Android e iPhone reais em modo avião. Decisões do dono (26/12): **quatro campanhas por ano**; CONAMA com parâmetro
   faltando sai como "3 de 6 avaliados", fora do percentual; **senha uma vez por sessão**, justificativa só ao mudar valor já gravado; coleta sem
   GPS, foto ou medição nunca trava, o app pergunta o motivo. Próximas: entrega 2 (banco), depois 3 (campanhas e números), 4 (app), 5 (mesa). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
+- **App Frota, entrega 3 sem o Firebase (26/12, na `main`)**: o app se atualiza sem baixar APK; erros do aplicativo em Saúde do Sistema; um
+  aviso por viagem, atualizado a cada andamento; quem pede viagem dividida em vários veículos passa a ser avisado da aprovação. Migrations
+  411 e 412 JÁ aplicadas em produção. `pwa/sw.js` frota 134 → 135 (APK novo). **Este APK precisa ser instalado à mão uma última vez em cada
+  celular**; daí em diante o app se atualiza sozinho. Conferido num Android de verdade na nuvem, quatro vezes. Falta: ver a primeira atualização
+  sozinha num celular real; conta do Firebase (o dono vai criar) para aviso com o app fechado; entrega 4 (cupom pela câmera). O `app-agua` está no
+  Capacitor 8.5.0 e deve ir para 8.7.2, como o da Frota. Regra em `CLAUDE.md`, "App Frota: atualização sem APK, erros e avisos".
 - **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409 (o 408 é de outra sessão, Água) e chamada
   com conferência. Saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo
   de teste; ficaram 5 veículos com medidor em zero (o app aceita a próxima leitura como a primeira), 4 motoristas e o contrato com saldo cheio.

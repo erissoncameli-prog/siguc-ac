@@ -1,5 +1,6 @@
 // SIGUC-AC · redireciona para o .apk do último Release do app pedido
 // GET /api/apk-latest?app=brigadas|biomonitor|frota|agua
+// GET /api/apk-latest?app=frota&info=1 → JSON com a versão, o .apk e o pacote de telas (js/frota-atualiza.js do app)
 //
 // Por que existe (não é conveniência — é correção de um 404 real):
 // o link "óbvio" /releases/latest/download/siguc-<app>.apk aponta para o
@@ -32,6 +33,18 @@ const APPS = {
 const GH_RELEASES = 'https://api.github.com/repos/erissoncameli-prog/siguc-ac/releases?per_page=100';
 const RELEASES_PAGE = 'https://github.com/erissoncameli-prog/siguc-ac/releases';
 
+// Pacote de telas do Release: assinatura e APK mínimo vêm numa linha das notas (app-frota/scripts/pacote-web.mjs).
+// Release sem ela, ou sem o .zip, não tem pacote: o app oferece o APK.
+function pacoteWeb(rel, chave) {
+  const zip = Array.isArray(rel.assets) && rel.assets.find((a) => a && a.name === `siguc-${chave}-web.zip`);
+  const linha = /<!-- web (\{.*?\}) -->/.exec(rel.body || '');
+  if (!zip || !zip.browser_download_url || !linha) return null;
+  try {
+    const { nativo_min, assinatura } = JSON.parse(linha[1]);
+    return nativo_min && assinatura ? { url: zip.browser_download_url, nativo_min, assinatura } : null;
+  } catch (_) { return null; }
+}
+
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
   if (req.method !== 'GET') { res.status(405).end(); return; }
@@ -46,6 +59,9 @@ module.exports = async (req, res) => {
   // de campo numa tela de erro — ele acha o .apk à mão se a API do GitHub
   // estiver fora do ar ou com o limite de requisições estourado.
   const fallback = `${RELEASES_PAGE}?q=${encodeURIComponent(chave)}`;
+  // Lido de dentro do APK (https://localhost): sem este cabeçalho a WebView recusa a resposta. Só há dado público aqui.
+  const info = !!req.query.info;
+  if (info) res.setHeader('Access-Control-Allow-Origin', '*');
 
   try {
     const r = await fetch(GH_RELEASES, {
@@ -64,7 +80,13 @@ module.exports = async (req, res) => {
     const apk = rel && Array.isArray(rel.assets) &&
       rel.assets.find((a) => a && a.name === app.apk);
 
-    if (apk && apk.browser_download_url) {
+    if (info && rel) {
+      // 5 min na borda: com o GitHub fora do ar ou no limite de consultas, vale a última resposta boa.
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
+      res.status(200).json({ versao: rel.tag_name.slice(app.tag.length), apk: (apk && apk.browser_download_url) || null, web: pacoteWeb(rel, chave) });
+      return;
+    }
+    if (!info && apk && apk.browser_download_url) {
       res.setHeader('Cache-Control', 'no-store');
       res.writeHead(302, { Location: apk.browser_download_url });
       res.end();
@@ -73,6 +95,7 @@ module.exports = async (req, res) => {
   } catch (_) { /* cai no fallback abaixo */ }
 
   res.setHeader('Cache-Control', 'no-store');
+  if (info) { res.status(503).json({ erro: 'versão indisponível agora' }); return; }
   res.writeHead(302, { Location: fallback });
   res.end();
 };

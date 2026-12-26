@@ -345,6 +345,7 @@ let db
 loadEnv().then(({ supabaseUrl, supabaseKey }) => {
   db = createClient(supabaseUrl, supabaseKey)
   carregarLogos()
+  carregarPortal()
 })
 
 async function carregarLogos() {
@@ -754,7 +755,6 @@ function lgpdPesquisaMostrarGate(doc) {
   })
 }
 
-carregarPortal()
 </script>
 </body>
 </html>

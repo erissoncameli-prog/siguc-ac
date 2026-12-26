@@ -107,3 +107,38 @@ test('nenhuma página de instalação usa /releases/latest/ (a origem do 404)', 
     expect(html, app).toContain(`/api/apk-latest?app=${app}`);
   }
 });
+
+// ── info=1: o App Frota pergunta se há versão nova (js/frota-atualiza.js) ──
+async function chamarInfo(handler, app) {
+  const o = { headers: {} };
+  const res = { setHeader: (k, v) => { o.headers[k] = v; }, status(c) { o.code = c; return this; }, json(j) { o.body = j; }, end() {}, writeHead(c, h) { o.code = c; o.local = h && h.Location; } };
+  await handler({ method: 'GET', query: { app, info: '1' } }, res);
+  return o;
+}
+const comPacote = (mudar = (r) => r) => ({ ok: true, json: async () => LISTA.map((r) => (r.tag_name !== 'frota-v0.0.14' ? r : mudar({
+  ...r, body: 'App de campo.\n\n<!-- web {"nativo_min":"0.0.12","nativo":"abc","bytes":9,"assinatura":"QUJD+/=="} -->\n',
+  assets: [...r.assets, { name: 'siguc-frota-web.zip', browser_download_url: 'https://github.com/x/siguc-frota-web.zip' }],
+}))) });
+
+test('info=1 devolve a versão, o APK e o pacote de telas do app pedido, legível de dentro do APK', async () => {
+  const r = await chamarInfo(carregarHandler(comPacote()), 'frota');
+  expect(r.code).toBe(200);
+  expect(r.body).toEqual({
+    versao: '0.0.14', apk: 'https://github.com/erissoncameli-prog/siguc-ac/releases/download/frota-v0.0.14/siguc-frota.apk',
+    web: { url: 'https://github.com/x/siguc-frota-web.zip', nativo_min: '0.0.12', assinatura: 'QUJD+/==' },
+  });
+  expect(r.headers['Access-Control-Allow-Origin']).toBe('*');
+  expect(r.headers['Cache-Control']).toContain('stale-while-revalidate');
+});
+
+test('info=1 sem pacote completo diz que não há, e o app oferece o APK', async () => {
+  expect((await chamarInfo(carregarHandler(OK), 'frota')).body.web).toBe(null);
+  expect((await chamarInfo(carregarHandler(comPacote((r) => ({ ...r, body: 'sem linha' }))), 'frota')).body.web).toBe(null);
+  expect((await chamarInfo(carregarHandler(comPacote((r) => ({ ...r, body: '<!-- web {quebrado} -->' }))), 'frota')).body.web).toBe(null);
+  expect((await chamarInfo(carregarHandler(comPacote((r) => ({ ...r, assets: r.assets.slice(0, 1) }))), 'frota')).body.web).toBe(null);
+});
+
+test('info=1 com o GitHub fora do ar responde 503 sem guardar, nunca um redirecionamento', async () => {
+  const r = await chamarInfo(carregarHandler({ ok: false, status: 403 }), 'frota');
+  expect(r.code).toBe(503); expect(r.local).toBeUndefined(); expect(r.headers['Cache-Control']).toBe('no-store');
+});

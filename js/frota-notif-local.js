@@ -128,14 +128,16 @@ async function fmChecarNotifNativas() {
 
   let data
   try {
-    const r = await db.from('notificacoes').select('id,titulo,mensagem,meta,status')
+    const r = await db.from('notificacoes').select('id,titulo,mensagem,meta,status,criado_em')
       .eq('destinatario_id', _usuario.id).eq('tipo', 'frota')
       .in('status', ['gerada', 'enviada']).order('criado_em', { ascending: false }).limit(20)
     if (r.error) throw r.error
     data = r.data || []
   } catch (e) { return }
 
-  const novas = data.filter(n => n.meta?.subtipo !== 'lembrete_viagem' && !vistosSet.has(n.id))
+  // O aviso da viagem é um só e muda a cada andamento (migration 412): a data diz se é novidade.
+  const chave = n => n.id + n.criado_em
+  const novas = data.filter(n => n.meta?.subtipo !== 'lembrete_viagem' && !vistosSet.has(chave(n)))
   if (!novas.length) { return }
 
   try {
@@ -150,7 +152,7 @@ async function fmChecarNotifNativas() {
     })
   } catch (e) { /* melhor esforço */ }
 
-  const todosVistos = [...vistosSet, ...novas.map(n => n.id)].slice(-200)
+  const todosVistos = [...vistosSet, ...novas.map(chave)].slice(-200)
   try { await fOfflineSetConfig('notif_vistos', todosVistos) } catch (e) {}
 }
 
