@@ -198,6 +198,28 @@
   sel('rl-conama').innerHTML += Object.entries(AGUA_REL_CONAMA_LABEL)
     .map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')
 
+  // Filtros no endereço: recarregar e mandar o link mantêm o recorte. Campanha vai pelo mês; o resto, pelo valor do campo.
+  const NO_LINK = { bacia: 'rl-bacia', de: 'rl-de', ate: 'rl-ate', so_bacia: 'rl-bacia-filtro', rio: 'rl-rio', situacao: 'rl-status', faixa: 'rl-iqa-faixa', conama: 'rl-conama' }
+  let _doLink = Object.fromEntries(new URLSearchParams(location.search))
+  const temOpcao = (id, v) => [...sel(id).options].some(o => o.value === v)
+  if (temOpcao('rl-bacia', _doLink.bacia)) sel('rl-bacia').value = _doLink.bacia
+  function aplicarLink(campanhas) {
+    for (const [k, id] of Object.entries(NO_LINK)) {
+      const v = k === 'de' || k === 'ate' ? campanhas.find(c => c.campanha_mes === _doLink[k])?.campanha_id : _doLink[k]
+      if (v && k !== 'bacia' && !sel(id).disabled && temOpcao(id, v)) sel(id).value = v
+    }
+    _doLink = {}
+  }
+  function gravarLink() {
+    const p = new URLSearchParams(), mes = id => _campanhasBaciaAtual.find(c => c.campanha_id === sel(id).value)?.campanha_mes
+    for (const [k, id] of Object.entries(NO_LINK)) {
+      const v = k === 'de' || k === 'ate' ? mes(id) : sel(id).value
+      const padrao = k === 'de' ? _campanhasBaciaAtual[0]?.campanha_mes : k === 'ate' ? _campanhasBaciaAtual.at(-1)?.campanha_mes : ''
+      if (v && v !== padrao) p.set(k, v)
+    }
+    history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''))
+  }
+
   sel('rl-bacia').addEventListener('change', carregarBacia)
   ;['rl-de', 'rl-ate', 'rl-bacia-filtro', 'rl-rio', 'rl-status', 'rl-iqa-faixa', 'rl-conama']
     .forEach(id => sel(id).addEventListener('change', recalcularRelatorio))
@@ -265,10 +287,12 @@
 
     sel('rl-status').value = ''; sel('rl-iqa-faixa').value = ''; sel('rl-conama').value = ''
     ;['rl-de', 'rl-ate', 'rl-rio', 'rl-status', 'rl-iqa-faixa', 'rl-conama'].forEach(id => { sel(id).disabled = false })
+    aplicarLink(campanhas)
     recalcularRelatorio()
   }
 
   function recalcularRelatorio() {
+    gravarLink()
     _relatorioAtual = aguaRelMontar(_coletasBaciaAtual, {
       campanhaDeId: sel('rl-de').value || null,
       campanhaAteId: sel('rl-ate').value || null,

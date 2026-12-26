@@ -5471,7 +5471,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   SQL direto), `agua_prazos_analise`, segundo laboratório (estrutura
   já suporta, falta amostra para calibrar).
 
-## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 4 da revisão, migrations 408, 410, 415, 416 e 425, 26/12/2026)
+## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 5 da revisão, migrations 408, 410, 415, 416, 425 e 426, 26/12/2026)
 Objetivo: não perder nem trocar dado. Decisões do dono para as entregas 2 a 5 (26/12/2026): quatro campanhas por ano; CONAMA com parâmetro
 faltando = "3 de 6 avaliados", fora do percentual; senha uma vez por sessão, com justificativa só ao mudar valor já gravado; coleta sem GPS,
 foto ou medição nunca trava, o app pergunta o motivo.
@@ -5495,9 +5495,24 @@ foto ou medição nunca trava, o app pergunta o motivo.
 - Nada de `confirm()`: `agPerguntar`/`agFolha`. Folha nova entra no botão voltar por `_agVoltarPara`. Letra a partir de 14 px, toque a partir de 44 px, sem
   rolagem lateral a 320 px (o teste mede todas as telas).
 - Passo de guia numa etapa usa `tela: 'tela-form#medir'`.
-**Mesa** (Laudos e Conferência; comum em `js/agua-lancamento.js`):
-- **Tudo que espera resposta guarda a coleta e confere no fim** (`const c = _aberta`; `_aberta === c`): salvar, enviar arquivo, alertas, leitura do
-  PDF. Nunca reler a janela depois de um `await`. Salvando, a janela não fecha; com algo digitado, pergunta antes (`aguaPodeFechar`).
+**Mesa (entrega 5, migration 426)**:
+- **Uma janela só: `js/agua-ficha.js`** (`aguaFichaAbrir`, prefixo `fi-`) lança, confere, corrige, devolve à conferência, exclui e mostra o histórico.
+  Abre por Campanha, Lançar Laudos, Conferência, Mapa e Relatórios (`agua-campanha.html?coleta=<id>`). Tela nova da Água que mexa em coleta usa ela; peças comuns
+  em `js/agua-lancamento.js`.
+- **Tudo que espera resposta guarda a ficha e confere no fim** (`const f = _ficha`; `f === _ficha`): salvar, enviar arquivo, alertas, leitura do
+  papel. Nunca reler a janela depois de um `await`. Salvando, a janela não fecha; com algo digitado, pergunta antes.
+- **Valor lido do papel é conferido um por um, sem botão de confirmar todos**: o leitor trocou 0,297 por 0,257 com confiança alta. O recorte fica junto do
+  campo; valor que já estava gravado nunca é trocado, só comparado.
+- **Senha uma vez por sessão** (8 horas no banco, `agua_reauth_valida()`; na aba, `js/reautenticar.js`). **Motivo só ao mudar valor já gravado**, ao tirar de
+  completa e ao excluir: quem decide é `_agua_muda_gravado`, e `aguaMudancas` repete a conta para avisar antes. Vai ao banco só o que mudou.
+- **Duas pessoas na mesma coleta**: `p_versao` = `atualizado_em` da ficha aberta. `VERSAO_ANTIGA` não grava nada: a ficha mostra o que a outra mudou e devolve o
+  que foi digitado.
+- **Lote** (`js/agua-lote.js`): um PDF com vários laudos, um por página; `aguaLaudoSugerir` diz de que coleta é cada uma e a pessoa confirma. Cada coleta
+  guarda só a página dela (pdf-lib em `js/vendor/`). Fora do lote, PDF de várias páginas pergunta: pode ser um laudo só.
+- **Campanha** (`pages/agua-campanha.html`, contas em `js/agua-painel-campanha.js`): a ordem da cabeceira para a foz é a do código da ANA. `data_inicio`, `data_fim` e
+  `pontos_previstos` (nulo = todos os ativos) são planejamento: não decidem a campanha de coleta nenhuma. Comparar anos é sempre na mesma época.
+- Histórico = `agua_coleta_historico` (quem vê o módulo lê; sem e-mail nem IP). A trilha inteira segue só do super_admin.
+- Filtro e aba vão no endereço (`aguaLerEndereco`/`aguaGravarEndereco`); a lista vem antes dos gráficos.
 - **Identidade do laudo = data E lugar**, contra todos os pontos: 12 dos 17 dividem rio, então o rio sozinho dá `nao_confirmado`. "Acre",
   "Branco" e "Tarauacá" são rio e nome de município: o lugar é lido fora do trecho "Rio X".
 - **"<1"** grava metade do limite na coluna e o limite em `censurados`; o campo mostra "<1" de volta.
@@ -5507,7 +5522,7 @@ foto ou medição nunca trava, o app pergunta o motivo.
 - **Quem envia do campo é `agua_coleta_enviar(p)`**: grava uma vez por `uuid_cliente`, acha a campanha e só aceita correção de quem coletou enquanto
   a mesa não mexeu (`alterada_mesa_em`). Campo novo do formulário = `A_SYNC_CAMPOS` + a função.
   Para mudar a função, partir da que está em PRODUÇÃO: a 416 a alterou por trechos, e o arquivo da 410 está velho.
-- **Coleta, ponto, laboratório, sonda e gabarito só mudam pelas funções** (senha + justificativa); prazos e limites, só super_admin; tudo na trilha.
+- **Coleta, ponto, laboratório, sonda e gabarito só mudam pelas funções** (senha; motivo sempre no cadastro e, na coleta, como dito em Mesa); prazos e limites, só super_admin; tudo na trilha.
   Tabela nova da Água nasce sem UPDATE/DELETE para o cliente e sem nada para `anon` (o painel público usa `agua_publico_*`).
 - **Laudo e foto não se trocam nem se apagam**: `aSubirArquivo` põe a impressão digital (SHA-256) no nome. Laudo novo = nova linha em
   `agua_laudo_arquivos`; a mesa mostra as versões e confere o arquivo guardado.
@@ -5530,8 +5545,9 @@ foto ou medição nunca trava, o app pergunta o motivo.
 Ótima e Péssima mudam de tom. O cartão azul nunca recebe o fundo do tema.
 **Service worker, os 7 apps**: a versão nova só entra com TODOS os arquivos do shell, e arquivo do shell não é mais atualizado um a um. Sem subir o
 contador o aparelho fica no arquivo antigo: `scripts/versoes-apps.js` (guardrails, item 8) reprova.
-Guardas: `tests/agua-campo.test.js` (22; passos comuns em `tests/fixtures/agua-app-passos.js`), `agua-mesa-lancamento` (12), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19),
-`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 28 + 15, Postgres local).
+Guardas: `tests/agua-campo.test.js` (22; passos comuns em `tests/fixtures/agua-app-passos.js`), `agua-mesa-lancamento` (25) e `agua-campanha-mesa` (16; banco falso em
+`tests/fixtures/agua-mesa.js`), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19),
+`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 28 + 15 + 39, Postgres local).
 
 ## Regra do sistema — gabarito de laudo e prazo de preservação (Água)
 Entrega 3 do plano em `docs/qualidade-agua/plano-leitura-laudo-e-alertas.md`
@@ -5610,8 +5626,8 @@ tem de filtrar `.is('excluido_em', null)`** — achado ao excluir as 3
 coletas de teste da 2ª campanha de 2026 (migration 355): Conferência e
 Laudos liam a tabela sem o filtro e continuariam mostrando/contando as
 excluídas. Guarda: `tests/agua-conferencia-filtros.test.js` (o stub
-devolve uma coleta excluída se a página não pedir o filtro). Ainda não
-há botão de excluir em tela nenhuma — a RPC existe, sem chamador.
+devolve uma coleta excluída se a página não pedir o filtro). Excluir e
+desfazer ficam na ficha da coleta (`agua_restaurar_coleta`, migration 426).
 
 ## Regra do sistema — etiqueta do frasco de amostra (Água, Fase 1 — migration 325)
 Impressão térmica Bluetooth portátil, pedida pelo usuário. Plano

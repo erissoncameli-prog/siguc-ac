@@ -397,6 +397,7 @@ const ACRE_CENTRO = [-9.5, -70.0]
 
   carregarLogosSidebar()
   bIconsAplicar()
+  if (location.hash && document.getElementById('tab-' + location.hash.slice(1))) mudarAbaAgua(location.hash.slice(1))
   await Promise.all([carregarUCs(), carregarPontos(), carregarLabs(), carregarEquipamentos(), carregarTemplates()])
 })()
 
@@ -412,6 +413,7 @@ function mudarAbaAgua(aba) {
     b.classList.toggle('ativa', a === aba)
     b.setAttribute('aria-selected', a === aba ? 'true' : 'false')
   })
+  history.replaceState(null, '', aba === 'pontos' ? location.pathname + location.search : '#' + aba)   // o link abre na mesma aba
   if (aba === 'etiquetas' && !_etqPendentesCarregados) carregarEtiquetasPendentes()
   if (aba === 'capacitacao' && !_capCarregada) carregarCapacitacao()
 }

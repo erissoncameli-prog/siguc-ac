@@ -970,6 +970,18 @@ test.describe('painel (dashboard) — render com dado real da view', () => {
     await expect(page.locator('.adash-tabela-linha')).toHaveCount(5);
   });
 
+  test('o recorte vai para o endereço: recarregar ou mandar o link abre igual', async ({ page }) => {
+    await abrirPainelComStub(page, [...fixtureColetasRioAcre(), ...fixtureColetasPurusMultiRio()]);
+    await expect(page).toHaveURL(/agua-relatorios\.html$/);                 // sem filtro, endereço limpo
+    const [bacia, faixa] = await page.evaluate(() => ['rl-bacia-filtro', 'rl-iqa-faixa'].map(id => document.getElementById(id).options[1].value));
+    await page.evaluate(([b, f]) => { for (const [id, v] of [['rl-bacia-filtro', b], ['rl-iqa-faixa', f]]) { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('change')) } }, [bacia, faixa]);
+    await expect(page).toHaveURL(/so_bacia=.+faixa=/);
+    await page.reload();
+    await expect(page.locator('#rl-iqa-faixa')).toHaveValue(faixa);
+    await expect(page.locator('#rl-bacia-filtro')).toHaveValue(bacia);
+    await expect(page).toHaveURL(/so_bacia=.+faixa=/);
+  });
+
   test('mapa mostra um marcador por ponto do recorte, colorido pela coleta mais recente', async ({ page }) => {
     const pontosGeom = [
       { id: 'p-rb', ativo: true, geom: { type: 'Point', coordinates: [-67.810, -9.975] } },

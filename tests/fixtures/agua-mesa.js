@@ -35,6 +35,7 @@ async function abrirMesa(page, pagina, o = {}) {
       const res = () => ({ data: structuredClone(linhas), error: null });
       const q = new Proxy({}, { get: (_, k) => k === 'then' ? r => Promise.resolve(res()).then(r)
         : k === 'single' || k === 'maybeSingle' ? async () => ({ data: res().data[0] ?? null, error: null })
+        : k === 'ilike' ? (c, v) => { linhas = linhas.filter(l => String(l[c]).toLowerCase() === v.toLowerCase()); return q }
         : k === 'eq' ? (c, v) => { linhas = linhas.filter(l => !(c in l) || l[c] === v); return q } : () => q });
       return q;
     };

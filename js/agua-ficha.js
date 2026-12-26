@@ -13,13 +13,19 @@ let _fichaBase = null            // laboratórios, pontos e permissão: uma vez 
 const _gabaritos = new Map()     // por laboratório; null = não tem
 const _fi = id => document.getElementById('fi-' + id)
 
+// null = não carregou (e a próxima abertura tenta de novo)
+async function _fichaPegarBase() {
+  const r = await (_fichaBase ||= _fichaCarregarBase())
+  if (!r) _fichaBase = null
+  return r
+}
 async function _fichaCarregarBase() {
   const [labs, pontos, nivel] = await Promise.all([
     aComPrazo(db.from('agua_laboratorios').select('id,nome,ativo').order('nome'), 20000),
     aComPrazo(db.from('agua_pontos_coleta').select('id,nome,rio,municipio,codigos_alias'), 20000),
     aComPrazo(db.rpc('nivel_efetivo', { p_usuario: appState.usuario.id, p_modulo_chave: 'agua' }), 20000),
   ])
-  return { labs: labs?.data || [], pontos: pontos?.data || [], editar: nivel?.data === 'editar' }
+  return labs?.data && pontos?.data && nivel?.data ? { labs: labs.data, pontos: pontos.data, editar: nivel.data === 'editar' } : null
 }
 
 async function aguaGabarito(laboratorioId) {
@@ -76,11 +82,10 @@ async function aguaFichaAbrir(item, opts = {}) {
   _fi('dados').innerHTML = skeletonBlocoHTML(8)
   document.getElementById('ficha').classList.add('aberto')
 
-  _fichaBase ||= _fichaCarregarBase()
-  const [base, c] = await Promise.all([_fichaBase, _fichaBuscar(f.id)])
+  const [base, c] = await Promise.all([_fichaPegarBase(), _fichaBuscar(f.id)])
   if (f !== _ficha) return
-  if (!c) {
-    _fi('dados').innerHTML = `<div class="aq-estado alerta">${c === null ? 'Não encontrei esta coleta. Ela pode ter sido excluída.' : 'A coleta não carregou. Confira a internet e abra de novo.'}</div>`
+  if (!base || !c) {
+    _fi('dados').innerHTML = `<div class="aq-estado alerta">${base && c === null ? 'Não encontrei esta coleta. Ela pode ter sido excluída.' : 'A coleta não carregou. Confira a internet e abra de novo.'}</div>`
     return
   }
   Object.assign(f, base)
@@ -489,11 +494,15 @@ async function aguaFichaSalvar(acao) {
     const novoPapel = f.papel?.novo
     if (!Object.keys(campos).length && !novoPapel) { toast('Nada mudou nesta coleta.', 'info'); return }
 
+    // No lote, um laudo por página. Fora dele, um PDF de várias páginas pode ser um laudo só: quem sabe é a pessoa.
+    const soPagina = novoPapel && f.papel.paginas > 1 && (f.lote || await sigucConfirmar({ titulo: `Este PDF tem ${f.papel.paginas} páginas`, ok: `Só a página ${f.papel.pagina}`, cancelar: 'O arquivo inteiro',
+      texto: 'O que é o laudo desta coleta? Se o arquivo traz laudos de outras coletas, guarde só a página dela.' }))
+
     const gravados = mudou.filter(m => m.tinha && AGUA_CAMPOS_COM_MOTIVO.includes(m.campo)).map(m => m.texto)
     if (novoPapel && f.c.laudo_url) gravados.push('Arquivo do laudo: entra um novo; o anterior fica no histórico')
     const r = await reautenticar({ motivo: acao === 'laudo' ? 'lançar este laudo' : 'salvar esta coleta', justificativa: !!gravados.length, mudancas: gravados })
     if (!r) return
-    if (novoPapel) Object.assign(campos, await aguaEnviarLaudo(f.id, /pdf$/i.test(f.papel.arquivo.type) ? await aguaLaudoSepararPagina(f.papel.arquivo, f.papel.pagina) : f.papel.arquivo))
+    if (novoPapel) Object.assign(campos, await aguaEnviarLaudo(f.id, soPagina ? await aguaLaudoSepararPagina(f.papel.arquivo, f.papel.pagina) : f.papel.arquivo))
     await aguaGravar('agua_atualizar_coleta', { p_id: f.id, p_campos: campos, p_justificativa: r.justificativa, p_versao: f.c.atualizado_em ?? null })
     toast({ laudo: temLab ? `Laudo de ${f.c.codigo_amostra || f.c.ponto_nome} lançado.` : 'Nenhum resultado foi preenchido. A coleta foi para a Conferência.',
       manter: 'Salvo. A coleta continua em conferência.', completar: 'Coleta conferida e completa.', corrigir: 'Correção salva.' }[acao], temLab || acao !== 'laudo' ? 'success' : 'info')

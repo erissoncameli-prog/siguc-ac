@@ -5,6 +5,10 @@
 
 ## Estado atual — 26/12/2026
 
+- **Água, entrega 5 da revisão "mesa nova" (26/12, no ramo `claude/admiring-wright-m1zvbr`, NÃO publicada)**: tela Campanha rio por rio, ficha única da coleta
+  com o laudo em papel ao lado, laudos em lote, senha uma vez por sessão, histórico e aviso quando duas pessoas mexem na mesma coleta. **Migration 426 escrita e
+  testada só no banco local: falta aplicar em produção**, e tem de ser ANTES de publicar (a tela antiga funciona com ela; a nova não funciona sem ela). Sem mudança
+  em `pwa/sw.js` (tela de mesa). **Próximo passo**: o dono autorizar, conferir se o número 426 ainda está livre, aplicar, publicar. É a última entrega da revisão.
 - **Pesquisas publicadas, capas e carga dos PDFs (26/12, na `main`)**: capa de cada estudo, filtros
   com e sem PDF e motivo "Ainda não tem autorização". Migration 420 JÁ aplicada em produção. **133 PDFs do Drive já guardados no SIGUC**: 37 com motivo para
   publicar (36 licença aberta, 1 da SEMA) e 96 sem autorização. Nenhum confirmado, nada no público.
@@ -20,7 +24,7 @@
   Envio com o motivo e o botão que resolve, e o motivo quando falta GPS, foto ou medição (a mesa vê). Migration 425 JÁ aplicada em produção. O aviso de
   privacidade do app passou à versão 1.1 e pede ciência de novo. Junto foi o conserto do APK: desde a entrega 1 a sessão não ficava guardada no aparelho
   e era preciso entrar de novo para enviar. `pwa/sw.js` agua 56 → 58 (APK novo). Falta: testar em Android e iPhone reais. Nenhuma sonda está cadastrada
-  em produção, então a escolha da sonda fica escondida no app. **Próximo passo**: entrega 5 (mesa nova).
+  em produção, então a escolha da sonda fica escondida no app. A entrega 5 está acima.
 - **Política de Privacidade do pesquisador (26/12, na `main`, esperando a Vercel)**: página própria, sem login, ligada ao rodapé, ao
   cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421, 422 e 423 JÁ aplicadas em produção.
   **A 424 (aviso do portal, v2.0) só se aplica DEPOIS de publicar**, porque aponta para a página nova; o aviso de hoje diz, errado, que nada usa posição nem câmera.

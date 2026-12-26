@@ -72,7 +72,8 @@ const _hoje = aDiaLocal()
           ${_podeEditar ? '<button class="btn btn-secondary" id="cp-editar" onclick="cpAbrir()">Datas e pontos</button>' : ''}
         </div>
       </div>
-      <div class="cpn-contagem" id="cp-contagem"></div>
+      <div class="cpn-faixa"><div class="cpn-contagem" id="cp-contagem"></div>
+        <form class="cpn-busca" onsubmit="cpBuscar(); return false"><input class="form-control" id="cp-codigo" aria-label="Código da coleta" placeholder="Código da coleta"><button class="btn btn-secondary">Abrir</button></form></div>
       <div class="card aq-mb16"><div class="cpn-rios" id="cp-rios">${skeletonBlocoHTML(10)}</div>
         <p class="cpn-nota">Em cada rio, os pontos vão da cabeceira para a foz. Clique num ponto para abrir a coleta.</p></div>
       <div class="card"><div class="card-header"><div><div class="card-title" id="cp-ep-titulo">A mesma época em outros anos</div>
@@ -143,6 +144,15 @@ function cpDesenhar() {
       const d = mudou == null ? '' : `<span class="cpn-mudou ${mudou >= 0.05 ? 'sobe' : mudou <= -0.05 ? 'cai' : ''}">${mudou >= 0.05 ? 'subiu ' : mudou <= -0.05 ? 'caiu ' : 'igual '}${Math.abs(mudou) >= 0.05 ? aguaIqaTexto(Math.abs(mudou)) : ''}</span>`
       return `<tr><td>${esc(p.nome)}</td>${celulas.map(c => `<td>${c ? `<button type="button" class="cpn-cel" onclick="cpFicha('${esc(c.id)}')" aria-label="${esc(p.nome)}, ${c.campanha_ano}: IQA ${aguaIqaTexto(c.iqa)}, ${esc(c.iqa_faixa || '')}${c.status === 'quarentena' ? ', em conferência' : ''}">${aguaIqaTexto(c.iqa)}<small>${esc(c.iqa_faixa || '')}${c.status === 'quarentena' ? ', em conferência' : ''}</small></button>` : '<span class="aq-sem-dado">—</span>'}</td>`).join('')}<td>${d}</td></tr>`
     }).join('')}`).join('')}</tbody>`
+}
+
+// A coleta pelo código da etiqueta, seja de que campanha for
+async function cpBuscar() {
+  const codigo = document.getElementById('cp-codigo').value.trim()
+  if (!codigo) return
+  const r = await aComPrazo(db.from('agua_coletas').select('id').ilike('codigo_amostra', codigo.replace(/[\\%_]/g, '\\$&')).is('excluido_em', null).limit(1).maybeSingle(), 15000)
+  if (r?.data) return cpFicha(r.data.id)
+  toast(r && !r.error ? `Nenhuma coleta com o código ${codigo}.` : 'A busca não respondeu. Tente de novo.', 'error')
 }
 
 function cpFicha(id) { return aguaFichaAbrir(id, { aoSalvar: () => cpEscolher(_camp.mes) }) }

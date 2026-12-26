@@ -167,6 +167,32 @@ test('laudo de outra coleta não preenche nada; ilegível espera a pessoa olhar 
   await expect(page.locator('#fi-f-dbo')).toHaveValue('6,00');
 });
 
+for (const [botao, enviado] of [['O arquivo inteiro', '%PDF'], ['Só a página 1', 'página']]) test(`PDF de duas páginas numa coleta só: pergunta e guarda "${botao}"`, async ({ page }) => {
+  await abrir(page, 'agua-laudos', { extra: { laudo_url: null } });
+  await fingirLeitura(page, {});
+  await page.evaluate(() => { const um = aguaLaudoFolha; aguaLaudoFolha = async (...a) => ({ ...await um(...a), paginas: 2 }); aguaLaudoSepararPagina = async () => new File(['página'], 'p.pdf', { type: 'application/pdf' }) });
+  await ficha(page, 'agua-laudos', 'B');
+  await page.setInputFiles('#fi-arquivo', pdf);
+  await expect(page.locator('.aq-papel-barra')).toContainText('página 1 de 2');
+  await page.fill('#fi-f-dbo', '2');
+  await page.click('#fi-salvar');
+  await page.getByRole('button', { name: botao }).click();
+  await confirmarSenha(page);
+  await expect.poll(() => gravou(page).then(g => g.length)).toBe(1);
+  expect((await gravou(page))[0].p_campos.laudo_arquivo.sha256).toBe(sha(enviado));
+});
+
+test('rede caiu ao abrir a primeira ficha: diz isso, e a próxima abertura funciona', async ({ page }) => {
+  await abrir(page, 'agua-laudos');
+  await page.evaluate(() => { const l = window.__bd.tabelas.agua_laboratorios; window.__bd.tabelas.agua_laboratorios = null; const f = db.from; db.from = t => t === 'agua_laboratorios' ? new Proxy({}, { get: (_, k) => k === 'then' ? (r, e) => Promise.reject(new Error('Failed to fetch')).then(r, e) : () => db.from(t) }) : f(t); window.__volta = () => { db.from = f; window.__bd.tabelas.agua_laboratorios = l } });
+  await page.evaluate(() => { abrirLaudo('B') });
+  await expect(page.locator('#fi-dados')).toContainText('não carregou');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.__volta());
+  await ficha(page, 'agua-laudos', 'B');
+  await expect(page.locator('#fi-salvar')).toBeVisible();
+});
+
 test('leitura do PDF de uma coleta não aparece na outra', async ({ page }) => {
   await abrir(page, 'agua-laudos', { extra: { laudo_url: null } });
   await fingirLeitura(page, {});

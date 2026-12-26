@@ -57,6 +57,16 @@ test('clicar no ponto abre a ficha; ponto sem coleta não é botão', async ({ p
   await expect(page.locator('#fi-salvar')).toHaveText('Salvar laudo');
 });
 
+test('abre a coleta pelo código, de qualquer campanha', async ({ page }) => {
+  await abrir(page);
+  await page.fill('#cp-codigo', 'col-2026-99');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Nenhuma coleta com o código col-2026-99.')).toBeVisible();
+  await page.fill('#cp-codigo', 'col-2026-6');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#fi-sub')).toContainText('mar/2026');
+});
+
 test('datas e pontos previstos: só o que mudou de ideia, e o recado do banco aparece', async ({ page }) => {
   await abrir(page);
   await page.click('#cp-editar');
@@ -177,4 +187,11 @@ test('filtros da fila e da conferência ficam no endereço', async ({ page }) =>
   await abrirMesa(page, 'agua-conferencia', { busca: '?rio=Rio+Acre', coletas: COLETAS.map(c => ({ ...c, status: 'quarentena' })) });
   await expect(page.locator('#ag-f-rio')).toHaveValue('Rio Acre');
   await expect(page.locator('#ag-contador')).toContainText('(filtrado)');
+});
+
+test('aba do cadastro de pontos também vai no endereço', async ({ page }) => {
+  await abrirMesa(page, 'agua-pontos', { coletas: [], busca: '#labs' });
+  await expect(page.locator('#tab-labs')).toHaveAttribute('aria-selected', 'true');
+  await page.click('#tab-equip');
+  await expect(page).toHaveURL(/#equip$/);
 });

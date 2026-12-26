@@ -35,8 +35,9 @@ async function aguaLoteAbrir({ coletas, aoSalvar }) {
   _lt('status').textContent = _lt('lista').innerHTML = ''
   _loteContar()
   document.getElementById('lote').classList.add('aberto')
-  l.base = await (_fichaBase ||= _fichaCarregarBase())
+  l.base = await _fichaPegarBase()
   if (l !== _lote) return
+  if (!l.base) { _lt('status').textContent = 'Os laboratórios não carregaram. Confira a internet, feche e abra de novo.'; return }
   const ativos = l.base.labs.filter(x => x.ativo)
   _lt('lab').innerHTML = aguaLabsHTML(l.base.labs, null)
   if (ativos.length === 1) _lt('lab').value = ativos[0].id
@@ -45,7 +46,7 @@ function aguaLoteFechar() { document.getElementById('lote').classList.remove('ab
 
 async function _loteLer() {
   const l = _lote, arquivos = [..._lt('arquivos').files], lab = _lt('lab').value
-  if (!arquivos.length || l.lendo) return
+  if (!arquivos.length || l.lendo || !l.base) return
   if (!lab) { toast('Escolha o laboratório antes.', 'error'); _lt('arquivos').value = ''; return }
   if (!l.coletas.length) { _lt('status').textContent = 'Nenhuma coleta está esperando laudo.'; return }
   const vale = () => l === _lote
