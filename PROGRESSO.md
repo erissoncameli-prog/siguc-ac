@@ -5,7 +5,10 @@
 
 ## Estado atual — 26/12/2026
 
-- **Política de Privacidade do pesquisador (26/12, no ramo `claude/dreamy-rubin-qa4g6w`, FALTA publicar)**: página própria, sem login, ligada ao rodapé, ao
+- **SITE SEM ATUALIZAR desde 26/12, 17:04 UTC**: a Vercel recusa publicação nova ("Deployment rate limited"). Foram 152 em 24 horas, 112 delas prévias de
+  ramo. O que entrou na `main` depois disso (Frota 418, 419 e 423; privacidade do pesquisador) ainda não está no ar. Evitar envio de ramo sem necessidade: cada um
+  gasta uma prévia. Quando a vaga abrir, qualquer envio à `main` publica tudo.
+- **Política de Privacidade do pesquisador (26/12, na `main`, esperando a Vercel)**: página própria, sem login, ligada ao rodapé, ao
   cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421, 422 e 423 JÁ aplicadas em produção.
   **A 424 (aviso do portal, v2.0) só se aplica DEPOIS de publicar**, porque aponta para a página nova; o aviso de hoje diz, errado, que nada usa posição nem câmera.
   A 423 consertou a política geral, que não abria para quem não tem conta desde 12/08. Pendente do dono: Jurídico revisar o texto e designar o Encarregado
