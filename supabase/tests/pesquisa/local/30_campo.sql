@@ -73,9 +73,28 @@ BEGIN
   PERFORM set_config('role', 'postgres', false); PERFORM confere(pesquisa_relatorio_publico_caminho(p) IS NOT NULL, 'liberado');
   PERFORM eu(1); PERFORM pesq_relatorio_liberar(p, false); PERFORM recusa('SELECT pesq_estudo_salvar(''{}'')', 'só a equipe');
   PERFORM eu(3); PERFORM recusa('SELECT pesq_estudo_salvar(''{"titulo":"Estudo novo","autores":"Fulano","link":"javascript:1"}'')', 'http');
-  PERFORM pesq_estudo_salvar(jsonb_build_object('titulo', 'Estudo novo', 'autores', 'Fulano', 'ano', 2020, 'ucs', jsonb_build_array(uca)));
+  j := jsonb_build_object('titulo', 'Estudo novo', 'autores', 'Fulano', 'ano', 2020, 'ucs', jsonb_build_array(uca), 'link', 'https://x.org/1', 'acesso', 'aberto', 'referencia', 'Revista, v. 1', 'doi', 'https://doi.org/10.1590/abc');
+  PERFORM recusa(format('SELECT pesq_estudo_salvar(%L)', j || '{"acesso":""}'), 'o que a pessoa encontra'); PERFORM recusa(format('SELECT pesq_estudo_salvar(%L)', j || '{"link":""}'), 'informe o endereço'); PERFORM recusa(format('SELECT pesq_estudo_salvar(%L)', j || '{"doi":"abc"}'), 'DOI');
+  c := pesq_estudo_salvar(j);
+  PERFORM recusa(format('SELECT pesq_estudo_confirmar(%L)', c), 'DEBIO'); PERFORM recusa('SELECT pesq_acervo_email(''a@b.org'')', 'DEBIO');
+  PERFORM confere(pesq_acervo_situacao()->>'edita' = 'true' AND pesq_acervo_situacao()->>'confirma' = 'false', 'DEUC edita e não confirma');
+  PERFORM eu(4); PERFORM pesq_estudo_confirmar(c); PERFORM recusa('SELECT pesq_acervo_email(''errado'')', 'e-mail'); PERFORM pesq_acervo_email('acervo@exemplo.org');
+  PERFORM confere(pesq_acervo_situacao()->'confirmados' ? c::text, 'DEBIO confirma');
+  PERFORM eu(3); PERFORM pesq_estudo_salvar(j - 'acesso' - 'referencia' - 'doi' || jsonb_build_object('id', c, 'ano', 2021));
+  PERFORM confere(NOT pesq_acervo_situacao()->'confirmados' ? c::text, 'mudou, a confirmação cai');
+  PERFORM set_config('role', 'postgres', false);
+  PERFORM confere(NOT has_function_privilege('anon', 'pesq_acervo_situacao()', 'EXECUTE') AND has_function_privilege('anon', 'pesquisa_banco_publico()', 'EXECUTE') AND NOT has_table_privilege('authenticated', 'pesquisa_acervo_config', 'SELECT'), 'sem conta só lê a consulta pública');
+  PERFORM confere(pesquisa_banco_publico()->>'email' = 'acervo@exemplo.org' AND jsonb_path_exists(pesquisa_banco_publico(), '$.estudos[*] ? (@.doi == "10.1590/abc" && @.acesso == "aberto" && @.referencia == "Revista, v. 1" && @.ano == 2021)'), 'público lê referência, DOI e acesso');
+  PERFORM confere(pesquisa_banco_publico()::text NOT LIKE '%conferido%', 'conferência é assunto interno'); PERFORM eu(3);
   -- suspensa: credencial cai na hora
   PERFORM pesq_suspender(p, 'suspender', 'Irregularidade encontrada em campo'); PERFORM confere(buscar_credencial_por_token(tk)->>'situacao' = 'suspensa', 'QR suspenso');
   PERFORM set_config('role', 'postgres', false);
+END $$;
+-- carga das referências (414): os 198 da 404b, menos 4 repetidos
+DO $$ BEGIN
+  PERFORM confere((SELECT count(*) FROM pesquisa_estudos WHERE NOT ativo AND referencia IS NULL) = 4, 'quatro repetidos fora');
+  PERFORM confere((SELECT count(*) FROM pesquisa_estudos WHERE acesso = 'aberto' AND ativo AND criado_por IS NULL) >= 110 AND NOT EXISTS (SELECT 1 FROM pesquisa_estudos WHERE link IS NOT NULL AND acesso IS NULL), 'endereço sempre com situação');
+  PERFORM confere(NOT EXISTS (SELECT 1 FROM pesquisa_estudos WHERE ativo AND conferido_em IS NOT NULL AND criado_por IS NULL), 'a carga não confirma nada');
+  PERFORM confere(NOT EXISTS (SELECT 1 FROM pesquisa_estudos WHERE ativo GROUP BY lower(titulo), ano HAVING count(*) > 1), 'sem repetido');
 END $$;
 SELECT 'OK: ' || n || ' conferências' FROM t_ok;

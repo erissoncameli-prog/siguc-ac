@@ -30,6 +30,17 @@ Lida numa versão em Word com marcas de revisão. **Conferir com o DOE nº 13.11
 
 **Publicado em 25/12/2026**, nesta ordem: 401b, 402, 403, 404, 404b e 405; telas e Edge Functions; por último a 401. No banco a 403 entrou em duas partes (`403_pesquisa_campo_parte1` e `_parte2`), com o mesmo conteúdo do arquivo.
 
+## Acesso aos estudos publicados
+
+Regra aprovada pelo dono em 26/12/2026 (o Jurídico ainda valida o texto; o DEBIO confirma cada estudo):
+
+1. Licença aberta, documento da SEMA ou autorização do autor: ler e baixar no próprio site (etapa 2).
+2. Aberto em outro site: "Ler na fonte" (etapa 1, feita).
+3. Restrito ou não localizado: referência completa e pedido ao autor ou à SEMA (etapa 1, feita).
+
+Etapa 2: leitor de PDF, envio em lote com sugestão de qual estudo é cada arquivo, bucket fechado, entrega só do que foi confirmado.
+Etapa 3: modelo de e-mail aos autores e registro das autorizações.
+
 ## O que ficou de fora
 - Assinatura eletrônica do termo por cada pessoa: a equipe não tem conta. O termo sai preenchido, é assinado (gov.br ou à mão) e enviado.
 - O gestor confere a coleta pela mesa; no app ele confere a credencial.

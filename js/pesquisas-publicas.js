@@ -1,5 +1,5 @@
 // Banco público de pesquisas: estudos do acervo + pesquisas autorizadas (pesquisa_banco_publico, migration 404).
-// Busca em memória, sem acento. O filtro vai para o endereço, para poder copiar o link.
+// Busca em memória, sem acento. O filtro vai para o endereço, para poder copiar o link. ?estudo=<id> mostra um estudo só.
 ;(async () => {
   const $ = id => document.getElementById(id), PAG = 30
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -9,26 +9,44 @@
   try { const { supabaseUrl, supabaseKey } = await loadEnv(); db = supabase.createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } }); const r = await db.rpc('pesquisa_banco_publico'); if (r.error || !r.data) throw r.error; d = r.data } catch (_) { return falhou() }
   const nome = Object.fromEntries((d.ucs || []).map(u => [u.id, u.nome]))
   const itens = [...(d.pesquisas || []).map(p => ({ ...p, k: 'pesquisa' })), ...(d.estudos || []).map(e => ({ ...e, k: 'estudo' }))]
-    .map(x => ({ ...x, onde: (x.ucs || []).map(u => nome[u]).filter(Boolean).join(', ') })).map(x => ({ ...x, t: norm([x.titulo, x.autores, x.instituicao, x.resumo, x.onde, x.ano].join(' ')) }))
+    .map(x => ({ ...x, onde: (x.ucs || []).map(u => nome[u]).filter(Boolean).join(', ') })).map(x => ({ ...x, t: norm([x.titulo, x.autores, x.instituicao, x.resumo, x.referencia, x.onde, x.ano].join(' ')) }))
     .sort((a, b) => (b.ano || 0) - (a.ano || 0))
   $('pp-uc').insertAdjacentHTML('beforeend', (d.ucs || []).map(u => `<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join(''))
   const q0 = new URLSearchParams(location.search)
-  $('pp-q').value = q0.get('q') || ''; $('pp-uc').value = nome[q0.get('uc')] ? q0.get('uc') : ''; $('pp-tipo').value = ['estudo', 'pesquisa'].includes(q0.get('tipo')) ? q0.get('tipo') : ''
+  $('pp-q').value = q0.get('q') || ''; $('pp-uc').value = nome[q0.get('uc')] ? q0.get('uc') : ''; $('pp-tipo').value = ['estudo', 'pesquisa', 'aberto'].includes(q0.get('tipo')) ? q0.get('tipo') : ''
+  let so = itens.some(x => x.id === q0.get('estudo')) ? q0.get('estudo') : null
+  if (d.email) $('pp-direitos').insertAdjacentHTML('beforeend', ` Achou um erro ou é autor e quer liberar o seu texto? <a href="mailto:${esc(encodeURIComponent(d.email))}">Escreva para a SEMA/AC</a>.`)
+  const LER = { aberto: 'Ler na fonte', resumo: 'Ver o resumo na fonte', restrito: 'Ver na fonte (acesso restrito)' }
+  const ponto = s => (s = String(s || '').trim(), !s || /[.!?]$/.test(s) ? s : s + '.')
+  const citacao = x => [ponto(x.autores), ponto(x.titulo), ponto(x.referencia || x.ano), x.link && 'Disponível em: ' + x.link].filter(Boolean).join(' ')
+  const pedido = x => `mailto:${encodeURIComponent(d.email)}?subject=${encodeURIComponent('Pedido de estudo: ' + x.titulo.slice(0, 90))}&body=${encodeURIComponent('Gostaria de ler este estudo:\n\n' + citacao(x) + '\n\nMeu nome:\nPara que vou usar:')}`
+  const estudo = x => `<li><p class="pp-tit"><a href="?estudo=${esc(x.id)}" data-so="${esc(x.id)}">${esc(x.titulo)}</a></p><p class="pp-meta">${esc(x.autores)}</p>${x.referencia ? `<p class="pp-meta">${esc(x.referencia)}</p>` : ''}
+      <p class="pp-meta">Estudo publicado${x.ano ? ' em ' + x.ano : ''} · ${esc(x.onde)}</p>${x.acesso === 'aberto' ? '' : `<p class="pp-nota">Não encontramos o texto completo aberto na internet. ${d.email ? 'Peça ao autor ou à SEMA/AC.' : 'Peça ao autor.'}</p>`}
+      <div class="pp-acoes">${x.link ? `<a class="pp-rel${x.acesso === 'aberto' ? ' pp-forte' : ''}" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${LER[x.acesso] || 'Ver na fonte'}<span class="pp-oculto"> (abre em outra aba)</span></a>` : ''}${x.acesso !== 'aberto' && d.email ? `<a class="pp-rel" href="${esc(pedido(x))}">Pedir à SEMA/AC</a>` : ''}<button type="button" class="pp-rel" data-cita="${esc(x.id)}">Copiar citação</button></div></li>`
   function desenhar() {
     const q = $('pp-q').value.trim(), uc = $('pp-uc').value, tipo = $('pp-tipo').value, pal = norm(q).split(/\s+/).filter(Boolean)
-    const l = itens.filter(x => (!uc || (x.ucs || []).includes(uc)) && (!tipo || x.k === tipo) && pal.every(p => x.t.includes(p)))
+    const l = itens.filter(x => so ? x.id === so : (!uc || (x.ucs || []).includes(uc)) && (!tipo || (tipo === 'aberto' ? x.acesso === 'aberto' || x.relatorio : x.k === tipo)) && pal.every(p => x.t.includes(p)))
     $('pp-conta').textContent = l.length ? `${l.length} ${l.length === 1 ? 'resultado' : 'resultados'}` : 'Nada encontrado com esses filtros.'
     $('pp-lista').innerHTML = l.slice(0, n).map(x => x.k === 'estudo'
-      ? `<li><p class="pp-tit">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(x.titulo)}</a>` : esc(x.titulo)}</p><p class="pp-meta">${esc(x.autores)}</p><p class="pp-meta">Estudo publicado${x.ano ? ' em ' + x.ano : ''} · ${esc(x.onde)}</p></li>`
+      ? estudo(x)
       : `<li><p class="pp-tit">${esc(x.titulo)}</p><p class="pp-meta">${esc(x.instituicao || '')}</p><p class="pp-meta">Pesquisa autorizada em ${x.ano} · ${esc(x.situacao)} · ${esc(x.onde)}</p><details><summary>Ler o resumo</summary><p>${esc(x.resumo)}</p></details>${x.relatorio ? `<button type="button" class="pp-rel" data-rel="${esc(x.id)}">Abrir o relatório final</button>` : ''}</li>`).join('')
     $('pp-mais').hidden = l.length <= n
-    const u = new URLSearchParams(); if (q) u.set('q', q); if (uc) u.set('uc', uc); if (tipo) u.set('tipo', tipo)
+    $('pp-todos').hidden = !so
+    const u = new URLSearchParams(); if (so) u.set('estudo', so); if (q) u.set('q', q); if (uc) u.set('uc', uc); if (tipo) u.set('tipo', tipo)
     history.replaceState(null, '', location.pathname + (u.size ? '?' + u : ''))
   }
-  for (const id of ['pp-q', 'pp-uc', 'pp-tipo']) $(id).addEventListener('input', () => { n = PAG; desenhar() })
+  for (const id of ['pp-q', 'pp-uc', 'pp-tipo']) $(id).addEventListener('input', () => { n = PAG; so = null; desenhar() })
+  $('pp-todos').addEventListener('click', () => { so = null; desenhar(); $('pp-q').focus() })
   $('pp-filtros').addEventListener('submit', ev => ev.preventDefault())
   $('pp-mais').addEventListener('click', () => { n += PAG; desenhar() })
   $('pp-lista').addEventListener('click', async ev => {
+    const a = ev.target.closest('[data-so]'), c = ev.target.closest('[data-cita]')
+    if (a && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) { ev.preventDefault(); so = a.dataset.so; desenhar(); $('pp-todos').focus(); return }
+    if (c) {
+      const txt = citacao(itens.find(x => x.id === c.dataset.cita))
+      try { await navigator.clipboard.writeText(txt); c.textContent = 'Citação copiada'; setTimeout(() => { c.textContent = 'Copiar citação' }, 2500) } catch (_) { window.prompt('Copie a citação:', txt) }
+      return
+    }
     const b = ev.target.closest('[data-rel]'); if (!b) return
     const w = window.open('', '_blank'); b.disabled = true
     const { data } = await db.functions.invoke('pesquisa-relatorio-publico', { body: { id: b.dataset.rel } })

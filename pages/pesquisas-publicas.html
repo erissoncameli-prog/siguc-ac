@@ -18,12 +18,14 @@
   <form class="pp-filtros" id="pp-filtros" role="search">
     <label class="pp-busca">Buscar<input type="search" id="pp-q" placeholder="Título, autor, espécie ou assunto" autocomplete="off"></label>
     <label>Unidade de Conservação<select id="pp-uc"><option value="">Todas</option></select></label>
-    <label>Mostrar<select id="pp-tipo"><option value="">Tudo</option><option value="estudo">Estudos publicados</option><option value="pesquisa">Pesquisas autorizadas</option></select></label>
+    <label>Mostrar<select id="pp-tipo"><option value="">Tudo</option><option value="aberto">Só com texto completo</option><option value="estudo">Estudos publicados</option><option value="pesquisa">Pesquisas autorizadas</option></select></label>
   </form>
   <p class="pp-conta" id="pp-conta" role="status">Carregando…</p>
+  <button type="button" class="pp-rel" id="pp-todos" hidden>Ver todos os estudos</button>
   <ul class="pp-lista" id="pp-lista"></ul>
   <button type="button" class="pp-mais" id="pp-mais" hidden>Mostrar mais</button>
   <p class="pp-rodape">Quer pesquisar numa UC estadual? <a href="login-pesquisador.html">Peça a autorização</a>. O ponto exato das coletas não é divulgado.</p>
+  <p class="pp-nota" id="pp-direitos">Os direitos de cada estudo são dos autores e das editoras.</p>
 </main>
 <script src="../js/pesquisas-publicas.js"></script>
 </body>
