@@ -305,7 +305,7 @@ function renderTotais() {
     : '<tr><td colspan="5" class="frm-vazio">Nenhum abastecimento validado ainda</td></tr>'
 }
 
-// O que o QR do cupom contou (js/frota-cupom.js, migration 413). A chave é única por nota: em dois abastecimentos, é o mesmo cupom.
+// O que o QR do cupom contou (js/frota-cupom.js, migration 416). A chave é única por nota: em dois abastecimentos, é o mesmo cupom.
 function notaHTML(a) {
   if (!a.cupom_chave) return ''
   const n = fcuDaChave(a.cupom_chave), link = fcuLinkSefaz(a.cupom_qr)

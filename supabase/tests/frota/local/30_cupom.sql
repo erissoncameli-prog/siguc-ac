@@ -1,4 +1,4 @@
--- Migration 413 (cupom fiscal). O stub não tem codigo nem a view da mesa: criados aqui com o mesmo desenho de produção.
+-- Migration 416 (cupom fiscal). O stub não tem codigo nem a view da mesa: criados aqui com o mesmo desenho de produção.
 SELECT set_config('t.n', '0', false);
 CREATE FUNCTION t_chave(p text) RETURNS text LANGUAGE sql AS $$ SELECT max(p || d) FROM generate_series(0, 9) d WHERE _frota_cupom_chave(p || d) IS NOT NULL $$;
 DO $$

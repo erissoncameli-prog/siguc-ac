@@ -1,4 +1,4 @@
--- 413: cupom fiscal do abastecimento. O app lê o QR da nota e manda o texto; o banco tira dele a chave de 44 caracteres,
+-- 416: cupom fiscal do abastecimento. O app lê o QR da nota e manda o texto; o banco tira dele a chave de 44 caracteres,
 -- que é única por nota. A mesma chave em dois abastecimentos = cupom repetido: o sistema ACUSA (no app e na mesa) e nunca
 -- recusa, porque um registro recusado prenderia a fila do celular de quem está em campo.
 
@@ -81,7 +81,7 @@ DECLARE
 BEGIN
   IF position('cupom_repetido' IN v_def) > 0 THEN RETURN; END IF;
   IF (length(v_def) - length(replace(v_def, v_ponto, ''))) / length(v_ponto) <> 1 THEN
-    RAISE EXCEPTION '413: ponto de troca da view não é único';
+    RAISE EXCEPTION '416: ponto de troca da view não é único';
   END IF;
   EXECUTE 'CREATE OR REPLACE VIEW vw_frota_abastecimentos_detalhe WITH (security_invoker = true) AS '
     || replace(v_def, v_ponto, v_ponto || $v$, a.cupom_chave, a.cupom_qr, substr(a.cupom_chave, 7, 14) AS posto_cnpj,
