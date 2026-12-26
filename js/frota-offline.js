@@ -37,9 +37,9 @@ function fOfflineInit() {
     }
 
     const abriu = ev => {
-      _fDb = ev.target.result
-      _fDb.onversionchange = () => { _fDb.close(); _fDb = null }
-      resolve(_fDb)
+      const con = _fDb = ev.target.result // na abertura há mais de um pedido junto: cada conexão fecha a si mesma
+      con.onversionchange = () => { con.close(); if (_fDb === con) _fDb = null }
+      resolve(con)
     }
     req.onsuccess = abriu
     req.onerror   = ev => {
