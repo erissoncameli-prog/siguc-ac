@@ -1,0 +1,25 @@
+# Abre os endereços dos estudos publicados e procura o título em cada página. Só relata, não muda nada.
+name: Endereços dos estudos publicados
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 10 4 * *'
+  push:
+    paths: ['scripts/conferir_links_acervo.py', '.github/workflows/links-acervo.yml', 'supabase/migrations/414_pesquisa_estudos_referencias.sql']
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: { python-version: '3.12' }
+      - run: pip install -q requests==2.32.3 pypdf==5.1.0
+      - name: Carga nova, antes de aplicar
+        if: github.event_name == 'push'
+        run: python scripts/conferir_links_acervo.py --sql supabase/migrations/414_pesquisa_estudos_referencias.sql
+      - name: O que está no site
+        if: github.event_name != 'push'
+        run: python scripts/conferir_links_acervo.py
