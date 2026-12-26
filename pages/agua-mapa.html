@@ -352,6 +352,7 @@ function montarCorpoGaveta(p, coleta, camp) {
       <div class="ag-linha"><span>Laboratório</span><strong>${esc(coleta.laboratorio_nome || '—')}</strong></div>
       <div class="ag-linha"><span>Status</span><span class="badge ${coleta.status === 'completo' ? 'badge-verde' : 'badge-ouro'}">${{ completo: 'Completo', quarentena: 'Em conferência' }[coleta.status] || 'Aguardando laudo'}</span></div>
       ${coleta.status === 'quarentena' && coleta.quarentena_motivo ? `<div class="form-hint ag-mt2">${esc(coleta.quarentena_motivo)}</div>` : ''}
+      <div class="ag-mt8"><a class="btn btn-xs btn-secondary" href="agua-campanha.html?campanha=${esc(coleta.campanha_mes || '')}&coleta=${esc(coleta.id)}">Abrir a ficha da coleta</a></div>
       ${coleta.laudo_url ? `<div class="ag-mt8"><a href="#" ${fotoAttr(coleta.laudo_url)} target="_blank" rel="noopener" class="btn btn-xs btn-secondary">${bico('download')} Ver laudo</a></div>` : ''}
 
       <div class="grid-2 ag-mt14">

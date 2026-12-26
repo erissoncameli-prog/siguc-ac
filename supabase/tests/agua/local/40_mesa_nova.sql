@@ -75,6 +75,6 @@ SELECT t('fim antes do começo é recusado', t_camp(:ano, :'ordem', :'ini', :'in
 SELECT t('lista de pontos vazia ou desconhecida é recusada', t_camp(:ano, :'ordem', NULL, NULL, '{}') LIKE 'agua: Escolha ao menos%' AND t_camp(:ano, :'ordem', NULL, NULL, ARRAY[gen_random_uuid()]) LIKE 'agua: Escolha ao menos%');
 SELECT t('ano absurdo é recusado', t_camp(1999, 'primeira', NULL, NULL) LIKE 'agua: Escolha a campanha%');
 SELECT t('cliente segue sem gravar direto na campanha', t_cli('UPDATE agua_campanhas SET observacoes = ''x''') IS NOT NULL AND t_n('agua_campanhas WHERE observacoes = ''x''') = 0);
-SELECT t('coleta segue na campanha da data, não na das datas planejadas', (SELECT r->>'situacao' = 'gravada' FROM t_envia(t_p(9, '{"codigo_amostra": "FR-99"}')) r)
+SELECT t('coleta segue na campanha da data, não na das datas planejadas', (SELECT r->>'situacao' = 'gravada' FROM t_envia(t_p(9, '{"codigo_amostra": "FR-99", "uuid_cliente": "00000000-0000-0000-00aa-0000000000ff"}')) r)
   AND t_n(format('agua_coletas a JOIN agua_campanhas k ON k.id = a.campanha_id WHERE a.codigo_amostra = ''FR-99'' AND k.ano = 2026 AND k.ordem = ''terceira''')) = 1);
 SELECT 'mesa nova: ' || (last_value - 1) || ' conferências' FROM t_ok;

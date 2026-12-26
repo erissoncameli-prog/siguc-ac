@@ -87,25 +87,45 @@ async function _carregarTesseract() {
   return worker
 }
 
-// ── Renderiza a página do PDF num canvas, na escala do gabarito ──
-async function _renderizarPagina(arquivo, numeroPagina = 1) {
-  const pdfjs = await _carregarPdfjs()
-  const buf = await arquivo.arrayBuffer()
-  const doc = await pdfjs.getDocument({ data: buf }).promise
+// O mesmo arquivo é lido página a página: abre uma vez só.
+const _docs = new WeakMap()
+async function _abrirPdf(arquivo) {
+  if (!_docs.has(arquivo)) {
+    _docs.set(arquivo, (async () => {
+      const pdfjs = await _carregarPdfjs()
+      return pdfjs.getDocument({ data: await arquivo.arrayBuffer() }).promise
+    })())
+    _docs.get(arquivo).catch(() => _docs.delete(arquivo))
+  }
+  return _docs.get(arquivo)
+}
+
+// Desenha uma página com `largura` pixels. A leitura precisa de AGUA_LAUDO_LARGURA_REF_PX (calibragem); a tela, de bem menos.
+async function _renderizarPagina(arquivo, numeroPagina = 1, largura = AGUA_LAUDO_LARGURA_REF_PX) {
+  const doc = await _abrirPdf(arquivo)
   const pagina = await doc.getPage(numeroPagina)
-  const viewportBase = pagina.getViewport({ scale: 1 })   // em pontos (72 dpi)
-  const escala = AGUA_LAUDO_LARGURA_REF_PX / viewportBase.width
-  const viewport = pagina.getViewport({ scale: escala })
+  const viewport = pagina.getViewport({ scale: largura / pagina.getViewport({ scale: 1 }).width })
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(viewport.width)
   canvas.height = Math.round(viewport.height)
-  const ctx = canvas.getContext('2d')
-  await pagina.render({ canvasContext: ctx, viewport }).promise
+  await pagina.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
   return { canvas, paginas: doc.numPages }
 }
 
-// Recorta uma caixa (fração 0..1 da página) do canvas renderizado e
-// devolve outro canvas só com aquele pedaço.
+// O papel para mostrar na tela: { img, paginas }. Aceita PDF ou foto do laudo.
+async function aguaLaudoFolha(arquivo, pagina = 1) {
+  const img = new Image()
+  let paginas = 1
+  if (/^image\//.test(arquivo.type)) img.src = URL.createObjectURL(arquivo)
+  else {
+    const r = await _renderizarPagina(arquivo, pagina, 1800)
+    paginas = r.paginas
+    img.src = URL.createObjectURL(await new Promise(ok => r.canvas.toBlob(ok, 'image/jpeg', 0.88)))
+  }
+  await img.decode()
+  return { img, paginas }
+}
+
 function _recortar(canvasOrigem, caixa) {
   const w = canvasOrigem.width, h = canvasOrigem.height
   const x = Math.round(caixa.left * w), y = Math.round(caixa.top * h)
@@ -368,20 +388,79 @@ function aguaLaudoProcessarPdf(arquivo, opts = {}) {
   return vez
 }
 
-async function _processarPdf(arquivo, { template, coletaAberta, ponto, pontos, onProgresso, continuar = () => true }) {
+async function _lerIdentidade(worker, canvas, template) {
+  const lido = {}, recortes = {}
+  for (const [campo, caixa] of Object.entries(template.campos_identidade || {})) {
+    const recorte = _recortar(canvas, caixa)
+    lido[campo] = await _ocrTexto(worker, recorte)
+    recortes[campo] = recorte.toDataURL('image/png')
+  }
+  return { lido, recortes }
+}
+
+// Um PDF com vários laudos: lê só a identificação de cada página → [{ pagina, lido, recortes }].
+function aguaLaudoLerLote(arquivo, { template, onPagina, continuar = () => true }) {
+  const vez = _filaLeitura.then(async () => {
+    const { numPages } = await _abrirPdf(arquivo)
+    const folhas = []
+    for (let pagina = 1; pagina <= numPages; pagina++) {
+      if (!continuar()) return null
+      onPagina?.(pagina, numPages)
+      const { canvas } = await _renderizarPagina(arquivo, pagina)
+      folhas.push({ pagina, ...await _lerIdentidade(await _carregarTesseract(), canvas, template) })
+    }
+    return folhas
+  })
+  _filaLeitura = vez.catch(() => {})
+  return vez
+}
+
+// De que coleta cada folha parece ser. `coletas` = as que esperam laudo, com ponto_id e data_coleta. Só sugere: quem
+// confirma é a pessoa. Cada folha ganha `sugerida` (id ou null) e `nivel`: 'confere' = data e lugar batem; 'nao_confirmado' = é a única
+// possível, mas algo saiu ilegível. Duas folhas nunca recebem a mesma coleta: a que confere escolhe primeiro.
+function aguaLaudoSugerir(folhas, coletas, pontos) {
+  const usadas = new Set()
+  const niveis = folhas.map(f => coletas.map(c => ({ id: c.id,
+    nivel: aguaLaudoConferirIdentidade(f.lido, c, pontos.find(p => p.id === c.ponto_id) || {}, pontos).nivel })))
+  const saida = folhas.map(f => ({ ...f, sugerida: null, nivel: null }))
+  for (const nivel of ['confere', 'nao_confirmado']) {
+    folhas.forEach((_, i) => {
+      if (saida[i].sugerida) return
+      const livres = niveis[i].filter(n => n.nivel === nivel && !usadas.has(n.id))
+      if (!livres.length || (nivel === 'nao_confirmado' && livres.length > 1)) return
+      usadas.add(livres[0].id)
+      Object.assign(saida[i], { sugerida: livres[0].id, nivel })
+    })
+  }
+  return saida
+}
+
+// Só a página pedida, num PDF próprio: cada coleta guarda o laudo dela, sem os dados das outras.
+let _pdfLib = null
+async function aguaLaudoSepararPagina(arquivo, pagina) {
+  if ((await _abrirPdf(arquivo)).numPages === 1) return arquivo
+  _pdfLib ||= new Promise((ok, erro) => {
+    const el = document.createElement('script')
+    el.src = '/js/vendor/pdf-lib-1.17.1.min.js'
+    el.onload = () => ok(window.PDFLib)
+    el.onerror = () => { _pdfLib = null; erro(new Error('Não foi possível separar a página do laudo. Confira a internet e tente de novo.')) }
+    document.head.appendChild(el)
+  })
+  const { PDFDocument } = await _pdfLib
+  const novo = await PDFDocument.create({ updateMetadata: false })
+  const [folha] = await novo.copyPages(await PDFDocument.load(await arquivo.arrayBuffer(), { updateMetadata: false }), [pagina - 1])
+  novo.addPage(folha)
+  return new File([await novo.save()], arquivo.name.replace(/\.pdf$/i, '') + ` (página ${pagina}).pdf`, { type: 'application/pdf' })
+}
+
+async function _processarPdf(arquivo, { template, coletaAberta, ponto, pontos, pagina = 1, onProgresso, continuar = () => true }) {
   if (!continuar()) return null
   onProgresso?.('Abrindo o PDF…')
-  const { canvas } = await _renderizarPagina(arquivo)
+  const { canvas } = await _renderizarPagina(arquivo, pagina)
 
   onProgresso?.('Lendo a identificação da amostra…')
   const worker = await _carregarTesseract()
-  const lidoIdentidade = {}
-  const recortesIdentidade = {}
-  for (const [campo, caixa] of Object.entries(template.campos_identidade || {})) {
-    const canvasRecorte = _recortar(canvas, caixa)
-    lidoIdentidade[campo] = await _ocrTexto(worker, canvasRecorte)
-    recortesIdentidade[campo] = canvasRecorte.toDataURL('image/png')
-  }
+  const { lido: lidoIdentidade, recortes: recortesIdentidade } = await _lerIdentidade(worker, canvas, template)
 
   const identidade = aguaLaudoConferirIdentidade(lidoIdentidade, coletaAberta || {}, ponto || {}, pontos)
   // Fora da trava de identidade de propósito (ver

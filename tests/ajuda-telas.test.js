@@ -25,6 +25,7 @@ const TABELAS = {
   municipios_acre: [{ cd_ibge: '1200401', nome: 'Rio Branco' }],
   documentos: [{ id: 'd1', titulo: 'Plano', tipo: 'plano_manejo', uc_id: 'uc1', arquivo_url: 'https://exemplo.invalid/a.pdf', criado_em: '2026-01-01', uc: UC }],
   frota_fontes_recurso: [{ id: 'f1', tipo: 'orcamentaria', codigo: 'FR-1', descricao: 'Fonte de teste', ativo: true }],
+  agua_pontos_coleta: [{ id: 'pt1', nome: 'Ponto de teste', rio: 'Rio Acre', municipio: 'Rio Branco', codigo_ana: '1', codigos_alias: [], classe_enquadramento: 'classe_2', ativo: true }],
 }
 // Projetos: números inventados (repositório público)
 const RPCS = {
@@ -47,7 +48,7 @@ const TELAS = {
   'validacao-campo': '#lista-registros > *', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#aba-brigadas',
   'biomonitor-validacao': '#stats-bar > *', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#stats-bar > *', 'biomonitor-equipamentos': '#tbody-equip',
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#aba-grupos',
-  'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#tbody-fila', 'agua-conferencia': '#tbody-ag', 'agua-relatorios': '#rl-conteudo',
+  'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#tbody-fila', 'agua-conferencia': '#tbody-ag', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhe-lista', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
   'socio-questionarios': '#aba-catalogo', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
   'usuarios': '#us-kpis', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#tab-cargos', 'configuracoes': '#pane-privacidade',
@@ -55,7 +56,8 @@ const TELAS = {
 }
 // Passos que prometem um alvo que só existe depois de uma ação da pessoa (resultado do SICAR, ponto no mapa, lista aberta).
 const SEM_ALVO = {
-  'lancar-laudo': ['Escolha o laboratório', 'Anexe o PDF', 'Deixe o SIGUC ler', 'Confira os números', 'Data de recebimento', 'Agora é com você'],
+  'lancar-laudo': ['Escolha o laudo', 'O laudo é desta coleta?', 'Confira cada valor', 'Agora é com você'],
+  'laudos-lote': ['Confira a lista'],
   'conferir-quarentena': ['Leia o motivo', 'Compare com o laudo', 'Escreva o que achou', 'Tem certeza?', 'Ainda em dúvida?'],
   'boletim-fazer': ['Data', 'Avisos'], 'socio-pedir': ['Para quê', 'Até quando', 'Agora é com você'],
   'campo-validar': ['Leia os dados', 'Veja o lugar', 'Decida', 'Agora é com você'],

@@ -114,6 +114,7 @@
   window.abrirDetalheColetaPainel = function (ponto, coleta) {
     _coletaDetalheAtual = coleta
     document.getElementById('adet-modal-inner').innerHTML = aguaPainelColetaDetalheHTML(ponto, coleta)
+    if (coleta?.id) document.querySelector('#adet-modal-inner .modal-footer').insertAdjacentHTML('afterbegin', `<a class="btn btn-secondary" href="agua-campanha.html?campanha=${esc(coleta.campanha_mes || '')}&coleta=${esc(coleta.id)}">Abrir a ficha</a>`)
     document.getElementById('adet-modal').classList.add('aberto')
     bIconsAplicar(document.getElementById('adet-modal-inner'))
   }
