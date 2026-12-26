@@ -25,6 +25,7 @@ async function preparar(page, cfg = {}) {
     const resp = (nome, args) => {
       window.__chamadas.push(nome); window.__args[nome] = args
       if (cfg.erros?.[nome]) return { data: null, error: { message: cfg.erros[nome] } }
+      if (cfg.tabelas?.[nome]) return { data: cfg.tabelas[nome] }
       if (nome === 'rpc:pesq_detalhe') return { data: cfg.detalhe || null }
       if (nome === 'rpc:pesq_campo') return { data: cfg.campo || null }
       if (nome === 'rpc:pesq_documento_registrar') return { data: 'doc-novo' }
@@ -247,12 +248,53 @@ test('pedido: o que falta no cadastro pode ser preenchido e volta para o cadastr
 })
 
 // Padrão visual: tokens do sistema, sem emoji, letra de 13 px ou mais, sem rolagem de lado, nos dois temas
-const PAGINAS = ['login-pesquisador', 'cadastro-pesquisador', 'portal-pesquisador', 'perfil-pesquisador', 'pesquisa-publica', 'pesquisa-status', 'pesquisas-publicas', 'validar-aap', 'redefinir-senha-pesquisador']
+// ── Política de Privacidade da Área do Pesquisador (migration 422): o texto testado é o da própria migration ──
+const TEXTO = fs.readFileSync(path.join(__dirname, '../supabase/migrations/422_politica_privacidade_pesquisador.sql'), 'utf8').split('$md$')[1]
+const SEC = { nome: 'Secretaria', email: 'secretaria@x.invalid', telefone: '(68) 0000-0000', endereco: 'Rua Um' }
+const POLITICA = { 'from:vw_lgpd_documentos_vigentes': { tipo: 'politica_pesquisa', titulo: 'Política', versao: '1.0', vigente_desde: '2026-12-26', conteudo_md: TEXTO, hash_sha256: 'a'.repeat(64) }, 'from:config_sistema': { dados: { secretaria: SEC } } }
+test.describe(() => {
+  test.use({ timezoneId: 'America/Rio_Branco' })   // é no fuso do Acre que uma data pura voltaria um dia
+  test('política: abre sem conta, com índice, contato e a data certa', async ({ page }) => {
+    await preparar(page, { logado: false, tabelas: POLITICA }); await page.goto(`${BASE}/pages/privacidade-pesquisador.html`)
+    await expect(page.locator('#pv-versao')).toHaveText('Versão 1.0, em vigor desde 26/12/2026.')   // data pura não volta um dia
+    const partes = TEXTO.match(/^## /gm).length
+    await expect(page.locator('#pv-indice a')).toHaveCount(partes + 1)
+    await page.locator('#pv-indice a', { hasText: 'Seus direitos' }).click(); await expect(page.locator('#pv-texto h2', { hasText: 'Seus direitos' })).toBeInViewport()
+    await expect(page.locator('#contato')).toContainText('ainda não foi designado'); await expect(page.locator('#contato a[href="mailto:secretaria@x.invalid"]')).toBeVisible()
+    // nada do Markdown sobra na tela, e todo link de dentro leva a uma página e a um ponto que existem
+    await expect(page.locator('#pv-texto')).not.toContainText(/\*\*|\]\(|\|---/)
+    for (const h of await page.locator('#pv-texto a, #contato a').evaluateAll(as => as.map(a => a.getAttribute('href')))) {
+      if (/^(https|mailto):/.test(h)) continue
+      const [arq, ponto] = h.split('#'), html = fs.readFileSync(path.join(__dirname, '../pages', path.basename(arq)), 'utf8')
+      if (ponto) expect(html, h).toContain(`id="${ponto}"`)
+    }
+  })
+})
+test('política: com Encarregado designado, o contato é o dele; sem o texto, a página diz o que fazer', async ({ page }) => {
+  await preparar(page, { logado: false, tabelas: { ...POLITICA, 'from:config_sistema': { dados: { secretaria: SEC, encarregado: { nome: 'Pessoa <b>X</b>', email: 'encarregado@x.invalid', portaria: 'Portaria 1' } } } } })
+  await page.goto(`${BASE}/pages/privacidade-pesquisador.html#contato`)
+  await expect(page.locator('#contato')).toContainText('Pessoa <b>X</b>'); await expect(page.locator('#contato')).toBeInViewport()
+  await expect(page.locator('#contato')).toContainText('encarregado@x.invalid'); await expect(page.locator('#contato')).not.toContainText('ainda não foi designado')
+  const outra = await page.context().newPage(); await preparar(outra, { logado: false }); await outra.goto(`${BASE}/pages/privacidade-pesquisador.html`)
+  await expect(outra.locator('#pv-versao')).toContainText('Recarregue a página'); await expect(outra.locator('#contato')).toBeHidden()
+})
+test('política: diz a verdade sobre o que o sistema mostra, e as páginas do pesquisador levam a ela', () => {
+  const ler = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')
+  for (const f of ['js/portal.js', 'pages/cadastro-pesquisador.html', 'pages/perfil-pesquisador.html', 'pages/pesquisa-publica.html', 'pages/pesquisa-campo.html']) expect(ler(f), f).toContain('privacidade-pesquisador.html')
+  // serviço de fora chamado pelas páginas tem de estar no texto
+  const fora = { 'viacep.com.br': 'ViaCEP', 'fonts.googleapis.com': 'Google Fonts', 'cdn.jsdelivr.net': 'jsDelivr' }
+  const codigo = [...PAGINAS.map(p => `pages/${p}.html`), 'pages/pesquisa-campo.html', ...fs.readdirSync(path.join(__dirname, '../js')).filter(f => /^(portal|pesquisa|env-loader)/.test(f)).map(f => 'js/' + f)].map(ler).join('\n')
+  const achados = new Set([...codigo.matchAll(/(?:src|href)="https:\/\/([^/"]+)|fetch\([`'"]https:\/\/([^/`'"$]+)/g)].map(m => m[1] || m[2]).filter(h => !/w3\.org|\.gov\.br$|doi\.org|lattes/.test(h)))
+  for (const h of achados) expect(TEXTO, `serviço ${h} sem explicação na política`).toContain(fora[h] || h)
+  expect([...achados]).toEqual(expect.arrayContaining(['viacep.com.br', 'cdn.jsdelivr.net']))
+})
+
+const PAGINAS = ['login-pesquisador', 'cadastro-pesquisador', 'portal-pesquisador', 'perfil-pesquisador', 'pesquisa-publica', 'pesquisa-status', 'pesquisas-publicas', 'validar-aap', 'redefinir-senha-pesquisador', 'privacidade-pesquisador']
 for (const pagina of PAGINAS) test(`${pagina}: padrão do sistema a 360 px, claro e escuro`, async ({ page }) => {
   const html = fs.readFileSync(path.join(__dirname, '../pages', pagina + '.html'), 'utf8')
   expect(html).not.toMatch(/<style|#[0-9a-f]{6}\b(?<!#F3F5F3)|[\u{1F300}-\u{1FAFF}]/iu)
   await page.setViewportSize({ width: 360, height: 760 }); await page.emulateMedia({ reducedMotion: 'reduce' })   // sem medir cor no meio da transição
-  await preparar(page, { logado: !/login|cadastro/.test(pagina), conta: CONTA, pesquisas: [{ ...LINHA, etapa: 'em_campo', aap_numero: 'AAP-1', aap_validade: '2030-01-01' }], pesquisa: PESQUISA, detalhe: DETALHE })
+  await preparar(page, { logado: !/login|cadastro/.test(pagina), conta: CONTA, pesquisas: [{ ...LINHA, etapa: 'em_campo', aap_numero: 'AAP-1', aap_validade: '2030-01-01' }], pesquisa: PESQUISA, detalhe: DETALHE, tabelas: POLITICA })
   await page.goto(`${BASE}/pages/${pagina}.html${pagina === 'pesquisa-status' ? '?token=tok' : ''}`); await page.waitForTimeout(700)
   for (const tema of ['claro', 'escuro']) {
     const r = await page.evaluate(t => {

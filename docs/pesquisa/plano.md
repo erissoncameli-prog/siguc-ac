@@ -40,6 +40,8 @@ Regra aprovada pelo dono em 26/12/2026 (o Jurídico ainda valida o texto; o DEBI
 
 Etapa 2 (construída em 26/12/2026, publicação desligada até o aval do Jurídico): leitor de PDF, envio em lote com sugestão de qual estudo é
 cada arquivo, bucket fechado, entrega só do que foi confirmado. 37 estudos têm licença Creative Commons declarada pela fonte: começar por eles.
+Complemento (26/12/2026, migration 420): capas, filtros com e sem PDF e 133 PDFs do Drive guardados no SIGUC: 36 de licença aberta, 1 da SEMA e 96
+sem autorização, só para a equipe. Todos esperam o DEBIO; a publicação segue desligada.
 Etapa 3: modelo de e-mail aos autores e registro das autorizações.
 
 ## O que ficou de fora

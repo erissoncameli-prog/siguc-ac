@@ -1,96 +1,218 @@
-// ── SIGUC Qualidade da Água · Laudos e Conferência não trocam nem perdem dado ──
+// ── SIGUC Qualidade da Água · a ficha da coleta não troca nem perde dado ──
 // Executar: npx playwright test tests/agua-mesa-lancamento.test.js
-// Página real com banco falso que guarda o que recebeu. Cada teste nasceu de uma falha da revisão de
-// 26/12/2026: gravar na coleta errada, perder o que foi digitado, "0,35" recusado, "<1" virando 1.
+// Página real com banco falso que guarda o que recebeu (tests/fixtures/agua-mesa.js). Boa parte nasceu de falhas da revisão de
+// 26/12/2026: gravar na coleta errada, perder o que foi digitado, "0,35" recusado, "<1" virando 1, valor lido errado aceito em bloco.
 const { test, expect } = require('@playwright/test');
-const { camp } = require('./fixtures/agua-campanha.js');
-const fs = require('node:fs');
-const sha = t => require('node:crypto').createHash('sha256').update(t).digest('hex');
+const { coleta, abrirMesa, confirmarSenha, navegador, sha } = require('./fixtures/agua-mesa.js');
+test.use(navegador);
 
-const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
-if (fs.existsSync('/opt/pw-browsers/chromium')) test.use({ launchOptions: { executablePath: '/opt/pw-browsers/chromium' } });
-
-const coleta = (id, ponto, extra) => ({
-  id, ponto_id: 'p-' + id, ponto_nome: ponto, codigo_ana: '1', codigo_amostra: 'COL-2026-' + id, ...camp('k', '2026-03-10'),
-  data_coleta: '2026-03-10', status: 'aguardando_lab', ph: 6.5, censurados: {}, laboratorio_id: null, laudo_url: null,
-  agua_pontos_coleta: { nome: ponto, codigo_ana: '1', rio: 'Rio Acre', bacia: 'Purus', municipio: ponto }, agua_campanhas: { ano: 2026, ordem: 'primeira', mes: '2026-03-01', nome: 'mar/2026', rotulo: '19º período, 1ª campanha' }, ...extra,
-});
-const A = coleta('A', 'Xapuri', { laboratorio_id: 'lab-velho', laudo_url: 'http://x/storage/v1/object/public/agua-laudos/A/1.pdf', turbidez: 0.35, coliformes_termotolerantes: 0.5, censurados: { coliformes_termotolerantes: 1 } });
-const B = coleta('B', 'Brasiléia');
-
-async function abrir(page, pagina) {
-  await page.route('**/cdn.jsdelivr.net/**', r => r.abort());
-  await page.addInitScript(([coletas, arquivos]) => {
-    localStorage.setItem('siguc_tema', 'claro');
-    window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'k' });
-    const bd = window.__bd = { gravou: [], subiu: [], alertas: [], segurarUpload: null };
-    const usuario = { id: 'u', nome_completo: 'Técnica de Teste', email: 't@x.invalid', perfil: 'gestor', ativo: true };
-    const dados = { agua_coletas: coletas, vw_agua_coletas_detalhe: coletas, agua_laboratorios: [{ id: 'lab', nome: 'Laboratório Novo', ativo: true }, { id: 'lab-velho', nome: 'Laboratório Antigo', ativo: false }],
-      agua_laudo_arquivos: arquivos };
-    const consulta = tabela => {
-      const q = new Proxy({}, { get: (_, k) => k === 'then' ? r => Promise.resolve({ data: dados[tabela] || [], error: null }).then(r)
-        : k === 'single' || k === 'maybeSingle' ? async () => ({ data: tabela === 'usuarios' ? usuario : tabela === 'agua_laudo_templates' ? { id: 't', campos: {}, campos_identidade: {} } : null, error: null })
-        : () => q });
-      return q;
-    };
-    window.supabase = { createClient: () => ({
-      auth: { getSession: async () => ({ data: { session: { user: { id: 'u' } } } }), getUser: async () => ({ data: { user: { id: 'u' } } }), signOut: async () => ({}), signInWithPassword: async () => ({ error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
-      from: consulta,
-      rpc: async (nome, args) => {
-        if (nome === 'nivel_efetivo') return { data: 'editar', error: null };
-        if (nome === 'agua_avaliar_coleta') return bd.alertas === null ? { data: null, error: { message: 'fora do ar' } } : { data: bd.alertas, error: null };
-        if (nome === 'agua_atualizar_coleta') { bd.gravou.push(args); return { data: null, error: null }; }
-        return { data: null, error: null };
-      },
-      storage: { from: () => ({
-        download: async c => c === 'A/9.pdf' ? { data: null, error: {} } : { data: new Blob([c === 'A/1.pdf' ? 'certo' : 'outro']), error: null },
-        upload: async caminho => { bd.subiu.push(caminho); if (bd.segurarUpload) await bd.segurarUpload; return { error: null }; },
-        getPublicUrl: c => ({ data: { publicUrl: 'http://x/storage/v1/object/public/agua-laudos/' + c } }),
-        createSignedUrl: async c => ({ data: { signedUrl: 'http://x/assinado/' + c }, error: null }), createSignedUrls: async l => ({ data: l.map(path => ({ path, signedUrl: 'http://x/assinado/' + path })), error: null }),
-      }) },
-    }) };
-  }, [[A, B].map(c => ({ ...c, status: pagina === 'agua-laudos' ? 'aguardando_lab' : 'quarentena' })), [
-    { caminho: 'A/1.pdf', nome_original: 'Laudo corrigido.pdf', sha256: sha('certo'), enviado_em: '2026-12-26T15:00:00Z', usuarios: { nome_completo: 'Técnica de Teste' } },
-    { caminho: 'A/0.pdf', nome_original: 'Laudo <b>1</b>.pdf', sha256: sha('original'), enviado_em: '2026-12-20T15:00:00Z', usuarios: null },
-  ]]);
-  await page.goto(`${BASE}/pages/${pagina}.html`);
-  await expect(page.locator(pagina === 'agua-laudos' ? '#tbody-fila tr' : '#tbody-ag tr')).toHaveCount(2);
+const A = coleta('A', 'Xapuri', '2026-03-10', { laboratorio_id: 'lab-velho', laudo_url: 'http://x/storage/v1/object/public/agua-laudos/A/1.pdf', turbidez: 0.35, coliformes_termotolerantes: 0.5, censurados: { coliformes_termotolerantes: 1 } });
+const B = coleta('B', 'Brasiléia', '2026-03-10', { faltas_motivos: { gps: 'sem_sinal', foto: 'chuva', medicao: 'sonda_defeito' } });
+const arquivos = [
+  { coleta_id: 'A', caminho: 'A/1.pdf', nome_original: 'Laudo corrigido.pdf', sha256: sha('certo'), enviado_em: '2026-12-26T15:00:00Z', usuarios: { nome_completo: 'Técnica de Teste' } },
+  { coleta_id: 'A', caminho: 'A/0.pdf', nome_original: 'Laudo <b>1</b>.pdf', sha256: sha('original'), enviado_em: '2026-12-20T15:00:00Z', usuarios: null },
+];
+const TELAS = { 'agua-laudos': ['aguardando_lab', 'abrirLaudo', '#tbody-fila'], 'agua-conferencia': ['quarentena', 'abrirAg', '#tbody-ag'] };
+async function abrir(page, pagina, o = {}) {
+  const [status, , lista] = TELAS[pagina];
+  await abrirMesa(page, pagina, { coletas: [A, B].map(c => ({ ...c, status, ...o.extra })), arquivos, ...o });
+  await expect(page.locator(lista + ' tr')).toHaveCount(2);
 }
-const confirmarSenha = async page => {
-  await page.fill('#reaut-senha', 'x');
-  await page.fill('#reaut-justificativa', 'conferido com o laudo do laboratório');
-  await page.click('#reaut-btn-confirmar');
-};
+const ficha = async (page, pagina, id) => { await page.evaluate(([f, id]) => window[f](id), [TELAS[pagina][1], id]); await expect(page.locator('#fi-form')).toBeVisible(); };
 const gravou = page => page.evaluate(() => window.__bd.gravou);
+const pdf = { name: 'laudo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') };
+// Leitura do papel sem o leitor de verdade (esse tem teste próprio): valores e identidade escolhidos aqui.
+const fingirLeitura = (page, campos, nivel = 'confere') => page.evaluate(([campos, nivel]) => {
+  aguaLaudoFolha = async () => { const img = new Image(); img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="140"/>'; await img.decode(); return { img, paginas: 1 } };
+  aguaLaudoSepararPagina = async a => a;
+  aguaLaudoProcessarPdf = async () => ({ campos: Object.fromEntries(Object.entries(campos).map(([k, valor]) => [k, { valor, confianca: 99, recorteDataURL: 'data:,' }])), dataRecebimento: '2026-03-12',
+    identidade: { nivel, problemas: nivel === 'divergente' ? [{ campo: 'procedencia', tela: 'Xapuri · Rio Acre' }] : [], avisos: nivel === 'nao_confirmado' ? [{ campo: 'data_coleta', tela: '2026-03-10', motivo: 'ilegivel' }] : [], recortes: {} } });
+}, [campos, nivel]);
 
 test('o laudo vai para a coleta em que se clicou em salvar, e a janela não fecha no meio', async ({ page }) => {
-  await abrir(page, 'agua-laudos');
-  await page.evaluate(() => { window.__bd.segurarUpload = new Promise(r => { window.__soltar = r }); abrirLaudo('A') });
-  await page.fill('#lz-f-dbo', '0,35');
-  await page.setInputFiles('#lz-arquivo', { name: 'laudo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
-  await page.click('#btn-salvar-laudo');
+  await abrir(page, 'agua-laudos', { extra: { laudo_url: null } });
+  await fingirLeitura(page, {});
+  await page.evaluate(() => { window.__bd.segurarUpload = new Promise(r => { window.__soltar = r }) });
+  await ficha(page, 'agua-laudos', 'A');
+  await page.setInputFiles('#fi-arquivo', pdf);
+  await page.fill('#fi-f-dbo', '0,35');
+  await page.click('#fi-salvar');
   await confirmarSenha(page);
   await expect.poll(() => page.evaluate(() => window.__bd.subiu.length)).toBe(1);
 
   await page.keyboard.press('Escape');
-  await page.evaluate(() => abrirLaudo('B'));
-  await expect(page.locator('#modal-laudo')).toHaveClass(/aberto/);
-  await expect(page.locator('#lz-contexto')).toContainText('Xapuri');
+  await page.evaluate(() => { abrirLaudo('B') });
+  await expect(page.locator('#ficha')).toHaveClass(/aberto/);
+  await expect(page.locator('#fi-titulo')).toContainText('Xapuri');
 
   await page.evaluate(() => window.__soltar());
-  await expect(page.locator('#modal-laudo')).not.toHaveClass(/aberto/);
+  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
   const [g] = await gravou(page);
-  expect(g.p_id).toBe('A');
-  expect(g.p_campos).toMatchObject({ dbo: 0.35, status: 'completo', laboratorio_id: 'lab-velho', origem_dados: { dbo: 'digitado' } });
-  // o nome do arquivo é a impressão digital dele, e ela vai registrada junto
+  expect(g).toMatchObject({ p_id: 'A', p_versao: A.atualizado_em });
+  expect(g.p_campos).toMatchObject({ dbo: 0.35, status: 'completo', origem_dados: { dbo: 'digitado' } });
+  // só o que mudou; e o nome do arquivo é a impressão digital dele, registrada junto
+  expect(Object.keys(g.p_campos).sort()).toEqual(['censurados', 'dbo', 'laudo_arquivo', 'laudo_url', 'origem_dados', 'quarentena_motivo', 'status']);
   expect(g.p_campos.laudo_url).toMatch(new RegExp(`/agua-laudos/A/${sha('%PDF')}\\.pdf$`));
   expect(g.p_campos.laudo_arquivo).toEqual({ sha256: sha('%PDF'), nome: 'laudo.pdf' });
 });
 
-test('versões do laudo: a atual, a anterior e a conferência do arquivo guardado', async ({ page }) => {
+test('senha uma vez por sessão, e motivo só ao mudar o que já estava gravado', async ({ page }) => {
   await abrir(page, 'agua-conferencia');
-  await page.evaluate(() => abrirAg('A'));
-  const linhas = page.locator('#ag-arquivos .aq-arq');
+  await ficha(page, 'agua-conferencia', 'B');
+  await page.fill('#fi-f-dbo', '2');                                       // valor novo: pede só a senha
+  await page.click('#fi-manter');
+  await expect(page.locator('#reaut-bloco-senha')).toBeVisible();
+  await expect(page.locator('#reaut-bloco-just')).toBeHidden();
+  await confirmarSenha(page);
+  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+
+  await ficha(page, 'agua-conferencia', 'B');
+  await page.fill('#fi-f-cloreto', '3');                                   // outro valor novo: não pede nada
+  await page.click('#fi-manter');
+  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+
+  await page.reload();                                                     // a senha vale para a sessão, não só para a página
+  await expect(page.locator('#tbody-ag tr')).toHaveCount(2);
+  await ficha(page, 'agua-conferencia', 'B');
+  await page.fill('#fi-f-ph', '6,8');                                      // já havia 6,5: diz o que muda e pede o motivo
+  await page.click('#fi-manter');
+  await expect(page.locator('#reaut-mudancas')).toHaveText('pH: de 6,5 para 6,8');
+  await expect(page.locator('#reaut-bloco-senha')).toBeHidden();
+  await page.fill('#reaut-justificativa', 'errei');
+  await page.click('#reaut-btn-confirmar');
+  await expect(page.locator('#reaut-erro')).toContainText('20 letras');
+  await confirmarSenha(page);
+  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+  const g = await gravou(page);
+  expect(g.at(-1)).toMatchObject({ p_campos: { ph: 6.8 }, p_justificativa: 'conferido com o laudo do laboratório' });
+});
+
+test('o banco avisa que a senha venceu: a próxima gravação pergunta de novo', async ({ page }) => {
+  await abrir(page, 'agua-conferencia');
+  await ficha(page, 'agua-conferencia', 'B');
+  await page.evaluate(() => { sessionStorage.setItem('siguc_reaut', JSON.stringify({ uid: 'u', ate: Date.now() + 1e6 })); window.__bd.erros.agua_atualizar_coleta = ['REAUTH_NECESSARIA'] });
+  await page.fill('#fi-f-dbo', '2');
+  await page.click('#fi-manter');
+  await expect(page.getByText('A confirmação da senha venceu')).toBeVisible();
+  await page.click('#fi-manter');
+  await expect(page.locator('#reaut-bloco-senha')).toBeVisible();
+});
+
+test('outra pessoa salvou no meio: mostra o que mudou, não grava por cima e guarda o que foi digitado', async ({ page }) => {
+  await abrir(page, 'agua-conferencia');
+  await ficha(page, 'agua-conferencia', 'B');
+  await page.fill('#fi-f-dbo', '2');
+  await page.fill('#fi-f-ph', '7,2');
+  await page.evaluate(() => {
+    window.__bd.erros.agua_atualizar_coleta = ['VERSAO_ANTIGA'];
+    Object.assign(window.__bd.coletas.find(c => c.id === 'B'), { ph: 7, cloreto: 5, atualizado_em: 'versao-nova' });
+  });
+  await page.click('#fi-manter');
+  await confirmarSenha(page);
+  await expect(page.locator('#fi-nota')).toContainText('Outra pessoa salvou esta coleta');
+  await expect(page.locator('#fi-nota')).toContainText('pH: de 6,5 para 7');
+  await expect(page.locator('#fi-nota')).toContainText('Vocês dois mudaram pH: ficou o seu.');
+  await expect(page.locator('#fi-f-dbo')).toHaveValue('2');
+  await expect(page.locator('#fi-f-ph')).toHaveValue('7,2');
+  await expect(page.locator('#fi-f-cloreto')).toHaveValue('5');
+  expect(await gravou(page)).toHaveLength(0);
+  await page.click('#fi-manter');
+  await confirmarSenha(page);
+  await expect.poll(() => gravou(page).then(g => g.length)).toBe(1);
+  expect((await gravou(page))[0]).toMatchObject({ p_versao: 'versao-nova', p_campos: { dbo: 2, ph: 7.2 } });
+});
+
+test('valor lido do papel só é salvo depois de conferido, um por um', async ({ page }) => {
+  await abrir(page, 'agua-laudos', { extra: { laudo_url: null, turbidez: 0.35 } });
+  await fingirLeitura(page, { dbo: 6, fosforo_total: 0.257, nitratos: null, turbidez: 9 });
+  await ficha(page, 'agua-laudos', 'B');
+  await page.setInputFiles('#fi-arquivo', pdf);
+  await expect(page.locator('#fi-identidade')).toContainText('É desta coleta');
+  await expect(page.locator('#fi-recebimento')).toHaveValue('2026-03-12');
+  await expect(page.locator('#fi-f-dbo')).toHaveValue('6,00');              // com as casas do papel
+  await expect(page.locator('#fi-f-turbidez')).toHaveValue('0,35');         // o que já estava gravado nunca é trocado
+  await expect(page.locator('#fi-l-turbidez')).toContainText('no papel parece 9,00');
+  await expect(page.locator('#fi-l-nitratos')).toContainText('não consegui ler');
+  await expect(page.getByRole('button', { name: /leitura segura|todos/i })).toHaveCount(0);
+
+  await page.click('#fi-salvar');
+  await expect(page.getByText('Faltam conferir 2 valores no papel.')).toBeVisible();
+  expect(await gravou(page)).toHaveLength(0);
+
+  await page.locator('#fi-f-dbo').press('Enter');                           // Enter confere e vai ao próximo
+  await expect(page.locator('#fi-l-dbo')).toHaveText('lido, confirmado');
+  await expect(page.locator('#fi-f-fosforo_total')).toBeFocused();
+  await page.fill('#fi-f-fosforo_total', '0,297');
+  await expect(page.locator('#fi-l-fosforo_total')).toHaveText('corrigido por você');
+  await expect(page.locator('#fi-leitura')).toContainText('Todos os valores lidos foram conferidos');
+  await page.click('#fi-salvar');
+  await confirmarSenha(page);
+  await expect.poll(() => gravou(page).then(g => g.length)).toBe(1);
+  expect((await gravou(page))[0].p_campos).toMatchObject({ dbo: 6, fosforo_total: 0.297, origem_dados: { dbo: 'parser', fosforo_total: 'corrigido_apos_parser' } });
+});
+
+test('laudo de outra coleta não preenche nada; ilegível espera a pessoa olhar o papel', async ({ page }) => {
+  await abrir(page, 'agua-laudos', { extra: { laudo_url: null, turbidez: 0.35 } });
+  await fingirLeitura(page, { dbo: 6 }, 'divergente');
+  await ficha(page, 'agua-laudos', 'B');
+  await page.setInputFiles('#fi-arquivo', pdf);
+  await expect(page.locator('#fi-identidade')).toContainText('parece ser de outra coleta. Nada foi preenchido');
+  await expect(page.locator('#fi-identidade button')).toHaveCount(0);       // contradição não tem saída
+  await expect(page.locator('#fi-f-dbo')).toHaveValue('');
+  await fingirLeitura(page, { dbo: 6 }, 'nao_confirmado');
+  await page.click('#fi-ler');
+  await expect(page.locator('#fi-identidade')).toContainText('Confirme que este laudo é desta coleta');
+  await expect(page.locator('#fi-f-dbo')).toHaveValue('');
+  await page.getByRole('button', { name: 'Olhei o papel: é desta coleta' }).click();
+  await expect(page.locator('#fi-f-dbo')).toHaveValue('6,00');
+});
+
+for (const [botao, enviado] of [['O arquivo inteiro', '%PDF'], ['Só a página 1', 'página']]) test(`PDF de duas páginas numa coleta só: pergunta e guarda "${botao}"`, async ({ page }) => {
+  await abrir(page, 'agua-laudos', { extra: { laudo_url: null } });
+  await fingirLeitura(page, {});
+  await page.evaluate(() => { const um = aguaLaudoFolha; aguaLaudoFolha = async (...a) => ({ ...await um(...a), paginas: 2 }); aguaLaudoSepararPagina = async () => new File(['página'], 'p.pdf', { type: 'application/pdf' }) });
+  await ficha(page, 'agua-laudos', 'B');
+  await page.setInputFiles('#fi-arquivo', pdf);
+  await expect(page.locator('.aq-papel-barra')).toContainText('página 1 de 2');
+  await page.fill('#fi-f-dbo', '2');
+  await page.click('#fi-salvar');
+  await page.getByRole('button', { name: botao }).click();
+  await confirmarSenha(page);
+  await expect.poll(() => gravou(page).then(g => g.length)).toBe(1);
+  expect((await gravou(page))[0].p_campos.laudo_arquivo.sha256).toBe(sha(enviado));
+});
+
+test('rede caiu ao abrir a primeira ficha: diz isso, e a próxima abertura funciona', async ({ page }) => {
+  await abrir(page, 'agua-laudos');
+  await page.evaluate(() => { const l = window.__bd.tabelas.agua_laboratorios; window.__bd.tabelas.agua_laboratorios = null; const f = db.from; db.from = t => t === 'agua_laboratorios' ? new Proxy({}, { get: (_, k) => k === 'then' ? (r, e) => Promise.reject(new Error('Failed to fetch')).then(r, e) : () => db.from(t) }) : f(t); window.__volta = () => { db.from = f; window.__bd.tabelas.agua_laboratorios = l } });
+  await page.evaluate(() => { abrirLaudo('B') });
+  await expect(page.locator('#fi-dados')).toContainText('não carregou');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.__volta());
+  await ficha(page, 'agua-laudos', 'B');
+  await expect(page.locator('#fi-salvar')).toBeVisible();
+});
+
+test('leitura do PDF de uma coleta não aparece na outra', async ({ page }) => {
+  await abrir(page, 'agua-laudos', { extra: { laudo_url: null } });
+  await fingirLeitura(page, {});
+  await page.evaluate(() => { aguaLaudoProcessarPdf = () => new Promise(r => { window.__lido = () => r({ identidade: { nivel: 'confere', problemas: [], avisos: [] }, campos: { dbo: { valor: 9, confianca: 99 } } }) }) });
+  await ficha(page, 'agua-laudos', 'B');
+  await page.setInputFiles('#fi-arquivo', pdf);
+  await expect.poll(() => page.evaluate(() => typeof window.__lido)).toBe('function');
+  await page.click('#ficha .modal-close');
+  await page.getByRole('button', { name: 'Sair sem salvar' }).click();
+  await ficha(page, 'agua-laudos', 'A');
+  await page.evaluate(() => window.__lido());
+  await page.waitForTimeout(200);
+  await expect(page.locator('#fi-f-dbo')).toHaveValue('');
+  await expect(page.locator('#fi-identidade')).toBeEmpty();
+});
+
+test('versões do laudo: a atual, a anterior e a conferência do arquivo guardado', async ({ page }) => {
+  await abrir(page, 'agua-conferencia', { extra: undefined });
+  await ficha(page, 'agua-conferencia', 'A');
+  const linhas = page.locator('#fi-arquivos .aq-arq');
   await expect(linhas).toHaveCount(2);
   await expect(linhas.nth(0)).toContainText(/Laudo corrigido\.pdf\s*Atual\s*Enviado por Técnica de Teste em 26\/12\/2026/);
   await expect(linhas.nth(1)).toContainText(/Laudo <b>1<\/b>\.pdf\s*Anterior\s*Enviado em/);
@@ -100,91 +222,139 @@ test('versões do laudo: a atual, a anterior e a conferência do arquivo guardad
     await expect(linhas.nth(i).locator('.aq-arq-res')).toContainText(txt);
   }
   await page.keyboard.press('Escape');
-  await page.evaluate(() => abrirAg('B'));                             // sem laudo: nada da coleta anterior
+  await ficha(page, 'agua-conferencia', 'B');                               // sem laudo: nada da coleta anterior
   await expect(linhas).toHaveCount(0);
 });
 
-test('leitura do PDF de uma coleta não aparece na outra', async ({ page }) => {
-  await abrir(page, 'agua-laudos');
-  await page.evaluate(() => {
-    aguaLaudoProcessarPdf = () => new Promise(r => { window.__lido = () => r({ identidade: { ok: true, nivel: 'confere', problemas: [], avisos: [], confirmacoes: [] }, recortes: {}, campos: { dbo: { valor: 9, confianca: 99, bruto: '9' } } }) });
-    abrirLaudo('B');
-  });
-  await page.selectOption('#lz-laboratorio', 'lab');
-  await page.setInputFiles('#lz-arquivo', { name: 'laudo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
-  await page.click('#btn-ler-laudo');
-  await expect.poll(() => page.evaluate(() => typeof window.__lido)).toBe('function');
-  await page.click('#modal-laudo .modal-footer .btn-secondary');
-  await page.getByRole('button', { name: 'Sair sem salvar' }).click();
-  await page.evaluate(() => { abrirLaudo('A'); window.__lido() });
-  await page.waitForTimeout(200);
-  expect(await page.evaluate(() => _resultadoParser)).toBeNull();
-  await expect(page.locator('#lz-conferencia-parser')).toBeEmpty();
+test('coleta completa abre para leitura; corrigir, devolver, excluir e desfazer', async ({ page }) => {
+  await abrirMesa(page, 'agua-campanha', { busca: '?coleta=A', coletas: [{ ...A, laudo_url: null, status: 'completo', iqa: 67.4, iqa_faixa: 'Boa', dbo: 2, od_saturacao: 80 }, B] });
+  await expect(page.locator('#fi-laboratorio')).toBeDisabled();
+  await expect(page.locator('.aq-fi-resumo')).toContainText('67,4 BoaIQA com 5 de 9 parâmetros');
+  await expect(page.locator('#fi-f-nitratos')).toBeHidden();                // na leitura, campo vazio não aparece
+
+  await page.click('#fi-corrigir');
+  await expect(page.locator('#fi-laboratorio')).toBeEnabled();
+  await page.fill('#fi-f-dbo', '2,5');
+  await page.click('#fi-salvar');
+  await confirmarSenha(page);
+  await expect(page.locator('#fi-laboratorio')).toBeDisabled();                    // volta a ficar só leitura
+  expect((await gravou(page))[0].p_campos).toEqual({ dbo: 2.5, censurados: { coliformes_termotolerantes: 1 }, origem_dados: { dbo: 'digitado' } });
+
+  await page.click('#fi-devolver');
+  await confirmarSenha(page, 'o laudo novo traz outro valor de DBO');
+  await expect(page.locator('#fi-situacao')).toHaveText('Em conferência');
+  await expect(page.locator('#fi-dados')).toContainText('Devolvida à conferência: o laudo novo traz outro valor de DBO');
+
+  await page.click('#fi-excluir');
+  await page.getByRole('button', { name: 'Excluir', exact: true }).click();
+  await confirmarSenha(page, 'coleta repetida, a certa é a outra');
+  await expect(page.locator('#fi-situacao')).toHaveText('Excluída');
+  await page.click('#fi-desfazer');
+  await expect(page.locator('#fi-form')).toBeVisible();
+  expect((await page.evaluate(() => window.__bd.rpc.map(r => r[0]))).slice(-2)).toEqual(['agua_excluir_coleta', 'agua_restaurar_coleta']);
 });
 
-for (const [pagina, abrirFn, pfx, janela] of [['agua-laudos', 'abrirLaudo', 'lz', '#modal-laudo'], ['agua-conferencia', 'abrirAg', 'ag', '#modal-ag']]) {
+test('histórico em português, e quem só vê não edita', async ({ page }) => {
+  await abrirMesa(page, 'agua-campanha', { busca: '?coleta=B', nivel: 'visualizar', coletas: [A, { ...B, status: 'quarentena' }], historico: [
+    { quando: '2026-12-22T14:32:00Z', quem: 'Pessoa <b>X</b>', operacao: 'UPDATE', justificativa: 'Vírgula no lugar errado', mudancas: [{ campo: 'fosforo_total', de: '0.25', para: '0.025' }, { campo: 'dbo', de: null, para: '0.5', para_limite: 1 }, { campo: 'status', de: 'quarentena', para: 'completo' }] },
+    { quando: '2026-12-10T12:00:00Z', quem: null, operacao: 'INSERT', mudancas: null }] });
+  await expect(page.locator('#fi-laboratorio')).toBeDisabled();
+  await expect(page.locator('#ficha .modal-footer .btn')).toHaveText(['Fechar']);
+  await expect(page.locator('#fi-excluir')).toHaveCount(0);
+  await page.click('.aq-fi-hist summary');
+  const itens = page.locator('.aq-hist > li');
+  await expect(itens.nth(0)).toContainText('Pessoa <b>X</b>');
+  for (const t of ['Vírgula no lugar errado', 'Fósforo total: de 0,25 para 0,025', 'DBO: < 1', 'Situação: de Em conferência para Completa']) await expect(itens.nth(0)).toContainText(t);
+  await expect(itens.nth(1)).toContainText(/Rotina do sistema.*Registro criado/s);
+});
+
+test('sem resultado de laboratório: o laudo vai para a Conferência e não dá para marcar completa', async ({ page }) => {
+  await abrir(page, 'agua-laudos', { extra: { laudo_url: null, coliformes_termotolerantes: null, censurados: {} } });
+  await ficha(page, 'agua-laudos', 'B');
+  await page.click('#fi-salvar');
+  await confirmarSenha(page);
+  await expect(page.getByText('A coleta foi para a Conferência')).toBeVisible();
+  expect((await gravou(page))[0].p_campos).toMatchObject({ status: 'quarentena', laboratorio_id: 'lab' });
+});
+
+for (const [pagina, [, , lista]] of Object.entries(TELAS)) {
   test(`${pagina}: só pergunta antes de fechar quando há algo digitado, e Esc não perde nada`, async ({ page }) => {
     await abrir(page, pagina);
-    await page.evaluate(f => window[f]('A'), abrirFn);
+    await ficha(page, pagina, 'A');
     await page.waitForTimeout(150);
     await page.keyboard.press('Escape');
-    await expect(page.locator(janela)).not.toHaveClass(/aberto/);
-
-    await page.evaluate(f => window[f]('A'), abrirFn);
-    await page.fill(`#${pfx}-f-dbo`, '3');
+    await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+    await ficha(page, pagina, 'A');
+    await page.fill('#fi-f-dbo', '3');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Continuar aqui' }).click();
-    await expect(page.locator(janela)).toHaveClass(/aberto/);
-    await expect(page.locator(`#${pfx}-f-dbo`)).toHaveValue('3');
+    await expect(page.locator('#ficha')).toHaveClass(/aberto/);
+    await expect(page.locator('#fi-f-dbo')).toHaveValue('3');
   });
 
-  test(`${pagina}: vírgula, "<1", laboratório inativo e link do laudo de cada coleta`, async ({ page }) => {
+  test(`${pagina}: vírgula, "<1", laboratório inativo e número ilegível`, async ({ page }) => {
     await abrir(page, pagina);
-    await page.evaluate(f => window[f]('A'), abrirFn);
-    await expect(page.locator(`#${pfx}-f-turbidez`)).toHaveValue('0,35');
-    await expect(page.locator(`#${pfx}-f-coliformes_termotolerantes`)).toHaveValue('<1');
-    await expect(page.locator(`#${pfx}-laboratorio`)).toHaveValue('lab-velho');
-    await expect(page.locator(`#${pfx}-arquivo-atual`)).toHaveAttribute('href', /A\/1\.pdf/);
-    await page.keyboard.press('Escape');
-
-    await page.evaluate(f => window[f]('B'), abrirFn);
-    await expect(page.locator(`#${pfx}-arquivo-atual`)).toBeHidden();
-    expect(await page.locator(`#${pfx}-arquivo-atual`).getAttribute('href')).toBeNull();
-    await expect(page.locator(`#${pfx}-laboratorio option`)).toHaveText(['Selecione...', 'Laboratório Novo']);
-
-    await page.selectOption(`#${pfx}-laboratorio`, 'lab');
-    await page.fill(`#${pfx}-f-dbo`, '1,2,3');
-    const salvar = pagina === 'agua-laudos' ? '#btn-salvar-laudo' : '#btn-promover';
-    await page.click(salvar);
-    await expect(page.locator(`#${pfx}-f-dbo`)).toBeFocused();
-    await page.fill(`#${pfx}-f-dbo`, '<0,5');
-    await page.fill(`#${pfx}-f-escherichia_coli`, '1200');
-    await page.click(salvar);
+    await ficha(page, pagina, 'A');
+    await expect(page.locator('#fi-f-turbidez')).toHaveValue('0,35');
+    await expect(page.locator('#fi-f-coliformes_termotolerantes')).toHaveValue('<1');
+    await expect(page.locator('#fi-laboratorio')).toHaveValue('lab-velho');
+    await expect(page.locator('#fi-laboratorio option:checked')).toHaveText('Laboratório Antigo (inativo)');
+    await page.fill('#fi-f-dbo', '1,2,3');
+    await page.click('#fi-salvar');
+    await expect(page.locator('#fi-f-dbo')).toBeFocused();
+    await page.fill('#fi-f-dbo', '< 2,5');
+    await expect(page.locator('#fi-h-dbo')).toContainText('entra na conta como 1,25');
+    await page.click('#fi-salvar');
     await confirmarSenha(page);
-    await expect.poll(async () => (await gravou(page)).length).toBe(1);
-    const [g] = await gravou(page);
-    expect(g.p_id).toBe('B');
-    expect(g.p_campos).toMatchObject({ dbo: 0.25, censurados: { dbo: 0.5 }, escherichia_coli: 1200, ph: 6.5, status: 'completo' });
+    await expect.poll(() => gravou(page).then(g => g.length)).toBe(1);
+    const c = (await gravou(page))[0].p_campos;
+    expect(c).toMatchObject({ dbo: 1.25, censurados: { dbo: 2.5, coliformes_termotolerantes: 1 }, status: 'completo' });
+    expect(c.laboratorio_id).toBeUndefined();                               // não mudou, não vai
   });
 
   test(`${pagina}: alertas fora do ar viram aviso e pergunta, nunca silêncio`, async ({ page }) => {
     await abrir(page, pagina);
-    await page.evaluate(f => { window.__bd.alertas = null; window[f]('A') }, abrirFn);
-    await expect(page.locator(`#${pfx}-alertas`)).toContainText('não respondeu');
-    await page.fill(`#${pfx}-f-dbo`, '3');
-    await page.click(pagina === 'agua-laudos' ? '#btn-salvar-laudo' : '#btn-promover');
+    await page.evaluate(() => { window.__bd.alertas = null });
+    await ficha(page, pagina, 'A');
+    await expect(page.locator('#fi-alertas')).toContainText('não respondeu');
+    await page.fill('#fi-f-dbo', '3');
+    await page.click('#fi-salvar');
     await expect(page.getByText('Valores não conferidos')).toBeVisible();
-    await page.keyboard.press('Escape');
-    expect(await gravou(page)).toEqual([]);
-    await expect(page.locator(janela)).toHaveClass(/aberto/);
+    await page.getByRole('button', { name: 'Cancelar' }).last().click();
+    expect(await gravou(page)).toHaveLength(0);
   });
 
-  test(`${pagina}: no celular o botão de abrir a coleta está à vista`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test(`${pagina}: valor impossível não vira completa`, async ({ page }) => {
     await abrir(page, pagina);
-    const caixa = await page.locator('td.aq-acao button').first().boundingBox();
-    expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
-    await page.locator('td.aq-acao button').first().click();
-    await expect(page.locator(janela)).toHaveClass(/aberto/);
+    await page.evaluate(() => { window.__bd.alertas = [{ parametro: 'ph', nivel: 'bloqueio', tipo: 'fisico', mensagem: 'pH fora da escala' }] });
+    await ficha(page, pagina, 'A');
+    await page.fill('#fi-f-dbo', '3');
+    await page.click('#fi-salvar');
+    await expect(page.getByText(/Valor impossível: pH/)).toBeVisible();
+    expect(await gravou(page)).toHaveLength(0);
+  });
+
+  test(`${pagina}: no celular a lista, a ficha e os botões cabem`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 760 });
+    await abrir(page, pagina);
+    const caixa = await page.locator(`${lista} .btn`).first().boundingBox();
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(360);
+    await ficha(page, pagina, 'A');
+    for (const sel of ['#fi-titulo', '#fi-situacao', '#ficha .modal-close', '#fi-salvar', '#fi-f-dbo']) {
+      const b = await page.locator(sel).boundingBox();
+      expect(b.x, sel).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, sel).toBeLessThanOrEqual(361);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(361);
   });
 }
+
+test('o motivo que a pessoa informou em campo aparece na fila e na ficha', async ({ page }) => {
+  await abrir(page, 'agua-laudos');
+  await expect(page.locator('#tbody-fila tr').nth(1)).toContainText(/sem/i);
+  await ficha(page, 'agua-laudos', 'B');
+  await expect(page.locator('#fi-faltas')).toContainText('Informado em campo.');
+  await page.keyboard.press('Escape');
+  await ficha(page, 'agua-laudos', 'A');
+  await expect(page.locator('#fi-faltas')).toBeHidden();
+});

@@ -721,6 +721,7 @@ function aguaPainelColetaDetalheHTML(ponto, c) {
       ${c.coletor_nome !== undefined ? `<div class="adet-linha"><span>Coletor</span><strong>${esc(c.coletor_nome || '—')}</strong></div>` : ''}
       ${c.laboratorio_nome !== undefined ? `<div class="adet-linha"><span>Laboratório</span><strong>${esc(c.laboratorio_nome || '—')}</strong></div>` : ''}
       <div class="adet-linha"><span>Status</span><strong>${esc(statusLabel)}</strong></div>
+      ${typeof aFaltasTexto === 'function' && aFaltasTexto(c.faltas_motivos) ? `<div class="adet-linha"><span>Informado em campo</span><strong>${esc(aFaltasTexto(c.faltas_motivos))}</strong></div>` : ''}
       ${c.status === 'quarentena' ? `<p class="adet-hint">Dado preliminar, pendente de conferência humana.${c.quarentena_motivo ? ' ' + esc(c.quarentena_motivo) : ''}</p>` : ''}
 
       <div class="adet-cards">

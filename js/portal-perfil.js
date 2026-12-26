@@ -56,5 +56,5 @@ document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-lgpd]'); if (!b) return
   const d = await lgpdDocumentoVigente(b.dataset.lgpd)
   if (!d) return ptAviso('Não foi possível abrir o documento agora.', true)
-  ptJanela(`<h2>${esc(d.titulo)}</h2><p class="pt-dica">Versão ${esc(d.versao)}, em vigor desde ${new Date(d.vigente_desde).toLocaleDateString('pt-BR')}</p>`, lgpdMarkdown(d.conteudo_md), '<button type="button" class="btn btn-secondary" data-fechar>Fechar</button>', true)
+  ptJanela(`<h2>${esc(d.titulo)}</h2><p class="pt-dica">Versão ${esc(d.versao)}, em vigor desde ${new Date(d.vigente_desde + 'T12:00:00').toLocaleDateString('pt-BR')}</p>`, lgpdMarkdown(d.conteudo_md), '<button type="button" class="btn btn-secondary" data-fechar>Fechar</button>', true)
 })

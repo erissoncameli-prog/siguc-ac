@@ -9,7 +9,15 @@ const responder = (corpo: unknown, status = 200) => new Response(JSON.stringify(
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   try {
-    const corpo = await req.json() as { id?: string; estudo?: string }
+    const corpo = await req.json() as { id?: string; estudo?: string; capas?: string[] }
+    if (Array.isArray(corpo.capas)) { // capas (primeira página) só de quem já está no site: o banco filtra
+      const ids = corpo.capas.filter((x) => /^[0-9a-f-]{36}$/i.test(String(x))).slice(0, 60)
+      const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+      const { data } = await db.rpc('pesquisa_estudo_publico_capas', { p_ids: ids })
+      const l = (data ?? []) as { estudo: string; capa: string }[]
+      const { data: u } = l.length ? await db.storage.from('pesquisa-acervo').createSignedUrls(l.map((x) => x.capa), 3600) : { data: [] }
+      return responder({ capas: Object.fromEntries(l.map((x, i) => [x.estudo, u?.[i]?.signedUrl]).filter((x) => x[1])) })
+    }
     const id = corpo.estudo ?? corpo.id
     if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return responder({ error: 'pedido inválido' }, 400)
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)

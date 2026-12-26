@@ -164,18 +164,23 @@ test('consulta pública: ler o PDF na página, aumentar a letra e baixar', async
   const o = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${[...Array(N)].map((_, i) => i + 3 + ' 0 R').join(' ')}] /Count ${N} >>`, ...[...Array(N)].map(pg), `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`]
   let t = '%PDF-1.4\n'; const pos = o.map((x, i) => { const p = t.length; t += `${i + 1} 0 obj\n${x}\nendobj\n`; return p }), xr = t.length
   t += `xref\n0 ${o.length + 1}\n0000000000 65535 f \n${pos.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer << /Size ${o.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`
-  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: { ucs: [{ id: 'a', nome: 'Antimary' }], pesquisas: [], estudos: [{ id: 'e1', titulo: 'Estudo <b>x</b>', autores: 'A', ano: 2020, ucs: ['a'], link: 'https://x.org/1', acesso: 'resumo', pdf: { motivo: 'licenca', licenca: 'cc-by', tamanho: 2097152 } }] } })
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: { ucs: [{ id: 'a', nome: 'Antimary' }], pesquisas: [], estudos: [{ id: 'e1', titulo: 'Estudo <b>x</b>', autores: 'A', ano: 2020, ucs: ['a'], link: 'https://x.org/1', acesso: 'resumo', pdf: { motivo: 'licenca', licenca: 'cc-by', tamanho: 2097152, capa: true } }, { id: 'e2', titulo: 'Sem PDF', autores: 'B', ano: 2019, ucs: ['a'], pdf: null }] } })
   await page.route('**/falso.pdf', r => r.fulfill({ contentType: 'application/pdf', body: Buffer.from(t, 'latin1') }))
-  await page.evaluate(() => { window.__inv = []; const f = { invoke: async (n, a) => { window.__inv.push([n, a.body]); return { data: { url: '/falso.pdf', baixar: '/falso.pdf?download' } } } }; db = new Proxy(db, { get: (o, k) => k === 'functions' ? f : o[k] }) })
+  await page.evaluate(() => { window.__inv = []; const f = { invoke: async (n, a) => { window.__inv.push([n, a.body]); if (a.body.capas) return { data: { capas: { e1: 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=' } } }; return { data: { url: '/falso.pdf', baixar: '/falso.pdf?download' } } } }; db = new Proxy(db, { get: (o, k) => k === 'functions' ? f : o[k] }) })
+  await page.locator('#pp-q').fill('x'); await page.locator('#pp-q').fill('')
+  await expect(page.locator('.pp-capa')).toHaveCount(1); await expect(page.locator('.pp-capa img')).toHaveAttribute('src', /^data:/); await foto(page, 'publico-capa'); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  expect(await page.evaluate(() => window.__inv.splice(0).filter(x => x[1].capas).at(-1))).toEqual(['pesquisa-relatorio-publico', { capas: ['e1'] }])
+  await page.locator('.pp-capa').click(); await expect(page.locator('dialog.lp')).toBeVisible(); await page.keyboard.press('Escape'); await page.evaluate(() => { window.__inv.length = 0 })
+  await page.locator('#pp-q').fill('Estudo <b>x')
   await expect(page.locator('#pp-lista li')).toContainText('Licença CC BY'); await expect(page.locator('#pp-lista li')).not.toContainText('Não encontramos'); await expect(page.locator('[data-baixar]')).toContainText('2,0 MB')
-  await page.locator('#pp-tipo').selectOption('aberto'); await page.getByRole('button', { name: 'Ler aqui' }).click()
+  await page.locator('#pp-tipo').selectOption('aberto'); await page.getByRole('button', { name: 'Ler aqui', exact: true }).click()
   const lp = page.locator('dialog.lp'); await expect(lp.locator('.lp-pag')).toHaveText('1 de 6'); await expect(lp.locator('.lp-tit')).toHaveText('Estudo <b>x</b>'); await expect(lp.locator('canvas').first()).toBeVisible()
   expect(await page.evaluate(() => window.__inv)).toEqual([['pesquisa-relatorio-publico', { estudo: 'e1' }]])
   await expect.poll(() => lp.locator('canvas').first().evaluate(c => [...c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data])).toEqual([0, 0, 0, 255])
   expect(await lp.locator('canvas').count()).toBeLessThan(6); expect(await lp.locator('[data-fechar]').evaluate(b => getComputedStyle(b).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)'); await foto(page, 'leitor')
   await lp.locator('.lp-corpo').evaluate(c => c.scrollTo(0, c.scrollHeight)); await expect(lp.locator('.lp-pag')).toHaveText(/[56] de 6/); await expect(lp.locator('.lp-folha').last().locator('canvas')).toBeVisible(); await expect(lp.locator('.lp-folha').first().locator('canvas')).toHaveCount(0)
   const w = await lp.locator('.lp-folha').first().evaluate(f => f.offsetWidth); await lp.locator('[data-z="1"]').click(); expect(await lp.locator('.lp-folha').first().evaluate(f => f.offsetWidth)).toBeGreaterThan(w)
-  await page.keyboard.press('Escape'); await expect(lp).toHaveCount(0); await expect(page.locator('[data-ler]')).toBeFocused(); expect(erros).toEqual([])
+  await page.keyboard.press('Escape'); await expect(lp).toHaveCount(0); await expect(page.locator('.pp-acoes [data-ler]')).toBeFocused(); expect(erros).toEqual([])
 })
 test('QR da credencial: situação em destaque e validade no dia certo', async ({ page }) => {
   await publico(page, 'validar-aap.html?c=tok', { buscar_credencial_por_token: { nome: 'Pessoa Um', situacao: 'suspensa', titulo: 'Peixes', uc: 'Parque', aap_numero: 'AAP', validade: '2027-08-31', numero: 'AAP-01', coleta: false } })

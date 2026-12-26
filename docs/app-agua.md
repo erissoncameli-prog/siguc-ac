@@ -67,10 +67,10 @@ nem adaptação. Fora do APK (web/iOS), a foto vem por
 marca d'água via canvas.
 
 **GPS é PONTUAL** (`bGpsUmaLeitura()`, `getCurrentPosition`), não
-contínuo como Brigadas/Biomonitor — a única leitura serve para
-comparar com a coordenada cadastrada do ponto (auditoria da coleta),
-não para um indicador ao vivo na tela. Ver `docs/qualidade-agua/plano.md`,
-seção "Fase 3 — ENTREGUE", para o raciocínio completo.
+contínuo como Brigadas/Biomonitor. Com a coleta do dia aberta, uma
+posição vai junto dela, para comparar com a coordenada cadastrada do
+ponto. Na tela Campanha, depois que a pessoa toca em "Ver o ponto mais
+perto de mim", a posição só ordena a lista: não é gravada nem enviada.
 
 ## Como gerar o APK
 

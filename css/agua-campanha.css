@@ -1,0 +1,66 @@
+/* ── Qualidade da Água · Campanha (pages/agua-campanha.html) ── prefixo cpn-, só tokens. A situação está sempre escrita ao lado do
+   símbolo; a cor nunca vem sozinha. */
+.cpn-topo { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+.cpn-nome { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: var(--cinza-900); margin: 0; }
+.cpn-sub { font-size: 13.5px; color: var(--cinza-500); margin: 4px 0 0; }
+.cpn-andar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cpn-andar select { width: auto; min-width: 250px; }
+.cpn-faixa { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; margin-bottom: 18px; }
+.cpn-contagem { display: flex; flex-wrap: wrap; gap: 8px; }
+.cpn-busca { display: flex; gap: 6px; }
+.cpn-busca .form-control { width: 190px; }
+.cpn-conta { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px 6px 12px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--branco);
+  font-size: 13.5px; color: var(--cinza-700); text-decoration: none; }
+.cpn-conta strong { font-size: 18px; color: var(--cinza-900); font-variant-numeric: tabular-nums; }
+a.cpn-conta:hover { border-color: var(--borda-forte); }
+
+.cpn-bola { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--cinza-400); background: var(--branco); display: grid; place-items: center; color: var(--branco); box-sizing: border-box; }
+.cpn-bola svg { width: 13px; height: 13px; stroke-width: 3; }
+.cpn-bola.laboratorio { border-color: var(--info); background: linear-gradient(90deg, var(--info) 50%, var(--branco) 50%); }
+.cpn-bola.conferencia { border-color: var(--aviso); background: var(--aviso); }
+.cpn-bola.completo { border-color: var(--sucesso); background: var(--sucesso); }
+.cpn-bola.fora { border-style: dotted; }
+.cpn-bola.atraso { border-color: var(--erro); }
+
+.cpn-rios { padding: 6px 20px 18px; }
+.cpn-rio { padding: 14px 0 6px; }
+.cpn-rio + .cpn-rio { border-top: 1px solid var(--borda); }
+.cpn-rio h2 { font-size: 13.5px; font-weight: 650; color: var(--cinza-700); margin: 0 0 12px; }
+.cpn-linha { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.cpn-ponto { position: relative; min-width: 0; }
+.cpn-ponto::before { content: ''; position: absolute; top: 16px; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--info); opacity: .35; }
+.cpn-ponto:first-child::before { left: 16px; } .cpn-ponto:last-child::before { right: calc(100% - 16px); }
+.cpn-linha.cpn-soltos .cpn-ponto::before { display: none; }
+.cpn-soltos { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 0; }
+.cpn-alvo { position: relative; display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 10px 8px 4px; font: inherit; color: inherit; border-radius: var(--raio); }
+button.cpn-alvo { cursor: pointer; }
+button.cpn-alvo:hover { background: var(--cinza-50); }
+.cpn-alvo strong { display: block; margin-top: 8px; font-size: 13.5px; font-weight: 600; color: var(--cinza-900); overflow-wrap: anywhere; }
+.cpn-alvo span:not(.cpn-bola) { display: block; font-size: 12.5px; color: var(--cinza-500); }
+.cpn-alvo span.cpn-atraso:not(.cpn-bola) { color: var(--erro); font-weight: 600; }
+
+.cpn-tabela td, .cpn-tabela th { white-space: nowrap; }
+.cpn-tabela .cpn-rio-lin td { font-size: 12px; font-weight: 650; color: var(--cinza-500); background: var(--cinza-50); }
+.cpn-cel { border: 0; background: none; padding: 3px 4px; min-height: 26px; font: inherit; color: inherit; cursor: pointer; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.cpn-cel:hover { background: var(--cinza-100); }
+.cpn-cel small { color: var(--cinza-500); margin-left: 4px; font-size: 12px; }
+.cpn-tabela .aq-sem-dado { color: var(--cinza-500); }
+.cpn-mudou { font-variant-numeric: tabular-nums; }
+.cpn-mudou.sobe { color: var(--ok-txt); } .cpn-mudou.cai { color: var(--erro-txt); }
+.cpn-nota { font-size: 12.5px; color: var(--cinza-500); margin: 0; padding: 0 20px 14px; }
+.cpn-pontos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 14px; }
+.cpn-pontos h3 { grid-column: 1 / -1; font-size: 12.5px; color: var(--cinza-500); margin: 8px 0 2px; font-weight: 650; }
+.cpn-pontos .aq-check { min-height: 28px; }
+
+@media (max-width: 760px) {   /* o rio desce a tela */
+  .cpn-linha { grid-auto-flow: row; grid-auto-columns: auto; }
+  .cpn-soltos { grid-template-columns: minmax(0, 1fr); }
+  .cpn-ponto::before, .cpn-ponto:first-child::before, .cpn-ponto:last-child::before { top: 0; bottom: 0; left: 15px; right: auto; width: 3px; height: auto; }
+  .cpn-ponto:first-child::before { top: 20px; } .cpn-ponto:last-child::before { bottom: calc(100% - 20px); }
+  .cpn-alvo { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; min-height: 48px; }
+  .cpn-alvo strong { margin-top: 0; } .cpn-alvo .cpn-bola { grid-row: 1 / span 3; }
+  .cpn-alvo span:not(.cpn-bola) { grid-column: 2; }
+  .cpn-busca { width: 100%; } .cpn-busca .form-control { flex: 1; width: auto; }
+  .cpn-andar { width: 100%; }
+  .cpn-andar select { order: -1; flex: 1 1 100%; min-width: 0; }
+}

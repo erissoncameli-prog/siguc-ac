@@ -10,6 +10,9 @@ e exige senha; exclusão exige justificativa.
 
 ---
 
+> **Atualizado em 26/12/2026 (migration 426):** a senha passou a valer por uma sessão de 8 horas, e o motivo só é pedido ao mudar um valor já gravado, ao tirar uma
+> coleta de completa e ao excluir. Decisão do dono. Onde este plano diz 5 minutos, vale a regra nova.
+
 ## Decisões tomadas (2026-08-15) — não reabrir
 
 1. **Senha por JANELA na conferência** (uma reautenticação libera N minutos

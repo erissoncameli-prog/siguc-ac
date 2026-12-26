@@ -1,22 +1,64 @@
 // ── SIGUC Qualidade da Água — formulário de valores da mesa ───
-// Comum a Laudos (prefixo lz) e Conferência (prefixo ag): campos, leitura do que foi digitado,
-// alertas e a pergunta antes de fechar. O número em si é de js/agua-campo.js (aLerNumero).
+// Peças da ficha da coleta (js/agua-ficha.js): campos, leitura do que foi digitado, o que mudou, alertas, arquivos e
+// gravação. O número em si é de js/agua-campo.js (aLerNumero).
 
 const AGUA_CAMPOS_CAMPO = [
   ['temp_ar', 'Temp. ar (°C)'], ['temp_amostra', 'Temp. amostra (°C)'],
   ['ph', 'pH'], ['od', 'OD (mg/L)'],
   ['turbidez', 'Turbidez (UNT)'], ['condutividade_eletrica', 'Condutividade (µS/cm)'],
 ]
-const AGUA_CAMPOS_LAB = [
-  ['dbo', 'DBO (mg/L)'], ['nitrogenio_total', 'Nitrogênio total'], ['nitrogenio_amoniacal', 'Nitrogênio amoniacal'],
-  ['nitratos', 'Nitratos'], ['fosforo_total', 'Fósforo total'], ['ortofosfato_dissolvido', 'Ortofosfato dissolvido'],
-  ['solidos_dissolvidos_totais', 'Sólidos dissolvidos totais'], ['solidos_suspensao_totais', 'Sólidos em suspensão totais'],
-  ['coliformes_termotolerantes', 'Coliformes termotolerantes'], ['coliformes_totais', 'Coliformes totais'],
-  ['escherichia_coli', 'Escherichia coli'], ['alcalinidade_total', 'Alcalinidade total'],
-  ['carbono_organico_total', 'Carbono orgânico total'], ['cloreto', 'Cloreto'],
+const AGUA_CAMPOS_LAB = [   // na ordem do laudo, para o olho descer junto com o papel
+  ['dbo', 'DBO (mg/L)'], ['nitrogenio_amoniacal', 'Nitrogênio amoniacal'], ['nitrogenio_total', 'Nitrogênio total'],
+  ['fosforo_total', 'Fósforo total'], ['solidos_dissolvidos_totais', 'Sólidos dissolvidos totais'], ['solidos_suspensao_totais', 'Sólidos em suspensão totais'],
+  ['nitratos', 'Nitratos'], ['ortofosfato_dissolvido', 'Ortofosfato dissolvido'], ['cloreto', 'Cloreto'],
+  ['alcalinidade_total', 'Alcalinidade total'], ['carbono_organico_total', 'Carbono orgânico total'], ['coliformes_totais', 'Coliformes totais'],
+  ['escherichia_coli', 'Escherichia coli'], ['coliformes_termotolerantes', 'Coliformes termotolerantes'],
   ['condutividade_especifica', 'Condutividade específica'], ['descarga_liquida', 'Descarga líquida'],
 ]
 const AGUA_CAMPOS_TODOS = [...AGUA_CAMPOS_CAMPO, ...AGUA_CAMPOS_LAB]
+const AGUA_SITUACAO = { aguardando_lab: 'Aguardando laudo', quarentena: 'Em conferência', completo: 'Completa' }
+
+// Tudo o que uma coleta guarda e a mesa mostra ou muda, com o nome em português.
+const AGUA_CAMPO_ROTULO = {
+  ...Object.fromEntries(AGUA_CAMPOS_TODOS.map(([k, r]) => [k, r.replace(/ \(.*/, '')])),
+  data_coleta: 'Data da coleta', hora_coleta: 'Hora', laboratorio_id: 'Laboratório', data_recebimento_laboratorio: 'Recebimento no laboratório',
+  laudo_url: 'Arquivo do laudo', status: 'Situação', quarentena_motivo: 'Motivo da conferência', observacoes: 'Observações', ponto_id: 'Ponto',
+  campanha_id: 'Campanha', codigo_amostra: 'Código da amostra', equipamento_id: 'Sonda', foto_url: 'Foto de campo', excluido_em: 'Exclusão',
+}
+// Mudar um destes, já preenchido, pede o motivo. A regra que vale é a do banco (_agua_muda_gravado, migration 426).
+const AGUA_CAMPOS_COM_MOTIVO = [...AGUA_CAMPOS_TODOS.map(([k]) => k), 'data_coleta', 'hora_coleta', 'laboratorio_id', 'laudo_url', 'data_recebimento_laboratorio']
+
+// Valor de um campo em texto: "6,8", "< 1", "26/12/2026", "Completa".
+function aguaCampoTexto(campo, valor, limite, nomes = {}) {
+  if (limite != null) return '< ' + aNumeroNoCampo(limite)
+  if (valor == null || valor === '') return 'vazio'
+  if (nomes[valor]) return nomes[valor]
+  if (/_url$/.test(campo)) return 'arquivo anexado'
+  if (campo === 'excluido_em') return 'excluída'
+  if (campo === 'status') return AGUA_SITUACAO[valor] || valor
+  if (/^data_/.test(campo)) return String(valor).split('-').reverse().join('/')
+  if (campo === 'hora_coleta') return String(valor).slice(0, 5)
+  return AGUA_CAMPOS_TODOS.some(([k]) => k === campo) ? aNumeroNoCampo(Number(valor)) : String(valor)
+}
+
+// O que muda de uma versão da coleta para outra: [{ campo, tinha, texto: 'pH: de 6,8 para 7' }]. Olha só os campos de `depois`.
+function aguaMudancas(antes, depois, nomes) {
+  const igual = (campo, a, b) => (a ?? null) === (b ?? null) || (a != null && b != null
+    && (campo === 'hora_coleta' ? String(a).slice(0, 5) === String(b).slice(0, 5) : a !== '' && b !== '' && Number(a) === Number(b)))
+  return Object.keys(AGUA_CAMPO_ROTULO).filter(k => k in depois).flatMap(k => {
+    const la = antes.censurados?.[k], ld = depois.censurados?.[k]
+    if (igual(k, antes[k], depois[k]) && igual(k, la, ld)) return []
+    const tinha = antes[k] != null && antes[k] !== ''
+    return [{ campo: k, tinha, texto: `${AGUA_CAMPO_ROTULO[k]}: ${tinha ? 'de ' + aguaCampoTexto(k, antes[k], la, nomes) + ' para ' : ''}${aguaCampoTexto(k, depois[k], ld, nomes)}` }]
+  })
+}
+
+// Em quantos dos nove parâmetros o IQA se apoia. A conta do índice é do banco (agua_calcular_iqa); aqui só se conta o que ela usou.
+function aguaIqaApoio(c) {
+  const n = ['od_saturacao', 'coliformes_termotolerantes', 'ph', 'dbo', 'nitrogenio_total', 'fosforo_total', 'delta_temperatura', 'turbidez', 'solidos_totais']
+    .filter(k => c[k] != null).length
+  return n === 9 ? 'com os 9 parâmetros' : `com ${n} de 9 parâmetros`
+}
 
 // Texto do campo → { valor, limite, invalido }. "<1" no laudo quer dizer abaixo do que o método
 // enxerga: grava metade do limite na coluna e o limite em `censurados` (migration 248).
@@ -33,10 +75,11 @@ function aguaValorNoCampo(coleta, campo) {
   return limite != null ? '<' + aNumeroNoCampo(limite) : aNumeroNoCampo(coleta[campo])
 }
 
-function aguaCamposHTML(pfx, campos, coleta, aoMudar) {
+function aguaCamposHTML(pfx, campos, coleta) {
   return campos.map(([campo, rotulo]) => `
-    <div class="form-group"><label class="form-label" for="${pfx}-f-${campo}">${esc(rotulo)}</label>
-      <input class="form-control" id="${pfx}-f-${campo}" type="text" inputmode="decimal" autocomplete="off" value="${esc(aguaValorNoCampo(coleta, campo))}" oninput="${aoMudar}()">
+    <div class="form-group aq-campo${coleta[campo] == null ? ' vazio' : ''}" data-campo="${campo}"><label class="form-label" for="${pfx}-f-${campo}">${esc(rotulo)}</label>
+      <input class="form-control" id="${pfx}-f-${campo}" type="text" inputmode="decimal" autocomplete="off" value="${esc(aguaValorNoCampo(coleta, campo))}">
+      <div class="aq-lido" id="${pfx}-l-${campo}"></div>
       <div class="form-hint" id="${pfx}-h-${campo}"></div></div>`).join('')
 }
 
@@ -159,14 +202,31 @@ function aguaTravarEnquantoSalva(btn) {
 function aguaErroAoSalvar(e) {
   const m = e?.message || ''
   if (m.includes('REAUTH_NECESSARIA')) return 'A confirmação da senha venceu. Salve de novo.'
+  if (m.includes('JUSTIFICATIVA_NECESSARIA')) return 'Faltou escrever o motivo da mudança. Salve de novo.'
   if (m.includes('ck_agua_completo_exige_dado_lab')) return 'Preencha ao menos um resultado de laboratório antes de marcar como completa.'
   if (/fetch|network|load failed/i.test(m)) return 'A internet caiu antes de salvar. Os valores continuam aqui; tente de novo.'
   return m || 'Não foi possível salvar.'
 }
 
-// Grava pela função do banco. Resposta que não chega não é falha certa: diz isso em vez de "erro".
-async function aguaGravarColeta(id, campos, justificativa) {
-  const r = await aComPrazo(db.rpc('agua_atualizar_coleta', { p_id: id, p_campos: campos, p_justificativa: justificativa }), 45000)
-  if (!r) throw new Error('O servidor não respondeu e não dá para saber se salvou. Atualize a página e veja se a coleta ainda está na lista antes de salvar de novo.')
-  if (r.error) throw r.error
+// Grava por uma função do banco. Resposta que não chega não é falha certa: diz isso em vez de "erro".
+async function aguaGravar(funcao, args) {
+  const r = await aComPrazo(db.rpc(funcao, args), 45000)
+  if (!r) throw new Error('O servidor não respondeu e não dá para saber se salvou. Feche e abra a coleta de novo para ver como ela ficou antes de salvar outra vez.')
+  if (!r.error) return r.data
+  if (r.error.message?.includes('REAUTH_NECESSARIA')) reautenticarEsquecer()
+  throw r.error
+}
+
+// O que a coleta de campo não trouxe, e o motivo que a pessoa tocou ao salvar.
+function aguaMostrarFaltas(el, coleta) {
+  const t = aFaltasTexto(coleta.faltas_motivos)
+  el.hidden = !t
+  el.textContent = t ? `Informado em campo. ${t}.` : ''
+}
+
+// Filtros no endereço: recarregar, voltar e mandar o link mantêm a tela como estava.
+function aguaLerEndereco() { return Object.fromEntries(new URLSearchParams(location.search)) }
+function aguaGravarEndereco(filtros) {
+  const p = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v)).toString()
+  history.replaceState(null, '', location.pathname + (p ? '?' + p : '') + location.hash)
 }
