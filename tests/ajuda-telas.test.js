@@ -33,6 +33,8 @@ const RPCS = {
   fa_dados: { pode_editar: true, produtos: [{ codigo: 'P1', ordem: 1, nome: 'Produto de teste', area: 'Área A', valor: 10000, fisico_pct: 25 }],
     itens: [{ codigo: '1.1', produto: 'P1', ordem: 1, rubrica: 'Serviços', descricao: 'Serviço de teste', quantidade: 1, unidade: 'un', valor: 10000, situacao: 'nao_iniciado', pago_anterior: 0 }],
     processos: [], empenhos: [], pagamentos: [], importacoes: [], prazos: [], textos: [], evidencias: [] },
+  asl_dados: { pode_editar: true, nomes: {}, pendencias: [], anterior: null, planilha: { id: 'a', nome: 'teste.xlsx', enviada_em: '2026-01-01T12:00:00Z', demandas: [
+    { c: '0001', nome: 'Demanda de teste', atividade: 'Teste', planejado: 1000, realizado: 100, linha: '1', inicio: '', fim: '', situacao: 'Em andamento', docs: [['TDR', 'N/A']], espera: '', itens: [] }] } },
   socio_catalogo: [{ id: 's1', codigo: 'TESTE', titulo: 'Questionário de teste', finalidade: 'Teste', unidade_analise: 'domicilio', ativo: true, departamento_sigla: 'DEP', departamento_nome: 'Departamento' }],
   socio_meus_departamentos: [{ unidade_org_id: 'd1', sigla: 'DEP', nome: 'Departamento', origem: 'lotacao' }],
 }
@@ -47,7 +49,7 @@ const TELAS = {
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#aba-grupos',
   'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#tbody-fila', 'agua-conferencia': '#tbody-ag', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhe-lista', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
-  'socio-questionarios': '#aba-catalogo', 'fundo-amazonia': '#fam-btn-importar',
+  'socio-questionarios': '#aba-catalogo', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
   'usuarios': '#us-kpis', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#tab-cargos', 'configuracoes': '#pane-privacidade',
   'saude-sistema': '#saude-essenciais > *', 'meus-dados': '#lgpd-md-root',
 }

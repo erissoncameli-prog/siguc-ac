@@ -43,19 +43,19 @@ const COLETAS = [
   { id: 'c1', linha_origem_planilha: 11, codigo_amostra: 'COL-2021-0001', data_coleta: '2021-03-10', status: 'quarentena',
     quarentena_motivo: 'Sólidos em suspensão preenchidos (0.321 mg/L) — incoerente com a mediana da série; suspeita de mistura de unidade g/L×mg/L.',
     agua_pontos_coleta: { nome: 'Rio Branco', codigo_ana: '13600002', rio: 'Rio Acre', bacia: 'Purus', municipio: 'Rio Branco' },
-    agua_campanhas: { ano: 2021, ordem: 'primeira' } },
+    campanha_id: 'k1', agua_campanhas: { ano: 2021, ordem: 'primeira', mes: '2021-03-01', nome: 'mar/2021', rotulo: '9º período, 1ª campanha' } },
   { id: 'c2', linha_origem_planilha: 12, codigo_amostra: 'COL-2021-0002', data_coleta: '2021-09-10', status: 'quarentena',
     quarentena_motivo: 'OD 27.0 mg/L muito acima da saturação calculada para a temperatura da amostra.',
     agua_pontos_coleta: { nome: 'Xapuri', codigo_ana: '13600004', rio: 'Rio Acre', bacia: 'Purus', municipio: 'Xapuri' },
-    agua_campanhas: { ano: 2021, ordem: 'segunda' } },
+    campanha_id: 'k2', agua_campanhas: { ano: 2021, ordem: 'terceira', mes: '2021-09-01', nome: 'set/2021', rotulo: '10º período, 1ª campanha' } },
   { id: 'c3', linha_origem_planilha: 13, codigo_amostra: 'COL-2022-0003', data_coleta: '2022-04-01', status: 'quarentena',
     quarentena_motivo: 'Ano da campanha (2022) diverge em mais de 1 ano da data da coleta.',
     agua_pontos_coleta: { nome: 'Santa Rosa', codigo_ana: '13650000', rio: 'Rio Purus', bacia: 'Purus', municipio: 'Santa Rosa do Purus' },
-    agua_campanhas: { ano: 2022, ordem: 'primeira' } },
+    campanha_id: 'k3', agua_campanhas: { ano: 2022, ordem: 'primeira', mes: '2022-03-01', nome: 'mar/2022', rotulo: '11º período, 1ª campanha' } },
   { id: 'c4', linha_origem_planilha: 14, codigo_amostra: 'COL-2022-0004', data_coleta: '2022-10-01', status: 'quarentena',
     quarentena_motivo: 'Motivo que nenhuma palavra-chave conhece — precisa continuar visível.',
     agua_pontos_coleta: { nome: 'Cruzeiro do Sul', codigo_ana: '12550000', rio: 'Rio Juruá', bacia: 'Juruá', municipio: 'Cruzeiro do Sul' },
-    agua_campanhas: { ano: 2022, ordem: 'segunda' } },
+    campanha_id: 'k4', agua_campanhas: { ano: 2022, ordem: 'terceira', mes: '2022-09-01', nome: 'set/2022', rotulo: '12º período, 1ª campanha' } },
 ];
 
 async function abrirConferencia(page) {
@@ -135,7 +135,8 @@ test('filtrar por rio funciona e COMBINA com o filtro de campanha', async ({ pag
 
   // O segundo filtro não pode substituir o primeiro — é o modo de
   // falha clássico de filtro novo numa tela que já filtrava.
-  await page.selectOption('#ag-f-campanha', 'segunda');
+  await expect(page.locator('#ag-f-campanha option').nth(1)).toHaveText('set/2022 · 12º período, 1ª campanha'); // a mais nova primeiro
+  await page.selectOption('#ag-f-campanha', '2021-09-01');
   await expect(linhas(page)).toHaveText(['12']);
 });
 

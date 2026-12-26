@@ -18,6 +18,7 @@
 // (3) coleta em quarentena entra marcada, nunca escondida (mesma
 //     cautela do mapa e do painel).
 const { test, expect } = require('@playwright/test');
+const { camp } = require('./fixtures/agua-campanha.js');
 const path = require('path');
 
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
@@ -32,19 +33,19 @@ function fixtureColetas() {
   const b = { classe_enquadramento: 'classe_2', uc_id: null };
   return [
     { ...b, ponto_bacia: 'Purus', ponto_id: 'p-rb', ponto_nome: 'Rio Branco', codigo_ana: '13601000', ponto_municipio: 'Rio Branco', ponto_rio: 'Rio Acre',
-      campanha_id: 'c1', campanha_ano: 2024, campanha_ordem: 'primeira', data_coleta: '2024-03-10',
+      ...camp('c1', '2024-03-10'), data_coleta: '2024-03-10',
       status: 'completo', iqa: 80.0, iqa_faixa: 'Ótima', conama_violacoes: [] },
     { ...b, ponto_bacia: 'Purus', ponto_id: 'p-rb', ponto_nome: 'Rio Branco', codigo_ana: '13601000', ponto_municipio: 'Rio Branco', ponto_rio: 'Rio Acre',
-      campanha_id: 'c2', campanha_ano: 2024, campanha_ordem: 'segunda', data_coleta: '2024-09-12',
+      ...camp('c2', '2024-09-12'), data_coleta: '2024-09-12',
       status: 'quarentena', iqa: 40.0, iqa_faixa: 'Ruim', conama_violacoes: ['turbidez'] },
     { ...b, ponto_bacia: 'Purus', ponto_id: 'p-sm', ponto_nome: 'Sena Madureira', codigo_ana: '13470000', ponto_municipio: 'Sena Madureira', ponto_rio: 'Rio Iaco',
-      campanha_id: 'c1', campanha_ano: 2024, campanha_ordem: 'primeira', data_coleta: '2024-03-11',
+      ...camp('c1', '2024-03-11'), data_coleta: '2024-03-11',
       status: 'completo', iqa: 60.0, iqa_faixa: 'Boa', conama_violacoes: ['turbidez', 'od'] },
     { ...b, ponto_bacia: 'Juruá', ponto_id: 'p-cz', ponto_nome: 'Cruzeiro do Sul', codigo_ana: '12500000', ponto_municipio: 'Cruzeiro do Sul', ponto_rio: 'Rio Juruá',
-      campanha_id: 'c1', campanha_ano: 2024, campanha_ordem: 'primeira', data_coleta: '2024-03-12',
+      ...camp('c1', '2024-03-12'), data_coleta: '2024-03-12',
       status: 'completo', iqa: 70.0, iqa_faixa: 'Boa', conama_violacoes: [] },
     { ...b, ponto_bacia: null, ponto_id: 'p-iq', ponto_nome: 'Rio Iquiri', codigo_ana: null, ponto_municipio: 'Rio Branco', ponto_rio: 'Rio Iquiri',
-      campanha_id: 'c1', campanha_ano: 2024, campanha_ordem: 'primeira', data_coleta: '2024-03-13',
+      ...camp('c1', '2024-03-13'), data_coleta: '2024-03-13',
       status: 'completo', iqa: 50.0, iqa_faixa: 'Regular', conama_violacoes: null },
   ];
 }
@@ -122,7 +123,7 @@ test.describe('aguaRelPorBacia — comparativo entre bacias', () => {
     expect(purus.iqaMedio).toBeCloseTo(60.0, 5);      // (80 + 40 + 60) / 3
     expect(purus.pctConforme).toBeCloseTo(100 / 3, 5); // 1 conforme de 3 avaliadas
     expect(purus.rios).toEqual(['Rio Acre', 'Rio Iaco']);
-    expect(purus.ultimaCampanha).toBe('2024 · 2ª campanha');
+    expect(purus.ultimaCampanha).toBe('set/2024 · 16º período, 1ª campanha');
 
     // "Sem bacia definida" nunca é descartada — é lacuna de cadastro
     // (Rio Iquiri, caso real), e some da tela seria pior que aparecer.
@@ -142,8 +143,8 @@ test.describe('aguaRelPorBacia — comparativo entre bacias', () => {
 
     const serie = await page.evaluate((coletas) => window.aguaRelSerieBacia(coletas, 'Purus'), fixtureColetas());
     expect(serie).toHaveLength(2);
-    expect(serie[0]).toMatchObject({ label: '2024·1ª', iqa: 70, faixa: null, status: 'completo' });   // (80+60)/2
-    expect(serie[1]).toMatchObject({ label: '2024·2ª', iqa: 40, faixa: null, status: 'quarentena' }); // só a quarentenada
+    expect(serie[0]).toMatchObject({ label: 'mar/2024', iqa: 70, faixa: null, status: 'completo' });   // (80+60)/2
+    expect(serie[1]).toMatchObject({ label: 'set/2024', iqa: 40, faixa: null, status: 'quarentena' }); // só a quarentenada
   });
 });
 
@@ -154,7 +155,7 @@ test.describe('painel das bacias — render', () => {
 
     await expect(page.locator('.rhb-bacia-card')).toHaveCount(3);
     const purus = page.locator('.rhb-bacia-card', { hasText: 'Purus' });
-    await expect(purus.locator('.rhb-bacia-iqa strong')).toHaveText('60.0');
+    await expect(purus.locator('.rhb-bacia-iqa strong')).toHaveText('60,0');
     await expect(purus).toContainText('2 rios monitorados');
     await expect(purus.locator('.rhb-quarentena')).toHaveText('1 em conferência');
 
@@ -206,8 +207,8 @@ test.describe('painel das bacias — render', () => {
 
     const barras = page.locator('svg[aria-label^="Barras"]');
     await expect(barras).toBeVisible();
-    await expect(barras).toContainText('60.0'); // Purus
-    await expect(barras).toContainText('70.0'); // Juruá
+    await expect(barras).toContainText('60,0'); // Purus
+    await expect(barras).toContainText('70,0'); // Juruá
     // Nenhum rótulo de faixa colado na média (a faixa só existe por coleta).
     await expect(barras).not.toContainText('Ótima');
     await expect(barras).not.toContainText('Regular');

@@ -18,7 +18,7 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 283, biomonitor: 87, frota: 136, agua: 55, socio: 9, projetos: 4, pesquisa: 3 }
+const VERSOES = { brigadas: 283, biomonitor: 87, frota: 137, agua: 57, socio: 9, projetos: 4, pesquisa: 3 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
@@ -119,6 +119,7 @@ const SHELLS = {
     '/js/qrcode-generator.js',
     '/js/frota-wise.js',
     '/js/app-erros.js', '/js/frota-atualiza.js',
+    '/js/leitor-foto.js', '/js/leitor-foto-painel.js', '/js/frota-cupom.js', '/js/vendor/zxing-3.1.9.reader.js', '/js/vendor/ort-1.18.0.wasm-core.min.js',
     '/js/frota-campo.js',
     '/js/frota-offline.js',
     '/js/frota-sync.js',
@@ -296,6 +297,9 @@ self.addEventListener('activate', ev => {
 // ── Fetch: cache-first para assets; network-first para API ───
 self.addEventListener('fetch', ev => {
   const url = new URL(ev.request.url)
+
+  // Leitor de fotos: quem guarda é js/leitor-foto.js; aqui seriam mais 5,5 MB a cada versão.
+  if (url.pathname.startsWith('/js/vendor/leitor/')) return
 
   // Supabase, config de ambiente e chamadas dinâmicas de API (ex.: POST
   // /api/overpass): network-first sem cache. Tiles GET de /api/ seguem no

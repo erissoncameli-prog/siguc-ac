@@ -12,3 +12,4 @@ PSQL=(psql -h "$TMP" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -
 for f in "$RAIZ"/supabase/migrations/399_*.sql "$RAIZ"/supabase/migrations/40[0-9]*_pesquisa_*.sql "$RAIZ"/supabase/migrations/4[1-9][0-9]*_pesquisa_*.sql; do echo "· $(basename "$f")"; "${PSQL[@]}" -f "$f"; done
 "${PSQL[@]}" -f "$DIR/20_fluxo.sql"
 "${PSQL[@]}" -f "$DIR/30_campo.sql"
+"${PSQL[@]}" -f "$DIR/40_acervo_pdf.sql"

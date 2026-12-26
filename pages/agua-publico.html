@@ -96,7 +96,11 @@ body { background:var(--cinza-50) }
   .adash-tabela-linha { grid-template-columns:1.4fr .8fr; row-gap:2px }
   .adash-mapa-wrap { height:280px }
   .apub-content { padding:16px 14px }
-  .apub-topo { padding:12px 16px }
+  /* logos na 1ª linha, uma em cada ponta; o nome embaixo, com a largura toda */
+  .apub-topo { padding:12px 16px; flex-wrap:wrap; justify-content:space-between; gap:6px 12px }
+  .apub-topo img { height:auto; max-width:48%; max-height:34px }
+  #apub-logo-gov { height:auto; max-height:72px }
+  .apub-topo-tit { order:3; flex:1 0 100%; text-align:center }
   .apub-faixa { padding:18px 16px 22px }
   .apub-rodape-links { text-align:left }
 }
@@ -277,10 +281,10 @@ body { background:var(--cinza-50) }
   let _relatorioAtual = null
   let _labelBaciaAtual = ''
   // Todas as campanhas da bacia carregada (não o recorte atual) — só
-  // pra desenhar a fileira de chips de campanha (ver js/agua-painel.js).
+  // pra lista de campanhas do cartão da distribuição (ver js/agua-painel.js).
   let _campanhasBaciaAtual = []
-  // `pontoSerie` é só de EXIBIÇÃO. O chip de CAMPANHA não tem estado
-  // próprio: ele É o par Campanha inicial/final da gaveta (rl-de/
+  // `pontoSerie` é só de EXIBIÇÃO. A CAMPANHA do cartão não tem estado
+  // próprio: ela É o par Campanha inicial/final da gaveta (rl-de/
   // rl-ate), lido a cada render em renderPainel() — mesmo padrão de
   // pages/agua-relatorios.html (par de duplicação obrigatória).
   let _pontoSerie = null
@@ -378,10 +382,10 @@ body { background:var(--cinza-50) }
     sel('rl-iqa-faixa').value = ''; sel('rl-conama').value = ''
     recalcularRelatorio()
   }
-  // Mesmo mecanismo de pages/agua-relatorios.html: o chip de campanha
+  // Mesmo mecanismo de pages/agua-relatorios.html: a campanha do cartão
   // seta Campanha inicial = Campanha final e recalcula — nunca um
   // estado de exibição paralelo, pra tela e exportação nunca divergirem.
-  window.selecionarChipCampanha = function (id) {
+  window.selecionarCampanha = function (id) {
     if (id) {
       sel('rl-de').value = id; sel('rl-ate').value = id
     } else if (_campanhasBaciaAtual.length) {
@@ -389,6 +393,7 @@ body { background:var(--cinza-50) }
       sel('rl-ate').value = _campanhasBaciaAtual[_campanhasBaciaAtual.length - 1].campanha_id
     }
     recalcularRelatorio()
+    sel('adash-campanha')?.focus()   // o painel foi redesenhado: o teclado continua onde estava
   }
   window.selecionarPontoSerie = function (id) { _pontoSerie = id || null; renderPainel(_relatorioAtual) }
 
@@ -414,16 +419,9 @@ body { background:var(--cinza-50) }
 
   function renderPainel(rel) {
     const de = sel('rl-de').value, ate = sel('rl-ate').value
-    const chipCampanha = (de && de === ate) ? de : null
-    sel('rl-conteudo').innerHTML = aguaPainelHTML(rel, { chipCampanha, pontoSerie: _pontoSerie, campanhasBacia: _campanhasBaciaAtual, baseLegal: _cab?.baseLegal })
+    const campanha = (de && de === ate) ? de : null
+    sel('rl-conteudo').innerHTML = aguaPainelHTML(rel, { campanha, pontoSerie: _pontoSerie, campanhasBacia: _campanhasBaciaAtual, baseLegal: _cab?.baseLegal })
     bIconsAplicar(sel('rl-conteudo'))
-  }
-
-  function periodoTxt(rel) {
-    if (!rel.campanhas.length) return 'Sem campanhas no período'
-    const ini = aguaRelLabelCampanha(rel.campanhas[0])
-    const fim = aguaRelLabelCampanha(rel.campanhas[rel.campanhas.length - 1])
-    return ini === fim ? ini : `${ini} — ${fim}`
   }
 
   // Sem protocolo institucional: gerar_protocolo_relatorio() incrementa
@@ -433,19 +431,8 @@ body { background:var(--cinza-50) }
   // um texto fixo no lugar do número de protocolo.
   const PROTOCOLO_PUBLICO = 'Acesso público — não protocolado'
 
-  // Recorte de campanha no nome do arquivo — mesmo achado de
-  // pages/agua-relatorios.html: sem isso, um export "Acre todo" com o
-  // período inteiro e outro com só 2026 saíam com o MESMO nome de
-  // arquivo, fácil de confundir no Downloads com o recorte errado.
-  function periodoSlug(rel) {
-    if (!rel || !rel.campanhas.length) return 'sem-periodo'
-    const s = c => `${c.campanha_ano}-${c.campanha_ordem === 'primeira' ? '1a' : '2a'}`
-    const ini = s(rel.campanhas[0]), fim = s(rel.campanhas[rel.campanhas.length - 1])
-    return ini === fim ? ini : `${ini}-a-${fim}`
-  }
-
   function nomeArquivo() {
-    return `qualidade-agua-${labelBaciaExportacao()}-${periodoSlug(_relatorioAtual)}`.toLowerCase()
+    return `qualidade-agua-${labelBaciaExportacao()}-${aguaRelPeriodoSlug(_relatorioAtual)}`.toLowerCase()
       .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-')
   }
 
@@ -456,7 +443,7 @@ body { background:var(--cinza-50) }
     btn.disabled = true; const htmlOrig = btn.innerHTML
     btn.textContent = 'Gerando PDF...'
     try {
-      const pdf = await aguaRelMontarPdf(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), _cab, PROTOCOLO_PUBLICO, _pontosGeomPorId)
+      const pdf = await aguaRelMontarPdf(_relatorioAtual, labelBaciaExportacao(), aguaRelPeriodoTxt(_relatorioAtual), _cab, PROTOCOLO_PUBLICO, _pontosGeomPorId)
       aguaRelBaixarPdf(pdf, `${nomeArquivo()}.pdf`)
       toast('PDF gerado.', 'success')
     } catch (e) {
@@ -473,7 +460,7 @@ body { background:var(--cinza-50) }
     btn.disabled = true; const htmlOrig = btn.innerHTML
     btn.textContent = 'Gerando PPTX...'
     try {
-      const blob = await aguaRelMontarPptx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), PROTOCOLO_PUBLICO, _pontosGeomPorId)
+      const blob = await aguaRelMontarPptx(_relatorioAtual, labelBaciaExportacao(), aguaRelPeriodoTxt(_relatorioAtual), PROTOCOLO_PUBLICO, _pontosGeomPorId)
       aguaRelBaixarPptx(blob, `${nomeArquivo()}.pptx`)
       toast('PPTX gerado.', 'success')
     } catch (e) {
@@ -490,7 +477,7 @@ body { background:var(--cinza-50) }
     btn.disabled = true; const htmlOrig = btn.innerHTML
     btn.textContent = 'Gerando planilha...'
     try {
-      const buffer = await aguaRelMontarXlsx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), _cab, PROTOCOLO_PUBLICO, _pontosGeomPorId)
+      const buffer = await aguaRelMontarXlsx(_relatorioAtual, labelBaciaExportacao(), aguaRelPeriodoTxt(_relatorioAtual), _cab, PROTOCOLO_PUBLICO, _pontosGeomPorId)
       aguaRelBaixarXlsx(buffer, `${nomeArquivo()}.xlsx`)
       toast('Planilha gerada.', 'success')
     } catch (e) {

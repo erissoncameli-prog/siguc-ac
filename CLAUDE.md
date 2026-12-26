@@ -452,7 +452,7 @@ navegação, realce ou tabela alternativa — mesma lição de
 
 - **UMA parada de Tab por gráfico**, com as SETAS percorrendo os pontos
   (Home/End nas pontas). **Nunca um `tabindex` por ponto**: o gráfico
-  de IQA tem ~20 campanhas, mas o hidrograma de uma estação chega a
+  de IQA tem ~35 campanhas, mas o hidrograma de uma estação chega a
   90+ medições, e 90 paradas de Tab dentro de um card inutilizariam o
   teclado na página inteira. É o padrão de cursor virtual da WAI.
 - **O helper NÃO recebe uma segunda cópia dos valores** — lê os
@@ -830,6 +830,18 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
   - Fotos = as de `fa_evidencias` já enviadas (`famFotos`), assinadas na hora; sem foto, o cartão fica verde.
   - O mapa de itens é uma parada de Tab; as setas andam do maior para o menor.
 - Guarda: `tests/fundo-amazonia.test.js`.
+
+## ASL Fase 2 (migration 418, 26/12/2026)
+`pages/asl.html`, grupo Projetos: execução do POA 3 da SEMA Acre lida da planilha exportada do Monday, mais as pendências da equipe.
+- **REPOSITÓRIO PÚBLICO: planilha, valor, fornecedor e pendência reais só no banco.** Os testes usam dado inventado.
+- Leitura e contas em `js/asl.js`, tela em `js/asl-tela.js`. Só entram códigos SEMAAC. A leitura é por posição de coluna: se o Monday mudar a
+  exportação, ajustar `aslLer`.
+- **Nunca somar o planejado dos subitens**: termo de referência e produtos repetem o mesmo valor. O planejado é o da demanda.
+- As cinco faixas (realizado, contratado, em compra, sem compra, parado) somam sempre o planejado; saldo negativo fica em "sem compra".
+- Planilha nova = linha nova em `asl_planilhas` (`asl_planilha_enviar`), só depois da comparação confirmada na tela; "Voltar à planilha anterior" usa
+  `asl_planilha_usar`. Pendência excluída sai com `excluida_em`, nada se apaga.
+- Permissão `asl` sem padrão de grupo: hoje só super_admin; o resto precisa ser liberado. ROPA TRAT-025.
+- Guarda: `tests/asl.test.js`.
 
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
 Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,
@@ -2757,6 +2769,26 @@ Entrega 3 da revisão, menos o aviso com o app fechado (depende da conta do Fire
 - Guardas: `tests/frota-atualiza.test.js` (13), `tests/app-erros.test.js` (5), `bash supabase/tests/frota/local/rodar.sh` (73) e, num Android de verdade, o job
   `atualizar` de `frota-apk-conferir.yml` (quatro repetições: foi a repetição que achou a volta para a versão errada).
 
+## Regra do sistema — App Frota: menos digitação (entrega 4, migration 416, 26/12/2026)
+O app lê a foto que a pessoa já tira: o QR do cupom diz qual é a nota, e a foto do painel sugere o hodômetro. Medições em `docs/app-frota.md`.
+- **Fonte única: `js/leitor-foto.js`** (painel em processo à parte, `js/leitor-foto-painel.js`). Lê da FOTO, não de câmera ao vivo: assim não precisa
+  de permissão nova no Android nem de APK novo. A foto não sai do aparelho para ser lida.
+- Motor e modelos (5,5 MB, `js/vendor/leitor/`) ficam FORA do pacote: o app baixa uma vez, com internet, e confere a impressão digital que está no
+  código. Trocou arquivo ⇒ trocar o nome e o SHA-256 em `LFT_ARQUIVOS`. O `vercel.json` libera a pasta para o app (`Access-Control-Allow-Origin`) e
+  o `pwa/sw.js` não a guarda de novo.
+- **Leitura é ajuda, nunca condição**: sem o leitor, ou sem ler, digita-se como sempre. O número do painel **nunca entra sozinho**: aparece com o pedaço
+  da foto, e a pessoa toca em Usar.
+- **Quem diz qual número do painel é o hodômetro é a última leitura do veículo** (`lftEscolher`). Sem ela, ou na dúvida entre dois, não sugere nada: sem ela,
+  6 das 37 fotos medidas saíam erradas.
+- **Tesseract não serve para painel** (2 de 37); PP-OCRv3 encolhido, 33 de 37 e nenhuma errada. Para cupom, ZXing no lugar da jsQR (46 × 40 de 48).
+- **Cupom repetido é acusado, nunca recusado**: registro recusado prenderia a fila do celular. O app pergunta, a mesa mostra o selo e pergunta antes de
+  validar. Rejeitado não conta. Regras do cupom em `js/frota-cupom.js` (`fcu*`, app e mesa) e, igual, em `_frota_cupom_chave` no banco.
+- O QR traz a chave (posto, mês, série, número), **não traz litros nem preço**. Link da nota só abre se o endereço for `.gov.br`: ele vem de um papel.
+- O app grava por `frota_abastecimento_com_cupom`; `frota_registrar_abastecimento` continua sendo a regra (e o nome do app antigo).
+- Postos: os da própria pessoa primeiro, depois os da frota (`frota_postos_recentes`, 180 dias); mesmo posto = mesmo CNPJ ou mesmo nome.
+- Guardas: `tests/frota-cupom.test.js` (13), `bash supabase/tests/frota/local/rodar.sh` (93) e o leitor num Android de verdade
+  (`frota-apk-conferir.yml`).
+
 ## Regra do sistema — localização GPS em Frota (configurável)
 Toda viagem (check-out e check-in, inclusive viagem avulsa) e todo
 abastecimento capturam a localização do aparelho no momento da ação.
@@ -3558,6 +3590,11 @@ quebra):
   > sem_acesso) → se `true`: alcance por lotação, capado pelo teto do
   perfil, com fail-open para o padrão de sempre se o módulo não tiver
   dono cadastrado.
+- **Motorista ativo da Frota vê o módulo Frota, só ver** (migration 418, decisão do dono em 26/12/2026): no fim de `nivel_efetivo_calc()`, quem
+  ficaria `sem_acesso` em `frota` e está em `frota_motoristas` com `ativo` e `status = 'ativo'` recebe `visualizar`. Vale na hora, sem gravar linha
+  por pessoa (a 183 gravava, e motorista novo ficava de fora). Linha em `usuario_permissoes`, inclusive `sem_acesso`, continua mandando. Do próprio
+  cadastro, o motorista troca só a foto; o resto é de quem edita a Frota (migration 419, `trg_frota_mot_situacao`). Campo novo que o motorista possa
+  alterar entra nessa função. Teste: `supabase/tests/frota/acesso_motorista.sql` (25, produção, transação desfeita).
 - **`trilha_auditoria`** (migration 269): genérica (`tabela`/
   `registro_id`, sem nada específico de módulo), trigger ligado nas 4
   tabelas acima. Só super_admin lê; **nem o super_admin escreve** —
@@ -4465,7 +4502,7 @@ e `agua_conama_violacoes`.
 
 - **Cadastro (248):** `agua_pontos_coleta` (código ANA + `codigos_alias`
   para as grafias erradas da planilha, PostGIS, classe de
-  enquadramento), `agua_campanhas` (ano + primeira/segunda),
+  enquadramento), `agua_campanhas` (quatro por ano, ver a 416),
   `agua_coletas` (campo e laboratório na MESMA linha — é sempre 1:1) e
   `agua_laboratorios`. RLS em todas por `pode_ver`/`pode_editar('agua')`.
   O módulo `agua` nasceu em `modulos` com **`ativo = false`**: durante
@@ -4538,8 +4575,8 @@ e `agua_conama_violacoes`.
   (já com `editar` no grupo `'Gestão'`) cobrem quem opera a mesa;
   `biologo` não precisou de permissão nova.
 - **Fase 4 ENTREGUE (sem migration)**: `pages/agua-mapa.html`, mapa
-  dedicado — eixo temporal por campanha real (ano+ordem, não intervalo
-  contínuo de anos — só ~20 campanhas existem), ponto sem coleta na
+  dedicado — eixo temporal por campanha real com coleta (35, não
+  intervalo contínuo de anos), ponto sem coleta na
   campanha fica VAZADO (nunca some), gaveta lateral (`#amapa-gaveta`,
   não modal, fecha só no ✕) com IQA e conformidade CONAMA em blocos
   SEPARADOS (nunca um substitui o outro; terceiro estado "sem limites
@@ -5289,9 +5326,9 @@ RPC, compara número com número e desenha. Seis tipos, três níveis:
   Turbidez de 300 UNT em rio amazônico em cheia é resultado
   verdadeiro e grave; tratá-la como suspeita ensina o técnico a
   ignorar avisos. Continua em bloco separado (`agua_conama_violacoes`).
-- **A régua é por ponto E por ordem de campanha** (cheia × seca), com
-  degradação DECLARADA: `ponto_campanha` → `ponto` → `rio` → `serie`,
-  mínimo n=8. A mensagem é obrigada a dizer qual base usou e com que
+- **A régua é por ponto E por época do ano** (quatro, migration 416), com
+  degradação DECLARADA: `ponto_campanha` → `rio_campanha` → `ponto` → `rio`
+  → `serie`, mínimo n=8. A mensagem é obrigada a dizer qual base usou e com que
   `n` — "atípico para este ponto (mediana 45, n=31)" é acionável,
   "valor atípico" não é.
 - **Estatística robusta (quartis ± 3×IQR, em escala log para os
@@ -5427,7 +5464,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   SQL direto), `agua_prazos_analise`, segundo laboratório (estrutura
   já suporta, falta amostra para calibrar).
 
-## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 e 2 da revisão, migrations 408 e 410, 26/12/2026)
+## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 3 da revisão, migrations 408, 410, 415 e 416, 26/12/2026)
 Objetivo: não perder nem trocar dado. Decisões do dono para as entregas 2 a 5 (26/12/2026): quatro campanhas por ano; CONAMA com parâmetro
 faltando = "3 de 6 avaliados", fora do percentual; senha uma vez por sessão, com justificativa só ao mudar valor já gravado; coleta sem GPS,
 foto ou medição nunca trava, o app pergunta o motivo.
@@ -5457,12 +5494,24 @@ foto ou medição nunca trava, o app pergunta o motivo.
 - **[compat]** Aparelho abaixo da versão 54 ainda grava direto: as policies de UPDATE e os gatilhos `trg_*_a_direta` existem só para ele e saem
   quando não houver mais nenhum. A 271 foi substituída: não aplicar.
 - Sair da mesa encerra só aquela sessão (`js/layout.js`, `scope: 'local'`): o padrão da biblioteca derruba também o app no celular.
+**Campanhas e números (415 e 416)**:
+- **São quatro campanhas por ano, duas em cada período de certificação** (semestre; o 1º é jan–jun/2017). Quem diz a campanha é o banco, pela data
+  da coleta (`_agua_campanha_da_data`, gatilho; janeiro ainda é a campanha de dezembro). O cliente não manda campanha; `aCampanhaDaData`
+  (`js/agua-campo.js`) repete a regra só para mostrar no formulário, e o teste SQL compara as duas em 1.096 dias.
+- O nome vem pronto da view: `campanha_nome` ("dez/2026"), `campanha_rotulo` ("20º período, 2ª campanha") e `campanha_mes` para ordenar. Nunca
+  montar o nome nem ordenar por `ordem`: ela é a **época do ano** (primeira a quarta), só a régua dos alertas a usa.
+- As 450 coletas da planilha têm a campanha fixada na 416 (a planilha tem datas erradas); mudar a data delas não troca a campanha.
+- **"Conforme" só com os seis itens medidos.** Sem violação e faltando item = "3 de 6 avaliados", fora do percentual; o percentual é conformes ÷
+  (conformes + com violação). Regra na tela, no PDF, no PPTX, no Excel e no público por `aguaConama`, `aguaValorTexto` ("< 1", até quatro
+  casas), `aguaIqaTexto` e `aguaCampanhaTexto` (`js/agua-iqa-visual.js`): nunca `toFixed` nem texto próprio numa tela.
+- O app baixa a régua só dos 6 parâmetros de campo: com os 22 passaria de 1.000 linhas, e a API corta sem avisar.
+- Gráfico de evolução em tela estreita rola dentro do cartão (`rolar: true`) e nasce na campanha mais nova.
 **Painel**: cor de texto e grade dos gráficos por `--agv-*` (`js/agua-iqa-visual.js`; só a mesa define, em `css/agua-painel-mesa.css`). No escuro só
 Ótima e Péssima mudam de tom. O cartão azul nunca recebe o fundo do tema.
 **Service worker, os 7 apps**: a versão nova só entra com TODOS os arquivos do shell, e arquivo do shell não é mais atualizado um a um. Sem subir o
 contador o aparelho fica no arquivo antigo: `scripts/versoes-apps.js` (guardrails, item 8) reprova.
-Guardas: `tests/agua-campo.test.js` (16), `agua-mesa-lancamento` (11), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19);
-`bash supabase/tests/agua/local/rodar.sh` (53, Postgres local).
+Guardas: `tests/agua-campo.test.js` (16), `agua-mesa-lancamento` (11), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19),
+`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 26, Postgres local).
 
 ## Regra do sistema — gabarito de laudo e prazo de preservação (Água)
 Entrega 3 do plano em `docs/qualidade-agua/plano-leitura-laudo-e-alertas.md`
@@ -6222,8 +6271,12 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
   `pesq_relatorio_liberar`, pela Edge Function `pesquisa-relatorio-publico`. Espécie ameaçada sai do Darwin Core com ponto de 0,1 grau.
 - **Estudos do acervo (migrations 413/414)**: `acesso` = `aberto` | `resumo` | `restrito`; vazio = não localizado, e a página diz isso.
   Endereço só entra quando o título é o mesmo (obra parecida do mesmo autor não vale). **Quem confirma é o DEBIO**
-  (`pesq_estudo_confirmar`); mudou o estudo, a confirmação cai. Repetido = `ativo = false`, nunca apagado. PDF de terceiro só vai ao
-  site com licença aberta, documento da SEMA ou autorização do autor, e depois da confirmação do DEBIO (etapa 2, ainda não feita).
+  (`pesq_estudo_confirmar`); mudou o estudo, a confirmação cai. Repetido = `ativo = false`, nunca apagado. Tela em `js/pesquisa-acervo.js`.
+- **PDF dos estudos no site (migration 417)**: só aparece com motivo (licença com a página de prova, documento da SEMA ou autorização
+  anexada), DEBIO confirmou arquivo e estudo, e a publicação ligada por super_admin com o parecer do Jurídico (**nasce desligada**). A conta
+  é `_pesq_pdf_publico`, em um lugar só; trocar o arquivo ou editar o estudo tira do ar. Bucket fechado `pesquisa-acervo`, sem UPDATE nem
+  DELETE; o público lê por link de 5 minutos da Edge Function `pesquisa-relatorio-publico` (`{ estudo }`). Leitor: `js/ler-pdf.js`, que fica
+  dentro do `.portal`, senão perde as cores do tema.
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.

@@ -78,5 +78,28 @@
         ] },
       ],
     },
+    'asl': {
+      titulo: 'ASL Fase 2', escopo: 'asl-mesa',
+      resumo: 'As demandas da SEMA no POA 3 do ASL: o que já foi pago, o que está parado e o que precisa de decisão.',
+      partes: [
+        { titulo: 'As cinco faixas', alvo: '.asl-faixas', texto: 'Mostram em que ponto está o dinheiro planejado. Clique em uma para ver só as demandas dela.' },
+        { titulo: 'O que precisa de decisão', alvo: '#asl-pend', texto: 'As pendências da equipe, com quem está cada uma e o prazo. Prazo vencido fica vermelho.' },
+        { titulo: 'Demandas', alvo: '#asl-dem', texto: 'Clique no nome para ver os documentos e os subitens.' },
+        { titulo: 'Saldo negativo', texto: 'Quer dizer que a demanda gastou mais do que o planejado para ela.' },
+        { titulo: 'De onde vêm os números', alvo: '.asl-pe', texto: 'Da planilha que a FGV exporta do **Monday**. O rodapé diz qual está em uso. As pendências são escritas aqui e não mudam com a planilha.' },
+      ],
+      palavras: [],
+      guias: [
+        { slug: 'asl-planilha', titulo: 'Atualizar a planilha', icone: 'upload', versao: 1, modulo: 'asl', nivel: 'editar', requer: '#asl-enviar', soMostrar: true, passos: [
+          { titulo: 'Tenha a planilha em mãos', texto: 'É o arquivo do Excel que a FGV exporta do Monday, com a execução do POA 3. Não mude as colunas.' },
+          { titulo: 'Envie', alvo: '#asl-enviar', texto: 'Escolha o arquivo. O SIGUC mostra os totais de hoje e os novos, e só troca se você confirmar.' },
+          { titulo: 'Se algo sair errado', texto: 'Depois da troca aparece **Voltar à planilha anterior**. Nenhuma planilha se perde.' },
+        ] },
+        { slug: 'asl-pendencia', titulo: 'Registrar uma pendência', icone: 'plus', versao: 1, modulo: 'asl', nivel: 'editar', requer: '#asl-nova', soMostrar: true, passos: [
+          { titulo: 'Abra', alvo: '#asl-nova', texto: '**Nova pendência** pede a ação, com quem está, o prazo e o valor em jogo.' },
+          { titulo: 'Mantenha em dia', alvo: '#asl-pend', texto: 'Clique no nome da pendência para mudar. Quando resolver, marque como feita: ela vai para o fim da lista.' },
+        ] },
+      ],
+    },
   } })
 })()

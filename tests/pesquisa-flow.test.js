@@ -24,7 +24,9 @@ test('submissão de pesquisa exige login de pesquisador', async ({ page }) => {
 test('portal público valida campos obrigatórios (sem submeter)', async ({ page }) => {
   await page.goto(`${BASE}/pages/pesquisa-publica.html`);
   // Tenta avançar sem preencher — deve permanecer na etapa/sem número de processo
-  const botao = page.locator('button', { hasText: /avan|enviar|pr[oó]xim/i }).first();
+  // Sem sessão a página vai para o login, que tem um "Enviar o link" escondido: só vale botão à vista.
+  await page.waitForURL(/login-pesquisador/);
+  const botao = page.locator('button', { hasText: /avan|enviar|pr[oó]xim/i }).filter({ visible: true }).first();
   if (await botao.count()) {
     await botao.click();
     await page.waitForTimeout(500);

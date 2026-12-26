@@ -15,3 +15,13 @@
 .pp-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pp-rodape { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--lin); }
 @media (max-width: 640px) { .pp-filtros { grid-template-columns: 1fr; } }
+/* leitor (js/ler-pdf.js) */
+.lp { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #E5E7E5; color: #111827; }
+.lp[open] { display: flex; flex-direction: column; }
+.lp-topo { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--sup); color: var(--txt); border-bottom: 1px solid var(--lin); }
+.lp-tit { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-pag { font-size: 14px; color: var(--txt-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lp-topo .btn { min-height: 44px; min-width: 44px; padding: 8px 12px; font-size: 15px; text-decoration: none; justify-content: center; }
+.lp-corpo { flex: 1; overflow: auto; padding: 8px; position: relative; } .lp-corpo:focus-visible { outline: 2px solid var(--pri-600); outline-offset: -2px; }
+.lp-folha { margin: 0 auto 10px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .2); } .lp-folha canvas { width: 100%; height: 100%; display: block; }
+@media (max-width: 640px) { .lp-topo { flex-wrap: wrap; } .lp-tit { flex-basis: 100%; } .lp-pag { flex: 1; } }

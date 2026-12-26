@@ -251,7 +251,6 @@ test('reimpressão pelo card da Fila usa os dados do registro offline, sem rede'
     await aOfflineSalvar({
       uuid_cliente: 'uuid-fila-etq-teste',
       ponto_id: 'ponto-teste-etq',
-      campanha_ano: 2026, campanha_ordem: 'segunda',
       data_coleta: '2026-08-20', hora_coleta: '10:00',
       coletor_id: 'coletor-teste-etq',
       codigo_amostra: 'COL-2026-0077',
