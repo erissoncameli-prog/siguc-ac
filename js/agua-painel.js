@@ -727,7 +727,7 @@ function aguaPainelColetaDetalheHTML(ponto, c) {
       <div class="adet-cards">
         <div class="adet-card">
           <span class="adet-card-tit">IQA</span>
-          <strong class="adet-card-valor" style="color:${AGUA_IQA_FAIXA_COR[c.iqa_faixa] || AGUA_SEM_IQA_COR}">${c.iqa != null ? Number(c.iqa).toFixed(1) : '—'}</strong>
+          <strong class="adet-card-valor" style="color:${_agvCor(AGUA_IQA_FAIXA_COR[c.iqa_faixa] || AGUA_SEM_IQA_COR)}">${c.iqa != null ? Number(c.iqa).toFixed(1) : '—'}</strong>
           <span class="adet-card-sub">${esc(c.iqa_faixa || 'Sem dado suficiente')}</span>
         </div>
         <div class="adet-card">

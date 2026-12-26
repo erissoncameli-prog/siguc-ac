@@ -7,7 +7,19 @@
    usuário em agua-relatorios ("cara de IA") e a regra da mesa é uma fonte só (só "SIGUC" em Fraunces) */
 body.mesa .adash-titulo, body.mesa .rhb-bacia-nome { font-family: var(--font-sans); letter-spacing: -.02em; }
 
-body.mesa .adash-card { background: var(--sup); border-color: var(--lin); box-shadow: none; }
+/* o cartão de destaque (azul, letra branca) fica como está: com o fundo do tema o número sumia */
+body.mesa .adash-card { box-shadow: none; }
+body.mesa .adash-card:not(.adash-card-escuro) { background: var(--sup); border-color: var(--lin); }
+
+/* gráficos de js/agua-iqa-visual.js */
+body.mesa :is(.adash, .modal-overlay) {
+  --agv-txt: var(--txt); --agv-txt2: var(--txt-forte-2); --agv-txt3: var(--txt-2); --agv-txt4: var(--txt-2);
+  --agv-lin: var(--bg-2); --agv-trilho: var(--bg-2); --agv-sup: var(--sup);
+}
+body.mesa .adash svg text { font-family: var(--font-sans); }   /* o número da rosca e do medidor saía em Fraunces */
+html[data-tema="escuro"] body.mesa :is(.adash, .modal-overlay) { --agv-otima: #4F7BEA; --agv-pessima: #B04CC4; }
+html[data-tema="escuro"] body.mesa .adash .agv-fill { fill: var(--agv-e); }
+html[data-tema="escuro"] body.mesa .adash .agv-stroke { stroke: var(--agv-e); }
 body.mesa .adet-param-violado { background: transparent; }
 body.mesa .adet-param-violado span, body.mesa .adet-param-violado strong { color: var(--erro); }
 body.mesa a.adash-pill { text-decoration: none; }

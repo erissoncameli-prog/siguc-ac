@@ -187,9 +187,11 @@ function aguaLaudoInterpretarValor(textoOcr, casasDecimais) {
 //   'nao_confirmado'  nada legível o bastante para CONFIRMAR, e nada
 //                     que contradiga. Não preenche sozinho: pede ao
 //                     técnico que olhe o recorte e libere.
-//   'confere'         pelo menos uma confirmação FORTE e nenhuma
-//                     contradição. Libera, listando em `avisos` o que
-//                     foi aceito apesar de ruído de OCR.
+//   'confere'         data E lugar confirmados (numa mesma viagem a
+//                     equipe coleta em vários pontos no mesmo dia, e o
+//                     mesmo ponto volta em outra campanha: um só não
+//                     basta). Libera, listando em `avisos` o que foi
+//                     aceito apesar de ruído de OCR.
 // Ilegível nunca é contradição — só deixa de confirmar. É essa
 // distinção que separa "o scanner borrou" de "é outra amostra".
 function _normalizar(s) {
@@ -234,20 +236,50 @@ function _tokens(s) {
   return _normalizar(s).split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !_PALAVRAS_VAZIAS.has(t))
 }
 
-// Um candidato (nome do ponto, rio, município, alias) "aparece" no
-// texto do laudo quando a MAIORIA das palavras significativas dele
-// tem correspondente aproximado no texto lido. Casar uma palavra só
-// de um nome composto não basta — senão "Rio Acre" casaria com
-// qualquer laudo que mencione um rio.
-function _apareceNoTexto(candidato, textoLido) {
-  const alvo = _tokens(candidato)
-  const texto = _tokens(textoLido)
-  if (!alvo.length || !texto.length) return false
-  const casados = alvo.filter(t => texto.some(u => _pareceMesmaPalavra(t, u))).length
-  return casados >= Math.ceil(alvo.length / 2)
+// Fração das palavras do nome que aparecem no texto lido (com a tolerância acima).
+function _fracao(nome, palavras) {
+  const alvo = _tokens(nome)
+  return alvo.length ? alvo.filter(t => palavras.some(u => _pareceMesmaPalavra(t, u))).length / alvo.length : 0
 }
 
-function aguaLaudoConferirIdentidade(lido, coletaAberta, ponto) {
+// O laudo escreve "Rio X / Município". Separa os dois, porque o rio sozinho não identifica o ponto:
+// 12 dos 17 dividem rio, e "Acre", "Branco" e "Tarauacá" são rio E parte de nome de município.
+function _separarProcedencia(texto, rios) {
+  const doRio = [], doLugar = []
+  for (const parte of texto.split(/[\/|\\;,–—]| - /)) {
+    let palavras = _tokens(parte)
+    if (/^\W*(rio|igarape)\b/.test(_normalizar(parte))) {
+      const rio = rios.map(_tokens).find(r => r.length && r.every(t => palavras.some(u => _pareceMesmaPalavra(t, u))))
+      if (rio) {
+        doRio.push(...rio)
+        palavras = palavras.filter(u => !rio.some(t => _pareceMesmaPalavra(t, u)))
+      }
+    }
+    doLugar.push(...palavras)
+  }
+  return { doRio, doLugar }
+}
+
+// 'lugar' = o município (ou apelido) do ponto está no papel e nenhum outro ponto casa melhor;
+// 'rio' = só o rio aparece, e ele tem mais de um ponto; 'outro' = o papel diz outro lugar.
+function _conferirProcedencia(texto, ponto, outros) {
+  const { doRio, doLugar } = _separarProcedencia(texto, [ponto, ...outros].map(p => p?.rio).filter(Boolean))
+  const nota = p => {
+    const lugar = Math.max(0, ...[p.nome, p.municipio, ...(p.codigos_alias || [])].filter(Boolean).map(n => _fracao(n, doLugar)))
+    return lugar < 0.5 ? 0 : lugar + (_fracao(p.rio, doRio) === 1 ? 0.1 : 0)
+  }
+  const minha = nota(ponto)
+  const rivais = outros.filter(p => p.id !== ponto.id && _normalizar(p.municipio) !== _normalizar(ponto.municipio))
+  if (minha > Math.max(0, ...rivais.map(nota))) return 'lugar'
+  if (rivais.some(p => nota(p) > 0)) return 'outro'
+  if (doRio.length && _fracao(ponto.rio, doRio) === 1) {
+    return outros.length && !rivais.some(p => _normalizar(p.rio) === _normalizar(ponto.rio)) ? 'lugar' : 'rio'
+  }
+  return 'outro'
+}
+
+// `outros` = os pontos cadastrados, para reconhecer quando o papel é de outro lugar.
+function aguaLaudoConferirIdentidade(lido, coletaAberta, ponto, outros = []) {
   const problemas = []     // contradições — bloqueiam
   const avisos = []        // aceito apesar de ruído de OCR, ou ilegível
   const confirmacoes = []  // o que de fato confirmou a amostra
@@ -268,8 +300,8 @@ function aguaLaudoConferirIdentidade(lido, coletaAberta, ponto) {
         confirmacoes.push({ campo: 'data_coleta', valor: `${dia}/${mes}/${ano}` })
       } else if (!anoPlausivel) {
         // Ano impossível: é o erro de dígito conhecido do scanner, não
-        // outra amostra. Dia e mês batendo já confirmam — mas só de
-        // forma FRACA, então isto sozinho não libera o autofill.
+        // outra amostra. Dia e mês batendo confirmam a data.
+        confirmacoes.push({ campo: 'data_coleta', valor: `${dia}/${mes}` })
         avisos.push({ campo: 'data_coleta', pdf: `${dia}/${mes}/${ano}`, tela: coletaAberta.data_coleta, motivo: 'ano_ilegivel' })
       } else {
         problemas.push({ campo: 'data_coleta', pdf: `${dia}/${mes}/${ano}`, tela: coletaAberta.data_coleta })
@@ -285,21 +317,16 @@ function aguaLaudoConferirIdentidade(lido, coletaAberta, ponto) {
   }
 
   // ── Procedência ─────────────────────────────────────────────
-  // O laudo escreve livre ("Rio X / Bairro Y"), então basta achar
-  // QUALQUER identificador do ponto no texto — agora por semelhança,
-  // não por substring exata (o OCR troca letra).
   const texto = _normalizar(lido.procedencia)
-  const candidatos = [ponto?.nome, ponto?.rio, ponto?.municipio, ...(ponto?.codigos_alias || [])].filter(Boolean)
-  if (!texto) {
-    avisos.push({ campo: 'procedencia', pdf: '(não lido)', tela: `${ponto?.nome || ''} (${ponto?.rio || ''})`, motivo: 'ilegivel' })
-  } else if (candidatos.some(c => _apareceNoTexto(c, texto))) {
-    confirmacoes.push({ campo: 'procedencia', valor: lido.procedencia })
-  } else {
-    problemas.push({ campo: 'procedencia', pdf: lido.procedencia || '(não lido)', tela: `${ponto?.nome || ''} (${ponto?.rio || ''})` })
-  }
+  const naTela = [ponto?.municipio || ponto?.nome, ponto?.rio].filter(Boolean).join(' · ')
+  const lugar = texto && ponto ? _conferirProcedencia(texto, ponto, outros) : null
+  if (lugar === 'lugar') confirmacoes.push({ campo: 'procedencia', valor: lido.procedencia })
+  else if (lugar === 'outro') problemas.push({ campo: 'procedencia', pdf: lido.procedencia, tela: naTela })
+  else avisos.push({ campo: 'procedencia', pdf: lido.procedencia || '(não lido)', tela: naTela, motivo: lugar === 'rio' ? 'so_rio' : 'ilegivel' })
 
+  const confirmou = campo => confirmacoes.some(c => c.campo === campo)
   const nivel = problemas.length ? 'divergente'
-    : confirmacoes.length ? 'confere'
+    : confirmou('data_coleta') && confirmou('procedencia') ? 'confere'
     : 'nao_confirmado'
 
   return { ok: nivel === 'confere', nivel, problemas, avisos, confirmacoes }
@@ -331,7 +358,18 @@ function aguaLaudoExtrairDataPlausivel(texto) {
 // a tela de lançamento já tem carregado — nunca uma consulta nova.
 // Devolve SEMPRE os recortes em dataURL (para a conferência lado a
 // lado) e NUNCA grava nada.
-async function aguaLaudoProcessarPdf(arquivo, { template, coletaAberta, ponto, onProgresso } = {}) {
+//
+// Uma leitura por vez: o leitor de texto é um só e troca de modo no meio (identificação × número),
+// então duas ao mesmo tempo se estragariam. `continuar()` falso = a pessoa já saiu; devolve null.
+let _filaLeitura = Promise.resolve()
+function aguaLaudoProcessarPdf(arquivo, opts = {}) {
+  const vez = _filaLeitura.then(() => _processarPdf(arquivo, opts))
+  _filaLeitura = vez.catch(() => {})
+  return vez
+}
+
+async function _processarPdf(arquivo, { template, coletaAberta, ponto, pontos, onProgresso, continuar = () => true }) {
+  if (!continuar()) return null
   onProgresso?.('Abrindo o PDF…')
   const { canvas } = await _renderizarPagina(arquivo)
 
@@ -345,7 +383,7 @@ async function aguaLaudoProcessarPdf(arquivo, { template, coletaAberta, ponto, o
     recortesIdentidade[campo] = canvasRecorte.toDataURL('image/png')
   }
 
-  const identidade = aguaLaudoConferirIdentidade(lidoIdentidade, coletaAberta || {}, ponto || {})
+  const identidade = aguaLaudoConferirIdentidade(lidoIdentidade, coletaAberta || {}, ponto || {}, pontos)
   // Fora da trava de identidade de propósito (ver
   // aguaLaudoExtrairDataPlausivel) — só populado quando o texto lido
   // tem um ano plausível.
@@ -356,6 +394,7 @@ async function aguaLaudoProcessarPdf(arquivo, { template, coletaAberta, ponto, o
   let i = 0
   for (const [campo, caixa] of Object.entries(template.campos || {})) {
     i++
+    if (!continuar()) return null
     onProgresso?.(`Lendo parâmetros… (${i}/${total})`)
     const canvasRecorte = _recortar(canvas, caixa)
     const { texto, confianca } = await _ocrNumero(worker, canvasRecorte)

@@ -59,10 +59,10 @@ async function aguaAlertasAvaliar(db, { pontoId, ordem, valores, campanhaId = nu
     if (error) throw error
     return Array.isArray(data) ? data : []
   } catch (e) {
-    // Sem rede ou sem permissão: silêncio. Alerta é ajuda, não
-    // requisito — falhar aqui nunca pode impedir alguém de gravar.
+    // Nunca impede de gravar, mas também não passa por "nada a conferir": null = não deu para
+    // conferir. O app cai na faixa guardada; a mesa avisa e pergunta antes de salvar.
     console.warn('[agua-alertas]', e?.message || e)
-    return []
+    return null
   }
 }
 
@@ -154,8 +154,8 @@ function aguaAlertasResumoHTML(alertas, { titulo = 'Confira antes de salvar' } =
       + `${aguaAlertaEsc(AGUA_ALERTA_PARAM_ROTULO[a.parametro] || a.parametro)}: ${aguaAlertaEsc(a.mensagem)}</li>`
   }).join('')
   const grave = alertas.some(a => a.nivel === 'bloqueio')
-  return `<div style="background:${grave ? '#FEF2F2' : '#FFFBEB'};border:1px solid ${grave ? '#FECACA' : '#FDE68A'};
-      border-radius:8px;padding:10px 12px;font-size:12.5px;color:#374151;margin-bottom:12px">
+  return `<div class="agua-alertas" style="background:var(--agal-fundo,${grave ? '#FEF2F2' : '#FFFBEB'});border:1px solid var(--agal-borda,${grave ? '#FECACA' : '#FDE68A'});
+      border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--agal-txt,#374151);margin-bottom:12px">
     <div style="font-weight:600;margin-bottom:4px">${aguaAlertaEsc(titulo)}</div>
     <ul style="margin:0;padding-left:18px">${linhas}</ul>
     <div style="margin-top:6px;opacity:.8">Conformidade com o padrão CONAMA é leitura separada — não aparece aqui.</div>

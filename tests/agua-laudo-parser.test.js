@@ -76,6 +76,14 @@ async function comOcr(page) {
 
 // Processa uma fixture real no navegador — chama o pipeline completo
 // exatamente como agua-laudos.html chamaria.
+const PONTOS = [
+  ['Plácido de Castro', 'Rio Abunã'], ['Assis Brasil', 'Rio Acre'], ['Brasiléia', 'Rio Acre'], ['Porto Acre', 'Rio Acre'],
+  ['Rio Branco', 'Rio Acre'], ['Xapuri', 'Rio Acre'], ['Feijó', 'Rio Envira'], ['Sena Madureira', 'Rio Iaco'],
+  ['Senador Guiomard', 'Rio Iquiri'], ['Cruzeiro do Sul', 'Rio Juruá'], ['Marechal Thaumaturgo', 'Rio Juruá'],
+  ['Porto Walter', 'Rio Juruá'], ['Mâncio Lima', 'Rio Môa'], ['Manoel Urbano', 'Rio Purus'], ['Santa Rosa do Purus', 'Rio Purus'],
+  ['Jordão', 'Rio Tarauacá'], ['Tarauacá', 'Rio Tarauacá'],
+].map(([nome, rio], i) => ({ id: 'p' + i, nome, rio, municipio: nome, codigos_alias: [] }));
+
 async function processarFixture(page, nomeArquivo, { coletaAberta, ponto }) {
   return page.evaluate(async ({ url, coletaAberta, ponto, template }) => {
     const resp = await fetch(url)
@@ -239,6 +247,32 @@ test.describe('trava de identidade (§3.3 do plano) — nunca autofill com amost
     expect(r.nivel).toBe('divergente')
     expect(r.problemas.map(p => p.campo)).toContain('procedencia')
   })
+
+  test('com os 17 pontos cadastrados, só o ponto do papel confere', async ({ page }) => {
+    await comOcr(page)
+    const r = await page.evaluate(pontos => {
+      const ler = (procedencia, ponto) => aguaLaudoConferirIdentidade({ data_coleta: '15/09/2025', procedencia }, { data_coleta: '2025-09-15' }, ponto, pontos).nivel;
+      const erros = [];
+      for (const papel of pontos) for (const aberto of pontos) {
+        const deu = ler(`${papel.rio}/ ${papel.municipio}`, aberto);
+        if (deu !== (papel === aberto ? 'confere' : 'divergente')) erros.push([papel.nome, aberto.nome, deu]);
+      }
+      const p = nome => pontos.find(x => x.nome === nome);
+      return { erros,
+        soRioDividido: ler('Rio Acre', p('Porto Acre')),
+        soRioComNomeDeMunicipio: ler('Rio Tarauacá', p('Tarauacá')),
+        soRioUnico: ler('Rio Abunã', p('Plácido de Castro')),
+        soMunicipio: ler('Xapuri', p('Xapuri')),
+        apelido: ler('Rio Purus / Santa Rosa', p('Santa Rosa do Purus')),
+        comRuido: ler('Rio Acre / Brasileia |', p('Brasiléia')),
+        semData: aguaLaudoConferirIdentidade({ data_coleta: '', procedencia: 'Rio Acre / Xapuri' }, { data_coleta: '2025-09-15' }, p('Xapuri'), pontos).nivel };
+    }, PONTOS);
+    expect(r.erros).toEqual([]);
+    expect(r).toMatchObject({
+      soRioDividido: 'nao_confirmado', soRioComNomeDeMunicipio: 'nao_confirmado', soRioUnico: 'confere',
+      soMunicipio: 'confere', apelido: 'confere', comRuido: 'confere', semData: 'nao_confirmado',
+    });
+  });
 
   test('alias cadastrado (grafia errada da série histórica) também confere, não só o nome oficial', async ({ page }) => {
     await comOcr(page)

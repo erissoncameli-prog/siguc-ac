@@ -70,3 +70,7 @@
 .aq-ok-txt { color: var(--sucesso); }
 .aq-erro-txt { color: var(--erro); }
 .aq-alerta-txt { color: var(--aviso); font-weight: 600; }
+@media (max-width: 640px) {   /* a ação fica à vista enquanto a tabela rola de lado */
+  .aq-acao { position: sticky; right: 0; background: var(--branco); box-shadow: -8px 0 8px -8px rgba(0,0,0,.25); }
+}
+body.mesa .agua-alertas { --agal-fundo: var(--sup-2); --agal-borda: var(--lin-forte); --agal-txt: var(--txt-forte-2); }   /* resumo de js/agua-alertas.js */

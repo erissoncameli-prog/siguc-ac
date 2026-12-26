@@ -183,7 +183,7 @@ test.describe('caminho online — a RPC é a autoridade', () => {
     expect(chamada.args.p_valores).toEqual({ ph: 7.2, od: 6.5 });
   });
 
-  test('RPC que falha devolve lista vazia — nunca impede gravar', async ({ page }) => {
+  test('RPC que falha devolve null (não conferido), nunca "nada a conferir", e nunca lança', async ({ page }) => {
     await comAvaliador(page);
     const r = await page.evaluate(async () => {
       const comErro   = { rpc: () => Promise.resolve({ error: { message: 'offline' } }) };
@@ -195,8 +195,8 @@ test.describe('caminho online — a RPC é a autoridade', () => {
                                            { pontoId: null, ordem: 'primeira', valores: { ph: 7 } }),
       };
     });
-    expect(r.erro).toEqual([]);
-    expect(r.excecao).toEqual([]);
+    expect(r.erro).toBeNull();
+    expect(r.excecao).toBeNull();
     expect(r.semPonto).toEqual([]);
   });
 

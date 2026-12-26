@@ -318,7 +318,7 @@ test('Histórico: gráfico por ponto e lista de minhas coletas', async ({ page }
   // 2 pontos com IQA (círculos preenchidos, um deles em quarentena — mesma
   // cautela do mapa: nunca esconder, só marcar preenchimento fraco) + 1
   // vazado (aguardando_lab, sem IQA ainda, tracejado)
-  const circulosPreenchidos = page.locator('#h-ponto-grafico circle[stroke="#fff"]')
+  const circulosPreenchidos = page.locator('#h-ponto-grafico circle[r="5"]')
   await expect(circulosPreenchidos).toHaveCount(2)
   const circuloQuarentena = page.locator('#h-ponto-grafico circle[fill-opacity="0.5"]')
   await expect(circuloQuarentena).toHaveCount(1)

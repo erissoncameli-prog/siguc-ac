@@ -168,7 +168,7 @@
 .adash-card > * { flex-shrink:0 }
 .adash-kpis { display:flex; flex-direction:column; gap:16px; min-width:0 }
 .adash-card-escuro { background:linear-gradient(160deg,var(--adash-azul) 0%,var(--adash-azul-esc) 100%); border-color:var(--adash-azul-esc); color:#fff }
-.adash-card-escuro .adash-card-tit, .adash-card-escuro .adash-card-pe { color:rgba(255,255,255,.72) }
+.adash-card-escuro .adash-card-tit, .adash-card-escuro .adash-card-pe { color:rgba(255,255,255,.88) }
 .adash-card-escuro .adash-num { color:#fff }
 .adash-card-topo { display:flex; align-items:flex-start; gap:10px; margin-bottom:12px }
 .adash-card-tit { font-size:14.5px; font-weight:700; color:var(--cinza-900); margin:0 }
@@ -192,7 +192,7 @@
 .adash-delta.baixa { background:var(--erro-bg); color:var(--erro) }
 .adash-delta.neutro { background:var(--cinza-100); color:var(--cinza-600) }
 .adash-card-escuro .adash-delta { background:rgba(255,255,255,.14); color:#D8F3DC }
-.adash-card-escuro .adash-delta.baixa { background:rgba(252,165,165,.2); color:#FECACA }
+.adash-card-escuro .adash-delta.baixa { background:rgba(252,165,165,.2); color:#fff }
 
 .adash-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px }
 .adash-chip {

@@ -157,7 +157,7 @@ function aguaKpisFilaHTML(lista, labelFn, statusCounts, containerId) {
           <p class="adash-card-tit-sub">Quantas coletas em cada faixa de dias</p></div>
       </div>
       ${aguaIqaBarrasHTML(s.faixas.map(f => ({ label: f.label, valor: f.n, valorTexto: String(f.n), titulo: `${f.n} coleta(s) entre ${f.label} dias esperando` })),
-        { max: Math.max(1, ...s.faixas.map(f => f.n)), height: 170, corBase: '#FDE68A', corTopo: '#B91C1C' })}
+        { max: Math.max(1, ...s.faixas.map(f => f.n)), height: 170, corBase: '#FDE68A', corTopo: '#B91C1C', corBaseEsc: '#8A6A1E', corTopoEsc: '#E8695D' })}
       <p class="adash-card-pe">${maisAntiga}</p>
     </div>
   </div>`
@@ -192,7 +192,7 @@ function aguaKpisQuarentenaHTML(lista, totalColetas, labelFn, statusCounts, cont
           <p class="adash-card-tit-sub">Quantas coletas em cada faixa de dias</p></div>
       </div>
       ${aguaIqaBarrasHTML(s.faixas.map(f => ({ label: f.label, valor: f.n, valorTexto: String(f.n), titulo: `${f.n} coleta(s) entre ${f.label} dias em quarentena` })),
-        { max: Math.max(1, ...s.faixas.map(f => f.n)), height: 170, corBase: '#FDE68A', corTopo: '#B91C1C' })}
+        { max: Math.max(1, ...s.faixas.map(f => f.n)), height: 170, corBase: '#FDE68A', corTopo: '#B91C1C', corBaseEsc: '#8A6A1E', corTopoEsc: '#E8695D' })}
       <p class="adash-card-pe">${maisAntiga}</p>
     </div>
   </div>`

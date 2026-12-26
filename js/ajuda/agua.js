@@ -72,7 +72,7 @@
           { titulo: 'Escolha o laboratório', alvo: '#lz-laboratorio', texto: 'O que assinou o laudo.' },
           { titulo: 'Anexe o PDF', alvo: '#lz-arquivo', texto: 'O arquivo fica guardado junto com a coleta.' },
           { titulo: 'Deixe o SIGUC ler', alvo: '#lz-parser-area', texto: '**Ler laudo automaticamente** propõe os valores e mostra o pedaço do papel ao lado. Compare um por um: a leitura pode errar.', nota: 'Se a data ou o ponto do laudo não baterem com a coleta, nada é preenchido.' },
-          { titulo: 'Confira os números', alvo: '#lz-lab', texto: 'Dá para digitar ou corrigir qualquer valor. Atenção à vírgula e à unidade.' },
+          { titulo: 'Confira os números', alvo: '#lz-lab', texto: 'Dá para digitar ou corrigir qualquer valor, com vírgula. Se o laudo traz **<1**, digite assim mesmo: o SIGUC guarda que ficou abaixo do limite.' },
           { titulo: 'Data de recebimento', alvo: '#lz-recebimento', texto: 'O dia em que a amostra chegou ao laboratório. Se demorou demais, aparece um aviso, mas dá para salvar.' },
           { titulo: 'Agora é com você', alvo: '#btn-salvar-laudo', texto: 'Leia os avisos e clique em **Salvar laudo**.', nota: NAO_SALVA },
         ] },

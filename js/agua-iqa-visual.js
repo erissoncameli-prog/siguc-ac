@@ -69,6 +69,14 @@ function aguaIqaChipHTML(iqa, faixa, fb, provisorio) {
     <span style="width:9px;height:9px;border-radius:50%;background:${cor}"></span>${Number(iqa).toFixed(0)} · ${faixa}${provisorio ? ' · em conferência' : ''}</span>`
 }
 
+// ── Cor dos gráficos por tema ────────────────────────────────────
+// Texto, grade e trilho leem `--agv-*`, que só a mesa define (css/agua-painel-mesa.css); no app, no painel
+// público e em papel vale a cor escrita ao lado. Das cinco faixas, só Ótima e Péssima somem no fundo
+// escuro (2,6:1 e 2,1:1) e têm outro tom lá. A paleta inteira do escuro passou no validate_palette.js.
+const _agvCor = cor => cor === '#1D4ED8' ? 'var(--agv-otima,#1D4ED8)' : cor === '#86198F' ? 'var(--agv-pessima,#86198F)' : cor
+// Escala de um tom só: `clara` no atributo, `escura` para o CSS do tema escuro.
+const _agvPar = (attr, clara, escura) => `${attr}="${clara}" class="agv-${attr}" style="--agv-e:${escura}"`
+
 // ── Gráfico de linha do IQA por campanha (SVG desenhado à mão — o
 // projeto não tem lib de gráfico, mesmo padrão do painel-resumo de
 // pages/mapa.html) ──────────────────────────────────────────────
@@ -85,15 +93,15 @@ function aguaIqaGraficoHTML(pontos, opts) {
   const plotW = w - PAD_L - PAD_R, plotH = h - PAD_T - PAD_B
   const n = pontos.length
 
-  if (!n) return '<p style="text-align:center;color:#9CA3AF;font-size:13px;padding:24px 0">Sem coletas com IQA calculado neste ponto ainda</p>'
+  if (!n) return '<p style="text-align:center;color:var(--agv-txt4,#9CA3AF);font-size:13px;padding:24px 0">Sem coletas com IQA calculado neste ponto ainda</p>'
 
   const x = i => n === 1 ? PAD_L + plotW / 2 : PAD_L + (plotW * i) / (n - 1)
   const y = v => PAD_T + plotH * (1 - Math.max(0, Math.min(100, v)) / 100)
 
   // Grade horizontal recessiva (0/25/50/75/100)
   const grade = [0, 25, 50, 75, 100].map(v => `
-    <line x1="${PAD_L}" y1="${y(v)}" x2="${w - PAD_R}" y2="${y(v)}" stroke="#E5E7EB" stroke-width="1"/>
-    <text x="${PAD_L - 6}" y="${y(v) + 3}" font-size="9" fill="#9CA3AF" text-anchor="end" font-family="var(--font-mono,monospace)">${v}</text>`).join('')
+    <line x1="${PAD_L}" y1="${y(v)}" x2="${w - PAD_R}" y2="${y(v)}" style="stroke:var(--agv-lin,#E5E7EB)" stroke-width="1"/>
+    <text x="${PAD_L - 6}" y="${y(v) + 3}" font-size="9" style="fill:var(--agv-txt4,#9CA3AF)" text-anchor="end" font-family="var(--font-mono,monospace)">${v}</text>`).join('')
 
   // Segmentos de linha, quebrando em pontos sem IQA (nunca interpola
   // por cima de um vazio — mesmo espírito do "ponto vazado" do mapa).
@@ -124,7 +132,7 @@ function aguaIqaGraficoHTML(pontos, opts) {
     const fillOpacity = quarentena ? .5 : 1
     const iqaTexto = Number(p.iqa).toFixed(1).replace('.', ',')
     const dica = `${rotulo} — IQA ${iqaTexto}${p.faixa ? ' · ' + _aguaEsc(p.faixa) : ''}${quarentena ? ' · em conferência' : ''}`
-    return `<circle cx="${x(i)}" cy="${y(p.iqa)}" r="5" fill="${cor}" fill-opacity="${fillOpacity}" stroke="#fff" stroke-width="1.5"><title>${dica}</title></circle>`
+    return `<circle cx="${x(i)}" cy="${y(p.iqa)}" r="5" fill-opacity="${fillOpacity}" style="fill:${_agvCor(cor)};stroke:var(--agv-sup,#fff)" stroke-width="1.5"><title>${dica}</title></circle>`
   }).join('')
 
   // Rótulos do eixo X — só a cada N para não amontoar em telas
@@ -132,7 +140,7 @@ function aguaIqaGraficoHTML(pontos, opts) {
   // evita usando campanha por índice, não data contínua).
   const passo = Math.max(1, Math.ceil(n / 6))
   const rotulos = pontos.map((p, i) => (i % passo !== 0 && i !== n - 1) ? '' : `
-    <text x="${x(i)}" y="${h - 8}" font-size="9" fill="#9CA3AF" text-anchor="middle">${p.label}</text>`).join('')
+    <text x="${x(i)}" y="${h - 8}" font-size="9" style="fill:var(--agv-txt4,#9CA3AF)" text-anchor="middle">${p.label}</text>`).join('')
 
   // `opts.semLegenda`: série cujos pontos NÃO têm faixa (ex.: IQA médio
   // de uma bacia por campanha, em pages/rh-bacias.html) — mostrar a
@@ -140,8 +148,8 @@ function aguaIqaGraficoHTML(pontos, opts) {
   // feita (classificar uma média seria recalcular o que
   // agua_iqa_faixa() faz no banco).
   const legenda = o.semLegenda ? '' : AGUA_IQA_FAIXA_ORDEM.map(f => `
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#6B7280">
-      <span style="width:8px;height:8px;border-radius:50%;background:${AGUA_IQA_FAIXA_COR[f]}"></span>${f}</span>`).join('')
+    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--agv-txt3,#6B7280)">
+      <span style="width:8px;height:8px;border-radius:50%;background:${_agvCor(AGUA_IQA_FAIXA_COR[f])}"></span>${f}</span>`).join('')
 
   const temQuarentena = pontos.some(p => p.status === 'quarentena')
 
@@ -159,7 +167,7 @@ function aguaIqaGraficoHTML(pontos, opts) {
   return `
     ${corpo}
     ${legenda ? `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px">${legenda}</div>` : ''}
-    ${temQuarentena ? '<p style="text-align:center;font-size:10px;color:#9CA3AF;margin-top:4px">Preenchimento fraco = ainda em conferência (dado não verificado)</p>' : ''}`
+    ${temQuarentena ? '<p style="text-align:center;font-size:10px;color:var(--agv-txt4,#9CA3AF);margin-top:4px">Preenchimento fraco = ainda em conferência (dado não verificado)</p>' : ''}`
 }
 
 // ── Primitivos do painel (pages/agua-relatorios.html) ────────────
@@ -194,8 +202,8 @@ function _aguaEsc(s) {
 // fica cinza. O número no centro é o dado; a cor só reforça.
 function aguaIqaGaugeHTML(pct, opts) {
   const o = Object.assign({
-    width: 280, segmentos: 34, corDe: '#7FD4A8', corAte: '#1F4E2C',
-    vazio: '#E5E7EB', rotulo: '', vazioTexto: '—',
+    width: 280, segmentos: 34, corDe: '#7FD4A8', corAte: '#1F4E2C', corDeEsc: '#3B7A5C', corAteEsc: '#8FE0B6',
+    vazio: 'var(--agv-lin,#E5E7EB)', rotulo: '', vazioTexto: '—',
   }, opts || {})
   const w = o.width, cx = w / 2, cy = w / 2
   const rOut = w / 2 - 6, rIn = rOut - Math.max(14, w * 0.075)
@@ -208,8 +216,9 @@ function aguaIqaGaugeHTML(pct, opts) {
   for (let i = 0; i < n; i++) {
     const ang = Math.PI * ((i + 0.5) / n) + Math.PI // 180° → 360°
     const cos = Math.cos(ang), sin = Math.sin(ang)
-    const cor = i < preenchidos ? _aguaMistura(o.corDe, o.corAte, n === 1 ? 1 : i / (n - 1)) : o.vazio
-    segs += `<line x1="${(cx + rIn * cos).toFixed(1)}" y1="${(cy + rIn * sin).toFixed(1)}" x2="${(cx + rOut * cos).toFixed(1)}" y2="${(cy + rOut * sin).toFixed(1)}" stroke="${cor}" stroke-width="6" stroke-linecap="round"/>`
+    const passo = n === 1 ? 1 : i / (n - 1)
+    const cor = i < preenchidos ? _agvPar('stroke', _aguaMistura(o.corDe, o.corAte, passo), _aguaMistura(o.corDeEsc, o.corAteEsc, passo)) : `style="stroke:${o.vazio}"`
+    segs += `<line x1="${(cx + rIn * cos).toFixed(1)}" y1="${(cy + rIn * sin).toFixed(1)}" x2="${(cx + rOut * cos).toFixed(1)}" y2="${(cy + rOut * sin).toFixed(1)}" ${cor} stroke-width="6" stroke-linecap="round"/>`
   }
 
   // O rótulo fica FORA do SVG, em HTML: dentro dele, o texto de 12px
@@ -223,9 +232,9 @@ function aguaIqaGaugeHTML(pct, opts) {
     <svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${w}px;height:auto;margin:0 auto" role="img"
         aria-label="${_aguaEsc(o.rotulo || 'Medidor')}: ${temValor ? Math.round(pct) + '%' : 'sem dado'}">
       ${segs}
-      <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="'Fraunces',Georgia,serif" font-size="${Math.round(w * 0.145)}" font-weight="700" fill="#111827">${temValor ? Math.round(pct) + '%' : o.vazioTexto}</text>
+      <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="'Fraunces',Georgia,serif" font-size="${Math.round(w * 0.145)}" font-weight="700" style="fill:var(--agv-txt,#111827)">${temValor ? Math.round(pct) + '%' : o.vazioTexto}</text>
     </svg>
-    ${o.rotulo ? `<p style="font-size:12px;color:#6B7280;margin:-6px 0 0;line-height:1.35">${_aguaEsc(o.rotulo)}</p>` : ''}
+    ${o.rotulo ? `<p style="font-size:12px;color:var(--agv-txt3,#6B7280);margin:-6px 0 0;line-height:1.35">${_aguaEsc(o.rotulo)}</p>` : ''}
   </div>`
 }
 
@@ -267,7 +276,7 @@ function _aguaArcoCategoriasHTML(itens, opts) {
     ariaLabelPrefix: 'Distribuição', unidade: 'coleta', fonteCentro: "'DM Sans',sans-serif",
   }, opts || {})
   const total = itens.reduce((s, i) => s + i.n, 0)
-  if (!total) return `<p style="text-align:center;font-size:12px;color:#9CA3AF;margin:8px 0;padding:20px 0">${_aguaEsc(o.vazioMsg)}</p>`
+  if (!total) return `<p style="text-align:center;font-size:12px;color:var(--agv-txt4,#9CA3AF);margin:8px 0;padding:20px 0">${_aguaEsc(o.vazioMsg)}</p>`
 
   const w = o.largura, cx = w / 2, cy = w / 2
   const rOut = w / 2 - 6, rIn = rOut - Math.max(16, w * 0.11)
@@ -279,21 +288,21 @@ function _aguaArcoCategoriasHTML(itens, opts) {
   for (let i = 0; i < slots.length; i++) {
     const ang = Math.PI * ((i + 0.5) / n) + Math.PI // 180° → 360°, mesma fórmula do gauge
     const cos = Math.cos(ang), sin = Math.sin(ang)
-    segs += `<line x1="${(cx + rIn * cos).toFixed(1)}" y1="${(cy + rIn * sin).toFixed(1)}" x2="${(cx + rOut * cos).toFixed(1)}" y2="${(cy + rOut * sin).toFixed(1)}" stroke="${slots[i]}" stroke-width="7" stroke-linecap="round"/>`
+    segs += `<line x1="${(cx + rIn * cos).toFixed(1)}" y1="${(cy + rIn * sin).toFixed(1)}" x2="${(cx + rOut * cos).toFixed(1)}" y2="${(cy + rOut * sin).toFixed(1)}" style="stroke:${_agvCor(slots[i])}" stroke-width="7" stroke-linecap="round"/>`
   }
 
   const legenda = itens.map(i => `
-    <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#374151">
-      <span style="width:8px;height:8px;border-radius:2px;background:${i.cor}"></span>${_aguaEsc(i.label)}
-      <strong style="color:#111827">${i.n}</strong></span>`).join('')
+    <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--agv-txt2,#374151)">
+      <span style="width:8px;height:8px;border-radius:2px;background:${_agvCor(i.cor)}"></span>${_aguaEsc(i.label)}
+      <strong style="color:var(--agv-txt,#111827)">${i.n}</strong></span>`).join('')
 
   return `<div data-total="${total}" style="display:flex;flex-direction:column;align-items:center;gap:8px">
     <svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${w}px;height:auto;margin:0 auto" role="img"
         aria-label="${_aguaEsc(o.ariaLabelPrefix)}: ${_aguaEsc(itens.map(i => `${i.label} ${i.n}`).join(', '))}">
       ${segs}
-      <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="${o.fonteCentro}" font-size="${Math.round(w * 0.155)}" font-weight="700" fill="#111827">${total}</text>
+      <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="${o.fonteCentro}" font-size="${Math.round(w * 0.155)}" font-weight="700" style="fill:var(--agv-txt,#111827)">${total}</text>
     </svg>
-    <p style="font-size:10px;color:#6B7280;margin:-4px 0 0">${_aguaEsc(o.unidade)}${total !== 1 ? 's' : ''}</p>
+    <p style="font-size:10px;color:var(--agv-txt3,#6B7280);margin:-4px 0 0">${_aguaEsc(o.unidade)}${total !== 1 ? 's' : ''}</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center">${legenda}</div>
   </div>`
 }
@@ -305,9 +314,9 @@ function _aguaArcoCategoriasHTML(itens, opts) {
 // `itens`: [{ label, valor, valorTexto, titulo, fraco }] — `fraco`
 // marca dado ainda em conferência (quarentena), nunca escondido.
 function aguaIqaBarrasHTML(itens, opts) {
-  const o = Object.assign({ max: 100, height: 210, corBase: '#CDE9DA', corTopo: '#2D6A4F', vazio: 'Sem dado' }, opts || {})
+  const o = Object.assign({ max: 100, height: 210, corBase: '#CDE9DA', corTopo: '#2D6A4F', corBaseEsc: '#35694F', corTopoEsc: '#8FE0B6', vazio: 'Sem dado' }, opts || {})
   const lista = itens || []
-  if (!lista.length) return `<p style="text-align:center;color:#9CA3AF;font-size:12px;padding:28px 0">${_aguaEsc(o.vazio)}</p>`
+  if (!lista.length) return `<p style="text-align:center;color:var(--agv-txt4,#9CA3AF);font-size:12px;padding:28px 0">${_aguaEsc(o.vazio)}</p>`
 
   const larguraBarra = 52, gap = 16
   const w = lista.length * larguraBarra + (lista.length - 1) * gap
@@ -325,17 +334,17 @@ function aguaIqaBarrasHTML(itens, opts) {
     const rx = Math.min(12, larguraBarra / 2)
     return `<g>
       <title>${_aguaEsc(it.titulo || it.label)}${temValor ? ' — ' + _aguaEsc(it.valorTexto) : ''}</title>
-      <rect x="${x}" y="${y}" width="${larguraBarra}" height="${alt}" rx="${rx}" fill="${temValor ? (destaque ? o.corTopo : o.corBase) : '#F3F4F6'}" fill-opacity="${it.fraco ? .55 : 1}"/>
-      <rect x="${x + 6}" y="${yBadge}" width="${larguraBarra - 12}" height="19" rx="9.5" fill="#F3F4F6"/>
-      <text x="${x + larguraBarra / 2}" y="${yBadge + 13}" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" font-weight="700" fill="${temValor ? '#374151' : '#9CA3AF'}">${_aguaEsc(temValor ? it.valorTexto : '—')}</text>
-      <text x="${x + larguraBarra / 2}" y="${h - 12}" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="10.5" fill="#6B7280">${_aguaEsc(it.label)}</text>
+      <rect x="${x}" y="${y}" width="${larguraBarra}" height="${alt}" rx="${rx}" ${!temValor ? 'style="fill:var(--agv-trilho,#F3F4F6)"' : destaque ? _agvPar('fill', o.corTopo, o.corTopoEsc) : _agvPar('fill', o.corBase, o.corBaseEsc)} fill-opacity="${it.fraco ? .55 : 1}"/>
+      <rect x="${x + 6}" y="${yBadge}" width="${larguraBarra - 12}" height="19" rx="9.5" style="fill:var(--agv-trilho,#F3F4F6)"/>
+      <text x="${x + larguraBarra / 2}" y="${yBadge + 13}" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" font-weight="700" style="fill:${temValor ? 'var(--agv-txt2,#374151)' : 'var(--agv-txt4,#9CA3AF)'}">${_aguaEsc(temValor ? it.valorTexto : '—')}</text>
+      <text x="${x + larguraBarra / 2}" y="${h - 12}" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="10.5" style="fill:var(--agv-txt3,#6B7280)">${_aguaEsc(it.label)}</text>
     </g>`
   }).join('')
 
   const temFraco = lista.some(i => i.fraco)
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="xMidYMax meet"
       role="img" aria-label="Barras: ${_aguaEsc(lista.map(i => `${i.label} ${i.valorTexto || '—'}`).join(', '))}">${barras}</svg>
-    ${temFraco ? '<p style="font-size:10px;color:#9CA3AF;margin-top:2px">Barra esmaecida = inclui coleta ainda em conferência</p>' : ''}`
+    ${temFraco ? '<p style="font-size:10px;color:var(--agv-txt4,#9CA3AF);margin-top:2px">Barra esmaecida = inclui coleta ainda em conferência</p>' : ''}`
 }
 
 // Primitivo genérico de rosca (donut) — extraído desta função para
@@ -351,7 +360,7 @@ function _aguaRoscaHTML(itens, opts) {
   // passa DM Sans; o wrapper de IQA abaixo mantém o padrão antigo.
   const o = Object.assign({ tamanho: 156, espessura: 24, vazioMsg: 'Sem dado.', ariaLabelPrefix: 'Distribuição', unidade: 'coleta', fonteCentro: "'Fraunces',Georgia,serif" }, opts || {})
   const total = itens.reduce((s, i) => s + i.n, 0)
-  if (!total) return `<p style="text-align:center;font-size:12px;color:#9CA3AF;margin:8px 0;padding:20px 0">${_aguaEsc(o.vazioMsg)}</p>`
+  if (!total) return `<p style="text-align:center;font-size:12px;color:var(--agv-txt4,#9CA3AF);margin:8px 0;padding:20px 0">${_aguaEsc(o.vazioMsg)}</p>`
 
   const w = o.tamanho, cx = w / 2, cy = w / 2, r = (w - o.espessura) / 2
   const circ = 2 * Math.PI * r
@@ -362,15 +371,15 @@ function _aguaRoscaHTML(itens, opts) {
     const comprimento = Math.max(frac * circ - respiro, 0.01)
     const offset = -acumulado * circ
     acumulado += frac
-    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${i.cor}" stroke-width="${o.espessura}" stroke-linecap="butt"
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" style="stroke:${_agvCor(i.cor)}" stroke-width="${o.espessura}" stroke-linecap="butt"
       stroke-dasharray="${comprimento.toFixed(2)} ${(circ - comprimento).toFixed(2)}"
       stroke-dashoffset="${offset.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${_aguaEsc(i.label)}: ${i.n} ${o.unidade}${i.n !== 1 ? 's' : ''}</title></circle>`
   }).join('')
 
   const legenda = itens.map(i => `
-    <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#374151">
-      <span style="width:8px;height:8px;border-radius:2px;background:${i.cor}"></span>${_aguaEsc(i.label)}
-      <strong style="color:#111827">${i.n}</strong></span>`).join('')
+    <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--agv-txt2,#374151)">
+      <span style="width:8px;height:8px;border-radius:2px;background:${_agvCor(i.cor)}"></span>${_aguaEsc(i.label)}
+      <strong style="color:var(--agv-txt,#111827)">${i.n}</strong></span>`).join('')
 
   // `data-total` no wrapper: o total já está no centro da rosca (SVG),
   // mas texto dentro de <text> é incômodo de asserir em teste — o
@@ -378,10 +387,10 @@ function _aguaRoscaHTML(itens, opts) {
   return `<div data-total="${total}" style="display:flex;flex-direction:column;align-items:center;gap:10px">
     <svg viewBox="0 0 ${w} ${w}" style="display:block;width:${w}px;max-width:100%;height:auto" role="img"
         aria-label="${_aguaEsc(o.ariaLabelPrefix)}: ${_aguaEsc(itens.map(i => `${i.label} ${i.n}`).join(', '))}">
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#F3F4F6" stroke-width="${o.espessura}"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" style="stroke:var(--agv-trilho,#F3F4F6)" stroke-width="${o.espessura}"/>
       ${arcos}
-      <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-family="${o.fonteCentro}" font-size="${Math.round(w * 0.155)}" font-weight="700" fill="#111827">${total}</text>
-      <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="10" fill="#6B7280">${_aguaEsc(o.unidade)}${total !== 1 ? 's' : ''}</text>
+      <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-family="${o.fonteCentro}" font-size="${Math.round(w * 0.155)}" font-weight="700" style="fill:var(--agv-txt,#111827)">${total}</text>
+      <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="10" style="fill:var(--agv-txt3,#6B7280)">${_aguaEsc(o.unidade)}${total !== 1 ? 's' : ''}</text>
     </svg>
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center">${legenda}</div>
   </div>`

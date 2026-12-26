@@ -1,6 +1,6 @@
-// ── SIGUC Qualidade da Água — regras do app de campo ──────────
+// ── SIGUC Qualidade da Água — regras do app de campo e da mesa ──
 // Só regra pura: número digitado, data local, prazo e leitura do erro de envio.
-// Usado por pages/agua-app.html e js/agua-sync.js (e testável fora do navegador).
+// Usado por pages/agua-app.html, js/agua-sync.js e js/agua-lancamento.js (e testável fora do navegador).
 
 const A_SESSAO = 'siguc-agua-session'   // chave da sessão do Supabase neste app (localStorage)
 
