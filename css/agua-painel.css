@@ -194,6 +194,10 @@
 .adash-card-escuro .adash-delta { background:rgba(255,255,255,.14); color:#D8F3DC }
 .adash-card-escuro .adash-delta.baixa { background:rgba(252,165,165,.2); color:#fff }
 
+.adash-campanha {
+  width:100%; margin-bottom:14px; padding:8px 12px; border:1px solid var(--borda); border-radius:10px;
+  background:var(--branco); color:var(--cinza-700); font:inherit; font-size:12.5px; cursor:pointer;
+}
 .adash-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px }
 .adash-chip {
   border:1px solid var(--borda); background:var(--branco); color:var(--cinza-600);

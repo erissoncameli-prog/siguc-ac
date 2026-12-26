@@ -1,4 +1,4 @@
--- Mínimo do banco do SIGUC para testar a migration 410 num Postgres local e descartável (dados inventados).
+-- Mínimo do banco do SIGUC para testar as migrations 410 a 414 num Postgres local e descartável (dados inventados).
 -- Policies, permissões e gatilhos como estavam em produção antes dela.
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth; CREATE SCHEMA storage;
 GRANT USAGE ON SCHEMA auth, storage TO anon, authenticated;
@@ -9,10 +9,14 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(
 CREATE DOMAIN geometry AS text;
 CREATE FUNCTION st_makepoint(double precision, double precision) RETURNS geometry LANGUAGE sql AS $$ SELECT ('P ' || $1 || ' ' || $2)::geometry $$;
 CREATE FUNCTION st_setsrid(geometry, int) RETURNS geometry LANGUAGE sql AS $$ SELECT $1 $$;
+CREATE DOMAIN geography AS text;
+CREATE FUNCTION st_x(geometry) RETURNS double precision LANGUAGE sql AS $$ SELECT split_part($1, ' ', 2)::float8 $$;
+CREATE FUNCTION st_y(geometry) RETURNS double precision LANGUAGE sql AS $$ SELECT split_part($1, ' ', 3)::float8 $$;
+CREATE FUNCTION st_distance(geography, geography) RETURNS double precision LANGUAGE sql AS $$ SELECT CASE WHEN $1 IS NOT NULL AND $2 IS NOT NULL THEN 0 END $$;
 
 -- nivel: editar | visualizar | null · 1 e 2 coletam, 3 é da mesa, 4 só vê, 5 não tem acesso, 6 é super_admin
-CREATE TABLE usuarios (id uuid PRIMARY KEY, nivel text, admin boolean DEFAULT false);
-INSERT INTO usuarios SELECT ('00000000-0000-0000-0000-00000000000' || i)::uuid, (ARRAY['editar','editar','editar','visualizar',NULL,'editar'])[i], i = 6 FROM generate_series(1, 6) i;
+CREATE TABLE usuarios (id uuid PRIMARY KEY, nivel text, admin boolean DEFAULT false, nome_completo text);
+INSERT INTO usuarios (id, nivel, admin) SELECT ('00000000-0000-0000-0000-00000000000' || i)::uuid, (ARRAY['editar','editar','editar','visualizar',NULL,'editar'])[i], i = 6 FROM generate_series(1, 6) i;
 CREATE FUNCTION pode_editar(text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT nivel = 'editar' FROM usuarios WHERE id = auth.uid() $$;
 CREATE FUNCTION pode_ver(text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT nivel IN ('editar','visualizar') FROM usuarios WHERE id = auth.uid() $$;
 CREATE FUNCTION is_super_admin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT COALESCE((SELECT admin FROM usuarios WHERE id = auth.uid()), false) $$;
@@ -37,14 +41,16 @@ CREATE POLICY agua_fotos_campo_delete ON storage.objects FOR DELETE USING (bucke
 
 CREATE TYPE ordem_campanha_agua AS ENUM ('primeira','segunda');
 CREATE TYPE status_coleta_agua AS ENUM ('aguardando_lab','completo','quarentena');
-CREATE TABLE agua_campanhas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), ano smallint NOT NULL, ordem ordem_campanha_agua NOT NULL, observacoes text,
+CREATE TABLE agua_campanhas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), ano smallint NOT NULL, ordem ordem_campanha_agua NOT NULL, periodo text, observacoes text,
   criado_em timestamptz DEFAULT now(), atualizado_em timestamptz DEFAULT now(), UNIQUE (ano, ordem));
-CREATE TABLE agua_pontos_coleta (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, atualizado_em timestamptz DEFAULT now());
+CREATE TYPE classe_enquadramento_agua AS ENUM ('especial','classe_1','classe_2','classe_3','classe_4');
+CREATE TABLE agua_pontos_coleta (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, codigo_ana text, municipio text, rio text, bacia text,
+  classe_enquadramento classe_enquadramento_agua DEFAULT 'classe_2', uc_id uuid, geom geometry, ativo boolean DEFAULT true, atualizado_em timestamptz DEFAULT now());
 CREATE TABLE agua_laboratorios (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, atualizado_em timestamptz DEFAULT now());
 CREATE TABLE agua_equipamentos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, atualizado_em timestamptz DEFAULT now());
 CREATE TABLE agua_laudo_templates (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), laboratorio_id uuid, campos jsonb, atualizado_em timestamptz DEFAULT now());
 CREATE TABLE agua_prazos_analise (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), parametro text, prazo_horas numeric, atualizado_em timestamptz DEFAULT now());
-CREATE TABLE agua_limites_conama (classe text, parametro text, valor numeric, PRIMARY KEY (classe, parametro));
+CREATE TABLE agua_limites_conama (classe classe_enquadramento_agua, parametro text, operador text, valor numeric, valor_min numeric, valor_max numeric, PRIMARY KEY (classe, parametro));
 CREATE TABLE agua_codigos_reservados (codigo text PRIMARY KEY, reservado_por uuid, usado_em timestamptz);
 CREATE TABLE agua_coletas_contador (ano int PRIMARY KEY, ultimo int NOT NULL DEFAULT 0);
 CREATE TABLE agua_coletas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), ponto_id uuid NOT NULL REFERENCES agua_pontos_coleta(id), campanha_id uuid NOT NULL REFERENCES agua_campanhas(id),
@@ -94,7 +100,8 @@ INSERT INTO agua_equipamentos (id, nome) VALUES ('00000000-0000-0000-0002-000000
 INSERT INTO agua_laboratorios (id, nome) VALUES ('00000000-0000-0000-0003-000000000001', 'Lab 1');
 INSERT INTO agua_laudo_templates (id, campos) VALUES ('00000000-0000-0000-0004-000000000001', '{}');
 INSERT INTO agua_prazos_analise (parametro, prazo_horas) VALUES ('dbo', 48);
-INSERT INTO agua_limites_conama VALUES ('classe_2', 'dbo', 5);
+INSERT INTO agua_limites_conama VALUES ('classe_2','od','>=',5,NULL,NULL), ('classe_2','dbo','<=',5,NULL,NULL), ('classe_2','turbidez','<=',100,NULL,NULL),
+  ('classe_2','coliformes_termotolerantes','<=',1000,NULL,NULL), ('classe_2','ph','entre',NULL,6,9), ('classe_2','fosforo_total','<=',0.1,NULL,NULL);
 INSERT INTO agua_campanhas (ano, ordem, observacoes) VALUES (2016, 'primeira', 'série');
 -- série histórica: sem uuid_cliente
 INSERT INTO agua_coletas (id, ponto_id, campanha_id, data_coleta, ph, dbo, status) SELECT '00000000-0000-0000-0005-000000000001', '00000000-0000-0000-0001-000000000001', id, '2016-05-01', 7, 2, 'completo' FROM agua_campanhas;

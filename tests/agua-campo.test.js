@@ -64,7 +64,7 @@ test('coleta que ficou no meio do envio volta à fila e chega uma vez só', asyn
   const srv = criar()
   await abrir(page, srv)
   await page.evaluate(async () => {
-    await aOfflineSalvar({ uuid_cliente: 'u-1', ponto_id: 'p1', campanha_ano: 2026, campanha_ordem: 'segunda', data_coleta: '2026-12-10', ph: 7 })
+    await aOfflineSalvar({ uuid_cliente: 'u-1', ponto_id: 'p1', data_coleta: '2026-12-10', ph: 7 })
     await aOfflineMarcar('u-1', 'enviando')
     await atualizarBadgeFila()
   })
@@ -232,7 +232,7 @@ test.describe('relógio e idioma do aparelho', () => {
     await expect(page.locator('#f-data')).toHaveValue('2026-12-31')
     await page.locator('#btn-salvar').click()
     await expect(page.locator('#tela-home')).toBeVisible()
-    expect((await fila(page))[0]).toMatchObject({ data_coleta: '2026-12-31', campanha_ano: 2026, ph: 7.45 })
+    expect((await fila(page))[0]).toMatchObject({ data_coleta: '2026-12-31', ph: 7.45 })
     expect(await contraste(page, '#btn-ver-fila')).toBeGreaterThan(4.5)
     await page.locator('#btn-ver-fila').click()
     await expect(page.locator('#fila-lista')).toContainText('Coleta: 31/12/2026 às 19:30')
@@ -308,7 +308,7 @@ test('foto que já tinha chegado não prende o envio', async ({ page }) => {
   await page.evaluate(async () => {
     const foto_blob = 'data:image/jpeg;base64,' + btoa('foto')
     await aSubirArquivo(db, 'agua-fotos-campo', 'u-9', aSyncBase64ParaBlob(foto_blob), 'jpg')   // a resposta deste envio se perdeu
-    await aOfflineSalvar({ uuid_cliente: 'u-9', ponto_id: 'p1', campanha_ano: 2026, campanha_ordem: 'segunda', data_coleta: '2026-12-10', foto_blob })
+    await aOfflineSalvar({ uuid_cliente: 'u-9', ponto_id: 'p1', data_coleta: '2026-12-10', foto_blob })
     await aSyncRodar()
   })
   await expect.poll(async () => (await fila(page))[0].status).toBe('confirmado')
@@ -322,7 +322,7 @@ test('PIN errado várias vezes: o teclado espera, fechar o app não escapa e nad
   await page.clock.install({ time: new Date('2026-12-26T15:00:00Z') })
   const srv = criar(); srv.rede = false
   await aparelho(page, srv)
-  await page.evaluate(() => aOfflineSalvar({ uuid_cliente: 'u-1', ponto_id: 'p1', campanha_ano: 2026, campanha_ordem: 'segunda', data_coleta: '2026-12-10' }))
+  await page.evaluate(() => aOfflineSalvar({ uuid_cliente: 'u-1', ponto_id: 'p1', data_coleta: '2026-12-10' }))
   await page.reload()
   const erro = page.locator('#lock-erro'), tecla = n => page.locator(`#pin-keypad [data-v="${n}"]`)
   const errar = async () => { for (const n of '9999') await tecla(n).click(); await page.clock.runFor(1500) }

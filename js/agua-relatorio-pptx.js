@@ -62,7 +62,7 @@ function _agpptxSlideCapa(pres, labelBacia, periodoTxt, protocolo, filtrosTxt) {
   s.background = { color: AGPPTX_C.darkBg }
   s.addShape(pres.shapes.RECTANGLE, { x: 0, y: AGPPTX_H - 0.12, w: AGPPTX_W, h: 0.12, fill: { color: AGPPTX_C.gold }, line: { color: AGPPTX_C.gold, width: 0 } })
   s.addText('QUALIDADE DA ÁGUA — SIGUC-AC', { x: AGPPTX_M, y: 1.0, w: 9.2, h: 0.5, fontSize: 13, color: AGPPTX_C.green, fontFace: 'Calibri', bold: true, charSpacing: 2 })
-  const titulo = labelBacia === 'Sem bacia definida' ? labelBacia : `Bacia do ${labelBacia}`
+  const titulo = ['Sem bacia definida', 'Acre todo'].includes(labelBacia) ? labelBacia : `Bacia do ${labelBacia}`
   s.addText(titulo, { x: AGPPTX_M, y: 1.55, w: 9.2, h: 1.4, fontSize: 34, color: AGPPTX_C.txt, fontFace: 'Georgia', bold: true, valign: 'top' })
   s.addText(periodoTxt, { x: AGPPTX_M, y: 2.95, w: 9.2, h: 0.5, fontSize: 15, color: AGPPTX_C.goldLt, fontFace: 'Calibri' })
   // Filtros ativos (rio/status/faixa IQA/CONAMA) — mesma preocupação do
@@ -100,7 +100,7 @@ function _agpptxSlidePainel(pres, relatorio) {
     ['Pontos', String(r.nPontos)],
     ['Campanhas', String(relatorio.campanhas.length)],
     ['Coletas', String(r.totalColetas)],
-    ['IQA médio', r.iqaMedio != null ? r.iqaMedio.toFixed(1) : '—'],
+    ['IQA médio', aguaIqaTexto(r.iqaMedio)],
     ['Conforme CONAMA', r.pctConforme != null ? r.pctConforme.toFixed(0) + '%' : '—'],
     ['Em conferência', String(r.quarentena)],
   ]
@@ -137,15 +137,15 @@ function _agpptxSlidePainel(pres, relatorio) {
     s.addText('Nenhuma coleta com índice calculado no período.', { x: AGPPTX_M, y: yG + 0.5, w: meia, h: 0.4, fontSize: 10, color: AGPPTX_C.muted, align: 'center' })
   }
 
-  // Conformidade CONAMA — rosca com os TRÊS estados. "Sem limites
-  // cadastrados" é fatia própria, nunca somada a "conforme".
+  // Conformidade CONAMA — rosca com os quatro estados. Avaliação parcial e
+  // "sem limites" são fatias próprias, nunca somadas a "conforme".
   const xDir = AGPPTX_M + meia + 0.3
   s.addText('CONFORMIDADE CONAMA', { x: xDir, y: yG - 0.28, w: meia, h: 0.25, fontSize: 8, bold: true, color: AGPPTX_C.darkBg, fontFace: 'Calibri', charSpacing: 0.5, margin: 0 })
-  const semLimites = r.totalColetas - r.comConama
   const fatias = [
     ['Conforme', r.conforme, '059669'],
-    ['Com violação', r.comConama - r.conforme, 'C2410C'],
-    ['Sem limites cadastrados', semLimites, '9CA3AF'],
+    ['Com violação', r.violacao, 'C2410C'],
+    ['Avaliação parcial', r.parcial, 'CA8A04'],
+    ['Sem limites cadastrados', r.semLimites, '9CA3AF'],
   ].filter(f => f[1] > 0)
   if (fatias.length) {
     s.addChart(pres.ChartType.doughnut, [{ name: 'Coletas', labels: fatias.map(f => f[0]), values: fatias.map(f => f[1]) }], {
@@ -186,7 +186,9 @@ function _agpptxSlidePainel(pres, relatorio) {
 // ── Slide 3: evolução do IQA por ponto ───────────────────────────
 function _agpptxSlideEvolucao(pres, relatorio) {
   const s = pres.addSlide()
-  _agpptxHeader(pres, s, 'Evolução do IQA por ponto')
+  // Acima de 6 pontos as linhas se embolam: vai a média de todos por campanha.
+  const media = relatorio.pontos.length > 6
+  _agpptxHeader(pres, s, media ? 'Evolução do IQA médio' : 'Evolução do IQA por ponto')
 
   if (relatorio.campanhas.length < 2 || !relatorio.pontos.length) {
     s.addText('Sem campanhas suficientes no período para traçar uma série (mínimo de 2).',
@@ -194,8 +196,8 @@ function _agpptxSlideEvolucao(pres, relatorio) {
     return s
   }
 
-  const categorias = relatorio.campanhas.map(aguaRelLabelCampanha)
-  const dadosGrafico = relatorio.pontos.map(ponto => {
+  const categorias = relatorio.campanhas.map(aguaRelLabelCampanhaCurto)
+  const dadosGrafico = media ? [{ name: 'IQA médio', labels: categorias, values: aguaRelPorCampanha(relatorio).map(c => c.iqaMedio) }] : relatorio.pontos.map(ponto => {
     const serie = aguaRelSerieIQA(ponto, relatorio.campanhas)
     return { name: ponto.nome, labels: categorias, values: serie.map(p => p.iqa) }
   }).filter(d => d.values.some(v => v != null))
@@ -219,7 +221,7 @@ function _agpptxSlideConama(pres, relatorio) {
   const entradas = Object.entries(relatorio.resumo.violacoesPorParametro).sort((a, b) => b[1] - a[1])
   if (!entradas.length) {
     const semLimite = relatorio.resumo.comConama === 0
-    s.addText(semLimite ? 'Nenhum ponto desta bacia tem limites CONAMA cadastrados para a classe de enquadramento no período.' : 'Nenhuma violação registrada no período — todas as coletas com limites cadastrados estão conformes.',
+    s.addText(semLimite ? 'Nenhum ponto desta bacia tem limites CONAMA cadastrados para a classe de enquadramento no período.' : 'Nenhuma violação nos parâmetros medidos no período.',
       { x: AGPPTX_M, y: 2.4, w: AGPPTX_W - AGPPTX_M * 2, h: 0.6, fontSize: 13, color: AGPPTX_C.muted, align: 'center' })
     return s
   }
@@ -235,7 +237,7 @@ function _agpptxSlideConama(pres, relatorio) {
     ])
   })
   s.addTable(rows, { x: AGPPTX_M, y: 1.0, w: AGPPTX_W - AGPPTX_M * 2, colW: [(AGPPTX_W - AGPPTX_M * 2) * 0.7, (AGPPTX_W - AGPPTX_M * 2) * 0.3], fontSize: 11, border: { type: 'solid', color: AGPPTX_C.border, pt: 0.5 }, autoPage: false })
-  s.addText(`${relatorio.resumo.conforme}/${relatorio.resumo.comConama} coletas com limites cadastrados estão conformes (${relatorio.resumo.pctConforme.toFixed(0)}%).`,
+  s.addText(`${relatorio.resumo.conforme} de ${relatorio.resumo.comResultado} coletas com resultado estão conformes (${(relatorio.resumo.pctConforme ?? 0).toFixed(0)}%). ${relatorio.resumo.parcial} com avaliação parcial, fora do percentual.`,
     { x: AGPPTX_M, y: AGPPTX_H - 0.55, w: AGPPTX_W - AGPPTX_M * 2, h: 0.4, fontSize: 9, color: AGPPTX_C.muted })
   return s
 }

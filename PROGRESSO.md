@@ -5,6 +5,12 @@
 
 ## Estado atual — 26/12/2026
 
+- **Água, entrega 3 da revisão "campanha certa e números honestos" (26/12, PRONTA no ramo `claude/admiring-wright-m1zvbr`, falta o "sim" do dono
+  para publicar)**: quatro campanhas por ano com nome de período ("20º período, 2ª campanha"); as 450 coletas da planilha ligadas à campanha
+  verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
+  no Excel e na página pública. **Ordem de publicação**: aplicar 413, depois 414, e enviar à `main` logo em seguida (a tela antiga dá nome errado às
+  épocas novas). `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: cinco coletas com a data provavelmente errada na planilha.
+
 - **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
   laudo e foto não se trocam nem se apagam, com impressão digital e versões na Conferência; PIN com espera depois de quatro erros; sair da
