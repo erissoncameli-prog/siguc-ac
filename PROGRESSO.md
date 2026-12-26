@@ -5,12 +5,16 @@
 
 ## Estado atual — 26/12/2026
 
+- **Acesso às pesquisas publicadas, etapa 2 (26/12, no ramo `claude/gifted-allen-dbfqul`, falta ir à `main`)**: ler e baixar o PDF no próprio site.
+  Migration 417 JÁ aplicada em produção. **Publicação DESLIGADA**: um administrador liga em Pesquisas › Estudos publicados, com o parecer do Jurídico.
+  Enquanto isso a equipe envia (até 50 MB cada) e o DEBIO confere. Começar pelo filtro "Licença aberta, sem PDF" (37 estudos). Nenhum PDF enviado
+  ainda: a equipe envia da pasta do Drive. Próxima: etapa 3, pedido de autorização aos autores.
 - **Acesso às pesquisas publicadas, etapa 1 (26/12, na `main`)**: consulta pública com referência,
   "Ler na fonte", "Copiar citação", endereço por estudo e filtro "Só com texto completo". 195 estudos (4 repetidos fora, 1 incluído): 117 com
   texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414 JÁ aplicadas em produção (compatíveis com a tela antiga). **Endereços achados por mim e conferidos pelo
   título, vários só pela busca: o DEBIO confirma em Pesquisas › Estudos publicados.** Pendente do dono: e-mail do setor para os pedidos (botão "E-mail dos
   pedidos") e o Jurídico validar a regra. Teses do INPA (repositório respondendo "não encontrado" em 26/12): três ficaram sem endereço. Conferência mensal dos endereços:
-  workflow `links-acervo.yml`, só relata. Etapa 2, ainda não autorizada: PDF no próprio site. Etapa 3: pedido de autorização aos autores.
+  workflow `links-acervo.yml`, só relata. 
 - **Páginas do pesquisador, visual novo (26/12, na `main`, publicado)**: solução B aprovada pelo dono. Mesmo topo em todas, portal que abre no que falta
   fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera de 90 s. Sem migração e sem mexer
   em `pwa/sw.js`. Conferido no site, sem login: as nove páginas abrem sem erro.

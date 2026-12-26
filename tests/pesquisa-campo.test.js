@@ -158,6 +158,25 @@ test('consulta pública: ler na fonte, pedir o que não está aberto, citação 
   await page.getByRole('button', { name: 'Ver todos' }).click(); await expect(page.locator('#pp-lista li')).toHaveCount(3)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+test('consulta pública: ler o PDF na página, aumentar a letra e baixar', async ({ page }) => {
+  const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.setViewportSize({ width: 390, height: 800 })
+  const pg = n => `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 9 0 R /Resources << >> >>`, N = 6, cont = '0 0 0 rg 0 0 300 400 re f'
+  const o = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${[...Array(N)].map((_, i) => i + 3 + ' 0 R').join(' ')}] /Count ${N} >>`, ...[...Array(N)].map(pg), `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`]
+  let t = '%PDF-1.4\n'; const pos = o.map((x, i) => { const p = t.length; t += `${i + 1} 0 obj\n${x}\nendobj\n`; return p }), xr = t.length
+  t += `xref\n0 ${o.length + 1}\n0000000000 65535 f \n${pos.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer << /Size ${o.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: { ucs: [{ id: 'a', nome: 'Antimary' }], pesquisas: [], estudos: [{ id: 'e1', titulo: 'Estudo <b>x</b>', autores: 'A', ano: 2020, ucs: ['a'], link: 'https://x.org/1', acesso: 'resumo', pdf: { motivo: 'licenca', licenca: 'cc-by', tamanho: 2097152 } }] } })
+  await page.route('**/falso.pdf', r => r.fulfill({ contentType: 'application/pdf', body: Buffer.from(t, 'latin1') }))
+  await page.evaluate(() => { window.__inv = []; const f = { invoke: async (n, a) => { window.__inv.push([n, a.body]); return { data: { url: '/falso.pdf', baixar: '/falso.pdf?download' } } } }; db = new Proxy(db, { get: (o, k) => k === 'functions' ? f : o[k] }) })
+  await expect(page.locator('#pp-lista li')).toContainText('Licença CC BY'); await expect(page.locator('#pp-lista li')).not.toContainText('Não encontramos'); await expect(page.locator('[data-baixar]')).toContainText('2,0 MB')
+  await page.locator('#pp-tipo').selectOption('aberto'); await page.getByRole('button', { name: 'Ler aqui' }).click()
+  const lp = page.locator('dialog.lp'); await expect(lp.locator('.lp-pag')).toHaveText('1 de 6'); await expect(lp.locator('.lp-tit')).toHaveText('Estudo <b>x</b>'); await expect(lp.locator('canvas').first()).toBeVisible()
+  expect(await page.evaluate(() => window.__inv)).toEqual([['pesquisa-relatorio-publico', { estudo: 'e1' }]])
+  await expect.poll(() => lp.locator('canvas').first().evaluate(c => [...c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data])).toEqual([0, 0, 0, 255])
+  expect(await lp.locator('canvas').count()).toBeLessThan(6); expect(await lp.locator('[data-fechar]').evaluate(b => getComputedStyle(b).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)'); await foto(page, 'leitor')
+  await lp.locator('.lp-corpo').evaluate(c => c.scrollTo(0, c.scrollHeight)); await expect(lp.locator('.lp-pag')).toHaveText(/[56] de 6/); await expect(lp.locator('.lp-folha').last().locator('canvas')).toBeVisible(); await expect(lp.locator('.lp-folha').first().locator('canvas')).toHaveCount(0)
+  const w = await lp.locator('.lp-folha').first().evaluate(f => f.offsetWidth); await lp.locator('[data-z="1"]').click(); expect(await lp.locator('.lp-folha').first().evaluate(f => f.offsetWidth)).toBeGreaterThan(w)
+  await page.keyboard.press('Escape'); await expect(lp).toHaveCount(0); await expect(page.locator('[data-ler]')).toBeFocused(); expect(erros).toEqual([])
+})
 test('QR da credencial: situação em destaque e validade no dia certo', async ({ page }) => {
   await publico(page, 'validar-aap.html?c=tok', { buscar_credencial_por_token: { nome: 'Pessoa Um', situacao: 'suspensa', titulo: 'Peixes', uc: 'Parque', aap_numero: 'AAP', validade: '2027-08-31', numero: 'AAP-01', coleta: false } })
   await expect(page.locator('.status-badge')).toHaveText('Credencial suspensa'); await expect(page.locator('#conteudo')).toContainText('31/08/2027')
