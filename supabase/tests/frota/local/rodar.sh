@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa a migration 406 (hora do aparelho no App Frota) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa as migrations 406 e 407 (App Frota) num Postgres 16 local e descartável. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA=54334
@@ -9,5 +9,5 @@ su postgres -c "$BIN/pg_ctl -D $TMP/data -o '-p $PORTA -k $TMP' -l $TMP/log -w s
 export PGOPTIONS="-c client_min_messages=warning"
 PSQL=(psql -h "$TMP" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -X -t)
 "${PSQL[@]}" -f "$DIR/00_stub.sql"
-"${PSQL[@]}" -f "$RAIZ"/supabase/migrations/406_frota_hora_do_aparelho.sql
+"${PSQL[@]}" -f "$RAIZ"/supabase/migrations/406_frota_hora_do_aparelho.sql -f "$RAIZ"/supabase/migrations/407_frota_funcoes_internas.sql
 "${PSQL[@]}" -f "$DIR/10_hora_do_aparelho.sql"

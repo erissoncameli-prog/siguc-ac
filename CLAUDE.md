@@ -2701,7 +2701,7 @@ não mudava: o motorista não conseguia abastecer nem concluir, e a hora gravada
   (`.fm-folha`), `fmPerguntar` no lugar de `confirm()`. Texto a partir de 14 px, alvo a partir de 44 px (uso no sol, com uma mão).
 - Faltam as entregas 3 (avisos por push, atualização sem APK) e 4 (cupom lido pela câmera).
 - Guardas: `tests/frota-campo.test.js` (servidor falso em `tests/fixtures/frota-servidor-falso.js`; não depende de internet),
-  `bash supabase/tests/frota/local/rodar.sh` (38 conferências).
+  `bash supabase/tests/frota/local/rodar.sh` (43 conferências).
 
 ## Regra do sistema — App Frota: casca dos três perfis (entrega 2, 26/12/2026)
 A página `pages/frota-app.html` é só esqueleto e lista de scripts. **Um arquivo por parte**: `js/frota-casca.js` (estado, abas, folhas, botão

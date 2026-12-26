@@ -87,4 +87,11 @@ SELECT t_ok(NOT has_function_privilege('authenticated', p.oid, 'execute'), 'inte
 SELECT t_ok(has_function_privilege('authenticated', p.oid, 'execute'), 'app chama ' || p.proname) FROM pg_proc p WHERE p.proname ~ '^frota_viagem_(saida|chegada|avulsa)$';
 SELECT t_ok((SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute WHERE attrelid = 'vw_frota_viagens_detalhe'::regclass AND attnum > 3) = ARRAY['checkout_recebido_em','checkin_recebido_em'], 'view com as colunas ao final');
 SELECT t_ok((SELECT reloptions FROM pg_class WHERE relname = 'vw_frota_viagens_detalhe') = ARRAY['security_invoker=true'], 'view continua security_invoker');
+-- 407: as duas peças internas só rodam por dentro das RPCs, e a viagem segue inteira para quem é do app
+SELECT t_ok(NOT has_function_privilege(r, p.oid, 'execute'), r || ' sem ' || p.proname) FROM pg_proc p, unnest(ARRAY['anon', 'authenticated']) r WHERE p.proname IN ('frota_notificar', 'frota_registrar_inspecao');
+SELECT set_config('t.v', t_viagem(1, 3, 1, 10)::text, false), t_eu(1);
+SET ROLE authenticated;
+SELECT (frota_viagem_saida(current_setting('t.v')::uuid, 3200, 50::smallint)).id, (frota_viagem_chegada(current_setting('t.v')::uuid, 3260, 50::smallint)).id;
+RESET ROLE;
+SELECT t_ok((SELECT status FROM frota_viagens WHERE id = current_setting('t.v')::uuid) = 'concluida', 'viagem inteira como usuário do app');
 SELECT 'PASSOU: ' || current_setting('t.n') || ' conferências';

@@ -5,9 +5,9 @@
 
 ## Estado atual — 26/12/2026
 
-- **App Frota, entrega 2 "cara de app" (26/12, no ramo `claude/lucid-ptolemy-twwk5o`; falta o dono autorizar a `main`)**: os três perfis
+- **App Frota, entrega 2 "cara de app" (26/12, na `main`)**: os três perfis
   com quatro abas, folhas que sobem, pedido em 4 passos, botão voltar do Android, vibração, tema claro e escuro, abertura pelo último
-  perfil com os dados guardados; código separado por tela. Sem migration. `pwa/sw.js` frota 132 → 133 (indo à `main`, sai APK novo).
+  perfil com os dados guardados; código separado por tela. Migration 407 aplicada em produção. `pwa/sw.js` frota 132 → 133 (APK novo).
   O APK compila (workflow novo `frota-apk-conferir.yml`: roda no ramo `claude/**` quando muda `app-frota/`, sem publicar). Próximo passo:
   testar no aparelho real (voltar, vibração, cor das barras, modo avião). Depois, entrega 3 (avisos por push, atualização sem APK). Regra em
   `CLAUDE.md`, "App Frota: casca dos três perfis".
