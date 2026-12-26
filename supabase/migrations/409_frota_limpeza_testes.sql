@@ -1,10 +1,9 @@
--- Limpeza dos registros de TESTE do módulo Frota (preparada em 26/12/2026).
+-- 409 — Frota: limpeza dos registros de TESTE, aprovada pelo dono do sistema em 26/12/2026 com a lista na mão.
 --
--- ⚠️ AINDA NÃO APLICADA. Não é migration: só vira uma quando o dono do sistema aprovar a lista do que sai.
--- Aplicar este arquivo só cria as funções; quem apaga é a chamada de _frota_limpar_testes com a conferência (p_esperado).
---   1. prévia, sem apagar:  SELECT _frota_limpar_testes(p_ate => '…');
---   2. limpeza:             SELECT _frota_limpar_testes(p_ate => '…', p_esperado => '{"viagens": N, …}', …);
---   3. voltar atrás:        SELECT _frota_limpeza_desfazer();
+-- Esta migration só cria a cópia e as duas funções; quem apaga é a chamada, com a conferência (p_esperado):
+--   prévia, sem apagar:  SELECT _frota_limpar_testes(p_ate => '…');
+--   limpeza:             SELECT _frota_limpar_testes(p_ate => '…', p_esperado => '{"viagens": N, …}', …);
+--   voltar atrás:        SELECT _frota_limpeza_desfazer();
 -- Placa, leitura de painel e nome de pessoa vão só na chamada, nunca neste arquivo (repositório público).
 -- As fotos ficam no Storage enquanto a cópia existir: sem o registro, ninguém chega até elas.
 

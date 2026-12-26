@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa supabase/limpeza/frota_testes.sql num Postgres 16 local e descartável, com dados inventados. Nada toca a produção.
+# Testa supabase/migrations/409_frota_limpeza_testes.sql num Postgres 16 local e descartável, com dados inventados. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"; MIG="$RAIZ/supabase/migrations"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA=54335
@@ -19,6 +19,6 @@ for arq, nomes in (('157_frota_manutencao.sql', ['frota_os_sync_veiculo']), ('16
         print(re.search(r'CREATE OR REPLACE FUNCTION ' + n + r'\(\).*?AS (\$\w*\$).*?\1;?', s, re.S).group(0).rstrip(';') + ';')
         for t in re.findall(r'CREATE TRIGGER [^;]*?EXECUTE FUNCTION ' + n + r'\(\);', s): print(t[t.rindex('CREATE TRIGGER'):])
 P
-"${PSQL[@]}" -f "$TMP/gatilhos.sql" -f "$RAIZ/supabase/limpeza/frota_testes.sql"
+"${PSQL[@]}" -f "$TMP/gatilhos.sql" -f "$RAIZ/supabase/migrations/409_frota_limpeza_testes.sql"
 "${PSQL[@]}" -f "$DIR/10_limpeza.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR\|FALHOU\|DETAIL\|CONTEXT/p' | tee "$TMP/saida"
 ! grep -q 'ERROR\|FALHOU' "$TMP/saida" && echo "$(grep -c '^ok' "$TMP/saida") conferências ok"

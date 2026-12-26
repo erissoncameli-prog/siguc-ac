@@ -5,12 +5,12 @@
 
 ## Estado atual — 26/12/2026
 
-- **Limpeza dos testes da Frota (26/12): PREPARADA, NADA APAGADO.** Roteiro em `supabase/limpeza/frota_testes.sql` (não é migration;
-  não aplicado em produção), testado por `bash supabase/tests/frota/limpeza/rodar.sh` (24). Lista enviada ao dono: 50 viagens,
-  11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo de teste (corte: 26/12, 03:00 UTC).
-  Falta: o "sim" dele, se alguma ordem de serviço é real e o km de painel dos 5 veículos (sem km, volta a zero e o app aceita a próxima
-  leitura como a primeira). Com o sim: refazer a prévia, virar migration 408, aplicar, limpar com `p_esperado` e conferir. As 11 fotos
-  ficam no Storage enquanto a cópia (`frota_limpeza_copia`) existir.
+- **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409 (o 408 é de outra sessão, Água) e chamada
+  com conferência. Saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo
+  de teste; ficaram 5 veículos com medidor em zero (o app aceita a próxima leitura como a primeira), 4 motoristas e o contrato com saldo cheio.
+  Cópia em `frota_limpeza_copia` (sem acesso pelo app) e 11 fotos no Storage; `SELECT _frota_limpeza_desfazer();` volta tudo até o primeiro
+  abastecimento ou ordem de serviço de verdade. Teste: `bash supabase/tests/frota/limpeza/rodar.sh` (24). Falta: km de painel dos 5 veículos,
+  recriar os planos de manutenção, abrir com internet os celulares usados nos testes e, daqui a uns 30 dias, apagar a cópia e as fotos.
 - **App Frota, luz da barra de volta (26/12, na `main`)**: a luz que corre de
   uma aba para outra, com arrasto do dedo, na barra nova. `pwa/sw.js` frota 133 → 134 (APK novo). Corrigido junto: na
   troca de aba a barra alargava por um instante no celular. Conferir no aparelho real.
@@ -24,7 +24,7 @@
   viagem inteira sem sinal (sair, abastecer, avisar defeito, concluir, sair sem viagem marcada), com a hora certa; Início novo com a
   viagem no centro. Migration 406 JÁ aplicada em produção (o app antigo segue funcionando com ela). `pwa/sw.js` frota 131 → 132 (APK novo).
   Próximo passo: um motorista fazer uma viagem em modo avião no aparelho
-  real. O dono confirmou que todas as viagens lançadas até 26/12 são testes. Falta: conta do Firebase para avisos? Regra em `CLAUDE.md`, "App Frota do motorista: funciona sem sinal".
+  real. Falta: conta do Firebase para avisos? Regra em `CLAUDE.md`, "App Frota do motorista: funciona sem sinal".
 - **Fechamento da temporada do Biomonitor (25/12; banco e telas na `main`)**: 6.500
   filhotes soltos = 2.189 contados + 4.311 estimados; 50 ninhos predados; 409 ninhos encerrados sem registro individual. Migrations 398 a
   398d aplicadas. `pwa/sw.js` biomonitor 84 → 86 (APKs novos). Visão Geral, Painel e aba Dados do app somam a estimativa nos cartões e gráficos (o dono notou que só apareciam os contados). Falta: conferir as telas em produção com usuário real; abrir os celulares dos monitores com
