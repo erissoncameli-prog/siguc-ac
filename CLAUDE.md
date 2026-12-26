@@ -3590,11 +3590,11 @@ quebra):
   > sem_acesso) → se `true`: alcance por lotação, capado pelo teto do
   perfil, com fail-open para o padrão de sempre se o módulo não tiver
   dono cadastrado.
-- **Motorista ativo da Frota vê o módulo Frota, só ver** (migration 418, decisão do dono em 26/12/2026): no fim de `nivel_efetivo_calc()`, quem
-  ficaria `sem_acesso` em `frota` e está em `frota_motoristas` com `ativo` e `status = 'ativo'` recebe `visualizar`. Vale na hora, sem gravar linha
-  por pessoa (a 183 gravava, e motorista novo ficava de fora). Linha em `usuario_permissoes`, inclusive `sem_acesso`, continua mandando. Do próprio
-  cadastro, o motorista troca só a foto; o resto é de quem edita a Frota (migration 419, `trg_frota_mot_situacao`). Campo novo que o motorista possa
-  alterar entra nessa função. Teste: `supabase/tests/frota/acesso_motorista.sql` (25, produção, transação desfeita).
+- **Motorista da Frota vê os veículos e só o que é dele** (migration 423, decisão do dono em 26/12/2026, no lugar da 418, que abria o módulo): viagens,
+  abastecimentos, defeitos, conferências e as fotos que enviou. O módulo continua `sem_acesso` para ele: nunca dar `visualizar` a motorista para resolver
+  uma tela (abriria dados dos colegas, contratos e multas); falta leitura ⇒ policy por linha (`motorista_id` = o cadastro dele). Férias ou afastado
+  segue vendo o próprio histórico; inativado, não. Do próprio cadastro ele troca só a foto (419, `trg_frota_mot_situacao`; campo novo que possa alterar
+  entra nessa função). Teste: `supabase/tests/frota/acesso_motorista.sql` (32, produção, transação desfeita).
 - **`trilha_auditoria`** (migration 269): genérica (`tabela`/
   `registro_id`, sem nada específico de módulo), trigger ligado nas 4
   tabelas acima. Só super_admin lê; **nem o super_admin escreve** —
