@@ -136,6 +136,28 @@ test('consulta pública: busca sem acento, filtro por UC no endereço e texto se
   expect(page.url()).toContain('uc=b')
   expect(await page.evaluate(() => [window.__x, document.documentElement.scrollWidth <= innerWidth])).toEqual([undefined, true]); expect(erros).toEqual([])
 })
+test('consulta pública: ler na fonte, pedir o que não está aberto, citação e endereço próprio do estudo', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(BASE).origin })
+  await page.setViewportSize({ width: 390, height: 800 })
+  const dados = { email: 'acervo@exemplo.org', ucs: [{ id: 'a', nome: 'Antimary' }], pesquisas: [], estudos: [
+    { id: 'e1', titulo: 'Aves do parque', autores: 'SILVA, A.', ano: 2020, ucs: ['a'], referencia: 'Biota Neotropica, v. 10, 2020', link: 'https://x.org/1', acesso: 'aberto' },
+    { id: 'e2', titulo: 'Estudo fechado', autores: 'SOUZA, B.', ano: 2019, ucs: ['a'], link: 'https://x.org/2', acesso: 'restrito' },
+    { id: 'e3', titulo: 'Estudo sem endereço', autores: 'LIMA, C.', ano: 2010, ucs: ['a'], referencia: 'Dissertação (mestrado), UFAC' }] }
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: dados })
+  const li = n => page.locator('#pp-lista li').nth(n)
+  await foto(page, 'publica-acesso')
+  await expect(li(0).getByRole('link', { name: 'Ler na fonte' })).toHaveAttribute('href', 'https://x.org/1'); await expect(li(0)).not.toContainText('Pedir')
+  await expect(li(1).getByRole('link', { name: 'acesso restrito' })).toBeVisible(); await expect(li(2)).toContainText('Não encontramos o texto completo')
+  expect(decodeURIComponent(await li(2).getByRole('link', { name: 'Pedir à SEMA/AC' }).getAttribute('href'))).toContain('LIMA, C. Estudo sem endereço. Dissertação (mestrado), UFAC.')
+  await li(0).getByRole('button').click(); await expect(li(0).getByRole('button')).toHaveText('Citação copiada')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('SILVA, A. Aves do parque. Biota Neotropica, v. 10, 2020. Disponível em: https://x.org/1')
+  await page.locator('#pp-tipo').selectOption('aberto'); await expect(page.locator('#pp-lista li')).toHaveCount(1)
+  await page.locator('#pp-tipo').selectOption(''); await page.getByRole('link', { name: 'Estudo fechado' }).click()
+  await expect(page.locator('#pp-lista li')).toHaveCount(1); expect(page.url()).toContain('estudo=e2')
+  await page.reload(); await expect(page.locator('#pp-lista li')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Ver todos' }).click(); await expect(page.locator('#pp-lista li')).toHaveCount(3)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
 test('QR da credencial: situação em destaque e validade no dia certo', async ({ page }) => {
   await publico(page, 'validar-aap.html?c=tok', { buscar_credencial_por_token: { nome: 'Pessoa Um', situacao: 'suspensa', titulo: 'Peixes', uc: 'Parque', aap_numero: 'AAP', validade: '2027-08-31', numero: 'AAP-01', coleta: false } })
   await expect(page.locator('.status-badge')).toHaveText('Credencial suspensa'); await expect(page.locator('#conteudo')).toContainText('31/08/2027')

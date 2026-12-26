@@ -55,3 +55,4 @@
   .ps-crit-form { gap: 4px; }
 }
 .imd-topo > div:first-child { flex: 1; min-width: 0; }
+.ps-escolha-uma { display: inline-flex; align-items: center; gap: 7px; min-height: 26px; font-size: 13.5px; color: var(--txt); cursor: pointer; }
