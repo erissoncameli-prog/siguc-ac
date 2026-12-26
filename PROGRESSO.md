@@ -3,8 +3,14 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 25/12/2026
+## Estado atual — 26/12/2026
 
+- **App Frota, entrega 1 "campo confiável" (26/12, no ramo `claude/lucid-ptolemy-twwk5o`, falta publicar na `main`)**: o motorista faz a
+  viagem inteira sem sinal (sair, abastecer, avisar defeito, concluir, sair sem viagem marcada), com a hora certa; Início novo com a
+  viagem no centro. Migration 406 JÁ aplicada em produção (o app antigo segue funcionando com ela). `pwa/sw.js` frota 131 → 132: ao ir para a
+  `main`, sai APK novo. Próximo passo: o dono autorizar a publicação; um motorista fazer uma viagem em modo avião no aparelho
+  real. Depois, entrega 2 (outras abas, solicitante e gestor, botão voltar do Android). Falta o dono responder: as viagens aprovadas
+  sem saída aconteceram? Conta do Firebase para avisos? Regra em `CLAUDE.md`, "App Frota do motorista: funciona sem sinal".
 - **Fechamento da temporada do Biomonitor (25/12; banco e telas na `main`)**: 6.500
   filhotes soltos = 2.189 contados + 4.311 estimados; 50 ninhos predados; 409 ninhos encerrados sem registro individual. Migrations 398 a
   398d aplicadas. `pwa/sw.js` biomonitor 84 → 86 (APKs novos). Visão Geral, Painel e aba Dados do app somam a estimativa nos cartões e gráficos (o dono notou que só apareciam os contados). Falta: conferir as telas em produção com usuário real; abrir os celulares dos monitores com

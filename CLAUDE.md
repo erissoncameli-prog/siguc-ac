@@ -2677,6 +2677,30 @@ Qualquer novo ponto de entrada de abastecimento no app deve chamar
 abrirAbastecimento (que já aplica a trava) em vez de montar o modal
 na mão.
 
+## Regra do sistema — App Frota do motorista: funciona sem sinal (migration 406, 26/12/2026)
+Entrega 1 da revisão do app ("campo confiável", com a viagem no centro). Antes, sem sinal, a saída ficava na fila e a tela
+não mudava: o motorista não conseguia abastecer nem concluir, e a hora gravada era a do envio.
+- **O que a pessoa faz vale na hora no aparelho.** `_viagens` e `_abastecimentos` são sempre a PROJEÇÃO (lista do servidor + fila),
+  montada por `fmReprojetar()` com `js/frota-campo.js` (`fcp*`, regras puras, testáveis em Node). Nunca escrever nelas direto.
+  `salvo_em` é a hora em que a lista foi PEDIDA: resposta antiga não desfaz o que já foi feito.
+- **Uma porta só para gravar: `fRegistrarAcao(tipo, payload, fotos)`** (`js/frota-sync.js`) → `enviado | guardado | recusado | perdido`.
+  Botão novo do motorista usa ela, nunca `db.rpc` direto.
+- **Queda de rede não é recusa** (`fcpErroDeRede`; o iPhone diz "Load failed"): não conta tentativa. Recusa fica no Início com o motivo e o
+  botão Resolver (`fmResolverRecusa`), e segura o que depende dela (`fcpBloqueio`: chegada espera a saída).
+- **A fila tem dono** (`fOfflineUsuario(id)` no login): celular emprestado não mistura registros. `ordem` é um contador, não a data.
+- **Hora = a do toque** (`p_ocorrido_em`, `p_data_hora`). O banco guarda as duas (`checkout_em` × `checkout_recebido_em`) e a mesa avisa
+  quando chegou depois (`fvRecebidoDepois`). Relógio errado (futuro, mais de 30 dias) cai na hora do servidor (`_frota_momento`).
+  Leitura do painel é comparada com o que existia NAQUELE momento (`_frota_leitura_ate`).
+- **RPCs**: `frota_viagem_saida`, `frota_viagem_chegada`, `frota_viagem_avulsa` (o id da viagem é o uuid do aparelho). Os nomes antigos
+  só repassam, para o APK antigo; regra nova entra nas novas.
+- **Rascunho em tudo** (`fRascunhoSalvar`, 24 h, por pessoa; `fmRascunhoLigar` nas folhas). Conferência nasce em branco.
+- **Tela em `js/frota-motorista.js` + `css/frota-motorista.css`**: Início (`fin-`), etapas da saída e da chegada (`fet-`), folhas que sobem do pé
+  (`.fm-folha`), `fmPerguntar` no lugar de `confirm()`. Texto a partir de 14 px, alvo a partir de 44 px (uso no sol, com uma mão).
+  O tema (`css/frota-wise-theme.css`) passou a usar as cores e a DM Sans do SIGUC.
+- Faltam as entregas 2 a 4 (outras abas, solicitante e gestor, botão voltar do Android, avisos por push, foto do cupom lida).
+- Guardas: `tests/frota-campo.test.js` (servidor falso em `tests/fixtures/frota-servidor-falso.js`; não depende de internet),
+  `bash supabase/tests/frota/local/rodar.sh` (38 conferências).
+
 ## Regra do sistema — localização GPS em Frota (configurável)
 Toda viagem (check-out e check-in, inclusive viagem avulsa) e todo
 abastecimento capturam a localização do aparelho no momento da ação.
@@ -3784,7 +3808,7 @@ caracteres, com a versão legível em comentário ao lado
   EXCEÇÃO por decisão de produto — Checklist de inspeção (DVIR,
   migrations 203/204): assimétrico pelo mesmo motivo do abastecimento.
   REGISTRO da inspeção só existe no app (`frota-app.html`, funções
-  `abrirChecklist` / `clPayloadInspecao`, enviado junto do check-out e
+  `etAbrir` / `etInspecao`, em `js/frota-motorista.js`, enviado junto do check-out e
   do check-in — nunca como chamada separada, ver cabeçalho da 204),
   porque quem confere o veículo é o motorista, em campo. CONFIGURAÇÃO
   do catálogo e leitura do histórico só existem na mesa

@@ -37,16 +37,16 @@ app-frota/
 ```
 
 O `build-www.mjs` copia `frota-app.html` → `index.html` aplicando rewrites:
-supabase-js do CDN → bundle local, Google Fonts (Archivo/Inter do tema Frota
-+ DM Sans/DM Mono/Fraunces do `global.css` base) → woff2 locais, remove o
+supabase-js do CDN → bundle local, Google Fonts (DM Sans, DM Mono e Fraunces)
+→ woff2 locais, remove o
 manifest PWA, e reescreve os caminhos relativos (`../css/`, `../js/`) para
 absolutos (`/css/`, `/js/`), já que `index.html` passa a viver na raiz do
 `www/` em vez de `pages/`. A versão do build fica em `window.FROTA_BUILD`
 (carimbada, mas ainda não lida por nenhuma tela — ver "Lacunas" abaixo).
 
 **Regra de ouro: toda alteração no app é feita nos arquivos web
-(`pages/frota-app.html`, `js/frota-*.js`, `css/frota-wise-theme.css`,
-`css/global.css`). O app herda automaticamente no próximo build.**
+(`pages/frota-app.html`, `js/frota-*.js`, `css/frota-motorista.css`,
+`css/frota-wise-theme.css`, `css/global.css`). O app herda automaticamente no próximo build.**
 
 ### Sem câmera nativa
 
@@ -114,14 +114,9 @@ splash), sem detecção de círculo nem composição.
 
 ## Lacunas conhecidas (ver relatório da entrega que criou este shell)
 
-- `pages/frota-app.html` ainda **não tem** a checagem de atualização por
-  GitHub Releases que Brigadas/Biomonitor têm (o comentário no HTML dizia
-  "app Frota é PWA, sem shell Capacitor ainda" — agora desatualizado). Se
-  quiser paridade de UX de atualização com os outros dois apps, é preciso
-  implementar essa checagem em `frota-app.html`/`js/frota-wise.js` lendo
-  `window.FROTA_BUILD` (já carimbado pelo build) contra a *GitHub Releases
-  API* (`frota-vX.Y.Z`) — fora do escopo desta entrega, que criou só a
-  infraestrutura do shell nativo.
+- O botão voltar do Android ainda sai do app no meio de uma etapa (falta o
+  plugin `@capacitor/app`; entrega 2 da revisão de 26/12/2026). O que foi
+  digitado não se perde: cada etapa guarda rascunho.
 - `pages/instalar-frota.html` segue apontando só para a instalação do PWA;
   se o app nativo for para produção, considerar adicionar o link do `.apk`
   (`https://github.com/<owner>/<repo>/releases/latest/download/siguc-frota.apk`)
