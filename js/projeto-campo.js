@@ -122,14 +122,19 @@ async function entrar(ev) {
 }
 
 async function aposAutenticar(session, viaSenha = false) {
-  const { data: u } = await db.from('usuarios').select('id, nome_completo, ativo, deve_trocar_senha').eq('id', session.user.id).maybeSingle()
+  const { data: u, error } = await db.from('usuarios').select('id, nome_completo, ativo, deve_trocar_senha').eq('id', session.user.id).maybeSingle()
+  if (error) {   // sem resposta não é conta inativa: a sessão fica
+    $('login-erro').textContent = 'Sem conexão para conferir seu acesso. Tente de novo.'
+    mostrarTela('tela-login'); return
+  }
   if (!u || u.ativo !== true) {
-    await db.auth.signOut().catch(() => { })
+    // desativada: sai de todos os aparelhos; não encontrada aqui: só deste app
+    await db.auth.signOut({ scope: u ? 'global' : 'local' }).catch(() => { })
     $('login-erro').textContent = 'Conta inativa ou não encontrada. Fale com a gestão do seu setor.'
     mostrarTela('tela-login'); return
   }
   if (u.deve_trocar_senha) {
-    await db.auth.signOut().catch(() => { })
+    await db.auth.signOut({ scope: 'local' }).catch(() => { })
     $('login-erro').textContent = 'Você ainda está com a senha provisória. Troque a senha na plataforma (computador) e volte aqui.'
     mostrarTela('tela-login'); return
   }
@@ -495,7 +500,7 @@ function renderConfig() {
 async function sair() {
   const n = (await pcNotasPendentes()).length
   if (!(await confirmar({ titulo: 'Sair da conta?', texto: n ? `Há ${n} anotação(ões) ainda não enviada(s). Elas ficam guardadas e sobem quando você entrar de novo.` : 'Para voltar, você vai precisar de internet e da sua senha.', ok: 'Sair', perigo: true }))) return
-  try { await db.auth.signOut() } catch (_) { }
+  try { await db.auth.signOut({ scope: 'local' }) } catch (_) { }
   await pcSetConfig('pin_hash', null); await pcSetConfig('pin_dono', null)
   App.usuario = null
   mostrarTela('tela-login')
@@ -516,7 +521,7 @@ function ligar() {
   })
   $('btn-esqueci-pin').addEventListener('click', async () => {
     App.esqueceuPin = true
-    try { await db.auth.signOut() } catch (_) { }
+    try { await db.auth.signOut({ scope: 'local' }) } catch (_) { }
     mostrarTela('tela-login')
   })
   document.querySelectorAll('.pill-btn').forEach(b => b.addEventListener('click', () => mostrarTela(b.dataset.tela)))

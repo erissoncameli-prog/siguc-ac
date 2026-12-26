@@ -254,7 +254,7 @@ async function salvarSenha() {
   try {
     const { error } = await db.auth.updateUser({ password: nova })
     if (error) throw error
-    await db.auth.signOut()
+    await db.auth.signOut({ scope: 'global' })   // senha trocada: ninguém continua com a antiga
     mostrarEstado('estado-sucesso')
   } catch(e) {
     msg.textContent = 'Erro ao salvar: ' + (e.message || 'tente novamente.')

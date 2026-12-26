@@ -76,11 +76,14 @@ async function fPerguntarAcesso(uid) {
   return { usuario: r[0].data, perfil: { dono: uid, motorista: r[1].data ?? null, nivel: r[2].data ?? null } }
 }
 
+// Conta desativada sai de todos os aparelhos; quem não tem conta aqui (monitor do Biomonitor) sai só deste app.
+const fBarrarSessao = usuario => db.auth.signOut({ scope: usuario ? 'global' : 'local' })
+
 // Primeiro acesso neste celular, ou login com senha.
 async function entrarComSessao(session, jaAutenticouSenha = false) {
   const uid = session.user.id
   let r = await fPerguntarAcesso(uid)
-  if (r && !r.usuario?.ativo) { await db.auth.signOut(); mostrarLoginFrota('Usuário inativo ou não encontrado.'); return }
+  if (r && !r.usuario?.ativo) { await fBarrarSessao(r.usuario); mostrarLoginFrota('Usuário inativo ou não encontrado.'); return }
   if (r) { fOfflineSetConfig('usuario_cache', r.usuario).catch(() => {}); fOfflineSetConfig('perfil_cache', r.perfil).catch(() => {}) } else {
     const [u, p] = await fComPrazo(Promise.all([fOfflineGetConfig('usuario_cache'), fOfflineGetConfig('perfil_cache')]), 2000) || []
     if (u?.id !== uid) { mostrarLoginFrota('Sem conexão para conferir o acesso. Tente de novo com internet.'); return }
@@ -126,7 +129,7 @@ async function fConferirAcesso() {
     const r = await fPerguntarAcesso(_usuario.id)
     if (!r) return
     _conferidoEm = Date.now()
-    if (!r.usuario?.ativo) { fAinda(null); await db.auth.signOut(); mostrarLoginFrota('Usuário inativo ou não encontrado.'); return }
+    if (!r.usuario?.ativo) { fAinda(null); await fBarrarSessao(r.usuario); mostrarLoginFrota('Usuário inativo ou não encontrado.'); return }
     fOfflineSetConfig('usuario_cache', r.usuario).catch(() => {}); fOfflineSetConfig('perfil_cache', r.perfil).catch(() => {})
     const antes = _papeis.join()
     fUsar(r.usuario, r.perfil)
@@ -253,7 +256,7 @@ async function fazerLogout() {
     texto: n ? `${n === 1 ? 'Um registro ainda não foi enviado' : `${n} registros ainda não foram enviados`}. Fica guardado neste celular e sobe quando você entrar de novo.` : 'Para voltar, você vai precisar da sua senha.' })) return
   // Fecha o rastro da sessão em auditoria_acessos; nunca pode impedir a saída.
   try { await fComPrazo(db.rpc('registrar_saida_acesso', { p_usuario_id: _usuario.id, p_email: _usuario.email, p_tipo: 'logout' }), 3000) } catch (e) { /* segue */ }
-  try { await fComPrazo(db.auth.signOut(), 4000) } catch (e) { /* segue */ }
+  try { await fComPrazo(db.auth.signOut({ scope: 'local' }), 4000) } catch (e) { /* segue */ }
   try { localStorage.removeItem(F_SESSAO) } catch (e) { /* segue */ }
   fAinda(null)
   window.location.reload()
@@ -492,7 +495,7 @@ async function pinEsqueci() {
   // bloqueado pelas falhas do dono anterior do aparelho.
   try { await fComPrazo(fOfflineSetConfig('pin_falhas', 0), 2000) } catch (e) {}
   try { await fComPrazo(fOfflineSetConfig('pin_bloqueado_ate', null), 2000) } catch (e) {}
-  try { await fComPrazo(db.auth.signOut(), 2000) } catch (e) {}
+  try { await fComPrazo(db.auth.signOut({ scope: 'local' }), 2000) } catch (e) {}
   // Garante que a sessão persistida some mesmo se o signOut falhar,
   // senão o reload cairia de novo no portão de PIN.
   try { localStorage.removeItem(F_SESSAO) } catch (e) {}

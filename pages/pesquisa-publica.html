@@ -1599,18 +1599,28 @@ let db
 // ── Auth guard: exige conta de pesquisador ────────────────────
 let _pesquisadorConta = null
 
+function semConexao() {
+  document.querySelector('main').innerHTML = `<div class="passo-card" role="alert">
+    <div class="passo-title">Sem conexão com o servidor</div>
+    <p style="margin-bottom:16px">Não foi possível conferir a sua conta agora. Veja a internet e tente de novo.</p>
+    <button type="button" class="btn btn-primary" onclick="location.reload()">Tentar de novo</button>
+    <a class="btn btn-secondary" href="login-pesquisador.html?next=pesquisa">Entrar de novo</a></div>`
+}
+
 async function verificarAuthEIniciar() {
-  const { data: { session } } = await db.auth.getSession()
+  const { data: { session }, error: erroSessao } = await db.auth.getSession()
+  if (erroSessao?.name === 'AuthRetryableFetchError') return semConexao()
   if (!session) { window.location.replace('login-pesquisador.html?next=pesquisa'); return }
 
-  const { data: pesq } = await db
+  const { data: pesq, error } = await db
     .from('pesquisadores')
     .select('id,nome_completo,cpf,email,telefone,instituicao,titulacao,area_formacao,especialidade,lattes,rg,ativo')
     .eq('user_id', session.user.id)
-    .single()
+    .maybeSingle()
 
+  if (error) return semConexao()   // sem resposta não é conta inativa: a sessão fica
   if (!pesq || !pesq.ativo) {
-    await db.auth.signOut()
+    await db.auth.signOut({ scope: 'local' })
     window.location.replace('login-pesquisador.html?msg=sem_conta')
     return
   }

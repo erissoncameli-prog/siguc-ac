@@ -5,6 +5,11 @@
 
 ## Estado atual — 26/12/2026
 
+- **Sair de um app não derruba os outros (26/12, no ramo `claude/relaxed-goldberg-bkn9xa`, falta o "sim" do dono para a `main`)**: toda
+  saída encerra só a sessão deste app; conta desativada encerra todas; falha de rede não desconecta mais ninguém (mesa, login, Socioeconômico,
+  Projetos, Pesquisa, Biomonitor e portal). Junto: o Portal do Pesquisador, que travava em "Carregando portal…", abre. Sem migration.
+  `pwa/sw.js`: os 7 apps sobem (brigadas 283, biomonitor 87, frota 135, agua 55, socio 9, projetos 4, pesquisa 3); na `main` gera 4 APKs.
+  Falta: conferir num celular com dois apps abertos; Perfil e Redefinir senha do pesquisador têm o mesmo defeito de abertura do portal.
 - **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
   laudo e foto não se trocam nem se apagam, com impressão digital e versões na Conferência; PIN com espera depois de quatro erros; sair da

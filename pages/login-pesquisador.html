@@ -259,11 +259,12 @@ if (params.get('msg') === 'sem_conta') {
 }
 
 async function criarPerfilSeNecessario(user) {
-  const { data: pesq } = await db.from('pesquisadores')
+  const { data: pesq, error: semResposta } = await db.from('pesquisadores')
     .select('id,ativo')
     .eq('user_id', user.id)
-    .single()
+    .maybeSingle()
 
+  if (semResposta) throw semResposta   // sem resposta não é "cadastro incompleto"
   if (pesq) return pesq
 
   // Tenta criar a partir de user_metadata (preenchido no cadastro)
@@ -284,6 +285,7 @@ async function criarPerfilSeNecessario(user) {
     rg:            meta.rg        || null
   }).select('id,ativo').single()
 
+  if (error && !error.code) throw error   // sem código do banco = queda de rede
   if (error) return null
   return novo
 }
@@ -309,14 +311,15 @@ async function fazerLogin() {
       erroEl.textContent = msg; erroEl.style.display = 'block'; return
     }
 
+    // Só deste portal: a mesma conta pode ser de servidor ou de monitor e valer nas outras telas.
     const pesq = await criarPerfilSeNecessario(data.user)
     if (!pesq) {
-      await db.auth.signOut()
+      await db.auth.signOut({ scope: 'local' })
       erroEl.textContent = 'Cadastro incompleto. Conclua seu cadastro para acessar o portal.'
       erroEl.style.display = 'block'; return
     }
     if (!pesq.ativo) {
-      await db.auth.signOut()
+      await db.auth.signOut({ scope: 'local' })
       erroEl.textContent = 'Conta inativa. Entre em contato com o DEUC/SEMA-AC.'
       erroEl.style.display = 'block'; return
     }

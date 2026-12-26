@@ -345,6 +345,7 @@ let db
 loadEnv().then(({ supabaseUrl, supabaseKey }) => {
   db = createClient(supabaseUrl, supabaseKey)
   carregarLogos()
+  carregarPortal()
 })
 
 async function carregarLogos() {
@@ -388,7 +389,7 @@ document.addEventListener('click', e => {
   const btn = document.getElementById('avatar-btn'), menu = document.getElementById('dropdown')
   if (!btn.contains(e.target)) menu.classList.remove('aberto')
 })
-async function sair() { await db.auth.signOut(); window.location.replace('login-pesquisador.html') }
+async function sair() { await db.auth.signOut({ scope: 'local' }); window.location.replace('login-pesquisador.html') }
 
 // Situação no cartão: de quem é a vez (rótulos em js/pesquisa-regras.js)
 function statusBadge(p) {
@@ -600,18 +601,26 @@ function iniciarMapa() {
 }
 
 // ── Carregar portal ─────────────────────────────────────────
+function portalSemConexao() {
+  document.getElementById('loading').innerHTML = `<div class="loading-logo" role="alert">Sem conexão com o servidor.</div>
+    <button type="button" class="btn-nova-pesquisa" onclick="location.reload()">Tentar de novo</button>
+    <a href="login-pesquisador.html">Entrar de novo</a>`
+}
+
 async function carregarPortal() {
-  const { data: { session } } = await db.auth.getSession()
+  const { data: { session }, error: erroSessao } = await db.auth.getSession()
+  if (erroSessao?.name === 'AuthRetryableFetchError') return portalSemConexao()
   if (!session) { window.location.replace('login-pesquisador.html'); return }
 
   const { data: pesq, error: pesqErr } = await db
     .from('pesquisadores')
     .select('id,nome_completo,email,instituicao,ativo')
     .eq('user_id', session.user.id)
-    .single()
+    .maybeSingle()
 
-  if (pesqErr || !pesq || !pesq.ativo) {
-    await db.auth.signOut()
+  if (pesqErr) return portalSemConexao()   // sem resposta não é conta inativa: a sessão fica
+  if (!pesq || !pesq.ativo) {
+    await db.auth.signOut({ scope: 'local' })
     window.location.replace('login-pesquisador.html?msg=sem_conta')
     return
   }
@@ -753,8 +762,6 @@ function lgpdPesquisaMostrarGate(doc) {
     }
   })
 }
-
-carregarPortal()
 </script>
 </body>
 </html>
