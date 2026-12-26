@@ -2709,7 +2709,7 @@ não mudava: o motorista não conseguia abastecer nem concluir, e a hora gravada
 - **Rascunho em tudo** (`fRascunhoSalvar`, 24 h, por pessoa; `fmRascunhoLigar` nas folhas). Conferência nasce em branco.
 - **Tela em `js/frota-motorista.js` + `css/frota-motorista.css`**: Início (`fin-`), etapas da saída e da chegada (`fet-`), folhas que sobem do pé
   (`.fm-folha`), `fmPerguntar` no lugar de `confirm()`. Texto a partir de 14 px, alvo a partir de 44 px (uso no sol, com uma mão).
-- Faltam as entregas 3 (avisos por push, atualização sem APK) e 4 (cupom lido pela câmera).
+- Faltam o aviso com o app fechado (Firebase) e a entrega 4 (cupom lido pela câmera).
 - Guardas: `tests/frota-campo.test.js` (servidor falso em `tests/fixtures/frota-servidor-falso.js`; não depende de internet),
   `bash supabase/tests/frota/local/rodar.sh` (43 conferências).
 
@@ -2736,6 +2736,24 @@ voltar, vibração, tema, linhas e números), `frota-acesso.js` (abertura, login
 - Pedir viagem tem quatro passos com TODOS os campos `f-*` no DOM; rascunho de 24 h. Prazo estourado no envio não repete sozinho.
 - Android: `SystemBars` com `insetsHandling: css` (`--safe-area-inset-*`), abertura verde em `styles.xml`, `allowBackup=false`.
 - Guarda: `tests/frota-app.test.js` (24: sessão vencida, último perfil, voltar, pedido, aprovação, contraste e letra nos dois temas a 320 px).
+
+## Regra do sistema — App Frota: atualização sem APK, erros e avisos (entrega 3, migrations 411 e 412, 26/12/2026)
+Entrega 3 da revisão, menos o aviso com o app fechado (depende da conta do Firebase, que o dono ainda vai criar). Como funciona, em `docs/app-frota.md`.
+- **`js/frota-atualiza.js` não depende de nenhum outro arquivo do app**: se uma tela quebrar, é por ele que chega o conserto. Vem antes dos outros
+  na página, só depois de `js/app-erros.js`.
+- **Versão desfeita encontra o banco interno da mais nova**: mudança no IndexedDB (`js/frota-offline.js`) só ACRESCENTA. Nunca apagar nem
+  renomear store, e cada conexão fecha a si mesma em `onversionchange`.
+- Subir o contador da Frota em `pwa/sw.js` publica APK **e** pacote de telas. Mexer em `app-frota/android`, na configuração ou em plugin obriga todo
+  celular a baixar APK à mão: juntar essas mudanças e avisar o dono.
+- `capacitor.config.json` fica com `SEM-CHAVE` no repositório. Nunca gravar a chave verdadeira nele.
+- **Erros do aplicativo** (`js/app-erros.js`, Saúde do Sistema, só para quem administra): guardados no celular e enviados com sinal. O banco apaga
+  e-mail, números e textos entre aspas (`_app_erro_limpar`) e não guarda quem é a pessoa. "Resolvido" só reabre em versão mais nova. Outro app usa o
+  mesmo arquivo com o próprio `data-app`, já aceito pela tabela, e chama `aeEnviar(db)`. Falha tratada que merece ser vista: `aeRegistrar(erro, 'arquivo.js')`.
+- **Um aviso por viagem, por pessoa e por papel** (`frota_notificar`): o andamento novo atualiza o mesmo aviso, que volta a ser não lido; o texto
+  anterior fica em `notificacoes_historico`. Aviso novo de viagem passa por essa função, com `viagem_id` e `para` no `meta`. `criado_em` é a data do
+  último andamento, e só ela grava esse campo (é o que dispara o envio ao celular).
+- Guardas: `tests/frota-atualiza.test.js` (12), `tests/app-erros.test.js` (5), `bash supabase/tests/frota/local/rodar.sh` (73) e, num Android de verdade, o job
+  `atualizar` de `frota-apk-conferir.yml`.
 
 ## Regra do sistema — localização GPS em Frota (configurável)
 Toda viagem (check-out e check-in, inclusive viagem avulsa) e todo
