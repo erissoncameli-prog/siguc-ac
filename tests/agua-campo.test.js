@@ -260,7 +260,7 @@ test('sair sem internet encerra a sessão deste aparelho e o PIN segue valendo',
   await page.locator('#btn-sair').click()
   await responder(page, 'Sair')
   await expect(page.locator('#tela-login')).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('siguc-agua-session'))).toBeNull()
+  expect(await page.evaluate(() => [localStorage.getItem('siguc-agua-session'), window.__saidas])).toEqual([null, ['local']])
   await page.reload()
   await expect(page.locator('#tela-login')).toBeVisible()
   await page.getByRole('button', { name: 'Continuar com o PIN de Teste' }).click()
@@ -280,7 +280,7 @@ test('sair sem internet encerra a sessão deste aparelho e o PIN segue valendo',
   await expect.poll(() => srv.coletas.length).toBe(1)
 })
 
-test('conta desativada: o app fecha ao conferir, com ou sem PIN guardado', async ({ page }) => {
+test('conta desativada: o app fecha ao conferir, com ou sem PIN guardado, e encerra todas as sessões', async ({ page }) => {
   const srv = criar()
   await aparelho(page, srv)
   srv.usuario.ativo = false
@@ -290,6 +290,7 @@ test('conta desativada: o app fecha ao conferir, com ou sem PIN guardado', async
   await expect(page.locator('#tela-login')).toBeVisible()
   await expect(page.locator('#login-erro')).toContainText('inativo')
   await expect(page.locator('#btn-usar-pin')).toBeHidden()
+  expect(await page.evaluate(() => window.__saidas)).toEqual(['global'])
 })
 
 test('voltar do aparelho fecha o que está por cima e nunca perde a coleta', async ({ page }) => {

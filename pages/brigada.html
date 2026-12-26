@@ -1145,6 +1145,8 @@ async function prosseguirAposAuth(session, jaAutenticou = false) {
     .eq('id', session.user.id)
     .maybeSingle()
 
+  if (usuarioData && !usuarioData.ativo) { await barrarConta(); return }
+
   const ehGestor = ['gestor', 'super_admin'].includes(usuarioData?.perfil)
   if (usuarioData && usuarioData.perfil !== 'brigadista' && !ehGestor) {
     mostrarErroLogin('Este acesso é exclusivo para brigadistas e gestores.')
@@ -1168,6 +1170,18 @@ async function prosseguirAposAuth(session, jaAutenticou = false) {
   }
 
   await finalizarEntrada(brig, usuarioData, jaAutenticou)
+}
+
+// Só com a resposta "conta desativada" do servidor. Sem o cadastro guardado, o PIN não abre mais o app sem internet;
+// a fila fica no aparelho.
+async function barrarConta() {
+  await bOfflineSetConfig('brigadista', null)
+  await bOfflineSetConfig('brigada', null)
+  App.brigadista = null
+  App.brigada    = null
+  try { await db.auth.signOut({ scope: 'global' }) } catch {}
+  mostrarErroLogin('Usuário inativo. Fale com a gestão da brigada. Registros não enviados continuam guardados neste aparelho.')
+  mostrarTela('tela-login', false)
 }
 
 async function finalizarEntrada(brig, usuarioData, jaAutenticou) {

@@ -6241,7 +6241,8 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
 - **`{ scope: 'local' }`** na saída pedida pela pessoa, no "esqueci o PIN" e na limpeza de sessão (conta que não é deste app, senha provisória).
 - **`{ scope: 'global' }`** só com `usuarios.ativo = false` respondido pelo servidor, e na troca de senha por recuperação. "Não encontrado
-  aqui" é local: monitor do Biomonitor pode não ter linha em `usuarios`, e pesquisador pode ser também servidor.
+  aqui" é local: monitor do Biomonitor pode não ter linha em `usuarios`, e pesquisador pode ser também servidor. No Brigadas e na Água,
+  conta desativada também tira o acesso pelo PIN (`barrarConta`, `agBarrarConta`); a fila fica no aparelho.
 - **Falha de rede não é resposta**: conferir o `error` da consulta antes de encerrar. Com `local` a biblioteca apaga a sessão mesmo sem
   internet, então confundir as duas coisas desconecta de verdade. Sessão vencida sem rede = `AuthRetryableFetchError` no `getSession()`.
 - Mesa: `carregarUsuario()` sem resposta mostra "Sem conexão com o servidor" e só recarrega quando ele responde (repetir a consulta não

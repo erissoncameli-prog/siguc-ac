@@ -839,10 +839,10 @@ async function agMostrarLogin(msg = '') {
   mostrarTela('tela-login', false)
 }
 
-// Encerra a sessão só deste aparelho. Sem internet o servidor não responde e a biblioteca
-// deixaria a sessão aberta aqui — por isso a chave sai de qualquer jeito.
-async function agEncerrarSessao() {
-  if (db) await aComPrazo(db.auth.signOut({ scope: 'local' }), 5000)
+// Encerra a sessão só deste aparelho; 'global' (todas) é para conta desativada. Sem internet o servidor
+// não responde e a biblioteca deixaria a sessão aberta aqui — por isso a chave sai de qualquer jeito.
+async function agEncerrarSessao(escopo = 'local') {
+  if (db) await aComPrazo(db.auth.signOut({ scope: escopo }), 5000)
   try { localStorage.removeItem(A_SESSAO) } catch (e) { /* sem acesso */ }
 }
 
@@ -886,7 +886,7 @@ async function prosseguirAposAuth(session, jaAutenticou = false) {
 // Só com a resposta "conta desativada" do servidor: apaga também o PIN deste aparelho.
 async function agBarrarConta() {
   await aOfflineSetConfig('pin_hash', null)
-  await agEncerrarSessao()
+  await agEncerrarSessao('global')
   App.coletor = null
   await agMostrarLogin('Usuário inativo ou não encontrado. Fale com a gestão do seu setor.')
 }

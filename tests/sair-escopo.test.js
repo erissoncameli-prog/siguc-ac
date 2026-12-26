@@ -86,7 +86,7 @@ test('toda saída declara o escopo, e "todas as sessões" só para conta desativ
     if (/^\{ scope: 'global' \}$/.test(arg)) todas.push(a)
   }
   expect(sem).toEqual([])
-  expect(todas).toEqual(['js/portal-senha.js'])
+  expect(todas).toEqual(['js/portal-senha.js', 'pages/brigada.html'])
 })
 
 // ── Sair: só a sessão deste app ──
@@ -139,6 +139,30 @@ for (const nome of ['frota', 'socio', 'projetos', 'pesquisa']) {
     })
   }
 }
+test('brigadas: conta desativada não entra, encerra todas as sessões e o PIN não abre o app sem internet', async ({ page }) => {
+  const app = APPS.brigadas
+  const srv = await abrir(page, app.url, app)
+  await expect(page.locator(app.espera)).toBeVisible({ timeout: 20000 })
+  await page.evaluate(async () => { await bOfflineSetConfig('pin_hash', 'x'); await bOfflineSetConfig('pin_dono', 'b1') })
+  srv.tabelas.usuarios = { ...PESSOA, perfil: 'brigadista', ativo: false }
+  await page.reload()
+  await expect(page.locator('#login-erro')).toContainText('Usuário inativo', { timeout: 20000 })
+  expect(srv.saidas).toEqual(['global'])
+  srv.rede = false
+  await page.reload()
+  await expect(page.locator('#tela-login')).toBeVisible({ timeout: 20000 })
+  await expect(page.locator('#tela-bloqueio')).toBeHidden()
+})
+test('brigadas: sem resposta do servidor abre pelo PIN, sem desconectar', async ({ page }) => {
+  const app = APPS.brigadas
+  const srv = await abrir(page, app.url, app)
+  await expect(page.locator(app.espera)).toBeVisible({ timeout: 20000 })
+  await page.evaluate(async () => { await bOfflineSetConfig('pin_hash', 'x'); await bOfflineSetConfig('pin_dono', 'b1') })
+  srv.rede = false
+  await page.reload()
+  await expect(page.locator('#tela-bloqueio')).toBeVisible({ timeout: 20000 })
+  expect(srv.saidas).toEqual([])
+})
 for (const [caso, usuarios, escopo] of [['desativada', { ...PESSOA, ativo: false }, 'global'], ['não encontrada', null, 'local']]) {
   test(`mesa: conta ${caso} vai ao login e encerra ${escopo === 'global' ? 'todas as sessões' : 'só esta'}`, async ({ page }) => {
     const srv = await abrir(page, 'pages/usuarios.html', { tabelas: { usuarios } })
