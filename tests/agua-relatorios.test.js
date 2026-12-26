@@ -22,6 +22,7 @@
 //    não é só "não lançou exceção".
 
 const { test, expect } = require('@playwright/test');
+const { camp } = require('./fixtures/agua-campanha.js');
 const fs = require('fs');
 const path = require('path');
 const JSZip = require('jszip');
@@ -68,20 +69,20 @@ function fixtureColetasRioAcre() {
   };
   return [
     { ...base, ponto_id: 'p-rb', ponto_nome: 'Rio Branco', codigo_ana: '13601000', ponto_municipio: 'Rio Branco', ponto_rio: 'Rio Acre',
-      campanha_id: 'c1', campanha_ano: 2024, campanha_ordem: 'primeira', data_coleta: '2024-03-10',
+      ...camp('c1', '2024-03-10'), data_coleta: '2024-03-10',
       status: 'completo', iqa: 78.4, iqa_faixa: 'Boa', conama_violacoes: [] },
     { ...base, ponto_id: 'p-rb', ponto_nome: 'Rio Branco', codigo_ana: '13601000', ponto_municipio: 'Rio Branco', ponto_rio: 'Rio Acre',
-      campanha_id: 'c2', campanha_ano: 2024, campanha_ordem: 'segunda', data_coleta: '2024-09-12',
+      ...camp('c2', '2024-09-12'), data_coleta: '2024-09-12',
       status: 'completo', iqa: 61.2, iqa_faixa: 'Regular', conama_violacoes: ['turbidez'] },
     { ...base, ponto_id: 'p-rb', ponto_nome: 'Rio Branco', codigo_ana: '13601000', ponto_municipio: 'Rio Branco', ponto_rio: 'Rio Acre',
-      campanha_id: 'c3', campanha_ano: 2025, campanha_ordem: 'primeira', data_coleta: '2025-03-08',
+      ...camp('c3', '2025-03-08'), data_coleta: '2025-03-08',
       status: 'quarentena', iqa: 12.5, iqa_faixa: 'Péssima', conama_violacoes: ['ph', 'od'] },
     { ...base, ponto_id: 'p-pa', ponto_nome: 'Porto Acre', codigo_ana: '13488000', ponto_municipio: 'Porto Acre', ponto_rio: 'Rio Acre',
-      campanha_id: 'c1', campanha_ano: 2024, campanha_ordem: 'primeira', data_coleta: '2024-03-11',
+      ...camp('c1', '2024-03-11'), data_coleta: '2024-03-11',
       status: 'completo', iqa: 82.1, iqa_faixa: 'Ótima', conama_violacoes: [] },
     // Porto Acre sem coleta em c2 (2024/segunda) — testa o gap na série.
     { ...base, ponto_id: 'p-pa', ponto_nome: 'Porto Acre', codigo_ana: '13488000', ponto_municipio: 'Porto Acre', ponto_rio: 'Rio Acre',
-      campanha_id: 'c3', campanha_ano: 2025, campanha_ordem: 'primeira', data_coleta: '2025-03-09',
+      ...camp('c3', '2025-03-09'), data_coleta: '2025-03-09',
       status: 'completo', iqa: 74.0, iqa_faixa: 'Boa', conama_violacoes: null },
   ];
 }
@@ -91,7 +92,7 @@ function fixtureColetasRioAcre() {
 // 1 ponto por rio, pra testar que "filtrar por rio" refina DENTRO da
 // bacia, não é redundante com ela.
 function fixtureColetasPurusMultiRio() {
-  const base = { ponto_bacia: 'Purus', classe_enquadramento: 'classe_2', uc_id: null, campanha_id: 'c1', campanha_ano: 2024, campanha_ordem: 'primeira', data_coleta: '2024-04-01' };
+  const base = { ponto_bacia: 'Purus', classe_enquadramento: 'classe_2', uc_id: null, ...camp('c1', '2024-04-01'), data_coleta: '2024-04-01' };
   return [
     { ...base, ponto_id: 'p-ac', ponto_nome: 'Xapuri', ponto_rio: 'Rio Acre', ponto_municipio: 'Xapuri',
       status: 'completo', iqa: 70.0, iqa_faixa: 'Boa', conama_violacoes: [] },
@@ -108,13 +109,12 @@ function fixtureColetasPurusMultiRio() {
 function fixtureColetasMuitosPontos() {
   const linhas = [];
   for (let p = 1; p <= 12; p++) {
-    for (const [cid, ano, ordem] of [['c1', 2024, 'primeira'], ['c2', 2024, 'segunda']]) {
+    for (const [cid, dia] of [['c1', '2024-03-10'], ['c2', '2024-09-10']]) {
       const iqa = 40 + p * 3;
       linhas.push({
         ponto_bacia: 'Rio Acre', ponto_id: `pt-${p}`, ponto_nome: `Ponto ${p}`, codigo_ana: `1360${p}`,
         ponto_rio: 'Rio Acre', ponto_municipio: `Município ${p}`, classe_enquadramento: 'classe_2', uc_id: null,
-        campanha_id: cid, campanha_ano: ano, campanha_ordem: ordem,
-        data_coleta: `${ano}-0${ordem === 'primeira' ? 3 : 9}-10`,
+        ...camp(cid, dia), data_coleta: dia,
         status: p === 1 ? 'quarentena' : 'completo',
         iqa, iqa_faixa: iqa >= 79 ? 'Ótima' : iqa >= 51 ? 'Boa' : 'Regular',
         conama_violacoes: p % 3 === 0 ? ['turbidez'] : [],
@@ -128,7 +128,7 @@ function fixtureColetasSemBacia() {
   return [
     { ponto_bacia: null, ponto_id: 'p-iq', ponto_nome: 'Senador Guiomard', codigo_ana: '99999000',
       ponto_municipio: 'Senador Guiomard', ponto_rio: 'Rio Iquiri', classe_enquadramento: 'classe_2', uc_id: null,
-      campanha_id: 'c1', campanha_ano: 2023, campanha_ordem: 'primeira', data_coleta: '2023-05-01',
+      ...camp('c1', '2023-05-01'), data_coleta: '2023-05-01',
       status: 'completo', iqa: 55.0, iqa_faixa: 'Regular', conama_violacoes: [] },
   ];
 }
@@ -335,8 +335,8 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
     // Ranking de violações substituiu o parágrafo de texto corrido.
     expect(texto).toMatch(/Turbidez/);
     // Barras do IQA por ponto: média de cada ponto, rotulada.
-    expect(texto).toContain('78.0');          // Porto Acre (82.1 + 74.0)/2
-    expect(texto).toContain('50.7');          // Rio Branco (78.4+61.2+12.5)/3
+    expect(texto).toContain('78,0');          // Porto Acre (82.1 + 74.0)/2
+    expect(texto).toContain('50,7');          // Rio Branco (78.4+61.2+12.5)/3
     // Medidor de conformidade: 2 conformes de 4 avaliadas.
     expect(texto).toMatch(/2 conforme · 2 com violação/);
   });
@@ -576,7 +576,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
     expect(slide2).toContain('DISTRIBUIÇÃO POR FAIXA DO IQA');
     expect(slide2).toContain('CONFORMIDADE CONAMA');
     expect(slide2).toContain('IQA MÉDIO POR PONTO DE COLETA');
-    expect(slide2).toContain('61.6'); // KPI do IQA médio da fixture
+    expect(slide2).toContain('61,6'); // KPI do IQA médio da fixture
 
     const nomesCharts = Object.keys(zip.files).filter(n => /^ppt\/charts\/chart\d+\.xml$/.test(n));
     const xmlCharts = (await Promise.all(nomesCharts.map(n => zip.files[n].async('text')))).join('\n');
@@ -627,7 +627,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
     const base64 = await page.evaluate(async () => {
       const coleta = {
         ponto_nome: 'Rio Branco', codigo_ana: '13601000', ponto_rio: 'Rio Acre', ponto_municipio: 'Rio Branco',
-        classe_enquadramento: 'classe_2', campanha_ano: 2024, campanha_ordem: 'segunda',
+        classe_enquadramento: 'classe_2', campanha_nome: 'jun/2024', campanha_rotulo: '15º período, 2ª campanha',
         data_coleta: '2024-06-25', hora_coleta: '09:30', coletor_nome: 'Técnico de Teste',
         laboratorio_nome: 'Laboratório Central', status: 'completo', quarentena_motivo: null,
         iqa: 69.66, iqa_faixa: 'Boa', conama_violacoes: ['dbo'],
@@ -660,7 +660,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
     expect(texto).toContain('13601000');
     expect(texto).toContain('SEMA-AC');
     expect(texto).toContain('SIGUC-2026-FICHA1');
-    expect(texto).toContain('69.7'); // IQA arredondado (jsPDF quebra o "," do pt-BR em espaço/nada)
+    expect(texto).toContain('69,7');
     expect(texto).toMatch(/Boa/);
     expect(texto).toMatch(/1 viola/); // "1 violação(ões)"
     expect(texto).toMatch(/DBO/);
@@ -677,7 +677,7 @@ test.describe('geração real dos arquivos — PDF e PPTX', () => {
     const base64 = await page.evaluate(async () => {
       const coleta = {
         ponto_nome: 'Senador Guiomard', codigo_ana: '99999000', ponto_rio: 'Rio Iquiri', ponto_municipio: 'Senador Guiomard',
-        classe_enquadramento: 'classe_2', campanha_ano: 2026, campanha_ordem: 'primeira',
+        classe_enquadramento: 'classe_2', campanha_nome: 'set/2026', campanha_rotulo: '20º período, 1ª campanha',
         data_coleta: '2026-08-10', hora_coleta: null, coletor_nome: 'Técnico de Teste',
         laboratorio_nome: null, status: 'quarentena', quarentena_motivo: 'pH fora da faixa plausível',
         iqa: null, iqa_faixa: null, conama_violacoes: null,
@@ -722,13 +722,13 @@ test.describe('agregações do painel (pura, sem rede)', () => {
     }, fixtureColetasRioAcre());
 
     // Uma linha por campanha do recorte, em ordem cronológica.
-    expect(out.porCampanha.map(c => c.labelCurto)).toEqual(['2024·1ª', '2024·2ª', '2025·1ª']);
+    expect(out.porCampanha.map(c => c.labelCurto)).toEqual(['mar/2024', 'set/2024', 'mar/2025']);
     expect(out.porCampanha[0].nColetas).toBe(2);
     expect(out.porCampanha[0].iqaMedio).toBeCloseTo((78.4 + 82.1) / 2, 4);
 
-    // Variação = duas ÚLTIMAS campanhas com índice (2024·2ª → 2025·1ª).
+    // Variação = duas ÚLTIMAS campanhas com índice (set/2024 → mar/2025).
     expect(out.variacao.delta).toBeCloseTo((12.5 + 74.0) / 2 - 61.2, 4);
-    expect(out.variacao.labelAnterior).toBe('2024 · 2ª campanha');
+    expect(out.variacao.labelAnterior).toBe('set/2024 · 16º período, 1ª campanha');
 
     // Distribuição usa a faixa que veio do banco — nunca derivada aqui.
     expect(out.dist.contagem).toEqual({ Boa: 2, Regular: 1, 'Péssima': 1, 'Ótima': 1 });
@@ -832,19 +832,19 @@ test.describe('painel (dashboard) — render com dado real da view', () => {
     await abrirPainelComStub(page, fixtureColetasRioAcre());
 
     // KPI de IQA médio: (78.4+61.2+12.5+82.1+74.0)/5 = 61.64
-    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61.6');
+    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61,6');
     // Chip de variação vs. campanha anterior existe (3 campanhas na fixture).
     await expect(page.locator('.adash-card-escuro .adash-delta')).toBeVisible();
 
-    // Medidor CONAMA: 2 conformes de 4 avaliadas = 50%.
-    await expect(page.locator('.adash-card svg[aria-label*="limite cadastrado"]')).toBeVisible();
-    await expect(page.locator('.adash-card svg[aria-label*="limite cadastrado"]')).toContainText('50%');
+    // Medidor CONAMA: 2 conformes de 4 com resultado (a sem limites fica fora) = 50%.
+    await expect(page.locator('.adash-card svg[aria-label*="coletas com resultado"]')).toBeVisible();
+    await expect(page.locator('.adash-card svg[aria-label*="coletas com resultado"]')).toContainText('50%');
 
     // Barras: uma por ponto, com o valor rotulado (média do ponto).
     const barras = page.locator('.adash-barras-plot svg[aria-label^="Barras"]');
     await expect(barras).toBeVisible();
-    await expect(barras).toContainText('78.0'); // Porto Acre (82.1 + 74.0)/2
-    await expect(barras).toContainText('50.7'); // Rio Branco (78.4+61.2+12.5)/3
+    await expect(barras).toContainText('78,0'); // Porto Acre (82.1 + 74.0)/2
+    await expect(barras).toContainText('50,7'); // Rio Branco (78.4+61.2+12.5)/3
 
     // Ranking de violações e tabela de pontos.
     await expect(page.locator('.adash-lista-linha')).toHaveCount(3); // turbidez, ph, od
@@ -861,23 +861,26 @@ test.describe('painel (dashboard) — render com dado real da view', () => {
     await expect(page.locator('.adash-card', { hasText: 'Distribuição por faixa' })).toContainText('Péssima');
   });
 
-  test('chip de campanha recorta o painel INTEIRO — o mesmo recorte que o PDF/PPTX/XLSX exportam', async ({ page }) => {
+  test('campanha escolhida no card recorta o painel INTEIRO — o mesmo recorte que o PDF/PPTX/XLSX exportam', async ({ page }) => {
     await abrirPainelComStub(page, fixtureColetasRioAcre());
     const cardDist = page.locator('.adash-card', { hasText: 'Distribuição por faixa' });
     const rosca = cardDist.locator('[data-total]');
 
     await expect(rosca).toHaveAttribute('data-total', '5'); // período inteiro
     // KPI do período inteiro: 5 coletas / (78.4+61.2+12.5+82.1+74.0)/5 = 61.6
-    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61.6');
+    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61,6');
 
-    await cardDist.getByRole('button', { name: '2024·1ª' }).click();
+    const seletor = page.locator('#adash-campanha');
+    await expect(seletor.locator('option').nth(1)).toHaveText(/^mar\/2025/); // a mais nova primeiro
+    await seletor.selectOption('c1');
+    await expect(seletor).toBeFocused();   // o painel foi redesenhado: o teclado continua ali
     await expect(rosca).toHaveAttribute('data-total', '2'); // só a 1ª campanha de 2024
 
-    // O chip de campanha É Campanha inicial = Campanha final agora — o
+    // A campanha do card É Campanha inicial = Campanha final agora — o
     // MESMO recorte (`_relatorioAtual`) que gerarPdf/gerarPptx/gerarXlsx
     // exportam. Por isso o KPI do topo (não só a distribuição) muda
     // junto: (78.4 + 82.1)/2 = 80.3, só Rio Branco e Porto Acre de c1.
-    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('80.3');
+    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('80,3');
     await expect(page.locator('#rl-de')).toHaveValue('c1');
     await expect(page.locator('#rl-ate')).toHaveValue('c1');
     // Tabela "Pontos incluídos no relatório" também recortou — é a
@@ -886,9 +889,9 @@ test.describe('painel (dashboard) — render com dado real da view', () => {
 
     // "Período" restaura o intervalo inteiro da bacia — nunca fica
     // preso na campanha escolhida.
-    await cardDist.getByRole('button', { name: 'Período' }).click();
+    await seletor.selectOption('');
     await expect(rosca).toHaveAttribute('data-total', '5');
-    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61.6');
+    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61,6');
     await expect(page.locator('#rl-de')).toHaveValue('c1');
     await expect(page.locator('#rl-ate')).toHaveValue('c3');
   });
@@ -930,7 +933,7 @@ test.describe('painel (dashboard) — render com dado real da view', () => {
     await expect(page.locator('#rl-bacia')).toHaveValue('');
     await expect(page.locator('#rl-bacia option:checked')).toContainText('Acre todo');
     await expect(page.locator('.adash-grid')).toBeVisible();
-    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61.6');
+    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61,6');
     await expect(page.locator('#rl-btn-export')).toBeEnabled();
   });
 
@@ -965,6 +968,18 @@ test.describe('painel (dashboard) — render com dado real da view', () => {
 
     await page.click('.adash-filtros-limpar');
     await expect(page.locator('.adash-tabela-linha')).toHaveCount(5);
+  });
+
+  test('o recorte vai para o endereço: recarregar ou mandar o link abre igual', async ({ page }) => {
+    await abrirPainelComStub(page, [...fixtureColetasRioAcre(), ...fixtureColetasPurusMultiRio()]);
+    await expect(page).toHaveURL(/agua-relatorios\.html$/);                 // sem filtro, endereço limpo
+    const [bacia, faixa] = await page.evaluate(() => ['rl-bacia-filtro', 'rl-iqa-faixa'].map(id => document.getElementById(id).options[1].value));
+    await page.evaluate(([b, f]) => { for (const [id, v] of [['rl-bacia-filtro', b], ['rl-iqa-faixa', f]]) { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('change')) } }, [bacia, faixa]);
+    await expect(page).toHaveURL(/so_bacia=.+faixa=/);
+    await page.reload();
+    await expect(page.locator('#rl-iqa-faixa')).toHaveValue(faixa);
+    await expect(page.locator('#rl-bacia-filtro')).toHaveValue(bacia);
+    await expect(page).toHaveURL(/so_bacia=.+faixa=/);
   });
 
   test('mapa mostra um marcador por ponto do recorte, colorido pela coleta mais recente', async ({ page }) => {
@@ -1054,7 +1069,7 @@ test.describe('painel (dashboard) — render com dado real da view', () => {
     await page.waitForFunction(() => document.querySelectorAll('#rl-mapa .adash-mapa-pin').length >= 1, null, { timeout: 10_000 });
     await expect(page.locator('#rl-mapa .adash-mapa-pin')).toHaveCount(1);
     // O resto do painel (que não depende de geom) segue normal.
-    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61.6');
+    await expect(page.locator('.adash-card-escuro .adash-num')).toHaveText('61,6');
   });
 
   test('clicar num pino abre o detalhe da coleta mais recente, com opção de exportar só esse ponto', async ({ page }) => {

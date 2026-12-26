@@ -1,417 +1,56 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIGUC-AC — Cadastro de Pesquisador</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --floresta:#0A1A0F;--verde:#1F4E2C;--verde-m:#2D6A4F;--verde-c:#52B788;
-  --ouro:#C9A84C;--ouro-c:#F0CB6A;
-  --bg:#F7F4EE;--card:#FFFFFF;--borda:#E0D8CC;
-  --texto:#1A120A;--texto-m:#5A4A3A;--texto-s:#9A8C7A;
-  --ff-display:'Fraunces',Georgia,serif;--ff-ui:'DM Sans',system-ui,sans-serif;
-}
-body{font-family:var(--ff-ui);min-height:100vh;background:var(--bg);color:var(--texto)}
-
-/* ── Header institucional ── */
-.pub-header{background:var(--floresta);background-image:repeating-linear-gradient(60deg,transparent,transparent 20px,rgba(82,183,136,.02) 20px,rgba(82,183,136,.02) 21px),repeating-linear-gradient(120deg,transparent,transparent 20px,rgba(82,183,136,.02) 20px,rgba(82,183,136,.02) 21px);padding:13px 32px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:10;position:relative}
-.pub-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.30) 25%,rgba(201,168,76,.30) 75%,transparent)}
-.gov-logos{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.gov-logo-ac{height:32px;width:auto}
-.gov-logo-sema{height:36px;width:auto;filter:brightness(0) invert(1);opacity:.80}
-.gov-logos-divider{width:1px;height:28px;background:rgba(255,255,255,.16)}
-.pub-header-divider{width:1px;height:34px;background:rgba(255,255,255,.10);flex-shrink:0;margin:0 4px}
-.pub-header-info{flex:1}
-.pub-titulo{font-size:12.5px;font-weight:600;color:rgba(244,239,230,.88);letter-spacing:.02em}
-.pub-sub{font-size:10px;color:rgba(244,239,230,.45);margin-top:2px}
-.header-link{font-size:11px;color:rgba(244,239,230,.55);text-decoration:none;transition:color .2s;white-space:nowrap;flex-shrink:0}
-.header-link:hover{color:rgba(244,239,230,.92)}
-
-/* ── Layout ── */
-.cad-main{max-width:680px;margin:0 auto;padding:36px 20px 60px}
-.cad-titulo{font-family:var(--ff-display);font-size:clamp(22px,2.4vw,28px);font-weight:500;color:var(--texto);margin-bottom:6px}
-.cad-sub{font-size:13px;color:var(--texto-m);margin-bottom:32px}
-
-/* ── Cards ── */
-.card{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 1px 4px rgba(10,26,15,.05)}
-.card-titulo{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--verde-m);margin-bottom:18px;display:flex;align-items:center;gap:8px}
-.card-titulo-num{width:18px;height:18px;border-radius:50%;background:rgba(45,106,79,.12);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--verde-m);flex-shrink:0}
-
-/* ── Grid ── */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid-1{display:grid;grid-template-columns:1fr;gap:14px}
-@media(max-width:560px){.grid-2{grid-template-columns:1fr}}
-
-/* ── Form ── */
-.form-group{display:flex;flex-direction:column}
-.form-label{font-size:9.5px;font-weight:500;letter-spacing:.10em;text-transform:uppercase;color:var(--texto-s);margin-bottom:7px}
-.form-label .req{color:var(--verde-c);margin-left:2px}
-.form-input,.form-select{width:100%;height:44px;background:#fff;border:1.5px solid var(--borda);border-radius:9px;padding:0 12px;font-size:13.5px;color:var(--texto);outline:none;transition:border-color .2s,box-shadow .2s;font-family:var(--ff-ui);-webkit-appearance:none}
-.form-input:hover,.form-select:hover{border-color:#C4BDB5}
-.form-input:focus,.form-select:focus{border-color:var(--verde-c);box-shadow:0 0 0 3px rgba(82,183,136,.12)}
-.form-input::placeholder{color:#C0B8B0;font-size:13px}
-.form-input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:var(--texto)}
-.form-select option{background:#fff;color:var(--texto)}
-.form-hint{font-size:10.5px;color:var(--texto-s);margin-top:5px}
-
-/* ── Senha strength ── */
-.senha-strength{margin-top:6px;display:none}
-.strength-bar{height:3px;border-radius:2px;background:#E0D8CC;overflow:hidden;margin-bottom:4px}
-.strength-fill{height:100%;border-radius:2px;transition:width .3s,background .3s}
-.strength-txt{font-size:10px;color:var(--texto-s)}
-
-/* ── Buttons ── */
-.btn-cadastrar{width:100%;height:48px;background:linear-gradient(135deg,var(--verde-c) 0%,var(--verde-m) 100%);color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:600;letter-spacing:.03em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 22px rgba(82,183,136,.20);transition:all .22s;font-family:var(--ff-ui);margin-top:24px}
-.btn-cadastrar:hover{box-shadow:0 6px 30px rgba(82,183,136,.36);transform:translateY(-1px)}
-.btn-cadastrar:active{transform:translateY(0)}
-.btn-cadastrar:disabled{opacity:.48;cursor:not-allowed;transform:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.spinner-sm{width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
-
-/* ── Msgs ── */
-.erro-msg{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:8px;padding:12px 14px;font-size:12px;margin-bottom:20px;display:none;line-height:1.5}
-
-/* ── Sucesso ── */
-.sucesso-panel{display:none;text-align:center;padding:40px 20px}
-.sucesso-icon{font-size:48px;margin-bottom:16px}
-.sucesso-titulo{font-family:var(--ff-display);font-size:22px;font-weight:500;color:var(--texto);margin-bottom:10px}
-.sucesso-txt{font-size:13px;color:var(--texto-m);line-height:1.6;margin-bottom:24px}
-.btn-ir-login{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:linear-gradient(135deg,var(--verde-c),var(--verde-m));color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;cursor:pointer}
-.btn-ir-login:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(82,183,136,.30)}
-
-/* ── Footer ── */
-.cad-footer{text-align:center;font-size:10px;color:var(--texto-s);letter-spacing:.04em;margin-top:20px;line-height:1.6}
-
-@media(max-width:600px){.pub-header{padding:12px 16px;gap:10px}.pub-sub{display:none}}
-</style>
-</head>
-<body>
-
-<header class="pub-header">
-  <div class="gov-logos" id="gov-logos-wrap" style="display:none">
-    <img class="gov-logo-ac" id="logo-gov" src="" alt="Governo do Acre" style="display:none">
-    <div class="gov-logos-divider" id="gov-logos-div" style="display:none"></div>
-    <img class="gov-logo-sema" id="logo-sema" src="" alt="SEMA/AC" style="display:none">
-  </div>
-  <div class="pub-header-divider"></div>
-  <div class="pub-header-info">
-    <div class="pub-titulo">Cadastro de Pesquisador</div>
-    <div class="pub-sub">Portal de Pesquisa Científica em UCs · SEMA/AC</div>
-  </div>
-  <a href="login-pesquisador.html" class="header-link">← Já tenho conta</a>
-</header>
-
-<div class="cad-main">
-
-  <div id="form-panel">
-    <div class="cad-titulo">Criar conta de pesquisador</div>
-    <div class="cad-sub">Preencha seus dados para submeter e acompanhar pesquisas nas UCs do Acre</div>
-
-    <div class="erro-msg" id="erro-msg"></div>
-
-    <!-- Acesso -->
-    <div class="card">
-      <div class="card-titulo"><div class="card-titulo-num">1</div>Dados de acesso</div>
-      <div class="grid-1">
-        <div class="form-group">
-          <label class="form-label">E-mail<span class="req">*</span></label>
-          <input class="form-input" type="email" id="c-email" autocomplete="email" placeholder="seu@email.com">
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label">Senha<span class="req">*</span></label>
-            <input class="form-input" type="password" id="c-senha" autocomplete="new-password" placeholder="Mínimo 8 caracteres" oninput="avaliarSenha(this.value)">
-            <div class="senha-strength" id="strength">
-              <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
-              <div class="strength-txt" id="strength-txt"></div>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Confirmar senha<span class="req">*</span></label>
-            <input class="form-input" type="password" id="c-senha2" autocomplete="new-password" placeholder="Repita a senha">
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Identificação -->
-    <div class="card">
-      <div class="card-titulo"><div class="card-titulo-num">2</div>Identificação pessoal</div>
-      <div class="grid-1">
-        <div class="form-group">
-          <label class="form-label">Nome completo<span class="req">*</span></label>
-          <input class="form-input" type="text" id="c-nome" autocomplete="name" placeholder="Seu nome completo">
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label">CPF<span class="req">*</span></label>
-            <input class="form-input" type="text" id="c-cpf" placeholder="000.000.000-00" maxlength="14" oninput="mascaraCPF(this)">
-          </div>
-          <div class="form-group">
-            <label class="form-label">RG</label>
-            <input class="form-input" type="text" id="c-rg" placeholder="Número do RG">
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Telefone / WhatsApp</label>
-          <input class="form-input" type="tel" id="c-tel" placeholder="+55 11 99999-9999 ou formato internacional">
-        </div>
-      </div>
-    </div>
-
-    <!-- Formação -->
-    <div class="card">
-      <div class="card-titulo"><div class="card-titulo-num">3</div>Formação e vínculo institucional</div>
-      <div class="grid-1">
-        <div class="form-group">
-          <label class="form-label">Instituição<span class="req">*</span></label>
-          <input class="form-input" type="text" id="c-inst" placeholder="Universidade, órgão ou empresa">
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label">Titulação<span class="req">*</span></label>
-            <select class="form-select" id="c-tit">
-              <option value="">Selecione</option>
-              <option value="graduado">Graduado</option>
-              <option value="especialista">Especialista</option>
-              <option value="mestre">Mestre</option>
-              <option value="doutor">Doutor</option>
-              <option value="pos_doutor">Pós-Doutor</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Grande área (CNPq)<span class="req">*</span></label>
-            <select class="form-select" id="c-area">
-              <option value="">Selecione</option>
-              <option value="ciencias_agrarias">Ciências Agrárias</option>
-              <option value="ciencias_biologicas">Ciências Biológicas</option>
-              <option value="ciencias_da_saude">Ciências da Saúde</option>
-              <option value="ciencias_exatas">Ciências Exatas e da Terra</option>
-              <option value="ciencias_humanas">Ciências Humanas</option>
-              <option value="ciencias_sociais">Ciências Sociais Aplicadas</option>
-              <option value="engenharias">Engenharias</option>
-              <option value="linguistica">Linguística, Letras e Artes</option>
-              <option value="multidisciplinar">Multidisciplinar</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Especialidade / Subárea</label>
-          <input class="form-input" type="text" id="c-esp" placeholder="Ex: Ecologia de mamíferos, Botânica tropical">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Currículo Lattes (URL)</label>
-          <input class="form-input" type="url" id="c-lattes" placeholder="http://lattes.cnpq.br/...">
-          <div class="form-hint">Opcional, mas recomendado para análise técnica</div>
-        </div>
-      </div>
-    </div>
-
-    <button class="btn-cadastrar" id="btn-cad" onclick="cadastrar()">
-      <span id="btn-txt">Criar minha conta</span>
-      <div class="spinner-sm" id="spinner"></div>
-    </button>
-
-    <div class="cad-footer">
-      Seus dados são usados exclusivamente para gestão de pesquisas científicas nas UCs do Acre<br>
-      SEMA/AC — Secretaria de Estado do Meio Ambiente · Rio Branco, AC
-    </div>
-  </div>
-
-  <!-- Painel de sucesso -->
-  <div class="sucesso-panel" id="sucesso-panel">
-    <div class="sucesso-icon">✅</div>
-    <div class="sucesso-titulo">Conta criada com sucesso!</div>
-    <div class="sucesso-txt" id="sucesso-txt">
-      Verifique seu e-mail para confirmar a conta antes de entrar.<br>
-      Após a confirmação, volte aqui para acessar seu painel.
-    </div>
-    <a href="login-pesquisador.html" class="btn-ir-login">Ir para o login →</a>
-  </div>
-
-</div>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criar conta · Área do pesquisador</title>
+<meta name="theme-color" content="#F3F5F3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/portal.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/env-loader.js"></script>
-<script>
-const { createClient } = supabase
-let db
-loadEnv().then(({ supabaseUrl, supabaseKey }) => {
-  db = createClient(supabaseUrl, supabaseKey)
-  carregarLogos()
-})
-
-async function carregarLogos() {
-  try {
-    const { data } = await db.from('config_sistema').select('dados').eq('id', 1).single()
-    const logos = data?.dados?.logos || {}
-    const gov  = document.getElementById('logo-gov')
-    const sec  = document.getElementById('logo-sema')
-    const div  = document.getElementById('gov-logos-div')
-    const wrap = document.getElementById('gov-logos-wrap')
-    if (logos.governo_url)    { gov.src = logos.governo_url;    gov.style.display = '' }
-    if (logos.secretaria_url) { sec.src = logos.secretaria_url; sec.style.display = '' }
-    if (logos.governo_url && logos.secretaria_url) div.style.display = ''
-    if (logos.governo_url || logos.secretaria_url) wrap.style.display = ''
-  } catch(e) {}
-}
-
-function validarCPF(cpf) {
-  cpf = cpf.replace(/\D/g, '')
-  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false
-  let s = 0, r
-  for (let i = 0; i < 9; i++) s += +cpf[i] * (10 - i)
-  r = (s * 10) % 11; if (r === 10 || r === 11) r = 0
-  if (r !== +cpf[9]) return false
-  s = 0
-  for (let i = 0; i < 10; i++) s += +cpf[i] * (11 - i)
-  r = (s * 10) % 11; if (r === 10 || r === 11) r = 0
-  return r === +cpf[10]
-}
-
-function mascaraCPF(el) {
-  let v = el.value.replace(/\D/g,'').slice(0,11)
-  if (v.length > 9)      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4')
-  else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3')
-  else if (v.length > 3) v = v.replace(/(\d{3})(\d{0,3})/,'$1.$2')
-  el.value = v
-  const completo = v.replace(/\D/g,'').length === 11
-  el.style.borderColor = completo ? (validarCPF(v) ? '' : '#EF4444') : ''
-  el.title = completo && !validarCPF(v) ? 'CPF inválido — verifique os dígitos verificadores' : ''
-}
-
-function avaliarSenha(v) {
-  const el = document.getElementById('strength')
-  const fill = document.getElementById('strength-fill')
-  const txt  = document.getElementById('strength-txt')
-  if (!v) { el.style.display = 'none'; return }
-  el.style.display = 'block'
-  let score = 0
-  if (v.length >= 8)  score++
-  if (v.length >= 12) score++
-  if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++
-  if (/\d/.test(v)) score++
-  if (/[^A-Za-z0-9]/.test(v)) score++
-  const niveis = [
-    { pct:'20%', bg:'#EF4444', label:'Muito fraca' },
-    { pct:'40%', bg:'#F97316', label:'Fraca' },
-    { pct:'60%', bg:'#EAB308', label:'Média' },
-    { pct:'80%', bg:'#22C55E', label:'Forte' },
-    { pct:'100%',bg:'#16A34A', label:'Muito forte' },
-  ]
-  const n = niveis[Math.min(score,4)]
-  fill.style.width = n.pct; fill.style.background = n.bg
-  txt.textContent = n.label; txt.style.color = n.bg
-}
-
-function erroMsg(msg) {
-  const el = document.getElementById('erro-msg')
-  el.innerHTML = msg; el.style.display = 'block'
-  el.scrollIntoView({ behavior:'smooth', block:'center' })
-}
-
-async function cadastrar() {
-  const email = document.getElementById('c-email').value.trim()
-  const senha = document.getElementById('c-senha').value
-  const senha2= document.getElementById('c-senha2').value
-  const nome  = document.getElementById('c-nome').value.trim()
-  const cpf   = document.getElementById('c-cpf').value.trim()
-  const rg    = document.getElementById('c-rg').value.trim()
-  const tel   = document.getElementById('c-tel').value.trim()
-  const inst  = document.getElementById('c-inst').value.trim()
-  const tit   = document.getElementById('c-tit').value
-  const area  = document.getElementById('c-area').value
-  const esp   = document.getElementById('c-esp').value.trim()
-  const lattes= document.getElementById('c-lattes').value.trim()
-
-  document.getElementById('erro-msg').style.display = 'none'
-
-  if (!email || !senha || !nome || !cpf || !inst || !tit || !area) {
-    erroMsg('Preencha todos os campos obrigatórios (marcados com *).'); return
-  }
-  if (!/\S+@\S+\.\S+/.test(email)) { erroMsg('E-mail inválido.'); return }
-  if (senha.length < 8 || !/[A-Z]/.test(senha) || !/[a-z]/.test(senha) || !/\d/.test(senha)) {
-    erroMsg('A senha deve ter pelo menos 8 caracteres, incluindo maiúscula, minúscula e número.'); return
-  }
-  if (senha !== senha2) { erroMsg('As senhas não coincidem.'); return }
-  if (!validarCPF(cpf)) { erroMsg('CPF inválido — verifique os dígitos verificadores.'); return }
-  if (tel && tel.replace(/\D/g,'').length < 7) { erroMsg('Telefone inválido — mínimo 7 dígitos.'); return }
-
-  // Verificar duplicata antes de criar conta
-  try {
-    const { data: dup } = await db.rpc('verificar_pesquisador_duplicado', {
-      p_email: email,
-      p_cpf: cpf.replace(/\D/g, '')
-    })
-    if (dup?.existe) {
-      const nomeEsc = dup.nome ? ` (${esc(dup.nome)})` : ''
-      const msg = dup.motivo === 'email'
-        ? `Este e-mail já possui conta no portal${nomeEsc}. <a href="login-pesquisador.html" style="color:#991B1B;font-weight:700;text-decoration:underline">Faça login aqui →</a>`
-        : `Este CPF já está cadastrado no sistema${nomeEsc}. <a href="login-pesquisador.html" style="color:#991B1B;font-weight:700;text-decoration:underline">Acesse com sua conta →</a>`
-      erroMsg(msg); return
-    }
-  } catch(e) {}
-
-  const btn = document.getElementById('btn-cad')
-  const spinner = document.getElementById('spinner')
-  const btnTxt = document.getElementById('btn-txt')
-  btn.disabled = true; spinner.style.display = 'inline-block'; btnTxt.style.opacity = '0.6'
-
-  try {
-    const { data, error } = await db.auth.signUp({
-      email,
-      password: senha,
-      options: {
-        data: { nome_completo: nome, cpf, rg: rg||null, telefone: tel||null, instituicao: inst, titulacao: tit, area_formacao: area, especialidade: esp||null, lattes: lattes||null }
-      }
-    })
-
-    if (error) {
-      let msg = 'Erro ao criar conta: ' + error.message
-      if (error.message?.includes('already registered') || error.message?.includes('User already registered')) {
-        msg = 'Este e-mail já está cadastrado. Acesse pelo login ou recupere sua senha.'
-      }
-      erroMsg(msg); return
-    }
-
-    // Se sessão imediata (confirmação desabilitada), cria o perfil agora
-    if (data.session && data.user) {
-      try { await db.from('pesquisadores').insert({
-        user_id: data.user.id, nome_completo: nome, cpf, email,
-        rg: rg||null, telefone: tel||null, instituicao: inst,
-        titulacao: tit, area_formacao: area, especialidade: esp||null, lattes: lattes||null
-      }) } catch (_) {}
-      window.location.replace('portal-pesquisador.html')
-      return
-    }
-
-    // Confirmação por e-mail pendente
-    document.getElementById('form-panel').style.display = 'none'
-    const painel = document.getElementById('sucesso-panel')
-    document.getElementById('sucesso-txt').innerHTML =
-      `Enviamos um link de confirmação para <strong>${email}</strong>.<br>
-       Clique no link para ativar sua conta e, em seguida, faça login.`
-    painel.style.display = 'block'
-
-  } catch(e) {
-    erroMsg('Erro inesperado. Tente novamente.')
-  } finally {
-    btn.disabled = false; spinner.style.display = 'none'; btnTxt.style.opacity = '1'
-  }
-}
-
-// Enter no último campo
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && document.activeElement.tagName === 'INPUT') {
-    const inputs = [...document.querySelectorAll('.form-input')]
-    const idx = inputs.indexOf(document.activeElement)
-    if (idx >= 0 && idx < inputs.length - 1) inputs[idx+1].focus()
-    else if (idx === inputs.length - 1) cadastrar()
-  }
-})
-</script>
+</head>
+<body class="mesa">
+<div class="portal">
+<header id="pt-topo" data-ativo="cadastro" data-conta="nao"></header>
+<main class="pt-lim medio">
+<section id="form-panel">
+  <h1>Criar conta de pesquisador</h1>
+  <p class="pt-sub">Estes dados vão para a autorização e a credencial. Você preenche uma vez só.</p>
+  <p class="pt-aviso erro" id="erro-msg" role="alert" hidden></p>
+  <form id="form-cad" novalidate>
+    <div class="pt-cartao"><h2>Quem é você</h2>
+      <label class="pt-campo">Nome completo<input type="text" id="c-nome" autocomplete="name"></label>
+      <div class="pt-dupla"><label class="pt-campo">CPF<input type="text" id="c-cpf" data-cpf inputmode="numeric"></label><label class="pt-campo">RG<input type="text" id="c-rg"><small>O gestor da UC confere na entrada.</small></label></div>
+      <label class="pt-campo">Telefone<input type="tel" id="c-tel" autocomplete="tel"><small>De fora do Brasil, comece com o código do país.</small></label>
+    </div>
+    <div class="pt-cartao"><h2>Formação e instituição</h2>
+      <label class="pt-campo">Instituição<input type="text" id="c-inst"><small>Universidade, órgão ou empresa.</small></label>
+      <div class="pt-dupla"><label class="pt-campo">Titulação<select id="c-tit"></select></label><label class="pt-campo">Área de formação<select id="c-area"></select></label></div>
+      <label class="pt-campo">Especialidade <i>(opcional)</i><input type="text" id="c-esp" placeholder="Exemplo: ecologia de mamíferos"></label>
+      <label class="pt-campo">Endereço do currículo Lattes <i>(opcional)</i><input type="url" id="c-lattes"></label>
+    </div>
+    <div class="pt-cartao"><h2>Para entrar no sistema</h2>
+      <label class="pt-campo">E-mail<input type="email" id="c-email" autocomplete="email"><small>Enviamos um link para confirmar.</small></label>
+      <div class="pt-dupla"><label class="pt-campo">Senha<input type="password" id="c-senha" autocomplete="new-password"><small>8 caracteres ou mais, com letra maiúscula, minúscula e número.</small></label><label class="pt-campo">Repita a senha<input type="password" id="c-senha2" autocomplete="new-password"></label></div>
+    </div>
+    <button class="btn btn-primary pt-largo" id="btn-cad" type="submit">Criar conta</button>
+  </form>
+  <p class="pt-txt pt-dica">Seus dados são usados só na gestão das pesquisas. <a href="privacidade-pesquisador.html" target="_blank" rel="noopener">Leia a Política de Privacidade</a></p>
+  <p class="pt-txt">Já tem conta? <a href="login-pesquisador.html">Entrar</a></p>
+</section>
+<section id="sucesso-panel" hidden>
+  <h1>Confirme o seu e-mail</h1>
+  <p class="pt-txt" id="sucesso-txt"></p>
+  <div class="pt-acoes"><a href="login-pesquisador.html" class="btn btn-primary">Ir para a entrada</a></div>
+</section>
+</main>
+<footer id="pt-rodape"></footer>
+</div>
+<script src="../js/portal.js"></script>
+<script src="../js/portal-cadastro.js"></script>
 </body>
 </html>

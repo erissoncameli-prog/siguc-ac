@@ -321,7 +321,7 @@ test('tecnico lotado no DITLOG (caso do usuário Teste) vê Agenda de Viagens', 
 // página atual nasce aberto, senão o link fica escondido dois níveis
 // abaixo e o usuário não acha a própria página.
 
-test('DERHQA é o grupo e "Qualidade da Água" é subgrupo com os 6 links', async ({ page }) => {
+test('DERHQA é o grupo e "Qualidade da Água" é subgrupo com os 7 links', async ({ page }) => {
   await montarSidebar(page, 'dashboard');
 
   const grupo = page.locator('.nav-grupo[data-grupo="derhqa"]');
@@ -331,7 +331,7 @@ test('DERHQA é o grupo e "Qualidade da Água" é subgrupo com os 6 links', asyn
   const sub = grupo.locator('.nav-grupo.nav-subgrupo[data-grupo="agua"]');
   await expect(sub).toHaveCount(1);
   await expect(sub.locator('.nav-section')).toHaveText('Qualidade da Água');
-  await expect(sub.locator('.nav-item')).toHaveCount(6);
+  await expect(sub.locator('.nav-item')).toHaveCount(7);
 
   // Bacias Hidrográficas ganhou páginas na Fase B/C (Painel das Bacias
   // + Plataformas de Coleta) e o Boletim do Tempo na a88a9d8 — 3 itens.

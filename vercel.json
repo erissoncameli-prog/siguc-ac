@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "claude/*": false } },
   "env": {
     "SUPABASE_URL": "https://atqtybcsvepdabsvgaly.supabase.co",
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0cXR5YmNzdmVwZGFic3ZnYWx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MjMzNzgsImV4cCI6MjA5NTk5OTM3OH0.hWx1AB2rK7xdco1Dgagm0XUOBPQbxZVE614SW4SKoLk"
@@ -36,7 +37,14 @@
         { "key": "Strict-Transport-Security","value": "max-age=31536000; includeSubDomains" },
         { "key": "Referrer-Policy",         "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy",      "value": "camera=(), microphone=(), geolocation=(self)" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://atqtybcsvepdabsvgaly.supabase.co https://firms.modaps.eosdis.nasa.gov https://servicos.car.gov.br https://terrabrasilis.dpi.inpe.br https://geoservicos.ibge.gov.br https://cdn.jsdelivr.net https://unpkg.com https://archive-api.open-meteo.com https://api.open-meteo.com https://overpass-api.de https://storage.googleapis.com https://s3.amazonaws.com https://server.arcgisonline.com; worker-src 'self' blob:; frame-src 'self' blob:; frame-ancestors 'none'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://atqtybcsvepdabsvgaly.supabase.co https://firms.modaps.eosdis.nasa.gov https://servicos.car.gov.br https://terrabrasilis.dpi.inpe.br https://geoservicos.ibge.gov.br https://cdn.jsdelivr.net https://unpkg.com https://archive-api.open-meteo.com https://api.open-meteo.com https://overpass-api.de https://storage.googleapis.com https://s3.amazonaws.com https://server.arcgisonline.com https://viacep.com.br; worker-src 'self' blob:; frame-src 'self' blob:; frame-ancestors 'none'" }
+      ]
+    },
+    {
+      "source": "/js/vendor/leitor/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {

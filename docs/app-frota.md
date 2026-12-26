@@ -44,6 +44,21 @@ absolutos (`/css/`, `/js/`), já que `index.html` passa a viver na raiz do
 `www/` em vez de `pages/`. A versão do build fica em `window.FROTA_BUILD`
 (mostrada em Perfil › Procurar atualização).
 
+## Atualização sem baixar APK
+
+O app baixa por trás o pacote de telas da versão nova e passa a usá-lo na abertura seguinte. APK novo só quando muda a parte do Android.
+
+- **No celular** (`js/frota-atualiza.js` + plugin `@capawesome/capacitor-live-update`, que não fala com servidor nenhum por conta própria):
+  pergunta a `/api/apk-latest?app=frota&info=1`, no máximo uma vez por hora e nunca com viagem em andamento. Se a versão nova não abrir em
+  30 segundos, o app volta sozinho para a última que abriu bem e não tenta aquela de novo.
+- **Na publicação** (`frota-apk.yml` + `scripts/pacote-web.mjs`): o Release leva `siguc-frota.apk` e `siguc-frota-web.zip`, assinado com a
+  mesma chave do APK. Nas notas vai a linha `<!-- web {…} -->`, com a assinatura e o `nativo_min` (o APK mais antigo que aceita o pacote).
+  Quem decide o `nativo_min` é o script: mudou `android/`, a configuração ou a versão de um plugin, só o APK novo serve.
+- **A chave pública não fica no repositório**: `capacitor.config.json` tem `SEM-CHAVE`, e o workflow põe a verdadeira antes de compilar. Um
+  APK compilado sem ela recusa qualquer pacote.
+- **Teste num Android de verdade**: `frota-apk-conferir.yml`, job `atualizar` (emulador; `scripts/conferir-atualizacao.mjs`).
+- Celular com a versão 0.0.41 ou anterior precisa instalar o APK mais uma vez para ganhar isso.
+
 **Regra de ouro: toda alteração no app é feita nos arquivos web
 (`pages/frota-app.html`, `js/frota-*.js`, `css/frota-app.css`,
 `css/frota-motorista.css`, `css/global.css`). O app herda automaticamente no próximo build.**
@@ -57,6 +72,32 @@ o app de câmera do sistema via intent — funciona igual dentro da WebView do
 shell nativo, sem precisar de plugin nem da permissão `CAMERA` no
 `AndroidManifest.xml`. GPS usa `navigator.geolocation` (Web API padrão), só
 com as permissões `ACCESS_FINE_LOCATION`/`ACCESS_COARSE_LOCATION`.
+
+## Leitor de fotos (QR do cupom e número do painel)
+
+`js/leitor-foto.js` lê a foto já tirada, no próprio aparelho. Não há câmera ao vivo nem permissão nova.
+
+| Peça | Origem | Tamanho | Onde fica |
+|---|---|---|---|
+| ZXing 3.1.9 | MIT | 414 KB | baixada uma vez |
+| ONNX Runtime Web 1.18.0 | MIT | 2,8 MB | baixada uma vez |
+| PP-OCRv3 mobile (2 modelos) | Apache-2.0 | 2,3 MB | baixada uma vez |
+| Partes em JavaScript das duas primeiras | | 100 KB | no pacote do app |
+
+O download acontece com o app aberto e com internet, cinco segundos depois de atualizar a lista de viagens. Falhou, tenta de novo meia hora depois.
+Com a economia de dados do celular ligada, não baixa. Aparelho que não dá conta (WebView antiga) fica sem a leitura, e nada mais muda.
+
+**Como foi medido (26/12/2026)**
+
+- Painel: 37 fotos reais de painéis do Open Images (Google), a maioria tirada sem pensar em leitura. O valor certo de cada uma foi conferido no
+  olho. Tesseract: 2 certas. PP-OCRv3 encolhido: 33 certas, 4 sem sugestão, nenhuma errada, com a última leitura de 0 a 2.500 km atrás. Os
+  ajustes foram feitos nessas mesmas fotos, então em campo o acerto pode ser menor.
+- Painel de outro veículo: sugeriu algum número em 45 de 1.200 combinações. Por isso a pessoa sempre confere.
+- Cupom: 48 fotos simuladas de cupom inteiro (papel apagado, torto, tremido, escuro). ZXing leu 46; a jsQR, 40. Falta medir em cupons de
+  verdade dos postos.
+- Android 14 no emulador: cupom em 0,9 s; painel de 3 a 5 s na primeira vez e de 1 a 2 s nas seguintes. Celular simples deve levar mais.
+
+Os modelos são refeitos por `scripts/leitor_foto_modelos.py`.
 
 ## Como gerar o APK
 
@@ -124,5 +165,4 @@ reamostra essas duas primeiras artes para os tamanhos do Android (mipmaps), sem 
 
 ## Lacunas conhecidas
 
-- Aviso com o app fechado só para lembrete de viagem (agendado no aparelho). Os outros dependem do Firebase (entrega 3).
-- O APK novo é baixado à mão, em Perfil › Procurar atualização (entrega 3).
+- Aviso com o app fechado só para lembrete de viagem (agendado no aparelho). Os outros dependem da conta do Firebase, que ainda será criada.

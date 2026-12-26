@@ -61,10 +61,18 @@ try { window.__SIGUC_ENV = window.__SIGUC_ENV || JSON.parse(localStorage.getItem
     <div class="modal-body">
       <p class="fm-texto fraco" id="ab-rascunho" hidden>Continuando de onde você parou.</p>
       <div class="form-group" id="ab-veiculo-grupo"><label class="form-label" for="ab-veiculo">Veículo</label>
-        <select class="form-control" id="ab-veiculo" onchange="ajustarLabelMedidaAB()"><option value="">Carregando...</option></select></div>
+        <select class="form-control" id="ab-veiculo" onchange="ajustarLabelMedidaAB();abLerPainel()"><option value="">Carregando...</option></select></div>
       <div class="form-group"><label class="form-label" for="ab-medida" id="ab-medida-label">Hodômetro (km)</label>
-        <input class="form-control" id="ab-medida" inputmode="decimal" autocomplete="off" oninput="ajustarLabelMedidaAB()">
-        <div class="fm-texto fraco" id="ab-medida-aviso"></div></div>
+        <input class="form-control" id="ab-medida" inputmode="decimal" autocomplete="off" oninput="ajustarLabelMedidaAB();abPintarPainel()">
+        <div class="fm-texto fraco" id="ab-medida-aviso"></div>
+        <button type="button" class="fm-foto-btn" id="ab-foto-hodometro-btn" data-icon="camera" onclick="abTirarFoto('hodometro')"><span class="fm-foto-btn-label">Foto do painel</span></button>
+        <input type="file" id="ab-foto-hodometro" accept="image/*" capture="environment" hidden onchange="capturarFotoAbastecimento(this,'hodometro')">
+        <div id="ab-foto-hodometro-preview"></div><div id="ab-lido-painel" aria-live="polite"></div></div>
+      <div class="form-group"><span class="form-label">Cupom fiscal</span>
+        <button type="button" class="fm-foto-btn" id="ab-foto-cupom-btn" data-icon="camera" onclick="abTirarFoto('cupom')"><span class="fm-foto-btn-label">Foto do cupom</span></button>
+        <input type="file" id="ab-foto-cupom" accept="image/*" capture="environment" hidden onchange="capturarFotoAbastecimento(this,'cupom')">
+        <input type="file" id="ab-foto-qr" accept="image/*" capture="environment" hidden onchange="abFotoSoDoQr(this)">
+        <div id="ab-foto-cupom-preview"></div><div id="ab-lido-cupom" aria-live="polite"></div></div>
       <div class="fm-dupla">
         <div class="form-group"><label class="form-label" for="ab-litros">Litros</label>
           <input class="form-control" id="ab-litros" inputmode="decimal" autocomplete="off" oninput="calcularValorAbastecimento()"></div>
@@ -75,15 +83,8 @@ try { window.__SIGUC_ENV = window.__SIGUC_ENV || JSON.parse(localStorage.getItem
         <input class="form-control" id="ab-valor" inputmode="decimal" autocomplete="off"></div>
       <label class="fm-marca"><input type="checkbox" id="ab-tanque-cheio" checked> Encheu o tanque</label>
       <div class="form-group"><label class="form-label" for="ab-posto">Posto (se quiser)</label>
-        <input class="form-control" id="ab-posto" autocomplete="off"></div>
-      <div class="form-group"><span class="form-label">Foto do cupom</span>
-        <button type="button" class="fm-foto-btn" id="ab-foto-cupom-btn" data-icon="camera" onclick="document.getElementById('ab-foto-cupom').click()"><span class="fm-foto-btn-label">Tirar foto</span></button>
-        <input type="file" id="ab-foto-cupom" accept="image/*" capture="environment" hidden onchange="capturarFotoAbastecimento(this,'cupom')">
-        <div id="ab-foto-cupom-preview"></div></div>
-      <div class="form-group"><span class="form-label">Foto do painel</span>
-        <button type="button" class="fm-foto-btn" id="ab-foto-hodometro-btn" data-icon="camera" onclick="document.getElementById('ab-foto-hodometro').click()"><span class="fm-foto-btn-label">Tirar foto</span></button>
-        <input type="file" id="ab-foto-hodometro" accept="image/*" capture="environment" hidden onchange="capturarFotoAbastecimento(this,'hodometro')">
-        <div id="ab-foto-hodometro-preview"></div></div>
+        <div class="fab-postos" id="ab-postos" role="group" aria-label="Postos usados há pouco" hidden></div>
+        <input class="form-control" id="ab-posto" autocomplete="off" oninput="abPintarPostos()"></div>
       <div class="form-group"><label class="form-label" for="ab-obs">Observações (se quiser)</label>
         <textarea class="form-control" id="ab-obs" rows="2"></textarea></div>
     </div>
@@ -147,6 +148,8 @@ try { window.__SIGUC_ENV = window.__SIGUC_ENV || JSON.parse(localStorage.getItem
   </div>
 </div>
 
+<script src="../js/app-erros.js" data-app="frota"></script>
+<script src="../js/frota-atualiza.js"></script>
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
@@ -165,6 +168,8 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || (async () => null)
 <script src="../js/pin-baralho.js"></script>
 <script src="../js/luz-nav.js"></script>
 <script src="../js/guia-app.js"></script>
+<script src="../js/leitor-foto.js"></script>
+<script src="../js/frota-cupom.js"></script>
 <script src="../js/frota-campo.js"></script>
 <script src="../js/frota-offline.js"></script>
 <script src="../js/frota-sync.js"></script>

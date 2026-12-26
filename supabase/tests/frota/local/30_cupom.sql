@@ -1,0 +1,50 @@
+-- Migration 416 (cupom fiscal). O stub não tem codigo nem a view da mesa: criados aqui com o mesmo desenho de produção.
+SELECT set_config('t.n', '0', false);
+CREATE FUNCTION t_chave(p text) RETURNS text LANGUAGE sql AS $$ SELECT max(p || d) FROM generate_series(0, 9) d WHERE _frota_cupom_chave(p || d) IS NOT NULL $$;
+DO $$
+DECLARE m uuid := '00000000-0000-0000-0000-000000000001'; k text := t_chave('1226121547990386458765002000204991127704980'); k2 text := t_chave('12261212ABC34501DE3565001000010482112345678'); a frota_abastecimentos; b frota_abastecimentos; n int; r record;
+  v uuid := '00000000-0000-0000-0002-000000000001'; w uuid := '00000000-0000-0000-0002-000000000002'; u uuid := gen_random_uuid(); url text;
+BEGIN
+  PERFORM t_ok(_frota_cupom_chave('35080599999090910270550010000000015180051273') IS NOT NULL, 'chave de exemplo do manual');
+  PERFORM t_ok(_frota_cupom_chave('35080599999090910270550010000000015180051274') IS NULL, 'dígito errado');
+  PERFORM t_ok(k = '12261215479903864587650020002049911277049805', 'mesma conta do app: ' || k);
+  PERFORM t_ok(k2 IS NOT NULL, 'CNPJ com letras');
+  url := 'http://www.sefaznet.ac.gov.br/nfce/qrcode?p=' || k || '|2|1|1|AB5E27CEC03B40FCA2F903FB6AC49F239DA2D17D';
+  PERFORM t_ok(_frota_cupom_chave(url) = k, 'chave dentro do endereço');
+  PERFORM t_ok(_frota_cupom_chave(NULL) IS NULL AND _frota_cupom_chave('oi') IS NULL, 'texto sem chave');
+
+  DELETE FROM frota_abastecimentos; DELETE FROM frota_viagens; PERFORM t_eu(1);
+  UPDATE frota_veiculos SET hodometro_km = 1000;
+  a := frota_abastecimento_com_cupom(v, 1100, 40, 6, 240, true, p_posto_nome => 'Posto Acre', p_uuid_cliente => u, p_data_hora => now() - interval '3 days', p_cupom => url);
+  PERFORM t_ok(a.cupom_chave = k AND a.cupom_qr = url AND a.valor_total = 240, 'grava a nota junto');
+  b := frota_abastecimento_com_cupom(v, 1100, 40, 6, 240, true, p_uuid_cliente => u, p_cupom => k2);
+  SELECT count(*) INTO n FROM frota_abastecimentos;
+  PERFORM t_ok(b.id = a.id AND n = 1 AND b.cupom_chave = k, 'reenvio devolve o mesmo e não troca a nota');
+  SELECT * INTO r FROM frota_cupom_usado(k);
+  PERFORM t_ok(r.placa = 'TST0001' AND r.meu, 'diz onde a nota já entrou');
+  b := frota_abastecimento_com_cupom(w, 1200, 40, 6, 240, true, p_posto_nome => 'posto acre ', p_uuid_cliente => gen_random_uuid(), p_cupom => k);
+  PERFORM t_ok(b.cupom_chave = k AND b.cupom_qr IS NULL, 'cupom repetido entra (nada bloqueia o campo)');
+  PERFORM t_ok((SELECT cupom_repetido LIKE '%TST0001%' FROM vw_frota_abastecimentos_detalhe WHERE id = b.id) AND (SELECT cupom_repetido LIKE '%TST0002%' FROM vw_frota_abastecimentos_detalhe WHERE id = a.id), 'e a mesa vê nos dois');
+  SELECT count(*), max(p.nome), max(p.cnpj) INTO r FROM frota_postos_recentes() p;
+  PERFORM t_ok(r.count = 1 AND r.max = 'posto acre' AND (SELECT cnpj FROM frota_postos_recentes()) = '15479903864587', 'um posto só, pelo CNPJ, com o último nome');
+  PERFORM t_eu(2);
+  SELECT * INTO r FROM frota_cupom_usado(url);
+  PERFORM t_ok(NOT r.meu, 'outro motorista também é avisado');
+  UPDATE frota_abastecimentos SET status = 'rejeitado' WHERE id = a.id;
+  PERFORM t_ok((SELECT cupom_repetido IS NULL FROM vw_frota_abastecimentos_detalhe WHERE id = b.id), 'rejeitado não conta como repetido');
+  UPDATE frota_abastecimentos SET status = 'rejeitado';
+  PERFORM t_ok(NOT EXISTS (SELECT 1 FROM frota_cupom_usado(k)), 'nem no aviso do app');
+  b := frota_abastecimento_com_cupom(w, 1300, 40, 6, 240, true, p_uuid_cliente => gen_random_uuid(), p_cupom => 'lixo');
+  PERFORM t_ok(b.id IS NOT NULL AND b.cupom_chave IS NULL, 'QR que não é de nota é ignorado');
+  a := frota_registrar_abastecimento(v, 1400, 40, 6, 240, true, p_uuid_cliente => gen_random_uuid());
+  PERFORM t_ok(a.id IS NOT NULL, 'o nome antigo continua valendo');
+  PERFORM t_eu(3);
+  PERFORM t_ok(t_erro(format('SELECT * FROM frota_cupom_usado(%L)', k)) LIKE '%motorista ativo%' AND t_erro('SELECT * FROM frota_postos_recentes()') LIKE '%motorista ativo%', 'quem não dirige nem cuida da frota não consulta');
+END $$;
+SET ROLE authenticated;
+DO $$ BEGIN PERFORM t_ok(t_erro('SELECT _frota_cupom_chave(''x'')') LIKE 'permission denied%', 'função interna fechada'); END $$;
+RESET ROLE;
+SET ROLE anon;
+DO $$ BEGIN PERFORM t_ok(t_erro('SELECT frota_cupom_usado(''x'')') LIKE 'permission denied%' AND t_erro('SELECT frota_postos_recentes()') LIKE 'permission denied%', 'nada para quem não entrou'); END $$;
+RESET ROLE;
+DO $$ BEGIN RAISE WARNING '% conferências ok (cupom)', current_setting('t.n'); END $$;

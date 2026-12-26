@@ -25,9 +25,9 @@
     'validacao-campo': 'brigadas', 'relatorios-brigadas': 'brigadas', 'admin-brigadas': 'brigadas',
     'biomonitor-validacao': 'biomonitor', 'biomonitor-transferencias': 'biomonitor', 'biomonitor-bercarios': 'biomonitor', 'biomonitor-equipamentos': 'biomonitor',
     'relatorios-biomonitor': 'biomonitor', 'analise-cientifica-biomonitor': 'biomonitor', 'admin-biomonitor': 'biomonitor',
-    'agua-mapa': 'agua', 'agua-pontos': 'agua', 'agua-laudos': 'agua', 'agua-conferencia': 'agua', 'agua-relatorios': 'agua',
+    'agua-campanha': 'agua', 'agua-mapa': 'agua', 'agua-pontos': 'agua', 'agua-laudos': 'agua', 'agua-conferencia': 'agua', 'agua-relatorios': 'agua',
     'rh-bacias': 'agua', 'rh-estacoes': 'agua', 'rh-boletim': 'agua', 'ar-qualidade': 'agua',
-    'socio-questionarios': 'projetos', 'fundo-amazonia': 'projetos',
+    'socio-questionarios': 'projetos', 'fundo-amazonia': 'projetos', 'asl': 'projetos',
     'usuarios': 'sistema', 'historico-acessos': 'sistema', 'estrutura-organizacional': 'sistema', 'configuracoes': 'sistema', 'saude-sistema': 'sistema', 'meus-dados': 'sistema',
   }
   // Telas que são ABAS de outra (cada uma num iframe ?embed=1). A de fora marca o botão da aba com

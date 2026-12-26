@@ -17,6 +17,7 @@
 //    de tests/agua-app-fluxo.test.js, que sempre digita um código).
 
 const { test, expect } = require('@playwright/test');
+const { etapa, preencherCampo, salvar } = require('./fixtures/agua-app-passos.js');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -207,11 +208,12 @@ test('salvar com código em branco consome o pool; salvar com código digitado n
   await page.locator('#btn-nova-coleta').click();
   await page.locator('#tela-form').waitFor({ state: 'visible' });
   await page.selectOption('#f-ponto', 'ponto-teste-etq');
-  await page.fill('#f-data', '2026-08-29');
+  await preencherCampo(page, 'f-data', '2026-08-29');
+  await etapa(page, 'amostra');
   await page.setInputFiles('#input-foto-camera', FOTO_FIXTURE);
   await page.locator('#foto-grid .foto-thumb').waitFor({ state: 'visible', timeout: 10_000 });
 
-  await page.locator('#btn-salvar').click();
+  await salvar(page);
   await page.locator('#tela-home').waitFor({ state: 'visible', timeout: 10_000 });
   await page.locator('#etiqueta-overlay').waitFor({ state: 'visible', timeout: 10_000 });
   await expect(page.locator('#etq-canvas')).toBeVisible();
@@ -230,12 +232,13 @@ test('salvar com código em branco consome o pool; salvar com código digitado n
   await page.locator('#btn-nova-coleta').click();
   await page.locator('#tela-form').waitFor({ state: 'visible' });
   await page.selectOption('#f-ponto', 'ponto-teste-etq');
-  await page.fill('#f-data', '2026-08-29');
-  await page.fill('#f-codigo-amostra', 'FRASCO-PROPRIO-01');
+  await preencherCampo(page, 'f-data', '2026-08-29');
+  await preencherCampo(page, 'f-codigo-amostra', 'FRASCO-PROPRIO-01');
+  await etapa(page, 'amostra');
   await page.setInputFiles('#input-foto-camera', FOTO_FIXTURE);
   await page.locator('#foto-grid .foto-thumb').waitFor({ state: 'visible', timeout: 10_000 });
 
-  await page.locator('#btn-salvar').click();
+  await salvar(page);
   await page.locator('#tela-home').waitFor({ state: 'visible', timeout: 10_000 });
   await expect(page.locator('#etiqueta-overlay')).toBeHidden();
 
@@ -251,7 +254,6 @@ test('reimpressão pelo card da Fila usa os dados do registro offline, sem rede'
     await aOfflineSalvar({
       uuid_cliente: 'uuid-fila-etq-teste',
       ponto_id: 'ponto-teste-etq',
-      campanha_ano: 2026, campanha_ordem: 'segunda',
       data_coleta: '2026-08-20', hora_coleta: '10:00',
       coletor_id: 'coletor-teste-etq',
       codigo_amostra: 'COL-2026-0077',
@@ -261,9 +263,9 @@ test('reimpressão pelo card da Fila usa os dados do registro offline, sem rede'
 
   await page.locator('[data-tela="tela-fila"]').click();
   await page.locator('#tela-fila').waitFor({ state: 'visible' });
-  await expect(page.locator('.sync-item-etq-btn')).toHaveCount(1);
+  await expect(page.locator('#fila-lista [aria-label="Imprimir etiqueta"]')).toHaveCount(1);
 
-  await page.locator('.sync-item-etq-btn').click();
+  await page.locator('#fila-lista [aria-label="Imprimir etiqueta"]').click();
   await page.locator('#etiqueta-overlay').waitFor({ state: 'visible' });
   const canvasVisivel = await page.locator('#etq-canvas').isVisible();
   expect(canvasVisivel).toBe(true);
@@ -281,7 +283,7 @@ test('formulário avisa ANTES de coletar se há código reservado para imprimir 
 
   await page.locator('#btn-nova-coleta').click();
   await page.locator('#tela-form').waitFor({ state: 'visible' });
-  await expect(page.locator('#f-codigo-dica')).toContainText('sem código reservado');
+  await expect(page.locator('#f-codigo-dica')).toContainText('Sem código reservado');
 
   await page.locator('#btn-back-form').click();
   await page.evaluate(async () => {
@@ -290,5 +292,5 @@ test('formulário avisa ANTES de coletar se há código reservado para imprimir 
 
   await page.locator('#btn-nova-coleta').click();
   await page.locator('#tela-form').waitFor({ state: 'visible' });
-  await expect(page.locator('#f-codigo-dica')).toContainText('1 código reservado disponível');
+  await expect(page.locator('#f-codigo-dica')).toContainText('Há 1 código reservado no aparelho');
 });

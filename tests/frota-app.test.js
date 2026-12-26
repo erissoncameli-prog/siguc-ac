@@ -343,3 +343,22 @@ test('trocar o tema no Perfil vale na hora, fica guardado e acerta as barras do 
   expect(await page.evaluate(() => [localStorage.getItem('siguc_tema'), window.__barras])).toEqual(['escuro', { StatusBar: 'DARK', NavigationBar: 'DARK' }])
   expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe('rgb(11, 18, 14)')
 })
+
+test('no APK, o aviso da viagem toca de novo quando muda, no lugar do anterior', async ({ page }) => {
+  const srv = servidor('motorista')
+  srv.avisos = [{ id: 'n1', titulo: 'Você foi escalado', mensagem: 'Xapuri', status: 'gerada', criado_em: F.H(-2), meta: { subtipo: 'viagem_aprovada', para: 'motorista', viagem_id: F.V2 } }]
+  await page.addInitScript(() => {
+    window.__tocou = []
+    window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener() {}, minimizeApp() {} }, LocalNotifications: {
+      checkPermissions: async () => ({ display: 'granted' }), addListener() {}, cancel: async () => {}, getPending: async () => ({ notifications: [] }),
+      schedule: async o => { window.__tocou.push(...o.notifications.filter(n => n.extra?.notif_id).map(n => [n.id, n.title])) } } } }
+  })
+  await abrir(page, 'motorista', { srv })
+  const tocou = () => page.evaluate(() => window.__tocou)
+  await expect.poll(async () => (await tocou()).map(x => x[1])).toEqual(['Você foi escalado'])
+  await page.evaluate(() => fmChecarNotifNativas()); expect(await tocou()).toHaveLength(1)
+  Object.assign(srv.avisos[0], { titulo: 'Sua viagem está chegando', criado_em: F.H(0) })
+  await page.evaluate(() => fmChecarNotifNativas())
+  const [a, b] = await tocou()
+  expect(b).toEqual([a[0], 'Sua viagem está chegando']) // mesmo número: troca na barra do celular
+})

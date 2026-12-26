@@ -28,6 +28,16 @@ async function fmGuardarVeiculos() {
     if (!d.error) await fOfflineSetConfig('veiculos_cache', d.data || [])
   } catch (e) { /* fica o que já estava guardado */ }
 }
+// Para digitar menos no posto: os postos da frota e o leitor de fotos (5,5 MB, baixado uma vez, sem pressa e respeitando a
+// economia de dados do celular). Falhou, tenta de novo daqui a meia hora, para não gastar a internet de ninguém à toa.
+let _fmAjudaEm = 0
+async function fmPrepararAjuda() {
+  if (!navigator.onLine || !_motorista || Date.now() - _fmAjudaEm < 30 * 60e3) return
+  _fmAjudaEm = Date.now()
+  const r = await _fComLimite(db.rpc('frota_postos_recentes'), 15e3).catch(() => null)
+  if (r?.data) { _fmPostos = r.data; await fOfflineSetConfig('postos_cache', r.data) }
+  if (!navigator.connection?.saveData) leitorFotoBaixar()
+}
 async function fmLerAbastecimentosGuardados() {
   const c = await fOfflineGetConfig('abastecimentos_cache')
   const b = Array.isArray(c) ? { lista: c, salvo_em: null } : (c || { lista: [], salvo_em: null }) // formato antigo = lista solta
@@ -38,6 +48,7 @@ async function fmCarregarGuardado() {
   await fmLerAbastecimentosGuardados()
   _manutencoes = await fOfflineGetConfig('manutencoes_cache') || []
   _checklistCatalogo = await fOfflineGetConfig('checklist_cache') || []
+  _fmPostos = await fOfflineGetConfig('postos_cache') || []
   await fmReprojetar()
   return !!_viagensBase.salvo_em || _viagens.length > 0
 }
@@ -80,6 +91,7 @@ async function fmAtualizarMotorista() {
   await Promise.all([carregarViagensMotorista(), carregarAbastecimentosMotorista(), carregarManutencoesMotorista(), carregarChecklistCatalogo(), fmGuardarVeiculos()])
   if (_modoAtivo === 'motorista') fmRepintar()
   fSyncRodar()
+  setTimeout(fmPrepararAjuda, 5000)
 }
 
 // ── Quando buscar e enviar: voltar o sinal, voltar ao app, a cada 45 s (90 s para quem não dirige) ──
@@ -96,17 +108,17 @@ function fmInstalarGatilhos() {
     if (ok > 0) toast(ok > 1 ? `${ok} registros enviados ao setor de transporte.` : 'Registro enviado ao setor de transporte.', 'success')
   })
   ;['guardado', 'erro', 'falha-permanente'].forEach(ev => fSyncOn(ev, mudouFila))
-  const voltou = () => { fSyncRodar(); buscar(); fmContarAvisos(); fConferirAcesso() }
+  const voltou = () => { fSyncRodar(); buscar(); fmContarAvisos(); fConferirAcesso(); aeEnviar(db) }
   window.addEventListener('online', voltou)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) voltou() })
   setInterval(() => {
     if (document.hidden) return
     _fmBatida++
-    fSyncRodar(); fmAtualizarConfigGps(); fmChecarNotifNativas()
+    fSyncRodar(); fmAtualizarConfigGps(); fmChecarNotifNativas(); aeEnviar(db)
     if (_modoAtivo === 'motorista' || _fmBatida % 2 === 0) buscar()
     if (_fmBatida % 4 === 0) fmContarAvisos()
   }, 45000)
-  fmContarAvisos(); fmAtualizarConfigGps(); fmInstalarListenerNotifNativa(); fmChecarNotifNativas()
+  fmContarAvisos(); fmAtualizarConfigGps(); fmInstalarListenerNotifNativa(); fmChecarNotifNativas(); aeEnviar(db)
 }
 
 async function atualizarBadgePendentesSync() {

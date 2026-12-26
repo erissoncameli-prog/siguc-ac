@@ -226,7 +226,7 @@ test('o "?" do campo abre o verbete e leva ao guia completo', async ({ page }) =
     guiaDefinir({ ...AGUA_GUIAS, aoTrocarTela: () => {} });
     document.querySelector('[data-guia-verbete="codigo-amostra"]').click();
   });
-  await expect(page.locator('.guia-painel')).toContainText('Código da coleta');
+  await expect(page.locator('.guia-painel')).toContainText('Código do frasco');
   await page.locator('[data-guia-ir]').click();
   await expect(page.locator('.guia-pontos')).toBeVisible();
 });
@@ -273,7 +273,8 @@ test('"Ajuda desta tela" no formulário vira tour com destaque no campo real', a
   await page.locator('#tela-form').waitFor({ state: 'visible', timeout: 10_000 });
 
   await page.locator('#tela-form .btn-guia-tela').click();
-  await expect(page.locator('.guia-spot')).toBeVisible();
+  await expect(page.locator('.guia-spot')).toBeVisible();   // 1º passo: as quatro etapas
+  await page.locator('[data-guia-prox]').click();
 
   // Com a tela ABERTA, o mesmo conteúdo que em Configurações é cartão
   // de texto passa a destacar o elemento real — aqui, o seletor de
@@ -285,6 +286,12 @@ test('"Ajuda desta tela" no formulário vira tour com destaque no campo real', a
            s.top <= a.top + 1 && s.bottom >= a.bottom - 1;
   });
   expect(cobre).toBe(true);
+
+  // Passo de outra etapa abre a etapa dele, sem perder a coleta aberta.
+  await page.locator('[data-guia-prox]').click();
+  await page.locator('[data-guia-prox]').click();
+  await expect(page.locator('#f-medidas')).toBeVisible();
+  await expect(page.locator('.guia-spot')).toBeVisible();
 });
 
 test('todo botão "Ajuda desta tela" aponta para um guia que existe', async ({ page }) => {
@@ -319,6 +326,7 @@ test('modo treinamento: coleta não entra na fila real nem gasta código reserva
   await ligarTreinamento(page);
 
   await page.evaluate(async () => {
+    window.agPerguntarFaltas = async () => ({});   // a pergunta tem teste próprio em agua-campo
     await abrirFormulario();
     document.getElementById('f-ponto').value = 'ponto-guia';
     document.getElementById('f-data').value = '2026-08-30';
@@ -345,12 +353,13 @@ test('sair do modo treinamento devolve o app ao normal e a coleta volta a valer'
   await ligarTreinamento(page);
 
   await page.evaluate(async () => {
-    window.confirm = () => true;             // descartar as de treino
+    window.agPerguntar = async () => true;   // descartar as de treino
     await agDefinirModoTreino(false);
   });
   await expect(page.locator('#treino-faixa')).toBeHidden();
 
   await page.evaluate(async () => {
+    window.agPerguntarFaltas = async () => ({});   // a pergunta tem teste próprio em agua-campo
     await abrirFormulario();
     document.getElementById('f-ponto').value = 'ponto-guia';
     document.getElementById('f-data').value = '2026-08-30';
@@ -370,7 +379,7 @@ test('o modo treinamento sobrevive a fechar o app (é estado, não sessão)', as
   await expect(page.locator('#treino-faixa')).toBeVisible();
 
   // Limpa para não vazar estado entre execuções no mesmo perfil.
-  await page.evaluate(async () => { window.confirm = () => true; await agDefinirModoTreino(false); });
+  await page.evaluate(async () => { window.agPerguntar = async () => true; await agDefinirModoTreino(false); });
 });
 
 // ── Botão flutuante de ajuda e faixa de treino mais visíveis ────
@@ -426,7 +435,7 @@ test('modo treinamento: faixa com ícone/texto reforçados e moldura na tela int
   expect(moldura.classe).toBe(true);
   expect(moldura.boxShadow).toMatch(/inset/);
 
-  await page.evaluate(async () => { window.confirm = () => true; await agDefinirModoTreino(false); });
+  await page.evaluate(async () => { window.agPerguntar = async () => true; await agDefinirModoTreino(false); });
 });
 
 test('botão "Sair" da faixa de treino tem alvo de toque confortável (bem acima do mínimo de 24px)', async ({ page }) => {
@@ -438,7 +447,7 @@ test('botão "Sair" da faixa de treino tem alvo de toque confortável (bem acima
   expect(box.height).toBeGreaterThanOrEqual(34);
   expect(box.width).toBeGreaterThanOrEqual(34);
 
-  await page.evaluate(() => { window.confirm = () => true; });
+  await page.evaluate(() => { window.agPerguntar = async () => true; });
   await page.locator('#btn-treino-sair').click();
   await expect(page.locator('#treino-faixa')).toBeHidden();
 });

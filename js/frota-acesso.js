@@ -36,6 +36,7 @@ async function abrirApp() {
     fConferirAcesso()
     return
   }
+  fatPronto() // sem acesso guardado a espera é da rede, não da versão
   await _frotaReady
   if (!db) return mostrarLoginFrota('O primeiro acesso precisa de internet.')
   let sessao = null
@@ -140,7 +141,7 @@ function fSessaoEncerrada() {
   else mostrarLoginFrota('Sua sessão terminou. Entre de novo.')
 }
 
-function fmFecharAbertura() { document.getElementById('fm-abertura').hidden = true; fmCorTopo() }
+function fmFecharAbertura() { document.getElementById('fm-abertura').hidden = true; fmCorTopo(); fatPronto() }
 function mostrarLoginFrota(erro) {
   document.getElementById('app').innerHTML = ''
   _modoAtivo = null
@@ -521,6 +522,7 @@ function instalarAutoLockPin() {
     if (document.hidden) { _fPinHiddenAt = Date.now(); return }
     if (!_fPinHiddenAt) return
     const decorrido = Date.now() - _fPinHiddenAt; _fPinHiddenAt = null
+    if (decorrido > 5 * 60 * 1000 && fatTemPronta() && fmLivre()) return fatUsar() // já ia pedir o PIN: abre na versão nova
     const hash = await fOfflineGetConfig('pin_hash')
     if (hash && decorrido > 5 * 60 * 1000 && document.getElementById('fm-pin-tela').hidden) {
       await new Promise(resolve => { _fPinResolve = resolve; fPinMostrar('unlock') })

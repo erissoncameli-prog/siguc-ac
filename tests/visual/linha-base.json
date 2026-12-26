@@ -19,6 +19,16 @@
       "transborda": 0
     }
   },
+  "agua-campanha": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
   "agua-conferencia": {
     "computador": {
       "abre": true,
@@ -80,6 +90,16 @@
     }
   },
   "ar-qualidade": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
+  "asl": {
     "computador": {
       "abre": true,
       "transborda": 0

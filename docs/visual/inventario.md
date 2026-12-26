@@ -3,23 +3,23 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 47 · **já no design system (body.mesa):** 47 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1322 · **emojis:** 273 · **style inline:** 2449 · **JS inline:** 34162 linhas
+**Telas de mesa:** 49 · **já no design system (body.mesa):** 49 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1324 · **emojis:** 273 · **style inline:** 2450 · **JS inline:** 33851 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
-| A | `agua-conferencia` | sim | 0 | 1 | 0 | 2 | 332 |  |
-| A | `agua-laudos` | sim | 0 | 1 | 0 | 3 | 461 |  |
-| A | `agua-mapa` | sim | 0 | 2 | 1 | 3 | 334 |  |
-| A | `agua-pontos` | sim | 0 | 1 | 1 | 5 | 723 |  |
-| A | `agua-relatorios` | sim | 0 | 1 | 0 | 0 | 373 |  |
+| A | `agua-conferencia` | sim | 0 | 1 | 0 | 1 | 203 |  |
+| A | `agua-laudos` | sim | 0 | 1 | 0 | 1 | 86 |  |
+| A | `agua-mapa` | sim | 0 | 2 | 1 | 3 | 335 |  |
+| A | `agua-pontos` | sim | 0 | 1 | 1 | 5 | 725 |  |
+| A | `agua-relatorios` | sim | 0 | 1 | 0 | 0 | 380 |  |
 | A | `ar-qualidade` | sim | 0 | 1 | 0 | 3 | 215 |  |
-| A | `configuracoes` | sim | 0 | 1 | 0 | 2 | 815 |  |
+| A | `configuracoes` | sim | 0 | 1 | 0 | 2 | 816 |  |
 | A | `historico-acessos` | sim | 0 | 1 | 0 | 0 | 164 |  |
 | A | `meus-dados` | sim | 0 | 1 | 0 | 0 | 21 |  |
 | A | `rh-bacias` | sim | 0 | 1 | 0 | 0 | 212 |  |
 | A | `rh-boletim` | sim | 0 | 1 | 0 | 0 | 484 |  |
 | A | `rh-estacoes` | sim | 0 | 4 | 0 | 6 | 465 |  |
-| A | `saude-sistema` | sim | 0 | 1 | 0 | 0 | 298 |  |
+| A | `saude-sistema` | sim | 0 | 1 | 0 | 0 | 340 |  |
 | A | `socio-questionarios` | sim | 0 | 1 | 0 | 0 | 667 |  |
 | A | `usuarios` | sim | 0 | 1 | 0 | 0 | 341 |  |
 | B | `brigadas` | sim | 0 | 2 | 0 | 55 | 646 |  |
@@ -36,7 +36,7 @@
 | C | `biomonitor-equipamentos` | sim | 0 | 1 | 0 | 55 | 385 |  |
 | C | `biomonitor-transferencias` | sim | 0 | 3 | 0 | 27 | 211 |  |
 | C | `biomonitor-validacao` | sim | 0 | 42 | 0 | 123 | 876 |  |
-| C | `frota-abastecimentos` | sim | 0 | 1 | 0 | 25 | 287 |  |
+| C | `frota-abastecimentos` | sim | 0 | 1 | 0 | 29 | 300 |  |
 | C | `frota-administrar` | sim | 0 | 1 | 0 | 0 | 58 |  |
 | C | `frota-contratos` | sim | 0 | 1 | 0 | 10 | 162 |  |
 | C | `frota-dashboard` | sim | 0 | 19 | 0 | 10 | 855 |  |
@@ -52,6 +52,8 @@
 | D | `relatorios-biomonitor` | sim | 0 | 201 | 1 | 175 | 2849 |  |
 | D | `relatorios-brigadas` | sim | 0 | 95 | 0 | 132 | 2407 |  |
 | D | `validacao-campo` | sim | 0 | 25 | 5 | 56 | 1671 |  |
+| — | `agua-campanha` | sim | 0 | 1 | 0 | 0 | 126 |  |
+| — | `asl` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `fundo-amazonia` | sim | 0 | 2 | 0 | 0 | 237 |  |
 | — | `painel-ucs` | sim | 0 | 1 | 0 | 4 | 369 |  |
 

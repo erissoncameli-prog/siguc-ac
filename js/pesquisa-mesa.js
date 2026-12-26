@@ -342,7 +342,6 @@ const PSM_ACOES = {
   dossie: (id, d) => psmDossie(d),
   acervo: () => psmAcervo(),
   dwc: () => psmDarwinCore(),
-  'estudo-novo': () => psmEstudo(null),
 }
 const psmSuspender = (id, acao, titulo, aviso) => psmJanela({ titulo, ok: titulo.split(' ')[0], perigo: acao !== 'reativar', corpo: `${aviso ? `<p>${aviso}</p>` : ''}${psmArea('t', 'Motivo', 'Pelo menos 20 letras.', 3)}`, fn: v => psmRpc('pesq_suspender', { p_id: id, p_acao: acao, p_texto: v.t }) })
 const psmDesignar = (id, setor, titulo, atual) => psmJanela({ titulo, ok: 'Definir', corpo: `${atual ? `<p>Hoje: <b>${esc(atual)}</b>.</p>` : ''}${psmCampo('u', 'Servidor', `<select @><option value="">Escolha</option>${PSM.usuarios.filter(u => ['tecnico', 'gestor', 'super_admin', 'biologo', 'gestor_uc', 'chefe_departamento'].includes(u.perfil)).map(u => `<option value="${esc(u.id)}">${esc(u.nome_completo)}</option>`).join('')}</select>`)}`, fn: v => v.u ? psmRpc('pesq_designar', { p_id: id, p_setor: setor, p_usuario: v.u }) : 'Escolha a pessoa.' })
@@ -454,27 +453,7 @@ async function salvarNova() {
   await psmRecarregar(); if (data?.id) psmAbrir(data.id)
 }
 
-// ── Acervo de estudos (migration 404) e ocorrências para o SiBBr ──
-async function psmAcervo() {
-  const [{ data, error }, posso] = await Promise.all([db.rpc('pesquisa_banco_publico'), db.rpc('pesq_acervo_posso')])
-  if (error || !data) return toast('Não foi possível carregar os estudos', 'error')
-  PSM.acervo = data
-  const nome = id => (data.ucs || []).find(u => u.id === id)?.nome || ''
-  const ov = psmJanela({ titulo: 'Estudos publicados', largo: true, corpo: `<p>${(data.estudos || []).length} estudos nas UCs estaduais. É o que o público vê em <a href="pesquisas-publicas.html" target="_blank" rel="noopener">Pesquisas nas UCs do Acre</a>.</p>
-    ${posso.data ? `<div class="imd-docs" style="margin-bottom:12px"><button type="button" class="btn btn-primary btn-sm" data-ps="estudo-novo">${bico('plus')} Incluir estudo</button><button type="button" class="btn btn-secondary btn-sm" data-ps="dwc">${bico('download')} Coletas para o SiBBr</button></div>` : ''}
-    <input class="form-control" type="search" data-busca placeholder="Buscar título, autor, UC ou ano" aria-label="Buscar estudo"><ul class="ps-docs" data-lista></ul>` })
-  ov.querySelector('.modal-footer').remove()
-  const desenha = () => { const b = psmNorm(ov.querySelector('[data-busca]').value), l = (data.estudos || []).filter(e => psmNorm([e.titulo, e.autores, e.ano, ...(e.ucs || []).map(nome)].join(' ')).includes(b))
-    ov.querySelector('[data-lista]').innerHTML = l.slice(0, 60).map(e => `<li class="ps-doc"><div class="ps-doc-n">${esc(e.titulo)}<small>${esc(e.autores)}, ${e.ano || 's/d'} · ${esc((e.ucs || []).map(nome).join(', '))}</small></div>${posso.data ? `<button type="button" class="btn btn-xs btn-secondary" data-ps-estudo="${esc(e.id)}">Editar</button>` : ''}</li>`).join('') + (l.length > 60 ? `<li class="ps-dica">Mostrando 60 de ${l.length}. Busque para achar os outros.</li>` : l.length ? '' : '<li class="ps-dica">Nenhum estudo com essa busca.</li>') }
-  ov.querySelector('[data-busca]').addEventListener('input', desenha); desenha()
-}
-function psmEstudo(id) {
-  const e = (PSM.acervo.estudos || []).find(x => x.id === id) || {}
-  psmJanela({ titulo: id ? 'Editar estudo' : 'Incluir estudo', ok: 'Salvar', corpo: psmCampo('titulo', 'Título', `<input @ value="${esc(e.titulo || '')}">`) + psmCampo('autores', 'Autores', `<input @ value="${esc(e.autores || '')}">`) + psmCampo('ano', 'Ano', `<input @ type="number" value="${e.ano || ''}">`) + psmCampo('link', 'Endereço na internet (se houver)', `<input @ type="url" value="${esc(e.link || '')}">`)
-    + `<fieldset class="ps-escolha ps-col"><legend>UCs</legend>${(PSM.acervo.ucs || []).map(u => `<label><input type="checkbox" name="uc_${esc(u.id)}"${(e.ucs || []).includes(u.id) ? ' checked' : ''}> ${esc(u.nome)}</label>`).join('')}</fieldset>${id ? '<fieldset class="ps-escolha"><legend>Consulta pública</legend><label><input type="checkbox" name="fora"> Tirar este estudo da lista</label></fieldset>' : ''}`,
-    fn: async v => { const er = await psmRpc('pesq_estudo_salvar', { p: { id, titulo: v.titulo, autores: v.autores, ano: v.ano, link: v.link, ativo: !v.fora, ucs: Object.keys(v).filter(k => k.startsWith('uc_')).map(k => k.slice(3)) } }); if (er) return er
-      document.querySelectorAll('.modal-overlay').forEach(o => o.remove()); psmAcervo() } })
-}
+// ── Ocorrências para o SiBBr (o acervo de estudos fica em js/pesquisa-acervo.js) ──
 // Pacote Darwin Core (o que o IPT do SiBBr recebe): tabela, descrição das colunas e metadados
 async function psmDarwinCore() {
   const { data, error } = await db.rpc('pesq_ocorrencias')

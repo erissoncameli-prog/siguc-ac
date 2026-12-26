@@ -21,6 +21,8 @@
 <script src="../js/agua-alertas.js"></script>
 <script src="../js/agua-lancamento.js"></script>
 <script src="../js/agua-laudo-ocr.js"></script>
+<script src="../js/agua-ficha.js"></script>
+<script src="../js/agua-lote.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/agua-iqa-visual.js"></script>
 <script src="../js/agua-laudo-kpis.js"></script>
@@ -29,93 +31,12 @@
 <body class="mesa">
 <div id="app"></div>
 
-<!-- Modal de lançamento de laudo -->
-<div class="modal-overlay" id="modal-laudo">
-  <div class="modal aq-modal-760">
-    <div class="modal-header">
-      <div class="modal-title">Lançar laudo — <span id="lz-contexto"></span></div>
-      <button class="modal-close" onclick="fecharModalLaudo()" aria-label="Fechar"><span data-icon="x"></span></button>
-    </div>
-    <div class="modal-body">
-      <div id="lz-alertas"></div>
-      <div class="form-group"><label class="form-label">Laboratório <span class="obrig">*</span></label>
-        <select class="form-control" id="lz-laboratorio" onchange="lzArquivoEscolhido()"><option value="">Selecione...</option></select></div>
-
-      <div class="form-section-label aq-mt8">Laudo (PDF ou imagem)</div>
-      <div class="form-group">
-        <input type="file" id="lz-arquivo" accept="application/pdf,image/*" onchange="lzArquivoEscolhido()">
-        <div class="form-hint">Vai junto ao salvar. Depois disso o arquivo não é trocado nem apagado: outro laudo entra como nova versão.</div>
-        <a id="lz-arquivo-atual" class="aq-link-laudo" style="display:none" target="_blank" rel="noopener">Ver laudo já anexado</a>
-        <div id="lz-arquivos"></div>
-      </div>
-      <div class="form-group" id="lz-parser-area" style="display:none">
-        <button class="btn btn-sm btn-secondary" type="button" id="btn-ler-laudo" onclick="lzLerLaudoAutomatico()">Ler laudo automaticamente</button>
-        <span id="lz-parser-status" class="aq-parser-status"></span>
-      </div>
-      <div id="lz-identidade-alerta"></div>
-      <div id="lz-conferencia-parser"></div>
-
-      <div class="form-section-label">Campo (conferir/corrigir se necessário)</div>
-      <div class="grid-3" id="lz-campo"></div>
-
-      <div class="form-section-label aq-mt8">Laboratório</div>
-      <div class="grid-3" id="lz-lab"></div>
-
-      <div class="grid-2">
-        <div class="form-group"><label class="form-label">Recebimento no laboratório</label>
-          <input class="form-control" id="lz-recebimento" type="date" oninput="lzAgendarAvaliacaoPrazo()">
-          <div class="form-hint">Data impressa no laudo — usada só para avisar se o prazo de preservação da amostra foi ultrapassado. Nunca impede salvar.</div>
-        </div>
-        <div class="form-group"><label class="form-label">&nbsp;</label>
-          <div id="lz-prazo-alerta"></div>
-        </div>
-      </div>
-
-      <div class="form-group"><label class="form-label">Observações</label>
-        <textarea class="form-control" id="lz-observacoes" rows="2"></textarea></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="fecharModalLaudo()">Cancelar</button>
-      <button class="btn btn-primary" id="btn-salvar-laudo" onclick="salvarLaudo()">Salvar laudo</button>
-    </div>
-  </div>
-</div>
-
 <script>
-// ── Qualidade da Água · fila de laudos + lançamento ─────────────
-// Fase 2 do plano em docs/qualidade-agua/plano.md, itens 3 e 5.
-//
-// A fila é toda coleta com status='aguardando_lab' — o "campo" já foi
-// preenchido (Fase 3 vai alimentar isso pelo app; até lá a fila fica
-// vazia, e está correto ficar: não é escopo desta fase criar coleta do
-// zero pela mesa). Lançar o laudo preenche os parâmetros de
-// laboratório, anexa o PDF e muda o status para 'completo'.
-//
-// ALERTAS: nenhum limite é reimplementado aqui. A malha inteira vive
-// em `agua_avaliar_coleta` (migrations 254 e 302/302b) e é aplicada
-// por js/agua-alertas.js — físico, faixa da série, atípico para o
-// ponto, erro de unidade, coerência entre parâmetros e contexto de
-// campanha. Nível 'bloqueio' impede salvar; 'confirmar' pede
-// confirmação explícita (confirm(), padrão do projeto) sem travar
-// quem está digitando; 'informar' só aparece.
-//
-// A avaliação é da COLETA INTEIRA, com debounce — nunca uma chamada
-// por campo. Dois motivos: as regras de coerência (ortofosfato ×
-// fósforo total, E. coli × termotolerantes) só existem olhando o
-// conjunto, e uma chamada por campo multiplicaria por 20 o custo de
-// uma RPC que agrega a série histórica (~750 ms medidos).
-//
-// Conformidade CONAMA continua FORA desta malha, de propósito: é
-// resultado do rio, não erro de digitação (ver cabeçalho da 302).
-//
-// PDF: bucket privado agua-laudos (migration 255). Upload e
-// referência gravada seguem o MESMO padrão do resto do projeto —
-// getPublicUrl() grava o endereço (bucket+caminho), e quem exibe
-// assina na hora com js/fotos-privadas.js. Não reimplementar.
+// ── Qualidade da Água · fila de laudos ────────────────────────
+// Toda coleta com status 'aguardando_lab'. O lançamento é a ficha (js/agua-ficha.js), de uma em uma ou em lote
+// (js/agua-lote.js). Aqui ficam só a fila, os filtros (no endereço) e o leitor do QR da etiqueta.
 
-let _fila = [], _labs = [], _pontos = [], _podeEditar = false
-let _aberta = null        // a coleta da janela aberta. Tudo que espera resposta guarda a sua e confere no fim.
-let _retrato = '', _salvando = false
+let _fila = [], _podeEditar = false
 
 ;(async function () {
   const usuario = await carregarUsuario()
@@ -127,465 +48,86 @@ let _retrato = '', _salvando = false
     return
   }
   _podeEditar = nivel === 'editar'
+  const filtros = aguaLerEndereco()
 
   document.getElementById('app').innerHTML =
     gerarLayout('Qualidade da Água — Laudos', 'agua-laudos') +
     `<div class="fade-in adash">
-      <p class="aq-intro">
-        Coletas com o campo já preenchido, aguardando o laudo do laboratório. Ordenadas pela mais antiga primeiro.
-      </p>
-      <div id="lz-kpis"></div>
+      <p class="aq-intro">Coletas que já vieram do campo e esperam o laudo do laboratório, da mais antiga para a mais nova.</p>
       <div class="aq-barra aq-mb12">
-        <input class="form-control aq-busca" id="lz-filtro" placeholder="Filtrar por ponto, código ANA..." aria-label="Filtrar coletas" oninput="renderFila()">
+        ${_podeEditar ? `<button class="btn btn-primary" id="lz-btn-lote" onclick="lzLote()">${bico('upload')} Enviar laudos</button>` : ''}
         <button class="btn btn-secondary" id="lz-btn-scan" onclick="lzEscanearQR()" style="display:none">${bico('camera')} Escanear QR</button>
-        <span id="lz-contador" class="aq-contador"></span>
+        <input class="form-control aq-busca" id="lz-filtro" placeholder="Ponto, rio ou código" aria-label="Filtrar coletas" value="${esc(filtros.q || '')}" oninput="renderFila()">
+        <select class="form-control" id="lz-campanha" aria-label="Campanha" onchange="renderFila()"></select>
+        <span id="lz-contador" class="aq-contador" role="status"></span>
       </div>
-      <div class="card"><div class="table-wrap"><div class="table-scroll">
+      <div class="card aq-mb16"><div class="table-wrap"><div class="table-scroll">
         <table>
-          <thead><tr><th>Código</th><th>Ponto</th><th>Campanha</th><th>Data da coleta</th><th>Aguardando há</th><th class="aq-acao">Ações</th></tr></thead>
+          <thead><tr><th>Código</th><th>Ponto</th><th>Campanha</th><th>Data da coleta</th><th>Esperando há</th><th class="aq-acao">Ações</th></tr></thead>
           <tbody id="tbody-fila">${skeletonTabelaHTML(6, 6)}</tbody>
         </table>
       </div></div></div>
+      <div id="lz-kpis"></div>
     </div>` +
     '</div></div></div>'
 
   carregarLogosSidebar()
   document.getElementById('lz-btn-scan').style.display = qrScannerSuportado() ? '' : 'none'
-  await Promise.all([carregarLabs(), carregarPontos(), carregarFila()])
+  await carregarFila(filtros.campanha)
+  if (filtros.coleta) abrirLaudo(filtros.coleta)
 })()
 
-// Leitor de QR da etiqueta do frasco (js/qr-scanner.js, câmera do
-// aparelho) — abre direto a coleta em vez de procurar na tabela.
-// O QR só tem o texto puro do código (js/agua-etiqueta.js), então
-// achar a coleta é a mesma busca por codigo_amostra de sempre.
-// Nome LOCAL de propósito: js/agua-laudo-kpis.js (carregado no <head>
-// desta mesma página) já declara `const AGUA_STATUS_LABEL` no escopo
-// global. Dois <script> clássicos compartilham o escopo léxico de
-// const/let, então o nome repetido quebrava o PARSE do bloco inteiro
-// ("Identifier 'AGUA_STATUS_LABEL' has already been declared") e a
-// página não renderizava nada. Mesma armadilha já documentada para o
-// `let db` em tests/fixtures/sidebar-harness.html.
-const LZ_STATUS_FRASE = { aguardando_lab: 'aguardando laudo', quarentena: 'em conferência', completo: 'completo' }
-
+// A etiqueta do frasco traz só o texto do código. Achou, abre a ficha, esteja a coleta em que situação estiver.
 async function lzEscanearQR() {
   const codigo = await qrScannerAbrir({ titulo: 'Escanear etiqueta da amostra' })
   if (!codigo) return
-
-  const c = _fila.find(x => x.codigo_amostra === codigo)
-  if (c) { abrirLaudo(c.id); return }
-
-  // Não está na fila de laudo — pode já ter sido lançada, ou o código
-  // não existir. As duas mensagens são diferentes de propósito: uma
-  // coleta já lançada não é erro, é informação.
-  const { data } = await db.from('agua_coletas').select('status').eq('codigo_amostra', codigo).is('excluido_em', null).maybeSingle()
-  if (data) {
-    toast(`Essa amostra já está "${LZ_STATUS_FRASE[data.status] || data.status}" — não está mais aguardando laudo.`, 'warning')
-  } else {
-    toast(`Código "${codigo}" não encontrado.`, 'error')
-  }
+  const { data, error } = await db.from('agua_coletas').select('id, status').eq('codigo_amostra', codigo).is('excluido_em', null).maybeSingle()
+  if (error) { toast('Sem resposta do servidor. Tente de novo.', 'error'); return }
+  if (!data) { toast(`Código "${codigo}" não encontrado.`, 'error'); return }
+  if (data.status !== 'aguardando_lab') toast(`Esta coleta já saiu da fila: ${AGUA_SITUACAO[data.status].toLowerCase()}.`, 'info')
+  abrirLaudo(data.id)
 }
 
-async function carregarLabs() {
-  const { data } = await db.from('agua_laboratorios').select('id,nome,ativo').order('nome')
-  _labs = data || []
-}
-
-// Para a leitura do PDF reconhecer quando o papel é de outro ponto.
-async function carregarPontos() {
-  const { data } = await db.from('agua_pontos_coleta').select('id,nome,rio,municipio,codigos_alias')
-  _pontos = data || []
-}
-
-async function carregarFila() {
+async function carregarFila(campanha) {
   const [{ data, error }, { data: statusRows }] = await Promise.all([
     db.from('vw_agua_coletas_detalhe').select('*').eq('status', 'aguardando_lab').order('data_coleta'),
     db.from('agua_coletas').select('status').is('excluido_em', null),
   ])
-  if (error) { toast(error.message || 'Erro ao carregar fila', 'error'); return }
+  if (error) { toast(error.message || 'Erro ao carregar a fila', 'error'); return }
   _fila = data || []
+  const sel = document.getElementById('lz-campanha'), atual = campanha || sel.value
+  const camps = Object.values(Object.fromEntries(_fila.map(c => [c.campanha_mes, c]))).sort((a, b) => String(b.campanha_mes).localeCompare(a.campanha_mes))
+  sel.innerHTML = '<option value="">Todas as campanhas</option>' + camps.map(c => `<option value="${esc(c.campanha_mes)}">${esc(aguaCampanhaTexto(c))}</option>`).join('')
+  if (camps.some(c => c.campanha_mes === atual)) sel.value = atual
   document.getElementById('lz-kpis').innerHTML = aguaKpisFilaHTML(_fila, c => `${c.ponto_nome} (${c.codigo_ana})`, aguaContarPorStatus(statusRows), 'lz-kpis')
   renderFila()
 }
 
-const diasEsperando = aguaDiasDesdeColeta
+function lzVisiveis() {
+  const termo = document.getElementById('lz-filtro').value.trim().toLowerCase(), campanha = document.getElementById('lz-campanha').value
+  return _fila.filter(c => (!campanha || c.campanha_mes === campanha)
+    && (!termo || [c.ponto_nome, c.ponto_rio, c.codigo_ana, c.codigo_amostra].some(t => (t || '').toLowerCase().includes(termo))))
+}
 
 function renderFila() {
-  const termo = (document.getElementById('lz-filtro')?.value || '').trim().toLowerCase()
-  const tbody = document.getElementById('tbody-fila')
-  const lista = _fila.filter(c => !termo
-    || (c.ponto_nome || '').toLowerCase().includes(termo)
-    || (c.codigo_ana || '').includes(termo))
-  document.getElementById('lz-contador').textContent = `${lista.length} de ${_fila.length} aguardando laudo`
-  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="6" class="aq-vazio">Nenhuma coleta aguardando laudo</td></tr>'; return }
-  tbody.innerHTML = lista.map(c => {
-    const dias = diasEsperando(c.data_coleta)
-    return `
-    <tr>
+  const lista = lzVisiveis(), filtrada = lista.length !== _fila.length
+  aguaGravarEndereco({ q: document.getElementById('lz-filtro').value.trim(), campanha: document.getElementById('lz-campanha').value })
+  document.getElementById('lz-contador').textContent = _fila.length ? `${lista.length} de ${_fila.length} esperando laudo` : ''
+  document.getElementById('tbody-fila').innerHTML = lista.map(c => {
+    const dias = aguaDiasDesdeColeta(c.data_coleta)
+    return `<tr>
       <td class="mono aq-mono-p">${esc(c.codigo_amostra || '—')}</td>
-      <td>${esc(c.ponto_nome)} <span class="aq-sub">(${esc(c.codigo_ana)})</span></td>
-      <td class="aq-pequeno">${c.campanha_ano}/${c.campanha_ordem === 'segunda' ? '2ª' : '1ª'}</td>
-      <td class="aq-pequeno">${formatData(c.data_coleta)}</td>
+      <td>${esc(c.ponto_nome)} <span class="aq-sub">(${esc(c.codigo_ana)})</span>${aFaltasTexto(c.faltas_motivos) ? `<div class="aq-sub-bloco">${esc(aFaltasTexto(c.faltas_motivos))}</div>` : ''}</td>
+      <td class="aq-pequeno" title="${esc(c.campanha_rotulo || '')}">${esc(c.campanha_nome || '—')}</td>
+      <td class="aq-pequeno">${aguaCampoTexto('data_coleta', c.data_coleta)}</td>
       <td><span class="badge ${dias > 30 ? 'badge-erro' : dias > 15 ? 'badge-ouro' : 'badge-cinza'}">${dias} dia${dias === 1 ? '' : 's'}</span></td>
-      <td class="aq-acao">${_podeEditar ? `<button class="btn btn-xs btn-primary" onclick="abrirLaudo('${c.id}')">Lançar laudo</button>` : '—'}</td>
+      <td class="aq-acao"><button class="btn btn-xs ${_podeEditar ? 'btn-primary' : 'btn-ghost'}" onclick="abrirLaudo('${esc(c.id)}')">${_podeEditar ? 'Lançar laudo' : 'Ver'}</button></td>
     </tr>`
-  }).join('')
+  }).join('') || `<tr><td colspan="6" class="aq-vazio">${filtrada ? 'Nenhuma coleta com esses filtros.' : 'Nenhuma coleta esperando laudo.'}</td></tr>`
 }
 
-function abrirLaudo(id) {
-  const c = _fila.find(x => x.id === id)
-  if (!c || _salvando) return
-  _aberta = c
-  const el = i => document.getElementById(i)
-  el('lz-contexto').textContent =
-    `${c.codigo_amostra ? c.codigo_amostra + ' · ' : ''}${c.ponto_nome} (${c.codigo_ana}) · campanha ${c.campanha_ano}/${c.campanha_ordem === 'segunda' ? '2ª' : '1ª'} · coletado em ${formatData(c.data_coleta)}`
-  el('lz-laboratorio').innerHTML = aguaLabsHTML(_labs, c.laboratorio_id)
-  el('lz-observacoes').value = c.observacoes || ''
-  el('lz-recebimento').value = c.data_recebimento_laboratorio || ''
-  el('lz-prazo-alerta').innerHTML = ''
-  el('lz-arquivo').value = ''
-  el('lz-arquivo-atual').style.display = aguaLigarLaudo(el('lz-arquivo-atual'), c.laudo_url) ? 'inline' : 'none'
-  el('lz-campo').innerHTML = aguaCamposHTML('lz', AGUA_CAMPOS_CAMPO, c, 'lzAgendarAvaliacao')
-  el('lz-lab').innerHTML = aguaCamposHTML('lz', AGUA_CAMPOS_LAB, c, 'lzAgendarAvaliacao')
-  _origemDados = {}
-  _valoresPropostos = {}
-  lzArquivoEscolhido()
-
-  if (c.laudo_url) assinarFotos(el('modal-laudo'))
-  aguaMostrarArquivos(el('lz-arquivos'), c, () => _aberta === c)
-  el('modal-laudo').classList.add('aberto')
-  _retrato = aguaRetrato(el('modal-laudo'))
-  _alertas = []
-  aguaPintarAlertas('lz', _alertas)
-  lzAvaliar()   // o campo já vem preenchido da coleta — avalia de saída
-  lzAvaliarPrazo()
-}
-
-// ── Leitura assistida do laudo (Entrega 2) ─────────────────────
-// js/agua-laudo-ocr.js faz TUDO: renderiza o PDF, recorta cada célula
-// pela posição do gabarito, roda OCR, insere a vírgula na casa
-// decimal do TEMPLATE (nunca a que o OCR "achou"). Esta tela só chama
-// e desenha — nenhuma regra de extração mora aqui.
-let _origemDados = {}       // {parametro: 'parser'|'digitado'|'corrigido_apos_parser'}
-let _resultadoParser = null
-let _valoresPropostos = {}  // {parametro: valor} — o que foi ACEITO do parser, para detectar edição manual depois
-// Só vale para o estado 'nao_confirmado' (identificação ilegível no
-// papel). NUNCA libera 'divergente': contradição confirmada continua
-// sendo bloqueio, sem botão de escape — é a razão de a trava existir.
-let _identidadeLiberada = false
-
-function lzLiberarIdentidade() {
-  if (_resultadoParser?.identidade?.nivel !== 'nao_confirmado') return
-  _identidadeLiberada = true
-  lzMontarConferenciaParser()
-}
-
-// Outro arquivo, outro laboratório ou outra coleta: a leitura anterior não vale mais.
-let _leitura = 0
-function lzArquivoEscolhido() {
-  _leitura++
-  document.getElementById('btn-ler-laudo').disabled = false
-  document.getElementById('lz-parser-status').textContent = ''
-  const arquivo = document.getElementById('lz-arquivo').files[0]
-  const ehPdf = arquivo && /pdf$/i.test(arquivo.type || arquivo.name)
-  document.getElementById('lz-parser-area').style.display = ehPdf ? 'block' : 'none'
-  document.getElementById('lz-identidade-alerta').innerHTML = ''
-  document.getElementById('lz-conferencia-parser').innerHTML = ''
-  _resultadoParser = null
-  _identidadeLiberada = false
-}
-
-async function lzLerLaudoAutomatico() {
-  const arquivo = document.getElementById('lz-arquivo').files[0]
-  const laboratorioId = document.getElementById('lz-laboratorio').value
-  const c = _aberta
-  if (!arquivo || !c) return
-  if (!laboratorioId) { toast('Selecione o laboratório antes de ler o laudo', 'error'); return }
-  const vez = ++_leitura
-  const vale = () => _aberta === c && vez === _leitura
-
-  const btn = document.getElementById('btn-ler-laudo')
-  const status = document.getElementById('lz-parser-status')
-  btn.disabled = true
-  document.getElementById('lz-identidade-alerta').innerHTML = ''
-  document.getElementById('lz-conferencia-parser').innerHTML = ''
-
-  try {
-    const { data: tpl, error } = await db.from('agua_laudo_templates')
-      .select('campos, campos_identidade')
-      .eq('laboratorio_id', laboratorioId).eq('ativo', true)
-      .order('versao', { ascending: false }).limit(1).maybeSingle()
-    if (!vale()) return
-    if (error) throw error
-    if (!tpl) {
-      status.textContent = 'Sem gabarito cadastrado para este laboratório — lance os valores manualmente.'
-      return
-    }
-
-    const ponto = _pontos.find(p => p.id === c.ponto_id)
-      || { id: c.ponto_id, nome: c.ponto_nome, rio: c.ponto_rio, municipio: c.ponto_municipio }
-    const lido = await aguaLaudoProcessarPdf(arquivo, {
-      template: tpl, coletaAberta: { data_coleta: c.data_coleta }, ponto, pontos: _pontos, continuar: vale,
-      onProgresso: (m) => { if (vale()) status.textContent = m },
-    })
-    if (!lido || !vale()) return
-    _resultadoParser = lido
-    status.textContent = ''
-    lzMontarConferenciaParser()
-    const campoRecebimento = document.getElementById('lz-recebimento')
-    if (_resultadoParser.dataRecebimento && !campoRecebimento.value) {
-      campoRecebimento.value = _resultadoParser.dataRecebimento
-    }
-    lzAvaliarPrazo()
-  } catch (e) {
-    console.warn('[lz-parser]', e)
-    if (vale()) status.textContent = 'Não foi possível ler o laudo automaticamente — lance manualmente.'
-  } finally {
-    if (vez === _leitura) btn.disabled = false
-  }
-}
-
-// Recorte da identidade lado a lado com o que a tela tem — a MESMA
-// razão de mostrar o recorte de cada valor: quando o OCR erra, só a
-// imagem do papel desempata. Antes os recortes já eram calculados e
-// devolvidos por aguaLaudoProcessarPdf e a tela nunca os exibia.
-function _lzRecorteIdentidadeHTML(campo, textoTela) {
-  const url = _resultadoParser?.identidade?.recortes?.[campo]
-  const rotulo = campo === 'data_coleta' ? 'Data da coleta' : 'Procedência'
-  return `<div class="aq-recorte-lin">
-    <div class="aq-recorte-rot">${rotulo} no laudo</div>
-    ${url ? `<img src="${url}" alt="recorte de ${esc(rotulo.toLowerCase())} no laudo" class="aq-recorte-img">`
-          : '<span>(não foi possível recortar)</span>'}
-    <div>· na coleta aberta: <strong>${esc(textoTela)}</strong></div>
-  </div>`
-}
-
-function lzMontarConferenciaParser() {
-  const r = _resultadoParser
-  if (!r) return
-
-  const alertaEl = document.getElementById('lz-identidade-alerta')
-  const nivel = r.identidade.nivel || (r.identidade.ok ? 'confere' : 'divergente')
-
-  // Contradição de verdade — o laudo é de OUTRA amostra. Bloqueia,
-  // como sempre bloqueou; agora com o recorte junto, para o técnico
-  // conferir sem abrir o PDF.
-  if (nivel === 'divergente') {
-    alertaEl.innerHTML = `<div class="aq-estado erro" role="alert">
-      <div class="aq-estado-tit">O laudo parece ser de outra amostra — nada foi preenchido automaticamente</div>
-      <ul>
-        ${r.identidade.problemas.map(p => `<li>${esc(p.campo === 'data_coleta' ? 'Data da coleta' : 'Procedência')}: o laudo diz "${esc(p.pdf)}", a coleta aberta é "${esc(p.tela)}"</li>`).join('')}
-      </ul>
-      ${r.identidade.problemas.map(p => _lzRecorteIdentidadeHTML(p.campo, p.tela)).join('')}
-      <div class="aq-estado-txt aq-mt8">Confira se escolheu o laudo certo antes de digitar manualmente.</div>
-    </div>`
-    document.getElementById('lz-conferencia-parser').innerHTML = ''
-    return
-  }
-
-  // Nada legível o bastante para confirmar, e nada que contradiga —
-  // scanner ruim, não amostra errada. Não preenche sozinho: mostra o
-  // recorte e deixa o técnico liberar com o olho dele.
-  if (nivel === 'nao_confirmado' && !_identidadeLiberada) {
-    alertaEl.innerHTML = `<div class="aq-estado alerta">
-      <div class="aq-estado-tit">Não deu para confirmar sozinho que este laudo é desta amostra</div>
-      <div class="aq-estado-txt">${(r.identidade.avisos || []).some(a => a.motivo === 'so_rio')
-        ? 'O papel diz só o rio, e há mais de um ponto nele.' : 'Parte da identificação saiu ilegível.'} Compare o recorte com a coleta aberta e libere, se for a mesma.</div>
-      ${(r.identidade.avisos || []).map(a => _lzRecorteIdentidadeHTML(a.campo, a.tela)).join('')}
-      <button class="btn btn-xs btn-secondary aq-mt8" type="button" onclick="lzLiberarIdentidade()">Conferi o recorte — é esta amostra</button>
-    </div>`
-    document.getElementById('lz-conferencia-parser').innerHTML = ''
-    return
-  }
-
-  const avisos = (r.identidade.avisos || []).filter(a => a.motivo === 'ano_ilegivel')
-  alertaEl.innerHTML = `<div class="aq-estado ok">
-    ${_identidadeLiberada
-      ? 'Identidade liberada por conferência sua.'
-      : `Identidade da amostra confere com o laudo (${esc(r.numeroLaudo || 'nº não lido')}).`}
-    Confira cada valor abaixo antes de aceitar — o recorte da imagem é a prova, o texto lido pode errar um dígito.
-    ${avisos.map(a => `<div class="aq-mt8">Dia e mês da coleta batem; o ano saiu ilegível no papel ("${esc(a.pdf)}") — erro conhecido do scanner, não da amostra.</div>`).join('')}
-  </div>`
-
-  const linhas = AGUA_CAMPOS_TODOS.filter(([campo]) => _resultadoParser.campos[campo]).map(([campo, rotulo]) => {
-    const c = r.campos[campo]
-    const semLeitura = c.valor == null
-    const classeConf = c.confianca >= 80 ? 'alta' : c.confianca >= 60 ? 'media' : ''
-    return `<div class="aq-leitura-lin">
-      <img src="${c.recorteDataURL}" alt="recorte do laudo" class="aq-recorte-img maior">
-      <div class="aq-leitura-rot">${esc(rotulo)}</div>
-      <div class="aq-leitura-val">
-        ${semLeitura ? '<span class="aq-sem-dado">sem leitura</span>' : `<strong>${esc(_lzTextoLido(c))}</strong>`}
-      </div>
-      <span class="aq-conf ${classeConf}">${semLeitura ? '' : c.confianca + '%'}</span>
-      <button class="btn btn-xs btn-secondary" type="button" ${semLeitura ? 'disabled' : ''} onclick="lzAceitarCampo('${campo}')">Aceitar</button>
-    </div>`
-  }).join('')
-
-  document.getElementById('lz-conferencia-parser').innerHTML = `
-    <div class="form-section-label aq-mt8">Conferência do laudo lido</div>
-    <div class="aq-leitura">${linhas}</div>
-    <button class="btn btn-xs btn-primary aq-mt8" type="button" onclick="lzAceitarTodosAltaConfianca()">Aceitar todos os de alta confiança (≥80%)</button>
-  `
-}
-
-const _lzTextoLido = c => c.censurado ? '<' + aNumeroNoCampo(c.limiteDeteccao) : aNumeroNoCampo(c.valor)
-
-function lzAceitarCampo(campo) {
-  const c = _resultadoParser?.campos?.[campo]
-  const input = document.getElementById(`lz-f-${campo}`)
-  if (!c || c.valor == null || !input) return
-  input.value = _lzTextoLido(c)
-  _origemDados[campo] = 'parser'
-  _valoresPropostos[campo] = input.value
-  lzAgendarAvaliacao()
-}
-
-function lzAceitarTodosAltaConfianca() {
-  const r = _resultadoParser
-  if (!r) return
-  for (const campo of Object.keys(r.campos)) {
-    const c = r.campos[campo]
-    if (c.valor != null && c.confianca >= 80) lzAceitarCampo(campo)
-  }
-  toast('Valores de alta confiança preenchidos — confira campo a campo antes de salvar', 'info')
-}
-
-// ── Prazo de preservação (Entrega 3) ────────────────────────────
-// A regra e o número (agua_prazos_analise) vivem no banco —
-// agua_prazo_preservacao_alertas(). Esta função só chama e desenha,
-// mesma lição de aguaAlertasAvaliar (js/agua-alertas.js). Informativo
-// sempre: NUNCA bloqueia salvar, nem quando estourado.
-let _timerPrazo = null
-
-function lzAgendarAvaliacaoPrazo() {
-  clearTimeout(_timerPrazo)
-  _timerPrazo = setTimeout(() => { lzAvaliarPrazo() }, 500)
-}
-
-async function lzAvaliarPrazo() {
-  const c = _aberta
-  const recebimento = document.getElementById('lz-recebimento').value || null
-  const alertaEl = document.getElementById('lz-prazo-alerta')
-  if (!c || !recebimento) { alertaEl.innerHTML = ''; return [] }
-
-  const { valores } = aguaLerFormulario('lz')
-  const presentes = Object.keys(valores).filter(campo => valores[campo] != null)
-  if (!presentes.length) { alertaEl.innerHTML = ''; return [] }
-
-  const { data: alertas, error } = await db.rpc('agua_prazo_preservacao_alertas', {
-    p_data_coleta: c.data_coleta, p_data_recebimento: recebimento, p_parametros: presentes,
-  })
-  if (_aberta !== c) return []
-  if (error) { alertaEl.innerHTML = ''; return [] }
-
-  if (!alertas?.length) {
-    alertaEl.innerHTML = '<span class="aq-prazo ok">Dentro do prazo de preservação para os parâmetros preenchidos.</span>'
-    return alertas || []
-  }
-  alertaEl.innerHTML = `<div class="aq-prazo alerta">
-    ${alertas.length} parâmetro${alertas.length > 1 ? 's' : ''} recebido${alertas.length > 1 ? 's' : ''} após o prazo de preservação — só um registro, não impede salvar.
-  </div>`
-  return alertas
-}
-
-let _alertas = [], _timerAval = null, _avaliacao = 0
-
-// Debounce de 500 ms: o técnico digita 20 campos seguidos e não
-// precisa de uma ida ao servidor por tecla.
-function lzAgendarAvaliacao() {
-  // Se o campo tinha vindo do parser e o técnico alterou o número à
-  // mão, a proveniência vira "corrigido" — não é mais o que o OCR
-  // leu. Comparado por valor (não por evento), porque o mesmo evento
-  // dispara tanto ao ACEITAR quanto ao editar depois.
-  for (const campo of Object.keys(_valoresPropostos)) {
-    if (_origemDados[campo] === 'parser' && document.getElementById(`lz-f-${campo}`).value !== _valoresPropostos[campo]) {
-      _origemDados[campo] = 'corrigido_apos_parser'
-    }
-  }
-  clearTimeout(_timerAval)
-  _timerAval = setTimeout(() => { lzAvaliar() }, 500)
-  lzAgendarAvaliacaoPrazo()
-}
-
-// [] = nada a conferir; null = a conferência não respondeu.
-async function lzAvaliar() {
-  const c = _aberta, vez = ++_avaliacao
-  if (!c) return []
-  const r = await aComPrazo(aguaAlertasAvaliar(db, {
-    pontoId: c.ponto_id, ordem: c.campanha_ordem, valores: aguaLerFormulario('lz').valores,
-    campanhaId: c.campanha_id, coletaId: c.id,
-  }), 15000)
-  if (_aberta === c && vez === _avaliacao) { _alertas = r; aguaPintarAlertas('lz', r) }
-  return r
-}
-
-async function salvarLaudo() {
-  // Presa à coleta desde o primeiro clique: nada daqui em diante relê a janela.
-  const c = _aberta
-  if (!c || _salvando) return
-  const laboratorioId = document.getElementById('lz-laboratorio').value
-  if (!laboratorioId) { toast('Selecione o laboratório', 'error'); return }
-  const arquivo = document.getElementById('lz-arquivo').files[0]
-  if (arquivo && arquivo.size > 10 * 1024 * 1024) { toast('O arquivo do laudo deve ter no máximo 10 MB.', 'error'); return }
-  const lido = aguaLerFormulario('lz')
-  if (aguaAcusarInvalido('lz', lido)) return
-
-  // Achado real: duas coletas lançadas via app foram marcadas "completo" com o PDF anexado mas
-  // ZERO campos de laboratório — o laudo "sumia" sem cair em revisão nenhuma. Sem resultado de
-  // laboratório a coleta vai para a Conferência (garantia dura no banco: migration 310).
-  const temDadoLab = AGUA_CAMPOS_LAB.some(([campo]) => lido.valores[campo] != null)
-  const payload = {
-    laboratorio_id: laboratorioId,
-    observacoes: document.getElementById('lz-observacoes').value.trim() || null,
-    status: temDadoLab ? 'completo' : 'quarentena',
-    quarentena_motivo: temDadoLab ? null : 'Laudo anexado sem nenhum resultado de laboratório preenchido — aguardando conferência.',
-    data_recebimento_laboratorio: document.getElementById('lz-recebimento').value || null,
-    ...lido.valores,
-    censurados: lido.censurados,
-    origem_dados: Object.fromEntries(Object.keys(lido.valores).filter(k => lido.valores[k] != null).map(k => [k, _origemDados[k] || 'digitado'])),
-  }
-
-  _salvando = true
-  let soltar = () => {}
-  try {
-    // Reavalia no momento de salvar — não confia no debounce.
-    clearTimeout(_timerAval)
-    soltar = aguaTravarEnquantoSalva(document.getElementById('btn-salvar-laudo'))
-    const alertas = await lzAvaliar()
-    const bloqueios = aguaAlertasBloqueios(alertas)
-    if (bloqueios.length) {
-      toast(`Corrija antes de salvar: ${bloqueios.map(a => AGUA_ALERTA_PARAM_ROTULO[a.parametro] || a.parametro).join(', ')}`, 'error')
-      return
-    }
-    if (!await aguaConfirmarAlertas(alertas, 'Salvar mesmo assim')) return
-
-    // Por registro (não janela): lançar laudo é ação isolada, diferente
-    // da edição em lote da conferência. docs/qualidade-agua/plano-seguranca-dados.md.
-    const r = await reautenticar({ motivo: 'lançar este laudo' })
-    if (!r) return
-
-    if (arquivo) Object.assign(payload, await aguaEnviarLaudo(c.id, arquivo))
-    await aguaGravarColeta(c.id, payload, r.justificativa)
-    _salvando = false
-    toast(temDadoLab
-      ? `Laudo de ${c.codigo_amostra || c.ponto_nome} lançado.`
-      : 'Nenhum resultado de laboratório foi preenchido. A coleta foi para a Conferência, no menu Qualidade da Água.', temDadoLab ? 'success' : 'info')
-    fecharModalLaudo(true)
-    await carregarFila()
-  } catch (e) {
-    console.error('[laudo]', e)
-    toast(aguaErroAoSalvar(e), 'error')
-  } finally { _salvando = false; soltar() }
-}
-
-async function fecharModalLaudo(salvo) {
-  const janela = document.getElementById('modal-laudo')
-  if (_salvando) { toast('Salvando o laudo, aguarde.', 'info'); return }
-  if (salvo !== true && !await aguaPodeFechar(janela, _retrato)) return
-  janela.classList.remove('aberto')
-  _aberta = null
-  _leitura++
-}
+function abrirLaudo(id) { return aguaFichaAbrir(id, { lista: lzVisiveis().map(c => c.id), aoSalvar: () => carregarFila() }) }
+function lzLote() { return aguaLoteAbrir({ coletas: _fila, aoSalvar: () => carregarFila() }) }
 </script>
 </body>
 </html>

@@ -151,6 +151,7 @@ function fcpProjetarAbastecimentos(lista, acoes, { salvoEm = null, veiculos = []
       veiculo_id: p.p_veiculo_id, viagem_id: p.p_viagem_id, data_hora: fcpQuandoFoi(a),
       medida_no_abastecimento: p.p_medida, litros: p.p_litros, litros_final: p.p_litros, preco_litro: p.p_preco_litro,
       valor_total: p.p_valor_total, valor_final: p.p_valor_total, posto_nome: p.p_posto_nome,
+      ...(nota => nota ? { cupom_chave: nota.chave, posto_cnpj: nota.cnpj } : {})(typeof fcuLer === 'function' && fcuLer(p.p_cupom)),
       placa: ve.placa || '', modelo: ve.modelo || 'Veículo', medidor: ve.medidor || 'hodometro',
     }
   })

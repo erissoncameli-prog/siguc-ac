@@ -7,20 +7,21 @@ const FROTA_GUIAS = {
   escopo: 'frota-app',
   titulo: 'Ajuda',
   guias: [
-    { slug: 'motorista-viagem', modos: ['motorista'], titulo: 'Fazer uma viagem', icone: 'truck', versao: 2, resumo: 'Da saída até a chegada.', passos: [
+    { slug: 'motorista-viagem', modos: ['motorista'], titulo: 'Fazer uma viagem', icone: 'truck', versao: 3, resumo: 'Da saída até a chegada.', passos: [
       { titulo: 'Ache a viagem', icone: 'home', alvo: '.fin-heroi', texto: 'A próxima viagem fica no alto do **Início**. **Ver detalhes** mostra os passageiros e quem pediu.' },
       { titulo: 'Toque em Iniciar viagem', icone: 'check', alvo: '[data-guia="viagem"]', texto: 'Só na hora de sair, já com o veículo na mão.' },
       { titulo: 'Confira o veículo', icone: 'list', texto: 'Marque cada item. Achou defeito? Toque no triângulo e conte o que é. O setor de transporte recebe.' },
-      { titulo: 'Número do painel', icone: 'edit', texto: 'Digite o que está no painel, não uma conta de cabeça. Marque também o tanque.' },
+      { titulo: 'Número do painel', icone: 'edit', texto: 'Digite o que está no painel, não uma conta de cabeça. Se aparecer **Ler pela câmera**, tire a foto, confira o número e toque em **Usar**. Marque também o tanque.' },
       { titulo: 'Deslize para sair', icone: 'chevron-right', texto: 'Confira o resumo e arraste o botão até o fim. A viagem começa nessa hora.' },
       { titulo: 'Na volta, conclua', icone: 'check', texto: 'Toque em **Concluir viagem** e digite o número do painel na chegada. Sem isso, você não pode ser escalado para outra.' },
       { titulo: 'Sem sinal?', icone: 'refresh-cw', texto: 'Faça tudo do mesmo jeito, da saída à chegada. O app guarda com a hora certa e envia depois.' },
     ] },
-    { slug: 'motorista-abastecer', modos: ['motorista'], titulo: 'Registrar abastecimento', icone: 'fuel', versao: 2, resumo: 'No posto, com o cupom na mão.', passos: [
+    { slug: 'motorista-abastecer', modos: ['motorista'], titulo: 'Registrar abastecimento', icone: 'fuel', versao: 3, resumo: 'No posto, com o cupom na mão.', passos: [
       { titulo: 'Abra o registro', icone: 'fuel', alvo: '[data-guia="abastecer"]', texto: 'No **Início**, toque em **Abastecer**. Se você estiver em viagem, o veículo já vem escolhido.' },
-      { titulo: 'Quilometragem', icone: 'edit', texto: 'A do painel, na hora de abastecer.' },
+      { titulo: 'Foto do painel', icone: 'camera', texto: 'O app mostra o número que leu e o pedaço da foto. Está igual ao painel? Toque em **Usar**. Se não, digite.' },
+      { titulo: 'Foto do cupom', icone: 'camera', texto: 'Pegue o cupom inteiro, com o QR. O app lê a nota e avisa se ela já foi registrada antes.' },
       { titulo: 'Litros e preço', icone: 'edit', texto: 'Copie do cupom. O total é calculado, mas confira: tem de ser igual ao do papel.' },
-      { titulo: 'Fotos', icone: 'camera', texto: 'Tire do cupom e do painel. Veja se dá para ler os números.' },
+      { titulo: 'Posto', icone: 'fuel', texto: 'Toque no nome, se ele estiver na lista. Ou escreva.' },
       { titulo: 'Registre', icone: 'check', texto: 'Toque em **Registrar**. O setor de transporte confere depois.' },
     ] },
     { slug: 'motorista-defeito', modos: ['motorista'], titulo: 'Avisar um defeito', icone: 'wrench', versao: 3, resumo: 'Para o veículo ir para a manutenção.', passos: [

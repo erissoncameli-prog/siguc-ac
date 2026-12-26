@@ -285,7 +285,7 @@ function _agpdfGauge(ctx, pct, cxm, y, largura) {
 }
 
 // Ranking de parâmetros que mais violaram (o card de lista da tela).
-function _agpdfRanking(ctx, itens, totalAvaliadas, x, y, largura) {
+function _agpdfRanking(ctx, itens, x, y, largura) {
   const { pdf } = ctx
   if (!itens.length) {
     pdf.setFont('DMSans', 'normal'); pdf.setFontSize(8); pdf.setTextColor(...AGPDF_COR.muted2)
@@ -302,8 +302,7 @@ function _agpdfRanking(ctx, itens, totalAvaliadas, x, y, largura) {
     pdf.setFontSize(8); pdf.setTextColor(...AGPDF_COR.texto)
     pdf.text(v.label, x + 6, ly + 3.9)
     pdf.setFont('DMSans', 'normal'); pdf.setFontSize(7.4); pdf.setTextColor(...AGPDF_COR.muted)
-    const pctTxt = totalAvaliadas ? ` (${((v.n / totalAvaliadas) * 100).toFixed(0)}%)` : ''
-    pdf.text(`${v.n} coleta(s)${pctTxt}`, x + largura - 2, ly + 3.9, { align: 'right' })
+    pdf.text(`${v.n} de ${v.de} medidas (${((v.n / v.de) * 100).toFixed(0)}%)`, x + largura - 2, ly + 3.9, { align: 'right' })
   })
   return itens.length * alt
 }
@@ -329,7 +328,7 @@ function _agpdfBarrasPontos(ctx, itens, x, y, largura, altura) {
     else pdf.setFillColor(243, 244, 246)
     pdf.roundedRect(bx, by, bw, h, 1.6, 1.6, 'F')
     pdf.setFont('DMSans', 'bold'); pdf.setFontSize(7); pdf.setTextColor(...AGPDF_COR.texto)
-    pdf.text(tem ? it.valor.toFixed(1) : '—', bx + bw / 2, by - 1.6, { align: 'center' })
+    pdf.text(tem ? aguaIqaTexto(it.valor) : '—', bx + bw / 2, by - 1.6, { align: 'center' })
     pdf.setFont('DMSans', 'normal'); pdf.setFontSize(6.4); pdf.setTextColor(...AGPDF_COR.muted)
     const nome = pdf.splitTextToSize(it.label, passo - 1)[0]
     pdf.text(nome, bx + bw / 2, y + altura - 1, { align: 'center' })
@@ -369,8 +368,11 @@ function _agpdfLinhaCampanhas(ctx, serie, x, y, largura, altura) {
       pdf.setFillColor(45, 106, 79)
       pdf.circle(px(i), py(s.iqaMedio), 1.3, 'F')
     }
+    // Rótulo a cada tantas campanhas, sempre com a última: 35 nomes não cabem lado a lado.
+    const passo = Math.max(1, Math.ceil(serie.length * 13 / largura)), fim = serie.length - 1
+    if (i !== fim && (i % passo !== 0 || fim - i < passo)) return
     pdf.setFont('DMSans', 'normal'); pdf.setFontSize(6.2); pdf.setTextColor(...AGPDF_COR.muted)
-    pdf.text(s.labelCurto, px(i), y + altura, { align: 'center' })
+    pdf.text(s.labelCurto, px(i) + (i && i === fim ? 1.3 : 0), y + altura, { align: i && i === fim ? 'right' : 'center' })
   })
   return altura
 }
@@ -389,7 +391,7 @@ function _agpdfCapa(ctx, relatorio, labelBacia, periodoTxt) {
   pdf.text('RELATÓRIO DE QUALIDADE DA ÁGUA — POR BACIA HIDROGRÁFICA', ctx.W / 2, ctx.y, { align: 'center' })
   ctx.y += 10
   pdf.setFontSize(20); pdf.setTextColor(...AGPDF_COR.floresta)
-  const linhasNome = pdf.splitTextToSize(labelBacia === 'Sem bacia definida' ? labelBacia : `Bacia do ${labelBacia}`, L - 20)
+  const linhasNome = pdf.splitTextToSize(['Sem bacia definida', 'Acre todo'].includes(labelBacia) ? labelBacia : `Bacia do ${labelBacia}`, L - 20)
   pdf.text(linhasNome, ctx.W / 2, ctx.y, { align: 'center' })
   ctx.y += linhasNome.length * 8 + 3
   pdf.setFont('DMSans', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(...AGPDF_COR.muted)
@@ -413,7 +415,7 @@ function _agpdfCapa(ctx, relatorio, labelBacia, periodoTxt) {
     ['Pontos', String(r.nPontos)],
     ['Coletas', String(r.totalColetas)],
     ['Campanhas', String(relatorio.campanhas.length)],
-    ['IQA médio', r.iqaMedio != null ? r.iqaMedio.toFixed(1) : '—'],
+    ['IQA médio', aguaIqaTexto(r.iqaMedio)],
     ['Conforme CONAMA', r.pctConforme != null ? r.pctConforme.toFixed(0) + '%' : '—'],
     ['Em conferência', String(r.quarentena)],
   ]
@@ -445,17 +447,18 @@ function _agpdfCapa(ctx, relatorio, labelBacia, periodoTxt) {
   const yBloco = ctx.y
   const hGauge = _agpdfGauge(ctx, r.pctConforme, AGPDF_M + colEsq / 2, yBloco, colEsq)
   pdf.setFont('DMSans', 'normal'); pdf.setFontSize(6.8); pdf.setTextColor(...AGPDF_COR.muted)
-  const semLimites = r.totalColetas - r.comConama
-  pdf.text(`${r.conforme} conforme · ${r.comConama - r.conforme} com violação`, AGPDF_M + colEsq / 2, yBloco + hGauge + 1, { align: 'center' })
-  pdf.text(semLimites > 0 ? `${semLimites} sem limites cadastrados` : 'todas com limites cadastrados', AGPDF_M + colEsq / 2, yBloco + hGauge + 4.6, { align: 'center' })
-  const hRank = _agpdfRanking(ctx, aguaRelViolacoesRanking(r, 5), r.comConama, xDir, yBloco, colDir)
-  ctx.y = yBloco + Math.max(hGauge + 6, hRank) + 8
+  const linhasConama = [`${r.conforme} conforme · ${r.violacao} com violação`,
+    r.parcial > 0 ? `${r.parcial} com avaliação parcial, fora do percentual` : '',
+    r.semLimites > 0 ? `${r.semLimites} sem limites cadastrados` : ''].filter(Boolean)
+  linhasConama.forEach((t, i) => pdf.text(t, AGPDF_M + colEsq / 2, yBloco + hGauge + 1 + i * 3.6, { align: 'center' }))
+  const hRank = _agpdfRanking(ctx, aguaRelViolacoesRanking(r, 5), xDir, yBloco, colDir)
+  ctx.y = yBloco + Math.max(hGauge + 2.4 + linhasConama.length * 3.6, hRank) + 8
 
   // ── IQA médio por ponto ─────────────────────────────────────────
   const porPonto = aguaRelIqaPorPonto(relatorio).slice(0, 10)
   _agpdfRotuloBloco(ctx, `IQA médio por ponto de coleta${porPonto.length < relatorio.pontos.length ? ` (10 de ${relatorio.pontos.length})` : ''}`, AGPDF_M, L)
   ctx.y += 8
-  ctx.y += _agpdfBarrasPontos(ctx, porPonto.map(p => ({ label: p.nome, valor: p.iqaMedio })), AGPDF_M, ctx.y, L, 36) + 8
+  ctx.y += _agpdfBarrasPontos(ctx, porPonto.map(p => ({ label: p.nome, valor: p.iqaMedio })), AGPDF_M, ctx.y, L, 30) + 8
 
   // ── Evolução do IQA médio por campanha ──────────────────────────
   const porCampanha = aguaRelPorCampanha(relatorio)
@@ -482,34 +485,32 @@ function _agpdfSecaoPonto(ctx, ponto) {
   }
 
   const linhas = ponto.coletas.map(c => {
-    const semLimites = c.conama_violacoes == null
-    const violou = !semLimites && c.conama_violacoes.length > 0
-    const conamaTxt = semLimites ? 'Sem limites' : (violou ? `${c.conama_violacoes.length} violação(ões)` : 'Conforme')
     return [
-      aguaRelLabelCampanha(c),
+      aguaRelLabelCampanhaCurto(c),
+      c.campanha_rotulo || '—',
       formatData(c.data_coleta),
-      c.status === 'quarentena' ? 'Quarentena' : 'Completo',
-      c.iqa != null ? c.iqa.toFixed(1) : '—',
+      AGUA_REL_STATUS_LABEL[c.status] || c.status,
+      aguaIqaTexto(c.iqa),
       c.iqa_faixa || '—',
-      conamaTxt,
+      aguaConama(c).texto,
     ]
   })
 
   _agpdfTabela(ctx, {
-    head: [['Campanha', 'Data', 'Status', 'IQA', 'Faixa', 'CONAMA']],
+    head: [['Campanha', 'Período', 'Data', 'Status', 'IQA', 'Faixa', 'CONAMA']],
     body: linhas,
-    columnStyles: { 0: { cellWidth: 38 }, 1: { cellWidth: 24 }, 2: { cellWidth: 24 }, 3: { cellWidth: 16, halign: 'right' }, 4: { cellWidth: 24 }, 5: { cellWidth: 'auto' } },
+    columnStyles: { 0: { cellWidth: 19 }, 1: { cellWidth: 42 }, 2: { cellWidth: 22 }, 3: { cellWidth: 30 }, 4: { cellWidth: 13, halign: 'right' }, 5: { cellWidth: 20 }, 6: { cellWidth: 'auto' } },
     didParseCell: data => {
       if (data.section !== 'body') return
       const c = ponto.coletas[data.row.index]
-      if (data.column.index === 2 && c.status === 'quarentena') {
+      if (data.column.index === 3 && c.status !== 'completo') {
         data.cell.styles.textColor = [202, 138, 4]; data.cell.styles.fontStyle = 'bold'
       }
-      if (data.column.index === 4 && c.iqa_faixa) {
+      if (data.column.index === 5 && c.iqa_faixa) {
         data.cell.styles.textColor = _agpdfCorFaixa(c.iqa_faixa)
         data.cell.styles.fontStyle = 'bold'
       }
-      if (data.column.index === 5 && c.conama_violacoes?.length > 0) {
+      if (data.column.index === 6 && c.conama_violacoes?.length > 0) {
         data.cell.styles.textColor = [185, 28, 28]
       }
     },
@@ -530,14 +531,13 @@ async function aguaRelMontarPdf(relatorio, labelBacia, periodoTxt, cab, protocol
   }
 
   _agpdfCapa(ctx, relatorio, labelBacia, periodoTxt)
+  let paginaCheia = pdf.getNumberOfPages() === 1
   if (geomsPorId && typeof aguaRelMapaQuadro === 'function' && relatorio.pontos.length) {
     const q = await aguaRelMapaQuadro(relatorio, geomsPorId, { larguraMm: 180, alturaMm: 150 }).catch(() => null)
-    if (q) await relPdfPaginaMapa(ctx, q, `Mapa dos pontos de coleta — ${labelBacia}`)
+    if (q) { await relPdfPaginaMapa(ctx, q, `Mapa dos pontos de coleta — ${labelBacia}`); paginaCheia = true }
   }
-  // Se a nota de quarentena já tiver empurrado a capa para a página
-  // seguinte, `y` volta ao topo — adicionar outra página deixaria uma
-  // em branco no meio do documento.
-  if (ctx.y > AGPDF_TOPO + 2) _agpdfNovaPagina(ctx)
+  // A nota de quarentena pode ter passado sozinha para a página 2: aí os pontos começam logo abaixo dela.
+  if (paginaCheia) _agpdfNovaPagina(ctx)
   if (!relatorio.pontos.length) {
     _agpdfParagrafo(ctx, 'Nenhuma coleta encontrada para esta bacia no período selecionado.')
   } else {
@@ -603,28 +603,29 @@ async function aguaRelMontarPdfColeta(coleta, cab, protocolo) {
   _agpdfParagrafo(ctx, `${aguaRelLabelCampanha(coleta)} · Coletado em ${formatData(coleta.data_coleta)}${coleta.hora_coleta ? ' às ' + String(coleta.hora_coleta).slice(0, 5) : ''} · Coletor: ${coleta.coletor_nome || '—'} · Laboratório: ${coleta.laboratorio_nome || '—'}`, { bold: true })
   if (coleta.status === 'quarentena') {
     _agpdfParagrafo(ctx, `Em conferência (quarentena)${coleta.quarentena_motivo ? ': ' + coleta.quarentena_motivo : ''} — IQA e conformidade abaixo são preliminares, pendentes de validação da equipe técnica.`, { muted: true })
+  } else if (coleta.status === 'aguardando_lab') {
+    _agpdfParagrafo(ctx, 'Aguardando laudo: só as medidas de campo foram lançadas.', { muted: true })
   }
 
-  const semLimites = coleta.conama_violacoes == null
-  const violou = !semLimites && coleta.conama_violacoes.length > 0
+  const conama = aguaConama(coleta)
   _agpdfCartaoDuplo(ctx,
     {
       titulo: 'IQA',
-      valor: coleta.iqa != null ? Number(coleta.iqa).toFixed(1) : '—',
+      valor: aguaIqaTexto(coleta.iqa),
       sub: coleta.iqa_faixa || 'Sem dado suficiente',
       cor: _agpdfCorFaixa(coleta.iqa_faixa),
     },
     {
       titulo: 'CONFORMIDADE CONAMA',
-      valor: semLimites ? 'Sem limites' : (violou ? `${coleta.conama_violacoes.length} violação(ões)` : 'Conforme'),
-      sub: violou ? coleta.conama_violacoes.map(v => AGUA_REL_PARAM_LABEL[v] || v).join(', ')
-        : (semLimites ? `Classe ${AGPDF_CLASSE_LABEL[coleta.classe_enquadramento] || coleta.classe_enquadramento || '—'} sem limites cadastrados` : ''),
-      cor: violou ? [185, 28, 28] : (semLimites ? AGPDF_SEM_IQA_COR : [21, 128, 61]),
+      valor: conama.texto,
+      sub: conama.estado === 'violacao' ? [coleta.conama_violacoes.map(v => AGUA_REL_PARAM_LABEL[v] || v).join(', '), conama.nota].filter(Boolean).join(' · ')
+        : conama.estado === 'sem_limites' ? `Classe ${AGPDF_CLASSE_LABEL[coleta.classe_enquadramento] || coleta.classe_enquadramento || '—'} sem limites cadastrados` : conama.nota,
+      cor: { violacao: [185, 28, 28], sem_limites: AGPDF_SEM_IQA_COR, parcial: [161, 98, 7], conforme: [21, 128, 61] }[conama.estado],
     })
 
   const linhasParam = Object.entries(AGUA_REL_PARAM_LABEL)
     .filter(([campo]) => coleta[campo] != null)
-    .map(([campo, rotulo]) => [rotulo, Number(coleta[campo]).toLocaleString('pt-BR', { maximumFractionDigits: 2 }), coleta.conama_violacoes?.includes(campo) ? 'Fora do limite' : ''])
+    .map(([campo, rotulo]) => [rotulo, aguaValorTexto(coleta, campo), coleta.conama_violacoes?.includes(campo) ? 'Fora do limite' : ''])
 
   if (linhasParam.length) {
     _agpdfTitulo(ctx, 'Parâmetros medidos')
@@ -644,6 +645,8 @@ async function aguaRelMontarPdfColeta(coleta, cab, protocolo) {
     _agpdfParagrafo(ctx, 'Nenhum parâmetro numérico registrado ainda — aguardando laudo do laboratório.', { muted: true })
   }
 
+  const faltas = typeof aFaltasTexto === 'function' && aFaltasTexto(coleta.faltas_motivos)
+  if (faltas) _agpdfParagrafo(ctx, `Informado em campo. ${faltas}.`, { muted: true })
   if (coleta.observacoes) {
     _agpdfTitulo(ctx, 'Observações')
     _agpdfParagrafo(ctx, coleta.observacoes)

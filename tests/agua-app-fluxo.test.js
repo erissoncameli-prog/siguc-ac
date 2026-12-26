@@ -17,6 +17,7 @@
 // contra produção — documentado no PR/commit, não neste arquivo.
 
 const { test, expect } = require('@playwright/test');
+const { etapa, preencherCampo, salvar } = require('./fixtures/agua-app-passos.js');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -77,25 +78,27 @@ test('salva uma coleta offline e ela aparece na fila como pendente', async ({ pa
   await page.locator('#tela-form').waitFor({ state: 'visible' });
 
   await page.selectOption('#f-ponto', 'ponto-teste-0001');
-  await page.fill('#f-data', '2026-08-14');
-  await page.fill('#f-hora', '09:30');
-  await page.fill('#f-temp-ar', '27.5');
-  await page.fill('#f-temp-amostra', '26.1');
-  await page.fill('#f-ph', '7.2');
-  await page.fill('#f-od', '6.8');
-  await page.fill('#f-turbidez', '12.4');
-  await page.fill('#f-condutividade', '48.3');
-  await page.fill('#f-codigo-amostra', 'AM-TESTE-001');
-  await page.fill('#f-obs', 'Coleta de teste automatizado — não é dado real.');
+  await preencherCampo(page, 'f-data', '2026-08-14');
+  await expect(page.locator('#f-campanha')).toHaveText('Campanha de set/2026: 20º período, 1ª campanha');
+  await preencherCampo(page, 'f-hora', '09:30');
+  await preencherCampo(page, 'f-temp-ar', '27.5');
+  await preencherCampo(page, 'f-temp-amostra', '26.1');
+  await preencherCampo(page, 'f-ph', '7.2');
+  await preencherCampo(page, 'f-od', '6.8');
+  await preencherCampo(page, 'f-turbidez', '12.4');
+  await preencherCampo(page, 'f-condutividade', '48.3');
+  await preencherCampo(page, 'f-codigo-amostra', 'AM-TESTE-001');
+  await preencherCampo(page, 'f-obs', 'Coleta de teste automatizado — não é dado real.');
 
   // Foto: caminho web (input capture) — bCapturaProcessarArquivo aplica
   // marca d'água via canvas real do Chromium headless.
+  await etapa(page, 'amostra');
   await page.setInputFiles('#input-foto-camera', FOTO_FIXTURE);
   // bCapturaProcessarArquivo é assíncrono (FileReader + Image + canvas);
   // espera a galeria de preview mostrar 1 foto antes de prosseguir.
   await page.locator('#foto-grid .foto-thumb').waitFor({ state: 'visible', timeout: 10_000 });
 
-  await page.locator('#btn-salvar').click();
+  await salvar(page);
   await page.locator('#tela-home').waitFor({ state: 'visible', timeout: 10_000 });
 
   // O registro tem que estar na fila do IndexedDB, pendente, com o
@@ -107,8 +110,6 @@ test('salva uma coleta offline e ela aparece na fila como pendente', async ({ pa
   expect(r.status).toBe('pendente');
   expect(r.ponto_id).toBe('ponto-teste-0001');
   expect(r.data_coleta).toBe('2026-08-14');
-  expect(r.campanha_ano).toBe(2026);
-  expect(r.campanha_ordem).toBe('segunda'); // mês 8 > 6 → segunda campanha
   expect(r.temp_ar).toBeCloseTo(27.5);
   expect(r.temp_amostra).toBeCloseTo(26.1);
   expect(r.ph).toBeCloseTo(7.2);
@@ -120,6 +121,7 @@ test('salva uma coleta offline e ela aparece na fila como pendente', async ({ pa
   expect(typeof r.foto_blob).toBe('string');
   expect(r.foto_blob.startsWith('data:image/')).toBe(true); // base64, não Blob
   expect(r.uuid_cliente).toBeTruthy();
+  expect(r.faltas_motivos).toEqual({ gps: 'outro_dia' });   // nada mais faltou: ninguém foi perguntado
 
   // Badge da fila e tela da fila em si
   const badge = page.locator('#nav-badge');
@@ -128,8 +130,8 @@ test('salva uma coleta offline e ela aparece na fila como pendente', async ({ pa
 
   await page.locator('[data-tela="tela-fila"]').click();
   await page.locator('#tela-fila').waitFor({ state: 'visible' });
-  await expect(page.locator('#stat-pendentes')).toHaveText('1');
-  await expect(page.locator('#fila-lista .sync-item.sync-pendente')).toHaveCount(1);
+  await expect(page.locator('#fila-lista .fl-item.pendente')).toHaveCount(1);
+  await expect(page.locator('#fila-lista')).toContainText('Esperando sinal (1)');
   await expect(page.locator('#fila-lista')).toContainText('Rio Teste — Ponte Nova');
 
   const errosRelevantes = erros.filter(e =>
@@ -157,9 +159,9 @@ test('confirmação de coordenada: 3 faixas de distância do ponto cadastrado', 
   // atenção, >150m divergente — mesmos limiares nos dois lados
   // (cliente e banco), só o cliente reage na hora, antes de sincronizar.
   const casos = [
-    { deltaLat: 0.00013, esperado: 'confere', cor: 'confirmado' },     // ~15m
-    { deltaLat: 0.00080, esperado: 'confira se é o ponto certo', cor: 'atencao' }, // ~89m
-    { deltaLat: 0.00450, esperado: 'confirme se é o ponto certo', cor: 'divergente' }, // ~500m (antes ficava silencioso: limiar antigo era 1km)
+    { deltaLat: 0.00013, esperado: 'você está no ponto', cor: 'confirmado' },     // ~15m
+    { deltaLat: 0.00080, esperado: 'a 90 m do ponto cadastrado.$|a 89 m do ponto cadastrado.$', cor: 'atencao' }, // ~89m
+    { deltaLat: 0.00450, esperado: 'Confira se é este ponto mesmo', cor: 'divergente' }, // ~500m (antes ficava silencioso: limiar antigo era 1km)
   ];
 
   for (const c of casos) {
@@ -232,7 +234,7 @@ test('sincronização move pendente → confirmado e monta o payload esperado', 
 
   expect(payloadCapturado.resultado).toBe('ok');
   const p = payloadCapturado.capturado;
-  expect([p.campanha_ano, p.campanha_ordem]).toEqual([2026, 'segunda']);   // o banco acha ou cria a campanha
+  expect(p.campanha_ano).toBeUndefined();   // quem diz a campanha é o banco, pela data
   expect(p.ponto_id).toBe('ponto-teste-0001');
   expect(p.data_coleta).toBe('2026-08-14');
   expect(p.temp_ar).toBe(28);
@@ -259,14 +261,15 @@ test('Histórico: gráfico por ponto e lista de minhas coletas', async ({ page }
   // Stub do cliente Supabase para as duas consultas da aba Histórico —
   // mesma técnica do teste de sync: sem rede real neste ambiente.
   await page.evaluate(() => {
+    const camp = d => ({ campanha_nome: aCampanhaDaData(d).nome, campanha_rotulo: aCampanhaDaData(d).rotulo })
     const HIST_PONTO = [
-      { id: 'c1', data_coleta: '2024-03-10', campanha_ano: 2024, campanha_ordem: 'primeira', status: 'completo', iqa: 82, iqa_faixa: 'Ótima', conama_conforme: true },
-      { id: 'c2', data_coleta: '2024-09-14', campanha_ano: 2024, campanha_ordem: 'segunda', status: 'quarentena', iqa: 61, iqa_faixa: 'Regular', conama_conforme: false, conama_violacoes: ['dbo', 'turbidez'] },
-      { id: 'c3', data_coleta: '2025-03-12', campanha_ano: 2025, campanha_ordem: 'primeira', status: 'aguardando_lab', iqa: null, iqa_faixa: null, conama_conforme: null },
+      { id: 'c1', data_coleta: '2024-03-10', ...camp('2024-03-10'), status: 'completo', iqa: 82, iqa_faixa: 'Ótima', conama_conforme: true },
+      { id: 'c2', data_coleta: '2024-09-14', ...camp('2024-09-14'), status: 'quarentena', iqa: 61, iqa_faixa: 'Regular', conama_conforme: false, conama_violacoes: ['dbo', 'turbidez'] },
+      { id: 'c3', data_coleta: '2025-03-12', ...camp('2025-03-12'), status: 'aguardando_lab', iqa: null, iqa_faixa: null, conama_conforme: null },
     ]
     const MINHAS = [
-      { id: 'm1', ponto_nome: 'Rio Teste', codigo_ana: '12345678', data_coleta: '2026-08-10', campanha_ano: 2026, campanha_ordem: 'segunda', status: 'aguardando_lab', iqa: null, iqa_faixa: null, conama_conforme: null, codigo_amostra: 'AM-01' },
-      { id: 'm2', ponto_nome: 'Rio Teste', codigo_ana: '12345678', data_coleta: '2026-01-05', campanha_ano: 2026, campanha_ordem: 'primeira', status: 'completo', iqa: 74, iqa_faixa: 'Boa', conama_conforme: true, codigo_amostra: null },
+      { id: 'm1', ponto_nome: 'Rio Teste', codigo_ana: '12345678', data_coleta: '2026-08-10', ...camp('2026-08-10'), status: 'aguardando_lab', iqa: null, iqa_faixa: null, conama_conforme: null, codigo_amostra: 'AM-01' },
+      { id: 'm2', ponto_nome: 'Rio Teste', codigo_ana: '12345678', data_coleta: '2026-01-05', ...camp('2026-01-05'), status: 'completo', iqa: 74, iqa_faixa: 'Boa', conama_conforme: true, codigo_amostra: null },
     ]
     window.db = {
       from: (tabela) => ({
@@ -308,7 +311,7 @@ test('Histórico: gráfico por ponto e lista de minhas coletas', async ({ page }
   // 2 pontos com IQA (círculos preenchidos, um deles em quarentena — mesma
   // cautela do mapa: nunca esconder, só marcar preenchimento fraco) + 1
   // vazado (aguardando_lab, sem IQA ainda, tracejado)
-  const circulosPreenchidos = page.locator('#h-ponto-grafico circle[r="5"]')
+  const circulosPreenchidos = page.locator('#h-ponto-grafico circle[fill-opacity]')
   await expect(circulosPreenchidos).toHaveCount(2)
   const circuloQuarentena = page.locator('#h-ponto-grafico circle[fill-opacity="0.5"]')
   await expect(circuloQuarentena).toHaveCount(1)
@@ -335,12 +338,13 @@ test('Detalhe da coleta: abre ao tocar no card, mostra todos os dados e exporta 
   // Stub do cliente Supabase: "Minhas coletas" (lista) + o select('*')
   // por id que abrirColetaDetalhe() dispara ao tocar num card.
   await page.evaluate(() => {
+    const camp = d => ({ campanha_nome: aCampanhaDaData(d).nome, campanha_rotulo: aCampanhaDaData(d).rotulo })
     const MINHAS = [
-      { id: 'm1', ponto_nome: 'Rio Teste', codigo_ana: '12345678', data_coleta: '2026-01-05', campanha_ano: 2026, campanha_ordem: 'primeira', status: 'completo', iqa: 69.66, iqa_faixa: 'Boa', conama_conforme: false, codigo_amostra: 'AM-2026-0001' },
+      { id: 'm1', ponto_nome: 'Rio Teste', codigo_ana: '12345678', data_coleta: '2026-01-05', ...camp('2026-01-05'), status: 'completo', iqa: 69.66, iqa_faixa: 'Boa', conama_conforme: false, codigo_amostra: 'AM-2026-0001' },
     ]
     const DETALHE = {
       id: 'm1', ponto_nome: 'Rio Teste', codigo_ana: '12345678', ponto_rio: 'Rio Teste', ponto_municipio: 'Rio Branco',
-      classe_enquadramento: 'classe_2', campanha_ano: 2026, campanha_ordem: 'primeira',
+      classe_enquadramento: 'classe_2', ...camp('2026-01-05'),
       data_coleta: '2026-01-05', hora_coleta: '08:15:00', coletor_nome: 'Teste Coletor', laboratorio_nome: 'Laboratório Central',
       status: 'completo', quarentena_motivo: null,
       iqa: 69.66, iqa_faixa: 'Boa', conama_violacoes: ['dbo'],
@@ -395,7 +399,7 @@ test('Detalhe da coleta: abre ao tocar no card, mostra todos os dados e exporta 
   await expect(page.locator('#cm-titulo')).toHaveText('Rio Teste')
   await expect(page.locator('#cm-corpo')).toContainText('Laboratório Central')
   await expect(page.locator('#cm-corpo')).toContainText('Classe 2')
-  await expect(page.locator('#cm-corpo')).toContainText('69.7')
+  await expect(page.locator('#cm-corpo')).toContainText('69,7')
   await expect(page.locator('#cm-corpo')).toContainText('1 violação')
   await expect(page.locator('#cm-corpo')).toContainText('DBO')
   await expect(page.locator('#cm-corpo')).toContainText('Coleta na margem direita')

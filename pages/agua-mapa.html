@@ -137,7 +137,7 @@ let _gavetaAberta = false, _gavetaPontoId = null
 
   inicializarMapa()
   await carregarPontos()
-  await Promise.all([carregarCampanhas(), carregarColetas(), carregarUCs()])
+  await Promise.all([carregarColetas(), carregarUCs()])
   await geoAcreCarregar()
   desenharLimiteAcre()
   montarMarcadores()
@@ -145,7 +145,7 @@ let _gavetaAberta = false, _gavetaPontoId = null
   const slider = document.getElementById('amapa-tl-slider')
   slider.max = Math.max(0, _campanhas.length - 1)
   if (_campanhas.length) renderCampanha(_campanhas.length - 1)
-  else document.getElementById('amapa-tl-resumo').textContent = 'Nenhuma campanha cadastrada'
+  else document.getElementById('amapa-tl-resumo').textContent = 'Nenhuma coleta registrada'
 })()
 
 function montarConteudo() {
@@ -173,6 +173,7 @@ function montarConteudo() {
         <div class="amapa-legenda-linha">
           <span class="amapa-chip"><span class="amapa-dot amapa-dot-conforme"></span>Conforme</span>
           <span class="amapa-chip"><span class="amapa-dot amapa-dot-violacao"></span>Violação</span>
+          <span class="amapa-chip"><span class="amapa-dot amapa-dot-parcial"></span>Avaliação parcial</span>
           <span class="amapa-chip"><span class="amapa-dot amapa-dot-tracejado"></span>Sem limites p/ a classe</span>
         </div>
         <div class="amapa-legenda-linha esp">
@@ -215,18 +216,18 @@ async function carregarPontos() {
   })
 }
 
-async function carregarCampanhas() {
-  const { data, error } = await db.from('agua_campanhas').select('*')
-  if (error) { toast(error.message || 'Erro ao carregar campanhas', 'error'); return }
-  _campanhas = (data || []).sort((a, b) => a.ano - b.ano || (a.ordem === 'segunda' ? 1 : 0) - (b.ordem === 'segunda' ? 1 : 0))
-}
-
 async function carregarColetas() {
   const { data, error } = await db.from('vw_agua_coletas_detalhe').select('*')
   if (error) { toast(error.message || 'Erro ao carregar coletas', 'error'); return }
   _coletas = data || []
   _coletaPorChave = {}
-  for (const c of _coletas) _coletaPorChave[c.ponto_id + '|' + c.campanha_id] = c
+  const campanhas = {}
+  for (const c of _coletas) {
+    _coletaPorChave[c.ponto_id + '|' + c.campanha_id] = c
+    campanhas[c.campanha_id] = { id: c.campanha_id, campanha_mes: c.campanha_mes, campanha_nome: c.campanha_nome, campanha_rotulo: c.campanha_rotulo }
+  }
+  // Só campanha com coleta: o mapa abre na última que tem dado, nunca numa vazia.
+  _campanhas = Object.values(campanhas).sort((a, b) => a.campanha_mes.localeCompare(b.campanha_mes))
 }
 
 async function carregarUCs() {
@@ -273,10 +274,8 @@ function renderCampanha(idx) {
   if (!camp) return
   _campanhaIdx = idx
   document.getElementById('amapa-tl-slider').value = idx
-  const ordemLbl = camp.ordem === 'segunda' ? '2ª campanha' : '1ª campanha'
-  document.getElementById('amapa-tl-label').textContent = `${camp.ano} · ${ordemLbl}`
-  document.getElementById('amapa-tl-periodo').textContent = (camp.data_inicio && camp.data_fim)
-    ? `${formatData(camp.data_inicio)} – ${formatData(camp.data_fim)}` : ''
+  document.getElementById('amapa-tl-label').textContent = camp.campanha_nome
+  document.getElementById('amapa-tl-periodo').textContent = camp.campanha_rotulo
   document.getElementById('amapa-tl-prev').disabled = idx === 0
   document.getElementById('amapa-tl-next').disabled = idx === _campanhas.length - 1
 
@@ -325,11 +324,10 @@ function fecharGaveta() {
   document.getElementById('amapa-gaveta').classList.remove('aberta')
 }
 
-function _fmtN(v) { return v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) }
-
 function montarCorpoGaveta(p, coleta, camp) {
   const ucNome = p.uc_id ? (_ucsPorId[p.uc_id] || 'UC não identificada') : null
-  const ordemLbl = camp ? (camp.ordem === 'segunda' ? '2ª campanha' : '1ª campanha') : ''
+
+  const conama = aguaConama(coleta)
 
   let html = `
     <div class="ag-secao">
@@ -341,10 +339,10 @@ function montarCorpoGaveta(p, coleta, camp) {
     </div>
     <div class="divider"></div>
     <div class="ag-secao">
-      <div class="form-section-label topo">${camp ? camp.ano + ' · ' + ordemLbl : 'Sem campanha selecionada'}</div>`
+      <div class="form-section-label topo">${camp ? esc(aguaCampanhaTexto(camp)) : 'Sem campanha selecionada'}</div>`
 
   if (!camp) {
-    html += `<div class="form-hint">Nenhuma campanha cadastrada ainda.</div>`
+    html += `<div class="form-hint">Nenhuma coleta registrada ainda.</div>`
   } else if (!coleta) {
     html += `<div class="alert alert-warning">Sem coleta registrada nesta campanha para este ponto. A lacuna de monitoramento fica visível de propósito — o ponto não desaparece do mapa.</div>`
   } else {
@@ -352,14 +350,15 @@ function montarCorpoGaveta(p, coleta, camp) {
       <div class="ag-linha"><span>Data da coleta</span><strong>${formatData(coleta.data_coleta)}${coleta.hora_coleta ? ' às ' + String(coleta.hora_coleta).slice(0, 5) : ''}</strong></div>
       <div class="ag-linha"><span>Coletor</span><strong>${esc(coleta.coletor_nome || '—')}</strong></div>
       <div class="ag-linha"><span>Laboratório</span><strong>${esc(coleta.laboratorio_nome || '—')}</strong></div>
-      <div class="ag-linha"><span>Status</span><span class="badge ${coleta.status === 'completo' ? 'badge-verde' : 'badge-ouro'}">${coleta.status === 'completo' ? 'Completo' : 'Em conferência'}</span></div>
+      <div class="ag-linha"><span>Status</span><span class="badge ${coleta.status === 'completo' ? 'badge-verde' : 'badge-ouro'}">${{ completo: 'Completo', quarentena: 'Em conferência' }[coleta.status] || 'Aguardando laudo'}</span></div>
       ${coleta.status === 'quarentena' && coleta.quarentena_motivo ? `<div class="form-hint ag-mt2">${esc(coleta.quarentena_motivo)}</div>` : ''}
+      <div class="ag-mt8"><a class="btn btn-xs btn-secondary" href="agua-campanha.html?campanha=${esc(coleta.campanha_mes || '')}&coleta=${esc(coleta.id)}">Abrir a ficha da coleta</a></div>
       ${coleta.laudo_url ? `<div class="ag-mt8"><a href="#" ${fotoAttr(coleta.laudo_url)} target="_blank" rel="noopener" class="btn btn-xs btn-secondary">${bico('download')} Ver laudo</a></div>` : ''}
 
       <div class="grid-2 ag-mt14">
         <div class="ag-card-metrica">
           <div class="ag-card-tit">IQA</div>
-          <div class="ag-card-valor" style="color:${IQA_FAIXA_COR[coleta.iqa_faixa] || SEM_IQA_COR}">${coleta.iqa != null ? Number(coleta.iqa).toFixed(1) : '—'}</div>
+          <div class="ag-card-valor" style="color:${IQA_FAIXA_COR[coleta.iqa_faixa] || SEM_IQA_COR}">${aguaIqaTexto(coleta.iqa)}</div>
           <span class="badge ${IQA_FAIXA_BADGE[coleta.iqa_faixa] || 'badge-cinza'}">${coleta.iqa_faixa || 'Sem dado suficiente'}</span>
         </div>
         <div class="ag-card-metrica">
@@ -367,9 +366,10 @@ function montarCorpoGaveta(p, coleta, camp) {
           ${coleta.conama_violacoes == null
             ? `<span class="badge badge-cinza">Sem limites p/ ${CLASSE_LABEL[p.classe_enquadramento] || p.classe_enquadramento}</span>`
             : coleta.conama_violacoes.length === 0
-              ? `<span class="badge badge-verde">Conforme</span>`
-              : `<span class="badge badge-erro">${coleta.conama_violacoes.length} violação${coleta.conama_violacoes.length > 1 ? 'ões' : ''}</span>
+              ? `<span class="badge ${conama.estado === 'conforme' ? 'badge-verde' : 'badge-ouro'}">${esc(conama.texto)}</span>`
+              : `<span class="badge badge-erro">${esc(conama.texto)}</span>
                  <div class="ag-violacoes">${coleta.conama_violacoes.map(v => esc(PARAM_LABEL[v] || v)).join(', ')}</div>`}
+          ${conama.nota ? `<div class="ag-violacoes">${esc(conama.nota)}</div>` : ''}
         </div>
       </div>
 
@@ -377,7 +377,7 @@ function montarCorpoGaveta(p, coleta, camp) {
       <div class="ag-params">
         ${PARAM_FIELDS.filter(([campo]) => coleta[campo] != null).map(([campo, rotulo]) => `
           <div class="ag-param-linha${coleta.conama_violacoes?.includes(campo) ? ' ag-param-violado' : ''}">
-            <span>${rotulo}</span><strong>${_fmtN(coleta[campo])}</strong>
+            <span>${rotulo}</span><strong>${esc(aguaValorTexto(coleta, campo))}</strong>
           </div>`).join('') || '<div class="form-hint">Nenhum parâmetro numérico registrado.</div>'}
       </div>
       ${coleta.observacoes ? `<div class="form-section-label esp14">Observações</div><p class="ag-obs">${esc(coleta.observacoes)}</p>` : ''}
@@ -393,9 +393,9 @@ function montarCorpoGaveta(p, coleta, camp) {
     html += historico.map(({ c, i, col }) => `
       <button type="button" class="ag-hist-linha${camp && c.id === camp.id ? ' ag-hist-atual' : ''}" onclick="renderCampanha(${i})">
         <span class="amapa-dot" style="background:${IQA_FAIXA_COR[col.iqa_faixa] || SEM_IQA_COR}"></span>
-        <span>${c.ano} · ${c.ordem === 'segunda' ? '2ª' : '1ª'}</span>
+        <span>${esc(c.campanha_nome)}</span>
         <strong>${col.iqa != null ? Number(col.iqa).toFixed(0) : '—'}</strong>
-        <span class="ag-hist-conama">${col.conama_violacoes == null ? 'sem limite' : col.conama_violacoes.length ? 'violação' : 'conforme'}</span>
+        <span class="ag-hist-conama">${{ sem_limites: 'sem limite', violacao: 'violação', parcial: 'parcial', conforme: 'conforme' }[aguaConama(col).estado]}</span>
       </button>`).join('')
     html += `</div>`
   }

@@ -10,6 +10,16 @@ function aDiaLocal(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
+// Campanha de uma data. São quatro por ano, duas por período de certificação; janeiro ainda é a de dezembro.
+// Quem decide é o banco (_agua_campanha_da_data, migration 416); aqui é a mesma regra para o app sem internet.
+function aCampanhaDaData(dia) {
+  const [a, m, d] = String(dia).split('-').map(Number), n = m * 100 + d
+  const i = n < 200 || n > 1115 ? 3 : n <= 520 ? 0 : n < 800 ? 1 : 2
+  const ano = m === 1 ? a - 1 : a
+  return { ano, ordem: ['primeira', 'segunda', 'terceira', 'quarta'][i], nome: `${['mar', 'jun', 'set', 'dez'][i]}/${ano}`,
+    rotulo: `${2 * (ano - 2026) + (i < 2 ? 19 : 20)}º período, ${i % 2 ? 2 : 1}ª campanha` }
+}
+
 // WebView antiga não tem crypto.randomUUID.
 function aUuid() {
   if (crypto.randomUUID) return crypto.randomUUID()
@@ -98,4 +108,106 @@ function aMotivoRecusa(e) {
   return 'O sistema não aceitou o envio. Tente de novo; se continuar, avise o suporte.'
 }
 
-if (typeof module !== 'undefined') module.exports = { aDiaLocal, aLerNumero, aNumeroNoCampo, aComPrazo, aErroDeRede, aErroDeSessao, aMotivoRecusa, aPinEspera }
+// ── Campanha: o que falta, o que está perto (tela Campanha, com ou sem internet) ──
+// "Dezembro de 2026" para o topo da tela.
+function aCampanhaMes(c) {
+  const [m, ano] = c.nome.split('/')
+  return `${{ mar: 'Março', jun: 'Junho', set: 'Setembro', dez: 'Dezembro' }[m]} de ${ano}`
+}
+
+// Extrai { lat, lng } do ponto (GeoJSON ou 'POINT(lng lat)' do PostgREST).
+function agLatLngDeGeom(geom) {
+  if (Array.isArray(geom?.coordinates)) return { lat: Number(geom.coordinates[1]), lng: Number(geom.coordinates[0]) }
+  const m = String(geom || '').match(/POINT\s*\(([^ ]+) ([^ )]+)\)/i)
+  return m ? { lat: parseFloat(m[2]), lng: parseFloat(m[1]) } : null
+}
+
+// Metros entre dois pontos (haversine): só para "a 40 m" e para a divergência.
+function agDistanciaMetros(a, b) {
+  if (!a || !b) return null
+  const rad = d => d * Math.PI / 180, dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng)
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2
+  return 6371000 * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s))
+}
+
+function aDistanciaTexto(m) {
+  if (m == null) return ''
+  if (m < 1000) return `${m < 100 ? Math.round(m) : Math.round(m / 10) * 10} m`
+  return `${m < 10000 ? (m / 1000).toFixed(1).replace('.', ',') : Math.round(m / 1000)} km`
+}
+
+// 'AAAA-MM-DD' → "hoje", "ontem" ou "12/12" (com o ano, se for outro).
+function aDiaTexto(dia, agora = new Date()) {
+  const ontem = new Date(agora); ontem.setDate(ontem.getDate() - 1)
+  if (dia === aDiaLocal(agora)) return 'hoje'
+  if (dia === aDiaLocal(ontem)) return 'ontem'
+  const [a, m, d] = String(dia).split('-')
+  return `${d}/${m}${Number(a) === agora.getFullYear() ? '' : '/' + a}`
+}
+
+// Momento (ISO ou milissegundos) → "hoje, 07:40".
+function aQuandoTexto(t, agora = new Date()) {
+  const d = new Date(t)
+  return Number.isNaN(+d) ? '' : `${aDiaTexto(aDiaLocal(d), agora)}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+// Situação de cada ponto na campanha de `dia`. `sistema` = coletas que o servidor já tem (de qualquer pessoa);
+// `aparelho` = as deste celular, enviadas ou não: o que a pessoa faz vale na hora.
+// Vem antes quem falta, do mais perto para o mais longe; sem posição, em ordem alfabética.
+function aPainelCampanha({ pontos, sistema = [], aparelho = [], pos = null, dia }) {
+  const camp = aCampanhaDaData(dia), feita = new Map()
+  const anotar = (id, c) => { const a = feita.get(id); if (!a || `${c.data}${c.hora || ''}` > `${a.data}${a.hora || ''}`) feita.set(id, c) }
+  for (const c of sistema) if (c.ano === camp.ano && c.ordem === camp.ordem) anotar(c.ponto_id, { data: c.data, hora: c.hora })
+  for (const r of aparelho) {
+    const k = r.data_coleta && aCampanhaDaData(r.data_coleta)
+    if (k && k.ano === camp.ano && k.ordem === camp.ordem) anotar(r.ponto_id, { data: r.data_coleta, hora: r.hora_coleta?.slice(0, 5), aqui: r.status !== 'confirmado' })
+  }
+  const lista = (pontos || []).map(p => ({ id: p.id, nome: p.nome, rio: p.rio, dist: agDistanciaMetros(pos, agLatLngDeGeom(p.geom)), coleta: feita.get(p.id) || null }))
+  lista.sort((a, b) => !!a.coleta - !!b.coleta ||
+    (a.coleta ? `${b.coleta.data}${b.coleta.hora || ''}`.localeCompare(`${a.coleta.data}${a.coleta.hora || ''}`)
+      : (a.dist ?? Infinity) - (b.dist ?? Infinity) || 0) || a.nome.localeCompare(b.nome, 'pt-BR'))
+  const feitos = lista.filter(p => p.coleta).length
+  return { camp, lista, total: lista.length, feitos, perto: pos && lista[0] && !lista[0].coleta ? lista[0] : null }
+}
+
+// O aparelho está pronto para um dia sem sinal? Devolve o que falta, na ordem em que importa.
+function aPreparo({ pontos, faixas, etiquetas, sondas }) {
+  const falta = []
+  if (!pontos) falta.push('a lista de pontos')
+  if (!faixas) falta.push('as faixas usuais de cada ponto')
+  if (!sondas) falta.push('a lista de sondas')
+  if (etiquetas < 1) falta.push('etiquetas reservadas')
+  return { pronto: !falta.length, falta }
+}
+
+const aPlural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+const aJuntar = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l.at(-1)}` : l[0] || ''
+
+// ── Coleta em etapas ──
+const A_ETAPAS = [['local', 'Local'], ['medir', 'Medir'], ['amostra', 'Amostra e foto'], ['conferir', 'Conferir']]
+
+// Em que etapa se resolve o que o sistema recusou (texto do banco, migration 410).
+function aEtapaDaRecusa(motivo) {
+  const m = String(motivo || '').toLowerCase()
+  if (/código/.test(m)) return 'amostra'
+  if (/data|ponto/.test(m)) return 'local'
+  return /foto/.test(m) ? 'amostra' : 'conferir'
+}
+
+// Por que faltou, em um toque. O código vai ao banco (agua_coletas.faltas_motivos, migration 425); o texto é este.
+// O do GPS o próprio aparelho sabe dizer: ninguém precisa responder.
+const A_FALTAS = {
+  gps: { sem: 'Sem localização', opcoes: { sem_sinal: 'o GPS não achou sinal', desligado: 'localização desligada no aparelho', outro_dia: 'coleta lançada em outro dia' } },
+  foto: { sem: 'Sem foto', opcoes: { chuva: 'Chuva', camera: 'Câmera com problema', esquecida: 'Saí do ponto sem tirar', outro: 'Outro motivo' } },
+  medicao: { sem: 'Faltou medir', opcoes: { sonda_defeito: 'Sonda com problema', sem_sonda: 'Fui sem a sonda', nao_mede: 'A sonda não mede isso', rio: 'O rio não deixou medir', outro: 'Outro motivo' } },
+}
+function aMotivoGps(erro) { return erro?.code === 1 ? 'desligado' : 'sem_sinal' }
+
+// { foto: 'chuva' } → "Sem foto: chuva". Código que esta versão não conhece aparece como veio.
+function aFaltasTexto(faltas) {
+  return Object.keys(A_FALTAS).filter(k => faltas?.[k])
+    .map(k => { const t = A_FALTAS[k].opcoes[faltas[k]] || faltas[k]; return `${A_FALTAS[k].sem}: ${t[0].toLowerCase()}${t.slice(1)}` }).join('. ')
+}
+
+if (typeof module !== 'undefined') module.exports = { aDiaLocal, aCampanhaDaData, aLerNumero, aNumeroNoCampo, aComPrazo, aErroDeRede, aErroDeSessao, aMotivoRecusa, aPinEspera,
+  aCampanhaMes, agLatLngDeGeom, agDistanciaMetros, aDistanciaTexto, aDiaTexto, aQuandoTexto, aPainelCampanha, aPreparo, aEtapaDaRecusa, aMotivoGps, aFaltasTexto }

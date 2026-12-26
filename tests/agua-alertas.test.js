@@ -19,6 +19,7 @@
 // da Fase 2/3. O que roda aqui é a metade client-side.
 
 const { test, expect } = require('@playwright/test');
+const { etapa, preencherCampo, salvar } = require('./fixtures/agua-app-passos.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -97,7 +98,7 @@ test.describe('avaliador offline — só compara, não define limiar', () => {
     }, BASE_TURBIDEZ);
     // "atípico para este ponto (mediana 90, n=31)" é acionável;
     // "valor atípico" não é — por isso base e n são obrigatórios.
-    expect(html).toContain('histórico deste ponto nesta campanha');
+    expect(html).toContain('histórico deste ponto nesta época do ano');
     expect(html).toContain('n=31');
     expect(html).toContain('90');
   });
@@ -203,15 +204,18 @@ test.describe('caminho online — a RPC é a autoridade', () => {
   test('baseline baixado é indexado por ponto → ordem → parâmetro', async ({ page }) => {
     await comAvaliador(page);
     const mapa = await page.evaluate(async () => {
-      const db = { from: () => ({ select: () => ({ in: () => Promise.resolve({ data: [
+      const filtros = {}
+      const db = { from: () => ({ select: () => { const q = { in: (c, v) => { filtros[c] = v; return q }, then: r => r({ data: [
         { ponto_id: 'p1', ordem: 'primeira', parametro: 'ph', base: 'ponto', n: 20,
           mediana: 7, usual_inf: 6, usual_sup: 8, lim_inf: 5, lim_sup: 9 },
         { ponto_id: 'p1', ordem: 'segunda', parametro: 'ph', base: 'ponto', n: 20,
           mediana: 6.5, usual_inf: 6, usual_sup: 7, lim_inf: 4, lim_sup: 8 },
-      ] }) }) }) };
-      return aguaAlertasBaixarBaseline(db, ['p1']);
+      ] }) }; return q } }) };
+      return { ...await aguaAlertasBaixarBaseline(db, ['p1']), filtros };
     });
-    // A régua muda com a campanha: pH 8,5 é normal na 1ª e atípico na 2ª.
+    // Só o que o app mede em campo: com os 22 parâmetros passaria de 1.000 linhas, e a API corta sem avisar.
+    expect(mapa.filtros.parametro).toHaveLength(6);
+    // A régua muda com a época do ano: pH 8,5 é normal na cheia e atípico na vazante.
     expect(mapa.p1.primeira.ph.lim_sup).toBe(9);
     expect(mapa.p1.segunda.ph.lim_sup).toBe(8);
   });
@@ -245,8 +249,8 @@ test('app de campo: alerta aparece, mas a coleta é salva assim mesmo', async ({
     App.coletor = { id: 'coletor-teste-0001', nome_completo: 'Teste Coletor' };
     App.pontos = [ponto];
     // Faixa cacheada como a sync teria deixado: turbidez de 12 a 450
-    // neste ponto, na segunda campanha.
-    App.baselines = { 'ponto-teste-0001': { segunda: {
+    // neste ponto, na seca.
+    App.baselines = { 'ponto-teste-0001': { terceira: {
       turbidez: { base: 'ponto', n: 30, mediana: 90, usual_inf: 30, usual_sup: 200, lim_inf: 12, lim_sup: 450 },
     } } };
     await aOfflineSetConfig('baselines', App.baselines);
@@ -259,19 +263,23 @@ test('app de campo: alerta aparece, mas a coleta é salva assim mesmo', async ({
   await page.locator('#tela-form').waitFor({ state: 'visible' });
 
   await page.selectOption('#f-ponto', 'ponto-teste-0001');
-  await page.fill('#f-data', '2026-08-14');            // mês 8 → segunda campanha
-  await page.fill('#f-temp-amostra', '26.1');
-  await page.fill('#f-ph', '7.2');
-  await page.fill('#f-turbidez', '980');               // muito acima de 450
+  await preencherCampo(page, 'f-data', '2026-08-14');            // agosto → seca, terceira época do ano
+  await preencherCampo(page, 'f-temp-amostra', '26.1');
+  await preencherCampo(page, 'f-ph', '7.2');
+  await preencherCampo(page, 'f-turbidez', '980');               // muito acima de 450
+  await etapa(page, 'amostra');
   await page.setInputFiles('#input-foto-camera', APP_FOTO);
   await page.locator('#foto-grid .foto-thumb').waitFor({ state: 'visible', timeout: 10_000 });
 
   // O aviso aparece (offline, pelo baseline cacheado)…
   await expect(page.locator('#f-alertas')).toContainText('Acima da faixa histórica', { timeout: 5_000 });
-  await expect(page.locator('#f-h-turbidez')).toContainText('Acima');
+  // …com a faixa usual e a base da comparação ao lado do campo.
+  await etapa(page, 'medir');
+  await expect(page.locator('#f-u-turbidez')).toHaveText('usual 30,0 a 200');
+  await expect(page.locator('#f-h-turbidez')).toHaveText('Acima do usual (histórico deste ponto, n=30). Confira na sonda.');
 
-  // …e o salvamento acontece do mesmo jeito, sem diálogo nenhum.
-  await page.locator('#btn-salvar').click();
+  // …e o salvamento acontece do mesmo jeito.
+  await salvar(page);
   await page.locator('#tela-home').waitFor({ state: 'visible', timeout: 10_000 });
 
   const pendentes = await page.evaluate(() => aOfflineListarPendentes());

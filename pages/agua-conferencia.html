@@ -23,72 +23,18 @@
 <script src="../js/agua-iqa-visual.js"></script>
 <script src="../js/agua-laudo-kpis.js"></script>
 <script src="../js/fotos-privadas.js"></script>
+<script src="../js/agua-laudo-ocr.js"></script>
+<script src="../js/agua-ficha.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
 
-<!-- Modal de conferência -->
-<div class="modal-overlay" id="modal-ag">
-  <div class="modal aq-modal-680">
-    <div class="modal-header">
-      <div class="modal-title">Conferir coleta — linha <span id="ag-linha"></span> da planilha</div>
-      <button class="modal-close" onclick="fecharModalAg()" aria-label="Fechar"><span data-icon="x"></span></button>
-    </div>
-    <div class="modal-body">
-      <div id="ag-motivo" class="aq-nota-motivo"></div>
-      <div class="aq-contexto" id="ag-contexto"></div>
-      <div id="ag-alertas"></div>
-
-      <div class="grid-2">
-        <div class="form-group"><label class="form-label">Data da coleta</label>
-          <input class="form-control" id="ag-data" type="date"></div>
-        <div class="form-group"><label class="form-label">Hora</label>
-          <input class="form-control" id="ag-hora" type="time"></div>
-      </div>
-
-      <div class="form-section-label aq-mt8">Laboratório responsável e laudo</div>
-      <div class="grid-2">
-        <div class="form-group"><label class="form-label">Laboratório</label>
-          <select class="form-control" id="ag-laboratorio"><option value="">Selecione...</option></select></div>
-        <div class="form-group"><label class="form-label">&nbsp;</label>
-          <a id="ag-arquivo-atual" class="btn btn-sm btn-secondary" style="display:none" target="_blank" rel="noopener">Ver laudo anexado</a>
-          <span id="ag-sem-laudo" class="aq-sem-dado">Nenhum laudo anexado nesta coleta.</span></div>
-      </div>
-      <div id="ag-arquivos"></div>
-
-      <div class="form-section-label aq-mt8">Campo</div>
-      <div class="grid-3" id="ag-campo"></div>
-
-      <div class="form-section-label aq-mt16">Laboratório</div>
-      <div class="grid-3" id="ag-lab"></div>
-
-      <div class="form-group aq-mt12"><label class="form-label">Observações desta conferência</label>
-        <textarea class="form-control" id="ag-observacoes" rows="2" placeholder="Ex.: conferido com o laudo físico — valor confere, mantido em quarentena por unidade divergente."></textarea></div>
-    </div>
-    <div class="modal-footer aq-footer-entre">
-      <button class="btn btn-secondary" onclick="salvarAg(false)" id="btn-manter">Salvar e manter em quarentena</button>
-      <button class="btn btn-primary" onclick="salvarAg(true)" id="btn-promover">Corrigido — promover a completo</button>
-    </div>
-  </div>
-</div>
-
 <script>
-// ── Qualidade da Água · tela de conferência de quarentena ──────
-// Fase 1 do plano em docs/qualidade-agua/plano.md, decisão 7 do
-// escopo. Lista as coletas que a migration 253 pôs em quarentena
-// (valor impossível ou sólidos em suspensão com unidade suspeita) e
-// deixa um técnico decidir, com o laudo físico em mãos: corrigir e
-// promover a `completo`, ou manter quarentenada com justificativa.
-// Sem tela, quarentena vira gaveta sem fundo.
-//
-// Simples de propósito — a mesa completa (cadastro de pontos/labs,
-// lançamento de laudo) é a Fase 2. Acesso via pode_editar('agua'):
-// enquanto o módulo estiver inativo no catálogo (`modulos.agua`),
-// isso só resolve para super_admin (ver cabeçalho da migration 248).
+// ── Qualidade da Água · conferência ───────────────────────────
+// Coletas em quarentena: algum valor é duvidoso e alguém precisa comparar com o laudo. A conferência em si é a ficha
+// (js/agua-ficha.js); aqui ficam a lista e os filtros, que vão no endereço. Lê a TABELA, por isso filtra as excluídas.
 
-let _coletas = [], _labs = []
-let _aberta = null        // a coleta da janela aberta; quem espera resposta guarda a sua e confere no fim
-let _retrato = '', _salvando = false
+let _coletas = [], _visiveis = []
 
 ;(async function () {
   const usuario = await carregarUsuario()
@@ -103,22 +49,11 @@ let _retrato = '', _salvando = false
   document.getElementById('app').innerHTML =
     gerarLayout('Qualidade da Água — Conferência', 'agua-conferencia') +
     `<div class="fade-in adash">
-      <p class="aq-intro">
-        Coletas da série histórica que caíram em quarentena na importação (migration 253) — valor fisicamente
-        impossível ou sólidos em suspensão com unidade sob suspeita. Conferir com o laudo físico da linha indicada
-        e decidir: corrigir e promover, ou manter quarentenada com justificativa.
-      </p>
-      <div id="ag-kpis"></div>
+      <p class="aq-intro">Coletas com algum valor duvidoso. Compare com o laudo, corrija o que estiver errado e marque como completa. Se a dúvida continuar, deixe em conferência.</p>
       <div class="aq-barra">
-        <input class="form-control aq-busca" id="ag-filtro" placeholder="Filtrar por ponto, código ANA, código da amostra ou nº da linha..." aria-label="Filtrar coletas" oninput="renderLista()">
+        <input class="form-control aq-busca" id="ag-filtro" placeholder="Ponto, código ou linha da planilha" aria-label="Filtrar coletas" oninput="renderLista()">
         <span id="ag-contador" class="aq-contador"></span>
       </div>
-      <!-- Filtros por atributo. Todos operam sobre as coletas JÁ
-           carregadas (a quarentena inteira cabe numa consulta só), então
-           trocar filtro não vai ao banco e nunca perde o que a busca de
-           texto já recortou — os dois se combinam. Cada select só lista
-           o que EXISTE na quarentena: opção que não filtraria nada seria
-           promessa falsa. -->
       <div class="aq-barra aq-mb12" id="ag-filtros-attr">
         <select class="form-control" id="ag-f-ano" aria-label="Ano" onchange="renderLista()"></select>
         <select class="form-control" id="ag-f-campanha" aria-label="Campanha" onchange="renderLista()"></select>
@@ -129,31 +64,29 @@ let _retrato = '', _salvando = false
         <select class="form-control" id="ag-f-motivo" aria-label="Tipo de inconsistência" onchange="renderLista()"></select>
         <button class="btn btn-xs btn-ghost" id="ag-limpar" onclick="limparFiltros()" style="display:none">Limpar filtros</button>
       </div>
-      <div class="card"><div class="table-wrap"><div class="table-scroll">
+      <div class="card aq-mb16"><div class="table-wrap"><div class="table-scroll">
         <table>
           <thead><tr><th>Linha</th><th>Código</th><th>Ponto</th><th>Campanha</th><th>Data</th><th>Motivo</th><th class="aq-acao">Ações</th></tr></thead>
           <tbody id="tbody-ag">${skeletonTabelaHTML(7, 6)}</tbody>
         </table>
       </div></div></div>
+      <div id="ag-kpis"></div>
     </div>` +
     '</div></div></div>'
 
   carregarLogosSidebar()
-  await Promise.all([carregarLabs(), carregarLista()])
+  const filtros = aguaLerEndereco()
+  await carregarLista(filtros)
+  if (filtros.coleta) abrirAg(filtros.coleta)
 })()
 
-async function carregarLabs() {
-  const { data } = await db.from('agua_laboratorios').select('id,nome,ativo').order('nome')
-  _labs = data || []
-}
-
-async function carregarLista() {
+async function carregarLista(filtros) {
   const [{ data, error }, { data: statusRows }] = await Promise.all([
     db.from('agua_coletas')
       // rio/bacia/municipio entram aqui por causa dos filtros — são do
       // PONTO, não da coleta, e sem eles no select os selects abaixo
       // nasceriam vazios (a coluna existe, o join é que não a trazia).
-      .select('*, agua_pontos_coleta(nome,codigo_ana,rio,bacia,municipio), agua_campanhas(ano,ordem)')
+      .select('*, agua_pontos_coleta(nome,codigo_ana,rio,bacia,municipio), agua_campanhas(ano,ordem,mes,nome,rotulo)')
       .eq('status', 'quarentena')
       // Lê a TABELA, não a view — então o filtro de exclusão lógica
       // (agua_excluir_coleta / migration 355) tem de vir aqui; a view
@@ -169,6 +102,7 @@ async function carregarLista() {
   document.getElementById('ag-kpis').innerHTML = aguaKpisQuarentenaHTML(_coletas, totalColetas,
     c => `linha ${c.linha_origem_planilha ?? '—'} · ${c.agua_pontos_coleta?.nome || ''}`, counts, 'ag-kpis')
   agMontarFiltros()
+  for (const id of AG_FILTROS) if (filtros?.[agChave(id)]) document.getElementById(id).value = filtros[agChave(id)]
   renderLista()
 }
 
@@ -227,7 +161,9 @@ function agMontarFiltros() {
   const unicos = (fn) => [...new Set(_coletas.map(fn).filter(Boolean))]
   agPreencherSelect('ag-f-ano', 'Todos os anos',
     unicos(c => c.agua_campanhas?.ano).sort((a, b) => b - a).map(a => [a, a]))
-  agPreencherSelect('ag-f-campanha', 'Todas as campanhas', [['primeira', '1ª campanha'], ['segunda', '2ª campanha']])
+  agPreencherSelect('ag-f-campanha', 'Todas as campanhas',
+    Object.values(Object.fromEntries(_coletas.map(c => [c.campanha_id, c.agua_campanhas]))).filter(Boolean)
+      .sort((a, b) => b.mes.localeCompare(a.mes)).map(k => [k.mes, `${k.nome} · ${k.rotulo}`]))
   agPreencherSelect('ag-f-bacia', 'Todas as bacias',
     unicos(c => c.agua_pontos_coleta?.bacia).sort().map(b => [b, b]))
   agPreencherSelect('ag-f-rio', 'Todos os rios',
@@ -247,6 +183,8 @@ function agMontarFiltros() {
     Object.keys(contagem).sort((a, b) => contagem[b] - contagem[a]).map(ch => [ch, `${rotulo[ch] || ch} (${contagem[ch]})`]))
 }
 
+// nome do filtro no endereço: 'ag-f-rio' → rio; a busca é q
+const agChave = id => id === 'ag-filtro' ? 'q' : id.replace('ag-f-', '')
 const AG_FILTROS = ['ag-filtro', 'ag-f-ano', 'ag-f-campanha', 'ag-f-bacia', 'ag-f-rio', 'ag-f-municipio', 'ag-f-ponto', 'ag-f-motivo']
 
 function limparFiltros() {
@@ -265,11 +203,13 @@ function renderLista() {
   const btnLimpar = document.getElementById('ag-limpar')
   if (btnLimpar) btnLimpar.style.display = algumFiltro ? '' : 'none'
 
+  aguaGravarEndereco(Object.fromEntries(AG_FILTROS.map(id => [agChave(id), v(id)])))
+
   const tbody = document.getElementById('tbody-ag')
-  const lista = _coletas.filter(c => {
+  const lista = _visiveis = _coletas.filter(c => {
     const p = c.agua_pontos_coleta || {}, ca = c.agua_campanhas || {}
     if (f.ano && String(ca.ano) !== f.ano) return false
-    if (f.campanha && ca.ordem !== f.campanha) return false
+    if (f.campanha && ca.mes !== f.campanha) return false
     if (f.bacia && p.bacia !== f.bacia) return false
     if (f.rio && p.rio !== f.rio) return false
     if (f.municipio && p.municipio !== f.municipio) return false
@@ -282,14 +222,14 @@ function renderLista() {
       || (c.codigo_amostra || '').toLowerCase().includes(termo)
   })
   document.getElementById('ag-contador').textContent =
-    `${lista.length} de ${_coletas.length} em quarentena${algumFiltro ? ' (filtrado)' : ''}`
+    `${lista.length} de ${_coletas.length} em conferência${algumFiltro ? ' (filtrado)' : ''}`
   if (!lista.length) {
     // Distingue "acabou a quarentena" (boa notícia) de "seus filtros não
     // acharam nada" (é só afrouxar) — a mesma frase para os dois casos
     // faria o conferente achar que a fila zerou.
     tbody.innerHTML = `<tr><td colspan="7" class="aq-vazio">${algumFiltro
-      ? 'Nenhuma coleta em quarentena com esses filtros — <a href="#" onclick="limparFiltros();return false">limpar filtros</a>'
-      : 'Nenhuma coleta em quarentena'}</td></tr>`
+      ? 'Nenhuma coleta com esses filtros — <a href="#" onclick="limparFiltros();return false">limpar filtros</a>'
+      : 'Nenhuma coleta esperando conferência'}</td></tr>`
     return
   }
   tbody.innerHTML = lista.map(c => {
@@ -299,8 +239,8 @@ function renderLista() {
       <td class="mono">${esc(c.linha_origem_planilha ?? '—')}</td>
       <td class="mono aq-mono-p">${esc(c.codigo_amostra || '—')}</td>
       <td>${esc(c.agua_pontos_coleta?.nome || '—')} <span class="aq-sub">(${esc(c.agua_pontos_coleta?.codigo_ana || '')})</span></td>
-      <td class="aq-pequeno">${esc(c.agua_campanhas?.ano ?? '')}/${c.agua_campanhas?.ordem === 'segunda' ? '2ª' : '1ª'}</td>
-      <td class="aq-pequeno">${formatData(c.data_coleta)}</td>
+      <td class="aq-pequeno" title="${esc(c.agua_campanhas?.rotulo || '')}">${esc(c.agua_campanhas?.nome || '—')}</td>
+      <td class="aq-pequeno">${aguaCampoTexto('data_coleta', c.data_coleta)}</td>
       <td class="aq-motivo-cel">
         <span class="badge ${nInc > 1 ? 'badge-erro' : 'badge-cinza'}" title="${nInc} inconsistência${nInc === 1 ? '' : 's'} apontada${nInc === 1 ? '' : 's'} nesta linha">${nInc}</span>
         ${esc((c.quarentena_motivo || '').slice(0, 140))}${(c.quarentena_motivo || '').length > 140 ? '…' : ''}
@@ -310,131 +250,7 @@ function renderLista() {
   }).join('')
 }
 
-function formatData(str) {
-  if (!str) return '—'
-  return new Date(str + 'T00:00:00').toLocaleDateString('pt-BR')
-}
-
-function abrirAg(id) {
-  const c = _coletas.find(x => x.id === id)
-  if (!c || _salvando) return
-  _aberta = c
-  document.getElementById('ag-linha').textContent = c.linha_origem_planilha ?? '—'
-  document.getElementById('ag-motivo').textContent = c.quarentena_motivo || '—'
-  document.getElementById('ag-contexto').textContent =
-    `${c.codigo_amostra ? c.codigo_amostra + ' · ' : ''}${c.agua_pontos_coleta?.nome || ''} (${c.agua_pontos_coleta?.codigo_ana || ''}) · campanha ${c.agua_campanhas?.ano ?? ''}/${c.agua_campanhas?.ordem === 'segunda' ? '2ª' : '1ª'}`
-  document.getElementById('ag-data').value = c.data_coleta || ''
-  document.getElementById('ag-hora').value = c.hora_coleta ? c.hora_coleta.slice(0, 5) : ''
-  document.getElementById('ag-observacoes').value = c.observacoes || ''
-  document.getElementById('ag-laboratorio').innerHTML = aguaLabsHTML(_labs, c.laboratorio_id)
-
-  const linkLaudo = document.getElementById('ag-arquivo-atual')
-  const semLaudo = document.getElementById('ag-sem-laudo')
-  const temLaudo = aguaLigarLaudo(linkLaudo, c.laudo_url)
-  linkLaudo.style.display = temLaudo ? 'inline-flex' : 'none'
-  semLaudo.style.display = temLaudo ? 'none' : 'inline'
-  if (temLaudo) assinarFotos(document.getElementById('modal-ag'))
-  aguaMostrarArquivos(document.getElementById('ag-arquivos'), c, () => _aberta === c)
-
-  document.getElementById('ag-campo').innerHTML = aguaCamposHTML('ag', AGUA_CAMPOS_CAMPO, c, 'agAgendarAvaliacao')
-  document.getElementById('ag-lab').innerHTML   = aguaCamposHTML('ag', AGUA_CAMPOS_LAB, c, 'agAgendarAvaliacao')
-
-  const janela = document.getElementById('modal-ag')
-  janela.classList.add('aberto')
-  _retrato = aguaRetrato(janela)
-  aguaPintarAlertas('ag', [])
-  agAvaliar()   // a linha já está preenchida: avalia de saída, que é o
-                // ponto desta tela — mostrar POR QUE o valor é suspeito
-}
-
-async function fecharModalAg(salvo) {
-  const janela = document.getElementById('modal-ag')
-  if (_salvando) { toast('Salvando a conferência, aguarde.', 'info'); return }
-  if (salvo !== true && !await aguaPodeFechar(janela, _retrato)) return
-  janela.classList.remove('aberto')
-  _aberta = null
-}
-
-// Mesma malha do lançamento de laudo (js/agua-alertas.js, migrations
-// 254 e 302/302b). Aqui ela serve para o outro lado do problema:
-// a linha JÁ está em quarentena, e o que o conferente precisa ver é
-// qual valor é suspeito e contra que referência — não repetir o
-// motivo genérico gravado na importação.
-let _timerAval = null, _avaliacao = 0
-
-function agAgendarAvaliacao() {
-  clearTimeout(_timerAval)
-  _timerAval = setTimeout(() => { agAvaliar() }, 500)
-}
-
-// [] = nada a conferir; null = a conferência não respondeu.
-async function agAvaliar() {
-  const c = _aberta, vez = ++_avaliacao
-  if (!c) return []
-  const r = await aComPrazo(aguaAlertasAvaliar(db, {
-    pontoId: c.ponto_id, ordem: c.agua_campanhas?.ordem, valores: aguaLerFormulario('ag').valores,
-    campanhaId: c.campanha_id, coletaId: c.id,
-  }), 15000)
-  if (_aberta === c && vez === _avaliacao) aguaPintarAlertas('ag', r, { titulo: 'O que ainda está inconsistente nesta linha' })
-  return r
-}
-
-async function salvarAg(promover) {
-  const c = _aberta   // presa à coleta desde o primeiro clique
-  if (!c || _salvando) return
-  const dataColeta = document.getElementById('ag-data').value
-  if (!dataColeta) { toast('Informe a data da coleta', 'error'); return }
-  const lido = aguaLerFormulario('ag')
-  if (aguaAcusarInvalido('ag', lido)) return
-  const payload = {
-    observacoes: document.getElementById('ag-observacoes').value.trim() || null,
-    data_coleta: dataColeta,
-    hora_coleta: document.getElementById('ag-hora').value || null,
-    laboratorio_id: document.getElementById('ag-laboratorio').value || null,
-    ...lido.valores,
-    censurados: lido.censurados,
-  }
-
-  _salvando = true
-  let soltar = () => {}
-  try {
-    soltar = aguaTravarEnquantoSalva(document.getElementById(promover ? 'btn-promover' : 'btn-manter'))
-    if (promover) {
-      // Promover a `completo` é o ato que tira a linha da quarentena — com valor fisicamente
-      // impossível ainda no formulário, desfaria o que a importação protegeu. Manter em
-      // quarentena é sempre permitido: é o registro de "conferi e o laudo diz isso mesmo".
-      clearTimeout(_timerAval)
-      const alertas = await agAvaliar()
-      const bloqueios = aguaAlertasBloqueios(alertas)
-      if (bloqueios.length) {
-        toast(`Não dá para promover com valor impossível: ${bloqueios.map(a => AGUA_ALERTA_PARAM_ROTULO[a.parametro] || a.parametro).join(', ')}`, 'error')
-        return
-      }
-      // Mesma regra de pages/agua-laudos.html (migration 310), adiantada para não descobrir só no erro do servidor.
-      if (!AGUA_CAMPOS_LAB.some(([campo]) => lido.valores[campo] != null)) {
-        toast('Preencha ao menos um resultado de laboratório antes de promover a completo.', 'error')
-        return
-      }
-      if (!await aguaConfirmarAlertas(alertas, 'Promover mesmo assim')) return
-      payload.status = 'completo'
-      payload.quarentena_motivo = null
-    }
-
-    // Janela de 5 min: a conferência edita 339 coletas em quarentena, uma
-    // por vez — pedir senha a cada gravação inviabilizaria o trabalho.
-    // docs/qualidade-agua/plano-seguranca-dados.md, decisão 1.
-    const r = await reautenticar({ janelaMin: 5, motivo: 'salvar esta conferência' })
-    if (!r) return
-    await aguaGravarColeta(c.id, payload, r.justificativa)
-    _salvando = false
-    toast(promover ? 'Coleta promovida a completo!' : 'Conferência salva — mantida em quarentena.', 'success')
-    fecharModalAg(true)
-    await carregarLista()
-  } catch (e) {
-    console.error('[conferencia]', e)
-    toast(aguaErroAoSalvar(e), 'error')
-  } finally { _salvando = false; soltar() }
-}
+function abrirAg(id) { return aguaFichaAbrir(id, { lista: _visiveis.map(c => c.id), aoSalvar: () => carregarLista() }) }
 </script>
 </body>
 </html>

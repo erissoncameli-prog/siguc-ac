@@ -5,10 +5,66 @@
 
 ## Estado atual — 26/12/2026
 
-- **App Água no Capacitor 8.7.2 (26/12, no ramo `claude/eloquent-mayer-qcikuk`, falta o "sim" do dono para a `main`)**: `android`,
-  `core` e `cli`; o `cap sync` não mudou nada em `app-agua/android` e o APK compila no ramo (`agua-apk-conferir.yml`).
-  `pwa/sw.js` agua 54 → 55 (APK novo ao chegar na `main`). O ramo da Frota (`claude/lucid-ptolemy-twwk5o`) mexe na mesma linha dos contadores: ao juntar,
-  ficam frota 135 e agua 55. Falta: num aparelho real, conferir barra do relógio, barra de baixo e teclado (o cálculo das margens mudou), câmera e GPS.
+- **App Água no Capacitor 8.7.2 (26/12, na `main`)**: `android`, `core` e `cli`; o `cap sync` não mudou nada em `app-agua/android` e o APK
+  compila (`agua-apk-conferir.yml`). `pwa/sw.js` agua 58 → 59 (APK novo). Falta: num aparelho real, conferir barra do relógio, barra de baixo e
+  teclado (o cálculo das margens mudou), câmera e GPS.
+- **Água, entrega 5 da revisão "mesa nova" (26/12, no ar)**: tela Campanha rio por rio, ficha única da coleta com o laudo em
+  papel ao lado, laudos em lote, senha uma vez por sessão, histórico e aviso quando duas pessoas mexem na mesma coleta. Migration 426 JÁ aplicada em produção
+  (a tela antiga segue funcionando com ela). Sem mudança em `pwa/sw.js` (tela de mesa). Era a última entrega da revisão. **Falta**: cadastrar as datas de campo e
+  os pontos previstos da campanha atual em Campanha › Datas e pontos (sem elas nada aparece como atrasado) e testar com um laudo novo de verdade.
+- **Pesquisas publicadas, capas e carga dos PDFs (26/12, na `main`)**: capa de cada estudo, filtros
+  com e sem PDF e motivo "Ainda não tem autorização". Migration 420 JÁ aplicada em produção. **133 PDFs do Drive já guardados no SIGUC**: 37 com motivo para
+  publicar (36 licença aberta, 1 da SEMA) e 96 sem autorização. Nenhum confirmado, nada no público.
+  Faltam 5 PDFs que não deu para baixar (enviar pela tela): Políticas Públicas e Ambientalismo; dissertação sobre análise de sedimentos; bambu nativo;
+  livro Lidar 2014; monitoramento da expansão urbana. Conferir o estudo "SIG como ferramenta de mapeamento…": o arquivo trata de Botucatu/SP.
+  A função temporária `carga-acervo-temporaria` do Supabase está desativada: pode ser apagada no painel. **Próximo passo**: DEBIO confirmar os 37,
+  Jurídico validar a regra, decidir a etapa 3.
+- **Site atualizado em 26/12, 20:00 UTC**: a Vercel voltou a aceitar publicações e tudo o que estava preso entrou (ASL, app da Água 58, mesa nova da Água,
+  privacidade do pesquisador, Água pública no celular). Prévias de `claude/*` seguem desligadas. Regra em `CLAUDE.md`, "só a `main` publica na Vercel".
+- **Água, entrega 4 da revisão "app novo" (26/12, na `main`)**: tela Campanha com quantos pontos faltam e o mais perto, coleta em quatro etapas, aba
+  Envio com o motivo e o botão que resolve, e o motivo quando falta GPS, foto ou medição (a mesa vê). Migration 425 JÁ aplicada em produção. O aviso de
+  privacidade do app passou à versão 1.1 e pede ciência de novo. Junto foi o conserto do APK: desde a entrega 1 a sessão não ficava guardada no aparelho
+  e era preciso entrar de novo para enviar. `pwa/sw.js` agua 56 → 58 (APK novo). Falta: testar em Android e iPhone reais. Nenhuma sonda está cadastrada
+  em produção, então a escolha da sonda fica escondida no app. A entrega 5 está acima.
+- **Política de Privacidade do pesquisador (26/12, no ar)**: página própria, sem login, ligada ao rodapé, ao
+  cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421 a 424 JÁ aplicadas em produção.
+  A 424 (26/12) trocou o aviso do portal pela versão 2.0, que diz o que é lido no aplicativo de campo; a ciência é pedida uma vez na próxima entrada.
+  A 423 consertou a política geral, que não abria para quem não tem conta desde 12/08. Pendente do dono: Jurídico revisar o texto e designar o Encarregado
+  (lista em `docs/pesquisa/privacidade.md`).
+- **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
+  `pages/asl.html`. Migration 418 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. Sem mudança
+  em `pwa/sw.js` (tela de mesa). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".
+- **Acesso às pesquisas publicadas, etapa 2 (26/12, na `main`)**: ler e baixar o PDF no próprio site.
+  Migration 417 JÁ aplicada em produção. **Publicação DESLIGADA**: um administrador liga em Pesquisas › Estudos publicados, com o parecer do Jurídico.
+  Enquanto isso a equipe envia (até 50 MB cada) e o DEBIO confere. Os PDFs do Drive já estão guardados
+  (item acima). Próxima: etapa 3, pedido de autorização aos autores.
+- **Água, entrega 3 da revisão "campanha certa e números honestos" (26/12, na `main`; migrations 415 e 416 em
+  produção)**: quatro campanhas por ano com nome de período ("20º período, 2ª campanha"); as 450 coletas da planilha ligadas à campanha
+  verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
+  no Excel e na página pública. 209 coletas religadas, IQA de todas igual ao de antes.
+  `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: conferir no laudo cinco coletas com a data provavelmente errada na
+  planilha. A entrega 4 está acima.
+- **Acesso às pesquisas publicadas, etapa 1 (26/12, na `main`)**: consulta pública com referência,
+  "Ler na fonte", "Copiar citação", endereço por estudo e filtro "Só com texto completo". 195 estudos (4 repetidos fora, 1 incluído): 117 com
+  texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414 JÁ aplicadas em produção (compatíveis com a tela antiga). **Endereços achados por mim e conferidos pelo
+  título, vários só pela busca: o DEBIO confirma em Pesquisas › Estudos publicados.** Pendente do dono: e-mail do setor para os pedidos (botão "E-mail dos
+  pedidos") e o Jurídico validar a regra. Teses do INPA (repositório respondendo "não encontrado" em 26/12): três ficaram sem endereço. Conferência mensal dos endereços:
+  workflow `links-acervo.yml`, só relata. 
+- **Páginas do pesquisador, visual novo (26/12, na `main`, publicado)**: solução B aprovada pelo dono. Mesmo topo em todas, portal que abre no que falta
+  fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera de 90 s. Sem migração e sem mexer
+  em `pwa/sw.js`. Conferido no site, sem login: as nove páginas abrem sem erro.
+  **Próximo passo**: entrar com conta de pesquisador no site e fazer um pedido de teste até o fim (as páginas de dentro só foram testadas com dados de
+  exemplo). `tests/pesquisa-flow.test.js` não roda nas sessões na nuvem: a rede bloqueia `cdn.jsdelivr.net`.
+  O ramo `claude/relaxed-goldberg-bkn9xa`, de outra sessão, não é mais necessário: o conserto do portal já está na `main`.
+- **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
+  pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,
+  solução B aprovada pelo dono** (portal abre no que falta fazer, pedido com rascunho, sem abas de gráfico e mapa, sem conta de somar), no ramo
+  `claude/kind-heisenberg-v8baw9`.
+- **Páginas que paravam com /api/env demorado (26/12, na `main`)**: perfil,
+  nova senha e login do pesquisador usavam `db` antes de ele existir (página vazia, formulário de nova senha que nunca abria). Link vencido
+  nunca abre o formulário. Tela de entrada (`index.html`), decisão do dono: sessão aberta na aba vai direto ao sistema, só com o cadastro lido
+  e a conta ativa; depois da inatividade sempre pede a senha. Teste: `tests/env-atrasado.test.js` (17, com o portal). Sem migration e sem mudança em
+  `pwa/sw.js`. O portal foi consertado na entrega abaixo.
 - **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
   laudo e foto não se trocam nem se apagam, com impressão digital e versões na Conferência; PIN com espera depois de quatro erros; sair da
@@ -20,6 +76,20 @@
   Falta: testar em Android e iPhone reais em modo avião. Decisões do dono (26/12): **quatro campanhas por ano**; CONAMA com parâmetro
   faltando sai como "3 de 6 avaliados", fora do percentual; **senha uma vez por sessão**, justificativa só ao mudar valor já gravado; coleta sem
   GPS, foto ou medição nunca trava, o app pergunta o motivo. Próximas: entrega 2 (banco), depois 3 (campanhas e números), 4 (app), 5 (mesa). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
+- **Cada motorista vê os veículos e só os próprios registros (26/12, na `main`)**: migration 423 JÁ aplicada em produção, no lugar da 418 (que abria o módulo
+  inteiro; 418 e 419 seguem no histórico, e a trava da 419 continua: do próprio cadastro, só a foto). Em 1.988 combinações de pessoa e módulo, só mudaram
+  os 2 motoristas que viam tudo. Sem mudança em tela nem em `pwa/sw.js`. Regra em `CLAUDE.md`, "Acesso por organograma".
+- **App Frota, entrega 4 "menos digitação" (26/12, na `main`)**: QR do cupom
+  identifica a nota e acusa repetido (app e mesa), foto do painel sugere o hodômetro (abastecer, saída e chegada), postos usados há pouco. Migration 416 JÁ
+  aplicada em produção (só acrescenta; o app antigo segue igual). `pwa/sw.js` frota 135 → 136; publicada como 0.0.43 e conferida (pacote
+  assinado com a chave do APK 0.0.42, leitor liberado no site, QA verde). Falta: medir em cupons e
+  painéis de verdade. Regra em `CLAUDE.md`, "App Frota: menos digitação".
+- **App Frota, entrega 3 sem o Firebase (26/12, na `main`)**: o app se atualiza sem baixar APK; erros do aplicativo em Saúde do Sistema; um
+  aviso por viagem, atualizado a cada andamento; quem pede viagem dividida em vários veículos passa a ser avisado da aprovação. Migrations
+  411 e 412 JÁ aplicadas em produção. `pwa/sw.js` frota 134 → 135 (APK novo). **Este APK precisa ser instalado à mão uma última vez em cada
+  celular**; daí em diante o app se atualiza sozinho. Conferido num Android de verdade na nuvem, quatro vezes. Falta: ver a primeira atualização
+  sozinha num celular real; conta do Firebase (o dono vai criar) para aviso com o app fechado.
+  Regra em `CLAUDE.md`, "App Frota: atualização sem APK, erros e avisos".
 - **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409 (o 408 é de outra sessão, Água) e chamada
   com conferência. Saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo
   de teste; ficaram 5 veículos com medidor em zero (o app aceita a próxima leitura como a primeira), 4 motoristas e o contrato com saldo cheio.

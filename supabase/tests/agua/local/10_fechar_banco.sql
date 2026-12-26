@@ -85,9 +85,9 @@ SELECT t('campanha não muda por fora', t_cli('UPDATE agua_campanhas SET ano = 1
 SELECT t(tab || ' não muda nem se apaga por fora', t_cli('UPDATE ' || tab || ' SET atualizado_em = now()') LIKE 'permission denied%' AND t_cli('DELETE FROM ' || tab) LIKE 'permission denied%')
   FROM unnest(ARRAY['agua_pontos_coleta','agua_laboratorios','agua_equipamentos','agua_laudo_templates']) tab;
 SELECT t('cadastro novo continua', t_cli('INSERT INTO agua_pontos_coleta (nome) VALUES (''Ponto C'')') = 'ok:1' AND t_cli('INSERT INTO agua_equipamentos (nome) VALUES (''Sonda 2'')') = 'ok:1');
-SELECT t('prazo só o super_admin muda', t_cli('UPDATE agua_prazos_analise SET prazo_horas = 1') = 'ok:0' AND t_cli('UPDATE agua_limites_conama SET valor = 1') = 'ok:0');
+SELECT t('prazo só o super_admin muda', t_cli('UPDATE agua_prazos_analise SET prazo_horas = 1') = 'ok:0' AND t_cli('UPDATE agua_limites_conama SET valor = 1 WHERE parametro = ''dbo''') = 'ok:0');
 SELECT t_sou(6);
-SELECT t('super_admin muda e fica na trilha', t_cli('UPDATE agua_prazos_analise SET prazo_horas = 24') = 'ok:1' AND t_cli('UPDATE agua_limites_conama SET valor = 6') = 'ok:1'
+SELECT t('super_admin muda e fica na trilha', t_cli('UPDATE agua_prazos_analise SET prazo_horas = 24') = 'ok:1' AND t_cli('UPDATE agua_limites_conama SET valor = 6 WHERE parametro = ''dbo''') = 'ok:1'
   AND t_n('trilha_auditoria WHERE tabela IN (''agua_prazos_analise'', ''agua_equipamentos'') OR registro_id = ''classe_2|dbo''') = 3);
 SELECT t('anon não lê tabela nenhuma da Água', NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants WHERE grantee = 'anon' AND table_name LIKE '%agua\_%'));
 SELECT t('funções internas fechadas', NOT EXISTS (SELECT 1 FROM pg_proc p, unnest(ARRAY['anon','authenticated']) r WHERE p.proname IN ('_agua_laudo_registrar','agua_coletas_escrita_direta','agua_campanhas_escrita_direta') AND has_function_privilege(r, p.oid, 'EXECUTE'))

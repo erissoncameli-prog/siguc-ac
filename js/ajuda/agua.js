@@ -7,9 +7,43 @@
   const N_PT = { abrir: '[onclick="abrirPonto(null)"]', janela: '#p-codigo', fechar: '#modal-ponto .modal-close' }
   const N_ES = { abrir: '[onclick="abrirEstacao()"]', janela: '#f-codigo', fechar: '#rhe-modal .modal-close' }
   const N_IM = { abrir: '[onclick="abrirImportacao()"]', janela: '#f-imp-estacao', fechar: '#rhe-modal .modal-close' }
+  const N_CP = { abrir: '#cp-editar', janela: '#cp-inicio', fechar: '#modal-camp .modal-close' }
+  const N_LT = { abrir: '#lz-btn-lote', janela: '#lt-lab', fechar: '#lote .modal-close' }
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
   SigucAjuda.registrar({ telas: {
+    'agua-campanha': {
+      titulo: 'Campanha', escopo: 'agua-mesa',
+      resumo: 'A campanha inteira numa tela, rio por rio: o que já foi coletado, o que está no laboratório e o que falta.',
+      partes: [
+        { titulo: 'Escolher a campanha', alvo: '#cp-campanha', texto: 'A tela abre na campanha de hoje. São quatro por ano: março, junho, setembro e dezembro.' },
+        { titulo: 'Quantos em cada situação', alvo: '#cp-contagem', texto: 'Clique em **no laboratório** ou **em conferência** para ir direto à lista daquela campanha.' },
+        { titulo: 'Os rios', alvo: '#cp-rios', texto: 'Cada bolinha é um ponto, da cabeceira para a foz. Vazia: falta coletar. Meia: esperando laudo. Com visto: completa. **Contorno vermelho**: atrasado.' },
+        { titulo: 'A mesma época em outros anos', alvo: '#cp-epoca', texto: 'Compara dezembro com dezembro, março com março. O rio na cheia não se compara com o rio na seca.' },
+      ],
+      palavras: ['campanha', 'iqa', 'conama', 'quarentena'],
+      guias: [
+        { slug: 'campanha-acompanhar', titulo: 'Ver o que falta na campanha', icone: 'eye', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Comece pelos números', alvo: '#cp-contagem', texto: 'Dizem quantos pontos estão em cada situação.' },
+          { titulo: 'Procure o vermelho', alvo: '#cp-rios', texto: 'Ponto atrasado é o que passou da data final sem coleta, ou o laudo que não chegou em 30 dias.' },
+          { titulo: 'Abra a coleta', alvo: '#cp-rios', texto: 'Clique num ponto já coletado. A ficha mostra os valores, o laudo e o histórico.' },
+        ] },
+        { slug: 'campanha-datas', titulo: 'Definir as datas e os pontos', icone: 'clock', versao: 1, modulo: 'agua', nivel: 'editar', requer: '#cp-editar', passos: [
+          { titulo: 'Abra', alvo: '#cp-editar', acao: 'clique', texto: 'Escolha antes a campanha certa.', faca: 'clique em **Datas e pontos**.' },
+          { titulo: 'Quando começa', alvo: '#cp-inicio', dentro: N_CP, texto: 'O primeiro dia de campo. Só entram datas que são desta campanha.' },
+          { titulo: 'Quando termina', alvo: '#cp-fim', dentro: N_CP, texto: 'Depois deste dia, o ponto sem coleta aparece como atrasado.' },
+          { titulo: 'Quais pontos', alvo: '#cp-pontos', dentro: N_CP, texto: 'Desmarque o ponto que não será visitado. Ele deixa de contar como falta.' },
+          { titulo: 'Agora é com você', alvo: '#cp-salvar', dentro: N_CP, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        ] },
+        { slug: 'coleta-corrigir', titulo: 'Corrigir uma coleta completa', icone: 'edit', versao: 1, modulo: 'agua', nivel: 'editar', soMostrar: true, passos: [
+          { titulo: 'Abra a coleta', alvo: '#cp-rios', texto: 'Clique no ponto. Para uma campanha antiga, escolha-a no alto.' },
+          { titulo: 'Clique em Corrigir', texto: 'O botão fica embaixo, na ficha. Mude só o que está errado.' },
+          { titulo: 'Diga por quê', texto: 'Ao mudar um valor que já estava gravado, o SIGUC pede o motivo. Ele fica no histórico, com o seu nome.' },
+          { titulo: 'Na dúvida, devolva', texto: '**Devolver à conferência** tira a coleta de completa até alguém conferir com o laudo.' },
+        ] },
+      ],
+    },
+
     'agua-mapa': {
       titulo: 'Mapa da Água', escopo: 'agua-mesa',
       resumo: 'A qualidade da água em cada ponto de coleta, campanha por campanha.',
@@ -61,20 +95,27 @@
       titulo: 'Lançar Laudos', escopo: 'agua-mesa',
       resumo: 'Passe para o SIGUC os resultados que o laboratório enviou. É daqui que sai o IQA.',
       partes: [
-        { titulo: 'Fila', alvo: '#tbody-fila', texto: 'Coletas que já vieram do campo e esperam o laudo.' },
+        { titulo: 'Fila', alvo: '#tbody-fila', texto: 'Coletas que já vieram do campo e esperam o laudo, da mais antiga para a mais nova.' },
+        { titulo: 'Enviar laudos', alvo: '#lz-btn-lote', texto: 'Para o PDF do laboratório com vários laudos: entra de uma vez e o SIGUC diz de que coleta é cada página.' },
         { titulo: 'Por que está sem IQA?', texto: 'O IQA só é calculado depois que o laudo é lançado. Antes disso, é normal a coleta aparecer sem ele.' },
         { titulo: 'Avisos', texto: 'O SIGUC compara cada valor com o histórico do ponto. Valor impossível não deixa salvar. Valor estranho pede confirmação.' },
+        { titulo: 'Senha e motivo', texto: 'A senha é pedida uma vez por sessão. O motivo, só quando você muda um valor que já estava gravado.' },
       ],
       palavras: ['iqa', 'preservacao', 'gabarito', 'quarentena', 'campanha'],
       guias: [
-        { slug: 'lancar-laudo', titulo: 'Lançar um laudo', icone: 'clipboard', versao: 2, modulo: 'agua', nivel: 'editar', passos: [
+        { slug: 'laudos-lote', titulo: 'Lançar vários laudos de uma vez', icone: 'upload', versao: 1, modulo: 'agua', nivel: 'editar', requer: '#lz-btn-lote', passos: [
+          { titulo: 'Abra', alvo: '#lz-btn-lote', acao: 'clique', texto: 'Tenha em mãos o PDF que o laboratório mandou.', faca: 'clique em **Enviar laudos**.' },
+          { titulo: 'Laboratório', alvo: '#lt-lab', dentro: N_LT, texto: 'O SIGUC precisa saber de qual é, porque cada um tem o seu modelo de laudo.' },
+          { titulo: 'Escolha o PDF', alvo: '#lt-arquivos', dentro: N_LT, texto: 'A leitura leva alguns segundos por página. O SIGUC mostra a data e o lugar que estão no papel e sugere a coleta.' },
+          { titulo: 'Confira a lista', alvo: '#lt-lista', dentro: N_LT, texto: 'Se alguma página estiver com a coleta errada, troque. Página sem coleta não é lançada.' },
+          { titulo: 'Agora é com você', alvo: '#lt-comecar', dentro: N_LT, texto: 'Os laudos abrem um depois do outro. **Deixar para depois** pula sem gravar nada.', nota: NAO_SALVA },
+        ] },
+        { slug: 'lancar-laudo', titulo: 'Lançar um laudo', icone: 'clipboard', versao: 3, modulo: 'agua', nivel: 'editar', passos: [
           { titulo: 'Ache a coleta', alvo: '#tbody-fila', acao: 'clique', clicavel: '#tbody-fila .btn-primary', texto: 'Filtre pelo nome do ponto ou use **Escanear QR** na etiqueta do frasco.', faca: 'clique em **Lançar laudo** na linha da coleta.' },
-          { titulo: 'Escolha o laboratório', alvo: '#lz-laboratorio', texto: 'O que assinou o laudo.' },
-          { titulo: 'Anexe o PDF', alvo: '#lz-arquivo', texto: 'O arquivo fica guardado junto com a coleta e não pode ser trocado nem apagado. Se for preciso corrigir, o outro laudo entra como nova versão.' },
-          { titulo: 'Deixe o SIGUC ler', alvo: '#lz-parser-area', texto: '**Ler laudo automaticamente** propõe os valores e mostra o pedaço do papel ao lado. Compare um por um: a leitura pode errar.', nota: 'Se a data ou o ponto do laudo não baterem com a coleta, nada é preenchido.' },
-          { titulo: 'Confira os números', alvo: '#lz-lab', texto: 'Dá para digitar ou corrigir qualquer valor, com vírgula. Se o laudo traz **<1**, digite assim mesmo: o SIGUC guarda que ficou abaixo do limite.' },
-          { titulo: 'Data de recebimento', alvo: '#lz-recebimento', texto: 'O dia em que a amostra chegou ao laboratório. Se demorou demais, aparece um aviso, mas dá para salvar.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-laudo', texto: 'Leia os avisos e clique em **Salvar laudo**.', nota: NAO_SALVA },
+          { titulo: 'Escolha o laudo', alvo: '#fi-papel', texto: 'PDF ou foto. O papel fica de um lado e os valores do outro.' },
+          { titulo: 'O laudo é desta coleta?', alvo: '#fi-identidade', texto: 'O SIGUC compara a data e o lugar do papel com a coleta. Se não baterem, nada é preenchido.' },
+          { titulo: 'Confira cada valor', alvo: '#fi-form', texto: 'Debaixo de cada campo aparece o pedaço do papel. Bateu: aperte **Enter**. Não bateu: corrija. O leitor erra sem avisar, por isso é um por um.', nota: 'Se o laudo traz **<1**, digite assim mesmo.' },
+          { titulo: 'Agora é com você', alvo: '#fi-salvar', texto: 'Leia os avisos e clique em **Salvar laudo**.', nota: NAO_SALVA },
         ] },
         { slug: 'caminho-do-dado', titulo: 'O caminho de uma coleta', icone: 'list', versao: 2, soMostrar: true, passos: [
           { titulo: 'Campo', texto: 'O técnico registra a coleta no app e cola a etiqueta no frasco.' },
@@ -88,21 +129,21 @@
 
     'agua-conferencia': {
       titulo: 'Conferência', escopo: 'agua-mesa',
-      resumo: 'Coletas com algum dado duvidoso, esperando alguém conferir com o laudo na mão.',
+      resumo: 'Coletas com algum valor duvidoso, esperando alguém comparar com o laudo.',
       partes: [
         { titulo: 'O que é quarentena', texto: 'Não é lixo nem culpa de ninguém: é um valor que o SIGUC não conseguiu dar como certo. A coleta continua nos relatórios, marcada como preliminar.' },
-        { titulo: 'Filtros', alvo: '#ag-filtros-attr', texto: 'Filtre por ano, bacia, rio, ponto ou tipo de problema. Eles somam com a busca.' },
+        { titulo: 'Filtros', alvo: '#ag-filtros-attr', texto: 'Filtre por ano, bacia, rio, ponto ou tipo de problema. Os filtros ficam no endereço: dá para mandar o link para outra pessoa.' },
         { titulo: 'Lista', alvo: '#tbody-ag', texto: 'Cada linha traz o motivo da dúvida.' },
       ],
       palavras: ['quarentena', 'campanha', 'iqa'],
       guias: [
-        { slug: 'conferir-quarentena', titulo: 'Conferir uma coleta', icone: 'search', versao: 2, modulo: 'agua', nivel: 'editar', passos: [
+        { slug: 'conferir-quarentena', titulo: 'Conferir uma coleta', icone: 'search', versao: 3, modulo: 'agua', nivel: 'editar', passos: [
           { titulo: 'Abra a coleta', alvo: '#tbody-ag', acao: 'clique', clicavel: '#tbody-ag .btn', texto: 'Dica: filtre pelo tipo de problema e resolva os parecidos juntos.', faca: 'clique em **Conferir** numa linha.' },
-          { titulo: 'Leia o motivo', alvo: '#ag-motivo', texto: 'Diz qual valor levantou a dúvida.' },
-          { titulo: 'Compare com o laudo', alvo: '#ag-lab', texto: 'Confira cada número com o papel e corrija o que estiver errado. Se o laudo estiver anexado, há um botão para abrir.' },
-          { titulo: 'Escreva o que achou', alvo: '#ag-observacoes', texto: 'Por exemplo: conferido com o laudo, valor confere.' },
-          { titulo: 'Tem certeza?', alvo: '#btn-promover', texto: '**Promover a completo** diz que o dado foi conferido e vale.' },
-          { titulo: 'Ainda em dúvida?', alvo: '#btn-manter', texto: '**Manter em quarentena** guarda o que você já fez. É melhor do que aprovar no escuro.', nota: NAO_SALVA },
+          { titulo: 'Leia o motivo', alvo: '#fi-dados', texto: 'No alto da ficha está escrito o que levantou a dúvida.' },
+          { titulo: 'Compare com o laudo', alvo: '#fi-form', texto: 'Corrija o que estiver errado. Se o laudo não estiver guardado, escolha o arquivo do lado esquerdo.' },
+          { titulo: 'Escreva o que achou', alvo: '#fi-observacoes', texto: 'Por exemplo: conferido com o laudo, valor confere.' },
+          { titulo: 'Tem certeza?', alvo: '#fi-salvar', texto: '**Conferida: marcar completa** diz que o dado vale.' },
+          { titulo: 'Ainda em dúvida?', alvo: '#fi-manter', texto: '**Salvar, ainda em conferência** guarda o que você já fez. É melhor do que aprovar no escuro.', nota: NAO_SALVA },
         ] },
       ],
     },
@@ -113,6 +154,7 @@
       partes: [
         { titulo: 'Recorte', alvo: '#rl-bacia', texto: 'A tela abre com o Acre todo. Escolha uma bacia aqui ou use **Filtros** para rio, campanha e faixa.' },
         { titulo: 'IQA médio', texto: 'Aparece só como número. A faixa (Boa, Regular…) vale para uma coleta, não para uma média.' },
+        { titulo: 'Avaliação parcial', texto: 'Nada passou do limite, mas faltou medir algum dos seis itens. Fica fora do percentual de conformes.' },
         { titulo: 'Sem limites cadastrados', texto: 'Não quer dizer que está dentro da lei: quer dizer que não há com o que comparar.' },
         { titulo: 'Mapa', alvo: '#rl-mapa', texto: 'Clique num ponto para ver a coleta mais recente e baixar a ficha dela.' },
         { titulo: 'Painel público', texto: 'Há uma versão sem login para o site da SEMA. Ela não mostra quem coletou, fotos nem laudos.' },
@@ -134,7 +176,7 @@
       partes: [
         { titulo: 'De onde vem a divisão', texto: 'Do cadastro de cada ponto de coleta. O SIGUC ainda não tem o contorno oficial das bacias, por isso o mapa mostra pontos.' },
         { titulo: 'Mapa', alvo: '#rhb-mapa', texto: 'Os pontos de coleta. Ao escolher uma bacia, ficam só os dela.' },
-        { titulo: 'Cartões e tabela', alvo: '#rhb-conteudo', texto: 'Um cartão por bacia. **Conforme** é a parte das coletas dentro dos limites do CONAMA.' },
+        { titulo: 'Cartões e tabela', alvo: '#rhb-conteudo', texto: 'Um cartão por bacia. **Conforme** é a parte das coletas com os seis itens medidos e dentro dos limites do CONAMA.' },
       ],
       palavras: ['iqa', 'conama', 'campanha', 'quarentena'],
       guias: [

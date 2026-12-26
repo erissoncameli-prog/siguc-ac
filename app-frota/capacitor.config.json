@@ -12,6 +12,12 @@
     "SystemBars": {
       "insetsHandling": "css",
       "style": "DARK"
+    },
+    "LiveUpdate": {
+      "autoUpdateStrategy": "none",
+      "autoBlockRolledBackBundles": true,
+      "readyTimeout": 30000,
+      "publicKey": "SEM-CHAVE"
     }
   }
 }

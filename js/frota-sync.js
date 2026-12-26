@@ -42,7 +42,7 @@ function _fComLimite(promessa, ms) {
 
 const F_RPC = {
   checkout: 'frota_viagem_saida', checkin: 'frota_viagem_chegada', abrir_direta: 'frota_viagem_avulsa',
-  abastecimento: 'frota_registrar_abastecimento', defeito: 'frota_reportar_defeito',
+  abastecimento: 'frota_abastecimento_com_cupom', defeito: 'frota_reportar_defeito',
 }
 
 let _fSyncRunning = false
@@ -311,6 +311,7 @@ async function fRegistrarAcao(tipo, payload, fotos) {
     acao = await fOfflineEnfileirar(tipo, payload, fotos)
   } catch (e) {
     console.error('[frota] não foi possível guardar no aparelho:', e)
+    aeRegistrar(e, 'frota-sync.js')
     try {
       await fEnviarAcao({ uuid_cliente: payload.p_uuid_cliente, tipo, payload, fotos, criado_em: new Date().toISOString() })
       return { situacao: 'enviado' }

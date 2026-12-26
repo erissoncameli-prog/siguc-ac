@@ -185,6 +185,20 @@
           { titulo: 'Baixe o dossiê', texto: 'Em **Outras ações**, clique em **Dossiê para o SEI**. Vem um arquivo .zip com todos os documentos, os pareceres, a decisão e o índice.' },
           { titulo: 'Anote o número do SEI', texto: 'Depois de criar o processo lá, volte à ficha e informe o número em **Registro no SEI**.' },
         ] },
+        { slug: 'pesquisa-acervo', titulo: 'Conferir os estudos publicados', icone: 'search', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Abra a lista', texto: 'Clique em **Estudos publicados**, no alto da tela. É a mesma lista que o público vê.' },
+          { titulo: 'Confira', texto: 'Clique no endereço do estudo e veja se abre a obra certa. Se algo estiver errado, use **Editar**.' },
+          { titulo: 'Confirme', texto: 'Quem confirma é a equipe do DEBIO, no botão **Confirmar**. Se alguém mudar o estudo depois, ele volta a esperar confirmação.' },
+          { titulo: 'Pedidos do público', texto: 'Em **E-mail dos pedidos**, informe o e-mail do setor. Ele aparece nos estudos sem texto aberto.' },
+        ] },
+        { slug: 'pesquisa-pdf', titulo: 'Pôr o PDF de um estudo no site', icone: 'upload', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Escolha os arquivos', texto: 'Em **Estudos publicados**, clique em **Enviar PDFs**. Pode escolher vários de uma vez.' },
+          { titulo: 'Confira a sugestão', texto: 'O sistema lê o arquivo e sugere o estudo. PDF escaneado não tem texto: escolha você.' },
+          { titulo: 'Diga por que pode publicar', texto: 'Licença aberta, documento da SEMA ou autorização do autor. Estar aberto em outro site não basta. Ainda sem autorização? Escolha **Ainda não tem autorização**: o arquivo fica guardado só para a equipe.' },
+          { titulo: 'A autorização chegou', texto: 'Filtre por **Com PDF, falta autorização**, abra o PDF do estudo e use **Registrar autorização**. O DEBIO confere depois.' },
+          { titulo: 'O DEBIO confere', texto: 'Em **Conferir PDF**, abra o arquivo, marque os três itens e confirme. Só depois disso ele pode ir ao público.' },
+          { titulo: 'Reclamação de autor ou editora', texto: 'Abra o PDF e use **Retirar este PDF**. Ele sai do site na hora.' },
+        ] },
         { slug: 'pesquisa-nova', titulo: 'Cadastrar uma pesquisa', icone: 'plus', versao: 2, requer: '[onclick="abrirModalNova()"]', passos: [
           { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalNova()"]', acao: 'clique', texto: 'Use quando o pedido chegou por fora, em papel ou e-mail.', faca: 'clique em **Nova pesquisa**.' },
           { titulo: 'Título', alvo: '#n-titulo', dentro: PESQ_NOVA, acao: 'escrever', texto: 'Escreva como está no projeto.', faca: 'escreva o título.' },

@@ -275,6 +275,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     'frota-inspecoes':          { svg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', cor: '#34d399', bg: 'rgba(52,211,153,0.22)' },
     'frota-app':                { svg: '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>', cor: '#2dd4bf', bg: 'rgba(45,212,191,0.22)' },
     'agua-app':                 { svg: '<path d="M12 2s7 8.5 7 13a7 7 0 0 1-14 0c0-4.5 7-13 7-13z"/>', cor: '#0284c7', bg: 'rgba(2,132,199,0.22)' },
+    'agua-campanha':            { svg: '<path d="M2 8c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/><path d="M2 16c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/>', cor: '#0284c7', bg: 'rgba(2,132,199,0.22)' },
     'agua-mapa':                { svg: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', cor: '#0ea5e9', bg: 'rgba(14,165,233,0.22)' },
     'agua-pontos':              { svg: '<path d="M12 2s7 8.5 7 13a7 7 0 0 1-14 0c0-4.5 7-13 7-13z"/>', cor: '#38bdf8', bg: 'rgba(56,189,248,0.22)' },
     'agua-laudos':              { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 11s2.5 3 2.5 4.7a2.5 2.5 0 0 1-5 0C9.5 14 12 11 12 11z"/>', cor: '#0ea5e9', bg: 'rgba(14,165,233,0.22)' },
@@ -285,6 +286,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     'rh-boletim':               { svg: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M8 14l2.5 2.5L16 11"/>', cor: '#0e7490', bg: 'rgba(14,116,144,0.22)' },
     'socio-questionarios':      { svg: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/>', cor: '#7c3aed', bg: 'rgba(124,58,237,0.20)' },
     'fundo-amazonia':           { svg: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>', cor: '#4ade80', bg: 'rgba(74,222,128,0.22)' },
+    'asl':                      { svg: '<path d="M3 6h18v12H3z"/><path d="M8 6v12"/><path d="M14 6v12"/>', cor: '#fb923c', bg: 'rgba(251,146,60,0.22)' },
     'ar-qualidade':             { svg: '<path d="M9.6 4.6a2 2 0 1 1 2 3.4H2"/><path d="M12.6 19.4a2 2 0 1 0 2-3.4H2"/><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>', cor: '#0369a1', bg: 'rgba(3,105,161,0.22)' },
   };
 
@@ -331,6 +333,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       id: 'projetos', label: 'Projetos',
       itens: [
         { id: 'fundo-amazonia', href: '../pages/fundo-amazonia.html', label: 'Fundo Amazônia', modulo: 'fundo-amazonia' },
+        { id: 'asl', href: '../pages/asl.html', label: 'ASL Fase 2', modulo: 'asl' },
       ]
     },
     {
@@ -432,6 +435,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
           modulo: 'agua',
           itens: [
             { id: 'agua-app',         href: '../pages/agua-app.html',         label: 'App de Campo', target: '_blank' },
+            { id: 'agua-campanha',    href: '../pages/agua-campanha.html',    label: 'Campanha' },
             { id: 'agua-mapa',        href: '../pages/agua-mapa.html',        label: 'Mapa' },
             { id: 'agua-pontos',      href: '../pages/agua-pontos.html',      label: 'Pontos e Laboratórios' },
             { id: 'agua-laudos',      href: '../pages/agua-laudos.html',      label: 'Lançar Laudos' },

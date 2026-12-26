@@ -18,7 +18,7 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 282, biomonitor: 86, frota: 134, agua: 55, socio: 8, projetos: 3, pesquisa: 2 }
+const VERSOES = { brigadas: 282, biomonitor: 86, frota: 136, agua: 59, socio: 8, projetos: 3, pesquisa: 3 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
@@ -118,6 +118,8 @@ const SHELLS = {
     '/js/foto-otimizar.js',
     '/js/qrcode-generator.js',
     '/js/frota-wise.js',
+    '/js/app-erros.js', '/js/frota-atualiza.js',
+    '/js/leitor-foto.js', '/js/leitor-foto-painel.js', '/js/frota-cupom.js', '/js/vendor/zxing-3.1.9.reader.js', '/js/vendor/ort-1.18.0.wasm-core.min.js',
     '/js/frota-campo.js',
     '/js/frota-offline.js',
     '/js/frota-sync.js',
@@ -160,6 +162,7 @@ const SHELLS = {
     '/js/guia-app.js',
     '/js/agua-guias.js',
     '/js/agua-campo.js',
+    '/js/agua-campanha.js',
     '/js/agua-offline.js',
     '/js/agua-sync.js',
     '/js/etiqueta-termica.js',
@@ -296,6 +299,9 @@ self.addEventListener('activate', ev => {
 self.addEventListener('fetch', ev => {
   const url = new URL(ev.request.url)
 
+  // Leitor de fotos: quem guarda é js/leitor-foto.js; aqui seriam mais 5,5 MB a cada versão.
+  if (url.pathname.startsWith('/js/vendor/leitor/')) return
+
   // Supabase, config de ambiente e chamadas dinâmicas de API (ex.: POST
   // /api/overpass): network-first sem cache. Tiles GET de /api/ seguem no
   // fluxo cache-first abaixo (bom para /api/mapbiomas-tile e /api/meteo).
@@ -360,6 +366,7 @@ self.addEventListener('push', ev => {
       icon: '/pwa/icons/icon-192.png',
       badge: '/pwa/icons/icon-192.png',
       data: { url: data.url ?? '/', notif: data.notif ?? null, meta: data.meta ?? null },
+      ...(data.notif ? { tag: data.notif, renotify: true } : {}), // aviso atualizado troca o anterior na barra do celular
     })
   )
 })

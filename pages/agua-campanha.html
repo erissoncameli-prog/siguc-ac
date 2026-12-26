@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#F3F5F3">
+<title>SIGUC-AC · Qualidade da Água — Campanha</title>
+<link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/agua-mesa.css">
+<link rel="stylesheet" href="../css/agua-campanha.css">
+<script src="../js/tema.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/observability.js"></script>
+<script src="../js/queryLogger.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/layout.js"></script>
+<script src="../js/fotos-privadas.js"></script>
+<script src="../js/reautenticar.js"></script>
+<script src="../js/agua-campo.js"></script>
+<script src="../js/agua-alertas.js"></script>
+<script src="../js/agua-lancamento.js"></script>
+<script src="../js/agua-laudo-ocr.js"></script>
+<script src="../js/agua-iqa-visual.js"></script>
+<script src="../js/agua-ficha.js"></script>
+<script src="../js/agua-painel-campanha.js"></script>
+</head>
+<body class="mesa">
+<div id="app"></div>
+
+<div class="modal-overlay" id="modal-camp">
+  <form class="modal aq-modal-680" onsubmit="cpSalvar(); return false">
+    <div class="modal-header"><div class="modal-title" id="cp-m-titulo"></div>
+      <button type="button" class="modal-close" onclick="cpFechar()" aria-label="Fechar"><span data-icon="x"></span></button></div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label" for="cp-inicio">Campo começa em</label><input class="form-control" type="date" id="cp-inicio"></div>
+        <div class="form-group"><label class="form-label" for="cp-fim">Termina em</label><input class="form-control" type="date" id="cp-fim">
+          <div class="form-hint">Depois deste dia, o ponto sem coleta aparece como atrasado.</div></div>
+      </div>
+      <div class="form-section-label">Pontos previstos</div>
+      <div class="cpn-pontos" id="cp-pontos"></div>
+      <div class="form-group aq-mt12"><label class="form-label" for="cp-obs">Observações</label><textarea class="form-control" id="cp-obs" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="cpFechar()">Cancelar</button><button type="submit" class="btn btn-primary" id="cp-salvar">Salvar</button></div>
+  </form>
+</div>
+
+<script>
+// ── Qualidade da Água · Campanha ──────────────────────────────
+// A campanha inteira numa tela: cada ponto no curso do rio, com o que falta fazer. Contas em js/agua-painel-campanha.js;
+// clicar num ponto abre a ficha (js/agua-ficha.js). ?campanha=2026-12-01 escolhe a campanha; ?coleta=<id> abre a ficha.
+
+let _pontos = [], _camps = [], _camp = null, _coletas = [], _podeEditar = false
+const _hoje = aDiaLocal()
+
+;(async function () {
+  const usuario = await carregarUsuario()
+  if (!usuario) { window.location.href = '../index.html'; return }
+  const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'agua' })
+  if (!nivel || nivel === 'sem_acesso') {
+    document.body.innerHTML = '<div class="mesa-sem-acesso">Você não tem acesso ao módulo Qualidade da Água.</div>'
+    return
+  }
+  _podeEditar = nivel === 'editar'
+  document.getElementById('app').innerHTML = gerarLayout('Qualidade da Água — Campanha', 'agua-campanha') + `<div class="fade-in">
+      <div class="cpn-topo">
+        <div><h1 class="cpn-nome" id="cp-nome">Campanha</h1><p class="cpn-sub" id="cp-sub"></p><p class="cpn-sub" id="cp-prazo"></p></div>
+        <div class="cpn-andar">
+          <button class="btn btn-secondary" id="cp-antes" onclick="cpAndar(1)" aria-label="Campanha anterior">${bico('chevron-left')}</button>
+          <select class="form-control" id="cp-campanha" aria-label="Campanha" onchange="cpEscolher(this.value)"></select>
+          <button class="btn btn-secondary" id="cp-depois" onclick="cpAndar(-1)" aria-label="Próxima campanha">${bico('chevron-right')}</button>
+          ${_podeEditar ? '<button class="btn btn-secondary" id="cp-editar" onclick="cpAbrir()">Datas e pontos</button>' : ''}
+        </div>
+      </div>
+      <div class="cpn-faixa"><div class="cpn-contagem" id="cp-contagem"></div>
+        <form class="cpn-busca" onsubmit="cpBuscar(); return false"><input class="form-control" id="cp-codigo" aria-label="Código da coleta" placeholder="Código da coleta"><button class="btn btn-secondary">Abrir</button></form></div>
+      <div class="card aq-mb16"><div class="cpn-rios" id="cp-rios">${skeletonBlocoHTML(10)}</div>
+        <p class="cpn-nota">Em cada rio, os pontos vão da cabeceira para a foz. Clique num ponto para abrir a coleta.</p></div>
+      <div class="card"><div class="card-header"><div><div class="card-title" id="cp-ep-titulo">A mesma época em outros anos</div>
+        <div class="card-subtitle">Comparar a mesma época evita confundir cheia com seca.</div></div></div>
+        <div class="table-wrap"><table class="cpn-tabela" id="cp-epoca"><tbody>${skeletonTabelaHTML(6, 8)}</tbody></table></div></div>
+    </div></div></div></div>`
+  carregarLogosSidebar()
+
+  const url = aguaLerEndereco()
+  const [p, k] = await Promise.all([
+    aComPrazo(db.from('agua_pontos_coleta').select('id,nome,rio,municipio,codigo_ana,ativo'), 20000),
+    aComPrazo(db.from('agua_campanhas').select('*'), 20000),
+  ])
+  if (!p?.data || !k?.data) { document.getElementById('cp-rios').innerHTML = '<p class="aq-vazio">A campanha não carregou. Confira a internet e atualize a página.</p>'; return }
+  _pontos = p.data
+  _camps = acpLista(k.data, _hoje)
+  if (url.coleta) cpFicha(url.coleta)
+  await cpEscolher(_camps.some(c => c.mes === url.campanha) ? url.campanha : acpCampanha(_hoje).mes)
+})()
+
+let _vez = 0
+async function cpEscolher(mes) {
+  const camp = _camp = _camps.find(c => c.mes === mes), vez = ++_vez
+  const i = _camps.indexOf(camp), el = id => document.getElementById(id)
+  aguaGravarEndereco({ campanha: mes })
+  el('cp-campanha').innerHTML = _camps.map(c => `<option value="${c.mes}">${esc(c.nome)} · ${esc(c.rotulo)}</option>`).join('')
+  el('cp-campanha').value = mes
+  el('cp-antes').disabled = i === _camps.length - 1
+  el('cp-depois').disabled = i === 0
+  el('cp-nome').textContent = camp.titulo
+  el('cp-sub').textContent = camp.rotulo
+  // Todas as coletas desta época do ano: as da campanha e as dos outros anos, para comparar.
+  const r = await aComPrazo(db.from('vw_agua_coletas_detalhe').select('id,ponto_id,campanha_ano,campanha_ordem,data_coleta,status,iqa,iqa_faixa,codigo_amostra').eq('campanha_ordem', camp.ordem), 20000)
+  if (vez !== _vez) return
+  if (!r?.data) { toast('As coletas não carregaram. Tente de novo.', 'error'); return }
+  _coletas = r.data
+  cpDesenhar()
+}
+function cpAndar(passo) { return cpEscolher(_camps[_camps.indexOf(_camp) + passo].mes) }
+
+function cpDesenhar() {
+  const el = id => document.getElementById(id)
+  const daqui = _coletas.filter(c => c.campanha_ano === _camp.ano)
+  const pontos = _pontos.filter(p => p.ativo !== false || daqui.some(c => c.ponto_id === p.id))
+  const sit = new Map(pontos.map(p => [p.id, acpPonto(p, daqui, _camp, _hoje)]))
+  const conta = e => [...sit.values()].filter(s => s.estado === e).length
+  const bola = (s, estado = s.estado) => `<span class="cpn-bola ${estado}${s.atraso ? ' atraso' : ''}" aria-hidden="true">${estado === 'completo' ? bico('check') : estado === 'conferencia' ? bico('search') : ''}</span>`
+
+  el('cp-prazo').textContent = acpPrazo(_camp, conta('coletar'), _hoje)
+  const destino = { laboratorio: 'agua-laudos', conferencia: 'agua-conferencia' }
+  el('cp-contagem').innerHTML = ACP_ESTADOS.map(([e, um, varios]) => {
+    const n = conta(e), miolo = `${bola({}, e)}<strong>${n}</strong> ${n === 1 ? um : varios}`
+    return destino[e] && n ? `<a class="cpn-conta" href="${destino[e]}.html?campanha=${_camp.mes}">${miolo}</a>` : `<span class="cpn-conta">${miolo}</span>`
+  }).join('')
+
+  el('cp-rios').innerHTML = acpRios(pontos).map(({ rio, pontos: ps, soltos }) => `<section class="cpn-rio"><h2>${esc(rio)}</h2>
+    <ol class="cpn-linha${soltos ? ' cpn-soltos' : ''}">${ps.map(p => {
+      const s = sit.get(p.id)
+      const miolo = `${bola(s)}<strong>${esc(p.nome)}</strong>${soltos ? `<span>${esc(p.rio || '')}</span>` : ''}<span class="${s.atraso ? 'cpn-atraso' : ''}">${esc(s.texto)}${s.outras ? `, e mais ${s.outras}` : ''}</span>`
+      return `<li class="cpn-ponto">${s.coleta ? `<button type="button" class="cpn-alvo" onclick="cpFicha('${esc(s.coleta.id)}')">${miolo}</button>` : `<div class="cpn-alvo">${miolo}</div>`}</li>`
+    }).join('')}</ol></section>`).join('')
+
+  const ep = acpMesmaEpoca(_coletas, _camp.ano), mes = _camp.titulo.split(' ')[0]
+  el('cp-ep-titulo').textContent = `${mes} em outros anos`
+  el('cp-epoca').innerHTML = `<thead><tr><th>Ponto</th>${ep.anos.map(a => `<th>${mes.slice(0, 3).toLowerCase()}/${a}</th>`).join('')}<th>${ep.anos.length > 1 ? `Desde ${ep.anos[1]}` : ''}</th></tr></thead><tbody>${acpRios(pontos).map(g => `
+    <tr class="cpn-rio-lin"><td colspan="${ep.anos.length + 2}">${esc(g.rio)}</td></tr>${g.pontos.map(p => {
+      const { celulas, mudou } = ep.linha(p)
+      const d = mudou == null ? '' : `<span class="cpn-mudou ${mudou >= 0.05 ? 'sobe' : mudou <= -0.05 ? 'cai' : ''}">${mudou >= 0.05 ? 'subiu ' : mudou <= -0.05 ? 'caiu ' : 'igual '}${Math.abs(mudou) >= 0.05 ? aguaIqaTexto(Math.abs(mudou)) : ''}</span>`
+      return `<tr><td>${esc(p.nome)}</td>${celulas.map(c => `<td>${c ? `<button type="button" class="cpn-cel" onclick="cpFicha('${esc(c.id)}')" aria-label="${esc(p.nome)}, ${c.campanha_ano}: IQA ${aguaIqaTexto(c.iqa)}, ${esc(c.iqa_faixa || '')}${c.status === 'quarentena' ? ', em conferência' : ''}">${aguaIqaTexto(c.iqa)}<small>${esc(c.iqa_faixa || '')}${c.status === 'quarentena' ? ', em conferência' : ''}</small></button>` : '<span class="aq-sem-dado">—</span>'}</td>`).join('')}<td>${d}</td></tr>`
+    }).join('')}`).join('')}</tbody>`
+}
+
+// A coleta pelo código da etiqueta, seja de que campanha for
+async function cpBuscar() {
+  const codigo = document.getElementById('cp-codigo').value.trim()
+  if (!codigo) return
+  const r = await aComPrazo(db.from('agua_coletas').select('id').ilike('codigo_amostra', codigo.replace(/[\\%_]/g, '\\$&')).is('excluido_em', null).limit(1).maybeSingle(), 15000)
+  if (r?.data) return cpFicha(r.data.id)
+  toast(r && !r.error ? `Nenhuma coleta com o código ${codigo}.` : 'A busca não respondeu. Tente de novo.', 'error')
+}
+
+function cpFicha(id) { return aguaFichaAbrir(id, { aoSalvar: () => cpEscolher(_camp.mes) }) }
+
+// ── Datas e pontos previstos ──────────────────────────────────
+function cpAbrir() {
+  const el = id => document.getElementById(id), [de, ate] = acpJanela(_camp)
+  el('cp-m-titulo').textContent = `${_camp.titulo} · ${_camp.rotulo}`
+  for (const [id, v] of [['cp-inicio', _camp.data_inicio], ['cp-fim', _camp.data_fim]]) Object.assign(el(id), { min: de, max: ate, value: v || '' })
+  el('cp-obs').value = _camp.observacoes || ''
+  el('cp-pontos').innerHTML = acpRios(_pontos.filter(p => p.ativo !== false || _camp.pontos_previstos?.includes(p.id))).map(g => `<h3>${esc(g.rio)}</h3>${g.pontos.map(p =>
+    `<label class="aq-check"><input type="checkbox" value="${esc(p.id)}" ${!_camp.pontos_previstos || _camp.pontos_previstos.includes(p.id) ? 'checked' : ''}> ${esc(p.nome)}</label>`).join('')}`).join('')
+  el('modal-camp').classList.add('aberto')
+}
+function cpFechar() { document.getElementById('modal-camp').classList.remove('aberto') }
+
+async function cpSalvar() {
+  const el = id => document.getElementById(id), camp = _camp
+  const caixas = [...el('cp-pontos').querySelectorAll('input')], marcados = caixas.filter(c => c.checked).map(c => c.value)
+  if (!marcados.length) { toast('Escolha ao menos um ponto.', 'error'); return }
+  const novo = { data_inicio: el('cp-inicio').value || null, data_fim: el('cp-fim').value || null,
+    pontos_previstos: marcados.length === caixas.length ? null : marcados, observacoes: el('cp-obs').value.trim() || null }   // todos marcados: ponto novo entra sozinho
+  const soltar = btnEspera(el('cp-salvar'))
+  try {
+    await aguaGravar('agua_campanha_salvar', { p_ano: camp.ano, p_ordem: camp.ordem, p_inicio: novo.data_inicio, p_fim: novo.data_fim, p_pontos: novo.pontos_previstos, p_observacoes: novo.observacoes })
+    Object.assign(camp, novo)
+    toast('Campanha salva.', 'success')
+    cpFechar()
+    cpDesenhar()
+  } catch (e) { toast(aguaErroAoSalvar(e).replace(/^agua: /, ''), 'error') } finally { soltar() }
+}
+</script>
+</body>
+</html>

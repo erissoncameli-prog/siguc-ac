@@ -452,7 +452,7 @@ navegação, realce ou tabela alternativa — mesma lição de
 
 - **UMA parada de Tab por gráfico**, com as SETAS percorrendo os pontos
   (Home/End nas pontas). **Nunca um `tabindex` por ponto**: o gráfico
-  de IQA tem ~20 campanhas, mas o hidrograma de uma estação chega a
+  de IQA tem ~35 campanhas, mas o hidrograma de uma estação chega a
   90+ medições, e 90 paradas de Tab dentro de um card inutilizariam o
   teclado na página inteira. É o padrão de cursor virtual da WAI.
 - **O helper NÃO recebe uma segunda cópia dos valores** — lê os
@@ -830,6 +830,18 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
   - Fotos = as de `fa_evidencias` já enviadas (`famFotos`), assinadas na hora; sem foto, o cartão fica verde.
   - O mapa de itens é uma parada de Tab; as setas andam do maior para o menor.
 - Guarda: `tests/fundo-amazonia.test.js`.
+
+## ASL Fase 2 (migration 418, 26/12/2026)
+`pages/asl.html`, grupo Projetos: execução do POA 3 da SEMA Acre lida da planilha exportada do Monday, mais as pendências da equipe.
+- **REPOSITÓRIO PÚBLICO: planilha, valor, fornecedor e pendência reais só no banco.** Os testes usam dado inventado.
+- Leitura e contas em `js/asl.js`, tela em `js/asl-tela.js`. Só entram códigos SEMAAC. A leitura é por posição de coluna: se o Monday mudar a
+  exportação, ajustar `aslLer`.
+- **Nunca somar o planejado dos subitens**: termo de referência e produtos repetem o mesmo valor. O planejado é o da demanda.
+- As cinco faixas (realizado, contratado, em compra, sem compra, parado) somam sempre o planejado; saldo negativo fica em "sem compra".
+- Planilha nova = linha nova em `asl_planilhas` (`asl_planilha_enviar`), só depois da comparação confirmada na tela; "Voltar à planilha anterior" usa
+  `asl_planilha_usar`. Pendência excluída sai com `excluida_em`, nada se apaga.
+- Permissão `asl` sem padrão de grupo: hoje só super_admin; o resto precisa ser liberado. ROPA TRAT-025.
+- Guarda: `tests/asl.test.js`.
 
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
 Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,
@@ -2709,7 +2721,7 @@ não mudava: o motorista não conseguia abastecer nem concluir, e a hora gravada
 - **Rascunho em tudo** (`fRascunhoSalvar`, 24 h, por pessoa; `fmRascunhoLigar` nas folhas). Conferência nasce em branco.
 - **Tela em `js/frota-motorista.js` + `css/frota-motorista.css`**: Início (`fin-`), etapas da saída e da chegada (`fet-`), folhas que sobem do pé
   (`.fm-folha`), `fmPerguntar` no lugar de `confirm()`. Texto a partir de 14 px, alvo a partir de 44 px (uso no sol, com uma mão).
-- Faltam as entregas 3 (avisos por push, atualização sem APK) e 4 (cupom lido pela câmera).
+- Faltam o aviso com o app fechado (Firebase) e a entrega 4 (cupom lido pela câmera).
 - Guardas: `tests/frota-campo.test.js` (servidor falso em `tests/fixtures/frota-servidor-falso.js`; não depende de internet),
   `bash supabase/tests/frota/local/rodar.sh` (43 conferências).
 
@@ -2736,6 +2748,46 @@ voltar, vibração, tema, linhas e números), `frota-acesso.js` (abertura, login
 - Pedir viagem tem quatro passos com TODOS os campos `f-*` no DOM; rascunho de 24 h. Prazo estourado no envio não repete sozinho.
 - Android: `SystemBars` com `insetsHandling: css` (`--safe-area-inset-*`), abertura verde em `styles.xml`, `allowBackup=false`.
 - Guarda: `tests/frota-app.test.js` (24: sessão vencida, último perfil, voltar, pedido, aprovação, contraste e letra nos dois temas a 320 px).
+
+## Regra do sistema — App Frota: atualização sem APK, erros e avisos (entrega 3, migrations 411 e 412, 26/12/2026)
+Entrega 3 da revisão, menos o aviso com o app fechado (depende da conta do Firebase, que o dono ainda vai criar). Como funciona, em `docs/app-frota.md`.
+- **`js/frota-atualiza.js` não depende de nenhum outro arquivo do app**: se uma tela quebrar, é por ele que chega o conserto. Vem antes dos outros
+  na página, só depois de `js/app-erros.js`.
+- **Versão desfeita encontra o banco interno da mais nova**: mudança no IndexedDB (`js/frota-offline.js`) só ACRESCENTA. Nunca apagar nem
+  renomear store, e cada conexão fecha a si mesma em `onversionchange`.
+- **Qual versão é boa ou ruim, quem sabe é o plugin** (baixadas, bloqueadas, próxima). Nunca anotar isso no `localStorage`: no Android ele demora
+  segundos para ir ao disco e se perde se o app fechar.
+- Subir o contador da Frota em `pwa/sw.js` publica APK **e** pacote de telas. Mexer em `app-frota/android`, na configuração ou em plugin obriga todo
+  celular a baixar APK à mão: juntar essas mudanças e avisar o dono.
+- `capacitor.config.json` fica com `SEM-CHAVE` no repositório. Nunca gravar a chave verdadeira nele.
+- **Erros do aplicativo** (`js/app-erros.js`, Saúde do Sistema, só para quem administra): guardados no celular e enviados com sinal. O banco apaga
+  e-mail, números e textos entre aspas (`_app_erro_limpar`) e não guarda quem é a pessoa. "Resolvido" só reabre em versão mais nova. Outro app usa o
+  mesmo arquivo com o próprio `data-app`, já aceito pela tabela, e chama `aeEnviar(db)`. Falha tratada que merece ser vista: `aeRegistrar(erro, 'arquivo.js')`.
+- **Um aviso por viagem, por pessoa e por papel** (`frota_notificar`): o andamento novo atualiza o mesmo aviso, que volta a ser não lido; o texto
+  anterior fica em `notificacoes_historico`. Aviso novo de viagem passa por essa função, com `viagem_id` e `para` no `meta`. `criado_em` é a data do
+  último andamento, e só ela grava esse campo (é o que dispara o envio ao celular).
+- Guardas: `tests/frota-atualiza.test.js` (13), `tests/app-erros.test.js` (5), `bash supabase/tests/frota/local/rodar.sh` (73) e, num Android de verdade, o job
+  `atualizar` de `frota-apk-conferir.yml` (quatro repetições: foi a repetição que achou a volta para a versão errada).
+
+## Regra do sistema — App Frota: menos digitação (entrega 4, migration 416, 26/12/2026)
+O app lê a foto que a pessoa já tira: o QR do cupom diz qual é a nota, e a foto do painel sugere o hodômetro. Medições em `docs/app-frota.md`.
+- **Fonte única: `js/leitor-foto.js`** (painel em processo à parte, `js/leitor-foto-painel.js`). Lê da FOTO, não de câmera ao vivo: assim não precisa
+  de permissão nova no Android nem de APK novo. A foto não sai do aparelho para ser lida.
+- Motor e modelos (5,5 MB, `js/vendor/leitor/`) ficam FORA do pacote: o app baixa uma vez, com internet, e confere a impressão digital que está no
+  código. Trocou arquivo ⇒ trocar o nome e o SHA-256 em `LFT_ARQUIVOS`. O `vercel.json` libera a pasta para o app (`Access-Control-Allow-Origin`) e
+  o `pwa/sw.js` não a guarda de novo.
+- **Leitura é ajuda, nunca condição**: sem o leitor, ou sem ler, digita-se como sempre. O número do painel **nunca entra sozinho**: aparece com o pedaço
+  da foto, e a pessoa toca em Usar.
+- **Quem diz qual número do painel é o hodômetro é a última leitura do veículo** (`lftEscolher`). Sem ela, ou na dúvida entre dois, não sugere nada: sem ela,
+  6 das 37 fotos medidas saíam erradas.
+- **Tesseract não serve para painel** (2 de 37); PP-OCRv3 encolhido, 33 de 37 e nenhuma errada. Para cupom, ZXing no lugar da jsQR (46 × 40 de 48).
+- **Cupom repetido é acusado, nunca recusado**: registro recusado prenderia a fila do celular. O app pergunta, a mesa mostra o selo e pergunta antes de
+  validar. Rejeitado não conta. Regras do cupom em `js/frota-cupom.js` (`fcu*`, app e mesa) e, igual, em `_frota_cupom_chave` no banco.
+- O QR traz a chave (posto, mês, série, número), **não traz litros nem preço**. Link da nota só abre se o endereço for `.gov.br`: ele vem de um papel.
+- O app grava por `frota_abastecimento_com_cupom`; `frota_registrar_abastecimento` continua sendo a regra (e o nome do app antigo).
+- Postos: os da própria pessoa primeiro, depois os da frota (`frota_postos_recentes`, 180 dias); mesmo posto = mesmo CNPJ ou mesmo nome.
+- Guardas: `tests/frota-cupom.test.js` (13), `bash supabase/tests/frota/local/rodar.sh` (93) e o leitor num Android de verdade
+  (`frota-apk-conferir.yml`).
 
 ## Regra do sistema — localização GPS em Frota (configurável)
 Toda viagem (check-out e check-in, inclusive viagem avulsa) e todo
@@ -3538,6 +3590,11 @@ quebra):
   > sem_acesso) → se `true`: alcance por lotação, capado pelo teto do
   perfil, com fail-open para o padrão de sempre se o módulo não tiver
   dono cadastrado.
+- **Motorista da Frota vê os veículos e só o que é dele** (migration 423, decisão do dono em 26/12/2026, no lugar da 418, que abria o módulo): viagens,
+  abastecimentos, defeitos, conferências e as fotos que enviou. O módulo continua `sem_acesso` para ele: nunca dar `visualizar` a motorista para resolver
+  uma tela (abriria dados dos colegas, contratos e multas); falta leitura ⇒ policy por linha (`motorista_id` = o cadastro dele). Férias ou afastado
+  segue vendo o próprio histórico; inativado, não. Do próprio cadastro ele troca só a foto (419, `trg_frota_mot_situacao`; campo novo que possa alterar
+  entra nessa função). Teste: `supabase/tests/frota/acesso_motorista.sql` (32, produção, transação desfeita).
 - **`trilha_auditoria`** (migration 269): genérica (`tabela`/
   `registro_id`, sem nada específico de módulo), trigger ligado nas 4
   tabelas acima. Só super_admin lê; **nem o super_admin escreve** —
@@ -3715,6 +3772,13 @@ E) Dashboard Executivo por nível (UC / Diretoria / Secretaria)
 - Mencionar a nova versão no commit (ex.: "sw.js: biomonitor v1 → v2").
 - Esta regra é permanente e deve ser seguida em todas as sessões, sem
   precisar ser solicitada novamente.
+
+## Regra do sistema — só a `main` publica na Vercel (26/12/2026)
+O plano gratuito aceita 100 publicações por dia, e as prévias dos ramos `claude/*` gastavam quase tudo: em 26/12 a `main` ficou horas sem chegar ao
+site. `git.deploymentEnabled` no `vercel.json` desliga a prévia de `claude/*`; ramo que ainda não juntou a `main` continua gastando.
+- Depois de publicar na `main`, conferir o estado "Vercel" do commit: recusa por limite NÃO é repetida sozinha, e só a próxima publicação na `main`
+  aceita leva o que faltou. O QA verde não diz que o site mudou.
+- Juntar as mudanças antes de enviar para a `main`: cada envio é uma publicação.
 
 ## Regra do sistema — action de workflow sempre pinada em SHA
 Todo `uses:` de `.github/workflows/` aponta para um SHA de 40
@@ -4445,7 +4509,7 @@ e `agua_conama_violacoes`.
 
 - **Cadastro (248):** `agua_pontos_coleta` (código ANA + `codigos_alias`
   para as grafias erradas da planilha, PostGIS, classe de
-  enquadramento), `agua_campanhas` (ano + primeira/segunda),
+  enquadramento), `agua_campanhas` (quatro por ano, ver a 416),
   `agua_coletas` (campo e laboratório na MESMA linha — é sempre 1:1) e
   `agua_laboratorios`. RLS em todas por `pode_ver`/`pode_editar('agua')`.
   O módulo `agua` nasceu em `modulos` com **`ativo = false`**: durante
@@ -4518,8 +4582,8 @@ e `agua_conama_violacoes`.
   (já com `editar` no grupo `'Gestão'`) cobrem quem opera a mesa;
   `biologo` não precisou de permissão nova.
 - **Fase 4 ENTREGUE (sem migration)**: `pages/agua-mapa.html`, mapa
-  dedicado — eixo temporal por campanha real (ano+ordem, não intervalo
-  contínuo de anos — só ~20 campanhas existem), ponto sem coleta na
+  dedicado — eixo temporal por campanha real com coleta (35, não
+  intervalo contínuo de anos), ponto sem coleta na
   campanha fica VAZADO (nunca some), gaveta lateral (`#amapa-gaveta`,
   não modal, fecha só no ✕) com IQA e conformidade CONAMA em blocos
   SEPARADOS (nunca um substitui o outro; terceiro estado "sem limites
@@ -5269,9 +5333,9 @@ RPC, compara número com número e desenha. Seis tipos, três níveis:
   Turbidez de 300 UNT em rio amazônico em cheia é resultado
   verdadeiro e grave; tratá-la como suspeita ensina o técnico a
   ignorar avisos. Continua em bloco separado (`agua_conama_violacoes`).
-- **A régua é por ponto E por ordem de campanha** (cheia × seca), com
-  degradação DECLARADA: `ponto_campanha` → `ponto` → `rio` → `serie`,
-  mínimo n=8. A mensagem é obrigada a dizer qual base usou e com que
+- **A régua é por ponto E por época do ano** (quatro, migration 416), com
+  degradação DECLARADA: `ponto_campanha` → `rio_campanha` → `ponto` → `rio`
+  → `serie`, mínimo n=8. A mensagem é obrigada a dizer qual base usou e com que
   `n` — "atípico para este ponto (mediana 45, n=31)" é acionável,
   "valor atípico" não é.
 - **Estatística robusta (quartis ± 3×IQR, em escala log para os
@@ -5407,7 +5471,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   SQL direto), `agua_prazos_analise`, segundo laboratório (estrutura
   já suporta, falta amostra para calibrar).
 
-## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 e 2 da revisão, migrations 408 e 410, 26/12/2026)
+## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 5 da revisão, migrations 408, 410, 415, 416, 425 e 426, 26/12/2026)
 Objetivo: não perder nem trocar dado. Decisões do dono para as entregas 2 a 5 (26/12/2026): quatro campanhas por ano; CONAMA com parâmetro
 faltando = "3 de 6 avaliados", fora do percentual; senha uma vez por sessão, com justificativa só ao mudar valor já gravado; coleta sem GPS,
 foto ou medição nunca trava, o app pergunta o motivo.
@@ -5417,11 +5481,38 @@ foto ou medição nunca trava, o app pergunta o motivo.
 - **Fila**: `aOfflinePegar` tira da fila só o que está pendente e fora de correção; "enviando" de uma sessão que morreu volta sozinho. Queda de
   rede não é recusa. O envio é `agua_coleta_enviar` (ver Banco); a recusa `agua: texto` vai como está para a pessoa.
 - **PIN**: quatro erros livres, depois o teclado espera 1, 2, 5 e 15 minutos (`aPinEspera`, conta em `pin_erros`). Nunca apaga a fila.
-- Rascunho por pessoa, com o `uuid` da coleta fixo desde que o formulário abre. GPS lido ao SALVAR. Data = dia no aparelho (`aDiaLocal`).
+- Rascunho por pessoa, com o `uuid` da coleta fixo desde que o formulário abre. Data = dia no aparelho (`aDiaLocal`). A posição é lida com a coleta
+  aberta e só vai junto se foi lida no dia da coleta (`agGpsDaColeta`).
 - **Número digitado = `type="text" inputmode="decimal"` + `aLerNumero`** (vírgula ou ponto; `NaN` = ilegível, nunca vira vazio), no app e na mesa.
-**Mesa** (Laudos e Conferência; comum em `js/agua-lancamento.js`):
-- **Tudo que espera resposta guarda a coleta e confere no fim** (`const c = _aberta`; `_aberta === c`): salvar, enviar arquivo, alertas, leitura do
-  PDF. Nunca reler a janela depois de um `await`. Salvando, a janela não fecha; com algo digitado, pergunta antes (`aguaPodeFechar`).
+**App, telas (entrega 4)**: quatro abas (Campanha, Histórico, Envio, Perfil) e a coleta em quatro etapas (Local, Medir, Amostra, Conferir).
+- `pages/agua-app.html` tem o formulário e o envio; `js/agua-campanha.js`, a tela Campanha, os avisos e as folhas; as contas (campanha, distância,
+  preparo, etapa da recusa, motivos) ficam em `js/agua-campo.js`.
+- **Etapa nunca trava**: vai e volta por `agIrEtapa`, e o que falta aparece em amarelo em Conferir. Só número ilegível segura no campo.
+- **Faltou GPS, foto ou medição**: `agPerguntarFaltas` pergunta em um toque e sempre deixa salvar sem dizer. O do GPS o aparelho preenche.
+  Vai em `faltas_motivos` (códigos de `A_FALTAS`; o banco descarta código estranho e motivo do que não faltou, nunca recusa a coleta). A mesa mostra com
+  `aFaltasTexto`; o painel público não recebe. Motivo novo = linha em `A_FALTAS`.
+- **A posição da tela Campanha não sai do aparelho** (nem é gravada nele) e só é lida depois que a pessoa toca em "Ver o ponto mais perto de mim".
+- Nada de `confirm()`: `agPerguntar`/`agFolha`. Folha nova entra no botão voltar por `_agVoltarPara`. Letra a partir de 14 px, toque a partir de 44 px, sem
+  rolagem lateral a 320 px (o teste mede todas as telas).
+- Passo de guia numa etapa usa `tela: 'tela-form#medir'`.
+**Mesa (entrega 5, migration 426)**:
+- **Uma janela só: `js/agua-ficha.js`** (`aguaFichaAbrir`, prefixo `fi-`) lança, confere, corrige, devolve à conferência, exclui e mostra o histórico.
+  Abre por Campanha, Lançar Laudos, Conferência, Mapa e Relatórios (`agua-campanha.html?coleta=<id>`). Tela nova da Água que mexa em coleta usa ela; peças comuns
+  em `js/agua-lancamento.js`.
+- **Tudo que espera resposta guarda a ficha e confere no fim** (`const f = _ficha`; `f === _ficha`): salvar, enviar arquivo, alertas, leitura do
+  papel. Nunca reler a janela depois de um `await`. Salvando, a janela não fecha; com algo digitado, pergunta antes.
+- **Valor lido do papel é conferido um por um, sem botão de confirmar todos**: o leitor trocou 0,297 por 0,257 com confiança alta. O recorte fica junto do
+  campo; valor que já estava gravado nunca é trocado, só comparado.
+- **Senha uma vez por sessão** (8 horas no banco, `agua_reauth_valida()`; na aba, `js/reautenticar.js`). **Motivo só ao mudar valor já gravado**, ao tirar de
+  completa e ao excluir: quem decide é `_agua_muda_gravado`, e `aguaMudancas` repete a conta para avisar antes. Vai ao banco só o que mudou.
+- **Duas pessoas na mesma coleta**: `p_versao` = `atualizado_em` da ficha aberta. `VERSAO_ANTIGA` não grava nada: a ficha mostra o que a outra mudou e devolve o
+  que foi digitado.
+- **Lote** (`js/agua-lote.js`): um PDF com vários laudos, um por página; `aguaLaudoSugerir` diz de que coleta é cada uma e a pessoa confirma. Cada coleta
+  guarda só a página dela (pdf-lib em `js/vendor/`). Fora do lote, PDF de várias páginas pergunta: pode ser um laudo só.
+- **Campanha** (`pages/agua-campanha.html`, contas em `js/agua-painel-campanha.js`): a ordem da cabeceira para a foz é a do código da ANA. `data_inicio`, `data_fim` e
+  `pontos_previstos` (nulo = todos os ativos) são planejamento: não decidem a campanha de coleta nenhuma. Comparar anos é sempre na mesma época.
+- Histórico = `agua_coleta_historico` (quem vê o módulo lê; sem e-mail nem IP). A trilha inteira segue só do super_admin.
+- Filtro e aba vão no endereço (`aguaLerEndereco`/`aguaGravarEndereco`); a lista vem antes dos gráficos.
 - **Identidade do laudo = data E lugar**, contra todos os pontos: 12 dos 17 dividem rio, então o rio sozinho dá `nao_confirmado`. "Acre",
   "Branco" e "Tarauacá" são rio e nome de município: o lugar é lido fora do trecho "Rio X".
 - **"<1"** grava metade do limite na coluna e o limite em `censurados`; o campo mostra "<1" de volta.
@@ -5430,19 +5521,33 @@ foto ou medição nunca trava, o app pergunta o motivo.
 **Banco (410)**:
 - **Quem envia do campo é `agua_coleta_enviar(p)`**: grava uma vez por `uuid_cliente`, acha a campanha e só aceita correção de quem coletou enquanto
   a mesa não mexeu (`alterada_mesa_em`). Campo novo do formulário = `A_SYNC_CAMPOS` + a função.
-- **Coleta, ponto, laboratório, sonda e gabarito só mudam pelas funções** (senha + justificativa); prazos e limites, só super_admin; tudo na trilha.
+  Para mudar a função, partir da que está em PRODUÇÃO: a 416 a alterou por trechos, e o arquivo da 410 está velho.
+- **Coleta, ponto, laboratório, sonda e gabarito só mudam pelas funções** (senha; motivo sempre no cadastro e, na coleta, como dito em Mesa); prazos e limites, só super_admin; tudo na trilha.
   Tabela nova da Água nasce sem UPDATE/DELETE para o cliente e sem nada para `anon` (o painel público usa `agua_publico_*`).
 - **Laudo e foto não se trocam nem se apagam**: `aSubirArquivo` põe a impressão digital (SHA-256) no nome. Laudo novo = nova linha em
   `agua_laudo_arquivos`; a mesa mostra as versões e confere o arquivo guardado.
 - **[compat]** Aparelho abaixo da versão 54 ainda grava direto: as policies de UPDATE e os gatilhos `trg_*_a_direta` existem só para ele e saem
   quando não houver mais nenhum. A 271 foi substituída: não aplicar.
 - Sair da mesa encerra só aquela sessão (`js/layout.js`, `scope: 'local'`): o padrão da biblioteca derruba também o app no celular.
+**Campanhas e números (415 e 416)**:
+- **São quatro campanhas por ano, duas em cada período de certificação** (semestre; o 1º é jan–jun/2017). Quem diz a campanha é o banco, pela data
+  da coleta (`_agua_campanha_da_data`, gatilho; janeiro ainda é a campanha de dezembro). O cliente não manda campanha; `aCampanhaDaData`
+  (`js/agua-campo.js`) repete a regra só para mostrar no formulário, e o teste SQL compara as duas em 1.096 dias.
+- O nome vem pronto da view: `campanha_nome` ("dez/2026"), `campanha_rotulo` ("20º período, 2ª campanha") e `campanha_mes` para ordenar. Nunca
+  montar o nome nem ordenar por `ordem`: ela é a **época do ano** (primeira a quarta), só a régua dos alertas a usa.
+- As 450 coletas da planilha têm a campanha fixada na 416 (a planilha tem datas erradas); mudar a data delas não troca a campanha.
+- **"Conforme" só com os seis itens medidos.** Sem violação e faltando item = "3 de 6 avaliados", fora do percentual; o percentual é conformes ÷
+  (conformes + com violação). Regra na tela, no PDF, no PPTX, no Excel e no público por `aguaConama`, `aguaValorTexto` ("< 1", até quatro
+  casas), `aguaIqaTexto` e `aguaCampanhaTexto` (`js/agua-iqa-visual.js`): nunca `toFixed` nem texto próprio numa tela.
+- O app baixa a régua só dos 6 parâmetros de campo: com os 22 passaria de 1.000 linhas, e a API corta sem avisar.
+- Gráfico de evolução em tela estreita rola dentro do cartão (`rolar: true`) e nasce na campanha mais nova.
 **Painel**: cor de texto e grade dos gráficos por `--agv-*` (`js/agua-iqa-visual.js`; só a mesa define, em `css/agua-painel-mesa.css`). No escuro só
 Ótima e Péssima mudam de tom. O cartão azul nunca recebe o fundo do tema.
 **Service worker, os 7 apps**: a versão nova só entra com TODOS os arquivos do shell, e arquivo do shell não é mais atualizado um a um. Sem subir o
 contador o aparelho fica no arquivo antigo: `scripts/versoes-apps.js` (guardrails, item 8) reprova.
-Guardas: `tests/agua-campo.test.js` (16), `agua-mesa-lancamento` (11), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19);
-`bash supabase/tests/agua/local/rodar.sh` (53, Postgres local).
+Guardas: `tests/agua-campo.test.js` (22; passos comuns em `tests/fixtures/agua-app-passos.js`), `agua-mesa-lancamento` (25) e `agua-campanha-mesa` (16; banco falso em
+`tests/fixtures/agua-mesa.js`), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19),
+`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 28 + 15 + 39, Postgres local).
 
 ## Regra do sistema — gabarito de laudo e prazo de preservação (Água)
 Entrega 3 do plano em `docs/qualidade-agua/plano-leitura-laudo-e-alertas.md`
@@ -5521,8 +5626,8 @@ tem de filtrar `.is('excluido_em', null)`** — achado ao excluir as 3
 coletas de teste da 2ª campanha de 2026 (migration 355): Conferência e
 Laudos liam a tabela sem o filtro e continuariam mostrando/contando as
 excluídas. Guarda: `tests/agua-conferencia-filtros.test.js` (o stub
-devolve uma coleta excluída se a página não pedir o filtro). Ainda não
-há botão de excluir em tela nenhuma — a RPC existe, sem chamador.
+devolve uma coleta excluída se a página não pedir o filtro). Excluir e
+desfazer ficam na ficha da coleta (`agua_restaurar_coleta`, migration 426).
 
 ## Regra do sistema — etiqueta do frasco de amostra (Água, Fase 1 — migration 325)
 Impressão térmica Bluetooth portátil, pedida pelo usuário. Plano
@@ -6189,10 +6294,37 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - **Câmera**: o `vercel.json` a bloqueia no site todo (`camera=()`); página que lê QR precisa de bloco próprio, como a do app.
 - **Público** (`pesquisa_banco_publico`, `pages/pesquisas-publicas.html`): sem nome do pesquisador e sem ponto de coleta. Relatório só com
   `pesq_relatorio_liberar`, pela Edge Function `pesquisa-relatorio-publico`. Espécie ameaçada sai do Darwin Core com ponto de 0,1 grau.
+- **Estudos do acervo (migrations 413/414)**: `acesso` = `aberto` | `resumo` | `restrito`; vazio = não localizado, e a página diz isso.
+  Endereço só entra quando o título é o mesmo (obra parecida do mesmo autor não vale). **Quem confirma é o DEBIO**
+  (`pesq_estudo_confirmar`); mudou o estudo, a confirmação cai. Repetido = `ativo = false`, nunca apagado. Tela em `js/pesquisa-acervo.js`.
+- **PDF dos estudos no site (migration 417)**: só aparece com motivo (licença com a página de prova, documento da SEMA ou autorização
+  anexada), DEBIO confirmou arquivo e estudo, e a publicação ligada por super_admin com o parecer do Jurídico (**nasce desligada**). A conta
+  é `_pesq_pdf_publico`, em um lugar só; trocar o arquivo ou editar o estudo tira do ar. Bucket fechado `pesquisa-acervo`, sem UPDATE nem
+  DELETE; o público lê por link de 5 minutos da Edge Function `pesquisa-relatorio-publico` (`{ estudo }`). Leitor: `js/ler-pdf.js`, que fica
+  dentro do `.portal`, senão perde as cores do tema.
+- **Capa e PDF sem autorização (migration 420)**: motivo `pendente` = guardado só para a equipe; o banco não deixa confirmar nem publicar. A
+  autorização entra depois por `pesq_arquivo_motivo`, que derruba a confirmação. A capa é a primeira página do PDF (JPEG, `capa-<sha256>.jpg`):
+  também é parte da obra, então o público só vê a de PDF já liberado. A carga de 26/12/2026 pôs 133 PDFs (37 com motivo, 96 pendentes).
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.
 - **Neste ambiente os testes de tela rodam com `--config scripts/visual/pw.config.js`**; sem ela falham por falta do navegador.
+
+## Regra do sistema — páginas do pesquisador (26/12/2026)
+Login, cadastro, senha, `portal-pesquisador` (Minhas pesquisas), Meus dados, pedido, acompanhamento, pesquisas publicadas e conferência do QR.
+- **Base comum: `js/portal.js` + `css/portal.css`** (tokens de `css/mesa.css` no escopo `.portal`): topo, rodapé, tema, `esc`, `$`, avisos e `db`. Página nova
+  não declara esses nomes nem monta topo próprio. Sem `<style>`, `style=""` nem cor fixa no HTML.
+- **`db` só existe depois de `ptPronto`**: começar por `ptIniciar(fn)`. Foi por usar antes que as telas ficavam presas em "Carregando".
+- **O portal abre no que falta fazer**: a vez vem de `psqVezPesquisador`, com `pesq_detalhe` nas etapas de termos e relatórios (só a linha da pesquisa
+  cobraria de novo o termo já enviado).
+- **Privacidade = `pages/privacidade-pesquisador.html`** (sem login; texto no banco, tipo `politica_pesquisa`, migration 422; nota jurídica em
+  `docs/pesquisa/privacidade.md`). Tipo próprio: `lgpdDocumentoVigente('politica_privacidade')` espera uma linha só. Campo novo, QR, app ou serviço de fora ⇒ versão nova
+  do texto **e** do `aviso_pesquisa` (é ele que pede a ciência).
+- **Policy de escrita `FOR ALL` também roda na leitura do visitante**: se consulta `usuarios`, a página pública cai com "permission denied for function" (a política geral
+  ficou fora do ar de 12/08 a 26/12/2026). Policy de escrita leva `TO authenticated`; tabela lida sem conta entra em `supabase/tests/lgpd/10_politica_sem_conta.sql`.
+- **Rascunho do pedido** em `localStorage`, por conta (`ptRascunhoChave`): tem CPF da equipe, então some ao enviar, ao sair e depois de 60 dias. Pedido que caiu
+  no meio do envio continua o MESMO (`enviado`), nunca abre outro. Arquivo não entra no rascunho.
+- Guarda: `tests/pesquisa-acesso.test.js` (contraste, letra e largura a 360 px nos dois temas, em todas as páginas).
 
 ## Regra do sistema — Diagnóstico Socioeconômico (migrations 362/362b/362c)
 Questionários de campo de VÁRIOS instrumentos, cada um DONO de um departamento.

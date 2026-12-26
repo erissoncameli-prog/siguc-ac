@@ -36,8 +36,20 @@ function fOfflineInit() {
       }
     }
 
-    req.onsuccess = ev => { _fDb = ev.target.result; resolve(_fDb) }
-    req.onerror   = ev => reject(ev.target.error)
+    const abriu = ev => {
+      const con = _fDb = ev.target.result // na abertura há mais de um pedido junto: cada conexão fecha a si mesma
+      con.onversionchange = () => { con.close(); if (_fDb === con) _fDb = null }
+      resolve(con)
+    }
+    req.onsuccess = abriu
+    req.onerror   = ev => {
+      if (ev.target.error?.name !== 'VersionError') { reject(ev.target.error); return }
+      // Banco criado por uma versão mais nova do app que foi desfeita (js/frota-atualiza.js): abre como está. Por isso uma
+      // versão nova do banco só pode ACRESCENTAR.
+      const como = indexedDB.open(F_DB_NAME)
+      como.onsuccess = abriu
+      como.onerror   = e => reject(e.target.error)
+    }
   })
 }
 

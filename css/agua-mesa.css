@@ -33,8 +33,95 @@
 #ag-f-municipio { min-width: 200px; } #ag-f-ponto { min-width: 185px; } #ag-f-motivo { min-width: 265px; }
 @media (max-width: 600px) { .aq-barra .form-control, .aq-busca { width: 100%; max-width: none; min-width: 0 !important; flex: 1 1 100%; } }
 
+/* ── ficha da coleta (js/agua-ficha.js): papel à esquerda, valores à direita ── */
+.modal.aq-ficha { max-width: 1240px; width: calc(100% - 32px); height: 94vh; max-height: 94vh; margin: 16px; }
+.aq-fi-tit { min-width: 0; flex: 1; }
+.aq-fi-sub { font-size: 12.5px; color: var(--cinza-500); margin-top: 2px; }
+.aq-fi-andar { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--cinza-500); white-space: nowrap; }
+.aq-ficha .modal-header { gap: 12px; }
+body.mesa #fi-situacao { font-size: 12px; text-transform: none; letter-spacing: 0; }
+.modal-body.aq-fi-corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0; overflow: hidden; }
+.aq-fi-dados { overflow-y: auto; padding: 16px 20px; min-width: 0; }
+.aq-fi-form { border: 0; margin: 0; padding: 0; min-width: 0; }
+.aq-fi-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 0 14px; }
+.aq-ficha.sem-papel { max-width: 760px; height: auto; }
+.aq-ficha.sem-papel .aq-papel { display: none; }
+.aq-ficha.sem-papel .aq-fi-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+/* só leitura: valor em texto, sem os campos vazios */
+.aq-fi-form[disabled] .vazio { display: none; }
+body.mesa .aq-fi-form[disabled] .form-control { border: 0; background: none; box-shadow: none; padding-left: 0; height: auto; min-height: 0; opacity: 1; color: var(--cinza-900); font-weight: 600; resize: none; appearance: none; }
+.aq-fi-form[disabled] .form-group { margin-bottom: 10px; }
+.aq-fi-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.aq-excluir { color: var(--erro) !important; margin-top: 16px; }
+.aq-campo.conferir .form-control { border-color: var(--aviso); box-shadow: 0 0 0 1px var(--aviso); }
+.aq-lido { font-size: 12px; min-height: 0; margin-top: 3px; }
+.aq-lido:empty { display: none; }
+.aq-lido img { display: block; width: 100%; max-height: 30px; object-fit: contain; object-position: left; margin-bottom: 4px; border: 1px solid #E5E7EB; border-radius: 4px; background: #fff; }   /* papel: claro nos dois temas */
+.aq-fi-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.aq-fi-resumo > div { border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px; font-size: 13px; color: var(--cinza-700); }
+.aq-fi-resumo strong { font-size: 18px; color: var(--cinza-900); }
+.aq-fi-resumo > div + div strong { font-size: 15px; }
+.aq-fi-resumo small { display: block; font-size: 12px; color: var(--cinza-500); margin-top: 2px; }
+.aq-fi-campo-info { font-size: 12.5px; color: var(--cinza-500); }
+.aq-fi-campo-info a { color: var(--pri-600); }
+.aq-fi-hist { margin-top: 12px; border-top: 1px solid var(--borda); padding-top: 10px; font-size: 13px; }
+.aq-fi-hist summary, .aq-hist summary { cursor: pointer; color: var(--pri-600); min-height: 24px; }
+.aq-hist { list-style: none; margin: 8px 0 0; padding: 0; }
+.aq-hist > li { border-left: 2px solid var(--cinza-300); padding: 0 0 14px 12px; }
+.aq-hist time { color: var(--cinza-500); font-size: 12px; margin-left: 6px; }
+.aq-hist q { display: block; color: var(--cinza-700); margin: 2px 0; }
+.aq-hist ul { margin: 4px 0 0; padding-left: 16px; color: var(--cinza-700); }
+.aq-hist p { margin: 2px 0 0; color: var(--cinza-500); }
 
-/* ── leitura assistida do laudo (agua-laudos.html) ── */
+.aq-papel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--borda); background: var(--cinza-100); }
+.aq-papel-vazio { margin: auto; padding: 32px 24px; text-align: center; color: var(--cinza-500); font-size: 13px; max-width: 340px; }
+.aq-papel-vazio svg { width: 32px; height: 32px; }
+.aq-papel input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.aq-papel label:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.aq-papel-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; font-size: 12.5px; color: var(--cinza-600); background: var(--branco); border-bottom: 1px solid var(--borda); }
+.aq-papel-nome { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aq-papel-lupa { display: flex; align-items: center; gap: 12px; padding: 8px 12px; font-size: 12.5px; color: var(--cinza-700); background: var(--branco); border-bottom: 1px solid var(--borda); }
+.aq-papel-lupa[hidden] { display: none; }
+.aq-papel-lupa img { height: 44px; max-width: 60%; object-fit: contain; border: 1px solid #E5E7EB; border-radius: 4px; background: #fff; }   /* papel: claro nos dois temas */
+.aq-papel-folha { flex: 1; min-height: 0; overflow: auto; }
+.aq-papel-caixa { position: relative; }
+.aq-papel-caixa img { display: block; width: 100%; background: #fff; }
+.aq-papel-folha.amplo .aq-papel-caixa { width: 190%; }
+.aq-papel-marca { position: absolute; left: 3%; right: 3%; border: 2px solid #C2410C; border-radius: 4px; background: rgba(234, 88, 12, .16); pointer-events: none; }
+.aq-papel-status { padding: 8px 12px; font-size: 12.5px; color: var(--cinza-700); background: var(--branco); border-top: 1px solid var(--borda); }
+.aq-papel-status:empty { display: none; }
+@media (max-width: 900px) {   /* papel em cima, parado; os valores rolam embaixo */
+  .modal.aq-ficha { width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0 !important; }
+  .aq-ficha .modal-header { padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; }
+  .aq-fi-tit { grid-column: 1 / 3; grid-row: 1; } .aq-ficha .modal-close { grid-column: 3; grid-row: 1; align-self: start; }
+  #fi-situacao { grid-column: 1; } .aq-fi-andar { grid-column: 2 / 4; justify-content: flex-end; }
+  .aq-ficha .modal-footer { padding: 10px 14px; }
+  .modal-body.aq-fi-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .aq-papel { border-right: 0; border-bottom: 1px solid var(--borda); max-height: 34dvh; }
+  .aq-papel-nome, .aq-papel-lupa { display: none; }   /* o recorte já está junto de cada valor */
+  .aq-papel-folha { min-height: 110px; }
+  .aq-papel-vazio { padding: 14px 16px; }
+  .aq-papel-vazio svg { display: none; }
+  .aq-fi-dados { padding: 12px 14px; }
+  .aq-fi-acoes .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ── lote de laudos (js/agua-lote.js) ── */
+.aq-lote-lin { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(220px, 1fr); gap: 8px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--borda); font-size: 13px; }
+.aq-lote-papel { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.aq-lote-papel img { height: 26px; max-width: 100%; border: 1px solid #E5E7EB; border-radius: 4px; background: #fff; }   /* papel: claro nos dois temas */
+.aq-lote-lin small { display: block; margin-top: 3px; font-size: 12px; }
+@media (max-width: 640px) { .aq-lote-lin { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── senha e motivo (js/reautenticar.js) ── */
+.reaut .modal { max-width: 440px; }
+.reaut { z-index: 260; }
+.reaut-txt { font-size: 13px; margin: 0 0 10px; }
+.reaut-mudancas { font-size: 13px; margin: 0 0 14px; padding-left: 18px; }
+.reaut-mudancas:empty { display: none; }
+.reaut-erro { font-size: 12.5px; color: var(--erro); }
+
+/* ── avisos, recortes do papel e arquivos ── */
 .aq-estado { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px; font-size: 12.5px; margin: 8px 0; }
 .aq-estado.erro { color: var(--erro); } .aq-estado.alerta { color: var(--aviso); } .aq-estado.ok { color: var(--sucesso); }
 .aq-estado-tit { font-weight: 650; margin-bottom: 4px; }
@@ -43,20 +130,10 @@
 .aq-recorte-lin { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; color: var(--cinza-700); font-size: 11.5px; }
 .aq-recorte-rot { min-width: 104px; }
 .aq-recorte-img { height: 24px; border: 1px solid #E5E7EB; border-radius: 4px; background: #fff; }   /* papel: claro nos dois temas */
-.aq-recorte-img.maior { height: 28px; }
-.aq-leitura { border: 1px solid var(--borda); border-radius: var(--raio); padding: 8px 12px; }
-.aq-leitura-lin { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--cinza-100); font-size: 12.5px; }
-.aq-leitura-lin:last-child { border-bottom: 0; }
-.aq-leitura-rot { flex: 1; }
-.aq-leitura-val { min-width: 70px; text-align: right; }
-.aq-conf { font-size: 10.5px; min-width: 36px; text-align: right; color: var(--cinza-400); }
-.aq-conf.alta { color: var(--sucesso); } .aq-conf.media { color: var(--aviso); }
 .aq-prazo { font-size: 11.5px; } .aq-prazo.ok { color: var(--sucesso); } .aq-prazo.alerta { color: var(--aviso); }
-.aq-parser-status { font-size: 12px; color: var(--cinza-500); margin-left: 8px; }
-.aq-link-laudo { font-size: 12px; }
 .aq-arq { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--borda); font-size: 12.5px; }
 .aq-arq:first-child { margin-top: 8px; }
-.aq-arq > a, .aq-link-laudo { color: var(--pri-600); overflow-wrap: anywhere; }
+.aq-arq > a { color: var(--pri-600); overflow-wrap: anywhere; }
 .aq-arq-det { color: var(--cinza-500); }
 .aq-arq-res:empty { display: none; }
 
