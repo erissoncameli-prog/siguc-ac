@@ -44,6 +44,10 @@ if (fs.existsSync(CHROMIUM_PATH)) {
   test.use({ launchOptions: { executablePath: CHROMIUM_PATH } });
 }
 
+// Leaflet da cópia do repositório: o teste não depende do unpkg.
+test.beforeEach(({ context }) => context.route(/unpkg\.com\/leaflet@[^/]+\/dist\/leaflet\.(js|css)$/,
+  r => r.fulfill({ path: path.join(__dirname, 'fixtures/vendor/leaflet.' + r.request().url().split('.').pop()) })));
+
 // ── Fixture no formato que agua_publico_coletas() devolve (migration
 // 297) — mesmas 2 bacias/3 campanhas de tests/agua-relatorios.test.js,
 // só que já no formato "achatado" da RPC pública (sem os campos que a
@@ -75,9 +79,9 @@ const CABECALHO_PUBLICO = {
   logoGoverno: null, logoSecr: null,
 };
 
-// Stub deliberadamente SEM `.from` e SEM `.auth` — só `.rpc`, as três
+// Stub deliberadamente SEM `.auth` e com um `.from` que estoura — só `.rpc`, as três
 // funções que a migration 297 abre para `anon`. Qualquer tentativa da
-// página de usar `.from()` ou `db.auth.*` estoura "is not a function"
+// página de ler tabela ou usar `db.auth.*` lança erro
 // (ver item 2 do cabeçalho).
 async function abrirPainelPublicoComStub(page, { coletas, pontos, cabecalho } = {}) {
   await page.route('**/cdn.jsdelivr.net/**', route => route.abort());
@@ -87,6 +91,7 @@ async function abrirPainelPublicoComStub(page, { coletas, pontos, cabecalho } = 
     window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'fake-anon-key' });
     window.supabase = {
       createClient: () => ({
+        from: t => { throw new Error('o painel público não lê tabela: ' + t) },   // existe só porque js/queryLogger.js o embrulha
         rpc: async (nome) => {
           if (nome === 'agua_publico_coletas') return { data: coletas, error: null };
           if (nome === 'agua_publico_pontos') return { data: pontos, error: null };

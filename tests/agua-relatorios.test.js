@@ -52,6 +52,10 @@ if (fs.existsSync(CHROMIUM_PATH)) {
   test.use({ launchOptions: { executablePath: CHROMIUM_PATH } });
 }
 
+// Leaflet da cópia do repositório: o teste não depende do unpkg.
+test.beforeEach(({ context }) => context.route(/unpkg\.com\/leaflet@[^/]+\/dist\/leaflet\.(js|css)$/,
+  r => r.fulfill({ path: path.join(__dirname, 'fixtures/vendor/leaflet.' + r.request().url().split('.').pop()) })));
+
 test.beforeAll(() => { fs.mkdirSync(OUT_DIR, { recursive: true }); });
 
 // Fixture no formato de vw_agua_coletas_detalhe (migration 249/260) —

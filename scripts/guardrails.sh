@@ -91,6 +91,14 @@ else
   verde "✓ Todas as actions de workflow pinadas em SHA."
 fi
 
+# 8. CRÍTICO: arquivo guardado no aparelho mudou e o contador do app não subiu (o aparelho ficaria no antigo)
+if node scripts/versoes-apps.js ${GUARDA_BASE:-}; then
+  verde "✓ Contadores dos apps (pwa/sw.js) acompanham os arquivos."
+else
+  vermelho "✗ CRÍTICO: suba o contador do app em pwa/sw.js (VERSOES)."
+  FALHAS=$((FALHAS+1))
+fi
+
 echo "──────────────────────────────────────────────────────"
 echo "Falhas críticas: $FALHAS | Avisos: $AVISOS"
 

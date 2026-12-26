@@ -17,7 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with: { fetch-depth: 0 }   # a guarda dos contadores dos apps compara com o que estava publicado
       - name: Guardrails estáticos
+        env:
+          GUARDA_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash scripts/guardrails.sh
 
   # ── 2. Varredura de segredos (gitleaks) ─────────────────────────

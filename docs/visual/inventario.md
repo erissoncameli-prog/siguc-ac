@@ -3,12 +3,12 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 47 · **já no design system (body.mesa):** 47 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1321 · **emojis:** 273 · **style inline:** 2449 · **JS inline:** 34222 linhas
+**Telas de mesa:** 47 · **já no design system (body.mesa):** 47 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1322 · **emojis:** 273 · **style inline:** 2449 · **JS inline:** 34162 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
-| A | `agua-conferencia` | sim | 0 | 1 | 0 | 2 | 371 |  |
-| A | `agua-laudos` | sim | 0 | 1 | 0 | 3 | 508 |  |
+| A | `agua-conferencia` | sim | 0 | 1 | 0 | 2 | 332 |  |
+| A | `agua-laudos` | sim | 0 | 1 | 0 | 3 | 461 |  |
 | A | `agua-mapa` | sim | 0 | 2 | 1 | 3 | 334 |  |
 | A | `agua-pontos` | sim | 0 | 1 | 1 | 5 | 723 |  |
 | A | `agua-relatorios` | sim | 0 | 1 | 0 | 0 | 373 |  |
@@ -49,7 +49,7 @@
 | C | `frota-viagens` | sim | 0 | 9 | 0 | 44 | 842 |  |
 | D | `mapa` | sim | 1 | 805 | 263 | 973 | 7456 |  |
 | D | `analise-cientifica-biomonitor` | sim | 0 | 1 | 0 | 1 | 108 |  |
-| D | `relatorios-biomonitor` | sim | 0 | 200 | 1 | 175 | 2823 |  |
+| D | `relatorios-biomonitor` | sim | 0 | 201 | 1 | 175 | 2849 |  |
 | D | `relatorios-brigadas` | sim | 0 | 95 | 0 | 132 | 2407 |  |
 | D | `validacao-campo` | sim | 0 | 25 | 5 | 56 | 1671 |  |
 | — | `fundo-amazonia` | sim | 0 | 2 | 0 | 0 | 237 |  |

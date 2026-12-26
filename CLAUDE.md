@@ -4587,7 +4587,7 @@ produção) já autoriza o app a gravar. ROPA sem entrada nova: TRAT-018
 
 **GPS é PONTUAL** (`bGpsUmaLeitura`), não contínuo como Brigadas/
 Biomonitor — só compara com a coordenada cadastrada do ponto
-(auditoria), sem indicador ao vivo. Divergência > 1 km vira aviso não
+(auditoria), sem indicador ao vivo. Divergência acima de 150 m vira aviso não
 bloqueante, nunca trava o salvamento.
 
 Bucket próprio `agua-fotos-campo` (privado desde o nascimento,
@@ -5388,7 +5388,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   outro ponto → bloqueia como sempre), `nao_confirmado` (nada legível
   o bastante; a tela mostra o RECORTE do papel e o técnico libera com
   o olho dele — nunca há botão de escape para `divergente`) e
-  `confere` (≥1 confirmação forte e nenhuma contradição). Ano
+  `confere` (data E lugar confirmados; ver a regra de 26/12/2026 abaixo). Ano
   implausível (fora de 2015..ano+1) com dia e mês batendo é ruído de
   scanner, não outra amostra; procedência casa por semelhança
   (Levenshtein com tolerância de 1 erro a cada 4 letras, exigindo a
@@ -5406,6 +5406,29 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
 - Pendente para a Entrega 3: cadastro de template pela mesa (hoje é
   SQL direto), `agua_prazos_analise`, segundo laboratório (estrutura
   já suporta, falta amostra para calibrar).
+
+## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entrega 1 da revisão, migration 408, 26/12/2026)
+Objetivo: não perder nem trocar dado. Faltam as entregas 2 a 5, à espera do dono.
+**App** (regras puras em `js/agua-campo.js`):
+- **Abre pelo que está guardado** (sessão, PIN, coletor) e confere a conta por trás; nunca `await db.auth…` antes da primeira tela
+  (com a sessão vencida e sem sinal leva 25 s). Conta só é barrada com `ativo` falso numa linha devolvida; resposta vazia não conta.
+- **Fila**: `aOfflinePegar` tira da fila só o que está pendente e fora de correção; "enviando" de uma sessão que morreu volta sozinho. Queda de
+  rede não é recusa. Reenvio não grava por cima (`ignoreDuplicates`); corrigir a já recebida só vale enquanto `aguardando_lab`.
+- Rascunho por pessoa, com o `uuid` da coleta fixo desde que o formulário abre. GPS lido ao SALVAR. Data = dia no aparelho (`aDiaLocal`).
+- **Número digitado = `type="text" inputmode="decimal"` + `aLerNumero`** (vírgula ou ponto; `NaN` = ilegível, nunca vira vazio), no app e na mesa.
+**Mesa** (Laudos e Conferência; comum em `js/agua-lancamento.js`):
+- **Tudo que espera resposta guarda a coleta e confere no fim** (`const c = _aberta`; `_aberta === c`): salvar, enviar arquivo, alertas, leitura do
+  PDF. Nunca reler a janela depois de um `await`. Salvando, a janela não fecha; com algo digitado, pergunta antes (`aguaPodeFechar`).
+- **Identidade do laudo = data E lugar**, contra todos os pontos: 12 dos 17 dividem rio, então o rio sozinho dá `nao_confirmado`. "Acre",
+  "Branco" e "Tarauacá" são rio e nome de município: o lugar é lido fora do trecho "Rio X".
+- **"<1"** grava metade do limite na coluna e o limite em `censurados`; o campo mostra "<1" de volta.
+- `aguaAlertasAvaliar` devolve `null` quando não deu para conferir (`[]` = nada a conferir): a mesa avisa e pergunta antes de salvar.
+- Select de laboratório leva o da própria coleta mesmo inativo (senão salvar o apagaria).
+**Painel**: cor de texto e grade dos gráficos por `--agv-*` (`js/agua-iqa-visual.js`; só a mesa define, em `css/agua-painel-mesa.css`). No escuro só
+Ótima e Péssima mudam de tom. O cartão azul nunca recebe o fundo do tema.
+**Service worker, os 7 apps**: a versão nova só entra com TODOS os arquivos do shell, e arquivo do shell não é mais atualizado um a um. Sem subir o
+contador o aparelho fica no arquivo antigo: `scripts/versoes-apps.js` (guardrails, item 8) reprova.
+Guardas: `tests/agua-campo.test.js` (15), `agua-mesa-lancamento` (10), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19).
 
 ## Regra do sistema — gabarito de laudo e prazo de preservação (Água)
 Entrega 3 do plano em `docs/qualidade-agua/plano-leitura-laudo-e-alertas.md`

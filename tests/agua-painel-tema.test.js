@@ -58,7 +58,8 @@ for (const pagina of ['agua-relatorios', 'agua-laudos', 'agua-conferencia', 'rh-
         marca ? marcas++ : textos++;
         if (texto && !marca && n < 3.5) ruins.push(`${n.toFixed(1)} "${texto.slice(0, 40)}"`);
         // trilho vazio do medidor e barra de valor baixo são discretos de propósito: cobra só as cores de faixa e de situação
-        if (marca && e.matches('circle') && n < 2.9) ruins.push(`${n.toFixed(1)} marca ${s.stroke} ${s.fill}`);
+        // o cinza (#9CA3AF) é "sem faixa", apagado de propósito
+        if (marca && e.matches('circle') && n < 2.9 && ![s.fill, s.stroke].includes('rgb(156, 163, 175)')) ruins.push(`${n.toFixed(1)} marca ${s.stroke} ${s.fill}`);
       }
       return { textos, marcas, ruins };
     });

@@ -20,6 +20,11 @@
 //    fillOpacity 0), nunca some do mapa.
 
 const { test, expect } = require('@playwright/test');
+const path = require('node:path');
+
+// Leaflet da cópia do repositório: o teste não depende do unpkg.
+test.beforeEach(({ context }) => context.route(/unpkg\.com\/leaflet@[^/]+\/dist\/leaflet\.(js|css)$/,
+  r => r.fulfill({ path: path.join(__dirname, 'fixtures/vendor/leaflet.' + r.request().url().split('.').pop()) })));
 
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
 const PAGINA = `${BASE}/pages/agua-mapa.html`;
