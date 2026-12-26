@@ -1,0 +1,125 @@
+// ── Páginas do pesquisador: o que todas têm em comum ─────────────────────────
+// Carregar depois de supabase-js e js/env-loader.js. Publica `db` (nulo até ptPronto), topo, rodapé, conta, avisos e campos.
+// REGRA: nada usa `db` antes de `await ptPronto`. As telas já ficaram paradas em "Carregando…" por causa disso (26/12/2026).
+// O topo sai de <header id="pt-topo" data-ativo="inicio|publicas|dados|pedido" data-conta="sim|nao|ver">:
+//   sim = página que exige conta; nao = entrada e cadastro; ver = página pública, que mostra o menu da conta a quem está dentro.
+let db
+const $ = id => document.getElementById(id)
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+
+const PT_TITULACAO = { graduando: 'Graduando(a)', graduado: 'Graduado(a)', especialista: 'Especialista', mestrando: 'Mestrando(a)', mestre: 'Mestre', doutorando: 'Doutorando(a)', doutor: 'Doutor(a)', pos_doutor: 'Pós-doutor(a)' }
+const PT_AREA = { ciencias_agrarias: 'Ciências Agrárias', ciencias_ambientais: 'Ciências Ambientais e Ecologia', ciencias_biologicas: 'Ciências Biológicas', ciencias_da_saude: 'Ciências da Saúde', ciencias_exatas: 'Ciências Exatas e da Terra',
+  ciencias_humanas: 'Ciências Humanas', ciencias_sociais: 'Ciências Sociais Aplicadas', engenharias: 'Engenharias', linguistica: 'Linguística, Letras e Artes', multidisciplinar: 'Multidisciplinar', outro: 'Outra área' }
+const ptOpcoes = (mapa, vazio = 'Escolha') => `<option value="">${vazio}</option>` + Object.entries(mapa).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')
+const ptRascunhoChave = usuario => 'siguc_pedido_rascunho:' + usuario
+
+const ptPronto = loadEnv().then(({ supabaseUrl, supabaseKey }) => (db = supabase.createClient(supabaseUrl, supabaseKey)))
+ptPronto.catch(() => ptAviso('Sem conexão com o sistema. Recarregue a página em alguns minutos.', true))
+// a página só monta depois do script inteiro lido
+const ptIniciar = fn => ptPronto.then(fn).catch(e => { console.error('[portal]', e); ptAviso('Não foi possível carregar agora. Recarregue a página.', true) })
+
+function ptTopo(logado) {
+  const h = $('pt-topo'); if (!h) return
+  const a = h.dataset.ativo, item = (id, url, txt) => `<a href="${url}"${a === id ? ' aria-current="page"' : ''}>${txt}</a>`
+  h.className = 'pt-topo'
+  h.innerHTML = `<div><a class="pt-marca" href="${logado ? 'portal-pesquisador.html' : 'login-pesquisador.html'}">SIGUC</a>
+    <nav class="pt-nav" aria-label="Páginas">${logado ? item('inicio', 'portal-pesquisador.html', 'Minhas pesquisas') : ''}${item('publicas', 'pesquisas-publicas.html', logado ? '<span class="pt-so-largo">Pesquisas&nbsp;</span><span>publicadas</span>' : 'Pesquisas publicadas')}${logado ? item('dados', 'perfil-pesquisador.html', 'Meus dados') : ''}</nav>
+    <div class="pt-dir"><button type="button" class="pt-bt" id="pt-ajuda" hidden>Ajuda</button>${window.SigucTema ? SigucTema.seletorHTML() : ''}
+      ${logado ? '<button type="button" class="pt-bt" id="pt-sair">Sair</button>' : a === 'entrar' ? '' : '<a class="btn btn-secondary" href="login-pesquisador.html">Entrar</a>'}</div></div>`
+}
+async function ptRodape() {
+  const f = $('pt-rodape'); if (!f) return
+  f.className = 'pt-rodape'
+  f.innerHTML = '<div><span class="pt-logos" hidden></span><p>Secretaria de Estado do Meio Ambiente do Acre</p><a href="privacidade.html">Privacidade</a><a href="../index.html">Sou servidor</a></div>'
+  try {
+    await ptPronto
+    const { data } = await db.from('config_sistema').select('dados').eq('id', 1).single(), l = data?.dados?.logos || {}
+    const imgs = [[l.governo_url, 'Governo do Acre'], [l.secretaria_url, 'SEMA/AC']].filter(x => x[0])
+    if (imgs.length) { const s = f.querySelector('.pt-logos'); s.innerHTML = imgs.map(([u, t]) => `<img src="${esc(u)}" alt="${t}">`).join(''); s.hidden = false }
+  } catch (_) { /* sem logo, o texto basta */ }
+}
+
+// Conta aberta e ativa, ou volta para a entrada. Falha de rede NÃO derruba a sessão: lança, e a página avisa.
+async function ptExigirConta(voltar = '') {
+  const { data: { session } } = await db.auth.getSession()
+  if (!session) { location.replace('login-pesquisador.html' + voltar); return null }
+  const { data, error } = await db.from('pesquisadores').select('*').eq('user_id', session.user.id).maybeSingle()
+  if (error) throw error
+  if (!data || !data.ativo) { await db.auth.signOut(); location.replace('login-pesquisador.html?msg=sem_conta'); return null }
+  return data
+}
+async function ptSair(b) {
+  const { data: { session } } = await db.auth.getSession(), k = session && ptRascunhoChave(session.user.id)
+  let tem = false; try { tem = !!(k && localStorage.getItem(k)) } catch (_) { /* navegação privada */ }
+  if (tem && b.dataset.certeza !== '1') {   // o rascunho tem CPF da equipe: não fica no computador depois de sair
+    b.dataset.certeza = '1'; b.textContent = 'Sair mesmo?'; ptAviso('Há um pedido em rascunho neste computador. Se você sair, ele será apagado.', true)
+    setTimeout(() => { b.dataset.certeza = ''; b.textContent = 'Sair' }, 6000); return
+  }
+  if (tem) localStorage.removeItem(k)
+  window.ptSaindo = true
+  await db.auth.signOut(); location.replace('login-pesquisador.html')
+}
+
+function ptAviso(msg, erro = false) {
+  let el = $('toast-pub')
+  if (!el) { el = document.createElement('div'); el.id = 'toast-pub'; el.setAttribute('role', 'status'); document.body.appendChild(el) }
+  el.textContent = msg; el.className = 'toast-pub show' + (erro ? ' erro' : '')
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), erro ? 6000 : 3500)
+}
+// Trava o botão e diz o que está acontecendo; devolve quem desfaz. A largura não muda.
+function ptEspera(b, txt) {
+  const antes = b.textContent; b.style.minWidth = b.offsetWidth + 'px'; b.disabled = true; b.textContent = txt
+  return () => { b.disabled = false; b.textContent = antes; b.style.minWidth = '' }
+}
+// Erros ao lado do campo: ptErros([['id', 'texto'] | falso…]) devolve true quando não há nenhum
+function ptErros(lista) {
+  document.querySelectorAll('.pt-err').forEach(x => x.remove())
+  document.querySelectorAll('[aria-invalid]').forEach(x => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby') })
+  const erros = lista.filter(Boolean)
+  for (const [id, txt] of erros) {
+    const c = $(id); c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', 'e-' + id)
+    c.insertAdjacentHTML('afterend', `<span class="pt-err" id="e-${id}" role="alert">${esc(txt)}</span>`)
+  }
+  if (erros.length) $(erros[0][0]).focus()
+  return !erros.length
+}
+function ptCaixa(id, txt) { const e = $(id); e.textContent = txt || ''; e.hidden = !txt }
+
+function validarCPF(cpf) {
+  cpf = String(cpf).replace(/\D/g, '')
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false
+  const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +cpf[i] * (n + 1 - i); return (s * 10) % 11 % 10 }
+  return dv(9) === +cpf[9] && dv(10) === +cpf[10]
+}
+const ptCPF = v => String(v || '').replace(/\D/g, '').slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/, '$1-$2')
+document.addEventListener('input', ev => { if (ev.target.matches('[data-cpf]')) ev.target.value = ptCPF(ev.target.value) })
+const ptEmailOk = e => /^\S+@\S+\.\S+$/.test(e)
+const ptSenhaFalta = s => [s.length < 8 && 'pelo menos 8 caracteres', !/[A-Z]/.test(s) && 'uma letra maiúscula', !/[a-z]/.test(s) && 'uma letra minúscula', !/\d/.test(s) && 'um número'].filter(Boolean)
+
+// Janela com documento longo: fecha no Esc quando `fechavel`. Devolve o elemento.
+function ptJanela(cabeca, corpo, pe, fechavel) {
+  const origem = document.activeElement, ov = document.createElement('div')
+  ov.className = 'portal pt-janela'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Documento')
+  ov.innerHTML = `<div><header>${cabeca}</header><div class="pt-doc" tabindex="0">${corpo}</div><footer>${pe}</footer></div>`
+  ov.fechar = () => { document.removeEventListener('keydown', tecla, true); ov.remove(); origem?.focus?.() }
+  const tecla = ev => {
+    if (ev.key === 'Escape' && fechavel) ov.fechar()
+    if (ev.key !== 'Tab') return
+    const f = [...ov.querySelectorAll('a[href], button:not(:disabled), input, [tabindex="0"]')], i = f.indexOf(document.activeElement)
+    if (ev.shiftKey ? i <= 0 : i === f.length - 1) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus() }
+  }
+  document.addEventListener('keydown', tecla, true)
+  if (fechavel) ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('[data-fechar]')) ov.fechar() })
+  document.body.appendChild(ov); ov.querySelector('.pt-doc').focus()
+  return ov
+}
+
+document.addEventListener('click', ev => {
+  if (ev.target.closest('#pt-ajuda')) return guiaAbrirCentral()
+  const s = ev.target.closest('#pt-sair'); if (s) ptSair(s)
+})
+{
+  const modo = $('pt-topo')?.dataset.conta
+  ptTopo(modo === 'sim'); ptRodape()
+  if (modo === 'ver') ptPronto.then(() => db.auth.getSession()).then(r => { if (r.data?.session) ptTopo(true) }).catch(() => {})
+}

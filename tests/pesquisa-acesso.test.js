@@ -20,7 +20,7 @@ async function preparar(page, cfg = {}) {
     window._sigucEnvPromise = Promise.resolve({ supabaseUrl: 'http://x', supabaseKey: 'k' })
     window.loadEnv = () => window._sigucEnvPromise
     const sessao = { user: { id: 'u1', email: 'p@x.invalid' }, access_token: 't' }
-    const conta = { id: 'c1', nome_completo: 'Pessoa Teste', email: 'p@x.invalid', ativo: true, ...(cfg.conta || {}) }
+    const conta = { id: 'c1', user_id: 'u1', nome_completo: 'Pessoa Teste', email: 'p@x.invalid', ativo: true, ...(cfg.conta || {}) }
     window.__args = {}
     const resp = (nome, args) => {
       window.__chamadas.push(nome); window.__args[nome] = args
@@ -31,6 +31,8 @@ async function preparar(page, cfg = {}) {
       if (nome === 'rpc:buscar_pesquisa_por_token') return { data: cfg.pesquisa }
       if (nome === 'rpc:pesq_submeter') return { data: { id: 'p1', numero_processo: 'PESQ/1', token_publico: 'tok' } }
       if (nome === 'from:pesquisadores') return { data: conta }
+      if (nome === 'from:pesquisas') return { data: cfg.pesquisas || [] }
+      if (nome === 'from:unidades_conservacao') return { data: [{ id: 'uc1', nome: 'Parque Chandless' }] }
       return { data: null }
     }
     const consulta = (nome, args) => {
@@ -42,7 +44,7 @@ async function preparar(page, cfg = {}) {
       } })
       return q
     }
-    let falhas = cfg.falharEnvio || 0
+    let falhas = sessionStorage.getItem('caiu') ? 0 : cfg.falharEnvio || 0; if (cfg.falharEnvio) sessionStorage.setItem('caiu', '1')   // só na 1ª abertura
     window.supabase = { createClient: () => ({
       from: t => consulta('from:' + t), rpc: (f, a) => consulta('rpc:' + f, a),
       auth: {
@@ -149,32 +151,66 @@ test('erro do banco aparece em português, sem o prefixo, e o texto digitado fic
   await expect(page.locator('#ac-acao textarea')).toHaveValue('curto')
 })
 
-test('envio que cai no meio continua o mesmo pedido, sem abrir outro', async ({ page }) => {
-  await preparar(page, { falharEnvio: 1 })
-  await page.goto(`${BASE}/pages/pesquisa-publica.html`)
-  await page.waitForFunction(() => window.__chamadas.includes('from:unidades_conservacao'))
-  const enviar = () => page.evaluate(async () => {
-    _formInicio = Date.now() - 200000
-    document.getElementById('captcha-resp').value = _captchaResp
-    _arquivos.formulario = new File(['a'], 'form.PDF', { type: 'application/pdf' })
-    _arquivos.oficio = new File(['o'], 'oficio.pdf', { type: 'application/pdf' })
-    _arquivos.proposta = new File(['b'], 'proposta sem extensao', { type: 'application/pdf' })
-    document.getElementById('p-imagem').checked = true; atualizarCondicionais()
-    _arquivos.uso_imagem = new File(['i'], 'imagem.pdf', { type: 'application/pdf' })
-    _equipe = [{ nome_completo: 'A' }]
-    await enviarSubmissao()
-  })
-  await enviar()
-  await expect(page.locator('#toast-pub')).toContainText('sem internet')
-  await enviar()
-  await expect(page.locator('#passo-sucesso')).toBeVisible()
-  const c = await page.evaluate(() => window.__chamadas)
-  expect(c.filter(x => x === 'rpc:pesq_submeter')).toHaveLength(1)
-  expect(c.filter(x => x === 'rpc:inserir_equipe_pesquisa_publica')).toHaveLength(1)
-  expect(c.filter(x => x === 'rpc:pesq_documento_registrar')).toHaveLength(4)
-  const ups = c.filter(x => x.startsWith('upload:'))
-  expect(ups.map(u => u.replace(/_\d+\./, '.'))).toEqual(['oficio.pdf', 'formulario.pdf', 'proposta.bin', 'proposta.bin', 'uso_imagem.pdf'].map(x => 'upload:p1/' + x))
-  expect(await page.evaluate(() => window.__args['rpc:pesq_submeter'].p.imagem)).toBe(true)
+const CONTA = { cpf: '529.982.247-25', rg: '1', telefone: '68 99999-0000', instituicao: 'Universidade', titulacao: 'mestrando', area_formacao: 'ciencias_da_saude' }
+async function abrirPedido(page, cfg = {}) {
+  await preparar(page, { conta: CONTA, ...cfg }); await page.goto(`${BASE}/pages/pesquisa-publica.html`)
+  await expect(page.locator('#conteudo')).toBeVisible()
+}
+const seguir = page => page.locator('#btn-seguir').click()
+async function projeto(page) {
+  await page.locator('#in-aceito').check(); await seguir(page)
+  await page.locator('#p-titulo').fill('Peixes de lagos de várzea'); await page.locator('#p-resumo').fill('Resumo do projeto. '.repeat(8))
+  await page.locator('#p-uc').selectOption('uc1'); await page.locator('#p-tipo').selectOption('fauna')
+  await page.locator('#p-inicio').fill('2030-01-10'); await page.locator('#p-fim').fill('2030-06-10'); await page.locator('#p-imagem').check()
+}
+async function documentos(page, tipos) { for (const t of tipos) await page.locator(`[data-doc="${t}"] input`).setInputFiles(pdf(t + '.PDF')) }
+
+test('envio que cai no meio continua o mesmo pedido, até depois de fechar a página', async ({ page }) => {
+  await abrirPedido(page, { falharEnvio: 1 }); await projeto(page); await seguir(page)
+  await page.locator('#btn-pessoa').click()
+  await page.locator('#m-nome').fill('Pessoa Dois'); await page.locator('#m-cpf').fill('11144477735'); await page.locator('#m-funcao').selectOption('bolsista'); await page.locator('#m-email').fill('d@x.invalid')
+  await page.locator('#form-pessoa [type=submit]').click(); await expect(page.locator('#lista-equipe')).toContainText('Pessoa Dois')
+  await seguir(page); await seguir(page); await expect(page.locator('#erro-parte')).toHaveText('Falta escolher: Ofício.')
+  await documentos(page, ['oficio', 'formulario', 'proposta', 'uso_imagem']); await seguir(page)
+  await expect(page.locator('#resumo')).toContainText('Pessoa Dois, Bolsista'); await expect(page.locator('#resumo')).toContainText('10/01/2030')
+  await seguir(page); await expect(page.locator('#erro-parte')).toContainText('sem internet')
+  const c1 = await page.evaluate(() => window.__chamadas)
+  expect(c1.filter(x => x === 'rpc:pesq_submeter')).toHaveLength(1); expect(await page.evaluate(() => window.__args['rpc:pesq_submeter'].p)).toMatchObject({ imagem: true, uc_id: 'uc1', coleta: false })
+  // fecha e abre: o que já foi continua feito, e o projeto não pode mais mudar
+  page.on('dialog', d => d.accept()); await page.reload(); await expect(page.locator('#retomado-txt')).toContainText('O pedido PESQ/1 já foi registrado')
+  await expect(page.locator('[data-doc="oficio"]')).toContainText('Já enviado'); await expect(page.locator('[data-ir="projeto"]')).toBeDisabled()
+  await documentos(page, ['proposta', 'uso_imagem']); await seguir(page); await seguir(page)
+  await expect(page.locator('#passo-sucesso')).toContainText('PESQ/1')
+  const c2 = await page.evaluate(() => window.__chamadas)
+  expect(c2.filter(x => /pesq_submeter|inserir_equipe/.test(x))).toEqual([])
+  expect(c2.filter(x => x.startsWith('upload:')).map(u => u.replace(/_\d+\./, '.'))).toEqual(['upload:p1/proposta.pdf', 'upload:p1/uso_imagem.pdf'])
+  expect(await page.evaluate(() => localStorage.length)).toBe(0)          // enviado: o rascunho, com CPF da equipe, some
+})
+
+test('pedido: rascunho volta inteiro, erros aparecem no campo e sair da conta apaga', async ({ page }) => {
+  await abrirPedido(page); await seguir(page); await expect(page.locator('#erro-parte')).toContainText('Marque que você leu')
+  await projeto(page); await page.locator('#p-titulo').fill('curto'); await page.locator('#p-inicio').fill('2020-01-01'); await seguir(page)
+  await expect(page.locator('#e-p-titulo')).toBeVisible(); await expect(page.locator('#p-titulo')).toBeFocused(); await expect(page.locator('#aviso-60')).toContainText('60 dias')
+  await page.locator('#p-titulo').fill('Peixes de lagos de várzea'); await expect(page.locator('#rascunho')).toContainText('Rascunho salvo')
+  await page.reload(); await expect(page.locator('#p-titulo')).toHaveValue('Peixes de lagos de várzea'); await expect(page.locator('#p-uc')).toHaveValue('uc1'); await expect(page.locator('#p-imagem')).toBeChecked()
+  await page.locator('#pt-sair').click(); await expect(page.locator('#toast-pub')).toContainText('será apagado'); await page.locator('#pt-sair').click()
+  await page.waitForURL('**/login-pesquisador.html'); expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('rascunho')))).toEqual([])
+})
+
+const LINHA = { id: 'p1', titulo: 'Primatas <img src=x onerror="window.__invadiu=1">', numero_processo: 'PESQ/1', token_publico: 'tok', criado_em: '2026-12-01', unidades_conservacao: { nome: 'Parque' } }
+test('portal: abre no que falta fazer; termo já enviado não é cobrado de novo', async ({ page }) => {
+  await preparar(page, { detalhe: DETALHE, pesquisas: [
+    { ...LINHA, etapa: 'submetida', complementacao_solicitada: true, complementacao_motivo: 'Refaça o ofício', complementacao_prazo: '2030-01-10' },
+    { ...LINHA, id: 'p2', etapa: 'pareceres' }, { ...LINHA, id: 'p3', etapa: 'encerrada', resultado: 'concluida' }] })
+  await page.goto(`${BASE}/pages/portal-pesquisador.html`)
+  await expect(page.locator('#bv-titulo')).toHaveText('Falta 1 coisa sua'); await expect(page.locator('#pendencias')).toContainText('Refaça o ofício')
+  await expect(page.locator('#pendencias a')).toHaveAttribute('href', 'pesquisa-status.html?token=tok')
+  await expect(page.locator('#lista-pesquisas li')).toHaveCount(3); await expect(page.locator('#lista-pesquisas')).toContainText('Com a SEMA: pareceres')
+  expect(await page.evaluate(() => window.__invadiu)).toBeUndefined()
+})
+test('portal: termo enviado e aguardando a SEMA não vira pendência', async ({ page }) => {
+  await preparar(page, { pesquisas: [{ ...LINHA, etapa: 'termos' }], detalhe: { pesquisa: { etapa: 'termos' }, exigidos: [{ tipo: 'termo_compromisso', situacao: 'enviado' }] } })
+  await page.goto(`${BASE}/pages/portal-pesquisador.html`); await expect(page.locator('#bv-titulo')).toHaveText('Nada pendente com você')
 })
 
 test('login do pesquisador chega ao portal', async ({ page }) => {
@@ -187,7 +223,7 @@ test('login do pesquisador chega ao portal', async ({ page }) => {
 })
 
 // 26/12/2026: as quatro telas usavam o banco antes de ele existir e paravam em "Carregando…"
-for (const [pagina, pronto] of [['portal-pesquisador', 'Marina|Teste|pesquisa'], ['perfil-pesquisador', 'Pessoa Teste'], ['redefinir-senha-pesquisador', 'Nova senha']]) {
+for (const [pagina, pronto] of [['portal-pesquisador', 'Olá, Pessoa'], ['perfil-pesquisador', 'Identificação'], ['redefinir-senha-pesquisador', 'Nova senha']]) {
   test(`${pagina} abre até o fim, sem erro`, async ({ page }) => {
     const erros = []; page.on('pageerror', e => erros.push(e.message))
     await preparar(page); await page.goto(`${BASE}/pages/${pagina}.html`)
@@ -202,13 +238,36 @@ test('portal sem sessão volta para o login', async ({ page }) => {
 })
 
 test('pedido: o que falta no cadastro pode ser preenchido e volta para o cadastro', async ({ page }) => {
-  await preparar(page, { conta: { cpf: '529.982.247-25', instituicao: 'Universidade', titulacao: 'mestrando', area_formacao: 'ciencias_da_saude' } })
-  await page.goto(`${BASE}/pages/pesquisa-publica.html`)
-  await page.waitForFunction(() => window.__chamadas.includes('from:unidades_conservacao'))
-  await page.evaluate(() => { _inScrollado = true; document.getElementById('in-aceito').checked = true; aceitarIN() })
-  await expect(page.locator('#p-area-formacao')).toHaveValue('ciencias_da_saude')
-  await page.locator('#p-rg').fill('123'); await page.locator('#p-tel').fill('68 99999-0000')
-  await page.locator('#passo1 .btn-primary').click()
-  await expect(page.locator('#passo2')).toBeVisible()
+  await abrirPedido(page, { conta: { ...CONTA, rg: null, telefone: null } }); await projeto(page)
+  await seguir(page); await expect(page.locator('#e-f-rg')).toBeVisible()
+  await expect(page.locator('#f-instituicao')).toBeHidden()
+  await page.locator('#f-rg').fill('123'); await page.locator('#f-telefone').fill('68 99999-0000'); await seguir(page)
+  await expect(page.locator('[data-parte="equipe"]')).toBeVisible()
   expect(await page.evaluate(() => window.__args['update:pesquisadores'])).toEqual({ rg: '123', telefone: '68 99999-0000' })
+})
+
+// Padrão visual: tokens do sistema, sem emoji, letra de 13 px ou mais, sem rolagem de lado, nos dois temas
+const PAGINAS = ['login-pesquisador', 'cadastro-pesquisador', 'portal-pesquisador', 'perfil-pesquisador', 'pesquisa-publica', 'pesquisa-status', 'pesquisas-publicas', 'validar-aap', 'redefinir-senha-pesquisador']
+for (const pagina of PAGINAS) test(`${pagina}: padrão do sistema a 360 px, claro e escuro`, async ({ page }) => {
+  const html = fs.readFileSync(path.join(__dirname, '../pages', pagina + '.html'), 'utf8')
+  expect(html).not.toMatch(/<style|#[0-9a-f]{6}\b(?<!#F3F5F3)|[\u{1F300}-\u{1FAFF}]/iu)
+  await page.setViewportSize({ width: 360, height: 760 }); await page.emulateMedia({ reducedMotion: 'reduce' })   // sem medir cor no meio da transição
+  await preparar(page, { logado: !/login|cadastro/.test(pagina), conta: CONTA, pesquisas: [{ ...LINHA, etapa: 'em_campo', aap_numero: 'AAP-1', aap_validade: '2030-01-01' }], pesquisa: PESQUISA, detalhe: DETALHE })
+  await page.goto(`${BASE}/pages/${pagina}.html${pagina === 'pesquisa-status' ? '?token=tok' : ''}`); await page.waitForTimeout(700)
+  for (const tema of ['claro', 'escuro']) {
+    const r = await page.evaluate(t => {
+      SigucTema.definir(t)
+      const rgb = c => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = c; k.fillRect(0, 0, 1, 1); return [...k.getImageData(0, 0, 1, 1).data] }
+      const lum = ([a, b, c]) => { const f = x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 }; return .2126 * f(a) + .7152 * f(b) + .0722 * f(c) }
+      const ruins = []
+      for (const el of document.querySelectorAll('.portal *')) {
+        const texto = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (!texto || !el.checkVisibility() || el.closest('.mesa-tema, :disabled, option')) continue
+        const s = getComputedStyle(el); let f = el, fundo; while (f && (!fundo || fundo[3] < 255)) { fundo = rgb(getComputedStyle(f).backgroundColor); f = f.parentElement }
+        const [a, b] = [lum(rgb(s.color)), lum(fundo)].sort((x, y) => y - x), c = (a + .05) / (b + .05)
+        if (c < 4.5 || parseFloat(s.fontSize) < 13) ruins.push(`${el.textContent.trim().slice(0, 40)}: ${c.toFixed(1)} ${s.fontSize}`)
+      }
+      return { ruins, sobra: document.documentElement.scrollWidth - innerWidth }
+    }, tema)
+    expect(r, tema).toEqual({ ruins: [], sobra: 0 })
+  }
 })
