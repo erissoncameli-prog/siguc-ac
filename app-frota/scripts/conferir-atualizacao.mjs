@@ -3,8 +3,10 @@
 // cada pacote, web-N.zip + web-N.md: 2 = boa, 3 = não abre e mexe no banco interno, 4 = assinada por outra chave.
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 
 const PASTA = process.argv[2], PKG = 'br.gov.ac.sema.siguc.frota', PORTA = 8099
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 256e6, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
@@ -18,6 +20,8 @@ const servidor = createServer((q, r) => { try { r.end(readFileSync(join(PASTA, q
 async function naTela(codigo) {
   const pid = adb('shell', 'pidof', PKG)
   adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`)
+  // Porta de depuração do emulador, na própria máquina: não sai para a rede e não tem https.
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
   const alvo = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(p => p.type === 'page')
   const ws = new WebSocket(alvo.webSocketDebuggerUrl)
   await new Promise((s, e) => { ws.onopen = s; ws.onerror = () => e(new Error('sem depuração')) })
@@ -79,6 +83,24 @@ try {
   await ate(noLogin('0.0.6'), 'APK novo por cima: valem as telas dele')
   await ate(`${baixados}.then(b => b === '')`, 'e os pacotes antigos saem do celular')
   ok((await naTela(`fOfflineGetConfig('conferencia')`)) === 'guardado', 'com tudo o que estava guardado')
+
+  // ── Leitor de fotos (js/leitor-foto.js): motor, modelos e processo à parte nesta WebView ──
+  const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '../..'), FOTO = createRequire(import.meta.url)(join(RAIZ, 'tests/fixtures/leitor-fotos.js'))
+  const LEITOR = join(RAIZ, 'js/vendor/leitor'), QR = 'http://www.sefaznet.ac.gov.br/nfce/qrcode?p=35080599999090910270550010000000015180051273|2|1|1|AB5E27CEC03B40FCA2F903FB6AC49F239DA2D17D'
+  ok(await naTela('leitorFotoSuportado()'), 'esta WebView dá conta do leitor de fotos')
+  await naTela(`window.__arq = {}; window.fetch = (f => (u, o) => { const m = String(u).match(/^https:\\/\\/siguc-ac\\.vercel\\.app\\/js\\/vendor\\/leitor\\/(.+)$/); return m ? Promise.resolve(new Response(window.__arq[m[1]])) : f(u, o) })(window.fetch); 0`)
+  for (const f of readdirSync(LEITOR)) await naTela(`window.__arq['${f}'] = Uint8Array.from(atob('${readFileSync(join(LEITOR, f)).toString('base64')}'), c => c.charCodeAt(0)); 0`)
+  ok(await naTela('leitorFotoBaixar()'), 'baixa e confere a impressão digital dos arquivos')
+  await reabrir()
+  await ate(noLogin('0.0.6'), 'reaberto')
+  ok(await naTela(`Promise.all([leitorFotoPronto('cupom'), leitorFotoPronto('painel')]).then(r => r.every(Boolean))`), 'o leitor continua guardado')
+  const medir = async codigo => { const t0 = Date.now(), r = await naTela(codigo); return [r, ((Date.now() - t0) / 1000).toFixed(1)] }
+  const [nota, s1] = await medir(`leitorFotoCodigo((${FOTO.cupom})(${JSON.stringify(QR)})).then(t => fcuLer(t)?.numero)`)
+  ok(nota === 1, `lê o QR do cupom (${s1} s)`)
+  const [km, s2] = await medir(`leitorFotoPainel((${FOTO.painel})('048275'), 48210, 'hodometro').then(r => r && r.valor)`)
+  ok(km === 48275, `lê o painel (${s2} s, com a abertura do motor)`)
+  const [de_novo, s3] = await medir(`leitorFotoPainel((${FOTO.painel})('048275'), 48210, 'hodometro').then(r => r && r.valor)`)
+  ok(de_novo === 48275, `e de novo (${s3} s)`)
   console.log(`${n} conferências ok`)
 } catch (e) {
   console.error(e.message)
