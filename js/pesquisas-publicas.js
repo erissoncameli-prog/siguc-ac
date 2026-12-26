@@ -1,12 +1,11 @@
 // Banco público de pesquisas: estudos do acervo + pesquisas autorizadas (pesquisa_banco_publico, migration 404).
 // Busca em memória, sem acento. O filtro vai para o endereço, para poder copiar o link. ?estudo=<id> mostra um estudo só.
 ;(async () => {
-  const $ = id => document.getElementById(id), PAG = 30
-  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const PAG = 30
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   const falhou = () => { $('pp-conta').textContent = 'Não foi possível carregar agora. Tente de novo em alguns minutos.' }
-  let db, d, n = PAG
-  try { const { supabaseUrl, supabaseKey } = await loadEnv(); db = supabase.createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } }); const r = await db.rpc('pesquisa_banco_publico'); if (r.error || !r.data) throw r.error; d = r.data } catch (_) { return falhou() }
+  let d, n = PAG
+  try { await ptPronto; const r = await db.rpc('pesquisa_banco_publico'); if (r.error || !r.data) throw r.error; d = r.data } catch (_) { return falhou() }
   const nome = Object.fromEntries((d.ucs || []).map(u => [u.id, u.nome]))
   const itens = [...(d.pesquisas || []).map(p => ({ ...p, k: 'pesquisa' })), ...(d.estudos || []).map(e => ({ ...e, k: 'estudo' }))]
     .map(x => ({ ...x, onde: (x.ucs || []).map(u => nome[u]).filter(Boolean).join(', ') })).map(x => ({ ...x, t: norm([x.titulo, x.autores, x.instituicao, x.resumo, x.referencia, x.onde, x.ano].join(' ')) }))
@@ -22,14 +21,14 @@
   const pedido = x => `mailto:${encodeURIComponent(d.email)}?subject=${encodeURIComponent('Pedido de estudo: ' + x.titulo.slice(0, 90))}&body=${encodeURIComponent('Gostaria de ler este estudo:\n\n' + citacao(x) + '\n\nMeu nome:\nPara que vou usar:')}`
   const estudo = x => `<li><p class="pp-tit"><a href="?estudo=${esc(x.id)}" data-so="${esc(x.id)}">${esc(x.titulo)}</a></p><p class="pp-meta">${esc(x.autores)}</p>${x.referencia ? `<p class="pp-meta">${esc(x.referencia)}</p>` : ''}
       <p class="pp-meta">Estudo publicado${x.ano ? ' em ' + x.ano : ''} · ${esc(x.onde)}</p>${x.acesso === 'aberto' ? '' : `<p class="pp-nota">Não encontramos o texto completo aberto na internet. ${d.email ? 'Peça ao autor ou à SEMA/AC.' : 'Peça ao autor.'}</p>`}
-      <div class="pp-acoes">${x.link ? `<a class="pp-rel${x.acesso === 'aberto' ? ' pp-forte' : ''}" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${LER[x.acesso] || 'Ver na fonte'}<span class="pp-oculto"> (abre em outra aba)</span></a>` : ''}${x.acesso !== 'aberto' && d.email ? `<a class="pp-rel" href="${esc(pedido(x))}">Pedir à SEMA/AC</a>` : ''}<button type="button" class="pp-rel" data-cita="${esc(x.id)}">Copiar citação</button></div></li>`
+      <div class="pp-acoes">${x.link ? `<a class="btn ${x.acesso === 'aberto' ? 'btn-primary' : 'btn-secondary'} pp-rel" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${LER[x.acesso] || 'Ver na fonte'}<span class="pp-oculto"> (abre em outra aba)</span></a>` : ''}${x.acesso !== 'aberto' && d.email ? `<a class="btn btn-secondary pp-rel" href="${esc(pedido(x))}">Pedir à SEMA/AC</a>` : ''}<button type="button" class="btn btn-secondary pp-rel" data-cita="${esc(x.id)}">Copiar citação</button></div></li>`
   function desenhar() {
     const q = $('pp-q').value.trim(), uc = $('pp-uc').value, tipo = $('pp-tipo').value, pal = norm(q).split(/\s+/).filter(Boolean)
     const l = itens.filter(x => so ? x.id === so : (!uc || (x.ucs || []).includes(uc)) && (!tipo || (tipo === 'aberto' ? x.acesso === 'aberto' || x.relatorio : x.k === tipo)) && pal.every(p => x.t.includes(p)))
     $('pp-conta').textContent = l.length ? `${l.length} ${l.length === 1 ? 'resultado' : 'resultados'}` : 'Nada encontrado com esses filtros.'
     $('pp-lista').innerHTML = l.slice(0, n).map(x => x.k === 'estudo'
       ? estudo(x)
-      : `<li><p class="pp-tit">${esc(x.titulo)}</p><p class="pp-meta">${esc(x.instituicao || '')}</p><p class="pp-meta">Pesquisa autorizada em ${x.ano} · ${esc(x.situacao)} · ${esc(x.onde)}</p><details><summary>Ler o resumo</summary><p>${esc(x.resumo)}</p></details>${x.relatorio ? `<button type="button" class="pp-rel" data-rel="${esc(x.id)}">Abrir o relatório final</button>` : ''}</li>`).join('')
+      : `<li><p class="pp-tit">${esc(x.titulo)}</p><p class="pp-meta">${esc(x.instituicao || '')}</p><p class="pp-meta">Pesquisa autorizada em ${x.ano} · ${esc(x.situacao)} · ${esc(x.onde)}</p><details><summary>Ler o resumo</summary><p>${esc(x.resumo)}</p></details>${x.relatorio ? `<button type="button" class="btn btn-secondary pp-rel" data-rel="${esc(x.id)}">Abrir o relatório final</button>` : ''}</li>`).join('')
     $('pp-mais').hidden = l.length <= n
     $('pp-todos').hidden = !so
     const u = new URLSearchParams(); if (so) u.set('estudo', so); if (q) u.set('q', q); if (uc) u.set('uc', uc); if (tipo) u.set('tipo', tipo)

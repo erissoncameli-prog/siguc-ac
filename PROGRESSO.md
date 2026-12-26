@@ -11,6 +11,12 @@
   título, vários só pela busca: o DEBIO confirma em Pesquisas › Estudos publicados.** Pendente do dono: e-mail do setor para os pedidos (botão "E-mail dos
   pedidos") e o Jurídico validar a regra. Teses do INPA (repositório respondendo "não encontrado" em 26/12): três ficaram sem endereço. Conferência mensal dos endereços:
   workflow `links-acervo.yml`, só relata. Etapa 2, ainda não autorizada: PDF no próprio site. Etapa 3: pedido de autorização aos autores.
+- **Páginas do pesquisador, visual novo (26/12, na `main`, publicado)**: solução B aprovada pelo dono. Mesmo topo em todas, portal que abre no que falta
+  fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera de 90 s. Sem migração e sem mexer
+  em `pwa/sw.js`. Conferido no site, sem login: as nove páginas abrem sem erro.
+  **Próximo passo**: entrar com conta de pesquisador no site e fazer um pedido de teste até o fim (as páginas de dentro só foram testadas com dados de
+  exemplo). `tests/pesquisa-flow.test.js` não roda nas sessões na nuvem: a rede bloqueia `cdn.jsdelivr.net`.
+  O ramo `claude/relaxed-goldberg-bkn9xa`, de outra sessão, não é mais necessário: o conserto do portal já está na `main`.
 - **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
   pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,
   solução B aprovada pelo dono** (portal abre no que falta fazer, pedido com rascunho, sem abas de gráfico e mapa, sem conta de somar), no ramo
@@ -18,7 +24,7 @@
 - **Páginas que paravam com /api/env demorado (26/12, na `main`)**: perfil,
   nova senha e login do pesquisador usavam `db` antes de ele existir (página vazia, formulário de nova senha que nunca abria). Link vencido
   nunca abre o formulário. Tela de entrada (`index.html`), decisão do dono: sessão aberta na aba vai direto ao sistema, só com o cadastro lido
-  e a conta ativa; depois da inatividade sempre pede a senha. Teste: `tests/env-atrasado.test.js` (15). Sem migration e sem mudança em
+  e a conta ativa; depois da inatividade sempre pede a senha. Teste: `tests/env-atrasado.test.js` (17, com o portal). Sem migration e sem mudança em
   `pwa/sw.js`. O portal foi consertado na entrega abaixo.
 - **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;

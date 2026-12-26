@@ -6218,6 +6218,17 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.
 - **Neste ambiente os testes de tela rodam com `--config scripts/visual/pw.config.js`**; sem ela falham por falta do navegador.
 
+## Regra do sistema — páginas do pesquisador (26/12/2026)
+Login, cadastro, senha, `portal-pesquisador` (Minhas pesquisas), Meus dados, pedido, acompanhamento, pesquisas publicadas e conferência do QR.
+- **Base comum: `js/portal.js` + `css/portal.css`** (tokens de `css/mesa.css` no escopo `.portal`): topo, rodapé, tema, `esc`, `$`, avisos e `db`. Página nova
+  não declara esses nomes nem monta topo próprio. Sem `<style>`, `style=""` nem cor fixa no HTML.
+- **`db` só existe depois de `ptPronto`**: começar por `ptIniciar(fn)`. Foi por usar antes que as telas ficavam presas em "Carregando".
+- **O portal abre no que falta fazer**: a vez vem de `psqVezPesquisador`, com `pesq_detalhe` nas etapas de termos e relatórios (só a linha da pesquisa
+  cobraria de novo o termo já enviado).
+- **Rascunho do pedido** em `localStorage`, por conta (`ptRascunhoChave`): tem CPF da equipe, então some ao enviar, ao sair e depois de 60 dias. Pedido que caiu
+  no meio do envio continua o MESMO (`enviado`), nunca abre outro. Arquivo não entra no rascunho.
+- Guarda: `tests/pesquisa-acesso.test.js` (contraste, letra e largura a 360 px nos dois temas, em todas as páginas).
+
 ## Regra do sistema — Diagnóstico Socioeconômico (migrations 362/362b/362c)
 Questionários de campo de VÁRIOS instrumentos, cada um DONO de um departamento.
 Plano, formato da estrutura e decisões em `docs/socioeconomico/plano.md`. Fase 1

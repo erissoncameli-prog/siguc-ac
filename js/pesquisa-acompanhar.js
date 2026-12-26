@@ -1,15 +1,13 @@
 // Acompanhamento da pesquisa pelo pesquisador (pages/pesquisa-status.html).
 // Com o código: só o andamento. Com a conta: o que falta, envio de documento, termo, fim do campo e relatórios.
-// Rótulos, envio e a regra de "de quem é a vez" em js/pesquisa-regras.js.
-let db, _pesquisa = null, _ficha = null, _logado = false
-const $ = id => document.getElementById(id)
-const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+// Rótulos, envio e a regra de "de quem é a vez" em js/pesquisa-regras.js; `db`, $, esc e o aviso que passa em js/portal.js.
+const toastPub = ptAviso
+let _pesquisa = null, _ficha = null, _logado = false
 const AVISO_LOGIN = '<p class="ac-txt">Para abrir ou enviar documentos, <a href="login-pesquisador.html">entre com a sua conta de pesquisador</a>.</p>'
 
-loadEnv().then(({ supabaseUrl, supabaseKey }) => {
-  db = supabase.createClient(supabaseUrl, supabaseKey)
+ptIniciar(() => {
   const token = new URLSearchParams(location.search).get('token')
-  if (token) { $('campo-token').value = token; buscar() }
+  if (token) { $('campo-token').value = token; return buscar() }
 })
 
 async function buscar() {
@@ -20,8 +18,8 @@ async function buscar() {
   if (!_pesquisa) $('resultado').innerHTML = '<p class="ac-txt ac-centro">Consultando…</p>'
   $('resultado').hidden = false
   const { data, error } = await db.rpc('buscar_pesquisa_por_token', { p_token: token })
-  if (error || !data) { mostrarErro('Código não encontrado. Confira o que você recebeu por e-mail.'); $('resultado').hidden = true; return }
-  _pesquisa = data
+  if (error || !data) { mostrarErro('Código não encontrado. Confira se ele está completo.'); $('resultado').hidden = true; $('form-busca').hidden = false; return }
+  _pesquisa = data; $('form-busca').hidden = true   // achou: a busca sai da frente
   // com a conta, a ficha completa; se a pesquisa não é desta conta, o banco devolve vazio e fica o andamento
   _ficha = _logado ? (await db.rpc('pesq_detalhe', { p_id: data.id })).data || null : null
   if (_ficha && !_ficha.eh_pesquisador) _ficha = null
@@ -108,7 +106,7 @@ function desenhar() {
       <div class="info-grid">${linha('Pesquisador', esc(p.pesquisador_nome))}${linha('UC', esc(p.uc_nome || d?.uc?.nome))}${linha('Período', psqData(p.data_inicio_prevista) + ' a ' + psqData(p.data_fim_prevista))}${linha('Enviada em', psqData(p.criado_em))}</div>
       ${p.aap_numero ? `<div class="aap-box"><div><div class="aap-sub">Autorização de Acesso e Pesquisa</div><div class="aap-num">${esc(p.aap_numero)}</div>
         <div class="aap-val">${q.suspensa_em ? 'Suspensa: não vá a campo' : psqDias(p.aap_validade) < 0 ? 'Venceu em ' + psqData(p.aap_validade) : 'Válida até ' + psqData(p.aap_validade)}</div></div>
-        ${d && q.aap_pdf_path ? `<button type="button" class="aap-dl" data-doc="${esc(q.aap_pdf_path)}">Baixar PDF</button>` : ''}</div>` : ''}
+        ${d && q.aap_pdf_path ? `<button type="button" class="btn btn-secondary" data-doc="${esc(q.aap_pdf_path)}">Baixar PDF</button>` : ''}</div>` : ''}
     </div>
     ${acaoHTML()}
     ${dec.length ? `<div class="status-card"><h2 class="ac-h">Decisão da Diretoria</h2>${dec.map(x => `<p class="ac-txt"><b>${x.autorizada ? 'Autorizada' : 'Negada'}</b> em ${psqData(x.criado_em)}</p><p class="ac-txt ac-pre">${esc(x.texto)}</p>${x.condicionantes ? `<p class="ac-txt ac-pre"><b>Condições:</b> ${esc(x.condicionantes)}</p>` : ''}`).join('')}</div>` : ''}
@@ -205,7 +203,3 @@ document.addEventListener('click', async ev => {
   if (error || !data?.signedUrl) { w?.close(); return toastPub('Não foi possível abrir o documento', true) }
   if (w) w.location = data.signedUrl; else location.href = data.signedUrl
 })
-function toastPub(msg, erro = false) {
-  const el = $('toast-pub'); el.textContent = msg; el.className = 'toast-pub show' + (erro ? ' erro' : '')
-  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3500)
-}
