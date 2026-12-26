@@ -20,7 +20,7 @@ CREATE FUNCTION nivel_efetivo(uuid, text) RETURNS text LANGUAGE sql AS $$ SELECT
 CREATE FUNCTION pode_editar(text) RETURNS boolean LANGUAGE sql AS $$ SELECT COALESCE((SELECT gestor FROM usuarios WHERE id = auth.uid()), false) $$;
 CREATE TABLE frota_motoristas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, usuario_id uuid, ativo boolean DEFAULT true, status text DEFAULT 'ativo');
 CREATE FUNCTION frota_motorista_apto(p uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
-CREATE TABLE frota_veiculos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), placa text, medidor medidor_uso_frota DEFAULT 'hodometro', hodometro_km numeric DEFAULT 0, horimetro_horas numeric DEFAULT 0, dedicado_setor boolean DEFAULT false, status status_veiculo_frota DEFAULT 'disponivel');
+CREATE TABLE frota_veiculos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), placa text, medidor medidor_uso_frota DEFAULT 'hodometro', hodometro_km numeric DEFAULT 0, horimetro_horas numeric DEFAULT 0, combustivel text DEFAULT 'diesel', dedicado_setor boolean DEFAULT false, status status_veiculo_frota DEFAULT 'disponivel');
 CREATE TABLE frota_viagens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), solicitante_id uuid NOT NULL, destino text NOT NULL, finalidade text NOT NULL,
   data_saida_prevista timestamptz NOT NULL, data_retorno_prevista timestamptz NOT NULL, status status_viagem_frota NOT NULL DEFAULT 'solicitada',
@@ -37,7 +37,7 @@ CREATE TABLE frota_abastecimentos (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), veiculo_id uuid NOT NULL, motorista_id uuid NOT NULL, viagem_id uuid REFERENCES frota_viagens(id),
   data_hora timestamptz NOT NULL DEFAULT now(), medida_no_abastecimento numeric NOT NULL, litros numeric NOT NULL, preco_litro numeric NOT NULL, valor_total numeric NOT NULL,
   tanque_cheio boolean NOT NULL DEFAULT true, posto_nome text, foto_cupom_url text, foto_hodometro_url text, observacoes_motorista text,
-  status status_abastecimento_frota NOT NULL DEFAULT 'pendente', uuid_cliente uuid UNIQUE, localizacao geometry);
+  status status_abastecimento_frota NOT NULL DEFAULT 'pendente', uuid_cliente uuid UNIQUE, localizacao geometry, codigo text DEFAULT 'ABAST-' || substr(gen_random_uuid()::text, 1, 4));
 CREATE TABLE frota_inspecoes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), viagem_id uuid, momento momento_inspecao_frota, itens jsonb, data_hora timestamptz DEFAULT now(), UNIQUE (viagem_id, momento));
 CREATE FUNCTION frota_registrar_inspecao(p_viagem_id uuid, p_momento momento_inspecao_frota, p_itens jsonb, p_observacoes text DEFAULT NULL) RETURNS uuid LANGUAGE sql AS $$
   INSERT INTO frota_inspecoes (viagem_id, momento, itens) VALUES (p_viagem_id, p_momento, p_itens) RETURNING id $$;
