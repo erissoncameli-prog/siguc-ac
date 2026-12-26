@@ -95,7 +95,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           echo "$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin" | tr ':' '\n' >> "$GITHUB_PATH"
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-          IMG="system-images;android-34;google_apis;x86_64"
+          # Sem os serviços do Google: na imagem que os tem, eles se atualizam sozinhos e o Android fecha os apps no meio do teste
+          IMG="system-images;android-34;default;x86_64"
           (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
           # avdmanager e emulator procuram o aparelho em pastas diferentes se isto não for dito
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
@@ -132,7 +133,7 @@ jobs:
         run: |
           timeout 420 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || { tail -30 "$RUNNER_TEMP/emulador.log"; exit 1; }
           adb shell settings put global window_animation_scale 0
-          adb shell dumpsys package com.google.android.webview | grep -m1 versionName
+          adb shell dumpsys webviewupdate | grep -m1 'Current WebView'
 
       - name: Conferir
         working-directory: app-frota

@@ -85,6 +85,6 @@ try {
   console.error(e.message)
   // O que o Android registrou do app: queda, morte do processo e o que o plugin fez
   const linhas = adb('logcat', '-d', '-b', 'main,system,crash,events', '-v', 'time').split('\n')
-  console.error(linhas.filter(l => /LiveUpdate|AndroidRuntime|\bDEBUG\b|libc  |lowmemory|lmkd|am_(kill|proc_died|crash|anr|low_memory)|WebViewFactory|cr_|Capacitor\/Console/.test(l) || (/siguc/.test(l) && !/local request|\/Capacitor/.test(l))).slice(-140).map(l => l.slice(0, 260)).join('\n'))
+  console.error(linhas.filter(l => /LiveUpdate|AndroidRuntime|\bDEBUG\b|libc  |lowmemory|lmkd|am_(kill|proc_died|crash|anr|low_memory)|ActivityManager.*Killing|Capacitor\/Console/.test(l) || (/siguc/.test(l) && !/local request|\/Capacitor/.test(l))).slice(-140).map(l => l.slice(0, 260)).join('\n'))
   process.exitCode = 1
 } finally { servidor.close() }
