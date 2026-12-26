@@ -79,14 +79,12 @@ test.describe('baralho de PIN', () => {
     // tem especificidade maior que o `.pin-display` de cada app e
     // pintaria os quatro de azul. O padrão entra como fallback do
     // var(), nunca como declaração.
-    const r = await page.evaluate(() => ({
-      cor: getComputedStyle(document.getElementById('display')).getPropertyValue('--pin-cor').trim(),
-      // color-mix resolve para `color(srgb …)`; 159/255 = 0.623 é o
-      // verde do harness, 125/255 = 0.490 seria o azul do módulo.
-      borda: getComputedStyle(document.querySelector('#display .pin-carta.cheia')).borderTopColor,
-    }));
-    expect(r.cor).toBe('#9FE870');
-    expect(r.borda).toContain('0.623');
+    expect(await page.evaluate(() => getComputedStyle(document.getElementById('display')).getPropertyValue('--pin-cor').trim())).toBe('#9FE870');
+    // color-mix resolve para `color(srgb …)`; 159/255 = 0.623 é o
+    // verde do harness, 125/255 = 0.490 seria o azul do módulo.
+    // A borda muda com transição: no meio dela o navegador devolve
+    // `oklab(…)`, por isso a leitura espera a cor assentar.
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('#display .pin-carta.cheia')).borderTopColor)).toContain('0.623');
   });
 
   test('o dígito aparece e vira ponto — o PIN não fica legível', async ({ page }) => {

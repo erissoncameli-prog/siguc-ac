@@ -14,7 +14,7 @@
   /* O Android antigo não informa a área da barra de status pelo env(): o app nativo manda pela variável. */
   --sa-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --sa-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-  --ca-abas: 62px;
+  --ca-abas: 84px;
   --ca-fonte: 'DM Sans', system-ui, sans-serif;
   /* js/frota-passageiros.js é usado também na mesa, com letra menor. */
   --fp-tx: var(--ca-tinta); --fp-fraco: var(--ca-tinta2); --fp-lin: var(--ca-lin); --fp-papel: var(--ca-papel); --fp-sup: var(--ca-sup);
@@ -81,19 +81,37 @@ body :focus-visible { outline: 3px solid var(--ca-forte); outline-offset: 2px; }
 @media (max-height: 640px) { .fm-pin-logo { display: none; } .fm-pin-titulo { margin-top: 0; } .fm-pin-dots { margin: 12px 0; } .fm-pin-key { height: 52px; } .fm-pin-link { margin-top: 8px; } }
 
 /* ── Casca: conteúdo e abas ── */
-.fm-shell { min-height: 100vh; min-height: 100dvh; background: var(--ca-fundo); }
+/* Sem o corte, a tela que entra de lado alarga a página por 240 ms, e no celular tudo que é fixo (a barra) alarga junto. */
+.fm-shell { min-height: 100vh; min-height: 100dvh; background: var(--ca-fundo); overflow-x: hidden; overflow-x: clip; }
 .fm-conteudo { display: block; width: 100%; max-width: 640px; margin: 0 auto; padding-bottom: calc(var(--ca-abas) + 28px + var(--sa-b)); }
 .fm-rede { background: var(--ca-ouro); color: #2b2000; font: 600 14px/1.35 var(--ca-fonte); padding: calc(9px + var(--sa-t)) 20px 9px; }
 .fm-rede[hidden] { display: none; }
-/* A barra mora em #fm-nav-host, fora de tudo que anima: ancestral com transform prenderia o position:fixed. */
-.fm-abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding-bottom: var(--sa-b); background: var(--ca-papel); border-top: 1px solid var(--ca-lin); }
-.fm-aba { position: relative; height: var(--ca-abas); border: 0; background: none; color: var(--ca-tinta2); font: 600 14px/1 var(--ca-fonte); letter-spacing: -.01em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; touch-action: manipulation; }
-.fm-aba svg { width: 24px; height: 24px; }
-.fm-aba[aria-current] { color: var(--ca-forte); } .fm-aba[aria-current] svg { stroke-width: 2.4; }
-.fm-aba:active { background: var(--ca-sup); } .fm-aba:focus-visible { outline-offset: -4px; }
-.fm-selo { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ca-perigo); color: #fff; font: 700 13px/20px var(--ca-fonte); text-align: center; }
+/* A barra mora em #fm-nav-host, fora de tudo que anima: ancestral com transform prenderia o position:fixed.
+   Flutua, escura nos dois temas, porque a luz que corre entre as abas (js/luz-nav.js) só aparece sobre fundo escuro.
+   O botão é o círculo do ícone (é ele que o módulo mede); o nome vem logo abaixo, e o ::after estende o toque à aba inteira. */
+.fm-abas {
+  position: fixed; left: 10px; right: 10px; bottom: calc(10px + var(--sa-b)); z-index: 1000; height: 74px; padding: 0 6px; border-radius: 28px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-items: center; touch-action: none; -webkit-user-select: none; user-select: none;
+  background: #0a1a0f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 10px 28px rgba(6,20,11,.34); --luz-cor: #5fd39a; --luz-cor-alerta: #f0b43c;
+}
+html[data-tema="escuro"] .fm-abas { background: #17231c; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 10px 28px rgba(0,0,0,.55); }
+/* O que rola some aos poucos atrás da barra, e a área dos botões do Android fica lisa. */
+#fm-nav-host:not(:empty)::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; z-index: 999; height: calc(48px + var(--sa-b)); pointer-events: none; background: linear-gradient(to top, var(--ca-fundo) calc(10px + var(--sa-b)), transparent); }
+.fm-aba { position: relative; width: 44px; height: 44px; margin-top: 6px; padding: 0; border: 0; border-radius: 50%; background: none; color: #c3d2c8; font: 600 14px/1 var(--ca-fonte); letter-spacing: -.01em; cursor: pointer; transition: color .2s; }
+.fm-aba::after { content: ''; position: absolute; top: -6px; height: 74px; left: 50%; width: calc((100vw - 32px) / 4); margin-left: calc((100vw - 32px) / -8); }
+.fm-aba svg { display: block; width: 23px; height: 23px; margin: auto; transition: transform .16s; } .fm-aba:active svg { transform: scale(.84); }
+.fm-aba > span:not(.fm-selo) { position: absolute; top: 48px; left: 50%; width: 88px; margin-left: -44px; text-align: center; pointer-events: none; }
+.fm-aba.ativa { color: #fff; background: rgba(255,255,255,.16); } .fm-aba.ativa svg { stroke-width: 2.4; }
+.fm-aba:focus-visible { outline-color: var(--ca-ouro); }
+/* Mesmas regras de css/luz-nav.css para as outras três barras: luz atrás do ícone, e o fundo da aba sai quando ela existe. */
+.fm-abas.tem-luz .fm-aba { z-index: 2; } .fm-abas.tem-luz .fm-aba.ativa { background: none; color: var(--luz-cor); }
+/* Aba com número: o módulo põe a luz na cor de alerta; o ícone e o nome acompanham. */
+.fm-abas.tem-luz .fm-aba.ativa:has(.fm-selo:not([hidden])) { color: var(--luz-cor-alerta); }
+.fm-selo { position: absolute; top: -3px; left: 27px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #d23b32; color: #fff; font: 700 13px/20px var(--ca-fonte); text-align: center; }
 .fm-selo[hidden] { display: none; }
-@media (min-width: 700px) { .fm-abas { left: 50%; right: auto; width: 640px; margin-left: -320px; border: 1px solid var(--ca-lin); border-bottom: 0; border-radius: 18px 18px 0 0; } }
+@media (min-width: 520px) {
+  .fm-abas { left: 50%; right: auto; width: 480px; margin-left: -240px; } .fm-aba::after { width: 117px; margin-left: -58px; }
+}
 
 .fw-tela-avancar { animation: fwVai 240ms cubic-bezier(.2,.8,.2,1) backwards; } .fw-tela-voltar { animation: fwVem 240ms cubic-bezier(.2,.8,.2,1) backwards; } .fw-tela-fade { animation: fwSurge 200ms ease-out backwards; }
 @keyframes fwVai { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }

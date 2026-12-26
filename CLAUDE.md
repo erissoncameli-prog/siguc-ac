@@ -2361,14 +2361,24 @@ Três travas, todas necessárias:
 3. Nada de `transform`/`will-change: transform` na própria barra — o
    centramento usa margem negativa, não `translateX(-50%)`.
 
-Guarda: `tests/frota-app-barra.test.js` (7 testes, 3 modos) — barra na
+Guarda: `tests/frota-app-barra.test.js` (17 testes, 3 modos, com a luz da barra) — barra na
 viewport, zero transform nos ancestrais, fixa ao rolar, e clique real
 chegando ao botão. Qualquer elemento fixo novo no app deve seguir a
 mesma regra.
 
-## Regra do sistema — anel/bastão da barra de navegação (Brigadas, Biomonitor e Água)
-**O Frota saiu daqui em 26/12/2026**: a barra dele é a comum de quatro abas com rótulo (`.fm-abas`, sem `luz-nav`). O que segue
-sobre o Frota é histórico.
+## Regra do sistema — anel/bastão da barra de navegação (os 4 apps de campo)
+**No Frota (casca nova, 26/12/2026)** a barra é a `.fm-abas`: flutuante, escura nos dois temas (sobre fundo claro a luz não aparece),
+quatro abas com nome de 14 px. A entrega 2 tinha tirado a luz e o dono sentiu falta: **não tirar de novo**.
+- O módulo mede o `<button>`; por isso o botão é só o círculo de 44 px do ícone. O nome fica abaixo, dentro dele, e o `::after` leva o
+  toque à aba inteira. Nada de `transform` no botão (o módulo mediria o tamanho encolhido): quem encolhe ao toque é o ícone.
+- As regras de empilhamento e cor de `.fm-abas` ficam em `css/frota-app.css`; `js/luz-nav.js` e `css/luz-nav.css` não mudaram (mudar neles
+  sobe os 4 APKs). O selo leva `fm-badge fm-selo`: é por `fm-badge` que a luz fica âmbar na aba com número.
+- `fmSelo` só mexe no `hidden` se mudou: regravar o atributo no meio da troca de aba corta a luz no caminho.
+- **`.fm-shell` corta a largura** (`overflow-x: clip`): a tela que entra de lado alargava a página por 240 ms, e no celular a barra fixa
+  alargava junto (a luz parava fora do ícone).
+- `touch-action: none` na barra é o que deixa arrastar a luz com o dedo; gesto cortado pelo Android devolve a luz à aba aberta (`fmLuz`).
+
+O que segue descreve a primeira versão, com a barra antiga do Frota (`.fm-pill-nav`).
 
 A aba ativa das 4 barras (Brigadas, Biomonitor, Frota, Água) tinha um
 preenchimento translúcido estático que trocava de botão por classe —

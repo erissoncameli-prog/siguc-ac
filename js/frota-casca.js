@@ -211,18 +211,29 @@ const _rolagem = {}, _selos = {}
 function montarBarraNav(modo) {
   const host = document.getElementById('fm-nav-host')
   host.innerHTML = FM_ABAS[modo] ? `<nav class="fm-abas" aria-label="Partes do app">${FM_ABAS[modo].map(([id, ic, nome]) =>
-    `<button type="button" class="fm-aba" data-tab="${id}" onclick="fmAba('${id}')">${bico(ic)}<span>${nome}</span><span class="fm-selo" hidden></span></button>`).join('')}</nav>` : ''
+    `<button type="button" class="fm-aba" data-tab="${id}" onclick="fmAba('${id}')">${bico(ic)}<span>${nome}</span><span class="fm-badge fm-selo" hidden></span></button>`).join('')}</nav>` : ''
+  fmLuz()
   Object.keys(_selos).forEach(a => fmSelo(a))
   if (typeof guiaDefinir === 'function' && typeof FROTA_GUIAS !== 'undefined' && FM_ABAS[modo]) {
     guiaDefinir({ ...FROTA_GUIAS, guias: FROTA_GUIAS.guias.filter(g => !g.modos || g.modos.includes(modo)) })
   }
+}
+// A luz que corre de uma aba para outra (js/luz-nav.js). Sem o arquivo, a aba aberta fica só com o fundo claro.
+function fmLuz() {
+  if (typeof luzNavMontar !== 'function') return
+  luzNavMontar('.fm-abas')
+  const nav = document.querySelector('.fm-abas')
+  // Gesto cortado pelo Android (ir para a tela inicial): a luz volta para a aba aberta. Regravar a classe avisa o módulo.
+  if (nav) nav.addEventListener('pointercancel', () => { const b = nav.querySelector('.ativa'); if (b) b.className = b.className })
 }
 // Número na aba. Vale para o perfil aberto; zero esconde.
 function fmSelo(aba, n) {
   if (n !== undefined) _selos[aba] = n
   const s = document.querySelector(`.fm-aba[data-tab="${aba}"] .fm-selo`)
   if (!s) return
-  s.hidden = !_selos[aba]; s.textContent = _selos[aba] || ''
+  // Só mexe se mudou: regravar o número no meio da troca de aba cortaria a luz no caminho.
+  if (s.hidden !== !_selos[aba]) s.hidden = !_selos[aba]
+  s.textContent = _selos[aba] || ''
 }
 function montarShell(modo) {
   Object.keys(_rolagem).concat(Object.keys(_selos)).forEach(k => { delete _rolagem[k]; delete _selos[k] })
@@ -240,7 +251,11 @@ function fmAba(aba, arg) {
   const de = _aba, mudou = de !== aba
   if (mudou) _rolagem[de] = window.scrollY
   _aba = aba
-  document.querySelectorAll('.fm-aba').forEach(b => { if (b.dataset.tab === aba) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current') })
+  document.querySelectorAll('.fm-aba').forEach(b => {
+    const esta = b.dataset.tab === aba
+    if (esta) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current')
+    b.classList.toggle('ativa', esta)
+  })
   fmDesenhar()
   // Tocar na aba em que já se está volta ao topo, como em todo app.
   window.scrollTo(0, mudou ? _rolagem[aba] || 0 : 0)
