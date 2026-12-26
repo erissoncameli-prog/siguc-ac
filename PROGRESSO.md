@@ -5,7 +5,7 @@
 
 ## Estado atual — 26/12/2026
 
-- **Água, entrega 2 da revisão "fechar o banco" (26/12, ESPERANDO o "sim" do dono para ir à `main`)**: migration 410 JÁ aplicada em
+- **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
   laudo e foto não se trocam nem se apagam, com impressão digital e versões na Conferência; PIN com espera depois de quatro erros; sair da
   mesa não derruba o app. `pwa/sw.js` agua 53 → 54 (APK novo). Próximas: 3 (campanhas e números), 4 (app), 5 (mesa). Daqui a uns meses,
