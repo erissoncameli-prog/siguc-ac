@@ -5,6 +5,9 @@
 
 ## Estado atual — 26/12/2026
 
+- **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
+  `pages/asl.html`. Migration 418 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. Sem mudança
+  em `pwa/sw.js` (tela de mesa). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".
 - **Acesso às pesquisas publicadas, etapa 2 (26/12, na `main`)**: ler e baixar o PDF no próprio site.
   Migration 417 JÁ aplicada em produção. **Publicação DESLIGADA**: um administrador liga em Pesquisas › Estudos publicados, com o parecer do Jurídico.
   Enquanto isso a equipe envia (até 50 MB cada) e o DEBIO confere. Começar pelo filtro "Licença aberta, sem PDF" (37 estudos). Nenhum PDF enviado

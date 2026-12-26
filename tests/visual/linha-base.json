@@ -89,6 +89,16 @@
       "transborda": 0
     }
   },
+  "asl": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
   "biomonitor-bercarios": {
     "computador": {
       "abre": true,
