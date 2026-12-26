@@ -170,3 +170,10 @@ async function aguaGravarColeta(id, campos, justificativa) {
   if (!r) throw new Error('O servidor não respondeu e não dá para saber se salvou. Atualize a página e veja se a coleta ainda está na lista antes de salvar de novo.')
   if (r.error) throw r.error
 }
+
+// O que a coleta de campo não trouxe, e o motivo que a pessoa tocou ao salvar.
+function aguaMostrarFaltas(el, coleta) {
+  const t = aFaltasTexto(coleta.faltas_motivos)
+  el.hidden = !t
+  el.textContent = t ? `Informado em campo. ${t}.` : ''
+}

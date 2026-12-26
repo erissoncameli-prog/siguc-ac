@@ -17,6 +17,7 @@
 // contra produção — documentado no PR/commit, não neste arquivo.
 
 const { test, expect } = require('@playwright/test');
+const { etapa, preencherCampo, salvar } = require('./fixtures/agua-app-passos.js');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -77,26 +78,27 @@ test('salva uma coleta offline e ela aparece na fila como pendente', async ({ pa
   await page.locator('#tela-form').waitFor({ state: 'visible' });
 
   await page.selectOption('#f-ponto', 'ponto-teste-0001');
-  await page.fill('#f-data', '2026-08-14');
+  await preencherCampo(page, 'f-data', '2026-08-14');
   await expect(page.locator('#f-campanha')).toHaveText('Campanha de set/2026: 20º período, 1ª campanha');
-  await page.fill('#f-hora', '09:30');
-  await page.fill('#f-temp-ar', '27.5');
-  await page.fill('#f-temp-amostra', '26.1');
-  await page.fill('#f-ph', '7.2');
-  await page.fill('#f-od', '6.8');
-  await page.fill('#f-turbidez', '12.4');
-  await page.fill('#f-condutividade', '48.3');
-  await page.fill('#f-codigo-amostra', 'AM-TESTE-001');
-  await page.fill('#f-obs', 'Coleta de teste automatizado — não é dado real.');
+  await preencherCampo(page, 'f-hora', '09:30');
+  await preencherCampo(page, 'f-temp-ar', '27.5');
+  await preencherCampo(page, 'f-temp-amostra', '26.1');
+  await preencherCampo(page, 'f-ph', '7.2');
+  await preencherCampo(page, 'f-od', '6.8');
+  await preencherCampo(page, 'f-turbidez', '12.4');
+  await preencherCampo(page, 'f-condutividade', '48.3');
+  await preencherCampo(page, 'f-codigo-amostra', 'AM-TESTE-001');
+  await preencherCampo(page, 'f-obs', 'Coleta de teste automatizado — não é dado real.');
 
   // Foto: caminho web (input capture) — bCapturaProcessarArquivo aplica
   // marca d'água via canvas real do Chromium headless.
+  await etapa(page, 'amostra');
   await page.setInputFiles('#input-foto-camera', FOTO_FIXTURE);
   // bCapturaProcessarArquivo é assíncrono (FileReader + Image + canvas);
   // espera a galeria de preview mostrar 1 foto antes de prosseguir.
   await page.locator('#foto-grid .foto-thumb').waitFor({ state: 'visible', timeout: 10_000 });
 
-  await page.locator('#btn-salvar').click();
+  await salvar(page);
   await page.locator('#tela-home').waitFor({ state: 'visible', timeout: 10_000 });
 
   // O registro tem que estar na fila do IndexedDB, pendente, com o
@@ -119,6 +121,7 @@ test('salva uma coleta offline e ela aparece na fila como pendente', async ({ pa
   expect(typeof r.foto_blob).toBe('string');
   expect(r.foto_blob.startsWith('data:image/')).toBe(true); // base64, não Blob
   expect(r.uuid_cliente).toBeTruthy();
+  expect(r.faltas_motivos).toEqual({ gps: 'outro_dia' });   // nada mais faltou: ninguém foi perguntado
 
   // Badge da fila e tela da fila em si
   const badge = page.locator('#nav-badge');
@@ -127,8 +130,8 @@ test('salva uma coleta offline e ela aparece na fila como pendente', async ({ pa
 
   await page.locator('[data-tela="tela-fila"]').click();
   await page.locator('#tela-fila').waitFor({ state: 'visible' });
-  await expect(page.locator('#stat-pendentes')).toHaveText('1');
-  await expect(page.locator('#fila-lista .sync-item.sync-pendente')).toHaveCount(1);
+  await expect(page.locator('#fila-lista .fl-item.pendente')).toHaveCount(1);
+  await expect(page.locator('#fila-lista')).toContainText('Esperando sinal (1)');
   await expect(page.locator('#fila-lista')).toContainText('Rio Teste — Ponte Nova');
 
   const errosRelevantes = erros.filter(e =>
@@ -156,9 +159,9 @@ test('confirmação de coordenada: 3 faixas de distância do ponto cadastrado', 
   // atenção, >150m divergente — mesmos limiares nos dois lados
   // (cliente e banco), só o cliente reage na hora, antes de sincronizar.
   const casos = [
-    { deltaLat: 0.00013, esperado: 'confere', cor: 'confirmado' },     // ~15m
-    { deltaLat: 0.00080, esperado: 'confira se é o ponto certo', cor: 'atencao' }, // ~89m
-    { deltaLat: 0.00450, esperado: 'confirme se é o ponto certo', cor: 'divergente' }, // ~500m (antes ficava silencioso: limiar antigo era 1km)
+    { deltaLat: 0.00013, esperado: 'você está no ponto', cor: 'confirmado' },     // ~15m
+    { deltaLat: 0.00080, esperado: 'a 90 m do ponto cadastrado.$|a 89 m do ponto cadastrado.$', cor: 'atencao' }, // ~89m
+    { deltaLat: 0.00450, esperado: 'Confira se é este ponto mesmo', cor: 'divergente' }, // ~500m (antes ficava silencioso: limiar antigo era 1km)
   ];
 
   for (const c of casos) {

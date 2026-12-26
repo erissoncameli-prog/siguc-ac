@@ -37,6 +37,7 @@
       <button class="modal-close" onclick="fecharModalLaudo()" aria-label="Fechar"><span data-icon="x"></span></button>
     </div>
     <div class="modal-body">
+      <div id="lz-faltas" class="aq-estado" hidden></div>
       <div id="lz-alertas"></div>
       <div class="form-group"><label class="form-label">Laboratório <span class="obrig">*</span></label>
         <select class="form-control" id="lz-laboratorio" onchange="lzArquivoEscolhido()"><option value="">Selecione...</option></select></div>
@@ -222,7 +223,7 @@ function renderFila() {
     return `
     <tr>
       <td class="mono aq-mono-p">${esc(c.codigo_amostra || '—')}</td>
-      <td>${esc(c.ponto_nome)} <span class="aq-sub">(${esc(c.codigo_ana)})</span></td>
+      <td>${esc(c.ponto_nome)} <span class="aq-sub">(${esc(c.codigo_ana)})</span>${aFaltasTexto(c.faltas_motivos) ? `<div class="aq-sub-bloco">${esc(aFaltasTexto(c.faltas_motivos))}</div>` : ''}</td>
       <td class="aq-pequeno" title="${esc(c.campanha_rotulo || '')}">${esc(c.campanha_nome || '—')}</td>
       <td class="aq-pequeno">${formatData(c.data_coleta)}</td>
       <td><span class="badge ${dias > 30 ? 'badge-erro' : dias > 15 ? 'badge-ouro' : 'badge-cinza'}">${dias} dia${dias === 1 ? '' : 's'}</span></td>
@@ -238,6 +239,7 @@ function abrirLaudo(id) {
   const el = i => document.getElementById(i)
   el('lz-contexto').textContent =
     `${c.codigo_amostra ? c.codigo_amostra + ' · ' : ''}${c.ponto_nome} (${c.codigo_ana}) · ${aguaCampanhaTexto(c)} · coletado em ${formatData(c.data_coleta)}`
+  aguaMostrarFaltas(el('lz-faltas'), c)
   el('lz-laboratorio').innerHTML = aguaLabsHTML(_labs, c.laboratorio_id)
   el('lz-observacoes').value = c.observacoes || ''
   el('lz-recebimento').value = c.data_recebimento_laboratorio || ''

@@ -37,6 +37,7 @@
     <div class="modal-body">
       <div id="ag-motivo" class="aq-nota-motivo"></div>
       <div class="aq-contexto" id="ag-contexto"></div>
+      <div id="ag-faltas" class="aq-estado" hidden></div>
       <div id="ag-alertas"></div>
 
       <div class="grid-2">
@@ -325,6 +326,7 @@ function abrirAg(id) {
   document.getElementById('ag-motivo').textContent = c.quarentena_motivo || '—'
   document.getElementById('ag-contexto').textContent =
     `${c.codigo_amostra ? c.codigo_amostra + ' · ' : ''}${c.agua_pontos_coleta?.nome || ''} (${c.agua_pontos_coleta?.codigo_ana || ''}) · ${c.agua_campanhas?.nome || '—'}, ${c.agua_campanhas?.rotulo || ''}`
+  aguaMostrarFaltas(document.getElementById('ag-faltas'), c)
   document.getElementById('ag-data').value = c.data_coleta || ''
   document.getElementById('ag-hora').value = c.hora_coleta ? c.hora_coleta.slice(0, 5) : ''
   document.getElementById('ag-observacoes').value = c.observacoes || ''

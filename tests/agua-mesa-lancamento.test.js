@@ -16,7 +16,7 @@ const coleta = (id, ponto, extra) => ({
   agua_pontos_coleta: { nome: ponto, codigo_ana: '1', rio: 'Rio Acre', bacia: 'Purus', municipio: ponto }, agua_campanhas: { ano: 2026, ordem: 'primeira', mes: '2026-03-01', nome: 'mar/2026', rotulo: '19º período, 1ª campanha' }, ...extra,
 });
 const A = coleta('A', 'Xapuri', { laboratorio_id: 'lab-velho', laudo_url: 'http://x/storage/v1/object/public/agua-laudos/A/1.pdf', turbidez: 0.35, coliformes_termotolerantes: 0.5, censurados: { coliformes_termotolerantes: 1 } });
-const B = coleta('B', 'Brasiléia');
+const B = coleta('B', 'Brasiléia', { faltas_motivos: { gps: 'sem_sinal', foto: 'chuva', medicao: 'sonda_defeito' } });
 
 async function abrir(page, pagina) {
   await page.route('**/cdn.jsdelivr.net/**', r => r.abort());
@@ -188,3 +188,19 @@ for (const [pagina, abrirFn, pfx, janela] of [['agua-laudos', 'abrirLaudo', 'lz'
     await expect(page.locator(janela)).toHaveClass(/aberto/);
   });
 }
+
+test('o motivo que a pessoa informou em campo aparece na fila, no lançamento e na conferência', async ({ page }) => {
+  await abrir(page, 'agua-laudos');
+  const texto = 'Sem localização: o GPS não achou sinal. Sem foto: chuva. Faltou medir: sonda com problema';
+  await expect(page.locator('#tbody-fila tr').nth(1)).toContainText(texto);
+  await expect(page.locator('#tbody-fila tr').nth(0)).not.toContainText('Sem foto');
+  await page.evaluate(() => abrirLaudo('B'));
+  await expect(page.locator('#lz-faltas')).toHaveText(`Informado em campo. ${texto}.`);
+  await page.evaluate(() => { fecharModalLaudo(); });
+  await page.evaluate(() => abrirLaudo('A'));
+  await expect(page.locator('#lz-faltas')).toBeHidden();            // não sobra da coleta anterior
+
+  await abrir(page, 'agua-conferencia');
+  await page.evaluate(() => abrirAg('B'));
+  await expect(page.locator('#ag-faltas')).toContainText('Sem foto: chuva');
+});
