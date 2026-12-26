@@ -5,9 +5,12 @@
 
 ## Estado atual — 26/12/2026
 
-- **Páginas do pesquisador, visual novo (26/12, na `main`)**: solução B aprovada pelo dono. Mesmo topo em
-  todas, portal que abre no que falta fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera
-  de 90 s. Sem migração. Falta conferir `tests/pesquisa-flow.test.js` com internet aberta (a rede da sessão bloqueia a biblioteca do banco).
+- **Páginas do pesquisador, visual novo (26/12, na `main`, publicado)**: solução B aprovada pelo dono. Mesmo topo em todas, portal que abre no que falta
+  fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera de 90 s. Sem migração e sem mexer
+  em `pwa/sw.js`. Conferido no site, sem login: as nove páginas abrem sem erro.
+  **Próximo passo**: entrar com conta de pesquisador no site e fazer um pedido de teste até o fim (as páginas de dentro só foram testadas com dados de
+  exemplo). `tests/pesquisa-flow.test.js` não roda nas sessões na nuvem: a rede bloqueia `cdn.jsdelivr.net`.
+  O ramo `claude/relaxed-goldberg-bkn9xa`, de outra sessão, não é mais necessário: o conserto do portal já está na `main`.
 - **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
   pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,
   solução B aprovada pelo dono** (portal abre no que falta fazer, pedido com rascunho, sem abas de gráfico e mapa, sem conta de somar), no ramo
