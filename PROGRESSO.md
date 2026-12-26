@@ -5,7 +5,7 @@
 
 ## Estado atual — 26/12/2026
 
-- **Acesso às pesquisas publicadas, etapa 1 (26/12, no ramo `claude/gifted-allen-dbfqul`, falta ir à `main`)**: consulta pública com referência,
+- **Acesso às pesquisas publicadas, etapa 1 (26/12, na `main`)**: consulta pública com referência,
   "Ler na fonte", "Copiar citação", endereço por estudo e filtro "Só com texto completo". 195 estudos (4 repetidos fora, 1 incluído): 117 com
   texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414 JÁ aplicadas em produção (compatíveis com a tela antiga). **Endereços achados por mim e conferidos pelo
   título, vários só pela busca: o DEBIO confirma em Pesquisas › Estudos publicados.** Pendente do dono: e-mail do setor para os pedidos (botão "E-mail dos
