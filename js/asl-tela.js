@@ -1,5 +1,5 @@
 // ── SIGUC-AC · ASL Fase 2 — a tela (pages/asl.html) ──────────────────
-// Leitura da planilha e contas em js/asl.js; banco na migration 413.
+// Leitura da planilha e contas em js/asl.js; banco na migration 415.
 const _asl = { d: null, m: null, faixa: 'parado', busca: '' }
 const _aslEl = id => document.getElementById(id)
 const aslNome = d => _asl.d.nomes[d.c] || aslTitulo(d.nome)

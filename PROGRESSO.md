@@ -6,8 +6,14 @@
 ## Estado atual — 26/12/2026
 
 - **ASL Fase 2 no grupo Projetos (26/12, no ramo `claude/project-thread-0vftpu`, aguarda o "sim" do dono)**: o painel "Mesa de decisões" virou
-  `pages/asl.html`. Migration 413 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. `pwa/sw.js`
+  `pages/asl.html`. Migration 415 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. `pwa/sw.js`
   frota 135 → 136 (APK novo). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".
+- **Acesso às pesquisas publicadas, etapa 1 (26/12, na `main`)**: consulta pública com referência,
+  "Ler na fonte", "Copiar citação", endereço por estudo e filtro "Só com texto completo". 195 estudos (4 repetidos fora, 1 incluído): 117 com
+  texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414 JÁ aplicadas em produção (compatíveis com a tela antiga). **Endereços achados por mim e conferidos pelo
+  título, vários só pela busca: o DEBIO confirma em Pesquisas › Estudos publicados.** Pendente do dono: e-mail do setor para os pedidos (botão "E-mail dos
+  pedidos") e o Jurídico validar a regra. Teses do INPA (repositório respondendo "não encontrado" em 26/12): três ficaram sem endereço. Conferência mensal dos endereços:
+  workflow `links-acervo.yml`, só relata. Etapa 2, ainda não autorizada: PDF no próprio site. Etapa 3: pedido de autorização aos autores.
 - **Páginas do pesquisador, visual novo (26/12, na `main`, publicado)**: solução B aprovada pelo dono. Mesmo topo em todas, portal que abre no que falta
   fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera de 90 s. Sem migração e sem mexer
   em `pwa/sw.js`. Conferido no site, sem login: as nove páginas abrem sem erro.
