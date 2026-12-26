@@ -141,6 +141,8 @@ async function agPintarCampanha() {
   const dia = aDiaLocal(), el = id => document.getElementById(id)
   const p = aPainelCampanha({ pontos: App.pontos, sistema: App.coletadas, aparelho, pos: agPosAtual(), dia })
 
+  el('home-nome').textContent = agPrimeiroNome(App.coletor)   // o servidor pode ter corrigido o nome desde a abertura
+  el('home-avatar-letra').textContent = (App.coletor.nome_completo || 'C')[0].toUpperCase()
   el('cp-periodo').textContent = p.camp.rotulo
   el('cp-mes').textContent = aCampanhaMes(p.camp)
   el('cp-feitos').textContent = p.total ? `${p.feitos} de ${aPlural(p.total, 'ponto coletado', 'pontos coletados')}` : 'Lista de pontos ainda não baixada'

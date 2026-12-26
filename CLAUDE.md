@@ -5459,7 +5459,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   SQL direto), `agua_prazos_analise`, segundo laboratório (estrutura
   já suporta, falta amostra para calibrar).
 
-## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 3 da revisão, migrations 408, 410, 415 e 416, 26/12/2026)
+## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 4 da revisão, migrations 408, 410, 415, 416 e 420, 26/12/2026)
 Objetivo: não perder nem trocar dado. Decisões do dono para as entregas 2 a 5 (26/12/2026): quatro campanhas por ano; CONAMA com parâmetro
 faltando = "3 de 6 avaliados", fora do percentual; senha uma vez por sessão, com justificativa só ao mudar valor já gravado; coleta sem GPS,
 foto ou medição nunca trava, o app pergunta o motivo.
@@ -5469,8 +5469,20 @@ foto ou medição nunca trava, o app pergunta o motivo.
 - **Fila**: `aOfflinePegar` tira da fila só o que está pendente e fora de correção; "enviando" de uma sessão que morreu volta sozinho. Queda de
   rede não é recusa. O envio é `agua_coleta_enviar` (ver Banco); a recusa `agua: texto` vai como está para a pessoa.
 - **PIN**: quatro erros livres, depois o teclado espera 1, 2, 5 e 15 minutos (`aPinEspera`, conta em `pin_erros`). Nunca apaga a fila.
-- Rascunho por pessoa, com o `uuid` da coleta fixo desde que o formulário abre. GPS lido ao SALVAR. Data = dia no aparelho (`aDiaLocal`).
+- Rascunho por pessoa, com o `uuid` da coleta fixo desde que o formulário abre. Data = dia no aparelho (`aDiaLocal`). A posição é lida com a coleta
+  aberta e só vai junto se foi lida no dia da coleta (`agGpsDaColeta`).
 - **Número digitado = `type="text" inputmode="decimal"` + `aLerNumero`** (vírgula ou ponto; `NaN` = ilegível, nunca vira vazio), no app e na mesa.
+**App, telas (entrega 4)**: quatro abas (Campanha, Histórico, Envio, Perfil) e a coleta em quatro etapas (Local, Medir, Amostra, Conferir).
+- `pages/agua-app.html` tem o formulário e o envio; `js/agua-campanha.js`, a tela Campanha, os avisos e as folhas; as contas (campanha, distância,
+  preparo, etapa da recusa, motivos) ficam em `js/agua-campo.js`.
+- **Etapa nunca trava**: vai e volta por `agIrEtapa`, e o que falta aparece em amarelo em Conferir. Só número ilegível segura no campo.
+- **Faltou GPS, foto ou medição**: `agPerguntarFaltas` pergunta em um toque e sempre deixa salvar sem dizer. O do GPS o aparelho preenche.
+  Vai em `faltas_motivos` (códigos de `A_FALTAS`; o banco descarta código estranho e motivo do que não faltou, nunca recusa a coleta). A mesa mostra com
+  `aFaltasTexto`; o painel público não recebe. Motivo novo = linha em `A_FALTAS`.
+- **A posição da tela Campanha não sai do aparelho** (nem é gravada nele) e só é lida depois que a pessoa toca em "Ver o ponto mais perto de mim".
+- Nada de `confirm()`: `agPerguntar`/`agFolha`. Folha nova entra no botão voltar por `_agVoltarPara`. Letra a partir de 14 px, toque a partir de 44 px, sem
+  rolagem lateral a 320 px (o teste mede todas as telas).
+- Passo de guia numa etapa usa `tela: 'tela-form#medir'`.
 **Mesa** (Laudos e Conferência; comum em `js/agua-lancamento.js`):
 - **Tudo que espera resposta guarda a coleta e confere no fim** (`const c = _aberta`; `_aberta === c`): salvar, enviar arquivo, alertas, leitura do
   PDF. Nunca reler a janela depois de um `await`. Salvando, a janela não fecha; com algo digitado, pergunta antes (`aguaPodeFechar`).
@@ -5505,8 +5517,8 @@ foto ou medição nunca trava, o app pergunta o motivo.
 Ótima e Péssima mudam de tom. O cartão azul nunca recebe o fundo do tema.
 **Service worker, os 7 apps**: a versão nova só entra com TODOS os arquivos do shell, e arquivo do shell não é mais atualizado um a um. Sem subir o
 contador o aparelho fica no arquivo antigo: `scripts/versoes-apps.js` (guardrails, item 8) reprova.
-Guardas: `tests/agua-campo.test.js` (16), `agua-mesa-lancamento` (11), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19),
-`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 26, Postgres local).
+Guardas: `tests/agua-campo.test.js` (22; passos comuns em `tests/fixtures/agua-app-passos.js`), `agua-mesa-lancamento` (12), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19),
+`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 28 + 13, Postgres local).
 
 ## Regra do sistema — gabarito de laudo e prazo de preservação (Água)
 Entrega 3 do plano em `docs/qualidade-agua/plano-leitura-laudo-e-alertas.md`

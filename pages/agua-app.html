@@ -1427,8 +1427,6 @@ async function agAtualizarAvatar() {
 // ════════════════════════════════════════════════════════════════
 async function entrarHome() {
   document.getElementById('home-saudacao').textContent = saudacao()
-  document.getElementById('home-nome').textContent = agPrimeiroNome(App.coletor)
-  document.getElementById('home-avatar-letra').textContent = (App.coletor?.nome_completo || 'C').charAt(0).toUpperCase()
   agRegistrarAvatarMenu()
   agAtualizarAvatar()
 
@@ -2550,9 +2548,8 @@ async function carregarConfig() {
   const quota = await aOfflineQuota()
   if (quota) {
     document.getElementById('quota-fill').style.width = quota.pct + '%'
-    const usadoMb = (quota.usado / 1024 / 1024).toFixed(1)
-    const totalMb = (quota.total / 1024 / 1024).toFixed(0)
-    document.getElementById('quota-texto').textContent = `${usadoMb} MB de ${totalMb} MB (${quota.pct}%)`
+    const tam = b => { const gb = b >= 2 ** 30; return `${(b / 2 ** (gb ? 30 : 20)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${gb ? 'GB' : 'MB'}` }
+    document.getElementById('quota-texto').textContent = `${tam(quota.usado)} de ${tam(quota.total)}`
   }
 }
 
@@ -2850,7 +2847,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (erros === 0) {
         mostrarBarra(100, aPlural(ok, 'coleta enviada', 'coletas enviadas'))
       } else {
-        mostrarBarra(100, `${ok ? aPlural(ok, 'enviada', 'enviadas') + '. ' : ''}${aPlural(erros, 'coleta não foi aceita', 'coletas não foram aceitas')}: veja em Envio.`)
+        mostrarBarra(100, `${ok ? aPlural(ok, 'enviada', 'enviadas') + ', ' : ''}${aPlural(erros, 'não aceita', 'não aceitas')}`)
       }
       esconderBarra(erros ? 6000 : 3000)
       atualizarBadgeFila()
