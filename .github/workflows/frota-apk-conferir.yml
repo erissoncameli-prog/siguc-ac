@@ -12,6 +12,7 @@ on:
     paths:
       - 'app-frota/**'
       - 'js/frota-atualiza.js'
+      - 'js/frota-offline.js'
       - '.github/workflows/frota-apk-conferir.yml'
 
 permissions:
@@ -92,8 +93,11 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           IMG="system-images;android-34;google_apis;x86_64"
           (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+          # avdmanager e emulator procuram o aparelho em pastas diferentes se isto não for dito
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n teste -k "$IMG" -d pixel_6
           nohup emulator -avd teste -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulador.log" 2>&1 &
+          sleep 5; kill -0 $! || { cat "$RUNNER_TEMP/emulador.log"; exit 1; }
 
       - name: Montar os dois APKs e os três pacotes
         working-directory: app-frota
