@@ -5,6 +5,9 @@
 
 ## Estado atual — 26/12/2026
 
+- **Só a `main` publica na Vercel (26/12, na `main`)**: limite de 100 publicações por dia estourado pelas prévias dos ramos. Desligadas em `vercel.json` para
+  `claude/*`. ⚠️ O site estava parado na versão das 17:04 UTC: **a tela do ASL (`pages/asl.html`) e o cabeçalho da Água pública no celular só entram quando a
+  Vercel aceitar uma publicação da `main`**. Conferir abrindo a página. Regra em `CLAUDE.md`.
 - **Política de Privacidade do pesquisador (26/12, no ramo `claude/dreamy-rubin-qa4g6w`, FALTA publicar)**: página própria, sem login, ligada ao rodapé, ao
   cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421, 422 e 423 JÁ aplicadas em produção.
   **A 424 (aviso do portal, v2.0) só se aplica DEPOIS de publicar**, porque aponta para a página nova; o aviso de hoje diz, errado, que nada usa posição nem câmera.
