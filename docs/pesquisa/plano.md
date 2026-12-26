@@ -38,7 +38,8 @@ Regra aprovada pelo dono em 26/12/2026 (o Jurídico ainda valida o texto; o DEBI
 2. Aberto em outro site: "Ler na fonte" (etapa 1, feita).
 3. Restrito ou não localizado: referência completa e pedido ao autor ou à SEMA (etapa 1, feita).
 
-Etapa 2: leitor de PDF, envio em lote com sugestão de qual estudo é cada arquivo, bucket fechado, entrega só do que foi confirmado.
+Etapa 2 (construída em 26/12/2026, publicação desligada até o aval do Jurídico): leitor de PDF, envio em lote com sugestão de qual estudo é
+cada arquivo, bucket fechado, entrega só do que foi confirmado. 37 estudos têm licença Creative Commons declarada pela fonte: começar por eles.
 Etapa 3: modelo de e-mail aos autores e registro das autorizações.
 
 ## O que ficou de fora

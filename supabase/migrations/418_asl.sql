@@ -1,4 +1,4 @@
--- 417 (aplicada em produção com o nome 413_asl; renumerada porque a 413 já era de outra entrega) — ASL Fase 2: demandas da SEMA no POA 3 (grupo Projetos do menu)
+-- 418 (aplicada em produção com o nome 413_asl; renumerada porque a 413 já era de outra entrega) — ASL Fase 2: demandas da SEMA no POA 3 (grupo Projetos do menu)
 --
 -- A base é a planilha de execução que sai do Monday. O navegador lê o arquivo
 -- (js/asl.js), guarda só as demandas da SEMA Acre e manda para
@@ -150,6 +150,6 @@ SELECT 'TRAT-025', 'Execução do ASL Fase 2', 'nucleo', origem,
   ARRAY['fornecedores pessoa física', 'servidores e colaboradores do projeto'],
   'Uso interno: só quem tem o módulo ASL liberado.',
   'Prazo de guarda da prestação de contas do projeto.',
-  false, false, false, false, 'Migration 417.', true
+  false, false, false, false, 'Migration 418.', true
 FROM lgpd_tratamentos
 WHERE codigo = 'TRAT-024' AND NOT EXISTS (SELECT 1 FROM lgpd_tratamentos WHERE codigo = 'TRAT-025');

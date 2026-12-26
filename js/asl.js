@@ -1,5 +1,5 @@
 // ── SIGUC-AC · ASL Fase 2 — leitura da planilha e contas (prefixo asl) ───
-// Usado por pages/asl.html. Nada de tela aqui. Banco: migration 417.
+// Usado por pages/asl.html. Nada de tela aqui. Banco: migration 418.
 // REPOSITÓRIO PÚBLICO: nenhum valor, fornecedor ou nome real neste arquivo.
 
 const ASL_FAIXAS = [

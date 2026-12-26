@@ -174,10 +174,10 @@ test('em campo: responder a ida, conferir coleta e acervo com pacote do SiBBr', 
   await page.getByRole('button', { name: 'Estudos publicados' }).click(); await expect(page.locator('[data-lista] li')).toHaveCount(2)
   await expect(page.locator('.modal-body')).toContainText('1 espera a confirmação do DEBIO')
   await foto(page, 'acervo')
-  await page.getByLabel('Só os que faltam confirmar').check(); await expect(page.locator('[data-lista] li')).toHaveCount(1)
+  await page.getByLabel('Mostrar', { exact: true }).selectOption('falta'); await expect(page.locator('[data-lista] li')).toHaveCount(1)
   await page.locator('[data-conf="e1"]').click(); await expect(page.locator('[data-lista]')).toContainText('Nenhum estudo')
   expect(await chamadas(page, 'pesq_estudo_confirmar')).toEqual([{ p_id: 'e1' }])
-  await page.getByLabel('Só os que faltam confirmar').uncheck(); await page.locator('[data-ps-estudo="e2"]').click()
+  await page.getByLabel('Mostrar', { exact: true }).selectOption(''); await page.locator('[data-ps-estudo="e2"]').click()
   await expect(page.locator('[name=referencia]')).toHaveValue('Revista, v. 1'); await expect(page.getByRole('radio', { name: 'Texto completo aberto' })).toBeChecked()
   await foto(page, 'acervo-editar')
   await page.getByRole('radio', { name: 'Só o resumo' }).check(); await page.getByRole('dialog', { name: 'Editar estudo' }).locator('[data-ok]').click()
@@ -187,4 +187,54 @@ test('em campo: responder a ida, conferir coleta e acervo com pacote do SiBBr', 
   const z = await JSZip.loadAsync(fs.readFileSync(await zip.path()))
   expect((await z.file('occurrence.txt').async('string')).split('\n')).toEqual(['occurrenceID\tscientificName\tdecimalLatitude', 'x1\tAstyanax sp.\t-9.9'])
   expect(await z.file('meta.xml').async('string')).toContain('fieldsTerminatedBy="\\t"')
+})
+
+// PDF mínimo de uma página, com texto de verdade
+const pdfDe = linhas => { const c = 'BT /F1 11 Tf 40 760 Td 14 TL ' + linhas.map(l => `(${l.replace(/[()\\]/g, '')}) Tj T*`).join(' ') + ' ET'
+  const o = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>', `<< /Length ${c.length} >>\nstream\n${c}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+  let t = '%PDF-1.4\n'; const pos = o.map((x, i) => { const p = t.length; t += `${i + 1} 0 obj\n${x}\nendobj\n`; return p }), x = t.length
+  return Buffer.from(t + `xref\n0 6\n0000000000 65535 f \n${pos.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer << /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`, 'latin1') }
+const EST = [{ id: 'e1', titulo: 'Comunidades de palmeiras em florestas com bambu', autores: 'A', ano: 2013, ucs: ['u'] }, { id: 'e2', titulo: 'Comunidades de palmeiras em florestas com bambu e sem bambu', autores: 'B', ano: 2014, ucs: ['u'], doi: '10.1/x' }, { id: 'e3', titulo: 'Zooplankton of an oxbow lake in Acre', autores: 'C', ano: 2004, ucs: ['u'] }]
+async function acervo(page, situacao, opc = {}) {
+  await abrir(page, ficha('em_campo', {}, {}), { ...opc, resposta: { pesquisa_banco_publico: { data: { ucs: [{ id: 'u', nome: 'Parque' }], estudos: EST, pesquisas: [] }, error: null }, pesq_acervo_situacao: { data: { edita: true, confirma: true, admin: false, confirmados: [], licencas: { e2: 'cc-by' }, arquivos: {}, publicacao: null, ...situacao }, error: null }, pesq_arquivo_registrar: { data: 'novo', error: null } } })
+  await page.evaluate(() => { const c = db.storage; window.__sobe = []; const f = b => ({ ...c.from(b), upload: async (n, a) => { window.__sobe.push([b, n, a.size]); return { error: null } } }); Object.defineProperty(window, '__st', { value: { from: f } }); const orig = db; db = new Proxy(orig, { get: (o, k) => k === 'storage' ? window.__st : o[k] }) })
+  await page.getByRole('button', { name: 'Estudos publicados' }).click(); await expect(page.locator('[data-lista] li')).toHaveCount(3)
+}
+test('enviar PDFs: sugere o estudo pelo texto, exige motivo e prova, e só envia o que está pronto', async ({ page }) => {
+  await acervo(page, {}); await expect(page.locator('.pac-pub')).toContainText('desligado')
+  await page.locator('[data-ps="pdf-enviar"]').click(); const dlg = page.getByRole('dialog', { name: 'Enviar PDFs' })
+  await dlg.locator('[data-arqs]').setInputFiles([
+    { name: 'a.pdf', mimeType: 'application/pdf', buffer: pdfDe(['COMUNIDADES DE PALMEIRAS EM', 'FLORESTAS COM BAMBU E SEM BAMBU', 'Autora B']) },
+    { name: 'scan_01.pdf', mimeType: 'application/pdf', buffer: pdfDe(['-']) }, { name: 'quebrado.pdf', mimeType: 'application/pdf', buffer: Buffer.from('nada') }])
+  const it = n => dlg.locator('.pac-item').nth(n)
+  await expect(it(2)).toContainText('Não abriu como PDF'); await expect(it(0).locator('[data-c=estudo]')).toHaveValue('e2')
+  await expect(it(0)).toContainText('O título do estudo está no arquivo'); await expect(it(0).locator('[data-c=licenca]')).toHaveValue('cc-by'); await expect(it(0).locator('[data-c=prova]')).toHaveValue('https://doi.org/10.1/x')
+  await expect(it(1)).toContainText('sem texto para ler'); await expect(it(1).locator('[data-c=estudo]')).toHaveValue('')
+  await foto(page, 'pdf-enviar')
+  await dlg.locator('[data-ok]').click(); await expect(dlg.locator('.ps-erro')).toContainText('1 enviado'); await expect(dlg.locator('.pac-item').first()).toContainText('Escolha o estudo')
+  const [p] = (await chamadas(page, 'pesq_arquivo_registrar')).map(c => c.p); expect(p).toMatchObject({ estudo_id: 'e2', nome: 'a.pdf', motivo: 'licenca', licenca: 'cc-by', prova: 'https://doi.org/10.1/x', autorizacao: '' })
+  expect(p.caminho).toMatch(new RegExp('^e2/' + p.sha256 + '-\\d+\\.pdf$')); expect((await page.evaluate(() => window.__sobe)).map(x => x[0])).toEqual(['pesquisa-acervo'])
+  // autorização do autor é obrigatória e sobe junto
+  await it(0).locator('[data-c=estudo]').selectOption('e3'); await it(0).locator('[data-c=motivo]').selectOption('autor'); await dlg.locator('[data-ok]').click(); await expect(dlg.locator('.pac-item').first()).toContainText('Anexe a autorização')
+  await it(0).locator('[data-c=autorizacao]').setInputFiles({ name: 'carta.png', mimeType: 'image/png', buffer: Buffer.from('x') }); await dlg.locator('[data-ok]').click()
+  await expect.poll(async () => (await chamadas(page, 'pesq_arquivo_registrar'))[1]?.p.autorizacao).toMatch(/^e3\/autorizacao-[0-9a-f]{64}-\d+\.png$/)
+})
+test('sugestão de estudo: título quase igual fica com o mais completo, e na dúvida não sugere', async ({ page }) => {
+  await acervo(page, {})
+  expect(await page.evaluate(E => [pacSugerir('Comunidades de palmeiras em florestas com bambu Ferreira', 'x.pdf', E), pacSugerir('Comunidades de palmeiras em florestas com bambu e sem bambu', 'x.pdf', E), pacSugerir('texto qualquer sobre palmeiras', 'x.pdf', E), pacSugerir('', 'zooplankton_oxbow_lake_acre.pdf', E)], EST))
+    .toEqual([{ id: 'e1', certo: true }, { id: 'e2', certo: true }, null, { id: 'e3', certo: false }])
+  expect(await page.evaluate(() => [pacAcharLicenca('see http://creativecommons.org/licenses/by-nc/4.0/'), pacAcharLicenca('under CC BY-NC-ND license'), pacAcharLicenca('todos os direitos reservados')])).toEqual(['cc-by-nc', 'cc-by-nc-nd', null])
+})
+test('conferir PDF: só confirma depois de abrir e marcar tudo; arquivo diferente não pode; retirar pede motivo', async ({ page }) => {
+  const sha = require('crypto').createHash('sha256').update('conteudo').digest('hex'), arq = (x) => ({ id: 'a1', caminho: 'e1/x.pdf', nome: 'x.pdf', tamanho: 5000, sha256: sha, motivo: 'licenca', licenca: 'cc-by', prova: 'https://x.org/l', enviado_por: 'Fulana', enviado_em: '2026-12-26T12:00:00Z', conferido_em: null, publico: false, ...x })
+  await acervo(page, { arquivos: { e1: arq(), e2: arq({ id: 'a2', sha256: 'f'.repeat(64) }) } }, { largura: 390 })
+  expect(await page.evaluate(() => document.querySelector('.modal-body').scrollWidth <= document.querySelector('.modal-body').clientWidth)).toBe(true); await foto(page, 'pdf-lista-390')
+  await page.locator('[data-pdf="e1"]').click(); const dlg = page.getByRole('dialog', { name: 'PDF do estudo' })
+  await expect(dlg.locator('[name=a]')).toBeDisabled(); await dlg.locator('[data-ok]').click(); await expect(dlg.locator('.ps-erro')).toContainText('três itens')
+  await page.evaluate(() => document.querySelector('[data-abrir]').addEventListener('click', e => e.preventDefault())); await dlg.locator('[data-abrir]').click(); await foto(page, 'pdf-conferir')
+  for (const n of 'abc') await dlg.locator(`[name=${n}]`).check()
+  await dlg.locator('[data-ok]').click(); await expect.poll(() => chamadas(page, 'pesq_arquivo_confirmar')).toEqual([{ p_id: 'a1', p_sha256: sha }])
+  await page.locator('#pac-lista [data-pdf="e2"]').click(); await expect(dlg).toContainText('diferente do que foi enviado'); await expect(dlg.locator('[data-ok]')).toHaveCount(0)
+  await dlg.locator('[data-retirar]').click(); const r = page.getByRole('dialog', { name: 'Retirar o PDF' }); await r.locator('[name=t]').fill('O autor pediu'); await r.locator('[data-ok]').click()
+  await expect.poll(() => chamadas(page, 'pesq_arquivo_retirar')).toEqual([{ p_id: 'a2', p_motivo: 'O autor pediu' }])
 })

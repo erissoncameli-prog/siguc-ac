@@ -301,6 +301,19 @@ test.describe('painel público — render sem sessão, só com as RPCs anon', ()
     await expect(page.locator('#apub-logo-secr')).toHaveAttribute('src', 'https://exemplo.test/sema.png');
   });
 
+  test('no celular as logos de verdade (largas) não cobrem o nome nem fazem a página rolar de lado', async ({ page }) => {
+    const logo = (w, h) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#164070"/></svg>`)
+    await page.setViewportSize({ width: 390, height: 800 })
+    await abrirPainelPublicoComStub(page, { cabecalho: { ...CABECALHO_PUBLICO, logoGoverno: logo(1600, 1120), logoSecr: logo(1400, 240) } })
+    const m = await page.evaluate(() => { const c = i => { const r = document.querySelector(i).getBoundingClientRect(); return { e: r.left, d: r.right, t: r.top, b: r.bottom, l: r.width } }
+      return { gov: c('#apub-logo-gov'), secr: c('#apub-logo-secr'), tit: c('.apub-topo-tit'), rola: document.documentElement.scrollWidth - innerWidth } })
+    expect(m.rola).toBeLessThanOrEqual(0)
+    expect(m.gov.d).toBeLessThan(m.secr.e)
+    expect(m.secr.d).toBeLessThanOrEqual(390)
+    expect(Math.min(m.gov.l, m.secr.l)).toBeGreaterThan(80)
+    expect(m.tit.t).toBeGreaterThanOrEqual(Math.max(m.gov.b, m.secr.b))
+  })
+
   test('bacia no cabeçalho e filtros da gaveta funcionam igual à tela de mesa (mesmo agua-painel.js)', async ({ page }) => {
     await abrirPainelPublicoComStub(page);
     await expect(page.locator('#rl-bacia option:checked')).toContainText('Acre todo');
