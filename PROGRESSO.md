@@ -6,8 +6,8 @@
 ## Estado atual — 26/12/2026
 
 - **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
-  `pages/asl.html`. Migration 417 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. `pwa/sw.js`
-  frota 135 → 136 (APK novo). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".
+  `pages/asl.html`. Migration 417 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. Sem mudança
+  em `pwa/sw.js` (tela de mesa). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".
 - **Água, entrega 3 da revisão "campanha certa e números honestos" (26/12, na `main`; migrations 415 e 416 em
   produção)**: quatro campanhas por ano com nome de período ("20º período, 2ª campanha"); as 450 coletas da planilha ligadas à campanha
   verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
