@@ -98,6 +98,9 @@ function fmFolha({ titulo, corpo, botoes = '', aoTocar, aoFechar }) {
   return { ov, fechar }
 }
 
+// Nada pela metade na tela: nem etapa, nem pedido, nem folha aberta.
+const fmLivre = () => !_et && !_ped && !document.querySelector('.fm-folha.aberto')
+
 function fmPerguntar({ titulo, texto, ok = 'Continuar', cancelar = 'Voltar', perigo = false }) {
   return new Promise(res => {
     let resposta = false
