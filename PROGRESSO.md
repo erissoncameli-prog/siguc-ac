@@ -24,8 +24,8 @@
   e era preciso entrar de novo para enviar. `pwa/sw.js` agua 56 → 58 (APK novo). Falta: testar em Android e iPhone reais. Nenhuma sonda está cadastrada
   em produção, então a escolha da sonda fica escondida no app. A entrega 5 está acima.
 - **Política de Privacidade do pesquisador (26/12, no ar)**: página própria, sem login, ligada ao rodapé, ao
-  cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421, 422 e 423 JÁ aplicadas em produção.
-  **Falta aplicar a 424 (aviso do portal, v2.0)**: já pode, a página nova está no ar; o aviso de hoje diz, errado, que nada usa posição nem câmera.
+  cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421 a 424 JÁ aplicadas em produção.
+  A 424 (26/12) trocou o aviso do portal pela versão 2.0, que diz o que é lido no aplicativo de campo; a ciência é pedida uma vez na próxima entrada.
   A 423 consertou a política geral, que não abria para quem não tem conta desde 12/08. Pendente do dono: Jurídico revisar o texto e designar o Encarregado
   (lista em `docs/pesquisa/privacidade.md`).
 - **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
