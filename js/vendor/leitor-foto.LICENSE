@@ -1,0 +1,29 @@
+Leitor de fotos do App Frota (js/leitor-foto.js): o que veio de fora
+
+1. ONNX Runtime Web 1.18.0 (ort-1.18.0.wasm-core.min.js, leitor/ort-1.18.0-simd.wasm.gz) - Copyright (c) Microsoft Corporation - licenca MIT
+2. zxing-wasm 3.1.9 (zxing-3.1.9.reader.js, leitor/zxing-3.1.9.wasm.gz) - licenca MIT, abaixo; inclui zxing-cpp - Apache-2.0
+3. PP-OCRv3 mobile (leitor/acha.onnx.gz e leitor/le.onnx.gz) - Copyright (c) PaddlePaddle Authors - Apache-2.0
+   MODIFICADOS: menos caracteres na saida e pesos em 8 bits, por scripts/leitor_foto_modelos.py
+Texto da Apache-2.0: js/vendor/jsqr-1.4.0.LICENSE
+
+MIT License
+
+Copyright (c) 2023 Ze-Zheng Wu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

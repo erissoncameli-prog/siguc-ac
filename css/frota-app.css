@@ -220,11 +220,18 @@ input[inputmode=decimal] { font-weight: 700; font-size: 20px; }
 .fm-foto-btn, .fet-it-p button, .btn.btn-sm, .btn.btn-xs { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--ca-sup); color: var(--ca-tinta); font: 600 15px var(--ca-fonte); cursor: pointer; }
 .fm-foto-btn svg { width: 19px; height: 19px; } .fm-foto-btn:disabled { opacity: .5; }
 .btn.btn-xs { min-width: 44px; min-height: 44px; } .btn.btn-ghost { background: none; color: var(--ca-forte); }
+.fab-lido { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; padding: 8px 8px 8px 10px; border-radius: 14px; background: var(--ca-sup); color: var(--ca-tinta); font-size: 15px; text-align: left; }
+.fab-lido img { height: 40px; max-width: 34%; object-fit: contain; border-radius: 8px; flex: none; } .fab-lido span { flex: 1; min-width: 0; } .fab-lido b { white-space: nowrap; }
+.fab-lido button[type=button] { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--ca-marca); color: #fff; font: 600 15px var(--ca-fonte); cursor: pointer; flex: none; } .fab-lido.ok svg { width: 22px; height: 22px; color: var(--ca-forte); flex: none; margin-right: 6px; }
+.fab-postos { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; } .fab-postos[hidden] { display: none; }
+.fab-postos button { max-width: 100%; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--ca-lin); border-radius: 14px; background: none; color: var(--ca-tinta); font: 600 14.5px var(--ca-fonte); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fab-postos button[aria-pressed=true] { background: var(--ca-marca); border-color: var(--ca-marca); color: #fff; }
 .fm-texto { font-size: 16px; line-height: 1.45; color: var(--ca-tinta); margin: 0 0 12px; } .fm-texto.fraco { font-size: 15px; color: var(--ca-tinta2); }
 .fm-apagar { min-height: 48px; padding: 0; border: 0; background: none; color: var(--ca-erro); font: 600 15.5px var(--ca-fonte); cursor: pointer; }
 .fm-marca { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; color: var(--ca-tinta); cursor: pointer; }
 input[type=checkbox] { width: 24px !important; height: 24px !important; min-height: 0; margin: 0; flex: none; accent-color: var(--ca-marca); }
 .fm-nota { margin: 6px 0 12px; padding: 11px 14px; border-radius: 12px; background: var(--ca-sup); color: var(--ca-tinta); font-size: 15px; line-height: 1.4; } .fm-nota[hidden] { display: none; }
+.fm-nota.ok { background: none; padding: 4px 0; margin-bottom: 4px; color: var(--ca-forte); font-weight: 600; } .fm-nota.ok svg { width: 18px; height: 18px; vertical-align: -3px; }
 .fm-nota.erro { background: var(--ca-erro-bg); color: var(--ca-erro-tx); } .fm-nota.aviso { background: var(--ca-aviso-bg); color: var(--ca-aviso-tx); }
 .fm-nota button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 15px var(--ca-fonte); text-decoration: underline; cursor: pointer; }
 .fin-det { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--ca-lin); font-size: 15.5px; color: var(--ca-tinta); overflow-wrap: anywhere; }
