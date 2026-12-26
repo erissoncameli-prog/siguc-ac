@@ -5,6 +5,10 @@
 
 ## Estado atual — 26/12/2026
 
+- **App Água no Capacitor 8.7.2 (26/12, no ramo `claude/eloquent-mayer-qcikuk`, falta o "sim" do dono para a `main`)**: `android`,
+  `core` e `cli`; o `cap sync` não mudou nada em `app-agua/android` e o APK compila no ramo (`agua-apk-conferir.yml`).
+  `pwa/sw.js` agua 54 → 55 (APK novo ao chegar na `main`). O ramo da Frota (`claude/lucid-ptolemy-twwk5o`) mexe na mesma linha dos contadores: ao juntar,
+  ficam frota 135 e agua 55. Falta: num aparelho real, conferir barra do relógio, barra de baixo e teclado (o cálculo das margens mudou), câmera e GPS.
 - **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
   laudo e foto não se trocam nem se apagam, com impressão digital e versões na Conferência; PIN com espera depois de quatro erros; sair da
