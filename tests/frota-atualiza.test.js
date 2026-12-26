@@ -88,13 +88,13 @@ test('avisa que abriu já na tela do PIN e na de login, sem esperar a pessoa', a
   expect((await n(outra)).ready).toBe(1)
 })
 
-for (const fechou of [false, true]) test(`versão que não abre: volta para a última boa, não insiste sozinho e tenta de novo se a pessoa pedir${fechou ? ' (o Android fechou o app no meio)' : ''}`, async ({ page }) => {
+test('versão que não abre: volta para a última boa, não insiste sozinho e tenta de novo se a pessoa pedir', async ({ page }) => {
   const { site } = await abrir(page, { nova: '0.0.43' })
   await procurar(page); await reabrir(page)
-  await expect.poll(() => page.evaluate(() => fatLer().boa)).toBe('0.0.43')
+  expect(await versao(page)).toBe('0.0.43')
   site.nova = '0.0.44'; await soltar(page); await procurar(page)
   // a 0.0.44 não chamou ready(): o plugin voltou para o APK e a bloqueou
-  await page.evaluate(fechou => { const s = JSON.parse(localStorage.getItem('sim')); localStorage.setItem('sim', JSON.stringify({ ...s, atual: null, prox: null, rollback: fechou !== true, antes: '0.0.44', bloq: ['0.0.44'] })) }, fechou)
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('sim')); localStorage.setItem('sim', JSON.stringify({ ...s, atual: null, prox: null, rollback: true, antes: '0.0.44', bloq: ['0.0.44'] })); localStorage.removeItem('siguc_frota_atualizacao') }) // o que o app anotou pode não ter ido para o disco
   await page.reload()
   await expect.poll(() => versao(page).catch(() => null)).toBe('0.0.43')
   await F.pin(page); await soltar(page)
@@ -103,10 +103,18 @@ for (const fechou of [false, true]) test(`versão que não abre: volta para a ú
   expect(await procurar(page, true)).toBe('pronta')
 })
 
+test('baixou e o app fechou antes de marcar para a próxima: usa o que já baixou', async ({ page }) => {
+  await abrir(page)
+  await page.evaluate(() => localStorage.setItem('sim', JSON.stringify({ tem: ['0.0.43', '0.0.9'], bloq: [] })))
+  await page.reload()
+  await expect.poll(() => versao(page).catch(() => null)).toBe('0.0.43')
+  await expect.poll(async () => (await sim(page)).tem).toEqual(['0.0.43'])
+})
+
 test('se a última boa também não abrir, fica na do APK, sem ficar indo e voltando', async ({ page }) => {
   await abrir(page, { nova: '0.0.43' })
   await procurar(page); await reabrir(page)
-  await expect.poll(() => page.evaluate(() => fatLer().boa)).toBe('0.0.43')
+  expect(await versao(page)).toBe('0.0.43')
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('sim')); localStorage.setItem('sim', JSON.stringify({ ...s, atual: null, prox: null, rollback: true, antes: '0.0.43', bloq: ['0.0.43'] })) })
   await page.reload(); await F.pin(page)
   expect(await versao(page)).toBe('0.0.42'); expect((await n(page)).reload).toBe(0)

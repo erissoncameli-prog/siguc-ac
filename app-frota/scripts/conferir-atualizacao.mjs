@@ -42,7 +42,6 @@ async function ate(codigo, nome, prazo = 60000) {
 const abrir = () => adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`)
 const reabrir = async () => { adb('shell', 'am', 'force-stop', PKG); await espera(800); abrir() }
 const noLogin = v => `window.FROTA_BUILD === 'v${v} (app)' && typeof fVersaoAtualApp === 'function' && document.getElementById('tela-login-frota').hidden === false`
-const estado = `fatLer()`
 // Responde no lugar do site: esta é a versão nova
 const oferecer = (v, i, min) => {
   const web = { ...JSON.parse(readFileSync(join(PASTA, `web-${i}.md`), 'utf8').match(/<!-- web (\{.*?\}) -->/)[1]), url: `http://10.0.2.2:${PORTA}/web-${i}.zip` }
@@ -61,11 +60,11 @@ try {
   await reabrir()
   await ate(noLogin('0.0.2'), 'na abertura seguinte entra a 0.0.2')
   ok((await naTela(`fOfflineGetConfig('conferencia')`)) === 'guardado', 'o que estava guardado no celular continua lá')
-  await ate(`${estado}.boa === '0.0.2'`, 'a 0.0.2 fica marcada como boa')
 
   ok((await naTela(oferecer('0.0.3', 3) + `fatProcurar(true).then(r => r && r.estado)`)) === 'pronta', 'baixa a 0.0.3, que não abre')
   await reabrir()
   await ate(`window.FROTA_BUILD === 'v0.0.3 (app)'`, 'a 0.0.3 entra e fica parada', 20000)
+  await reabrir() // o que a pessoa faz quando o app fica em branco
   await ate(noLogin('0.0.2'), 'sozinho, o app volta para a 0.0.2, e não para a do APK', 90000)
   ok((await naTela(`fOfflineGetConfig('conferencia')`)) === 'guardado', 'mesmo com o banco interno mexido pela 0.0.3, o que estava guardado abre')
   ok((await naTela(oferecer('0.0.3', 3) + `fatGuardar({ visto: 0 }), fatProcurar().then(r => r && r.estado)`)) === 'recusada', 'não tenta a 0.0.3 de novo sozinho')
@@ -73,7 +72,7 @@ try {
   await ate(noLogin('0.0.2'), 'e segue abrindo na 0.0.2')
 
   ok((await naTela(oferecer('0.0.4', 4) + `fatProcurar(true).then(r => r === null ? 'nada' : r.estado)`)) === 'nada', 'pacote assinado por outra chave é recusado')
-  ok((await naTela(`${estado}.recusada`)) === '0.0.4' && !(await naTela(baixados)).includes('0.0.4'), 'e não fica no celular')
+  ok((await naTela(`fatLer().recusada`)) === '0.0.4' && !(await naTela(baixados)).includes('0.0.4'), 'e não fica no celular')
   ok((await naTela(oferecer('0.0.5', 2, '0.0.9') + `fatProcurar(true).then(r => r.estado)`)) === 'apk', 'pacote que precisa de Android novo oferece o APK')
 
   adb('install', '-r', join(PASTA, 'app-6.apk')); abrir()

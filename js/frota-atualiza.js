@@ -7,7 +7,7 @@
 // Fora do APK nada disto age (o navegador tem o service worker).
 
 const FAT_URL = 'https://siguc-ac.vercel.app/api/apk-latest?app=frota&info=1'
-const FAT_CHAVE = 'siguc_frota_atualizacao' // { boa, recusada, visto, oferecida }
+const FAT_CHAVE = 'siguc_frota_atualizacao' // { recusada, visto, oferecida }
 const FAT_ESPERA = 60 * 60e3
 const fatLer = () => { try { return JSON.parse(localStorage.getItem(FAT_CHAVE)) || {} } catch (e) { return {} } }
 const fatGuardar = x => { try { localStorage.setItem(FAT_CHAVE, JSON.stringify(Object.assign(fatLer(), x))) } catch (e) { /* sem espaço: só confere de novo */ } }
@@ -36,16 +36,17 @@ async function fatPronto() {
   _fatPronto = true
   try {
     const { rollback, previousBundleId: falhou } = await LU.ready()
-    const { bundleIds: tem } = await LU.getDownloadedBundles()
-    const atual = fVersaoAtualApp(), boa = fatLer().boa
+    const { bundleIds: tem } = await LU.getDownloadedBundles(), prox = (await LU.getNextBundle()).bundleId, atual = fVersaoAtualApp()
     if (rollback) fatRelatar(`A versão ${falhou} não abriu e foi desfeita`)
-    // Estar abaixo da última boa só acontece depois de uma troca desfeita. Não depende de `rollback`, que se perde se o Android fechar o app.
-    if (boa && fCmpVersao(boa, atual) > 0 && tem.includes(boa) && !(await LU.getBlockedBundles()).bundleIds.includes(boa)) {
+    // Nada marcado para a próxima abertura = troca desfeita (ou APK recém-instalado). Se há no celular outra mais nova que esta e que não
+    // foi recusada, é a última boa. Só vale o que o plugin guarda: o localStorage demora a ir para o disco e se perde se o app fechar.
+    const ruins = prox ? [] : (await LU.getBlockedBundles()).bundleIds
+    const boa = prox ? null : tem.filter(v => !ruins.includes(v) && fCmpVersao(v, atual) > 0).sort(fCmpVersao).pop()
+    if (boa) {
       await LU.setNextBundle({ bundleId: boa })
       return LU.reload()
     }
-    fatGuardar({ boa: atual })
-    const emUso = [(await LU.getCurrentBundle()).bundleId, (await LU.getNextBundle()).bundleId]
+    const emUso = [(await LU.getCurrentBundle()).bundleId, prox]
     for (const id of tem) if (!emUso.includes(id)) await LU.deleteBundle({ bundleId: id })
   } catch (e) { console.warn('[frota] atualização', e) }
   setTimeout(fatProcurar, 20000)

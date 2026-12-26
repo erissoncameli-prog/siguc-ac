@@ -2743,6 +2743,8 @@ Entrega 3 da revisão, menos o aviso com o app fechado (depende da conta do Fire
   na página, só depois de `js/app-erros.js`.
 - **Versão desfeita encontra o banco interno da mais nova**: mudança no IndexedDB (`js/frota-offline.js`) só ACRESCENTA. Nunca apagar nem
   renomear store, e cada conexão fecha a si mesma em `onversionchange`.
+- **Qual versão é boa ou ruim, quem sabe é o plugin** (baixadas, bloqueadas, próxima). Nunca anotar isso no `localStorage`: no Android ele demora
+  segundos para ir ao disco e se perde se o app fechar.
 - Subir o contador da Frota em `pwa/sw.js` publica APK **e** pacote de telas. Mexer em `app-frota/android`, na configuração ou em plugin obriga todo
   celular a baixar APK à mão: juntar essas mudanças e avisar o dono.
 - `capacitor.config.json` fica com `SEM-CHAVE` no repositório. Nunca gravar a chave verdadeira nele.
@@ -2752,8 +2754,8 @@ Entrega 3 da revisão, menos o aviso com o app fechado (depende da conta do Fire
 - **Um aviso por viagem, por pessoa e por papel** (`frota_notificar`): o andamento novo atualiza o mesmo aviso, que volta a ser não lido; o texto
   anterior fica em `notificacoes_historico`. Aviso novo de viagem passa por essa função, com `viagem_id` e `para` no `meta`. `criado_em` é a data do
   último andamento, e só ela grava esse campo (é o que dispara o envio ao celular).
-- Guardas: `tests/frota-atualiza.test.js` (12), `tests/app-erros.test.js` (5), `bash supabase/tests/frota/local/rodar.sh` (73) e, num Android de verdade, o job
-  `atualizar` de `frota-apk-conferir.yml`.
+- Guardas: `tests/frota-atualiza.test.js` (13), `tests/app-erros.test.js` (5), `bash supabase/tests/frota/local/rodar.sh` (73) e, num Android de verdade, o job
+  `atualizar` de `frota-apk-conferir.yml` (quatro repetições: foi a repetição que achou a volta para a versão errada).
 
 ## Regra do sistema — localização GPS em Frota (configurável)
 Toda viagem (check-out e check-in, inclusive viagem avulsa) e todo

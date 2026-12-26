@@ -71,6 +71,7 @@ jobs:
   atualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Quatro vezes: defeito que depende do momento em que o Android fecha o app não aparece numa vez só
     strategy:
       fail-fast: false
       matrix:
