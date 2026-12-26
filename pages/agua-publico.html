@@ -96,7 +96,11 @@ body { background:var(--cinza-50) }
   .adash-tabela-linha { grid-template-columns:1.4fr .8fr; row-gap:2px }
   .adash-mapa-wrap { height:280px }
   .apub-content { padding:16px 14px }
-  .apub-topo { padding:12px 16px }
+  /* logos na 1ª linha, uma em cada ponta; o nome embaixo, com a largura toda */
+  .apub-topo { padding:12px 16px; flex-wrap:wrap; justify-content:space-between; gap:6px 12px }
+  .apub-topo img { height:auto; max-width:48%; max-height:34px }
+  #apub-logo-gov { height:auto; max-height:72px }
+  .apub-topo-tit { order:3; flex:1 0 100%; text-align:center }
   .apub-faixa { padding:18px 16px 22px }
   .apub-rodape-links { text-align:left }
 }

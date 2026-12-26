@@ -342,9 +342,6 @@ const PSM_ACOES = {
   dossie: (id, d) => psmDossie(d),
   acervo: () => psmAcervo(),
   dwc: () => psmDarwinCore(),
-  'estudo-novo': () => psmEstudo(null),
-  'acervo-email': () => psmJanela({ titulo: 'E-mail dos pedidos', ok: 'Salvar', corpo: '<p>Quando o texto não está aberto, a consulta pública oferece "Pedir à SEMA/AC" com este e-mail. Vazio, manda pedir ao autor.</p>' + psmCampo('e', 'E-mail da equipe', `<input @ type="email" value="${esc(PSM.acervo.email || '')}">`, 'Este e-mail aparece para qualquer pessoa. Use o do setor, não o seu.'),
-    fn: async v => { const er = await psmRpc('pesq_acervo_email', { p_email: v.e }); if (er) return er; PSM.acervo.email = v.e } }),
 }
 const psmSuspender = (id, acao, titulo, aviso) => psmJanela({ titulo, ok: titulo.split(' ')[0], perigo: acao !== 'reativar', corpo: `${aviso ? `<p>${aviso}</p>` : ''}${psmArea('t', 'Motivo', 'Pelo menos 20 letras.', 3)}`, fn: v => psmRpc('pesq_suspender', { p_id: id, p_acao: acao, p_texto: v.t }) })
 const psmDesignar = (id, setor, titulo, atual) => psmJanela({ titulo, ok: 'Definir', corpo: `${atual ? `<p>Hoje: <b>${esc(atual)}</b>.</p>` : ''}${psmCampo('u', 'Servidor', `<select @><option value="">Escolha</option>${PSM.usuarios.filter(u => ['tecnico', 'gestor', 'super_admin', 'biologo', 'gestor_uc', 'chefe_departamento'].includes(u.perfil)).map(u => `<option value="${esc(u.id)}">${esc(u.nome_completo)}</option>`).join('')}</select>`)}`, fn: v => v.u ? psmRpc('pesq_designar', { p_id: id, p_setor: setor, p_usuario: v.u }) : 'Escolha a pessoa.' })
@@ -456,39 +453,7 @@ async function salvarNova() {
   await psmRecarregar(); if (data?.id) psmAbrir(data.id)
 }
 
-// ── Acervo de estudos (migration 404) e ocorrências para o SiBBr ──
-const PSM_ACESSO = { aberto: 'Texto completo aberto', resumo: 'Só o resumo', restrito: 'Acesso restrito' }
-async function psmAcervo() {
-  const [{ data, error }, posso] = await Promise.all([db.rpc('pesquisa_banco_publico'), db.rpc('pesq_acervo_situacao')])
-  const sit = posso.data || {}, conf = new Set(sit.confirmados || [])
-  if (error || !data) return toast('Não foi possível carregar os estudos', 'error')
-  PSM.acervo = data
-  const falta = (data.estudos || []).filter(e => !conf.has(e.id)).length
-  const nome = id => (data.ucs || []).find(u => u.id === id)?.nome || ''
-  const ov = psmJanela({ titulo: 'Estudos publicados', largo: true, corpo: `<p>${(data.estudos || []).length} estudos nas UCs estaduais. É o que o público vê em <a href="pesquisas-publicas.html" target="_blank" rel="noopener">Pesquisas nas UCs do Acre</a>.${sit.edita && falta ? ` <b>${falta} ${falta === 1 ? 'espera' : 'esperam'} a confirmação do DEBIO.</b>` : ''}</p>
-    ${sit.edita ? `<div class="imd-docs" style="margin-bottom:12px"><button type="button" class="btn btn-primary btn-sm" data-ps="estudo-novo">${bico('plus')} Incluir estudo</button><button type="button" class="btn btn-secondary btn-sm" data-ps="dwc">${bico('download')} Coletas para o SiBBr</button>${sit.confirma ? `<button type="button" class="btn btn-secondary btn-sm" data-ps="acervo-email">E-mail dos pedidos</button>` : ''}</div>
-    <div class="imd-docs" style="margin-bottom:12px"><label class="ps-escolha-uma"><input type="checkbox" data-falta> Só os que faltam confirmar</label></div>` : ''}
-    <input class="form-control" type="search" data-busca placeholder="Buscar título, autor, UC ou ano" aria-label="Buscar estudo"><ul class="ps-docs" data-lista></ul>` })
-  ov.querySelector('.modal-footer').remove()
-  const desenha = () => { const so = ov.querySelector('[data-falta]')?.checked, b = psmNorm(ov.querySelector('[data-busca]').value), l = (data.estudos || []).filter(e => !(so && conf.has(e.id)) && psmNorm([e.titulo, e.autores, e.ano, ...(e.ucs || []).map(nome)].join(' ')).includes(b))
-    ov.querySelector('[data-lista]').innerHTML = l.slice(0, 60).map(e => `<li class="ps-doc"><div class="ps-doc-n">${esc(e.titulo)}<small>${esc(e.autores)}, ${e.ano || 's/d'} · ${esc((e.ucs || []).map(nome).join(', '))}</small>${sit.edita ? `<small>${esc(e.referencia || 'Sem referência')}</small><small>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">${PSM_ACESSO[e.acesso] || 'Endereço sem situação'}</a>` : 'Sem endereço na internet'} · ${conf.has(e.id) ? 'Confirmado' : 'Falta o DEBIO confirmar'}</small>` : ''}</div>${sit.confirma && !conf.has(e.id) ? `<button type="button" class="btn btn-xs btn-primary" data-conf="${esc(e.id)}" title="A referência e o endereço estão certos">Confirmar</button>` : ''}${sit.edita ? `<button type="button" class="btn btn-xs btn-secondary" data-ps-estudo="${esc(e.id)}">Editar</button>` : ''}</li>`).join('') + (l.length > 60 ? `<li class="ps-dica">Mostrando 60 de ${l.length}. Busque para achar os outros.</li>` : l.length ? '' : '<li class="ps-dica">Nenhum estudo com essa busca.</li>') }
-  ov.querySelector('[data-busca]').addEventListener('input', desenha); ov.querySelector('[data-falta]')?.addEventListener('change', desenha); desenha()
-  ov.querySelector('[data-lista]').addEventListener('click', async ev => {
-    const b = ev.target.closest('[data-conf]'); if (!b) return
-    const volta = btnEspera(b), er = await psmRpc('pesq_estudo_confirmar', { p_id: b.dataset.conf })
-    volta(); if (er) return toast(er, 'error')
-    conf.add(b.dataset.conf); desenha()
-  })
-}
-function psmEstudo(id) {
-  const e = (PSM.acervo.estudos || []).find(x => x.id === id) || {}
-  const ov = psmJanela({ titulo: id ? 'Editar estudo' : 'Incluir estudo', ok: 'Salvar', corpo: psmCampo('titulo', 'Título', `<input @ value="${esc(e.titulo || '')}">`) + psmCampo('autores', 'Autores', `<input @ value="${esc(e.autores || '')}">`) + psmCampo('ano', 'Ano', `<input @ type="number" value="${e.ano || ''}">`) + psmArea('referencia', 'Onde foi publicado', 'Revista, congresso ou universidade, com volume, páginas e ano.', 2) + psmCampo('doi', 'DOI (se houver)', `<input @ value="${esc(e.doi || '')}" placeholder="10.1590/…">`) + psmCampo('link', 'Endereço na internet (se houver)', `<input @ type="url" value="${esc(e.link || '')}">`, 'Use a página da revista ou do repositório, nunca uma cópia sem autorização.')
-    + `<fieldset class="ps-escolha ps-col"><legend>O que a pessoa encontra nesse endereço</legend>${Object.entries(PSM_ACESSO).map(([k, r]) => `<label><input type="radio" name="acesso" value="${k}"${e.acesso === k ? ' checked' : ''}> ${r}</label>`).join('')}</fieldset>`
-    + `<fieldset class="ps-escolha ps-col"><legend>UCs</legend>${(PSM.acervo.ucs || []).map(u => `<label><input type="checkbox" name="uc_${esc(u.id)}"${(e.ucs || []).includes(u.id) ? ' checked' : ''}> ${esc(u.nome)}</label>`).join('')}</fieldset>${id ? '<fieldset class="ps-escolha"><legend>Consulta pública</legend><label><input type="checkbox" name="fora"> Tirar este estudo da lista</label></fieldset>' : ''}`,
-    fn: async v => { const er = await psmRpc('pesq_estudo_salvar', { p: { id, titulo: v.titulo, autores: v.autores, ano: v.ano, link: v.link, referencia: v.referencia, doi: v.doi, acesso: v.link ? v.acesso || '' : '', ativo: !v.fora, ucs: Object.keys(v).filter(k => k.startsWith('uc_')).map(k => k.slice(3)) } }); if (er) return er
-      document.querySelectorAll('.modal-overlay').forEach(o => o.remove()); psmAcervo() } })
-  ov.querySelector('[name=referencia]').value = e.referencia || ''
-}
+// ── Ocorrências para o SiBBr (o acervo de estudos fica em js/pesquisa-acervo.js) ──
 // Pacote Darwin Core (o que o IPT do SiBBr recebe): tabela, descrição das colunas e metadados
 async function psmDarwinCore() {
   const { data, error } = await db.rpc('pesq_ocorrencias')
