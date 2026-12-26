@@ -66,13 +66,13 @@ const PP_COMECE = [
     const dest = PP_COMECE.filter(([id]) => est.some(x => x.id === id && leAqui(x)))
     $('pp-destaques').innerHTML = dest.map(([id, f, alt, per, ling]) => { const x = est.find(y => y.id === id); return `<a href="?estudo=${id}" data-so="${id}">${foto(f, alt)}<span><b>${per}</b><small>${esc(x.titulo)}, ${x.ano}. ${ling}</small><i>Ver este estudo</i></span></a>` }).join(''); $('pp-comece').hidden = !dest.length
   }
-  async function montarMapa() {
+  async function montarMapa() { // --i (ordem) e --p (tamanho) alimentam css/pesquisas-movimento.css
     const l = (d.ucs || []).map(u => ({ ...u, n: itens.filter(x => x.k === 'estudo' && (x.ucs || []).includes(u.id)).length })).filter(u => u.n).sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome))
     if (!l.length) return
-    $('pp-ucs').innerHTML = l.map(u => `<button type="button" data-uc="${esc(u.id)}">${esc(u.nome)}<b>${u.n}</b></button>`).join(''); $('pp-onde').hidden = false
+    $('pp-ucs').innerHTML = l.map(u => `<button type="button" style="--p:${(u.n / l[0].n).toFixed(3)}" data-uc="${esc(u.id)}">${esc(u.nome)}<b>${u.n}</b></button>`).join(''); $('pp-onde').hidden = false
     try { // sem o desenho, a relação ao lado basta
       const m = await (await fetch('../data/pesquisas/mapa.json')).json(), c = l.filter(u => m.ucs[u.nome])
-      if (c.length) $('pp-mapa').innerHTML = `<svg viewBox="-6 -6 772 ${m.altura + 12}" role="img" aria-label="Mapa do Acre com o número de estudos em cada unidade. Os números estão na relação de unidades."><path class="pp-m-ac" d="${m.acre}"/>${c.map(u => `<path class="pp-m-uc" data-uc="${esc(u.id)}" d="${m.ucs[u.nome].d}"/>`).join('')}${c.map(u => `<circle class="pp-m-b" data-uc="${esc(u.id)}" cx="${m.ucs[u.nome].x}" cy="${m.ucs[u.nome].y}" r="${(5 + Math.sqrt(u.n) * 2.4).toFixed(1)}"><title>${esc(u.nome)}: ${u.n}</title></circle>`).join('')}</svg>`
+      if (c.length) $('pp-mapa').innerHTML = `<svg viewBox="-6 -6 772 ${m.altura + 12}" role="img" aria-label="Mapa do Acre com o número de estudos em cada unidade. Os números estão na relação de unidades."><path class="pp-m-ac" pathLength="1" d="${m.acre}"/>${c.map((u, i) => `<path class="pp-m-uc" style="--i:${i}" data-uc="${esc(u.id)}" d="${m.ucs[u.nome].d}"/>`).join('')}${c.map((u, i) => `<circle class="pp-m-b" style="--i:${i}" data-uc="${esc(u.id)}" cx="${m.ucs[u.nome].x}" cy="${m.ucs[u.nome].y}" r="${(5 + Math.sqrt(u.n) * 2.4).toFixed(1)}"><title>${esc(u.nome)}: ${u.n}</title></circle>`).join('')}</svg>`
     } catch (_) { /* idem */ }
     desenhar()
   }

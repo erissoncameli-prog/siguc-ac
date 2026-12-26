@@ -6331,6 +6331,8 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
   novo entra em três lugares: a trava do banco, `PP_ASSUNTO` (`js/pesquisas-publicas.js`) e `PAC_ASSUNTO` (`js/pesquisa-acervo.js`). Fotos em `data/pesquisas/` só com
   licença que permita (CC BY ou CC0), feitas no Acre e com crédito no rodapé da página. Mapa em `data/pesquisas/mapa.json`, gerado por `scripts/pesquisas_mapa.py`: UC nova = rodar de novo.
   Texto nunca em cima de foto. Em cada estudo, um botão principal; o resto é link.
+- **Movimento ao rolar = `css/pesquisas-movimento.css`**, só CSS (`animation-timeline`), sem biblioteca. Texto, busca, filtros e lista não se movem. Todo movimento termina com o
+  trecho na tela (`entry 100%` perto do pé da página: tela alta não rola além dele) e some com "reduzir movimento". Guarda: `tests/pesquisa-campo.test.js`.
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.

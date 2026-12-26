@@ -5,6 +5,8 @@
 
 ## Estado atual — 26/12/2026
 
+- **Pesquisas publicadas com movimento ao rolar (26/12, no ramo `claude/gifted-allen-dbfqul`, falta levar à `main`)**: fotos em cortina, os três estudos em cartas que
+  se cobrem e o mapa que se desenha. Só CSS, sem biblioteca e sem migration. **Falta**: conferir num iPhone e no Firefox de verdade.
 - **Pesquisas publicadas com fotos (26/12, na `main`)**: abertura com busca, assuntos com foto, "Comece por aqui",
   mapa das UCs e um botão principal por estudo. Migration 428 JÁ aplicada em produção (só acrescenta os assuntos; a página atual não muda).
   **Falta**: DEBIO conferir os assuntos em Estudos publicados, Editar (a primeira separação foi pelas palavras do título; 26 ficaram sem assunto).

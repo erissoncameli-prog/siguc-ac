@@ -1,0 +1,64 @@
+/* Movimento da página pública de pesquisas, ligado à rolagem. Só CSS: sem biblioteca e sem script lendo a rolagem.
+   Texto, busca, filtros e lista nunca se movem nem ficam escondidos. Navegador sem suporte mostra a página parada;
+   quem pediu menos movimento no aparelho também. Todo movimento termina com o trecho na tela: o fim nunca pode depender de
+   rolar além do pé da página (tela alta não chega lá). */
+@keyframes mv-entra { from { scale: 1.1; } }
+@keyframes mv-desce { to { translate: 0 12%; } }
+@keyframes mv-afasta { from { scale: 1.28; } to { scale: 1; } }
+@keyframes mv-cortina { from { clip-path: inset(100% 0 0 0 round 10px); } to { clip-path: inset(0 round 10px); } }
+@keyframes mv-abre { from { clip-path: inset(22% 26% round 32px); } to { clip-path: inset(0 round 0); } }
+@keyframes mv-recua { to { scale: .93; filter: brightness(.82); } }
+@keyframes mv-traca { from { stroke-dashoffset: 1; fill-opacity: 0; } 70% { fill-opacity: 0; } to { stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes mv-surge { from { fill-opacity: 0; } }
+@keyframes mv-cresce { from { scale: 0; } }
+@keyframes mv-barra { from { scale: 0 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pp { --mv-e: cubic-bezier(.2, .7, .2, 1); }
+  .pp .pp-abre figure img { animation: mv-entra 1.8s var(--mv-e) both; }
+
+  /* Comece por aqui: as três perguntas viram um baralho; a de baixo cobre a de cima. Não depende de animação. */
+  .portal .pp .pp-comece { display: block; view-timeline: --cartas block; }
+  .portal .pp .pp-comece a { position: sticky; top: calc(max(24px, 50svh - 270px) + var(--i, 0) * 16px); height: min(520px, 78svh); flex-direction: row; margin-bottom: 28px; box-shadow: 0 -6px 30px rgb(8 30 18 / .16); transform-origin: 50% 0; }
+  .portal .pp .pp-comece a:nth-child(2) { --i: 1; } .portal .pp .pp-comece a:nth-child(3) { --i: 2; margin-bottom: 0; }
+  .portal .pp .pp-comece a .pp-foto { flex: 0 0 56%; min-height: 0; }
+  .portal .pp .pp-comece a > span:last-child { padding: clamp(24px, 4vw, 52px); align-self: center; }
+  .portal .pp .pp-comece a b { font-size: clamp(25px, 3vw, 38px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+  .portal .pp .pp-comece a small { font-size: 16px; margin-top: 16px; } .portal .pp .pp-comece a i { margin-top: 20px; font-size: 17px; }
+  .portal .pp .pp-comece a:focus-visible { z-index: 2; }   /* quem usa teclado enxerga a carta em foco, mesmo coberta */
+  @media (max-width: 760px) {
+    .portal .pp .pp-comece a { flex-direction: column; height: min(540px, 84svh); top: calc(16px + var(--i, 0) * 12px); }
+    .portal .pp .pp-comece a .pp-foto { flex: 1 1 0; } .portal .pp .pp-comece a > span:last-child { padding: 20px; align-self: stretch; }
+    .portal .pp .pp-comece a b { font-size: 24px; } .portal .pp .pp-comece a small { font-size: 15px; margin-top: 10px; } .portal .pp .pp-comece a i { margin-top: 12px; }
+  }
+
+  @supports (animation-timeline: view()) {
+    /* fotos: a câmera se afasta devagar dentro da moldura */
+    .pp .pp-abre figure { view-timeline: --abre block; }
+    .pp .pp-abre figure img { animation: mv-entra 1.8s var(--mv-e) both, mv-desce linear both; animation-timeline: auto, --abre; animation-range: normal, exit 0% exit 100%; }
+    .pp .pp-foto { view-timeline: --foto block; }
+    .pp .pp-foto img { animation: mv-afasta 1ms linear both; animation-timeline: --foto; animation-range: entry 0% cover 60%; }
+    .pp .pp-convite figure { view-timeline: --convite block; }
+    .pp .pp-convite figure img { animation: mv-afasta 1ms linear both; animation-timeline: --convite; animation-range: entry 0% cover 70%; }
+
+    /* assuntos: cada foto sobe como cortina, uma coluna depois da outra */
+    .pp .pp-temas button { view-timeline: --tema block; }
+    .pp .pp-temas .pp-foto { animation: mv-cortina 1ms var(--mv-e) both; animation-timeline: --tema; animation-range: entry calc(4% + var(--c, 0) * 9%) entry calc(74% + var(--c, 0) * 9%); }
+    .pp .pp-temas button:nth-child(4n+2) { --c: 1; } .pp .pp-temas button:nth-child(4n+3) { --c: 2; } .pp .pp-temas button:nth-child(4n) { --c: 3; }
+    @media (max-width: 860px) { .pp .pp-temas button { --c: 0 !important; } .pp .pp-temas button:nth-child(2n) { --c: 2 !important; } }
+    .pp .pp-comece .pp-foto img { animation-name: none; }
+    .pp .pp-comece a:not(:last-child) { animation: mv-recua 1ms linear both; animation-timeline: --cartas; animation-range: contain 0% contain 48%; }   /* a última não é coberta */
+    .pp .pp-comece a:nth-child(2):not(:last-child) { animation-range: contain 50% contain 98%; }
+
+    /* mapa: o contorno do Acre se desenha, as unidades aparecem e os círculos crescem, da que tem mais estudos para a que tem menos */
+    .pp #pp-mapa { view-timeline: --mapa block; }
+    .pp .pp-m-ac { stroke-dasharray: 1; animation: mv-traca 1ms linear both; animation-timeline: --mapa; animation-range: entry 25% cover 42%; }
+    .pp .pp-m-uc { animation: mv-surge 1ms linear both; animation-timeline: --mapa; animation-range: cover calc(34% + var(--i, 0) * 1.4%) cover calc(42% + var(--i, 0) * 1.4%); }
+    .pp .pp-m-b { transform-box: fill-box; transform-origin: center; animation: mv-cresce 1ms var(--mv-e) both; animation-timeline: --mapa; animation-range: cover calc(37% + var(--i, 0) * 1.4%) cover calc(46% + var(--i, 0) * 1.4%); }
+    /* pedir autorização: a perereca sai de uma janela pequena e ocupa o lado inteiro */
+    .pp .pp-convite figure { animation: mv-abre 1ms linear both; animation-timeline: --convite; animation-range: entry 10% entry 100%; }
+  }
+}
+/* na relação de unidades, a linha mostra o tamanho */
+.pp .pp-ucs button { position: relative; } .pp .pp-ucs button::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 3px; width: calc(var(--p, 0) * 100%); background: var(--pri-600); transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .pp .pp-ucs button::after { animation: mv-barra 1ms var(--mv-e) both; animation-timeline: view(); animation-range: entry 0% cover 30%; } } }

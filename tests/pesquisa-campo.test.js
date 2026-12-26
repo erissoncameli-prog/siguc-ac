@@ -177,6 +177,32 @@ test('consulta pública: assunto, mapa e destaque escolhem a lista', async ({ pa
   await page.evaluate(() => SigucTema.definir('escuro')); expect(await page.locator('#pp-q').evaluate(i => [getComputedStyle(i).color, getComputedStyle(i).backgroundColor])).toEqual(['rgb(14, 26, 19)', 'rgb(255, 255, 255)'])   // o campo fica branco no verde, nos dois temas
   const fotos = await page.evaluate(() => Promise.all([...document.querySelectorAll('main img')].map(i => { const n = new Image(); n.src = i.src; return n.decode().then(() => '', () => i.src) }))); expect(fotos.join('')).toBe(''); expect(erros).toEqual([])
 })
+// O movimento acompanha a rolagem (css/pesquisas-movimento.css): o que se move termina inteiro na tela, texto nunca some e quem pede menos movimento não vê nenhum.
+const MOV = { ucs: [{ id: 'a', nome: 'Floresta Estadual do Antimary' }, { id: 'b', nome: 'Parque Estadual Chandless' }], pesquisas: null, estudos: ['d63ce5e5-1969-4ec1-a08e-cab9c4f04916', 'cd0cfef2-8d91-427b-9f9b-aeef3cf07fa0', '73802582-f705-404e-9d9f-a026adf05e8d']
+  .map((id, i) => ({ id, titulo: 'Estudo ' + i, autores: 'Autor', ano: 2015, ucs: [i ? 'a' : 'b'], assuntos: [['repteis'], ['mamiferos'], ['bambu', 'manejo']][i], acesso: 'aberto', link: 'https://x.org/' + i })) }
+for (const [w, h] of [[390, 800], [1280, 800], [1920, 1300]]) test(`consulta pública: movimento ao rolar termina com tudo à vista (${w} px)`, async ({ page }) => {
+  const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.setViewportSize({ width: w, height: h })
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: MOV }); await expect(page.locator('#pp-mapa circle')).toHaveCount(2)
+  const css = (s, p) => page.locator(s).first().evaluate((e, p) => getComputedStyle(e)[p], p), para = (s, bloco) => page.locator(s).first().evaluate((e, bloco) => e.scrollIntoView({ block: bloco, behavior: 'instant' }), bloco)
+  // antes de chegar, o mapa ainda não foi desenhado; com ele no meio da tela, está inteiro
+  expect(await css('.pp-m-b', 'scale')).toBe('0'); expect(await css('.pp-m-ac', 'strokeDashoffset')).toBe('1px')
+  await para('#pp-mapa', 'center'); await expect.poll(() => css('.pp-m-ac', 'strokeDashoffset')).toBe('0px'); await expect.poll(() => page.locator('.pp-m-b').evaluateAll(l => l.map(e => getComputedStyle(e).scale).join())).toMatch(/^(none|1),(none|1)$/)
+  await para('.pp-temas button:last-child', 'end'); await expect.poll(() => page.locator('.pp-temas .pp-foto').evaluateAll(l => l.every(e => /^inset\(0(px|%)/.test(getComputedStyle(e).clipPath)))).toBe(true)
+  // cartas: a de baixo cobre a de cima; a coberta volta para a frente com o foco do teclado
+  await page.locator('.pp-comece').evaluate(e => scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - innerHeight + 40, behavior: 'instant' }))
+  const naFrente = n => page.locator('.pp-comece a').nth(n).evaluate(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) })
+  if (h === 800) { await expect.poll(() => naFrente(2)).toBe(true); expect(await naFrente(1)).toBe(false); await page.locator('.pp-comece a').nth(2).focus(); await page.keyboard.press('Shift+Tab'); await expect.poll(() => naFrente(1)).toBe(true) }
+  // no pé da página a foto do convite está aberta por inteiro, mesmo em tela alta
+  await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })); await expect.poll(() => css('.pp-convite figure', 'clipPath')).toMatch(/^inset\(0(px|%)\)/)
+  expect(await page.evaluate(() => [...document.querySelectorAll('.pp h1, .pp h2, .pp p, .pp b, .pp small, .pp label')].filter(e => e.checkVisibility() && getComputedStyle(e).opacity !== '1').length)).toBe(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0); expect(erros).toEqual([])
+})
+test('consulta pública: quem pede menos movimento vê a página parada e inteira', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width: 1280, height: 800 })
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: MOV }); await expect(page.locator('#pp-mapa circle')).toHaveCount(2)
+  expect(await page.evaluate(() => document.querySelector('.pp').getAnimations({ subtree: true }).length)).toBe(0); expect(await page.locator('.pp-comece a').first().evaluate(e => getComputedStyle(e).position)).toBe('static')
+  expect(await page.locator('.pp-m-b').first().evaluate(e => getComputedStyle(e).scale)).toBe('none')
+})
 test('consulta pública: ler o PDF na página, aumentar a letra e baixar', async ({ page }) => {
   const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.setViewportSize({ width: 390, height: 800 })
   const pg = n => `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 9 0 R /Resources << >> >>`, N = 6, cont = '0 0 0 rg 0 0 300 400 re f'
