@@ -140,13 +140,12 @@
   let _relatorioAtual = null
   let _labelBaciaAtual = ''
   // Todas as campanhas da bacia carregada (não o recorte atual) — só
-  // pra desenhar a fileira de chips de campanha, sempre com todas as
-  // opções visíveis mesmo com uma delas escolhida (ver js/agua-painel.js).
+  // pra lista de campanhas do cartão da distribuição (ver js/agua-painel.js).
   let _campanhasBaciaAtual = []
   // `pontoSerie` é só de EXIBIÇÃO (qual ponto o gráfico de evolução
-  // traça) — o chip de CAMPANHA não tem estado próprio: ele É o par
+  // traça) — a CAMPANHA do cartão não tem estado próprio: ela É o par
   // Campanha inicial/final da gaveta (rl-de/rl-ate), lido a cada render
-  // em renderPainel(). Clicar num chip de campanha por isso ALTERA o
+  // em renderPainel(). Escolher uma campanha por isso ALTERA o
   // recorte exportado — tela e PDF/PPTX/XLSX nunca divergem.
   let _pontoSerie = null
   // Base legal adicional (Configurações → Qualidade da Água) — some
@@ -279,8 +278,8 @@
     })
     // Estado de exibição que não sobrevive ao novo recorte é zerado —
     // ponto escolhido no chip da evolução que saiu do recorte mostraria
-    // "0 coletas" sem explicação. O chip de campanha não precisa dessa
-    // limpeza: ele É os próprios rl-de/rl-ate, lidos direto em
+    // "0 coletas" sem explicação. A campanha não precisa dessa
+    // limpeza: ela É os próprios rl-de/rl-ate, lidos direto em
     // renderPainel() a cada chamada.
     if (_pontoSerie && !_relatorioAtual.pontos.some(p => p.ponto_id === _pontoSerie)) _pontoSerie = null
     renderPainel(_relatorioAtual)
@@ -293,12 +292,12 @@
     sel('rl-iqa-faixa').value = ''; sel('rl-conama').value = ''
     recalcularRelatorio()
   }
-  // Clicar num chip de campanha SETA Campanha inicial = Campanha final
+  // Escolher uma campanha no cartão SETA Campanha inicial = Campanha final
   // para aquela campanha (ou volta ao período inteiro da bacia, em
-  // "Período") e recalcula — o mesmo caminho que a gaveta de filtros já
+  // "Todas as campanhas") e recalcula — o mesmo caminho que a gaveta de filtros já
   // usa, então o recorte exportado (PDF/PPTX/XLSX) muda junto com a
   // tela, sempre. Nunca um estado de exibição paralelo.
-  window.selecionarChipCampanha = function (id) {
+  window.selecionarCampanha = function (id) {
     if (id) {
       sel('rl-de').value = id; sel('rl-ate').value = id
     } else if (_campanhasBaciaAtual.length) {
@@ -306,6 +305,7 @@
       sel('rl-ate').value = _campanhasBaciaAtual[_campanhasBaciaAtual.length - 1].campanha_id
     }
     recalcularRelatorio()
+    sel('adash-campanha')?.focus()   // o painel foi redesenhado: o teclado continua onde estava
   }
   window.selecionarPontoSerie = function (id) { _pontoSerie = id || null; renderPainel(_relatorioAtual) }
 
@@ -337,20 +337,13 @@
   // pages/agua-publico.html — esta função só encaixa a string no DOM.
   function renderPainel(rel) {
     // Chip de campanha ativo = Campanha inicial e final apontando para
-    // a MESMA campanha (é assim que selecionarChipCampanha os deixa) —
+    // a MESMA campanha (é assim que selecionarCampanha os deixa) —
     // derivado aqui, sem estado próprio, pra nunca divergir do que
     // recalcularRelatorio() de fato usou pra montar `rel`.
     const de = sel('rl-de').value, ate = sel('rl-ate').value
-    const chipCampanha = (de && de === ate) ? de : null
-    sel('rl-conteudo').innerHTML = aguaPainelHTML(rel, { chipCampanha, pontoSerie: _pontoSerie, campanhasBacia: _campanhasBaciaAtual, baseLegal: _baseLegal })
+    const campanha = (de && de === ate) ? de : null
+    sel('rl-conteudo').innerHTML = aguaPainelHTML(rel, { campanha, pontoSerie: _pontoSerie, campanhasBacia: _campanhasBaciaAtual, baseLegal: _baseLegal })
     bIconsAplicar(sel('rl-conteudo'))
-  }
-
-  function periodoTxt(rel) {
-    if (!rel.campanhas.length) return 'Sem campanhas no período'
-    const ini = aguaRelLabelCampanha(rel.campanhas[0])
-    const fim = aguaRelLabelCampanha(rel.campanhas[rel.campanhas.length - 1])
-    return ini === fim ? ini : `${ini} — ${fim}`
   }
 
   async function prepararCabecalho() {
@@ -362,20 +355,8 @@
     return { cab, protocolo }
   }
 
-  // Recorte de campanha no nome do arquivo — achado real: sem isso, um
-  // export "Acre todo" com o período inteiro e outro com só 2026 saíam
-  // com o MESMO nome de arquivo (qualidade-agua-acre-todas-as-bacias.pdf),
-  // já que nomeArquivo() só codificava a bacia. Fácil abrir o arquivo
-  // errado do Downloads achando que é o recorte mais recente.
-  function periodoSlug(rel) {
-    if (!rel || !rel.campanhas.length) return 'sem-periodo'
-    const s = c => `${c.campanha_ano}-${c.campanha_ordem === 'primeira' ? '1a' : '2a'}`
-    const ini = s(rel.campanhas[0]), fim = s(rel.campanhas[rel.campanhas.length - 1])
-    return ini === fim ? ini : `${ini}-a-${fim}`
-  }
-
   function nomeArquivo() {
-    return `qualidade-agua-${labelBaciaExportacao()}-${periodoSlug(_relatorioAtual)}`.toLowerCase()
+    return `qualidade-agua-${labelBaciaExportacao()}-${aguaRelPeriodoSlug(_relatorioAtual)}`.toLowerCase()
       .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-')
   }
 
@@ -387,7 +368,7 @@
     btn.textContent = 'Gerando PDF...'
     try {
       const { cab, protocolo } = await prepararCabecalho()
-      const pdf = await aguaRelMontarPdf(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), cab, protocolo, _pontosGeomPorId)
+      const pdf = await aguaRelMontarPdf(_relatorioAtual, labelBaciaExportacao(), aguaRelPeriodoTxt(_relatorioAtual), cab, protocolo, _pontosGeomPorId)
       aguaRelBaixarPdf(pdf, `${nomeArquivo()}.pdf`)
       toast('PDF gerado.', 'success')
     } catch (e) {
@@ -405,7 +386,7 @@
     btn.textContent = 'Gerando PPTX...'
     try {
       const { protocolo } = await prepararCabecalho()
-      const blob = await aguaRelMontarPptx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), protocolo, _pontosGeomPorId)
+      const blob = await aguaRelMontarPptx(_relatorioAtual, labelBaciaExportacao(), aguaRelPeriodoTxt(_relatorioAtual), protocolo, _pontosGeomPorId)
       aguaRelBaixarPptx(blob, `${nomeArquivo()}.pptx`)
       toast('PPTX gerado.', 'success')
     } catch (e) {
@@ -423,7 +404,7 @@
     btn.textContent = 'Gerando planilha...'
     try {
       const { cab, protocolo } = await prepararCabecalho()
-      const buffer = await aguaRelMontarXlsx(_relatorioAtual, labelBaciaExportacao(), periodoTxt(_relatorioAtual), cab, protocolo, _pontosGeomPorId)
+      const buffer = await aguaRelMontarXlsx(_relatorioAtual, labelBaciaExportacao(), aguaRelPeriodoTxt(_relatorioAtual), cab, protocolo, _pontosGeomPorId)
       aguaRelBaixarXlsx(buffer, `${nomeArquivo()}.xlsx`)
       toast('Planilha gerada.', 'success')
     } catch (e) {

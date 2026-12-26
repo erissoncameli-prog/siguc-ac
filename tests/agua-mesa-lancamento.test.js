@@ -3,6 +3,7 @@
 // Página real com banco falso que guarda o que recebeu. Cada teste nasceu de uma falha da revisão de
 // 26/12/2026: gravar na coleta errada, perder o que foi digitado, "0,35" recusado, "<1" virando 1.
 const { test, expect } = require('@playwright/test');
+const { camp } = require('./fixtures/agua-campanha.js');
 const fs = require('node:fs');
 const sha = t => require('node:crypto').createHash('sha256').update(t).digest('hex');
 
@@ -10,9 +11,9 @@ const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
 if (fs.existsSync('/opt/pw-browsers/chromium')) test.use({ launchOptions: { executablePath: '/opt/pw-browsers/chromium' } });
 
 const coleta = (id, ponto, extra) => ({
-  id, ponto_id: 'p-' + id, ponto_nome: ponto, codigo_ana: '1', codigo_amostra: 'COL-2026-' + id, campanha_id: 'k', campanha_ano: 2026, campanha_ordem: 'primeira',
+  id, ponto_id: 'p-' + id, ponto_nome: ponto, codigo_ana: '1', codigo_amostra: 'COL-2026-' + id, ...camp('k', '2026-03-10'),
   data_coleta: '2026-03-10', status: 'aguardando_lab', ph: 6.5, censurados: {}, laboratorio_id: null, laudo_url: null,
-  agua_pontos_coleta: { nome: ponto, codigo_ana: '1', rio: 'Rio Acre', bacia: 'Purus', municipio: ponto }, agua_campanhas: { ano: 2026, ordem: 'primeira' }, ...extra,
+  agua_pontos_coleta: { nome: ponto, codigo_ana: '1', rio: 'Rio Acre', bacia: 'Purus', municipio: ponto }, agua_campanhas: { ano: 2026, ordem: 'primeira', mes: '2026-03-01', nome: 'mar/2026', rotulo: '19º período, 1ª campanha' }, ...extra,
 });
 const A = coleta('A', 'Xapuri', { laboratorio_id: 'lab-velho', laudo_url: 'http://x/storage/v1/object/public/agua-laudos/A/1.pdf', turbidez: 0.35, coliformes_termotolerantes: 0.5, censurados: { coliformes_termotolerantes: 1 } });
 const B = coleta('B', 'Brasiléia');

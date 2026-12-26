@@ -22,15 +22,10 @@ function aguaRelLabelBacia(bacia) { return bacia || 'Sem bacia definida' }
 // — mesmo espírito de AGUA_REL_PARAM_LABEL logo abaixo: não é cálculo,
 // só rótulo, compartilhado pela tela e pelos dois geradores.
 const AGUA_REL_STATUS_LABEL = { aguardando_lab: 'Aguardando laudo', completo: 'Completo', quarentena: 'Quarentena' }
-const AGUA_REL_CONAMA_LABEL = { conforme: 'Conforme', violacao: 'Violação', sem_limites: 'Sem limites cadastrados' }
+const AGUA_REL_CONAMA_LABEL = { conforme: 'Conforme', violacao: 'Violação', parcial: 'Avaliação parcial', sem_limites: 'Sem limites cadastrados' }
 
-// Deriva o mesmo "terceiro estado" que pages/agua-mapa.html já trata
-// (conama_violacoes NULL não é o mesmo que conforme) — usado tanto pelo
-// filtro quanto por quem quiser rotular a coleta em uma palavra só.
-function aguaRelConamaStatus(coleta) {
-  if (coleta.conama_violacoes == null) return 'sem_limites'
-  return coleta.conama_violacoes.length > 0 ? 'violacao' : 'conforme'
-}
+// Estado da coleta frente ao CONAMA, numa palavra (regra em js/agua-iqa-visual.js).
+function aguaRelConamaStatus(coleta) { return aguaConama(coleta).estado }
 
 // Rios distintos presentes numa lista de coletas — usada para popular o
 // seletor de rio DEPOIS que uma bacia é escolhida (uma bacia pode ter
@@ -121,18 +116,33 @@ function aguaRelListarBacias(coletas) {
 }
 
 function aguaRelCompararCampanha(a, b) {
-  if (a.campanha_ano !== b.campanha_ano) return a.campanha_ano - b.campanha_ano
-  return (a.campanha_ordem === 'primeira' ? 0 : 1) - (b.campanha_ordem === 'primeira' ? 0 : 1)
+  return String(a.campanha_mes || '').localeCompare(String(b.campanha_mes || ''))
 }
 function aguaRelLabelCampanha(c) {
-  return `${c.campanha_ano} · ${c.campanha_ordem === 'primeira' ? '1ª' : '2ª'} campanha`
+  return aguaCampanhaTexto(c)
 }
 // Rótulo curto (chip/eixo de gráfico) — mesmo padrão usado pelo chip
 // de campanha do painel (js/agua-painel.js) e por aguaRelPorCampanha
 // abaixo; extraído pra fonte única em vez de recalcular a mesma string
 // em dois lugares.
 function aguaRelLabelCampanhaCurto(c) {
-  return `${c.campanha_ano}·${c.campanha_ordem === 'primeira' ? '1ª' : '2ª'}`
+  return c.campanha_nome || '—'
+}
+
+// "mar/2023 a dez/2026 (13º ao 20º período)" — cabeçalho do painel, do PDF, do PPTX e do Excel
+function aguaRelPeriodoTxt(rel) {
+  const c = rel?.campanhas || []
+  if (!c.length) return 'Sem campanhas no período'
+  const ini = c[0], fim = c[c.length - 1]
+  if (c.length === 1) return aguaRelLabelCampanha(ini)
+  const p = x => String(x.campanha_rotulo || '').split(' ')[0]
+  return `${ini.campanha_nome} a ${fim.campanha_nome} (${p(ini)}${p(ini) !== p(fim) ? ' ao ' + p(fim) : ''} período)`
+}
+// O mesmo recorte no nome do arquivo: "2023-03-a-2026-12"
+function aguaRelPeriodoSlug(rel) {
+  const c = (rel?.campanhas || []).map(x => String(x.campanha_mes || '').slice(0, 7))
+  if (!c.length) return 'sem-periodo'
+  return c[0] === c[c.length - 1] ? c[0] : `${c[0]}-a-${c[c.length - 1]}`
 }
 
 // Campanhas distintas presentes numa lista de coletas, em ordem
@@ -141,7 +151,7 @@ function aguaRelLabelCampanhaCurto(c) {
 function aguaRelCampanhasDe(coletas) {
   const porId = {}
   ;(coletas || []).forEach(c => {
-    if (!porId[c.campanha_id]) porId[c.campanha_id] = { campanha_id: c.campanha_id, campanha_ano: c.campanha_ano, campanha_ordem: c.campanha_ordem }
+    if (!porId[c.campanha_id]) porId[c.campanha_id] = { campanha_id: c.campanha_id, campanha_mes: c.campanha_mes, campanha_nome: c.campanha_nome, campanha_rotulo: c.campanha_rotulo }
   })
   return Object.values(porId).sort(aguaRelCompararCampanha)
 }
@@ -201,12 +211,18 @@ function aguaRelMontar(coletasDaBacia, opts = {}) {
   return { campanhas, coletas, pontos, resumo: aguaRelResumo(coletas), filtros }
 }
 
+// Os parâmetros que a resolução limita para rio de classe 2 (agua_limites_conama).
+const AGUA_REL_CONAMA_PARAMS = { od: 1, dbo: 1, turbidez: 1, coliformes_termotolerantes: 1, ph: 1, fosforo_total: 1 }
+
 function aguaRelResumo(coletas) {
   const comIQA = coletas.filter(c => c.iqa != null)
   const quarentena = coletas.filter(c => c.status === 'quarentena')
   const comConama = coletas.filter(c => c.conama_violacoes != null)
-  const conforme = comConama.filter(c => c.conama_violacoes.length === 0)
-  const violacoesPorParametro = {}
+  const conta = { conforme: 0, violacao: 0, parcial: 0, sem_limites: 0 }
+  coletas.forEach(c => { conta[aguaRelConamaStatus(c)]++ })
+  const comResultado = conta.conforme + conta.violacao
+  const violacoesPorParametro = {}, medidasPorParametro = {}
+  comConama.forEach(c => Object.keys(AGUA_REL_CONAMA_PARAMS).forEach(p => { if (c[p] != null) medidasPorParametro[p] = (medidasPorParametro[p] || 0) + 1 }))
   comConama.forEach(c => (c.conama_violacoes || []).forEach(p => { violacoesPorParametro[p] = (violacoesPorParametro[p] || 0) + 1 }))
   return {
     totalColetas: coletas.length,
@@ -215,9 +231,11 @@ function aguaRelResumo(coletas) {
     comIQA: comIQA.length,
     iqaMedio: comIQA.length ? comIQA.reduce((s, c) => s + c.iqa, 0) / comIQA.length : null,
     comConama: comConama.length,
-    conforme: conforme.length,
-    pctConforme: comConama.length ? (conforme.length / comConama.length) * 100 : null,
-    violacoesPorParametro,
+    conforme: conta.conforme, violacao: conta.violacao, parcial: conta.parcial, semLimites: conta.sem_limites,
+    // Parcial fica fora da conta: não se sabe se é conforme.
+    comResultado,
+    pctConforme: comResultado ? (conta.conforme / comResultado) * 100 : null,
+    violacoesPorParametro, medidasPorParametro,
   }
 }
 
@@ -232,7 +250,7 @@ function aguaRelSerieIQA(ponto, campanhas) {
   return campanhas.map(camp => {
     const c = porCampanha[camp.campanha_id]
     return {
-      label: aguaRelLabelCampanha(camp),
+      label: aguaRelLabelCampanhaCurto(camp),
       iqa: c?.iqa ?? null,
       // faixa/status vêm DA LINHA do banco (nunca derivados aqui) —
       // é o que permite ao gráfico de linha colorir o ponto pela faixa
@@ -334,7 +352,7 @@ function aguaRelVariacaoIQA(porCampanha) {
 // (violacoesPorParametro já vem de aguaRelResumo — só ordena e rotula).
 function aguaRelViolacoesRanking(resumo, limite) {
   return Object.entries(resumo.violacoesPorParametro || {})
-    .map(([p, n]) => ({ parametro: p, label: AGUA_REL_PARAM_LABEL[p] || p, n }))
+    .map(([p, n]) => ({ parametro: p, label: AGUA_REL_PARAM_LABEL[p] || p, n, de: resumo.medidasPorParametro?.[p] || n }))
     .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'pt-BR'))
     .slice(0, limite || 6)
 }
@@ -379,7 +397,7 @@ function aguaRelPorBacia(coletas) {
       rios,
       iqaMedio: resumo.iqaMedio,
       pctConforme: resumo.pctConforme,
-      comConama: resumo.comConama,
+      comConama: resumo.comConama, comResultado: resumo.comResultado, parcial: resumo.parcial,
       quarentena: resumo.quarentena,
       nCampanhas: campanhas.length,
       ultimaCampanha: ultima ? aguaRelLabelCampanha(ultima) : null,

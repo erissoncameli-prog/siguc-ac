@@ -3,6 +3,7 @@
 // Falha real: o cartão azul de destaque ficava branco com letra branca, e o número da rosca, do medidor e das
 // legendas saía em #111827 no fundo escuro. Mede a cor DESENHADA, não a escrita no CSS.
 const { test, expect } = require('@playwright/test');
+const { camp } = require('./fixtures/agua-campanha.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -11,7 +12,7 @@ if (fs.existsSync('/opt/pw-browsers/chromium')) test.use({ launchOptions: { exec
 
 const c = (id, iqa, iqa_faixa, status, conama_violacoes) => ({
   id, codigo_amostra: id, ponto_id: 'p' + id, ponto_nome: 'Ponto ' + id, codigo_ana: id, ponto_rio: 'Rio Acre', ponto_municipio: 'Xapuri', ponto_bacia: 'Purus', classe_enquadramento: 'classe_2',
-  campanha_id: 'k', campanha_ano: 2025, campanha_ordem: 'primeira', data_coleta: '2025-03-10', status, iqa, iqa_faixa, conama_violacoes,
+  ...camp('k', '2025-03-10'), data_coleta: '2025-03-10', status, iqa, iqa_faixa, conama_violacoes,
   agua_pontos_coleta: { nome: 'Ponto ' + id, codigo_ana: id, rio: 'Rio Acre', bacia: 'Purus', municipio: 'Xapuri' }, agua_campanhas: { ano: 2025, ordem: 'primeira' },
 });
 const COLETAS = [c('1', 82, 'Ótima', 'completo', []), c('2', 60, 'Boa', 'aguardando_lab', ['ph']), c('3', 12, 'Péssima', 'quarentena', ['ph', 'od']), c('4', 30, 'Ruim', 'completo', null)];
@@ -50,7 +51,7 @@ for (const pagina of ['agua-relatorios', 'agua-laudos', 'agua-conferencia', 'rh-
       for (const e of document.querySelectorAll('.adash-card *')) {
         if (e.closest('.leaflet-container, .adash-card-mais') || !e.checkVisibility()) continue;
         const svg = e.ownerSVGElement, s = getComputedStyle(e);
-        const marca = svg && (e.matches('circle[stroke-dasharray], circle[r="5"], line[stroke-linecap]') || (e.tagName === 'rect' && e.matches('.agv-fill')));
+        const marca = svg && (e.matches('circle[stroke-dasharray], circle[fill-opacity], line[stroke-linecap]') || (e.tagName === 'rect' && e.matches('.agv-fill')));
         const texto = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data.trim()).join('');
         if (!marca && (!texto || (svg && e.tagName !== 'text'))) continue;
         const atras = svg && e.tagName === 'text' && e.previousElementSibling?.tagName === 'rect' ? rgba(getComputedStyle(e.previousElementSibling).fill).slice(0, 3) : fundo(svg || e);
