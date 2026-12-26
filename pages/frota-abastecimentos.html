@@ -15,6 +15,7 @@
 <script src="../js/layout.js"></script>
 <script src="../js/frota-wise.js"></script>
 <script src="../js/fotos-privadas.js"></script>
+<script src="../js/frota-cupom.js"></script>
 <script>
 // Rede de segurança para js/fotos-privadas.js. Se ele não carregar — deploy
 // a meio caminho, cache do navegador, bloqueio de rede — as funções
@@ -127,7 +128,7 @@ const COMB = { gasolina:'Gasolina', etanol:'Etanol', flex:'Flex', diesel:'Diesel
         </label>
       </div>
       <div class="filter-bar">
-        <input class="form-control search-input" id="busca" placeholder="Buscar código, placa, motorista..." oninput="renderTabela()">
+        <input class="form-control search-input" id="busca" placeholder="Buscar código, placa, motorista, posto, nota..." oninput="renderTabela()">
         <select class="form-control" id="fil-status" style="width:180px" onchange="renderTabela()">
           <option value="">Todos os status</option>
           <option value="pendente" selected>Pendentes</option>
@@ -244,7 +245,7 @@ function renderTabela() {
   const status = document.getElementById('fil-status')?.value
   const veiculo = document.getElementById('fil-veiculo')?.value
   const lista = _abastecimentos.filter(a =>
-    (!q || `${a.codigo} ${a.placa} ${a.motorista_nome}`.toLowerCase().includes(q)) &&
+    (!q || `${a.codigo} ${a.placa} ${a.motorista_nome} ${a.posto_nome || ''} ${a.cupom_chave ? 'nota ' + fcuDaChave(a.cupom_chave).numero : ''}`.toLowerCase().includes(q)) &&
     (!status || a.status === status) &&
     (!veiculo || a.veiculo_id === veiculo))
 
@@ -252,7 +253,7 @@ function renderTabela() {
   if (!lista.length) { tbody.innerHTML = '<tr><td colspan="9" class="frm-vazio">Nenhum abastecimento encontrado</td></tr>'; return }
   tbody.innerHTML = lista.map(a => `
     <tr>
-      <td class="mono">${esc(a.codigo || '—')}</td>
+      <td class="mono">${esc(a.codigo || '—')}${a.cupom_repetido ? '<br><span class="fw-badge fw-badge-inativo">Cupom repetido</span>' : ''}</td>
       <td class="frm-pq">${esc(a.modelo)} <span class="mono">(${esc(a.placa)})</span></td>
       <td class="frm-pq">${esc(a.motorista_nome)}</td>
       <td class="frm-pq">${formatDataHora(a.data_hora)}</td>
@@ -304,11 +305,21 @@ function renderTotais() {
     : '<tr><td colspan="5" class="frm-vazio">Nenhum abastecimento validado ainda</td></tr>'
 }
 
+// O que o QR do cupom contou (js/frota-cupom.js, migration 413). A chave é única por nota: em dois abastecimentos, é o mesmo cupom.
+function notaHTML(a) {
+  if (!a.cupom_chave) return ''
+  const n = fcuDaChave(a.cupom_chave), link = fcuLinkSefaz(a.cupom_qr)
+  return `<div><strong>Nota fiscal:</strong> ${n.numero}, série ${n.serie}, de ${FCU_MES[n.mes - 1]} de ${n.ano} · CNPJ ${esc(fcuCnpj(n.cnpj))}${link ? ` · <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir a nota na Sefaz</a>` : ''}</div>
+    <div class="frm-sub mono" style="overflow-wrap:anywhere">${esc(a.cupom_chave)}</div>
+    ${fcuOutroMes(n, a.data_hora) ? '<div style="color:var(--alerta-txt)"><strong>Confira:</strong> a nota é de outro mês.</div>' : ''}
+    ${a.cupom_repetido ? `<div style="color:var(--erro)"><strong>Cupom repetido:</strong> a mesma nota está em ${esc(a.cupom_repetido)}.</div>` : ''}`
+}
+
 function abrirValidar(id) {
   const a = _abastecimentos.find(x => x.id === id)
   _acaoId = id
   document.getElementById('vl-resumo').innerHTML =
-    `<strong>${esc(a.codigo||'')}</strong> — ${esc(a.modelo)} (${esc(a.placa)})<br>${esc(a.motorista_nome)} · ${formatNum(a.litros,2)} L · ${formatBRL(a.valor_total)}${a.motivo_rejeicao ? `<br><span style="color:var(--erro)">Rejeitado anteriormente: ${esc(a.motivo_rejeicao)}</span>` : ''}`
+    `<strong>${esc(a.codigo||'')}</strong> — ${esc(a.modelo)} (${esc(a.placa)})<br>${esc(a.motorista_nome)} · ${formatNum(a.litros,2)} L · ${formatBRL(a.valor_total)}${a.cupom_repetido ? `<br><span style="color:var(--erro)">Cupom repetido: a mesma nota está em ${esc(a.cupom_repetido)}.</span>` : ''}${a.motivo_rejeicao ? `<br><span style="color:var(--erro)">Rejeitado anteriormente: ${esc(a.motivo_rejeicao)}</span>` : ''}`
   document.getElementById('vl-contrato').innerHTML =
     '<option value="">Selecione...</option>' + _contratos.map(c => `<option value="${c.id}" ${c.id === a.contrato_id ? 'selected' : ''}>${esc(c.numero)} — ${esc(c.fornecedor)}</option>`).join('')
   document.getElementById('vl-litros-ajust').value = a.litros_ajustado ?? ''
@@ -327,13 +338,16 @@ function mostrarFonteContrato() {
 async function confirmarValidar() {
   const contrato_id = document.getElementById('vl-contrato').value
   if (!contrato_id) { toast('Selecione o contrato', 'error'); return }
+  const a = _abastecimentos.find(x => x.id === _acaoId), id = _acaoId
+  if (a?.cupom_repetido && !await sigucConfirmar({ titulo: 'Validar com cupom repetido?', perigo: true, ok: 'Validar mesmo assim',
+    texto: `A mesma nota fiscal está em ${a.cupom_repetido}. Validando os dois, o contrato paga duas vezes.\n\nSe for um lançamento em dobro, volte e use Rejeitar.` })) return
   const litrosAjust = document.getElementById('vl-litros-ajust').value
   const valorAjust  = document.getElementById('vl-valor-ajust').value
   const btn = document.getElementById('btn-confirmar-validar')
   const _btnRest0 = btnEspera(btn)
   try {
     const { error } = await db.rpc('frota_validar_abastecimento', {
-      p_id: _acaoId, p_contrato_id: contrato_id,
+      p_id: id, p_contrato_id: contrato_id,
       p_litros_ajust: litrosAjust === '' ? null : parseFloat(litrosAjust),
       p_valor_ajust: valorAjust === '' ? null : parseFloat(valorAjust),
     })
@@ -378,6 +392,7 @@ function abrirDetalhe(id) {
       <div><strong>Valor total:</strong> ${formatBRL(a.valor_total)} ${a.valor_ajustado != null ? `(ajustado: ${formatBRL(a.valor_ajustado)})` : ''}</div>
       <div><strong>Tanque cheio:</strong> ${a.tanque_cheio ? 'Sim' : 'Não'}</div>
       ${a.posto_nome ? `<div><strong>Posto:</strong> ${esc(a.posto_nome)}</div>` : ''}
+      ${notaHTML(a)}
       ${a.viagem_id ? `<div><strong>Vinculado à viagem:</strong> Sim</div>` : ''}
       ${a.observacoes_motorista ? `<div><strong>Observações do motorista:</strong> ${esc(a.observacoes_motorista)}</div>` : ''}
       <div><strong>Status:</strong> <span class="badge ${STATUS_BADGE[a.status]}">${STATUS_LABEL[a.status]}</span></div>

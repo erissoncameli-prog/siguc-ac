@@ -70,7 +70,7 @@ test('viagem inteira sem sinal, com o app fechado no meio, sobe em ordem e com a
   await page.waitForTimeout(3000)
   await F.rede(page, srv, true)
   await expect.poll(() => srv.viagem(F.V1).status, { timeout: 15000 }).toBe('concluida')
-  expect(srv.registros().map(c => c[0])).toEqual(['frota_viagem_saida', 'frota_registrar_abastecimento', 'frota_viagem_chegada'])
+  expect(srv.registros().map(c => c[0])).toEqual(['frota_viagem_saida', 'frota_abastecimento_com_cupom', 'frota_viagem_chegada'])
   const v = srv.viagem(F.V1)
   expect(Math.abs(new Date(v.checkout_em) - saiuAs)).toBeLessThan(5000)
   expect(srv.registros()[0][1].p_inspecao.itens).toHaveLength(3)
