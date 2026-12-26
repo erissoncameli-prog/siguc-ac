@@ -1,0 +1,34 @@
+# E-mails do Supabase Auth: aplica os modelos de supabase/templates/ quando mudam na main.
+# Só mexe no assunto e no texto dos modelos listados em scripts/auth-emails.mjs.
+name: E-mails do Auth
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/templates/**'
+      - 'scripts/auth-emails.mjs'
+      - '.github/workflows/auth-emails.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auth-emails
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      - name: Conferir os modelos
+        run: node scripts/auth-emails.mjs --conferir
+
+      - name: Aplicar no Supabase e conferir
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/auth-emails.mjs
