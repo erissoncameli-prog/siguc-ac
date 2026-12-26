@@ -105,7 +105,7 @@ async function agBuscarColetadas() {
 
 // ── Ponto mais perto ──
 // Só depois que a pessoa toca no botão uma vez. A posição fica na memória: não é gravada nem enviada
-// (é o que promete o aviso de privacidade 1.1 do app, migration 420).
+// (é o que promete o aviso de privacidade 1.1 do app, migration 423).
 const A_PERTO = 'agua_ponto_perto'
 const agPosAtual = () => App.pos && Date.now() - App.pos.em < 15 * 60e3 ? App.pos : null
 let _agLocalizando = false

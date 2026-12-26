@@ -7,7 +7,7 @@
 
 - **Água, entrega 4 da revisão "app novo" (26/12, no ramo `claude/admiring-wright-m1zvbr`, esperando o "sim" do dono)**: tela Campanha com quantos
   pontos faltam e o mais perto, coleta em quatro etapas, aba Envio com o motivo e o botão que resolve, e o motivo quando falta GPS, foto ou medição
-  (a mesa vê). **Migration 420 NÃO aplicada**: aplicar antes de publicar (só acrescenta; o app antigo segue igual). O aviso de privacidade do app passa à
+  (a mesa vê). **Migration 423 NÃO aplicada**: aplicar antes de publicar (só acrescenta; o app antigo segue igual). O aviso de privacidade do app passa à
   versão 1.1 e pede ciência de novo. `pwa/sw.js` agua 57 → 58 (APK novo). Falta: testar em Android e iPhone reais. Nenhuma sonda está cadastrada em
   produção, então a escolha da sonda fica escondida no app. Depois: entrega 5 (mesa nova).
 - **Água, conserto do APK (26/12, no ramo `claude/admiring-wright-m1zvbr`, esperando publicar)**: no aplicativo Android a sessão não ficava guardada

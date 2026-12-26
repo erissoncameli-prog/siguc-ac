@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════
--- 420 — Qualidade da Água: por que a coleta foi sem GPS, sem foto ou sem medição
+-- 423 — Qualidade da Água: por que a coleta foi sem GPS, sem foto ou sem medição
 -- (entrega 4 da revisão, app novo)
 --
 -- A coleta nunca é travada por falta de um deles (regra do sistema). O app pergunta o motivo em um
@@ -27,15 +27,13 @@ RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path = public AS $$
 $$;
 REVOKE ALL ON FUNCTION _agua_faltas_motivos(jsonb, agua_coletas) FROM PUBLIC, anon, authenticated;
 
--- Envio do app: igual à 410, com os motivos.
+-- Envio do app: igual ao que a 416 deixou (a campanha vem da data, por gatilho), com os motivos.
 CREATE OR REPLACE FUNCTION agua_coleta_enviar(p jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_eu       uuid := auth.uid();
   v_uuid     uuid := (p->>'uuid_cliente')::uuid;
   v_corrige  boolean := COALESCE((p->>'corrigida')::boolean, false);
-  v_ano      smallint := (p->>'campanha_ano')::smallint;
-  v_ordem    ordem_campanha_agua := (p->>'campanha_ordem')::ordem_campanha_agua;
   v_lat      double precision := (p->>'lat')::double precision;
   v_lng      double precision := (p->>'lng')::double precision;
   v_atual    agua_coletas;
@@ -56,14 +54,12 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM agua_pontos_coleta WHERE id = (p->>'ponto_id')::uuid) THEN
     RAISE EXCEPTION 'agua: O ponto escolhido não existe mais no sistema. Atualize a lista de pontos e corrija a coleta.';
   END IF;
-  IF p->>'data_coleta' IS NULL OR v_ano IS NULL OR v_ordem IS NULL THEN
+  IF p->>'data_coleta' IS NULL THEN
     RAISE EXCEPTION 'agua: Faltou a data da coleta. Toque em Corrigir e informe.';
   END IF;
   IF v_lat NOT BETWEEN -90 AND 90 OR v_lng NOT BETWEEN -180 AND 180 THEN v_lat := NULL; END IF;
 
   v := v_atual;
-  INSERT INTO agua_campanhas (ano, ordem) VALUES (v_ano, v_ordem) ON CONFLICT (ano, ordem) DO NOTHING;
-  SELECT id INTO v.campanha_id FROM agua_campanhas WHERE ano = v_ano AND ordem = v_ordem;
   IF v_atual.id IS NULL THEN   -- quem coletou não muda numa correção
     SELECT id INTO v.coletor_id FROM usuarios WHERE id IN ((p->>'coletor_id')::uuid, v_eu) ORDER BY id = v_eu LIMIT 1;
   END IF;
@@ -92,10 +88,10 @@ BEGIN
   END IF;
 
   IF v_atual.id IS NULL THEN
-    INSERT INTO agua_coletas (uuid_cliente, ponto_id, campanha_id, data_coleta, hora_coleta, coletor_id, criado_por, equipamento_id,
+    INSERT INTO agua_coletas (uuid_cliente, ponto_id, data_coleta, hora_coleta, coletor_id, criado_por, equipamento_id,
         temp_ar, temp_amostra, ph, od, turbidez, condutividade_eletrica, codigo_amostra, observacoes, localizacao, foto_url,
         faltas_motivos)
-      VALUES (v_uuid, v.ponto_id, v.campanha_id, v.data_coleta, v.hora_coleta, v.coletor_id, v_eu, v.equipamento_id,
+      VALUES (v_uuid, v.ponto_id, v.data_coleta, v.hora_coleta, v.coletor_id, v_eu, v.equipamento_id,
         v.temp_ar, v.temp_amostra, v.ph, v.od, v.turbidez, v.condutividade_eletrica, v.codigo_amostra, v.observacoes, v.localizacao, v.foto_url,
         v.faltas_motivos)
       RETURNING id, codigo_amostra INTO v.id, v.codigo_amostra;
@@ -109,7 +105,7 @@ BEGIN
   IF NOT _agua_aberta_ao_app(v_atual) OR (v_eu = v_atual.coletor_id OR v_eu = v_atual.criado_por) IS NOT TRUE THEN
     RAISE EXCEPTION 'agua: Esta coleta já está no sistema e não pode mais ser corrigida pelo app. Peça a correção a quem cuida dos laudos e descarte esta cópia.';
   END IF;
-  UPDATE agua_coletas SET ponto_id = v.ponto_id, campanha_id = v.campanha_id, data_coleta = v.data_coleta, hora_coleta = v.hora_coleta,
+  UPDATE agua_coletas SET ponto_id = v.ponto_id, data_coleta = v.data_coleta, hora_coleta = v.hora_coleta,
       equipamento_id = v.equipamento_id, temp_ar = v.temp_ar, temp_amostra = v.temp_amostra, ph = v.ph, od = v.od, turbidez = v.turbidez,
       condutividade_eletrica = v.condutividade_eletrica, codigo_amostra = v.codigo_amostra, observacoes = v.observacoes,
       localizacao = v.localizacao, foto_url = v.foto_url, faltas_motivos = v.faltas_motivos
@@ -202,5 +198,5 @@ $MD$
    AND NOT EXISTS (SELECT 1 FROM lgpd_documento_versoes v WHERE v.documento_id = d.id AND v.versao = '1.1');
 
 UPDATE lgpd_tratamentos SET observacoes = observacoes ||
-  ' Migration 420: a tela Campanha do app lê a posição para dizer qual ponto está mais perto; essa leitura não é gravada nem enviada.'
- WHERE codigo = 'TRAT-018' AND strpos(observacoes, 'Migration 420') = 0;
+  ' Migration 423: a tela Campanha do app lê a posição para dizer qual ponto está mais perto; essa leitura não é gravada nem enviada.'
+ WHERE codigo = 'TRAT-018' AND strpos(observacoes, 'Migration 423') = 0;

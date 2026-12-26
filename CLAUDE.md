@@ -5464,7 +5464,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   SQL direto), `agua_prazos_analise`, segundo laboratório (estrutura
   já suporta, falta amostra para calibrar).
 
-## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 4 da revisão, migrations 408, 410, 415, 416 e 420, 26/12/2026)
+## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 4 da revisão, migrations 408, 410, 415, 416 e 423, 26/12/2026)
 Objetivo: não perder nem trocar dado. Decisões do dono para as entregas 2 a 5 (26/12/2026): quatro campanhas por ano; CONAMA com parâmetro
 faltando = "3 de 6 avaliados", fora do percentual; senha uma vez por sessão, com justificativa só ao mudar valor já gravado; coleta sem GPS,
 foto ou medição nunca trava, o app pergunta o motivo.
@@ -5499,6 +5499,7 @@ foto ou medição nunca trava, o app pergunta o motivo.
 **Banco (410)**:
 - **Quem envia do campo é `agua_coleta_enviar(p)`**: grava uma vez por `uuid_cliente`, acha a campanha e só aceita correção de quem coletou enquanto
   a mesa não mexeu (`alterada_mesa_em`). Campo novo do formulário = `A_SYNC_CAMPOS` + a função.
+  Para mudar a função, partir da que está em PRODUÇÃO: a 416 a alterou por trechos, e o arquivo da 410 está velho.
 - **Coleta, ponto, laboratório, sonda e gabarito só mudam pelas funções** (senha + justificativa); prazos e limites, só super_admin; tudo na trilha.
   Tabela nova da Água nasce sem UPDATE/DELETE para o cliente e sem nada para `anon` (o painel público usa `agua_publico_*`).
 - **Laudo e foto não se trocam nem se apagam**: `aSubirArquivo` põe a impressão digital (SHA-256) no nome. Laudo novo = nova linha em
@@ -5523,7 +5524,7 @@ foto ou medição nunca trava, o app pergunta o motivo.
 **Service worker, os 7 apps**: a versão nova só entra com TODOS os arquivos do shell, e arquivo do shell não é mais atualizado um a um. Sem subir o
 contador o aparelho fica no arquivo antigo: `scripts/versoes-apps.js` (guardrails, item 8) reprova.
 Guardas: `tests/agua-campo.test.js` (22; passos comuns em `tests/fixtures/agua-app-passos.js`), `agua-mesa-lancamento` (12), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19),
-`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 28 + 13, Postgres local).
+`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 28 + 15, Postgres local).
 
 ## Regra do sistema — gabarito de laudo e prazo de preservação (Água)
 Entrega 3 do plano em `docs/qualidade-agua/plano-leitura-laudo-e-alertas.md`
