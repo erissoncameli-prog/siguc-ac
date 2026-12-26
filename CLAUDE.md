@@ -3592,8 +3592,9 @@ quebra):
   dono cadastrado.
 - **Motorista ativo da Frota vê o módulo Frota, só ver** (migration 418, decisão do dono em 26/12/2026): no fim de `nivel_efetivo_calc()`, quem
   ficaria `sem_acesso` em `frota` e está em `frota_motoristas` com `ativo` e `status = 'ativo'` recebe `visualizar`. Vale na hora, sem gravar linha
-  por pessoa (a 183 gravava, e motorista novo ficava de fora). Linha em `usuario_permissoes`, inclusive `sem_acesso`, continua mandando. A situação do
-  motorista só é alterada por quem edita a Frota. Teste: `supabase/tests/frota/acesso_motorista.sql` (12, produção, transação desfeita).
+  por pessoa (a 183 gravava, e motorista novo ficava de fora). Linha em `usuario_permissoes`, inclusive `sem_acesso`, continua mandando. Do próprio
+  cadastro, o motorista troca só a foto; o resto é de quem edita a Frota (migration 419, `trg_frota_mot_situacao`). Campo novo que o motorista possa
+  alterar entra nessa função. Teste: `supabase/tests/frota/acesso_motorista.sql` (25, produção, transação desfeita).
 - **`trilha_auditoria`** (migration 269): genérica (`tabela`/
   `registro_id`, sem nada específico de módulo), trigger ligado nas 4
   tabelas acima. Só super_admin lê; **nem o super_admin escreve** —
