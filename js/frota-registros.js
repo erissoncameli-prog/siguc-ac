@@ -140,6 +140,9 @@ let _fmAbrindo = false // segundo toque enquanto a folha abre não recomeça (ap
 let _abastViagemId = null
 let _abastVeiculos = []
 let _abastFotos = { cupom: null, hodometro: null }
+// Leitura que ainda andava quando a foto foi trocada ou a folha reaberta não vale mais: por isso o "continua sendo a minha?".
+let _abastNota = null     // { lendo } | { falhou } | o que o QR contou (fcuLer) + usado: onde a mesma nota já entrou
+let _abastPainel = null   // { lendo } | { falhou } | { valor, recorte } lido na foto do painel
 
 // Trava de veículo (defesa em 2 camadas — a outra é a RPC, migration
 // 180/406). _viagens já traz a saída feita sem sinal (fmReprojetar).
@@ -152,7 +155,84 @@ let _rascAbast = null
 function abPintarFoto(qual) {
   const f = _abastFotos[qual]
   document.getElementById(`ab-foto-${qual}-preview`).innerHTML = f ? `<img src="${f}" alt="Foto tirada" style="max-width:120px;max-height:120px;border-radius:12px;display:block">` : ''
-  document.querySelector(`#ab-foto-${qual}-btn .fm-foto-btn-label`).textContent = f ? 'Trocar foto' : 'Tirar foto'
+  document.querySelector(`#ab-foto-${qual}-btn .fm-foto-btn-label`).textContent = f ? 'Trocar a foto' : qual === 'cupom' ? 'Foto do cupom' : 'Foto do painel'
+}
+function abTirarFoto(qual) { const i = document.getElementById(`ab-foto-${qual}`); i.value = ''; i.click() }
+
+// ── Menos digitação: o que as fotos contam (js/leitor-foto.js). Só ajuda: sem o leitor, ou sem ler, tudo se digita. ──
+// O número lido no painel nunca entra sozinho: aparece com o pedaço da foto, e a pessoa toca em Usar.
+function fmLeituraHTML(r, atual, medidor, acao) {
+  if (!r) return ''
+  if (r.lendo) return '<p class="fm-nota">Lendo o painel...</p>'
+  if (r.falhou) return '<p class="fm-nota">Não deu para ler o número nesta foto. Digite o que está no painel.</p>'
+  const igual = atual === r.valor
+  return `<div class="fab-lido${igual ? ' ok' : ''}"><img src="${r.recorte}" alt="Pedaço da foto com o número"><span>Na foto: <b>${formatNum(r.valor, r.valor % 1 ? 1 : 0)} ${medidor === 'horimetro' ? 'h' : 'km'}</b></span>${igual ? bico('check') : `<button type="button" ${acao}>Usar</button>`}</div>`
+}
+const abVeiculo = () => _abastVeiculos.find(x => x.id === document.getElementById('ab-veiculo')?.value)
+function abPintarPainel() {
+  document.getElementById('ab-lido-painel').innerHTML = fmLeituraHTML(_abastPainel, fcpNumero(document.getElementById('ab-medida').value), abVeiculo()?.medidor, 'onclick="abUsarPainel()"')
+}
+async function abLerPainel() {
+  const v = abVeiculo(), foto = _abastFotos.hodometro, ultima = v && (v.medidor === 'horimetro' ? v.horimetro_horas : v.hodometro_km)
+  _abastPainel = null
+  if (foto && Number(ultima) > 0 && await leitorFotoPronto('painel')) {
+    const minha = _abastPainel = { lendo: true }; abPintarPainel()
+    const r = await leitorFotoPainel(foto, ultima, v.medidor)
+    if (_abastPainel !== minha) return
+    _abastPainel = r || { falhou: true }
+  }
+  abPintarPainel()
+}
+function abUsarPainel() {
+  const c = document.getElementById('ab-medida')
+  c.value = String(_abastPainel.valor).replace('.', ',')
+  c.dispatchEvent(new Event('input', { bubbles: true }))   // aviso da leitura, sugestão e rascunho
+}
+
+function abPintarNota() {
+  const n = _abastNota, el = document.getElementById('ab-lido-cupom')
+  if (!n) { el.innerHTML = ''; return }
+  if (n.lendo) { el.innerHTML = '<p class="fm-nota">Lendo o QR do cupom...</p>'; return }
+  if (n.falhou) { el.innerHTML = `<p class="fm-nota">O QR da nota não apareceu nesta foto. Se quiser, <button type="button" onclick="abTirarFoto('qr')">fotografe só o QR</button>, de perto.</p>`; return }
+  el.innerHTML = `<p class="fm-nota ok">${bico('check')} Cupom lido, nota ${n.numero}</p>`
+    + (n.usado ? `<p class="fm-nota aviso">${esc(abOndeEntrou(n.usado))} Confira se não é o mesmo.</p>` : '')
+    + (!n.usado && fcuOutroMes(n, new Date()) ? `<p class="fm-nota aviso">Esta nota é de ${FCU_MES[n.mes - 1]} de ${n.ano}. Confira se é o cupom certo.</p>` : '')
+}
+const abOndeEntrou = u => `Este cupom já foi registrado ${fcpQuando(u.data_hora)}, no veículo ${u.placa}.`
+async function abFotoSoDoQr(input) { if (input.files?.[0]) await abLerNota(input.files[0]) }
+async function abLerNota(foto) {
+  if (!await leitorFotoPronto('cupom')) return
+  const minha = _abastNota = { lendo: true }; abPintarNota()
+  const nota = fcuLer(await leitorFotoCodigo(foto))
+  if (_abastNota !== minha) return
+  _abastNota = nota || { falhou: true }
+  if (nota) {
+    const posto = document.getElementById('ab-posto'), valor = document.getElementById('ab-valor'), p = fcuPostoDoCnpj(nota.cnpj, _abastecimentos, _fmPostos)
+    if (p && !posto.value.trim()) posto.value = p.nome
+    if (nota.total && !valor.value.trim()) valor.value = nota.total.toFixed(2).replace('.', ',')
+  }
+  abPintarNota(); abPintarPostos(); _rascAbast?.agendar()
+  if (nota) abConferirNota(nota)
+}
+// Primeiro no que está neste celular (vale sem sinal), depois na frota toda.
+async function abConferirNota(nota) {
+  let u = _abastecimentos.find(a => a.cupom_chave === nota.chave && a.status !== 'rejeitado')
+  if (!u && navigator.onLine) {
+    try { const r = await _fComLimite(db.rpc('frota_cupom_usado', { p_cupom: nota.chave }), 8e3); u = r.data?.[0] } catch (e) { /* a mesa também acusa */ }
+  }
+  if (u && _abastNota === nota) { nota.usado = u; abPintarNota() }
+}
+
+let _fmPostos = []
+function abPintarPostos() {
+  const el = document.getElementById('ab-postos'), atual = fcuNome(document.getElementById('ab-posto').value), lista = fcuPostos(_abastecimentos, _fmPostos)
+  el.hidden = !lista.length
+  el.innerHTML = lista.map(p => `<button type="button" aria-pressed="${fcuNome(p.nome) === atual}" onclick="abEscolherPosto(this)">${esc(p.nome)}</button>`).join('')
+}
+function abEscolherPosto(b) {
+  const c = document.getElementById('ab-posto')
+  c.value = b.getAttribute('aria-pressed') === 'true' ? '' : b.textContent
+  c.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 async function abrirAbastecimento(viagemId) {
@@ -163,7 +243,7 @@ async function abrirAbastecimento(viagemId) {
 async function _abrirAbastecimento(viagemId) {
   const v = _viagens.find(x => x.id === viagemId) || fmViagemAtivaDoMotorista()
   _abastViagemId = v ? v.id : null
-  _abastFotos = { cupom: null, hodometro: null }
+  _abastFotos = { cupom: null, hodometro: null }; _abastNota = _abastPainel = null
   AB_CAMPOS.forEach(id => { if (id !== 'ab-tanque-cheio') document.getElementById(id).value = '' })
   document.getElementById('ab-tanque-cheio').checked = true
   document.getElementById('ab-veiculo-grupo').style.display = v ? 'none' : ''
@@ -178,13 +258,15 @@ async function _abrirAbastecimento(viagemId) {
   const ov = document.getElementById('modal-abastecimento')
   if (!_rascAbast) {
     _rascAbast = fmRascunhoLigar(ov, () => `abastecer:${_abastViagemId || 'solto'}`, AB_CAMPOS, {
-      ler: () => _abastFotos,
-      aplicar: f => { _abastFotos = { cupom: f.cupom || null, hodometro: f.hodometro || null }; return !!(f.cupom || f.hodometro) },
+      ler: () => ({ ..._abastFotos, qr: _abastNota?.chave ? _abastNota.qr || _abastNota.chave : null }),
+      aplicar: f => { _abastFotos = { cupom: f.cupom || null, hodometro: f.hodometro || null }; _abastNota = fcuLer(f.qr); return !!(f.cupom || f.hodometro || f.qr) },
     })
   }
   document.getElementById('ab-rascunho').hidden = !await _rascAbast.restaurar()
-  abPintarFoto('cupom'); abPintarFoto('hodometro')
+  abPintarFoto('cupom'); abPintarFoto('hodometro'); abPintarNota(); abPintarPostos()
   ajustarLabelMedidaAB()
+  abLerPainel()
+  if (_abastNota) abConferirNota(_abastNota)
   fmAbrirFixa('modal-abastecimento', fecharModalAbastecimento)
 }
 
@@ -233,6 +315,8 @@ async function capturarFotoAbastecimento(input, qual) {
     _abastFotos[qual] = reader.result
     abPintarFoto(qual)
     _rascAbast?.agendar()
+    if (qual === 'cupom') abLerNota(file)   // a foto original: na reduzida o QR pequeno some
+    else abLerPainel()
   }
   reader.readAsDataURL(foto)
 }
@@ -257,6 +341,9 @@ async function confirmarAbastecimento() {
     return
   }
 
+  if (_abastNota?.usado && !await fmPerguntar({ titulo: 'Cupom repetido', ok: 'Registrar mesmo assim', cancelar: 'Voltar',
+    texto: `${abOndeEntrou(_abastNota.usado)} Se for outro abastecimento, registre: o setor de transporte vai conferir.` })) return
+
   const agora = new Date().toISOString()
   const restaurar = btnEspera(document.getElementById('btn-confirmar-abastecimento'))
   const gps = await fmObterGpsSeAtivo('captura_abastecimento')
@@ -267,6 +354,7 @@ async function confirmarAbastecimento() {
     p_foto_cupom_url: null, p_foto_hodometro_url: null,
     p_observacoes: document.getElementById('ab-obs').value.trim() || null,
     p_uuid_cliente: _fUuid(), p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null, p_data_hora: agora,
+    p_cupom: _abastNota?.chave ? _abastNota.qr || _abastNota.chave : null,
   }, { ..._abastFotos })
   restaurar()
   if (r.situacao === 'recusado' || r.situacao === 'perdido') { toast(r.erro || 'Erro ao registrar abastecimento', 'error'); return }

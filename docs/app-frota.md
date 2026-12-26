@@ -73,6 +73,32 @@ shell nativo, sem precisar de plugin nem da permissão `CAMERA` no
 `AndroidManifest.xml`. GPS usa `navigator.geolocation` (Web API padrão), só
 com as permissões `ACCESS_FINE_LOCATION`/`ACCESS_COARSE_LOCATION`.
 
+## Leitor de fotos (QR do cupom e número do painel)
+
+`js/leitor-foto.js` lê a foto já tirada, no próprio aparelho. Não há câmera ao vivo nem permissão nova.
+
+| Peça | Origem | Tamanho | Onde fica |
+|---|---|---|---|
+| ZXing 3.1.9 | MIT | 414 KB | baixada uma vez |
+| ONNX Runtime Web 1.18.0 | MIT | 2,8 MB | baixada uma vez |
+| PP-OCRv3 mobile (2 modelos) | Apache-2.0 | 2,3 MB | baixada uma vez |
+| Partes em JavaScript das duas primeiras | | 100 KB | no pacote do app |
+
+O download acontece com o app aberto e com internet, cinco segundos depois de atualizar a lista de viagens. Falhou, tenta de novo meia hora depois.
+Com a economia de dados do celular ligada, não baixa. Aparelho que não dá conta (WebView antiga) fica sem a leitura, e nada mais muda.
+
+**Como foi medido (26/12/2026)**
+
+- Painel: 37 fotos reais de painéis do Open Images (Google), a maioria tirada sem pensar em leitura. O valor certo de cada uma foi conferido no
+  olho. Tesseract: 2 certas. PP-OCRv3 encolhido: 33 certas, 4 sem sugestão, nenhuma errada, com a última leitura de 0 a 2.500 km atrás. Os
+  ajustes foram feitos nessas mesmas fotos, então em campo o acerto pode ser menor.
+- Painel de outro veículo: sugeriu algum número em 45 de 1.200 combinações. Por isso a pessoa sempre confere.
+- Cupom: 48 fotos simuladas de cupom inteiro (papel apagado, torto, tremido, escuro). ZXing leu 46; a jsQR, 40. Falta medir em cupons de
+  verdade dos postos.
+- Android 14 no emulador: cupom em 0,9 s; painel de 3 a 5 s na primeira vez e de 1 a 2 s nas seguintes. Celular simples deve levar mais.
+
+Os modelos são refeitos por `scripts/leitor_foto_modelos.py`.
+
 ## Como gerar o APK
 
 ### Pelo GitHub Actions (recomendado — não precisa de Android Studio)
