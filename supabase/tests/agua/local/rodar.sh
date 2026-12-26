@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa as migrations 410, 415, 416 e 425 (Qualidade da Água) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa as migrations 410, 415, 416, 425 e 426 (Qualidade da Água) num Postgres 16 local e descartável. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA=54336
@@ -27,3 +27,8 @@ diff "$TMP/sql.txt" "$TMP/js.txt" >/dev/null && echo "regra da data igual no ban
 "${PSQL[@]}" -f "$DIR/29_antes_da_425.sql"
 for _ in 1 2; do "${PSQL[@]}" -1 -f "$RAIZ/supabase/migrations/425_agua_motivo_de_falta.sql"; done
 "${PSQL[@]}" -A -f "$DIR/30_motivo_de_falta.sql" | grep -v "^$"
+# Entrega 5: mesa nova.
+{ fn '270_*.sql' agua_excluir_coleta; } > "$TMP/excluir.sql"
+"${PSQL[@]}" -f "$DIR/39_antes_da_426.sql" -f "$TMP/excluir.sql"
+for _ in 1 2; do "${PSQL[@]}" -1 -f "$RAIZ/supabase/migrations/426_agua_mesa_nova.sql"; done
+"${PSQL[@]}" -A -f "$DIR/40_mesa_nova.sql" | grep -v "^$"
