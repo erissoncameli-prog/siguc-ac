@@ -5,7 +5,7 @@
 
 ## Estado atual — 26/12/2026
 
-- **Páginas do pesquisador, visual novo (26/12, no ramo `claude/kind-heisenberg-v8baw9`, falta publicar)**: solução B aprovada pelo dono. Mesmo topo em
+- **Páginas do pesquisador, visual novo (26/12, na `main`)**: solução B aprovada pelo dono. Mesmo topo em
   todas, portal que abre no que falta fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera
   de 90 s. Sem migração. Falta conferir `tests/pesquisa-flow.test.js` com internet aberta (a rede da sessão bloqueia a biblioteca do banco).
 - **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
