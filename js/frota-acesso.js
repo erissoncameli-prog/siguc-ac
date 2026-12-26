@@ -51,7 +51,8 @@ async function fAcessoGuardado() {
   const r = await fComPrazo(Promise.all(['usuario_cache', 'pin_hash', 'pin_dono', 'perfil_cache'].map(fOfflineGetConfig)), 3000)
   if (!r) return null
   const [usuario, hash, dono, perfil] = r
-  if (!hash || dono !== uid || usuario?.id !== uid || perfil?.dono !== uid) return null
+  // perfil sem dono = guardado pela versão anterior, sempre junto com usuario_cache
+  if (!hash || dono !== uid || usuario?.id !== uid || !perfil || (perfil.dono && perfil.dono !== uid)) return null
   return { usuario, perfil }
 }
 
@@ -412,7 +413,7 @@ async function fPinProcessar() {
       const espera = await fPinBloqueadoPor()
       if (espera > 0) {
         erro.hidden = false
-        erro.textContent = `Muitas tentativas. Aguarde ${espera > 60 ? Math.ceil(espera / 60) + ' min' : espera + 's'} antes de tentar de novo.`
+        erro.textContent = `Espere mais ${espera > 60 ? Math.ceil(espera / 60) + ' min' : espera + ' s'} para tentar de novo.`
         _fPinBuf = ''
         await fPinResultado(false)
         return
@@ -436,8 +437,8 @@ async function fPinProcessar() {
         const proxima = fPinEsperaMs(falhas)
         erro.hidden = false
         erro.textContent = proxima > 0
-          ? `PIN incorreto. Aguarde ${proxima >= 60e3 ? Math.round(proxima / 60e3) + ' min' : Math.round(proxima / 1000) + 's'} (${FPIN_MAX_TENTATIVAS - falhas} tentativa(s) antes de precisar da senha).`
-          : 'PIN incorreto. Tente novamente.'
+          ? `PIN errado. Espere ${proxima >= 60e3 ? Math.round(proxima / 60e3) + ' min' : Math.round(proxima / 1000) + ' s'}. ${FPIN_MAX_TENTATIVAS - falhas === 1 ? 'No próximo erro' : `Com mais ${FPIN_MAX_TENTATIVAS - falhas} erros`}, só entra com a senha.`
+          : 'PIN errado. Tente de novo.'
         _fPinBuf = ''
         await fPinResultado(false)
       }
@@ -494,12 +495,19 @@ async function pinEsqueci() {
   try { await fComPrazo(db.auth.signOut(), 2000) } catch (e) {}
   // Garante que a sessão persistida some mesmo se o signOut falhar,
   // senão o reload cairia de novo no portão de PIN.
-  try { localStorage.removeItem('siguc-frota-session') } catch (e) {}
+  try { localStorage.removeItem(F_SESSAO) } catch (e) {}
+  fAinda(null)
   window.location.reload()
 }
 
-// O link do rodapé: esquecer o PIN sai da conta; na troca, só desiste dela.
-function fPinLink() { if (_fPinModo.startsWith('troca')) fPinCancelarTroca(); else pinEsqueci() }
+// O link do rodapé: na troca, só desiste dela. Fora disso sai da conta, e sem internet não dá para voltar: pergunta antes.
+async function fPinLink() {
+  if (_fPinModo.startsWith('troca')) return fPinCancelarTroca()
+  const resposta = fmPerguntar({ titulo: 'Entrar com a senha?', ok: 'Sair', perigo: true,
+    texto: `${navigator.onLine ? '' : 'Você está sem sinal, e sem internet não dá para entrar de novo. '}Você vai precisar da sua senha. O que está guardado no celular não se perde.` })
+  ;[...document.querySelectorAll('.fm-folha.aberto')].pop().style.zIndex = 3100 // acima da tela do PIN
+  if (await resposta) pinEsqueci()
+}
 function fPinCancelarTroca() { fPinFechar(); const r = _fPinResolve; _fPinResolve = null; if (r) r(false) }
 async function alterarPinFrota() {
   if (await new Promise(resolve => { _fPinResolve = resolve; fPinMostrar('troca1') })) fmConfirmou('PIN trocado.')
@@ -520,4 +528,4 @@ function instalarAutoLockPin() {
   })
 }
 
-abrirApp()
+abrirApp().catch(e => { console.error('[frota] abertura', e); mostrarLoginFrota('Não deu para abrir com o que estava guardado. Entre de novo.') })

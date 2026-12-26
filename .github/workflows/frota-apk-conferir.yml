@@ -1,0 +1,65 @@
+# ── SIGUC Frota — confere se o APK compila (não publica nada) ───────
+# Roda no ramo de trabalho quando muda o projeto Android do Frota. O
+# frota-apk.yml sempre publica um Release e o disparo é automático na
+# main: sem esta conferência, erro de compilação só aparecia depois de
+# publicado. Sem segredos e sem permissão de escrita.
+
+name: Frota APK (conferir)
+
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'app-frota/**'
+      - '.github/workflows/frota-apk-conferir.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app-frota/package-lock.json
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        working-directory: app-frota
+        run: npm ci
+
+      - name: Montar www/ e sincronizar Android
+        working-directory: app-frota
+        env:
+          APP_VERSION_NAME: 0.0.0-conferencia
+        run: |
+          node scripts/build-www.mjs
+          npx cap sync android
+          # o que o cap sync gera tem de estar no commit
+          git diff --exit-code -- android
+
+      - name: Compilar
+        working-directory: app-frota/android
+        env:
+          APP_VERSION_NAME: 0.0.0-conferencia
+          APP_VERSION_CODE: '1'
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          ls -la app/build/outputs/apk/release/
+
+      - name: O que o APK declara
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          APK=app-frota/android/app/build/outputs/apk/release/app-release.apk
+          "$AAPT" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdk|uses-permission|launchable"
+          "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" | grep -iE "allowBackup|enableOnBackInvoked"

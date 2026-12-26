@@ -2,7 +2,7 @@
 
 App Android do módulo Frota (Setor de Transporte), gerado a partir **dos
 mesmos arquivos** da versão web (`pages/frota-app.html` +
-`js/frota-*.js` + `css/frota-wise-theme.css` + `css/global.css`). Nenhuma
+`js/frota-*.js` + `css/frota-app.css` + `css/frota-motorista.css` + `css/global.css`). Nenhuma
 lógica é duplicada: o projeto em `app-frota/` apenas empacota o código web
 num shell nativo — o mesmo padrão dos apps Brigadas (`app/`) e Biomonitor
 (`app-biomonitor/`), porém com `appId` próprio
@@ -31,7 +31,7 @@ app-frota/
 ├── package-lock.json       # gerado por `npm install`
 ├── scripts/
 │   ├── build-www.mjs       # monta www/ a partir de pages/ js/ css/ do repo
-│   └── gerar-icones.mjs    # gera mipmaps + splash a partir de pwa/icons/icon-frota-*.png
+│   └── gerar-icones.mjs    # gera os ícones a partir de pwa/icons/icon-frota-*.png
 ├── android/                # projeto nativo (commitado)
 └── www/                    # gerado — NÃO editar (gitignored)
 ```
@@ -42,11 +42,11 @@ supabase-js do CDN → bundle local, Google Fonts (DM Sans, DM Mono e Fraunces)
 manifest PWA, e reescreve os caminhos relativos (`../css/`, `../js/`) para
 absolutos (`/css/`, `/js/`), já que `index.html` passa a viver na raiz do
 `www/` em vez de `pages/`. A versão do build fica em `window.FROTA_BUILD`
-(carimbada, mas ainda não lida por nenhuma tela — ver "Lacunas" abaixo).
+(mostrada em Perfil › Procurar atualização).
 
 **Regra de ouro: toda alteração no app é feita nos arquivos web
-(`pages/frota-app.html`, `js/frota-*.js`, `css/frota-motorista.css`,
-`css/frota-wise-theme.css`, `css/global.css`). O app herda automaticamente no próximo build.**
+(`pages/frota-app.html`, `js/frota-*.js`, `css/frota-app.css`,
+`css/frota-motorista.css`, `css/global.css`). O app herda automaticamente no próximo build.**
 
 ### Sem câmera nativa
 
@@ -109,15 +109,19 @@ Diferente do Biomonitor (que recorta um emblema circular de uma arte fonte
 em `resources/`), o Frota já tinha ícones PWA prontos e opacos em
 `pwa/icons/` (`icon-frota-512.png`, `icon-frota-maskable-512.png`,
 `logo-frota.png`, `apple-touch-icon-frota.png`) — `gerar-icones.mjs` só
-reamostra essas duas primeiras artes para os tamanhos do Android (mipmaps +
-splash), sem detecção de círculo nem composição.
+reamostra essas duas primeiras artes para os tamanhos do Android (mipmaps), sem detecção de círculo nem composição.
 
-## Lacunas conhecidas (ver relatório da entrega que criou este shell)
+## Botão voltar, barras do aparelho e vibração
 
-- O botão voltar do Android ainda sai do app no meio de uma etapa (falta o
-  plugin `@capacitor/app`; entrega 2 da revisão de 26/12/2026). O que foi
-  digitado não se perde: cada etapa guarda rascunho.
-- `pages/instalar-frota.html` segue apontando só para a instalação do PWA;
-  se o app nativo for para produção, considerar adicionar o link do `.apk`
-  (`https://github.com/<owner>/<repo>/releases/latest/download/siguc-frota.apk`)
-  nessa página, como as páginas equivalentes do Brigadas/Biomonitor fazem.
+- **Voltar**: `@capacitor/app` entrega o evento a `fmVoltar()` (`js/frota-casca.js`): fecha a folha, volta a etapa, vai ao Início e,
+  no Início, manda o app para segundo plano. Sem ouvinte registrado, o plugin faz o botão não fazer nada; por isso ele é ligado
+  logo na abertura.
+- **Barras do aparelho**: `SystemBars` (já vem no Capacitor 8) informa a altura delas em `--safe-area-inset-*`; o app pinta atrás e
+  troca a cor dos ícones (`fmCorTopo`). Em WebView antiga quem pinta é o Android, em verde (`res/values/styles.xml`).
+- **Vibração**: `navigator.vibrate`, com a permissão `VIBRATE` no manifesto.
+- **`allowBackup=false`**: a fila e os dados guardados não vão para a cópia de segurança do Google.
+
+## Lacunas conhecidas
+
+- Aviso com o app fechado só para lembrete de viagem (agendado no aparelho). Os outros dependem do Firebase (entrega 3).
+- O APK novo é baixado à mão, em Perfil › Procurar atualização (entrega 3).

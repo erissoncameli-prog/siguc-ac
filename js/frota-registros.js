@@ -99,7 +99,7 @@ async function confirmarNovaViagemDireta() {
     p_uuid_cliente: _fUuid(), p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null,
   })
   restaurar()
-  if (r.situacao === 'recusado' || r.situacao === 'perdido') { toast(r.erro || 'Erro ao abrir viagem', 'error'); return }
+  if (r.situacao === 'recusado' || r.situacao === 'perdido') { toast(r.erro || 'Não deu para iniciar a viagem.', 'error'); return }
   await _rascNova.apagar()
   _rascNova = null
   _folhaNova.fechar()
@@ -117,7 +117,7 @@ function fmChecarMedidaMinima(medida, ultima, medidor) {
   if (ultima == null) return true
   if (medida < ultima) {
     const unidade = medidor === 'horimetro' ? 'horímetro' : 'hodômetro'
-    toast(`Verifique o ${unidade}: a leitura informada (${formatNum(medida, 1)}) é menor que a última registrada para este veículo (${formatNum(ultima, 1)}).`, 'error')
+    toast(`Confira o ${unidade}: ${formatNum(medida, medida % 1 ? 1 : 0)} é menor que a última leitura deste veículo (${formatNum(ultima, ultima % 1 ? 1 : 0)}).`, 'error')
     return false
   }
   return true

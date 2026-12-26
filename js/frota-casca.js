@@ -63,7 +63,7 @@ function fmMostrarFolha(ov) { clearTimeout(ov._sai); ov.classList.remove('saindo
 function fmEsconderFolha(ov, depois) {
   if (!ov.classList.contains('aberto')) return
   ov.classList.remove('aberto'); ov.classList.add('saindo')
-  ov._sai = setTimeout(() => { ov.classList.remove('saindo'); if (depois) depois() }, 180)
+  ov._sai = setTimeout(() => { ov.classList.remove('saindo'); if (depois) depois(); fmRepintar() }, 180) // dado que chegou com a folha aberta
 }
 // Folhas escritas na página (abastecer, defeito, aprovar).
 function fmAbrirFixa(id, fechar) { const ov = document.getElementById(id); fmPrepararFolha(ov, fechar); fmMostrarFolha(ov); return ov }

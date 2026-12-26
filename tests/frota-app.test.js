@@ -100,6 +100,15 @@ test('desistir de trocar o PIN não sai da conta nem troca nada', async ({ page 
   await expect(page.locator('.fin-heroi')).toBeVisible()
 })
 
+test('esquecer o PIN pergunta antes de sair da conta', async ({ page }) => {
+  await abrir(page, 'motorista')
+  await page.reload(); await page.locator('#fm-pin-tela').waitFor()
+  await page.locator('#fm-pin-esqueci').click()
+  await expect(folha(page)).toContainText('Você vai precisar da sua senha')
+  await botao(page, 'Voltar').click()
+  await F.pin(page); await expect(page.locator('.fin-heroi')).toBeVisible()
+})
+
 test('primeira abertura mostra que está buscando, nunca "nenhuma viagem"', async ({ page }) => {
   const srv = servidor('motorista'); srv.atraso = 900
   await page.emulateMedia({ reducedMotion: 'reduce' })

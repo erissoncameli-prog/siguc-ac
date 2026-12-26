@@ -42,6 +42,8 @@ function criar({ itens = 3 } = {}) {
     frota_recusar_viagem(p) { Object.assign(srv.viagem(p.p_viagem_id), { status: 'recusada', motivo_recusa: p.p_motivo }); return {} },
     frota_aprovar_viagem(p) { Object.assign(srv.viagem(p.p_viagem_id), { status: 'aprovada', veiculo_id: p.p_veiculo_id, motorista_id: p.p_motorista_id }); return {} },
     frota_aprovar_viagem_multipla(p) { srv.viagem(p.p_viagem_id).status = 'aprovada'; return {} },
+    lgpd_aviso_campo: () => [{ versao_id: 'v1', hash_sha256: 'h', titulo: 'Aviso de privacidade', conteudo_md: '# Aviso de privacidade\n\nTexto de teste.\n\n## O que guardamos\n\n- Nome e telefone\n- Leituras do painel', ja_ciente: true }],
+    lgpd_meus_dados: () => ({ cadastro: [{ origem: 'Motorista', dados: { nome: 'Pessoa de Teste' } }], aceites: [], solicitacoes: [] }),
     avancar_notificacao(p) { const n = srv.avisos.find(x => x.id === p.p_notificacao_id); if (n) n.status = p.p_novo_status; return {} },
     frota_veiculos_ativos_abastecimento: () => srv.veiculos,
     frota_manutencoes_motorista: () => [],

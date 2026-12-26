@@ -225,4 +225,28 @@ input[type=checkbox] { width: 24px !important; height: 24px !important; min-heig
 .fcs-anda li + li::after { content: ''; position: absolute; left: 10px; bottom: calc(100% - 6px); height: calc(100% - 14px); border-left: 2px solid var(--ca-borda); }
 .fcs-anda .feita { color: var(--ca-tinta); font-weight: 600; } .fcs-anda .feita::before { background: var(--ca-folha); border-color: var(--ca-folha); }
 
+/* ── Peças comuns a outros apps (guias, privacidade, meus dados, foto): cores e letra daqui ── */
+body { --font-display: var(--ca-fonte); --font-sans: var(--ca-fonte); }
+body .guia-painel, body .avatar-menu-card, body .lgpdc-box, body .lgpdc-foot, body .lgpd-gate, body .lgpd-gate-foot { background: var(--ca-papel); color: var(--ca-tinta); border-color: var(--ca-lin); }
+body .guia-titulo, body .lgpdc-doc, body .lgpdc-doc h1, body .lgpdc-check, body .lgpd-gate-head h2, body .lgpd-md-secao, body .lgpd-md-solic-desc { color: var(--ca-tinta); }
+body .guia-corpo, body .guia-lista-itens li { font-size: 16px; color: var(--ca-tinta); }
+body .guia-migalha { font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ca-tinta2); }
+body .guia-progresso, body .guia-rodape, body .guia-pular, body .guia-item-txt span { font-size: 14px; color: var(--ca-tinta2); } body .guia-item-txt strong { font-size: 16px; }
+body .guia-pular, body .guia-btn { min-height: 48px; } body .guia-fechar { width: 44px; height: 44px; flex-basis: 44px; }
+body .guia-item { background: none; border-color: var(--ca-lin); } body .guia-item:hover { background: var(--ca-sup); border-color: var(--ca-borda); }
+body .guia-item-ic, body .guia-passo-ic, body .guia-fechar, body .guia-btn-sec { background: var(--ca-sup); color: var(--ca-tinta); } body .guia-item-ic, body .guia-passo-ic { color: var(--ca-forte); }
+body .guia-chip-ok, body .guia-chip-n { font-size: 14px; background: none; color: var(--ca-forte); padding: 0; } body .guia-chip-n { color: var(--ca-tinta2); }
+body .guia-btn-prim, body .lgpdc-btn, body .lgpd-gate-btn:not([data-fechar]) { background: var(--ca-marca); color: #fff; } body .guia-ponto:not(.ativo) { background: var(--ca-borda); } body .guia-ponto.ativo { background: var(--ca-forte); }
+body .avatar-menu-overlay { z-index: 1200; } body .avatar-menu-card { max-width: 560px; border-radius: 24px 24px 0 0; padding: 12px 12px calc(14px + var(--sa-b)); }
+body .avatar-menu-item { min-height: 56px; font-size: 16px; color: var(--ca-tinta); } body .avatar-menu-item:hover { background: var(--ca-sup); } body .avatar-menu-item.sutil { color: var(--ca-tinta2); }
+body .avatar-viewer-fechar { top: calc(14px + var(--sa-t)); width: 48px; height: 48px; }
+body .lgpdc-doc, body .lgpdc-check { font-size: 16px; } body .lgpdc-doc h2, body .lgpd-md-secao h3 { color: var(--ca-forte); font-size: 17px; } body .lgpdc-foot { padding-bottom: calc(16px + var(--sa-b)); } body .lgpdc-btn:disabled { background: var(--ca-lin); color: var(--ca-parado); }
+body .lgpd-gate-head, body .lgpdc-doc table, body .lgpdc-doc td { border-color: var(--ca-lin); } body .lgpd-gate-ov { padding: 0; align-items: flex-end; backdrop-filter: none; } body .lgpd-gate { max-width: 560px; border-radius: 24px 24px 0 0; } body .lgpd-gate-foot { padding-bottom: calc(16px + var(--sa-b)); }
+body .lgpd-gate-head p, body .lgpd-md-dl, body .lgpd-md-item, body .lgpd-md-vazio, body .lgpd-md-solic-head, body .lgpd-md-solic-desc, body .lgpd-md-solic-resp, body .lgpd-md-form label { font-size: 15px; }
+body .lgpd-gate-head p, body .lgpd-md-dl dt, body .lgpd-md-vazio, body .lgpd-md-item-data, body .lgpd-md-solic-prazo, body .lgpd-md-hint, body .lgpd-md-carregando, body .lgpd-md-form label { color: var(--ca-tinta2); } body .lgpd-md-item-data, body .lgpd-md-solic-prazo, body .lgpd-md-hint { font-size: 14px; }
+body .lgpd-md-item, body .lgpd-md-solic, body .lgpd-md-solic-resp { background: var(--ca-sup); }
+body .lgpd-md-form select, body .lgpd-md-form textarea { min-height: 52px; padding: 12px 14px; border: 1.5px solid var(--ca-borda); border-radius: 14px; background: var(--ca-fundo); color: var(--ca-tinta); font-size: 16px; }
+body .lgpdc-btn, body .lgpd-gate-btn { min-height: 56px; border-radius: 16px; font: 700 17px var(--ca-fonte); } body .lgpd-gate-btn[data-fechar] { background: var(--ca-sup) !important; color: var(--ca-tinta); }
+body .lgpd-md-badge { font-size: 14px; text-transform: none; letter-spacing: 0; background: none; padding: 0; color: var(--ca-tinta2); } body .lgpd-md-badge-verde { color: var(--ca-forte); } body .lgpd-md-badge-ouro { color: var(--ca-aviso); } body .lgpd-md-badge-erro { color: var(--ca-erro); }
+
 @media (prefers-reduced-motion: reduce) { .fw-tela-avancar, .fw-tela-voltar, .fw-tela-fade, .fw-skeleton, .fm-aviso, .fm-folha, .fm-folha .modal { animation: none !important; } }

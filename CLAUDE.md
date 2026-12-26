@@ -180,7 +180,7 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   guardado (`sessionStorage siguc_menu_previa`, com o id da pessoa lido da sessão do supabase-js em sessionStorage) e
   desenhado já no 1º quadro da tela seguinte; troca de tela com View Transitions (`@view-transition`, nomes
   `siguc-menu`/`siguc-aba`) — com ela o link segue direto, sem o esmaecimento de 160 ms. `_SIGUC_SEM_MENU` desliga
-  prévia e animação no `frota-app.html` (carrega `layout.js` só pelos helpers) e no `?embed=1`.
+  prévia e animação no `?embed=1`.
   **Bloco do nome saiu do menu**: a conta é a foto no topo (`#sidebar-avatar.tb-avatar`, ids mantidos porque
   `js/perfil.js` pinta foto e nome por eles) com menu (`#tb-menu`: Meu perfil, cor do menu, recolher, Sair; Esc fecha e
   devolve o foco, setas andam, clique fora fecha). Lado direito do topo = `.topbar-dir` (Ajuda, seletor de tema SÓ em
@@ -273,8 +273,8 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   também `visibility:hidden` (com atraso igual ao da animação). Guardas: `tests/mesa-tema.test.js` (fundo + toda gaveta de
   `pages/` com a classe) e `tests/janelas.test.js` (gaveta fechada fora da pilha), as duas com contrafactual conferido.
   **Onda C (20/12) — Frota, Biomonitor e Brigadas de mesa; temas de módulo aposentados**: as 11 telas de mesa do Frota, 5 do
-  Biomonitor e `admin-brigadas` em `body.mesa` (faltam só as 5 da Onda D). **`frota-wise-theme.css` agora vale só no app de
-  campo** (`frota-app.html`); **`biomonitor-mesa-theme.css` só em `relatorios-biomonitor` e `analise-cientifica-biomonitor`**
+  Biomonitor e `admin-brigadas` em `body.mesa` (faltam só as 5 da Onda D). `frota-wise-theme.css` foi apagado (26/12; o app de
+  campo usa `css/frota-app.css`); **`biomonitor-mesa-theme.css` só em `relatorios-biomonitor` e `analise-cientifica-biomonitor`**
   (Onda D) — nunca voltar a ligá-los numa tela de mesa. CSS comuns: **`css/frota-mesa.css`** (prefixo `frm-`) e
   **`css/bio-mesa.css`** (prefixo `bim-`); próprios: `frota-administrar`, `frota-dashboard`, `frota-viagens`, `frota-veiculos`,
   `biomonitor-bercarios`, `biomonitor-validacao`, `admin-brigadas`. Os selos **`.fw-badge-*` continuam** (vêm de
@@ -2323,7 +2323,7 @@ vw_frota_abastecimentos_detalhe já traz litros_final/valor_final
 ajustados e placa/modelo/medidor.
 
 Três superfícies consomem a função (todas devem ser tocadas juntas):
-- App do motorista (frota-app.html, aba Dados → fmResumoCombustivel):
+- App do motorista (aba Resumo, `renderFmResumo` em js/frota-motorista.js):
   números do próprio motorista, por veículo usado. Conta abastecimentos
   pendentes+validados (rejeitados ficam fora — dado contestado).
 - Mesa (frota-veiculos.html, aba "Consumo" no cadastro do veículo →
@@ -2337,7 +2337,7 @@ Divergência intencional: o app conta pendentes e as telas de mesa não,
 então o mesmo veículo pode mostrar números diferentes nas duas.
 
 ## Regra do sistema — barra inferior do app Frota fora do que anima
-A `.fm-pill-nav` (barra de abas do frota-app.html) vive num host próprio,
+A `.fm-abas` (barra de abas do frota-app.html) vive num host próprio,
 `#fm-nav-host`, IRMÃO de `#app` — nunca dentro da `.fm-shell`. Montada
 por `montarBarraNav(modo)`; `montarBarraNav(null)` limpa (obrigatório em
 toda tela sem abas: login, seletor de perfil, carregamento inicial).
@@ -2359,14 +2359,17 @@ Três travas, todas necessárias:
    `fwTransicaoTela` ainda remove a classe no `animationend` (filtrando
    `ev.target`, que o evento borbulha).
 3. Nada de `transform`/`will-change: transform` na própria barra — o
-   centramento usa `margin: auto`, não `left:50% + translateX(-50%)`.
+   centramento usa margem negativa, não `translateX(-50%)`.
 
-Guarda: `tests/frota-app-barra.test.js` (14 testes, 3 modos) — barra na
+Guarda: `tests/frota-app-barra.test.js` (7 testes, 3 modos) — barra na
 viewport, zero transform nos ancestrais, fixa ao rolar, e clique real
 chegando ao botão. Qualquer elemento fixo novo no app deve seguir a
 mesma regra.
 
-## Regra do sistema — anel/bastão da barra de navegação (4 apps de campo)
+## Regra do sistema — anel/bastão da barra de navegação (Brigadas, Biomonitor e Água)
+**O Frota saiu daqui em 26/12/2026**: a barra dele é a comum de quatro abas com rótulo (`.fm-abas`, sem `luz-nav`). O que segue
+sobre o Frota é histórico.
+
 A aba ativa das 4 barras (Brigadas, Biomonitor, Frota, Água) tinha um
 preenchimento translúcido estático que trocava de botão por classe —
 o olho não acompanhava de onde veio. Proposta apresentada como
@@ -2696,10 +2699,31 @@ não mudava: o motorista não conseguia abastecer nem concluir, e a hora gravada
 - **Rascunho em tudo** (`fRascunhoSalvar`, 24 h, por pessoa; `fmRascunhoLigar` nas folhas). Conferência nasce em branco.
 - **Tela em `js/frota-motorista.js` + `css/frota-motorista.css`**: Início (`fin-`), etapas da saída e da chegada (`fet-`), folhas que sobem do pé
   (`.fm-folha`), `fmPerguntar` no lugar de `confirm()`. Texto a partir de 14 px, alvo a partir de 44 px (uso no sol, com uma mão).
-  O tema (`css/frota-wise-theme.css`) passou a usar as cores e a DM Sans do SIGUC.
-- Faltam as entregas 2 a 4 (outras abas, solicitante e gestor, botão voltar do Android, avisos por push, foto do cupom lida).
+- Faltam as entregas 3 (avisos por push, atualização sem APK) e 4 (cupom lido pela câmera).
 - Guardas: `tests/frota-campo.test.js` (servidor falso em `tests/fixtures/frota-servidor-falso.js`; não depende de internet),
   `bash supabase/tests/frota/local/rodar.sh` (38 conferências).
+
+## Regra do sistema — App Frota: casca dos três perfis (entrega 2, 26/12/2026)
+A página `pages/frota-app.html` é só esqueleto e lista de scripts. **Um arquivo por parte**: `js/frota-casca.js` (estado, abas, folhas, botão
+voltar, vibração, tema, linhas e números), `frota-acesso.js` (abertura, login, PIN, escolha do perfil; é o último e começa o app),
+`frota-cargas.js` (o que vem do servidor e quando), `frota-registros.js` (abastecer, defeito, sair sem viagem marcada), `frota-motorista.js`,
+`frota-solicitante.js`, `frota-gestor.js`, `frota-perfil.js`. Arquivo novo entra na página, em `SHELLS.frota` e no `build-www.mjs`.
+- **Não carrega `js/layout.js`** nem o menu de computador. Estilo em `css/frota-app.css` (tokens `--ca-*`, claro e escuro por `html[data-tema]`;
+  a escolha é a mesma da mesa, `js/tema.js`) + `css/frota-motorista.css`. Cor nova = token nos dois temas; o teste mede o contraste.
+- **Abre pelo que está guardado**: sessão, PIN, `usuario_cache`, `perfil_cache` e o último perfil (`siguc_frota_modo`) no aparelho ⇒ PIN na
+  hora, e a conta é conferida por trás (`fConferirAcesso`). Nunca pôr `await db.auth...` antes da primeira tela: com a sessão vencida e sem
+  sinal, `getSession()` leva 25 s e devolve vazio (medido com a biblioteca real). Sem nada guardado = esqueleto, nunca "nenhuma viagem".
+- Sessão encerrada pelo servidor: o motorista continua registrando e vê "Entre de novo no app"; gestão e quem pede vão ao login.
+- **Abas**: `FM_ABAS`/`FM_MODOS` na casca; ir para uma aba é `fmAba(id)`. Tela só desenha por `fmPintar(html)`, que não refaz o que não mudou.
+- **Voltar** (`_fmVoltarPara`): folha → etapa → Início → segundo plano. No APK pelo `@capacitor/app`; no Chrome pelo `CloseWatcher`. Janela nova
+  que cobre a tela precisa entrar nessa função.
+- **Folhas**: `fmFolha` (montada na hora) ou `fmAbrirFixa` (escrita na página); pergunta = `fmPerguntar`, texto = `fmEscrever`. Confirmação
+  que deu certo = `fmConfirmou` (vibra e avisa).
+- Consulta de tela = `fmBuscar` (prazo, faixa "Sem sinal"; `null` = não veio, mantém o que havia). Cópia guardada com dono por `fmGuardar`; a
+  necessidade específica do passageiro **não** é guardada para gestão e quem pede (`_fmSemSaude`): é dado de saúde.
+- Pedir viagem tem quatro passos com TODOS os campos `f-*` no DOM; rascunho de 24 h. Prazo estourado no envio não repete sozinho.
+- Android: `SystemBars` com `insetsHandling: css` (`--safe-area-inset-*`), abertura verde em `styles.xml`, `allowBackup=false`.
+- Guarda: `tests/frota-app.test.js` (24: sessão vencida, último perfil, voltar, pedido, aprovação, contraste e letra nos dois temas a 320 px).
 
 ## Regra do sistema — localização GPS em Frota (configurável)
 Toda viagem (check-out e check-in, inclusive viagem avulsa) e todo
@@ -3787,10 +3811,10 @@ caracteres, com a versão legível em comentário ao lado
   ser replicada no outro par na MESMA entrega — nunca só um lado.
   Antes de marcar a tarefa como concluída, checar explicitamente se o
   par existe e foi tocado:
-  - Solicitar viagem: `frota-solicitar.html` ⇄ `frota-app.html` (modo
-    solicitante, função `renderModoSolicitante`)
-  - Aprovar/recusar viagem: `frota-viagens.html` ⇄ `frota-app.html`
-    (modo gestor, funções `abrirAprovar`/`confirmarAprovar`)
+  - Solicitar viagem: `frota-solicitar.html` ⇄ app (`js/frota-solicitante.js`,
+    `pedAbrir`/`solicitar`)
+  - Aprovar/recusar viagem: `frota-viagens.html` ⇄ app (`js/frota-gestor.js`,
+    `abrirAprovar`/`confirmarAprovar`/`fgRecusar`)
   Esse padrão de "página de mesa" + "app unificado" cobrindo o mesmo
   fluxo tende a se repetir conforme o módulo Frota crescer — ao criar
   uma tela nova de mesa que já tenha equivalente no app (ou vice-versa),

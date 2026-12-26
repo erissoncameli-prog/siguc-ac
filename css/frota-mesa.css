@@ -1,6 +1,5 @@
 /* Frota — telas de mesa no visual do DIMA (body.mesa). Prefixo frm-. Só tokens de css/mesa.css.
-   Substitui o tema próprio do módulo (css/frota-wise-theme.css) NAS TELAS DE MESA — aposentado na Onda C
-   (decisão de 19/12/2026). O app de campo (pages/frota-app.html) continua com o tema dele.
+   O tema próprio do módulo foi aposentado (19/12/2026). O app de campo (pages/frota-app.html) usa css/frota-app.css.
    Os nomes .fw-badge-* seguem vindo de js/frota-viagens-status.js (compartilhado com o app): aqui eles
    viram os selos da mesa, com par claro/escuro, sem depender de .fw-theme. */
 

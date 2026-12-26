@@ -5,11 +5,17 @@
 
 ## Estado atual — 26/12/2026
 
+- **App Frota, entrega 2 "cara de app" (26/12, no ramo `claude/lucid-ptolemy-twwk5o`; falta o dono autorizar a `main`)**: os três perfis
+  com quatro abas, folhas que sobem, pedido em 4 passos, botão voltar do Android, vibração, tema claro e escuro, abertura pelo último
+  perfil com os dados guardados; código separado por tela. Sem migration. `pwa/sw.js` frota 132 → 133 (indo à `main`, sai APK novo).
+  **O APK não foi compilado aqui** (a rede da sessão não alcança o servidor do Google): conferir o primeiro build. Próximo passo: testar no
+  aparelho real (voltar, vibração, cor das barras, modo avião). Depois, entrega 3 (avisos por push, atualização sem APK). Regra em
+  `CLAUDE.md`, "App Frota: casca dos três perfis".
 - **App Frota, entrega 1 "campo confiável" (26/12, na `main`)**: o motorista faz a
   viagem inteira sem sinal (sair, abastecer, avisar defeito, concluir, sair sem viagem marcada), com a hora certa; Início novo com a
   viagem no centro. Migration 406 JÁ aplicada em produção (o app antigo segue funcionando com ela). `pwa/sw.js` frota 131 → 132 (APK novo).
   Próximo passo: um motorista fazer uma viagem em modo avião no aparelho
-  real. Depois, entrega 2 (outras abas, solicitante e gestor, botão voltar do Android). Falta o dono responder: as viagens aprovadas
+  real. Falta o dono responder: as viagens aprovadas
   sem saída aconteceram? Conta do Firebase para avisos? Regra em `CLAUDE.md`, "App Frota do motorista: funciona sem sinal".
 - **Fechamento da temporada do Biomonitor (25/12; banco e telas na `main`)**: 6.500
   filhotes soltos = 2.189 contados + 4.311 estimados; 50 ninhos predados; 409 ninhos encerrados sem registro individual. Migrations 398 a

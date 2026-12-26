@@ -8,7 +8,7 @@
 // círculo nem composição, ambas já são quadrados opacos.
 //   • icon-frota-512.png            → mipmap ic_launcher / ic_launcher_round
 //   • icon-frota-maskable-512.png   → mipmap ic_launcher_foreground (adaptativo)
-//                                    → splash.png (fundo do launch screen)
+// A tela de abertura é uma cor (res/values/abertura.xml), sem imagem.
 // PNG lido/gravado à mão (zlib + CRC32), reamostragem por média de área.
 
 import { deflateSync, inflateSync } from 'node:zlib'
@@ -23,7 +23,6 @@ const PWA  = join(RAIZ, 'pwa/icons')
 
 // Verde do tema Frota (theme_color do manifest-frota.json) — usado no fundo
 // do launch screen.
-const VERDE = [0x1F, 0x4E, 0x2C]   // #1F4E2C
 
 // ── CRC32 / chunks / encode PNG ────────────────────────────────
 const CRC_TAB = (() => {
@@ -130,14 +129,5 @@ for (const [dpi, tam, tamFg] of DPIS) {
   gravar(join(RES, `mipmap-${dpi}/ic_launcher_round.png`),      encodePng(tam,   tam,   render(opaco, tam, 1)))
   gravar(join(RES, `mipmap-${dpi}/ic_launcher_foreground.png`), encodePng(tamFg, tamFg, render(maskable, tamFg, 1)))
 }
-
-// Splash: fundo verde sólido do tema Frota (esticado no launch — sólido não distorce)
-const splashRgba = Buffer.alloc(256 * 256 * 4)
-for (let p = 0; p < 256 * 256; p++) { splashRgba[p * 4] = VERDE[0]; splashRgba[p * 4 + 1] = VERDE[1]; splashRgba[p * 4 + 2] = VERDE[2]; splashRgba[p * 4 + 3] = 255 }
-const splash = encodePng(256, 256, splashRgba)
-const SPLASHES = ['drawable/splash.png',
-  'drawable-land-mdpi/splash.png', 'drawable-land-hdpi/splash.png', 'drawable-land-xhdpi/splash.png', 'drawable-land-xxhdpi/splash.png', 'drawable-land-xxxhdpi/splash.png',
-  'drawable-port-mdpi/splash.png', 'drawable-port-hdpi/splash.png', 'drawable-port-xhdpi/splash.png', 'drawable-port-xxhdpi/splash.png', 'drawable-port-xxxhdpi/splash.png']
-for (const p of SPLASHES) gravar(join(RES, p), splash)
 
 console.log('Ícones do Frota gerados.')
