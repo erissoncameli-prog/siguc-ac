@@ -5,7 +5,7 @@
 
 ## Estado atual — 26/12/2026
 
-- **Pesquisas publicadas, etapa 3: autorização dos autores (26/12, na branch `claude/gifted-allen-dbfqul`, falta levar à `main`)**: em Estudos publicados, botão
+- **Pesquisas publicadas, etapa 3: autorização dos autores (26/12, na `main`)**: em Estudos publicados, botão
   "Autorização dos autores": contatos, e-mail pronto, lembrete em 30 dias e registro da resposta. Migration 427 JÁ aplicada em produção (só cria coisas
   novas; a tela atual não muda). **Falta**: Jurídico aprovar o texto (dá para baixar em Word na própria tela) e um administrador registrar o parecer; DEBIO informar
   o e-mail do setor; cadastrar os contatos (53 dos 96 PDFs sem autorização têm algum e-mail impresso, dá para levantar).
