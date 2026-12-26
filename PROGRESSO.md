@@ -10,6 +10,9 @@
   verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
   no Excel e na página pública. **Ordem de publicação**: aplicar 415, depois 416, e enviar à `main` logo em seguida (a tela antiga dá nome errado às
   épocas novas). `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: cinco coletas com a data provavelmente errada na planilha.
+- **Páginas do pesquisador, visual novo (26/12, na `main`)**: solução B aprovada pelo dono. Mesmo topo em
+  todas, portal que abre no que falta fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera
+  de 90 s. Sem migração. Falta conferir `tests/pesquisa-flow.test.js` com internet aberta (a rede da sessão bloqueia a biblioteca do banco).
 - **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
   pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,
   solução B aprovada pelo dono** (portal abre no que falta fazer, pedido com rascunho, sem abas de gráfico e mapa, sem conta de somar), no ramo
