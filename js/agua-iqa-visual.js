@@ -49,7 +49,7 @@ const AGUA_IQA_FAIXA_BADGE = {
 const AGUA_SEM_IQA_COR = '#9CA3AF'
 
 // ── Campanha, CONAMA e valor medido em texto: um jeito só, nas telas, no PDF, no PPTX e no Excel ──
-// O nome da campanha vem do banco (migration 414): "dez/2026" e "20º período, 2ª campanha".
+// O nome da campanha vem do banco (migration 416): "dez/2026" e "20º período, 2ª campanha".
 function aguaCampanhaTexto(c) {
   return [c?.campanha_nome, c?.campanha_rotulo].filter(Boolean).join(' · ') || '—'
 }

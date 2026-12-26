@@ -1,4 +1,4 @@
--- Série inventada como o banco estava antes da 414: "primeira" juntava março e setembro do mesmo ano.
+-- Série inventada como o banco estava antes da 416: "primeira" juntava março e setembro do mesmo ano.
 UPDATE agua_pontos_coleta SET rio = 'Rio X', codigo_ana = '1', municipio = 'M', geom = 'P -67 -9';
 INSERT INTO agua_campanhas (ano, ordem) SELECT a, o::ordem_campanha_agua FROM generate_series(2016, 2026) a, unnest(ARRAY['primeira','segunda']) o WHERE a > 2016 OR o = 'primeira' ON CONFLICT DO NOTHING;
 -- cheia (março) com turbidez perto de 200, seca (setembro) perto de 50; ponto A em todas, ponto B em cinco de cada

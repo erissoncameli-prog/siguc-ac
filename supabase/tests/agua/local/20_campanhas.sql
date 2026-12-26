@@ -1,4 +1,4 @@
--- Conferências da 414. As funções t_* são as de 10_fechar_banco.sql.
+-- Conferências da 416. As funções t_* são as de 10_fechar_banco.sql.
 SELECT setval('t_ok', 1, false);
 SELECT t_sou(3);
 \set A '\'00000000-0000-0000-0001-000000000001\''
@@ -9,7 +9,7 @@ CREATE FUNCTION t_camp(p_coleta uuid) RETURNS text LANGUAGE sql AS $$ SELECT k.n
 SELECT t('março e setembro de 2023 viraram campanhas diferentes', (SELECT string_agg(t_camp(id), ' | ' ORDER BY data_coleta) FROM agua_coletas WHERE codigo_amostra IN ('S-286-1', 'S-314-1'))
   = 'mar/2023 13º período, 1ª campanha primeira | set/2023 14º período, 1ª campanha terceira');
 SELECT t('nenhum ponto repetido na mesma campanha', NOT EXISTS (SELECT 1 FROM agua_coletas WHERE linha_origem_planilha IS NOT NULL GROUP BY ponto_id, campanha_id HAVING count(*) > 1));
-SELECT t('a mudança ficou na trilha, com o motivo', EXISTS (SELECT 1 FROM trilha_auditoria WHERE tabela = 'agua_coletas' AND operacao = 'UPDATE' AND justificativa LIKE 'Migration 414%'));
+SELECT t('a mudança ficou na trilha, com o motivo', EXISTS (SELECT 1 FROM trilha_auditoria WHERE tabela = 'agua_coletas' AND operacao = 'UPDATE' AND justificativa LIKE 'Migration 416%'));
 SELECT t('ordem no tempo é o mês', (SELECT string_agg(nome, ' ' ORDER BY mes) FROM agua_campanhas WHERE ano = 2017) = 'jan/2017 abr/2017 jul/2017 nov/2017');
 
 -- ── a data diz a campanha ──
@@ -70,4 +70,4 @@ SELECT t('visitante não lê tabela nem função de dentro', t_anon('SELECT coun
   AND NOT EXISTS (SELECT 1 FROM pg_proc p WHERE p.proname IN ('_agua_campanha_da_data', 'agua_coletas_campanha', 'agua_campanhas_identificar', 'agua_conama_avaliados') AND has_function_privilege('anon', p.oid, 'EXECUTE')));
 -- os dias que o rodar.sh compara com o app
 INSERT INTO agua_campanhas (ano, ordem) SELECT a, o FROM generate_series(2025, 2028) a, unnest(enum_range(NULL::ordem_campanha_agua)) o ON CONFLICT DO NOTHING;
-SELECT (currval('t_ok') - 1) || ' conferências da 414 passaram';
+SELECT (currval('t_ok') - 1) || ' conferências da 416 passaram';

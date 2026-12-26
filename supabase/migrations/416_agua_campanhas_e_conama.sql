@@ -1,4 +1,4 @@
--- 414 — Água: campanha certa e números honestos (entrega 3 da revisão)
+-- 416 — Água: campanha certa e números honestos (entrega 3 da revisão)
 --
 -- São QUATRO campanhas por ano: duas em cada período de certificação (semestre). O banco guardava duas, e a mais recente cobria a
 -- anterior do mesmo ano no mapa e nos gráficos (152 das 450 coletas). A planilha traz período + campanha, que identificam as 450
@@ -52,7 +52,7 @@ CREATE TEMP TABLE _camp ON COMMIT DROP AS
     (18,2,2025,'quarta','2025-12-01',424,436), (19,1,2026,'primeira','2026-03-01',437,451)
   ) x(periodo, numero, ano, ordem, mes, linha_de, linha_ate);
 
-SELECT set_config('app.justificativa', 'Migration 414: coleta religada à campanha verdadeira (período e campanha da planilha original).', true);
+SELECT set_config('app.justificativa', 'Migration 416: coleta religada à campanha verdadeira (período e campanha da planilha original).', true);
 -- Nos dois anos com campanha só no 2º semestre ou no começo e no fim, a linha que já existe muda de época.
 UPDATE agua_campanhas SET ordem = 'terceira' WHERE ano = 2016 AND ordem = 'primeira';
 UPDATE agua_campanhas SET ordem = 'quarta' WHERE ano = 2020 AND ordem = 'segunda';
@@ -66,13 +66,13 @@ UPDATE agua_coletas c SET campanha_id = k.id
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM agua_coletas c WHERE c.linha_origem_planilha IS NOT NULL
              AND NOT EXISTS (SELECT 1 FROM _camp x WHERE c.linha_origem_planilha BETWEEN x.linha_de AND x.linha_ate)) THEN
-    RAISE EXCEPTION '414: há linha da planilha sem campanha.';
+    RAISE EXCEPTION '416: há linha da planilha sem campanha.';
   END IF;
   IF EXISTS (SELECT 1 FROM agua_coletas WHERE excluido_em IS NULL AND linha_origem_planilha IS NOT NULL GROUP BY ponto_id, campanha_id HAVING count(*) > 1) THEN
-    RAISE EXCEPTION '414: dois registros do mesmo ponto na mesma campanha.';
+    RAISE EXCEPTION '416: dois registros do mesmo ponto na mesma campanha.';
   END IF;
   IF EXISTS (SELECT 1 FROM agua_campanhas WHERE periodo IS NULL OR numero IS NULL OR mes IS NULL) THEN
-    RAISE EXCEPTION '414: campanha sem período, número ou mês.';
+    RAISE EXCEPTION '416: campanha sem período, número ou mês.';
   END IF;
 END $$;
 
@@ -106,7 +106,7 @@ CREATE OR REPLACE TRIGGER trg_agua_coletas_b_campanha BEFORE INSERT OR UPDATE OF
 CREATE FUNCTION pg_temp.trocar(f regprocedure, de text, para text) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE s text := pg_get_functiondef(f); n int := (length(s) - length(replace(s, de, ''))) / length(de);
 BEGIN
-  IF n <> 1 THEN RAISE EXCEPTION '414: trecho aparece % vezes em %: %', n, f, de; END IF;
+  IF n <> 1 THEN RAISE EXCEPTION '416: trecho aparece % vezes em %: %', n, f, de; END IF;
   EXECUTE replace(s, de, para);
 END $$;
 SELECT pg_temp.trocar(f, de, para) FROM (VALUES

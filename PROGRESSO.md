@@ -8,7 +8,7 @@
 - **Água, entrega 3 da revisão "campanha certa e números honestos" (26/12, PRONTA no ramo `claude/admiring-wright-m1zvbr`, falta o "sim" do dono
   para publicar)**: quatro campanhas por ano com nome de período ("20º período, 2ª campanha"); as 450 coletas da planilha ligadas à campanha
   verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
-  no Excel e na página pública. **Ordem de publicação**: aplicar 413, depois 414, e enviar à `main` logo em seguida (a tela antiga dá nome errado às
+  no Excel e na página pública. **Ordem de publicação**: aplicar 415, depois 416, e enviar à `main` logo em seguida (a tela antiga dá nome errado às
   épocas novas). `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: cinco coletas com a data provavelmente errada na planilha.
 - **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
   pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,

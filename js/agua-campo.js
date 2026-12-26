@@ -11,7 +11,7 @@ function aDiaLocal(d = new Date()) {
 }
 
 // Campanha de uma data. São quatro por ano, duas por período de certificação; janeiro ainda é a de dezembro.
-// Quem decide é o banco (_agua_campanha_da_data, migration 414); aqui é a mesma regra para o app sem internet.
+// Quem decide é o banco (_agua_campanha_da_data, migration 416); aqui é a mesma regra para o app sem internet.
 function aCampanhaDaData(dia) {
   const [a, m, d] = String(dia).split('-').map(Number), n = m * 100 + d
   const i = n < 200 || n > 1115 ? 3 : n <= 520 ? 0 : n < 800 ? 1 : 2

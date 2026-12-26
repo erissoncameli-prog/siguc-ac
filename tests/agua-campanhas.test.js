@@ -1,4 +1,4 @@
-// ── SIGUC Qualidade da Água · campanha certa e número honesto (migration 414) ──
+// ── SIGUC Qualidade da Água · campanha certa e número honesto (migration 416) ──
 // Executar: npx playwright test tests/agua-campanhas.test.js
 // Trava: quatro campanhas por ano, com o nome que vem do banco; "Conforme" só com os seis itens medidos; "< 1" e 0,025
 // como no laudo; e o mapa abrindo na última campanha que tem coleta. A conta do banco é testada em supabase/tests/agua.

@@ -4465,7 +4465,7 @@ e `agua_conama_violacoes`.
 
 - **Cadastro (248):** `agua_pontos_coleta` (código ANA + `codigos_alias`
   para as grafias erradas da planilha, PostGIS, classe de
-  enquadramento), `agua_campanhas` (quatro por ano, ver a 414),
+  enquadramento), `agua_campanhas` (quatro por ano, ver a 416),
   `agua_coletas` (campo e laboratório na MESMA linha — é sempre 1:1) e
   `agua_laboratorios`. RLS em todas por `pode_ver`/`pode_editar('agua')`.
   O módulo `agua` nasceu em `modulos` com **`ativo = false`**: durante
@@ -5289,7 +5289,7 @@ RPC, compara número com número e desenha. Seis tipos, três níveis:
   Turbidez de 300 UNT em rio amazônico em cheia é resultado
   verdadeiro e grave; tratá-la como suspeita ensina o técnico a
   ignorar avisos. Continua em bloco separado (`agua_conama_violacoes`).
-- **A régua é por ponto E por época do ano** (quatro, migration 414), com
+- **A régua é por ponto E por época do ano** (quatro, migration 416), com
   degradação DECLARADA: `ponto_campanha` → `rio_campanha` → `ponto` → `rio`
   → `serie`, mínimo n=8. A mensagem é obrigada a dizer qual base usou e com que
   `n` — "atípico para este ponto (mediana 45, n=31)" é acionável,
@@ -5427,7 +5427,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   SQL direto), `agua_prazos_analise`, segundo laboratório (estrutura
   já suporta, falta amostra para calibrar).
 
-## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 3 da revisão, migrations 408, 410, 413 e 414, 26/12/2026)
+## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 3 da revisão, migrations 408, 410, 415 e 416, 26/12/2026)
 Objetivo: não perder nem trocar dado. Decisões do dono para as entregas 2 a 5 (26/12/2026): quatro campanhas por ano; CONAMA com parâmetro
 faltando = "3 de 6 avaliados", fora do percentual; senha uma vez por sessão, com justificativa só ao mudar valor já gravado; coleta sem GPS,
 foto ou medição nunca trava, o app pergunta o motivo.
@@ -5457,13 +5457,13 @@ foto ou medição nunca trava, o app pergunta o motivo.
 - **[compat]** Aparelho abaixo da versão 54 ainda grava direto: as policies de UPDATE e os gatilhos `trg_*_a_direta` existem só para ele e saem
   quando não houver mais nenhum. A 271 foi substituída: não aplicar.
 - Sair da mesa encerra só aquela sessão (`js/layout.js`, `scope: 'local'`): o padrão da biblioteca derruba também o app no celular.
-**Campanhas e números (413 e 414)**:
+**Campanhas e números (415 e 416)**:
 - **São quatro campanhas por ano, duas em cada período de certificação** (semestre; o 1º é jan–jun/2017). Quem diz a campanha é o banco, pela data
   da coleta (`_agua_campanha_da_data`, gatilho; janeiro ainda é a campanha de dezembro). O cliente não manda campanha; `aCampanhaDaData`
   (`js/agua-campo.js`) repete a regra só para mostrar no formulário, e o teste SQL compara as duas em 1.096 dias.
 - O nome vem pronto da view: `campanha_nome` ("dez/2026"), `campanha_rotulo` ("20º período, 2ª campanha") e `campanha_mes` para ordenar. Nunca
   montar o nome nem ordenar por `ordem`: ela é a **época do ano** (primeira a quarta), só a régua dos alertas a usa.
-- As 450 coletas da planilha têm a campanha fixada na 414 (a planilha tem datas erradas); mudar a data delas não troca a campanha.
+- As 450 coletas da planilha têm a campanha fixada na 416 (a planilha tem datas erradas); mudar a data delas não troca a campanha.
 - **"Conforme" só com os seis itens medidos.** Sem violação e faltando item = "3 de 6 avaliados", fora do percentual; o percentual é conformes ÷
   (conformes + com violação). Regra na tela, no PDF, no PPTX, no Excel e no público por `aguaConama`, `aguaValorTexto` ("< 1", até quatro
   casas), `aguaIqaTexto` e `aguaCampanhaTexto` (`js/agua-iqa-visual.js`): nunca `toFixed` nem texto próprio numa tela.

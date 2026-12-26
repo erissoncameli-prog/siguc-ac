@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa as migrations 410, 413 e 414 (Qualidade da Água) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa as migrations 410, 415 e 416 (Qualidade da Água) num Postgres 16 local e descartável. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA=54336
@@ -16,8 +16,8 @@ PSQL=(psql -h "$TMP" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -
 fn() { awk -v n="FUNCTION (public\\.)?$2\\(" '$0 ~ "^CREATE OR REPLACE " n {f=1} f {print} f && /^\$(function)?\$;?( |$)|^\$\$ LANGUAGE/ {print ";"; exit}' "$RAIZ"/supabase/migrations/$1; }
 { for f in agua_od_saturacao agua_iqa_q agua_calcular_iqa agua_iqa_faixa agua_conama_violacoes; do fn '249_*.sql' $f; done
   fn '254_*.sql' agua_valor_plausivel; fn '273_*.sql' agua_gps_faixa; fn '302_*.sql' agua_parametro_log; for f in agua_num_br agua_avaliar_coleta; do fn '302b_*.sql' $f; done; } > "$TMP/funcoes.sql"
-"${PSQL[@]}" -c "DROP VIEW vw_agua_coletas_detalhe, vw_agua_baseline_ponto, vw_agua_valores_longos" -f "$TMP/funcoes.sql" -f "$DIR/19_antes_da_414.sql" -f "$RAIZ/supabase/migrations/413_agua_ordem_quatro_epocas.sql"
-"${PSQL[@]}" -1 -f "$RAIZ/supabase/migrations/414_agua_campanhas_e_conama.sql"
+"${PSQL[@]}" -c "DROP VIEW vw_agua_coletas_detalhe, vw_agua_baseline_ponto, vw_agua_valores_longos" -f "$TMP/funcoes.sql" -f "$DIR/19_antes_da_416.sql" -f "$RAIZ/supabase/migrations/415_agua_ordem_quatro_epocas.sql"
+"${PSQL[@]}" -1 -f "$RAIZ/supabase/migrations/416_agua_campanhas_e_conama.sql"
 "${PSQL[@]}" -A -f "$DIR/20_campanhas.sql" | grep -v "^$"
 # A regra da data existe também no app (js/agua-campo.js, sem internet): as duas têm de dizer a mesma campanha em todos os dias.
 "${PSQL[@]}" -A -F' ' -c "SELECT d::date, k.ano, k.ordem, c.nome, c.rotulo FROM generate_series('2026-01-01'::date, '2028-12-31', '1 day') d, _agua_campanha_da_data(d::date) k JOIN agua_campanhas c USING (ano, ordem) ORDER BY 1" > "$TMP/sql.txt"

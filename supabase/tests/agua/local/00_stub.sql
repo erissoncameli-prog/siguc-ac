@@ -1,4 +1,4 @@
--- Mínimo do banco do SIGUC para testar as migrations 410 a 414 num Postgres local e descartável (dados inventados).
+-- Mínimo do banco do SIGUC para testar as migrations 410 a 416 num Postgres local e descartável (dados inventados).
 -- Policies, permissões e gatilhos como estavam em produção antes dela.
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth; CREATE SCHEMA storage;
 GRANT USAGE ON SCHEMA auth, storage TO anon, authenticated;
