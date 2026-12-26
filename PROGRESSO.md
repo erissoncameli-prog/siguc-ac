@@ -7,9 +7,10 @@
 
 - **Acesso às pesquisas publicadas, etapa 1 (26/12, no ramo `claude/gifted-allen-dbfqul`, falta ir à `main`)**: consulta pública com referência,
   "Ler na fonte", "Copiar citação", endereço por estudo e filtro "Só com texto completo". 195 estudos (4 repetidos fora, 1 incluído): 117 com
-  texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414. **Endereços achados por mim e conferidos pelo
+  texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414 JÁ aplicadas em produção (compatíveis com a tela antiga). **Endereços achados por mim e conferidos pelo
   título, vários só pela busca: o DEBIO confirma em Pesquisas › Estudos publicados.** Pendente do dono: e-mail do setor para os pedidos (botão "E-mail dos
-  pedidos") e o Jurídico validar a regra. Etapa 2, ainda não autorizada: PDF no próprio site. Etapa 3: pedido de autorização aos autores.
+  pedidos") e o Jurídico validar a regra. Teses do INPA (repositório respondendo "não encontrado" em 26/12): três ficaram sem endereço. Conferência mensal dos endereços:
+  workflow `links-acervo.yml`, só relata. Etapa 2, ainda não autorizada: PDF no próprio site. Etapa 3: pedido de autorização aos autores.
 - **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
   pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,
   solução B aprovada pelo dono** (portal abre no que falta fazer, pedido com rascunho, sem abas de gráfico e mapa, sem conta de somar), no ramo
