@@ -44,8 +44,9 @@
       <div class="form-section-label aq-mt8">Laudo (PDF ou imagem)</div>
       <div class="form-group">
         <input type="file" id="lz-arquivo" accept="application/pdf,image/*" onchange="lzArquivoEscolhido()">
-        <div class="form-hint">Anexado ao lançar. Fica disponível para conferência posterior (leitura só de quem tem acesso ao módulo).</div>
+        <div class="form-hint">Vai junto ao salvar. Depois disso o arquivo não é trocado nem apagado: outro laudo entra como nova versão.</div>
         <a id="lz-arquivo-atual" class="aq-link-laudo" style="display:none" target="_blank" rel="noopener">Ver laudo já anexado</a>
+        <div id="lz-arquivos"></div>
       </div>
       <div class="form-group" id="lz-parser-area" style="display:none">
         <button class="btn btn-sm btn-secondary" type="button" id="btn-ler-laudo" onclick="lzLerLaudoAutomatico()">Ler laudo automaticamente</button>
@@ -250,6 +251,7 @@ function abrirLaudo(id) {
   lzArquivoEscolhido()
 
   if (c.laudo_url) assinarFotos(el('modal-laudo'))
+  aguaMostrarArquivos(el('lz-arquivos'), c, () => _aberta === c)
   el('modal-laudo').classList.add('aberto')
   _retrato = aguaRetrato(el('modal-laudo'))
   _alertas = []
@@ -562,14 +564,7 @@ async function salvarLaudo() {
     const r = await reautenticar({ motivo: 'lançar este laudo' })
     if (!r) return
 
-    if (arquivo) {
-      const ext = (arquivo.name.split('.').pop() || 'pdf').toLowerCase()
-      const path = `${c.id}/${Date.now()}.${ext}`
-      const up = await aComPrazo(db.storage.from('agua-laudos').upload(path, arquivo, { contentType: arquivo.type || 'application/pdf' }), 120000)
-      if (!up) throw new Error('O envio do arquivo demorou demais. Tente de novo.')
-      if (up.error) throw up.error
-      payload.laudo_url = db.storage.from('agua-laudos').getPublicUrl(path).data.publicUrl
-    }
+    if (arquivo) Object.assign(payload, await aguaEnviarLaudo(c.id, arquivo))
     await aguaGravarColeta(c.id, payload, r.justificativa)
     _salvando = false
     toast(temDadoLab

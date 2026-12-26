@@ -98,6 +98,46 @@ function aguaLigarLaudo(link, url) {
   return !!ref
 }
 
+// Envia o arquivo do laudo e devolve os campos para gravar junto dos valores.
+async function aguaEnviarLaudo(coletaId, arquivo) {
+  const ext = arquivo.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf'
+  const up = await aComPrazo(aSubirArquivo(db, 'agua-laudos', coletaId, arquivo, ext).catch(erro => ({ erro })), 120000)
+  if (!up) throw new Error('O envio do arquivo demorou demais. Tente de novo.')
+  if (up.erro) throw up.erro
+  return { laudo_url: up.url, laudo_arquivo: { sha256: up.sha256, nome: arquivo.name } }
+}
+
+// Arquivos de laudo desta coleta, do mais novo ao mais antigo, com quem enviou e a impressão digital.
+async function aguaMostrarArquivos(caixa, coleta, aindaVale) {
+  caixa.innerHTML = ''
+  if (!coleta.laudo_url) return
+  const r = await aComPrazo(db.from('agua_laudo_arquivos')
+    .select('caminho, sha256, tamanho, nome_original, enviado_em, usuarios(nome_completo)')
+    .eq('coleta_id', coleta.id).order('enviado_em', { ascending: false }), 15000)
+  if (!aindaVale() || !r?.data?.length) return
+  const atual = fotoRef(coleta.laudo_url)?.path
+  caixa.innerHTML = r.data.map(a => `<div class="aq-arq">
+      <a data-foto-privada="agua-laudos|${esc(a.caminho)}" target="_blank" rel="noopener">${esc(a.nome_original || 'Laudo')}</a>
+      <span class="badge ${a.caminho === atual ? 'badge-verde' : 'badge-cinza'}">${a.caminho === atual ? 'Atual' : 'Anterior'}</span>
+      <span class="aq-arq-det">Enviado${a.usuarios?.nome_completo ? ' por ' + esc(a.usuarios.nome_completo) : ''} em ${new Date(a.enviado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>
+      ${a.sha256 ? `<span class="aq-arq-det">Impressão digital <span class="mono" title="${esc(a.sha256)}">${esc(a.sha256.slice(0, 12))}…</span></span>
+      <button type="button" class="btn btn-xs btn-secondary" data-caminho="${esc(a.caminho)}" data-sha="${esc(a.sha256)}" onclick="aguaConferirArquivo(this)">Conferir arquivo</button>` : ''}
+      <span class="aq-arq-res" role="status"></span></div>`).join('')
+  assinarFotos(caixa)
+}
+
+// Baixa o arquivo guardado e compara com a impressão digital registrada no envio.
+async function aguaConferirArquivo(btn) {
+  const res = btn.parentElement.querySelector('.aq-arq-res'), soltar = btnEspera(btn)
+  try {
+    const r = await aComPrazo(db.storage.from('agua-laudos').download(btn.dataset.caminho), 60000)
+    const igual = r?.data ? await aSha256(r.data) === btn.dataset.sha : null
+    res.className = 'aq-arq-res ' + (igual === null ? 'aq-alerta-txt' : igual ? 'aq-ok-txt' : 'aq-erro-txt')
+    res.textContent = igual === null ? 'Não foi possível baixar o arquivo agora.'
+      : igual ? 'É o mesmo arquivo que foi enviado.' : 'O arquivo não é igual ao que foi enviado. Avise a gestão do módulo.'
+  } finally { soltar() }
+}
+
 // O que está na janela agora, para saber se há algo não salvo.
 function aguaRetrato(janela) {
   return JSON.stringify([...janela.querySelectorAll('input, select, textarea')].map(e => e.type === 'file' ? e.files?.[0]?.name || '' : e.value))

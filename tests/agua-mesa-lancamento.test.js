@@ -4,6 +4,7 @@
 // 26/12/2026: gravar na coleta errada, perder o que foi digitado, "0,35" recusado, "<1" virando 1.
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
+const sha = t => require('node:crypto').createHash('sha256').update(t).digest('hex');
 
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
 if (fs.existsSync('/opt/pw-browsers/chromium')) test.use({ launchOptions: { executablePath: '/opt/pw-browsers/chromium' } });
@@ -18,12 +19,13 @@ const B = coleta('B', 'Brasiléia');
 
 async function abrir(page, pagina) {
   await page.route('**/cdn.jsdelivr.net/**', r => r.abort());
-  await page.addInitScript(([coletas]) => {
+  await page.addInitScript(([coletas, arquivos]) => {
     localStorage.setItem('siguc_tema', 'claro');
     window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'k' });
     const bd = window.__bd = { gravou: [], subiu: [], alertas: [], segurarUpload: null };
     const usuario = { id: 'u', nome_completo: 'Técnica de Teste', email: 't@x.invalid', perfil: 'gestor', ativo: true };
-    const dados = { agua_coletas: coletas, vw_agua_coletas_detalhe: coletas, agua_laboratorios: [{ id: 'lab', nome: 'Laboratório Novo', ativo: true }, { id: 'lab-velho', nome: 'Laboratório Antigo', ativo: false }] };
+    const dados = { agua_coletas: coletas, vw_agua_coletas_detalhe: coletas, agua_laboratorios: [{ id: 'lab', nome: 'Laboratório Novo', ativo: true }, { id: 'lab-velho', nome: 'Laboratório Antigo', ativo: false }],
+      agua_laudo_arquivos: arquivos };
     const consulta = tabela => {
       const q = new Proxy({}, { get: (_, k) => k === 'then' ? r => Promise.resolve({ data: dados[tabela] || [], error: null }).then(r)
         : k === 'single' || k === 'maybeSingle' ? async () => ({ data: tabela === 'usuarios' ? usuario : tabela === 'agua_laudo_templates' ? { id: 't', campos: {}, campos_identidade: {} } : null, error: null })
@@ -40,12 +42,16 @@ async function abrir(page, pagina) {
         return { data: null, error: null };
       },
       storage: { from: () => ({
+        download: async c => c === 'A/9.pdf' ? { data: null, error: {} } : { data: new Blob([c === 'A/1.pdf' ? 'certo' : 'outro']), error: null },
         upload: async caminho => { bd.subiu.push(caminho); if (bd.segurarUpload) await bd.segurarUpload; return { error: null }; },
         getPublicUrl: c => ({ data: { publicUrl: 'http://x/storage/v1/object/public/agua-laudos/' + c } }),
         createSignedUrl: async c => ({ data: { signedUrl: 'http://x/assinado/' + c }, error: null }), createSignedUrls: async l => ({ data: l.map(path => ({ path, signedUrl: 'http://x/assinado/' + path })), error: null }),
       }) },
     }) };
-  }, [[A, B].map(c => ({ ...c, status: pagina === 'agua-laudos' ? 'aguardando_lab' : 'quarentena' }))]);
+  }, [[A, B].map(c => ({ ...c, status: pagina === 'agua-laudos' ? 'aguardando_lab' : 'quarentena' })), [
+    { caminho: 'A/1.pdf', nome_original: 'Laudo corrigido.pdf', sha256: sha('certo'), enviado_em: '2026-12-26T15:00:00Z', usuarios: { nome_completo: 'Técnica de Teste' } },
+    { caminho: 'A/0.pdf', nome_original: 'Laudo <b>1</b>.pdf', sha256: sha('original'), enviado_em: '2026-12-20T15:00:00Z', usuarios: null },
+  ]]);
   await page.goto(`${BASE}/pages/${pagina}.html`);
   await expect(page.locator(pagina === 'agua-laudos' ? '#tbody-fila tr' : '#tbody-ag tr')).toHaveCount(2);
 }
@@ -75,7 +81,26 @@ test('o laudo vai para a coleta em que se clicou em salvar, e a janela não fech
   const [g] = await gravou(page);
   expect(g.p_id).toBe('A');
   expect(g.p_campos).toMatchObject({ dbo: 0.35, status: 'completo', laboratorio_id: 'lab-velho', origem_dados: { dbo: 'digitado' } });
-  expect(g.p_campos.laudo_url).toContain('/A/');
+  // o nome do arquivo é a impressão digital dele, e ela vai registrada junto
+  expect(g.p_campos.laudo_url).toMatch(new RegExp(`/agua-laudos/A/${sha('%PDF')}\\.pdf$`));
+  expect(g.p_campos.laudo_arquivo).toEqual({ sha256: sha('%PDF'), nome: 'laudo.pdf' });
+});
+
+test('versões do laudo: a atual, a anterior e a conferência do arquivo guardado', async ({ page }) => {
+  await abrir(page, 'agua-conferencia');
+  await page.evaluate(() => abrirAg('A'));
+  const linhas = page.locator('#ag-arquivos .aq-arq');
+  await expect(linhas).toHaveCount(2);
+  await expect(linhas.nth(0)).toContainText(/Laudo corrigido\.pdf\s*Atual\s*Enviado por Técnica de Teste em 26\/12\/2026/);
+  await expect(linhas.nth(1)).toContainText(/Laudo <b>1<\/b>\.pdf\s*Anterior\s*Enviado em/);
+  await expect(linhas.nth(1).locator('a')).toHaveAttribute('href', /A\/0\.pdf/);
+  for (const [i, txt] of [[0, 'É o mesmo arquivo que foi enviado.'], [1, 'O arquivo não é igual ao que foi enviado']]) {
+    await linhas.nth(i).getByRole('button', { name: 'Conferir arquivo' }).click();
+    await expect(linhas.nth(i).locator('.aq-arq-res')).toContainText(txt);
+  }
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => abrirAg('B'));                             // sem laudo: nada da coleta anterior
+  await expect(linhas).toHaveCount(0);
 });
 
 test('leitura do PDF de uma coleta não aparece na outra', async ({ page }) => {

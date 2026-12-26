@@ -1,9 +1,7 @@
 // ── SIGUC Qualidade da Água — Sync Engine ─────────────────────
 // Molde de js/brigada-sync.js, simplificado: agua_coletas não tem
 // filhos (fauna/participantes do Brigadas) — upload da foto (se
-// houver) → resolve a campanha (ano+ordem) → upsert da coleta →
-// confirmar. Sem poll de correções: agua_coletas não tem fluxo de
-// validação/rejeição como registros_campo.
+// houver) → agua_coleta_enviar → confirmar.
 //
 // Idempotência por uuid_cliente (UNIQUE, migration 257b): reenviar não
 // duplica nem regrava. Queda de rede não é erro — só recusa do servidor
@@ -90,35 +88,16 @@ async function aSyncExecutar(lista) {
   return caiu
 }
 
-// ── Resolve (ou cria) a campanha do ano/ordem — UNIQUE(ano,ordem)
-// já existe (migration 248). SEM ignoreDuplicates: com ele, o
-// PostgREST vira "ON CONFLICT DO NOTHING" e não devolve a linha
-// existente no RETURNING (o .select().single() falharia com "no rows"
-// sempre que a campanha já existisse — é exatamente o caso comum,
-// campanhas de anos passados). O upsert padrão faz DO UPDATE sobre as
-// próprias colunas do conflito (no-op de valor, já que reenviamos
-// ano/ordem iguais) e SEMPRE devolve a linha.
-async function aSyncResolverCampanha(ano, ordem) {
-  const { data, error } = await db
-    .from('agua_campanhas')
-    .upsert({ ano, ordem }, { onConflict: 'ano,ordem' })
-    .select('id')
-    .single()
-  if (error) throw error
-  return data.id
-}
-
 // 'ok' | 'recusada' | 'rede' | 'sessao' | 'pulada' (corrigindo ou descartada enquanto a fila andava)
 async function aSyncUm({ uuid_cliente }) {
   const reg = await aOfflinePegar(uuid_cliente, { status: 'enviando' })
   if (!reg) return 'pulada'
   try {
-    const campanhaId = await aSyncResolverCampanha(reg.campanha_ano, reg.campanha_ordem)
-    const fotoUrl = await aSyncUploadFoto(reg)
-    await aSyncGravar(reg, aSyncMontarPayload(reg, campanhaId, fotoUrl))
+    const r = await aSyncGravar(reg, await aSyncUploadFoto(reg))
 
+    // O código gerado pelo sistema fica no aparelho: dá para imprimir a etiqueta depois do envio.
     await aOfflineMarcar(reg.uuid_cliente, 'confirmado', {
-      sincronizado_em: new Date().toISOString(), recusa: null, ultimo_erro: null,
+      sincronizado_em: new Date().toISOString(), recusa: null, ultimo_erro: null, codigo_amostra: r?.codigo ?? reg.codigo_amostra,
     })
     aSyncEmitir('confirmado', { uuid: reg.uuid_cliente })
     return 'ok'
@@ -135,25 +114,17 @@ async function aSyncUm({ uuid_cliente }) {
   }
 }
 
-// O reenvio nunca passa por cima do que já chegou: a mesa pode ter lançado o laudo nesse
-// meio-tempo, e regravar trocaria até o código do frasco (o gatilho do banco gera outro).
-async function aSyncGravar(reg, payload) {
-  const { data, error } = await db.from('agua_coletas')
-    .upsert(payload, { onConflict: 'uuid_cliente', ignoreDuplicates: true })
-    .select('id')
-  if (error) throw error
-  if (data?.length || !reg.corrigido_em) return
+// Lista fechada: campo que só existe no aparelho nunca vai ao banco.
+const A_SYNC_CAMPOS = ['uuid_cliente', 'ponto_id', 'campanha_ano', 'campanha_ordem', 'data_coleta', 'hora_coleta', 'coletor_id', 'equipamento_id',
+  'temp_ar', 'temp_amostra', 'ph', 'od', 'turbidez', 'condutividade_eletrica', 'codigo_amostra', 'observacoes', 'lat', 'lng']
 
-  // Já estava no sistema e foi corrigida aqui depois: a correção vale enquanto não há laudo.
-  const { uuid_cliente, ...campos } = payload
-  if (campos.codigo_amostra == null) delete campos.codigo_amostra
-  const r = await db.from('agua_coletas').update(campos)
-    .eq('uuid_cliente', uuid_cliente).eq('status', 'aguardando_lab').is('excluido_em', null)
-    .select('id')
-  if (r.error) throw r.error
-  if (!r.data?.length) {
-    throw Object.assign(new Error('Esta coleta já está no sistema e o laudo já foi lançado. Peça a correção a quem cuida dos laudos e descarte esta cópia.'), { code: 'AGUA_JA_RECEBIDA' })
-  }
+// A regra é do banco (agua_coleta_enviar, migration 410): grava uma vez, resolve a campanha e só
+// aceita correção enquanto a mesa não mexeu. Devolve { id, codigo, situacao }.
+async function aSyncGravar(reg, fotoUrl) {
+  const campos = Object.fromEntries(A_SYNC_CAMPOS.map(c => [c, reg[c] ?? null]))
+  const { data, error } = await db.rpc('agua_coleta_enviar', { p: { ...campos, foto_url: fotoUrl, corrigida: !!reg.corrigido_em } })
+  if (error) throw error
+  return data
 }
 
 // base64 data-URL → Blob
@@ -166,40 +137,17 @@ function aSyncBase64ParaBlob(dataUrl) {
   return new Blob([arr], { type: mime })
 }
 
-// ── Upload da foto do ponto (bucket privado agua-fotos-campo,
-// migration 258) ──────────────────────────────────────────────
+// ── Foto do ponto (bucket privado agua-fotos-campo) ───────────
 async function aSyncUploadFoto(reg) {
   const item = reg.foto_blob
   if (!item) return null
   if (typeof item === 'string' && item.startsWith('http')) return item
-
   if (reg.foto_enviada) return reg.foto_enviada   // já subiu numa tentativa anterior
 
   const blob = (typeof item === 'string') ? aSyncBase64ParaBlob(item) : item
-  const path = `${reg.uuid_cliente}/foto.${fotoExtDoTipo(blob)}`
-  const { error } = await db.storage.from('agua-fotos-campo')
-    .upload(path, blob, { upsert: true, contentType: blob.type || 'image/jpeg' })
-  if (error) throw error
-  const { data: { publicUrl } } = db.storage.from('agua-fotos-campo').getPublicUrl(path)
-  await aOfflineMarcar(reg.uuid_cliente, 'enviando', { foto_enviada: publicUrl })
-  return publicUrl
-}
-
-// ── Monta payload de agua_coletas a partir do registro local ──
-// Lista fechada: campo que só existe no aparelho nunca vai ao banco.
-const A_SYNC_CAMPOS = ['uuid_cliente', 'ponto_id', 'data_coleta', 'hora_coleta', 'coletor_id', 'equipamento_id',
-  'temp_ar', 'temp_amostra', 'ph', 'od', 'turbidez', 'condutividade_eletrica', 'codigo_amostra', 'observacoes']
-
-function aSyncMontarPayload(reg, campanhaId, fotoUrl) {
-  const p = Object.fromEntries(A_SYNC_CAMPOS.map(c => [c, reg[c] ?? null]))
-  return {
-    ...p,
-    campanha_id: campanhaId,
-    foto_url:    fotoUrl ?? null,
-    localizacao: (reg.lat != null && reg.lng != null)
-      ? `SRID=4326;POINT(${reg.lng} ${reg.lat})`
-      : null,
-  }
+  const { url } = await aSubirArquivo(db, 'agua-fotos-campo', reg.uuid_cliente, blob, fotoExtDoTipo(blob))
+  await aOfflineMarcar(reg.uuid_cliente, 'enviando', { foto_enviada: url })
+  return url
 }
 
 // ── Eventos para a UI ─────────────────────────────────────────

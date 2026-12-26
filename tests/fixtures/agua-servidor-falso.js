@@ -12,35 +12,39 @@ const PONTOS = [
 
 function criar() {
   const srv = {
-    rede: true, sessaoTrava: false, perderResposta: 0, recusar: null, chamadas: [], coletas: [], seq: 0,
+    rede: true, sessaoTrava: false, perderResposta: 0, recusar: null, chamadas: [], coletas: [], arquivos: [], seq: 0,
     usuario: { id: UID, nome_completo: 'Teste Coletor', perfil: 'tecnico', ativo: true, deve_trocar_senha: false, foto_url: null },
   }
   const falhaDeRede = { data: null, error: { message: 'TypeError: Failed to fetch', code: '' } }
-  const casa = (l, filtros) => filtros.every(([op, c, v]) => op === 'in' ? v.includes(l[c]) : (l[c] ?? null) === v)
 
   srv.atender = q => {
     srv.chamadas.push(q)
     if (!srv.rede) return falhaDeRede
     if (q.tabela === 'usuarios') return { data: srv.usuario, error: null }
     if (q.tabela === 'agua_pontos_coleta') return { data: PONTOS, error: null }
-    if (q.tabela === 'agua_campanhas') return { data: { id: `c-${q.dados.ano}-${q.dados.ordem}` }, error: null }
+    if (q.tabela === 'storage') {
+      const jaEsta = srv.arquivos.includes(q.caminho)
+      srv.arquivos.push(q.caminho)
+      return { data: null, error: jaEsta && !q.opts?.upsert ? { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' } : null }
+    }
     if (q.tabela !== 'agua_coletas') return { data: q.unico ? null : [], error: null }
 
+    if (q.op !== 'enviar') return { data: [], error: null }
+    // Espelho de agua_coleta_enviar (migration 410), conferida de verdade em supabase/tests/agua.
     if (srv.recusar) { const error = srv.recusar; srv.recusar = null; return { data: null, error } }
-    let data = []
-    if (q.op === 'upsert') {
-      const antiga = srv.coletas.find(c => c.uuid_cliente === q.dados.uuid_cliente)
-      const nova = { ...q.dados, codigo_amostra: q.dados.codigo_amostra || `COL-2026-${String(++srv.seq).padStart(4, '0')}` }
-      if (!antiga && srv.coletas.some(c => c.codigo_amostra === nova.codigo_amostra)) {
-        return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "uq_agua_coletas_codigo_amostra"' } }
-      }
-      if (!antiga) { srv.coletas.push({ id: 'id' + srv.coletas.length, status: 'aguardando_lab', excluido_em: null, ...nova }); data = [{ id: 'x' }] }
-      else if (!q.opts?.ignoreDuplicates) { Object.assign(antiga, nova); data = [{ id: antiga.id }] }
-    } else if (q.op === 'update') {
-      data = srv.coletas.filter(c => casa(c, q.filtros)).map(c => ({ id: Object.assign(c, q.dados).id }))
+    const recusa = message => ({ data: null, error: { code: 'P0001', message } })
+    const { corrigida, ...p } = q.dados
+    let c = srv.coletas.find(x => x.uuid_cliente === p.uuid_cliente), situacao = 'ja_recebida'
+    if (!c || corrigida) {
+      const codigo = p.codigo_amostra || c?.codigo_amostra || `COL-2026-${String(++srv.seq).padStart(4, '0')}`
+      if (srv.coletas.some(x => x !== c && x.codigo_amostra === codigo)) return recusa(`agua: O código ${codigo} já foi usado em outra coleta. Toque em Corrigir e confira o código do frasco.`)
+      if (c && c.status !== 'aguardando_lab') return recusa('agua: Esta coleta já está no sistema e não pode mais ser corrigida pelo app. Peça a correção a quem cuida dos laudos e descarte esta cópia.')
+      situacao = c ? 'corrigida' : 'gravada'
+      if (!c) srv.coletas.push(c = { id: 'id' + srv.coletas.length, status: 'aguardando_lab' })
+      Object.assign(c, p, { codigo_amostra: codigo })
     }
     if (srv.perderResposta > 0) { srv.perderResposta--; return falhaDeRede }
-    return { data, error: null }
+    return { data: { id: c.id, codigo: c.codigo_amostra, situacao }, error: null }
   }
   return srv
 }
@@ -64,7 +68,6 @@ async function instalar(page, srv, { sessao = true } = {}) {
         select() { return p }, order() { return p }, limit() { return p },
         eq(c, v) { q.filtros.push(['eq', c, v]); return p }, is(c, v) { q.filtros.push(['is', c, v]); return p }, in(c, v) { q.filtros.push(['in', c, v]); return p },
         single() { q.unico = true; return p }, maybeSingle() { q.unico = true; return p },
-        upsert(dados, opts) { Object.assign(q, { op: 'upsert', dados, opts }); return p }, update(dados) { Object.assign(q, { op: 'update', dados }); return p },
         then(ok, erro) { return window.__atender(q).then(ok, erro) },
       }
       return p
@@ -85,11 +88,12 @@ async function instalar(page, srv, { sessao = true } = {}) {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
     }
     const storage = { from: b => ({
-      upload: async (caminho) => { const r = await window.__atender({ tabela: 'storage', op: 'upload', caminho }); return { error: r.error } },
+      upload: async (caminho, blob, opts) => { const r = await window.__atender({ tabela: 'storage', op: 'upload', caminho, opts }); return { error: r.error } },
       getPublicUrl: c => ({ data: { publicUrl: `https://x/${b}/${c}` } }),
       createSignedUrl: async () => ({ data: null, error: {} }),
     }) }
-    window.supabase = { createClient: () => ({ from: consulta, rpc: async () => ({ data: [], error: null }), auth, storage }) }
+    const rpc = async (nome, a) => nome === 'agua_coleta_enviar' ? window.__atender({ tabela: 'agua_coletas', op: 'enviar', dados: a.p }) : { data: [], error: null }
+    window.supabase = { createClient: () => ({ from: consulta, rpc, auth, storage }) }
   }, { UID, sessao })
 }
 

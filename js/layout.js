@@ -729,12 +729,13 @@ function toggleNavGrupo(id) {
   try { localStorage.setItem('siguc_nav_grupos', JSON.stringify(estado)); } catch (e) { /* ignora */ }
 }
 
+// Sair encerra só esta sessão: a pessoa pode estar com o app de campo aberto no celular.
 async function fazerLogout() {
   const u = appState.usuario;
   if (u) {
     try { await db.rpc('registrar_saida_acesso', { p_usuario_id: u.id, p_email: u.email, p_tipo: 'logout' }) } catch {}
   }
-  await db.auth.signOut();
+  await db.auth.signOut({ scope: 'local' });
   window.location.href = '../index.html';
 }
 
@@ -803,7 +804,7 @@ const SessionGuard = {
     if (u) {
       try { await db.rpc('registrar_saida_acesso', { p_usuario_id: u.id, p_email: u.email, p_tipo: 'sessao_expirada' }) } catch {}
     }
-    await db.auth.signOut();
+    await db.auth.signOut({ scope: 'local' });
     window.location.href = '../index.html?motivo=inatividade';
   }
 };

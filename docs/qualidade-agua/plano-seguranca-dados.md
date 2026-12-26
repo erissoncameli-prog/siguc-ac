@@ -415,6 +415,8 @@ pelo usuário entre as opções apresentadas. Migration 270:
   escrita mas **NÃO aplicada** — fecha UPDATE/DELETE direto via RLS,
   só depois do frontend acima estar no ar (mesma lição das migrations
   200/210/245: nunca fechar a superfície antes do cliente novo).
+  **Substituída pela 410 (26/12/2026)**, que fecha a escrita direta sem
+  prender a fila dos aparelhos com o app antigo.
 
 **Achado de segurança na mesma entrega**: as 5 funções novas desta
 migration (`agua_reauth_valida` + as 4 RPCs de escrita) nasceram com
