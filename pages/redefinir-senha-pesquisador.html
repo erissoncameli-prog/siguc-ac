@@ -152,6 +152,14 @@ const { createClient } = supabase
 let db
 loadEnv().then(({ supabaseUrl, supabaseKey }) => {
   db = createClient(supabaseUrl, supabaseKey)
+  // Logo depois do createClient: o PASSWORD_RECOVERY sai uma vez só, quando o cliente lê o link
+  db.auth.onAuthStateChange(event => {
+    if (event === 'PASSWORD_RECOVERY') {
+      _recoveryReady = true
+      mostrarEstado('estado-form')
+    }
+  })
+  verificarLink()
   carregarLogos()
 })
 
@@ -180,18 +188,14 @@ function mostrarEstado(id) {
   })
 }
 
-db.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    _recoveryReady = true
-    mostrarEstado('estado-form')
-  }
-})
-
 // Fallback: verifica hash na URL diretamente
-;(async () => {
+async function verificarLink() {
   const hash = new URLSearchParams(window.location.hash.replace('#', ''))
   const tipo = hash.get('type')
   const token = hash.get('access_token')
+
+  // Link vencido: com outra conta aberta no navegador, o formulário trocaria a senha dela
+  if (hash.get('error')) { mostrarEstado('estado-erro'); return }
 
   if (tipo === 'recovery' && token) {
     // Aguarda o onAuthStateChange processar (até 2s)
@@ -209,7 +213,7 @@ db.auth.onAuthStateChange((event, session) => {
       }, 1500)
     }
   }
-})()
+}
 
 // ── Indicador de força da senha ───────────────────────────
 function avaliarForca(senha) {
