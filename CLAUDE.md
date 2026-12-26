@@ -5408,7 +5408,9 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   já suporta, falta amostra para calibrar).
 
 ## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entrega 1 da revisão, migration 408, 26/12/2026)
-Objetivo: não perder nem trocar dado. Faltam as entregas 2 a 5, à espera do dono.
+Objetivo: não perder nem trocar dado. Decisões do dono para as entregas 2 a 5 (26/12/2026): quatro campanhas por ano; CONAMA com parâmetro
+faltando = "3 de 6 avaliados", fora do percentual; senha uma vez por sessão, com justificativa só ao mudar valor já gravado; coleta sem GPS,
+foto ou medição nunca trava, o app pergunta o motivo.
 **App** (regras puras em `js/agua-campo.js`):
 - **Abre pelo que está guardado** (sessão, PIN, coletor) e confere a conta por trás; nunca `await db.auth…` antes da primeira tela
   (com a sessão vencida e sem sinal leva 25 s). Conta só é barrada com `ativo` falso numa linha devolvida; resposta vazia não conta.

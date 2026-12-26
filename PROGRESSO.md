@@ -5,11 +5,12 @@
 
 ## Estado atual — 26/12/2026
 
-- **Água, entrega 1 da revisão "não perder nem trocar dado" (26/12, no ramo `claude/admiring-wright-m1zvbr`, falta publicar)**: app abre e
+- **Água, entrega 1 da revisão "não perder nem trocar dado" (26/12, na `main`)**: app abre e
   coleta sem sinal, com rascunho e fila que se recupera; mesa prende o laudo à coleta certa, aceita vírgula e "<1" e pergunta antes de descartar;
-  painel legível nos dois temas. Workflow novo `agua-apk-conferir.yml` compila o APK no ramo, sem publicar. Migration 408 JÁ aplicada em produção (compatível com a tela antiga). `pwa/sw.js` agua 52 → 53 (APK novo ao
-  publicar). Falta: testar em Android e iPhone reais em modo avião, e as respostas do dono às 4 perguntas da proposta (campanhas por ano, CONAMA
-  parcial, senha por sessão, coleta sem GPS/foto). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
+  painel legível nos dois temas. Workflow novo `agua-apk-conferir.yml` compila o APK no ramo, sem publicar. Migration 408 JÁ aplicada em produção (compatível com a tela antiga). `pwa/sw.js` agua 52 → 53 (APK novo).
+  Falta: testar em Android e iPhone reais em modo avião. Decisões do dono (26/12): **quatro campanhas por ano**; CONAMA com parâmetro
+  faltando sai como "3 de 6 avaliados", fora do percentual; **senha uma vez por sessão**, justificativa só ao mudar valor já gravado; coleta sem
+  GPS, foto ou medição nunca trava, o app pergunta o motivo. Próximas: entrega 2 (banco), depois 3 (campanhas e números), 4 (app), 5 (mesa). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
 - **App Frota, luz da barra de volta (26/12, na `main`)**: a luz que corre de
   uma aba para outra, com arrasto do dedo, na barra nova. `pwa/sw.js` frota 133 → 134 (APK novo). Corrigido junto: na
   troca de aba a barra alargava por um instante no celular. Conferir no aparelho real.
