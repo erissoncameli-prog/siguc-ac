@@ -1,4 +1,4 @@
--- Conferências da migration 423: o motivo entra só quando falta mesmo, e nunca trava a coleta.
+-- Conferências da migration 425: o motivo entra só quando falta mesmo, e nunca trava a coleta.
 SELECT setval('t_ok', 1, false) \gset
 CREATE FUNCTION t_u(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('00000000-0000-0000-00bb-00000000000' || n)::uuid $$;
 CREATE FUNCTION t_m(n int, extra jsonb) RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb; BEGIN
@@ -6,7 +6,7 @@ CREATE FUNCTION t_m(n int, extra jsonb) RETURNS jsonb LANGUAGE plpgsql AS $$ DEC
   RETURN COALESCE((SELECT faltas_motivos FROM agua_coletas WHERE id = (r->>'id')::uuid), 'null'); END $$;
 SELECT t_sou(1);
 -- Já aconteceu de a função ser reescrita a partir de uma versão velha: o que não é motivo tem de ser igual ao que havia antes.
-SELECT t('a 423 só acrescenta o motivo ao envio', (SELECT regexp_replace(p.prosrc,
+SELECT t('a 425 só acrescenta o motivo ao envio', (SELECT regexp_replace(p.prosrc,
     E'  v\\.faltas_motivos := [^\n]*\n\n|,\\s*(v\\.)?faltas_motivos(?=\\))|, faltas_motivos = v\\.faltas_motivos', '', 'g') = a.prosrc
   FROM pg_proc p, t_antes a WHERE p.proname = 'agua_coleta_enviar'));
 SELECT t('app publicado, sem o campo e sem campanha, envia igual', t_m(1, '{}') = 'null');
@@ -24,5 +24,5 @@ SELECT t('a função de limpeza não é chamada de fora', NOT has_function_privi
   AND NOT has_function_privilege('anon', 'agua_coleta_enviar(jsonb)', 'EXECUTE') AND has_function_privilege('authenticated', 'agua_coleta_enviar(jsonb)', 'EXECUTE'));
 SELECT t('a view segue com a permissão de quem lê', (SELECT 'security_invoker=true' = ANY(reloptions) FROM pg_class WHERE relname = 'vw_agua_coletas_detalhe'));
 SELECT t('aviso novo só para o app da Água', (SELECT array_agg(d.app || ' ' || v.versao) = '{agua 1.1}' FROM lgpd_documento_versoes v JOIN lgpd_documentos d ON d.id = v.documento_id));
-SELECT t('registro de tratamento atualizado uma vez', (SELECT observacoes LIKE 'texto Migration 423:%' FROM lgpd_tratamentos WHERE codigo = 'TRAT-018'));
-SELECT currval('t_ok') || ' conferências da 423 passaram';
+SELECT t('registro de tratamento atualizado uma vez', (SELECT observacoes LIKE 'texto Migration 425:%' FROM lgpd_tratamentos WHERE codigo = 'TRAT-018'));
+SELECT currval('t_ok') || ' conferências da 425 passaram';

@@ -5,14 +5,16 @@
 
 ## Estado atual — 26/12/2026
 
-- **Água, entrega 4 da revisão "app novo" (26/12, no ramo `claude/admiring-wright-m1zvbr`, esperando o "sim" do dono)**: tela Campanha com quantos
-  pontos faltam e o mais perto, coleta em quatro etapas, aba Envio com o motivo e o botão que resolve, e o motivo quando falta GPS, foto ou medição
-  (a mesa vê). **Migration 423 NÃO aplicada**: aplicar antes de publicar (só acrescenta; o app antigo segue igual). O aviso de privacidade do app passa à
-  versão 1.1 e pede ciência de novo. `pwa/sw.js` agua 57 → 58 (APK novo). Falta: testar em Android e iPhone reais. Nenhuma sonda está cadastrada em
-  produção, então a escolha da sonda fica escondida no app. Depois: entrega 5 (mesa nova).
-- **Água, conserto do APK (26/12, no ramo `claude/admiring-wright-m1zvbr`, esperando publicar)**: no aplicativo Android a sessão não ficava guardada
-  no aparelho desde a entrega 1. Ao fechar o app, as coletas continuavam nele, mas só saíam depois de entrar de novo com a senha. Causa: o cliente era
-  montado antes de `js/agua-campo.js`, porque o APK traz as credenciais embutidas. `pwa/sw.js` agua 56 → 57 (gera APK novo).
+- **Água, entrega 4 da revisão "app novo" (26/12, na `main`)**: tela Campanha com quantos pontos faltam e o mais perto, coleta em quatro etapas, aba
+  Envio com o motivo e o botão que resolve, e o motivo quando falta GPS, foto ou medição (a mesa vê). Migration 425 JÁ aplicada em produção. O aviso de
+  privacidade do app passou à versão 1.1 e pede ciência de novo. Junto foi o conserto do APK: desde a entrega 1 a sessão não ficava guardada no aparelho
+  e era preciso entrar de novo para enviar. `pwa/sw.js` agua 56 → 58 (APK novo). Falta: testar em Android e iPhone reais. Nenhuma sonda está cadastrada
+  em produção, então a escolha da sonda fica escondida no app. **Próximo passo**: entrega 5 (mesa nova).
+- **Política de Privacidade do pesquisador (26/12, no ramo `claude/dreamy-rubin-qa4g6w`, FALTA publicar)**: página própria, sem login, ligada ao rodapé, ao
+  cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421, 422 e 423 JÁ aplicadas em produção.
+  **A 424 (aviso do portal, v2.0) só se aplica DEPOIS de publicar**, porque aponta para a página nova; o aviso de hoje diz, errado, que nada usa posição nem câmera.
+  A 423 consertou a política geral, que não abria para quem não tem conta desde 12/08. Pendente do dono: Jurídico revisar o texto e designar o Encarregado
+  (lista em `docs/pesquisa/privacidade.md`).
 - **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
   `pages/asl.html`. Migration 418 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. Sem mudança
   em `pwa/sw.js` (tela de mesa). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".
@@ -25,7 +27,7 @@
   verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
   no Excel e na página pública. 209 coletas religadas, IQA de todas igual ao de antes.
   `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: conferir no laudo cinco coletas com a data provavelmente errada na
-  planilha. **Próximo passo**: entrega 4 (app: tela nova e motivo quando faltar GPS, foto ou medição).
+  planilha. A entrega 4 está acima.
 - **Acesso às pesquisas publicadas, etapa 1 (26/12, na `main`)**: consulta pública com referência,
   "Ler na fonte", "Copiar citação", endereço por estudo e filtro "Só com texto completo". 195 estudos (4 repetidos fora, 1 incluído): 117 com
   texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414 JÁ aplicadas em produção (compatíveis com a tela antiga). **Endereços achados por mim e conferidos pelo
@@ -58,8 +60,9 @@
   Falta: testar em Android e iPhone reais em modo avião. Decisões do dono (26/12): **quatro campanhas por ano**; CONAMA com parâmetro
   faltando sai como "3 de 6 avaliados", fora do percentual; **senha uma vez por sessão**, justificativa só ao mudar valor já gravado; coleta sem
   GPS, foto ou medição nunca trava, o app pergunta o motivo. Próximas: entrega 2 (banco), depois 3 (campanhas e números), 4 (app), 5 (mesa). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
-- **Motorista ativo vê a Frota e, do próprio cadastro, troca só a foto (26/12, na `main`)**: migrations 418 e 419 JÁ aplicadas em produção. Conferido em 1.988 combinações de pessoa e módulo: só mudou
-  o motorista que estava sem acesso. Sem mudança em tela nem em `pwa/sw.js`. Regra em `CLAUDE.md`, "Acesso por organograma".
+- **Cada motorista vê os veículos e só os próprios registros (26/12, na `main`)**: migration 423 JÁ aplicada em produção, no lugar da 418 (que abria o módulo
+  inteiro; 418 e 419 seguem no histórico, e a trava da 419 continua: do próprio cadastro, só a foto). Em 1.988 combinações de pessoa e módulo, só mudaram
+  os 2 motoristas que viam tudo. Sem mudança em tela nem em `pwa/sw.js`. Regra em `CLAUDE.md`, "Acesso por organograma".
 - **App Frota, entrega 4 "menos digitação" (26/12, na `main`)**: QR do cupom
   identifica a nota e acusa repetido (app e mesa), foto do painel sugere o hodômetro (abastecer, saída e chegada), postos usados há pouco. Migration 416 JÁ
   aplicada em produção (só acrescenta; o app antigo segue igual). `pwa/sw.js` frota 135 → 136; publicada como 0.0.43 e conferida (pacote

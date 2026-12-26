@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════
--- 423 — Qualidade da Água: por que a coleta foi sem GPS, sem foto ou sem medição
+-- 425 — Qualidade da Água: por que a coleta foi sem GPS, sem foto ou sem medição
 -- (entrega 4 da revisão, app novo)
 --
 -- A coleta nunca é travada por falta de um deles (regra do sistema). O app pergunta o motivo em um
@@ -198,5 +198,5 @@ $MD$
    AND NOT EXISTS (SELECT 1 FROM lgpd_documento_versoes v WHERE v.documento_id = d.id AND v.versao = '1.1');
 
 UPDATE lgpd_tratamentos SET observacoes = observacoes ||
-  ' Migration 423: a tela Campanha do app lê a posição para dizer qual ponto está mais perto; essa leitura não é gravada nem enviada.'
- WHERE codigo = 'TRAT-018' AND strpos(observacoes, 'Migration 423') = 0;
+  ' Migration 425: a tela Campanha do app lê a posição para dizer qual ponto está mais perto; essa leitura não é gravada nem enviada.'
+ WHERE codigo = 'TRAT-018' AND strpos(observacoes, 'Migration 425') = 0;

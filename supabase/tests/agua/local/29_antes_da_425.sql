@@ -1,4 +1,4 @@
--- O que a 423 encontra em produção e o 00_stub.sql não tem.
+-- O que a 425 encontra em produção e o 00_stub.sql não tem.
 ALTER TABLE lgpd_tratamentos ADD COLUMN IF NOT EXISTS observacoes text;
 INSERT INTO lgpd_tratamentos (codigo, tabelas, observacoes) SELECT 'TRAT-018', '{}', 'texto' WHERE NOT EXISTS (SELECT 1 FROM lgpd_tratamentos WHERE codigo = 'TRAT-018');
 UPDATE lgpd_tratamentos SET observacoes = 'texto' WHERE codigo = 'TRAT-018';

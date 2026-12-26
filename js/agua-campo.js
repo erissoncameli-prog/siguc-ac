@@ -194,7 +194,7 @@ function aEtapaDaRecusa(motivo) {
   return /foto/.test(m) ? 'amostra' : 'conferir'
 }
 
-// Por que faltou, em um toque. O código vai ao banco (agua_coletas.faltas_motivos, migration 423); o texto é este.
+// Por que faltou, em um toque. O código vai ao banco (agua_coletas.faltas_motivos, migration 425); o texto é este.
 // O do GPS o próprio aparelho sabe dizer: ninguém precisa responder.
 const A_FALTAS = {
   gps: { sem: 'Sem localização', opcoes: { sem_sinal: 'o GPS não achou sinal', desligado: 'localização desligada no aparelho', outro_dia: 'coleta lançada em outro dia' } },
