@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const PASTA = process.argv[2], PKG = 'br.gov.ac.sema.siguc.frota', PORTA = 8099
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' }).trim()
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 256e6, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+const vivo = () => { try { return adb('shell', 'pidof', PKG) } catch { return '' } }
 const espera = ms => new Promise(r => setTimeout(r, ms))
 let n = 0
 const ok = (c, nome) => { if (!c) throw new Error('FALHOU: ' + nome); console.log(`ok ${++n}  ${nome}`) }
@@ -32,6 +33,7 @@ async function naTela(codigo) {
 async function ate(codigo, nome, prazo = 60000) {
   const t0 = Date.now(); let ultimo
   while (Date.now() - t0 < prazo) {
+    if (!vivo()) throw new Error(`FALHOU: ${nome}. O Android fechou o app`)
     try { ultimo = await naTela(codigo); if (ultimo) return ok(true, `${nome} (${((Date.now() - t0) / 1000).toFixed(0)} s)`) } catch (e) { ultimo = e.message }
     await espera(500)
   }
@@ -81,8 +83,8 @@ try {
   console.log(`${n} conferências ok`)
 } catch (e) {
   console.error(e.message)
-  // O que o Android registrou do app: quedas, mortes do processo e o que o plugin fez
-  console.error(adb('logcat', '-d', '-b', 'main,system,crash', '-v', 'time').split('\n')
-    .filter(l => /LiveUpdate|AndroidRuntime|DEBUG  |crash|Fatal|lowmemory|lmkd|Console: .*(error|Uncaught)/i.test(l) || (/ActivityManager|ActivityTaskManager|Zygote|chromium/.test(l) && l.includes('siguc'))).slice(-90).join('\n'))
+  // O que o Android registrou do app: queda, morte do processo e o que o plugin fez
+  const linhas = adb('logcat', '-d', '-b', 'main,system,crash,events', '-v', 'time').split('\n')
+  console.error(linhas.filter(l => /LiveUpdate|AndroidRuntime|\bDEBUG\b|libc  |lowmemory|lmkd|am_(kill|proc_died|crash|anr|low_memory)|WebViewFactory|cr_|Capacitor\/Console/.test(l) || (/siguc/.test(l) && !/local request|\/Capacitor/.test(l))).slice(-140).map(l => l.slice(0, 260)).join('\n'))
   process.exitCode = 1
 } finally { servidor.close() }
