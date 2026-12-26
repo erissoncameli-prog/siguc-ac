@@ -7,8 +7,14 @@
 
 - **Sair de um app não derruba os outros (26/12, na `main`)**: toda
   saída encerra só a sessão deste app; conta desativada encerra todas; falha de rede não desconecta mais ninguém (mesa, login, Socioeconômico,
-  Projetos, Pesquisa, Biomonitor e portal). Sem migration. `pwa/sw.js`: os 7 apps sobem (brigadas 283, biomonitor 87, frota 137, agua 59,
+  Projetos, Pesquisa, Biomonitor e portal). Sem migration. `pwa/sw.js`: os 7 apps sobem (brigadas 283, biomonitor 87, frota 137, agua 60,
   socio 9, projetos 4, pesquisa 4), com 4 APKs novos. Falta: conferir num celular com dois apps abertos.
+- **App Água no Capacitor 8.7.2 (26/12, na `main`)**: `android`, `core` e `cli`; o `cap sync` não mudou nada em `app-agua/android` e o APK
+  compila (`agua-apk-conferir.yml`). `pwa/sw.js` agua 58 → 59 (APK novo). Falta: num aparelho real, conferir barra do relógio, barra de baixo e
+  teclado (o cálculo das margens mudou), câmera e GPS.
+- **E-mail de nova senha em português (26/12, na `main`)**: modelo em `supabase/templates/nova-senha.html`, gravado no Supabase pela rotina
+  `auth-emails.yml`. **Falta (dono)**: conta no Resend com o domínio `siguc.sema.ac.gov.br`, registros no DNS pela TI do Estado e a chave no painel do
+  Supabase. Sem isso, pesquisador fora da equipe do projeto não recebe o e-mail (pela documentação do Supabase; não testado).
 - **Água, entrega 5 da revisão "mesa nova" (26/12, no ar)**: tela Campanha rio por rio, ficha única da coleta com o laudo em
   papel ao lado, laudos em lote, senha uma vez por sessão, histórico e aviso quando duas pessoas mexem na mesma coleta. Migration 426 JÁ aplicada em produção
   (a tela antiga segue funcionando com ela). Sem mudança em `pwa/sw.js` (tela de mesa). Era a última entrega da revisão. **Falta**: cadastrar as datas de campo e
@@ -88,8 +94,8 @@
   aviso por viagem, atualizado a cada andamento; quem pede viagem dividida em vários veículos passa a ser avisado da aprovação. Migrations
   411 e 412 JÁ aplicadas em produção. `pwa/sw.js` frota 134 → 135 (APK novo). **Este APK precisa ser instalado à mão uma última vez em cada
   celular**; daí em diante o app se atualiza sozinho. Conferido num Android de verdade na nuvem, quatro vezes. Falta: ver a primeira atualização
-  sozinha num celular real; conta do Firebase (o dono vai criar) para aviso com o app fechado. O `app-agua` está no
-  Capacitor 8.5.0 e deve ir para 8.7.2, como o da Frota. Regra em `CLAUDE.md`, "App Frota: atualização sem APK, erros e avisos".
+  sozinha num celular real; conta do Firebase (o dono vai criar) para aviso com o app fechado.
+  Regra em `CLAUDE.md`, "App Frota: atualização sem APK, erros e avisos".
 - **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409 (o 408 é de outra sessão, Água) e chamada
   com conferência. Saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo
   de teste; ficaram 5 veículos com medidor em zero (o app aceita a próxima leitura como a primeira), 4 motoristas e o contrato com saldo cheio.

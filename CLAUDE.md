@@ -3780,6 +3780,12 @@ site. `git.deploymentEnabled` no `vercel.json` desliga a prévia de `claude/*`; 
   aceita leva o que faltou. O QA verde não diz que o site mudou.
 - Juntar as mudanças antes de enviar para a `main`: cada envio é uma publicação.
 
+## Regra do sistema — e-mails do Supabase Auth (26/12/2026)
+O modelo do e-mail de nova senha é `supabase/templates/nova-senha.html` (o `<title>` é o assunto). Mudou na `main`, a rotina
+`.github/workflows/auth-emails.yml` (`scripts/auth-emails.mjs`) grava no Supabase e confere: **não editar no painel, que a próxima gravação desfaz**.
+- Só `js/portal-entrar.js` dispara e-mail do Auth. Modelo novo = arquivo + linha em `MODELOS`. O registro do GitHub é público: nunca imprimir a configuração.
+- Sem remetente próprio (Resend com o domínio no DNS), o Supabase só entrega para a equipe do projeto: **pesquisador comum não recebe o link de nova senha**.
+
 ## Regra do sistema — action de workflow sempre pinada em SHA
 Todo `uses:` de `.github/workflows/` aponta para um SHA de 40
 caracteres, com a versão legível em comentário ao lado
