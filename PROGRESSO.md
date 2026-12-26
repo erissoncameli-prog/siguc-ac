@@ -5,7 +5,7 @@
 
 ## Estado atual — 26/12/2026
 
-- **Água, entrega 5 da revisão "mesa nova" (26/12, na `main`, esperando a Vercel)**: tela Campanha rio por rio, ficha única da coleta com o laudo em
+- **Água, entrega 5 da revisão "mesa nova" (26/12, no ar)**: tela Campanha rio por rio, ficha única da coleta com o laudo em
   papel ao lado, laudos em lote, senha uma vez por sessão, histórico e aviso quando duas pessoas mexem na mesma coleta. Migration 426 JÁ aplicada em produção
   (a tela antiga segue funcionando com ela). Sem mudança em `pwa/sw.js` (tela de mesa). Era a última entrega da revisão. **Falta**: cadastrar as datas de campo e
   os pontos previstos da campanha atual em Campanha › Datas e pontos (sem elas nada aparece como atrasado) e testar com um laudo novo de verdade.
@@ -16,18 +16,16 @@
   livro Lidar 2014; monitoramento da expansão urbana. Conferir o estudo "SIG como ferramenta de mapeamento…": o arquivo trata de Botucatu/SP.
   A função temporária `carga-acervo-temporaria` do Supabase está desativada: pode ser apagada no painel. **Próximo passo**: DEBIO confirmar os 37,
   Jurídico validar a regra, decidir a etapa 3.
-- **SITE SEM ATUALIZAR desde 26/12, 17:04 UTC**: a Vercel recusa publicação nova ("Deployment rate limited", limite de 100 por dia). Ainda fora do ar: **ASL**
-  (`pages/asl.html`), cabeçalho da Água pública no celular, app da Água 58, mesa nova da Água (`pages/agua-campanha.html`) e privacidade do pesquisador. O que é só banco (Frota 418, 419 e 423) já vale. A causa eram as prévias
-  dos ramos: desligadas para `claude/*` em `vercel.json` (ramo que não juntou a `main` ainda gasta). Quando a vaga abrir, qualquer envio à `main` publica
-  tudo; conferir abrindo `pages/asl.html`. Regra em `CLAUDE.md`, "só a `main` publica na Vercel".
+- **Site atualizado em 26/12, 20:00 UTC**: a Vercel voltou a aceitar publicações e tudo o que estava preso entrou (ASL, app da Água 58, mesa nova da Água,
+  privacidade do pesquisador, Água pública no celular). Prévias de `claude/*` seguem desligadas. Regra em `CLAUDE.md`, "só a `main` publica na Vercel".
 - **Água, entrega 4 da revisão "app novo" (26/12, na `main`)**: tela Campanha com quantos pontos faltam e o mais perto, coleta em quatro etapas, aba
   Envio com o motivo e o botão que resolve, e o motivo quando falta GPS, foto ou medição (a mesa vê). Migration 425 JÁ aplicada em produção. O aviso de
   privacidade do app passou à versão 1.1 e pede ciência de novo. Junto foi o conserto do APK: desde a entrega 1 a sessão não ficava guardada no aparelho
   e era preciso entrar de novo para enviar. `pwa/sw.js` agua 56 → 58 (APK novo). Falta: testar em Android e iPhone reais. Nenhuma sonda está cadastrada
   em produção, então a escolha da sonda fica escondida no app. A entrega 5 está acima.
-- **Política de Privacidade do pesquisador (26/12, na `main`, esperando a Vercel)**: página própria, sem login, ligada ao rodapé, ao
+- **Política de Privacidade do pesquisador (26/12, no ar)**: página própria, sem login, ligada ao rodapé, ao
   cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421, 422 e 423 JÁ aplicadas em produção.
-  **A 424 (aviso do portal, v2.0) só se aplica DEPOIS de publicar**, porque aponta para a página nova; o aviso de hoje diz, errado, que nada usa posição nem câmera.
+  **Falta aplicar a 424 (aviso do portal, v2.0)**: já pode, a página nova está no ar; o aviso de hoje diz, errado, que nada usa posição nem câmera.
   A 423 consertou a política geral, que não abria para quem não tem conta desde 12/08. Pendente do dono: Jurídico revisar o texto e designar o Encarregado
   (lista em `docs/pesquisa/privacidade.md`).
 - **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
