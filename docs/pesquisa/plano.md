@@ -42,7 +42,9 @@ Etapa 2 (construída em 26/12/2026, publicação desligada até o aval do Juríd
 cada arquivo, bucket fechado, entrega só do que foi confirmado. 37 estudos têm licença Creative Commons declarada pela fonte: começar por eles.
 Complemento (26/12/2026, migration 420): capas, filtros com e sem PDF e 133 PDFs do Drive guardados no SIGUC: 36 de licença aberta, 1 da SEMA e 96
 sem autorização, só para a equipe. Todos esperam o DEBIO; a publicação segue desligada.
-Etapa 3: modelo de e-mail aos autores e registro das autorizações.
+Etapa 3 (construída em 26/12/2026, migration 427, envio travado até o Jurídico aprovar o texto): contato do autor, um e-mail por autor com todos os
+estudos dele, lembrete em 30 dias e registro da resposta, que já vira o motivo do PDF. A equipe envia pelo e-mail do setor. Resposta por link fica para
+depois: depende do envio automático de e-mails.
 
 ## O que ficou de fora
 - Assinatura eletrônica do termo por cada pessoa: a equipe não tem conta. O termo sai preenchido, é assinado (gov.br ou à mão) e enviado.

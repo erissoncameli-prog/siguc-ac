@@ -5,11 +5,15 @@
 
 ## Estado atual — 26/12/2026
 
+- **Pesquisas publicadas, etapa 3: autorização dos autores (26/12, na `main`)**: em Estudos publicados, botão
+  "Autorização dos autores": contatos, e-mail pronto, lembrete em 30 dias e registro da resposta. Migration 427 JÁ aplicada em produção (só cria coisas
+  novas; a tela atual não muda). **Falta**: Jurídico aprovar o texto (dá para baixar em Word na própria tela) e um administrador registrar o parecer; DEBIO informar
+  o e-mail do setor; cadastrar os contatos (53 dos 96 PDFs sem autorização têm algum e-mail impresso, dá para levantar).
 - **App Biomonitor no Capacitor 8.7.2 (26/12, na `main`)**: `android`, `core` e
   `cli`; arquivos gerados pelo `cap sync` em dia no repositório. Workflow novo `biomonitor-apk-conferir.yml` compila no ramo, sem publicar (passou).
   `pwa/sw.js` biomonitor 87 → 88 (APK novo). Falta: num aparelho real, conferir barra do relógio, barra de baixo e teclado (o cálculo
   das margens mudou), câmera, GPS e o envio da ficha em PDF.
-- **Conta desativada no Brigadas e na Água (26/12, no ramo `claude/relaxed-goldberg-bkn9xa`, falta o "sim" do dono para a `main`)**: o
+- **Conta desativada no Brigadas e na Água (26/12, na `main`)**: o
   Brigadas passa a barrar quem está com a conta desativada (antes entrava) e a Água, que já barrava, encerra todas as sessões da pessoa. Nenhuma
   das contas de brigadista, gestor ou super_admin está desativada hoje. `pwa/sw.js`: brigadas 283 → 284, agua 60 → 61 (2 APKs).
 - **Sair de um app não derruba os outros (26/12, na `main`)**: toda
