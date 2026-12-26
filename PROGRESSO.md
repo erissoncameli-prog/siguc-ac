@@ -50,8 +50,9 @@
   Falta: testar em Android e iPhone reais em modo avião. Decisões do dono (26/12): **quatro campanhas por ano**; CONAMA com parâmetro
   faltando sai como "3 de 6 avaliados", fora do percentual; **senha uma vez por sessão**, justificativa só ao mudar valor já gravado; coleta sem
   GPS, foto ou medição nunca trava, o app pergunta o motivo. Próximas: entrega 2 (banco), depois 3 (campanhas e números), 4 (app), 5 (mesa). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
-- **Motorista ativo vê a Frota e, do próprio cadastro, troca só a foto (26/12, na `main`)**: migrations 418 e 419 JÁ aplicadas em produção. Conferido em 1.988 combinações de pessoa e módulo: só mudou
-  o motorista que estava sem acesso. Sem mudança em tela nem em `pwa/sw.js`. Regra em `CLAUDE.md`, "Acesso por organograma".
+- **Cada motorista vê os veículos e só os próprios registros (26/12)**: migration 423 JÁ aplicada em produção, no lugar da 418 (que abria o módulo
+  inteiro; 418 e 419 seguem no histórico, e a trava da 419 continua: do próprio cadastro, só a foto). Em 1.988 combinações de pessoa e módulo, só mudaram
+  os 2 motoristas que viam tudo. Sem mudança em tela nem em `pwa/sw.js`. Regra em `CLAUDE.md`, "Acesso por organograma".
 - **App Frota, entrega 4 "menos digitação" (26/12, na `main`)**: QR do cupom
   identifica a nota e acusa repetido (app e mesa), foto do painel sugere o hodômetro (abastecer, saída e chegada), postos usados há pouco. Migration 416 JÁ
   aplicada em produção (só acrescenta; o app antigo segue igual). `pwa/sw.js` frota 135 → 136; publicada como 0.0.43 e conferida (pacote
