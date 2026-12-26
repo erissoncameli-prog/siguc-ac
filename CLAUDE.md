@@ -2757,6 +2757,26 @@ Entrega 3 da revisão, menos o aviso com o app fechado (depende da conta do Fire
 - Guardas: `tests/frota-atualiza.test.js` (13), `tests/app-erros.test.js` (5), `bash supabase/tests/frota/local/rodar.sh` (73) e, num Android de verdade, o job
   `atualizar` de `frota-apk-conferir.yml` (quatro repetições: foi a repetição que achou a volta para a versão errada).
 
+## Regra do sistema — App Frota: menos digitação (entrega 4, migration 416, 26/12/2026)
+O app lê a foto que a pessoa já tira: o QR do cupom diz qual é a nota, e a foto do painel sugere o hodômetro. Medições em `docs/app-frota.md`.
+- **Fonte única: `js/leitor-foto.js`** (painel em processo à parte, `js/leitor-foto-painel.js`). Lê da FOTO, não de câmera ao vivo: assim não precisa
+  de permissão nova no Android nem de APK novo. A foto não sai do aparelho para ser lida.
+- Motor e modelos (5,5 MB, `js/vendor/leitor/`) ficam FORA do pacote: o app baixa uma vez, com internet, e confere a impressão digital que está no
+  código. Trocou arquivo ⇒ trocar o nome e o SHA-256 em `LFT_ARQUIVOS`. O `vercel.json` libera a pasta para o app (`Access-Control-Allow-Origin`) e
+  o `pwa/sw.js` não a guarda de novo.
+- **Leitura é ajuda, nunca condição**: sem o leitor, ou sem ler, digita-se como sempre. O número do painel **nunca entra sozinho**: aparece com o pedaço
+  da foto, e a pessoa toca em Usar.
+- **Quem diz qual número do painel é o hodômetro é a última leitura do veículo** (`lftEscolher`). Sem ela, ou na dúvida entre dois, não sugere nada: sem ela,
+  6 das 37 fotos medidas saíam erradas.
+- **Tesseract não serve para painel** (2 de 37); PP-OCRv3 encolhido, 33 de 37 e nenhuma errada. Para cupom, ZXing no lugar da jsQR (46 × 40 de 48).
+- **Cupom repetido é acusado, nunca recusado**: registro recusado prenderia a fila do celular. O app pergunta, a mesa mostra o selo e pergunta antes de
+  validar. Rejeitado não conta. Regras do cupom em `js/frota-cupom.js` (`fcu*`, app e mesa) e, igual, em `_frota_cupom_chave` no banco.
+- O QR traz a chave (posto, mês, série, número), **não traz litros nem preço**. Link da nota só abre se o endereço for `.gov.br`: ele vem de um papel.
+- O app grava por `frota_abastecimento_com_cupom`; `frota_registrar_abastecimento` continua sendo a regra (e o nome do app antigo).
+- Postos: os da própria pessoa primeiro, depois os da frota (`frota_postos_recentes`, 180 dias); mesmo posto = mesmo CNPJ ou mesmo nome.
+- Guardas: `tests/frota-cupom.test.js` (13), `bash supabase/tests/frota/local/rodar.sh` (93) e o leitor num Android de verdade
+  (`frota-apk-conferir.yml`).
+
 ## Regra do sistema — localização GPS em Frota (configurável)
 Toda viagem (check-out e check-in, inclusive viagem avulsa) e todo
 abastecimento capturam a localização do aparelho no momento da ação.

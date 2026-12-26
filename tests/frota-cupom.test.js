@@ -121,6 +121,18 @@ test('foto do painel sugere o hodômetro, e o número só entra quando a pessoa 
   expect(erros).toEqual([])
 })
 
+test('leitura que ainda andava quando a folha foi reaberta não aparece no registro seguinte', async ({ page }) => {
+  await abrir(page)
+  await abastecer(page)
+  await page.selectOption('#ab-veiculo', F.C1)
+  await mandar(page, '#ab-foto-hodometro', await fotoPainel(page, '048275'))
+  await expect(lido(page)).toContainText('Lendo o painel')
+  await page.evaluate(async () => { await _rascAbast.apagar(); fmEsconderFolha(document.getElementById('modal-abastecimento')); await abrirAbastecimento(null) })
+  await expect.poll(() => page.evaluate(() => _lftEspera.size), { timeout: 25000 }).toBe(0)
+  await page.waitForTimeout(300)
+  await expect(lido(page)).toBeEmpty()
+})
+
 test('na saída, o número do painel também vem da câmera', async ({ page }) => {
   const { srv, erros } = await abrir(page, F.criar({ itens: 0 }))
   await page.getByRole('button', { name: 'Iniciar viagem' }).click()
