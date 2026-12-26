@@ -7,7 +7,7 @@
 
 - **Água, entrega 1 da revisão "não perder nem trocar dado" (26/12, no ramo `claude/admiring-wright-m1zvbr`, falta publicar)**: app abre e
   coleta sem sinal, com rascunho e fila que se recupera; mesa prende o laudo à coleta certa, aceita vírgula e "<1" e pergunta antes de descartar;
-  painel legível nos dois temas. Migration 408 JÁ aplicada em produção (compatível com a tela antiga). `pwa/sw.js` agua 52 → 53 (APK novo ao
+  painel legível nos dois temas. Workflow novo `agua-apk-conferir.yml` compila o APK no ramo, sem publicar. Migration 408 JÁ aplicada em produção (compatível com a tela antiga). `pwa/sw.js` agua 52 → 53 (APK novo ao
   publicar). Falta: testar em Android e iPhone reais em modo avião, e as respostas do dono às 4 perguntas da proposta (campanhas por ano, CONAMA
   parcial, senha por sessão, coleta sem GPS/foto). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
 - **App Frota, luz da barra de volta (26/12, na `main`)**: a luz que corre de

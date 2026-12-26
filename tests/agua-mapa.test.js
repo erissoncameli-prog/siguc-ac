@@ -191,7 +191,8 @@ test('ponto sem coleta na campanha fica vazado no marcador, nunca some do mapa',
   await page.waitForFunction(() => typeof window.renderCampanha === 'function' && typeof window.montarMarcadores === 'function' && typeof window.L !== 'undefined', null, { timeout: 15_000 });
 
   const r = await page.evaluate(() => {
-    document.body.insertAdjacentHTML('beforeend', '<div id="amapa" style="width:400px;height:400px"></div>');
+    document.body.insertAdjacentHTML('beforeend', '<div id="amapa" style="width:400px;height:400px"></div>'
+      + '<input id="amapa-tl-slider">' + ['label', 'periodo', 'resumo'].map(i => `<span id="amapa-tl-${i}"></span>`).join('') + '<button id="amapa-tl-prev"></button><button id="amapa-tl-next"></button>');
     inicializarMapa();
     _pontos = [
       { id: 'com', nome: 'Com coleta', _lat: -9.97, _lng: -67.82 },
