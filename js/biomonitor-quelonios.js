@@ -243,6 +243,26 @@ async function bioBuscarLogos() {
   } catch (e) { console.warn('[bio-logos]', e) }
 }
 
+// Sem resposta do servidor: quem já usa o app neste aparelho segue pelo PIN, com o que está guardado.
+async function bioAbrirSemServidor(uid) {
+  const monitor = await bioOfflineGetConfig('monitor')
+  if (uid && monitor && await bioOfflineGetConfig('monitor_dono') === uid && await bioOfflineTemPin()) {
+    BioApp.monitor = monitor
+    bioMostrarTela('tela-bloqueio')
+    bioIniciarTelaBloqueio()
+    return
+  }
+  bioMostrarTela('tela-login')
+  bioIniciarTelaLogin()
+  const erroEl = document.getElementById('bio-login-erro')
+  erroEl.textContent = 'Sem conexão para conferir seu acesso. Tente de novo quando houver sinal.'
+  erroEl.hidden = false
+}
+// Id da pessoa da sessão guardada neste aparelho, mesmo vencida. Lê sem depender da rede.
+function bioSessaoGuardada() {
+  try { return JSON.parse(localStorage.getItem('siguc-biomonitor-session') || 'null')?.user?.id || null } catch { return null }
+}
+
 async function bioIniciar() {
   await bioOfflinePersistir()
 
@@ -259,16 +279,20 @@ async function bioIniciar() {
     return
   }
 
-  const { data: { session } } = await bioSupabase().auth.getSession()
+  const { data: { session }, error: erroSessao } = await bioSupabase().auth.getSession()
 
   if (!session) {
+    if (erroSessao?.name === 'AuthRetryableFetchError') return bioAbrirSemServidor(bioSessaoGuardada())
     bioMostrarTela('tela-login')
     bioIniciarTelaLogin()
     return
   }
 
-  // Verifica se é monitor ativo
-  const { data: monitor } = await bioSupabase().rpc('bio_monitor_atual')
+  // Verifica se é monitor ativo. Falha de rede não é resposta: não encerra a sessão.
+  let resposta = null
+  try { resposta = await bioComTimeout(bioSupabase().rpc('bio_monitor_atual'), 15000) } catch (e) { console.warn('[biomonitor] conferir acesso:', e) }
+  if (!resposta || resposta.error) return bioAbrirSemServidor(session.user.id)
+  const monitor = resposta.data
   if (!monitor) {
     // A conta autenticada não é um monitor ativo. Isso acontece quando a
     // pessoa tem MAIS DE UMA conta (ex.: a de mesa e a do app, com e-mails
@@ -278,8 +302,9 @@ async function bioIniciar() {
     // então sem o signOut o app reabre nesta mesma tela para sempre. E a tela
     // de login precisa ser reinicializada, senão o botão "Entrar" fica sem
     // handler e a pessoa não consegue entrar com a conta certa.
+    // Só neste app: a mesma conta pode valer na mesa ou em outro app.
     const emailSessao = session?.user?.email || ''
-    try { await bioSupabase().auth.signOut() } catch {}
+    try { await bioSupabase().auth.signOut({ scope: 'local' }) } catch {}
     bioMostrarTela('tela-login')
     bioIniciarTelaLogin()
     const erroEl = document.getElementById('bio-login-erro')
@@ -302,6 +327,7 @@ async function bioIniciar() {
 
   // Salva dados do monitor offline
   await bioOfflineSetConfig('monitor', monitor)
+  await bioOfflineSetConfig('monitor_dono', session.user.id)
   await bioOfflineSetConfig('ultima_sessao', new Date().toISOString())
 
   // Tem PIN?
@@ -459,7 +485,7 @@ function bioIniciarTelaBloqueio() {
     await bioOfflineDelConfig('pin_hash')
     await bioOfflineDelConfig('monitor')
     BioApp.monitor = null
-    try { await bioSupabase().auth.signOut() } catch {}
+    try { await bioSupabase().auth.signOut({ scope: 'local' }) } catch {}
     bioMostrarTela('tela-login')
   })
 }
@@ -5683,7 +5709,7 @@ function bioIniciarConfig() {
   })
   document.getElementById('bio-btn-sair')?.addEventListener('click', async () => {
     if (!confirm('Encerrar sessão?')) return
-    await bioSupabase().auth.signOut()
+    await bioSupabase().auth.signOut({ scope: 'local' })
     await bioOfflineDelConfig('pin_hash')
     await bioOfflineDelConfig('monitor')
     bioMostrarTela('tela-login')

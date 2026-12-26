@@ -316,9 +316,15 @@ async function entrar(ev) {
 }
 
 async function aposAutenticar(session, viaSenha = false) {
-  const { data: u } = await db.from('usuarios').select('id, nome_completo, ativo, deve_trocar_senha').eq('id', session.user.id).maybeSingle()
+  const { data: u, error } = await db.from('usuarios').select('id, nome_completo, ativo, deve_trocar_senha').eq('id', session.user.id).maybeSingle()
+  if (error) {   // sem resposta não é conta inativa: a sessão fica
+    $('login-erro').textContent = 'Sem conexão para conferir seu acesso. Tente de novo.'
+    mostrarTela('tela-login')
+    return
+  }
   if (!u || u.ativo !== true) {
-    await db.auth.signOut().catch(() => {})
+    // desativada: sai de todos os aparelhos; não encontrada aqui: só deste app
+    await db.auth.signOut({ scope: u ? 'global' : 'local' }).catch(() => {})
     $('login-erro').textContent = 'Conta inativa ou não encontrada. Fale com a gestão do seu setor.'
     mostrarTela('tela-login')
     return
@@ -1013,7 +1019,7 @@ async function sair() {
     ok: 'Sair', perigo: true,
   })
   if (!ok) return
-  try { await db?.auth.signOut() } catch (_) {}
+  try { await db?.auth.signOut({ scope: 'local' }) } catch (_) {}
   App.desbloqueado = false
   await sOfflineSetConfig('pin_hash', null)
   await sOfflineSetConfig('pin_dono', null)

@@ -309,9 +309,11 @@ async function fazerLogin() {
       erroEl.textContent = texto; erroEl.style.display = 'block'; return;
     }
 
-    const { data: u } = await db.from('usuarios').select('ativo,deve_trocar_senha').eq('id', data.user.id).single();
+    const { data: u, error: erroConta } = await db.from('usuarios').select('ativo,deve_trocar_senha').eq('id', data.user.id).maybeSingle();
+    if (erroConta) throw erroConta;   // sem resposta não é "conta desativada"
     if (!u?.ativo) {
-      await db.auth.signOut();
+      // desativada: todos os aparelhos; sem conta na mesa (monitor do Biomonitor): só aqui
+      await db.auth.signOut({ scope: u ? 'global' : 'local' });
       erroEl.textContent = 'Conta desativada. Contate o administrador.'; erroEl.style.display = 'block'; return;
     }
 

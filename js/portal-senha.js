@@ -20,5 +20,6 @@ $('form-senha').addEventListener('submit', async ev => {
   const volta = ptEspera($('btn-salvar'), 'Salvando…')
   const { error } = await db.auth.updateUser({ password: nova }).catch(e => ({ error: e }))
   if (error) { ptCaixa('msg-erro', /different/i.test(error.message) ? 'A senha nova precisa ser diferente da anterior.' : 'Não foi possível salvar. Peça outro link e tente de novo.'); return volta() }
-  await db.auth.signOut(); mostrarEstado('estado-sucesso')
+  await db.auth.signOut({ scope: 'global' })   // senha trocada: ninguém continua com a antiga
+  mostrarEstado('estado-sucesso')
 })

@@ -41,11 +41,13 @@ async function ptRodape() {
 
 // Conta aberta e ativa, ou volta para a entrada. Falha de rede NÃO derruba a sessão: lança, e a página avisa.
 async function ptExigirConta(voltar = '') {
-  const { data: { session } } = await db.auth.getSession()
+  const { data: { session }, error: semRede } = await db.auth.getSession()
+  if (semRede?.name === 'AuthRetryableFetchError') throw semRede   // sessão vencida e sem rede para renovar: ela continua guardada
   if (!session) { location.replace('login-pesquisador.html' + voltar); return null }
   const { data, error } = await db.from('pesquisadores').select('*').eq('user_id', session.user.id).maybeSingle()
   if (error) throw error
-  if (!data || !data.ativo) { await db.auth.signOut(); location.replace('login-pesquisador.html?msg=sem_conta'); return null }
+  // Só esta sessão: a mesma conta pode ser de servidor ou de monitor e valer nas outras telas
+  if (!data || !data.ativo) { await db.auth.signOut({ scope: 'local' }); location.replace('login-pesquisador.html?msg=sem_conta'); return null }
   return data
 }
 async function ptSair(b) {
@@ -57,7 +59,7 @@ async function ptSair(b) {
   }
   if (tem) localStorage.removeItem(k)
   window.ptSaindo = true
-  await db.auth.signOut(); location.replace('login-pesquisador.html')
+  await db.auth.signOut({ scope: 'local' }); location.replace('login-pesquisador.html')
 }
 
 function ptAviso(msg, erro = false) {

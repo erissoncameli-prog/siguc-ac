@@ -3780,6 +3780,12 @@ site. `git.deploymentEnabled` no `vercel.json` desliga a prévia de `claude/*`; 
   aceita leva o que faltou. O QA verde não diz que o site mudou.
 - Juntar as mudanças antes de enviar para a `main`: cada envio é uma publicação.
 
+## Regra do sistema — e-mails do Supabase Auth (26/12/2026)
+O modelo do e-mail de nova senha é `supabase/templates/nova-senha.html` (o `<title>` é o assunto). Mudou na `main`, a rotina
+`.github/workflows/auth-emails.yml` (`scripts/auth-emails.mjs`) grava no Supabase e confere: **não editar no painel, que a próxima gravação desfaz**.
+- Só `js/portal-entrar.js` dispara e-mail do Auth. Modelo novo = arquivo + linha em `MODELOS`. O registro do GitHub é público: nunca imprimir a configuração.
+- Sem remetente próprio (Resend com o domínio no DNS), o Supabase só entrega para a equipe do projeto: **pesquisador comum não recebe o link de nova senha**.
+
 ## Regra do sistema — action de workflow sempre pinada em SHA
 Todo `uses:` de `.github/workflows/` aponta para um SHA de 40
 caracteres, com a versão legível em comentário ao lado
@@ -6230,6 +6236,17 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
 - **Toda tela de mesa tem ajuda** (fase 4, 25/12/2026); `tests/ajuda.test.js` reprova tela nova sem conteúdo. Exceção: `brigadas.html` (nenhuma
   tela leva até ela). A Água veio do catálogo antigo (`js/agua-guias-mesa.js`, apagado) com os MESMOS slugs: não renomear, a aba Capacitação
   de `agua-pontos.html` lê os títulos por `SigucAjuda.guiasDoEscopo('agua', 'agua-mesa')`.
+
+## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
+`signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
+- **`{ scope: 'local' }`** na saída pedida pela pessoa, no "esqueci o PIN" e na limpeza de sessão (conta que não é deste app, senha provisória).
+- **`{ scope: 'global' }`** só com `usuarios.ativo = false` respondido pelo servidor, e na troca de senha por recuperação. "Não encontrado
+  aqui" é local: monitor do Biomonitor pode não ter linha em `usuarios`, e pesquisador pode ser também servidor.
+- **Falha de rede não é resposta**: conferir o `error` da consulta antes de encerrar. Com `local` a biblioteca apaga a sessão mesmo sem
+  internet, então confundir as duas coisas desconecta de verdade. Sessão vencida sem rede = `AuthRetryableFetchError` no `getSession()`.
+- Mesa: `carregarUsuario()` sem resposta mostra "Sem conexão com o servidor" e só recarrega quando ele responde (repetir a consulta não
+  adianta: a biblioteca devolve o mesmo erro por 60 s). Biomonitor sem resposta abre pelo PIN de quem já usa o aparelho (`monitor_dono`).
+- Guarda: `tests/sair-escopo.test.js` (reprova chamada sem escopo).
 
 ## Regra do sistema — identidade do monitor no app Biomonitor (migration 323)
 Quem autentica é `monitores_biodiversidade.usuario_id` → `auth.users`.

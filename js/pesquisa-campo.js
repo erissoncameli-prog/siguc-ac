@@ -100,8 +100,13 @@ async function autenticado(session, viaSenha) {
   const uid = session.user.id
   const [s, p] = await Promise.all([db.from('usuarios').select('id, nome_completo, ativo, deve_trocar_senha').eq('id', uid).maybeSingle(), db.from('pesquisadores').select('nome_completo, ativo').eq('user_id', uid).maybeSingle()])
   const u = s.data?.ativo ? s.data : p.data?.ativo ? p.data : null
+  if (!u && (s.error || p.error)) {   // sem resposta não é conta inativa: a sessão fica
+    $('login-erro').textContent = 'Sem conexão para conferir seu acesso. Tente de novo.'
+    return tela('tela-login')
+  }
   if (!u || u.deve_trocar_senha) {
-    await db.auth.signOut()
+    // conta desativada sai de todos os aparelhos; os outros casos, só deste app
+    await db.auth.signOut({ scope: s.data?.ativo === false ? 'global' : 'local' })
     $('login-erro').textContent = u ? 'Troque antes a senha provisória, no computador.' : 'Conta não encontrada ou inativa.'
     return tela('tela-login')
   }

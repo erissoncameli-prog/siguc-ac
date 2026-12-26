@@ -49,6 +49,7 @@ Workflow **Biomonitor APK** (`.github/workflows/biomonitor-apk.yml`). **Sempre
 publica um Release** com o `.apk` anexado (link direto, sem ZIP e sem login),
 tanto no disparo manual quanto por tag. O `.apk` também fica como *artifact*.
 
+- **Conferir sem publicar:** `biomonitor-apk-conferir.yml` compila sozinho no ramo `claude/**` quando muda `app-biomonitor/`.
 - **Disparo manual:** aba *Actions* → **Biomonitor APK** → *Run workflow*.
   - Informe a **versão** (ex.: `1.1.0`) → publica `biomonitor-v1.1.0`.
   - Deixe **vazio** → auto-incrementa o patch do último Release.

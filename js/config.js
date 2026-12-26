@@ -191,12 +191,45 @@ function toast(msg, tipo = 'info') {
   setTimeout(() => t.remove(), 3500);
 }
 
+// Servidor sem resposta: avisa e recarrega a tela quando ele voltar. A promessa nunca termina, para a página
+// não seguir adiante: devolver "sem usuário" mandaria a pessoa ao login, que a mandaria de volta, sem parar.
+// Recarregar, e não repetir a consulta: depois de uma falha a biblioteca passa 60 s devolvendo o mesmo erro.
+function _semServidor() {
+  const ov = document.createElement('div');
+  ov.id = 'sem-servidor';
+  ov.className = 'modal-overlay mesa-ov aberto';
+  ov.dataset.esc = 'nao';
+  ov.setAttribute('role', 'alertdialog');
+  ov.setAttribute('aria-labelledby', 'sem-servidor-titulo');
+  ov.innerHTML = `<div class="modal" style="max-width:420px">
+    <div class="modal-header"><div class="modal-title" id="sem-servidor-titulo">Sem conexão com o servidor</div></div>
+    <div class="modal-body">Não foi possível conferir a sua conta agora. Sua sessão continua aberta. Veja a internet e tente de novo.</div>
+    <div class="modal-footer"><button type="button" class="btn btn-primary">Tentar de novo</button></div></div>`;
+  document.body.appendChild(ov);
+  const btn = ov.querySelector('button');
+  const tentar = async () => {
+    if (btn.disabled) return;
+    const soltar = btnEspera(btn);
+    const responde = await fetch(`${SUPABASE_URL}/rest/v1/`, { method: 'HEAD', cache: 'no-store', headers: { apikey: SUPABASE_ANON_KEY }, signal: AbortSignal.timeout(10000) })
+      .then(r => r.status < 500, () => false);
+    if (responde) location.reload(); else soltar();
+  };
+  btn.onclick = tentar;
+  window.addEventListener('online', tentar);
+  btn.focus();
+  return new Promise(() => {});
+}
+
 async function carregarUsuario() {
   await _dbReady;
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) return null;
-  const { data: u } = await db.from('usuarios').select('*').eq('id', session.user.id).single();
-  if (!u || !u.ativo) { await db.auth.signOut(); return null; }
+  const { data: { session }, error: erroSessao } = await db.auth.getSession();
+  if (!session) return erroSessao?.name === 'AuthRetryableFetchError' ? _semServidor() : null;
+  const { data: u, error, status } = await db.from('usuarios').select('*').eq('id', session.user.id).single();
+  // Resposta certa: a linha, nenhuma linha (PGRST116) ou sessão recusada (401). O resto é falha, e falha não desconecta.
+  if (error && error.code !== 'PGRST116' && status !== 401) return _semServidor();
+  // Conta desativada sai de todos os aparelhos. Sem conta aqui, só desta tela: monitor do Biomonitor
+  // não tem linha em usuarios, e o app dele no celular segue valendo.
+  if (!u || !u.ativo) { await db.auth.signOut({ scope: u ? 'global' : 'local' }); return null; }
   appState.usuario = u;
   appState.perfil = u.perfil;
   // Frente 6b de docs/acesso-por-organograma.md: fonte para a sidebar

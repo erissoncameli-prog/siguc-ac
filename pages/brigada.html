@@ -3473,7 +3473,7 @@ document.addEventListener('DOMContentLoaded', () => {
     await bOfflineSetConfig('brigada', null)
     App.brigadista = null
     App.brigada    = null
-    try { if (db) await db.auth.signOut() } catch {}
+    try { if (db) await db.auth.signOut({ scope: 'local' }) } catch {}
     document.getElementById('login-erro').hidden = true
     mostrarTela('tela-login', false)
   })
@@ -3678,7 +3678,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // não precisa recriá-lo — outra pessoa logando recebe um PIN novo
     await bOfflineSetConfig('brigadista', null)
     await bOfflineSetConfig('brigada', null)
-    await db.auth.signOut()
+    await db.auth.signOut({ scope: 'local' })
     App.brigadista = null
     App.brigada    = null
     document.getElementById('login-erro').hidden = true

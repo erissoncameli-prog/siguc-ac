@@ -20,6 +20,7 @@ async function contaDe(user) {
   const linha = { user_id: user.id, email: user.email, nome_completo: m.nome_completo }
   for (const c of ['cpf', 'telefone', 'instituicao', 'titulacao', 'area_formacao', 'especialidade', 'lattes', 'rg']) linha[c] = m[c] || null
   const nova = await db.from('pesquisadores').insert(linha).select('id,ativo').single()
+  if (nova.error && !nova.error.code) throw nova.error   // sem código do banco = queda de rede, não "sem cadastro"
   return nova.error ? null : nova.data
 }
 
@@ -38,7 +39,7 @@ $('form-entrar').addEventListener('submit', async ev => {
     }
     const conta = await contaDe(data.user)
     if (!conta?.ativo) {
-      await db.auth.signOut()
+      await db.auth.signOut({ scope: 'local' })
       ptCaixa('erro-msg', conta ? 'Esta conta está desativada. Fale com a SEMA.' : 'Não há cadastro de pesquisador neste e-mail. Crie a sua conta.')
       return volta()
     }
