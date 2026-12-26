@@ -16,6 +16,8 @@
 - **Conta desativada no Brigadas e na Água (26/12, na `main`)**: o
   Brigadas passa a barrar quem está com a conta desativada (antes entrava) e a Água, que já barrava, encerra todas as sessões da pessoa. Nenhuma
   das contas de brigadista, gestor ou super_admin está desativada hoje. `pwa/sw.js`: brigadas 283 → 284, agua 60 → 61 (2 APKs).
+  APKs publicados: Brigadas 1.18.24 e Água 0.0.36. **Site**: a Vercel recusou a publicação das 20:47 UTC pelo limite diário; conferir se
+  `/pwa/sw.js` já mostra brigadas 284. A próxima publicação aceita na `main` leva junto.
 - **Sair de um app não derruba os outros (26/12, na `main`)**: toda
   saída encerra só a sessão deste app; conta desativada encerra todas; falha de rede não desconecta mais ninguém (mesa, login, Socioeconômico,
   Projetos, Pesquisa, Biomonitor e portal). Sem migration. `pwa/sw.js`: os 7 apps sobem (brigadas 283, biomonitor 87, frota 137, agua 60,
