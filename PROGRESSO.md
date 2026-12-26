@@ -5,6 +5,12 @@
 
 ## Estado atual — 26/12/2026
 
+- **Limpeza dos testes da Frota (26/12): PREPARADA, NADA APAGADO.** Roteiro em `supabase/limpeza/frota_testes.sql` (não é migration;
+  não aplicado em produção), testado por `bash supabase/tests/frota/limpeza/rodar.sh` (24). Lista enviada ao dono: 50 viagens,
+  11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo de teste (corte: 26/12, 03:00 UTC).
+  Falta: o "sim" dele, se alguma ordem de serviço é real e o km de painel dos 5 veículos (sem km, volta a zero e o app aceita a próxima
+  leitura como a primeira). Com o sim: refazer a prévia, virar migration 408, aplicar, limpar com `p_esperado` e conferir. As 11 fotos
+  ficam no Storage enquanto a cópia (`frota_limpeza_copia`) existir.
 - **App Frota, luz da barra de volta (26/12, na `main`)**: a luz que corre de
   uma aba para outra, com arrasto do dedo, na barra nova. `pwa/sw.js` frota 133 → 134 (APK novo). Corrigido junto: na
   troca de aba a barra alargava por um instante no celular. Conferir no aparelho real.
