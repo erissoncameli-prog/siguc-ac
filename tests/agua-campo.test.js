@@ -349,3 +349,17 @@ test('PIN errado várias vezes: o teclado espera, fechar o app não escapa e nad
   expect(await page.evaluate(() => aOfflineGetConfig('pin_erros'))).toBeNull()
   expect(await fila(page)).toHaveLength(1)
 })
+
+test('no aplicativo Android a sessão fica guardada no aparelho, não some ao fechar', async ({ page }) => {
+  await page.route(/cdn\.jsdelivr\.net|fonts\.g|api\.github\.com|supabase\.falso/, r => r.abort())
+  await page.addInitScript(() => {
+    window.__SIGUC_ENV = { supabaseUrl: 'http://supabase.falso', supabaseKey: 'k' }   // o APK traz as credenciais embutidas
+    window.clientes = []
+    window.supabase = { createClient: (u, k, o) => {
+      window.clientes.push([o.auth.storageKey, o.auth.storage === localStorage])
+      return { auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({}) }
+    } }
+  })
+  await page.goto(APP)
+  await expect.poll(() => page.evaluate(() => window.clientes.at(-1))).toEqual(['siguc-agua-session', true])
+})

@@ -5,6 +5,9 @@
 
 ## Estado atual — 26/12/2026
 
+- **Água, conserto do APK (26/12, no ramo `claude/admiring-wright-m1zvbr`, esperando publicar)**: no aplicativo Android a sessão não ficava guardada
+  no aparelho desde a entrega 1. Ao fechar o app, as coletas continuavam nele, mas só saíam depois de entrar de novo com a senha. Causa: o cliente era
+  montado antes de `js/agua-campo.js`, porque o APK traz as credenciais embutidas. `pwa/sw.js` agua 56 → 57 (gera APK novo).
 - **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
   `pages/asl.html`. Migration 418 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. Sem mudança
   em `pwa/sw.js` (tela de mesa). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".

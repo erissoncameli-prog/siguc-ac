@@ -567,6 +567,8 @@ window.__API_MONITOR_OFF = true
 <script>window.LGPD_CAMPO_APP = 'agua'</script>
 <script src="/js/lgpd-campo.js"></script>
 <script src="/js/qrcode-generator.js"></script>
+<!-- Antes do cliente: no APK as credenciais já vêm embutidas, e ele é montado assim que o bloco abaixo termina. -->
+<script src="/js/agua-campo.js"></script>
 <script>
 // ── Cliente Supabase ISOLADO para o App de Campo ──────────────
 // Mesmo padrão de pages/brigada.html: sessão em localStorage com
@@ -597,7 +599,6 @@ const _aguaReady = _dbReady.then(function () {
 </script>
 <script src="/js/guia-app.js"></script>
 <script src="/js/agua-guias.js"></script>
-<script src="/js/agua-campo.js"></script>
 <script src="/js/agua-offline.js"></script>
 <script src="/js/agua-sync.js"></script>
 <script src="/js/etiqueta-termica.js"></script>
