@@ -5,10 +5,10 @@
 
 ## Estado atual — 26/12/2026
 
-- **Água, entrega 5 da revisão "mesa nova" (26/12, no ramo `claude/admiring-wright-m1zvbr`, NÃO publicada)**: tela Campanha rio por rio, ficha única da coleta
-  com o laudo em papel ao lado, laudos em lote, senha uma vez por sessão, histórico e aviso quando duas pessoas mexem na mesma coleta. **Migration 426 escrita e
-  testada só no banco local: falta aplicar em produção**, e tem de ser ANTES de publicar (a tela antiga funciona com ela; a nova não funciona sem ela). Sem mudança
-  em `pwa/sw.js` (tela de mesa). **Próximo passo**: o dono autorizar, conferir se o número 426 ainda está livre, aplicar, publicar. É a última entrega da revisão.
+- **Água, entrega 5 da revisão "mesa nova" (26/12, na `main`, esperando a Vercel)**: tela Campanha rio por rio, ficha única da coleta com o laudo em
+  papel ao lado, laudos em lote, senha uma vez por sessão, histórico e aviso quando duas pessoas mexem na mesma coleta. Migration 426 JÁ aplicada em produção
+  (a tela antiga segue funcionando com ela). Sem mudança em `pwa/sw.js` (tela de mesa). Era a última entrega da revisão. **Falta**: cadastrar as datas de campo e
+  os pontos previstos da campanha atual em Campanha › Datas e pontos (sem elas nada aparece como atrasado) e testar com um laudo novo de verdade.
 - **Pesquisas publicadas, capas e carga dos PDFs (26/12, na `main`)**: capa de cada estudo, filtros
   com e sem PDF e motivo "Ainda não tem autorização". Migration 420 JÁ aplicada em produção. **133 PDFs do Drive já guardados no SIGUC**: 37 com motivo para
   publicar (36 licença aberta, 1 da SEMA) e 96 sem autorização. Nenhum confirmado, nada no público.
@@ -17,7 +17,7 @@
   A função temporária `carga-acervo-temporaria` do Supabase está desativada: pode ser apagada no painel. **Próximo passo**: DEBIO confirmar os 37,
   Jurídico validar a regra, decidir a etapa 3.
 - **SITE SEM ATUALIZAR desde 26/12, 17:04 UTC**: a Vercel recusa publicação nova ("Deployment rate limited", limite de 100 por dia). Ainda fora do ar: **ASL**
-  (`pages/asl.html`), cabeçalho da Água pública no celular, app da Água 58 e privacidade do pesquisador. O que é só banco (Frota 418, 419 e 423) já vale. A causa eram as prévias
+  (`pages/asl.html`), cabeçalho da Água pública no celular, app da Água 58, mesa nova da Água (`pages/agua-campanha.html`) e privacidade do pesquisador. O que é só banco (Frota 418, 419 e 423) já vale. A causa eram as prévias
   dos ramos: desligadas para `claude/*` em `vercel.json` (ramo que não juntou a `main` ainda gasta). Quando a vaga abrir, qualquer envio à `main` publica
   tudo; conferir abrindo `pages/asl.html`. Regra em `CLAUDE.md`, "só a `main` publica na Vercel".
 - **Água, entrega 4 da revisão "app novo" (26/12, na `main`)**: tela Campanha com quantos pontos faltam e o mais perto, coleta em quatro etapas, aba

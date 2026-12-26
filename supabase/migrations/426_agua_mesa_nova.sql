@@ -33,7 +33,7 @@ BEGIN
 END $$;
 
 -- ── 2 e 3. Gravação da mesa ────────────────────────────────────
--- Fonte única de "mudou valor já gravado" (a tela repete a conta só para avisar antes: aguaMudancas em js/agua-mesa.js).
+-- Fonte única de "mudou valor já gravado" (a tela repete a conta só para avisar antes: aguaMudancas em js/agua-lancamento.js).
 CREATE OR REPLACE FUNCTION _agua_muda_gravado(antes agua_coletas, depois agua_coletas)
 RETURNS boolean LANGUAGE sql STABLE SET search_path = public AS $$
   SELECT (antes.status = 'completo' AND depois.status IS DISTINCT FROM 'completo') OR EXISTS (
