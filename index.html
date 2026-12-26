@@ -330,18 +330,21 @@ async function fazerLogin() {
 document.getElementById('inp-senha').addEventListener('keydown', e => { if (e.key === 'Enter') fazerLogin(); });
 document.getElementById('inp-email').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('inp-senha').focus(); });
 
-if (new URLSearchParams(window.location.search).get('motivo') === 'inatividade') {
-  document.getElementById('aviso-inatividade').style.display = 'block';
-}
+const porInatividade = new URLSearchParams(window.location.search).get('motivo') === 'inatividade';
+if (porInatividade) document.getElementById('aviso-inatividade').style.display = 'block';
 
+// Sessão ainda aberta nesta aba: vai direto ao sistema. Só com o cadastro lido e a conta ativa: as telas de mesa
+// devolvem para cá quem não passa nisso, e sem conferir vira um vaivém sem fim com o Supabase fora do ar.
 (async () => {
+  if (porInatividade) return; // depois da inatividade, sempre pede a senha
+  await _dbReady;
   const { data: { session } } = await db.auth.getSession();
-  if (session) {
-    const { data: u } = await db.from('usuarios').select('deve_trocar_senha').eq('id', session.user.id).single();
-    const destino = localStorage.getItem('siguc_redirect');
-    localStorage.removeItem('siguc_redirect');
-    window.location.href = u?.deve_trocar_senha ? 'pages/trocar-senha.html' : (destino || 'pages/dashboard.html');
-  }
+  if (!session) return;
+  const { data: u } = await db.from('usuarios').select('ativo,deve_trocar_senha').eq('id', session.user.id).single();
+  if (!u?.ativo) return;
+  const destino = localStorage.getItem('siguc_redirect');
+  localStorage.removeItem('siguc_redirect');
+  window.location.replace(u.deve_trocar_senha ? 'pages/trocar-senha.html' : (destino || 'pages/dashboard.html'));
 })();
 </script>
 </body>

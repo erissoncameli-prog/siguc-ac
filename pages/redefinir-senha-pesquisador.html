@@ -152,8 +152,15 @@ const { createClient } = supabase
 let db
 loadEnv().then(({ supabaseUrl, supabaseKey }) => {
   db = createClient(supabaseUrl, supabaseKey)
-  carregarLogos()
+  // Logo depois do createClient: o PASSWORD_RECOVERY sai uma vez só, quando o cliente lê o link
+  db.auth.onAuthStateChange(event => {
+    if (event === 'PASSWORD_RECOVERY') {
+      _recoveryReady = true
+      mostrarEstado('estado-form')
+    }
+  })
   verificarLink()
+  carregarLogos()
 })
 
 // ── Logos institucionais ──────────────────────────────────
@@ -181,14 +188,14 @@ function mostrarEstado(id) {
   })
 }
 
+// Fallback: verifica hash na URL diretamente
 async function verificarLink() {
-  db.auth.onAuthStateChange(event => {
-    if (event === 'PASSWORD_RECOVERY') { _recoveryReady = true; mostrarEstado('estado-form') }
-  })
-  // Reserva: verifica o endereço diretamente
   const hash = new URLSearchParams(window.location.hash.replace('#', ''))
   const tipo = hash.get('type')
   const token = hash.get('access_token')
+
+  // Link vencido: com outra conta aberta no navegador, o formulário trocaria a senha dela
+  if (hash.get('error')) { mostrarEstado('estado-erro'); return }
 
   if (tipo === 'recovery' && token) {
     // Aguarda o onAuthStateChange processar (até 2s)
