@@ -153,6 +153,7 @@ let db
 loadEnv().then(({ supabaseUrl, supabaseKey }) => {
   db = createClient(supabaseUrl, supabaseKey)
   carregarLogos()
+  verificarLink()
 })
 
 // ── Logos institucionais ──────────────────────────────────
@@ -180,15 +181,11 @@ function mostrarEstado(id) {
   })
 }
 
-db.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    _recoveryReady = true
-    mostrarEstado('estado-form')
-  }
-})
-
-// Fallback: verifica hash na URL diretamente
-;(async () => {
+async function verificarLink() {
+  db.auth.onAuthStateChange(event => {
+    if (event === 'PASSWORD_RECOVERY') { _recoveryReady = true; mostrarEstado('estado-form') }
+  })
+  // Reserva: verifica o endereço diretamente
   const hash = new URLSearchParams(window.location.hash.replace('#', ''))
   const tipo = hash.get('type')
   const token = hash.get('access_token')
@@ -209,7 +206,7 @@ db.auth.onAuthStateChange((event, session) => {
       }, 1500)
     }
   }
-})()
+}
 
 // ── Indicador de força da senha ───────────────────────────
 function avaliarForca(senha) {

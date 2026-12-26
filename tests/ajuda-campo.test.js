@@ -161,9 +161,6 @@ for (const modo of ['motorista', 'gestor', 'solicitante']) {
 for (const [pagina, largura] of [['portal-pesquisador', 1280], ['portal-pesquisador', 390], ['perfil-pesquisador', 390]]) {
   test(`${pagina} (${largura}px): guias até o fim`, async ({ page }) => {
     await abrir(page, pagina, largura)
-    await page.waitForFunction(() => typeof portalGuiasIniciar === 'function')
-    await page.waitForTimeout(500)
-    await page.evaluate(() => { const l = document.getElementById('loading'); if (l) l.style.display = 'none'; portalGuiasIniciar() })
     await page.locator('#guia-fab').click()
     await expect(page.locator('.guia-item')).toHaveCount(3)
     if (process.env.AJUDA_FOTOS) await page.screenshot({ path: `${process.env.AJUDA_FOTOS}/${pagina}-${largura}-lista.png` })

@@ -20,7 +20,7 @@ async function preparar(page, cfg = {}) {
     window._sigucEnvPromise = Promise.resolve({ supabaseUrl: 'http://x', supabaseKey: 'k' })
     window.loadEnv = () => window._sigucEnvPromise
     const sessao = { user: { id: 'u1', email: 'p@x.invalid' }, access_token: 't' }
-    const conta = { id: 'c1', nome_completo: 'Pessoa Teste', email: 'p@x.invalid', ativo: true }
+    const conta = { id: 'c1', nome_completo: 'Pessoa Teste', email: 'p@x.invalid', ativo: true, ...(cfg.conta || {}) }
     window.__args = {}
     const resp = (nome, args) => {
       window.__chamadas.push(nome); window.__args[nome] = args
@@ -37,6 +37,7 @@ async function preparar(page, cfg = {}) {
       const q = new Proxy({}, { get: (t, k) => {
         if (k === 'then') return (ok, er) => Promise.resolve({ error: null, ...resp(nome, args) }).then(ok, er)
         if (k === 'catch') return undefined
+        if (k === 'update') return v => { window.__args['update:' + nome.slice(5)] = v; return q }
         return () => q
       } })
       return q
@@ -183,4 +184,31 @@ test('login do pesquisador chega ao portal', async ({ page }) => {
     await page.evaluate(() => { document.getElementById('inp-email').value = 'p@x.invalid'; document.getElementById('inp-senha').value = 'Senha123'; return fazerLogin() }).catch(() => {})
   }
   await page.waitForURL('**/portal-pesquisador.html')
+})
+
+// 26/12/2026: as quatro telas usavam o banco antes de ele existir e paravam em "Carregando…"
+for (const [pagina, pronto] of [['portal-pesquisador', 'Marina|Teste|pesquisa'], ['perfil-pesquisador', 'Pessoa Teste'], ['redefinir-senha-pesquisador', 'Nova senha']]) {
+  test(`${pagina} abre até o fim, sem erro`, async ({ page }) => {
+    const erros = []; page.on('pageerror', e => erros.push(e.message))
+    await preparar(page); await page.goto(`${BASE}/pages/${pagina}.html`)
+    await expect(page.locator('#loading, #estado-loading').first()).toBeHidden()
+    await expect(page.locator('body')).toContainText(new RegExp(pronto)); expect(erros).toEqual([])
+  })
+}
+
+test('portal sem sessão volta para o login', async ({ page }) => {
+  await preparar(page, { logado: false }); await page.goto(`${BASE}/pages/portal-pesquisador.html`)
+  await page.waitForURL('**/login-pesquisador.html')
+})
+
+test('pedido: o que falta no cadastro pode ser preenchido e volta para o cadastro', async ({ page }) => {
+  await preparar(page, { conta: { cpf: '529.982.247-25', instituicao: 'Universidade', titulacao: 'mestrando', area_formacao: 'ciencias_da_saude' } })
+  await page.goto(`${BASE}/pages/pesquisa-publica.html`)
+  await page.waitForFunction(() => window.__chamadas.includes('from:unidades_conservacao'))
+  await page.evaluate(() => { _inScrollado = true; document.getElementById('in-aceito').checked = true; aceitarIN() })
+  await expect(page.locator('#p-area-formacao')).toHaveValue('ciencias_da_saude')
+  await page.locator('#p-rg').fill('123'); await page.locator('#p-tel').fill('68 99999-0000')
+  await page.locator('#passo1 .btn-primary').click()
+  await expect(page.locator('#passo2')).toBeVisible()
+  expect(await page.evaluate(() => window.__args['update:pesquisadores'])).toEqual({ rg: '123', telefone: '68 99999-0000' })
 })

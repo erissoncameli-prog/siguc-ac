@@ -211,6 +211,7 @@ let db
 loadEnv().then(({ supabaseUrl, supabaseKey }) => {
   db = createClient(supabaseUrl, supabaseKey)
   carregarLogos()
+  irSeLogado()
 })
 
 async function carregarLogos() {
@@ -375,12 +376,12 @@ async function enviarRecuperacao() {
 }
 
 // Se já estiver logado como pesquisador, vai direto pro portal
-;(async () => {
+async function irSeLogado() {
   const { data: { session } } = await db.auth.getSession()
   if (!session) return
   const { data: pesq } = await db.from('pesquisadores').select('id,ativo').eq('user_id', session.user.id).single()
   if (pesq?.ativo) window.location.replace('portal-pesquisador.html')
-})()
+}
 </script>
 </body>
 </html>
