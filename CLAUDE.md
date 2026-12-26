@@ -6326,6 +6326,10 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
   pedido, lembra no sino em 30 dias e registra a resposta. Situação do estudo = `_pesq_aut_situacao`, em um lugar só. O texto nasce rascunho e o banco não
   aceita pedido antes do parecer do Jurídico; texto mudado volta a rascunho. Autorizou = a resposta vira o motivo do PDF; recusou ou cancelou = o PDF sai do ar.
   Contato (nome e e-mail) só por função, fora da trilha de auditoria para que a remoção seja completa; nunca em migration, teste ou commit. ROPA TRAT-026.
+- **Página pública com fotos e assuntos (migration 428)**: fotos, mapa e "Comece por aqui" só escolhem um filtro da mesma lista. Assunto = `pesquisa_estudos.assuntos`; assunto
+  novo entra em três lugares: a trava do banco, `PP_ASSUNTO` (`js/pesquisas-publicas.js`) e `PAC_ASSUNTO` (`js/pesquisa-acervo.js`). Fotos em `data/pesquisas/` só com
+  licença que permita (CC BY ou CC0), feitas no Acre e com crédito no rodapé da página. Mapa em `data/pesquisas/mapa.json`, gerado por `scripts/pesquisas_mapa.py`: UC nova = rodar de novo.
+  Texto nunca em cima de foto. Em cada estudo, um botão principal; o resto é link.
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.

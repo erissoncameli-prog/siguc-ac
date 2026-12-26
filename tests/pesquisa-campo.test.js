@@ -128,7 +128,7 @@ test('consulta pública: busca sem acento, filtro por UC no endereço e texto se
   await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: { ucs: [{ id: 'a', nome: 'Antimary' }, { id: 'b', nome: 'Chandless' }],
     estudos: [...Array(35)].map((_, i) => ({ id: 'e' + i, titulo: i ? 'Estudo ' + i : 'Pássaros <img src=x onerror="window.__x=1">', autores: 'Autor', ano: 2000 + (i % 20), ucs: ['a'] })),
     pesquisas: [{ id: 'p', titulo: 'Peixes', resumo: 'Resumo público', instituicao: 'Universidade', ano: 2026, situacao: 'Em andamento', ucs: ['b'], relatorio: true }] } })
-  await expect(page.locator('#pp-conta')).toHaveText('36 resultados'); await expect(page.locator('#pp-lista li')).toHaveCount(30)
+  await expect(page.locator('#pp-conta')).toHaveText('36 resultados, 1 com o texto completo aberto'); await expect(page.locator('#pp-lista li')).toHaveCount(30)
   await foto(page, 'publica')
   await page.locator('#pp-mais').click(); await expect(page.locator('#pp-lista li')).toHaveCount(36)
   await page.locator('#pp-q').fill('passaros'); await expect(page.locator('#pp-conta')).toHaveText('1 resultado')
@@ -146,8 +146,8 @@ test('consulta pública: ler na fonte, pedir o que não está aberto, citação 
   await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: dados })
   const li = n => page.locator('#pp-lista li').nth(n)
   await foto(page, 'publica-acesso')
-  await expect(li(0).getByRole('link', { name: 'Ler na fonte' })).toHaveAttribute('href', 'https://x.org/1'); await expect(li(0)).not.toContainText('Pedir')
-  await expect(li(1).getByRole('link', { name: 'acesso restrito' })).toBeVisible(); await expect(li(2)).toContainText('Não encontramos o texto completo')
+  await expect(li(0).getByRole('link', { name: 'Ler o estudo' })).toHaveAttribute('href', 'https://x.org/1'); await expect(li(0)).not.toContainText('Pedir')
+  await expect(li(1).getByRole('link', { name: 'Ver na revista' })).toBeVisible(); await expect(li(1)).toContainText('acesso restrito'); await expect(li(2)).toContainText('Não encontramos o texto completo')
   expect(decodeURIComponent(await li(2).getByRole('link', { name: 'Pedir à SEMA/AC' }).getAttribute('href'))).toContain('LIMA, C. Estudo sem endereço. Dissertação (mestrado), UFAC.')
   await li(0).getByRole('button').click(); await expect(li(0).getByRole('button')).toHaveText('Citação copiada')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('SILVA, A. Aves do parque. Biota Neotropica, v. 10, 2020. Disponível em: https://x.org/1')
@@ -157,6 +157,25 @@ test('consulta pública: ler na fonte, pedir o que não está aberto, citação 
   await page.reload(); await expect(page.locator('#pp-lista li')).toHaveCount(1)
   await page.getByRole('button', { name: 'Ver todos' }).click(); await expect(page.locator('#pp-lista li')).toHaveCount(3)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+test('consulta pública: assunto, mapa e destaque escolhem a lista', async ({ page }) => {
+  const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.emulateMedia({ reducedMotion: 'reduce' })
+  const A = { id: 'a', nome: 'Floresta Estadual do Antimary' }, B = { id: 'b', nome: 'UC sem desenho no mapa' }, e = (id, titulo, ucs, assuntos, x) => ({ id, titulo, autores: 'Autor', ano: 2015, ucs, assuntos, ...x })
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: { ucs: [A, B], pesquisas: null, estudos: [e('e1', 'Primatas', ['a'], ['mamiferos', 'manejo']), e('e2', 'Sapos', ['b'], ['repteis']), e('e3', 'Cidade', ['a'], []),
+    e('cd0cfef2-8d91-427b-9f9b-aeef3cf07fa0', 'Large mammals', ['b'], ['mamiferos'], { acesso: 'aberto', link: 'https://x.org/3' }), e('73802582-f705-404e-9d9f-a026adf05e8d', 'Bamboo', ['b'], ['bambu'])] } })
+  const li = page.locator('#pp-lista li')
+  await expect(page.locator('#pp-resumo')).toHaveText('5 estudos, 1 com o texto completo aberto.')
+  await expect(page.locator('#pp-temas button')).toHaveCount(4); await expect(page.locator('[data-as=mamiferos]')).toContainText('2 estudos'); await expect(page.locator('#pp-destaques a')).toHaveCount(1)   // só o que está aberto
+  await expect(page.locator('#pp-mapa circle')).toHaveCount(1); await expect(page.locator('#pp-ucs button')).toHaveCount(2)
+  await page.locator('[data-as=mamiferos]').click(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-titulo')).toHaveText('Mamíferos'); await expect(page.locator('#pp-titulo')).toBeFocused(); await expect(page.locator('#pp-titulo')).toBeInViewport(); expect(page.url()).toContain('assunto=mamiferos')
+  await page.reload(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-assunto')).toHaveValue('mamiferos')
+  await page.locator('#pp-ucs [data-uc=a]').click(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-uc')).toHaveValue('a'); await expect(page.locator('#pp-assunto')).toHaveValue(''); await expect(page.locator('circle.on')).toHaveCount(1)
+  await page.locator('#pp-limpar').click(); await expect(li).toHaveCount(5); await expect(page.locator('#pp-limpar')).toBeHidden()
+  await page.locator('#pp-q').fill('mamíferos'); await page.locator('#pp-q').press('Enter'); await expect(li).toHaveCount(2); await expect(page.locator('#pp-titulo')).toBeInViewport()
+  await page.locator('#pp-destaques a').click(); await expect(li).toHaveCount(1); await expect(page.locator('.pp-abre')).toBeHidden(); expect(page.url()).toContain('estudo=cd0cfef2')
+  await page.locator('#pp-todos').click(); await expect(li).toHaveCount(2); await expect(page.locator('.pp-abre')).toBeVisible()
+  await page.evaluate(() => SigucTema.definir('escuro')); expect(await page.locator('#pp-q').evaluate(i => [getComputedStyle(i).color, getComputedStyle(i).backgroundColor])).toEqual(['rgb(14, 26, 19)', 'rgb(255, 255, 255)'])   // o campo fica branco no verde, nos dois temas
+  const fotos = await page.evaluate(() => Promise.all([...document.querySelectorAll('main img')].map(i => { const n = new Image(); n.src = i.src; return n.decode().then(() => '', () => i.src) }))); expect(fotos.join('')).toBe(''); expect(erros).toEqual([])
 })
 test('consulta pública: ler o PDF na página, aumentar a letra e baixar', async ({ page }) => {
   const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.setViewportSize({ width: 390, height: 800 })

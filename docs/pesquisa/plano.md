@@ -46,6 +46,9 @@ Etapa 3 (construída em 26/12/2026, migration 427, envio travado até o Jurídic
 estudos dele, lembrete em 30 dias e registro da resposta, que já vira o motivo do PDF. A equipe envia pelo e-mail do setor. Resposta por link fica para
 depois: depende do envio automático de e-mails.
 
+**Página com fotos (migration 428, 26/12/2026)**: abertura com busca, oito assuntos com foto, três estudos para começar, mapa das UCs e lista com um botão principal por estudo.
+A separação por assunto foi feita pelas palavras do título; a equipe corrige em Estudos publicados, Editar.
+
 ## O que ficou de fora
 - Assinatura eletrônica do termo por cada pessoa: a equipe não tem conta. O termo sai preenchido, é assinado (gov.br ou à mão) e enviado.
 - O gestor confere a coleta pela mesa; no app ele confere a credencial.

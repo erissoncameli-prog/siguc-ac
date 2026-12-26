@@ -185,9 +185,10 @@
           { titulo: 'Baixe o dossiê', texto: 'Em **Outras ações**, clique em **Dossiê para o SEI**. Vem um arquivo .zip com todos os documentos, os pareceres, a decisão e o índice.' },
           { titulo: 'Anote o número do SEI', texto: 'Depois de criar o processo lá, volte à ficha e informe o número em **Registro no SEI**.' },
         ] },
-        { slug: 'pesquisa-acervo', titulo: 'Conferir os estudos publicados', icone: 'search', versao: 2, soMostrar: true, passos: [
+        { slug: 'pesquisa-acervo', titulo: 'Conferir os estudos publicados', icone: 'search', versao: 3, soMostrar: true, passos: [
           { titulo: 'Abra a lista', texto: 'Clique em **Estudos publicados**, no alto da tela. É a mesma lista que o público vê.' },
           { titulo: 'Confira', texto: 'Clique no endereço do estudo e veja se abre a obra certa. Se algo estiver errado, use **Editar**.' },
+          { titulo: 'Marque os assuntos', texto: 'Em **Editar**, marque os assuntos do estudo. O público escolhe por eles, tocando nas fotos da página. O filtro **Sem assunto** mostra os que faltam.' },
           { titulo: 'Confirme', texto: 'Quem confirma é a equipe do DEBIO, no botão **Confirmar**. Se alguém mudar o estudo depois, ele volta a esperar confirmação.' },
           { titulo: 'Pedidos do público', texto: 'Em **E-mail dos pedidos**, informe o e-mail do setor. Ele aparece nos estudos sem texto aberto.' },
         ] },

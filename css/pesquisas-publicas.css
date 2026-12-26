@@ -1,22 +1,76 @@
-/* Banco público de pesquisas (art. 23 da IN SEMAPI nº 1/2021). Topo, campos, botões e tema vêm de css/portal.css. */
+/* Banco público de pesquisas (art. 23 da IN SEMAPI nº 1/2021). Topo, campos, botões e tema vêm de css/portal.css.
+   Texto nunca fica em cima de foto: só a legenda, com fundo próprio. O verde da abertura e do convite é igual nos dois temas. */
+.pp { flex: 1; --pp-verde: #123A26; --pp-claro: #D5E5DB; --pp-ouro: #F2C94C; --pp-ouro-txt: #1B1604; }
+.pp-lim { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+.pp-sec { padding-top: 64px; scroll-margin-top: 8px; }
+.portal .pp h2 { font-size: clamp(25px, 3.2vw, 33px); line-height: 1.14; letter-spacing: -.02em; text-wrap: balance; }
+.portal .pp h2:focus { outline: none; }
 .pp-sub { color: var(--txt-2); margin-top: 6px; }
-.pp-filtros { display: grid; grid-template-columns: 2fr 1.3fr 1fr; gap: 0 14px; margin: 8px 0 18px; }
-.pp-conta { font-size: 15px; color: var(--txt-2); }
-.pp-lista { list-style: none; padding: 0; margin-top: 8px; }
-.pp-lista li { padding: 18px 0; border-top: 1px solid var(--lin); }
-.pp-tit { font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.pp figure { margin: 0; position: relative; overflow: hidden; } .pp figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pp.pp-um .pp-descobre { display: none; }
+/* abertura */
+.pp-abre { display: grid; grid-template-columns: 1fr 1.15fr; min-height: 540px; background: var(--pp-verde); color: #fff; }
+.pp-abre-txt { padding: 48px 32px 48px max(24px, calc((100vw - 1180px) / 2 + 24px)); display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.portal .pp-abre h1 { font-size: clamp(32px, 4.3vw, 52px); line-height: 1.07; letter-spacing: -.03em; }
+.pp-abre-txt > p { font-size: 17px; color: var(--pp-claro); max-width: 46ch; }
+.pp-form label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; } .pp-form div { display: flex; flex-wrap: wrap; gap: 10px; max-width: 520px; }
+.portal .pp-form #pp-q { flex: 1 1 220px; min-width: 0; height: 52px; padding: 0 16px; border: 0; border-radius: var(--r-ctl); background: #fff; color: #0E1A13; font: 17px var(--font-sans); }
+.portal .pp-form #pp-q::placeholder { color: #56655C; opacity: 1; }
+.pp-form button, .portal .pp-chama { display: inline-flex; align-items: center; height: 52px; padding: 0 26px; border: 0; border-radius: var(--r-ctl); background: var(--pp-ouro); color: var(--pp-ouro-txt); font: 700 17px var(--font-sans); text-decoration: none; cursor: pointer; }
+.pp-form button:hover, .portal .pp-chama:hover { background: #FFDB6B; }
+.portal .pp :is(.pp-form input, .pp-form button, .pp-chama):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pp-abre figure img { object-position: 12% 30%; }
+.pp-abre figcaption { position: absolute; right: 12px; bottom: 12px; padding: 5px 10px; border-radius: 6px; background: var(--pp-verde); font-size: 13px; }
+/* assuntos */
+.pp-temas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 18px; margin-top: 24px; align-items: start; }
+.pp-temas button { padding: 0; border: 0; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; display: block; }
+.pp-foto { display: block; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--bg-2); position: relative; } .pp-foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s var(--ease); }
+.pp-temas [aria-pressed="true"] .pp-foto { box-shadow: 0 0 0 4px var(--pp-ouro); }
+.pp-temas b { display: block; margin-top: 10px; font-size: 17px; line-height: 1.3; } .pp-temas small { font-size: 15px; color: var(--txt-2); }
+/* comece por aqui */
+.pp-comece { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 24px; }
+.portal .pp-comece a { display: flex; background: var(--sup); color: var(--txt); font-weight: 400; border-radius: var(--r-in); overflow: hidden; text-decoration: none; box-shadow: var(--sh-1); }
+.pp-comece .pp-foto { flex: 0 0 42%; aspect-ratio: auto; min-height: 190px; border-radius: 0; } .pp-comece .pp-foto img { position: absolute; inset: 0; object-position: 30% 50%; }
+.pp-comece a > span:last-child { padding: 20px 22px; } .pp-comece b { display: block; font-size: 19px; line-height: 1.28; } .pp-comece small { display: block; margin-top: 8px; font-size: 15px; color: var(--txt-2); }
+.pp-comece i { display: block; margin-top: 12px; font-style: normal; font-weight: 700; color: var(--pri-600); }
+.pp-comece a:first-child:nth-last-child(3) { grid-row: span 2; flex-direction: column; } .pp-comece a:first-child:nth-last-child(3) .pp-foto { flex: 1 1 300px; } .pp-comece a:first-child:nth-last-child(3) b { font-size: 23px; }
+@media (hover: hover) { :is(.pp-temas button, .pp-comece a):hover .pp-foto img { transform: scale(1.04); } }
+/* mapa */
+.pp-mapa { margin-top: 72px; padding: 56px 0; background: var(--bg-2); } .pp-mapa > .pp-lim { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px 56px; align-items: center; }
+#pp-mapa svg { display: block; width: 100%; height: auto; margin-top: 20px; overflow: visible; }
+.pp-m-ac { fill: var(--sup); stroke: var(--txt-3); stroke-width: 1.4; } .pp-m-uc { fill: var(--pri-400); opacity: .55; } .pp-m-b { fill: var(--pri-600); stroke: var(--sup); stroke-width: 2; cursor: pointer; }
+.pp-m-uc.on { fill: var(--pp-ouro); opacity: 1; } .pp-m-b.on { fill: #8A6400; }
+.pp-ucs button { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 50px; padding: 6px 12px; border: 0; border-bottom: 1px solid var(--lin-forte); background: none; color: var(--txt); font: 600 16px var(--font-sans); text-align: left; cursor: pointer; }
+.pp-ucs button b { font-size: 19px; font-variant-numeric: tabular-nums; } .pp-ucs button:hover { background: var(--sup); } .pp-ucs [aria-pressed="true"] { background: var(--pp-ouro); color: var(--pp-ouro-txt); }
+.portal .pp .pp-ucs [aria-pressed="true"]:hover { background: var(--pp-ouro); }
+/* lista */
+.pp-filtros { display: grid; grid-template-columns: 1fr 1.2fr 1fr; grid-auto-flow: column; grid-auto-columns: auto; align-items: end; gap: 0 14px; margin: 8px 0 14px; } .pp-filtros .btn { margin-bottom: 2px; }
+.pp-lista { list-style: none; padding: 0; margin: 8px 0 12px; }
+.pp-lista li { padding: 20px 0; border-top: 1px solid var(--lin-forte); }
+.pp-linha { display: flex; align-items: center; gap: 12px 32px; } .pp-linha > div:first-child { flex: 1; min-width: 0; }
+.pp-tit { font-size: 18px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; }
 .pp-meta { font-size: 15px; color: var(--txt-2); margin-top: 4px; overflow-wrap: anywhere; }
 .pp-lista details { margin-top: 8px; } .pp-lista summary { cursor: pointer; color: var(--pri-600); font-weight: 600; padding: 4px 0; }
 .pp-lista details p { white-space: pre-line; margin-top: 6px; max-width: 68ch; }
-.pp-rel { margin-top: 10px; }
-.pp-acoes { display: flex; flex-wrap: wrap; gap: 0 10px; }
-.pp-tit a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--txt-3); text-underline-offset: 3px; } .pp-tit a:hover { color: var(--pri-600); }
+.pp-acoes { flex: none; width: 190px; display: flex; flex-direction: column; gap: 2px; } .portal .pp-acoes .btn { width: 100%; }
+.portal .pp-leve { min-height: 40px; padding: 6px 4px; border: 0; background: none; color: var(--pri-600); font: 600 15px var(--font-sans); text-align: center; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.portal .pp-tit a { color: var(--txt); font-weight: 700; text-decoration: none; } .portal .pp-tit a:hover { color: var(--pri-600); text-decoration: underline; }
 .pp-nota { font-size: 15px; color: var(--txt-2); margin-top: 6px; max-width: 68ch; }
 .pp-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.pp-rodape { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--lin); }
-@media (max-width: 640px) { .pp-filtros { grid-template-columns: 1fr; } }
+/* convite e créditos */
+.pp-convite { margin-top: 72px; display: grid; grid-template-columns: 1fr 1fr; min-height: 340px; background: var(--pp-verde); color: #fff; }
+.pp-convite > div { padding: 48px max(24px, calc((100vw - 1180px) / 2 + 24px)) 48px 48px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; } .pp-convite p { color: var(--pp-claro); max-width: 46ch; } .pp-convite img { object-position: 60% 50%; }
+.pp-fim { padding-top: 28px; padding-bottom: 48px; font-size: 15px; color: var(--txt-2); } .pp-fim p { max-width: 82ch; margin-top: 6px; }
+.pp-fim summary { cursor: pointer; color: var(--pri-600); font-weight: 600; padding: 12px 0; }
+@media (max-width: 860px) {
+  .pp-abre, .pp-convite, .pp-mapa > .pp-lim { grid-template-columns: minmax(0, 1fr); } .pp-abre figure { order: -1; min-height: 270px; } .pp-abre-txt, .pp-convite > div { padding: 32px 20px 40px; } .pp-convite figure { min-height: 240px; }
+  .pp-temas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } .pp-comece { grid-template-columns: minmax(0, 1fr); } .pp-comece a:first-child:nth-last-child(3) .pp-foto { flex-basis: 220px; }
+  .pp-filtros { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; } .pp-sec { padding-top: 48px; } .pp-lim { padding-left: 20px; padding-right: 20px; } .pp-mapa, .pp-convite { margin-top: 48px; }
+}
+@media (max-width: 640px) { .portal .pp-comece a { flex-direction: column; } .pp-comece .pp-foto { flex: 0 0 200px; } .pp-linha { flex-direction: column; align-items: stretch; } .pp-acoes { width: auto; } }
+@media (prefers-reduced-motion: reduce) { .pp-foto img { transition: none; } }
 /* capa: primeira página do PDF */
-.pp-lista .pp-com-capa { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 18px; }
+.pp-lista .pp-com-capa { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 22px; }
 .pp-capa { width: 116px; height: 156px; padding: 0; border: 1px solid var(--lin); border-radius: 6px; overflow: hidden; background: #fff; cursor: pointer; align-self: start; box-shadow: 0 1px 4px rgb(0 0 0 / .14); }
 .pp-capa img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; } .pp-capa:hover { border-color: var(--pri-600); }
 @media (max-width: 640px) { .pp-lista .pp-com-capa { grid-template-columns: 84px minmax(0, 1fr); gap: 0 14px; } .pp-capa { width: 84px; height: 113px; } }

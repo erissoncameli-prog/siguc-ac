@@ -18,20 +18,60 @@
 <body class="mesa">
 <div class="portal">
 <header id="pt-topo" data-ativo="publicas" data-conta="ver"></header>
-<main class="pt-lim">
-<h1>Pesquisas nas Unidades de Conservação do Acre</h1>
-  <p class="pp-sub">Estudos já publicados e pesquisas autorizadas pela SEMA/AC.</p>
-  <form class="pp-filtros" id="pp-filtros" role="search">
-    <label class="pt-campo pp-busca">Buscar<input type="search" id="pp-q" placeholder="Título, autor, espécie ou assunto" autocomplete="off"></label>
-    <label class="pt-campo">Unidade de Conservação<select id="pp-uc"><option value="">Todas</option></select></label>
-    <label class="pt-campo">Mostrar<select id="pp-tipo"><option value="">Tudo</option><option value="aberto">Só com texto completo</option><option value="estudo">Estudos publicados</option><option value="pesquisa">Pesquisas autorizadas</option></select></label>
-  </form>
-  <p class="pp-conta" id="pp-conta" role="status">Carregando…</p>
-  <button type="button" class="btn btn-secondary pp-rel" id="pp-todos" hidden>Ver todos os estudos</button>
-  <ul class="pp-lista" id="pp-lista"></ul>
-  <button type="button" class="btn btn-secondary" id="pp-mais" hidden>Mostrar mais</button>
-  <p class="pp-rodape">Quer pesquisar numa UC estadual? <a href="login-pesquisador.html">Peça a autorização</a>. O ponto exato das coletas não é divulgado.</p>
-  <p class="pp-nota" id="pp-direitos">Os direitos de cada estudo são dos autores e das editoras.</p>
+<main class="pp" id="pp">
+  <section class="pp-abre pp-descobre">
+    <div class="pp-abre-txt">
+      <h1>O que a ciência já descobriu nas florestas do Acre</h1>
+      <p>Estudos publicados e pesquisas autorizadas nas Unidades de Conservação estaduais, reunidos num só lugar.</p>
+      <form class="pp-form" id="pp-form" role="search">
+        <label for="pp-q">Busque por título, autor ou espécie</label>
+        <div><input type="search" id="pp-q" placeholder="Exemplo: primatas" autocomplete="off"><button type="submit">Buscar</button></div>
+      </form>
+      <p id="pp-resumo">Carregando…</p>
+    </div>
+    <figure><img src="../data/pesquisas/sagui.webp" width="1500" height="1000" fetchpriority="high" alt="Sagui-imperador, de bigodes brancos e longos, entre galhos"><figcaption>Sagui-imperador, no Acre. Foto: Fábio Olmos, CC BY</figcaption></figure>
+  </section>
+  <section class="pp-lim pp-sec pp-descobre" id="pp-assuntos" hidden>
+    <h2>Escolha por assunto</h2>
+    <p class="pp-sub">Toque numa foto para ver os estudos daquele tema.</p>
+    <div class="pp-temas" id="pp-temas"></div>
+  </section>
+  <section class="pp-lim pp-sec pp-descobre" id="pp-comece" hidden>
+    <h2>Comece por aqui</h2>
+    <p class="pp-sub">Estudos com o texto completo aberto. As fotos ilustram o tema e não fazem parte dos estudos.</p>
+    <div class="pp-comece" id="pp-destaques"></div>
+  </section>
+  <section class="pp-mapa pp-descobre" id="pp-onde" hidden>
+    <div class="pp-lim">
+      <div><h2>Onde as pesquisas foram feitas</h2><p class="pp-sub">Quanto maior o círculo, mais estudos naquela unidade.</p><div id="pp-mapa"></div></div>
+      <div class="pp-ucs" id="pp-ucs"></div>
+    </div>
+  </section>
+  <section class="pp-lim pp-sec" id="pp-estudos">
+    <h2 id="pp-titulo" tabindex="-1">Todos os estudos</h2>
+    <p class="pp-sub" id="pp-conta" role="status">Carregando…</p>
+    <div class="pp-filtros">
+      <label class="pt-campo">Assunto<select id="pp-assunto"><option value="">Todos</option></select></label>
+      <label class="pt-campo">Unidade de Conservação<select id="pp-uc"><option value="">Todas</option></select></label>
+      <label class="pt-campo">Mostrar<select id="pp-tipo"><option value="">Tudo</option><option value="aberto">Só com texto completo</option><option value="estudo">Estudos publicados</option><option value="pesquisa">Pesquisas autorizadas</option></select></label>
+      <button type="button" class="btn btn-secondary" id="pp-limpar" hidden>Limpar</button>
+    </div>
+    <button type="button" class="btn btn-secondary" id="pp-todos" hidden>Ver todos os estudos</button>
+    <ul class="pp-lista" id="pp-lista"></ul>
+    <button type="button" class="btn btn-secondary" id="pp-mais" hidden>Mostrar mais</button>
+  </section>
+  <section class="pp-convite pp-descobre">
+    <figure><img src="../data/pesquisas/perereca.webp" width="1200" height="836" loading="lazy" alt="Perereca pequena sobre uma folha larga e verde"></figure>
+    <div><h2>Quer pesquisar numa unidade estadual?</h2>
+      <p>O pedido de autorização é feito pela internet. O ponto exato das coletas nunca é divulgado.</p>
+      <a class="pp-chama" href="login-pesquisador.html">Pedir autorização</a></div>
+  </section>
+  <div class="pp-lim pp-fim">
+    <p id="pp-direitos">Os direitos de cada estudo são dos autores e das editoras.</p>
+    <details><summary>Créditos das fotos</summary><p>Todas foram feitas no Acre e publicadas no iNaturalist com licença aberta. Foram reduzidas e recortadas. O número é o da foto no iNaturalist.</p>
+      <p>Licença CC BY 4.0 (creativecommons.org/licenses/by/4.0): sagui-imperador (73819007), borboleta <i>Panacea prola</i> (218250737) e cutiara (73821940), de Fábio Olmos; capivara (59794775), jarina (115572707), taboca (115572997) e floresta com bambu (115573012), de Carlos Otávio Gussoni; lagarto <i>Anolis transversalis</i> (184317047) e perereca <i>Phyllomedusa bicolor</i> (184317020), de Henrique Nogueira; perereca <i>Dendropsophus pauiniensis</i> (168325979), de Vinicius Guerra; cupuaçu (31152366), de Steven Bodzin.</p>
+      <p>Domínio público (CC0): macaco-de-cheiro (160703639) e ariramba (169669691), de Nina Wenóli.</p></details>
+  </div>
 </main>
 <footer id="pt-rodape"></footer>
 </div>
