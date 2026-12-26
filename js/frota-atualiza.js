@@ -39,7 +39,8 @@ async function fatPronto() {
     const { bundleIds: tem } = await LU.getDownloadedBundles()
     const atual = fVersaoAtualApp(), boa = fatLer().boa
     if (rollback) fatRelatar(`A versão ${falhou} não abriu e foi desfeita`)
-    if (rollback && boa && boa !== falhou && tem.includes(boa) && fCmpVersao(boa, atual) > 0) {
+    // Estar abaixo da última boa só acontece depois de uma troca desfeita. Não depende de `rollback`, que se perde se o Android fechar o app.
+    if (boa && fCmpVersao(boa, atual) > 0 && tem.includes(boa) && !(await LU.getBlockedBundles()).bundleIds.includes(boa)) {
       await LU.setNextBundle({ bundleId: boa })
       return LU.reload()
     }

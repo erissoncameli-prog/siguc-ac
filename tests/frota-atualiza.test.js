@@ -88,13 +88,13 @@ test('avisa que abriu já na tela do PIN e na de login, sem esperar a pessoa', a
   expect((await n(outra)).ready).toBe(1)
 })
 
-test('versão que não abre: volta para a última boa, não insiste sozinho e tenta de novo se a pessoa pedir', async ({ page }) => {
+for (const fechou of [false, true]) test(`versão que não abre: volta para a última boa, não insiste sozinho e tenta de novo se a pessoa pedir${fechou ? ' (o Android fechou o app no meio)' : ''}`, async ({ page }) => {
   const { site } = await abrir(page, { nova: '0.0.43' })
   await procurar(page); await reabrir(page)
   await expect.poll(() => page.evaluate(() => fatLer().boa)).toBe('0.0.43')
   site.nova = '0.0.44'; await soltar(page); await procurar(page)
   // a 0.0.44 não chamou ready(): o plugin voltou para o APK e a bloqueou
-  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('sim')); localStorage.setItem('sim', JSON.stringify({ ...s, atual: null, prox: null, rollback: true, antes: '0.0.44', bloq: ['0.0.44'] })) })
+  await page.evaluate(fechou => { const s = JSON.parse(localStorage.getItem('sim')); localStorage.setItem('sim', JSON.stringify({ ...s, atual: null, prox: null, rollback: fechou !== true, antes: '0.0.44', bloq: ['0.0.44'] })) }, fechou)
   await page.reload()
   await expect.poll(() => versao(page).catch(() => null)).toBe('0.0.43')
   await F.pin(page); await soltar(page)
