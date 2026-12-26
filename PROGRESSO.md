@@ -5,10 +5,11 @@
 
 ## Estado atual — 26/12/2026
 
-- **Só a `main` publica na Vercel (26/12, na `main`)**: limite de 100 publicações por dia estourado pelas prévias dos ramos. Desligadas em `vercel.json` para
-  `claude/*`. ⚠️ O site estava parado na versão das 17:04 UTC: **a tela do ASL (`pages/asl.html`) e o cabeçalho da Água pública no celular só entram quando a
-  Vercel aceitar uma publicação da `main`**. Conferir abrindo a página. Regra em `CLAUDE.md`.
-- **Política de Privacidade do pesquisador (26/12, no ramo `claude/dreamy-rubin-qa4g6w`, FALTA publicar)**: página própria, sem login, ligada ao rodapé, ao
+- **SITE SEM ATUALIZAR desde 26/12, 17:04 UTC**: a Vercel recusa publicação nova ("Deployment rate limited", limite de 100 por dia). Ainda fora do ar: **ASL**
+  (`pages/asl.html`), cabeçalho da Água pública no celular e privacidade do pesquisador. O que é só banco (Frota 418, 419 e 423) já vale. A causa eram as prévias
+  dos ramos: desligadas para `claude/*` em `vercel.json` (ramo que não juntou a `main` ainda gasta). Quando a vaga abrir, qualquer envio à `main` publica
+  tudo; conferir abrindo `pages/asl.html`. Regra em `CLAUDE.md`, "só a `main` publica na Vercel".
+- **Política de Privacidade do pesquisador (26/12, na `main`, esperando a Vercel)**: página própria, sem login, ligada ao rodapé, ao
   cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421, 422 e 423 JÁ aplicadas em produção.
   **A 424 (aviso do portal, v2.0) só se aplica DEPOIS de publicar**, porque aponta para a página nova; o aviso de hoje diz, errado, que nada usa posição nem câmera.
   A 423 consertou a política geral, que não abria para quem não tem conta desde 12/08. Pendente do dono: Jurídico revisar o texto e designar o Encarregado
