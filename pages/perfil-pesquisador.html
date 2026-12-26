@@ -386,6 +386,7 @@ let db
 loadEnv().then(({ supabaseUrl, supabaseKey }) => {
   db = createClient(supabaseUrl, supabaseKey)
   carregarLogos()
+  carregarPerfil() // aqui, e não no fim do script: antes disto `db` não existe
 })
 
 let _userId = null
@@ -652,8 +653,6 @@ async function salvarPerfil() {
     btn.disabled = false; sp.style.display = 'none'; txt.style.opacity = '1'
   }
 }
-
-carregarPerfil()
 </script>
 </body>
 </html>
