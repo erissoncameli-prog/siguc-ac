@@ -5,9 +5,9 @@
 
 ## Estado atual — 26/12/2026
 
-- **App Biomonitor no Capacitor 8.7.2 (26/12, no ramo `claude/eloquent-mayer-qcikuk`, falta o "sim" do dono para a `main`)**: `android`, `core` e
+- **App Biomonitor no Capacitor 8.7.2 (26/12, na `main`)**: `android`, `core` e
   `cli`; arquivos gerados pelo `cap sync` em dia no repositório. Workflow novo `biomonitor-apk-conferir.yml` compila no ramo, sem publicar (passou).
-  `pwa/sw.js` biomonitor 87 → 88 (APK novo ao chegar na `main`). Falta: num aparelho real, conferir barra do relógio, barra de baixo e teclado (o cálculo
+  `pwa/sw.js` biomonitor 87 → 88 (APK novo). Falta: num aparelho real, conferir barra do relógio, barra de baixo e teclado (o cálculo
   das margens mudou), câmera, GPS e o envio da ficha em PDF.
 - **Sair de um app não derruba os outros (26/12, na `main`)**: toda
   saída encerra só a sessão deste app; conta desativada encerra todas; falha de rede não desconecta mais ninguém (mesa, login, Socioeconômico,
