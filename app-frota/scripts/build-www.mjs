@@ -34,7 +34,7 @@ mkdirSync(join(WWW, 'vendor/fonts'), { recursive: true })
 // Lista derivada de todo <script src="../js/..."> em pages/frota-app.html.
 const ARQUIVOS_JS = [
   'tema.js', 'observability.js', 'queryLogger.js', 'config.js', 'foto-otimizar.js', 'lgpd.js', 'lgpd-campo.js',
-  'qrcode-generator.js', 'fotos-privadas.js', 'avatar-foto.js', 'pin-baralho.js', 'guia-app.js',
+  'qrcode-generator.js', 'fotos-privadas.js', 'avatar-foto.js', 'pin-baralho.js', 'luz-nav.js', 'guia-app.js',
   'frota-campo.js', 'frota-offline.js', 'frota-sync.js', 'frota-notif-local.js', 'frota-wise.js', 'frota-consumo.js', 'frota-passageiros.js',
   'frota-viagens-status.js', 'frota-guias.js',
   'frota-casca.js', 'frota-cargas.js', 'frota-registros.js', 'frota-motorista.js', 'frota-solicitante.js', 'frota-gestor.js', 'frota-perfil.js', 'frota-acesso.js',
@@ -50,7 +50,7 @@ cpSync(join(RAIZ, 'pwa/icons/logo-frota.png'), join(WWW, 'pwa/icons/logo-frota.p
 // ── CSS (remove @import do Google Fonts — fontes são locais) ──
 // Lista derivada de todo <link rel="stylesheet" href="../css/..."> em
 // pages/frota-app.html.
-const ARQUIVOS_CSS = ['global.css', 'avatar-foto.css', 'pin-baralho.css', 'guia-app.css', 'frota-app.css', 'frota-motorista.css']
+const ARQUIVOS_CSS = ['global.css', 'avatar-foto.css', 'pin-baralho.css', 'luz-nav.css', 'guia-app.css', 'frota-app.css', 'frota-motorista.css']
 for (const f of ARQUIVOS_CSS) {
   let css = readFileSync(join(RAIZ, 'css', f), 'utf8')
   css = css.replace(/@import url\('https:\/\/fonts\.googleapis\.com[^']*'\);?\n?/g, '')

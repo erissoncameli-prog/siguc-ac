@@ -5,6 +5,9 @@
 
 ## Estado atual — 26/12/2026
 
+- **App Frota, luz da barra de volta (26/12, no ramo `claude/lucid-ptolemy-twwk5o`; falta o dono autorizar a `main`)**: a luz que corre de
+  uma aba para outra, com arrasto do dedo, na barra nova. `pwa/sw.js` frota 133 → 134 (publicar gera APK novo). Corrigido junto: na
+  troca de aba a barra alargava por um instante no celular. Conferir no aparelho real.
 - **App Frota, entrega 2 "cara de app" (26/12, na `main`)**: os três perfis
   com quatro abas, folhas que sobem, pedido em 4 passos, botão voltar do Android, vibração, tema claro e escuro, abertura pelo último
   perfil com os dados guardados; código separado por tela. Migration 407 aplicada em produção. `pwa/sw.js` frota 132 → 133 (APK novo).
