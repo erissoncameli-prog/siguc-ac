@@ -46,13 +46,12 @@ function sigucMenuCor(id) {
   document.querySelectorAll('.sb-cor').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cor === id)));
 }
 
-// App de campo do Frota carrega este arquivo só pelos helpers: nada de menu lá.
-const _SIGUC_SEM_MENU = /\/frota-app\.html$/.test(location.pathname) ||
-  new URLSearchParams(location.search).get('embed') === '1';
+// Página embutida numa aba (frota-administrar.html): sem menu.
+const _SIGUC_SEM_MENU = new URLSearchParams(location.search).get('embed') === '1';
 
 // Janelas (js/janelas.js): pilha com Esc/Tab/foco nas telas convertidas (body.mesa) e
 // sigucConfirmar/sigucAviso em todas. Carregado daqui para nenhuma tela de mesa nascer sem ele.
-if (!/\/frota-app\.html$/.test(location.pathname) && !window.SigucJanelas && !document.querySelector('script[src*="janelas.js"]')) {
+if (!window.SigucJanelas && !document.querySelector('script[src*="janelas.js"]')) {
   const s = document.createElement('script');
   const base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/layout\.js(\?.*)?$/, '') : '../js/';
   s.src = base + 'janelas.js';

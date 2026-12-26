@@ -6,7 +6,12 @@
     "androidScheme": "https"
   },
   "android": {
-    "allowMixedContent": false,
-    "adjustMarginsForEdgeToEdge": "auto"
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
   }
 }

@@ -1,108 +1,16 @@
-// ── App Frota — motorista: Início com a viagem no centro e etapas da saída e da chegada ──────────
-// Carregado por pages/frota-app.html, que guarda o estado (_viagens, _motorista, _abastecimentos).
+// ── App Frota — motorista: Início com a viagem no centro, Viagens, Resumo e etapas da saída e da chegada ──
 // Regras (o que projetar, o que bloquear, o que é leitura estranha): js/frota-campo.js.
-// Guardar e enviar: fRegistrarAcao (js/frota-sync.js). Aqui só tela.
+// O que vem do servidor e do celular: js/frota-cargas.js. Abastecer, defeito e avulsa: js/frota-registros.js.
 //
-// Nada desta tela depende de sinal, e nada do que foi digitado se perde: cada etapa salva o rascunho
-// no aparelho a cada toque.
+// Nada daqui depende de sinal, e nada do que foi digitado se perde: cada etapa salva o rascunho a cada toque.
 
-// ── Aviso curto do app: acima da barra, no lugar do toast de computador ────────────────────────
-// eslint-disable-next-line no-func-assign
-toast = function (msg, tipo = 'info') {
-  let el = document.getElementById('fm-aviso')
-  if (!el) {
-    el = document.createElement('div')
-    el.id = 'fm-aviso'; el.setAttribute('role', 'status')
-    document.body.appendChild(el)
-  }
-  el.className = `fm-aviso ${tipo}`
-  el.textContent = msg
-  clearTimeout(el._t)
-  el._t = setTimeout(() => el.remove(), Math.max(3200, String(msg).length * 60))
-}
-// Ao abrir outra tela o aviso da ação anterior sai: ele cobria o título da etapa.
-const fmTirarAviso = () => document.getElementById('fm-aviso')?.remove()
-
-// ── Folha que sobe do pé da tela ───────────────────────────────────────────────────────────────
-// Fecha tocando fora, puxando a alça, no X e no Esc. `fechar` é a função da própria folha.
-function fmPrepararFolha(ov, fechar) {
-  if (ov._folha) return
-  ov._folha = true
-  const card = ov.querySelector('.modal')
-  const alca = document.createElement('div')
-  alca.className = 'fm-alca'
-  card.prepend(alca)
-  ov.addEventListener('click', e => { if (e.target === ov) fechar() })
-  let y0 = null, y = 0
-  const area = [alca, card.querySelector('.modal-header')].filter(Boolean)
-  area.forEach(a => {
-    a.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; y = 0; a.setPointerCapture(e.pointerId) })
-    a.addEventListener('pointermove', e => { if (y0 == null) return; y = Math.max(0, e.clientY - y0); card.style.transform = y ? `translateY(${y}px)` : '' })
-    const soltar = () => { if (y0 == null) return; y0 = null; card.style.transform = ''; if (y > 90) fechar() }
-    a.addEventListener('pointerup', soltar); a.addEventListener('pointercancel', soltar)
-  })
+const fmKm = (v, casas) => {
+  const s = v.km_saida ?? v.horas_saida, c = v.km_chegada ?? v.horas_chegada
+  if (s == null || c == null) return null
+  const n = Math.max(0, c - s)
+  return `${formatNum(n, casas ?? (n % 1 ? 1 : 0))} ${v.veiculo_medidor === 'horimetro' ? 'h' : 'km'}`
 }
 
-// Folha montada na hora. `aoTocar(acao)` recebe o data-a do botão tocado.
-function fmFolha({ titulo, corpo, botoes = '', aoTocar, aoFechar }) {
-  fmTirarAviso()
-  const ov = document.createElement('div')
-  ov.className = 'modal-overlay fm-folha aberto'
-  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
-    <div class="modal-header"><div class="modal-title">${esc(titulo)}</div><button class="modal-close" data-a="fechar" aria-label="Fechar">${bico('x')}</button></div>
-    <div class="modal-body">${corpo}</div>${botoes ? `<div class="modal-footer">${botoes}</div>` : ''}</div>`
-  document.body.appendChild(ov)
-  const antes = document.activeElement
-  const fechar = () => { ov.remove(); if (aoFechar) aoFechar(); if (antes && antes.focus && document.contains(antes)) antes.focus() }
-  fmPrepararFolha(ov, fechar)
-  ov.addEventListener('click', e => {
-    const b = e.target.closest('[data-a]')
-    if (!b) return
-    if (b.dataset.a === 'fechar') return fechar()
-    if (aoTocar) aoTocar(b.dataset.a, { ov, fechar, botao: b })
-  })
-  const foco = ov.querySelector('[data-foco]') || ov.querySelector('.modal-close')
-  if (foco) foco.focus({ preventScroll: true })
-  return { ov, fechar }
-}
-
-function fmPerguntar({ titulo, texto, ok = 'Continuar', cancelar = 'Voltar', perigo = false }) {
-  return new Promise(res => {
-    let resposta = false
-    fmFolha({
-      titulo, corpo: `<p class="fm-texto">${esc(texto)}</p>`,
-      botoes: `<button class="btn btn-secondary" data-a="fechar">${esc(cancelar)}</button><button class="btn ${perigo ? 'btn-perigo' : 'btn-primary'}" data-a="ok">${esc(ok)}</button>`,
-      aoTocar: (a, { fechar }) => { if (a === 'ok') { resposta = true; fechar() } },
-      aoFechar: () => res(resposta),
-    })
-  })
-}
-
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return
-  const folhas = document.querySelectorAll('.modal-overlay.fm-folha.aberto')
-  if (folhas.length) { const x = folhas[folhas.length - 1].querySelector('.modal-close'); if (x) x.click() }
-  else if (_et) etVoltar()
-})
-
-// ── Faixa "Sem sinal" ──────────────────────────────────────────────────────────────────────────
-// navigator.onLine mente quando há Wi-Fi sem internet: a última consulta que caiu também conta.
-let _fmUltimaCaiu = false
-function fmMostrarRede(caiu) {
-  if (caiu != null) _fmUltimaCaiu = caiu
-  const sem = !navigator.onLine || _fmUltimaCaiu
-  document.querySelectorAll('.fm-rede').forEach(el => { el.hidden = !sem })
-}
-window.addEventListener('online', () => fmMostrarRede(false))
-window.addEventListener('offline', () => fmMostrarRede())
-
-// ── Início ─────────────────────────────────────────────────────────────────────────────────────
-const placaHTML = p => p ? `<span class="fin-placa" aria-label="Placa ${esc(p)}"><b>BRASIL</b><span>${esc(p)}</span></span>` : ''
-const fmPrimeiroNome = n => String(n || '').trim().split(/\s+/)[0] || ''
-function fmPassageirosTexto(v) {
-  const n = fpDaViagem(v).length || Number(v.passageiros) || 0
-  return n ? `${n} passageiro${n > 1 ? 's' : ''}` : ''
-}
 function fmQuandoViagem(v) {
   if (fvStatus(v) === 'em_andamento') {
     // O retorno da avulsa é preenchido pelo sistema, não é um combinado.
@@ -113,25 +21,24 @@ function fmQuandoViagem(v) {
 }
 
 function fmLinhaViagem(v) {
-  const d = new Date(v.data_saida_prevista)
-  const curso = fvStatus(v) === 'em_andamento'
-  return `<button type="button" class="fin-ln" onclick="fmDetalheViagem('${v.id}')">
-    <span class="fin-dia">${d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}<b>${d.getDate()}</b></span>
-    <span class="fin-m"><b>${esc(v.destino)}</b><span>${curso ? 'Em viagem' : fcpHora(v.data_saida_prevista)}${v.veiculo_modelo ? `, ${esc(v.veiculo_modelo)}` : ''}</span></span>
-    ${bico('chevron-right')}</button>`
+  const st = fvStatus(v), passada = fvGrupo(v) === 'passada'
+  const apoio = [st === 'em_andamento' ? 'Em viagem' : passada ? '' : fcpHora(v.data_saida_prevista), v.veiculo_modelo ? esc(v.veiculo_modelo) : ''].filter(Boolean).join(', ')
+  return fmLn({ dia: (passada && v.checkout_em) || v.data_saida_prevista, titulo: esc(v.destino), acao: `fmDetalheViagem('${v.id}')`,
+    sub: fmSub(apoio) + (passada && st !== 'concluida' ? fmSub(esc(vLabel(v)), 'aviso') : '') + (v.avarias ? fmSub('Com avaria', 'erro') : ''),
+    dir: passada ? fmKm(v) || '' : '', dirCls: 'forte' })
 }
 
+// ── Início ──
 function renderFmInicio() {
+  if (!_motorista) return fmPintar(`<div class="fin-vazio">Seu cadastro de motorista não foi encontrado. Procure o setor de transporte.</div>`)
   const { centro: v, depois } = fcpCentro(_viagens)
   const curso = !!v && fvStatus(v) === 'em_andamento'
   const ola = curso && v.checkout_em
     ? `Em viagem desde ${fcpDia(v.checkout_em) === 'hoje' ? fcpHora(v.checkout_em) : fcpQuando(v.checkout_em)}`
     : `${fmSaudacao()}, ${esc(fmPrimeiroNome(_motorista.nome))}`
-  const html = `
+  const mudou = fmPintar(`
     <section class="fin-heroi${curso ? ' curso' : ''}" aria-label="${curso ? 'Viagem em andamento' : 'Próxima viagem'}">
-      <div class="fin-topo"><span>${ola}</span>
-        <div class="avatar-foto-wrap" id="fm-foto-wrap" onclick="avatarFotoClicar('fm-foto')" role="button" tabindex="0" aria-label="Ver ou trocar foto">
-          <div class="avatar-foto" id="fm-foto-img">${iniciais(_motorista.nome)}</div></div></div>
+      ${fmHeroiTopo(ola)}
       ${v ? `
         <div class="fin-veic">${placaHTML(v.veiculo_placa)}<span>${esc(v.veiculo_modelo || '')}</span></div>
         <h1>${esc(v.destino)}</h1>
@@ -140,8 +47,8 @@ function renderFmInicio() {
         <button type="button" class="fin-mais" onclick="fmDetalheViagem('${v.id}')">Ver detalhes</button>`
       : `
         <h1>Nenhuma viagem marcada</h1>
-        <p>Quando o setor de transporte marcar uma, ela aparece aqui.</p>
-        <button type="button" class="fca-pri" onclick="motoristaAba('nova')">Sair sem viagem marcada</button>`}
+        <p>${fmSemRede() && !_viagensBase.salvo_em ? 'Este celular ainda não guardou suas viagens. Abra o app uma vez com internet.' : 'Quando o setor de transporte marcar uma, ela aparece aqui.'}</p>
+        <button type="button" class="fca-pri" onclick="abrirAvulsa()">Sair sem viagem marcada</button>`}
     </section>
     <div class="fin-corpo">
       <div id="fin-recusas"></div>
@@ -150,14 +57,10 @@ function renderFmInicio() {
         <button type="button" class="fin-ac" data-guia="defeito" onclick="abrirDefeito(null)">${bico('wrench')}<span>Avisar defeito</span></button>
       </div>
       <div id="fin-fila"></div>
-      ${depois.length ? `<h2 class="fin-tl">Depois desta</h2>${depois.slice(0, 3).map(fmLinhaViagem).join('')}` : ''}
-    </div>`
-  // O refresh de fundo chega a cada 45 s: sem mudança, a tela não é refeita embaixo do dedo.
-  const el = document.getElementById('fm-conteudo')
-  if (el._inicio === html && el.querySelector('.fin-heroi')) { fmPintarFila(); fmPintarAvatarMotorista(); return }
-  el.innerHTML = html; el._inicio = html
-  fmRegistrarAvatarMotorista()
-  fmPintarAvatarMotorista()
+      ${depois.length ? fmTL('Depois desta') + depois.slice(0, 3).map(fmLinhaViagem).join('') : ''}
+      ${v && !curso ? fmLn({ icone: 'plus', titulo: 'Sair sem viagem marcada', acao: 'abrirAvulsa()' }) : ''}
+    </div>`)
+  if (mudou) fmPintarAvatar()
   fmPintarFila()
 }
 
@@ -174,39 +77,145 @@ async function fmPintarFila() {
   const rec = document.getElementById('fin-recusas'), fila = document.getElementById('fin-fila')
   if (!rec || !fila) return
   const recusadas = acoes.filter(a => a.erro)
-  rec.innerHTML = recusadas.map(a => `<button type="button" class="fin-recusa" onclick="fmResolverRecusa('${a.uuid_cliente}')">
+  rec.innerHTML = (_sessaoAcabou ? `<button type="button" class="fin-recusa" onclick="mostrarLoginFrota()">${bico('key')}<span class="fin-m"><b>Entre de novo no app</b><span>Sua sessão terminou. O que você registra fica guardado até lá.</span></span><em>Entrar</em></button>` : '')
+    + recusadas.map(a => `<button type="button" class="fin-recusa" onclick="fmResolverRecusa('${a.uuid_cliente}')">
     ${bico('alert-triangle')}<span class="fin-m"><b>${esc(fmTituloRecusa(a))}</b><span>${esc(a.erro)}</span></span><em>Resolver</em></button>`).join('')
   const n = acoes.length - recusadas.length
-  fila.innerHTML = n ? `<button type="button" class="fin-guardado" onclick="motoristaAba('config')">${bico('clock')}
-    <span>${n} registro${n > 1 ? 's' : ''} guardado${n > 1 ? 's' : ''} no celular. ${navigator.onLine && !_fmUltimaCaiu ? 'Enviando.' : 'Vai sozinho quando houver sinal.'}</span></button>` : ''
+  fila.innerHTML = n ? `<button type="button" class="fin-guardado" onclick="fmAba('perfil')">${bico('clock')}
+    <span>${n} registro${n > 1 ? 's' : ''} guardado${n > 1 ? 's' : ''} no celular. ${fmSemRede() ? 'Vai sozinho quando houver sinal.' : 'Enviando.'}</span></button>` : ''
 }
 
-function renderFmSolicitacoes() {
-  const g = fvAgrupar(_viagens)
-  const bloco = (t, l) => l.length ? `<h2 class="fin-tl">${t}</h2>${l.map(fmLinhaViagem).join('')}` : ''
-  document.getElementById('fm-conteudo').innerHTML = g.andamento.length + g.futura.length
-    ? `<div>${bloco('Em viagem', g.andamento)}${bloco('Próximas', g.futura)}</div>`
-    : `<div class="fin-vazio">Nenhuma viagem marcada para você.</div>`
+// ── Viagens, abastecimentos e manutenção ──
+const _fmLista = { ver: 'viagens', busca: '', limite: 15 }
+function fmListaVer(ver) { Object.assign(_fmLista, { ver, busca: '', limite: 15 }); renderFmViagens() }
+function fmListaMais() { _fmLista.limite += 20; fmPintarLista() }
+function fmListaBuscar(t) { Object.assign(_fmLista, { busca: t.trim().toLowerCase(), limite: 15 }); fmPintarLista() }
+
+const FM_ABAST = { na_fila: ['Guardado no celular', 'aviso'], pendente: ['Em conferência', ''], validado: ['Conferido', 'boa'], rejeitado: ['Recusado', 'erro'] }
+const FM_MANUT = { aguardando_analise: ['Em análise', 'aviso'], aberta: ['Aberta', 'aviso'], em_andamento: ['Em conserto', 'aviso'], concluida: ['Pronta', 'boa'], cancelada: ['Cancelada', ''], descartada: ['Descartada', ''] }
+const FM_MANUT_TIPO = { preventiva: 'Revisão', corretiva: 'Conserto', comunicado: 'Defeito avisado' }
+
+function fmListaAtual() {
+  const tem = (...t) => t.some(x => String(x || '').toLowerCase().includes(_fmLista.busca))
+  if (_fmLista.ver === 'abastecimentos') return { itens: _abastecimentos.filter(a => tem(a.codigo, a.placa, a.modelo)), vazio: 'Nenhum abastecimento registrado.',
+    linha: a => fmLn({ dia: a.data_hora, titulo: `${formatNum(a.litros, 2)} litros, ${formatBRL(a.valor_total)}`, acao: `fmDetalheAbastecimento('${a.id}')`,
+      sub: fmSub(`${esc(a.modelo || '')}, ${esc(a.placa || '')}`) + fmSub(...FM_ABAST[a.status] || ['']) }) }
+  if (_fmLista.ver === 'manutencao') return { itens: _manutencoes.filter(m => tem(m.descricao, m.placa, m.codigo)), vazio: 'Nenhum defeito avisado e nenhuma manutenção nos seus veículos.',
+    linha: m => fmLn({ dia: m.data_referencia, titulo: esc(String(m.descricao || FM_MANUT_TIPO[m.tipo] || 'Manutenção').slice(0, 90)), acao: `fmDetalheManutencao('${m.item_id}')`,
+      sub: fmSub(`${esc(m.veiculo_modelo || m.modelo || '')}, ${esc(m.placa || '')}`) + fmSub(...FM_MANUT[m.status] || [esc(m.status || '')]) }) }
+  return { itens: fvAgrupar(_viagens).passada.filter(v => tem(v.destino, v.veiculo_placa)), vazio: 'As viagens feitas aparecem aqui.', linha: fmLinhaViagem }
+}
+function fmListaHTML() {
+  const { itens, vazio, linha } = fmListaAtual(), falta = itens.length - _fmLista.limite
+  return (itens.length ? itens.slice(0, _fmLista.limite).map(linha).join('') : `<div class="fin-vazio">${_fmLista.busca ? 'Nada encontrado.' : vazio}</div>`)
+    + (falta > 0 ? `<button type="button" class="fcs-mais" onclick="fmListaMais()">Ver mais (faltam ${falta})</button>` : '')
+}
+// Só a lista: refazer o campo de busca tiraria o teclado da tela.
+function fmPintarLista() { document.getElementById('fm-lista').innerHTML = fmListaHTML() }
+
+function renderFmViagens() {
+  const g = fvAgrupar(_viagens), viagens = _fmLista.ver === 'viagens'
+  const total = { viagens: g.passada, abastecimentos: _abastecimentos, manutencao: _manutencoes }[_fmLista.ver].length
+  fmPintar(`${fmTitulo('Viagens')}
+    ${fmChips([['viagens', 'Viagens'], ['abastecimentos', 'Combustível'], ['manutencao', 'Manutenção']], _fmLista.ver, 'fmListaVer')}
+    <div class="fcs-corpo">
+      ${viagens ? `${g.andamento.length ? fmTL('Em viagem') + g.andamento.map(fmLinhaViagem).join('') : ''}
+        ${fmTL('Próximas')}${g.futura.length ? g.futura.map(fmLinhaViagem).join('') : '<p class="fm-texto fraco" style="margin:6px 4px 10px">Nenhuma marcada.</p>'}
+        ${g.andamento.length ? '' : fmLn({ icone: 'plus', titulo: 'Sair sem viagem marcada', acao: 'abrirAvulsa()' })}
+        ${fmTL('Feitas')}` : ''}
+      ${total > 8 || _fmLista.busca ? `<input type="search" class="fcs-busca" value="${esc(_fmLista.busca)}" placeholder="${viagens ? 'Destino ou placa' : 'Placa ou descrição'}" aria-label="Procurar" oninput="fmListaBuscar(this.value)">` : ''}
+      <div id="fm-lista">${fmListaHTML()}</div>
+    </div>`)
+}
+
+function fmDetalheAbastecimento(id) {
+  const a = _abastecimentos.find(x => String(x.id) === id)
+  if (!a) return
+  const recusado = a.status === 'rejeitado'
+  fmFolha({
+    titulo: a.codigo || 'Abastecimento',
+    corpo: [fmDet('Situação', `<b>${(FM_ABAST[a.status] || [''])[0]}</b>${recusado && a.motivo_rejeicao ? `<br>${esc(a.motivo_rejeicao)}` : ''}`),
+      fmDet('Quando', fcpQuando(a.data_hora)), fmDet('Veículo', `${esc(a.modelo || '')} (${esc(a.placa || '')})`),
+      fmDet('Litros', formatNum(a.litros, 2)), fmDet('Total', formatBRL(a.valor_total)), fmDet('Painel', a.medida_no_abastecimento != null ? `${formatNum(a.medida_no_abastecimento, 0)} ${a.medidor === 'horimetro' ? 'h' : 'km'}` : ''),
+      fmDet('Posto', esc(a.posto_nome || ''))].join(''),
+    botoes: recusado ? '<button class="fca-pri" data-a="refazer">Registrar de novo</button>' : '',
+    aoTocar: (x, { fechar }) => { if (x === 'refazer') { fechar(); abrirAbastecimento(null) } },
+  })
+}
+
+// Peças e serviços vêm do servidor, sem preço (decisão de produto, migration 232).
+async function fmDetalheManutencao(id) {
+  const m = _manutencoes.find(x => x.item_id === id)
+  if (!m) return
+  const { ov } = fmFolha({
+    titulo: m.codigo ? `${FM_MANUT_TIPO[m.tipo] || 'Manutenção'} ${m.codigo}` : FM_MANUT_TIPO[m.tipo] || 'Manutenção',
+    corpo: [fmDet('Situação', `<b>${(FM_MANUT[m.status] || [esc(m.status || '')])[0]}</b>`), fmDet('Veículo', `${esc(m.veiculo_modelo || m.modelo || '')} (${esc(m.placa || '')})`),
+      fmDet('O que é', esc(m.descricao || '')), fmDet('Aberta', fcpQuando(m.data_referencia)), fmDet('Pronta', m.data_conclusao ? formatData(m.data_conclusao) : ''),
+      m.os_id ? '<div data-pecas></div>' : ''].join(''),
+  })
+  if (!m.os_id) return
+  const itens = await fmBuscar(() => db.rpc('frota_manutencao_itens', { p_os_id: m.os_id }), 8e3)
+  const alvo = ov.querySelector('[data-pecas]')
+  alvo.innerHTML = itens == null ? '<p class="fm-texto fraco">As peças trocadas só aparecem com internet.</p>'
+    : itens.length ? fmDet('Peças', itens.map(i => `${formatNum(i.quantidade, i.quantidade % 1 ? 2 : 0)}× ${esc(i.descricao)}${i.marca ? `, ${esc(i.marca)}` : ''}`).join('<br>')) : ''
+}
+
+// ── Resumo: números do mês, com os seis últimos para escolher ──
+const _mesChave = d => d.getFullYear() * 12 + d.getMonth()
+let _fmMes = null
+function fmResumoMes(mes) { _fmMes = mes; renderFmResumo() }
+const fmDataViagem = v => new Date(v.checkin_em || v.data_saida_prevista)
+// `valor(mes)` = altura da barra; `acao` recebe a chave do mês.
+function fmBarras(escolhido, valor, rotulo, acao) {
+  const hoje = _mesChave(new Date()), meses = [5, 4, 3, 2, 1, 0].map(i => hoje - i), max = Math.max(1, ...meses.map(valor))
+  return `<div class="fcs-barras" role="group" aria-label="${esc(rotulo)} por mês">${meses.map(m => {
+    const d = new Date(Math.floor(m / 12), m % 12, 1), n = valor(m)
+    return `<button type="button" aria-pressed="${m === escolhido}" aria-label="${d.toLocaleDateString('pt-BR', { month: 'long' })}: ${n} ${esc(rotulo.toLowerCase())}" onclick="${acao}(${m})">${n || ''}<i style="height:${n ? 8 + Math.round(n / max * 104) : 3}px"></i>${d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</button>`
+  }).join('')}</div>`
+}
+function fmConsumoPorVeiculo(abast) {
+  const por = {}
+  abast.filter(a => a.status !== 'rejeitado').forEach(a => { (por[a.veiculo_id] = por[a.veiculo_id] || { placa: a.placa, modelo: a.modelo, medidor: a.medidor, regs: [] }).regs.push(a) })
+  return Object.values(por).map(v => ({ ...v, consumo: frotaConsumoVeiculo(v.regs, v.medidor), litros: v.regs.reduce((s, a) => s + Number(a.litros_final || 0), 0), valor: v.regs.reduce((s, a) => s + Number(a.valor_final || 0), 0) }))
+}
+function renderFmResumo() {
+  const mes = _fmMes ?? _mesChave(new Date())
+  const feitas = _viagens.filter(v => fvStatus(v) === 'concluida'), doMes = feitas.filter(v => _mesChave(fmDataViagem(v)) === mes)
+  const soma = (l, s, c) => l.reduce((t, v) => t + (v[s] != null && v[c] != null ? Math.max(0, v[c] - v[s]) : 0), 0)
+  const km = soma(doMes.filter(v => v.veiculo_medidor !== 'horimetro'), 'km_saida', 'km_chegada'), horas = soma(doMes.filter(v => v.veiculo_medidor === 'horimetro'), 'horas_saida', 'horas_chegada')
+  const abMes = _abastecimentos.filter(a => _mesChave(new Date(a.data_hora)) === mes)
+  const kml = frotaConsumoAgregado(fmConsumoPorVeiculo(abMes).filter(v => v.medidor !== 'horimetro').map(v => v.consumo), 'hodometro')
+  const danos = doMes.filter(v => v.avarias).length, veiculos = fmConsumoPorVeiculo(_abastecimentos)
+  const nome = new Date(Math.floor(mes / 12), mes % 12, 1).toLocaleDateString('pt-BR', { month: 'long' })
+  fmPintar(`${fmTitulo(nome)}
+    <div class="fcs-num">${fmNum(doMes.length, doMes.length === 1 ? 'viagem' : 'viagens')}${fmNum(formatNum(km, 0), 'km rodados')}
+      ${fmNum(kml ? formatNum(kml, 1) : '—', kml ? 'km por litro' : 'km por litro (precisa de 2 abastecimentos no mês)')}${fmNum(danos, danos === 1 ? 'viagem com avaria' : 'viagens com avaria', { cls: danos ? 'erro' : '' })}</div>
+    <div class="fcs-corpo">
+      ${horas ? `<p class="fm-texto fraco" style="margin:10px 4px 0">Mais ${formatNum(horas, 1)} horas de uso em veículo com horímetro.</p>` : ''}
+      ${fmTL('Viagens por mês')}${fmBarras(mes, m => feitas.filter(v => _mesChave(fmDataViagem(v)) === m).length, 'Viagens', 'fmResumoMes')}
+      ${veiculos.length ? fmTL('Consumo de cada veículo') + veiculos.map(v => fmLn({ icone: 'fuel', titulo: `${esc(v.modelo || '')}, ${esc(v.placa || '')}`, seta: false,
+        sub: fmSub(`${formatNum(v.litros, 0)} litros, ${formatBRL(v.valor)}`), dir: v.consumo ? frotaConsumoTexto(v.consumo) : 'Falta 1 abastecimento', dirCls: v.consumo ? 'forte' : '' })).join('') : ''}
+    </div>`)
 }
 
 // ── Detalhe da viagem, com o botão da vez ──────────────────────────────────────────────────────
 function fmDetalheViagem(id) {
   const v = _viagens.find(x => x.id === id)
   if (!v) return
-  const st = fvStatus(v)
-  const linha = (rot, val) => val ? `<div class="fin-det"><span>${rot}</span><div>${val}</div></div>` : ''
-  const un = v.veiculo_medidor === 'horimetro' ? 'h' : 'km'
-  const saida = v.km_saida ?? v.horas_saida
+  const st = fvStatus(v), un = v.veiculo_medidor === 'horimetro' ? 'h' : 'km', saida = v.km_saida ?? v.horas_saida, chegada = v.km_chegada ?? v.horas_chegada
+  const com = n => n != null ? `, com ${formatNum(n, n % 1 ? 1 : 0)} ${un}` : ''
   fmFolha({
     titulo: v.destino,
     corpo: [
-      linha('Situação', `<b>${esc(vLabel(v))}</b>${v.aberta_direto ? ', sem viagem marcada' : ''}`),
-      linha('Saída', st === 'em_andamento' && v.checkout_em ? `${fcpQuando(v.checkout_em)}${saida != null ? `, com ${formatNum(saida, saida % 1 ? 1 : 0)} ${un}` : ''}` : fcpQuando(v.data_saida_prevista)),
-      v.aberta_direto ? '' : linha('Retorno', fcpQuando(v.data_retorno_prevista)),
-      linha('Veículo', `${esc(v.veiculo_modelo || '')} ${v.veiculo_placa ? `(${esc(v.veiculo_placa)})` : ''}`),
-      linha('Motivo', esc(v.finalidade || '')),
-      linha('Pedida por', v.solicitante_nome ? `${esc(v.solicitante_nome)}${v.solicitante_telefone ? `<br>${fmLinkWhatsapp(v.solicitante_telefone)}` : ''}` : ''),
-      linha('Passageiros', fpDaViagem(v).length ? fpResumoHTML(v) : fmPassageirosTexto(v)),
+      fmDet('Situação', `<b>${esc(vLabel(v))}</b>${v.aberta_direto ? ', sem viagem marcada' : ''}`),
+      fmDet('Saída', v.checkout_em ? fcpQuando(v.checkout_em) + com(saida) : fcpQuando(v.data_saida_prevista)),
+      v.checkin_em ? fmDet('Chegada', fcpQuando(v.checkin_em) + com(chegada)) : v.aberta_direto ? '' : fmDet('Retorno', fcpQuando(v.data_retorno_prevista)),
+      fmDet('Rodou', fmKm(v)),
+      fmDet('Veículo', `${esc(v.veiculo_modelo || '')} ${v.veiculo_placa ? `(${esc(v.veiculo_placa)})` : ''}`.trim()),
+      fmDet('Motivo', esc(v.finalidade || '')),
+      fmDet('Pedida por', v.solicitante_nome ? `${esc(v.solicitante_nome)}${v.solicitante_telefone ? `<br>${fmLinkWhatsapp(v.solicitante_telefone)}` : ''}` : ''),
+      fmDet('Passageiros', fpDaViagem(v).length ? fpResumoHTML(v) : fmPassageirosTexto(v)),
+      fmDet('Avaria', esc(v.avarias || '')),
     ].join(''),
     botoes: st === 'aprovada' ? '<button class="fca-pri" data-a="iniciar">Iniciar viagem</button>'
       : st === 'em_andamento' ? '<button class="fca-pri" data-a="concluir">Concluir viagem</button>' : '',
@@ -221,7 +230,7 @@ async function fmResolverRecusa(uuid) {
   if (!a) return
   const leitura = fcpErroDeLeitura(a.erro) && a.payload.p_medida != null
   const presos = fcpDependentes(a, todas)
-  const depois = async () => { await fmReprojetar(); atualizarBadgePendentesSync(); renderFilaFrota(); fSyncRodar() }
+  const depois = async () => { await fmReprojetar(); fmRepintar(); atualizarBadgePendentesSync(); renderFilaFrota(); fSyncRodar() }
   fmFolha({
     titulo: fmTituloRecusa(a),
     corpo: `<p class="fm-texto">${esc(a.erro || 'O servidor não aceitou o registro.')}</p>
@@ -302,7 +311,7 @@ async function etAbrir(tipo, id) {
   fmTirarAviso()
   const el = document.createElement('div')
   el.id = 'fm-etapas'; el.className = 'fet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true')
-  el.innerHTML = '<div class="fm-rede" hidden>Sem sinal. Pode usar normalmente.</div><div class="fet-tela"></div><input type="file" accept="image/*" capture="environment" hidden>'
+  el.innerHTML = '<div class="fm-rede" hidden></div><div class="fet-tela"></div><input type="file" accept="image/*" capture="environment" hidden>'
   document.getElementById('fm-etapas')?.remove()
   document.body.appendChild(el)
   document.body.classList.add('fet-aberta')
@@ -310,7 +319,7 @@ async function etAbrir(tipo, id) {
   el.addEventListener('input', etDigitar)
   el.addEventListener('keydown', etTeclado)
   el.querySelector('input[type=file]').addEventListener('change', etFoto)
-  fmMostrarRede()
+  fmMostrarRede(); fmCorTopo()
   etDesenhar('avancar')
 }
 
@@ -329,6 +338,7 @@ function etFechar() {
   _et = null
   document.getElementById('fm-etapas')?.remove()
   document.body.classList.remove('fet-aberta')
+  fmCorTopo()
 }
 function etVoltar() {
   if (!_et || _et.enviando) return
@@ -568,6 +578,7 @@ async function etConfirmar() {
     document.querySelector('#fm-etapas [data-campo="danoTxt"]').focus(); return
   }
   const agora = new Date().toISOString() // a hora do toque: nem a do GPS, nem a do envio
+  fmVibrar()
   et.enviando = true; etPintarPe()
   const gps = await etPedirGps()
   const payload = {
@@ -587,11 +598,11 @@ async function etConfirmar() {
   await fRascunhoApagar(etNome())
   etFechar()
   await fmReprojetar()
-  motoristaAba('inicio')
+  fmAba('inicio')
   atualizarBadgePendentesSync()
   toast((saida ? `Viagem iniciada às ${fcpHora(agora)}.` : `Viagem concluída${rodou ? `, ${formatNum(rodou, rodou % 1 ? 1 : 0)} ${et.v.veiculo_medidor === 'horimetro' ? 'h' : 'km'}` : ''}.`)
     + (r.situacao === 'guardado' ? ' Guardada no celular.' : ''), 'success')
-  if (r.situacao === 'enviado') carregarViagensMotorista(true)
+  if (r.situacao === 'enviado') fmAtualizarMotorista()
 }
 
 // ── Rascunho das folhas com campos fixos (abastecer, defeito) e da viagem avulsa ───────────────

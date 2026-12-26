@@ -103,13 +103,13 @@ function fpFormHTML(opts) {
          <input class="form-control" id="fp-nome" placeholder="Nome do passageiro" maxlength="120"
                 autocomplete="off" oninput="fpNomeAlterado()" style="width:100%">
          <div id="fp-resultados" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;
-              background:#fff;border:1px solid #E5E7EB;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.1);
+              background:var(--fp-papel,#fff);border:1px solid var(--fp-lin,#E5E7EB);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.1);
               max-height:220px;overflow-y:auto;margin-top:2px"></div>
        </div>`
   const linha = compacto
     ? `<div style="display:flex;flex-direction:column;gap:8px">
          ${campoNome}
-         <select class="form-control" id="fp-sexo">${FP_SEXOS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('')}</select>
+         <label class="form-label">Sexo (se quiser)<select class="form-control" id="fp-sexo">${FP_SEXOS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('')}</select></label>
        </div>`
     : `<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
          <div style="flex:2;min-width:180px">${campoNome}</div>
@@ -121,9 +121,9 @@ function fpFormHTML(opts) {
       <label class="form-label">Passageiros</label>
       <div id="fp-lista" style="margin-bottom:8px"></div>
       ${linha}
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#374151;margin:10px 0 0;cursor:pointer">
+      <label style="display:flex;align-items:center;gap:8px;font-size:var(--fp-f1,13px);color:var(--fp-tx,#374151);margin:10px 0 0;cursor:pointer">
         <input type="checkbox" id="fp-tem-nec" onchange="fpToggleNecessidade()" style="width:16px;height:16px">
-        Precisa de necessidade específica (acessibilidade, limitação)
+        Tem necessidade específica (acessibilidade, limitação)
       </label>
       <div id="fp-nec-campo" style="display:none;margin-top:8px">
         <input class="form-control" id="fp-nec" list="dl-fp-necessidades" maxlength="200"
@@ -132,7 +132,7 @@ function fpFormHTML(opts) {
       </div>
       <button type="button" class="btn btn-secondary btn-sm" onclick="fpAdicionar()"
               style="margin-top:10px${compacto ? ';width:100%' : ''}">Adicionar passageiro</button>
-      <div style="font-size:11px;color:#9CA3AF;margin-top:8px;line-height:1.5">
+      <div style="font-size:var(--fp-f2,11px);color:var(--fp-fraco,#9CA3AF);margin-top:8px;line-height:1.5">
         Informe só o que a viagem exige. A necessidade específica é usada para escalar
         um veículo adequado, fica visível ao motorista escalado e à gestão da frota, e
         é apagada 90 dias depois da viagem.
@@ -174,8 +174,8 @@ function fpRenderResultados() {
   if (!el) return
   if (!_fpUltimosResultados.length) { el.innerHTML = ''; el.style.display = 'none'; return }
   el.innerHTML = _fpUltimosResultados.map((u, i) => `
-    <div style="padding:7px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid #F3F4F6" onclick="fpEscolherUsuario(${i})">
-      ${esc(u.nome_completo)}${u.telefone ? `<span style="color:#9CA3AF"> · ${esc(u.telefone)}</span>` : ''}
+    <div style="padding:var(--fp-folga,7px 10px);cursor:pointer;font-size:var(--fp-f1,13px);border-bottom:1px solid var(--fp-lin,#F3F4F6)" onclick="fpEscolherUsuario(${i})">
+      ${esc(u.nome_completo)}${u.telefone ? `<span style="color:var(--fp-fraco,#9CA3AF)"> · ${esc(u.telefone)}</span>` : ''}
     </div>`).join('')
   el.style.display = ''
 }
@@ -201,14 +201,14 @@ function fpRenderLista() {
   const el = document.getElementById('fp-lista')
   if (!el) return
   el.innerHTML = !_fpLista.length
-    ? '<div style="font-size:12px;color:#9CA3AF">Nenhum passageiro adicionado</div>'
+    ? '<div style="font-size:var(--fp-f1,12px);color:var(--fp-fraco,#9CA3AF)">Nenhum passageiro adicionado</div>'
     : _fpLista.map((p, i) => `
-      <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F3F4F6;font-size:13px">
+      <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--fp-lin,#F3F4F6);font-size:var(--fp-f1,13px)">
         <span style="flex:1;min-width:0">
-          <strong>${esc(p.nome)}</strong>${p.sexo ? `<span style="color:#9CA3AF"> · ${FP_SEXO_LABEL[p.sexo] || ''}</span>` : ''}${p.usuario_id ? `<span style="color:#059669"> · cadastrado no sistema</span>` : ''}
-          ${p.necessidade_especifica ? `<div style="font-size:11px;color:#92400E">Necessidade específica: ${esc(p.necessidade_especifica)}</div>` : ''}
+          <strong>${esc(p.nome)}</strong>${p.sexo ? `<span style="color:var(--fp-fraco,#9CA3AF)"> · ${FP_SEXO_LABEL[p.sexo] || ''}</span>` : ''}${p.usuario_id ? `<span style="color:var(--fp-ok,#059669)"> · cadastrado no sistema</span>` : ''}
+          ${p.necessidade_especifica ? `<div style="font-size:var(--fp-f2,11px);color:var(--fp-aviso-tx,#92400E)">Necessidade específica: ${esc(p.necessidade_especifica)}</div>` : ''}
         </span>
-        <button type="button" class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="fpRemover(${i})">${bico('trash')}</button>
+        <button type="button" class="btn btn-xs btn-ghost" style="color:var(--fp-erro,#DC2626)" aria-label="Tirar ${esc(p.nome)}" onclick="fpRemover(${i})">${bico('trash')}</button>
       </div>`).join('')
   bIconsAplicar(el)
   fpSincronizarContagem()
@@ -279,10 +279,10 @@ function fpResumoHTML(v) {
   const pax = fpDaViagem(v)
   if (!pax.length) return ''
   return `<div style="margin-top:6px">${pax.map(p => `
-    <div style="font-size:12px;padding:3px 0">
-      ${esc(p.nome)}${p.sexo ? `<span style="color:#9CA3AF"> · ${FP_SEXO_LABEL[p.sexo] || ''}</span>` : ''}
+    <div style="font-size:var(--fp-f1,12px);padding:3px 0">
+      ${esc(p.nome)}${p.sexo ? `<span style="color:var(--fp-fraco,#9CA3AF)"> · ${FP_SEXO_LABEL[p.sexo] || ''}</span>` : ''}
       ${p.necessidade_especifica
-        ? `<span style="display:inline-block;background:#FEF3C7;color:#92400E;border-radius:6px;padding:1px 7px;margin-left:6px">${esc(p.necessidade_especifica)}</span>`
+        ? `<span style="display:inline-block;background:var(--fp-aviso-bg,#FEF3C7);color:var(--fp-aviso-tx,#92400E);border-radius:6px;padding:1px 7px;margin-left:6px">${esc(p.necessidade_especifica)}</span>`
         : ''}
     </div>`).join('')}</div>`
 }
@@ -292,8 +292,8 @@ function fpResumoHTML(v) {
 function fpAlertaNecessidadesHTML(v) {
   const comNec = fpDaViagem(v).filter(p => p.necessidade_especifica)
   if (!comNec.length) return ''
-  return `<div style="font-size:12px;background:#FEF3C7;color:#92400E;padding:8px 12px;border-radius:8px;margin-bottom:14px">
-    <strong>${comNec.length} passageiro(s) com necessidade específica</strong> — considere um veículo adequado.
+  return `<div style="font-size:var(--fp-f1,12px);background:var(--fp-aviso-bg,#FEF3C7);color:var(--fp-aviso-tx,#92400E);padding:8px 12px;border-radius:8px;margin-bottom:14px">
+    <strong>${comNec.length === 1 ? '1 passageiro tem' : `${comNec.length} passageiros têm`} necessidade específica.</strong> Escolha um veículo adequado.
     ${comNec.map(p => `<div style="margin-top:4px">${esc(p.nome)}: ${esc(p.necessidade_especifica)}</div>`).join('')}
   </div>`
 }
@@ -372,9 +372,9 @@ function fpAvisoDivisaoHTML(veiculos, total, capacidadeTotal, preSelecionado) {
   const falta = (total || 0) - (capacidadeTotal || 0)
   return `<strong>${total} passageiros não cabem em um veículo só.</strong>
     ${preSelecionado
-      ? `Já escalamos ${veiculos} veículos com os passageiros divididos entre eles — confira abaixo e ajuste se precisar.`
-      : `Dividimos o grupo em ${veiculos} veículos com os passageiros já repartidos — escolha o veículo e o motorista de cada um abaixo.`}
-    ${falta > 0 ? `<div style="margin-top:4px">Atenção: ainda faltam lugares para ${falta} passageiro(s) — não há veículo disponível suficiente nesse período.</div>` : ''}`
+      ? `Já escalamos ${veiculos} veículos com os passageiros divididos entre eles. Confira abaixo e ajuste se precisar.`
+      : `Dividimos o grupo em ${veiculos} veículos com os passageiros já repartidos. Escolha o veículo e o motorista de cada um.`}
+    ${falta > 0 ? `<div style="margin-top:4px">Ainda faltam lugares para ${falta === 1 ? '1 passageiro' : `${falta} passageiros`}: não há veículo livre suficiente nesse período.</div>` : ''}`
 }
 
 // Move um passageiro pra `novoIndice`. Resincroniza só a contagem das
@@ -416,9 +416,9 @@ function fpChipsLinhaHTML(linhas, i, viagem, onMoverFn) {
     l.passageiro_ids.map(id => {
       const p = porId[id]
       if (!p) return ''
-      return `<div style="display:flex;align-items:center;gap:6px;font-size:12px;background:#F9FAFB;border-radius:6px;padding:4px 8px">
-        <span style="flex:1;min-width:0">${esc(p.nome)}${p.necessidade_especifica ? `<span style="color:#92400E"> · ${esc(p.necessidade_especifica)}</span>` : ''}</span>
-        <select style="font-size:11px;padding:2px 4px;width:auto" onchange="${onMoverFn}('${id}', parseInt(this.value))">
+      return `<div style="display:flex;align-items:center;gap:6px;font-size:var(--fp-f1,12px);background:var(--fp-sup,#F9FAFB);border-radius:6px;padding:4px 8px">
+        <span style="flex:1;min-width:0">${esc(p.nome)}${p.necessidade_especifica ? `<span style="color:var(--fp-aviso-tx,#92400E)"> · ${esc(p.necessidade_especifica)}</span>` : ''}</span>
+        <select style="font-size:var(--fp-f2,11px);padding:2px 4px;width:auto;min-height:var(--fp-toque,auto)" onchange="${onMoverFn}('${id}', parseInt(this.value))">
           ${linhas.map((_, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>Veículo ${j + 1}</option>`).join('')}
         </select>
       </div>`

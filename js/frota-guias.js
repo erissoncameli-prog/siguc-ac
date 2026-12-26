@@ -23,15 +23,15 @@ const FROTA_GUIAS = {
       { titulo: 'Fotos', icone: 'camera', texto: 'Tire do cupom e do painel. Veja se dá para ler os números.' },
       { titulo: 'Registre', icone: 'check', texto: 'Toque em **Registrar**. O setor de transporte confere depois.' },
     ] },
-    { slug: 'motorista-defeito', modos: ['motorista'], titulo: 'Avisar um defeito', icone: 'wrench', versao: 2, resumo: 'Para o veículo ir para a manutenção.', passos: [
+    { slug: 'motorista-defeito', modos: ['motorista'], titulo: 'Avisar um defeito', icone: 'wrench', versao: 3, resumo: 'Para o veículo ir para a manutenção.', passos: [
       { titulo: 'Abra o aviso', icone: 'wrench', alvo: '[data-guia="defeito"]', texto: 'No **Início**, toque em **Avisar defeito**.' },
       { titulo: 'Conte o defeito', icone: 'edit', texto: 'Diga o que acontece e quando. Por exemplo: barulho na roda da frente ao frear.' },
       { titulo: 'Mande foto', icone: 'camera', texto: 'Até 5, se ajudar a entender.' },
-      { titulo: 'Acompanhe', icone: 'list', alvo: '[data-tab="historico"]', texto: 'O andamento aparece em **Histórico**, em **Manutenções**. Se não for seguro rodar, pare o veículo e ligue para o setor.' },
+      { titulo: 'Acompanhe', icone: 'list', alvo: '[data-tab="viagens"]', texto: 'O andamento aparece em **Viagens**, em **Manutenção**. Se não for seguro rodar, pare o veículo e ligue para o setor.' },
     ] },
-    { slug: 'motorista-avulsa', modos: ['motorista'], titulo: 'Sair sem viagem marcada', icone: 'plus', versao: 2, resumo: 'Só quando não deu para pedir antes.', passos: [
+    { slug: 'motorista-avulsa', modos: ['motorista'], titulo: 'Sair sem viagem marcada', icone: 'plus', versao: 3, resumo: 'Só quando não deu para pedir antes.', passos: [
       { titulo: 'Quando usar', icone: 'help', texto: 'Só em saída urgente. O normal é a viagem ser pedida e aprovada antes.' },
-      { titulo: 'Abra', icone: 'plus', alvo: '[data-tab="nova"]', texto: 'Toque em **Viagem**, na barra de baixo.' },
+      { titulo: 'Abra', icone: 'plus', texto: 'No **Início** ou em **Viagens**, toque em **Sair sem viagem marcada**.' },
       { titulo: 'Preencha', icone: 'edit', texto: 'Escolha o veículo e diga o destino, o motivo e a quilometragem.' },
       { titulo: 'Começa na hora', icone: 'check', texto: 'Ao tocar em **Iniciar viagem**, ela já vale. O setor de transporte vê que foi avulsa.' },
     ] },
@@ -41,33 +41,35 @@ const FROTA_GUIAS = {
       { titulo: 'O número está certo?', icone: 'help', texto: 'A última leitura do sistema pode estar errada. Ligue para o setor de transporte e depois toque em **Corrigir e enviar** com o mesmo número.' },
       { titulo: 'Foi engano?', icone: 'trash', texto: '**Apagar este registro** some com ele do celular. Não dá para recuperar.' },
     ] },
-    { slug: 'pedir-viagem', modos: ['solicitante'], titulo: 'Pedir uma viagem', icone: 'truck', versao: 1, resumo: 'O pedido vai para o setor de transporte.', passos: [
-      { titulo: 'Abra o pedido', icone: 'truck', alvo: '[data-tab="solicitar"]', texto: 'Toque em **Solicitar**.' },
-      { titulo: 'Passageiros', icone: 'users', alvo: '#f-passageiros', texto: 'Diga quantas pessoas vão. Embaixo, coloque os nomes. Se alguém precisa de cuidado especial, avise ali.' },
-      { titulo: 'Destino', icone: 'pin', alvo: '#f-cidade-destino', texto: 'A cidade e, logo abaixo, o lugar certo.' },
-      { titulo: 'Motivo', icone: 'edit', alvo: '#f-finalidade', texto: 'Explique o que vai ser feito. Quem aprova decide por aqui.' },
-      { titulo: 'Saída e retorno', icone: 'clock', alvo: '#f-saida', texto: 'Use os horários reais. Se passar do retorno sem ninguém sair, o pedido perde a validade.' },
-      { titulo: 'Envie', icone: 'check', alvo: '#btn-solicitar', texto: 'Toque em **Solicitar Viagem**. Ainda não está aprovada: espere o aviso.' },
+    { slug: 'pedir-viagem', modos: ['solicitante'], titulo: 'Pedir uma viagem', icone: 'truck', versao: 2, resumo: 'O pedido vai para o setor de transporte.', passos: [
+      { titulo: 'Abra o pedido', icone: 'plus', alvo: '[data-tab="pedir"]', texto: 'Toque em **Pedir**, na barra de baixo. São quatro telas curtas.' },
+      { titulo: 'Para onde', icone: 'pin', texto: 'A cidade, o lugar certo e o que vai ser feito. Quem aprova decide por aqui.' },
+      { titulo: 'Quando', icone: 'clock', texto: 'Use os horários reais. Se passar do retorno sem ninguém sair, o pedido perde a validade.' },
+      { titulo: 'Quem vai', icone: 'users', texto: 'Diga quantas pessoas vão e coloque os nomes. Se alguém precisa de cuidado especial, avise ali.' },
+      { titulo: 'Confira e peça', icone: 'check', texto: 'Toque em **Pedir viagem**. Ainda não está aprovada: espere o aviso.' },
+      { titulo: 'Parou no meio?', icone: 'refresh-cw', texto: 'O que você digitou fica guardado por um dia. É só abrir **Pedir** de novo.' },
     ] },
-    { slug: 'acompanhar-viagem', modos: ['solicitante'], titulo: 'Acompanhar ou cancelar', icone: 'clock', versao: 1, resumo: 'Veja quem vai levar você.', passos: [
+    { slug: 'acompanhar-viagem', modos: ['solicitante'], titulo: 'Acompanhar ou cancelar', icone: 'clock', versao: 2, resumo: 'Veja quem vai levar você.', passos: [
       { titulo: 'Suas viagens', icone: 'list', alvo: '[data-tab="viagens"]', texto: 'As que ainda vão acontecer e as que já passaram.' },
-      { titulo: 'Quem vai dirigir', icone: 'user', texto: 'Depois de aprovada, toque na viagem para ver o veículo e o motorista.' },
-      { titulo: 'Desistiu?', icone: 'x', texto: 'Cancele assim que souber. O veículo fica livre para outra pessoa.' },
+      { titulo: 'Quem vai dirigir', icone: 'user', texto: 'Depois de aprovada, a viagem mostra o veículo, o motorista e o telefone dele.' },
+      { titulo: 'Desistiu?', icone: 'x', texto: 'Abra a viagem e toque em **Cancelar viagem**. O veículo fica livre para outra pessoa.' },
+      { titulo: 'A mesma viagem de novo?', icone: 'refresh-cw', texto: '**Pedir de novo** copia tudo. Só faltam as datas.' },
     ] },
-    { slug: 'gestor-aprovar', modos: ['gestor'], titulo: 'Aprovar uma viagem', icone: 'check', versao: 1, resumo: 'Escolher veículo e motorista.', passos: [
-      { titulo: 'Veja os pedidos', icone: 'list', alvo: '[data-tab="pendentes"]', texto: 'Comece pelos que saem primeiro.' },
-      { titulo: 'Toque em Aprovar', icone: 'check', texto: 'Leia o motivo e veja se algum passageiro precisa de cuidado especial.' },
-      { titulo: 'Veículo e motorista', icone: 'truck', texto: 'Só aparecem os que estão livres. Se o grupo não couber, use **Dividir em mais de um veículo**.' },
+    { slug: 'gestor-aprovar', modos: ['gestor'], titulo: 'Responder um pedido', icone: 'check', versao: 2, resumo: 'Escolher veículo e motorista.', passos: [
+      { titulo: 'Veja os pedidos', icone: 'list', alvo: '[data-tab="viagens"]', texto: 'Ficam em **Viagens**, com os que saem primeiro no alto.' },
+      { titulo: 'Abra e leia', icone: 'eye', texto: 'Toque no pedido. Leia o motivo e veja se algum passageiro precisa de cuidado especial.' },
+      { titulo: 'Toque em Aprovar', icone: 'truck', texto: 'Escolha o veículo e o motorista. Se o grupo não couber, use **Dividir em mais de um veículo**.' },
       { titulo: 'Não dá para atender?', icone: 'x', texto: '**Recusar** pede o motivo. Quem pediu vai ler.' },
     ] },
-    { slug: 'gestor-acompanhar', modos: ['gestor'], titulo: 'Acompanhar a frota', icone: 'eye', versao: 1, resumo: 'Quem está na rua e o que está atrasado.', passos: [
-      { titulo: 'Em curso', icone: 'truck', alvo: '[data-tab="andamento"]', texto: 'As atrasadas vêm primeiro. O motorista só pode ser escalado de novo depois de concluir a viagem.' },
-      { titulo: 'Defeitos', icone: 'wrench', alvo: '[data-tab="manutencao"]', texto: 'Aqui você vê os avisos dos motoristas. A ordem de serviço é aberta no computador, em Manutenção.' },
+    { slug: 'gestor-acompanhar', modos: ['gestor'], titulo: 'Acompanhar a frota', icone: 'eye', versao: 2, resumo: 'Quem está na rua e o que está atrasado.', passos: [
+      { titulo: 'Em viagem', icone: 'truck', alvo: '[data-tab="viagens"]', texto: 'As atrasadas vêm primeiro. O motorista só pode ser escalado de novo depois de concluir a viagem.' },
+      { titulo: 'Defeitos e revisões', icone: 'wrench', alvo: '[data-tab="veiculos"]', texto: 'Aqui ficam os avisos dos motoristas e as revisões. A ordem de serviço é aberta no computador, em Manutenção.' },
     ] },
-    { slug: 'app-config', titulo: 'Avisos, PIN e envio', icone: 'sliders', versao: 1, resumo: 'O que há em Config.', passos: [
-      { titulo: 'Abra Config', icone: 'sliders', alvo: '[data-tab="config"]', texto: 'O último botão da barra de baixo.' },
-      { titulo: 'Ative os avisos', icone: 'bell', texto: 'Assim o celular avisa quando a viagem for aprovada ou estiver perto.' },
-      { titulo: 'PIN', icone: 'key', texto: 'São 4 números que só valem neste aparelho. Não conte a ninguém.' },
+    { slug: 'app-config', titulo: 'Avisos, PIN e tema', icone: 'sliders', versao: 2, resumo: 'O que há em Perfil.', passos: [
+      { titulo: 'Abra Perfil', icone: 'user', alvo: '[data-tab="perfil"]', texto: 'É o último botão da barra de baixo.' },
+      { titulo: 'Ligue os avisos', icone: 'bell', texto: 'Assim o celular avisa quando a viagem for aprovada ou estiver perto.' },
+      { titulo: 'Claro ou escuro', icone: 'sliders', texto: 'O escuro cansa menos à noite. No sol, prefira o claro.' },
+      { titulo: 'PIN', icone: 'key', texto: 'São 4 números que só valem neste celular. Não conte a ninguém.' },
     ] },
   ],
 }

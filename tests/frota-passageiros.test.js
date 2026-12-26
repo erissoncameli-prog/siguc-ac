@@ -78,7 +78,7 @@ test('editor de passageiros: adiciona, remove, sincroniza contagem e monta paylo
   ]);
   expect(r.depoisRemover).toBe(1);
   expect(r.escapou).toBe(true);
-  expect(r.alerta).toContain('1 passageiro(s) com necessidade específica');
+  expect(r.alerta).toContain('1 passageiro tem necessidade específica');
   expect(r.alerta).toContain('Gestante');
   expect(r.semAlerta).toBe('');
   expect(r.fallbackAntigo).toBe('Carlos, Beatriz');   // viagem da migration 184
@@ -263,7 +263,7 @@ test('divisão respeita a cota de cada veículo e parte o grupo quando não há 
   expect(r.avisoDois).toContain('Já escalamos 2 veículos');
   expect(r.avisoDois).not.toContain('faltam lugares');
   // Municipal: divide o grupo, mas não promete veículo escolhido.
-  expect(r.avisoMunicipal).toContain('escolha o veículo e o motorista');
+  expect(r.avisoMunicipal).toContain('Escolha o veículo e o motorista');
   expect(r.avisoMunicipal).not.toContain('Já escalamos');
   expect(r.avisoNaoCabe).toContain('faltam lugares para 2');
 });

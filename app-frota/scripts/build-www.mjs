@@ -33,10 +33,11 @@ mkdirSync(join(WWW, 'vendor/fonts'), { recursive: true })
 // ── JS compartilhado (transpilado para ES2017) ─────────────────
 // Lista derivada de todo <script src="../js/..."> em pages/frota-app.html.
 const ARQUIVOS_JS = [
-  'observability.js', 'queryLogger.js', 'config.js', 'foto-otimizar.js', 'lgpd.js', 'lgpd-campo.js',
-  'qrcode-generator.js', 'frota-campo.js', 'frota-offline.js', 'frota-sync.js', 'frota-motorista.js', 'frota-notif-local.js', 'layout.js',
-  'frota-wise.js', 'fotos-privadas.js', 'avatar-foto.js', 'pin-baralho.js', 'luz-nav.js', 'guia-app.js', 'frota-guias.js', 'frota-consumo.js', 'frota-passageiros.js',
-  'frota-viagens-status.js',
+  'tema.js', 'observability.js', 'queryLogger.js', 'config.js', 'foto-otimizar.js', 'lgpd.js', 'lgpd-campo.js',
+  'qrcode-generator.js', 'fotos-privadas.js', 'avatar-foto.js', 'pin-baralho.js', 'guia-app.js',
+  'frota-campo.js', 'frota-offline.js', 'frota-sync.js', 'frota-notif-local.js', 'frota-wise.js', 'frota-consumo.js', 'frota-passageiros.js',
+  'frota-viagens-status.js', 'frota-guias.js',
+  'frota-casca.js', 'frota-cargas.js', 'frota-registros.js', 'frota-motorista.js', 'frota-solicitante.js', 'frota-gestor.js', 'frota-perfil.js', 'frota-acesso.js',
 ]
 for (const f of ARQUIVOS_JS) {
   copiarJsTranspilado(join(RAIZ, 'js', f), join(WWW, 'js', f))
@@ -49,7 +50,7 @@ cpSync(join(RAIZ, 'pwa/icons/logo-frota.png'), join(WWW, 'pwa/icons/logo-frota.p
 // ── CSS (remove @import do Google Fonts — fontes são locais) ──
 // Lista derivada de todo <link rel="stylesheet" href="../css/..."> em
 // pages/frota-app.html.
-const ARQUIVOS_CSS = ['global.css', 'avatar-foto.css', 'pin-baralho.css', 'luz-nav.css', 'guia-app.css', 'frota-wise-theme.css', 'frota-motorista.css']
+const ARQUIVOS_CSS = ['global.css', 'avatar-foto.css', 'pin-baralho.css', 'guia-app.css', 'frota-app.css', 'frota-motorista.css']
 for (const f of ARQUIVOS_CSS) {
   let css = readFileSync(join(RAIZ, 'css', f), 'utf8')
   css = css.replace(/@import url\('https:\/\/fonts\.googleapis\.com[^']*'\);?\n?/g, '')
@@ -59,7 +60,7 @@ for (const f of ARQUIVOS_CSS) {
 // ── Vendor: Supabase UMD (transpilado para ES2017) + fontes ────
 copiarJsTranspilado(join(APP, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), join(WWW, 'vendor/supabase.js'))
 
-// Pesos 700 e 800: títulos, placa e números do motorista (css/frota-motorista.css).
+// Pesos 700 e 800: títulos, placa e números do app (css/frota-app.css).
 const FONTES = [
   ['@fontsource/dm-sans',  'dm-sans',  'DM Sans',  [300, 400, 500, 600, 700, 800]],
   ['@fontsource/dm-mono',  'dm-mono',  'DM Mono',  [400, 500]],

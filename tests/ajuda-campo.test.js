@@ -24,7 +24,7 @@ const catalogo = (arq, nome) => new Function('window', `${ler('js/' + arq)}; ret
 const APPS = {
   brigadas: { pagina: 'brigada', arq: 'brigada-guias.js', cat: 'BRIGADA_GUIAS', nav: '#pill-nav', build: 'app',
     entrar: () => { App.brigadista = { id: 'b1', nome_completo: 'Pessoa de Teste' }; App.brigada = { nome: 'Brigada de Teste' }; return entrarHome() } },
-  frota: { pagina: 'frota-app', arq: 'frota-guias.js', cat: 'FROTA_GUIAS', nav: '.fm-pill-nav', build: 'app-frota' },
+  frota: { pagina: 'frota-app', arq: 'frota-guias.js', cat: 'FROTA_GUIAS', nav: '.fm-abas', build: 'app-frota', js: ['casca', 'motorista', 'solicitante', 'gestor'].map(x => `js/frota-${x}.js`) },
   socio: { pagina: 'socio-app', arq: 'socio-guias.js', cat: 'SOCIO_GUIAS', nav: '#pill-nav', entrar: () => { App.usuario = { id: 'u1', nome: 'Pessoa de Teste' }; return entrarHome() } },
   projetos: { pagina: 'projeto-campo', arq: 'projeto-campo-guias.js', cat: 'PROJETOS_GUIAS', nav: '#pill-nav', js: 'js/projeto-campo.js', entrar: () => { App.usuario = { id: 'u1', nome: 'Pessoa de Teste' }; return entrarHome() } },
   pesquisa: { pagina: 'pesquisa-campo', arq: 'pesquisa-campo-guias.js', cat: 'PESQUISA_GUIAS', nav: '#pill-nav', js: 'js/pesquisa-campo.js', entrar: () => { App.usuario = { id: 'u1', nome: 'Pessoa de Teste' }; return home() } },
@@ -40,12 +40,12 @@ test('conteúdo: alvos e ícones existem; arquivos no cache sem internet e nos b
       for (const p of g.passos) {
         if (comIcone) expect(icones, `ícone ${p.icone}`).toMatch(new RegExp(`['"]?${p.icone}['"]?\\s*:\\s*'`))
         if (!p.alvo) continue
-        for (const m of p.alvo.matchAll(/[#.]([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)) expect(codigo, `${g.slug}: ${p.alvo}`).toContain(m[1] || (m[3] ? `${m[2]}="${m[3]}"` : m[2]))
+        for (const m of p.alvo.matchAll(/[#.]([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)) expect(codigo, `${g.slug}: ${p.alvo}`).toContain(m[1] || (m[2] === 'data-tab' ? `['${m[3]}',` : m[3] ? `${m[2]}="${m[3]}"` : m[2]))
       }
     }
   }
   for (const [app, a] of Object.entries(APPS)) {
-    conferir(catalogo(a.arq, a.cat), ler(`pages/${a.pagina}.html`) + (a.js ? ler(a.js) : ''), true)
+    conferir(catalogo(a.arq, a.cat), ler(`pages/${a.pagina}.html`) + [].concat(a.js || []).map(ler).join(''), true)
     const shell = sw.match(new RegExp(`\\n  ${app}: \\[([\\s\\S]*?)\\n  \\]`))[1]
     for (const f of ['/js/guia-app.js', '/css/guia-app.css', '/js/' + a.arq]) expect(shell, `${app}: ${f}`).toContain(`'${f}'`)
     if (a.build) for (const f of ['guia-app.js', 'guia-app.css', a.arq]) expect(ler(`${a.build}/scripts/build-www.mjs`), `${a.build}: ${f}`).toContain(f)
@@ -143,15 +143,17 @@ for (const modo of ['motorista', 'gestor', 'solicitante']) {
     await page.evaluate(m => {
       document.getElementById('tela-login-frota').hidden = true
       _motorista = { id: 'm1', nome: 'Pessoa de Teste' }; _papeis = ['motorista', 'gestor']
-      if (m === 'motorista') { montarShellMotorista(); motoristaAba('inicio') } else if (m === 'gestor') { montarShellGestor(); gestorAba('inicio') } else { montarShellSolicitante(false); solicitanteAba('solicitar') }
+      _usuario = { id: 'u1', nome_completo: 'Pessoa de Teste' }; _modoAtivo = m; _fmPronto = true
+      montarShell(m); fmAba('inicio')
     }, modo)
-    await botaoLivre(page, '.fm-pill-nav')
+    await expect(page.locator('#fm-conteudo [data-ajuda]')).toBeVisible()   // botão de ajuda no alto, nunca por cima do conteúdo
     const cat = catalogo('frota-guias.js', 'FROTA_GUIAS')
     expect(await page.evaluate(() => guiaCatalogo().guias.map(g => g.slug))).toEqual(cat.guias.filter(g => !g.modos || g.modos.includes(modo)).map(g => g.slug))
     if (process.env.AJUDA_FOTOS) await page.screenshot({ path: `${process.env.AJUDA_FOTOS}/frota-${modo}-inicio.png` })
     await percorrer(page, `frota-${modo}`)
-    await page.evaluate(() => montarBarraNav(null))
-    await expect(page.locator('#guia-fab')).toBeHidden()          // login e escolha de perfil: sem botão
+    await page.locator('#fm-conteudo [data-ajuda]').click()
+    await expect(page.locator('.guia-lista')).toBeVisible()
+    await expect(page.locator('#guia-fab')).toHaveCount(0)
     expect(erros).toEqual([])
   })
 }

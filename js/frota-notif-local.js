@@ -1,5 +1,5 @@
 // ── SIGUC Frota — notificações locais no APK Android ───────────────
-// Web Push (js embutido em pages/frota-app.html, VAPID) não chega no
+// Web Push (js/frota-perfil.js, VAPID) não chega no
 // app nativo: a WebView do Capacitor não tem processo de push por trás
 // (sem FCM registrado no app), então PushManager/inscrição "funcionam"
 // mas nunca entregam nada com o app fechado. Aqui usamos
@@ -11,7 +11,7 @@
 //      com o app fechado, porque não depende de o processo estar vivo.
 //   2. Outros avisos (aprovação/recusa de viagem etc., tabela
 //      `notificacoes`) são notificados na hora durante o tick de sync
-//      de 45s que já existe — só chegam com o app aberto/recente, teto
+//      de 45 s (js/frota-cargas.js) — só chegam com o app aberto/recente, teto
 //      do que dá sem um serviço de push nativo (FCM).
 // Tudo isolado atrás de fmNotifNativaDisponivel() — no navegador/PWA
 // (Safari, Chrome) essas funções são no-op e o Web Push de sempre
@@ -39,16 +39,16 @@ async function ativarNotifNativa() {
   try {
     const r = await _fmLN().requestPermissions()
     if (r.display === 'granted') {
-      toast('Notificações ativadas!', 'success')
+      fmConfirmou('Avisos ligados neste celular.')
       fmSincronizarLembretesLocais(_viagens || [], 'motorista')
       fmSincronizarLembretesLocais(_minhasViagens || [], 'solicitante')
     } else if (r.display === 'denied') {
-      toast('Permissão bloqueada. Libere as notificações do app nas configurações do Android.', 'error')
+      toast('Avisos bloqueados. Libere nas configurações do Android.', 'error')
     } else {
-      toast('Ative as notificações para receber avisos das suas viagens.', 'warning')
+      toast('Sem a permissão, o celular não avisa das viagens.', 'warning')
     }
   } catch (e) {
-    toast('Não foi possível ativar as notificações: ' + (e.message || 'tente novamente'), 'error')
+    toast('Não deu para ligar os avisos. ' + (e.message || 'Tente de novo.'), 'error')
   }
   atualizarItemPushConfig()
 }
@@ -114,7 +114,7 @@ async function fmSincronizarLembretesLocais(viagens, papel) {
 }
 
 // ── Avisos "ao vivo" (aprovação/recusa etc.) durante o app aberto ──
-// Reaproveita a mesma tabela `notificacoes` já lida por carregarTarefasFrota.
+// Reaproveita a mesma tabela `notificacoes` já lida por abrirTarefasFrota.
 // Lembrete de viagem fica de fora daqui — já coberto (com mais precisão
 // e sem depender do app estar aberto) pelo agendamento acima.
 async function fmChecarNotifNativas() {
@@ -161,13 +161,13 @@ function fmInstalarListenerNotifNativa() {
     const extra = ev?.notification?.extra
     if (!extra) return
     if (extra.subtipo === 'tarefa' && extra.notif_id) {
-      if (_usuario) abrirNotificacaoFrota(extra.notif_id)
+      if (_usuario && _modoAtivo) abrirNotificacaoFrota(extra.notif_id)
       else _deepLinkNotif = extra.notif_id
       return
     }
     if (extra.subtipo === 'lembrete_viagem') {
       const acao = () => rotearNotifFrota({ meta: { subtipo: 'lembrete_viagem', para: extra.para, viagem_id: extra.viagem_id } })
-      if (_usuario) acao()
+      if (_usuario && _modoAtivo) acao()
       else _deepLinkNotifLembrete = acao
     }
   })

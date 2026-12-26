@@ -247,12 +247,13 @@ test('barra de cima não passa da largura do celular', async ({ page }) => {
   expect(r.dir).toBeLessThanOrEqual(360)
 })
 
-test('app de campo do Frota carrega o layout.js sem menu: nada de prévia nem animação travada', async ({ page }) => {
+test('app de campo do Frota não traz o menu de computador', async ({ page }) => {
   await preparar(page, { sessao: true })
   await page.goto(`${BASE}/pages/frota-app.html`)
   await page.waitForTimeout(500)
   expect(await page.evaluate(() => ({
     semAnim: document.documentElement.classList.contains('sb-sem-anim'),
     previa: !!document.getElementById('sidebar-previa'),
-  }))).toEqual({ semAnim: false, previa: false })
+    layout: typeof gerarLayout,
+  }))).toEqual({ semAnim: false, previa: false, layout: 'undefined' })
 })
