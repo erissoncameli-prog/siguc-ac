@@ -7,9 +7,28 @@
 
 - **Sair de um app não derruba os outros (26/12, no ramo `claude/relaxed-goldberg-bkn9xa`, falta o "sim" do dono para a `main`)**: toda
   saída encerra só a sessão deste app; conta desativada encerra todas; falha de rede não desconecta mais ninguém (mesa, login, Socioeconômico,
-  Projetos, Pesquisa, Biomonitor e portal). Junto: o Portal do Pesquisador, que travava em "Carregando portal…", abre. Sem migration.
-  `pwa/sw.js`: os 7 apps sobem (brigadas 283, biomonitor 87, frota 135, agua 55, socio 9, projetos 4, pesquisa 3); na `main` gera 4 APKs.
-  Falta: conferir num celular com dois apps abertos; Perfil e Redefinir senha do pesquisador têm o mesmo defeito de abertura do portal.
+  Projetos, Pesquisa, Biomonitor e portal). Sem migration. `pwa/sw.js`: os 7 apps sobem (brigadas 283, biomonitor 87, frota 136, agua 55,
+  socio 9, projetos 4, pesquisa 3); na `main` gera 4 APKs. Falta: conferir num celular com dois apps abertos.
+- **Acesso às pesquisas publicadas, etapa 1 (26/12, na `main`)**: consulta pública com referência,
+  "Ler na fonte", "Copiar citação", endereço por estudo e filtro "Só com texto completo". 195 estudos (4 repetidos fora, 1 incluído): 117 com
+  texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414 JÁ aplicadas em produção (compatíveis com a tela antiga). **Endereços achados por mim e conferidos pelo
+  título, vários só pela busca: o DEBIO confirma em Pesquisas › Estudos publicados.** Pendente do dono: e-mail do setor para os pedidos (botão "E-mail dos
+  pedidos") e o Jurídico validar a regra. Teses do INPA (repositório respondendo "não encontrado" em 26/12): três ficaram sem endereço. Conferência mensal dos endereços:
+  workflow `links-acervo.yml`, só relata. Etapa 2, ainda não autorizada: PDF no próprio site. Etapa 3: pedido de autorização aos autores.
+- **Páginas do pesquisador, visual novo (26/12, na `main`, publicado)**: solução B aprovada pelo dono. Mesmo topo em todas, portal que abre no que falta
+  fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera de 90 s. Sem migração e sem mexer
+  em `pwa/sw.js`. Conferido no site, sem login: as nove páginas abrem sem erro.
+  **Próximo passo**: entrar com conta de pesquisador no site e fazer um pedido de teste até o fim (as páginas de dentro só foram testadas com dados de
+  exemplo). `tests/pesquisa-flow.test.js` não roda nas sessões na nuvem: a rede bloqueia `cdn.jsdelivr.net`.
+- **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
+  pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,
+  solução B aprovada pelo dono** (portal abre no que falta fazer, pedido com rascunho, sem abas de gráfico e mapa, sem conta de somar), no ramo
+  `claude/kind-heisenberg-v8baw9`.
+- **Páginas que paravam com /api/env demorado (26/12, na `main`)**: perfil,
+  nova senha e login do pesquisador usavam `db` antes de ele existir (página vazia, formulário de nova senha que nunca abria). Link vencido
+  nunca abre o formulário. Tela de entrada (`index.html`), decisão do dono: sessão aberta na aba vai direto ao sistema, só com o cadastro lido
+  e a conta ativa; depois da inatividade sempre pede a senha. Teste: `tests/env-atrasado.test.js` (17, com o portal). Sem migration e sem mudança em
+  `pwa/sw.js`. O portal foi consertado na entrega abaixo.
 - **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
   laudo e foto não se trocam nem se apagam, com impressão digital e versões na Conferência; PIN com espera depois de quatro erros; sair da
@@ -21,6 +40,12 @@
   Falta: testar em Android e iPhone reais em modo avião. Decisões do dono (26/12): **quatro campanhas por ano**; CONAMA com parâmetro
   faltando sai como "3 de 6 avaliados", fora do percentual; **senha uma vez por sessão**, justificativa só ao mudar valor já gravado; coleta sem
   GPS, foto ou medição nunca trava, o app pergunta o motivo. Próximas: entrega 2 (banco), depois 3 (campanhas e números), 4 (app), 5 (mesa). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
+- **App Frota, entrega 3 sem o Firebase (26/12, na `main`)**: o app se atualiza sem baixar APK; erros do aplicativo em Saúde do Sistema; um
+  aviso por viagem, atualizado a cada andamento; quem pede viagem dividida em vários veículos passa a ser avisado da aprovação. Migrations
+  411 e 412 JÁ aplicadas em produção. `pwa/sw.js` frota 134 → 135 (APK novo). **Este APK precisa ser instalado à mão uma última vez em cada
+  celular**; daí em diante o app se atualiza sozinho. Conferido num Android de verdade na nuvem, quatro vezes. Falta: ver a primeira atualização
+  sozinha num celular real; conta do Firebase (o dono vai criar) para aviso com o app fechado; entrega 4 (cupom pela câmera). O `app-agua` está no
+  Capacitor 8.5.0 e deve ir para 8.7.2, como o da Frota. Regra em `CLAUDE.md`, "App Frota: atualização sem APK, erros e avisos".
 - **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409 (o 408 é de outra sessão, Água) e chamada
   com conferência. Saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo
   de teste; ficaram 5 veículos com medidor em zero (o app aceita a próxima leitura como a primeira), 4 motoristas e o contrato com saldo cheio.

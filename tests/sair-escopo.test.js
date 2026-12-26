@@ -86,7 +86,7 @@ test('toda saída declara o escopo, e "todas as sessões" só para conta desativ
     if (/^\{ scope: 'global' \}$/.test(arg)) todas.push(a)
   }
   expect(sem).toEqual([])
-  expect(todas).toEqual(['pages/redefinir-senha-pesquisador.html'])
+  expect(todas).toEqual(['js/portal-senha.js'])
 })
 
 // ── Sair: só a sessão deste app ──
@@ -121,12 +121,9 @@ test('frota: sair encerra só a sessão deste app', async ({ page }) => {
   await expect.poll(() => saidas).toEqual(['local'])
 })
 
-test('portal do pesquisador: abre, e sair encerra só esta sessão', async ({ page }) => {
+test('portal do pesquisador: sair encerra só esta sessão', async ({ page }) => {
   const srv = await abrir(page, 'pages/portal-pesquisador.html', { tabelas: { pesquisadores: PESQUISADOR } })
-  await expect(page.locator('#bv-titulo')).toHaveText('Olá, Pessoa!')
-  await expect(page.locator('#loading')).toBeHidden()
-  await page.locator('#avatar-btn').click()
-  await page.locator('#dropdown .danger').click()
+  await page.locator('#pt-sair').click()
   await page.waitForURL('**/login-pesquisador.html')
   expect(srv.saidas).toEqual(['local'])
 })
@@ -207,11 +204,15 @@ test('biomonitor: sem resposta do servidor abre pelo PIN de quem já usa o apare
 
 test('páginas do pesquisador: sem resposta do servidor a sessão fica', async ({ page }) => {
   const srv = await abrir(page, 'pages/portal-pesquisador.html', { rede: false })
-  await expect(page.locator('#loading')).toContainText('Sem conexão')
-  await page.goto(`${BASE}/pages/pesquisa-publica.html`)
-  await expect(page.locator('main')).toContainText('Sem conexão')
+  for (const pagina of ['portal-pesquisador', 'perfil-pesquisador', 'pesquisa-publica']) for (const sessao of [true, 'vencida-sem-rede']) {
+    srv.sessao = sessao
+    await page.goto(`${BASE}/pages/${pagina}.html`)
+    await expect(page.locator('#toast-pub')).toContainText('Não foi possível carregar')
+    expect(page.url()).toContain(pagina)
+  }
+  srv.sessao = true
   await page.goto(`${BASE}/pages/login-pesquisador.html`)
-  await page.evaluate(() => { document.getElementById('inp-email').value = 'p@x.invalid'; document.getElementById('inp-senha').value = 'x'; return fazerLogin() })
-  await expect(page.locator('#erro-msg')).toContainText('Erro ao conectar')
+  await page.fill('#inp-email', 'p@x.invalid'); await page.fill('#inp-senha', 'x'); await page.click('#btn-entrar')
+  await expect(page.locator('#erro-msg')).toContainText('Não foi possível entrar agora')
   expect(srv.saidas).toEqual([])
 })

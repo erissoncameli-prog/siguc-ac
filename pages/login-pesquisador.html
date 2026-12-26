@@ -1,389 +1,50 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIGUC-AC — Área do Pesquisador</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --floresta:#0A1A0F;--floresta-m:#0F2218;--verde:#1F4E2C;--verde-m:#2D6A4F;--verde-c:#52B788;
-  --ouro:#C9A84C;--ouro-c:#F0CB6A;--ouro-dim:rgba(201,168,76,.14);
-  --t1:#F4EFE6;--t2:rgba(244,239,230,.62);--t3:rgba(244,239,230,.32);--bdr:rgba(244,239,230,.10);
-  --ff-display:'Fraunces',Georgia,serif;--ff-ui:'DM Sans',system-ui,sans-serif;
-}
-html,body{height:100%}
-body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;background:var(--floresta)}
-
-.painel-esq{flex:1;position:relative;overflow:hidden}
-.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.06);transition:opacity 2.2s cubic-bezier(.4,0,.2,1),transform 14s ease-out}
-.slide.ativo{opacity:1;transform:scale(1)}
-.slide-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(6,16,9,.85) 0%,rgba(6,16,9,.28) 30%,rgba(6,16,9,.20) 60%,rgba(4,12,7,.92) 100%),linear-gradient(120deg,rgba(15,42,22,.55) 0%,transparent 55%);z-index:1}
-.painel-esq-conteudo{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:26px 34px}
-.logos-topo{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:100px;padding:6px 14px 6px 10px;width:fit-content}
-.logo-gov{height:clamp(22px,3vw,36px);width:auto;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
-.logo-sep{width:1px;height:clamp(16px,2.2vw,26px);background:rgba(255,255,255,.18)}
-.logo-sema{height:clamp(11px,1.6vw,20px);width:auto;filter:brightness(0) invert(1);opacity:.75}
-.proj-info{background:rgba(0,0,0,.42);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-left:2px solid var(--ouro);border-radius:10px;padding:15px 20px}
-.proj-badge{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro-c);margin-bottom:8px;display:flex;align-items:center;gap:7px}
-.proj-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--ouro-c);flex-shrink:0;animation:pulso 2.5s ease-in-out infinite}
-@keyframes pulso{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
-.proj-nome{font-family:var(--ff-display);font-size:clamp(13px,1.15vw,15.5px);font-weight:500;font-style:italic;color:#fff;line-height:1.45;margin-bottom:5px}
-.proj-sub{font-size:10px;font-weight:300;color:rgba(255,255,255,.48)}
-.slide-dots{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.slide-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.22);transition:all .4s cubic-bezier(.4,0,.2,1);cursor:pointer;border:none;padding:0}
-.slide-dot.ativo{background:var(--ouro);width:20px;border-radius:2px}
-
-.painel-dir{width:440px;flex-shrink:0;background:#FDFBF7;display:flex;align-items:center;justify-content:center;padding:28px 20px;position:relative;overflow:hidden;border-left:1px solid #E0D8CC}
-
-.login-box{width:100%;max-width:360px;position:relative;z-index:1}
-
-.pesq-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(45,106,79,.09);border:1px solid rgba(45,106,79,.22);border-radius:20px;padding:4px 10px;font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--verde-m);margin-bottom:24px}
-.pesq-badge-icon{font-size:11px}
-
-.login-titulo{font-family:var(--ff-display);font-size:clamp(24px,2.4vw,30px);font-weight:500;line-height:1.2;color:#1A120A;margin-bottom:7px}
-.login-sub{font-size:12px;font-weight:300;color:#6B5C48;margin-bottom:24px}
-.erro-msg{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:7px;padding:10px 13px;font-size:11.5px;margin-bottom:18px;display:none;line-height:1.5}
-.sucesso-msg{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:7px;padding:10px 13px;font-size:11.5px;margin-bottom:18px;display:none;line-height:1.5}
-
-.form-group{margin-bottom:16px}
-.form-label{display:block;font-size:9.5px;font-weight:500;letter-spacing:.10em;text-transform:uppercase;color:#9A8C7A;margin-bottom:7px}
-.form-input{width:100%;height:46px;background:#fff;border:1.5px solid #D4CCC0;border-radius:10px;padding:0 14px;font-size:14px;color:#1A120A;outline:none;transition:border-color .22s,box-shadow .22s;font-family:var(--ff-ui)}
-.form-input:hover{border-color:#C4BDB5}
-.form-input:focus{border-color:#52B788;box-shadow:0 0 0 3.5px rgba(82,183,136,.14)}
-.form-input::placeholder{color:#C0B8B0;font-size:13px}
-.form-input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#1A120A;caret-color:#1A120A}
-
-@keyframes shimmerBtn{from{left:-80%}to{left:140%}}
-.btn-entrar{width:100%;height:46px;margin-top:8px;background:linear-gradient(135deg,#52B788 0%,#2D6A4F 100%);color:#fff;border:none;border-radius:10px;font-size:13.5px;font-weight:600;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 22px rgba(82,183,136,.25);transition:all .22s;position:relative;overflow:hidden;font-family:var(--ff-ui)}
-.btn-entrar::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-18deg);opacity:0;transition:opacity .1s}
-.btn-entrar:hover::after{opacity:1;animation:shimmerBtn .52s ease forwards}
-.btn-entrar:hover{box-shadow:0 6px 32px rgba(82,183,136,.42);transform:translateY(-1px)}
-.btn-entrar:active{transform:translateY(0);box-shadow:none}
-.btn-entrar:disabled{opacity:.48;cursor:not-allowed;transform:none}
-
-.divider{display:flex;align-items:center;gap:10px;margin:18px 0}
-.divider-line{flex:1;height:1px;background:rgba(0,0,0,.10)}
-.divider-txt{font-size:10px;color:#9A8C7A;letter-spacing:.06em}
-
-.link-cadastro{display:block;text-align:center;padding:11px;background:rgba(45,106,79,.06);border:1px solid rgba(45,106,79,.18);border-radius:10px;font-size:13px;font-weight:500;color:var(--verde-m);text-decoration:none;transition:all .2s}
-.link-cadastro:hover{background:rgba(45,106,79,.11);border-color:rgba(45,106,79,.28)}
-.link-cadastro span{font-size:10px;font-weight:300;color:rgba(45,106,79,.65);display:block;margin-top:2px}
-
-.link-voltar{display:block;text-align:center;margin-top:20px;font-size:11px;color:#9A8C7A;text-decoration:none;transition:color .2s}
-.link-voltar:hover{color:#5A4A3A}
-
-.link-recuperar{display:block;text-align:center;margin-top:14px;font-size:11px;color:#9A8C7A;background:none;border:none;cursor:pointer;font-family:var(--ff-ui);transition:color .2s;padding:0;text-decoration:underline;text-underline-offset:2px}
-.link-recuperar:hover{color:#2D6A4F}
-.rec-panel{margin-top:16px;border-top:1px solid #E0D8CC;padding-top:16px}
-.rec-panel-desc{font-size:11px;color:#6B5C48;margin-bottom:12px;text-align:center;line-height:1.5}
-.rec-ok{display:none;margin-top:10px;font-size:11.5px;text-align:center;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:7px;padding:10px 12px;line-height:1.5}
-.rec-err{display:none;margin-top:10px;font-size:11.5px;text-align:center;color:#991B1B}
-
-@keyframes spin{to{transform:rotate(360deg)}}
-.spinner-sm{width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
-
-@keyframes fadeUp{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
-.pesq-badge{animation:fadeUp .5s .06s ease both}
-.login-titulo{animation:fadeUp .5s .14s ease both}
-.login-sub{animation:fadeUp .5s .20s ease both}
-.form-group:nth-of-type(1){animation:fadeUp .5s .28s ease both}
-.form-group:nth-of-type(2){animation:fadeUp .5s .34s ease both}
-.btn-entrar{animation:fadeUp .5s .42s ease both}
-.divider{animation:fadeUp .5s .48s ease both}
-.link-cadastro{animation:fadeUp .5s .52s ease both}
-.link-voltar{animation:fadeUp .5s .58s ease both}
-
-@media(max-width:900px){
-  body{flex-direction:column;overflow:auto;background:#1F4E2C}
-  html,body{height:auto}
-  .painel-esq{height:260px;min-height:260px;max-height:260px;flex:none}
-  .painel-esq-conteudo{padding:46px 22px 22px;justify-content:flex-end}
-  .proj-info{background:transparent !important;backdrop-filter:none !important;border:none !important;border-left:none !important;padding:0 !important;text-align:center}
-  .proj-badge{justify-content:center}
-  .proj-nome{text-align:center;font-size:14px}
-  .proj-sub{text-align:center}
-  .slide-dots{justify-content:center}
-  .painel-dir{width:100%;min-height:calc(100vh - 260px);background:#fff !important;border-radius:28px 28px 0 0;border-left:none !important;padding:0;margin-top:-28px;position:relative;z-index:1}
-  .painel-dir::before,.painel-dir::after{display:none}
-  .login-box::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#E5E7EB;margin:0 auto 22px}
-  .login-box{max-width:none;width:100%;padding:18px 26px 44px;background:transparent;border:none;border-radius:0;box-shadow:none;backdrop-filter:none}
-  .login-titulo{color:#0A1A0F}
-  .login-sub{color:#9CA3AF}
-  .form-label{color:#9CA3AF}
-  .form-input{color:#111827;background:rgba(0,0,0,.035);border:1.5px solid #E5E7EB}
-  .form-input:focus{background:#fff;border-color:#52B788;box-shadow:0 0 0 3.5px rgba(82,183,136,.14)}
-  .link-voltar{color:#9CA3AF}
-  .divider-line{background:rgba(0,0,0,.08)}
-  .divider-txt{color:#9CA3AF}
-}
-</style>
-</head>
-<body>
-
-<div class="painel-esq">
-  <div class="slide ativo" id="slide-0" style="background-image:url('../assets/foto1.jpg')"></div>
-  <div class="slide"       id="slide-1" style="background-image:url('../assets/foto2.jpg')"></div>
-  <div class="slide"       id="slide-2" style="background-image:url('../assets/foto3.jpg')"></div>
-  <div class="slide"       id="slide-3" style="background-image:url('../assets/foto4.jpg')"></div>
-  <div class="slide"       id="slide-4" style="background-image:url('../assets/foto5.jpg')"></div>
-  <div class="slide-overlay"></div>
-  <div class="painel-esq-conteudo">
-    <div>
-      <div class="logos-topo" id="logos-topo" style="display:none">
-        <img class="logo-gov" id="logo-gov" src="" alt="Governo do Acre" style="display:none">
-        <div class="logo-sep" id="logo-sep" style="display:none"></div>
-        <img class="logo-sema" id="logo-sema" src="" alt="SEMA/AC" style="display:none">
-      </div>
-    </div>
-    <div>
-      <div class="proj-info">
-        <div class="proj-badge"><div class="proj-badge-dot"></div>SEMA/AC · Pesquisa Científica em UCs</div>
-        <div class="proj-nome">Portal de Acompanhamento de Pesquisas Científicas nas Unidades de Conservação do Acre</div>
-        <div class="proj-sub">Gerencie suas pesquisas, acompanhe etapas e acesse documentos</div>
-        <div class="slide-dots" id="slide-dots"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="painel-dir">
-  <div class="login-box">
-    <div class="pesq-badge"><span class="pesq-badge-icon">🔬</span> Área do Pesquisador</div>
-
-    <div class="login-titulo">Acesse seu painel</div>
-    <div class="login-sub">Acompanhe o andamento das suas pesquisas nas UCs do Acre</div>
-
-    <div class="erro-msg"   id="erro-msg"></div>
-    <div class="sucesso-msg" id="sucesso-msg"></div>
-
-    <div class="form-group">
-      <label class="form-label">E-mail</label>
-      <input class="form-input" type="email" id="inp-email" autocomplete="email" placeholder="seu@email.com">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Senha</label>
-      <input class="form-input" type="password" id="inp-senha" autocomplete="current-password">
-    </div>
-
-    <button class="btn-entrar" id="btn-entrar" onclick="fazerLogin()">
-      <span id="btn-texto">Entrar no portal</span>
-      <div class="spinner-sm" id="spinner"></div>
-    </button>
-
-    <div class="divider">
-      <div class="divider-line"></div>
-      <div class="divider-txt">ou</div>
-      <div class="divider-line"></div>
-    </div>
-
-    <a href="cadastro-pesquisador.html" class="link-cadastro">
-      Primeiro acesso? Cadastre-se aqui
-      <span>Crie sua conta para submeter e acompanhar pesquisas</span>
-    </a>
-
-    <a href="../index.html" class="link-voltar">← Voltar ao sistema SIGUC-AC</a>
-
-    <button class="link-recuperar" id="btn-recuperar" onclick="toggleRecuperacao()">Esqueceu sua senha?</button>
-
-    <div class="rec-panel" id="painel-recuperacao" style="display:none">
-      <div class="rec-panel-desc">Informe seu e-mail para receber o link de redefinição de senha.</div>
-      <div class="form-group" style="margin-bottom:12px">
-        <label class="form-label">E-mail cadastrado</label>
-        <input class="form-input" type="email" id="rec-email" placeholder="seu@email.com" style="height:42px">
-      </div>
-      <button class="btn-entrar" id="btn-rec" onclick="enviarRecuperacao()" style="height:42px;margin-top:0">
-        <span id="rec-btn-txt">Enviar link de redefinição</span>
-        <div class="spinner-sm" id="rec-spinner"></div>
-      </button>
-      <div class="rec-ok" id="rec-ok">Se este e-mail estiver cadastrado, você receberá o link em instantes.<br>Verifique também a pasta de spam.</div>
-      <div class="rec-err" id="rec-err"></div>
-    </div>
-  </div>
-</div>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar · Área do pesquisador</title>
+<meta name="theme-color" content="#F3F5F3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/portal.css">
+<script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/env-loader.js"></script>
-<script>
-const { createClient } = supabase
-let db
-loadEnv().then(({ supabaseUrl, supabaseKey }) => {
-  db = createClient(supabaseUrl, supabaseKey)
-  carregarLogos()
-})
-
-async function carregarLogos() {
-  try {
-    const { data } = await db.from('config_sistema').select('dados').eq('id', 1).single()
-    const logos = data?.dados?.logos || {}
-    const gov  = document.getElementById('logo-gov')
-    const sec  = document.getElementById('logo-sema')
-    const sep  = document.getElementById('logo-sep')
-    const wrap = document.getElementById('logos-topo')
-    if (logos.governo_url)    { gov.src = logos.governo_url;    gov.style.display = '' }
-    if (logos.secretaria_url) { sec.src = logos.secretaria_url; sec.style.display = '' }
-    if (logos.governo_url && logos.secretaria_url) sep.style.display = ''
-    if (logos.governo_url || logos.secretaria_url) wrap.style.display = ''
-  } catch(e) {}
-}
-
-// Slideshow
-let total = 5, atual = 0, timer
-const dotsEl = document.getElementById('slide-dots')
-for (let i = 0; i < total; i++) {
-  const btn = document.createElement('button')
-  btn.className = 'slide-dot' + (i === 0 ? ' ativo' : '')
-  btn.onclick = () => { clearInterval(timer); irParaSlide(i); iniciarTimer() }
-  dotsEl.appendChild(btn)
-}
-function irParaSlide(n) {
-  document.getElementById('slide-' + atual).classList.remove('ativo')
-  document.querySelectorAll('.slide-dot')[atual].classList.remove('ativo')
-  atual = (n + total) % total
-  document.getElementById('slide-' + atual).classList.add('ativo')
-  document.querySelectorAll('.slide-dot')[atual].classList.add('ativo')
-}
-function iniciarTimer() { timer = setInterval(() => irParaSlide(atual + 1), 6000) }
-iniciarTimer()
-
-// Mensagem pós-cadastro ou pós-confirmação
-const params = new URLSearchParams(window.location.search)
-if (params.get('cadastro') === 'ok') {
-  document.getElementById('sucesso-msg').textContent = 'Conta criada! Verifique seu e-mail para confirmar antes de entrar.'
-  document.getElementById('sucesso-msg').style.display = 'block'
-}
-if (params.get('msg') === 'sem_conta') {
-  document.getElementById('erro-msg').textContent = 'Conta não encontrada. Cadastre-se para acessar o portal.'
-  document.getElementById('erro-msg').style.display = 'block'
-}
-
-async function criarPerfilSeNecessario(user) {
-  const { data: pesq, error: semResposta } = await db.from('pesquisadores')
-    .select('id,ativo')
-    .eq('user_id', user.id)
-    .maybeSingle()
-
-  if (semResposta) throw semResposta   // sem resposta não é "cadastro incompleto"
-  if (pesq) return pesq
-
-  // Tenta criar a partir de user_metadata (preenchido no cadastro)
-  const meta = user.user_metadata || {}
-  if (!meta.nome_completo) return null
-
-  const { data: novo, error } = await db.from('pesquisadores').insert({
-    user_id:       user.id,
-    nome_completo: meta.nome_completo,
-    cpf:           meta.cpf       || null,
-    email:         user.email,
-    telefone:      meta.telefone  || null,
-    instituicao:   meta.instituicao || null,
-    titulacao:     meta.titulacao || null,
-    area_formacao: meta.area_formacao || null,
-    especialidade: meta.especialidade || null,
-    lattes:        meta.lattes    || null,
-    rg:            meta.rg        || null
-  }).select('id,ativo').single()
-
-  if (error && !error.code) throw error   // sem código do banco = queda de rede
-  if (error) return null
-  return novo
-}
-
-async function fazerLogin() {
-  const email = document.getElementById('inp-email').value.trim()
-  const senha = document.getElementById('inp-senha').value
-  const erroEl   = document.getElementById('erro-msg')
-  const btn      = document.getElementById('btn-entrar')
-  const spinner  = document.getElementById('spinner')
-  const btnTexto = document.getElementById('btn-texto')
-
-  if (!email || !senha) { erroEl.textContent = 'Preencha e-mail e senha.'; erroEl.style.display = 'block'; return }
-  erroEl.style.display = 'none'
-  btn.disabled = true; spinner.style.display = 'inline-block'; btnTexto.style.opacity = '0.6'
-
-  try {
-    const { data, error } = await db.auth.signInWithPassword({ email, password: senha })
-    if (error) {
-      let msg = 'E-mail ou senha incorretos.'
-      if (error.message?.includes('Email not confirmed')) msg = 'E-mail não confirmado. Verifique sua caixa de entrada.'
-      if (error.message?.includes('Too many requests'))   msg = 'Muitas tentativas. Aguarde alguns minutos.'
-      erroEl.textContent = msg; erroEl.style.display = 'block'; return
-    }
-
-    // Só deste portal: a mesma conta pode ser de servidor ou de monitor e valer nas outras telas.
-    const pesq = await criarPerfilSeNecessario(data.user)
-    if (!pesq) {
-      await db.auth.signOut({ scope: 'local' })
-      erroEl.textContent = 'Cadastro incompleto. Conclua seu cadastro para acessar o portal.'
-      erroEl.style.display = 'block'; return
-    }
-    if (!pesq.ativo) {
-      await db.auth.signOut({ scope: 'local' })
-      erroEl.textContent = 'Conta inativa. Entre em contato com o DEUC/SEMA-AC.'
-      erroEl.style.display = 'block'; return
-    }
-
-    // Vincula submissões públicas antigas pelo e-mail, se houver
-    // consulta do Supabase não tem .catch: com ele o login parava aqui com "Erro ao conectar"
-    try { await db.rpc('vincular_pesquisas_por_email') } catch (_) {}
-
-    window.location.replace('portal-pesquisador.html')
-  } catch (e) {
-    erroEl.textContent = 'Erro ao conectar. Tente novamente.'
-    erroEl.style.display = 'block'
-  } finally {
-    btn.disabled = false; spinner.style.display = 'none'; btnTexto.style.opacity = '1'
-  }
-}
-
-document.getElementById('inp-senha').addEventListener('keydown', e => { if (e.key === 'Enter') fazerLogin() })
-document.getElementById('inp-email').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('inp-senha').focus() })
-
-function toggleRecuperacao() {
-  const painel = document.getElementById('painel-recuperacao')
-  const show = painel.style.display === 'none'
-  painel.style.display = show ? 'block' : 'none'
-  document.getElementById('btn-recuperar').textContent = show ? '← Voltar ao login' : 'Esqueceu sua senha?'
-  document.getElementById('rec-ok').style.display = 'none'
-  document.getElementById('rec-err').style.display = 'none'
-}
-
-async function enviarRecuperacao() {
-  const email = document.getElementById('rec-email').value.trim()
-  const ok  = document.getElementById('rec-ok')
-  const err = document.getElementById('rec-err')
-  ok.style.display = 'none'; err.style.display = 'none'
-
-  if (!email || !/\S+@\S+\.\S+/.test(email)) {
-    err.textContent = 'Informe um e-mail válido.'; err.style.display = 'block'; return
-  }
-
-  const btn = document.getElementById('btn-rec')
-  const sp  = document.getElementById('rec-spinner')
-  const txt = document.getElementById('rec-btn-txt')
-  btn.disabled = true; sp.style.display = 'inline-block'; txt.style.opacity = '0.6'
-
-  try {
-    await db.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + '/pages/redefinir-senha-pesquisador.html'
-    })
-    ok.style.display = 'block'
-    document.getElementById('rec-email').value = ''
-  } catch(e) {
-    err.textContent = 'Erro ao enviar. Tente novamente.'; err.style.display = 'block'
-  } finally {
-    btn.disabled = false; sp.style.display = 'none'; txt.style.opacity = '1'
-  }
-}
-
-// Se já estiver logado como pesquisador, vai direto pro portal
-;(async () => {
-  const { data: { session } } = await db.auth.getSession()
-  if (!session) return
-  const { data: pesq } = await db.from('pesquisadores').select('id,ativo').eq('user_id', session.user.id).single()
-  if (pesq?.ativo) window.location.replace('portal-pesquisador.html')
-})()
-</script>
+</head>
+<body class="mesa">
+<div class="portal">
+<header id="pt-topo" data-ativo="entrar" data-conta="nao"></header>
+<main class="pt-lim estreito">
+<section id="ver-entrar">
+  <h1>Área do pesquisador</h1>
+  <p class="pt-sub">Peça autorização para pesquisar nas Unidades de Conservação estaduais do Acre e acompanhe o andamento.</p>
+  <p class="pt-aviso ok" id="sucesso-msg" role="status" hidden></p>
+  <p class="pt-aviso erro" id="erro-msg" role="alert" hidden></p>
+  <form id="form-entrar" novalidate>
+    <label class="pt-campo">E-mail<input type="email" id="inp-email" autocomplete="email"></label>
+    <label class="pt-campo">Senha<input type="password" id="inp-senha" autocomplete="current-password"></label>
+    <button class="btn btn-primary pt-largo" id="btn-entrar" type="submit">Entrar</button>
+  </form>
+  <button type="button" class="pt-link" id="btn-recuperar">Esqueci a senha</button>
+  <div class="pt-cartao"><h2>Primeira vez aqui?</h2><p>Crie a sua conta para pedir uma pesquisa.</p><div class="pt-acoes"><a class="btn btn-secondary" href="cadastro-pesquisador.html">Criar conta</a></div></div>
+</section>
+<section id="ver-senha" hidden>
+  <h1>Esqueci a senha</h1>
+  <p class="pt-sub">Enviamos um link para você criar outra.</p>
+  <p class="pt-aviso ok" id="rec-ok" role="status" hidden>Se este e-mail tiver conta, o link chega em alguns minutos. Veja também a pasta de spam.</p>
+  <p class="pt-aviso erro" id="rec-err" role="alert" hidden></p>
+  <form id="form-recuperar" novalidate>
+    <label class="pt-campo">E-mail da conta<input type="email" id="rec-email" autocomplete="email"></label>
+    <button class="btn btn-primary pt-largo" id="btn-rec" type="submit">Enviar o link</button>
+  </form>
+  <button type="button" class="pt-link" id="btn-voltar">Voltar</button>
+</section>
+</main>
+<footer id="pt-rodape"></footer>
+</div>
+<script src="../js/portal.js"></script>
+<script src="../js/portal-entrar.js"></script>
 </body>
 </html>

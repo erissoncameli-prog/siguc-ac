@@ -2709,7 +2709,7 @@ não mudava: o motorista não conseguia abastecer nem concluir, e a hora gravada
 - **Rascunho em tudo** (`fRascunhoSalvar`, 24 h, por pessoa; `fmRascunhoLigar` nas folhas). Conferência nasce em branco.
 - **Tela em `js/frota-motorista.js` + `css/frota-motorista.css`**: Início (`fin-`), etapas da saída e da chegada (`fet-`), folhas que sobem do pé
   (`.fm-folha`), `fmPerguntar` no lugar de `confirm()`. Texto a partir de 14 px, alvo a partir de 44 px (uso no sol, com uma mão).
-- Faltam as entregas 3 (avisos por push, atualização sem APK) e 4 (cupom lido pela câmera).
+- Faltam o aviso com o app fechado (Firebase) e a entrega 4 (cupom lido pela câmera).
 - Guardas: `tests/frota-campo.test.js` (servidor falso em `tests/fixtures/frota-servidor-falso.js`; não depende de internet),
   `bash supabase/tests/frota/local/rodar.sh` (43 conferências).
 
@@ -2736,6 +2736,26 @@ voltar, vibração, tema, linhas e números), `frota-acesso.js` (abertura, login
 - Pedir viagem tem quatro passos com TODOS os campos `f-*` no DOM; rascunho de 24 h. Prazo estourado no envio não repete sozinho.
 - Android: `SystemBars` com `insetsHandling: css` (`--safe-area-inset-*`), abertura verde em `styles.xml`, `allowBackup=false`.
 - Guarda: `tests/frota-app.test.js` (24: sessão vencida, último perfil, voltar, pedido, aprovação, contraste e letra nos dois temas a 320 px).
+
+## Regra do sistema — App Frota: atualização sem APK, erros e avisos (entrega 3, migrations 411 e 412, 26/12/2026)
+Entrega 3 da revisão, menos o aviso com o app fechado (depende da conta do Firebase, que o dono ainda vai criar). Como funciona, em `docs/app-frota.md`.
+- **`js/frota-atualiza.js` não depende de nenhum outro arquivo do app**: se uma tela quebrar, é por ele que chega o conserto. Vem antes dos outros
+  na página, só depois de `js/app-erros.js`.
+- **Versão desfeita encontra o banco interno da mais nova**: mudança no IndexedDB (`js/frota-offline.js`) só ACRESCENTA. Nunca apagar nem
+  renomear store, e cada conexão fecha a si mesma em `onversionchange`.
+- **Qual versão é boa ou ruim, quem sabe é o plugin** (baixadas, bloqueadas, próxima). Nunca anotar isso no `localStorage`: no Android ele demora
+  segundos para ir ao disco e se perde se o app fechar.
+- Subir o contador da Frota em `pwa/sw.js` publica APK **e** pacote de telas. Mexer em `app-frota/android`, na configuração ou em plugin obriga todo
+  celular a baixar APK à mão: juntar essas mudanças e avisar o dono.
+- `capacitor.config.json` fica com `SEM-CHAVE` no repositório. Nunca gravar a chave verdadeira nele.
+- **Erros do aplicativo** (`js/app-erros.js`, Saúde do Sistema, só para quem administra): guardados no celular e enviados com sinal. O banco apaga
+  e-mail, números e textos entre aspas (`_app_erro_limpar`) e não guarda quem é a pessoa. "Resolvido" só reabre em versão mais nova. Outro app usa o
+  mesmo arquivo com o próprio `data-app`, já aceito pela tabela, e chama `aeEnviar(db)`. Falha tratada que merece ser vista: `aeRegistrar(erro, 'arquivo.js')`.
+- **Um aviso por viagem, por pessoa e por papel** (`frota_notificar`): o andamento novo atualiza o mesmo aviso, que volta a ser não lido; o texto
+  anterior fica em `notificacoes_historico`. Aviso novo de viagem passa por essa função, com `viagem_id` e `para` no `meta`. `criado_em` é a data do
+  último andamento, e só ela grava esse campo (é o que dispara o envio ao celular).
+- Guardas: `tests/frota-atualiza.test.js` (13), `tests/app-erros.test.js` (5), `bash supabase/tests/frota/local/rodar.sh` (73) e, num Android de verdade, o job
+  `atualizar` de `frota-apk-conferir.yml` (quatro repetições: foi a repetição que achou a volta para a versão errada).
 
 ## Regra do sistema — localização GPS em Frota (configurável)
 Toda viagem (check-out e check-in, inclusive viagem avulsa) e todo
@@ -6200,10 +6220,25 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - **Câmera**: o `vercel.json` a bloqueia no site todo (`camera=()`); página que lê QR precisa de bloco próprio, como a do app.
 - **Público** (`pesquisa_banco_publico`, `pages/pesquisas-publicas.html`): sem nome do pesquisador e sem ponto de coleta. Relatório só com
   `pesq_relatorio_liberar`, pela Edge Function `pesquisa-relatorio-publico`. Espécie ameaçada sai do Darwin Core com ponto de 0,1 grau.
+- **Estudos do acervo (migrations 413/414)**: `acesso` = `aberto` | `resumo` | `restrito`; vazio = não localizado, e a página diz isso.
+  Endereço só entra quando o título é o mesmo (obra parecida do mesmo autor não vale). **Quem confirma é o DEBIO**
+  (`pesq_estudo_confirmar`); mudou o estudo, a confirmação cai. Repetido = `ativo = false`, nunca apagado. PDF de terceiro só vai ao
+  site com licença aberta, documento da SEMA ou autorização do autor, e depois da confirmação do DEBIO (etapa 2, ainda não feita).
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.
 - **Neste ambiente os testes de tela rodam com `--config scripts/visual/pw.config.js`**; sem ela falham por falta do navegador.
+
+## Regra do sistema — páginas do pesquisador (26/12/2026)
+Login, cadastro, senha, `portal-pesquisador` (Minhas pesquisas), Meus dados, pedido, acompanhamento, pesquisas publicadas e conferência do QR.
+- **Base comum: `js/portal.js` + `css/portal.css`** (tokens de `css/mesa.css` no escopo `.portal`): topo, rodapé, tema, `esc`, `$`, avisos e `db`. Página nova
+  não declara esses nomes nem monta topo próprio. Sem `<style>`, `style=""` nem cor fixa no HTML.
+- **`db` só existe depois de `ptPronto`**: começar por `ptIniciar(fn)`. Foi por usar antes que as telas ficavam presas em "Carregando".
+- **O portal abre no que falta fazer**: a vez vem de `psqVezPesquisador`, com `pesq_detalhe` nas etapas de termos e relatórios (só a linha da pesquisa
+  cobraria de novo o termo já enviado).
+- **Rascunho do pedido** em `localStorage`, por conta (`ptRascunhoChave`): tem CPF da equipe, então some ao enviar, ao sair e depois de 60 dias. Pedido que caiu
+  no meio do envio continua o MESMO (`enviado`), nunca abre outro. Arquivo não entra no rascunho.
+- Guarda: `tests/pesquisa-acesso.test.js` (contraste, letra e largura a 360 px nos dois temas, em todas as páginas).
 
 ## Regra do sistema — Diagnóstico Socioeconômico (migrations 362/362b/362c)
 Questionários de campo de VÁRIOS instrumentos, cada um DONO de um departamento.

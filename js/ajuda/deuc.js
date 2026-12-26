@@ -185,6 +185,12 @@
           { titulo: 'Baixe o dossiê', texto: 'Em **Outras ações**, clique em **Dossiê para o SEI**. Vem um arquivo .zip com todos os documentos, os pareceres, a decisão e o índice.' },
           { titulo: 'Anote o número do SEI', texto: 'Depois de criar o processo lá, volte à ficha e informe o número em **Registro no SEI**.' },
         ] },
+        { slug: 'pesquisa-acervo', titulo: 'Conferir os estudos publicados', icone: 'search', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Abra a lista', texto: 'Clique em **Estudos publicados**, no alto da tela. É a mesma lista que o público vê.' },
+          { titulo: 'Confira', texto: 'Clique no endereço do estudo e veja se abre a obra certa. Se algo estiver errado, use **Editar**.' },
+          { titulo: 'Confirme', texto: 'Quem confirma é a equipe do DEBIO, no botão **Confirmar**. Se alguém mudar o estudo depois, ele volta a esperar confirmação.' },
+          { titulo: 'Pedidos do público', texto: 'Em **E-mail dos pedidos**, informe o e-mail do setor. Ele aparece nos estudos sem texto aberto.' },
+        ] },
         { slug: 'pesquisa-nova', titulo: 'Cadastrar uma pesquisa', icone: 'plus', versao: 2, requer: '[onclick="abrirModalNova()"]', passos: [
           { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalNova()"]', acao: 'clique', texto: 'Use quando o pedido chegou por fora, em papel ou e-mail.', faca: 'clique em **Nova pesquisa**.' },
           { titulo: 'Título', alvo: '#n-titulo', dentro: PESQ_NOVA, acao: 'escrever', texto: 'Escreva como está no projeto.', faca: 'escreva o título.' },
