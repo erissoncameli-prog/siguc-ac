@@ -24,6 +24,8 @@ function fVersaoAtualApp() {
   return m ? m[1] : null
 }
 
+const fatRelatar = m => { if (typeof aeRegistrar === 'function') aeRegistrar(m, 'frota-atualiza.js') } // Saúde do Sistema
+
 let _fatPronto = false, _fatIndo = null, _fatEstado = null
 
 // A primeira tela apareceu: esta versão abre. Sem este recado em 30 s de tela acesa, o plugin desfaz a troca e volta para o
@@ -36,6 +38,7 @@ async function fatPronto() {
     const { rollback, previousBundleId: falhou } = await LU.ready()
     const { bundleIds: tem } = await LU.getDownloadedBundles()
     const atual = fVersaoAtualApp(), boa = fatLer().boa
+    if (rollback) fatRelatar(`A versão ${falhou} não abriu e foi desfeita`)
     if (rollback && boa && boa !== falhou && tem.includes(boa) && fCmpVersao(boa, atual) > 0) {
       await LU.setNextBundle({ bundleId: boa })
       return LU.reload()
@@ -74,7 +77,7 @@ async function fatBuscar(manual) {
   if (!(await LU.getDownloadedBundles()).bundleIds.includes(versao)) {
     try { await LU.downloadBundle({ url: web.url, bundleId: versao, signature: web.assinatura }) } catch (e) {
       // Assinatura que não confere não melhora tentando de novo; queda de rede, sim.
-      if (/signature|public key/i.test(e?.message || '')) fatGuardar({ recusada: versao })
+      if (/signature|public key/i.test(e?.message || '')) { fatGuardar({ recusada: versao }); fatRelatar(`Assinatura da versão ${versao} não confere`) }
       throw e
     }
   }

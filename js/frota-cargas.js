@@ -96,17 +96,17 @@ function fmInstalarGatilhos() {
     if (ok > 0) toast(ok > 1 ? `${ok} registros enviados ao setor de transporte.` : 'Registro enviado ao setor de transporte.', 'success')
   })
   ;['guardado', 'erro', 'falha-permanente'].forEach(ev => fSyncOn(ev, mudouFila))
-  const voltou = () => { fSyncRodar(); buscar(); fmContarAvisos(); fConferirAcesso() }
+  const voltou = () => { fSyncRodar(); buscar(); fmContarAvisos(); fConferirAcesso(); aeEnviar(db) }
   window.addEventListener('online', voltou)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) voltou() })
   setInterval(() => {
     if (document.hidden) return
     _fmBatida++
-    fSyncRodar(); fmAtualizarConfigGps(); fmChecarNotifNativas()
+    fSyncRodar(); fmAtualizarConfigGps(); fmChecarNotifNativas(); aeEnviar(db)
     if (_modoAtivo === 'motorista' || _fmBatida % 2 === 0) buscar()
     if (_fmBatida % 4 === 0) fmContarAvisos()
   }, 45000)
-  fmContarAvisos(); fmAtualizarConfigGps(); fmInstalarListenerNotifNativa(); fmChecarNotifNativas()
+  fmContarAvisos(); fmAtualizarConfigGps(); fmInstalarListenerNotifNativa(); fmChecarNotifNativas(); aeEnviar(db)
 }
 
 async function atualizarBadgePendentesSync() {

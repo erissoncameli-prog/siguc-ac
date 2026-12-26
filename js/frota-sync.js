@@ -311,6 +311,7 @@ async function fRegistrarAcao(tipo, payload, fotos) {
     acao = await fOfflineEnfileirar(tipo, payload, fotos)
   } catch (e) {
     console.error('[frota] não foi possível guardar no aparelho:', e)
+    aeRegistrar(e, 'frota-sync.js')
     try {
       await fEnviarAcao({ uuid_cliente: payload.p_uuid_cliente, tipo, payload, fotos, criado_em: new Date().toISOString() })
       return { situacao: 'enviado' }

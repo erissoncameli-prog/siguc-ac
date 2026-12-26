@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa as migrations 406 e 407 (App Frota) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa as migrations 406, 407, 411 e 412 (App Frota) num Postgres 16 local e descartável. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA=54334
@@ -11,3 +11,7 @@ PSQL=(psql -h "$TMP" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -
 "${PSQL[@]}" -f "$DIR/00_stub.sql"
 "${PSQL[@]}" -f "$RAIZ"/supabase/migrations/406_frota_hora_do_aparelho.sql -f "$RAIZ"/supabase/migrations/407_frota_funcoes_internas.sql
 "${PSQL[@]}" -f "$DIR/10_hora_do_aparelho.sql"
+"${PSQL[@]}" -f "$DIR/15_stub_avisos.sql"
+sed -n '/^CREATE OR REPLACE FUNCTION frota_aprovar_viagem_multipla/,/^END;/p' "$RAIZ"/supabase/migrations/236_*.sql | sed '$a $$;' | "${PSQL[@]}"
+"${PSQL[@]}" -f "$RAIZ"/supabase/migrations/411_app_erros.sql -f "$RAIZ"/supabase/migrations/412_frota_avisos_por_viagem.sql
+"${PSQL[@]}" -f "$DIR/20_erros_e_avisos.sql"

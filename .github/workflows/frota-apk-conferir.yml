@@ -99,7 +99,7 @@ jobs:
           nohup emulator -avd teste -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulador.log" 2>&1 &
           sleep 5; kill -0 $! || { cat "$RUNNER_TEMP/emulador.log"; exit 1; }
 
-      - name: Montar os dois APKs e os três pacotes
+      - name: Montar os dois APKs e os pacotes
         working-directory: app-frota
         run: |
           npm ci
@@ -114,12 +114,13 @@ jobs:
             (cd android && chmod +x gradlew && ./gradlew assembleDebug -q)
             cp android/app/build/outputs/apk/debug/app-debug.apk "$P/app-$V.apk"
           done
-          for V in 2 3 4; do
+          # Cada pacote lê as notas do anterior, como na publicação: o Android não mudou, então todos servem ao APK 0.0.1
+          for V in 1 2 3 4; do
             export APP_VERSION_NAME=0.0.$V
             node scripts/build-www.mjs
             [ $V = 3 ] && sed -i "1i indexedDB.open('siguc_frota_v1', 2); throw new Error('versao quebrada de proposito')" www/js/frota-acesso.js
             K=chave; [ $V = 4 ] && K=outra
-            node scripts/pacote-web.mjs montar "$P/$K.pem" "$P/web-$V.zip" > "$P/web-$V.md"
+            node scripts/pacote-web.mjs montar "$P/$K.pem" "$P/web-$V.zip" "$P/web-$((V-1)).md" > "$P/web-$V.md"
           done
           ls -la "$P"
 

@@ -118,7 +118,7 @@ const SHELLS = {
     '/js/foto-otimizar.js',
     '/js/qrcode-generator.js',
     '/js/frota-wise.js',
-    '/js/frota-atualiza.js',
+    '/js/app-erros.js', '/js/frota-atualiza.js',
     '/js/frota-campo.js',
     '/js/frota-offline.js',
     '/js/frota-sync.js',
@@ -361,6 +361,7 @@ self.addEventListener('push', ev => {
       icon: '/pwa/icons/icon-192.png',
       badge: '/pwa/icons/icon-192.png',
       data: { url: data.url ?? '/', notif: data.notif ?? null, meta: data.meta ?? null },
+      ...(data.notif ? { tag: data.notif, renotify: true } : {}), // aviso atualizado troca o anterior na barra do celular
     })
   )
 })

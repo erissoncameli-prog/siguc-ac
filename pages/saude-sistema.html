@@ -273,6 +273,41 @@ function formatarUptime(seg) {
   return `${m}m`;
 }
 
+// ── Erros dos aplicativos de campo (migration 411; quem envia é js/app-erros.js) ──
+const APP_NOME = { frota: 'Frota', brigadas: 'Brigadas', biomonitor: 'Biomonitor', agua: 'Água', socio: 'Socioeconômico', projetos: 'Projetos', pesquisa: 'Pesquisa' };
+const conta = (n, um, varios) => `${formatNum(n)} ${Number(n) === 1 ? um : varios}`;
+const quando = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+let _erros = [];
+async function carregarErros() {
+  const { data, error } = await db.rpc('app_erros_resumo');
+  if (error) return; // só quem administra o sistema vê este cartão
+  _erros = data || [];
+  document.getElementById('saude-erros-card').hidden = false;
+  const abertos = _erros.filter(e => !e.resolvido), feitos = _erros.length - abertos.length;
+  document.getElementById('saude-erros').innerHTML =
+    (abertos.length ? abertos.map(erroHTML).join('') : '<p class="saude-vazio">Nenhum erro em aberto.</p>')
+    + (feitos ? `<details class="saude-feitos"><summary>${conta(feitos, 'resolvido', 'resolvidos')}</summary>${_erros.filter(e => e.resolvido).map(erroHTML).join('')}</details>` : '')
+    + '<p class="saude-erros-nota">O aplicativo envia o erro quando há internet. Não fica guardado quem é a pessoa; números e textos digitados são apagados.</p>';
+}
+function erroHTML(e) {
+  return `<div class="saude-erro">
+    <div class="saude-erro-txt">
+      <strong>${esc(e.mensagem)}</strong>
+      <small>${esc(APP_NOME[e.app] || e.app)} ${esc(e.versoes.join(', '))} · ${conta(e.vezes, 'vez', 'vezes')} em ${conta(e.aparelhos, 'celular', 'celulares')} · última em ${quando(e.ultima_em)}</small>
+      <details><summary>Detalhes técnicos</summary><pre>${esc([e.onde, e.sistemas.join(', '), e.pilha].filter(Boolean).join('\n'))}</pre></details>
+    </div>
+    ${e.resolvido ? '' : `<button class="btn btn-secondary btn-sm" onclick="resolverErro(this, ${_erros.indexOf(e)})">Marcar como resolvido</button>`}
+  </div>`;
+}
+async function resolverErro(btn, i) {
+  const pronto = btnEspera(btn);
+  const { error } = await db.rpc('app_erros_resolver', { p_app: _erros[i].app, p_assinatura: _erros[i].assinatura });
+  pronto();
+  if (error) return toast('Não deu para marcar como resolvido. Tente de novo.', 'error');
+  toast('Marcado como resolvido. Se voltar numa versão mais nova, reaparece aqui.', 'success');
+  carregarErros();
+}
+
 // ── Auto-refresh ────────────────────────────────────────────────
 function alternarAuto(ativo) {
   clearInterval(_autoTimer);
@@ -338,11 +373,20 @@ function alternarAuto(ativo) {
         <div id="saude-metricas" class="saude-metricas"></div>
       </div>
 
+      <div class="card" id="saude-erros-card" hidden>
+        <div class="saude-secao-titulo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Erros dos aplicativos nos últimos 30 dias
+        </div>
+        <div id="saude-erros"></div>
+      </div>
+
       <div id="saude-update" class="saude-update"></div>
     </div>` +
     '</div></div></div>';
 
   carregarLogosSidebar();
+  carregarErros();
   await rodarVerificacoes();
   alternarAuto(true);
 })();

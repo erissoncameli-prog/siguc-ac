@@ -126,6 +126,7 @@
         { titulo: 'Status geral', alvo: '.saude-head', texto: 'O resumo de tudo. Atualiza sozinho a cada 30 segundos.' },
         { titulo: 'Serviços essenciais', alvo: '#saude-essenciais', texto: 'Sem eles o SIGUC para. Se algum ficar vermelho, avise o suporte.' },
         { titulo: 'Integrações externas', alvo: '#saude-externas', texto: 'Serviços de outros órgãos, como o SICAR. Se um parar, só a parte que depende dele fica sem dados.' },
+        { titulo: 'Erros dos aplicativos', alvo: '#saude-erros-card', texto: 'O que deu errado no App Frota, nos celulares. Só quem administra o sistema vê.' },
       ],
       palavras: ['sicar', 'integracao'],
       guias: [
