@@ -13,3 +13,4 @@ for f in "$RAIZ"/supabase/migrations/399_*.sql "$RAIZ"/supabase/migrations/40[0-
 "${PSQL[@]}" -f "$DIR/20_fluxo.sql"
 "${PSQL[@]}" -f "$DIR/30_campo.sql"
 "${PSQL[@]}" -f "$DIR/40_acervo_pdf.sql"
+"${PSQL[@]}" -f "$DIR/50_acervo_capa.sql"

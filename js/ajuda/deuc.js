@@ -191,10 +191,11 @@
           { titulo: 'Confirme', texto: 'Quem confirma é a equipe do DEBIO, no botão **Confirmar**. Se alguém mudar o estudo depois, ele volta a esperar confirmação.' },
           { titulo: 'Pedidos do público', texto: 'Em **E-mail dos pedidos**, informe o e-mail do setor. Ele aparece nos estudos sem texto aberto.' },
         ] },
-        { slug: 'pesquisa-pdf', titulo: 'Pôr o PDF de um estudo no site', icone: 'upload', versao: 1, soMostrar: true, passos: [
+        { slug: 'pesquisa-pdf', titulo: 'Pôr o PDF de um estudo no site', icone: 'upload', versao: 2, soMostrar: true, passos: [
           { titulo: 'Escolha os arquivos', texto: 'Em **Estudos publicados**, clique em **Enviar PDFs**. Pode escolher vários de uma vez.' },
           { titulo: 'Confira a sugestão', texto: 'O sistema lê o arquivo e sugere o estudo. PDF escaneado não tem texto: escolha você.' },
-          { titulo: 'Diga por que pode publicar', texto: 'Licença aberta, documento da SEMA ou autorização do autor. Estar aberto em outro site não basta.' },
+          { titulo: 'Diga por que pode publicar', texto: 'Licença aberta, documento da SEMA ou autorização do autor. Estar aberto em outro site não basta. Ainda sem autorização? Escolha **Ainda não tem autorização**: o arquivo fica guardado só para a equipe.' },
+          { titulo: 'A autorização chegou', texto: 'Filtre por **Com PDF, falta autorização**, abra o PDF do estudo e use **Registrar autorização**. O DEBIO confere depois.' },
           { titulo: 'O DEBIO confere', texto: 'Em **Conferir PDF**, abra o arquivo, marque os três itens e confirme. Só depois disso ele pode ir ao público.' },
           { titulo: 'Reclamação de autor ou editora', texto: 'Abra o PDF e use **Retirar este PDF**. Ele sai do site na hora.' },
         ] },

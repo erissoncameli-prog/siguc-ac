@@ -1,20 +1,23 @@
 // ============================================================
 // Acervo de estudos publicados (mesa): lista, confirmação do DEBIO, envio e conferência dos PDFs.
-// Regra no banco (migrations 413 e 417): PDF só vai ao site com motivo, confirmação do DEBIO e publicação ligada.
+// Regra no banco (migrations 413, 417 e 420): PDF só vai ao site com motivo, confirmação do DEBIO e publicação ligada.
 // Depende de js/pesquisa-regras.js e js/pesquisa-mesa.js (psmJanela, psmCampo, psmRpc, PSM_ACOES).
 // ============================================================
 const PSM_ACESSO = { aberto: 'Texto completo aberto', resumo: 'Só o resumo', restrito: 'Acesso restrito' }
 const PAC_BUCKET = 'pesquisa-acervo', PAC_TAM = 50 * 1048576
-const PAC_MOTIVO = { licenca: 'Tem licença aberta', sema: 'É documento da SEMA', autor: 'O autor autorizou' }
+const PAC_MOTIVO = { licenca: 'Tem licença aberta', sema: 'É documento da SEMA', autor: 'O autor autorizou', pendente: 'Ainda não tem autorização (só a equipe vê)' }
 const PAC_LICENCA = { 'cc-by': 'CC BY', 'cc-by-sa': 'CC BY-SA', 'cc-by-nc': 'CC BY-NC', 'cc-by-nc-sa': 'CC BY-NC-SA', 'cc-by-nd': 'CC BY-ND', 'cc-by-nc-nd': 'CC BY-NC-ND', cc0: 'CC0', 'dominio-publico': 'Domínio público' }
 const PAC_FILTRO = {
   '': ['Todos', () => true], falta: ['Falta confirmar', e => !PSM.conf.has(e.id)],
-  licenca: ['Licença aberta, sem PDF', e => PSM.sit.licencas?.[e.id] && !pacArq(e.id)], espera: ['PDF esperando confirmação', e => pacArq(e.id) && !pacArq(e.id).conferido_em],
+  pdf: ['Com PDF', e => pacArq(e.id)], sem: ['Sem PDF', e => !pacArq(e.id)], pend: ['Com PDF, falta autorização', e => pacArq(e.id)?.motivo === 'pendente'],
+  licenca: ['Licença aberta, sem PDF', e => PSM.sit.licencas?.[e.id] && !pacArq(e.id)], espera: ['PDF esperando confirmação', e => pacArq(e.id) && !pacArq(e.id).conferido_em && pacArq(e.id).motivo !== 'pendente'],
 }
 const pacArq = id => PSM.sit.arquivos?.[id]
+const pacEspera = id => pacArq(id) && !pacArq(id).conferido_em && pacArq(id).motivo !== 'pendente'
 function pacSituacao(id) {
   const a = pacArq(id)
   if (!a) return PSM.sit.licencas?.[id] ? `Sem PDF. Licença aberta: ${PAC_LICENCA[PSM.sit.licencas[id]]}` : ''
+  if (a.motivo === 'pendente') return 'PDF guardado, falta a autorização'
   return 'PDF ' + (a.publico ? 'no site' : !a.conferido_em || !PSM.conf.has(id) ? 'esperando o DEBIO confirmar' : 'confirmado, publicação desligada')
 }
 
@@ -36,9 +39,10 @@ async function psmAcervo() {
   const desenha = () => {
     PSM.pacBusca = busca.value; PSM.pacFiltro = filtro?.value || ''
     const b = psmNorm(busca.value), l = (data.estudos || []).filter(e => PAC_FILTRO[PSM.pacFiltro][1](e) && psmNorm([e.titulo, e.autores, e.ano, ...(e.ucs || []).map(nome)].join(' ')).includes(b))
-    lista.innerHTML = l.slice(0, 60).map(e => `<li class="ps-doc"><div class="ps-doc-n">${esc(e.titulo)}<small>${esc(e.autores)}, ${e.ano || 's/d'} · ${esc((e.ucs || []).map(nome).join(', '))}</small>${sit.edita ? `<small>${esc(e.referencia || 'Sem referência')}</small><small>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">${PSM_ACESSO[e.acesso] || 'Endereço sem situação'}</a>` : 'Sem endereço na internet'} · ${conf.has(e.id) ? 'Confirmado' : 'Falta o DEBIO confirmar'}</small>${pacSituacao(e.id) ? `<small>${pacSituacao(e.id)}</small>` : ''}` : ''}</div>
-      ${sit.edita ? `<div class="pac-acoes">${pacArq(e.id) ? `<button type="button" class="btn btn-xs ${sit.confirma && !pacArq(e.id).conferido_em ? 'btn-primary' : 'btn-secondary'}" data-pdf="${esc(e.id)}">${sit.confirma && !pacArq(e.id).conferido_em ? 'Conferir PDF' : 'Ver PDF'}</button>` : ''}${sit.confirma && !conf.has(e.id) && !(pacArq(e.id) && !pacArq(e.id).conferido_em) ? `<button type="button" class="btn btn-xs btn-primary" data-conf="${esc(e.id)}" title="A referência e o endereço estão certos">Confirmar</button>` : ''}<button type="button" class="btn btn-xs btn-secondary" data-ps-estudo="${esc(e.id)}">Editar</button></div>` : ''}</li>`).join('')
+    lista.innerHTML = l.slice(0, 60).map(e => `<li class="ps-doc">${pacArq(e.id)?.capa ? `<button type="button" class="pac-capa" data-pdf="${esc(e.id)}" aria-label="Ver o PDF de ${esc(e.titulo)}"><img data-capa="${esc(pacArq(e.id).capa)}" alt=""></button>` : ''}<div class="ps-doc-n">${esc(e.titulo)}<small>${esc(e.autores)}, ${e.ano || 's/d'} · ${esc((e.ucs || []).map(nome).join(', '))}</small>${sit.edita ? `<small>${esc(e.referencia || 'Sem referência')}</small><small>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">${PSM_ACESSO[e.acesso] || 'Endereço sem situação'}</a>` : 'Sem endereço na internet'} · ${conf.has(e.id) ? 'Confirmado' : 'Falta o DEBIO confirmar'}</small>${pacSituacao(e.id) ? `<small>${pacSituacao(e.id)}</small>` : ''}` : ''}</div>
+      ${sit.edita ? `<div class="pac-acoes">${pacArq(e.id) ? `<button type="button" class="btn btn-xs ${sit.confirma && pacEspera(e.id) ? 'btn-primary' : 'btn-secondary'}" data-pdf="${esc(e.id)}">${sit.confirma && pacEspera(e.id) ? 'Conferir PDF' : 'Ver PDF'}</button>` : ''}${sit.confirma && !conf.has(e.id) && !pacEspera(e.id) ? `<button type="button" class="btn btn-xs btn-primary" data-conf="${esc(e.id)}" title="A referência e o endereço estão certos">Confirmar</button>` : ''}<button type="button" class="btn btn-xs btn-secondary" data-ps-estudo="${esc(e.id)}">Editar</button></div>` : ''}</li>`).join('')
       + (l.length > 60 ? `<li class="ps-dica">Mostrando 60 de ${l.length}. Busque para achar os outros.</li>` : l.length ? '' : '<li class="ps-dica">Nenhum estudo com essa busca.</li>')
+    pacCapas(lista)
   }
   busca.addEventListener('input', desenha); filtro?.addEventListener('change', desenha); desenha()
   lista.addEventListener('click', async ev => {
@@ -60,6 +64,14 @@ function psmEstudo(id) {
   ov.querySelector('[name=referencia]').value = e.referencia || ''
 }
 
+// Capas (primeira página) das linhas à vista: um pedido só, link de uma hora, guardado enquanto a tela estiver aberta.
+const _pacCapa = new Map()
+async function pacCapas(el) {
+  const imgs = [...el.querySelectorAll('[data-capa]')], falta = [...new Set(imgs.map(i => i.dataset.capa))].filter(c => !_pacCapa.has(c))
+  if (falta.length) { const { data } = await db.storage.from(PAC_BUCKET).createSignedUrls(falta, 3600); (data || []).forEach(x => x.signedUrl && _pacCapa.set(x.path, x.signedUrl)) }
+  imgs.forEach(i => { const u = _pacCapa.get(i.dataset.capa); if (u) i.src = u; else i.parentElement.remove() })
+}
+
 // ── PDFs ────────────────────────────────────────────────────
 let _pacPdfjs
 const pacPdfjs = () => _pacPdfjs ||= import('/js/vendor/pdfjs/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.mjs'; return m }).catch(e => { _pacPdfjs = null; throw e })
@@ -70,6 +82,33 @@ async function pacTexto(arquivo) {
   for (let i = 1; i <= Math.min(3, doc.numPages); i++) t += ' ' + (await (await doc.getPage(i)).getTextContent()).items.map(x => x.str + (x.hasEOL ? ' ' : '')).join('')
   doc.destroy?.()
   return t
+}
+// Imagem da primeira página, para a capa. Sem ela o envio segue: a capa nunca impede guardar o PDF.
+async function pacFazerCapa(arquivo) {
+  const doc = await (await pacPdfjs()).getDocument({ data: await arquivo.arrayBuffer() }).promise
+  try {
+    // ResearchGate e AgEcon põem uma folha padrão antes do estudo: a capa é a página seguinte
+    const txt = (await (await doc.getPage(1)).getTextContent()).items.map(x => x.str).join(' '), folha = doc.numPages > 1 && /See discussions, stats|AgEcon Search/.test(txt)
+    const pg = await doc.getPage(folha ? 2 : 1), v = pg.getViewport({ scale: 480 / pg.getViewport({ scale: 1 }).width }), c = document.createElement('canvas')
+    c.width = v.width; c.height = v.height
+    await pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise
+    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.8))
+  } finally { doc.destroy?.() }
+}
+// Campos do motivo, os mesmos no envio e quando a autorização chega depois.
+const pacCamposMotivo = () => `<label>Por que pode ser publicado<select class="form-control" data-c="motivo"><option value="">Escolha</option>${Object.entries(PAC_MOTIVO).map(([k, r]) => `<option value="${k}">${r}</option>`).join('')}</select></label>
+      <label data-so="licenca" hidden>Licença<select class="form-control" data-c="licenca"><option value="">Escolha</option>${Object.entries(PAC_LICENCA).map(([k, r]) => `<option value="${k}">${r}</option>`).join('')}</select></label>
+      <label data-so="licenca" hidden>Página onde a licença está escrita<input class="form-control" type="url" data-c="prova" placeholder="https://"></label>
+      <label data-so="autor" hidden>Autorização do autor (PDF ou foto)<input class="form-control" type="file" accept="application/pdf,image/jpeg,image/png" data-c="autorizacao"></label>`
+const pacMostrarMotivo = el => el.querySelectorAll('[data-so]').forEach(l => { l.hidden = l.dataset.so !== el.querySelector('[data-c="motivo"]').value })
+async function pacSubir(cam, f, tipo) { const { error } = await db.storage.from(PAC_BUCKET).upload(cam, f, { contentType: tipo }); if (error) throw new Error('O arquivo não subiu. Confira a internet e tente de novo.'); return cam }
+// Confere o que foi preenchido (erro = frase para a pessoa) e, no caso do autor, sobe a autorização na hora de gravar.
+function pacLerMotivo(el) {
+  const v = k => el.querySelector(`[data-c="${k}"]`).value.trim(), aut = el.querySelector('[data-c="autorizacao"]').files[0]
+  if (!v('motivo')) throw new Error('Diga por que este texto pode ser publicado.')
+  if (v('motivo') === 'licenca' && (!v('licenca') || !/^https?:\/\//.test(v('prova')))) throw new Error('Escolha a licença e informe a página onde ela está escrita.')
+  if (v('motivo') === 'autor' && !aut) throw new Error('Anexe a autorização do autor.')
+  return async id => ({ motivo: v('motivo'), licenca: v('licenca'), prova: v('prova'), autorizacao: v('motivo') === 'autor' ? await pacSubir(`${id}/autorizacao-${await psqSha256(aut)}-${Date.now()}.${{ 'application/pdf': 'pdf', 'image/png': 'png' }[aut.type] || 'jpg'}`, aut, aut.type) : '' })
 }
 // Qual estudo é este arquivo? Título inteiro no texto decide; senão, a maior parte das palavras, e só com folga para o segundo colocado
 // (o acervo tem títulos quase iguais). Na dúvida devolve null: quem escolhe é a pessoa.
@@ -98,12 +137,9 @@ function pacEnviar() {
     const li = document.createElement('li'); li.className = 'pac-item'; x.li = li
     li.innerHTML = `<div class="pac-cab"><b>${esc(x.arq.name)}</b><small>${psqTam(x.arq.size)}</small><button type="button" class="btn btn-xs btn-secondary" data-tirar>Tirar</button></div><p class="ps-dica" data-aviso>Lendo o arquivo…</p>
       <div class="pac-campos" hidden><label>Estudo<select class="form-control" data-c="estudo"></select></label>
-      <label>Por que pode ser publicado<select class="form-control" data-c="motivo"><option value="">Escolha</option>${Object.entries(PAC_MOTIVO).map(([k, r]) => `<option value="${k}">${r}</option>`).join('')}</select></label>
-      <label data-so="licenca" hidden>Licença<select class="form-control" data-c="licenca"><option value="">Escolha</option>${Object.entries(PAC_LICENCA).map(([k, r]) => `<option value="${k}">${r}</option>`).join('')}</select></label>
-      <label data-so="licenca" hidden>Página onde a licença está escrita<input class="form-control" type="url" data-c="prova" placeholder="https://"></label>
-      <label data-so="autor" hidden>Autorização do autor (PDF ou foto)<input class="form-control" type="file" accept="application/pdf,image/jpeg,image/png" data-c="autorizacao"></label></div>`
+      ${pacCamposMotivo()}</div>`
     const c = k => li.querySelector(`[data-c="${k}"]`); x.c = c
-    const mostra = () => li.querySelectorAll('[data-so]').forEach(l => { l.hidden = l.dataset.so !== c('motivo').value })
+    const mostra = () => pacMostrarMotivo(li)
     const doEstudo = () => { const e = est.find(y => y.id === c('estudo').value), lic = x.lic || PSM.sit.licencas?.[e?.id]
       if (e && lic && !x.mexeu) { c('motivo').value = 'licenca'; c('licenca').value = lic; c('prova').value = e.doi ? 'https://doi.org/' + e.doi : e.link || '' }
       const j = pacArq(e?.id); x.troca = j ? ` Este estudo já tem um PDF (${esc(j.nome)}), que será trocado.` : ''; aviso(); mostra() }
@@ -130,21 +166,18 @@ function pacEnviar() {
       const v = k => x.c(k).value.trim(), dizer = t => { x.li.querySelector('[data-aviso]').innerHTML = `<b class="ps-mal">${esc(t)}</b>`; falta++ }
       if (!v('estudo')) { dizer('Escolha o estudo.'); continue }
       if (usados.has(v('estudo'))) { dizer('Outro arquivo desta lista já vai para o mesmo estudo.'); continue }
-      if (!v('motivo')) { dizer('Diga por que este texto pode ser publicado.'); continue }
-      if (v('motivo') === 'licenca' && (!v('licenca') || !/^https?:\/\//.test(v('prova')))) { dizer('Escolha a licença e informe a página onde ela está escrita.'); continue }
-      const aut = x.c('autorizacao').files[0]
-      if (v('motivo') === 'autor' && !aut) { dizer('Anexe a autorização do autor.'); continue }
+      let motivo; try { motivo = pacLerMotivo(x.li) } catch (e) { dizer(e.message); continue }
       x.li.querySelector('[data-aviso]').textContent = 'Enviando…'
       try {
-        const id = v('estudo'), agora = Date.now(), sha = await psqSha256(x.arq), sobe = async (cam, f, tipo) => { const { error } = await db.storage.from(PAC_BUCKET).upload(cam, f, { contentType: tipo }); if (error) throw new Error('O arquivo não subiu. Confira a internet e tente de novo.'); return cam }
-        const caminho = await sobe(`${id}/${sha}-${agora}.pdf`, x.arq, 'application/pdf')
-        const autorizacao = v('motivo') === 'autor' ? await sobe(`${id}/autorizacao-${await psqSha256(aut)}-${agora}.${{ 'application/pdf': 'pdf', 'image/png': 'png' }[aut.type] || 'jpg'}`, aut, aut.type) : ''
-        const er = await psmRpc('pesq_arquivo_registrar', { p: { estudo_id: id, caminho, nome: x.arq.name, sha256: sha, motivo: v('motivo'), licenca: v('licenca'), prova: v('prova'), autorizacao } })
+        const id = v('estudo'), agora = Date.now(), sha = await psqSha256(x.arq)
+        const caminho = await pacSubir(`${id}/${sha}-${agora}.pdf`, x.arq, 'application/pdf')
+        const capa = await pacFazerCapa(x.arq).then(b => pacSubir(`${id}/capa-${sha}-${agora}.jpg`, b, 'image/jpeg')).catch(() => '')
+        const er = await psmRpc('pesq_arquivo_registrar', { p: { estudo_id: id, caminho, nome: x.arq.name, sha256: sha, capa, ...await motivo(id) } })
         if (er) { dizer(er); continue }
         usados.add(id); ok++; itens.splice(itens.indexOf(x), 1); x.li.remove()
       } catch (e) { dizer(e.message) }
     }
-    if (ok) toast(`${ok} ${ok === 1 ? 'PDF enviado. Falta' : 'PDFs enviados. Falta'} o DEBIO confirmar.`, 'success')
+    if (ok) toast(`${ok} ${ok === 1 ? 'PDF enviado' : 'PDFs enviados'}. Só vai ao site depois que o DEBIO confirmar.`, 'success')
     if (falta) return ok ? `${ok} enviado(s). Resolva o que falta nos outros.` : 'Resolva o que está marcado em cada arquivo.'
     if (!ok) return 'Escolha pelo menos um PDF.'
     psmAcervo()
@@ -156,15 +189,20 @@ async function pacConferir(id, botao) {
   const volta = btnEspera(botao), st = db.storage.from(PAC_BUCKET)
   const [r, au] = await Promise.all([st.download(a.caminho), a.autorizacao ? st.download(a.autorizacao) : {}])
   if (r.error || !r.data) { volta(); return toast('Não foi possível abrir o PDF', 'error') }
-  const sha = await psqSha256(r.data), igual = sha === a.sha256, url = URL.createObjectURL(r.data), pode = sit.confirma && igual && (!a.conferido_em || !PSM.conf.has(id)); volta()
+  const sha = await psqSha256(r.data), igual = sha === a.sha256, url = URL.createObjectURL(r.data), pend = a.motivo === 'pendente', pode = sit.confirma && igual && !pend && (!a.conferido_em || !PSM.conf.has(id)); volta()
   const ov = psmJanela({ titulo: 'PDF do estudo', largo: true, ok: pode ? 'Confirmar' : '', corpo: `<p><b>${esc(e.titulo)}</b><br>${esc(e.autores)}, ${e.ano || 's/d'}<br>${esc(e.referencia || 'Sem referência')}</p>
     <p>${pacSituacao(id)}. Enviado por ${esc(a.enviado_por || '')} em ${psqDataHora(a.enviado_em)}.${a.conferido_por ? ` Confirmado por ${esc(a.conferido_por)}.` : ''}</p>
-    <p>${PAC_MOTIVO[a.motivo]}${a.licenca ? `: <b>${PAC_LICENCA[a.licenca]}</b>. <a href="${esc(a.prova)}" target="_blank" rel="noopener noreferrer">Ver onde a licença está escrita</a>` : '.'}</p>
-    <div class="imd-docs"><a class="btn btn-secondary" href="${url}" target="_blank" rel="noopener" data-abrir>${bico('eye')} Abrir o PDF (${psqTam(a.tamanho)})</a>${au.data ? `<a class="btn btn-secondary" href="${URL.createObjectURL(au.data)}" target="_blank" rel="noopener">${bico('eye')} Abrir a autorização</a>` : ''}<button type="button" class="btn btn-secondary" data-retirar>Retirar este PDF</button></div>
+    <p>${pend ? 'Ainda não há licença nem autorização para publicar. Só a equipe do DEUC e do DEBIO vê este arquivo.' : PAC_MOTIVO[a.motivo]}${a.licenca ? `: <b>${PAC_LICENCA[a.licenca]}</b>. <a href="${esc(a.prova)}" target="_blank" rel="noopener noreferrer">Ver onde a licença está escrita</a>` : ''}</p>
+    <div class="imd-docs"><a class="btn btn-secondary" href="${url}" target="_blank" rel="noopener" data-abrir>${bico('eye')} Abrir o PDF (${psqTam(a.tamanho)})</a>${au.data ? `<a class="btn btn-secondary" href="${URL.createObjectURL(au.data)}" target="_blank" rel="noopener">${bico('eye')} Abrir a autorização</a>` : ''}<button type="button" class="btn ${pend ? 'btn-primary' : 'btn-secondary'}" data-motivo>${pend ? 'Registrar autorização' : 'Mudar o motivo'}</button><button type="button" class="btn btn-secondary" data-retirar>Retirar este PDF</button></div>
     ${a.autorizacao && !au.data ? '<p class="ps-mal">A autorização não abriu. Não confirme sem ler.</p>' : ''}${igual ? '' : '<p class="ps-mal">O arquivo guardado é diferente do que foi enviado. Não confirme e avise o administrador.</p>'}
     ${pode ? `<fieldset class="ps-escolha ps-col" data-aval disabled><legend>Abra o PDF antes de confirmar</legend><label><input type="checkbox" name="a"> É este estudo, e a referência está certa</label><label><input type="checkbox" name="b"> O motivo da publicação está comprovado</label><label><input type="checkbox" name="c"> Não há CPF, endereço ou ponto exato de espécie ameaçada</label></fieldset>` : ''}`,
     fn: async v => { if (!v.a || !v.b || !v.c) return 'Abra o PDF e marque os três itens.'; const er = await psmRpc('pesq_arquivo_confirmar', { p_id: a.id, p_sha256: sha }); if (er) return er; psmAcervo() } })
   ov.querySelector('[data-abrir]').addEventListener('click', () => { const f = ov.querySelector('[data-aval]'); if (f) { f.disabled = false; f.querySelector('legend').textContent = 'Confirme' } })
+  ov.querySelector('[data-motivo]').addEventListener('click', () => {
+    const m = psmJanela({ titulo: 'Por que pode ser publicado', ok: 'Salvar', corpo: `<p>${esc(e.titulo)}</p><p class="ps-dica">Depois de salvar, o DEBIO precisa conferir e confirmar.</p><div class="pac-campos pac-um">${pacCamposMotivo()}</div>`,
+      fn: async () => { try { const p = await pacLerMotivo(m)(id), er = await psmRpc('pesq_arquivo_motivo', { p_id: a.id, p }); if (er) return er } catch (x) { return x.message } ov.remove(); psmAcervo() } })
+    m.querySelector('[data-c="motivo"]').addEventListener('change', () => pacMostrarMotivo(m))
+  })
   ov.querySelector('[data-retirar]').addEventListener('click', () => psmJanela({ titulo: 'Retirar o PDF', ok: 'Retirar', perigo: true, corpo: `<p>O PDF sai do site na hora. O estudo continua na lista. O arquivo fica guardado, sem acesso do público.</p>${psmArea('t', 'Motivo', '', 2)}`,
     fn: async v => { const er = await psmRpc('pesq_arquivo_retirar', { p_id: a.id, p_motivo: v.t }); if (er) return er; ov.remove(); psmAcervo() } }))
 }

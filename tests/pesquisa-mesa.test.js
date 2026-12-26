@@ -197,7 +197,7 @@ const pdfDe = linhas => { const c = 'BT /F1 11 Tf 40 760 Td 14 TL ' + linhas.map
 const EST = [{ id: 'e1', titulo: 'Comunidades de palmeiras em florestas com bambu', autores: 'A', ano: 2013, ucs: ['u'] }, { id: 'e2', titulo: 'Comunidades de palmeiras em florestas com bambu e sem bambu', autores: 'B', ano: 2014, ucs: ['u'], doi: '10.1/x' }, { id: 'e3', titulo: 'Zooplankton of an oxbow lake in Acre', autores: 'C', ano: 2004, ucs: ['u'] }]
 async function acervo(page, situacao, opc = {}) {
   await abrir(page, ficha('em_campo', {}, {}), { ...opc, resposta: { pesquisa_banco_publico: { data: { ucs: [{ id: 'u', nome: 'Parque' }], estudos: EST, pesquisas: [] }, error: null }, pesq_acervo_situacao: { data: { edita: true, confirma: true, admin: false, confirmados: [], licencas: { e2: 'cc-by' }, arquivos: {}, publicacao: null, ...situacao }, error: null }, pesq_arquivo_registrar: { data: 'novo', error: null } } })
-  await page.evaluate(() => { const c = db.storage; window.__sobe = []; const f = b => ({ ...c.from(b), upload: async (n, a) => { window.__sobe.push([b, n, a.size]); return { error: null } } }); Object.defineProperty(window, '__st', { value: { from: f } }); const orig = db; db = new Proxy(orig, { get: (o, k) => k === 'storage' ? window.__st : o[k] }) })
+  await page.evaluate(() => { const c = db.storage; window.__sobe = []; const f = b => ({ ...c.from(b), createSignedUrls: async l => { window.__cap = (window.__cap || 0) + 1; return { data: l.map(path => ({ path, signedUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=' })) } }, upload: async (n, a) => { window.__sobe.push([b, n, a.size]); return { error: null } } }); Object.defineProperty(window, '__st', { value: { from: f } }); const orig = db; db = new Proxy(orig, { get: (o, k) => k === 'storage' ? window.__st : o[k] }) })
   await page.getByRole('button', { name: 'Estudos publicados' }).click(); await expect(page.locator('[data-lista] li')).toHaveCount(3)
 }
 test('enviar PDFs: sugere o estudo pelo texto, exige motivo e prova, e só envia o que está pronto', async ({ page }) => {
@@ -213,7 +213,7 @@ test('enviar PDFs: sugere o estudo pelo texto, exige motivo e prova, e só envia
   await foto(page, 'pdf-enviar')
   await dlg.locator('[data-ok]').click(); await expect(dlg.locator('.ps-erro')).toContainText('1 enviado'); await expect(dlg.locator('.pac-item').first()).toContainText('Escolha o estudo')
   const [p] = (await chamadas(page, 'pesq_arquivo_registrar')).map(c => c.p); expect(p).toMatchObject({ estudo_id: 'e2', nome: 'a.pdf', motivo: 'licenca', licenca: 'cc-by', prova: 'https://doi.org/10.1/x', autorizacao: '' })
-  expect(p.caminho).toMatch(new RegExp('^e2/' + p.sha256 + '-\\d+\\.pdf$')); expect((await page.evaluate(() => window.__sobe)).map(x => x[0])).toEqual(['pesquisa-acervo'])
+  expect(p.caminho).toMatch(new RegExp('^e2/' + p.sha256 + '-\\d+\\.pdf$')); expect((await page.evaluate(() => window.__sobe)).map(x => x[1].slice(0, 8))).toEqual(['e2/' + p.sha256.slice(0, 5), 'e2/capa-']); expect(p.capa).toMatch(/^e2\/capa-[0-9a-f]{64}-\d+\.jpg$/); expect((await page.evaluate(() => window.__sobe))[1][2]).toBeGreaterThan(500)
   // autorização do autor é obrigatória e sobe junto
   await it(0).locator('[data-c=estudo]').selectOption('e3'); await it(0).locator('[data-c=motivo]').selectOption('autor'); await dlg.locator('[data-ok]').click(); await expect(dlg.locator('.pac-item').first()).toContainText('Anexe a autorização')
   await it(0).locator('[data-c=autorizacao]').setInputFiles({ name: 'carta.png', mimeType: 'image/png', buffer: Buffer.from('x') }); await dlg.locator('[data-ok]').click()
@@ -237,4 +237,19 @@ test('conferir PDF: só confirma depois de abrir e marcar tudo; arquivo diferent
   await page.locator('#pac-lista [data-pdf="e2"]').click(); await expect(dlg).toContainText('diferente do que foi enviado'); await expect(dlg.locator('[data-ok]')).toHaveCount(0)
   await dlg.locator('[data-retirar]').click(); const r = page.getByRole('dialog', { name: 'Retirar o PDF' }); await r.locator('[name=t]').fill('O autor pediu'); await r.locator('[data-ok]').click()
   await expect.poll(() => chamadas(page, 'pesq_arquivo_retirar')).toEqual([{ p_id: 'a2', p_motivo: 'O autor pediu' }])
+})
+
+test('capas na lista, filtros com e sem PDF, e PDF guardado que recebe a autorização depois', async ({ page }) => {
+  const sha = require('crypto').createHash('sha256').update('conteudo').digest('hex'), arq = x => ({ id: 'a1', caminho: 'e1/x.pdf', nome: 'x.pdf', tamanho: 5000, sha256: sha, motivo: 'pendente', capa: 'e1/capa.jpg', enviado_por: 'Fulana', enviado_em: '2026-12-26T12:00:00Z', conferido_em: null, publico: false, ...x })
+  await acervo(page, { confirmados: ['e3'], arquivos: { e1: arq(), e2: arq({ id: 'a2', capa: 'e2/capa.jpg', motivo: 'sema' }) } }, { largura: 390 })
+  await expect(page.locator('.pac-capa img')).toHaveCount(2); await expect(page.locator('.pac-capa img').first()).toHaveAttribute('src', /^data:/); await foto(page, 'capas-lista-390')
+  expect(await page.evaluate(() => document.querySelector('.modal-body').scrollWidth <= document.querySelector('.modal-body').clientWidth)).toBe(true)
+  const f = page.getByLabel('Mostrar', { exact: true }), n = page.locator('[data-lista] li')
+  await f.selectOption('pdf'); await expect(n).toHaveCount(2); await f.selectOption('sem'); await expect(n).toHaveCount(1); await f.selectOption('espera'); await expect(n).toHaveCount(1)
+  await f.selectOption('pend'); await expect(n).toHaveCount(1); await expect(n).toContainText('falta a autorização'); expect(await page.evaluate(() => window.__cap)).toBe(1)
+  await page.locator('.pac-capa').click(); const dlg = page.getByRole('dialog', { name: 'PDF do estudo' }); await expect(dlg.locator('[data-ok]')).toHaveCount(0); await expect(dlg).toContainText('Só a equipe')
+  await dlg.getByRole('button', { name: 'Registrar autorização' }).click(); const m = page.getByRole('dialog', { name: 'Por que pode ser publicado' })
+  await m.locator('[data-ok]').click(); await expect(m.locator('.ps-erro')).toContainText('Diga por que'); await m.locator('[data-c=motivo]').selectOption('autor'); await m.locator('[data-ok]').click(); await expect(m.locator('.ps-erro')).toContainText('Anexe'); await foto(page, 'registrar-autorizacao')
+  await m.locator('[data-c=autorizacao]').setInputFiles({ name: 'c.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }); await m.locator('[data-ok]').click()
+  await expect.poll(async () => (await chamadas(page, 'pesq_arquivo_motivo'))[0]).toMatchObject({ p_id: 'a1', p: { motivo: 'autor' } }); expect((await chamadas(page, 'pesq_arquivo_motivo'))[0].p.autorizacao).toMatch(/^e1\/autorizacao-/)
 })

@@ -5,6 +5,13 @@
 
 ## Estado atual — 26/12/2026
 
+- **Pesquisas publicadas, capas e carga dos PDFs (26/12, no ramo `claude/gifted-allen-dbfqul`, falta levar à `main`)**: capa de cada estudo, filtros
+  com e sem PDF e motivo "Ainda não tem autorização". Migration 420 JÁ aplicada em produção. **133 PDFs do Drive já guardados no SIGUC**: 37 com motivo para
+  publicar (36 licença aberta, 1 da SEMA) e 96 sem autorização. Nenhum confirmado, nada no público. Até a `main` ser atualizada, os 96 não têm botão certo na tela.
+  Faltam 5 PDFs que não deu para baixar (enviar pela tela): Políticas Públicas e Ambientalismo; dissertação sobre análise de sedimentos; bambu nativo;
+  livro Lidar 2014; monitoramento da expansão urbana. Conferir o estudo "SIG como ferramenta de mapeamento…": o arquivo trata de Botucatu/SP.
+  A função temporária `carga-acervo-temporaria` do Supabase está desativada: pode ser apagada no painel. **Próximo passo**: DEBIO confirmar os 37,
+  Jurídico validar a regra, decidir a etapa 3.
 - **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
   `pages/asl.html`. Migration 418 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. Sem mudança
   em `pwa/sw.js` (tela de mesa). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".

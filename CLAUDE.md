@@ -6266,6 +6266,9 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
   é `_pesq_pdf_publico`, em um lugar só; trocar o arquivo ou editar o estudo tira do ar. Bucket fechado `pesquisa-acervo`, sem UPDATE nem
   DELETE; o público lê por link de 5 minutos da Edge Function `pesquisa-relatorio-publico` (`{ estudo }`). Leitor: `js/ler-pdf.js`, que fica
   dentro do `.portal`, senão perde as cores do tema.
+- **Capa e PDF sem autorização (migration 420)**: motivo `pendente` = guardado só para a equipe; o banco não deixa confirmar nem publicar. A
+  autorização entra depois por `pesq_arquivo_motivo`, que derruba a confirmação. A capa é a primeira página do PDF (JPEG, `capa-<sha256>.jpg`):
+  também é parte da obra, então o público só vê a de PDF já liberado. A carga de 26/12/2026 pôs 133 PDFs (37 com motivo, 96 pendentes).
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.
