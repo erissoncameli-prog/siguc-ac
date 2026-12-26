@@ -9,6 +9,10 @@ CREATE FUNCTION t_camp(p_coleta uuid) RETURNS text LANGUAGE sql AS $$ SELECT k.n
 SELECT t('março e setembro de 2023 viraram campanhas diferentes', (SELECT string_agg(t_camp(id), ' | ' ORDER BY data_coleta) FROM agua_coletas WHERE codigo_amostra IN ('S-286-1', 'S-314-1'))
   = 'mar/2023 13º período, 1ª campanha primeira | set/2023 14º período, 1ª campanha terceira');
 SELECT t('nenhum ponto repetido na mesma campanha', NOT EXISTS (SELECT 1 FROM agua_coletas WHERE linha_origem_planilha IS NOT NULL GROUP BY ponto_id, campanha_id HAVING count(*) > 1));
+SELECT t('coleta antiga só com medidas de campo é religada e continua completa', EXISTS (SELECT 1 FROM agua_coletas c JOIN agua_campanhas k ON k.id = c.campanha_id
+  WHERE c.linha_origem_planilha = 47 AND c.status = 'completo' AND c.dbo IS NULL AND k.periodo = 3 AND k.numero = 1));
+SELECT t('a regra do laudo vazio voltou', (SELECT count(*) = 1 AND bool_and(NOT convalidated AND pg_get_constraintdef(oid) LIKE '%descarga_liquida%')
+  FROM pg_constraint WHERE conname = 'ck_agua_completo_exige_dado_lab'));
 SELECT t('a mudança ficou na trilha, com o motivo', EXISTS (SELECT 1 FROM trilha_auditoria WHERE tabela = 'agua_coletas' AND operacao = 'UPDATE' AND justificativa LIKE 'Migration 416%'));
 SELECT t('ordem no tempo é o mês', (SELECT string_agg(nome, ' ' ORDER BY mes) FROM agua_campanhas WHERE ano = 2017) = 'jan/2017 abr/2017 jul/2017 nov/2017');
 

@@ -10,3 +10,6 @@ INSERT INTO agua_coletas (ponto_id, campanha_id, data_coleta, turbidez, ph, dbo,
       (2016,2,true),(2017,47,true),(2018,61,true),(2019,119,true),(2021,207,true),(2022,260,true),(2023,314,true),(2024,366,true),(2025,407,true)) v(ano, linha, seca)) x
   CROSS JOIN generate_series(1, 2) p JOIN agua_campanhas c ON c.ano = x.ano AND c.ordem = 'primeira'
   WHERE p = 1 OR x.i <= 5;
+-- coleta antiga 'completo' só com medidas de campo, isenta da regra da 310 (o que travou o primeiro ensaio em produção)
+UPDATE agua_coletas SET dbo = NULL WHERE linha_origem_planilha = 47;
+ALTER TABLE agua_coletas ADD CONSTRAINT ck_agua_completo_exige_dado_lab CHECK (status <> 'completo' OR dbo IS NOT NULL OR fosforo_total IS NOT NULL) NOT VALID;

@@ -59,9 +59,19 @@ UPDATE agua_campanhas SET ordem = 'quarta' WHERE ano = 2020 AND ordem = 'segunda
 INSERT INTO agua_campanhas (periodo, numero, ano, ordem, mes) SELECT periodo, numero, ano, ordem, mes FROM _camp
   ON CONFLICT (ano, ordem) DO UPDATE SET periodo = EXCLUDED.periodo, numero = EXCLUDED.numero, mes = EXCLUDED.mes;
 UPDATE agua_campanhas SET periodo = 19, numero = 2, mes = '2026-06-01' WHERE ano = 2026 AND ordem = 'segunda';
+-- Coletas antigas só com medidas de campo estão como 'completo' desde antes da regra da 310, que recusa qualquer regravação delas, mesmo só da
+-- campanha. A regra sai e volta igual nesta transação; nenhuma dessas coletas muda de situação.
+ALTER TABLE agua_coletas DROP CONSTRAINT ck_agua_completo_exige_dado_lab;
 UPDATE agua_coletas c SET campanha_id = k.id
   FROM _camp x JOIN agua_campanhas k ON k.periodo = x.periodo AND k.numero = x.numero
  WHERE c.linha_origem_planilha BETWEEN x.linha_de AND x.linha_ate AND c.campanha_id IS DISTINCT FROM k.id;
+ALTER TABLE agua_coletas ADD CONSTRAINT ck_agua_completo_exige_dado_lab CHECK (
+  status <> 'completo' OR (dbo IS NOT NULL OR nitrogenio_total IS NOT NULL OR nitrogenio_amoniacal IS NOT NULL OR nitratos IS NOT NULL
+    OR fosforo_total IS NOT NULL OR ortofosfato_dissolvido IS NOT NULL OR solidos_dissolvidos_totais IS NOT NULL OR solidos_suspensao_totais IS NOT NULL
+    OR coliformes_termotolerantes IS NOT NULL OR coliformes_totais IS NOT NULL OR escherichia_coli IS NOT NULL OR alcalinidade_total IS NOT NULL
+    OR carbono_organico_total IS NOT NULL OR cloreto IS NOT NULL OR condutividade_especifica IS NOT NULL OR descarga_liquida IS NOT NULL)) NOT VALID;
+COMMENT ON CONSTRAINT ck_agua_completo_exige_dado_lab ON agua_coletas IS
+  'Uma coleta só pode ser marcada completo com pelo menos 1 dos 16 campos de laboratório preenchido — impede laudo "vazio" ser dado como concluído. NOT VALID: 25 linhas históricas grandfathered, regra vale só para escrita nova.';
 
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM agua_coletas c WHERE c.linha_origem_planilha IS NOT NULL
@@ -150,9 +160,11 @@ CREATE OR REPLACE VIEW vw_agua_baseline_ponto WITH (security_invoker = true) AS
      FROM vw_agua_valores_longos
     GROUP BY parametro, GROUPING SETS ((ponto_id, ordem), (rio, ordem), (ponto_id), (rio), ())
    HAVING count(*) >= 8
+ ), pts AS MATERIALIZED ( -- lido uma vez: a RLS chama pode_ver por linha (~1 ms), e dentro do JOIN a régua levava 8 s
+   SELECT id, rio FROM agua_pontos_coleta
  ), e AS (
    SELECT DISTINCT ON (p.id, g.parametro, o.ordem) p.id AS ponto_id, g.parametro, o.ordem, g.nivel, g.n, g.q, agua_parametro_log(g.parametro) AS em_log
-     FROM agua_pontos_coleta p
+     FROM pts p
     CROSS JOIN unnest(enum_range(NULL::ordem_campanha_agua)) o(ordem)
      JOIN g ON (g.nivel IN (1, 3) AND g.ponto_id = p.id OR g.nivel IN (2, 4) AND g.rio = p.rio OR g.nivel = 5)
            AND (g.nivel > 2 OR g.ordem = o.ordem)

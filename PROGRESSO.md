@@ -5,14 +5,12 @@
 
 ## Estado atual — 26/12/2026
 
-- **Água, entrega 3 da revisão "campanha certa e números honestos" (26/12, PRONTA no ramo `claude/admiring-wright-m1zvbr`, falta o "sim" do dono
-  para publicar)**: quatro campanhas por ano com nome de período ("20º período, 2ª campanha"); as 450 coletas da planilha ligadas à campanha
+- **Água, entrega 3 da revisão "campanha certa e números honestos" (26/12, na `main`; migrations 415 e 416 em
+  produção)**: quatro campanhas por ano com nome de período ("20º período, 2ª campanha"); as 450 coletas da planilha ligadas à campanha
   verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
-  no Excel e na página pública. **Ordem de publicação**: aplicar 415, depois 416, e enviar à `main` logo em seguida (a tela antiga dá nome errado às
-  épocas novas). `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: cinco coletas com a data provavelmente errada na planilha.
-- **Páginas do pesquisador, visual novo (26/12, na `main`)**: solução B aprovada pelo dono. Mesmo topo em
-  todas, portal que abre no que falta fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera
-  de 90 s. Sem migração. Falta conferir `tests/pesquisa-flow.test.js` com internet aberta (a rede da sessão bloqueia a biblioteca do banco).
+  no Excel e na página pública. 209 coletas religadas, IQA de todas igual ao de antes.
+  `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: conferir no laudo cinco coletas com a data provavelmente errada na
+  planilha. **Próximo passo**: entrega 4 (app: tela nova e motivo quando faltar GPS, foto ou medição).
 - **Páginas do pesquisador, visual novo (26/12, na `main`, publicado)**: solução B aprovada pelo dono. Mesmo topo em todas, portal que abre no que falta
   fazer, pedido em 5 partes com rascunho, claro e escuro. Saíram as abas Estatísticas e Mapa, a conta de somar e a espera de 90 s. Sem migração e sem mexer
   em `pwa/sw.js`. Conferido no site, sem login: as nove páginas abrem sem erro.
