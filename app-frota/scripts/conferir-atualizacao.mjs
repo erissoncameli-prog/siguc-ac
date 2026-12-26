@@ -80,6 +80,9 @@ try {
   ok((await naTela(`fOfflineGetConfig('conferencia')`)) === 'guardado', 'com tudo o que estava guardado')
   console.log(`${n} conferências ok`)
 } catch (e) {
-  console.error(e.message); console.error(adb('logcat', '-d', '-t', '400').split('\n').filter(l => /Capacitor|LiveUpdate|chromium|AndroidRuntime/.test(l)).slice(-60).join('\n'))
+  console.error(e.message)
+  // O que o Android registrou do app: quedas, mortes do processo e o que o plugin fez
+  console.error(adb('logcat', '-d', '-b', 'main,system,crash', '-v', 'time').split('\n')
+    .filter(l => /LiveUpdate|AndroidRuntime|DEBUG  |crash|Fatal|lowmemory|lmkd|Console: .*(error|Uncaught)/i.test(l) || (/ActivityManager|ActivityTaskManager|Zygote|chromium/.test(l) && l.includes('siguc'))).slice(-90).join('\n'))
   process.exitCode = 1
 } finally { servidor.close() }
