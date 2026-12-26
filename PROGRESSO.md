@@ -5,7 +5,7 @@
 
 ## Estado atual — 26/12/2026
 
-- **Pesquisas publicadas com fotos (26/12, no ramo `claude/gifted-allen-dbfqul`, falta levar à `main`)**: abertura com busca, assuntos com foto, "Comece por aqui",
+- **Pesquisas publicadas com fotos (26/12, na `main`)**: abertura com busca, assuntos com foto, "Comece por aqui",
   mapa das UCs e um botão principal por estudo. Migration 428 JÁ aplicada em produção (só acrescenta os assuntos; a página atual não muda).
   **Falta**: DEBIO conferir os assuntos em Estudos publicados, Editar (a primeira separação foi pelas palavras do título; 26 ficaram sem assunto).
 - **Pesquisas publicadas, etapa 3: autorização dos autores (26/12, na `main`)**: em Estudos publicados, botão
