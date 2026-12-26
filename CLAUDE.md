@@ -831,6 +831,18 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
   - O mapa de itens é uma parada de Tab; as setas andam do maior para o menor.
 - Guarda: `tests/fundo-amazonia.test.js`.
 
+## ASL Fase 2 (migration 413, 26/12/2026)
+`pages/asl.html`, grupo Projetos: execução do POA 3 da SEMA Acre lida da planilha exportada do Monday, mais as pendências da equipe.
+- **REPOSITÓRIO PÚBLICO: planilha, valor, fornecedor e pendência reais só no banco.** Os testes usam dado inventado.
+- Leitura e contas em `js/asl.js`, tela em `js/asl-tela.js`. Só entram códigos SEMAAC. A leitura é por posição de coluna: se o Monday mudar a
+  exportação, ajustar `aslLer`.
+- **Nunca somar o planejado dos subitens**: termo de referência e produtos repetem o mesmo valor. O planejado é o da demanda.
+- As cinco faixas (realizado, contratado, em compra, sem compra, parado) somam sempre o planejado; saldo negativo fica em "sem compra".
+- Planilha nova = linha nova em `asl_planilhas` (`asl_planilha_enviar`), só depois da comparação confirmada na tela; "Voltar à planilha anterior" usa
+  `asl_planilha_usar`. Pendência excluída sai com `excluida_em`, nada se apaga.
+- Permissão `asl` sem padrão de grupo: hoje só super_admin; o resto precisa ser liberado. ROPA TRAT-025.
+- Guarda: `tests/asl.test.js`.
+
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
 Edge Function **`api-dados-ambientais`** (verify_jwt false), somente leitura. Primeiro cliente: o **DIMA** (Mapa Interativo,
 mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do mapa do DIMA).

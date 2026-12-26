@@ -5,6 +5,9 @@
 
 ## Estado atual — 26/12/2026
 
+- **ASL Fase 2 no grupo Projetos (26/12, no ramo `claude/project-thread-0vftpu`, aguarda o "sim" do dono)**: o painel "Mesa de decisões" virou
+  `pages/asl.html`. Migration 413 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. `pwa/sw.js`
+  frota 135 → 136 (APK novo). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".
 - **Páginas do pesquisador, conserto (26/12, na `main`)**: o portal volta a abrir; RG ou telefone em branco e Ciências da Saúde não travam mais o
   pedido; cadastro aceita graduando, mestrando e doutorando; busca de CEP liberada no `vercel.json`. Sem migration. **Em andamento: o visual,
   solução B aprovada pelo dono** (portal abre no que falta fazer, pedido com rascunho, sem abas de gráfico e mapa, sem conta de somar), no ramo
