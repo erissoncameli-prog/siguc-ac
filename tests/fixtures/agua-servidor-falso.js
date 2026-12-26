@@ -13,6 +13,7 @@ const PONTOS = [
 function criar() {
   const srv = {
     rede: true, sessaoTrava: false, perderResposta: 0, recusar: null, chamadas: [], coletas: [], arquivos: [], seq: 0,
+    pontos: PONTOS, faixas: [], equipamentos: [], deOutros: [],   // deOutros: coletas da campanha feitas por outras pessoas
     usuario: { id: UID, nome_completo: 'Teste Coletor', perfil: 'tecnico', ativo: true, deve_trocar_senha: false, foto_url: null },
   }
   const falhaDeRede = { data: null, error: { message: 'TypeError: Failed to fetch', code: '' } }
@@ -21,7 +22,10 @@ function criar() {
     srv.chamadas.push(q)
     if (!srv.rede) return falhaDeRede
     if (q.tabela === 'usuarios') return { data: srv.usuario, error: null }
-    if (q.tabela === 'agua_pontos_coleta') return { data: PONTOS, error: null }
+    if (q.tabela === 'agua_pontos_coleta') return { data: srv.pontos, error: null }
+    if (q.tabela === 'vw_agua_baseline_ponto') return { data: srv.faixas, error: null }
+    if (q.tabela === 'agua_equipamentos') return { data: srv.equipamentos, error: null }
+    if (q.tabela === 'agua_coletas' && q.op === 'select') return { data: srv.deOutros, error: null }
     if (q.tabela === 'storage') {
       const jaEsta = srv.arquivos.includes(q.caminho)
       srv.arquivos.push(q.caminho)

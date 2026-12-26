@@ -645,6 +645,8 @@ async function aguaRelMontarPdfColeta(coleta, cab, protocolo) {
     _agpdfParagrafo(ctx, 'Nenhum parâmetro numérico registrado ainda — aguardando laudo do laboratório.', { muted: true })
   }
 
+  const faltas = typeof aFaltasTexto === 'function' && aFaltasTexto(coleta.faltas_motivos)
+  if (faltas) _agpdfParagrafo(ctx, `Informado em campo. ${faltas}.`, { muted: true })
   if (coleta.observacoes) {
     _agpdfTitulo(ctx, 'Observações')
     _agpdfParagrafo(ctx, coleta.observacoes)
