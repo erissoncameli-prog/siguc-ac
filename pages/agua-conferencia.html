@@ -153,7 +153,7 @@ async function carregarLista() {
       // rio/bacia/municipio entram aqui por causa dos filtros — são do
       // PONTO, não da coleta, e sem eles no select os selects abaixo
       // nasceriam vazios (a coluna existe, o join é que não a trazia).
-      .select('*, agua_pontos_coleta(nome,codigo_ana,rio,bacia,municipio), agua_campanhas(ano,ordem)')
+      .select('*, agua_pontos_coleta(nome,codigo_ana,rio,bacia,municipio), agua_campanhas(ano,ordem,mes,nome,rotulo)')
       .eq('status', 'quarentena')
       // Lê a TABELA, não a view — então o filtro de exclusão lógica
       // (agua_excluir_coleta / migration 355) tem de vir aqui; a view
@@ -227,7 +227,9 @@ function agMontarFiltros() {
   const unicos = (fn) => [...new Set(_coletas.map(fn).filter(Boolean))]
   agPreencherSelect('ag-f-ano', 'Todos os anos',
     unicos(c => c.agua_campanhas?.ano).sort((a, b) => b - a).map(a => [a, a]))
-  agPreencherSelect('ag-f-campanha', 'Todas as campanhas', [['primeira', '1ª campanha'], ['segunda', '2ª campanha']])
+  agPreencherSelect('ag-f-campanha', 'Todas as campanhas',
+    Object.values(Object.fromEntries(_coletas.map(c => [c.campanha_id, c.agua_campanhas]))).filter(Boolean)
+      .sort((a, b) => b.mes.localeCompare(a.mes)).map(k => [k.mes, `${k.nome} · ${k.rotulo}`]))
   agPreencherSelect('ag-f-bacia', 'Todas as bacias',
     unicos(c => c.agua_pontos_coleta?.bacia).sort().map(b => [b, b]))
   agPreencherSelect('ag-f-rio', 'Todos os rios',
@@ -269,7 +271,7 @@ function renderLista() {
   const lista = _coletas.filter(c => {
     const p = c.agua_pontos_coleta || {}, ca = c.agua_campanhas || {}
     if (f.ano && String(ca.ano) !== f.ano) return false
-    if (f.campanha && ca.ordem !== f.campanha) return false
+    if (f.campanha && ca.mes !== f.campanha) return false
     if (f.bacia && p.bacia !== f.bacia) return false
     if (f.rio && p.rio !== f.rio) return false
     if (f.municipio && p.municipio !== f.municipio) return false
@@ -299,7 +301,7 @@ function renderLista() {
       <td class="mono">${esc(c.linha_origem_planilha ?? '—')}</td>
       <td class="mono aq-mono-p">${esc(c.codigo_amostra || '—')}</td>
       <td>${esc(c.agua_pontos_coleta?.nome || '—')} <span class="aq-sub">(${esc(c.agua_pontos_coleta?.codigo_ana || '')})</span></td>
-      <td class="aq-pequeno">${esc(c.agua_campanhas?.ano ?? '')}/${c.agua_campanhas?.ordem === 'segunda' ? '2ª' : '1ª'}</td>
+      <td class="aq-pequeno" title="${esc(c.agua_campanhas?.rotulo || '')}">${esc(c.agua_campanhas?.nome || '—')}</td>
       <td class="aq-pequeno">${formatData(c.data_coleta)}</td>
       <td class="aq-motivo-cel">
         <span class="badge ${nInc > 1 ? 'badge-erro' : 'badge-cinza'}" title="${nInc} inconsistência${nInc === 1 ? '' : 's'} apontada${nInc === 1 ? '' : 's'} nesta linha">${nInc}</span>
@@ -322,7 +324,7 @@ function abrirAg(id) {
   document.getElementById('ag-linha').textContent = c.linha_origem_planilha ?? '—'
   document.getElementById('ag-motivo').textContent = c.quarentena_motivo || '—'
   document.getElementById('ag-contexto').textContent =
-    `${c.codigo_amostra ? c.codigo_amostra + ' · ' : ''}${c.agua_pontos_coleta?.nome || ''} (${c.agua_pontos_coleta?.codigo_ana || ''}) · campanha ${c.agua_campanhas?.ano ?? ''}/${c.agua_campanhas?.ordem === 'segunda' ? '2ª' : '1ª'}`
+    `${c.codigo_amostra ? c.codigo_amostra + ' · ' : ''}${c.agua_pontos_coleta?.nome || ''} (${c.agua_pontos_coleta?.codigo_ana || ''}) · ${c.agua_campanhas?.nome || '—'}, ${c.agua_campanhas?.rotulo || ''}`
   document.getElementById('ag-data').value = c.data_coleta || ''
   document.getElementById('ag-hora').value = c.hora_coleta ? c.hora_coleta.slice(0, 5) : ''
   document.getElementById('ag-observacoes').value = c.observacoes || ''

@@ -81,7 +81,10 @@ function reautenticar({ janelaMin = 0, motivo = 'confirmar esta alteração' } =
   document.getElementById('reaut-justificativa').value = ''
   document.getElementById('reaut-erro').style.display = 'none'
   document.getElementById('reaut-overlay').classList.add('aberto')
-  setTimeout(() => document.getElementById(pulaSenha ? 'reaut-justificativa' : 'reaut-senha')?.focus(), 80)
+  // Quem já está digitando num campo não perde o foco: a justificativa caía dentro da senha.
+  setTimeout(() => {
+    if (!/^reaut-(senha|justificativa)$/.test(document.activeElement?.id || '')) document.getElementById(pulaSenha ? 'reaut-justificativa' : 'reaut-senha')?.focus()
+  }, 80)
 
   return new Promise(resolve => { _reautResolve = resolve })
 }

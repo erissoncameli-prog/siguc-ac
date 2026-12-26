@@ -9,5 +9,9 @@
 .pp-lista details { margin-top: 8px; } .pp-lista summary { cursor: pointer; color: var(--pri-600); font-weight: 600; padding: 4px 0; }
 .pp-lista details p { white-space: pre-line; margin-top: 6px; max-width: 68ch; }
 .pp-rel { margin-top: 10px; }
+.pp-acoes { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.pp-tit a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--txt-3); text-underline-offset: 3px; } .pp-tit a:hover { color: var(--pri-600); }
+.pp-nota { font-size: 15px; color: var(--txt-2); margin-top: 6px; max-width: 68ch; }
+.pp-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pp-rodape { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--lin); }
 @media (max-width: 640px) { .pp-filtros { grid-template-columns: 1fr; } }

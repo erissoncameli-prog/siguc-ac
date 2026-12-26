@@ -452,7 +452,7 @@ navegação, realce ou tabela alternativa — mesma lição de
 
 - **UMA parada de Tab por gráfico**, com as SETAS percorrendo os pontos
   (Home/End nas pontas). **Nunca um `tabindex` por ponto**: o gráfico
-  de IQA tem ~20 campanhas, mas o hidrograma de uma estação chega a
+  de IQA tem ~35 campanhas, mas o hidrograma de uma estação chega a
   90+ medições, e 90 paradas de Tab dentro de um card inutilizariam o
   teclado na página inteira. É o padrão de cursor virtual da WAI.
 - **O helper NÃO recebe uma segunda cópia dos valores** — lê os
@@ -4485,7 +4485,7 @@ e `agua_conama_violacoes`.
 
 - **Cadastro (248):** `agua_pontos_coleta` (código ANA + `codigos_alias`
   para as grafias erradas da planilha, PostGIS, classe de
-  enquadramento), `agua_campanhas` (ano + primeira/segunda),
+  enquadramento), `agua_campanhas` (quatro por ano, ver a 416),
   `agua_coletas` (campo e laboratório na MESMA linha — é sempre 1:1) e
   `agua_laboratorios`. RLS em todas por `pode_ver`/`pode_editar('agua')`.
   O módulo `agua` nasceu em `modulos` com **`ativo = false`**: durante
@@ -4558,8 +4558,8 @@ e `agua_conama_violacoes`.
   (já com `editar` no grupo `'Gestão'`) cobrem quem opera a mesa;
   `biologo` não precisou de permissão nova.
 - **Fase 4 ENTREGUE (sem migration)**: `pages/agua-mapa.html`, mapa
-  dedicado — eixo temporal por campanha real (ano+ordem, não intervalo
-  contínuo de anos — só ~20 campanhas existem), ponto sem coleta na
+  dedicado — eixo temporal por campanha real com coleta (35, não
+  intervalo contínuo de anos), ponto sem coleta na
   campanha fica VAZADO (nunca some), gaveta lateral (`#amapa-gaveta`,
   não modal, fecha só no ✕) com IQA e conformidade CONAMA em blocos
   SEPARADOS (nunca um substitui o outro; terceiro estado "sem limites
@@ -5309,9 +5309,9 @@ RPC, compara número com número e desenha. Seis tipos, três níveis:
   Turbidez de 300 UNT em rio amazônico em cheia é resultado
   verdadeiro e grave; tratá-la como suspeita ensina o técnico a
   ignorar avisos. Continua em bloco separado (`agua_conama_violacoes`).
-- **A régua é por ponto E por ordem de campanha** (cheia × seca), com
-  degradação DECLARADA: `ponto_campanha` → `ponto` → `rio` → `serie`,
-  mínimo n=8. A mensagem é obrigada a dizer qual base usou e com que
+- **A régua é por ponto E por época do ano** (quatro, migration 416), com
+  degradação DECLARADA: `ponto_campanha` → `rio_campanha` → `ponto` → `rio`
+  → `serie`, mínimo n=8. A mensagem é obrigada a dizer qual base usou e com que
   `n` — "atípico para este ponto (mediana 45, n=31)" é acionável,
   "valor atípico" não é.
 - **Estatística robusta (quartis ± 3×IQR, em escala log para os
@@ -5447,7 +5447,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   SQL direto), `agua_prazos_analise`, segundo laboratório (estrutura
   já suporta, falta amostra para calibrar).
 
-## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 e 2 da revisão, migrations 408 e 410, 26/12/2026)
+## Regra do sistema — Água: campo sem sinal e lançamento na mesa (entregas 1 a 3 da revisão, migrations 408, 410, 415 e 416, 26/12/2026)
 Objetivo: não perder nem trocar dado. Decisões do dono para as entregas 2 a 5 (26/12/2026): quatro campanhas por ano; CONAMA com parâmetro
 faltando = "3 de 6 avaliados", fora do percentual; senha uma vez por sessão, com justificativa só ao mudar valor já gravado; coleta sem GPS,
 foto ou medição nunca trava, o app pergunta o motivo.
@@ -5477,12 +5477,24 @@ foto ou medição nunca trava, o app pergunta o motivo.
 - **[compat]** Aparelho abaixo da versão 54 ainda grava direto: as policies de UPDATE e os gatilhos `trg_*_a_direta` existem só para ele e saem
   quando não houver mais nenhum. A 271 foi substituída: não aplicar.
 - Sair da mesa encerra só aquela sessão (`js/layout.js`, `scope: 'local'`): o padrão da biblioteca derruba também o app no celular.
+**Campanhas e números (415 e 416)**:
+- **São quatro campanhas por ano, duas em cada período de certificação** (semestre; o 1º é jan–jun/2017). Quem diz a campanha é o banco, pela data
+  da coleta (`_agua_campanha_da_data`, gatilho; janeiro ainda é a campanha de dezembro). O cliente não manda campanha; `aCampanhaDaData`
+  (`js/agua-campo.js`) repete a regra só para mostrar no formulário, e o teste SQL compara as duas em 1.096 dias.
+- O nome vem pronto da view: `campanha_nome` ("dez/2026"), `campanha_rotulo` ("20º período, 2ª campanha") e `campanha_mes` para ordenar. Nunca
+  montar o nome nem ordenar por `ordem`: ela é a **época do ano** (primeira a quarta), só a régua dos alertas a usa.
+- As 450 coletas da planilha têm a campanha fixada na 416 (a planilha tem datas erradas); mudar a data delas não troca a campanha.
+- **"Conforme" só com os seis itens medidos.** Sem violação e faltando item = "3 de 6 avaliados", fora do percentual; o percentual é conformes ÷
+  (conformes + com violação). Regra na tela, no PDF, no PPTX, no Excel e no público por `aguaConama`, `aguaValorTexto` ("< 1", até quatro
+  casas), `aguaIqaTexto` e `aguaCampanhaTexto` (`js/agua-iqa-visual.js`): nunca `toFixed` nem texto próprio numa tela.
+- O app baixa a régua só dos 6 parâmetros de campo: com os 22 passaria de 1.000 linhas, e a API corta sem avisar.
+- Gráfico de evolução em tela estreita rola dentro do cartão (`rolar: true`) e nasce na campanha mais nova.
 **Painel**: cor de texto e grade dos gráficos por `--agv-*` (`js/agua-iqa-visual.js`; só a mesa define, em `css/agua-painel-mesa.css`). No escuro só
 Ótima e Péssima mudam de tom. O cartão azul nunca recebe o fundo do tema.
 **Service worker, os 7 apps**: a versão nova só entra com TODOS os arquivos do shell, e arquivo do shell não é mais atualizado um a um. Sem subir o
 contador o aparelho fica no arquivo antigo: `scripts/versoes-apps.js` (guardrails, item 8) reprova.
-Guardas: `tests/agua-campo.test.js` (16), `agua-mesa-lancamento` (11), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19);
-`bash supabase/tests/agua/local/rodar.sh` (53, Postgres local).
+Guardas: `tests/agua-campo.test.js` (16), `agua-mesa-lancamento` (11), `agua-painel-tema` (8), `sw-instalacao`, `agua-laudo-parser` (19),
+`agua-campanhas` (4); `bash supabase/tests/agua/local/rodar.sh` (53 + 26, Postgres local).
 
 ## Regra do sistema — gabarito de laudo e prazo de preservação (Água)
 Entrega 3 do plano em `docs/qualidade-agua/plano-leitura-laudo-e-alertas.md`
@@ -6229,6 +6241,10 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - **Câmera**: o `vercel.json` a bloqueia no site todo (`camera=()`); página que lê QR precisa de bloco próprio, como a do app.
 - **Público** (`pesquisa_banco_publico`, `pages/pesquisas-publicas.html`): sem nome do pesquisador e sem ponto de coleta. Relatório só com
   `pesq_relatorio_liberar`, pela Edge Function `pesquisa-relatorio-publico`. Espécie ameaçada sai do Darwin Core com ponto de 0,1 grau.
+- **Estudos do acervo (migrations 413/414)**: `acesso` = `aberto` | `resumo` | `restrito`; vazio = não localizado, e a página diz isso.
+  Endereço só entra quando o título é o mesmo (obra parecida do mesmo autor não vale). **Quem confirma é o DEBIO**
+  (`pesq_estudo_confirmar`); mudou o estudo, a confirmação cai. Repetido = `ativo = false`, nunca apagado. PDF de terceiro só vai ao
+  site com licença aberta, documento da SEMA ou autorização do autor, e depois da confirmação do DEBIO (etapa 2, ainda não feita).
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.

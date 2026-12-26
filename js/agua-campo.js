@@ -10,6 +10,16 @@ function aDiaLocal(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
+// Campanha de uma data. São quatro por ano, duas por período de certificação; janeiro ainda é a de dezembro.
+// Quem decide é o banco (_agua_campanha_da_data, migration 416); aqui é a mesma regra para o app sem internet.
+function aCampanhaDaData(dia) {
+  const [a, m, d] = String(dia).split('-').map(Number), n = m * 100 + d
+  const i = n < 200 || n > 1115 ? 3 : n <= 520 ? 0 : n < 800 ? 1 : 2
+  const ano = m === 1 ? a - 1 : a
+  return { ano, ordem: ['primeira', 'segunda', 'terceira', 'quarta'][i], nome: `${['mar', 'jun', 'set', 'dez'][i]}/${ano}`,
+    rotulo: `${2 * (ano - 2026) + (i < 2 ? 19 : 20)}º período, ${i % 2 ? 2 : 1}ª campanha` }
+}
+
 // WebView antiga não tem crypto.randomUUID.
 function aUuid() {
   if (crypto.randomUUID) return crypto.randomUUID()
@@ -98,4 +108,4 @@ function aMotivoRecusa(e) {
   return 'O sistema não aceitou o envio. Tente de novo; se continuar, avise o suporte.'
 }
 
-if (typeof module !== 'undefined') module.exports = { aDiaLocal, aLerNumero, aNumeroNoCampo, aComPrazo, aErroDeRede, aErroDeSessao, aMotivoRecusa, aPinEspera }
+if (typeof module !== 'undefined') module.exports = { aDiaLocal, aCampanhaDaData, aLerNumero, aNumeroNoCampo, aComPrazo, aErroDeRede, aErroDeSessao, aMotivoRecusa, aPinEspera }
