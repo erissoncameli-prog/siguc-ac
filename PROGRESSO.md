@@ -8,8 +8,8 @@
 - **App Frota, entrega 2 "cara de app" (26/12, no ramo `claude/lucid-ptolemy-twwk5o`; falta o dono autorizar a `main`)**: os três perfis
   com quatro abas, folhas que sobem, pedido em 4 passos, botão voltar do Android, vibração, tema claro e escuro, abertura pelo último
   perfil com os dados guardados; código separado por tela. Sem migration. `pwa/sw.js` frota 132 → 133 (indo à `main`, sai APK novo).
-  **O APK não foi compilado aqui** (a rede da sessão não alcança o servidor do Google): conferir o primeiro build. Próximo passo: testar no
-  aparelho real (voltar, vibração, cor das barras, modo avião). Depois, entrega 3 (avisos por push, atualização sem APK). Regra em
+  O APK compila (workflow novo `frota-apk-conferir.yml`: roda no ramo `claude/**` quando muda `app-frota/`, sem publicar). Próximo passo:
+  testar no aparelho real (voltar, vibração, cor das barras, modo avião). Depois, entrega 3 (avisos por push, atualização sem APK). Regra em
   `CLAUDE.md`, "App Frota: casca dos três perfis".
 - **App Frota, entrega 1 "campo confiável" (26/12, na `main`)**: o motorista faz a
   viagem inteira sem sinal (sair, abastecer, avisar defeito, concluir, sair sem viagem marcada), com a hora certa; Início novo com a

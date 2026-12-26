@@ -66,6 +66,7 @@ Workflow **Frota APK** (`.github/workflows/frota-apk.yml`). **Sempre
 publica um Release** com o `.apk` anexado (link direto, sem ZIP e sem login),
 tanto no disparo manual quanto por tag. O `.apk` também fica como *artifact*.
 
+- **Conferir sem publicar:** `frota-apk-conferir.yml` compila sozinho no ramo `claude/**` quando muda `app-frota/`.
 - **Disparo manual:** aba *Actions* → **Frota APK** → *Run workflow*.
   - Informe a **versão** (ex.: `1.1.0`) → publica `frota-v1.1.0`.
   - Deixe **vazio** → auto-incrementa o patch do último Release.
