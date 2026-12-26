@@ -123,3 +123,10 @@ function fvAgrupar(lista) {
 function fvAtivas(lista) {
   return (lista || []).filter(v => fvGrupo(v) !== 'passada').length
 }
+
+// Saída ou chegada registrada sem sinal: a hora que vale é a do aparelho
+// (migration 406). Quando o registro demorou a chegar, a mesa diz.
+function fvRecebidoDepois(em, recebidoEm) {
+  if (!em || !recebidoEm || new Date(recebidoEm) - new Date(em) < 15 * 60000) return ''
+  return ` <span style="opacity:.75">(sem sinal, recebido em ${formatDataHora(recebidoEm)})</span>`
+}

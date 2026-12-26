@@ -1,27 +1,29 @@
-/* ── Frota · Tema Wise (isolado ao módulo Frota) ─────────────
+/* ── Frota · tema do app de campo ─────────────────────────────
+   Desde 26/12/2026 com as cores e a fonte do SIGUC (era verde-limão com
+   Archivo e Inter). Os nomes --fw-* continuam porque o app todo os usa.
    Escopo: só afeta elementos dentro de .fw-theme.
    NÃO altera css/global.css nem o design system institucional
    (sidebar, header, demais páginas). Ver docs/frota-wise-design.md */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 .fw-theme {
-  --fw-green:        #9FE870;
-  --fw-forest:       #163300;
-  --fw-green-tint:   #DCF3D8;
+  --fw-green:        #52B788;
+  --fw-forest:       #143A22;
+  --fw-green-tint:   #DDF0E5;
   --fw-bg:           #FFFFFF;
   --fw-bg-muted:     #F2F5F7;
   --fw-text:         #0E0F0C;
   --fw-text-muted:   #454745;
   --fw-border:       #E8EAED;
 
-  --fw-status-disp-bg:   #DCF3D8; --fw-status-disp-tx:   #163300;
+  --fw-status-disp-bg:   #DDF0E5; --fw-status-disp-tx:   #143A22;
   --fw-status-rota-bg:   #E0E7FF; --fw-status-rota-tx:   #260AC0;
   --fw-status-manut-bg:  #FDF3D7; --fw-status-manut-tx:  #7A5C00;
   --fw-status-inativo-bg:#FBE9E6; --fw-status-inativo-tx:#A8200D;
   --fw-status-doc-bg:    #FDF3D7; --fw-status-doc-tx:    #7A5C00;
 
-  --fw-font-display: 'Archivo', system-ui, sans-serif;
-  --fw-font-sans:    'Inter', system-ui, sans-serif;
+  --fw-font-display: 'DM Sans', system-ui, sans-serif;
+  --fw-font-sans:    'DM Sans', system-ui, sans-serif;
   --fw-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   font-family: var(--fw-font-sans);
@@ -54,7 +56,7 @@
   background: var(--fw-green);
   color: var(--fw-forest);
 }
-.fw-theme .btn-primary:hover { background: #8ed95e; }
+.fw-theme .btn-primary:hover { background: #47A87A; }
 .fw-theme .btn-secondary {
   background: var(--fw-bg-muted);
   color: var(--fw-text);

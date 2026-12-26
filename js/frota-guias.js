@@ -7,32 +7,39 @@ const FROTA_GUIAS = {
   escopo: 'frota-app',
   titulo: 'Ajuda',
   guias: [
-    { slug: 'motorista-viagem', modos: ['motorista'], titulo: 'Fazer uma viagem', icone: 'truck', versao: 1, resumo: 'Da saída até a chegada.', passos: [
-      { titulo: 'Ache a viagem', icone: 'home', alvo: '[data-tab="inicio"]', texto: 'A viagem marcada para você aparece no **Início**. Confira o destino, os passageiros e o veículo.' },
-      { titulo: 'Toque em Iniciar Viagem', icone: 'check', texto: 'Só na hora de sair, já com o veículo na mão.' },
-      { titulo: 'Confira o veículo', icone: 'list', texto: 'Olhe cada item da lista. Achou defeito? Toque em **Problema** e conte o que é. O setor de transporte recebe.' },
-      { titulo: 'Quilometragem', icone: 'edit', texto: 'Digite o número que está no painel, não uma conta de cabeça. Marque também o combustível.' },
-      { titulo: 'Na volta, conclua', icone: 'check', texto: 'Toque em **Concluir Viagem** e informe a quilometragem da chegada. Sem isso, você não pode ser escalado para outra.' },
-      { titulo: 'Sem internet?', icone: 'refresh-cw', texto: 'Faça do mesmo jeito. O app guarda e envia depois.' },
+    { slug: 'motorista-viagem', modos: ['motorista'], titulo: 'Fazer uma viagem', icone: 'truck', versao: 2, resumo: 'Da saída até a chegada.', passos: [
+      { titulo: 'Ache a viagem', icone: 'home', alvo: '.fin-heroi', texto: 'A próxima viagem fica no alto do **Início**. **Ver detalhes** mostra os passageiros e quem pediu.' },
+      { titulo: 'Toque em Iniciar viagem', icone: 'check', alvo: '[data-guia="viagem"]', texto: 'Só na hora de sair, já com o veículo na mão.' },
+      { titulo: 'Confira o veículo', icone: 'list', texto: 'Marque cada item. Achou defeito? Toque no triângulo e conte o que é. O setor de transporte recebe.' },
+      { titulo: 'Número do painel', icone: 'edit', texto: 'Digite o que está no painel, não uma conta de cabeça. Marque também o tanque.' },
+      { titulo: 'Deslize para sair', icone: 'chevron-right', texto: 'Confira o resumo e arraste o botão até o fim. A viagem começa nessa hora.' },
+      { titulo: 'Na volta, conclua', icone: 'check', texto: 'Toque em **Concluir viagem** e digite o número do painel na chegada. Sem isso, você não pode ser escalado para outra.' },
+      { titulo: 'Sem sinal?', icone: 'refresh-cw', texto: 'Faça tudo do mesmo jeito, da saída à chegada. O app guarda com a hora certa e envia depois.' },
     ] },
-    { slug: 'motorista-abastecer', modos: ['motorista'], titulo: 'Registrar abastecimento', icone: 'fuel', versao: 1, resumo: 'No posto, com o cupom na mão.', passos: [
-      { titulo: 'Abra o registro', icone: 'fuel', alvo: '.fm-action-card.fuel', texto: 'No **Início**, toque em **Registrar abastecimento**. Se você estiver em viagem, o veículo já vem escolhido.' },
+    { slug: 'motorista-abastecer', modos: ['motorista'], titulo: 'Registrar abastecimento', icone: 'fuel', versao: 2, resumo: 'No posto, com o cupom na mão.', passos: [
+      { titulo: 'Abra o registro', icone: 'fuel', alvo: '[data-guia="abastecer"]', texto: 'No **Início**, toque em **Abastecer**. Se você estiver em viagem, o veículo já vem escolhido.' },
       { titulo: 'Quilometragem', icone: 'edit', texto: 'A do painel, na hora de abastecer.' },
       { titulo: 'Litros e preço', icone: 'edit', texto: 'Copie do cupom. O total é calculado, mas confira: tem de ser igual ao do papel.' },
       { titulo: 'Fotos', icone: 'camera', texto: 'Tire do cupom e do painel. Veja se dá para ler os números.' },
       { titulo: 'Registre', icone: 'check', texto: 'Toque em **Registrar**. O setor de transporte confere depois.' },
     ] },
-    { slug: 'motorista-defeito', modos: ['motorista'], titulo: 'Avisar um defeito', icone: 'wrench', versao: 1, resumo: 'Para o veículo ir para a manutenção.', passos: [
-      { titulo: 'Abra o pedido', icone: 'wrench', alvo: '.fm-action-card.manut', texto: 'No **Início**, toque em **Solicitar manutenção**.' },
+    { slug: 'motorista-defeito', modos: ['motorista'], titulo: 'Avisar um defeito', icone: 'wrench', versao: 2, resumo: 'Para o veículo ir para a manutenção.', passos: [
+      { titulo: 'Abra o aviso', icone: 'wrench', alvo: '[data-guia="defeito"]', texto: 'No **Início**, toque em **Avisar defeito**.' },
       { titulo: 'Conte o defeito', icone: 'edit', texto: 'Diga o que acontece e quando. Por exemplo: barulho na roda da frente ao frear.' },
       { titulo: 'Mande foto', icone: 'camera', texto: 'Até 5, se ajudar a entender.' },
-      { titulo: 'Acompanhe', icone: 'list', alvo: '[data-tab="solicitacoes"]', texto: 'A resposta aparece aqui. Se não for seguro rodar, pare o veículo e ligue para o setor.' },
+      { titulo: 'Acompanhe', icone: 'list', alvo: '[data-tab="historico"]', texto: 'O andamento aparece em **Histórico**, em **Manutenções**. Se não for seguro rodar, pare o veículo e ligue para o setor.' },
     ] },
-    { slug: 'motorista-avulsa', modos: ['motorista'], titulo: 'Sair sem viagem marcada', icone: 'plus', versao: 1, resumo: 'Só quando não deu para pedir antes.', passos: [
+    { slug: 'motorista-avulsa', modos: ['motorista'], titulo: 'Sair sem viagem marcada', icone: 'plus', versao: 2, resumo: 'Só quando não deu para pedir antes.', passos: [
       { titulo: 'Quando usar', icone: 'help', texto: 'Só em saída urgente. O normal é a viagem ser pedida e aprovada antes.' },
       { titulo: 'Abra', icone: 'plus', alvo: '[data-tab="nova"]', texto: 'Toque em **Viagem**, na barra de baixo.' },
       { titulo: 'Preencha', icone: 'edit', texto: 'Escolha o veículo e diga o destino, o motivo e a quilometragem.' },
-      { titulo: 'Começa na hora', icone: 'check', texto: 'Ao tocar em **Iniciar Viagem**, ela já vale. O setor de transporte vê que foi avulsa.' },
+      { titulo: 'Começa na hora', icone: 'check', texto: 'Ao tocar em **Iniciar viagem**, ela já vale. O setor de transporte vê que foi avulsa.' },
+    ] },
+    { slug: 'motorista-recusa', modos: ['motorista'], titulo: 'Registro não aceito', icone: 'alert-triangle', versao: 1, resumo: 'Quando o Início mostra um aviso vermelho.', passos: [
+      { titulo: 'Leia o motivo', icone: 'alert-triangle', texto: 'O aviso fica no **Início** e diz por que o registro não foi aceito. Toque nele.' },
+      { titulo: 'Número do painel errado', icone: 'edit', texto: 'Corrija e toque em **Corrigir e enviar**. A hora da viagem não muda.' },
+      { titulo: 'O número está certo?', icone: 'help', texto: 'A última leitura do sistema pode estar errada. Ligue para o setor de transporte e depois toque em **Corrigir e enviar** com o mesmo número.' },
+      { titulo: 'Foi engano?', icone: 'trash', texto: '**Apagar este registro** some com ele do celular. Não dá para recuperar.' },
     ] },
     { slug: 'pedir-viagem', modos: ['solicitante'], titulo: 'Pedir uma viagem', icone: 'truck', versao: 1, resumo: 'O pedido vai para o setor de transporte.', passos: [
       { titulo: 'Abra o pedido', icone: 'truck', alvo: '[data-tab="solicitar"]', texto: 'Toque em **Solicitar**.' },

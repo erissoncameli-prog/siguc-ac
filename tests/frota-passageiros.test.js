@@ -108,14 +108,9 @@ test('busca de passageiro: preenche nome e guarda o vínculo, sem copiar telefon
     // estático deste teste) isso nunca acontece. Substitui a variável
     // inteira em vez de mutar uma propriedade seria mutar `undefined`.
     db = {
-      from: (tabela) => {
-        if (tabela !== 'usuarios') throw new Error('tabela inesperada: ' + tabela);
-        return {
-          select: () => ({ eq: () => ({ ilike: () => ({ order: () => ({ limit: () => Promise.resolve({
-            data: [{ id: '11111111-1111-1111-1111-111111111111', nome_completo: 'Zeca Testado', telefone: '(68) 99999-0000' }],
-            error: null,
-          }) }) }) }) }),
-        };
+      rpc: async (nome) => {
+        if (nome !== 'usuarios_diretorio_buscar') throw new Error('função inesperada: ' + nome);
+        return { data: [{ id: '11111111-1111-1111-1111-111111111111', nome_completo: 'Zeca Testado', telefone: '(68) 99999-0000' }], error: null };
       },
     };
 

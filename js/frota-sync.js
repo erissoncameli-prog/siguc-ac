@@ -1,6 +1,9 @@
 // ── SIGUC Frota — Sync Engine ──────────────────────────────────
-// Fila de ações do motorista (checkout/checkin/abrir viagem direta,
+// Fila de ações do motorista (saída, chegada, viagem avulsa,
 // abastecimento, comunicado de defeito).
+//
+// TUDO entra na fila antes de ir para a rede (fRegistrarAcao), com ou
+// sem sinal: se o app fechar no meio do envio, o registro está guardado.
 //
 // Todas as RPCs de destino são idempotentes por uuid_cliente
 // (migrations 173, 175, 193 e 198): reenviar uma ação já aplicada
@@ -17,11 +20,33 @@
 // fila do app com o motivo, para o motorista descartar ou tentar de
 // novo por conta própria.
 
+// QUEDA DE REDE NÃO É RECUSA (fcpErroDeRede): não conta tentativa.
+// Antes, cinco quedas num sinal ruim jogavam fora um
+// registro que estava certo.
+
 const F_MAX_TENTATIVAS = 5
 // Espera antes da próxima tentativa, por número de falhas acumuladas.
 const F_BACKOFF_MS = [60e3, 2 * 60e3, 5 * 60e3, 15 * 60e3, 60 * 60e3]
 
+// Prazos: sem eles um fetch pendurado (sinal que existe mas não anda)
+// deixava a sincronização "rodando" até fechar o app.
+const F_PRAZO_RPC_MS  = 25e3
+const F_PRAZO_FOTO_MS = 60e3
+function _fComLimite(promessa, ms) {
+  let t
+  return Promise.race([
+    Promise.resolve(promessa),
+    new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error('Tempo esgotado'), { code: 'PRAZO' })), ms) }),
+  ]).finally(() => clearTimeout(t))
+}
+
+const F_RPC = {
+  checkout: 'frota_viagem_saida', checkin: 'frota_viagem_chegada', abrir_direta: 'frota_viagem_avulsa',
+  abastecimento: 'frota_registrar_abastecimento', defeito: 'frota_reportar_defeito',
+}
+
 let _fSyncRunning = false
+const _fEmVoo = new Set()
 
 // ── Renovar sessão antes de sincronizar (mesmo problema do Brigadas:
 // PWA no iOS suspende autoRefreshToken em background) ────────────
@@ -64,13 +89,11 @@ async function fSyncRodar() {
   try {
     // Destrava o que ficou em 'enviando' de uma execução interrompida
     // (app fechado no meio do envio) antes de montar a lista.
-    await fOfflineRecuperarEnviando()
+    await fOfflineRecuperarEnviando(_fEmVoo)
 
-    // Prontas = pendentes cujo backoff já venceu. Se há pendentes mas
-    // nenhuma pronta, não vale acordar a rede — só esperar.
-    const pendentes = await fOfflineListarProntas()
-    if (!pendentes.length) return 'vazio'
-
+    // Há pendentes mas nenhuma pronta (no castigo ou esperando outra):
+    // não vale acordar a rede.
+    if (!await fOfflineProximaPronta(new Set())) return 'vazio'
     if (!await fSyncTemConexao()) return 'sem_conexao'
 
     const sessao = await fSyncGarantirSessao()
@@ -79,30 +102,31 @@ async function fSyncRodar() {
       return 'sem_sessao'
     }
 
-    await fSyncExecutar()
-    return 'ok'
+    return await fSyncExecutar()
   } finally {
     _fSyncRunning = false
   }
 }
 
+// Uma por vez, relendo a fila a cada passo: confirmar a saída libera a
+// chegada na mesma rodada, e o que for feito durante o envio entra junto.
 async function fSyncExecutar() {
-  const pendentes = await fOfflineListarProntas()
-  if (!pendentes.length) return
-
-  let ok = 0, erros = 0, desistiu = 0
-  fSyncEmitir('sync-start', { total: pendentes.length })
-
-  for (const acao of pendentes) {
+  const tentadas = new Set()
+  let ok = 0, erros = 0, desistiu = 0, caiu = false
+  fSyncEmitir('sync-start', {})
+  for (let acao; (acao = await fOfflineProximaPronta(tentadas));) {
+    tentadas.add(acao.uuid_cliente)
     const r = await fSyncUma(acao)
-    if (r === 'ok') ok++
-    else if (r === 'falha_permanente') desistiu++
+    if (r.situacao === 'ok') ok++
+    else if (r.situacao === 'falha_permanente') desistiu++
+    // Caiu de vez: para. Ainda há sinal (uma foto grande que não subiu a
+    // tempo): as outras não esperam por ela.
+    else if (r.situacao === 'rede') { if (!await fSyncTemConexao()) { caiu = true; break } }
     else erros++
-    fSyncEmitir('sync-progresso', { ok, erros, desistiu, total: pendentes.length })
   }
-
   await fOfflinePurgar()
-  fSyncEmitir('sync-fim', { ok, erros, desistiu, total: pendentes.length })
+  fSyncEmitir('sync-fim', { ok, erros, desistiu, caiu })
+  return caiu ? 'sem_conexao' : 'ok'
 }
 
 // base64 data-URL → Blob (upload após recuperar do IndexedDB)
@@ -128,9 +152,9 @@ function fSyncBase64ParaBlob(dataUrl) {
 // o upload falhar basta conferir se o objeto já existe e reaproveitar a
 // URL. Só relança o erro quando o arquivo realmente não subiu.
 async function fSyncUploadOuRecuperar(bucket, path, blob, rotulo) {
-  const { error } = await db.storage
+  const { error } = await _fComLimite(db.storage
     .from(bucket)
-    .upload(path, blob, { upsert: false, contentType: blob.type ?? 'image/jpeg' })
+    .upload(path, blob, { upsert: false, contentType: blob.type ?? 'image/jpeg' }), F_PRAZO_FOTO_MS)
 
   if (error) {
     const barra = path.lastIndexOf('/')
@@ -138,7 +162,7 @@ async function fSyncUploadOuRecuperar(bucket, path, blob, rotulo) {
     const nome  = path.slice(barra + 1)
     let existe = false
     try {
-      const { data } = await db.storage.from(bucket).list(pasta)
+      const { data } = await _fComLimite(db.storage.from(bucket).list(pasta), F_PRAZO_RPC_MS)
       existe = (data || []).some(o => o.name === nome)
     } catch (e) { /* sem rede/sem permissão de listagem: cai no throw abaixo */ }
     if (!existe) {
@@ -156,7 +180,7 @@ async function fSyncUploadOuRecuperar(bucket, path, blob, rotulo) {
 // em iOS/PWA, mesmo motivo da conversão em brigada-offline.js).
 async function fSyncUploadFotoAbastecimento(dataUrl, uuidCliente, qual) {
   const blob = fSyncBase64ParaBlob(dataUrl)
-  const ext  = blob.type?.includes('png') ? 'png' : 'jpg'
+  const ext  = blob.type?.includes('png') ? 'png' : blob.type?.includes('webp') ? 'webp' : 'jpg'
   return fSyncUploadOuRecuperar('frota-abastecimentos', `${uuidCliente}/${qual}.${ext}`, blob, qual)
 }
 
@@ -164,7 +188,7 @@ async function fSyncUploadFotoAbastecimento(dataUrl, uuidCliente, qual) {
 // migration 194) — mesmo molde de fSyncUploadFotoAbastecimento.
 async function fSyncUploadFotoDefeito(dataUrl, uuidCliente, indice) {
   const blob = fSyncBase64ParaBlob(dataUrl)
-  const ext  = blob.type?.includes('png') ? 'png' : 'jpg'
+  const ext  = blob.type?.includes('png') ? 'png' : blob.type?.includes('webp') ? 'webp' : 'jpg'
   return fSyncUploadOuRecuperar('frota-manutencao', `${uuidCliente}/${indice}.${ext}`, blob, `foto ${indice + 1}`)
 }
 
@@ -192,85 +216,123 @@ async function fSubirFotosInspecao(payload, fotos, uuidCliente, jaEnviadas) {
   return enviadas
 }
 
-// Retorna 'ok' | 'erro' | 'falha_permanente'.
-async function fSyncUma(acao) {
-  if (!db) return 'erro'
-  await fOfflineMarcar(acao.uuid_cliente, 'enviando')
-  // URLs de fotos que já subiram numa tentativa anterior. Sem isso, um
-  // reenvio re-envia a mesma foto para o mesmo caminho, o que o
-  // Storage trata como UPDATE — e a política de UPDATE do bucket exige
-  // pode_editar('frota'), que o motorista não tem. O upload seria
-  // negado e a ação nunca sincronizaria.
+// Sobe as fotos que faltam e chama a RPC. Lança o erro como veio.
+// `aoSubir(enviadas)` grava o que já subiu: reenviar a mesma foto para o
+// mesmo caminho vira UPDATE, que o Storage nega ao motorista.
+async function fEnviarAcao(acao, aoSubir) {
   const enviadas = { ...(acao.fotos_enviadas || {}) }
-  try {
-    let error
-    if (acao.tipo === 'checkout' || acao.tipo === 'checkin') {
-      const payload = JSON.parse(JSON.stringify(acao.payload))
-      if (acao.fotos?.inspecao) {
-        const novas = await fSubirFotosInspecao(payload, acao.fotos.inspecao, acao.uuid_cliente, enviadas.inspecao)
-        enviadas.inspecao = novas
-        await fOfflineMarcar(acao.uuid_cliente, 'enviando', { fotos_enviadas: enviadas })
-      }
-      const rpc = acao.tipo === 'checkout' ? 'frota_checkout_viagem' : 'frota_checkin_viagem'
-      ;({ error } = await db.rpc(rpc, payload))
-    } else if (acao.tipo === 'abrir_direta') {
-      ;({ error } = await db.rpc('frota_abrir_viagem_direta', acao.payload))
-    } else if (acao.tipo === 'abastecimento') {
-      const payload = { ...acao.payload }
-      if (acao.fotos?.cupom && !enviadas.cupom) {
-        enviadas.cupom = await fSyncUploadFotoAbastecimento(acao.fotos.cupom, acao.uuid_cliente, 'cupom')
-        await fOfflineMarcar(acao.uuid_cliente, 'enviando', { fotos_enviadas: enviadas })
-      }
-      if (acao.fotos?.hodometro && !enviadas.hodometro) {
-        enviadas.hodometro = await fSyncUploadFotoAbastecimento(acao.fotos.hodometro, acao.uuid_cliente, 'hodometro')
-        await fOfflineMarcar(acao.uuid_cliente, 'enviando', { fotos_enviadas: enviadas })
-      }
-      payload.p_foto_cupom_url = enviadas.cupom ?? null
-      payload.p_foto_hodometro_url = enviadas.hodometro ?? null
-      ;({ error } = await db.rpc('frota_registrar_abastecimento', payload))
-    } else if (acao.tipo === 'defeito') {
-      const payload = { ...acao.payload }
-      if (acao.fotos?.lista?.length) {
-        enviadas.lista = enviadas.lista || []
-        for (let i = 0; i < acao.fotos.lista.length; i++) {
-          if (enviadas.lista[i]) continue
-          enviadas.lista[i] = await fSyncUploadFotoDefeito(acao.fotos.lista[i], acao.uuid_cliente, i)
-          await fOfflineMarcar(acao.uuid_cliente, 'enviando', { fotos_enviadas: enviadas })
-        }
-        payload.p_fotos_urls = enviadas.lista
-      }
-      ;({ error } = await db.rpc('frota_reportar_defeito', payload))
-    } else {
-      error = new Error('Tipo de ação desconhecido: ' + acao.tipo)
-    }
-    if (error) throw error
+  const payload = JSON.parse(JSON.stringify(acao.payload))
+  const f = acao.fotos || {}
+  const subiu = async () => { if (aoSubir) await aoSubir(enviadas) }
 
+  if (FCP_TIPOS_VIAGEM.includes(acao.tipo)) {
+    if (!payload.p_ocorrido_em) payload.p_ocorrido_em = acao.criado_em // guardada por versão antiga do app
+    if (f.inspecao) {
+      enviadas.inspecao = await fSubirFotosInspecao(payload, f.inspecao, acao.uuid_cliente, enviadas.inspecao)
+      await subiu()
+    }
+  } else if (acao.tipo === 'abastecimento') {
+    for (const qual of ['cupom', 'hodometro']) {
+      if (f[qual] && !enviadas[qual]) { enviadas[qual] = await fSyncUploadFotoAbastecimento(f[qual], acao.uuid_cliente, qual); await subiu() }
+    }
+    payload.p_foto_cupom_url = enviadas.cupom ?? null
+    payload.p_foto_hodometro_url = enviadas.hodometro ?? null
+  } else if (acao.tipo === 'defeito' && f.lista?.length) {
+    enviadas.lista = enviadas.lista || []
+    for (let i = 0; i < f.lista.length; i++) {
+      if (!enviadas.lista[i]) { enviadas.lista[i] = await fSyncUploadFotoDefeito(f.lista[i], acao.uuid_cliente, i); await subiu() }
+    }
+    payload.p_fotos_urls = enviadas.lista
+  }
+
+  const rpc = F_RPC[acao.tipo]
+  if (!rpc) throw new Error('Tipo de ação desconhecido: ' + acao.tipo)
+  const r = await _fComLimite(db.rpc(rpc, payload), F_PRAZO_RPC_MS)
+  if (r.error) throw (r.status ? Object.assign(r.error, { status: r.status }) : r.error)
+}
+
+// → { situacao: 'ok' | 'erro' | 'rede' | 'falha_permanente' | 'recusado', erro }
+// 'recusado' só no envio direto (quem tocou no botão ainda está com o
+// formulário aberto): sai da fila e o motivo volta para a tela.
+async function fSyncUma(acao, ctx = {}) {
+  if (!db) return { situacao: 'rede' }
+  _fEmVoo.add(acao.uuid_cliente)
+  let enviadas = acao.fotos_enviadas || null
+  try {
+    await fOfflineMarcar(acao.uuid_cliente, 'enviando')
+    await fEnviarAcao(acao, async e => {
+      enviadas = { ...e }
+      await fOfflineMarcar(acao.uuid_cliente, 'enviando', { fotos_enviadas: enviadas })
+    })
     await fOfflineMarcar(acao.uuid_cliente, 'confirmado', {
-      sincronizado_em: new Date().toISOString(), erro: null, fotos_enviadas: enviadas,
+      sincronizado_em: new Date().toISOString(), erro: null, fotos_enviadas: enviadas, fotos: null,
     })
     fSyncEmitir('confirmado', { uuid: acao.uuid_cliente, tipo: acao.tipo })
-    return 'ok'
+    return { situacao: 'ok' }
   } catch (e) {
     const msg = e.message || 'Erro ao sincronizar'
-    const tentativas = (acao.tentativas || 0) + 1
-    const desistir = tentativas >= F_MAX_TENTATIVAS
-
-    if (desistir) {
-      await fOfflineMarcar(acao.uuid_cliente, 'falha_permanente', {
-        erro: msg, tentativas, proxima_tentativa: null, fotos_enviadas: enviadas,
-      })
-      fSyncEmitir('falha-permanente', { uuid: acao.uuid_cliente, tipo: acao.tipo, err: msg })
-      return 'falha_permanente'
+    if (fcpErroDeRede(e)) {
+      await fOfflineMarcar(acao.uuid_cliente, 'pendente', { fotos_enviadas: enviadas })
+      return { situacao: 'rede', erro: msg }
     }
-
+    if (ctx.direto) {
+      await fOfflineDescartar(acao.uuid_cliente)
+      return { situacao: 'recusado', erro: msg }
+    }
+    const tentativas = (acao.tentativas || 0) + 1
+    if (tentativas >= F_MAX_TENTATIVAS) {
+      await fOfflineMarcar(acao.uuid_cliente, 'falha_permanente', { erro: msg, tentativas, proxima_tentativa: null, fotos_enviadas: enviadas })
+      fSyncEmitir('falha-permanente', { uuid: acao.uuid_cliente, tipo: acao.tipo, err: msg })
+      return { situacao: 'falha_permanente', erro: msg }
+    }
     const espera = F_BACKOFF_MS[Math.min(tentativas - 1, F_BACKOFF_MS.length - 1)]
     await fOfflineMarcar(acao.uuid_cliente, 'pendente', {
       erro: msg, tentativas, fotos_enviadas: enviadas,
       proxima_tentativa: new Date(Date.now() + espera).toISOString(),
     })
     fSyncEmitir('erro', { uuid: acao.uuid_cliente, err: msg, tentativas })
-    return 'erro'
+    return { situacao: 'erro', erro: msg }
+  } finally {
+    _fEmVoo.delete(acao.uuid_cliente)
   }
+}
+
+// ── Porta única dos botões do app ──────────────────────────────
+// Guarda e tenta enviar por alguns segundos. A pessoa nunca espera mais
+// que o prazo: passou, o registro segue pela fila.
+//   enviado   chegou ao servidor
+//   guardado  está no aparelho e vai sozinho
+//   recusado  o servidor não aceita: `erro` explica, nada ficou na fila
+//   perdido   nem guardou nem enviou (aparelho sem espaço): manter a tela aberta
+const F_ESPERA_BOTAO_MS = 10e3
+async function fRegistrarAcao(tipo, payload, fotos) {
+  let acao
+  try {
+    acao = await fOfflineEnfileirar(tipo, payload, fotos)
+  } catch (e) {
+    console.error('[frota] não foi possível guardar no aparelho:', e)
+    try {
+      await fEnviarAcao({ uuid_cliente: payload.p_uuid_cliente, tipo, payload, fotos, criado_em: new Date().toISOString() })
+      return { situacao: 'enviado' }
+    } catch (e2) {
+      return fcpErroDeRede(e2)
+        ? { situacao: 'perdido', erro: 'Não deu para guardar no celular nem enviar. Libere espaço no aparelho e tente de novo.' }
+        : { situacao: 'recusado', erro: e2.message }
+    }
+  }
+  fSyncEmitir('guardado', { uuid: acao.uuid_cliente, tipo })
+  if (!navigator.onLine || _fSyncRunning || fcpBloqueio(acao, await fOfflineListarAcoes())) {
+    fSyncRodar()
+    return { situacao: 'guardado' }
+  }
+  const ctx = { direto: true }
+  const r = await Promise.race([
+    fSyncUma(acao, ctx),
+    new Promise(res => setTimeout(() => { ctx.direto = false; res({ situacao: 'rede' }) }, F_ESPERA_BOTAO_MS)),
+  ])
+  if (r.situacao === 'ok') return { situacao: 'enviado' }
+  if (r.situacao === 'recusado') return r
+  return { situacao: 'guardado' }
 }
 
 // ── Barramento de eventos simples ──────────────────────────────

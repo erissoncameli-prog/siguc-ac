@@ -1,0 +1,144 @@
+/* ── App Frota — motorista: viagem no centro, etapas e folhas ─────────────────────────────
+   Desenho aprovado no protótipo "Revisão do App Frota" (direção A). Prefixos: fin- (Início),
+   fet- (etapas), fca- (botão principal), fm-folha (janela que sobe do pé da tela).
+   Quem lê está no sol, com uma mão: texto a partir de 14 px, alvo a partir de 44 px. */
+:root {
+  --ca-mata: #143a22; --ca-noite: #0a1a0f; --ca-folha: #52b788; --ca-ouro: #f0cb6a;
+  --ca-tinta: #0f1a13; --ca-tinta2: #4d5c53; --ca-sup: #eff4ef; --ca-lin: #dfe6e0; --ca-forte: #1f5a35; --ca-erro: #b3261e;
+}
+/* O tema do app (css/frota-wise-theme.css) fixa fonte e tamanho em todo input: aqui vale o do app novo. */
+.fca-pri {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 8px 18px; border: 0; border-radius: 16px;
+  background: var(--ca-folha); color: var(--ca-noite); font: 700 18px/1.2 'DM Sans', system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.fca-pri:active:not(:disabled), .fin-ac:active { transform: scale(.98); }
+.fca-pri:disabled { background: var(--ca-lin); color: #56645b; cursor: default; }
+
+/* Barra de carregamento do menu de computador: não existe em app. */
+#siguc-progress-bar { display: none; }
+
+/* ── Início ── */
+.fm-shell.fm-no-inicio .fm-faixa { display: none; }
+.fm-shell.fm-no-inicio .fm-conteudo { padding: 0 0 164px; }
+.fm-shell.fm-no-inicio { background: #fff; }
+.fm-rede { background: var(--ca-ouro); color: #2b2000; font: 600 14px/1.35 'DM Sans', system-ui, sans-serif; padding: 9px 20px; }
+.fm-rede[hidden] { display: none; }
+.fm-no-inicio .fm-rede, .fet .fm-rede { padding-top: calc(9px + env(safe-area-inset-top, 0px)); }
+.fin-heroi { background: var(--ca-mata); color: #fff; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 20px; font-family: 'DM Sans', system-ui, sans-serif; }
+.fm-rede:not([hidden]) ~ .fm-conteudo .fin-heroi { padding-top: 16px; }
+.fin-heroi.curso { background: var(--ca-noite); }
+.fin-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; margin-bottom: 18px; }
+.fin-topo .avatar-foto-wrap { width: 44px; height: 44px; }
+.fin-topo .avatar-foto { font-size: 15px; border-width: 2px; background-color: var(--ca-ouro); }
+.fin-veic { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
+.fin-placa { display: inline-block; flex: none; min-width: 128px; border: 2px solid #111; border-radius: 7px; overflow: hidden; background: #fff; color: #111; text-align: center; }
+.fin-placa b { display: block; background: #0b3d91; color: #fff; font-size: 8px; line-height: 13px; letter-spacing: .12em; }
+.fin-placa span { display: block; padding: 0 9px; font-size: 24px; line-height: 33px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+.fw-theme .fin-heroi h1 { font: 800 28px/1.12 'DM Sans', system-ui, sans-serif; letter-spacing: -.02em; color: #fff; margin: 14px 0 6px; overflow-wrap: anywhere; }
+.fin-heroi p { font-size: 15.5px; color: #cfe0d4; margin: 0; }
+.fin-heroi p.atrasada { color: var(--ca-ouro); font-weight: 600; }
+.fin-heroi .fca-pri { margin-top: 18px; }
+.fin-mais { display: block; margin: 8px auto 0; min-height: 44px; padding: 0 18px; border: 0; background: none; color: #cfe0d4; font: 600 15px 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.fin-heroi :focus-visible { outline: 3px solid var(--ca-ouro); outline-offset: 2px; }
+.fin-corpo { padding: 16px 16px 0; font-family: 'DM Sans', system-ui, sans-serif; color: var(--ca-tinta); }
+.fin-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fin-ac { min-height: 92px; padding: 14px; border: 0; border-radius: 18px; background: var(--ca-sup); color: var(--ca-tinta); text-align: left; font: 600 16px/1.2 'DM Sans', system-ui, sans-serif; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+.fin-ac svg { width: 26px; height: 26px; color: var(--ca-forte); }
+.fw-theme .fin-tl { font: 600 14px/1.4 'DM Sans', system-ui, sans-serif; letter-spacing: 0; color: var(--ca-tinta2); margin: 22px 4px 2px; }
+.fin-ln { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 4px; border: 0; border-top: 1px solid var(--ca-lin); background: none; color: var(--ca-tinta); text-align: left; font-family: 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.fin-tl + .fin-ln { border-top: 0; }
+.fin-ln > svg { color: #8a988f; width: 18px; height: 18px; }
+.fin-dia { width: 44px; flex: none; text-align: center; font-size: 13px; line-height: 1.15; color: var(--ca-tinta2); }
+.fin-dia b { display: block; font-size: 21px; color: var(--ca-tinta); }
+.fin-m { flex: 1; min-width: 0; }
+.fin-m b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.fin-m > span { font-size: 14px; color: var(--ca-tinta2); }
+.fin-vazio { padding: 48px 16px; text-align: center; font-size: 16px; color: var(--ca-tinta2); }
+.fin-recusa { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 12px; border: 1.5px solid var(--ca-erro); border-radius: 16px; background: #fff; color: var(--ca-tinta); text-align: left; font-family: 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.fin-recusa > svg { width: 22px; height: 22px; color: var(--ca-erro); }
+.fin-recusa em { font-style: normal; font-weight: 700; font-size: 15px; color: var(--ca-erro); }
+.fin-guardado { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 10px; padding: 8px 14px; border: 0; border-radius: 14px; background: #fbf3da; color: #4a3800; text-align: left; font: 500 14.5px/1.35 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.fin-guardado svg { width: 18px; height: 18px; }
+.fin-det { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--ca-lin); font-size: 15.5px; color: var(--ca-tinta); }
+.fin-det:first-child { border-top: 0; }
+.fin-det > span { color: var(--ca-tinta2); font-size: 14px; padding-top: 1px; }
+
+/* ── Aviso curto ── */
+.fm-aviso { position: fixed; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; z-index: 3500; padding: 13px 16px; border-radius: 14px; background: var(--ca-noite); color: #fff; font: 500 15px/1.4 'DM Sans', system-ui, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.28); animation: fmSobe .22s ease-out; }
+.fm-aviso.error { background: #8c1d17; }
+.fet-aberta .fm-aviso { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); }
+.modal-overlay.aberto ~ .fm-aviso { bottom: auto; top: calc(20px + env(safe-area-inset-top, 0px)); }
+@keyframes fmSobe { from { transform: translateY(16px); opacity: 0; } }
+
+/* ── Folhas ── */
+.modal-overlay.fm-folha { align-items: flex-end; background: rgba(10,26,15,.55); }
+.fm-folha .modal { margin: 0 auto; width: 100%; max-width: 560px !important; max-height: 92vh; max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); border-radius: 24px 24px 0 0; font-family: 'DM Sans', system-ui, sans-serif; color: var(--ca-tinta); animation: fmFolha .26s cubic-bezier(.2,.9,.2,1); }
+@keyframes fmFolha { from { transform: translateY(100%); } }
+.fm-alca { flex: none; height: 22px; touch-action: none; cursor: grab; }
+.fm-alca::before { content: ''; display: block; width: 42px; height: 5px; margin: 9px auto 0; border-radius: 5px; background: #c3cec6; }
+.fm-folha .modal-header { border: 0; padding: 4px 20px 10px; touch-action: none; }
+.fm-folha .modal-title { font: 700 21px/1.2 'DM Sans', system-ui, sans-serif; color: var(--ca-tinta); overflow-wrap: anywhere; }
+.fm-folha .modal-close { flex: none; width: 44px; height: 44px; margin-right: -8px; border-radius: 50%; background: var(--ca-sup); color: var(--ca-tinta); font-size: 20px; }
+.fm-folha .modal-body { padding: 4px 20px 16px; overscroll-behavior: contain; }
+.fm-folha .modal-footer { padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+.fm-folha .modal-footer .btn { flex: 1; min-height: 56px; border-radius: 16px; font: 700 17px 'DM Sans', system-ui, sans-serif; justify-content: center; }
+.fm-folha .modal-footer .btn-primary { background: var(--ca-folha); color: var(--ca-noite); }
+.fm-folha .modal-footer .btn-secondary { background: var(--ca-sup); color: var(--ca-tinta); border: 0; }
+.fm-folha .modal-footer .btn-perigo { background: var(--ca-erro); color: #fff; }
+.fm-folha .form-label, .fm-campo { font: 600 14.5px/1.35 'DM Sans', system-ui, sans-serif; color: var(--ca-tinta2); text-transform: none; letter-spacing: 0; }
+.fm-folha .form-control, .fm-campo input, .fm-campo select, .fm-campo textarea, .fet-it-p input {
+  width: 100%; min-height: 52px; margin-top: 5px; padding: 12px 14px; border: 1.5px solid #c3cec6; border-radius: 14px; background: #fff; color: var(--ca-tinta); font: 500 17px/1.35 'DM Sans', system-ui, sans-serif;
+}
+.fm-campo { display: block; margin: 14px 0; }
+.fm-folha input[inputmode=decimal] { font-weight: 700; font-size: 20px; }
+.fm-folha .form-control:focus, .fm-campo input:focus, .fm-campo textarea:focus, .fet-it-p input:focus { outline: none; border-color: var(--ca-forte); box-shadow: 0 0 0 3px rgba(82,183,136,.3); }
+.fm-folha .fm-foto-btn, .fet-it-p button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--ca-sup); color: var(--ca-tinta); font: 600 15px 'DM Sans', system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.fm-folha .fm-foto-btn svg { width: 19px; height: 19px; }
+.fm-texto { font-size: 16px; line-height: 1.45; color: var(--ca-tinta); margin: 0 0 12px; }
+.fm-texto.fraco { font-size: 14.5px; color: var(--ca-tinta2); }
+.fm-apagar { min-height: 48px; padding: 0; border: 0; background: none; color: var(--ca-erro); font: 600 15.5px 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.fm-marca { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; color: var(--ca-tinta); cursor: pointer; }
+.fm-marca input { width: 24px !important; height: 24px !important; min-height: 0 !important; margin: 0; accent-color: var(--ca-forte); }
+
+/* ── Etapas ── */
+.fet { position: fixed; inset: 0; z-index: 1050; background: #fff; color: var(--ca-tinta); display: flex; flex-direction: column; font: 400 16px/1.4 'DM Sans', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.fet button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.fet .fca-pri { color: var(--ca-noite); } .fet .fca-pri:disabled { color: #56645b; }
+.fet-aberta { overflow: hidden; } .fet-aberta .guia-fab, .fet-aberta .guia-fab-balao { display: none !important; }
+.fet-tela { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 560px; margin: 0 auto; padding-top: env(safe-area-inset-top, 0px); }
+.fm-rede:not([hidden]) ~ .fet-tela { padding-top: 0; }
+.fet-tela.avancar { animation: fetVai .24s cubic-bezier(.2,.8,.2,1); } .fet-tela.voltar { animation: fetVem .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes fetVai { from { transform: translateX(40%); opacity: .3; } } @keyframes fetVem { from { transform: translateX(-25%); opacity: .3; } }
+.fet-bar { display: flex; align-items: center; gap: 4px; min-height: 58px; padding: 4px 8px; flex: none; }
+.fet-bar button { width: 48px; height: 48px; background: none; display: grid; place-items: center; font-size: 24px; flex: none; }
+.fet-bar h1 { font: 700 19px/1.2 'DM Sans', system-ui, sans-serif; margin: 0; outline: none; overflow-wrap: anywhere; }
+.fet-pas { display: flex; gap: 5px; padding: 0 20px 8px; flex: none; } .fet-pas i { flex: 1; height: 4px; border-radius: 4px; background: var(--ca-lin); } .fet-pas i.on { background: var(--ca-forte); }
+.fet-rol { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 12px; }
+.fet-pe { flex: none; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.fet-nota { margin: 6px 0 10px; padding: 10px 14px; border-radius: 12px; background: var(--ca-sup); font-size: 15px; }
+.fet-nota button { background: none; text-decoration: underline; font-weight: 600; font-size: 15px; min-height: 32px; }
+.fet-nota.erro { background: #fdeceb; color: #7d1712; } .fet-nota.aviso { background: #fbf3da; color: #4a3800; }
+.fet-it { border-top: 1px solid var(--ca-lin); } .fet-it:first-of-type { border-top: 0; }
+.fet-it-l { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 6px 0; }
+.fet-it-m { flex: 1; min-width: 0; } .fet-it-m b { display: block; font-size: 16.5px; font-weight: 500; line-height: 1.25; } .fet-it-m small { font-size: 14px; color: var(--ca-tinta2); }
+.fet-it-l button { width: 52px; height: 48px; flex: none; border-radius: 13px; background: var(--ca-sup); color: #5c6a61; display: grid; place-items: center; font-size: 21px; }
+.fet-it .ok[aria-pressed=true] { background: var(--ca-forte); color: #fff; } .fet-it .nok[aria-pressed=true] { background: var(--ca-erro); color: #fff; }
+.fet-it-p { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; } .fet-it-p input { margin: 0; flex: 1; min-width: 0; } .fet-it-p img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; flex: none; } .fet-it-p button { flex: none; }
+.fet-vis { text-align: center; padding: 6px 0 8px; } .fet-vis output { display: block; min-height: 58px; font-size: 50px; line-height: 58px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fet-av { min-height: 24px; font-size: 15.5px; color: var(--ca-tinta2); } .fet-av.boa { color: var(--ca-forte); font-weight: 600; } .fet-av.baixa { color: var(--ca-erro); font-weight: 600; } .fet-av.alta { color: #7a5600; font-weight: 600; }
+.fet-tec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .fet-tec button { height: 56px; border-radius: 15px; background: var(--ca-sup); font-size: 24px; font-weight: 600; display: grid; place-items: center; } .fet-tec button:active { background: #d3e2d6; }
+.fet-tq { padding-top: 14px; } .fet-tq > span, .fet-per > span { display: block; font-size: 15px; font-weight: 600; color: var(--ca-tinta2); margin-bottom: 6px; }
+.fet-tq > div { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1.1fr; gap: 6px; } .fet-tq button { min-height: 48px; padding: 0 2px; border-radius: 12px; background: var(--ca-sup); font-size: 14.5px; font-weight: 600; }
+.fet-tq button[aria-pressed=true], .fet-per button[aria-pressed=true] { background: var(--ca-forte); color: #fff; }
+.fet-via { padding: 6px 0 8px; } .fet-via h2 { font: 800 26px/1.15 'DM Sans', system-ui, sans-serif; letter-spacing: -.02em; margin: 14px 0 0; overflow-wrap: anywhere; }
+.fet-ln { padding: 12px 0; border-top: 1px solid var(--ca-lin); } .fet-ln b { display: block; font-size: 17px; } .fet-ln > span { font-size: 15px; color: var(--ca-tinta2); }
+/* Lista de passageiros (js/frota-passageiros.js) nasceu para tela de mesa, com 12 px. */
+.fet-ln div, .fin-det div div { font-size: 15.5px !important; line-height: 1.4; }
+.fet-per { padding: 14px 0 4px; border-top: 1px solid var(--ca-lin); } .fet-per > span { color: var(--ca-tinta); font-size: 16.5px; } .fet-per > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .fet-per button { min-height: 54px; border-radius: 14px; background: var(--ca-sup); font-size: 17px; font-weight: 600; }
+.fet-des { --p: 0; position: relative; height: 64px; border-radius: 32px; background: var(--ca-mata); color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 600; overflow: hidden; touch-action: none; } .fet-des > span { opacity: calc(1 - var(--p)); padding-left: 40px; }
+.fet-des button { position: absolute; left: 6px; top: 6px; width: 52px; height: 52px; border-radius: 50%; background: var(--ca-folha); color: var(--ca-noite); display: grid; place-items: center; font-size: 25px; touch-action: none; }
+.fet :focus-visible { outline: 3px solid var(--ca-forte); outline-offset: 2px; } .fet-des button:focus-visible { outline-color: var(--ca-ouro); }
+/* Celular baixo: teclado e tanque cabem sem rolar. */
+@media (max-height: 700px) { .fet-vis output { font-size: 40px; line-height: 44px; min-height: 44px; } .fet-tec { gap: 6px; } .fet-tec button { height: 46px; } .fet-tq { padding-top: 8px; } .fet-tq button { min-height: 44px; } .fet-bar { min-height: 50px; } }
+@media (prefers-reduced-motion: reduce) { .fet-tela, .fm-aviso, .fm-folha .modal { animation: none !important; } }
+.fm-login-tela .btn { justify-content: center; min-height: 52px; }

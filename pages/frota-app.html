@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/avatar-foto.css">
 <link rel="stylesheet" href="../css/frota-wise-theme.css">
+<link rel="stylesheet" href="../css/frota-motorista.css">
 <link rel="stylesheet" href="../css/pin-baralho.css">
 <link rel="stylesheet" href="../css/luz-nav.css">
 <link rel="stylesheet" href="../css/guia-app.css">
@@ -51,6 +52,7 @@ const _frotaReady = _dbReady.then(function () {
   }
 });
 </script>
+<script src="../js/frota-campo.js"></script>
 <script src="../js/frota-offline.js"></script>
 <script src="../js/frota-sync.js"></script>
 <script src="../js/frota-notif-local.js"></script>
@@ -65,6 +67,7 @@ const _frotaReady = _dbReady.then(function () {
 <script src="../js/luz-nav.js"></script>
 <script src="../js/guia-app.js"></script>
 <script src="../js/frota-guias.js"></script>
+<script src="../js/frota-motorista.js"></script>
 <script>
 // Rede de segurança para js/fotos-privadas.js. Se ele não carregar — deploy
 // a meio caminho, cache do navegador, bloqueio de rede — as funções
@@ -103,132 +106,44 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
   </div>
 </div>
 
-<!-- Modal Check-out (iniciar viagem — Motorista) -->
-<div class="modal-overlay" id="modal-checkout">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-header">
-      <div class="modal-title">Iniciar viagem — Check-out</div>
-      <button class="modal-close" onclick="fecharModal('checkout')">×</button>
-    </div>
-    <div class="modal-body">
-      <div id="co-resumo" style="font-size:13px;color:#6B7280;margin-bottom:14px"></div>
-      <div class="form-group"><label class="form-label" id="co-medida-label">Hodômetro na saída (km) <span class="obrig">*</span></label>
-        <input class="form-control" id="co-medida" type="number" min="0" step="0.1"></div>
-      <div class="form-group"><label class="form-label">Nível de combustível</label>
-        <select class="form-control" id="co-combustivel">
-          <option value="100">Cheio</option>
-          <option value="75">3/4</option>
-          <option value="50" selected>1/2</option>
-          <option value="25">1/4</option>
-          <option value="10">Reserva</option>
-        </select></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="fecharModal('checkout')">Cancelar</button>
-      <button class="btn btn-primary" id="btn-confirmar-checkout" onclick="confirmarCheckout()">Iniciar Viagem</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal Checklist de inspeção (etapa antes do check-out/check-in) -->
-<div class="modal-overlay" id="modal-checklist">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-header">
-      <div class="modal-title" id="cl-titulo">Checklist de saída</div>
-      <button class="modal-close" onclick="fecharChecklist()">×</button>
-    </div>
-    <div class="modal-body">
-      <div style="font-size:12px;color:#6B7280;margin-bottom:12px">
-        Confira cada item antes de sair. O que estiver fora de condição vira
-        uma pendência para o setor de transporte.
-      </div>
-      <div id="cl-itens"></div>
-      <div class="form-group" style="margin-top:14px">
-        <label class="form-label">Observações gerais</label>
-        <textarea class="form-control" id="cl-obs" rows="2" placeholder="Opcional"></textarea>
-      </div>
-      <input type="file" id="cl-foto-input" accept="image/*" capture="environment" hidden onchange="capturarFotoChecklist(this)">
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="fecharChecklist()">Cancelar</button>
-      <button class="btn btn-primary" id="btn-checklist-continuar" onclick="continuarDoChecklist()">Continuar</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal Check-in (concluir viagem — Motorista) -->
-<div class="modal-overlay" id="modal-checkin">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-header">
-      <div class="modal-title">Concluir viagem — Check-in</div>
-      <button class="modal-close" onclick="fecharModal('checkin')">×</button>
-    </div>
-    <div class="modal-body">
-      <div id="ci-resumo" style="font-size:13px;color:#6B7280;margin-bottom:14px"></div>
-      <div class="form-group"><label class="form-label" id="ci-medida-label">Hodômetro na chegada (km) <span class="obrig">*</span></label>
-        <input class="form-control" id="ci-medida" type="number" min="0" step="0.1"></div>
-      <div class="form-group"><label class="form-label">Nível de combustível</label>
-        <select class="form-control" id="ci-combustivel">
-          <option value="100">Cheio</option>
-          <option value="75">3/4</option>
-          <option value="50" selected>1/2</option>
-          <option value="25">1/4</option>
-          <option value="10">Reserva</option>
-        </select></div>
-      <div class="form-group"><label class="form-label">Observações</label>
-        <textarea class="form-control" id="ci-obs" rows="2" placeholder="Ocorrências durante a viagem (opcional)"></textarea></div>
-      <div class="form-group"><label class="form-label">Avarias no veículo</label>
-        <textarea class="form-control" id="ci-avarias" rows="2" placeholder="Descreva se houver algum dano ou defeito (deixe em branco se não houver)"></textarea></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="fecharModal('checkin')">Cancelar</button>
-      <button class="btn btn-primary" id="btn-confirmar-checkin" onclick="confirmarCheckin()">Concluir Viagem</button>
-    </div>
-  </div>
-</div>
-
 <!-- Modal Abastecimento (Motorista) — evento físico; contrato/fonte
      nunca aparecem aqui, são classificados pela gestão na validação -->
-<div class="modal-overlay" id="modal-abastecimento">
-  <div class="modal" style="max-width:460px">
+<div class="modal-overlay fm-folha" id="modal-abastecimento">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ab-titulo">
     <div class="modal-header">
-      <div class="modal-title">Registrar abastecimento</div>
-      <button class="modal-close" onclick="fecharModalAbastecimento()">×</button>
+      <div class="modal-title" id="ab-titulo">Abastecer</div>
+      <button class="modal-close" data-icon="x" aria-label="Fechar" onclick="fecharModalAbastecimento()"></button>
     </div>
     <div class="modal-body">
-      <div id="ab-resumo" style="font-size:13px;color:#6B7280;margin-bottom:14px"></div>
-      <div class="form-group" id="ab-veiculo-grupo"><label class="form-label">Veículo <span class="obrig">*</span></label>
+      <p class="fm-texto fraco" id="ab-rascunho" hidden>Continuando de onde você parou.</p>
+      <div class="form-group" id="ab-veiculo-grupo"><label class="form-label" for="ab-veiculo">Veículo</label>
         <select class="form-control" id="ab-veiculo" onchange="ajustarLabelMedidaAB()"><option value="">Carregando...</option></select></div>
-      <div class="form-group"><label class="form-label" id="ab-medida-label">Hodômetro no abastecimento (km) <span class="obrig">*</span></label>
-        <input class="form-control" id="ab-medida" type="number" min="0" step="0.1"></div>
+      <div class="form-group"><label class="form-label" for="ab-medida" id="ab-medida-label">Hodômetro (km)</label>
+        <input class="form-control" id="ab-medida" inputmode="decimal" autocomplete="off" oninput="ajustarLabelMedidaAB()">
+        <div class="fm-texto fraco" id="ab-medida-aviso" style="margin:6px 0 0"></div></div>
       <div style="display:flex;gap:10px">
-        <div class="form-group" style="flex:1"><label class="form-label">Litros <span class="obrig">*</span></label>
-          <input class="form-control" id="ab-litros" type="number" min="0" step="0.01" oninput="calcularValorAbastecimento()"></div>
-        <div class="form-group" style="flex:1"><label class="form-label">Preço/litro <span class="obrig">*</span></label>
-          <input class="form-control" id="ab-preco" type="number" min="0" step="0.001" oninput="calcularValorAbastecimento()"></div>
+        <div class="form-group" style="flex:1"><label class="form-label" for="ab-litros">Litros</label>
+          <input class="form-control" id="ab-litros" inputmode="decimal" autocomplete="off" oninput="calcularValorAbastecimento()"></div>
+        <div class="form-group" style="flex:1"><label class="form-label" for="ab-preco">Preço por litro (R$)</label>
+          <input class="form-control" id="ab-preco" inputmode="decimal" autocomplete="off" oninput="calcularValorAbastecimento()"></div>
       </div>
-      <div class="form-group"><label class="form-label">Valor total <span class="obrig">*</span></label>
-        <input class="form-control" id="ab-valor" type="number" min="0" step="0.01"></div>
-      <div class="form-group">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
-          <input type="checkbox" id="ab-tanque-cheio" checked style="width:auto"> Encheu o tanque
-        </label>
-      </div>
-      <div class="form-group"><label class="form-label">Posto</label>
-        <input class="form-control" id="ab-posto" placeholder="Nome do posto (opcional)"></div>
-      <div class="form-group"><label class="form-label">Foto do cupom fiscal</label>
-        <button type="button" class="fm-foto-btn" id="ab-foto-cupom-btn" data-icon="camera" onclick="document.getElementById('ab-foto-cupom').click()"><span class="fm-foto-btn-label">Adicionar foto</span></button>
+      <div class="form-group"><label class="form-label" for="ab-valor">Total do cupom (R$)</label>
+        <input class="form-control" id="ab-valor" inputmode="decimal" autocomplete="off"></div>
+      <label class="fm-marca"><input type="checkbox" id="ab-tanque-cheio" checked> Encheu o tanque</label>
+      <div class="form-group"><label class="form-label" for="ab-posto">Posto (se quiser)</label>
+        <input class="form-control" id="ab-posto" autocomplete="off"></div>
+      <div class="form-group"><span class="form-label">Foto do cupom</span>
+        <button type="button" class="fm-foto-btn" id="ab-foto-cupom-btn" data-icon="camera" onclick="document.getElementById('ab-foto-cupom').click()"><span class="fm-foto-btn-label">Tirar foto</span></button>
         <input type="file" id="ab-foto-cupom" accept="image/*" capture="environment" hidden onchange="capturarFotoAbastecimento(this,'cupom')">
         <div id="ab-foto-cupom-preview" style="margin-top:6px"></div></div>
-      <div class="form-group"><label class="form-label">Foto do hodômetro/horímetro</label>
-        <button type="button" class="fm-foto-btn" id="ab-foto-hodometro-btn" data-icon="camera" onclick="document.getElementById('ab-foto-hodometro').click()"><span class="fm-foto-btn-label">Adicionar foto</span></button>
+      <div class="form-group"><span class="form-label">Foto do painel</span>
+        <button type="button" class="fm-foto-btn" id="ab-foto-hodometro-btn" data-icon="camera" onclick="document.getElementById('ab-foto-hodometro').click()"><span class="fm-foto-btn-label">Tirar foto</span></button>
         <input type="file" id="ab-foto-hodometro" accept="image/*" capture="environment" hidden onchange="capturarFotoAbastecimento(this,'hodometro')">
         <div id="ab-foto-hodometro-preview" style="margin-top:6px"></div></div>
-      <div class="form-group"><label class="form-label">Observações</label>
-        <textarea class="form-control" id="ab-obs" rows="2" placeholder="Opcional"></textarea></div>
+      <div class="form-group"><label class="form-label" for="ab-obs">Observações (se quiser)</label>
+        <textarea class="form-control" id="ab-obs" rows="2"></textarea></div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="fecharModalAbastecimento()">Cancelar</button>
       <button class="btn btn-primary" id="btn-confirmar-abastecimento" onclick="confirmarAbastecimento()">Registrar</button>
     </div>
   </div>
@@ -236,29 +151,26 @@ window.frotaFotoUrlAssinada = window.frotaFotoUrlAssinada || async function () {
 
 <!-- Modal Solicitar manutenção (Motorista) — comunicado de defeito,
      cai como pendência pra gestão validar e abrir a OS (mesa) -->
-<div class="modal-overlay" id="modal-defeito">
-  <div class="modal" style="max-width:460px">
+<div class="modal-overlay fm-folha" id="modal-defeito">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="df-titulo">
     <div class="modal-header">
-      <div class="modal-title">Solicitar manutenção</div>
-      <button class="modal-close" onclick="fecharModal('defeito')">×</button>
+      <div class="modal-title" id="df-titulo">Avisar defeito</div>
+      <button class="modal-close" data-icon="x" aria-label="Fechar" onclick="fecharDefeito()"></button>
     </div>
     <div class="modal-body">
-      <div id="df-resumo" style="font-size:13px;color:#6B7280;margin-bottom:14px"></div>
-      <div class="form-group" id="df-veiculo-grupo"><label class="form-label">Veículo <span class="obrig">*</span></label>
+      <p class="fm-texto fraco" id="df-rascunho" hidden>Continuando de onde você parou.</p>
+      <div class="form-group" id="df-veiculo-grupo"><label class="form-label" for="df-veiculo">Veículo</label>
         <select class="form-control" id="df-veiculo"><option value="">Carregando...</option></select></div>
-      <div class="form-group"><label class="form-label">Descreva o defeito <span class="obrig">*</span></label>
-        <textarea class="form-control" id="df-descricao" rows="4" placeholder="Ex.: barulho no motor ao acelerar, pneu murchando, farol queimado..."></textarea></div>
+      <div class="form-group"><label class="form-label" for="df-descricao">O que está acontecendo</label>
+        <textarea class="form-control" id="df-descricao" rows="4" placeholder="Ex.: barulho na roda da frente ao frear"></textarea></div>
       <div class="form-group">
-        <div class="fm-foto-header">
-          <label class="form-label" style="margin:0">Fotos do defeito <span id="df-fotos-contador" style="color:#9CA3AF;font-weight:400">(0/5)</span></label>
-          <button type="button" class="fm-foto-btn" id="df-foto-btn" data-icon="camera" onclick="document.getElementById('df-foto-input').click()"><span class="fm-foto-btn-label">Adicionar foto</span></button>
-        </div>
+        <span class="form-label">Fotos <span id="df-fotos-contador">(0/5)</span></span>
+        <button type="button" class="fm-foto-btn" id="df-foto-btn" data-icon="camera" onclick="document.getElementById('df-foto-input').click()"><span class="fm-foto-btn-label">Tirar foto</span></button>
         <input type="file" id="df-foto-input" accept="image/*" capture="environment" hidden onchange="capturarFotoDefeito(this)">
-        <div id="df-fotos-preview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+        <div id="df-fotos-preview" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px"></div>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="fecharModal('defeito')">Cancelar</button>
       <button class="btn btn-primary" id="btn-confirmar-defeito" onclick="confirmarDefeito()">Enviar</button>
     </div>
   </div>
@@ -606,6 +518,7 @@ async function entrarComSessao(session, jaAutenticouSenha = false) {
   appState.usuario = u
   appState.perfil = u.perfil
   _usuario = u
+  fOfflineUsuario(u.id)
 
   document.getElementById('tela-login-frota').hidden = true
 
@@ -1019,9 +932,11 @@ function montarShellMotorista() {
           <span class="fm-logo-chip sec" hidden><img alt="SEMA-AC"></span>
         </div>
       </div>
+      <div class="fm-rede" hidden>Sem sinal. Pode usar normalmente.</div>
       <div id="fm-conteudo" class="fm-conteudo"></div>
     </div>`
   montarBarraNav('motorista')
+  fmMostrarRede()
   carregarLogosFaixaMotorista()
 }
 
@@ -1255,41 +1170,42 @@ async function renderModoMotorista() {
     return
   }
   instalarGatilhosSyncFrota()
-  // Carrega os três em silêncio e navega UMA vez no fim — antes cada
-  // loader chamava motoristaAba, animando a mesma tela 3× na abertura.
-  await carregarViagensMotorista(true)
-  await carregarAbastecimentosMotorista(true)
-  await carregarManutencoesMotorista(true)
-  motoristaAba(_fmAba)
-  // Catálogo do checklist: cai no cache do IndexedDB quando offline,
-  // para o motorista conseguir inspecionar em campo sem sinal.
-  await carregarChecklistCatalogo()
+  // Primeiro o que já está no aparelho: a viagem aparece sem esperar a
+  // rede. O servidor atualiza por trás, em silêncio.
+  await fmCarregarGuardado()
+  if (_viagens.length) motoristaAba(_fmAba)
+  const jaMostrou = _viagens.length > 0
+  await Promise.all([carregarViagensMotorista(true), carregarAbastecimentosMotorista(true), carregarManutencoesMotorista(true),
+    carregarChecklistCatalogo(), fmGuardarVeiculos()])
+  if (!jaMostrou && _modoAtivo === 'motorista') motoristaAba(_fmAba)
   fSyncRodar()
 }
 
 // ── Abastecimentos do motorista (status: pendente/validado/rejeitado) ─
-let _abastecimentos = []
+let _abastecimentos = [], _abastBase = { lista: [], salvo_em: null }
 async function carregarAbastecimentosMotorista(silencioso) {
+  const pedidaEm = new Date().toISOString()
   try {
     if (!navigator.onLine) throw new Error('offline')
     // vw_frota_abastecimentos_detalhe (em vez da tabela crua) pra já
     // trazer placa/modelo/medidor — usados no resumo de consumo por
     // veículo da aba Dados.
-    const r = await db.from('vw_frota_abastecimentos_detalhe').select('*')
-      .eq('motorista_id', _motorista.id).order('data_hora', { ascending: false }).limit(100)
+    const r = await _fComLimite(db.from('vw_frota_abastecimentos_detalhe').select('*')
+      .eq('motorista_id', _motorista.id).order('data_hora', { ascending: false }).limit(100), 15e3)
     if (r.error) throw r.error
-    _abastecimentos = r.data || []
-    await fOfflineSetConfig('abastecimentos_cache', _abastecimentos)
+    _abastBase = { lista: r.data || [], salvo_em: pedidaEm }
+    await fOfflineSetConfig('abastecimentos_cache', _abastBase)
   } catch (e) {
-    if (navigator.onLine) console.error('[frota] falha ao carregar abastecimentos:', e)
-    _abastecimentos = await fOfflineGetConfig('abastecimentos_cache') || []
+    if (!fcpErroDeRede(e)) console.error('[frota] falha ao carregar abastecimentos:', e)
+    await fmLerAbastecimentosGuardados()
   }
+  await fmReprojetar()
   if (silencioso) fmRepintarSeSeguro()
   else motoristaAba(_fmAba)
 }
 
-const ABAST_STATUS_BADGE = { pendente: 'fw-badge fw-badge-manutencao', validado: 'fw-badge fw-badge-disponivel', rejeitado: 'fw-badge fw-badge-inativo' }
-const ABAST_STATUS_LABEL = { pendente: 'Pendente', validado: 'Validado', rejeitado: 'Rejeitado' }
+const ABAST_STATUS_BADGE = { na_fila: 'fw-badge fw-badge-doc-vencendo', pendente: 'fw-badge fw-badge-manutencao', validado: 'fw-badge fw-badge-disponivel', rejeitado: 'fw-badge fw-badge-inativo' }
+const ABAST_STATUS_LABEL = { na_fila: 'No celular', pendente: 'Pendente', validado: 'Validado', rejeitado: 'Rejeitado' }
 
 // ── Manutenções do motorista (comunicados + OS dos veículos que ele usa,
 // migrations 232/233/234) — sem custo/oficina, decisão de produto
@@ -1299,7 +1215,7 @@ let _manutencoes = []
 async function carregarManutencoesMotorista(silencioso) {
   try {
     if (!navigator.onLine) throw new Error('offline')
-    const r = await db.rpc('frota_manutencoes_motorista')
+    const r = await _fComLimite(db.rpc('frota_manutencoes_motorista'), 15e3)
     if (r.error) throw r.error
     _manutencoes = r.data || []
     await fOfflineSetConfig('manutencoes_cache', _manutencoes)
@@ -1308,7 +1224,7 @@ async function carregarManutencoesMotorista(silencioso) {
     // Erro DE VERDADE vindo do banco, não: foi exatamente esse silêncio
     // que escondeu por duas entregas um erro de plpgsql na RPC (a lista
     // ficava vazia como se não houvesse manutenção). Ver migration 234.
-    if (navigator.onLine) console.error('[frota] falha ao carregar manutenções:', e)
+    if (!fcpErroDeRede(e)) console.error('[frota] falha ao carregar manutenções:', e)
     _manutencoes = await fOfflineGetConfig('manutencoes_cache') || []
   }
   if (silencioso) fmRepintarSeSeguro()
@@ -1333,16 +1249,13 @@ function instalarGatilhosSyncFrota() {
   _fSyncTriggersInstalados = true
 
   fSyncOn('confirmado', () => { carregarViagensMotorista(true); carregarAbastecimentosMotorista(true); carregarManutencoesMotorista(true) })
-  fSyncOn('sync-fim', ({ ok, erros, desistiu }) => {
-    atualizarBadgePendentesSync(); renderFilaFrota()
-    if (ok > 0) toast(`${ok} registro(s) enviado(s) ao setor de transporte.`, 'success')
-    // Falha transitória não vira aviso: o item já tem backoff e volta
-    // sozinho. Só o que travou de vez merece a atenção do motorista.
-    if (desistiu > 0) toast(`${desistiu} registro(s) não foram aceitos. Veja em Config → Envio de registros.`, 'error')
-    else if (erros > 0 && ok === 0) toast(`${erros} pendência(s) ainda não puderam ser enviadas.`, 'warning')
+  const mudouFila = () => { atualizarBadgePendentesSync(); renderFilaFrota(); fmPintarFila() }
+  fSyncOn('sync-fim', ({ ok }) => {
+    mudouFila()
+    // Recusa não vira aviso que some: fica no Início com o botão Resolver.
+    if (ok > 0) toast(ok > 1 ? `${ok} registros enviados ao setor de transporte.` : 'Registro enviado ao setor de transporte.', 'success')
   })
-  fSyncOn('erro', () => { atualizarBadgePendentesSync(); renderFilaFrota() })
-  fSyncOn('falha-permanente', () => { atualizarBadgePendentesSync(); renderFilaFrota() })
+  ;['guardado', 'erro', 'falha-permanente'].forEach(ev => fSyncOn(ev, mudouFila))
 
   // Além de enviar a fila local, o heartbeat também busca o que mudou
   // do lado do servidor (ex.: mesa validou um abastecimento ou
@@ -1395,14 +1308,6 @@ async function atualizarBadgePendentesSync() {
   if (cfgTxt) cfgTxt.textContent = falhas ? `${n} (+${falhas} travado${falhas > 1 ? 's' : ''})` : n
 }
 
-// Heurística de falha de rede (offline real ou fetch que não completou) —
-// distingue de erro de validação/negócio devolvido pelo próprio servidor.
-function fPareceOffline(e) {
-  if (!navigator.onLine) return true
-  const msg = (e?.message || '').toLowerCase()
-  return msg.includes('fetch') || msg.includes('network') || msg.includes('failed to fetch')
-}
-
 // ── Localização GPS silenciosa (regra do sistema) ────────────────
 // Captura best-effort no momento de iniciar/concluir viagem e de
 // abastecer — sem tela própria, nunca bloqueia a ação. Se o GPS
@@ -1430,44 +1335,68 @@ function fmObterGpsSeAtivo(chave) {
   return fmObterGps()
 }
 
+// Lista do servidor (ou a última guardada) + o que este aparelho já fez.
+// _viagens é SEMPRE a projeção (fcpProjetarViagens, js/frota-campo.js):
+// nunca escrever nela direto.
+let _viagensBase = { lista: [], salvo_em: null }
+async function fmReprojetar() {
+  if (!_motorista) return
+  const acoes = await fOfflineListarAcoes()
+  const veiculos = await fmVeiculosConhecidos()
+  _viagens = fcpProjetarViagens(_viagensBase.lista, acoes, { salvoEm: _viagensBase.salvo_em, veiculos, motorista: _motorista })
+  _abastecimentos = fcpProjetarAbastecimentos(_abastBase.lista, acoes, { salvoEm: _abastBase.salvo_em, veiculos, viagens: _viagens })
+  const badge = document.getElementById('fm-badge')
+  const n = fvAtivas(_viagens)
+  if (badge) { badge.textContent = n; badge.hidden = !n }
+}
+async function fmVeiculosConhecidos() {
+  const [a, b] = await Promise.all([fOfflineGetConfig('veiculos_cache'), fOfflineGetConfig('veiculos_ativos_cache')])
+  return [...(a || []), ...(b || [])]
+}
+// Placas e leituras para usar sem sinal (avulsa e abastecimento), sem
+// depender de a pessoa ter aberto a tela antes com internet.
+async function fmGuardarVeiculos() {
+  if (!navigator.onLine) return
+  try {
+    const r = await _fComLimite(db.rpc('frota_veiculos_ativos_abastecimento'), 15e3)
+    if (!r.error) await fOfflineSetConfig('veiculos_ativos_cache', r.data || [])
+    const d = await _fComLimite(fmConsultaDisponiveis(), 15e3)
+    if (!d.error) await fOfflineSetConfig('veiculos_cache', d.data || [])
+  } catch (e) { /* fica o que já estava guardado */ }
+}
+async function fmLerAbastecimentosGuardados() {
+  const c = await fOfflineGetConfig('abastecimentos_cache')
+  const b = Array.isArray(c) ? { lista: c, salvo_em: null } : (c || { lista: [], salvo_em: null }) // formato antigo = lista solta
+  _abastBase = b.lista.some(a => a.motorista_id && a.motorista_id !== _motorista.id) ? { lista: [], salvo_em: null } : b
+}
+async function fmCarregarGuardado() {
+  _viagensBase = await fOfflineViagensGuardadas(_motorista.id)
+  await fmLerAbastecimentosGuardados()
+  _manutencoes = await fOfflineGetConfig('manutencoes_cache') || []
+  _checklistCatalogo = await fOfflineGetConfig('checklist_cache') || []
+  await fmReprojetar()
+}
+
 async function carregarViagensMotorista(silencioso) {
-  let data = null
+  const pedidaEm = new Date().toISOString()
   try {
     if (!navigator.onLine) throw new Error('offline')
-    const r = await db.from('vw_frota_viagens_detalhe').select('*')
+    const r = await _fComLimite(db.from('vw_frota_viagens_detalhe').select('*')
       .eq('motorista_id', _motorista.id)
-      .order('data_saida_prevista', { ascending: false }).limit(100)
+      .order('data_saida_prevista', { ascending: false }).limit(100), 15e3)
     if (r.error) throw r.error
-    data = r.data || []
-    await fOfflineCacheViagens(data)
+    _viagensBase = { lista: r.data || [], salvo_em: pedidaEm }
+    await fOfflineGuardarViagens(_viagensBase.lista, pedidaEm)
+    fmMostrarRede(false)
   } catch (e) {
-    data = await fOfflineViagensCache()
-    if (data.length) toast('Sem conexão — mostrando última lista salva.', 'warning')
+    if (fcpErroDeRede(e)) fmMostrarRede(true)
+    else console.error('[frota] falha ao carregar viagens:', e)
+    _viagensBase = await fOfflineViagensGuardadas(_motorista.id)
   }
-  _viagens = data || []
+  await fmReprojetar()
   fmSincronizarLembretesLocais(_viagens, 'motorista')
-
-  // Anexa viagens avulsas abertas offline e ainda não sincronizadas,
-  // pra o motorista continuar vendo/concluindo mesmo sem rede.
-  const pendentesDireta = await fOfflineListarPendentes()
-  pendentesDireta.filter(a => a.tipo === 'abrir_direta').forEach(a => {
-    if (_viagens.some(v => v.id === a.uuid_cliente)) return
-    const veic = _veiculosDisponiveisAgora.find(v => v.id === a.payload.p_veiculo_id)
-    _viagens.unshift({
-      id: a.uuid_cliente, status: 'em_andamento', destino: a.payload.p_destino,
-      finalidade: a.payload.p_finalidade, veiculo_modelo: veic?.modelo || 'Veículo', veiculo_placa: veic?.placa || '—',
-      veiculo_medidor: veic?.medidor, data_saida_prevista: a.criado_em, data_retorno_prevista: a.criado_em,
-      aberta_direto: true, _pendenteSync: true,
-    })
-  })
-
-  const pendentes = fvAtivas(_viagens)
-  const badge = document.getElementById('fm-badge')
-  if (badge) { badge.textContent = pendentes; badge.hidden = !pendentes }
-  // O badge acima vive fora de #fm-conteudo, então é sempre atualizado.
-  // Já o conteúdo da aba: navega quando a chamada veio de uma ação do
-  // usuário (check-in/check-out concluído), e só repinta com cautela
-  // quando é o refresh de fundo. Ver fmRepintarSeSeguro.
+  // Navega quando a chamada veio de uma ação do usuário; no refresh de
+  // fundo só repinta com cautela. Ver fmRepintarSeSeguro.
   if (silencioso) fmRepintarSeSeguro()
   else motoristaAba(_fmAba)
 }
@@ -1478,6 +1407,9 @@ function motoristaAba(aba) {
   const anterior = _fmAba
   _fmAba = aba
   fmMarcarAbaAtiva(aba)
+  // No Início a viagem ocupa o topo da tela, no lugar da faixa de logos.
+  document.querySelector('.fm-shell')?.classList.toggle('fm-no-inicio', aba === 'inicio')
+  if (aba === 'inicio' && anterior !== 'inicio') window.scrollTo(0, 0)
   if (aba === 'inicio') renderFmInicio()
   else if (aba === 'solicitacoes') renderFmSolicitacoes()
   else if (aba === 'nova') renderFmNovaViagem()
@@ -1531,40 +1463,7 @@ function fmLinkWhatsapp(telefone) {
   return `<a href="https://wa.me/${numero}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:underline">${bico('chat')} ${esc(telefone)}</a>`
 }
 
-// Viagens agendadas (aprovada/em_andamento) por ordem de execução — a
-// saída mais próxima primeiro, pra facilitar o planejamento do motorista.
-// A busca vem em ordem decrescente (mais recentemente criada primeiro),
-// que serve bem para o Histórico mas não pra quem vai executar a viagem.
-function fmOrdenarPorSaida(lista) {
-  return [...lista].sort((a, b) => new Date(a.data_saida_prevista) - new Date(b.data_saida_prevista))
-}
-
-function fmCardViagem(v) {
-  return `
-    <div class="card" style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
-        <div>
-          <div style="font-weight:700">${esc(v.destino)}</div>
-          <div style="font-size:12px;color:#6B7280;margin-top:2px">${esc(v.finalidade)}</div>
-          ${v.solicitante_nome ? `<div style="font-size:12px;color:#6B7280;margin-top:4px">${esc(v.solicitante_nome)}${v.solicitante_telefone ? ' · '+fmLinkWhatsapp(v.solicitante_telefone) : ''}</div>` : ''}
-          ${fpDaViagem(v).length ? `<div style="font-size:12px;color:#6B7280;margin-top:4px">Passageiros:${fpResumoHTML(v)}</div>` : ''}
-          <div style="font-size:12px;color:#9CA3AF;margin-top:6px">${formatDataHora(v.data_saida_prevista)} → ${formatDataHora(v.data_retorno_prevista)}</div>
-          <div style="font-size:12px;margin-top:4px">${esc(v.veiculo_modelo)} <span class="mono">(${esc(v.veiculo_placa)})</span>${v.aberta_direto ? ' <span class="badge badge-roxo">Avulsa</span>' : ''}${v._pendenteSync ? ' <span class="badge badge-cinza">Aguardando envio</span>' : ''}</div>
-        </div>
-        <div style="text-align:right">
-          <span class="badge ${fvBadge(v)}">${vLabel(v)}</span><br>
-          ${v._pendenteSync
-            ? `<span style="font-size:11px;color:#9CA3AF;display:block;margin-top:8px">Será enviada ao reconectar</span>`
-            : v.status === 'aprovada'
-              ? `<button class="btn btn-sm btn-primary" style="margin-top:8px" onclick="abrirCheckout('${v.id}')">Iniciar Viagem</button>`
-              : `<button class="btn btn-sm btn-primary" style="margin-top:8px" onclick="abrirCheckin('${v.id}')">Concluir Viagem</button>
-                 <button class="btn btn-sm btn-secondary" style="margin-top:6px;display:block" onclick="abrirAbastecimento('${v.id}')">${bico('fuel')} Abastecer</button>`}
-        </div>
-      </div>
-    </div>`
-}
-
-// ── Aba Início ───────────────────────────────────────────────────
+// ── Início e viagens: js/frota-motorista.js ─────────────────────
 // "Bom dia/Boa tarde/Boa noite" — mesmo padrão de brigada.html
 // (saudacao) e biomonitor.html, cada app com a sua cópia local.
 function fmSaudacao() {
@@ -1572,55 +1471,6 @@ function fmSaudacao() {
   if (h < 12) return 'Bom dia'
   if (h < 18) return 'Boa tarde'
   return 'Boa noite'
-}
-
-function renderFmInicio() {
-  // Viagem cuja janela fechou sem check-out não é mais pendência do
-  // motorista (migration 241) — fvGrupo tira ela daqui e o Histórico
-  // recebe como "Não realizada".
-  const ativas = fmOrdenarPorSaida(_viagens.filter(v => fvGrupo(v) !== 'passada'))
-  document.getElementById('fm-conteudo').innerHTML = `
-    <div class="card" style="margin-bottom:16px;display:flex;align-items:center;gap:14px">
-      <div class="avatar-foto-wrap" id="fm-foto-wrap" style="width:56px;height:56px" onclick="avatarFotoClicar('fm-foto')" role="button" tabindex="0" aria-label="Ver ou trocar foto">
-        <div class="avatar-foto-anel"></div>
-        <div class="avatar-foto" id="fm-foto-img" style="font-size:17px">${iniciais(_motorista.nome)}</div>
-        <div class="avatar-foto-badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </div>
-      </div>
-      <div>
-        <div class="fm-saudacao">${fmSaudacao()}</div>
-        <div class="fm-home-nome">${esc(_motorista.nome)}</div>
-        <div style="font-size:12px;color:#9CA3AF;margin-top:2px">CNH ${esc(_motorista.cnh_categoria||'—')} ${_motorista.cnh_numero ? '· '+esc(_motorista.cnh_numero) : ''}</div>
-      </div>
-    </div>
-    <button type="button" class="fm-action-card fuel" onclick="abrirAbastecimento(null)">
-      <span class="fm-action-icon">${bico('fuel')}</span>
-      <span class="fm-action-main">
-        <span class="fm-action-title">Registrar abastecimento</span>
-        <span class="fm-action-sub">Litros, valor e comprovante</span>
-      </span>
-      <span class="fm-action-chevron">${bico('chevron-down')}</span>
-    </button>
-    <button type="button" class="fm-action-card manut" onclick="abrirDefeito(null)">
-      <span class="fm-action-icon">${bico('wrench')}</span>
-      <span class="fm-action-main">
-        <span class="fm-action-title">Solicitar manutenção</span>
-        <span class="fm-action-sub">Avisar defeito ou pedir revisão</span>
-      </span>
-      <span class="fm-action-chevron">${bico('chevron-down')}</span>
-    </button>
-    ${ativas.length ? `
-      <div class="form-section-label">Viagem em andamento</div>
-      ${ativas.slice(0, 1).map(fmCardViagem).join('')}
-    ` : `
-      <div class="card" style="text-align:center;padding:28px;color:#9CA3AF">
-        Nenhuma viagem pendente no momento.<br>
-        <button class="btn btn-secondary btn-sm" style="margin-top:12px" onclick="motoristaAba('nova')">Abrir uma viagem</button>
-      </div>`}`
-  fmRegistrarAvatarMotorista()
-  fmPintarAvatarMotorista()
-  bIconsAplicar()
 }
 
 // Bucket privado (migration 200): a moldura de avatar única
@@ -1648,19 +1498,6 @@ function fmSecaoViagens(titulo, itens, montarCard, total) {
   return `<div class="form-section-label" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <span>${titulo}</span><span style="font-weight:600;color:#9CA3AF">${total == null ? itens.length : total}</span>
     </div>${itens.map(montarCard).join('')}`
-}
-
-// ── Aba Solicitações (viagens atribuídas a mim aguardando ação) ──
-// Passadas ficam no Histórico, não aqui: esta aba é o que ainda exige
-// alguma coisa do motorista.
-function renderFmSolicitacoes() {
-  const g = fvAgrupar(_viagens)
-  const vazio = !g.andamento.length && !g.futura.length
-  document.getElementById('fm-conteudo').innerHTML = vazio
-    ? `<div class="form-section-label">Minhas viagens</div>
-       <div class="card" style="text-align:center;padding:24px;color:#9CA3AF">Nenhuma viagem pendente no momento</div>`
-    : fmSecaoViagens('Em andamento', g.andamento, fmCardViagem)
-      + fmSecaoViagens('Próximas', g.futura, fmCardViagem)
 }
 
 // ── Aba Histórico (diário de bordo) ──────────────────────────────
@@ -1778,7 +1615,7 @@ function renderFmHistorico() {
           <div class="card" style="margin-bottom:10px">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
               <div>
-                <div style="font-weight:700">${esc(a.codigo || 'Aguardando código')}</div>
+                <div style="font-weight:700">${esc(a.codigo || (a.status === 'na_fila' ? 'Esperando envio' : 'Aguardando código'))}</div>
                 <div style="font-size:12px;color:#6B7280;margin-top:2px">${formatNum(a.litros,2)} L · R$ ${formatNum(a.valor_total,2)} · ${formatDataHora(a.data_hora)}</div>
                 ${a.status === 'rejeitado' && a.motivo_rejeicao ? `<div style="font-size:12px;color:#DC2626;margin-top:6px">Motivo: ${esc(a.motivo_rejeicao)}</div>` : ''}
               </div>
@@ -1929,7 +1766,7 @@ function renderFmDados() {
   const rejeitados = _abastecimentos.filter(a => a.status === 'rejeitado').length
 
   const html = `
-    <div class="card" style="margin-bottom:16px;display:flex;align-items:center;gap:14px">
+    <div class="card" style="margin-bottom:16px;padding:14px 16px;display:flex;align-items:center;gap:14px">
       <div class="sidebar-avatar" style="width:44px;height:44px;font-size:15px">${iniciais(_motorista.nome)}</div>
       <div>
         <div style="font-weight:700;font-size:15px">Meus números</div>
@@ -1993,125 +1830,119 @@ function renderFmDados() {
 
 // ── Aba Nova Viagem (avulsa, sem agendamento prévio) ─────────────
 async function renderFmNovaViagem() {
-  document.getElementById('fm-conteudo').innerHTML = `
-    <div class="form-section-label">Abrir viagem sem agendamento</div>
-    <div class="card">
-      <p style="font-size:12px;color:#6B7280;margin-bottom:14px">
-        Use quando precisar sair com o veículo sem passar por uma solicitação prévia.
-        A viagem já começa "em andamento" e fica marcada como avulsa para o setor de transporte.
-      </p>
-      <div class="form-group"><label class="form-label">Veículo disponível agora <span class="obrig">*</span></label>
-        <select class="form-control" id="nv-veiculo" onchange="ajustarLabelMedidaNV()"><option value="">Carregando...</option></select></div>
-      <div class="form-group"><label class="form-label">Destino <span class="obrig">*</span></label>
-        <input class="form-control" id="nv-destino" placeholder="Ex.: Sede da UC, endereço, município..."></div>
-      <div class="form-group"><label class="form-label">Finalidade <span class="obrig">*</span></label>
-        <textarea class="form-control" id="nv-finalidade" rows="2" placeholder="Descreva o motivo da viagem"></textarea></div>
-      <div class="form-group"><label class="form-label" id="nv-medida-label">Hodômetro na saída (km) <span class="obrig">*</span></label>
-        <input class="form-control" id="nv-medida" type="number" min="0" step="0.1"></div>
-      <div class="form-group"><label class="form-label">Nível de combustível</label>
-        <select class="form-control" id="nv-combustivel">
-          <option value="100">Cheio</option>
-          <option value="75">3/4</option>
-          <option value="50" selected>1/2</option>
-          <option value="25">1/4</option>
-          <option value="10">Reserva</option>
-        </select></div>
-      <button class="btn btn-primary" id="btn-abrir-nv" onclick="confirmarNovaViagemDireta()">${bico('plus')} Iniciar Viagem</button>
-    </div>
-    <div class="form-section-label" style="margin-top:20px">Abastecimento sem viagem</div>
-    <div class="card" style="text-align:center;padding:20px">
-      <p style="font-size:12px;color:#6B7280;margin-bottom:12px">Já abasteceu um veículo fora de uma viagem? Registre aqui.</p>
-      <button class="btn btn-secondary" onclick="abrirAbastecimento(null)">${bico('fuel')} Registrar abastecimento</button>
+  const el = document.getElementById('fm-conteudo')
+  const emViagem = _viagens.find(v => fvStatus(v) === 'em_andamento')
+  if (emViagem) {
+    el.innerHTML = `<div class="fin-vazio">Você está em viagem para <b>${esc(emViagem.destino)}</b>.<br>Conclua essa antes de sair em outra.
+      <button type="button" class="fca-pri" style="margin-top:20px" onclick="concluirViagem('${emViagem.id}')">Concluir viagem</button></div>`
+    return
+  }
+  el.innerHTML = `
+    <div class="form-section-label">Sair sem viagem marcada</div>
+    <div class="card" style="padding:16px" id="nv-form">
+      <p class="fm-texto fraco" id="nv-rascunho" hidden>Continuando de onde você parou.</p>
+      <p class="fm-texto fraco">Só para saída urgente. Ela começa na hora, e o setor de transporte fica sabendo.</p>
+      <label class="fm-campo">Veículo<select class="form-control" id="nv-veiculo" onchange="ajustarLabelMedidaNV()"><option value="">Carregando...</option></select></label>
+      <label class="fm-campo">Para onde<input id="nv-destino" autocomplete="off" placeholder="Ex.: Sede da UC, Xapuri"></label>
+      <label class="fm-campo">Motivo<textarea id="nv-finalidade" rows="2"></textarea></label>
+      <label class="fm-campo"><span id="nv-medida-label">Hodômetro na saída (km)</span><input id="nv-medida" inputmode="decimal" autocomplete="off" oninput="ajustarLabelMedidaNV()"></label>
+      <p class="fm-texto fraco" id="nv-medida-aviso"></p>
+      <label class="fm-campo">Tanque<select class="form-control" id="nv-combustivel">
+          <option value="">Escolha</option>${ET_TANQUE.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}
+        </select></label>
+      <button type="button" class="fca-pri" id="btn-abrir-nv" onclick="confirmarNovaViagemDireta()">Iniciar viagem</button>
     </div>`
   await carregarVeiculosDisponiveisAgora()
+  if (!document.getElementById('nv-form')) return
+  _rascNova = fmRascunhoLigar(document.getElementById('nv-form'), () => 'avulsa', ['nv-veiculo', 'nv-destino', 'nv-finalidade', 'nv-medida', 'nv-combustivel'])
+  document.getElementById('nv-rascunho').hidden = !await _rascNova.restaurar()
+  ajustarLabelMedidaNV()
+}
+let _rascNova = null
+
+// Dedicados ficam de fora da viagem direta (autosserviço): só entram via
+// aprovação da gestão. Servidor também bloqueia (migration 186).
+function fmConsultaDisponiveis() {
+  return db.from('frota_veiculos').select('id,placa,modelo,medidor,hodometro_km,horimetro_horas')
+    .eq('ativo', true).eq('status', 'disponivel').eq('dedicado_setor', false).order('placa')
+}
+// A última leitura pode ter sido feita neste aparelho e ainda não ter subido.
+async function fmComLeituras(veiculos) {
+  const m = fcpLeituras((await fOfflineListarAcoes()).filter(a => a.status !== 'confirmado'), _viagens)
+  return (veiculos || []).map(v => {
+    const campo = v.medidor === 'horimetro' ? 'horimetro_horas' : 'hodometro_km'
+    return m[v.id] == null ? v : { ...v, [campo]: Math.max(Number(v[campo]) || 0, m[v.id]) }
+  })
+}
+function fmTextoLeitura(txt, veic) {
+  if (!veic) return ''
+  return fcpAvaliarLeitura(txt, veic.medidor === 'horimetro' ? veic.horimetro_horas : veic.hodometro_km, veic.medidor).texto
 }
 
 async function carregarVeiculosDisponiveisAgora() {
-  let data = null, offline = false
+  let data
   try {
     if (!navigator.onLine) throw new Error('offline')
-    // Dedicados ficam de fora da viagem direta (autosserviço): só entram
-    // via aprovação da gestão. Servidor também bloqueia (migration 186).
-    const r = await db.from('frota_veiculos').select('id,placa,modelo,medidor,hodometro_km,horimetro_horas')
-      .eq('ativo', true).eq('status', 'disponivel').eq('dedicado_setor', false).order('placa')
+    const r = await _fComLimite(fmConsultaDisponiveis(), 8e3)
     if (r.error) throw r.error
     data = r.data || []
     await fOfflineSetConfig('veiculos_cache', data)
   } catch (e) {
     data = await fOfflineGetConfig('veiculos_cache') || []
-    offline = true
   }
-  _veiculosDisponiveisAgora = data
+  _veiculosDisponiveisAgora = await fmComLeituras(data)
   const sel = document.getElementById('nv-veiculo')
   if (!sel) return
   sel.innerHTML = _veiculosDisponiveisAgora.length
-    ? '<option value="">Selecione...</option>' + _veiculosDisponiveisAgora.map(v => `<option value="${v.id}">${esc(v.placa)} — ${esc(v.modelo)}</option>`).join('')
-    : '<option value="">Nenhum veículo disponível agora</option>'
-  if (offline && _veiculosDisponiveisAgora.length) {
-    document.getElementById('nv-conteudo-aviso-offline')?.remove()
-    sel.insertAdjacentHTML('afterend',
-      '<div id="nv-conteudo-aviso-offline" style="font-size:11px;color:#9CA3AF;margin-top:4px">Lista salva offline — pode estar desatualizada.</div>')
-  }
-  ajustarLabelMedidaNV()
+    ? '<option value="">Escolha</option>' + _veiculosDisponiveisAgora.map(v => `<option value="${v.id}">${esc(v.placa)}, ${esc(v.modelo)}</option>`).join('')
+    : '<option value="">Nenhum veículo livre agora</option>'
 }
 
 function ajustarLabelMedidaNV() {
   const v = _veiculosDisponiveisAgora.find(x => x.id === document.getElementById('nv-veiculo')?.value)
   const label = document.getElementById('nv-medida-label')
-  const ultima = v?.medidor === 'horimetro' ? v?.horimetro_horas : v?.hodometro_km
-  if (label) label.innerHTML = (v?.medidor === 'horimetro' ? 'Horímetro na saída (horas)' : 'Hodômetro na saída (km)') +
-    (ultima != null ? ` — última leitura: ${formatNum(ultima, 1)}` : '') + ' <span class="obrig">*</span>'
+  if (!label) return
+  label.textContent = v?.medidor === 'horimetro' ? 'Horímetro na saída (horas)' : 'Hodômetro na saída (km)'
+  document.getElementById('nv-medida-aviso').textContent = fmTextoLeitura(document.getElementById('nv-medida').value, v)
 }
 
 async function confirmarNovaViagemDireta() {
-  const veiculo_id = document.getElementById('nv-veiculo').value
-  const destino = document.getElementById('nv-destino').value.trim()
-  const finalidade = document.getElementById('nv-finalidade').value.trim()
-  const medida = parseFloat(document.getElementById('nv-medida').value)
-  if (!veiculo_id || !destino || !finalidade) { toast('Selecione o veículo e preencha destino e finalidade', 'error'); return }
-  if (isNaN(medida) || medida < 0) { toast('Informe a leitura do medidor', 'error'); return }
+  const val = id => document.getElementById(id).value.trim()
+  const veiculo_id = val('nv-veiculo'), destino = val('nv-destino'), finalidade = val('nv-finalidade')
+  const medida = fcpNumero(val('nv-medida'))
+  if (!veiculo_id || !destino || !finalidade) { toast('Escolha o veículo e diga o destino e o motivo.', 'error'); return }
+  if (medida == null) { toast('Digite o número do painel.', 'error'); return }
+  if (!val('nv-combustivel')) { toast('Marque quanto há no tanque.', 'error'); return }
   const veic = _veiculosDisponiveisAgora.find(x => x.id === veiculo_id)
   const ultima = veic?.medidor === 'horimetro' ? veic?.horimetro_horas : veic?.hodometro_km
   if (!fmChecarMedidaMinima(medida, ultima, veic?.medidor)) return
-  const btn = document.getElementById('btn-abrir-nv')
-  btn.disabled = true; btn.textContent = 'Iniciando...'
+  const agora = new Date().toISOString()
+  const restaurar = btnEspera(document.getElementById('btn-abrir-nv'))
   const gps = await fmObterGpsSeAtivo('captura_viagens')
-  // Chave de deduplicação estável: reenvios (online ou pela fila offline)
-  // reusam o mesmo uuid, e a RPC devolve a viagem já criada em vez de
-  // abrir uma duplicada.
-  const payload = {
+  // O uuid é a chave do reenvio E o id da viagem (migration 406): dá para
+  // abastecer e concluir antes de o servidor saber dela.
+  const r = await fRegistrarAcao('abrir_direta', {
     p_veiculo_id: veiculo_id, p_destino: destino, p_finalidade: finalidade,
-    p_medida: medida, p_combustivel_pct: parseInt(document.getElementById('nv-combustivel').value),
-    p_uuid_cliente: _fUuid(), p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null
-  }
-  try {
-    if (!navigator.onLine) throw new Error('offline')
-    const { error } = await db.rpc('frota_abrir_viagem_direta', payload)
-    if (error) throw error
-    toast('Viagem iniciada! Boa viagem.', 'success')
-    await carregarViagensMotorista()
-    motoristaAba('inicio')
-  } catch (e) {
-    if (fPareceOffline(e)) {
-      await fOfflineEnfileirar('abrir_direta', payload)
-      toast('Sem conexão — viagem registrada localmente e será enviada ao reconectar.', 'warning')
-      await carregarViagensMotorista()
-      motoristaAba('inicio')
-    } else {
-      toast(e.message || 'Erro ao abrir viagem', 'error')
-    }
-  }
-  finally { btn.disabled = false; btn.innerHTML = `${bico('plus')} Iniciar Viagem` }
+    p_medida: medida, p_combustivel_pct: parseInt(val('nv-combustivel')), p_ocorrido_em: agora,
+    p_uuid_cliente: _fUuid(), p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null,
+  })
+  restaurar()
+  if (r.situacao === 'recusado' || r.situacao === 'perdido') { toast(r.erro || 'Erro ao abrir viagem', 'error'); return }
+  await _rascNova.apagar()
+  await fmReprojetar()
+  motoristaAba('inicio')
+  toast(`Viagem iniciada às ${fcpHora(agora)}.${r.situacao === 'guardado' ? ' Guardada no celular.' : ''}`, 'success')
+  if (r.situacao === 'enviado') carregarViagensMotorista(true)
 }
 
 // ── Aba Config ───────────────────────────────────────────────────
 async function renderFmConfig() {
   document.getElementById('fm-conteudo').innerHTML = `
     <div class="form-section-label">Envio de registros</div>
-    <div class="card" style="margin-bottom:16px">
+    <div class="card" style="margin-bottom:16px;padding:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <div style="font-size:13px;color:#6B7280">Pendente(s) para enviar: <strong id="fm-cfg-pendentes">—</strong></div>
-        <button class="btn btn-sm btn-secondary" id="btn-sync-agora" onclick="sincronizarAgora()">${bico('upload')} Sincronizar agora</button>
+        <div style="font-size:15px;color:#4D5C53">Esperando envio: <strong id="fm-cfg-pendentes">—</strong></div>
+        <button class="btn btn-sm btn-secondary" id="btn-sync-agora" onclick="sincronizarAgora()">${bico('upload')} Enviar agora</button>
       </div>
       <div id="fm-cfg-fila" style="margin-top:12px"></div>
     </div>
@@ -2150,16 +1981,15 @@ async function renderFmConfig() {
 // ainda ia sincronizar). Agora cada ação aparece com estado, motivo e
 // saída individual.
 const FM_FILA_ROTULO = {
-  checkout: 'Início de viagem', checkin: 'Conclusão de viagem',
-  abrir_direta: 'Viagem avulsa', abastecimento: 'Abastecimento',
-  defeito: 'Comunicado de defeito',
+  checkout: 'Saída', checkin: 'Chegada', abrir_direta: 'Viagem sem marcar',
+  abastecimento: 'Abastecimento', defeito: 'Aviso de defeito',
 }
 
 async function renderFilaFrota() {
   const el = document.getElementById('fm-cfg-fila')
   if (!el) return
-  const [pendentes, falhas] = await Promise.all([fOfflineListarPendentes(), fOfflineListarFalhas()])
-  const itens = [...falhas, ...pendentes]
+  const todas = await fOfflineListarAcoes()
+  const itens = todas.filter(a => a.status !== 'confirmado')
   if (!itens.length) {
     el.innerHTML = '<div style="font-size:12px;color:#9CA3AF">Nada na fila — tudo enviado.</div>'
     return
@@ -2169,44 +1999,28 @@ async function renderFilaFrota() {
     const permanente = a.status === 'falha_permanente'
     const esperando = !permanente && a.proxima_tentativa && a.proxima_tentativa > new Date().toISOString()
     const minutos = esperando ? Math.max(1, Math.round((new Date(a.proxima_tentativa).getTime() - agora) / 60000)) : 0
-    const cor = permanente ? '#DC2626' : esperando ? '#B45309' : '#6B7280'
+    const antes = !a.erro && fcpBloqueio(a, todas)
+    const cor = a.erro ? '#B3261E' : '#6B7280'
     const situacao = permanente
-      ? 'Não foi aceito pelo setor de transporte'
-      : esperando
-        ? `Nova tentativa em ~${minutos} min (${a.tentativas} falha${a.tentativas > 1 ? 's' : ''})`
-        : 'Aguardando envio'
+      ? 'Não foi aceito'
+      : a.erro
+        ? `Não foi aceito${esperando ? `. Nova tentativa em ${minutos} min` : ''}`
+        : antes && antes.erro
+          ? `Espera por: ${(FM_FILA_ROTULO[antes.tipo] || antes.tipo).toLowerCase()}`
+          : 'Esperando envio'
     return `
       <div style="border-top:1px solid rgba(0,0,0,.06);padding:10px 0">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div style="min-width:0">
-            <div style="font-size:13px;font-weight:600">${esc(FM_FILA_ROTULO[a.tipo] || a.tipo)}</div>
-            <div style="font-size:11px;color:#9CA3AF">${formatDataHora(a.criado_em)}</div>
-            <div style="font-size:11px;color:${cor};margin-top:2px">${esc(situacao)}</div>
-            ${permanente && a.erro ? `<div style="font-size:11px;color:#6B7280;margin-top:4px">${esc(a.erro)}</div>` : ''}
+            <div style="font-size:15px;font-weight:600">${esc(FM_FILA_ROTULO[a.tipo] || a.tipo)}</div>
+            <div style="font-size:13px;color:#4D5C53">Feito em ${formatDataHora(fcpQuandoFoi(a))}</div>
+            <div style="font-size:13px;color:${cor};margin-top:2px">${esc(situacao)}</div>
+            ${a.erro ? `<div style="font-size:13px;color:#4D5C53;margin-top:4px">${esc(a.erro)}</div>` : ''}
           </div>
-          ${permanente ? `
-            <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
-              <button class="btn btn-xs btn-secondary" onclick="tentarDeNovoFila('${a.uuid_cliente}')">Tentar de novo</button>
-              <button class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="descartarDaFila('${a.uuid_cliente}')">Descartar</button>
-            </div>` : ''}
+          ${a.erro ? `<button class="btn btn-sm btn-secondary" style="flex-shrink:0" onclick="fmResolverRecusa('${a.uuid_cliente}')">Resolver</button>` : ''}
         </div>
       </div>`
   }).join('')
-}
-
-async function tentarDeNovoFila(uuid) {
-  await fOfflineReenfileirar(uuid)
-  await renderFilaFrota()
-  await atualizarBadgePendentesSync()
-  fSyncRodar()
-}
-
-async function descartarDaFila(uuid) {
-  if (!confirm('Descartar este registro? Ele não será enviado ao setor de transporte e não poderá ser recuperado.')) return
-  await fOfflineDescartar(uuid)
-  toast('Registro descartado', 'success')
-  await renderFilaFrota()
-  await atualizarBadgePendentesSync()
 }
 
 // "Estou rodando dentro do APK?" — window.FROTA_BUILD é estampado no
@@ -2268,18 +2082,19 @@ async function atualizarItemPushConfig() {
 
 async function sincronizarAgora() {
   const btn = document.getElementById('btn-sync-agora')
-  btn.disabled = true; btn.textContent = 'Sincronizando...'
+  btn.disabled = true; btn.textContent = 'Enviando'
   const r = await fSyncRodar()
-  if (r === 'vazio') toast('Nada pendente para enviar', 'info')
-  else if (r === 'sem_conexao') toast('Sem conexão no momento — tente novamente mais tarde', 'warning')
+  if (r === 'vazio') toast('Tudo já foi enviado.')
+  else if (r === 'sem_conexao') toast('Sem sinal agora. Vai sozinho quando houver.')
   await atualizarBadgePendentesSync()
-  btn.disabled = false; btn.innerHTML = `${bico('upload')} Sincronizar agora`
+  btn.disabled = false; btn.innerHTML = `${bico('upload')} Enviar agora`
 }
 
 async function zerarFilaLocalFrota() {
   const [n, falhas] = await Promise.all([fOfflineContarPendentes(), fOfflineContarFalhas()])
   const total = n + falhas
-  if (total > 0 && !confirm(`Existem ${total} registro(s) ainda não enviados. Zerar a fila local vai descartá-los. Continuar?`)) return
+  if (total > 0 && !await fmPerguntar({ titulo: 'Apagar o que não foi enviado?', ok: 'Apagar', perigo: true,
+    texto: `${total > 1 ? `São ${total} registros que ainda não chegaram` : 'É 1 registro que ainda não chegou'} ao setor de transporte. Não dá para recuperar.` })) return
   await fOfflineZerarFila()
   toast('Fila local zerada', 'success')
   await atualizarBadgePendentesSync()
@@ -2388,298 +2203,6 @@ function fmChecarMedidaMinima(medida, ultima, medidor) {
   return true
 }
 
-// ── Checklist de inspeção (DVIR — migrations 203/204) ─────────────
-// Etapa que faltava: antes o defeito só era capturado NO CHECK-IN, em
-// texto livre, ou seja, o sistema descobria o problema depois da
-// viagem. Agora o motorista passa pela lista antes de liberar o
-// veículo, e item reprovado entra no MESMO funil do comunicado de
-// defeito (validação da gestão → OS) que já existia.
-//
-// A inspeção NÃO é enviada separada: vai como parâmetro do próprio
-// check-out/check-in, então é uma transação e um item de fila. Ver o
-// cabeçalho da migration 204.
-let _checklistCatalogo = []
-let _clRespostas = []
-let _clDestino = null      // 'checkout' | 'checkin'
-let _clViagemId = null
-let _clFotoIdx = null
-
-async function carregarChecklistCatalogo() {
-  try {
-    if (!navigator.onLine) throw new Error('offline')
-    const { data, error } = await db.from('frota_checklist_itens')
-      .select('id,ordem,item,descricao,tipos_veiculo,na_saida,na_chegada,critico')
-      .eq('ativo', true).order('ordem')
-    if (error) throw error
-    _checklistCatalogo = data || []
-    await fOfflineSetConfig('checklist_cache', _checklistCatalogo)
-  } catch (e) {
-    _checklistCatalogo = (await fOfflineGetConfig('checklist_cache')) || []
-  }
-}
-
-// Itens que valem para este veículo e este momento. tipos_veiculo nulo
-// ou vazio = vale para qualquer tipo.
-function clItensAplicaveis(viagem, momento) {
-  const tipo = viagem?.veiculo_tipo
-  return _checklistCatalogo
-    .filter(i => (momento === 'saida' ? i.na_saida : i.na_chegada))
-    .filter(i => !i.tipos_veiculo || !i.tipos_veiculo.length || (tipo && i.tipos_veiculo.includes(tipo)))
-    .sort((a, b) => (a.ordem || 100) - (b.ordem || 100))
-}
-
-// Abre o checklist; se não houver item aplicável, segue direto para a
-// tela de medidor (não trava o motorista por catálogo vazio).
-function abrirChecklist(viagemId, destino) {
-  const v = _viagens.find(x => x.id === viagemId)
-  const momento = destino === 'checkout' ? 'saida' : 'chegada'
-  const itens = clItensAplicaveis(v, momento)
-  _clViagemId = viagemId
-  _clDestino = destino
-  if (!itens.length) { seguirParaMedidor(); return }
-
-  _clRespostas = itens.map(i => ({
-    item_id: i.id, item_nome: i.item, ordem: i.ordem, critico: i.critico,
-    descricao: i.descricao, conforme: true, observacao: '', foto: null,
-  }))
-  document.getElementById('cl-titulo').textContent =
-    momento === 'saida' ? 'Checklist de saída' : 'Checklist de chegada'
-  document.getElementById('cl-obs').value = ''
-  renderChecklist()
-  document.getElementById('modal-checklist').classList.add('aberto')
-}
-
-function renderChecklist() {
-  document.getElementById('cl-itens').innerHTML = _clRespostas.map((r, i) => `
-    <div style="border-top:1px solid rgba(0,0,0,.06);padding:10px 0">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-        <div style="min-width:0">
-          <div style="font-size:13px;font-weight:600">
-            ${esc(r.item_nome)}${r.critico ? ' <span class="badge badge-red" style="font-size:10px">crítico</span>' : ''}
-          </div>
-          ${r.descricao ? `<div style="font-size:11px;color:#9CA3AF">${esc(r.descricao)}</div>` : ''}
-        </div>
-        <div style="display:flex;gap:6px;flex-shrink:0">
-          <button type="button" class="btn btn-xs ${r.conforme ? 'btn-primary' : 'btn-secondary'}"
-            onclick="marcarChecklist(${i}, true)">OK</button>
-          <button type="button" class="btn btn-xs ${!r.conforme ? 'btn-primary' : 'btn-secondary'}"
-            style="${!r.conforme ? 'background:#DC2626;border-color:#DC2626' : 'color:#DC2626'}"
-            onclick="marcarChecklist(${i}, false)">Problema</button>
-        </div>
-      </div>
-      ${!r.conforme ? `
-        <div style="margin-top:8px">
-          <input class="form-control" style="font-size:13px" placeholder="O que há de errado? (ajuda a oficina)"
-            value="${esc(r.observacao)}" oninput="_clRespostas[${i}].observacao = this.value">
-          <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-            <button type="button" class="btn btn-xs btn-secondary" onclick="pedirFotoChecklist(${i})">
-              ${bico('camera')} ${r.foto ? 'Trocar foto' : 'Anexar foto'}
-            </button>
-            ${r.foto ? `<img src="${r.foto}" style="width:40px;height:40px;object-fit:cover;border-radius:6px">
-              <button type="button" class="btn btn-xs btn-ghost" style="color:#DC2626" onclick="removerFotoChecklist(${i})">remover</button>` : ''}
-          </div>
-        </div>` : ''}
-    </div>`).join('')
-  bIconsAplicar(document.getElementById('cl-itens'))
-}
-
-function marcarChecklist(i, conforme) {
-  _clRespostas[i].conforme = conforme
-  if (conforme) { _clRespostas[i].observacao = ''; _clRespostas[i].foto = null }
-  renderChecklist()
-}
-
-function pedirFotoChecklist(i) {
-  _clFotoIdx = i
-  const inp = document.getElementById('cl-foto-input')
-  inp.value = ''
-  inp.click()
-}
-
-// base64 na captura, mesmo motivo do abastecimento e do defeito: em
-// iOS/PWA o Blob fica inválido em segundo plano antes do sync.
-// Otimiza (redimensiona + WebP/JPEG) ANTES do base64 — cupom/hodômetro
-// não precisam de resolução de impressão; ver js/foto-otimizar.js.
-async function capturarFotoChecklist(input) {
-  const file = input.files?.[0]
-  input.value = ''
-  if (file == null || _clFotoIdx == null) return
-  const idx = _clFotoIdx; _clFotoIdx = null
-  const foto = (typeof otimizarFoto === 'function') ? await otimizarFoto(file) : file
-  const reader = new FileReader()
-  reader.onload = () => { _clRespostas[idx].foto = reader.result; renderChecklist() }
-  reader.readAsDataURL(foto)
-}
-
-function removerFotoChecklist(i) { _clRespostas[i].foto = null; renderChecklist() }
-
-function fecharChecklist() {
-  document.getElementById('modal-checklist').classList.remove('aberto')
-  _clRespostas = []; _clDestino = null; _clViagemId = null
-}
-
-function continuarDoChecklist() {
-  const faltaDescrever = _clRespostas.find(r => !r.conforme && !r.observacao.trim())
-  if (faltaDescrever) {
-    toast(`Descreva o problema em "${faltaDescrever.item_nome}" — a oficina precisa saber o que verificar.`, 'error')
-    return
-  }
-  document.getElementById('modal-checklist').classList.remove('aberto')
-  seguirParaMedidor()
-}
-
-// Vai para a tela de medidor (check-out ou check-in), preservando as
-// respostas do checklist para serem enviadas junto.
-function seguirParaMedidor() {
-  if (_clDestino === 'checkout') abrirModalCheckout(_clViagemId)
-  else abrirModalCheckin(_clViagemId)
-}
-
-// Monta o parâmetro p_inspecao da RPC. Devolve null quando não houve
-// checklist — a RPC trata null como "sem inspeção".
-function clPayloadInspecao() {
-  if (!_clRespostas.length) return null
-  return {
-    observacoes: document.getElementById('cl-obs')?.value.trim() || null,
-    itens: _clRespostas.map(r => ({
-      item_id: r.item_id, item_nome: r.item_nome, ordem: r.ordem,
-      critico: !!r.critico, conforme: !!r.conforme,
-      observacao: r.observacao?.trim() || null, foto_url: null,
-    })),
-  }
-}
-
-// Fotos do checklist para a fila offline: { '0': dataUrl, '3': dataUrl }
-// indexadas pela posição do item, para o sync casar a URL de volta.
-function clFotosParaFila() {
-  const fotos = {}
-  _clRespostas.forEach((r, i) => { if (r.foto) fotos[i] = r.foto })
-  return Object.keys(fotos).length ? fotos : null
-}
-
-// Ponto de entrada do botão "Iniciar viagem": passa pelo checklist
-// antes de chegar ao medidor.
-function abrirCheckout(id) { abrirChecklist(id, 'checkout') }
-
-function abrirModalCheckout(id) {
-  const v = _viagens.find(x => x.id === id)
-  _acaoId = id
-  // Revisão dos passageiros ANTES de sair — visível, sem travar o
-  // check-out (nada pode impedir o trabalho de campo).
-  const pax = fpDaViagem(v)
-  document.getElementById('co-resumo').innerHTML =
-    `<strong>${esc(v.destino)}</strong><br>${esc(v.veiculo_modelo)} (${esc(v.veiculo_placa)})` +
-    (pax.length ? `<div style="margin-top:8px;font-weight:600;color:#374151">Confira os passageiros:</div>${fpResumoHTML(v)}` : '')
-  const ultima = v.veiculo_medidor === 'horimetro' ? v.veiculo_horimetro_horas : v.veiculo_hodometro_km
-  document.getElementById('co-medida-label').textContent =
-    (v.veiculo_medidor === 'horimetro' ? 'Horímetro na saída (horas)' : 'Hodômetro na saída (km)') +
-    (ultima != null ? ` — última leitura: ${formatNum(ultima, 1)}` : '') + ' *'
-  document.getElementById('co-medida').value = ''
-  document.getElementById('modal-checkout').classList.add('aberto')
-}
-
-async function confirmarCheckout() {
-  const medida = parseFloat(document.getElementById('co-medida').value)
-  if (isNaN(medida) || medida < 0) { toast('Informe a leitura do medidor', 'error'); return }
-  const v = _viagens.find(x => x.id === _acaoId)
-  const ultima = v?.veiculo_medidor === 'horimetro' ? v?.veiculo_horimetro_horas : v?.veiculo_hodometro_km
-  if (!fmChecarMedidaMinima(medida, ultima, v?.veiculo_medidor)) return
-  const btn = document.getElementById('btn-confirmar-checkout')
-  const _btnRest3 = btnEspera(btn)
-  const gps = await fmObterGpsSeAtivo('captura_viagens')
-  // uuid da AÇÃO (migration 198): vai junto tanto no envio online
-  // quanto na fila offline. Se a RPC commitar e a resposta se perder,
-  // o reenvio traz o mesmo uuid e o servidor devolve a viagem sem
-  // repetir o efeito — em vez de recusar para sempre.
-  const payload = {
-    p_viagem_id: _acaoId, p_medida: medida,
-    p_combustivel_pct: parseInt(document.getElementById('co-combustivel').value),
-    p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null,
-    p_uuid_cliente: _fUuid(),
-    p_inspecao: clPayloadInspecao()
-  }
-  // Fotos do checklist viajam fora do payload e viram foto_url no
-  // envio (online aqui, offline no sync) — mesmo padrão do
-  // abastecimento e do comunicado de defeito.
-  const fotosInsp = clFotosParaFila()
-  try {
-    if (!navigator.onLine) throw new Error('offline')
-    if (fotosInsp) await fSubirFotosInspecao(payload, fotosInsp)
-    const { error } = await db.rpc('frota_checkout_viagem', payload)
-    if (error) throw error
-    toast('Viagem iniciada! Boa viagem.', 'success')
-    fecharModal('checkout'); fecharChecklist(); await carregarViagensMotorista()
-  } catch (e) {
-    if (fPareceOffline(e)) {
-      await fOfflineEnfileirar('checkout', payload, fotosInsp ? { inspecao: fotosInsp } : null)
-      toast('Sem conexão — registrado localmente, será enviado ao reconectar.', 'warning')
-      fecharModal('checkout'); fecharChecklist()
-      atualizarBadgePendentesSync()
-    } else {
-      toast(e.message || 'Erro ao iniciar viagem', 'error')
-    }
-  }
-  finally {  _btnRest3() }
-}
-
-// Idem para "Concluir viagem" — no check-in o catálogo costuma ter
-// menos itens (só os marcados com na_chegada), e se não houver nenhum
-// abrirChecklist segue direto para o medidor.
-function abrirCheckin(id) { abrirChecklist(id, 'checkin') }
-
-function abrirModalCheckin(id) {
-  const v = _viagens.find(x => x.id === id)
-  _acaoId = id
-  document.getElementById('ci-resumo').innerHTML = `<strong>${esc(v.destino)}</strong><br>${esc(v.veiculo_modelo)} (${esc(v.veiculo_placa)})`
-  const saida = v.veiculo_medidor === 'horimetro' ? v.horas_saida : v.km_saida
-  document.getElementById('ci-medida-label').textContent =
-    (v.veiculo_medidor === 'horimetro' ? 'Horímetro na chegada (horas)' : 'Hodômetro na chegada (km)') +
-    (saida != null ? ` — na saída: ${formatNum(saida, 1)}` : '') + ' *'
-  document.getElementById('ci-medida').value = ''
-  document.getElementById('ci-obs').value = ''
-  document.getElementById('ci-avarias').value = ''
-  document.getElementById('modal-checkin').classList.add('aberto')
-}
-
-async function confirmarCheckin() {
-  const medida = parseFloat(document.getElementById('ci-medida').value)
-  if (isNaN(medida) || medida < 0) { toast('Informe a leitura do medidor', 'error'); return }
-  const v = _viagens.find(x => x.id === _acaoId)
-  const saida = v?.veiculo_medidor === 'horimetro' ? v?.horas_saida : v?.km_saida
-  if (!fmChecarMedidaMinima(medida, saida, v?.veiculo_medidor)) return
-  const btn = document.getElementById('btn-confirmar-checkin')
-  const _btnRest4 = btnEspera(btn)
-  const gps = await fmObterGpsSeAtivo('captura_viagens')
-  const payload = {
-    p_viagem_id: _acaoId, p_medida: medida,
-    p_combustivel_pct: parseInt(document.getElementById('ci-combustivel').value),
-    p_observacoes: document.getElementById('ci-obs').value.trim() || null,
-    p_avarias: document.getElementById('ci-avarias').value.trim() || '',
-    p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null,
-    p_uuid_cliente: _fUuid(),
-    p_inspecao: clPayloadInspecao()
-  }
-  const fotosInsp = clFotosParaFila()
-  try {
-    if (!navigator.onLine) throw new Error('offline')
-    if (fotosInsp) await fSubirFotosInspecao(payload, fotosInsp)
-    const { error } = await db.rpc('frota_checkin_viagem', payload)
-    if (error) throw error
-    toast('Viagem concluída!', 'success')
-    fecharModal('checkin'); fecharChecklist(); await carregarViagensMotorista()
-  } catch (e) {
-    if (fPareceOffline(e)) {
-      await fOfflineEnfileirar('checkin', payload, fotosInsp ? { inspecao: fotosInsp } : null)
-      toast('Sem conexão — registrado localmente, será enviado ao reconectar.', 'warning')
-      fecharModal('checkin'); fecharChecklist()
-      atualizarBadgePendentesSync()
-    } else {
-      toast(e.message || 'Erro ao concluir viagem', 'error')
-    }
-  }
-  finally {  _btnRest4() }
-}
-
 // ── Abastecimento (evento físico registrado pelo motorista; a
 // gestão valida e vincula ao contrato depois, na mesa) ───────────
 let _abastViagemId = null
@@ -2687,65 +2210,51 @@ let _abastVeiculos = []
 let _abastFotos = { cupom: null, hodometro: null }
 
 // Trava de veículo (defesa em 2 camadas — a outra é a RPC, migration
-// 180): acha a viagem em andamento do motorista, mesmo que só exista
-// ainda na fila offline (check-out feito sem conexão, ainda não
-// sincronizado) — nesses casos _viagens ainda mostra o status antigo
-// vindo do servidor. Sem isso, quem tentasse abastecer entre o
-// check-out offline e o próximo sync veria a lista de veículos
-// destravada por engano.
-async function fmViagemAtivaDoMotorista() {
-  const direta = _viagens.find(v => v.status === 'em_andamento')
-  if (direta) return direta
+// 180/406). _viagens já traz a saída feita sem sinal (fmReprojetar).
+function fmViagemAtivaDoMotorista() {
+  return _viagens.find(v => fvStatus(v) === 'em_andamento') || null
+}
 
-  const pendentes = await fOfflineListarPendentes()
-  const checkoutPendente = pendentes.find(a => a.tipo === 'checkout')
-  if (checkoutPendente) {
-    const v = _viagens.find(x => x.id === checkoutPendente.payload.p_viagem_id)
-    if (v) return v
-  }
-  return null
+const AB_CAMPOS = ['ab-veiculo', 'ab-medida', 'ab-litros', 'ab-preco', 'ab-valor', 'ab-tanque-cheio', 'ab-posto', 'ab-obs']
+let _rascAbast = null
+function abPintarFoto(qual) {
+  const f = _abastFotos[qual]
+  document.getElementById(`ab-foto-${qual}-preview`).innerHTML = f ? `<img src="${f}" alt="Foto tirada" style="max-width:120px;max-height:120px;border-radius:12px;display:block">` : ''
+  document.querySelector(`#ab-foto-${qual}-btn .fm-foto-btn-label`).textContent = f ? 'Trocar foto' : 'Tirar foto'
 }
 
 async function abrirAbastecimento(viagemId) {
-  if (!viagemId) {
-    const ativa = await fmViagemAtivaDoMotorista()
-    if (ativa) viagemId = ativa.id
-  }
-  _abastViagemId = viagemId
+  const v = _viagens.find(x => x.id === viagemId) || fmViagemAtivaDoMotorista()
+  _abastViagemId = v ? v.id : null
   _abastFotos = { cupom: null, hodometro: null }
-  document.getElementById('ab-foto-cupom').value = ''
-  document.getElementById('ab-foto-hodometro').value = ''
-  document.getElementById('ab-foto-cupom-preview').innerHTML = ''
-  document.getElementById('ab-foto-hodometro-preview').innerHTML = ''
-  document.querySelector('#ab-foto-cupom-btn .fm-foto-btn-label').textContent = 'Adicionar foto'
-  document.querySelector('#ab-foto-hodometro-btn .fm-foto-btn-label').textContent = 'Adicionar foto'
-  document.getElementById('ab-medida').value = ''
-  document.getElementById('ab-litros').value = ''
-  document.getElementById('ab-preco').value = ''
-  document.getElementById('ab-valor').value = ''
-  document.getElementById('ab-posto').value = ''
-  document.getElementById('ab-obs').value = ''
+  AB_CAMPOS.forEach(id => { if (id !== 'ab-tanque-cheio') document.getElementById(id).value = '' })
   document.getElementById('ab-tanque-cheio').checked = true
-
-  const veiculoGrupo = document.getElementById('ab-veiculo-grupo')
-  if (viagemId) {
-    const v = _viagens.find(x => x.id === viagemId)
-    document.getElementById('ab-resumo').innerHTML = v ? `<strong>${esc(v.destino)}</strong><br>${esc(v.veiculo_modelo)} (${esc(v.veiculo_placa)})` : ''
-    veiculoGrupo.style.display = 'none'
-    _abastVeiculos = v ? [{ id: v.veiculo_id, placa: v.veiculo_placa, modelo: v.veiculo_modelo, medidor: v.veiculo_medidor, hodometro_km: v.veiculo_hodometro_km, horimetro_horas: v.veiculo_horimetro_horas }] : []
-    document.getElementById('ab-veiculo').innerHTML = _abastVeiculos.map(x => `<option value="${x.id}" selected>${esc(x.placa)}</option>`).join('')
-    ajustarLabelMedidaAB()
+  document.getElementById('ab-veiculo-grupo').style.display = v ? 'none' : ''
+  document.getElementById('ab-titulo').textContent = v ? `Abastecer ${v.veiculo_modelo}` : 'Abastecer'
+  if (v) {
+    _abastVeiculos = [{ id: v.veiculo_id, placa: v.veiculo_placa, modelo: v.veiculo_modelo, medidor: v.veiculo_medidor, hodometro_km: v.veiculo_hodometro_km, horimetro_horas: v.veiculo_horimetro_horas }]
+    document.getElementById('ab-veiculo').innerHTML = `<option value="${v.veiculo_id}" selected>${esc(v.veiculo_placa)}</option>`
   } else {
-    document.getElementById('ab-resumo').innerHTML = ''
-    veiculoGrupo.style.display = ''
     await carregarVeiculosAtivosAbastecimento()
   }
-  document.getElementById('modal-abastecimento').classList.add('aberto')
+  const ov = document.getElementById('modal-abastecimento')
+  fmPrepararFolha(ov, fecharModalAbastecimento)
+  if (!_rascAbast) {
+    _rascAbast = fmRascunhoLigar(ov, () => `abastecer:${_abastViagemId || 'solto'}`, AB_CAMPOS, {
+      ler: () => _abastFotos,
+      aplicar: f => { _abastFotos = { cupom: f.cupom || null, hodometro: f.hodometro || null }; return !!(f.cupom || f.hodometro) },
+    })
+  }
+  fmTirarAviso()
+  document.getElementById('ab-rascunho').hidden = !await _rascAbast.restaurar()
+  abPintarFoto('cupom'); abPintarFoto('hodometro')
+  ajustarLabelMedidaAB()
+  ov.classList.add('aberto')
 }
 
 function fecharModalAbastecimento() {
+  if (_rascAbast) _rascAbast.salvar()
   document.getElementById('modal-abastecimento').classList.remove('aberto')
-  _abastViagemId = null
 }
 
 async function carregarVeiculosAtivosAbastecimento() {
@@ -2757,31 +2266,28 @@ async function carregarVeiculosAtivosAbastecimento() {
     // motorista agora (em manutenção ou baixado). RPC SECURITY DEFINER
     // (migration 183) — motorista não depende de grant no módulo
     // Frota pra listar veículos que ele pode usar.
-    const r = await db.rpc('frota_veiculos_ativos_abastecimento')
+    const r = await _fComLimite(db.rpc('frota_veiculos_ativos_abastecimento'), 8e3)
     if (r.error) throw r.error
     data = r.data || []
     await fOfflineSetConfig('veiculos_ativos_cache', data)
   } catch (e) {
     data = await fOfflineGetConfig('veiculos_ativos_cache') || []
   }
-  _abastVeiculos = data
+  _abastVeiculos = await fmComLeituras(data)
   const sel = document.getElementById('ab-veiculo')
   sel.innerHTML = _abastVeiculos.length
-    ? '<option value="">Selecione...</option>' + _abastVeiculos.map(v => `<option value="${v.id}">${esc(v.placa)} — ${esc(v.modelo)}</option>`).join('')
+    ? '<option value="">Escolha</option>' + _abastVeiculos.map(v => `<option value="${v.id}">${esc(v.placa)}, ${esc(v.modelo)}</option>`).join('')
     : '<option value="">Nenhum veículo cadastrado</option>'
-  ajustarLabelMedidaAB()
 }
 
 function ajustarLabelMedidaAB() {
   const v = _abastVeiculos.find(x => x.id === document.getElementById('ab-veiculo')?.value)
-  const label = document.getElementById('ab-medida-label')
-  const ultima = v?.medidor === 'horimetro' ? v?.horimetro_horas : v?.hodometro_km
-  if (label) label.innerHTML = (v?.medidor === 'horimetro' ? 'Horímetro no abastecimento (horas)' : 'Hodômetro no abastecimento (km)') +
-    (ultima != null ? ` — última leitura: ${formatNum(ultima, 1)}` : '') + ' <span class="obrig">*</span>'
+  document.getElementById('ab-medida-label').textContent = v?.medidor === 'horimetro' ? 'Horímetro (horas)' : 'Hodômetro (km)'
+  document.getElementById('ab-medida-aviso').textContent = fmTextoLeitura(document.getElementById('ab-medida').value, v)
 }
 
-// Best-effort: só enxerga os abastecimentos que este motorista já
-// sincronizou (_abastecimentos). A trava real de 120 min, que vale
+// Melhor esforço: só enxerga os abastecimentos deste motorista, com os que
+// ainda estão no aparelho (_abastecimentos). A trava real de 120 min, que vale
 // pra frota toda e mesmo offline→sync, é a do servidor (migration 192).
 function fmUltimoAbastecimento(veiculoId) {
   const doVeiculo = _abastecimentos
@@ -2791,11 +2297,9 @@ function fmUltimoAbastecimento(veiculoId) {
 }
 
 function calcularValorAbastecimento() {
-  const litros = parseFloat(document.getElementById('ab-litros').value)
-  const preco  = parseFloat(document.getElementById('ab-preco').value)
-  if (!isNaN(litros) && !isNaN(preco)) {
-    document.getElementById('ab-valor').value = (litros * preco).toFixed(2)
-  }
+  const litros = fcpNumero(document.getElementById('ab-litros').value)
+  const preco  = fcpNumero(document.getElementById('ab-preco').value)
+  if (litros && preco) document.getElementById('ab-valor').value = (litros * preco).toFixed(2).replace('.', ',')
 }
 
 // Fotos convertidas para base64 na hora da captura — evita depender de
@@ -2808,24 +2312,21 @@ async function capturarFotoAbastecimento(input, qual) {
   const reader = new FileReader()
   reader.onload = () => {
     _abastFotos[qual] = reader.result
-    document.getElementById(`ab-foto-${qual}-preview`).innerHTML =
-      `<img src="${reader.result}" style="max-width:120px;max-height:120px;border-radius:8px;display:block">`
-    document.querySelector(`#ab-foto-${qual}-btn .fm-foto-btn-label`).textContent = 'Trocar foto'
+    abPintarFoto(qual)
+    _rascAbast?.agendar()
   }
   reader.readAsDataURL(foto)
 }
 
 async function confirmarAbastecimento() {
   const veiculo_id = document.getElementById('ab-veiculo').value
-  const medida = parseFloat(document.getElementById('ab-medida').value)
-  const litros = parseFloat(document.getElementById('ab-litros').value)
-  const preco  = parseFloat(document.getElementById('ab-preco').value)
-  const valor  = parseFloat(document.getElementById('ab-valor').value)
-  if (!veiculo_id) { toast('Selecione o veículo', 'error'); return }
-  if (isNaN(medida) || medida < 0) { toast('Informe a leitura do medidor', 'error'); return }
-  if (isNaN(litros) || litros <= 0) { toast('Informe os litros abastecidos', 'error'); return }
-  if (isNaN(preco) || preco <= 0) { toast('Informe o preço por litro', 'error'); return }
-  if (isNaN(valor) || valor <= 0) { toast('Informe o valor total', 'error'); return }
+  const num = id => fcpNumero(document.getElementById(id).value)
+  const medida = num('ab-medida'), litros = num('ab-litros'), preco = num('ab-preco'), valor = num('ab-valor')
+  if (!veiculo_id) { toast('Escolha o veículo.', 'error'); return }
+  if (medida == null) { toast('Digite o número do painel.', 'error'); return }
+  if (!litros) { toast('Diga quantos litros.', 'error'); return }
+  if (!preco) { toast('Diga o preço por litro.', 'error'); return }
+  if (!valor) { toast('Diga o total do cupom.', 'error'); return }
 
   const veic = _abastVeiculos.find(x => x.id === veiculo_id)
   const ultima = veic?.medidor === 'horimetro' ? veic?.horimetro_horas : veic?.hodometro_km
@@ -2833,48 +2334,29 @@ async function confirmarAbastecimento() {
 
   const ultimoAbast = fmUltimoAbastecimento(veiculo_id)
   if (ultimoAbast && (Date.now() - new Date(ultimoAbast.data_hora).getTime()) < 120 * 60000) {
-    toast('Já existe um abastecimento registrado para este veículo há menos de 2 horas.', 'error')
+    toast('Este veículo já tem um abastecimento registrado há menos de 2 horas.', 'error')
     return
   }
 
-  const btn = document.getElementById('btn-confirmar-abastecimento')
-  const _btnRest5 = btnEspera(btn)
+  const agora = new Date().toISOString()
+  const restaurar = btnEspera(document.getElementById('btn-confirmar-abastecimento'))
   const gps = await fmObterGpsSeAtivo('captura_abastecimento')
-
-  // Hora real do abastecimento (relógio do aparelho, capturada agora —
-  // não a hora em que o servidor recebe, que pode vir horas depois se
-  // o registro for enfileirado offline). Migration 192 usa isto tanto
-  // pra exibir quanto pra travar reenvios com menos de 120 min.
-  const payload = {
+  const r = await fRegistrarAcao('abastecimento', {
     p_veiculo_id: veiculo_id, p_medida: medida, p_litros: litros, p_preco_litro: preco,
     p_valor_total: valor, p_tanque_cheio: document.getElementById('ab-tanque-cheio').checked,
     p_viagem_id: _abastViagemId, p_posto_nome: document.getElementById('ab-posto').value.trim() || null,
     p_foto_cupom_url: null, p_foto_hodometro_url: null,
     p_observacoes: document.getElementById('ab-obs').value.trim() || null,
-    p_uuid_cliente: _fUuid(), p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null,
-    p_data_hora: new Date().toISOString()
-  }
-  const fotos = { ..._abastFotos }
-
-  try {
-    if (!navigator.onLine) throw new Error('offline')
-    payload.p_foto_cupom_url = fotos.cupom ? await fSyncUploadFotoAbastecimento(fotos.cupom, payload.p_uuid_cliente, 'cupom') : null
-    payload.p_foto_hodometro_url = fotos.hodometro ? await fSyncUploadFotoAbastecimento(fotos.hodometro, payload.p_uuid_cliente, 'hodometro') : null
-    const { error } = await db.rpc('frota_registrar_abastecimento', payload)
-    if (error) throw error
-    toast('Abastecimento registrado! Aguardando validação do setor de transporte.', 'success')
-    fecharModalAbastecimento()
-  } catch (e) {
-    if (fPareceOffline(e)) {
-      await fOfflineEnfileirar('abastecimento', payload, fotos)
-      toast('Sem conexão — registrado localmente, será enviado ao reconectar.', 'warning')
-      fecharModalAbastecimento()
-      atualizarBadgePendentesSync()
-    } else {
-      toast(e.message || 'Erro ao registrar abastecimento', 'error')
-    }
-  }
-  finally {  _btnRest5() }
+    p_uuid_cliente: _fUuid(), p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null, p_data_hora: agora,
+  }, { ..._abastFotos })
+  restaurar()
+  if (r.situacao === 'recusado' || r.situacao === 'perdido') { toast(r.erro || 'Erro ao registrar abastecimento', 'error'); return }
+  await _rascAbast.apagar()
+  document.getElementById('modal-abastecimento').classList.remove('aberto')
+  await fmReprojetar()
+  fmRepintarSeSeguro()
+  atualizarBadgePendentesSync()
+  toast(`Abastecimento registrado.${r.situacao === 'guardado' ? ' Guardado no celular.' : ' O setor de transporte vai conferir.'}`, 'success')
 }
 
 // ── Solicitar manutenção (comunicado de defeito) ──────────────────
@@ -2897,6 +2379,7 @@ async function capturarFotoDefeito(input) {
   reader.onload = () => {
     _defeitoFotos.push(reader.result)
     renderFotosDefeito()
+    _rascDefeito?.agendar()
   }
   reader.readAsDataURL(foto)
 }
@@ -2904,6 +2387,7 @@ async function capturarFotoDefeito(input) {
 function removerFotoDefeito(i) {
   _defeitoFotos.splice(i, 1)
   renderFotosDefeito()
+  _rascDefeito?.agendar()
 }
 
 function renderFotosDefeito() {
@@ -2913,77 +2397,63 @@ function renderFotosDefeito() {
   document.getElementById('df-fotos-preview').innerHTML = _defeitoFotos.map((foto, i) => `
     <div style="position:relative">
       <img src="${foto}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;display:block">
-      <button type="button" onclick="removerFotoDefeito(${i})" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:#DC2626;color:#fff;font-size:12px;line-height:1;cursor:pointer">×</button>
+      <button type="button" onclick="removerFotoDefeito(${i})" aria-label="Tirar a foto ${i + 1}" style="position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#B3261E;color:#fff;font-size:14px;cursor:pointer">${bico('x')}</button>
     </div>`).join('')
 }
 
+let _rascDefeito = null
 async function abrirDefeito(viagemId) {
-  if (!viagemId) {
-    const ativa = await fmViagemAtivaDoMotorista()
-    if (ativa) viagemId = ativa.id
-  }
-  _defeitoViagemId = viagemId
-  document.getElementById('df-descricao').value = ''
+  const v = _viagens.find(x => x.id === viagemId) || fmViagemAtivaDoMotorista()
+  _defeitoViagemId = v ? v.id : null
   _defeitoFotos = []
+  document.getElementById('df-descricao').value = ''
   document.getElementById('df-foto-input').value = ''
-  renderFotosDefeito()
-
-  const veiculoGrupo = document.getElementById('df-veiculo-grupo')
-  if (viagemId) {
-    const v = _viagens.find(x => x.id === viagemId)
-    document.getElementById('df-resumo').innerHTML = v ? `<strong>${esc(v.destino)}</strong><br>${esc(v.veiculo_modelo)} (${esc(v.veiculo_placa)})` : ''
-    veiculoGrupo.style.display = 'none'
-    _defeitoVeiculos = v ? [{ id: v.veiculo_id, placa: v.veiculo_placa, modelo: v.veiculo_modelo }] : []
-    document.getElementById('df-veiculo').innerHTML = _defeitoVeiculos.map(x => `<option value="${x.id}" selected>${esc(x.placa)}</option>`).join('')
+  document.getElementById('df-veiculo-grupo').style.display = v ? 'none' : ''
+  document.getElementById('df-titulo').textContent = v ? `Avisar defeito: ${v.veiculo_modelo}` : 'Avisar defeito'
+  if (v) {
+    document.getElementById('df-veiculo').innerHTML = `<option value="${v.veiculo_id}" selected>${esc(v.veiculo_placa)}</option>`
   } else {
-    document.getElementById('df-resumo').innerHTML = ''
-    veiculoGrupo.style.display = ''
-    document.getElementById('df-veiculo').innerHTML = '<option value="">Carregando...</option>'
-    // Mesma RPC do abastecimento avulso (183/184): veículo(s) do
-    // motorista, com fallback pra frota ativa toda se não houver nenhum
-    // configurado — evita duplicar a regra de "quais veículos ele usa".
-    if (!_abastVeiculos.length) await carregarVeiculosAtivosAbastecimento()
+    // Mesma RPC do abastecimento avulso (183/184): veículo(s) do motorista,
+    // com a frota ativa toda se não houver nenhum configurado.
+    await carregarVeiculosAtivosAbastecimento()
     _defeitoVeiculos = _abastVeiculos
     document.getElementById('df-veiculo').innerHTML = _defeitoVeiculos.length
-      ? '<option value="">Selecione...</option>' + _defeitoVeiculos.map(v => `<option value="${v.id}">${esc(v.placa)} — ${esc(v.modelo)}</option>`).join('')
+      ? '<option value="">Escolha</option>' + _defeitoVeiculos.map(x => `<option value="${x.id}">${esc(x.placa)}, ${esc(x.modelo)}</option>`).join('')
       : '<option value="">Nenhum veículo cadastrado</option>'
   }
-  document.getElementById('modal-defeito').classList.add('aberto')
+  const ov = document.getElementById('modal-defeito')
+  fmPrepararFolha(ov, fecharDefeito)
+  if (!_rascDefeito) {
+    _rascDefeito = fmRascunhoLigar(ov, () => `defeito:${_defeitoViagemId || 'solto'}`, ['df-veiculo', 'df-descricao'], {
+      ler: () => _defeitoFotos, aplicar: f => { _defeitoFotos = f || []; return !!_defeitoFotos.length },
+    })
+  }
+  fmTirarAviso()
+  document.getElementById('df-rascunho').hidden = !await _rascDefeito.restaurar()
+  renderFotosDefeito()
+  ov.classList.add('aberto')
+}
+function fecharDefeito() {
+  if (_rascDefeito) _rascDefeito.salvar()
+  document.getElementById('modal-defeito').classList.remove('aberto')
 }
 
 async function confirmarDefeito() {
   const veiculo_id = document.getElementById('df-veiculo').value
   const descricao = document.getElementById('df-descricao').value.trim()
-  if (!veiculo_id) { toast('Selecione o veículo', 'error'); return }
-  if (!descricao) { toast('Descreva o defeito', 'error'); return }
-
-  const btn = document.getElementById('btn-confirmar-defeito')
-  const _btnRest6 = btnEspera(btn)
-  const payload = {
-    p_veiculo_id: veiculo_id, p_descricao: descricao,
-    p_viagem_id: _defeitoViagemId, p_uuid_cliente: _fUuid(), p_fotos_urls: null
-  }
-  const fotos = [..._defeitoFotos]
-  try {
-    if (!navigator.onLine) throw new Error('offline')
-    if (fotos.length) {
-      payload.p_fotos_urls = await Promise.all(fotos.map((f, i) => fSyncUploadFotoDefeito(f, payload.p_uuid_cliente, i)))
-    }
-    const { error } = await db.rpc('frota_reportar_defeito', payload)
-    if (error) throw error
-    toast('Defeito reportado! O setor de transporte vai avaliar.', 'success')
-    fecharModal('defeito')
-  } catch (e) {
-    if (fPareceOffline(e)) {
-      await fOfflineEnfileirar('defeito', payload, { lista: fotos })
-      toast('Sem conexão — registrado localmente, será enviado ao reconectar.', 'warning')
-      fecharModal('defeito')
-      atualizarBadgePendentesSync()
-    } else {
-      toast(e.message || 'Erro ao reportar defeito', 'error')
-    }
-  }
-  finally {  _btnRest6() }
+  if (!veiculo_id) { toast('Escolha o veículo.', 'error'); return }
+  if (!descricao) { toast('Conte o que está acontecendo.', 'error'); return }
+  const restaurar = btnEspera(document.getElementById('btn-confirmar-defeito'))
+  const r = await fRegistrarAcao('defeito', {
+    p_veiculo_id: veiculo_id, p_descricao: descricao, p_viagem_id: _defeitoViagemId, p_uuid_cliente: _fUuid(), p_fotos_urls: null,
+  }, { lista: [..._defeitoFotos] })
+  restaurar()
+  if (r.situacao === 'recusado' || r.situacao === 'perdido') { toast(r.erro || 'Erro ao avisar o defeito', 'error'); return }
+  await _rascDefeito.apagar()
+  document.getElementById('modal-defeito').classList.remove('aberto')
+  fmPintarFila()
+  atualizarBadgePendentesSync()
+  toast(`Defeito registrado.${r.situacao === 'guardado' ? ' Guardado no celular.' : ' O setor de transporte vai avaliar.'}`, 'success')
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -3018,7 +2488,7 @@ async function carregarMinhasViagens() {
 
 function renderSolicitanteForm(prefill) {
   document.getElementById('fm-conteudo').innerHTML = `
-    <div class="card">
+    <div class="card" style="padding:16px">
       <div class="form-section-label" style="padding:0 0 14px">Nova solicitação de viagem</div>
       <div class="grid-2">
         <div class="form-group"><label class="form-label">Setor solicitante</label>
@@ -3227,8 +2697,8 @@ function abrirDetalheSolicitante(id) {
         ${v.motorista_nome ? `<div style="color:#6B7280">${esc(v.motorista_nome)}${v.motorista_telefone ? ' · '+fmLinkWhatsapp(v.motorista_telefone) : ''}</div>` : ''}
       </div>
     </div>` : ''}
-    ${v.checkout_em ? `<div style="font-size:13px;margin-top:10px"><strong>Saída registrada:</strong> ${formatDataHora(v.checkout_em)}${fsLinkMapa(v.lat_saida, v.lng_saida)}</div>` : ''}
-    ${v.checkin_em ? `<div style="font-size:13px;margin-top:4px"><strong>Chegada registrada:</strong> ${formatDataHora(v.checkin_em)}${fsLinkMapa(v.lat_chegada, v.lng_chegada)}</div>` : ''}
+    ${v.checkout_em ? `<div style="font-size:13px;margin-top:10px"><strong>Saída registrada:</strong> ${formatDataHora(v.checkout_em)}${fvRecebidoDepois(v.checkout_em, v.checkout_recebido_em)}${fsLinkMapa(v.lat_saida, v.lng_saida)}</div>` : ''}
+    ${v.checkin_em ? `<div style="font-size:13px;margin-top:4px"><strong>Chegada registrada:</strong> ${formatDataHora(v.checkin_em)}${fvRecebidoDepois(v.checkin_em, v.checkin_recebido_em)}${fsLinkMapa(v.lat_chegada, v.lng_chegada)}</div>` : ''}
     ${v.avarias ? `<div style="font-size:13px;color:#DC2626;margin-top:10px"><strong>Avarias registradas:</strong> ${esc(v.avarias)}</div>` : ''}
     <div style="display:flex;gap:10px;margin-top:16px">
       ${podeCancelar ? `<button class="btn btn-secondary btn-sm" style="color:#DC2626" onclick="fecharModal('detalhe');abrirModalCancelar('${v.id}')">Cancelar viagem</button>` : ''}
@@ -3640,7 +3110,7 @@ function abrirDetalhe(id) {
       <div><strong>Período previsto:</strong> ${formatDataHora(v.data_saida_prevista)} → ${formatDataHora(v.data_retorno_prevista)}</div>
       ${v.veiculo_placa ? `<div><strong>Veículo:</strong> ${esc(v.veiculo_modelo)} (${esc(v.veiculo_placa)})</div>` : ''}
       ${v.motorista_nome ? `<div><strong>Motorista:</strong> ${esc(v.motorista_nome)}</div>` : ''}
-      ${v.checkout_em ? `<div><strong>Saída registrada:</strong> ${formatDataHora(v.checkout_em)} — ${v.km_saida ? formatNum(v.km_saida)+' km' : (v.horas_saida ? formatNum(v.horas_saida,1)+' h' : '—')}</div>` : ''}
+      ${v.checkout_em ? `<div><strong>Saída registrada:</strong> ${formatDataHora(v.checkout_em)}${fvRecebidoDepois(v.checkout_em, v.checkout_recebido_em)} — ${v.km_saida ? formatNum(v.km_saida)+' km' : (v.horas_saida ? formatNum(v.horas_saida,1)+' h' : '—')}</div>` : ''}
       ${v.avarias ? `<div style="color:#DC2626"><strong>Avarias:</strong> ${esc(v.avarias)}</div>` : ''}
     </div>`
   document.getElementById('modal-detalhe').classList.add('aberto')
@@ -4591,7 +4061,7 @@ if ('serviceWorker' in navigator && !fEhAppNativoFrota()) {
 /* ── Tela de login própria do App Frota (tema Wise) ─────────────── */
 .fm-login-tela {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  padding: 24px; background: var(--fw-forest, #163300);
+  padding: 24px; background: var(--fw-forest, #143A22);
 }
 .fm-login-card {
   width: 100%; max-width: 360px; background: var(--fw-bg, #fff); border-radius: 24px;
@@ -4600,8 +4070,8 @@ if ('serviceWorker' in navigator && !fEhAppNativoFrota()) {
 .fm-login-marca { text-align: center; margin-bottom: 24px; }
 .fm-login-logo { width: 84px; height: 84px; border-radius: 20px; object-fit: cover; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
 .fm-login-titulo {
-  font-family: var(--fw-font-display, 'Archivo', sans-serif); font-weight: 800; letter-spacing: -0.02em;
-  font-size: 22px; color: var(--fw-forest, #163300);
+  font-family: var(--fw-font-display, 'DM Sans', sans-serif); font-weight: 800; letter-spacing: -0.02em;
+  font-size: 22px; color: var(--fw-forest, #143A22);
 }
 .fm-login-sub { font-size: 12px; color: var(--fw-text-muted, #6B7280); margin-top: 4px; }
 
@@ -4637,37 +4107,6 @@ body { --guia-cor: #1F4E2C; --guia-fab-bottom: calc(92px + env(safe-area-inset-b
   flex: 1; padding: 16px; padding-bottom: 164px;  /* barra + botão de ajuda */
   max-width: 640px; margin: 0 auto; width: 100%; box-sizing: border-box;
 }
-
-/* ── Identidade da Início (avatar + saudação): mesma linguagem do
-   app de campo do Brigadas — moldura de avatar única (avatar-foto.css)
-   e nome em Fraunces, a fonte de título da plataforma, em vez do
-   Archivo do tema Wise. ── */
-.fm-saudacao { font-size: 12px; color: var(--cinza-500, #6B7280); font-family: var(--font-sans, 'DM Sans', sans-serif); }
-.fm-home-nome { font-family: var(--font-display, 'Fraunces', serif); font-weight: 700; font-size: 18px; color: var(--verde, #1F4E2C); line-height: 1.15; }
-
-/* ── Cards de ação da Início (abastecimento/manutenção): blocos com
-   ícone em destaque + chevron, no lugar dos botões achatados do tema
-   Wise — mesma hierarquia visual dos cards "O que deseja registrar?"
-   do Biomonitor/Brigadas, com as cores institucionais do módulo. ── */
-.fm-action-card {
-  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
-  border: none; cursor: pointer; padding: 16px 18px; border-radius: 18px;
-  margin-bottom: 10px; font-family: var(--font-sans, 'DM Sans', sans-serif);
-  color: #fff; transition: transform .12s var(--fw-ease, ease), box-shadow .12s;
-}
-.fm-action-card:active { transform: scale(.98); }
-.fm-action-card.fuel  { background: linear-gradient(135deg, #1F4E2C 0%, #2D6A4F 100%); box-shadow: 0 6px 18px rgba(31,78,44,.28); }
-.fm-action-card.manut { background: linear-gradient(135deg, #8a660a 0%, #B5860D 100%); box-shadow: 0 6px 18px rgba(181,134,13,.28); }
-.fm-action-icon {
-  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.20);
-}
-.fm-action-icon svg { width: 21px; height: 21px; stroke: #fff; }
-.fm-action-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.fm-action-title { font-weight: 700; font-size: 14.5px; }
-.fm-action-sub { font-size: 11.5px; opacity: .85; }
-.fm-action-chevron { flex-shrink: 0; opacity: .75; transform: rotate(-90deg); }
-.fm-action-chevron svg { width: 16px; height: 16px; stroke: #fff; }
 
 /* ── Botão "Adicionar foto": os campos de foto usavam o
    <input type="file"> cru (botão/rótulo do navegador, sem relação
@@ -4761,33 +4200,33 @@ body { --guia-cor: #1F4E2C; --guia-fab-bottom: calc(92px + env(safe-area-inset-b
 .fm-login-tela[hidden], .fm-pin-tela[hidden] { display: none; }
 .fm-pin-tela {
   position: fixed; inset: 0; z-index: 3000;
-  background: var(--fw-forest, #163300);
+  background: var(--fw-forest, #143A22);
   display: flex; align-items: center; justify-content: center;
   padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
 }
 .fm-pin-card { width: 100%; max-width: 320px; text-align: center; color: #fff; }
 .fm-pin-logo { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; margin-bottom: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
-.fm-pin-marca { font-family: var(--fw-font-display, 'Archivo', sans-serif); font-weight: 800; font-size: 16px; opacity: .85; }
-.fm-pin-titulo { font-size: 20px; font-weight: 800; margin-top: 18px; font-family: var(--fw-font-display, 'Archivo', sans-serif); }
+.fm-pin-marca { font-family: var(--fw-font-display, 'DM Sans', sans-serif); font-weight: 800; font-size: 16px; opacity: .85; }
+.fm-pin-titulo { font-size: 20px; font-weight: 800; margin-top: 18px; font-family: var(--fw-font-display, 'DM Sans', sans-serif); }
 .fm-pin-sub { font-size: 13px; opacity: .75; margin-top: 4px; min-height: 18px; }
 /* --pin-cor: cor do baralho de PIN (css/pin-baralho.css) — as cartas
    substituem as bolinhas abaixo, que ficam como degradação para
    quando o módulo não estiver carregado. */
-.fm-pin-dots { display: flex; gap: 14px; justify-content: center; margin: 22px 0; --pin-cor: var(--fw-green, #9FE870); }
+.fm-pin-dots { display: flex; gap: 14px; justify-content: center; margin: 22px 0; --pin-cor: var(--fw-green, #52B788); }
 .fm-pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); box-sizing: border-box; }
-.fm-pin-dot.ativo { background: var(--fw-green, #9FE870); border-color: var(--fw-green, #9FE870); }
+.fm-pin-dot.ativo { background: var(--fw-green, #52B788); border-color: var(--fw-green, #52B788); }
 .fm-pin-erro { color: #FCA5A5; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
 .fm-pin-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 260px; margin: 0 auto; }
 .fm-pin-key {
   height: 62px; border-radius: 16px; border: none; cursor: pointer;
   background: rgba(255,255,255,.12); color: #fff; font-size: 22px; font-weight: 600;
-  font-family: var(--fw-font-sans, 'Inter', sans-serif); -webkit-tap-highlight-color: transparent;
+  font-family: var(--fw-font-sans, 'DM Sans', sans-serif); -webkit-tap-highlight-color: transparent;
   transition: background 180ms cubic-bezier(.2,.8,.2,1), transform 100ms;
 }
 .fm-pin-key:active { transform: scale(.94); background: rgba(255,255,255,.22); }
 .fm-pin-aux { font-size: 15px; background: rgba(255,255,255,.06); }
-.fm-pin-key[data-act="ok"] { background: var(--fw-green, #9FE870); color: var(--fw-forest, #163300); font-weight: 700; }
-.fm-pin-key[data-act="ok"]:active { background: #8ed95e; }
+.fm-pin-key[data-act="ok"] { background: var(--fw-green, #52B788); color: var(--fw-forest, #143A22); font-weight: 700; }
+.fm-pin-key[data-act="ok"]:active { background: #47A87A; }
 .fm-pin-link { margin-top: 22px; background: none; border: none; color: rgba(255,255,255,.75); font-size: 13px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 380px) {
   .fm-pill-nav { padding: 0 5px; gap: 1px; }

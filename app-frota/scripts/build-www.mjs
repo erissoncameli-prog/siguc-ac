@@ -2,8 +2,7 @@
 // Fonte única: os mesmos arquivos servidos em siguc-ac.vercel.app.
 // Diferenças aplicadas para o app:
 //   1. Supabase JS embarcado (sem CDN — funciona offline desde o 1º uso)
-//   2. Fontes Archivo/Inter (tema Frota) + DM Sans/DM Mono/Fraunces (base
-//      global.css) embarcadas (sem Google Fonts)
+//   2. Fontes DM Sans/DM Mono/Fraunces embarcadas (sem Google Fonts)
 //   3. Sem manifest PWA (o shell nativo substitui o service worker)
 
 import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -35,7 +34,7 @@ mkdirSync(join(WWW, 'vendor/fonts'), { recursive: true })
 // Lista derivada de todo <script src="../js/..."> em pages/frota-app.html.
 const ARQUIVOS_JS = [
   'observability.js', 'queryLogger.js', 'config.js', 'foto-otimizar.js', 'lgpd.js', 'lgpd-campo.js',
-  'qrcode-generator.js', 'frota-offline.js', 'frota-sync.js', 'frota-notif-local.js', 'layout.js',
+  'qrcode-generator.js', 'frota-campo.js', 'frota-offline.js', 'frota-sync.js', 'frota-motorista.js', 'frota-notif-local.js', 'layout.js',
   'frota-wise.js', 'fotos-privadas.js', 'avatar-foto.js', 'pin-baralho.js', 'luz-nav.js', 'guia-app.js', 'frota-guias.js', 'frota-consumo.js', 'frota-passageiros.js',
   'frota-viagens-status.js',
 ]
@@ -50,7 +49,7 @@ cpSync(join(RAIZ, 'pwa/icons/logo-frota.png'), join(WWW, 'pwa/icons/logo-frota.p
 // ── CSS (remove @import do Google Fonts — fontes são locais) ──
 // Lista derivada de todo <link rel="stylesheet" href="../css/..."> em
 // pages/frota-app.html.
-const ARQUIVOS_CSS = ['global.css', 'avatar-foto.css', 'pin-baralho.css', 'luz-nav.css', 'guia-app.css', 'frota-wise-theme.css']
+const ARQUIVOS_CSS = ['global.css', 'avatar-foto.css', 'pin-baralho.css', 'luz-nav.css', 'guia-app.css', 'frota-wise-theme.css', 'frota-motorista.css']
 for (const f of ARQUIVOS_CSS) {
   let css = readFileSync(join(RAIZ, 'css', f), 'utf8')
   css = css.replace(/@import url\('https:\/\/fonts\.googleapis\.com[^']*'\);?\n?/g, '')
@@ -60,14 +59,11 @@ for (const f of ARQUIVOS_CSS) {
 // ── Vendor: Supabase UMD (transpilado para ES2017) + fontes ────
 copiarJsTranspilado(join(APP, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), join(WWW, 'vendor/supabase.js'))
 
-// global.css usa DM Sans/DM Mono/Fraunces (base do design system);
-// frota-wise-theme.css usa Archivo/Inter (tema próprio do app Frota).
+// Pesos 700 e 800: títulos, placa e números do motorista (css/frota-motorista.css).
 const FONTES = [
-  ['@fontsource/dm-sans',  'dm-sans',  'DM Sans',  [300, 400, 500, 600]],
+  ['@fontsource/dm-sans',  'dm-sans',  'DM Sans',  [300, 400, 500, 600, 700, 800]],
   ['@fontsource/dm-mono',  'dm-mono',  'DM Mono',  [400, 500]],
   ['@fontsource/fraunces', 'fraunces', 'Fraunces', [600, 700]],
-  ['@fontsource/archivo',  'archivo',  'Archivo',  [700, 800, 900]],
-  ['@fontsource/inter',    'inter',    'Inter',    [400, 500, 600, 700]],
 ]
 let fontsCss = '/* Fontes embarcadas — geradas por build-www.mjs */\n'
 for (const [pkg, slug, familia, pesos] of FONTES) {

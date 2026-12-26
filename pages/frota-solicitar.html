@@ -415,8 +415,8 @@ function abrirDetalheSolicitante(id) {
         ${v.motorista_nome ? `<div style="color:var(--cinza-500)">${esc(v.motorista_nome)}${v.motorista_telefone ? ' · '+fsLinkWhatsapp(v.motorista_telefone) : ''}</div>` : ''}
       </div>
     </div>` : ''}
-    ${v.checkout_em ? `<div style="font-size:13px;margin-top:10px"><strong>Saída registrada:</strong> ${formatDataHora(v.checkout_em)}${fsLinkMapa(v.lat_saida, v.lng_saida)}</div>` : ''}
-    ${v.checkin_em ? `<div style="font-size:13px;margin-top:4px"><strong>Chegada registrada:</strong> ${formatDataHora(v.checkin_em)}${fsLinkMapa(v.lat_chegada, v.lng_chegada)}</div>` : ''}
+    ${v.checkout_em ? `<div style="font-size:13px;margin-top:10px"><strong>Saída registrada:</strong> ${formatDataHora(v.checkout_em)}${fvRecebidoDepois(v.checkout_em, v.checkout_recebido_em)}${fsLinkMapa(v.lat_saida, v.lng_saida)}</div>` : ''}
+    ${v.checkin_em ? `<div style="font-size:13px;margin-top:4px"><strong>Chegada registrada:</strong> ${formatDataHora(v.checkin_em)}${fvRecebidoDepois(v.checkin_em, v.checkin_recebido_em)}${fsLinkMapa(v.lat_chegada, v.lng_chegada)}</div>` : ''}
     ${v.avarias ? `<div style="font-size:13px;color:var(--erro);margin-top:10px"><strong>Avarias registradas:</strong> ${esc(v.avarias)}</div>` : ''}
     <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
       ${podeCancelar ? `<button class="btn btn-secondary btn-sm frm-erro" onclick="fecharModalDetalhe();abrirModalCancelar('${v.id}')">Cancelar viagem</button>` : ''}
