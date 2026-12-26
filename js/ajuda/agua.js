@@ -113,6 +113,7 @@
       partes: [
         { titulo: 'Recorte', alvo: '#rl-bacia', texto: 'A tela abre com o Acre todo. Escolha uma bacia aqui ou use **Filtros** para rio, campanha e faixa.' },
         { titulo: 'IQA médio', texto: 'Aparece só como número. A faixa (Boa, Regular…) vale para uma coleta, não para uma média.' },
+        { titulo: 'Avaliação parcial', texto: 'Nada passou do limite, mas faltou medir algum dos seis itens. Fica fora do percentual de conformes.' },
         { titulo: 'Sem limites cadastrados', texto: 'Não quer dizer que está dentro da lei: quer dizer que não há com o que comparar.' },
         { titulo: 'Mapa', alvo: '#rl-mapa', texto: 'Clique num ponto para ver a coleta mais recente e baixar a ficha dela.' },
         { titulo: 'Painel público', texto: 'Há uma versão sem login para o site da SEMA. Ela não mostra quem coletou, fotos nem laudos.' },
@@ -134,7 +135,7 @@
       partes: [
         { titulo: 'De onde vem a divisão', texto: 'Do cadastro de cada ponto de coleta. O SIGUC ainda não tem o contorno oficial das bacias, por isso o mapa mostra pontos.' },
         { titulo: 'Mapa', alvo: '#rhb-mapa', texto: 'Os pontos de coleta. Ao escolher uma bacia, ficam só os dela.' },
-        { titulo: 'Cartões e tabela', alvo: '#rhb-conteudo', texto: 'Um cartão por bacia. **Conforme** é a parte das coletas dentro dos limites do CONAMA.' },
+        { titulo: 'Cartões e tabela', alvo: '#rhb-conteudo', texto: 'Um cartão por bacia. **Conforme** é a parte das coletas com os seis itens medidos e dentro dos limites do CONAMA.' },
       ],
       palavras: ['iqa', 'conama', 'campanha', 'quarentena'],
       guias: [

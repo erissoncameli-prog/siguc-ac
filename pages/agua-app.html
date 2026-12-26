@@ -227,7 +227,7 @@
       <div class="campo-dica" id="f-ponto-info"></div>
     </div>
 
-    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="grid-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
       <div class="form-section">
         <label class="form-label">Data da coleta *</label>
         <input type="date" id="f-data" class="form-input">
@@ -237,6 +237,7 @@
         <input type="time" id="f-hora" class="form-input">
       </div>
     </div>
+    <div class="campo-dica" id="f-campanha" aria-live="polite" style="margin:-6px 0 14px"></div>
 
     <!-- GPS pontual -->
     <div class="gps-card compact" id="form-gps-card">
@@ -257,7 +258,7 @@
       </select>
       <div class="campo-dica">A última sonda escolhida fica como padrão neste aparelho.</div>
     </div>
-    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="grid-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
       <div class="form-section">
         <label class="form-label">Temp. ar <span class="un">(°C)</span></label>
         <input type="text" id="f-temp-ar" class="form-input" inputmode="decimal" autocomplete="off" oninput="agAgendarAvaliacao()">
@@ -1639,6 +1640,7 @@ async function agMontarFormulario(d, corrigindo = null) {
   for (const id of AG_FORM_CAMPOS) {
     if (id !== 'f-equipamento') document.getElementById(id).value = d.campos?.[id] ?? inicial[id] ?? ''
   }
+  agMostrarCampanha()
   bCapturaMostrarGaleria(document.getElementById('foto-grid'))
   const ponto = (App.pontos || []).find(p => p.id === document.getElementById('f-ponto').value)
   document.getElementById('f-ponto-info').textContent = ponto ? [ponto.municipio, ponto.rio].filter(Boolean).join(' · ')
@@ -1746,8 +1748,12 @@ function agAgendarAvaliacao() {
 
 function agOrdemAtual() {
   const d = document.getElementById('f-data').value
-  if (!d) return null
-  return Number(d.split('-')[1]) <= 6 ? 'primeira' : 'segunda'   // mesma regra de salvarRegistro
+  return d ? aCampanhaDaData(d).ordem : null
+}
+
+function agMostrarCampanha() {
+  const d = document.getElementById('f-data').value, c = d && aCampanhaDaData(d)
+  document.getElementById('f-campanha').textContent = c ? `Campanha de ${c.nome}: ${c.rotulo}` : ''
 }
 
 let _agAvaliacao = 0   // resposta atrasada não apaga a de um valor mais novo
@@ -1930,9 +1936,6 @@ async function salvarRegistro() {
     }
     btn.textContent = 'Salvando…'
 
-    const [ano, mes] = dataColeta.split('-').map(Number)
-    const ordem = mes <= 6 ? 'primeira' : 'segunda'   // cheia/seca — ver js/agua-sync.js
-
     // Código da amostra: se o coletor não digitou nada, tira o próximo do pool reservado
     // (js/agua-etiqueta.js) só AGORA — abandonar a tela não pode "gastar" um código. Sem pool,
     // segue null e o banco gera um ao receber. Em treinamento o pool nunca é tocado.
@@ -1943,8 +1946,6 @@ async function salvarRegistro() {
     const registro = {
       uuid_cliente: f.uuid,
       ponto_id: pontoId,
-      campanha_ano: ano,
-      campanha_ordem: ordem,
       data_coleta: dataColeta,
       hora_coleta: document.getElementById('f-hora').value || null,
       coletor_id: antiga ? antiga.coletor_id : App.coletor?.id ?? null,
@@ -2200,7 +2201,7 @@ async function carregarHistoricoPonto(pontoId) {
   estado.textContent = 'Carregando…'
   try {
     const { data, error } = await db.from('vw_agua_coletas_detalhe')
-      .select('id,data_coleta,campanha_ano,campanha_ordem,status,iqa,iqa_faixa,conama_conforme,conama_violacoes,codigo_amostra')
+      .select('id,data_coleta,campanha_nome,campanha_rotulo,status,iqa,iqa_faixa,conama_violacoes,conama_avaliados,conama_limites,codigo_amostra')
       .eq('ponto_id', pontoId)
       .order('data_coleta')
     if (error) throw error
@@ -2212,11 +2213,11 @@ async function carregarHistoricoPonto(pontoId) {
     estado.textContent = ''
 
     const pontosGrafico = data.map(c => ({
-      label: aguaCampanhaLabel(c.campanha_ano, c.campanha_ordem, true),
+      label: c.campanha_nome,
       iqa: c.iqa, faixa: c.iqa_faixa, status: c.status,
     }))
     graf.hidden = false
-    graf.innerHTML = aguaIqaGraficoHTML(pontosGrafico)
+    graf.innerHTML = aguaIqaGraficoHTML(pontosGrafico, { width: 300, rolar: true })
 
     // Lista em texto — leitura acessível ponto a ponto, sem depender
     // de apontar/tocar no gráfico (regra do skill de dataviz: uma
@@ -2224,16 +2225,16 @@ async function carregarHistoricoPonto(pontoId) {
     lista.innerHTML = data.slice().reverse().map(c => `
       <div class="sync-item cm-item-toque" data-coleta-id="${c.id}">
         <div class="sync-info" style="flex:1">
-          <strong>${esc(aguaCampanhaLabel(c.campanha_ano, c.campanha_ordem))}</strong>
-          <span>${formatDataColeta(c.data_coleta)}</span>
+          <strong>${esc(c.campanha_nome)}</strong>
+          <span>${esc(c.campanha_rotulo)}</span>
+          <span style="display:block">${formatDataColeta(c.data_coleta)}</span>
           ${c.codigo_amostra ? `<span style="display:block;font-family:var(--font-mono);font-size:11px">${esc(c.codigo_amostra)}</span>` : ''}
         </div>
         <div style="text-align:right;flex-shrink:0;margin-left:10px;max-width:52%">
           ${aguaIqaChipHTML(c.iqa, c.iqa_faixa, c.status === 'aguardando_lab' ? 'Aguardando laudo' : undefined, c.status === 'quarentena')}
-          ${c.status !== 'aguardando_lab' ? `<div style="font-size:11px;color:${c.conama_conforme == null ? '#9CA3AF' : c.conama_conforme ? '#059669' : '#C2410C'};margin-top:2px">
-            ${c.conama_conforme == null ? 'CONAMA — sem limites cadastrados'
-              : c.conama_conforme ? 'Conforme CONAMA'
-              : `Fora do limite: ${(c.conama_violacoes || []).map(v => esc(CONAMA_PARAM_LABEL[v] || v)).join(', ')}`}
+          ${c.status !== 'aguardando_lab' ? `<div style="font-size:11px;color:${aguaConama(c).cor};margin-top:2px">
+            ${{ sem_limites: 'CONAMA: sem limites cadastrados', conforme: 'Conforme CONAMA', parcial: `CONAMA: ${aguaConama(c).texto}`,
+              violacao: `Fora do limite: ${(c.conama_violacoes || []).map(v => esc(CONAMA_PARAM_LABEL[v] || v)).join(', ')}` }[aguaConama(c).estado]}
           </div>` : ''}
         </div>
       </div>`).join('')
@@ -2254,7 +2255,7 @@ async function carregarMinhasColetas() {
   estado.textContent = 'Carregando…'
   try {
     const { data, error } = await db.from('vw_agua_coletas_detalhe')
-      .select('id,ponto_nome,codigo_ana,data_coleta,campanha_ano,campanha_ordem,status,iqa,iqa_faixa,conama_conforme,codigo_amostra')
+      .select('id,ponto_nome,codigo_ana,data_coleta,campanha_nome,campanha_rotulo,status,iqa,iqa_faixa,codigo_amostra')
       .eq('coletor_id', App.coletor.id)
       .order('data_coleta', { ascending: false })
       .limit(30)
@@ -2273,7 +2274,7 @@ async function carregarMinhasColetas() {
       <div class="sync-item cm-item-toque" data-coleta-id="${c.id}">
         <div class="sync-info" style="flex:1">
           <strong>${esc(c.ponto_nome)}</strong>
-          <span style="display:block">${formatDataColeta(c.data_coleta)} · ${esc(aguaCampanhaLabel(c.campanha_ano, c.campanha_ordem))}</span>
+          <span style="display:block">${formatDataColeta(c.data_coleta)} · campanha ${esc(c.campanha_nome)}</span>
           ${c.codigo_amostra ? `<span style="display:block;font-family:var(--font-mono)">Amostra: ${esc(c.codigo_amostra)}</span>` : ''}
         </div>
         <div style="text-align:right;flex-shrink:0;margin-left:10px">
@@ -2299,8 +2300,7 @@ const CLASSE_LABEL_APP = { especial: 'Especial', classe_1: 'Classe 1', classe_2:
 let _coletaModalAtual = null
 
 function montarCorpoColetaModal(c) {
-  const semLimites = c.conama_violacoes == null
-  const violou = !semLimites && c.conama_violacoes.length > 0
+  const conama = aguaConama(c)
   const statusLabel = c.status === 'completo' ? 'Completo' : c.status === 'quarentena' ? 'Em conferência' : 'Aguardando laudo'
   const params = Object.entries(AGUA_REL_PARAM_LABEL).filter(([campo]) => c[campo] != null)
 
@@ -2314,7 +2314,7 @@ function montarCorpoColetaModal(c) {
       : `Divergente — ${(c.distancia_ponto_metros / 1000).toFixed(2)} km do ponto cadastrado`
     }</strong></div>` : ''}
     ${c.classe_enquadramento ? `<div class="cm-linha"><span>Classe de enquadramento</span><strong>${esc(CLASSE_LABEL_APP[c.classe_enquadramento] || c.classe_enquadramento)}</strong></div>` : ''}
-    <div class="cm-linha"><span>Campanha</span><strong>${esc(aguaCampanhaLabel(c.campanha_ano, c.campanha_ordem, false))}</strong></div>
+    <div class="cm-linha"><span>Campanha</span><strong>${esc(aguaCampanhaTexto(c))}</strong></div>
     <div class="cm-linha"><span>Data</span><strong>${formatDataColeta(c.data_coleta)}${c.hora_coleta ? ' às ' + String(c.hora_coleta).slice(0, 5) : ''}</strong></div>
     <div class="cm-linha"><span>Coletor</span><strong>${esc(c.coletor_nome || '—')}</strong></div>
     <div class="cm-linha"><span>Laboratório</span><strong>${esc(c.laboratorio_nome || '—')}</strong></div>
@@ -2324,13 +2324,14 @@ function montarCorpoColetaModal(c) {
     <div class="cm-cards">
       <div class="cm-card">
         <span class="cm-card-tit">IQA</span>
-        <strong class="cm-card-valor" style="color:${AGUA_IQA_FAIXA_COR[c.iqa_faixa] || AGUA_SEM_IQA_COR}">${c.iqa != null ? Number(c.iqa).toFixed(1) : '—'}</strong>
+        <strong class="cm-card-valor" style="color:${AGUA_IQA_FAIXA_COR[c.iqa_faixa] || AGUA_SEM_IQA_COR}">${aguaIqaTexto(c.iqa)}</strong>
         <span class="cm-card-sub">${esc(c.iqa_faixa || 'Sem dado suficiente')}</span>
       </div>
       <div class="cm-card">
         <span class="cm-card-tit">CONAMA</span>
-        <strong class="cm-card-valor" style="color:${violou ? '#C2410C' : semLimites ? '#9CA3AF' : '#059669'}">${semLimites ? 'Sem limites' : violou ? `${c.conama_violacoes.length} violação${c.conama_violacoes.length > 1 ? 'ões' : ''}` : 'Conforme'}</strong>
-        ${violou ? `<span class="cm-card-sub">${esc(c.conama_violacoes.map(v => AGUA_REL_PARAM_LABEL[v] || v).join(', '))}</span>` : ''}
+        <strong class="cm-card-valor" style="color:${conama.cor}">${esc(conama.texto)}</strong>
+        ${conama.nota ? `<span class="cm-card-sub">${esc(conama.nota)}</span>` : ''}
+        ${conama.estado === 'violacao' ? `<span class="cm-card-sub">${esc(c.conama_violacoes.map(v => AGUA_REL_PARAM_LABEL[v] || v).join(', '))}</span>` : ''}
       </div>
     </div>
 
@@ -2339,7 +2340,7 @@ function montarCorpoColetaModal(c) {
       <div class="cm-params">
         ${params.map(([campo, rotulo]) => `
           <div class="cm-param-linha${c.conama_violacoes?.includes(campo) ? ' cm-param-violado' : ''}">
-            <span>${esc(rotulo)}</span><strong>${Number(c[campo]).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</strong>
+            <span>${esc(rotulo)}</span><strong>${esc(aguaValorTexto(c, campo))}</strong>
           </div>`).join('')}
       </div>` : '<p class="cm-hint" style="margin-top:14px">Ainda sem parâmetros lançados — aguardando laudo do laboratório.</p>'}
 
@@ -2375,7 +2376,7 @@ async function abrirColetaDetalhe(coletaId) {
     if (error) throw error
     _coletaModalAtual = c
     titulo.textContent = c.ponto_nome
-    sub.textContent = aguaCampanhaLabel(c.campanha_ano, c.campanha_ordem, false)
+    sub.textContent = aguaCampanhaTexto(c)
     corpo.innerHTML = montarCorpoColetaModal(c)
     assinarFotos(corpo)
   } catch (e) {
@@ -2728,9 +2729,8 @@ document.addEventListener('DOMContentLoaded', () => {
     atualizarDivergenciaGps()
     agAgendarAvaliacao()   // a faixa esperada é POR PONTO — trocar de ponto troca a régua
   })
-  // A ordem da campanha (1ª/2ª) sai do mês da coleta e também é parte
-  // da régua: cheia e seca têm faixas diferentes no mesmo ponto.
-  document.getElementById('f-data').addEventListener('change', agAgendarAvaliacao)
+  // A data diz a campanha e a época do ano: cheia e seca têm faixas diferentes no mesmo ponto.
+  document.getElementById('f-data').addEventListener('change', () => { agMostrarCampanha(); agAgendarAvaliacao() })
   document.getElementById('btn-ler-gps').addEventListener('click', lerGpsAgora)
   document.getElementById('btn-abrir-camera').addEventListener('click', abrirCamera)
   document.getElementById('btn-abrir-galeria').addEventListener('click', abrirGaleria)

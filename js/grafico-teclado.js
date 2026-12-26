@@ -169,6 +169,7 @@ function _gtRealcar(wrap, el) {
   halo.setAttribute('stroke', '#0A1A0F')
   halo.setAttribute('stroke-width', '2')
   svg.appendChild(halo)
+  halo.scrollIntoView({ block: 'nearest', inline: 'nearest' })   // gráfico largo rola dentro do cartão
 }
 
 function _gtIr(wrap, indice) {

@@ -48,10 +48,30 @@ const AGUA_IQA_FAIXA_BADGE = {
 
 const AGUA_SEM_IQA_COR = '#9CA3AF'
 
-// "2022 · 1ª" (curto, chip/eixo) ou "2022 · 1ª campanha" (longo, título)
-function aguaCampanhaLabel(ano, ordem, curto) {
-  const o = ordem === 'segunda' ? '2ª' : '1ª'
-  return curto ? `${ano}·${o}` : `${ano} · ${o}${curto === false ? ' campanha' : ''}`
+// ── Campanha, CONAMA e valor medido em texto: um jeito só, nas telas, no PDF, no PPTX e no Excel ──
+// O nome da campanha vem do banco (migration 416): "dez/2026" e "20º período, 2ª campanha".
+function aguaCampanhaTexto(c) {
+  return [c?.campanha_nome, c?.campanha_rotulo].filter(Boolean).join(' · ') || '—'
+}
+
+// Sem violação e com parâmetro faltando é avaliação PARCIAL, nunca "conforme". Violação vale com qualquer número de medidos.
+function aguaConama(c) {
+  const fora = c?.conama_violacoes, n = c?.conama_avaliados, de = c?.conama_limites
+  if (fora == null) return { estado: 'sem_limites', texto: 'Sem limites', cor: '#9CA3AF', nota: '' }
+  const parcial = n < de, avaliados = parcial ? `${n} de ${de} avaliados` : ''
+  if (fora.length) return { estado: 'violacao', texto: `${fora.length} ${fora.length > 1 ? 'violações' : 'violação'}`, cor: '#C2410C', nota: avaliados }
+  if (parcial) return { estado: 'parcial', texto: avaliados, cor: '#A16207', nota: 'Sem violação no que foi medido' }
+  return { estado: 'conforme', texto: 'Conforme', cor: '#059669', nota: '' }
+}
+
+// IQA com uma casa e vírgula
+function aguaIqaTexto(v) { return v == null ? '—' : Number(v).toFixed(1).replace('.', ',') }
+
+// Valor como está no laudo: "< 1" quando ficou abaixo do limite de detecção; até 4 casas, sem arredondar 0,025 para 0,03.
+function aguaValorTexto(c, campo) {
+  const limite = c?.censurados?.[campo], v = limite ?? c?.[campo]
+  if (v == null) return '—'
+  return (limite != null ? '< ' : '') + Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 4 })
 }
 
 // Chip/badge autocontido (cor direta, sem depender de global.css) —
@@ -88,10 +108,12 @@ const _agvPar = (attr, clara, escura) => `${attr}="${clara}" class="agv-${attr}"
 // já cobre a leitura acessível ponto a ponto.
 function aguaIqaGraficoHTML(pontos, opts) {
   const o = Object.assign({ width: 320, height: 170 }, opts || {})
-  const PAD_L = 26, PAD_R = 10, PAD_T = 12, PAD_B = 26
-  const w = o.width, h = o.height
-  const plotW = w - PAD_L - PAD_R, plotH = h - PAD_T - PAD_B
+  const PAD_L = 26, PAD_R = 22, PAD_T = 12, PAD_B = 26
   const n = pontos.length
+  // Muitas campanhas em tela estreita: o gráfico rola dentro do cartão em vez de encolher até ninguém ler.
+  const w = o.rolar ? Math.max(o.width, n * 16 + PAD_L + PAD_R) : o.width, h = o.height
+  const plotW = w - PAD_L - PAD_R, plotH = h - PAD_T - PAD_B
+  const raio = Math.max(2.5, Math.min(5, plotW / Math.max(1, n - 1) * .38))
 
   if (!n) return '<p style="text-align:center;color:var(--agv-txt4,#9CA3AF);font-size:13px;padding:24px 0">Sem coletas com IQA calculado neste ponto ainda</p>'
 
@@ -122,7 +144,7 @@ function aguaIqaGraficoHTML(pontos, opts) {
     const rotulo = _aguaEsc(p.label == null ? '' : String(p.label))
     if (p.iqa == null) {
       // Vazado — mesmo tratamento visual do mapa para "sem índice"
-      return `<circle cx="${x(i)}" cy="${y(50)}" r="4" fill="none" stroke="${AGUA_SEM_IQA_COR}" stroke-width="1.5" stroke-dasharray="2,2"><title>${rotulo} — sem IQA calculado</title></circle>`
+      return `<circle cx="${x(i)}" cy="${y(50)}" r="${raio * .8}" fill="none" stroke="${AGUA_SEM_IQA_COR}" stroke-width="1.5" stroke-dasharray="2,2"><title>${rotulo} — sem IQA calculado</title></circle>`
     }
     const cor = AGUA_IQA_FAIXA_COR[p.faixa] || AGUA_SEM_IQA_COR
     // Preenchimento fraco = quarentena (ainda em conferência), mesmo
@@ -130,16 +152,16 @@ function aguaIqaGraficoHTML(pontos, opts) {
     // que não é definitivo.
     const quarentena = p.status === 'quarentena'
     const fillOpacity = quarentena ? .5 : 1
-    const iqaTexto = Number(p.iqa).toFixed(1).replace('.', ',')
+    const iqaTexto = aguaIqaTexto(p.iqa)
     const dica = `${rotulo} — IQA ${iqaTexto}${p.faixa ? ' · ' + _aguaEsc(p.faixa) : ''}${quarentena ? ' · em conferência' : ''}`
-    return `<circle cx="${x(i)}" cy="${y(p.iqa)}" r="5" fill-opacity="${fillOpacity}" style="fill:${_agvCor(cor)};stroke:var(--agv-sup,#fff)" stroke-width="1.5"><title>${dica}</title></circle>`
+    return `<circle cx="${x(i)}" cy="${y(p.iqa)}" r="${raio}" fill-opacity="${fillOpacity}" style="fill:${_agvCor(cor)};stroke:var(--agv-sup,#fff)" stroke-width="1.5"><title>${dica}</title></circle>`
   }).join('')
 
   // Rótulos do eixo X — só a cada N para não amontoar em telas
   // estreitas (mesmo problema que o eixo temporal de agua-mapa.html
   // evita usando campanha por índice, não data contínua).
-  const passo = Math.max(1, Math.ceil(n / 6))
-  const rotulos = pontos.map((p, i) => (i % passo !== 0 && i !== n - 1) ? '' : `
+  const passo = Math.max(1, Math.ceil(n / Math.max(4, Math.floor(w / 60))))
+  const rotulos = pontos.map((p, i) => (i !== n - 1 && (i % passo !== 0 || n - 1 - i < passo)) ? '' : `
     <text x="${x(i)}" y="${h - 8}" font-size="9" style="fill:var(--agv-txt4,#9CA3AF)" text-anchor="middle">${p.label}</text>`).join('')
 
   // `opts.semLegenda`: série cujos pontos NÃO têm faixa (ex.: IQA médio
@@ -153,9 +175,11 @@ function aguaIqaGraficoHTML(pontos, opts) {
 
   const temQuarentena = pontos.some(p => p.status === 'quarentena')
 
-  const svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Gráfico de IQA por campanha">
+  const desenho = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Gráfico de IQA por campanha"${o.rolar ? ` style="direction:ltr;display:block;min-width:${w}px"` : ''}>
       ${grade}${linhas}${pontosSvg}${rotulos}
     </svg>`
+  // `rtl` só no contêiner: é o que faz a rolagem nascer no fim, na campanha mais recente.
+  const svg = o.rolar ? `<div style="overflow-x:auto;direction:rtl">${desenho}</div>` : desenho
 
   // Acesso por teclado + tabela alternativa (js/grafico-teclado.js).
   // Degrada em silêncio: sem o arquivo carregado, o gráfico sai
@@ -426,14 +450,12 @@ function aguaIqaFaixasRoscaHTML(contagem, semIQA, opts) {
 // `coleta` nula = ponto sem coleta no recorte atual (vazado, nunca some).
 function aguaIqaEstiloMarcador(coleta) {
   if (!coleta) return { fillColor: '#fff', fillOpacity: 0, color: AGUA_SEM_IQA_COR, weight: 1.5, dashArray: '4,4' }
-  const semLimites = coleta.conama_violacoes == null
-  const violou = !semLimites && coleta.conama_violacoes.length > 0
-  const corBorda = semLimites ? AGUA_SEM_IQA_COR : (violou ? '#DC2626' : '#16A34A')
+  const { estado } = aguaConama(coleta)
   return {
     fillColor: AGUA_IQA_FAIXA_COR[coleta.iqa_faixa] || AGUA_SEM_IQA_COR,
     fillOpacity: coleta.status === 'quarentena' ? .5 : .92,
-    color: corBorda,
-    weight: violou ? 3 : 2,
-    dashArray: semLimites ? '3,3' : null,
+    color: { sem_limites: AGUA_SEM_IQA_COR, violacao: '#DC2626' }[estado] || '#16A34A',
+    weight: estado === 'violacao' ? 3 : 2,
+    dashArray: estado === 'sem_limites' || estado === 'parcial' ? '3,3' : null,
   }
 }

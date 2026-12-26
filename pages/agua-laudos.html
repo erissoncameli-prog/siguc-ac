@@ -223,7 +223,7 @@ function renderFila() {
     <tr>
       <td class="mono aq-mono-p">${esc(c.codigo_amostra || '—')}</td>
       <td>${esc(c.ponto_nome)} <span class="aq-sub">(${esc(c.codigo_ana)})</span></td>
-      <td class="aq-pequeno">${c.campanha_ano}/${c.campanha_ordem === 'segunda' ? '2ª' : '1ª'}</td>
+      <td class="aq-pequeno" title="${esc(c.campanha_rotulo || '')}">${esc(c.campanha_nome || '—')}</td>
       <td class="aq-pequeno">${formatData(c.data_coleta)}</td>
       <td><span class="badge ${dias > 30 ? 'badge-erro' : dias > 15 ? 'badge-ouro' : 'badge-cinza'}">${dias} dia${dias === 1 ? '' : 's'}</span></td>
       <td class="aq-acao">${_podeEditar ? `<button class="btn btn-xs btn-primary" onclick="abrirLaudo('${c.id}')">Lançar laudo</button>` : '—'}</td>
@@ -237,7 +237,7 @@ function abrirLaudo(id) {
   _aberta = c
   const el = i => document.getElementById(i)
   el('lz-contexto').textContent =
-    `${c.codigo_amostra ? c.codigo_amostra + ' · ' : ''}${c.ponto_nome} (${c.codigo_ana}) · campanha ${c.campanha_ano}/${c.campanha_ordem === 'segunda' ? '2ª' : '1ª'} · coletado em ${formatData(c.data_coleta)}`
+    `${c.codigo_amostra ? c.codigo_amostra + ' · ' : ''}${c.ponto_nome} (${c.codigo_ana}) · ${aguaCampanhaTexto(c)} · coletado em ${formatData(c.data_coleta)}`
   el('lz-laboratorio').innerHTML = aguaLabsHTML(_labs, c.laboratorio_id)
   el('lz-observacoes').value = c.observacoes || ''
   el('lz-recebimento').value = c.data_recebimento_laboratorio || ''

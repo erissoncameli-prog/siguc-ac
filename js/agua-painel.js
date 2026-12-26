@@ -23,7 +23,7 @@ function aguaPainelChipDelta(delta, sufixo) {
   const classe = Math.abs(delta) < 0.05 ? 'neutro' : (delta > 0 ? '' : 'baixa')
   const icone = Math.abs(delta) < 0.05 ? '' : bico(delta > 0 ? 'arrow-up' : 'arrow-down')
   const sinal = delta > 0 ? '+' : ''
-  return `<span class="adash-delta ${classe}">${icone}${sinal}${delta.toFixed(1)}${sufixo || ''}</span>`
+  return `<span class="adash-delta ${classe}">${icone}${sinal}${aguaIqaTexto(delta)}${sufixo || ''}</span>`
 }
 
 function aguaPainelNomeCurto(nome) {
@@ -31,14 +31,13 @@ function aguaPainelNomeCurto(nome) {
   return n.length > 11 ? n.slice(0, 10) + '…' : n
 }
 
-// `estado`: { chipCampanha, pontoSerie, campanhasBacia, baseLegal }.
-// `chipCampanha` é a campanha única escolhida via chip — quem chama já
+// `estado`: { campanha, pontoSerie, campanhasBacia, baseLegal }.
+// `campanha` é a campanha única escolhida no cartão — quem chama já
 // seta Campanha inicial = Campanha final e remonta `rel` ANTES de
-// montar este estado, então `rel` já vem recortado por ela: chip de
-// campanha ALTERA o recorte exportado (tela e PDF/PPTX/XLSX nunca
-// divergem). `campanhasBacia` é a lista completa de campanhas da bacia
-// carregada (não o recorte atual) — só usada pra desenhar a fileira de
-// chips, senão as outras campanhas sumiriam da lista ao escolher uma.
+// montar este estado: escolher uma campanha ALTERA o recorte exportado
+// (tela e PDF/PPTX/XLSX nunca divergem). `campanhasBacia` é a lista
+// completa da bacia carregada, não a do recorte: senão as outras
+// campanhas sumiriam da lista ao escolher uma.
 // `pontoSerie` continua só de EXIBIÇÃO (escolhe qual ponto o gráfico
 // de evolução traça) — não tira nenhum ponto do relatório exportado,
 // a tabela "Pontos incluídos no relatório" sempre lista todos.
@@ -47,14 +46,14 @@ function aguaPainelNomeCurto(nome) {
 // Resolução CONAMA 357/2005 (fixa, ver aguaPainelBaseLegalHTML).
 function aguaPainelHTML(rel, estado) {
   if (!rel) return '<div class="adash-vazio">Carregando painel...</div>'
-  const { chipCampanha, pontoSerie, campanhasBacia, baseLegal } = estado || {}
+  const { campanha, pontoSerie, campanhasBacia, baseLegal } = estado || {}
   const r = rel.resumo
   const porCampanha = aguaRelPorCampanha(rel)
   const variacao = aguaRelVariacaoIQA(porCampanha)
   const porPonto = aguaRelIqaPorPonto(rel)
   const ranking = aguaRelViolacoesRanking(r, 6)
 
-  // `rel` já vem recortado pela campanha do chip quando um está ativo
+  // `rel` já vem recortado pela campanha escolhida
   // (ver comentário do estado, acima) — a distribuição lê `rel.coletas`
   // direto, nunca um segundo filtro por cima do que já foi filtrado.
   const dist = aguaRelDistribuicaoFaixas(rel.coletas)
@@ -82,7 +81,7 @@ function aguaPainelHTML(rel, estado) {
     <div class="adash-card adash-card-escuro">
       <div class="adash-card-topo"><p class="adash-card-tit" style="color:#fff">IQA médio do período</p><span class="adash-card-mais" style="color:rgba(255,255,255,.35)">•••</span></div>
       <div class="adash-num-linha">
-        <span class="adash-num">${r.iqaMedio != null ? r.iqaMedio.toFixed(1) : '—'}</span>
+        <span class="adash-num">${aguaIqaTexto(r.iqaMedio)}</span>
         ${variacao ? aguaPainelChipDelta(variacao.delta) : ''}
       </div>
       <p class="adash-card-pe">${r.comIQA} de ${r.totalColetas} coleta(s) com índice calculado${variacao ? ` · variação vs. ${esc(variacao.labelAnterior)}` : ''}</p>
@@ -97,46 +96,46 @@ function aguaPainelHTML(rel, estado) {
     </div>
   </div>`
 
-  // Coluna 2: distribuição por faixa (rosca), com chips de campanha.
+  // Coluna 2: distribuição por faixa (rosca), com a escolha da campanha.
   // A lista vem de `campanhasBacia` (TODAS as campanhas da bacia
-  // carregada), não de `porCampanha`/`rel` — que, com o chip ativo, só
+  // carregada), não de `porCampanha`/`rel` — que, com uma campanha escolhida, só
   // teria a própria campanha escolhida.
-  const chipCampanhaAtual = chipCampanha ? (campanhasBacia || []).find(c => c.campanha_id === chipCampanha) : null
-  const chips = [`<button type="button" class="adash-chip ${!chipCampanha ? 'ativo' : ''}" onclick="selecionarChipCampanha('')">Período</button>`]
-    .concat((campanhasBacia || []).map(c => `<button type="button" class="adash-chip ${chipCampanha === c.campanha_id ? 'ativo' : ''}" onclick="selecionarChipCampanha('${esc(c.campanha_id)}')" title="${esc(aguaRelLabelCampanha(c))}">${esc(aguaRelLabelCampanhaCurto(c))}</button>`))
-    .join('')
+  const campanhaAtual = campanha ? (campanhasBacia || []).find(c => c.campanha_id === campanha) : null
+  const opcoes = (campanhasBacia || []).slice().reverse().map(c =>
+    `<option value="${esc(c.campanha_id)}" ${campanha === c.campanha_id ? 'selected' : ''}>${esc(aguaRelLabelCampanha(c))}</option>`).join('')
   html += `<div class="adash-card">
     <div class="adash-card-topo">
       <div><p class="adash-card-tit">Distribuição por faixa do IQA</p>
-        <p class="adash-card-tit-sub">${chipCampanhaAtual ? esc(aguaRelLabelCampanha(chipCampanhaAtual)) : 'Todo o período selecionado'}</p></div>
+        <p class="adash-card-tit-sub">${campanhaAtual ? esc(aguaRelLabelCampanha(campanhaAtual)) : 'Todo o período selecionado'}</p></div>
       <span class="adash-card-mais">•••</span>
     </div>
-    <div class="adash-chips">${chips}</div>
+    <select id="adash-campanha" class="adash-campanha" aria-label="Campanha" onchange="selecionarCampanha(this.value)">
+      <option value="">Todas as campanhas do período</option>${opcoes}</select>
     ${aguaIqaFaixasRoscaHTML(dist.contagem, dist.semIQA)}
     <p class="adash-card-pe">${pctBoas != null ? `${pctBoas.toFixed(0)}% Boa ou Ótima` : 'Sem coleta com índice neste recorte'}${dist.predominante ? ` · faixa predominante: <strong>${esc(dist.predominante)}</strong>` : ''}</p>
   </div>`
 
   // Coluna 3: medidor de conformidade CONAMA
-  const semLimites = r.totalColetas - r.comConama
   html += `<div class="adash-card">
     <div class="adash-card-topo">
       <div><p class="adash-card-tit">Conformidade CONAMA</p>
         <p class="adash-card-tit-sub">Leitura separada do IQA — um rio pode ter índice bom e ainda violar um limite.</p></div>
       <span class="adash-card-mais">•••</span>
     </div>
-    ${aguaIqaGaugeHTML(r.pctConforme, { rotulo: 'das coletas com limite cadastrado', width: 260 })}
+    ${aguaIqaGaugeHTML(r.pctConforme, { rotulo: `de ${formatNum(r.comResultado)} coletas com resultado`, width: 260 })}
     <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px">
       <span class="adash-delta">${r.conforme} conforme</span>
-      <span class="adash-delta baixa">${r.comConama - r.conforme} com violação</span>
-      ${semLimites > 0 ? `<span class="adash-delta neutro">${semLimites} sem limites cadastrados</span>` : ''}
+      <span class="adash-delta baixa">${r.violacao} com violação</span>
+      ${r.parcial > 0 ? `<span class="adash-delta neutro">${r.parcial} com avaliação parcial</span>` : ''}
+      ${r.semLimites > 0 ? `<span class="adash-delta neutro">${r.semLimites} sem limites cadastrados</span>` : ''}
     </div>
-    <p class="adash-card-pe">"Sem limites cadastrados" não é o mesmo que conforme: a classe de enquadramento desses pontos ainda não tem limites na tabela.</p>
+    <p class="adash-card-pe">Conforme é a coleta com os seis parâmetros medidos e dentro do limite. Sem violação e com parâmetro faltando, a avaliação é parcial e fica fora do percentual.</p>
   </div>`
 
   // ── Linha 2 ──────────────────────────────────────────────────
   const barras = porPonto.slice(0, 7).map(p => ({
     label: aguaPainelNomeCurto(p.nome), valor: p.iqaMedio,
-    valorTexto: p.iqaMedio != null ? p.iqaMedio.toFixed(1) : '—',
+    valorTexto: aguaIqaTexto(p.iqaMedio),
     titulo: `${p.nome}${p.rio ? ' · ' + p.rio : ''}`, fraco: p.quarentena,
   }))
   html += `<div class="adash-card adash-span2">
@@ -164,7 +163,7 @@ function aguaPainelHTML(rel, estado) {
       <div class="adash-lista-linha">
         <span class="adash-lista-rank">${i + 1}</span>
         <div style="min-width:0"><div class="adash-lista-nome">${esc(v.label)}</div>
-          <div class="adash-lista-sub">${((v.n / (r.comConama || 1)) * 100).toFixed(0)}% das coletas avaliadas</div></div>
+          <div class="adash-lista-sub">${((v.n / v.de) * 100).toFixed(0)}% das ${formatNum(v.de)} em que foi medido</div></div>
         <span class="adash-lista-val">${v.n}</span>
       </div>`).join('')}</div>`
       : '<p style="font-size:12.5px;color:var(--cinza-500);padding:14px 0">Nenhuma violação de limite CONAMA no recorte — ou nenhum ponto com limites cadastrados para a classe.</p>'}
@@ -184,7 +183,7 @@ function aguaPainelHTML(rel, estado) {
     </div>
     <div class="adash-chips">${rel.pontos.map(p => `
       <button type="button" class="adash-chip ${pontoSel && p.ponto_id === pontoSel.ponto_id ? 'ativo' : ''}" onclick="selecionarPontoSerie('${esc(p.ponto_id)}')">${esc(p.nome)}</button>`).join('')}</div>
-    ${aguaIqaGraficoHTML(serie, { width: 720, height: 210 })}
+    ${aguaIqaGraficoHTML(serie, { width: 720, height: 210, rolar: true })}
   </div>`
 
   // ── Tabela de pontos (o que vai no PDF/PPTX) ─────────────────
@@ -199,7 +198,7 @@ function aguaPainelHTML(rel, estado) {
           <div class="adash-lista-sub">${esc([p.rio, p.municipio].filter(Boolean).join(' · '))}</div></div>
         <div>${esc(p.codigo_ana || '—')}</div>
         <div>${p.nColetas} coleta${p.nColetas !== 1 ? 's' : ''}</div>
-        <div>${p.iqaMedio != null ? `IQA ${p.iqaMedio.toFixed(1)}` : '<span style="color:var(--cinza-400)">sem índice</span>'}
+        <div>${p.iqaMedio != null ? `IQA ${aguaIqaTexto(p.iqaMedio)}` : '<span style="color:var(--cinza-400)">sem índice</span>'}
           ${p.quarentena ? '<span class="badge badge-ouro">quarentena</span>' : ''}</div>
       </div>`).join('')}
   </div>`
@@ -383,6 +382,7 @@ function _aguaPainelLegendaHTML(cfg, sempre) {
     <div class="adash-mapa-legenda-linha">
       <span class="adash-mapa-legenda-chip"><span class="adash-mapa-legenda-dot" style="background:#fff;border:2px solid #16A34A"></span>Conforme</span>
       <span class="adash-mapa-legenda-chip"><span class="adash-mapa-legenda-dot" style="background:#fff;border:3px solid #DC2626"></span>Violação</span>
+      <span class="adash-mapa-legenda-chip"><span class="adash-mapa-legenda-dot" style="background:#fff;border:2px dashed #16A34A"></span>Avaliação parcial</span>
     </div>
     <div class="adash-mapa-legenda-linha" style="margin-top:4px">
       <span class="adash-mapa-legenda-chip">Preenchimento fraco = em conferência</span>
@@ -702,8 +702,7 @@ function aguaPainelColetaDetalheHTML(ponto, c) {
       <div class="modal-footer"><button class="btn btn-secondary" onclick="fecharDetalheColetaPainel()">Fechar</button></div>`
   }
 
-  const semLimites = c.conama_violacoes == null
-  const violou = !semLimites && c.conama_violacoes.length > 0
+  const conama = aguaConama(c)
   const statusLabel = c.status === 'completo' ? 'Completo'
     : c.status === 'quarentena' ? 'Em conferência (quarentena)' : 'Aguardando laudo'
   const params = Object.entries(AGUA_REL_PARAM_LABEL).filter(([campo]) => c[campo] != null)
@@ -727,13 +726,14 @@ function aguaPainelColetaDetalheHTML(ponto, c) {
       <div class="adet-cards">
         <div class="adet-card">
           <span class="adet-card-tit">IQA</span>
-          <strong class="adet-card-valor" style="color:${_agvCor(AGUA_IQA_FAIXA_COR[c.iqa_faixa] || AGUA_SEM_IQA_COR)}">${c.iqa != null ? Number(c.iqa).toFixed(1) : '—'}</strong>
+          <strong class="adet-card-valor" style="color:${_agvCor(AGUA_IQA_FAIXA_COR[c.iqa_faixa] || AGUA_SEM_IQA_COR)}">${aguaIqaTexto(c.iqa)}</strong>
           <span class="adet-card-sub">${esc(c.iqa_faixa || 'Sem dado suficiente')}</span>
         </div>
         <div class="adet-card">
           <span class="adet-card-tit">CONAMA</span>
-          <strong class="adet-card-valor" style="color:${violou ? '#C2410C' : semLimites ? '#9CA3AF' : '#059669'}">${semLimites ? 'Sem limites' : violou ? `${c.conama_violacoes.length} ${c.conama_violacoes.length > 1 ? 'violações' : 'violação'}` : 'Conforme'}</strong>
-          ${violou ? `<span class="adet-card-sub">${esc(c.conama_violacoes.map(v => AGUA_REL_PARAM_LABEL[v] || v).join(', '))}</span>` : ''}
+          <strong class="adet-card-valor" style="color:${conama.cor}">${esc(conama.texto)}</strong>
+          ${conama.estado === 'violacao' ? `<span class="adet-card-sub">${esc(c.conama_violacoes.map(v => AGUA_REL_PARAM_LABEL[v] || v).join(', '))}</span>` : ''}
+          ${conama.nota ? `<span class="adet-card-sub">${esc(conama.nota)}</span>` : ''}
         </div>
       </div>
 
@@ -742,7 +742,7 @@ function aguaPainelColetaDetalheHTML(ponto, c) {
         <div class="adet-params">
           ${params.map(([campo, rotulo]) => `
             <div class="adet-param-linha${c.conama_violacoes?.includes(campo) ? ' adet-param-violado' : ''}">
-              <span>${esc(rotulo)}</span><strong>${Number(c[campo]).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</strong>
+              <span>${esc(rotulo)}</span><strong>${esc(aguaValorTexto(c, campo))}</strong>
             </div>`).join('')}
         </div>` : '<p class="adet-hint">Ainda sem parâmetros lançados — aguardando laudo do laboratório.</p>'}
 

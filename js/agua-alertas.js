@@ -35,7 +35,8 @@ const AGUA_ALERTA_NIVEL = {
 // mostrar de onde veio a referência: "atípico para este ponto
 // (mediana 45, n=31)" é acionável; "valor atípico" não é.
 const AGUA_ALERTA_BASE_ROTULO = {
-  ponto_campanha: 'histórico deste ponto nesta campanha',
+  ponto_campanha: 'histórico deste ponto nesta época do ano',
+  rio_campanha:   'histórico deste rio nesta época do ano',
   ponto:          'histórico deste ponto',
   rio:            'histórico deste rio',
   serie:          'série histórica completa',
@@ -82,7 +83,7 @@ function aguaAlertasDoBaseline(baseline, valores) {
     const acima = v > b.lim_sup
     out.push({
       parametro: par, tipo: 'atipico', nivel: 'confirmar',
-      mensagem: `${acima ? 'Acima' : 'Abaixo'} da faixa histórica deste ponto `
+      mensagem: `${acima ? 'Acima' : 'Abaixo'} da faixa histórica `
         + `(usual ${aguaAlertaNum(b.usual_inf)} a ${aguaAlertaNum(b.usual_sup)}; mediana ${aguaAlertaNum(b.mediana)}).`,
       base: b.base, n: b.n, referencia: b,
     })
@@ -90,12 +91,14 @@ function aguaAlertasDoBaseline(baseline, valores) {
   return out
 }
 
-// Baixa as faixas de um ponto para uso offline. Poucos KB por ponto
-// (22 parâmetros × 2 ordens) — cabe folgado no IndexedDB do aparelho.
+// Baixa as faixas para uso offline: só os parâmetros medidos em campo, nas quatro épocas do ano. Com os 22 seriam
+// ~1.500 linhas, e a API corta em 1.000 sem avisar.
+const AGUA_PARAMS_CAMPO = ['ph', 'od', 'temp_ar', 'temp_amostra', 'turbidez', 'condutividade_eletrica']
 async function aguaAlertasBaixarBaseline(db, pontoIds = null) {
   if (!db) return {}
   let q = db.from('vw_agua_baseline_ponto')
     .select('ponto_id,parametro,ordem,base,n,mediana,usual_inf,usual_sup,lim_inf,lim_sup')
+    .in('parametro', AGUA_PARAMS_CAMPO)
   if (pontoIds?.length) q = q.in('ponto_id', pontoIds)
   const { data, error } = await q
   if (error) { console.warn('[agua-alertas] baseline', error.message); return {} }

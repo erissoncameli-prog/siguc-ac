@@ -115,7 +115,7 @@ async function aSyncUm({ uuid_cliente }) {
 }
 
 // Lista fechada: campo que só existe no aparelho nunca vai ao banco.
-const A_SYNC_CAMPOS = ['uuid_cliente', 'ponto_id', 'campanha_ano', 'campanha_ordem', 'data_coleta', 'hora_coleta', 'coletor_id', 'equipamento_id',
+const A_SYNC_CAMPOS = ['uuid_cliente', 'ponto_id', 'data_coleta', 'hora_coleta', 'coletor_id', 'equipamento_id',
   'temp_ar', 'temp_amostra', 'ph', 'od', 'turbidez', 'condutividade_eletrica', 'codigo_amostra', 'observacoes', 'lat', 'lng']
 
 // A regra é do banco (agua_coleta_enviar, migration 410): grava uma vez, resolve a campanha e só

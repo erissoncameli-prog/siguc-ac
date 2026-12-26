@@ -97,7 +97,7 @@ test.describe('avaliador offline — só compara, não define limiar', () => {
     }, BASE_TURBIDEZ);
     // "atípico para este ponto (mediana 90, n=31)" é acionável;
     // "valor atípico" não é — por isso base e n são obrigatórios.
-    expect(html).toContain('histórico deste ponto nesta campanha');
+    expect(html).toContain('histórico deste ponto nesta época do ano');
     expect(html).toContain('n=31');
     expect(html).toContain('90');
   });
@@ -203,15 +203,18 @@ test.describe('caminho online — a RPC é a autoridade', () => {
   test('baseline baixado é indexado por ponto → ordem → parâmetro', async ({ page }) => {
     await comAvaliador(page);
     const mapa = await page.evaluate(async () => {
-      const db = { from: () => ({ select: () => ({ in: () => Promise.resolve({ data: [
+      const filtros = {}
+      const db = { from: () => ({ select: () => { const q = { in: (c, v) => { filtros[c] = v; return q }, then: r => r({ data: [
         { ponto_id: 'p1', ordem: 'primeira', parametro: 'ph', base: 'ponto', n: 20,
           mediana: 7, usual_inf: 6, usual_sup: 8, lim_inf: 5, lim_sup: 9 },
         { ponto_id: 'p1', ordem: 'segunda', parametro: 'ph', base: 'ponto', n: 20,
           mediana: 6.5, usual_inf: 6, usual_sup: 7, lim_inf: 4, lim_sup: 8 },
-      ] }) }) }) };
-      return aguaAlertasBaixarBaseline(db, ['p1']);
+      ] }) }; return q } }) };
+      return { ...await aguaAlertasBaixarBaseline(db, ['p1']), filtros };
     });
-    // A régua muda com a campanha: pH 8,5 é normal na 1ª e atípico na 2ª.
+    // Só o que o app mede em campo: com os 22 parâmetros passaria de 1.000 linhas, e a API corta sem avisar.
+    expect(mapa.filtros.parametro).toHaveLength(6);
+    // A régua muda com a época do ano: pH 8,5 é normal na cheia e atípico na vazante.
     expect(mapa.p1.primeira.ph.lim_sup).toBe(9);
     expect(mapa.p1.segunda.ph.lim_sup).toBe(8);
   });
@@ -245,8 +248,8 @@ test('app de campo: alerta aparece, mas a coleta é salva assim mesmo', async ({
     App.coletor = { id: 'coletor-teste-0001', nome_completo: 'Teste Coletor' };
     App.pontos = [ponto];
     // Faixa cacheada como a sync teria deixado: turbidez de 12 a 450
-    // neste ponto, na segunda campanha.
-    App.baselines = { 'ponto-teste-0001': { segunda: {
+    // neste ponto, na seca.
+    App.baselines = { 'ponto-teste-0001': { terceira: {
       turbidez: { base: 'ponto', n: 30, mediana: 90, usual_inf: 30, usual_sup: 200, lim_inf: 12, lim_sup: 450 },
     } } };
     await aOfflineSetConfig('baselines', App.baselines);
@@ -259,7 +262,7 @@ test('app de campo: alerta aparece, mas a coleta é salva assim mesmo', async ({
   await page.locator('#tela-form').waitFor({ state: 'visible' });
 
   await page.selectOption('#f-ponto', 'ponto-teste-0001');
-  await page.fill('#f-data', '2026-08-14');            // mês 8 → segunda campanha
+  await page.fill('#f-data', '2026-08-14');            // agosto → seca, terceira época do ano
   await page.fill('#f-temp-amostra', '26.1');
   await page.fill('#f-ph', '7.2');
   await page.fill('#f-turbidez', '980');               // muito acima de 450

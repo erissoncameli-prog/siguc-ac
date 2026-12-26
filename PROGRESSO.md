@@ -5,9 +5,15 @@
 
 ## Estado atual — 26/12/2026
 
-- **ASL Fase 2 no grupo Projetos (26/12, no ramo `claude/project-thread-0vftpu`, aguarda o "sim" do dono)**: o painel "Mesa de decisões" virou
-  `pages/asl.html`. Migration 415 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. `pwa/sw.js`
+- **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
+  `pages/asl.html`. Migration 417 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. `pwa/sw.js`
   frota 135 → 136 (APK novo). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".
+- **Água, entrega 3 da revisão "campanha certa e números honestos" (26/12, na `main`; migrations 415 e 416 em
+  produção)**: quatro campanhas por ano com nome de período ("20º período, 2ª campanha"); as 450 coletas da planilha ligadas à campanha
+  verdadeira; CONAMA parcial fora do percentual (o público vai de 14% para 7% de conformes); "< 1" e 0,025 como no laudo na tela, no PDF, no PPTX,
+  no Excel e na página pública. 209 coletas religadas, IQA de todas igual ao de antes.
+  `pwa/sw.js` agua 54 → 56 (a 55 é de outro ramo). Falta do dono: conferir no laudo cinco coletas com a data provavelmente errada na
+  planilha. **Próximo passo**: entrega 4 (app: tela nova e motivo quando faltar GPS, foto ou medição).
 - **Acesso às pesquisas publicadas, etapa 1 (26/12, na `main`)**: consulta pública com referência,
   "Ler na fonte", "Copiar citação", endereço por estudo e filtro "Só com texto completo". 195 estudos (4 repetidos fora, 1 incluído): 117 com
   texto aberto na fonte, 11 só resumo, 5 restritos, 62 não localizados. Migrations 413 e 414 JÁ aplicadas em produção (compatíveis com a tela antiga). **Endereços achados por mim e conferidos pelo
