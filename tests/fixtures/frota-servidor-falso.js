@@ -4,6 +4,7 @@
 //   srv.rede = false | true        srv.atraso = ms por chamada        srv.recusar[rpc] = 'motivo'
 //   srv.perderResposta[rpc] = n    grava, mas a resposta não chega (n vezes)
 const path = require('path')
+const { fcuLer } = require('../../js/frota-cupom.js')
 const H = n => new Date(Date.now() + n * 3600e3).toISOString()
 const U1 = '00000000-0000-4000-8000-000000000001', U2 = '00000000-0000-4000-8000-000000000002'
 const V1 = '10000000-0000-4000-8000-000000000001', V2 = '10000000-0000-4000-8000-000000000002'
@@ -72,10 +73,12 @@ function criar({ itens = 3 } = {}) {
       srv.viagens.push(v)
       return v
     },
-    frota_registrar_abastecimento(p) {
+    frota_postos_recentes: () => srv.postos || [],
+    frota_cupom_usado: p => srv.abastecimentos.filter(a => a.cupom_chave === fcuLer(p.p_cupom)?.chave && a.status !== 'rejeitado').map(a => ({ codigo: a.codigo, data_hora: a.data_hora, placa: a.placa, meu: a.motorista_id === eu().id })).slice(0, 1),
+    frota_abastecimento_com_cupom(p) {
       if (p.p_viagem_id && !srv.viagens.some(v => v.id === p.p_viagem_id)) erro('viola a chave estrangeira da viagem')
       if (!srv.abastecimentos.some(a => a.uuid_cliente === p.p_uuid_cliente)) {
-        srv.abastecimentos.push({ id: 'a' + srv.abastecimentos.length, uuid_cliente: p.p_uuid_cliente, status: 'pendente', codigo: 'ABAST-2026-0001', motorista_id: eu().id, veiculo_id: p.p_veiculo_id, viagem_id: p.p_viagem_id, data_hora: p.p_data_hora, litros: p.p_litros, litros_final: p.p_litros, valor_total: p.p_valor_total, valor_final: p.p_valor_total, medida_no_abastecimento: p.p_medida, ...(c => ({ placa: c.placa, modelo: c.modelo, medidor: c.medidor }))(veic(p.p_veiculo_id)) })
+        srv.abastecimentos.push({ id: 'a' + srv.abastecimentos.length, uuid_cliente: p.p_uuid_cliente, status: 'pendente', codigo: 'ABAST-2026-0001', motorista_id: eu().id, veiculo_id: p.p_veiculo_id, viagem_id: p.p_viagem_id, data_hora: p.p_data_hora, litros: p.p_litros, litros_final: p.p_litros, valor_total: p.p_valor_total, valor_final: p.p_valor_total, medida_no_abastecimento: p.p_medida, posto_nome: p.p_posto_nome, cupom_chave: fcuLer(p.p_cupom)?.chave, cupom_qr: p.p_cupom, posto_cnpj: fcuLer(p.p_cupom)?.cnpj, ...(c => ({ placa: c.placa, modelo: c.modelo, medidor: c.medidor }))(veic(p.p_veiculo_id)) })
       }
       return {}
     },
@@ -106,7 +109,7 @@ function criar({ itens = 3 } = {}) {
       return { data, error: null }
     } catch (e) { return { data: null, status: 400, error: { message: e.message, code: 'P0001' } } }
   }
-  srv.registros = () => srv.chamadas.filter(c => /^frota_(viagem_|registrar_|reportar_)/.test(c[0]))
+  srv.registros = () => srv.chamadas.filter(c => /^frota_(viagem_|abastecimento_com|reportar_)/.test(c[0]))
   srv.viagem = id => srv.viagens.find(v => v.id === id)
   return srv
 }

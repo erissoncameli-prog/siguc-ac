@@ -13,6 +13,8 @@ on:
       - 'app-frota/**'
       - 'js/frota-atualiza.js'
       - 'js/frota-offline.js'
+      - 'js/leitor-foto*.js'
+      - 'js/vendor/leitor/**'
       - '.github/workflows/frota-apk-conferir.yml'
 
 permissions:
@@ -67,6 +69,7 @@ jobs:
           "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" | grep -iE "allowBackup|enableOnBackInvoked"
 
   # A atualização sem APK (js/frota-atualiza.js) num Android de verdade: troca, volta sozinha se a versão nova não abrir, assinatura.
+  # E o leitor de fotos (js/leitor-foto.js) nessa mesma WebView.
   # Chave de teste, criada aqui e jogada fora.
   atualizar:
     runs-on: ubuntu-latest

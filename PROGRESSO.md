@@ -47,6 +47,12 @@
   Falta: testar em Android e iPhone reais em modo avião. Decisões do dono (26/12): **quatro campanhas por ano**; CONAMA com parâmetro
   faltando sai como "3 de 6 avaliados", fora do percentual; **senha uma vez por sessão**, justificativa só ao mudar valor já gravado; coleta sem
   GPS, foto ou medição nunca trava, o app pergunta o motivo. Próximas: entrega 2 (banco), depois 3 (campanhas e números), 4 (app), 5 (mesa). Regra em `CLAUDE.md`, "Água: campo sem sinal e lançamento na mesa".
+- **App Frota, entrega 4 "menos digitação" (26/12, na `main`)**: QR do cupom
+  identifica a nota e acusa repetido (app e mesa), foto do painel sugere o hodômetro (abastecer, saída e chegada), postos usados há pouco. Migration 416 JÁ
+  aplicada em produção (só acrescenta; o app antigo segue igual). `pwa/sw.js` frota 135 → 136; vai pela atualização sem APK. Depois de publicar: conferir
+  `curl -I https://siguc-ac.vercel.app/js/vendor/leitor/le.onnx.gz` (tem de trazer `access-control-allow-origin: *`). Falta: medir em cupons e
+  painéis de verdade. **Achado, sem mexer**: 1 dos 3 motoristas ativos está sem acesso ao módulo Frota, e no app dele não aparecem a placa nem os
+  abastecimentos; todo motorista novo cai nisso, porque o acesso foi dado uma vez só (migration 183). Regra em `CLAUDE.md`, "App Frota: menos digitação".
 - **App Frota, entrega 3 sem o Firebase (26/12, na `main`)**: o app se atualiza sem baixar APK; erros do aplicativo em Saúde do Sistema; um
   aviso por viagem, atualizado a cada andamento; quem pede viagem dividida em vários veículos passa a ser avisado da aprovação. Migrations
   411 e 412 JÁ aplicadas em produção. `pwa/sw.js` frota 134 → 135 (APK novo). **Este APK precisa ser instalado à mão uma última vez em cada

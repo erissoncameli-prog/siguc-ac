@@ -35,13 +35,19 @@ mkdirSync(join(WWW, 'vendor/fonts'), { recursive: true })
 const ARQUIVOS_JS = [
   'app-erros.js', 'frota-atualiza.js', 'tema.js', 'observability.js', 'queryLogger.js', 'config.js', 'foto-otimizar.js', 'lgpd.js', 'lgpd-campo.js',
   'qrcode-generator.js', 'fotos-privadas.js', 'avatar-foto.js', 'pin-baralho.js', 'luz-nav.js', 'guia-app.js',
-  'frota-campo.js', 'frota-offline.js', 'frota-sync.js', 'frota-notif-local.js', 'frota-wise.js', 'frota-consumo.js', 'frota-passageiros.js',
+  'leitor-foto.js', 'leitor-foto-painel.js', 'frota-cupom.js', 'frota-campo.js', 'frota-offline.js', 'frota-sync.js', 'frota-notif-local.js', 'frota-wise.js', 'frota-consumo.js', 'frota-passageiros.js',
   'frota-viagens-status.js', 'frota-guias.js',
   'frota-casca.js', 'frota-cargas.js', 'frota-registros.js', 'frota-motorista.js', 'frota-solicitante.js', 'frota-gestor.js', 'frota-perfil.js', 'frota-acesso.js',
 ]
 for (const f of ARQUIVOS_JS) {
   copiarJsTranspilado(join(RAIZ, 'js', f), join(WWW, 'js', f))
 }
+
+// Bibliotecas do leitor de fotos: como vieram (só abrem em WebView que dá conta). O motor e os modelos, de 5,5 MB, não entram
+// no pacote: o app baixa uma vez de siguc-ac.vercel.app/js/vendor/leitor/ e confere a impressão digital (js/leitor-foto.js).
+const BIBLIOTECAS = ['zxing-3.1.9.reader.js', 'ort-1.18.0.wasm-core.min.js']
+mkdirSync(join(WWW, 'js/vendor'), { recursive: true })
+for (const f of BIBLIOTECAS) cpSync(join(RAIZ, 'js/vendor', f), join(WWW, 'js/vendor', f))
 
 // ── Logo do Frota (telas de login/bloqueio, se usado) ──────────
 mkdirSync(join(WWW, 'pwa/icons'), { recursive: true })
@@ -145,7 +151,7 @@ writeFileSync(join(WWW, 'index.html'), html)
 const ARQUIVOS_ESPERADOS = [
   'index.html', 'vendor/supabase.js', 'vendor/fonts.css',
   ...ARQUIVOS_CSS.map(f => `css/${f}`),
-  ...ARQUIVOS_JS.map(f => `js/${f}`),
+  ...ARQUIVOS_JS.map(f => `js/${f}`), ...BIBLIOTECAS.map(f => `js/vendor/${f}`),
   'pwa/icons/logo-frota.png',
 ]
 for (const f of ARQUIVOS_ESPERADOS) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa as migrations 406, 407, 411 e 412 (App Frota) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa as migrations 406, 407, 411, 412 e 416 (App Frota) num Postgres 16 local e descartável. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA=54334
@@ -15,3 +15,7 @@ PSQL=(psql -h "$TMP" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -
 sed -n '/^CREATE OR REPLACE FUNCTION frota_aprovar_viagem_multipla/,/^END;/p' "$RAIZ"/supabase/migrations/236_*.sql | sed '$a $$;' | "${PSQL[@]}"
 "${PSQL[@]}" -f "$RAIZ"/supabase/migrations/411_app_erros.sql -f "$RAIZ"/supabase/migrations/412_frota_avisos_por_viagem.sql
 "${PSQL[@]}" -f "$DIR/20_erros_e_avisos.sql"
+echo "CREATE VIEW vw_frota_abastecimentos_detalhe WITH (security_invoker = true) AS SELECT a.*, v.placa, v.combustivel FROM frota_abastecimentos a JOIN frota_veiculos v ON v.id = a.veiculo_id;" | "${PSQL[@]}"
+"${PSQL[@]}" -f "$RAIZ"/supabase/migrations/416_frota_cupom_fiscal.sql
+"${PSQL[@]}" -f "$RAIZ"/supabase/migrations/416_frota_cupom_fiscal.sql
+"${PSQL[@]}" -f "$DIR/30_cupom.sql"

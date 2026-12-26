@@ -170,12 +170,13 @@
       partes: [
         { titulo: 'A lista', alvo: '#tbody', texto: 'Abre só com os **Pendentes**. Para ver os outros, mude o filtro de situação.' },
         { titulo: 'Totais por contrato', alvo: '#tbody-contratos', texto: 'Quanto já foi gasto em cada contrato e em cada fonte. Só contam os validados.' },
+        { titulo: 'Cupom repetido', texto: 'O selo vermelho aparece embaixo do código quando a mesma nota fiscal está em dois abastecimentos. Clique em **Ver** para saber qual é o outro.' },
         { titulo: 'Captura de localização', alvo: '#cfg-gps-abast', texto: 'Ligada, o app guarda onde o abastecimento foi feito.' },
       ],
       palavras: ['fonte', 'hodometro'],
       guias: [
-        { slug: 'frota-validar-abast', titulo: 'Validar um abastecimento', icone: 'check', versao: 1, ...EDITA, passos: [
-          { titulo: 'Olhe as fotos primeiro', alvo: '#tbody', texto: 'Clique em **Ver** na linha. Confira a foto do cupom e a do hodômetro com os números informados.' },
+        { slug: 'frota-validar-abast', titulo: 'Validar um abastecimento', icone: 'check', versao: 2, ...EDITA, passos: [
+          { titulo: 'Olhe as fotos primeiro', alvo: '#tbody', texto: 'Clique em **Ver** na linha. Confira a foto do cupom e a do hodômetro com os números informados. Se houver **Abrir a nota na Sefaz**, dá para comparar com a nota oficial.' },
           { titulo: 'Abra a validação', alvo: '#tbody', acao: 'clique', clicavel: '#tbody .btn-primary', texto: 'Está tudo certo? Siga para a validação.', faca: 'feche os detalhes e clique em **Validar** na linha.' },
           { titulo: 'Escolha o contrato', alvo: '#vl-contrato', texto: 'É o contrato do posto. Embaixo aparece de onde vem o dinheiro.' },
           { titulo: 'Corrija, se precisar', alvo: '#vl-litros-ajust', texto: 'Se o cupom mostra outro número, informe os litros e o valor certos. Se está igual, deixe em branco.' },

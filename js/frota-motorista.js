@@ -137,7 +137,7 @@ function fmDetalheAbastecimento(id) {
     corpo: [fmDet('Situação', `<b>${(FM_ABAST[a.status] || [''])[0]}</b>${recusado && a.motivo_rejeicao ? `<br>${esc(a.motivo_rejeicao)}` : ''}`),
       fmDet('Quando', fcpQuando(a.data_hora)), fmDet('Veículo', `${esc(a.modelo || '')} (${esc(a.placa || '')})`),
       fmDet('Litros', formatNum(a.litros, 2)), fmDet('Total', formatBRL(a.valor_total)), fmDet('Painel', a.medida_no_abastecimento != null ? `${formatNum(a.medida_no_abastecimento, 0)} ${a.medidor === 'horimetro' ? 'h' : 'km'}` : ''),
-      fmDet('Posto', esc(a.posto_nome || ''))].join(''),
+      fmDet('Posto', esc(a.posto_nome || '')), fmDet('Nota', a.cupom_chave ? String(fcuDaChave(a.cupom_chave).numero) : '')].join(''),
     botoes: recusado ? '<button class="fca-pri" data-a="refazer">Registrar de novo</button>' : '',
     aoTocar: (x, { fechar }) => { if (x === 'refazer') { fechar(); abrirAbastecimento(null) } },
   })
@@ -321,6 +321,8 @@ async function etAbrir(tipo, id) {
   el.querySelector('input[type=file]').addEventListener('change', etFoto)
   fmMostrarRede(); fmCorTopo()
   etDesenhar('avancar')
+  const et = _et
+  leitorFotoPronto('painel').then(sim => { if (sim && _et === et && Number(etUltimaLeitura()) > 0) { et.lePainel = true; etPintarFotoPainel() } })
 }
 
 const etNome = () => `${_et.tipo}:${_et.v.id}`
@@ -383,6 +385,7 @@ const ET_CORPO = {
   medidor: () => {
     const av = etAvaliar()
     return `<div class="fet-vis"><output aria-live="polite">${etLeituraTexto()}</output><div class="fet-av ${av.nivel}">${esc(av.texto)}</div></div>
+      <div class="fet-foto" aria-live="polite">${etFotoPainelHTML()}</div>
       <div class="fet-tec">${[1, 2, 3, 4, 5, 6, 7, 8, 9, ',', 0].map(n => `<button type="button" data-a="t:${n}">${n}</button>`).join('')}<button type="button" data-a="t:x" aria-label="Apagar">${bico('backspace')}</button></div>
       <div class="fet-tq"><span id="et-tq-r">Tanque</span><div role="group" aria-labelledby="et-tq-r">${ET_TANQUE.map(([v, n]) => `<button type="button" data-a="tq:${v}" aria-pressed="${_et.tanque === v}">${n}</button>`).join('')}</div></div>`
   },
@@ -406,6 +409,19 @@ const ET_CORPO = {
         <p class="fm-texto fraco">O veículo vai para a manutenção.</p>` : ''}
       <label class="fm-campo">Observações da viagem<textarea data-campo="obs" rows="2" placeholder="Se quiser contar algo">${esc(_et.obs)}</textarea></label>`
   },
+}
+// Só aparece quando o leitor já está no celular e o veículo tem última leitura (é ela que diz qual número do painel é o certo).
+function etFotoPainelHTML() {
+  const p = _et.painel, lido = fmLeituraHTML(p, fcpNumero(_et.leitura), _et.v.veiculo_medidor, 'data-a="usarpainel"')
+  return `${_et.lePainel && !p?.lendo && !p?.valor ? `<button type="button" class="fm-foto-btn" data-a="painel">${bico('camera')} ${p ? 'Outra foto' : 'Ler pela câmera'}</button>` : ''}${lido}`
+}
+function etPintarFotoPainel() { const el = document.querySelector('#fm-etapas .fet-foto'); if (el) el.innerHTML = etFotoPainelHTML() }
+async function etLerPainel(foto) {
+  const et = _et
+  et.painel = { lendo: true }; etPintarFotoPainel()
+  const r = await leitorFotoPainel(foto, etUltimaLeitura(), et.v.veiculo_medidor)
+  if (_et !== et) return
+  et.painel = r || { falhou: true }; etPintarFotoPainel()
 }
 function etItemHTML(i) {
   const r = _et.itens[i]
@@ -446,6 +462,7 @@ function etPintarLeitura() {
   const av = etAvaliar(), el = document.querySelector('#fm-etapas .fet-vis')
   el.querySelector('output').textContent = etLeituraTexto()
   const m = el.querySelector('.fet-av'); m.className = `fet-av ${av.nivel}`; m.textContent = av.texto
+  if (_et.painel?.valor) etPintarFotoPainel()
   etPintarPe()
 }
 function etPintarPe() { document.querySelector('#fm-etapas .fet-pe').innerHTML = ET_PE[etPasso()]() }
@@ -490,6 +507,8 @@ function etToque(e) {
     etPintarPe()
   }
   if (a === 'foto') { _et.fotoDe = +x; const inp = document.querySelector('#fm-etapas input[type=file]'); inp.value = ''; inp.click(); return }
+  if (a === 'painel') { _et.fotoDe = 'painel'; const inp = document.querySelector('#fm-etapas input[type=file]'); inp.value = ''; inp.click(); return }
+  if (a === 'usarpainel') { _et.leitura = String(_et.painel.valor).replace('.', ','); etPintarLeitura() }
   if (a === 'tq') {
     _et.tanque = +x
     b.parentElement.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b))
@@ -519,6 +538,7 @@ function etSeguir() {
 async function etFoto(e) {
   const file = e.target.files?.[0], i = _et?.fotoDe
   if (!file || i == null) return
+  if (i === 'painel') { etLerPainel(file); return }
   const foto = (typeof otimizarFoto === 'function') ? await otimizarFoto(file) : file
   const r = new FileReader()
   r.onload = () => {
