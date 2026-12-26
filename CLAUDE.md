@@ -3773,6 +3773,13 @@ E) Dashboard Executivo por nível (UC / Diretoria / Secretaria)
 - Esta regra é permanente e deve ser seguida em todas as sessões, sem
   precisar ser solicitada novamente.
 
+## Regra do sistema — só a `main` publica na Vercel (26/12/2026)
+O plano gratuito aceita 100 publicações por dia, e as prévias dos ramos `claude/*` gastavam quase tudo: em 26/12 a `main` ficou horas sem chegar ao
+site. `git.deploymentEnabled` no `vercel.json` desliga a prévia de `claude/*`; ramo que ainda não juntou a `main` continua gastando.
+- Depois de publicar na `main`, conferir o estado "Vercel" do commit: recusa por limite NÃO é repetida sozinha, e só a próxima publicação na `main`
+  aceita leva o que faltou. O QA verde não diz que o site mudou.
+- Juntar as mudanças antes de enviar para a `main`: cada envio é uma publicação.
+
 ## Regra do sistema — action de workflow sempre pinada em SHA
 Todo `uses:` de `.github/workflows/` aponta para um SHA de 40
 caracteres, com a versão legível em comentário ao lado
