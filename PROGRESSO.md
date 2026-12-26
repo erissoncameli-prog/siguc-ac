@@ -5,7 +5,7 @@
 
 ## Estado atual — 26/12/2026
 
-- **Acesso às pesquisas publicadas, etapa 2 (26/12, no ramo `claude/gifted-allen-dbfqul`, falta ir à `main`)**: ler e baixar o PDF no próprio site.
+- **Acesso às pesquisas publicadas, etapa 2 (26/12, na `main`)**: ler e baixar o PDF no próprio site.
   Migration 417 JÁ aplicada em produção. **Publicação DESLIGADA**: um administrador liga em Pesquisas › Estudos publicados, com o parecer do Jurídico.
   Enquanto isso a equipe envia (até 50 MB cada) e o DEBIO confere. Começar pelo filtro "Licença aberta, sem PDF" (37 estudos). Nenhum PDF enviado
   ainda: a equipe envia da pasta do Drive. Próxima: etapa 3, pedido de autorização aos autores.
