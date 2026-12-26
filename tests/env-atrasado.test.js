@@ -62,6 +62,20 @@ test('perfil do pesquisador sem conta aberta leva ao login', async ({ page }) =>
   expect(erros).toEqual([])
 })
 
+test('portal do pesquisador abre com o nome da pessoa', async ({ page }) => {
+  const erros = await preparar(page, { sessao: true, tabelas: { pesquisadores: PESQUISADOR, pesquisas: [] } })
+  await page.goto(`${BASE}/pages/portal-pesquisador.html`)
+  await expect(page.locator('#bv-titulo')).toHaveText('Olá, Pessoa')
+  expect(erros).toEqual([])
+})
+
+test('portal do pesquisador sem conta aberta leva ao login', async ({ page }) => {
+  const erros = await preparar(page)
+  await page.goto(`${BASE}/pages/portal-pesquisador.html`)
+  await expect(page).toHaveURL(/login-pesquisador\.html/)
+  expect(erros).toEqual([])
+})
+
 test('nova senha: o link do e-mail abre o formulário, pelo evento da biblioteca', async ({ page }) => {
   const erros = await preparar(page)
   await page.goto(`${BASE}/pages/redefinir-senha-pesquisador.html#access_token=t&refresh_token=r&type=recovery`)
