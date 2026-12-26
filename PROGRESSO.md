@@ -8,6 +8,9 @@
 - **App Água no Capacitor 8.7.2 (26/12, na `main`)**: `android`, `core` e `cli`; o `cap sync` não mudou nada em `app-agua/android` e o APK
   compila (`agua-apk-conferir.yml`). `pwa/sw.js` agua 58 → 59 (APK novo). Falta: num aparelho real, conferir barra do relógio, barra de baixo e
   teclado (o cálculo das margens mudou), câmera e GPS.
+- **E-mail de nova senha em português (26/12, na `main`)**: modelo em `supabase/templates/nova-senha.html`, gravado no Supabase pela rotina
+  `auth-emails.yml`. **Falta (dono)**: conta no Resend com o domínio `siguc.sema.ac.gov.br`, registros no DNS pela TI do Estado e a chave no painel do
+  Supabase. Sem isso, pesquisador fora da equipe do projeto não recebe o e-mail (pela documentação do Supabase; não testado).
 - **Água, entrega 5 da revisão "mesa nova" (26/12, no ar)**: tela Campanha rio por rio, ficha única da coleta com o laudo em
   papel ao lado, laudos em lote, senha uma vez por sessão, histórico e aviso quando duas pessoas mexem na mesma coleta. Migration 426 JÁ aplicada em produção
   (a tela antiga segue funcionando com ela). Sem mudança em `pwa/sw.js` (tela de mesa). Era a última entrega da revisão. **Falta**: cadastrar as datas de campo e
