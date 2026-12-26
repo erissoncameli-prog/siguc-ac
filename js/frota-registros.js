@@ -24,7 +24,7 @@ async function abrirAvulsa() {
     aoTocar: a => { if (a === 'iniciar') confirmarNovaViagemDireta() },
     aoFechar: () => { if (_rascNova) _rascNova.salvar() },
   })
-  await carregarVeiculosDisponiveisAgora()
+  await fmListaVeiculos('nv-veiculo', 'veiculos_cache', fmConsultaDisponiveis, l => { _veiculosDisponiveisAgora = l }, 'Nenhum veículo livre agora')
   const form = document.getElementById('nv-form')
   if (!form) return
   _rascNova = fmRascunhoLigar(form, () => 'avulsa', ['nv-veiculo', 'nv-destino', 'nv-finalidade', 'nv-medida', 'nv-combustivel'])
@@ -51,23 +51,34 @@ function fmTextoLeitura(txt, veic) {
   return fcpAvaliarLeitura(txt, veic.medidor === 'horimetro' ? veic.horimetro_horas : veic.hodometro_km, veic.medidor).texto
 }
 
-async function carregarVeiculosDisponiveisAgora() {
-  let data
-  try {
-    if (!navigator.onLine) throw new Error('offline')
-    const r = await _fComLimite(fmConsultaDisponiveis(), 8e3)
-    if (r.error) throw r.error
-    data = r.data || []
-    await fOfflineSetConfig('veiculos_cache', data)
-  } catch (e) {
-    data = await fOfflineGetConfig('veiculos_cache') || []
+// Lista de veículos numa folha. Com sinal fraco, esperar o servidor deixava o toque até 8 s sem resposta: abre com a
+// lista guardada e troca quando a nova chega, sem mexer no que a pessoa já escolheu. Só o último pedido vale.
+let _fmListaVez = 0
+async function fmListaVeiculos(selId, chave, consulta, receber, vazio) {
+  const vez = ++_fmListaVez
+  const mostrar = async lista => {
+    const l = await fmComLeituras(lista), sel = document.getElementById(selId)
+    if (vez !== _fmListaVez || !sel) return
+    receber(l)
+    const escolhido = sel.value
+    sel.innerHTML = l.length
+      ? '<option value="">Escolha</option>' + l.map(v => `<option value="${v.id}">${esc(v.placa)}, ${esc(v.modelo)}</option>`).join('')
+      : `<option value="">${vazio}</option>`
+    if (l.some(v => v.id === escolhido)) sel.value = escolhido
   }
-  _veiculosDisponiveisAgora = await fmComLeituras(data)
-  const sel = document.getElementById('nv-veiculo')
-  if (!sel) return
-  sel.innerHTML = _veiculosDisponiveisAgora.length
-    ? '<option value="">Escolha</option>' + _veiculosDisponiveisAgora.map(v => `<option value="${v.id}">${esc(v.placa)}, ${esc(v.modelo)}</option>`).join('')
-    : '<option value="">Nenhum veículo livre agora</option>'
+  const buscar = async () => {
+    if (!navigator.onLine) return null
+    try {
+      const r = await _fComLimite(consulta(), 8e3)
+      if (r.error) throw r.error
+      await fOfflineSetConfig(chave, r.data || [])
+      return r.data || []
+    } catch (e) { return null }
+  }
+  const guardada = await fOfflineGetConfig(chave), nova = buscar()
+  if (!guardada?.length) return mostrar(await nova || [])
+  await mostrar(guardada)
+  nova.then(l => { if (l) mostrar(l) })
 }
 
 function ajustarLabelMedidaNV() {
@@ -125,6 +136,7 @@ function fmChecarMedidaMinima(medida, ultima, medidor) {
 
 // ── Abastecimento (evento físico registrado pelo motorista; a
 // gestão valida e vincula ao contrato depois, na mesa) ───────────
+let _fmAbrindo = false // segundo toque enquanto a folha abre não recomeça (apagaria o que já foi digitado)
 let _abastViagemId = null
 let _abastVeiculos = []
 let _abastFotos = { cupom: null, hodometro: null }
@@ -144,6 +156,11 @@ function abPintarFoto(qual) {
 }
 
 async function abrirAbastecimento(viagemId) {
+  if (_fmAbrindo) return
+  _fmAbrindo = true
+  try { await _abrirAbastecimento(viagemId) } finally { _fmAbrindo = false }
+}
+async function _abrirAbastecimento(viagemId) {
   const v = _viagens.find(x => x.id === viagemId) || fmViagemAtivaDoMotorista()
   _abastViagemId = v ? v.id : null
   _abastFotos = { cupom: null, hodometro: null }
@@ -154,8 +171,9 @@ async function abrirAbastecimento(viagemId) {
   if (v) {
     _abastVeiculos = [{ id: v.veiculo_id, placa: v.veiculo_placa, modelo: v.veiculo_modelo, medidor: v.veiculo_medidor, hodometro_km: v.veiculo_hodometro_km, horimetro_horas: v.veiculo_horimetro_horas }]
     document.getElementById('ab-veiculo').innerHTML = `<option value="${v.veiculo_id}" selected>${esc(v.veiculo_placa)}</option>`
+    _fmListaVez++
   } else {
-    await carregarVeiculosAtivosAbastecimento()
+    await fmListaAtivos('ab-veiculo')
   }
   const ov = document.getElementById('modal-abastecimento')
   if (!_rascAbast) {
@@ -175,27 +193,10 @@ function fecharModalAbastecimento() {
   fmEsconderFolha(document.getElementById('modal-abastecimento'))
 }
 
-async function carregarVeiculosAtivosAbastecimento() {
-  let data = null
-  try {
-    if (!navigator.onLine) throw new Error('offline')
-    // Sem viagem em andamento pra travar o veículo automaticamente,
-    // ao menos tira da lista quem fisicamente não poderia estar com o
-    // motorista agora (em manutenção ou baixado). RPC SECURITY DEFINER
-    // (migration 183) — motorista não depende de grant no módulo
-    // Frota pra listar veículos que ele pode usar.
-    const r = await _fComLimite(db.rpc('frota_veiculos_ativos_abastecimento'), 8e3)
-    if (r.error) throw r.error
-    data = r.data || []
-    await fOfflineSetConfig('veiculos_ativos_cache', data)
-  } catch (e) {
-    data = await fOfflineGetConfig('veiculos_ativos_cache') || []
-  }
-  _abastVeiculos = await fmComLeituras(data)
-  const sel = document.getElementById('ab-veiculo')
-  sel.innerHTML = _abastVeiculos.length
-    ? '<option value="">Escolha</option>' + _abastVeiculos.map(v => `<option value="${v.id}">${esc(v.placa)}, ${esc(v.modelo)}</option>`).join('')
-    : '<option value="">Nenhum veículo cadastrado</option>'
+// Sem viagem em andamento para travar o veículo, a lista ao menos tira os que estão em manutenção ou baixados.
+// RPC SECURITY DEFINER (migration 183/184): o motorista não depende de permissão no módulo Frota.
+function fmListaAtivos(selId) {
+  return fmListaVeiculos(selId, 'veiculos_ativos_cache', () => db.rpc('frota_veiculos_ativos_abastecimento'), l => { _abastVeiculos = l }, 'Nenhum veículo cadastrado')
 }
 
 function ajustarLabelMedidaAB() {
@@ -282,7 +283,7 @@ async function confirmarAbastecimento() {
 // abrir a Ordem de Serviço corretiva na mesa (frota-manutencao.html).
 // Mesma trava de veículo do abastecimento: se há viagem em andamento,
 // o defeito é reportado nela; senão, escolhe entre os veículos dele.
-let _defeitoViagemId = null, _defeitoVeiculos = [], _defeitoFotos = []
+let _defeitoViagemId = null, _defeitoFotos = []
 
 // Fotos convertidas para base64 na captura (mesmo motivo do
 // abastecimento: Blob fica inválido em background em iOS/PWA até o
@@ -321,6 +322,11 @@ function renderFotosDefeito() {
 
 let _rascDefeito = null
 async function abrirDefeito(viagemId) {
+  if (_fmAbrindo) return
+  _fmAbrindo = true
+  try { await _abrirDefeito(viagemId) } finally { _fmAbrindo = false }
+}
+async function _abrirDefeito(viagemId) {
   const v = _viagens.find(x => x.id === viagemId) || fmViagemAtivaDoMotorista()
   _defeitoViagemId = v ? v.id : null
   _defeitoFotos = []
@@ -330,14 +336,9 @@ async function abrirDefeito(viagemId) {
   document.getElementById('df-titulo').textContent = v ? `Avisar defeito: ${v.veiculo_modelo}` : 'Avisar defeito'
   if (v) {
     document.getElementById('df-veiculo').innerHTML = `<option value="${v.veiculo_id}" selected>${esc(v.veiculo_placa)}</option>`
+    _fmListaVez++
   } else {
-    // Mesma RPC do abastecimento avulso (183/184): veículo(s) do motorista,
-    // com a frota ativa toda se não houver nenhum configurado.
-    await carregarVeiculosAtivosAbastecimento()
-    _defeitoVeiculos = _abastVeiculos
-    document.getElementById('df-veiculo').innerHTML = _defeitoVeiculos.length
-      ? '<option value="">Escolha</option>' + _defeitoVeiculos.map(x => `<option value="${x.id}">${esc(x.placa)}, ${esc(x.modelo)}</option>`).join('')
-      : '<option value="">Nenhum veículo cadastrado</option>'
+    await fmListaAtivos('df-veiculo')
   }
   const ov = document.getElementById('modal-defeito')
   if (!_rascDefeito) {

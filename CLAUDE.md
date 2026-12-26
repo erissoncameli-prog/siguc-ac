@@ -2671,7 +2671,7 @@ que o motorista está de fato usando. Defesa em 2 camadas:
    sincronizado, consultando a fila local). Se achar, trava o veículo
    (esconde o seletor). Só mostra o seletor livre quando não há
    nenhuma viagem em andamento — nesse caso, exclui da lista veículos
-   em_manutencao/baixado (carregarVeiculosAtivosAbastecimento).
+   em_manutencao/baixado (fmListaAtivos).
 2. Banco (frota_registrar_abastecimento, migration 180): valida de
    novo, server-side — se o motorista tem viagem em_andamento, o
    veículo enviado TEM que ser o dela, senão rejeita. Protege contra
@@ -2721,6 +2721,8 @@ voltar, vibração, tema, linhas e números), `frota-acesso.js` (abertura, login
   que deu certo = `fmConfirmou` (vibra e avisa).
 - Consulta de tela = `fmBuscar` (prazo, faixa "Sem sinal"; `null` = não veio, mantém o que havia). Cópia guardada com dono por `fmGuardar`; a
   necessidade específica do passageiro **não** é guardada para gestão e quem pede (`_fmSemSaude`): é dado de saúde.
+- **Folha abre na hora, com a lista guardada** (`fmListaVeiculos`), e a lista nova entra por trás sem desfazer a escolha. Nunca `await` de
+  servidor antes de abrir uma folha: com sinal fraco o toque fica até 8 s sem resposta.
 - Pedir viagem tem quatro passos com TODOS os campos `f-*` no DOM; rascunho de 24 h. Prazo estourado no envio não repete sozinho.
 - Android: `SystemBars` com `insetsHandling: css` (`--safe-area-inset-*`), abertura verde em `styles.xml`, `allowBackup=false`.
 - Guarda: `tests/frota-app.test.js` (24: sessão vencida, último perfil, voltar, pedido, aprovação, contraste e letra nos dois temas a 320 px).

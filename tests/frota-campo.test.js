@@ -224,6 +224,26 @@ test('abastecimento e defeito fechados sem enviar voltam preenchidos', async ({ 
   await expect(page.locator('#df-descricao')).toHaveValue('')
 })
 
+test('sinal fraco: a folha abre na hora com a lista guardada, e a lista nova não desfaz a escolha', async ({ page }) => {
+  const { srv } = await abrir(page)
+  await expect.poll(() => page.evaluate(() => fOfflineGetConfig('veiculos_ativos_cache').then(x => x?.length || 0))).toBeGreaterThan(0)
+  srv.atraso = 4000
+  srv.veiculos.push({ ...srv.veiculos.find(v => v.id === F.C1), id: 'novo-1', placa: 'NOV0A00' })
+  for (const [botao, prefixo] of [['Avisar defeito', 'df'], ['Abastecer', 'ab']]) {
+    const antes = Date.now()
+    await page.getByRole('button', { name: botao }).click()
+    await page.selectOption(`#${prefixo}-veiculo`, F.C1)
+    expect(Date.now() - antes).toBeLessThan(2500)
+    await page.fill(prefixo === 'df' ? '#df-descricao' : '#ab-posto', 'Texto que fica')
+    await expect(page.locator(`#${prefixo}-veiculo option[value="novo-1"]`)).toHaveCount(1, { timeout: 9000 })
+    await expect(page.locator(`#${prefixo}-veiculo`)).toHaveValue(F.C1)
+    await expect(page.locator(prefixo === 'df' ? '#df-descricao' : '#ab-posto')).toHaveValue('Texto que fica')
+    await page.locator('.modal-overlay.aberto .modal-close').click()
+    await expect(page.locator('.modal-overlay.aberto')).toHaveCount(0)
+    await page.evaluate(async () => { const c = await fOfflineGetConfig('veiculos_ativos_cache'); await fOfflineSetConfig('veiculos_ativos_cache', c.filter(v => v.id !== 'novo-1')) })
+  }
+})
+
 for (const [w, h] of [[320, 568], [360, 640], [430, 932]]) {
   test(`${w}×${h}: nada passa da largura, e o rodapé da etapa fica à vista`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h })
