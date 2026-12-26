@@ -5,6 +5,11 @@
 
 ## Estado atual — 26/12/2026
 
+- **Política de Privacidade do pesquisador (26/12, no ramo `claude/dreamy-rubin-qa4g6w`, FALTA publicar)**: página própria, sem login, ligada ao rodapé, ao
+  cadastro, a Meus dados, à parte Equipe do pedido e ao app de campo (`pwa/sw.js` pesquisa 2 → 3). Migrations 421, 422 e 423 JÁ aplicadas em produção.
+  **A 424 (aviso do portal, v2.0) só se aplica DEPOIS de publicar**, porque aponta para a página nova; o aviso de hoje diz, errado, que nada usa posição nem câmera.
+  A 423 consertou a política geral, que não abria para quem não tem conta desde 12/08. Pendente do dono: Jurídico revisar o texto e designar o Encarregado
+  (lista em `docs/pesquisa/privacidade.md`).
 - **ASL Fase 2 no grupo Projetos (26/12, na `main`)**: o painel "Mesa de decisões" virou
   `pages/asl.html`. Migration 418 JÁ aplicada em produção (só acrescenta) e a planilha e as pendências do painel antigo já estão no banco. Sem mudança
   em `pwa/sw.js` (tela de mesa). Quem vê hoje: só super_admin; os outros precisam ser liberados. Regra em `CLAUDE.md`, "ASL Fase 2".

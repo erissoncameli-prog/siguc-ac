@@ -6278,6 +6278,11 @@ Login, cadastro, senha, `portal-pesquisador` (Minhas pesquisas), Meus dados, ped
 - **`db` só existe depois de `ptPronto`**: começar por `ptIniciar(fn)`. Foi por usar antes que as telas ficavam presas em "Carregando".
 - **O portal abre no que falta fazer**: a vez vem de `psqVezPesquisador`, com `pesq_detalhe` nas etapas de termos e relatórios (só a linha da pesquisa
   cobraria de novo o termo já enviado).
+- **Privacidade = `pages/privacidade-pesquisador.html`** (sem login; texto no banco, tipo `politica_pesquisa`, migration 422; nota jurídica em
+  `docs/pesquisa/privacidade.md`). Tipo próprio: `lgpdDocumentoVigente('politica_privacidade')` espera uma linha só. Campo novo, QR, app ou serviço de fora ⇒ versão nova
+  do texto **e** do `aviso_pesquisa` (é ele que pede a ciência).
+- **Policy de escrita `FOR ALL` também roda na leitura do visitante**: se consulta `usuarios`, a página pública cai com "permission denied for function" (a política geral
+  ficou fora do ar de 12/08 a 26/12/2026). Policy de escrita leva `TO authenticated`; tabela lida sem conta entra em `supabase/tests/lgpd/10_politica_sem_conta.sql`.
 - **Rascunho do pedido** em `localStorage`, por conta (`ptRascunhoChave`): tem CPF da equipe, então some ao enviar, ao sair e depois de 60 dias. Pedido que caiu
   no meio do envio continua o MESMO (`enviado`), nunca abre outro. Arquivo não entra no rascunho.
 - Guarda: `tests/pesquisa-acesso.test.js` (contraste, letra e largura a 360 px nos dois temas, em todas as páginas).

@@ -30,7 +30,7 @@ function ptTopo(logado) {
 async function ptRodape() {
   const f = $('pt-rodape'); if (!f) return
   f.className = 'pt-rodape'
-  f.innerHTML = '<div><span class="pt-logos" hidden></span><p>Secretaria de Estado do Meio Ambiente do Acre</p><a href="privacidade.html">Privacidade</a><a href="../index.html">Sou servidor</a></div>'
+  f.innerHTML = '<div><span class="pt-logos" hidden></span><p>Secretaria de Estado do Meio Ambiente do Acre</p><a href="privacidade-pesquisador.html">Privacidade</a><a href="../index.html">Sou servidor</a></div>'
   try {
     await ptPronto
     const { data } = await db.from('config_sistema').select('dados').eq('id', 1).single(), l = data?.dados?.logos || {}

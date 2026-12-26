@@ -140,3 +140,20 @@ body.mesa .portal .pt-campo [aria-invalid="true"] { border-color: var(--erro); }
 .portal .status-badge.pt-sit { font-size: 28px; } .pt-quem { font-size: 19px; font-weight: 600; margin-top: 6px; } .ac-pre { overflow-wrap: anywhere; }
 .pt-cartao > h2 + :is(.pt-dupla, .pt-tripla) > .pt-campo { margin-top: 8px; }
 @media (max-width: 640px) { .pt-so-largo { display: none; } .pt-so-largo + span::first-letter { text-transform: uppercase; } .pt-so-largo + span { display: inline-block; } }
+
+/* Política de Privacidade (js/portal-privacidade.js) */
+.pv-indice ul { list-style: none; padding: 0; columns: 2; column-gap: 28px; } .pv-indice li { break-inside: avoid; } .pv-indice a { display: inline-block; padding: 5px 0; font-weight: 500; }
+.pv-texto { overflow-wrap: anywhere; margin-top: 28px; } .pv-texto :is(p, ul, ol) { margin-top: 12px; max-width: 68ch; } .pv-texto :is(ul, ol) { padding-left: 22px; } .pv-texto li + li { margin-top: 6px; }
+.portal .pv-texto h2 { font-size: 21px; margin-top: 44px; } .portal .pv-texto h3 { font-size: 17px; margin-top: 28px; } .pv-texto :is(h2, h3) + * { margin-top: 8px; }
+.pv-texto table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 15px; } .pv-texto :is(th, td) { padding: 12px 14px 12px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--lin); }
+body.mesa .portal .pv-texto th { border-top: 0; font-size: 14px; font-weight: 600; color: var(--txt-2); background: none; } .pv-texto td:first-child { font-weight: 600; min-width: 110px; }
+.pv-hash { margin-top: 24px; overflow-wrap: anywhere; } .portal #contato { margin-top: 44px; scroll-margin-top: 16px; }
+@media (max-width: 760px) {
+  .pv-indice ul { columns: 1; } .pv-indice a { padding: 9px 0; }
+  .pv-texto :is(table, tbody, tr, td) { display: block; } .pv-texto thead { display: none; } .pv-texto tr { padding: 14px 0; border-top: 1px solid var(--lin); }
+  .pv-texto td { padding: 0; border: 0; } .pv-texto td + td { margin-top: 10px; } .pv-texto td + td::before { content: attr(data-col); display: block; font-size: 14px; color: var(--txt-2); } .pv-texto td:first-child { font-size: 16px; }
+}
+@media print {
+  .pt-topo, .pt-rodape, .pv-indice, #pv-acoes, .toast-pub { display: none !important; } .portal, .pt-cartao { background: none; box-shadow: none; } .pt-lim { max-width: none; padding: 0; }
+  .pv-texto :is(h2, h3) { break-after: avoid; } .pv-texto :is(tr, li) { break-inside: avoid; }
+}
