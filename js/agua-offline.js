@@ -3,7 +3,8 @@
 // filhos (fauna/participantes do Brigadas) — é uma linha só, campo e
 // laboratório juntos (mesmo desenho de agua_coletas, migration 248).
 // Estados: pendente → enviando → confirmado. Confirmados retidos 7
-// dias como backup; pendentes nunca apagados.
+// dias como backup; pendentes nunca apagados. Pendente com `recusa` =
+// o servidor não aceitou: espera a pessoa corrigir ou mandar de novo.
 
 const DB_NAME    = 'siguc_agua_v1'
 const DB_VERSION = 1
@@ -102,7 +103,7 @@ async function aOfflineSalvar(registro) {
   const payload = {
     ...registro,
     status:    'pendente',
-    criado_em: new Date().toISOString(),
+    criado_em: registro.criado_em || new Date().toISOString(),   // corrigida na fila mantém a original
     foto_blob: foto64,
   }
 
@@ -133,6 +134,70 @@ async function aOfflineListarTodos() {
     req.onsuccess = () => res((req.result || []).sort((a, b) => b.criado_em.localeCompare(a.criado_em)))
     req.onerror   = () => rej(req.error)
   })
+}
+
+async function aOfflineLer(uuid_cliente) {
+  const db = await aOfflineInit()
+  return new Promise((res, rej) => {
+    const req = db.transaction('registros', 'readonly').objectStore('registros').get(uuid_cliente)
+    req.onsuccess = () => res(req.result || null)
+    req.onerror   = () => rej(req.error)
+  })
+}
+
+async function aOfflineRemover(uuid_cliente) {
+  const db = await aOfflineInit()
+  return new Promise((res, rej) => {
+    const tx = db.transaction('registros', 'readwrite')
+    tx.objectStore('registros').delete(uuid_cliente)
+    tx.oncomplete = () => res()
+    tx.onerror    = () => rej(tx.error)
+  })
+}
+
+// Muda a coleta só se ela estiver parada na fila (nem indo, nem aberta para correção).
+// Devolve a coleta, ou null se já não estava disponível.
+async function aOfflinePegar(uuid_cliente, mudanca) {
+  const db = await aOfflineInit()
+  return new Promise((res, rej) => {
+    let achou = null
+    const tx = db.transaction('registros', 'readwrite'), store = tx.objectStore('registros')
+    const get = store.get(uuid_cliente)
+    get.onsuccess = () => {
+      const r = get.result
+      if (!r || r.status !== 'pendente' || r.em_correcao) return
+      achou = { ...r, ...mudanca }
+      store.put(achou)
+    }
+    tx.oncomplete = () => res(achou)
+    tx.onerror    = () => rej(tx.error)
+  })
+}
+
+// App fechado no meio de um envio deixa a coleta em 'enviando' para sempre.
+// Devolve à fila; reenviar é seguro (mesmo uuid_cliente). Só chamar sem envio em curso.
+async function aOfflineDestravar() {
+  const db = await aOfflineInit()
+  return new Promise((res, rej) => {
+    let n = 0
+    const tx  = db.transaction('registros', 'readwrite')
+    const req = tx.objectStore('registros').index('status').openCursor(IDBKeyRange.only('enviando'))
+    req.onsuccess = ev => {
+      const c = ev.target.result
+      if (!c) return
+      c.update({ ...c.value, status: 'pendente' }); n++
+      c.continue()
+    }
+    tx.oncomplete = () => res(n)
+    tx.onerror    = () => rej(tx.error)
+  })
+}
+
+// Correção interrompida (app fechado com o formulário aberto): a coleta volta a ser enviada como estava.
+async function aOfflineSoltarCorrecoes() {
+  for (const r of await aOfflineListarPendentes()) {
+    if (r.em_correcao) await aOfflineMarcar(r.uuid_cliente, 'pendente', { em_correcao: false })
+  }
 }
 
 // ── Atualização de status ─────────────────────────────────────

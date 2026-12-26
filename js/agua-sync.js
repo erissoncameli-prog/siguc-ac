@@ -5,29 +5,21 @@
 // confirmar. Sem poll de correções: agua_coletas não tem fluxo de
 // validação/rejeição como registros_campo.
 //
-// Idempotência via uuid_cliente (UNIQUE parcial, migration 257) —
-// mesmo padrão do Brigadas (upsert simples), não a RPC SECURITY
-// DEFINER do Frota: quem grava aqui já é o mesmo usuário de mesa com
-// pode_editar('agua'), não há elevação de privilégio a proteger.
+// Idempotência por uuid_cliente (UNIQUE, migration 257b): reenviar não
+// duplica nem regrava. Queda de rede não é erro — só recusa do servidor
+// aparece para a pessoa, com o motivo (js/agua-campo.js).
 
-const SYNC_BACKOFF = [2000, 4000, 8000, 16000]
 let _aSyncRunning = false
+const A_RECUSA_ESPERA = 60 * 60e3   // recusada: tenta sozinha de novo no máximo 1 vez por hora
 
 // ── Renovar sessão antes de sincronizar ───────────────────────
+// 'ok' | 'sem_sessao' (o servidor encerrou) | 'sem_conexao' (não deu para saber)
 async function aSyncGarantirSessao() {
-  try {
-    const { data: { session } } = await db.auth.getSession()
-    if (!session) return 'sem_sessao'
-    const expiresAt = (session.expires_at ?? 0) * 1000
-    if (Date.now() > expiresAt - 5 * 60 * 1000) {
-      const { error } = await db.auth.refreshSession()
-      if (error) { console.warn('[agua-sync] refresh falhou:', error.message); return 'refresh_falhou' }
-    }
-    return 'ok'
-  } catch (e) {
-    console.warn('[agua-sync] garantirSessao:', e.message)
-    return 'refresh_falhou'
-  }
+  const r = await aComPrazo(db.auth.getSession(), 15000)
+  if (r?.data?.session) return 'ok'
+  let guardada = null
+  try { guardada = localStorage.getItem(A_SESSAO) } catch (e) { /* sem acesso */ }
+  return guardada ? 'sem_conexao' : 'sem_sessao'
 }
 
 // ── Teste real de conectividade ───────────────────────────────
@@ -50,43 +42,52 @@ async function aSyncTemConexao() {
 
 // ── Ponto de entrada público ──────────────────────────────────
 // Retorna: 'ok' | 'vazio' | 'sem_conexao' | 'sem_sessao' | 'ocupado'
-async function aSyncRodar() {
+// `manual` = a pessoa tocou em Sincronizar: tenta também as recusadas.
+async function aSyncRodar({ manual = false } = {}) {
   if (_aSyncRunning || !db) return 'ocupado'
   _aSyncRunning = true
   try {
-    const pendentes = await aOfflineListarPendentes()
-    if (!pendentes.length) return 'vazio'
+    if (await aOfflineDestravar()) aSyncEmitir('fila', {})
 
+    const prontas = await aSyncProntas(manual)
+    if (!prontas.length) return 'vazio'
     if (!await aSyncTemConexao()) return 'sem_conexao'
 
     const sessao = await aSyncGarantirSessao()
-    if (sessao === 'sem_sessao') {
-      aSyncEmitir('erro', { uuid: null, err: 'Sessão expirada — abra o app e faça login novamente' })
-      return 'sem_sessao'
+    if (sessao !== 'ok') {
+      if (sessao === 'sem_sessao') aSyncEmitir('sem-sessao', {})
+      return sessao
     }
-
-    await aSyncExecutar()
-    return 'ok'
+    const caiu = await aSyncExecutar(prontas)
+    if (caiu === 'sessao') aSyncEmitir('sem-sessao', {})
+    return caiu ? (caiu === 'sessao' ? 'sem_sessao' : 'sem_conexao') : 'ok'
   } finally {
     _aSyncRunning = false
   }
 }
 
-async function aSyncExecutar() {
-  const pendentes = await aOfflineListarPendentes()
-  if (!pendentes.length) return
+// Fora da vez: a que está aberta para correção e a recusada há menos de uma hora.
+async function aSyncProntas(manual) {
+  const agora = Date.now()
+  return (await aOfflineListarPendentes())
+    .filter(r => !r.em_correcao && (manual || !r.recusa || agora - r.recusa.em > A_RECUSA_ESPERA))
+    .sort((a, b) => (a.criado_em || '').localeCompare(b.criado_em || ''))
+}
 
-  let ok = 0, erros = 0
-  aSyncEmitir('sync-start', { total: pendentes.length })
-
-  for (const reg of pendentes) {
-    const sucesso = await aSyncUm(reg)
-    if (sucesso) ok++; else erros++
-    aSyncEmitir('sync-progresso', { ok, erros, total: pendentes.length })
+// Devolve o que interrompeu ('rede' | 'sessao') ou null. O que sobrou fica na fila, sem aviso de erro.
+async function aSyncExecutar(lista) {
+  let ok = 0, erros = 0, caiu = null
+  aSyncEmitir('sync-start', { total: lista.length })
+  for (const reg of lista) {
+    const r = await aSyncUm(reg)
+    if (r === 'rede' || r === 'sessao') { caiu = r; break }
+    if (r === 'ok') ok++
+    if (r === 'recusada') erros++
+    aSyncEmitir('sync-progresso', { ok, erros, total: lista.length })
   }
-
   await aOfflinePurgar()
-  aSyncEmitir('sync-fim', { ok, erros, total: pendentes.length })
+  aSyncEmitir('sync-fim', { ok, erros, total: lista.length, caiu: !!caiu })
+  return caiu
 }
 
 // ── Resolve (ou cria) a campanha do ano/ordem — UNIQUE(ano,ordem)
@@ -107,35 +108,51 @@ async function aSyncResolverCampanha(ano, ordem) {
   return data.id
 }
 
-async function aSyncUm(reg) {
-  if (!db) return false
-  await aOfflineMarcar(reg.uuid_cliente, 'enviando')
-
+// 'ok' | 'recusada' | 'rede' | 'sessao' | 'pulada' (corrigindo ou descartada enquanto a fila andava)
+async function aSyncUm({ uuid_cliente }) {
+  const reg = await aOfflinePegar(uuid_cliente, { status: 'enviando' })
+  if (!reg) return 'pulada'
   try {
     const campanhaId = await aSyncResolverCampanha(reg.campanha_ano, reg.campanha_ordem)
     const fotoUrl = await aSyncUploadFoto(reg)
-
-    const payload = aSyncMontarPayload(reg, campanhaId, fotoUrl)
-    const { error } = await db
-      .from('agua_coletas')
-      .upsert(payload, { onConflict: 'uuid_cliente' })
-    if (error) throw error
+    await aSyncGravar(reg, aSyncMontarPayload(reg, campanhaId, fotoUrl))
 
     await aOfflineMarcar(reg.uuid_cliente, 'confirmado', {
-      sincronizado_em: new Date().toISOString(),
-      ultimo_erro: null,
+      sincronizado_em: new Date().toISOString(), recusa: null, ultimo_erro: null,
     })
     aSyncEmitir('confirmado', { uuid: reg.uuid_cliente })
-    return true
-
+    return 'ok'
   } catch (err) {
-    const msg = [err?.message, err?.details, err?.hint, err?.code]
-      .filter(Boolean).join(' | ')
-      || (err && typeof err === 'object' ? JSON.stringify(err) : String(err))
     console.warn('[agua-sync] erro em', reg.uuid_cliente, err)
-    await aOfflineMarcar(reg.uuid_cliente, 'pendente', { ultimo_erro: msg })
-    aSyncEmitir('erro', { uuid: reg.uuid_cliente, err: msg })
-    return false
+    if (aErroDeRede(err) || aErroDeSessao(err)) {
+      await aOfflineMarcar(reg.uuid_cliente, 'pendente')
+      return aErroDeSessao(err) ? 'sessao' : 'rede'
+    }
+    const recusa = { motivo: aMotivoRecusa(err), codigo: String(err?.code || ''), em: Date.now() }
+    await aOfflineMarcar(reg.uuid_cliente, 'pendente', { recusa, ultimo_erro: null })
+    aSyncEmitir('recusada', { uuid: reg.uuid_cliente, motivo: recusa.motivo })
+    return 'recusada'
+  }
+}
+
+// O reenvio nunca passa por cima do que já chegou: a mesa pode ter lançado o laudo nesse
+// meio-tempo, e regravar trocaria até o código do frasco (o gatilho do banco gera outro).
+async function aSyncGravar(reg, payload) {
+  const { data, error } = await db.from('agua_coletas')
+    .upsert(payload, { onConflict: 'uuid_cliente', ignoreDuplicates: true })
+    .select('id')
+  if (error) throw error
+  if (data?.length || !reg.corrigido_em) return
+
+  // Já estava no sistema e foi corrigida aqui depois: a correção vale enquanto não há laudo.
+  const { uuid_cliente, ...campos } = payload
+  if (campos.codigo_amostra == null) delete campos.codigo_amostra
+  const r = await db.from('agua_coletas').update(campos)
+    .eq('uuid_cliente', uuid_cliente).eq('status', 'aguardando_lab').is('excluido_em', null)
+    .select('id')
+  if (r.error) throw r.error
+  if (!r.data?.length) {
+    throw Object.assign(new Error('Esta coleta já está no sistema e o laudo já foi lançado. Peça a correção a quem cuida dos laudos e descarte esta cópia.'), { code: 'AGUA_JA_RECEBIDA' })
   }
 }
 
@@ -156,45 +173,31 @@ async function aSyncUploadFoto(reg) {
   if (!item) return null
   if (typeof item === 'string' && item.startsWith('http')) return item
 
-  const blob = (typeof item === 'string') ? aSyncBase64ParaBlob(item) : item
-  const ext  = blob.type?.includes('png') ? 'png' : 'jpg'
-  const path = `${reg.uuid_cliente}/foto.${ext}`
+  if (reg.foto_enviada) return reg.foto_enviada   // já subiu numa tentativa anterior
 
-  let ok = false, lastErr = null
-  for (let t = 0; t <= SYNC_BACKOFF.length; t++) {
-    const { error } = await db.storage
-      .from('agua-fotos-campo')
-      .upload(path, blob, { upsert: true, contentType: blob.type ?? 'image/jpeg' })
-    if (!error) { ok = true; break }
-    lastErr = error
-    if (t < SYNC_BACKOFF.length) await aSyncSleep(SYNC_BACKOFF[t])
-  }
-  if (!ok) {
-    const detail = lastErr ? (lastErr.message || lastErr.error || JSON.stringify(lastErr)) : 'sem detalhe'
-    throw new Error(`Falha no upload da foto: ${detail}`)
-  }
+  const blob = (typeof item === 'string') ? aSyncBase64ParaBlob(item) : item
+  const path = `${reg.uuid_cliente}/foto.${fotoExtDoTipo(blob)}`
+  const { error } = await db.storage.from('agua-fotos-campo')
+    .upload(path, blob, { upsert: true, contentType: blob.type || 'image/jpeg' })
+  if (error) throw error
   const { data: { publicUrl } } = db.storage.from('agua-fotos-campo').getPublicUrl(path)
+  await aOfflineMarcar(reg.uuid_cliente, 'enviando', { foto_enviada: publicUrl })
   return publicUrl
 }
 
 // ── Monta payload de agua_coletas a partir do registro local ──
-function aSyncMontarPayload(reg, campanhaId, fotoUrl) {
-  const {
-    foto_blob, status, ultimo_erro, sincronizado_em,
-    campanha_ano, campanha_ordem, // → campanha_id (resolvido acima)
-    lat, lng,                     // → localizacao (PostGIS)
-    criado_em,
-    ...rest // ponto_id, data_coleta, hora_coleta, coletor_id, codigo_amostra,
-            // temp_ar, temp_amostra, ph, od, turbidez, condutividade_eletrica,
-            // observacoes, uuid_cliente
-  } = reg
+// Lista fechada: campo que só existe no aparelho nunca vai ao banco.
+const A_SYNC_CAMPOS = ['uuid_cliente', 'ponto_id', 'data_coleta', 'hora_coleta', 'coletor_id', 'equipamento_id',
+  'temp_ar', 'temp_amostra', 'ph', 'od', 'turbidez', 'condutividade_eletrica', 'codigo_amostra', 'observacoes']
 
+function aSyncMontarPayload(reg, campanhaId, fotoUrl) {
+  const p = Object.fromEntries(A_SYNC_CAMPOS.map(c => [c, reg[c] ?? null]))
   return {
-    ...rest,
+    ...p,
     campanha_id: campanhaId,
     foto_url:    fotoUrl ?? null,
-    localizacao: (lat != null && lng != null)
-      ? `SRID=4326;POINT(${lng} ${lat})`
+    localizacao: (reg.lat != null && reg.lng != null)
+      ? `SRID=4326;POINT(${reg.lng} ${reg.lat})`
       : null,
   }
 }
@@ -211,11 +214,9 @@ function aSyncEmitir(event, detail) {
   ;(_aSyncListeners[event] || []).forEach(fn => fn(detail))
 }
 
-function aSyncSleep(ms) { return new Promise(r => setTimeout(r, ms)) }
-
+// Tudo o que ainda não chegou ao sistema, inclusive a que está sendo enviada.
 async function aSyncContarPendentes() {
-  const lista = await aOfflineListarPendentes()
-  return lista.length
+  return (await aOfflineListarTodos()).filter(r => r.status !== 'confirmado').length
 }
 
 // ── Background Sync via Service Worker ───────────────────────

@@ -821,6 +821,22 @@ body { margin: 0; }
 }
 .btn-icon:active { background: rgba(0,0,0,.12); }
 .btn-icon.btn-danger { color: var(--combate); }
+.gps-card.compact { display: flex; align-items: center; gap: 12px; }
+.gps-card.compact .gps-coords, .gps-card.compact .gps-acc { display: block; }
+.gps-card.compact .gps-acc { font-size: 12px; color: rgba(255,255,255,.72); }
+.btn-gps {
+  flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.14); color: #fff; font: 600 14px var(--font-ui); cursor: pointer;
+}
+.btn-gps:disabled, .btn-salvar:disabled { opacity: .7; cursor: default; }
+.btn-gps:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.form-aviso {
+  display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 14px; border-radius: 12px;
+  background: #EFF6FF; color: #1E3A5F; font-size: 13px;
+}
+.form-aviso[hidden] { display: none; }
+.form-aviso > span { flex: 1; }
+.form-aviso .btn-link { margin: 0; padding: 8px 0; color: #1D4ED8; white-space: nowrap; }
 
 /* ── Natureza chevron ───────────────────────────────────── */
 .natureza-chevron { color: rgba(255,255,255,.6); font-size: 22px; }
@@ -889,6 +905,8 @@ body { margin: 0; }
   background: rgba(239,68,68,.08); color: #dc2626;
   border-color: rgba(239,68,68,.25);
 }
+.home-fila-card > div { flex: 1; min-width: 0; color: #78350F; }
+.home-fila-card .btn-link { margin: 0; padding: 10px 4px; color: #92400E; font-weight: 700; white-space: nowrap; }
 .fila-icone { font-size: 18px; flex-shrink: 0; }
 
 /* ── Nav flutuante (nomes reais do HTML) ────────────────── */
@@ -1155,6 +1173,15 @@ body { margin: 0; }
   border-left: 4px solid #db2777;
   background: #fdf2f8;
 }
+.sync-item { flex-wrap: wrap; }
+.sync-item > .sync-erro-msg { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.4; }
+.sync-acoes { flex-basis: 100%; display: flex; gap: 8px; }
+.sync-acoes button {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  border-radius: 12px; border: 1px solid #D1D5DB; background: #fff; color: var(--ink-d); font: 600 14px var(--font-ui); cursor: pointer;
+}
+.sync-acoes button svg { width: 16px; height: 16px; }
+.sync-acoes button:focus-visible { outline: 2px solid var(--prim); outline-offset: 2px; }
 .sync-icon { font-size: 20px; flex-shrink: 0; }
 .sync-info { flex: 1; font-size: 13px; }
 .sync-info strong { display: block; font-weight: 600; margin-bottom: 2px; }
@@ -1393,6 +1420,11 @@ body { margin: 0; }
 .btn-ver-mais:active { background: #F3F4F6; }
 .sync-status { font-size: 12px; font-weight: 600; }
 .sync-pendente { color: var(--alerta); }
+.sync-item strong { color: var(--ink-d); }
+.sync-status.sync-pendente { color: #92400E; }
+.sync-status.sync-recusada, .sync-item > .sync-erro-msg { color: #B91C1C; }
+.form-label .un { text-transform: none; }   /* em maiúsculas, µS/cm vira MS/CM: outra unidade */
+.lock-erro { max-width: 320px; text-align: center; }
 .sync-enviando { color: var(--monit); }
 .sync-confirmado { color: var(--prim); }
 

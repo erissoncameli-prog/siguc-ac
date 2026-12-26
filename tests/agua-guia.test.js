@@ -319,7 +319,7 @@ test('modo treinamento: coleta não entra na fila real nem gasta código reserva
   await ligarTreinamento(page);
 
   await page.evaluate(async () => {
-    abrirFormulario();
+    await abrirFormulario();
     document.getElementById('f-ponto').value = 'ponto-guia';
     document.getElementById('f-data').value = '2026-08-30';
     document.getElementById('f-ph').value = '7.1';
@@ -351,7 +351,7 @@ test('sair do modo treinamento devolve o app ao normal e a coleta volta a valer'
   await expect(page.locator('#treino-faixa')).toBeHidden();
 
   await page.evaluate(async () => {
-    abrirFormulario();
+    await abrirFormulario();
     document.getElementById('f-ponto').value = 'ponto-guia';
     document.getElementById('f-data').value = '2026-08-30';
     await salvarRegistro();

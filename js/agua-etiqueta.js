@@ -62,6 +62,11 @@ async function aEtqConsumirCodigo() {
 
 // Reservar online (RPC) — exige conexão/sessão, chamado da tela de
 // Config antes de ir a campo. `db` é o cliente global (js/config.js).
+// A coleta não pôde ser gravada: o código volta para o começo da fila.
+async function aEtqDevolverCodigo(codigo) {
+  await aOfflineSetConfig(AETQ_CHAVE_POOL, [{ codigo }, ...await aEtqListarPool()])
+}
+
 async function aEtqReservarOnline(qtd) {
   if (!db) throw new Error('Sem conexão — reserve os códigos com internet, antes de ir a campo.')
   const { data, error } = await db.rpc('agua_reservar_codigos', { p_qtd: qtd })

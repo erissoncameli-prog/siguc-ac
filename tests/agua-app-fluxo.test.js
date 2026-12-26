@@ -221,7 +221,7 @@ test('sincronização move pendente → confirmado e monta o payload esperado', 
           }
           if (tabela === 'agua_coletas') {
             capturado = payload
-            return Promise.resolve({ error: null })
+            return { select: async () => ({ data: [{ id: 'c1' }], error: null }) }
           }
           throw new Error('upsert inesperado em ' + tabela)
         },

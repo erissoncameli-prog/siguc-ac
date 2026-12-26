@@ -157,6 +157,7 @@ const SHELLS = {
     '/js/qrcode-generator.js',
     '/js/guia-app.js',
     '/js/agua-guias.js',
+    '/js/agua-campo.js',
     '/js/agua-offline.js',
     '/js/agua-sync.js',
     '/js/etiqueta-termica.js',
@@ -256,13 +257,20 @@ const SHELLS = {
 const APP_SHELL = SHELLS[APP]
 
 // ── Install: pré-cache do app shell (resiliente a falhas de CDN) ─
-self.addEventListener('install', ev => {
-  ev.waitUntil(
-    caches.open(CACHE).then(c =>
-      Promise.allSettled(APP_SHELL.map(url => c.add(url)))
-    ).then(() => self.skipWaiting())
-  )
-})
+self.addEventListener('install', ev => ev.waitUntil(instalar()))
+
+// Tudo ou nada: com um arquivo faltando a versão nova não entra e a antiga, inteira, continua valendo.
+// O que já baixou fica no cache da versão, e a próxima tentativa só busca o que falta.
+async function instalar() {
+  const c = await caches.open(CACHE)
+  const buscar = async url => { if (!await c.match(url)) await c.add(new Request(url, { cache: 'reload' })) }
+  await Promise.all(APP_SHELL.filter(u => u.startsWith('/')).map(u => buscar(u).catch(() => buscar(u))))
+  // De fora (biblioteca do Supabase no CDN): se não vier, leva a cópia da versão anterior.
+  await Promise.all(APP_SHELL.filter(u => !u.startsWith('/')).map(async u => {
+    try { await c.add(u) } catch (e) { const antes = await caches.match(u); if (antes) await c.put(u, antes) }
+  }))
+  await self.skipWaiting()
+}
 
 // ── Mensagem do app: ativar nova versão imediatamente ───────
 self.addEventListener('message', ev => {
@@ -309,18 +317,26 @@ self.addEventListener('fetch', ev => {
   // isolamento por app documentado no topo do arquivo, podendo servir
   // um asset velho de um app desatualizado para outro já atualizado.
   // Restringe a busca só ao cache da versão atual DESTE app.
-  ev.respondWith(
-    caches.open(CACHE).then(c => c.match(ev.request)).then(cached => {
-      const network = fetch(ev.request).then(resp => {
-        if (resp.ok && ev.request.method === 'GET') {
-          caches.open(CACHE).then(c => c.put(ev.request, resp.clone()))
-        }
-        return resp
-      })
-      return cached || network
-    })
-  )
+  // Arquivo do shell só muda com a versão: atualizar um a um misturava HTML novo com JS antigo
+  // quando o sinal caía no meio.
+  ev.respondWith(responder(ev, url))
 })
+
+async function responder(ev, url) {
+  const c = await caches.open(CACHE)
+  const guardado = await c.match(ev.request)
+  if (guardado && APP_SHELL.includes(url.origin === self.location.origin ? url.pathname : url.href)) return guardado
+  const rede = fetch(ev.request).then(resp => {
+    if (resp.ok && ev.request.method === 'GET') {
+      const copia = resp.clone()          // antes de entregar: depois o corpo já foi lido
+      ev.waitUntil(c.put(ev.request, copia).catch(() => {}))
+    }
+    return resp
+  })
+  if (!guardado) return rede
+  ev.waitUntil(rede.catch(() => {}))
+  return guardado
+}
 
 // ── Background Sync: dispara sync nos clientes ───────────────
 self.addEventListener('sync', ev => {

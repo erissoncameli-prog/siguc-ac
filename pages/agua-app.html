@@ -49,7 +49,8 @@
     </div>
     <button id="btn-fazer-login" class="btn-login-submit">Entrar</button>
   </div>
-  <p class="lock-erro" id="login-erro" hidden></p>
+  <p class="lock-erro" id="login-erro" role="alert" hidden></p>
+  <button type="button" class="btn-link" id="btn-usar-pin" hidden></button>
 </div>
 
 <!-- ══ TELA: TROCAR SENHA (1º acesso) ══════════════════════════ -->
@@ -173,6 +174,12 @@
     </div>
   </div>
 
+  <div class="home-fila-card" id="home-sessao" role="status" hidden>
+    <span class="fila-icone" data-icon="key"></span>
+    <div><strong>Entre de novo no app.</strong> Sem isso, as coletas ficam guardadas aqui e não são enviadas.</div>
+    <button type="button" class="btn-link" id="btn-entrar-de-novo">Entrar</button>
+  </div>
+
   <div id="home-guia-slot"></div>
 
   <p class="home-instrucao">Registre uma coleta de amostra de água</p>
@@ -182,19 +189,19 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2s7 8.5 7 13a7 7 0 0 1-14 0c0-4.5 7-13 7-13z" fill="#fff"/></svg>
     </div>
     <div class="natureza-label">
-      <strong>Nova coleta</strong>
-      <span>Selecionar ponto, medir e fotografar</span>
+      <strong id="nova-titulo">Nova coleta</strong>
+      <span id="nova-sub">Selecionar ponto, medir e fotografar</span>
     </div>
     <span class="natureza-chevron">›</span>
   </button>
 
   <div class="home-fila-card" id="home-fila-card" hidden>
-    <span class="fila-icone">⏳</span>
+    <span class="fila-icone" data-icon="clock"></span>
     <div>
       <strong id="home-fila-count">0 coletas</strong>
-      <span> aguardando sincronização</span>
+      <span id="home-fila-sub"> aguardando envio</span>
     </div>
-    <button class="btn-link" id="btn-ver-fila">Ver fila →</button>
+    <button type="button" class="btn-link" id="btn-ver-fila">Ver fila</button>
   </div>
 </div>
 
@@ -202,12 +209,16 @@
 <div id="tela-form" class="tela" hidden>
   <header class="form-header" id="form-header">
     <button class="btn-back" id="btn-back-form" aria-label="Voltar">‹</button>
-    <span class="form-natureza-label">Nova coleta</span>
+    <span class="form-natureza-label" id="form-titulo">Nova coleta</span>
     <button class="btn-icon btn-guia-tela" data-guia-tela="fazer-uma-coleta" aria-label="Ajuda desta tela" title="Ajuda desta tela"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
     <button class="btn-icon btn-danger" id="btn-descartar" aria-label="Descartar">✕</button>
   </header>
 
-  <div class="form-body">
+  <div class="form-body" id="form-corpo">
+    <div class="form-aviso" id="form-aviso" role="status" hidden>
+      <span id="form-aviso-texto"></span>
+      <button type="button" class="btn-link" id="btn-recomecar">Começar do zero</button>
+    </div>
     <div class="form-section">
       <label class="form-label">Ponto de coleta *<button type="button" class="guia-ajuda-btn" data-guia-verbete="ponto" aria-label="Ajuda sobre ponto de coleta">?</button></label>
       <select id="f-ponto" class="form-select">
@@ -233,12 +244,10 @@
         <span class="gps-coords sm" id="form-gps-coords">GPS ainda não lido</span>
         <span class="gps-acc" id="form-gps-acc"></span>
       </div>
-      <button type="button" class="btn-icon" id="btn-ler-gps" aria-label="Ler GPS agora">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
-      </button>
+      <button type="button" class="btn-gps" id="btn-ler-gps">Ler GPS</button>
     </div>
     <div class="campo-dica" id="f-gps-divergencia" hidden></div>
-    <div class="campo-dica">Leitura pontual, feita ao salvar.<button type="button" class="guia-ajuda-btn" data-guia-verbete="gps" aria-label="Ajuda sobre GPS da coleta">?</button></div>
+    <div class="campo-dica" id="f-gps-dica">O app lê o GPS sozinho ao salvar a coleta de hoje.<button type="button" class="guia-ajuda-btn" data-guia-verbete="gps" aria-label="Ajuda sobre GPS da coleta">?</button></div>
 
     <div class="form-section-titulo">Parâmetros de campo<button type="button" class="guia-ajuda-btn" data-guia-verbete="parametros" aria-label="Ajuda sobre parâmetros de campo">?</button></div>
     <div class="form-section">
@@ -250,33 +259,33 @@
     </div>
     <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="form-section">
-        <label class="form-label">Temp. ar (°C)</label>
-        <input type="number" step="any" id="f-temp-ar" class="form-input" inputmode="decimal" oninput="agAgendarAvaliacao()">
+        <label class="form-label">Temp. ar <span class="un">(°C)</span></label>
+        <input type="text" id="f-temp-ar" class="form-input" inputmode="decimal" autocomplete="off" oninput="agAgendarAvaliacao()">
         <div class="campo-dica" id="f-h-temp_ar"></div>
       </div>
       <div class="form-section">
-        <label class="form-label">Temp. amostra (°C)</label>
-        <input type="number" step="any" id="f-temp-amostra" class="form-input" inputmode="decimal" oninput="agAgendarAvaliacao()">
+        <label class="form-label">Temp. amostra <span class="un">(°C)</span></label>
+        <input type="text" id="f-temp-amostra" class="form-input" inputmode="decimal" autocomplete="off" oninput="agAgendarAvaliacao()">
         <div class="campo-dica" id="f-h-temp_amostra"></div>
       </div>
       <div class="form-section">
         <label class="form-label">pH</label>
-        <input type="number" step="any" id="f-ph" class="form-input" inputmode="decimal" oninput="agAgendarAvaliacao()">
+        <input type="text" id="f-ph" class="form-input" inputmode="decimal" autocomplete="off" oninput="agAgendarAvaliacao()">
         <div class="campo-dica" id="f-h-ph"></div>
       </div>
       <div class="form-section">
-        <label class="form-label">OD (mg/L)</label>
-        <input type="number" step="any" id="f-od" class="form-input" inputmode="decimal" oninput="agAgendarAvaliacao()">
+        <label class="form-label">OD <span class="un">(mg/L)</span></label>
+        <input type="text" id="f-od" class="form-input" inputmode="decimal" autocomplete="off" oninput="agAgendarAvaliacao()">
         <div class="campo-dica" id="f-h-od"></div>
       </div>
       <div class="form-section">
-        <label class="form-label">Turbidez (UNT)</label>
-        <input type="number" step="any" id="f-turbidez" class="form-input" inputmode="decimal" oninput="agAgendarAvaliacao()">
+        <label class="form-label">Turbidez <span class="un">(UNT)</span></label>
+        <input type="text" id="f-turbidez" class="form-input" inputmode="decimal" autocomplete="off" oninput="agAgendarAvaliacao()">
         <div class="campo-dica" id="f-h-turbidez"></div>
       </div>
       <div class="form-section">
-        <label class="form-label">Condutividade (µS/cm)</label>
-        <input type="number" step="any" id="f-condutividade" class="form-input" inputmode="decimal" oninput="agAgendarAvaliacao()">
+        <label class="form-label">Condutividade <span class="un">(µS/cm)</span></label>
+        <input type="text" id="f-condutividade" class="form-input" inputmode="decimal" autocomplete="off" oninput="agAgendarAvaliacao()">
         <div class="campo-dica" id="f-h-condutividade_eletrica"></div>
       </div>
     </div>
@@ -567,12 +576,13 @@ const _aguaReady = _dbReady.then(function () {
   try {
     const _aguaDb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
-        storageKey:       'siguc-agua-session',
+        storageKey:       A_SESSAO,
         storage:          window.localStorage,
         persistSession:   true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
       },
+      global: { fetch: aFetchComPrazo },
     });
     if (_aguaDb) {
       db = _aguaDb
@@ -586,6 +596,7 @@ const _aguaReady = _dbReady.then(function () {
 </script>
 <script src="/js/guia-app.js"></script>
 <script src="/js/agua-guias.js"></script>
+<script src="/js/agua-campo.js"></script>
 <script src="/js/agua-offline.js"></script>
 <script src="/js/agua-sync.js"></script>
 <script src="/js/etiqueta-termica.js"></script>
@@ -708,13 +719,15 @@ function agPintarModoTreino() {
 async function agDefinirModoTreino(ligado) {
   if (!ligado && _treinoLista.length &&
       !confirm(`Sair do modo treinamento descarta ${_treinoLista.length} coleta(s) de treino. Continuar?`)) return
+  await agGuardarFormulario()
+  if (!ligado) await agRascunhoApagar()   // o de treino; o de verdade é outro
   App.treinamento = !!ligado
   _treinoLista = []
   await aOfflineSetConfig('modo_treinamento', App.treinamento)
   agPintarModoTreino()
   toast(ligado
     ? 'Modo treinamento ligado — nada será enviado ao sistema.'
-    : 'Modo treinamento desligado. As próximas coletas valem de verdade.', ligado ? 'warn' : 'ok')
+    : 'Modo treinamento desligado. As próximas coletas valem de verdade.', ligado ? 'warning' : 'success')
   mostrarTela('tela-home')
 }
 
@@ -760,6 +773,8 @@ function agGuiaTrocarTela(id) {
 // Navegação entre telas
 // ════════════════════════════════════════════════════════════════
 function mostrarTela(id, empurrar = true) {
+  if (id !== 'tela-form' && !document.getElementById('tela-form').hidden) agRascunhoGuardar()
+  if (document.getElementById(id)?.hidden) window.scrollTo(0, 0)
   document.querySelectorAll('.tela').forEach(t => t.hidden = true)
   const tela = document.getElementById(id)
   if (tela) tela.hidden = false
@@ -775,77 +790,220 @@ function mostrarTela(id, empurrar = true) {
   })
   if (typeof luzNavMontar === 'function') luzNavMontar('.pill-nav')
 
+  if (id === 'tela-home')      agPintarNovaColeta()
   if (id === 'tela-fila')      carregarFila()
   if (id === 'tela-config')    carregarConfig()
   if (id === 'tela-historico') abrirHistorico()
 }
 
+// ── Botão voltar do aparelho ──────────────────────────────────
+// Fecha o que está por cima, depois volta ao Início e só então minimiza. Tela ou janela nova
+// que cubra as outras precisa entrar aqui.
+function _agVoltarPara() {
+  const q = s => document.querySelector(s)
+  const naTela = id => !document.getElementById(id).hidden
+  if (typeof guiaEstaAberto === 'function' && guiaEstaAberto()) return guiaFechar
+  if (q('.avatar-viewer-overlay.aberto')) return _avatarViewerFechar
+  if (q('.avatar-menu-overlay.aberto')) return _avatarMenuFechar
+  const lgpd = q('#lgpd-campo-ov')
+  if (lgpd) return lgpd.querySelector('#lgpdc-chk') ? null : () => lgpd.querySelector('#lgpdc-ok').click()
+  const dados = q('.lgpd-gate-ov [data-fechar]')
+  if (dados) return () => dados.click()
+  if (naTela('etiqueta-overlay')) return fecharEtiquetaOverlay
+  if (naTela('coleta-overlay')) return fecharColetaDetalhe
+  if (naTela('qr-overlay')) return () => { document.getElementById('qr-overlay').hidden = true }
+  if (naTela('tela-config-pin')) return _trocandoPin ? () => mostrarTela('tela-config') : null
+  if (naTela('tela-login')) return App.coletor ? () => mostrarTela('tela-home') : null
+  if (naTela('tela-bloqueio') || naTela('tela-trocar-senha') || naTela('tela-home')) return null
+  if (naTela('tela-form')) return agVoltarDoFormulario
+  return () => mostrarTela('tela-home')
+}
+function agVoltar() { const ir = _agVoltarPara(); if (!ir) return false; ir(); return true }
+
+let _agVoltarLigado = false
+function agLigarVoltar() {
+  if (_agVoltarLigado) return
+  const Nativo = window.Capacitor?.Plugins?.App
+  if (Nativo) {
+    _agVoltarLigado = true
+    Nativo.addListener('backButton', () => { if (!agVoltar()) Nativo.minimizeApp() })
+    return
+  }
+  // Navegador e app instalado pelo Chrome: o gesto chega pelo CloseWatcher, que só existe enquanto
+  // há para onde voltar. Sem ele (iPhone, navegador antigo) fica o voltar do próprio aparelho.
+  if (window.Capacitor || typeof CloseWatcher !== 'function') return
+  _agVoltarLigado = true
+  let vigia = null, t = null
+  const acertar = () => {
+    t = null
+    const precisa = !!_agVoltarPara()
+    if (precisa && !vigia) {
+      vigia = new CloseWatcher()
+      vigia.onclose = () => { vigia = null; agVoltar(); acertar() }
+    } else if (!precisa && vigia) { const v = vigia; vigia = null; v.onclose = null; v.destroy() }
+  }
+  new MutationObserver(() => { if (!t) t = setTimeout(acertar, 60) })
+    .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] })
+}
+
 // ════════════════════════════════════════════════════════════════
 // Boot / autenticação
 // ════════════════════════════════════════════════════════════════
+// Abre pelo que está guardado no aparelho e confere a conta por trás. Perguntar ao servidor antes da
+// primeira tela deixava o app parado (até 25 s) ou barrado no login quando não havia sinal.
 async function boot() {
-  try { await _aguaReady } catch (e) { console.warn('[boot] env indisponível:', e.message) }
   if ('serviceWorker' in navigator && !window.Capacitor) {
     navigator.serviceWorker.register('/pwa/sw.js', { scope: '/pages/agua-app.html' }).catch(console.warn)
   }
-  await aOfflineInit()
-  aOfflinePersistir()
   inserirFaixasInst()
-  carregarLogosInstitucionais()
+  agLigarVoltar()
+  await aOfflineInit()
+  aOfflinePersistir().catch(() => {})
+  aOfflineSoltarCorrecoes().catch(() => {})
   checarAtualizacaoAuto()
+  aComPrazo(_aguaReady, 20000).then(() => { carregarLogosInstitucionais(); aSyncRodar() })
 
-  if (db) {
-    try {
-      const { data: { session: sessaoAtiva } } = await db.auth.getSession()
-      if (sessaoAtiva) { await prosseguirAposAuth(sessaoAtiva); return }
-    } catch (e) { console.warn('[boot] Sessão indisponível:', e.message) }
-  }
+  const uid = agSessaoGuardada()
+  const g = await agAcessoGuardado()
+  const saiu = await aOfflineGetConfig('saiu')
+  if (g && !saiu && (!uid || uid === g.id)) { agPedirPin(g); return }
+  if (!uid) { await agMostrarLogin(); return }
 
-  const coletorCached = await aOfflineGetConfig('coletor')
-  const pinSalvo = await aOfflineGetConfig('pin_hash')
-  const pinDono  = await aOfflineGetConfig('pin_dono')
-  if (coletorCached && pinSalvo && pinDono === coletorCached.id) {
-    App.coletor = coletorCached
-    document.getElementById('lock-nome').textContent = coletorCached.nome_completo?.split(' ')[0] || 'Coletor'
-    document.getElementById('lock-offline').hidden = false
-    mostrarTela('tela-bloqueio', false)
-    return
-  }
+  const btn = document.getElementById('btn-fazer-login')
+  mostrarTela('tela-login', false)
+  btn.disabled = true; btn.textContent = 'Abrindo…'
+  await aComPrazo(_aguaReady, 20000)
+  const r = db ? await aComPrazo(db.auth.getSession(), 15000) : null
+  btn.disabled = false; btn.textContent = 'Entrar'
+  if (r?.data?.session) await prosseguirAposAuth(r.data.session)
+  else await agMostrarLogin(navigator.onLine ? '' : 'O primeiro acesso neste aparelho precisa de internet.')
+}
 
+// Id da pessoa da sessão guardada neste aparelho, mesmo vencida. Lê sem depender da rede.
+function agSessaoGuardada() {
+  try { return JSON.parse(localStorage.getItem(A_SESSAO) || 'null')?.user?.id || null } catch (e) { return null }
+}
+
+// Quem já entrou e criou PIN neste aparelho.
+async function agAcessoGuardado() {
+  const [coletor, hash, dono] = await Promise.all(['coletor', 'pin_hash', 'pin_dono'].map(aOfflineGetConfig))
+  return coletor && hash && dono === coletor.id ? coletor : null
+}
+
+const agPrimeiroNome = c => c?.nome_completo?.split(' ')[0] || 'Coletor'
+
+function agPedirPin(coletor) {
+  App.coletor = coletor
+  _pinAtual = ''
+  document.getElementById('lock-nome').textContent = agPrimeiroNome(coletor)
+  document.getElementById('lock-offline').hidden = navigator.onLine
+  document.getElementById('lock-erro').hidden = true
+  mostrarTela('tela-bloqueio', false)
+}
+
+async function agMostrarLogin(msg = '') {
+  const g = await agAcessoGuardado()
+  const btn = document.getElementById('btn-usar-pin')
+  btn.hidden = !g
+  btn.textContent = g ? `Continuar com o PIN de ${agPrimeiroNome(g)}` : ''
+  if (msg) mostrarErroLogin(msg)
+  else document.getElementById('login-erro').hidden = true
   mostrarTela('tela-login', false)
 }
 
+// Encerra a sessão só deste aparelho. Sem internet o servidor não responde e a biblioteca
+// deixaria a sessão aberta aqui — por isso a chave sai de qualquer jeito.
+async function agEncerrarSessao() {
+  if (db) await aComPrazo(db.auth.signOut({ scope: 'local' }), 5000)
+  try { localStorage.removeItem(A_SESSAO) } catch (e) { /* sem acesso */ }
+}
+
+const AG_USUARIO = 'id, nome_completo, perfil, ativo, deve_trocar_senha, foto_url'
+// null = não deu para perguntar; é diferente de "não existe"
+async function agPerguntarUsuario(uid) {
+  const r = await aComPrazo(db.from('usuarios').select(AG_USUARIO).eq('id', uid).maybeSingle(), 12000)
+  return r && !r.error ? { usuario: r.data } : null
+}
+
+// Água não tem tabela de identidade própria (ver migration 261): o "coletor" É a linha de usuarios.
+async function agGuardarColetor(u) {
+  App.coletor = { id: u.id, nome_completo: u.nome_completo, foto_url: u.foto_url || null }
+  await aOfflineSetConfig('coletor', App.coletor)
+}
+
 async function prosseguirAposAuth(session, jaAutenticou = false) {
-  const { data: usuarioData } = await db
-    .from('usuarios')
-    .select('id, nome_completo, perfil, ativo, deve_trocar_senha, foto_url')
-    .eq('id', session.user.id)
-    .maybeSingle()
-
-  if (!usuarioData || usuarioData.ativo !== true) {
-    mostrarErroLogin('Usuário inativo ou não encontrado. Fale com a gestão do seu setor.')
-    mostrarTela('tela-login', false)
+  const uid = session.user.id
+  const r = await agPerguntarUsuario(uid)
+  if (!r) {
+    const guardado = await aOfflineGetConfig('coletor')
+    if (guardado?.id !== uid) { await agMostrarLogin('Sem internet para conferir seu acesso. Tente de novo quando houver sinal.'); return }
+    App.coletor = guardado
+  } else if (!r.usuario) {
+    await agEncerrarSessao()
+    await agMostrarLogin('Seu usuário não foi encontrado no sistema. Fale com a gestão do seu setor.')
     return
-  }
+  } else if (r.usuario.ativo !== true) {
+    await agBarrarConta()
+    return
+  } else await agGuardarColetor(r.usuario)
 
-  // Água não tem tabela de identidade própria (ver migration 261): o
-  // "coletor" É a linha de usuarios, então foto_url já É a foto certa —
-  // sem fan-out, sem RPC de propagação para ler, só para gravar.
-  const coletor = { id: usuarioData.id, nome_completo: usuarioData.nome_completo, foto_url: usuarioData.foto_url || null }
-  await aOfflineSetConfig('coletor', coletor)
-  App.coletor = coletor
+  await aOfflineSetConfig('saiu', false)
+  agSemSessao(false)
+  _conferidoEm = Date.now()
+  agAtualizarDados()
+  if (r?.usuario.deve_trocar_senha) { agPedirTrocaSenha(); return }
+  await continuarParaPin(App.coletor, jaAutenticou)
+}
 
+// Só com a resposta "conta desativada" do servidor: apaga também o PIN deste aparelho.
+async function agBarrarConta() {
+  await aOfflineSetConfig('pin_hash', null)
+  await agEncerrarSessao()
+  App.coletor = null
+  await agMostrarLogin('Usuário inativo ou não encontrado. Fale com a gestão do seu setor.')
+}
+
+function agPedirTrocaSenha() {
+  document.getElementById('troca-erro').hidden = true
+  document.getElementById('troca-senha1').value = ''
+  document.getElementById('troca-senha2').value = ''
+  mostrarTela('tela-trocar-senha', false)
+}
+
+// Confere a conta por trás, com o app já aberto. Refaz ao voltar o sinal e a cada 30 minutos.
+let _conferidoEm = 0, _conferindo = false
+async function agConferirAcesso() {
+  if (_conferindo || !App.coletor || !navigator.onLine || Date.now() - _conferidoEm < 30 * 60e3) return
+  _conferindo = true
+  try {
+    await aComPrazo(_aguaReady, 20000)
+    if (!db) return
+    const s = (await aComPrazo(db.auth.getSession(), 15000))?.data?.session
+    if (!s) { if (!agSessaoGuardada()) agSemSessao(true); return }
+    const r = await agPerguntarUsuario(s.user.id)
+    if (!r?.usuario || !App.coletor) return   // linha vazia pode ser só a sessão vencendo no meio
+    if (r.usuario.ativo !== true) { await agRascunhoGuardar(); await agBarrarConta(); return }
+    _conferidoEm = Date.now()
+    agSemSessao(false)
+    await agGuardarColetor(r.usuario)
+    agAtualizarAvatar()
+    agAtualizarDados()
+    if (r.usuario.deve_trocar_senha && !document.getElementById('tela-home').hidden) agPedirTrocaSenha()
+  } catch (e) { console.warn('[agua] conferir acesso', e) } finally { _conferindo = false }
+}
+
+// Sessão encerrada pelo servidor: a pessoa segue coletando e entra de novo quando puder.
+function agSemSessao(sim) { document.getElementById('home-sessao').hidden = !sim }
+
+// Pontos, faixas e equipamentos novos a cada conferência, sem segurar a tela.
+async function agAtualizarDados() {
   await sincronizarPontos()
-
-  if (usuarioData.deve_trocar_senha) {
-    document.getElementById('troca-erro').hidden = true
-    document.getElementById('troca-senha1').value = ''
-    document.getElementById('troca-senha2').value = ''
-    mostrarTela('tela-trocar-senha', false)
-    return
-  }
-
-  await continuarParaPin(coletor, jaAutenticou)
+  await sincronizarEquipamentos()
+  if (document.getElementById('tela-form').hidden) return
+  const ponto = document.getElementById('f-ponto'), eq = document.getElementById('f-equipamento')
+  const vp = ponto.value, ve = eq.value
+  popularSelectPonto(); ponto.value = vp
+  await popularSelectEquipamento(ve)
 }
 
 async function continuarParaPin(coletor, jaAutenticou = false) {
@@ -858,6 +1016,7 @@ async function continuarParaPin(coletor, jaAutenticou = false) {
     pinSalvo = null
   }
 
+  _trocandoPin = false
   if (!pinSalvo) {
     const primeiroNome = coletor.nome_completo?.split(' ')[0] || 'Coletor'
     document.getElementById('pin-setup-nome').textContent = `Olá, ${primeiroNome}!`
@@ -868,9 +1027,7 @@ async function continuarParaPin(coletor, jaAutenticou = false) {
     toast('Login realizado!', 'success')
     entrarHome()
   } else {
-    document.getElementById('lock-nome').textContent = coletor.nome_completo?.split(' ')[0] || 'Coletor'
-    document.getElementById('lock-offline').hidden = true
-    mostrarTela('tela-bloqueio', false)
+    agPedirPin(coletor)
   }
 }
 
@@ -912,7 +1069,7 @@ function aplicarEstadoConexao(online) {
   document.getElementById('conn-texto').textContent = online ? 'Online' : 'Offline'
   chip.classList.toggle('on', online)
   chip.classList.toggle('off', !online)
-  if (mudou && online) toast('Conexão restabelecida', 'ok')
+  if (mudou && online) toast('Conexão restabelecida', 'success')
 }
 async function verificarConexao() {
   if (document.hidden) return
@@ -1054,8 +1211,11 @@ async function sincronizarPontos() {
     // bump de versão do IndexedDB. Falhar aqui não invalida a sync dos
     // pontos: sem baseline o app só perde o alerta comparativo.
     try {
-      App.baselines = await aguaAlertasBaixarBaseline(db, data.map(p => p.id))
-      await aOfflineSetConfig('baselines', App.baselines)
+      const faixas = await aguaAlertasBaixarBaseline(db, data.map(p => p.id))
+      if (Object.keys(faixas).length) {   // falha devolve vazio: fica a guardada
+        App.baselines = faixas
+        await aOfflineSetConfig('baselines', faixas)
+      }
     } catch (e) { console.warn('[agua] baseline', e) }
     return true
   } catch { return false }
@@ -1143,6 +1303,7 @@ async function tentarDesbloquear() {
     const hashSalvo = await aOfflineGetConfig('pin_hash')
     if (hash === hashSalvo) {
       _pinAtual = ''
+      aOfflineSetConfig('saiu', false).catch(() => {})
       await pinBaralhoResultado(display, true)
       atualizarPinDisplay(display, '')
       entrarHome()
@@ -1164,6 +1325,7 @@ async function tentarDesbloquear() {
 // ════════════════════════════════════════════════════════════════
 // PIN — Configuração
 // ════════════════════════════════════════════════════════════════
+let _trocandoPin = false   // veio de Configurações: dá para voltar sem criar outro
 let _pinSetupAtual = ''
 let _pinSetupFase  = 1
 let _pinSetupPrim  = ''
@@ -1255,7 +1417,7 @@ function agRegistrarAvatarMenu() {
 }
 
 function agAbrirSeletorFoto() {
-  if (!navigator.onLine) { toast('Sem conexão — troque a foto quando houver internet.', 'erro'); return }
+  if (!navigator.onLine) { toast('Sem conexão — troque a foto quando houver internet.', 'error'); return }
   const inp = document.getElementById('input-foto-coletor')
   inp.value = ''
   inp.click()
@@ -1266,7 +1428,7 @@ async function agFotoColetorEscolhida(input) {
   input.value = ''
   if (!arq) return
   if (arq.size > 5 * 1024 * 1024 || (arq.type && !/^image\//.test(arq.type))) {
-    toast('Escolha uma imagem de até 5 MB.', 'erro'); return
+    toast('Escolha uma imagem de até 5 MB.', 'error'); return
   }
   toast('Enviando foto…', 'info')
   try {
@@ -1277,7 +1439,7 @@ async function agFotoColetorEscolhida(input) {
     await agAtualizarAvatar()
     toast('Foto atualizada em todos os seus apps!', 'success')
   } catch (e) {
-    toast('Erro ao enviar foto: ' + (e.message || e), 'erro')
+    toast('Erro ao enviar foto: ' + (e.message || e), 'error')
   }
 }
 
@@ -1318,32 +1480,24 @@ async function entrarHome() {
   // trabalho: funciona do cache offline, ciência sincronizada depois.
   lgpdCampoIniciar()
 
-  if (!App.pontos.length) {
-    App.pontos = await aOfflineListarPontos()
-    if (!App.pontos.length) sincronizarPontos()
-  }
-  if (!App.equipamentos.length) {
-    App.equipamentos = (await aOfflineGetConfig('equipamentos')) || []
-    if (!App.equipamentos.length) sincronizarEquipamentos()
-  }
-
+  if (!App.pontos.length) App.pontos = await aOfflineListarPontos()
+  if (!App.equipamentos.length) App.equipamentos = (await aOfflineGetConfig('equipamentos')) || []
   await atualizarBadgeFila()
-  aSyncOn('confirmado', atualizarBadgeFila)
-  aSyncOn('erro', d => {
-    atualizarBadgeFila()
-    if (d && d.uuid === null && d.err) toast(d.err, 'erro')
-  })
+  agPintarNovaColeta()
+  agConferirAcesso()
 }
 
 async function atualizarBadgeFila() {
-  const n = await aSyncContarPendentes()
+  const lista = (await aOfflineListarTodos()).filter(r => r.status !== 'confirmado')
+  const n = lista.length, rec = lista.filter(r => r.recusa).length
   const badge = document.getElementById('nav-badge')
-  const card  = document.getElementById('home-fila-card')
-  const cnt   = document.getElementById('home-fila-count')
   badge.textContent = n
   badge.hidden = n === 0
-  card.hidden  = n === 0
-  if (n > 0) cnt.textContent = `${n} coleta${n > 1 ? 's' : ''}`
+  document.getElementById('home-fila-card').hidden = n === 0
+  document.getElementById('home-fila-count').textContent = `${rec || n} coleta${(rec || n) > 1 ? 's' : ''}`
+  document.getElementById('home-fila-sub').textContent = rec
+    ? ` não ${rec > 1 ? 'foram aceitas' : 'foi aceita'} pelo sistema. Veja o motivo na fila.`
+    : ' aguardando envio'
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -1353,17 +1507,18 @@ function popularSelectPonto() {
   const sel = document.getElementById('f-ponto')
   const lista = App.pontos || []
   sel.innerHTML = '<option value="">Selecione…</option>' +
-    lista.map(p => `<option value="${p.id}">${p.nome} (${p.codigo_ana})</option>`).join('')
+    lista.map(p => `<option value="${esc(p.id)}">${esc(p.nome)} (${esc(p.codigo_ana)})</option>`).join('')
 }
 
 // ── Equipamento de leitura (sonda) — fica como padrão NESTE
 // APARELHO (IndexedDB, store `config`), não na conta do técnico —
 // decisão confirmada com o usuário antes de codar.
-async function popularSelectEquipamento() {
+async function popularSelectEquipamento(escolhido) {
   const sel = document.getElementById('f-equipamento')
   const lista = App.equipamentos || []
   sel.innerHTML = '<option value="">Não informado</option>' +
-    lista.map(e => `<option value="${e.id}">${e.nome}</option>`).join('')
+    lista.map(e => `<option value="${esc(e.id)}">${esc(e.nome)}</option>`).join('')
+  if (escolhido !== undefined) { sel.value = escolhido || ''; return }
   const padraoId = await aOfflineGetConfig('equipamento_padrao_id')
   if (padraoId && lista.some(e => e.id === padraoId)) sel.value = padraoId
 }
@@ -1385,34 +1540,153 @@ async function atualizarDicaCodigoAmostra() {
     : 'Deixe em branco: sem código reservado, o sistema gera um ao sincronizar — a etiqueta só poderá ser impressa depois (reserve em Configurações › Etiquetas de amostra para imprimir na hora).'
 }
 
-async function abrirFormulario() {
-  App.pontoAtual = null
-  App.gpsAtual = null
+// ── Formulário aberto e rascunho ───────────────────────────────
+// O uuid nasce com o formulário: dois toques em Salvar gravam a MESMA coleta, nunca duas.
+// Enquanto não é salva, a coleta fica guardada como rascunho no aparelho (por pessoa).
+let _form = null        // { uuid, corrigindo: registro da fila ou null, inicio, foto, foto64 }
+let _salvando = false, _rascunhoT = null
+
+const AG_FORM_CAMPOS = ['f-ponto', 'f-data', 'f-hora', 'f-equipamento', 'f-temp-ar', 'f-temp-amostra', 'f-ph', 'f-od',
+  'f-turbidez', 'f-condutividade', 'f-codigo-amostra', 'f-obs']
+const AG_FORM_VAZIOS = ['f-data', 'f-hora', 'f-equipamento']   // já vêm preenchidos: sozinhos não são trabalho da pessoa
+
+function agFormTemDado() {
+  return !!App.gpsAtual || bCapturaGetFotos().length > 0 ||
+    AG_FORM_CAMPOS.some(id => !AG_FORM_VAZIOS.includes(id) && document.getElementById(id).value.trim() !== '')
+}
+
+const agRascunhoChave = () => `rascunho_coleta${App.treinamento ? '_treino' : ''}:${App.coletor?.id || ''}`
+
+function agRascunhoAgendar() {
+  if (!_form || _form.corrigindo) return
+  clearTimeout(_rascunhoT)
+  _rascunhoT = setTimeout(agRascunhoGuardar, 400)
+}
+
+async function agRascunhoGuardar() {
+  clearTimeout(_rascunhoT)
+  const f = _form
+  if (!f || f.corrigindo || _salvando || !App.coletor || !agFormTemDado()) return
+  const chave = agRascunhoChave()
+  const campos = Object.fromEntries(AG_FORM_CAMPOS.map(id => [id, document.getElementById(id).value]))
+  const gps = App.gpsAtual, foto = bCapturaGetFotos()[0] || null
+  try {
+    const mudou = foto !== f.foto
+    if (mudou) { f.foto64 = foto ? await aOfflineBlobParaBase64(foto) : null; f.foto = foto }
+    if (_form !== f || _salvando) return
+    if (mudou) await aOfflineSetConfig(chave + ':foto', f.foto64)   // à parte: não regrava a foto a cada tecla
+    await aOfflineSetConfig(chave, { uuid: f.uuid, inicio: f.inicio, campos, gps })
+  } catch (e) { console.warn('[agua] rascunho', e) }
+}
+
+async function agRascunhoLer() {
+  const chave = agRascunhoChave(), r = await aOfflineGetConfig(chave)
+  return r ? { ...r, foto: await aOfflineGetConfig(chave + ':foto') } : null
+}
+
+async function agRascunhoApagar() {
+  clearTimeout(_rascunhoT)
+  const chave = agRascunhoChave()
+  await aOfflineSetConfig(chave, null)
+  await aOfflineSetConfig(chave + ':foto', null)
+}
+
+// Tira o formulário da frente sem perder nada: a nova vira rascunho, a correção volta para a fila.
+async function agGuardarFormulario() {
+  if (_form?.corrigindo) await aOfflineMarcar(_form.uuid, 'pendente', { em_correcao: false })
+  else await agRascunhoGuardar()
+  _form = null
+}
+
+async function agMontarFormulario(d, corrigindo = null) {
+  _form = { uuid: d.uuid || aUuid(), corrigindo, inicio: d.inicio || Date.now(), foto: null, foto64: d.foto || null }
+  App.gpsAtual = d.gps || null
   bCapturaLimpar()
-  _atualizarGaleriaFotos()
+  if (d.foto) { _form.foto = aSyncBase64ParaBlob(d.foto); bCapturaAdicionar(_form.foto) }
+  if (!App.pontos.length) App.pontos = await aOfflineListarPontos()
   popularSelectPonto()
-  await popularSelectEquipamento()
-  document.getElementById('f-ponto').value = ''
-  document.getElementById('f-ponto-info').textContent = ''
-  document.getElementById('f-data').value = new Date().toISOString().slice(0, 10)
-  document.getElementById('f-hora').value = new Date().toTimeString().slice(0, 5)
-  document.getElementById('form-gps-coords').textContent = 'GPS ainda não lido'
-  document.getElementById('form-gps-acc').textContent = ''
-  document.getElementById('f-gps-divergencia').hidden = true
-  ;['temp-ar', 'temp-amostra', 'ph', 'od', 'turbidez', 'condutividade'].forEach(id => {
-    document.getElementById(`f-${id}`).value = ''
-  })
-  document.getElementById('f-codigo-amostra').value = ''
-  document.getElementById('f-obs').value = ''
+  await popularSelectEquipamento(d.campos ? d.campos['f-equipamento'] : undefined)
+  const inicial = { 'f-data': aDiaLocal(), 'f-hora': new Date().toTimeString().slice(0, 5) }
+  for (const id of AG_FORM_CAMPOS) {
+    if (id !== 'f-equipamento') document.getElementById(id).value = d.campos?.[id] ?? inicial[id] ?? ''
+  }
+  bCapturaMostrarGaleria(document.getElementById('foto-grid'))
+  const ponto = (App.pontos || []).find(p => p.id === document.getElementById('f-ponto').value)
+  document.getElementById('f-ponto-info').textContent = ponto ? [ponto.municipio, ponto.rio].filter(Boolean).join(' · ')
+    : App.pontos.length ? '' : 'A lista de pontos ainda não foi baixada. Abra o app uma vez com internet.'
+  agPintarGps()
+  document.getElementById('form-titulo').textContent = corrigindo ? 'Corrigir coleta' : 'Nova coleta'
+  document.getElementById('btn-salvar').textContent = corrigindo ? 'Salvar correção' : 'Salvar coleta'
+  const aviso = document.getElementById('form-aviso')
+  aviso.hidden = !(corrigindo || d.campos)
+  document.getElementById('btn-recomecar').hidden = !!corrigindo
+  document.getElementById('form-aviso-texto').textContent = corrigindo
+    ? 'Esta coleta só volta a ser enviada depois de salva.'
+    : `Continuando a coleta começada em ${bFormatDataHora(d.inicio)}.`
   await atualizarDicaCodigoAmostra()
   _agAlertas = []
   agPintarAlertas()
+  if (d.campos) agAgendarAvaliacao()
+}
+
+async function abrirFormulario() {
+  if (!_form || (!_form.corrigindo && !agFormTemDado())) {
+    await agMontarFormulario(await agRascunhoLer() || {})
+  }
   mostrarTela('tela-form')
 }
 
+// Coleta da fila → campos do formulário
+function agFormDeRegistro(r) {
+  const n = aNumeroNoCampo
+  return {
+    uuid: r.uuid_cliente, inicio: Date.parse(r.criado_em), foto: r.foto_blob,
+    gps: r.lat != null ? { lat: r.lat, lng: r.lng } : null,
+    campos: {
+      'f-ponto': r.ponto_id, 'f-data': r.data_coleta, 'f-hora': r.hora_coleta, 'f-equipamento': r.equipamento_id,
+      'f-temp-ar': n(r.temp_ar), 'f-temp-amostra': n(r.temp_amostra), 'f-ph': n(r.ph), 'f-od': n(r.od),
+      'f-turbidez': n(r.turbidez), 'f-condutividade': n(r.condutividade_eletrica),
+      'f-codigo-amostra': r.codigo_amostra, 'f-obs': r.observacoes,
+    },
+  }
+}
+
+function agVoltarDoFormulario() {
+  if (_form?.corrigindo) { agDescartarFormulario(); return }
+  if (_form && agFormTemDado()) toast('Coleta guardada como rascunho. Toque em Continuar coleta para terminar.', 'info')
+  mostrarTela('tela-home')
+}
+
+// Devolve true se o formulário foi mesmo descartado.
+async function agDescartarFormulario() {
+  if (_form?.corrigindo) {
+    if (!confirm('Sair sem salvar a correção? A coleta continua na fila como estava.')) return false
+    await agGuardarFormulario()
+    mostrarTela('tela-fila')
+    aSyncRodar()
+    return true
+  }
+  if (_form && agFormTemDado() && !confirm('Descartar esta coleta? O que foi preenchido será apagado.')) return false
+  _form = null
+  await agRascunhoApagar()
+  mostrarTela('tela-home')
+  return true
+}
+
+// O botão do Início diz quando há uma coleta começada.
+async function agPintarNovaColeta() {
+  const r = App.coletor ? await aOfflineGetConfig(agRascunhoChave()) : null
+  const ponto = r && (App.pontos || []).find(p => p.id === r.campos['f-ponto'])
+  document.getElementById('nova-titulo').textContent = r ? 'Continuar coleta' : 'Nova coleta'
+  document.getElementById('nova-sub').textContent = r
+    ? `${ponto ? ponto.nome + ' · ' : ''}começada em ${bFormatDataHora(r.inicio)}`
+    : 'Selecionar ponto, medir e fotografar'
+}
+
+// null = vazio ou ilegível (o alerta ignora; quem salva pede para conferir)
 function agValorCampo(id) {
-  const v = document.getElementById(id).value
-  return v === '' ? null : parseFloat(v)
+  const n = aLerNumero(document.getElementById(id).value)
+  return Number.isNaN(n) ? null : n
 }
 
 // Alertas comparativos. A malha inteira é definida no banco
@@ -1447,24 +1721,24 @@ function agOrdemAtual() {
   return Number(d.split('-')[1]) <= 6 ? 'primeira' : 'segunda'   // mesma regra de salvarRegistro
 }
 
+let _agAvaliacao = 0   // resposta atrasada não apaga a de um valor mais novo
 async function agAvaliarColeta() {
+  const n = ++_agAvaliacao
   const pontoId = document.getElementById('f-ponto').value
   const ordem   = agOrdemAtual()
-  if (!pontoId || !ordem) { _agAlertas = []; agPintarAlertas(); return [] }
-
-  const valores = {}
-  for (const [campo, id] of Object.entries(AG_CAMPO_INPUT)) valores[campo] = agValorCampo(id)
-
-  if (navigator.onLine && db) {
-    _agAlertas = await aguaAlertasAvaliar(db, { pontoId, ordem, valores })
-  } else {
-    _agAlertas = []
+  let lista = []
+  if (pontoId && ordem) {
+    const valores = {}
+    for (const [campo, id] of Object.entries(AG_CAMPO_INPUT)) valores[campo] = agValorCampo(id)
+    if (navigator.onLine && db) lista = await aComPrazo(aguaAlertasAvaliar(db, { pontoId, ordem, valores }), 5000) || []
+    // Sem rede (ou RPC falhou), cai no baseline cacheado.
+    if (!lista.length) {
+      App.baselines ??= await aOfflineGetConfig('baselines')
+      lista = aguaAlertasDoBaseline(App.baselines?.[pontoId]?.[ordem], valores)
+    }
   }
-  // Sem rede (ou RPC falhou), cai no baseline cacheado.
-  if (!_agAlertas.length) {
-    App.baselines ??= await aOfflineGetConfig('baselines')
-    _agAlertas = aguaAlertasDoBaseline(App.baselines?.[pontoId]?.[ordem], valores)
-  }
+  if (n !== _agAvaliacao) return _agAlertas
+  _agAlertas = lista
   agPintarAlertas()
   return _agAlertas
 }
@@ -1485,10 +1759,11 @@ function _getContextoFoto() {
 
 function _atualizarGaleriaFotos() {
   bCapturaMostrarGaleria(document.getElementById('foto-grid'))
+  agRascunhoAgendar()
 }
 
 async function abrirCamera() {
-  if (bCapturaGetFotos().length >= 1) { toast('Já há uma foto — remova para trocar', 'warn'); return }
+  if (bCapturaGetFotos().length >= 1) { toast('Já há uma foto — remova para trocar', 'warning'); return }
   if (bCameraEhNativa()) {
     const blob = await bCameraNativaCapturar({ nome: App.coletor?.nome_completo }, App.gpsAtual, 'CAMERA', _getContextoFoto())
     if (blob && bCapturaAdicionar(blob)) _atualizarGaleriaFotos()
@@ -1498,7 +1773,7 @@ async function abrirCamera() {
 }
 
 async function abrirGaleria() {
-  if (bCapturaGetFotos().length >= 1) { toast('Já há uma foto — remova para trocar', 'warn'); return }
+  if (bCapturaGetFotos().length >= 1) { toast('Já há uma foto — remova para trocar', 'warning'); return }
   if (bCameraEhNativa()) {
     const blob = await bCameraNativaCapturar({ nome: App.coletor?.nome_completo }, App.gpsAtual, 'PHOTOS', _getContextoFoto())
     if (blob && bCapturaAdicionar(blob)) _atualizarGaleriaFotos()
@@ -1512,7 +1787,7 @@ async function processarFotosArquivos(fileList) {
   if (!files.length) return
   const f = files[0]
   if (!f.type.startsWith('image/')) return
-  if (bCapturaGetFotos().length >= 1) { toast('Já há uma foto — remova para trocar', 'warn'); return }
+  if (bCapturaGetFotos().length >= 1) { toast('Já há uma foto — remova para trocar', 'warning'); return }
   try {
     const blob = await bCapturaProcessarArquivo(f, { nome: App.coletor?.nome_completo }, App.gpsAtual, _getContextoFoto())
     if (blob && bCapturaAdicionar(blob)) _atualizarGaleriaFotos()
@@ -1521,17 +1796,31 @@ async function processarFotosArquivos(fileList) {
 
 async function lerGpsAgora() {
   const btn = document.getElementById('btn-ler-gps')
-  btn.disabled = true
+  btn.disabled = true; btn.textContent = 'Lendo…'
   try {
-    App.gpsAtual = await bGpsUmaLeitura()
-    document.getElementById('form-gps-coords').textContent = `${App.gpsAtual.lat.toFixed(5)}, ${App.gpsAtual.lng.toFixed(5)}`
-    document.getElementById('form-gps-acc').textContent = App.gpsAtual.acc ? `±${Math.round(App.gpsAtual.acc)}m` : ''
-    atualizarDivergenciaGps()
-  } catch (e) {
-    toast('Não foi possível ler o GPS agora — a coleta pode ser salva sem localização', 'warn')
+    if (!await agLerGps()) toast('O GPS não respondeu. Tente a céu aberto; a coleta pode ser salva sem localização.', 'warning')
   } finally {
     btn.disabled = false
+    agPintarGps()
   }
+}
+
+// O próprio aparelho desiste em 15 s; o prazo maior é para quem ainda está lendo o pedido de permissão.
+async function agLerGps() {
+  const g = await aComPrazo(bGpsUmaLeitura(), 45000)
+  if (!g) return false
+  App.gpsAtual = g
+  agPintarGps()
+  agRascunhoAgendar()
+  return true
+}
+
+function agPintarGps() {
+  const g = App.gpsAtual
+  document.getElementById('form-gps-coords').textContent = g ? `${g.lat.toFixed(5)}, ${g.lng.toFixed(5)}` : 'GPS ainda não lido'
+  document.getElementById('form-gps-acc').textContent = g?.acc ? `±${Math.round(g.acc)} m` : ''
+  document.getElementById('btn-ler-gps').textContent = g ? 'Ler de novo' : 'Ler GPS'
+  atualizarDivergenciaGps()
 }
 
 // Faixas espelham agua_gps_faixa() no banco (migration 273) — a MESMA
@@ -1551,14 +1840,16 @@ function agGpsFaixa(distMetros) {
 
 const AG_GPS_FAIXA_COR = { confirmado: '#059669', atencao: 'var(--alerta)', divergente: '#C2410C' }
 
+// Metros entre a leitura do aparelho e o ponto escolhido; null sem uma das duas.
+function agDistanciaDoPonto() {
+  const ponto = (App.pontos || []).find(p => p.id === document.getElementById('f-ponto').value)
+  return agDistanciaMetros(App.gpsAtual, ponto ? agLatLngDeGeom(ponto.geom) : null)
+}
+
 function atualizarDivergenciaGps() {
   const el = document.getElementById('f-gps-divergencia')
-  const pontoId = document.getElementById('f-ponto').value
-  const ponto = (App.pontos || []).find(p => p.id === pontoId)
-  const pontoLatLng = ponto ? agLatLngDeGeom(ponto.geom) : null
-  if (!App.gpsAtual || !pontoLatLng) { el.hidden = true; return }
-
-  const dist = agDistanciaMetros(App.gpsAtual, pontoLatLng)
+  const dist = agDistanciaDoPonto()
+  if (dist == null) { el.hidden = true; return }
   const faixa = agGpsFaixa(dist)
   el.hidden = false
   el.style.color = AG_GPS_FAIXA_COR[faixa]
@@ -1571,105 +1862,123 @@ function atualizarDivergenciaGps() {
   }
 }
 
+const AG_CAMPO_NOME = {
+  temp_ar: 'Temp. ar', temp_amostra: 'Temp. amostra', ph: 'pH', od: 'OD', turbidez: 'Turbidez', condutividade_eletrica: 'Condutividade',
+}
+
 async function salvarRegistro() {
+  if (_salvando || !_form) return
+  const f = _form, antiga = f.corrigindo
   const pontoId = document.getElementById('f-ponto').value
   const dataColeta = document.getElementById('f-data').value
-  if (!pontoId) { toast('Selecione o ponto de coleta', 'warn'); return }
-  if (!dataColeta) { toast('Informe a data da coleta', 'warn'); return }
-
-  const fotos = bCapturaGetFotos()
-  const [ano, mes] = dataColeta.split('-').map(Number)
-  const ordem = mes <= 6 ? 'primeira' : 'segunda'   // cheia/seca — ver js/agua-sync.js
-
-  // Código da amostra: se o coletor não digitou nada, tenta tirar o
-  // próximo do pool reservado (js/agua-etiqueta.js) — só AGORA, no
-  // salvamento, nunca ao abrir o formulário (abandonar a tela não pode
-  // "gastar" um código à toa). Sem pool disponível, segue null: o
-  // trigger do banco gera um ao sincronizar, como sempre foi.
-  let codigoAmostra = document.getElementById('f-codigo-amostra').value.trim() || null
-  let codigoVeioDoPool = false
-  // Em treinamento o pool NUNCA é tocado: código reservado é definitivo
-  // e não volta para a numeração se for gasto à toa.
-  if (!codigoAmostra && !App.treinamento) {
-    codigoAmostra = await aEtqConsumirCodigo()
-    if (codigoAmostra) codigoVeioDoPool = true
+  if (!pontoId) { toast('Selecione o ponto de coleta', 'warning'); return }
+  if (!dataColeta) { toast('Informe a data da coleta', 'warning'); return }
+  const medidas = {}
+  for (const [campo, id] of Object.entries(AG_CAMPO_INPUT)) {
+    medidas[campo] = aLerNumero(document.getElementById(id).value)
+    if (Number.isNaN(medidas[campo])) {
+      toast(`Confira o número em "${AG_CAMPO_NOME[campo]}".`, 'warning')
+      document.getElementById(id).focus()
+      return
+    }
   }
+  const hoje = aDiaLocal()
+  if (dataColeta > hoje && !confirm('A data da coleta é depois de hoje. Salvar assim mesmo?')) return
 
-  const registro = {
-    uuid_cliente: crypto.randomUUID(),
-    ponto_id: pontoId,
-    campanha_ano: ano,
-    campanha_ordem: ordem,
-    data_coleta: dataColeta,
-    hora_coleta: document.getElementById('f-hora').value || null,
-    coletor_id: App.coletor?.id ?? null,
-    equipamento_id: document.getElementById('f-equipamento').value || null,
-    temp_ar: agValorCampo('f-temp-ar'),
-    temp_amostra: agValorCampo('f-temp-amostra'),
-    ph: agValorCampo('f-ph'),
-    od: agValorCampo('f-od'),
-    turbidez: agValorCampo('f-turbidez'),
-    condutividade_eletrica: agValorCampo('f-condutividade'),
-    codigo_amostra: codigoAmostra,
-    observacoes: document.getElementById('f-obs').value.trim() || null,
-    lat: App.gpsAtual?.lat ?? null,
-    lng: App.gpsAtual?.lng ?? null,
-    foto_blob: fotos[0] || null,
-  }
+  const btn = document.getElementById('btn-salvar'), rotulo = btn.textContent
+  _salvando = true
+  btn.disabled = true
+  let codigoDoPool = null
+  try {
+    // A leitura é da hora de salvar, então só vale para a coleta de hoje.
+    let semGps = false
+    if (!antiga && !App.gpsAtual && dataColeta === hoje) {
+      btn.textContent = 'Lendo o GPS…'
+      semGps = !await agLerGps()
+      const dist = agDistanciaDoPonto()
+      if (agGpsFaixa(dist) === 'divergente' &&
+          !confirm(`Você está a ${(dist / 1000).toFixed(2).replace('.', ',')} km do ponto escolhido. É este ponto mesmo? Toque em Cancelar para conferir.`)) return
+    }
+    btn.textContent = 'Salvando…'
 
-  // Treinamento para AQUI: a coleta não entra na fila real, então a
-  // sincronização nunca a vê — o isolamento não depende de um `if`
-  // dentro do sync.
-  if (App.treinamento) {
-    _treinoLista.push(registro)
-    mostrarTela('tela-home')
-    toast('Coleta de TREINO registrada — nada foi enviado ao sistema.', 'warn')
-    const pontoT = (App.pontos || []).find(p => p.id === pontoId)
-    const llT = pontoT ? agLatLngDeGeom(pontoT.geom) : null
-    abrirEtiquetaOverlay({
-      codigo_amostra: 'TREINO',       // nunca um código real
-      ponto_nome: pontoT?.nome, rio: pontoT?.rio, codigo_ana: pontoT?.codigo_ana,
+    const [ano, mes] = dataColeta.split('-').map(Number)
+    const ordem = mes <= 6 ? 'primeira' : 'segunda'   // cheia/seca — ver js/agua-sync.js
+
+    // Código da amostra: se o coletor não digitou nada, tira o próximo do pool reservado
+    // (js/agua-etiqueta.js) só AGORA — abandonar a tela não pode "gastar" um código. Sem pool,
+    // segue null e o banco gera um ao receber. Em treinamento o pool nunca é tocado.
+    let codigo = document.getElementById('f-codigo-amostra').value.trim() || antiga?.codigo_amostra || null
+    if (!codigo && !App.treinamento) codigo = codigoDoPool = await aEtqConsumirCodigo()
+
+    const foto = bCapturaGetFotos()[0] || null
+    const registro = {
+      uuid_cliente: f.uuid,
+      ponto_id: pontoId,
+      campanha_ano: ano,
+      campanha_ordem: ordem,
+      data_coleta: dataColeta,
+      hora_coleta: document.getElementById('f-hora').value || null,
+      coletor_id: antiga ? antiga.coletor_id : App.coletor?.id ?? null,
+      equipamento_id: document.getElementById('f-equipamento').value || null,
+      ...medidas,
+      codigo_amostra: codigo,
+      observacoes: document.getElementById('f-obs').value.trim() || null,
+      lat: App.gpsAtual?.lat ?? null,
+      lng: App.gpsAtual?.lng ?? null,
+      foto_blob: foto && foto === f.foto ? f.foto64 : foto,
+      ...(antiga && {
+        criado_em: antiga.criado_em, corrigido_em: new Date().toISOString(),
+        foto_enviada: foto && foto === f.foto ? antiga.foto_enviada : null,
+      }),
+    }
+    const ponto = (App.pontos || []).find(p => p.id === pontoId)
+    const ll = ponto ? agLatLngDeGeom(ponto.geom) : null
+    const etiqueta = {
+      codigo_amostra: codigo,
+      ponto_nome: ponto?.nome, rio: ponto?.rio, codigo_ana: ponto?.codigo_ana,
       data_coleta: registro.data_coleta, hora_coleta: registro.hora_coleta,
       coletor_nome: App.coletor?.nome_completo,
-      lat: llT?.lat, lng: llT?.lng,
-    }, 1)
-    return
-  }
+      lat: ll?.lat, lng: ll?.lng,
+    }
 
-  try {
+    // Treinamento para AQUI: a coleta não entra na fila real, então a sincronização nunca a vê —
+    // o isolamento não depende de um `if` dentro do sync.
+    if (App.treinamento) {
+      _treinoLista.push(registro)
+      _form = null
+      await agRascunhoApagar()
+      mostrarTela('tela-home')
+      toast('Coleta de TREINO registrada — nada foi enviado ao sistema.', 'warning')
+      abrirEtiquetaOverlay({ ...etiqueta, codigo_amostra: 'TREINO' }, 1)   // nunca um código real
+      return
+    }
+
     await aOfflineSalvar(registro)
+    const imprimir = !!codigoDoPool
+    codigoDoPool = null   // gravou: o código não volta mais para a reserva
+    _form = null
+    if (!antiga) await agRascunhoApagar()
     await atualizarBadgeFila()
     aSyncRegistrarBackground()
     aSyncRodar()
-    mostrarTela('tela-home')
-    // Só oferece imprimir quando o código veio do pool reservado — se
-    // o coletor digitou o código à mão, é porque o frasco já tem
-    // etiqueta própria (texto de ajuda do campo), e imprimir a nossa
-    // por cima não faz sentido. Sem pool E sem código digitado, o
-    // silêncio confundia (achado real: usuário achou que o botão de
-    // etiqueta "não apareceu"/estava quebrado) — o toast agora diz o
-    // motivo em vez de só não abrir nada.
-    if (!codigoVeioDoPool && !codigoAmostra) {
-      toast('Coleta salva! Sem código reservado — reserve em Configurações › Etiquetas de amostra para imprimir em campo.', 'warn')
-    } else {
-      toast('Coleta salva! Será enviada quando houver conexão.', 'ok')
-    }
-    if (codigoVeioDoPool) {
-      const ponto = (App.pontos || []).find(p => p.id === pontoId)
-      const pontoLatLng = ponto ? agLatLngDeGeom(ponto.geom) : null
-      abrirEtiquetaOverlay({
-        codigo_amostra: codigoAmostra,
-        ponto_nome: ponto?.nome,
-        rio: ponto?.rio,
-        codigo_ana: ponto?.codigo_ana,
-        data_coleta: registro.data_coleta,
-        hora_coleta: registro.hora_coleta,
-        coletor_nome: App.coletor?.nome_completo,
-        lat: pontoLatLng?.lat, lng: pontoLatLng?.lng,
-      }, 2)
-    }
+    mostrarTela(antiga ? 'tela-fila' : 'tela-home')
+
+    // Só oferece imprimir quando o código veio do pool: código digitado = frasco já etiquetado.
+    if (antiga) toast('Correção salva. A coleta volta para a fila de envio.', 'success')
+    else if (semGps) toast('Coleta salva sem localização: o GPS não respondeu.', 'warning')
+    else if (!codigo) toast('Coleta salva! Sem código reservado — reserve em Configurações › Etiquetas de amostra para imprimir em campo.', 'warning')
+    else toast('Coleta salva! Será enviada quando houver conexão.', 'success')
+    if (imprimir) abrirEtiquetaOverlay(etiqueta, 2)
   } catch (err) {
-    toast('Erro ao salvar: ' + err.message, 'erro')
+    console.error('[salvar]', err)
+    if (codigoDoPool) await aEtqDevolverCodigo(codigoDoPool).catch(() => {})
+    toast(err?.name === 'QuotaExceededError'
+      ? 'O aparelho está sem espaço. Envie as coletas da fila ou libere espaço e salve de novo.'
+      : 'Não foi possível salvar: ' + (err?.message || 'tente de novo.'), 'error')
+  } finally {
+    _salvando = false
+    btn.disabled = false
+    btn.textContent = rotulo
   }
 }
 
@@ -1716,10 +2025,10 @@ async function imprimirEtiquetaAtual() {
   try {
     const pdf = await aguaEtiquetaMontarPdfVias(_etqDadosAtuais, vias)
     const filename = `etiqueta-${_etqDadosAtuais.codigo_amostra}.pdf`
-    await compartilharArquivo(pdf.output('blob'), filename, `Etiqueta — ${_etqDadosAtuais.codigo_amostra}`, msg => toast(msg, 'ok'))
+    await compartilharArquivo(pdf.output('blob'), filename, `Etiqueta — ${_etqDadosAtuais.codigo_amostra}`, msg => toast(msg, 'success'))
   } catch (e) {
     console.error('[etiqueta]', e)
-    toast('Erro ao gerar etiqueta: ' + e.message, 'erro')
+    toast('Erro ao gerar etiqueta: ' + e.message, 'error')
   } finally {
     btn.disabled = false
     btn.textContent = textoOriginal
@@ -1781,10 +2090,10 @@ async function reservarCodigosEtiqueta() {
   btn.textContent = 'Reservando…'
   try {
     await aEtqReservarOnline(qtd)
-    toast(`${qtd} códigos reservados — prontos para imprimir offline.`, 'ok')
+    toast(`${qtd} códigos reservados — prontos para imprimir offline.`, 'success')
     await atualizarContagemEtiquetas()
   } catch (e) {
-    toast(e.message || 'Não foi possível reservar — verifique a conexão.', 'erro')
+    toast(e.message || 'Não foi possível reservar — verifique a conexão.', 'error')
   } finally {
     btn.disabled = false
     btn.textContent = textoOriginal
@@ -2060,7 +2369,7 @@ function fecharColetaDetalhe() {
 async function exportarFichaColeta() {
   const c = _coletaModalAtual
   if (!c) return
-  if (!navigator.onLine) { toast('Requer conexão para gerar o PDF.', 'erro'); return }
+  if (!navigator.onLine) { toast('Requer conexão para gerar o PDF.', 'error'); return }
 
   const label = document.getElementById('cm-exportar-label')
   const btn = document.getElementById('cm-exportar')
@@ -2071,10 +2380,10 @@ async function exportarFichaColeta() {
     const [cab, protocolo] = await Promise.all([getCabecalhoRelatorio('agua'), gerarProtocolo()])
     const pdf = await aguaRelMontarPdfColeta(c, cab, protocolo)
     const filename = `ficha-coleta-${(c.codigo_amostra || c.id).toString().replace(/[^\w-]+/g, '-')}.pdf`
-    await compartilharArquivo(pdf.output('blob'), filename, `Ficha de coleta — ${c.ponto_nome}`, msg => toast(msg, 'ok'))
+    await compartilharArquivo(pdf.output('blob'), filename, `Ficha de coleta — ${c.ponto_nome}`, msg => toast(msg, 'success'))
   } catch (e) {
     console.error('[exportar ficha]', e)
-    toast('Erro ao gerar PDF: ' + e.message, 'erro')
+    toast('Erro ao gerar PDF: ' + e.message, 'error')
   } finally {
     btn.disabled = false
     label.textContent = textoOriginal
@@ -2092,21 +2401,48 @@ function bFormatDataHora(str) {
 }
 
 function agRenderItemFila(r) {
-  const statusLabel = { pendente: 'Pendente', enviando: 'Enviando…', confirmado: 'Enviado' }
+  const parada = r.status === 'pendente'
+  const rotulo = parada && r.recusa ? 'Não aceita' : { pendente: 'Na fila', enviando: 'Enviando…', confirmado: 'Enviada' }[r.status] || r.status
   const ponto = (App.pontos || []).find(p => p.id === r.ponto_id)
+  const uuid = esc(r.uuid_cliente)
   return `
     <div class="sync-item sync-${r.status}">
       <span class="sync-icon">${bico('pin')}</span>
       <div class="sync-info">
         <strong>${esc(ponto?.nome || 'Ponto de coleta')}</strong>
-        <span>${bico('clock')} Coleta: ${bFormatDataHora(r.data_coleta)} ${r.hora_coleta ? r.hora_coleta.slice(0, 5) : ''}</span>
+        <span>${bico('clock')} Coleta: ${formatDataColeta(r.data_coleta)}${r.hora_coleta ? ' às ' + esc(r.hora_coleta.slice(0, 5)) : ''}</span>
         <span class="sync-meta-item">${r.foto_blob ? bico('camera') + ' Com foto' : 'Sem foto'}</span>
         ${r.sincronizado_em ? `<span>${bico('upload')} Envio: ${bFormatDataHora(r.sincronizado_em)}</span>` : ''}
-        ${r.ultimo_erro ? `<span class="sync-erro-msg">⚠ ${esc(r.ultimo_erro)}</span>` : ''}
       </div>
-      <span class="sync-status sync-${r.status}">${statusLabel[r.status] || r.status}</span>
-      ${r.codigo_amostra ? `<button type="button" class="sync-item-etq-btn" title="Imprimir etiqueta" aria-label="Imprimir etiqueta" onclick="imprimirEtiquetaDaFila('${esc(r.uuid_cliente)}')">${bico('printer')}</button>` : ''}
+      <span class="sync-status ${parada && r.recusa ? 'sync-recusada' : 'sync-' + r.status}">${rotulo}</span>
+      ${r.codigo_amostra ? `<button type="button" class="sync-item-etq-btn" title="Imprimir etiqueta" aria-label="Imprimir etiqueta" onclick="imprimirEtiquetaDaFila('${uuid}')">${bico('printer')}</button>` : ''}
+      ${parada && r.recusa ? `<p class="sync-erro-msg">${esc(r.recusa.motivo)}</p>` : ''}
+      ${parada ? `<div class="sync-acoes">
+        <button type="button" data-fila-acao="corrigir" data-uuid="${uuid}">${bico('edit')} Corrigir</button>
+        <button type="button" data-fila-acao="descartar" data-uuid="${uuid}">${bico('trash')} Descartar</button>
+      </div>` : ''}
     </div>`
+}
+
+// Corrigir reabre a mesma coleta no formulário; ela só volta a ser enviada depois de salva.
+async function agCorrigirDaFila(uuid) {
+  if (_form?.corrigindo && _form.uuid === uuid) { mostrarTela('tela-form'); return }
+  await agGuardarFormulario()
+  const r = await aOfflinePegar(uuid, { em_correcao: true })
+  if (!r) { toast('Esta coleta está sendo enviada agora.', 'warning'); carregarFila(); return }
+  await agMontarFormulario(agFormDeRegistro(r), r)
+  mostrarTela('tela-form')
+}
+
+async function agDescartarDaFila(uuid) {
+  const r = await aOfflineLer(uuid)
+  if (!r) { carregarFila(); return }
+  const ponto = (App.pontos || []).find(p => p.id === r.ponto_id)
+  if (!confirm(`Apagar deste aparelho a coleta de ${formatDataColeta(r.data_coleta)}${ponto ? ' em ' + ponto.nome : ''}? Ela ainda não foi enviada e não dá para recuperar.`)) return
+  if (_form?.corrigindo && _form.uuid === uuid) _form = null
+  await aOfflineRemover(uuid)
+  await atualizarBadgeFila()
+  carregarFila()
 }
 
 async function carregarFila() {
@@ -2115,6 +2451,10 @@ async function carregarFila() {
   todos.forEach(r => { if (stats[r.status] != null) stats[r.status]++ })
   document.getElementById('stat-pendentes').textContent   = stats.pendente
   document.getElementById('stat-enviando').textContent    = stats.enviando
+  document.getElementById('fila-lista').onclick ||= e => {
+    const b = e.target.closest('[data-fila-acao]')
+    if (b) (b.dataset.filaAcao === 'corrigir' ? agCorrigirDaFila : agDescartarDaFila)(b.dataset.uuid)
+  }
   document.getElementById('stat-confirmados').textContent = stats.confirmado
 
   const lista = document.getElementById('fila-lista')
@@ -2175,15 +2515,15 @@ async function verificarUpdateAndroid() {
     const resp = await fetch(`${GH_RELEASES_API}?per_page=10`, { headers: { Accept: 'application/vnd.github+json' } })
     const lista = await resp.json()
     const rel = (lista || []).find(r => !r.draft && !r.prerelease && /^agua-v\d/.test(r.tag_name || ''))
-    if (!rel) { toast('Não foi possível verificar agora', 'warn'); return }
+    if (!rel) { toast('Não foi possível verificar agora', 'warning'); return }
     const ultima = rel.tag_name.replace('agua-v', '')
     if (atual && cmpVersao(ultima, atual) > 0) {
       const apk = rel.assets?.find(a => a.name?.endsWith('.apk'))?.browser_download_url || rel.html_url
       if (confirm(`Nova versão ${ultima} disponível.\nVocê está na ${atual}.\n\nBaixar agora?`)) window.open(apk, '_blank')
     } else {
-      toast(`Você já está na versão mais recente (${atual || ultima})`, 'ok')
+      toast(`Você já está na versão mais recente (${atual || ultima})`, 'success')
     }
-  } catch (e) { toast('Sem conexão para verificar', 'warn') }
+  } catch (e) { toast('Sem conexão para verificar', 'warning') }
 }
 async function verificarUpdateWeb() {
   if (!('serviceWorker' in navigator)) { location.reload(); return }
@@ -2196,11 +2536,11 @@ async function verificarUpdateWeb() {
     const nw = reg.installing
     if (!nw) return
     nw.addEventListener('statechange', () => {
-      if (nw.state === 'installed') { toast('Atualização encontrada — recarregando…', 'ok'); setTimeout(() => location.reload(), 900) }
+      if (nw.state === 'installed') { toast('Atualização encontrada — recarregando…', 'success'); setTimeout(() => location.reload(), 900) }
     })
   })
   try { await reg.update() } catch (e) {}
-  setTimeout(() => { if (!achou) toast('App já está atualizado', 'ok') }, 2500)
+  setTimeout(() => { if (!achou) toast('App já está atualizado', 'success') }, 2500)
 }
 let _swWaiting = null
 let _apkUpdateUrl = null
@@ -2264,15 +2604,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initPinKeypad('pin', tentarDesbloquear)
   document.getElementById('btn-esqueci-pin').addEventListener('click', async () => {
-    if (!confirm('Descartar o PIN deste aparelho e entrar novamente com e-mail e senha? É necessário ter internet. Coletas pendentes são preservadas.')) return
-    await aOfflineSetConfig('pin_hash', null)
-    await aOfflineSetConfig('pin_dono', null)
-    await aOfflineSetConfig('coletor', null)
+    if (!await aSyncTemConexao()) {
+      toast('Sem internet agora. Para entrar com a senha é preciso ter sinal; o PIN continua valendo.', 'warning')
+      return
+    }
+    if (!confirm('Descartar o PIN deste aparelho e entrar de novo com e-mail e senha? As coletas na fila continuam guardadas.')) return
+    await Promise.all(['pin_hash', 'pin_dono', 'coletor'].map(c => aOfflineSetConfig(c, null)))
     App.coletor = null
-    try { if (db) await db.auth.signOut() } catch {}
-    document.getElementById('login-erro').hidden = true
-    mostrarTela('tela-login', false)
+    await agEncerrarSessao()
+    await agMostrarLogin()
   })
+  document.getElementById('btn-usar-pin').addEventListener('click', async () => {
+    if (App.coletor) { mostrarTela('tela-home'); return }   // veio de "Entrar de novo"
+    const g = await agAcessoGuardado()
+    if (g) agPedirPin(g)
+  })
+  document.getElementById('btn-entrar-de-novo').addEventListener('click', () => agMostrarLogin())
   initPinSetupKeypad()
 
   document.getElementById('input-foto-coletor').addEventListener('change', function () { agFotoColetorEscolhida(this) })
@@ -2280,8 +2627,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('nav-nova').addEventListener('click', abrirFormulario)
   document.getElementById('btn-nova-coleta').addEventListener('click', abrirFormulario)
 
-  document.getElementById('btn-back-form').addEventListener('click', () => mostrarTela('tela-home'))
-  document.getElementById('btn-descartar').addEventListener('click', () => { if (confirm('Descartar esta coleta?')) mostrarTela('tela-home') })
+  document.getElementById('btn-back-form').addEventListener('click', agVoltarDoFormulario)
+  document.getElementById('btn-descartar').addEventListener('click', agDescartarFormulario)
+  document.getElementById('btn-recomecar').addEventListener('click', async () => { if (await agDescartarFormulario()) abrirFormulario() })
+  document.getElementById('form-corpo').addEventListener('input', agRascunhoAgendar)
+  document.getElementById('form-corpo').addEventListener('change', agRascunhoAgendar)
+  document.getElementById('foto-grid').addEventListener('click', e => { if (e.target.closest('.foto-del')) agRascunhoAgendar() })
+  window.addEventListener('pagehide', () => agRascunhoGuardar())
   document.getElementById('btn-back-fila').addEventListener('click', () => mostrarTela('tela-home'))
   document.getElementById('btn-back-config').addEventListener('click', () => mostrarTela('tela-home'))
   document.getElementById('btn-back-historico').addEventListener('click', () => mostrarTela('tela-home'))
@@ -2337,15 +2689,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-sync-home').addEventListener('click', async () => {
     toast('Sincronizando…', 'info')
-    const r = await aSyncRodar()
-    if (r === 'sem_conexao') toast('Sem conexão — será enviado automaticamente', 'warn')
-    if (r === 'vazio') toast('Nenhuma coleta pendente', 'info')
+    agAvisarEnvio(await aSyncRodar({ manual: true }))
   })
   document.getElementById('btn-ver-fila').addEventListener('click', () => mostrarTela('tela-fila'))
 
   document.getElementById('f-ponto').addEventListener('change', () => {
     const ponto = (App.pontos || []).find(p => p.id === document.getElementById('f-ponto').value)
-    document.getElementById('f-ponto-info').textContent = ponto ? `${ponto.municipio} · ${ponto.rio}` : ''
+    document.getElementById('f-ponto-info').textContent = ponto ? [ponto.municipio, ponto.rio].filter(Boolean).join(' · ') : ''
     atualizarDivergenciaGps()
     agAgendarAvaliacao()   // a faixa esperada é POR PONTO — trocar de ponto troca a régua
   })
@@ -2361,13 +2711,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-sync-fila').addEventListener('click', async () => {
     toast('Sincronizando…', 'info')
-    const r = await aSyncRodar()
-    if (r === 'sem_conexao') toast('Sem conexão — será enviado automaticamente', 'warn')
-    if (r === 'vazio') toast('Nenhuma coleta pendente', 'info')
+    agAvisarEnvio(await aSyncRodar({ manual: true }))
   })
 
   document.getElementById('btn-alterar-pin').addEventListener('click', () => {
+    _trocandoPin = true
     _pinSetupFase = 1; _pinSetupPrim = ''; _pinSetupAtual = ''
+    atualizarPinDisplay(document.getElementById('pin-setup-display'), '')
     document.getElementById('pin-setup-dica').textContent = 'Novo PIN (4 dígitos)'
     mostrarTela('tela-config-pin')
   })
@@ -2375,7 +2725,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toast('Atualizando pontos…', 'info')
     const ok = await sincronizarPontos()
     await sincronizarEquipamentos()
-    toast(ok ? `${App.pontos.length} pontos atualizados` : 'Sem conexão — tente mais tarde', ok ? 'ok' : 'warn')
+    toast(ok ? `${App.pontos.length} pontos atualizados` : 'Sem conexão — tente mais tarde', ok ? 'success' : 'warning')
   })
   document.getElementById('btn-verificar-update').addEventListener('click', verificarAtualizacao)
   document.getElementById('btn-aviso-privacidade').addEventListener('click', lgpdCampoAbrir)
@@ -2385,19 +2735,22 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-zerar-fila').addEventListener('click', async () => {
     const total = await aSyncContarPendentes()
     const msg = total > 0
-      ? `Apagar ${total} coleta${total !== 1 ? 's' : ''} pendente${total !== 1 ? 's' : ''}? Esta ação não pode ser desfeita.`
-      : 'Zerar toda a fila (incluindo confirmadas)? Esta ação não pode ser desfeita.'
+      ? `Apagar deste aparelho ${total} coleta${total !== 1 ? 's' : ''} que ainda não ${total !== 1 ? 'foram enviadas' : 'foi enviada'}? Não dá para recuperar.`
+      : 'Limpar a lista de coletas já enviadas? No sistema elas continuam.'
     if (!confirm(msg)) return
+    if (_form?.corrigindo) _form = null
     await aOfflineZerarFila()
     await atualizarBadgeFila()
-    toast('Fila zerada.', 'ok')
+    toast('Fila zerada.', 'success')
   })
   document.getElementById('btn-sair').addEventListener('click', async () => {
-    if (!confirm('Sair do app? Coletas não enviadas e seu PIN permanecem salvos neste aparelho.')) return
-    await db.auth.signOut()
+    if (!confirm('Sair do app neste aparelho? As coletas não enviadas e o seu PIN continuam guardados aqui.')) return
+    await agGuardarFormulario()
+    await aOfflineSetConfig('saiu', true)
+    await agEncerrarSessao()
+    agSemSessao(false)
     App.coletor = null
-    document.getElementById('login-erro').hidden = true
-    mostrarTela('tela-login', false)
+    await agMostrarLogin()
   })
 
   ;(function () {
@@ -2407,18 +2760,22 @@ document.addEventListener('DOMContentLoaded', () => {
     let _timer = null
     function mostrarBarra(pct, msg) { clearTimeout(_timer); fill.style.width = pct + '%'; texto.textContent = msg; wrap.hidden = false }
     function esconderBarra(delay = 3000) { _timer = setTimeout(() => { wrap.hidden = true }, delay) }
+    aSyncOn('sem-sessao', () => agSemSessao(true))
+    aSyncOn('confirmado', atualizarBadgeFila)
     aSyncOn('sync-start', ({ total }) => mostrarBarra(0, `Sincronizando 0 / ${total}…`))
     aSyncOn('sync-progresso', ({ ok, erros, total }) => {
       const feitos = ok + erros
       mostrarBarra(Math.round((feitos / total) * 100), `Sincronizando ${feitos} / ${total}…`)
     })
-    aSyncOn('sync-fim', ({ ok, erros }) => {
-      if (erros === 0) {
+    aSyncOn('sync-fim', ({ ok, erros, caiu }) => {
+      if (caiu && !erros) {
+        mostrarBarra(100, ok ? `${ok} enviada${ok !== 1 ? 's' : ''}. O sinal caiu; o resto vai depois.` : 'O sinal caiu. O app tenta de novo sozinho.')
+      } else if (erros === 0) {
         mostrarBarra(100, `✓ ${ok} coleta${ok !== 1 ? 's' : ''} enviada${ok !== 1 ? 's' : ''}`)
-        if (ok > 0) toast(`${ok} coleta${ok !== 1 ? 's' : ''} sincronizada${ok !== 1 ? 's' : ''}!`, 'ok')
+        if (ok > 0) toast(`${ok} coleta${ok !== 1 ? 's' : ''} sincronizada${ok !== 1 ? 's' : ''}!`, 'success')
       } else {
-        mostrarBarra(100, `${ok} enviada${ok !== 1 ? 's' : ''} · ${erros} com erro`)
-        toast(`${erros} coleta(s) não puderam ser enviadas`, 'warn')
+        mostrarBarra(100, `${ok} enviada${ok !== 1 ? 's' : ''} · ${erros} não aceita${erros !== 1 ? 's' : ''}`)
+        toast(`${erros} coleta${erros !== 1 ? 's não foram aceitas' : ' não foi aceita'} pelo sistema. Veja o motivo na fila.`, 'warning')
       }
       esconderBarra(3000)
       atualizarBadgeFila()
@@ -2426,9 +2783,9 @@ document.addEventListener('DOMContentLoaded', () => {
     })
   })()
 
-  window.addEventListener('online', () => { aSyncRodar(); verificarConexao() })
+  window.addEventListener('online', () => { aSyncRodar(); verificarConexao(); agConferirAcesso() })
   window.addEventListener('offline', verificarConexao)
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { aSyncRodar(); verificarConexao() } })
+  document.addEventListener('visibilitychange', () => { if (document.hidden) agRascunhoGuardar(); else { aSyncRodar(); verificarConexao(); agConferirAcesso() } })
   setInterval(() => aSyncRodar(), 45000)
   verificarConexao()
   setInterval(verificarConexao, 30000)
@@ -2437,8 +2794,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('app-copyright').textContent = `© ${new Date().getFullYear()} · SEMA-AC`
 
   boot()
-  aSyncRodar()
 })
+
+function agAvisarEnvio(r) {
+  if (r === 'sem_conexao') toast('Sem sinal. O app envia sozinho quando a internet voltar.', 'warning')
+  if (r === 'sem_sessao') toast('Entre de novo no app para enviar as coletas.', 'warning')
+  if (r === 'ocupado') toast('Já há um envio em andamento.', 'info')
+  if (r === 'vazio') toast('Nenhuma coleta para enviar.', 'info')
+}
 </script>
 </body>
 </html>
