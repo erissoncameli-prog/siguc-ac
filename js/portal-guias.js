@@ -6,20 +6,20 @@ const PORTAL_GUIAS = {
   escopo: 'pesquisa-portal',
   titulo: 'Ajuda',
   guias: [
-    { slug: 'enviar-pesquisa', titulo: 'Enviar uma pesquisa', icone: 'file', versao: 2, resumo: 'O pedido de autorização para pesquisar numa UC.', passos: [
-      { titulo: 'Tenha em mãos', texto: 'O ofício, o formulário assinado, o projeto da pesquisa e os dados da equipe. Se for coletar material, também a licença do SISBIO.' },
-      { titulo: 'Comece', alvo: '#btn-nova', texto: 'Clique em **Nova pesquisa**. Primeiro aparece a norma da SEMA: leia até o fim para poder continuar.' },
-      { titulo: 'Quatro partes', texto: 'Preencha **Identificação**, **Projeto**, **Equipe** e **Documentos**. Dá para voltar e corrigir antes de enviar.' },
-      { titulo: 'Depois de enviar', texto: 'Guarde o número do processo. Ainda não é autorização: espere a análise antes de ir a campo.' },
+    { slug: 'enviar-pesquisa', titulo: 'Pedir uma pesquisa', icone: 'file', versao: 3, resumo: 'O pedido de autorização para pesquisar numa UC.', passos: [
+      { titulo: 'Tenha em mãos', texto: 'O ofício, o formulário assinado, o projeto e os dados da equipe. Se for coletar material, também a licença do SISBIO.' },
+      { titulo: 'Comece', alvo: '#btn-nova', texto: 'Clique em **Pedir nova pesquisa**. Primeiro aparece a norma da SEMA: leia e marque que concorda.' },
+      { titulo: 'O pedido fica salvo', texto: 'Preencha **Projeto**, **Equipe** e **Documentos**. Pode fechar e continuar depois, no mesmo computador. Só os arquivos precisam ser escolhidos de novo.' },
+      { titulo: 'Depois de enviar', texto: 'Guarde o número do processo. Ainda não é autorização: espere a resposta antes de ir a campo.' },
     ] },
-    { slug: 'acompanhar-pesquisa', titulo: 'Acompanhar o pedido', icone: 'list', versao: 2, resumo: 'Em que etapa está e o que falta.', passos: [
-      { titulo: 'Suas pesquisas', alvo: '#tab-pesquisas', texto: 'Cada cartão mostra em que passo está o pedido e se é a sua vez.' },
-      { titulo: 'Aviso no cartão', texto: 'Quando for a sua vez, o aviso diz o que fazer e até quando. Clique em **Ver detalhes** para responder.' },
-      { titulo: 'Autorização pronta', texto: 'Aprovada a pesquisa, envie o **Termo de Compromisso** assinado. Depois disso aparece o botão **Autorização** no cartão. Leve uma cópia a campo e veja a validade.' },
+    { slug: 'acompanhar-pesquisa', titulo: 'Acompanhar o pedido', icone: 'list', versao: 3, resumo: 'Em que etapa está e o que falta.', passos: [
+      { titulo: 'O que falta fazer', alvo: '#pendencias', texto: 'Quando for a sua vez, aparece no alto da página o que fazer, até quando e o botão que resolve.' },
+      { titulo: 'Suas pesquisas', alvo: '#suas-pesquisas', texto: 'A lista mostra a situação de cada uma. Clique no título para ver documentos, idas a campo e histórico.' },
+      { titulo: 'Autorização pronta', texto: 'Aprovada a pesquisa, envie o **Termo de Compromisso** assinado. Depois disso aparece o botão **Autorização** na lista. Leve uma cópia a campo e veja a validade.' },
       { titulo: 'Relatórios', texto: 'Ao terminar o campo, informe a data. O relatório de coleta vence em 30 dias e o final em 60. Com relatório vencido, não dá para pedir nova pesquisa.' },
     ] },
-    { slug: 'perfil-pesquisador', titulo: 'Seu cadastro e seus dados', icone: 'user', versao: 1, resumo: 'Atualizar contato e pedir correção.', passos: [
-      { titulo: 'Abra o perfil', alvo: '#h-nome', texto: 'Clique no seu nome, no alto da página.' },
+    { slug: 'perfil-pesquisador', titulo: 'Seu cadastro e seus dados', icone: 'user', versao: 2, resumo: 'Atualizar contato e pedir correção.', passos: [
+      { titulo: 'Abra Meus dados', alvo: '.pt-nav', texto: 'No alto da página, clique em **Meus dados**.' },
       { titulo: 'Mantenha atualizado', alvo: '#p-tel', texto: 'É por este contato que a SEMA fala com você. Depois de mudar, clique em **Salvar alterações**.' },
       { titulo: 'Seus direitos', alvo: '#lgpd-solic-form', texto: 'No fim da página você pode pedir correção ou explicação sobre os seus dados. A resposta aparece ali mesmo.' },
     ] },
@@ -35,9 +35,9 @@ if (typeof bico !== 'function') {
   window.bico = n => P[n] ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>` : ''
 }
 
-// Botão flutuante depois que a página carrega (e por baixo da ciência de privacidade, que vem antes).
+// Botão Ajuda no topo (js/portal.js) depois que a página carrega.
 function portalGuiasIniciar() {
   if (typeof guiaDefinir !== 'function') return
   guiaDefinir(PORTAL_GUIAS)
-  guiaBotaoFlutuante()
+  document.getElementById('pt-ajuda').hidden = false
 }
