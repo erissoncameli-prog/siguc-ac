@@ -15,7 +15,7 @@
 - **Páginas que paravam com /api/env demorado (26/12, na `main`)**: perfil,
   nova senha e login do pesquisador usavam `db` antes de ele existir (página vazia, formulário de nova senha que nunca abria). Link vencido
   nunca abre o formulário. Tela de entrada (`index.html`), decisão do dono: sessão aberta na aba vai direto ao sistema, só com o cadastro lido
-  e a conta ativa; depois da inatividade sempre pede a senha. Teste: `tests/env-atrasado.test.js` (15). Sem migration e sem mudança em
+  e a conta ativa; depois da inatividade sempre pede a senha. Teste: `tests/env-atrasado.test.js` (17, com o portal). Sem migration e sem mudança em
   `pwa/sw.js`. O portal foi consertado na entrega abaixo.
 - **Água, entrega 2 da revisão "fechar o banco" (26/12, na `main`)**: migration 410 JÁ aplicada em
   produção e compatível com o app antigo (conferido com conta real, transação desfeita). O app envia por função que não grava por cima da mesa;
