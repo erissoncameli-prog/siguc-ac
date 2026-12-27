@@ -177,10 +177,11 @@ async function tinLer(f) {
   // Só o erro do navegador, ou um arquivo sem imagem, recusa o vídeo. Esperar o 1º quadro não dá: o iPhone só o carrega depois de mandar tocar.
   const url = URL.createObjectURL(f), v = document.createElement('video')
   v.muted = true; v.playsInline = true; v.preload = 'auto'; v.className = 'tin-leitor'; document.body.append(v)
-  const abriu = await new Promise(ok => {
-    v.addEventListener('loadedmetadata', () => ok(v.videoWidth ? 'sim' : 'erro'), { once: true }); v.addEventListener('error', () => ok('erro'), { once: true })
+  const abrir = () => new Promise(ok => {
+    v.onloadedmetadata = () => ok(v.videoWidth ? 'sim' : 'erro'); v.onerror = () => ok('erro')
     setTimeout(() => ok('demora'), TIN_ESPERA); v.src = url; v.play().catch(() => {})
   })
+  let abriu = await abrir(); if (abriu === 'erro') abriu = await abrir()   // o navegador às vezes falha uma vez com arquivo bom
   if (abriu === 'erro') { v.remove(); URL.revokeObjectURL(url); throw new Error(`${nome} não toca neste navegador. Salve de novo em MP4 (H.264) e anexe outra vez.`) }
   const arquivoCapa = abriu === 'sim' ? await _tinCapa(v).catch(() => null) : null, segundos = Math.round(v.duration) || 0
   if (abriu === 'demora') avisos.push('Este aparelho não conseguiu conferir o vídeo. Veja na prévia se ele toca antes de publicar.')
@@ -192,17 +193,18 @@ async function tinLer(f) {
   return { tipo: 'video', url, arquivo: f, ...(arquivoCapa && { capa: URL.createObjectURL(arquivoCapa), arquivoCapa }), segundos, avisos }
 }
 
-// Capa = o quadro de 1 segundo. Tenta algumas vezes: no iPhone o quadro demora a ficar pronto, e com pouca bateria pode nem vir (null = sem capa).
+// Capa = o quadro de 3 segundos (antes disso o título de abertura ainda está entrando). O vídeo toca até lá, sem som: no iPhone, quem nunca tocou não
+// tem quadro. Só se ele não tocar é que se pula direto para o ponto; com pouca bateria pode não vir nada (null = sem capa).
 async function _tinCapa(v) {
-  const ate = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]), evento = n => new Promise(ok => v.addEventListener(n, ok, { once: true }))
-  if (v.readyState < 2) await ate(evento('loadeddata'), 4000)
+  const espera = ms => new Promise(ok => setTimeout(ok, ms)), alvo = Number.isFinite(v.duration) ? Math.min(3, v.duration / 3) : 0, ate = performance.now() + 6000
+  while (v.currentTime < alvo && !v.error && performance.now() < ate) { if (v.paused) await v.play().catch(() => {}); if (v.paused) break; await espera(60) }
   v.pause()
-  const pos = evento('seeked'); v.currentTime = Number.isFinite(v.duration) ? Math.min(1, v.duration / 3) : 0; await ate(pos, 6000)
+  if (v.currentTime < alvo) { v.currentTime = alvo; await Promise.race([new Promise(ok => v.addEventListener('seeked', ok, { once: true })), espera(4000)]) }
   const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'), g = c.getContext('2d')
   c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k)
   for (let i = 0; i < 6; i++) {
     if (v.readyState >= 2) { g.drawImage(v, 0, 0, c.width, c.height); if (g.getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3]) return fotoCanvasParaBlob(c, { qualidade: .82 }) }
-    await ate(new Promise(() => {}), 250)
+    await espera(250)
   }
   return null
 }

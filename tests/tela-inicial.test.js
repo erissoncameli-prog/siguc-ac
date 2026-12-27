@@ -317,6 +317,17 @@ test('cadastro no iPhone: vídeo que só entrega imagem depois de tocar é aceit
   await expect(page.locator('.tin-leitor')).toHaveCount(0)
 })
 
+test('cadastro: falha passageira ao abrir o vídeo não recusa arquivo bom', async ({ page }) => {
+  await page.addInitScript(() => {
+    const V = HTMLVideoElement.prototype, src = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src'); let vezes = 0
+    Object.defineProperty(V, 'src', { get() { return src.get.call(this) }, set(u) { src.set.call(this, this.className === 'tin-leitor' && !vezes++ ? 'data:video/mp4,nada' : u) } })
+  })
+  await cadastro(page)
+  await page.setInputFiles('#tin-arquivos', VIDEO)
+  await expect(page.locator('.tin-item')).toHaveCount(3)
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+})
+
 test('cadastro no iPhone com pouca bateria: o vídeo entra sem capa, avisa e publica', async ({ page }) => {
   await comoIphone(page, false); await cadastro(page)
   await page.setInputFiles('#tin-arquivos', VIDEO)
