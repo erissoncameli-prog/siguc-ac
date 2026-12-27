@@ -189,8 +189,8 @@ test('seletor Claro | Escuro só nas telas com body.mesa; aba do menu na cor do 
   await expect(p2.locator('.topbar .mesa-tema')).toHaveCount(1)
   expect(await p2.locator('.sidebar .nav-item.ativo').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(243, 245, 243)')
   await p2.locator('.topbar .mesa-tema [data-tema="escuro"]').click()
-  await p2.waitForTimeout(300)   // fundo do item muda com transição de 0,15 s
-  expect(await p2.locator('.sidebar .nav-item.ativo').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(11, 18, 14)')
+  // o fundo do item muda com transição: espera o resultado, não um tempo fixo
+  await expect.poll(() => p2.locator('.sidebar .nav-item.ativo').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(11, 18, 14)')
   expect(await p2.locator('.main-content').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(11, 18, 14)')
 })
 

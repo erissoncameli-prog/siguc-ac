@@ -2,10 +2,10 @@
 ;(function () {
   // O que cada passo precisa à vista: a aba certa e, no cadastro, a janela "Nova demanda".
   const ABA_IMAC   = { abrir: '[data-modo="imac"]', janela: '#imt-grupos' }
-  const DEMANDA    = { abrir: '.imt-abre', janela: '#imd-ficha .imt-det-cab', fechar: '.imt-fechar' }
-  const ABA_CANC   = { abrir: '[data-modo="cancelamentos"]', janela: '#imd-raiz .imd-hoje-c.neutro' }
-  const ABA_AVISOS = { abrir: '[data-modo="avisos"]', janela: '#pg-avisos .pg-wrapper' }
-  const NOVA       = { abrir: '[data-imd="nova"]', janela: '#imd-n-ass', fechar: '.imd-ov .modal-close' }
+  const DEMANDA    = { abrir: '#imt-grupos .imt-abre', janela: '#imd-ficha .imt-det-cab', fechar: '#imd-ficha .imt-fechar' }
+  const ABA_CANC   = { abrir: '[data-modo="cancelamentos"]', janela: '#can-grupos' }
+  const ABA_AVISOS = { abrir: '[data-modo="avisos"]', janela: '#avi-grupos' }
+  const NOVA       = { abrir: '[data-imd="nova"]', janela: '#imd-n-ass', fechar: '.imt-ov .modal-close' }
 
   // Painel das UCs (o ranking some quando a ficha de uma UC está aberta), CAR nas UCs e Pesquisas
   const RANKING  = { abrir: '.pucs-voltar', janela: '#pucs-ranking' }
@@ -18,16 +18,16 @@
       titulo: 'Painel do Gestor', escopo: 'monitoramento-mesa',
       resumo: 'Aqui você acompanha o que a SEMA pediu ao IMAC e os avisos do departamento.',
       partes: [
-        { titulo: 'As três abas', alvo: '.imd-modo', texto: '**Demandas ao IMAC**: os pedidos e as respostas. **Cancelamentos observados**: CARs que o SICAR passou a mostrar como cancelados. **Avisos**: o que o sistema mandou para o departamento.' },
+        { titulo: 'As três abas', alvo: '.imt-modos', texto: '**Demandas ao IMAC**: os pedidos e as respostas. **Cancelamentos observados**: CARs que o SICAR passou a mostrar como cancelados. **Avisos**: o que o sistema mandou para o departamento.' },
         { titulo: 'Lista do que fazer', alvo: '#imt-grupos', dentro: ABA_IMAC, texto: 'As demandas vêm agrupadas pelo que falta fazer, a mais urgente primeiro: **Cobrar o IMAC**, **Conferir no SICAR**, **Concluir**, **Enviar ao IMAC**, **Aguardando o IMAC** e **Concluídas**. Clique no nome do grupo para abrir ou fechar.' },
         { titulo: 'Filtros', alvo: '#imt-filtros', dentro: ABA_IMAC, texto: 'Cada opção mostra quantas demandas ela traz. Clique para ver só aquelas e clique de novo para voltar. No celular, os filtros ficam no botão **Filtros**.' },
-        { titulo: 'Detalhe da demanda', alvo: '.imt-det', texto: 'Mostra a demanda escolhida na lista. O botão amarelo é o próximo passo. Em tela menor, o detalhe abre por cima da lista.' },
-        { titulo: 'Fixar no topo', alvo: '.imt-fixar', dentro: ABA_IMAC, texto: 'O marcador ao lado da demanda deixa ela sempre no alto da lista. Vale só para você, neste aparelho.' },
+        { titulo: 'Detalhe da demanda', alvo: '#imd-ficha', texto: 'Mostra a demanda escolhida na lista. O botão amarelo é o próximo passo. Em tela menor, o detalhe abre por cima da lista.' },
+        { titulo: 'Fixar no topo', alvo: '#imt-grupos .imt-fixar', dentro: ABA_IMAC, texto: 'O marcador ao lado do item deixa ele sempre no alto da lista. Funciona nas três abas. Vale só para você, neste aparelho.' },
         { titulo: 'Quais demandas você vê', alvo: '.imd-escopo', dentro: ABA_IMAC, texto: 'Quem gere uma UC vê as demandas dela. A chefia vê todas e pode liberar outras pessoas em **Quem acompanha**. Esta linha diz qual é o seu caso.' },
-        { titulo: 'Cancelamentos observados', alvo: '#imd-raiz .imd-hoje', dentro: ABA_CANC, texto: 'O SICAR não informa o dia do cancelamento. Por isso o SIGUC mostra um intervalo: entre qual dia e qual dia o CAR passou a aparecer cancelado.' },
-        { titulo: 'Avisos', alvo: '#kpi-bar', dentro: ABA_AVISOS, texto: 'Os números mostram os avisos pendentes, os que passaram do prazo e os que vencem em menos de 6 horas.' },
+        { titulo: 'Cancelamentos observados', alvo: '#can-grupos', dentro: ABA_CANC, texto: 'Os CARs que passaram a aparecer cancelados, separados em **Com pedido da SEMA** e **Sem pedido da SEMA**. O SICAR não informa o dia: por isso o SIGUC mostra um intervalo, entre duas datas.' },
+        { titulo: 'Avisos', alvo: '#avi-grupos', dentro: ABA_AVISOS, texto: 'Vêm agrupados pelo que falta fazer: **Prazo vencido**, **Para decidir**, **Em análise**, **Com outra pessoa** e **Resolvidos**.' },
       ],
-      palavras: ['imac', 'car', 'sicar', 'sei', 'reiterar', 'sla', 'escalar', 'uc'],
+      palavras: ['imac', 'car', 'sicar', 'sei', 'reiterar', 'uc'],
       guias: [
         { slug: 'nova-demanda-imac', titulo: 'Registrar uma demanda ao IMAC', icone: 'plus', versao: 1, modulo: 'monitoramento', nivel: 'editar', passos: [
           { titulo: 'Abra uma demanda nova', alvo: '[data-imd="nova"]', dentro: ABA_IMAC, acao: 'clique',
@@ -45,16 +45,16 @@
             nota: 'Com o número do CAR aqui, o SIGUC avisa sozinho quando ele for cancelado no SICAR.' },
           { titulo: 'Já foi enviado?', alvo: '#imd-n-jaenv', dentro: NOVA,
             texto: 'Marque só se o ofício **já saiu**. Aparecem os campos do número e da data. Se ainda não saiu, deixe desmarcado: a demanda fica em **Enviar ao IMAC**.' },
-          { titulo: 'Agora é com você', alvo: '.imd-ov [data-ok]', dentro: NOVA,
+          { titulo: 'Agora é com você', alvo: '.imt-ov [data-ok]', dentro: NOVA,
             texto: 'Confira tudo e clique em **Salvar demanda**. Ela aparece na lista e o SIGUC passa a contar o prazo a partir do envio.',
             nota: 'O guia não salva por você. Para desistir, feche a janela no X.' },
         ] },
         { slug: 'acompanhar-demanda', titulo: 'Acompanhar uma demanda até o fim', icone: 'clock', versao: 2, modulo: 'monitoramento', soMostrar: true, passos: [
-          { titulo: 'Comece pelo alto da lista', alvo: '.imt-grupo', dentro: ABA_IMAC,
+          { titulo: 'Comece pelo alto da lista', alvo: '#imt-grupos .imt-grupo', dentro: ABA_IMAC,
             texto: 'O primeiro grupo é sempre o mais urgente. Resolva de cima para baixo.' },
-          { titulo: 'Encontre a demanda', alvo: '.imt-busca', dentro: ABA_IMAC,
+          { titulo: 'Encontre a demanda', alvo: '#imt .imt-busca', dentro: ABA_IMAC,
             texto: 'Busque pelo protocolo, número do CAR ou ofício. Nos **Filtros**, escolha o assunto ou a UC. **Só as minhas** esconde as dos outros.' },
-          { titulo: 'Abra a demanda', alvo: '.imt-linha', dentro: ABA_IMAC,
+          { titulo: 'Abra a demanda', alvo: '#imt-grupos .imt-linha', dentro: ABA_IMAC,
             texto: 'Clique na demanda. O detalhe mostra os dados, os documentos, a situação do CAR no SICAR e a linha do tempo.' },
           { titulo: 'Faça o próximo passo', alvo: '#imt-passo', dentro: DEMANDA,
             texto: 'O botão amarelo registra o envio, a cobrança, a resposta ou a conclusão. Os campos abrem ali mesmo. As outras ações, como arquivar, ficam mais abaixo.' },
@@ -62,16 +62,16 @@
             texto: 'O prazo padrão é de 30 dias. O SIGUC avisa no sino antes de vencer. Venceu? Mande um ofício de cobrança e use **Registrar cobrança**: o prazo recomeça.',
             nota: 'Se o pedido era cancelar um CAR e o SICAR mostrar o cancelamento, a demanda passa sozinha para o grupo **Concluir**.' },
         ] },
-        { slug: 'tratar-aviso', titulo: 'Tratar um aviso', icone: 'bell', versao: 1, modulo: 'monitoramento', soMostrar: true, passos: [
+        { slug: 'tratar-aviso', titulo: 'Tratar um aviso', icone: 'bell', versao: 2, modulo: 'monitoramento', soMostrar: true, passos: [
           { titulo: 'Abra a aba Avisos', alvo: '[data-modo="avisos"]', dentro: ABA_AVISOS,
             texto: 'O número ao lado do nome mostra quantos avisos ainda não foram resolvidos.' },
-          { titulo: 'Escolha a situação', alvo: '#pg-avisos .tab-row', dentro: ABA_AVISOS,
-            texto: '**Pendentes** são os que ninguém começou. **Em Análise** já têm alguém cuidando. **Encaminhadas** foram passadas a outra pessoa.' },
-          { titulo: 'Leia o aviso', alvo: '#pg-inbox', dentro: ABA_AVISOS,
-            texto: 'Clique num aviso da lista. Ele passa a contar como visto, e os detalhes abrem ao lado.' },
-          { titulo: 'Decida o que fazer', alvo: '#pg-detalhe', dentro: ABA_AVISOS,
-            texto: 'Com o aviso aberto, aqui ficam os botões:',
-            lista: ['**Mover para**: diz em que ponto está.', '**Escalar**: passa para outra pessoa.', '**Criar Projeto de Análise**: abre um acompanhamento no mapa.', '**Resolver**: encerra o aviso.'] },
+          { titulo: 'Comece pelo alto da lista', alvo: '#avi-grupos', dentro: ABA_AVISOS,
+            texto: '**Prazo vencido** vem primeiro. **Para decidir** são os que ninguém começou. **Em análise** já têm alguém cuidando.' },
+          { titulo: 'Abra o aviso', alvo: '#avi-grupos .imt-linha', dentro: ABA_AVISOS,
+            texto: 'Clique no aviso. Ele passa a contar como visto e o detalhe aparece.' },
+          { titulo: 'Faça o próximo passo', alvo: '#avi-passo', dentro: ABA_AVISOS,   // não abre sozinho: abrir marca o aviso como visto
+            texto: 'O botão amarelo começa a análise ou resolve o aviso. Mais abaixo, em **Outras ações**:',
+            lista: ['**Passar para outra pessoa**: ela passa a cuidar do aviso.', '**Criar projeto no mapa**: abre um acompanhamento no mapa.', '**Resolver**: encerra o aviso.'] },
         ] },
       ],
     },
@@ -169,22 +169,22 @@
       titulo: 'Pesquisas', escopo: 'monitoramento-mesa',
       resumo: 'Do pedido de pesquisa ao relatório final, com os pareceres e a decisão.',
       partes: [
-        { titulo: 'O que pede ação hoje', alvo: '#ps-hoje', texto: 'Mostra quantos pedidos esperam por **você**, quais passaram do prazo e quais estão com o pesquisador. Clique no número para ver só esses.' },
-        { titulo: 'O quadro', alvo: '#ps-corpo', texto: 'Cada coluna é uma fase: **Conferência**, **Pareceres**, **Decisão**, **Termo e autorização** e **Campo e relatórios**. No cartão está escrito de quem é a vez.' },
-        { titulo: 'Filtros', alvo: '.imd-filtros', texto: 'Escolha a UC, busque por nome ou número, ou abra as encerradas e arquivadas.' },
+        { titulo: 'De quem é a vez', alvo: '#ps-grupos', texto: 'Os pedidos vêm agrupados por quem precisa agir. **Sua vez** é o primeiro grupo. Depois vêm os que passaram do prazo, os que têm pendência, os que estão com a equipe e os que estão com o pesquisador.' },
+        { titulo: 'Filtros', alvo: '#ps [data-imt="filtros-abrir"]', texto: 'O botão **Filtros** abre a etapa, a UC e o prazo vencido. Ali também dá para agrupar por etapa. As encerradas e arquivadas ficam no fim da lista.' },
+        { titulo: 'A ficha', alvo: '#ps-ficha', texto: 'O botão amarelo é o próximo passo. Os documentos ficam ao lado, para você conferir enquanto escreve. Em tela menor, a ficha abre por cima da lista.' },
         { titulo: 'Quem faz o quê', texto: 'A chefia do DEUC ou quem ela definir confere os documentos. A UC e a biodiversidade dão um parecer cada uma. A **Diretoria Técnica** decide. Você só vê os botões que são seus.' },
       ],
       palavras: ['aap', 'sisbio', 'parecer', 'termo_compromisso', 'sei', 'inadimplente', 'uc'],
       guias: [
-        { slug: 'pesquisa-tratar', titulo: 'Dar andamento a uma pesquisa', icone: 'clock', versao: 2, soMostrar: true, passos: [
-          { titulo: 'Comece pela sua vez', alvo: '#ps-hoje', texto: 'Clique no número dos pedidos que esperam por você.' },
-          { titulo: 'Abra o pedido', alvo: '#ps-corpo', texto: 'Clique no cartão. No alto da ficha está o próximo passo e o botão para fazer.' },
-          { titulo: 'Confira os documentos', texto: 'Clique em **Conferir**, abra o arquivo e escolha aceitar ou recusar. Para recusar, diga o motivo: é ele que o pesquisador lê.' },
+        { slug: 'pesquisa-tratar', titulo: 'Dar andamento a uma pesquisa', icone: 'clock', versao: 3, soMostrar: true, passos: [
+          { titulo: 'Comece pela sua vez', alvo: '#ps-grupos', texto: 'O primeiro grupo, **Sua vez**, mostra o que espera por você.' },
+          { titulo: 'Abra o pedido', alvo: '#ps-grupos .imt-linha', texto: 'Clique no pedido. Na ficha, o botão amarelo é o próximo passo.' },
+          { titulo: 'Confira os documentos', texto: 'O botão amarelo leva ao documento que falta conferir. Abra o arquivo e escolha aceitar ou recusar. Para recusar, diga o motivo: é ele que o pesquisador lê.' },
           { titulo: 'Falta alguma coisa?', texto: 'Use **Pedir correção ao pesquisador**. O prazo da SEMA para até ele responder.' },
           { titulo: 'Pareceres e decisão', texto: 'Quem dá parecer ou decide assina com a própria senha. Um parecerista só lê o outro depois que os dois assinam.' },
         ] },
-        { slug: 'pesquisa-dossie', titulo: 'Levar o processo para o SEI', icone: 'file', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Abra a pesquisa', alvo: '#ps-corpo', texto: 'Clique no cartão. Se já terminou, abra antes **Encerradas e arquivadas**.' },
+        { slug: 'pesquisa-dossie', titulo: 'Levar o processo para o SEI', icone: 'file', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Abra a pesquisa', alvo: '#ps-grupos', texto: 'Clique na pesquisa. Se já terminou, clique antes em **Ver as encerradas e arquivadas**, no fim da lista.' },
           { titulo: 'Baixe o dossiê', texto: 'Em **Outras ações**, clique em **Dossiê para o SEI**. Vem um arquivo .zip com todos os documentos, os pareceres, a decisão e o índice.' },
           { titulo: 'Anote o número do SEI', texto: 'Depois de criar o processo lá, volte à ficha e informe o número em **Registro no SEI**.' },
         ] },

@@ -82,10 +82,17 @@ function medir(arquivo) {
   }
 }
 
+// Tela de mesa = a que chama gerarLayout('…'), na própria página ou num script dela (js/<tela>.js).
+const RE_LAYOUT = /gerarLayout\(\s*['"`]/   // chamada real (não comentário)
+function usaLayout(arquivo) {
+  const html = fs.readFileSync(arquivo, 'utf8')
+  return RE_LAYOUT.test(html) || [...html.matchAll(/<script[^>]*\ssrc="\.\.\/(js\/[^"?]+)"/g)]
+    .some(m => fs.existsSync(path.join(RAIZ, m[1])) && RE_LAYOUT.test(fs.readFileSync(path.join(RAIZ, m[1]), 'utf8')))
+}
+
 function paginasDeMesa() {
   return fs.readdirSync(PAGINAS)
-    .filter(f => f.endsWith('.html'))
-    .filter(f => /gerarLayout\(\s*['"`]/.test(fs.readFileSync(path.join(PAGINAS, f), 'utf8')))   // chamada real (não comentário)
+    .filter(f => f.endsWith('.html') && usaLayout(path.join(PAGINAS, f)))
     .sort()
     .map(f => path.join(PAGINAS, f))
 }

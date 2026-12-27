@@ -5,6 +5,10 @@
 
 ## Estado atual — 27/12/2026
 
+- **Mesma organização em Avisos, Cancelamentos e Pesquisas (27/12, só no ramo `claude/lucid-keller-tgctzx`)**: etapas 0 e 1 do plano
+  `docs/visual/plano-listas.md`. A tela do IMAC virou peça comum (`js/lista-detalhe.js`) e ficou igual. Avisos agrupados pelo que falta fazer; Pesquisas por
+  "de quem é a vez", com os documentos ao lado da ficha. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.
+  **Falta**: o "sim" do dono para a `main`; depois, aprovar a etapa 2 (Água).
 - **Demandas ao IMAC em três colunas (27/12, na `main`)**: filtros, lista agrupada pelo que falta fazer
   e detalhe com o próximo passo; as ações são registradas no próprio detalhe. No celular o detalhe abre por cima e o botão principal fica no pé. Ajuda da tela
   refeita. Sem migration e sem mudança em `pwa/sw.js` (tela de mesa).

@@ -11,7 +11,7 @@
 // 4. O detalhe mostra o próximo passo (um só botão principal), o CAR cancelado com o intervalo e a linha do tempo.
 // 5. Em tela média ou no celular o detalhe vira gaveta; Esc fecha primeiro o formulário, depois a gaveta.
 // 6. Nova demanda recusa código de CAR inválido e manda os vínculos certos.
-// 7. Cancelamentos observados mostra o pedido de origem e abre o detalhe dele.
+// 7. Cancelamentos observados separa com e sem pedido da SEMA, e o botão leva à demanda de origem.
 // 8. Celular: nada rola de lado e o que se toca tem 44 px. 9. O sino leva à demanda.
 const { test, expect } = require('@playwright/test')
 const fs = require('node:fs')
@@ -22,6 +22,8 @@ const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
 if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
 const FALSO = path.join(__dirname, 'fixtures', 'supabase-falso.js')
 const R = require('../js/imac-demandas.js')
+const L = require('../js/lista-detalhe.js')
+const textosRuins = require('./fixtures/contraste.js')
 
 const HOJE = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10)
 const dia = n => new Date(Date.parse(HOJE + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10)
@@ -59,7 +61,7 @@ const ACOMP = [
     acompanhamento: { id: 'a2', motivo: 'Acompanha os ofícios ao IMAC', valido_ate: null, concedido_em: dia(-3) + 'T12:00:00Z', concedido_por: 'Chefia de Teste', vencido: false } },
 ]
 
-async function abrir(page, { largura = 1366, altura = 860, url = 'painel-gestor.html?visao=imac', tema = 'claro', veTudo = true, visao = null } = {}) {
+async function abrir(page, { largura = 1366, altura = 860, url = 'painel-gestor.html?visao=imac', tema = 'claro', veTudo = true, visao = null, canc = CANC } = {}) {
   await page.setViewportSize({ width: largura, height: altura })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/*', route => {
@@ -103,11 +105,12 @@ async function abrir(page, { largura = 1366, altura = 860, url = 'painel-gestor.
         },
       })
     }
-  }, [DEMANDAS, DETALHE, CANC, tema, visao || (veTudo ? { chefia: true, acompanha: false } : { chefia: false, acompanha: false }), ACOMP])
+  }, [DEMANDAS, DETALHE, canc, tema, visao || (veTudo ? { chefia: true, acompanha: false } : { chefia: false, acompanha: false }), ACOMP])
   await page.goto(`${BASE}/pages/${url}`)
 }
 
 test('regras: prazo, próximo passo, filtro e códigos do CAR', () => {
+  const def = R.imdDef(HOJE), agrupar = (...a) => L.imtAgrupar(def, ...a), filtrar = (...a) => L.imtFiltrar(def, ...a)
   expect(R.imdPrazo({ situacao: 'enviado', prazo_em: dia(-4) }, HOJE)).toMatchObject({ nivel: 'vencido', dias: -4 })
   expect(R.imdPrazo({ situacao: 'enviado', prazo_em: dia(3) }, HOJE).nivel).toBe('breve')
   expect(R.imdPrazo({ situacao: 'enviado', prazo_em: dia(20) }, HOJE).nivel).toBe('ok')
@@ -121,28 +124,28 @@ test('regras: prazo, próximo passo, filtro e códigos do CAR', () => {
   // todo próximo passo tem um grupo; sem próximo passo = concluídas
   for (const s of Object.keys(R.IMD_SITUACAO)) expect(R.IMD_PASSOS[R.imdPasso({ situacao: s }, HOJE)], s).toBeTruthy()
   expect(R.imdPasso({ situacao: 'respondido', resposta_resultado: 'pede_complemento' }, HOJE)).toBe('enviar')
-  expect(R.imdAgrupar(DEMANDAS, 'passo', [], HOJE).map(g => [g.id, g.itens.map(d => d.id).join()])).toEqual([['cobrar', 'd1'], ['conferir', 'd3'], ['enviar', 'd2'], ['encerradas', 'd4']])
-  expect(R.imdAgrupar(DEMANDAS, 'passo', ['d2'], HOJE).map(g => g.id)).toEqual(['fixadas', 'cobrar', 'conferir', 'encerradas'])   // fixada sai do grupo dela
-  expect(R.imdAgrupar(DEMANDAS, 'uc', [], HOJE).map(g => g.rotulo)).toEqual(['Estação Ecológica Teste', 'Floresta Estadual do Antimary', 'Sem UC'])
+  expect(agrupar(DEMANDAS, 'passo', []).map(g => [g.id, g.itens.map(d => d.id).join()])).toEqual([['cobrar', 'd1'], ['conferir', 'd3'], ['enviar', 'd2'], ['encerradas', 'd4']])
+  expect(agrupar(DEMANDAS, 'passo', ['d2']).map(g => g.id)).toEqual(['fixadas', 'cobrar', 'conferir', 'encerradas'])   // fixada sai do grupo dela
+  expect(agrupar(DEMANDAS, 'uc', []).map(g => g.rotulo)).toEqual(['Estação Ecológica Teste', 'Floresta Estadual do Antimary', 'Sem UC'])
   expect(R.imdOrdenar([{ id: 'a', situacao: 'enviado', prazo_em: dia(9) }, { id: 'b', situacao: 'enviado', prazo_em: dia(2) }], HOJE).map(d => d.id)).toEqual(['b', 'a'])
   // a contagem de cada opção vale dentro dos outros filtros
-  const fac = R.imdFacetas(DEMANDAS, { assunto: 'car' }, HOJE)
-  expect(fac.passo.map(o => [o.id, o.n])).toEqual([['cobrar', 1], ['conferir', 1]])
-  expect(fac.assunto.map(o => [o.id, o.n])).toEqual([['car', 2], ['alertas', 1], ['embargos', 1]])
-  expect(R.imdFacetas(DEMANDAS, {}, HOJE).semSei).toBe(2)
+  const fac = L.imtFacetas(def, DEMANDAS, { assunto: 'car' })
+  expect(fac.campos.passo.map(o => [o.id, o.n])).toEqual([['cobrar', 1], ['conferir', 1]])
+  expect(fac.campos.assunto.map(o => [o.id, o.n])).toEqual([['car', 2], ['alertas', 1], ['embargos', 1]])
+  expect(L.imtFacetas(def, DEMANDAS).marcas.semSei).toBe(2)
   // concluída há mais de 30 dias só aparece quando se pede
-  expect(R.imdFiltrar([{ id: 'x', situacao: 'concluido', concluido_em: dia(-40) }], {}, HOJE)).toHaveLength(0)
-  expect(R.imdFiltrar([{ id: 'x', situacao: 'concluido', concluido_em: dia(-40) }], { todasConcluidas: true }, HOJE)).toHaveLength(1)
-  expect(R.imdFiltrar(DEMANDAS, { semSei: true }, HOJE).map(d => d.id)).toEqual(['d2', 'd3'])   // abertas sem processo SEI
-  expect(R.imdFiltrar(DEMANDAS, { busca: '10094128' }, HOJE).map(d => d.id)).toEqual(['d1'])
+  expect(filtrar([{ id: 'x', situacao: 'concluido', concluido_em: dia(-40) }], {})).toHaveLength(0)
+  expect(filtrar([{ id: 'x', situacao: 'concluido', concluido_em: dia(-40) }], { todas: true })).toHaveLength(1)
+  expect(filtrar(DEMANDAS, { semSei: true }).map(d => d.id)).toEqual(['d2', 'd3'])   // abertas sem processo SEI
+  expect(filtrar(DEMANDAS, { busca: '10094128' }).map(d => d.id)).toEqual(['d1'])
   expect(R.imdSeiProcessoOk('0820.013140.00049/2026-46')).toBe(true)
   expect(R.imdSeiProcessoOk(' 00000.000000/2026-00 ')).toBe(true)
   expect(R.imdSeiProcessoOk('Ofício 12/2026')).toBe(false)
   expect(R.imdSeiDocumentoOk('10.094.128')).toBe(true)
   expect(R.imdSeiDocumentoOk('12a45')).toBe(false)
-  expect(R.imdFiltrar(DEMANDAS, { assunto: 'car' }, HOJE).map(d => d.id)).toEqual(['d1', 'd3'])
-  expect(R.imdFiltrar(DEMANDAS, { busca: 'antimary' }, HOJE).map(d => d.id)).toEqual(['d2'])
-  expect(R.imdFiltrar(DEMANDAS, { busca: CAR.toLowerCase().slice(0, 20) }, HOJE).map(d => d.id)).toEqual(['d1'])
+  expect(filtrar(DEMANDAS, { assunto: 'car' }).map(d => d.id)).toEqual(['d1', 'd3'])
+  expect(filtrar(DEMANDAS, { busca: 'antimary' }).map(d => d.id)).toEqual(['d2'])
+  expect(filtrar(DEMANDAS, { busca: CAR.toLowerCase().slice(0, 20) }).map(d => d.id)).toEqual(['d1'])
   const c = R.imdLerCodigosCar(`${CAR.toLowerCase()}\nAC-1200500–${'B'.repeat(32)}, xyz`)
   expect(c.validos).toEqual([CAR, 'AC-1200500-' + 'B'.repeat(32)])   // minúsculas e hífen tipográfico
   expect(c.invalidos).toEqual(['XYZ'])
@@ -162,9 +165,9 @@ test('lista: agrupada pelo que fazer, filtros com contagem certa e agrupar por U
   await expect(grupo(page, 'conferir')).toContainText('IMAC-2026-0003')
   await expect(grupo(page, 'enviar')).toContainText('IMAC-2026-0002')
   await expect(grupo(page, 'encerradas')).toContainText('IMAC-2026-0004')
-  await expect(page.locator('.imd-modo-b.on')).toHaveText(/Demandas ao IMAC/)
+  await expect(page.locator('.imt-modo.on')).toHaveText(/Demandas ao IMAC/)
   // o número mostrado = linhas depois do clique; clicar de novo desliga
-  const ops = await page.locator('#imt-filtros [data-imd-op]').evaluateAll(l => l.map(b => ({ k: b.dataset.k, n: +b.querySelector('.imt-n').textContent })))
+  const ops = await page.locator('#imt-filtros [data-imt-op]').evaluateAll(l => l.map(b => ({ k: b.dataset.k, n: +b.querySelector('.imt-n').textContent })))
   expect(ops.length).toBeGreaterThanOrEqual(9)
   for (const o of ops) {
     const b = page.locator(`#imt-filtros [data-k="${o.k}"]`)
@@ -176,12 +179,12 @@ test('lista: agrupada pelo que fazer, filtros com contagem certa e agrupar por U
   }
   await expect(page.locator('.imt-linha')).toHaveCount(4)
   // busca sem resultado diz isso e oferece limpar
-  await page.fill('#imd-f-busca', 'nada disso')
+  await page.fill('#imt-busca', 'nada disso')
   await expect(page.locator('#imt-grupos')).toContainText('Nenhuma demanda com esses filtros')
-  await expect(page.locator('#imd-f-busca')).toBeFocused()
-  await page.click('#imt-grupos [data-imd="limpar"]')
+  await expect(page.locator('#imt-busca')).toBeFocused()
+  await page.click('#imt-grupos [data-imt="limpar"]')
   await expect(page.locator('.imt-linha')).toHaveCount(4)
-  await page.click('[data-imd-agrupar="uc"]')
+  await page.click('[data-imt-agrupar="uc"]')
   await expect(page.locator('.imt-grupo-h').first()).toContainText('Estação Ecológica Teste')
 })
 
@@ -213,7 +216,7 @@ test('detalhe na 3ª coluna: abre a mais urgente, registra a ação ali mesmo, s
   await expect(page.locator('.imt-btn-ouro')).toHaveCount(1)                      // um botão principal só
   await expect(f.locator('.imt-btn-ouro')).toHaveText('Registrar cobrança')
   await expect(f.locator('.imd-sicar')).toContainText('Cancelado no SICAR entre')
-  await expect(f.locator('.imd-evs li').first()).toContainText('SICAR: CAR cancelado')   // mais recente primeiro
+  await expect(f.locator('.imt-evs li').first()).toContainText('SICAR: CAR cancelado')   // mais recente primeiro
   // três colunas lado a lado
   const x = await page.evaluate(() => ['#imt-filtros', '.imt-lista', '#imd-ficha'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top)] }))
   expect(x[0][1]).toBeLessThan(x[1][0]); expect(x[1][1]).toBeLessThan(x[2][0]); expect(x[2][2]).toBe(x[0][2])
@@ -314,15 +317,15 @@ test('SEI: a lista diz o que falta, o detalhe copia e corrige', async ({ page })
   await abrir(page)
   await expect(linha(page, 'd1')).toContainText('Registrada no SEI', { timeout: 20_000 })
   await expect(linha(page, 'd2')).toContainText('Sem registro no SEI')
-  await page.locator('[data-imd-marca="semSei"]').check()
+  await page.locator('[data-imt-marca="semSei"]').check()
   await expect(page.locator('.imt-linha')).toHaveCount(2)
-  await page.locator('[data-imd-marca="semSei"]').uncheck()
+  await page.locator('[data-imt-marca="semSei"]').uncheck()
   // detalhe: número e botão Corrigir; formato errado não chega ao banco; certo chega normalizado
   await linha(page, 'd1').locator('.imt-abre').click()
   const f = page.locator('#imd-ficha')
   await expect(f).toContainText('0820.013140.00049/2026-46')
-  await expect(f.locator('[data-imd-copiar="10094128"]')).toBeVisible()
-  await f.locator('.imd-sec [data-imd-acao="sei"]').click()
+  await expect(f.locator('[data-imt-copiar="10094128"]')).toBeVisible()
+  await f.locator('.imt-sec [data-imt-acao="sei"]').click()
   await page.fill('#imd-s-seiproc', 'Ofício 1/2026')
   await page.click('#imd-ficha [data-ok]')
   expect(await page.evaluate(() => window.__RPC.filter(r => r.fn === 'imac_demanda_sei').length)).toBe(0)
@@ -364,24 +367,24 @@ test('chefia: "Quem acompanha" lista o DEUC, libera e revoga com motivo', async 
   await page.click('[data-imd="acompanhantes"]', { timeout: 20_000 })
   const li = page.locator('.imd-acomp-li')
   await expect(li).toHaveCount(3)
-  await expect(page.locator('.imd-janela .modal-footer [data-fechar]')).toHaveCount(0)   // só "Pronto"
+  await expect(page.locator('.imt-janela .modal-footer [data-fechar]')).toHaveCount(0)   // só "Pronto"
   await expect(li.nth(0)).toContainText('Vê tudo pelo cargo')
   await expect(li.nth(0).locator('button')).toHaveCount(0)                 // chefia não se libera
   await expect(li.nth(2)).toContainText('Acompanha tudo')
   // liberar: motivo curto não chega ao banco; motivo e prazo certos chegam
   await li.nth(1).locator('[data-ac="liberar"]').click()
   await page.fill('#imd-ac-motivo', 'curto')
-  await page.locator('.imd-janela').last().locator('[data-ok]').click()
+  await page.locator('.imt-janela').last().locator('[data-ok]').click()
   expect(await page.evaluate(() => window.__RPC.filter(r => r.fn === 'imac_acompanhante_salvar').length)).toBe(0)
   await page.fill('#imd-ac-motivo', 'Técnica do DEUC que prepara os ofícios')
   await page.fill('#imd-ac-ate', dia(60))
-  await page.locator('.imd-janela').last().locator('[data-ok]').click()
+  await page.locator('.imt-janela').last().locator('[data-ok]').click()
   await expect.poll(() => page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_acompanhante_salvar')?.args))
     .toEqual({ p_usuario: 'u-tec1', p_motivo: 'Técnica do DEUC que prepara os ofícios', p_valido_ate: dia(60) })
   // revogar manda o id da designação
   await li.nth(2).locator('[data-ac="revogar"]').click()
   await page.fill('#imd-ac-rmotivo', 'Mudou de função no departamento')
-  await page.locator('.imd-janela').last().locator('[data-ok]').click()
+  await page.locator('.imt-janela').last().locator('[data-ok]').click()
   await expect.poll(() => page.evaluate(() => window.__RPC.find(r => r.fn === 'imac_acompanhante_revogar')?.args))
     .toEqual({ p_id: 'a2', p_motivo: 'Mudou de função no departamento' })
 })
@@ -395,16 +398,34 @@ test('acompanhante: frase própria, vê todas as UCs e não libera ninguém', as
   await expect(page.locator('#imd-n-uc option')).toHaveCount(3)
 })
 
-test('cancelamentos observados: pedido de origem e "sem pedido da SEMA"', async ({ page }) => {
+test('cancelamentos observados: com e sem pedido da SEMA, e o botão leva à demanda', async ({ page }) => {
   await abrir(page, { url: 'painel-gestor.html?visao=cancelamentos' })
-  const t = page.locator('.imd-tab')
-  await expect(t.locator('tbody tr')).toHaveCount(2, { timeout: 20_000 })
-  await expect(t).toContainText('Sem pedido da SEMA')
-  await expect(t).toContainText('sem resposta oficial')
-  await page.click('[data-imd-canc]')
-  await expect(t.locator('tbody tr')).toHaveCount(1)
-  await t.locator('[data-imd-abrir="d1"]').click()
-  await expect(page.locator('#imd-ficha')).toHaveClass(/aberta/)
+  const g = id => page.locator(`#can .imt-grupo[data-grupo="${id}"]`), f = page.locator('#can-ficha')
+  await expect(page.locator('#can .imt-linha')).toHaveCount(2, { timeout: 20_000 })
+  await expect(g('com')).toContainText('IMAC-2026-0001 · sem resposta oficial')
+  await expect(g('sem')).toContainText('Floresta Estadual do Antimary')
+  await expect(g('com').locator('.imt-sit')).toContainText(dia(-2).split('-').reverse().join('/'))     // o intervalo, nunca uma data só
+  // o detalhe traz o código inteiro e o pedido de origem
+  await expect(f).toContainText(CAR)
+  await expect(f.locator('.imt-sec', { hasText: 'Pedido de origem' })).toContainText('Sem resposta oficial')
+  await g('sem').locator('.imt-abre').click()
+  await expect(f).toContainText('Nenhuma demanda da SEMA pediu este cancelamento')
+  await expect(f.locator('.imt-btn-ouro')).toHaveCount(0)
+  await page.locator('[data-imt-marca="semResposta"]').check()
+  await expect(page.locator('#can .imt-linha')).toHaveCount(1)
+  await g('com').locator('.imt-abre').click()
+  await f.locator('.imt-btn-ouro').click()
+  await expect(page.locator('.imt-modo.on')).toHaveText(/Demandas ao IMAC/)
+  await expect(page.locator('#imd-ficha .imt-det-tit')).toHaveText('Cancelamento do CAR da ESEC')
+  await expect(page).toHaveURL(/visao=imac&demanda=d1/)
+  await expect(page.locator('#pg-cancelamentos')).toBeHidden()
+})
+
+test('cancelamentos observados: sem nenhum, a página diz isso e não mostra colunas vazias', async ({ page }) => {
+  await abrir(page, { url: 'painel-gestor.html?visao=cancelamentos', canc: [] })
+  await expect(page.locator('#can-grupos')).toContainText('Nenhum cancelamento observado', { timeout: 20_000 })
+  await expect(page.locator('#can-filtros')).toBeHidden()
+  await expect(page.locator('#can-ficha')).toBeHidden()
 })
 
 test('celular: nada rola de lado, alvos de 44 px e próximo passo preso no pé', async ({ page }) => {
@@ -418,7 +439,7 @@ test('celular: nada rola de lado, alvos de 44 px e próximo passo preso no pé',
   await page.click('.imt-atalho[data-v="enviar"]')
   await expect(page.locator('.imt-linha')).toHaveCount(1)
   await page.click('.imt-atalho[data-v=""]')
-  await page.click('[data-imd="filtros-abrir"]')
+  await page.click('[data-imt="filtros-abrir"]')
   await expect(page.locator('#imt-filtros')).toBeVisible()
   expect(await sobra()).toBeLessThanOrEqual(1)
   await page.click('#imt-filtros .imt-min')
@@ -447,20 +468,7 @@ test('contraste e letra: claro e escuro', async ({ page }) => {
   for (const tema of ['claro', 'escuro']) {
     await abrir(page, { tema })
     await expect(page.locator('.imt-det-tit')).toBeVisible({ timeout: 20_000 })
-    const ruins = await page.evaluate(() => {
-      const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-      const rgba = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255] }
-      const lum = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0)
-      const fundo = el => { const cam = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) cam.push(c); if (c[3] === 1) break } return cam.reverse().reduce((b, c) => b.map((v, i) => v * (1 - c[3]) + c[i] * c[3]), [255, 255, 255]) }
-      const out = []
-      for (const el of document.querySelectorAll('#imd *, #imd-acoes *')) {
-        if (!el.offsetParent || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue
-        const s = getComputedStyle(el), a = lum(rgba(s.color)), b = lum(fundo(el)), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
-        if (r < 4.5 || parseFloat(s.fontSize) < 12) out.push(`${el.className || el.tagName} ${r.toFixed(2)} ${s.fontSize} "${el.textContent.trim().slice(0, 24)}"`)
-      }
-      return out
-    })
-    expect(ruins, tema).toEqual([])
+    expect(await textosRuins(page, '#imd-raiz *, #imd-acoes *'), tema).toEqual([])
   }
 })
 

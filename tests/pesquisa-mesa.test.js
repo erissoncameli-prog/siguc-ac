@@ -6,6 +6,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
 const JSZip = require('jszip')
+const textosRuins = require('./fixtures/contraste.js')
 
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500'
 const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
@@ -32,7 +33,7 @@ const ficha = (etapa, { pesquisa, ...extra } = {}, posso = {}) => ({
   equipe: [{ nome: 'Integrante Um', funcao: 'mestrando', instituicao: 'Universidade' }], pareceres: [], decisoes: [], relatorios: [], historico: [{ de: null, para: 'submetida', texto: 'Pedido enviado.', em: '2026-12-10T12:00:00Z' }], ...extra,
 })
 
-async function abrir(page, detalhe, { largura = 1366, tema = 'claro', resposta = {}, arquivo = 'conteudo', id = '' } = {}) {
+async function abrir(page, detalhe, { largura = 1366, tema = 'claro', resposta = {}, arquivo = 'conteudo', id = '', painel = PAINEL } = {}) {
   await page.setViewportSize({ width: largura, height: 860 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/*', r => new URL(r.request().url()).origin === new URL(BASE).origin ? r.continue() : r.abort())
@@ -53,62 +54,89 @@ async function abrir(page, detalhe, { largura = 1366, tema = 'claro', resposta =
       if (k === 'storage') return { from: () => ({ download: async () => ({ data: new Blob([arquivo], { type: 'application/pdf' }), error: null }), getPublicUrl: () => ({ data: { publicUrl: '' } }), createSignedUrl: async () => ({ data: { signedUrl: '' } }) }) }
       return o[k]
     } })
-  }, [PAINEL, detalhe, tema, resposta, arquivo])
+  }, [painel, detalhe, tema, resposta, arquivo])
   const erros = []
   page.on('pageerror', e => erros.push(e.message))
   await page.goto(`${BASE}/pages/pesquisas.html${id}`)
-  await expect(page.locator('#ps-corpo')).toBeVisible()
+  await expect(page.locator('#ps')).toBeVisible()
   return erros
 }
 const chamadas = (page, fn) => page.evaluate(f => window.__rpc.filter(c => c[0] === f).map(c => c[1]), fn)
 const foto = (page, nome) => process.env.PESQ_FOTOS ? page.screenshot({ path: `${process.env.PESQ_FOTOS}/${nome}.png` }) : null
 
-for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [390, 'claro']]) {
-  test(`quadro e ficha sem rolar de lado (${largura}px, ${tema})`, async ({ page }) => {
+const linha = (page, id) => page.locator(`#ps .imt-linha[data-id="${id}"]`)
+const fichaDe = page => page.locator('#ps-ficha')
+
+for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [900, 'claro'], [390, 'claro']]) {
+  test(`lista e ficha sem rolar de lado (${largura}px, ${tema})`, async ({ page }) => {
     const erros = await abrir(page, ficha('submetida', {}, { conferir: true, designar_uc: true }), { largura, tema })
-    await expect(page.locator('.imd-col')).toHaveCount(5)
-    await expect(page.locator('.imd-card')).toHaveCount(7)
-    await expect(page.locator('.ps-vez.eu')).toHaveCount(1)
-    await foto(page, `quadro-${largura}-${tema}`)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-    await page.locator('[data-ps-abrir="0011"]').click()
-    await expect(page.locator('#ps-prox')).toContainText('Falta o pesquisador enviar: Licença SISBIO')
+    // cada pesquisa num grupo só, na ordem do que é mais urgente; encerradas ficam fora
+    expect(await page.locator('#ps .imt-grupo').evaluateAll(l => l.map(g => [g.dataset.grupo, [...g.querySelectorAll('.imt-linha')].map(x => x.dataset.id).join()])))
+      .toEqual([['minha', '0011'], ['vencida', '0009'], ['pendencia', '0005,0006'], ['sema', '0008'], ['pesquisador', '0010,0007']])
+    await expect(linha(page, '0011')).toContainText('Conferir os documentos')
+    await expect(linha(page, '0009')).toContainText('Venceu há 3 dias')
+    await expect(linha(page, '0009')).toContainText('Parecer da UC: Fulano; Parecer da biodiversidade: Beltrano')
+    const larga = largura === 1366, f = fichaDe(page)
+    if (larga) await expect(page.locator('#ps-vaga #ps-ficha')).toBeVisible()
+    else { await expect(f).toBeHidden(); await foto(page, `lista-${largura}-${tema}`); await linha(page, '0011').locator('.imt-abre').click() }
+    await expect(page.locator('#ps-passo')).toContainText('Falta o pesquisador enviar: Licença SISBIO')
+    await expect(page.locator('.imt-btn-ouro')).toHaveCount(1)
+    await expect(page.locator('.imt-btn-ouro')).toHaveText('Conferir: Formulário de solicitação')
     await foto(page, `ficha-${largura}-${tema}`)
-    expect(await page.evaluate(() => { const c = document.querySelector('.imd-ficha-corpo'); return c.scrollWidth - c.clientWidth })).toBeLessThanOrEqual(0)
+    // com espaço, os documentos ficam ao lado; sem espaço, vêm primeiro
+    const [lado, resto] = await page.evaluate(() => ['.imt-lado', '.imt-resto'].map(s => { const r = document.querySelector('#ps-ficha ' + s).getBoundingClientRect(); return { x: r.left, d: r.right, y: r.top } }))
+    if (largura >= 900) { expect(lado.x).toBeGreaterThanOrEqual(resto.d - 1); expect(lado.y).toBeLessThan(resto.y) } else expect(lado.y).toBeLessThan(resto.y)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => { const c = document.querySelector('#ps-ficha .imt-det-corpo'); return c.scrollWidth - c.clientWidth })).toBeLessThanOrEqual(0)
     expect(await page.evaluate(() => window.__invadiu)).toBeUndefined()
-    await page.keyboard.press('Escape')
-    await expect(page.locator('#ps-ficha')).toBeHidden()
+    expect(await textosRuins(page, larga ? '#ps-raiz *, .imt-alto *' : '#ps-ficha *')).toEqual([])
+    if (!larga) { await page.keyboard.press('Escape'); await expect(f).toBeHidden(); await expect(linha(page, '0011').locator('.imt-abre')).toBeFocused() }
     expect(erros).toEqual([])
   })
 }
 
-test('"hoje" filtra o quadro e encerradas abrem em lista', async ({ page }) => {
-  await abrir(page, null)
-  await page.locator('[data-ps-rapido="minha"]').click()
-  await expect(page.locator('.imd-card')).toHaveCount(1)
-  await page.getByRole('button', { name: 'Mostrar tudo' }).click()
-  await page.getByRole('button', { name: /Encerradas e arquivadas/ }).click()
-  await expect(page.locator('#ps-corpo tbody tr')).toHaveCount(2)
-  await expect(page.locator('#ps-corpo')).toContainText('Negada')
+test('filtros: o número é o que aparece; agrupar por etapa; encerradas só quando se pede', async ({ page }) => {
+  await abrir(page, ficha('submetida'))
+  await page.locator('[data-imt="filtros-abrir"]').click()
+  for (const o of await page.locator('#ps-filtros [data-imt-op]').evaluateAll(l => l.map(b => ({ k: b.dataset.k, n: +b.querySelector('.imt-n').textContent })))) {
+    await page.locator(`#ps-filtros [data-k="${o.k}"]`).click()
+    await expect(page.locator('#ps .imt-linha'), o.k).toHaveCount(o.n)
+    await page.locator(`#ps-filtros [data-k="${o.k}"]`).click()
+  }
+  await page.locator('[data-imt-marca="vencida"]').check()
+  await expect(page.locator('#ps .imt-linha')).toHaveCount(2)
+  await page.locator('[data-imt-marca="vencida"]').uncheck()
+  await page.locator('[data-imt-agrupar="etapa"]').click()
+  expect(await page.locator('#ps .imt-grupo-h span:first-of-type').allTextContents()).toEqual(['Conferência', 'Pareceres', 'Decisão', 'Termo e autorização', 'Campo e relatórios'])
+  await page.getByRole('button', { name: 'Ver as encerradas e arquivadas (2)' }).click()
+  await expect(linha(page, '0003')).toContainText('Negada')
+  await expect(page.locator('#ps .imt-linha')).toHaveCount(9)
+})
+
+test('sem nenhum pedido, a página diz isso e não mostra colunas vazias', async ({ page }) => {
+  await abrir(page, null, { painel: [] })
+  await expect(page.locator('#ps-grupos')).toContainText('Nenhum pedido de pesquisa ainda')
+  await expect(fichaDe(page)).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Nova pesquisa' })).toBeVisible()
 })
 
 test('documento só pode ser avaliado depois de aberto, e vai com o código do arquivo baixado', async ({ page }) => {
   await abrir(page, ficha('submetida', {}, { conferir: true }), { id: '?pesquisa=0011' })
-  await page.locator('[data-ps-doc="d2"]').click()
+  await page.locator('.imt-btn-ouro[data-ps-doc="d2"]').click()
   await expect(page.getByRole('radio', { name: 'Recusar' })).toBeDisabled()
   await page.locator('[data-abrir]').click()
   await expect(page.getByRole('radio', { name: 'Recusar' })).toBeEnabled()
   await page.getByRole('radio', { name: 'Recusar' }).check()
   await page.locator('[name=m]').fill('Falta a assinatura')
   await page.locator('[data-ok]').click()
-  await expect(page.locator('.modal-overlay')).toHaveCount(0)
+  await expect(page.locator('#ps-ficha .imt-form')).toHaveCount(0)
   expect(await chamadas(page, 'pesq_documento_avaliar')).toEqual([{ p_doc: 'd2', p_aceito: false, p_motivo: 'Falta a assinatura', p_sha256: SHA }])
 })
 
 test('arquivo diferente do enviado não pode ser avaliado', async ({ page }) => {
   await abrir(page, ficha('submetida', {}, { conferir: true }), { id: '?pesquisa=0011', arquivo: 'outro' })
-  await page.locator('[data-ps-doc="d2"]').click()
-  await expect(page.locator('.modal .ps-mal')).toContainText('diferente do que foi enviado')
+  await page.locator('.imt-btn-ouro[data-ps-doc="d2"]').click()
+  await expect(page.locator('.imt-form .ps-mal')).toContainText('diferente do que foi enviado')
   await expect(page.locator('[data-ok], [data-aval]')).toHaveCount(0)
 })
 
@@ -141,7 +169,7 @@ test('decisão: condições dos pareceres já vêm escritas e a validade só apa
   await page.locator('[name=t]').fill('Atende à norma e aos pareceres.')
   await page.locator('[name=senha]').fill('x')
   await page.locator('[data-ok]').click()
-  await expect(page.locator('.modal-overlay')).toHaveCount(0)
+  await expect(page.locator('#ps-ficha .imt-form')).toHaveCount(0)
   expect((await chamadas(page, 'pesq_decidir'))[0].p).toMatchObject({ autoriza: true, validade: '2027-08-31' })
 })
 
@@ -163,14 +191,14 @@ test('em campo: responder a ida, conferir coleta e acervo com pacote do SiBBr', 
   const acervo = { ucs: [{ id: 'u', nome: 'Parque' }], estudos: [{ id: 'e1', titulo: 'Aves do parque', autores: 'Autora', ano: 2020, ucs: ['u'] }, { id: 'e2', titulo: 'Peixes do lago', autores: 'Autor', ano: 2011, ucs: ['u'], referencia: 'Revista, v. 1', link: 'https://x.org/a', acesso: 'aberto', assuntos: ['aguas'] }], pesquisas: [] }
   await abrir(page, { ...ficha('em_campo', { pesquisa: { aap_numero: 'AAP/1', aap_validade: '2027-08-31' } }, { conferir: true }), campo }, { id: '?pesquisa=0011', resposta: {
     pesquisa_banco_publico: { data: acervo, error: null }, pesq_acervo_situacao: { data: { edita: true, confirma: true, confirmados: ['e2'] }, error: null }, pesq_ocorrencias: { data: [{ occurrenceID: 'x1', scientificName: 'Astyanax\tsp.', decimalLatitude: -9.9 }], error: null } } })
-  await expect(page.locator('#ps-prox')).toContainText('ida a campo para responder')
+  await expect(page.locator('#ps-passo')).toContainText('ida a campo para responder')
   await foto(page, 'ficha-campo')
-  await page.locator('[data-ps-campo="ida"]').click(); await page.getByRole('radio', { name: /Tem risco/ }).check(); await page.locator('[name=t]').fill('Trecho com corredeira'); await page.locator('[data-ok]').click()
-  await expect(page.locator('.modal-overlay')).toHaveCount(0)
+  await page.locator('.imt-btn-ouro[data-ps-campo="ida"]').click(); await page.getByRole('radio', { name: /Tem risco/ }).check(); await page.locator('[name=t]').fill('Trecho com corredeira'); await page.locator('[data-ok]').click()
+  await expect(page.locator('#ps-ficha .imt-form')).toHaveCount(0)
   expect(await chamadas(page, 'pesq_ida_responder')).toEqual([{ p_ida: 'i1', p_resposta: 'falta_termo', p_texto: 'Trecho com corredeira' }])
   await page.locator('[data-ps-campo="coleta"]').click(); await page.getByRole('radio', { name: 'Confere', exact: true }).check(); await page.locator('[data-ok]').click()
-  await expect(page.locator('.modal-overlay')).toHaveCount(0); expect((await chamadas(page, 'pesq_coleta_conferir'))[0].p_confere).toBe(true)
-  await page.keyboard.press('Escape'); await expect(page.locator('#ps-ficha')).toBeHidden()
+  await expect(page.locator('#ps-ficha .imt-form')).toHaveCount(0); expect((await chamadas(page, 'pesq_coleta_conferir'))[0].p_confere).toBe(true)
+  
   await page.getByRole('button', { name: 'Estudos publicados' }).click(); await expect(page.locator('[data-lista] li')).toHaveCount(2)
   await expect(page.locator('.modal-body')).toContainText('1 espera a confirmação do DEBIO')
   await foto(page, 'acervo')

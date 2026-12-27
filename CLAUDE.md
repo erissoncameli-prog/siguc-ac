@@ -1515,21 +1515,12 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
 - **Prazos**: `imac_prazos_rotina()` (pg_cron `imac-prazos-diario`, 11:17 UTC) avisa responsável e gestor da UC 5 dias antes e
   no vencimento, uma vez por prazo (`meta.ref`). Avisos = `tipo 'sistema'`, `meta.modulo='imac'`, subtipos `imac_*`, com
   `demanda_id` (o `sino_resumo` passou a devolver) → `sinoLink` leva a `painel-gestor.html?visao=imac&demanda=<id>`.
-- **Tela** (`pages/painel-gestor.html`): troca no topo **Demandas ao IMAC (abre aqui) | Cancelamentos observados | Avisos**
-  (`?visao=imac|cancelamentos|avisos`). **Três colunas desde 27/12/2026** (proposta aprovada pelo dono; o quadro de 4 colunas saiu): filtros · lista
-  agrupada · detalhe. Código em `js/imac-demandas-tela.js` (`imd*`), CSS `css/imac-lista.css` (prefixo `imt-`). **`css/imac-demandas.css` (`imd-`) é também da
-  tela de Pesquisas**, que continua com quadro e cartões: não mudar nela o que é só das demandas.
+- **Tela** (`pages/painel-gestor.html`, abas em `js/painel-gestor.js`): **Demandas ao IMAC (abre aqui) | Cancelamentos observados | Avisos**
+  (`?visao=imac|cancelamentos|avisos`), as três sobre a peça comum (ver "Regra do sistema — lista de trabalho em colunas"): `js/imac-demandas-tela.js`
+  (`imd*`), `js/imac-cancelamentos.js` (`can*`) e `js/avisos-tela.js` (`avi*`). CSS só do que é próprio em `css/imac-demandas.css` e `css/painel-gestor.css`.
   - **Grupo = próximo passo** (`IMD_PASSOS`/`imdPasso`, saídos de `imdProximoPasso`): Cobrar, Conferir no SICAR, Concluir, Enviar, Aguardando, Concluídas. Nunca
-    uma segunda regra de situação. O número de cada filtro (`imdFacetas`) = linhas depois do clique (teste trava).
-  - **Um botão principal por vez** (`.imt-btn-ouro`, tokens `--destaque*` de `css/mesa.css`): o próximo passo da demanda aberta. Na lista não há botão de ação.
-  - **Ação = formulário dentro do detalhe** (`imdFormDetalhe`), sem janela; mudar de demanda com algo digitado pergunta antes. Janela só em "Nova
-    demanda", "Editar" e "Quem acompanha".
-  - **O detalhe é UM elemento (`#imd-ficha`), movido entre a 3ª coluna e a gaveta** no `<body>` (`_imdPorFicha`): nunca refazer ao trocar de largura, senão o
-    formulário se perde. Quem decide é a largura da ÁREA (`IMD_LARGA`/`IMD_MEDIA`), não a da janela: menu e Ajuda abertos tiram espaço.
-  - Agrupamento, colunas minimizadas e demandas fixadas (por pessoa) ficam em `localStorage siguc_imac_tela`, só neste aparelho.
-  ⚠️ Gaveta fica no `<body>` (dentro do `.fade-in` saía cortada — transform) e `.imd-ficha[hidden]` precisa de `display:none`
-  (o `display:flex` da gaveta vencia o atributo e a página rolava 378 px de lado no celular). ⚠️ `css/painel-gestor.css` fixa todo
-  `.modal` em 400 px com padding: janela nova nesta página usa classe própria (`.modal.imd-janela`).
+    uma segunda regra de situação. Janela só em "Nova demanda", "Editar" e "Quem acompanha".
+  - **Avisos**: abrir marca como visto, mas só quando a PESSOA abre; o que a tela mostra sozinha não conta, e a Ajuda também não abre aviso.
 - Aba "Solicitações ao IMAC" de Relatórios segue listando os dossiês e os modelos; o botão "Acompanhar" leva ao Painel.
 - **Quem vê o quê (migration 389, pedido do dono)**: vê TODAS as demandas quem é super_admin ou titular vigente (ou substituto
   por `delegacoes_temporarias`) de cargo de nível `secretario`, `diretor` ou `chefe_deuc` — `imac_ve_tudo()`. Pelo CARGO, não pelo
@@ -1553,10 +1544,25 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
   escrita só por `imac_demanda_sei(id, processo, documento)` (mesma permissão das ações; vazio apaga; cada mudança vira evento). O
   antigo "Ofício ou SEI" virou só "Ofício". Tela: passo "Registro no SEI" no formulário, seção no detalhe (copiar, corrigir), linha na
   lista e filtro "Sem registro no SEI" (abertas sem processo). Regras em `imdSeiProcessoOk`/`imdSemSei` (`js/imac-demandas.js`). Janelas sobre a gaveta usam
-  `.modal-overlay.imd-ov` (z 300; a gaveta é 250). **Integração com o webservice do SEI** (gerar processo e documento direto no SEI) ainda não existe: depende do cadastro do
+  `.modal-overlay.imt-ov` (z 300; a gaveta é 250). **Integração com o webservice do SEI** (gerar processo e documento direto no SEI) ainda não existe: depende do cadastro do
   SIGUC como sistema pelo administrador do SEI do Estado (ver PROGRESSO.md). Guarda: `supabase/tests/car/33_imac_sei.sql`.
 - Guardas: `supabase/tests/car/30_imac_demandas.sql` (9 passos, produção em transação desfeita) e `tests/imac-demandas.test.js`
   (18; contrafactual conferido); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
+
+## Regra do sistema — lista de trabalho em colunas (peça comum, 27/12/2026)
+`js/lista-detalhe.js` + `css/lista-detalhe.css` (prefixo `imt`): filtros, lista agrupada e detalhe com UM botão principal. Usada por Demandas ao
+IMAC, Cancelamentos, Avisos e Pesquisas; as próximas telas e como converter estão em `docs/visual/plano-listas.md`.
+- **A tela diz o quê, a peça diz como.** A tela declara `def` (campos de filtro, busca, ordem), linha, detalhe e ações em `imtCriar({...})`. Largura, gaveta,
+  contagem dos filtros, fixar, preferências, Esc, foco e a pergunta antes de descartar ficam só na peça: nunca repetir numa tela.
+- **1º campo da `def` = o grupo**: o que fazer, ou de quem é a vez. Cada item cai em um grupo só. O número de cada filtro = as linhas depois do clique.
+- **Ação = `tela.formulario(...)` dentro do detalhe**; `imtJanela` só para cadastro novo e listas de apoio. Um botão amarelo (`.imt-btn-ouro`) por vez, nenhum na lista.
+- **O detalhe é UM elemento, MOVIDO** entre a coluna e a gaveta no `<body>`: refazer ao trocar de largura apagaria o formulário. Quem decide é a largura da
+  ÁREA, não a da janela. `fichaLarga: true` = lista estreita e ficha larga, com `.imt-lado` (o que se confere) ao lado de `.imt-resto`.
+- Ler de novo o item depois de uma ação: `tela.abrir(id, { manter: true })` (mesma altura, sem esqueleto).
+- Preferências por aparelho em `localStorage` (`siguc_imac_tela`, `siguc_canc_tela`, `siguc_avisos_tela`, `siguc_pesquisas_tela`); fixadas são por pessoa.
+- **Tela montada por `js/<tela>.js`**: `paginasDeMesa()` (`scripts/inventario-visual.js`) procura `gerarLayout('…')` também nos scripts da página. Pesquisas
+  escapava do inventário e dos testes de aparência e de Ajuda por isso.
+- Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha
@@ -6312,6 +6318,8 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
   pesquisador nunca confere, dá parecer nem decide, mesmo sendo servidor. Quem decide é o titular da DIMA; super_admin não decide.
 - **Escrita só pelas funções `pesq_*`**, com erro `pesquisa: texto` (a tela mostra o texto). `_pesq_*` nunca com EXECUTE para o cliente:
   toda migration nova termina com o bloco de permissões da 400c. Coluna nova que o pesquisador edite = `GRANT UPDATE (coluna)`.
+- **Mesa = lista por "de quem é a vez" e ficha larga** (`js/pesquisa-mesa.js` sobre a peça comum `js/lista-detalhe.js`): `psmVez` põe cada pesquisa num grupo só e
+  `psmProximo` dá a frase e o botão principal. Conferir, dar parecer e decidir são formulários dentro da ficha, com os documentos ao lado.
 - **Rótulo, prazo em texto e envio de arquivo em `js/pesquisa-regras.js`** (mesa, portal e app). Documento é avaliado só depois de aberto e com o
   SHA-256 do arquivo baixado. Credencial, termos e planilha de coletas em `js/pesquisa-impressos.js`.
 - Bucket `pesquisa-documentos`: `<pesquisa_id>/<arquivo>`. O código de acompanhamento mostra o andamento; documento só com a conta.

@@ -38,7 +38,7 @@ const IMD_SITUACAO = {
 // Grupos da lista, na ordem do que é mais urgente. O grupo de cada demanda sai do próximo passo dela
 // (imdPasso), nunca de uma segunda regra.
 const IMD_PASSOS = {
-  cobrar:     { rotulo: 'Cobrar o IMAC',     curto: 'Cobrar',     dica: 'Prazo vencido' },
+  cobrar:     { rotulo: 'Cobrar o IMAC',     curto: 'Cobrar',     dica: 'Prazo vencido', urgente: true },
   conferir:   { rotulo: 'Conferir no SICAR', curto: 'Conferir',   dica: 'O CAR mudou no SICAR' },
   concluir:   { rotulo: 'Concluir',          curto: 'Concluir',   dica: 'Respondidas ou já atendidas' },
   enviar:     { rotulo: 'Enviar ao IMAC',    curto: 'Enviar',     dica: 'Prontas, ainda não enviadas' },
@@ -156,54 +156,11 @@ function imdSeiDocumentoOk(s) { const v = imdSeiNormDocumento(s); return !v || /
 // Demanda aberta ainda sem o processo no SEI — o que o filtro "Sem registro no SEI" mostra.
 function imdSemSei(d) { return !['concluido', 'arquivado'].includes(d.situacao) && !d.sei_processo }
 
-function imdNorm(s) {
-  return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-}
-
 // Concluída ou arquivada há mais de 30 dias: só aparece quando a pessoa pede todas.
 function imdAntiga(d, hoje = imdHoje()) {
   if (!['concluido', 'arquivado'].includes(d.situacao)) return false
   const ref = String(d.concluido_em || d.atualizado_em || '').slice(0, 10)
   return !!ref && imdDiasEntre(ref, hoje) > 30
-}
-
-// filtro = { passo, assunto, uc, busca, minhas, eu, semSei, todasConcluidas }
-function imdFiltrar(lista, f = {}, hoje = imdHoje()) {
-  const q = imdNorm(f.busca).trim()
-  return lista.filter(d => {
-    if (!f.todasConcluidas && imdAntiga(d, hoje)) return false
-    if (f.passo && imdPasso(d, hoje) !== f.passo) return false
-    if (f.assunto && d.assunto !== f.assunto) return false
-    if (f.uc && d.uc_id !== f.uc) return false
-    if (f.minhas && d.responsavel_id !== f.eu) return false
-    if (f.semSei && !imdSemSei(d)) return false
-    if (q) {
-      const alvo = imdNorm([d.protocolo, d.titulo, d.uc_nome, d.numero_oficio, d.numero_processo, d.sei_processo, d.sei_documento, d.responsavel_nome,
-        ...(d.vinculos || []).map(v => v.ref + ' ' + (v.rotulo || ''))].join(' '))
-      if (!alvo.includes(q)) return false
-    }
-    return true
-  })
-}
-
-// Opções de cada filtro com a contagem DENTRO dos outros filtros. Opção que não traz nada some, menos a escolhida.
-function imdFacetas(lista, f = {}, hoje = imdHoje()) {
-  const contar = (campo, chave) => {
-    const n = new Map()
-    for (const d of imdFiltrar(lista, { ...f, [campo]: '' }, hoje)) { const k = chave(d); if (k) n.set(k, (n.get(k) || 0) + 1) }
-    if (f[campo] && !n.has(f[campo])) n.set(f[campo], 0)
-    return n
-  }
-  const passo = contar('passo', d => imdPasso(d, hoje)), assunto = contar('assunto', d => d.assunto), uc = contar('uc', d => d.uc_id)
-  const nomes = new Map(lista.filter(d => d.uc_id).map(d => [d.uc_id, d.uc_nome || 'UC']))
-  const fixas = (mapa, defs) => Object.keys(defs).filter(k => mapa.has(k)).map(k => ({ id: k, rotulo: defs[k].rotulo, curto: defs[k].curto, n: mapa.get(k) }))
-  return {
-    passo: fixas(passo, IMD_PASSOS),
-    assunto: fixas(assunto, IMD_ASSUNTOS),
-    uc: [...uc].map(([id, n]) => ({ id, rotulo: nomes.get(id) || 'UC', n })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR')),
-    semSei: imdFiltrar(lista, { ...f, semSei: true }, hoje).length,
-    minhas: imdFiltrar(lista, { ...f, minhas: true }, hoje).length,
-  }
 }
 
 // Ordem dentro do grupo: com prazo correndo, o mais perto (ou o mais vencido) primeiro; as demais, a mais recente.
@@ -218,22 +175,23 @@ function imdOrdenar(lista, hoje = imdHoje()) {
   })
 }
 
-// Lista agrupada: por = 'passo' | 'uc' | 'assunto'. Grupo vazio não existe; as fixadas pela pessoa vêm antes.
-function imdAgrupar(lista, por = 'passo', fixadas = [], hoje = imdHoje()) {
-  const fixa = new Set(fixadas)
-  const grupos = []
-  const por1 = (id, rotulo, dica, itens) => { if (itens.length) grupos.push({ id, rotulo, dica, itens: imdOrdenar(itens, hoje) }) }
-  por1('fixadas', 'Fixadas', 'Escolhidas por você', lista.filter(d => fixa.has(d.id)))
-  const soltas = lista.filter(d => !fixa.has(d.id))
-  if (por === 'uc') {
-    const ucs = new Map(soltas.map(d => [d.uc_id || '', d.uc_id ? d.uc_nome || 'UC' : 'Sem UC']))
-    for (const [id, nome] of [...ucs].sort((a, b) => (!a[0]) - (!b[0]) || a[1].localeCompare(b[1], 'pt-BR'))) por1('uc-' + id, nome, '', soltas.filter(d => (d.uc_id || '') === id))
-  } else if (por === 'assunto') {
-    for (const [k, a] of Object.entries(IMD_ASSUNTOS)) por1('assunto-' + k, a.rotulo, '', soltas.filter(d => (IMD_ASSUNTOS[d.assunto] ? d.assunto : 'outro') === k))
-  } else {
-    for (const [k, a] of Object.entries(IMD_PASSOS)) por1(k, a.rotulo, a.dica, soltas.filter(d => imdPasso(d, hoje) === k))
+// O que a lista filtra, agrupa e procura. Contagem, grupos e busca são de js/lista-detalhe.js.
+function imdDef(hoje) {
+  return {
+    campos: {
+      passo:   { titulo: 'O que fazer', valor: d => imdPasso(d, hoje), opcoes: IMD_PASSOS },
+      assunto: { titulo: 'Assunto', valor: d => (IMD_ASSUNTOS[d.assunto] ? d.assunto : 'outro'), opcoes: IMD_ASSUNTOS },
+      uc:      { titulo: 'Unidade de conservação', valor: d => d.uc_id, nome: d => d.uc_nome || 'UC', sem: 'Sem UC' },
+    },
+    marcas: {
+      minhas: { rotulo: 'Só as minhas', vale: (d, f) => d.responsavel_id === f.eu },
+      semSei: { rotulo: 'Sem registro no SEI', vale: imdSemSei },
+    },
+    texto: d => [d.protocolo, d.titulo, d.uc_nome, d.numero_oficio, d.numero_processo, d.sei_processo, d.sei_documento, d.responsavel_nome,
+      ...(d.vinculos || []).map(v => v.ref + ' ' + (v.rotulo || ''))].join(' '),
+    antiga: d => imdAntiga(d, hoje),
+    ordenar: l => imdOrdenar(l, hoje),
   }
-  return grupos
 }
 
 // Lê códigos de CAR colados (um por linha, vírgula ou espaço). Devolve { validos, invalidos }.
@@ -262,6 +220,6 @@ function imdSicarFrase(v) {
 
 if (typeof module !== 'undefined') {
   module.exports = { IMD_ASSUNTOS, IMD_TIPOS, IMD_SITUACAO, IMD_PASSOS, imdPrazo, imdProximoPasso, imdPasso, imdSituacaoCurta, imdOutrasAcoes,
-    imdFiltrar, imdFacetas, imdOrdenar, imdAgrupar, imdAntiga, imdLerCodigosCar, imdSicarFrase, imdDataBR,
+    imdDef, imdOrdenar, imdAntiga, imdLerCodigosCar, imdSicarFrase, imdDataBR,
     imdSeiProcessoOk, imdSeiDocumentoOk, imdSeiNormProcesso, imdSeiNormDocumento, imdSemSei }
 }

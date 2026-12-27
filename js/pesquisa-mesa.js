@@ -1,37 +1,59 @@
-// Gestão de Pesquisa: mesa da SEMA (migrations 400 a 400c). Quadro por etapa, "é a sua vez", ficha em gaveta.
-// Rótulos e prazos em js/pesquisa-regras.js. O banco diz o que a pessoa pode (`posso`) e de quem é a vez (`vez`).
-const PSM = { lista: [], ucs: [], usuarios: [], ficha: null, filtro: { uc: '', busca: '', rapido: '', fechadas: false } }
-const PSM_COLUNAS = [
-  { id: 'conferencia', rotulo: 'Conferência', vazio: 'Nenhum pedido novo.' },
-  { id: 'pareceres', rotulo: 'Pareceres', vazio: 'Nenhum parecer em andamento.' },
-  { id: 'decisao', rotulo: 'Decisão', vazio: 'Nada para decidir.' },
-  { id: 'termos', rotulo: 'Termo e autorização', vazio: 'Nada aguardando o termo.' },
-  { id: 'campo', rotulo: 'Campo e relatórios', vazio: 'Nenhuma pesquisa em campo.' },
-]
+// Gestão de Pesquisa: mesa da SEMA (migrations 400 a 400c). Lista por "de quem é a vez" e ficha larga, com os documentos ao lado.
+// Lista, filtros, ficha e formulário dentro dela são da peça comum (js/lista-detalhe.js). Rótulos e prazos em js/pesquisa-regras.js.
+// O banco diz o que a pessoa pode (`posso`) e de quem é a vez (`vez`).
+const PSM = { lista: [], ucs: [], usuarios: [], ficha: null, tela: null }
+const PSM_ETAPA = { conferencia: { rotulo: 'Conferência' }, pareceres: { rotulo: 'Pareceres' }, decisao: { rotulo: 'Decisão' }, termos: { rotulo: 'Termo e autorização' }, campo: { rotulo: 'Campo e relatórios' }, fechadas: { rotulo: 'Encerradas e arquivadas' } }
+const PSM_VEZ = {
+  minha:       { rotulo: 'Sua vez',               curto: 'Sua vez',       dica: 'Esperam por você' },
+  vencida:     { rotulo: 'Prazo da SEMA vencido', curto: 'Vencidas',      urgente: true },
+  pendencia:   { rotulo: 'Com pendência',         curto: 'Com pendência', dica: 'Suspensa ou relatório vencido', urgente: true },
+  sema:        { rotulo: 'Com a equipe da SEMA',  curto: 'Com a SEMA' },
+  pesquisador: { rotulo: 'Com o pesquisador',     curto: 'Com o pesquisador' },
+  campo:       { rotulo: 'Em campo',              curto: 'Em campo' },
+  fechada:     { rotulo: 'Encerradas e arquivadas', curto: 'Encerradas' },
+}
+const psmColuna = p => (PSQ_ETAPAS[p.etapa] || { coluna: 'conferencia' }).coluna
 const psmMinha = p => (p.vez || []).some(v => v.eu)
 const psmVencida = p => (psqDias(p.prazo) ?? 1) < 0
-const PSM_RAPIDOS = {
-  minha: { f: psmMinha, t: ['pedido espera por você', 'pedidos esperam por você'], c: 'alerta' },
-  vencida: { f: p => psmVencida(p) && !p.com_pesquisador, t: ['com prazo da SEMA vencido', 'com prazo da SEMA vencido'], c: 'erro' },
-  pesquisador: { f: p => p.com_pesquisador, t: ['aguarda o pesquisador', 'aguardam o pesquisador'], c: '' },
-  problema: { f: p => p.suspensa || p.inadimplente, t: ['suspensa ou com relatório vencido', 'suspensas ou com relatório vencido'], c: 'erro' },
+// Cada pesquisa fica num grupo só: vale o primeiro que servir.
+function psmVez(p) {
+  if (psmColuna(p) === 'fechadas') return 'fechada'
+  if (psmMinha(p)) return 'minha'
+  if (p.suspensa || p.inadimplente) return 'pendencia'
+  if (p.com_pesquisador || (p.etapa === 'termos' && !(p.vez || []).length)) return 'pesquisador'
+  if (psmVencida(p)) return 'vencida'
+  return p.etapa === 'em_campo' ? 'campo' : 'sema'
+}
+const psmDef = {
+  campos: {
+    vez: { titulo: 'De quem é a vez', valor: psmVez, opcoes: PSM_VEZ },
+    etapa: { titulo: 'Etapa', valor: psmColuna, opcoes: PSM_ETAPA },
+    uc: { titulo: 'Unidade de conservação', valor: p => p.uc_id, nome: p => p.uc || 'UC', sem: 'UC não informada' },
+  },
+  marcas: { vencida: { rotulo: 'Prazo vencido', vale: psmVencida } },
+  texto: p => [p.numero, p.titulo, p.pesquisador, p.instituicao, p.aap_numero, p.sei].join(' '),
+  antiga: p => psmColuna(p) === 'fechadas',
+  ordenar: l => [...l].sort((a, b) => String(a.prazo || '9999').localeCompare(String(b.prazo || '9999'))),   // o prazo mais perto primeiro
 }
 
 async function psmIniciar() {
   if (!await carregarUsuario()) { location.href = '../index.html'; return }
-  document.getElementById('app').innerHTML = gerarLayout('Pesquisas', 'pesquisas') +
-    `<div class="fade-in"><div class="imd" id="ps">${skeletonBlocoHTML(8)}</div></div></div></div></div>`
-  const g = document.createElement('aside')
-  g.className = 'mesa-ov mesa-gaveta imd-ficha ps-ficha'
-  g.id = 'ps-ficha'
-  g.hidden = true
-  g.dataset.pilha = 'propria'
-  g.setAttribute('aria-label', 'Ficha da pesquisa')
-  document.body.appendChild(g)
+  document.getElementById('app').innerHTML = gerarLayout('Pesquisas', 'pesquisas') + `<div class="fade-in">
+    <div class="imt-alto"><p class="imt-sub">Pedidos de pesquisa nas UCs, do envio ao relatório final (IN SEMAPI nº 1/2021). Para conferir credencial na UC, abra no celular o <a href="pesquisa-campo.html">app de campo</a>.</p>
+      <div class="ps-alto"><button type="button" class="btn btn-secondary" data-ps="acervo">Estudos publicados</button><div id="ps-acoes"></div></div></div>
+    <div id="ps-raiz"></div></div></div></div></div>`
   document.addEventListener('click', psmClique)
-  document.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape' && PSM.ficha && !document.querySelector('.modal-overlay.aberto') && !(typeof guiaEstaAberto === 'function' && guiaEstaAberto())) psmFecharFicha()
-    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.imd-card[data-ps-abrir]')) { ev.preventDefault(); psmAbrir(ev.target.dataset.psAbrir) }
+  PSM.tela = imtCriar({
+    id: 'ps', ficha: 'ps-ficha', el: document.getElementById('ps-raiz'), acoes: document.getElementById('ps-acoes'), chave: 'siguc_pesquisas_tela', eu: () => appState.usuario?.id,
+    def: psmDef, lista: () => PSM.lista, fichaLarga: true, vaziaInteira: true, agrupar: { vez: 'Vez', etapa: 'Etapa', uc: 'UC' },
+    textos: {
+      lista: 'Lista de pesquisas', buscar: 'Buscar título, pesquisador, número…', buscarRotulo: 'Buscar pesquisa', detalhe: 'Ficha da pesquisa',
+      semFiltro: 'Nenhuma pesquisa com esses filtros.', vazia: () => 'Nenhum pedido de pesquisa ainda.', escolha: 'Escolha uma pesquisa na lista.', detalheVazio: '', naoAchou: 'Pesquisa não encontrada.',
+      antigas: (n, aberto) => aberto ? 'Esconder as encerradas e arquivadas' : `Ver as encerradas e arquivadas (${n})`,
+    },
+    topoAcoes: estreita => !psmPodeNova() ? '' : `<button type="button" class="${estreita ? 'imt-cab-b' : 'btn btn-primary'}" onclick="abrirModalNova()"${estreita ? ' aria-label="Nova pesquisa"' : ''}>${bico('plus')}${estreita ? '' : ' Nova pesquisa'}</button>`,
+    linha: psmLinhaLista, buscar: psmBuscar, msg: psqMsg, cabeca: d => d.pesquisa.numero_processo || 'Pesquisa', topo: psmTopoHTML, passo: psmProximo, corpo: psmCorpoHTML,
+    aoAbrir: id => history.replaceState(null, '', location.pathname + '?pesquisa=' + encodeURIComponent(id)), aoFechar: () => history.replaceState(null, '', location.pathname),
   })
   const [ucs, us] = await Promise.all([
     db.from('unidades_conservacao').select('id,nome').order('nome'),
@@ -40,149 +62,96 @@ async function psmIniciar() {
   PSM.ucs = ucs.data || []; PSM.usuarios = us.data || []
   await psmRecarregar()
   if (typeof _sigucBarCompleta === 'function') _sigucBarCompleta()
-  const id = new URLSearchParams(location.search).get('pesquisa')
-  if (id) psmAbrir(id)
-  else if (new URLSearchParams(location.search).has('autores')) { await psmAcervo(); if (PSM.sit?.edita) pauAbrir() } // aviso do sino
+  const q = new URLSearchParams(location.search), id = q.get('pesquisa')
+  if (id) PSM.tela.abrir(id)
+  else if (q.has('autores')) { await psmAcervo(); if (PSM.sit?.edita) pauAbrir() } // aviso do sino
 }
 
 async function psmRecarregar() {
   const { data, error } = await db.rpc('pesq_painel')
-  if (error) { document.getElementById('ps').innerHTML = `<p class="imd-erro">Não foi possível carregar as pesquisas: ${esc(psqMsg(error))}</p>`; return }
+  if (error) { PSM.tela.erro(`Não foi possível carregar as pesquisas: ${esc(psqMsg(error))}`); return }
   PSM.lista = Array.isArray(data) ? data : []
-  psmDesenhar()
-}
-
-const psmNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-function psmFiltrar() {
-  const f = PSM.filtro, b = psmNorm(f.busca)
-  return PSM.lista.filter(p => (!f.uc || p.uc_id === f.uc) && (!f.rapido || PSM_RAPIDOS[f.rapido].f(p))
-    && (!b || psmNorm([p.numero, p.titulo, p.pesquisador, p.instituicao, p.aap_numero, p.sei].join(' ')).includes(b)))
-}
-
-function psmDesenhar() {
-  const el = document.getElementById('ps'), f = PSM.filtro, vis = psmFiltrar()
-  const abertas = PSM.lista.filter(p => (PSQ_ETAPAS[p.etapa] || {}).coluna !== 'fechadas')
-  const hoje = Object.entries(PSM_RAPIDOS).map(([id, r]) => {
-    const n = abertas.filter(r.f).length
-    return n ? `<button type="button" class="imd-hoje-c ${r.c}${f.rapido === id ? ' on' : ''}" data-ps-rapido="${id}" aria-pressed="${f.rapido === id}"><span class="imd-hoje-n">${n}</span><span>${r.t[n === 1 ? 0 : 1]}</span></button>` : ''
-  }).join('')
-  const fechadas = vis.filter(p => !PSM_COLUNAS.some(c => c.id === (PSQ_ETAPAS[p.etapa] || { coluna: 'conferencia' }).coluna))
-  const ucs = [...new Map(PSM.lista.filter(p => p.uc_id).map(p => [p.uc_id, p.uc])).entries()].sort((a, b) => String(a[1]).localeCompare(b[1]))
-  el.innerHTML = `
-    <div class="imd-topo">
-      <div><h2 class="imd-titulo">Pesquisas nas UCs</h2>
-        <p class="imd-sub">Do pedido ao relatório final, pela Instrução Normativa SEMAPI nº 1/2021. A Diretoria Técnica decide depois de dois pareceres. Para conferir credencial na UC, abra no celular o <a href="pesquisa-campo.html">app de campo</a>.</p></div>
-      <div class="imd-docs"><button type="button" class="btn btn-secondary" data-ps="acervo">Estudos publicados</button>${psmPodeNova() ? `<button type="button" class="btn btn-primary" onclick="abrirModalNova()">${bico('plus')} Nova pesquisa</button>` : ''}</div>
-    </div>
-    <div class="imd-hoje" id="ps-hoje" aria-label="O que pede ação hoje">${hoje || `<p class="imd-hoje-vazio">${bico('check')} Nada pede ação hoje.</p>`}
-      ${f.rapido ? '<button type="button" class="btn btn-xs btn-secondary" data-ps-rapido="">Mostrar tudo</button>' : ''}</div>
-    <div class="imd-filtros">
-      <select class="form-control imd-sel" id="ps-uc" aria-label="Unidade de conservação"><option value="">Todas as UCs</option>
-        ${ucs.map(([id, n]) => `<option value="${esc(id)}"${f.uc === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
-      <input class="form-control imd-busca" id="ps-busca" type="search" placeholder="Buscar título, pesquisador, número…" aria-label="Buscar" value="${esc(f.busca)}">
-      <button type="button" class="mesa-chip${f.fechadas ? ' on' : ''}" aria-pressed="${f.fechadas}" data-ps="fechadas">Encerradas e arquivadas (${fechadas.length})</button>
-    </div>
-    ${f.fechadas ? psmFechadasHTML(fechadas) : `<div class="imd-quadro ps-quadro" id="ps-corpo">${PSM_COLUNAS.map(c => {
-      const it = vis.filter(p => (PSQ_ETAPAS[p.etapa] || { coluna: 'conferencia' }).coluna === c.id)
-      return `<section class="imd-col" aria-label="${c.rotulo}"><header class="imd-col-cab"><span>${c.rotulo}</span><span class="imd-col-n">${it.length}</span></header>
-        <div class="imd-col-lista">${it.length ? it.map(psmCartao).join('') : `<p class="imd-vazio">${c.vazio}</p>`}</div></section>`
-    }).join('')}</div>`}`
-  el.querySelector('#ps-uc').addEventListener('change', ev => { f.uc = ev.target.value; psmDesenhar() })
-  el.querySelector('#ps-busca').addEventListener('input', ev => {
-    f.busca = ev.target.value; clearTimeout(PSM._t)
-    PSM._t = setTimeout(() => { psmDesenhar(); const b = document.getElementById('ps-busca'); b.focus(); b.setSelectionRange(b.value.length, b.value.length) }, 250)
-  })
+  PSM.tela.desenhar()
 }
 const psmPodeNova = () => ['super_admin', 'gestor', 'tecnico'].includes(appState.perfil)
-const psmPrazoHTML = d => { const x = psqPrazo(d); return x ? `<span class="imd-prazo ${x.cls}">${bico('clock')} ${x.txt}</span>` : '' }
+const psmMaiuscula = s => s.replace(/^./, c => c.toUpperCase())
+// { texto, nivel } do prazo, no jeito da peça comum
+const psmPrazo = d => { const x = psqPrazo(d); return x && { texto: psmMaiuscula(x.txt), nivel: { vencido: 'erro', breve: 'alerta', ok: 'neutro' }[x.cls] } }
 
-function psmCartao(p) {
-  const vez = (p.vez || [])
-  const quem = p.com_pesquisador ? 'Com o pesquisador' : vez.length ? [...new Set(vez.map(v => v.tarefa))].map(t => `${t}: ${vez.filter(v => v.tarefa === t).map(v => v.nome).join(' ou ')}`).join('; ') : p.etapa === 'termos' ? 'Aguarda o termo do pesquisador' : p.etapa === 'em_campo' ? 'Em campo' : psqEtapa(p.etapa)
-  return `<article class="imd-card" data-ps-abrir="${esc(p.id)}" tabindex="0" role="button" aria-label="Abrir ${esc(p.titulo)}">
-    <div class="imd-card-l1"><span class="imd-prot">${esc(p.numero || 'sem número')}</span><span class="imd-chip">${esc(PSQ_TIPOS[p.tipo] || p.tipo)}</span></div>
-    <div class="imd-card-tit">${esc(p.titulo)}</div>
-    <div class="imd-card-meta">${esc([p.pesquisador, p.uc || 'UC não informada'].filter(Boolean).join(' · '))}</div>
-    <div class="imd-card-sit">${psmPrazoHTML(p.prazo)}${p.rodada > 1 ? '<span>parecer definitivo</span>' : ''}${p.suspensa ? '<span class="ps-mal">suspensa</span>' : ''}${p.inadimplente ? '<span class="ps-mal">relatório vencido</span>' : ''}</div>
-    <div class="ps-vez${psmMinha(p) ? ' eu' : ''}">${psmMinha(p) ? '<b>Sua vez:</b> ' + esc(vez.find(v => v.eu).tarefa) : esc(quem)}</div>
-  </article>`
-}
-function psmFechadasHTML(l) {
-  return `<div class="card table-wrap" id="ps-corpo"><table class="tabela"><thead><tr><th>Processo</th><th>Pesquisa</th><th>UC</th><th>Situação</th></tr></thead><tbody>
-    ${l.length ? l.map(p => `<tr><td class="imd-prot">${esc(p.numero || '—')}</td><td><button type="button" class="ps-link" data-ps-abrir="${esc(p.id)}">${esc(p.titulo)}</button><div class="imd-card-meta">${esc(p.pesquisador || '')}</div></td>
-      <td>${esc(p.uc || '—')}</td><td>${esc(PSQ_RESULTADO[p.resultado] || psqEtapa(p.etapa))}</td></tr>`).join('') : '<tr><td colspan="4">Nenhuma pesquisa encerrada ou arquivada.</td></tr>'}
-  </tbody></table></div>`
+function psmLinhaLista(p) {
+  const vez = p.vez || [], eu = vez.find(v => v.eu), z = psmPrazo(p.prazo), fim = psmColuna(p) === 'fechadas'
+  const quem = p.com_pesquisador ? 'Com o pesquisador' : [...new Set(vez.map(v => v.tarefa))].map(t => `${t}: ${vez.filter(v => v.tarefa === t).map(v => v.nome).join(' ou ')}`).join('; ')
+  const s = fim ? { texto: PSQ_RESULTADO[p.resultado] || psqEtapa(p.etapa), nivel: 'neutro' } : p.suspensa ? { texto: 'Suspensa', nivel: 'erro' } : p.inadimplente ? { texto: 'Relatório vencido', nivel: 'erro' } : z || { texto: psqEtapa(p.etapa), nivel: 'neutro' }
+  return { nome: p.titulo, titulo: p.titulo, meta: esc([p.pesquisador, p.uc || 'UC não informada'].filter(Boolean).join(' · ')) + (p.numero ? ` · <span class="imt-prot">${esc(p.numero)}</span>` : ''), sit: s.texto, nivel: s.nivel,
+    extra: fim ? '' : [eu ? esc(eu.tarefa) : esc(quem || (z ? psqEtapa(p.etapa) : '')), p.rodada > 1 ? 'parecer definitivo' : ''].filter(Boolean).join(' · ') }
 }
 
 // ── Ficha ───────────────────────────────────────────────────
-async function psmAbrir(id, manter) {
-  const el = document.getElementById('ps-ficha')
-  if (!manter) {
-    PSM._origem = document.activeElement
-    el.hidden = false
-    el.innerHTML = `<div class="imd-ficha-cab"><span>Carregando…</span><button type="button" class="modal-close" data-ps="fechar" data-fechar aria-label="Fechar">${bico('x')}</button></div>${skeletonBlocoHTML(8)}`
-    requestAnimationFrame(() => el.classList.add('aberta'))
-  }
+async function psmBuscar(id) {
   const [{ data, error }, campo] = await Promise.all([db.rpc('pesq_detalhe', { p_id: id }), db.rpc('pesq_campo', { p_id: id })])
-  if (error || !data) { const s = el.querySelector('.imd-ficha-cab span'); if (s) s.textContent = error ? psqMsg(error) : 'Pesquisa não encontrada'; return }
-  const topo = manter ? el.querySelector('.imd-ficha-corpo')?.scrollTop : 0
-  data.campo = data.pesquisa.aap_numero ? campo.data || {} : null
-  PSM.ficha = data
-  el.innerHTML = psmFichaHTML(data)
-  if (topo) el.querySelector('.imd-ficha-corpo').scrollTop = topo
-  if (!manter) el.querySelector('.modal-close').focus()
-  history.replaceState(null, '', location.pathname + '?pesquisa=' + encodeURIComponent(id))
+  if (data) { data.campo = data.pesquisa.aap_numero ? campo.data || {} : null; PSM.ficha = data }
+  return { data, error }
 }
-function psmFecharFicha() {
-  const el = document.getElementById('ps-ficha')
-  el.classList.remove('aberta')
-  setTimeout(() => { el.hidden = true }, 220)
-  PSM.ficha = null
-  history.replaceState(null, '', location.pathname)
-  PSM._origem?.focus?.()
+// Relê a lista e a ficha aberta, na mesma altura. Com algo sendo digitado na ficha, ela fica como está.
+async function psmAtualizar() {
+  const id = PSM.tela.detId
+  await psmRecarregar()
+  if (id && !PSM.tela.form) await PSM.tela.abrir(id, { manter: true })
 }
-const psmAtualizar = async () => { const id = PSM.ficha?.pesquisa.id; await Promise.all([psmRecarregar(), id ? psmAbrir(id, true) : null]) }
 
 const psmBtn = (acao, rot, cls) => `<button type="button" class="btn btn-sm ${cls || 'btn-secondary'}" data-ps="${acao}">${rot}</button>`
+const psmOuro = (attr, rot) => `<button type="button" class="btn imt-btn-ouro" ${attr}>${rot}</button>`
+// Uma frase, UM botão principal (o que falta fazer agora) e, quando couber, os outros caminhos.
 function psmProximo(d) {
   const p = d.pesquisa, q = d.posso || {}, ex = d.exigidos || [], falta = ex.filter(x => x.situacao !== 'aceito')
   const quem = (d.vez || []).map(v => v.nome).filter((n, i, a) => a.indexOf(n) === i).join(' ou ')
-  let t = '', b = ''
+  const correcao = 'Pedir correção ao pesquisador', arquivar = 'Arquivar por falta de resposta'
+  const conferir = falta.filter(x => x.situacao === 'enviado').map(x => (d.documentos || []).find(y => y.tipo === x.tipo && y.situacao === 'enviado' && y.caminho)).find(Boolean)
+  const botaoDoc = conferir ? psmOuro(`data-ps-doc="${esc(conferir.id)}"`, 'Conferir: ' + esc(conferir.tipo_nome || 'documento')) : ''
+  let t = '', ouro = '', b = ''
   if (p.complementacao_solicitada) {
     t = `Com o pesquisador, que responde até ${psqData(p.complementacao_prazo)}: ${p.complementacao_motivo || ''}`
-    if (q.conferir && psqDias(p.complementacao_prazo) < 0) b = psmBtn('arquivar', 'Arquivar por falta de resposta')
+    if (q.conferir && psqDias(p.complementacao_prazo) < 0) ouro = psmOuro('data-ps="arquivar"', arquivar)
   } else if (p.etapa === 'submetida') {
     t = falta.length ? [['enviado', 'Para conferir'], ['falta', 'Falta o pesquisador enviar'], ['recusado', 'Recusado']].map(([k, r]) => { const l = falta.filter(x => x.situacao === k); return l.length ? `${r}: ${l.map(x => x.nome).join(', ')}.` : '' }).filter(Boolean).join(' ') : 'Todos os documentos foram aceitos. Já dá para pedir os pareceres.'
-    if (q.conferir) b = (falta.length ? '' : psmBtn('concluir-conferencia', 'Pedir os pareceres', 'btn-primary')) + psmBtn('complemento', 'Pedir correção ao pesquisador', falta.some(x => x.situacao === 'falta' || x.situacao === 'recusado') ? 'btn-primary' : '')
+    if (q.conferir) {
+      ouro = !falta.length ? psmOuro('data-ps="concluir-conferencia"', 'Pedir os pareceres') : botaoDoc || psmOuro('data-ps="complemento"', correcao)
+      if (!ouro.includes('"complemento"')) b = psmBtn('complemento', correcao)
+    }
   } else if (p.etapa === 'pareceres') {
     const dado = s => (d.pareceres || []).some(r => r.setor === s && r.rodada === p.rodada && !r.superado)
     t = `${p.rodada > 1 ? 'Parecer definitivo, depois da manifestação. ' : ''}UC: ${dado('uc') ? 'parecer dado' : 'com ' + (d.pareceristas?.uc || 'ninguém definido')}. Biodiversidade: ${dado('biodiversidade') ? 'parecer dado' : 'com ' + (d.pareceristas?.biodiversidade || 'ninguém definido')}.`
     if (falta.length) t += ' Há documento novo para conferir antes.'
-    b = (q.parecer_uc && !dado('uc') && !falta.length ? psmBtn('parecer-uc', 'Dar o parecer da UC', 'btn-primary') : '') + (q.parecer_bio && !dado('biodiversidade') && !falta.length ? psmBtn('parecer-bio', 'Dar o parecer da biodiversidade', 'btn-primary') : '')
-      + (q.conferir || q.parecer_uc || q.parecer_bio ? psmBtn('complemento', 'Pedir correção ao pesquisador') : '')
+    const meus = falta.length ? [] : [q.parecer_uc && !dado('uc') && ['parecer-uc', 'Dar o parecer da UC'], q.parecer_bio && !dado('biodiversidade') && ['parecer-bio', 'Dar o parecer da biodiversidade']].filter(Boolean)
+    ouro = meus.length ? psmOuro(`data-ps="${meus[0][0]}"`, meus[0][1]) : q.conferir ? botaoDoc : ''
+    b = (meus[1] ? psmBtn(...meus[1]) : '') + (q.conferir || q.parecer_uc || q.parecer_bio ? psmBtn('complemento', correcao) : '')
   } else if (p.etapa === 'decisao') {
     t = `Os dois pareceres estão prontos. A decisão é da Diretoria Técnica${quem ? ' (' + quem + ')' : ''}.`
-    if (q.decidir) b = psmBtn('decidir', 'Decidir', 'btn-primary')
+    if (q.decidir) ouro = psmOuro('data-ps="decidir"', 'Decidir')
   } else if (p.etapa === 'manifestacao') {
     t = `Negada na primeira decisão. O pesquisador pode se manifestar até ${psqData(p.prazo_etapa)}.`
-    if (q.conferir && psqDias(p.prazo_etapa) < 0) b = psmBtn('arquivar', 'Arquivar por falta de resposta')
+    if (q.conferir && psqDias(p.prazo_etapa) < 0) ouro = psmOuro('data-ps="arquivar"', arquivar)
   } else if (p.etapa === 'termos') {
     t = falta.length ? (falta[0].situacao === 'enviado' ? 'O Termo de Compromisso chegou. Confira as assinaturas da equipe e da instituição.' : `Autorizada. Falta o Termo de Compromisso assinado, até ${psqData(p.prazo_etapa)}.`) : 'Termo aceito. Falta emitir a autorização.'
-    b = (q.emitir && !falta.length ? psmBtn('emitir', 'Emitir a autorização', 'btn-primary') : '') + (q.conferir && falta.length ? psmBtn('complemento', 'Pedir correção ao pesquisador') : '')
-      + (q.conferir && falta.length && psqDias(p.prazo_etapa) < 0 ? psmBtn('arquivar', 'Arquivar por falta de resposta') : '')
+    if (q.emitir && !falta.length) ouro = psmOuro('data-ps="emitir"', 'Emitir a autorização')
+    else if (q.conferir) ouro = botaoDoc
+    b = q.conferir && falta.length ? psmBtn('complemento', correcao) + (psqDias(p.prazo_etapa) < 0 ? psmBtn('arquivar', arquivar) : '') : ''
   } else if (p.etapa === 'em_campo') {
-    const ida = (d.campo?.idas || []).filter(i => i.situacao === 'pedida').length, ent = (d.campo?.equipe_pendente || []).length
-    t = ida ? 'Há ida a campo para responder. Veja abaixo, em Idas a campo.' : ent ? 'Há mudança na equipe para conferir. Veja abaixo, em Equipe e credenciais.' : p.suspensa_em ? `Autorização suspensa em ${psqData(p.suspensa_em)}: ${p.suspensa_motivo}` : `Autorização ${p.aap_numero}, válida até ${psqData(p.aap_validade)}.`
-    if (q.conferir) b = psmBtn('campo', 'Registrar o fim do campo')
+    const ida = (d.campo?.idas || []).find(i => i.situacao === 'pedida'), ent = (d.campo?.equipe_pendente || [])[0]
+    t = ida ? 'Há ida a campo para responder. Os detalhes estão em Idas a campo.' : ent ? 'Há mudança na equipe para conferir. Veja em Equipe e credenciais.' : p.suspensa_em ? `Autorização suspensa em ${psqData(p.suspensa_em)}: ${p.suspensa_motivo}` : `Autorização ${p.aap_numero}, válida até ${psqData(p.aap_validade)}.`
+    if (q.conferir) {
+      if (ida) ouro = psmOuro(`data-ps-campo="ida" data-id="${esc(ida.id)}"`, 'Responder a ida a campo')
+      else if (ent) ouro = psmOuro(`data-ps-campo="equipe" data-id="${esc(ent.id)}"`, 'Conferir a equipe')
+      b = psmBtn('campo', 'Registrar o fim do campo')
+    }
   } else if (p.etapa === 'relatorios') {
-    const r = (d.relatorios || []).filter(x => x.status !== 'aprovado')
+    const r = (d.relatorios || []).filter(x => x.status !== 'aprovado'), chegou = r.find(x => x.status === 'entregue')
     t = r.length ? r.map(x => `${PSQ_REL[x.tipo]}: ${PSQ_SIT_REL[x.status].toLowerCase()}${x.status === 'entregue' ? '' : ' (' + psqData(x.prazo) + ')'}`).join('. ') + '.' : 'Todos os relatórios foram aprovados.'
-    if (q.emitir && !r.length) b = psmBtn('encerrar', 'Encerrar a pesquisa', 'btn-primary')
+    if (q.emitir && !r.length) ouro = psmOuro('data-ps="encerrar"', 'Encerrar a pesquisa')
+    else if (q.conferir && chegou) ouro = psmOuro(`data-ps-rel="${esc(chegou.id)}"`, 'Avaliar: ' + PSQ_REL[chegou.tipo].toLowerCase())
   } else t = PSQ_RESULTADO[p.resultado] || psqEtapa(p.etapa)
-  return { t, b }
+  return { texto: t, html: ouro + (b ? `<div class="imt-docs">${b}</div>` : '') }
 }
-const psmLinha = (r, v) => v ? `<div class="imd-dl-l"><dt>${r}</dt><dd>${v}</dd></div>` : ''
-const psmSec = (t, h) => h ? `<section class="imd-sec"><h4>${t}</h4>${h}</section>` : ''
 
 function psmDocsHTML(d) {
   const docs = d.documentos || [], q = d.posso || {}, fechado = ['encerrada', 'arquivada'].includes(d.pesquisa.etapa)
@@ -190,38 +159,38 @@ function psmDocsHTML(d) {
   const linha = x => `<li class="ps-doc${x.situacao === 'substituido' ? ' velho' : ''}"><div class="ps-doc-n">${esc(x.tipo_nome || x.tipo)}${x.versao > 1 || x.situacao === 'substituido' ? ` · versão ${x.versao}` : ''}
       <small>${esc(x.nome)} · ${psqTam(x.tamanho)} · ${psqData(x.criado_em)}${x.nivel === 'pessoal' ? ' · dado pessoal' : ''}</small>${x.motivo ? `<small class="ps-motivo">${esc(x.motivo)}</small>` : ''}</div>
       <span class="ps-sit ${x.situacao}">${PSQ_SIT_DOC[x.situacao]}</span>
-      ${x.caminho ? `<button type="button" class="btn btn-xs ${q.conferir && x.situacao === 'enviado' && !fechado ? 'btn-primary' : 'btn-secondary'}" data-ps-doc="${esc(x.id)}">${q.conferir && x.situacao === 'enviado' && !fechado ? 'Conferir' : 'Abrir'}</button>` : '<small class="ps-doc-res">restrito</small>'}</li>`
+      ${x.caminho ? `<button type="button" class="btn btn-xs btn-secondary" data-ps-doc="${esc(x.id)}">${q.conferir && x.situacao === 'enviado' && !fechado ? 'Conferir' : 'Abrir'}</button>` : '<small class="ps-doc-res">restrito</small>'}</li>`
   const atuais = docs.filter(x => x.situacao !== 'substituido'), velhos = docs.filter(x => x.situacao === 'substituido')
   return `<ul class="ps-docs">${faltam}${atuais.map(linha).join('')}</ul>
     ${velhos.length ? `<details class="ps-velhos"><summary>Versões anteriores (${velhos.length})</summary><ul class="ps-docs">${velhos.map(linha).join('')}</ul></details>` : ''}
-    ${q.conferir && !fechado ? `<div class="imd-docs">${psmBtn('anexar', bico('paperclip') + ' Anexar documento')}</div>` : ''}`
+    ${q.conferir && !fechado ? `<div class="imt-docs">${psmBtn('anexar', bico('paperclip') + ' Anexar documento')}</div>` : ''}`
 }
 // Em campo (migration 403): equipe, credenciais, idas, coletas e o que foi conferido lá
 function psmCampoHTML(d) {
   const c = d.campo, conf = d.posso?.conferir && ['em_campo', 'relatorios'].includes(d.pesquisa.etapa)
   if (!c) return ''
-  const b = (acao, id, rot, pri) => `<button type="button" class="btn btn-xs ${pri ? 'btn-primary' : 'btn-secondary'}" data-ps-campo="${acao}" data-id="${esc(id)}">${rot}</button>`
+  const b = (acao, id, rot) => `<button type="button" class="btn btn-xs btn-secondary" data-ps-campo="${acao}" data-id="${esc(id)}">${rot}</button>`
   const item = (t, sub, sit, cls, bt) => `<li class="ps-doc"><div class="ps-doc-n">${t}<small>${sub}</small></div>${sit ? `<span class="ps-sit ${cls}">${sit}</span>` : ''}${bt || ''}</li>`
   const idas = (c.idas || []).map(i => item(`${psqData(i.inicio)} a ${psqData(i.fim)} · ${esc(i.local)}`, `${esc((i.quem || []).join(', '))}<br>${esc(i.atividades)}${i.apoio ? '<br>Apoio pedido: ' + esc(i.apoio) : ''}${i.alojamento ? '<br>Pede alojamento' : ''}${i.resposta ? '<br>Resposta: ' + esc(i.resposta) : ''}${i.entrada_em ? '<br>Entrou em ' + psqDataHora(i.entrada_em) + (i.saida_em ? ', saiu em ' + psqDataHora(i.saida_em) : '') : ''}`,
-    PSQ_IDA[i.situacao], { confirmada: 'aceito', recusada: 'recusado', pedida: 'enviado', falta_termo: 'falta' }[i.situacao] || '', conf && i.situacao === 'pedida' ? b('ida', i.id, 'Responder', true) : '')).join('')
-  const pend = (c.equipe_pendente || []).map(e => item(esc(e.nome), esc(PSQ_FUNCOES[e.funcao] || e.funcao), 'Quer entrar na equipe', 'enviado', conf ? b('equipe', e.id, 'Aceitar', true) : '')).join('')
+    PSQ_IDA[i.situacao], { confirmada: 'aceito', recusada: 'recusado', pedida: 'enviado', falta_termo: 'falta' }[i.situacao] || '', conf && i.situacao === 'pedida' ? b('ida', i.id, 'Responder') : '')).join('')
+  const pend = (c.equipe_pendente || []).map(e => item(esc(e.nome), esc(PSQ_FUNCOES[e.funcao] || e.funcao), 'Quer entrar na equipe', 'enviado', conf ? b('equipe', e.id, 'Aceitar') : '')).join('')
   const cred = (c.credenciais || []).map(k => item(esc(k.nome), esc(k.numero), PSQ_SIT_CRED[k.situacao], k.situacao === 'valida' ? 'aceito' : 'recusado')).join('')
   const col = (c.coletas || []).map(k => item(esc(k.nome_cientifico || k.nome_comum), `${esc(PSQ_MATERIAL[k.material])}, ${k.quantidade} ${esc(k.unidade)} · ${psqDataHora(k.coletado_em)} · ${esc(k.coletor)}${k.ameacada ? ' · espécie ameaçada' : ''}${k.conferencia_obs ? '<br>' + esc(k.conferencia_obs) : ''}`,
-    k.conferida == null ? 'Sem conferir' : k.conferida ? 'Confere' : 'Não confere', k.conferida == null ? 'enviado' : k.conferida ? 'aceito' : 'recusado', conf && k.conferida == null ? b('coleta', k.id, 'Conferir', true) : '')).join('')
+    k.conferida == null ? 'Sem conferir' : k.conferida ? 'Confere' : 'Não confere', k.conferida == null ? 'enviado' : k.conferida ? 'aceito' : 'recusado', conf && k.conferida == null ? b('coleta', k.id, 'Conferir') : '')).join('')
   const ab = (c.abordagens || []).map(a => item(`${esc(a.nome || '')}`, `${psqDataHora(a.em)} · ${esc(a.por)}${a.observacao ? '<br>' + esc(a.observacao) : ''}`, a.regular ? 'Regular' : 'Irregular', a.regular ? 'aceito' : 'recusado')).join('')
   const ul = x => x ? `<ul class="ps-docs">${x}</ul>` : ''
-  return psmSec('Idas a campo', ul(idas)) + psmSec('Equipe e credenciais', ul(pend + cred) + (conf && (c.credenciais || []).some(k => k.token) ? `<div class="imd-docs">${b('imprimir', '', 'Imprimir credenciais')}</div>` : ''))
-    + psmSec('Coletas', ul(col) + (col && conf ? `<div class="imd-docs">${b('csv', '', 'Baixar planilha')}</div>` : '')) + psmSec('Conferências em campo', ul(ab))
+  return imtSec('Idas a campo', ul(idas)) + imtSec('Equipe e credenciais', ul(pend + cred) + (conf && (c.credenciais || []).some(k => k.token) ? `<div class="imt-docs">${b('imprimir', '', 'Imprimir credenciais')}</div>` : ''))
+    + imtSec('Coletas', ul(col) + (col && conf ? `<div class="imt-docs">${b('csv', '', 'Baixar planilha')}</div>` : '')) + imtSec('Conferências em campo', ul(ab))
 }
 const PSM_CAMPO = {
   ida: id => { const i = PSM.ficha.campo.idas.find(x => x.id === id)
-    return psmJanela({ titulo: `Ida de ${psqData(i.inicio)} a ${psqData(i.fim)}`, ok: 'Responder', corpo: `<p>${esc(i.local)}. ${esc(i.atividades)}</p>
+    return psmForm({ titulo: `Ida de ${psqData(i.inicio)} a ${psqData(i.fim)}`, ok: 'Responder', corpo: `<p>${esc(i.local)}. ${esc(i.atividades)}</p>
       <fieldset class="ps-escolha ps-col"><legend>Resposta</legend><label><input type="radio" name="a" value="confirmada"> Confirmar</label><label><input type="radio" name="a" value="falta_termo"> Tem risco: pedir o Termo de Assunção de Riscos</label><label><input type="radio" name="a" value="recusada"> Não pode</label></fieldset>
       ${psmArea('t', 'Recado ao pesquisador', 'Obrigatório, menos para confirmar. Diga quem acompanha, o ponto de encontro ou o motivo.', 3)}`,
       fn: v => v.a ? psmRpc('pesq_ida_responder', { p_ida: id, p_resposta: v.a, p_texto: v.t }) : 'Escolha a resposta.' }) },
-  equipe: id => psmJanela({ titulo: 'Aceitar na equipe', ok: 'Aceitar e emitir a credencial', corpo: '<p>Confira antes se o Termo de Compromisso assinado por essa pessoa foi aceito, na lista de documentos.</p>', fn: () => psmRpc('pesq_equipe_aceitar', { p_equipe: id }) }),
+  equipe: id => psmForm({ titulo: 'Aceitar na equipe', ok: 'Aceitar e emitir a credencial', corpo: '<p>Confira antes se o Termo de Compromisso assinado por essa pessoa foi aceito, na lista de documentos.</p>', fn: () => psmRpc('pesq_equipe_aceitar', { p_equipe: id }) }),
   coleta: id => { const c = PSM.ficha.campo.coletas.find(x => x.id === id)
-    return psmJanela({ titulo: 'Conferir a coleta', ok: 'Registrar', corpo: `<p><b>${esc(c.nome_cientifico || c.nome_comum)}</b>, ${c.quantidade} ${esc(c.unidade)}. Ponto: ${c.lat}, ${c.lng}.</p>
+    return psmForm({ titulo: 'Conferir a coleta', ok: 'Registrar', corpo: `<p><b>${esc(c.nome_cientifico || c.nome_comum)}</b>, ${c.quantidade} ${esc(c.unidade)}. Ponto: ${c.lat}, ${c.lng}.</p>
       <fieldset class="ps-escolha"><legend>O material é este?</legend><label><input type="radio" name="a" value="1"> Confere</label><label><input type="radio" name="a" value="0"> Não confere</label></fieldset>${psmArea('t', 'Observação', 'Obrigatória se não confere.', 2)}`,
       fn: v => v.a === undefined ? 'Diga se confere.' : psmRpc('pesq_coleta_conferir', { p_id: id, p_confere: v.a === '1', p_obs: v.t }) }) },
   imprimir: () => { if (!psqImprimirCredenciais(PSM.ficha, PSM.ficha.campo.credenciais)) toast('O navegador bloqueou a janela de impressão', 'warning') },
@@ -232,16 +201,22 @@ function psmPareceresHTML(d) {
     const n = `${r.setor === 'uc' ? 'Parecer da UC' : 'Parecer da biodiversidade'}${r.rodada > 1 ? ' (definitivo)' : ''}`
     if (!r.aberto) return `<div class="ps-parecer"><b>${n}</b><p>Já foi dado. O texto abre quando os dois estiverem prontos.</p></div>`
     return `<details class="ps-parecer"${r.superado ? '' : ' open'}><summary><b>${n}</b> <span class="ps-conc ${r.conclusao}">${PSQ_CONCLUSAO[r.conclusao]}</span>${r.superado ? ' · sem efeito, o projeto mudou' : ''}</summary>
-      <p class="imd-desc">${esc(r.texto)}</p>${r.condicionantes ? `<p class="imd-desc"><b>Condições:</b> ${esc(r.condicionantes)}</p>` : ''}
+      <p class="imt-desc">${esc(r.texto)}</p>${r.condicionantes ? `<p class="imt-desc"><b>Condições:</b> ${esc(r.condicionantes)}</p>` : ''}
       <ul class="ps-crit">${Object.keys(PSQ_CRITERIOS).map(k => `<li><span>${PSQ_CRITERIOS[k]}</span><span class="n-${r.criterios[k]}">${PSQ_NOTAS[r.criterios[k]] || '—'}</span></li>`).join('')}</ul>
       <small>${esc(r.autor)} · ${psqDataHora(r.criado_em)}</small></details>`
   }).join('') + (d.decisoes || []).map(x => `<div class="ps-parecer"><b>Decisão da Diretoria${x.rodada > 1 ? ' (definitiva)' : ''}</b> <span class="ps-conc ${x.autorizada ? 'favoravel' : 'contrario'}">${x.autorizada ? 'Autorizada' : 'Negada'}</span>
-      <p class="imd-desc">${esc(x.texto)}</p>${x.condicionantes ? `<p class="imd-desc"><b>Condições:</b> ${esc(x.condicionantes)}</p>` : ''}<small>${esc(x.autor)} · ${psqDataHora(x.criado_em)}</small></div>`).join('')
-    + (d.pesquisa.manifestacao_texto ? `<div class="ps-parecer"><b>Manifestação do pesquisador</b><p class="imd-desc">${esc(d.pesquisa.manifestacao_texto)}</p><small>${psqDataHora(d.pesquisa.manifestacao_em)}</small></div>` : '')
+      <p class="imt-desc">${esc(x.texto)}</p>${x.condicionantes ? `<p class="imt-desc"><b>Condições:</b> ${esc(x.condicionantes)}</p>` : ''}<small>${esc(x.autor)} · ${psqDataHora(x.criado_em)}</small></div>`).join('')
+    + (d.pesquisa.manifestacao_texto ? `<div class="ps-parecer"><b>Manifestação do pesquisador</b><p class="imt-desc">${esc(d.pesquisa.manifestacao_texto)}</p><small>${psqDataHora(d.pesquisa.manifestacao_em)}</small></div>` : '')
 }
-function psmFichaHTML(d) {
-  const p = d.pesquisa, q = d.posso || {}, px = psmProximo(d), fechado = ['encerrada', 'arquivada'].includes(p.etapa)
-  const prazo = p.complementacao_solicitada ? p.complementacao_prazo : p.prazo_etapa
+function psmTopoHTML(d) {
+  const p = d.pesquisa, fechado = ['encerrada', 'arquivada'].includes(p.etapa), z = fechado ? null : psmPrazo(p.complementacao_solicitada ? p.complementacao_prazo : p.prazo_etapa)
+  return `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(p.titulo)}</h4>
+      <p class="imt-meta">${esc([d.uc?.nome || 'UC não informada', p.pesquisador_nome, p.pesquisador_instituicao].filter(Boolean).join(' · '))}</p>
+      <p class="imt-det-sit">${esc(psqEtapa(p.etapa))}${p.resultado && fechado ? ' · ' + esc(PSQ_RESULTADO[p.resultado]) : ''}${z ? ` · <span class="imt-${z.nivel}">${esc(z.texto)}</span>` : ''}</p></header>`
+}
+// Documentos num lado, o resto no outro. Em tela estreita viram uma coluna só, com os documentos primeiro.
+function psmCorpoHTML(d) {
+  const p = d.pesquisa, q = d.posso || {}, fechado = ['encerrada', 'arquivada'].includes(p.etapa)
   const marcas = [['coleta_biologica', 'coleta de material'], ['pesquisa_humanos', 'pesquisa com pessoas'], ['envolve_animais', 'manejo de animais'], ['usa_imagem', 'uso de imagem'], ['area_particular', 'área particular ou de morador'], ['exploracao_comercial', 'pode ter uso comercial']].filter(m => p[m[0]]).map(m => m[1])
   const outras = [
     q.designar_uc && !fechado ? psmBtn('designar-conferencia', 'Definir quem confere') : '',
@@ -253,31 +228,41 @@ function psmFichaHTML(d) {
     p.aap_numero && d.ve_pessoal ? psmBtn('aap', bico('download') + ' Autorização em PDF') : '',
     q.conferir ? psmBtn('dossie', bico('download') + ' Dossiê para o SEI') : '',
   ].join('')
-  return `<div class="imd-ficha-cab"><div><span class="imd-prot">${esc(p.numero_processo || '')}</span><h3 class="imd-ficha-tit">${esc(p.titulo)}</h3>
-      <span class="imd-ficha-sit">${psqEtapa(p.etapa)}${p.resultado && fechado ? ' · ' + PSQ_RESULTADO[p.resultado] : ''} ${fechado ? '' : psmPrazoHTML(prazo)}</span></div>
-      <button type="button" class="modal-close" data-ps="fechar" data-fechar aria-label="Fechar">${bico('x')}</button></div>
-    <div class="imd-ficha-corpo">
-      <div class="imd-prox" id="ps-prox"><span class="imd-prox-rot">${fechado ? 'Situação' : (d.vez || []).some(v => v.eu) ? 'Sua vez' : 'Próximo passo'}</span><p>${esc(px.t)}</p>${px.b ? `<div class="imd-docs">${px.b}</div>` : ''}</div>
-      ${psmSec('Documentos', psmDocsHTML(d))}
-      ${psmSec('Pareceres e decisão', psmPareceresHTML(d))}
-      ${psmSec('Relatórios', (d.relatorios || []).map(r => `<div class="ps-rel"><div><b>${PSQ_REL[r.tipo]}</b><small>${r.status === 'aprovado' ? '' : 'Prazo: ' + psqData(r.prazo) + '. '}${esc(r.observacoes || '')}</small></div><span class="ps-sit ${r.status}">${PSQ_SIT_REL[r.status]}</span>
-          ${r.status === 'entregue' && q.conferir ? `<button type="button" class="btn btn-xs btn-primary" data-ps-rel="${esc(r.id)}">Avaliar</button>` : ''}</div>`).join(''))}
-      ${psmCampoHTML(d)}
-      ${psmSec('Pedido', `<dl class="imd-dl">${psmLinha('Pesquisador', esc(p.pesquisador_nome))}${psmLinha('Instituição', esc(p.pesquisador_instituicao))}${psmLinha('E-mail', esc(p.pesquisador_email))}${psmLinha('CPF', esc(p.pesquisador_cpf))}
-          ${psmLinha('UC', esc(d.uc?.nome) || '<span class="ps-mal">não informada</span>')}${psmLinha('Período', `${psqData(p.data_inicio_prevista)} a ${psqData(p.data_fim_prevista)}`)}${psmLinha('SISBIO', esc(p.sisbio_numero))}${psmLinha('SisGen', esc(p.sisgen_numero))}
-          ${psmLinha('Envolve', esc(marcas.join(', ')))}${psmLinha('Autorização', p.aap_numero ? esc(p.aap_numero) + ', até ' + psqData(p.aap_validade) : '')}${psmLinha('Quem confere', esc(d.conferente))}</dl><p class="imd-desc">${esc(p.resumo)}</p>`)}
-      ${psmSec('Equipe', (d.equipe || []).length ? `<ul class="ps-equipe">${d.equipe.map(e => `<li><b>${esc(e.nome)}</b><small>${esc([PSQ_FUNCOES[e.funcao] || e.funcao, e.instituicao].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '')}
-      ${psmSec('Registro no SEI', `<dl class="imd-dl">${psmLinha('Processo', esc(p.sei_processo) || (q.conferir ? '<span class="ps-mal">não informado</span>' : '—'))}${psmLinha('Documento', esc(p.sei_documento))}</dl>${q.conferir ? `<div class="imd-docs">${psmBtn('sei', p.sei_processo ? 'Corrigir' : 'Informar')}</div>` : ''}`)}
-      ${psmSec('Outras ações', outras ? `<div class="imd-docs">${outras}</div>` : '')}
-      ${psmSec('Linha do tempo', `<ol class="ps-tempo">${(d.historico || []).map(h => `<li><b>${psqEtapa(h.para)}</b><span>${esc(h.texto || '')}</span><small>${psqDataHora(h.em)}${h.quem ? ' · ' + esc(h.quem) : ''}</small></li>`).join('')}</ol>`)}
-    </div>`
+  return `<div class="imt-lado">${imtSec('Documentos', psmDocsHTML(d))}
+      ${imtSec('Relatórios', (d.relatorios || []).map(r => `<div class="ps-rel"><div><b>${PSQ_REL[r.tipo]}</b><small>${r.status === 'aprovado' ? '' : 'Prazo: ' + psqData(r.prazo) + '. '}${esc(r.observacoes || '')}</small></div><span class="ps-sit ${r.status}">${PSQ_SIT_REL[r.status]}</span>
+          ${r.status === 'entregue' && q.conferir ? `<button type="button" class="btn btn-xs btn-secondary" data-ps-rel="${esc(r.id)}">Avaliar</button>` : ''}</div>`).join(''))}
+      ${psmCampoHTML(d)}</div>
+    <div class="imt-resto">${imtSec('Pareceres e decisão', psmPareceresHTML(d))}
+      ${imtSec('Pedido', imtDl([['Pesquisador', esc(p.pesquisador_nome)], ['Instituição', esc(p.pesquisador_instituicao)], ['E-mail', esc(p.pesquisador_email)], ['CPF', esc(p.pesquisador_cpf)],
+          ['UC', esc(d.uc?.nome) || '<span class="ps-mal">não informada</span>'], ['Período', `${psqData(p.data_inicio_prevista)} a ${psqData(p.data_fim_prevista)}`], ['SISBIO', esc(p.sisbio_numero)], ['SisGen', esc(p.sisgen_numero)],
+          ['Envolve', esc(marcas.join(', '))], ['Autorização', p.aap_numero ? esc(p.aap_numero) + ', até ' + psqData(p.aap_validade) : ''], ['Quem confere', esc(d.conferente)]]) + `<p class="imt-desc">${esc(p.resumo)}</p>`)}
+      ${imtSec('Equipe', (d.equipe || []).length ? `<ul class="ps-equipe">${d.equipe.map(e => `<li><b>${esc(e.nome)}</b><small>${esc([PSQ_FUNCOES[e.funcao] || e.funcao, e.instituicao].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '')}
+      ${imtSec('Registro no SEI', imtDl([['Processo', esc(p.sei_processo) || (q.conferir ? '<span class="ps-mal">não informado</span>' : '—')], ['Documento', esc(p.sei_documento)]]) + (q.conferir ? `<div class="imt-docs">${psmBtn('sei', p.sei_processo ? 'Corrigir' : 'Informar')}</div>` : ''))}
+      ${imtSec('Outras ações', outras ? `<div class="imt-docs">${outras}</div>` : '')}
+      ${imtSec('Linha do tempo', `<ol class="imt-evs">${(d.historico || []).map(h => `<li class="imt-ev"><div class="imt-ev-quando">${psqDataHora(h.em)}${h.quem ? ' · ' + esc(h.quem) : ''}</div><div class="imt-ev-txt"><b>${psqEtapa(h.para)}</b>${h.texto ? '. ' + esc(h.texto) : ''}</div></li>`).join('')}</ol>`)}</div>`
 }
 
-// ── Janelas ─────────────────────────────────────────────────
-// fn devolve texto de erro (a janela continua aberta) ou nada (fecha e atualiza)
+// ── Formulário dentro da ficha ──────────────────────────────
+// Mesmo combinado da janela: fn devolve texto de erro (o formulário continua aberto) ou nada (fecha e atualiza).
+function psmForm({ titulo, corpo, ok, perigo, fn }) {
+  const j = PSM.tela.formulario(titulo, corpo + '<p class="ps-erro" role="alert" hidden></p>', ok, perigo), er = j.el.querySelector('.ps-erro')
+  j.el.classList.add('ps-form')
+  j.ok?.addEventListener('click', async () => {
+    const volta = btnEspera(j.ok)
+    let msg
+    try { msg = await fn(Object.fromEntries(new FormData(j.el)), j.el) } catch (e) { msg = psqMsg(e) }
+    volta()
+    er.hidden = !msg; er.textContent = msg || ''
+    if (msg) { er.scrollIntoView({ block: 'nearest' }); return }
+    j.fechar(); await psmAtualizar()
+  })
+  return j.el
+}
+
+// ── Janela (cadastro novo e estudos publicados) ─────────────
 function psmJanela({ titulo, corpo, ok, perigo, fn, largo }) {
   const ov = document.createElement('div')
-  ov.className = 'modal-overlay aberto imd-ov'
+  ov.className = 'modal-overlay aberto imt-ov'
   ov.innerHTML = `<div class="modal${largo ? ' ps-largo' : ''}" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="modal-header"><h3 class="modal-title">${esc(titulo)}</h3><button type="button" class="modal-close" data-fechar aria-label="Fechar">${bico('x')}</button></div>
     <form class="modal-body ps-form">${corpo}<p class="ps-erro" role="alert" hidden></p></form>
     <div class="modal-footer"><button type="button" class="btn btn-secondary" data-fechar-x>Cancelar</button>${ok ? `<button type="button" class="btn ${perigo ? 'btn-danger' : 'btn-primary'}" data-ok>${ok}</button>` : ''}</div></div>`
@@ -303,16 +288,14 @@ const psmSenha = () => psmCampo('senha', 'Sua senha do SIGUC', '<input @ type="p
 async function psmRpc(f, a) { const { data, error } = await db.rpc(f, a); if (error) return psqMsg(error); if (data && data.ok === false) return data.erro; PSM._ret = data }
 
 const PSM_ACOES = {
-  fechar: () => psmFecharFicha(),
-  fechadas: () => { PSM.filtro.fechadas = !PSM.filtro.fechadas; psmDesenhar() },
-  'concluir-conferencia': id => psmJanela({ titulo: 'Pedir os pareceres', ok: 'Pedir', corpo: `<p>O pedido vai para o parecer da UC e o da biodiversidade.</p>${psmArea('t', 'Observação (se quiser)', '', 2)}`, fn: v => psmRpc('pesq_conferencia_concluir', { p_id: id, p_texto: v.t }) }),
-  complemento: (id, d) => { const f = (d.exigidos || []).filter(x => ['falta', 'recusado'].includes(x.situacao)); return psmJanela({ titulo: 'Pedir correção ao pesquisador', ok: 'Enviar pedido', corpo: `${f.length ? `<p>Vai no pedido: <b>${esc(f.map(x => x.nome).join(', '))}</b>.</p>` : ''}${psmArea('t', f.length ? 'Explicação (se quiser)' : 'O que precisa ser corrigido', 'O pesquisador tem 15 dias. O prazo da SEMA para enquanto isso.')}`, fn: v => psmRpc('pesq_pedir_complemento', { p_id: id, p_texto: v.t }) }) },
-  arquivar: id => psmJanela({ titulo: 'Arquivar por falta de resposta', ok: 'Arquivar', perigo: true, corpo: `<p>O pedido é fechado e não volta. O pesquisador terá de enviar outro.</p>${psmArea('t', 'Motivo', '', 3)}`, fn: v => psmRpc('pesq_arquivar', { p_id: id, p_motivo: 'sem_resposta', p_texto: v.t }) }),
-  desistencia: id => psmJanela({ titulo: 'Registrar desistência', ok: 'Arquivar o pedido', perigo: true, corpo: psmArea('t', 'Como o pesquisador comunicou a desistência', '', 3), fn: v => psmRpc('pesq_arquivar', { p_id: id, p_motivo: 'desistencia', p_texto: v.t }) }),
+  'concluir-conferencia': id => psmForm({ titulo: 'Pedir os pareceres', ok: 'Pedir', corpo: `<p>O pedido vai para o parecer da UC e o da biodiversidade.</p>${psmArea('t', 'Observação (se quiser)', '', 2)}`, fn: v => psmRpc('pesq_conferencia_concluir', { p_id: id, p_texto: v.t }) }),
+  complemento: (id, d) => { const f = (d.exigidos || []).filter(x => ['falta', 'recusado'].includes(x.situacao)); return psmForm({ titulo: 'Pedir correção ao pesquisador', ok: 'Enviar pedido', corpo: `${f.length ? `<p>Vai no pedido: <b>${esc(f.map(x => x.nome).join(', '))}</b>.</p>` : ''}${psmArea('t', f.length ? 'Explicação (se quiser)' : 'O que precisa ser corrigido', 'O pesquisador tem 15 dias. O prazo da SEMA para enquanto isso.')}`, fn: v => psmRpc('pesq_pedir_complemento', { p_id: id, p_texto: v.t }) }) },
+  arquivar: id => psmForm({ titulo: 'Arquivar por falta de resposta', ok: 'Arquivar', perigo: true, corpo: `<p>O pedido é fechado e não volta. O pesquisador terá de enviar outro.</p>${psmArea('t', 'Motivo', '', 3)}`, fn: v => psmRpc('pesq_arquivar', { p_id: id, p_motivo: 'sem_resposta', p_texto: v.t }) }),
+  desistencia: id => psmForm({ titulo: 'Registrar desistência', ok: 'Arquivar o pedido', perigo: true, corpo: psmArea('t', 'Como o pesquisador comunicou a desistência', '', 3), fn: v => psmRpc('pesq_arquivar', { p_id: id, p_motivo: 'desistencia', p_texto: v.t }) }),
   'parecer-uc': id => psmParecer(id, 'uc'),
   'parecer-bio': id => psmParecer(id, 'biodiversidade'),
   decidir: (id, d) => {
-    const ov = psmJanela({ titulo: 'Decisão da Diretoria', largo: true, ok: 'Assinar a decisão', corpo: `
+    const ov = psmForm({ titulo: 'Decisão da Diretoria', largo: true, ok: 'Assinar a decisão', corpo: `
       <p>${(d.pareceres || []).filter(r => r.aberto && !r.superado && r.rodada === d.pesquisa.rodada).map(r => `${r.setor === 'uc' ? 'UC' : 'Biodiversidade'}: <b>${PSQ_CONCLUSAO[r.conclusao]}</b>`).join(' · ')}</p>
       <fieldset class="ps-escolha"><legend>Decisão</legend><label><input type="radio" name="a" value="1"> Autorizar</label><label><input type="radio" name="a" value="0"> Negar</label></fieldset>
       ${psmArea('t', 'Justificativa', d.pesquisa.rodada > 1 ? 'Esta decisão é definitiva.' : 'Se negar, o pesquisador tem 15 dias para se manifestar.')}
@@ -321,10 +304,10 @@ const PSM_ACOES = {
     ov.addEventListener('change', ev => { if (ev.target.name === 'a') ov.querySelector('[data-sim]').hidden = ev.target.value !== '1' })
     if (!ov.querySelector('[name=c]').value) ov.querySelector('[name=c]').value = [...new Set((d.pareceres || []).filter(r => r.aberto && !r.superado && r.rodada === d.pesquisa.rodada).map(r => r.condicionantes).filter(Boolean))].join('\n')
   },
-  emitir: id => psmJanela({ titulo: 'Emitir a autorização', ok: 'Emitir', corpo: '<p>A autorização ganha número e código QR. A pesquisa passa a contar como em campo e os prazos dos relatórios começam a valer.</p>', fn: async () => { const e = await psmRpc('pesq_emitir', { p_id: id }); if (e) return e; toast('Autorização ' + PSM._ret.aap_numero + ' emitida', 'success'); psmAap(id) } }),
+  emitir: id => psmForm({ titulo: 'Emitir a autorização', ok: 'Emitir', corpo: '<p>A autorização ganha número e código QR. A pesquisa passa a contar como em campo e os prazos dos relatórios começam a valer.</p>', fn: async () => { const e = await psmRpc('pesq_emitir', { p_id: id }); if (e) return e; toast('Autorização ' + PSM._ret.aap_numero + ' emitida', 'success'); psmAap(id) } }),
   aap: id => psmAap(id),
-  campo: id => psmJanela({ titulo: 'Registrar o fim do campo', ok: 'Registrar', corpo: psmCampo('f', 'Último dia em campo', '<input @ type="date">') + psmArea('t', 'Os equipamentos foram retirados da UC?', 'Se algo ficou, diga o que é e por quê.', 3), fn: v => psmRpc('pesq_campo_concluir', { p_id: id, p_fim: v.f || null, p_retirada: v.t }) }),
-  encerrar: id => psmJanela({ titulo: 'Encerrar a pesquisa', ok: 'Encerrar', corpo: psmArea('t', 'Nota de encerramento', '', 3), fn: v => psmRpc('pesq_encerrar', { p_id: id, p_texto: v.t }) }),
+  campo: id => psmForm({ titulo: 'Registrar o fim do campo', ok: 'Registrar', corpo: psmCampo('f', 'Último dia em campo', '<input @ type="date">') + psmArea('t', 'Os equipamentos foram retirados da UC?', 'Se algo ficou, diga o que é e por quê.', 3), fn: v => psmRpc('pesq_campo_concluir', { p_id: id, p_fim: v.f || null, p_retirada: v.t }) }),
+  encerrar: id => psmForm({ titulo: 'Encerrar a pesquisa', ok: 'Encerrar', corpo: psmArea('t', 'Nota de encerramento', '', 3), fn: v => psmRpc('pesq_encerrar', { p_id: id, p_texto: v.t }) }),
   suspender: id => psmSuspender(id, 'suspender', 'Suspender a autorização', 'O código QR passa a mostrar que a autorização está suspensa.'),
   reativar: id => psmSuspender(id, 'reativar', 'Reativar a autorização', ''),
   cancelar: id => psmSuspender(id, 'cancelar', 'Cancelar a autorização', 'O cancelamento é definitivo.'),
@@ -332,48 +315,57 @@ const PSM_ACOES = {
   'designar-biodiversidade': (id, d) => psmDesignar(id, 'biodiversidade', 'Parecerista da biodiversidade', d.pareceristas?.biodiversidade),
   'designar-conferencia': (id, d) => psmDesignar(id, 'conferencia', 'Quem confere o pedido', d.conferente),
   ajustar: (id, d) => { const p = d.pesquisa, m = [['coleta', 'coleta_biologica', 'Coleta de material'], ['humanos', 'pesquisa_humanos', 'Pesquisa com pessoas'], ['animais', 'envolve_animais', 'Manejo de animais'], ['imagem', 'usa_imagem', 'Uso de imagem'], ['area_particular', 'area_particular', 'Área particular ou de morador']]
-    psmJanela({ titulo: 'Corrigir dados do pedido', ok: 'Salvar', corpo: `${psmCampo('uc_id', 'UC', `<select @><option value="">Escolha</option>${PSM.ucs.map(u => `<option value="${esc(u.id)}"${u.id === p.uc_id ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select>`)}
+    psmForm({ titulo: 'Corrigir dados do pedido', ok: 'Salvar', corpo: `${psmCampo('uc_id', 'UC', `<select @><option value="">Escolha</option>${PSM.ucs.map(u => `<option value="${esc(u.id)}"${u.id === p.uc_id ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select>`)}
       <fieldset class="ps-escolha ps-col"><legend>A pesquisa envolve</legend>${m.map(([k, c, r]) => `<label><input type="checkbox" name="${k}"${p[c] ? ' checked' : ''}> ${r}</label>`).join('')}</fieldset><p class="ps-dica">Cada opção marcada pede um documento a mais.</p>${psmArea('motivo', 'Motivo da correção', '', 2)}`,
       fn: v => psmRpc('pesq_dados_ajustar', { p_id: id, p: { uc_id: v.uc_id, motivo: v.motivo, ...Object.fromEntries(m.map(([k]) => [k, !!v[k]])) } }) }) },
-  sei: (id, d) => psmJanela({ titulo: 'Registro no SEI', ok: 'Salvar', corpo: psmCampo('p', 'Número do processo', `<input @ value="${esc(d.pesquisa.sei_processo || '')}" placeholder="0000.000000.00000/2026-00">`) + psmCampo('n', 'Número do documento', `<input @ inputmode="numeric" value="${esc(d.pesquisa.sei_documento || '')}">`), fn: v => psmRpc('pesq_sei', { p_id: id, p_processo: v.p, p_documento: v.n }) }),
+  sei: (id, d) => psmForm({ titulo: 'Registro no SEI', ok: 'Salvar', corpo: psmCampo('p', 'Número do processo', `<input @ value="${esc(d.pesquisa.sei_processo || '')}" placeholder="0000.000000.00000/2026-00">`) + psmCampo('n', 'Número do documento', `<input @ inputmode="numeric" value="${esc(d.pesquisa.sei_documento || '')}">`), fn: v => psmRpc('pesq_sei', { p_id: id, p_processo: v.p, p_documento: v.n }) }),
   anexar: async id => {
     const { data } = await db.from('pesquisa_doc_tipos').select('tipo,nome').order('ordem')
-    psmJanela({ titulo: 'Anexar documento', ok: 'Enviar', corpo: psmCampo('tipo', 'Documento', `<select @>${(data || []).map(t => `<option value="${esc(t.tipo)}">${esc(t.nome)}</option>`).join('')}</select>`) + psmCampo('arq', 'Arquivo', '<input @ type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">', 'Até 20 MB. Se já houver um igual, este vira a versão nova.'), fn: async v => { await psqEnviarDoc(db, id, v.tipo, v.arq) } })
+    psmForm({ titulo: 'Anexar documento', ok: 'Enviar', corpo: psmCampo('tipo', 'Documento', `<select @>${(data || []).map(t => `<option value="${esc(t.tipo)}">${esc(t.nome)}</option>`).join('')}</select>`) + psmCampo('arq', 'Arquivo', '<input @ type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">', 'Até 20 MB. Se já houver um igual, este vira a versão nova.'), fn: async v => { await psqEnviarDoc(db, id, v.tipo, v.arq) } })
   },
   dossie: (id, d) => psmDossie(d),
   acervo: () => psmAcervo(),
   dwc: () => psmDarwinCore(),
 }
-const psmSuspender = (id, acao, titulo, aviso) => psmJanela({ titulo, ok: titulo.split(' ')[0], perigo: acao !== 'reativar', corpo: `${aviso ? `<p>${aviso}</p>` : ''}${psmArea('t', 'Motivo', 'Pelo menos 20 letras.', 3)}`, fn: v => psmRpc('pesq_suspender', { p_id: id, p_acao: acao, p_texto: v.t }) })
-const psmDesignar = (id, setor, titulo, atual) => psmJanela({ titulo, ok: 'Definir', corpo: `${atual ? `<p>Hoje: <b>${esc(atual)}</b>.</p>` : ''}${psmCampo('u', 'Servidor', `<select @><option value="">Escolha</option>${PSM.usuarios.filter(u => ['tecnico', 'gestor', 'super_admin', 'biologo', 'gestor_uc', 'chefe_departamento'].includes(u.perfil)).map(u => `<option value="${esc(u.id)}">${esc(u.nome_completo)}</option>`).join('')}</select>`)}`, fn: v => v.u ? psmRpc('pesq_designar', { p_id: id, p_setor: setor, p_usuario: v.u }) : 'Escolha a pessoa.' })
-const psmParecer = (id, setor) => psmJanela({ titulo: setor === 'uc' ? 'Parecer da UC' : 'Parecer da biodiversidade', largo: true, ok: 'Assinar o parecer', corpo: `
+const psmSuspender = (id, acao, titulo, aviso) => psmForm({ titulo, ok: titulo.split(' ')[0], perigo: acao !== 'reativar', corpo: `${aviso ? `<p>${aviso}</p>` : ''}${psmArea('t', 'Motivo', 'Pelo menos 20 letras.', 3)}`, fn: v => psmRpc('pesq_suspender', { p_id: id, p_acao: acao, p_texto: v.t }) })
+const psmDesignar = (id, setor, titulo, atual) => psmForm({ titulo, ok: 'Definir', corpo: `${atual ? `<p>Hoje: <b>${esc(atual)}</b>.</p>` : ''}${psmCampo('u', 'Servidor', `<select @><option value="">Escolha</option>${PSM.usuarios.filter(u => ['tecnico', 'gestor', 'super_admin', 'biologo', 'gestor_uc', 'chefe_departamento'].includes(u.perfil)).map(u => `<option value="${esc(u.id)}">${esc(u.nome_completo)}</option>`).join('')}</select>`)}`, fn: v => v.u ? psmRpc('pesq_designar', { p_id: id, p_setor: setor, p_usuario: v.u }) : 'Escolha a pessoa.' })
+const psmParecer = (id, setor) => psmForm({ titulo: setor === 'uc' ? 'Parecer da UC' : 'Parecer da biodiversidade', largo: true, ok: 'Assinar o parecer', corpo: `
     <div class="ps-crit-form">${Object.entries(PSQ_CRITERIOS).map(([k, r]) => `<label for="ps-c-k_${k}">${r}</label><select id="ps-c-k_${k}" name="k_${k}" class="form-control"><option value="">Escolha</option>${Object.entries(PSQ_NOTAS).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`).join('')}</div>
     ${psmArea('t', 'Parecer', 'Pelo menos 50 letras. O outro parecerista só lê depois que os dois assinarem.', 6)}
     ${psmCampo('c', 'Conclusão', `<select @><option value="">Escolha</option>${Object.entries(PSQ_CONCLUSAO).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`)}
     ${psmArea('cond', 'Condições', 'Obrigatório se for favorável com condições.', 2)}${psmSenha()}`,
   fn: v => psmRpc('pesq_parecer', { p_id: id, p: { setor, conclusao: v.c, texto: v.t, condicionantes: v.cond, criterios: Object.fromEntries(Object.keys(PSQ_CRITERIOS).map(k => [k, v['k_' + k]])) }, p_senha: v.senha }) })
 
-// Baixa o arquivo, calcula o código e só então deixa avaliar: prova que se avaliou o que foi enviado.
-async function psmDoc(docId, botao) {
-  const d = PSM.ficha, x = (d.documentos || []).find(y => y.id === docId)
-  if (!x || !x.caminho) return
+// Baixa o arquivo e calcula o código. Só avalia quem abriu o arquivo, e só se ele for o mesmo que foi enviado.
+async function psmBaixar(x, botao) {
   const volta = btnEspera(botao)
   const { data: blob, error } = await db.storage.from(PSQ_BUCKET).download(x.caminho)
   volta()
-  if (error || !blob) { toast('Não foi possível abrir o documento', 'error'); return }
-  const sha = await psqSha256(blob), url = URL.createObjectURL(blob)
-  const igual = !x.sha256 || x.sha256 === sha
-  const avalia = d.posso?.conferir && x.situacao !== 'substituido' && igual && !['encerrada', 'arquivada'].includes(d.pesquisa.etapa)
-  const ov = psmJanela({ titulo: x.tipo_nome || 'Documento', ok: avalia ? 'Registrar' : '', corpo: `
-    <p>${esc(x.nome)}</p><p><a class="btn btn-secondary" href="${url}" target="_blank" rel="noopener" data-abrir${/pdf|image/.test(blob.type) ? '' : ` download="${esc(x.nome)}"`}>${bico('eye')} Abrir o arquivo</a></p>
-    <p class="${igual ? 'ps-ok' : 'ps-mal'}">${!igual ? 'O arquivo guardado é diferente do que foi enviado. Não avalie e avise o administrador.' : x.sha256 ? 'O arquivo é o mesmo que foi enviado.' : 'Enviado antes de existir a conferência de integridade.'}</p>
-    ${avalia ? `<fieldset class="ps-escolha" data-aval disabled><legend>Abra o arquivo antes de avaliar</legend><label><input type="radio" name="a" value="1"> Aceitar</label><label><input type="radio" name="a" value="0"> Recusar</label></fieldset>${psmArea('m', 'Motivo (obrigatório para recusar)', '', 2)}` : ''}`,
-    fn: v => v.a === undefined ? 'Abra o arquivo e escolha aceitar ou recusar.' : psmRpc('pesq_documento_avaliar', { p_doc: x.id, p_aceito: v.a === '1', p_motivo: v.m, p_sha256: sha }) })
-  ov.querySelector('[data-abrir]').addEventListener('click', () => { const f = ov.querySelector('[data-aval]'); if (f) { f.disabled = false; f.querySelector('legend').textContent = 'Avaliação' } })
+  if (error || !blob) { toast('Não foi possível abrir o documento', 'error'); return null }
+  const sha = await psqSha256(blob), igual = !x.sha256 || x.sha256 === sha
+  return { sha, igual, html: `<p>${esc(x.nome)}</p><p><a class="btn btn-secondary" href="${URL.createObjectURL(blob)}" target="_blank" rel="noopener" data-abrir${/pdf|image/.test(blob.type) ? '' : ` download="${esc(x.nome)}"`}>${bico('eye')} Abrir o arquivo</a></p>
+    <p class="${igual ? 'ps-ok' : 'ps-mal'}">${!igual ? 'O arquivo guardado é diferente do que foi enviado. Não avalie e avise o administrador.' : x.sha256 ? 'O arquivo é o mesmo que foi enviado.' : 'Enviado antes de existir a conferência de integridade.'}</p>` }
 }
-const psmRel = id => { const r = PSM.ficha.relatorios.find(x => x.id === id)
-  psmJanela({ titulo: 'Avaliar ' + PSQ_REL[r.tipo].toLowerCase(), ok: 'Registrar', corpo: `${r.documento_id ? `<p><button type="button" class="btn btn-secondary btn-sm" data-ps-doc="${esc(r.documento_id)}">${bico('eye')} Abrir o relatório</button></p>` : ''}<fieldset class="ps-escolha"><legend>Avaliação</legend><label><input type="radio" name="a" value="1"> Aprovar</label><label><input type="radio" name="a" value="0"> Devolver</label></fieldset>${psmArea('t', 'Observação', 'Para devolver, diga o que corrigir (pelo menos 20 letras).')}`,
-    fn: v => v.a === undefined ? 'Escolha aprovar ou devolver.' : psmRpc('pesq_relatorio_avaliar', { p_rel: id, p_aprovado: v.a === '1', p_texto: v.t }) }) }
+async function psmDoc(docId, botao) {
+  const d = PSM.ficha, x = (d.documentos || []).find(y => y.id === docId)
+  if (!x || !x.caminho) return
+  const a = await psmBaixar(x, botao)
+  if (!a || PSM.ficha !== d) return   // a pessoa já abriu outra pesquisa
+  const avalia = d.posso?.conferir && x.situacao !== 'substituido' && a.igual && !['encerrada', 'arquivada'].includes(d.pesquisa.etapa)
+  const f = psmForm({ titulo: x.tipo_nome || 'Documento', ok: avalia ? 'Registrar' : '', corpo: a.html
+    + (avalia ? `<fieldset class="ps-escolha" data-aval disabled><legend>Abra o arquivo antes de avaliar</legend><label><input type="radio" name="a" value="1"> Aceitar</label><label><input type="radio" name="a" value="0"> Recusar</label></fieldset>${psmArea('m', 'Motivo (obrigatório para recusar)', '', 2)}` : ''),
+    fn: v => v.a === undefined ? 'Abra o arquivo e escolha aceitar ou recusar.' : psmRpc('pesq_documento_avaliar', { p_doc: x.id, p_aceito: v.a === '1', p_motivo: v.m, p_sha256: a.sha }) })
+  const abre = f.querySelector('[data-abrir]')
+  abre.addEventListener('click', () => { const s = f.querySelector('[data-aval]'); if (s) { s.disabled = false; s.querySelector('legend').textContent = 'Avaliação' } })
+  abre.focus({ preventScroll: true })
+}
+async function psmRel(id, botao) {
+  const d = PSM.ficha, r = d.relatorios.find(x => x.id === id), x = (d.documentos || []).find(y => y.id === r.documento_id && y.caminho)
+  const a = x ? await psmBaixar(x, botao) : null
+  if ((x && !a) || PSM.ficha !== d) return
+  psmForm({ titulo: 'Avaliar ' + PSQ_REL[r.tipo].toLowerCase(), ok: 'Registrar', corpo: `${a ? a.html : ''}<fieldset class="ps-escolha"><legend>Avaliação</legend><label><input type="radio" name="a" value="1"> Aprovar</label><label><input type="radio" name="a" value="0"> Devolver</label></fieldset>${psmArea('t', 'Observação', 'Para devolver, diga o que corrigir (pelo menos 20 letras).')}`,
+    fn: v => v.a === undefined ? 'Escolha aprovar ou devolver.' : psmRpc('pesq_relatorio_avaliar', { p_rel: id, p_aprovado: v.a === '1', p_texto: v.t }) })
+}
 
 async function psmAap(id) {
   toast('Preparando o PDF…', 'info')
@@ -411,7 +403,7 @@ async function psmDossie(d) {
     a.href = URL.createObjectURL(await z.generateAsync({ type: 'blob' }))
     a.download = `dossie-${String(p.numero_processo || p.id).replace(/[^\w-]+/g, '-')}.zip`
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000)
-    psmAbrir(p.id, true)
+    PSM.tela.abrir(p.id, { manter: true })
   } catch (e) { toast('O dossiê não foi montado: ' + psqMsg(e), 'error') }
 }
 function psmProcessoHTML(d) {
@@ -451,7 +443,7 @@ async function salvarNova() {
     coleta_biologica: document.getElementById('n-coleta').checked, pesquisa_humanos: document.getElementById('n-humanos').checked, envolve_animais: document.getElementById('n-animais').checked, criado_por: appState.usuario?.id, etapa: 'submetida' }).select('id').maybeSingle()
   if (error) return dizer('Não foi possível cadastrar: ' + error.message)
   fecharModalNova(); toast('Pesquisa cadastrada. Agora anexe os documentos.', 'success')
-  await psmRecarregar(); if (data?.id) psmAbrir(data.id)
+  await psmRecarregar(); if (data?.id) PSM.tela.abrir(data.id)
 }
 
 // ── Ocorrências para o SiBBr (o acervo de estudos fica em js/pesquisa-acervo.js) ──
@@ -471,15 +463,14 @@ async function psmDarwinCore() {
 }
 async function psmZip() { if (!window.JSZip) await new Promise((ok, er) => { const s = document.createElement('script'); s.src = '../js/vendor/jszip-3.10.1.min.js'; s.onload = ok; s.onerror = er; document.head.appendChild(s) }) }
 
-function psmClique(ev) {
-  const est = ev.target.closest('[data-ps-estudo]')
+async function psmClique(ev) {
+  const t = ev.target, est = t.closest('[data-ps-estudo]')
   if (est) return psmEstudo(est.dataset.psEstudo)
-  const t = ev.target, r = t.closest('[data-ps-rapido]'), a = t.closest('[data-ps]'), doc = t.closest('[data-ps-doc]'), rel = t.closest('[data-ps-rel]'), ab = t.closest('[data-ps-abrir]')
-  if (r) { PSM.filtro.rapido = PSM.filtro.rapido === r.dataset.psRapido ? '' : r.dataset.psRapido; PSM.filtro.fechadas = false; return psmDesenhar() }
-  if (a) return PSM_ACOES[a.dataset.ps](PSM.ficha?.pesquisa.id, PSM.ficha)
-  const cp = t.closest('[data-ps-campo]')
-  if (cp) return PSM_CAMPO[cp.dataset.psCampo](cp.dataset.id)
-  if (doc) return psmDoc(doc.dataset.psDoc, doc)
-  if (rel) return psmRel(rel.dataset.psRel)
-  if (ab) psmAbrir(ab.dataset.psAbrir)
+  const b = t.closest('[data-ps],[data-ps-campo],[data-ps-doc],[data-ps-rel]')
+  if (!b || (b.closest('#ps-ficha') && !(await PSM.tela.podeDescartar()))) return
+  const s = b.dataset
+  if (s.ps) PSM_ACOES[s.ps](PSM.ficha?.pesquisa.id, PSM.ficha)
+  else if (s.psCampo) PSM_CAMPO[s.psCampo](s.id)
+  else if (s.psDoc) psmDoc(s.psDoc, b)
+  else psmRel(s.psRel, b)
 }
