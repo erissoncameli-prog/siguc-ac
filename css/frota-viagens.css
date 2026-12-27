@@ -51,7 +51,5 @@
 .frm-aloc { margin: 0 0 10px; padding: 4px 10px 10px; border: 1px solid var(--lin); border-radius: var(--r-ctl); background: var(--sup); min-width: 0; }
 .frm-aloc legend { margin: 0; padding: 0 4px; }
 .frm-aloc select[data-campo] { margin-bottom: 8px; }
-.frm-aloc select:not([data-campo]) { min-height: 32px; }
 .frm-aloc-pe { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .imt-form .frm-aloc-pe .form-control { width: 76px; }
-@media (max-width: 700px) { .frm-aloc select:not([data-campo]) { min-height: 44px; } }

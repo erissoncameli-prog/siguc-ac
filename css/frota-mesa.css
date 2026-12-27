@@ -94,7 +94,8 @@ body.mesa .frm-num { text-align: right; font-variant-numeric: tabular-nums; whit
 
 /* Passageiros (js/frota-passageiros.js, usado também no app): as cores dele seguem o tema da mesa */
 body.mesa :is(.main-content, .modal-overlay, .mesa-ov) { --fp-tx: var(--txt); --fp-fraco: var(--txt-2); --fp-lin: var(--lin); --fp-papel: var(--sup); --fp-sup: var(--sup-2); --fp-ok: var(--ok-txt);
-  --fp-erro: var(--erro); --fp-aviso-bg: var(--alerta-bg); --fp-aviso-tx: var(--alerta-txt); --fp-f1: 13px; --fp-f2: 12.5px; }
+  --fp-erro: var(--erro); --fp-aviso-bg: var(--alerta-bg); --fp-aviso-tx: var(--alerta-txt); --fp-f1: 13px; --fp-f2: 12.5px; --fp-toque: 32px; }
+@media (max-width: 700px) { body.mesa :is(.main-content, .modal-overlay, .mesa-ov) { --fp-toque: 44px; } }
 
 /* Motorista da vez (aprovação e pedido de viagem) */
 .frm-vez { padding: 10px 12px; margin-bottom: 4px; border: 1px solid var(--lin); border-radius: var(--r-ctl); background: var(--sup); font-size: 13px; line-height: 1.45; color: var(--txt); }

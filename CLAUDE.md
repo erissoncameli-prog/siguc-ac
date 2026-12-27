@@ -2849,7 +2849,7 @@ nasceu como js/frota-fotos.js na migration 200 e virou genérico na
 js/frota-consumo.js.
 - Privados: frota-* (200), brigadistas, registros-campo,
   biomonitor-fotos (210), pesquisa-documentos.
-- Públicos de propósito: só config-logos (marca institucional).
+- Públicos de propósito: só `config-logos` (marca institucional) e `tela-inicial` (imagens da página de entrada).
 - API: `fotoAttr(url, fallback)` no template (render síncrono) +
   `assinarFotos(container)` depois de injetar o HTML; `fotoUrlAssinada
   (url)` para uso imperativo (.src, window.open, fetch de PDF). Nomes
@@ -3798,6 +3798,18 @@ E) Dashboard Executivo por nível (UC / Diretoria / Secretaria)
 - Mencionar a nova versão no commit (ex.: "sw.js: biomonitor v1 → v2").
 - Esta regra é permanente e deve ser seguida em todas as sessões, sem
   precisar ser solicitada novamente.
+
+## Regra do sistema — fotos e vídeos da tela de entrada (migration 431, 27/12/2026)
+Cadastro em Configurações › **Tela inicial**, como no DIMA; nunca imagem fixa no `index.html` (as antigas apontavam para uma pasta que não existe).
+- Lista em `config_sistema.dados.tela_inicial`, lida sem login; **só `tela_inicial_salvar()` grava** (até 15 itens, endereço só do bucket público
+  `tela-inicial` ou de `data/tela-inicial/`). Sem dado pessoal; o crédito do autor sai na tela.
+- **A mesma peça desenha a entrada e a prévia**: `js/tela-inicial.js` + `css/tela-inicial.css`. Cadastro em `js/configuracoes-tela-inicial.js` (prefixo `tin`):
+  nada sobe antes de "Publicar", e arquivo removido só é apagado depois de a lista nova estar gravada.
+- Vídeo toca sem som até o fim. Nasce parado com "reduzir movimento", economia de dados ou rede de celular. O botão de parar é obrigatório.
+- Tocar vídeo do Storage depende do `media-src` no `vercel.json`.
+- **`config_sistema.dados` é regravado inteiro**: quem grava parte de `_cfgDoBanco()` (Configurações), nunca da cópia lida ao abrir a tela.
+- Logos do topo (entrada e páginas do pesquisador) = `js/logo-justa.js`, sempre na placa branca.
+- Guardas: `tests/tela-inicial.test.js` (19), `supabase/tests/config/10_tela_inicial.sql`.
 
 ## Regra do sistema — só a `main` publica na Vercel (26/12/2026)
 O plano gratuito aceita 100 publicações por dia, e as prévias dos ramos `claude/*` gastavam quase tudo: em 26/12 a `main` ficou horas sem chegar ao
@@ -6346,7 +6358,7 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - **O voo = `js/pesquisas-voo.js` + `css/pesquisas-voo.css`**: rolar aproxima, do Acre visto por satélite até a lista (nove paradas `.pv-p`). Um canvas, sem biblioteca. Números sempre
   de `textosDoVoo()`; parada cujo estudo saiu da lista perde a frase e o botão. "Reduzir movimento" = cenas paradas; link de estudo ou de filtro não baixa as imagens.
   Imagens e contornos só por `scripts/pesquisas_voo.py` (UC nova = `--mapa`): Sentinel-2 e fotos CC BY feitas no Acre, com crédito no rodapé.
-- **Logos do topo = `config_sistema.dados.logos`** (`ptLogos`, `js/portal.js`): a margem vazia do arquivo é cortada e a versão pequena fica no aparelho (o original pesa 640 KB). Sempre na
+- **Logos do topo = `config_sistema.dados.logos`** (`ptLogos`, `js/portal.js`; corte em `js/logo-justa.js`): a margem vazia do arquivo é cortada e a versão pequena fica no aparelho (o original pesa 640 KB). Sempre na
   placa branca, Acre à esquerda: as letras somem no fundo escuro. A página é sempre escura (`.pp-noite`).
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.

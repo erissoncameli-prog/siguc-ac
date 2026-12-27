@@ -16,54 +16,47 @@
 html,body{height:100%}
 body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;background:var(--floresta)}
 
-.painel-esq{flex:1;position:relative;overflow:hidden}
-.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.06);transition:opacity 2.2s cubic-bezier(.4,0,.2,1),transform 14s ease-out}
-.slide.ativo{opacity:1;transform:scale(1)}
-.slide-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(6,16,9,.85) 0%,rgba(6,16,9,.28) 30%,rgba(6,16,9,.20) 60%,rgba(4,12,7,.92) 100%),linear-gradient(120deg,rgba(15,42,22,.55) 0%,transparent 55%);z-index:1}
-.topo-gradiente{position:absolute;top:0;left:0;right:0;height:220px;background:linear-gradient(to bottom,rgba(0,0,0,.6) 0%,transparent 100%);z-index:2;pointer-events:none}
-.painel-esq::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px}
-.painel-conteudo{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:26px 34px}
+.painel-esq{flex:1;position:relative;overflow:hidden;background:var(--floresta)}
+.painel-conteudo{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:26px 34px;pointer-events:none}
+.painel-conteudo button{pointer-events:auto}
 
-.logos-topo{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:100px;padding:6px 14px 6px 10px;width:fit-content}
-.logo-gov{height:clamp(22px,3vw,36px);width:auto;object-fit:contain;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
-.logo-sep-topo{width:1px;height:clamp(16px,2.2vw,26px);background:rgba(255,255,255,.18);flex-shrink:0}
-.logo-sema{height:clamp(11px,1.6vw,20px);width:auto;object-fit:contain;filter:brightness(0) invert(1);opacity:.75}
+/* placa branca: as letras das logos somem no fundo escuro */
+.logos-topo{display:flex;align-items:center;gap:18px;background:#fff;border-radius:12px;padding:10px 16px;width:fit-content;max-width:100%;box-shadow:0 4px 24px rgba(0,0,0,.28)}
+.logos-topo[hidden]{display:none}
+.logos-topo img{height:clamp(30px,3vw,40px);width:auto;flex:none}
 
 .projeto-info{background:rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-left:2px solid var(--ouro);border-radius:10px;padding:15px 20px}
-.proj-badge{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro-c);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.proj-badge{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro-c);margin-bottom:8px;display:flex;align-items:center;gap:7px}
 .proj-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--ouro-c);flex-shrink:0;animation:pulso 2.5s ease-in-out infinite}
 @keyframes pulso{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
 .proj-nome{font-family:var(--ff-display);font-size:clamp(13px,1.15vw,15.5px);font-weight:500;font-style:italic;color:#fff;line-height:1.45;margin-bottom:5px}
-.proj-sub{font-size:10px;font-weight:300;letter-spacing:.02em;color:rgba(255,255,255,.48);margin-bottom:12px}
-.slide-dots{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.slide-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.22);transition:all .4s cubic-bezier(.4,0,.2,1);cursor:pointer;border:none;padding:0}
-.slide-dot.ativo{background:var(--ouro);width:20px;border-radius:2px}
-.foto-contador{position:absolute;bottom:11px;left:13px;z-index:4;font-size:9px;color:rgba(255,255,255,.28);font-family:monospace;letter-spacing:.04em}
+.proj-sub{font-size:12px;color:rgba(255,255,255,.78);margin-bottom:12px}
+.ti-linha{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
 
-.painel-dir{width:440px;flex-shrink:0;background:linear-gradient(160deg,#122019 0%,#0A1A0F 55%,#081410 100%);display:flex;align-items:center;justify-content:center;padding:28px 20px;position:relative;overflow:hidden;border-left:1px solid rgba(201,168,76,.18)}
+.painel-dir{width:440px;flex-shrink:0;background:linear-gradient(160deg,#122019 0%,#0A1A0F 55%,#081410 100%);display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden auto;border-left:1px solid rgba(201,168,76,.18)}
 @keyframes blobA{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-28px,18px) scale(1.08)}66%{transform:translate(14px,-24px) scale(0.94)}}
 @keyframes blobB{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(22px,-18px) scale(1.06)}75%{transform:translate(-16px,22px) scale(0.96)}}
 .painel-dir::before{content:'';position:absolute;bottom:-80px;right:-80px;width:420px;height:420px;background:radial-gradient(ellipse at 60% 60%,rgba(45,106,79,.26) 0%,transparent 65%);pointer-events:none;z-index:0;animation:blobA 16s ease-in-out infinite}
 .painel-dir::after{content:'';position:absolute;top:-80px;left:-60px;width:340px;height:340px;background:radial-gradient(ellipse at 38% 38%,rgba(201,168,76,.10) 0%,transparent 65%);pointer-events:none;z-index:0;animation:blobB 20s ease-in-out infinite}
 
-.login-box{width:100%;max-width:360px;position:relative;z-index:1;background:rgba(244,239,230,.045);border:1px solid rgba(244,239,230,.10);border-radius:22px;padding:34px 30px 30px;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 8px 48px rgba(0,0,0,.32),inset 0 1px 0 rgba(244,239,230,.09),inset 0 -1px 0 rgba(0,0,0,.12)}
-.siguc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:38px}
+.login-box{width:100%;max-width:360px;margin:auto;position:relative;z-index:1;background:rgba(244,239,230,.045);border:1px solid rgba(244,239,230,.10);border-radius:22px;padding:28px 30px 24px;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 8px 48px rgba(0,0,0,.32),inset 0 1px 0 rgba(244,239,230,.09),inset 0 -1px 0 rgba(0,0,0,.12)}
+.siguc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
 .siguc-wordmark{display:flex;align-items:center;gap:10px}
 .siguc-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--verde-m) 0%,var(--verde-c) 100%);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 14px rgba(82,183,136,.28)}
 .siguc-name{font-size:11px;font-weight:600;color:var(--t1);letter-spacing:.18em;text-transform:uppercase}
-.siguc-name-sub{font-size:9px;color:var(--t3);letter-spacing:.04em;margin-top:2px}
+.siguc-name-sub{font-size:11px;color:var(--t2);letter-spacing:.04em;margin-top:2px}
 
-.login-head{margin-bottom:26px}
+.login-head{margin-bottom:22px}
 .login-titulo{font-family:Arial,Helvetica,sans-serif !important;font-size:clamp(28px,2.6vw,36px);font-weight:700;line-height:1.12;color:var(--t1);letter-spacing:-.01em;margin-bottom:7px}
 .login-sub{font-size:12px;font-weight:300;color:var(--t2);letter-spacing:.01em}
 .erro-msg{background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.28);color:#FCA5A5;border-radius:7px;padding:10px 13px;font-size:11.5px;margin-bottom:18px;display:none;line-height:1.5}
 
 .form-group{margin-bottom:18px}
-.form-label{display:block;font-size:9.5px;font-weight:500;letter-spacing:.10em;text-transform:uppercase;color:rgba(244,239,230,.50);margin-bottom:8px}
+.form-label{display:block;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,239,230,.72);margin-bottom:8px}
 .form-input{width:100%;height:48px;background:rgba(255,255,255,.06);border:1.5px solid rgba(244,239,230,.13);border-radius:10px;padding:0 14px;font-size:14px;font-weight:400;color:var(--t1);outline:none;transition:background .22s,border-color .22s,box-shadow .22s}
 .form-input:hover{background:rgba(255,255,255,.08);border-color:rgba(244,239,230,.22)}
 .form-input:focus{background:rgba(255,255,255,.09);border-color:rgba(201,168,76,.55);box-shadow:0 0 0 3.5px rgba(201,168,76,.15)}
-.form-input::placeholder{color:rgba(244,239,230,.28);font-size:13px}
+.form-input::placeholder{color:rgba(244,239,230,.55);font-size:13px}
 .form-input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #14261a inset;-webkit-text-fill-color:var(--t1);caret-color:var(--t1)}
 
 @keyframes shimmerBtn{from{left:-80%}to{left:140%}}
@@ -74,7 +67,14 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 .btn-login:active{transform:translateY(0);box-shadow:none}
 .btn-login:disabled{opacity:.48;cursor:not-allowed;transform:none}
 
-.login-footer{margin-top:22px;text-align:center;font-size:9px;color:var(--t3);letter-spacing:.04em;line-height:1.6}
+.pesq-link{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:rgba(82,183,136,.07);border:1px solid rgba(82,183,136,.22);border-radius:10px;text-decoration:none;transition:background .2s,border-color .2s}
+.pesq-link:hover{background:rgba(82,183,136,.13);border-color:rgba(82,183,136,.36)}
+.pesq-link strong{display:block;font-size:12px;color:#52B788;font-weight:700;margin-bottom:2px}
+.pesq-link span{display:block;font-size:12.5px;line-height:1.4;color:rgba(244,239,230,.78)}
+.pesq-link svg{width:18px;height:18px;flex:none;color:#52B788;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pesq-link:focus-visible,.btn-login:focus-visible,.login-footer a:focus-visible{outline:2px solid var(--ouro-c);outline-offset:2px}
+
+.login-footer{margin-top:18px;text-align:center;text-wrap:balance;font-size:11px;color:var(--t2);line-height:1.55}
 @keyframes spin{to{transform:rotate(360deg)}}
 .spinner-sm{width:15px;height:15px;border:2px solid rgba(10,26,15,.3);border-top-color:#0A1A0F;border-radius:50%;animation:spin .6s linear infinite;display:none}
 
@@ -89,68 +89,63 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 @media(max-width:900px){
   body{flex-direction:column;overflow:auto;background:#1F4E2C}
   html,body{height:auto}
-  .painel-esq{height:320px;min-height:320px;max-height:320px;flex:none}
-  .painel-conteudo{padding:50px 22px 28px;justify-content:flex-end}
+  .painel-esq{height:360px;min-height:360px;max-height:360px;flex:none}
+  .painel-conteudo{padding:14px 18px 38px}
+  .painel-esq .ti-veu{background:linear-gradient(to bottom,rgba(6,16,9,.22) 0%,rgba(6,16,9,.08) 34%,rgba(4,12,7,.80) 68%,rgba(4,12,7,.92) 100%)}
   .projeto-info{background:transparent !important;backdrop-filter:none !important;border:none !important;border-left:none !important;padding:0 !important;text-align:center}
-  .proj-badge{justify-content:center}
   .proj-nome{font-size:14.5px;text-align:center}
-  .proj-sub{text-align:center}
-  .slide-dots{justify-content:center}
-  .painel-dir{width:100%;min-height:calc(100vh - 320px);background:#ffffff !important;border-radius:28px 28px 0 0;border-left:none !important;padding:0;margin-top:-28px;position:relative;z-index:1;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:0 -6px 32px rgba(0,0,0,.12)}
+  .proj-badge,.proj-sub{display:none}
+  .proj-nome{margin-bottom:6px}
+  .ti-linha{flex-direction:column;align-items:center}
+  .ti-texto,.ti-controles{justify-content:center;text-align:center}
+  .painel-dir{width:100%;min-height:calc(100vh - 332px);background:#ffffff !important;border-radius:28px 28px 0 0;border-left:none !important;padding:0;margin-top:-28px;position:relative;z-index:1;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:0 -6px 32px rgba(0,0,0,.12)}
   .painel-dir::before,.painel-dir::after{display:none}
   .login-box::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#E5E7EB;margin:0 auto 22px}
   .login-box{max-width:none;width:100%;padding:18px 26px 44px;background:transparent;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   .siguc-name{color:#0A1A0F}
-  .siguc-name-sub{color:#9CA3AF}
+  .siguc-name-sub{color:#5B6A62}
   .login-titulo{color:#0A1A0F;font-size:32px}
-  .login-sub{color:#9CA3AF}
-  .form-label{color:#9CA3AF}
+  .login-sub{color:#5B6A62}
+  .form-label{color:#5B6A62}
   .form-input{color:#111827;background:rgba(0,0,0,.035);border:1.5px solid #E5E7EB}
   .form-input:focus{background:#fff;border-color:#52B788;box-shadow:0 0 0 3.5px rgba(82,183,136,.14)}
   .btn-login{background:linear-gradient(135deg,#1F4E2C 0%,#2D6A4F 100%);color:#fff;box-shadow:0 4px 20px rgba(31,78,44,.28)}
   .spinner-sm{border-color:rgba(255,255,255,.25);border-top-color:#fff}
-  .login-footer{color:#C5C8D0}
-  .logos-topo{padding:4px 10px 4px 8px;gap:6px}
-  .logo-gov{height:13px}
-  .logo-sep-topo{height:10px}
-  .logo-sema{height:7px}
+  .login-footer{color:#5B6A62}
+  .form-input::placeholder{color:#76827B}
+  .pesq-link{background:#F1F8F4;border-color:#BFDDCB}
+  .pesq-link:hover{background:#E4F2EA;border-color:#8FC3A6}
+  .pesq-link strong{color:#1F6B45}
+  .pesq-link span{color:#33443B}
+  .pesq-link svg{color:#1F6B45}
+  .logos-topo{padding:6px 12px;gap:12px;margin:0 auto;border-radius:10px}
+  .logos-topo img{height:24px}
 }
 </style>
+<link rel="stylesheet" href="css/tela-inicial.css">
 </head>
 <body>
 
-<!-- PAINEL ESQUERDO — slideshow floresta/UCs -->
+<!-- PAINEL ESQUERDO — fotos e vídeos cadastrados em Configurações › Tela inicial (js/tela-inicial.js) -->
 <div class="painel-esq">
-  <div class="slide ativo" id="slide-0" style="background-image:url('assets/foto1.jpg')"></div>
-  <div class="slide"       id="slide-1" style="background-image:url('assets/foto2.jpg')"></div>
-  <div class="slide"       id="slide-2" style="background-image:url('assets/foto3.jpg')"></div>
-  <div class="slide"       id="slide-3" style="background-image:url('assets/foto4.jpg')"></div>
-  <div class="slide"       id="slide-4" style="background-image:url('assets/foto5.jpg')"></div>
-
-  <div class="slide-overlay"></div>
-  <div class="topo-gradiente"></div>
+  <div class="ti-palco" id="ti-palco"></div>
+  <div class="ti-veu"></div>
 
   <div class="painel-conteudo">
-    <div>
-      <div class="logos-topo">
-        <img class="logo-gov" src="assets/brasao-acre.png" alt="Governo do Acre" onerror="this.style.display='none'">
-        <div class="logo-sep-topo"></div>
-        <img class="logo-sema" src="assets/logo-sema.png" alt="SEMA/AC" onerror="this.style.display='none'">
+    <div class="logos-topo" id="logos-topo" hidden></div>
+    <div class="projeto-info">
+      <div class="proj-badge">
+        <div class="proj-badge-dot"></div>
+        SEMA/AC · Governo do Estado do Acre
       </div>
-    </div>
-    <div>
-      <div class="projeto-info">
-        <div class="proj-badge">
-          <div class="proj-badge-dot"></div>
-          SEMA/AC · Governo do Estado do Acre
-        </div>
-        <div class="proj-nome">Sistema de Gestão de Unidades de Conservação Estaduais do Acre</div>
-        <div class="proj-sub">Rio Branco, Acre — Secretaria de Estado do Meio Ambiente</div>
-        <div class="slide-dots" id="slide-dots"></div>
+      <div class="proj-nome">Sistema de Gestão de Unidades de Conservação Estaduais do Acre</div>
+      <div class="proj-sub">Rio Branco, Acre — Secretaria de Estado do Meio Ambiente</div>
+      <div class="ti-linha">
+        <div class="ti-texto" id="ti-texto"></div>
+        <div class="ti-controles" id="ti-controles" role="group" aria-label="Fotos e vídeos" hidden></div>
       </div>
     </div>
   </div>
-  <div class="foto-contador" id="foto-contador">1 / 5</div>
 </div>
 
 <!-- PAINEL DIREITO — login -->
@@ -182,11 +177,11 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
     </div>
 
     <div class="form-group">
-      <label class="form-label">E-mail</label>
+      <label class="form-label" for="inp-email">E-mail</label>
       <input class="form-input" type="email" id="inp-email" autocomplete="email" placeholder="seu@sema.ac.gov.br">
     </div>
     <div class="form-group">
-      <label class="form-label">Senha</label>
+      <label class="form-label" for="inp-senha">Senha</label>
       <input class="form-input" type="password" id="inp-senha" autocomplete="current-password">
     </div>
 
@@ -195,12 +190,9 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
       <div class="spinner-sm" id="spinner"></div>
     </button>
 
-    <a href="pages/login-pesquisador.html" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:rgba(82,183,136,.07);border:1px solid rgba(82,183,136,.22);border-radius:10px;text-decoration:none;transition:background .2s,border-color .2s" onmouseover="this.style.background='rgba(82,183,136,.13)';this.style.borderColor='rgba(82,183,136,.36)'" onmouseout="this.style.background='rgba(82,183,136,.07)';this.style.borderColor='rgba(82,183,136,.22)'">
-      <div>
-        <div style="font-size:11px;color:#52B788;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Pesquisador?</div>
-        <div style="font-size:12.5px;color:rgba(244,239,230,.65)">Acesse o portal para submeter e acompanhar pesquisas</div>
-      </div>
-      <div style="font-size:18px;color:#52B788;opacity:.7">→</div>
+    <a class="pesq-link" href="pages/login-pesquisador.html">
+      <span><strong>Pesquisador?</strong>Acesse o portal para submeter e acompanhar pesquisas</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
 
     <div class="login-footer">
@@ -215,6 +207,8 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 <script src="js/observability.js"></script>
 <script src="js/queryLogger.js"></script>
 <script src="js/env-loader.js"></script>
+<script src="js/logo-justa.js"></script>
+<script src="js/tela-inicial.js"></script>
 <script>
 const { createClient } = supabase;
 Observability.init();
@@ -226,30 +220,11 @@ const _dbReady = loadEnv().then(({ supabaseUrl, supabaseKey }) => {
   window.db = db; // expõe o cliente para RPCs públicas read-only (ex.: smoke tests)
 });
 
-let TOTAL = 5, slideAtual = 0, timer;
-const dotsEl = document.getElementById('slide-dots');
-for (let i = 0; i < TOTAL; i++) {
-  const btn = document.createElement('button');
-  btn.className = 'slide-dot' + (i === 0 ? ' ativo' : '');
-  btn.onclick = () => { clearInterval(timer); irParaSlide(i); iniciarTimer(); };
-  dotsEl.appendChild(btn);
+{
+  const el = id => document.getElementById(id);
+  TelaInicial.entrada({ palco: el('ti-palco'), texto: el('ti-texto'), controles: el('ti-controles'), placa: el('logos-topo') },
+    () => _dbReady.then(() => db.from('config_sistema').select('tela:dados->tela_inicial,logos:dados->logos').eq('id', 1).maybeSingle()));
 }
-
-function irParaSlide(n) {
-  document.getElementById('slide-' + slideAtual).classList.remove('ativo');
-  document.querySelectorAll('.slide-dot')[slideAtual].classList.remove('ativo');
-  slideAtual = (n + TOTAL) % TOTAL;
-  document.getElementById('slide-' + slideAtual).classList.add('ativo');
-  document.querySelectorAll('.slide-dot')[slideAtual].classList.add('ativo');
-  document.getElementById('foto-contador').textContent = (slideAtual + 1) + ' / ' + TOTAL;
-}
-function iniciarTimer() { timer = setInterval(() => irParaSlide(slideAtual + 1), 6000); }
-iniciarTimer();
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight') { clearInterval(timer); irParaSlide(slideAtual + 1); iniciarTimer(); }
-  if (e.key === 'ArrowLeft')  { clearInterval(timer); irParaSlide(slideAtual - 1); iniciarTimer(); }
-});
 
 async function obterIP() {
   try {

@@ -132,6 +132,10 @@ body.mesa .btn-ghost:hover { background: var(--bg-2); color: var(--txt); }
 body.mesa .btn-danger { background: var(--erro); border-color: var(--erro); color: #fff; }
 body.mesa .btn-danger:hover { filter: brightness(.92); background: var(--erro); border-color: var(--erro); }
 html[data-tema="escuro"] body.mesa .btn-danger { color: #2A0E0B; }
+/* desligado: as cores acima vencem o :disabled do global.css, e o botão parecia ligado. Em espera (.carregando) fica a cor dele. */
+html body.mesa .btn:is(:disabled, [aria-disabled="true"]):not(.carregando),
+html body.mesa .btn:is(:disabled, [aria-disabled="true"]):not(.carregando):hover {
+  background: var(--bg-2); border-color: var(--lin); color: var(--txt-3); box-shadow: none; filter: none; cursor: not-allowed; }
 
 /* ── Campos ───────────────────────────────────────────────────────── */
 body.mesa :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea, .form-control) {

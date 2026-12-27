@@ -11,6 +11,14 @@
   e sem mudança em `pwa/sw.js`. Em produção o módulo ainda não tem viagem, abastecimento, defeito nem ordem: as telas abrem vazias.
   **Falta**: conferir com dado real e num celular. **Achado no banco, não mudado**: cancelar uma ordem de serviço não devolve o veículo à agenda (a tela avisa), e
   registrar uma ordem já concluída não renova a revisão ligada a ela.
+- **Fotos e vídeos da tela de entrada cadastrados em Configurações (27/12, na `main` com o "sim" do dono)**: aba
+  nova Tela inicial, como no DIMA: anexar, trocar, remover, pôr na ordem, legenda e crédito do autor, com prévia; só muda para o público em "Publicar". Migration
+  431 JÁ aplicada (bucket `tela-inicial`, função e as cinco fotos escolhidas pelo dono já na lista). A entrada também voltou a ter as logos.
+  Junto: botão desligado parecia ligado em todas as telas de mesa (`css/mesa.css`), corrigido.
+  **Falta**: o dono conferir anexando um arquivo dele (o envio ao Storage só foi testado com banco falso).
+- **Filme de lançamento da plataforma de pesquisa (27/12, scripts na `main`)**: roteiro aprovado pelo dono e filme ENTREGUE na
+  conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
+  **Falta o dono**: assistir e conferir a pronúncia; antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
 - **Senha do Copernicus estava exposta (27/12)**: dois arquivos Word na raiz do repositório público (e abertos também pelo site) traziam a senha, o
   identificador e a chave das imagens Sentinel. Apagados da `main` com o "sim" do dono; continuam no histórico do GitHub.
   **Falta (só o dono pode)**: trocar a senha da conta e criar outra chave no Copernicus, e pôr a nova em `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` na Vercel.
@@ -22,8 +30,8 @@
   Hoje há 228 coletas em conferência (quase todas por sólidos em suspensão, nenhuma com laudo guardado) e nenhuma esperando laudo.
   **Falta**: conferir com dado real e num celular; aprovar a etapa 3 (Frota).
 - **Seis telas abriam sem login, vazias (27/12, na `main`)**: Painel do Gestor, Painel das UCs, Fogo e Desmate, Dashboard Executivo, Fundo Amazônia e
-  ASL agora vão para a entrada. Nenhum dado aparecia (o banco recusava). **Falta**: a página de entrada aponta para fotos e logos em `assets/`, pasta
-  que não existe no repositório; o dono precisa mandar as imagens.
+  ASL agora vão para a entrada. Nenhum dado aparecia (o banco recusava). As fotos e logos que faltavam na
+  página de entrada foram resolvidas (item acima).
 - **Mesma organização em Avisos, Cancelamentos e Pesquisas (27/12, na `main`)**: etapas 0 e 1 do plano
   `docs/visual/plano-listas.md`. A tela do IMAC virou peça comum (`js/lista-detalhe.js`) e ficou igual. Avisos agrupados pelo que falta fazer; Pesquisas por
   "de quem é a vez", com os documentos ao lado da ficha. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.
