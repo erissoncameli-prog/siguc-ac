@@ -5,6 +5,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { carregarLimiteAcre, noAcre } from '../_shared/acre.ts'
+import { linhasDETER } from './deter.ts'
 
 const FIRMS_KEY_ENV    = Deno.env.get('FIRMS_MAP_KEY') ?? ''
 // Mesma chave (já pública) usada em ingest-focos e /api/focos-proxy.js.
@@ -95,20 +96,25 @@ async function buscarFIRMS(): Promise<any[]> {
 
 // ── Busca DETER (desmatamento recente) ──────────────────────
 
-async function buscarDETER(): Promise<any[]> {
+// Janela pedida ao INPE: por padrão os últimos 45 dias. `desde`/`ate` (AAAA-MM-DD) recarregam um período antigo.
+type Janela = { desde: string, ate?: string }
+async function buscarDETER(j: Janela): Promise<any[]> {
   // Antes pedia "200 alertas quaisquer do retângulo" (maxFeatures=200, sem data nem ordem):
   // cada rodada gravava alertas ANTIGOS ainda não vistos e nunca os recentes (achado em 28/11/2026).
-  // Agora: só o Acre (uf) e só os últimos 45 dias, do mais recente para o mais antigo.
-  const desde = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10)
-  const cql = encodeURIComponent(`uf = 'AC' AND view_date >= '${desde}'`)
-  const url = `https://terrabrasilis.dpi.inpe.br/geoserver/deter-amz/ows?` +
-    `service=WFS&version=2.0.0&request=GetFeature` +
-    `&typeNames=deter-amz:deter_amz&outputFormat=application/json` +
-    `&count=2000&sortBy=view_date+D&CQL_FILTER=${cql}`
-  const res = await fetch(url, { signal: AbortSignal.timeout(30000) })
-  if (!res.ok) return []
-  const json = await res.json()
-  return json.features ?? []
+  // Agora: só o Acre (uf) e só o período pedido, página por página.
+  const cql = encodeURIComponent(`uf = 'AC' AND view_date >= '${j.desde}'` + (j.ate ? ` AND view_date <= '${j.ate}'` : ''))
+  const tudo: any[] = []
+  for (;;) {
+    const url = `https://terrabrasilis.dpi.inpe.br/geoserver/deter-amz/ows?` +
+      `service=WFS&version=2.0.0&request=GetFeature` +
+      `&typeNames=deter-amz:deter_amz&outputFormat=application/json` +
+      `&count=2000&startIndex=${tudo.length}&sortBy=view_date,gid&CQL_FILTER=${cql}`
+    const res = await fetch(url, { signal: AbortSignal.timeout(30000) })
+    if (!res.ok) throw new Error(`o INPE respondeu HTTP ${res.status}`)
+    const feats = (await res.json()).features ?? []
+    tudo.push(...feats)
+    if (feats.length < 2000) return tudo
+  }
 }
 
 // ── Busca BDQueimadas (focos INPE) ──────────────────────────
@@ -214,58 +220,15 @@ async function processarFIRMS(novos: number, erros: string[]): Promise<number> {
 
 // ── Processar DETER ─────────────────────────────────────────
 
-// DETER → tipo do alerta (classname do INPE). Corte seletivo e cicatriz de queimada
-// são degradação florestal no DETER; "queimada" fica para os focos (FIRMS/BDQueimadas).
-const DETER_TIPO: Record<string, string> = {
-  DESMATAMENTO_CR: 'desmatamento', DESMATAMENTO_VEG: 'desmatamento', MINERACAO: 'desmatamento',
-  DEGRADACAO: 'degradacao', CS_DESORDENADO: 'degradacao', CS_GEOMETRICO: 'degradacao', CICATRIZ_DE_QUEIMADA: 'degradacao',
-}
-
-// GeoJSON (Polygon/MultiPolygon) → WKT de MultiPolygon, para a coluna poligono.
-// O gatilho alertas_resolver_campos calcula a área (ha) e a severidade pelo polígono.
-function wktMultiPolygon(g: any): string | null {
-  const polis = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : null
-  if (!polis?.length) return null
-  const anel = (r: number[][]) => '(' + r.map(c => `${c[0]} ${c[1]}`).join(',') + ')'
-  return 'MULTIPOLYGON(' + polis.map((p: number[][][]) => '(' + p.map(anel).join(',') + ')').join(',') + ')'
-}
-
-async function processarDETER(novos: number, erros: string[]): Promise<number> {
-  const feats = await buscarDETER()
-  for (const f of feats) {
-    const props = f.properties ?? {}
-    const fonteId = `DETER_${props.gid ?? props.fid ?? JSON.stringify(props).slice(0, 40)}`
-
-    const { count } = await db.from('alertas_ambientais')
-      .select('id', { count: 'exact', head: true })
-      .eq('fonte_id', fonteId)
-    if ((count ?? 0) > 0) continue
-
-    // Ponto = média do contorno externo do 1º polígono (o centro aproximado do alerta)
-    const anel = f.geometry?.type === 'MultiPolygon' ? f.geometry.coordinates?.[0]?.[0] : f.geometry?.coordinates?.[0]
-    if (!anel?.length) continue
-    const lng = anel.reduce((t: number, c: number[]) => t + c[0], 0) / anel.length
-    const lat = anel.reduce((t: number, c: number[]) => t + c[1], 0) / anel.length
-
-    if (!noAcre(lat, lng)) continue  // pedido já vem filtrado por uf='AC'; segunda camada
-
-    const uc = await ucParaPonto(lat, lng)
-    const dia = String(props.view_date ?? '').slice(0, 10)   // data da imagem em que o INPE viu o alerta
-    const { error } = await db.from('alertas_ambientais').insert({
-      fonte: 'DETER',
-      tipo: DETER_TIPO[props.classname] ?? 'desmatamento',
-      severidade: 'baixa',                 // o gatilho recalcula pela área do polígono
-      uc_id: uc?.id ?? null,
-      uc_nome: uc?.nome ?? null,
-      geom: `POINT(${lng} ${lat})`,
-      poligono: wktMultiPolygon(f.geometry),
-      municipio: props.municipality ?? null,
-      fonte_id: fonteId,
-      data_referencia: dia || hoje(),
-      raw_data: props,
-    })
+async function processarDETER(erros: string[], janela?: Janela): Promise<number> {
+  const feats = await buscarDETER(janela ?? { desde: new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10) })
+  const lista = linhasDETER(feats, noAcre, !!janela)
+  let novos = 0
+  for (let i = 0; i < lista.length; i += 200) {
+    const { data, error } = await db.from('alertas_ambientais')
+      .upsert(lista.slice(i, i + 200), { onConflict: 'fonte_id', ignoreDuplicates: true }).select('id')
     if (error) erros.push(`DETER: ${error.message}`)
-    else novos++
+    else novos += data?.length ?? 0
   }
   return novos
 }
@@ -439,6 +402,19 @@ Deno.serve(async (req) => {
     })
   }
 
+  // ── Recarga de um período do DETER: { "deter": { "desde": "2026-01-01", "ate": "2026-03-31" } } ──
+  if (body?.deter) {
+    const { desde, ate } = body.deter, dia = /^\d{4}-\d{2}-\d{2}$/
+    const ok = dia.test(desde ?? '') && dia.test(ate ?? '') && desde <= ate && Date.parse(ate) - Date.parse(desde) <= 200 * 86400000
+    const erros: string[] = []
+    let novos = 0
+    if (!ok) erros.push('período inválido: use desde e ate (AAAA-MM-DD), com até 200 dias')
+    else try { await carregarLimiteAcre(); novos = await processarDETER(erros, { desde, ate }) } catch (e) { erros.push(`DETER: ${(e as Error).message}`) }
+    return new Response(JSON.stringify({ ok: !erros.length, novos_alertas: novos, erros }), {
+      status: ok ? 200 : 400, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+    })
+  }
+
   const inicio = Date.now()
   const erros: string[] = []
   let novos = 0
@@ -461,7 +437,7 @@ Deno.serve(async (req) => {
 
     // DETER (com timeout maior)
     try {
-      novos += await processarDETER(0, erros)
+      novos += await processarDETER(erros)
     } catch (e) {
       erros.push(`DETER timeout: ${e.message}`)
     }
