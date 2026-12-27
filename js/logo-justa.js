@@ -13,6 +13,27 @@ async function logoJusta(url) {
   return r.toDataURL('image/png')
 }
 
+// Versão para fundo escuro, sem placa branca: bloco de uma cor só com pouco contraste (as letras verdes e cinza) vira claro; brasão e barra
+// amarela ficam como são. Devolve null se a logo não tem fundo transparente ou não pode ser lida: aí a página usa a placa.
+async function logoNoEscuro(src) {
+  const i = new Image(); i.crossOrigin = 'anonymous'; i.src = src; await i.decode()
+  const c = document.createElement('canvas'), w = c.width = i.naturalWidth, h = c.height = i.naturalHeight, g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0)
+  const d = g.getImageData(0, 0, w, h), p = d.data, luz = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
+  let vazio = 0; for (let n = 3; n < p.length; n += 4) if (p[n] < 20) vazio++
+  if (vazio < w * h * .15) return null
+  const cheia = x => { for (let y = 0; y < h; y++) if (p[(y * w + x) * 4 + 3] > 20) return true; return false }
+  for (let x = 0; x < w; x++) {
+    if (!cheia(x)) continue
+    const x0 = x, cor = [[], [], []]; while (x < w && cheia(x)) x++
+    for (let y = 0; y < h; y++) for (let k = x0; k < x; k++) { const n = (y * w + k) * 4; if (p[n + 3] > 240) for (let j = 0; j < 3; j++) cor[j].push(p[n + j]) }
+    if (!cor[0].length) continue
+    const m = cor.map(l => [...l].sort((a, b) => a - b)[l.length >> 1]), igual = cor[0].filter((_, k) => m.every((v, j) => Math.abs(cor[j][k] - v) < 28)).length / cor[0].length
+    if (igual < .8 || .2126 * luz(m[0]) + .7152 * luz(m[1]) + .0722 * luz(m[2]) > .42) continue
+    for (let y = 0; y < h; y++) for (let k = x0; k < x; k++) { const n = (y * w + k) * 4; p[n] = 246; p[n + 1] = 244; p[n + 2] = 236 }
+  }
+  g.putImageData(d, 0, 0); return c.toDataURL('image/png')
+}
+
 // { governo_url, secretaria_url } → [{ u, nome, src }] na ordem do timbre: Acre à esquerda, SEMA à direita
 async function logosJustas(l) {
   let guardadas = {}; try { guardadas = JSON.parse(localStorage.getItem('siguc_logos')) || {} } catch (_) { /* navegação privada */ }

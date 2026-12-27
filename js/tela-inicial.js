@@ -44,7 +44,7 @@ const TelaInicial = (() => {
         el.preload = parado && it.capa ? 'none' : 'auto'
         pronto = new Promise((ok, erro) => {
           el.addEventListener('error', () => erro(new Error('vídeo não abriu')), { once: true })
-          if (it.capa) ok(); else el.addEventListener('loadeddata', ok, { once: true })
+          if (it.capa) ok(); else el.addEventListener('loadedmetadata', ok, { once: true })   // loadeddata: no iPhone só vem depois de tocar
         })
         el.addEventListener('ended', () => {
           if (i !== atual) return
@@ -173,9 +173,10 @@ const TelaInicial = (() => {
       pintado = cara
       c?.desmontar()
       c = montar({ palco, texto, controles }, itens)
-      logosJustas(d?.logos).then(l => {
+      logosJustas(d?.logos).then(async l => {
+        const claras = await Promise.all(l.map(x => logoNoEscuro(x.src).catch(() => null))), solta = claras.every(Boolean)   // uma que não dê: as duas na placa
         if (!l.length || cara !== pintado) return
-        placa.replaceChildren(...l.map(x => { const i = new Image(); i.alt = x.nome; i.src = x.src; return i })); placa.hidden = false
+        placa.replaceChildren(...l.map((x, k) => { const i = new Image(); i.alt = x.nome; i.src = solta ? claras[k] : x.src; return i })); placa.classList.toggle('sem-placa', solta); placa.hidden = false
       })
     }
     try { const g = JSON.parse(localStorage.getItem(COPIA)); if (g) pintar(g) } catch (_) { /* sem cópia */ }

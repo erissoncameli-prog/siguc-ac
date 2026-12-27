@@ -20,10 +20,15 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 .painel-conteudo{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:26px 34px;pointer-events:none}
 .painel-conteudo button{pointer-events:auto}
 
-/* placa branca: as letras das logos somem no fundo escuro */
+/* letras das logos em versão clara, direto sobre a imagem (js/logo-justa.js); a placa branca é só para logo que não dê para clarear */
 .logos-topo{display:flex;align-items:center;gap:18px;background:#fff;border-radius:12px;padding:10px 16px;width:fit-content;max-width:100%;box-shadow:0 4px 24px rgba(0,0,0,.28)}
 .logos-topo[hidden]{display:none}
+.logos-topo.sem-placa{background:none;box-shadow:none;border-radius:0;padding:0;gap:26px}
 .logos-topo img{height:clamp(30px,3vw,40px);width:auto;flex:none}
+.logos-topo.sem-placa img{height:clamp(30px,3vw,42px);filter:drop-shadow(0 1px 2px rgba(4,12,7,.75)) drop-shadow(0 2px 12px rgba(4,12,7,.6))}
+.logos-topo.sem-placa img:first-child{height:clamp(46px,4.6vw,64px)}
+.painel-esq::after{content:'';position:absolute;inset:0 0 auto;height:200px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(4,12,7,.72),rgba(4,12,7,.4) 50%,rgba(4,12,7,0))}
+.painel-esq.ti-em-video::after{height:112px;opacity:.75}
 
 .projeto-info{margin-top:auto;background:rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-left:2px solid var(--ouro);border-radius:10px;padding:15px 20px}
 .proj-badge{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro-c);margin-bottom:8px;display:flex;align-items:center;gap:7px}
@@ -89,8 +94,9 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 @media(max-width:900px){
   body{flex-direction:column;overflow:auto;background:#1F4E2C}
   html,body{height:auto}
-  .painel-esq{height:360px;min-height:360px;max-height:360px;flex:none}
-  .painel-conteudo{padding:14px 18px 38px}
+  :root{--quadro:min(360px,93vw)} /* acompanha a largura: em tela estreita o vídeo perderia as laterais */
+  .painel-esq{height:var(--quadro);min-height:var(--quadro);max-height:var(--quadro);flex:none}
+  .painel-conteudo{padding:10px 18px 38px}
   .painel-esq .ti-veu{background:linear-gradient(to bottom,rgba(6,16,9,.22) 0%,rgba(6,16,9,.08) 34%,rgba(4,12,7,.80) 68%,rgba(4,12,7,.92) 100%)}
   .projeto-info{background:transparent !important;backdrop-filter:none !important;border:none !important;border-left:none !important;padding:0 !important;text-align:center}
   .proj-nome{font-size:14.5px;text-align:center}
@@ -101,7 +107,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
   .painel-esq.ti-em-video .ti-veu{opacity:1;background:linear-gradient(to bottom,rgba(4,12,7,0) 72%,rgba(4,12,7,.86) 84%)}
   .ti-linha{flex-direction:column;align-items:center}
   .ti-texto,.ti-controles{justify-content:center;text-align:center}
-  .painel-dir{width:100%;min-height:calc(100vh - 332px);background:#ffffff !important;border-radius:28px 28px 0 0;border-left:none !important;padding:0;margin-top:-28px;position:relative;z-index:1;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:0 -6px 32px rgba(0,0,0,.12)}
+  .painel-dir{width:100%;min-height:calc(100vh - var(--quadro) + 28px);background:#ffffff !important;border-radius:28px 28px 0 0;border-left:none !important;padding:0;margin-top:-28px;position:relative;z-index:1;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:0 -6px 32px rgba(0,0,0,.12)}
   .painel-dir::before,.painel-dir::after{display:none}
   .login-box::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#E5E7EB;margin:0 auto 22px}
   .login-box{max-width:none;width:100%;padding:18px 26px 44px;background:transparent;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -123,7 +129,13 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
   .pesq-link svg{color:#1F6B45}
   .logos-topo{padding:6px 12px;gap:12px;margin:0 auto;border-radius:10px}
   .logos-topo img{height:24px}
+  .logos-topo.sem-placa{padding:0;gap:18px}
+  .logos-topo.sem-placa img{height:min(25px,6.4vw)}
+  .logos-topo.sem-placa img:first-child{height:min(39px,10vw)}
+  .painel-esq::after{height:120px}
+  .painel-esq.ti-em-video::after{height:66px}
 }
+@media(max-width:350px){.ti-em-video .painel-conteudo{padding-bottom:30px}.ti-em-video .ti-linha{gap:0}}
 </style>
 <link rel="stylesheet" href="css/tela-inicial.css">
 </head>

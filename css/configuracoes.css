@@ -223,6 +223,8 @@ html[data-tema="escuro"] .arm-c7 { --c: #9AA8B8; }
 .tin-campos { min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .tin-campos .field { margin-bottom: 8px; min-width: 0; }
 .tin-campos .field:nth-child(3), .tin-aviso { grid-column: 1 / -1; }
+/* vídeo sendo conferido: na página, mas sem aparecer (o iPhone não toca vídeo escondido com display:none) */
+.tin-leitor { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
 .tin-aviso { margin: 0 0 6px; font-size: 12px; line-height: 1.45; color: var(--alerta-txt); }
 .tin-botoes { display: grid; grid-template-columns: auto auto; gap: 4px; }
 .tin-botoes .btn { min-width: 34px; min-height: 34px; padding: 0; justify-content: center; }

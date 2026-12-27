@@ -23,7 +23,7 @@ const soLocal = page => page.route('**/*', r => {
 })
 
 // ── Página de entrada ─────────────────────────────────────────────────────────
-async function entrada(page, itens, { relogio = false, resposta = 'ok' } = {}) {
+async function entrada(page, itens, { relogio = false, resposta = 'ok', logos = null } = {}) {
   const erros = []
   page.on('pageerror', e => erros.push(e.message))
   if (relogio) await page.clock.install()
@@ -32,7 +32,7 @@ async function entrada(page, itens, { relogio = false, resposta = 'ok' } = {}) {
     window.__PEDIDOS = []
     window.supabase = { createClient: () => ({ auth: { getSession: async () => ({ data: { session: null } }) }, rpc: async () => ({ data: null }),
       from: t => ({ select(c) { window.__PEDIDOS.push(t + ':' + c); return this }, eq() { return this },
-        maybeSingle: async () => ${resposta === 'ok' ? `({ data: { tela: ${JSON.stringify(itens && { itens })}, logos: null } })` : `{ throw new Error('sem rede') }`} }) }) }` }))
+        maybeSingle: async () => ${resposta === 'ok' ? `({ data: { tela: ${JSON.stringify(itens && { itens })}, logos: ${JSON.stringify(logos)} } })` : `{ throw new Error('sem rede') }`} }) }) }` }))
   await page.route('**/js/env-loader.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.loadEnv = async () => ({ supabaseUrl: 'http://x', supabaseKey: 'k' })` }))
   await page.goto(BASE + '/index.html')
   return erros
@@ -104,6 +104,28 @@ test('entrada: ligar o som com a imagem parada faz o vídeo tocar; trocar de ite
   await expect(legenda(page)).toHaveText('Foto floresta-com-bambu')
   await expect(page.locator('.ti-som')).toHaveCount(0)
   expect(await page.evaluate(() => [...document.querySelectorAll('video')].every(v => v.muted && v.paused))).toBe(true)
+})
+
+// cor dos pontos cheios de uma faixa da logo desenhada na página (x de 0 a 1)
+const corDaLogo = (img, x0, x1) => img.evaluate((i, [a, b]) => { const c = document.createElement('canvas'), w = c.width = i.naturalWidth, h = c.height = i.naturalHeight, g = c.getContext('2d'); g.drawImage(i, 0, 0); const p = g.getImageData(w * a | 0, 0, w * (b - a) | 0, h).data, s = new Set(); for (let n = 0; n < p.length; n += 4) if (p[n + 3] > 250) s.add([p[n] >> 4, p[n + 1] >> 4, p[n + 2] >> 4].join()); return s.size }, [x0, x1])
+
+test('entrada: as logos ficam soltas na imagem, com letras claras e o brasão nas cores dele', async ({ page }) => {
+  const LOGOS = '/scripts/filme-pesquisa/'
+  await entrada(page, DUAS, { logos: { governo_url: LOGOS + 'logoGoverno.png', secretaria_url: LOGOS + 'logoSecr.png' } })
+  const topo = page.locator('#logos-topo'), acre = topo.locator('img').first(), sema = topo.locator('img').last()
+  await expect(topo).toHaveClass(/sem-placa/)
+  await expect(topo).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  expect(await corDaLogo(sema, 0, .5)).toBe(1)               // SEMA: uma cor só, a clara
+  expect(await corDaLogo(acre, .56, 1)).toBe(1)              // GOVERNO DO ACRE
+  expect(await corDaLogo(acre, 0, .5)).toBeGreaterThan(40)   // o brasão continua colorido
+  expect(await sema.evaluate(i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [...g.getImageData(c.width * .0 + 40, c.height * .5 | 0, 200, 1).data].filter((_, n) => n % 4 === 0).some(v => v > 240) })).toBe(true)
+})
+
+test('entrada: logo com fundo cheio, que não dá para clarear, continua na placa branca', async ({ page }) => {
+  await entrada(page, DUAS, { logos: { governo_url: '/scripts/filme-pesquisa/logoGoverno.png', secretaria_url: LOCAL + 'sagui-imperador.webp' } })
+  await expect(page.locator('#logos-topo img')).toHaveCount(2)
+  await expect(page.locator('#logos-topo')).not.toHaveClass(/sem-placa/)
+  await expect(page.locator('#logos-topo')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
 })
 
 test('entrada: no celular o título do sistema dá lugar ao vídeo e volta na foto', async ({ page }) => {
@@ -278,6 +300,47 @@ test('cadastro: falha no envio ou recusa do banco não perde nada, e a nova tent
   expect(b.apagou).toEqual([])
 })
 
+// O iPhone só entrega quadro de vídeo depois de tocar: antes disso, nada de loadeddata nem de seeked, e o vídeo fica só com as medidas.
+const comoIphone = (page, tocaSozinho) => page.addInitScript(tocaSozinho => {
+  const P = HTMLMediaElement.prototype, V = HTMLVideoElement.prototype, tocou = new WeakSet(), ouvir = EventTarget.prototype.addEventListener, pronto = Object.getOwnPropertyDescriptor(P, 'readyState').get, tocar = P.play
+  Object.defineProperty(V, 'readyState', { get() { return tocou.has(this) ? pronto.call(this) : Math.min(1, pronto.call(this)) } })
+  V.play = function () { if (!tocaSozinho) return Promise.reject(new DOMException('economia de bateria', 'NotAllowedError')); tocou.add(this); return tocar.call(this) }
+  V.addEventListener = function (n, f, o) { return ouvir.call(this, n, ['loadeddata', 'canplay', 'seeked'].includes(n) ? e => { if (tocou.has(this)) f(e) } : f, o) }
+}, tocaSozinho)
+
+test('cadastro no iPhone: vídeo que só entrega imagem depois de tocar é aceito, com capa', async ({ page }) => {
+  await comoIphone(page, true); await cadastro(page)
+  await page.setInputFiles('#tin-arquivos', VIDEO)
+  await expect(page.locator('.tin-item')).toHaveCount(3)
+  await expect(page.locator('.tin-item').nth(2).locator('.tin-mini img')).toHaveAttribute('src', /^blob:/)
+  await expect(page.locator('.tin-aviso')).toHaveCount(0)
+  await expect(page.locator('.tin-leitor')).toHaveCount(0)
+})
+
+test('cadastro: falha passageira ao abrir o vídeo não recusa arquivo bom', async ({ page }) => {
+  await page.addInitScript(() => {
+    const V = HTMLVideoElement.prototype, src = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src'); let vezes = 0
+    Object.defineProperty(V, 'src', { get() { return src.get.call(this) }, set(u) { src.set.call(this, this.className === 'tin-leitor' && !vezes++ ? 'data:video/mp4,nada' : u) } })
+  })
+  await cadastro(page)
+  await page.setInputFiles('#tin-arquivos', VIDEO)
+  await expect(page.locator('.tin-item')).toHaveCount(3)
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+})
+
+test('cadastro no iPhone com pouca bateria: o vídeo entra sem capa, avisa e publica', async ({ page }) => {
+  await comoIphone(page, false); await cadastro(page)
+  await page.setInputFiles('#tin-arquivos', VIDEO)
+  await expect(page.locator('.tin-item')).toHaveCount(3, { timeout: 20000 })
+  await expect(page.locator('.tin-aviso')).toContainText('não criou a capa')
+  await page.locator('[data-campo="credito"]').nth(2).fill('Acervo SEMA')
+  await publicar(page).click()
+  await expect(page.locator('#tin-estado')).toHaveText('3 de 15. É o que está no ar.')
+  const b = await banco(page)
+  expect(b.subiu.map(s => s.tipo)).toEqual(['video/webm'])
+  expect(b.rpc[0][2].capa).toBeFalsy()
+})
+
 test('cadastro: arquivo que não serve é recusado com o motivo, e os bons entram', async ({ page }) => {
   await cadastro(page)
   await page.setInputFiles('#tin-arquivos', [
@@ -288,7 +351,7 @@ test('cadastro: arquivo que não serve é recusado com o motivo, e os bons entra
   const d = page.getByRole('alertdialog')
   await expect(d).toContainText('“nota.pdf” não serve')
   await expect(d).toContainText('“ruim.jpg” não abriu')
-  await expect(d).toContainText('“ruim.mp4” não toca no navegador')
+  await expect(d).toContainText('“ruim.mp4” não toca neste navegador')
   await expect(page.locator('.tin-item')).toHaveCount(3)
 })
 
