@@ -54,7 +54,7 @@ function pcpUnidade(d, r) {
   return fundo + `<g transform="${t}" stroke-linejoin="round">${[34, 25, 16, 8].map((w, i) => `<path d="${d}" fill="none" stroke="${i % 2 ? f : s}" stroke-width="${pcpN(w / k)}"/>`).join('')}<path d="${d}" fill="${l}"/></g>`
 }
 // Autores saem como no cadastro, cortados em duas linhas: abreviar por regra trocaria crédito de autor.
-// forma = contorno da unidade (data/pesquisas/mapa.json), só para estudo sem assunto. Decorativa: quem usa leitor de tela já tem o título ao lado.
+// forma = contorno da unidade (data/pesquisas/voo.json), só para estudo sem assunto. Decorativa: quem usa leitor de tela já tem o título ao lado.
 function pcpCapa(x, { grande = false, forma = '' } = {}) {
   const k = pcpAssunto(x), c = PCP[k], r = pcpSorte(x.id)
   const rot = c[0] || String(x.onde || '').split(',')[0].replace(/^(Floresta Estadual d[oae]|Parque Estadual|APA|ARIE)\s+/, '')

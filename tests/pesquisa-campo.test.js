@@ -119,7 +119,7 @@ test('QR de fora não vale, credencial vence sozinha no aparelho e sair apaga os
 async function publico(page, pagina, rpcs) {
   await page.route('**/*', r => new URL(r.request().url()).origin === new URL(BASE).origin ? r.continue() : r.abort())
   await page.addInitScript(rpcs => { window.loadEnv = window.loadEnv || (() => Promise.resolve({ supabaseUrl: 'http://x', supabaseKey: 'k' })); window._sigucEnvPromise = Promise.resolve({ supabaseUrl: 'http://x', supabaseKey: 'k' })
-    window.supabase = { createClient: () => ({ rpc: async f => ({ data: rpcs[f] ?? null, error: null }), functions: { invoke: async () => ({ data: null }) }, auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: null }) }) }) }) }) } }, rpcs)
+    window.supabase = { createClient: () => ({ rpc: async f => ({ data: rpcs[f] ?? null, error: null }), functions: { invoke: async () => ({ data: null }) }, auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: rpcs.logos ? { dados: { logos: rpcs.logos } } : null }) }) }) }) }) } }, rpcs)
   await page.goto(`${BASE}/pages/${pagina}`)
 }
 test('consulta pública: busca sem acento, filtro por UC no endereço e texto sempre escapado', async ({ page }) => {
@@ -128,7 +128,7 @@ test('consulta pública: busca sem acento, filtro por UC no endereço e texto se
   await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: { ucs: [{ id: 'a', nome: 'Antimary' }, { id: 'b', nome: 'Chandless' }],
     estudos: [...Array(35)].map((_, i) => ({ id: 'e' + i, titulo: i ? 'Estudo ' + i : 'Pássaros <img src=x onerror="window.__x=1">', autores: 'Autor', ano: 2000 + (i % 20), ucs: ['a'] })),
     pesquisas: [{ id: 'p', titulo: 'Peixes', resumo: 'Resumo público', instituicao: 'Universidade', ano: 2026, situacao: 'Em andamento', ucs: ['b'], relatorio: true }] } })
-  await expect(page.locator('#pp-conta')).toHaveText('36 resultados, 1 com o texto completo aberto'); await expect(page.locator('#pp-lista li')).toHaveCount(30)
+  await expect(page.locator('#pp-conta')).toHaveText('36 estudos e pesquisas, 1 com o texto completo aberto'); await expect(page.locator('#pp-lista li')).toHaveCount(30)
   await foto(page, 'publica')
   await page.locator('#pp-mais').click(); await expect(page.locator('#pp-lista li')).toHaveCount(36)
   await page.locator('#pp-q').fill('passaros'); await expect(page.locator('#pp-conta')).toHaveText('1 resultado')
@@ -144,76 +144,102 @@ test('consulta pública: ler na fonte, pedir o que não está aberto, citação 
     { id: 'e2', titulo: 'Estudo fechado', autores: 'SOUZA, B.', ano: 2019, ucs: ['a'], link: 'https://x.org/2', acesso: 'restrito' },
     { id: 'e3', titulo: 'Estudo sem endereço', autores: 'LIMA, C.', ano: 2010, ucs: ['a'], referencia: 'Dissertação (mestrado), UFAC' }] }
   await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: dados })
-  const li = n => page.locator('#pp-lista li').nth(n)
+  const li = page.locator('#pp-lista li'), abre = async t => { if (await page.locator('#pp-todos').isVisible()) await page.locator('#pp-todos').click(); await page.getByRole('link', { name: t, exact: true }).click(); await expect(li).toHaveCount(1) }
   await foto(page, 'publica-acesso')
-  await expect(li(0).getByRole('link', { name: 'Ler o estudo' })).toHaveAttribute('href', 'https://x.org/1'); await expect(li(0)).not.toContainText('Pedir')
-  await expect(li(1).getByRole('link', { name: 'Ver na revista' })).toBeVisible(); await expect(li(1)).toContainText('acesso restrito'); await expect(li(2)).toContainText('Não encontramos o texto completo')
-  expect(decodeURIComponent(await li(2).getByRole('link', { name: 'Pedir à SEMA/AC' }).getAttribute('href'))).toContain('LIMA, C. Estudo sem endereço. Dissertação (mestrado), UFAC.')
-  await li(0).getByRole('button').click(); await expect(li(0).getByRole('button')).toHaveText('Citação copiada')
+  // na lista, um botão por estudo; as outras ações e a explicação ficam na página dele
+  await expect(li.nth(0).getByRole('link', { name: 'Ler o estudo' })).toHaveAttribute('href', 'https://x.org/1'); await expect(li.nth(1).getByRole('link', { name: 'Ver na revista' })).toBeVisible(); await expect(li.nth(2).getByRole('link', { name: 'Pedir à SEMA/AC' })).toBeVisible(); await expect(page.locator('[data-cita]')).toHaveCount(0)
+  await abre('Aves do parque'); await expect(li).not.toContainText('Pedir'); await li.getByRole('button', { name: 'Copiar citação' }).click(); await expect(li.locator('[data-cita]')).toHaveText('Citação copiada')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('SILVA, A. Aves do parque. Biota Neotropica, v. 10, 2020. Disponível em: https://x.org/1')
+  await abre('Estudo fechado'); await expect(li).toContainText('acesso restrito'); await expect(li.getByRole('link', { name: 'Pedir à SEMA/AC' })).toBeVisible()
+  await abre('Estudo sem endereço'); await expect(li).toContainText('Não encontramos o texto completo')
+  expect(decodeURIComponent(await li.getByRole('link', { name: 'Pedir à SEMA/AC' }).getAttribute('href'))).toContain('LIMA, C. Estudo sem endereço. Dissertação (mestrado), UFAC.')
+  await page.locator('#pp-todos').click()
   await page.locator('#pp-tipo').selectOption('aberto'); await expect(page.locator('#pp-lista li')).toHaveCount(1)
-  await page.locator('#pp-tipo').selectOption(''); await page.getByRole('link', { name: 'Estudo fechado' }).click()
+  await page.locator('#pp-tipo').selectOption(''); await page.getByRole('link', { name: 'Estudo fechado', exact: true }).click()
   await expect(page.locator('#pp-lista li')).toHaveCount(1); expect(page.url()).toContain('estudo=e2')
   await page.reload(); await expect(page.locator('#pp-lista li')).toHaveCount(1)
   await page.getByRole('button', { name: 'Ver todos' }).click(); await expect(page.locator('#pp-lista li')).toHaveCount(3)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
-test('consulta pública: assunto, mapa e destaque escolhem a lista', async ({ page }) => {
-  const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.emulateMedia({ reducedMotion: 'reduce' })
-  const A = { id: 'a', nome: 'Floresta Estadual do Antimary' }, B = { id: 'b', nome: 'UC sem desenho no mapa' }, e = (id, titulo, ucs, assuntos, x) => ({ id, titulo, autores: 'Autor', ano: 2015, ucs, assuntos, ...x })
-  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: { ucs: [A, B], pesquisas: null, estudos: [e('e1', 'Primatas', ['a'], ['mamiferos', 'manejo']), e('e2', 'Sapos', ['b'], ['repteis']), e('e3', 'Cidade', ['a'], []),
-    e('cd0cfef2-8d91-427b-9f9b-aeef3cf07fa0', 'Large mammals', ['b'], ['mamiferos'], { acesso: 'aberto', link: 'https://x.org/3' }), e('73802582-f705-404e-9d9f-a026adf05e8d', 'Bamboo', ['b'], ['bambu'])] } })
-  const li = page.locator('#pp-lista li')
-  await expect(page.locator('#pp-resumo')).toHaveText('5 estudos, 1 com o texto completo aberto.')
-  await expect(page.locator('#pp-temas button')).toHaveCount(4); await expect(page.locator('[data-as=mamiferos]')).toContainText('2 estudos'); await expect(page.locator('#pp-destaques a')).toHaveCount(1)   // só o que está aberto
-  await expect(page.locator('#pp-mapa circle')).toHaveCount(1); await expect(page.locator('#pp-ucs button')).toHaveCount(2)
-  await page.locator('[data-as=mamiferos]').click(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-titulo')).toHaveText('Mamíferos'); await expect(page.locator('#pp-titulo')).toBeFocused(); await expect(page.locator('#pp-titulo')).toBeInViewport(); expect(page.url()).toContain('assunto=mamiferos')
-  await page.reload(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-assunto')).toHaveValue('mamiferos')
-  await page.locator('#pp-ucs [data-uc=a]').click(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-uc')).toHaveValue('a'); await expect(page.locator('#pp-assunto')).toHaveValue(''); await expect(page.locator('circle.on')).toHaveCount(1)
-  await page.locator('#pp-limpar').click(); await expect(li).toHaveCount(5); await expect(page.locator('#pp-limpar')).toBeHidden()
-  await page.locator('#pp-q').fill('mamíferos'); await page.locator('#pp-q').press('Enter'); await expect(li).toHaveCount(2); await expect(page.locator('#pp-titulo')).toBeInViewport()
-  await page.locator('#pp-destaques a').click(); await expect(li).toHaveCount(1); await expect(page.locator('.pp-abre')).toBeHidden(); expect(page.url()).toContain('estudo=cd0cfef2')
-  await page.locator('#pp-todos').click(); await expect(li).toHaveCount(2); await expect(page.locator('.pp-abre')).toBeVisible()
-  await page.evaluate(() => SigucTema.definir('escuro')); expect(await page.locator('#pp-q').evaluate(i => [getComputedStyle(i).color, getComputedStyle(i).backgroundColor])).toEqual(['rgb(14, 26, 19)', 'rgb(255, 255, 255)'])   // o campo fica branco no verde, nos dois temas
-  const fotos = await page.evaluate(() => Promise.all([...document.querySelectorAll('main img')].map(i => { const n = new Image(); n.src = i.src; return n.decode().then(() => '', () => i.src) }))); expect(fotos.join('')).toBe(''); expect(erros).toEqual([])
+// O voo (js/pesquisas-voo.js): do Acre visto do espaço à lista. Os números saem do banco e cada parada leva a um filtro ou a um estudo.
+const RIO = '58a58eb4-e93e-41fd-84a9-4e4bd79cf2a0', PERERECA = 'd63ce5e5-1969-4ec1-a08e-cab9c4f04916'
+const VOO = { ucs: [{ id: 'a', nome: 'Floresta Estadual do Antimary' }, { id: 'b', nome: 'Parque Estadual Chandless' }, { id: 'c', nome: 'UC sem desenho no mapa' }], pesquisas: null, estudos: [[RIO, 'Lagos', ['b'], ['aguas']], [PERERECA, 'Sapos', ['b'], ['repteis']], ['e3', 'Primatas', ['a', 'b'], ['mamiferos', 'manejo']], ['e4', 'Cidade', ['c'], []], ['e5', 'Outro lago', ['a'], ['aguas']]]
+  .map(([id, titulo, ucs, assuntos], i) => ({ id, titulo, autores: 'Autor', ano: 2015, ucs, assuntos, acesso: i ? 'resumo' : 'aberto', link: 'https://x.org/' + i })) }
+const parar = async (page, id, onde = .04) => { await page.evaluate(([id, onde]) => { const e = document.getElementById(id); scrollTo({ top: e.offsetTop + e.offsetHeight * onde, behavior: 'instant' }) }, [id, onde]); await page.waitForTimeout(250) }
+const ponto = (page, x, y) => page.evaluate(([x, y]) => { const c = document.getElementById('pv-tela'); return [...c.getContext('2d').getImageData(Math.round(c.width * x), Math.round(c.height * y), 1, 1).data].slice(0, 3) }, [x, y])
+const pronto = page => expect(page.locator('#pv')).toHaveAttribute('data-pronto', '7', { timeout: 20000 })
+
+test('consulta pública: o voo mostra os números do banco e cada parada escolhe a lista', async ({ page }) => {
+  const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.setViewportSize({ width: 1280, height: 800 })
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: VOO }); const li = page.locator('#pp-lista li'); await pronto(page)
+  await expect(page.locator('#pv-total')).toHaveText('5 estudos em três unidades estaduais'); await expect(page.locator('#pv-num')).toHaveText('5'); await expect(page.locator('#pv-abertos')).toHaveText('1 com o texto completo aberto')
+  // parada sem o estudo dela na lista fica sem a frase e sem o botão; assunto sem estudo, também
+  await expect(page.locator('#v-rio a')).toHaveText(['Ver este estudo', 'Lagos e rios: 2 estudos']); await expect(page.locator('#v-mamiferos [data-so]')).toBeHidden(); await expect(page.locator('#v-mamiferos p')).toBeHidden(); await expect(page.locator('#v-mamiferos [data-as]')).toHaveText('Mamíferos: 1 estudo'); await expect(page.locator('#v-borboletas a').last()).toBeHidden()
+  await parar(page, 'v-unidades'); await expect(page.locator('#pv-rot button')).toHaveText(['3Chandless', '2Antimary'])   // só unidade com contorno conhecido, da que tem mais para a que tem menos
+  await page.locator('#pv-rot button').nth(1).click(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-uc')).toHaveValue('a'); await expect(page.locator('#pp-titulo')).toBeFocused(); await expect(page.locator('#pp-titulo')).toBeInViewport(); expect(page.url()).toContain('uc=a')
+  // o título e a busca não ficam atrás da cena, que ainda está presa na tela
+  expect(await page.locator('#pp-q').evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + 40, r.y + r.height / 2) === e })).toBe(true)
+  await parar(page, 'v-rio'); await page.getByRole('link', { name: 'Lagos e rios: 2 estudos' }).click(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-uc')).toHaveValue(''); await expect(page.locator('#pp-temas [aria-pressed=true]')).toHaveText('Lagos e rios2'); expect(page.url()).toContain('assunto=aguas')
+  await page.reload(); await expect(li).toHaveCount(2); await expect(page.locator('#pp-titulo')).toHaveText('Lagos e rios'); await page.locator('#pp-limpar').click(); await expect(li).toHaveCount(5); await expect(page.locator('#pp-limpar')).toBeHidden()
+  await parar(page, 'v-pererecas'); await page.locator('#v-pererecas').getByRole('link', { name: 'Ver este estudo' }).click(); await expect(li).toHaveCount(1); await expect(li).toContainText('Sapos'); await expect(page.locator('#pv')).toBeHidden(); expect(page.url()).toContain('estudo=d63ce5e5')
+  await page.locator('#pp-todos').click(); await expect(li).toHaveCount(5); await expect(page.locator('#pv')).toBeVisible(); await expect(page.locator('#pp-titulo')).toBeInViewport()
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.locator('#pv-q').fill('mamíferos'); await page.locator('#pv-q').press('Enter'); await expect(li).toHaveCount(1); await expect(page.locator('#pp-q')).toHaveValue('mamíferos'); await expect(page.locator('#pp-titulo')).toBeInViewport()
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.locator('.pt-atalho').click(); await expect(page.locator('#pp-titulo')).toBeInViewport(); await expect(page.locator('.pt-atalho')).toBeHidden()
+  expect(erros).toEqual([])
 })
-// O movimento acompanha a rolagem (css/pesquisas-movimento.css): o que se move termina inteiro na tela, texto nunca some e quem pede menos movimento não vê nenhum.
-const MOV = { ucs: [{ id: 'a', nome: 'Floresta Estadual do Antimary' }, { id: 'b', nome: 'Parque Estadual Chandless' }], pesquisas: null, estudos: ['d63ce5e5-1969-4ec1-a08e-cab9c4f04916', 'cd0cfef2-8d91-427b-9f9b-aeef3cf07fa0', '73802582-f705-404e-9d9f-a026adf05e8d']
-  .map((id, i) => ({ id, titulo: 'Estudo ' + i, autores: 'Autor', ano: 2015, ucs: [i ? 'a' : 'b'], assuntos: [['repteis'], ['mamiferos'], ['bambu', 'manejo']][i], acesso: 'aberto', link: 'https://x.org/' + i })) }
-for (const [w, h] of [[390, 800], [1280, 800], [1920, 1300]]) test(`consulta pública: movimento ao rolar termina com tudo à vista (${w} px)`, async ({ page }) => {
-  const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.setViewportSize({ width: w, height: h })
-  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: MOV }); await expect(page.locator('#pp-mapa circle')).toHaveCount(2)
-  const css = (s, p) => page.locator(s).first().evaluate((e, p) => getComputedStyle(e)[p], p), para = (s, bloco) => page.locator(s).first().evaluate((e, bloco) => e.scrollIntoView({ block: bloco, behavior: 'instant' }), bloco)
-  // antes de chegar, o mapa ainda não foi desenhado; com ele no meio da tela, está inteiro
-  expect(await css('.pp-m-b', 'scale')).toBe('0'); expect(await css('.pp-m-ac', 'strokeDashoffset')).toBe('1px')
-  await para('#pp-mapa', 'center'); await expect.poll(() => css('.pp-m-ac', 'strokeDashoffset')).toBe('0px'); await expect.poll(() => page.locator('.pp-m-b').evaluateAll(l => l.map(e => getComputedStyle(e).scale).join())).toMatch(/^(none|1),(none|1)$/)
-  await para('.pp-temas button:last-child', 'end'); await expect.poll(() => page.locator('.pp-temas .pp-foto').evaluateAll(l => l.every(e => /^inset\(0(px|%)/.test(getComputedStyle(e).clipPath)))).toBe(true)
-  // cartas: a de baixo cobre a de cima; a coberta volta para a frente com o foco do teclado
-  await page.locator('.pp-comece').evaluate(e => scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - innerHeight + 40, behavior: 'instant' }))
-  const naFrente = n => page.locator('.pp-comece a').nth(n).evaluate(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) })
-  if (h === 800) { await expect.poll(() => naFrente(2)).toBe(true); expect(await naFrente(1)).toBe(false); await page.locator('.pp-comece a').nth(2).focus(); await page.keyboard.press('Shift+Tab'); await expect.poll(() => naFrente(1)).toBe(true) }
-  // no pé da página a foto do convite está aberta por inteiro, mesmo em tela alta
-  await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })); await expect.poll(() => css('.pp-convite figure', 'clipPath')).toMatch(/^inset\(0(px|%)\)/)
-  expect(await page.evaluate(() => [...document.querySelectorAll('.pp h1, .pp h2, .pp p, .pp b, .pp small, .pp label')].filter(e => e.checkVisibility() && getComputedStyle(e).opacity !== '1').length)).toBe(0)
+for (const [w, h] of [[390, 800], [1280, 800], [1920, 1300]]) test(`consulta pública: cada parada do voo tem imagem e texto inteiro na tela (${w} px)`, async ({ page }) => {
+  const erros = [], pedidos = []; page.on('pageerror', e => erros.push(e.message)); page.on('request', r => pedidos.push(r.url())); await page.setViewportSize({ width: w, height: h })
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: VOO }); await pronto(page)
+  expect(pedidos.filter(u => /voo\/.*\.webp/.test(u)).every(u => /-m\.webp$/.test(u) === (w === 390))).toBe(true)   // celular baixa a versão leve
+  const vistos = new Set()
+  for (const id of ['v-acre', 'v-unidades', 'v-chandless', 'v-rio', 'v-mata', 'v-mamiferos', 'v-borboletas', 'v-pererecas', 'v-acervo']) {
+    await parar(page, id); const t = page.locator(`#${id} .pv-t > div`)
+    await expect.poll(() => t.evaluate(e => { const r = e.getBoundingClientRect(); return [getComputedStyle(e).opacity, r.top >= 60, r.bottom <= innerHeight, r.left >= 0 && r.right <= innerWidth] }), id).toEqual(['1', true, true, true])   // a câmera chega um instante depois da rolagem
+    if (id !== 'v-acervo') { const p = await Promise.all([[.5, .2], [.62, .34], [.4, .3]].map(([x, y]) => ponto(page, x, y))); expect(p.some(c => Math.max(...c) > 22), id + ' ' + p.join(' | ')).toBe(true); vistos.add(p.join()) }   // não é só o fundo
+  }
+  expect(vistos.size).toBeGreaterThanOrEqual(7)
+  // a pupila fecha a cena: no fim da última foto a tela está no fundo escuro
+  await parar(page, 'v-pererecas', .97); await expect.poll(() => ponto(page, .5, .5)).toEqual([5, 15, 10])
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0); expect(erros).toEqual([])
 })
-test('consulta pública: quem pede menos movimento vê a página parada e inteira', async ({ page }) => {
+test('consulta pública: menos movimento deixa cada cena parada; link de estudo ou de filtro não baixa o voo', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width: 1280, height: 800 })
-  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: MOV }); await expect(page.locator('#pp-mapa circle')).toHaveCount(2)
-  expect(await page.evaluate(() => document.querySelector('.pp').getAnimations({ subtree: true }).length)).toBe(0); expect(await page.locator('.pp-comece a').first().evaluate(e => getComputedStyle(e).position)).toBe('static')
-  expect(await page.locator('.pp-m-b').first().evaluate(e => getComputedStyle(e).scale)).toBe('none')
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: VOO }); await pronto(page)
+  const cena = async o => { await parar(page, 'v-mamiferos', o); return JSON.stringify([await ponto(page, .4, .3), await ponto(page, .6, .5)]) }
+  expect(await cena(.1)).toBe(await cena(.4)); expect(await page.locator('#v-mamiferos').evaluate(e => e.offsetHeight)).toBe(800)
+  const pedidos = []; page.on('request', r => pedidos.push(r.url()))
+  for (const q of ['?estudo=e3', '?assunto=aguas']) { await page.goto(`${BASE}/pages/pesquisas-publicas.html${q}`); await expect(page.locator('#pp-lista li')).toHaveCount(q.includes('e3') ? 1 : 2); await page.waitForTimeout(400) }
+  expect(pedidos.filter(u => /voo\/.*\.webp/.test(u))).toEqual([])
+})
+test('consulta pública: logos das Configurações no alto e no rodapé, sem a margem vazia do arquivo e sem baixar de novo', async ({ page }) => {
+  // 400 x 400 com o desenho só no meio (200 x 100): a margem tem de sair, senão as duas ficam de tamanhos diferentes
+  await page.goto(`${BASE}/tests/fixtures/estilos-harness.html`)
+  const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#0a7a3a'; g.fillRect(100, 150, 200, 100); return c.toDataURL().split(',')[1] }), 'base64'), pedidos = []
+  await publico(page, 'pesquisa-status.html', {}).catch(() => {}); await page.unrouteAll(); await page.evaluate(() => localStorage.clear())
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: VOO, logos: { governo_url: 'https://logos.falso/a.png', secretaria_url: 'https://logos.falso/b.png' } })
+  await page.route('https://logos.falso/**', r => { pedidos.push(r.request().url()); return r.fulfill({ body: png, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }) }); await page.evaluate(() => localStorage.clear()); await page.reload()
+  const alto = page.locator('.pt-placa img'); await expect(alto).toHaveCount(2); await expect(page.locator('.pt-logos img')).toHaveCount(2)
+  await expect(alto.first()).toHaveAttribute('alt', 'Governo do Acre'); await expect(alto.last()).toHaveAttribute('alt', 'SEMA/AC')
+  expect(await alto.first().evaluate(async i => { await i.decode(); return [Math.round(i.naturalWidth / i.naturalHeight * 10) / 10, Math.round(i.offsetWidth / i.offsetHeight * 10) / 10] })).toEqual([2, 2])
+  expect(pedidos.length).toBe(2); await page.reload(); await expect(alto).toHaveCount(2); expect(pedidos.length).toBe(2)   // a versão pequena ficou no aparelho
+  for (const w of [360, 768, 1280]) { await page.setViewportSize({ width: w, height: 800 }); const r = await page.evaluate(() => { const q = s => { const e = document.querySelector(s); return e?.checkVisibility() ? e.getBoundingClientRect() : null }, a = q('.pt-placa'), b = q('.pt-atalho'); return [a.right < b.left, b.right <= innerWidth, a.top === 0 && b.top < 24] }); expect(r, String(w)).toEqual([true, true, true]) }
+  // com conta aberta o topo também cabe no celular, no voo e na lista
+  await page.setViewportSize({ width: 360, height: 760 }); await page.evaluate(() => ptTopo(true)); await expect(alto).toHaveCount(2)
+  const cabe = () => page.evaluate(() => [...document.querySelectorAll('.pt-topo :is(a, button)')].filter(e => e.checkVisibility({ visibilityProperty: true })).every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth }))
+  expect(await cabe()).toBe(true); await page.locator('.pt-atalho').click(); await expect(page.locator('#pt-sair')).toBeVisible(); expect(await cabe()).toBe(true)
+  expect(await page.evaluate(() => document.querySelector('.pt-topo').getBoundingClientRect().bottom < document.getElementById('pp-titulo').getBoundingClientRect().top)).toBe(true)
 })
 test('consulta pública: capa ilustrada muda por estudo, é sempre a mesma, e a verdadeira vence', async ({ page }) => {
   const erros = [], pedidos = []; page.on('pageerror', e => erros.push(e.message)); page.on('request', r => pedidos.push(r.url()))
   const e = (id, assuntos, x) => ({ id, titulo: 'Título <i>' + id + '</i>', autores: 'SOUZA, B.; LIMA, C.', ano: 2015, ucs: ['a'], assuntos, ...x }), temas = ['manejo', 'aguas', 'plantas', 'bambu', 'aves', 'repteis', 'mamiferos', 'insetos']
   const dados = { ucs: [{ id: 'a', nome: 'Floresta Estadual do Antimary' }], pesquisas: [], estudos: [...temas.flatMap(t => [e(t + '1', [t]), e(t + '2', [t])]), e('nada', []), e('pdf', ['aves'], { pdf: { motivo: 'sema', tamanho: 9e5, capa: true } })] }
-  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: dados }); await expect(page.locator('#pp-mapa circle')).toHaveCount(1)
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: dados }); await expect(page.locator('#pp-lista .pcp path').first()).toBeAttached()
   const li = page.locator('#pp-lista li'), arte = () => page.locator('.pp-ilus svg').evaluateAll(l => l.map(s => s.innerHTML))
   await expect(li).toHaveCount(18); await expect(page.locator('.pp-ilus')).toHaveCount(17); await expect(li.filter({ hasText: 'Título <i>pdf</i>' }).locator('button.pp-capa img')).toHaveCount(1)   // PDF liberado: capa de verdade
   const a1 = await arte(); expect(new Set(a1).size).toBe(17); expect(a1.join('')).not.toMatch(/NaN|undefined/)
   await expect(li.filter({ hasText: 'Título <i>nada</i>' }).locator('.pcp em')).toHaveText('Antimary'); await expect(li.filter({ hasText: 'Título <i>nada</i>' }).locator('.pcp path')).toHaveCount(5)   // sem assunto: contorno da unidade
   expect(pedidos.filter(u => /\.webp/.test(u) && !/data\/pesquisas\//.test(u))).toEqual([])
-  await page.reload(); await expect(page.locator('#pp-mapa circle')).toHaveCount(1); await expect(li).toHaveCount(18); expect(await arte()).toEqual(a1)
+  await page.reload(); await expect(page.locator('#pp-lista .pcp path').first()).toBeAttached(); await expect(li).toHaveCount(18); expect(await arte()).toEqual(a1)
   await expect(li.first().getByRole('link')).toHaveCount(1); await expect(li.first().locator('a.pp-capa')).toHaveAttribute('tabindex', '-1')   // decorativa: uma parada só por estudo
   await page.locator('a.pp-capa').first().click(); await expect(li).toHaveCount(1); expect(page.url()).toContain('estudo='); await expect(page.locator('.pcp-g b')).toContainText('Título <i>'); await expect(page.locator('.pcp-g small')).toHaveText('SOUZA, B.; LIMA, C.')
   for (const w of [360, 700, 1280]) { await page.setViewportSize({ width: w, height: 800 }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0) }
@@ -233,8 +259,8 @@ test('consulta pública: ler o PDF na página, aumentar a letra e baixar', async
   expect(await page.evaluate(() => window.__inv.splice(0).filter(x => x[1].capas).at(-1))).toEqual(['pesquisa-relatorio-publico', { capas: ['e1'] }])
   await page.locator('button.pp-capa').click(); await expect(page.locator('dialog.lp')).toBeVisible(); await page.keyboard.press('Escape'); await page.evaluate(() => { window.__inv.length = 0 })
   await page.locator('#pp-q').fill('Estudo <b>x')
-  await expect(page.locator('#pp-lista li')).toContainText('Licença CC BY'); await expect(page.locator('#pp-lista li')).not.toContainText('Não encontramos'); await expect(page.locator('[data-baixar]')).toContainText('2,0 MB')
-  await page.locator('#pp-tipo').selectOption('aberto'); await page.getByRole('button', { name: 'Ler aqui', exact: true }).click()
+  await page.locator('.pp-tit a').click(); await expect(page.locator('#pp-lista li')).toContainText('Licença CC BY'); await expect(page.locator('#pp-lista li')).not.toContainText('Não encontramos'); await expect(page.locator('[data-baixar]')).toContainText('2,0 MB')
+  await page.locator('#pp-todos').click(); await page.locator('#pp-tipo').selectOption('aberto'); await page.getByRole('button', { name: 'Ler aqui', exact: true }).click()
   const lp = page.locator('dialog.lp'); await expect(lp.locator('.lp-pag')).toHaveText('1 de 6'); await expect(lp.locator('.lp-tit')).toHaveText('Estudo <b>x</b>'); await expect(lp.locator('canvas').first()).toBeVisible()
   expect(await page.evaluate(() => window.__inv)).toEqual([['pesquisa-relatorio-publico', { estudo: 'e1' }]])
   await expect.poll(() => lp.locator('canvas').first().evaluate(c => [...c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data])).toEqual([0, 0, 0, 255])

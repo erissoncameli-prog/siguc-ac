@@ -46,7 +46,7 @@ Etapa 3 (construída em 26/12/2026, migration 427, envio travado até o Jurídic
 estudos dele, lembrete em 30 dias e registro da resposta, que já vira o motivo do PDF. A equipe envia pelo e-mail do setor. Resposta por link fica para
 depois: depende do envio automático de e-mails.
 
-**Página com fotos (migration 428, 26/12/2026)**: abertura com busca, oito assuntos com foto, três estudos para começar, mapa das UCs e lista com um botão principal por estudo. Desde 26/12 as fotos, os três estudos e o mapa se movem conforme a rolagem (`css/pesquisas-movimento.css`). Estudo sem PDF liberado ganhou capa ilustrada pelo assunto (`js/pesquisa-capas.js`).
+**Página com o voo (27/12/2026)**: rolar aproxima do Acre visto por satélite até a mata, os bichos e as capas dos estudos, e termina na busca (`js/pesquisas-voo.js`). Cada parada leva a um assunto, uma unidade ou um estudo da mesma lista. Logos do Acre e da SEMA no alto, vindas de Configurações. Substituiu a página com fotos de 26/12 (migration 428, que segue valendo pelos assuntos). Estudo sem PDF liberado tem capa ilustrada pelo assunto (`js/pesquisa-capas.js`).
 A separação por assunto foi feita pelas palavras do título; a equipe corrige em Estudos publicados, Editar.
 
 ## O que ficou de fora
