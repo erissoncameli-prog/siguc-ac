@@ -447,6 +447,15 @@ test('brigadas: o gestor não vê a aba de apagar, e equipamento parado vem ante
   await expect(page.locator('#abrp-recorte')).toContainText('3 de 5')
 })
 
+// O que o formulário grava tem de ser lido antes: coluna fora da consulta abria em branco e era apagada ao salvar.
+test('brigadas: toda coluna que o formulário grava é lida', async ({ page }) => {
+  await V.brigadas(page, { busca: '?ver=pessoas&item=g1' })
+  await expect(page.locator('#abrp-ficha .imt-det-topo')).toBeVisible()
+  const falta = await page.evaluate(() => Object.entries({ brigadas: ABR_CAMPOS_BRIGADA, brigadistas: ABR_CAMPOS_PESSOA, atividades_brigada: ABR_CAMPOS_DIARIO, equipamentos_brigada: ABR_CAMPOS_EQUIP })
+    .flatMap(([t, campos]) => { const l = window.__COLUNAS[t].split(','); return l.includes('*') ? [] : campos.filter(c => c.k && !l.includes(c.k)).map(c => `${t}.${c.k}`) }))
+  expect(falta).toEqual([])
+})
+
 // ── Aparência das seis telas (claro e escuro; computador, celular e celular pequeno) ──
 // [tela, endereço, botão da ficha ou 'novo']
 const CASOS = [['usuarios', '?item=p1', null], ['usuarios', '?item=p1', 'editar'], ['usuarios', '', 'novo'], ['unidades', '?item=u2', null], ['unidades', '?item=u1', 'editar'], ['unidades', '?ver=documentos&item=d1', null], ['unidades', '?ver=documentos', 'novo'],

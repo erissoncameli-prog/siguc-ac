@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1252 · **emojis:** 268 · **style inline:** 2030 · **JS inline:** 27941 linhas
+**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1196 · **emojis:** 266 · **style inline:** 1637 · **JS inline:** 23525 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -21,19 +21,19 @@
 | A | `rh-estacoes` | sim | 0 | 4 | 0 | 6 | 465 |  |
 | A | `saude-sistema` | sim | 0 | 1 | 0 | 0 | 340 |  |
 | A | `socio-questionarios` | sim | 0 | 1 | 0 | 0 | 667 |  |
-| A | `usuarios` | sim | 0 | 1 | 0 | 0 | 341 |  |
+| A | `usuarios` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | B | `brigadas` | sim | 0 | 2 | 0 | 55 | 646 |  |
 | B | `dashboard` | sim | 0 | 1 | 0 | 2 | 135 |  |
 | B | `dashboard-executivo` | sim | 0 | 22 | 0 | 25 | 386 |  |
-| B | `estrutura-organizacional` | sim | 0 | 1 | 0 | 82 | 854 |  |
+| B | `estrutura-organizacional` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | B | `painel-fogo-desmatamento` | sim | 0 | 2 | 0 | 3 | 515 |  |
 | B | `painel-gestor` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | B | `pesquisas` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | B | `relatorios` | sim | 0 | 1 | 0 | 37 | 733 |  |
-| B | `unidades` | sim | 0 | 1 | 0 | 1 | 459 |  |
-| C | `admin-biomonitor` | sim | 0 | 25 | 1 | 148 | 1253 |  |
-| C | `admin-brigadas` | sim | 0 | 2 | 1 | 102 | 1041 |  |
-| C | `biomonitor-bercarios` | sim | 0 | 32 | 0 | 60 | 474 |  |
+| B | `unidades` | sim | 0 | 1 | 0 | 0 | 1 |  |
+| C | `admin-biomonitor` | sim | 0 | 1 | 0 | 0 | 1 |  |
+| C | `admin-brigadas` | sim | 0 | 1 | 0 | 0 | 1 |  |
+| C | `biomonitor-bercarios` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | C | `biomonitor-equipamentos` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | C | `biomonitor-transferencias` | sim | 0 | 3 | 0 | 27 | 211 |  |
 | C | `biomonitor-validacao` | sim | 0 | 1 | 0 | 0 | 1 |  |

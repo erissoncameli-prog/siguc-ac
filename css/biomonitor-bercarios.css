@@ -13,7 +13,7 @@ html[data-tema="escuro"] .ber-dobra summary { color: var(--pri-400); }
 .ber-g-e { stroke: var(--lin); }
 .ber-g-l { fill: none; stroke: var(--pri-600); stroke-width: 2; }
 .ber-g-p { fill: var(--pri-600); stroke: var(--sup); stroke-width: 1.5; }
-.ber-g-v { font: 700 12px var(--font-sans); fill: var(--txt); }
+.ber-g-v { font: 700 12px var(--font-sans); fill: var(--txt); stroke: var(--sup); stroke-width: 4px; paint-order: stroke; }   /* contorno: a linha não corta o número */
 .ber-g-d { font: 500 11.5px var(--font-sans); fill: var(--txt-2); }
 body.mesa .main-content .ber-dobra thead th, body.mesa .imt-gaveta .ber-dobra thead th { font-size: 12px; }
 .imt-det .gt-dica { font-size: 12px; }

@@ -1372,8 +1372,7 @@ opcionais. Sem mapa (pedido do usuário). Exporta PDF (timbre), Excel
   apesar de ser o nome usado no design system deste arquivo. Usado
   numa página, dá cor transparente em silêncio: a aba ativa, a barra de
   progresso e o contador do botão de filtros ficavam invisíveis. A
-  guarda compara a cor calculada. `pages/estrutura-organizacional.html`
-  tem o mesmo problema (não corrigido nesta entrega).
+  guarda compara a cor calculada.
 - ⚠️ **`.main-content` é item flex com `min-width:auto`**: uma tabela
   larga fazia a PÁGINA inteira rolar de lado no celular (1.410px em
   390px), mesmo dentro do `.table-wrap`. Corrigido com `min-width:0`
@@ -1583,8 +1582,15 @@ Campo, Validação de Ninhos e Equipamentos do Biomonitor; as próximas telas e 
     Com monitor = cautela aberta, mesmo em manutenção; a devolução só libera o que estava `em_cautela` (migration 432).
     `data_hora_evento` é hora de Londres: fonte de fora com hora (vento) é pedida em UTC.
   - Mapa dentro da ficha: destruir antes de refazer, `ResizeObserver` para o tamanho, e em tela cheia a seção vai para o `<body>` (a animação da ficha prende o `fixed`).
+- **Cadastros = `js/cadastro.js` (prefixo `cad`) sobre a peça comum (27/12/2026)**: Unidades, Usuários, Estrutura Organizacional, Administrar Brigadas, Administrar
+  Biomonitor e Berçários (`uni`, `usr`, `est`, `abr`, `bam`, `ber`). Cada tela declara a lista de campos uma vez: dela saem a ficha, o formulário e o que é gravado.
+  - Grava só o que mudou, e coluna que o formulário grava tem de estar na consulta (o teste confere): foi assim que editar uma brigada apagava o contrato.
+    Coluna do cadastro que a pessoa não pode mudar fica travada com o motivo, nunca aceita e perdida.
+  - `cadTabela` acusa a recusa da RLS, que volta sem erro. Conta e senha vão por `cadServidor` (Edge Function); senha provisória aparece uma vez, em `cadAcessos`.
+  - Hora digitada = `t: 'datahora'` (hora do Acre). Campo que depende de outro = `se`. Foto de quem tem conta = `cadFotoDaConta` (vale em todos os apps).
+  - Desenho da praia só é enviado se mudou (`js/admin-biomonitor-mapa.js`). Alertas de um berçário se leem na tabela `alertas_quelonios`: a view não traz o berçário.
 - Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`,
-  `tests/frota-mesa.test.js` e `tests/validacoes-mesa.test.js`. Banco falso com memória para tela nova: `tests/fixtures/banco-falso.js`.
+  `tests/frota-mesa.test.js`, `tests/validacoes-mesa.test.js`, `tests/cadastros-mesa.test.js` e `tests/biomonitor-admin.test.js`. Banco falso com memória para tela nova: `tests/fixtures/banco-falso.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha
@@ -3340,7 +3346,7 @@ o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redire
     quem recebe aviso de CAR novo: só `imac_chefia()` troca, e só por usuário ativo (gatilho `trg_uc_gestor_so_chefia`; rotina do
     servidor passa). A tela só desabilita o campo. UC estadual sem gestor e gestor com conta desativada aparecem em vermelho.
   - **Equipe saiu** (endereço antigo → Unidades). A tabela `equipe_servidores` ficou no banco (cargo e vínculo), sem tela.
-  - Guardas: `tests/unidades-gestor.test.js` (4), `tests/painel-gestor-avisos.test.js`, `supabase/tests/car/34_gestor_da_uc.sql`.
+  - Guardas: `tests/unidades-gestor.test.js` (9), `tests/painel-gestor-avisos.test.js`, `supabase/tests/car/34_gestor_da_uc.sql`.
 
 ## Regra do sistema — autorizações de desmate (ASV) no Mapa das UCs (migrations 395/395b, 25/12/2026)
 Tema "Autorizações de desmate" do Catálogo, `js/mapa-asv.js` (prefixo `asv`), dados de `mapa_asv()` (`pode_ver('mapa')`, sem CPF/CNPJ,
@@ -3606,7 +3612,7 @@ quebra):
   estado — mudar de setor fecha uma linha e abre outra). Diferente de
   `cargo_ocupacoes` (chefia, 1 titular por unidade) — quem ocupa cargo
   é lotado por DERIVAÇÃO (`usuario_unidades()`), nunca digitado duas
-  vezes. Tela: aba "Lotações" em `estrutura-organizacional.html`.
+  vezes. Tela: aba "Pessoas" em `estrutura-organizacional.html`.
 - **`modulo_unidades`**: qual setor é DONO de cada módulo, com herança
   pela árvore (`alcance_por_lotacao()`) — descendente da unidade dona
   herda o mesmo nível; ancestral (chefia acima) herda só `visualizar`.
@@ -6257,6 +6263,7 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
 - **Esc com guia aberto é só do guia**: `js/janelas.js` cede a vez por `guiaEstaAberto()`. Antes fechava o formulário de trás.
 - Quem vê: tela = a que está no menu da pessoa; guia com `nivel: 'editar'` some para quem só visualiza. Progresso e convite por
   pessoa no aparelho; conclusão em `capacitacao_conclusoes`, escopo `<módulo>-mesa` (sem migration).
+- Passos nas telas em colunas usam `SigucAjuda.pecas` (`aba`, `ficha`, `nova`, `salvar`), que também aproxima a aba escondida na faixa do celular.
 - **Tela que é aba de outra (iframe `?embed=1`)**: botão da aba com `data-ajuda-tela="<tela>"` e entrada em `DENTRO` (`js/ajuda.js`). A gaveta
   mostra a ajuda da aba aberta; o guia abre a aba em tela inteira, porque dentro do iframe o destaque sairia do lugar.
 - Guia cuja tarefa depende de um botão leva `requer: '<seletor>'`: sem o botão na tela, o guia some.
@@ -6329,8 +6336,8 @@ monitor para aquele `auth.uid()`. Achado em produção com 1 monitor
   edição que só queria corrigir o CPF. **Regra: toda coluna que um
   formulário GRAVA precisa estar no `select` que o alimenta** — vale
   para qualquer tela de cadastro do projeto, não só esta. Guarda:
-  `tests/biomonitor-admin-monitor.test.js` (consistência de fonte entre
-  o payload de `salvarMonitor` e o `select` de `carregarDados`).
+  `tests/biomonitor-admin.test.js` (campos do formulário × colunas
+  pedidas ao banco).
 
 ## Regra do sistema — Gestão de Pesquisa (migrations 396 a 405, 25/12/2026)
 Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/plano.md`. Norma: IN SEMAPI nº 1/2021; os prazos ficam em
