@@ -26,7 +26,7 @@ test('chefia define o gestor num passo só; sem escolher a pessoa, não grava', 
   await acao(page, 'definir').click()
   await toast(page, 'Escolha a pessoa')
   expect(await args(page, 'unidades_conservacao.update')).toEqual([])
-  await page.selectOption('.uni-gestor', 'p2')
+  await page.selectOption('.cad-escolha', 'p2')
   await acao(page, 'definir').click()
   await toast(page, 'Gestor(a) definido(a)')
   expect(await args(page, 'unidades_conservacao.update')).toEqual([{ gestor_id: 'p2' }])

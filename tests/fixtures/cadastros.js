@@ -71,4 +71,29 @@ const estrutura = (page, op = {}) => B.abrir(page, 'estrutura-organizacional', {
   fontes: { cargos_atuais: 'cargos', cargos: 'cargosTodos', usuarios: 'gente', cargo_ocupacoes: 'ocup', delegacoes_temporarias: 'subst', unidades_organizacionais: 'setores', vw_lotacoes_vigentes: 'lotacoes', usuario_lotacoes: 'lotacoes', modulos: 'modulos', vw_modulo_unidades: 'donos', modulo_unidades: 'donos', vw_credenciamentos: 'cred', credenciamentos: 'cred' },
   ...op, tab: { ...organograma(op.perfil || 'super_admin'), ...op.tab } })
 
-module.exports = { ...B, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }
+// ── Brigadas ──
+const brig = (id, nome, x = {}) => ({ id, nome, uc_id: 'u1', unidades_conservacao: { nome: uc1.nome, sigla: 'FA' }, regional: 'purus', tipo: 'mista', fonte_recurso: 'rem', vagas_previstas: 10, temporada_inicio: dia(-200), temporada_fim: dia(20), numero_contrato: null, chefe_id: null,
+  coordenador_contato: null, observacoes: null, ativa: true, ...x })
+const bg = (id, nome, brigada_id, x = {}) => ({ id, nome_completo: nome, cpf: '000.000.000-00', brigada_id, funcao: 'brigadista', status: 'ativo', usuario_id: 'conta-' + id, conta: { ativo: true, email: `${id}@exemplo.invalid` }, data_inicio: dia(-200), data_fim: dia(60), equipe_id: null,
+  treinamento_basico: false, foto_url: null, fonte_recurso: 'outro', tipo_vinculo: 'voluntario', ...x })
+function brigadas_() {
+  return {
+    ucs: [{ ...uc1, ativo: true, regional: 'purus' }, { id: 'u2', codigo: 'UC-902', nome: 'Área Dois', ativo: true, regional: 'jurua' }],
+    brigadas: [brig('b1', "Brigada D'Oeste", { chefe_id: 'g1', numero_contrato: '900/2026', coordenador_contato: '(68) 90000-0100', observacoes: 'Alojamento na sede.' }), brig('b2', 'Brigada Norte'), brig('b3', 'Brigada Sul', { regional: 'jurua', temporada_fim: dia(-3), chefe_id: 'g4' }), brig('b4', 'Brigada Antiga', { ativa: false })],
+    pessoas: [bg('g1', "Ana D'Ávila Teste", 'b1', { equipe_id: 'e1', telefone: '(68) 90000-0001', tipo_sanguineo: 'O+', treinamento_basico: true }), bg('g2', 'Beto Teste', 'b1', { usuario_id: null, conta: null }), bg('g3', 'Caio Teste', 'b2', { funcao: 'chefe_brigada', data_fim: dia(-6) }),
+      bg('g4', 'Dora Teste', 'b3', { funcao: 'gestor', status: 'afastado' }), bg('g5', 'Enzo Teste', 'b1', { status: 'encerrado', data_fim: dia(-100) })],
+    equipes: [{ id: 'e1', brigada_id: 'b1', nome: 'A', lider_id: 'g1', ativa: true }, { id: 'e2', brigada_id: 'b1', nome: 'B', lider_id: null, ativa: true }, { id: 'e3', brigada_id: 'b2', nome: 'A', lider_id: null, ativa: true }],
+    diario: [{ id: 'd1', brigada_id: 'b1', uc_id: 'u1', tipo: 'treinamento', data_inicio: '2026-12-10T13:30:00+00:00', data_fim: null, localidade: 'Sede', num_brigadistas: 8, area_afetada_ha: null, descricao: "Uso de bomba d'água", resultado: null }],
+    equip: [{ id: 'q1', brigada_id: 'b1', descricao: 'Abafador', quantidade: 6, condicao: 'bom', valor_aquisicao: 120.5 }, { id: 'q2', brigada_id: 'b2', descricao: 'Motosserra', quantidade: 1, condicao: 'inoperante' }],
+    ativ: [{ id: 'a1', slug: 'fogo', label: 'Combate a fogo', icone: '🔥', naturezas: ['combate'], ordem: 1, ativo: true }, { id: 'a2', slug: 'plantio', label: 'Plantio', icone: '🌱', naturezas: ['prevencao', 'monitoramento'], ordem: 2, ativo: false }],
+    registros: [{ id: 'r1', fotos_urls: ['http://supabase.falso/storage/v1/object/public/registros-campo/x/1.jpg', 'http://supabase.falso/storage/v1/object/public/registros-campo/x/2.jpg'] }, { id: 'r2', fotos_urls: null }], fauna: [{ id: 'f1', fotos_urls: [] }],
+  }
+}
+async function brigadas(page, { respostas, ...op } = {}) {
+  await B.abrir(page, 'admin-brigadas', { fontes: { unidades_conservacao: 'ucs', brigadas: 'brigadas', brigadistas: 'pessoas', equipes_brigada: 'equipes', atividades_brigada: 'diario', equipamentos_brigada: 'equip', atividades_campo_catalogo: 'ativ', registros_campo: 'registros', registro_fauna: 'fauna' },
+    rpc: T => ({ admin_atualizar_foto_usuario: a => a.p_url, zerar_registros_campo: () => { const f = T.registros.flatMap(r => r.fotos_urls || []); T.registros = []; T.fauna = []; return { registros_deletados: 2, fauna_deletada: 1, fotos_paths: f } } }),
+    ...op, tab: { ...brigadas_(), ...op.tab } })
+  await servidor(page, respostas)
+}
+
+module.exports = { ...B, brigadas, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }

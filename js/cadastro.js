@@ -2,11 +2,11 @@
 // Os campos são declarados UMA vez e viram formulário, leitura, conferência e ficha: coluna que o formulário grava é sempre a que ele leu.
 //
 // campo: { k: coluna, r: rótulo, t: tipo }
-//   t: texto (padrão) | area | numero | data | email | tel | senha | escolha | sim | marcas | lista (separada por vírgula) | nota (só texto)
+//   t: texto (padrão) | area | numero | data | datahora | email | tel | senha | escolha | sim | marcas | lista (separada por vírgula) | nota (só texto)
 //   obr: obrigatório · dica: frase embaixo · ph: exemplo · largo: ocupa a linha toda da janela · so: 'novo' | 'editar'
 //   ops: [[valor, rótulo]] ou função(d) · vazio: rótulo da opção em branco · atual(d): rótulo do valor guardado que não está nas opções
 //   novo: valor inicial · valor(d): de onde ler, quando não é d[k] · trava(d): frase; o campo aparece, não muda e não vai no pedido
-//   confere(v, dados): frase do que está errado · sec: seção da ficha · ver(d): html na ficha (false = fora dela)
+//   confere(v, dados, d): frase do que está errado · sec: seção da ficha · ver(d): html na ficha (false = fora dela)
 
 const _cadVazio = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)
 const cadOps = (c, d) => (typeof c.ops === 'function' ? c.ops(d) : c.ops) || []
@@ -32,11 +32,16 @@ function cadCampo(c, d, pref) {
     return caixa(`${rot}<select class="form-control" ${at}>${c.vazio !== undefined || (c.obr && _cadVazio(v)) ? `<option value="">${esc(c.vazio || 'Escolha…')}</option>` : ''}${ops.map(([x, r]) => `<option value="${esc(x)}"${x === String(v ?? '') ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`)
   }
   if (c.t === 'area') return caixa(`${rot}<textarea class="form-control" rows="${c.linhas || 3}" ${at} placeholder="${esc(c.ph || '')}">${esc(v ?? '')}</textarea>`)
-  const tipo = { numero: 'number', data: 'date', email: 'email', tel: 'tel', senha: 'password' }[c.t] || 'text'
+  const tipo = { numero: 'number', data: 'date', datahora: 'datetime-local', email: 'email', tel: 'tel', senha: 'password' }[c.t] || 'text'
   const mais = `${c.t === 'numero' ? ` step="${c.passo || 'any'}"${c.min !== undefined ? ` min="${c.min}"` : ''}${c.max !== undefined ? ` max="${c.max}"` : ''}` : ''}${c.t === 'senha' ? ' autocomplete="new-password"' : ''}`
-  return caixa(`${rot}<input class="form-control" type="${tipo}"${mais} ${at} placeholder="${esc(c.ph || '')}" value="${esc(c.t === 'lista' ? (v || []).join(', ') : c.t === 'data' ? String(v || '').slice(0, 10) : v ?? '')}">`)
+  return caixa(`${rot}<input class="form-control" type="${tipo}"${mais} ${at} placeholder="${esc(c.ph || '')}" value="${esc(c.t === 'lista' ? (v || []).join(', ') : c.t === 'data' ? String(v || '').slice(0, 10) : c.t === 'datahora' ? (v ? imtDiaHora(new Date(v)) : '') : v ?? '')}">`)
 }
-const cadForm = (campos, d, pref) => `<div class="cad-grade">${cadDe(campos, d).map(c => cadCampo(c, d, pref)).join('')}</div>`
+// Formulário comprido ganha o título de cada seção
+function cadForm(campos, d, pref) {
+  const l = cadDe(campos, d), varias = new Set(l.map(c => c.sec)).size > 1
+  let sec
+  return `<div class="cad-grade">${l.map(c => { const t = varias && c.sec && c.sec !== sec ? `<h5 class="cad-largo cad-sec">${esc(c.sec)}</h5>` : ''; sec = c.sec; return t + cadCampo(c, d, pref) }).join('')}</div>`
+}
 
 // Lê o que está na tela. Falta algo ou está errado: avisa, põe o cursor lá e devolve null.
 function cadLer(raiz, campos, d) {
@@ -52,22 +57,23 @@ function cadLer(raiz, campos, d) {
     else {
       if (e.validity && e.validity.badInput) return errado(`Confira o que está em ${c.r}.`)
       const s = e.value.trim()
-      v = !s ? null : c.t === 'numero' ? parseFloat(s) : c.t === 'lista' ? s.split(',').map(x => x.trim()).filter(Boolean) : s
+      v = !s ? null : c.t === 'numero' ? parseFloat(s) : c.t === 'datahora' ? new Date(s).toISOString() : c.t === 'lista' ? s.split(',').map(x => x.trim()).filter(Boolean) : s
     }
     if (c.obr && _cadVazio(v)) return errado(`Falta preencher: ${c.r}.`)
-    const erro = c.confere && c.confere(v, dados)
+    const erro = c.confere && c.confere(v, dados, d)
     if (erro) return errado(erro)
     dados[c.k] = v
   }
   return dados
 }
+const _cadIgualar = (c, v) => v == null ? v : c.t === 'numero' ? Number(v) : c.t === 'data' ? String(v).slice(0, 10) : c.t === 'datahora' ? imtDiaHora(new Date(v)) : v
 // Só o que mudou vai para o banco: o que outra pessoa alterou no meio-tempo continua lá.
 function cadMudou(campos, d, dados) {
   const chave = v => _cadVazio(v) ? 'null' : JSON.stringify(Array.isArray(v) ? [...v].sort() : v), r = {}
   for (const c of cadDe(campos, d)) {
     if (!(c.k in dados)) continue
     const antes = cadValor(c, d), ord = c.t === 'lista' ? JSON.stringify : chave
-    if (c.t === 'sim' ? !!antes !== dados[c.k] : (_cadVazio(antes) && _cadVazio(dados[c.k])) ? false : ord(c.t === 'numero' && antes != null ? Number(antes) : c.t === 'data' && antes ? String(antes).slice(0, 10) : antes) !== ord(dados[c.k])) r[c.k] = dados[c.k]
+    if (c.t === 'sim' ? !!antes !== dados[c.k] : (_cadVazio(antes) && _cadVazio(dados[c.k])) ? false : ord(_cadIgualar(c, antes)) !== ord(_cadIgualar(c, dados[c.k]))) r[c.k] = dados[c.k]
   }
   return r
 }
@@ -122,6 +128,7 @@ function cadMostra(c, d) {
   if (c.t === 'marcas') { const n = Object.fromEntries(cadOps(c, d)); return esc(v.map(x => n[x] || x).join(', ')) }
   if (c.t === 'lista') return esc(v.join(', '))
   if (c.t === 'data') return esc(formatData(String(v).slice(0, 10)))
+  if (c.t === 'datahora') return esc(imtDataHora(v))
   if (c.t === 'numero') return esc(Number(v).toLocaleString('pt-BR', { maximumFractionDigits: c.casas ?? 4 }) + (c.un ? ' ' + c.un : ''))
   return c.t === 'area' ? `<span class="cad-texto">${esc(v)}</span>` : esc(v)
 }
@@ -140,6 +147,66 @@ function cadFicha(campos, d, { titulo = 'Cadastro', mais = {}, botoes = '' } = {
 const cadBtn = (acao, rotulo, mais = '') => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${acao}"${mais}>${rotulo}</button>`
 const cadLink = (href, rotulo) => `<a class="btn btn-sm btn-secondary" href="${esc(href)}">${rotulo}</a>`
 const cadLinhas = (l, vazio) => l.length ? `<ul class="cad-itens">${l.map(([t, sub, dir]) => `<li><span><b>${t}</b>${sub ? `<span class="imt-meta">${sub}</span>` : ''}</span>${dir ? `<span class="cad-dir">${dir}</span>` : ''}</li>`).join('')}</ul>` : `<p class="imt-nota imt-nota-1">${esc(vazio)}</p>`
+
+// Escolha rápida no lugar do próximo passo: a tela lê com cadEscolhido(botao)
+const cadEscolha = (rotulo, ops) => `<label class="imt-rot" for="cad-escolha">${esc(rotulo)}</label><select class="form-control cad-escolha" id="cad-escolha"><option value="">Escolha…</option>${ops.map(([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`).join('')}</select>`
+function cadEscolhido(botao) {
+  const s = botao.closest('.imt-passo').querySelector('.cad-escolha')
+  if (!s.value) { toast('Escolha a pessoa.', 'warning'); s.focus() }
+  return s.value
+}
+
+// ── Foto da pessoa ── moldura e menu de js/avatar-foto.js. o: { nome, url }
+const cadFotoHTML = o => `<div class="avatar-foto-wrap" onclick="avatarFotoClicar('cad-foto')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();avatarFotoClicar('cad-foto')}" role="button" tabindex="0" aria-label="Ver ou trocar a foto de ${esc(o.nome)}" title="Ver ou trocar a foto"><div class="avatar-foto-anel"></div><div class="avatar-foto">${esc(iniciais(o.nome))}</div></div>`
+// trocar(arquivo já reduzido) → { error }; aoTrocar() depois de gravar
+async function cadFotoLigar(ficha, o, trocar, aoTrocar) {
+  const img = ficha.querySelector('.avatar-foto')
+  avatarFotoRegistrar('cad-foto', { temFoto: () => !!o.url, verFoto: () => fotoUrlAssinada(o.url), trocarFoto: () => {
+    const i = document.createElement('input')
+    Object.assign(i, { type: 'file', accept: 'image/*', id: 'cad-foto-arq', hidden: true })
+    i.addEventListener('change', async () => {
+      const arq = i.files[0]
+      i.remove()
+      if (!arq) return
+      if (arq.size > 5 * 1024 * 1024 || (arq.type && !/^image\//.test(arq.type))) { toast('Escolha uma imagem de até 5 MB.', 'warning'); return }
+      const { error } = await trocar(await avatarFotoReduzir(arq, 512))
+      if (error) { toast('A foto não foi salva: ' + (error.message || error), 'error'); return }
+      toast(o.certo || 'Foto trocada. Vale para todos os apps que a pessoa usa.', 'success')
+      aoTrocar()
+    })
+    document.body.appendChild(i); i.click()
+  } })
+  const url = o.url ? await fotoUrlAssinada(o.url) : null
+  if (url && img) { img.style.backgroundImage = `url("${url}")`; img.textContent = '' }
+}
+// Quem tem conta tem UMA foto só: a função do banco leva para todos os cadastros da pessoa (migration 289). url null = tirar.
+async function cadFotoDaConta(usuarioId, blob) {
+  let url = null
+  if (blob) {
+    const caminho = `${usuarioId}/${Date.now()}.jpg`, { error } = await db.storage.from('avatares').upload(caminho, blob, { contentType: 'image/jpeg', upsert: false })
+    if (error) return { error }
+    url = db.storage.from('avatares').getPublicUrl(caminho).data.publicUrl
+  }
+  return db.rpc('admin_atualizar_foto_usuario', { p_usuario_id: usuarioId, p_url: url })
+}
+
+// Edge Function com a sessão de quem está logado. Devolve o que o servidor respondeu ou { error }.
+async function cadServidor(funcao, corpo) {
+  const { data: { session } } = await db.auth.getSession()
+  if (!session?.access_token) return { error: { message: 'sua sessão expirou. Entre de novo.' } }
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/${funcao}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(corpo) })
+  const j = await r.json().catch(() => ({}))
+  return r.ok ? j : { error: { message: j.error || 'o servidor recusou.' } }
+}
+// Senhas provisórias recém-criadas: só aparecem aqui, uma vez. lista = [{ nome, login, login_por_cpf, senha_temp }]
+function cadAcessos(lista, erros = []) {
+  const j = imtJanela('Acessos criados', `<p class="imt-nota imt-nota-1">Copie agora: as senhas não aparecem de novo. Entregue cada uma só à pessoa, que troca na primeira entrada.</p>
+    ${lista.length ? `<div class="table-wrap"><table><thead><tr><th>Pessoa</th><th>Login no app</th><th>Senha provisória</th></tr></thead><tbody>${lista.map(r => `<tr><td>${esc(r.nome)}</td><td>${esc(r.login)}${r.login_por_cpf ? ' (CPF)' : ''}</td><td class="imt-cod">${esc(r.senha_temp)}</td></tr>`).join('')}</tbody></table></div>` : '<p>Nenhum acesso criado.</p>'}
+    ${erros.length ? `<p class="imt-erro imt-mt"><b>Não foi possível criar:</b><br>${erros.map(e => `${esc(e.nome)}: ${esc(e.erro)}`).join('<br>')}</p>` : ''}`, 'Copiar tudo', 600, { soConsulta: true })
+  j.el.querySelector('.modal-footer [data-fechar]').textContent = 'Fechar'
+  j.ok.hidden = !lista.length
+  j.ok.addEventListener('click', () => imtCopiar(lista.map(r => `${r.nome} — login: ${r.login}${r.login_por_cpf ? ' (CPF)' : ''} — senha provisória: ${r.senha_temp}`).join('\n'), j.ok))
+}
 
 // ── Página ──────────────────────────────────────────────────────────
 // A tela chama gerarLayout('Título', 'pagina') ela mesma: é por essa chamada que o inventário e os testes acham as telas de mesa.

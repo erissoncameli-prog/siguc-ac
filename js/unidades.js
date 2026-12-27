@@ -153,7 +153,7 @@ function uniPasso(u) {
   const p = uniPendencia(u), quem = UNI.chefia ? '' : ' Quem define é o secretário, o diretor ou a chefia do DEUC.'
   if (p === 'gestor' || p === 'conta') {
     const texto = (p === 'gestor' ? 'Sem gestor(a), os avisos de CAR novo desta unidade vão para a chefia do DEUC.' : `${uniGestor(u)} não entra mais no SIGUC: os avisos desta unidade não chegam a ninguém.`) + quem
-    return UNI.edita && UNI.chefia ? { texto, html: `${imtRot('uni-gestor', 'Gestor(a)')}<select class="form-control uni-gestor" id="uni-gestor"><option value="">Escolha…</option>${UNI.pessoas.map(x => `<option value="${esc(x.id)}">${esc(x.nome_completo)}</option>`).join('')}</select>`, acao: 'definir', rotulo: 'Definir gestor(a)' } : { texto }
+    return UNI.edita && UNI.chefia ? { texto, html: cadEscolha('Gestor(a)', UNI.pessoas.map(x => [x.id, x.nome_completo])), acao: 'definir', rotulo: 'Definir gestor(a)' } : { texto }
   }
   if (p === 'dados') return { texto: `Falta preencher: ${uniFaltam(u).join(', ')}.`, ...(UNI.edita ? { acao: 'editar', rotulo: 'Completar o cadastro' } : {}) }
   return null
@@ -178,9 +178,8 @@ async function uniAcao(acao, u, botao) {
   else if (acao === 'doc-novo') uniNovoDoc(u.id)
   else if (acao === 'gestor') cadAbrir({ T: UNI.tela, titulo: 'Trocar gestor(a)', campos: [UNI_GESTOR], d: u, pref: 'uc', certo: 'Gestor(a) trocado(a).', gravar: x => cadTabela('unidades_conservacao', u, x), fim: uniCarregar })
   else if (acao === 'definir') {
-    const id = botao.closest('.imt-passo').querySelector('.uni-gestor').value
-    if (!id) { toast('Escolha a pessoa.', 'warning'); return }
-    if (await imtGravar(botao, () => cadTabela('unidades_conservacao', u, { gestor_id: id }), 'Gestor(a) definido(a). Os avisos desta unidade passam a ir para essa pessoa.')) uniCarregar(u.id)
+    const id = cadEscolhido(botao)
+    if (id && await imtGravar(botao, () => cadTabela('unidades_conservacao', u, { gestor_id: id }), 'Gestor(a) definido(a). Os avisos desta unidade passam a ir para essa pessoa.')) uniCarregar(u.id)
   }
 }
 function uniEditar(u) {

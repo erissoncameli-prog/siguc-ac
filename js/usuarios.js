@@ -51,8 +51,7 @@ async function usrIniciar() {
   const eu = USR.eu = await cadEntrar(['super_admin', 'gestor'])
   if (!eu) return
   cadMontar(gerarLayout('Usuários', 'usuarios'), `<div class="imt-alto"><p class="imt-sub" id="usr-frase">Contas de acesso à plataforma, perfil e situação de cada pessoa.</p><div id="usr-acoes" class="imt-acoes"><a class="btn btn-secondary" href="historico-acessos.html">${bico('clock')} Histórico de acessos</a></div></div>
-    <div id="usr-lista"></div><input type="file" id="usr-foto-arq" accept="image/*" hidden>`)
-  document.getElementById('usr-foto-arq').addEventListener('change', usrFotoEscolhida)
+    <div id="usr-lista"></div>`)
   USR.tela = cadTela({
     id: 'usr', el: document.getElementById('usr-lista'), acoes: document.getElementById('usr-acoes'), chave: 'siguc_usuarios_tela', eu: eu.id,
     um: 'usuário', varios: 'usuários', buscar: 'Buscar nome, e-mail ou cargo…', def: usrDef, lista: () => USR.lista, agrupar: { situacao: 'Situação', perfil: 'Perfil' },
@@ -60,7 +59,7 @@ async function usrIniciar() {
     linha: u => ({ titulo: u.nome_completo, meta: esc([u.email, u.cargo].filter(Boolean).join(' · ')), sit: usrPerfil(u.perfil), nivel: u.ativo ? 'info' : 'neutro', extra: esc(u.ultimo_login ? `entrou em ${imtDataHora(u.ultimo_login)}` : '') }),
     titulo: u => u.nome_completo, sub: u => esc([usrPerfil(u.perfil), u.cargo].filter(Boolean).join(' · ')),
     sit: u => ({ bloqueada: ['Bloqueada por senha errada', 'erro'], nunca: ['Ainda não entrou no site', 'alerta'], ativa: ['Conta ativa', 'feito'], app: ['Usa só o app de campo', 'info'], desativada: ['Conta desativada', 'erro'] })[usrSituacao(u)],
-    foto: usrFotoHTML, aoDesenhar: usrFotoLigar, passo: usrPasso, corpo: usrCorpo, acao: usrAcao,
+    foto: u => cadFotoHTML({ nome: u.nome_completo }), aoDesenhar: f => { const u = USR.tela.det; cadFotoLigar(f, { url: u.foto_url }, b => cadFotoDaConta(u.id, b), () => usrCarregar(u.id)) }, passo: usrPasso, corpo: usrCorpo, acao: usrAcao,
   })
   await usrCarregar(imtLerEndereco().item)
 }
@@ -93,47 +92,17 @@ function usrCorpo(u) {
       + `<div class="imt-docs">${cadLink(`historico-acessos.html?usuario_id=${encodeURIComponent(u.id)}&nome=${encodeURIComponent(u.nome_completo)}`, 'Histórico de acessos')}</div>`)
 }
 
-// ── Foto ── (moldura e menu de js/avatar-foto.js; a RPC leva a foto para todos os apps que a pessoa usa)
-const usrFotoHTML = u => `<div class="avatar-foto-wrap" onclick="avatarFotoClicar('usr-foto')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();avatarFotoClicar('usr-foto')}" role="button" tabindex="0" aria-label="Ver ou trocar a foto de ${esc(u.nome_completo)}" title="Ver ou trocar a foto">
-  <div class="avatar-foto-anel"></div><div class="avatar-foto" id="usr-foto-img">${esc(iniciais(u.nome_completo))}</div></div>`
-async function usrFotoLigar() {
-  const u = USR.tela.det
-  avatarFotoRegistrar('usr-foto', { temFoto: () => !!u.foto_url, verFoto: () => fotoUrlAssinada(u.foto_url), trocarFoto: () => document.getElementById('usr-foto-arq').click() })
-  const url = u.foto_url ? await fotoUrlAssinada(u.foto_url) : null, img = document.getElementById('usr-foto-img')
-  if (url && img && USR.tela.det === u) { img.style.backgroundImage = `url("${url}")`; img.textContent = '' }
-}
-async function usrFotoEscolhida(ev) {
-  const arq = ev.target.files[0], u = USR.tela.det
-  ev.target.value = ''
-  if (!arq || !u) return
-  if (arq.size > 5 * 1024 * 1024 || (arq.type && !/^image\//.test(arq.type))) { toast('Escolha uma imagem de até 5 MB.', 'warning'); return }
-  const caminho = `${u.id}/${Date.now()}.jpg`
-  const { error } = await db.storage.from('avatares').upload(caminho, await avatarFotoReduzir(arq, 512), { contentType: 'image/jpeg', upsert: false })
-  const r = error ? { error } : await db.rpc('admin_atualizar_foto_usuario', { p_usuario_id: u.id, p_url: db.storage.from('avatares').getPublicUrl(caminho).data.publicUrl })
-  if (r.error) { toast('A foto não foi salva: ' + r.error.message, 'error'); return }
-  toast('Foto trocada. Vale para todos os apps que a pessoa usa.', 'success')
-  usrCarregar(u.id)
-}
-
 // ── Ações ───────────────────────────────────────────────────────────
-// Edge Function com a sessão de quem está logado. Devolve o que o servidor respondeu ou { error }.
-async function usrServidor(funcao, corpo) {
-  const { data: { session } } = await db.auth.getSession()
-  if (!session?.access_token) return { error: { message: 'sua sessão expirou. Entre de novo.' } }
-  const r = await fetch(`${SUPABASE_URL}/functions/v1/${funcao}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(corpo) })
-  const j = await r.json().catch(() => ({}))
-  return r.ok ? j : { error: { message: j.error || 'o servidor recusou.' } }
-}
 function usrNovo() {
   cadAbrir({ titulo: 'Novo usuário', campos: USR_CAMPOS, pref: 'us', certo: 'Conta criada. A pessoa troca a senha na primeira entrada.', fim: usrCarregar,
-    gravar: async d => { const r = await usrServidor('admin-criar-usuario', d); return r.error ? r : { id: r.id, aviso: r.aviso } } })
+    gravar: async d => { const r = await cadServidor('admin-criar-usuario', d); return r.error ? r : { id: r.id, aviso: r.aviso } } })
 }
 async function usrAcao(acao, u) {
   const T = USR.tela
   if (acao === 'editar') {
     cadAbrir({ T, titulo: 'Editar usuário', campos: USR_CAMPOS, d: u, pref: 'us', certo: 'Usuário atualizado.', fim: usrCarregar,
       gravar: async ({ email, ...resto }) => {
-        if (email) { const r = await usrServidor('admin-editar-email-usuario', { usuario_id: u.id, novo_email: email }); if (r.error) return r }
+        if (email) { const r = await cadServidor('admin-editar-email-usuario', { usuario_id: u.id, novo_email: email }); if (r.error) return r }
         return Object.keys(resto).length ? cadTabela('usuarios', u, resto) : { id: u.id }
       } })
   } else if (acao === 'senha') {
@@ -143,7 +112,7 @@ async function usrAcao(acao, u) {
         { k: 'nova', r: 'Nova senha', t: 'senha', obr: true, dica: 'Pelo menos 8 letras ou números.', confere: v => v.length < 8 ? 'A senha precisa de pelo menos 8 letras ou números.' : '' },
         { k: 'outra', r: 'Repita a nova senha', t: 'senha', obr: true, confere: (v, d) => v !== d.nova ? 'As duas senhas estão diferentes.' : '' },
       ],
-      gravar: ({ nova }) => usrServidor('admin-reset-senha', { usuario_id: u.id, nova_senha: nova }) })
+      gravar: ({ nova }) => cadServidor('admin-reset-senha', { usuario_id: u.id, nova_senha: nova }) })
   } else {
     const sai = acao === 'desativar'
     if (sai && !(await sigucConfirmar({ titulo: 'Desativar a conta', texto: `${u.nome_completo} perde o acesso à plataforma até ser reativado. Nada do que a pessoa registrou é apagado.`, ok: 'Desativar', perigo: true }))) return

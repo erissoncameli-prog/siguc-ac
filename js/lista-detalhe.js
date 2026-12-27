@@ -230,6 +230,9 @@ function imtCriar(cfg) {
     for (const [onde, html] of [[acoes, el() && alto ? h(false) : ''], [dentro, alto ? '' : h(true)]]) if (onde && onde._html !== html) { onde.innerHTML = html; onde._html = html }
   }
 
+  // Só estes filtros, no lugar dos que estavam: a tela usa para abrir a lista já recortada
+  function filtrar(f) { Object.assign(T.filtro, vazio(), f); el('busca').value = T.filtro.busca; pintar() }
+
   // Refaz um pedaço sem perder o foco do teclado: o botão com o mesmo data-k volta a ser o focado.
   function trocar(onde, html) {
     const a = document.activeElement, k = a && onde.contains(a) && a.dataset.k
@@ -323,7 +326,7 @@ function imtCriar(cfg) {
     if (ds.imtAbrir) { abrir(ds.imtAbrir); return }
     const a = ds.imt
     if (a === 'todas') { T.filtro.todas = !T.filtro.todas; pintar() }
-    else if (a === 'limpar') { Object.assign(T.filtro, vazio()); el('busca').value = ''; pintar() }
+    else if (a === 'limpar') filtrar({})
     else if (a === 'filtros-abrir') {
       T.filtrosAbertos = !T.filtrosAbertos; classes()
       if (T.filtrosAbertos) el('filtros').scrollIntoView({ block: 'start' })
@@ -506,7 +509,7 @@ function imtCriar(cfg) {
   // Aba da página: some com os botões do topo e com a gaveta aberta.
   function mostrar(v) { if (acoes) acoes.hidden = !v; if (!v) fechar(true); else medir() }
 
-  return Object.assign(T, { desenhar, pintar, erro, abrir, fechar, formulario, podeDescartar, mostrar, receber, terminou, titulo })
+  return Object.assign(T, { desenhar, pintar, filtrar, erro, abrir, fechar, formulario, podeDescartar, mostrar, receber, terminou, titulo })
 }
 
 // ── Janela ──────────────────────────────────────────────────────────

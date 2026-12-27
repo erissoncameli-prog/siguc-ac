@@ -256,6 +256,9 @@ p.imt-nota-1:last-child { margin-bottom: 0; }
 .cad-marcas { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
 .cad-marcas legend { float: left; width: 100%; padding: 0; }
 .cad-marcas .imt-check, .cad-grade .imt-check { min-height: 32px; }
+.cad-escolha { width: 100%; margin-bottom: 12px; }
+.cad-sec { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--lin); font: 700 13.5px var(--font-sans); color: var(--txt); }
+.cad-sec:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .cad-texto { white-space: pre-wrap; }
 .cad-itens { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--txt); }
 .cad-itens li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--lin); }
@@ -268,3 +271,9 @@ p.imt-nota-1:last-child { margin-bottom: 0; }
 .cad-pessoa .avatar-foto-wrap { width: 58px; height: 58px; margin: 5px; }
 .cad-pessoa .avatar-foto { font-size: 18px; }
 @media (max-width: 700px) { .cad-grade { grid-template-columns: minmax(0, 1fr); } }
+.cad-cartao { padding: 18px; max-width: 640px; }
+.cad-tit { margin: 0 0 8px; font: 700 16px var(--font-sans); }
+.cad-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.cad-qr img { width: 240px; height: 240px; padding: 8px; border-radius: 12px; background: #fff; }
+.cad-qr p { margin: 0; overflow-wrap: anywhere; }
+@media print { body:has(> .cad-imprime) > :not(.cad-imprime) { display: none !important; } .cad-imprime .modal-footer, .cad-imprime .modal-close { display: none; } }

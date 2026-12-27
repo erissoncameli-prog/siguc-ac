@@ -76,8 +76,10 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
         createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: 'http://supabase.falso/foto-falsa/' + p })), error: null }),
         createSignedUrl: async p => ({ data: { signedUrl: 'http://supabase.falso/foto-falsa/' + p }, error: null }),
         upload: async (p, arq, op) => { if (window.__FALHA['storage.upload']) return { data: null, error: { message: window.__FALHA['storage.upload'] } }; R.push({ fn: 'storage.upload', args: { balde: b, caminho: p, tamanho: arq.size, upsert: !!(op && op.upsert) } }); return { data: { path: p }, error: null } },
+        remove: async ps => { R.push({ fn: 'storage.remove', args: ps }); const e = window.__FALHA['storage.remove']; return e ? { data: null, error: { message: e } } : { data: [], error: null } },
         getPublicUrl: p => ({ data: { publicUrl: `http://supabase.falso/storage/v1/object/public/${b}/${p}` } }),
       }) }
+      if (k === 'auth') return new Proxy(o.auth, { get: (x, m) => m === 'signInWithPassword' ? async ({ password }) => ({ data: {}, error: password === 'senha-certa' ? null : { message: 'Invalid login credentials' } }) : x[m] })
       return o[k]
     } })
   }, { tab, fontes, rpc: rpc.toString(), erros, falha, recusa, tema, EU })
