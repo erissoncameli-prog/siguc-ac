@@ -5,7 +5,7 @@
 
 ## Estado atual — 27/12/2026
 
-- **Conferência e Lançar Laudos da Água em colunas (27/12, no ramo `claude/lucid-keller-tgctzx`, falta o "sim" do dono para a `main`)**: etapa 2 do plano
+- **Conferência e Lançar Laudos da Água em colunas (27/12, na `main` com o "sim" do dono)**: etapa 2 do plano
   `docs/visual/plano-listas.md`. Lista estreita e a ficha da coleta ao lado, com Tela cheia; os gráficos foram para a aba Números. A ficha é a mesma de
   Campanha, Mapa e Relatórios, onde continua janela. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.
   Hoje há 228 coletas em conferência (quase todas por sólidos em suspensão, nenhuma com laudo guardado) e nenhuma esperando laudo.
