@@ -2,18 +2,23 @@
 
 Estudo de dezembro de 2026. Nada no sistema usa estes arquivos.
 
-## SIGABIO, a proposta em desenvolvimento (27/12/2026)
+## SIGABIO, cinco propostas (27/12/2026)
 
-Pasta `sigabio/`, com a marca refeita a pedido do dono: a copa da árvore é o contorno do Acre, o tronco são três correntes
-de rio e a arara é a biodiversidade. **Falta o dono aprovar.**
+A rodada anterior (árvore com copa de mapa, tronco de rio e arara, com degradês) foi recusada pelo dono: "cara de IA". Fica
+no histórico do git. As cinco abaixo foram redesenhadas do zero, sem degradê. **Falta o dono escolher.**
 
-| Pasta | O que tem |
-|---|---|
-| `sigabio/marca/` | horizontal, horizontal-curta (sem a descrição, para menu e topo), vertical e símbolo; em cor, fundo escuro, preto e branco |
-| `sigabio/icones/<app>/` | `icone.svg`, 192 e 512, `maskable-512` (Android) e `apple-touch-180` (iPhone). `sigabio` é o do sistema; `ucs` é só para página |
-| `sigabio/paginas/` | assinatura de cada área, fundo claro e escuro |
+| Pasta em `sigabio/` | Ideia | Ressalva |
+|---|---|---|
+| `1-olho` | um furo faz do mapa um bicho; nos aplicativos o olho muda | uns veem peixe, outros pássaro |
+| `2-estrela` | o mapa girado cinco vezes forma uma estrela, como a da bandeira | os ícones dos aplicativos são abstratos |
+| `3-trama` | linhas iguais do contorno para o centro; letra desenhada com o mesmo traço | é a mais fria das cinco |
+| `4-letreiro` | o nome preenche o mapa, separado só por cortes | pede largura; em tamanho mínimo usar o ícone "SI" |
+| `5-xilogravura` | gravura de cordel com os rios do estado abertos na madeira | muito detalhe; em tamanho mínimo usar o taco quadrado |
 
-Nos aplicativos a copa se repete e o desenho de baixo diz o assunto. Fonte da palavra: Figtree (OFL), já em curvas.
+Em cada pasta: a marca (`horizontal`, `vertical` e `simbolo`; no Letreiro, `marca` e `tamanho-pequeno`) em cor, fundo escuro,
+preto e branco, e `icones/` com o sistema e os 7 aplicativos (com canto, sem canto e PNG de 512). Tudo em curvas.
+Fontes de licença aberta (OFL): Overpass, Libre Franklin, Instrument Sans, Hanken Grotesk, Big Shoulders e Besley; as letras da
+Trama e do Letreiro foram desenhadas para a marca. As versões para Android e iPhone saem depois da escolha.
 
 ## Primeiro estudo, com dez nomes
 
