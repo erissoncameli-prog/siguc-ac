@@ -137,7 +137,7 @@ async function usrAcao(acao, u) {
         return Object.keys(resto).length ? cadTabela('usuarios', u, resto) : { id: u.id }
       } })
   } else if (acao === 'senha') {
-    cadAbrir({ T, titulo: 'Redefinir senha', d: u, pref: 'us', rotulo: 'Redefinir senha', certo: 'Senha redefinida. A pessoa troca na próxima entrada.', fim: usrCarregar,
+    cadAbrir({ T, titulo: 'Redefinir senha', dentro: true, pref: 'us', rotulo: 'Redefinir senha', certo: 'Senha redefinida. A pessoa troca na próxima entrada.', fim: () => usrCarregar(u.id),
       antes: `<p>A senha de ${esc(u.nome_completo)} passa a ser esta. Entregue só a ela.</p>`,
       campos: [
         { k: 'nova', r: 'Nova senha', t: 'senha', obr: true, dica: 'Pelo menos 8 letras ou números.', confere: v => v.length < 8 ? 'A senha precisa de pelo menos 8 letras ou números.' : '' },

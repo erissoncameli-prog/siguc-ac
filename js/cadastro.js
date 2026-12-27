@@ -78,6 +78,7 @@ function cadErro(e) {
   const m = String(e.message || e)
   if (e.code === '23505' || /duplicate key/.test(m)) return { message: 'já existe um cadastro com esses dados.' }
   if (e.code === '23503' || /violates foreign key/.test(m)) return { message: 'este cadastro está sendo usado em outro lugar do sistema.' }
+  if (e.code === '23P01' || /exclusion constraint/.test(m)) return { message: 'já existe outro registro para esse mesmo período.' }
   if (e.code === '42501' || /row-level security|permission denied/.test(m)) return { message: 'você não pode mudar este cadastro.' }
   return { message: m }
 }
@@ -88,20 +89,21 @@ async function cadTabela(tabela, d, dados) {
   return { id: data && data.id, error: cadErro(error) }
 }
 
-// Abre o formulário: dentro da ficha quando `d` já existe, em janela quando é novo.
-// o: { T, titulo, campos, d, pref, rotulo, certo, janela (px ou true = sempre janela), antes (html), depois (html), ligar(raiz), gravar(dados, todos) → { id, error, aviso }, fim(id) }
+// Abre o formulário: dentro da ficha para mudar o que existe (`d`) ou para uma ação sobre o item (`dentro`); em janela para cadastro novo.
+// o: { T, titulo, campos, d, dentro, pref, rotulo, perigo, certo, janela (largura em px), antes (html), ligar(raiz), gravar(dados) → { id, error, aviso }, fim(id) }
+// Com `d`, `dados` traz só o que mudou.
 function cadAbrir(o) {
-  const { d, campos } = o, corpo = `${o.antes || ''}${cadForm(campos, d, o.pref)}${o.depois || ''}`
-  const j = d && !o.janela ? o.T.formulario(o.titulo, corpo, o.rotulo || 'Salvar', o.perigo) : imtJanela(o.titulo, corpo, o.rotulo || 'Salvar', typeof o.janela === 'number' ? o.janela : 640)
+  const { d, campos } = o, corpo = `${o.antes || ''}${cadForm(campos, d, o.pref)}`
+  const j = d || o.dentro ? o.T.formulario(o.titulo, corpo, o.rotulo || 'Salvar', o.perigo) : imtJanela(o.titulo, corpo, o.rotulo || 'Salvar', o.janela || 640)
   if (o.ligar) o.ligar(j.el)
   j.ok.addEventListener('click', async () => {
     const todos = cadLer(j.el, campos, d)
     if (!todos) return
     const dados = d ? cadMudou(campos, d, todos) : todos
-    if (d && !o.sempre && !Object.keys(dados).length) { toast('Nada foi mudado.', 'info'); j.fechar(); return }
+    if (d && !Object.keys(dados).length) { toast('Nada foi mudado.', 'info'); j.fechar(); return }
     let r = null
     const volta = btnEspera(j.ok)
-    try { r = await o.gravar(dados, todos, j.el) } catch (e) { r = { error: e } } finally { volta() }
+    try { r = await o.gravar(dados) } catch (e) { r = { error: e } } finally { volta() }
     if (!r || r.error) { toast('Não foi salvo: ' + ((r && (r.error.message || r.error)) || 'sem resposta do servidor.'), 'error'); return }
     toast(r.aviso || o.certo || 'Salvo.', r.aviso ? 'warning' : 'success')
     j.fechar()
@@ -157,14 +159,14 @@ function cadFalhas(partes) {
 }
 
 // Uma lista de cadastro. o: { id, el, acoes, chave, eu, um, varios, fem, def, lista(), agrupar, buscar (frase), novo: { rotulo, abrir },
-//   linha(d), titulo(d), sub(d) (html), sit(d) → [texto, nível], foto(d) (html, ao lado do nome), passo(d), corpo(d), acao(nome, d, botao), clique(ev), vazia }
+//   pe() (html no fim dos filtros), linha(d), titulo(d), sub(d) (html), sit(d) → [texto, nível], foto(d) (html, ao lado do nome), passo(d), corpo(d), acao(nome, d, botao), clique(ev), vazia }
 function cadTela(o) {
   const a = o.fem ? 'a' : 'o', nenhum = o.fem ? 'Nenhuma' : 'Nenhum', Um = o.um[0].toUpperCase() + o.um.slice(1)
   return imtCriar({
     id: o.id, ficha: o.id + '-ficha', el: o.el, acoes: o.acoes, chave: o.chave, eu: () => o.eu, vaziaInteira: true,
     aoFechar: () => imtEndereco({ item: '' }), aoAbrir: id => imtEndereco({ item: id }),
     aoDesenhar: f => { imtAssinar(f); if (o.aoDesenhar) o.aoDesenhar(f) },
-    def: o.def, lista: o.lista, agrupar: o.agrupar, agruparDe: o.agruparDe,
+    def: o.def, lista: o.lista, agrupar: o.agrupar, agruparDe: o.agruparDe, pe: o.pe,
     textos: {
       lista: `Lista de ${o.varios}`, buscar: o.buscar, buscarRotulo: `Buscar ${o.um}`, detalhe: `Detalhe d${a} ${o.um}`, todos: o.fem ? 'Todas' : 'Todos',
       semFiltro: `${nenhum} ${o.um} com esses filtros.`, escolha: `Escolha um${o.fem ? 'a' : ''} ${o.um} na lista.`, detalheVazio: '', naoAchou: `${Um} não encontrad${a}.`,

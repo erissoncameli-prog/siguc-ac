@@ -47,4 +47,28 @@ function acervo() {
 const unidades = (page, { chefia = true, ...op } = {}) => B.abrir(page, 'unidades', { fontes: { unidades_conservacao: 'ucs', documentos: 'docs', usuarios: 'gente' },
   rpc: new Function('T', 'achar', `return { imac_minha_visao: () => ({ chefia: ${chefia} }) }`), ...op, tab: { ...acervo(), gente: gente(op.perfil || 'super_admin'), ...op.tab } })
 
-module.exports = { ...B, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades }
+// ── Estrutura Organizacional ──
+const setor = (id, sigla, nome, tipo, pai_id, x = {}) => ({ id, sigla, nome, tipo, pai_id, ativo: true, criado_em: em(-300), ...x })
+const cargo = (s, titular, x = {}) => ({ cargo_id: 'c' + s.id, denominacao: 'Chefia ' + s.nome, nivel: 'chefe_deuc', simbolo: null, unidade_sigla: s.sigla, unidade_nome: s.nome, titular_id: titular && titular.id, titular_nome: titular && titular.nome_completo, titular_desde: titular ? '2026-03-02' : null, portaria_nomeacao: titular ? 'Portaria nº 1/2026' : null, substituto_id: null, substituto_nome: null, delegacao_fim: null, ...x })
+function organograma(perfil) {
+  const g = gente(perfil).filter(p => p.ativo), [, ana, beto, , dora] = g
+  const sec = setor('s1', 'SEC', 'Secretaria de Teste', 'secretaria', null), dir = setor('s2', 'DIR', 'Diretoria de Teste', 'diretoria', 's1'), dep = setor('s3', 'DEP', "Departamento d'Água", 'departamento', 's2'), nuc = setor('s4', 'NUC', 'Núcleo de Teste', 'nucleo', 's3'), velho = setor('s5', 'OLD', 'Setor Antigo', 'setor', 's2', { ativo: false })
+  const cargos = [cargo(sec, dora), cargo(dir, ana, { substituto_id: 'p2', substituto_nome: beto.nome_completo, delegacao_fim: dia(5) }), cargo(dep, null), cargo(nuc, null)]
+  const cred = (id, x) => ({ id, usuario_id: 'p2', usuario_nome: beto.nome_completo, modulo_id: 'm1', modulo_nome: 'Frota', nivel: 'editar', data_inicio: dia(-80), data_fim: dia(10), dias_restantes: 10, justificativa: 'Precisa lançar as viagens da diretoria.', portaria: null, concedido_por_nome: 'Pessoa de Teste', concedido_em: em(-80), revogado_em: null, renovado_de: null, situacao: 'ativo', ...x })
+  return {
+    gente: g, setores: [sec, dir, dep, nuc, velho], cargos,
+    cargosTodos: cargos.map(c => ({ id: c.cargo_id, denominacao: c.denominacao, nivel: c.nivel, ativo: true, unidades_organizacionais: { sigla: c.unidade_sigla, nome: c.unidade_nome } })),
+    ocup: [{ id: 'o1', cargo_id: 'cs1', usuario_id: 'p4', data_inicio: '2026-03-02', data_fim: null, portaria: 'Portaria nº 1/2026', usuarios: { nome_completo: dora.nome_completo } }, { id: 'o2', cargo_id: 'cs2', usuario_id: 'p1', data_inicio: '2026-03-02', data_fim: null, portaria: null, usuarios: { nome_completo: ana.nome_completo } },
+      { id: 'o3', cargo_id: 'cs2', usuario_id: 'p4', data_inicio: '2024-01-10', data_fim: '2026-03-01', portaria: 'Portaria nº 9/2024', usuarios: { nome_completo: dora.nome_completo } }],
+    subst: [{ id: 'd1', cargo_id: 'cs2', delegante_id: 'p1', delegado_id: 'p2', data_inicio: dia(-2), data_fim: dia(5), motivo: 'ferias', portaria: null, ativa: true, cargos: { denominacao: cargos[1].denominacao }, delegante: { nome_completo: ana.nome_completo }, delegado: { nome_completo: beto.nome_completo } }],
+    lotacoes: [{ id: 'l1', usuario_id: 'p2', usuario_nome: beto.nome_completo, unidade_org_id: 's3', unidade_sigla: 'DEP', unidade_nome: dep.nome, principal: true, data_inicio: '2026-05-04', portaria: null, observacoes: null }, { id: 'l2', usuario_id: 'p2', usuario_nome: beto.nome_completo, unidade_org_id: 's4', unidade_sigla: 'NUC', unidade_nome: nuc.nome, principal: false, data_inicio: '2026-12-16', portaria: null, observacoes: null }],
+    modulos: [{ id: 'm1', chave: 'frota', nome: 'Frota', grupo: 'Frota', exige_lotacao: true, ativo: true }, { id: 'm2', chave: 'mapa', nome: 'Mapa', grupo: 'Gestão', exige_lotacao: false, ativo: true }],
+    donos: [{ id: 'x1', modulo_id: 'm1', modulo_chave: 'frota', modulo_nome: 'Frota', unidade_org_id: 's3', unidade_sigla: 'DEP', unidade_nome: dep.nome, nivel_concedido: 'editar', observacoes: null }],
+    cred: [cred('k1'), cred('k2', { situacao: 'revogado', data_fim: dia(20), dias_restantes: 20, revogado_em: em(-3), revogado_por_nome: 'Pessoa de Teste', revogado_motivo: 'Mudou de setor.' })],
+  }
+}
+const estrutura = (page, op = {}) => B.abrir(page, 'estrutura-organizacional', {
+  fontes: { cargos_atuais: 'cargos', cargos: 'cargosTodos', usuarios: 'gente', cargo_ocupacoes: 'ocup', delegacoes_temporarias: 'subst', unidades_organizacionais: 'setores', vw_lotacoes_vigentes: 'lotacoes', usuario_lotacoes: 'lotacoes', modulos: 'modulos', vw_modulo_unidades: 'donos', modulo_unidades: 'donos', vw_credenciamentos: 'cred', credenciamentos: 'cred' },
+  ...op, tab: { ...organograma(op.perfil || 'super_admin'), ...op.tab } })
+
+module.exports = { ...B, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }

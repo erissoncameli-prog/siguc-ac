@@ -184,7 +184,7 @@ async function uniAcao(acao, u, botao) {
   }
 }
 function uniEditar(u) {
-  cadAbrir({ T: UNI.tela, titulo: u ? 'Editar unidade' : 'Nova unidade', campos: UNI_CAMPOS, d: u, pref: 'uc', janela: u ? 0 : 720, certo: u ? 'Unidade atualizada.' : 'Unidade cadastrada.', fim: uniCarregar,
+  cadAbrir({ T: UNI.tela, titulo: u ? 'Editar unidade' : 'Nova unidade', campos: UNI_CAMPOS, d: u, pref: 'uc', janela: 720, certo: u ? 'Unidade atualizada.' : 'Unidade cadastrada.', fim: uniCarregar,
     ligar: el => el.querySelector('#uc-categoria').addEventListener('change', ev => { if (ev.target.value) el.querySelector('#uc-grupo').value = uniGrupoDe(ev.target.value) }),
     gravar: x => cadTabela('unidades_conservacao', u, x) })
 }

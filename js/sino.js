@@ -54,7 +54,7 @@
         if (sub.indexOf('pesquisa_') === 0) return p + 'pesquisas.html' + (n.pesquisa_id ? '?pesquisa=' + encodeURIComponent(n.pesquisa_id) : '');
         if (sub === 'resposta_solicitacao') return p + 'meus-dados.html';
         if (sub === 'solicitacao_titular' || sub === 'lgpd_revisao_anual') return p + 'configuracoes.html';
-        if (sub === 'credenciamento_vencimento') return p + 'estrutura-organizacional.html';
+        if (sub === 'credenciamento_vencimento') return p + 'estrutura-organizacional.html?ver=credenciamentos';
         return null;
       default: return null;
     }
