@@ -1,35 +1,45 @@
 // As nove unidades estaduais, uma de cada vez, para a tela inicial (1500 × 1200). Mesmo estilo e mesmas peças do filme; tudo é função do tempo t.
 // Fica livre do que a página põe por cima: logo (até y 170) e caixa de texto (a partir de y 925); nada importante a menos de 190 da lateral (celular quase quadrado corta 150).
-import { W, H, LIMA, CHAO, CLARO, im, carrega, lim, mix, io, sai, entra, p } from '../filme/src/nucleo.js'
-const LARANJA = '#f2703d', X0 = 190, X1 = 1310, LARG = X1 - X0, CX = 1028, CY = 398, ESC = .88, BARRA = { y: 684, h: 58 }, FAIXA = { y: 180, h: 14, vao: 10 }
+import { W, H, LIMA, CHAO, CLARO, im, carrega, lim, mix, io, sai, entra, mola, p } from '../filme/src/nucleo.js'
+import { montaRelevo, posiciona, naTela, relevo } from './relevo.js'
+const LARANJA = '#f2703d', X0 = 190, X1 = 1310, LARG = X1 - X0, BARRA = { y: 684, h: 58 }, FAIXA = { y: 180, h: 14, vao: 10 }
 const g = document.getElementById('tela').getContext('2d', { alpha: false }); let geo, ucs, D, T
 const num = (v, c = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }), mil = v => num(v / 1000), fonte = (tam, peso = 600) => { g.font = `${peso} ${tam}px "DM Sans"` }
 /* ---------- câmera ---------- */
-const camUC = (u, zoom = 1) => { const k = 1000 / u.m * ESC * zoom * (u.perto || 1); return { k, x: CX + (u.dx || 0) - k * u.c[0], y: CY + k * u.c[1] } }
-const camAcre = (zoom = 1) => { const k = 1.52 * zoom; return { k, x: W / 2 - k * 2, y: 440 + k * -14 } }
-// voa de um lugar a outro: afasta no meio do caminho, o bastante para os dois caberem na tela
+// { k: pontos por km, mx, my: lugar olhado, ax, ay: onde ele cai na tela, el: inclinação, az: giro }
+const GIRO = [-16, 13, -14, 12, 15, -15, -12, 13, -14]
+const camUC = (i, t) => { const u = ucs[i], d = t - T.u[i], s = Math.sign(GIRO[i]); return { k: u.k0 * (.965 + .045 * lim(d / 10)), mx: u.c[0], my: u.c[1], ax: u.ax, ay: u.ay, el: 47 - .35 * d, az: GIRO[i] - s * 1.7 * d } }
+// tamanho e lugar de cada unidade: o bloco erguido cabe na caixa livre à direita do nome, do começo ao fim do giro
+const ALTO = 76, CAIXA = { x0: 800, x1: 1306, y0: 226, y1: 640 }
+function encaixa(u, i) {
+  const x0 = u.x0 || CAIXA.x0, L = CAIXA.x1 - x0, A = CAIXA.y1 - CAIXA.y0, dur = (T.u[i + 1] ?? T.fim) - T.u[i]; Object.assign(u, { k0: 800 / u.m, ax: 0, ay: 0 })
+  const mede = () => { let b = [1e9, 1e9, -1e9, -1e9]; for (const d of [0, .33, .66, 1]) { const c = camUC(i, T.u[i] + d * dur); posiciona(c); for (const h of [0, ALTO / c.k]) for (let k = 0; k < u.q.length; k += 2) { const [x, y] = naTela(u.q[k], u.q[k + 1], h); b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)] } } return b }
+  for (let n = 0; n < 6; n++) { const [a, b, c, d] = mede(); u.k0 *= Math.min(L / (c - a), (A - 60) / Math.max(1, d - b - 60)) }
+  const [a, b, c, d] = mede(); u.ax = (x0 + CAIXA.x1 - a - c) / 2; u.ay = (CAIXA.y0 + CAIXA.y1 - b - d) / 2
+}
+const camAcre = t => ({ k: 1.6 + .008 * t, mx: 2, my: -14, ax: W / 2, ay: 432, el: mix(62, 46, sai(lim(t / 4))), az: mix(-3, -15, sai(lim(t / 5))) + .7 * t })
+const camFim = t => ({ k: 1.52, mx: 2, my: -14, ax: W / 2, ay: 640, el: 44, az: 12 - .9 * (t - T.fim) })
+// voa de um lugar a outro: afasta no meio do caminho, o bastante para os dois caberem na tela, e olha mais de cima enquanto está longe
 function voa(a, b, s) {
-  const ma = [(W / 2 - a.x) / a.k, (a.y - H / 2) / a.k], mb = [(W / 2 - b.x) / b.k, (b.y - H / 2) / b.k], d = Math.hypot(mb[0] - ma[0], mb[1] - ma[1]), kg = Math.sqrt(a.k * b.k), kd = W / Math.max(d * 1.7, 1), h = Math.max(0, Math.log(Math.min(kg, 40) / kd)) + Math.max(0, Math.log(kg / 40)) * .5
-  const k = a.k * (b.k / a.k) ** s * Math.exp(-h * Math.sin(Math.PI * s) ** 2), r = io(s), mx = mix(ma[0], mb[0], r), my = mix(ma[1], mb[1], r); return { k, x: W / 2 - k * mx, y: H / 2 + k * my }
+  const d = Math.hypot(b.mx - a.mx, b.my - a.my), kg = Math.sqrt(a.k * b.k), kd = W / Math.max(d * 1.7, 1), h = Math.max(0, Math.log(Math.min(kg, 40) / kd)) + Math.max(0, Math.log(kg / 40)) * .5, r = io(s), al = Math.sin(Math.PI * s) ** 2, m = n => mix(a[n], b[n], r)
+  return { k: a.k * (b.k / a.k) ** s * Math.exp(-h * al), mx: m('mx'), my: m('my'), ax: m('ax'), ay: m('ay'), el: m('el') + 12 * al, az: m('az') }
 }
-const deriva = (i, t) => camUC(ucs[i], 1 + .05 * lim((t - T.u[i]) / 10))
 function camera(t) {
-  const pontos = T.u, DV = 1.55, AD = .75; if (t < pontos[0] - AD) return camAcre(1 + .035 * lim(t / pontos[0]))
-  if (t >= T.fim - AD) return voa(deriva(8, T.fim - AD), camAcre(1), lim((t - T.fim + AD) / 1.7))
-  let i = 0; while (i < 8 && t >= pontos[i + 1] - AD) i++
-  const s = lim((t - pontos[i] + AD) / DV); return s < 1 ? voa(i ? deriva(i - 1, pontos[i] - AD) : camAcre(1.035), deriva(i, t), s) : deriva(i, t)
+  const u = T.u, DV = 1.55, AD = .75; if (t < u[0] - AD) return camAcre(t)
+  if (t >= T.fim - AD) return voa(camUC(8, T.fim - AD), camFim(t), lim((t - T.fim + AD) / 1.7))
+  let i = 0; while (i < 8 && t >= u[i + 1] - AD) i++
+  const s = lim((t - u[i] + AD) / DV); return s < 1 ? voa(i ? camUC(i - 1, u[i] - AD) : camAcre(u[0] - AD), camUC(i, t), s) : camUC(i, t)
 }
-/* ---------- mapa ---------- */
-function mapa(c) {
-  const poe = (i, cx, cy, l, a, al) => { if (al <= 0) return; const x = c.k * (cx - l / 2) + c.x, y = -c.k * (cy + a / 2) + c.y, w = l * c.k, h = a * c.k; if (x > W || y > H || x + w < 0 || y + h < 0) return; g.globalAlpha = al; g.drawImage(i, x, y, w, h); g.globalAlpha = 1 }
-  poe(im.acre, ...geo.nivel.acre, 1); ucs.forEach((u, i) => poe(im['uc' + i], ...u.c, ...u.quadro, io(lim((c.k / (1000 / u.m * ESC) - .3) / .45))))
+/* ---------- mapa em relevo ---------- */
+// quanto cada unidade está erguida e acesa
+function bloco(t, i, c) {
+  const a = T.u[i], b = T.u[i + 1] ?? T.fim, meu = mola(lim((t - a - .25) / 1.3)) * (1 - p(t, b - .62, b - .05)), n0 = .15 + i * .22, abre = mola(lim((t - n0) / 1.4)) * (1 - p(t, T.u[0] - .6, T.u[0] - .1)), fim = mola(lim((t - T.fim - .3 - i * .05) / 1.3)), longe = Math.max(abre, fim)
+  const flash = (d, q) => d > 0 ? q * Math.max(0, 1 - d / .9) : 0; return { h: ALTO * meu + 40 * longe, luz: lim(Math.max(meu * 1.4, longe * 1.4)), brilho: flash(t - a - .25, 1.1) + (t < T.u[0] ? flash(t - n0, 1.4) : 0) + (t > T.marca ? flash(t - T.marca - .3 - i * .09, 1.1) : 0), traco: Math.max(io(lim((t - a - .02) / .85)) * (1 - p(t, b - .5, b)), t < T.u[0] ? io(lim((t - n0 + .25) / .8)) * (1 - p(t, T.u[0] - .7, T.u[0])) : fim), forca: Math.max(meu, longe) }
 }
-const traca = (c, q) => { g.beginPath(); for (let i = 0; i < q.length; i += 2) g[i ? 'lineTo' : 'moveTo'](c.k * q[i] + c.x, -c.k * q[i + 1] + c.y); g.closePath() }
-function acende(c, u, v, fim = 1) { // v: contorno se desenhando; a unidade fica clara e o resto, apagado
-  if (v <= 0 || fim <= 0) return; g.save(); traca(c, u.q); g.clip(); g.globalAlpha = lim(v * 2) * fim; mapa2(c); g.globalCompositeOperation = 'source-over'; g.fillStyle = LIMA; g.globalAlpha = (.07 + .5 * Math.max(0, 1 - v) ** 2) * fim * lim(v * 4); g.fillRect(0, 0, W, H); g.restore()
-  traca(c, u.q); g.lineJoin = 'round'; g.strokeStyle = LIMA; const comp = u.per * c.k; g.setLineDash(v < 1 ? [comp * io(v), comp] : []); for (const [w, al] of [[18, .1], [9, .2], [3.4, 1]]) { g.lineWidth = w; g.globalAlpha = al * fim; g.stroke() } g.setLineDash([]); g.globalAlpha = 1
+function contorno(u, c, b) { // a borda de cima, desenhada por projeção: fica nítida em qualquer distância
+  if (b.traco <= .002) return; const q = u.q, h = b.h / c.k, pt = []; for (let i = 0; i < q.length; i += 2) pt.push(naTela(q[i], q[i + 1], h)); let comp = 0; for (let i = 1; i < pt.length; i++) comp += Math.hypot(pt[i][0] - pt[i - 1][0], pt[i][1] - pt[i - 1][1])
+  g.beginPath(); pt.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](...v)); if (b.traco >= 1) g.closePath(); g.lineJoin = 'round'; g.strokeStyle = LIMA; g.setLineDash(b.traco < 1 ? [comp * b.traco, comp * 2] : []); const f = c.k < 4 ? .62 : 1; for (const [w, al] of [[18, .1], [9, .18], [3.2, 1]]) { g.lineWidth = w * f; g.globalAlpha = al; g.stroke() } g.setLineDash([]); g.globalAlpha = 1
 }
-const mapa2 = c => { const a = g.globalAlpha; g.fillStyle = CHAO; g.fillRect(0, 0, W, H); mapa(c); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .2 * a; const i = ucs.findIndex(u => Math.abs(c.k * u.m / 1000 / ESC - 1) < .3 && Math.abs(c.k * u.c[0] + c.x - CX) < 130); if (i >= 0) { const u = ucs[i]; g.drawImage(im['uc' + i], c.k * (u.c[0] - u.quadro[0] / 2) + c.x, -c.k * (u.c[1] + u.quadro[1] / 2) + c.y, u.quadro[0] * c.k, u.quadro[1] * c.k) } g.globalAlpha = a }
 const degrade = (x0, y0, x1, y1, a) => { const d = g.createLinearGradient(x0, y0, x1, y1); d.addColorStop(0, `rgba(5,15,10,${a})`); d.addColorStop(1, 'rgba(5,15,10,0)'); g.fillStyle = d; g.fillRect(0, 0, W, H) }
 /* ---------- letra ---------- */
 // palavra por palavra, subindo de dentro de uma fresta, como no filme; some para cima
@@ -52,7 +62,7 @@ function unidade(t, i, c) {
   const y0 = 252; escreve(u.tipo, X0, y0, 41, { t, a: a + .2, b, cor: LIMA, ls: -.02 }); u.linhas.forEach((l, k) => escreve(l, X0, y0 + 98 + k * 98, 104, { t, a: a + .3 + k * .14, b }))
   const yn = y0 + 98 * u.linhas.length + 108, vn = sai(lim((t - a - .9) / 1)), n = mil(u.area * vn); const l = escreve(n, X0, yn, 88, { t, a: a + .9, b, ls: -.045 }); if (l) escreve('mil hectares', X0 + l + 18, yn, 44, { t, a: a + 1.0, b, ls: -.025 })
   // o contorno da unidade desce e vira a barra
-  const m = p(t, a + 1.15, a + 1.95); if (m > 0 && t < a + 2.25) { const q = u.pts, s = lim((t - a - 1.95) / .3); g.beginPath(); for (let k = 0; k < N; k++) { const x = mix(c.k * q[k][0] + c.x, RET[k][0], m), y = mix(-c.k * q[k][1] + c.y, RET[k][1], m); g[k ? 'lineTo' : 'moveTo'](x, y) } g.closePath(); g.lineJoin = 'round'; g.strokeStyle = LIMA; for (const [w, al] of [[14, .12], [3.4, 1]]) { g.lineWidth = w; g.globalAlpha = al * (1 - s); g.stroke() } g.globalAlpha = 1 }
+  const m = p(t, a + 1.15, a + 1.95); if (m > 0 && t < a + 2.25) { const HM = bloco(t, i, c).h / c.k, q = u.pts, s = lim((t - a - 1.95) / .3); g.beginPath(); for (let k = 0; k < N; k++) { const n = naTela(q[k][0], q[k][1], HM), x = mix(n[0], RET[k][0], m), y = mix(n[1], RET[k][1], m); g[k ? 'lineTo' : 'moveTo'](x, y) } g.closePath(); g.lineJoin = 'round'; g.strokeStyle = LIMA; for (const [w, al] of [[14, .12], [3.4, 1]]) { g.lineWidth = w; g.globalAlpha = al * (1 - s); g.stroke() } g.globalAlpha = 1 }
   const v = p(t, a + 1.85, a + 2.45), d = p(t, a + 2.35, a + 2.95, sai), voo = p(t, b, b + .68), [sx, sy, sw, sh] = segm(i)
   if (v > 0 && t < b + .68) barra(mix(X0, sx, voo), mix(BARRA.y, sy, voo), mix(LARG, sw, voo), mix(BARRA.h, sh, voo), u, { v, d, r: mix(10, 5, voo), vao: mix(5, 2, voo) })
   const pd = u.desm / u.area * 100, casas = pd < .1 ? 2 : 1, vs = sai(lim((t - a - 1.95) / .8)), vd = sai(lim((t - a - 2.4) / .7)), yt = BARRA.y - 22
@@ -72,7 +82,7 @@ function juntas(t) { // as nove barras descem da faixa e viram o quadro; por úl
     escreve(u.nome, X0, y, 36, { t, a: a + .45 + i * .06, ls: -.02 }); escreve(mil(u.area) + ' mil ha', 770, y, 32, { t, a: a + .55 + i * .06, lado: 'right', peso: 500, ls: -.01, passo: .04 }); escreve(num(q, q > 99.9 ? 2 : 1) + '%', X1, y, 38, { t, a: a + .65 + i * .06, lado: 'right', ls: -.02 }) })
   const b = T.total, l = p(t, b - .2, b + .5); g.globalAlpha = .35; g.fillStyle = CLARO; g.fillRect(X0, 652, LARG * l, 2); g.globalAlpha = 1
   const v = sai(lim((t - b) / 1.2)); escreve('As nove juntas', X0, 734, 58, { t, a: b, cor: LIMA }); escreve(`${num(D.total.area / 1e6, 2)} milhão de ha`, 860, 734, 40, { t, a: b + .3, lado: 'right', peso: 500, ls: -.015 }); escreve(num(mix(100, 100 - D.total.desm / D.total.area * 100, v)) + '%', X1, 738, 104, { t, a: b + .2, lado: 'right', passo: 0 }); barra(X0, 762, LARG, 40, D.total, { v: p(t, b + .1, b + .9), d: p(t, b + .7, b + 1.4, sai), vao: 5 })
-  escreve('Fonte: INPE/PRODES, no limite atual de cada unidade. Imagem: Copernicus Sentinel-2.', W / 2, 858, 27, { t, a: T.fonte, lado: 'center', peso: 500, ls: -.01, passo: .03 })
+  escreve('Fonte: INPE/PRODES. Rio Liberdade: limite do Decreto 9.716/2004. Imagem: Copernicus Sentinel-2.', W / 2, 858, 25, { t, a: T.fonte, lado: 'center', peso: 500, ls: -.01, passo: .03 })
 }
 function abertura(t) {
   const b = T.u[0] - .55; if (t > b) return; escreve('Nove Unidades de', X0, 694, 80, { t: t + .35, a: 0, b: b + .35 }); escreve('Conservação Estaduais', X0, 778, 80, { t: t + .35, a: .12, b: b + .35 })
@@ -82,14 +92,17 @@ function legenda(t) {
   const q = D.leg.find(q => t >= q[0] && t < q[1]); if (!q) return; let tam = 42; g.save(); g.letterSpacing = '-0.4px'; fonte(tam); let w = g.measureText(q[2]).width; if (w > LARG - 52) { tam *= (LARG - 52) / w; fonte(tam); w = g.measureText(q[2]).width }
   const al = Math.min(1, (t - q[0]) / .12, (q[1] - t) / .12), h = 66, y = 888 - h; caixa(W / 2 - w / 2 - 26, y, w + 52, h, 18, '#06120c', al * .86); g.globalAlpha = al; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q[2], W / 2, y + h / 2 + 2); g.restore(); g.globalAlpha = 1
 }
+function logos(t, y, esc) { // versão para fundo escuro: letras claras, brasão e barra amarela nas cores deles
+  const a = im.acreLogo, s = im.semaLogo, ha = 184 * esc, hs = 112 * esc, la = ha * a.width / a.height, ls = hs * s.width / s.height, vao = 84 * esc; let x = W / 2 - (la + vao + ls) / 2
+  for (const [i, h, l, d] of [[a, ha, la, 0], [s, hs, ls, .16]]) { const v = sai(lim((t - T.marca - .35 - d) / 1)); g.save(); g.globalAlpha = v; g.shadowColor = 'rgba(5,15,10,.8)'; g.shadowBlur = 26; g.drawImage(i, x, y - h / 2 + (1 - v) * 40, l, h); g.restore(); x += l + vao }
+}
 function quadro(t) {
-  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = CHAO; g.fillRect(0, 0, W, H); const c = camera(t), dentro = t >= T.u[0] - .75 && t < T.fim - .4; mapa(c)
-  const longe = t < T.u[0] ? p(t, 0, .5) * (1 - p(t, T.u[0] - .7, T.u[0] + .3)) : p(t, T.fim - .6, T.fim + .6); let i = 8; while (i > 0 && t < T.u[i] - .35) i--
-  if (dentro) { g.fillStyle = CHAO; g.globalAlpha = .5 * p(t, T.u[0] - .4, T.u[0] + .5); g.fillRect(0, 0, W, H); g.globalAlpha = 1; for (const k of [i - 1, i]) if (k >= 0) acende(c, ucs[k], lim((t - T.u[k] - .05) / 1), k < i ? 1 - p(t, T.u[i] - .35, T.u[i] + .1) : 1) }
-  if (longe > 0) { g.fillStyle = CHAO; g.globalAlpha = .42 * longe; g.fillRect(0, 0, W, H); g.globalAlpha = 1; ucs.forEach((u, k) => acende(c, u, t < T.u[0] ? lim((t + .5 - k * .22) / .9) : 1, longe)) }
-  if (t >= T.fim - .6) { g.fillStyle = CHAO; g.globalAlpha = .86 * p(t, T.fim - .5, T.fim + .5); g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
-  const e = dentro ? p(t, T.u[0] - .5, T.u[0] + .5) : 0; if (e > 0) { degrade(X0, 0, 900, 0, .86 * e); degrade(0, 730, 0, 480, .9 * e) } if (t < T.u[0] + .5) degrade(0, 760, 0, 430, .92 * (1 - p(t, T.u[0] - .5, T.u[0] + .5))); degrade(0, 0, 0, 230, .55)
-  sequencia(t); for (let k = 0; k < 9; k++) unidade(t, k, c); juntas(t); abertura(t); legenda(t)
+  const c = camera(t), bs = ucs.map((_, i) => bloco(t, i, c)), marca = t >= T.marca, noFim = t > T.fim - .6; posiciona(c)
+  const claro = t < T.u[0] ? mix(.62, .5, p(t, T.u[0] - .7, T.u[0] + .3)) : mix(.5, .6, p(t, T.fim - .5, T.fim + .5)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(relevo(c, ucs, bs, claro * p(t, -.3, .5)), 0, 0); ucs.forEach((u, i) => contorno(u, c, bs[i]))
+  if (noFim && !marca) { g.fillStyle = CHAO; g.globalAlpha = .86 * p(t, T.fim - .1, T.fim + .7); g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
+  const e = t >= T.u[0] - .75 && t < T.fim + .5 ? p(t, T.u[0] - .5, T.u[0] + .5) * (1 - p(t, T.fim - .3, T.fim + .5)) : 0; if (e > 0) { degrade(X0, 0, 900, 0, .86 * e); degrade(0, 760, 0, 520, .94 * e) } if (t < T.u[0] + .5) degrade(0, 760, 0, 430, .92 * (1 - p(t, T.u[0] - .5, T.u[0] + .5))); degrade(0, 0, 0, 230, .55)
+  if (marca) { degrade(0, 330, 0, 620, .9); logos(t, 330, 1); const f = 1 - p(t, T.marca, T.marca + .8); if (f > 0) { g.fillStyle = CHAO; g.globalAlpha = f; g.fillRect(0, 0, W, H); g.globalAlpha = 1 } }
+  sequencia(t); for (let k = 0; k < 9; k++) unidade(t, k, c); if (!marca) juntas(t); abertura(t); legenda(t); const s = p(t, T.marca - .45, T.marca); if (s > 0 && !marca) { g.fillStyle = CHAO; g.globalAlpha = s; g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
   const f = p(t, T.dur - .7, T.dur, x => x); if (f > 0) { g.fillStyle = CHAO; g.globalAlpha = f; g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
 }
 async function comeca() {
@@ -98,7 +111,7 @@ async function comeca() {
   const { y, h } = BARRA; RET = amostra([[W / 2, y], [X1, y], [X1, y + h], [X0, y + h], [X0, y]])
   D.total = { area: D.ucs.reduce((s, u) => s + u.area, 0), desm: D.ucs.reduce((s, u) => s + u.desm, 0) }
   const desl = x => T.voz.find(v => x >= v[0] && x < v[1])[2]; D.leg = T.legendas.map(([a, b, s]) => [a + desl(a) - .06, b + desl(a) + .18, s]); D.leg.forEach((q, i) => { const n = D.leg[i + 1]; if (n) q[1] = Math.min(q[1], n[0]) }); T.quatro = T.quatro.map(x => x + desl(x))
-  await Promise.all([document.fonts.load('600 40px "DM Sans"'), document.fonts.load('500 40px "DM Sans"'), carrega({ acre: 'a/acre.webp', ...Object.fromEntries(ucs.map((_, i) => ['uc' + i, `a/uc${i}.webp`])) })])
-  window.__timelines = { main: { duration: () => T.dur, seek: quadro } }; quadro(0); window.PRONTO = true
+  await Promise.all([document.fonts.load('600 40px "DM Sans"'), document.fonts.load('500 40px "DM Sans"'), carrega({ acre: 'a/acre.webp', acreLogo: 'a/logo-acre-claro.png', semaLogo: 'a/logo-sema-claro.png', ...Object.fromEntries(ucs.map((_, i) => ['uc' + i, `a/uc${i}.webp`])) })])
+  montaRelevo(geo, ucs); ucs.forEach(encaixa); window.__timelines = { main: { duration: () => T.dur, seek: quadro } }; quadro(0); window.PRONTO = true
 }
 comeca().catch(e => { console.error(e.stack || e); window.ERRO = String(e.stack || e) })

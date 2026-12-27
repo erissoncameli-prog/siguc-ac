@@ -23,7 +23,7 @@ const soLocal = page => page.route('**/*', r => {
 })
 
 // ── Página de entrada ─────────────────────────────────────────────────────────
-async function entrada(page, itens, { relogio = false, resposta = 'ok' } = {}) {
+async function entrada(page, itens, { relogio = false, resposta = 'ok', logos = null } = {}) {
   const erros = []
   page.on('pageerror', e => erros.push(e.message))
   if (relogio) await page.clock.install()
@@ -32,7 +32,7 @@ async function entrada(page, itens, { relogio = false, resposta = 'ok' } = {}) {
     window.__PEDIDOS = []
     window.supabase = { createClient: () => ({ auth: { getSession: async () => ({ data: { session: null } }) }, rpc: async () => ({ data: null }),
       from: t => ({ select(c) { window.__PEDIDOS.push(t + ':' + c); return this }, eq() { return this },
-        maybeSingle: async () => ${resposta === 'ok' ? `({ data: { tela: ${JSON.stringify(itens && { itens })}, logos: null } })` : `{ throw new Error('sem rede') }`} }) }) }` }))
+        maybeSingle: async () => ${resposta === 'ok' ? `({ data: { tela: ${JSON.stringify(itens && { itens })}, logos: ${JSON.stringify(logos)} } })` : `{ throw new Error('sem rede') }`} }) }) }` }))
   await page.route('**/js/env-loader.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.loadEnv = async () => ({ supabaseUrl: 'http://x', supabaseKey: 'k' })` }))
   await page.goto(BASE + '/index.html')
   return erros
@@ -104,6 +104,28 @@ test('entrada: ligar o som com a imagem parada faz o vídeo tocar; trocar de ite
   await expect(legenda(page)).toHaveText('Foto floresta-com-bambu')
   await expect(page.locator('.ti-som')).toHaveCount(0)
   expect(await page.evaluate(() => [...document.querySelectorAll('video')].every(v => v.muted && v.paused))).toBe(true)
+})
+
+// cor dos pontos cheios de uma faixa da logo desenhada na página (x de 0 a 1)
+const corDaLogo = (img, x0, x1) => img.evaluate((i, [a, b]) => { const c = document.createElement('canvas'), w = c.width = i.naturalWidth, h = c.height = i.naturalHeight, g = c.getContext('2d'); g.drawImage(i, 0, 0); const p = g.getImageData(w * a | 0, 0, w * (b - a) | 0, h).data, s = new Set(); for (let n = 0; n < p.length; n += 4) if (p[n + 3] > 250) s.add([p[n] >> 4, p[n + 1] >> 4, p[n + 2] >> 4].join()); return s.size }, [x0, x1])
+
+test('entrada: as logos ficam soltas na imagem, com letras claras e o brasão nas cores dele', async ({ page }) => {
+  const LOGOS = '/scripts/filme-pesquisa/'
+  await entrada(page, DUAS, { logos: { governo_url: LOGOS + 'logoGoverno.png', secretaria_url: LOGOS + 'logoSecr.png' } })
+  const topo = page.locator('#logos-topo'), acre = topo.locator('img').first(), sema = topo.locator('img').last()
+  await expect(topo).toHaveClass(/sem-placa/)
+  await expect(topo).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  expect(await corDaLogo(sema, 0, .5)).toBe(1)               // SEMA: uma cor só, a clara
+  expect(await corDaLogo(acre, .56, 1)).toBe(1)              // GOVERNO DO ACRE
+  expect(await corDaLogo(acre, 0, .5)).toBeGreaterThan(40)   // o brasão continua colorido
+  expect(await sema.evaluate(i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [...g.getImageData(c.width * .0 + 40, c.height * .5 | 0, 200, 1).data].filter((_, n) => n % 4 === 0).some(v => v > 240) })).toBe(true)
+})
+
+test('entrada: logo com fundo cheio, que não dá para clarear, continua na placa branca', async ({ page }) => {
+  await entrada(page, DUAS, { logos: { governo_url: '/scripts/filme-pesquisa/logoGoverno.png', secretaria_url: LOCAL + 'sagui-imperador.webp' } })
+  await expect(page.locator('#logos-topo img')).toHaveCount(2)
+  await expect(page.locator('#logos-topo')).not.toHaveClass(/sem-placa/)
+  await expect(page.locator('#logos-topo')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
 })
 
 test('entrada: no celular o título do sistema dá lugar ao vídeo e volta na foto', async ({ page }) => {

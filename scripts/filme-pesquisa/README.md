@@ -41,13 +41,19 @@ mapa em relevo são three.js; as capas dos estudos são as da própria página (
 O QR das telas do filme leva a sema.ac.gov.br, nunca a uma credencial.
 
 ## Vídeo das nove unidades para a tela inicial (pasta `unidades/`)
-1500 × 1200, 1min34s, com voz da Isabela e legenda na imagem. Uma unidade de cada vez: nome, área, barra do que segue sem desmatamento e do que foi desmatado; cada barra sobe para a sequência do alto e, no fim, as nove
-aparecem juntas com o total. Fica livre o que a página de entrada cobre (logo, caixa de texto, corte do celular).
+1500 × 1200, com voz da Isabela e legenda na imagem. Uma unidade de cada vez, erguida do mapa em relevo: nome, área, barra do que segue sem desmatamento e do que foi desmatado; cada barra sobe para a sequência do
+alto e, no fim, as nove aparecem juntas com o total. Fica livre o que a página de entrada cobre (logos, caixa de texto, corte do celular). Duas versões: **página** (1min34s, sem logos, porque a página já as mostra) e
+**divulgação** (1min40s, logos no alto e assinatura no fim).
 - **Números** em `dados.json`, tirados do banco em 27/12/2026 (PRODES até 2025): área = `prodes_cobertura` classe `area_total`; desmatada = `d2007` + `residuo` + soma de `prodes_uc_ano`, a mesma conta de `pfdCobertura`.
-  Todas as áreas são as do **limite atual no mapa**, a base do desmatamento. Na Floresta do Rio Liberdade ele mede 76,6 mil ha, contra 126.360 ha do decreto: a zona em negociação com a FUNAI ficou fora do limite.
   Saiu PRODES novo ⇒ trocar os números, `ano` e as frases da voz e da legenda que os citam.
+- **Floresta do Rio Liberdade usa o limite do decreto de criação** (decisão do dono, 27/12/2026): 126.360 ha. O sistema ainda tem o limite de 76,6 mil ha. `liberdade.py` guarda o memorial do Decreto 9.716/2004 e confere
+  cada vértice pelo azimute e pela distância; `liberdade.geojson` é o limite montado (rio, igarapés e BR-364 pelo traçado do zoneamento da SEMA; mede 125,4 mil ha); `prodes_limite.py` mede o desmatamento nele (4.977,7 ha).
+  Dessa área, 42,2 mil ha estão hoje na Terra Indígena Rio Gregório.
+- **Relevo** em `relevo.js` (three.js); `unidades.js` tem a câmera, os textos e as barras. `encaixa()` acha sozinho o tamanho e o lugar de cada unidade: limite novo não pede ajuste à mão.
 - **Tempo** em `tempo.json`: começo de cada unidade, deslocamento de cada trecho da voz e legendas (no tempo da gravação). Os começos caem em múltiplos de 0,6 s, que é a batida da trilha.
-- Voz: escrever **Xândles** e **Antimari**; as legendas ficam com Chandless e Antimary.
-1. `python3 unidades/satelite.py <sat>` (Sentinel-2 de cada unidade, uns 5 minutos).
-2. `sh unidades/monta.sh <projeto> <sat> DMSans.ttf <pasta do esbuild>` e `python3 unidades/som.py voz.mp3 <pasta dos sons do filme> som.wav`.
-3. `node filme/grava.js <projeto> 0.mp4 0 23.4 index.html 1500x1200` (um trecho por núcleo, até 93,6 s) e `sh unidades/junta.sh`, que junta os trechos, passa a 30 quadros com rastro de movimento e põe o som.
+- Voz: escrever **Xândles** e **Antimarí**; as legendas ficam com Chandless e Antimary.
+- **Logos** (`logos.py`): versão para fundo escuro, sem placa branca. As letras viram claras; o brasão e a barra amarela ficam como são. A página de entrada faz o mesmo em `js/logo-justa.js`.
+1. `python3 unidades/satelite.py <sat> [cenas.json] [só estas]` (Sentinel-2 de cada unidade, uns 5 minutos).
+2. `sh unidades/monta.sh <projeto> <sat> DMSans.ttf <pasta .bin com esbuild, ao lado do three>`; `python3 unidades/som.py voz.mp3 <sons do filme> som.wav` e, para a página, de novo com `pagina` no fim.
+3. `node filme/grava.js <projeto> 0.mp4 0 24.9 index.html 1500x1200` (um trecho por núcleo, até 99,6 s).
+4. `sh unidades/junta.sh trechos.txt som-pagina.wav pagina.mp4` e `sh unidades/junta.sh trechos.txt som.wav divulgacao.mp4 <projeto>/a/logos-topo.png`.

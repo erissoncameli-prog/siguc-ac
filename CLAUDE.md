@@ -3810,7 +3810,8 @@ Cadastro em Configurações › **Tela inicial**, como no DIMA; nunca imagem fix
   `scripts/filme-pesquisa/unidades/`.
 - Tocar vídeo do Storage depende do `media-src` no `vercel.json`.
 - **`config_sistema.dados` é regravado inteiro**: quem grava parte de `_cfgDoBanco()` (Configurações), nunca da cópia lida ao abrir a tela.
-- Logos do topo (entrada e páginas do pesquisador) = `js/logo-justa.js`, sempre na placa branca.
+- Logos do topo = `js/logo-justa.js`. Na entrada vão soltas sobre a imagem, em versão clara (`logoNoEscuro`: só bloco de uma cor e pouco contraste muda; o brasão nunca); logo sem fundo transparente volta para a placa
+  branca. Nas páginas do pesquisador, sempre na placa branca.
 - Guardas: `tests/tela-inicial.test.js` (19), `supabase/tests/config/10_tela_inicial.sql`.
 
 ## Regra do sistema — só a `main` publica na Vercel (26/12/2026)

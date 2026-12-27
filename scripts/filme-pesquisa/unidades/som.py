@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Som do vídeo das unidades: a voz no tempo de tempo.json, a trilha do filme remontada nos compassos e os mesmos efeitos.
-Uso: python3 som.py <voz.mp3> <pasta dos sons do filme> <saida.wav>"""
+Uso: python3 som.py <voz.mp3> <pasta dos sons do filme> <saida.wav> [pagina]   (pagina = acaba antes da assinatura: a página de entrada já mostra as logos)"""
 import json, pathlib, re, subprocess, sys
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
-R = 48000; T = json.load(open(pathlib.Path(__file__).parent / 'tempo.json')); N = int(T['dur'] * R); eixo = np.arange(N) / R; db = lambda v: 10 ** (np.asarray(v, float) / 20)
+R = 48000; T = json.load(open(pathlib.Path(__file__).parent / 'tempo.json')); PAGINA = sys.argv[4:] == ['pagina']; T['dur'] = T['marca'] if PAGINA else T['dur']; N = int(T['dur'] * R); eixo = np.arange(N) / R; db = lambda v: 10 ** (np.asarray(v, float) / 20)
 # começo no vídeo, começo na trilha (100 batidas por minuto: os saltos caem em compasso cheio de 2,4 s): subida, tema, parte calma nas APAs, volta do tema e final
 TRILHA = [(0, 14.4), (62.4, 103.2), (88.8, 136.8)]
 def le(f, filtro='anull'): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-af', filtro, '-ar', str(R), '-ac', '2', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(np.float64)
@@ -21,6 +21,7 @@ def main(voz, sons, saida):
     livre = np.interp(eixo, [0, 8.6, 9.6, 14, 62, 63, 78.4, 79.2, 82, 88.6, 88.9, T['dur']], [-3, -3, -4.5, -8, -8, -5, -5, -5, -8.5, -8.5, -4, -4]); m -= sosfiltfilt(butter(1, [700, 3800], btype='band', fs=R, output='sos'), m, axis=0) * (.5 * duck)[:, None]; m *= (db(livre) * db(-10.5 * duck))[:, None]
     fx = np.zeros((N, 2)); S = {n: le(sons / f'{n}.mp3') for n in ('tambor', 'vento', 'impacto', 'toque', 'sino', 'sobe', 'papel')}; pico = {n: int(np.abs(x[:, 0]).argmax()) / R for n, x in S.items()}; no = lambda n, t, g=0: poe(fx, S[n], t - pico[n], g, .004, .12)
     no('tambor', .3, -5); no('sobe', T['u'][0] - .05, -8); no('impacto', T['u'][0], -5); no('sobe', T['fim'] - .1, -9); no('impacto', T['fim'], -5); no('tambor', 88.8, -4)
+    if not PAGINA: no('sobe', T['marca'] - .05, -10); no('impacto', T['marca'] + .35, -6)
     for i, t in enumerate(T['u']):
         no('vento', t - .1, -8); no('toque', t + 1.95, -8); no('toque', t + 2.4, -11); f = (T['u'] + [T['fim']])[i + 1]; no('toque', f - .05, -13)
     for i in range(9): no('toque', T['fim'] + .35 + i * .06, -15); no('toque', .1 + i * .22, -17)
