@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roteiro do filme de lançamento</title>
+<meta name="claude:search" content="Roteiro ilustrado de um filme de lançamento, em português. A pessoa aperta o play e 27 quadros acompanham a leitura do texto, com duas vozes para comparar. Abaixo, as nove cenas com texto, imagem e som, as decisões pendentes e as ferramentas. Fundo verde-escuro com linha lima. Também chamado de storyboard, animatic ou prévia de vídeo.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07130d;--sup:#10231a;--ink:#f6f4ec;--ink2:#b9c8bd;--lin:#2b4236;--lima:#c9e265}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1160px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:21px;letter-spacing:-.02em;line-height:1.25}
+p{margin:0;max-width:66ch}a{color:var(--lima)}
+header{padding-block:clamp(24px,4vw,44px) 20px}header p{margin-top:12px;color:var(--ink2)}
+section{padding-block:clamp(34px,5vw,60px)}section>h2+p{margin-top:12px;color:var(--ink2)}
+/* prévia */
+#palco{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#050f0a}
+#palco img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+#palco img.on{opacity:1}
+#toca{position:absolute;inset:0;width:100%;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+#toca span{display:flex;align-items:center;gap:12px;background:var(--lima);color:#10241a;font:600 19px "DM Sans",sans-serif;border-radius:99px;padding:15px 28px 15px 24px}
+#toca svg{width:20px;height:20px;fill:currentColor}.tocando #toca span{visibility:hidden}
+#fala{min-height:3.1em;margin-top:14px;font-size:clamp(17px,2.2vw,21px);line-height:1.45;max-width:none}
+#trilho{display:flex;gap:3px;margin-top:14px}
+#trilho button{height:44px;border:0;background:none;padding:18px 0;cursor:pointer}
+#trilho i{display:block;height:8px;border-radius:4px;background:var(--lin);overflow:hidden}#trilho b{display:block;height:100%;width:0;background:var(--lima)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ctl button{font:500 16px "DM Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--lin);background:none;color:var(--ink);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:#10241a;border-color:var(--ink)}
+.ctl output{margin-left:auto;color:var(--ink2);font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--lima);outline-offset:3px}
+/* blocos */
+.perg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 36px;margin-top:28px}
+.perg p{margin-top:8px;color:var(--ink2)}.perg p b{color:var(--ink);font-weight:600}
+.claro{background:#f6f4ec;color:#10241a}.claro a{color:#1b6b3a}.claro section>h2+p,.claro .perg p{color:#3d5a4a}.claro .perg p b{color:#10241a}
+.cena{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px 36px;padding-block:30px;border-top:1px solid var(--lin)}
+.cena:first-of-type{margin-top:26px}
+.cena button{align-self:start;padding:0;border:0;background:none;cursor:pointer;display:block;width:100%;border-radius:10px;overflow:hidden}.cena img{display:block;width:100%;height:auto}
+.cena .h{display:flex;justify-content:space-between;gap:14px;align-items:baseline}.cena .h span{color:var(--lima);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:16px}
+.cena .f{font-size:19px;line-height:1.5;margin-top:10px}
+.cena dl{margin:14px 0 0;color:var(--ink2);font-size:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}.cena dt{font-weight:600;color:var(--ink)}.cena dd{margin:0}
+.lista{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:0}
+.lista li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:4px 32px;padding-block:15px;border-top:1px solid #2b423640}.w>.lista li,.lista li{border-color:var(--lin)}
+.claro .lista li{border-color:#10241a26}.lista b{font-weight:600}.lista span{color:var(--ink2)}.claro .lista span{color:#3d5a4a}
+.nota{font-size:15px;color:var(--ink2);margin-top:22px;max-width:80ch}
+@media(max-width:720px){.cena,.lista li{grid-template-columns:minmax(0,1fr)}.ctl output{margin-left:0}}
+@media(prefers-reduced-motion:reduce){#palco img{transition:none}}
+</style></head><body>
+<div class="w">
+<header><h1>Roteiro do filme de lançamento da plataforma de pesquisa</h1>
+<p>Aperte o play: os quadros acompanham a leitura do texto inteiro. Ainda não há animação nem trilha. O filme pronto terá cerca de 2min30s.</p></header>
+<div id="palco"><button id="toca" type="button" aria-label="Tocar ou pausar a prévia"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>Assistir à prévia</span></button></div>
+<p id="fala" aria-live="off"></p>
+<div id="trilho"></div>
+<div class="ctl"><button type="button" id="v-isabela" data-v="isabela" aria-pressed="true">Voz da Isabela</button><button type="button" id="v-leo" data-v="leo" aria-pressed="false">Voz do Leo</button><output id="tempo">0:00</output></div>
+</div>
+
+<div class="claro" style="margin-top:48px"><section class="w"><h2>Para produzir, preciso de três respostas</h2>
+<div class="perg">
+<div><h3>Qual voz?</h3><p>Recomendo a <b>Isabela</b>, voz feita para filme institucional. O Leo tem tom de documentário e lê o mesmo texto 11 segundos mais rápido. Repare em como cada um fala as siglas e os números.</p></div>
+<div><h3>Que endereço aparece no fim?</h3><p>O endereço atual leva o nome que vai sair. <b>Sem resposta, o filme fecha só com as logos</b>, e o cartão final fica pronto para receber o endereço depois.</p></div>
+<div><h3>A frase do “problema antigo” é verdadeira?</h3><p>A cena 4 diz que pedido, parecer e resultado ficavam em lugares separados. Só a SEMA pode confirmar. <b>Se não for assim, troco por:</b> “Ela junta o pedido, o parecer e o resultado num caminho só.”</p></div>
+</div></section></div>
+
+<section class="w"><h2>Uma linha atravessa o filme inteiro</h2>
+<p>Ela começa como o rio visto do satélite, vira o caminho do pedido, entra na mata com o celular e para embaixo do campo de busca. O filme abre com três perguntas e termina devolvendo a pergunta a quem assiste. As três da abertura têm estudo no acervo: mamíferos (2015), floresta com bambu (2018) e lagos (2021).</p>
+<div id="cenas"></div></section>
+
+<div class="claro"><section class="w"><h2>O que o filme não promete</h2><p>Deixei de fora o que a plataforma ainda não entrega, para a SEMA não ser cobrada por isso no dia seguinte.</p>
+<ul class="lista">
+<li><b>Prazo de resposta</b><span>Os prazos da norma ainda não foram conferidos com o Diário Oficial.</span></li>
+<li><b>Ler o PDF na própria plataforma</b><span>Está desligado até o parecer do Jurídico. “Texto completo aberto” quer dizer no site de origem do estudo.</span></li>
+<li><b>Aviso por e-mail</b><span>O envio não está ligado. O texto diz “a tela diz o que falta”, que é o que acontece hoje.</span></li>
+<li><b>Envio automático ao sistema nacional de biodiversidade</b><span>O pacote de dados sai pronto, mas falta o cadastro da SEMA no SiBBr.</span></li>
+</ul></section></div>
+
+<section class="w"><h2>Resolver antes de o filme ir ao ar</h2><p>Encontrei estes pontos ao gravar as telas. O filme pode ser produzido sem eles, mas o público vai esbarrar neles.</p>
+<ul class="lista">
+<li><b>Endereço definitivo</b><span>O QR de cada credencial leva o endereço do site. Se ele mudar depois, as credenciais já emitidas deixam de abrir, a não ser que o endereço antigo continue redirecionando.</span></li>
+<li><b>Nome antigo nas telas</b><span>Aparece no alto das páginas do pesquisador. No filme eu troco por SEMA/AC. No site, precisa ser trocado também.</span></li>
+<li><b>Senha esquecida</b><span>Pela documentação do serviço de login, pesquisador de fora da equipe não recebe o e-mail de nova senha enquanto a SEMA não tiver remetente próprio. Não testei.</span></li>
+<li><b>Estudos sem texto localizado</b><span>São 62. O botão para pedir o estudo à SEMA só aparece quando o e-mail do setor for cadastrado.</span></li>
+<li><b>Ponto das coletas</b><span>A página pública diz que o ponto exato nunca é divulgado. A política de privacidade diz que ele pode ir ao SiBBr, arredondado só para espécie ameaçada. Uma das duas precisa mudar. O filme fala apenas da espécie ameaçada.</span></li>
+<li><b>Encarregado de dados</b><span>A lei pede a designação, e ela ainda não saiu.</span></li>
+</ul></section>
+
+<div class="claro"><section class="w"><h2>Como vou produzir</h2><p>As telas são as da plataforma, gravadas com pessoas e pesquisas inventadas. Os números e os estudos são os da consulta pública de hoje.</p>
+<ul class="lista">
+<li><b>HyperFrames</b><span>Transforma código em vídeo. Já testei aqui em 1920 × 1080, a 60 quadros por segundo. Licença Apache 2.0.</span></li>
+<li><b>GSAP</b><span>Dá o ritmo dos movimentos e das letras. Licença gratuita própria.</span></li>
+<li><b>three.js e gl-transitions</b><span>Colocam telas e papéis em três dimensões e fazem as passagens entre cenas. Licença MIT.</span></li>
+<li><b>ElevenLabs</b><span>Voz, trilha original e efeitos. As duas leituras desta página usaram cerca de 2% dos créditos do mês.</span></li>
+</ul>
+<p class="nota" style="color:#3d5a4a">O Remotion, mais conhecido, ficou de fora: a licença gratuita dele fala em pessoa física, empresa pequena e organização sem fins lucrativos, e não cita órgão público.</p>
+<h2 style="margin-top:52px">O que você recebe</h2>
+<ul class="lista">
+<li><b>Filme principal</b><span>Cerca de 2min30s, na horizontal, em Full HD, para evento, site e YouTube. Uma versão com legenda na imagem e outra sem.</span></li>
+<li><b>Corte vertical</b><span>Cerca de 40 segundos, para Instagram e WhatsApp, com legenda.</span></li>
+<li><b>Arquivo de legendas</b><span>Para o YouTube. Deixo também um canto livre para a janela de Libras, se a SEMA gravar a interpretação.</span></li>
+</ul></section></div>
+
+<section class="w"><p class="nota" style="margin-top:0">Créditos, que também entram no fim do filme. Fotos feitas no Acre e publicadas no iNaturalist com licença CC BY 4.0, recortadas: sagui-imperador e borboleta, de Fábio Olmos; floresta com bambu, de Carlos Otávio Gussoni; perereca, de Henrique Nogueira. Satélite: contém dados modificados do Copernicus Sentinel-2, de 2023 a 2025, com as cores realçadas.</p></section>
+
+<script>
+{
+// [quadro, texto, início na voz da Isabela, início na voz do Leo]
+const F=[
+['a1','Que animais vivem nesta floresta?',0,0],['a2','Como a mata muda onde o bambu toma conta?',2.6,2.5],['a3','O que existe nos lagos que o rio deixa para trás?',6,5.8],
+['b1','Há mais de trinta anos, a ciência procura essas respostas nas unidades de conservação do Acre.',10,9.6],['b2','Agora, tudo isso ganha um endereço.',16.8,15.9],
+['c1','A Secretaria do Meio Ambiente abre a nova plataforma de pesquisa do Acre.',20.9,19.3],['c2','Para quem pesquisa, para quem cuida da floresta e para quem quer saber o que já foi descoberto.',26.4,24.3],
+['d1','Ela resolve um problema antigo: o pedido num lugar, o parecer em outro, e o resultado que ninguém mais encontrava.',33,30.2],['d2','Aqui, a pesquisa inteira segue um caminho só, do primeiro documento ao relatório final.',40.8,37.7],
+['e1','Começar é simples. Você cria a conta, apresenta o projeto, inclui a equipe e envia os documentos.',48,44],['e2','Se precisar parar, o rascunho fica guardado.',55.4,50.8],['e3','Depois, é só acompanhar: conferência, dois pareceres técnicos e a decisão da Diretoria.',58.5,53.7],['e4','Quando é a sua vez, a tela diz o que falta.',64.9,60],
+['f1','Pesquisa autorizada, a credencial vai no celular.',68.9,63.4],['f2','No meio da mata, sem sinal, o aplicativo continua funcionando: registra a entrada na unidade e cada coleta, e envia tudo quando a internet volta.',72.5,67],['f3','E o gestor confere a credencial apontando a câmera.',82.8,76.5],
+['g1','Tudo segue a Instrução Normativa que rege a pesquisa nas unidades estaduais e a Lei Geral de Proteção de Dados.',87.1,80.1],['g2','CPF, telefone e e-mail não aparecem em página pública.',94.8,87.1],['g3','Cada documento recebe um código de integridade, que mostra se o arquivo foi alterado.',99.6,91.8],['g4','E a localização de espécie ameaçada fica protegida.',105,96.9],
+['h1','E o conhecimento volta para a sociedade.',109.5,100.7],['h2','Já são 195 estudos, de oito unidades, para buscar por título, autor ou espécie.',112.6,103.6],['h3','Em 117, o texto completo está aberto.',119.6,110],['h4','E cada nova pesquisa autorizada também vai aparecer: o que se estuda, onde, e por qual instituição.',123.3,113.7],
+['i1','Pesquisador, servidor, estudante, morador: a floresta do Acre ainda tem muito para contar.',131.4,120.9],['i2','Qual é a sua pergunta?',139.6,128.5]]
+const C=[
+['a','a1','Três perguntas','0:00 a 0:12','A câmera sobe sem corte: do olho do sagui para a copa, da copa para o rio visto do satélite.','Mata de manhã. Um toque de tambor para cada pergunta.'],
+['b','b1','Trinta anos de busca','0:12 a 0:23','O rio perde a cor e vira a linha. As capas dos estudos passam dos dois lados, de 1991 a 2023. Tudo se apaga e sobra um ponto de luz.','A trilha cresce e para meio segundo antes de “endereço”.'],
+['c','c1','A abertura','0:23 a 0:35','O ponto se abre no mapa do Acre e as unidades acendem uma a uma.','A trilha entra inteira.'],
+['d','d2','O que ela resolve','0:35 a 0:50','Papéis giram soltos no ar. A linha passa por eles e cada um encaixa no lugar.','Cada encaixe marca o tempo da música.'],
+['e','e3','O pedido, passo a passo','0:50 a 1:11','Telas reais em movimento: o projeto é digitado, o rascunho é salvo e as oito etapas avançam com a linha.','Teclas e cliques entram no ritmo.'],
+['f','f2','No meio da mata','1:11 a 1:29','A linha entra na floresta e o sinal cai. A coleta fica no celular e sobe quando a internet volta. O gestor lê o QR.','A música some e fica o som da mata. Volta junto com o sinal.'],
+['g','g3','Norma e segurança','1:29 a 1:52','Ritmo mais calmo, uma ideia por quadro: os dados pessoais se escondem, o código se escreve, o ponto no mapa vira uma região.','Só cordas graves e um pulso.'],
+['h','h2','O que volta para todos','1:52 a 2:14','Voltam as capas, agora com a busca: a palavra digitada reorganiza os estudos na tela.','Ponto mais alto da trilha.'],
+['i','i2','A pergunta é sua','2:14 a 2:30','A câmera desce até o olho da perereca. A linha para embaixo da frase e vira o campo de busca. Entram as logos do Governo do Acre e da SEMA.','A trilha recolhe. Último toque, igual ao da abertura.']]
+const $=i=>document.getElementById(i),palco=$('palco'),DUR={isabela:141.3,leo:130.1},som=new Audio(),col={isabela:2,leo:3}
+let voz='isabela',at=-1; som.preload='none'; som.src='isabela.mp3'
+const im={}
+for(const k of [...F.map(f=>f[0]),'i3']){const i=new Image();i.alt='';i.decoding='async';i.src=k+'.webp';palco.prepend(i);im[k]=i}
+const ini=(l)=>F.find(f=>f[0][0]===l)[col[voz]]
+const mostra=k=>{for(const x in im)im[x].classList.toggle('on',x===k)}
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
+$('trilho').innerHTML=C.map(c=>`<button type="button" data-ir="${c[0]}" aria-label="Ir para a cena ${c[2]}"><i><b></b></i></button>`).join('')
+$('cenas').innerHTML=C.map(c=>`<article class="cena"><button type="button" data-ir="${c[0]}" aria-label="Tocar a partir da cena ${c[2]}"><img src="${c[1]}.webp" alt="Quadro da cena ${c[2]}" loading="lazy" width="1280" height="720"></button><div><div class="h"><h3>${c[2]}</h3><span>${c[3]}</span></div><p class="f">${F.filter(f=>f[0][0]===c[0]).map(f=>f[1]).join(' ')}</p><dl><dt>Imagem</dt><dd>${c[4]}</dd><dt>Som</dt><dd>${c[5]}</dd></dl></div></article>`).join('')
+const seg=[...$('trilho').children],medir=()=>C.forEach((c,i)=>{const a=ini(c[0]),b=C[i+1]?ini(C[i+1][0]):DUR[voz];seg[i].style.flex=(b-a)+' 1 0'})
+function pinta(){
+  const t=som.currentTime,j=col[voz];let n=0;while(n+1<F.length&&F[n+1][j]<=t)n++
+  if(n!==at){at=n;mostra(F[n][0]);$('fala').textContent=F[n][1]}
+  C.forEach((c,i)=>{const a=ini(c[0]),b=C[i+1]?ini(C[i+1][0]):DUR[voz];seg[i].querySelector('b').style.width=Math.max(0,Math.min(1,(t-a)/(b-a)))*100+'%'})
+  $('tempo').textContent=mmss(t)+' de '+mmss(DUR[voz]); if(!som.paused)requestAnimationFrame(pinta)
+}
+const toca=()=>som.play().catch(()=>{$('fala').textContent='O navegador não deixou tocar o som. Toque de novo.'})
+const ir=s=>{const f=()=>{som.currentTime=s;at=-1;pinta()};if(som.readyState>0)f();else{som.addEventListener('loadedmetadata',f,{once:true});som.load()}}
+som.addEventListener('play',()=>{palco.classList.add('tocando');requestAnimationFrame(pinta)})
+som.addEventListener('pause',()=>{palco.classList.remove('tocando');$('toca').querySelector('span').lastChild.textContent='Continuar'})
+som.addEventListener('ended',()=>{mostra('i3');at=-1;$('fala').textContent='Logos do Governo do Acre e da SEMA, com o endereço do site.';$('toca').querySelector('span').lastChild.textContent='Ver de novo'})
+$('toca').addEventListener('click',()=>som.paused?toca():som.pause())
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ir]'),v=e.target.closest('[data-v]')
+  if(b){ir(ini(b.dataset.ir)+.01);toca();if(b.closest('.cena'))palco.scrollIntoView({block:'center'})}
+  if(v&&v.dataset.v!==voz){const tocando=!som.paused,n=Math.max(0,at);voz=v.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===v));som.src=voz+'.mp3';medir();ir(F[n][col[voz]]+.01);if(tocando)toca()}
+})
+medir();mostra('i2');$('fala').textContent='“Qual é a sua pergunta?” é a última frase do filme.';$('tempo').textContent='0:00 de '+mmss(DUR.isabela)
+}
+</script></body></html>

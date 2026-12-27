@@ -5,6 +5,9 @@
 
 ## Estado atual — 27/12/2026
 
+- **Filme de lançamento da plataforma de pesquisa (27/12, no ramo `claude/brave-ritchie-y2088f`)**: roteiro com prévia (quadros e duas vozes) pronto, esperando a
+  aprovação do dono. Material e regras em `scripts/filme-pesquisa/README.md`. **Falta o dono**: escolher a voz, dizer o endereço final e confirmar a frase do
+  "problema antigo". Só depois produzir o filme.
 - **ASL Fase 2: Livro de demandas e Mapa do recurso (27/12, na `main`)**: duas abas novas ao lado da Mesa de decisões em `pages/asl.html`.
   Migration 429 JÁ aplicada em produção (tema de cada demanda; a separação real está só no banco). Sem mudança em `pwa/sw.js`.
 - **Pesquisas publicadas, página nova com o voo (27/12, na `main`)**: rolar aproxima do Acre visto por satélite até a lista
