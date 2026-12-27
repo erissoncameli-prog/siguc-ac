@@ -20,6 +20,9 @@
   e sem mudança em `pwa/sw.js`. Em produção o módulo ainda não tem viagem, abastecimento, defeito nem ordem: as telas abrem vazias.
   **Falta**: conferir com dado real e num celular. **Achado no banco, não mudado**: cancelar uma ordem de serviço não devolve o veículo à agenda (a tela avisa), e
   registrar uma ordem já concluída não renova a revisão ligada a ela.
+- **Roteiro do vídeo "O CAR nas unidades de conservação" (27/12, no ramo `claude/brave-ritchie-y2088f`)**: apresentado ao dono, esperando aprovação (link e regras em `scripts/filme-pesquisa/README.md`).
+  **Defeito achado: alertas do DETER repetidos.** `monitorar-alertas` reconhece o alerta pelo `gid` do INPE, que muda a cada publicação: em dezembro entraram 1.850 linhas para 285 alertas do Acre. Infla mapa, painel e API do DIMA.
+  Também faltam alertas de antes de 28/11 (a coleta só pegava uma parte). Corrigir: chave por data + desenho, apagar as repetições e recarregar o ano pelo INPE. Espera o "sim" do dono.
 - **Vídeo das nove unidades, 2ª versão (27/12, na `main` com o "sim" do dono)**: pedidos do dono: Rio Liberdade com os 126 mil ha do decreto, mapa em relevo 3D como no filme, "Antimarí" e logos sem fundo branco.
   Limite refeito pelo memorial do Decreto 9.716/2004 (`scripts/filme-pesquisa/unidades/liberdade.py`) e desmatamento medido nele: 4.977,7 ha. Vídeos entregues na conversa. Na página de entrada, as logos
   ficam soltas sobre a imagem, em versão clara, e o quadro do celular acompanha a largura.

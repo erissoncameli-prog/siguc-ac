@@ -57,3 +57,11 @@ alto e, no fim, as nove aparecem juntas com o total. Fica livre o que a página 
 2. `sh unidades/monta.sh <projeto> <sat> DMSans.ttf <pasta .bin com esbuild, ao lado do three>`; `python3 unidades/som.py voz.mp3 <sons do filme> som.wav` e, para a página, de novo com `pagina` no fim.
 3. `node filme/grava.js <projeto> 0.mp4 0 24.9 index.html 1500x1200` (um trecho por núcleo, até 99,6 s).
 4. `sh unidades/junta.sh trechos.txt som-pagina.wav pagina.mp4` e `sh unidades/junta.sh trechos.txt som.wav divulgacao.mp4 <projeto>/a/logos-topo.png`.
+
+## Vídeo "O CAR nas unidades de conservação" (pasta `car/`)
+**Só o roteiro existe (27/12/2026), à espera da aprovação do dono**: artifact "Roteiro: o CAR nas unidades de conservação" (https://claude.ai/artifact/9zw8GzQ8TLVyQ6xKQE81Wv), com a narração, as 13 cenas, as fontes e o que ficou de fora.
+- `dados.py` baixa o CAR (SICAR) e os alertas (INPE) e conta; `quadros.js` desenha os quadros sobre o relevo das nove unidades. O CAR baixado não fica no repositório.
+- Nunca mostrar número de cadastro, nome, CPF ou município: imóvel de exemplo é desenho inventado e diz "Exemplo ilustrativo".
+- **Alerta de desmatamento se conta no INPE, não no banco**: `alertas_ambientais` repete o mesmo alerta a cada publicação do DETER (85 reais × 136 no banco, em 12 meses, nas nove unidades).
+- Terra pública = Parque Chandless e as cinco florestas; o CAR é permitido nas duas APAs e na ARIE. A frase é sempre "imóvel particular não cabe": comunidade tradicional pode ter cadastro próprio.
+- Redeclaração é indício ("pode ter voltado"), nunca fraude. O SICAR não diz quem cancelou nem quando.
