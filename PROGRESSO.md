@@ -5,12 +5,12 @@
 
 ## Estado atual — 27/12/2026
 
-- **Fotos e vídeos da tela de entrada cadastrados em Configurações (27/12, no ramo `claude/brave-ritchie-y2088f`, falta o "sim" do dono para a `main`)**: aba
+- **Fotos e vídeos da tela de entrada cadastrados em Configurações (27/12, na `main` com o "sim" do dono)**: aba
   nova Tela inicial, como no DIMA: anexar, trocar, remover, pôr na ordem, legenda e crédito do autor, com prévia; só muda para o público em "Publicar". Migration
   431 JÁ aplicada (bucket `tela-inicial`, função e as cinco fotos escolhidas pelo dono já na lista). A entrada também voltou a ter as logos.
   Junto: botão desligado parecia ligado em todas as telas de mesa (`css/mesa.css`), corrigido.
-  **Falta**: publicar na `main` e o dono conferir com as imagens dele.
-- **Filme de lançamento da plataforma de pesquisa (27/12, no ramo `claude/brave-ritchie-y2088f`)**: roteiro aprovado pelo dono e filme ENTREGUE na
+  **Falta**: o dono conferir anexando um arquivo dele (o envio ao Storage só foi testado com banco falso).
+- **Filme de lançamento da plataforma de pesquisa (27/12, scripts na `main`)**: roteiro aprovado pelo dono e filme ENTREGUE na
   conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
   **Falta o dono**: assistir e conferir a pronúncia; antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
 - **Senha do Copernicus estava exposta (27/12)**: dois arquivos Word na raiz do repositório público (e abertos também pelo site) traziam a senha, o
