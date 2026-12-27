@@ -40,4 +40,4 @@ for w in json.load(open(PAL)):
     if not marca: k = desloca(w['start']); fala.append([w['text'], round(w['start'] + k, 3), round(w['end'] + k, 3)])
     if w['text'].endswith(']'): marca = False
 json.dump(fala, open(S / 'd/palavras.json', 'w'), ensure_ascii=False)
-r = subprocess.run([str(NM / '.bin/esbuild'), str(AQUI / 'src/filme.js'), '--bundle', '--format=iife', '--minify-syntax', f'--outfile={S}/filme.js', '--log-level=warning'], env={'NODE_PATH': str(NM), 'PATH': '/usr/bin:/bin:/usr/local/bin:/opt/node22/bin'}, capture_output=True, text=True); print(r.stderr or 'ok', len(fala), 'palavras')
+r = subprocess.run(['esbuild', str(AQUI / 'src/filme.js'), '--bundle', '--format=iife', '--minify-syntax', f'--outfile={S}/filme.js', '--log-level=warning'], env={'NODE_PATH': str(NM), 'PATH': f'{NM.resolve()}/.bin:/usr/bin:/bin:/usr/local/bin:/opt/node22/bin'}, capture_output=True, text=True); print(r.stderr or 'ok', len(fala), 'palavras')
