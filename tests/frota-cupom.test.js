@@ -3,6 +3,7 @@
 const { test, expect } = require('@playwright/test')
 const fs = require('fs'), path = require('path'), crypto = require('crypto')
 const F = require('./fixtures/frota-servidor-falso')
+const M = require('./fixtures/frota-mesa.js')
 const FOTO = require('./fixtures/leitor-fotos')
 const C = require('../js/frota-cupom'), L = require('../js/leitor-foto')
 
@@ -186,39 +187,30 @@ test('postos usados há pouco: os meus primeiro, um toque escolhe e outro desfaz
 })
 
 // ── Mesa ──
-test('mesa: selo de cupom repetido, nota no detalhe e pergunta antes de pagar duas vezes', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 860 })
-  await page.route('**/*', r => new URL(r.request().url()).origin === new URL(F.BASE).origin ? r.continue() : r.abort())
-  await page.addInitScript({ path: path.join(__dirname, 'fixtures', 'supabase-falso.js') })
-  const k = chave(10482), base = { status: 'pendente', modelo: 'Hilux', placa: 'QLX1A23', motorista_nome: 'João', data_hora: agora.toISOString(), litros: 40, litros_final: 40, valor_total: 260, valor_final: 260, preco_litro: 6.5, medida_no_abastecimento: 48300 }
-  await page.addInitScript(linhas => {
-    localStorage.setItem('siguc_tema', 'claro'); window.__rpc = []
-    const orig = window.supabase.createClient, TAB = { vw_frota_abastecimentos_detalhe: linhas, frota_contratos_combustivel: [{ id: 'c1', numero: '10/2026', fornecedor: 'Posto X' }] }
-    window.supabase.createClient = (...a) => new Proxy(orig(...a), { get: (t, p) => p === 'from' ? n => {
-      if (!TAB[n]) return t.from(n)
-      const q = { then: (ok, er) => Promise.resolve({ data: TAB[n], error: null }).then(ok, er) }; for (const m of ['select', 'eq', 'order', 'limit']) q[m] = () => q; return q
-    } : p === 'rpc' ? (f, x) => { window.__rpc.push([f, x]); return t.rpc(f, x) } : t[p] })
-  }, [{ ...base, id: 'a1', codigo: 'ABAST-2026-0002', cupom_chave: k, cupom_qr: qr(k), cupom_repetido: 'ABAST-2026-0001, NAB4C56' }, { ...base, id: 'a2', codigo: 'ABAST-2026-0003', cupom_chave: null }])
-  await page.goto(`${F.BASE}/pages/frota-abastecimentos.html`)
-  const linha = page.locator('#tbody tr', { hasText: 'ABAST-2026-0002' })
-  await expect(linha).toContainText('Cupom repetido')
-  await expect(page.locator('#tbody tr', { hasText: 'ABAST-2026-0003' })).not.toContainText('Cupom repetido')
-  await linha.getByRole('button', { name: 'Ver' }).click()
-  await expect(page.locator('#det-corpo')).toContainText('10482, série 1')
-  await expect(page.locator('#det-corpo')).toContainText('a mesma nota está em ABAST-2026-0001, NAB4C56')
-  await expect(page.getByRole('link', { name: 'Abrir a nota na Sefaz' })).toHaveAttribute('href', qr(k).replace(/\|/g, '|'))
+test('mesa: cupom repetido vem primeiro, leva ao outro abastecimento e pergunta antes de pagar duas vezes', async ({ page }) => {
+  const k = chave(10482), um = M.abastecimento('a1', { cupom_chave: k, cupom_qr: qr(k), cupom_repetido: 'ABAST-2026-a3' })
+  await M.abrir(page, 'frota-abastecimentos', { abastecimentos: [M.abastecimento('a2'), um, M.abastecimento('a3', { status: 'validado', cupom_chave: k, cupom_repetido: 'ABAST-2026-a1' })] })
+  const ficha = page.locator('#fab-ficha')
+  await expect(page.locator('#fab-grupos .imt-grupo').first()).toContainText('Cupom repetido')
+  await page.locator('#fab-grupos [data-imt-abrir="a1"]').click()
+  await expect(ficha).toContainText('10482, série 1')
+  await expect(ficha).toContainText('a mesma nota está em ABAST-2026-a3')
+  await expect(page.getByRole('link', { name: 'Abrir a nota na Sefaz' })).toHaveAttribute('href', qr(k))
+  await expect(ficha.locator('[data-imt-acao="rejeitar"]')).toHaveClass(/imt-btn-ouro/)      // o caminho sugerido é rejeitar
   await foto(page, 'mesa')
-  await page.keyboard.press('Escape')
-  const validou = () => page.evaluate(() => window.__rpc.filter(c => c[0] === 'frota_validar_abastecimento').map(c => c[1].p_id))
-  await linha.getByRole('button', { name: 'Validar' }).click()
-  await page.selectOption('#vl-contrato', 'c1'); await page.locator('#btn-confirmar-validar').click()
+  await ficha.locator('[data-imt-abrir="a3"]').click()
+  await expect(ficha).toContainText('Validado')
+  await page.locator('#fab-grupos [data-imt-abrir="a1"]').click()
+  const validou = async () => (await M.pedidos(page)).filter(c => c.fn === 'frota_validar_abastecimento').map(c => c.args.p_id)
+  await ficha.locator('[data-imt-acao="validar"]').click()
+  await page.selectOption('#fab-contrato', 'c1'); await ficha.locator('[data-ok]').click()
   await page.getByRole('button', { name: 'Cancelar' }).last().click()
   expect(await validou()).toEqual([])
-  await page.locator('#btn-confirmar-validar').click()
-  await page.getByRole('button', { name: 'Validar mesmo assim' }).click()
+  await ficha.locator('[data-ok]').click()
+  await page.getByRole('button', { name: 'Validar mesmo assim' }).last().click()
   await expect.poll(validou).toEqual(['a1'])
-  await page.fill('#busca', 'nota 10482')
-  await expect(page.locator('#tbody tr')).toHaveCount(1)
+  await page.fill('#fab-busca', 'nota 10482')
+  await expect(page.locator('#fab-grupos .imt-linha')).toHaveCount(2)
 })
 
 // ── Regras, sem navegador ──

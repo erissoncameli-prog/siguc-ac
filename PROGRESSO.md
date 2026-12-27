@@ -5,6 +5,12 @@
 
 ## Estado atual — 27/12/2026
 
+- **Frota em colunas (27/12, no ramo `claude/lucid-keller-tgctzx`, espera o "sim" do dono para ir à `main`)**: etapa 3 do plano
+  `docs/visual/plano-listas.md`. Agenda de Viagens (aprovar dentro do detalhe, linha do tempo em outra aba), Abastecimentos, Manutenção (defeitos, revisões e
+  ordens numa lista só), Minhas Tarefas e Solicitar Viagem ("Pedir viagem" e "Minhas viagens"). O sino passa a abrir a viagem certa. Ajuda refeita. Sem migration
+  e sem mudança em `pwa/sw.js`. Em produção o módulo ainda não tem viagem, abastecimento, defeito nem ordem: as telas abrem vazias.
+  **Falta**: conferir com dado real e num celular. **Achado no banco, não mudado**: cancelar uma ordem de serviço não devolve o veículo à agenda (a tela avisa), e
+  registrar uma ordem já concluída não renova a revisão ligada a ela.
 - **Senha do Copernicus estava exposta (27/12)**: dois arquivos Word na raiz do repositório público (e abertos também pelo site) traziam a senha, o
   identificador e a chave das imagens Sentinel. Apagados da `main` com o "sim" do dono; continuam no histórico do GitHub.
   **Falta (só o dono pode)**: trocar a senha da conta e criar outra chave no Copernicus, e pôr a nova em `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` na Vercel.

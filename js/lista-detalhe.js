@@ -11,6 +11,7 @@
 // def (regras, sem tela):
 //   campos: { chave: { titulo, valor(d), opcoes: { id: { rotulo, curto, dica, urgente } } }  ou  { titulo, valor(d), nome(d), grupo(d): nome curto, sem, ordem(a, b) } }
 //           o 1º campo é o principal: grupos da lista e atalhos do celular
+//           soAgrupar: true = serve para agrupar a lista, mas não aparece nos filtros
 //           valor pode ser uma lista (o item responde a qualquer um deles); `todos` = lista suspensa, para campo com muitas opções
 //   marcas: { chave: { rotulo, vale(d, filtro) } }   texto(d): onde a busca procura
 //   antiga(d): fica fora até a pessoa pedir          ordenar(lista): ordem dentro do grupo
@@ -64,12 +65,15 @@ function imtAgrupar(def, lista, por, fixadas = []) {
   return grupos
 }
 
+const IMT_DESCARTAR = { titulo: 'Descartar o que foi digitado?', texto: 'O registro ainda não foi salvo.', ok: 'Descartar', cancelar: 'Continuar digitando', perigo: true }
+
 // ── Tela ────────────────────────────────────────────────────────────
 // cfg: { id, ficha, el, acoes, chave, eu(), def, lista(), agrupar: { campo: 'rótulo' }, textos, fichaLarga, larga, media, vaziaInteira,
 //        topoAcoes(estreita) → html, pe() → html no fim dos filtros,
 //        linha(d) → { nome, titulo, meta (html), sit, nivel, extra (html) },
 //        buscar(id) → { data, error }, cabeca(d), topo(d), passo(d) → { texto, acao, rotulo, html }, corpo(d),
-//        acao(nome, d, botao), clique(ev), aoAbrir(id, auto), aoFechar(), msg(erro), aoFiltrar(filtro), agruparDe: campo inicial }
+//        acao(nome, d, botao), clique(ev), aoAbrir(id, auto), aoFechar(), msg(erro), aoFiltrar(filtro), agruparDe: campo inicial,
+//        aoDesenhar(ficha): o detalhe acabou de ser escrito (ex.: assinar fotos) }
 //
 // Ficha própria (cfg.propria = { titulo(), el, abrir(id, { auto }), fechar(), podeSair(), ocupada() }): quando a tela já tem uma ficha
 // pronta, usada também em outras páginas. A peça cuida só do lugar (coluna, gaveta, tela inteira) e da seleção. A ficha confere se
@@ -244,7 +248,7 @@ function imtCriar(cfg) {
       return `<button type="button" class="imt-op${on ? ' on' : ''}${o.urgente && o.n ? ' urgente' : ''}" aria-pressed="${on}" data-imt-op="${campo}" data-v="${esc(o.id)}" data-k="${campo}-${esc(o.id)}"><span>${esc(o.rotulo)}</span><span class="imt-n">${o.n}</span></button>`
     }
     const suspensa = (k, c) => `<div class="imt-fac imt-fac-sel"><label class="imt-fac-tit" for="${id}-sel-${k}">${esc(c.titulo)}</label><select class="form-control" id="${id}-sel-${k}" data-imt-sel="${k}" data-k="sel-${k}"><option value="">${esc(c.todos)}</option>${fac.campos[k].map(o => `<option value="${esc(o.id)}"${T.filtro[k] === o.id ? ' selected' : ''}>${esc(o.rotulo)} (${o.n})</option>`).join('')}</select></div>`
-    const blocos = Object.entries(def.campos).map(([k, c]) => c.todos ? suspensa(k, c) : fac.campos[k].length ? `<section class="imt-fac"><h3 class="imt-fac-tit">${esc(c.titulo)}</h3>${fac.campos[k].map(o => opcao(k, o)).join('')}</section>` : '').join('')
+    const blocos = Object.entries(def.campos).filter(([, c]) => !c.soAgrupar).map(([k, c]) => c.todos ? suspensa(k, c) : fac.campos[k].length ? `<section class="imt-fac"><h3 class="imt-fac-tit">${esc(c.titulo)}</h3>${fac.campos[k].map(o => opcao(k, o)).join('')}</section>` : '').join('')
     const marcas = Object.entries(def.marcas || {}).map(([k, m]) => `<label class="imt-marca"><input type="checkbox" data-imt-marca="${k}" data-k="m-${k}"${T.filtro[k] ? ' checked' : ''}><span>${esc(m.rotulo)}</span><span class="imt-n">${fac.marcas[k]}</span></label>`).join('')
     const fim = marcas + limpar('limpar')
     trocar(el('filtros'), `<div class="imt-cab"><h2 class="imt-cab-tit">Filtros</h2><button type="button" class="imt-min" data-imt="filtros-min" data-k="min">Minimizar</button></div>
@@ -427,6 +431,7 @@ function imtCriar(cfg) {
   function fichaDesenhar() {
     const p = passoHTML()
     ficha.innerHTML = `${cabecaHTML(cfg.cabeca(T.det))}<div class="imt-det-corpo">${cfg.topo(T.det)}<section class="imt-passo" id="${id}-passo"${p ? '' : ' hidden'}>${p}</section>${cfg.corpo(T.det)}</div>`
+    if (cfg.aoDesenhar) cfg.aoDesenhar(ficha)
   }
   function fechar(semFoco) {
     if (!T.gaveta) return
@@ -483,7 +488,7 @@ function imtCriar(cfg) {
   // Trocar de item, fechar ou cancelar com algo digitado pergunta antes.
   async function podeDescartar() {
     if (propria) return propria.podeSair()
-    if (T.form && T.form.sujo && !(await sigucConfirmar({ titulo: 'Descartar o que foi digitado?', texto: 'O registro ainda não foi salvo.', ok: 'Descartar', cancelar: 'Continuar digitando', perigo: true }))) return false
+    if (T.form && T.form.sujo && !(await sigucConfirmar(IMT_DESCARTAR))) return false
     if (T.form) fecharForm()
     return true
   }
@@ -501,7 +506,8 @@ function imtCriar(cfg) {
 
 // ── Janela ──────────────────────────────────────────────────────────
 // Só para cadastro novo e listas de apoio; ação sobre um item é formulário dentro do detalhe.
-function imtJanela(titulo, corpo, rotuloOk, largura) {
+// soConsulta: a janela só pesquisa; não há o que perder ao fechar.
+function imtJanela(titulo, corpo, rotuloOk, largura, { soConsulta } = {}) {
   const ov = document.createElement('div')
   ov.className = 'modal-overlay aberto imt-ov'   // imt-ov: acima da gaveta do detalhe (z 250)
   ov.innerHTML = `<div class="modal imt-janela" style="max-width:${largura || 560}px" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
@@ -510,7 +516,13 @@ function imtJanela(titulo, corpo, rotuloOk, largura) {
     <div class="modal-footer"><button type="button" class="btn btn-secondary" data-fechar>Cancelar</button><button type="button" class="btn btn-primary" data-ok>${esc(rotuloOk)}</button></div></div>`
   document.body.appendChild(ov)
   const fechar = () => ov.remove()
-  ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('[data-fechar]')) fechar() })
+  // Fechar com algo digitado pergunta antes, como no formulário do detalhe (o Esc também passa por aqui: js/janelas.js clica no X)
+  let sujo = false
+  ov.addEventListener('input', () => { sujo = !soConsulta })
+  ov.addEventListener('click', async ev => {
+    if (ev.target !== ov && !ev.target.closest('[data-fechar]')) return
+    if (!sujo || await sigucConfirmar(IMT_DESCARTAR)) fechar()
+  })
   setTimeout(() => { const i = ov.querySelector('.modal-body input, .modal-body select, .modal-body textarea'); if (i) i.focus() }, 30)
   return { el: ov, fechar, ok: ov.querySelector('[data-ok]') }
 }

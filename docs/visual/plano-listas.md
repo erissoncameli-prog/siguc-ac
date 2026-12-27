@@ -23,7 +23,7 @@ As outras telas ficam como estão.
 | 0 | Peça comum tirada da tela do IMAC, sem mudança visível | feita (27/12) |
 | 1 | Avisos, Cancelamentos observados e Pesquisas | feita (27/12) |
 | 2 | Água: Conferência e Laudos | no site (27/12) |
-| 3 | Frota: Viagens, Abastecimentos, Manutenção, Tarefas, Solicitar | a aprovar |
+| 3 | Frota: Viagens, Abastecimentos, Manutenção, Tarefas, Solicitar | feita no ramo (27/12), espera o "sim" para ir ao site |
 | 4 | Brigadas e Biomonitor: as duas validações e Equipamentos | a aprovar |
 | 5 | Cadastros, em duas partes | a aprovar |
 | 6 | Painéis | opcional |

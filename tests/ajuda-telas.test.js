@@ -29,7 +29,12 @@ const TABELAS = {
 }
 // Telas cujo guia precisa de um item na lista
 const { coleta } = require('./fixtures/agua-mesa.js')
+const F = require('./fixtures/frota-mesa.js')
+const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
+  'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
+  'frota-solicitar': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] }, 'frota-viagens': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] },
+  'frota-manutencao': { vw_frota_comunicados_manutencao: [F.comunicado('c1')] }, 'frota-abastecimentos': { vw_frota_abastecimentos_detalhe: [F.abastecimento('b1')] },
   'agua-laudos': { vw_agua_coletas_detalhe: [coleta('A', 'Xapuri', '2026-11-10')] },
   'agua-conferencia': { agua_coletas: [coleta('A', 'Xapuri', '2026-03-10', { status: 'quarentena', quarentena_motivo: 'pH fora da escala' })], vw_agua_coletas_detalhe: [coleta('A', 'Xapuri', '2026-03-10', { status: 'quarentena' })] },
 }
@@ -48,8 +53,8 @@ const RPCS = {
 const TELAS = {
   'dashboard-executivo': '.nivel-tabs', 'unidades': '#tab-lista tbody tr', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
-  'frota-tarefas': '#lista-pendentes > *', 'frota-solicitar': '#f-destino', 'frota-viagens': '#card-timeline .frota-tl-chip', 'frota-dashboard': '.rank-tabbar',
-  'frota-administrar': '.mesa-abas', 'frota-manutencao': '#card-comunicados', 'frota-abastecimentos': '#tbody', 'frota-contratos': '#tbody-fontes',
+  'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
+  'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#tbody-fontes',
   'frota-veiculos': '#aba-veiculos', 'frota-inspecoes': '#tbody-itens', 'frota-desempenho': '#tbody-pendentes',
   'validacao-campo': '#lista-registros > *', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#aba-brigadas',
   'biomonitor-validacao': '#stats-bar > *', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#stats-bar > *', 'biomonitor-equipamentos': '#tbody-equip',
@@ -66,7 +71,7 @@ const SEM_ALVO = {
   'boletim-fazer': ['Data', 'Avisos'], 'socio-pedir': ['Para quê', 'Até quando', 'Agora é com você'],
   'campo-validar': ['Leia os dados', 'Veja o lugar', 'Decida', 'Agora é com você'],
   'ninhos-transferir': ['Confira os números', 'Agora é com você'],
-  'frota-aprovar': ['Leia o pedido', 'Escolha o veículo', 'Escolha o motorista', 'Agora é com você'],
+  'frota-aprovar': ['Escolha o veículo', 'Escolha o motorista', 'Agora é com você'],
   'frota-validar-abast': ['Escolha o contrato', 'Corrija, se precisar', 'Agora é com você'],
   'fogo-consultar': ['Escolha o nome'], 'ucs-comparar': ['Volte para comparar'],
   'car-gerar': ['Aguarde o resultado', 'Clique nos números', 'Refine a busca', 'Baixe o relatório'],

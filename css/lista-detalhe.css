@@ -16,6 +16,9 @@
 .imt-area { min-width: 0; }
 .imt-falha { color: var(--erro); }
 
+/* Tela aberta dentro de uma aba de outra (?embed=1): não há barra de cima para descontar */
+.app-layout-embed { --header-h: 0px; }
+
 .imt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 .imt.media { grid-template-columns: clamp(190px, 27%, 236px) minmax(0, 1fr); }
 .imt.media.sem-filtros { grid-template-columns: 44px minmax(0, 1fr); }

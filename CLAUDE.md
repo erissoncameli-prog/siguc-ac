@@ -1551,7 +1551,7 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
 
 ## Regra do sistema — lista de trabalho em colunas (peça comum, 27/12/2026)
 `js/lista-detalhe.js` + `css/lista-detalhe.css` (prefixo `imt`): filtros, lista agrupada e detalhe com UM botão principal. Usada por Demandas ao
-IMAC, Cancelamentos, Avisos, Pesquisas, Conferência e Laudos da Água; as próximas telas e como converter estão em `docs/visual/plano-listas.md`.
+IMAC, Cancelamentos, Avisos, Pesquisas, Conferência e Laudos da Água, e na Frota por Viagens, Abastecimentos, Manutenção, Tarefas e Solicitar; as próximas telas e como converter estão em `docs/visual/plano-listas.md`.
 - **A tela diz o quê, a peça diz como.** A tela declara `def` (campos de filtro, busca, ordem), linha, detalhe e ações em `imtCriar({...})`. Largura, gaveta,
   contagem dos filtros, fixar, preferências, Esc, foco e a pergunta antes de descartar ficam só na peça: nunca repetir numa tela.
 - **1º campo da `def` = o grupo**: o que fazer, ou de quem é a vez. Cada item cai em um grupo só. O número de cada filtro = as linhas depois do clique.
@@ -1561,11 +1561,21 @@ IMAC, Cancelamentos, Avisos, Pesquisas, Conferência e Laudos da Água; as próx
 - **Ficha própria (`propria`)**: tela com ficha pronta, usada também em outras páginas, não a refaz. A peça dá o lugar (coluna, gaveta, **Tela cheia**) e a seleção; a
   ficha confere se pode sair e chama `T.receber(id)`, `T.titulo()` e `T.terminou(id)`. Enquanto há item nela, a peça nunca o troca sozinha.
 - Campo com muitas opções leva `todos` (lista suspensa); `valor` pode ser uma lista. Filtros atrás do botão: ele mostra quantos estão ligados e a lista diz "12 de 228".
-- Ler de novo o item depois de uma ação: `tela.abrir(id, { manter: true })` (mesma altura, sem esqueleto).
+- Ler de novo o item depois de uma ação: `tela.abrir(id, { manter: true })` (mesma altura, sem esqueleto). `aoDesenhar(ficha)` roda depois de cada desenho do
+  detalhe (assinar fotos). Campo `soAgrupar` serve para agrupar e não vira filtro.
+- **`imtJanela` também pergunta antes de descartar o que foi digitado**; janela que só pesquisa passa `{ soConsulta: true }`.
 - Preferências por aparelho em `localStorage` (`siguc_imac_tela`, `siguc_canc_tela`, `siguc_avisos_tela`, `siguc_pesquisas_tela`, `siguc_agua_conferencia_tela`, `siguc_agua_laudos_tela`); fixadas são por pessoa.
 - **Tela montada por `js/<tela>.js`**: `paginasDeMesa()` (`scripts/inventario-visual.js`) procura `gerarLayout('…')` também nos scripts da página. Pesquisas
   escapava do inventário e dos testes de aparência e de Ajuda por isso.
-- Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`.
+- **Frota (27/12/2026)**: o que as cinco telas repetem fica em `js/frota-mesa.js` (prefixo `frm`): página, abas e item no endereço (`?ver=`, `?item=`), consulta sem o
+  corte de 1.000 linhas (`frmTudo`), gravar com aviso (`frmGravar`), fotos, localização e o que uma viagem mostra. Cada tela só declara o seu (`fvg`/`fva`/`fvl`
+  viagens, `fab`, `fmn`, `fta`, `fso`). Resolvido um item, o seguinte da fila abre sozinho (`frmSeguinte`).
+  - Aba de `frota-administrar.html` que é tela em colunas leva `janela: true`: o iframe ocupa o resto da janela e rola por dentro.
+  - Dia digitado ou gravado é o do computador (`frmDia`), nunca `toISOString()`: depois das 19h, no Acre, ele já dá o dia seguinte.
+  - UPDATE direto recusado pela RLS volta sem erro e sem linha: `fmnMudar` confere o que voltou.
+  - Variável de CSS que usa token da mesa vai no escopo de `.main-content`, nunca em `body.mesa` (lá o token não existe e a cor cai na reserva).
+- Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`,
+  `tests/frota-mesa.test.js` (banco falso com memória em `tests/fixtures/frota-mesa.js`).
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha
@@ -2578,7 +2588,7 @@ duas gerações de dado — cai no texto livre nas viagens antigas),
   "ficar no histórico da viagem" e a visibilidade certa por motorista
   (a RLS da 235 delega pra policy da própria `frota_viagens`: o
   motorista da filha só vê os nomes apontados pro veículo dele). Na
-  tela de aprovação (`ativarModoMultiplo`/`ativarModoMultiploG`), a
+  tela de aprovação (`_fvaDividir` em `js/frota-viagens-aprovar.js`/`ativarModoMultiploG` no app), a
   distribuição inicial é automática e igualitária (round-robin, só
   quando a viagem tem lista estruturada — `fpDistribuirLinhas`); o
   gestor remaneja depois pelo seletor de cada chip (`fpMoverPassageiro`
@@ -2645,9 +2655,9 @@ Toda lista de viagem, em QUALQUER superfície, se divide em três blocos:
 são SUB-ABAS em chip (`fmChipsHTML`, o mesmo controle do Histórico do
 motorista) e "Em andamento" fica FIXA acima delas — é a única que exige
 atenção agora e quase sempre tem 0 ou 1 card; esconder atrás de aba
-faria caçar o que devia saltar aos olhos. Nas telas de mesa os três
-blocos são cabeçalhos na própria tabela (há espaço vertical, e
-frota-viagens.html ainda tem filtro de período). Definição única em
+faria caçar o que devia saltar aos olhos. Na mesa, "Minhas viagens"
+agrupa por eles e a Agenda de Viagens abre por "o que fazer", com
+"Quando" (os três blocos) no Agrupar por. Definição única em
 `js/frota-viagens-status.js` (`fvStatus`, `fvGrupo`, `fvAgrupar`,
 `fvLabel`, `fvBadge`, `fvExplicacao`, `fvAtrasada`, `fvAtivas`) —
 mesma lição do `js/frota-consumo.js`: antes eram 4 cópias de
@@ -2696,8 +2706,7 @@ continua "Em andamento", com selo de atraso.)
 - Superfícies tocadas juntas (regra de duplicação): app solicitante,
   app motorista (some do Início, entra no Histórico), app gestor (sai
   da fila de aprovação), `frota-solicitar.html`, `frota-viagens.html`
-  (filtro de status + filtro de período + KPI "Não realizadas (30
-  dias)" + linha do tempo), `frota-dashboard.html` (rosca, KPI e CSV).
+  (grupo "Não aconteceram" + filtro de situação + linha do tempo), `frota-dashboard.html` (rosca, KPI e CSV).
 - Guarda: `tests/frota-viagens-agrupamento.test.js`.
 
 ## Regra do sistema — trava de veículo no abastecimento
@@ -2814,16 +2823,16 @@ silenciosa e melhor esforço — sem tela própria, sem watchPosition em
 segundo plano, e NUNCA bloqueia a ação se o GPS falhar, for negado ou
 demorar (timeout de 6s; segue com lat/lng null). A coordenada só é
 exibida na plataforma de mesa (frota-viagens.html,
-frota-abastecimentos.html — função `linkMapa`, link para o Google
+frota-abastecimentos.html — função `frmMapa`, link para o Google
 Maps), nunca no app do motorista. Qualquer nova ação do motorista que
 "inicie" ou "encerre" algo no módulo Frota deve seguir essa mesma
 regra — capturar via `fmObterGpsSeAtivo` e persistir a coordenada.
 
 Liga/desliga por categoria (177_frota_config_gps.sql): tabela singleton
 `frota_config_gps` (captura_viagens / captura_abastecimento), editável
-só por quem edita 'frota'. Toggle na mesa: card no topo de
+só por quem edita 'frota'. Na mesa: botão "Localização" no alto de
 frota-viagens.html (viagens: checkout/checkin/avulsa) e de
-frota-abastecimentos.html (abastecimento) — independentes entre si. O
+frota-abastecimentos.html (abastecimento), `frmGps*` — independentes entre si. O
 app lê e cacheia essa config no IndexedDB (fmAtualizarConfigGps,
 refeita a cada tick de sync de 45s); fail-safe = true sempre que não
 houver linha, cache ou conexão — a captura só fica desligada depois
@@ -3910,9 +3919,9 @@ caracteres, com a versão legível em comentário ao lado
   ser replicada no outro par na MESMA entrega — nunca só um lado.
   Antes de marcar a tarefa como concluída, checar explicitamente se o
   par existe e foi tocado:
-  - Solicitar viagem: `frota-solicitar.html` ⇄ app (`js/frota-solicitante.js`,
+  - Solicitar viagem: `js/frota-solicitar.js` ⇄ app (`js/frota-solicitante.js`,
     `pedAbrir`/`solicitar`)
-  - Aprovar/recusar viagem: `frota-viagens.html` ⇄ app (`js/frota-gestor.js`,
+  - Aprovar/recusar viagem: `js/frota-viagens-aprovar.js` e `fvgAcao` ⇄ app (`js/frota-gestor.js`,
     `abrirAprovar`/`confirmarAprovar`/`fgRecusar`)
   Esse padrão de "página de mesa" + "app unificado" cobrindo o mesmo
   fluxo tende a se repetir conforme o módulo Frota crescer — ao criar
@@ -3923,8 +3932,7 @@ caracteres, com a versão legível em comentário ao lado
   no app (`frota-app.html`, modo motorista, função
   `confirmarAbastecimento`) — motorista não tem acesso de mesa.
   VALIDAÇÃO/classificação por contrato só existe na mesa
-  (`frota-abastecimentos.html`, funções `confirmarValidar`/
-  `confirmarRejeitar`) — não replicada no modo gestor do app na v1
+  (`js/frota-abastecimentos.js`, função `fabAcao`) — não replicada no modo gestor do app na v1
   (decisão registrada ao criar o fluxo). Se "lançar abastecimento"
   for adicionado a uma tela de mesa, ou "validar" for adicionado ao
   app, replicar nos dois lados na mesma entrega, como nos pares acima.

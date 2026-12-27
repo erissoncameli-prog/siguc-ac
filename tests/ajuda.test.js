@@ -185,7 +185,8 @@ test('Esc fecha só o guia: o formulário e o que foi digitado ficam', async ({ 
   await page.keyboard.press('Escape')
   await expect(page.locator('#guia-raiz')).toBeHidden()
   await expect(page.locator('#imd-n-tit')).toHaveValue('Não pode sumir')
-  await page.keyboard.press('Escape')                            // sem guia, o Esc volta a ser da janela
+  await page.keyboard.press('Escape')                            // sem guia, o Esc volta a ser da janela, que pergunta antes de descartar
+  await page.getByRole('button', { name: 'Descartar' }).click()
   await expect(page.locator('.imt-ov')).toHaveCount(0)
 })
 
