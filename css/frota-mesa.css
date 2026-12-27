@@ -51,8 +51,6 @@ body.mesa .form-section-label.frm-sem-margem { margin-bottom: 2px; }
 .frm-aviso.erro { color: var(--erro-txt); }
 .frm-aviso.neutro { color: var(--txt-2); }
 
-.frm-link { color: inherit; text-decoration: underline; }
-
 /* Desempenho (prazos das decisões): selos de situação e de tipo, com par claro/escuro */
 .fd-badge, .fd-tipo { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .fd-badge-ok { background: var(--ok-bg); color: var(--ok-txt); }
@@ -68,19 +66,10 @@ body.mesa .form-section-label.frm-sem-margem { margin-bottom: 2px; }
 .frm-mb8 { margin-bottom: 8px; }
 .frm-campo-erro { font-size: 12.5px; line-height: 1.45; color: var(--erro-txt); margin: 6px 0 0; }
 
-/* Telas em colunas (js/frota-mesa.js): fotos grandes no detalhe, textos curtos e tabelas de totais */
-.frm-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-.frm-fotos figure { margin: 0; min-width: 0; }
-.frm-fotos a { display: block; border: 1px solid var(--lin); border-radius: var(--r-ctl); overflow: hidden; background: var(--sup-2); }
-.frm-fotos img { display: block; width: 100%; height: 190px; object-fit: cover; }
-.frm-fotos figcaption { margin-top: 4px; font-size: 12.5px; color: var(--txt-2); }
-.frm-nota-1 { margin-top: 0; }
-p.frm-nota-1 { margin-bottom: 8px; font-size: 13px; }
-p.frm-nota-1:last-child { margin-bottom: 0; }
+/* Telas em colunas (js/frota-mesa.js): tabelas de totais */
 body.mesa .frm-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #fab-totais th { font-size: 12px; }
 .frm-tab-tit { margin: 0; padding: 14px 18px; font: 650 14px var(--font-sans); color: var(--txt); }
-.imt-det .frm-link { color: var(--pri-600); }
 
 /* Peças da ordem de serviço: no detalhe e na janela */
 .frm-pecas { list-style: none; margin: 0 0 10px; padding: 0; font-size: 13px; color: var(--txt); }

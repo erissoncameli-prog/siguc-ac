@@ -93,7 +93,7 @@ function fvlDica(b) {
   const v = FVG.lista.find(x => x.id === b.dataset.v)
   if (!v) return
   if (!FVL.dica) { FVL.dica = document.createElement('div'); FVL.dica.className = 'frota-tl-tip'; FVL.dica.setAttribute('aria-hidden', 'true'); document.body.appendChild(FVL.dica) }
-  FVL.dica.innerHTML = `<strong>${esc(frmViagem(v))}</strong>${[fvLabel(v), frmPeriodo(v), v.veiculo_placa ? frmVeiculo(v) : '', v.motorista_nome, v.passageiros ? frmQtd(v.passageiros, 'pessoa', 'pessoas') : ''].filter(Boolean).map(t => `<br>${esc(t)}`).join('')}`
+  FVL.dica.innerHTML = `<strong>${esc(frmViagem(v))}</strong>${[fvLabel(v), frmPeriodo(v), v.veiculo_placa ? frmVeiculo(v) : '', v.motorista_nome, v.passageiros ? imtQtd(v.passageiros, 'pessoa', 'pessoas') : ''].filter(Boolean).map(t => `<br>${esc(t)}`).join('')}`
   const r = b.getBoundingClientRect()
   FVL.dica.style.left = Math.max(8, Math.min(innerWidth - 270, r.left)) + 'px'
   FVL.dica.style.top = r.bottom + 8 + 'px'

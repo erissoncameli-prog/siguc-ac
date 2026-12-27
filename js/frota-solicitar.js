@@ -17,7 +17,7 @@ const fsoPorque = v => v.motivo_recusa || v.motivo_cancelamento || fvExplicacao(
 
 async function fsoIniciar() {
   const p = await frmPagina(() => gerarLayout('Solicitar Viagem', 'frota-solicitar'), '', () =>
-    frmAbasHTML('fso', 'O que ver', [{ id: 'pedir', rotulo: 'Pedir viagem', icone: 'plus' }, { id: 'minhas', rotulo: 'Minhas viagens', icone: 'list' }]))
+    imtAbasHTML('fso', 'O que ver', [{ id: 'pedir', rotulo: 'Pedir viagem', icone: 'plus' }, { id: 'minhas', rotulo: 'Minhas viagens', icone: 'list' }]))
   if (!p) return
   FSO.eu = p.usuario.id
   document.getElementById('fso-pedir').innerHTML = fsoFormHTML()
@@ -36,15 +36,15 @@ async function fsoIniciar() {
     },
     linha: v => ({ titulo: frmViagem(v), meta: `${esc(frmPeriodo(v))}<br>${v.veiculo_placa ? `${esc(frmVeiculo(v))}${v.motorista_nome ? `, ${esc(v.motorista_nome)}` : ''}` : esc(v.finalidade || '')}`,
       sit: fvLabel(v), nivel: FSO_NIVEL[fvStatus(v)], extra: fvGrupo(v) === 'futura' ? `Sai ${esc(frmFalta(v.data_saida_prevista))}` : fvAtrasada(v) ? 'Sem chegada registrada' : '' }),
-    buscar: id => ({ data: FSO.lista.find(v => v.id === id) || null }), cabeca: frmViagemCabeca, topo: fsoTopo, passo: fsoProximo, corpo: fsoCorpo, acao: fsoAcao, aoDesenhar: frotaAssinarFotos,
-    aoAbrir: id => { if (FSO.abas.atual === 'minhas') frmEndereco({ item: id }) }, aoFechar: () => frmEndereco({ item: '' }),
+    buscar: id => ({ data: FSO.lista.find(v => v.id === id) || null }), cabeca: frmViagemCabeca, topo: fsoTopo, passo: fsoProximo, corpo: fsoCorpo, acao: fsoAcao, aoDesenhar: imtAssinar,
+    aoAbrir: id => { if (FSO.abas.atual === 'minhas') imtEndereco({ item: id }) }, aoFechar: () => imtEndereco({ item: '' }),
   })
-  FSO.abas = frmAbas(document.querySelector('.fade-in'), (id, perguntar) => {
+  FSO.abas = imtAbas(document.querySelector('.fade-in'), (id, perguntar) => {
     if (perguntar) return FSO.tela.podeDescartar()
     FSO.tela.mostrar(id === 'minhas')
-    if (id === 'pedir') frmEndereco({ item: '' })
+    if (id === 'pedir') imtEndereco({ item: '' })
   })
-  const q = frmLerEndereco()
+  const q = imtLerEndereco()
   await FSO.abas.ir(q.ver || (q.item ? 'minhas' : 'pedir'))
   const lista = (id, l, titulo) => document.getElementById(id).insertAdjacentHTML('beforeend', (l || []).map(x => `<option value="${esc(x.id)}">${esc(titulo(x))}</option>`).join(''))
   await Promise.all([
@@ -55,11 +55,11 @@ async function fsoIniciar() {
 }
 
 async function fsoCarregar(item) {
-  const { data, error } = await frmTudo(() => db.from('vw_frota_viagens_detalhe').select('*').eq('solicitante_id', FSO.eu).order('data_saida_prevista', { ascending: false }).order('id'))
+  const { data, error } = await imtTudo(() => db.from('vw_frota_viagens_detalhe').select('*').eq('solicitante_id', FSO.eu).order('data_saida_prevista', { ascending: false }).order('id'))
   if (error) { FSO.tela.erro(`As suas viagens não carregaram: ${esc(error.message)}`); return }
   FSO.lista = data
   const abertas = data.filter(v => fvGrupo(v) !== 'passada').length
-  frmContar('fso-n-minhas', abertas, frmQtd(abertas, 'viagem em andamento ou próxima', 'viagens em andamento ou próximas'))
+  imtContar('fso-n-minhas', abertas, imtQtd(abertas, 'viagem em andamento ou próxima', 'viagens em andamento ou próximas'))
   FSO.tela.desenhar(item)
 }
 
@@ -112,7 +112,7 @@ async function fsoDatas() {
   if (error) { aviso.hidden = true; return }
   FSO.livres = (data || []).length
   aviso.className = `frm-aviso ${FSO.livres ? 'ok' : 'erro'}`
-  aviso.textContent = FSO.livres ? `${frmQtd(FSO.livres, 'veículo livre', 'veículos livres')} nesse período.` : 'Nenhum veículo livre nesse período. Você pode pedir mesmo assim, mas a resposta pode demorar.'
+  aviso.textContent = FSO.livres ? `${imtQtd(FSO.livres, 'veículo livre', 'veículos livres')} nesse período.` : 'Nenhum veículo livre nesse período. Você pode pedir mesmo assim, mas a resposta pode demorar.'
 }
 
 // Motorista da vez: só informa. Quem confirma é o setor de transporte, na aprovação.
@@ -125,10 +125,10 @@ async function _fsoEscala() {
   if (vez !== FSO.vezEscala) return
   const l = error ? [] : (data || []).filter(x => x.sugerido)
   cx.hidden = false
-  cx.innerHTML = l.length ? `<p class="frm-nota-1">${l.length > 1 ? `A viagem deve precisar de ${l.length} veículos. Motoristas da vez:` : 'Motorista da vez:'}</p>
+  cx.innerHTML = l.length ? `<p class="imt-nota-1">${l.length > 1 ? `A viagem deve precisar de ${l.length} veículos. Motoristas da vez:` : 'Motorista da vez:'}</p>
       ${l.map(x => `<div class="frm-vez-quem">${typeof fwAvatarMotorista === 'function' ? fwAvatarMotorista(x.foto_url, x.nome, 40) : ''}<strong>${esc(x.nome)}</strong></div>`).join('')}<p class="imt-nota">O setor de transporte confirma na aprovação.</p>`
     : 'O setor de transporte escolhe o motorista na aprovação.'
-  frotaAssinarFotos(cx)
+  imtAssinar(cx)
 }
 
 async function fsoEnviar() {
@@ -139,7 +139,7 @@ async function fsoEnviar() {
   if (FSO.livres === 0 && !await sigucConfirmar({ titulo: 'Nenhum veículo livre', texto: 'Não há veículo livre nesse período. O setor de transporte ainda pode remanejar, mas a resposta pode demorar.', ok: 'Pedir mesmo assim' })) return
   const pax = fpPayload()
   let nova
-  if (!await frmGravar(_fso('btn-solicitar'), async () => {
+  if (!await imtGravar(_fso('btn-solicitar'), async () => {
     const r = await db.rpc('frota_solicitar_viagem', {
       p_setor_id: fsoVal('f-setor') || null, p_cidade_origem: fsoVal('f-cidade-origem'), p_cidade_destino: fsoVal('f-cidade-destino'), p_destino: fsoVal('f-destino'), p_uc_destino_id: fsoVal('f-uc') || null,
       p_finalidade: fsoVal('f-finalidade'), p_passageiros: parseInt(fsoVal('f-passageiros'), 10) || pax.length || null, p_saida: quando.p_inicio, p_retorno: quando.p_fim, p_lista_pax: pax })
@@ -179,7 +179,7 @@ function fsoCorpo(v) {
   return frmAvaria(v)
     + (v.veiculo_id || v.motorista_id ? imtSec('Veículo e motorista', imtDl([['Veículo', esc(frmVeiculo(v))], ['Motorista', esc(v.motorista_nome || '')], ['Telefone', frmTelefone(v.motorista_telefone)]])) : '')
     + frmTrajeto(v) + imtSec('Pedido', imtDl([['Motivo', esc(v.finalidade || '')], ['Pessoas', v.passageiros ? String(v.passageiros) : '']]) + fpResumoHTML(v))
-    + frmRegistros(v) + (outras ? imtSec('Outras ações', `<div class="imt-docs frm-nota-1">${outras}</div>`) : '')
+    + frmRegistros(v) + (outras ? imtSec('Outras ações', `<div class="imt-docs imt-nota-1">${outras}</div>`) : '')
 }
 async function fsoAcao(acao, v) {
   if (acao === 'falar') { window.open(frmWhats(v.motorista_telefone), '_blank', 'noopener'); return }
@@ -192,10 +192,10 @@ async function fsoAcao(acao, v) {
     toast('Dados copiados. Escolha as novas datas.', 'info')
     return
   }
-  const j = FSO.tela.formulario('Cancelar a viagem', `${frmRot('fso-motivo', 'Motivo', true)}<textarea class="form-control" id="fso-motivo" rows="3"></textarea><p class="imt-nota">O veículo fica livre para outra pessoa.</p>`, 'Cancelar a viagem', true)
+  const j = FSO.tela.formulario('Cancelar a viagem', `${imtRot('fso-motivo', 'Motivo', true)}<textarea class="form-control" id="fso-motivo" rows="3"></textarea><p class="imt-nota">O veículo fica livre para outra pessoa.</p>`, 'Cancelar a viagem', true)
   j.el.querySelector('[data-imt="cancelar-form"]').textContent = 'Voltar'
   j.ok.addEventListener('click', async () => {
-    if (!await frmGravar(j.ok, () => db.rpc('frota_cancelar_viagem', { p_viagem_id: v.id, p_motivo: j.el.querySelector('#fso-motivo').value.trim() || null }), 'Viagem cancelada.')) return
+    if (!await imtGravar(j.ok, () => db.rpc('frota_cancelar_viagem', { p_viagem_id: v.id, p_motivo: j.el.querySelector('#fso-motivo').value.trim() || null }), 'Viagem cancelada.')) return
     j.fechar()
     fsoCarregar(v.id)
   })

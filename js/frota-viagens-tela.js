@@ -42,7 +42,7 @@ const fvgDef = {
 
 async function fvgIniciar() {
   const p = await frmPagina(() => gerarLayout('Frota — Agenda de Viagens', 'frota-viagens'), 'editar', () =>
-    frmAbasHTML('fvg', 'O que ver', [{ id: 'lista', rotulo: 'Viagens', icone: 'list' }, { id: 'linha', rotulo: 'Linha do tempo', icone: 'bar-chart' }]))
+    imtAbasHTML('fvg', 'O que ver', [{ id: 'lista', rotulo: 'Viagens', icone: 'list' }, { id: 'linha', rotulo: 'Linha do tempo', icone: 'bar-chart' }]))
   if (!p) return
   const T = FVG.tela = imtCriar({
     id: 'fvg', ficha: 'fvg-ficha', el: document.getElementById('fvg-lista'), acoes: document.getElementById('fvg-acoes'), chave: 'siguc_frota_viagens_tela', eu: () => p.usuario.id,
@@ -56,20 +56,20 @@ async function fvgIniciar() {
     topoAcoes: estreita => (estreita ? `<button type="button" class="imt-cab-b" data-fvg="livres" aria-label="Veículos livres por data" title="Veículos livres por data">${bico('truck')}</button>`
       : `<button type="button" class="btn btn-secondary" data-fvg="livres">${bico('truck')} Veículos livres por data</button>`) + frmGpsBotao('captura_viagens', estreita),
     linha: fvgLinha, buscar: id => ({ data: FVG.lista.find(v => v.id === id) || null }),
-    cabeca: frmViagemCabeca, topo: fvgTopo, passo: fvgProximo, corpo: fvgCorpo, acao: fvgAcao, aoDesenhar: frotaAssinarFotos,
+    cabeca: frmViagemCabeca, topo: fvgTopo, passo: fvgProximo, corpo: fvgCorpo, acao: fvgAcao, aoDesenhar: imtAssinar,
     clique: ev => {
       const b = ev.target.closest('[data-fvg],[data-frm]')
       if (b && b.dataset.fvg === 'livres') fvgLivres()
       else if (b) frmGpsJanela('captura_viagens', 'O app guarda onde o veículo estava na saída e na chegada. Não segue o motorista pelo caminho.', () => T.pintar())
     },
-    aoAbrir: id => frmEndereco({ item: id }), aoFechar: () => frmEndereco({ item: '' }),
+    aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
   })
-  FVG.abas = frmAbas(document.querySelector('.fade-in'), (id, perguntar) => {
+  FVG.abas = imtAbas(document.querySelector('.fade-in'), (id, perguntar) => {
     if (perguntar) return T.podeDescartar()
     T.mostrar(id === 'lista')
     if (id === 'linha') fvlDesenhar()
   })
-  const q = frmLerEndereco()
+  const q = imtLerEndereco()
   await FVG.abas.ir(q.ver)
   await Promise.all([frmGpsCarregar(),
     db.from('frota_veiculos').select('id,placa,modelo,tipo,status,capacidade_passageiros,setor_id,dedicado_setor,setor:unidades_organizacionais(sigla,nome)').eq('ativo', true).neq('status', 'baixado').order('placa').then(r => { FVG.veiculos = r.data || [] }),
@@ -78,12 +78,12 @@ async function fvgIniciar() {
 }
 
 async function fvgCarregar(item) {
-  const { data, error } = await frmTudo(() => db.from('vw_frota_viagens_detalhe').select('*').order('data_saida_prevista', { ascending: false }).order('id'))
+  const { data, error } = await imtTudo(() => db.from('vw_frota_viagens_detalhe').select('*').order('data_saida_prevista', { ascending: false }).order('id'))
   if (error) { FVG.tela.erro(`As viagens não carregaram: ${esc(error.message)}`); return }
   FVG.lista = data
   const n = p => data.filter(v => fvgPasso(v) === p).length, atrasadas = n('atrasada'), aprovar = n('aprovar')
-  frmContar('fvg-n-lista', atrasadas + aprovar, [aprovar ? `${aprovar} para aprovar` : '', atrasadas ? `${atrasadas} sem chegada registrada` : ''].filter(Boolean).join(' · '))
-  document.getElementById('fvg-frase').textContent = [frmQtd(aprovar, 'pedido para aprovar', 'pedidos para aprovar'), `${n('sair')} para sair`, `${n('estrada') + atrasadas} na estrada`].join(' · ')
+  imtContar('fvg-n-lista', atrasadas + aprovar, [aprovar ? `${aprovar} para aprovar` : '', atrasadas ? `${atrasadas} sem chegada registrada` : ''].filter(Boolean).join(' · '))
+  document.getElementById('fvg-frase').textContent = [imtQtd(aprovar, 'pedido para aprovar', 'pedidos para aprovar'), `${n('sair')} para sair`, `${n('estrada') + atrasadas} na estrada`].join(' · ')
   FVG.tela.desenhar(item)
   if (FVG.abas.atual === 'linha') fvlDesenhar()
 }
@@ -93,7 +93,7 @@ function fvgLinha(v) {
   const p = fvgPasso(v), partes = fvgPartes(v).length
   const extra = { atrasada: `Voltava ${frmFalta(v.data_retorno_prevista)}`, aprovar: `Sai ${frmFalta(v.data_saida_prevista)}`, sair: `Sai ${frmFalta(v.data_saida_prevista)}`, estrada: `Volta ${frmFalta(v.data_retorno_prevista)}` }[p] || (v.avarias ? 'Voltou com avaria' : '')
   return { titulo: frmViagem(v), sit: p === 'atrasada' ? 'Sem chegada' : fvLabel(v), nivel: FVG_NIVEL[p], extra: esc(extra),
-    meta: `${esc(frmPeriodo(v))}<br>${esc([v.solicitante_nome, v.setor_sigla].filter(Boolean).join(', '))} · ${v.veiculo_placa ? `${esc(frmVeiculo(v))}${v.motorista_nome ? `, ${esc(v.motorista_nome)}` : ''}` : frmQtd(v.passageiros || 1, 'pessoa', 'pessoas')}${partes ? ` · dividida em ${partes + 1} veículos` : ''}` }
+    meta: `${esc(frmPeriodo(v))}<br>${esc([v.solicitante_nome, v.setor_sigla].filter(Boolean).join(', '))} · ${v.veiculo_placa ? `${esc(frmVeiculo(v))}${v.motorista_nome ? `, ${esc(v.motorista_nome)}` : ''}` : imtQtd(v.passageiros || 1, 'pessoa', 'pessoas')}${partes ? ` · dividida em ${partes + 1} veículos` : ''}` }
 }
 
 function fvgTopo(v) {
@@ -120,16 +120,16 @@ function fvgCorpo(v) {
     + frmTrajeto(v)
     + (v.veiculo_id || v.motorista_id ? imtSec('Veículo e motorista', imtDl([['Veículo', `${esc(frmVeiculo(v))}${v.veiculo_dedicado ? ` <span class="imt-meta">(só do setor ${esc(v.veiculo_setor_sigla || '')})</span>` : ''}`], ['Motorista', esc(v.motorista_nome || '')], ['Telefone', frmTelefone(v.motorista_telefone)],
       ['Liberado por', v.dedicado_liberado ? `${esc(v.dedicado_liberado_por_nome || '—')}${v.dedicado_liberado_em ? ` em ${esc(formatDataHora(v.dedicado_liberado_em))}` : ''}${v.dedicado_liberado_justificativa ? `<br>${esc(v.dedicado_liberado_justificativa)}` : ''}` : '']])) : '')
-    + (partes.length ? imtSec(`Dividida em ${partes.length + 1} veículos`, `<div class="imt-docs frm-nota-1">${partes.map(x => `<button type="button" class="btn btn-sm btn-secondary" data-imt-abrir="${esc(x.id)}">${esc(frmVeiculo(x))}</button>`).join('')}</div>`) : '')
+    + (partes.length ? imtSec(`Dividida em ${partes.length + 1} veículos`, `<div class="imt-docs imt-nota-1">${partes.map(x => `<button type="button" class="btn btn-sm btn-secondary" data-imt-abrir="${esc(x.id)}">${esc(frmVeiculo(x))}</button>`).join('')}</div>`) : '')
     + frmRegistros(v)
-    + (fvgPasso(v) === 'aprovar' ? imtSec('Outras ações', '<div class="imt-docs frm-nota-1"><button type="button" class="btn btn-sm btn-secondary" data-imt-acao="recusar">Recusar</button></div>') : '')
+    + (fvgPasso(v) === 'aprovar' ? imtSec('Outras ações', '<div class="imt-docs imt-nota-1"><button type="button" class="btn btn-sm btn-secondary" data-imt-acao="recusar">Recusar</button></div>') : '')
 }
 
 // ── Ações ───────────────────────────────────────────────────────────
 function fvgAcao(acao, v) {
   if (acao === 'falar') { window.open(frmWhats(v.motorista_telefone), '_blank', 'noopener'); return }
   if (acao === 'aprovar') { fvaAbrir(v); return }
-  const j = FVG.tela.formulario('Recusar o pedido', `${frmRot('fvg-motivo', 'Motivo')}<textarea class="form-control" id="fvg-motivo" rows="3"></textarea><p class="imt-nota">Quem pediu recebe este motivo.</p>`, 'Recusar', true)
+  const j = FVG.tela.formulario('Recusar o pedido', `${imtRot('fvg-motivo', 'Motivo')}<textarea class="form-control" id="fvg-motivo" rows="3"></textarea><p class="imt-nota">Quem pediu recebe este motivo.</p>`, 'Recusar', true)
   j.ok.addEventListener('click', () => {
     const m = j.el.querySelector('#fvg-motivo')
     if (!m.value.trim()) { toast('Escreva o motivo.', 'warning'); m.focus(); return }
@@ -138,8 +138,8 @@ function fvgAcao(acao, v) {
 }
 // Resolvido um pedido, abre o seguinte da fila.
 async function fvgConcluir(v, j, chamada, certo) {
-  if (!await frmGravar(j.ok, chamada, certo)) return
-  const proximo = frmSeguinte(FVG.tela, v.id)
+  if (!await imtGravar(j.ok, chamada, certo)) return
+  const proximo = imtSeguinte(FVG.tela, v.id)
   j.fechar()
   await fvgCarregar(proximo)
 }
@@ -147,9 +147,9 @@ async function fvgConcluir(v, j, chamada, certo) {
 // Veículos livres por data: a mesma consulta usada na aprovação (frota_veiculos_disponiveis). Só responde; não reserva nada.
 function fvgLivres() {
   const ini = new Date(); ini.setMinutes(0, 0, 0)
-  const j = imtJanela('Veículos livres por data', `<p class="imt-nota frm-nota-1">Mostra quem não tem viagem aprovada nem está na oficina no período. Consultar não reserva o veículo.</p>
-    <div class="imt-2col"><div>${frmRot('disp-inicio', 'Saída')}<input class="form-control" type="datetime-local" id="disp-inicio" value="${frmDiaHora(ini)}"></div>
-      <div>${frmRot('disp-fim', 'Volta')}<input class="form-control" type="datetime-local" id="disp-fim" value="${frmDiaHora(new Date(ini.getTime() + 2 * 36e5))}"></div></div>
+  const j = imtJanela('Veículos livres por data', `<p class="imt-nota imt-nota-1">Mostra quem não tem viagem aprovada nem está na oficina no período. Consultar não reserva o veículo.</p>
+    <div class="imt-2col"><div>${imtRot('disp-inicio', 'Saída')}<input class="form-control" type="datetime-local" id="disp-inicio" value="${imtDiaHora(ini)}"></div>
+      <div>${imtRot('disp-fim', 'Volta')}<input class="form-control" type="datetime-local" id="disp-fim" value="${imtDiaHora(new Date(ini.getTime() + 2 * 36e5))}"></div></div>
     <div id="disp-resultado" class="imt-mt" aria-live="polite"></div>`, 'Consultar', 520, { soConsulta: true })
   j.ok.id = 'disp-consultar'
   j.ok.addEventListener('click', async () => {
@@ -161,8 +161,8 @@ function fvgLivres() {
     volta()
     if (error) { onde.innerHTML = `<p class="frm-falha">Não foi possível consultar: ${esc(error.message)}</p>`; return }
     const l = data || [], livres = l.filter(x => !x.dedicado_setor).length
-    onde.innerHTML = `<p class="frm-nota-1"><strong>${frmQtd(livres, 'veículo livre', 'veículos livres')}</strong> de ${FVG.veiculos.length}.</p>
-      <ul class="frm-pecas">${l.map(x => `<li><span>${esc(frmVeiculo(x))}${x.capacidade_passageiros ? `<br><span class="imt-meta">Leva ${frmQtd(x.capacidade_passageiros, 'passageiro', 'passageiros')}</span>` : ''}</span><span class="imt-${x.dedicado_setor ? 'neutro' : 'feito'}">${x.dedicado_setor ? 'Só de um setor' : 'Livre'}</span></li>`).join('')}</ul>`
+    onde.innerHTML = `<p class="imt-nota-1"><strong>${imtQtd(livres, 'veículo livre', 'veículos livres')}</strong> de ${FVG.veiculos.length}.</p>
+      <ul class="frm-pecas">${l.map(x => `<li><span>${esc(frmVeiculo(x))}${x.capacidade_passageiros ? `<br><span class="imt-meta">Leva ${imtQtd(x.capacidade_passageiros, 'passageiro', 'passageiros')}</span>` : ''}</span><span class="imt-${x.dedicado_setor ? 'neutro' : 'feito'}">${x.dedicado_setor ? 'Só de um setor' : 'Livre'}</span></li>`).join('')}</ul>`
   })
 }
 

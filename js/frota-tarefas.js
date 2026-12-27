@@ -64,20 +64,20 @@ async function ftaIniciar() {
     corpo: n => {
       const d = ftaDestino(n), aberta = n.status !== 'resolvida', bt = (a, r) => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${a}">${esc(r)}</button>`
       const outras = d ? bt(aberta ? 'concluir' : 'ir', aberta ? 'Concluir a tarefa' : d[1]) : ''
-      return outras ? imtSec('Outras ações', `<div class="imt-docs frm-nota-1">${outras}</div>`) : ''
+      return outras ? imtSec('Outras ações', `<div class="imt-docs imt-nota-1">${outras}</div>`) : ''
     },
     acao: async (acao, n, b) => {
       if (acao === 'ir') { location.href = ftaDestino(n)[0]; return }
-      if (!await frmGravar(b, () => db.rpc('avancar_notificacao', { p_notificacao_id: n.id, p_novo_status: 'resolvida' }), 'Tarefa concluída.')) return
-      ftaCarregar(frmSeguinte(FTA.tela, n.id))
+      if (!await imtGravar(b, () => db.rpc('avancar_notificacao', { p_notificacao_id: n.id, p_novo_status: 'resolvida' }), 'Tarefa concluída.')) return
+      ftaCarregar(imtSeguinte(FTA.tela, n.id))
     },
-    aoAbrir: id => frmEndereco({ item: id }), aoFechar: () => frmEndereco({ item: '' }),
+    aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
   })
-  await ftaCarregar(frmLerEndereco().item)
+  await ftaCarregar(imtLerEndereco().item)
 }
 
 async function ftaCarregar(item) {
-  const { data, error } = await frmTudo(() => db.from('notificacoes').select('*').eq('destinatario_id', FTA.eu).eq('tipo', 'frota').order('criado_em', { ascending: false }).order('id'))
+  const { data, error } = await imtTudo(() => db.from('notificacoes').select('*').eq('destinatario_id', FTA.eu).eq('tipo', 'frota').order('criado_em', { ascending: false }).order('id'))
   if (error) { FTA.tela.erro(`As tarefas não carregaram: ${esc(error.message)}`); return }
   FTA.lista = data
   ftaFrase()
@@ -85,7 +85,7 @@ async function ftaCarregar(item) {
 }
 function ftaFrase() {
   const n = p => FTA.lista.filter(x => ftaPasso(x) === p).length
-  document.getElementById('fta-frase').textContent = `${frmQtd(n('nova'), 'tarefa nova', 'tarefas novas')} · ${n('vista')} para concluir`
+  document.getElementById('fta-frase').textContent = `${imtQtd(n('nova'), 'tarefa nova', 'tarefas novas')} · ${n('vista')} para concluir`
 }
 
 // Abrir é o que marca como vista. O que a própria tela escolheu mostrar (auto) não conta: ninguém clicou.

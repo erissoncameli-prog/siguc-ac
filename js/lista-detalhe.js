@@ -12,7 +12,8 @@
 //   campos: { chave: { titulo, valor(d), opcoes: { id: { rotulo, curto, dica, urgente } } }  ou  { titulo, valor(d), nome(d), grupo(d): nome curto, sem, ordem(a, b) } }
 //           o 1º campo é o principal: grupos da lista e atalhos do celular
 //           soAgrupar: true = serve para agrupar a lista, mas não aparece nos filtros
-//           valor pode ser uma lista (o item responde a qualquer um deles); `todos` = lista suspensa, para campo com muitas opções
+//           valor pode ser uma lista (o item responde a qualquer um deles, e nome recebe (d, valor)); serve para filtrar, não para agrupar
+//           `todos` = lista suspensa, para campo com muitas opções
 //   marcas: { chave: { rotulo, vale(d, filtro) } }   texto(d): onde a busca procura
 //   antiga(d): fica fora até a pessoa pedir          ordenar(lista): ordem dentro do grupo
 
@@ -41,7 +42,7 @@ function imtFacetas(def, lista, f = {}) {
     if (f[k] && !n.has(f[k])) n.set(f[k], 0)
     if (c.opcoes) r.campos[k] = Object.entries(c.opcoes).filter(([id]) => n.has(id)).map(([id, o]) => ({ id, rotulo: o.rotulo, curto: o.curto, urgente: o.urgente, n: n.get(id) }))
     else {
-      const nomes = new Map(lista.filter(d => c.valor(d)).map(d => [c.valor(d), c.nome(d)]))
+      const nomes = new Map(lista.flatMap(d => imtValores(c.valor(d)).map(v => [v, c.nome(d, v)])))
       r.campos[k] = [...n].map(([id, x]) => ({ id, rotulo: nomes.get(id) || c.titulo, n: x })).sort(imtOrdem(c))
     }
   }
@@ -73,7 +74,8 @@ const IMT_DESCARTAR = { titulo: 'Descartar o que foi digitado?', texto: 'O regis
 //        linha(d) → { nome, titulo, meta (html), sit, nivel, extra (html) },
 //        buscar(id) → { data, error }, cabeca(d), topo(d), passo(d) → { texto, acao, rotulo, html }, corpo(d),
 //        acao(nome, d, botao), clique(ev), aoAbrir(id, auto), aoFechar(), msg(erro), aoFiltrar(filtro), agruparDe: campo inicial,
-//        aoDesenhar(ficha): o detalhe acabou de ser escrito (ex.: assinar fotos) }
+//        aoDesenhar(ficha): o detalhe acabou de ser escrito (ex.: assinar fotos),
+//        sujo() → true: há algo não salvo na ficha fora do formulário (ex.: desenho no mapa); sair pergunta antes }
 //
 // Ficha própria (cfg.propria = { titulo(), el, abrir(id, { auto }), fechar(), podeSair(), ocupada() }): quando a tela já tem uma ficha
 // pronta, usada também em outras páginas. A peça cuida só do lugar (coluna, gaveta, tela inteira) e da seleção. A ficha confere se
@@ -307,7 +309,7 @@ function imtCriar(cfg) {
     const t = ev.target.closest('[data-imt],[data-imt-op],[data-imt-agrupar],[data-imt-grupo],[data-imt-fixar],[data-imt-acao],[data-imt-abrir],[data-imt-copiar]')
     if (!t) { if (cfg.clique) cfg.clique(ev); return }
     const ds = t.dataset
-    if (ds.imtAcao !== undefined) { if (T.det && await podeDescartar()) cfg.acao(ds.imtAcao, T.det, t); return }
+    if (ds.imtAcao !== undefined) { if (T.det && await podeDescartar(true)) cfg.acao(ds.imtAcao, T.det, t); return }
     if (ds.imtOp !== undefined) { T.filtro[ds.imtOp] = T.filtro[ds.imtOp] === ds.v ? '' : ds.v; pintar(); return }
     if (ds.imtAgrupar !== undefined) { T.prefs.agrupar = ds.imtAgrupar; T.fechados.clear(); gravar(); pintar(); return }
     if (ds.imtGrupo !== undefined) { if (!T.fechados.delete(ds.imtGrupo)) T.fechados.add(ds.imtGrupo); pintar(); return }
@@ -469,31 +471,34 @@ function imtCriar(cfg) {
     onde.innerHTML = `<form class="imt-form" aria-label="${esc(titulo)}" novalidate><h4 class="imt-form-tit">${esc(titulo)}</h4>${corpo}
       <div class="imt-form-pe">${rotuloOk ? `<button type="submit" class="btn ${perigo ? 'btn-danger' : 'imt-btn-ouro'}" data-ok>${esc(rotuloOk)}</button>` : ''}<button type="button" class="btn btn-secondary" data-imt="cancelar-form">${rotuloOk ? 'Cancelar' : 'Fechar'}</button></div></form>`
     const form = onde.firstElementChild
-    T.form = { el: form, sujo: false }
+    const j = { el: form, ok: form.querySelector('[data-ok]'), fechar: fecharForm, aoFechar: null }   // aoFechar: salvo ou cancelado (ex.: tirar do mapa o desenho)
+    T.form = { el: form, sujo: false, j }
     form.addEventListener('submit', ev => ev.preventDefault())
     form.addEventListener('input', () => { if (T.form) T.form.sujo = true })
     const campo = form.querySelector('input:not([type=hidden]):not([type=radio]), select, textarea') || form.querySelector('input, a, button')
     if (campo) campo.focus({ preventScroll: true })
     form.scrollIntoView({ block: 'nearest' })
-    return { el: form, ok: form.querySelector('[data-ok]'), fechar: fecharForm }
+    return j
   }
   function fecharForm() {
+    const f = T.form
     T.form = null
+    if (f && f.j.aoFechar) f.j.aoFechar()
     const onde = el('passo')
     if (!onde || !T.det) return
     onde.classList.remove('com-form')
     onde.innerHTML = passoHTML()
     onde.hidden = !onde.innerHTML
   }
-  // Trocar de item, fechar ou cancelar com algo digitado pergunta antes.
-  async function podeDescartar() {
+  // Trocar de item, fechar ou cancelar com algo digitado pergunta antes. fica = a pessoa continua no mesmo item: só o formulário se perde.
+  async function podeDescartar(fica) {
     if (propria) return propria.podeSair()
-    if (T.form && T.form.sujo && !(await sigucConfirmar(IMT_DESCARTAR))) return false
+    if (((T.form && T.form.sujo) || (!fica && cfg.sujo && cfg.sujo())) && !(await sigucConfirmar(IMT_DESCARTAR))) return false
     if (T.form) fecharForm()
     return true
   }
   async function cancelarForm() {
-    if (!(await podeDescartar())) return
+    if (!(await podeDescartar(true))) return
     const b = (el('passo') && el('passo').querySelector('button')) || ficha.querySelector('.imt-det-cab button')
     if (b) b.focus({ preventScroll: true })
   }
@@ -535,6 +540,126 @@ async function imtCopiar(texto, btn) {
     setTimeout(() => { btn.innerHTML = antes }, 1500)
   } catch (_) { toast('Não foi possível copiar. Selecione o número e copie à mão.', 'warning') }
 }
+
+// ── Apoio às telas em colunas ───────────────────────────────────────
+// Dia e hora DO COMPUTADOR: toISOString() dá o dia seguinte depois das 19h no Acre.
+const _imt2 = n => String(n).padStart(2, '0')
+const imtDia = (d = new Date()) => `${d.getFullYear()}-${_imt2(d.getMonth() + 1)}-${_imt2(d.getDate())}`
+const imtDiaHora = d => `${imtDia(d)}T${_imt2(d.getHours())}:${_imt2(d.getMinutes())}`
+const imtDataHora = iso => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'
+const imtQtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+const imtNum = v => String(v ?? '').trim() === '' ? null : parseFloat(v)
+const imtRot = (id, rotulo, opc) => `<label class="imt-rot" for="${id}">${rotulo}${opc ? ' <span class="imt-opc">(opcional)</span>' : ''}</label>`
+
+// Consulta sem o corte de 1.000 linhas da API. `q` = () => a consulta, sempre com a mesma ordem.
+async function imtTudo(q) {
+  const tudo = []
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await q().range(de, de + 999)
+    if (error) return { data: null, error }
+    tudo.push(...(data || []))
+    if (!data || data.length < 1000) return { data: tudo, error: null }
+  }
+}
+
+// Abas, com a aba e o item no endereço (?ver= e ?item=)
+const imtLerEndereco = () => Object.fromEntries(new URLSearchParams(location.search))
+function imtEndereco(muda) {
+  const p = new URLSearchParams(location.search)
+  for (const [k, v] of Object.entries(muda)) if (v) p.set(k, v); else p.delete(k)
+  const s = p.toString()
+  try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash) } catch (_) { /* sem histórico */ }
+}
+// abas: [{ id, rotulo, icone }] — cada uma mostra #<pref>-<id>; o número fica em #<pref>-n-<id>
+const imtAbasHTML = (pref, nome, abas) => `<div class="imt-alto"><div class="imt-modos" role="tablist" aria-label="${esc(nome)}">${abas.map(a =>
+  `<button type="button" role="tab" class="imt-modo" data-modo="${a.id}" aria-controls="${pref}-${a.id}" aria-selected="false">${bico(a.icone)} ${esc(a.rotulo)}<span class="imt-modo-n" id="${pref}-n-${a.id}" hidden></span></button>`).join('')}</div>
+  <p class="imt-sub" id="${pref}-frase"></p><div id="${pref}-acoes"></div></div>
+  ${abas.map(a => `<div id="${pref}-${a.id}" role="tabpanel" aria-label="${esc(a.rotulo)}" hidden></div>`).join('')}`
+// aoMudar(id) pode devolver false para não trocar (algo digitado e não salvo).
+function imtAbas(raiz, aoMudar) {
+  const botoes = [...raiz.querySelectorAll('.imt-modo')]
+  const A = { atual: '' }
+  A.ir = async id => {
+    if (!botoes.some(b => b.dataset.modo === id)) id = botoes[0].dataset.modo
+    if (A.atual && A.atual !== id && await aoMudar(id, true) === false) return false
+    A.atual = id
+    botoes.forEach(b => {
+      const on = b.dataset.modo === id
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); document.getElementById(b.getAttribute('aria-controls')).hidden = !on
+      if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    })
+    imtEndereco({ ver: id === botoes[0].dataset.modo ? '' : id })
+    aoMudar(id)
+    return true
+  }
+  raiz.querySelector('.imt-modos').addEventListener('click', ev => { const b = ev.target.closest('[data-modo]'); if (b) A.ir(b.dataset.modo) })
+  return A
+}
+function imtContar(id, n, titulo) {
+  const e = document.getElementById(id)
+  if (e) { e.hidden = !n; e.textContent = n; e.title = titulo || '' }
+}
+
+// Chama o banco e avisa. Erro mostra a frase do banco e deixa o formulário como está. Devolve true quando gravou.
+async function imtGravar(botao, chamada, certo) {
+  const volta = btnEspera(botao)
+  let error
+  try { ({ error } = await chamada()) } catch (e) { error = e } finally { volta() }
+  if (error) { toast('Não foi salvo: ' + (error.message || error), 'error'); return false }
+  toast(certo, 'success')
+  return true
+}
+// UPDATE recusado pelas regras de acesso volta sem erro e sem linha: conferir sempre o que voltou.
+async function imtMudar(tabela, id, dados) {
+  const { data, error } = await db.from(tabela).update(dados).eq('id', id).select('id')
+  return { error: error || (data && data.length ? null : { message: 'você não pode mudar este registro.' }) }
+}
+// Qual abrir depois de resolver este: o seguinte do mesmo grupo. Na gaveta (celular) fica no mesmo, para a pessoa ver o resultado.
+function imtSeguinte(T, id) {
+  if (T.gaveta) return id
+  const g = T.grupos.find(x => x.id !== 'fixadas' && x.itens.some(d => d.id === id))
+  if (!g) return id
+  const i = g.itens.findIndex(d => d.id === id)
+  return (g.itens[i + 1] || g.itens[i - 1] || { id }).id
+}
+
+// Fotos grandes, para conferir sem sair da ficha; o clique abre o visor. lista = [[legenda, endereço]].
+// O endereço é de bucket privado: quem desenha chama imtAssinar(elemento) depois. Sem js/fotos-privadas.js, a tela abre sem as fotos.
+const _imtFoto = url => typeof fotoAttr === 'function' ? fotoAttr(url) : ''
+function imtAssinar(onde) { if (typeof assinarFotos === 'function') assinarFotos(onde) }
+function imtFotos(lista) {
+  const l = lista.filter(([, url]) => url)
+  return l.length ? `<div class="imt-fotos">${l.map(([nome, url]) => `<figure><a ${_imtFoto(url)} target="_blank" rel="noopener" aria-label="Ver em tamanho grande: ${esc(nome)}"><img ${_imtFoto(url)} alt="${esc(nome)}"></a><figcaption>${esc(nome)}</figcaption></figure>`).join('')}</div>` : ''
+}
+// O visor usa as próprias miniaturas da ficha (já com endereço assinado): setas passam de uma para outra.
+if (typeof document !== 'undefined') document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('.imt-fotos a')
+  if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || !a.href) return
+  ev.preventDefault()
+  const fotos = [...a.closest('.imt-fotos').querySelectorAll('a')].filter(x => x.href)
+  let i = fotos.indexOf(a)
+  const ov = document.createElement('div')
+  ov.className = 'modal-overlay aberto imt-ov imt-visor'
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="Foto">
+    <div class="modal-header"><div class="modal-title"></div><button type="button" class="modal-close" data-fechar aria-label="Fechar">${bico('x')}</button></div>
+    <img alt=""><div class="imt-visor-pe"${fotos.length > 1 ? '' : ' hidden'}><button type="button" class="btn btn-secondary" data-passo="-1">${bico('chevron-left')} Anterior</button><span role="status"></span><button type="button" class="btn btn-secondary" data-passo="1">Próxima ${bico('chevron-right')}</button></div></div>`
+  const mostrar = () => {
+    const nome = fotos[i].closest('figure').textContent.trim()
+    ov.querySelector('.modal-title').textContent = nome
+    Object.assign(ov.querySelector('img'), { src: fotos[i].href, alt: nome })
+    ov.querySelector('.imt-visor-pe span').textContent = `${i + 1} de ${fotos.length}`
+  }
+  const passar = n => { i = (i + n + fotos.length) % fotos.length; mostrar() }
+  ov.addEventListener('click', e => {
+    const b = e.target.closest('[data-passo]')
+    if (b) passar(+b.dataset.passo)
+    else if (e.target === ov || e.target.closest('[data-fechar]')) { ov.remove(); a.focus({ preventScroll: true }) }
+  })
+  ov.addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n && fotos.length > 1) passar(n) })
+  document.body.appendChild(ov)
+  mostrar()
+  ov.querySelector('.modal-close').focus()
+})
 
 // Pedaços do detalhe
 const imtSec = (titulo, html) => html ? `<section class="imt-sec"><h4>${esc(titulo)}</h4>${html}</section>` : ''

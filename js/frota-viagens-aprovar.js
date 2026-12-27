@@ -39,9 +39,9 @@ async function fvaAbrir(v) {
     <div id="ap-alerta-passageiros" class="frm-aviso alerta" hidden></div>
     <div id="ap-escala-box" class="frm-vez" hidden></div>
     <div id="ap-modo-unico">
-      ${frmRot('ap-veiculo', 'Veículo')}<select class="form-control" id="ap-veiculo" disabled><option value="">Vendo quais estão livres…</option></select>
+      ${imtRot('ap-veiculo', 'Veículo')}<select class="form-control" id="ap-veiculo" disabled><option value="">Vendo quais estão livres…</option></select>
       <p id="ap-aviso-veiculo" class="frm-campo-erro" role="alert" hidden></p>
-      ${frmRot('ap-motorista', 'Motorista')}<select class="form-control" id="ap-motorista"></select>
+      ${imtRot('ap-motorista', 'Motorista')}<select class="form-control" id="ap-motorista"></select>
       <button type="button" class="btn btn-sm btn-secondary imt-mt" id="ap-dividir">Dividir em mais de um veículo</button>
     </div>
     <div id="ap-modo-multiplo" hidden>
@@ -50,7 +50,7 @@ async function fvaAbrir(v) {
       <div class="imt-docs"><button type="button" class="btn btn-sm btn-secondary" id="ap-mais">Mais um veículo</button><button type="button" class="btn btn-sm btn-secondary" id="ap-um">Voltar para um só</button></div>
     </div>
     ${temDedicado ? `<div id="ap-dedicado-box"><label class="imt-check imt-mt"><input type="checkbox" id="ap-liberar-dedicado"> Liberar um veículo que é só de um setor</label>
-      <div id="ap-justif-linha" hidden>${frmRot('ap-justif-dedicado', 'Por que liberar')}<textarea class="form-control" id="ap-justif-dedicado" rows="2"></textarea><p class="imt-nota">Fica registrado na viagem, com o seu nome.</p></div></div>` : ''}`, 'Aprovar')
+      <div id="ap-justif-linha" hidden>${imtRot('ap-justif-dedicado', 'Por que liberar')}<textarea class="form-control" id="ap-justif-dedicado" rows="2"></textarea><p class="imt-nota">Fica registrado na viagem, com o seu nome.</p></div></div>` : ''}`, 'Aprovar')
   j.ok.id = 'btn-confirmar-aprovar'
   const a = _fva = { v, j, livres: new Set(), liberar: false, linhas: [], escala: [], multiplo: false }
   _fvaEl('motorista').innerHTML = _fvaMotoristas()
@@ -114,8 +114,8 @@ async function _fvaEscala(a) {
   if (a.multiplo) { _fvaDaVez(a); _fvaLinhas() }
   const foto = (x, t) => typeof fwAvatarMotorista === 'function' ? fwAvatarMotorista(x.foto_url, x.nome, t) : ''
   cx.innerHTML = `<div class="frm-vez-quem">${foto(vez, 48)}<div><strong>Motorista da vez: ${esc(vez.nome)}</strong><br><span class="imt-meta">${vez.ultima_viagem ? 'Está há mais tempo sem viajar entre municípios.' : 'Ainda não fez viagem entre municípios.'} Você pode trocar.</span></div></div>
-    ${a.escala.length > 1 ? `<details><summary>Ver a fila</summary><ol class="frm-fila">${a.escala.map(x => `<li>${esc(x.nome)} <span class="imt-meta">${x.ultima_viagem ? `última em ${new Date(x.ultima_viagem).toLocaleDateString('pt-BR')}` : 'nunca viajou'} · ${frmQtd(x.total_viagens || 0, 'viagem', 'viagens')}</span></li>`).join('')}</ol></details>` : ''}`
-  frotaAssinarFotos(cx)
+    ${a.escala.length > 1 ? `<details><summary>Ver a fila</summary><ol class="frm-fila">${a.escala.map(x => `<li>${esc(x.nome)} <span class="imt-meta">${x.ultima_viagem ? `última em ${new Date(x.ultima_viagem).toLocaleDateString('pt-BR')}` : 'nunca viajou'} · ${imtQtd(x.total_viagens || 0, 'viagem', 'viagens')}</span></li>`).join('')}</ol></details>` : ''}`
+  imtAssinar(cx)
 }
 function _fvaDaVez(a) {
   const s = a.escala.filter(x => x.sugerido)
@@ -181,6 +181,6 @@ async function _fvaConfirmar(a) {
     return
   }
   const cap = (_fvaVeiculo(escolhidos[0]) || {}).capacidade_passageiros
-  if (cap && total > cap && !await sigucConfirmar({ titulo: 'Não cabe todo mundo', texto: `Este veículo leva ${frmQtd(cap, 'passageiro', 'passageiros')} e a viagem tem ${total}.`, ok: 'Aprovar mesmo assim' })) return
+  if (cap && total > cap && !await sigucConfirmar({ titulo: 'Não cabe todo mundo', texto: `Este veículo leva ${imtQtd(cap, 'passageiro', 'passageiros')} e a viagem tem ${total}.`, ok: 'Aprovar mesmo assim' })) return
   fvgConcluir(v, j, () => db.rpc('frota_aprovar_viagem', { p_viagem_id: v.id, p_veiculo_id: escolhidos[0], p_motorista_id: _fvaEl('motorista').value, p_liberar_dedicado: a.liberar, p_justificativa: por || null }), 'Viagem aprovada.')
 }
