@@ -7,7 +7,7 @@ no repositório** (público e pesados demais): aqui está só o que refaz tudo. 
 - Nunca dizer nem mostrar o nome antigo do sistema: `capturar.js` troca por SEMA/AC só na gravação. No filme é "a nova plataforma de pesquisa das unidades de conservação estaduais".
 - **O filme fala só das 9 unidades de conservação ESTADUAIS** (pedido do dono, 27/12), nunca da floresta do Acre em geral: na voz, nos letreiros e no mapa (o resto do Acre fica apagado).
 - As fotos foram feitas no Acre, não necessariamente dentro das unidades: o letreiro cita o ESTUDO feito no parque e o crédito diz "foto feita no Acre". Nunca pôr o nome da unidade como se fosse o lugar da foto.
-- Telas reais com pessoas e pesquisas inventadas. Números e estudos saem de `pesquisa_banco_publico`: conferir de novo antes de gravar a voz.
+- Telas reais com pessoas e pesquisas inventadas. Números e estudos saem de `pesquisa_banco_publico`: conferir de novo antes de gravar a voz. O "45" da cena da busca é o que a página devolve hoje para "palmeiras" (inclui o assunto "Palmeiras e outras plantas").
 - Não prometer: prazo de resposta, PDF lido na plataforma, aviso por e-mail, envio automático ao SiBBr.
 - Os créditos das fotos (CC BY) e do Copernicus entram no fim do filme.
 - Não mostrar a tela de entrada do app de campo: o ícone dela é o das Brigadas.
@@ -21,7 +21,7 @@ Isabela `Pxxu743NJcLUqO1QxfD6` (recomendada, 144 s) ou Leo Antonio `EbiSUflQjzm4
 3. `mkdir -p out`, depois `node capturar.js publica portal mesa app`, `node planos-limpos.js` e `node foto.js` (`node foto.js b0 c1` refaz só esses).
 
 ## Refazer o filme (pasta `filme/`)
-Um único desenho gera o filme (1920 × 1080, 2min44s) e o corte vertical (1080 × 1920, 45 s). A linha do tempo é GSAP; o fundo (satélite, fotos, capas) e a linha são canvas; os papéis e o
+Um único desenho gera o filme (1920 × 1080, 2min44s) e o corte vertical (1080 × 1920, 44 s). A linha do tempo é GSAP; o fundo (satélite, fotos, capas) e a linha são canvas; os papéis e o
 mapa em relevo são three.js; as capas dos estudos são as da própria página (`js/pesquisa-capas.js`).
 - `src/tempo.js`: a hora de cada coisa, em segundos. `src/cenas.js`: letreiros e telas. `src/geo.js`: fundo. `src/linha.js`: a linha. `src/tres.js`: 3D.
 - `vertical.json`: os trechos do corte vertical. `vertical.css`: o arranjo em pé.
