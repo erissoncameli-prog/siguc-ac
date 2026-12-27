@@ -197,7 +197,7 @@ async function beqAcao(acao, x, botao) {
   if (acao === 'devolver') {
     const j = T.formulario('Registrar devolução', `<fieldset class="beq-marcar"><legend class="imt-rot">O que voltou</legend>${beqFora(d).map(i => `<label class="imt-check"><input type="checkbox" value="${esc(i.equipamento_id)}" checked> <span>${esc(i.descricao)}${i.codigo ? ` <span class="imt-meta">${esc(i.codigo)}</span>` : ''}</span></label>`).join('')}</fieldset>
       ${imtRot('beq-obs', 'Observação', true)}<textarea class="form-control" id="beq-obs" rows="2" placeholder="Estado de conservação, avaria"></textarea>
-      <p class="imt-nota">O que voltar fica disponível para outra retirada. Voltou com defeito? Mude a situação depois, na ficha do equipamento.</p>`, 'Registrar')
+      <p class="imt-nota">O que voltar fica disponível para outra retirada; o que já está em manutenção ou baixado continua assim. Voltou com defeito? Mude a situação depois, na ficha do equipamento.</p>`, 'Registrar')
     j.ok.addEventListener('click', async () => {
       const ids = [...j.el.querySelectorAll('.beq-marcar input:checked')].map(c => c.value)
       if (!ids.length) { toast('Marque o que voltou.', 'warning'); return }
@@ -206,7 +206,7 @@ async function beqAcao(acao, x, botao) {
     return
   }
   // tratar
-  const e = BEQ.equip.find(i => i.id === d.equipamento_id), fora = e && e.status === 'em_cautela'
+  const e = BEQ.equip.find(i => i.id === d.equipamento_id), fora = beqComMonitor(e)
   const j = T.formulario('Resolver o problema', `${imtRot('beq-fica', 'Como fica o equipamento')}<select class="form-control" id="beq-fica"><option value="">Continua como está</option>${fora ? '' : '<option value="disponivel">Disponível</option>'}<option value="manutencao">Vai para manutenção</option><option value="baixado">Baixar (perda ou extravio confirmado)</option></select>
     ${fora ? `<p class="imt-nota">Ele ainda está com ${esc(e.com_monitor || 'o monitor')}. Para ficar disponível, registre a devolução na cautela.</p>` : ''}`, 'Marcar como resolvido')
   j.ok.addEventListener('click', async () => {
@@ -216,6 +216,8 @@ async function beqAcao(acao, x, botao) {
 
 // ── Equipamentos ────────────────────────────────────────────────────
 const beqModelo = e => [e.marca, e.modelo].filter(Boolean).join(' ')
+// Com o monitor = cautela aberta, qualquer que seja a situação: quem foi para manutenção pode ainda não ter voltado.
+const beqComMonitor = e => !!e && (e.status === 'em_cautela' || !!e.cautela_aberta_id)
 const beqCautelaDe = e => BEQ.cautelas.find(c => c.id === e.cautela_aberta_id)
 function beqLinhaCat(e) {
   const s = BEQ_SIT[e.status] || { rotulo: e.status, nivel: 'neutro' }
@@ -228,6 +230,7 @@ function beqTopoCat(e) {
 function beqProximoCat(e) {
   const c = beqCautelaDe(e)
   if (e.status === 'em_cautela') return { texto: `Está com ${e.com_monitor || 'um monitor'}${c && c.data_prevista_devolucao ? `, até ${formatData(c.data_prevista_devolucao)}` : ''}.`, ...(c ? { acao: 'ver-cautela', rotulo: 'Abrir a cautela' } : {}) }
+  if (beqComMonitor(e)) return { texto: `${e.status === 'baixado' ? 'Foi baixado' : 'Vai para manutenção'}, mas ainda está na cautela de ${e.com_monitor || 'um monitor'}. Registre a devolução quando ele voltar.`, acao: 'ver-cautela', rotulo: 'Abrir a cautela' }
   if (e.status === 'manutencao') return { texto: 'Quando voltar do conserto, libere para os monitores.', acao: 'liberar', rotulo: 'Deixar disponível' }
   return null
 }
@@ -252,7 +255,7 @@ async function beqAcaoCat(acao, e, botao) {
 // ── Cadastro ────────────────────────────────────────────────────────
 function beqJanela(e) {
   const ops = (o, v) => Object.entries(o).map(([k, r]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(r)}</option>`).join(''), val = k => esc((e && e[k]) || '')
-  const fora = e && e.status === 'em_cautela'
+  const fora = beqComMonitor(e)
   const j = imtJanela(e ? 'Editar equipamento' : 'Novo equipamento', `${imtRot('eq-descricao', 'O que é')}<input class="form-control" id="eq-descricao" placeholder="Ex.: GPS Garmin eTrex 22x" value="${val('descricao')}">
     <div class="imt-2col"><div>${imtRot('eq-categoria', 'Categoria')}<select class="form-control" id="eq-categoria">${ops(BEQ_CATEGORIA, (e && e.categoria) || 'outro')}</select></div>
       <div>${imtRot('eq-grupo', 'Grupo de monitoramento')}<select class="form-control" id="eq-grupo"><option value="">Escolha…</option>${BEQ.grupos.map(g => `<option value="${esc(g.id)}"${e && e.grupo_id === g.id ? ' selected' : ''}>${esc(g.nome)}</option>`).join('')}${e && e.grupo_id && !BEQ.grupos.some(g => g.id === e.grupo_id) ? `<option value="${esc(e.grupo_id)}" selected>${esc(e.grupo_nome || 'Grupo desativado')}</option>` : ''}</select></div>
@@ -264,7 +267,7 @@ function beqJanela(e) {
       <div>${imtRot('eq-fornecedor', 'Fornecedor', true)}<input class="form-control" id="eq-fornecedor" value="${val('fornecedor')}"></div></div>
     <div class="imt-2col" id="eq-espec"></div>
     ${imtRot('eq-foto', 'Foto', true)}<input class="form-control" type="file" accept="image/*" id="eq-foto"><div id="eq-foto-previa" class="beq-previa">${e && e.foto_url ? `<img ${_imtFoto(e.foto_url)} alt="Foto atual">` : ''}</div>
-    ${fora ? `<p class="imt-nota">Está com ${esc(e.com_monitor || 'um monitor')}. A situação muda quando a devolução é registrada.</p>` : `${imtRot('eq-status', 'Situação')}<select class="form-control" id="eq-status">${ops({ disponivel: 'Disponível', manutencao: 'Em manutenção', baixado: 'Baixado' }, (e && e.status) || 'disponivel')}</select>`}
+    ${fora ? `<p class="imt-nota">Está com ${esc(e.com_monitor || 'um monitor')}. Registre a devolução antes de mudar a situação.</p>` : `${imtRot('eq-status', 'Situação')}<select class="form-control" id="eq-status">${ops({ disponivel: 'Disponível', manutencao: 'Em manutenção', baixado: 'Baixado' }, (e && e.status) || 'disponivel')}</select>`}
     ${imtRot('eq-observacoes', 'Observação', true)}<textarea class="form-control" id="eq-observacoes" rows="2">${val('observacoes')}</textarea>
     ${e ? '' : '<p class="imt-nota">O código é criado sozinho.</p>'}`, 'Salvar', 640)
   j.ok.id = 'btn-salvar-equip'

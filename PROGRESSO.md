@@ -10,8 +10,10 @@
   ficha. Equipamentos: o que pede decisão numa aba, o cadastro na outra. Fotos abrem num visor, também na Frota. Ajuda das três refeita. Sem migration e sem mudança
   em `pwa/sw.js`. Corrigido junto: editar um equipamento que está com monitor gravava "Disponível" por cima; a foto dele não aparecia; a tela de Campo só lia os 400 registros
   mais novos. **Falta**: conferir com dado real e num celular; aprovar a etapa 5 (cadastros).
-  **Achados no banco e na conta, não mudados**: registrar devolução deixa o equipamento "Disponível" mesmo que estivesse em manutenção; a sugestão de incêndio evitado
-  usa o vento de 5 horas depois do fogo (compara hora de Londres com hora do Acre, `vcfVento`).
+  **Corrigido depois, com o "sim" do dono (27/12, na `main`)**: registrar devolução não apaga mais a manutenção nem a baixa, nem solta equipamento de outra cautela
+  (migration 432 JÁ aplicada, teste `supabase/tests/biomonitor/20_devolucao_situacao.sql`); a tela não deixa liberar o que ainda está com o monitor; o vento da
+  sugestão de incêndio evitado é o da hora do fogo (era 5 horas depois). **Achado, não mudado**: essa hora é a do registro no aplicativo, não a "hora de início"
+  informada; em 2 dos 8 registros as duas diferem em mais de uma hora.
 - **Frota em colunas (27/12, na `main` com o "sim" do dono)**: etapa 3 do plano
   `docs/visual/plano-listas.md`. Agenda de Viagens (aprovar dentro do detalhe, linha do tempo em outra aba), Abastecimentos, Manutenção (defeitos, revisões e
   ordens numa lista só), Minhas Tarefas e Solicitar Viagem ("Pedir viagem" e "Minhas viagens"). O sino passa a abrir a viagem certa. Ajuda refeita. Sem migration

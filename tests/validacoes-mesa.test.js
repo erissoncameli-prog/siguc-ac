@@ -67,6 +67,25 @@ test('equipamentos: problema com o bem ainda na mão do monitor não oferece "Di
   expect(await args(page, 'biomonitor_tratar_ocorrencia_equipamento')).toEqual([{ p_ocorrencia_id: 'p1', p_novo_status: 'resolvida', p_novo_status_equipamento: 'manutencao' }])
 })
 
+test('equipamentos: foi para manutenção ainda com o monitor: não dá para liberar antes da devolução, e ela não apaga a manutenção', async ({ page }) => {
+  const tab = V.patrimonio(); tab.equip[0].status = 'manutencao'
+  await V.equipamentos(page, { tab, busca: '?item=0001' })
+  await expect(page.locator('#beq-equipamentos')).toContainText('ainda está na cautela de Monitora Um')
+  await expect(acao(page, 'liberar')).toHaveCount(0)
+  await acao(page, 'editar').click()
+  await expect(page.locator('#eq-status')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await acao(page, 'ver-cautela').click()
+  await page.locator('.imt-docs [data-imt-acao="devolver"]').click()
+  await expect(page.locator('.imt-form')).toContainText('já está em manutenção ou baixado continua assim')
+  await ok(page).click()
+  await toast(page, 'Devolução registrada')
+  await expect(page.locator('#beq-frase')).toHaveText('6 equipamentos · 2 disponíveis · 2 com monitores · 2 em manutenção')
+  await page.locator('[data-modo="equipamentos"]').click()
+  await page.locator('#beq-equipamentos [data-imt-abrir="0001"]').click()
+  await expect(acao(page, 'liberar')).toBeVisible()                                // voltou: agora, sim
+})
+
 test('equipamentos: editar um que está com monitor não mexe na situação; os outros, sim', async ({ page }) => {
   await V.equipamentos(page, { busca: '?item=0001' })
   await acao(page, 'editar').click()
@@ -309,6 +328,23 @@ test('campo: o mapa abre em tela cheia por cima de tudo, também na gaveta, e o 
   await expect(page.locator('.imt-gaveta.aberta')).toHaveCount(1)
   await page.keyboard.press('Escape')
   await expect(page.locator('.imt-gaveta.aberta')).toHaveCount(0)
+})
+
+test('campo: o vento da sugestão é o da hora do fogo, no Acre', async ({ page }) => {
+  await V.campo(page)
+  // Fonte de vento falsa: a direção é a hora de Londres × 10. Como a verdadeira, responde na hora pedida (timezone).
+  await page.route('**/api/geo?svc=meteo*', r => {
+    const local = new URL(r.request().url()).searchParams.get('timezone') === 'auto', time = [], dir = [], vel = []
+    for (let h = 0; h < 96; h++) {
+      const t = new Date(Date.UTC(2026, 11, 12, h))
+      time.push(new Date(t - (local ? 5 * 36e5 : 0)).toISOString().slice(0, 16)); dir.push(t.getUTCHours() * 10); vel.push(8)
+    }
+    return r.fulfill({ json: { hourly: { time, wind_direction_10m: dir, wind_speed_10m: vel } } })
+  })
+  await abrirItem(page, 'r3')                                                      // fogo em 13/12 às 10h do Acre = 15h de Londres
+  await acao(page, 'area-sugerir').click()
+  await expect(page.locator('.imt-form')).toContainText('o contorno é aproximado')
+  expect((await args(page, 'sugerir_area_evitada'))[0]).toMatchObject({ p_vento_dir_graus: 150, p_vento_kmh: 8 })
 })
 
 test('campo: área evitada sugerida, ajustada, salva e excluída sem perder a posição do mapa', async ({ page }) => {

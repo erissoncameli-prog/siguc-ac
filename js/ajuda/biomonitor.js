@@ -98,7 +98,7 @@
         { slug: 'equip-cautela', titulo: 'Validar uma retirada e receber de volta', icone: 'clipboard', versao: 2, soMostrar: true, passos: [
           { titulo: 'O monitor assina no app', alvo: '#beqm-grupos', dentro: { abrir: '[data-modo="movimento"]', janela: '#beq-movimento' }, texto: 'A retirada aparece aqui, em **Cautela para validar**.' },
           { titulo: 'Valide', alvo: '#beqm-passo', dentro: ficha('beqm', 'beq-ficha'), texto: 'Clique em **Validar a cautela**, confira a data de devolução e ajuste se precisar.' },
-          { titulo: 'Receba de volta', texto: 'Só registre depois de estar com o equipamento na mão. Clique em **Registrar devolução** e marque o que voltou. Pode ser uma parte.' },
+          { titulo: 'Receba de volta', texto: 'Só registre depois de estar com o equipamento na mão. Clique em **Registrar devolução** e marque o que voltou. Pode ser uma parte. O que está em manutenção continua em manutenção.' },
           { titulo: 'Voltou com defeito?', texto: 'Se o monitor avisou, o problema fica no alto da lista. Clique em **Resolver** e diga como o equipamento fica.' },
         ] },
       ],

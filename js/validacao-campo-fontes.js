@@ -5,6 +5,8 @@
 // da mesma origem (/api/meteo). Datas recentes (≤90 dias) vêm da API forecast
 // (que cobre o passado próximo); mais antigas, do arquivo histórico. Melhor
 // esforço — falha em silêncio e o modelo cai para círculo.
+// O registro guarda a hora de Londres (UTC), então o vento é pedido também em UTC: com a hora local
+// da fonte, o vento usado era o de 5 horas depois do fogo.
 async function vcfVento(lat, lng, dataHoraISO) {
   try {
     const d = new Date(dataHoraISO)
@@ -17,23 +19,19 @@ async function vcfVento(lat, lng, dataHoraISO) {
       url = '/api/geo?svc=meteo&service=forecast'
         + `&latitude=${lat}&longitude=${lng}`
         + `&past_days=${Math.min(92, idade + 2)}&forecast_days=1`
-        + '&hourly=wind_speed_10m,wind_direction_10m&timezone=auto'
+        + '&hourly=wind_speed_10m,wind_direction_10m&timezone=UTC'
     } else {
       url = '/api/geo?svc=meteo&service=archive'
         + `&latitude=${lat}&longitude=${lng}`
         + `&start_date=${dia}&end_date=${dia}`
-        + '&hourly=wind_speed_10m,wind_direction_10m&timezone=auto'
+        + '&hourly=wind_speed_10m,wind_direction_10m&timezone=UTC'
     }
     const resp = await fetch(url)
     if (!resp.ok) return null
     const j = await resp.json()
-    const horas = j?.hourly?.time || []
-    if (!horas.length) return null
-    // Índice da hora mais próxima do evento (comparando 'YYYY-MM-DDTHH').
-    const alvo = dataHoraISO.slice(0, 13)
-    let idx = horas.findIndex(h => h.slice(0, 13) === alvo)
-    if (idx < 0) idx = horas.findIndex(h => h.slice(0, 10) === dia)  // 1ª hora do dia
-    if (idx < 0) idx = Math.min(12, horas.length - 1)
+    const alvo = d.toISOString().slice(0, 13)   // sem a hora do fogo, sem vento: outra hora daria outra direção
+    const idx = (j?.hourly?.time || []).findIndex(h => h.slice(0, 13) === alvo)
+    if (idx < 0) return null
     const dir = j.hourly.wind_direction_10m?.[idx]
     const vel = j.hourly.wind_speed_10m?.[idx]
     if (dir == null || vel == null) return null

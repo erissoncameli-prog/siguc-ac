@@ -1580,6 +1580,8 @@ Campo, Validação de Ninhos e Equipamentos do Biomonitor; as próximas telas e 
 - **Validações e Equipamentos (27/12/2026)**: `js/validacao-campo*.js` (`vca` lista e decisão, `vcm` mapa, `vce` incêndio evitado, `vcb` animais, `vcf` buscas externas),
   `js/biomonitor-validacao.js` (`bnv`) e `js/biomonitor-equipamentos-mesa.js` (`beq`; `js/biomonitor-equipamentos.js` é do APP).
   - Situação de equipamento com monitor é da cautela: editar o cadastro nunca a grava. Posição estimada de ninho não vem escrita no formulário.
+    Com monitor = cautela aberta, mesmo em manutenção; a devolução só libera o que estava `em_cautela` (migration 432).
+    `data_hora_evento` é hora de Londres: fonte de fora com hora (vento) é pedida em UTC.
   - Mapa dentro da ficha: destruir antes de refazer, `ResizeObserver` para o tamanho, e em tela cheia a seção vai para o `<body>` (a animação da ficha prende o `fixed`).
 - Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`,
   `tests/frota-mesa.test.js` e `tests/validacoes-mesa.test.js`. Banco falso com memória para tela nova: `tests/fixtures/banco-falso.js`.

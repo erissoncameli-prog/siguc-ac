@@ -28,7 +28,7 @@ const equipamentos = (page, op = {}) => B.abrir(page, 'biomonitor-equipamentos',
     biomonitor_validar_cautela: a => { Object.assign(achar('cautelas', a.p_cautela_id), { validado_por: eu, validado_em: new Date().toISOString(), data_prevista_devolucao: a.p_nova_data_prevista }) },
     biomonitor_devolver_equipamentos: a => {
       const c = achar('cautelas', a.p_cautela_id)
-      c.itens.filter(i => a.p_equipamento_ids.includes(i.equipamento_id)).forEach(i => { i.devolvido_em = new Date().toISOString(); Object.assign(achar('equip', i.equipamento_id), { status: 'disponivel', com_monitor: null, cautela_aberta_id: null }) })
+      c.itens.filter(i => a.p_equipamento_ids.includes(i.equipamento_id)).forEach(i => { i.devolvido_em = new Date().toISOString(); const e = achar('equip', i.equipamento_id); Object.assign(e, { status: e.status === 'em_cautela' ? 'disponivel' : e.status, com_monitor: null, cautela_aberta_id: null }) })
       c.status = c.itens.every(i => i.devolvido_em) ? 'devolvida' : 'parcial'
     },
     biomonitor_tratar_ocorrencia_equipamento: a => { const p = achar('problemas', a.p_ocorrencia_id); Object.assign(p, { status: a.p_novo_status, validado_em: new Date().toISOString() }); if (a.p_novo_status_equipamento) achar('equip', p.equipamento_id).status = a.p_novo_status_equipamento },
