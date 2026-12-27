@@ -841,6 +841,9 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
 - Planilha nova = linha nova em `asl_planilhas` (`asl_planilha_enviar`), só depois da comparação confirmada na tela; "Voltar à planilha anterior" usa
   `asl_planilha_usar`. Pendência excluída sai com `excluida_em`, nada se apaga.
 - Permissão `asl` sem padrão de grupo: hoje só super_admin; o resto precisa ser liberado. ROPA TRAT-025.
+- **Três abas** (27/12/2026): Mesa de decisões, Livro de demandas (`#livro`) e Mapa do recurso (`#mapa`), em `js/asl-visoes.js`; contas em `js/asl.js`.
+  O gasto por tipo soma sempre o realizado das demandas: o que nenhum subitem explica sai como "Diferença sem subitem".
+- **Tema da demanda não vem da planilha**: fica em `asl_nomes.tema` (migration 429), muda na ficha (`asl_tema_definir`), e a tela diz que é proposta.
 - Guarda: `tests/asl.test.js`.
 
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)
@@ -6327,12 +6330,16 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
   pedido, lembra no sino em 30 dias e registra a resposta. Situação do estudo = `_pesq_aut_situacao`, em um lugar só. O texto nasce rascunho e o banco não
   aceita pedido antes do parecer do Jurídico; texto mudado volta a rascunho. Autorizou = a resposta vira o motivo do PDF; recusou ou cancelou = o PDF sai do ar.
   Contato (nome e e-mail) só por função, fora da trilha de auditoria para que a remoção seja completa; nunca em migration, teste ou commit. ROPA TRAT-026.
-- **Página pública com fotos e assuntos (migration 428)**: fotos, mapa e "Comece por aqui" só escolhem um filtro da mesma lista. Assunto = `pesquisa_estudos.assuntos`; assunto
-  novo entra em três lugares: a trava do banco, `PP_ASSUNTO` (`js/pesquisas-publicas.js`) e `PAC_ASSUNTO` (`js/pesquisa-acervo.js`). Fotos em `data/pesquisas/` só com
-  licença que permita (CC BY ou CC0), feitas no Acre e com crédito no rodapé da página. Mapa em `data/pesquisas/mapa.json`, gerado por `scripts/pesquisas_mapa.py`: UC nova = rodar de novo.
-  Texto nunca em cima de foto. Em cada estudo, um botão principal; o resto é link.
-- **Movimento ao rolar = `css/pesquisas-movimento.css`**, só CSS (`animation-timeline`), sem biblioteca. Texto, busca, filtros e lista não se movem. Todo movimento termina com o
-  trecho na tela (`entry 100%` perto do pé da página: tela alta não rola além dele) e some com "reduzir movimento". Guarda: `tests/pesquisa-campo.test.js`.
+- **Página pública com assuntos (migration 428)**: voo, assuntos, unidade e busca só escolhem um filtro da mesma lista. Assunto = `pesquisa_estudos.assuntos`; assunto novo entra
+  em cinco lugares: a trava do banco, `PP_ASSUNTO` (`js/pesquisas-publicas.js`), `PAC_ASSUNTO` (`js/pesquisa-acervo.js`) e a capa (`PCP` e `PCP_ARTE`). Na lista, um botão por
+  estudo; citação, pedido e explicação ficam na página dele (`?estudo=`).
+- **Capa ilustrada = `js/pesquisa-capas.js`** (`pcpCapa`), para estudo sem PDF liberado: desenho pelo assunto, variado pelo código do estudo, nada tirado do PDF. A capa verdadeira vence.
+  Assunto novo entra também ali (`PCP` e `PCP_ARTE`). Autores saem como no cadastro: abreviar por regra trocava crédito.
+- **O voo = `js/pesquisas-voo.js` + `css/pesquisas-voo.css`**: rolar aproxima, do Acre visto por satélite até a lista (nove paradas `.pv-p`). Um canvas, sem biblioteca. Números sempre
+  de `textosDoVoo()`; parada cujo estudo saiu da lista perde a frase e o botão. "Reduzir movimento" = cenas paradas; link de estudo ou de filtro não baixa as imagens.
+  Imagens e contornos só por `scripts/pesquisas_voo.py` (UC nova = `--mapa`): Sentinel-2 e fotos CC BY feitas no Acre, com crédito no rodapé.
+- **Logos do topo = `config_sistema.dados.logos`** (`ptLogos`, `js/portal.js`): a margem vazia do arquivo é cortada e a versão pequena fica no aparelho (o original pesa 640 KB). Sempre na
+  placa branca, Acre à esquerda: as letras somem no fundo escuro. A página é sempre escura (`.pp-noite`).
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.
 - Guardas: `bash supabase/tests/pesquisa/local/rodar.sh` (110 conferências, Postgres local), `tests/pesquisa-mesa|acesso|campo.test.js`.

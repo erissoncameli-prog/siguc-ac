@@ -3,6 +3,7 @@
 // REGRA: nada usa `db` antes de `await ptPronto`. As telas já ficaram paradas em "Carregando…" por causa disso (26/12/2026).
 // O topo sai de <header id="pt-topo" data-ativo="inicio|publicas|dados|pedido" data-conta="sim|nao|ver">:
 //   sim = página que exige conta; nao = entrada e cadastro; ver = página pública, que mostra o menu da conta a quem está dentro.
+//   data-logos = placa com as logos do Acre e da SEMA no alto; data-atalho="#id|Texto|Curto" = botão que pula para uma parte da página (curto = no celular).
 let db
 const $ = id => document.getElementById(id)
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
@@ -18,25 +19,44 @@ ptPronto.catch(() => ptAviso('Sem conexão com o sistema. Recarregue a página e
 // a página só monta depois do script inteiro lido
 const ptIniciar = fn => ptPronto.then(fn).catch(e => { console.error('[portal]', e); ptAviso('Não foi possível carregar agora. Recarregue a página.', true) })
 
+// Logos de Configurações › Logos, lidas uma vez. A margem vazia do arquivo é cortada, senão a do Acre sai com metade do tamanho da outra.
+// A versão pequena fica no aparelho (siguc_logos): o arquivo original tem 640 KB. Logo trocada muda de endereço e é lida de novo.
+async function ptLogoJusta(url) {
+  const i = new Image(); i.crossOrigin = 'anonymous'; i.src = url; await i.decode()
+  const k = Math.min(1, 560 / i.naturalWidth), c = document.createElement('canvas'), w = c.width = Math.round(i.naturalWidth * k), h = c.height = Math.round(i.naturalHeight * k), g = c.getContext('2d', { willReadFrequently: true })
+  g.drawImage(i, 0, 0, w, h)
+  const p = g.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = (y * w + x) * 4; if (p[n + 3] > 12 && Math.min(p[n], p[n + 1], p[n + 2]) < 246) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } }
+  if (x1 <= x0 || y1 <= y0) return url
+  const r = document.createElement('canvas'); r.width = x1 - x0 + 1; r.height = y1 - y0 + 1; r.getContext('2d').drawImage(c, -x0, -y0)
+  return r.toDataURL('image/png')
+}
+const ptLogos = ptPronto.then(() => db.from('config_sistema').select('dados').eq('id', 1).single()).then(async ({ data }) => {
+  const l = data?.dados?.logos || {}
+  let guardadas = {}; try { guardadas = JSON.parse(localStorage.getItem('siguc_logos')) || {} } catch (_) { /* navegação privada */ }
+  const r = await Promise.all([[l.governo_url, 'Governo do Acre'], [l.secretaria_url, 'SEMA/AC']].filter(x => x[0]).map(async ([u, nome]) => ({ u, nome, src: /^data:image/.test(guardadas[u]) ? guardadas[u] : await ptLogoJusta(u).catch(() => u) })))
+  const novas = Object.fromEntries(r.filter(x => x.src !== x.u).map(x => [x.u, x.src]))
+  if (Object.keys(novas).some(u => !guardadas[u])) try { localStorage.setItem('siguc_logos', JSON.stringify(novas)) } catch (_) { /* idem */ }
+  return r
+}).catch(() => [])
+const ptPorLogos = el => ptLogos.then(l => { if (el && l.length) { el.innerHTML = l.map(x => `<img src="${esc(x.src)}" alt="${x.nome}">`).join(''); el.hidden = false } })
+
 function ptTopo(logado) {
   const h = $('pt-topo'); if (!h) return
   const a = h.dataset.ativo, item = (id, url, txt) => `<a href="${url}"${a === id ? ' aria-current="page"' : ''}>${txt}</a>`
   h.className = 'pt-topo'
-  h.innerHTML = `<div><a class="pt-marca" href="${logado ? 'portal-pesquisador.html' : 'login-pesquisador.html'}">SIGUC</a>
+  const [alvo, rot, curto] = (h.dataset.atalho || '').split('|')
+  h.innerHTML = `<div>${'logos' in h.dataset ? '<span class="pt-placa" hidden></span>' : ''}<a class="pt-marca" href="${logado ? 'portal-pesquisador.html' : 'login-pesquisador.html'}">SIGUC</a>
     <nav class="pt-nav" aria-label="Páginas">${logado ? item('inicio', 'portal-pesquisador.html', 'Minhas pesquisas') : ''}${item('publicas', 'pesquisas-publicas.html', logado ? '<span class="pt-so-largo">Pesquisas&nbsp;</span><span>publicadas</span>' : 'Pesquisas publicadas')}${logado ? item('dados', 'perfil-pesquisador.html', 'Meus dados') : ''}</nav>
-    <div class="pt-dir"><button type="button" class="pt-bt" id="pt-ajuda" hidden>Ajuda</button>${window.SigucTema ? SigucTema.seletorHTML() : ''}
+    <div class="pt-dir"><button type="button" class="pt-bt" id="pt-ajuda" hidden>Ajuda</button>${window.SigucTema ? SigucTema.seletorHTML() : ''}${rot ? `<a class="pt-atalho" href="${esc(alvo)}"><span>${esc(rot)}</span><span>${esc(curto || rot)}</span></a>` : ''}
       ${logado ? '<button type="button" class="pt-bt" id="pt-sair">Sair</button>' : a === 'entrar' ? '' : '<a class="btn btn-secondary" href="login-pesquisador.html">Entrar</a>'}</div></div>`
+  ptPorLogos(h.querySelector('.pt-placa'))
 }
-async function ptRodape() {
+function ptRodape() {
   const f = $('pt-rodape'); if (!f) return
   f.className = 'pt-rodape'
   f.innerHTML = '<div><span class="pt-logos" hidden></span><p>Secretaria de Estado do Meio Ambiente do Acre</p><a href="privacidade-pesquisador.html">Privacidade</a><a href="../index.html">Sou servidor</a></div>'
-  try {
-    await ptPronto
-    const { data } = await db.from('config_sistema').select('dados').eq('id', 1).single(), l = data?.dados?.logos || {}
-    const imgs = [[l.governo_url, 'Governo do Acre'], [l.secretaria_url, 'SEMA/AC']].filter(x => x[0])
-    if (imgs.length) { const s = f.querySelector('.pt-logos'); s.innerHTML = imgs.map(([u, t]) => `<img src="${esc(u)}" alt="${t}">`).join(''); s.hidden = false }
-  } catch (_) { /* sem logo, o texto basta */ }
+  ptPorLogos(f.querySelector('.pt-logos'))   // sem logo, o texto basta
 }
 
 // Conta aberta e ativa, ou volta para a entrada. Falha de rede NÃO derruba a sessão: lança, e a página avisa.

@@ -9,6 +9,7 @@
 //  • contas: as cinco faixas somam sempre o planejado, mesmo com saldo negativo;
 //  • tela: filtro por faixa, busca, ficha, texto escapado, 390 px sem rolagem lateral;
 //  • planilha nova só é gravada depois da confirmação; arquivo sem demanda da SEMA é recusado;
+//  • Livro e Mapa: gasto por tipo soma o realizado, área do bloco segue o planejado, tema gravado pela função;
 //  • gravação barrada pela RLS (zero linhas) não vira "salvo"; quem só consulta não vê botão de editar.
 const fs = require('node:fs')
 const path = require('node:path')
@@ -174,12 +175,58 @@ test('quem só consulta não vê botão de editar; sem acesso e sem planilha diz
   await expect(p3.getByText('Demandas: 4', { exact: true })).toBeVisible()
 })
 
+// Gastos inventados: 0001 tem 300 gastos e 200 explicados por subitem; 0004 tem 140 sem subitem.
+test('Livro: filtro, ordem, demanda aberta e gasto que soma o realizado', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await abrir(page)
+  await page.getByRole('tab', { name: 'Livro de demandas' }).click()
+  await expect(page).toHaveURL(/#livro$/)
+  await expect(page.locator('#asl-p-mesa')).toBeHidden()
+  const linhas = () => page.locator('#asl-livro-corpo tr').evaluateAll(l => l.map(x => x.dataset.linha))
+  expect(await linhas()).toEqual(['0002', '0003', '0001', '0004'])          // maior saldo primeiro
+  await expect(page.locator('#asl-aberta')).toContainText('140%')           // abre na que passou do planejado
+  await page.locator('[data-ordem=realizado]').click()
+  expect(await linhas()).toEqual(['0001', '0004', '0002', '0003'])
+  await expect(page.locator('[data-col=realizado]')).toHaveAttribute('aria-sort', 'descending')
+  await page.locator('[data-sit="Em andamento"]').click()
+  expect(await linhas()).toEqual(['0001', '0004'])
+  await expect(page.locator('#asl-livro-pe')).toContainText('1.100')
+  await page.locator('[data-abre="0001"]').click()
+  await expect(page.locator('#asl-aberta')).toContainText('Consultorias (TDR e produtos), 1 item')
+  await expect(page.locator('#asl-aberta')).toContainText('Diferença sem subitem')
+  expect(await page.evaluate(() => [aslGastos(_asl.m.lista).reduce((s, x) => s + x.v, 0), _asl.m.total.realizado])).toEqual([440, 440])
+  expect(await page.locator('#asl-p-livro b, #asl-p-livro i').filter({ hasText: 'UM' }).count()).toBe(0)
+})
+
+test('Mapa: área dos blocos segue o planejado, sem tema vai à parte e mudar o tema grava', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await abrir(page)
+  await page.evaluate(() => { _asl.d.temas = { '0001': 'ucs', '0002': 'restauracao', '0003': 'restauracao' }; aslAba('mapa') })
+  await expect(page.locator('.asl-tema h2')).toHaveText(['Restauração', 'Unidades de conservação', 'Sem tema'])
+  const razao = await page.evaluate(() => {
+    const a = c => { const r = document.querySelector(`.asl-blocos [data-ficha="${c}"]`).getBoundingClientRect(); return r.width * r.height }
+    return a('0002') / a('0003')
+  })
+  expect(razao).toBeGreaterThan(2.4); expect(razao).toBeLessThan(2.6)       // 2000 ÷ 800
+  await expect(page.locator('.asl-blocos button[tabindex="0"]')).toHaveCount(1)
+  await page.locator('.asl-blocos [data-ficha="0002"]').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.asl-blocos [data-ficha="0003"]')).toBeFocused()
+  await page.locator('.asl-blocos [data-ficha="0001"]').click()
+  await page.locator('#asl-tema').selectOption('biodiversidade')
+  await expect.poll(async () => (await gravou(page)).at(-1)).toEqual(['asl_tema_definir', { p_codigo: '0001', p_tema: 'biodiversidade' }])
+  await expect(page.locator('.asl-tema h2')).toHaveText(['Restauração', 'Biodiversidade', 'Sem tema'])
+})
+
 for (const tema of ['claro', 'escuro']) {
   test(`cabe em 390 px sem rolar de lado (${tema})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await abrir(page, { tema })
     const sobra = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-    expect(await sobra()).toBeLessThanOrEqual(0)
+    for (const aba of ['livro', 'mapa', 'mesa']) {
+      await page.locator(`#asl-aba-${aba}`).click()
+      expect(await sobra()).toBeLessThanOrEqual(0)
+    }
     await page.locator('#asl-dem-corpo .asl-link').first().click()
     expect(await sobra()).toBeLessThanOrEqual(0)
   })

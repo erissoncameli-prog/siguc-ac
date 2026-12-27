@@ -86,6 +86,8 @@
         { titulo: 'O que precisa de decisão', alvo: '#asl-pend', texto: 'As pendências da equipe, com quem está cada uma e o prazo. Prazo vencido fica vermelho.' },
         { titulo: 'Demandas', alvo: '#asl-dem', texto: 'Clique no nome para ver os documentos e os subitens.' },
         { titulo: 'Saldo negativo', texto: 'Quer dizer que a demanda gastou mais do que o planejado para ela.' },
+        { titulo: 'Livro de demandas', alvo: '#asl-aba-livro', texto: 'Todas as demandas numa tabela, com a parte gasta de cada uma. Clique no título de uma coluna para ordenar e no nome para ver em que o dinheiro foi gasto.' },
+        { titulo: 'Mapa do recurso', alvo: '#asl-aba-mapa', texto: 'Cada bloco é uma demanda: quanto maior, mais dinheiro planejado. A parte escura é o que já foi gasto. Os temas são um agrupamento nosso, não vêm da planilha.' },
         { titulo: 'De onde vêm os números', alvo: '.asl-pe', texto: 'Da planilha que a FGV exporta do **Monday**. O rodapé diz qual está em uso. As pendências são escritas aqui e não mudam com a planilha.' },
       ],
       palavras: [],

@@ -6,77 +6,91 @@
 <meta name="description" content="Estudos publicados e pesquisas autorizadas nas Unidades de Conservação estaduais do Acre.">
 <meta name="theme-color" content="#F3F5F3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/portal.css">
 <link rel="stylesheet" href="../css/pesquisas-publicas.css">
-<link rel="stylesheet" href="../css/pesquisas-movimento.css">
+<link rel="stylesheet" href="../css/pesquisas-voo.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/env-loader.js"></script>
 </head>
 <body class="mesa">
-<div class="portal">
-<header id="pt-topo" data-ativo="publicas" data-conta="ver"></header>
+<div class="portal pp-noite">
+<header id="pt-topo" data-ativo="publicas" data-conta="ver" data-logos data-atalho="#pp-estudos|Ir para os estudos|Estudos"></header>
 <main class="pp" id="pp">
-  <section class="pp-abre pp-descobre">
-    <div class="pp-abre-txt">
+  <!-- O voo: js/pesquisas-voo.js desenha a cena conforme a rolagem; os textos são estes, e os números entram quando a lista chega. -->
+  <div class="pv" id="pv">
+    <div class="pv-palco" id="pv-palco" aria-hidden="true"><canvas id="pv-tela"></canvas><div id="pv-rot"></div></div>
+    <nav class="pv-trilha" id="pv-trilha" aria-label="Partes da página"></nav>
+    <section id="v-acre" class="pv-p" data-n="Acre"><div class="pv-t"><div>
       <h1>O que a ciência já descobriu nas florestas do Acre</h1>
-      <p>Estudos publicados e pesquisas autorizadas nas Unidades de Conservação estaduais, reunidos num só lugar.</p>
-      <form class="pp-form" id="pp-form" role="search">
-        <label for="pp-q">Busque por título, autor ou espécie</label>
-        <div><input type="search" id="pp-q" placeholder="Exemplo: primatas" autocomplete="off"><button type="submit">Buscar</button></div>
-      </form>
-      <p id="pp-resumo">Carregando…</p>
-    </div>
-    <figure><img src="../data/pesquisas/sagui.webp" width="1500" height="1000" fetchpriority="high" alt="Sagui-imperador, de bigodes brancos e longos, entre galhos"><figcaption>Sagui-imperador, no Acre. Foto: Fábio Olmos, CC BY</figcaption></figure>
-  </section>
-  <section class="pp-lim pp-sec pp-descobre" id="pp-assuntos" hidden>
-    <h2>Escolha por assunto</h2>
-    <p class="pp-sub">Toque numa foto para ver os estudos daquele tema.</p>
-    <div class="pp-temas" id="pp-temas"></div>
-  </section>
-  <section class="pp-lim pp-sec pp-descobre" id="pp-comece" hidden>
-    <h2>Comece por aqui</h2>
-    <p class="pp-sub">Estudos com o texto completo aberto. As fotos ilustram o tema e não fazem parte dos estudos.</p>
-    <div class="pp-comece" id="pp-destaques"></div>
-  </section>
-  <section class="pp-mapa pp-descobre" id="pp-onde" hidden>
-    <div class="pp-lim">
-      <div><h2>Onde as pesquisas foram feitas</h2><p class="pp-sub">Quanto maior o círculo, mais estudos naquela unidade.</p><div id="pp-mapa"></div></div>
-      <div class="pp-ucs" id="pp-ucs"></div>
-    </div>
-  </section>
-  <section class="pp-lim pp-sec" id="pp-estudos">
-    <h2 id="pp-titulo" tabindex="-1">Todos os estudos</h2>
-    <p class="pp-sub" id="pp-conta" role="status">Carregando…</p>
+      <form id="pv-form" role="search"><label for="pv-q">Busque por título, autor ou espécie</label><span><input id="pv-q" type="search" placeholder="Exemplo: primatas" autocomplete="off"><button type="submit">Buscar</button></span></form>
+      <p class="pv-desce">Ou role a página para chegar mais perto</p></div></div></section>
+    <section id="v-unidades" class="pv-p" data-n="Unidades"><div class="pv-t"><div>
+      <h2 id="pv-total">Os estudos de cada unidade estadual</h2>
+      <p>Cada número é a quantidade de estudos feitos ali. Toque numa unidade para ver os dela.</p></div></div></section>
+    <section id="v-chandless" class="pv-p" data-n="Chandless"><div class="pv-t"><div>
+      <h2>Parque Estadual Chandless</h2>
+      <p>Mata fechada na fronteira com o Peru, cortada pelo rio que deu nome ao parque.</p>
+      <a href="#pp-estudos" data-voo-uc="Parque Estadual Chandless">Ver os estudos do parque</a></div></div></section>
+    <section id="v-rio" class="pv-p" data-n="Rio"><div class="pv-t"><div>
+      <h2>O rio muda de curso e deixa lagos para trás. O que vive neles?</h2>
+      <p data-de="58a58eb4-e93e-41fd-84a9-4e4bd79cf2a0">Um estudo de 2021 descreve os microcrustáceos que moram entre as plantas desses lagos.</p>
+      <a href="?estudo=58a58eb4-e93e-41fd-84a9-4e4bd79cf2a0" data-so="58a58eb4-e93e-41fd-84a9-4e4bd79cf2a0">Ver este estudo</a><a href="#pp-estudos" data-as="aguas">Lagos e rios</a></div></div></section>
+    <section id="v-mata" class="pv-p" data-n="Mata"><div class="pv-t"><div>
+      <h2>Embaixo das copas, bambu</h2>
+      <p>A taboca toma grandes trechos do parque.<span data-de="8e224b6e-6809-4ca9-82e7-659ebc3fa223"> Um estudo de 2018 acompanhou como a copa das árvores muda nessa floresta.</span></p>
+      <a href="?estudo=8e224b6e-6809-4ca9-82e7-659ebc3fa223" data-so="8e224b6e-6809-4ca9-82e7-659ebc3fa223">Ver este estudo</a><a href="#pp-estudos" data-as="bambu">Bambu</a></div></div></section>
+    <section id="v-mamiferos" class="pv-p pv-dir" data-n="Mamíferos"><div class="pv-t"><div>
+      <h2>Que mamíferos vivem aqui?</h2>
+      <p data-de="cd0cfef2-8d91-427b-9f9b-aeef3cf07fa0">O levantamento dos mamíferos de médio e grande porte do Chandless saiu em 2015.</p>
+      <a href="?estudo=cd0cfef2-8d91-427b-9f9b-aeef3cf07fa0" data-so="cd0cfef2-8d91-427b-9f9b-aeef3cf07fa0">Ver este estudo</a><a href="#pp-estudos" data-as="mamiferos">Mamíferos</a></div></div></section>
+    <section id="v-borboletas" class="pv-p" data-n="Borboletas"><div class="pv-t"><div>
+      <h2>E quais borboletas?</h2>
+      <p data-de="3ed8fa31-47a6-4b8e-9416-3108f4f9d2c3">As espécies do parque e dos arredores foram listadas em 2010.</p>
+      <a href="?estudo=3ed8fa31-47a6-4b8e-9416-3108f4f9d2c3" data-so="3ed8fa31-47a6-4b8e-9416-3108f4f9d2c3">Ver este estudo</a><a href="#pp-estudos" data-as="insetos">Insetos</a></div></div></section>
+    <section id="v-pererecas" class="pv-p" data-n="Pererecas"><div class="pv-t"><div>
+      <h2>Perto do rio ou longe dele, os anfíbios são os mesmos?</h2>
+      <p data-de="d63ce5e5-1969-4ec1-a08e-cab9c4f04916">Um estudo de 2015 comparou os anfíbios e os répteis da beira do rio com os do resto da mata.</p>
+      <a href="?estudo=d63ce5e5-1969-4ec1-a08e-cab9c4f04916" data-so="d63ce5e5-1969-4ec1-a08e-cab9c4f04916">Ver este estudo</a><a href="#pp-estudos" data-as="repteis">Anfíbios e répteis</a></div></div></section>
+    <section id="v-acervo" class="pv-p" data-n="Estudos"><div class="pv-t pv-meio"><div>
+      <p class="pv-num" id="pv-num" hidden></p><h2>estudos reunidos aqui</h2><p id="pv-abertos" hidden></p></div></div></section>
+  </div>
+  <section class="pp-acervo" id="pp-estudos">
+    <h2 id="pp-titulo" tabindex="-1">Encontre um estudo</h2>
+    <form class="pp-form" id="pp-form" role="search"><label for="pp-q">Título, autor ou espécie</label><input type="search" id="pp-q" placeholder="Exemplo: palmeiras" autocomplete="off"></form>
+    <div class="pp-temas" id="pp-temas" role="group" aria-label="Assunto"></div>
     <div class="pp-filtros">
-      <label class="pt-campo">Assunto<select id="pp-assunto"><option value="">Todos</option></select></label>
-      <label class="pt-campo">Unidade de Conservação<select id="pp-uc"><option value="">Todas</option></select></label>
-      <label class="pt-campo">Mostrar<select id="pp-tipo"><option value="">Tudo</option><option value="aberto">Só com texto completo</option><option value="estudo">Estudos publicados</option><option value="pesquisa">Pesquisas autorizadas</option></select></label>
+      <label>Unidade de Conservação<select id="pp-uc"><option value="">Todas</option></select></label>
+      <label>Mostrar<select id="pp-tipo"><option value="">Tudo</option><option value="aberto">Só com texto completo</option><option value="estudo">Estudos publicados</option><option value="pesquisa">Pesquisas autorizadas</option></select></label>
       <button type="button" class="btn btn-secondary" id="pp-limpar" hidden>Limpar</button>
     </div>
     <button type="button" class="btn btn-secondary" id="pp-todos" hidden>Ver todos os estudos</button>
+    <p class="pp-conta" id="pp-conta" role="status">Carregando…</p>
     <ul class="pp-lista" id="pp-lista"></ul>
     <button type="button" class="btn btn-secondary" id="pp-mais" hidden>Mostrar mais</button>
   </section>
-  <section class="pp-convite pp-descobre">
-    <figure><img src="../data/pesquisas/perereca.webp" width="1200" height="836" loading="lazy" alt="Perereca pequena sobre uma folha larga e verde"></figure>
+  <section class="pp-convite">
+    <img src="../data/pesquisas/perereca.webp" width="1200" height="836" loading="lazy" alt="Perereca pequena sobre uma folha larga e verde">
     <div><h2>Quer pesquisar numa unidade estadual?</h2>
       <p>O pedido de autorização é feito pela internet. O ponto exato das coletas nunca é divulgado.</p>
       <a class="pp-chama" href="login-pesquisador.html">Pedir autorização</a></div>
   </section>
-  <div class="pp-lim pp-fim">
+  <div class="pp-fim">
+    <p>As capas com desenho são ilustrações do SIGUC e não fazem parte dos estudos.</p>
     <p id="pp-direitos">Os direitos de cada estudo são dos autores e das editoras.</p>
-    <details><summary>Créditos das fotos</summary><p>Todas foram feitas no Acre e publicadas no iNaturalist com licença aberta. Foram reduzidas e recortadas. O número é o da foto no iNaturalist.</p>
-      <p>Licença CC BY 4.0 (creativecommons.org/licenses/by/4.0): sagui-imperador (73819007), borboleta <i>Panacea prola</i> (218250737) e cutiara (73821940), de Fábio Olmos; capivara (59794775), jarina (115572707), taboca (115572997) e floresta com bambu (115573012), de Carlos Otávio Gussoni; lagarto <i>Anolis transversalis</i> (184317047) e perereca <i>Phyllomedusa bicolor</i> (184317020), de Henrique Nogueira; perereca <i>Dendropsophus pauiniensis</i> (168325979), de Vinicius Guerra; cupuaçu (31152366), de Steven Bodzin.</p>
-      <p>Domínio público (CC0): macaco-de-cheiro (160703639) e ariramba (169669691), de Nina Wenóli.</p></details>
+    <details><summary>Créditos das imagens</summary>
+      <p>Satélite: contém dados modificados do Copernicus Sentinel-2, de 2023 a 2025, com as cores realçadas.</p>
+      <p>Fotos: feitas no Acre, não necessariamente dentro do parque, e publicadas no iNaturalist com licença CC BY 4.0 (creativecommons.org/licenses/by/4.0). Foram reduzidas e recortadas. O número é o da foto no iNaturalist. Floresta com bambu (115573012), de Carlos Otávio Gussoni; sagui-imperador (73819007) e borboleta <i>Panacea prola</i> (218250737), de Fábio Olmos; perereca <i>Phyllomedusa bicolor</i> (184317020), de Henrique Nogueira; perereca <i>Dendropsophus pauiniensis</i> (168325979), de Vinicius Guerra.</p></details>
   </div>
 </main>
 <footer id="pt-rodape"></footer>
 </div>
 <script src="../js/portal.js"></script>
+<script src="../js/pesquisa-capas.js"></script>
+<script src="../js/pesquisas-voo.js"></script>
 <script src="../js/pesquisas-publicas.js"></script>
 </body>
 </html>
