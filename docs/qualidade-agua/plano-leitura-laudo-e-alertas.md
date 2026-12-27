@@ -504,8 +504,8 @@ o recorte da imagem, nunca confia no texto sozinho).
 | `pdf.js` vendorizado (render de página em canvas) | `js/vendor/pdfjs/` |
 | `tesseract.js` vendorizado (core LSTM+SIMD, traineddata pt) | `js/vendor/tesseract/` |
 | Conferência lado a lado na mesa | `pages/agua-laudos.html` |
-| Guarda (pipeline real, navegador real, fixtures reais) | `tests/agua-laudo-parser.test.js` (10 testes) |
-| Fixtures — páginas reais extraídas do lote enviado | `tests/fixtures/laudos/*.pdf` |
+| Guarda (pipeline e navegador reais, laudos fictícios) | `tests/agua-laudo-parser.test.js` (19 testes) |
+| Laudos fictícios com o desenho do papel (27/12/2026; os reais saíram, o repositório é público) | `scripts/laudo_ficticio.py` → `tests/fixtures/laudos/` |
 
 ## Decisões de desenho
 

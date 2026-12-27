@@ -1515,15 +1515,12 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
 - **Prazos**: `imac_prazos_rotina()` (pg_cron `imac-prazos-diario`, 11:17 UTC) avisa responsável e gestor da UC 5 dias antes e
   no vencimento, uma vez por prazo (`meta.ref`). Avisos = `tipo 'sistema'`, `meta.modulo='imac'`, subtipos `imac_*`, com
   `demanda_id` (o `sino_resumo` passou a devolver) → `sinoLink` leva a `painel-gestor.html?visao=imac&demanda=<id>`.
-- **Tela** (`pages/painel-gestor.html`): troca no topo **Demandas ao IMAC (abre aqui) | Cancelamentos observados | Avisos**
-  (`?visao=imac|cancelamentos|avisos`). Quadro em 4 colunas (Para enviar · Aguardando o IMAC, prazo mais perto primeiro · Para concluir ·
-  Concluídas 30 dias), faixa "Hoje" (prazo vencido, SICAR para conferir, para enviar, para concluir — só o que for > 0, clique
-  filtra), filtros por assunto/UC/busca/"só as minhas", botão do próximo passo no próprio cartão, ficha em gaveta (próximo passo,
-  dados, vínculos com a situação no SICAR, outras ações, linha do tempo) e "Nova demanda" em 3 passos. Código em
-  `js/imac-demandas-tela.js` (`imd*`), CSS `css/imac-demandas.css` (prefixo `imd-`, só tokens).
-  ⚠️ Gaveta fica no `<body>` (dentro do `.fade-in` saía cortada — transform) e `.imd-ficha[hidden]` precisa de `display:none`
-  (o `display:flex` da gaveta vencia o atributo e a página rolava 378 px de lado no celular). ⚠️ `css/painel-gestor.css` fixa todo
-  `.modal` em 400 px com padding: janela nova nesta página usa classe própria (`.modal.imd-janela`).
+- **Tela** (`pages/painel-gestor.html`, abas em `js/painel-gestor.js`): **Demandas ao IMAC (abre aqui) | Cancelamentos observados | Avisos**
+  (`?visao=imac|cancelamentos|avisos`), as três sobre a peça comum (ver "Regra do sistema — lista de trabalho em colunas"): `js/imac-demandas-tela.js`
+  (`imd*`), `js/imac-cancelamentos.js` (`can*`) e `js/avisos-tela.js` (`avi*`). CSS só do que é próprio em `css/imac-demandas.css` e `css/painel-gestor.css`.
+  - **Grupo = próximo passo** (`IMD_PASSOS`/`imdPasso`, saídos de `imdProximoPasso`): Cobrar, Conferir no SICAR, Concluir, Enviar, Aguardando, Concluídas. Nunca
+    uma segunda regra de situação. Janela só em "Nova demanda", "Editar" e "Quem acompanha".
+  - **Avisos**: abrir marca como visto, mas só quando a PESSOA abre; o que a tela mostra sozinha não conta, e a Ajuda também não abre aviso.
 - Aba "Solicitações ao IMAC" de Relatórios segue listando os dossiês e os modelos; o botão "Acompanhar" leva ao Painel.
 - **Quem vê o quê (migration 389, pedido do dono)**: vê TODAS as demandas quem é super_admin ou titular vigente (ou substituto
   por `delegacoes_temporarias`) de cargo de nível `secretario`, `diretor` ou `chefe_deuc` — `imac_ve_tudo()`. Pelo CARGO, não pelo
@@ -1545,13 +1542,49 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
 - **Registro no SEI (migration 393, pedido do dono)**: campos próprios `imac_demandas.sei_processo` (formato livre por instalação:
   algarismos, ponto, barra e hífen, terminando em `/AAAA-DV`) e `sei_documento` (só algarismos, 5–12), com quem/quando registrou;
   escrita só por `imac_demanda_sei(id, processo, documento)` (mesma permissão das ações; vazio apaga; cada mudança vira evento). O
-  antigo "Ofício ou SEI" virou só "Ofício". Tela: passo "Registro no SEI" no formulário, seção na ficha (copiar, corrigir), linha no
-  cartão e cartão "sem registro no SEI" na faixa Hoje (abertas sem processo). Regras em `imdSeiProcessoOk`/`imdSemSei`
-  (`js/imac-demandas.js`). Janelas das ações usam `.modal-overlay.imd-ov` (z 300): abertas de dentro da ficha (gaveta z 250) ficavam
-  ATRÁS dela. **Integração com o webservice do SEI** (gerar processo e documento direto no SEI) ainda não existe: depende do cadastro do
+  antigo "Ofício ou SEI" virou só "Ofício". Tela: passo "Registro no SEI" no formulário, seção no detalhe (copiar, corrigir), linha na
+  lista e filtro "Sem registro no SEI" (abertas sem processo). Regras em `imdSeiProcessoOk`/`imdSemSei` (`js/imac-demandas.js`). Janelas sobre a gaveta usam
+  `.modal-overlay.imt-ov` (z 300; a gaveta é 250). **Integração com o webservice do SEI** (gerar processo e documento direto no SEI) ainda não existe: depende do cadastro do
   SIGUC como sistema pelo administrador do SEI do Estado (ver PROGRESSO.md). Guarda: `supabase/tests/car/33_imac_sei.sql`.
 - Guardas: `supabase/tests/car/30_imac_demandas.sql` (9 passos, produção em transação desfeita) e `tests/imac-demandas.test.js`
-  (13; contrafactual conferido na gaveta, no celular e no botão da chefia); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
+  (18; contrafactual conferido); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
+
+## Regra do sistema — lista de trabalho em colunas (peça comum, 27/12/2026)
+`js/lista-detalhe.js` + `css/lista-detalhe.css` (prefixo `imt`): filtros, lista agrupada e detalhe com UM botão principal. Usada por Demandas ao
+IMAC, Cancelamentos, Avisos, Pesquisas, Conferência e Laudos da Água, na Frota por Viagens, Abastecimentos, Manutenção, Tarefas e Solicitar, e por Validação de
+Campo, Validação de Ninhos e Equipamentos do Biomonitor; as próximas telas e como converter estão em `docs/visual/plano-listas.md`.
+- **A tela diz o quê, a peça diz como.** A tela declara `def` (campos de filtro, busca, ordem), linha, detalhe e ações em `imtCriar({...})`. Largura, gaveta,
+  contagem dos filtros, fixar, preferências, Esc, foco e a pergunta antes de descartar ficam só na peça: nunca repetir numa tela.
+- **1º campo da `def` = o grupo**: o que fazer, ou de quem é a vez. Cada item cai em um grupo só. O número de cada filtro = as linhas depois do clique.
+- **Ação = `tela.formulario(...)` dentro do detalhe**; `imtJanela` só para cadastro novo e listas de apoio. Um botão amarelo (`.imt-btn-ouro`) por vez, nenhum na lista.
+- **O detalhe é UM elemento, MOVIDO** entre a coluna e a gaveta no `<body>`: refazer ao trocar de largura apagaria o formulário. Quem decide é a largura da
+  ÁREA, não a da janela. `fichaLarga: true` = lista estreita e ficha larga, com `.imt-lado` (o que se confere) ao lado de `.imt-resto`.
+- **Ficha própria (`propria`)**: tela com ficha pronta, usada também em outras páginas, não a refaz. A peça dá o lugar (coluna, gaveta, **Tela cheia**) e a seleção; a
+  ficha confere se pode sair e chama `T.receber(id)`, `T.titulo()` e `T.terminou(id)`. Enquanto há item nela, a peça nunca o troca sozinha.
+- Campo com muitas opções leva `todos` (lista suspensa); `valor` pode ser uma lista. Filtros atrás do botão: ele mostra quantos estão ligados e a lista diz "12 de 228".
+- Ler de novo o item depois de uma ação: `tela.abrir(id, { manter: true })` (mesma altura, sem esqueleto). `aoDesenhar(ficha)` roda depois de cada desenho do
+  detalhe (assinar fotos). Campo `soAgrupar` serve para agrupar e não vira filtro.
+- **`imtJanela` também pergunta antes de descartar o que foi digitado**; janela que só pesquisa passa `{ soConsulta: true }`.
+- Preferências por aparelho em `localStorage` (`siguc_imac_tela`, `siguc_canc_tela`, `siguc_avisos_tela`, `siguc_pesquisas_tela`, `siguc_agua_conferencia_tela`, `siguc_agua_laudos_tela`); fixadas são por pessoa.
+- **Tela montada por `js/<tela>.js`**: `paginasDeMesa()` (`scripts/inventario-visual.js`) procura `gerarLayout('…')` também nos scripts da página. Pesquisas
+  escapava do inventário e dos testes de aparência e de Ajuda por isso.
+- **O que toda tela repete também está na peça** (bloco "Apoio às telas em colunas"): abas e item no endereço (`imtAbas`, `?ver=`, `?item=`), consulta sem o corte de
+  1.000 linhas (`imtTudo`), gravar com aviso (`imtGravar`), abrir o seguinte da fila (`imtSeguinte`), fotos com visor (`imtFotos` + `imtAssinar`).
+  - Dia digitado ou gravado é o do computador (`imtDia`), nunca `toISOString()`: depois das 19h, no Acre, ele já dá o dia seguinte.
+  - UPDATE direto recusado pela RLS volta sem erro e sem linha: usar `imtMudar`, que confere o que voltou.
+  - Algo não salvo fora do formulário (desenho no mapa) = `sujo()`; `formulario(...).aoFechar` desfaz o que ele abriu.
+- **Frota (27/12/2026)**: `js/frota-mesa.js` (prefixo `frm`) monta a página e mostra o que é de viagem; cada tela só declara o seu (`fvg`/`fva`/`fvl` viagens,
+  `fab`, `fmn`, `fta`, `fso`).
+  - Aba de `frota-administrar.html` que é tela em colunas leva `janela: true`: o iframe ocupa o resto da janela e rola por dentro.
+  - Variável de CSS que usa token da mesa vai no escopo de `.main-content`, nunca em `body.mesa` (lá o token não existe e a cor cai na reserva).
+- **Validações e Equipamentos (27/12/2026)**: `js/validacao-campo*.js` (`vca` lista e decisão, `vcm` mapa, `vce` incêndio evitado, `vcb` animais, `vcf` buscas externas),
+  `js/biomonitor-validacao.js` (`bnv`) e `js/biomonitor-equipamentos-mesa.js` (`beq`; `js/biomonitor-equipamentos.js` é do APP).
+  - Situação de equipamento com monitor é da cautela: editar o cadastro nunca a grava. Posição estimada de ninho não vem escrita no formulário.
+    Com monitor = cautela aberta, mesmo em manutenção; a devolução só libera o que estava `em_cautela` (migration 432).
+    `data_hora_evento` é hora de Londres: fonte de fora com hora (vento) é pedida em UTC.
+  - Mapa dentro da ficha: destruir antes de refazer, `ResizeObserver` para o tamanho, e em tela cheia a seção vai para o `<body>` (a animação da ficha prende o `fixed`).
+- Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`,
+  `tests/frota-mesa.test.js` e `tests/validacoes-mesa.test.js`. Banco falso com memória para tela nova: `tests/fixtures/banco-falso.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha
@@ -2564,7 +2597,7 @@ duas gerações de dado — cai no texto livre nas viagens antigas),
   "ficar no histórico da viagem" e a visibilidade certa por motorista
   (a RLS da 235 delega pra policy da própria `frota_viagens`: o
   motorista da filha só vê os nomes apontados pro veículo dele). Na
-  tela de aprovação (`ativarModoMultiplo`/`ativarModoMultiploG`), a
+  tela de aprovação (`_fvaDividir` em `js/frota-viagens-aprovar.js`/`ativarModoMultiploG` no app), a
   distribuição inicial é automática e igualitária (round-robin, só
   quando a viagem tem lista estruturada — `fpDistribuirLinhas`); o
   gestor remaneja depois pelo seletor de cada chip (`fpMoverPassageiro`
@@ -2631,9 +2664,9 @@ Toda lista de viagem, em QUALQUER superfície, se divide em três blocos:
 são SUB-ABAS em chip (`fmChipsHTML`, o mesmo controle do Histórico do
 motorista) e "Em andamento" fica FIXA acima delas — é a única que exige
 atenção agora e quase sempre tem 0 ou 1 card; esconder atrás de aba
-faria caçar o que devia saltar aos olhos. Nas telas de mesa os três
-blocos são cabeçalhos na própria tabela (há espaço vertical, e
-frota-viagens.html ainda tem filtro de período). Definição única em
+faria caçar o que devia saltar aos olhos. Na mesa, "Minhas viagens"
+agrupa por eles e a Agenda de Viagens abre por "o que fazer", com
+"Quando" (os três blocos) no Agrupar por. Definição única em
 `js/frota-viagens-status.js` (`fvStatus`, `fvGrupo`, `fvAgrupar`,
 `fvLabel`, `fvBadge`, `fvExplicacao`, `fvAtrasada`, `fvAtivas`) —
 mesma lição do `js/frota-consumo.js`: antes eram 4 cópias de
@@ -2682,8 +2715,7 @@ continua "Em andamento", com selo de atraso.)
 - Superfícies tocadas juntas (regra de duplicação): app solicitante,
   app motorista (some do Início, entra no Histórico), app gestor (sai
   da fila de aprovação), `frota-solicitar.html`, `frota-viagens.html`
-  (filtro de status + filtro de período + KPI "Não realizadas (30
-  dias)" + linha do tempo), `frota-dashboard.html` (rosca, KPI e CSV).
+  (grupo "Não aconteceram" + filtro de situação + linha do tempo), `frota-dashboard.html` (rosca, KPI e CSV).
 - Guarda: `tests/frota-viagens-agrupamento.test.js`.
 
 ## Regra do sistema — trava de veículo no abastecimento
@@ -2800,16 +2832,16 @@ silenciosa e melhor esforço — sem tela própria, sem watchPosition em
 segundo plano, e NUNCA bloqueia a ação se o GPS falhar, for negado ou
 demorar (timeout de 6s; segue com lat/lng null). A coordenada só é
 exibida na plataforma de mesa (frota-viagens.html,
-frota-abastecimentos.html — função `linkMapa`, link para o Google
+frota-abastecimentos.html — função `frmMapa`, link para o Google
 Maps), nunca no app do motorista. Qualquer nova ação do motorista que
 "inicie" ou "encerre" algo no módulo Frota deve seguir essa mesma
 regra — capturar via `fmObterGpsSeAtivo` e persistir a coordenada.
 
 Liga/desliga por categoria (177_frota_config_gps.sql): tabela singleton
 `frota_config_gps` (captura_viagens / captura_abastecimento), editável
-só por quem edita 'frota'. Toggle na mesa: card no topo de
+só por quem edita 'frota'. Na mesa: botão "Localização" no alto de
 frota-viagens.html (viagens: checkout/checkin/avulsa) e de
-frota-abastecimentos.html (abastecimento) — independentes entre si. O
+frota-abastecimentos.html (abastecimento), `frmGps*` — independentes entre si. O
 app lê e cacheia essa config no IndexedDB (fmAtualizarConfigGps,
 refeita a cada tick de sync de 45s); fail-safe = true sempre que não
 houver linha, cache ou conexão — a captura só fica desligada depois
@@ -2826,7 +2858,7 @@ nasceu como js/frota-fotos.js na migration 200 e virou genérico na
 js/frota-consumo.js.
 - Privados: frota-* (200), brigadistas, registros-campo,
   biomonitor-fotos (210), pesquisa-documentos.
-- Públicos de propósito: só config-logos (marca institucional).
+- Públicos de propósito: só `config-logos` (marca institucional) e `tela-inicial` (imagens da página de entrada).
 - API: `fotoAttr(url, fallback)` no template (render síncrono) +
   `assinarFotos(container)` depois de injetar o HTML; `fotoUrlAssinada
   (url)` para uso imperativo (.src, window.open, fetch de PDF). Nomes
@@ -3776,6 +3808,21 @@ E) Dashboard Executivo por nível (UC / Diretoria / Secretaria)
 - Esta regra é permanente e deve ser seguida em todas as sessões, sem
   precisar ser solicitada novamente.
 
+## Regra do sistema — fotos e vídeos da tela de entrada (migration 431, 27/12/2026)
+Cadastro em Configurações › **Tela inicial**, como no DIMA; nunca imagem fixa no `index.html` (as antigas apontavam para uma pasta que não existe).
+- Lista em `config_sistema.dados.tela_inicial`, lida sem login; **só `tela_inicial_salvar()` grava** (até 15 itens, endereço só do bucket público
+  `tela-inicial` ou de `data/tela-inicial/`). Sem dado pessoal; o crédito do autor sai na tela.
+- **A mesma peça desenha a entrada e a prévia**: `js/tela-inicial.js` + `css/tela-inicial.css`. Cadastro em `js/configuracoes-tela-inicial.js` (prefixo `tin`):
+  nada sobe antes de "Publicar", e arquivo removido só é apagado depois de a lista nova estar gravada.
+- Vídeo começa sem som (o navegador não deixa de outro jeito) e toca até o fim; o que tem som ganha o botão "Ligar o som". Nasce parado com "reduzir movimento", economia de dados ou rede de celular. O botão de parar é obrigatório.
+- Vídeo com texto e legenda próprios: 1500 × 1200, nada importante acima de y 170, abaixo de y 900 nem a menos de 190 da lateral (logo, caixa de texto e corte do celular). Modelo em
+  `scripts/filme-pesquisa/unidades/`.
+- Tocar vídeo do Storage depende do `media-src` no `vercel.json`.
+- **`config_sistema.dados` é regravado inteiro**: quem grava parte de `_cfgDoBanco()` (Configurações), nunca da cópia lida ao abrir a tela.
+- Logos do topo = `js/logo-justa.js`. Na entrada vão soltas sobre a imagem, em versão clara (`logoNoEscuro`: só bloco de uma cor e pouco contraste muda; o brasão nunca); logo sem fundo transparente volta para a placa
+  branca. Nas páginas do pesquisador, sempre na placa branca.
+- Guardas: `tests/tela-inicial.test.js` (19), `supabase/tests/config/10_tela_inicial.sql`.
+
 ## Regra do sistema — só a `main` publica na Vercel (26/12/2026)
 O plano gratuito aceita 100 publicações por dia, e as prévias dos ramos `claude/*` gastavam quase tudo: em 26/12 a `main` ficou horas sem chegar ao
 site. `git.deploymentEnabled` no `vercel.json` desliga a prévia de `claude/*`; ramo que ainda não juntou a `main` continua gastando.
@@ -3896,9 +3943,9 @@ caracteres, com a versão legível em comentário ao lado
   ser replicada no outro par na MESMA entrega — nunca só um lado.
   Antes de marcar a tarefa como concluída, checar explicitamente se o
   par existe e foi tocado:
-  - Solicitar viagem: `frota-solicitar.html` ⇄ app (`js/frota-solicitante.js`,
+  - Solicitar viagem: `js/frota-solicitar.js` ⇄ app (`js/frota-solicitante.js`,
     `pedAbrir`/`solicitar`)
-  - Aprovar/recusar viagem: `frota-viagens.html` ⇄ app (`js/frota-gestor.js`,
+  - Aprovar/recusar viagem: `js/frota-viagens-aprovar.js` e `fvgAcao` ⇄ app (`js/frota-gestor.js`,
     `abrirAprovar`/`confirmarAprovar`/`fgRecusar`)
   Esse padrão de "página de mesa" + "app unificado" cobrindo o mesmo
   fluxo tende a se repetir conforme o módulo Frota crescer — ao criar
@@ -3909,8 +3956,7 @@ caracteres, com a versão legível em comentário ao lado
   no app (`frota-app.html`, modo motorista, função
   `confirmarAbastecimento`) — motorista não tem acesso de mesa.
   VALIDAÇÃO/classificação por contrato só existe na mesa
-  (`frota-abastecimentos.html`, funções `confirmarValidar`/
-  `confirmarRejeitar`) — não replicada no modo gestor do app na v1
+  (`js/frota-abastecimentos.js`, função `fabAcao`) — não replicada no modo gestor do app na v1
   (decisão registrada ao criar o fluxo). Se "lançar abastecimento"
   for adicionado a uma tela de mesa, ou "validar" for adicionado ao
   app, replicar nos dois lados na mesma entrega, como nos pares acima.
@@ -5441,9 +5487,10 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   FUNCTION`); trocar a lógica de merge por COALESCE quebraria o NULL
   explícito que a tela de conferência usa para limpar
   `quarentena_motivo`.
-- Guarda: `tests/agua-laudo-parser.test.js` (10 testes, pipeline real
-  no Chromium, contra páginas REAIS extraídas do lote enviado —
-  `tests/fixtures/laudos/`, nunca fixture sintética).
+- Guarda: `tests/agua-laudo-parser.test.js` (19, leitor de verdade no Chromium) contra **laudos FICTÍCIOS** de `tests/fixtures/laudos/`, desenhados por
+  `scripts/laudo_ficticio.py` no lugar em que o laboratório imprime e estragados como scanner. **Laudo real nunca entra no repositório, que é público**
+  (nome, registro e assinatura de pessoas); `scripts/guardrails.sh`, item 9, reprova qualquer outro PDF, Word ou Excel. Mudou o leitor ⇒ conferir também com um laudo
+  real, fora do repositório: imagem limpa lê melhor que scanner.
 - ⚠️ **A trava de identidade NÃO pode comparar texto de OCR
   literalmente — bug real relatado em produção: "não consegui fazer
   ele ler o laudo em PDF".** Medido no navegador contra os dois
@@ -5505,9 +5552,12 @@ foto ou medição nunca trava, o app pergunta o motivo.
   rolagem lateral a 320 px (o teste mede todas as telas).
 - Passo de guia numa etapa usa `tela: 'tela-form#medir'`.
 **Mesa (entrega 5, migration 426)**:
-- **Uma janela só: `js/agua-ficha.js`** (`aguaFichaAbrir`, prefixo `fi-`) lança, confere, corrige, devolve à conferência, exclui e mostra o histórico.
-  Abre por Campanha, Lançar Laudos, Conferência, Mapa e Relatórios (`agua-campanha.html?coleta=<id>`). Tela nova da Água que mexa em coleta usa ela; peças comuns
-  em `js/agua-lancamento.js`.
+- **Uma ficha só: `js/agua-ficha.js`** (`aguaFichaAbrir`, prefixo `fi-`) lança, confere, corrige, devolve à conferência, exclui e mostra o histórico.
+  É janela em Campanha, Mapa e Relatórios (`agua-campanha.html?coleta=<id>`) e coluna em Lançar Laudos e Conferência (`aguaFichaNaColuna`, 27/12/2026).
+  Tela nova da Água que mexa em coleta usa ela; peças comuns em `js/agua-lancamento.js`.
+- **Conferência e Lançar Laudos = `js/agua-fila.js`** sobre a peça comum: lista estreita, ficha ao lado, aba Números, filtros e coleta aberta no endereço. Cada
+  tela só declara a lista, os filtros e a linha. Salvar passa para a seguinte; excluída fica na tela enquanto dá para desfazer; se a lista não atualizar, a ficha
+  continua. A lista da Conferência abre por campanha (os laudos de papel são por campanha). Guarda: `tests/agua-fila.test.js`.
 - **Tudo que espera resposta guarda a ficha e confere no fim** (`const f = _ficha`; `f === _ficha`): salvar, enviar arquivo, alertas, leitura do
   papel. Nunca reler a janela depois de um `await`. Salvando, a janela não fecha; com algo digitado, pergunta antes.
 - **Valor lido do papel é conferido um por um, sem botão de confirmar todos**: o leitor trocou 0,297 por 0,257 com confiança alta. O recorte fica junto do
@@ -5597,35 +5647,13 @@ continuam sem amostra/necessidade real, registradas como estão).
 - Sem mudança em `pwa/sw.js`: `agua-pontos.html` e `agua-laudos.html`
   são telas de mesa, não app de campo.
 
-**Pós-lançamento — filtros por atributo na conferência de quarentena.**
-`pages/agua-conferencia.html` tinha só busca de texto para ~230 linhas.
-Ganhou 7 filtros (ano, campanha, bacia, rio, município, ponto, tipo de
-inconsistência), todos client-side sobre a lista já carregada — a
-quarentena inteira cabe numa consulta só, então trocar filtro não vai
-ao banco.
-- **Filtro COMBINA com a busca de texto e com os outros**, nunca
-  substitui — é o modo de falha clássico de filtro novo em tela que já
-  filtrava, e está travado por teste.
-- **Cada select lista só o que EXISTE na quarentena** (opção que não
-  recortaria nada é promessa falsa) e a escolha sobrevive ao próximo
-  render (`agPreencherSelect` preserva o valor; recriar as opções sem
-  isso apagaria o filtro recém-aplicado).
-- **Tipo de inconsistência é DERIVADO por palavra-chave, nunca gravado.**
-  `quarentena_motivo` é frase com o valor medido dentro ("Sólidos em
-  suspensão preenchidos (0.321 mg/L) — …"), então nenhum motivo se
-  repete literalmente e agrupar pelo texto cru daria ~180 opções de uma
-  linha cada. Motivo que não casa com nenhuma chave cai em 'Outro' e
-  **continua visível** — esconder linha por falta de rótulo perderia
-  trabalho de conferência, que é o que esta tela existe para evitar.
-- Lista vazia por FILTRO diz outra frase que lista vazia por quarentena
-  zerada — a mesma frase faria o conferente achar que a fila acabou.
-- `rio`/`bacia`/`municipio` entraram no `select` do join com
-  `agua_pontos_coleta` (a coluna existia, o join é que não a trazia).
-- Guarda: `tests/agua-conferencia-filtros.test.js` (9 testes, página
-  real com cliente Supabase stubado — mesmo contorno de
-  `tests/agua-guia-mesa.test.js`: sem bloquear o CDN o supabase-js real
-  sobrescreve o stub e a página cai no login).
-- Sem mudança em `pwa/sw.js`: tela de mesa.
+**Filtros da conferência** (`js/agua-conferencia.js`, sobre a peça comum): por onde começar, tipo de problema, campanha, ano, bacia, rio,
+município e ponto, tudo sobre a lista já carregada.
+- **Filtro COMBINA com a busca e com os outros**, e só oferece o que existe na lista, com a contagem.
+- **Tipo de problema é DERIVADO por palavra-chave, nunca gravado** (`AGC_MOTIVO`): `quarentena_motivo` é frase com o valor medido dentro. Coleta com
+  dois problemas responde aos dois filtros. Motivo que não casa vira "Outro motivo" e **continua visível**: esconder linha por falta de rótulo
+  perderia trabalho de conferência.
+- Lista vazia por FILTRO diz outra frase que lista zerada. Guarda: `tests/agua-conferencia-filtros.test.js` (7).
 
 **Exclusão de coleta é LÓGICA** (`excluido_em`/`excluido_por`/
 `exclusao_justificativa`, RPC `agua_excluir_coleta`, migration 270),
@@ -5634,8 +5662,8 @@ escondem a excluída; **toda tela que ler a TABELA `agua_coletas` direto
 tem de filtrar `.is('excluido_em', null)`** — achado ao excluir as 3
 coletas de teste da 2ª campanha de 2026 (migration 355): Conferência e
 Laudos liam a tabela sem o filtro e continuariam mostrando/contando as
-excluídas. Guarda: `tests/agua-conferencia-filtros.test.js` (o stub
-devolve uma coleta excluída se a página não pedir o filtro). Excluir e
+excluídas. Guarda: `tests/agua-conferencia-filtros.test.js` (o banco
+falso devolve uma coleta excluída se a página não pedir o filtro). Excluir e
 desfazer ficam na ficha da coleta (`agua_restaurar_coleta`, migration 426).
 
 ## Regra do sistema — etiqueta do frasco de amostra (Água, Fase 1 — migration 325)
@@ -6250,6 +6278,8 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
   internet, então confundir as duas coisas desconecta de verdade. Sessão vencida sem rede = `AuthRetryableFetchError` no `getSession()`.
 - Mesa: `carregarUsuario()` sem resposta mostra "Sem conexão com o servidor" e só recarrega quando ele responde (repetir a consulta não
   adianta: a biblioteca devolve o mesmo erro por 60 s). Biomonitor sem resposta abre pelo PIN de quem já usa o aparelho (`monitor_dono`).
+- **Tela de mesa sem login vai para a entrada**: `if (!await carregarUsuario()) { location.href = '../index.html'; return }` é a primeira linha da tela.
+  Chamar sem olhar a resposta deixava a tela aberta e vazia. Guarda: `tests/sem-login.test.js` (toda tela de mesa; nenhum pedido ao banco antes de entrar).
 - Guarda: `tests/sair-escopo.test.js` (reprova chamada sem escopo).
 
 ## Regra do sistema — identidade do monitor no app Biomonitor (migration 323)
@@ -6307,6 +6337,8 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
   pesquisador nunca confere, dá parecer nem decide, mesmo sendo servidor. Quem decide é o titular da DIMA; super_admin não decide.
 - **Escrita só pelas funções `pesq_*`**, com erro `pesquisa: texto` (a tela mostra o texto). `_pesq_*` nunca com EXECUTE para o cliente:
   toda migration nova termina com o bloco de permissões da 400c. Coluna nova que o pesquisador edite = `GRANT UPDATE (coluna)`.
+- **Mesa = lista por "de quem é a vez" e ficha larga** (`js/pesquisa-mesa.js` sobre a peça comum `js/lista-detalhe.js`): `psmVez` põe cada pesquisa num grupo só e
+  `psmProximo` dá a frase e o botão principal. Conferir, dar parecer e decidir são formulários dentro da ficha, com os documentos ao lado.
 - **Rótulo, prazo em texto e envio de arquivo em `js/pesquisa-regras.js`** (mesa, portal e app). Documento é avaliado só depois de aberto e com o
   SHA-256 do arquivo baixado. Credencial, termos e planilha de coletas em `js/pesquisa-impressos.js`.
 - Bucket `pesquisa-documentos`: `<pesquisa_id>/<arquivo>`. O código de acompanhamento mostra o andamento; documento só com a conta.
@@ -6338,7 +6370,7 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - **O voo = `js/pesquisas-voo.js` + `css/pesquisas-voo.css`**: rolar aproxima, do Acre visto por satélite até a lista (nove paradas `.pv-p`). Um canvas, sem biblioteca. Números sempre
   de `textosDoVoo()`; parada cujo estudo saiu da lista perde a frase e o botão. "Reduzir movimento" = cenas paradas; link de estudo ou de filtro não baixa as imagens.
   Imagens e contornos só por `scripts/pesquisas_voo.py` (UC nova = `--mapa`): Sentinel-2 e fotos CC BY feitas no Acre, com crédito no rodapé.
-- **Logos do topo = `config_sistema.dados.logos`** (`ptLogos`, `js/portal.js`): a margem vazia do arquivo é cortada e a versão pequena fica no aparelho (o original pesa 640 KB). Sempre na
+- **Logos do topo = `config_sistema.dados.logos`** (`ptLogos`, `js/portal.js`; corte em `js/logo-justa.js`): a margem vazia do arquivo é cortada e a versão pequena fica no aparelho (o original pesa 640 KB). Sempre na
   placa branca, Acre à esquerda: as letras somem no fundo escuro. A página é sempre escura (`.pp-noite`).
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.
 - Data pura (`AAAA-MM-DD`) nunca passa por `new Date()`: no Acre volta um dia. Usar `psqData`.

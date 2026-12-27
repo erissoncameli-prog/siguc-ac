@@ -34,7 +34,7 @@ function puAtalho(tipo) {
 function puDataBr(d) { return d ? d.split('-').reverse().join('/') : '' }
 
 async function init() {
-  await carregarUsuario()
+  if (!await carregarUsuario()) { location.href = '../index.html'; return }
   document.getElementById('app').innerHTML =
     gerarLayout('Painel das UCs', 'painel-ucs') +
     `<div class="fade-in pucs" id="pucs">${skeletonBlocoHTML(8)}</div></div></div></div>`

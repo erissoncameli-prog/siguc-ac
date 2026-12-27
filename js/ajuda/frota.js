@@ -2,13 +2,16 @@
 // Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
   const jan = (abrir, janela, modal) => ({ abrir: `[onclick="${abrir}"]`, janela, fechar: `#${modal} .modal-close` })
-  const LISTA    = { abrir: '#btn-view-lista', janela: '#card-lista' }
-  const LINHA    = { abrir: '#btn-view-tl', janela: '#card-timeline' }
-  const LIVRES   = jan('abrirDisponibilidade()', '#disp-inicio', 'modal-disponibilidade')
-  const PLANOS   = { abrir: '#tab-planos', janela: '#aba-planos' }
-  const ORDENS   = { abrir: '#tab-os', janela: '#aba-os' }
-  const NOVA_OS  = jan('abrirModalOS()', '#os-veiculo', 'modal-os')
-  const NOVO_PL  = jan('abrirModalPlano()', '#pl-veiculo', 'modal-plano')
+  // Nas telas em colunas, a ficha: abre o primeiro item da lista
+  const item     = tela => ({ abrir: `#${tela}-grupos .imt-abre`, janela: `#${tela}-ficha .imt-det-cab`, fechar: `#${tela}-ficha .imt-fechar` })
+  const MINHAS   = { abrir: '[data-modo="minhas"]', janela: '#fso-minhas' }
+  const PEDIR    = { abrir: '[data-modo="pedir"]', janela: '#f-pedido' }
+  const VIAGENS  = { abrir: '[data-modo="lista"]', janela: '#fvg-lista' }
+  const LINHA    = { abrir: '[data-modo="linha"]', janela: '#fvl-corpo' }
+  const LIVRES   = { abrir: '[data-fvg="livres"]', janela: '#disp-inicio', fechar: '.imt-ov .modal-close' }
+  const NOVA_OS  = { abrir: '[data-fmn="os"]', janela: '#os-veiculo', fechar: '.imt-ov .modal-close' }
+  const NOVO_PL  = { abrir: '[data-fmn="plano"]', janela: '#pl-veiculo', fechar: '.imt-ov .modal-close' }
+  const TOTAIS   = { abrir: '[data-modo="totais"]', janela: '#fab-totais' }
   const FONTE    = jan('abrirFonte(null)', '#f-descricao', 'modal-fonte')
   const CONTRATO = jan('abrirContrato(null)', '#c-numero', 'modal-contrato')
   const VEICULOS = { abrir: '#tab-veiculos', janela: '#aba-veiculos' }
@@ -18,21 +21,23 @@
   const NOVO_IT  = jan('abrirModalItem()', '#it-item', 'modal-item')
   const EDITA    = { modulo: 'frota', nivel: 'editar' }
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
+  const FILTROS = 'Cada opção mostra quantos itens ela traz. Clique para ver só aqueles e clique de novo para voltar. No celular, ficam no botão **Filtros**.'
 
   SigucAjuda.registrar({ telas: {
     'frota-tarefas': {
       titulo: 'Minhas Tarefas', escopo: 'frota-mesa',
       resumo: 'Os avisos da frota que são para você: viagem para aprovar, resposta do seu pedido, manutenção chegando.',
       partes: [
-        { titulo: 'Pendentes', alvo: '#lista-pendentes', texto: 'O que ainda espera por você. **Nova** marca o que você ainda não abriu.' },
-        { titulo: 'Resolvidas recentemente', alvo: '#lista-resolvidas', texto: 'Os últimos 20 avisos que você concluiu.' },
+        { titulo: 'A lista', alvo: '#fta-lista', texto: '**Novas** são as que você ainda não abriu. **Já vistas** esperam você concluir. **Concluídas** ficam só para consulta.' },
+        { titulo: 'Filtros', texto: FILTROS },
+        { titulo: 'O detalhe', texto: 'O botão amarelo abre a tela onde a tarefa se resolve, já no item certo.' },
       ],
       palavras: ['os', 'preventiva'],
       guias: [
-        { slug: 'frota-ver-tarefas', titulo: 'Cuidar das minhas tarefas', icone: 'check', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Veja o que está pendente', alvo: '#lista-pendentes', texto: 'Cada cartão diz do que se trata e quando chegou.' },
-          { titulo: 'Clique em Ver', texto: '**Ver** abre a tela onde a tarefa é resolvida, como a **Agenda de Viagens**.' },
-          { titulo: 'Depois, clique em Concluir', texto: '**Concluir** só tira o aviso da lista. Ele não aprova viagem nem faz a manutenção: faça isso antes, na tela certa.' },
+        { slug: 'frota-ver-tarefas', titulo: 'Cuidar das minhas tarefas', icone: 'check', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Comece pelas novas', alvo: '#fta-grupos', texto: 'Clique numa tarefa para ver o que ela pede.' },
+          { titulo: 'Vá resolver', alvo: '#fta-passo', dentro: item('fta'), texto: 'O botão amarelo leva à viagem, ao defeito ou à revisão de que o aviso fala.' },
+          { titulo: 'Depois, conclua', texto: '**Concluir a tarefa** só tira o aviso da lista. Não aprova viagem nem faz a manutenção: faça isso antes, na tela certa.' },
         ] },
       ],
     },
@@ -41,27 +46,27 @@
       titulo: 'Solicitar Viagem', escopo: 'frota-mesa',
       resumo: 'Peça um veículo para uma viagem a trabalho e acompanhe a resposta do setor de transporte.',
       partes: [
-        { titulo: 'O pedido', alvo: '#f-destino', texto: 'Preencha para onde vai, por que, quando e com quem. Os campos com * são obrigatórios.' },
-        { titulo: 'Passageiros', alvo: '#fp-nome', texto: 'Ao escrever o nome, o SIGUC procura quem já é cadastrado. Se alguém precisa de apoio, como cadeira de rodas, marque ali: o transporte escolhe o veículo certo.' },
-        { titulo: 'Minhas solicitações', alvo: '#tbody-minhas', texto: 'Seus pedidos e a situação de cada um. **Acompanhar** mostra o veículo, o motorista e o telefone dele.' },
+        { titulo: 'O pedido', alvo: '#f-destino', dentro: PEDIR, texto: 'Preencha quem vai, para onde, por que e quando. Os campos com * são obrigatórios.' },
+        { titulo: 'Passageiros', alvo: '#fp-nome', dentro: PEDIR, texto: 'Ao escrever o nome, o SIGUC procura quem já é cadastrado. Se alguém precisa de apoio, como cadeira de rodas, marque ali: o transporte escolhe o veículo certo.' },
+        { titulo: 'Minhas viagens', alvo: '[data-modo="minhas"]', texto: 'Seus pedidos e viagens, com a situação de cada um. O número é quantos ainda não terminaram.' },
       ],
-      palavras: ['checkin', 'escala', 'nao_realizada'],
+      palavras: ['escala', 'nao_realizada'],
       guias: [
-        { slug: 'frota-pedir-viagem', titulo: 'Pedir uma viagem', icone: 'truck', versao: 1, passos: [
-          { titulo: 'Quantas pessoas vão', alvo: '#f-passageiros', acao: 'escrever', texto: 'Conte só os passageiros, sem o motorista. Com muita gente, podem ir dois veículos.', faca: 'escreva o número.' },
-          { titulo: 'Diga quem vai', alvo: '#fp-nome', texto: 'Escreva o nome e clique em **Adicionar passageiro**, uma pessoa por vez. Se ainda não souber, siga só com o número.' },
-          { titulo: 'Cidade de destino', alvo: '#f-cidade-destino', acao: 'escrever', texto: 'A origem já vem como Rio Branco. Mude se precisar.', faca: 'escreva a cidade.' },
-          { titulo: 'Local exato', alvo: '#f-destino', acao: 'escrever', texto: 'O motorista usa isto para chegar: sede da UC, endereço ou ponto conhecido.', faca: 'escreva o local.' },
-          { titulo: 'Motivo da viagem', alvo: '#f-finalidade', acao: 'escrever', texto: 'Diga o que será feito. É o que o transporte lê para decidir.', faca: 'escreva o motivo.' },
-          { titulo: 'Saída', alvo: '#f-saida', acao: 'escrever', texto: 'Escolha o dia e a hora em que o veículo precisa estar pronto.', faca: 'escolha a data e a hora.' },
-          { titulo: 'Retorno', alvo: '#f-retorno', acao: 'escrever', texto: 'Com as duas datas, o SIGUC mostra se há veículo livre.', faca: 'escolha a data e a hora.' },
-          { titulo: 'Agora é com você', alvo: '#btn-solicitar', texto: 'Confira e clique em **Solicitar Viagem**. A resposta chega no sino e em **Minhas solicitações**, no fim desta página.', nota: 'O guia não envia por você.' },
+        { slug: 'frota-pedir-viagem', titulo: 'Pedir uma viagem', icone: 'truck', versao: 2, passos: [
+          { titulo: 'Quantas pessoas vão', alvo: '#f-passageiros', dentro: PEDIR, acao: 'escrever', texto: 'Conte só os passageiros, sem o motorista. Com muita gente, podem ir dois veículos.', faca: 'escreva o número.' },
+          { titulo: 'Diga quem vai', alvo: '#fp-nome', dentro: PEDIR, texto: 'Escreva o nome e clique em **Adicionar passageiro**, uma pessoa por vez. Se ainda não souber, siga só com o número.' },
+          { titulo: 'Cidade de destino', alvo: '#f-cidade-destino', dentro: PEDIR, acao: 'escrever', texto: 'A origem já vem como Rio Branco. Mude se precisar.', faca: 'escreva a cidade.' },
+          { titulo: 'Local exato', alvo: '#f-destino', dentro: PEDIR, acao: 'escrever', texto: 'O motorista usa isto para chegar: sede da UC, endereço ou ponto conhecido.', faca: 'escreva o local.' },
+          { titulo: 'Motivo da viagem', alvo: '#f-finalidade', dentro: PEDIR, acao: 'escrever', texto: 'Diga o que será feito. É o que o transporte lê para decidir.', faca: 'escreva o motivo.' },
+          { titulo: 'Saída', alvo: '#f-saida', dentro: PEDIR, acao: 'escrever', texto: 'Escolha o dia e a hora em que o veículo precisa estar pronto.', faca: 'escolha a data e a hora.' },
+          { titulo: 'Volta', alvo: '#f-retorno', dentro: PEDIR, acao: 'escrever', texto: 'Com as duas datas, o SIGUC mostra se há veículo livre.', faca: 'escolha a data e a hora.' },
+          { titulo: 'Agora é com você', alvo: '#btn-solicitar', dentro: PEDIR, texto: 'Confira e clique em **Enviar o pedido**. A resposta chega no sino e em **Minhas viagens**.', nota: 'O guia não envia por você.' },
         ] },
-        { slug: 'frota-acompanhar', titulo: 'Acompanhar ou cancelar meu pedido', icone: 'clock', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Seus pedidos', alvo: '#tbody-minhas', texto: 'A coluna **Status** mostra se o pedido foi aprovado, recusado ou se ainda espera resposta.' },
-          { titulo: 'Clique em Acompanhar', texto: 'Mostra cada etapa, o veículo e o motorista, com o telefone para combinar a saída. Se foi recusado, mostra o motivo.' },
-          { titulo: 'Mudou de ideia?', texto: 'Use **Cancelar** e diga o motivo. Assim o veículo fica livre para outra pessoa.' },
-          { titulo: 'Viagem parecida?', texto: 'Dentro de **Acompanhar**, **Solicitar de novo** copia os dados. Você só informa as datas novas.' },
+        { slug: 'frota-acompanhar', titulo: 'Acompanhar ou cancelar meu pedido', icone: 'clock', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Suas viagens', alvo: '#fso-grupos', dentro: MINHAS, texto: 'Vêm separadas em **Em andamento**, **Próximas** e **Passadas**, com a situação ao lado.' },
+          { titulo: 'Abra a viagem', texto: 'Clique nela. O detalhe mostra em que etapa está, o veículo e o motorista, com o telefone dele. Se foi recusada, mostra o motivo.' },
+          { titulo: 'Mudou de ideia?', texto: 'No detalhe, use **Cancelar a viagem**. O veículo fica livre para outra pessoa.' },
+          { titulo: 'Viagem parecida?', texto: '**Pedir de novo** abre o pedido já preenchido. Você só escolhe as datas novas.' },
         ] },
       ],
     },
@@ -70,27 +75,27 @@
       titulo: 'Agenda de Viagens', escopo: 'frota-mesa',
       resumo: 'Aqui o setor de transporte aprova os pedidos, escolhe veículo e motorista e acompanha as viagens.',
       partes: [
-        { titulo: 'Números do alto', alvo: '.kpi-grid', texto: 'Quantos pedidos esperam resposta, quantas viagens vão sair, quantas estão na rua e quais voltaram com avaria.' },
-        { titulo: 'Viagens vencidas sem check-in', texto: 'Quando aparece um quadro vermelho, o retorno já passou e o motorista não registrou a volta. Enquanto isso, ele não pode ir em outra viagem.' },
-        { titulo: 'Linha do Tempo', alvo: '#card-timeline', dentro: LINHA, texto: 'Mostra os veículos e os dias em que cada um está ocupado. Clique numa barra para ver a viagem.' },
-        { titulo: 'Lista', alvo: '#card-lista', dentro: LISTA, texto: 'Mostra as viagens em linhas, com os botões **Aprovar** e **Recusar**.' },
-        { titulo: 'Captura de localização', alvo: '#cfg-gps-viagens', texto: 'Ligada, o app guarda onde o veículo estava na saída e na chegada. Não segue o motorista pelo caminho.' },
+        { titulo: 'A lista', alvo: '#fvg-grupos', dentro: VIAGENS, texto: 'As viagens vêm agrupadas pelo que falta fazer, a mais urgente primeiro. Dá para agrupar também por data, veículo ou motorista.' },
+        { titulo: 'Sem chegada registrada', texto: 'A volta prevista já passou e o motorista não registrou a chegada. Enquanto isso, ele não pode ir em outra viagem.' },
+        { titulo: 'Filtros', alvo: '#fvg-area', dentro: VIAGENS, texto: FILTROS },
+        { titulo: 'O detalhe', texto: 'Mostra a viagem escolhida na lista. O botão amarelo é o próximo passo. Em tela menor, o detalhe abre por cima da lista.' },
+        { titulo: 'Linha do tempo', alvo: '#fvl-corpo', dentro: LINHA, texto: 'Os próximos 30 dias de cada veículo. Clique numa barra para abrir a viagem.' },
+        { titulo: 'Localização', alvo: '[data-frm="gps"]', dentro: VIAGENS, texto: 'Ligada, o app guarda onde o veículo estava na saída e na chegada. Não segue o motorista pelo caminho.' },
       ],
       palavras: ['checkin', 'escala', 'dedicado', 'nao_realizada'],
       guias: [
-        { slug: 'frota-aprovar', titulo: 'Aprovar um pedido de viagem', icone: 'check', versao: 1, ...EDITA, passos: [
-          { titulo: 'Abra a lista', alvo: '#btn-view-lista', acao: 'clique', texto: 'Os botões de aprovar ficam na **Lista**.', faca: 'clique em **Lista**.' },
-          { titulo: 'Filtre os pedidos', alvo: '#fil-status', dentro: LISTA, texto: 'Escolha **Solicitadas** para ver só o que espera resposta.' },
-          { titulo: 'Abra o pedido', alvo: '#card-lista', dentro: LISTA, acao: 'clique', clicavel: '#tbody .btn-primary', texto: 'Este botão ainda não aprova: ele abre os dados do pedido.', faca: 'clique em **Aprovar** na linha do pedido.' },
-          { titulo: 'Leia o pedido', alvo: '#ap-resumo', texto: 'Confira destino, período e passageiros. Avisos sobre número de pessoas ou necessidade especial aparecem logo abaixo.' },
-          { titulo: 'Escolha o veículo', alvo: '#ap-veiculo', texto: 'Veículo ocupado ou em manutenção não pode ser escolhido. Se não couber todo mundo, use **Dividir em mais de um veículo**.' },
-          { titulo: 'Escolha o motorista', alvo: '#ap-motorista', texto: 'Em viagem entre municípios, o motorista da vez já vem sugerido. Quem está com a habilitação vencida não pode ser escolhido.' },
-          { titulo: 'Agora é com você', alvo: '#btn-confirmar-aprovar', texto: 'Clique em **Aprovar**. Quem pediu e o motorista são avisados.', nota: 'Não dá para atender? Feche e use **Recusar**, explicando o motivo.' },
+        { slug: 'frota-aprovar', titulo: 'Aprovar um pedido de viagem', icone: 'check', versao: 2, ...EDITA, passos: [
+          { titulo: 'Abra o pedido', alvo: '#fvg-grupos', dentro: VIAGENS, acao: 'clique', clicavel: '#fvg-grupos .imt-abre', texto: 'Os pedidos ficam em **Para aprovar**.', faca: 'clique no pedido, na lista.' },
+          { titulo: 'Leia o pedido', alvo: '#fvg-ficha', dentro: item('fvg'), texto: 'Confira o destino, o período e quem vai.' },
+          { titulo: 'Comece a aprovação', alvo: '#fvg-passo', dentro: item('fvg'), texto: 'O botão amarelo ainda não aprova: ele abre os campos ali mesmo.' },
+          { titulo: 'Escolha o veículo', alvo: '#ap-veiculo', texto: 'Veículo ocupado ou na oficina não pode ser escolhido. Se não couber todo mundo, use **Dividir em mais de um veículo**.' },
+          { titulo: 'Escolha o motorista', alvo: '#ap-motorista', texto: 'Em viagem entre municípios, o motorista da vez já vem escolhido, e você pode trocar. Quem está com a habilitação vencida não pode ir.' },
+          { titulo: 'Agora é com você', alvo: '#btn-confirmar-aprovar', texto: 'Clique em **Aprovar**. Quem pediu e o motorista são avisados, e o próximo pedido abre sozinho.', nota: 'Não dá para atender? Cancele e use **Recusar**, explicando o motivo.' },
         ] },
-        { slug: 'frota-veiculo-livre', titulo: 'Ver quais veículos estão livres', icone: 'search', versao: 1, ...EDITA, passos: [
-          { titulo: 'Abra a consulta', alvo: '[onclick="abrirDisponibilidade()"]', acao: 'clique', texto: 'Serve para responder rápido se há veículo para uma data.', faca: 'clique em **Veículos livres por data**.' },
-          { titulo: 'Diga o período', alvo: '#disp-inicio', dentro: LIVRES, texto: 'Preencha o início e, ao lado, o fim.' },
-          { titulo: 'Consulte', alvo: '[onclick="consultarDisponibilidade()"]', dentro: LIVRES, texto: 'Clique em **Consultar**. A lista aparece embaixo. Consultar não reserva o veículo.' },
+        { slug: 'frota-veiculo-livre', titulo: 'Ver quais veículos estão livres', icone: 'search', versao: 2, ...EDITA, passos: [
+          { titulo: 'Abra a consulta', alvo: '[data-fvg="livres"]', dentro: VIAGENS, acao: 'clique', texto: 'Serve para responder rápido se há veículo para uma data.', faca: 'clique em **Veículos livres por data**.' },
+          { titulo: 'Diga o período', alvo: '#disp-inicio', dentro: LIVRES, texto: 'Preencha a saída e, ao lado, a volta.' },
+          { titulo: 'Consulte', alvo: '#disp-consultar', dentro: LIVRES, texto: 'Clique em **Consultar**. A lista aparece na mesma janela. Consultar não reserva o veículo.' },
         ] },
       ],
     },
@@ -136,30 +141,32 @@
 
     'frota-manutencao': {
       titulo: 'Manutenção', escopo: 'frota-mesa',
-      resumo: 'Cuide dos defeitos comunicados, das revisões programadas e das ordens de serviço.',
+      resumo: 'Cuide dos defeitos avisados, das revisões programadas e das ordens de serviço.',
       partes: [
-        { titulo: 'Comunicados de defeito', alvo: '#card-comunicados', texto: 'O que os motoristas avisaram pelo app. **Abrir OS** começa o conserto. **Descartar** é para aviso repetido ou já resolvido.' },
-        { titulo: 'Planos preventivos', alvo: '#aba-planos', dentro: PLANOS, texto: 'De quanto em quanto tempo ou quilômetros cada revisão deve ser feita. O SIGUC avisa quando está perto.' },
-        { titulo: 'Ordens de serviço', alvo: '#aba-os', dentro: ORDENS, texto: 'Cada conserto ou revisão, com oficina, peças e custo.' },
+        { titulo: 'Uma lista só', alvo: '#fmn-grupos', texto: 'Defeitos, revisões e ordens de serviço juntos, separados pelo que falta fazer. O mais urgente vem primeiro.' },
+        { titulo: 'Defeitos', texto: 'O que os motoristas avisaram pelo app. O botão amarelo abre a ordem de serviço já preenchida. **Descartar** é para aviso repetido ou já resolvido.' },
+        { titulo: 'Revisões', texto: 'De quanto em quanto tempo ou quilômetros cada revisão deve ser feita. O SIGUC avisa quando está perto.' },
+        { titulo: 'Ordens de serviço', texto: 'Cada conserto ou revisão, com oficina, peças e custo.' },
+        { titulo: 'Filtros', alvo: '#fmn-area', texto: FILTROS },
       ],
       palavras: ['os', 'preventiva', 'hodometro'],
       guias: [
-        { slug: 'frota-nova-os', titulo: 'Abrir uma ordem de serviço', icone: 'wrench', versao: 1, ...EDITA, requer: '[onclick="abrirModalOS()"]', passos: [
-          { titulo: 'Abra a OS', alvo: '[onclick="abrirModalOS()"]', dentro: ORDENS, acao: 'clique', texto: 'Se o defeito veio de um motorista, prefira **Abrir OS** no comunicado: os dados já vêm preenchidos.', faca: 'clique em **Nova OS**.' },
-          { titulo: 'Escolha o veículo', alvo: '#os-veiculo', dentro: NOVA_OS, acao: 'escrever', texto: 'Ao lado, diga se é **corretiva** (conserto) ou **preventiva** (revisão).', faca: 'escolha o veículo.' },
+        { slug: 'frota-nova-os', titulo: 'Abrir uma ordem de serviço', icone: 'wrench', versao: 2, ...EDITA, requer: '[data-fmn="os"]', passos: [
+          { titulo: 'Abra a ordem', alvo: '[data-fmn="os"]', acao: 'clique', texto: 'Se o defeito veio de um motorista, comece por ele, na lista: os dados já vêm preenchidos.', faca: 'clique em **Nova ordem de serviço**.' },
+          { titulo: 'Escolha o veículo', alvo: '#os-veiculo', dentro: NOVA_OS, acao: 'escrever', texto: 'Diga também se é **conserto** ou **revisão**.', faca: 'escolha o veículo.' },
           { titulo: 'Descreva o serviço', alvo: '#os-descricao', dentro: NOVA_OS, acao: 'escrever', texto: 'O que está errado ou o que será feito.', faca: 'escreva o serviço.' },
-          { titulo: 'Oficina e quilometragem', alvo: '#os-oficina', dentro: NOVA_OS, texto: 'Informe a oficina e, ao lado, quanto marcava o hodômetro.' },
+          { titulo: 'Oficina e quilometragem', alvo: '#os-oficina', dentro: NOVA_OS, texto: 'Informe a oficina e quanto marcava o hodômetro.' },
           { titulo: 'Peças', alvo: '#oi-descricao', dentro: NOVA_OS, texto: 'Escreva a peça, a quantidade e o valor, e clique em **Adicionar**. O total é somado sozinho.' },
-          { titulo: 'Situação', alvo: '#os-status', dentro: NOVA_OS, texto: 'Deixe **Aberta** ao começar. Quando o veículo ficar pronto, volte e mude para **Concluída**.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-os', dentro: NOVA_OS, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+          { titulo: 'Situação', alvo: '#os-status', dentro: NOVA_OS, texto: 'Deixe **Aberta** ao começar. Quando o veículo ficar pronto, abra a ordem na lista e use **Concluir a ordem**.' },
+          { titulo: 'Agora é com você', alvo: '.imt-ov [data-ok]', dentro: NOVA_OS, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
-        { slug: 'frota-plano', titulo: 'Programar uma revisão', icone: 'clock', versao: 1, ...EDITA, requer: '[onclick="abrirModalPlano()"]', passos: [
-          { titulo: 'Abra o plano', alvo: '[onclick="abrirModalPlano()"]', dentro: PLANOS, acao: 'clique', texto: 'O plano faz o SIGUC lembrar da revisão na hora certa.', faca: 'clique em **Novo Plano**.' },
-          { titulo: 'Escolha o veículo', alvo: '#pl-veiculo', dentro: NOVO_PL, acao: 'escrever', texto: 'Faça um plano para cada tipo de revisão do veículo.', faca: 'escolha o veículo.' },
-          { titulo: 'O que será feito', alvo: '#pl-item', dentro: NOVO_PL, acao: 'escrever', texto: 'Por exemplo, **Troca de óleo**.', faca: 'escreva o item.' },
+        { slug: 'frota-plano', titulo: 'Programar uma revisão', icone: 'clock', versao: 2, ...EDITA, requer: '[data-fmn="plano"]', passos: [
+          { titulo: 'Abra a revisão', alvo: '[data-fmn="plano"]', acao: 'clique', texto: 'Com ela, o SIGUC lembra na hora certa.', faca: 'clique em **Programar revisão**.' },
+          { titulo: 'Escolha o veículo', alvo: '#pl-veiculo', dentro: NOVO_PL, acao: 'escrever', texto: 'Programe cada tipo de revisão do veículo em separado.', faca: 'escolha o veículo.' },
+          { titulo: 'O que será feito', alvo: '#pl-item', dentro: NOVO_PL, acao: 'escrever', texto: 'Por exemplo, **Troca de óleo**.', faca: 'escreva o serviço.' },
           { titulo: 'De quanto em quanto', alvo: '#pl-intervalo-uso', dentro: NOVO_PL, texto: 'Informe os quilômetros, os meses ou os dois. Vale o que chegar primeiro.' },
           { titulo: 'Última vez', alvo: '#pl-ultima-uso', dentro: NOVO_PL, texto: 'Diga quando foi a última. É daí que o SIGUC conta a próxima.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-plano', dentro: NOVO_PL, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+          { titulo: 'Agora é com você', alvo: '.imt-ov [data-ok]', dentro: NOVO_PL, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
       ],
     },
@@ -168,19 +175,21 @@
       titulo: 'Abastecimentos', escopo: 'frota-mesa',
       resumo: 'Confira os abastecimentos que os motoristas registraram no app e diga qual contrato paga.',
       partes: [
-        { titulo: 'A lista', alvo: '#tbody', texto: 'Abre só com os **Pendentes**. Para ver os outros, mude o filtro de situação.' },
-        { titulo: 'Totais por contrato', alvo: '#tbody-contratos', texto: 'Quanto já foi gasto em cada contrato e em cada fonte. Só contam os validados.' },
-        { titulo: 'Cupom repetido', texto: 'O selo vermelho aparece embaixo do código quando a mesma nota fiscal está em dois abastecimentos. Clique em **Ver** para saber qual é o outro.' },
-        { titulo: 'Captura de localização', alvo: '#cfg-gps-abast', texto: 'Ligada, o app guarda onde o abastecimento foi feito.' },
+        { titulo: 'A lista', alvo: '#fab-grupos', texto: 'Vem agrupada pelo que falta fazer. Os que têm cupom repetido aparecem primeiro.' },
+        { titulo: 'Cupom repetido', texto: 'A mesma nota fiscal está em dois abastecimentos. No detalhe, o outro aparece com um botão para abrir.' },
+        { titulo: 'Filtros', alvo: '#fab-area', texto: FILTROS },
+        { titulo: 'Totais por contrato', alvo: '#fab-totais', dentro: TOTAIS, texto: 'Quanto já foi gasto em cada contrato e em cada fonte. Só contam os validados.' },
+        { titulo: 'Localização', alvo: '[data-frm="gps"]', texto: 'Ligada, o app guarda onde o abastecimento foi feito.' },
       ],
       palavras: ['fonte', 'hodometro'],
       guias: [
-        { slug: 'frota-validar-abast', titulo: 'Validar um abastecimento', icone: 'check', versao: 2, ...EDITA, passos: [
-          { titulo: 'Olhe as fotos primeiro', alvo: '#tbody', texto: 'Clique em **Ver** na linha. Confira a foto do cupom e a do hodômetro com os números informados. Se houver **Abrir a nota na Sefaz**, dá para comparar com a nota oficial.' },
-          { titulo: 'Abra a validação', alvo: '#tbody', acao: 'clique', clicavel: '#tbody .btn-primary', texto: 'Está tudo certo? Siga para a validação.', faca: 'feche os detalhes e clique em **Validar** na linha.' },
-          { titulo: 'Escolha o contrato', alvo: '#vl-contrato', texto: 'É o contrato do posto. Embaixo aparece de onde vem o dinheiro.' },
-          { titulo: 'Corrija, se precisar', alvo: '#vl-litros-ajust', texto: 'Se o cupom mostra outro número, informe os litros e o valor certos. Se está igual, deixe em branco.' },
-          { titulo: 'Agora é com você', alvo: '#btn-confirmar-validar', texto: 'Clique em **Validar**. O valor entra nos totais e sai do saldo do contrato.', nota: 'Algo errado? Feche e use **Rejeitar**. O motorista vê o motivo e pode corrigir.' },
+        { slug: 'frota-validar-abast', titulo: 'Validar um abastecimento', icone: 'check', versao: 3, ...EDITA, passos: [
+          { titulo: 'Abra o abastecimento', alvo: '#fab-grupos', acao: 'clique', clicavel: '#fab-grupos .imt-abre', texto: 'Os que esperam você ficam em **Para validar**.', faca: 'clique no abastecimento, na lista.' },
+          { titulo: 'Compare com as fotos', alvo: '#fab-ficha', dentro: item('fab'), texto: 'As fotos do cupom e do painel ficam no detalhe. Clique nelas para ampliar. Se houver **Abrir a nota na Sefaz**, dá para comparar com a nota oficial.' },
+          { titulo: 'Comece a validação', alvo: '#fab-passo', dentro: item('fab'), texto: 'Está tudo certo? O botão amarelo abre os campos ali mesmo.' },
+          { titulo: 'Escolha o contrato', alvo: '#fab-contrato', texto: 'É o contrato do posto. Embaixo aparece de onde vem o dinheiro.' },
+          { titulo: 'Corrija, se precisar', alvo: '#fab-litros', texto: 'Se o cupom mostra outro número, informe os litros e o valor certos. Se está igual, deixe em branco.' },
+          { titulo: 'Agora é com você', alvo: '.imt-form [data-ok]', texto: 'Clique em **Validar**. O valor entra nos totais e o próximo da lista abre sozinho.', nota: 'Algo errado? Cancele e use **Rejeitar**. O motorista vê o motivo e pode corrigir.' },
         ] },
       ],
     },

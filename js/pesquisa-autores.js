@@ -25,7 +25,7 @@ function pauLinha(id) {
 }
 // "Evandro Silva Souza" é "SOUZA, E. S."? Compara sobrenome e primeira letra. É só sugestão: há homônimos.
 function pauMesmo(nome, autores) {
-  const lim = s => psmNorm(s).replace(/['’`´]/g, ' ').replace(/[^a-z,;&\s]/g, ' ').replace(/\s+/g, ' ').trim()
+  const lim = s => imtNorm(s).replace(/['’`´]/g, ' ').replace(/[^a-z,;&\s]/g, ' ').replace(/\s+/g, ' ').trim()
   const p = lim(nome).replace(/,/g, ' ').split(' ').filter(x => x.length > 1 && !['junior', 'filho', 'neto', 'de', 'da', 'do', 'dos', 'das'].includes(x))
   if (p.length < 2) return false
   const sob = p[p.length - 1], ini = p[0][0], t = ' ' + lim(autores) + ' '
@@ -72,13 +72,13 @@ function pauEditar(a, estudo) {
   const todos = (PSM.acervo.estudos || []).filter(e => marca.has(e.id) || pauPrecisa(e.id))
   const ov = psmJanela({ titulo: a ? 'Editar contato' : 'Incluir contato', largo: true, ok: 'Salvar', corpo: psmCampo('nome', 'Nome do autor', `<input @ value="${esc(a?.nome || '')}" autocomplete="off">`) + psmCampo('email', 'E-mail', `<input @ type="email" value="${esc(a?.email || '')}" autocomplete="off">`, 'Use o e-mail profissional que o próprio autor publicou.')
     + psmCampo('origem', 'Onde o e-mail está publicado', `<input @ value="${esc(a?.origem || '')}" placeholder="Primeira página do artigo, Lattes, página da universidade">`)
-    + `<div class="form-group"><label class="form-label" for="pau-b">Estudos deste autor</label><input class="form-control" id="pau-b" type="search" placeholder="Buscar título ou autor" data-b><small class="ps-dica" data-dica></small><div class="pau-est" data-est></div></div>${a ? '<div class="imd-docs"><button type="button" class="btn btn-secondary" data-remover>Remover este contato</button></div>' : ''}`,
+    + `<div class="form-group"><label class="form-label" for="pau-b">Estudos deste autor</label><input class="form-control" id="pau-b" type="search" placeholder="Buscar título ou autor" data-b><small class="ps-dica" data-dica></small><div class="pau-est" data-est></div></div>${a ? '<div class="imt-docs"><button type="button" class="btn btn-secondary" data-remover>Remover este contato</button></div>' : ''}`,
     fn: async v => { const er = await psmRpc('pesq_autor_salvar', { p: { id: a?.id || '', nome: v.nome, email: v.email, origem: v.origem, estudos: [...marca] } }); if (er) return er; await pauDepois() } })
   const nome = ov.querySelector('[name=nome]'), busca = ov.querySelector('[data-b]'), el = ov.querySelector('[data-est]')
   const desenha = () => {
-    const b = psmNorm(busca.value), sug = e => pauMesmo(nome.value, e.autores)
+    const b = imtNorm(busca.value), sug = e => pauMesmo(nome.value, e.autores)
     const nota = e => marca.has(e.id) ? 2 : sug(e) ? 1 : 0
-    const l = todos.filter(e => marca.has(e.id) || (b ? psmNorm(e.titulo + ' ' + e.autores).includes(b) : sug(e))).sort((x, y) => nota(y) - nota(x) || x.titulo.localeCompare(y.titulo))
+    const l = todos.filter(e => marca.has(e.id) || (b ? imtNorm(e.titulo + ' ' + e.autores).includes(b) : sug(e))).sort((x, y) => nota(y) - nota(x) || x.titulo.localeCompare(y.titulo))
     ov.querySelector('[data-dica]').textContent = l.some(e => nota(e) === 1) && !b ? 'Os não marcados têm um autor com nome parecido. Marque só os que são da mesma pessoa.' : b ? '' : 'Escreva o nome acima para ver sugestões, ou busque o estudo.'
     el.innerHTML = l.slice(0, 40).map(e => { const o = pauAutor(e.id); return `<label><input type="checkbox" value="${esc(e.id)}"${marca.has(e.id) ? ' checked' : ''}> <span>${esc(e.titulo)}<small>${esc(e.autores)}, ${e.ano || 's/d'}${o && o.id !== a?.id ? `. Hoje com ${esc(o.nome)}` : ''}</small></span></label>` }).join('') + (l.length > 40 ? '<p class="ps-dica">Há mais. Busque para achar os outros.</p>' : '')
   }
@@ -100,7 +100,7 @@ async function pauEmail(a, pedido) {
   const ov = psmJanela({ titulo: pedido ? 'Lembrar o autor' : 'Pedir autorização', largo: true, ok: pode ? 'Já enviei este e-mail' : '', corpo: `${pode ? '<p>Copie o texto, envie pelo e-mail do setor e volte aqui para marcar que enviou. O SIGUC não envia sozinho.</p>' : `<p class="pac-pub"><b>Só para conferir.</b> ${m.validado ? 'Falta o e-mail do setor, que o DEBIO informa em "E-mail dos pedidos".' : 'O texto ainda é rascunho. O envio é liberado quando o parecer do Jurídico for registrado.'}</p>`}
     ${pedido ? '' : `<fieldset class="ps-escolha ps-col" data-est><legend>Estudos deste pedido</legend>${ids.map(id => `<label><input type="checkbox" value="${esc(id)}" checked> ${esc(pauEst(id).titulo)}</label>`).join('')}</fieldset>`}
     <dl class="pau-mail"><dt>Para</dt><dd>${esc(m.para)}</dd><dt>Assunto</dt><dd data-assunto></dd></dl><pre class="pau-texto" data-corpo tabindex="0" aria-label="Texto do e-mail"></pre>
-    ${pode ? `<div class="imd-docs"><button type="button" class="btn btn-primary" data-cp="corpo">Copiar o texto</button><button type="button" class="btn btn-secondary" data-cp="assunto">Copiar o assunto</button><button type="button" class="btn btn-secondary" data-cp="para">Copiar o endereço</button><a class="btn btn-secondary" data-abrir>${bico('share')} Abrir no meu e-mail</a></div><p class="ps-dica">"Abrir no meu e-mail" já leva o endereço e o assunto e copia o texto: é só colar.</p>${pauData('Enviado em')}` : ''}`,
+    ${pode ? `<div class="imt-docs"><button type="button" class="btn btn-primary" data-cp="corpo">Copiar o texto</button><button type="button" class="btn btn-secondary" data-cp="assunto">Copiar o assunto</button><button type="button" class="btn btn-secondary" data-cp="para">Copiar o endereço</button><a class="btn btn-secondary" data-abrir>${bico('share')} Abrir no meu e-mail</a></div><p class="ps-dica">"Abrir no meu e-mail" já leva o endereço e o assunto e copia o texto: é só colar.</p>${pauData('Enviado em')}` : ''}`,
     fn: async v => { const er = pedido ? await psmRpc('pesq_autor_cobrar', { p_pedido: pedido, p_data: v.data }) : await psmRpc('pesq_autor_pedido_registrar', { p_autor: a.id, p_estudos: esc_(), p_texto: m.texto_id, p_data: v.data }); if (er) return er; toast('Registrado. Em 30 dias sem resposta, o SIGUC lembra você.', 'success'); await pauDepois() } })
   const esc_ = () => pedido ? ids : [...ov.querySelectorAll('[data-est] input:checked')].map(i => i.value)
   const pinta = () => { ov.querySelector('[data-assunto]').textContent = m.assunto; ov.querySelector('[data-corpo]').textContent = m.corpo; const l = ov.querySelector('[data-abrir]'); if (l) l.href = `mailto:${encodeURIComponent(m.para)}?subject=${encodeURIComponent(m.assunto)}` }
@@ -133,7 +133,7 @@ function pauResponder(a) {
 function pauTexto() {
   const t = pauDados().texto || {}, adm = PSM.sit.admin
   const ov = psmJanela({ titulo: 'Texto do pedido', largo: true, ok: 'Salvar mudanças', corpo: `<p class="pac-pub">${t.validado_em ? `<b>Aprovado.</b> ${esc(t.parecer)}. Registrado por ${esc(t.validado_por || '')} em ${psqDataHora(t.validado_em)}. Se você mudar o texto, ele volta a ser rascunho.` : '<b>Rascunho.</b> Ninguém pode enviar até o parecer do Jurídico ser registrado.'}</p>
-    <div class="imd-docs"><button type="button" class="btn btn-secondary" data-word>${bico('download')} Baixar em Word</button>${adm && !t.validado_em ? '<button type="button" class="btn btn-secondary" data-val>Registrar o parecer do Jurídico</button>' : ''}</div>
+    <div class="imt-docs"><button type="button" class="btn btn-secondary" data-word>${bico('download')} Baixar em Word</button>${adm && !t.validado_em ? '<button type="button" class="btn btn-secondary" data-val>Registrar o parecer do Jurídico</button>' : ''}</div>
     <p class="ps-dica">O SIGUC troca as marcas: {{autor}} pelo nome, {{estudos}} pela lista, {{email}} pelo e-mail do setor e {{data}} pelo dia do primeiro pedido.</p>`
     + psmCampo('assunto', 'Assunto', `<input @ value="${esc(t.assunto || '')}">`) + psmArea('corpo', 'Pedido, com o termo', '', 18) + psmArea('cobranca', 'Lembrete depois de 30 dias', '', 9),
     fn: async v => { if (['assunto', 'corpo', 'cobranca'].every(k => v[k].replace(/\r\n/g, '\n').trim() === t[k])) return 'Nada mudou no texto.'; const er = await psmRpc('pesq_autor_texto_salvar', { p: v }); if (er) return er; toast('Texto salvo como rascunho', 'success'); await pauDepois() } })

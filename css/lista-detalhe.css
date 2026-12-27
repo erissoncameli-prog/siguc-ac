@@ -1,0 +1,248 @@
+/* Lista de trabalho em colunas: filtros · lista agrupada · detalhe. Peça única das telas de mesa (js/lista-detalhe.js).
+   Prefixo imt-. Só tokens da mesa; situação sempre em TEXTO, a cor só reforça.
+   A largura vem do JS, medida na ÁREA da página: larga | media | estreita; `dupla` = lista estreita e ficha larga. */
+
+/* Alto da página: abas ou texto à esquerda, botões à direita */
+.imt-alto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+.imt-modos { display: flex; gap: 4px; padding: 4px; background: var(--sup-2); border: 1px solid var(--lin); border-radius: var(--raio-lg); width: max-content; max-width: 100%; overflow-x: auto; }
+.imt-modo { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 7px 14px; border: none; border-radius: var(--raio); background: transparent; color: var(--txt-2); font: 600 13px var(--font-sans); cursor: pointer; }
+.imt-modo:hover { color: var(--txt); }
+.imt-modo.on { background: var(--sup); color: var(--txt); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.imt-modo-n { padding: 1px 7px; border-radius: 9px; background: var(--sup-2); border: 1px solid var(--lin); font-size: 12px; font-variant-numeric: tabular-nums; }
+.imt-alto > .imt-sub { flex: 1 1 320px; }
+.imt-sub a { color: var(--pri-600); }
+.imt-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.imt-acoes[hidden] { display: none; }
+.imt-area { min-width: 0; }
+.imt-falha { color: var(--erro); }
+
+/* Tela aberta dentro de uma aba de outra (?embed=1): não há barra de cima para descontar */
+.app-layout-embed { --header-h: 0px; }
+
+.imt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.imt.media { grid-template-columns: clamp(190px, 27%, 236px) minmax(0, 1fr); }
+.imt.media.sem-filtros { grid-template-columns: 44px minmax(0, 1fr); }
+.imt.larga { grid-template-columns: clamp(190px, 18%, 236px) minmax(0, 1fr) clamp(300px, 31%, 372px); }
+.imt.larga.sem-filtros { grid-template-columns: 44px minmax(0, 1fr) clamp(300px, 31%, 372px); }
+.imt.larga.sem-detalhe { grid-template-columns: clamp(190px, 18%, 236px) minmax(0, 1fr) 44px; }
+.imt.larga.sem-filtros.sem-detalhe { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.imt.dupla { grid-template-columns: clamp(280px, 32%, 400px) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.imt.dupla .imt-vaga { grid-column: 2; grid-row: 1 / span 2; }
+.imt.dupla:not(.filtros-abertos) .imt-lista { grid-row: 1 / span 2; }
+/* Nada para mostrar: só a lista, com a frase */
+.imt.vazia { grid-template-columns: minmax(0, 1fr); }
+.imt.vazia > :not(.imt-lista), .imt.vazia .imt-lista > .imt-cab { display: none; }
+
+.imt svg:not(.leaflet-container *), .imt-det svg:not(.leaflet-container *) { width: 16px; height: 16px; flex-shrink: 0; }   /* ícones; o desenho de um mapa tem tamanho próprio */
+.imt-col { min-width: 0; background: var(--sup); border: 1px solid var(--lin); border-radius: var(--r-ctl); overflow: clip; }
+.imt-filtros, .imt-vaga .imt-det { position: sticky; top: calc(var(--header-h) + 12px); max-height: calc(100vh - var(--header-h) - 24px); overflow-y: auto; scroll-margin-top: calc(var(--header-h) + 12px); }
+.imt-vaga { min-width: 0; height: 100%; }
+.imt-vaga .imt-det { display: flex; flex-direction: column; overflow: clip; }
+
+/* Coluna minimizada: vira uma aba em pé */
+.imt-aba { display: none; flex-direction: column; align-items: center; gap: 10px; width: 44px; min-height: 160px; padding: 14px 0; border: 0; border-radius: var(--r-ctl); background: var(--pri-700); color: var(--no-pri); font: 600 13px var(--font-sans); cursor: pointer; }
+.imt-aba span { writing-mode: vertical-rl; }
+.imt.sem-filtros:not(.estreita) .imt-aba-filtros, .imt.larga.sem-detalhe .imt-aba-detalhe { display: flex; }
+.imt.sem-filtros:not(.estreita) .imt-filtros, .imt.larga.sem-detalhe .imt-vaga, .imt:not(.larga, .dupla) .imt-vaga { display: none; }
+
+/* Cabeçalho verde das colunas */
+.imt-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 46px; padding: 6px 8px 6px 14px; background: var(--pri-700); color: var(--no-pri); }
+.imt-filtros .imt-cab { position: sticky; top: 0; z-index: 1; }
+.imt-lista > .imt-cab { padding-left: 8px; position: sticky; top: var(--header-h); z-index: 2; }
+.imt-cab-tit { flex: 1; min-width: 0; margin: 0; font: 600 14px var(--font-sans); color: inherit; }
+.imt-min, .imt-cab-b { min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: 600 13px var(--font-sans); cursor: pointer; }
+.imt-min { font-weight: 500; font-size: 12.5px; }
+.imt-min:hover, .imt-cab-b:hover { background: rgba(255, 255, 255, .14); }
+.imt-cab-b { display: inline-flex; align-items: center; justify-content: center; }
+.imt-cab-b.on { background: var(--sup); color: var(--txt); }
+.imt-cab :is(button, input):focus-visible, .imt-aba:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; box-shadow: none; }
+.imt-busca { flex: 1 1 210px; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 8px; background: var(--sup); color: var(--txt-2); }
+body.mesa .imt-busca input:not([type=checkbox]) { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--txt); font: 400 13.5px var(--font-sans); }
+body.mesa .imt-busca input:focus { box-shadow: none; }
+.imt-busca:focus-within { outline: 2px solid var(--destaque); outline-offset: 2px; }
+.imt-agrupar { display: flex; align-items: center; gap: 2px; }
+.imt-agrupar-rot { padding: 0 6px; font-size: 13px; }
+.imt .imt-so-estreita { display: none; }
+
+/* Filtros */
+.imt-fac { padding: 10px 8px 8px; border-top: 1px solid var(--lin); }
+.imt-cab + .imt-fac { border-top: 0; }
+.imt-fac-tit { margin: 0 8px 4px; font: 600 12.5px var(--font-sans); color: var(--txt-2); }
+.imt-op, .imt-marca { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 34px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--txt); font: 400 13.5px var(--font-sans); text-align: left; cursor: pointer; }
+.imt-op span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.imt-op:hover, .imt-marca:hover { background: var(--pri-50); }
+.imt-op.on { background: var(--pri-100); font-weight: 700; }
+.imt-marca { justify-content: flex-start; }
+.imt-marca input { width: 17px; height: 17px; margin: 0; accent-color: var(--pri-600); }
+.imt-marca .imt-n { margin-left: auto; }
+.imt-n { font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--txt-forte-2); }
+.urgente > .imt-n, .imt-grupo.urgente .imt-grupo-h .imt-n { color: var(--erro); }
+.imt-limpar { margin: 6px 8px 4px; }
+/* campo com muitas opções: lista suspensa */
+.imt-fac-sel { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 0; }
+.imt-fac-sel .imt-fac-tit { flex: 0 0 72px; margin: 0; }
+.imt-fac-sel .form-control { flex: 1; min-width: 0; }
+/* filtros atrás do botão: quanto sobrou */
+.imt-recorte { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--lin); font-size: 13px; color: var(--txt); }
+.imt.estreita .imt-recorte:not(:empty) { display: flex; }
+.imt-pe-texto { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 16px 14px; font-size: 12.5px; line-height: 1.5; color: var(--txt-2); }
+.imt-pe-texto p { margin: 0; }
+
+/* Lista agrupada */
+.imt-atalhos { display: none; gap: 8px; padding: 10px 12px; overflow-x: auto; border-bottom: 1px solid var(--lin); }
+.imt-atalho { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font: 600 14px var(--font-sans); cursor: pointer; }
+.imt-atalho.on { background: var(--pri-700); border-color: var(--pri-700); color: var(--no-pri); }
+.imt-grupo-h { margin: 0; }
+.imt-grupo-h button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 14px; border: 0; background: var(--pri-100); color: var(--txt); font: 700 13.5px var(--font-sans); text-align: left; cursor: pointer; }
+.imt-grupo-h svg { transition: transform var(--dur-1) var(--ease); }
+.imt-grupo.fechado .imt-grupo-h svg { transform: rotate(-90deg); }
+.imt-grupo.fechado + .imt-grupo { border-top: 1px solid var(--lin); }
+.imt-grupo-h .imt-n { font-weight: 700; font-size: 13.5px; }
+.imt-dica { margin-left: auto; font-weight: 400; font-size: 12.5px; color: var(--txt-forte-2); }
+.imt-linha { display: flex; align-items: stretch; border-bottom: 1px solid var(--lin); }
+.imt-linha:hover { background: var(--pri-50); }
+.imt-linha.sel { background: var(--pri-50); box-shadow: inset 0 0 0 2px var(--pri-600); }
+.imt-linha { scroll-margin: calc(var(--header-h) + 60px) 0 20px; }
+.imt-fixar { flex: 0 0 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--txt-3); cursor: pointer; }
+.imt-fixar:hover, .imt-fixar[aria-pressed="true"] { color: var(--pri-600); }
+.imt-fixar[aria-pressed="true"] svg { fill: currentColor; }
+.imt-abre { flex: 1; min-width: 0; min-height: 62px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 164px); align-items: center; gap: 2px 14px; padding: 9px 12px 9px 0; border: 0; background: transparent; color: var(--txt); font: 400 13px var(--font-sans); text-align: left; cursor: pointer; }
+.imt-txt, .imt-sit { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.imt-tit { font-weight: 600; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.imt-meta { font-size: 12.5px; line-height: 1.4; color: var(--txt-2); }
+.imt-prot { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.imt-sit > :first-child { font-weight: 600; }
+.imt-linha :is(button):focus-visible, .imt-grupo-h button:focus-visible, .imt-op:focus-visible { outline: 2px solid var(--pri-600); outline-offset: -2px; }
+.imt-erro { color: var(--erro); }
+.imt-alerta { color: var(--alerta-txt); }
+.imt-feito { color: var(--ok-txt); }
+.imt-info { color: var(--info-txt); }
+.imt-neutro { color: var(--txt-forte-2); }
+.imt-vazio { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; padding: 36px 20px; text-align: center; font-size: 13.5px; color: var(--txt-2); }
+.imt-vazio p { margin: 0; }
+.imt-vazio a { color: var(--pri-600); }
+.imt-pe { padding: 12px 14px; }
+
+/* Detalhe: coluna ou gaveta. Gaveta fechada fica fora da tela E invisível, para o Tab não entrar nela. */
+.imt-gaveta { position: fixed; top: 0; right: 0; bottom: 0; z-index: 250; width: min(520px, 100vw); display: flex; flex-direction: column; border-left: 1px solid var(--lin); box-shadow: -12px 0 32px rgba(0, 0, 0, .14);
+  transform: translateX(100%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
+.imt-gaveta-larga { width: min(760px, 100vw); }
+.imt-gaveta[hidden] { display: none; }
+.imt-gaveta.aberta { transform: none; visibility: visible; transition: transform .22s ease, visibility 0s; }
+.imt-det-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.imt-det-corpo > * { flex-shrink: 0; }
+.imt-fechar { width: 36px; padding: 0; }
+.imt-det-topo { padding: 14px 16px 12px; }
+.imt-det-tit { margin: 0 0 4px; font: 700 16px/1.3 var(--font-sans); color: var(--txt); overflow-wrap: anywhere; }
+.imt-det-topo p { margin: 0; }
+.imt-det-topo .imt-det-sit { margin-top: 4px; font-size: 13.5px; font-weight: 600; }
+.imt-passo { margin: 0 12px 12px; padding: 14px; border-radius: var(--r-ctl); background: var(--pri-50); }
+.imt-passo > p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--txt); }
+.imt-passo > p:last-child { margin-bottom: 0; }
+body.mesa .imt-btn-ouro { width: 100%; min-height: 46px; justify-content: center; background: var(--destaque); border-color: var(--destaque); color: var(--destaque-txt); font-size: 15px; font-weight: 700; }
+body.mesa .imt-btn-ouro:hover { background: var(--destaque-2); border-color: var(--destaque-2); }
+.imt-sec { padding: 12px 16px 14px; border-top: 1px solid var(--lin); }
+.imt-sec h4 { margin: 0 0 8px; font: 700 13.5px var(--font-sans); color: var(--txt); }
+.imt-dl { margin: 0; display: grid; gap: 6px; }
+.imt-dl-l { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; font-size: 13px; }
+.imt-dl-l dt { color: var(--txt-2); }
+.imt-dl-l dd { margin: 0; color: var(--txt); overflow-wrap: anywhere; }
+.imt-dl-l dd .btn { margin-left: 6px; vertical-align: middle; }
+.imt-desc { margin: 10px 0 0; font-size: 13px; color: var(--txt); white-space: pre-wrap; }
+.imt-docs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.imt-docs:empty { display: none; }
+.imt-nota { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--txt-2); }
+.imt-cod { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; word-break: break-all; }
+.imt-evs { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--lin); display: flex; flex-direction: column; gap: 12px; }
+.imt-ev { position: relative; font-size: 13px; }
+.imt-ev::before { content: ''; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--sup); border: 2px solid var(--lin-forte); }
+.imt-ev-quando { font-size: 12px; color: var(--txt-2); }
+.imt-ev-txt { color: var(--txt); overflow-wrap: anywhere; margin: 2px 0 4px; }
+.imt-det .btn-xs { font-size: 12px; }
+
+/* Ficha larga: o que se confere (documentos, papel) num lado, o resto no outro. O lado acompanha a rolagem, para
+   ficar à vista enquanto se preenche o formulário. Numa ficha estreita é uma coluna só, com ele primeiro. */
+.imt.dupla .imt-det, .imt-gaveta-larga { container: imt-det / inline-size; }
+.imt-lado > :first-child { border-top: 1px solid var(--lin); }
+@container imt-det (min-width: 680px) {
+  .imt-det-corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44%); grid-template-rows: auto auto 1fr; align-items: start; }
+  .imt-det-topo { grid-column: 1 / -1; border-bottom: 1px solid var(--lin); }
+  .imt-passo { grid-column: 1; margin-top: 12px; }
+  .imt-resto { grid-column: 1; min-width: 0; }
+  .imt-lado { grid-column: 2; grid-row: 2 / span 2; min-width: 0; position: sticky; top: 0; }
+  .imt-lado > :first-child { border-top: 0; }
+}
+
+/* Ficha própria da tela: ocupa a altura toda e rola por dentro; ampliada, cobre a página */
+.imt.dupla.propria:not(.vazia) { grid-template-columns: clamp(264px, 27%, 340px) minmax(0, 1fr); }
+.imt.propria .imt-vaga .imt-det { height: calc(100vh - var(--imt-topo, 140px) - 16px); min-height: 460px; max-height: none; }
+.imt-det.propria .imt-det-corpo { display: flex; overflow: hidden; }
+.imt-det.propria .imt-det-corpo > * { flex: 1; min-height: 0; }
+.imt-gaveta.propria { width: min(1100px, 100vw); }
+.imt-gaveta.inteira { width: 100vw; border-left: 0; }
+
+/* Formulário no lugar do próximo passo */
+.imt-rot { display: block; font: 600 12.5px var(--font-sans); color: var(--txt); margin: 12px 0 5px; }
+.imt-opc { font-weight: 400; color: var(--txt-2); }
+.imt-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.imt-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--txt); cursor: pointer; }
+.imt-curto { max-width: 140px; }
+.imt-mt { margin-top: 12px; }
+.imt-sub { margin: 0; color: var(--txt-2); font-size: 13px; max-width: 760px; line-height: 1.5; }
+.imt-form { scroll-margin: 16px 0; }
+.imt-form-tit { margin: 0 0 2px; font: 700 14.5px var(--font-sans); color: var(--txt); }
+.imt-form .imt-2col { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.imt-form .form-control { width: 100%; }
+.imt-form > p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--txt); }
+.imt-form > .imt-dl { margin: 8px 0; }
+.imt-form > .imt-nota { color: var(--txt-2); }
+.imt-form-pe { display: flex; gap: 8px; margin-top: 14px; }
+.imt-form-pe .btn { min-height: 46px; }
+.imt-form-pe .btn:first-child { flex: 1; width: auto; justify-content: center; }
+
+.imt-so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Celular: filtros atrás do botão, atalhos em cima e o próximo passo preso no pé do detalhe */
+.imt.estreita .imt-so-estreita { display: inline-flex; }
+.imt.estreita:not(.dupla) .imt-atalhos { display: flex; }
+.imt.estreita .imt-filtros { display: none; position: static; max-height: none; }
+.imt.estreita.filtros-abertos .imt-filtros { display: block; }
+.imt.estreita:not(.filtros-abertos) .imt-agrupar { display: none; }
+.imt.dupla.propria .imt-agrupar { flex: 1 1 100%; flex-wrap: wrap; }
+.imt.dupla.propria .imt-agrupar-rot { flex: 1 0 100%; }
+.imt.estreita .imt-busca { flex: 1 1 130px; height: 44px; }
+.imt.estreita .imt-cab-b { min-height: 44px; min-width: 44px; }
+.imt.estreita .imt-dica { display: none; }
+.imt.estreita :is(.imt-grupo-h button, .imt-op, .imt-marca, .imt-min, .imt-pe .btn, .imt-vazio .btn, .imt-fac .btn) { min-height: 44px; }
+.imt.estreita .imt-abre { grid-template-columns: minmax(0, 1fr); }
+.imt.estreita .imt-sit { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.imt.estreita .imt-tit { font-size: 15px; }
+@media (max-width: 700px) {
+  .imt-gaveta .imt-passo:not(.com-form) { order: 9; position: sticky; bottom: 0; margin: auto 0 0; padding: 14px 16px 20px; border-top: 1px solid var(--lin-forte); border-radius: 0; z-index: 1; background: var(--sup-2); }   /* z-index: os itens da linha do tempo são posicionados e pintavam por cima */
+  .imt-gaveta .imt-fechar { width: 44px; min-height: 44px; }
+  .imt-2col { grid-template-columns: 1fr; }
+  .imt-modo { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .imt-grupo-h svg, .imt-gaveta, .imt-gaveta.aberta { transition: none; } }
+
+/* Fotos no detalhe e o visor que elas abrem */
+.imt-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.imt-fotos figure { margin: 0; min-width: 0; }
+.imt-fotos a { display: block; border: 1px solid var(--lin); border-radius: var(--r-ctl); overflow: hidden; background: var(--sup-2); cursor: zoom-in; }
+.imt-fotos img { display: block; width: 100%; height: 190px; object-fit: cover; }
+.imt-fotos figcaption { margin-top: 4px; font-size: 12.5px; color: var(--txt-2); }
+.imt-visor .modal { width: auto; max-width: min(1100px, 96vw); max-height: 94vh; display: flex; flex-direction: column; }
+.imt-visor img { flex: 1; min-height: 0; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.imt-visor-pe { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px; font-size: 13px; color: var(--txt-2); }
+.imt-visor-pe[hidden] { display: none; }
+.imt-visor svg { width: 16px; height: 16px; }
+
+.imt-link { color: var(--pri-600); text-decoration: underline; }
+.imt-nota-1 { margin-top: 0; }
+p.imt-nota-1 { margin-bottom: 8px; font-size: 13px; }
+p.imt-nota-1:last-child { margin-bottom: 0; }
+
+/* Janela (cadastro novo, listas de apoio): abre também de dentro da gaveta, então fica por cima dela. */
+.modal-overlay.imt-ov { z-index: 300; }
+.modal.imt-janela { width: 100%; }
+@media (max-width: 700px) { .imt-ov .modal-close { width: 44px; height: 44px; } }

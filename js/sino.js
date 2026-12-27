@@ -39,9 +39,9 @@
         return n.uc_id ? p + 'relatorios.html?uc=' + encodeURIComponent(n.uc_id) + '&novos=1#car' : p + 'painel-gestor.html?visao=avisos';
       case 'frota':
         if (sub === 'defeito') return p + 'frota-manutencao.html';
-        if (n.para === 'solicitante') return p + 'frota-solicitar.html';
+        if (n.para === 'solicitante') return p + 'frota-solicitar.html' + (n.viagem_id ? '?item=' + encodeURIComponent(n.viagem_id) : '?ver=minhas');
         if (n.para === 'motorista') return p + 'frota-app.html';
-        return p + 'frota-viagens.html';
+        return p + 'frota-viagens.html' + (n.viagem_id ? '?item=' + encodeURIComponent(n.viagem_id) : '');
       case 'alerta_quelonios': return p + 'relatorios-biomonitor.html';
       case 'biomonitor': return p + 'biomonitor-equipamentos.html';
       case 'hidro': return p + 'rh-estacoes.html';

@@ -26,7 +26,7 @@ let _dados   = {}
 // ── Init ─────────────────────────────────────────────────────
 
 async function init() {
-  await carregarUsuario()
+  if (!await carregarUsuario()) { location.href = '../index.html'; return }
   // Nível padrão por perfil
   const perfil = appState.usuario?.perfil
   if (perfil === 'tecnico') _nivel = 'uc'

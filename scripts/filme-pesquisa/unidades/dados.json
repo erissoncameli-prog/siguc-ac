@@ -1,0 +1,11 @@
+{"ano":2025,"fonte":"INPE/PRODES, desmatamento acumulado até 2025 dentro do limite de cada unidade (tabelas prodes_cobertura e prodes_uc_ano); Rio Liberdade: limite e área do Decreto 9.716/2004 (liberdade.py)",
+ "ucs":[
+  {"tipo":"Área de Relevante Interesse Ecológico","linhas":["Japiim-","Pentecoste"],"nome":"Japiim-Pentecoste","x0":872,"area":25654.2,"desm":843.9},
+  {"tipo":"Floresta Estadual","linhas":["do Rio","Liberdade"],"nome":"Rio Liberdade","area":126360,"desm":4977.7},
+  {"tipo":"Floresta Estadual","linhas":["do Mogno"],"nome":"Mogno","area":140873.1,"desm":6595.7},
+  {"tipo":"Floresta Estadual","linhas":["do Rio","Gregório"],"nome":"Rio Gregório","area":211843.8,"desm":8476.0},
+  {"tipo":"Floresta Estadual","linhas":["do Afluente"],"nome":"Afluente","area":155236.2,"desm":6923.4},
+  {"tipo":"Parque Estadual","linhas":["Chandless"],"nome":"Chandless","area":693464.4,"desm":290.5},
+  {"tipo":"Floresta Estadual","linhas":["do Antimary"],"nome":"Antimary","area":45715.0,"desm":6531.6},
+  {"tipo":"Área de Proteção Ambiental","linhas":["Igarapé","São Francisco"],"nome":"Igarapé São Francisco","x0":822,"area":30019.8,"desm":22233.7,"ate2007":20124.8},
+  {"tipo":"Área de Proteção Ambiental","linhas":["Lago","do Amapá"],"nome":"Lago do Amapá","area":5214.0,"desm":3551.9,"ate2007":3448.7}]}

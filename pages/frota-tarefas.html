@@ -6,6 +6,7 @@
 <title>SIGUC-AC · Frota — Minhas Tarefas</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/lista-detalhe.css">
 <link rel="stylesheet" href="../css/frota-mesa.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -13,133 +14,12 @@
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
-<script src="../js/frota-wise.js"></script>
+<script src="../js/lista-detalhe.js"></script>
+<script src="../js/frota-mesa.js"></script>
+<script src="../js/frota-tarefas.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
-
-<script>
-let _usuario = null, _tarefas = []
-
-const SUBTIPO_LABEL = {
-  viagem_solicitada: 'Aprovação pendente',
-  viagem_aprovada:   'Viagem aprovada',
-  viagem_recusada:   'Viagem recusada',
-  viagem_direta:     'Viagem sem agendamento',
-  manutencao:        'Manutenção',
-}
-const SUBTIPO_ICON = {
-  viagem_solicitada: 'truck',
-  viagem_aprovada:   'check',
-  viagem_recusada:   'x',
-  viagem_direta:     'plus',
-  manutencao:        'clock',
-}
-const SUBTIPO_BADGE = {
-  viagem_solicitada: 'fw-badge fw-badge-manutencao',
-  viagem_aprovada:   'fw-badge fw-badge-disponivel',
-  viagem_recusada:   'fw-badge fw-badge-inativo',
-  viagem_direta:     'fw-badge fw-badge-em-rota',
-  manutencao:        'fw-badge fw-badge-em-rota',
-}
-
-;(async function () {
-  _usuario = await carregarUsuario()
-  if (!_usuario) { window.location.href = '../index.html'; return }
-
-  document.getElementById('app').innerHTML =
-    gerarLayout('Frota — Minhas Tarefas', 'frota-tarefas') +
-    `<div class="fade-in frm-estreita">
-      <div class="card card-body frm-bloco">
-        <h2 class="form-section-label">Pendentes</h2>
-        <div id="lista-pendentes"></div>
-      </div>
-      <div class="card card-body">
-        <h2 class="form-section-label">Resolvidas recentemente</h2>
-        <div id="lista-resolvidas"></div>
-      </div>
-    </div>` +
-    '</div></div></div>'
-
-  carregarLogosSidebar()
-  bIconsAplicar()
-  await carregarTarefas()
-})()
-
-async function carregarTarefas() {
-  const { data } = await db.from('notificacoes')
-    .select('*')
-    .eq('destinatario_id', _usuario.id)
-    .eq('tipo', 'frota')
-    .order('criado_em', { ascending: false })
-  _tarefas = data || []
-  renderTarefas()
-}
-
-function linkDaTarefa(n) {
-  const subtipo = n.meta?.subtipo, para = n.meta?.para
-  if (subtipo === 'viagem_solicitada' || subtipo === 'viagem_direta') return '../pages/frota-viagens.html'
-  if (subtipo === 'manutencao') return '../pages/frota-manutencao.html'
-  if (subtipo === 'viagem_aprovada' && para === 'motorista') return '../pages/frota-app.html'
-  if (subtipo === 'viagem_aprovada' || subtipo === 'viagem_recusada') return '../pages/frota-solicitar.html'
-  return null
-}
-
-function formatDataHora(str) {
-  if (!str) return '—'
-  return new Date(str).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' })
-}
-
-function renderTarefas() {
-  const pendentes = _tarefas.filter(n => n.status !== 'resolvida')
-  const resolvidas = _tarefas.filter(n => n.status === 'resolvida').slice(0, 20)
-
-  const cartao = n => {
-    const subtipo = n.meta?.subtipo
-    const href = linkDaTarefa(n)
-    const naoLida = n.status === 'gerada' || n.status === 'enviada'
-    return `<div class="frm-tarefa">
-        <div class="frm-tarefa-corpo">
-          <div class="frm-tarefa-cab">
-            ${bico(SUBTIPO_ICON[subtipo] || 'help')}
-            <span class="badge ${SUBTIPO_BADGE[subtipo] || 'badge-cinza'}">${SUBTIPO_LABEL[subtipo] || 'Aviso'}</span>
-            <span class="frm-tarefa-quando">${formatDataHora(n.criado_em)}</span>
-            ${naoLida ? '<span class="frm-tarefa-nova">Nova</span>' : ''}
-          </div>
-          <div class="frm-tarefa-tit">${esc(n.titulo)}</div>
-          <div class="frm-tarefa-msg">${esc(n.mensagem)}</div>
-        </div>
-        <div class="frm-acoes">
-          ${href && n.status !== 'resolvida' ? `<button class="btn btn-xs btn-secondary" onclick="abrirTarefa('${n.id}','${href}')">Ver</button>` : ''}
-          ${n.status !== 'resolvida' ? `<button class="btn btn-xs btn-primary" onclick="resolverTarefa('${n.id}')">Concluir</button>` : ''}
-        </div>
-    </div>`
-  }
-
-  document.getElementById('lista-pendentes').innerHTML = pendentes.length
-    ? pendentes.map(cartao).join('')
-    : '<div class="frm-vazio-bloco">Nenhuma tarefa pendente</div>'
-
-  document.getElementById('lista-resolvidas').innerHTML = resolvidas.length
-    ? resolvidas.map(cartao).join('')
-    : '<div class="frm-vazio-bloco">Nenhuma tarefa resolvida ainda</div>'
-
-  bIconsAplicar()
-}
-
-async function abrirTarefa(id, href) {
-  try { await db.rpc('avancar_notificacao', { p_notificacao_id: id, p_novo_status: 'visualizada' }) } catch (e) {}
-  window.location.href = href
-}
-
-async function resolverTarefa(id) {
-  try {
-    const { error } = await db.rpc('avancar_notificacao', { p_notificacao_id: id, p_novo_status: 'resolvida' })
-    if (error) throw error
-    await carregarTarefas()
-  } catch (e) { toast(e.message || 'Erro ao concluir tarefa', 'error') }
-}
-</script>
-
+<script>ftaIniciar()</script>
 </body>
 </html>

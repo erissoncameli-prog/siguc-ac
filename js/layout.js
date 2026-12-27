@@ -12,12 +12,12 @@
 ;(function() {
   const bar = document.createElement('div');
   bar.id = 'siguc-progress-bar';
+  window._sigucBar = bar;   // já aqui: a tela pode ficar pronta antes de a barra entrar na página, e aí ela nunca completava
   function _mountBar() {
     if (document.body) {
       document.body.appendChild(bar);
       requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '42%'; }));
       setTimeout(() => { bar.style.width = '72%'; }, 460);
-      window._sigucBar = bar;
     } else {
       document.addEventListener('DOMContentLoaded', _mountBar, { once: true });
     }

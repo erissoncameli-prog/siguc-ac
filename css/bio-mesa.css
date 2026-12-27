@@ -10,11 +10,8 @@
 .bim-aviso.ok { color: var(--ok-txt); }
 .bim-aviso.info { color: var(--info-txt); }
 .bim-aviso ul { margin: 6px 0 0 16px; }
-.bim-sub { font-size: 12px; color: var(--txt-2); }
 .bim-vazio { color: var(--txt-2); font-size: 13px; margin: 8px 4px; }
-.bim-erro { color: var(--erro); }
 .bim-mt10 { margin-top: 10px; }
-.bim-forte { font-weight: 700; }
 .frm-pq { font-size: 12px; }
 .frm-vazio { text-align: center; padding: 24px !important; color: var(--txt-3); }
 .frm-sub { font-size: 12px; color: var(--txt-2); }
@@ -28,3 +25,16 @@
 body.mesa .main-content a:not([class]) { color: var(--pri-600); }
 .bim-code { font-size: .78rem; background: var(--bg-2); color: var(--txt); padding: 2px 6px; border-radius: 4px; }
 .bim-abas-topo { margin-bottom: 0; }
+
+/* Equipamentos: itens da cautela, o que voltou e a prévia da foto */
+.beq-itens { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--txt); }
+.beq-itens li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--lin); }
+.beq-itens li:last-child { border-bottom: 0; }
+.beq-itens li > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.beq-itens li > :last-child { flex: 0 1 45%; text-align: right; }
+.beq-itens .imt-meta { display: block; }
+.beq-marcar { margin: 0; padding: 0; border: 0; min-width: 0; }
+.beq-marcar .imt-check { display: flex; min-height: 34px; }
+.beq-marcar input { width: 18px; height: 18px; flex-shrink: 0; }
+@media (max-width: 700px) { .beq-marcar .imt-check { min-height: 44px; } }
+.beq-previa img { display: block; max-width: 160px; margin-top: 8px; border-radius: var(--r-ctl); }

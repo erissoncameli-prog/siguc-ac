@@ -9,10 +9,60 @@
   das 15 áreas do menu e os ícones dos 7 aplicativos (Android, iPhone e navegador), em `docs/marca/sigabio/` (regras em `docs/marca/README.md`) e na
   prancha "Novo nome e marca do SIGUC". **Nada mudou no sistema.** **Falta (dono)**: consultar INPI e Jurídico e autorizar a troca. Aí sim: telas,
   apps (gera APK dos 4), relatórios, endereço do site e textos da LGPD. Ao trocar a cor dos botões, rever a página de instalar, que diz "botão verde".
-- **Defeito visto de passagem (não corrigido)**: `index.html` pede `assets/foto1.jpg` a `foto5.jpg`, que não existem no repositório (404 no site):
-  o lado esquerdo da tela de entrada fica escuro.
-- **Pesquisas publicadas com movimento ao rolar (26/12, na `main`)**: fotos em cortina, os três estudos em cartas que
-  se cobrem e o mapa que se desenha. Só CSS, sem biblioteca e sem migration. **Falta**: conferir num iPhone e no Firefox de verdade.
+- **Validação de Campo, Validação de Ninhos e Equipamentos em colunas (27/12, na `main` com o "sim" do dono)**:
+  etapa 4 do plano `docs/visual/plano-listas.md`. Campo: registro corrigido vem primeiro, mapa, fotos e animais ao lado. Ninhos: um botão principal e o resto na
+  ficha. Equipamentos: o que pede decisão numa aba, o cadastro na outra. Fotos abrem num visor, também na Frota. Ajuda das três refeita. Sem migration e sem mudança
+  em `pwa/sw.js`. Corrigido junto: editar um equipamento que está com monitor gravava "Disponível" por cima; a foto dele não aparecia; a tela de Campo só lia os 400 registros
+  mais novos. **Falta**: conferir com dado real e num celular; aprovar a etapa 5 (cadastros).
+  **Corrigido depois, com o "sim" do dono (27/12, na `main`)**: registrar devolução não apaga mais a manutenção nem a baixa, nem solta equipamento de outra cautela
+  (migration 432 JÁ aplicada, teste `supabase/tests/biomonitor/20_devolucao_situacao.sql`); a tela não deixa liberar o que ainda está com o monitor; o vento da
+  sugestão de incêndio evitado é o da hora do fogo (era 5 horas depois). **Achado, não mudado**: essa hora é a do registro no aplicativo, não a "hora de início"
+  informada; em 2 dos 8 registros as duas diferem em mais de uma hora.
+- **Frota em colunas (27/12, na `main` com o "sim" do dono)**: etapa 3 do plano
+  `docs/visual/plano-listas.md`. Agenda de Viagens (aprovar dentro do detalhe, linha do tempo em outra aba), Abastecimentos, Manutenção (defeitos, revisões e
+  ordens numa lista só), Minhas Tarefas e Solicitar Viagem ("Pedir viagem" e "Minhas viagens"). O sino passa a abrir a viagem certa. Ajuda refeita. Sem migration
+  e sem mudança em `pwa/sw.js`. Em produção o módulo ainda não tem viagem, abastecimento, defeito nem ordem: as telas abrem vazias.
+  **Falta**: conferir com dado real e num celular. **Achado no banco, não mudado**: cancelar uma ordem de serviço não devolve o veículo à agenda (a tela avisa), e
+  registrar uma ordem já concluída não renova a revisão ligada a ela.
+- **Vídeo das nove unidades, 2ª versão (27/12, na `main` com o "sim" do dono)**: pedidos do dono: Rio Liberdade com os 126 mil ha do decreto, mapa em relevo 3D como no filme, "Antimarí" e logos sem fundo branco.
+  Limite refeito pelo memorial do Decreto 9.716/2004 (`scripts/filme-pesquisa/unidades/liberdade.py`) e desmatamento medido nele: 4.977,7 ha. Vídeos entregues na conversa. Na página de entrada, as logos
+  ficam soltas sobre a imagem, em versão clara, e o quadro do celular acompanha a largura.
+  **Falta**: o dono anexar o vídeo "página" em Configurações; decidir se o SISTEMA também passa ao limite do decreto (hoje `unidades_conservacao.geom` tem 76,6 mil ha; 42,2 mil ha do
+  decreto estão na Terra Indígena Rio Gregório). Mudar o limite mexe em CAR, alertas, PRODES e focos da unidade.
+- **Fotos e vídeos da tela de entrada cadastrados em Configurações (27/12, na `main` com o "sim" do dono)**: aba
+  nova Tela inicial, como no DIMA: anexar, trocar, remover, pôr na ordem, legenda e crédito do autor, com prévia; só muda para o público em "Publicar". Migration
+  431 JÁ aplicada (bucket `tela-inicial`, função e as cinco fotos escolhidas pelo dono já na lista). A entrada também voltou a ter as logos.
+  Junto: botão desligado parecia ligado em todas as telas de mesa (`css/mesa.css`), corrigido.
+  O dono já publicou três fotos por ela: o envio funciona no site.
+- **Filme de lançamento da plataforma de pesquisa (27/12, scripts na `main`)**: roteiro aprovado pelo dono e filme ENTREGUE na
+  conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
+  Pronúncia de "Chandless" corrigida (XÂN-dles, escolha do dono) e filme reenviado como v2.
+  **Falta o dono**: antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
+- **Senha do Copernicus estava exposta (27/12)**: dois arquivos Word na raiz do repositório público (e abertos também pelo site) traziam a senha, o
+  identificador e a chave das imagens Sentinel. Apagados da `main` com o "sim" do dono; continuam no histórico do GitHub.
+  **Falta (só o dono pode)**: trocar a senha da conta e criar outra chave no Copernicus, e pôr a nova em `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` na Vercel.
+- **Laudos de teste agora são fictícios (27/12)**: os dois reais tinham nome, registro e assinatura de pessoas. Gerador em `scripts/laudo_ficticio.py`.
+  O item 9 do `scripts/guardrails.sh` reprova PDF, Word e Excel no repositório.
+- **Conferência e Lançar Laudos da Água em colunas (27/12, na `main` com o "sim" do dono)**: etapa 2 do plano
+  `docs/visual/plano-listas.md`. Lista estreita e a ficha da coleta ao lado, com Tela cheia; os gráficos foram para a aba Números. A ficha é a mesma de
+  Campanha, Mapa e Relatórios, onde continua janela. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.
+  Hoje há 228 coletas em conferência (quase todas por sólidos em suspensão, nenhuma com laudo guardado) e nenhuma esperando laudo.
+  **Falta**: conferir com dado real e num celular; aprovar a etapa 3 (Frota).
+- **Seis telas abriam sem login, vazias (27/12, na `main`)**: Painel do Gestor, Painel das UCs, Fogo e Desmate, Dashboard Executivo, Fundo Amazônia e
+  ASL agora vão para a entrada. Nenhum dado aparecia (o banco recusava). As fotos e logos que faltavam na
+  página de entrada foram resolvidas (item acima).
+- **Mesma organização em Avisos, Cancelamentos e Pesquisas (27/12, na `main`)**: etapas 0 e 1 do plano
+  `docs/visual/plano-listas.md`. A tela do IMAC virou peça comum (`js/lista-detalhe.js`) e ficou igual. Avisos agrupados pelo que falta fazer; Pesquisas por
+  "de quem é a vez", com os documentos ao lado da ficha. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.
+  **Falta**: o dono conferir as telas com dado real e num celular.
+- **Demandas ao IMAC em três colunas (27/12, na `main`)**: filtros, lista agrupada pelo que falta fazer
+  e detalhe com o próximo passo; as ações são registradas no próprio detalhe. No celular o detalhe abre por cima e o botão principal fica no pé. Ajuda da tela
+  refeita. Sem migration e sem mudança em `pwa/sw.js` (tela de mesa).
+- **Endereço de mais 10 estudos do acervo (27/12, na `main` e em produção)**: a planilha PESQUISAS_UCE_FINAL foi
+  conferida linha a linha (as 198 já estavam na plataforma) e as 31 sem localização foram procuradas na internet e no Drive. Migration 430 JÁ aplicada: 126
+  estudos com texto aberto, 143 com endereço, 52 sem. **Falta**: DEBIO confirmar os 10 em Estudos publicados. Dois (certificação florestal e essências madeireiras)
+  apontam para o repositório do INPA, fora do ar em 27/12. Outros 9 têm endereço provável, a abrir à mão (SBPC, INPE, Domínio Público, UNIR, INPA, Congresso de Ecologia).
+  Conferir a UC do estudo do zooplâncton e *Anopheles darlingi*: parece ser em Cruzeiro do Sul, não no Lago do Amapá.
 - **ASL Fase 2: Livro de demandas e Mapa do recurso (27/12, na `main`)**: duas abas novas ao lado da Mesa de decisões em `pages/asl.html`.
   Migration 429 JÁ aplicada em produção (tema de cada demanda; a separação real está só no banco). Sem mudança em `pwa/sw.js`.
 - **Pesquisas publicadas, página nova com o voo (27/12, na `main`)**: rolar aproxima do Acre visto por satélite até a lista

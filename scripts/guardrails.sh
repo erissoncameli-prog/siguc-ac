@@ -99,6 +99,17 @@ else
   FALHAS=$((FALHAS+1))
 fi
 
+# 9. CRÍTICO: PDF, Word ou Excel no repositório público. Trazem nome, assinatura e documento de pessoas, e já houve senha
+# em Word na raiz (apagado em 27/12/2026). Só entram os PDFs desenhados por script e marcados como fictícios.
+PDFS=$(git ls-files | grep -iE '\.(pdf|docx?|xlsx?)$' | grep -v '^tests/fixtures/laudos/laudo-ficticio-' || true)
+if [ -n "$PDFS" ]; then
+  echo "$PDFS"
+  vermelho "✗ CRÍTICO: PDF, Word ou Excel no repositório público. Teste usa documento fictício (scripts/laudo_ficticio.py)."
+  FALHAS=$((FALHAS+1))
+else
+  verde "✓ Nenhum PDF, Word ou Excel real no repositório."
+fi
+
 echo "──────────────────────────────────────────────────────"
 echo "Falhas críticas: $FALHAS | Avisos: $AVISOS"
 

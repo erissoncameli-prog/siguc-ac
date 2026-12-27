@@ -20,6 +20,7 @@ const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
 if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
 const FALSO = path.join(__dirname, 'fixtures', 'supabase-falso.js')
 const RAIZ = path.join(__dirname, '..')
+const { paginasDeMesa } = require('../scripts/inventario-visual.js')
 const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8')
 
 // Conteúdo carregado fora do navegador
@@ -32,6 +33,7 @@ const TELAS = Object.keys(new Function('return ' + ler('js/ajuda.js').match(/con
 
 const DEMANDA = { id: 'd1', protocolo: 'IMAC-2026-0001', assunto: 'car', tipo_documento: 'oficio', titulo: 'Demanda de teste', situacao: 'rascunho',
   uc_id: 'uc1', uc_nome: 'UC de Teste', n_vinculos: 0, vinculos: [], atualizado_em: '2026-12-20', criado_em: '2026-12-20' }
+const AVISO = { id: 'a1', tipo: 'ocorrencia', titulo: 'Aviso de teste', mensagem: 'Texto', status: 'enviada', criado_em: '2026-12-20T12:00:00Z' }
 
 async function abrir(page, url, { largura = 1366, tema = 'claro', perms = null, usuario = null } = {}) {
   await page.setViewportSize({ width: largura, height: 800 })
@@ -39,15 +41,16 @@ async function abrir(page, url, { largura = 1366, tema = 'claro', perms = null, 
   await page.route('**/*', r => new URL(r.request().url()).origin === new URL(BASE).origin ? r.continue() : r.abort())
   if (usuario) await page.addInitScript(u => { window.__USUARIO_TESTE = u }, usuario)
   await page.addInitScript({ path: FALSO })
-  await page.addInitScript(([tema, dem, perms]) => {
+  await page.addInitScript(([tema, dem, perms, aviso]) => {
     localStorage.setItem('siguc_tema', tema)
     window.__RPC = []
-    const tabelas = { vw_imac_demandas: [dem], minhas_permissoes: perms, unidades_conservacao: [{ id: 'uc1', nome: 'UC de Teste' }] }
+    const tabelas = { vw_imac_demandas: [dem], notificacoes: [aviso], minhas_permissoes: perms, unidades_conservacao: [{ id: 'uc1', nome: 'UC de Teste' }] }
     const base = window.supabase.createClient
     window.supabase.createClient = (...a) => {
       const c = base(...a)
       return new Proxy(c, { get(o, k) {
         if (k === 'rpc') return (fn, args) => { window.__RPC.push([fn, args]); return fn === 'imac_minha_visao' ? Promise.resolve({ data: { chefia: true }, error: null })
+          : fn === 'imac_demanda_detalhe' ? Promise.resolve({ data: { ...dem, vinculos_detalhe: [], eventos: [] }, error: null })
           : fn === 'imac_demanda_salvar' ? Promise.resolve({ data: 'd1', error: null }) : o.rpc(fn, args) }
         if (k === 'from') return t => {
           if (!tabelas[t]) return o.from(t)
@@ -57,7 +60,7 @@ async function abrir(page, url, { largura = 1366, tema = 'claro', perms = null, 
         return o[k]
       } })
     }
-  }, [tema, DEMANDA, perms])
+  }, [tema, DEMANDA, perms, AVISO])
   await page.goto(`${BASE}/pages/${url}`)
   await page.locator('#topbar-guia').waitFor({ state: 'attached', timeout: 15000 })
 }
@@ -69,7 +72,8 @@ const gravou = page => page.evaluate(() => window.__RPC.filter(r => /_salvar|dem
 
 test('conteúdo completo: toda tela de mesa tem ajuda', () => {
   const SEM_AJUDA = ['brigadas', 'frota-app']   // sem entrada no menu · app de campo (só usa os helpers do layout)
-  const mesa = fs.readdirSync(path.join(RAIZ, 'pages')).filter(f => f.endsWith('.html') && /gerarLayout\('/.test(ler('pages/' + f))).map(f => f.replace('.html', ''))
+  const mesa = paginasDeMesa().map(f => path.basename(f, '.html'))
+  expect(mesa).toEqual(expect.arrayContaining(['painel-gestor', 'pesquisas']))      // montadas por js/<tela>.js: não podem escapar daqui
   expect(mesa.filter(t => !TELAS.includes(t) && !SEM_AJUDA.includes(t))).toEqual([])
 })
 
@@ -82,14 +86,16 @@ test('conteúdo completo, alvos existem e nenhum passo clica em botão que grava
     expect(c.escopo).toMatch(/^[a-z0-9-]{3,40}$/)
     for (const p of c.palavras) expect(conteudo.palavras[p], `palavra "${p}"`).toBeTruthy()
     const html = ler(`pages/${t}.html`)
-    const codigo = layout + html + [...html.matchAll(/src="\.\.\/(js\/[^"?]+)"/g)].map(m => ler(m[1])).join('\n')
+    const scripts = [...html.matchAll(/src="\.\.\/(js\/[^"?]+)"/g)].map(m => ler(m[1])).join('\n')
+    // os ids da peça comum nascem do nome que cada tela dá a ela
+    const codigo = layout + html + scripts + [...scripts.matchAll(/(?:imtCriar\(|aguaFilaMontar\([^{]*)\{\s*id: '(\w+)'/g)].map(m => ler('js/lista-detalhe.js').replaceAll('${id}', m[1])).join('\n')
     const passos = [...c.partes, ...c.guias.flatMap(g => g.passos)]
     for (const p of passos) for (const sel of [p.alvo, p.clicavel, ...Object.values(p.dentro || {})].filter(Boolean)) {
       const existe = sel.split(',').some(s => [...s.matchAll(/[#.]([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(m => codigo.includes(m[1] || m[2]) && (!m[3] || codigo.includes(m[3]))))
       expect(existe, `${t} · "${p.titulo}": ${sel}`).toBe(true)
     }
     for (const p of passos) for (const sel of [/clique/.test(p.acao || '') && p.alvo, p.dentro && p.dentro.abrir].filter(Boolean)) {
-      expect(sel, `passo "${p.titulo}" clicaria em algo que grava`).not.toMatch(/data-ok|salvar|enviar|aprovar|resolver|excluir|apagar|imd-acao/i)
+      expect(sel, `passo "${p.titulo}" clicaria em algo que grava`).not.toMatch(/data-ok|salvar|enviar|aprovar|resolver|excluir|apagar|imt-acao|btn-ouro/i)
     }
     for (const g of c.guias) {
       expect(g.slug).toMatch(/^[a-z0-9-]{2,60}$/)
@@ -101,11 +107,11 @@ test('conteúdo completo, alvos existem e nenhum passo clica em botão que grava
 
 test('botão só onde há conteúdo; gaveta, busca sem acento e Esc', async ({ page }) => {
   await abrir(page, 'painel-gestor.html')
-  await expect(page.locator('.imd-quadro')).toBeVisible()
+  await expect(page.locator('#imt')).toBeVisible()
   await abrirAjuda(page)
   await expect(page.locator('#aju-gaveta')).toContainText('Registrar uma demanda ao IMAC')
   // ao lado, não por cima: o conteúdo da página termina antes da gaveta
-  const g = await page.locator('#aju-gaveta').boundingBox(), q = await page.locator('.imd-quadro').boundingBox()
+  const g = await page.locator('#aju-gaveta').boundingBox(), q = await page.locator('#imt').boundingBox()
   expect(q.x + q.width).toBeLessThanOrEqual(g.x + 1)
   await page.fill('#aju-busca', 'cobranca')
   await expect(page.locator('#aju-corpo')).toContainText('Acompanhar uma demanda até o fim')
@@ -129,14 +135,14 @@ test('"Me mostre" abre o formulário sozinho, fecha ao sair e não grava', async
   await expect(page.locator('.guia-vez')).toHaveCount(0)
   await prox(page).click()
   await expect(titulo(page)).toHaveText('Escolha o assunto')
-  await expect(page.locator('.imd-ov')).toBeVisible()
+  await expect(page.locator('.imt-ov')).toBeVisible()
   await page.locator('[data-guia-ant]').click()               // voltar para fora da janela a fecha
   await expect(titulo(page)).toHaveText('Abra uma demanda nova')
-  await expect(page.locator('.imd-ov')).toHaveCount(0)
+  await expect(page.locator('.imt-ov')).toHaveCount(0)
   for (let i = 0; i < 7; i++) await prox(page).click()
   await expect(titulo(page)).toHaveText('Agora é com você')
   await prox(page).click()
-  await expect(page.locator('.imd-ov')).toHaveCount(0)
+  await expect(page.locator('.imt-ov')).toHaveCount(0)
   await expect(page.locator('#aju-gaveta')).toBeVisible()
   await expect(page.locator('.aju-guia', { hasText: 'Registrar uma demanda' })).toContainText('feito')
   expect(await gravou(page)).toEqual([])
@@ -163,7 +169,7 @@ test('"Fazer comigo": a pessoa clica na tela, o guia avança e só ela salva', a
   await prox(page).click()
   await expect(titulo(page)).toHaveText('Agora é com você')
   expect(await gravou(page)).toEqual([])
-  await page.locator('.imd-ov [data-ok]').click()
+  await page.locator('.imt-ov [data-ok]').click()
   await expect(page.locator('#guia-raiz')).toBeHidden()
   expect(await gravou(page)).toContain('imac_demanda_salvar')
   expect(await page.evaluate(() => window.__RPC.some(r => r[0] === 'capacitacao_registrar_conclusao'))).toBe(true)
@@ -179,8 +185,9 @@ test('Esc fecha só o guia: o formulário e o que foi digitado ficam', async ({ 
   await page.keyboard.press('Escape')
   await expect(page.locator('#guia-raiz')).toBeHidden()
   await expect(page.locator('#imd-n-tit')).toHaveValue('Não pode sumir')
-  await page.keyboard.press('Escape')                            // sem guia, o Esc volta a ser da janela
-  await expect(page.locator('.imd-ov')).toHaveCount(0)
+  await page.keyboard.press('Escape')                            // sem guia, o Esc volta a ser da janela, que pergunta antes de descartar
+  await page.getByRole('button', { name: 'Descartar' }).click()
+  await expect(page.locator('.imt-ov')).toHaveCount(0)
 })
 
 test('fechar a janela no meio encerra o guia sem marcar como feito', async ({ page }) => {
@@ -189,7 +196,7 @@ test('fechar a janela no meio encerra o guia sem marcar como feito', async ({ pa
   await guia(page, 'Registrar uma demanda', 'Fazer comigo').click()
   await page.locator('[data-imd="nova"]').click()
   await expect(titulo(page)).toHaveText('Escolha o assunto')
-  await page.locator('.imd-ov .modal-close').click()
+  await page.locator('.imt-ov .modal-close').click()
   await expect(page.locator('#guia-raiz')).toBeHidden()
   expect(await page.evaluate(() => window.__RPC.some(r => r[0] === 'capacitacao_registrar_conclusao'))).toBe(false)
 })
@@ -200,7 +207,7 @@ test('"Ver na tela" troca de aba e destaca a parte', async ({ page }) => {
   const parte = page.locator('.aju-item', { has: page.locator('summary', { hasText: /^Avisos$/ }) })
   await parte.locator('summary').click()
   await parte.getByRole('button', { name: 'Ver na tela' }).click()
-  await expect(page.locator('#kpi-bar')).toBeVisible()
+  await expect(page.locator('#avi-grupos')).toBeVisible()
   await expect(page.locator('.guia-spot')).toBeVisible()
   await prox(page).click()
   await expect(page.locator('#aju-gaveta')).toBeVisible()
@@ -239,7 +246,7 @@ for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [390, 'claro']
   test(`todos os passos cabem na tela — ${largura}px ${tema}`, async ({ page }) => {
     test.setTimeout(90000)
     await abrir(page, 'painel-gestor.html', { largura, tema })
-    await expect(page.locator('.imd-quadro')).toBeVisible()
+    await expect(page.locator('#imt')).toBeVisible()
     await abrirAjuda(page)
     const saida = process.env.AJUDA_FOTOS
     if (saida) await page.screenshot({ path: `${saida}/gaveta-${largura}-${tema}.png` })
@@ -247,6 +254,7 @@ for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [390, 'claro']
     for (const slug of ['nova-demanda-imac', 'acompanhar-demanda', 'tratar-aviso', 'conhecer-o-siguc']) {
       await page.locator('#topbar-guia').click()
       await page.locator(`[data-aju-guia="${slug}"]:not([data-fazer])`).click()
+      await expect(page.locator('#guia-raiz .guia-painel')).toBeVisible()          // trocar de aba leva um instante
       for (let i = 0; i < 9 && await page.locator('#guia-raiz .guia-painel').isVisible(); i++) {
         await page.waitForTimeout(260)
         const m = await page.evaluate(() => {
@@ -266,5 +274,6 @@ for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [390, 'claro']
       await page.keyboard.press('Escape')
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largura)
+    expect(await gravou(page)).toEqual([])                       // nem abrir um aviso (isso o marca como visto)
   })
 }

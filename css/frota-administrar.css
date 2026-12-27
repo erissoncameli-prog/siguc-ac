@@ -4,3 +4,8 @@
 .fa-frame.ativo { display: block; }
 .fa-loading { padding: 24px 4px; }
 .fa-loading[hidden] { display: none; }
+/* celular: as seis abas numa faixa só, que rola, para sobrar altura à tela de dentro */
+@media (max-width: 768px) {
+  body.mesa .fade-in > .mesa-abas { display: flex; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 12px; scrollbar-width: none; }
+  body.mesa .fade-in > .mesa-abas .mesa-aba { flex-shrink: 0; min-height: 44px; }
+}
