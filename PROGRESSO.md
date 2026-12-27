@@ -5,9 +5,11 @@
 
 ## Estado atual — 27/12/2026
 
-- **Novo nome e marca para o SIGUC, em estudo (26/12, no ramo `claude/jolly-tesla-ckyhch`)**: dez nomes com dez marcas desenhadas a partir do mapa do
-  Acre, em `docs/marca/` (SVG e PNG; índice no `README.md` de lá) e na prancha "Novo nome e marca do SIGUC". Nada mudou no sistema.
-  **Falta (dono)**: escolher o nome, consultar INPI e Jurídico. Só depois planejar a troca (telas, apps, relatórios, endereço do site, LGPD).
+- **Nome e marca novos: SIGABIO (27/12, no ramo `claude/jolly-tesla-ckyhch`)**: o dono pediu a marca, os ícones dos 7 aplicativos e as assinaturas
+  das páginas com esse nome. Arquivos em `docs/marca/sigabio/` e na prancha "Novo nome e marca do SIGUC", com as telas reais. **Nada mudou no sistema.**
+  **Falta (dono)**: aprovar; consultar INPI e Jurídico. Só depois trocar telas, apps (gera APK dos 4), relatórios, endereço do site e textos da LGPD.
+- **Defeito visto de passagem (não corrigido)**: `index.html` pede `assets/foto1.jpg` a `foto5.jpg`, que não existem no repositório (404 no site):
+  o lado esquerdo da tela de entrada fica escuro.
 - **Pesquisas publicadas com movimento ao rolar (26/12, na `main`)**: fotos em cortina, os três estudos em cartas que
   se cobrem e o mapa que se desenha. Só CSS, sem biblioteca e sem migration. **Falta**: conferir num iPhone e no Firefox de verdade.
 - **ASL Fase 2: Livro de demandas e Mapa do recurso (27/12, na `main`)**: duas abas novas ao lado da Mesa de decisões em `pages/asl.html`.
