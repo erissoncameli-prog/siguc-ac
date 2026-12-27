@@ -12,7 +12,7 @@
   **Falta**: o dono conferir anexando um arquivo dele (o envio ao Storage só foi testado com banco falso).
 - **Filme de lançamento da plataforma de pesquisa (27/12, scripts na `main`)**: roteiro aprovado pelo dono e filme ENTREGUE na
   conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
-  **Falta o dono**: assistir e conferir a pronúncia; antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
+  **Falta o dono**: escolher a pronúncia de "Chandless" (quatro opções enviadas; trocar só as duas frases com `filme/emenda.py`); antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
 - **Senha do Copernicus estava exposta (27/12)**: dois arquivos Word na raiz do repositório público (e abertos também pelo site) traziam a senha, o
   identificador e a chave das imagens Sentinel. Apagados da `main` com o "sim" do dono; continuam no histórico do GitHub.
   **Falta (só o dono pode)**: trocar a senha da conta e criar outra chave no Copernicus, e pôr a nova em `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` na Vercel.
