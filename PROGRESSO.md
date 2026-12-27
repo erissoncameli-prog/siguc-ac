@@ -5,11 +5,11 @@
 
 ## Estado atual — 27/12/2026
 
-- **Validação de Campo, Validação de Ninhos e Equipamentos em colunas (27/12, no ramo `claude/lucid-keller-tgctzx`, esperando o "sim" do dono para a `main`)**:
+- **Validação de Campo, Validação de Ninhos e Equipamentos em colunas (27/12, na `main` com o "sim" do dono)**:
   etapa 4 do plano `docs/visual/plano-listas.md`. Campo: registro corrigido vem primeiro, mapa, fotos e animais ao lado. Ninhos: um botão principal e o resto na
   ficha. Equipamentos: o que pede decisão numa aba, o cadastro na outra. Fotos abrem num visor, também na Frota. Ajuda das três refeita. Sem migration e sem mudança
   em `pwa/sw.js`. Corrigido junto: editar um equipamento que está com monitor gravava "Disponível" por cima; a foto dele não aparecia; a tela de Campo só lia os 400 registros
-  mais novos. **Falta**: publicar; conferir com dado real e num celular; aprovar a etapa 5 (cadastros).
+  mais novos. **Falta**: conferir com dado real e num celular; aprovar a etapa 5 (cadastros).
   **Achados no banco e na conta, não mudados**: registrar devolução deixa o equipamento "Disponível" mesmo que estivesse em manutenção; a sugestão de incêndio evitado
   usa o vento de 5 horas depois do fogo (compara hora de Londres com hora do Acre, `vcfVento`).
 - **Frota em colunas (27/12, na `main` com o "sim" do dono)**: etapa 3 do plano

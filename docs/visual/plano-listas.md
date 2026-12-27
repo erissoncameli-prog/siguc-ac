@@ -24,7 +24,7 @@ As outras telas ficam como estão.
 | 1 | Avisos, Cancelamentos observados e Pesquisas | feita (27/12) |
 | 2 | Água: Conferência e Laudos | no site (27/12) |
 | 3 | Frota: Viagens, Abastecimentos, Manutenção, Tarefas, Solicitar | no site (27/12) |
-| 4 | Brigadas e Biomonitor: as duas validações e Equipamentos | pronta no ramo, a publicar (27/12) |
+| 4 | Brigadas e Biomonitor: as duas validações e Equipamentos | no site (27/12) |
 | 5 | Cadastros, em duas partes | a aprovar |
 | 6 | Painéis | opcional |
 
