@@ -191,6 +191,7 @@ test('banco recusa em silêncio (zero linhas): a janela fica aberta e a tela diz
 test('quem só vê não registra nem edita', async ({ page }) => {
   await abrir(page, { perfil: 'visualizador' });
   await abrirBloco(page);
+  await expect.poll(() => page.evaluate(() => _todasOcorrencias.length)).toBeGreaterThan(0);
   await expect(page.locator('[data-moc="nova"]')).toHaveCount(0);
   await expect(page.locator('.moc-sem [data-moc]')).toHaveCount(0);
   expect(await page.evaluate(() => mocPopupHTML(_todasOcorrencias[0]).includes('data-moc'))).toBe(false);
