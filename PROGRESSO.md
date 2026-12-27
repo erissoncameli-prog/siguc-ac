@@ -5,10 +5,10 @@
 
 ## Estado atual — 27/12/2026
 
-- **Nome e marca novos: SIGABIO (27/12, no ramo `claude/jolly-tesla-ckyhch`)**: o dono recusou a primeira marca ("cara de IA") e pediu
-  cinco propostas. Estão em `docs/marca/sigabio/` (Olho, Estrela, Trama, Letreiro, Xilogravura) e na prancha "Novo nome e marca do SIGUC",
-  com ícones dos 7 aplicativos e as telas reais. **Nada mudou no sistema.**
-  **Falta (dono)**: escolher uma; consultar INPI e Jurídico. Só depois trocar telas, apps (gera APK dos 4), relatórios, endereço do site e LGPD.
+- **Nome e marca novos: SIGABIO (27/12, no ramo `claude/jolly-tesla-ckyhch`)**: o dono escolheu a **Xilogravura**. Prontas a marca, as assinaturas
+  das 15 áreas do menu e os ícones dos 7 aplicativos (Android, iPhone e navegador), em `docs/marca/sigabio/` (regras em `docs/marca/README.md`) e na
+  prancha "Novo nome e marca do SIGUC". **Nada mudou no sistema.** **Falta (dono)**: consultar INPI e Jurídico e autorizar a troca. Aí sim: telas,
+  apps (gera APK dos 4), relatórios, endereço do site e textos da LGPD. Ao trocar a cor dos botões, rever a página de instalar, que diz "botão verde".
 - **Defeito visto de passagem (não corrigido)**: `index.html` pede `assets/foto1.jpg` a `foto5.jpg`, que não existem no repositório (404 no site):
   o lado esquerdo da tela de entrada fica escuro.
 - **Pesquisas publicadas com movimento ao rolar (26/12, na `main`)**: fotos em cortina, os três estudos em cartas que

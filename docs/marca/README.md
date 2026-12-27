@@ -2,23 +2,39 @@
 
 Estudo de dezembro de 2026. Nada no sistema usa estes arquivos.
 
-## SIGABIO, cinco propostas (27/12/2026)
+## SIGABIO, marca escolhida: Xilogravura (27/12/2026)
 
-A rodada anterior (árvore com copa de mapa, tronco de rio e arara, com degradês) foi recusada pelo dono: "cara de IA". Fica
-no histórico do git. As cinco abaixo foram redesenhadas do zero, sem degradê. **Falta o dono escolher.**
+O dono escolheu a gravura de cordel. Pasta `sigabio/`. **Ainda não está no sistema.**
 
-| Pasta em `sigabio/` | Ideia | Ressalva |
-|---|---|---|
-| `1-olho` | um furo faz do mapa um bicho; nos aplicativos o olho muda | uns veem peixe, outros pássaro |
-| `2-estrela` | o mapa girado cinco vezes forma uma estrela, como a da bandeira | os ícones dos aplicativos são abstratos |
-| `3-trama` | linhas iguais do contorno para o centro; letra desenhada com o mesmo traço | é a mais fria das cinco |
-| `4-letreiro` | o nome preenche o mapa, separado só por cortes | pede largura; em tamanho mínimo usar o ícone "SI" |
-| `5-xilogravura` | gravura de cordel com os rios do estado abertos na madeira | muito detalhe; em tamanho mínimo usar o taco quadrado |
+| Pasta | O que tem |
+|---|---|
+| `marca/` | `horizontal`, `vertical`, `simbolo` (o taco) e `menu` (taco e nome, para menu e topo) |
+| `assinaturas/<área>/` | `completa` e `curta` (uma linha, para o topo da página); 15 áreas do menu, mais `projetos-em-campo` e `pesquisa-em-campo` |
+| `reduzidos/` | corte grosso de cada taco, em `currentColor`: menu, aba do navegador e avisos |
+| `icones/<app>/web/` | 192, 512, maskable 512, iPhone 180, favicon (svg, 32 e ico) |
+| `icones/<app>/android/res/` | pronto para copiar sobre `app-*/android/app/src/main/res` (ícone adaptável, cor do celular e `ic_stat_sigabio` para avisos) |
+| `icones/<app>/iphone/` | 1024, se um dia houver loja |
+| `outras-propostas/` | Olho, Estrela, Trama e Letreiro |
 
-Em cada pasta: a marca (`horizontal`, `vertical` e `simbolo`; no Letreiro, `marca` e `tamanho-pequeno`) em cor, fundo escuro,
-preto e branco, e `icones/` com o sistema e os 7 aplicativos (com canto, sem canto e PNG de 512). Tudo em curvas.
-Fontes de licença aberta (OFL): Overpass, Libre Franklin, Instrument Sans, Hanken Grotesk, Big Shoulders e Besley; as letras da
-Trama e do Letreiro foram desenhadas para a marca. As versões para Android e iPhone saem depois da escolha.
+Regras de uso:
+
+- **A tinta é sempre a mesma (`#17130F`); o papel muda com a área.** Área nova = taco novo no mesmo corte e um papel próprio.
+- Sem degradê, sombra ou contorno. Uma cor só: `-preto` ou `-branco`.
+- Taco abaixo de 32 px = usar o de `reduzidos/`. No Android o taco é redondo, porque o celular recorta o ícone.
+- No menu, o taco vai no título do grupo; os itens mantêm o ícone deles.
+- Fundo Amazônia e ASL têm marca própria: usam a assinatura `projetos`.
+- Letra do nome: Big Shoulders, recortada à faca; descrição: Besley (as duas de licença aberta, já em curvas).
+
+| Área | Papel | Área | Papel |
+|---|---|---|---|
+| Sigabio | `#FFFFFF` | Biomonitor | `#BBDDA9` |
+| Unidades de Conservação | `#EDBE5A` | Qualidade da Água | `#9CCBE6` |
+| Mapa das UCs | `#A6DCC8` | Bacias Hidrográficas | `#8FD2D8` |
+| Painel do Gestor | `#EADDBE` | Qualidade do Ar | `#C6DDF3` |
+| Fogo e Desmate | `#F0937A` | Frota | `#D9D6CE` |
+| CAR nas UCs | `#D3DB8E` | Diagnóstico Socioeconômico | `#F2AEC2` |
+| Pesquisas | `#CDB8E4` | Projetos | `#F4D54E` |
+| Brigadas | `#F3A264` | Sistema | `#CBCFD6` |
 
 ## Primeiro estudo, com dez nomes
 
