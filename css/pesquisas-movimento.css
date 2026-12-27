@@ -43,7 +43,7 @@
 
     /* assuntos: cada foto sobe como cortina, uma coluna depois da outra */
     .pp .pp-temas button { view-timeline: --tema block; }
-    .pp .pp-temas .pp-foto { animation: mv-cortina 1ms var(--mv-e) both; animation-timeline: --tema; animation-range: entry calc(4% + var(--c, 0) * 9%) entry calc(74% + var(--c, 0) * 9%); }
+    .pp .pp-temas .pp-foto { animation: mv-cortina 1ms var(--mv-e) both; animation-timeline: --tema; animation-range: entry calc(4% + var(--c, 0) * 9%) entry calc(68% + var(--c, 0) * 9%); }
     .pp .pp-temas button:nth-child(4n+2) { --c: 1; } .pp .pp-temas button:nth-child(4n+3) { --c: 2; } .pp .pp-temas button:nth-child(4n) { --c: 3; }
     @media (max-width: 860px) { .pp .pp-temas button { --c: 0 !important; } .pp .pp-temas button:nth-child(2n) { --c: 2 !important; } }
     .pp .pp-comece .pp-foto img { animation-name: none; }

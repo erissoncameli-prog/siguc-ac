@@ -74,6 +74,16 @@
 .pp-capa { width: 116px; height: 156px; padding: 0; border: 1px solid var(--lin); border-radius: 6px; overflow: hidden; background: #fff; cursor: pointer; align-self: start; box-shadow: 0 1px 4px rgb(0 0 0 / .14); }
 .pp-capa img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; } .pp-capa:hover { border-color: var(--pri-600); }
 @media (max-width: 640px) { .pp-lista .pp-com-capa { grid-template-columns: 84px minmax(0, 1fr); gap: 0 14px; } .pp-capa { width: 84px; height: 113px; } }
+/* capa ilustrada (js/pesquisa-capas.js), para estudo sem PDF liberado */
+.pcp { display: flex; flex-direction: column; width: 116px; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: var(--b); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .22); text-align: left; }
+.pcp-arte { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--f); } .pcp-arte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pcp-txt { display: block; padding: 7px 9px 9px; } .pcp i { display: block; font: 700 21px/1 var(--font-sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .pcp em { display: block; margin-top: 3px; font: 600 13px/1.15 var(--font-sans); }
+.pcp-g { width: 100%; aspect-ratio: 5 / 8; container-type: inline-size; border-radius: 10px; box-shadow: 0 2px 4px rgb(0 0 0 / .16), 0 12px 28px rgb(0 0 0 / .18); } .pcp-g .pcp-txt { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 10px; padding: 14px 16px 15px; }
+.pcp-g b { grid-column: 1 / -1; font: 700 clamp(14px, 7cqw, 18px)/1.2 var(--font-sans); letter-spacing: -.01em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; } .pcp-g small { grid-column: 1 / -1; font: 400 14px/1.3 var(--font-sans); margin: 7px 0 12px; opacity: .9; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .pcp-g i { font-size: 24px; } .pcp-g em { margin: 0; text-align: right; font-size: 14px; }
+.pp-lista a.pp-capa { display: block; width: 116px; height: auto; border: 0; background: none; box-shadow: none; overflow: visible; } .portal a.pp-capa { text-decoration: none; } .pp-lista a.pp-capa:hover .pcp { outline: 3px solid var(--pp-ouro); }
+.pp-um .pp-lista .pp-ilus { grid-template-columns: 260px minmax(0, 1fr); gap: 0 32px; } .pp-um .pp-lista a.pp-capa { width: 260px; }
+@media (max-width: 640px) { .pcp:not(.pcp-g) { width: 84px; } .pp-lista a.pp-capa { width: 84px; } .pcp:not(.pcp-g) .pcp-txt { padding: 5px 6px 6px; } .pcp:not(.pcp-g) i { font-size: 18px; } .pcp:not(.pcp-g) em { line-height: 1.05; letter-spacing: -.02em; }
+  .pp-um .pp-lista .pp-ilus { grid-template-columns: minmax(0, 1fr); gap: 18px; } .pp-um .pp-lista a.pp-capa { width: min(240px, 70vw); } }
 /* leitor (js/ler-pdf.js) */
 .lp { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #E5E7E5; color: #111827; }
 .lp[open] { display: flex; flex-direction: column; }

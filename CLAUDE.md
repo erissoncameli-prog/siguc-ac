@@ -6328,9 +6328,11 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
   aceita pedido antes do parecer do Jurídico; texto mudado volta a rascunho. Autorizou = a resposta vira o motivo do PDF; recusou ou cancelou = o PDF sai do ar.
   Contato (nome e e-mail) só por função, fora da trilha de auditoria para que a remoção seja completa; nunca em migration, teste ou commit. ROPA TRAT-026.
 - **Página pública com fotos e assuntos (migration 428)**: fotos, mapa e "Comece por aqui" só escolhem um filtro da mesma lista. Assunto = `pesquisa_estudos.assuntos`; assunto
-  novo entra em três lugares: a trava do banco, `PP_ASSUNTO` (`js/pesquisas-publicas.js`) e `PAC_ASSUNTO` (`js/pesquisa-acervo.js`). Fotos em `data/pesquisas/` só com
+  novo entra em quatro lugares: a trava do banco, a capa, `PP_ASSUNTO` (`js/pesquisas-publicas.js`) e `PAC_ASSUNTO` (`js/pesquisa-acervo.js`). Fotos em `data/pesquisas/` só com
   licença que permita (CC BY ou CC0), feitas no Acre e com crédito no rodapé da página. Mapa em `data/pesquisas/mapa.json`, gerado por `scripts/pesquisas_mapa.py`: UC nova = rodar de novo.
   Texto nunca em cima de foto. Em cada estudo, um botão principal; o resto é link.
+- **Capa ilustrada = `js/pesquisa-capas.js`** (`pcpCapa`), para estudo sem PDF liberado: desenho pelo assunto, variado pelo código do estudo, nada tirado do PDF. A capa verdadeira vence.
+  Assunto novo entra também ali (`PCP` e `PCP_ARTE`). Autores saem como no cadastro: abreviar por regra trocava crédito.
 - **Movimento ao rolar = `css/pesquisas-movimento.css`**, só CSS (`animation-timeline`), sem biblioteca. Texto, busca, filtros e lista não se movem. Todo movimento termina com o
   trecho na tela (`entry 100%` perto do pé da página: tela alta não rola além dele) e some com "reduzir movimento". Guarda: `tests/pesquisa-campo.test.js`.
 - E-mail: a `pesquisa-email` só aceita o id de um e-mail que o banco já pôs na fila. Evento novo = linha em `AVISOS`.

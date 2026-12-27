@@ -1,6 +1,6 @@
 // Banco público de pesquisas: estudos do acervo + pesquisas autorizadas (pesquisa_banco_publico, migration 404).
 // Busca em memória, sem acento. O filtro vai para o endereço, para poder copiar o link. ?estudo=<id> mostra um estudo só.
-// Fotos e mapa só escolhem um filtro da lista: assunto novo = PP_ASSUNTO, js/pesquisa-acervo.js (PAC_ASSUNTO) e a trava do banco (migration 428).
+// Fotos e mapa só escolhem um filtro da lista: assunto novo = PP_ASSUNTO, js/pesquisa-capas.js, js/pesquisa-acervo.js (PAC_ASSUNTO) e a trava do banco (migration 428).
 const PP_ASSUNTO = {
   mamiferos: ['Mamíferos', 'macaco', 'Macaco-de-cheiro numa árvore'], aves: ['Aves', 'ariramba', 'Ariramba, ave verde de bico longo'],
   repteis: ['Anfíbios e répteis', 'anolis', 'Lagarto amarelo e verde'], insetos: ['Insetos', 'panacea', 'Borboleta de asas vermelhas e pretas'],
@@ -37,6 +37,7 @@ const PP_COMECE = [
   const LIC = { 'cc-by': 'CC BY', 'cc-by-sa': 'CC BY-SA', 'cc-by-nc': 'CC BY-NC', 'cc-by-nc-sa': 'CC BY-NC-SA', 'cc-by-nd': 'CC BY-ND', 'cc-by-nc-nd': 'CC BY-NC-ND', cc0: 'CC0', 'dominio-publico': 'domínio público' }
   const direito = p => p.motivo === 'licenca' ? 'Licença ' + LIC[p.licenca] : p.motivo === 'sema' ? 'Documento da SEMA/AC' : 'Publicado com autorização do autor'
   const mb = b => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB')
+  let forma = {} // contorno das unidades, chega com o mapa
   const capas = {} // link da primeira página, só de estudo com PDF no site
   const fora = '<span class="pp-oculto"> (abre em outra aba)</span>'
   function acoes(x) { // um botão que decide; o resto é texto
@@ -49,7 +50,8 @@ const PP_COMECE = [
   const estudo = x => { const corpo = `<div class="pp-linha"><div><p class="pp-tit"><a href="?estudo=${esc(x.id)}" data-so="${esc(x.id)}">${esc(x.titulo)}</a></p><p class="pp-meta">${esc(x.autores)}</p>${x.referencia ? `<p class="pp-meta">${esc(x.referencia)}</p>` : ''}
       <p class="pp-meta">Estudo publicado${x.ano ? ' em ' + x.ano : ''} · ${esc(x.onde)}${x.acesso === 'restrito' && !x.pdf ? ' · acesso restrito na revista' : ''}</p>${x.pdf ? `<p class="pp-meta">${esc(direito(x.pdf))}</p>` : x.acesso === 'aberto' ? '' : `<p class="pp-nota">Não encontramos o texto completo aberto na internet. ${d.email ? 'Peça ao autor ou à SEMA/AC.' : 'Peça ao autor.'}</p>`}</div>
       <div class="pp-acoes">${acoes(x)}</div></div>`
-    return x.pdf?.capa ? `<li class="pp-com-capa"><button type="button" class="pp-capa" data-ler="${esc(x.id)}" aria-label="Ler aqui: ${esc(x.titulo)}"><img data-capa="${esc(x.id)}" alt=""></button>${corpo}</li>` : `<li>${corpo}</li>` }
+    return x.pdf?.capa ? `<li class="pp-com-capa"><button type="button" class="pp-capa" data-ler="${esc(x.id)}" aria-label="Ler aqui: ${esc(x.titulo)}"><img data-capa="${esc(x.id)}" alt=""></button>${corpo}</li>`
+      : `<li class="pp-com-capa pp-ilus"><a class="pp-capa" href="?estudo=${esc(x.id)}" data-so="${esc(x.id)}" tabindex="-1" aria-hidden="true">${pcpCapa(x, { grande: !!so, forma: forma[nome[(x.ucs || [])[0]]]?.d })}</a>${corpo}</li>` }
   async function porCapas() {
     const imgs = [...document.querySelectorAll('#pp-lista [data-capa]')], falta = imgs.map(i => i.dataset.capa).filter(id => !(id in capas))
     for (let i = 0; i < falta.length; i += 60) { const { data } = await db.functions.invoke('pesquisa-relatorio-publico', { body: { capas: falta.slice(i, i + 60) } }).catch(() => ({})); Object.assign(capas, data?.capas) }
@@ -71,7 +73,7 @@ const PP_COMECE = [
     if (!l.length) return
     $('pp-ucs').innerHTML = l.map(u => `<button type="button" style="--p:${(u.n / l[0].n).toFixed(3)}" data-uc="${esc(u.id)}">${esc(u.nome)}<b>${u.n}</b></button>`).join(''); $('pp-onde').hidden = false
     try { // sem o desenho, a relação ao lado basta
-      const m = await (await fetch('../data/pesquisas/mapa.json')).json(), c = l.filter(u => m.ucs[u.nome])
+      const m = await (await fetch('../data/pesquisas/mapa.json')).json(), c = l.filter(u => m.ucs[u.nome]); forma = m.ucs
       if (c.length) $('pp-mapa').innerHTML = `<svg viewBox="-6 -6 772 ${m.altura + 12}" role="img" aria-label="Mapa do Acre com o número de estudos em cada unidade. Os números estão na relação de unidades."><path class="pp-m-ac" pathLength="1" d="${m.acre}"/>${c.map((u, i) => `<path class="pp-m-uc" style="--i:${i}" data-uc="${esc(u.id)}" d="${m.ucs[u.nome].d}"/>`).join('')}${c.map((u, i) => `<circle class="pp-m-b" style="--i:${i}" data-uc="${esc(u.id)}" cx="${m.ucs[u.nome].x}" cy="${m.ucs[u.nome].y}" r="${(5 + Math.sqrt(u.n) * 2.4).toFixed(1)}"><title>${esc(u.nome)}: ${u.n}</title></circle>`).join('')}</svg>`
     } catch (_) { /* idem */ }
     desenhar()

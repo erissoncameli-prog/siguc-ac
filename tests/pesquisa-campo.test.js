@@ -203,6 +203,22 @@ test('consulta pública: quem pede menos movimento vê a página parada e inteir
   expect(await page.evaluate(() => document.querySelector('.pp').getAnimations({ subtree: true }).length)).toBe(0); expect(await page.locator('.pp-comece a').first().evaluate(e => getComputedStyle(e).position)).toBe('static')
   expect(await page.locator('.pp-m-b').first().evaluate(e => getComputedStyle(e).scale)).toBe('none')
 })
+test('consulta pública: capa ilustrada muda por estudo, é sempre a mesma, e a verdadeira vence', async ({ page }) => {
+  const erros = [], pedidos = []; page.on('pageerror', e => erros.push(e.message)); page.on('request', r => pedidos.push(r.url()))
+  const e = (id, assuntos, x) => ({ id, titulo: 'Título <i>' + id + '</i>', autores: 'SOUZA, B.; LIMA, C.', ano: 2015, ucs: ['a'], assuntos, ...x }), temas = ['manejo', 'aguas', 'plantas', 'bambu', 'aves', 'repteis', 'mamiferos', 'insetos']
+  const dados = { ucs: [{ id: 'a', nome: 'Floresta Estadual do Antimary' }], pesquisas: [], estudos: [...temas.flatMap(t => [e(t + '1', [t]), e(t + '2', [t])]), e('nada', []), e('pdf', ['aves'], { pdf: { motivo: 'sema', tamanho: 9e5, capa: true } })] }
+  await publico(page, 'pesquisas-publicas.html', { pesquisa_banco_publico: dados }); await expect(page.locator('#pp-mapa circle')).toHaveCount(1)
+  const li = page.locator('#pp-lista li'), arte = () => page.locator('.pp-ilus svg').evaluateAll(l => l.map(s => s.innerHTML))
+  await expect(li).toHaveCount(18); await expect(page.locator('.pp-ilus')).toHaveCount(17); await expect(li.filter({ hasText: 'Título <i>pdf</i>' }).locator('button.pp-capa img')).toHaveCount(1)   // PDF liberado: capa de verdade
+  const a1 = await arte(); expect(new Set(a1).size).toBe(17); expect(a1.join('')).not.toMatch(/NaN|undefined/)
+  await expect(li.filter({ hasText: 'Título <i>nada</i>' }).locator('.pcp em')).toHaveText('Antimary'); await expect(li.filter({ hasText: 'Título <i>nada</i>' }).locator('.pcp path')).toHaveCount(5)   // sem assunto: contorno da unidade
+  expect(pedidos.filter(u => /\.webp/.test(u) && !/data\/pesquisas\//.test(u))).toEqual([])
+  await page.reload(); await expect(page.locator('#pp-mapa circle')).toHaveCount(1); await expect(li).toHaveCount(18); expect(await arte()).toEqual(a1)
+  await expect(li.first().getByRole('link')).toHaveCount(1); await expect(li.first().locator('a.pp-capa')).toHaveAttribute('tabindex', '-1')   // decorativa: uma parada só por estudo
+  await page.locator('a.pp-capa').first().click(); await expect(li).toHaveCount(1); expect(page.url()).toContain('estudo='); await expect(page.locator('.pcp-g b')).toContainText('Título <i>'); await expect(page.locator('.pcp-g small')).toHaveText('SOUZA, B.; LIMA, C.')
+  for (const w of [360, 700, 1280]) { await page.setViewportSize({ width: w, height: 800 }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0) }
+  expect(erros).toEqual([])
+})
 test('consulta pública: ler o PDF na página, aumentar a letra e baixar', async ({ page }) => {
   const erros = []; page.on('pageerror', e => erros.push(e.message)); await page.setViewportSize({ width: 390, height: 800 })
   const pg = n => `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 9 0 R /Resources << >> >>`, N = 6, cont = '0 0 0 rg 0 0 300 400 re f'
@@ -213,9 +229,9 @@ test('consulta pública: ler o PDF na página, aumentar a letra e baixar', async
   await page.route('**/falso.pdf', r => r.fulfill({ contentType: 'application/pdf', body: Buffer.from(t, 'latin1') }))
   await page.evaluate(() => { window.__inv = []; const f = { invoke: async (n, a) => { window.__inv.push([n, a.body]); if (a.body.capas) return { data: { capas: { e1: 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=' } } }; return { data: { url: '/falso.pdf', baixar: '/falso.pdf?download' } } } }; db = new Proxy(db, { get: (o, k) => k === 'functions' ? f : o[k] }) })
   await page.locator('#pp-q').fill('x'); await page.locator('#pp-q').fill('')
-  await expect(page.locator('.pp-capa')).toHaveCount(1); await expect(page.locator('.pp-capa img')).toHaveAttribute('src', /^data:/); await foto(page, 'publico-capa'); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await expect(page.locator('button.pp-capa')).toHaveCount(1); await expect(page.locator('button.pp-capa img')).toHaveAttribute('src', /^data:/); await foto(page, 'publico-capa'); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   expect(await page.evaluate(() => window.__inv.splice(0).filter(x => x[1].capas).at(-1))).toEqual(['pesquisa-relatorio-publico', { capas: ['e1'] }])
-  await page.locator('.pp-capa').click(); await expect(page.locator('dialog.lp')).toBeVisible(); await page.keyboard.press('Escape'); await page.evaluate(() => { window.__inv.length = 0 })
+  await page.locator('button.pp-capa').click(); await expect(page.locator('dialog.lp')).toBeVisible(); await page.keyboard.press('Escape'); await page.evaluate(() => { window.__inv.length = 0 })
   await page.locator('#pp-q').fill('Estudo <b>x')
   await expect(page.locator('#pp-lista li')).toContainText('Licença CC BY'); await expect(page.locator('#pp-lista li')).not.toContainText('Não encontramos'); await expect(page.locator('[data-baixar]')).toContainText('2,0 MB')
   await page.locator('#pp-tipo').selectOption('aberto'); await page.getByRole('button', { name: 'Ler aqui', exact: true }).click()
