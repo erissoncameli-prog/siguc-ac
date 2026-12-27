@@ -1,6 +1,6 @@
 // "O CAR nas unidades de conservação" (1500 × 1200), no mesmo estilo e com o mesmo mapa em relevo do vídeo das nove unidades. Tudo é função do tempo t.
 // window.TEMPO diz a versão: d/completa.json ou d/curta.json (tempo.py). K(s) = instante do filme em que a voz chega ao segundo s da gravação.
-// Livre do que a página põe por cima: y 170 a 900, x 190 a 1310. Imóveis de exemplo são inventados; telas do sistema vêm de telas.js, com dados inventados.
+// Livre do que a página põe por cima (e das logos da versão completa): y 170 a 900, x 190 a 1310. Imóveis de exemplo são inventados; telas do sistema vêm de telas.js, com dados inventados.
 import { W, H, LIMA, CHAO, CLARO, im, carrega, lim, mix, io, sai, entra, mola, p, ruido } from '../filme/src/nucleo.js'
 import { montaRelevo, posiciona, naTela, relevo } from '../unidades/relevo.js'
 const LARANJA = '#f2703d', AMBAR = '#ffc04d', CINZA = '#c4cfc6', FUNDO = '#0d2218', X0 = 190, X1 = 1310, LARG = X1 - X0, TAU = Math.PI * 2
@@ -13,13 +13,13 @@ const camUC = (i, o) => d => { const u = ucs[i], s = i % 2 ? 1 : -1; return { k:
 const nove = v => Array(9).fill(v), so = (l, v) => nove(0).map((_, i) => l.includes(i) ? v : 0)
 const MUNDO = { // câmera (segundos desde o começo da cena), altura de cada unidade em pontos, luz do chão, véu escuro por cima, degradê de baixo [y, força] e do lado [x, força]
   abertura: { cam: d => ({ ...ACRE, k: 1.6 + .008 * d, ay: 420, el: mix(62, 48, sai(lim(d / 4))), az: mix(-3, -14, sai(lim(d / 5))) + .7 * d }), alt: nove(40), claro: .62, baixo: [430, .94] },
-  alertas: { cam: leve({ k: 1.55, ay: 350 }), alt: nove(22), claro: .55, baixo: [470, .95] },
+  alertas: { cam: leve({ k: 1.42, ay: 412 }), alt: nove(22), claro: .55, baixo: [470, .95] },
   prodes: { cam: leve({ ay: 470 }), alt: nove(0), claro: .24, veu: .5 },
-  focos: { cam: leve({ k: 1.42, ay: 316 }), alt: nove(16), claro: .5, baixo: [440, .96] },
+  focos: { cam: leve({ k: 1.3, ay: 344 }), alt: nove(16), claro: .5, baixo: [440, .96] },
   car: { cam: camUC(6, { k: .92, ax: 1010, ay: 470 }), alt: so([6], 70), claro: .5, baixo: [560, .9], lado: [960, .93] },
   onde: { cam: leve({ ay: 470 }), alt: nove(0), claro: .2, veu: .55 },
   cancelados: { cam: camUC(4, { k: 1.12, ax: 1030, ay: 420 }), alt: so([4], 70), claro: .45, baixo: [640, .95], lado: [940, .92] },
-  validos: { cam: leve({ k: 1.5, ay: 340 }), alt: so(PUBLICAS, 26), claro: .5, baixo: [440, .95] },
+  validos: { cam: leve({ k: 1.4, ay: 362 }), alt: so(PUBLICAS, 26), claro: .5, baixo: [440, .95] },
   todoDia: { cam: leve({ ay: 470 }), alt: nove(0), claro: .2, veu: .52 }, perguntas: { cam: leve({ ay: 470, az: -4 }), alt: nove(0), claro: .2, veu: .56 },
   repete: { cam: leve({ ay: 470 }), alt: nove(0), claro: .2, veu: .52 }, providencia: { cam: leve({ ay: 470, az: -4 }), alt: nove(0), claro: .2, veu: .56 },
   fecho: { cam: leve({ k: 1.52, ay: 575, el: 46 }), alt: nove(40), claro: .6, baixo: [690, .7] },

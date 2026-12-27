@@ -65,7 +65,7 @@ Roteiro aprovado pelo dono em 27/12/2026 (artifact "Roteiro: o CAR nas unidades 
 - `telas.js` fotografa telas de verdade com dados inventados, pela mesma montagem dos testes; `tempo.py` põe a voz no tempo e calcula cenas, legendas e saltos da trilha; `car.js` anima; `som.py` monta o som.
 - **Instante de uma fala = `K(segundo na gravação)`**, no `car.js` e no `som.py`: nunca escrever o segundo do filme à mão. Mudou a voz, só `tempo.py` muda.
 - Nunca mostrar número de cadastro, nome, CPF ou município: imóvel de exemplo é desenho inventado, e tela do sistema diz "com dados inventados".
-- **Alerta de desmatamento se conta com o limite do decreto no Rio Liberdade** (85 em 12 meses); pelo limite que o sistema usa são 84.
+- **85 alertas em 12 meses = todo alerta do INPE que toca a unidade em 0,3 ha ou mais**, com o Rio Liberdade no limite do decreto. O sistema conta pelo centro do desenho e mostra 84.
 - Terra pública = Parque Chandless e as cinco florestas; o CAR é permitido nas duas APAs e na ARIE. A frase é sempre "imóvel particular não cabe": comunidade tradicional pode ter cadastro próprio.
 - Redeclaração é indício ("pode ter voltado"), nunca fraude. O SICAR não diz quem cancelou nem quando.
 
