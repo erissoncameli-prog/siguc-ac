@@ -209,3 +209,40 @@ test('berçário: o nome é escapado, e a placa sai em PDF', async ({ page }) =>
   const [d] = await Promise.all([page.waitForEvent('download'), acao(page, 'placa').click()])
   expect(d.suggestedFilename()).toBe('etiqueta-bercario-BERC-01.pdf')
 })
+
+// ── Berçários (js/biomonitor-bercarios.js) ──────────────────────────
+test('berçários: o que tem alerta vem antes, e o alerta aparece na ficha', async ({ page }) => {
+  await V.bercarios(page)
+  await expect(linha(page, 'c1')).toBeVisible()
+  expect((await grupos(page)).map(t => t.replace(/ (Pedem|A partir).*/, ''))).toEqual(['Com alerta 1', 'Quase cheios 1', 'Sem filhotes agora 1', 'Desativados 1'])
+  await expect(page.locator('#ber-frase')).toHaveText('3 berçários em uso · 140 filhotes agora, cabem 300 · 20% morreram até hoje · 1 alerta aberto')
+  await expect(page.locator('#ber-passo')).toContainText('Mortalidade alta. Separe os doentes.')
+  await page.locator('#ber-passo [data-imt-acao="resolvido"]').click()
+  await toast(page, 'Alerta resolvido')
+  expect(await args(page, 'quelonio_tratar_alerta')).toEqual([{ p_alerta_id: 'a7', p_status: 'resolvido' }])
+  await expect(page.locator('#ber-passo')).toBeHidden()
+})
+
+test('berçários: lotes, soltura, medidas e desfecho batem com os registros', async ({ page }) => {
+  await V.bercarios(page, { busca: '?item=c1' })
+  const f = page.locator('#ber-ficha')
+  await expect(f).toContainText('O que aconteceu com os 100 filhotes')
+  expect(await f.locator('.ber-barras').first().locator('b').allInnerTexts()).toEqual(['35', '45', '20 (20%)'])
+  await expect(f).toContainText('com 50 filhotes. Vivos: 45. Mortes: 5.')
+  await expect(f).toContainText('Água trocada <2x>')
+  await expect(f).toContainText('Mortalidade: 1 · Biometria: 1')
+  await f.getByText('Ver o histórico').click()
+  await expect(f).toContainText('às 07:30: 35 filhotes, em Praia Um.')
+  await f.getByText('Ver as medidas').click()
+  await expect(f.locator('tbody tr')).toContainText('3,3 cm')
+  await expect(f.locator('tbody tr')).toContainText('doente')
+  // uma média por dia: amostra do lote e medição de cada filhote na mesma linha
+  expect(await f.locator('.ber-g').first().locator('title').allTextContents()).toEqual(['16/11/2026 — 4,2 cm', '01/12/2026 — 4,6 cm', '11/12/2026 — 5,1 cm'])
+  await f.locator('.imt-fotos a').first().click()
+  await expect(page.locator('.imt-visor')).toBeVisible()
+})
+
+test('berçários: consulta que falha é dita, nunca vira "nenhum"', async ({ page }) => {
+  await V.bercarios(page, { falha: { ocorrencias_bercario: 'fora do ar' } })
+  await expect(page.locator('#ber-ficha')).toContainText('fora do ar')
+})

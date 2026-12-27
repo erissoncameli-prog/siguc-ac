@@ -66,7 +66,7 @@ test('PDF por ninho e tabela da mesa mostram a largura do plastrão', () => {
   const pdf = ler('js/biomonitor-relatorio-ninho.js');
   expect(pdf).toMatch(/from\('biometrias_individuais'\)\s*\.select\('[^']*largura_plastrao_cm/);
   expect(pdf).toContain('larg. plastrão');
-  const mesa = ler('pages/biomonitor-bercarios.html');
+  const mesa = ler('js/biomonitor-bercarios.js');
   expect(mesa).toContain('<th>Larg. plastrão</th>');
   expect(mesa).toContain('ultimo_largura_plastrao_cm');
 });

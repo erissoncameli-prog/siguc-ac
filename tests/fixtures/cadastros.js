@@ -128,4 +128,21 @@ async function biomonitor(page, { respostas, ...op } = {}) {
   await servidor(page, respostas)
 }
 
-module.exports = { ...B, brigadas, biomonitor, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }
+// ── Berçários ──
+const berc = (id, nome, x = {}) => ({ id, nome, codigo: 'BERC-0' + id.slice(1), tipo: 'viveiro', capacidade_max: 100, uc_id: 'u1', uc_nome: uc1.nome, uc_sigla: 'FA', responsavel_nome: "Ana D'Ávila Teste", status: true, lotes_ativos: 0, filhotes_vivos_atual: 0, total_entrada_historico: 0, total_mortes_historico: 0, taxa_mortalidade_pct: null, alertas_abertos: 0, ...x })
+const lote = (id, status, x = {}) => ({ id, bercario_id: 'c1', status, data_entrada: dia(-40), qtd_entrada: 50, observacoes: null, ninhos_quelonios: { numero_ninho: 'P1-TR-2026-00' + id.slice(1), especie: 'tracaja' }, temporadas_biomonitor: { nome: 'Temporada 2026' }, ...x })
+const ocor = (id, tipo, d, x = {}) => ({ id, lote_id: 'l1', tipo, data_ocorrencia: dia(d), ...x })
+function bercarios_() {
+  return {
+    berc: [berc('c1', 'Berçário Um', { lotes_ativos: 1, filhotes_vivos_atual: 45, total_entrada_historico: 100, total_mortes_historico: 20, taxa_mortalidade_pct: 20, alertas_abertos: 1 }), berc('c2', 'Berçário Dois', { filhotes_vivos_atual: 95, lotes_ativos: 2 }), berc('c3', 'Berçário Três'), berc('c4', 'Berçário Velho', { status: false })],
+    lotes: [lote('l1', 'ativo', { observacoes: 'Água trocada <2x>' }), lote('l2', 'soltado', { data_entrada: dia(-90) })], mortes: [{ lote_id: 'l1', bercario_id: 'c1', mortes: 5, vivos_atual: 45 }, { lote_id: 'l2', bercario_id: 'c1', mortes: 15, vivos_atual: 0 }],
+    solturas: [{ id: 'so1', lote_bercario_id: 'l2', data_soltura: dia(-20), hora_soltura: '07:30:00', qtd_soltada: 35, mortalidade: 0, local_descricao: 'Praia Um', foto_urls: [B.foto('soltura')] }],
+    ocorrencias: [ocor('o1', 'biometria', -30, { comprimento_medio_cm: 4.2, peso_medio_g: 15.1, n_amostrados: 10 }), ocor('o2', 'mortalidade', -10, { qtd_afetados: 5, causa: 'Doença', foto_urls: [B.foto('morte')] })],
+    filhotes: [{ id: 'i1', lote_id: 'l1', numero: 1, status: 'ativo', doente: true, anomalia: false, ultima_data_medicao: dia(-5), ultimo_comprimento_cm: 5.1, ultimo_largura_plastrao_cm: 3.3, ultimo_peso_g: 21, total_medicoes: 2 }], medidas: [{ id: 'b1', individuo_id: 'i1', data_medicao: dia(-15), comprimento_cm: 4.6, peso_g: 18 }, { id: 'b2', individuo_id: 'i1', data_medicao: dia(-5), comprimento_cm: 5.1, peso_g: 21 }],
+    alertas: [{ ...alq('a7', 'aberto', 'critica'), bercario_id: 'c1', titulo: 'Mortalidade alta', mensagem: '5 mortes em um dia.', providencia: 'Separe os doentes.' }, { ...alq('a8', 'resolvido', 'media'), bercario_id: 'c1', titulo: 'Lotação' }],
+  }
+}
+const bercarios = (page, op = {}) => B.abrir(page, 'biomonitor-bercarios', { fontes: { vw_bercarios_resumo: 'berc', lotes_bercario: 'lotes', vw_lotes_bercario_mortalidade: 'mortes', solturas_filhotes: 'solturas', ocorrencias_bercario: 'ocorrencias', vw_filhotes_bercario: 'filhotes', biometrias_individuais: 'medidas', alertas_quelonios: 'alertas', especies_quelonio_catalogo: 'especies' },
+  rpc: T => ({ quelonio_tratar_alerta: a => { T.alertas.find(x => x.id === a.p_alerta_id).status = a.p_status; if (a.p_status === 'resolvido') T.berc[0].alertas_abertos = 0; return null } }), ...op, tab: { ...bercarios_(), especies: biomonitor_().especies, ...op.tab } })
+
+module.exports = { ...B, brigadas, biomonitor, bercarios, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }

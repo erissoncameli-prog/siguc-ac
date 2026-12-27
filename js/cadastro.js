@@ -240,7 +240,7 @@ function cadFalhas(partes) {
 function cadTela(o) {
   const a = o.fem ? 'a' : 'o', nenhum = o.fem ? 'Nenhuma' : 'Nenhum', Um = o.um[0].toUpperCase() + o.um.slice(1)
   return imtCriar({
-    id: o.id, ficha: o.id + '-ficha', el: o.el, acoes: o.acoes, chave: o.chave, eu: () => o.eu, vaziaInteira: true,
+    id: o.id, ficha: o.id + '-ficha', el: o.el, acoes: o.acoes, chave: o.chave, eu: () => o.eu, vaziaInteira: true, fichaLarga: o.fichaLarga,
     aoFechar: () => imtEndereco({ item: '' }), aoAbrir: id => imtEndereco({ item: id }),
     aoDesenhar: f => { imtAssinar(f); if (o.aoDesenhar) o.aoDesenhar(f) },
     def: o.def, lista: o.lista, agrupar: o.agrupar, agruparDe: o.agruparDe, pe: o.pe,
