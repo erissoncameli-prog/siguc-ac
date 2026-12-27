@@ -226,7 +226,7 @@ html[data-tema="escuro"] .arm-c7 { --c: #9AA8B8; }
 .tin-aviso { margin: 0 0 6px; font-size: 12px; line-height: 1.45; color: var(--alerta-txt); }
 .tin-botoes { display: grid; grid-template-columns: auto auto; gap: 4px; }
 .tin-botoes .btn { min-width: 34px; min-height: 34px; padding: 0; justify-content: center; }
-body.mesa .tin-botoes .btn:disabled { background: none; border-color: transparent; opacity: .35; }
+html body.mesa .tin-botoes .btn:disabled:not(.carregando) { background: none; border-color: transparent; opacity: .45; }
 .tin-botoes svg { width: 16px; height: 16px; }
 #pane-tela-inicial .cfg-nota { display: block; }
 #pane-tela-inicial .cfg-nota a { color: var(--pri-600); font-weight: 600; white-space: nowrap; }

@@ -106,6 +106,21 @@ test('todo selo tingido tem fundo visível (token que aponta para si mesmo anula
   }
 })
 
+for (const tema of ['claro', 'escuro']) test(`botão desligado não parece ligado, e o que está em espera mantém a cor (${tema})`, async ({ page }) => {
+  await abrir(page, tema)
+  const cor = id => page.evaluate(id => { const c = getComputedStyle(document.getElementById(id)); return c.backgroundColor + c.color }, id)
+  await page.addStyleTag({ content: '*{transition:none!important}' })
+  for (const id of ['bp', 'bs', 'bd']) {
+    const ligado = await cor(id)
+    await page.evaluate(id => { document.getElementById(id).disabled = true }, id)
+    expect(await cor(id), id).not.toBe(ligado)
+  }
+  const fundo = id => page.evaluate(id => getComputedStyle(document.getElementById(id)).backgroundColor, id)
+  expect(await fundo('bp')).toBe(await fundo('bd'))
+  await page.evaluate(() => document.getElementById('bp').classList.add('carregando'))
+  expect(await fundo('bp')).not.toBe(await fundo('bd'))
+})
+
 test('janela no <body> (fora da página) também segue o tema', async ({ page }) => {
   await abrir(page, 'escuro')
   expect(await fundo(page, '#modal-caixa')).toBe('rgb(19, 28, 23)')
