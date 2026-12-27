@@ -863,6 +863,10 @@ mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do ma
   data do evento caía na data da coleta (lia `data_imagem`, que não existe: o campo é `view_date`); tipo sempre desmatamento e sem
   polígono. Agora: `uf='AC'` + últimos 45 dias, data = `view_date`, tipo pela `classname`, polígono gravado (o gatilho calcula área e
   severidade). `ano_deter` é coluna calculada: não gravar. Data/tipo dos DETER antigos corrigidos pelo `raw_data` (2.253 registros; área e severidade deles seguem aproximadas, sem polígono).
+  **O `gid` do INPE não identifica o alerta** (muda a cada publicação): de 28/11 a 27/12/2026 o mesmo alerta entrou de novo todo dia. A chave (`fonte_id`)
+  é a data da imagem + o ponto, em `supabase/functions/monitorar-alertas/deter.ts`; rodar duas vezes tem de incluir zero. As migrations 433 e 434 tiraram
+  3.414 linhas repetidas (guardadas em `alertas_deter_433_copias`, sem acesso pelo cliente) e a base passou a ter tudo o que o INPE publica desde
+  08/2024. Buscar um período antigo: `{ "deter": { "desde": …, "ate": … } }` na função (até 200 dias por vez). Guarda: `tests/deter-alertas.test.js`.
   O deploy automático (`.github/workflows/deploy.yml`) falhava desde 27/10 (a CLI pede confirmação): agora com `--yes`.
   As ASV não têm polígono (só ponto): `fn_apix_asv` busca pelo ponto e pelo código do CAR (369b).
 - **ASV do SINAFLOR** (Edge Function `sincronizar-sinaflor`, diária 08:00 UTC; leitura do CSV em `asv.ts`): ficou parada de
