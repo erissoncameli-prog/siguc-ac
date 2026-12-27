@@ -8,7 +8,7 @@
 - **Fotos e vídeos da tela de entrada cadastrados em Configurações (27/12, no ramo `claude/brave-ritchie-y2088f`, falta o "sim" do dono para a `main`)**: aba
   nova Tela inicial, como no DIMA: anexar, trocar, remover, pôr na ordem, legenda e crédito do autor, com prévia; só muda para o público em "Publicar". Migration
   431 JÁ aplicada (bucket `tela-inicial`, função e as cinco fotos escolhidas pelo dono já na lista). A entrada também voltou a ter as logos.
-  **Falta**: publicar na `main`; o dono testar com um vídeo de verdade em MP4 (os testes só tocam WebM).
+  **Falta**: publicar na `main` e o dono conferir com as imagens dele.
 - **Filme de lançamento da plataforma de pesquisa (27/12, no ramo `claude/brave-ritchie-y2088f`)**: roteiro aprovado pelo dono e filme ENTREGUE na
   conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
   **Falta o dono**: assistir e conferir a pronúncia; antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.

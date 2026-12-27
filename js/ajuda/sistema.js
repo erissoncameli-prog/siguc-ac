@@ -114,8 +114,8 @@
         ] },
         { slug: 'config-tela-inicial', titulo: 'Trocar as fotos e os vídeos da tela inicial', icone: 'camera', versao: 1, soMostrar: true, passos: [
           { titulo: 'Anexe', alvo: '#tin-soltar', dentro: cfg('tela-inicial'), texto: 'Escolha fotos deitadas ou vídeos curtos. Cabem 15 ao todo.' },
-          { titulo: 'Escreva a legenda e o crédito', alvo: '#tin-lista', dentro: cfg('tela-inicial'), texto: 'O crédito é o nome de quem fez a imagem. Ele aparece junto dela na página de entrada.' },
-          { titulo: 'Ponha na ordem', alvo: '#tin-lista', dentro: cfg('tela-inicial'), texto: 'Arraste pela alça ou use as setas. Também dá para trocar o arquivo ou remover.' },
+          { titulo: 'Escreva a legenda e o crédito', alvo: '#tin-lista .tin-campos', dentro: cfg('tela-inicial'), texto: 'O crédito é o nome de quem fez a imagem. Ele aparece junto dela na página de entrada.' },
+          { titulo: 'Ponha na ordem', alvo: '#tin-lista .tin-botoes', dentro: cfg('tela-inicial'), texto: 'Use as setas ou arraste pela alça, à esquerda. Os outros dois botões trocam o arquivo e removem.' },
           { titulo: 'Publique', alvo: '#tin-publicar', dentro: cfg('tela-inicial'), texto: 'Só muda para o público quando você clica em **Publicar na tela inicial**.' },
         ] },
         { slug: 'config-titular', titulo: 'Responder um pedido sobre dados pessoais', icone: 'shield', versao: 1, soMostrar: true, passos: [

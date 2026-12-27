@@ -30,6 +30,7 @@ const TABELAS = {
 // Telas cujo guia precisa de um item na lista
 const { coleta } = require('./fixtures/agua-mesa.js')
 const DA_TELA = {
+  'configuracoes': { config_sistema: [{ dados: { tela_inicial: { itens: [{ tipo: 'foto', url: '/data/tela-inicial/sagui-imperador.webp', legenda: 'Sagui', credito: 'Autor' }] } } }] },
   'agua-laudos': { vw_agua_coletas_detalhe: [coleta('A', 'Xapuri', '2026-11-10')] },
   'agua-conferencia': { agua_coletas: [coleta('A', 'Xapuri', '2026-03-10', { status: 'quarentena', quarentena_motivo: 'pH fora da escala' })], vw_agua_coletas_detalhe: [coleta('A', 'Xapuri', '2026-03-10', { status: 'quarentena' })] },
 }
