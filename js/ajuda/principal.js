@@ -24,7 +24,7 @@
   SigucAjuda.registrar({ telas: {
     'dashboard-executivo': {
       titulo: 'Dashboard Executivo', escopo: 'geral-mesa',
-      resumo: 'Os números do SIGUC resumidos para quem decide, em três níveis: por UC, para a diretoria e para a secretaria.',
+      resumo: 'Os números do Sigabio resumidos para quem decide, em três níveis: por UC, para a diretoria e para a secretaria.',
       partes: [
         { titulo: 'Os três níveis', alvo: '.nivel-tabs', texto: '**Unidade de Conservação** mostra um cartão por UC. **Diretoria** junta tudo e aponta onde há mais alertas. **Secretaria** traz os totais e a tabela com todas as UCs.' },
         { titulo: 'Cartões das UCs', alvo: '.uc-grid', dentro: EX_UC, texto: 'Cada cartão conta as ocorrências abertas, os alertas dos últimos 30 dias, as pesquisas em andamento e os projetos em análise daquela UC.' },
@@ -81,14 +81,14 @@
         { slug: 'mapa-ocorrencia', titulo: 'Registrar uma ocorrência', icone: 'alert-triangle', versao: 1, requer: '[data-moc="nova"]', passos: [
           { titulo: 'O que registrar aqui', alvo: '[onclick="toggleBloco(\'bloco-oc\')"]', dentro: CATALOGO, texto: 'Ocorrência é um fato que a equipe viu ou soube: incêndio, invasão, desmatamento, caça. Fica no fim do **Catálogo**.' },
           { titulo: 'Comece o registro', alvo: '[data-moc="nova"]', dentro: { abrir: '[onclick="toggleBloco(\'bloco-oc\')"]', janela: '#bloco-oc' }, acao: 'clique', texto: 'O registro começa pelo lugar.', faca: 'clique em **Registrar ocorrência**.' },
-          { titulo: 'Marque o lugar', alvo: '#pj-barra-desenho, #moc-titulo', texto: 'Aproxime o mapa e clique onde aconteceu. O SIGUC descobre a UC pelo ponto e abre o formulário. Aí clique em **Próximo**.', nota: 'Errou? Use **Cancelar** na barra e comece de novo.' },
+          { titulo: 'Marque o lugar', alvo: '#pj-barra-desenho, #moc-titulo', texto: 'Aproxime o mapa e clique onde aconteceu. O Sigabio descobre a UC pelo ponto e abre o formulário. Aí clique em **Próximo**.', nota: 'Errou? Use **Cancelar** na barra e comece de novo.' },
           { titulo: 'Dê um título', alvo: '#moc-titulo', acao: 'escrever', texto: 'Uma frase curta que diga o que houve.', faca: 'escreva o título.' },
           { titulo: 'Tipo e gravidade', alvo: '#moc-form .moc-grade', texto: 'Escolha o **tipo**, a **severidade** e a **data**. A área afetada é opcional.' },
           { titulo: 'Conte o que aconteceu', alvo: '#moc-desc', texto: 'Escreva o que foi visto e o que já foi feito. Evite nomes e documentos de pessoas.' },
           { titulo: 'Agora é com você', alvo: '#moc-salvar', texto: 'Confira e clique em **Salvar**. A ocorrência aparece no mapa e na Visão Geral.', nota: 'O guia não salva por você.' },
         ] },
         { slug: 'mapa-analisar', titulo: 'Saber o que há dentro de uma área', icone: 'target', versao: 1, passos: [
-          { titulo: 'Abra Analisar', alvo: '.wg-trilho [data-wg="analise"]', acao: 'clique', texto: 'O SIGUC cruza a área com UCs, terras indígenas, assentamentos, ZEE, desmatamento, alertas, focos e embargos.', faca: 'clique em **Analisar**.' },
+          { titulo: 'Abra Analisar', alvo: '.wg-trilho [data-wg="analise"]', acao: 'clique', texto: 'O Sigabio cruza a área com UCs, terras indígenas, assentamentos, ZEE, desmatamento, alertas, focos e embargos.', faca: 'clique em **Analisar**.' },
           { titulo: 'Diga qual é a área', alvo: '.wan-escolha', dentro: ANALISE, texto: '**Desenhar a área** no mapa ou **Enviar arquivo** (KML, KMZ, GeoJSON ou shapefile em .zip).', nota: 'Também dá para clicar numa área do mapa e escolher **Analisar esta área**.' },
           { titulo: 'Faixa em volta', alvo: '#wan-faixa', dentro: ANALISE, texto: 'Se quiser, inclua uma faixa em volta da área, por exemplo para ver o entorno.' },
           { titulo: 'Analise', alvo: '[data-wan="analisar"]', dentro: ANALISE, texto: 'Com a área escolhida, clique em **Analisar**. O resultado aparece logo abaixo, com o botão do **Relatório (A4)**.', nota: 'Nada fica guardado. Para acompanhar a área, crie um projeto.' },
@@ -103,7 +103,7 @@
         { slug: 'mapa-imprimir', titulo: 'Imprimir o mapa ou mandar para alguém', icone: 'printer', versao: 1, soMostrar: true, passos: [
           { titulo: 'Deixe o mapa como quer', texto: 'Ligue as camadas e enquadre o lugar. A folha sai com o que está na tela.' },
           { titulo: 'Imprimir', alvo: '#btn-imprimir-mapa', texto: 'Abre a folha pronta, com título, legenda, norte, escala e fontes. Escolha o tamanho do papel e salve em PDF.' },
-          { titulo: 'Mandar o link', alvo: '[data-ferr="link"]', dentro: FERRAM, texto: '**Copiar link da vista**: quem abrir vê o mesmo lugar e as mesmas camadas. A pessoa precisa ter acesso ao SIGUC.' },
+          { titulo: 'Mandar o link', alvo: '[data-ferr="link"]', dentro: FERRAM, texto: '**Copiar link da vista**: quem abrir vê o mesmo lugar e as mesmas camadas. A pessoa precisa ter acesso ao Sigabio.' },
           { titulo: 'Guardar para depois', alvo: '#wv-box', dentro: FERRAM, texto: 'Dê um nome à vista e clique em **Salvar**. Ela fica nesta lista para abrir quando quiser.' },
         ] },
       ],
@@ -136,7 +136,7 @@
           { titulo: 'Agora é com você', alvo: '#btn-salvar-uc', dentro: UN_NOVA, texto: 'Confira e clique em **Salvar**. Os campos com * são obrigatórios.', nota: 'O guia não salva por você. Para desistir, feche no X.' },
         ] },
         { slug: 'uc-documento', titulo: 'Adicionar um documento', icone: 'upload', versao: 1, requer: '[onclick="abrirModalDoc()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalDoc()"]', dentro: UN_DOCS, acao: 'clique', texto: 'Tenha em mãos o endereço (link) do arquivo. O SIGUC guarda o link, não o arquivo.', faca: 'clique em **Adicionar**.' },
+          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalDoc()"]', dentro: UN_DOCS, acao: 'clique', texto: 'Tenha em mãos o endereço (link) do arquivo. O Sigabio guarda o link, não o arquivo.', faca: 'clique em **Adicionar**.' },
           { titulo: 'Título', alvo: '#f-titulo', dentro: UN_DOC, acao: 'escrever', texto: 'Use um nome que qualquer pessoa entenda, com o ano se houver.', faca: 'escreva o título.' },
           { titulo: 'Tipo e UC', alvo: '#f-tipo', dentro: UN_DOC, texto: 'Escolha o tipo e a UC. Sem UC, ele entra como documento institucional.' },
           { titulo: 'Visível ao público?', alvo: '#f-publico', dentro: UN_DOC, texto: 'Deixe em **Não** se tiver nome, CPF ou assunto interno.' },

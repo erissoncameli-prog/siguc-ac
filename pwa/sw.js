@@ -18,7 +18,7 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 284, biomonitor: 88, frota: 137, agua: 61, socio: 9, projetos: 4, pesquisa: 4 }
+const VERSOES = { brigadas: 285, biomonitor: 89, frota: 138, agua: 62, socio: 10, projetos: 5, pesquisa: 5 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
@@ -47,6 +47,7 @@ const SHELLS = {
     '/js/brigada-area.js',
     '/js/brigada-fauna.js',
     '/js/brigada-participantes.js',
+    '/pwa/marca/entrada/brigadas.svg',
     '/pwa/icons/mascote.png',
     '/pwa/icons/mascote-copa.png',
     '/pwa/icons/cbmac.jpg',
@@ -95,7 +96,8 @@ const SHELLS = {
     '/js/biomonitor-etiqueta.js',
     '/js/biomonitor-quelonios.js',
     '/css/guia-app.css',
-    '/pwa/icons/biomonitor-logo.png',
+    '/pwa/marca/entrada/biomonitor.svg',
+    '/pwa/marca/apps/biomonitor.svg',
     '/js/vendor/jspdf-2.5.2.umd.min.js',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   ],
@@ -104,7 +106,7 @@ const SHELLS = {
     '/css/guia-app.css',
     '/js/guia-app.js',
     '/js/frota-guias.js',
-    '/pwa/icons/logo-frota.png',
+    '/pwa/marca/entrada/frota.svg',
     '/css/global.css',
     '/css/avatar-foto.css',
     '/css/pin-baralho.css',
@@ -172,7 +174,8 @@ const SHELLS = {
     '/js/agua-iqa-visual.js',
     '/js/agua-alertas.js',
     '/js/agua-rio.js',
-    '/pwa/icons/icon-agua-512.png',
+    '/pwa/marca/entrada/agua.svg',
+    '/pwa/marca/apps/agua.svg',
     '/js/config-sistema.js',
     '/js/biomonitor-pdf-fonts.js',
     '/js/relatorio-cabecalho-pdf.js',
@@ -206,6 +209,7 @@ const SHELLS = {
     '/js/socio-offline.js',
     '/js/socio-sync.js',
     '/pwa/manifest-socio.json',
+    '/pwa/marca/entrada/socio.svg',
     '/pwa/icons/icon-socio-192.png',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   ],
@@ -229,7 +233,8 @@ const SHELLS = {
     '/js/pesquisa-impressos.js',
     '/js/pesquisa-campo.js',
     '/pwa/manifest-pesquisa.json',
-    '/pwa/icons/icon-192.png',
+    '/pwa/marca/entrada/pesquisa.svg',
+    '/pwa/icons/icon-pesquisa-192.png',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   ],
   // Projetos do Mapa das UCs em campo (WebGIS, etapa 7d). Sem APK: o apk-auto-trigger.yml só
@@ -253,7 +258,8 @@ const SHELLS = {
     '/data/uc_acre.geojson',
     '/data/municipios_acre.geojson',
     '/pwa/manifest-projetos.json',
-    '/pwa/icons/icon-192.png',
+    '/pwa/marca/entrada/projetos.svg',
+    '/pwa/icons/icon-projetos-192.png',
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
@@ -361,10 +367,10 @@ self.addEventListener('sync', ev => {
 self.addEventListener('push', ev => {
   const data = ev.data?.json() ?? {}
   ev.waitUntil(
-    self.registration.showNotification(data.title ?? 'SIGUC', {
+    self.registration.showNotification(data.title ?? 'Sigabio', {
       body: data.body ?? '',
-      icon: '/pwa/icons/icon-192.png',
-      badge: '/pwa/icons/icon-192.png',
+      icon: APP === 'brigadas' ? '/pwa/icons/icon-192.png' : `/pwa/icons/icon-${APP}-192.png`,
+      badge: `/pwa/marca/aviso/${APP}.png`,   // desenho branco: o Android pinta só o contorno
       data: { url: data.url ?? '/', notif: data.notif ?? null, meta: data.meta ?? null },
       ...(data.notif ? { tag: data.notif, renotify: true } : {}), // aviso atualizado troca o anterior na barra do celular
     })

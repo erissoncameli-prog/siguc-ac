@@ -64,50 +64,21 @@
    suave atrás do logo, um realce verde embaixo e um gradiente
    diagonal que dá profundidade sem parecer chapado. */
 .lock-screen {
+  --papel: #9CCBE6; --tinta: #17130F;   /* marca Sigabio (docs/marca/README.md): o papel é da área, a tinta é sempre a mesma */
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 32px 24px;
-  color: #fff;
-  background:
-    radial-gradient(135% 78% at 50% -12%, rgba(56,189,248,.22), rgba(56,189,248,0) 55%),
-    radial-gradient(120% 65% at 85% 112%, rgba(2,132,199,.20), transparent 60%),
-    linear-gradient(168deg, #0B3A5570 0%, transparent 55%),
-    linear-gradient(178deg, #0B2A40 0%, #071B2B 48%, #040D14 100%);
-  background-color: #050D14;
-  position: relative;
-  overflow: hidden;
+  color: var(--tinta); background: var(--papel);
+  position: relative; overflow: hidden;
 }
-/* Rio animado ao fundo (js/agua-rio.js). Fica ATRÁS da vinheta, senão a
-   correnteza chega às bordas com força total e briga com o conteúdo.
-   pointer-events:none — o toque é escutado na .lock-screen, não aqui,
-   para não roubar o clique das teclas do PIN. */
-.lock-rio {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  display: block;
-  pointer-events: none;
-}
-/* Empilhamento das telas de bloqueio, de baixo para cima:
-   0 rio · 1 vinheta · 2 conteúdo.
-   O `position` PRECISA ser repetido aqui: `.lock-screen > *` (abaixo)
-   tem a mesma especificidade que `.lock-rio` e vem depois, então
-   venceria com `relative` — e um canvas relative vira item do flex,
-   empurrando o conteúdo das 4 telas para fora do lugar. */
+/* Rio ao fundo (js/agua-rio.js), em traço de tinta. pointer-events:none: o toque é escutado na .lock-screen, para não
+   roubar o clique das teclas do PIN. O `position` é repetido com o pai: `.lock-screen > *` venceria com `relative`, e um
+   canvas relative vira item do flex e empurra o conteúdo. Empilhamento: 0 rio, 1 conteúdo. */
+.lock-rio { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.lock-screen > * { position: relative; z-index: 1; }
 .lock-screen > .lock-rio { position: absolute; z-index: 0; }
 
-/* Véu sutil nas bordas para concentrar o olhar no centro (vinheta) */
-.lock-screen::after {
-  content: '';
-  position: absolute; inset: 0; z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(125% 95% at 50% 42%, transparent 58%, rgba(3,10,7,.55) 100%);
-}
-.lock-screen > * { position: relative; z-index: 2; }
-
-/* Faixa institucional (Governo + SEMA) no topo das telas de PIN */
+/* Faixa institucional (Governo + SEMA) no topo das telas de PIN. As logos vêm em branco: aqui viram tinta. */
 .lock-faixa {
   position: absolute;
   top: calc(16px + env(safe-area-inset-top));
@@ -118,153 +89,68 @@
 }
 .lock-faixa .faixa-logo-chip { width: auto; max-width: 150px; height: 42px; }
 .lock-faixa .faixa-logo-chip.gov { max-width: 168px; height: 46px; }
-.lock-faixa .faixa-logo-chip img { filter: drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
-/* Brasão do CBMAC no canto inferior direito (recorte circular) */
+.lock-faixa .faixa-logo-chip img { filter: brightness(0); }
+.lock-logo { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 10px; }
+.lock-entrada { display: block; width: auto; height: 96px; }
+.lock-logo.cheia .lock-entrada { height: auto; max-width: 260px; }   /* tela de login */
+.lock-titulo { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.lock-screen .lock-dica { font-size: 15px; line-height: 1.45; margin-bottom: 22px; text-align: center; }
+.lock-erro { font-size: 15px; line-height: 1.4; margin-top: 14px; padding: 8px 14px; max-width: 320px; text-align: center; border-radius: 4px; background: #fff; color: #8E1B12; }
+.lock-erro[hidden], .lock-erro:empty { display: none; }
+.lock-offline-badge { font-size: 13px; font-weight: 600; background: var(--tinta); color: #fff; border-radius: 4px; padding: 3px 10px; margin-bottom: 6px; }
+.lock-offline-badge[hidden] { display: none; }
 
-.lock-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--soft);
-  letter-spacing: -.02em;
-  margin-bottom: 4px;
-}
+/* Nome de quem usa, na tela de PIN */
+#lock-nome { font-size: 28px; font-weight: 600; text-align: center; margin-bottom: 2px; }
 
-/* Nome do brigadista na tela de PIN: branco, sombra discreta, fonte 200% */
-#lock-nome {
-  color: #fff;
-  font-size: 200%;
-  text-shadow: 0 1px 6px rgba(0,0,0,.45);
-  margin-bottom: 2px;
-}
+.lock-screen:has(.lock-faixa) { padding-top: calc(80px + env(safe-area-inset-top)); padding-bottom: 20px; }   /* as logos ficam acima do taco */
+.lock-screen p { margin: 0; }
 
-/* PIN keypad */
-.pin-display {
-  display: flex; gap: 14px; margin-bottom: 30px;
-  /* Cor do baralho de PIN (css/pin-baralho.css) — as cartas
-     substituem as bolinhas abaixo, que ficam como degradação para
-     quando o módulo não estiver carregado. */
-  --pin-cor: var(--soft);
-}
-.pin-dot {
-  width: 13px; height: 13px; border-radius: 50%;
-  background: transparent;
-  border: 1.5px solid rgba(255,255,255,.32);
-  transition: background .18s var(--spring), border-color .18s, box-shadow .18s, transform .18s var(--spring);
-}
-.pin-dot.ativo {
-  background: var(--soft);
-  border-color: var(--soft);
-  box-shadow: 0 0 14px rgba(125,211,252,.55);
-  transform: scale(1.06);
-}
-
-.pin-keypad {
-  display: grid; grid-template-columns: repeat(3, 74px); gap: 14px;
-  /* Sem zoom de duplo-toque na área do teclado (iOS) */
-  touch-action: manipulation;
-}
+/* PIN: as cartas de css/pin-baralho.css substituem as bolinhas, que ficam para quando o módulo não carregar */
+.pin-display { display: flex; gap: 14px; margin-bottom: 26px; --pin-cor: var(--tinta); }
+.pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(23,19,15,.6); transition: background .18s, transform .18s; }
+.pin-dot.ativo { background: var(--tinta); border-color: var(--tinta); transform: scale(1.06); }
+/* touch-action: sem o atraso e sem o zoom de duplo-toque do iOS; a pinça de acessibilidade continua */
+.pin-keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 12px; touch-action: manipulation; }
 .pin-key {
-  height: 74px; border-radius: 24px;
-  background: rgba(255,255,255,.055);
-  border: 1px solid rgba(255,255,255,.10);
-  color: #F2FBF6;
-  font-family: var(--font-ui); font-size: 27px; font-weight: 500;
-  letter-spacing: .01em;
-  cursor: pointer;
-  backdrop-filter: blur(14px) saturate(1.15);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  box-shadow: 0 1px 2px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.08);
-  transition: transform .14s var(--spring), background .15s, box-shadow .15s;
-  -webkit-tap-highlight-color: transparent;
-  /* Elimina o atraso de ~300ms e o zoom de duplo-toque do iOS; o toque
-     é confirmado na hora. Não impede pinça para acessibilidade. */
-  touch-action: manipulation;
-  -webkit-user-select: none; user-select: none;
+  height: 62px; border-radius: 6px; border: 1.5px solid rgba(23,19,15,.45); background: rgba(255,255,255,.5); color: var(--tinta);
+  font-family: var(--font-ui); font-size: 27px; font-weight: 600; cursor: pointer;
+  transition: transform .14s, background .15s, color .15s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
 }
-.pin-key:active {
-  transform: scale(.93);
-  background: rgba(255,255,255,.16);
-  box-shadow: 0 1px 2px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.12);
-}
-.pin-key:disabled { opacity: .35; cursor: default; }
-.pin-key.delete { font-size: 18px; }
-/* Teclas de ação usam ícone SVG (bico) dimensionado em 1em → reduz um
-   pouco em relação aos números para equilíbrio visual */
+.pin-key:active { transform: scale(.95); background: var(--tinta); color: #fff; }
+.pin-key:disabled { opacity: .4; cursor: default; }
 .pin-key.pin-clear, .pin-key.pin-ok { font-size: 23px; }
-.pin-key.pin-clear {
-  background: transparent;
-  border-color: rgba(255,255,255,.06);
-  color: rgba(255,255,255,.7);
-  box-shadow: none;
-}
-.pin-key.pin-clear:active { background: rgba(255,255,255,.08); }
-.pin-key.ok, .pin-key.pin-ok {
-  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
-  border-color: rgba(255,255,255,.20);
-  color: #06140D;
-  box-shadow: 0 6px 20px rgba(2,132,199,.42), inset 0 1px 0 rgba(255,255,255,.30);
-}
-.pin-key.pin-ok:active {
-  background: linear-gradient(180deg, #0EA5E9 0%, #0369A1 100%);
-  box-shadow: 0 3px 12px rgba(2,132,199,.42), inset 0 1px 0 rgba(255,255,255,.30);
-}
+.pin-key.pin-clear { background: none; border-color: transparent; }
+.pin-key.pin-clear:active { background: rgba(23,19,15,.14); color: var(--tinta); }
+.pin-key.pin-ok { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.pin-key.pin-ok:active { background: #3A332B; }
+@media (max-height: 720px) { .lock-screen .pin-key { height: 52px; } .lock-logo:not(.cheia) .lock-entrada { height: 72px; } .pin-display { margin-bottom: 16px; } .lock-screen .lock-dica { margin-bottom: 14px; } }
 
-/* ── Tela de login do brigadista ────────────────────────── */
-.login-form {
-  width: 100%; max-width: 320px;
-  display: flex; flex-direction: column; gap: 12px;
-  margin-top: 8px;
-}
+/* ── Entrar ─────────────────────────────────────────────── */
+.login-form { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .login-input {
-  width: 100%; padding: 15px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(255,255,255,.07);
-  color: #fff; font-size: 16px; font-family: var(--font-ui);
-  outline: none; box-sizing: border-box;
-  backdrop-filter: blur(14px) saturate(1.15);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-  transition: border-color .18s, background .18s, box-shadow .18s;
-  -webkit-appearance: none;
+  width: 100%; padding: 14px 16px; box-sizing: border-box; -webkit-appearance: none; outline: none;
+  border: 1.5px solid rgba(23,19,15,.6); border-radius: 4px; background: #fff; color: var(--tinta);
+  font-size: 16px; font-family: var(--font-ui); transition: border-color .18s, box-shadow .18s;
 }
-.login-input::placeholder { color: rgba(255,255,255,.4); }
-.login-input:focus {
-  border-color: rgba(56,189,248,.65);
-  background: rgba(255,255,255,.10);
-  box-shadow: 0 0 0 4px rgba(56,189,248,.16);
-}
+.login-input::placeholder { color: #655E54; }
+.login-input:focus { border-color: var(--tinta); box-shadow: 0 0 0 2px var(--tinta); }
 .login-senha-wrap { position: relative; }
-.login-senha-wrap .login-input { padding-right: 48px; }
+.login-senha-wrap .login-input { padding-right: 52px; }
 .btn-toggle-senha {
-  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  background: none; border: none; cursor: pointer;
-  font-size: 18px; line-height: 1; padding: 4px; color: rgba(255,255,255,.5);
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center;
+  background: none; border: none; cursor: pointer; font-size: 20px; line-height: 1; color: #655E54;
 }
 .btn-login-submit {
-  width: 100%; padding: 16px; border-radius: 14px;
-  border: 1px solid rgba(255,255,255,.18);
-  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
-  color: #06140D;
-  font-size: 17px; font-weight: 600; font-family: var(--font-ui);
-  cursor: pointer; letter-spacing: .3px; margin-top: 4px;
-  box-shadow: 0 8px 22px rgba(2,132,199,.34), inset 0 1px 0 rgba(255,255,255,.28);
-  transition: transform .14s var(--spring), box-shadow .15s, opacity .15s;
+  width: 100%; min-height: 54px; padding: 14px 16px; margin-top: 4px; border: 0; border-radius: 4px; background: var(--tinta); color: #fff;
+  font-size: 17px; font-weight: 600; font-family: var(--font-ui); cursor: pointer; transition: background .15s, opacity .15s;
   -webkit-tap-highlight-color: transparent;
 }
-.btn-login-submit:active { transform: scale(.985); box-shadow: 0 4px 14px rgba(2,132,199,.34), inset 0 1px 0 rgba(255,255,255,.28); }
+.btn-login-submit:active { background: #3A332B; }
 .btn-login-submit:disabled { opacity: .6; cursor: not-allowed; }
-.lock-offline-badge {
-  font-size: 11px; color: rgba(255,200,0,.9);
-  background: rgba(255,200,0,.1); border-radius: 20px;
-  padding: 3px 10px; margin-bottom: 4px;
-}
-.lock-dica { font-size: 13px; color: rgba(255,255,255,.55); margin-bottom: 28px; }
-.lock-erro { font-size: 13px; color: #f87171; margin-top: 12px; }
+.lock-screen .btn-link { margin-top: 6px; color: var(--tinta); font-family: var(--font-ui); font-size: 14px; font-weight: 600; min-height: 44px; }
+.lock-screen :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .btn-link {
   background: none; border: none; color: rgba(255,255,255,.5);
   font-size: 13px; cursor: pointer; margin-top: 16px; text-decoration: underline;
@@ -327,11 +213,6 @@
    uma foto de mascote): a arte do IQA já é um squircle com cantos
    próprios e transparência em volta — arredondar de novo comeria as
    pontas do emblema. */
-.lock-mascote {
-  width: 84px; height: 84px;
-  border-radius: 0;
-  filter: drop-shadow(0 7px 20px rgba(2,132,199,.5));
-}
 
 /* ── Animações do mascote ─────────────────────────────────── */
 /* Respiração suave (vida em repouso) */
@@ -357,17 +238,12 @@
              agua-emblema-halo 4.6s ease-in-out infinite;
 }
 
-@keyframes lock-respira {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.04); }
-}
-.lock-mascote { animation: lock-respira 3.4s ease-in-out infinite; }
 
 /* Comemoração ao concluir uma sincronização (pulinhos com gingado) */
 
 /* Acessibilidade: respeita usuários sensíveis a movimento */
 @media (prefers-reduced-motion: reduce) {
-  .faixa-mascote, .lock-mascote, .destaque { animation: none; }
+  .faixa-mascote, .destaque { animation: none; }
 
 }
 
@@ -723,7 +599,6 @@ body { margin: 0; }
 .cm-anexo-link:active { opacity: .7; }
 #cm-exportar:disabled { opacity: .6; cursor: default; }
 
-.lock-erro { max-width: 320px; text-align: center; }
 
 /* Créditos no rodapé da Config */
 .app-creditos { text-align: center; margin-top: 16px; }

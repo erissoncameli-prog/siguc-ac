@@ -26,7 +26,7 @@ const CABECALHO_BYTES = 131072;          // as 10 IFDs do arquivo cabem aqui (co
 function leitorHttp(url, fetchFn = fetch) {
   return async (inicio, tamanho) => {
     const r = await fetchFn(url, {
-      headers: { Range: `bytes=${inicio}-${inicio + tamanho - 1}`, 'User-Agent': 'SIGUC-AC/1.0 (SEMA-AC)' },
+      headers: { Range: `bytes=${inicio}-${inicio + tamanho - 1}`, 'User-Agent': 'Sigabio/1.0 (SEMA-AC)' },
       signal: AbortSignal.timeout(15000),
     });
     if (r.status !== 206 && r.status !== 200) throw new Error(`cog-http-${r.status}`);

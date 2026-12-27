@@ -19,7 +19,7 @@
         { titulo: 'A lista', alvo: '#vca-grupos', texto: 'Os registros ficam separados pelo que falta fazer. O que o brigadista já corrigiu vem primeiro.' },
         { titulo: 'A ficha', alvo: '#vca-ficha', dentro: REGISTRO, texto: 'Mostra o próximo passo, os dados, o mapa, as fotos, os animais e o histórico. Clique numa foto para ampliar.' },
         { titulo: 'O mapa', alvo: '#vcm', dentro: REGISTRO, texto: 'Compara o registro com os focos de satélite da data. **Tela cheia** ajuda a ver de perto. **Corrigir o contorno** muda a área antes de validar.' },
-        { titulo: 'Incêndio evitado', texto: 'A área que o fogo atingiria sem a ação da brigada. O SIGUC sugere um desenho e você ajusta, ou você desenha do começo.' },
+        { titulo: 'Incêndio evitado', texto: 'A área que o fogo atingiria sem a ação da brigada. O Sigabio sugere um desenho e você ajusta, ou você desenha do começo.' },
         { titulo: 'Filtros', alvo: '#vca-lista', texto: 'Cada opção mostra quantos registros ela traz. Clique para ver só aqueles e clique de novo para voltar. Ficam no botão **Filtros**.' },
       ],
       palavras: ['combate', 'area_evitada', 'foco', 'severidade'],

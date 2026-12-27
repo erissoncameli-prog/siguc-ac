@@ -12,7 +12,7 @@
   SigucAjuda.registrar({ telas: {
     'usuarios': {
       titulo: 'Usuários', escopo: 'usuarios-mesa',
-      resumo: 'Quem entra no SIGUC e com qual perfil.',
+      resumo: 'Quem entra no Sigabio e com qual perfil.',
       partes: [
         { titulo: 'Números do alto', alvo: '#us-kpis', texto: 'Quantas contas existem e quantas estão ativas.' },
         { titulo: 'Lista', alvo: '#tbody', texto: 'Cada linha mostra o perfil, a UC e a última entrada.' },
@@ -61,7 +61,7 @@
       resumo: 'Os setores da SEMA, quem chefia cada um e onde cada servidor trabalha.',
       partes: [
         { titulo: 'As abas', alvo: '.tabs', texto: '**Unidades** são os setores. **Cargos** diz quem chefia. **Lotações** diz onde cada um trabalha.' },
-        { titulo: 'Para que serve', texto: 'É por aqui que o SIGUC sabe a quem mandar cada aviso e quem vê o quê em algumas telas.' },
+        { titulo: 'Para que serve', texto: 'É por aqui que o Sigabio sabe a quem mandar cada aviso e quem vê o quê em algumas telas.' },
         { titulo: 'Delegações', alvo: '#tab-delegacoes', dentro: aba('delegacoes'), texto: 'Quando o chefe sai de férias ou viaja, registre aqui quem responde no lugar dele e até quando.' },
         { titulo: 'Sem lotação', alvo: '#tab-lotacoes', dentro: aba('lotacoes'), texto: 'O alto da aba **Lotações** avisa quem ainda não tem setor. Quem chefia já entra sozinho.' },
       ],
@@ -96,7 +96,7 @@
 
     'configuracoes': {
       titulo: 'Configurações', escopo: 'configuracoes-mesa',
-      resumo: 'O que vale para o SIGUC inteiro: nome e logos nos relatórios, privacidade e avisos por e-mail.',
+      resumo: 'O que vale para o Sigabio inteiro: nome e logos nos relatórios, privacidade e avisos por e-mail.',
       partes: [
         { titulo: 'Identidade e Logos', alvo: '#pane-identidade', dentro: cfg('identidade'), texto: 'Aparecem no alto de todos os relatórios. Confira a prévia antes de salvar.' },
         { titulo: 'Tela inicial', alvo: '#tin-previa', dentro: cfg('tela-inicial'), texto: 'As fotos e os vídeos que passam na página de entrada, antes do login. A prévia mostra como fica.' },
@@ -128,10 +128,10 @@
 
     'saude-sistema': {
       titulo: 'Saúde do Sistema', escopo: 'saude-mesa',
-      resumo: 'Mostra se o SIGUC e os serviços de fora estão funcionando agora.',
+      resumo: 'Mostra se o Sigabio e os serviços de fora estão funcionando agora.',
       partes: [
         { titulo: 'Status geral', alvo: '.saude-head', texto: 'O resumo de tudo. Atualiza sozinho a cada 30 segundos.' },
-        { titulo: 'Serviços essenciais', alvo: '#saude-essenciais', texto: 'Sem eles o SIGUC para. Se algum ficar vermelho, avise o suporte.' },
+        { titulo: 'Serviços essenciais', alvo: '#saude-essenciais', texto: 'Sem eles o Sigabio para. Se algum ficar vermelho, avise o suporte.' },
         { titulo: 'Integrações externas', alvo: '#saude-externas', texto: 'Serviços de outros órgãos, como o SICAR. Se um parar, só a parte que depende dele fica sem dados.' },
         { titulo: 'Erros dos aplicativos', alvo: '#saude-erros-card', texto: 'O que deu errado no App Frota, nos celulares. Só quem administra o sistema vê.' },
       ],
@@ -139,7 +139,7 @@
       guias: [
         { slug: 'saude-ver', titulo: 'Descobrir por que algo não carrega', icone: 'search', versao: 1, soMostrar: true, passos: [
           { titulo: 'Olhe o status geral', alvo: '.saude-head', texto: 'Se está tudo certo aqui, o problema pode ser a sua internet.' },
-          { titulo: 'Veja quem parou', alvo: '#saude-externas', texto: 'Se for um serviço de fora, não há o que fazer no SIGUC: é preciso esperar ele voltar.' },
+          { titulo: 'Veja quem parou', alvo: '#saude-externas', texto: 'Se for um serviço de fora, não há o que fazer no Sigabio: é preciso esperar ele voltar.' },
           { titulo: 'Avise o suporte', alvo: '#saude-essenciais', texto: 'Se for um serviço essencial, diga qual é e a que horas viu.' },
         ] },
       ],
@@ -147,7 +147,7 @@
 
     'meus-dados': {
       titulo: 'Meus dados', escopo: 'geral-mesa',
-      resumo: 'O que o SIGUC guarda sobre você e como pedir correção.',
+      resumo: 'O que o Sigabio guarda sobre você e como pedir correção.',
       partes: [
         { titulo: 'Seu cadastro', alvo: '#lgpd-md-root', texto: 'Seus dados, os documentos que você já aceitou e os pedidos que fez.' },
         { titulo: 'Seus direitos', texto: 'A lei garante que você veja, corrija e peça explicação sobre os seus dados.' },

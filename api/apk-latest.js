@@ -24,10 +24,10 @@
 // vercel.json, para não quebrar QR/links já impressos.
 
 const APPS = {
-  brigadas:   { tag: 'brigadas-v',   apk: 'siguc-brigadas.apk'   },
-  biomonitor: { tag: 'biomonitor-v', apk: 'siguc-biomonitor.apk' },
-  frota:      { tag: 'frota-v',      apk: 'siguc-frota.apk'      },
-  agua:       { tag: 'agua-v',       apk: 'siguc-agua.apk'       },
+  brigadas:   { tag: 'brigadas-v',   apk: 'sigabio-brigadas.apk'   },
+  biomonitor: { tag: 'biomonitor-v', apk: 'sigabio-biomonitor.apk' },
+  frota:      { tag: 'frota-v',      apk: 'sigabio-frota.apk'      },
+  agua:       { tag: 'agua-v',       apk: 'sigabio-agua.apk'       },
 };
 
 const GH_RELEASES = 'https://api.github.com/repos/erissoncameli-prog/siguc-ac/releases?per_page=100';
@@ -78,7 +78,7 @@ module.exports = async (req, res) => {
       typeof x.tag_name === 'string' && x.tag_name.indexOf(app.tag) === 0
     );
     const apk = rel && Array.isArray(rel.assets) &&
-      rel.assets.find((a) => a && a.name === app.apk);
+      rel.assets.find((a) => a && (a.name === app.apk || a.name === app.apk.replace('sigabio-', 'siguc-')));
 
     if (info && rel) {
       // 5 min na borda: com o GitHub fora do ar ou no limite de consultas, vale a última resposta boa.

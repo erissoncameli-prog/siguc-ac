@@ -17,7 +17,7 @@ window.CART = (function () {
   const PROJECAO   = 'exibição Web Mercator (EPSG:3857)';
   const FONTES     = 'ICMBio · FUNAI · IBGE · SEMA-AC · SICAR/CAR · MapBiomas · INPE/PRODES';
   const ORGAO      = 'SEMA/AC — Secretaria de Meio Ambiente do Acre';
-  const SISTEMA    = 'SIGUC-AC';
+  const SISTEMA    = 'Sigabio';
   const ANO_DADOS  = '2025';          // ano de referência dos dados
 
   // ─── Estado ───────────────────────────────────────────────────

@@ -250,7 +250,7 @@ async function aguaFichaNaoCorrigir() { const f = _ficha; if (await _fichaPodeSa
 function _fichaPapelVazio(f, erro) {
   _fi('papel').innerHTML = `<div class="aq-papel-vazio">
     ${bico('file-text')}
-    <p>${erro || (f.c.laudo_url ? 'Carregando o laudo…' : f.editando ? 'Escolha o PDF ou a foto do laudo. O SIGUC lê os valores e mostra cada um no papel para você conferir.' : 'Esta coleta não tem laudo anexado.')}</p>
+    <p>${erro || (f.c.laudo_url ? 'Carregando o laudo…' : f.editando ? 'Escolha o PDF ou a foto do laudo. O Sigabio lê os valores e mostra cada um no papel para você conferir.' : 'Esta coleta não tem laudo anexado.')}</p>
     ${f.editando && (erro || !f.c.laudo_url) ? '<label class="btn btn-secondary">Escolher o laudo<input type="file" id="fi-arquivo" accept="application/pdf,image/*" onchange="_fichaEscolheu(this)"></label>' : ''}
   </div>`
 }
@@ -330,7 +330,7 @@ async function _fichaLer() {
   const status = t => { if (vale()) _fi('leitura').textContent = t }
   if (!/pdf$/i.test(papel.arquivo.type)) return
   const lab = _fi('laboratorio').value
-  if (!lab) { status('Escolha o laboratório para o SIGUC ler os valores.'); return }
+  if (!lab) { status('Escolha o laboratório para o Sigabio ler os valores.'); return }
   const btn = _fi('ler')
   btn.disabled = true
   _fi('identidade').innerHTML = ''

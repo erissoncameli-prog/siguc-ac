@@ -44,7 +44,7 @@ function _agpptxHeader(pres, slide, titulo, subtitulo) {
   slide.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: AGPPTX_W, h: 0.7, fill: { color: AGPPTX_C.darkBg }, line: { color: AGPPTX_C.darkBg, width: 0 } })
   slide.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0.7, w: AGPPTX_W, h: 0.035, fill: { color: AGPPTX_C.gold }, line: { color: AGPPTX_C.gold, width: 0 } })
   slide.addText(titulo, { x: AGPPTX_M, y: 0, w: 6.8, h: 0.7, fontSize: 18, bold: true, color: AGPPTX_C.txt, fontFace: 'Georgia', valign: 'middle', margin: 0 })
-  slide.addText(subtitulo || 'SIGUC-AC · SEMA', { x: 7.0, y: 0, w: 2.6, h: 0.7, fontSize: 9, color: AGPPTX_C.green, fontFace: 'Calibri', valign: 'middle', align: 'right', margin: 0 })
+  slide.addText(subtitulo || 'Sigabio · SEMA', { x: 7.0, y: 0, w: 2.6, h: 0.7, fontSize: 9, color: AGPPTX_C.green, fontFace: 'Calibri', valign: 'middle', align: 'right', margin: 0 })
 }
 
 function _agpptxCard(pres, slide, x, y, w, h, opts = {}) {
@@ -61,7 +61,7 @@ function _agpptxSlideCapa(pres, labelBacia, periodoTxt, protocolo, filtrosTxt) {
   const s = pres.addSlide()
   s.background = { color: AGPPTX_C.darkBg }
   s.addShape(pres.shapes.RECTANGLE, { x: 0, y: AGPPTX_H - 0.12, w: AGPPTX_W, h: 0.12, fill: { color: AGPPTX_C.gold }, line: { color: AGPPTX_C.gold, width: 0 } })
-  s.addText('QUALIDADE DA ÁGUA — SIGUC-AC', { x: AGPPTX_M, y: 1.0, w: 9.2, h: 0.5, fontSize: 13, color: AGPPTX_C.green, fontFace: 'Calibri', bold: true, charSpacing: 2 })
+  s.addText('QUALIDADE DA ÁGUA — SIGABIO', { x: AGPPTX_M, y: 1.0, w: 9.2, h: 0.5, fontSize: 13, color: AGPPTX_C.green, fontFace: 'Calibri', bold: true, charSpacing: 2 })
   const titulo = ['Sem bacia definida', 'Acre todo'].includes(labelBacia) ? labelBacia : `Bacia do ${labelBacia}`
   s.addText(titulo, { x: AGPPTX_M, y: 1.55, w: 9.2, h: 1.4, fontSize: 34, color: AGPPTX_C.txt, fontFace: 'Georgia', bold: true, valign: 'top' })
   s.addText(periodoTxt, { x: AGPPTX_M, y: 2.95, w: 9.2, h: 0.5, fontSize: 15, color: AGPPTX_C.goldLt, fontFace: 'Calibri' })

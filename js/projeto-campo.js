@@ -61,6 +61,7 @@ const TELAS_COM_NAV = ['tela-home', 'tela-fila', 'tela-config']
 function mostrarTela(id) {
   if (id !== 'tela-projeto') pararGps()
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id })
+  sigucCorBarra($(id)?.classList.contains('lock'))
   const nav = TELAS_COM_NAV.includes(id)
   $('pill-nav').hidden = !nav
   if (typeof guiaBotaoFlutuanteVisivel === 'function') guiaBotaoFlutuanteVisivel(nav)

@@ -344,7 +344,7 @@ async function enviarNotificacoes() {
     const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Alerta Ambiental — SIGUC-AC</title></head>
+<title>Alerta Ambiental — Sigabio</title></head>
 <body style="margin:0;padding:0;background:#f4efe6;font-family:'Segoe UI',Arial,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe6;padding:32px 0">
 <tr><td align="center">
@@ -352,9 +352,9 @@ async function enviarNotificacoes() {
   <!-- Header -->
   <tr><td style="background:linear-gradient(135deg,#0A1A0F,#1F4E2C);padding:28px 32px">
     <div style="display:flex;align-items:center;gap:12px">
-      <div style="color:#C9A84C;font-size:24px;font-weight:900;letter-spacing:-1px">SIGUC</div>
+      <div style="color:#C9A84C;font-size:24px;font-weight:900;letter-spacing:-1px">Sigabio</div>
       <div style="color:rgba(255,255,255,.4);font-size:18px">|</div>
-      <div style="color:rgba(255,255,255,.8);font-size:13px;font-weight:500">Sistema de Gestão de UCs — Acre</div>
+      <div style="color:rgba(255,255,255,.8);font-size:13px;font-weight:500">Gestão Ambiental e Biodiversidade do Acre</div>
     </div>
     <div style="margin-top:16px;padding:10px 14px;background:${cor};border-radius:8px;display:inline-block">
       <span style="color:#fff;font-size:15px;font-weight:700">${tipoLabel} — Severidade ${alerta.severidade.toUpperCase()}</span>
@@ -371,12 +371,12 @@ async function enviarNotificacoes() {
       ${alerta.area_ha ? `<tr style="border-top:1px solid #E5E7EB;background:#F9FAFB"><td style="padding:10px 16px;font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em">Área</td><td style="padding:10px 16px;font-size:13px;color:#374151">${Number(alerta.area_ha).toLocaleString('pt-BR')} ha</td></tr>` : ''}
     </table>
     <div style="margin-top:24px;padding:16px;background:#FEF3C7;border-radius:8px;border-left:4px solid #C9A84C">
-      <p style="margin:0;font-size:12px;color:#92400E">⚠ Este é um alerta automático gerado pelo SIGUC-AC. Acesse o sistema para verificar e registrar as ações tomadas.</p>
+      <p style="margin:0;font-size:12px;color:#92400E">⚠ Este é um alerta automático gerado pelo Sigabio. Acesse o sistema para verificar e registrar as ações tomadas.</p>
     </div>
   </td></tr>
   <!-- Footer -->
   <tr><td style="background:#F9FAFB;padding:16px 32px;border-top:1px solid #E5E7EB">
-    <p style="margin:0;font-size:11px;color:#9CA3AF;text-align:center">SEMA-AC · DIMA · Secretaria de Estado do Meio Ambiente do Acre<br>Sistema de Gestão de Unidades de Conservação — SIGUC-AC</p>
+    <p style="margin:0;font-size:11px;color:#9CA3AF;text-align:center">SEMA-AC · DIMA · Secretaria de Estado do Meio Ambiente do Acre<br>Gestão Ambiental e Biodiversidade do Acre — Sigabio</p>
   </td></tr>
 </table>
 </td></tr>
@@ -391,9 +391,9 @@ async function enviarNotificacoes() {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'SIGUC-AC Alertas <alertas@siguc.sema.ac.gov.br>',
+        from: 'Sigabio Alertas <alertas@siguc.sema.ac.gov.br>',
         to: [...new Set(emails)],
-        subject: `🚨 [SIGUC-AC] ${tipoLabel} — ${alerta.uc_nome ?? 'UC do Acre'} — ${alerta.severidade.toUpperCase()}`,
+        subject: `🚨 [Sigabio] ${tipoLabel} — ${alerta.uc_nome ?? 'UC do Acre'} — ${alerta.severidade.toUpperCase()}`,
         html,
       }),
     })

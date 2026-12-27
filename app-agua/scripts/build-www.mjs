@@ -44,15 +44,12 @@ for (const f of ['jspdf-2.5.2.umd.min.js', 'jspdf-autotable-3.8.4.min.js']) {
 }
 
 // ── Imagens referenciadas pelo HTML ───────────────────────────
-// O emblema das 4 telas de bloqueio vem de /pwa/icons/. No site esse
+// A marca das telas de entrada vem de /pwa/marca/. No site esse
 // caminho é servido pela Vercel; dentro do shell nativo não existe nada
 // fora de www/, então sem esta cópia o app abriria com imagem quebrada
 // no login. A trava de sanidade lá embaixo pega o esquecimento se outra
 // imagem for referenciada no futuro.
-mkdirSync(join(WWW, 'pwa/icons'), { recursive: true })
-for (const f of ['icon-agua-512.png']) {
-  cpSync(join(RAIZ, 'pwa/icons', f), join(WWW, 'pwa/icons', f))
-}
+for (const f of ['marca/entrada/agua.svg', 'marca/apps/agua.svg']) { mkdirSync(join(WWW, 'pwa', f, '..'), { recursive: true }); cpSync(join(RAIZ, 'pwa', f), join(WWW, 'pwa', f)) }
 
 // ── CSS (remove @import do Google Fonts — fontes são locais) ──
 let css = readFileSync(join(RAIZ, 'css', 'agua-app.css'), 'utf8')

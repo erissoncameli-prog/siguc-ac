@@ -1,6 +1,6 @@
 {
   "appId": "br.gov.ac.sema.siguc.biomonitor",
-  "appName": "SIGUC Biomonitor",
+  "appName": "Sigabio Biomonitor",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

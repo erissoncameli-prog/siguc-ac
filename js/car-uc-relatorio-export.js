@@ -337,7 +337,7 @@ function _carucCarregarExcel() {
 async function carucMontarXlsx(rel) {
   await _carucCarregarExcel()
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'SIGUC-AC'
+  wb.creator = 'Sigabio'
   const cols = carucColunasExportacao(rel)
   const ws = wb.addWorksheet('Imóveis', { views: [{ state: 'frozen', ySplit: 1 }] })
   ws.columns = cols.map(c => ({ header: c.rotulo, key: c.rotulo, width: Math.min(48, Math.max(12, c.rotulo.length + 4)) }))
@@ -520,12 +520,12 @@ async function carucMontarPdfRedeclaracoes(rel, protocolo) {
   ctx.y += 14 + linhasKpi * 3 + 4
 
   _agpdfTitulo(ctx, 'Como ler esta lista')
-  _agpdfParagrafo(ctx, `Cada CAR desta lista está ativo ou pendente, toca a ${rel.uc.nome} e tem o desenho parecido com o de um CAR cancelado do mesmo lugar, inscrito antes dele. É sinal a conferir, não conclusão: a regra é a mesma do aviso diário de CAR novo do SIGUC.`)
+  _agpdfParagrafo(ctx, `Cada CAR desta lista está ativo ou pendente, toca a ${rel.uc.nome} e tem o desenho parecido com o de um CAR cancelado do mesmo lugar, inscrito antes dele. É sinal a conferir, não conclusão: a regra é a mesma do aviso diário de CAR novo do Sigabio.`)
   const bul = [
     nAlta ? `Chance alta (${nAlta}): ${porRel('mesmo_desenho')} com o mesmo desenho (95% ou mais de coincidência) e ${porRel('desenho_retificado')} com o desenho ajustado (80% a 95%), todos do mesmo tipo e no mesmo município do cancelado.` : 'Chance alta: nenhum caso nesta UC.',
     nMedia ? `Chance média (${nMedia}): a maior parte de um está dentro do outro (50% ou mais), sem chegar a ser o mesmo desenho. Pode ser redeclaração de parte do imóvel, divisão ou junção de áreas.` : 'Chance média: nenhum caso nesta UC.',
     'Coincidência = área comum ÷ área somada dos dois desenhos. Lotes de assentamento (AST) ficam fora da comparação.',
-    `Titular: ${titMesmo + titOutro === 0 ? 'em nenhum caso foi possível comparar' : `comparado em ${titMesmo + titOutro} de ${itens.length} caso(s) — ${titMesmo} com o mesmo titular do cancelado e ${titOutro} com outro titular (mesmo terreno declarado por outra pessoa: venda, herança ou ocupação, a conferir); nos demais não foi possível comparar`}. A planilha de titulares do SIGUC não tem os CARs mais recentes. Nenhum nome ou CPF entra neste relatório.`,
+    `Titular: ${titMesmo + titOutro === 0 ? 'em nenhum caso foi possível comparar' : `comparado em ${titMesmo + titOutro} de ${itens.length} caso(s) — ${titMesmo} com o mesmo titular do cancelado e ${titOutro} com outro titular (mesmo terreno declarado por outra pessoa: venda, herança ou ocupação, a conferir); nos demais não foi possível comparar`}. A planilha de titulares do Sigabio não tem os CARs mais recentes. Nenhum nome ou CPF entra neste relatório.`,
     `Municípios: ${Object.entries(mun).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${m} (${n})`).join(', ')}.`,
     'Os desenhos são os do WFS público do SICAR, simplificados para o quadro; medidas não registrais. Os filtros da tela não recortam este documento: ele traz a lista inteira da UC.',
   ]

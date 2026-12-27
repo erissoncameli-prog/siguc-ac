@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2F6FB0">
+  <meta name="theme-color" content="#9CCBE6" data-dentro="#2F6FB0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>SIGUC Qualidade da Água</title>
+  <title>Sigabio Qualidade da Água</title>
   <link rel="manifest" href="/pwa/manifest-agua.json">
+  <link rel="icon" href="/pwa/icons/favicon-agua.svg">
   <link rel="apple-touch-icon" href="/pwa/icons/apple-touch-icon-agua.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Fraunces:wght@700&display=swap" rel="stylesheet">
@@ -25,10 +26,7 @@
 
 <!-- ══ TELA: LOGIN ══════════════════════════════════════════════ -->
 <div id="tela-login" class="tela lock-screen" hidden>
-  <div class="lock-logo">
-    <img src="/pwa/icons/icon-agua-512.png" alt="" class="lock-mascote">
-    <span class="lock-titulo">Qualidade da Água</span>
-  </div>
+  <div class="lock-logo cheia"><img src="/pwa/marca/entrada/agua.svg" alt="Sigabio Qualidade da Água" class="lock-entrada"></div>
   <p class="lock-dica">App de Campo — Faça seu login</p>
   <div class="login-form">
     <input type="text" id="login-email" class="login-input" placeholder="E-mail" autocomplete="username">
@@ -44,10 +42,7 @@
 
 <!-- ══ TELA: TROCAR SENHA (1º acesso) ══════════════════════════ -->
 <div id="tela-trocar-senha" class="tela lock-screen" hidden>
-  <div class="lock-logo">
-    <img src="/pwa/icons/icon-agua-512.png" alt="" class="lock-mascote">
-    <span class="lock-titulo">Criar Nova Senha</span>
-  </div>
+  <div class="lock-logo"><img src="/pwa/marca/entrada/agua.svg" alt="Sigabio Qualidade da Água" class="lock-entrada"><span class="lock-titulo">Criar Nova Senha</span></div>
   <p class="lock-dica">Você entrou com uma senha provisória.<br>Crie sua senha pessoal para continuar.</p>
   <div class="login-form">
     <input type="password" id="troca-senha1" class="login-input" placeholder="Nova senha (mín. 6 caracteres)" autocomplete="new-password">
@@ -63,10 +58,7 @@
     <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <div class="lock-logo">
-    <img src="/pwa/icons/icon-agua-512.png" alt="" class="lock-mascote">
-    <span class="lock-titulo">Qualidade da Água</span>
-  </div>
+  <div class="lock-logo"><img src="/pwa/marca/entrada/agua.svg" alt="Sigabio Qualidade da Água" class="lock-entrada"></div>
   <p class="lock-subtitulo" id="lock-nome">Carregando…</p>
   <p class="lock-offline-badge" id="lock-offline" hidden>Modo offline — dados locais</p>
   <p class="lock-dica">Digite seu PIN de campo</p>
@@ -100,10 +92,7 @@
     <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <div class="lock-logo">
-    <img src="/pwa/icons/icon-agua-512.png" alt="" class="lock-mascote">
-    <span class="lock-titulo">Criar PIN de Campo</span>
-  </div>
+  <div class="lock-logo"><img src="/pwa/marca/entrada/agua.svg" alt="Sigabio Qualidade da Água" class="lock-entrada"><span class="lock-titulo">Criar PIN de Campo</span></div>
   <p class="lock-subtitulo" id="pin-setup-nome" style="font-size:1rem;opacity:.75;margin-bottom:4px"></p>
   <p class="lock-dica" id="pin-setup-dica">Escolha um PIN de 4 dígitos</p>
   <div class="pin-display" id="pin-setup-display">
@@ -134,7 +123,7 @@
   <div class="faixa-inst">
     <div class="faixa-logos">
       <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-      <img src="/pwa/icons/icon-agua-512.png" alt="" class="faixa-mascote">
+      <img src="/pwa/marca/apps/agua.svg" alt="" class="faixa-mascote">
       <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
     </div>
   </div>
@@ -706,6 +695,7 @@ function mostrarTela(id, empurrar = true) {
   // A coleta tem o próprio rodapé (Voltar e Continuar): sem a barra, ninguém sai dela sem querer.
   const temNav = !['tela-bloqueio', 'tela-config-pin', 'tela-login', 'tela-trocar-senha', 'tela-form'].includes(id)
   document.getElementById('pill-nav').hidden = !temNav
+  sigucCorBarra(tela?.classList.contains('lock-screen'))
   if (typeof guiaBotaoFlutuanteVisivel === 'function') guiaBotaoFlutuanteVisivel(temNav)
 
   if (empurrar && App.telasHistorico.at(-1) !== id) App.telasHistorico.push(id)
@@ -1021,7 +1011,7 @@ function inserirFaixasInst() {
         <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
         <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
       </div>
-      <img class="faixa-mascote" src="/pwa/icons/icon-agua-512.png" alt="">
+      <img class="faixa-mascote" src="/pwa/marca/apps/agua.svg" alt="">
     </div>`
   ;['tela-historico', 'tela-fila', 'tela-config'].forEach(id => {
     document.getElementById(id)?.insertAdjacentHTML('afterbegin', faixa)
@@ -2862,7 +2852,7 @@ document.addEventListener('DOMContentLoaded', () => {
   verificarConexao()
   setInterval(verificarConexao, 30000)
 
-  document.getElementById('app-versao').textContent = 'SIGUC Qualidade da Água · ' + (window.AGUA_BUILD || `v${APP_VERSAO_WEB} (web)`)
+  document.getElementById('app-versao').textContent = 'Sigabio Qualidade da Água · ' + (window.AGUA_BUILD || `v${APP_VERSAO_WEB} (web)`)
   document.getElementById('app-copyright').textContent = `© ${new Date().getFullYear()} · SEMA-AC`
 
   boot()

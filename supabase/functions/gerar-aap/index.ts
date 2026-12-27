@@ -281,7 +281,7 @@ Deno.serve(async (req) => {
     const metaX     = PG_W - MR
     const aapNum    = p.aap_numero ?? "—"
     const metaLines = [
-      { t: "SIGUC-AC",                               f: fontB, s: 8.5 },
+      { t: "Sigabio",                               f: fontB, s: 8.5 },
       { t: `Emitido: ${fmtDate(p.aap_emitida_em)}`,  f: fontR, s: 8 },
       { t: `AAP: ${aapNum}`,                          f: fontR, s: 8 },
     ]

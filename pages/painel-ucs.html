@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#F3F5F3">
-<title>SIGUC-AC · Painel das UCs</title>
+<title>Sigabio · Painel das UCs</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/painel-ucs.css">
@@ -368,7 +368,7 @@ async function puExportar(btn) {
     const f = _pu.f
     const linhas = pucsOrdenar(pucsMontar(_pu.d, f), f.ordem)
     const car = pucsCarPeriodo(_pu.d, f.de, f.ate)
-    const wb = new ExcelJS.Workbook(); wb.creator = 'SIGUC-AC'
+    const wb = new ExcelJS.Workbook(); wb.creator = 'Sigabio'
     const cab = ws => { ws.getRow(1).font = { bold: true }; ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6EFE9' } }; ws.views = [{ state: 'frozen', ySplit: 1 }] }
     const r = wb.addWorksheet('Ranking')
     r.columns = [

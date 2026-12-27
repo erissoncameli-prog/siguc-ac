@@ -102,7 +102,7 @@ async function aguaRelMontarXlsx(rel, labelBacia, periodoTxt, cab, protocolo) {
   const colunas = _agxlsxColunasAtivas(coletas)
 
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'SIGUC-AC'
+  wb.creator = 'Sigabio'
   wb.created = new Date()
 
   // ── Aba 1: Coletas ────────────────────────────────────────────
@@ -149,7 +149,7 @@ async function aguaRelMontarXlsx(rel, labelBacia, periodoTxt, cab, protocolo) {
   ]
   linhasResumo.forEach(([k, v]) => wsR.addRow({ k, v }))
   wsR.getColumn(1).eachCell(cell => { cell.font = { bold: true } })
-  wsR.insertRow(1, { k: cab?.secretaria || 'SIGUC-AC', v: 'Qualidade da Água — Coletas' })
+  wsR.insertRow(1, { k: cab?.secretaria || 'Sigabio', v: 'Qualidade da Água — Coletas' })
   wsR.getRow(1).eachCell(cell => {
     cell.font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } }
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AGXLSX_COR_CABECALHO } }

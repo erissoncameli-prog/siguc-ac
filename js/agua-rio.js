@@ -274,12 +274,10 @@
         // Com alpha alto o filete vira agulha brilhante e disputa a
         // leitura com os dígitos; o volume vem da quantidade, não do
         // brilho de cada um.
-        var a = brilho * entra * sai * marg * (p.esp ? 0.18 : 0.070);
+        var a = brilho * entra * sai * marg * (p.esp ? 0.12 : 0.045);
         if (a <= 0.002) continue;
 
-        ctx.strokeStyle = p.esp
-          ? 'rgba(233,249,255,' + a.toFixed(3) + ')'
-          : 'rgba(146,214,250,' + a.toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(23,19,15,' + a.toFixed(3) + ')';   // tinta da marca sobre o papel azul
         ctx.lineWidth = p.esp ? p.larg * 0.85 : p.larg;
         ctx.beginPath();
         ctx.moveTo(p.px, p.py);
@@ -296,7 +294,7 @@
         var R = idade * _ONDA_VEL;
         var af = Math.pow(1 - q, 1.7);
 
-        ctx.strokeStyle = 'rgba(198,238,255,' + (0.34 * af).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(23,19,15,' + (0.34 * af).toFixed(3) + ')';
         ctx.lineWidth = 2.2 * (1 - q * 0.55);
         ctx.beginPath();
         ctx.arc(o.x, o.y, R, 0, Math.PI * 2);
@@ -304,7 +302,7 @@
 
         // Segundo anel, mais lento — dá o "capilar" da água batida
         if (R > 16) {
-          ctx.strokeStyle = 'rgba(198,238,255,' + (0.16 * af).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(23,19,15,' + (0.16 * af).toFixed(3) + ')';
           ctx.lineWidth = 1.3;
           ctx.beginPath();
           ctx.arc(o.x, o.y, R * 0.62, 0, Math.PI * 2);
@@ -315,8 +313,8 @@
         if (idade < 0.26) {
           var fa = (1 - idade / 0.26) * 0.30;
           var g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, 30);
-          g.addColorStop(0, 'rgba(226,246,255,' + fa.toFixed(3) + ')');
-          g.addColorStop(1, 'rgba(226,246,255,0)');
+          g.addColorStop(0, 'rgba(23,19,15,' + fa.toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(23,19,15,0)');
           ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(o.x, o.y, 30, 0, Math.PI * 2);
@@ -333,7 +331,7 @@
         d2.x += d2.vx * dt;
         d2.y += d2.vy * dt;
         var ga = (1 - d2.vida / d2.maxVida) * 0.55;
-        ctx.fillStyle = 'rgba(233,249,255,' + ga.toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(23,19,15,' + ga.toFixed(3) + ')';
         ctx.beginPath();
         ctx.arc(d2.x, d2.y, d2.r, 0, Math.PI * 2);
         ctx.fill();

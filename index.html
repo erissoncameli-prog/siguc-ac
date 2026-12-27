@@ -3,20 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIGUC-AC — Sistema de Gestão de Unidades de Conservação</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<title>Sigabio — Gestão Ambiental e Biodiversidade do Acre</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --floresta:#0A1A0F; --floresta-m:#0F2218; --verde:#1F4E2C; --verde-m:#2D6A4F; --verde-c:#52B788;
-  --ouro:#C9A84C; --ouro-c:#F0CB6A; --ouro-dim:rgba(201,168,76,.14);
-  --t1:#F4EFE6; --t2:rgba(244,239,230,.62); --t3:rgba(244,239,230,.32); --bdr:rgba(244,239,230,.10);
-  --ff-display:'Fraunces',Georgia,serif; --ff-ui:'DM Sans',system-ui,sans-serif;
+  --tinta:#17130F; --t2:#5A534B; --lin:#CFCAC2;   /* marca Sigabio: tinta sobre papel branco (docs/marca/README.md) */
+  --ff-ui:'DM Sans',system-ui,sans-serif;
 }
 html,body{height:100%}
-body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;background:var(--floresta)}
+body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;background:var(--tinta)}
 
-.painel-esq{flex:1;position:relative;overflow:hidden;background:var(--floresta)}
+.painel-esq{flex:1;position:relative;overflow:hidden;background:var(--tinta)}
 .painel-conteudo{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:26px 34px;pointer-events:none}
 .painel-conteudo button{pointer-events:auto}
 
@@ -30,69 +28,49 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 .painel-esq::after{content:'';position:absolute;inset:0 0 auto;height:200px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(4,12,7,.72),rgba(4,12,7,.4) 50%,rgba(4,12,7,0))}
 .painel-esq.ti-em-video::after{height:112px;opacity:.75}
 
-.projeto-info{margin-top:auto;background:rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-left:2px solid var(--ouro);border-radius:10px;padding:15px 20px}
-.proj-badge{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro-c);margin-bottom:8px;display:flex;align-items:center;gap:7px}
-.proj-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--ouro-c);flex-shrink:0;animation:pulso 2.5s ease-in-out infinite}
+.projeto-info{margin-top:auto;background:rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-radius:4px;padding:15px 20px}
+.proj-badge{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.86);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.proj-badge-dot{width:5px;height:5px;border-radius:50%;background:#fff;flex-shrink:0;animation:pulso 2.5s ease-in-out infinite}
 @keyframes pulso{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
-.proj-nome{font-family:var(--ff-display);font-size:clamp(13px,1.15vw,15.5px);font-weight:500;font-style:italic;color:#fff;line-height:1.45;margin-bottom:5px}
+.proj-nome{font-size:clamp(14px,1.2vw,16.5px);font-weight:600;color:#fff;line-height:1.45;margin-bottom:5px}
 .proj-sub{font-size:12px;color:rgba(255,255,255,.78);margin-bottom:12px}
 .ti-linha{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
 
-.painel-dir{width:440px;flex-shrink:0;background:linear-gradient(160deg,#122019 0%,#0A1A0F 55%,#081410 100%);display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden auto;border-left:1px solid rgba(201,168,76,.18)}
-@keyframes blobA{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-28px,18px) scale(1.08)}66%{transform:translate(14px,-24px) scale(0.94)}}
-@keyframes blobB{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(22px,-18px) scale(1.06)}75%{transform:translate(-16px,22px) scale(0.96)}}
-.painel-dir::before{content:'';position:absolute;bottom:-80px;right:-80px;width:420px;height:420px;background:radial-gradient(ellipse at 60% 60%,rgba(45,106,79,.26) 0%,transparent 65%);pointer-events:none;z-index:0;animation:blobA 16s ease-in-out infinite}
-.painel-dir::after{content:'';position:absolute;top:-80px;left:-60px;width:340px;height:340px;background:radial-gradient(ellipse at 38% 38%,rgba(201,168,76,.10) 0%,transparent 65%);pointer-events:none;z-index:0;animation:blobB 20s ease-in-out infinite}
-
-.login-box{width:100%;max-width:360px;margin:auto;position:relative;z-index:1;background:rgba(244,239,230,.045);border:1px solid rgba(244,239,230,.10);border-radius:22px;padding:28px 30px 24px;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 8px 48px rgba(0,0,0,.32),inset 0 1px 0 rgba(244,239,230,.09),inset 0 -1px 0 rgba(0,0,0,.12)}
-.siguc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
-.siguc-wordmark{display:flex;align-items:center;gap:10px}
-.siguc-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--verde-m) 0%,var(--verde-c) 100%);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 14px rgba(82,183,136,.28)}
-.siguc-name{font-size:11px;font-weight:600;color:var(--t1);letter-spacing:.18em;text-transform:uppercase}
-.siguc-name-sub{font-size:11px;color:var(--t2);letter-spacing:.04em;margin-top:2px}
+.painel-dir{width:440px;flex-shrink:0;background:#fff;color:var(--tinta);display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden auto}
+.login-box{width:100%;max-width:340px;margin:auto}
+.marca{margin-bottom:32px}
+.marca img{display:block;height:96px;width:auto;max-width:100%}
 
 .login-head{margin-bottom:22px}
-.login-titulo{font-family:Arial,Helvetica,sans-serif !important;font-size:clamp(28px,2.6vw,36px);font-weight:700;line-height:1.12;color:var(--t1);letter-spacing:-.01em;margin-bottom:7px}
-.login-sub{font-size:12px;font-weight:300;color:var(--t2);letter-spacing:.01em}
-.erro-msg{background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.28);color:#FCA5A5;border-radius:7px;padding:10px 13px;font-size:11.5px;margin-bottom:18px;display:none;line-height:1.5}
+.login-titulo{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;margin-bottom:6px}
+.login-sub{font-size:14px;color:var(--t2)}
+.erro-msg{background:#FDECEA;border:1px solid #F5C2BC;color:#7A1A12;border-radius:4px;padding:10px 13px;font-size:13px;margin-bottom:18px;display:none;line-height:1.5}
 
 .form-group{margin-bottom:18px}
-.form-label{display:block;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,239,230,.72);margin-bottom:8px}
-.form-input{width:100%;height:48px;background:rgba(255,255,255,.06);border:1.5px solid rgba(244,239,230,.13);border-radius:10px;padding:0 14px;font-size:14px;font-weight:400;color:var(--t1);outline:none;transition:background .22s,border-color .22s,box-shadow .22s}
-.form-input:hover{background:rgba(255,255,255,.08);border-color:rgba(244,239,230,.22)}
-.form-input:focus{background:rgba(255,255,255,.09);border-color:rgba(201,168,76,.55);box-shadow:0 0 0 3.5px rgba(201,168,76,.15)}
-.form-input::placeholder{color:rgba(244,239,230,.55);font-size:13px}
-.form-input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #14261a inset;-webkit-text-fill-color:var(--t1);caret-color:var(--t1)}
+.form-label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.form-input{width:100%;height:48px;background:#fff;border:1.5px solid #8B847A;border-radius:4px;padding:0 14px;font:400 15px var(--ff-ui);color:var(--tinta);outline:none;transition:border-color .2s,box-shadow .2s}
+.form-input:hover{border-color:var(--tinta)}
+.form-input:focus{border-color:var(--tinta);box-shadow:0 0 0 2px var(--tinta)}
+.form-input::placeholder{color:#756E64}
 
-@keyframes shimmerBtn{from{left:-80%}to{left:140%}}
-.btn-login{width:100%;height:48px;margin-top:10px;background:linear-gradient(135deg,var(--ouro-c) 0%,#B8943E 100%);color:#0A1A0F;border:none;border-radius:10px;font-size:13.5px;font-weight:600;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 22px rgba(201,168,76,.28);transition:all .22s;position:relative;overflow:hidden}
-.btn-login::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:skewX(-18deg);opacity:0;transition:opacity .1s}
-.btn-login:hover::after{opacity:1;animation:shimmerBtn .52s ease forwards}
-.btn-login:hover{box-shadow:0 6px 32px rgba(201,168,76,.46);transform:translateY(-1px)}
-.btn-login:active{transform:translateY(0);box-shadow:none}
-.btn-login:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.btn-login{width:100%;height:50px;margin-top:10px;background:var(--tinta);color:#fff;border:none;border-radius:4px;font:600 15px var(--ff-ui);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s}
+.btn-login:hover{background:#3A332B}
+.btn-login:disabled{opacity:.55;cursor:not-allowed}
 
-.pesq-link{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:rgba(82,183,136,.07);border:1px solid rgba(82,183,136,.22);border-radius:10px;text-decoration:none;transition:background .2s,border-color .2s}
-.pesq-link:hover{background:rgba(82,183,136,.13);border-color:rgba(82,183,136,.36)}
-.pesq-link strong{display:block;font-size:12px;color:#52B788;font-weight:700;margin-bottom:2px}
-.pesq-link span{display:block;font-size:12.5px;line-height:1.4;color:rgba(244,239,230,.78)}
-.pesq-link svg{width:18px;height:18px;flex:none;color:#52B788;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pesq-link:focus-visible,.btn-login:focus-visible,.login-footer a:focus-visible{outline:2px solid var(--ouro-c);outline-offset:2px}
+.pesq-link{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid var(--lin);border-radius:4px;text-decoration:none;color:var(--tinta);transition:border-color .2s}
+.pesq-link:hover{border-color:var(--tinta)}
+.pesq-link strong{display:block;font-size:14px;font-weight:700;margin-bottom:2px}
+.pesq-link span{display:block;font-size:14px;line-height:1.4;color:var(--t2)}
+.pesq-link strong{color:var(--tinta)}
+.pesq-link svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pesq-link:focus-visible,.btn-login:focus-visible,.login-footer a:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
 
-.login-footer{margin-top:18px;text-align:center;text-wrap:balance;font-size:11px;color:var(--t2);line-height:1.55}
+.login-footer{margin-top:20px;text-align:center;text-wrap:balance;font-size:12px;color:var(--t2);line-height:1.6}
 @keyframes spin{to{transform:rotate(360deg)}}
-.spinner-sm{width:15px;height:15px;border:2px solid rgba(10,26,15,.3);border-top-color:#0A1A0F;border-radius:50%;animation:spin .6s linear infinite;display:none}
-
-@keyframes fadeUp{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
-.siguc-header{animation:fadeUp .5s .06s ease both}
-.login-head{animation:fadeUp .5s .16s ease both}
-.form-group:nth-of-type(1){animation:fadeUp .5s .26s ease both}
-.form-group:nth-of-type(2){animation:fadeUp .5s .33s ease both}
-.btn-login{animation:fadeUp .5s .40s ease both}
-.login-footer{animation:fadeUp .5s .50s ease both}
+.spinner-sm{width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
 
 @media(max-width:900px){
-  body{flex-direction:column;overflow:auto;background:#1F4E2C}
+  body{flex-direction:column;overflow:auto;background:var(--tinta)}
   html,body{height:auto}
   :root{--quadro:min(360px,93vw)} /* acompanha a largura: em tela estreita o vídeo perderia as laterais */
   .painel-esq{height:var(--quadro);min-height:var(--quadro);max-height:var(--quadro);flex:none}
@@ -107,26 +85,9 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
   .painel-esq.ti-em-video .ti-veu{opacity:1;background:linear-gradient(to bottom,rgba(4,12,7,0) 72%,rgba(4,12,7,.86) 84%)}
   .ti-linha{flex-direction:column;align-items:center}
   .ti-texto,.ti-controles{justify-content:center;text-align:center}
-  .painel-dir{width:100%;min-height:calc(100vh - var(--quadro) + 28px);background:#ffffff !important;border-radius:28px 28px 0 0;border-left:none !important;padding:0;margin-top:-28px;position:relative;z-index:1;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:0 -6px 32px rgba(0,0,0,.12)}
-  .painel-dir::before,.painel-dir::after{display:none}
-  .login-box::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#E5E7EB;margin:0 auto 22px}
-  .login-box{max-width:none;width:100%;padding:18px 26px 44px;background:transparent;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-  .siguc-name{color:#0A1A0F}
-  .siguc-name-sub{color:#5B6A62}
-  .login-titulo{color:#0A1A0F;font-size:32px}
-  .login-sub{color:#5B6A62}
-  .form-label{color:#5B6A62}
-  .form-input{color:#111827;background:rgba(0,0,0,.035);border:1.5px solid #E5E7EB}
-  .form-input:focus{background:#fff;border-color:#52B788;box-shadow:0 0 0 3.5px rgba(82,183,136,.14)}
-  .btn-login{background:linear-gradient(135deg,#1F4E2C 0%,#2D6A4F 100%);color:#fff;box-shadow:0 4px 20px rgba(31,78,44,.28)}
-  .spinner-sm{border-color:rgba(255,255,255,.25);border-top-color:#fff}
-  .login-footer{color:#5B6A62}
-  .form-input::placeholder{color:#76827B}
-  .pesq-link{background:#F1F8F4;border-color:#BFDDCB}
-  .pesq-link:hover{background:#E4F2EA;border-color:#8FC3A6}
-  .pesq-link strong{color:#1F6B45}
-  .pesq-link span{color:#33443B}
-  .pesq-link svg{color:#1F6B45}
+  .painel-dir{width:100%;min-height:calc(100vh - var(--quadro));padding:28px 24px 40px;align-items:flex-start}
+  .login-box{max-width:440px;margin:0 auto}
+  .marca{margin-bottom:24px} .marca img{height:76px}
   .logos-topo{padding:6px 12px;gap:12px;margin:0 auto;border-radius:10px}
   .logos-topo img{height:24px}
   .logos-topo.sem-placa{padding:0;gap:18px}
@@ -153,7 +114,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
         <div class="proj-badge-dot"></div>
         SEMA/AC · Governo do Estado do Acre
       </div>
-      <div class="proj-nome">Sistema de Gestão de Unidades de Conservação Estaduais do Acre</div>
+      <div class="proj-nome">Gestão Ambiental e Biodiversidade do Acre</div>
       <div class="proj-sub">Rio Branco, Acre — Secretaria de Estado do Meio Ambiente</div>
       <div class="ti-linha">
         <div class="ti-texto" id="ti-texto"></div>
@@ -166,20 +127,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 <!-- PAINEL DIREITO — login -->
 <div class="painel-dir">
   <div class="login-box">
-    <div class="siguc-header">
-      <div class="siguc-wordmark">
-        <div class="siguc-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            <polyline points="9 22 9 12 15 12 15 22"/>
-          </svg>
-        </div>
-        <div>
-          <div class="siguc-name">SIGUC-AC</div>
-          <div class="siguc-name-sub">Gestão de UCs · SEMA/AC</div>
-        </div>
-      </div>
-    </div>
+    <div class="marca"><img src="pwa/marca/horizontal.svg" alt="Sigabio" width="256" height="96"></div>
 
     <div class="login-head">
       <div class="login-titulo">Entrar no sistema</div>
@@ -187,7 +135,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
     </div>
 
     <div class="erro-msg" id="erro-msg"></div>
-    <div id="aviso-inatividade" style="display:none;background:rgba(217,119,6,.09);border:1px solid rgba(217,119,6,.35);color:#92400E;border-radius:7px;padding:10px 13px;font-size:11.5px;margin-bottom:18px;line-height:1.5">
+    <div id="aviso-inatividade" style="display:none;background:rgba(217,119,6,.09);border:1px solid rgba(217,119,6,.35);color:#92400E;border-radius:4px;padding:10px 13px;font-size:13px;margin-bottom:18px;line-height:1.5">
       Sua sessão foi encerrada por inatividade. Faça login novamente.
     </div>
 
@@ -212,7 +160,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 
     <div class="login-footer">
       Acesso restrito a servidores e colaboradores autorizados<br>
-      SEMA/AC · Sistema de Unidades de Conservação Estaduais<br>
+      SEMA/AC · Gestão Ambiental e Biodiversidade do Acre<br>
       <a href="pages/privacidade.html" style="color:inherit;text-decoration:underline">Política de Privacidade</a>
     </div>
   </div>

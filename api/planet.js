@@ -52,7 +52,7 @@ async function handleTiles(req, res) {
   try {
     const r = await fetch(url, {
       signal: AbortSignal.timeout(15000),
-      headers: { 'User-Agent': 'SIGUC-AC/1.0 (SEMA-AC)' },
+      headers: { 'User-Agent': 'Sigabio/1.0 (SEMA-AC)' },
     });
     if (!r.ok) { tileVazio(res, `upstream-${r.status}`); return; }
 
@@ -87,7 +87,7 @@ async function buscarMosaicos(filtro) {
     headers: {
       // Basemaps API aceita a chave como usuário no Basic Auth (senha vazia).
       'Authorization': 'Basic ' + Buffer.from(`${PLANET_KEY}:`).toString('base64'),
-      'User-Agent': 'SIGUC-AC/1.0 (SEMA-AC)',
+      'User-Agent': 'Sigabio/1.0 (SEMA-AC)',
     },
     signal: AbortSignal.timeout(15000),
   });

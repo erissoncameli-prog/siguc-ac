@@ -20,7 +20,7 @@ function pjrExtras(itens) {
       : { tipo: t, geom: it.geometria, cor, preenchimento: t === 'area' ? cor : 'none', opacidade: 0.22, espessura: t === 'linha' ? 0.7 : 0.55 })
     legenda.push({ simbolo: t === 'ponto' ? 'circle' : t === 'linha' ? 'line' : 'rect', cor, opacidade: t === 'area' ? 0.3 : 1, label: it.nome || 'Item' })
   })
-  return { rotulo: 'Itens do projeto', fonte: 'SIGUC-AC (desenhados pela equipe do projeto)', desenhos, legenda }
+  return { rotulo: 'Itens do projeto', fonte: 'Sigabio (desenhados pela equipe do projeto)', desenhos, legenda }
 }
 
 function pjrBbox(itens) {

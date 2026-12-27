@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#F3F5F3">
-<title>SIGUC-AC — Mapa das Unidades de Conservação</title>
+<title>Sigabio — Mapa das Unidades de Conservação</title>
 <link href="../css/global.css" rel="stylesheet">
 <link rel="stylesheet" href="../css/mesa.css">
 <script src="../js/tema.js"></script>
@@ -7642,7 +7642,7 @@ async function _zonasImprimir(){
       </div>
       <div class="rel-aviso">Fonte: PRODES/INPE (TerraBrasilis), polígonos de desmatamento cruzados com o zoneamento cadastrado no sistema. O percentual é calculado sobre a área de cada zona. Uma UC pode ter mais de um polígono por zona; eles são somados.</div>
     </div>
-    <div class="rel-pag-rodape"><span>${escHtml(cab.secretaria)} · ${escHtml(cab.siglaDiret)} · ${escHtml(cab.siglaDep)}</span><span>SIGUC-AC · Prot. ${escHtml(protocolo)} · Emitido em ${hoje}</span></div>
+    <div class="rel-pag-rodape"><span>${escHtml(cab.secretaria)} · ${escHtml(cab.siglaDiret)} · ${escHtml(cab.siglaDep)}</span><span>Sigabio · Prot. ${escHtml(protocolo)} · Emitido em ${hoje}</span></div>
   </div>`;
   document.getElementById('zonas-relatorio-overlay')?.remove();
   relAbrirPreview({ titulo: 'Desmatamento por zona de manejo — ' + r.escopo, modo: 'ZONEAMENTO', html });

@@ -62,7 +62,7 @@ function montarHtml(linhas: any[], dataTxt: string): string {
   return `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;color:#111827">
     <h2 style="font-size:17px;margin:0 0 4px">Monitoramento hidrometeorológico — ${esc(dataTxt)}</h2>
     <p style="color:#6B7280;font-size:12.5px;margin:0 0 14px">
-      SIGUC-AC · Departamento de Recursos Hídricos e Qualidade Ambiental (SEMA-AC)</p>
+      Sigabio · Departamento de Recursos Hídricos e Qualidade Ambiental (SEMA-AC)</p>
     ${emCota.length
       ? `<div style="background:#FEF3C7;border:1px solid #FCD34D;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px">
           <strong>${emCota.length} rio(s) com estação acima de cota:</strong>
@@ -82,7 +82,7 @@ function montarHtml(linhas: any[], dataTxt: string): string {
       Cotas de atenção, alerta e inundação são valores cadastrados por estação; a classificação é feita
       pelo banco comparando a leitura com essas cotas. Estação sem cota cadastrada não é classificada —
       e isso não significa nível normal.<br>
-      Mensagem automática do SIGUC-AC. Para alterar quem recebe, use Configurações › Qualidade da Água.</p>
+      Mensagem automática do Sigabio. Para alterar quem recebe, use Configurações › Qualidade da Água.</p>
   </div>`
 }
 
@@ -109,14 +109,14 @@ Deno.serve(async () => {
 
     const emCota = (linhas ?? []).filter((l: any) => Number(l.estacoes_em_cota) > 0)
     const assunto = emCota.length
-      ? `[SIGUC] Rios em cota (${emCota.length}) — ${dataTxt}`
-      : `[SIGUC] Monitoramento de rios — ${dataTxt}`
+      ? `[Sigabio] Rios em cota (${emCota.length}) — ${dataTxt}`
+      : `[Sigabio] Monitoramento de rios — ${dataTxt}`
 
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: 'SIGUC-AC Recursos Hídricos <alertas@siguc.sema.ac.gov.br>',
+        from: 'Sigabio Recursos Hídricos <alertas@siguc.sema.ac.gov.br>',
         to: emails,
         subject: assunto,
         html: montarHtml(linhas ?? [], dataTxt),

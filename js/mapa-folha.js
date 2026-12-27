@@ -523,7 +523,7 @@ function folTimbreSVG(W, m, timbre, { modulo = 'Mapa das Unidades de Conservaç�
   svg += _folTexto(xc, top + 3.6, `${cab.secretaria} — ${cab.siglaSecr}`, 9.5, { ancora: 'middle', negrito: true, cor: FOLHA_COR.marca })
   svg += _folTexto(xc, top + 7.2, cab.diretoria, 7, { ancora: 'middle', cor: FOLHA_COR.suave })
   svg += _folTexto(xc, top + 10.4, `${cab.departamento} · ${modulo}`, 6.5, { ancora: 'middle', cor: FOLHA_COR.fraco })
-  svg += _folTexto(W - m, m + 1.4, `SIGUC-AC${protocolo ? ' · Prot. ' + protocolo : ''}`, 6, { ancora: 'end', cor: FOLHA_COR.fraco })
+  svg += _folTexto(W - m, m + 1.4, `Sigabio${protocolo ? ' · Prot. ' + protocolo : ''}`, 6, { ancora: 'end', cor: FOLHA_COR.fraco })
   const yl = top + hLogo + 2
   svg += `<line x1="${m}" y1="${_folF(yl)}" x2="${W - m}" y2="${_folF(yl)}" stroke="${FOLHA_COR.marca}" stroke-width="0.5"/>`
   return { svg, altura: yl - m }
@@ -531,7 +531,7 @@ function folTimbreSVG(W, m, timbre, { modulo = 'Mapa das Unidades de Conservaç�
 function folRodapeSVG(W, H, m, { cab, protocolo, pagina = 1, total = 1 } = {}) {
   const y = H - m + 1
   return `<line x1="${m}" y1="${_folF(y - 3.6)}" x2="${W - m}" y2="${_folF(y - 3.6)}" stroke="${FOLHA_COR.linha}" stroke-width="0.2"/>`
-    + _folTexto(m, y, `${cab ? cab.secretaria + ' · ' + cab.siglaDiret : 'SEMA-AC'} · SIGUC-AC`, 6.5, { cor: FOLHA_COR.fraco })
+    + _folTexto(m, y, `${cab ? cab.secretaria + ' · ' + cab.siglaDiret : 'SEMA-AC'} · Sigabio`, 6.5, { cor: FOLHA_COR.fraco })
     + _folTexto(W - m, y, `Página ${pagina} de ${total}${protocolo ? ' · Prot. ' + protocolo : ''}`, 6.5, { ancora: 'end', cor: FOLHA_COR.fraco })
 }
 
@@ -709,7 +709,7 @@ async function folMontar(opts) {
   {
     const w = colunas[0].w
     const quando = new Date()
-    const txt = `Elaborado ${opts.elaborador ? 'por ' + opts.elaborador + ' ' : ''}em ${quando.toLocaleDateString('pt-BR')} às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, no SIGUC-AC${opts.origem ? ' — ' + opts.origem : ''}.`
+    const txt = `Elaborado ${opts.elaborador ? 'por ' + opts.elaborador + ' ' : ''}em ${quando.toLocaleDateString('pt-BR')} às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, no Sigabio${opts.origem ? ' — ' + opts.origem : ''}.`
     let y = _folPt(7) + 1.4, s = cab7('Elaboração')
     const p = _folParagrafo(0, y, txt, w, 6.2); s += p.svg; y += p.altura
     blocos.push({ id: 'elaboracao', altura: y + 1, svg: s })

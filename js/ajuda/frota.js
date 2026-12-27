@@ -47,7 +47,7 @@
       resumo: 'Peça um veículo para uma viagem a trabalho e acompanhe a resposta do setor de transporte.',
       partes: [
         { titulo: 'O pedido', alvo: '#f-destino', dentro: PEDIR, texto: 'Preencha quem vai, para onde, por que e quando. Os campos com * são obrigatórios.' },
-        { titulo: 'Passageiros', alvo: '#fp-nome', dentro: PEDIR, texto: 'Ao escrever o nome, o SIGUC procura quem já é cadastrado. Se alguém precisa de apoio, como cadeira de rodas, marque ali: o transporte escolhe o veículo certo.' },
+        { titulo: 'Passageiros', alvo: '#fp-nome', dentro: PEDIR, texto: 'Ao escrever o nome, o Sigabio procura quem já é cadastrado. Se alguém precisa de apoio, como cadeira de rodas, marque ali: o transporte escolhe o veículo certo.' },
         { titulo: 'Minhas viagens', alvo: '[data-modo="minhas"]', texto: 'Seus pedidos e viagens, com a situação de cada um. O número é quantos ainda não terminaram.' },
       ],
       palavras: ['escala', 'nao_realizada'],
@@ -59,7 +59,7 @@
           { titulo: 'Local exato', alvo: '#f-destino', dentro: PEDIR, acao: 'escrever', texto: 'O motorista usa isto para chegar: sede da UC, endereço ou ponto conhecido.', faca: 'escreva o local.' },
           { titulo: 'Motivo da viagem', alvo: '#f-finalidade', dentro: PEDIR, acao: 'escrever', texto: 'Diga o que será feito. É o que o transporte lê para decidir.', faca: 'escreva o motivo.' },
           { titulo: 'Saída', alvo: '#f-saida', dentro: PEDIR, acao: 'escrever', texto: 'Escolha o dia e a hora em que o veículo precisa estar pronto.', faca: 'escolha a data e a hora.' },
-          { titulo: 'Volta', alvo: '#f-retorno', dentro: PEDIR, acao: 'escrever', texto: 'Com as duas datas, o SIGUC mostra se há veículo livre.', faca: 'escolha a data e a hora.' },
+          { titulo: 'Volta', alvo: '#f-retorno', dentro: PEDIR, acao: 'escrever', texto: 'Com as duas datas, o Sigabio mostra se há veículo livre.', faca: 'escolha a data e a hora.' },
           { titulo: 'Agora é com você', alvo: '#btn-solicitar', dentro: PEDIR, texto: 'Confira e clique em **Enviar o pedido**. A resposta chega no sino e em **Minhas viagens**.', nota: 'O guia não envia por você.' },
         ] },
         { slug: 'frota-acompanhar', titulo: 'Acompanhar ou cancelar meu pedido', icone: 'clock', versao: 2, soMostrar: true, passos: [
@@ -145,7 +145,7 @@
       partes: [
         { titulo: 'Uma lista só', alvo: '#fmn-grupos', texto: 'Defeitos, revisões e ordens de serviço juntos, separados pelo que falta fazer. O mais urgente vem primeiro.' },
         { titulo: 'Defeitos', texto: 'O que os motoristas avisaram pelo app. O botão amarelo abre a ordem de serviço já preenchida. **Descartar** é para aviso repetido ou já resolvido.' },
-        { titulo: 'Revisões', texto: 'De quanto em quanto tempo ou quilômetros cada revisão deve ser feita. O SIGUC avisa quando está perto.' },
+        { titulo: 'Revisões', texto: 'De quanto em quanto tempo ou quilômetros cada revisão deve ser feita. O Sigabio avisa quando está perto.' },
         { titulo: 'Ordens de serviço', texto: 'Cada conserto ou revisão, com oficina, peças e custo.' },
         { titulo: 'Filtros', alvo: '#fmn-area', texto: FILTROS },
       ],
@@ -161,11 +161,11 @@
           { titulo: 'Agora é com você', alvo: '.imt-ov [data-ok]', dentro: NOVA_OS, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
         { slug: 'frota-plano', titulo: 'Programar uma revisão', icone: 'clock', versao: 2, ...EDITA, requer: '[data-fmn="plano"]', passos: [
-          { titulo: 'Abra a revisão', alvo: '[data-fmn="plano"]', acao: 'clique', texto: 'Com ela, o SIGUC lembra na hora certa.', faca: 'clique em **Programar revisão**.' },
+          { titulo: 'Abra a revisão', alvo: '[data-fmn="plano"]', acao: 'clique', texto: 'Com ela, o Sigabio lembra na hora certa.', faca: 'clique em **Programar revisão**.' },
           { titulo: 'Escolha o veículo', alvo: '#pl-veiculo', dentro: NOVO_PL, acao: 'escrever', texto: 'Programe cada tipo de revisão do veículo em separado.', faca: 'escolha o veículo.' },
           { titulo: 'O que será feito', alvo: '#pl-item', dentro: NOVO_PL, acao: 'escrever', texto: 'Por exemplo, **Troca de óleo**.', faca: 'escreva o serviço.' },
           { titulo: 'De quanto em quanto', alvo: '#pl-intervalo-uso', dentro: NOVO_PL, texto: 'Informe os quilômetros, os meses ou os dois. Vale o que chegar primeiro.' },
-          { titulo: 'Última vez', alvo: '#pl-ultima-uso', dentro: NOVO_PL, texto: 'Diga quando foi a última. É daí que o SIGUC conta a próxima.' },
+          { titulo: 'Última vez', alvo: '#pl-ultima-uso', dentro: NOVO_PL, texto: 'Diga quando foi a última. É daí que o Sigabio conta a próxima.' },
           { titulo: 'Agora é com você', alvo: '.imt-ov [data-ok]', dentro: NOVO_PL, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
       ],
@@ -209,7 +209,7 @@
           { titulo: 'Número', alvo: '#c-numero', dentro: CONTRATO, acao: 'escrever', texto: 'Como está no documento. Ao lado, o nome do posto.', faca: 'escreva o número.' },
           { titulo: 'Fonte de recurso', alvo: '#c-fonte', dentro: CONTRATO, texto: 'Escolha de onde vem o dinheiro.' },
           { titulo: 'Vigência', alvo: '#c-vigencia-inicio', dentro: CONTRATO, texto: 'As datas de início e fim do contrato.' },
-          { titulo: 'Valor global', alvo: '#c-valor-global', dentro: CONTRATO, texto: 'Se você informar, o SIGUC desconta cada abastecimento validado e mostra o saldo.' },
+          { titulo: 'Valor global', alvo: '#c-valor-global', dentro: CONTRATO, texto: 'Se você informar, o Sigabio desconta cada abastecimento validado e mostra o saldo.' },
           { titulo: 'Agora é com você', alvo: '#btn-salvar-contrato', dentro: CONTRATO, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
         { slug: 'frota-fonte', titulo: 'Cadastrar uma fonte de recurso', icone: 'plus', versao: 1, ...EDITA, requer: '[onclick="abrirFonte(null)"]', passos: [
@@ -236,7 +236,7 @@
           { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalVeiculo()"]', dentro: VEICULOS, acao: 'clique', texto: 'Tenha o documento do veículo em mãos.', faca: 'clique em **Novo Veículo**.' },
           { titulo: 'Placa', alvo: '#v-placa', dentro: NOVO_VEI, acao: 'escrever', texto: 'Ao lado, escolha o tipo. O medidor certo é escolhido junto.', faca: 'escreva a placa.' },
           { titulo: 'Modelo', alvo: '#v-modelo', dentro: NOVO_VEI, acao: 'escrever', texto: 'Escreva como no documento, por exemplo **Hilux SW4**.', faca: 'escreva o modelo.' },
-          { titulo: 'Quantos passageiros cabem', alvo: '#v-capacidade', dentro: NOVO_VEI, texto: 'Conte **sem o motorista**. Num carro de 5 lugares, são 4. O SIGUC usa este número para dividir os grupos.' },
+          { titulo: 'Quantos passageiros cabem', alvo: '#v-capacidade', dentro: NOVO_VEI, texto: 'Conte **sem o motorista**. Num carro de 5 lugares, são 4. O Sigabio usa este número para dividir os grupos.' },
           { titulo: 'Medidor', alvo: '#v-uso', dentro: NOVO_VEI, texto: 'Quanto o hodômetro marca hoje. As revisões contam a partir daqui.' },
           { titulo: 'Setor', alvo: '#v-setor', dentro: NOVO_VEI, texto: 'O setor do veículo. Marque **Veículo dedicado** só se o uso for exclusivo daquele setor.' },
           { titulo: 'Agora é com você', alvo: '#btn-salvar-veiculo', dentro: NOVO_VEI, texto: 'Confira e clique em **Salvar**. Depois, cadastre os vencimentos em **Docs**.', nota: NAO_SALVA },

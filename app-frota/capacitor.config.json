@@ -1,6 +1,6 @@
 {
   "appId": "br.gov.ac.sema.siguc.frota",
-  "appName": "SIGUC Frota",
+  "appName": "Sigabio Frota",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
@@ -9,9 +9,13 @@
     "allowMixedContent": false
   },
   "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_sigabio",
+      "iconColor": "#17130F"
+    },
     "SystemBars": {
       "insetsHandling": "css",
-      "style": "DARK"
+      "style": "LIGHT"
     },
     "LiveUpdate": {
       "autoUpdateStrategy": "none",

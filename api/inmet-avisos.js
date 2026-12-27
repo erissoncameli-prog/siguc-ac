@@ -55,7 +55,7 @@ module.exports = async (req, res) => {
   try {
     const r = await fetch(INMET_URL, {
       signal: AbortSignal.timeout(15000),
-      headers: { 'User-Agent': 'SIGUC-AC/1.0 (+https://siguc-ac.vercel.app)' },
+      headers: { 'User-Agent': 'Sigabio/1.0 (+https://siguc-ac.vercel.app)' },
     });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const dados = await r.json();

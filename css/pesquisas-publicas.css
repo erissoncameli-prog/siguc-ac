@@ -17,7 +17,7 @@ body.mesa .pp-noite .btn { border-radius: 99px; } body.mesa .pp-noite .btn-prima
 .pp-noite .pt-topo > div { max-width: none; padding: 0 max(20px, 5vw); min-height: 72px; flex-wrap: nowrap; }
 .pt-placa { align-self: flex-start; display: flex; align-items: center; gap: 18px; height: 72px; padding: 0 20px; margin-right: 10px; background: #fff; border-radius: 0 0 14px 14px; }
 .pt-placa img { display: block; width: auto; object-fit: contain; } .pt-placa img:first-child { height: 50px; } .pt-placa img + img { height: 26px; padding-left: 18px; box-sizing: content-box; border-left: 1px solid #D5DCD6; }
-.portal.pp-noite .pt-marca { color: var(--txt); } .portal.pp-noite .pt-nav a[aria-current] { display: none; }
+.portal.pp-noite .pt-nav a[aria-current] { display: none; }
 .pp-noite .pt-dir { margin-left: auto; }
 .portal.pp-noite .pt-dir > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--lin-forte); background: rgb(5 15 10 / .55); color: var(--txt); font-size: 15px; font-weight: 500; text-decoration: none; margin-left: 6px; }
 .portal.pp-noite .pt-dir > a:hover { background: var(--txt); color: #0A1A10; } .pt-atalho span + span { display: none; } .pp-noite:not(.pv-sobre) .pt-atalho { display: none !important; }

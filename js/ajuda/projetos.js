@@ -60,7 +60,7 @@
       guias: [
         { slug: 'fundo-sicaf', titulo: 'Atualizar os pagamentos', icone: 'upload', versao: 1, modulo: 'fundo-amazonia', nivel: 'editar', requer: '#fam-btn-importar', soMostrar: true, passos: [
           { titulo: 'Tenha o relatório em mãos', texto: 'É o PDF que sai do SICAF, um para cada fonte de recurso. Não use foto nem papel digitalizado.' },
-          { titulo: 'Importe', alvo: '#fam-btn-importar', texto: 'Escolha o PDF. O SIGUC mostra quantos pagamentos achou e o total, e só grava se você confirmar.' },
+          { titulo: 'Importe', alvo: '#fam-btn-importar', texto: 'Escolha o PDF. O Sigabio mostra quantos pagamentos achou e o total, e só grava se você confirmar.' },
           { titulo: 'Confira o total', texto: 'Compare com o que está impresso no papel. Importar o mesmo relatório de novo não repete pagamento.' },
           { titulo: 'Diga de qual item é', alvo: '[data-aba="pagamentos"]', dentro: fa('pagamentos'), texto: 'Em **Pagamentos**, escolha o item de cada empenho novo. Vale para todos os pagamentos dele, inclusive os próximos.' },
         ] },
@@ -73,7 +73,7 @@
         { slug: 'fundo-relatorio', titulo: 'Emitir o relatório técnico', icone: 'file-text', versao: 1, soMostrar: true, passos: [
           { titulo: 'Abra Relatório', alvo: '[data-aba="relatorio"]', dentro: fa('relatorio'), texto: 'Os números entram sozinhos. Os textos são escritos aqui.' },
           { titulo: 'Leia os textos', texto: 'Veja a data de cada um. Texto antigo pode não combinar com os números de hoje.' },
-          { titulo: 'Emita', alvo: '[onclick="faEmitir(this)"]', dentro: fa('relatorio'), texto: 'O SIGUC gera um arquivo do Word. Se faltar algum dado, ele avisa, mas emite.' },
+          { titulo: 'Emita', alvo: '[onclick="faEmitir(this)"]', dentro: fa('relatorio'), texto: 'O Sigabio gera um arquivo do Word. Se faltar algum dado, ele avisa, mas emite.' },
           { titulo: 'Revise antes de assinar', texto: 'Abra no Word e leia do começo ao fim.' },
         ] },
       ],
@@ -94,7 +94,7 @@
       guias: [
         { slug: 'asl-planilha', titulo: 'Atualizar a planilha', icone: 'upload', versao: 1, modulo: 'asl', nivel: 'editar', requer: '#asl-enviar', soMostrar: true, passos: [
           { titulo: 'Tenha a planilha em mãos', texto: 'É o arquivo do Excel que a FGV exporta do Monday, com a execução do POA 3. Não mude as colunas.' },
-          { titulo: 'Envie', alvo: '#asl-enviar', texto: 'Escolha o arquivo. O SIGUC mostra os totais de hoje e os novos, e só troca se você confirmar.' },
+          { titulo: 'Envie', alvo: '#asl-enviar', texto: 'Escolha o arquivo. O Sigabio mostra os totais de hoje e os novos, e só troca se você confirmar.' },
           { titulo: 'Se algo sair errado', texto: 'Depois da troca aparece **Voltar à planilha anterior**. Nenhuma planilha se perde.' },
         ] },
         { slug: 'asl-pendencia', titulo: 'Registrar uma pendência', icone: 'plus', versao: 1, modulo: 'asl', nivel: 'editar', requer: '#asl-nova', soMostrar: true, passos: [

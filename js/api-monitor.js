@@ -99,12 +99,12 @@ const ApiMonitor = (() => {
     if (j?.tipo === 'manutencao') return {
       titulo: 'SICAR em manutenção',
       motivo: j.previsao ? `Previsão de volta: ${j.previsao}` : 'Sem previsão de volta informada',
-      solucao: 'A Dataprev tirou o SICAR do ar para manutenção. O SIGUC está funcionando; só as consultas ao CAR ficam paradas até a volta.',
+      solucao: 'A Dataprev tirou o SICAR do ar para manutenção. O Sigabio está funcionando; só as consultas ao CAR ficam paradas até a volta.',
     };
     if (j?.tipo === 'recusado') return {
       titulo: 'O SICAR recusou a consulta',
       motivo: 'Página "Acesso Negado" da Dataprev',
-      solucao: 'O servidor do SICAR não aceitou o pedido do SIGUC. Se continuar, avise a equipe técnica.',
+      solucao: 'O servidor do SICAR não aceitou o pedido do Sigabio. Se continuar, avise a equipe técnica.',
     };
     return null;
   }

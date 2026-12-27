@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#F3F5F3">
-<title>SIGUC-AC · Configurações</title>
+<title>Sigabio · Configurações</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/tela-inicial.css">
@@ -68,7 +68,7 @@ function renderCfg(cfg){
 
     <!-- TAB: IDENTIDADE -->
     <div id="pane-identidade" class="cfg-pane ativo" role="tabpanel">
-      ${nota('Estas informações aparecem no cabeçalho de todos os relatórios do SIGUC-AC.')}
+      ${nota('Estas informações aparecem no cabeçalho de todos os relatórios do Sigabio.')}
 
       <div class="cfg-section">
         <div class="cfg-section-title">Governo Estadual</div>
@@ -144,7 +144,7 @@ function renderCfg(cfg){
       <div class="field"><label for="f-rodape">Texto de rodapé padrão</label><textarea class="form-control" id="f-rodape" rows="3">${esc(cfg.rodape_texto||'')}</textarea></div>
       <div class="field"><label for="f-aviso">Aviso legal</label><textarea class="form-control" id="f-aviso" rows="2">${esc(cfg.aviso_legal||'')}</textarea></div>
       <div class="grid-2">
-        <div class="field"><label for="f-proto">Formato de protocolo</label><input class="form-control" id="f-proto" value="${esc(cfg.protocolo_formato||'SIGUC-{ANO}-{SEQ}')}"><div class="hint">Variáveis: {ANO}, {SEQ}</div></div>
+        <div class="field"><label for="f-proto">Formato de protocolo</label><input class="form-control" id="f-proto" value="${esc(cfg.protocolo_formato||'SIGABIO-{ANO}-{SEQ}')}"><div class="hint">Variáveis: {ANO}, {SEQ}</div></div>
         <div class="field"><label for="f-seq">Sequencial atual</label><input class="form-control" id="f-seq" type="number" min="0" value="${esc(String(cfg.protocolo_seq||0))}"><div class="hint">Próximo relatório: ${esc(_proxProtocolo(cfg))}</div></div>
       </div>
 
@@ -281,7 +281,7 @@ function renderCfg(cfg){
         <div class="sec" id="prev-sec">${esc(cfg.secretaria?.nome||'')} — ${esc(cfg.secretaria?.sigla||'')}</div>
         <div class="dir" id="prev-dir">${esc(cfg.diretoria?.nome||'')} · ${esc(cfg.departamento?.nome||'')}</div>
       </div>
-      <div class="cab-prev-meta">SIGUC-AC<br>Emitido: ${new Date().toLocaleDateString('pt-BR')}<br>Prot. ${esc(_proxProtocolo(cfg))}</div>
+      <div class="cab-prev-meta">Sigabio<br>Emitido: ${new Date().toLocaleDateString('pt-BR')}<br>Prot. ${esc(_proxProtocolo(cfg))}</div>
     </div>
     <div class="cab-prev-foot">
       <span id="prev-end">${esc(cfg.secretaria?.endereco||'')}${cfg.secretaria?.cep?' · CEP '+esc(cfg.secretaria.cep):''}</span>
@@ -303,7 +303,7 @@ async function desfazerCfg(){ renderCfg(await getConfigSistema()); }
 function _hierLabel(k){ return {governo:'Governo Estadual',secretaria:'Secretaria',diretoria:'Diretoria (DIMA)',departamento:'Departamento (DEUC)'}[k]||k; }
 function _proxProtocolo(cfg){
   const seq = (cfg?.protocolo_seq||0)+1;
-  const fmt = cfg?.protocolo_formato||'SIGUC-{ANO}-{SEQ}';
+  const fmt = cfg?.protocolo_formato||'SIGABIO-{ANO}-{SEQ}';
   return fmt.replace('{ANO}',new Date().getFullYear()).replace('{SEQ}',String(seq).padStart(4,'0'));
 }
 

@@ -84,7 +84,7 @@ function pauEditar(a, estudo) {
   }
   nome.addEventListener('input', desenha); busca.addEventListener('input', desenha); desenha()
   el.addEventListener('change', ev => { if (ev.target.checked) marca.add(ev.target.value); else marca.delete(ev.target.value) })
-  ov.querySelector('[data-remover]')?.addEventListener('click', () => psmJanela({ titulo: 'Remover contato', ok: 'Remover', perigo: true, corpo: `<p>O nome e o e-mail de <b>${esc(a.nome)}</b> saem do SIGUC e não voltam. Use quando o autor pedir para sair ou o contato estiver errado.</p><p>As respostas já registradas continuam. A cópia do e-mail só é mantida quando houve autorização, como prova.</p>`,
+  ov.querySelector('[data-remover]')?.addEventListener('click', () => psmJanela({ titulo: 'Remover contato', ok: 'Remover', perigo: true, corpo: `<p>O nome e o e-mail de <b>${esc(a.nome)}</b> saem do Sigabio e não voltam. Use quando o autor pedir para sair ou o contato estiver errado.</p><p>As respostas já registradas continuam. A cópia do e-mail só é mantida quando houve autorização, como prova.</p>`,
     fn: async () => { const er = await psmRpc('pesq_autor_remover', { p_id: a.id }); if (er) return er; ov.remove(); await pauDepois() } }))
 }
 
@@ -97,11 +97,11 @@ async function pauEmail(a, pedido) {
   const pede = async l => { const { data, error } = await db.rpc('pesq_autor_pedido_texto', { p_autor: a.id, p_estudos: l, p_pedido: pedido || null }); if (error) toast(psqMsg(error), 'error'); return data }
   let m = await pede(ids); if (!m) return
   const pode = m.validado && !!m.setor
-  const ov = psmJanela({ titulo: pedido ? 'Lembrar o autor' : 'Pedir autorização', largo: true, ok: pode ? 'Já enviei este e-mail' : '', corpo: `${pode ? '<p>Copie o texto, envie pelo e-mail do setor e volte aqui para marcar que enviou. O SIGUC não envia sozinho.</p>' : `<p class="pac-pub"><b>Só para conferir.</b> ${m.validado ? 'Falta o e-mail do setor, que o DEBIO informa em "E-mail dos pedidos".' : 'O texto ainda é rascunho. O envio é liberado quando o parecer do Jurídico for registrado.'}</p>`}
+  const ov = psmJanela({ titulo: pedido ? 'Lembrar o autor' : 'Pedir autorização', largo: true, ok: pode ? 'Já enviei este e-mail' : '', corpo: `${pode ? '<p>Copie o texto, envie pelo e-mail do setor e volte aqui para marcar que enviou. O Sigabio não envia sozinho.</p>' : `<p class="pac-pub"><b>Só para conferir.</b> ${m.validado ? 'Falta o e-mail do setor, que o DEBIO informa em "E-mail dos pedidos".' : 'O texto ainda é rascunho. O envio é liberado quando o parecer do Jurídico for registrado.'}</p>`}
     ${pedido ? '' : `<fieldset class="ps-escolha ps-col" data-est><legend>Estudos deste pedido</legend>${ids.map(id => `<label><input type="checkbox" value="${esc(id)}" checked> ${esc(pauEst(id).titulo)}</label>`).join('')}</fieldset>`}
     <dl class="pau-mail"><dt>Para</dt><dd>${esc(m.para)}</dd><dt>Assunto</dt><dd data-assunto></dd></dl><pre class="pau-texto" data-corpo tabindex="0" aria-label="Texto do e-mail"></pre>
     ${pode ? `<div class="imt-docs"><button type="button" class="btn btn-primary" data-cp="corpo">Copiar o texto</button><button type="button" class="btn btn-secondary" data-cp="assunto">Copiar o assunto</button><button type="button" class="btn btn-secondary" data-cp="para">Copiar o endereço</button><a class="btn btn-secondary" data-abrir>${bico('share')} Abrir no meu e-mail</a></div><p class="ps-dica">"Abrir no meu e-mail" já leva o endereço e o assunto e copia o texto: é só colar.</p>${pauData('Enviado em')}` : ''}`,
-    fn: async v => { const er = pedido ? await psmRpc('pesq_autor_cobrar', { p_pedido: pedido, p_data: v.data }) : await psmRpc('pesq_autor_pedido_registrar', { p_autor: a.id, p_estudos: esc_(), p_texto: m.texto_id, p_data: v.data }); if (er) return er; toast('Registrado. Em 30 dias sem resposta, o SIGUC lembra você.', 'success'); await pauDepois() } })
+    fn: async v => { const er = pedido ? await psmRpc('pesq_autor_cobrar', { p_pedido: pedido, p_data: v.data }) : await psmRpc('pesq_autor_pedido_registrar', { p_autor: a.id, p_estudos: esc_(), p_texto: m.texto_id, p_data: v.data }); if (er) return er; toast('Registrado. Em 30 dias sem resposta, o Sigabio lembra você.', 'success'); await pauDepois() } })
   const esc_ = () => pedido ? ids : [...ov.querySelectorAll('[data-est] input:checked')].map(i => i.value)
   const pinta = () => { ov.querySelector('[data-assunto]').textContent = m.assunto; ov.querySelector('[data-corpo]').textContent = m.corpo; const l = ov.querySelector('[data-abrir]'); if (l) l.href = `mailto:${encodeURIComponent(m.para)}?subject=${encodeURIComponent(m.assunto)}` }
   pinta()
@@ -134,7 +134,7 @@ function pauTexto() {
   const t = pauDados().texto || {}, adm = PSM.sit.admin
   const ov = psmJanela({ titulo: 'Texto do pedido', largo: true, ok: 'Salvar mudanças', corpo: `<p class="pac-pub">${t.validado_em ? `<b>Aprovado.</b> ${esc(t.parecer)}. Registrado por ${esc(t.validado_por || '')} em ${psqDataHora(t.validado_em)}. Se você mudar o texto, ele volta a ser rascunho.` : '<b>Rascunho.</b> Ninguém pode enviar até o parecer do Jurídico ser registrado.'}</p>
     <div class="imt-docs"><button type="button" class="btn btn-secondary" data-word>${bico('download')} Baixar em Word</button>${adm && !t.validado_em ? '<button type="button" class="btn btn-secondary" data-val>Registrar o parecer do Jurídico</button>' : ''}</div>
-    <p class="ps-dica">O SIGUC troca as marcas: {{autor}} pelo nome, {{estudos}} pela lista, {{email}} pelo e-mail do setor e {{data}} pelo dia do primeiro pedido.</p>`
+    <p class="ps-dica">O Sigabio troca as marcas: {{autor}} pelo nome, {{estudos}} pela lista, {{email}} pelo e-mail do setor e {{data}} pelo dia do primeiro pedido.</p>`
     + psmCampo('assunto', 'Assunto', `<input @ value="${esc(t.assunto || '')}">`) + psmArea('corpo', 'Pedido, com o termo', '', 18) + psmArea('cobranca', 'Lembrete depois de 30 dias', '', 9),
     fn: async v => { if (['assunto', 'corpo', 'cobranca'].every(k => v[k].replace(/\r\n/g, '\n').trim() === t[k])) return 'Nada mudou no texto.'; const er = await psmRpc('pesq_autor_texto_salvar', { p: v }); if (er) return er; toast('Texto salvo como rascunho', 'success'); await pauDepois() } })
   ov.querySelector('[name=corpo]').value = t.corpo || ''; ov.querySelector('[name=cobranca]').value = t.cobranca || ''

@@ -222,8 +222,8 @@ async function famRelGerar(c, d, opts = {}) {
   const anoRef = relacoes.map(r => { const irmas = relacoes.filter(x => x.exercicio === r.exercicio); return `${r.exercicio}${irmas.length > 1 ? 'abcdefgh'[irmas.indexOf(r)] : ''}` })
   const citaSicaf = relacoes.length ? `SICAF (${anoRef.join(', ')})` : ''
   const temAnterior = c.itens.some(i => Number(i.pago_anterior) > 0)
-  const fonteFin = `elaborado pelo SIGUC a partir de ${_frLista([...(citaSicaf ? [citaSicaf] : []), ...(temAnterior ? ['pagamentos de anos anteriores informados pela SEMA'] : []), 'do Plano de Trabalho'])}`.replace('de do ', 'do ')
-  const fonteSiguc = `SIGUC, módulo Fundo Amazônia, em ${famDataBr(hoje)}`
+  const fonteFin = `elaborado pelo Sigabio a partir de ${_frLista([...(citaSicaf ? [citaSicaf] : []), ...(temAnterior ? ['pagamentos de anos anteriores informados pela SEMA'] : []), 'do Plano de Trabalho'])}`.replace('de do ', 'do ')
+  const fonteSiguc = `Sigabio, módulo Fundo Amazônia, em ${famDataBr(hoje)}`
   const num = cod => cod.replace(/^P/, '')
 
   // ═══ Corpo ═══
@@ -235,7 +235,7 @@ async function famRelGerar(c, d, opts = {}) {
   add(h1('Introdução'), texto(textoDe('introducao')))
   const prox = abertos.find(z => z.dias >= 0)
   if (prox) add(corpo(prox.dias === 0 ? `O próximo prazo vence hoje: ${prox.titulo}.` : `Na data deste relatório ${prox.dias === 1 ? 'falta 1 dia' : `faltam ${prox.dias} dias`} para o próximo prazo, que vence em ${_frData(prox.data)}: ${prox.titulo}.`))
-  add(h2('Fontes e data de corte'), corpo(`Este relatório foi emitido pelo SIGUC em ${_frData(hoje)}, às ${hora}. Valores, percentuais, tabelas, situação dos itens, processos e prazos são os registrados no sistema nesse momento.`))
+  add(h2('Fontes e data de corte'), corpo(`Este relatório foi emitido pelo Sigabio em ${_frData(hoje)}, às ${hora}. Valores, percentuais, tabelas, situação dos itens, processos e prazos são os registrados no sistema nesse momento.`))
   if (relacoes.length) add(corpo(`Os valores pagos vêm da relação de pagamentos do SICAF: ${_frLista(relacoes.map(r => `fonte ${r.fonte}, exercício de ${r.exercicio}, até ${famDataBr(r.periodo_fim)}`))}.${temAnterior ? ' A eles se somam os pagamentos de anos sem relatório importado, informados pela SEMA em cada item.' : ''}`))
   else if (temAnterior) add(corpo('Nenhuma relação de pagamentos do SICAF foi importada. Os valores pagos são só os de anos anteriores, informados pela SEMA em cada item.'))
   const fisicos = [...new Set(c.produtos.filter(x => x.fisico_pct != null).map(x => `${x.fisico_fonte}, posição de ${famDataBr(x.fisico_data)}`))]
@@ -337,11 +337,11 @@ async function famRelGerar(c, d, opts = {}) {
     p(orgaos[1], { ...centro, spacing: { after: 2400 } }, { bold: true }),
     p('RELATÓRIO TÉCNICO', { ...centro, spacing: { after: 300 } }, { bold: true, size: 28 }), p(tituloDoc, { ...centro, spacing: { after: 1200, line: 360 } }),
     p(`Relatório técnico sobre a execução física e financeira dos Produtos ${_frLista(c.produtos.map(x => num(x.codigo)))} do projeto sob responsabilidade da Secretaria de Estado do Meio Ambiente (SEMA), com recursos do Fundo Amazônia.`, recuo, { size: 20 }),
-    p(`Emitido por ${autor}.`, recuo, { size: 20 }), p(`Dados do SIGUC em ${_frData(hoje)}, às ${hora}.${c.corte ? ` Pagamentos do SICAF até ${_frData(c.corte)}.` : ''}`, { ...recuo, spacing: { after: 3000 } }, { size: 20 }), ...cidade,
+    p(`Emitido por ${autor}.`, recuo, { size: 20 }), p(`Dados do Sigabio em ${_frData(hoje)}, às ${hora}.${c.corte ? ` Pagamentos do SICAF até ${_frData(c.corte)}.` : ''}`, { ...recuo, spacing: { after: 3000 } }, { size: 20 }), ...cidade,
   ]
   const resumo = [pre('RESUMO'), p([
     `Este relatório apresenta a situação, em ${_frMes(hoje)}, dos ${c.produtos.length === 4 ? 'quatro' : c.produtos.length} produtos do Projeto Rumo ao Desmatamento Ilegal Zero no Estado do Acre sob responsabilidade da Secretaria de Estado do Meio Ambiente (SEMA).`,
-    `Os números foram lidos do SIGUC em ${_frData(hoje)}.`, `${ate}, foram pagos ${_frRS(t.pago)}, o que corresponde a ${_frPct(t.pct)} dos ${_frRS(t.orcado)} previstos.`,
+    `Os números foram lidos do Sigabio em ${_frData(hoje)}.`, `${ate}, foram pagos ${_frRS(t.pago)}, o que corresponde a ${_frPct(t.pct)} dos ${_frRS(t.orcado)} previstos.`,
     semSicafDoAno ? `O valor pago está incompleto, porque falta importar os pagamentos de ${ano}.` : '',
     pend.length ? `${pend.length === 1 ? 'Há 1 contratação pendente' : `Há ${pend.length} contratações pendentes`}.` : '', prox ? `O próximo prazo vence em ${_frData(prox.data)}.` : '',
     'O relatório reúne as evidências das entregas, os pontos de atenção e os encaminhamentos propostos.',
@@ -360,7 +360,7 @@ async function famRelGerar(c, d, opts = {}) {
   const pagina = { size: { width: 11906, height: 16838 }, margin: { top: 1701, left: 1701, right: 1134, bottom: 1134, header: 1134, footer: 600 } }
   const J = D.AlignmentType.JUSTIFIED, est = (id, paragraph, run = {}) => ({ id, name: id, basedOn: 'Normal', next: 'Corpo', quickFormat: true, paragraph, run })
   const doc = new D.Document({
-    title: 'Relatório técnico: Fundo Amazônia na SEMA', description: tituloDoc, creator: opts.autor?.nome || 'SIGUC-AC', language: { value: 'pt-BR' },
+    title: 'Relatório técnico: Fundo Amazônia na SEMA', description: tituloDoc, creator: opts.autor?.nome || 'Sigabio', language: { value: 'pt-BR' },
     pageNumbers: D.estimatePageNumbers,
     styles: {
       default: {

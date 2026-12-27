@@ -557,7 +557,7 @@ function _perfilQuando(iso) {
 
 function _perfilNavegador(ua) {
   if (!ua) return '—'
-  if (/SIGUC|Capacitor/i.test(ua)) return 'App de campo'
+  if (/SIGUC|Sigabio|Capacitor/i.test(ua)) return 'App de campo'
   if (/Edg\//.test(ua))     return 'Edge'
   if (/OPR|Opera/.test(ua)) return 'Opera'
   if (/Chrome/.test(ua))    return 'Chrome'

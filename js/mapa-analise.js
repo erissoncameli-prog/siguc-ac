@@ -331,12 +331,12 @@ function wanExtras(r) {
     if ((b.alertas || []).length) lg.push({ simbolo: 'rect', somente_borda: true, cor: WAN_CORES.alerta, opacidade: 1, label: 'Alertas dos últimos 90 dias' })
     ;(b.focos || []).forEach(f => ds.push({ tipo: 'ponto', geom: { type: 'Point', coordinates: [f.lon, f.lat] }, cor: '#FFFFFF', preenchimento: WAN_CORES.foco, opacidade: 1, raio: 1.1, espessura: 0.3 }))
     if ((b.focos || []).length) lg.push({ simbolo: 'circle', cor: WAN_CORES.foco, opacidade: 1, label: 'Focos de calor dos últimos 7 dias' })
-    if (ds.length) extras.push({ rotulo: 'Alertas e focos', fonte: 'INPE (DETER, BDQueimadas) e NASA FIRMS, recebidos pelo SIGUC-AC', desenhos: ds, legenda: lg })
+    if (ds.length) extras.push({ rotulo: 'Alertas e focos', fonte: 'INPE (DETER, BDQueimadas) e NASA FIRMS, recebidos pelo Sigabio', desenhos: ds, legenda: lg })
   }
   if (r.car && !r.car.erro && r.car.lista.length) extras.push({ rotulo: 'CAR', fonte: 'SICAR (consulta na hora)', desenhos: r.car.lista.slice(0, 2000).map(c => ({ tipo: 'area', geom: c.geom, cor: WAN_CORES.car, preenchimento: 'none', opacidade: 0, espessura: 0.25 })), legenda: [{ simbolo: 'rect', somente_borda: true, cor: WAN_CORES.car, opacidade: 1, label: 'Imóveis do CAR' }] })
   const ar = [{ tipo: 'area', geom: r.base.geometry, cor: WAN_COR, preenchimento: 'none', opacidade: 0, espessura: 0.9 }], lgA = [{ simbolo: 'rect', somente_borda: true, cor: WAN_COR, opacidade: 1, label: 'Área analisada' }]
   if (r.km > 0) { ar.unshift({ tipo: 'area', geom: r.area.geometry, cor: WAN_COR, preenchimento: 'none', opacidade: 0, espessura: 0.5, tracejado: '2 1.2' }); lgA.push({ simbolo: 'line', dash: true, cor: WAN_COR, opacidade: 1, label: `Faixa de ${_wanFaixaTexto(r.km)}` }) }
-  extras.push({ rotulo: 'Área analisada', fonte: 'SIGUC-AC (área escolhida na hora)', desenhos: ar, legenda: lgA })
+  extras.push({ rotulo: 'Área analisada', fonte: 'Sigabio (área escolhida na hora)', desenhos: ar, legenda: lgA })
   return extras
 }
 

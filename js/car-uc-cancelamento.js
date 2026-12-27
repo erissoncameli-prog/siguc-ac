@@ -502,8 +502,8 @@ async function carucDossieMontarPdf(sol, { cab, logos, mapas }) {
 
   _agpdfTitulo(ctx, 'Notas e fontes')
   const notas = [
-    `Geometria do imóvel e situação: WFS público do SICAR, consultado em ${new Date(sn.sicar_consultado_em).toLocaleString('pt-BR')}. Áreas e percentuais: interseção do polígono do imóvel com o limite da UC, calculada no SIGUC-AC (medida do desenho, não registral).`,
-    'Os dados deste dossiê ficam congelados no SIGUC-AC no momento da emissão; o arquivo PDF é guardado sem possibilidade de substituição e o seu hash SHA-256 fica registrado no pedido.',
+    `Geometria do imóvel e situação: WFS público do SICAR, consultado em ${new Date(sn.sicar_consultado_em).toLocaleString('pt-BR')}. Áreas e percentuais: interseção do polígono do imóvel com o limite da UC, calculada no Sigabio (medida do desenho, não registral).`,
+    'Os dados deste dossiê ficam congelados no Sigabio no momento da emissão; o arquivo PDF é guardado sem possibilidade de substituição e o seu hash SHA-256 fica registrado no pedido.',
     `Fundamentação: modelo "${CARUC_PEDIDO[sol.tipo_pedido].chave}" v${sol.modelo_versao} (${minuta ? 'minuta, pendente de validação jurídica' : 'validado pelo Jurídico'}) · hash do modelo ${String(sol.modelo_hash || '').slice(0, 16)}…`,
   ]
   if (mapas?.sat && typeof CARUC_MAPA_CREDITO !== 'undefined') notas.push(CARUC_MAPA_CREDITO + '.')

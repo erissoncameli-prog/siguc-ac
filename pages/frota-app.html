@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="theme-color" content="#143a22" data-fixo>
-<title>SIGUC-AC · App Frota</title>
+<meta name="theme-color" content="#D9D6CE" data-fixo>
+<title>Sigabio · App Frota</title>
 <link rel="manifest" href="/pwa/manifest-frota.json">
+<link rel="icon" href="/pwa/icons/favicon-frota.svg">
 <link rel="apple-touch-icon" href="/pwa/icons/apple-touch-icon-frota.png">
-<link rel="icon" href="/pwa/icons/icon-frota-192.png">
 <script src="../js/tema.js"></script>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/avatar-foto.css">
@@ -32,16 +32,14 @@ try { window.__SIGUC_ENV = window.__SIGUC_ENV || JSON.parse(localStorage.getItem
 <div id="fm-nav-host"></div>
 
 <div id="fm-abertura" class="fab">
-  <img class="fab-marca" src="../pwa/icons/logo-frota.png" alt="">
-  <b>App Frota</b>
+  <img class="fab-marca" src="/pwa/marca/entrada/frota.svg" alt="Sigabio Frota">
   <div class="fcs-logos fab-logos"><img data-logo="gov" alt="Governo do Acre" hidden><img data-logo="sec" alt="Secretaria de Estado do Meio Ambiente" hidden></div>
 </div>
 
 <div id="tela-login-frota" class="fm-login-tela" hidden>
   <form class="fm-login-card" onsubmit="event.preventDefault(); loginFrota()">
     <div class="fm-login-marca">
-      <img class="fm-login-logo" src="../pwa/icons/logo-frota.png" alt="">
-      <div class="fm-login-titulo">App Frota</div>
+      <img class="fm-login-logo" src="/pwa/marca/entrada/frota.svg" alt="Sigabio Frota">
       <div class="fm-login-sub">Setor de Transporte da SEMA</div>
     </div>
     <label>E-mail ou CPF<input id="lf-usuario" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
@@ -123,7 +121,7 @@ try { window.__SIGUC_ENV = window.__SIGUC_ENV || JSON.parse(localStorage.getItem
 
 <div id="fm-pin-tela" class="fm-pin-tela" role="dialog" aria-labelledby="fm-pin-titulo" hidden>
   <div class="fm-pin-card">
-    <img class="fm-pin-logo" src="../pwa/icons/logo-frota.png" alt="">
+    <img class="fm-pin-logo" src="/pwa/marca/entrada/frota.svg" alt="Sigabio Frota">
     <div class="fm-pin-titulo" id="fm-pin-titulo">Digite seu PIN</div>
     <div class="fm-pin-sub" id="fm-pin-sub"></div>
     <div class="fm-pin-dots" id="fm-pin-dots">

@@ -13,7 +13,7 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
-        <!-- Verde da abertura (css/frota-app.css) atrás das barras do aparelho e antes da 1ª tela. -->
+        <!-- Papel da abertura (css/frota-app.css) atrás das barras do aparelho e antes da 1ª tela. -->
         <item name="android:windowBackground">@color/abertura</item>
         <item name="android:statusBarColor">@color/abertura</item>
         <item name="android:navigationBarColor">@color/abertura</item>

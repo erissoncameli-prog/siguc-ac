@@ -26,7 +26,7 @@
         { slug: 'ninho-validar', titulo: 'Conferir um ninho', icone: 'check', versao: 3, soMostrar: true, passos: [
           { titulo: 'Abra o ninho', alvo: '#bnv-grupos', texto: 'Os que esperam você ficam em **Para validar**. Clique no primeiro.' },
           { titulo: 'Leia a ficha', alvo: '#bnv-ficha', dentro: ficha('bnv'), texto: 'Confira a quantidade de ovos, a praia e a data. Abra as fotos e veja se a espécie é essa.' },
-          { titulo: 'Está certo?', alvo: '#bnv-passo', dentro: ficha('bnv'), texto: 'Clique em **Validar**. O SIGUC mostra o número do ninho e pede sua confirmação.' },
+          { titulo: 'Está certo?', alvo: '#bnv-passo', dentro: ficha('bnv'), texto: 'Clique em **Validar**. O Sigabio mostra o número do ninho e pede sua confirmação.' },
           { titulo: 'Tem algo errado?', texto: 'Em **Outras ações**, **Pedir correção** devolve ao monitor, com o motivo. **Rejeitar** é para registro que não deve ser usado.' },
           { titulo: 'Validou sem querer?', texto: 'Abra o ninho em **Validados** e use **Pedir correção**. O histórico, no fim da ficha, guarda cada mudança e quem fez.' },
         ] },
@@ -82,7 +82,7 @@
         { titulo: 'As duas partes', alvo: '.imt-modos', texto: '**Cautelas e problemas** mostra o que pede uma decisão. **Equipamentos** mostra tudo o que o projeto tem.' },
         { titulo: 'O que fazer primeiro', alvo: '#beqm-grupos', dentro: { abrir: '[data-modo="movimento"]', janela: '#beq-movimento' }, texto: 'Problema avisado, devolução atrasada e cautela para validar vêm no alto.' },
         { titulo: 'O equipamento', alvo: '#beqc-grupos', dentro: EQUIPS, texto: 'Clique num deles para ver a foto, o cadastro e com quem já esteve.' },
-        { titulo: 'Avisos', texto: 'O SIGUC avisa quem validou a cautela quando a devolução está perto e quando o prazo vence.' },
+        { titulo: 'Avisos', texto: 'O Sigabio avisa quem validou a cautela quando a devolução está perto e quando o prazo vence.' },
       ],
       palavras: ['cautela'],
       guias: [
@@ -143,7 +143,7 @@
       guias: [
         { slug: 'bio-cientifico', titulo: 'Gerar o relatório científico', icone: 'file-text', versao: 1, passos: [
           { titulo: 'Marque a temporada', alvo: '.ac-filtros label:first-child', texto: 'Clique na temporada. Marque mais de uma só se quiser comparar.' },
-          { titulo: 'Gere', alvo: '#acf-aplicar', acao: 'clique', texto: 'O SIGUC monta o texto, as tabelas e os gráficos.', faca: 'clique em **Gerar relatório** e espere.' },
+          { titulo: 'Gere', alvo: '#acf-aplicar', acao: 'clique', texto: 'O Sigabio monta o texto, as tabelas e os gráficos.', faca: 'clique em **Gerar relatório** e espere.' },
           { titulo: 'Leia os principais achados', alvo: '#ac-conteudo', texto: 'Vêm no começo. Confira também a parte que diz quais dados estão faltando.' },
           { titulo: 'Salve em PDF', alvo: '.ac-acoes [onclick="window.print()"]', texto: 'Clique em **Imprimir** e, na janela do navegador, escolha **Salvar como PDF**.' },
         ] },

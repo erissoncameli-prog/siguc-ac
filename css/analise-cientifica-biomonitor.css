@@ -216,7 +216,7 @@
   @page {
     size:A4 portrait; margin:16mm 14mm 15mm;
     @top-center  { content:"SEMA-AC · DIMA · Biomonitor Quelônios — Relatório Científico da Temporada"; font-size:8px; color:var(--cinza-500); }
-    @bottom-left { content:"Governo do Estado do Acre · SIGUC-AC"; font-size:8px; color:var(--cinza-400); }
+    @bottom-left { content:"Governo do Estado do Acre · Sigabio"; font-size:8px; color:var(--cinza-400); }
     @bottom-right{ content:"Página " counter(page) " de " counter(pages); font-size:8px; color:var(--cinza-500); }
   }
   @page:first { @top-center { content:""; } }

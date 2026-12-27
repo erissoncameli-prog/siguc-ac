@@ -156,7 +156,7 @@ async function bCameraAguaMarca(ctx, w, h, brigadista, gps, contexto = {}) {
   try {
     ctx.font = `bold ${fs * 0.9}px DM Sans, sans-serif`
     ctx.fillStyle = 'rgba(0,0,0,0.55)'
-    const badge = 'SIGUC/SEMA-AC'
+    const badge = 'Sigabio/SEMA-AC'
     const bw = ctx.measureText(badge).width + pad * 2
     ctx.beginPath()
     ctx.roundRect(wSafe - bw - pad, pad, bw, fs + pad * 1.5, 6)

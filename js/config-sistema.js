@@ -64,7 +64,7 @@ async function getCabecalhoRelatorio(moduloChave) {
     site:         cfg.secretaria?.site     || '',
     logoGoverno:  cfg.logos?.governo_url   || null,
     logoSecr:     cfg.logos?.secretaria_url|| null,
-    rodapeTxt:    cfg.rodape_texto || 'Documento gerado automaticamente pelo SIGUC-AC.',
+    rodapeTxt:    cfg.rodape_texto || 'Documento gerado automaticamente pelo Sigabio.',
     avisoLegal:   cfg.aviso_legal  || '',
     responsaveis: Array.isArray(cfg.responsaveis_tecnicos) ? cfg.responsaveis_tecnicos : [],
   };
@@ -74,7 +74,7 @@ async function gerarProtocolo() {
   const { data, error } = await db.rpc('gerar_protocolo_relatorio');
   if (error) {
     const ano = new Date().getFullYear();
-    return `SIGUC-${ano}-XXXX`;
+    return `SIGABIO-${ano}-XXXX`;
   }
   invalidarConfigCache();
   return data;

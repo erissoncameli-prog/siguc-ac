@@ -144,7 +144,7 @@ async function fmChecarNotifNativas() {
     await _fmLN().schedule({
       notifications: novas.map(n => ({
         id: _fmHashId('tarefa:' + n.id),
-        title: n.titulo || 'SIGUC Frota',
+        title: n.titulo || 'Sigabio Frota',
         body: n.mensagem || '',
         schedule: { at: new Date(Date.now() + 500) },
         extra: { subtipo: 'tarefa', notif_id: n.id },

@@ -488,7 +488,7 @@ function lgpdAbrirMeusDados() {
     <div class="lgpd-gate" role="dialog" aria-modal="true">
       <div class="lgpd-gate-head">
         <h2>Meus dados</h2>
-        <p>O que o SIGUC guarda sobre você, e o canal para pedir acesso, correção ou exclusão.</p>
+        <p>O que o Sigabio guarda sobre você, e o canal para pedir acesso, correção ou exclusão.</p>
       </div>
       <div class="lgpd-gate-body" id="lgpd-md-corpo"></div>
       <div class="lgpd-gate-foot">

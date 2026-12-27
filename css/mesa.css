@@ -23,8 +23,7 @@
    escuro — mapa e papel (prévia de relatório, folha) não escurecem. O bloco escuro não lista
    essas classes, então ali vale o claro declarado no próprio elemento.
 
-   FONTE: dentro da mesa tudo é DM Sans — --font-display aponta para ela. A
-   Fraunces fica só no nome "SIGUC" do menu (decisão de 19/12/2026). */
+   FONTE: dentro da mesa tudo é DM Sans — --font-display aponta para ela. O nome do sistema é desenho (pwa/marca). */
 
 body.mesa :is(.main-content, .portal, .mesa-ov, .modal-overlay, .perfil-overlay, .loading-overlay, .mesa-escolha, .ajuda-ov, .mesa-claro, .leaflet-container) {
   --pri-900: var(--acao-900, #123A26); --pri-700: var(--acao-700, #1D5A3C); --pri-600: var(--acao-600, #24704A);
@@ -40,8 +39,8 @@ body.mesa :is(.main-content, .portal, .mesa-ov, .modal-overlay, .perfil-overlay,
   --roxo: #6D28D9; --roxo-bg: #F3EEFF; --roxo-txt: #4C1D95;
   --teal: #0F766E; --teal-bg: #E2F5F2; --teal-txt: #134E4A;
   --destaque: #F4D35E; --destaque-2: #EAC541; --destaque-txt: #16201A;   /* o botão da ação principal, um por tela */
-  --r-ctl: 10px; --r-in: 12px; --r-card: 16px; --r-xl: 22px; --r-pill: 999px;
-  --sh-1: 0 1px 2px rgba(16, 32, 24, .05), 0 1px 1px rgba(16, 32, 24, .03);
+  --r-ctl: 4px; --r-in: 4px; --r-card: 6px; --r-xl: 8px; --r-pill: 999px;
+  --sh-1: none;
   --sh-2: 0 18px 50px rgba(16, 32, 24, .16), 0 2px 6px rgba(16, 32, 24, .06);
   --anel: 0 0 0 4px color-mix(in srgb, var(--pri-600) 16%, transparent);
   --ease: cubic-bezier(.22, 1, .36, 1); --dur-1: 160ms; --dur-2: 240ms; --dur-3: 320ms;
@@ -84,8 +83,6 @@ body.mesa .main-content { background: var(--bg); color: var(--txt); }
 body.mesa .topbar { background: var(--vidro); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
   border-bottom: 1px solid var(--lin); box-shadow: none; }
 body.mesa .topbar-title { color: var(--txt); font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
-body.mesa .topbar-breadcrumb { color: var(--txt-3); }
-body.mesa .topbar-breadcrumb span:last-child { color: var(--txt-2); }
 body.mesa .topbar-guia { background: var(--sup); color: var(--txt-2); border-color: var(--lin-forte); }
 body.mesa .topbar-guia:hover { border-color: var(--pri-600); color: var(--pri-700); }
 body.mesa .mobile-menu-btn { color: var(--txt-forte-2); }

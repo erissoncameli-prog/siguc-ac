@@ -107,7 +107,7 @@ async function _reautConfirmar() {
   try {
     if (pedeSenha) {
       const email = appState.usuario?.email
-      if (!email) return erro('Sessão inválida. Entre de novo no SIGUC.')
+      if (!email) return erro('Sessão inválida. Entre de novo no Sigabio.')
       const { error } = await _reautCliente().auth.signInWithPassword({ email, password: senha })
       if (error) return erro(/fetch|network|load failed/i.test(error.message || '') ? 'Sem internet para conferir a senha. Tente de novo.' : 'Senha incorreta.')
       _reautGuardar()

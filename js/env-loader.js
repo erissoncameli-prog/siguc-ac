@@ -24,7 +24,7 @@
       return r.json();
     })
     .catch(function (e) {
-      console.error('[SIGUC] Falha ao carregar configuração de ambiente:', e);
+      console.error('[Sigabio] Falha ao carregar configuração de ambiente:', e);
       return { supabaseUrl: '', supabaseKey: '' };
     });
 })();

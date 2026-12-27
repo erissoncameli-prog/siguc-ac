@@ -31,7 +31,7 @@ ptIniciar(async () => {
   } catch (e) {
     console.error('[privacidade]', e)
     $('pv-versao').textContent = 'Não foi possível abrir a política agora. Recarregue a página em alguns minutos.'
-    $('pv-texto').innerHTML = '<p>Enquanto isso, você pode ler a <a href="privacidade.html">Política de Privacidade do SIGUC</a>.</p>'
+    $('pv-texto').innerHTML = '<p>Enquanto isso, você pode ler a <a href="privacidade.html">Política de Privacidade do Sigabio</a>.</p>'
   }
 })
 $('pv-imprimir').addEventListener('click', () => print())

@@ -106,13 +106,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/siguc-biomonitor.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/sigabio-biomonitor.apk"
 
       - name: Publicar APK como artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: siguc-biomonitor-apk
-          path: ${{ runner.temp }}/siguc-biomonitor.apk
+          path: ${{ runner.temp }}/sigabio-biomonitor.apk
           if-no-files-found: error
 
       - name: Publicar Release (tag ou dispatch com versão)
@@ -124,7 +124,7 @@ jobs:
           # gh release create cria a tag no commit atual se ela não existir
           gh release create "$TAG" \
             --target "$GITHUB_SHA" \
-            --title "SIGUC Biomonitor $APP_VERSION_NAME" \
-            --notes "APK do app de campo SIGUC Biomonitor (versão $APP_VERSION_NAME, build $APP_VERSION_CODE)." \
-            "$RUNNER_TEMP/siguc-biomonitor.apk" || \
-          gh release upload "$TAG" "$RUNNER_TEMP/siguc-biomonitor.apk" --clobber
+            --title "Sigabio Biomonitor $APP_VERSION_NAME" \
+            --notes "APK do app de campo Sigabio Biomonitor (versão $APP_VERSION_NAME, build $APP_VERSION_CODE)." \
+            "$RUNNER_TEMP/sigabio-biomonitor.apk" || \
+          gh release upload "$TAG" "$RUNNER_TEMP/sigabio-biomonitor.apk" --clobber

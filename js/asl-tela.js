@@ -259,7 +259,7 @@ async function aslIniciar(layout) {
   } catch (e) {
     console.error(e)
     const semAcesso = String(e?.code) === '42501' || /sem acesso/.test(e?.message || '')
-    _aslEl('asl').innerHTML = `<p class="mesa-nota">${semAcesso ? 'Você não tem acesso ao módulo ASL. Peça a liberação à administração do SIGUC.' : 'Não foi possível carregar os dados. Tente recarregar a página.'}</p>`
+    _aslEl('asl').innerHTML = `<p class="mesa-nota">${semAcesso ? 'Você não tem acesso ao módulo ASL. Peça a liberação à administração do Sigabio.' : 'Não foi possível carregar os dados. Tente recarregar a página.'}</p>`
   }
   if (typeof _sigucBarCompleta === 'function') _sigucBarCompleta()
 }

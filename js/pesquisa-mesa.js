@@ -284,7 +284,7 @@ function psmJanela({ titulo, corpo, ok, perigo, fn, largo }) {
 }
 const psmCampo = (nome, rotulo, extra, dica) => `<div class="form-group"><label class="form-label" for="ps-c-${nome}">${rotulo}</label>${extra.replace('@', `id="ps-c-${nome}" name="${nome}" class="form-control"`)}${dica ? `<small class="ps-dica">${dica}</small>` : ''}</div>`
 const psmArea = (nome, rot, dica, l) => psmCampo(nome, rot, `<textarea @ rows="${l || 4}"></textarea>`, dica)
-const psmSenha = () => psmCampo('senha', 'Sua senha do SIGUC', '<input @ type="password" autocomplete="current-password">', 'A assinatura fica registrada com o seu nome e a hora.')
+const psmSenha = () => psmCampo('senha', 'Sua senha do Sigabio', '<input @ type="password" autocomplete="current-password">', 'A assinatura fica registrada com o seu nome e a hora.')
 async function psmRpc(f, a) { const { data, error } = await db.rpc(f, a); if (error) return psqMsg(error); if (data && data.ok === false) return data.erro; PSM._ret = data }
 
 const PSM_ACOES = {

@@ -56,7 +56,7 @@ function mapaCatalogoRegistrar(mapa) {
 
   // ── Alertas, focos e ocorrências ──
   C.registrar({
-    id: 'ocorrencias', grupo: 'monitoramento', nome: 'Ocorrências', fonte: 'SIGUC-AC', tipo: 'pontos',
+    id: 'ocorrencias', grupo: 'monitoramento', nome: 'Ocorrências', fonte: 'Sigabio', tipo: 'pontos',
     ligada: () => _ocorrenciasVisiveis().length > 0,
     camadas: () => [clusters],
     legenda: () => {
@@ -147,7 +147,7 @@ function mapaCatalogoRegistrar(mapa) {
 
   // ── Projetos ──
   C.registrar({
-    id: 'projetos', grupo: 'projetos', nome: 'Projetos', fonte: 'SIGUC-AC',
+    id: 'projetos', grupo: 'projetos', nome: 'Projetos', fonte: 'Sigabio',
     ligada: () => (typeof pjCamadaLigada === 'function' ? pjCamadaLigada() : !!(_projetosLayer && _projetosLayer.getLayers?.().length)),
     ligar: on => { if (typeof pjCamadaLigar === 'function') pjCamadaLigar(on) },
     camadas: () => [_projetosLayer],

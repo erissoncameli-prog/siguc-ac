@@ -122,13 +122,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/siguc-frota.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/sigabio-frota.apk"
 
       - name: Publicar APK como artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: siguc-frota-apk
-          path: ${{ runner.temp }}/siguc-frota.apk
+          path: ${{ runner.temp }}/sigabio-frota.apk
           if-no-files-found: error
 
       - name: Pacote de telas
@@ -148,8 +148,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="frota-v$APP_VERSION_NAME"
-          { echo "App de campo SIGUC Frota (versão $APP_VERSION_NAME, build $APP_VERSION_CODE)."; echo; cat "$RUNNER_TEMP/web.md" 2>/dev/null || true; } > "$RUNNER_TEMP/notas.md"
-          ARQS=("$RUNNER_TEMP/siguc-frota.apk"); [ -f "$RUNNER_TEMP/siguc-frota-web.zip" ] && ARQS+=("$RUNNER_TEMP/siguc-frota-web.zip")
+          { echo "App de campo Sigabio Frota (versão $APP_VERSION_NAME, build $APP_VERSION_CODE)."; echo; cat "$RUNNER_TEMP/web.md" 2>/dev/null || true; } > "$RUNNER_TEMP/notas.md"
+          ARQS=("$RUNNER_TEMP/sigabio-frota.apk"); [ -f "$RUNNER_TEMP/siguc-frota-web.zip" ] && ARQS+=("$RUNNER_TEMP/siguc-frota-web.zip")
           # gh release create cria a tag no commit atual se ela não existir
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "SIGUC Frota $APP_VERSION_NAME" --notes-file "$RUNNER_TEMP/notas.md" "${ARQS[@]}" || \
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Sigabio Frota $APP_VERSION_NAME" --notes-file "$RUNNER_TEMP/notas.md" "${ARQS[@]}" || \
           { gh release upload "$TAG" "${ARQS[@]}" --clobber && gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notas.md"; }

@@ -139,6 +139,7 @@ function bioMostrarTela(id) {
   document.querySelectorAll('.bio-tela').forEach(t => t.classList.remove('ativa'))
   const el = document.getElementById(id)
   if (el) { el.classList.add('ativa'); el.scrollTop = 0 }
+  sigucCorBarra(el?.classList.contains('bio-lock'))
 
   // Nav: ativa o botão correspondente
   const mapa = {
@@ -6027,7 +6028,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       : `Biomonitor Quelônios v${BIO_VERSAO}`
   }
   const copyEl = document.getElementById('bio-app-copyright')
-  if (copyEl) copyEl.innerHTML = 'SIGUC-AC — Desenvolvido por <strong>Erisson Cameli Santiago</strong>'
+  if (copyEl) copyEl.innerHTML = 'Sigabio — Desenvolvido por <strong>Erisson Cameli Santiago</strong>'
 
   // Restaura Modo Campo salvo
   const campoBool = await bioOfflineGetConfig('campo_field_mode')

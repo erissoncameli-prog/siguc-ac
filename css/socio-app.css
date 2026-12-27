@@ -51,51 +51,48 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 
 /* ── telas de bloqueio (login e PIN) ──────────────────────────────── */
 .lock {
+  --papel: #F2AEC2; --tinta-marca: #17130F;   /* marca Sigabio (docs/marca/README.md): o papel é da área, a tinta é sempre a mesma */
   min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: calc(32px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
-  color: var(--t1); text-align: center;
-  background:
-    radial-gradient(130% 70% at 50% -10%, rgba(82,183,136,.22), transparent 55%),
-    radial-gradient(110% 60% at 90% 110%, rgba(201,168,76,.14), transparent 60%),
-    linear-gradient(180deg, #12301F 0%, var(--floresta) 70%);
+  color: var(--tinta-marca); text-align: center; background: var(--papel);
 }
-.lock-marca { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 22px; }
-.lock-icone {
-  width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center;
-  background: rgba(82,183,136,.16); border: 1px solid rgba(82,183,136,.35); color: var(--verde-c);
-}
-.lock-icone svg { width: 38px; height: 38px; }
-.lock-img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
-.lock-titulo { font-family: var(--font-titulo); font-size: 26px; font-weight: 700; letter-spacing: -.01em; color: var(--t1); margin: 0; }
-.lock-sub { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: rgba(244,239,230,.62); margin: 0; }
-.lock-dica { color: rgba(244,239,230,.82); margin: 0 0 18px; }
-.lock-nome { font-size: 28px; font-weight: 600; margin: 0 0 4px; }
-.lock-erro { color: #FCA5A5; min-height: 1.4em; margin: 12px 0 0; font-size: 14px; }
-.lock-off { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: rgba(240,203,106,.16); color: var(--ouro-c); margin: 0 0 12px; }
+[data-area="projetos"] .lock { --papel: #F4D54E; }
+[data-area="pesquisa"] .lock { --papel: #CDB8E4; }
+.lock-marca { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+.lock-marca h1 { margin: 0; line-height: 0; }
+.lock-img { display: block; height: 128px; width: auto; max-width: 100%; }
+.lock-img.cheia { height: auto; }
+.lock-titulo { font-size: 24px; font-weight: 700; line-height: 1.2 !important; letter-spacing: -.01em; margin: 0; }
+.lock-sub { font-size: 15px; margin: 0; }
+.lock-dica { font-size: 16px; margin: 0 0 18px; }
+.lock-nome { font-size: 26px; font-weight: 600; margin: 0; }
+.lock .lock-erro { margin: 14px 0 0; padding: 8px 14px; max-width: 340px; border-radius: 4px; background: #fff; color: #8E1B12; font-size: 15px; }
+.lock .lock-erro:empty { display: none; }
+.lock-off { font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 4px; background: var(--tinta-marca); color: #fff; margin: 0 0 12px; }
 
-.login-form { width: 100%; max-width: 340px; display: grid; gap: 10px; }
+.login-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
 .login-input {
-  width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px;
-  border: 1px solid rgba(244,239,230,.22); background: rgba(255,255,255,.06); color: var(--t1);
+  width: 100%; min-height: 52px; padding: 0 16px; border-radius: 4px; border: 1.5px solid rgba(23,19,15,.6); background: #fff; color: var(--tinta-marca); outline: none;
 }
-.login-input::placeholder { color: rgba(244,239,230,.5); }
-.btn-lock {
-  min-height: 50px; border: 0; border-radius: 12px; background: var(--verde-c); color: var(--floresta);
-  font-weight: 700; font-size: 16px;
-}
-.btn-link-lock { background: none; border: 0; color: rgba(244,239,230,.75); text-decoration: underline; margin-top: 18px; min-height: 44px; padding: 0 8px; }
+.login-input::placeholder { color: #655E54; }
+.login-input:focus { border-color: var(--tinta-marca); box-shadow: 0 0 0 2px var(--tinta-marca); }
+.btn-lock { min-height: 54px; border: 0; border-radius: 4px; background: var(--tinta-marca); color: #fff; font-weight: 600; font-size: 17px; }
+.btn-lock:active { background: #3A332B; }
+.btn-link-lock { background: none; border: 0; color: inherit; font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; margin-top: 16px; min-height: 44px; padding: 0 8px; }
+.lock :focus-visible { outline: 2px solid var(--tinta-marca); outline-offset: 2px; }
 
-.pin-display { display: flex; gap: 14px; margin-bottom: 26px; --pin-cor: var(--verde-c); }
-.pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(244,239,230,.35); }
-.pin-dot.ativo { background: var(--verde-c); border-color: var(--verde-c); }
-.pin-keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; touch-action: manipulation; }
+.pin-display { display: flex; gap: 14px; margin-bottom: 26px; --pin-cor: var(--tinta-marca); }
+.pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(23,19,15,.6); }
+.pin-dot.ativo { background: var(--tinta-marca); border-color: var(--tinta-marca); }
+.pin-keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 12px; touch-action: manipulation; }
 .pin-key {
-  height: 72px; border-radius: 22px; border: 1px solid rgba(244,239,230,.12); background: rgba(255,255,255,.06);
-  color: var(--t1); font-size: 26px; font-weight: 500; touch-action: manipulation; user-select: none;
+  height: 70px; border-radius: 6px; border: 1.5px solid rgba(23,19,15,.45); background: rgba(255,255,255,.5);
+  color: var(--tinta-marca); font-size: 27px; font-weight: 600; touch-action: manipulation; user-select: none;
   display: grid; place-items: center;
 }
-.pin-key:active { background: rgba(255,255,255,.16); }
+.pin-key:active { background: var(--tinta-marca); color: #fff; }
 .pin-key svg { width: 24px; height: 24px; }
+@media (max-height: 720px) { .lock .pin-key { height: 58px; } .lock-img:not(.cheia) { height: 88px; } }
 
 /* ── estrutura das telas de trabalho ──────────────────────────────── */
 .tela-trab { padding: calc(14px + env(safe-area-inset-top)) 16px 24px; max-width: 720px; margin: 0 auto; }
@@ -253,6 +250,7 @@ textarea.sq-txt { min-height: 96px; resize: vertical; }
 /* espera de botão (btnEspera, js/config.js): a largura é travada pela
    função; aqui só some o rótulo e entra o giro — sem pulo de layout */
 .btn.carregando, .btn-lock.carregando { position: relative; color: transparent !important; }
+.lock-erro { color: #B42318; min-height: 1.4em; margin: 12px 0 0; font-size: 14px; }
 .btn.carregando svg, .btn-lock.carregando svg { visibility: hidden; }
 .btn.carregando::after, .btn-lock.carregando::after {
   content: ''; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; border-radius: 50%;

@@ -216,7 +216,7 @@
     const d = document.createElement('div')
     d.id = 'aju-convite'; d.className = 'aju-convite'
     d.innerHTML = `<span class="aju-guia-ic">${ic('help')}</span>
-      <div class="aju-convite-txt"><strong>Quer conhecer o SIGUC?</strong><span>Um passeio curto mostra onde fica cada coisa. Nada é alterado.</span></div>
+      <div class="aju-convite-txt"><strong>Quer conhecer o Sigabio?</strong><span>Um passeio curto mostra onde fica cada coisa. Nada é alterado.</span></div>
       <button type="button" class="btn btn-sm btn-primary" data-ver>Ver o passeio</button>
       <button type="button" class="btn btn-sm btn-secondary" data-nao>Agora não</button>`
     pagina.prepend(d)

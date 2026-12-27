@@ -40,7 +40,7 @@
         { slug: 'coleta-corrigir', titulo: 'Corrigir uma coleta completa', icone: 'edit', versao: 1, modulo: 'agua', nivel: 'editar', soMostrar: true, passos: [
           { titulo: 'Abra a coleta', alvo: '#cp-rios', texto: 'Clique no ponto. Para uma campanha antiga, escolha-a no alto.' },
           { titulo: 'Clique em Corrigir', texto: 'O botão fica embaixo, na ficha. Mude só o que está errado.' },
-          { titulo: 'Diga por quê', texto: 'Ao mudar um valor que já estava gravado, o SIGUC pede o motivo. Ele fica no histórico, com o seu nome.' },
+          { titulo: 'Diga por quê', texto: 'Ao mudar um valor que já estava gravado, o Sigabio pede o motivo. Ele fica no histórico, com o seu nome.' },
           { titulo: 'Na dúvida, devolva', texto: '**Devolver à conferência** tira a coleta de completa até alguém conferir com o laudo.' },
         ] },
       ],
@@ -71,7 +71,7 @@
         { titulo: 'Pontos de coleta', alvo: '#aba-pontos', dentro: aba('pontos'), texto: 'A **classe** do rio define quais limites do CONAMA valem ali. Ponto novo só aparece no app depois que o coletor atualizar os dados no aparelho.' },
         { titulo: 'Laboratórios', alvo: '#aba-labs', dentro: aba('labs'), texto: 'Quem analisa as amostras. Cada laudo diz de qual laboratório veio.' },
         { titulo: 'Equipamentos', alvo: '#aba-equip', dentro: aba('equip'), texto: 'As sondas usadas em campo. A sonda ativa aparece para escolher no app.' },
-        { titulo: 'Gabaritos de laudo', alvo: '#aba-templates', dentro: aba('templates'), texto: 'Ensinam o SIGUC a achar cada valor no PDF de um laboratório. É trabalho técnico: só mexa se o laboratório mudou o formato do laudo.' },
+        { titulo: 'Gabaritos de laudo', alvo: '#aba-templates', dentro: aba('templates'), texto: 'Ensinam o Sigabio a achar cada valor no PDF de um laboratório. É trabalho técnico: só mexa se o laboratório mudou o formato do laudo.' },
         { titulo: 'Capacitação', alvo: '#aba-capacitacao', dentro: aba('capacitacao'), texto: 'Quem já concluiu os guias da Água. É só histórico: não libera nem bloqueia nada.' },
       ],
       palavras: ['enquadramento', 'gabarito', 'campanha'],
@@ -86,7 +86,7 @@
           { titulo: 'Agora é com você', alvo: '#btn-salvar-ponto', dentro: N_PT, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
         { slug: 'agua-etiquetas', titulo: 'Imprimir de novo uma etiqueta', icone: 'printer', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Quando usar', alvo: '#aba-etiquetas', dentro: aba('etiquetas'), texto: 'Quando a impressora falhou em campo. A coleta já precisa ter chegado ao SIGUC.' },
+          { titulo: 'Quando usar', alvo: '#aba-etiquetas', dentro: aba('etiquetas'), texto: 'Quando a impressora falhou em campo. A coleta já precisa ter chegado ao Sigabio.' },
           { titulo: 'Ache a coleta', alvo: '#etq-busca', dentro: aba('etiquetas'), texto: 'Escreva o código ou o ponto, ou escolha o período, e clique em **Buscar**.' },
           { titulo: 'Gere o PDF', alvo: '#etq-btn-gerar', dentro: aba('etiquetas'), texto: 'Marque as coletas e clique aqui. A etiqueta sai com 40 × 60 mm. Imprima sem reduzir.' },
         ] },
@@ -95,36 +95,36 @@
 
     'agua-laudos': {
       titulo: 'Lançar Laudos', escopo: 'agua-mesa',
-      resumo: 'Passe para o SIGUC os resultados que o laboratório enviou. É daqui que sai o IQA.',
+      resumo: 'Passe para o Sigabio os resultados que o laboratório enviou. É daqui que sai o IQA.',
       partes: [
         { titulo: 'A fila', alvo: '#lz-grupos', texto: 'Coletas que já vieram do campo e esperam o laudo, separadas pelo tempo de espera. A mais antiga vem primeiro. O botão **Filtros** separa por campanha e por rio.' },
         { titulo: 'A ficha', alvo: '#ficha', texto: 'O papel fica de um lado e os valores do outro. **Tela cheia** dá mais espaço sem perder o que você digitou. Em tela menor, a ficha abre por cima da lista.' },
-        { titulo: 'Enviar laudos', alvo: '#lz-btn-lote', texto: 'Para o PDF do laboratório com vários laudos: entra de uma vez e o SIGUC diz de que coleta é cada página.' },
+        { titulo: 'Enviar laudos', alvo: '#lz-btn-lote', texto: 'Para o PDF do laboratório com vários laudos: entra de uma vez e o Sigabio diz de que coleta é cada página.' },
         { titulo: 'Números', alvo: '[data-modo="numeros"]', texto: 'Quantas coletas esperam, há quanto tempo e a situação da série toda.' },
         { titulo: 'Por que está sem IQA?', texto: 'O IQA só é calculado depois que o laudo é lançado. Antes disso, é normal a coleta aparecer sem ele.' },
-        { titulo: 'Avisos', texto: 'O SIGUC compara cada valor com o histórico do ponto. Valor impossível não deixa salvar. Valor estranho pede confirmação.' },
+        { titulo: 'Avisos', texto: 'O Sigabio compara cada valor com o histórico do ponto. Valor impossível não deixa salvar. Valor estranho pede confirmação.' },
         { titulo: 'Senha e motivo', texto: 'A senha é pedida uma vez por sessão. O motivo, só quando você muda um valor que já estava gravado.' },
       ],
       palavras: ['iqa', 'preservacao', 'gabarito', 'quarentena', 'campanha'],
       guias: [
         { slug: 'laudos-lote', titulo: 'Lançar vários laudos de uma vez', icone: 'upload', versao: 1, modulo: 'agua', nivel: 'editar', requer: '#lz-btn-lote', passos: [
           { titulo: 'Abra', alvo: '#lz-btn-lote', acao: 'clique', texto: 'Tenha em mãos o PDF que o laboratório mandou.', faca: 'clique em **Enviar laudos**.' },
-          { titulo: 'Laboratório', alvo: '#lt-lab', dentro: N_LT, texto: 'O SIGUC precisa saber de qual é, porque cada um tem o seu modelo de laudo.' },
-          { titulo: 'Escolha o PDF', alvo: '#lt-arquivos', dentro: N_LT, texto: 'A leitura leva alguns segundos por página. O SIGUC mostra a data e o lugar que estão no papel e sugere a coleta.' },
+          { titulo: 'Laboratório', alvo: '#lt-lab', dentro: N_LT, texto: 'O Sigabio precisa saber de qual é, porque cada um tem o seu modelo de laudo.' },
+          { titulo: 'Escolha o PDF', alvo: '#lt-arquivos', dentro: N_LT, texto: 'A leitura leva alguns segundos por página. O Sigabio mostra a data e o lugar que estão no papel e sugere a coleta.' },
           { titulo: 'Confira a lista', alvo: '#lt-lista', dentro: N_LT, texto: 'Se alguma página estiver com a coleta errada, troque. Página sem coleta não é lançada.' },
           { titulo: 'Agora é com você', alvo: '#lt-comecar', dentro: N_LT, texto: 'Os laudos abrem um depois do outro. **Deixar para depois** pula sem gravar nada.', nota: NAO_SALVA },
         ] },
         { slug: 'lancar-laudo', titulo: 'Lançar um laudo', icone: 'clipboard', versao: 4, modulo: 'agua', nivel: 'editar', passos: [
           { titulo: 'Ache a coleta', alvo: '#lz-grupos', acao: 'clique', clicavel: '#lz-grupos .imt-abre', texto: 'Busque pelo nome do ponto ou use **Escanear QR** na etiqueta do frasco.', faca: 'clique na coleta, na lista.' },
           { titulo: 'Escolha o laudo', alvo: '#fi-papel', dentro: ficha('lz'), texto: 'PDF ou foto. O papel fica de um lado e os valores do outro. Precisa de mais espaço? Use **Tela cheia**.' },
-          { titulo: 'O laudo é desta coleta?', texto: 'O SIGUC compara a data e o lugar do papel com a coleta. Se não baterem, nada é preenchido.' },
+          { titulo: 'O laudo é desta coleta?', texto: 'O Sigabio compara a data e o lugar do papel com a coleta. Se não baterem, nada é preenchido.' },
           { titulo: 'Confira cada valor', alvo: '#fi-form', dentro: ficha('lz'), texto: 'Debaixo de cada campo aparece o pedaço do papel. Bateu: aperte **Enter**. Não bateu: corrija. O leitor erra sem avisar, por isso é um por um.', nota: 'Se o laudo traz **<1**, digite assim mesmo.' },
           { titulo: 'Agora é com você', alvo: '#fi-salvar', dentro: ficha('lz'), texto: 'Leia os avisos e clique em **Salvar laudo**. A próxima da lista abre sozinha.', nota: NAO_SALVA_FICHA },
         ] },
         { slug: 'caminho-do-dado', titulo: 'O caminho de uma coleta', icone: 'list', versao: 2, soMostrar: true, passos: [
           { titulo: 'Campo', texto: 'O técnico registra a coleta no app e cola a etiqueta no frasco.' },
           { titulo: 'Laboratório', texto: 'Analisa a amostra e envia o laudo em PDF.' },
-          { titulo: 'Lançar Laudos', alvo: '#lz-grupos', texto: 'A mesa passa os resultados para o SIGUC. O IQA é calculado sozinho.' },
+          { titulo: 'Lançar Laudos', alvo: '#lz-grupos', texto: 'A mesa passa os resultados para o Sigabio. O IQA é calculado sozinho.' },
           { titulo: 'Conferência', texto: 'Se algum valor pareceu errado, a coleta espera alguém conferir com o laudo na mão.' },
           { titulo: 'Relatórios e Mapa', texto: 'O resultado aparece aqui dentro e no painel aberto ao público.' },
         ] },
@@ -135,7 +135,7 @@
       titulo: 'Conferência', escopo: 'agua-mesa',
       resumo: 'Coletas com algum valor duvidoso, esperando alguém comparar com o laudo.',
       partes: [
-        { titulo: 'O que é quarentena', texto: 'Não é lixo nem culpa de ninguém: é um valor que o SIGUC não conseguiu dar como certo. A coleta continua nos relatórios, marcada como preliminar.' },
+        { titulo: 'O que é quarentena', texto: 'Não é lixo nem culpa de ninguém: é um valor que o Sigabio não conseguiu dar como certo. A coleta continua nos relatórios, marcada como preliminar.' },
         { titulo: 'A lista', alvo: '#ag-grupos', texto: 'As coletas vêm separadas por campanha, na ordem da planilha, com o tipo de problema de cada uma.' },
         { titulo: 'Filtros', alvo: '#ag [data-imt="filtros-abrir"]', texto: 'O botão **Filtros** separa por tipo de problema, campanha, ano, bacia, rio, município e ponto. Ali também dá para agrupar por rio ou por quem já tem laudo guardado. Os filtros ficam no endereço: dá para mandar o link para outra pessoa.' },
         { titulo: 'A ficha', alvo: '#ficha', texto: 'O laudo fica de um lado e os valores do outro. **Tela cheia** dá mais espaço sem perder o que você digitou. Em tela menor, a ficha abre por cima da lista.' },
@@ -180,7 +180,7 @@
       titulo: 'Painel das Bacias', escopo: 'bacias-mesa',
       resumo: 'Compare as bacias do Acre: pontos, coletas e qualidade da água de cada uma.',
       partes: [
-        { titulo: 'De onde vem a divisão', texto: 'Do cadastro de cada ponto de coleta. O SIGUC ainda não tem o contorno oficial das bacias, por isso o mapa mostra pontos.' },
+        { titulo: 'De onde vem a divisão', texto: 'Do cadastro de cada ponto de coleta. O Sigabio ainda não tem o contorno oficial das bacias, por isso o mapa mostra pontos.' },
         { titulo: 'Mapa', alvo: '#rhb-mapa', texto: 'Os pontos de coleta. Ao escolher uma bacia, ficam só os dela.' },
         { titulo: 'Cartões e tabela', alvo: '#rhb-conteudo', texto: 'Um cartão por bacia. **Conforme** é a parte das coletas com os seis itens medidos e dentro dos limites do CONAMA.' },
       ],
@@ -254,7 +254,7 @@
       partes: [
         { titulo: 'Números do alto', alvo: '#arq-kpis', texto: 'O resumo dos sensores que estão enviando dados.' },
         { titulo: 'Referência', texto: 'A Organização Mundial da Saúde recomenda até 15 µg/m³ na média do dia.' },
-        { titulo: 'Por que não diz bom ou ruim?', texto: 'Porque as faixas oficiais ainda não foram conferidas. O SIGUC mostra o número do sensor, sem correção.' },
+        { titulo: 'Por que não diz bom ou ruim?', texto: 'Porque as faixas oficiais ainda não foram conferidas. O Sigabio mostra o número do sensor, sem correção.' },
         { titulo: 'Sensores', alvo: '#arq-lista', texto: 'Clique numa linha para ver os últimos 30 dias.' },
       ],
       palavras: ['pm25'],

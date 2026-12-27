@@ -69,16 +69,16 @@ function blocoUC(n: any): string {
 function montarHtml(notifs: any[], dataTxt: string): string {
   return `<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:760px;color:#111827">
     <h2 style="font-size:17px;margin:0 0 4px">CAR novo na unidade de conservação — ${esc(dataTxt)}</h2>
-    <p style="color:#6B7280;font-size:12.5px;margin:0 0 6px">SIGUC-AC · Departamento de Unidades de Conservação (SEMA-AC)</p>
+    <p style="color:#6B7280;font-size:12.5px;margin:0 0 6px">Sigabio · Departamento de Unidades de Conservação (SEMA-AC)</p>
     <p style="font-size:13px;margin:0 0 4px">A foto diária do SICAR encontrou inscrição nova de CAR dentro da UC.
       Para cada imóvel, o sistema compara o desenho com os CARs anteriores e estima a chance de ser
       <strong>redeclaração de um CAR cancelado</strong>. É sinal a conferir, não conclusão.</p>
     ${notifs.map(blocoUC).join('')}
     <p style="color:#9CA3AF;font-size:11px;margin-top:18px;line-height:1.5">
-      O SICAR não publica a data do cancelamento: a data que aparece é a observada pela foto diária do SIGUC
+      O SICAR não publica a data do cancelamento: a data que aparece é a observada pela foto diária do Sigabio
       (ou "desconhecida", para cancelamentos anteriores a ela). Nome e documento do titular não vão por e-mail —
       consulte no sistema.<br>
-      Mensagem automática do SIGUC-AC. Também disponível no Painel do Gestor.</p>
+      Mensagem automática do Sigabio. Também disponível no Painel do Gestor.</p>
   </div>`
 }
 
@@ -112,13 +112,13 @@ Deno.serve(async (req) => {
         const dataTxt = new Date(item.criado_em).toLocaleDateString('pt-BR', { timeZone: 'America/Rio_Branco' })
         const totalCars = notifs.reduce((s: number, n: any) => s + (n.meta?.cars?.length ?? 0), 0)
         const altas = notifs.reduce((s: number, n: any) => s + (n.meta?.cars ?? []).filter((c: any) => c.classe === 'alta').length, 0)
-        const assunto = `[SIGUC] CAR novo na UC — ${totalCars} imóvel(is)${altas ? `, ${altas} com chance alta de redeclaração` : ''} — ${dataTxt}`
+        const assunto = `[Sigabio] CAR novo na UC — ${totalCars} imóvel(is)${altas ? `, ${altas} com chance alta de redeclaração` : ''} — ${dataTxt}`
 
         const r = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            from: 'SIGUC-AC Unidades de Conservação <alertas@siguc.sema.ac.gov.br>',
+            from: 'Sigabio Unidades de Conservação <alertas@siguc.sema.ac.gov.br>',
             to: [u.email],
             subject: assunto,
             html: montarHtml(notifs, dataTxt),

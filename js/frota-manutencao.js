@@ -171,7 +171,7 @@ async function fmnAcao(acao, x, botao) {
   }
   if (acao === 'comecar') { if (await imtGravar(botao, () => imtMudar('frota_ordens_servico', d.id, { status: 'em_andamento' }), 'Ordem em andamento.')) fmnCarregar(x.id); return }
   if (acao === 'inativar') {
-    if (!await sigucConfirmar({ titulo: 'Parar de lembrar desta revisão?', texto: 'O SIGUC deixa de avisar sobre ela. As ordens de serviço já feitas continuam guardadas.', ok: 'Parar de lembrar', perigo: true })) return
+    if (!await sigucConfirmar({ titulo: 'Parar de lembrar desta revisão?', texto: 'O Sigabio deixa de avisar sobre ela. As ordens de serviço já feitas continuam guardadas.', ok: 'Parar de lembrar', perigo: true })) return
     if (await imtGravar(botao, () => imtMudar('frota_planos_manutencao', d.id, { ativo: false }), 'Revisão retirada.')) fmnCarregar()
     return
   }

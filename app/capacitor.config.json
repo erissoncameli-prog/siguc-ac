@@ -1,6 +1,6 @@
 {
   "appId": "br.gov.ac.sema.siguc.brigadas",
-  "appName": "SIGUC Brigadas",
+  "appName": "Sigabio Brigadas",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

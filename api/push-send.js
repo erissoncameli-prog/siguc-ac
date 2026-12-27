@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
     await webpush.sendNotification(
       subscription,
       JSON.stringify({
-        title: title || 'SIGUC Frota',
+        title: title || 'Sigabio Frota',
         body: body || '',
         url: url || '/pages/frota-app.html',
         notif: notif || null,

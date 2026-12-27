@@ -24,7 +24,7 @@ function aplicarCors(req: Request) {
 
 const RESEND_KEY     = Deno.env.get('RESEND_API_KEY') ?? ''
 const FROM_EMAIL     = Deno.env.get('EMAIL_FROM')     ?? 'noreply@siguc.sema.ac.gov.br'
-const FROM_NAME      = 'SIGUC · SEMA/AC'
+const FROM_NAME      = 'Sigabio · SEMA/AC'
 const BASE_URL       = Deno.env.get('BASE_URL')       ?? 'https://siguc.sema.ac.gov.br'
 
 // ── Templates de e-mail ──────────────────────────────────────
@@ -40,15 +40,15 @@ function wrapLayout(titulo: string, corpo: string): string {
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
         <!-- Header -->
         <tr><td style="background:#0A1A0F;border-radius:12px 12px 0 0;padding:24px 32px">
-          <div style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:#F0CB6A;letter-spacing:-.02em">SIGUC</div>
-          <div style="font-size:11px;color:#9CA3AF;letter-spacing:.08em;text-transform:uppercase;margin-top:2px">Sistema de Gestão de UCs · SEMA/AC</div>
+          <div style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:#F0CB6A;letter-spacing:-.02em">Sigabio</div>
+          <div style="font-size:11px;color:#9CA3AF;letter-spacing:.08em;text-transform:uppercase;margin-top:2px">Gestão Ambiental e Biodiversidade · SEMA/AC</div>
         </td></tr>
         <!-- Body -->
         <tr><td style="background:#fff;padding:32px;border-radius:0 0 12px 12px">
           ${corpo}
           <hr style="border:none;border-top:1px solid #F3F4F6;margin:28px 0">
           <p style="font-size:11px;color:#9CA3AF;margin:0;line-height:1.6">
-            Este é um e-mail automático do SIGUC — Sistema de Gestão de Unidades de Conservação do Acre.<br>
+            Este é um e-mail automático do Sigabio — Gestão Ambiental e Biodiversidade do Acre.<br>
             Secretaria de Estado do Meio Ambiente · Rua Benjamin Constant, nº 856 — Centro, Rio Branco/AC<br>
             CEP 69900-160 · Seg–Sex 7h–14h · <a href="mailto:sema.gabin@gmail.com" style="color:#52B788">sema.gabin@gmail.com</a>
           </p>
@@ -98,7 +98,7 @@ const AVISOS: Record<string, (d: Dados) => [string, string, string, string]> = {
 
 function montar(evento: string, d: Dados) {
   const [assunto, titulo, texto, rotulo] = AVISOS[evento](d)
-  return { assunto: `[SIGUC] ${d.numero}: ${assunto}`, html: wrapLayout(titulo, `${h2(titulo)}${p(`Olá, ${d.nome}.`)}${p(texto)}${infoTable([info('Pesquisa', d.titulo), info('UC', d.uc || 'A definir')])}
+  return { assunto: `[Sigabio] ${d.numero}: ${assunto}`, html: wrapLayout(titulo, `${h2(titulo)}${p(`Olá, ${d.nome}.`)}${p(texto)}${infoTable([info('Pesquisa', d.titulo), info('UC', d.uc || 'A definir')])}
     ${btn(rotulo, `${BASE_URL}/pages/pesquisa-status.html?token=${encodeURIComponent(d.token)}`)}`) }
 }
 

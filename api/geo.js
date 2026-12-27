@@ -74,7 +74,7 @@ async function handleMeteo(req, res) {
     qs.set(k, v);
   }
   try {
-    const r = await fetch(`${base}?${qs.toString()}`, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'SIGUC-AC/1.0 (SEMA-AC)' } });
+    const r = await fetch(`${base}?${qs.toString()}`, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Sigabio/1.0 (SEMA-AC)' } });
     const body = await r.text();
     res.status(r.status).setHeader('Content-Type', 'application/json').setHeader('Cache-Control', 'public, max-age=3600').send(body);
   } catch (_) {
@@ -102,7 +102,7 @@ async function handleOverpass(req, res) {
     try {
       const r = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'SIGUC-AC/1.0 (SEMA-AC)' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Sigabio/1.0 (SEMA-AC)' },
         body: 'data=' + encodeURIComponent(ql),
         signal: AbortSignal.timeout(25000),
       });

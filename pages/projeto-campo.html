@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A1A0F">
+  <meta name="theme-color" content="#F4D54E" data-dentro="#0A1A0F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="author" content="SEMA/AC">
-  <title>SIGUC Projetos em campo</title>
+  <title>Sigabio Projetos em campo</title>
   <link rel="manifest" href="/pwa/manifest-projetos.json">
-  <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+  <link rel="icon" href="/pwa/icons/favicon-projetos.svg">
+  <link rel="apple-touch-icon" href="/pwa/icons/apple-touch-icon-projetos.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -20,16 +21,15 @@
   <link rel="stylesheet" href="/css/luz-nav.css">
   <link rel="stylesheet" href="/css/guia-app.css">
 </head>
-<body class="socio-app pcampo">
+<body data-area="projetos" class="socio-app pcampo">
 
 <!-- ══ LOGIN ═════════════════════════════════════════════════════ -->
 <main id="tela-login" class="tela lock" hidden>
   <div class="lock-marca">
-    <img class="lock-img" src="/pwa/icons/icon-192.png" alt="">
-    <h1 class="lock-titulo">Projetos em campo</h1>
+    <h1><img src="/pwa/marca/entrada/projetos.svg" alt="Sigabio Projetos em campo" class="lock-img cheia"></h1>
     <p class="lock-sub">Mapa das UCs · SEMA-AC</p>
   </div>
-  <p class="lock-dica">Entre com a sua conta do SIGUC</p>
+  <p class="lock-dica">Entre com a sua conta do Sigabio</p>
   <form class="login-form" id="form-login" novalidate>
     <label class="sr-only" for="login-email">E-mail</label>
     <input type="email" id="login-email" class="login-input" placeholder="E-mail" autocomplete="username" required>
@@ -43,7 +43,7 @@
 <!-- ══ PIN (desbloquear ou criar) ═══════════════════════════════ -->
 <main id="tela-pin" class="tela lock" hidden>
   <div class="lock-marca">
-    <img class="lock-img" src="/pwa/icons/icon-192.png" alt="">
+    <img src="/pwa/marca/entrada/projetos.svg" alt="Sigabio Projetos em campo" class="lock-img">
     <p class="lock-nome" id="pin-nome"></p>
   </div>
   <p class="lock-off" id="pin-off" hidden>Sem internet — usando os dados do aparelho</p>

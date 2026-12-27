@@ -28,7 +28,7 @@ function ptTopo(logado) {
   const a = h.dataset.ativo, item = (id, url, txt) => `<a href="${url}"${a === id ? ' aria-current="page"' : ''}>${txt}</a>`
   h.className = 'pt-topo'
   const [alvo, rot, curto] = (h.dataset.atalho || '').split('|')
-  h.innerHTML = `<div>${'logos' in h.dataset ? '<span class="pt-placa" hidden></span>' : ''}<a class="pt-marca" href="${logado ? 'portal-pesquisador.html' : 'login-pesquisador.html'}">SIGUC</a>
+  h.innerHTML = `<div>${'logos' in h.dataset ? '<span class="pt-placa" hidden></span>' : ''}<a class="pt-marca" href="${logado ? 'portal-pesquisador.html' : 'login-pesquisador.html'}" aria-label="Sigabio Pesquisas"><img class="pt-claro" src="/pwa/marca/topo/pesquisa.svg" alt="" height="40"><img class="pt-escuro" src="/pwa/marca/topo/pesquisa-escuro.svg" alt="" height="40"></a>
     <nav class="pt-nav" aria-label="Páginas">${logado ? item('inicio', 'portal-pesquisador.html', 'Minhas pesquisas') : ''}${item('publicas', 'pesquisas-publicas.html', logado ? '<span class="pt-so-largo">Pesquisas&nbsp;</span><span>publicadas</span>' : 'Pesquisas publicadas')}${logado ? item('dados', 'perfil-pesquisador.html', 'Meus dados') : ''}</nav>
     <div class="pt-dir"><button type="button" class="pt-bt" id="pt-ajuda" hidden>Ajuda</button>${window.SigucTema ? SigucTema.seletorHTML() : ''}${rot ? `<a class="pt-atalho" href="${esc(alvo)}"><span>${esc(rot)}</span><span>${esc(curto || rot)}</span></a>` : ''}
       ${logado ? '<button type="button" class="pt-bt" id="pt-sair">Sair</button>' : a === 'entrar' ? '' : '<a class="btn btn-secondary" href="login-pesquisador.html">Entrar</a>'}</div></div>`

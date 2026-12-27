@@ -23,12 +23,15 @@ for (const f of ['config.js', 'foto-otimizar.js', 'fotos-privadas.js', 'avatar-f
   cpSync(join(RAIZ, 'js', f), join(WWW, 'js', f))
 }
 
-// ── Mascote (faixa institucional, telas de bloqueio e vídeo) ──
+// ── Mascote (faixa institucional e vídeo) ──
 mkdirSync(join(WWW, 'pwa/icons'), { recursive: true })
 cpSync(join(RAIZ, 'pwa/icons/mascote.png'), join(WWW, 'pwa/icons/mascote.png'))
 cpSync(join(RAIZ, 'pwa/icons/mascote-copa.png'), join(WWW, 'pwa/icons/mascote-copa.png'))
 cpSync(join(RAIZ, 'pwa/icons/cbmac.jpg'), join(WWW, 'pwa/icons/cbmac.jpg'))
 cpSync(join(RAIZ, 'pwa/mascote-video.mp4'), join(WWW, 'pwa/mascote-video.mp4'))
+
+// ── Marca: entrada, PIN (docs/marca/README.md) ──
+for (const f of ['marca/entrada/brigadas.svg']) { mkdirSync(join(WWW, 'pwa', f, '..'), { recursive: true }); cpSync(join(RAIZ, 'pwa', f), join(WWW, 'pwa', f)) }
 
 // ── Figuras da fauna amazônica (seletor de classe) ────────────
 mkdirSync(join(WWW, 'pwa/icons/fauna'), { recursive: true })

@@ -265,7 +265,7 @@ function acCmpCabecalho(bundles) {
   const nomes = bundles.map(b => esc(b.temporada.nome || '—') + (acCmpAndamento(b) ? ' <span class="ac-cmp-badge andamento">em andamento</span>' : '')).join(' · ')
   return `
   <header class="ac-doc-head">
-    <div class="ac-doc-brand">SIGUC-AC · SEMA-AC / DIMA · Biomonitor Quelônios</div>
+    <div class="ac-doc-brand">Sigabio · SEMA-AC / DIMA · Biomonitor Quelônios</div>
     <h1 class="ac-doc-title">Relatório Comparativo entre Temporadas</h1>
     <div class="ac-doc-meta">
       <span><strong>Temporadas:</strong> ${nomes}</span>

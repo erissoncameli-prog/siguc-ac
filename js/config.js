@@ -353,6 +353,13 @@ function btnEspera(btn) {
   };
 }
 
+// Cor da barra do celular nos apps: o papel da área na entrada e no PIN, a cor do app lá dentro (data-dentro no meta)
+function sigucCorBarra(naEntrada) {
+  const m = document.querySelector('meta[name="theme-color"][data-dentro]'); if (!m) return
+  m.dataset.papel = m.dataset.papel || m.content
+  m.content = naEntrada ? m.dataset.papel : m.dataset.dentro
+}
+
 function iniciais(nome) {
   if (!nome) return '?';
   const p = nome.trim().split(' ');

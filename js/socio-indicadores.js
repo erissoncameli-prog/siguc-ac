@@ -201,7 +201,7 @@ async function indExportar() {
     ])
     if (!dados.n_fichas) { toast('Nenhuma ficha validada para exportar neste recorte.', 'warning'); return }
     const wb = new window.ExcelJS.Workbook()
-    wb.creator = 'SIGUC-AC'
+    wb.creator = 'Sigabio'
     const cabecalho = ws => {
       ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }
       ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2D6A4F' } }

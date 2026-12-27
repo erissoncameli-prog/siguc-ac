@@ -758,7 +758,7 @@ function _htmlCabecalho(cab, protocolo, data, mini=false) {
       <div class="dep">${_relEsc(cab.departamento)}${cab.linhaModulo ? ' · ' + _relEsc(cab.linhaModulo) : ''}</div>
     </div>
     <div class="rel-logo-secr-col">
-      <div class="rel-meta">SIGUC-AC${protocolo ? '<br>Prot. nº ' + _relEsc(protocolo) : ''}<br>Emitido: ${data}</div>
+      <div class="rel-meta">Sigabio${protocolo ? '<br>Prot. nº ' + _relEsc(protocolo) : ''}<br>Emitido: ${data}</div>
       <div class="rel-logo">${logoSecr}</div>
     </div>
   </div>`;
@@ -915,7 +915,7 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
       <div class="rel-secao">
         <div class="rel-secao-subtitulo">Mapa 1 — Localização Regional</div>
         ${_htmlMapaABNT({ id: mapLocId, titulo:'Mapa de Localização — Estado do Acre · '+d.nom_munici, altura:230,
-          zona:_zonaImovel(d), fonte:'IBGE · SICAR/SFB · Elaborado: SIGUC-AC/SEMA-AC',
+          zona:_zonaImovel(d), fonte:'IBGE · SICAR/SFB · Elaborado: Sigabio/SEMA-AC',
           camadas:_LEG_LOC })}
       </div>
     </div>
@@ -960,7 +960,7 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
       <div class="rel-secao">
         <div class="rel-secao-subtitulo">Mapa 2 — Detalhe do Imóvel com Camadas Temáticas</div>
         ${_htmlMapaABNT({ id: mapDetId, titulo:'Mapa Temático — Desmatamento PRODES · Imóvel CAR', altura:280,
-          zona:_zonaImovel(d), fonte:'PRODES/INPE · SICAR/SFB · Elaborado: SIGUC-AC', camadas:legDet2 })}
+          zona:_zonaImovel(d), fonte:'PRODES/INPE · SICAR/SFB · Elaborado: Sigabio', camadas:legDet2 })}
       </div>
 
       <div class="rel-secao">
@@ -1074,7 +1074,7 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
       ${_htmlAssinatura(cab)}
 
       <div class="rel-aviso">
-        Documento emitido pelo SIGUC-AC em ${data} · operado por ${_relEsc(appState.usuario?.nome_completo||appState.usuario?.email||'Usuário')} (${_relEsc(appState.perfil||'—')}).<br>
+        Documento emitido pelo Sigabio em ${data} · operado por ${_relEsc(appState.usuario?.nome_completo||appState.usuario?.email||'Usuário')} (${_relEsc(appState.perfil||'—')}).<br>
         ${_relEsc(cab.rodapeTxt||'')} As análises são baseadas em dados de sensoriamento remoto com margem de erro de 5–15%.<br>
         ${_relEsc(cab.secretaria)} · ${_relEsc(cab.siglaDiret)} · ${_relEsc(cab.siglaDep)} · ${_relEsc(cab.telefone)} · ${_relEsc(cab.email)} · ${_relEsc(cab.site)}
       </div>
@@ -1242,7 +1242,7 @@ function _htmlFolhasLaudoUC(d, cab, protocolo) {
         <div class="rel-kpi ${d.conselho_gestor?'kpi-verde':'kpi-lrnj'}"><div class="kl">Conselho Gestor</div><div class="kv">${d.conselho_gestor?'Sim':'Não'}</div><div class="ks">&nbsp;</div></div>
       </div>
       ${_htmlMapaABNT({ id: mapUCId, titulo:'Mapa de Localização da UC — '+_relEsc(d.ucNome), altura:300,
-        zona: d.zona, fonte:'SEMA-AC · IBGE · Elaborado: SIGUC-AC', camadas: legUC })}
+        zona: d.zona, fonte:'SEMA-AC · IBGE · Elaborado: Sigabio', camadas: legUC })}
     </div>
     <div class="rel-pag-rodape">
       <span>${_relEsc(cab.secretaria)} · ${_relEsc(cab.siglaDiret)} · ${_relEsc(cab.siglaDep)}</span>
@@ -1322,7 +1322,7 @@ function _htmlFolhasLaudoUC(d, cab, protocolo) {
       ${_htmlAssinatura(cab)}
 
       <div class="rel-aviso">
-        Documento emitido pelo SIGUC-AC em ${data} · operado por ${_relEsc(appState.usuario?.nome_completo||appState.usuario?.email||'Usuário')} (${_relEsc(appState.perfil||'—')}).<br>
+        Documento emitido pelo Sigabio em ${data} · operado por ${_relEsc(appState.usuario?.nome_completo||appState.usuario?.email||'Usuário')} (${_relEsc(appState.perfil||'—')}).<br>
         ${_relEsc(cab.rodapeTxt||'')} As análises são baseadas em dados de sensoriamento remoto e informações vetoriais com margem de erro de 5–15%.<br>
         ${_relEsc(cab.secretaria)} · ${_relEsc(cab.siglaDiret)} · ${_relEsc(cab.siglaDep)} · ${_relEsc(cab.telefone)} · ${_relEsc(cab.email)}
       </div>

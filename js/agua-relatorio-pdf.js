@@ -157,7 +157,7 @@ function _agpdfDesenharCabecalhoPagina(pdf, cab, protocolo, logos, linhaModulo) 
     margem: AGPDF_M,
     corFloresta: AGPDF_COR.floresta, corMuted: AGPDF_COR.muted, corMuted2: AGPDF_COR.muted2,
     cab, protocolo, logos,
-    nomePlataforma: 'SIGUC-AC',
+    nomePlataforma: 'Sigabio',
     linhaModulo: linhaModulo || 'Qualidade da Água',
   })
 }

@@ -109,13 +109,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/siguc-agua.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/sigabio-agua.apk"
 
       - name: Publicar APK como artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: siguc-agua-apk
-          path: ${{ runner.temp }}/siguc-agua.apk
+          path: ${{ runner.temp }}/sigabio-agua.apk
           if-no-files-found: error
 
       - name: Publicar Release (tag ou dispatch com versão)
@@ -126,7 +126,7 @@ jobs:
           TAG="agua-v$APP_VERSION_NAME"
           gh release create "$TAG" \
             --target "$GITHUB_SHA" \
-            --title "SIGUC Água $APP_VERSION_NAME" \
-            --notes "APK do app de campo SIGUC Qualidade da Água (versão $APP_VERSION_NAME, build $APP_VERSION_CODE)." \
-            "$RUNNER_TEMP/siguc-agua.apk" || \
-          gh release upload "$TAG" "$RUNNER_TEMP/siguc-agua.apk" --clobber
+            --title "Sigabio Água $APP_VERSION_NAME" \
+            --notes "APK do app de campo Sigabio Qualidade da Água (versão $APP_VERSION_NAME, build $APP_VERSION_CODE)." \
+            "$RUNNER_TEMP/sigabio-agua.apk" || \
+          gh release upload "$TAG" "$RUNNER_TEMP/sigabio-agua.apk" --clobber
