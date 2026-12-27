@@ -41,7 +41,7 @@ const RPCS = {
 }
 const TELAS = {
   'dashboard-executivo': '.nivel-tabs', 'unidades': '#tab-lista tbody tr', 'painel-ucs': '#pucs-ranking',
-  'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-corpo .imd-card', 'mapa': '.wg-trilho',
+  'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
   'frota-tarefas': '#lista-pendentes > *', 'frota-solicitar': '#f-destino', 'frota-viagens': '#card-timeline .frota-tl-chip', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#card-comunicados', 'frota-abastecimentos': '#tbody', 'frota-contratos': '#tbody-fontes',
   'frota-veiculos': '#aba-veiculos', 'frota-inspecoes': '#tbody-itens', 'frota-desempenho': '#tbody-pendentes',

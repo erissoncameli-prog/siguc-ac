@@ -13,6 +13,7 @@
 //   auth.getSession/getUser      → sessão do usuário de teste
 //   storage getPublicUrl/sign    → endereço vazio
 // O objeto é um Proxy: método que não existe aqui continua encadeável.
+// window.__SEM_SESSAO = true → ninguém entrou · window.__AO_PEDIR(nome) → avisa cada tabela ou função pedida
 ;(function () {
   const USUARIO = window.__USUARIO_TESTE || {
     id: '00000000-0000-4000-8000-000000000001', nome_completo: 'Pessoa de Teste',
@@ -26,8 +27,8 @@
     const p = caminho.join('.')
     if (p.startsWith('auth.')) {
       if (p.includes('onAuthStateChange')) return { subscription: { unsubscribe() {} } }
-      if (p.includes('getSession') || p.includes('refreshSession')) return { session: sessao }
-      if (p.includes('getUser')) return { user: sessao.user }
+      if (p.includes('getSession') || p.includes('refreshSession')) return { session: window.__SEM_SESSAO ? null : sessao }
+      if (p.includes('getUser')) return { user: window.__SEM_SESSAO ? null : sessao.user }
       return {}
     }
     if (p.startsWith('storage.')) {
@@ -64,6 +65,7 @@
       apply(_, __, args) {
         const ult = caminho[caminho.length - 1]
         const base = caminho.slice(0, -1)
+        if (window.__AO_PEDIR && !base.length && (ult === 'from' || ult === 'rpc')) window.__AO_PEDIR(args[0])
         if (ult === 'from' && !base.length) return no(['from:' + args[0]])
         if (ult === 'rpc' && !base.length) return no(['rpc:' + args[0]])
         if (ult === 'subscribe' || ult === 'on') return no(base.concat(ult))

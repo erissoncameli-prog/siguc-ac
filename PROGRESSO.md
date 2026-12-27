@@ -8,6 +8,21 @@
 - **Filme de lançamento da plataforma de pesquisa (27/12, no ramo `claude/brave-ritchie-y2088f`)**: roteiro aprovado pelo dono e filme ENTREGUE na
   conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
   **Falta o dono**: assistir e conferir a pronúncia; antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
+- **Seis telas abriam sem login, vazias (27/12, na `main`)**: Painel do Gestor, Painel das UCs, Fogo e Desmate, Dashboard Executivo, Fundo Amazônia e
+  ASL agora vão para a entrada. Nenhum dado aparecia (o banco recusava). **Falta**: a página de entrada aponta para fotos e logos em `assets/`, pasta
+  que não existe no repositório; o dono precisa mandar as imagens.
+- **Mesma organização em Avisos, Cancelamentos e Pesquisas (27/12, na `main`)**: etapas 0 e 1 do plano
+  `docs/visual/plano-listas.md`. A tela do IMAC virou peça comum (`js/lista-detalhe.js`) e ficou igual. Avisos agrupados pelo que falta fazer; Pesquisas por
+  "de quem é a vez", com os documentos ao lado da ficha. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.
+  **Falta**: o dono aprovar a etapa 2 (Água) e conferir as telas com dado real e num celular.
+- **Demandas ao IMAC em três colunas (27/12, na `main`)**: filtros, lista agrupada pelo que falta fazer
+  e detalhe com o próximo passo; as ações são registradas no próprio detalhe. No celular o detalhe abre por cima e o botão principal fica no pé. Ajuda da tela
+  refeita. Sem migration e sem mudança em `pwa/sw.js` (tela de mesa).
+- **Endereço de mais 10 estudos do acervo (27/12, na `main` e em produção)**: a planilha PESQUISAS_UCE_FINAL foi
+  conferida linha a linha (as 198 já estavam na plataforma) e as 31 sem localização foram procuradas na internet e no Drive. Migration 430 JÁ aplicada: 126
+  estudos com texto aberto, 143 com endereço, 52 sem. **Falta**: DEBIO confirmar os 10 em Estudos publicados. Dois (certificação florestal e essências madeireiras)
+  apontam para o repositório do INPA, fora do ar em 27/12. Outros 9 têm endereço provável, a abrir à mão (SBPC, INPE, Domínio Público, UNIR, INPA, Congresso de Ecologia).
+  Conferir a UC do estudo do zooplâncton e *Anopheles darlingi*: parece ser em Cruzeiro do Sul, não no Lago do Amapá.
 - **ASL Fase 2: Livro de demandas e Mapa do recurso (27/12, na `main`)**: duas abas novas ao lado da Mesa de decisões em `pages/asl.html`.
   Migration 429 JÁ aplicada em produção (tema de cada demanda; a separação real está só no banco). Sem mudança em `pwa/sw.js`.
 - **Pesquisas publicadas, página nova com o voo (27/12, na `main`)**: rolar aproxima do Acre visto por satélite até a lista

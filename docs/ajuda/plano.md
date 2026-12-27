@@ -63,7 +63,7 @@ Conteúdo de cada tela (chave = id passado a `gerarLayout`):
 ```js
 'painel-gestor': {
   resumo: 'Acompanha o que a SEMA pediu ao IMAC e os avisos do DEUC.',
-  partes: [{ titulo: 'Faixa Hoje', texto: '…', alvo: '.imd-hoje' }],
+  partes: [{ titulo: 'Lista do que fazer', texto: '…', alvo: '#imt-grupos' }],
   palavras: ['sicar', 'sei', 'dossie'],           // glossário único, um texto por palavra
   guias: [{ slug: 'nova-demanda-imac', versao: 1, titulo: 'Registrar uma demanda ao IMAC',
             nivel: 'editar', modulo: 'monitoramento', passos: [{ titulo, texto, alvo, acao: 'clique', espera: '#imd-n-ass' }] }]

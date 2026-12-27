@@ -1,43 +1,48 @@
 // Demandas ao IMAC — tela no Painel do Gestor (migration 388). Regras em js/imac-demandas.js.
-// Quadro em 4 colunas (Para enviar · Aguardando o IMAC · Para concluir · Concluídas), faixa "Hoje",
-// ficha em gaveta com o próximo passo, linha do tempo e vínculos com a situação no SICAR,
-// e a consulta "Cancelamentos observados" (CAR cancelado no SICAR × pedido de origem).
+// Colunas, filtros, gaveta e formulário dentro do detalhe são da peça comum (js/lista-detalhe.js);
+// aqui fica só o que é das demandas: a linha, o detalhe e as ações.
 
-const IMD = {
-  lista: [], ucs: [], usuarios: [], pode: false, eu: null, veTudo: false, chefia: false, acompanha: false, acompAte: null,
-  filtro: { assunto: '', uc: '', busca: '', minhas: false, rapido: '', todasConcluidas: false },
-  vista: 'quadro', ficha: null, canc: [], cancSoPedido: false,
-}
+const IMD = { lista: [], ucs: [], usuarios: [], pode: false, eu: null, veTudo: false, chefia: false, acompanha: false, acompAte: null, tela: null }
 
 function _imdMsg(e) {
   const m = String((e && (e.message || e.error_description)) || e || 'erro')
   return m.replace(/^imac:\s*/, '')
 }
 
-async function imdMontar(el, vista) {
-  IMD.vista = vista || 'quadro'
+async function imdMontar(el, acoes) {
   IMD.eu = appState.usuario && appState.usuario.id
-  el.innerHTML = `<div class="imd" id="imd">
-    <div id="imd-corpo">${skeletonBlocoHTML(6)}</div>
-  </div>`
-  // A gaveta vai para o <body>: dentro da página ela ficaria presa ao .fade-in (transform vira
-  // containing block do position:fixed e a gaveta saía cortada).
-  if (!document.getElementById('imd-ficha')) {
-    const aside = document.createElement('aside')
-    aside.className = 'mesa-ov mesa-gaveta imd-ficha'
-    aside.id = 'imd-ficha'
-    aside.setAttribute('aria-label', 'Ficha da demanda')
-    aside.dataset.pilha = 'propria'
-    aside.hidden = true
-    aside.addEventListener('click', _imdClique)
-    document.body.appendChild(aside)
-  }
-  el.addEventListener('click', _imdClique)
-  el.addEventListener('keydown', ev => {
-    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[data-imd-abrir]')) { ev.preventDefault(); imdAbrirFicha(ev.target.dataset.imdAbrir) }
-  })
-  document.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape' && IMD.ficha && !document.querySelector('.modal-overlay.aberto')) imdFecharFicha()
+  IMD.tela = imtCriar({
+    id: 'imt', ficha: 'imd-ficha', el, acoes, chave: 'siguc_imac_tela', eu: () => IMD.eu, def: imdDef(), lista: () => IMD.lista,
+    agrupar: { passo: 'O que fazer', uc: 'UC', assunto: 'Assunto' },
+    textos: {
+      lista: 'Lista de demandas', buscar: 'Buscar protocolo, CAR, ofício…', buscarRotulo: 'Buscar demanda', detalhe: 'Detalhe da demanda',
+      semFiltro: 'Nenhuma demanda com esses filtros.', vazia: () => `Nenhuma demanda registrada ainda.${IMD.pode ? ' Comece em <strong>Nova demanda</strong>.' : ''}`,
+      escolha: 'Escolha uma demanda na lista.', detalheVazio: 'O detalhe aparece aqui quando houver demanda.', naoAchou: 'Demanda não encontrada.',
+      antigas: (n, aberto) => aberto ? 'Esconder as concluídas antigas' : `Ver as concluídas há mais de 30 dias (${n})`,
+    },
+    topoAcoes: estreita => !IMD.pode ? '' : estreita
+      ? `<button type="button" class="imt-cab-b" data-imd="nova" aria-label="Nova demanda">${bico('plus')}</button>`
+      : `<button type="button" class="btn btn-primary" data-imd="nova">${bico('plus')} Nova demanda</button>`,
+    pe: () => `<section class="imt-fac imt-pe-texto imd-escopo"><p>${esc(imdEscopoTexto())}</p>
+      ${IMD.chefia ? `<button type="button" class="btn btn-sm btn-secondary" data-imd="acompanhantes" data-k="acomp">${bico('users')} Quem acompanha</button>` : ''}</section>`,
+    linha: d => {
+      const s = imdSituacaoCurta(d)
+      return { nome: d.protocolo, titulo: d.titulo, sit: s.texto, nivel: s.nivel,
+        meta: `${esc(d.uc_nome || 'Sem UC')} · ${esc((IMD_ASSUNTOS[d.assunto] || IMD_ASSUNTOS.outro).rotulo)} · <span class="imt-prot">${esc(d.protocolo)}</span>`,
+        extra: [d.reiteracoes ? `${d.reiteracoes}ª cobrança` : '', imdSemSei(d) ? '<span class="imt-alerta">Sem registro no SEI</span>' : (d.sei_processo && !d.reiteracoes ? 'Registrada no SEI' : '')].filter(Boolean).join(' · ') }
+    },
+    buscar: id => db.rpc('imac_demanda_detalhe', { p_id: id }), msg: _imdMsg,
+    cabeca: d => d.protocolo, topo: imdTopoHTML, corpo: imdCorpoHTML,
+    passo: d => { const p = imdProximoPasso(d); return p && { texto: p.texto, acao: IMD.pode && p.acao, rotulo: p.rotulo } },
+    acao: (a, d) => a === 'editar' ? imdAbrirForm(d) : a === 'sei' ? imdAbrirSei(d) : imdAbrirAcao(d, a),
+    clique: ev => {
+      const t = ev.target.closest('[data-imd],[data-imd-doc]')
+      if (!t) return
+      if (t.dataset.imdDoc !== undefined) imdAbrirDocumento(t.dataset.imdBucket, t.dataset.imdDoc, t)
+      else if (t.dataset.imd === 'nova') imdAbrirForm(null)
+      else if (t.dataset.imd === 'acompanhantes') imdAbrirAcompanhantes()
+    },
+    aoAbrir: id => _imdEndereco('&demanda=' + encodeURIComponent(id)), aoFechar: () => _imdEndereco(''),
   })
   const [pode, visao, ucs, us] = await Promise.all([
     db.rpc('pode_editar', { p_modulo_chave: 'monitoramento' }).then(r => !!r.data, () => false),
@@ -54,14 +59,13 @@ async function imdMontar(el, vista) {
   IMD.ucs = veTudo ? ucs : IMD.ucsMinhas
   await imdRecarregar()
 }
+function _imdEndereco(fim) { try { history.replaceState(null, '', location.pathname + '?visao=imac' + fim) } catch (_) { /* sem histórico */ } }
 
 async function imdRecarregar() {
-  if (IMD.vista === 'cancelamentos') return imdCarregarCancelamentos()
   const { data, error } = await db.from('vw_imac_demandas').select('*').order('criado_em', { ascending: false }).limit(1000)
-  const corpo = document.getElementById('imd-corpo')
-  if (error) { corpo.innerHTML = `<p class="imd-erro">Não foi possível carregar as demandas: ${esc(error.message)}</p>`; return }
+  if (error) { IMD.tela.erro(`Não foi possível carregar as demandas: ${esc(error.message)}`); return }
   IMD.lista = data || []
-  imdDesenhar()
+  IMD.tela.desenhar()
 }
 
 // Diz de quem é a visão: a regra está no banco (imac_ve_tudo / imac_acesso), aqui só a frase.
@@ -74,169 +78,34 @@ function imdEscopoTexto() {
   return `Você vê as demandas ${n.length === 1 ? 'da UC que gere' : 'das UCs que gere'} (${n.join(', ')}), além das que criou ou de que é responsável.`
 }
 
-// ── Quadro ──────────────────────────────────────────────────────────
-function imdDesenhar() {
-  const corpo = document.getElementById('imd-corpo')
-  if (!corpo) return
-  const f = IMD.filtro
-  const hoje = imdHojeContagem(IMD.lista)
-  const vis = imdFiltrar(IMD.lista, { ...f, eu: IMD.eu })
-  const assuntosUsados = new Set(IMD.lista.map(d => d.assunto))
-  const ucsUsadas = [...new Map(IMD.lista.filter(d => d.uc_id).map(d => [d.uc_id, d.uc_nome])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1])))
-  const cartaoHoje = (id, n, txt, cls) => n ? `<button type="button" class="imd-hoje-c ${cls}${f.rapido === id ? ' on' : ''}" data-imd-rapido="${id}" aria-pressed="${f.rapido === id}">
-      <span class="imd-hoje-n">${n}</span><span>${txt}</span></button>` : ''
-  const blocosHoje = cartaoHoje('cobrar', hoje.cobrar, hoje.cobrar === 1 ? 'demanda com prazo vencido — cobrar o IMAC' : 'demandas com prazo vencido — cobrar o IMAC', 'erro')
-    + cartaoHoje('conferir', hoje.conferir, hoje.conferir === 1 ? 'mudança no SICAR para conferir' : 'mudanças no SICAR para conferir', 'alerta')
-    + cartaoHoje('enviar', hoje.enviar, hoje.enviar === 1 ? 'demanda pronta, ainda não enviada' : 'demandas prontas, ainda não enviadas', '')
-    + cartaoHoje('concluir', hoje.concluir, hoje.concluir === 1 ? 'demanda atendida para concluir' : 'demandas atendidas para concluir', 'ok')
-    + cartaoHoje('sei', hoje.sei, hoje.sei === 1 ? 'demanda sem registro no SEI' : 'demandas sem registro no SEI', 'sei')
-
-  corpo.innerHTML = `
-    <div class="imd-topo">
-      <div>
-        <h2 class="imd-titulo">Demandas ao IMAC</h2>
-        <p class="imd-sub">Tudo o que a SEMA pediu ao IMAC, do envio à resposta. Prazo padrão de 30 dias. CAR cancelado no SICAR marca o pedido como atendido sozinho.</p>
-        <p class="imd-escopo">${bico(IMD.veTudo ? 'eye' : 'shield')} ${esc(imdEscopoTexto())}
-          ${IMD.chefia ? `<button type="button" class="btn btn-xs btn-secondary" data-imd="acompanhantes">${bico('users')} Quem acompanha</button>` : ''}</p>
-      </div>
-      ${IMD.pode ? `<button type="button" class="btn btn-primary" data-imd="nova">${bico('plus')} Nova demanda</button>` : ''}
-    </div>
-    <div class="imd-hoje" aria-label="O que pede ação hoje">${blocosHoje || `<p class="imd-hoje-vazio">${bico('check')} Nada pede ação hoje.</p>`}
-      ${f.rapido ? '<button type="button" class="btn btn-xs btn-secondary" data-imd-rapido="">Mostrar tudo</button>' : ''}</div>
-    <div class="imd-filtros">
-      <div class="imd-chips" role="group" aria-label="Assunto">
-        <button type="button" class="mesa-chip${!f.assunto ? ' on' : ''}" aria-pressed="${!f.assunto}" data-imd-assunto="">Todos</button>
-        ${Object.entries(IMD_ASSUNTOS).filter(([k]) => assuntosUsados.has(k) || f.assunto === k).map(([k, a]) =>
-          `<button type="button" class="mesa-chip${f.assunto === k ? ' on' : ''}" aria-pressed="${f.assunto === k}" data-imd-assunto="${k}">${bico(a.icone)} ${esc(a.rotulo)}</button>`).join('')}
-      </div>
-      <select class="form-control imd-sel" id="imd-f-uc" aria-label="Unidade de conservação">
-        <option value="">Todas as UCs</option>${ucsUsadas.map(([id, n]) => `<option value="${esc(id)}"${f.uc === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}
-      </select>
-      <input class="form-control imd-busca" id="imd-f-busca" type="search" placeholder="Buscar protocolo, CAR, ofício…" value="${esc(f.busca)}" aria-label="Buscar">
-      <label class="imd-check"><input type="checkbox" id="imd-f-minhas"${f.minhas ? ' checked' : ''}> Só as minhas</label>
-    </div>
-    <div class="imd-quadro">
-      ${IMD_COLUNAS.map(c => {
-        const itens = imdOrdenar(vis.filter(d => imdColuna(d) === c.id), c.id)
-        return `<section class="imd-col" aria-label="${esc(c.rotulo)}">
-          <header class="imd-col-cab"><span>${esc(c.rotulo)}</span><span class="imd-col-n">${itens.length}</span></header>
-          <div class="imd-col-lista">${itens.length ? itens.map(imdCartao).join('') : `<p class="imd-vazio">${esc(c.vazio)}</p>`}</div>
-          ${c.id === 'concluidas' ? `<button type="button" class="btn btn-xs btn-secondary imd-ver-todas" data-imd="todas">${f.todasConcluidas ? 'Só os últimos 30 dias' : 'Ver todas as concluídas'}</button>` : ''}
-        </section>`
-      }).join('')}
-    </div>`
-  corpo.querySelector('#imd-f-uc').addEventListener('change', ev => { IMD.filtro.uc = ev.target.value; imdDesenhar() })
-  corpo.querySelector('#imd-f-minhas').addEventListener('change', ev => { IMD.filtro.minhas = ev.target.checked; imdDesenhar() })
-  const busca = corpo.querySelector('#imd-f-busca')
-  busca.addEventListener('input', ev => {
-    IMD.filtro.busca = ev.target.value
-    clearTimeout(IMD._tBusca)
-    IMD._tBusca = setTimeout(() => { imdDesenhar(); const b = document.getElementById('imd-f-busca'); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length) } }, 250)
-  })
+// ── Detalhe ─────────────────────────────────────────────────────────
+function imdTopoHTML(d) {
+  const s = imdSituacaoCurta(d), prazo = imdPrazo(d) ? ` · prazo ${imdDataBR(d.prazo_em)}` : ''
+  return `<header class="imt-det-topo">
+      <h4 class="imt-det-tit">${esc(d.titulo)}</h4>
+      <p class="imt-meta">${esc(d.uc_nome || 'Sem UC')} · ${esc((IMD_ASSUNTOS[d.assunto] || IMD_ASSUNTOS.outro).rotulo)}</p>
+      <p class="imt-det-sit imt-${s.nivel}">${esc(s.texto)}${esc(prazo)}</p>
+    </header>`
 }
 
-function imdCartao(d) {
-  const a = IMD_ASSUNTOS[d.assunto] || IMD_ASSUNTOS.outro
-  const p = imdPrazo(d)
-  const prox = imdProximoPasso(d)
-  const sit = IMD_SITUACAO[d.situacao] || { rotulo: d.situacao }
-  const nV = Number(d.n_vinculos || 0)
-  return `<article class="imd-card" tabindex="0" role="button" data-imd-abrir="${esc(d.id)}" aria-label="${esc(d.protocolo + ' — ' + d.titulo)}">
-    <div class="imd-card-l1"><span class="imd-prot">${esc(d.protocolo)}</span><span class="imd-chip">${bico(a.icone)} ${esc(a.rotulo)}</span></div>
-    <div class="imd-card-tit">${esc(d.titulo)}</div>
-    <div class="imd-card-meta">${esc(d.uc_nome || 'Sem UC')}${nV ? ` · ${nV} ${nV === 1 ? 'item ligado' : 'itens ligados'}` : ''}</div>
-    ${d.sei_processo ? `<div class="imd-card-sei">SEI <span class="imd-cod">${esc(d.sei_processo)}</span>${d.sei_documento ? ` · doc. ${esc(d.sei_documento)}` : ''}</div>`
-      : (imdSemSei(d) ? '<div class="imd-card-sei falta">Sem registro no SEI</div>' : '')}
-    <div class="imd-card-sit">${p ? `<span class="imd-prazo ${p.nivel}">${bico('clock')} ${esc(p.texto)}</span>` : `<span class="imd-sit-${esc(d.situacao)}">${esc(sit.rotulo)}</span>`}
-      ${d.reiteracoes ? `<span class="imd-reit">${d.reiteracoes}ª cobrança</span>` : ''}</div>
-    ${IMD.pode && prox ? `<button type="button" class="btn btn-xs ${prox.urgente ? 'btn-danger' : 'btn-primary'} imd-card-acao" data-imd-acao="${prox.acao}" data-id="${esc(d.id)}">${esc(prox.rotulo)}</button>` : ''}
-  </article>`
-}
-
-function _imdClique(ev) {
-  const t = ev.target.closest('[data-imd],[data-imd-rapido],[data-imd-assunto],[data-imd-acao],[data-imd-abrir],[data-imd-doc],[data-imd-canc],[data-imd-copiar]')
-  if (!t) return
-  if (t.dataset.imdAcao !== undefined) {
-    ev.stopPropagation()
-    const d = IMD.lista.find(x => x.id === t.dataset.id) || IMD.ficha
-    if (t.dataset.imdAcao === 'editar') imdAbrirForm(d)
-    else if (t.dataset.imdAcao === 'sei') imdAbrirSei(d)
-    else imdAbrirAcao(d, t.dataset.imdAcao)
-    return
-  }
-  if (t.dataset.imdRapido !== undefined) { IMD.filtro.rapido = IMD.filtro.rapido === t.dataset.imdRapido ? '' : t.dataset.imdRapido; imdDesenhar(); return }
-  if (t.dataset.imdAssunto !== undefined) { IMD.filtro.assunto = t.dataset.imdAssunto; imdDesenhar(); return }
-  if (t.dataset.imdDoc !== undefined) { imdAbrirDocumento(t.dataset.imdBucket, t.dataset.imdDoc, t); return }
-  if (t.dataset.imdCopiar !== undefined) { _imdCopiar(t.dataset.imdCopiar, t); return }
-  if (t.dataset.imdCanc !== undefined) { IMD.cancSoPedido = !IMD.cancSoPedido; imdDesenharCancelamentos(); return }
-  if (t.dataset.imdAbrir) { imdAbrirFicha(t.dataset.imdAbrir); return }
-  const a = t.dataset.imd
-  if (a === 'nova') imdAbrirForm(null)
-  else if (a === 'todas') { IMD.filtro.todasConcluidas = !IMD.filtro.todasConcluidas; imdDesenhar() }
-  else if (a === 'fechar-ficha') imdFecharFicha()
-  else if (a === 'acompanhantes') imdAbrirAcompanhantes()
-}
-
-// ── Ficha ───────────────────────────────────────────────────────────
-async function imdAbrirFicha(id) {
-  const el = document.getElementById('imd-ficha')
-  if (!el) return
-  IMD._origem = document.activeElement
-  el.hidden = false
-  el.innerHTML = `<div class="imd-ficha-cab"><span>Carregando…</span><button type="button" class="modal-close" data-imd="fechar-ficha" data-fechar aria-label="Fechar">✕</button></div>${skeletonBlocoHTML(8)}`
-  requestAnimationFrame(() => el.classList.add('aberta'))
-  const { data, error } = await db.rpc('imac_demanda_detalhe', { p_id: id })
-  if (error || !data) { el.querySelector('.imd-ficha-cab span').textContent = error ? _imdMsg(error) : 'Demanda não encontrada'; return }
-  IMD.ficha = data
-  el.innerHTML = imdFichaHTML(data)
-  const f = el.querySelector('.modal-close'); if (f) f.focus()
-  try { history.replaceState(null, '', location.pathname + '?visao=imac&demanda=' + encodeURIComponent(id)) } catch (_) { /* sem histórico */ }
-}
-
-function imdFecharFicha() {
-  const el = document.getElementById('imd-ficha')
-  if (!el) return
-  el.classList.remove('aberta')
-  setTimeout(() => { el.hidden = true }, 220)
-  IMD.ficha = null
-  try { history.replaceState(null, '', location.pathname + '?visao=imac') } catch (_) { /* sem histórico */ }
-  if (IMD._origem && IMD._origem.focus) IMD._origem.focus()
-}
-
-function imdFichaHTML(d) {
-  const a = IMD_ASSUNTOS[d.assunto] || IMD_ASSUNTOS.outro
-  const sit = IMD_SITUACAO[d.situacao] || { rotulo: d.situacao }
-  const prox = imdProximoPasso(d)
-  const p = imdPrazo(d)
+function imdCorpoHTML(d) {
   const outras = IMD.pode ? imdOutrasAcoes(d) : []
-  const linha = (rot, val) => val ? `<div class="imd-dl-l"><dt>${esc(rot)}</dt><dd>${val}</dd></div>` : ''
+  const linha = (rot, val) => val ? `<div class="imt-dl-l"><dt>${esc(rot)}</dt><dd>${val}</dd></div>` : ''
   const doc = (bucket, path, rot) => path ? `<button type="button" class="btn btn-xs btn-secondary" data-imd-doc="${esc(path)}" data-imd-bucket="${esc(bucket || 'imac-documentos')}">${bico('file-text')} ${esc(rot)}</button>` : ''
   const vinc = (d.vinculos_detalhe || []).map(v => {
-    const s = v.tipo === 'car' ? imdSicarFrase(v) : null
+    const sic = v.tipo === 'car' ? imdSicarFrase(v) : null
     return `<li class="imd-vinc"><span class="imd-vinc-tipo">${esc({ car: 'CAR', alerta: 'Alerta', ocorrencia: 'Ocorrência', embargo: 'Embargo', projeto: 'Projeto' }[v.tipo] || v.tipo)}</span>
-      <span class="imd-vinc-rot ${v.tipo === 'car' ? 'imd-cod' : ''}">${esc(v.rotulo || v.ref)}</span>
-      ${s ? `<span class="imd-sicar ${s.nivel}">${esc(s.texto)}</span>` : ''}</li>`
+      <span class="imd-vinc-rot ${v.tipo === 'car' ? 'imt-cod' : ''}">${esc(v.rotulo || v.ref)}</span>
+      ${sic ? `<span class="imd-sicar ${sic.nivel}">${esc(sic.texto)}</span>` : ''}</li>`
   }).join('')
-  const evs = (d.eventos || []).slice().reverse().map(e => `<li class="imd-ev imd-ev-${esc(e.tipo)}">
-      <div class="imd-ev-quando">${esc(new Date(e.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }))} · ${esc(e.por_nome || 'Sistema')}</div>
-      <div class="imd-ev-txt">${esc(e.descricao)}</div>
+  const evs = (d.eventos || []).slice().reverse().map(e => `<li class="imt-ev imt-ev-${esc(e.tipo)}">
+      <div class="imt-ev-quando">${esc(new Date(e.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }))} · ${esc(e.por_nome || 'Sistema')}</div>
+      <div class="imt-ev-txt">${esc(e.descricao)}</div>
       ${e.documento_path ? doc(e.documento_bucket, e.documento_path, 'Abrir anexo') : ''}</li>`).join('')
-  return `<div class="imd-ficha-cab">
-      <div><div class="imd-card-l1"><span class="imd-prot">${esc(d.protocolo)}</span><span class="imd-chip">${bico(a.icone)} ${esc(a.rotulo)}</span></div>
-      <h3 class="imd-ficha-tit">${esc(d.titulo)}</h3>
-      <div class="imd-ficha-sit imd-sit-${esc(d.situacao)}">${esc(sit.rotulo)}${p ? ` · <span class="imd-prazo ${p.nivel}">${esc(p.texto)}</span>` : ''}</div></div>
-      <button type="button" class="modal-close" data-imd="fechar-ficha" data-fechar aria-label="Fechar">✕</button>
-    </div>
-    <div class="imd-ficha-corpo">
-      ${prox ? `<section class="imd-prox${prox.urgente ? ' urgente' : ''}">
-        <div class="imd-prox-rot">Próximo passo</div><p>${esc(prox.texto)}</p>
-        ${IMD.pode ? `<button type="button" class="btn ${prox.urgente ? 'btn-danger' : 'btn-primary'}" data-imd-acao="${prox.acao}">${esc(prox.rotulo)}</button>` : ''}
-      </section>` : ''}
-      <section class="imd-sec"><h4>Dados</h4><dl class="imd-dl">
+  return `<section class="imt-sec"><h4>Dados</h4><dl class="imt-dl">
         ${linha('Documento', esc((IMD_TIPOS[d.tipo_documento] || {}).rotulo || d.tipo_documento))}
-        ${linha('UC', esc(d.uc_nome || '—'))}
         ${linha('Responsável', esc(d.responsavel_nome || '—'))}
-        ${linha('Enviado em', d.enviado_em ? esc(imdDataBR(d.enviado_em)) : '')}
+        ${linha('Enviada em', d.enviado_em ? esc(imdDataBR(d.enviado_em)) : '')}
         ${linha('Ofício', esc(d.numero_oficio || ''))}
         ${linha('Processo no IMAC', esc(d.numero_processo || ''))}
         ${linha('Prazo', d.prazo_em ? esc(imdDataBR(d.prazo_em)) + ` (${d.prazo_dias} dias)` : '')}
@@ -247,16 +116,15 @@ function imdFichaHTML(d) {
         ${linha('Arquivada por', esc(d.arquivado_motivo || ''))}
         ${linha('Dossiê do CAR na UC', esc(d.dossie_protocolo || ''))}
       </dl>
-      ${d.descricao ? `<p class="imd-desc">${esc(d.descricao)}</p>` : ''}
-      <div class="imd-docs">${doc(d.documento_bucket, d.documento_path, d.dossie_protocolo ? 'PDF do dossiê' : 'Documento enviado')}${doc('imac-documentos', d.resposta_path, 'Resposta do IMAC')}</div>
+      ${d.descricao ? `<p class="imt-desc">${esc(d.descricao)}</p>` : ''}
+      <div class="imt-docs">${doc(d.documento_bucket, d.documento_path, d.dossie_protocolo ? 'PDF do dossiê' : 'Documento enviado')}${doc('imac-documentos', d.resposta_path, 'Resposta do IMAC')}</div>
       </section>
       ${imdSeiSecaoHTML(d)}
-      <section class="imd-sec"><h4>O que esta demanda trata</h4>${vinc ? `<ul class="imd-vincs">${vinc}</ul>` : '<p class="imd-vazio">Nada ligado.</p>'}
-        ${(d.vinculos_detalhe || []).some(v => v.tipo === 'car') ? '<p class="imd-nota">A situação no SICAR vem da foto diária das UCs estaduais; CAR fora delas é conferido pelo código no mesmo horário. O cancelamento visto no SICAR fica registrado aqui mesmo que o IMAC não responda.</p>' : ''}
+      <section class="imt-sec"><h4>O que esta demanda trata</h4>${vinc ? `<ul class="imd-vincs">${vinc}</ul>` : '<p class="imt-nota">Nada ligado.</p>'}
+        ${(d.vinculos_detalhe || []).some(v => v.tipo === 'car') ? '<p class="imt-nota">A situação no SICAR vem da foto diária das UCs estaduais; CAR fora delas é conferido pelo código no mesmo horário. O cancelamento visto no SICAR fica registrado aqui mesmo que o IMAC não responda.</p>' : ''}
       </section>
-      ${outras.length ? `<section class="imd-sec"><h4>Outras ações</h4><div class="imd-outras">${outras.map(x => `<button type="button" class="btn btn-sm btn-secondary" data-imd-acao="${x}">${esc(IMD_ACAO_ROTULO[x] || x)}</button>`).join('')}</div></section>` : ''}
-      <section class="imd-sec"><h4>Linha do tempo</h4><ol class="imd-evs">${evs}</ol></section>
-    </div>`
+      ${outras.length ? `<section class="imt-sec"><h4>Outras ações</h4><div class="imd-outras">${outras.map(x => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${x}">${esc(IMD_ACAO_ROTULO[x] || x)}</button>`).join('')}</div></section>` : ''}
+      <section class="imt-sec"><h4>Linha do tempo</h4><ol class="imt-evs">${evs}</ol></section>`
 }
 
 async function imdAbrirDocumento(bucket, path, btn) {
@@ -266,21 +134,6 @@ async function imdAbrirDocumento(bucket, path, btn) {
     if (error) throw error
     window.open(data.signedUrl, '_blank', 'noopener')
   } catch (e) { toast('Não foi possível abrir o arquivo: ' + _imdMsg(e), 'error') } finally { restaurar() }
-}
-
-// ── Janela genérica ─────────────────────────────────────────────────
-function imdJanela(titulo, corpo, rotuloOk, largura) {
-  const ov = document.createElement('div')
-  ov.className = 'modal-overlay aberto imd-ov'   // imd-ov: acima da gaveta da ficha (z 250)
-  ov.innerHTML = `<div class="modal imd-janela" style="max-width:${largura || 560}px" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
-    <div class="modal-header"><div class="modal-title">${esc(titulo)}</div><button type="button" class="modal-close" data-fechar aria-label="Fechar">✕</button></div>
-    <div class="modal-body">${corpo}</div>
-    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-fechar>Cancelar</button><button type="button" class="btn btn-primary" data-ok>${esc(rotuloOk)}</button></div></div>`
-  document.body.appendChild(ov)
-  const fechar = () => ov.remove()
-  ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('[data-fechar]')) fechar() })
-  setTimeout(() => { const i = ov.querySelector('.modal-body input, .modal-body select, .modal-body textarea'); if (i) i.focus() }, 30)
-  return { el: ov, fechar, ok: ov.querySelector('[data-ok]') }
 }
 
 async function _imdEnviarArquivo(demandaId, input) {
@@ -301,13 +154,12 @@ function imdAbrirAcao(d, acao) {
   if (!d) return
   const hoje = imdHoje()
   const campo = {
-    numero: (rot, obrig) => `<label class="imd-rot" for="imd-a-num">${esc(rot)}${obrig ? '' : ' <span class="imd-opc">(opcional)</span>'}</label><input class="form-control" id="imd-a-num" maxlength="120" placeholder="Ex.: Ofício nº 123/2026/SEMA">`,
-    data: rot => `<label class="imd-rot" for="imd-a-data">${esc(rot)}</label><input class="form-control" type="date" id="imd-a-data" value="${hoje}" max="${hoje}">`,
-    prazo: () => `<label class="imd-rot" for="imd-a-prazo">Prazo para o IMAC responder (dias)</label><input class="form-control" type="number" id="imd-a-prazo" min="1" max="365" value="${d.prazo_dias || 30}">`,
-    texto: (rot, obrig) => `<label class="imd-rot" for="imd-a-txt">${esc(rot)}${obrig ? '' : ' <span class="imd-opc">(opcional)</span>'}</label><textarea class="form-control" id="imd-a-txt" rows="4" maxlength="3000"></textarea>`,
-    arquivo: rot => `<label class="imd-rot" for="imd-a-arq">${esc(rot)} <span class="imd-opc">(opcional, PDF/imagem/Word até 25 MB)</span></label><input class="form-control" type="file" id="imd-a-arq" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx">`,
+    numero: (rot, obrig) => `<label class="imt-rot" for="imd-a-num">${esc(rot)}${obrig ? '' : ' <span class="imt-opc">(opcional)</span>'}</label><input class="form-control" id="imd-a-num" maxlength="120" placeholder="Ex.: Ofício nº 123/2026/SEMA">`,
+    data: rot => `<label class="imt-rot" for="imd-a-data">${esc(rot)}</label><input class="form-control" type="date" id="imd-a-data" value="${hoje}" max="${hoje}">`,
+    prazo: () => `<label class="imt-rot" for="imd-a-prazo">Prazo para o IMAC responder (dias)</label><input class="form-control" type="number" id="imd-a-prazo" min="1" max="365" value="${d.prazo_dias || 30}">`,
+    texto: (rot, obrig) => `<label class="imt-rot" for="imd-a-txt">${esc(rot)}${obrig ? '' : ' <span class="imt-opc">(opcional)</span>'}</label><textarea class="form-control" id="imd-a-txt" rows="4" maxlength="3000"></textarea>`,
+    arquivo: rot => `<label class="imt-rot" for="imd-a-arq">${esc(rot)} <span class="imt-opc">(opcional, PDF/imagem/Word até 25 MB)</span></label><input class="form-control" type="file" id="imd-a-arq" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx">`,
   }
-  const cab = `<p class="imd-acao-cab"><strong>${esc(d.protocolo)}</strong> · ${esc(d.titulo)}</p>`
   let corpo = '', titulo = IMD_ACAO_ROTULO[acao] || acao, ok = 'Salvar'
   if (acao === 'enviar') {
     corpo = campo.numero('Nº do ofício do envio', true) + campo.data('Data do envio') + campo.prazo() + campo.arquivo('Cópia do documento enviado')
@@ -315,12 +167,12 @@ function imdAbrirAcao(d, acao) {
   } else if (acao === 'em_analise') {
     corpo = campo.numero('Nº do processo aberto no IMAC', true) + campo.texto('Observação', false)
   } else if (acao === 'reiterar') {
-    corpo = `<p class="imd-nota">A cobrança fica na mesma demanda e o prazo recomeça a contar da data abaixo.</p>` + campo.numero('Nº do ofício de cobrança', true) + campo.data('Data da cobrança') + campo.prazo() + campo.arquivo('Cópia da cobrança')
+    corpo = `<p class="imt-nota">A cobrança fica na mesma demanda e o prazo recomeça a contar da data abaixo.</p>` + campo.numero('Nº do ofício de cobrança', true) + campo.data('Data da cobrança') + campo.prazo() + campo.arquivo('Cópia da cobrança')
     ok = 'Registrar cobrança'
   } else if (acao === 'responder') {
-    corpo = `<label class="imd-rot" for="imd-a-res">Resultado</label><select class="form-control" id="imd-a-res"><option value="">Escolha…</option>${Object.entries(IMD_RESULTADOS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>`
+    corpo = `<label class="imt-rot" for="imd-a-res">Resultado</label><select class="form-control" id="imd-a-res"><option value="">Escolha…</option>${Object.entries(IMD_RESULTADOS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>`
       + campo.data('Data da resposta') + campo.numero('Nº do ofício ou parecer de resposta', false) + campo.texto('Resumo da resposta', true) + campo.arquivo('Resposta do IMAC')
-      + `<label class="imd-check imd-mt"><input type="checkbox" id="imd-a-concluir" checked> Concluir a demanda com esta resposta</label>`
+      + `<label class="imt-check imt-mt"><input type="checkbox" id="imd-a-concluir" checked> Concluir a demanda com esta resposta</label>`
     ok = 'Registrar resposta'
   } else if (acao === 'concluir') {
     corpo = campo.texto(d.situacao === 'respondido' ? 'Observação' : 'Por que concluir sem resposta oficial do IMAC?', d.situacao !== 'respondido')
@@ -338,8 +190,7 @@ function imdAbrirAcao(d, acao) {
   } else if (acao === 'nota') {
     corpo = campo.texto('Anotação', false) + campo.arquivo('Arquivo'); ok = 'Salvar'
   }
-  const j = imdJanela(titulo, cab + corpo, ok)
-  if (acao === 'arquivar') j.ok.classList.replace('btn-primary', 'btn-danger')
+  const j = IMD.tela.formulario(titulo, corpo, ok, acao === 'arquivar')
   j.ok.addEventListener('click', async () => {
     const v = id => { const e = j.el.querySelector('#' + id); return e ? e.value : '' }
     const p = { numero: v('imd-a-num'), data: v('imd-a-data'), prazo_dias: v('imd-a-prazo'), texto: v('imd-a-txt'), resultado: v('imd-a-res') }
@@ -352,7 +203,7 @@ function imdAbrirAcao(d, acao) {
       toast('Demanda atualizada.', 'success')
       j.fechar()
       await imdRecarregar()
-      if (IMD.ficha || document.getElementById('imd-ficha').classList.contains('aberta')) imdAbrirFicha(d.id)
+      await IMD.tela.abrir(d.id)
     } catch (e) { toast(_imdMsg(e), 'error') } finally { restaurar() }
   })
 }
@@ -360,7 +211,7 @@ function imdAbrirAcao(d, acao) {
 // ── Nova demanda / editar ───────────────────────────────────────────
 function imdAbrirForm(d) {
   const novo = !d
-  const ass = (d && d.assunto) || IMD.filtro.assunto || 'car'
+  const ass = (d && d.assunto) || IMD.tela.filtro.assunto || 'car'
   const bloqueado = d && d.situacao !== 'rascunho'
   const vincAtuais = (d && (d.vinculos_detalhe || d.vinculos)) || []
   const corpo = `
@@ -368,26 +219,26 @@ function imdAbrirForm(d) {
     <div class="imd-chips" role="radiogroup" aria-label="Assunto" id="imd-n-ass">${Object.entries(IMD_ASSUNTOS).map(([k, a]) =>
       `<button type="button" class="mesa-chip${k === ass ? ' on' : ''}" role="radio" aria-checked="${k === ass}" data-v="${k}"${bloqueado ? ' disabled' : ''}>${bico(a.icone)} ${esc(a.rotulo)}</button>`).join('')}</div>
     <div class="imd-passo"><span class="imd-passo-n">2</span> Documento e o que ele trata</div>
-    <label class="imd-rot" for="imd-n-tipo">Tipo de documento</label><select class="form-control" id="imd-n-tipo"${bloqueado ? ' disabled' : ''}></select>
-    <label class="imd-rot" for="imd-n-tit">Assunto da demanda (aparece no quadro)</label><input class="form-control" id="imd-n-tit" maxlength="200" value="${esc((d && d.titulo) || '')}" placeholder="Ex.: Cancelamento de CAR sobreposto à ESEC">
-    <div class="imd-2col">
-      <div><label class="imd-rot" for="imd-n-uc">UC</label><select class="form-control" id="imd-n-uc"><option value="">Sem UC</option>${(d && d.uc_id && !IMD.ucs.some(u => u.id === d.uc_id) ? [{ id: d.uc_id, nome: d.uc_nome || 'UC atual' }, ...IMD.ucs] : IMD.ucs).map(u => `<option value="${esc(u.id)}"${d && d.uc_id === u.id ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></div>
-      <div><label class="imd-rot" for="imd-n-resp">Responsável</label><select class="form-control" id="imd-n-resp">${IMD.usuarios.map(u => `<option value="${esc(u.id)}"${((d && d.responsavel_id) || IMD.eu) === u.id ? ' selected' : ''}>${esc(u.nome_completo)}</option>`).join('')}</select></div>
+    <label class="imt-rot" for="imd-n-tipo">Tipo de documento</label><select class="form-control" id="imd-n-tipo"${bloqueado ? ' disabled' : ''}></select>
+    <label class="imt-rot" for="imd-n-tit">Assunto da demanda (aparece na lista)</label><input class="form-control" id="imd-n-tit" maxlength="200" value="${esc((d && d.titulo) || '')}" placeholder="Ex.: Cancelamento de CAR sobreposto à ESEC">
+    <div class="imt-2col">
+      <div><label class="imt-rot" for="imd-n-uc">UC</label><select class="form-control" id="imd-n-uc"><option value="">Sem UC</option>${(d && d.uc_id && !IMD.ucs.some(u => u.id === d.uc_id) ? [{ id: d.uc_id, nome: d.uc_nome || 'UC atual' }, ...IMD.ucs] : IMD.ucs).map(u => `<option value="${esc(u.id)}"${d && d.uc_id === u.id ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></div>
+      <div><label class="imt-rot" for="imd-n-resp">Responsável</label><select class="form-control" id="imd-n-resp">${IMD.usuarios.map(u => `<option value="${esc(u.id)}"${((d && d.responsavel_id) || IMD.eu) === u.id ? ' selected' : ''}>${esc(u.nome_completo)}</option>`).join('')}</select></div>
     </div>
     <div id="imd-n-vinc"></div>
-    <label class="imd-rot" for="imd-n-desc">Descrição <span class="imd-opc">(opcional)</span></label><textarea class="form-control" id="imd-n-desc" rows="3" maxlength="3000">${esc((d && d.descricao) || '')}</textarea>
-    <div class="imd-passo"><span class="imd-passo-n">3</span> Registro no SEI <span class="imd-opc">(opcional — pode preencher depois)</span></div>
+    <label class="imt-rot" for="imd-n-desc">Descrição <span class="imt-opc">(opcional)</span></label><textarea class="form-control" id="imd-n-desc" rows="3" maxlength="3000">${esc((d && d.descricao) || '')}</textarea>
+    <div class="imd-passo"><span class="imd-passo-n">3</span> Registro no SEI <span class="imt-opc">(opcional — pode preencher depois)</span></div>
     ${_imdSeiCampos('imd-n', d)}
     ${novo ? `<div class="imd-passo"><span class="imd-passo-n">4</span> Envio</div>
-    <label class="imd-check"><input type="checkbox" id="imd-n-jaenv"> Já foi enviado ao IMAC</label>
+    <label class="imt-check"><input type="checkbox" id="imd-n-jaenv"> Já foi enviado ao IMAC</label>
     <div id="imd-n-env" hidden>
-      <div class="imd-2col">
-        <div><label class="imd-rot" for="imd-n-num">Nº do ofício</label><input class="form-control" id="imd-n-num" maxlength="120" placeholder="Ex.: Ofício nº 123/2026/SEMA"></div>
-        <div><label class="imd-rot" for="imd-n-data">Data do envio</label><input class="form-control" type="date" id="imd-n-data" value="${imdHoje()}" max="${imdHoje()}"></div>
+      <div class="imt-2col">
+        <div><label class="imt-rot" for="imd-n-num">Nº do ofício</label><input class="form-control" id="imd-n-num" maxlength="120" placeholder="Ex.: Ofício nº 123/2026/SEMA"></div>
+        <div><label class="imt-rot" for="imd-n-data">Data do envio</label><input class="form-control" type="date" id="imd-n-data" value="${imdHoje()}" max="${imdHoje()}"></div>
       </div>
     </div>` : ''}
-    <label class="imd-rot" for="imd-n-prazo">Prazo para o IMAC responder (dias)</label><input class="form-control imd-curto" type="number" id="imd-n-prazo" min="1" max="365" value="${(d && d.prazo_dias) || 30}">`
-  const j = imdJanela(novo ? 'Nova demanda ao IMAC' : 'Editar ' + d.protocolo, corpo, novo ? 'Salvar demanda' : 'Salvar alterações', 680)
+    <label class="imt-rot" for="imd-n-prazo">Prazo para o IMAC responder (dias)</label><input class="form-control imt-curto" type="number" id="imd-n-prazo" min="1" max="365" value="${(d && d.prazo_dias) || 30}">`
+  const j = imtJanela(novo ? 'Nova demanda ao IMAC' : 'Editar ' + d.protocolo, corpo, novo ? 'Salvar demanda' : 'Salvar alterações', 680)
   const st = { assunto: ass, sel: new Map(vincAtuais.filter(v => v.tipo !== 'car').map(v => [v.tipo + '|' + v.ref, v])) }
   const carIni = vincAtuais.filter(v => v.tipo === 'car').map(v => v.ref).join('\n')
 
@@ -401,8 +252,8 @@ function imdAbrirForm(d) {
     const box = j.el.querySelector('#imd-n-vinc')
     const uc = j.el.querySelector('#imd-n-uc').value
     if (st.assunto === 'car') {
-      box.innerHTML = `<label class="imd-rot" for="imd-n-car">Números do CAR <span class="imd-opc">(um por linha)</span></label>
-        <textarea class="form-control imd-cod" id="imd-n-car" rows="3" placeholder="AC-1200500-…">${esc(box.dataset.car ?? carIni)}</textarea><p class="imd-nota" id="imd-n-car-av"></p>`
+      box.innerHTML = `<label class="imt-rot" for="imd-n-car">Números do CAR <span class="imt-opc">(um por linha)</span></label>
+        <textarea class="form-control imt-cod" id="imd-n-car" rows="3" placeholder="AC-1200500-…">${esc(box.dataset.car ?? carIni)}</textarea><p class="imt-nota" id="imd-n-car-av"></p>`
       const ta = box.querySelector('#imd-n-car')
       const av = () => { box.dataset.car = ta.value; const r = imdLerCodigosCar(ta.value); box.querySelector('#imd-n-car-av').textContent = (r.validos.length ? `${r.validos.length} CAR reconhecido(s).` : '') + (r.invalidos.length ? ` Não reconhecido: ${r.invalidos.slice(0, 3).join(', ')}${r.invalidos.length > 3 ? '…' : ''}` : '') }
       ta.addEventListener('input', av); av()
@@ -410,7 +261,7 @@ function imdAbrirForm(d) {
     }
     if (st.assunto === 'outro') { box.innerHTML = ''; return }
     const tipo = { alertas: 'alerta', ocorrencias: 'ocorrencia', embargos: 'embargo', projetos: 'projeto' }[st.assunto]
-    box.innerHTML = `<div class="imd-rot">Itens ligados</div><div class="imd-pick">${skeletonBlocoHTML(2)}</div>`
+    box.innerHTML = `<div class="imt-rot">Itens ligados</div><div class="imd-pick">${skeletonBlocoHTML(2)}</div>`
     let rows = []
     try {
       if (tipo === 'alerta') {
@@ -431,8 +282,8 @@ function imdAbrirForm(d) {
     const sel = [...st.sel.values()].filter(v => v.tipo === tipo)
     const todos = [...sel.map(v => ({ ref: v.ref, rotulo: v.rotulo })), ...rows.filter(r => !st.sel.has(tipo + '|' + r.ref))]
     pick.innerHTML = (tipo === 'embargo'
-      ? `<div class="imd-2col"><input class="form-control" id="imd-n-emb" placeholder="Nº do termo ou do auto de infração"><button type="button" class="btn btn-sm btn-secondary" id="imd-n-emb-b">${bico('search')} Procurar</button></div><div id="imd-n-emb-r"></div>`
-      : '') + (todos.length ? todos.map(r => `<label class="imd-check imd-pick-l"><input type="checkbox" data-ref="${esc(r.ref)}" data-rot="${esc(r.rotulo)}"${st.sel.has(tipo + '|' + r.ref) ? ' checked' : ''}> ${esc(r.rotulo)}</label>`).join('')
+      ? `<div class="imt-2col"><input class="form-control" id="imd-n-emb" placeholder="Nº do termo ou do auto de infração"><button type="button" class="btn btn-sm btn-secondary" id="imd-n-emb-b">${bico('search')} Procurar</button></div><div id="imd-n-emb-r"></div>`
+      : '') + (todos.length ? todos.map(r => `<label class="imt-check imd-pick-l"><input type="checkbox" data-ref="${esc(r.ref)}" data-rot="${esc(r.rotulo)}"${st.sel.has(tipo + '|' + r.ref) ? ' checked' : ''}> ${esc(r.rotulo)}</label>`).join('')
       : (tipo === 'embargo' ? '' : `<p class="imd-vazio">Nenhum item ${uc ? 'nesta UC' : 'encontrado'}.</p>`))
     pick.addEventListener('change', ev => {
       const c = ev.target.closest('input[data-ref]'); if (!c) return
@@ -446,7 +297,7 @@ function imdAbrirForm(d) {
       const { data } = await db.from('embargos_ambientais').select('id,fonte,num_termo,num_auto,data_embargo').or(`num_termo.ilike.%${termo}%,num_auto.ilike.%${termo}%`).limit(20)
       pick.querySelector('#imd-n-emb-r').innerHTML = (data || []).map(r => {
         const rot = `${String(r.fonte).toUpperCase()} · ${r.num_termo ? 'Termo ' + r.num_termo : 'Auto ' + (r.num_auto || '—')} · ${imdDataBR(r.data_embargo)}`
-        return `<label class="imd-check imd-pick-l"><input type="checkbox" data-ref="${r.id}" data-rot="${esc(rot)}"${st.sel.has('embargo|' + r.id) ? ' checked' : ''}> ${esc(rot)}</label>`
+        return `<label class="imt-check imd-pick-l"><input type="checkbox" data-ref="${r.id}" data-rot="${esc(rot)}"${st.sel.has('embargo|' + r.id) ? ' checked' : ''}> ${esc(rot)}</label>`
       }).join('') || '<p class="imd-vazio">Nada encontrado.</p>'
     })
   }
@@ -494,60 +345,22 @@ function imdAbrirForm(d) {
       toast(novo ? 'Demanda registrada.' : 'Demanda atualizada.', 'success')
       j.fechar()
       await imdRecarregar()
-      imdAbrirFicha(id)
+      IMD.tela.abrir(id)
     } catch (e) { toast(_imdMsg(e), 'error') } finally { restaurar() }
   })
 }
-
-// ── Cancelamentos observados ────────────────────────────────────────
-async function imdCarregarCancelamentos() {
-  const corpo = document.getElementById('imd-corpo')
-  const { data, error } = await db.from('vw_imac_cancelamentos_observados').select('*').order('situacao_desde', { ascending: false }).limit(1000)
-  if (error) { corpo.innerHTML = `<p class="imd-erro">Não foi possível carregar: ${esc(error.message)}</p>`; return }
-  IMD.canc = data || []
-  if (!IMD.lista.length) IMD.lista = ((await db.from('vw_imac_demandas').select('id,protocolo,situacao')).data) || []
-  imdDesenharCancelamentos()
-}
-
-function imdDesenharCancelamentos() {
-  const corpo = document.getElementById('imd-corpo')
-  const lista = IMD.cancSoPedido ? IMD.canc.filter(c => c.demanda_id) : IMD.canc
-  const comPedido = IMD.canc.filter(c => c.demanda_id).length
-  corpo.innerHTML = `
-    <div class="imd-topo"><div>
-      <h2 class="imd-titulo">Cancelamentos observados no SICAR</h2>
-      <p class="imd-sub">CARs que a foto diária viu passar a cancelados (UCs estaduais) e CARs de demandas conferidos pelo código. A data é o intervalo entre duas fotos — o SICAR não publica a data do cancelamento. Quando há pedido da SEMA, ele aparece ao lado.</p>
-    </div></div>
-    <div class="imd-hoje">
-      <span class="imd-hoje-c neutro"><span class="imd-hoje-n">${IMD.canc.length}</span><span>cancelamento${IMD.canc.length === 1 ? '' : 's'} observado${IMD.canc.length === 1 ? '' : 's'}</span></span>
-      <button type="button" class="imd-hoje-c ok${IMD.cancSoPedido ? ' on' : ''}" data-imd-canc aria-pressed="${IMD.cancSoPedido}"><span class="imd-hoje-n">${comPedido}</span><span>com pedido de origem da SEMA</span></button>
-    </div>
-    ${lista.length ? `<div class="table-wrap"><table class="table imd-tab">
-      <thead><tr><th>CAR</th><th>UC</th><th>Cancelado entre</th><th>Pedido de origem</th></tr></thead>
-      <tbody>${lista.map(c => `<tr>
-        <td><span class="imd-cod">${esc(c.cod_imovel)}</span><br><span class="imd-nota">${esc(c.tipo_imovel || '')}${c.municipio ? ' · ' + esc(c.municipio) : ''}</span></td>
-        <td>${esc(c.uc_nome || '—')}</td>
-        <td>${esc(imdDataBR(c.situacao_desde_min))} e ${esc(imdDataBR(c.situacao_desde))}</td>
-        <td>${c.demanda_id ? `<button type="button" class="btn btn-xs btn-secondary" data-imd-abrir="${esc(c.demanda_id)}">${esc(c.protocolo)}</button>
-            <br><span class="imd-nota">${esc((IMD_TIPOS[c.tipo_documento] || {}).rotulo || '')} · enviado em ${esc(imdDataBR(c.enviado_em))}${c.resposta_resultado ? ' · ' + esc(IMD_RESULTADOS[c.resposta_resultado]) : ' · sem resposta oficial'}</span>`
-          : '<span class="imd-nota">Sem pedido da SEMA</span>'}</td></tr>`).join('')}</tbody></table></div>`
-      : `<p class="imd-vazio">${IMD.canc.length ? 'Nenhum cancelamento com pedido de origem.' : 'Nenhum cancelamento observado desde o início da foto diária (20/12/2026).'}</p>`}`
-}
-
-if (typeof module !== 'undefined') module.exports = { imdMontar }
-
 
 // ── Quem acompanha todas as demandas (migration 390) ────────────────
 // A chefia libera técnicos do DEUC para ver e agir em todas as demandas. A regra (só lotados no DEUC,
 // motivo, prazo, revogar) está no banco; aqui só a lista e as janelas.
 async function imdAbrirAcompanhantes() {
-  const j = imdJanela('Quem acompanha todas as demandas', `<div id="imd-acomp">${skeletonBlocoHTML(5)}</div>`, 'Pronto', 680)
+  const j = imtJanela('Quem acompanha todas as demandas', `<div id="imd-acomp">${skeletonBlocoHTML(5)}</div>`, 'Pronto', 680)
   j.ok.addEventListener('click', j.fechar)
   j.el.querySelector('.modal-footer [data-fechar]').remove()
   const caixa = j.el.querySelector('#imd-acomp')
   const desenhar = async () => {
     const { data, error } = await db.rpc('imac_acompanhantes_lista')
-    if (error) { caixa.innerHTML = `<p class="imd-erro">${esc(_imdMsg(error))}</p>`; return }
+    if (error) { caixa.innerHTML = `<p class="imt-falha">${esc(_imdMsg(error))}</p>`; return }
     const lista = (data || [])
     const linha = p => {
       const a = p.acompanhamento
@@ -566,7 +379,7 @@ async function imdAbrirAcompanhantes() {
       else if (!p.chefia && p.no_deuc) acoes = `<button type="button" class="btn btn-xs btn-primary" data-ac="liberar" data-u="${esc(p.usuario_id)}">Liberar</button>`
       return `<li class="imd-acomp-li"><div class="imd-acomp-info"><strong>${esc(p.nome)}</strong>${sit}${ucs}${det}</div><div class="imd-acomp-acoes">${acoes}</div></li>`
     }
-    caixa.innerHTML = `<p class="imd-sub">Quem é liberado aqui vê e age em todas as demandas ao IMAC, como a chefia, mas não libera outras pessoas.
+    caixa.innerHTML = `<p class="imt-sub">Quem é liberado aqui vê e age em todas as demandas ao IMAC, como a chefia, mas não libera outras pessoas.
         Só aparecem servidores lotados no DEUC; quem sair do departamento perde o acesso sozinho.</p>
       ${lista.length ? `<ul class="imd-acomp-lista">${lista.map(linha).join('')}</ul>`
         : '<p class="imd-vazio">Nenhum servidor lotado no DEUC. Cadastre a lotação na Estrutura Organizacional.</p>'}`
@@ -581,13 +394,13 @@ async function imdAbrirAcompanhantes() {
 
 function _imdAcompLiberar(p, depois) {
   const a = p.acompanhamento
-  const j = imdJanela(a ? 'Alterar acompanhamento' : 'Liberar acompanhamento', `
-    <p class="imd-sub"><strong>${esc(p.nome)}</strong> passará a ver e agir em todas as demandas ao IMAC.</p>
-    <label class="imd-rot" for="imd-ac-motivo">Motivo</label>
+  const j = imtJanela(a ? 'Alterar acompanhamento' : 'Liberar acompanhamento', `
+    <p class="imt-sub"><strong>${esc(p.nome)}</strong> passará a ver e agir em todas as demandas ao IMAC.</p>
+    <label class="imt-rot" for="imd-ac-motivo">Motivo</label>
     <textarea class="form-control" id="imd-ac-motivo" rows="3" placeholder="Ex.: técnico do DEUC que prepara e acompanha os ofícios ao IMAC">${esc(a ? a.motivo : '')}</textarea>
-    <label class="imd-rot" for="imd-ac-ate">Até quando <span class="imd-opc">(opcional)</span></label>
+    <label class="imt-rot" for="imd-ac-ate">Até quando <span class="imt-opc">(opcional)</span></label>
     <input class="form-control" type="date" id="imd-ac-ate" min="${imdHoje()}" value="${esc(a && a.valido_ate ? a.valido_ate : '')}">
-    <p class="imd-nota">Sem data, vale enquanto a pessoa estiver lotada no DEUC.</p>`, a ? 'Salvar' : 'Liberar', 520)
+    <p class="imt-nota">Sem data, vale enquanto a pessoa estiver lotada no DEUC.</p>`, a ? 'Salvar' : 'Liberar', 520)
   j.ok.addEventListener('click', async () => {
     const motivo = j.el.querySelector('#imd-ac-motivo').value.trim()
     const ate = j.el.querySelector('#imd-ac-ate').value || null
@@ -602,9 +415,9 @@ function _imdAcompLiberar(p, depois) {
 }
 
 function _imdAcompRevogar(p, depois) {
-  const j = imdJanela('Revogar acompanhamento', `
-    <p class="imd-sub"><strong>${esc(p.nome)}</strong> volta a ver só as demandas das UCs que gere e as que criou ou de que é responsável.</p>
-    <label class="imd-rot" for="imd-ac-rmotivo">Motivo</label>
+  const j = imtJanela('Revogar acompanhamento', `
+    <p class="imt-sub"><strong>${esc(p.nome)}</strong> volta a ver só as demandas das UCs que gere e as que criou ou de que é responsável.</p>
+    <label class="imt-rot" for="imd-ac-rmotivo">Motivo</label>
     <textarea class="form-control" id="imd-ac-rmotivo" rows="3" placeholder="Ex.: mudou de função dentro do departamento"></textarea>`, 'Revogar', 520)
   j.ok.classList.replace('btn-primary', 'btn-danger')
   j.ok.addEventListener('click', async () => {
@@ -623,36 +436,35 @@ function _imdAcompRevogar(p, depois) {
 // ── Registro no SEI (migration 393) ─────────────────────────────────
 // Campos do processo e do documento no SEI. A conferência do formato também está no banco (imac_demanda_sei).
 function _imdSeiCampos(pref, d) {
-  return `<div class="imd-2col">
-      <div><label class="imd-rot" for="${pref}-seiproc">Nº do processo no SEI</label>
-        <input class="form-control imd-cod" id="${pref}-seiproc" maxlength="40" inputmode="numeric" autocomplete="off" value="${esc((d && d.sei_processo) || '')}" placeholder="0000.000000/2026-00"></div>
-      <div><label class="imd-rot" for="${pref}-seidoc">Nº do documento no SEI</label>
-        <input class="form-control imd-cod" id="${pref}-seidoc" maxlength="15" inputmode="numeric" autocomplete="off" value="${esc((d && d.sei_documento) || '')}" placeholder="Ex.: 10094128"></div>
+  return `<div class="imt-2col">
+      <div><label class="imt-rot" for="${pref}-seiproc">Nº do processo no SEI</label>
+        <input class="form-control imt-cod" id="${pref}-seiproc" maxlength="40" inputmode="numeric" autocomplete="off" value="${esc((d && d.sei_processo) || '')}" placeholder="0000.000000/2026-00"></div>
+      <div><label class="imt-rot" for="${pref}-seidoc">Nº do documento no SEI</label>
+        <input class="form-control imt-cod" id="${pref}-seidoc" maxlength="15" inputmode="numeric" autocomplete="off" value="${esc((d && d.sei_documento) || '')}" placeholder="Ex.: 10094128"></div>
     </div>
-    <p class="imd-nota">O número do documento é o que aparece ao lado dele na árvore do processo no SEI.</p>`
+    <p class="imt-nota">O número do documento é o que aparece ao lado dele na árvore do processo no SEI.</p>`
 }
 
 function imdSeiSecaoHTML(d) {
   const tem = d.sei_processo || d.sei_documento
-  const copiar = (val, rot) => `<button type="button" class="btn btn-xs btn-secondary" data-imd-copiar="${esc(val)}" aria-label="Copiar ${esc(rot)}">${bico('clipboard')} Copiar</button>`
+  const copiar = (val, rot) => `<button type="button" class="btn btn-xs btn-secondary" data-imt-copiar="${esc(val)}" aria-label="Copiar ${esc(rot)}">${bico('clipboard')} Copiar</button>`
   const botao = IMD.pode && !['arquivado'].includes(d.situacao)
-    ? `<button type="button" class="btn btn-xs ${tem ? 'btn-secondary' : 'btn-primary'}" data-imd-acao="sei">${tem ? 'Corrigir' : 'Registrar nº do SEI'}</button>` : ''
+    ? `<button type="button" class="btn btn-xs btn-secondary" data-imt-acao="sei">${tem ? 'Corrigir' : 'Registrar nº do SEI'}</button>` : ''
   if (!tem) {
-    return `<section class="imd-sec"><h4>Registro no SEI</h4>
+    return `<section class="imt-sec"><h4>Registro no SEI</h4>
       <p class="imd-sei-falta">${imdSemSei(d) ? 'Ainda sem o nº do processo no SEI.' : 'Sem registro no SEI.'}</p>${botao}</section>`
   }
-  return `<section class="imd-sec"><h4>Registro no SEI</h4><dl class="imd-dl">
-      ${d.sei_processo ? `<div class="imd-dl-l"><dt>Processo</dt><dd><span class="imd-cod">${esc(d.sei_processo)}</span> ${copiar(d.sei_processo, 'nº do processo')}</dd></div>` : ''}
-      ${d.sei_documento ? `<div class="imd-dl-l"><dt>Documento</dt><dd><span class="imd-cod">${esc(d.sei_documento)}</span> ${copiar(d.sei_documento, 'nº do documento')}</dd></div>` : ''}
-      ${d.sei_registrado_em ? `<div class="imd-dl-l"><dt>Registrado em</dt><dd>${esc(new Date(d.sei_registrado_em).toLocaleDateString('pt-BR'))}</dd></div>` : ''}
+  return `<section class="imt-sec"><h4>Registro no SEI</h4><dl class="imt-dl">
+      ${d.sei_processo ? `<div class="imt-dl-l"><dt>Processo</dt><dd><span class="imt-cod">${esc(d.sei_processo)}</span> ${copiar(d.sei_processo, 'nº do processo')}</dd></div>` : ''}
+      ${d.sei_documento ? `<div class="imt-dl-l"><dt>Documento</dt><dd><span class="imt-cod">${esc(d.sei_documento)}</span> ${copiar(d.sei_documento, 'nº do documento')}</dd></div>` : ''}
+      ${d.sei_registrado_em ? `<div class="imt-dl-l"><dt>Registrado em</dt><dd>${esc(new Date(d.sei_registrado_em).toLocaleDateString('pt-BR'))}</dd></div>` : ''}
     </dl>${botao}</section>`
 }
 
 function imdAbrirSei(d) {
   if (!d) return
-  const j = imdJanela('Registro no SEI', `<p class="imd-acao-cab"><strong>${esc(d.protocolo)}</strong> · ${esc(d.titulo)}</p>
-    ${_imdSeiCampos('imd-s', d)}
-    <p class="imd-nota">Para apagar o registro, deixe os dois campos em branco. Cada mudança fica na linha do tempo.</p>`, 'Salvar', 560)
+  const j = IMD.tela.formulario('Registro no SEI', `${_imdSeiCampos('imd-s', d)}
+    <p class="imt-nota">Para apagar o registro, deixe os dois campos em branco. Cada mudança fica na linha do tempo.</p>`, 'Salvar')
   j.ok.addEventListener('click', async () => {
     const proc = j.el.querySelector('#imd-s-seiproc').value, doc = j.el.querySelector('#imd-s-seidoc').value
     if (!imdSeiProcessoOk(proc)) { toast('Nº do processo SEI fora do formato (ex.: 0000.000000/2026-00).', 'warning'); return }
@@ -664,15 +476,6 @@ function imdAbrirSei(d) {
     toast('Registro no SEI salvo.', 'success')
     j.fechar()
     await imdRecarregar()
-    imdAbrirFicha(d.id)
+    IMD.tela.abrir(d.id)
   })
-}
-
-async function _imdCopiar(texto, btn) {
-  try {
-    await navigator.clipboard.writeText(texto)
-    const antes = btn.innerHTML
-    btn.innerHTML = `${bico('check')} Copiado`
-    setTimeout(() => { btn.innerHTML = antes }, 1500)
-  } catch (_) { toast('Não foi possível copiar. Selecione o número e copie à mão.', 'warning') }
 }

@@ -37,7 +37,7 @@ const faPct = v => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 
 const faOpcoes = (pares, valor) => pares.map(([v, r]) => `<option value="${esc(v)}"${v === (valor ?? '') ? ' selected' : ''}>${esc(r)}</option>`).join('')
 
 async function init() {
-  await carregarUsuario()
+  if (!await carregarUsuario()) { location.href = '../index.html'; return }
   document.getElementById('app').innerHTML =
     gerarLayout('Fundo Amazônia', 'fundo-amazonia') +
     `<div class="fade-in fam" id="fam">${skeletonBlocoHTML(8)}</div></div></div></div>`

@@ -1,23 +1,21 @@
-/* Pesquisas, mesa da SEMA. O quadro e a gaveta são os de css/imac-demandas.css; aqui só o que é próprio (ps-). Só tokens. */
-.ps-quadro { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.ps-ficha { width: min(600px, 100vw); }
-.ps-ficha .imd-ficha-sit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.ps-vez { font-size: 12.5px; color: var(--txt-2); border-top: 1px solid var(--lin); padding-top: 6px; }
-.ps-vez.eu { color: var(--txt); }
+/* Pesquisas, mesa da SEMA. Lista, ficha e formulário são da peça comum (css/lista-detalhe.css); aqui só o que é próprio (ps-). Só tokens. */
+.ps-alto { display: flex; gap: 8px; flex-wrap: wrap; }
 .ps-mal { color: var(--erro); font-weight: 600; }
-.ps-ok { color: var(--ok); }
-.ps-link { background: none; border: 0; padding: 4px 0; font: 600 13.5px var(--font-sans); color: var(--pri-600); text-align: left; cursor: pointer; }
+.ps-ok { color: var(--ok-txt); }
 
-.ps-docs, .ps-equipe, .ps-crit, .ps-tempo { list-style: none; margin: 0; padding: 0; }
+.ps-docs, .ps-equipe, .ps-crit { list-style: none; margin: 0; padding: 0; }
 .ps-doc { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--lin); font-size: 13px; color: var(--txt); }
 .ps-doc:first-child { border-top: 0; }
+.imt-lado .ps-doc { flex-wrap: wrap; gap: 6px 10px; }
+.imt-lado .ps-doc-n { flex: 1 1 200px; }
+.imt-lado .ps-doc .ps-sit { flex: 1; max-width: none; text-align: left; }
 .ps-doc.velho .ps-doc-n { color: var(--txt-2); }
 .ps-doc-n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.ps-doc small, .ps-rel small, .ps-parecer small, .ps-equipe small, .ps-tempo small { display: block; font-size: 12px; color: var(--txt-2); }
+.ps-doc small, .ps-rel small, .ps-parecer small, .ps-equipe small { display: block; font-size: 12px; color: var(--txt-2); }
 .ps-doc small.ps-motivo { color: var(--txt); }
 .ps-sit { font-size: 12px; font-weight: 600; color: var(--txt-2); text-align: right; flex-shrink: 0; max-width: 110px; }
-.ps-sit.aceito, .ps-sit.aprovado { color: var(--ok); }
-.ps-sit.falta, .ps-sit.enviado, .ps-sit.entregue { color: var(--alerta); }
+.ps-sit.aceito, .ps-sit.aprovado { color: var(--ok-txt); }
+.ps-sit.falta, .ps-sit.enviado, .ps-sit.entregue { color: var(--alerta-txt); }
 .ps-sit.recusado, .ps-sit.exigencia { color: var(--erro); }
 .ps-velhos { margin-top: 8px; font-size: 13px; }
 .ps-velhos summary, .ps-parecer summary { cursor: pointer; color: var(--txt); padding: 3px 0; }
@@ -26,14 +24,13 @@
 .ps-parecer:first-child { border-top: 0; padding-top: 0; }
 .ps-parecer p { margin: 6px 0; }
 .ps-conc { font-weight: 600; }
-.ps-conc.favoravel, .n-adequado { color: var(--ok); }
-.ps-conc.favoravel_condicoes, .n-ressalva { color: var(--alerta); }
+.ps-conc.favoravel, .n-adequado { color: var(--ok-txt); }
+.ps-conc.favoravel_condicoes, .n-ressalva { color: var(--alerta-txt); }
 .ps-conc.contrario, .n-inadequado { color: var(--erro); }
 .ps-crit li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 12.5px; }
 .ps-rel { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 13px; color: var(--txt); }
 .ps-rel > div { flex: 1; }
 .ps-equipe li { padding: 5px 0; font-size: 13px; color: var(--txt); }
-.ps-tempo li { padding: 8px 0 8px 14px; border-left: 1px solid var(--lin-forte); font-size: 13px; color: var(--txt); display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 
 .modal.ps-largo { max-width: 720px; width: 100%; }
 .ps-form p { margin: 0 0 12px; font-size: 13.5px; color: var(--txt); }
@@ -44,17 +41,13 @@
 .ps-escolha label { display: inline-flex; align-items: center; gap: 7px; min-height: 26px; font-size: 13.5px; color: var(--txt); cursor: pointer; }
 .ps-escolha.ps-col { flex-direction: column; gap: 6px; }
 .ps-escolha:disabled label { opacity: .55; cursor: not-allowed; }
-.ps-crit-form { display: grid; grid-template-columns: 1fr 180px; gap: 8px 14px; align-items: center; margin-bottom: 14px; font-size: 13.5px; color: var(--txt); }
+.ps-crit-form { display: grid; grid-template-columns: 1fr 180px; gap: 8px 14px; align-items: center; margin: 8px 0 14px; font-size: 13.5px; color: var(--txt); }
 .ps-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 
-@media (max-width: 1180px) { .ps-quadro { grid-template-columns: repeat(5, 240px); overflow-x: auto; padding-bottom: 8px; } }
 @media (max-width: 640px) {
-  .ps-quadro { grid-template-columns: minmax(0, 1fr); overflow-x: visible; }
-  .ps-quadro .imd-col-lista { max-height: none; }
   .ps-2, .ps-crit-form { grid-template-columns: 1fr; }
   .ps-crit-form { gap: 4px; }
 }
-.imd-topo > div:first-child { flex: 1; min-width: 0; }
 .pac-barra { margin-bottom: 12px; }
 .pac-pub { font-size: 13.5px; color: var(--txt-2); }
 .pac-filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
@@ -77,4 +70,4 @@
 .pau-est input { margin-top: 3px; flex: none; } .pau-est small { display: block; color: var(--txt-2); overflow-wrap: anywhere; }
 .pau-mail { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px; margin: 12px 0; } .pau-mail dt { color: var(--txt-2); } .pau-mail dd { margin: 0; overflow-wrap: anywhere; }
 .pau-texto { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13.5px; line-height: 1.5; max-height: 340px; overflow-y: auto; padding: 14px; border: 1px solid var(--lin); border-radius: 8px; margin: 0 0 12px; }
-.imd-docs + .ps-dica { margin-top: 10px; } .ps-form input[type=file].form-control { padding-top: 7px; }
+.imt-docs + .ps-dica { margin-top: 10px; } .ps-form input[type=file].form-control { padding-top: 7px; }
