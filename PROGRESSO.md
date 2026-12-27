@@ -7,8 +7,9 @@
 
 - **ASL Fase 2: Livro de demandas e Mapa do recurso (27/12, na `main`)**: duas abas novas ao lado da Mesa de decisões em `pages/asl.html`.
   Migration 429 JÁ aplicada em produção (tema de cada demanda; a separação real está só no banco). Sem mudança em `pwa/sw.js`.
-- **Pesquisas publicadas com movimento ao rolar (26/12, na `main`)**: fotos em cortina, os três estudos em cartas que
-  se cobrem e o mapa que se desenha. Só CSS, sem biblioteca e sem migration. **Falta**: conferir num iPhone e no Firefox de verdade.
+- **Pesquisas publicadas, página nova com o voo (27/12, na `main`)**: rolar aproxima do Acre visto por satélite até a lista
+  dos estudos, com as logos do Acre e da SEMA que estão em Configurações. Vai junto a capa ilustrada por assunto. Sem migration. Substitui os movimentos de 26/12.
+  **Falta**: conferir num iPhone e no Firefox de verdade.
 - **Pesquisas publicadas com fotos (26/12, na `main`)**: abertura com busca, assuntos com foto, "Comece por aqui",
   mapa das UCs e um botão principal por estudo. Migration 428 JÁ aplicada em produção (só acrescenta os assuntos; a página atual não muda).
   **Falta**: DEBIO conferir os assuntos em Estudos publicados, Editar (a primeira separação foi pelas palavras do título; 26 ficaram sem assunto).

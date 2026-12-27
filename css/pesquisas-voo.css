@@ -1,0 +1,38 @@
+/* O voo da página pública de pesquisas (js/pesquisas-voo.js). A cena fica presa na tela; os textos rolam por cima dela e param em cada parada.
+   Sem JavaScript ou sem as imagens, sobram os textos sobre fundo escuro. O véu escuro atrás do texto garante a leitura sobre foto clara. */
+html:has(.pv) { scroll-behavior: smooth; }
+.pv { position: relative; }
+.pv-palco { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; background: #050F0A; }
+.pv-palco::before, .pv-palco::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.pv-palco::after { opacity: var(--e, 1); background: radial-gradient(76% 104% at 0 100%, rgb(4 12 8 / .92), rgb(4 12 8 / .74) 42%, rgb(4 12 8 / .3) 74%, transparent); }
+.pv-palco::before { z-index: 1; opacity: var(--d, 0); background: radial-gradient(76% 104% at 100% 100%, rgb(4 12 8 / .94), rgb(4 12 8 / .78) 42%, rgb(4 12 8 / .3) 74%, transparent); }
+.pv canvas { display: block; width: 100%; height: 100%; }
+.pv-p { position: relative; height: calc(var(--h, 160) * 1vh); height: calc(var(--h, 160) * 1svh); pointer-events: none; }   /* quanto maior, mais devagar a passagem para a cena seguinte */
+#v-acre { --h: 150; } #v-unidades { --h: 165; } #v-chandless { --h: 170; } #v-rio { --h: 180; } #v-mata { --h: 165; } #v-pererecas { --h: 210; } #v-acervo { --h: 200; }
+.pv-t { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: flex-end; padding: 0 max(20px, 5vw) clamp(40px, 9vh, 96px); }
+.pv-t > div { min-width: 0; max-width: 590px; } .pv-t > div > * { pointer-events: auto; }
+.portal .pp .pv h1, .portal .pp .pv h2 { font-weight: 600; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; } .portal .pp .pv h1 { font-size: clamp(36px, 5vw, 74px); } .portal .pp .pv h2 { font-size: clamp(32px, 4.1vw, 60px); }
+.pv p { margin-top: 18px; max-width: 46ch; color: #DFE6DC; font-size: clamp(17px, 1.3vw, 20px); } .pv .pv-desce { color: var(--txt-2); font-size: 16px; }
+.portal .pv-t a { display: inline-flex; align-items: center; min-height: 48px; margin: 22px 10px 0 0; padding: 0 22px; border-radius: 99px; font-weight: 600; text-decoration: none; background: var(--txt); color: #0A1A10; }
+.portal .pv-t a + a:not([hidden] + a) { background: rgb(5 15 10 / .45); color: var(--txt); box-shadow: inset 0 0 0 1.5px var(--lin-forte); } .portal .pv-t a:hover, .portal .pv-t a + a:not([hidden] + a):hover { background: var(--pri-600); color: #0A1A10; }
+#pv-form label { display: block; margin: 26px 0 8px; font-weight: 500; } #pv-form span { display: flex; max-width: 520px; padding: 6px; border-radius: 99px; background: #F6F4EC; } #pv-form span:focus-within { box-shadow: 0 0 0 4px var(--pri-600); }
+#pv-form input { flex: 1; width: 0; min-width: 0; min-height: 48px; padding: 0 18px; border: 0; background: #F6F4EC; border-radius: 99px; color: #0A1A10; font: 18px var(--font-sans); outline: 0; color-scheme: light; } #pv-form input::placeholder { color: #5B6A60; opacity: 1; }
+#pv-form button { min-height: 48px; padding: 0 26px; border: 0; border-radius: 99px; background: #0F3D24; color: #fff; font: 600 17px var(--font-sans); cursor: pointer; }
+.pv-meio { align-items: center; justify-content: center; text-align: center; padding-bottom: 0; } .pv-meio > div, .pv .pv-meio p { max-width: none; }
+.pv .pv-num { margin: 0; color: var(--txt); font-size: clamp(150px, 27vw, 400px); font-weight: 700; line-height: .8; letter-spacing: -.065em; font-variant-numeric: tabular-nums; } .portal .pp .pv-meio h2 { margin-top: 26px; }
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) { .pv-dir .pv-t { justify-content: flex-end; padding-right: 9vw; } .pv-dir .pv-t > div { max-width: 480px; } }
+/* etiquetas das unidades sobre o mapa */
+#pv-rot button { position: absolute; left: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 4px; border: 0; border-radius: 99px; background: rgb(5 15 10 / .78); color: var(--txt); font: 500 15px var(--font-sans); white-space: nowrap; cursor: pointer; will-change: transform; }
+#pv-rot b { display: grid; place-items: center; min-width: 30px; height: 28px; padding: 0 7px; border-radius: 99px; background: var(--pri-600); color: #0A1A10; font-variant-numeric: tabular-nums; } #pv-rot button:hover { background: var(--txt); color: #0A1A10; z-index: 3; }
+/* trilha: um traço por parada, com o nome da atual; os outros aparecem ao passar o mouse ou chegar pelo teclado */
+.pv-trilha { position: sticky; top: 0; z-index: 3; height: 0; pointer-events: none; transition: opacity .3s; } .pv-trilha.sai { opacity: 0; visibility: hidden; }
+.pv-trilha ol { position: absolute; right: max(18px, 2.4vw); top: 50vh; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; justify-items: end; }
+.portal .pv-trilha a { pointer-events: auto; display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 30px; padding-left: 20px; color: #E3E9E1; font-size: 14px; font-weight: 500; text-decoration: none; text-shadow: 0 1px 6px rgb(0 0 0 / .8); }
+.pv-trilha a::after { content: ''; width: 18px; height: 2px; background: currentColor; transition: width .25s; } .pv-trilha span { opacity: 0; transition: opacity .2s; } .pv-trilha:hover span, .pv-trilha:focus-within span, .pv-trilha [aria-current] span { opacity: 1; }
+.portal .pv-trilha a[aria-current] { color: var(--pri-600); font-weight: 600; } .pv-trilha a[aria-current]::after { width: 38px; }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .pv-trilha, .pv-palco::before { display: none; } .pv-palco::after { opacity: calc(var(--e, 1) + var(--d, 0)); background: linear-gradient(0deg, rgb(4 12 8 / .92), rgb(4 12 8 / .62) 36%, transparent 62%); }
+  .pv-t { padding-bottom: 34px; } .pv-meio { padding-bottom: 0; }
+}
+@media (max-width: 700px) { #pv-rot button { padding: 0; min-height: 0; background: none; } #pv-rot span { display: none; } #pv-rot b { min-width: 28px; height: 26px; font-size: 14px; } .portal .pv-t a { min-height: 46px; padding: 0 18px; margin-top: 16px; font-size: 16px; } #pv-form button { padding: 0 20px; } }
+@media (prefers-reduced-motion: reduce) { html:has(.pv) { scroll-behavior: auto; } .pv .pv-p { --h: 100; } .pv-trilha, .pv-trilha * { transition: none; } }
