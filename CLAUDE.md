@@ -5457,7 +5457,7 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   `quarentena_motivo`.
 - Guarda: `tests/agua-laudo-parser.test.js` (19, leitor de verdade no Chromium) contra **laudos FICTÍCIOS** de `tests/fixtures/laudos/`, desenhados por
   `scripts/laudo_ficticio.py` no lugar em que o laboratório imprime e estragados como scanner. **Laudo real nunca entra no repositório, que é público**
-  (nome, registro e assinatura de pessoas); `scripts/guardrails.sh`, item 9, reprova qualquer outro PDF. Mudou o leitor ⇒ conferir também com um laudo
+  (nome, registro e assinatura de pessoas); `scripts/guardrails.sh`, item 9, reprova qualquer outro PDF, Word ou Excel. Mudou o leitor ⇒ conferir também com um laudo
   real, fora do repositório: imagem limpa lê melhor que scanner.
 - ⚠️ **A trava de identidade NÃO pode comparar texto de OCR
   literalmente — bug real relatado em produção: "não consegui fazer

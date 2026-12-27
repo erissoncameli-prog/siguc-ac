@@ -32,3 +32,10 @@ Secrets
 *.md
 playwright.config.*
 .editorconfig
+
+# Documentos soltos: nunca vão para o site
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
