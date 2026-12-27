@@ -5,7 +5,7 @@
 
 ## Estado atual — 27/12/2026
 
-- **Endereço de mais 10 estudos do acervo (27/12, em produção; arquivo só no ramo `claude/eloquent-newton-ijeo8d`)**: a planilha PESQUISAS_UCE_FINAL foi
+- **Endereço de mais 10 estudos do acervo (27/12, na `main` e em produção)**: a planilha PESQUISAS_UCE_FINAL foi
   conferida linha a linha (as 198 já estavam na plataforma) e as 31 sem localização foram procuradas na internet e no Drive. Migration 430 JÁ aplicada: 126
   estudos com texto aberto, 143 com endereço, 52 sem. **Falta**: DEBIO confirmar os 10 em Estudos publicados. Dois (certificação florestal e essências madeireiras)
   apontam para o repositório do INPA, fora do ar em 27/12. Outros 9 têm endereço provável, a abrir à mão (SBPC, INPE, Domínio Público, UNIR, INPA, Congresso de Ecologia).
