@@ -99,6 +99,17 @@ else
   FALHAS=$((FALHAS+1))
 fi
 
+# 9. CRÍTICO: PDF no repositório público. Laudo, ofício e relatório trazem nome, assinatura e documento de pessoas.
+# Só entram os desenhados por script e marcados como fictícios.
+PDFS=$(git ls-files '*.pdf' '*.PDF' | grep -v '^tests/fixtures/laudos/laudo-ficticio-' || true)
+if [ -n "$PDFS" ]; then
+  echo "$PDFS"
+  vermelho "✗ CRÍTICO: PDF no repositório público — teste usa documento fictício (scripts/laudo_ficticio.py)."
+  FALHAS=$((FALHAS+1))
+else
+  verde "✓ Nenhum PDF real no repositório."
+fi
+
 echo "──────────────────────────────────────────────────────"
 echo "Falhas críticas: $FALHAS | Avisos: $AVISOS"
 
