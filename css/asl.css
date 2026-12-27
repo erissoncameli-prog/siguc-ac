@@ -1,7 +1,11 @@
 /* ASL Fase 2 (pages/asl.html) — prefixo asl-. Só tokens da mesa; as cinco cores das faixas são de dado. */
-.asl { --asl-1: #123F2D; --asl-2: #4B9673; --asl-3: #A5D2BA; --asl-4: #C9CEC8; --asl-5: #E4572E;
+.asl { --asl-1: #123F2D; --asl-2: #4B9673; --asl-3: #A5D2BA; --asl-4: #C9CEC8; --asl-5: #E4572E; --asl-gasto: #123F2D;
+  --asl-f-restauracao: #D3E6D9; --asl-t-restauracao: #2F7D4F; --asl-f-ucs: #D5E1F1; --asl-t-ucs: #2B5FA6;
+  --asl-f-biodiversidade: #F6DFCB; --asl-t-biodiversidade: #C2661A; --asl-f-sem: #E1E4E1; --asl-t-sem: #6F7873;
   display: flex; flex-direction: column; gap: 18px; min-width: 0; max-width: 100%; }
-html[data-tema="escuro"] .asl { --asl-1: #9ADBB9; --asl-2: #55A37F; --asl-3: #2C614A; --asl-4: #4B544E; }
+html[data-tema="escuro"] .asl { --asl-1: #9ADBB9; --asl-2: #55A37F; --asl-3: #2C614A; --asl-4: #4B544E; --asl-gasto: #9ADBB9;
+  --asl-f-restauracao: #22382C; --asl-t-restauracao: #4F9D6F; --asl-f-ucs: #22324A; --asl-t-ucs: #5B8DD0;
+  --asl-f-biodiversidade: #45301F; --asl-t-biodiversidade: #D07C36; --asl-f-sem: #333A36; --asl-t-sem: #8A948E; }
 .asl p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt-2); }
 .asl-cab h1 { margin: 0; max-width: 24em; font-size: clamp(24px, 2.6vw, 34px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; color: var(--txt); text-wrap: balance; }
 .asl .asl-sobre { margin-bottom: 6px; font-weight: 600; }
@@ -55,6 +59,59 @@ body.mesa .asl-tab tbody .asl-neg, .asl-ficha .asl-neg { color: var(--erro-txt);
 .asl-pe { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
 .asl-pe p { max-width: 70ch; font-size: 13px; overflow-wrap: anywhere; }
 
+/* Abas */
+.asl-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 18px; }
+.asl .asl-topo .asl-sobre { margin: 0; }
+body.mesa .asl-abas { margin: 0; }
+.asl-painel { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.asl-painel[hidden] { display: none; }
+.asl-cab p { margin-top: 8px; }
+
+/* Livro de demandas */
+.asl-livro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.asl-tab-livro { min-width: 660px; }
+.asl-tab-livro :is(th, td) { padding: 9px 8px; }
+.asl-tab-livro .asl-link { overflow-wrap: break-word; }
+.asl-tab-livro .asl-obs.asl-neg { color: var(--erro-txt); }
+#asl-aberta { display: none; }
+.asl-ord { min-height: 28px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+.asl-ord:hover { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+[aria-sort] .asl-ord { color: var(--txt); }
+[aria-sort="descending"] .asl-ord::after { content: " ↓"; }
+[aria-sort="ascending"] .asl-ord::after { content: " ↑"; }
+.asl-tab-livro tfoot :is(th, td) { border-top: 2px solid var(--lin-forte); border-bottom: 0; font-weight: 700; color: var(--txt); }
+.asl-trilho { position: relative; display: block; height: 16px; min-width: 90px; }
+.asl-trilho > * { position: absolute; left: 0; border-radius: 2px; }
+.asl-trilho i { top: 0; height: 16px; background: var(--asl-4); }
+.asl-trilho b { top: 4px; height: 8px; background: var(--asl-gasto); }
+.asl-trilho b.passou { background: var(--asl-5); }
+.asl-card h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--txt); }
+#asl-aberta h2 { margin-top: 2px; font-size: 20px; line-height: 1.2; }
+.asl-grande { display: block; font-size: 38px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--txt); }
+.asl .asl-grande.asl-neg { color: var(--erro-txt); }
+.asl-barras { margin: 0; padding: 0; list-style: none; }
+.asl-barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--lin); font-size: 13.5px; color: var(--txt); }
+.asl-barras li:first-child { border-top: 0; }
+.asl-barras b { font-variant-numeric: tabular-nums; }
+.asl-barras i { grid-column: 1 / -1; height: 8px; min-width: 2px; border-radius: 2px; }
+
+/* Mapa do recurso */
+.asl-mapa { display: flex; gap: 14px; }
+.asl-tema { min-width: 130px; }
+.asl-tema-cab { display: flex; flex-direction: column; justify-content: flex-end; min-height: 72px; margin-bottom: 8px; }
+.asl-blocos { position: relative; }
+.asl-blocos button { position: absolute; padding: 0; border: 1px solid var(--sup); background: var(--fundo); font: inherit; color: var(--txt); text-align: left; overflow: hidden; cursor: pointer; }
+.asl-blocos button:hover { filter: brightness(1.06); }
+.asl .asl-blocos button:focus-visible { z-index: 1; outline: 3px solid var(--txt); outline-offset: -3px; }
+.asl-blocos i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--cheio); }
+.asl-blocos span { position: absolute; left: 5px; top: 5px; max-width: calc(100% - 10px); max-height: calc(100% - 10px); padding: 2px 5px; border-radius: 3px; overflow: hidden; background: var(--fundo); line-height: 1.2; }
+.asl-blocos :is(b, small) { display: block; font-size: 12.5px; }
+.asl-blocos .grande b { font-size: 17px; }
+.asl-blocos .grande small { font-size: 14px; }
+.asl-iguais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.asl-tema-sel { display: block; max-width: 280px; margin-top: 16px; }
+.asl-tema-sel span { display: block; margin-bottom: 4px; font-size: 12.5px; font-weight: 600; color: var(--txt-2); }
+
 /* Janelas (moram no <body>, fora do .asl) */
 .asl-jan .modal { max-width: 760px; }
 .asl-jan-in { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
@@ -69,6 +126,8 @@ body.mesa .asl-tab tbody .asl-neg, .asl-ficha .asl-neg { color: var(--erro-txt);
 .asl-ficha dt { font-size: 12.5px; color: var(--txt-2); }
 .asl-ficha dd { margin: 0; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+@media (min-width: 1280px) { .asl-tab-livro tr.aberta > * { background: var(--pri-50, var(--bg-2)); } .asl-livro { grid-template-columns: minmax(0, 1fr) 280px; } #asl-aberta { display: flex; position: sticky; top: 76px; } }
+@media (max-width: 860px) { .asl-mapa { flex-direction: column; } .asl-mapa .asl-tema { flex: none !important; } .asl-tema-cab { min-height: 0; } }
 @media (max-width: 1100px) { .asl-duas { grid-template-columns: minmax(0, 1fr); } }
 /* Celular: cada linha da tabela vira um bloco com o nome da coluna ao lado do valor. */
 @media (max-width: 640px) {
@@ -76,6 +135,8 @@ body.mesa .asl-tab tbody .asl-neg, .asl-ficha .asl-neg { color: var(--erro-txt);
   .asl-barra { height: 56px; }
   .asl-presas { margin-left: 8px; padding-left: 14px; }
   .asl-form { grid-template-columns: minmax(0, 1fr); }
+  .asl-tab-livro { min-width: 0; }
+  .asl-tab-livro .asl-vago { display: none; }
   .asl-tab thead { display: none; }
   .asl-tab, .asl-tab tbody { display: block; }
   .asl-tab tr { display: grid; padding: 10px 0; border-bottom: 1px solid var(--lin); }
@@ -83,4 +144,14 @@ body.mesa .asl-tab tbody .asl-neg, .asl-ficha .asl-neg { color: var(--erro-txt);
   .asl-tab td[data-l] { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: center; }
   .asl-tab td[data-l].n { text-align: left; }
   .asl-tab td[data-l]::before { content: attr(data-l); font-weight: 400; color: var(--txt-2); }
+  /* Livro: nome, barra e os quatro números numa linha só (29 demandas em blocos longos cansam). */
+  .asl-tab-livro tfoot { display: block; }
+  .asl-tab-livro tr { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; }
+  .asl-tab-livro tr > :is(th, td:nth-child(3)) { grid-column: 1 / -1; }
+  .asl-tab-livro tr > td:first-child { display: none; }
+  .asl-tab-livro td[data-l] { display: block; padding: 0; }
+  .asl-tab-livro td[data-l]::before { display: block; font-size: 11.5px; }
+  .asl-tab-livro td[data-l=""]::before { display: none; }
+  body.mesa .asl-abas { display: flex; flex-wrap: nowrap; }
+  body.mesa .asl-abas .mesa-aba { flex: 1; min-width: 0; padding: 6px 4px; line-height: 1.2; white-space: normal; text-align: center; }
 }

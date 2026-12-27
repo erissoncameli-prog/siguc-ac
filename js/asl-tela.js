@@ -1,5 +1,5 @@
 // ── SIGUC-AC · ASL Fase 2 — a tela (pages/asl.html) ──────────────────
-// Leitura da planilha e contas em js/asl.js; banco na migration 418.
+// Leitura da planilha e contas em js/asl.js; abas Livro e Mapa em js/asl-visoes.js; banco nas migrations 418 e 429.
 const _asl = { d: null, m: null, faixa: 'parado', busca: '' }
 const _aslEl = id => document.getElementById(id)
 const aslNome = d => _asl.d.nomes[d.c] || aslTitulo(d.nome)
@@ -29,7 +29,9 @@ function aslRender() {
   const t = m.total, soma = ASL_FAIXAS.reduce((s, [k]) => s + Math.max(0, t[k]), 0) || 1
   // A barra repete a legenda logo abaixo: serve ao mouse, e o teclado e o leitor de tela usam a legenda.
   _aslEl('asl').innerHTML = `
-    <header class="asl-cab"><p class="asl-sobre">ASL Fase 2, POA 3, SEMA Acre</p><h1>${esc(aslManchete(t))}</h1></header>
+    <div class="asl-topo"><p class="asl-sobre">ASL Fase 2, POA 3, SEMA Acre</p>${aslAbasHTML()}</div>
+    <div class="asl-painel" role="tabpanel" id="asl-p-mesa" aria-labelledby="asl-aba-mesa">
+    <header class="asl-cab"><h1>${esc(aslManchete(t))}</h1></header>
     <section class="card asl-card" aria-label="Divisão do planejado">
       <div class="asl-barra" aria-hidden="true">${ASL_FAIXAS.map(([k, n], i) => `<button type="button" tabindex="-1" data-faixa="${k}" data-rolar title="${n}: ${aslCheio(t[k])}" style="width:${100 * Math.max(0, t[k]) / soma}%;background:${_aslCor(i)}"></button>`).join('')}</div>
       <div class="asl-faixas">${ASL_FAIXAS.map(([k, n], i) => `<button type="button" data-faixa="${k}" aria-pressed="false"><span><i style="background:${_aslCor(i)}"></i>${n}</span><strong>${aslCurto(t[k])}</strong><small>${aslPct(t[k], t.planejado)} do planejado</small></button>`).join('')}</div>
@@ -40,10 +42,14 @@ function aslRender() {
       <div class="asl-acoes"><input class="form-control" type="search" id="asl-busca" placeholder="Buscar por nome ou código" aria-label="Buscar demanda" value="${esc(_asl.busca)}"><button type="button" class="btn btn-secondary" data-faixa="">Ver todas</button></div></div>
       <div class="table-wrap"><table class="asl-tab"><thead><tr><th scope="col">Demanda</th><th scope="col">Situação</th><th scope="col" class="asl-col-mini">Divisão do planejado</th><th scope="col" class="n">Planejado</th><th scope="col" class="n" id="asl-col"></th></tr></thead><tbody id="asl-dem-corpo"></tbody></table></div></section>
     <section class="card asl-card" id="asl-con"><h2>Contratos assinados</h2>${_aslContratosHTML()}</section>
+    </div>
+    <div class="asl-painel" role="tabpanel" id="asl-p-livro" aria-labelledby="asl-aba-livro" hidden></div>
+    <div class="asl-painel" role="tabpanel" id="asl-p-mapa" aria-labelledby="asl-aba-mapa" hidden></div>
     <footer class="asl-pe"><p>Planilha em uso: ${esc(d.planilha.nome)}, enviada em ${aslData(new Date(Date.parse(d.planilha.enviada_em) - 5 * 3600 * 1000).toISOString())}. ${_aslPlural(m.lista.length, 'demanda', 'demandas')} da SEMA Acre. As faixas usam a situação dos subitens, e as dependências vêm dos comentários da planilha.</p>
       <div class="asl-acoes">${voltar}${enviar}</div></footer>`
   aslListar()
   aslPendencias()
+  aslAba(_aslV.aba)
 }
 
 function _aslCadeiasHTML() {
@@ -154,11 +160,19 @@ function aslFicha(c) {
   const d = _asl.m.lista.find(x => x.c === c)
   if (!d) return
   const docs = d.docs.filter(x => x[1] && x[1] !== 'N/A').map(x => `${x[0]}: ${esc(x[1].toLowerCase())}`).join('; ')
-  _aslJanela(`${d.c} ${aslNome(d)}`, `<div class="asl-ficha"><p>${esc(d.atividade)}</p>
+  const tema = _asl.d.temas?.[c] || ''
+  const ov = _aslJanela(`${d.c} ${aslNome(d)}`, `<div class="asl-ficha"><p>${esc(d.atividade)}</p>
     <dl>${[['Planejado', d.planejado], ['Realizado', d.realizado], ['Saldo', d.saldo]].map(([r, v]) => `<div><dt>${r}</dt><dd${v < 0 ? ' class="asl-neg"' : ''}>${aslCheio(v)}</dd></div>`).join('')}</dl>
     <p>${esc(d.situacao || 'Sem situação')}${d.espera ? `, aguardando a demanda ${esc(d.espera)}` : ''}. ${d.fim ? `Cronograma de ${aslData(d.inicio)} a ${aslData(d.fim)}.` : 'Sem cronograma na planilha.'} Linha do POA: ${esc(d.linha || 'sem informação')}.</p>
-    <h3>Documentos</h3><p>${docs || 'Nenhum exigido.'}</p><h3>Subitens (${d.itens.length})</h3>
+    ${_asl.d.pode_editar ? `<label class="asl-tema-sel"><span>Tema no Mapa do recurso</span><select class="form-control" id="asl-tema"><option value="">Sem tema</option>${ASL_TEMAS.map(([k, n]) => `<option value="${k}"${k === tema ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
+    ${d.realizado ? `<h3>Como foi gasto</h3>${aslGastosHTML([d])}` : ''}<h3>Documentos</h3><p>${docs || 'Nenhum exigido.'}</p><h3>Subitens (${d.itens.length})</h3>
     ${d.itens.length ? `<div class="table-wrap"><table class="asl-tab"><thead><tr><th scope="col">Item</th><th scope="col">Situação</th><th scope="col" class="n">Realizado</th></tr></thead><tbody>${d.itens.map(i => `<tr><th scope="row">${esc(aslItemNome(i.n))}${i.fornecedor && i.fornecedor !== 'N/A' ? `<span class="asl-obs">${esc(i.fornecedor)}</span>` : ''}</th>${_aslTd('Situação', esc(i.situacao || 'sem situação'))}${_aslTd('Realizado', aslCheio(i.realizado), 'n')}</tr>`).join('')}</tbody></table></div>` : '<p>Nenhum subitem registrado.</p>'}</div>`)
+  ov.querySelector('#asl-tema')?.addEventListener('change', async ev => {
+    const s = ev.target
+    s.disabled = true
+    if (!await aslMudarTema(c, s.value)) s.value = _asl.d.temas?.[c] || ''
+    s.disabled = false
+  })
 }
 
 // ── Planilha nova ─────────────────────────────────────────────
@@ -238,8 +252,10 @@ async function aslIniciar(layout) {
   _aslEl('app').innerHTML = layout() + `<div class="fade-in asl" id="asl">${skeletonBlocoHTML(8)}</div></div></div></div>`
   try {
     await aslCarregar()
+    _aslV.aba = aslAbaDoEndereco()
     aslRender()
     aslLigar(_aslEl('asl'))
+    aslVisoesLigar(_aslEl('asl'))
   } catch (e) {
     console.error(e)
     const semAcesso = String(e?.code) === '42501' || /sem acesso/.test(e?.message || '')

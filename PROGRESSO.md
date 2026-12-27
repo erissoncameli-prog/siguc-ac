@@ -3,8 +3,10 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 26/12/2026
+## Estado atual — 27/12/2026
 
+- **ASL Fase 2: Livro de demandas e Mapa do recurso (27/12, na `main`)**: duas abas novas ao lado da Mesa de decisões em `pages/asl.html`.
+  Migration 429 JÁ aplicada em produção (tema de cada demanda; a separação real está só no banco). Sem mudança em `pwa/sw.js`.
 - **Pesquisas publicadas com movimento ao rolar (26/12, na `main`)**: fotos em cortina, os três estudos em cartas que
   se cobrem e o mapa que se desenha. Só CSS, sem biblioteca e sem migration. **Falta**: conferir num iPhone e no Firefox de verdade.
 - **Pesquisas publicadas com fotos (26/12, na `main`)**: abertura com busca, assuntos com foto, "Comece por aqui",

@@ -841,6 +841,9 @@ estaduais, índice do último ano com a opção "Média de 5 anos". Proposta apr
 - Planilha nova = linha nova em `asl_planilhas` (`asl_planilha_enviar`), só depois da comparação confirmada na tela; "Voltar à planilha anterior" usa
   `asl_planilha_usar`. Pendência excluída sai com `excluida_em`, nada se apaga.
 - Permissão `asl` sem padrão de grupo: hoje só super_admin; o resto precisa ser liberado. ROPA TRAT-025.
+- **Três abas** (27/12/2026): Mesa de decisões, Livro de demandas (`#livro`) e Mapa do recurso (`#mapa`), em `js/asl-visoes.js`; contas em `js/asl.js`.
+  O gasto por tipo soma sempre o realizado das demandas: o que nenhum subitem explica sai como "Diferença sem subitem".
+- **Tema da demanda não vem da planilha**: fica em `asl_nomes.tema` (migration 429), muda na ficha (`asl_tema_definir`), e a tela diz que é proposta.
 - Guarda: `tests/asl.test.js`.
 
 ## Regra do sistema — API de dados ambientais para outros sistemas (migration 369, 28/11/2026)

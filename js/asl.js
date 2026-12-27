@@ -105,3 +105,65 @@ function aslManchete(t) {
   return dez > 0 && dez <= 10 ? `De cada R$\u00a010 que ainda faltam executar, R$\u00a0${dez} não têm contrato nem compra registrada`
     : `Faltam executar ${aslCurto(t.saldo)} de ${aslCurto(t.planejado)}`
 }
+
+// ── Livro de demandas e Mapa do recurso ──────────────────────
+// Os temas não vêm da planilha: ficam em asl_nomes.tema (migration 429). Chave nova = mudar também o CHECK de lá.
+const ASL_TEMAS = [['restauracao', 'Restauração'], ['ucs', 'Unidades de conservação'], ['biodiversidade', 'Biodiversidade']]
+const ASL_GASTOS = [
+  ['Diárias (RPAD)', ['RPAD']], ['Adiantamentos (RAR)', ['RAR']], ['Consultorias (TDR e produtos)', ['TDR', 'PRODUTO']],
+  ['Pedidos de compra e notas', ['PC', 'NF', 'ET']], ['Relatórios', ['RELATÓRIO']], ['Passagens e outros sem método', []],
+]
+// "Aquisições / Comprometido" conta junto com "Aquisições".
+const aslSituacao = d => d.situacao.split('/')[0].trim() || 'Sem situação'
+
+// Realizado por tipo de gasto, do maior para o menor. O que a demanda declara e nenhum subitem explica sai à parte.
+function aslGastos(demandas) {
+  const g = ASL_GASTOS.map(([nome]) => ({ nome, v: 0, n: 0 }))
+  let falta = 0
+  for (const d of demandas) {
+    falta += d.realizado
+    for (const i of d.itens) {
+      if (!i.realizado) continue
+      const k = ASL_GASTOS.findIndex(([, m]) => m.includes(i.metodo.toUpperCase())), x = g[k < 0 ? g.length - 1 : k]
+      x.v += i.realizado; x.n++; falta -= i.realizado
+    }
+  }
+  if (Math.abs(falta) > .01) g.push({ nome: 'Diferença sem subitem', v: falta, n: 0 })
+  return g.filter(x => x.v).sort((a, b) => b.v - a.v)
+}
+
+// Demandas com valor planejado, juntas por tema na ordem de ASL_TEMAS; sem tema vai para o fim.
+function aslPorTema(lista, temas) {
+  return [...ASL_TEMAS, ['', 'Sem tema']].map(([k, nome]) => {
+    const l = lista.filter(d => d.planejado > 0 && (ASL_TEMAS.some(t => t[0] === temas[d.c]) ? temas[d.c] : '') === k).sort((a, b) => b.planejado - a.planejado)
+    return { k, nome, lista: l, planejado: l.reduce((s, d) => s + d.planejado, 0), realizado: l.reduce((s, d) => s + d.realizado, 0) }
+  }).filter(t => t.lista.length)
+}
+
+// Reparte w × h em retângulos de área proporcional aos valores (em ordem decrescente), o mais quadrados possível.
+function aslBlocos(valores, w, h) {
+  const total = valores.reduce((s, v) => s + v, 0), out = []
+  if (!(total > 0) || !(w > 0) || !(h > 0)) return out
+  const area = valores.map(v => v * w * h / total)
+  let x = 0, y = 0, i = 0
+  while (i < area.length) {
+    const lado = Math.min(w, h)
+    let fila = [], soma = 0, pior = Infinity
+    while (i + fila.length < area.length) {
+      const a = area[i + fila.length], s = soma + a, f = [...fila, a]
+      const p = Math.max(...f.map(z => Math.max(lado * lado * z / (s * s), s * s / (lado * lado * z))))
+      if (p > pior) break
+      fila = f; soma = s; pior = p
+    }
+    const esp = soma / lado
+    let pos = 0
+    for (const a of fila) {
+      const comp = a / esp
+      out.push(w >= h ? { x, y: y + pos, w: esp, h: comp } : { x: x + pos, y, w: comp, h: esp })
+      pos += comp
+    }
+    if (w >= h) { x += esp; w -= esp } else { y += esp; h -= esp }
+    i += fila.length
+  }
+  return out
+}
