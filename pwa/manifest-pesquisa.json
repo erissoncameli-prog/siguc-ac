@@ -5,8 +5,8 @@
   "start_url": "/pages/pesquisa-campo.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#CDB8E4",
-  "theme_color": "#CDB8E4",
+  "background_color": "#0A1A0F",
+  "theme_color": "#0A1A0F",
   "orientation": "portrait-primary",
   "lang": "pt-BR",
   "categories": [
@@ -14,9 +14,18 @@
     "productivity"
   ],
   "icons": [
-    { "src": "/pwa/icons/icon-pesquisa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/pwa/icons/icon-pesquisa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/pwa/icons/icon-pesquisa-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/pwa/icons/icon-pesquisa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/icons/icon-pesquisa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ],
   "prefer_related_applications": false
 }

@@ -32,7 +32,6 @@ const FRASES = [
   [/Sistema de Gestão de UCs — Acre/g, FRASE],
   [/Sistema de Gestão de UCs/g, 'Gestão Ambiental e Biodiversidade'],
   [/Sistema de Unidades de Conservação Estaduais/g, FRASE],
-  [/Gestão de UCs · SEMA\/AC/g, 'SEMA/AC'],
 ]
 
 // pedaços do arquivo que são comentário: /* */, <!-- --> e // até o fim da linha

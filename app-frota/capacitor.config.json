@@ -9,13 +9,9 @@
     "allowMixedContent": false
   },
   "plugins": {
-    "LocalNotifications": {
-      "smallIcon": "ic_stat_sigabio",
-      "iconColor": "#17130F"
-    },
     "SystemBars": {
       "insetsHandling": "css",
-      "style": "LIGHT"
+      "style": "DARK"
     },
     "LiveUpdate": {
       "autoUpdateStrategy": "none",

@@ -226,7 +226,7 @@ test('convite: dispensado não volta, e outra pessoa no mesmo aparelho o vê', a
   const outra = await context.newPage()
   await abrir(outra, 'dashboard.html', { usuario: { id: '00000000-0000-4000-8000-0000000000ff', nome_completo: 'Outra Pessoa', email: 'o@exemplo.invalid', perfil: 'gestor', ativo: true } })
   await outra.getByRole('button', { name: 'Ver o passeio' }).click()
-  await expect(titulo(outra)).toHaveText('Vamos conhecer o SIGUC')
+  await expect(titulo(outra)).toHaveText('Vamos conhecer o Sigabio')
 })
 
 test('?guia= abre direto; quem só visualiza não vê guia de cadastro', async ({ page, context }) => {

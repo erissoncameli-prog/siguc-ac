@@ -115,6 +115,12 @@ Sistema já tem login, sidebar, layout e páginas funcionando.
   — convive com Brigadas/Biomonitor/Frota; build via
   app-agua/scripts/build-www.mjs; alterações sempre nos arquivos web)
 
+## Nome do sistema: Sigabio (27/12/2026)
+O nome visível é **Sigabio** ("Gestão Ambiental e Biodiversidade do Acre"). SIGUC continua só em nome interno, comentário e endereço.
+- **Decisão do dono: mudam só o nome e as logos.** Nunca levar a paleta ou o estilo da marca para menu, botão, letra ou fundo de tela: ele viu e recusou.
+- Texto novo já nasce "Sigabio"; `tests/marca.test.js` reprova o nome antigo visível. Logo se troca em `docs/marca/sigabio` e com `scripts/marca/copiar-arquivos.mjs`.
+- O que falta no banco e no dia da troca: `docs/marca/troca.md`.
+
 ## Design system (nunca alterar variáveis sem alinhamento)
 --floresta:#0A1A0F | --verde-c:#52B788 | --ouro:#C9A84C | --ouro-c:#F0CB6A
 --t1:#F4EFE6 | Fontes: Fraunces (títulos) + DM Sans (UI)

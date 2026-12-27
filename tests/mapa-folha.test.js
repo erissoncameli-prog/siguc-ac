@@ -218,7 +218,7 @@ test('relatório A4 do projeto: folha com os itens e páginas de texto, "Página
   await expect(page.locator('#fol-ov .fol-papel svg.fol-svg')).toHaveCount(1, { timeout: 20000 });
   await expect(page.locator('#fol-ov [data-fol="pdf"]')).toBeEnabled();
   const t = await textos(page);
-  for (const s of ['Projeto: Ramal novo no Antimary', 'Verificação de campo · Em análise · FES Antimary', 'Área do ramal', 'Acampamento', 'Itens do projeto: SIGUC-AC'])
+  for (const s of ['Projeto: Ramal novo no Antimary', 'Verificação de campo · Em análise · FES Antimary', 'Área do ramal', 'Acampamento', 'Itens do projeto: Sigabio'])
     expect(t, s).toContain(s);
   expect(t).toMatch(/Página 1 de [2-9]/);
   await expect(page.locator('#fol-ov .fol-nota')).toContainText('O PDF tem');

@@ -19,8 +19,7 @@
 /* Topo e rodapé */
 .pt-topo { background: var(--sup); border-bottom: 1px solid var(--lin); }
 .pt-topo > div { max-width: 1120px; margin: 0 auto; padding: 8px 20px; min-height: 60px; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
-.pt-marca { margin-right: 6px; } .pt-marca img { display: block; height: 40px; width: auto; }
-.pt-escuro, html[data-tema="escuro"] .pt-claro, .pp-noite .pt-claro { display: none !important; } html[data-tema="escuro"] .pt-escuro, .pp-noite .pt-escuro { display: block !important; }
+.portal .pt-marca { display: block; flex: none; width: 92px; height: 32px; background: var(--txt); -webkit-mask: url(/pwa/marca/sigabio.svg) left center / auto 100% no-repeat; mask: url(/pwa/marca/sigabio.svg) left center / auto 100% no-repeat; }
 .pt-nav { display: flex; gap: 2px; margin-right: auto; }
 .portal .pt-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r-ctl); color: var(--txt-2); font-size: 15px; text-decoration: none; }
 .portal .pt-nav a:hover { color: var(--txt); background: var(--bg-2); }
@@ -33,7 +32,7 @@
 .pt-rodape { border-top: 1px solid var(--lin); color: var(--txt-2); font-size: 14px; }
 .pt-rodape > div { max-width: 1120px; margin: 0 auto; padding: 18px 20px; display: flex; align-items: center; gap: 10px 20px; flex-wrap: wrap; }
 .pt-rodape img { height: 38px; max-width: 150px; object-fit: contain; }
-.pt-rodape .pt-logos { display: flex; gap: 14px; background: #fff; border-radius: 4px; padding: 6px 10px; }
+.pt-rodape .pt-logos { display: flex; gap: 14px; background: #fff; border-radius: 8px; padding: 6px 10px; }
 .pt-rodape p { margin-right: auto; }
 @media (max-width: 720px) {
   .pt-nav { order: 3; width: 100%; overflow-x: auto; margin: 0 -8px; }

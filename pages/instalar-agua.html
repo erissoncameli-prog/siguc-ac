@@ -3,42 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#9CCBE6">
-  <link rel="icon" href="/pwa/icons/favicon-agua.svg">
-  <link rel="apple-touch-icon" href="/pwa/icons/apple-touch-icon-agua.png">
+  <meta name="theme-color" content="#2F6FB0">
   <title>Instalar — Sigabio Qualidade da Água</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --papel:#9CCBE6; --tinta:#17130F; --fundo:#F7F5F1; --texto:#17130F; --suave:#5A534B; }
+    :root { --azul:#2F6FB0; --azul-esc:#1F4E80; --fundo:#F6FAF6; --texto:#16241B; --suave:#5B6E62; }
     * { margin:0; padding:0; box-sizing:border-box; }
     body { font-family:'DM Sans',system-ui,sans-serif; background:var(--fundo); color:var(--texto); line-height:1.55; }
-    .topo { background:var(--papel); color:var(--tinta); text-align:center; padding:40px 20px 32px; }
-    .topo img { display:block; height:170px; width:auto; max-width:100%; margin:0 auto; }
-    .topo p { margin-top:14px; font-size:1.05rem; }
+    .topo { background:var(--azul); color:#fff; text-align:center; padding:40px 20px 32px; }
+    .topo svg { margin-bottom:12px; }
+    .topo h1 { font-size:1.7rem; font-weight:700; }
+    .topo p { opacity:.92; margin-top:6px; font-size:1.05rem; }
     main { max-width:560px; margin:0 auto; padding:24px 20px 60px; }
-    .cartao { background:#fff; border:1px solid #DDD8CF; border-radius:6px; padding:24px 20px; margin-top:20px; }
+    .cartao { background:#fff; border:1px solid #E2EBE4; border-radius:16px; padding:24px 20px; margin-top:20px; }
     .cartao h2 { font-size:1.2rem; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
     .cartao .sub { color:var(--suave); font-size:.95rem; margin-bottom:16px; }
-    .btn-baixar { display:block; text-align:center; background:var(--tinta); color:#fff; text-decoration:none;
-      font-size:1.15rem; font-weight:700; padding:16px; border-radius:4px; margin:8px 0 18px; }
-    .btn-baixar:active { background:var(--tinta); }
+    .btn-baixar { display:block; text-align:center; background:var(--azul); color:#fff; text-decoration:none;
+      font-size:1.15rem; font-weight:700; padding:16px; border-radius:14px; margin:8px 0 18px; }
+    .btn-baixar:active { background:var(--azul-esc); }
     ol { padding-left:0; list-style:none; counter-reset:passo; }
     ol li { counter-increment:passo; display:flex; gap:12px; margin-bottom:14px; font-size:1.02rem; }
-    ol li::before { content:counter(passo); flex:0 0 28px; height:28px; background:var(--papel); color:var(--tinta);
+    ol li::before { content:counter(passo); flex:0 0 28px; height:28px; background:#E5EEF7; color:var(--azul-esc);
       font-weight:700; border-radius:50%; display:flex; align-items:center; justify-content:center; }
-    .nota { background:#FFF8E8; border:1px solid #EFDFB0; border-radius:4px; padding:12px 14px; font-size:.92rem; color:#6B5A22; margin-top:8px; }
+    .nota { background:#FFF8E8; border:1px solid #EFDFB0; border-radius:12px; padding:12px 14px; font-size:.92rem; color:#6B5A22; margin-top:8px; }
     .rodape { text-align:center; color:var(--suave); font-size:.85rem; margin-top:32px; }
-    .rodape a { color:var(--tinta); }
+    .rodape a { color:var(--azul-esc); }
     b { font-weight:600; }
     .copia-link { display:flex; align-items:center; gap:10px; width:100%; margin-top:10px;
-      background:#F0EDE6; border:1.5px dashed var(--tinta); border-radius:4px; padding:13px 14px;
-      cursor:pointer; font-family:inherit; font-size:1rem; line-height:1.35; color:var(--tinta);
+      background:#E5EEF7; border:1.5px dashed var(--azul); border-radius:12px; padding:13px 14px;
+      cursor:pointer; font-family:inherit; font-size:1rem; line-height:1.35; color:var(--azul-esc);
       font-weight:600; text-align:left; transition:transform .12s, background .12s; -webkit-tap-highlight-color:transparent; }
-    .copia-link:active { transform:scale(.99); background:#F0EDE6; }
+    .copia-link:active { transform:scale(.99); background:#D6E4F2; }
     .copia-link .cl-url { flex:1; word-break:break-all; }
     .copia-link .cl-ic { flex-shrink:0; display:flex; align-items:center; }
     .copia-link .cl-ok { display:none; flex:1; }
-    .copia-link.ok { background:var(--tinta); border-style:solid; border-color:var(--tinta); color:#fff; }
+    .copia-link.ok { background:var(--azul); border-style:solid; border-color:var(--azul); color:#fff; }
     .copia-link.ok .cl-url, .copia-link.ok .cl-ic { display:none; }
     .copia-link.ok .cl-ok { display:block; }
   </style>
@@ -46,7 +45,11 @@
 <body>
 
 <header class="topo">
-  <h1><img src="/pwa/marca/entrada/agua.svg" alt="Sigabio Qualidade da Água"></h1>
+  <svg width="56" height="56" viewBox="0 0 48 48" fill="none">
+    <circle cx="24" cy="24" r="24" fill="#fff" fill-opacity=".15"/>
+    <path d="M24 8s12 14 12 22a12 12 0 0 1-24 0C12 22 24 8 24 8z" fill="#fff"/>
+  </svg>
+  <h1>Sigabio Qualidade da Água</h1>
   <p>App de campo para coleta de amostras — funciona sem internet</p>
 </header>
 

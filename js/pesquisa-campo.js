@@ -152,7 +152,6 @@ const COM_NAV = ['tela-home', 'tela-fila', 'tela-config']
 function tela(id) {
   if (id !== 'tela-det') pararGps()
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id })
-  sigucCorBarra($(id)?.classList.contains('lock'))
   const nav = COM_NAV.includes(id)
   $('pill-nav').hidden = !nav; document.body.classList.toggle('com-nav', nav)
   if (typeof guiaBotaoFlutuanteVisivel === 'function') guiaBotaoFlutuanteVisivel(nav)

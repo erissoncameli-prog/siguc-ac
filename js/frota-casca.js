@@ -324,23 +324,23 @@ async function fmPintarAvatar() {
 }
 
 // ── Tema e cor do alto da tela ──
-// Tema = js/tema.js, a mesma escolha das telas de mesa. No papel da entrada (abertura, login, PIN) os ícones do
-// aparelho ficam escuros, no verde do Início ficam claros e no resto acompanham o tema.
+// Tema = js/tema.js, a mesma escolha das telas de mesa. No verde (Início, login, PIN) os ícones do
+// aparelho ficam claros; no resto acompanham o tema.
 function fmCorTopo() {
   const q = s => document.querySelector(s)
   const cheia = !q('#fm-pin-tela').hidden || !q('#tela-login-frota').hidden || !q('#fm-abertura').hidden
   const heroi = !cheia && !_et && !_ped && q('.fin-heroi')
   const escuro = SigucTema.atual() === 'escuro'
   const alvo = heroi || q(_et || _ped ? '.fet' : '.fm-shell') || document.body
-  const cor = cheia ? '#D9D6CE' : getComputedStyle(alvo).backgroundColor
+  const cor = cheia ? '#143a22' : getComputedStyle(alvo).backgroundColor
   q('meta[name="theme-color"]').content = cor
   const barras = window.Capacitor?.Plugins?.SystemBars
   if (!barras) return
-  // WebView antiga: o Android não deixa o app pintar atrás das barras. Elas ficam na cor do papel (styles.xml), com ícones escuros.
+  // WebView antiga: o Android não deixa o app pintar atrás das barras. Elas ficam verdes (styles.xml), com ícones claros.
   const pinta = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top')) > 0
-  const tom = claro => claro && pinta ? 'DARK' : 'LIGHT' // DARK = ícones claros sobre fundo escuro
-  Promise.resolve(barras.setStyle({ style: tom(!cheia && (heroi || escuro)), bar: 'StatusBar' })).catch(() => {})
-  Promise.resolve(barras.setStyle({ style: tom(!cheia && escuro), bar: 'NavigationBar' })).catch(() => {})
+  const tom = claro => claro || !pinta ? 'DARK' : 'LIGHT' // DARK = ícones claros sobre fundo escuro
+  Promise.resolve(barras.setStyle({ style: tom(cheia || heroi || escuro), bar: 'StatusBar' })).catch(() => {})
+  Promise.resolve(barras.setStyle({ style: tom(cheia || escuro), bar: 'NavigationBar' })).catch(() => {})
 }
 SigucTema.aoMudar(() => fmCorTopo())
 

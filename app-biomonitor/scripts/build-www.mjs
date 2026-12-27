@@ -45,8 +45,9 @@ for (const f of ['config.js', 'foto-otimizar.js', 'fotos-privadas.js', 'avatar-f
 // '../' excedente mesmo com index.html na raiz do app nativo).
 copiarJsTranspilado(join(RAIZ, 'js/vendor/jspdf-2.5.2.umd.min.js'), join(WWW, 'js/vendor/jspdf-2.5.2.umd.min.js'))
 
-// ── Marca: entrada, PIN e faixa do início (docs/marca/README.md) ──
-for (const f of ['marca/entrada/biomonitor.svg', 'marca/apps/biomonitor.svg']) { mkdirSync(join(WWW, 'pwa', f, '..'), { recursive: true }); cpSync(join(RAIZ, 'pwa', f), join(WWW, 'pwa', f)) }
+// ── Logo do Biomonitor (telas de login/bloqueio) ──────────────
+mkdirSync(join(WWW, 'pwa/icons'), { recursive: true })
+cpSync(join(RAIZ, 'pwa/icons/biomonitor-logo.png'), join(WWW, 'pwa/icons/biomonitor-logo.png'))
 
 // ── CSS (remove @import do Google Fonts — fontes são locais) ──
 let css = readFileSync(join(RAIZ, 'css', 'biomonitor.css'), 'utf8')
@@ -139,7 +140,7 @@ html = html.replace('</head>', `<script>window.__SIGUC_ENV=${envJson}</script>\n
 writeFileSync(join(WWW, 'index.html'), html)
 
 // ── Sanidade ───────────────────────────────────────────────────
-for (const f of ['index.html', 'vendor/supabase.js', 'vendor/fonts.css', 'css/biomonitor.css', 'css/avatar-foto.css', 'css/pin-baralho.css', 'css/guia-app.css', 'css/luz-nav.css', 'css/biomonitor-fechamento.css', 'js/config.js', 'js/foto-otimizar.js', 'js/fotos-privadas.js', 'js/avatar-foto.js', 'js/pin-baralho.js', 'js/luz-nav.js', 'js/lgpd.js', 'js/lgpd-campo.js', 'js/qrcode-generator.js', 'js/guia-app.js', 'js/biomonitor-biometria-figura.js', 'js/biomonitor-guias.js', 'js/biomonitor-timeline.js', 'js/biomonitor-pdf-fonts.js', 'js/relatorio-cabecalho-pdf.js', 'js/biomonitor-especies.js', 'js/biomonitor-fechamento.js', 'js/biomonitor-relatorio-ninho.js', 'js/compartilhar-arquivo.js', 'js/biomonitor-relatorio-campo.js', 'js/biomonitor-equipamentos.js', 'js/etiqueta-termica.js', 'js/biomonitor-etiqueta.js', 'js/biomonitor-quelonios.js', 'js/vendor/jspdf-2.5.2.umd.min.js', 'pwa/marca/entrada/biomonitor.svg', 'pwa/marca/apps/biomonitor.svg']) {
+for (const f of ['index.html', 'vendor/supabase.js', 'vendor/fonts.css', 'css/biomonitor.css', 'css/avatar-foto.css', 'css/pin-baralho.css', 'css/guia-app.css', 'css/luz-nav.css', 'css/biomonitor-fechamento.css', 'js/config.js', 'js/foto-otimizar.js', 'js/fotos-privadas.js', 'js/avatar-foto.js', 'js/pin-baralho.js', 'js/luz-nav.js', 'js/lgpd.js', 'js/lgpd-campo.js', 'js/qrcode-generator.js', 'js/guia-app.js', 'js/biomonitor-biometria-figura.js', 'js/biomonitor-guias.js', 'js/biomonitor-timeline.js', 'js/biomonitor-pdf-fonts.js', 'js/relatorio-cabecalho-pdf.js', 'js/biomonitor-especies.js', 'js/biomonitor-fechamento.js', 'js/biomonitor-relatorio-ninho.js', 'js/compartilhar-arquivo.js', 'js/biomonitor-relatorio-campo.js', 'js/biomonitor-equipamentos.js', 'js/etiqueta-termica.js', 'js/biomonitor-etiqueta.js', 'js/biomonitor-quelonios.js', 'js/vendor/jspdf-2.5.2.umd.min.js', 'pwa/icons/biomonitor-logo.png']) {
   if (!existsSync(join(WWW, f))) { console.error(`ERRO: faltando www/${f}`); process.exit(1) }
 }
 const indexFinal = readFileSync(join(WWW, 'index.html'), 'utf8')

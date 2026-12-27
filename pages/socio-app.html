@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F2AEC2" data-dentro="#0A1A0F">
+  <meta name="theme-color" content="#0A1A0F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Sigabio Diagnóstico Socioeconômico</title>
   <link rel="manifest" href="/pwa/manifest-socio.json">
-  <link rel="icon" href="/pwa/icons/favicon-socio.svg">
-  <link rel="apple-touch-icon" href="/pwa/icons/apple-touch-icon-socio.png">
+  <link rel="apple-touch-icon" href="/pwa/icons/icon-socio-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Fraunces:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/socio-app.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
   <link rel="stylesheet" href="/css/guia-app.css">
 </head>
-<body data-area="socio" class="socio-app">
+<body class="socio-app">
 
 <!-- ══ LOGIN ═════════════════════════════════════════════════════ -->
 <main id="tela-login" class="tela lock" hidden>
   <div class="lock-marca">
-    <h1><img src="/pwa/marca/entrada/socio.svg" alt="Sigabio Diagnóstico Socioeconômico" class="lock-img cheia"></h1>
+    <img class="lock-img" src="/pwa/icons/icon-socio-192.png" alt="">
+    <h1 class="lock-titulo">Diagnóstico Socioeconômico</h1>
     <p class="lock-sub">App de campo · SEMA-AC</p>
   </div>
   <p class="lock-dica">Entre com a sua conta do Sigabio</p>
@@ -39,7 +39,7 @@
 <!-- ══ TROCAR SENHA (1º acesso) ═════════════════════════════════ -->
 <main id="tela-senha" class="tela lock" hidden>
   <div class="lock-marca">
-    <img src="/pwa/marca/entrada/socio.svg" alt="Sigabio Diagnóstico Socioeconômico" class="lock-img">
+    <img class="lock-img" src="/pwa/icons/icon-socio-192.png" alt="">
     <h1 class="lock-titulo">Criar nova senha</h1>
   </div>
   <p class="lock-dica">Você entrou com uma senha provisória. Crie a sua para continuar.</p>
@@ -56,7 +56,7 @@
 <!-- ══ PIN (desbloquear ou criar) ═══════════════════════════════ -->
 <main id="tela-pin" class="tela lock" hidden>
   <div class="lock-marca">
-    <img src="/pwa/marca/entrada/socio.svg" alt="Sigabio Diagnóstico Socioeconômico" class="lock-img">
+    <img class="lock-img" src="/pwa/icons/icon-socio-192.png" alt="">
     <p class="lock-nome" id="pin-nome"></p>
   </div>
   <p class="lock-off" id="pin-off" hidden>Sem internet — usando os dados do aparelho</p>
@@ -247,7 +247,6 @@ function confirmar({ titulo, texto, ok = 'Confirmar', perigo = false }) {
 const TELAS_COM_NAV = ['tela-home', 'tela-fila', 'tela-config']
 function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id })
-  sigucCorBarra($(id)?.classList.contains('lock'))
   const nav = TELAS_COM_NAV.includes(id)
   $('pill-nav').hidden = !nav
   if (typeof guiaBotaoFlutuanteVisivel === 'function') guiaBotaoFlutuanteVisivel(nav)

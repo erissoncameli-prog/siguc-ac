@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#BBDDA9" data-dentro="#1A6B8C">
+  <meta name="theme-color" content="#1A6B8C">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Sigabio Biomonitor</title>
   <link rel="manifest" href="/pwa/manifest-biomonitor.json">
-  <link rel="icon" href="/pwa/icons/favicon-biomonitor.svg">
   <link rel="apple-touch-icon" href="/pwa/icons/apple-touch-icon-biomonitor.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Fraunces:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/biomonitor.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/avatar-foto.css">
@@ -34,7 +33,10 @@
     <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <div class="bio-lock-logo cheia"><img src="/pwa/marca/entrada/biomonitor.svg" alt="Sigabio Biomonitor" class="bio-lock-entrada"></div>
+  <div class="bio-lock-logo">
+    <img src="/pwa/icons/biomonitor-logo.png" alt="" class="bio-lock-mascote">
+    <span>Biomonitor</span>
+  </div>
   <p class="bio-lock-dica">Monitoramento de Quelônios — SEMA-AC<br>Faça login para continuar</p>
   <div class="bio-login-form">
     <input type="email" id="bio-login-email" class="bio-login-input"
@@ -59,7 +61,10 @@
     <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <div class="bio-lock-logo"><img src="/pwa/marca/entrada/biomonitor.svg" alt="Sigabio Biomonitor" class="bio-lock-entrada"><span class="bio-lock-titulo">Criar Nova Senha</span></div>
+  <div class="bio-lock-logo">
+    <img src="/pwa/icons/biomonitor-logo.png" alt="" class="bio-lock-mascote">
+    <span>Criar Nova Senha</span>
+  </div>
   <p class="bio-lock-dica">Você entrou com uma senha provisória.<br>Crie sua senha pessoal para continuar.</p>
   <div class="bio-login-form">
     <input type="password" id="bio-troca-senha1" class="bio-login-input"
@@ -77,7 +82,10 @@
     <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <div class="bio-lock-logo"><img src="/pwa/marca/entrada/biomonitor.svg" alt="Sigabio Biomonitor" class="bio-lock-entrada"><span class="bio-lock-titulo">Criar PIN de Campo</span></div>
+  <div class="bio-lock-logo">
+    <img src="/pwa/icons/biomonitor-logo.png" alt="" class="bio-lock-mascote">
+    <span>Criar PIN de Campo</span>
+  </div>
   <p class="bio-lock-dica" id="bio-pin-setup-dica">Escolha um PIN de 4 dígitos</p>
   <div class="bio-pin-display" id="pin-setup-display">
     <span class="bio-pin-dot"></span>
@@ -117,8 +125,11 @@
     <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <div class="bio-lock-logo"><img src="/pwa/marca/entrada/biomonitor.svg" alt="Sigabio Biomonitor" class="bio-lock-entrada"></div>
-  <p id="bio-lock-nome">Monitor</p>
+  <div class="bio-lock-logo">
+    <img src="/pwa/icons/biomonitor-logo.png" alt="" class="bio-lock-mascote">
+    <span>Biomonitor</span>
+  </div>
+  <p style="font-size:17px;font-weight:700;color:var(--bio-soft);margin:0 0 4px" id="bio-lock-nome">Monitor</p>
   <p class="bio-lock-dica">Digite seu PIN de campo</p>
   <div class="bio-pin-display" id="pin-lock-display">
     <span class="bio-pin-dot"></span>
@@ -178,7 +189,7 @@
     <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <img class="bio-faixa-mascote" src="/pwa/marca/apps/biomonitor.svg" alt="Biomonitor Quelônios">
+  <img class="bio-faixa-mascote" src="/pwa/icons/biomonitor-logo.png" alt="Biomonitor Quelônios">
 </div>
 
 <!-- ══ TELA: HOME ════════════════════════════════════════════════ -->

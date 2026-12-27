@@ -44,41 +44,40 @@ body :focus-visible { outline: 3px solid var(--ca-forte); outline-offset: 2px; }
 .fca-pri:disabled { background: var(--ca-lin); color: var(--ca-parado); cursor: default; }
 .fca-sec { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 8px 18px; border: 0; border-radius: 16px; background: var(--ca-sup); color: var(--ca-tinta); font: 600 16px/1.2 var(--ca-fonte); cursor: pointer; }
 
-/* ── Abertura, login e PIN: papel da Frota e tinta, nos dois temas (docs/marca/README.md) ── */
-.fab, .fm-login-tela, .fm-pin-tela { --tinta: #17130F; position: fixed; inset: 0; background: #D9D6CE; color: var(--tinta); font-family: var(--ca-fonte); }
+/* ── Abertura, login e PIN: verde nos dois temas ── */
+.fab, .fm-login-tela, .fm-pin-tela { position: fixed; inset: 0; background: #143a22; color: #fff; font-family: var(--ca-fonte); }
 .fab[hidden], .fm-login-tela[hidden], .fm-pin-tela[hidden] { display: none; }
 .fab { z-index: 2900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(24px + var(--sa-t)) 24px calc(24px + var(--sa-b)); }
-.fab-marca, .fm-login-logo { display: block; width: auto; height: 172px; margin: 0 auto; }
+.fab-marca, .fm-login-logo { width: 92px; height: 92px; border-radius: 24px; object-fit: cover; }
+.fab b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .fab-logos { position: absolute; left: 0; right: 0; bottom: calc(28px + var(--sa-b)); }
 .fcs-logos { display: flex; align-items: center; justify-content: center; gap: 28px; min-height: 64px; }
 .fcs-logos img { height: 64px; max-width: 45vw; object-fit: contain; display: block; } .fcs-logos img + img { height: 34px; }
-.fab-logos img { filter: brightness(0); }   /* as logos vêm em branco; sobre o papel viram tinta */
 .fcs-logos[hidden], .fcs-logos img[hidden] { display: none; }
 .fm-login-tela { z-index: 2950; overflow-y: auto; display: flex; padding: calc(24px + var(--sa-t)) 24px calc(24px + var(--sa-b)); }
 .fm-login-card { width: 100%; max-width: 380px; margin: auto; }
-.fm-login-marca { text-align: center; margin-bottom: 26px; }
-.fm-login-sub { font-size: 16px; margin-top: 10px; }
-.fm-login-card label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 14px; }
-.fm-login-card input { width: 100%; min-height: 54px; margin-top: 6px; padding: 12px 16px; border: 1.5px solid rgba(23,19,15,.6); border-radius: 4px; background: #fff; color: var(--tinta); font: 500 17px var(--ca-fonte); }
-.fm-login-card .fca-pri { border-radius: 4px; background: var(--tinta); color: #fff; }
-.fm-login-erro { margin: 0 0 14px; padding: 11px 14px; border-radius: 4px; background: #fff; color: #8E1B12; font-size: 15px; }
+.fm-login-marca { text-align: center; margin-bottom: 26px; } .fm-login-logo { margin-bottom: 14px; }
+.fm-login-titulo { font-size: 24px; font-weight: 800; letter-spacing: -.02em; } .fm-login-sub { font-size: 15px; color: #cfe0d4; margin-top: 2px; }
+.fm-login-card label { display: block; font-size: 15px; font-weight: 600; color: #dfeae2; margin-bottom: 14px; }
+.fm-login-card input { width: 100%; min-height: 54px; margin-top: 6px; padding: 12px 16px; border: 0; border-radius: 14px; background: #fff; color: #0f1a13; font: 500 17px var(--ca-fonte); }
+.fm-login-erro { margin: 0 0 14px; padding: 11px 14px; border-radius: 12px; background: #fdeceb; color: #7d1712; font-size: 15px; }
 .fm-login-erro[hidden] { display: none; }
-.fm-login-tela :focus-visible, .fm-pin-tela :focus-visible { outline-color: var(--tinta); }
+.fm-login-tela :focus-visible, .fm-pin-tela :focus-visible { outline-color: var(--ca-ouro); }
 .fm-pin-tela { z-index: 3000; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: calc(16px + var(--sa-t)) 24px calc(16px + var(--sa-b)); }
 .fm-pin-card { width: 100%; max-width: 320px; margin: auto; text-align: center; }
-.fm-pin-logo { display: block; width: auto; height: 112px; margin: 0 auto; }
+.fm-pin-logo { width: 68px; height: 68px; border-radius: 18px; object-fit: cover; }
 .fm-pin-titulo { font-size: 22px; font-weight: 800; margin-top: 16px; }
-.fm-pin-sub { font-size: 16px; margin-top: 2px; min-height: 24px; }
-/* bolinhas: só aparecem se o baralho de PIN não carregar */
-.fm-pin-dots { display: flex; gap: 14px; justify-content: center; margin: 20px 0; --pin-cor: var(--tinta); }
-.fm-pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(23,19,15,.6); }
-.fm-pin-dot.ativo { background: var(--tinta); border-color: var(--tinta); }
-.fm-pin-erro { color: #8E1B12; font-size: 15px; font-weight: 600; line-height: 1.35; min-height: 20px; margin-bottom: 10px; }
+.fm-pin-sub { font-size: 16px; color: #cfe0d4; margin-top: 2px; min-height: 24px; }
+/* --pin-cor: cor do baralho (css/pin-baralho.css); as bolinhas valem se ele não carregar. */
+.fm-pin-dots { display: flex; gap: 14px; justify-content: center; margin: 20px 0; --pin-cor: #52b788; }
+.fm-pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); }
+.fm-pin-dot.ativo { background: var(--ca-folha); border-color: var(--ca-folha); }
+.fm-pin-erro { color: #ffc9c3; font-size: 15px; line-height: 1.35; min-height: 20px; margin-bottom: 10px; }
 .fm-pin-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 270px; margin: 0 auto; }
-.fm-pin-key { height: 62px; border: 1.5px solid rgba(23,19,15,.45); border-radius: 6px; background: rgba(255,255,255,.5); color: var(--tinta); font: 600 25px var(--ca-fonte); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
-.fm-pin-key:active { background: var(--tinta); color: #fff; }
-.fm-pin-aux { background: none; border-color: transparent; font-size: 17px; } .fm-pin-aux svg { width: 24px; height: 24px; }
-.fm-pin-link { margin-top: 16px; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--tinta); font: 600 15px var(--ca-fonte); text-decoration: underline; cursor: pointer; }
+.fm-pin-key { height: 62px; border: 0; border-radius: 18px; background: rgba(255,255,255,.12); color: #fff; font: 600 24px var(--ca-fonte); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.fm-pin-key:active { background: rgba(255,255,255,.26); }
+.fm-pin-aux { background: none; font-size: 17px; } .fm-pin-aux svg { width: 24px; height: 24px; }
+.fm-pin-link { margin-top: 16px; min-height: 44px; padding: 0 16px; border: 0; background: none; color: #cfe0d4; font: 600 15px var(--ca-fonte); cursor: pointer; }
 @media (max-height: 640px) { .fm-pin-logo { display: none; } .fm-pin-titulo { margin-top: 0; } .fm-pin-dots { margin: 12px 0; } .fm-pin-key { height: 52px; } .fm-pin-link { margin-top: 8px; } }
 
 /* ── Casca: conteúdo e abas ── */

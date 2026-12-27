@@ -49,93 +49,129 @@ body { margin: 0; }
 
 /* ── Lock screen / Login ────────────────────────────────────── */
 .bio-lock {
-  --papel: #BBDDA9; --tinta: #17130F;   /* marca Sigabio (docs/marca/README.md): o papel é da área, a tinta é sempre a mesma */
   min-height: 100dvh;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
   padding: 32px 24px;
-  color: var(--tinta); background: var(--papel);
+  color: #fff;
+  background:
+    radial-gradient(135% 78% at 50% -12%, rgba(126,206,232,.22), rgba(126,206,232,0) 55%),
+    radial-gradient(120% 65% at 85% 112%, rgba(26,107,140,.25), transparent 60%),
+    linear-gradient(168deg, #102B3A70 0%, transparent 55%),
+    linear-gradient(178deg, #0D2030 0%, #091825 48%, #050F18 100%);
+  background-color: #060D14;
   position: relative; overflow: hidden;
+}
+.bio-lock::after {
+  content: '';
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(125% 95% at 50% 42%, transparent 58%, rgba(2,8,14,.55) 100%);
 }
 .bio-lock > * { position: relative; z-index: 1; }
 
-/* Faixa institucional (Governo + SEMA) no topo das telas de PIN. As logos vêm em branco: aqui viram tinta. */
-.bio-lock-faixa {
-  position: absolute;
-  top: calc(16px + env(safe-area-inset-top));
-  left: 0; right: 0;
-  padding: 0 22px;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; z-index: 2;
+.bio-lock-logo {
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 28px; font-weight: 700;
+  color: var(--bio-soft); letter-spacing: -.02em;
+  margin-bottom: 4px;
 }
-.bio-lock-faixa .bio-faixa-logo-chip { width: auto; max-width: 150px; height: 42px; }
-.bio-lock-faixa .bio-faixa-logo-chip.gov { max-width: 168px; height: 46px; }
-.bio-lock-faixa .bio-faixa-logo-chip img { filter: brightness(0); }
-.bio-lock-logo { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 10px; }
-.bio-lock-entrada { display: block; width: auto; height: 96px; }
-.bio-lock-logo.cheia .bio-lock-entrada { height: auto; max-width: 260px; }   /* tela de login */
-.bio-lock-titulo { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-.bio-lock .bio-lock-dica { font-size: 15px; line-height: 1.45; margin-bottom: 22px; text-align: center; }
-.bio-lock-erro { font-size: 15px; line-height: 1.4; margin-top: 14px; padding: 8px 14px; max-width: 320px; text-align: center; border-radius: 4px; background: #fff; color: #8E1B12; }
-.bio-lock-erro[hidden], .bio-lock-erro:empty { display: none; }
-.bio-lock-offline { font-size: 13px; font-weight: 600; background: var(--tinta); color: #fff; border-radius: 4px; padding: 3px 10px; margin-bottom: 6px; }
-.bio-lock-offline[hidden] { display: none; }
+.bio-lock-mascote { width: 84px; height: 84px; border-radius: 50%; object-fit: contain; }
+@keyframes bio-lock-respira {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.04); }
+}
+.bio-lock-mascote { animation: bio-lock-respira 3.4s ease-in-out infinite; }
 
-/* Nome de quem usa, na tela de PIN */
-#bio-lock-nome { font-size: 28px; font-weight: 600; text-align: center; margin-bottom: 2px; }
-
-.bio-lock:has(.bio-lock-faixa) { padding-top: calc(80px + env(safe-area-inset-top)); padding-bottom: 20px; }   /* as logos ficam acima do taco */
-.bio-lock p { margin: 0; }
-
-/* PIN: as cartas de css/pin-baralho.css substituem as bolinhas, que ficam para quando o módulo não carregar */
-.bio-pin-display { display: flex; gap: 14px; margin-bottom: 26px; --pin-cor: var(--tinta); }
-.bio-pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(23,19,15,.6); transition: background .18s, transform .18s; }
-.bio-pin-dot.ativo { background: var(--tinta); border-color: var(--tinta); transform: scale(1.06); }
-/* touch-action: sem o atraso e sem o zoom de duplo-toque do iOS; a pinça de acessibilidade continua */
-.bio-pin-keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 12px; touch-action: manipulation; }
-.bio-pin-key {
-  height: 62px; border-radius: 6px; border: 1.5px solid rgba(23,19,15,.45); background: rgba(255,255,255,.5); color: var(--tinta);
-  font-family: var(--font-ui); font-size: 27px; font-weight: 600; cursor: pointer;
-  transition: transform .14s, background .15s, color .15s;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-}
-.bio-pin-key:active { transform: scale(.95); background: var(--tinta); color: #fff; }
-.bio-pin-key:disabled { opacity: .4; cursor: default; }
-.bio-pin-key.bio-pin-clear, .bio-pin-key.bio-pin-ok { font-size: 23px; }
-.bio-pin-key.bio-pin-clear { background: none; border-color: transparent; }
-.bio-pin-key.bio-pin-clear:active { background: rgba(23,19,15,.14); color: var(--tinta); }
-.bio-pin-key.bio-pin-ok { background: var(--tinta); border-color: var(--tinta); color: #fff; }
-.bio-pin-key.bio-pin-ok:active { background: #3A332B; }
-@media (max-height: 720px) { .bio-lock .bio-pin-key { height: 52px; } .bio-lock-logo:not(.cheia) .bio-lock-entrada { height: 72px; } .bio-pin-display { margin-bottom: 16px; } .bio-lock .bio-lock-dica { margin-bottom: 14px; } }
-
-/* ── Entrar ─────────────────────────────────────────────── */
-.bio-login-form { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
-.bio-login-input {
-  width: 100%; padding: 14px 16px; box-sizing: border-box; -webkit-appearance: none; outline: none;
-  border: 1.5px solid rgba(23,19,15,.6); border-radius: 4px; background: #fff; color: var(--tinta);
-  font-size: 16px; font-family: var(--font-ui); transition: border-color .18s, box-shadow .18s;
-}
-.bio-login-input::placeholder { color: #655E54; }
-.bio-login-input:focus { border-color: var(--tinta); box-shadow: 0 0 0 2px var(--tinta); }
-.bio-senha-wrap { position: relative; }
-.bio-senha-wrap .bio-login-input { padding-right: 52px; }
-.bio-btn-toggle-senha {
-  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center;
-  background: none; border: none; cursor: pointer; font-size: 20px; line-height: 1; color: #655E54;
-}
-.bio-btn-login {
-  width: 100%; min-height: 54px; padding: 14px 16px; margin-top: 4px; border: 0; border-radius: 4px; background: var(--tinta); color: #fff;
-  font-size: 17px; font-weight: 600; font-family: var(--font-ui); cursor: pointer; transition: background .15s, opacity .15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.bio-btn-login:active { background: #3A332B; }
-.bio-btn-login:disabled { opacity: .6; cursor: not-allowed; }
-.bio-lock .bio-btn-link { margin-top: 6px; color: var(--tinta); font-family: var(--font-ui); font-size: 14px; font-weight: 600; min-height: 44px; }
-.bio-lock :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.bio-lock-dica { font-size: 13px; color: rgba(255,255,255,.55); margin-bottom: 28px; text-align: center; }
+.bio-lock-erro { font-size: 13px; color: #f87171; margin-top: 12px; }
 .bio-btn-link {
-  background: none; border: none; color: inherit;
+  background: none; border: none; color: rgba(255,255,255,.5);
   font-size: 13px; cursor: pointer; margin-top: 16px; text-decoration: underline;
   font-family: var(--font-ui);
 }
+.bio-lock-offline {
+  font-size: 11px; color: rgba(255,200,0,.9);
+  background: rgba(255,200,0,.1); border-radius: 20px;
+  padding: 3px 10px; margin-bottom: 4px;
+}
+
+/* ── Login form ─────────────────────────────────────────────── */
+.bio-login-form {
+  width: 100%; max-width: 320px;
+  display: flex; flex-direction: column; gap: 12px; margin-top: 8px;
+}
+.bio-login-input {
+  width: 100%; padding: 15px 16px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.07); color: #fff;
+  font-size: 16px; font-family: var(--font-ui); outline: none;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: border-color .18s, background .18s; -webkit-appearance: none;
+  box-sizing: border-box;
+}
+.bio-login-input::placeholder { color: rgba(255,255,255,.4); }
+.bio-login-input:focus { border-color: rgba(126,206,232,.65); background: rgba(255,255,255,.10); }
+.bio-senha-wrap { position: relative; }
+.bio-senha-wrap .bio-login-input { padding-right: 48px; }
+.bio-btn-toggle-senha {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  font-size: 18px; color: rgba(255,255,255,.5);
+}
+.bio-btn-login {
+  width: 100%; padding: 16px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: linear-gradient(180deg, #28A0C8 0%, #1A6B8C 100%);
+  color: #fff; font-size: 17px; font-weight: 600;
+  font-family: var(--font-ui); cursor: pointer;
+  box-shadow: 0 8px 22px rgba(26,107,140,.38), inset 0 1px 0 rgba(255,255,255,.28);
+  transition: transform .14s var(--spring), box-shadow .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.bio-btn-login:active { transform: scale(.985); }
+.bio-btn-login:disabled { opacity: .6; cursor: not-allowed; }
+
+/* ── PIN keypad (idêntico ao brigadas, cor diferente) ────────── */
+/* --pin-cor: cor do baralho de PIN (css/pin-baralho.css) — as cartas
+   substituem as bolinhas abaixo, que ficam como degradação para
+   quando o módulo não estiver carregado. */
+.bio-pin-display { display: flex; gap: 14px; margin-bottom: 30px; --pin-cor: var(--bio-soft); }
+.bio-pin-dot {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: transparent; border: 1.5px solid rgba(255,255,255,.32);
+  transition: background .18s var(--spring), border-color .18s, box-shadow .18s, transform .18s var(--spring);
+}
+.bio-pin-dot.ativo {
+  background: var(--bio-soft); border-color: var(--bio-soft);
+  box-shadow: 0 0 14px rgba(126,206,232,.55); transform: scale(1.06);
+}
+.bio-pin-keypad {
+  display: grid; grid-template-columns: repeat(3, 74px); gap: 14px;
+  touch-action: manipulation;
+}
+.bio-pin-key {
+  height: 74px; border-radius: 24px;
+  background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.10);
+  color: #F0F8FB; font-family: var(--font-ui); font-size: 27px; font-weight: 500;
+  cursor: pointer; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 2px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.08);
+  transition: transform .14s var(--spring), background .15s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+}
+.bio-pin-key:active { transform: scale(.93); background: rgba(255,255,255,.16); }
+.bio-pin-key.bio-pin-clear {
+  background: transparent; border-color: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.7); box-shadow: none; font-size: 23px;
+}
+.bio-pin-key.bio-pin-clear:active { background: rgba(255,255,255,.08); }
+.bio-pin-key.bio-pin-ok {
+  background: linear-gradient(180deg, #28A0C8 0%, #1A6B8C 100%);
+  border-color: rgba(255,255,255,.20); color: #fff; font-size: 23px;
+  box-shadow: 0 6px 20px rgba(26,107,140,.42), inset 0 1px 0 rgba(255,255,255,.30);
+}
+.bio-pin-key.bio-pin-ok:active { background: linear-gradient(180deg, #22899E 0%, #145D78 100%); }
 
 /* ── Faixa institucional ─────────────────────────────────────── */
 /* `sticky`, não `fixed` — mesmo padrão de `.faixa-inst` em
@@ -1140,7 +1176,7 @@ body.field-mode .bio-home-nome { font-size: 26px; }
 
 /* ── Acessibilidade ─────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .bio-faixa-mascote,
+  .bio-faixa-mascote, .bio-lock-mascote,
   .bio-radar-sweep { animation: none; }
 }
 
@@ -1169,6 +1205,20 @@ body.field-mode .bio-home-nome { font-size: 26px; }
 @keyframes bio-fadeSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* ── Faixa de logos institucionais na lock screen ────────────── */
+.bio-lock-faixa {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  left: 0; right: 0;
+  padding: 0 22px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; z-index: 2;
+}
+.bio-lock-faixa .bio-faixa-logo-chip { width: auto; max-width: 150px; height: 42px; }
+.bio-lock-faixa .bio-faixa-logo-chip.gov { max-width: 168px; height: 46px; }
+.bio-lock-faixa .bio-faixa-logo-chip img {
+  width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.45));
+}
 
 /* ── Filtro de status (Ninhos Abertos) ──────────────────────── */
 .bio-status-filtros {

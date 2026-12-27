@@ -5,10 +5,10 @@
 
 ## Estado atual — 27/12/2026
 
-- **Nome e marca novos: SIGABIO (27/12, no ramo `claude/jolly-tesla-ckyhch`)**: o dono escolheu a **Xilogravura**. Prontas a marca, as assinaturas
-  das 15 áreas do menu e os ícones dos 7 aplicativos (Android, iPhone e navegador), em `docs/marca/sigabio/` (regras em `docs/marca/README.md`) e na
-  prancha "Novo nome e marca do SIGUC". **Nada mudou no sistema.** **Falta (dono)**: consultar INPI e Jurídico e autorizar a troca. Aí sim: telas,
-  apps (gera APK dos 4), relatórios, endereço do site e textos da LGPD. Ao trocar a cor dos botões, rever a página de instalar, que diz "botão verde".
+- **Nome novo: SIGABIO (27/12, no ramo `claude/jolly-tesla-ckyhch`, nada no ar)**: o dono viu a versão com o visual inteiro da Xilogravura, não gostou e
+  decidiu: **mudam só o nome e as logos**; cores, menu, botões e letras ficam como estão. A troca está pronta assim no ramo (telas, e-mails, relatórios, ícones
+  dos 7 aplicativos). Como refazer depois de juntar a `main` e a lista do dia da troca em `docs/marca/troca.md`.
+  **Falta (dono)**: consultar INPI e Jurídico e autorizar. No dia: `main` (gera APK dos 4), uma migration com os textos do banco e textos novos da LGPD.
 - **Validação de Campo, Validação de Ninhos e Equipamentos em colunas (27/12, na `main` com o "sim" do dono)**:
   etapa 4 do plano `docs/visual/plano-listas.md`. Campo: registro corrigido vem primeiro, mapa, fotos e animais ao lado. Ninhos: um botão principal e o resto na
   ficha. Equipamentos: o que pede decisão numa aba, o cadastro na outra. Fotos abrem num visor, também na Frota. Ajuda das três refeita. Sem migration e sem mudança

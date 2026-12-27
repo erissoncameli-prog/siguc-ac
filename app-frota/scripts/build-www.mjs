@@ -49,8 +49,9 @@ const BIBLIOTECAS = ['zxing-3.1.9.reader.js', 'ort-1.18.0.wasm-core.min.js']
 mkdirSync(join(WWW, 'js/vendor'), { recursive: true })
 for (const f of BIBLIOTECAS) cpSync(join(RAIZ, 'js/vendor', f), join(WWW, 'js/vendor', f))
 
-// ── Marca: entrada, PIN (docs/marca/README.md) ──
-for (const f of ['marca/entrada/frota.svg']) { mkdirSync(join(WWW, 'pwa', f, '..'), { recursive: true }); cpSync(join(RAIZ, 'pwa', f), join(WWW, 'pwa', f)) }
+// ── Logo do Frota (telas de login/bloqueio, se usado) ──────────
+mkdirSync(join(WWW, 'pwa/icons'), { recursive: true })
+cpSync(join(RAIZ, 'pwa/icons/logo-frota.png'), join(WWW, 'pwa/icons/logo-frota.png'))
 
 // ── CSS (remove @import do Google Fonts — fontes são locais) ──
 // Lista derivada de todo <link rel="stylesheet" href="../css/..."> em
@@ -151,7 +152,7 @@ const ARQUIVOS_ESPERADOS = [
   'index.html', 'vendor/supabase.js', 'vendor/fonts.css',
   ...ARQUIVOS_CSS.map(f => `css/${f}`),
   ...ARQUIVOS_JS.map(f => `js/${f}`), ...BIBLIOTECAS.map(f => `js/vendor/${f}`),
-  'pwa/marca/entrada/frota.svg',
+  'pwa/icons/logo-frota.png',
 ]
 for (const f of ARQUIVOS_ESPERADOS) {
   if (!existsSync(join(WWW, f))) { console.error(`ERRO: faltando www/${f}`); process.exit(1) }

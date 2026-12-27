@@ -1,10 +1,13 @@
 # Propostas de nome e marca para substituir "SIGUC"
 
-Estudo de dezembro de 2026. Nada no sistema usa estes arquivos.
+Estudo de dezembro de 2026. A troca está pronta no ramo `claude/jolly-tesla-ckyhch`, sem ir para o ar: ver `troca.md`.
 
 ## SIGABIO, marca escolhida: Xilogravura (27/12/2026)
 
-O dono escolheu a gravura de cordel. Pasta `sigabio/`. **Ainda não está no sistema.**
+O dono escolheu a gravura de cordel. Pasta `sigabio/`.
+
+**No sistema entram só o nome e as logos** (decisão do dono, 27/12/2026): cores, menu, botões e letras das telas não mudam. As assinaturas por
+área e a paleta de papéis abaixo valem para as próprias logos e para material impresso, não para as telas.
 
 | Pasta | O que tem |
 |---|---|
@@ -14,6 +17,7 @@ O dono escolheu a gravura de cordel. Pasta `sigabio/`. **Ainda não está no sis
 | `icones/<app>/web/` | 192, 512, maskable 512, iPhone 180, favicon (svg, 32 e ico) |
 | `icones/<app>/android/res/` | pronto para copiar sobre `app-*/android/app/src/main/res` (ícone adaptável, cor do celular e `ic_stat_sigabio` para avisos) |
 | `icones/<app>/iphone/` | 1024, se um dia houver loja |
+| `entrada/` | taco com o nome da área embaixo, para material impresso; sem uso nas telas |
 | `outras-propostas/` | Olho, Estrela, Trama e Letreiro |
 
 Regras de uso:
@@ -21,7 +25,7 @@ Regras de uso:
 - **A tinta é sempre a mesma (`#17130F`); o papel muda com a área.** Área nova = taco novo no mesmo corte e um papel próprio.
 - Sem degradê, sombra ou contorno. Uma cor só: `-preto` ou `-branco`.
 - Taco abaixo de 32 px = usar o de `reduzidos/`. No Android o taco é redondo, porque o celular recorta o ícone.
-- No menu, o taco vai no título do grupo; os itens mantêm o ícone deles.
+- No menu, só a logo Sigabio no alto. Os grupos e os itens mantêm o que já tinham.
 - Fundo Amazônia e ASL têm marca própria: usam a assinatura `projetos`.
 - Letra do nome: Big Shoulders, recortada à faca; descrição: Besley (as duas de licença aberta, já em curvas).
 

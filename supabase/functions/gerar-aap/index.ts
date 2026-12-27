@@ -9,15 +9,16 @@ const CORS = {
 }
 
 // ── Paleta SIGUC ──────────────────────────────────────────────────────────────
-const C_TINTA  = rgb(0.090, 0.075, 0.059)   // #17130F  tinta da marca (docs/marca/README.md)
-const C_FILETE = rgb(0.804, 0.722, 0.894)   // #CDB8E4  papel das Pesquisas
+const C_VERDE  = rgb(0.039, 0.102, 0.059)   // #0A1A0F  floresta
+const C_OURO   = rgb(0.788, 0.659, 0.298)   // #C9A84C
+const C_OURO_C = rgb(0.941, 0.796, 0.416)   // #F0CB6A
 const C_CINZA  = rgb(0.420, 0.447, 0.471)   // #6B7280
 const C_CINZA2 = rgb(0.647, 0.675, 0.706)   // #9CA3AF
 const C_PRETO  = rgb(0.067, 0.067, 0.094)   // #111827
 const C_BRANCO = rgb(1, 1, 1)
 const C_BORDA  = rgb(0.898, 0.906, 0.922)   // #E5E7EB
 const C_BG     = rgb(0.976, 0.984, 0.976)   // #F9FAFB
-const C_TINTA2 = rgb(0.227, 0.200, 0.169)   // #3A332B (fundo bloco assinatura secretário)
+const C_VERDE2 = rgb(0.082, 0.306, 0.173)   // #153C2C (fundo bloco assinatura secretário)
 
 // ── Layout ────────────────────────────────────────────────────────────────────
 const ML = 46
@@ -78,23 +79,23 @@ function drawLogo(
   sigla: string, sub: string, fontB: any, fontR: any,
   tipo: "escudo" | "folha" = "escudo",
 ) {
-  page.drawRectangle({ x, y, width: w, height: h, color: C_TINTA, borderColor: C_FILETE, borderWidth: 0.8 })
+  page.drawRectangle({ x, y, width: w, height: h, color: C_VERDE, borderColor: C_OURO, borderWidth: 0.8 })
   if (tipo === "escudo") {
-    page.drawLine({ start: { x: x + 4, y: y + h - 4 }, end: { x: x + 12, y: y + h - 12 }, thickness: 0.7, color: C_FILETE })
-    page.drawLine({ start: { x: x + w - 4, y: y + h - 4 }, end: { x: x + w - 12, y: y + h - 12 }, thickness: 0.7, color: C_FILETE })
-    page.drawRectangle({ x, y: y + h - 5, width: w, height: 5, color: C_FILETE })
+    page.drawLine({ start: { x: x + 4, y: y + h - 4 }, end: { x: x + 12, y: y + h - 12 }, thickness: 0.7, color: C_OURO_C })
+    page.drawLine({ start: { x: x + w - 4, y: y + h - 4 }, end: { x: x + w - 12, y: y + h - 12 }, thickness: 0.7, color: C_OURO_C })
+    page.drawRectangle({ x, y: y + h - 5, width: w, height: 5, color: C_OURO })
   } else {
     const cx = x + w / 2, cy = y + h * 0.62; const r = 4
-    page.drawLine({ start: { x: cx, y: cy + r }, end: { x: cx + r, y: cy }, thickness: 0.7, color: C_FILETE })
-    page.drawLine({ start: { x: cx + r, y: cy }, end: { x: cx, y: cy - r }, thickness: 0.7, color: C_FILETE })
-    page.drawLine({ start: { x: cx, y: cy - r }, end: { x: cx - r, y: cy }, thickness: 0.7, color: C_FILETE })
-    page.drawLine({ start: { x: cx - r, y: cy }, end: { x: cx, y: cy + r }, thickness: 0.7, color: C_FILETE })
+    page.drawLine({ start: { x: cx, y: cy + r }, end: { x: cx + r, y: cy }, thickness: 0.7, color: C_OURO_C })
+    page.drawLine({ start: { x: cx + r, y: cy }, end: { x: cx, y: cy - r }, thickness: 0.7, color: C_OURO_C })
+    page.drawLine({ start: { x: cx, y: cy - r }, end: { x: cx - r, y: cy }, thickness: 0.7, color: C_OURO_C })
+    page.drawLine({ start: { x: cx - r, y: cy }, end: { x: cx, y: cy + r }, thickness: 0.7, color: C_OURO_C })
     page.drawLine({ start: { x: cx, y: cy + r - 1 }, end: { x: cx, y: y + 2 }, thickness: 0.5, color: rgb(0.7, 0.9, 0.75) })
   }
   const sw = fontB.widthOfTextAtSize(sigla, 10)
   page.drawText(sigla, { x: x + (w - sw) / 2, y: y + 12, size: 10, font: fontB, color: C_BRANCO })
   const subW = fontR.widthOfTextAtSize(sub, 5.5)
-  page.drawText(sub, { x: x + (w - subW) / 2, y: y + 6, size: 5.5, font: fontR, color: C_FILETE })
+  page.drawText(sub, { x: x + (w - subW) / 2, y: y + 6, size: 5.5, font: fontR, color: C_OURO_C })
 }
 
 // ── QR Code: renderiza como matriz de retângulos no PDF ───────────────────────
@@ -274,7 +275,7 @@ Deno.serve(async (req) => {
     const instX  = divX + 10
     const instTop = logoY + LOGO_H - 2
     pg.drawText("GOVERNO DO ESTADO DO ACRE  ·  2023 – 2026", { x: instX, y: instTop - 10, size: 7, font: fontR, color: C_CINZA2 })
-    pg.drawText("Secretaria de Estado do Meio Ambiente do Acre — SEMA-AC", { x: instX, y: instTop - 22, size: 9.5, font: fontB, color: C_TINTA })
+    pg.drawText("Secretaria de Estado do Meio Ambiente do Acre — SEMA-AC", { x: instX, y: instTop - 22, size: 9.5, font: fontB, color: C_VERDE })
     pg.drawText("Diretoria de Meio Ambiente  ·  Depto. de Unidades de Conservação — DEUC", { x: instX, y: instTop - 35, size: 7.5, font: fontR, color: C_CINZA })
 
     const metaX     = PG_W - MR
@@ -289,8 +290,8 @@ Deno.serve(async (req) => {
       pg.drawText(m.t, { x: metaX - tw, y: instTop - 10 - i * 12, size: m.s, font: m.f, color: C_CINZA })
     })
 
-    pg.drawLine({ start: { x: 0, y: hdrBot }, end: { x: PG_W, y: hdrBot }, thickness: 3, color: C_TINTA })
-    pg.drawLine({ start: { x: 0, y: hdrBot + 4 }, end: { x: PG_W, y: hdrBot + 4 }, thickness: 1, color: C_FILETE })
+    pg.drawLine({ start: { x: 0, y: hdrBot }, end: { x: PG_W, y: hdrBot }, thickness: 3, color: C_VERDE })
+    pg.drawLine({ start: { x: 0, y: hdrBot + 4 }, end: { x: PG_W, y: hdrBot + 4 }, thickness: 1, color: C_OURO })
 
     // Rodapé
     const fLine1 = `Autentique este documento em: ${validarUrl}`
@@ -309,7 +310,7 @@ Deno.serve(async (req) => {
 
   // ── Helpers de layout ─────────────────────────────────────────────────────
   const sec = (label: string) => {
-    page.drawRectangle({ x: ML, y: y - 3, width: BODY_W, height: 15, color: C_TINTA })
+    page.drawRectangle({ x: ML, y: y - 3, width: BODY_W, height: 15, color: C_VERDE })
     page.drawText(label, { x: ML + 6, y, size: 8, font: fontB, color: C_BRANCO })
     y -= 22
   }
@@ -339,9 +340,9 @@ Deno.serve(async (req) => {
 
   // ── TÍTULO ────────────────────────────────────────────────────────────────
   y -= 4
-  centerTxt("AUTORIZAÇÃO DE ACESSO E PESQUISA", y, 15, fontB, C_TINTA)
+  centerTxt("AUTORIZAÇÃO DE ACESSO E PESQUISA", y, 15, fontB, C_VERDE)
   y -= 17
-  page.drawLine({ start: { x: ML, y }, end: { x: PG_W - MR, y }, thickness: 1.5, color: C_FILETE })
+  page.drawLine({ start: { x: ML, y }, end: { x: PG_W - MR, y }, thickness: 1.5, color: C_OURO })
   y -= 8
 
   const numProc = p.numero_processo ?? "Em triagem"
@@ -383,7 +384,7 @@ Deno.serve(async (req) => {
     const COL_W = [BODY_W * 0.38, BODY_W * 0.30, BODY_W * 0.32]
     const COL_X = [ML, ML + COL_W[0], ML + COL_W[0] + COL_W[1]]
 
-    page.drawRectangle({ x: ML, y: y - 2, width: BODY_W, height: 13, color: C_TINTA })
+    page.drawRectangle({ x: ML, y: y - 2, width: BODY_W, height: 13, color: C_VERDE })
     ;["Nome completo", "CPF / RG", "Função na pesquisa"].forEach((h, i) => {
       page.drawText(h, { x: COL_X[i] + 4, y, size: 7, font: fontB, color: C_BRANCO })
     })
@@ -483,17 +484,17 @@ Deno.serve(async (req) => {
   const BLK_Y   = QR_Y
 
   // Bloco da Diretoria (fundo verde escuro, letras claras)
-  page.drawRectangle({ x: SIGN_X, y: BLK_Y, width: SIGN_W, height: BLK_H, color: C_TINTA2, borderColor: C_FILETE, borderWidth: 0.6 })
-  page.drawRectangle({ x: SIGN_X, y: BLK_Y + BLK_H - 14, width: SIGN_W, height: 14, color: C_TINTA })
+  page.drawRectangle({ x: SIGN_X, y: BLK_Y, width: SIGN_W, height: BLK_H, color: C_VERDE2, borderColor: C_OURO, borderWidth: 0.6 })
+  page.drawRectangle({ x: SIGN_X, y: BLK_Y + BLK_H - 14, width: SIGN_W, height: 14, color: C_VERDE })
 
   const lbl1 = "AUTORIZADO POR"
-  page.drawText(lbl1, { x: SIGN_X + (SIGN_W - fontB.widthOfTextAtSize(lbl1, 6.5)) / 2, y: BLK_Y + BLK_H - 10, size: 6.5, font: fontB, color: C_FILETE })
+  page.drawText(lbl1, { x: SIGN_X + (SIGN_W - fontB.widthOfTextAtSize(lbl1, 6.5)) / 2, y: BLK_Y + BLK_H - 10, size: 6.5, font: fontB, color: C_OURO_C })
 
   const nSec = trunc(nomeDecide, 30)
   page.drawText(nSec, { x: SIGN_X + (SIGN_W - fontB.widthOfTextAtSize(nSec, 8.5)) / 2, y: BLK_Y + BLK_H - 30, size: 8.5, font: fontB, color: C_BRANCO })
 
   ;wrapText(cargoDecide, SIGN_W - 8, fontR, 7).slice(0, 2).forEach((t, i) => {
-    page.drawText(t, { x: SIGN_X + (SIGN_W - fontR.widthOfTextAtSize(t, 7)) / 2, y: BLK_Y + BLK_H - 43 - i * 10, size: 7, font: fontR, color: C_FILETE })
+    page.drawText(t, { x: SIGN_X + (SIGN_W - fontR.widthOfTextAtSize(t, 7)) / 2, y: BLK_Y + BLK_H - 43 - i * 10, size: 7, font: fontR, color: C_OURO_C })
   })
 
   const dtSec = `Autorizado em: ${fmtDate(p.aap_assinado_em)}`
@@ -501,10 +502,10 @@ Deno.serve(async (req) => {
 
   // Bloco Chefe DEUC (fundo branco, borda)
   page.drawRectangle({ x: SIGN_X2, y: BLK_Y, width: SIGN_W, height: BLK_H, color: C_BRANCO, borderColor: C_BORDA, borderWidth: 0.8 })
-  page.drawRectangle({ x: SIGN_X2, y: BLK_Y + BLK_H - 14, width: SIGN_W, height: 14, color: C_TINTA })
+  page.drawRectangle({ x: SIGN_X2, y: BLK_Y + BLK_H - 14, width: SIGN_W, height: 14, color: C_VERDE })
 
   const lbl2 = "EMITIDO POR"
-  page.drawText(lbl2, { x: SIGN_X2 + (SIGN_W - fontB.widthOfTextAtSize(lbl2, 6.5)) / 2, y: BLK_Y + BLK_H - 10, size: 6.5, font: fontB, color: C_FILETE })
+  page.drawText(lbl2, { x: SIGN_X2 + (SIGN_W - fontB.widthOfTextAtSize(lbl2, 6.5)) / 2, y: BLK_Y + BLK_H - 10, size: 6.5, font: fontB, color: C_OURO_C })
 
   const nChef = trunc(nomeChefe, 30)
   page.drawText(nChef, { x: SIGN_X2 + (SIGN_W - fontB.widthOfTextAtSize(nChef, 8.5)) / 2, y: BLK_Y + BLK_H - 30, size: 8.5, font: fontB, color: C_PRETO })

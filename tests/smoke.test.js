@@ -26,7 +26,7 @@ test('health retorna 200 ou 207 com checks', async ({ request }) => {
 // ── Páginas críticas carregam ─────────────────────────────────────
 test('index.html carrega', async ({ page }) => {
   await page.goto(`${BASE}/index.html`);
-  await expect(page).toHaveTitle(/SIGUC/i);
+  await expect(page).toHaveTitle(/Sigabio/i);
 });
 
 test('dashboard redireciona para login quando não autenticado', async ({ page }) => {

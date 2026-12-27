@@ -27,39 +27,24 @@
 
 // ── Menu lateral: cor, trilho e vidro aplicados ANTES do 1º desenho ──────────
 // Visual do DIMA (Parte 2 de docs/visual/plano.md); estilos em css/global.css.
-// Escolhas só do aparelho: siguc_menu_cor (sem escolha = Tinta da marca) e
+// Escolhas só do aparelho: siguc_menu_cor (sem escolha = Verde da marca) e
 // siguc_menu_trilho ('1' = recolhido). Cor nova = tokens em global.css + item aqui.
 const SIGUC_MENU_CORES = [
-  { id: 'tinta',    nome: 'Tinta da marca (padrão)', amostra: '#17130F' },
-  { id: 'verde',    nome: 'Verde',                   amostra: '#2A6139' },
+  { id: 'verde',    nome: 'Verde da marca (padrão)', amostra: '#2A6139' },
   { id: 'petroleo', nome: 'Petróleo',                amostra: '#0E3A42' },
   { id: 'floresta', nome: 'Floresta noturna',        amostra: '#12241B' },
   { id: 'grafite',  nome: 'Grafite',                 amostra: '#1A1D23' },
   { id: 'musgo',    nome: 'Musgo',                   amostra: '#33423A' },
   { id: 'claro',    nome: 'Claro',                   amostra: '#F6F7F5' },
 ];
-function sigucMenuCorAtual() { return document.documentElement.getAttribute('data-menu-cor') || 'tinta'; }
+function sigucMenuCorAtual() { return document.documentElement.getAttribute('data-menu-cor') || 'verde'; }
 function sigucMenuCor(id) {
   if (!SIGUC_MENU_CORES.some(c => c.id === id)) return;
   const h = document.documentElement;
-  if (id === 'tinta') h.removeAttribute('data-menu-cor'); else h.setAttribute('data-menu-cor', id);
+  if (id === 'verde') h.removeAttribute('data-menu-cor'); else h.setAttribute('data-menu-cor', id);
   try { localStorage.setItem('siguc_menu_cor', id); } catch (e) { /* navegação privada */ }
   document.querySelectorAll('.sb-cor').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cor === id)));
 }
-
-// Marca (docs/marca/README.md): cada área tem um taco (pwa/marca) e um papel (--papel, css/global.css).
-// Vale o da página; sem ele, o do subgrupo ou do grupo no menu. Área nova = desenho novo + [data-area] no CSS.
-const MARCA_AREA = {
-  mapa: 'mapa', unidades: 'ucs', 'painel-gestor': 'gestor', 'painel-fogo-desmatamento': 'fogo', relatorios: 'car', pesquisas: 'pesquisa',
-  principal: 'sigabio', gestao: 'ucs', derhqa: 'agua',
-};
-// O nome que a assinatura do topo já diz: sai do título da página quando ela aparece.
-const MARCA_NOME = {
-  ucs: 'Unidades de Conservação', mapa: 'Mapa das UCs', gestor: 'Painel do Gestor', fogo: 'Fogo e Desmatamento no Acre', car: 'CAR nas UCs',
-  pesquisa: 'Pesquisas', brigadas: 'Brigadas', biomonitor: 'Biomonitor', agua: 'Qualidade da Água', bacias: 'Bacias Hidrográficas', ar: 'Qualidade do Ar',
-  frota: 'Frota', socio: 'Diagnóstico Socioeconômico', projetos: 'Projetos', sistema: 'Sistema',
-};
-const marcaTaco = area => `<i class="nav-taco" style="--taco:url('/pwa/marca/reduzidos/${area}.svg')" aria-hidden="true"></i>`;
 
 // Página embutida numa aba (frota-administrar.html): sem menu.
 const _SIGUC_SEM_MENU = new URLSearchParams(location.search).get('embed') === '1';
@@ -98,7 +83,7 @@ if (!_SIGUC_SEM_MENU && !window.SigucAjuda && !document.querySelector('script[sr
   let trilho = false, cor = null;
   try { trilho = localStorage.getItem('siguc_menu_trilho') === '1'; cor = localStorage.getItem('siguc_menu_cor'); } catch (e) {}
   h.classList.toggle('sb-trilho', trilho);
-  if (cor && cor !== 'tinta' && SIGUC_MENU_CORES.some(c => c.id === cor)) h.setAttribute('data-menu-cor', cor);
+  if (cor && cor !== 'verde' && SIGUC_MENU_CORES.some(c => c.id === cor)) h.setAttribute('data-menu-cor', cor);
   const temBlur = window.CSS && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
   const fraco = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
                 (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
@@ -241,17 +226,6 @@ function fecharSidebarMobile() {
   document.querySelector('.sidebar-overlay')?.classList.remove('ativo');
 }
 
-// Assinatura da área + título. "Frota — Abastecimentos" vira [assinatura Frota] Abastecimentos; onde a assinatura
-// não cabe (css/global.css), o título aparece inteiro.
-function marcaTopo(titulo, area) {
-  const nome = MARCA_NOME[area];
-  if (!nome) return `<div class="topbar-title">${esc(titulo)}</div>`;
-  const repete = titulo === nome ? titulo : titulo.startsWith(nome + ' — ') ? nome + ' — ' : '';
-  const img = (tema, arq) => `<img class="tb-ass-${tema}" src="/pwa/marca/topo/${arq}.svg" alt="" height="36" loading="lazy">`;
-  return `<span class="tb-ass" aria-hidden="true">${img('claro', area)}${img('escuro', area + '-escuro')}</span>`
-    + `<div class="topbar-title${repete === titulo ? ' tb-so-ass' : ''}">${repete ? `<span class="tb-antes">${esc(repete)}</span>` : ''}${esc(titulo.slice(repete.length))}</div>`;
-}
-
 function gerarLayout(tituloPagina, paginaAtiva) {
   // Modo embutido (?embed=1): usado pelas abas de frota-administrar.html
   // pra mostrar cada página existente dentro de um iframe sem duplicar
@@ -261,66 +235,65 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     return `<div class="app-layout app-layout-embed"><div class="main-content"><div class="page-body page-body-embed">`;
   }
   const iconePills = {
-    dashboard:    { svg: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>', cor: '#60a5fa' },
-    mapa:         { svg: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', cor: '#2dd4bf' },
-    unidades:     { svg: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>', cor: '#34d399' },
-    ocorrencias:  { svg: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', cor: '#fb7185' },
-    documentos:   { svg: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', cor: '#fbbf24' },
-    relatorios:   { svg: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>', cor: '#f97316' },
-    usuarios:     { svg: '<circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/>', cor: '#e2e8f0' },
-    configuracoes:          { svg: '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>', cor: '#94a3b8' },
-    'estrutura-organizacional': { svg: '<rect x="2" y="7" width="6" height="4" rx="1"/><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="9" y="11" width="6" height="4" rx="1"/><rect x="16" y="7" width="6" height="4" rx="1"/><path d="M5 11v2h14v-2"/><path d="M12 7V5"/>', cor: '#c4b5fd' },
-    'saude-sistema':            { svg: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', cor: '#22d3ee' },
-    'alertas-ambientais':       { svg: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', cor: '#fb923c' },
-    'painel-fogo-desmatamento': { svg: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-6"/><path d="M17 7h2v2"/>', cor: '#fdba74' },
-    'painel-ucs':               { svg: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>', cor: '#86efac' },
-    'painel-gestor':            { svg: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><circle cx="18" cy="5" r="3" fill="currentColor"/>', cor: '#818cf8' },
-    'pesquisas':                { svg: '<path d="M9 2H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 2v20m0 0h10a2 2 0 0 0 2-2V8M9 22H5a2 2 0 0 1-2-2V8m0 0h18"/>', cor: '#38bdf8' },
-    'dashboard-executivo':      { svg: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>', cor: '#4ade80' },
-    'brigadas':                 { svg: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><line x1="12" y1="16" x2="12" y2="22"/><line x1="9" y1="19" x2="15" y2="19"/>', cor: '#f87171' },
-    'brigada-app':              { svg: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>', cor: '#fb923c' },
-    'admin-brigadas':           { svg: '<circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/><line x1="19" y1="11" x2="19" y2="17"/><line x1="16" y1="14" x2="22" y2="14"/>', cor: '#f87171' },
-    'validacao-campo':          { svg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', cor: '#4ade80' },
-    'relatorios-brigadas':      { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>', cor: '#f87171' },
-    'biomonitor-app':           { svg: '<circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 1 8 8c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 8-8z"/>', cor: '#2A9D6F' },
-    'biomonitor-validacao':     { svg: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>', cor: '#7ECEE8' },
-    'biomonitor-transferencias':{ svg: '<path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 21-4-4 4-4"/>', cor: '#8b5cf6' },
-    'biomonitor-bercarios':     { svg: '<rect x="2" y="7" width="20" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>', cor: '#2A9D6F' },
-    'relatorios-biomonitor':    { svg: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>', cor: '#1A6B8C' },
-    'analise-cientifica-biomonitor': { svg: '<path d="M9 2v6l-4 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-4-8V2"/><path d="M8 2h8"/><path d="M7 16h10"/>', cor: '#C9A84C' },
-    'admin-biomonitor':         { svg: '<path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2z"/><circle cx="7" cy="7" r="1.5"/>', cor: '#1A6B8C' },
-    'biomonitor-equipamentos':  { svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', cor: '#2A9D6F' },
-    'frota-veiculos':           { svg: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>', cor: '#fbbf24' },
-    'frota-administrar':        { svg: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', cor: '#fbbf24' },
-    'frota-viagens':            { svg: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/>', cor: '#60a5fa' },
-    'frota-solicitar':          { svg: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/><line x1="12" y1="6" x2="12" y2="6.01"/>', cor: '#4ade80' },
-    'frota-manutencao':         { svg: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>', cor: '#a78bfa' },
-    'frota-dashboard':          { svg: '<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="13" y="6" width="3" height="11"/>', cor: '#60a5fa' },
-    'frota-tarefas':            { svg: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/>', cor: '#67e8f9' },
-    'frota-abastecimentos':     { svg: '<line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>', cor: '#f97316' },
-    'frota-contratos':          { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>', cor: '#38bdf8' },
-    'frota-inspecoes':          { svg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', cor: '#34d399' },
-    'frota-app':                { svg: '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>', cor: '#2dd4bf' },
-    'agua-app':                 { svg: '<path d="M12 2s7 8.5 7 13a7 7 0 0 1-14 0c0-4.5 7-13 7-13z"/>', cor: '#0284c7' },
-    'agua-campanha':            { svg: '<path d="M2 8c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/><path d="M2 16c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/>', cor: '#0284c7' },
-    'agua-mapa':                { svg: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', cor: '#0ea5e9' },
-    'agua-pontos':              { svg: '<path d="M12 2s7 8.5 7 13a7 7 0 0 1-14 0c0-4.5 7-13 7-13z"/>', cor: '#38bdf8' },
-    'agua-laudos':              { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 11s2.5 3 2.5 4.7a2.5 2.5 0 0 1-5 0C9.5 14 12 11 12 11z"/>', cor: '#0ea5e9' },
-    'agua-conferencia':         { svg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', cor: '#0891b2' },
-    'agua-relatorios':          { svg: '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>', cor: '#0284c7' },
-    'rh-estacoes':              { svg: '<path d="M12 2v6"/><circle cx="12" cy="10" r="2"/><path d="M7 21c1.5 0 1.5-1.5 3-1.5s1.5 1.5 3 1.5 1.5-1.5 3-1.5"/><path d="M5 17c1.8 0 1.8-1.5 3.6-1.5S10.4 17 12.2 17s1.8-1.5 3.6-1.5S17.6 17 19.4 17"/><path d="M12 12v2"/>', cor: '#22d3ee' },
-    'rh-bacias':                { svg: '<path d="M2 6c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M2 12c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M2 18c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/>', cor: '#0891b2' },
-    'rh-boletim':               { svg: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M8 14l2.5 2.5L16 11"/>', cor: '#0e7490' },
-    'socio-questionarios':      { svg: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/>', cor: '#7c3aed' },
-    'fundo-amazonia':           { svg: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>', cor: '#4ade80' },
-    'asl':                      { svg: '<path d="M3 6h18v12H3z"/><path d="M8 6v12"/><path d="M14 6v12"/>', cor: '#fb923c' },
-    'ar-qualidade':             { svg: '<path d="M9.6 4.6a2 2 0 1 1 2 3.4H2"/><path d="M12.6 19.4a2 2 0 1 0 2-3.4H2"/><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>', cor: '#0369a1' },
+    dashboard:    { svg: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>', cor: '#60a5fa', bg: 'rgba(96,165,250,0.22)' },
+    mapa:         { svg: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', cor: '#2dd4bf', bg: 'rgba(45,212,191,0.22)' },
+    unidades:     { svg: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>', cor: '#34d399', bg: 'rgba(52,211,153,0.22)' },
+    ocorrencias:  { svg: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', cor: '#fb7185', bg: 'rgba(251,113,133,0.22)' },
+    documentos:   { svg: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', cor: '#fbbf24', bg: 'rgba(251,191,36,0.22)' },
+    relatorios:   { svg: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>', cor: '#f97316', bg: 'rgba(249,115,22,0.22)' },
+    usuarios:     { svg: '<circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/>', cor: '#e2e8f0', bg: 'rgba(226,232,240,0.15)' },
+    configuracoes:          { svg: '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>', cor: '#94a3b8', bg: 'rgba(148,163,184,0.18)' },
+    'estrutura-organizacional': { svg: '<rect x="2" y="7" width="6" height="4" rx="1"/><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="9" y="11" width="6" height="4" rx="1"/><rect x="16" y="7" width="6" height="4" rx="1"/><path d="M5 11v2h14v-2"/><path d="M12 7V5"/>', cor: '#c4b5fd', bg: 'rgba(196,181,253,0.22)' },
+    'saude-sistema':            { svg: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', cor: '#22d3ee', bg: 'rgba(34,211,238,0.22)' },
+    'alertas-ambientais':       { svg: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', cor: '#fb923c', bg: 'rgba(251,146,60,0.22)' },
+    'painel-fogo-desmatamento': { svg: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-6"/><path d="M17 7h2v2"/>', cor: '#fdba74', bg: 'rgba(253,186,116,0.22)' },
+    'painel-ucs':               { svg: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>', cor: '#86efac', bg: 'rgba(134,239,172,0.22)' },
+    'painel-gestor':            { svg: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><circle cx="18" cy="5" r="3" fill="currentColor"/>', cor: '#818cf8', bg: 'rgba(129,140,248,0.22)' },
+    'pesquisas':                { svg: '<path d="M9 2H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 2v20m0 0h10a2 2 0 0 0 2-2V8M9 22H5a2 2 0 0 1-2-2V8m0 0h18"/>', cor: '#38bdf8', bg: 'rgba(56,189,248,0.22)' },
+    'dashboard-executivo':      { svg: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>', cor: '#4ade80', bg: 'rgba(74,222,128,0.22)' },
+    'brigadas':                 { svg: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><line x1="12" y1="16" x2="12" y2="22"/><line x1="9" y1="19" x2="15" y2="19"/>', cor: '#f87171', bg: 'rgba(248,113,113,0.22)' },
+    'brigada-app':              { svg: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>', cor: '#fb923c', bg: 'rgba(251,146,60,0.22)' },
+    'admin-brigadas':           { svg: '<circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/><line x1="19" y1="11" x2="19" y2="17"/><line x1="16" y1="14" x2="22" y2="14"/>', cor: '#f87171', bg: 'rgba(248,113,113,0.18)' },
+    'validacao-campo':          { svg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', cor: '#4ade80', bg: 'rgba(74,222,128,0.22)' },
+    'relatorios-brigadas':      { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>', cor: '#f87171', bg: 'rgba(248,113,113,0.18)' },
+    'biomonitor-app':           { svg: '<circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 1 8 8c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 8-8z"/>', cor: '#2A9D6F', bg: 'rgba(42,157,111,0.22)' },
+    'biomonitor-validacao':     { svg: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>', cor: '#7ECEE8', bg: 'rgba(126,206,232,0.22)' },
+    'biomonitor-transferencias':{ svg: '<path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 21-4-4 4-4"/>', cor: '#8b5cf6', bg: 'rgba(139,92,246,0.18)' },
+    'biomonitor-bercarios':     { svg: '<rect x="2" y="7" width="20" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>', cor: '#2A9D6F', bg: 'rgba(42,157,111,0.18)' },
+    'relatorios-biomonitor':    { svg: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>', cor: '#1A6B8C', bg: 'rgba(26,107,140,0.22)' },
+    'analise-cientifica-biomonitor': { svg: '<path d="M9 2v6l-4 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-4-8V2"/><path d="M8 2h8"/><path d="M7 16h10"/>', cor: '#C9A84C', bg: 'rgba(201,168,76,0.22)' },
+    'admin-biomonitor':         { svg: '<path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2z"/><circle cx="7" cy="7" r="1.5"/>', cor: '#1A6B8C', bg: 'rgba(26,107,140,0.18)' },
+    'biomonitor-equipamentos':  { svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', cor: '#2A9D6F', bg: 'rgba(42,157,111,0.18)' },
+    'frota-veiculos':           { svg: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>', cor: '#fbbf24', bg: 'rgba(251,191,36,0.22)' },
+    'frota-administrar':        { svg: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', cor: '#fbbf24', bg: 'rgba(251,191,36,0.22)' },
+    'frota-viagens':            { svg: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/>', cor: '#60a5fa', bg: 'rgba(96,165,250,0.22)' },
+    'frota-solicitar':          { svg: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/><line x1="12" y1="6" x2="12" y2="6.01"/>', cor: '#4ade80', bg: 'rgba(74,222,128,0.22)' },
+    'frota-manutencao':         { svg: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>', cor: '#a78bfa', bg: 'rgba(167,139,250,0.22)' },
+    'frota-tarefas':            { svg: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/>', cor: '#67e8f9', bg: 'rgba(103,232,249,0.22)' },
+    'frota-abastecimentos':     { svg: '<line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>', cor: '#f97316', bg: 'rgba(249,115,22,0.22)' },
+    'frota-contratos':          { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>', cor: '#38bdf8', bg: 'rgba(56,189,248,0.22)' },
+    'frota-inspecoes':          { svg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', cor: '#34d399', bg: 'rgba(52,211,153,0.22)' },
+    'frota-app':                { svg: '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>', cor: '#2dd4bf', bg: 'rgba(45,212,191,0.22)' },
+    'agua-app':                 { svg: '<path d="M12 2s7 8.5 7 13a7 7 0 0 1-14 0c0-4.5 7-13 7-13z"/>', cor: '#0284c7', bg: 'rgba(2,132,199,0.22)' },
+    'agua-campanha':            { svg: '<path d="M2 8c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/><path d="M2 16c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/>', cor: '#0284c7', bg: 'rgba(2,132,199,0.22)' },
+    'agua-mapa':                { svg: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', cor: '#0ea5e9', bg: 'rgba(14,165,233,0.22)' },
+    'agua-pontos':              { svg: '<path d="M12 2s7 8.5 7 13a7 7 0 0 1-14 0c0-4.5 7-13 7-13z"/>', cor: '#38bdf8', bg: 'rgba(56,189,248,0.22)' },
+    'agua-laudos':              { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 11s2.5 3 2.5 4.7a2.5 2.5 0 0 1-5 0C9.5 14 12 11 12 11z"/>', cor: '#0ea5e9', bg: 'rgba(14,165,233,0.22)' },
+    'agua-conferencia':         { svg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', cor: '#0891b2', bg: 'rgba(8,145,178,0.22)' },
+    'agua-relatorios':          { svg: '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>', cor: '#0284c7', bg: 'rgba(2,132,199,0.22)' },
+    'rh-estacoes':              { svg: '<path d="M12 2v6"/><circle cx="12" cy="10" r="2"/><path d="M7 21c1.5 0 1.5-1.5 3-1.5s1.5 1.5 3 1.5 1.5-1.5 3-1.5"/><path d="M5 17c1.8 0 1.8-1.5 3.6-1.5S10.4 17 12.2 17s1.8-1.5 3.6-1.5S17.6 17 19.4 17"/><path d="M12 12v2"/>', cor: '#22d3ee', bg: 'rgba(34,211,238,0.22)' },
+    'rh-bacias':                { svg: '<path d="M2 6c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M2 12c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M2 18c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/>', cor: '#0891b2', bg: 'rgba(8,145,178,0.22)' },
+    'rh-boletim':               { svg: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M8 14l2.5 2.5L16 11"/>', cor: '#0e7490', bg: 'rgba(14,116,144,0.22)' },
+    'socio-questionarios':      { svg: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/>', cor: '#7c3aed', bg: 'rgba(124,58,237,0.20)' },
+    'fundo-amazonia':           { svg: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>', cor: '#4ade80', bg: 'rgba(74,222,128,0.22)' },
+    'asl':                      { svg: '<path d="M3 6h18v12H3z"/><path d="M8 6v12"/><path d="M14 6v12"/>', cor: '#fb923c', bg: 'rgba(251,146,60,0.22)' },
+    'ar-qualidade':             { svg: '<path d="M9.6 4.6a2 2 0 1 1 2 3.4H2"/><path d="M12.6 19.4a2 2 0 1 0 2-3.4H2"/><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>', cor: '#0369a1', bg: 'rgba(3,105,161,0.22)' },
   };
 
   function renderPill(id, size) {
-    const p = iconePills[id] || { svg: '<circle cx="12" cy="12" r="4"/>', cor: '#94a3b8' };
+    const p = iconePills[id] || { svg: '<circle cx="12" cy="12" r="4"/>', cor: '#94a3b8', bg: 'rgba(148,163,184,0.18)' };
     const px = size || 28;
-    return `<span class="nav-ic" style="width:${px}px;height:${px}px;color:${p.cor}"><svg width="${Math.round(px*.62)}" height="${Math.round(px*.62)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p.svg}</svg></span>`;
+    return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:7px;background:${p.bg};flex-shrink:0"><svg width="${Math.round(px*.5)}" height="${Math.round(px*.5)}" viewBox="0 0 24 24" fill="none" stroke="${p.cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p.svg}</svg></span>`;
   }
 
   // Cada grupo é um acordeão independente (recolhível/expansível); o
@@ -560,14 +533,13 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   // correspondência 1:1 com o catálogo — ver comentário no grupo Biomonitor).
   const semAcesso = modulo => !!modulo && !!appState.permissoes && appState.permissoes[modulo] === 'sem_acesso';
 
-  const areaDe = (id, mae) => MARCA_AREA[id] || (MARCA_NOME[id] ? id : mae);
-  const renderItens = (itens, area) => itens
+  const renderItens = itens => itens
     .filter(item => !item.perfis || (u && item.perfis.includes(u.perfil)))
     .filter(item => !semAcesso(item.modulo))
     .map(item => {
       const ativo   = paginaAtiva === item.id ? ' ativo' : '';
       const target  = item.target ? ` target="${item.target}" rel="noopener"` : '';
-      return `<a href="${item.href}"${target} class="nav-item${ativo}" data-area="${areaDe(item.id, area)}" title="${esc(item.label)}">${renderPill(item.id, 26)}<span>${item.label}</span></a>`;
+      return `<a href="${item.href}"${target} class="nav-item${ativo}" title="${esc(item.label)}">${renderPill(item.id, 26)}<span>${item.label}</span></a>`;
     }).join('');
 
   // Subgrupo: mesmo acordeão do grupo, um nível abaixo (mesma classe
@@ -576,12 +548,12 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   const renderSubgrupo = sub => {
     if (sub.perfis && u && !sub.perfis.includes(u.perfil)) return '';
     if (semAcesso(sub.modulo)) return '';
-    const itensHtml = renderItens(sub.itens, areaDe(sub.id));
+    const itensHtml = renderItens(sub.itens);
     if (!itensHtml) return '';
     const aberto = sub.id === subgrupoAtivoId ? true : !!estadoGrupos[sub.id];
     return `<div class="nav-grupo nav-subgrupo${aberto ? ' aberto' : ''}" data-grupo="${sub.id}">
       <button type="button" class="nav-section-toggle" onclick="toggleNavGrupo('${sub.id}')" aria-expanded="${aberto}" title="${esc(sub.label)}" aria-label="${esc(sub.label)}">
-        ${marcaTaco(areaDe(sub.id))}<span class="nav-section">${sub.label}</span>
+        <span class="nav-section">${sub.label}</span>
         <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
       <div class="nav-grupo-corpo"><div class="nav-grupo-corpo-inner">${itensHtml}</div></div>
@@ -592,7 +564,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   const navHtml = navGroups.map(grupo => {
     if (grupo.perfis && u && !grupo.perfis.includes(u.perfil)) return '';
     if (semAcesso(grupo.modulo)) return '';
-    const itensHtml = renderItens(grupo.itens || [], areaDe(grupo.id)) + (grupo.subgrupos || []).map(renderSubgrupo).join('');
+    const itensHtml = renderItens(grupo.itens || []) + (grupo.subgrupos || []).map(renderSubgrupo).join('');
     if (!itensHtml) return '';
 
     let prefixo = '';
@@ -604,7 +576,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     const aberto = grupo.id === grupoAtivoId ? true : !!estadoGrupos[grupo.id];
     return `${prefixo}<div class="nav-grupo${aberto ? ' aberto' : ''}" data-grupo="${grupo.id}">
       <button type="button" class="nav-section-toggle" onclick="toggleNavGrupo('${grupo.id}')" aria-expanded="${aberto}" title="${esc(grupo.label)}" aria-label="${esc(grupo.label)}">
-        ${marcaTaco(areaDe(grupo.id))}<span class="nav-section">${grupo.label}</span>
+        <span class="nav-section">${grupo.label}</span>
         <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
       <div class="nav-grupo-corpo"><div class="nav-grupo-corpo-inner">${itensHtml}</div></div>
@@ -614,9 +586,6 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   const nomeDisplay = u?.nome_completo || 'Usuário';
   const perfilDisplay = t(`perfis.${u?.perfil}`) || u?.perfil || '';
   const avatarInicial = iniciais(nomeDisplay);
-
-  // área da página: a do próprio item ou a do grupo dele; abas fora do menu (frota-veiculos…) pelo começo do nome
-  const areaPagina = areaDe(paginaAtiva, areaDe(subgrupoAtivoId || grupoAtivoId || String(paginaAtiva).split('-')[0]));
 
   const corAtual = sigucMenuCorAtual();
   const trilho = document.documentElement.classList.contains('sb-trilho');
@@ -632,10 +601,8 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   <div class="sidebar-overlay" onclick="fecharSidebarMobile()"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-      <div class="sidebar-brand-logo">
-        <img class="sb-escura" src="/pwa/marca/menu-fundo-escuro.svg" alt="Sigabio" width="122" height="44"><img class="sb-clara" src="/pwa/marca/menu.svg" alt="Sigabio" width="122" height="44">
-        ${marcaTaco('sigabio')}
-      </div>
+      <div class="sidebar-brand-logo" role="img" aria-label="Sigabio"></div>
+      <div class="sidebar-brand-sub">Gestão de UCs · SEMA/AC</div>
       <button type="button" class="sb-recolher" id="sb-recolher" onclick="alternarMenuTrilho()"
               aria-label="${rotRecolher}" title="${rotRecolher}" aria-pressed="${trilho}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -654,7 +621,10 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       <button class="mobile-menu-btn" onclick="toggleSidebarMobile()" aria-label="Abrir o menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
-      <div class="topbar-tit">${marcaTopo(tituloPagina, areaPagina)}</div>
+      <div class="topbar-tit">
+        <div class="topbar-breadcrumb"><span>Sigabio</span><span>›</span><span>${esc(tituloPagina)}</span></div>
+        <div class="topbar-title">${esc(tituloPagina)}</div>
+      </div>
       <div class="topbar-dir">
         <!-- Entrada única dos guias de introdução (js/guia-app.js). Nasce
              ESCONDIDA e só aparece na página que declarou um catálogo

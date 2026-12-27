@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F3A264" data-dentro="#12A66A">
+  <meta name="theme-color" content="#12A66A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Sigabio Brigadas</title>
   <link rel="manifest" href="/pwa/manifest.json">
-  <link rel="icon" href="/pwa/icons/favicon-brigadas.svg">
-  <link rel="apple-touch-icon" href="/pwa/icons/apple-touch-icon-brigadas.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Fraunces:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/brigada.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/avatar-foto.css">
@@ -22,7 +20,10 @@
 
 <!-- ══ TELA: LOGIN ══════════════════════════════════════════════ -->
 <div id="tela-login" class="tela lock-screen" hidden>
-  <div class="lock-logo cheia"><img src="/pwa/marca/entrada/brigadas.svg" alt="Sigabio Brigadas" class="lock-entrada"></div>
+  <div class="lock-logo">
+    <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
+    <span class="lock-titulo">Sigabio Brigadas</span>
+  </div>
   <p class="lock-dica">App de Campo — Faça seu login</p>
   <div class="login-form">
     <input type="text" id="login-email" class="login-input" placeholder="E-mail ou CPF"
@@ -39,7 +40,10 @@
 
 <!-- ══ TELA: TROCAR SENHA (1º acesso) ══════════════════════════ -->
 <div id="tela-trocar-senha" class="tela lock-screen" hidden>
-  <div class="lock-logo"><img src="/pwa/marca/entrada/brigadas.svg" alt="Sigabio Brigadas" class="lock-entrada"><span class="lock-titulo">Criar Nova Senha</span></div>
+  <div class="lock-logo">
+    <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
+    <span class="lock-titulo">Criar Nova Senha</span>
+  </div>
   <p class="lock-dica">Você entrou com uma senha provisória.<br>Crie sua senha pessoal para continuar.</p>
   <div class="login-form">
     <input type="password" id="troca-senha1" class="login-input" placeholder="Nova senha (mín. 6 caracteres)"
@@ -53,7 +57,10 @@
 
 <!-- ══ TELA: ESCOLHER BRIGADA (gestores) ═══════════════════════ -->
 <div id="tela-escolher-brigada" class="tela lock-screen" hidden>
-  <div class="lock-logo"><img src="/pwa/marca/entrada/brigadas.svg" alt="Sigabio Brigadas" class="lock-entrada"><span class="lock-titulo">Escolher Brigada</span></div>
+  <div class="lock-logo">
+    <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
+    <span class="lock-titulo">Escolher Brigada</span>
+  </div>
   <p class="lock-dica">Selecione a brigada à qual deseja se vincular.<br>Seus registros de campo serão associados a ela.</p>
   <div id="lista-brigadas" style="display:flex;flex-direction:column;gap:10px;width:min(420px,88vw);max-height:46vh;overflow-y:auto;padding:4px"></div>
   <p class="lock-erro" id="escolha-erro" hidden></p>
@@ -65,7 +72,10 @@
     <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <div class="lock-logo"><img src="/pwa/marca/entrada/brigadas.svg" alt="Sigabio Brigadas" class="lock-entrada"></div>
+  <div class="lock-logo">
+    <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
+    <span class="lock-titulo">Sigabio Brigadas</span>
+  </div>
   <p class="lock-subtitulo" id="lock-nome">Carregando…</p>
   <p class="lock-offline-badge" id="lock-offline" hidden>Modo offline — dados locais</p>
   <p class="lock-dica">Digite seu PIN de campo</p>
@@ -101,7 +111,10 @@
     <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
     <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
   </div>
-  <div class="lock-logo"><img src="/pwa/marca/entrada/brigadas.svg" alt="Sigabio Brigadas" class="lock-entrada"><span class="lock-titulo">Criar PIN de Campo</span></div>
+  <div class="lock-logo">
+    <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
+    <span class="lock-titulo">Criar PIN de Campo</span>
+  </div>
   <p class="lock-subtitulo" id="pin-setup-nome" style="font-size:1rem;opacity:.75;margin-bottom:4px"></p>
   <p class="lock-dica" id="pin-setup-dica">Escolha um PIN de 4 dígitos</p>
   <div class="pin-display" id="pin-setup-display">
@@ -1048,7 +1061,6 @@ function mostrarTela(id, empurrar = true) {
 
   const temNav = !['tela-bloqueio', 'tela-config-pin', 'tela-login', 'tela-trocar-senha', 'tela-escolher-brigada'].includes(id)
   document.getElementById('pill-nav').hidden = !temNav
-  sigucCorBarra(tela?.classList.contains('lock-screen'))
   if (typeof guiaBotaoFlutuanteVisivel === 'function') guiaBotaoFlutuanteVisivel(temNav)
 
   if (empurrar && App.telasHistorico.at(-1) !== id) {
@@ -1435,7 +1447,7 @@ function ehModoCopa() {
 // existir, cai de volta para o mascote normal (sem imagem quebrada).
 function aplicarMascoteCopa() {
   if (!ehModoCopa()) return
-  document.querySelectorAll('.faixa-mascote').forEach(img => {
+  document.querySelectorAll('.faixa-mascote, .lock-mascote').forEach(img => {
     img.onerror = () => { img.onerror = null; img.src = MASCOTE_NORMAL; img.classList.remove('copa') }
     img.src = MASCOTE_COPA
     img.classList.add('copa')

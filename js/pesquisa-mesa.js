@@ -459,7 +459,7 @@ async function psmDarwinCore() {
   z.file('meta.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<archive xmlns="http://rs.tdwg.org/dwc/text/" metadata="eml.xml">\n<core encoding="UTF-8" fieldsTerminatedBy="\\t" linesTerminatedBy="\\n" fieldsEnclosedBy="" ignoreHeaderLines="1" rowType="http://rs.tdwg.org/dwc/terms/Occurrence">\n<files><location>occurrence.txt</location></files>\n<id index="${col.indexOf('occurrenceID')}"/>\n${col.map((c, i) => `<field index="${i}" term="http://rs.tdwg.org/dwc/terms/${c}"/>`).join('\n')}\n</core>\n</archive>`)
   const t = 'Coletas de pesquisas autorizadas nas Unidades de Conservação estaduais do Acre', hoje = new Date().toLocaleDateString('en-CA'), org = 'Secretaria de Estado do Meio Ambiente do Acre'
   z.file('eml.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<eml:eml xmlns:eml="https://eml.ecoinformatics.org/eml-2.2.0" packageId="siguc-ac/${hoje}" system="siguc-ac"><dataset><title>${xml(t)}</title><creator><organizationName>${org}</organizationName></creator><pubDate>${hoje}</pubDate><abstract><para>${xml(t)}. Espécies ameaçadas têm o ponto arredondado para 0,1 grau.</para></abstract><contact><organizationName>${org}</organizationName></contact></dataset></eml:eml>`)
-  psqBaixar(`sigabio-dwca-${hoje}.zip`, await z.generateAsync({ type: 'blob' }))
+  psqBaixar(`siguc-ac-dwca-${hoje}.zip`, await z.generateAsync({ type: 'blob' }))
 }
 async function psmZip() { if (!window.JSZip) await new Promise((ok, er) => { const s = document.createElement('script'); s.src = '../js/vendor/jszip-3.10.1.min.js'; s.onload = ok; s.onerror = er; document.head.appendChild(s) }) }
 

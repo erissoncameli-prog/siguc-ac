@@ -9,7 +9,8 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --floresta:#17130F; --musgo:#17130F; --t1:#F4EFE6;
+  --floresta:#0A1A0F; --musgo:#1F4E2C; --verde-c:#52B788;
+  --ouro:#C9A84C; --ouro-c:#F0CB6A; --t1:#F4EFE6;
   --borda:#D9D0BE; --cinza-400:#9ca3af; --cinza-500:#6b7280; --cinza-800:#1f2937;
 }
 
@@ -24,14 +25,14 @@ body {
   padding: 26px 20px 22px;
 }
 .topo-in { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.topo img { height: 42px; width: auto; display: block; }
+.topo img { height: 42px; width: auto; }
 .topo h1 { font-size: 1.15rem; font-weight: 600; letter-spacing: .2px; }
-.topo .sub { font-size: .85rem; opacity: .8; margin-top: 8px; }
+.topo .sub { font-size: .8rem; opacity: .72; margin-top: 2px; }
 
 main { max-width: 860px; margin: 0 auto; padding: 26px 20px 60px; }
 
 .folha {
-  background: #fff; border: 1px solid var(--borda); border-radius: 6px;
+  background: #fff; border: 1px solid var(--borda); border-radius: 14px;
   padding: 30px 32px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
 }
 
@@ -41,8 +42,8 @@ main { max-width: 860px; margin: 0 auto; padding: 26px 20px 60px; }
 }
 
 .contato {
-  margin-top: 26px; padding: 18px 20px; border-radius: 6px;
-  background: #F7F5F1; border: 1px solid var(--borda);
+  margin-top: 26px; padding: 18px 20px; border-radius: 11px;
+  background: rgba(31,78,44,.06); border: 1px solid rgba(31,78,44,.16);
 }
 .contato h2 { font-size: 1rem; margin: 0 0 10px; color: var(--musgo); }
 .contato dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: .86rem; }
@@ -68,7 +69,7 @@ main { max-width: 860px; margin: 0 auto; padding: 26px 20px 60px; }
   display: flex; justify-content: center; z-index: 10;
 }
 .fechar-btn {
-  width: 100%; max-width: 400px; padding: 13px; border: 0; border-radius: 6px;
+  width: 100%; max-width: 400px; padding: 13px; border: 0; border-radius: 10px;
   font-size: .92rem; font-weight: 700; background: var(--musgo); color: #fff; cursor: pointer;
 }
 .fechar-btn:active { background: var(--floresta); }
@@ -86,7 +87,7 @@ main { max-width: 860px; margin: 0 auto; padding: 26px 20px 60px; }
   <div class="topo-in">
     <img id="logo-sec" alt="" hidden>
     <div>
-      <h1><img src="/pwa/marca/menu-fundo-escuro.svg" alt="Sigabio"></h1>
+      <h1>Sigabio</h1>
       <div class="sub" id="sub-orgao">Gestão Ambiental e Biodiversidade do Acre</div>
     </div>
   </div>

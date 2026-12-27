@@ -139,7 +139,6 @@ function bioMostrarTela(id) {
   document.querySelectorAll('.bio-tela').forEach(t => t.classList.remove('ativa'))
   const el = document.getElementById(id)
   if (el) { el.classList.add('ativa'); el.scrollTop = 0 }
-  sigucCorBarra(el?.classList.contains('bio-lock'))
 
   // Nav: ativa o botão correspondente
   const mapa = {
