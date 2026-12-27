@@ -10,7 +10,7 @@
 .cfg-wrap .mesa-abas { margin-bottom: 14px; }
 .cfg-wrap .mesa-aba { display: inline-flex; align-items: center; gap: 6px; }
 
-.cfg-card { overflow: hidden; margin-bottom: 20px; }
+.cfg-card { overflow: clip; margin-bottom: 20px; }
 .cfg-pane { display: none; padding: 22px; }
 .cfg-pane.ativo { display: block; }
 
@@ -190,3 +190,53 @@ html[data-tema="escuro"] .arm-c7 { --c: #9AA8B8; }
 .cfg-hint-ab { margin: 0 0 10px; }
 .cfg-hint-ac { margin-top: 10px; }
 .cfg-li-txt { min-width: 0; }
+
+/* ── Tela inicial: fotos e vídeos da página de entrada (js/configuracoes-tela-inicial.js) ── */
+.cab-preview[hidden] { display: none; }
+.tin-previa { display: grid; grid-template-columns: 1fr 31%; max-width: 640px; margin: 0 auto 16px; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; border: 1px solid var(--lin); }
+.tin-esq { position: relative; overflow: hidden; min-width: 0; }
+.tin-pe { position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; flex-direction: column; gap: 2px; }
+.tin-vazio { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; font-size: 13px; color: #fff; }
+.tin-vazio[hidden] { display: none; }
+/* desenho do formulário de entrada: escuro nos dois temas, como a página de verdade */
+.tin-dir { background: #0F2218; display: flex; flex-direction: column; justify-content: center; gap: 9%; padding: 0 12%; }
+.tin-dir > * { display: block; border-radius: 5px; background: rgba(255, 255, 255, .13); height: 11%; }
+.tin-dir i { height: 6%; width: 70%; background: rgba(255, 255, 255, .55); }
+.tin-dir u { background: #D9B44F; }
+
+.tin-soltar { position: relative; margin-bottom: 4px; }
+.tin-soltar .ld-label, .tin-soltar .ld-hint { display: block; }
+.tin-soltar .ld-hint { max-width: 62ch; margin: 3px auto 0; line-height: 1.5; }
+.tin-soltar.sobre { border-color: var(--pri-600); background: var(--pri-50); }
+.logo-drop.tin-soltar input[type=file] { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; }
+.tin-soltar:has(:focus-visible) { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+
+.tin-lista { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.tin-item { display: grid; grid-template-columns: 24px 168px 1fr auto; gap: 14px; align-items: start; padding: 12px; background: var(--sup-2); border: 1px solid var(--lin); border-radius: var(--r-card); }
+.tin-item.levando { opacity: .5; }
+.tin-item.alvo { border-color: var(--pri-600); }
+.tin-alca { align-self: center; display: grid; place-items: center; height: 44px; color: var(--txt-3); cursor: grab; touch-action: none; }
+.tin-mini { position: relative; aspect-ratio: 5 / 4; border-radius: var(--r-in); overflow: hidden; background: #0F2218; }
+.tin-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tin-num, .tin-tipo { position: absolute; left: 6px; font-size: 12px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 6px; background: rgba(6, 16, 9, .78); color: #fff; font-variant-numeric: tabular-nums; }
+.tin-num { top: 6px; } .tin-tipo { bottom: 6px; }
+.tin-campos { min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.tin-campos .field { margin-bottom: 8px; min-width: 0; }
+.tin-campos .field:nth-child(3), .tin-aviso { grid-column: 1 / -1; }
+.tin-aviso { margin: 0 0 6px; font-size: 12px; line-height: 1.45; color: var(--alerta-txt); }
+.tin-botoes { display: grid; grid-template-columns: auto auto; gap: 4px; }
+.tin-botoes .btn { min-width: 34px; min-height: 34px; padding: 0; justify-content: center; }
+body.mesa .tin-botoes .btn:disabled { background: none; border-color: transparent; opacity: .35; }
+.tin-botoes svg { width: 16px; height: 16px; }
+#pane-tela-inicial .cfg-nota { display: block; }
+#pane-tela-inicial .cfg-nota a { color: var(--pri-600); font-weight: 600; white-space: nowrap; }
+.tin-barra { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin: 16px -22px -22px; padding: 12px 22px; background: var(--sup); border-top: 1px solid var(--lin); }
+.tin-estado { flex: 1 1 200px; font-size: 12.5px; color: var(--txt-2); }
+
+@media (max-width: 860px) {
+  .tin-item { grid-template-columns: 120px 1fr; }
+  .tin-alca { display: none; }
+  .tin-campos { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr; }
+  .tin-botoes { justify-self: end; }
+  .tin-barra { margin: 16px -16px -16px; padding: 12px 16px; }
+}

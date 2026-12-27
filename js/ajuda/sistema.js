@@ -99,6 +99,7 @@
       resumo: 'O que vale para o SIGUC inteiro: nome e logos nos relatórios, privacidade e avisos por e-mail.',
       partes: [
         { titulo: 'Identidade e Logos', alvo: '#pane-identidade', dentro: cfg('identidade'), texto: 'Aparecem no alto de todos os relatórios. Confira a prévia antes de salvar.' },
+        { titulo: 'Tela inicial', alvo: '#tin-previa', dentro: cfg('tela-inicial'), texto: 'As fotos e os vídeos que passam na página de entrada, antes do login. A prévia mostra como fica.' },
         { titulo: 'Relatórios', alvo: '#pane-relatorios', dentro: cfg('relatorios'), texto: 'O rodapé e o número de protocolo. Não mude o sequencial sem necessidade: pode repetir número.' },
         { titulo: 'Privacidade', alvo: '#pane-privacidade', dentro: cfg('privacidade'), texto: 'Os documentos, os pedidos de quem quer saber sobre os próprios dados e o encarregado.' },
         { titulo: 'Qualidade da Água', alvo: '#pane-agua-legal', dentro: cfg('agua-legal'), texto: 'As normas que aparecem no painel da Água e quem recebe por e-mail o relatório diário dos rios.' },
@@ -110,6 +111,12 @@
           { titulo: 'Prepare a imagem', texto: 'PNG, SVG ou JPG, com até 2 MB. De preferência com fundo transparente.' },
           { titulo: 'Abra Logos', alvo: '#pane-logos', dentro: cfg('logos'), texto: 'A do Governo fica à esquerda e a da Secretaria, à direita.' },
           { titulo: 'Atenção', texto: 'A logo vale assim que é enviada, sem botão de salvar. Os próximos relatórios já saem com ela.' },
+        ] },
+        { slug: 'config-tela-inicial', titulo: 'Trocar as fotos e os vídeos da tela inicial', icone: 'camera', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Anexe', alvo: '#tin-soltar', dentro: cfg('tela-inicial'), texto: 'Escolha fotos deitadas ou vídeos curtos. Cabem 15 ao todo.' },
+          { titulo: 'Escreva a legenda e o crédito', alvo: '#tin-lista', dentro: cfg('tela-inicial'), texto: 'O crédito é o nome de quem fez a imagem. Ele aparece junto dela na página de entrada.' },
+          { titulo: 'Ponha na ordem', alvo: '#tin-lista', dentro: cfg('tela-inicial'), texto: 'Arraste pela alça ou use as setas. Também dá para trocar o arquivo ou remover.' },
+          { titulo: 'Publique', alvo: '#tin-publicar', dentro: cfg('tela-inicial'), texto: 'Só muda para o público quando você clica em **Publicar na tela inicial**.' },
         ] },
         { slug: 'config-titular', titulo: 'Responder um pedido sobre dados pessoais', icone: 'shield', versao: 1, soMostrar: true, passos: [
           { titulo: 'Veja os pedidos', alvo: '#lgpd-solic-lista', dentro: cfg('privacidade'), texto: 'Aparecem primeiro os que esperam resposta. O prazo é de 15 dias.' },

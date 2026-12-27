@@ -6,6 +6,7 @@
 <title>SIGUC-AC · Configurações</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/tela-inicial.css">
 <link rel="stylesheet" href="../css/configuracoes.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -15,6 +16,10 @@
 <script src="../js/lgpd.js"></script>
 <script src="../js/layout.js"></script>
 <script src="../js/config-sistema.js"></script>
+<script src="../js/foto-otimizar.js"></script>
+<script src="../js/logo-justa.js"></script>
+<script src="../js/tela-inicial.js"></script>
+<script src="../js/configuracoes-tela-inicial.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
@@ -32,7 +37,7 @@
       <div class="cfg-cab">
         <div>
           <h2>Configurações institucionais</h2>
-          <p>Identidade, logos, cabeçalho dos relatórios, armazenamento e privacidade</p>
+          <p>Identidade, logos, tela inicial, cabeçalho dos relatórios, armazenamento e privacidade</p>
         </div>
         <span class="cfg-restrito">${bico('shield')} Acesso restrito ao super_admin</span>
       </div>
@@ -52,6 +57,7 @@ function renderCfg(cfg){
   <div class="mesa-abas" role="tablist" id="cfg-abas">
     ${aba('identidade','building','Identidade',true)}
     ${aba('logos','image','Logos')}
+    ${aba('tela-inicial','camera','Tela inicial')}
     ${aba('hierarquia','list','Hierarquia')}
     ${aba('relatorios','file-text','Relatórios')}
     ${aba('armazenamento','monitor','Armazenamento')}
@@ -116,6 +122,9 @@ function renderCfg(cfg){
       </div>
       <div class="hint cfg-logos-nota">Formatos aceitos: PNG, SVG, JPG — máximo 2 MB. A logo é gravada assim que é enviada.</div>
     </div>
+
+    <!-- TAB: TELA INICIAL (js/configuracoes-tela-inicial.js) -->
+    ${tinPainelHTML()}
 
     <!-- TAB: HIERARQUIA -->
     <div id="pane-hierarquia" class="cfg-pane" role="tabpanel">
@@ -252,7 +261,7 @@ function renderCfg(cfg){
     </div>
 
     <div class="form-footer" id="cfg-footer">
-      <button class="btn btn-secondary" onclick="renderCfg(_configSistemaCache)">Desfazer alterações</button>
+      <button class="btn btn-secondary" onclick="desfazerCfg()">Desfazer alterações</button>
       <button class="btn btn-primary" id="cfg-salvar" onclick="salvarCfg()">${bico('salvar')} Salvar configurações</button>
     </div>
   </div>
@@ -280,11 +289,16 @@ function renderCfg(cfg){
     </div>
   </div>`;
 
+  tinMontar(cfg);
+
   // Live preview
   ['f-gov-nome','f-gov-gestao','f-sec-nome','f-sec-sigla','f-dir-nome','f-dir-sigla','f-dep-nome','f-dep-sigla','f-sec-end','f-sec-cep','f-sec-tel','f-sec-email','f-sec-site'].forEach(id=>{
     document.getElementById(id)?.addEventListener('input', _atualizarPreview);
   });
 }
+
+// Depois de salvar, a cópia em memória foi descartada: lê de novo antes de redesenhar
+async function desfazerCfg(){ renderCfg(await getConfigSistema()); }
 
 function _hierLabel(k){ return {governo:'Governo Estadual',secretaria:'Secretaria',diretoria:'Diretoria (DIMA)',departamento:'Departamento (DEUC)'}[k]||k; }
 function _proxProtocolo(cfg){
@@ -327,10 +341,12 @@ function trocarAba(id, btn){
   document.querySelectorAll('#cfg-abas .mesa-aba').forEach(t=>{ t.classList.remove('ativa'); t.setAttribute('aria-selected','false'); });
   document.getElementById('pane-'+id)?.classList.add('ativo');
   btn.classList.add('ativa'); btn.setAttribute('aria-selected','true');
-  // Salvar vale para os campos de Identidade, Relatórios, Privacidade e Água. Logo grava ao enviar;
-  // Hierarquia é só consulta; Armazenamento é só leitura.
+  // Salvar vale para os campos de Identidade, Relatórios, Privacidade e Água. Logo grava ao enviar; Tela inicial
+  // tem o próprio Publicar; Hierarquia é só consulta; Armazenamento é só leitura.
   const ft = document.getElementById('cfg-footer');
-  if (ft) ft.hidden = ['logos','hierarquia','armazenamento'].includes(id);
+  if (ft) ft.hidden = ['logos','tela-inicial','hierarquia','armazenamento'].includes(id);
+  document.getElementById('cab-preview-live').hidden = id === 'tela-inicial';   // o cabeçalho dos relatórios não muda ali
+  tinAba();
   if(id === 'armazenamento') carregarArmazenamento();
   if(id === 'privacidade')  { carregarDocsLgpd(); carregarSolicitacoesLgpd(); carregarAcessoCarLgpd(); carregarRevisaoLgpd(); }
 }
@@ -589,6 +605,7 @@ const _ARM_BUCKET_NOMES = {
   'brigadas-fotos':   { label:'Fotos de Campo',      icone:'camera',    cor:'arm-c2' },
   'documentos':       { label:'Documentos',           icone:'file-text', cor:'arm-c5' },
   'config-logos':     { label:'Logos do Sistema',     icone:'image',     cor:'arm-c7' },
+  'tela-inicial':     { label:'Fotos e vídeos da entrada', icone:'camera', cor:'arm-c7' },
   'pesquisa-docs':    { label:'Docs de Pesquisa',     icone:'search',    cor:'arm-c3' },
 };
 
@@ -792,7 +809,7 @@ async function _uploadLogo(tipo, input){
   if(error){ toast('Erro no upload: '+error.message,'error'); return; }
   const { data: { publicUrl } } = db.storage.from('config-logos').getPublicUrl(path);
   // Salva URL na config
-  const cfg = await getConfigSistema();
+  const cfg = await _cfgDoBanco();
   const novas = { ...cfg, logos: { ...(cfg.logos||{}), [tipo==='gov'?'governo_url':'secretaria_url']: publicUrl } };
   await _salvarDados(novas);
   document.getElementById('logo-'+tipo+'-area').innerHTML = _renderLogoArea(tipo, publicUrl);
@@ -804,7 +821,7 @@ async function _removerLogo(tipo){
   const ok = await sigucConfirmar({ titulo: 'Remover logo', perigo: true, ok: 'Remover',
     texto: `A logo ${tipo==='gov'?'do Governo':'da Secretaria'} sai do cabeçalho de todos os relatórios gerados a partir de agora.` });
   if(!ok) return;
-  const cfg = await getConfigSistema();
+  const cfg = await _cfgDoBanco();
   const novas = { ...cfg, logos: { ...(cfg.logos||{}), [tipo==='gov'?'governo_url':'secretaria_url']: null } };
   await _salvarDados(novas);
   document.getElementById('logo-'+tipo+'-area').innerHTML = _renderLogoArea(tipo, null);
@@ -873,7 +890,7 @@ async function salvarCfg(){
   const restaurar = btn ? btnEspera(btn) : () => {};
   try {
   const v = id => document.getElementById(id)?.value?.trim()||'';
-  const cfg = await getConfigSistema();
+  const cfg = await _cfgDoBanco();
   const novas = {
     ...cfg,
     governo:    { nome: v('f-gov-nome'), gestao: v('f-gov-gestao') },
@@ -898,6 +915,14 @@ async function salvarCfg(){
   } catch(e){
     toast('Não foi possível salvar: '+e.message,'error');
   } finally { restaurar(); }
+}
+
+// `dados` é regravado inteiro: parte sempre do que está no banco agora. A cópia da abertura da tela desfaria a tela inicial
+// publicada (ou a logo trocada) em outra janela, e uma leitura que falhou, virando {}, apagaria tudo.
+async function _cfgDoBanco(){
+  const { data, error } = await db.from('config_sistema').select('dados').eq('id', 1).single();
+  if(error || !data?.dados) throw new Error('não foi possível ler as configurações atuais');
+  return data.dados;
 }
 
 async function _salvarDados(dados){

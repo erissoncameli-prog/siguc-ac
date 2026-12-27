@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1325 · **emojis:** 273 · **style inline:** 2398 · **JS inline:** 32996 linhas
+**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1325 · **emojis:** 273 · **style inline:** 2398 · **JS inline:** 33012 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -13,7 +13,7 @@
 | A | `agua-pontos` | sim | 0 | 1 | 1 | 5 | 725 |  |
 | A | `agua-relatorios` | sim | 0 | 1 | 0 | 0 | 380 |  |
 | A | `ar-qualidade` | sim | 0 | 1 | 0 | 3 | 215 |  |
-| A | `configuracoes` | sim | 0 | 1 | 0 | 2 | 816 |  |
+| A | `configuracoes` | sim | 0 | 1 | 0 | 2 | 832 |  |
 | A | `historico-acessos` | sim | 0 | 1 | 0 | 0 | 164 |  |
 | A | `meus-dados` | sim | 0 | 1 | 0 | 0 | 21 |  |
 | A | `rh-bacias` | sim | 0 | 1 | 0 | 0 | 212 |  |
