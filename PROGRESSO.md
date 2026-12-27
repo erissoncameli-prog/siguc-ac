@@ -5,7 +5,7 @@
 
 ## Estado atual — 27/12/2026
 
-- **Frota em colunas (27/12, no ramo `claude/lucid-keller-tgctzx`, espera o "sim" do dono para ir à `main`)**: etapa 3 do plano
+- **Frota em colunas (27/12, na `main` com o "sim" do dono)**: etapa 3 do plano
   `docs/visual/plano-listas.md`. Agenda de Viagens (aprovar dentro do detalhe, linha do tempo em outra aba), Abastecimentos, Manutenção (defeitos, revisões e
   ordens numa lista só), Minhas Tarefas e Solicitar Viagem ("Pedir viagem" e "Minhas viagens"). O sino passa a abrir a viagem certa. Ajuda refeita. Sem migration
   e sem mudança em `pwa/sw.js`. Em produção o módulo ainda não tem viagem, abastecimento, defeito nem ordem: as telas abrem vazias.
