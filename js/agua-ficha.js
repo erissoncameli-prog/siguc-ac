@@ -1,7 +1,8 @@
 // ── SIGUC Qualidade da Água — ficha única da coleta ───────────
-// Uma janela só para lançar o laudo, conferir, corrigir, devolver à conferência, excluir e ver o histórico.
-// Aberta por Campanha, Lançar Laudos, Conferência, Mapa e Relatórios (?coleta=<id>). O papel fica à esquerda, com a
-// linha do valor destacada; os valores, à direita. Peças comuns em js/agua-lancamento.js; leitura em js/agua-laudo-ocr.js.
+// Uma ficha só para lançar o laudo, conferir, corrigir, devolver à conferência, excluir e ver o histórico.
+// É janela em Campanha, Mapa e Relatórios (?coleta=<id>) e coluna em Lançar Laudos e Conferência (aguaFichaNaColuna). O papel
+// fica à esquerda, com a linha do valor destacada; os valores, à direita. Peças comuns em js/agua-lancamento.js; leitura em
+// js/agua-laudo-ocr.js.
 //
 //   aguaFichaAbrir(id | { id, arquivo, pagina }, { lista, aoSalvar, lote })
 //
@@ -9,6 +10,8 @@
 // confirmado pela pessoa, valor por valor. Quem espera resposta guarda a sua ficha (`f`) e confere no fim (`f === _ficha`).
 
 let _ficha = null
+let _fichaEl = null              // o elemento, criado uma vez
+let _fichaTela = null            // função que dá a lista em colunas (js/lista-detalhe.js) onde a ficha mora; null = janela
 let _fichaBase = null            // laboratórios, pontos e permissão: uma vez por página
 const _gabaritos = new Map()     // por laboratório; null = não tem
 const _fi = id => document.getElementById('fi-' + id)
@@ -39,17 +42,30 @@ async function aguaGabarito(laboratorioId) {
   return _gabaritos.get(laboratorioId)
 }
 
+const _fichaNome = c => [c.ponto_nome, c.ponto_rio].filter(Boolean).join(' · ')
+
+// Conferência e Laudos: a ficha na coluna da tela. `abrir(id, { auto })` é a função da tela; `tela()` dá a peça já criada.
+function aguaFichaNaColuna(abrir, tela) {
+  _fichaTela = tela
+  _fichaMontar()
+  return { titulo: () => _ficha?.c ? _fichaNome(_ficha.c) : 'Ficha da coleta',
+    abrir: (id, o) => _ficha?.id === id && _ficha.c ? _fichaTela().receber(id, o) : abrir(id, o),      // a que já está aberta só volta à vista
+    el: _fichaEl, fechar: () => aguaFichaFechar(),
+    podeSair: async () => _ficha?.salvando ? (toast('Salvando, aguarde.', 'info'), false) : _fichaPodeSair(),
+    ocupada: () => !!_ficha && (_ficha.salvando || _ficha.excluida || !!_ficha.papel?.novo || _fichaMexido(_ficha).length > 0) }
+}
+
 function _fichaMontar() {
-  if (document.getElementById('ficha')) return
-  const el = document.createElement('div')
+  if (_fichaEl) return
+  const el = _fichaEl = document.createElement('div')
   el.id = 'ficha'
-  el.className = 'modal-overlay'
-  el.innerHTML = `<div class="modal aq-ficha">
+  el.className = _fichaTela ? 'aq-fi-casa' : 'modal-overlay'
+  el.innerHTML = `<div class="${_fichaTela ? 'na-coluna' : 'modal'} aq-ficha">
     <div class="modal-header">
       <div class="aq-fi-tit"><div class="modal-title" id="fi-titulo"></div><div class="aq-fi-sub" id="fi-sub"></div></div>
       <span class="badge" id="fi-situacao" hidden></span>
       <div class="aq-fi-andar" id="fi-andar"></div>
-      <button type="button" class="modal-close" onclick="aguaFichaFechar()" aria-label="Fechar">${bico('x')}</button>
+      ${_fichaTela ? '' : `<button type="button" class="modal-close" onclick="aguaFichaFechar()" aria-label="Fechar">${bico('x')}</button>`}
     </div>
     <div class="modal-body aq-fi-corpo">
       <section class="aq-papel" id="fi-papel" aria-label="Laudo em papel"></section>
@@ -57,7 +73,9 @@ function _fichaMontar() {
     </div>
     <div class="modal-footer aq-fi-acoes" id="fi-pe"></div>
   </div>`
-  document.body.appendChild(el)
+  if (!_fichaTela) document.body.appendChild(el)
+  // sem largura para os dois lados: papel em cima, valores embaixo
+  new ResizeObserver(([e]) => e.target.classList.toggle('empilhada', _fichaTela ? e.contentRect.width < 620 : innerWidth <= 900)).observe(el.firstElementChild)
   el.addEventListener('input', ev => { const k = ev.target.closest('.aq-campo')?.dataset.campo; if (k) _fichaDigitou(k); else if (ev.target.id === 'fi-recebimento') _fichaAgendar() })
   el.addEventListener('focusin', ev => { const k = ev.target.closest('.aq-campo')?.dataset.campo; if (k) _fichaMarcar(k) })
   el.addEventListener('keydown', ev => {
@@ -75,12 +93,13 @@ async function aguaFichaAbrir(item, opts = {}) {
   const f = _ficha = { item, id: item.id, lista, pos: lista.findIndex(i => i.id === item.id), aoSalvar: opts.aoSalvar, lote: !!opts.lote,
     c: null, editando: false, lidos: {}, origem: {}, alertas: [], salvando: false, vez: 0 }
   _fichaMontar()
+  if (_fichaTela) _fichaTela().receber(f.id, { auto: opts.auto })
+  else _fichaEl.classList.add('aberto')
   _fi('titulo').textContent = 'Coleta'
   _fi('sub').textContent = ''
   _fi('situacao').hidden = true
   _fi('andar').innerHTML = _fi('papel').innerHTML = _fi('pe').innerHTML = ''
   _fi('dados').innerHTML = skeletonBlocoHTML(8)
-  document.getElementById('ficha').classList.add('aberto')
 
   const [base, c] = await Promise.all([_fichaPegarBase(), _fichaBuscar(f.id)])
   if (f !== _ficha) return
@@ -105,13 +124,15 @@ function _fichaDesenhar(f, c, editando = c.status !== 'completo') {
   f.c = c
   f.editando = f.editar && editando
   const dia = aguaCampoTexto('data_coleta', c.data_coleta)
-  document.querySelector('.aq-ficha').classList.toggle('sem-papel', !f.editando && !c.laudo_url && !f.item.arquivo)
-  _fi('titulo').textContent = [c.ponto_nome, c.ponto_rio].filter(Boolean).join(' · ')
+  _fichaEl.firstElementChild.classList.toggle('sem-papel', !f.editando && !c.laudo_url && !f.item.arquivo)
+  _fi('titulo').textContent = _fichaNome(c)
+  if (_fichaTela) _fichaTela().titulo()
   _fi('sub').textContent = [c.codigo_amostra, aguaCampanhaTexto(c), `coletada em ${dia}${c.hora_coleta ? ' às ' + c.hora_coleta.slice(0, 5) : ''}${c.coletor_nome ? ' por ' + c.coletor_nome : ''}`, c.linha_origem_planilha != null && `linha ${c.linha_origem_planilha} da planilha`].filter(Boolean).join(' · ')
   const s = _fi('situacao')
   s.hidden = false
   s.className = 'badge ' + { aguardando_lab: 'badge-blue', quarentena: 'badge-ouro', completo: 'badge-verde' }[c.status]
   s.textContent = AGUA_SITUACAO[c.status]
+  _fi('andar').classList.toggle('lote', f.lote)
   _fi('andar').innerHTML = f.lista.length > 1 && f.pos >= 0 ? `
     <button type="button" class="btn btn-xs btn-ghost" aria-label="Anterior" ${f.pos ? '' : 'disabled'} onclick="_fichaAndar(-1)">${bico('chevron-left')}</button>
     <span>${f.lote ? 'Laudo ' : ''}${f.pos + 1} de ${f.lista.length}</span>
@@ -172,11 +193,12 @@ function _fichaPe(f) {
   const { c } = f, prox = f.lista[f.pos + 1]
   const b = (classe, acao, txt, id = '') => `<button type="button" class="btn ${classe}" ${id && `id="${id}"`} onclick="${acao}">${txt}</button>`
   let direita
-  if (!f.editar) direita = b('btn-secondary', 'aguaFichaFechar()', 'Fechar')
-  else if (!f.editando) direita = b('btn-secondary', 'aguaFichaDevolver()', 'Devolver à conferência', 'fi-devolver') + b('btn-primary', 'aguaFichaCorrigir()', 'Corrigir', 'fi-corrigir')
-  else if (c.status === 'completo') direita = b('btn-secondary', 'aguaFichaNaoCorrigir()', 'Cancelar') + b('btn-primary', "aguaFichaSalvar('corrigir')", 'Salvar correção', 'fi-salvar')
-  else if (c.status === 'quarentena') direita = b('btn-secondary', "aguaFichaSalvar('manter')", 'Salvar, ainda em conferência', 'fi-manter') + b('btn-primary', "aguaFichaSalvar('completar')", 'Conferida: marcar completa', 'fi-salvar')
-  else direita = (f.lote ? b('btn-secondary', '_fichaSeguir()', 'Deixar para depois', 'fi-depois') : '') + b('btn-primary', "aguaFichaSalvar('laudo')", f.lote && prox ? 'Salvar e abrir o próximo' : 'Salvar laudo', 'fi-salvar')
+  const ok = _fichaTela ? 'imt-btn-ouro' : 'btn-primary'
+  if (!f.editar) direita = _fichaTela ? '' : b('btn-secondary', 'aguaFichaFechar()', 'Fechar')
+  else if (!f.editando) direita = b('btn-secondary', 'aguaFichaDevolver()', 'Devolver à conferência', 'fi-devolver') + b(ok, 'aguaFichaCorrigir()', 'Corrigir', 'fi-corrigir')
+  else if (c.status === 'completo') direita = b('btn-secondary', 'aguaFichaNaoCorrigir()', 'Cancelar') + b(ok, "aguaFichaSalvar('corrigir')", 'Salvar correção', 'fi-salvar')
+  else if (c.status === 'quarentena') direita = b('btn-secondary', "aguaFichaSalvar('manter')", 'Salvar, ainda em conferência', 'fi-manter') + b(ok, "aguaFichaSalvar('completar')", 'Conferida: marcar completa', 'fi-salvar')
+  else direita = (f.lote ? b('btn-secondary', '_fichaSeguir()', 'Deixar para depois', 'fi-depois') : '') + b(ok, "aguaFichaSalvar('laudo')", f.lote && prox ? 'Salvar e abrir o próximo' : 'Salvar laudo', 'fi-salvar')
   _fi('pe').innerHTML = direita
 }
 
@@ -202,9 +224,10 @@ async function aguaFichaFechar(jaSalvou) {
   const f = _ficha
   if (f?.salvando) { toast('Salvando, aguarde.', 'info'); return }
   if (jaSalvou !== true && !await _fichaPodeSair()) return
-  document.getElementById('ficha').classList.remove('aberto')
   _fichaSoltarPapel(f)
   _ficha = null
+  if (_fichaTela) _fichaTela().terminou(f?.id)
+  else _fichaEl.classList.remove('aberto')
 }
 function _fichaSoltarPapel(f) { if (f?.papel?.img) URL.revokeObjectURL(f.papel.img.src) }
 
@@ -505,7 +528,7 @@ async function aguaFichaSalvar(acao) {
     if (novoPapel) Object.assign(campos, await aguaEnviarLaudo(f.id, soPagina ? await aguaLaudoSepararPagina(f.papel.arquivo, f.papel.pagina) : f.papel.arquivo))
     await aguaGravar('agua_atualizar_coleta', { p_id: f.id, p_campos: campos, p_justificativa: r.justificativa, p_versao: f.c.atualizado_em ?? null })
     toast({ laudo: temLab ? `Laudo de ${f.c.codigo_amostra || f.c.ponto_nome} lançado.` : 'Nenhum resultado foi preenchido. A coleta foi para a Conferência.',
-      manter: 'Salvo. A coleta continua em conferência.', completar: 'Coleta conferida e completa.', corrigir: 'Correção salva.' }[acao], temLab || acao !== 'laudo' ? 'success' : 'info')
+      manter: `${f.c.ponto_nome}: salva, ainda em conferência.`, completar: `${f.c.ponto_nome}: conferida e completa.`, corrigir: 'Correção salva.' }[acao], temLab || acao !== 'laudo' ? 'success' : 'info')
     await _fichaSalvou(f, acao === 'corrigir')
   } catch (e) {
     if (e?.message?.includes('VERSAO_ANTIGA')) await _fichaJuntar(f)
@@ -569,6 +592,8 @@ async function aguaFichaExcluir() {
     texto: `${f.c.ponto_nome}, ${aguaCampoTexto('data_coleta', f.c.data_coleta)}.\n\nEla sai das listas, dos relatórios e do painel público. O registro fica guardado e a exclusão pode ser desfeita.` })) return
   return _fichaAcao(_fi('excluir'), 'excluir esta coleta', 'agua_excluir_coleta', j => ({ p_justificativa: j }), f => {
     f.editando = false
+    f.excluida = true                    // a tela não troca a ficha enquanto dá para desfazer
+    if (f.papel) f.papel.novo = false
     f.aoSalvar?.(f.id)
     _fi('situacao').textContent = 'Excluída'
     _fi('situacao').className = 'badge badge-erro'

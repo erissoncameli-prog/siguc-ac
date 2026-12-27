@@ -12,11 +12,12 @@ const arquivos = [
   { coleta_id: 'A', caminho: 'A/1.pdf', nome_original: 'Laudo corrigido.pdf', sha256: sha('certo'), enviado_em: '2026-12-26T15:00:00Z', usuarios: { nome_completo: 'Técnica de Teste' } },
   { coleta_id: 'A', caminho: 'A/0.pdf', nome_original: 'Laudo <b>1</b>.pdf', sha256: sha('original'), enviado_em: '2026-12-20T15:00:00Z', usuarios: null },
 ];
-const TELAS = { 'agua-laudos': ['aguardando_lab', 'abrirLaudo', '#tbody-fila'], 'agua-conferencia': ['quarentena', 'abrirAg', '#tbody-ag'] };
+const TELAS = { 'agua-laudos': ['aguardando_lab', 'abrirLaudo', '#lz-grupos .imt-linha'], 'agua-conferencia': ['quarentena', 'abrirAg', '#ag-grupos .imt-linha'] };
+const nome = page => page.locator('.imt-det .imt-cab-tit');                // na faixa verde da ficha
 async function abrir(page, pagina, o = {}) {
   const [status, , lista] = TELAS[pagina];
   await abrirMesa(page, pagina, { coletas: [A, B].map(c => ({ ...c, status, ...o.extra })), arquivos, ...o });
-  await expect(page.locator(lista + ' tr')).toHaveCount(2);
+  await expect(page.locator(lista)).toHaveCount(2);
 }
 const ficha = async (page, pagina, id) => { await page.evaluate(([f, id]) => window[f](id), [TELAS[pagina][1], id]); await expect(page.locator('#fi-form')).toBeVisible(); };
 const gravou = page => page.evaluate(() => window.__bd.gravou);
@@ -29,7 +30,7 @@ const fingirLeitura = (page, campos, nivel = 'confere') => page.evaluate(([campo
     identidade: { nivel, problemas: nivel === 'divergente' ? [{ campo: 'procedencia', tela: 'Xapuri · Rio Acre' }] : [], avisos: nivel === 'nao_confirmado' ? [{ campo: 'data_coleta', tela: '2026-03-10', motivo: 'ilegivel' }] : [], recortes: {} } });
 }, [campos, nivel]);
 
-test('o laudo vai para a coleta em que se clicou em salvar, e a janela não fecha no meio', async ({ page }) => {
+test('o laudo vai para a coleta em que se clicou em salvar, e a ficha não troca no meio', async ({ page }) => {
   await abrir(page, 'agua-laudos', { extra: { laudo_url: null } });
   await fingirLeitura(page, {});
   await page.evaluate(() => { window.__bd.segurarUpload = new Promise(r => { window.__soltar = r }) });
@@ -42,11 +43,11 @@ test('o laudo vai para a coleta em que se clicou em salvar, e a janela não fech
 
   await page.keyboard.press('Escape');
   await page.evaluate(() => { abrirLaudo('B') });
-  await expect(page.locator('#ficha')).toHaveClass(/aberto/);
-  await expect(page.locator('#fi-titulo')).toContainText('Xapuri');
+  await expect(page.getByText('Salvando, aguarde.')).toBeVisible();
+  await expect(nome(page)).toHaveText('Xapuri · Rio Acre');
 
   await page.evaluate(() => window.__soltar());
-  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+  await expect(nome(page)).toHaveText('Brasiléia · Rio Acre');              // salvou: passa para a próxima da fila
   const [g] = await gravou(page);
   expect(g).toMatchObject({ p_id: 'A', p_versao: A.atualizado_em });
   expect(g.p_campos).toMatchObject({ dbo: 0.35, status: 'completo', origem_dados: { dbo: 'digitado' } });
@@ -64,15 +65,15 @@ test('senha uma vez por sessão, e motivo só ao mudar o que já estava gravado'
   await expect(page.locator('#reaut-bloco-senha')).toBeVisible();
   await expect(page.locator('#reaut-bloco-just')).toBeHidden();
   await confirmarSenha(page);
-  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+  await expect(nome(page)).toHaveText('Xapuri · Rio Acre');
 
   await ficha(page, 'agua-conferencia', 'B');
   await page.fill('#fi-f-cloreto', '3');                                   // outro valor novo: não pede nada
   await page.click('#fi-manter');
-  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+  await expect(nome(page)).toHaveText('Xapuri · Rio Acre');
 
   await page.reload();                                                     // a senha vale para a sessão, não só para a página
-  await expect(page.locator('#tbody-ag tr')).toHaveCount(2);
+  await expect(page.locator('#ag-grupos .imt-linha')).toHaveCount(2);
   await ficha(page, 'agua-conferencia', 'B');
   await page.fill('#fi-f-ph', '6,8');                                      // já havia 6,5: diz o que muda e pede o motivo
   await page.click('#fi-manter');
@@ -82,7 +83,7 @@ test('senha uma vez por sessão, e motivo só ao mudar o que já estava gravado'
   await page.click('#reaut-btn-confirmar');
   await expect(page.locator('#reaut-erro')).toContainText('20 letras');
   await confirmarSenha(page);
-  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+  await expect(nome(page)).toHaveText('Xapuri · Rio Acre');
   const g = await gravou(page);
   expect(g.at(-1)).toMatchObject({ p_campos: { ph: 6.8 }, p_justificativa: 'conferido com o laudo do laboratório' });
 });
@@ -182,14 +183,11 @@ for (const [botao, enviado] of [['O arquivo inteiro', '%PDF'], ['Só a página 1
   expect((await gravou(page))[0].p_campos.laudo_arquivo.sha256).toBe(sha(enviado));
 });
 
-test('rede caiu ao abrir a primeira ficha: diz isso, e a próxima abertura funciona', async ({ page }) => {
-  await abrir(page, 'agua-laudos');
-  await page.evaluate(() => { const l = window.__bd.tabelas.agua_laboratorios; window.__bd.tabelas.agua_laboratorios = null; const f = db.from; db.from = t => t === 'agua_laboratorios' ? new Proxy({}, { get: (_, k) => k === 'then' ? (r, e) => Promise.reject(new Error('Failed to fetch')).then(r, e) : () => db.from(t) }) : f(t); window.__volta = () => { db.from = f; window.__bd.tabelas.agua_laboratorios = l } });
-  await page.evaluate(() => { abrirLaudo('B') });
+test('rede caiu ao abrir a primeira ficha: diz isso, e clicar de novo na mesma coleta funciona', async ({ page }) => {
+  await abrir(page, 'agua-laudos', { semRede: ['agua_laboratorios'] });
   await expect(page.locator('#fi-dados')).toContainText('não carregou');
-  await page.keyboard.press('Escape');
-  await page.evaluate(() => window.__volta());
-  await ficha(page, 'agua-laudos', 'B');
+  await page.evaluate(() => { window.__bd.semRede = [] });
+  await page.locator('#lz-grupos .imt-abre').first().click();
   await expect(page.locator('#fi-salvar')).toBeVisible();
 });
 
@@ -200,9 +198,9 @@ test('leitura do PDF de uma coleta não aparece na outra', async ({ page }) => {
   await ficha(page, 'agua-laudos', 'B');
   await page.setInputFiles('#fi-arquivo', pdf);
   await expect.poll(() => page.evaluate(() => typeof window.__lido)).toBe('function');
-  await page.click('#ficha .modal-close');
+  await page.locator('#lz-grupos .imt-abre').first().click();
   await page.getByRole('button', { name: 'Sair sem salvar' }).click();
-  await ficha(page, 'agua-laudos', 'A');
+  await expect(nome(page)).toHaveText('Xapuri · Rio Acre');
   await page.evaluate(() => window.__lido());
   await page.waitForTimeout(200);
   await expect(page.locator('#fi-f-dbo')).toHaveValue('');
@@ -221,7 +219,6 @@ test('versões do laudo: a atual, a anterior e a conferência do arquivo guardad
     await linhas.nth(i).getByRole('button', { name: 'Conferir arquivo' }).click();
     await expect(linhas.nth(i).locator('.aq-arq-res')).toContainText(txt);
   }
-  await page.keyboard.press('Escape');
   await ficha(page, 'agua-conferencia', 'B');                               // sem laudo: nada da coleta anterior
   await expect(linhas).toHaveCount(0);
 });
@@ -278,18 +275,40 @@ test('sem resultado de laboratório: o laudo vai para a Conferência e não dá 
 });
 
 for (const [pagina, [, , lista]] of Object.entries(TELAS)) {
-  test(`${pagina}: só pergunta antes de fechar quando há algo digitado, e Esc não perde nada`, async ({ page }) => {
+  test(`${pagina}: só pergunta antes de trocar quando há algo digitado, e nada se perde`, async ({ page }) => {
     await abrir(page, pagina);
-    await ficha(page, pagina, 'A');
-    await page.waitForTimeout(150);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
-    await ficha(page, pagina, 'A');
+    const linha = i => page.locator(lista + ' .imt-abre').nth(i);
+    await linha(1).click();
+    await expect(nome(page)).toHaveText('Brasiléia · Rio Acre');           // sem nada digitado: troca direto
+    await linha(0).click();
+    await expect(nome(page)).toHaveText('Xapuri · Rio Acre');
     await page.fill('#fi-f-dbo', '3');
-    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');                                   // na coluna, Esc não fecha nada
+    await linha(1).click();
     await page.getByRole('button', { name: 'Continuar aqui' }).click();
-    await expect(page.locator('#ficha')).toHaveClass(/aberto/);
-    await expect(page.locator('#fi-f-dbo')).toHaveValue('3');
+    await expect(nome(page)).toHaveText('Xapuri · Rio Acre');
+    await expect(page.locator(lista + '.sel')).toContainText('Xapuri');
+    // tela cheia, volta, Números, busca e janela estreita: o que foi digitado continua
+    const continua = () => expect(page.locator('#fi-f-dbo')).toHaveValue('3');
+    await page.getByRole('button', { name: 'Tela cheia' }).click();
+    expect((await page.locator('.imt-det').boundingBox()).width).toBe(1280);
+    await continua();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.imt-vaga #fi-form')).toBeVisible();
+    await page.click('[data-modo="numeros"]');
+    await page.click('[data-modo="fila"]');
+    await page.fill('.imt-busca input', 'brasil');
+    await expect(page.locator(lista)).toHaveCount(1);
+    await continua();
+    await page.setViewportSize({ width: 700, height: 800 });
+    await expect(page.locator('.imt-gaveta.aberta #fi-form')).toBeVisible();
+    await continua();
+    await page.keyboard.press('Escape');                                   // na gaveta, Esc pergunta
+    await page.getByRole('button', { name: 'Continuar aqui' }).click();
+    await continua();
+    await page.locator('.imt-fechar').click();
+    await page.getByRole('button', { name: 'Sair sem salvar' }).click();
+    await expect(page.locator('.imt-det')).toBeHidden();
   });
 
   test(`${pagina}: vírgula, "<1", laboratório inativo e número ilegível`, async ({ page }) => {
@@ -315,7 +334,7 @@ for (const [pagina, [, , lista]] of Object.entries(TELAS)) {
   test(`${pagina}: alertas fora do ar viram aviso e pergunta, nunca silêncio`, async ({ page }) => {
     await abrir(page, pagina);
     await page.evaluate(() => { window.__bd.alertas = null });
-    await ficha(page, pagina, 'A');
+    await ficha(page, pagina, 'B');
     await expect(page.locator('#fi-alertas')).toContainText('não respondeu');
     await page.fill('#fi-f-dbo', '3');
     await page.click('#fi-salvar');
@@ -336,11 +355,12 @@ for (const [pagina, [, , lista]] of Object.entries(TELAS)) {
 
   test(`${pagina}: no celular a lista, a ficha e os botões cabem`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 760 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });                  // a gaveta entra sem deslizar
     await abrir(page, pagina);
-    const caixa = await page.locator(`${lista} .btn`).first().boundingBox();
+    const caixa = await page.locator(`${lista} .imt-abre`).first().boundingBox();
     expect(caixa.x + caixa.width).toBeLessThanOrEqual(360);
     await ficha(page, pagina, 'A');
-    for (const sel of ['#fi-titulo', '#fi-situacao', '#ficha .modal-close', '#fi-salvar', '#fi-f-dbo']) {
+    for (const sel of ['.imt-det .imt-cab-tit', '#fi-situacao', '.imt-fechar', '#fi-salvar', '#fi-f-dbo']) {
       const b = await page.locator(sel).boundingBox();
       expect(b.x, sel).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width, sel).toBeLessThanOrEqual(361);
@@ -351,10 +371,9 @@ for (const [pagina, [, , lista]] of Object.entries(TELAS)) {
 
 test('o motivo que a pessoa informou em campo aparece na fila e na ficha', async ({ page }) => {
   await abrir(page, 'agua-laudos');
-  await expect(page.locator('#tbody-fila tr').nth(1)).toContainText(/sem/i);
+  await expect(page.locator('#lz-grupos .imt-linha').nth(1)).toContainText('Sem localização');
   await ficha(page, 'agua-laudos', 'B');
   await expect(page.locator('#fi-faltas')).toContainText('Informado em campo.');
-  await page.keyboard.press('Escape');
   await ficha(page, 'agua-laudos', 'A');
   await expect(page.locator('#fi-faltas')).toBeHidden();
 });

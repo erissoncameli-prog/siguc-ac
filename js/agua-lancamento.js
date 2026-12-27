@@ -193,7 +193,7 @@ async function aguaPodeFechar(janela, retrato) {
 
 // Enquanto salva: giro no botão e formulário parado (o que se digitasse agora não iria junto).
 function aguaTravarEnquantoSalva(btn) {
-  const corpo = btn.closest('.modal').querySelector('.modal-body')
+  const corpo = btn.closest('.modal, .aq-ficha').querySelector('.modal-body')
   const soltar = btnEspera(btn)
   corpo.inert = true
   return () => { corpo.inert = false; soltar() }

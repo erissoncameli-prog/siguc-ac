@@ -88,7 +88,7 @@ test('conteúdo completo, alvos existem e nenhum passo clica em botão que grava
     const html = ler(`pages/${t}.html`)
     const scripts = [...html.matchAll(/src="\.\.\/(js\/[^"?]+)"/g)].map(m => ler(m[1])).join('\n')
     // os ids da peça comum nascem do nome que cada tela dá a ela
-    const codigo = layout + html + scripts + [...scripts.matchAll(/imtCriar\(\{\s*id: '(\w+)'/g)].map(m => ler('js/lista-detalhe.js').replaceAll('${id}', m[1])).join('\n')
+    const codigo = layout + html + scripts + [...scripts.matchAll(/(?:imtCriar\(|aguaFilaMontar\([^{]*)\{\s*id: '(\w+)'/g)].map(m => ler('js/lista-detalhe.js').replaceAll('${id}', m[1])).join('\n')
     const passos = [...c.partes, ...c.guias.flatMap(g => g.passos)]
     for (const p of passos) for (const sel of [p.alvo, p.clicavel, ...Object.values(p.dentro || {})].filter(Boolean)) {
       const existe = sel.split(',').some(s => [...s.matchAll(/[#.]([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(m => codigo.includes(m[1] || m[2]) && (!m[3] || codigo.includes(m[3]))))

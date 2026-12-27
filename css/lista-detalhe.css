@@ -11,6 +11,8 @@
 .imt-modo-n { padding: 1px 7px; border-radius: 9px; background: var(--sup-2); border: 1px solid var(--lin); font-size: 12px; font-variant-numeric: tabular-nums; }
 .imt-alto > .imt-sub { flex: 1 1 320px; }
 .imt-sub a { color: var(--pri-600); }
+.imt-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.imt-acoes[hidden] { display: none; }
 .imt-area { min-width: 0; }
 .imt-falha { color: var(--erro); }
 
@@ -73,6 +75,13 @@ body.mesa .imt-busca input:focus { box-shadow: none; }
 .imt-n { font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--txt-forte-2); }
 .urgente > .imt-n, .imt-grupo.urgente .imt-grupo-h .imt-n { color: var(--erro); }
 .imt-limpar { margin: 6px 8px 4px; }
+/* campo com muitas opções: lista suspensa */
+.imt-fac-sel { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 0; }
+.imt-fac-sel .imt-fac-tit { flex: 0 0 72px; margin: 0; }
+.imt-fac-sel .form-control { flex: 1; min-width: 0; }
+/* filtros atrás do botão: quanto sobrou */
+.imt-recorte { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--lin); font-size: 13px; color: var(--txt); }
+.imt.estreita .imt-recorte:not(:empty) { display: flex; }
 .imt-pe-texto { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 16px 14px; font-size: 12.5px; line-height: 1.5; color: var(--txt-2); }
 .imt-pe-texto p { margin: 0; }
 
@@ -108,6 +117,7 @@ body.mesa .imt-busca input:focus { box-shadow: none; }
 .imt-neutro { color: var(--txt-forte-2); }
 .imt-vazio { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; padding: 36px 20px; text-align: center; font-size: 13.5px; color: var(--txt-2); }
 .imt-vazio p { margin: 0; }
+.imt-vazio a { color: var(--pri-600); }
 .imt-pe { padding: 12px 14px; }
 
 /* Detalhe: coluna ou gaveta. Gaveta fechada fica fora da tela E invisível, para o Tab não entrar nela. */
@@ -160,6 +170,14 @@ body.mesa .imt-btn-ouro:hover { background: var(--destaque-2); border-color: var
   .imt-lado > :first-child { border-top: 0; }
 }
 
+/* Ficha própria da tela: ocupa a altura toda e rola por dentro; ampliada, cobre a página */
+.imt.dupla.propria:not(.vazia) { grid-template-columns: clamp(264px, 27%, 340px) minmax(0, 1fr); }
+.imt.propria .imt-vaga .imt-det { height: calc(100vh - var(--imt-topo, 140px) - 16px); min-height: 460px; max-height: none; }
+.imt-det.propria .imt-det-corpo { display: flex; overflow: hidden; }
+.imt-det.propria .imt-det-corpo > * { flex: 1; min-height: 0; }
+.imt-gaveta.propria { width: min(1100px, 100vw); }
+.imt-gaveta.inteira { width: 100vw; border-left: 0; }
+
 /* Formulário no lugar do próximo passo */
 .imt-rot { display: block; font: 600 12.5px var(--font-sans); color: var(--txt); margin: 12px 0 5px; }
 .imt-opc { font-weight: 400; color: var(--txt-2); }
@@ -186,6 +204,8 @@ body.mesa .imt-btn-ouro:hover { background: var(--destaque-2); border-color: var
 .imt.estreita .imt-filtros { display: none; position: static; max-height: none; }
 .imt.estreita.filtros-abertos .imt-filtros { display: block; }
 .imt.estreita:not(.filtros-abertos) .imt-agrupar { display: none; }
+.imt.dupla.propria .imt-agrupar { flex: 1 1 100%; flex-wrap: wrap; }
+.imt.dupla.propria .imt-agrupar-rot { flex: 1 0 100%; }
 .imt.estreita .imt-busca { flex: 1 1 130px; height: 44px; }
 .imt.estreita .imt-cab-b { min-height: 44px; min-width: 44px; }
 .imt.estreita .imt-dica { display: none; }
@@ -197,6 +217,7 @@ body.mesa .imt-btn-ouro:hover { background: var(--destaque-2); border-color: var
   .imt-gaveta .imt-passo:not(.com-form) { order: 9; position: sticky; bottom: 0; margin: auto 0 0; padding: 14px 16px 20px; border-top: 1px solid var(--lin-forte); border-radius: 0; z-index: 1; background: var(--sup-2); }   /* z-index: os itens da linha do tempo são posicionados e pintavam por cima */
   .imt-gaveta .imt-fechar { width: 44px; min-height: 44px; }
   .imt-2col { grid-template-columns: 1fr; }
+  .imt-modo { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .imt-grupo-h svg, .imt-gaveta, .imt-gaveta.aberta { transition: none; } }
 

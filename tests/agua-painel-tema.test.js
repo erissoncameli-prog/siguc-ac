@@ -32,7 +32,7 @@ for (const pagina of ['agua-relatorios', 'agua-laudos', 'agua-conferencia', 'rh-
       const lista = l => new Proxy({}, { get: (_, k) => k === 'then' ? r => Promise.resolve({ data: l, error: null }).then(r) : () => lista(l) });
       window.supabase.createClient = () => new Proxy(criar(), { get: (a, k) => k === 'from' ? t => /coletas/.test(t) ? lista(coletas) : a.from(t) : a[k] });
     }, [tema, COLETAS]);
-    await page.goto(`${BASE}/pages/${pagina}.html`);
+    await page.goto(`${BASE}/pages/${pagina}.html?ver=numeros`);   // Laudos e Conferência: os cartões ficam na aba Números
     await page.locator('.adash-card svg text').first().waitFor({ timeout: 20_000 });
     await page.waitForTimeout(500);   // entrada da página
 

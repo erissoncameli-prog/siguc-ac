@@ -1,213 +1,113 @@
 // ── SIGUC Qualidade da Água · filtros da tela de conferência ────
 // Executar: npx playwright test tests/agua-conferencia-filtros.test.js
 //
-// A conferência de quarentena lista ~230 coletas e tinha uma busca de
-// texto só. Pedido do usuário: filtrar por ano, rio e demais atributos.
-//
-// O QUE ESTE GUARDA TRAVA
-// 1. Os filtros COMBINAM entre si e com a busca de texto — nunca um
-//    substitui o outro (é o modo de falha típico de filtro novo em
-//    tela que já tinha busca).
-// 2. Cada select lista só o que EXISTE na quarentena carregada, e a
-//    escolha sobrevive a um novo render (agPreencherSelect preserva o
-//    valor; recriar as opções sem isso apagaria o filtro aplicado).
-// 3. A categoria do motivo é DERIVADA por palavra-chave e nada mais —
-//    motivo desconhecido cai em 'Outro' e a linha continua visível.
-//    Sumir com linha por não saber rotulá-la seria perder trabalho de
-//    conferência, que é justamente o que esta tela existe para não
-//    deixar acontecer.
-// 4. Lista vazia por FILTRO diz outra coisa que lista vazia por
-//    quarentena zerada — as duas frases não podem se confundir.
-//
-// A página real é exercitada (não uma cópia da lógica), com o cliente
-// Supabase stubado: mesmo contorno de tests/agua-guia-mesa.test.js —
-// sem bloquear o CDN, o supabase-js real sobrescreve o stub e a página
-// cai no login.
-
+// A conferência lista mais de 200 coletas. O QUE ESTE TESTE TRAVA, na página real com banco falso:
+// 1. Os filtros COMBINAM entre si e com a busca: nunca um substitui o outro.
+// 2. Cada filtro só oferece o que EXISTE na lista, e o número ao lado é o que aparece depois da escolha.
+// 3. O tipo de problema é DERIVADO por palavra-chave. Motivo desconhecido vira "Outro motivo" e a linha continua à vista:
+//    sumir com linha por falta de rótulo seria perder trabalho de conferência.
+// 4. Lista vazia por FILTRO diz outra coisa que lista zerada.
+// 5. Coleta excluída não aparece (a tela lê a tabela, não a view que já filtra: migration 355).
 const { test, expect } = require('@playwright/test');
-const fs = require('node:fs');
+const { coleta, abrirMesa, navegador } = require('./fixtures/agua-mesa.js');
+test.use(navegador);
 
-const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
-const CHROMIUM_PATH = '/opt/pw-browsers/chromium';
-if (fs.existsSync(CHROMIUM_PATH)) {
-  test.use({ launchOptions: { executablePath: CHROMIUM_PATH } });
-}
-
-const USUARIO_STUB = { id: 'u-conf', nome_completo: 'Técnica de Teste', email: 't@x.invalid', perfil: 'gestor', ativo: true };
-
-// Fixture com a variedade que os filtros precisam separar: dois anos,
-// duas campanhas, duas bacias, três rios, e os motivos reais da
-// migration 253 (a frase carrega o valor medido — por isso a categoria
-// é derivada, nunca agrupada pelo texto cru).
+// Os motivos são os da migration 253: a frase traz o valor medido, por isso o tipo é derivado.
+const c = (id, linha, ponto, dia, motivo, extra = {}) => {
+  const x = coleta(id, ponto, dia, { status: 'quarentena', linha_origem_planilha: linha, codigo_amostra: `COL-${dia.slice(0, 4)}-${id}`, quarentena_motivo: motivo, ...extra });
+  x.agua_pontos_coleta.bacia = x.ponto_rio === 'Rio Juruá' ? 'Juruá' : 'Purus';
+  return x;
+};
 const COLETAS = [
-  { id: 'c1', linha_origem_planilha: 11, codigo_amostra: 'COL-2021-0001', data_coleta: '2021-03-10', status: 'quarentena',
-    quarentena_motivo: 'Sólidos em suspensão preenchidos (0.321 mg/L) — incoerente com a mediana da série; suspeita de mistura de unidade g/L×mg/L.',
-    agua_pontos_coleta: { nome: 'Rio Branco', codigo_ana: '13600002', rio: 'Rio Acre', bacia: 'Purus', municipio: 'Rio Branco' },
-    campanha_id: 'k1', agua_campanhas: { ano: 2021, ordem: 'primeira', mes: '2021-03-01', nome: 'mar/2021', rotulo: '9º período, 1ª campanha' } },
-  { id: 'c2', linha_origem_planilha: 12, codigo_amostra: 'COL-2021-0002', data_coleta: '2021-09-10', status: 'quarentena',
-    quarentena_motivo: 'OD 27.0 mg/L muito acima da saturação calculada para a temperatura da amostra.',
-    agua_pontos_coleta: { nome: 'Xapuri', codigo_ana: '13600004', rio: 'Rio Acre', bacia: 'Purus', municipio: 'Xapuri' },
-    campanha_id: 'k2', agua_campanhas: { ano: 2021, ordem: 'terceira', mes: '2021-09-01', nome: 'set/2021', rotulo: '10º período, 1ª campanha' } },
-  { id: 'c3', linha_origem_planilha: 13, codigo_amostra: 'COL-2022-0003', data_coleta: '2022-04-01', status: 'quarentena',
-    quarentena_motivo: 'Ano da campanha (2022) diverge em mais de 1 ano da data da coleta.',
-    agua_pontos_coleta: { nome: 'Santa Rosa', codigo_ana: '13650000', rio: 'Rio Purus', bacia: 'Purus', municipio: 'Santa Rosa do Purus' },
-    campanha_id: 'k3', agua_campanhas: { ano: 2022, ordem: 'primeira', mes: '2022-03-01', nome: 'mar/2022', rotulo: '11º período, 1ª campanha' } },
-  { id: 'c4', linha_origem_planilha: 14, codigo_amostra: 'COL-2022-0004', data_coleta: '2022-10-01', status: 'quarentena',
-    quarentena_motivo: 'Motivo que nenhuma palavra-chave conhece — precisa continuar visível.',
-    agua_pontos_coleta: { nome: 'Cruzeiro do Sul', codigo_ana: '12550000', rio: 'Rio Juruá', bacia: 'Juruá', municipio: 'Cruzeiro do Sul' },
-    campanha_id: 'k4', agua_campanhas: { ano: 2022, ordem: 'terceira', mes: '2022-09-01', nome: 'set/2022', rotulo: '12º período, 1ª campanha' } },
+  c('0001', 11, 'Rio Branco', '2021-03-10', 'Sólidos em suspensão preenchidos (0.321 mg/L) — incoerente com a mediana da série; suspeita de mistura de unidade g/L×mg/L.'),
+  c('0002', 12, 'Xapuri', '2021-09-10', 'OD 27.0 mg/L muito acima da saturação calculada. | Sólidos em suspensão preenchidos (0.1 mg/L).'),
+  c('0003', 13, 'Santa Rosa do Purus', '2022-04-01', 'Ano da campanha (2022) diverge em mais de 1 ano da data da coleta.', { laudo_url: 'http://x/storage/v1/object/public/agua-laudos/A/1.pdf' }),
+  c('0004', 14, 'Cruzeiro do Sul', '2022-10-01', 'Motivo que nenhuma palavra-chave conhece.'),
+  c('0005', null, 'Feijó', '2022-10-02', 'Devolvida à conferência: o pH do laudo novo é outro'),
 ];
+const EXCLUIDA = c('0016', 99, 'Brasiléia', '2026-08-15', 'Coleta de teste', { excluido_em: '2026-10-03T00:00:00Z' });
 
-async function abrirConferencia(page) {
-  await page.route('**/cdn.jsdelivr.net/**', route => route.abort());
-  await page.addInitScript(([usuario, coletas]) => {
-    window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'fake-key' });
-    // Coleta EXCLUÍDA (exclusão lógica, migration 355) que o "banco"
-    // devolve se a página não pedir `.is('excluido_em', null)` — a tela
-    // lê a tabela, não a view que já filtra. Sem o filtro, a contagem de
-    // linhas de TODOS os testes deste arquivo sai com uma a mais.
-    const excluida = { id: 'cx', linha_origem_planilha: 99, codigo_amostra: 'COL-2026-0016', data_coleta: '2026-08-15',
-      status: 'quarentena', quarentena_motivo: 'Coleta de teste', excluido_em: '2026-10-03T00:00:00Z',
-      agua_pontos_coleta: { nome: 'Brasiléia', codigo_ana: '13470000', rio: 'Rio Acre', bacia: 'Purus', municipio: 'Brasiléia' },
-      agua_campanhas: { ano: 2026, ordem: 'segunda' } };
-    const consulta = (tabela) => {
-      let filtroStatus = null, semExcluidas = false;
-      const q = {
-        select: () => q, in: () => q, order: () => q, limit: () => q,
-        is: (col, val) => { if (col === 'excluido_em' && val === null) semExcluidas = true; return q },
-        eq: (col, val) => { if (col === 'status') filtroStatus = val; return q },
-        single: async () => ({ data: usuario, error: null }),
-        maybeSingle: async () => ({ data: usuario, error: null }),
-        then: (r) => {
-          let data = [];
-          const base = semExcluidas ? coletas : [...coletas, excluida];
-          if (tabela === 'agua_coletas') data = filtroStatus === 'quarentena' ? base : base.map(c => ({ status: c.status }));
-          return Promise.resolve({ data, error: null }).then(r);
-        },
-      };
-      return q;
-    };
-    window.supabase = {
-      createClient: () => ({
-        auth: {
-          getSession: async () => ({ data: { session: { user: { id: usuario.id } } } }),
-          getUser: async () => ({ data: { user: { id: usuario.id } } }),
-          signOut: async () => ({}),
-        },
-        rpc: async (nome) => (nome === 'nivel_efetivo' ? { data: 'editar', error: null } : { data: null, error: null }),
-        from: (tabela) => consulta(tabela),
-        storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) },
-      }),
-    };
-  }, [USUARIO_STUB, COLETAS]);
-
-  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
-  await page.goto(`${BASE}/pages/agua-conferencia.html`);
-  await page.locator('#ag-f-ano').waitFor({ state: 'visible', timeout: 20_000 });
-  await expect(page.locator('#tbody-ag tr')).toHaveCount(COLETAS.length);
+async function abrir(page, o = {}) {
+  await abrirMesa(page, 'agua-conferencia', { coletas: [...COLETAS, EXCLUIDA], ...o });
+  await expect(page.locator('#ag-grupos .imt-linha').first()).toBeVisible();
 }
+const filtros = page => page.locator('#ag [data-imt="filtros-abrir"]');
+const pontos = page => page.locator('#ag-grupos .imt-tit');
+const opcoes = (page, k) => page.locator(`#ag-sel-${k} option`).allInnerTexts();
+const tipo = (page, nome) => page.locator('#ag-filtros .imt-op', { hasText: nome });
 
-const linhas = (page) => page.locator('#tbody-ag tr td:first-child');
-
-test('cada select nasce só com o que existe na quarentena', async ({ page }) => {
-  await abrirConferencia(page);
-  const opcoes = (id) => page.locator(`#${id} option`).allInnerTexts();
-
-  expect(await opcoes('ag-f-ano')).toEqual(['Todos os anos', '2022', '2021']);   // mais recente primeiro
-  expect(await opcoes('ag-f-bacia')).toEqual(['Todas as bacias', 'Juruá', 'Purus']);
-  expect(await opcoes('ag-f-rio')).toEqual(['Todos os rios', 'Rio Acre', 'Rio Juruá', 'Rio Purus']);
-  expect((await opcoes('ag-f-municipio')).length).toBe(5);   // 4 municípios distintos + "Todos"
-  expect((await opcoes('ag-f-ponto')).length).toBe(5);
+test('cada filtro só tem o que existe na lista, com a contagem; a excluída fica fora', async ({ page }) => {
+  await abrir(page);
+  await expect(page.locator('#ag-total')).toHaveText('5');
+  await expect(page.locator('#ag-grupos')).not.toContainText('COL-2026-0016');
+  await filtros(page).click();
+  expect(await opcoes(page, 'ano')).toEqual(['Todos os anos', '2022 (3)', '2021 (2)']);          // mais recente primeiro
+  expect(await opcoes(page, 'bacia')).toEqual(['Todas as bacias', 'Juruá (1)', 'Purus (4)']);
+  expect(await opcoes(page, 'rio')).toEqual(['Todos os rios', 'Rio Acre (2)', 'Rio Envira (1)', 'Rio Juruá (1)', 'Rio Purus (1)']);
+  expect(await opcoes(page, 'municipio')).toHaveLength(6);
+  expect(await opcoes(page, 'ponto')).toHaveLength(6);
+  expect((await opcoes(page, 'campanha'))[1]).toBe('set/2022 · 12º período, 1ª campanha (2)');
 });
 
-test('filtrar por ano recorta a lista e o contador diz que está filtrado', async ({ page }) => {
-  await abrirConferencia(page);
-  await page.selectOption('#ag-f-ano', '2021');
-  await expect(linhas(page)).toHaveText(['11', '12']);
-  await expect(page.locator('#ag-contador')).toContainText('2 de 4');
-  await expect(page.locator('#ag-contador')).toContainText('filtrado');
+test('por campanha, da mais nova para a mais antiga; dentro dela, na ordem da planilha', async ({ page }) => {
+  await abrir(page);
+  await expect(page.locator('#ag-grupos .imt-grupo-h')).toHaveText([/^set\/2022\s*2$/, /^mar\/2022\s*1$/, /^set\/2021\s*1$/, /^mar\/2021\s*1$/]);
+  await expect(pontos(page)).toHaveText(['Cruzeiro do Sul', 'Feijó', 'Santa Rosa do Purus', 'Xapuri', 'Rio Branco']);   // sem linha na planilha vem depois
 });
 
-test('filtrar por rio funciona e COMBINA com o filtro de campanha', async ({ page }) => {
-  await abrirConferencia(page);
-  await page.selectOption('#ag-f-rio', 'Rio Acre');
-  await expect(linhas(page)).toHaveText(['11', '12']);
-
-  // O segundo filtro não pode substituir o primeiro — é o modo de
-  // falha clássico de filtro novo numa tela que já filtrava.
-  await expect(page.locator('#ag-f-campanha option').nth(1)).toHaveText('set/2022 · 12º período, 1ª campanha'); // a mais nova primeiro
-  await page.selectOption('#ag-f-campanha', '2021-09-01');
-  await expect(linhas(page)).toHaveText(['12']);
+test('filtros combinam entre si e com a busca; número = linhas depois da escolha', async ({ page }) => {
+  await abrir(page);
+  await filtros(page).click();
+  await page.selectOption('#ag-sel-rio', 'Rio Acre');
+  await expect(pontos(page)).toHaveText(['Xapuri', 'Rio Branco']);
+  await expect(filtros(page)).toHaveText('Filtros (1)');
+  await expect(page.locator('#ag-recorte')).toContainText('2 de 5');
+  expect(await opcoes(page, 'ano')).toEqual(['Todos os anos', '2021 (2)']);                       // conta dentro do rio escolhido
+  await page.selectOption('#ag-sel-campanha', '2021-09-01');
+  await expect(pontos(page)).toHaveText(['Xapuri']);
+  await page.fill('#ag-busca', 'rio branco');                                                     // se contradizem: vazio, não "um vence"
+  await expect(page.locator('#ag-grupos')).toContainText('Nenhuma coleta com esses filtros.');
+  await expect(page.locator('#ag-grupos')).not.toContainText('Nenhuma coleta esperando');
+  await page.locator('#ag-grupos').getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(pontos(page)).toHaveCount(5);
+  await expect(page.locator('#ag-busca')).toHaveValue('');
+  await expect(page.locator('#ag-recorte')).toBeEmpty();
 });
 
-test('filtro por atributo COMBINA com a busca de texto, nos dois sentidos', async ({ page }) => {
-  await abrirConferencia(page);
-  await page.fill('#ag-filtro', 'xapuri');
-  await expect(linhas(page)).toHaveText(['12']);
-
-  await page.selectOption('#ag-f-ano', '2022');   // texto e ano se contradizem: resultado vazio, não "um vence"
-  await expect(page.locator('#tbody-ag')).toContainText('com esses filtros');
-
-  await page.fill('#ag-filtro', '');
-  await expect(linhas(page)).toHaveText(['13', '14']);
+test('busca acha por ponto, código e linha da planilha, sem acento', async ({ page }) => {
+  await abrir(page);
+  for (const [q, achou] of [['feijo', 'Feijó'], ['col-2022-0004', 'Cruzeiro do Sul'], ['13', 'Santa Rosa do Purus']]) {
+    await page.fill('#ag-busca', q);
+    await expect(pontos(page).first(), q).toHaveText(achou);
+  }
 });
 
-test('busca de texto passou a achar pelo código da amostra', async ({ page }) => {
-  await abrirConferencia(page);
-  await page.fill('#ag-filtro', 'col-2022-0004');
-  await expect(linhas(page)).toHaveText(['14']);
+test('tipo de problema: coleta com dois responde aos dois; desconhecido vira "Outro motivo"; devolvida não se confunde com o que a pessoa escreveu', async ({ page }) => {
+  await abrir(page);
+  await expect(page.locator('#ag-grupos .imt-linha', { hasText: 'Xapuri' })).toContainText('2 problemas');
+  await filtros(page).click();
+  for (const [nome, quais] of [['Sólidos em suspensão', ['Xapuri', 'Rio Branco']], ['OD acima', ['Xapuri']], ['Ano da campanha', ['Santa Rosa do Purus']], ['Outro motivo', ['Cruzeiro do Sul']], ['Devolvida à conferência', ['Feijó']]]) {
+    await expect(tipo(page, nome).locator('.imt-n')).toHaveText(String(quais.length));
+    await tipo(page, nome).click();
+    await expect(pontos(page)).toHaveText(quais);
+    await tipo(page, nome).click();
+  }
+  await expect(tipo(page, 'pH')).toHaveCount(0);                                                   // "pH" está no texto da devolução
+  await expect(tipo(page, 'Com o laudo guardado').locator('.imt-n')).toHaveText('1');
 });
 
-test('categoria do motivo é derivada; motivo desconhecido vira "Outro" e nunca some', async ({ page }) => {
-  await abrirConferencia(page);
-  const rotulos = await page.locator('#ag-f-motivo option').allInnerTexts();
-  expect(rotulos.join(' | ')).toContain('Sólidos em suspensão');
-  expect(rotulos.join(' | ')).toContain('OD acima da saturação');
-  expect(rotulos.join(' | ')).toContain('Ano da campanha divergente');
-  expect(rotulos.join(' | ')).toContain('Outro motivo');
-
-  await page.selectOption('#ag-f-motivo', 'solidos');
-  await expect(linhas(page)).toHaveText(['11']);
-
-  // A linha de motivo desconhecido continua alcançável — o objetivo é
-  // nunca esconder trabalho de conferência por falta de rótulo.
-  await page.selectOption('#ag-f-motivo', 'outro');
-  await expect(linhas(page)).toHaveText(['14']);
+test('o endereço guarda os filtros; valor que não existe mais é ignorado', async ({ page }) => {
+  await abrir(page, { busca: '?ano=2021&rio=Rio+que+n%C3%A3o+existe&motivo=solidos' });
+  await expect(pontos(page)).toHaveText(['Xapuri', 'Rio Branco']);
+  await expect(page).toHaveURL(/\?motivo=solidos&ano=2021$/);
+  await page.fill('#ag-busca', 'xap');
+  await expect(page).toHaveURL(/q=xap/);
 });
 
-test('a escolha do filtro sobrevive a um novo render da lista', async ({ page }) => {
-  await abrirConferencia(page);
-  await page.selectOption('#ag-f-bacia', 'Purus');
-  await page.evaluate(() => renderLista());
-  expect(await page.locator('#ag-f-bacia').inputValue()).toBe('Purus');
-  await expect(linhas(page)).toHaveText(['11', '12', '13']);
-});
-
-test('"Limpar filtros" só aparece com filtro ativo e devolve a lista inteira', async ({ page }) => {
-  await abrirConferencia(page);
-  await expect(page.locator('#ag-limpar')).toBeHidden();
-
-  await page.selectOption('#ag-f-municipio', 'Xapuri');
-  await page.fill('#ag-filtro', '12');
-  await expect(page.locator('#ag-limpar')).toBeVisible();
-
-  await page.locator('#ag-limpar').click();
-  await expect(linhas(page)).toHaveCount(COLETAS.length);
-  await expect(page.locator('#ag-limpar')).toBeHidden();
-  expect(await page.locator('#ag-filtro').inputValue()).toBe('');
-});
-
-test('lista vazia por filtro não se confunde com quarentena zerada', async ({ page }) => {
-  await abrirConferencia(page);
-  await page.selectOption('#ag-f-rio', 'Rio Juruá');
-  await page.selectOption('#ag-f-ano', '2021');   // combinação sem nenhuma coleta
-  const vazio = page.locator('#tbody-ag');
-  await expect(vazio).toContainText('com esses filtros');
-  await expect(vazio).not.toContainText('Nenhuma coleta em quarentena<');
-});
-
-test('coleta excluída (exclusão lógica) não aparece na lista nem nos filtros', async ({ page }) => {
-  await abrirConferencia(page);   // já cobra exatamente COLETAS.length linhas
-  await expect(page.locator('#tbody-ag')).not.toContainText('COL-2026-0016');
-  expect(await page.locator('#ag-f-ano option').allInnerTexts()).not.toContain('2026');
+test('conferência zerada: só a frase, e os Números continuam', async ({ page }) => {
+  await abrirMesa(page, 'agua-conferencia', { coletas: [] });
+  await expect(page.locator('#ag-grupos')).toHaveText('Nenhuma coleta esperando conferência.');
+  await expect(page.locator('#ag-busca')).toBeHidden();
+  await page.click('[data-modo="numeros"]');
+  await expect(page.locator('#ag-kpis')).toContainText('Em quarentena');
 });

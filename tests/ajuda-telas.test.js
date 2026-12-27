@@ -27,6 +27,12 @@ const TABELAS = {
   frota_fontes_recurso: [{ id: 'f1', tipo: 'orcamentaria', codigo: 'FR-1', descricao: 'Fonte de teste', ativo: true }],
   agua_pontos_coleta: [{ id: 'pt1', nome: 'Ponto de teste', rio: 'Rio Acre', municipio: 'Rio Branco', codigo_ana: '1', codigos_alias: [], classe_enquadramento: 'classe_2', ativo: true }],
 }
+// Telas cujo guia precisa de um item na lista
+const { coleta } = require('./fixtures/agua-mesa.js')
+const DA_TELA = {
+  'agua-laudos': { vw_agua_coletas_detalhe: [coleta('A', 'Xapuri', '2026-11-10')] },
+  'agua-conferencia': { agua_coletas: [coleta('A', 'Xapuri', '2026-03-10', { status: 'quarentena', quarentena_motivo: 'pH fora da escala' })], vw_agua_coletas_detalhe: [coleta('A', 'Xapuri', '2026-03-10', { status: 'quarentena' })] },
+}
 // Projetos: números inventados (repositório público)
 const RPCS = {
   painel_ucs_dados: PAINEL,
@@ -48,7 +54,7 @@ const TELAS = {
   'validacao-campo': '#lista-registros > *', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#aba-brigadas',
   'biomonitor-validacao': '#stats-bar > *', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#stats-bar > *', 'biomonitor-equipamentos': '#tbody-equip',
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#aba-grupos',
-  'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#tbody-fila', 'agua-conferencia': '#tbody-ag', 'agua-relatorios': '#rl-conteudo',
+  'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhe-lista', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
   'socio-questionarios': '#aba-catalogo', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
   'usuarios': '#us-kpis', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#tab-cargos', 'configuracoes': '#pane-privacidade',
@@ -56,9 +62,7 @@ const TELAS = {
 }
 // Passos que prometem um alvo que só existe depois de uma ação da pessoa (resultado do SICAR, ponto no mapa, lista aberta).
 const SEM_ALVO = {
-  'lancar-laudo': ['Escolha o laudo', 'O laudo é desta coleta?', 'Confira cada valor', 'Agora é com você'],
   'laudos-lote': ['Confira a lista'],
-  'conferir-quarentena': ['Leia o motivo', 'Compare com o laudo', 'Escreva o que achou', 'Tem certeza?', 'Ainda em dúvida?'],
   'boletim-fazer': ['Data', 'Avisos'], 'socio-pedir': ['Para quê', 'Até quando', 'Agora é com você'],
   'campo-validar': ['Leia os dados', 'Veja o lugar', 'Decida', 'Agora é com você'],
   'ninhos-transferir': ['Confira os números', 'Agora é com você'],
@@ -103,10 +107,11 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
           return fn in rpcs ? Promise.resolve({ data: structuredClone(rpcs[fn]), error: null }) : o.rpc(fn, args)
         }
         if (k === 'from') return t => {
-          let n = 0
+          let n = 0, um = false
           const p = new Proxy(function () {}, { get: (_, m) => {
             if (['insert', 'update', 'upsert', 'delete'].includes(m)) window.__GRAVOU.push(t + '.' + m)
-            if (m === 'then') return (f, g) => Promise.resolve({ data: n ? [] : tabelas[t], error: null }).then(f, g)
+            if (m === 'single' || m === 'maybeSingle') um = true
+            if (m === 'then') return (f, g) => Promise.resolve({ data: um ? tabelas[t][0] : n ? [] : tabelas[t], error: null }).then(f, g)
             if (m === 'range') return de => { n = de; return p }      // 2ª página em diante vazia
             return () => p
           } })
@@ -115,7 +120,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
         return o[k]
       } })
     }
-  }, [tema, TABELAS, RPCS])
+  }, [tema, { ...TABELAS, ...DA_TELA[tela] }, RPCS])
   await page.goto(`${BASE}/pages/${tela}.html`)
   await page.locator(TELAS[tela]).first().waitFor({ state: 'attached', timeout: 20000 })
   if (tela === 'mapa') await page.waitForFunction(() => typeof _wg !== 'undefined' && _wg.mapa && document.querySelector('[data-moc="nova"]'), null, { timeout: 20000 })

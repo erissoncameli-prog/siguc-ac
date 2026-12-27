@@ -8,13 +8,18 @@
 - **Filme de lançamento da plataforma de pesquisa (27/12, no ramo `claude/brave-ritchie-y2088f`)**: roteiro aprovado pelo dono e filme ENTREGUE na
   conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
   **Falta o dono**: assistir e conferir a pronúncia; antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
+- **Conferência e Lançar Laudos da Água em colunas (27/12, na `main` com o "sim" do dono)**: etapa 2 do plano
+  `docs/visual/plano-listas.md`. Lista estreita e a ficha da coleta ao lado, com Tela cheia; os gráficos foram para a aba Números. A ficha é a mesma de
+  Campanha, Mapa e Relatórios, onde continua janela. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.
+  Hoje há 228 coletas em conferência (quase todas por sólidos em suspensão, nenhuma com laudo guardado) e nenhuma esperando laudo.
+  **Falta**: conferir com dado real e num celular; aprovar a etapa 3 (Frota).
 - **Seis telas abriam sem login, vazias (27/12, na `main`)**: Painel do Gestor, Painel das UCs, Fogo e Desmate, Dashboard Executivo, Fundo Amazônia e
   ASL agora vão para a entrada. Nenhum dado aparecia (o banco recusava). **Falta**: a página de entrada aponta para fotos e logos em `assets/`, pasta
   que não existe no repositório; o dono precisa mandar as imagens.
 - **Mesma organização em Avisos, Cancelamentos e Pesquisas (27/12, na `main`)**: etapas 0 e 1 do plano
   `docs/visual/plano-listas.md`. A tela do IMAC virou peça comum (`js/lista-detalhe.js`) e ficou igual. Avisos agrupados pelo que falta fazer; Pesquisas por
   "de quem é a vez", com os documentos ao lado da ficha. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.
-  **Falta**: o dono aprovar a etapa 2 (Água) e conferir as telas com dado real e num celular.
+  **Falta**: o dono conferir as telas com dado real e num celular.
 - **Demandas ao IMAC em três colunas (27/12, na `main`)**: filtros, lista agrupada pelo que falta fazer
   e detalhe com o próximo passo; as ações são registradas no próprio detalhe. No celular o detalhe abre por cima e o botão principal fica no pé. Ajuda da tela
   refeita. Sem migration e sem mudança em `pwa/sw.js` (tela de mesa).
