@@ -1,7 +1,7 @@
 // Biomonitor — Validação de Ninhos em colunas (js/lista-detalhe.js): lista pelo que fazer e a ficha do ninho ao lado. Prefixo bnv.
 // O que aconteceu com o ninho vem de js/biomonitor-timeline.js (o mesmo do app de campo) e só é buscado quando a ficha abre.
 
-const BNV = { ninhos: [], alertas: new Map(), praias: null, tela: null, chefia: false }
+const BNV = { ninhos: [], alertas: new Map(), praias: null, tela: null, chefia: false }   // chefia: só ela reaplica a marca d'água
 
 const BNV_PASSOS = {
   pendente:    { rotulo: 'Para validar',  curto: 'Para validar', dica: 'Confira e decida', urgente: true },
@@ -132,9 +132,9 @@ function bnvCorpo(n) {
     : `<a class="imt-link" href="https://www.google.com/maps?q=${Number(n.lat)},${Number(n.lng)}" target="_blank" rel="noopener">${Number(n.lat).toFixed(5)}, ${Number(n.lng).toFixed(5)}</a>${n.localizacao_estimada ? ' <span class="imt-alerta">estimada, dentro da praia</span>' : n.precisao_gps_m ? ` (±${esc(String(n.precisao_gps_m))} m)` : ''}`
   const campo = n.alerta_campo && (n.alerta_campo.faixas || []).map(f => f.f).filter(Boolean).join(', ')
   const fotos = n.evs.flatMap(ev => (ev.fotos || []).map(u => [`${BNV_FOTO[ev.tipo] || 'Foto'}, ${formatData(ev.data)}`, u]))
-  const botoesFoto = (BNV.chefia ? bnvBtn('fotos', (n.foto_urls || []).length ? 'Mudar as fotos do encontro' : 'Pôr fotos do encontro') : '') + (BNV.chefia && (n.foto_urls || []).length ? bnvBtn('marca', 'Reaplicar marca d’água') : '')
+  const botoesFoto = bnvBtn('fotos', (n.foto_urls || []).length ? 'Mudar as fotos do encontro' : 'Pôr fotos do encontro') + (BNV.chefia && (n.foto_urls || []).length ? bnvBtn('marca', 'Reaplicar marca d’água') : '')
   return `<div class="imt-lado">
-      ${imtSec('Fotos', (imtFotos(fotos) || '<p class="imt-nota imt-nota-1">Nenhuma foto neste ninho.</p>') + (botoesFoto ? `<div class="imt-docs">${botoesFoto}</div>` : ''))}
+      ${imtSec('Fotos', (imtFotos(fotos) || '<p class="imt-nota imt-nota-1">Nenhuma foto neste ninho.</p>') + `<div class="imt-docs">${botoesFoto}</div>`)}
       ${imtSec('O que aconteceu', (n.incompleto ? '<p class="imt-erro imt-nota-1">Parte do histórico não carregou. Atualize a página antes de decidir.</p>' : '') + bnvEventosHTML(n.evs))}
     </div>
     <div class="imt-resto">

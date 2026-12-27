@@ -8,6 +8,7 @@
   const CATAL  = { abrir: '#tab-atividades', janela: '#aba-atividades' }
   const N_BRIG = { abrir: '[onclick="abrirModalBrigada()"]', janela: '#mb-nome', fechar: '#modal-brigada .modal-close' }
   const N_PESS = { abrir: '[onclick="abrirModalBrigadista()"]', janela: '#mbr-nome', fechar: '#modal-brigadista .modal-close' }
+  const REGISTRO = { abrir: '#vca-grupos .imt-abre', janela: '#vca-ficha .imt-det-cab', fechar: '#vca-ficha .imt-fechar' }
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
   SigucAjuda.registrar({ telas: {
@@ -15,26 +16,26 @@
       titulo: 'Validação de Campo', escopo: 'brigadas-mesa',
       resumo: 'Confira os registros que as brigadas enviaram pelo app antes de eles contarem nos relatórios.',
       partes: [
-        { titulo: 'Números do alto', alvo: '#kpi-row', texto: 'O que espera análise, o que voltou para correção e os animais que ainda precisam de identificação.' },
-        { titulo: 'Situações', alvo: '.filtros-row', texto: 'A tela abre em **Aguardando**. Clique nas outras para ver o que já foi decidido. A busca aceita código, nome, brigada ou UC.' },
-        { titulo: 'O registro aberto', texto: 'Mostra os dados, o mapa, as fotos, os animais e o histórico. O mapa compara o registro com os focos de satélite da data.' },
-        { titulo: 'Área evitada', texto: 'Em registro de combate, dá para desenhar no mapa a área que o trabalho da brigada salvou do fogo.' },
+        { titulo: 'A lista', alvo: '#vca-grupos', texto: 'Os registros ficam separados pelo que falta fazer. O que o brigadista já corrigiu vem primeiro.' },
+        { titulo: 'A ficha', alvo: '#vca-ficha', dentro: REGISTRO, texto: 'Mostra o próximo passo, os dados, o mapa, as fotos, os animais e o histórico. Clique numa foto para ampliar.' },
+        { titulo: 'O mapa', alvo: '#vcm', dentro: REGISTRO, texto: 'Compara o registro com os focos de satélite da data. **Tela cheia** ajuda a ver de perto. **Corrigir o contorno** muda a área antes de validar.' },
+        { titulo: 'Incêndio evitado', texto: 'A área que o fogo atingiria sem a ação da brigada. O SIGUC sugere um desenho e você ajusta, ou você desenha do começo.' },
+        { titulo: 'Filtros', alvo: '#vca-lista', texto: 'Cada opção mostra quantos registros ela traz. Clique para ver só aqueles e clique de novo para voltar. Ficam no botão **Filtros**.' },
       ],
       palavras: ['combate', 'area_evitada', 'foco', 'severidade'],
       guias: [
-        { slug: 'campo-validar', titulo: 'Conferir um registro da brigada', icone: 'check', versao: 1, passos: [
-          { titulo: 'Abra um registro', alvo: '#lista-registros', acao: 'clique', clicavel: '#lista-registros .rc-card', texto: 'Comece pelos mais antigos.', faca: 'clique num registro da lista.' },
-          { titulo: 'Leia os dados', alvo: '#modal-detail-grid', texto: 'Confira a data, a atividade, a equipe e a duração.' },
-          { titulo: 'Veja o lugar', alvo: '#modal-mapa-sec', texto: 'O ponto está na UC certa? A frase embaixo do mapa diz se havia foco de satélite por perto.' },
-          { titulo: 'Confira fotos e animais', texto: 'Clique na foto para ampliar. Se houver animal, confira a espécie: dá para corrigir antes de validar.' },
-          { titulo: 'Decida', alvo: '#modal-acoes', texto: 'São estas as opções:', lista: ['**Validar**: está certo.', '**Requer correção**: volta para o brigadista arrumar no app.', '**Rejeitar**: não deve ser usado.'] },
-          { titulo: 'Agora é com você', alvo: '#motivo-wrap', texto: 'Ao escolher, abre um campo para a observação. Para correção ou rejeição, ela é obrigatória. Diga o que precisa mudar.', nota: 'O guia não decide por você. Só vale depois de confirmar.' },
+        { slug: 'campo-validar', titulo: 'Conferir um registro da brigada', icone: 'check', versao: 2, passos: [
+          { titulo: 'Abra um registro', alvo: '#vca-grupos', acao: 'clique', clicavel: '#vca-grupos .imt-abre', texto: 'Comece pelo primeiro da lista: é o que espera há mais tempo.', faca: 'clique num registro da lista.' },
+          { titulo: 'Veja o lugar', alvo: '#vcm', dentro: REGISTRO, texto: 'O ponto está na UC certa? A frase embaixo do mapa diz se havia foco de satélite por perto.' },
+          { titulo: 'Confira os dados, as fotos e os animais', alvo: '#vca-ficha', dentro: REGISTRO, texto: 'Se houver animal, use **Conferir a espécie**: dá para corrigir os dados e confirmar a espécie.' },
+          { titulo: 'Comece a validação', alvo: '#vca-passo', dentro: REGISTRO, texto: 'Está certo? O botão amarelo ainda não valida: ele abre os campos ali mesmo.', lista: ['**Pedir correção**: volta para o brigadista arrumar no app.', '**Rejeitar**: não deve ser usado.'] },
+          { titulo: 'Agora é com você', alvo: '.imt-form [data-ok]', texto: 'Confira e clique em **Validar**. O próximo da lista abre sozinho. Para pedir correção ou rejeitar, é preciso escrever o motivo.', nota: 'O guia não decide por você. Só vale depois de confirmar.' },
         ] },
-        { slug: 'campo-ocorrencia', titulo: 'Transformar um registro em ocorrência', icone: 'alert-triangle', versao: 1, soMostrar: true, passos: [
+        { slug: 'campo-ocorrencia', titulo: 'Transformar um registro em ocorrência', icone: 'alert-triangle', versao: 2, soMostrar: true, passos: [
           { titulo: 'Quando usar', texto: 'Quando o que a brigada viu precisa de providência, como invasão ou fogo de origem suspeita.' },
-          { titulo: 'O registro precisa estar validado', alvo: '[data-st="validado"]', texto: 'Clique em **Validados** e abra o registro.' },
-          { titulo: 'Crie a ocorrência', texto: 'Clique em **Criar Ocorrência**, escreva o título e escolha a severidade. O lugar e a área vão junto.' },
-          { titulo: 'Onde ela aparece', texto: 'No **Mapa das UCs** e na **Visão Geral**. No registro, o botão passa a ser **Ver Ocorrência**.' },
+          { titulo: 'O registro precisa estar validado', alvo: '#vca-grupos', texto: 'Procure no grupo **Validados** e abra o registro.' },
+          { titulo: 'Crie a ocorrência', texto: 'Em **Outras ações**, clique em **Criar ocorrência**, escreva o título e escolha a gravidade. O lugar e a área vão junto.' },
+          { titulo: 'Onde ela aparece', texto: 'No **Mapa das UCs** e na **Visão Geral**. Na ficha, o botão passa a ser **Ver a ocorrência no mapa**.' },
         ] },
       ],
     },

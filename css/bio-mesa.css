@@ -10,11 +10,8 @@
 .bim-aviso.ok { color: var(--ok-txt); }
 .bim-aviso.info { color: var(--info-txt); }
 .bim-aviso ul { margin: 6px 0 0 16px; }
-.bim-sub { font-size: 12px; color: var(--txt-2); }
 .bim-vazio { color: var(--txt-2); font-size: 13px; margin: 8px 4px; }
-.bim-erro { color: var(--erro); }
 .bim-mt10 { margin-top: 10px; }
-.bim-forte { font-weight: 700; }
 .frm-pq { font-size: 12px; }
 .frm-vazio { text-align: center; padding: 24px !important; color: var(--txt-3); }
 .frm-sub { font-size: 12px; color: var(--txt-2); }

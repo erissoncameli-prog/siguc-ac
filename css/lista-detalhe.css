@@ -245,3 +245,4 @@ p.imt-nota-1:last-child { margin-bottom: 0; }
 /* Janela (cadastro novo, listas de apoio): abre também de dentro da gaveta, então fica por cima dela. */
 .modal-overlay.imt-ov { z-index: 300; }
 .modal.imt-janela { width: 100%; }
+@media (max-width: 700px) { .imt-ov .modal-close { width: 44px; height: 44px; } }

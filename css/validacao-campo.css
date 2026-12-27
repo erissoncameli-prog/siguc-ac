@@ -34,4 +34,5 @@ body.mesa .vcm.cheia.mesa-ov { position: fixed; inset: 0; z-index: 280; display:
 .vca-veredito legend { float: left; width: 100%; }
 .vca-veredito .imt-check { min-height: 32px; }
 .vca-gente summary { min-height: 26px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--pri-600); }
+body.mesa .vca-gente th { font-size: 12px; }
 @media (max-width: 700px) { .vcm-mais summary, .vcm-mais .imt-check, .vca-gente summary, .vca-veredito .imt-check, #vcb-achados button { min-height: 44px; } }

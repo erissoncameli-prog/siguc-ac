@@ -4,6 +4,12 @@
 const VCM = { mapa: null, desenho: null, contorno: null, focos: null, gibs: null, planet: null, lapis: null, editado: false, geo: null, olho: null, cheia: null }
 const VCM_VERDE = { color: '#12A66A', weight: 2, fillColor: '#12A66A', fillOpacity: .2 }
 
+// A ferramenta de desenho fala inglês: aqui, só as frases que aparecem ao desenhar e ajustar
+if (typeof L !== 'undefined' && L.drawLocal) {
+  Object.assign(L.drawLocal.draw.handlers.polygon.tooltip, { start: 'Toque no primeiro ponto.', cont: 'Toque no próximo ponto.', end: 'Toque no primeiro ponto para fechar.' })
+  L.drawLocal.draw.handlers.polyline.error = '<strong>Assim não:</strong> as linhas não podem se cruzar.'
+}
+
 const vcmTemLugar = r => !!(r.lat != null || (r.geo && (r.geo.ponto || r.geo.perimetro || r.geo.perimetro_validado)))
 function vcmHTML(r) {
   if (!vcmTemLugar(r)) return imtSec('No mapa', '<p class="imt-nota imt-nota-1">O registro veio sem GPS: não há o que mostrar no mapa.</p>')

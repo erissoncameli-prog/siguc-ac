@@ -87,8 +87,7 @@ async function beqIniciar() {
   carregarLogosSidebar()
 
   const comum = { eu: () => usuario.id, vaziaInteira: true, aoFechar: () => imtEndereco({ item: '' }), aoAbrir: id => imtEndereco({ item: id }), aoDesenhar: imtAssinar }
-  const T = BEQ.tela = imtCriar({
-    ...comum, id: 'beq-m', ficha: 'beq-ficha', el: document.getElementById('beq-movimento'), chave: 'siguc_bio_cautelas_tela',
+  const T = BEQ.tela = imtCriar({ id: 'beqm', ...comum, ficha: 'beq-ficha', el: document.getElementById('beq-movimento'), chave: 'siguc_bio_cautelas_tela',
     def: beqDef, lista: () => BEQ.mov, agrupar: { passo: 'O que fazer', monitor: 'Monitor' },
     textos: {
       lista: 'Lista de cautelas e problemas', buscar: 'Buscar monitor ou equipamento…', buscarRotulo: 'Buscar cautela ou problema', detalhe: 'Detalhe',
@@ -99,8 +98,7 @@ async function beqIniciar() {
     linha: beqLinha, buscar: id => ({ data: BEQ.mov.find(x => x.id === id) || null }), cabeca: x => x.tipo === 'cautela' ? 'Cautela' : 'Problema avisado',
     topo: beqTopo, passo: beqProximo, corpo: beqCorpo, acao: beqAcao,
   })
-  const C = BEQ.cat = imtCriar({
-    ...comum, id: 'beq-c', ficha: 'beq-ficha-cat', el: document.getElementById('beq-equipamentos'), acoes: document.getElementById('beq-acoes'), chave: 'siguc_bio_equipamentos_tela',
+  const C = BEQ.cat = imtCriar({ id: 'beqc', ...comum, ficha: 'beq-ficha-cat', el: document.getElementById('beq-equipamentos'), acoes: document.getElementById('beq-acoes'), chave: 'siguc_bio_equipamentos_tela',
     def: beqDefCat, lista: () => BEQ.equip, agrupar: { situacao: 'Situação', categoria: 'Categoria', grupo: 'Grupo' },
     textos: {
       lista: 'Lista de equipamentos', buscar: 'Buscar equipamento, código ou plaqueta…', buscarRotulo: 'Buscar equipamento', detalhe: 'Detalhe do equipamento', todos: 'Todos',

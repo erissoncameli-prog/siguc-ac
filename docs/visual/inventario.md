@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1317 · **emojis:** 273 · **style inline:** 2264 · **JS inline:** 30870 linhas
+**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1252 · **emojis:** 268 · **style inline:** 2030 · **JS inline:** 27941 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -34,9 +34,9 @@
 | C | `admin-biomonitor` | sim | 0 | 25 | 1 | 148 | 1253 |  |
 | C | `admin-brigadas` | sim | 0 | 2 | 1 | 102 | 1041 |  |
 | C | `biomonitor-bercarios` | sim | 0 | 32 | 0 | 60 | 474 |  |
-| C | `biomonitor-equipamentos` | sim | 0 | 1 | 0 | 55 | 385 |  |
+| C | `biomonitor-equipamentos` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | C | `biomonitor-transferencias` | sim | 0 | 3 | 0 | 27 | 211 |  |
-| C | `biomonitor-validacao` | sim | 0 | 42 | 0 | 123 | 876 |  |
+| C | `biomonitor-validacao` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | C | `frota-abastecimentos` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | C | `frota-administrar` | sim | 0 | 1 | 0 | 0 | 74 |  |
 | C | `frota-contratos` | sim | 0 | 1 | 0 | 10 | 162 |  |
@@ -52,7 +52,7 @@
 | D | `analise-cientifica-biomonitor` | sim | 0 | 1 | 0 | 1 | 108 |  |
 | D | `relatorios-biomonitor` | sim | 0 | 201 | 1 | 175 | 2849 |  |
 | D | `relatorios-brigadas` | sim | 0 | 95 | 0 | 132 | 2407 |  |
-| D | `validacao-campo` | sim | 0 | 25 | 5 | 56 | 1671 |  |
+| D | `validacao-campo` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `agua-campanha` | sim | 0 | 1 | 0 | 0 | 126 |  |
 | — | `asl` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `fundo-amazonia` | sim | 0 | 2 | 0 | 0 | 237 |  |
