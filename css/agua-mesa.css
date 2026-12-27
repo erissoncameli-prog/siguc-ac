@@ -6,34 +6,20 @@
   border-bottom: 1px solid var(--borda); }
 
 .aq-intro { color: var(--cinza-500); font-size: 13px; margin: 0 0 16px; max-width: 860px; line-height: 1.55; }
-.aq-nota-motivo { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px;
-  font-size: 13px; color: var(--aviso); margin-bottom: 16px; white-space: pre-wrap; }
 .aq-contexto { font-size: 12px; color: var(--cinza-500); margin-bottom: 12px; }
 .aq-sem-dado { font-size: 12px; color: var(--cinza-400); }
-.aq-barra { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-.aq-barra.aq-mb12 { margin-bottom: 12px; }
-.aq-barra .form-control { width: auto; }
-.aq-busca { max-width: 340px; flex: 1 1 240px; }
-.aq-contador { font-size: 12px; color: var(--cinza-500); }
 .aq-vazio { text-align: center; padding: 24px; color: var(--cinza-400); }
 .aq-pequeno { font-size: 12px; }
-.aq-mono-p { font-size: 11px; }
 .aq-sub { color: var(--cinza-400); font-size: 11px; }
-.aq-motivo-cel { font-size: 12px; max-width: 360px; white-space: normal; }
-.aq-motivo-cel .badge { margin-right: 6px; vertical-align: top; }
 .aq-footer-entre { justify-content: space-between; flex-wrap: wrap; }
 .modal.aq-modal-680 { max-width: 680px; }
 .modal.aq-modal-760 { max-width: 760px; }
 .modal.aq-modal-520 { max-width: 520px; }
 .aq-mt8 { margin-top: 8px; } .aq-mt12 { margin-top: 12px; } .aq-mt16 { margin-top: 16px; }
-.aq-mb12 { margin-bottom: 12px; } .aq-mb16 { margin-bottom: 16px; }
+.aq-mb16 { margin-bottom: 16px; }
 
-/* filtros da conferência: largura mínima por campo (o rótulo da 1ª opção é o nome do filtro) */
-#ag-f-ano { min-width: 145px; } #ag-f-campanha, #ag-f-bacia { min-width: 175px; } #ag-f-rio { min-width: 165px; }
-#ag-f-municipio { min-width: 200px; } #ag-f-ponto { min-width: 185px; } #ag-f-motivo { min-width: 265px; }
-@media (max-width: 600px) { .aq-barra .form-control, .aq-busca { width: 100%; max-width: none; min-width: 0 !important; flex: 1 1 100%; } }
 
-/* ── ficha da coleta (js/agua-ficha.js): papel à esquerda, valores à direita ── */
+/* ── ficha da coleta (js/agua-ficha.js): papel à esquerda, valores à direita. Janela (.modal) ou coluna da tela (.na-coluna) ── */
 .modal.aq-ficha { max-width: 1240px; width: calc(100% - 32px); height: 94vh; max-height: 94vh; margin: 16px; }
 .aq-fi-tit { min-width: 0; flex: 1; }
 .aq-fi-sub { font-size: 12.5px; color: var(--cinza-500); margin-top: 2px; }
@@ -90,21 +76,38 @@ body.mesa .aq-fi-form[disabled] .form-control { border: 0; background: none; box
 .aq-papel-marca { position: absolute; left: 3%; right: 3%; border: 2px solid #C2410C; border-radius: 4px; background: rgba(234, 88, 12, .16); pointer-events: none; }
 .aq-papel-status { padding: 8px 12px; font-size: 12.5px; color: var(--cinza-700); background: var(--branco); border-top: 1px solid var(--borda); }
 .aq-papel-status:empty { display: none; }
-@media (max-width: 900px) {   /* papel em cima, parado; os valores rolam embaixo */
+/* sem largura para os dois lados (quem mede é o JS): papel em cima, parado; os valores rolam embaixo */
+.empilhada .modal-body.aq-fi-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.empilhada .aq-papel { border-right: 0; border-bottom: 1px solid var(--borda); max-height: 34dvh; }
+.empilhada :is(.aq-papel-nome, .aq-papel-lupa) { display: none; }   /* o recorte já está junto de cada valor */
+.empilhada .aq-papel-folha { min-height: 110px; }
+.empilhada .aq-papel-vazio { padding: 14px 16px; }
+.empilhada .aq-papel-vazio svg { display: none; }
+.empilhada .aq-fi-dados { padding: 12px 14px; }
+.empilhada .aq-fi-acoes .btn { flex: 1 1 auto; justify-content: center; }
+@media (max-width: 900px) {
   .modal.aq-ficha { width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0 !important; }
-  .aq-ficha .modal-header { padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; }
-  .aq-fi-tit { grid-column: 1 / 3; grid-row: 1; } .aq-ficha .modal-close { grid-column: 3; grid-row: 1; align-self: start; }
-  #fi-situacao { grid-column: 1; } .aq-fi-andar { grid-column: 2 / 4; justify-content: flex-end; }
+  .modal.aq-ficha .modal-header { padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; }
+  .modal.aq-ficha .aq-fi-tit { grid-column: 1 / 3; grid-row: 1; } .aq-ficha .modal-close { grid-column: 3; grid-row: 1; align-self: start; }
+  .modal.aq-ficha #fi-situacao { grid-column: 1; } .modal.aq-ficha .aq-fi-andar { grid-column: 2 / 4; justify-content: flex-end; }
   .aq-ficha .modal-footer { padding: 10px 14px; }
-  .modal-body.aq-fi-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .aq-papel { border-right: 0; border-bottom: 1px solid var(--borda); max-height: 34dvh; }
-  .aq-papel-nome, .aq-papel-lupa { display: none; }   /* o recorte já está junto de cada valor */
-  .aq-papel-folha { min-height: 110px; }
-  .aq-papel-vazio { padding: 14px 16px; }
-  .aq-papel-vazio svg { display: none; }
-  .aq-fi-dados { padding: 12px 14px; }
-  .aq-fi-acoes .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* na coluna da tela (Conferência e Lançar Laudos): a peça comum dá o lugar e o cabeçalho verde */
+.aq-fi-casa, .aq-ficha.na-coluna { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.na-coluna .modal-header { gap: 6px 12px; padding: 8px 14px; }
+.na-coluna .modal-title { display: none; }   /* o nome está na faixa verde */
+.na-coluna .aq-fi-sub { margin: 0; }
+.na-coluna.empilhada .modal-header { flex-wrap: wrap; }
+.na-coluna.empilhada .aq-fi-tit { flex: 1 1 100%; }
+.na-coluna .modal-footer { padding: 10px 14px; }
+.na-coluna .aq-fi-acoes:empty { display: none; }
+body.mesa .na-coluna .imt-btn-ouro { width: auto; min-height: 44px; padding: 0 18px; }
+.na-coluna .aq-fi-acoes .btn { min-height: 44px; }
+.na-coluna .aq-fi-dados { padding: 12px 14px; }
+.na-coluna .aq-papel-nome { flex-basis: 60px; }
+.na-coluna .aq-fi-campos { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 0 12px; }
+.imt-vaga .aq-fi-andar:not(.lote) { display: none; }   /* a lista está ao lado */
 
 /* ── lote de laudos (js/agua-lote.js) ── */
 .aq-lote-lin { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(220px, 1fr); gap: 8px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--borda); font-size: 13px; }
@@ -152,7 +155,4 @@ body.mesa .aq-fi-form[disabled] .form-control { border: 0; background: none; box
 .aq-ok-txt { color: var(--sucesso); }
 .aq-erro-txt { color: var(--erro); }
 .aq-alerta-txt { color: var(--aviso); font-weight: 600; }
-@media (max-width: 640px) {   /* a ação fica à vista enquanto a tabela rola de lado */
-  .aq-acao { position: sticky; right: 0; background: var(--branco); box-shadow: -8px 0 8px -8px rgba(0,0,0,.25); }
-}
 body.mesa .agua-alertas { --agal-fundo: var(--sup-2); --agal-borda: var(--lin-forte); --agal-txt: var(--txt-forte-2); }   /* resumo de js/agua-alertas.js */

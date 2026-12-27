@@ -17,14 +17,14 @@ const coleta = (id, ponto, dia, extra = {}) => {
     agua_pontos_coleta: { nome: ponto, codigo_ana: p.codigo_ana, rio: p.rio, bacia: 'Purus', municipio: ponto }, agua_campanhas: { ano: k.campanha_ano, ordem: k.campanha_ordem, mes: k.campanha_mes, nome: k.campanha_nome, rotulo: k.campanha_rotulo }, ...extra };
 };
 
-// o: { tema, busca, coletas, campanhas, arquivos, nivel, gabarito, hoje, historico }
+// o: { tema, busca, coletas, semRede: nomes de tabela que não respondem, campanhas, arquivos, nivel, gabarito, hoje, historico }
 async function abrirMesa(page, pagina, o = {}) {
   await page.route('**/cdn.jsdelivr.net/**', r => r.abort());
   if (o.hoje) await page.clock.setFixedTime(new Date(o.hoje));
   await page.addInitScript(o => {
     localStorage.setItem('siguc_tema', o.tema || 'claro');
     window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'k' });
-    const bd = window.__bd = { gravou: [], rpc: [], subiu: [], alertas: [], segurarUpload: null, erros: {}, entrou: 0, historico: o.historico || [] };
+    const bd = window.__bd = { gravou: [], rpc: [], subiu: [], alertas: [], segurarUpload: null, erros: {}, entrou: 0, semRede: o.semRede || [], historico: o.historico || [] };
     const usuario = { id: 'u', nome_completo: 'Técnica de Teste', email: 't@x.invalid', perfil: 'gestor', ativo: true };
     bd.coletas = o.coletas;
     bd.tabelas = { agua_coletas: bd.coletas, vw_agua_coletas_detalhe: bd.coletas, agua_pontos_coleta: o.pontos, agua_campanhas: o.campanhas || [], agua_laudo_arquivos: o.arquivos || [], usuarios: [usuario],
@@ -32,10 +32,11 @@ async function abrirMesa(page, pagina, o = {}) {
       agua_laboratorios: [{ id: 'lab', nome: 'Laboratório Novo', ativo: true }, { id: 'lab-velho', nome: 'Laboratório Antigo', ativo: false }] };
     const consulta = tabela => {
       let linhas = bd.tabelas[tabela] || [];
-      const res = () => ({ data: structuredClone(linhas), error: null });
+      const res = () => bd.semRede.includes(tabela) ? { data: null, error: { message: 'Failed to fetch' } } : { data: structuredClone(linhas), error: null };
       const q = new Proxy({}, { get: (_, k) => k === 'then' ? r => Promise.resolve(res()).then(r)
-        : k === 'single' || k === 'maybeSingle' ? async () => ({ data: res().data[0] ?? null, error: null })
+        : k === 'single' || k === 'maybeSingle' ? async () => { const r = res(); return { data: r.data?.[0] ?? null, error: r.error } }
         : k === 'ilike' ? (c, v) => { linhas = linhas.filter(l => String(l[c]).toLowerCase() === v.toLowerCase()); return q }
+        : k === 'is' ? (c, v) => { linhas = linhas.filter(l => (l[c] ?? null) === v); return q }
         : k === 'eq' ? (c, v) => { linhas = linhas.filter(l => !(c in l) || l[c] === v); return q } : () => q });
       return q;
     };

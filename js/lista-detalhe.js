@@ -9,20 +9,24 @@
 // Ele é MOVIDO, nunca refeito, para um formulário pela metade não se perder.
 //
 // def (regras, sem tela):
-//   campos: { chave: { titulo, valor(d), opcoes: { id: { rotulo, curto, dica, urgente } } }  ou  { titulo, valor(d), nome(d), sem } }
+//   campos: { chave: { titulo, valor(d), opcoes: { id: { rotulo, curto, dica, urgente } } }  ou  { titulo, valor(d), nome(d), grupo(d): nome curto, sem, ordem(a, b) } }
 //           o 1º campo é o principal: grupos da lista e atalhos do celular
+//           valor pode ser uma lista (o item responde a qualquer um deles); `todos` = lista suspensa, para campo com muitas opções
 //   marcas: { chave: { rotulo, vale(d, filtro) } }   texto(d): onde a busca procura
 //   antiga(d): fica fora até a pessoa pedir          ordenar(lista): ordem dentro do grupo
 
 // ── Regras (puras) ──────────────────────────────────────────────────
 function imtNorm(s) { return String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase() }
 
+const imtValores = v => Array.isArray(v) ? v : v ? [v] : []
+const imtOrdem = c => c.ordem ? (a, b) => c.ordem(a.id, b.id) : (a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR')
+
 function imtFiltrar(def, lista, f = {}) {
   const q = imtNorm(f.busca).trim()
   const campos = Object.entries(def.campos).filter(([k]) => f[k])
   const marcas = Object.entries(def.marcas || {}).filter(([k]) => f[k])
   return lista.filter(d => (f.todas || !def.antiga || !def.antiga(d))
-    && campos.every(([k, c]) => c.valor(d) === f[k])
+    && campos.every(([k, c]) => imtValores(c.valor(d)).includes(f[k]))
     && marcas.every(([, m]) => m.vale(d, f))
     && (!q || imtNorm(def.texto(d)).includes(q)))
 }
@@ -32,12 +36,12 @@ function imtFacetas(def, lista, f = {}) {
   const r = { campos: {}, marcas: {} }
   for (const [k, c] of Object.entries(def.campos)) {
     const n = new Map()
-    for (const d of imtFiltrar(def, lista, { ...f, [k]: '' })) { const v = c.valor(d); if (v) n.set(v, (n.get(v) || 0) + 1) }
+    for (const d of imtFiltrar(def, lista, { ...f, [k]: '' })) for (const v of imtValores(c.valor(d))) n.set(v, (n.get(v) || 0) + 1)
     if (f[k] && !n.has(f[k])) n.set(f[k], 0)
     if (c.opcoes) r.campos[k] = Object.entries(c.opcoes).filter(([id]) => n.has(id)).map(([id, o]) => ({ id, rotulo: o.rotulo, curto: o.curto, urgente: o.urgente, n: n.get(id) }))
     else {
       const nomes = new Map(lista.filter(d => c.valor(d)).map(d => [c.valor(d), c.nome(d)]))
-      r.campos[k] = [...n].map(([id, x]) => ({ id, rotulo: nomes.get(id) || c.titulo, n: x })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))
+      r.campos[k] = [...n].map(([id, x]) => ({ id, rotulo: nomes.get(id) || c.titulo, n: x })).sort(imtOrdem(c))
     }
   }
   for (const k of Object.keys(def.marcas || {})) r.marcas[k] = imtFiltrar(def, lista, { ...f, [k]: true }).length
@@ -54,8 +58,8 @@ function imtAgrupar(def, lista, por, fixadas = []) {
   const soltas = lista.filter(d => !fixa.has(d.id))
   if (c.opcoes) for (const [id, o] of Object.entries(c.opcoes)) junta(k === principal ? id : `${k}-${id}`, o, soltas.filter(d => c.valor(d) === id))
   else {
-    const nomes = new Map(soltas.map(d => [c.valor(d) || '', c.valor(d) ? c.nome(d) : c.sem || 'Sem informação']))
-    for (const [id, rotulo] of [...nomes].sort((a, b) => (!a[0]) - (!b[0]) || a[1].localeCompare(b[1], 'pt-BR'))) junta(`${k}-${id}`, { rotulo }, soltas.filter(d => (c.valor(d) || '') === id))
+    const nomes = [...new Map(soltas.map(d => [c.valor(d) || '', c.valor(d) ? (c.grupo || c.nome)(d) : c.sem || 'Sem informação']))].map(([id, rotulo]) => ({ id, rotulo }))
+    for (const { id, rotulo } of nomes.sort((a, b) => (!a.id) - (!b.id) || imtOrdem(c)(a, b))) junta(`${k}-${id}`, { rotulo }, soltas.filter(d => (c.valor(d) || '') === id))
   }
   return grupos
 }
@@ -65,18 +69,23 @@ function imtAgrupar(def, lista, por, fixadas = []) {
 //        topoAcoes(estreita) → html, pe() → html no fim dos filtros,
 //        linha(d) → { nome, titulo, meta (html), sit, nivel, extra (html) },
 //        buscar(id) → { data, error }, cabeca(d), topo(d), passo(d) → { texto, acao, rotulo, html }, corpo(d),
-//        acao(nome, d, botao), clique(ev), aoAbrir(id, auto), aoFechar(), msg(erro) }
+//        acao(nome, d, botao), clique(ev), aoAbrir(id, auto), aoFechar(), msg(erro), aoFiltrar(filtro), agruparDe: campo inicial }
+//
+// Ficha própria (cfg.propria = { titulo(), el, abrir(id, { auto }), fechar(), podeSair(), ocupada() }): quando a tela já tem uma ficha
+// pronta, usada também em outras páginas. A peça cuida só do lugar (coluna, gaveta, tela inteira) e da seleção. A ficha confere se
+// pode sair da atual e então chama T.receber(id); quando o título muda, T.titulo(); quando acaba com um item, T.terminou(id).
 function imtCriar(cfg) {
   const { id, def, textos: tx } = cfg
   const principal = Object.keys(def.campos)[0]
   const LARGA = cfg.larga || (cfg.fichaLarga ? 860 : 940), MEDIA = cfg.media || 680   // largura da ÁREA da página (o menu aberto tira 240 px)
   const el = s => document.getElementById(s ? `${id}-${s}` : id)
+  const propria = cfg.propria
   const vazio = () => ({ ...Object.fromEntries(Object.keys(def.campos).map(k => [k, ''])), ...Object.fromEntries(Object.keys(def.marcas || {}).map(k => [k, false])), busca: '' })
   const T = {
-    filtro: { ...vazio(), todas: false }, prefs: { agrupar: principal, semFiltros: false, semDetalhe: false, fixadas: {} }, fechados: new Set(),
-    grupos: [], largura: '', sel: null, det: null, detId: null, form: null, gaveta: false, filtrosAbertos: false,
+    filtro: { ...vazio(), todas: false }, prefs: { agrupar: cfg.agruparDe || principal, semFiltros: false, semDetalhe: false, fixadas: {} }, fechados: new Set(),
+    grupos: [], largura: '', sel: null, det: null, detId: null, form: null, gaveta: false, inteira: false, filtrosAbertos: false,
   }
-  let vez = 0, pedindo = false, origem = null, tBusca
+  let vez = 0, pedindo = false, origem = null, saiu = null, tBusca
 
   // Preferências da tela, neste aparelho. Fixadas são por pessoa: o computador pode ser dividido.
   try { Object.assign(T.prefs, JSON.parse(localStorage.getItem(cfg.chave) || '{}')) } catch (_) { /* padrão */ }
@@ -101,7 +110,7 @@ function imtCriar(cfg) {
   if (acoes) { acoes.className = 'imt-acoes'; acoes.addEventListener('click', clique) }
   document.addEventListener('keydown', async ev => {
     if (ev.key !== 'Escape' || !visivel() || document.querySelector('.modal-overlay.aberto') || (typeof guiaEstaAberto === 'function' && guiaEstaAberto())) return
-    if (T.form) { if (T.form.el.contains(document.activeElement) || T.gaveta) await cancelarForm() } else if (T.gaveta) fechar()
+    if (T.form) { if (T.form.el.contains(document.activeElement) || T.gaveta) await cancelarForm() } else if (T.gaveta) sair()
   })
   // no quadro seguinte: mudar as colunas dentro do aviso faz o navegador acusar "ResizeObserver loop"
   new ResizeObserver(() => requestAnimationFrame(medir)).observe(area)
@@ -112,7 +121,8 @@ function imtCriar(cfg) {
 
   // A casca é criada uma vez; depois só os filtros e a lista são refeitos. Assim a busca não perde o cursor e o
   // que está sendo digitado no detalhe não se apaga quando a lista muda.
-  function desenhar() {
+  // `item`: já abre este, em vez do primeiro da lista.
+  function desenhar(item) {
     if (!el()) {
       area.innerHTML = `<div class="imt" id="${id}">
         <button type="button" class="imt-aba imt-aba-filtros" data-imt="filtros-min" aria-label="Mostrar os filtros">${bico('chevron-right')}<span>Filtros</span></button>
@@ -125,17 +135,21 @@ function imtCriar(cfg) {
             <div class="imt-agrupar" role="group" aria-label="Agrupar por" id="${id}-agrupar"></div>
           </div>
           <div class="imt-atalhos" id="${id}-atalhos" role="group" aria-label="${esc(def.campos[principal].titulo)}"></div>
+          <div class="imt-recorte" id="${id}-recorte" role="status"></div>
           <div id="${id}-grupos"></div>
         </section>
         <button type="button" class="imt-aba imt-aba-detalhe" data-imt="detalhe-min" aria-label="Mostrar o detalhe">${bico('chevron-left')}<span>Detalhe</span></button>
         <div class="imt-vaga" id="${id}-vaga"></div>
       </div>`
-      el('filtros').addEventListener('change', ev => { const c = ev.target.dataset.imtMarca; if (c) { T.filtro[c] = ev.target.checked; pintar() } })
+      el('filtros').addEventListener('change', ev => { const { imtMarca: m, imtSel: s } = ev.target.dataset; if (m) T.filtro[m] = ev.target.checked; else if (s) T.filtro[s] = ev.target.value; else return; pintar() })
       el('busca').addEventListener('input', ev => { T.filtro.busca = ev.target.value; clearTimeout(tBusca); tBusca = setTimeout(pintar, 200) })
     }
     T.largura = ''
+    saiu = null
+    if (item) pedindo = true
     medir()
     pintar()
+    if (item) { pedindo = false; abrir(item) }
   }
 
   function erro(html) {
@@ -148,10 +162,13 @@ function imtCriar(cfg) {
   function medir() {
     if (!el() || !area.clientWidth) return
     // folga para não ficar trocando quando a barra de rolagem aparece e some no limite
+    // ficha própria: vai até o fim da janela, para os botões do pé ficarem à vista (offsetTop: sem o deslocamento da animação de entrada)
+    if (propria) { let y = 0; for (let e = area; e; e = e.offsetParent) y += e.offsetTop; area.style.setProperty('--imt-topo', y + 'px') }
     const w = area.clientWidth, lim = (n, atual) => w >= (atual ? n - 20 : n)
     const l = lim(LARGA, T.largura === 'larga') ? 'larga' : !cfg.fichaLarga && lim(MEDIA, T.largura === 'media') ? 'media' : 'estreita'
     if (l === T.largura) return
     T.largura = l
+    if (l !== 'larga') T.inteira = false   // sem coluna ao lado, já é a gaveta
     classes()
     porFicha()
     pintarAcoes()
@@ -161,23 +178,24 @@ function imtCriar(cfg) {
     const imt = el()
     if (!imt) return
     const col = cfg.fichaLarga ? 'estreita' + (T.largura === 'larga' ? ' dupla' : '') : T.largura
-    imt.className = `imt ${col}${T.prefs.semFiltros && !cfg.fichaLarga ? ' sem-filtros' : ''}${T.prefs.semDetalhe && !cfg.fichaLarga ? ' sem-detalhe' : ''}${T.filtrosAbertos ? ' filtros-abertos' : ''}${cfg.vaziaInteira && !cfg.lista().length ? ' vazia' : ''}`
+    imt.className = `imt ${col}${T.prefs.semFiltros && !cfg.fichaLarga ? ' sem-filtros' : ''}${T.prefs.semDetalhe && !cfg.fichaLarga ? ' sem-detalhe' : ''}${T.filtrosAbertos ? ' filtros-abertos' : ''}${semItens() ? ' vazia' : ''}${propria ? ' propria' : ''}`
     imt.querySelector('[data-imt="filtros-abrir"]').setAttribute('aria-expanded', String(T.filtrosAbertos))
   }
 
   // ── Lugar do detalhe ──
+  function semItens() { return !!cfg.vaziaInteira && !cfg.lista().length }
   function fixa() { return !!ficha.closest('.imt-vaga') }
   function semDetalhe() { return !cfg.fichaLarga && T.prefs.semDetalhe }
   function virarGaveta(aberta) {
-    ficha.className = `mesa-ov mesa-gaveta imt-gaveta imt-det${cfg.fichaLarga ? ' imt-gaveta-larga' : ''}${aberta ? ' aberta' : ''}`
+    ficha.className = `mesa-ov mesa-gaveta imt-gaveta imt-det${cfg.fichaLarga ? ' imt-gaveta-larga' : ''}${propria ? ' propria' : ''}${T.inteira ? ' inteira' : ''}${aberta ? ' aberta' : ''}`
     ficha.hidden = !aberta
     T.gaveta = aberta
   }
   function porFicha(tirar) {
     const vaga = el('vaga')
-    if (vaga && !tirar && T.largura === 'larga') {
+    if (vaga && !tirar && T.largura === 'larga' && !T.inteira && !semItens()) {
       if (fixa()) return
-      ficha.className = 'imt-col imt-det'
+      ficha.className = `imt-col imt-det${propria ? ' propria' : ''}`
       ficha.hidden = false
       T.gaveta = false
       vaga.appendChild(ficha)
@@ -185,24 +203,25 @@ function imtCriar(cfg) {
       else escolherPrimeira()
     } else if (fixa()) {
       document.body.appendChild(ficha)
-      virarGaveta(!!T.form)
+      virarGaveta(!!T.form || T.inteira || (!!propria && propria.ocupada()))
       recabecar()
     }
   }
   // Na coluna o detalhe nunca fica vazio havendo item: abre o primeiro da lista (o mais urgente).
   function escolherPrimeira() {
-    if (!fixa() || semDetalhe() || T.form || pedindo) return
+    if (!fixa() || semDetalhe() || T.form || pedindo || (propria && T.detId)) return   // ficha própria só sai de um item quando acaba com ele
     const lista = cfg.lista()
     if (T.sel && lista.some(d => d.id === T.sel)) { if (T.detId !== T.sel) abrir(T.sel, { auto: true }); return }
-    if (T.grupos.length) { abrir(T.grupos[0].itens[0].id, { auto: true }); return }
+    const primeira = T.grupos.flatMap(g => g.itens).find(d => d.id !== saiu)
+    if (primeira) { abrir(primeira.id, { auto: true }); return }
     T.sel = T.det = T.detId = null
     ficha.innerHTML = `<div class="imt-cab imt-det-cab"><h3 class="imt-cab-tit">Detalhe</h3></div><p class="imt-vazio">${esc(lista.length ? tx.escolha : tx.detalheVazio)}</p>`
   }
 
   function pintarAcoes() {
     const h = cfg.topoAcoes || (() => ''), estreita = T.largura === 'estreita', dentro = el('nova')
-    if (acoes) acoes.innerHTML = el() && !estreita ? h(false) : ''
-    if (dentro) dentro.innerHTML = estreita ? h(true) : ''
+    const alto = !estreita || semItens()   // sem itens, a lista não tem cabeçalho
+    for (const [onde, html] of [[acoes, el() && alto ? h(false) : ''], [dentro, alto ? '' : h(true)]]) if (onde && onde._html !== html) { onde.innerHTML = html; onde._html = html }
   }
 
   // Refaz um pedaço sem perder o foco do teclado: o botão com o mesmo data-k volta a ser o focado.
@@ -224,7 +243,8 @@ function imtCriar(cfg) {
       const on = T.filtro[campo] === o.id
       return `<button type="button" class="imt-op${on ? ' on' : ''}${o.urgente && o.n ? ' urgente' : ''}" aria-pressed="${on}" data-imt-op="${campo}" data-v="${esc(o.id)}" data-k="${campo}-${esc(o.id)}"><span>${esc(o.rotulo)}</span><span class="imt-n">${o.n}</span></button>`
     }
-    const blocos = Object.entries(def.campos).map(([k, c]) => fac.campos[k].length ? `<section class="imt-fac"><h3 class="imt-fac-tit">${esc(c.titulo)}</h3>${fac.campos[k].map(o => opcao(k, o)).join('')}</section>` : '').join('')
+    const suspensa = (k, c) => `<div class="imt-fac imt-fac-sel"><label class="imt-fac-tit" for="${id}-sel-${k}">${esc(c.titulo)}</label><select class="form-control" id="${id}-sel-${k}" data-imt-sel="${k}" data-k="sel-${k}"><option value="">${esc(c.todos)}</option>${fac.campos[k].map(o => `<option value="${esc(o.id)}"${T.filtro[k] === o.id ? ' selected' : ''}>${esc(o.rotulo)} (${o.n})</option>`).join('')}</select></div>`
+    const blocos = Object.entries(def.campos).map(([k, c]) => c.todos ? suspensa(k, c) : fac.campos[k].length ? `<section class="imt-fac"><h3 class="imt-fac-tit">${esc(c.titulo)}</h3>${fac.campos[k].map(o => opcao(k, o)).join('')}</section>` : '').join('')
     const marcas = Object.entries(def.marcas || {}).map(([k, m]) => `<label class="imt-marca"><input type="checkbox" data-imt-marca="${k}" data-k="m-${k}"${T.filtro[k] ? ' checked' : ''}><span>${esc(m.rotulo)}</span><span class="imt-n">${fac.marcas[k]}</span></label>`).join('')
     const fim = marcas + limpar('limpar')
     trocar(el('filtros'), `<div class="imt-cab"><h2 class="imt-cab-tit">Filtros</h2><button type="button" class="imt-min" data-imt="filtros-min" data-k="min">Minimizar</button></div>
@@ -239,9 +259,16 @@ function imtCriar(cfg) {
     trocar(el('grupos'), (T.grupos.length ? T.grupos.map(grupoHTML).join('')
       : `<div class="imt-vazio">${lista.length ? `<p>${esc(tx.semFiltro)}</p>` : `<p>${tx.vazia()}</p>`}${limpar('limpar2')}</div>`)
       + (antigas ? `<div class="imt-pe"><button type="button" class="btn btn-sm btn-secondary" data-imt="todas" data-k="todas">${esc(tx.antigas(antigas, T.filtro.todas))}</button></div>` : ''))
+    // filtros atrás do botão: quantos estão ligados e quanto sobrou
+    const ligados = Object.keys(vazio()).filter(k => k !== 'busca' && T.filtro[k]).length, sobra = T.grupos.reduce((s, g) => s + g.itens.length, 0)
+    el().querySelector('[data-imt="filtros-abrir"]').textContent = ligados ? `Filtros (${ligados})` : 'Filtros'
+    trocar(el('recorte'), temFiltro() && sobra ? `<span>${sobra} de ${lista.length - (T.filtro.todas ? 0 : antigas)}</span>${limpar('limpar3')}` : '')
     classes()
+    porFicha()
+    pintarAcoes()
     marcarSelecionada()
     escolherPrimeira()
+    if (cfg.aoFiltrar) cfg.aoFiltrar(T.filtro)
   }
 
   function grupoHTML(g) {
@@ -304,7 +331,8 @@ function imtCriar(cfg) {
       T.prefs.semDetalhe = !T.prefs.semDetalhe; gravar(); classes(); marcarSelecionada(); escolherPrimeira()
       const alvo = T.prefs.semDetalhe ? el().querySelector('.imt-aba-detalhe') : ficha.querySelector('.imt-min')
       if (alvo) alvo.focus()
-    } else if (a === 'fechar') { if (await podeDescartar()) fechar() }
+    } else if (a === 'fechar') sair()
+    else if (a === 'ampliar') ampliar(!T.inteira)
     else if (a === 'cancelar-form') cancelarForm()
   }
 
@@ -312,20 +340,15 @@ function imtCriar(cfg) {
   // auto = a tela escolheu sozinha (primeira da lista): não mexe no endereço nem no foco.
   // manter = o mesmo item lido de novo depois de uma ação: sem esqueleto e na mesma altura.
   async function abrir(item, { auto = false, manter = false } = {}) {
+    if (propria) {
+      pedindo = true
+      try { await propria.abrir(item, { auto }) } finally { pedindo = false }
+      return
+    }
     if (!(await podeDescartar())) return
     const minha = ++vez, topo = manter && T.sel === item ? (ficha.querySelector('.imt-det-corpo') || {}).scrollTop : null
-    T.sel = item
     pedindo = true
-    if (fixa()) {
-      if (semDetalhe() && !auto) { T.prefs.semDetalhe = false; gravar(); classes() }
-    } else if (!T.gaveta) {
-      origem = document.activeElement
-      virarGaveta(false)
-      ficha.hidden = false
-      T.gaveta = true
-      requestAnimationFrame(() => { if (T.gaveta) ficha.classList.add('aberta') })
-    }
-    marcarSelecionada(!auto)
+    selecionar(item, auto)
     if (topo === null) {
       T.det = T.detId = null
       ficha.innerHTML = `${cabecaHTML('Carregando…')}<div class="imt-det-corpo">${skeletonBlocoHTML(8)}</div>`
@@ -342,8 +365,64 @@ function imtCriar(cfg) {
     T.detId = item
     fichaDesenhar()
     if (topo) ficha.querySelector('.imt-det-corpo').scrollTop = topo
-    if (T.gaveta && topo === null) { const f = ficha.querySelector('.imt-fechar'); if (f) f.focus() }
+    if (T.gaveta && topo === null) focarFechar()
     if (!auto && cfg.aoAbrir) cfg.aoAbrir(item)
+  }
+  function focarFechar() { const f = ficha.querySelector('.imt-fechar'); if (f) f.focus() }
+  // Marca a linha e deixa o detalhe à vista: na coluna ou abrindo a gaveta.
+  function selecionar(item, auto) {
+    T.sel = item
+    if (fixa()) {
+      if (semDetalhe() && !auto) { T.prefs.semDetalhe = false; gravar(); classes() }
+    } else if (!T.gaveta) {
+      origem = document.activeElement
+      virarGaveta(false)
+      ficha.hidden = false
+      T.gaveta = true
+      requestAnimationFrame(() => { if (T.gaveta) ficha.classList.add('aberta') })
+    }
+    marcarSelecionada(!auto)
+  }
+
+  // ── Ficha própria da tela ──
+  function receber(item, { auto = false } = {}) {
+    T.detId = item
+    T.det = { id: item }
+    const abriu = !fixa() && !T.gaveta
+    selecionar(item, auto)
+    if (propria.el.closest('.imt-det') !== ficha) {
+      ficha.innerHTML = `${cabecaHTML(propria.titulo())}<div class="imt-det-corpo"></div>`
+      ficha.lastElementChild.appendChild(propria.el)
+    }
+    if (abriu) focarFechar()
+    if (!auto && cfg.aoAbrir) cfg.aoAbrir(item)
+  }
+  // Na coluna, passa para o item seguinte da lista; na gaveta, fecha.
+  function terminou(item) {
+    const ordem = T.grupos.flatMap(g => g.itens.map(d => d.id)), i = ordem.indexOf(item), foco = document.activeElement, solto = !foco || foco === document.body || ficha.contains(foco) || !foco.getClientRects().length   // o botão de salvar e a janela da senha somem
+    T.det = T.detId = null
+    T.sel = ordem[i + 1] || ordem[i - 1] || null
+    saiu = item
+    if (T.inteira) ampliar(false)
+    if (T.gaveta) { T.sel = item; fechar(); return }
+    if (cfg.aoFechar) cfg.aoFechar()
+    escolherPrimeira()
+    const linha = solto && T.sel && el('grupos').querySelector(`[data-imt-abrir="${CSS.escape(T.sel)}"]`)
+    if (linha) linha.focus({ preventScroll: true })
+  }
+  // A ficha por cima da página toda, sem perder nada do que está nela.
+  function ampliar(sim) {
+    T.inteira = sim
+    if (!sim) virarGaveta(false)
+    porFicha()
+    recabecar()
+    const b = ficha.querySelector('[data-imt="ampliar"]')
+    if (b) b.focus({ preventScroll: true })
+  }
+  async function sair() {
+    if (T.inteira) ampliar(false)
+    else if (propria) propria.fechar()
+    else if (await podeDescartar()) fechar()
   }
   function fichaDesenhar() {
     const p = passoHTML()
@@ -361,11 +440,14 @@ function imtCriar(cfg) {
     if (volta) volta.focus()
   }
   function cabecaHTML(titulo) {
-    return `<div class="imt-cab imt-det-cab"><h3 class="imt-cab-tit imt-prot">${esc(titulo)}</h3>${fixa()
+    const amplia = !!propria && T.largura === 'larga' && !semItens()
+    return `<div class="imt-cab imt-det-cab"><h3 class="imt-cab-tit imt-prot">${esc(titulo)}</h3>${amplia
+      ? `<button type="button" class="imt-min" data-imt="ampliar" aria-pressed="${T.inteira}">${T.inteira ? 'Voltar à lista' : 'Tela cheia'}</button>` : fixa()
       ? (cfg.fichaLarga ? '' : '<button type="button" class="imt-min" data-imt="detalhe-min">Minimizar</button>')
       : `<button type="button" class="imt-cab-b imt-fechar" data-imt="fechar" data-fechar aria-label="Fechar">${bico('x')}</button>`}</div>`
   }
-  function recabecar() { const c = ficha.querySelector('.imt-det-cab'); if (c && T.det) c.outerHTML = cabecaHTML(cfg.cabeca(T.det)) }
+  function recabecar() { const c = ficha.querySelector('.imt-det-cab'); if (c && (propria || T.det)) c.outerHTML = cabecaHTML(propria ? propria.titulo() : cfg.cabeca(T.det)) }
+  function titulo() { const t = ficha.querySelector('.imt-cab-tit'); if (t) t.textContent = propria.titulo() }
 
   // Próximo passo: uma frase e UM botão principal (amarelo).
   function passoHTML() {
@@ -400,6 +482,7 @@ function imtCriar(cfg) {
   }
   // Trocar de item, fechar ou cancelar com algo digitado pergunta antes.
   async function podeDescartar() {
+    if (propria) return propria.podeSair()
     if (T.form && T.form.sujo && !(await sigucConfirmar({ titulo: 'Descartar o que foi digitado?', texto: 'O registro ainda não foi salvo.', ok: 'Descartar', cancelar: 'Continuar digitando', perigo: true }))) return false
     if (T.form) fecharForm()
     return true
@@ -413,7 +496,7 @@ function imtCriar(cfg) {
   // Aba da página: some com os botões do topo e com a gaveta aberta.
   function mostrar(v) { if (acoes) acoes.hidden = !v; if (!v) fechar(true); else medir() }
 
-  return Object.assign(T, { desenhar, pintar, erro, abrir, fechar, formulario, podeDescartar, mostrar })
+  return Object.assign(T, { desenhar, pintar, erro, abrir, fechar, formulario, podeDescartar, mostrar, receber, terminou, titulo })
 }
 
 // ── Janela ──────────────────────────────────────────────────────────

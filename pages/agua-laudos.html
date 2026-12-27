@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../css/agua-painel.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/agua-painel-mesa.css">
+<link rel="stylesheet" href="../css/lista-detalhe.css">
 <link rel="stylesheet" href="../css/agua-mesa.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -30,104 +31,8 @@
 </head>
 <body class="mesa">
 <div id="app"></div>
-
-<script>
-// ── Qualidade da Água · fila de laudos ────────────────────────
-// Toda coleta com status 'aguardando_lab'. O lançamento é a ficha (js/agua-ficha.js), de uma em uma ou em lote
-// (js/agua-lote.js). Aqui ficam só a fila, os filtros (no endereço) e o leitor do QR da etiqueta.
-
-let _fila = [], _podeEditar = false
-
-;(async function () {
-  const usuario = await carregarUsuario()
-  if (!usuario) { window.location.href = '../index.html'; return }
-
-  const { data: nivel } = await db.rpc('nivel_efetivo', { p_usuario: usuario.id, p_modulo_chave: 'agua' })
-  if (!nivel || nivel === 'sem_acesso') {
-    document.body.innerHTML = '<div class="mesa-sem-acesso">Você não tem acesso ao módulo Qualidade da Água.</div>'
-    return
-  }
-  _podeEditar = nivel === 'editar'
-  const filtros = aguaLerEndereco()
-
-  document.getElementById('app').innerHTML =
-    gerarLayout('Qualidade da Água — Laudos', 'agua-laudos') +
-    `<div class="fade-in adash">
-      <p class="aq-intro">Coletas que já vieram do campo e esperam o laudo do laboratório, da mais antiga para a mais nova.</p>
-      <div class="aq-barra aq-mb12">
-        ${_podeEditar ? `<button class="btn btn-primary" id="lz-btn-lote" onclick="lzLote()">${bico('upload')} Enviar laudos</button>` : ''}
-        <button class="btn btn-secondary" id="lz-btn-scan" onclick="lzEscanearQR()" style="display:none">${bico('camera')} Escanear QR</button>
-        <input class="form-control aq-busca" id="lz-filtro" placeholder="Ponto, rio ou código" aria-label="Filtrar coletas" value="${esc(filtros.q || '')}" oninput="renderFila()">
-        <select class="form-control" id="lz-campanha" aria-label="Campanha" onchange="renderFila()"></select>
-        <span id="lz-contador" class="aq-contador" role="status"></span>
-      </div>
-      <div class="card aq-mb16"><div class="table-wrap"><div class="table-scroll">
-        <table>
-          <thead><tr><th>Código</th><th>Ponto</th><th>Campanha</th><th>Data da coleta</th><th>Esperando há</th><th class="aq-acao">Ações</th></tr></thead>
-          <tbody id="tbody-fila">${skeletonTabelaHTML(6, 6)}</tbody>
-        </table>
-      </div></div></div>
-      <div id="lz-kpis"></div>
-    </div>` +
-    '</div></div></div>'
-
-  carregarLogosSidebar()
-  document.getElementById('lz-btn-scan').style.display = qrScannerSuportado() ? '' : 'none'
-  await carregarFila(filtros.campanha)
-  if (filtros.coleta) abrirLaudo(filtros.coleta)
-})()
-
-// A etiqueta do frasco traz só o texto do código. Achou, abre a ficha, esteja a coleta em que situação estiver.
-async function lzEscanearQR() {
-  const codigo = await qrScannerAbrir({ titulo: 'Escanear etiqueta da amostra' })
-  if (!codigo) return
-  const { data, error } = await db.from('agua_coletas').select('id, status').eq('codigo_amostra', codigo).is('excluido_em', null).maybeSingle()
-  if (error) { toast('Sem resposta do servidor. Tente de novo.', 'error'); return }
-  if (!data) { toast(`Código "${codigo}" não encontrado.`, 'error'); return }
-  if (data.status !== 'aguardando_lab') toast(`Esta coleta já saiu da fila: ${AGUA_SITUACAO[data.status].toLowerCase()}.`, 'info')
-  abrirLaudo(data.id)
-}
-
-async function carregarFila(campanha) {
-  const [{ data, error }, { data: statusRows }] = await Promise.all([
-    db.from('vw_agua_coletas_detalhe').select('*').eq('status', 'aguardando_lab').order('data_coleta'),
-    db.from('agua_coletas').select('status').is('excluido_em', null),
-  ])
-  if (error) { toast(error.message || 'Erro ao carregar a fila', 'error'); return }
-  _fila = data || []
-  const sel = document.getElementById('lz-campanha'), atual = campanha || sel.value
-  const camps = Object.values(Object.fromEntries(_fila.map(c => [c.campanha_mes, c]))).sort((a, b) => String(b.campanha_mes).localeCompare(a.campanha_mes))
-  sel.innerHTML = '<option value="">Todas as campanhas</option>' + camps.map(c => `<option value="${esc(c.campanha_mes)}">${esc(aguaCampanhaTexto(c))}</option>`).join('')
-  if (camps.some(c => c.campanha_mes === atual)) sel.value = atual
-  document.getElementById('lz-kpis').innerHTML = aguaKpisFilaHTML(_fila, c => `${c.ponto_nome} (${c.codigo_ana})`, aguaContarPorStatus(statusRows), 'lz-kpis')
-  renderFila()
-}
-
-function lzVisiveis() {
-  const termo = document.getElementById('lz-filtro').value.trim().toLowerCase(), campanha = document.getElementById('lz-campanha').value
-  return _fila.filter(c => (!campanha || c.campanha_mes === campanha)
-    && (!termo || [c.ponto_nome, c.ponto_rio, c.codigo_ana, c.codigo_amostra].some(t => (t || '').toLowerCase().includes(termo))))
-}
-
-function renderFila() {
-  const lista = lzVisiveis(), filtrada = lista.length !== _fila.length
-  aguaGravarEndereco({ q: document.getElementById('lz-filtro').value.trim(), campanha: document.getElementById('lz-campanha').value })
-  document.getElementById('lz-contador').textContent = _fila.length ? `${lista.length} de ${_fila.length} esperando laudo` : ''
-  document.getElementById('tbody-fila').innerHTML = lista.map(c => {
-    const dias = aguaDiasDesdeColeta(c.data_coleta)
-    return `<tr>
-      <td class="mono aq-mono-p">${esc(c.codigo_amostra || '—')}</td>
-      <td>${esc(c.ponto_nome)} <span class="aq-sub">(${esc(c.codigo_ana)})</span>${aFaltasTexto(c.faltas_motivos) ? `<div class="aq-sub-bloco">${esc(aFaltasTexto(c.faltas_motivos))}</div>` : ''}</td>
-      <td class="aq-pequeno" title="${esc(c.campanha_rotulo || '')}">${esc(c.campanha_nome || '—')}</td>
-      <td class="aq-pequeno">${aguaCampoTexto('data_coleta', c.data_coleta)}</td>
-      <td><span class="badge ${dias > 30 ? 'badge-erro' : dias > 15 ? 'badge-ouro' : 'badge-cinza'}">${dias} dia${dias === 1 ? '' : 's'}</span></td>
-      <td class="aq-acao"><button class="btn btn-xs ${_podeEditar ? 'btn-primary' : 'btn-ghost'}" onclick="abrirLaudo('${esc(c.id)}')">${_podeEditar ? 'Lançar laudo' : 'Ver'}</button></td>
-    </tr>`
-  }).join('') || `<tr><td colspan="6" class="aq-vazio">${filtrada ? 'Nenhuma coleta com esses filtros.' : 'Nenhuma coleta esperando laudo.'}</td></tr>`
-}
-
-function abrirLaudo(id) { return aguaFichaAbrir(id, { lista: lzVisiveis().map(c => c.id), aoSalvar: () => carregarFila() }) }
-function lzLote() { return aguaLoteAbrir({ coletas: _fila, aoSalvar: () => carregarFila() }) }
-</script>
+<script src="../js/lista-detalhe.js"></script>
+<script src="../js/agua-fila.js"></script>
+<script src="../js/agua-laudos.js"></script>
 </body>
 </html>

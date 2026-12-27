@@ -126,13 +126,13 @@ const lote = (page, o) => abrirMesa(page, 'agua-laudos', { hoje: HOJE, coletas: 
 
 test('sugestão da coleta de cada página: a que confere escolhe primeiro, e nenhuma coleta serve a duas páginas', async ({ page }) => {
   await lote(page);
-  await expect(page.locator('#tbody-fila tr')).toHaveCount(3);
+  await expect(page.locator('#lz-grupos .imt-linha')).toHaveCount(3);
   const r = await page.evaluate(() => aguaLaudoSugerir([
     { pagina: 1, lido: { data_coleta: 'xx', procedencia: 'Rio Iquiri / Senador Guiomard' } },            // data ilegível
     { pagina: 2, lido: { data_coleta: '15/09/2025', procedencia: 'Rio Iquiri / Senador Guiomard' } },    // confere
     { pagina: 3, lido: { data_coleta: '15/09/2025', procedencia: 'Rio Acre / Brasiléia' } },             // ninguém espera
     { pagina: 4, lido: { data_coleta: '', procedencia: 'Rio Acre / Xapuri' } },                          // única possível
-  ], _fila, window.__bd.tabelas.agua_pontos_coleta).map(f => [f.sugerida, f.nivel]));
+  ], AQF.lista, window.__bd.tabelas.agua_pontos_coleta).map(f => [f.sugerida, f.nivel]));
   expect(r).toEqual([[null, null], ['A', 'confere'], [null, null], ['C', 'nao_confirmado']]);
 });
 
@@ -163,7 +163,8 @@ test('PDF de verdade com dois laudos: acha as coletas, abre um depois do outro e
   await expect(page.locator('#fi-salvar')).toHaveText('Salvar laudo');
   await page.click('#fi-depois');
   await page.getByRole('button', { name: 'Deixar para depois' }).last().click();
-  await expect(page.locator('#ficha')).not.toHaveClass(/aberto/);
+  await expect(page.locator('#fi-andar')).not.toContainText('Laudo');       // acabou o lote: volta à fila, na coleta seguinte
+  await expect(page.locator('#lz-grupos .imt-linha.sel')).toContainText('Xapuri');
   const bd = await page.evaluate(() => ({ gravou: window.__bd.gravou, subiu: window.__bd.subiu }));
   expect(bd.gravou).toHaveLength(1);
   expect(bd.gravou[0]).toMatchObject({ p_id: 'B', p_campos: { status: 'completo', laudo_arquivo: { nome: 'laudos (página 1).pdf' } } });
@@ -181,12 +182,14 @@ test('fila vazia e laboratório sem modelo dizem o que fazer', async ({ page }) 
 
 test('filtros da fila e da conferência ficam no endereço', async ({ page }) => {
   await lote(page, { busca: '?q=xapuri' });
-  await expect(page.locator('#tbody-fila tr')).toHaveCount(1);
-  await page.fill('#lz-filtro', 'guiomard');
+  await expect(page.locator('#lz-grupos .imt-linha')).toHaveCount(1);
+  await page.fill('#lz-busca', 'guiomard');
   await expect(page).toHaveURL(/q=guiomard/);
   await abrirMesa(page, 'agua-conferencia', { busca: '?rio=Rio+Acre', coletas: COLETAS.map(c => ({ ...c, status: 'quarentena' })) });
-  await expect(page.locator('#ag-f-rio')).toHaveValue('Rio Acre');
-  await expect(page.locator('#ag-contador')).toContainText('(filtrado)');
+  await expect(page.locator('#ag-sel-rio')).toHaveValue('Rio Acre');
+  await expect(page.locator('#ag [data-imt="filtros-abrir"]')).toHaveText('Filtros (1)');
+  const n = await page.locator('#ag-grupos .imt-linha').count();
+  await expect(page.locator('#ag-recorte')).toContainText(`${n} de ${COLETAS.length}`);
 });
 
 test('aba do cadastro de pontos também vai no endereço', async ({ page }) => {
