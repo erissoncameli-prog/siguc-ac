@@ -6,6 +6,31 @@ function formatDataHora(iso) { return imtDataHora(iso) }
 const frmUn = medidor => medidor === 'horimetro' ? 'h' : 'km'
 const frmVeiculo = d => [d.modelo || d.veiculo_modelo, d.placa || d.veiculo_placa].filter(Boolean).join(' · ') || 'Sem veículo'
 
+// ── Prazos ──────────────────────────────────────────────────────────
+// Dias até a data (negativo = já passou), pelo dia deste computador
+const frmDias = d => d ? Math.round((Date.parse(String(d).slice(0, 10) + 'T12:00:00') - Date.parse(imtDia() + 'T12:00:00')) / 864e5) : null
+const FRM_AVISO = 30   // o mesmo prazo do aviso automático (migration 205)
+const frmVencendo = d => { const n = frmDias(d); return n === null ? '' : n < 0 ? 'vencido' : n <= FRM_AVISO ? 'perto' : 'ok' }
+function frmVence(d) {
+  const n = frmDias(d)
+  return n === null ? 'Sem vencimento' : n < 0 ? `Venceu em ${formatData(d)}` : n === 0 ? 'Vence hoje' : n <= FRM_AVISO ? `Vence em ${imtQtd(n, 'dia', 'dias')}` : `Vale até ${formatData(d)}`
+}
+// Revisão programada: 'vencido' | 'proximo' (últimos 10% do uso ou 15 dias) | 'ok'
+function frmRevisao(p) {
+  const uso = p.restante_uso, dias = p.restante_dias
+  if ((uso != null && uso <= 0) || (dias != null && dias <= 0)) return 'vencido'
+  if ((uso != null && uso <= p.intervalo_km * 0.1) || (dias != null && dias <= 15)) return 'proximo'
+  return 'ok'
+}
+function frmRevisaoPrazo(p) {
+  const s = frmRevisao(p), un = frmUn(p.medidor), uso = p.restante_uso, dias = p.restante_dias
+  if (s === 'vencido') return `Atrasada ${uso != null && uso <= 0 ? `${formatNum(Math.abs(uso), 0)} ${un}` : imtQtd(Math.abs(dias), 'dia', 'dias')}`
+  if (s === 'proximo') return `Faltam ${uso != null && uso <= p.intervalo_km * 0.1 ? `${formatNum(uso, 0)} ${un}` : imtQtd(dias, 'dia', 'dias')}`
+  return 'Em dia'
+}
+// Outra aba de Administrar, já no item: a tela da Frota pode estar aberta sozinha ou dentro do quadro
+const frmAba = (aba, item, rotulo, classe = 'btn btn-sm btn-secondary') => `<a class="${classe}" target="_top" href="frota-administrar.html#${aba}${item ? '?item=' + encodeURIComponent(item) : ''}">${esc(rotulo)}</a>`
+
 // ── Ligações para fora ──────────────────────────────────────────────
 // Onde o aparelho do motorista estava: só aparece aqui, nunca no app.
 const frmMapa = (lat, lng) => lat == null || lng == null ? '' : ` <a class="imt-link" href="https://www.google.com/maps?q=${Number(lat)},${Number(lng)}" target="_blank" rel="noopener">Ver no mapa</a>`

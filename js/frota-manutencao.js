@@ -18,26 +18,13 @@ const FMN_OS_STATUS = { aberta: 'Aberta', em_andamento: 'Em andamento', concluid
 const fmnAberta = o => o.status === 'aberta' || o.status === 'em_andamento'
 
 // ── Regras (puras) ──────────────────────────────────────────────────
-// Revisão: 'vencido' | 'proximo' (últimos 10% do uso ou 15 dias) | 'ok'
-function fmnSituacao(p) {
-  const uso = p.restante_uso, dias = p.restante_dias
-  if ((uso != null && uso <= 0) || (dias != null && dias <= 0)) return 'vencido'
-  if ((uso != null && uso <= p.intervalo_km * 0.1) || (dias != null && dias <= 15)) return 'proximo'
-  return 'ok'
-}
-function fmnPrazo(p) {
-  const s = fmnSituacao(p), un = frmUn(p.medidor), uso = p.restante_uso, dias = p.restante_dias
-  if (s === 'vencido') return `Atrasada ${uso != null && uso <= 0 ? `${formatNum(Math.abs(uso), 0)} ${un}` : imtQtd(Math.abs(dias), 'dia', 'dias')}`
-  if (s === 'proximo') return `Faltam ${uso != null && uso <= p.intervalo_km * 0.1 ? `${formatNum(uso, 0)} ${un}` : imtQtd(dias, 'dia', 'dias')}`
-  return 'Em dia'
-}
 // As três origens viram itens iguais. Revisão com ordem aberta já está sendo cuidada: não aparece como atrasada.
 function fmnJuntar(defeitos, ordens, planos) {
   const abertas = new Map(ordens.filter(o => fmnAberta(o) && o.plano_id).map(o => [o.plano_id, o]))
   return [
     ...defeitos.map(d => ({ id: 'd:' + d.id, tipo: 'defeito', passo: 'defeito', vez: Date.parse(d.criado_em), d })),
     ...ordens.map(d => ({ id: 'o:' + d.id, tipo: 'ordem', passo: fmnAberta(d) ? 'oficina' : 'feito', vez: (fmnAberta(d) ? 1 : -1) * Date.parse(d.data_conclusao || d.data_abertura || d.criado_em), d })),
-    ...planos.map(d => ({ id: 'p:' + d.id, tipo: 'revisao', ordem: abertas.get(d.id) || null, passo: abertas.has(d.id) ? 'oficina' : { vencido: 'vencida', proximo: 'proxima', ok: 'dia' }[fmnSituacao(d)], vez: d.restante_dias ?? 9999, d })),
+    ...planos.map(d => ({ id: 'p:' + d.id, tipo: 'revisao', ordem: abertas.get(d.id) || null, passo: abertas.has(d.id) ? 'oficina' : { vencido: 'vencida', proximo: 'proxima', ok: 'dia' }[frmRevisao(d)], vez: d.restante_dias ?? 9999, d })),
   ]
 }
 function fmnGasto(ordens, dias = 30, agora = Date.now()) {
@@ -107,7 +94,7 @@ function fmnSit(x) {
   if (x.tipo === 'defeito') return ['Defeito comunicado', 'erro']
   if (x.tipo === 'ordem') return [FMN_OS_STATUS[d.status] || d.status, { aberta: 'alerta', em_andamento: 'info', concluida: 'feito' }[d.status] || 'neutro']
   if (x.ordem) return ['Ordem aberta', 'info']
-  return [fmnPrazo(d), { vencida: 'erro', proxima: 'alerta', dia: 'feito' }[x.passo]]
+  return [frmRevisaoPrazo(d), { vencida: 'erro', proxima: 'alerta', dia: 'feito' }[x.passo]]
 }
 const fmnCurto = (t, n = 80) => { const s = String(t || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s }
 function fmnLinha(x) {
@@ -148,7 +135,7 @@ function fmnCorpo(x) {
     const cada = [d.intervalo_km != null ? `${formatNum(d.intervalo_km, 0)} ${un}` : '', d.intervalo_meses != null ? imtQtd(d.intervalo_meses, 'mês', 'meses') : ''].filter(Boolean).join(' ou ')
     const ultima = [d.ultima_execucao_km != null ? `${formatNum(d.ultima_execucao_km, 1)} ${un}` : '', d.ultima_execucao_data ? formatData(d.ultima_execucao_data) : ''].filter(Boolean).join(' · ')
     const resta = [d.restante_uso != null ? `${formatNum(d.restante_uso, 0)} ${un}` : '', d.restante_dias != null ? imtQtd(d.restante_dias, 'dia', 'dias') : ''].filter(Boolean).join(' ou ')
-    return imtSec('A revisão', imtDl([['Fazer a cada', cada], ['Última vez', ultima || 'Não informada'], ['Medidor hoje', d.uso_atual != null ? `${formatNum(d.uso_atual, 1)} ${un}` : ''], ['Falta', fmnSituacao(d) === 'vencido' ? `<span class="imt-erro">${esc(fmnPrazo(d))}</span>` : resta], ['Observação', esc(d.observacoes || '')]]))
+    return imtSec('A revisão', imtDl([['Fazer a cada', cada], ['Última vez', ultima || 'Não informada'], ['Medidor hoje', d.uso_atual != null ? `${formatNum(d.uso_atual, 1)} ${un}` : ''], ['Falta', frmRevisao(d) === 'vencido' ? `<span class="imt-erro">${esc(frmRevisaoPrazo(d))}</span>` : resta], ['Observação', esc(d.observacoes || '')]]))
       + outras(bt('editar', 'Editar') + (x.ordem || x.passo !== 'dia' ? '' : bt('abrir-os', 'Abrir ordem de serviço')) + bt('inativar', 'Parar de lembrar'))
   }
   const plano = d.plano_id && FMN.planos.find(p => p.id === d.plano_id)
@@ -315,4 +302,4 @@ function fmnJanelaOS(o = {}, itensAntes = [], defeito = null) {
   })
 }
 
-if (typeof module !== 'undefined') module.exports = { fmnSituacao, fmnJuntar, fmnGasto, fmnDef }
+if (typeof module !== 'undefined') module.exports = { fmnJuntar, fmnGasto, fmnDef }

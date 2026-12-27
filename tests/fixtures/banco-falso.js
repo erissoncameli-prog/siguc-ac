@@ -54,6 +54,7 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
       const q = new Proxy({}, { get(_, k) {
         if (k === 'then') return (ok, er) => Promise.resolve(rodar()).then(ok, er)
         if (k === 'eq') return (c, v) => { filtros.push(d => d[c] === undefined ? c !== 'id' : d[c] === v); return q }
+        if (k === 'is') return (c, v) => { filtros.push(d => (d[c] ?? null) === v); return q }
         if (k === 'in') return (c, l) => { filtros.push(d => l.includes(d[c])); return q }
         if (k === 'ilike') return (c, v) => { const t = v.replace(/%/g, '').toLowerCase(); filtros.push(d => String(d[c] || '').toLowerCase().includes(t)); return q }
         if (k === 'range') return (a, b) => { faixa = [a, b]; return q }

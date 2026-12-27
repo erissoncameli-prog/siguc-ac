@@ -32,11 +32,13 @@ const { coleta } = require('./fixtures/agua-mesa.js')
 const F = require('./fixtures/frota-mesa.js')
 const V = require('./fixtures/validacoes.js')
 const C = require('./fixtures/cadastros.js')
+const FC = require('./fixtures/frota-cadastros.js')
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
   'frota-solicitar': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] }, 'frota-viagens': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] },
   'frota-manutencao': { vw_frota_comunicados_manutencao: [F.comunicado('c1')] }, 'frota-abastecimentos': { vw_frota_abastecimentos_detalhe: [F.abastecimento('b1')] },
+  'frota-veiculos': C.porTabela(FC.veiculos), 'frota-contratos': C.porTabela(FC.contratos), 'frota-inspecoes': C.porTabela(FC.inspecoes),
   'usuarios': C.porTabela(C.usuarios), 'unidades': C.porTabela(C.unidades), 'estrutura-organizacional': C.porTabela(C.estrutura),
   'admin-brigadas': C.porTabela(C.brigadas), 'admin-biomonitor': C.porTabela(C.biomonitor), 'biomonitor-bercarios': C.porTabela(C.bercarios),
   'configuracoes': { config_sistema: [{ dados: { tela_inicial: { itens: [{ tipo: 'foto', url: '/data/tela-inicial/sagui-imperador.webp', legenda: 'Sagui', credito: 'Autor' }] } } }] },
@@ -61,8 +63,8 @@ const TELAS = {
   'dashboard-executivo': '.nivel-tabs', 'unidades': '#unic-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
   'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
-  'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#tbody-fontes',
-  'frota-veiculos': '#aba-veiculos', 'frota-inspecoes': '#tbody-itens', 'frota-desempenho': '#tbody-pendentes',
+  'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#fcoc-grupos .imt-linha',
+  'frota-veiculos': '#fvei-grupos .imt-linha', 'frota-inspecoes': '#fisf-area > *', 'frota-desempenho': '#tbody-pendentes',
   'validacao-campo': '#vca-grupos .imt-linha', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#abrb-grupos .imt-linha',
   'biomonitor-validacao': '#bnv-grupos .imt-linha', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#ber-grupos .imt-linha', 'biomonitor-equipamentos': '#beqm-grupos .imt-linha',
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#bammonitores-grupos .imt-linha',
@@ -264,12 +266,11 @@ test('Administrar Frota: a ajuda acompanha a aba, o guia abre a aba em tela inte
   await expect(guia(page, 'frota-nova-os')).toHaveCount(0)
   await guia(page, 'frota-contrato', true).click()
   await page.waitForURL(/frota-contratos\.html/)
-  await expect(titulo(page)).toHaveText('A fonte já existe?', { timeout: 15000 })
-  await prox(page).click()
-  await page.locator('[onclick="abrirContrato(null)"]').click()
+  await expect(titulo(page)).toHaveText('Abra o contrato', { timeout: 15000 })
+  await page.locator('[data-cad-novo="fcoc"]').click()
   await expect(titulo(page)).toHaveText('Número')
   await page.keyboard.press('Escape')
-  await page.locator('#modal-contrato .modal-close').click()
+  await page.locator('.imt-janela .modal-close').click()
   await abrirAjuda(page)
   await page.getByRole('link', { name: 'Voltar para Administrar Frota' }).click()
   await expect(page.locator('#fa-tab-contratos')).toHaveAttribute('aria-selected', 'true')

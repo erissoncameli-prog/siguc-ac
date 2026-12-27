@@ -1,7 +1,6 @@
 // Ajuda — Frota (Setor de Transporte): 5 telas do menu e as 6 abas de Administrar Frota.
 // Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
-  const jan = (abrir, janela, modal) => ({ abrir: `[onclick="${abrir}"]`, janela, fechar: `#${modal} .modal-close` })
   // Nas telas em colunas, a ficha: abre o primeiro item da lista
   const item     = tela => ({ abrir: `#${tela}-grupos .imt-abre`, janela: `#${tela}-ficha .imt-det-cab`, fechar: `#${tela}-ficha .imt-fechar` })
   const MINHAS   = { abrir: '[data-modo="minhas"]', janela: '#fso-minhas' }
@@ -12,13 +11,8 @@
   const NOVA_OS  = { abrir: '[data-fmn="os"]', janela: '#os-veiculo', fechar: '.imt-ov .modal-close' }
   const NOVO_PL  = { abrir: '[data-fmn="plano"]', janela: '#pl-veiculo', fechar: '.imt-ov .modal-close' }
   const TOTAIS   = { abrir: '[data-modo="totais"]', janela: '#fab-totais' }
-  const FONTE    = jan('abrirFonte(null)', '#f-descricao', 'modal-fonte')
-  const CONTRATO = jan('abrirContrato(null)', '#c-numero', 'modal-contrato')
-  const VEICULOS = { abrir: '#tab-veiculos', janela: '#aba-veiculos' }
-  const MOTORAS  = { abrir: '#tab-motoristas', janela: '#aba-motoristas' }
-  const NOVO_VEI = jan('abrirModalVeiculo()', '#v-placa', 'modal-veiculo')
-  const NOVO_MOT = jan('abrirModalMotorista()', '#m-nome', 'modal-motorista')
-  const NOVO_IT  = jan('abrirModalItem()', '#it-item', 'modal-item')
+  const P = SigucAjuda.pecas, fve = a => P.aba('fve', a), fco = a => P.aba('fco', a), fis = a => P.aba('fis', a)
+  const NOVO_VEI = P.nova('fvei', '#vei-placa'), NOVO_MOT = P.nova('fmo', '#mot-nome'), CONTRATO = P.nova('fcoc', '#con-numero'), FONTE = P.nova('fcof', '#fon-codigo'), NOVO_IT = P.nova('fisi', '#it-item')
   const EDITA    = { modulo: 'frota', nivel: 'editar' }
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
   const FILTROS = 'Cada opção mostra quantos itens ela traz. Clique para ver só aqueles e clique de novo para voltar. No celular, ficam no botão **Filtros**.'
@@ -198,25 +192,32 @@
       titulo: 'Contratos de Combustível', escopo: 'frota-mesa',
       resumo: 'Os contratos com os postos e a fonte de recurso que paga cada um.',
       partes: [
-        { titulo: 'Fontes de recurso', alvo: '#tbody-fontes', texto: 'De onde vem o dinheiro. Cadastre a fonte antes do contrato.' },
-        { titulo: 'Contratos', alvo: '#tbody-contratos', texto: 'O **saldo** é o valor global menos o que já foi validado. Contrato sem valor global não mostra saldo.' },
+        { titulo: 'Contratos', alvo: '#fcoc-grupos', dentro: fco('contratos'), texto: 'Primeiro os que terminaram e os que estão com o saldo no fim. O **saldo** é o valor global menos o que já foi validado.' },
+        { titulo: 'Aditivo', texto: 'Na ficha, **Registrar aditivo** pede o novo valor total. O saldo muda junto.' },
+        { titulo: 'Fontes de recurso', alvo: '#fcof-grupos', dentro: fco('fontes'), texto: 'De onde vem o dinheiro. Cadastre a fonte antes do contrato.' },
+        { titulo: 'Filtros', texto: FILTROS },
       ],
       palavras: ['fonte'],
       guias: [
-        { slug: 'frota-contrato', titulo: 'Cadastrar um contrato', icone: 'file-text', versao: 1, ...EDITA, requer: '[onclick="abrirContrato(null)"]', passos: [
-          { titulo: 'A fonte já existe?', alvo: '#tbody-fontes', texto: 'O contrato precisa de uma fonte de recurso. Se ela não está nesta lista, cadastre primeiro em **Nova fonte**.' },
-          { titulo: 'Abra o contrato', alvo: '[onclick="abrirContrato(null)"]', acao: 'clique', texto: 'Tenha o contrato em mãos.', faca: 'clique em **Novo contrato**.' },
-          { titulo: 'Número', alvo: '#c-numero', dentro: CONTRATO, acao: 'escrever', texto: 'Como está no documento. Ao lado, o nome do posto.', faca: 'escreva o número.' },
-          { titulo: 'Fonte de recurso', alvo: '#c-fonte', dentro: CONTRATO, texto: 'Escolha de onde vem o dinheiro.' },
-          { titulo: 'Vigência', alvo: '#c-vigencia-inicio', dentro: CONTRATO, texto: 'As datas de início e fim do contrato.' },
-          { titulo: 'Valor global', alvo: '#c-valor-global', dentro: CONTRATO, texto: 'Se você informar, o SIGUC desconta cada abastecimento validado e mostra o saldo.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-contrato', dentro: CONTRATO, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'frota-contrato', titulo: 'Cadastrar um contrato', icone: 'file-text', versao: 2, ...EDITA, requer: '[data-cad-novo="fcoc"]', passos: [
+          { titulo: 'Abra o contrato', alvo: '[data-cad-novo="fcoc"]', dentro: fco('contratos'), acao: 'clique', texto: 'Tenha o contrato em mãos. A fonte de recurso precisa já estar cadastrada, na segunda aba.', faca: 'clique em **Novo contrato**.' },
+          { titulo: 'Número', alvo: '#con-numero', dentro: CONTRATO, acao: 'escrever', texto: 'Como está no documento. Ao lado, o nome do posto.', faca: 'escreva o número.' },
+          { titulo: 'Fonte de recurso', alvo: '#con-fonte_recurso_id', dentro: CONTRATO, texto: 'Escolha de onde vem o dinheiro.' },
+          { titulo: 'Vigência', alvo: '#con-vigencia_inicio', dentro: CONTRATO, texto: 'As datas de início e fim. O SIGUC mostra quando estiver acabando.' },
+          { titulo: 'Valor global', alvo: '#con-valor_global', dentro: CONTRATO, texto: 'Se você informar, o SIGUC desconta cada abastecimento validado e mostra o saldo.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: CONTRATO, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
-        { slug: 'frota-fonte', titulo: 'Cadastrar uma fonte de recurso', icone: 'plus', versao: 1, ...EDITA, requer: '[onclick="abrirFonte(null)"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirFonte(null)"]', acao: 'clique', texto: 'Veja antes se a fonte já não está na lista.', faca: 'clique em **Nova fonte**.' },
-          { titulo: 'Tipo e código', alvo: '#f-tipo', dentro: FONTE, texto: 'Escolha o tipo e, embaixo, informe o código da fonte.' },
-          { titulo: 'Descrição', alvo: '#f-descricao', dentro: FONTE, acao: 'escrever', texto: 'O nome por extenso, para todos reconhecerem.', faca: 'escreva a descrição.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-fonte', dentro: FONTE, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'frota-contrato-fim', titulo: 'Contrato terminando ou sem saldo', icone: 'clock', versao: 1, ...EDITA, soMostrar: true, passos: [
+          { titulo: 'Veja quais são', alvo: '#fcoc-grupos', dentro: fco('contratos'), texto: 'Os grupos do alto mostram vigência terminada, saldo no fim e os que acabam em 60 dias.' },
+          { titulo: 'Prorrogou?', alvo: '#fcoc-ficha', dentro: P.ficha('fcoc'), texto: 'Na ficha, **Prorrogar** pede só a nova data de fim.' },
+          { titulo: 'Teve aditivo de valor?', texto: '**Registrar aditivo** pede o novo valor total do contrato, não só o acréscimo.' },
+          { titulo: 'Acabou mesmo?', texto: '**Encerrar** tira o contrato da lista de quem valida os abastecimentos. O histórico fica guardado e dá para reabrir.' },
+        ] },
+        { slug: 'frota-fonte', titulo: 'Cadastrar uma fonte de recurso', icone: 'plus', versao: 2, ...EDITA, requer: '[data-cad-novo="fcof"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="fcof"]', dentro: fco('fontes'), acao: 'clique', texto: 'Veja antes se a fonte já não está na lista.', faca: 'clique em **Nova fonte**.' },
+          { titulo: 'Código', alvo: '#fon-codigo', dentro: FONTE, acao: 'escrever', texto: 'O código da fonte. Ao lado, escolha o tipo.', faca: 'escreva o código.' },
+          { titulo: 'Descrição', alvo: '#fon-descricao', dentro: FONTE, acao: 'escrever', texto: 'O nome por extenso, para todos reconhecerem.', faca: 'escreva a descrição.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: FONTE, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
       ],
     },
@@ -225,50 +226,58 @@
       titulo: 'Veículos e Motoristas', escopo: 'frota-mesa',
       resumo: 'O cadastro da frota: veículos, documentos, multas, motoristas e o acesso deles ao app.',
       partes: [
-        { titulo: 'Números do alto', alvo: '.kpi-grid', texto: 'Quantos veículos estão disponíveis, em manutenção e quantos documentos ou habilitações pedem atenção.' },
-        { titulo: 'Veículos', alvo: '#aba-veiculos', dentro: VEICULOS, texto: '**Docs** guarda os documentos e os vencimentos. **Editar** abre o cadastro, a manutenção, as multas e o consumo.' },
-        { titulo: 'Motoristas', alvo: '#aba-motoristas', dentro: MOTORAS, texto: 'Quem dirige, a validade da habilitação e se já tem acesso ao app.' },
-        { titulo: 'Quem pode usar o veículo', texto: 'No cadastro do veículo, a aba **Autorizados** libera outros motoristas, além do vinculado.' },
+        { titulo: 'Veículos', alvo: '#fvei-grupos', dentro: fve('veiculos'), texto: 'Separados pelo que falta fazer: documento vencido e revisão atrasada vêm primeiro. **Situação**, no alto da lista, mostra quem está livre agora.' },
+        { titulo: 'A ficha do veículo', alvo: '#fvei-ficha', dentro: P.ficha('fvei'), texto: 'Documentos, multas, revisões, quem dirige e o consumo ficam juntos. O botão amarelo diz o próximo passo.' },
+        { titulo: 'Quem pode usar o veículo', texto: 'Na ficha, **Liberar outro motorista** deixa mais alguém abastecer com ele, sem trocar o motorista vinculado.' },
+        { titulo: 'Motoristas', alvo: '#fmo-grupos', dentro: fve('motoristas'), texto: 'Primeiro quem está com a habilitação vencida e quem ainda não tem acesso ao app.' },
+        { titulo: 'Filtros', texto: FILTROS },
       ],
       palavras: ['dedicado', 'hodometro', 'checkin'],
       guias: [
-        { slug: 'frota-novo-veiculo', titulo: 'Cadastrar um veículo', icone: 'truck', versao: 1, ...EDITA, requer: '[onclick="abrirModalVeiculo()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalVeiculo()"]', dentro: VEICULOS, acao: 'clique', texto: 'Tenha o documento do veículo em mãos.', faca: 'clique em **Novo Veículo**.' },
-          { titulo: 'Placa', alvo: '#v-placa', dentro: NOVO_VEI, acao: 'escrever', texto: 'Ao lado, escolha o tipo. O medidor certo é escolhido junto.', faca: 'escreva a placa.' },
-          { titulo: 'Modelo', alvo: '#v-modelo', dentro: NOVO_VEI, acao: 'escrever', texto: 'Escreva como no documento, por exemplo **Hilux SW4**.', faca: 'escreva o modelo.' },
-          { titulo: 'Quantos passageiros cabem', alvo: '#v-capacidade', dentro: NOVO_VEI, texto: 'Conte **sem o motorista**. Num carro de 5 lugares, são 4. O SIGUC usa este número para dividir os grupos.' },
-          { titulo: 'Medidor', alvo: '#v-uso', dentro: NOVO_VEI, texto: 'Quanto o hodômetro marca hoje. As revisões contam a partir daqui.' },
-          { titulo: 'Setor', alvo: '#v-setor', dentro: NOVO_VEI, texto: 'O setor do veículo. Marque **Veículo dedicado** só se o uso for exclusivo daquele setor.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-veiculo', dentro: NOVO_VEI, texto: 'Confira e clique em **Salvar**. Depois, cadastre os vencimentos em **Docs**.', nota: NAO_SALVA },
+        { slug: 'frota-novo-veiculo', titulo: 'Cadastrar um veículo', icone: 'truck', versao: 2, ...EDITA, requer: '[data-cad-novo="fvei"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="fvei"]', dentro: fve('veiculos'), acao: 'clique', texto: 'Tenha o documento do veículo em mãos.', faca: 'clique em **Novo veículo**.' },
+          { titulo: 'Placa', alvo: '#vei-placa', dentro: NOVO_VEI, acao: 'escrever', texto: 'Ao lado, escolha o tipo. O medidor certo é escolhido junto.', faca: 'escreva a placa.' },
+          { titulo: 'Modelo', alvo: '#vei-modelo', dentro: NOVO_VEI, acao: 'escrever', texto: 'Escreva como no documento, por exemplo **Hilux SW4**.', faca: 'escreva o modelo.' },
+          { titulo: 'Quantos passageiros cabem', alvo: '#vei-capacidade_passageiros', dentro: NOVO_VEI, texto: 'Conte **sem o motorista**. Num carro de 5 lugares, são 4. O SIGUC usa este número para dividir os grupos.' },
+          { titulo: 'Medidor', alvo: '#vei-hodometro_km', dentro: NOVO_VEI, texto: 'Quanto o hodômetro marca hoje. As revisões contam a partir daqui.' },
+          { titulo: 'Setor', alvo: '#vei-setor_id', dentro: NOVO_VEI, texto: 'O setor do veículo. Marque **Uso exclusivo do setor** só se ninguém mais puder usar.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: NOVO_VEI, texto: 'Confira e clique em **Salvar**. Depois, na ficha, registre o vencimento do licenciamento.', nota: NAO_SALVA },
         ] },
-        { slug: 'frota-novo-motorista', titulo: 'Cadastrar um motorista', icone: 'user', versao: 1, ...EDITA, requer: '[onclick="abrirModalMotorista()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalMotorista()"]', dentro: MOTORAS, acao: 'clique', texto: 'Os motoristas ficam na segunda aba.', faca: 'clique em **Novo Motorista**.' },
-          { titulo: 'Nome', alvo: '#m-nome', dentro: NOVO_MOT, acao: 'escrever', texto: 'Nome completo, como na habilitação.', faca: 'escreva o nome.' },
-          { titulo: 'CPF', alvo: '#m-cpf', dentro: NOVO_MOT, texto: 'O CPF vira o login dele no app.' },
-          { titulo: 'Habilitação', alvo: '#m-cnh-val', dentro: NOVO_MOT, texto: 'Informe o número, a categoria e a **validade**. Com a habilitação vencida, ele não pode ser escalado.' },
-          { titulo: 'Acesso ao app', alvo: '#m-acesso-novo', dentro: NOVO_MOT, texto: 'Deixe marcado para criar o login ao salvar. A senha provisória aparece na tela: entregue só ao motorista.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-motorista', dentro: NOVO_MOT, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'frota-documento', titulo: 'Não perder o vencimento dos documentos', icone: 'clock', versao: 1, ...EDITA, soMostrar: true, passos: [
+          { titulo: 'O que está vencendo', alvo: '#fvei-grupos', dentro: fve('veiculos'), texto: '**Documento vencido** e **Documento a vencer** são grupos da lista.' },
+          { titulo: 'Renovou?', alvo: '#fvei-ficha', dentro: P.ficha('fvei'), texto: 'O botão amarelo pede só a nova data. Não precisa excluir o documento antigo.' },
+          { titulo: 'Ainda não está na lista?', texto: 'Na ficha, use **Adicionar documento**. Sem a data do licenciamento, o SIGUC não tem como avisar.' },
+          { titulo: 'E as multas', texto: '**Consultar no Detran-AC** abre o site oficial. Achou uma multa? Volte e use **Registrar multa**. Quando pagar, mude a situação dela.' },
+        ] },
+        { slug: 'frota-novo-motorista', titulo: 'Cadastrar um motorista', icone: 'user', versao: 2, ...EDITA, requer: '[data-cad-novo="fmo"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="fmo"]', dentro: fve('motoristas'), acao: 'clique', texto: 'Os motoristas ficam na segunda aba.', faca: 'clique em **Novo motorista**.' },
+          { titulo: 'Nome', alvo: '#mot-nome', dentro: NOVO_MOT, acao: 'escrever', texto: 'Nome completo, como na habilitação.', faca: 'escreva o nome.' },
+          { titulo: 'CPF', alvo: '#mot-cpf', dentro: NOVO_MOT, texto: 'O CPF vira o login dele no app.' },
+          { titulo: 'Habilitação', alvo: '#mot-cnh_validade', dentro: NOVO_MOT, texto: 'Informe o número, a categoria e a **validade**. Com a habilitação vencida, ele não pode ser escalado.' },
+          { titulo: 'Já tem conta no SIGUC?', alvo: '#mot-usuario_id', dentro: NOVO_MOT, texto: 'Se tem, escolha o nome: ele entra no app com a mesma senha.' },
+          { titulo: 'Se não tem conta', alvo: '#mot-acesso', dentro: NOVO_MOT, texto: 'Deixe marcado para criar o login ao salvar. A senha provisória aparece na tela: entregue só ao motorista.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: NOVO_MOT, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
       ],
     },
 
     'frota-inspecoes': {
       titulo: 'Inspeções', escopo: 'frota-mesa',
-      resumo: 'Defina o que o motorista confere no veículo e veja o resultado das conferências.',
+      resumo: 'Veja o resultado das conferências do veículo e defina o que o motorista confere.',
       partes: [
-        { titulo: 'Números do alto', alvo: '.kpi-grid', texto: 'Quantas conferências foram feitas em 30 dias e quantas tiveram problema.' },
-        { titulo: 'Lista de conferência', alvo: '#tbody-itens', texto: 'O que aparece no app do motorista. Item reprovado vira um comunicado de defeito, na aba **Manutenção**.' },
-        { titulo: 'Inspeções realizadas', alvo: '#tbody-insp', texto: 'Clique em **Ver** para saber o que foi reprovado.' },
+        { titulo: 'Conferências feitas', alvo: '#fis-feitas', dentro: fis('feitas'), texto: 'O que os motoristas conferiram na saída e na chegada. Problema em item crítico vem primeiro.' },
+        { titulo: 'O que o motorista confere', alvo: '#fisi-grupos', dentro: fis('itens'), texto: 'A lista que aparece no app. Item reprovado vira um defeito comunicado, na aba **Manutenção**.' },
+        { titulo: 'Filtros', texto: FILTROS },
       ],
       palavras: ['checkin', 'os'],
       guias: [
-        { slug: 'frota-item-inspecao', titulo: 'Incluir um item na conferência', icone: 'plus', versao: 1, ...EDITA, requer: '[onclick="abrirModalItem()"]', passos: [
-          { titulo: 'Abra o item', alvo: '[onclick="abrirModalItem()"]', acao: 'clique', texto: 'Poucos itens importantes funcionam melhor que uma lista longa.', faca: 'clique em **Novo item**.' },
+        { slug: 'frota-item-inspecao', titulo: 'Incluir um item na conferência', icone: 'plus', versao: 2, ...EDITA, requer: '[data-cad-novo="fisi"]', passos: [
+          { titulo: 'Abra o item', alvo: '[data-cad-novo="fisi"]', dentro: fis('itens'), acao: 'clique', texto: 'Poucos itens importantes funcionam melhor que uma lista longa.', faca: 'clique em **Novo item**.' },
           { titulo: 'O que conferir', alvo: '#it-item', dentro: NOVO_IT, acao: 'escrever', texto: 'Por exemplo, **Pneus e estepe**. Embaixo, explique como conferir.', faca: 'escreva o item.' },
-          { titulo: 'Quando aparece', alvo: '#it-momento', dentro: NOVO_IT, texto: 'Na saída, na chegada ou nas duas.' },
-          { titulo: 'Para quais veículos', alvo: '#it-tipos', dentro: NOVO_IT, texto: 'Se não marcar nenhum, vale para todos.' },
+          { titulo: 'Quando aparece', alvo: '#it-quando', dentro: NOVO_IT, texto: 'Na saída, na chegada ou nas duas.' },
+          { titulo: 'Para quais veículos', alvo: '#it-tipos_veiculo', dentro: NOVO_IT, texto: 'Se não marcar nenhum, vale para todos.' },
           { titulo: 'É crítico?', alvo: 'label:has(#it-critico)', dentro: NOVO_IT, texto: 'Marque se o problema põe alguém em risco, como freio. A gestão recebe um aviso em destaque.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-item', dentro: NOVO_IT, texto: 'Confira e clique em **Salvar**. O app dos motoristas recebe a mudança quando tiver internet.', nota: NAO_SALVA },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: NOVO_IT, texto: 'Confira e clique em **Salvar**. O app dos motoristas recebe a mudança quando tiver internet.', nota: NAO_SALVA },
         ] },
       ],
     },

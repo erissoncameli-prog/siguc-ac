@@ -6,7 +6,7 @@ const fs = require('node:fs')
 test.use({ timezoneId: 'America/Rio_Branco' })
 if (fs.existsSync('/opt/pw-browsers/chromium')) test.use({ launchOptions: { executablePath: '/opt/pw-browsers/chromium' } })
 const V = require('./fixtures/cadastros.js')
-const textosRuins = require('./fixtures/contraste.js')
+const aparencia = require('./fixtures/aparencia.js')
 const { linha, abrirItem, acao, ok, novo, okJanela, toast, args, responder, grupos, atual } = require('./fixtures/passos-lista.js')
 test.afterEach(({ page }) => { expect(page.__erros || []).toEqual([]) })
 
@@ -467,25 +467,6 @@ const PARTE = 'usuarios unidades estrutura|brigadas|biomonitor bercarios'.split(
 for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) for (const parte of PARTE) {
   test(`letra, contraste, largura e alvo de toque: ${parte} — ${largura}px ${tema}`, async ({ page }) => {
     test.setTimeout(150000)
-    for (const [tela, busca, a] of CASOS.filter(c => parte.split(' ').includes(c[0]))) {
-      const caso = `${tela} ${busca} ${a || ''}`
-      await V[tela](page, { tema, largura, busca })
-      const ver = s => page.locator(s).filter({ visible: true }).first()
-      if (!/organograma|apagar/.test(busca)) await ver('.imt-linha, .imt-det-topo').waitFor()
-      if (a === 'novo') await ver('[data-cad-novo]').click()
-      else if (a) {
-        if (!/item=/.test(busca) && largura < 700) await ver('.imt-abre').click()
-        await ver(`[data-imt-acao="${a}"]`).click()
-      }
-      if (a) await ver('.imt-form [data-ok], .imt-janela [data-ok]').waitFor()
-      else if (/item=/.test(busca)) await ver('.imt-det-topo').waitFor()
-      await page.waitForTimeout(280)
-      // .avatar-foto: iniciais verdes sobre degradê dourado, que a medida não enxerga
-      expect.soft(await textosRuins(page, ':is(.fade-in, .imt-gaveta, .imt-ov) *:not(.avatar-foto):not(.leaflet-container *)'), caso).toEqual([])
-      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${caso} rola de lado`).toBeLessThanOrEqual(0)
-      if (largura >= 700) continue
-      const baixos = await page.locator(':is(.imt-gaveta.aberta, .imt-janela) :is(button, summary, select, input:not([type=checkbox]):not([type=radio]):not([type=file]), .btn)').evaluateAll(l => l.filter(e => e.getClientRects().length).map(e => [e.textContent.trim().slice(0, 30) || e.id || e.className, Math.round(e.getBoundingClientRect().height)]).filter(([, h]) => h < 32))
-      expect.soft(baixos, `${caso}: baixo demais para o dedo`).toEqual([])
-    }
+    await aparencia(page, V, CASOS.filter(c => parte.split(' ').includes(c[0])), { tema, largura, semLista: /organograma|apagar/ })
   })
 }
