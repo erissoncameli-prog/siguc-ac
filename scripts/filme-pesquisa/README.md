@@ -17,6 +17,7 @@ Isabela `Pxxu743NJcLUqO1QxfD6` (recomendada, 144 s) ou Leo Antonio `EbiSUflQjzm4
 
 **Palavra mal pronunciada** (27/12, "Chandless"): gerar de novo só a frase, com a palavra escrita do jeito que se fala, e encaixar com `filme/emenda.py` no lugar da antiga. O resto da voz, a imagem e as legendas
 não mudam; depois rodar `som.py` e trocar só o som do vídeo pronto. Nome de unidade de conservação: conferir a pronúncia com o dono antes de gravar.
+"Chandless" se fala XÂN-dles: na voz, escrever **Xândles** (escolha do dono; nas legendas e letreiros continua Chandless). Trechos usados: `0:2.35=0:2.3:.12:.12 11.4:16.65=4.3:9.38:11.66:4.6`.
 
 ## Refazer os quadros
 1. `python3 -m http.server 5500` na raiz do repositório.
