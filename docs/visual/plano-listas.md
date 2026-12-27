@@ -25,7 +25,7 @@ As outras telas ficam como estão.
 | 2 | Água: Conferência e Laudos | no site (27/12) |
 | 3 | Frota: Viagens, Abastecimentos, Manutenção, Tarefas, Solicitar | no site (27/12) |
 | 4 | Brigadas e Biomonitor: as duas validações e Equipamentos | no site (27/12) |
-| 5, 1ª parte | Unidades, Usuários, Estrutura Organizacional, Brigadas, Administrar Biomonitor, Berçários | pronta no ramo (27/12), a publicar |
+| 5, 1ª parte | Unidades, Usuários, Estrutura Organizacional, Brigadas, Administrar Biomonitor, Berçários | no site (27/12) |
 | 5, 2ª parte | frota-veiculos, frota-contratos, frota-inspecoes, agua-pontos, rh-estacoes, socio-questionarios | a aprovar |
 | 6 | Painéis | opcional |
 

@@ -13,10 +13,6 @@ const VCA_PASSOS = {
 }
 const VCA_SIT = { aguardando: ['Para analisar', 'alerta'], requer_correcao: ['Em correção', 'info'], validado: ['Validado', 'feito'], rejeitado: ['Rejeitado', 'erro'] }
 const VCA_NATUREZA = { prevencao: { rotulo: 'Prevenção' }, combate: { rotulo: 'Combate' }, monitoramento: { rotulo: 'Monitoramento' } }
-const VCA_ATIVIDADE = {
-  fogo: 'Combate a fogo', educacao_ambiental: 'Educação ambiental', limpeza: 'Limpeza e aceiro', reconhecimento: 'Reconhecimento', plantio: 'Plantio',
-  primeiros_socorros: 'Primeiros socorros', queima_controlada: 'Queima controlada', outro: 'Outra atividade',
-}
 const VCA_ORIGEM = { denuncia_193: 'Denúncia ao 193', informacao_populares: 'Informação de moradores', ronda_brigada: 'Ronda da brigada', outro: 'Outro' }
 const VCA_METODO = { estimativa: 'no olho', vertices: 'pontos de GPS', perimetro: 'andando em volta' }
 const VCA_SEXO = { masculino: 'Masculino', feminino: 'Feminino', outro: 'Outro' }
@@ -44,13 +40,13 @@ function vcaQuando(s) {
   const [d, h = ''] = s.split('T'), [a, m, dd] = d.split('-')
   return `${dd}/${m}/${a.slice(2)}, ${h.slice(0, 5)}`
 }
-const vcaAtividade = r => r.atividade === 'outro' || !r.atividade ? (VCA_NATUREZA[r.natureza] || {}).rotulo || 'Registro' : VCA_ATIVIDADE[r.atividade] || r.atividade
+const vcaAtividade = r => r.atividade === 'outro' || !r.atividade ? (VCA_NATUREZA[r.natureza] || {}).rotulo || 'Registro' : brigAtividade(r.atividade)
 
 const vcaDef = {
   campos: {
     passo: { titulo: 'O que fazer', valor: vcaPasso, opcoes: VCA_PASSOS },
     natureza: { titulo: 'Tipo', valor: r => r.natureza, opcoes: VCA_NATUREZA },
-    atividade: { titulo: 'Atividade', valor: r => r.atividade, nome: r => VCA_ATIVIDADE[r.atividade] || r.atividade, todos: 'Todas' },
+    atividade: { titulo: 'Atividade', valor: r => r.atividade, nome: r => brigAtividade(r.atividade), todos: 'Todas' },
     brigada: { titulo: 'Brigada', valor: r => r.brigada_id, nome: r => r.brigada_nome || 'Sem nome', todos: 'Todas' },
     uc: { titulo: 'UC', valor: r => r.uc_id, nome: r => r.uc_nome || 'Sem nome', sem: 'Fora de UC', todos: 'Todas' },
   },
@@ -88,7 +84,7 @@ async function vcaIniciar() {
   await vcaCarregar(imtLerEndereco().item)
 }
 async function vcaCarregar(item) {
-  const { data, error } = await imtTudo(() => db.from('vw_registros_validacao').select('*').order('criado_em', { ascending: false }).order('id'))
+  const [{ data, error }] = await Promise.all([imtTudo(() => db.from('vw_registros_validacao').select('*').order('criado_em', { ascending: false }).order('id')), brigAtividadesCarregar()])
   if (error) { VCA.tela.erro(`Os registros não carregaram: ${esc(error.message)}`); return }
   VCA.registros = data
   const n = p => data.filter(r => vcaPasso(r) === p).length, comFauna = data.filter(vcaDef.marcas.fauna.vale).length

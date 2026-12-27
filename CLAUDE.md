@@ -1593,6 +1593,9 @@ Campo, Validação de Ninhos e Equipamentos do Biomonitor; as próximas telas e 
   - `cadTabela` acusa a recusa da RLS, que volta sem erro. Conta e senha vão por `cadServidor` (Edge Function); senha provisória aparece uma vez, em `cadAcessos`.
   - Hora digitada = `t: 'datahora'` (hora do Acre). Campo que depende de outro = `se`. Foto de quem tem conta = `cadFotoDaConta` (vale em todos os apps).
   - Desenho da praia só é enviado se mudou (`js/admin-biomonitor-mapa.js`). Alertas de um berçário se leem na tabela `alertas_quelonios`: a view não traz o berçário.
+  - **Atividade do registro de campo = o cadastro da mesa** (`atividades_campo_catalogo`, migration 435): cadastrar já libera o código no banco, e ele nunca sai de lá, porque
+    pode haver registro na fila de um celular. O nome nas telas vem de `brigAtividade` (`js/brigada-atividades.js`), nunca de lista própria.
+    Guarda: `bash supabase/tests/brigadas/local/rodar.sh`.
 - Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`,
   `tests/frota-mesa.test.js`, `tests/validacoes-mesa.test.js`, `tests/cadastros-mesa.test.js` e `tests/biomonitor-admin.test.js`. Banco falso com memória para tela nova: `tests/fixtures/banco-falso.js`.
 

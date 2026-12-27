@@ -65,6 +65,7 @@
 <script src="../js/mapa-dados.js"></script>
 <script src="../js/mapa-vista.js"></script>
 <script src="../js/mapa-projetos.js"></script>
+<script src="../js/brigada-atividades.js"></script>
 <script src="../js/mapa-ocorrencias.js"></script>
 <script src="../js/mapa-asv.js"></script>
 <script src="../js/mapa-folha.js"></script>
@@ -3107,13 +3108,6 @@ function _brigHeatPoints(visiveis) {
 
 const _BRIG_NAT_COR  = { prevencao:'#12A66A', combate:'#EF5B3C', monitoramento:'#3B82C4' }
 const _BRIG_NAT_ICO  = { prevencao:'🛡', combate:'🧯', monitoramento:'🔭' }
-const _BRIG_ATIV_LAB = {
-  fogo:'Combate a fogo', educacao_ambiental:'Educação ambiental',
-  limpeza:'Limpeza/aceiro', reconhecimento:'Reconhecimento',
-  plantio:'Plantio', primeiros_socorros:'Primeiros socorros',
-  queima_controlada:'Queima controlada', fiscalizacao:'Fiscalização',
-  avaliacao_dano:'Avaliação de dano', outro:'Outro',
-}
 const _BRIG_ATIV_ICO = {
   fogo:'🔥', educacao_ambiental:'📚', limpeza:'🌿',
   reconhecimento:'🔭', plantio:'🌱', primeiros_socorros:'🩹',
@@ -3291,12 +3285,12 @@ async function toggleBrigadasMapa(ativo) {
   if (fw) fw.style.display = ativo ? 'flex' : 'none'
 
   if (ativo && !_brigadasMapa.length) {
-    const { data } = await db
+    const [{ data }] = await Promise.all([db
       .from('vw_registros_validacao')
       .select('id,natureza,atividade,status_validacao,data_hora_evento,lat,lng,brigadista_nome,brigada_nome,uc_nome,n_fauna,n_fauna_resgatada,duracao_horas,area_estimada_ha,fotos_urls,descricao')
       .not('lat', 'is', null)
       .order('data_hora_evento', { ascending: false })
-      .limit(2000)
+      .limit(2000), brigAtividadesCarregar()])
     _brigadasMapa = data || []
     const badge = document.getElementById('brigadas-count-badge')
     if (badge) { badge.textContent = _brigadasMapa.length; badge.style.display = _brigadasMapa.length ? '' : 'none' }
@@ -3335,7 +3329,7 @@ function renderBrigadasMapa() {
     const cor      = _BRIG_NAT_COR[r.natureza]  ?? '#6b7280'
     const natIco   = _BRIG_NAT_ICO[r.natureza]  ?? '📋'
     const ativSlug = r.atividade ?? ''
-    const ativ     = _BRIG_ATIV_LAB[ativSlug] ?? ativSlug ?? '—'
+    const ativ     = brigAtividade(ativSlug)
     const ativIco  = _BRIG_ATIV_ICO[ativSlug]  ?? '📋'
     const slab     = _BRIG_STATUS_LAB[r.status_validacao] ?? r.status_validacao
     const dt       = r.data_hora_evento

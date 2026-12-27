@@ -14,6 +14,7 @@
 <script src="../js/config.js"></script>
 <script src="../js/fotos-privadas.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/brigada-atividades.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 </head>
@@ -41,12 +42,6 @@ const NAT_LAB  = { prevencao:'Prevenção', combate:'Combate', monitoramento:'Mo
 const NAT_COR  = { prevencao:'#12A66A',   combate:'#EF5B3C', monitoramento:'#3B82C4' }
 const NAT_ICON = { prevencao:'shield', combate:'flame', monitoramento:'binoculo' }
 const natIco = n => bico(NAT_ICON[n] || '')
-const ATIV_LAB = {
-  fogo:'Combate a fogo', educacao_ambiental:'Educação ambiental',
-  limpeza:'Limpeza/aceiro', reconhecimento:'Reconhecimento',
-  plantio:'Plantio', primeiros_socorros:'Primeiros socorros',
-  queima_controlada:'Queima controlada', outro:'Outro',
-}
 const REGIONAL_LAB = {
   baixo_acre:'Baixo Acre', purus:'Purus', jurua:'Juruá',
   tarauaca_envira:'Tarauacá-Envira', alto_acre:'Alto Acre',
@@ -251,6 +246,7 @@ async function gerarRelatorio() {
       .limit(5000),
     db.from('brigadas').select('id,nome,regional,uc_id,ativa,num_brigadistas').eq('ativa', true),
     db.from('brigadistas').select('id,nome_completo,brigada_id,status').eq('status','ativo'),
+    brigAtividadesCarregar(),
   ])
 
   _registros = regRes.data  || []
@@ -847,7 +843,7 @@ function initChartAtividade(rows, sfx='') {
   initChart('chart-ativ'+sfx, {
     type: 'bar',
     data: {
-      labels: sorted.map(([k]) => ATIV_LAB[k]||k),
+      labels: sorted.map(([k]) => brigAtividade(k)),
       datasets: [{
         label: 'Registros',
         data: sorted.map(([,n]) => n),
@@ -1259,7 +1255,7 @@ function tabelaAtividades(rows) {
         <td style="font-size:.74rem;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-weight:600">${esc(r.codigo_ocorrencia||'—')}</td>
         <td style="font-size:.78rem;white-space:nowrap">${dt}</td>
         <td><span class="nat-chip ${r.natureza}">${natIco(r.natureza)} ${NAT_LAB[r.natureza]||r.natureza}</span></td>
-        <td>${esc(ATIV_LAB[r.atividade]||r.atividade||'—')}</td>
+        <td>${esc(brigAtividade(r.atividade))}</td>
         <td style="font-size:.8rem">${esc(r.brigadista_nome||'—')}</td>
         <td>${r.n_fauna > 0 ? `${bico('paw')} ${r.n_fauna}` : '—'}</td>
         <td><span style="font-size:.72rem;font-weight:600;color:${statusCor}">${STATUS_LAB[r.status_validacao]||r.status_validacao}</span></td>
@@ -1277,7 +1273,7 @@ let _validModalId = null
 function abrirModalValidacao(btn) {
   _validModalId = btn.dataset.id
   document.getElementById('vm-nome').textContent    = btn.dataset.nome || '—'
-  document.getElementById('vm-ativ').textContent    = ATIV_LAB[btn.dataset.ativ] || btn.dataset.ativ || '—'
+  document.getElementById('vm-ativ').textContent    = brigAtividade(btn.dataset.ativ)
   const sel = document.getElementById('vm-status')
   sel.value = btn.dataset.status || 'aguardando'
   const motivoWrap = document.getElementById('vm-motivo-wrap')
@@ -2575,7 +2571,7 @@ function exportarCSV() {
     r.codigo_ocorrencia||'',
     r.data_hora_evento ? new Date(r.data_hora_evento).toLocaleDateString('pt-BR',{timeZone:'America/Rio_Branco'}) : '',
     NAT_LAB[r.natureza]||r.natureza||'',
-    ATIV_LAB[r.atividade]||r.atividade||'',
+    brigAtividade(r.atividade),
     STATUS_LAB[r.status_validacao]||r.status_validacao||'',
     r.brigadista_nome||'',
     r.brigada_nome||'',

@@ -5,15 +5,15 @@
 
 ## Estado atual — 27/12/2026
 
-- **Seis telas de cadastro em colunas (27/12, prontas no ramo `claude/lucid-keller-tgctzx`, esperam o "sim" do dono para a `main`)**: 1ª parte da etapa 5 do plano
+- **Seis telas de cadastro em colunas (27/12, na `main` com o "sim" do dono)**: 1ª parte da etapa 5 do plano
   `docs/visual/plano-listas.md`: Unidades, Usuários, Estrutura Organizacional, Administrar Brigadas, Administrar Biomonitor e Berçários. Base comum em `js/cadastro.js`.
   Ajuda das seis refeita. Sem migration e sem mudança em `pwa/sw.js`.
   Corrigido junto: editar uma brigada apagava contrato, contato e observações; a hora do Diário andava cinco horas a cada gravação; editar um brigadista em Usuários falhava;
   "Reativar" setor não funcionava; documento de UC não abria dentro da tela; salvar a praia regravava o desenho; técnico via "salvo" sem nada ser gravado; os alertas do
   berçário nunca apareciam; só vinham 500 alertas.
-  **Achado, espera o "sim" (mexe no banco)**: o app das Brigadas oferece Fiscalização e Avaliação de dano, mas `registros_campo.atividade` só aceita oito atividades. O registro
-  feito com uma dessas, ou com uma atividade criada na mesa, é recusado e não chega ao SIGUC.
-  **Falta**: publicar; conferir com dado real e num celular; aprovar a 2ª parte (Frota: Veículos, Contratos, Inspeções; Água: Pontos; Estações; Questionários).
+  **Corrigido também no banco (migration 435, JÁ aplicada)**: o app das Brigadas oferecia Fiscalização e Avaliação de dano, e o banco recusava o registro. Agora aceita toda
+  atividade cadastrada na mesa. O que foi recusado antes ficou na fila do celular e entra na próxima sincronização. Os nomes nas telas vêm do cadastro (`js/brigada-atividades.js`).
+  **Falta**: conferir com dado real e num celular; aprovar a 2ª parte (Frota: Veículos, Contratos, Inspeções; Água: Pontos; Estações; Questionários).
 - **Validação de Campo, Validação de Ninhos e Equipamentos em colunas (27/12, na `main` com o "sim" do dono)**:
   etapa 4 do plano `docs/visual/plano-listas.md`. Campo: registro corrigido vem primeiro, mapa, fotos e animais ao lado. Ninhos: um botão principal e o resto na
   ficha. Equipamentos: o que pede decisão numa aba, o cadastro na outra. Fotos abrem num visor, também na Frota. Ajuda das três refeita. Sem migration e sem mudança
