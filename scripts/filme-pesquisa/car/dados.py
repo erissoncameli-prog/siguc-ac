@@ -2,7 +2,7 @@
 """Dados do vídeo "O CAR nas unidades de conservação". Uso: python3 dados.py <ucs.json do satelite.py> <pasta de saída> [focos.txt: "lon lat,lon lat…"]
 Baixa os desenhos públicos do SICAR e os alertas do INPE, conta, confere e grava car.json e numeros.json, em km do filme e SEM número de cadastro.
 Conta de cadastro: toca a unidade em 0,01 ha ou mais; "dentro" = imóvel particular (IRU) com metade ou mais da área na unidade; terra pública = Parque e florestas (1 a 6).
-Os alertas saem do INPE, não do banco: o sistema grava de novo o mesmo alerta a cada publicação (o gid do INPE muda)."""
+Alerta: conta quando toca a unidade em 0,3 ha ou mais (o sistema conta pelo centro do desenho, por isso difere em um ou dois)."""
 import json, pathlib, sys, urllib.parse, urllib.request
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
