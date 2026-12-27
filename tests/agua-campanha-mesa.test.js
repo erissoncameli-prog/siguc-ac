@@ -140,7 +140,7 @@ test('PDF de verdade com dois laudos: acha as coletas, abre um depois do outro e
   test.setTimeout(180000);
   const { PDFDocument } = require('../js/vendor/pdf-lib-1.17.1.min.js');
   const doc = await PDFDocument.create();
-  for (const n of [9, 1]) doc.addPage((await doc.copyPages(await PDFDocument.load(fs.readFileSync(path.join(__dirname, `fixtures/laudos/quilab-amostra-${n}.pdf`))), [0]))[0]);
+  for (const n of [2, 1]) doc.addPage((await doc.copyPages(await PDFDocument.load(fs.readFileSync(path.join(__dirname, `fixtures/laudos/laudo-ficticio-${n}.pdf`))), [0]))[0]);
   const { gabarito } = require('./fixtures/agua-gabarito-quilab.js');
   await lote(page, { gabarito });
   await page.click('#lz-btn-lote');

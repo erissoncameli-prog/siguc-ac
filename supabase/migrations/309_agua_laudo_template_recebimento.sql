@@ -9,8 +9,8 @@
 -- `agua_coletas.data_recebimento_laboratorio` (migration 308), que
 -- alimenta o alerta de prazo de preservação.
 --
--- Coordenada validada com OCR de verdade contra as duas fixtures reais
--- (`tests/fixtures/laudos/quilab-amostra-1.pdf` e `-9.pdf`): leu
+-- Coordenada validada com OCR de verdade contra duas páginas reais
+-- do lote (fora do repositório, que é público): leu
 -- "15/09/2025" e "24/09/0005" respectivamente — o dia/mês saem
 -- corretos nas duas, o ANO errou na segunda (mesmo modo de falha já
 -- documentado: dígito do ano trocado, sem sinal de baixa confiança).

@@ -3,17 +3,14 @@
 //
 // Entrega 2 do plano em docs/qualidade-agua/plano-leitura-laudo-e-alertas.md.
 //
-// FIXTURES REAIS, NÃO SINTÉTICAS
-// `tests/fixtures/laudos/quilab-amostra-1.pdf` e `-9.pdf` são páginas
-// ÚNICAS extraídas (mesmo stream de imagem, sem re-digitalizar) do
-// lote de 17 laudos reais do QUILAB enviado pelo usuário nesta
-// entrega — são o mesmo tipo de arquivo (escaneado por Epson Scan 2,
-// 200 dpi, zero fonte embutida) que a mesa recebe de verdade. Um PDF
-// sintético gerado por script não testaria nada: o parser inteiro
-// existe para lidar com scanner real, ruído real, borda de tabela
-// real. Valores de referência abaixo foram conferidos VISUALMENTE
-// contra a imagem ampliada de cada célula antes de virar "esperado"
-// aqui — não foram copiados de nenhuma passagem de OCR.
+// LAUDOS FICTÍCIOS (27/12/2026)
+// Os dois PDFs de tests/fixtures/laudos/ são desenhados por
+// scripts/laudo_ficticio.py: mesma página do laboratório (posições
+// medidas no papel), 200 dpi, torta, com borrão, grão e JPEG, mas com
+// laboratório, valores e pessoas inventados. Laudo de verdade tem
+// nome e assinatura de gente e não entra em repositório público.
+// Imagem limpa demais lê melhor que scanner: ao mudar o leitor,
+// conferir também com um laudo real, fora do repositório.
 //
 // O QUE ESTE GUARDA TRAVA
 // 1. O pipeline roda de ponta a ponta no NAVEGADOR de verdade (pdf.js
@@ -42,32 +39,8 @@ if (fs.existsSync(CHROMIUM_PATH)) {
   test.use({ launchOptions: { executablePath: CHROMIUM_PATH } });
 }
 
-// Gabarito real do QUILAB (migration 305) — copiado aqui em vez de
-// consultado ao banco: este teste não depende de rede/sessão (mesma
-// limitação documentada nos outros guardas do módulo).
-const TEMPLATE_QUILAB = {
-  campos_identidade: {
-    numero_laudo: { top: 0.155359, left: 0.120968, width: 0.645161, height: 0.022805 },
-    data_coleta:  { top: 0.210946, left: 0.645161, width: 0.314516, height: 0.017104 },
-    procedencia:  { top: 0.289339, left: 0.645161, width: 0.314516, height: 0.017104 },
-  },
-  campos: {
-    temp_ar:                    { top: 0.431471, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    dbo:                        { top: 0.448005, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    nitrogenio_amoniacal:       { top: 0.46488,  left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    nitrogenio_total:           { top: 0.48073,  left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    fosforo_total:               { top: 0.497263, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 3 },
-    solidos_dissolvidos_totais: { top: 0.514481, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    solidos_suspensao_totais:   { top: 0.530673, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 3 },
-    nitratos:                    { top: 0.547092, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    ortofosfato_dissolvido:     { top: 0.563369, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    cloreto:                     { top: 0.579932, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    alcalinidade_total:         { top: 0.596579, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    carbono_organico_total:     { top: 0.613141, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    coliformes_totais:           { top: 0.713113, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-    escherichia_coli:            { top: 0.729048, left: 0.721774, width: 0.16129, height: 0.017104, casas_decimais: 2 },
-  },
-}
+// Gabarito do QUILAB (migration 305), sem consultar o banco: o teste não depende de rede nem de sessão.
+const { gabarito: TEMPLATE_QUILAB } = require('./fixtures/agua-gabarito-quilab.js')
 
 async function comOcr(page) {
   await page.goto(`${BASE}/tests/fixtures/sidebar-harness.html`)
@@ -285,50 +258,36 @@ test.describe('trava de identidade (§3.3 do plano) — nunca autofill com amost
   })
 })
 
-test.describe('pipeline completo no navegador, contra laudo real do QUILAB', () => {
-  test('amostra 1 (laudo 1.304/2025) — identidade confere, parâmetros lidos batem com a leitura visual', async ({ page }) => {
+test.describe('pipeline completo no navegador, com a página do QUILAB', () => {
+  test('laudo 1: a identidade confere e os valores lidos batem com o papel', async ({ page }) => {
     await comOcr(page)
-    const r = await processarFixture(page, 'quilab-amostra-1.pdf', {
+    const r = await processarFixture(page, 'laudo-ficticio-1.pdf', {
       coletaAberta: { data_coleta: '2025-09-15' },
       ponto: { nome: 'Rio Iquiri', rio: 'Rio Iquiri', municipio: 'Senador Guiomard', codigos_alias: [] },
     })
 
     expect(r.identidade.ok).toBe(true)
 
-    // Valores conferidos visualmente contra a imagem do laudo
-    // (docs/qualidade-agua/plano-leitura-laudo-e-alertas.md, §9.0) —
-    // não é o que um OCR anterior leu.
     const esperado = {
-      temp_ar: 26.20, dbo: 6.00, nitrogenio_amoniacal: 2.00, nitrogenio_total: 3.00,
-      fosforo_total: 0.023, solidos_dissolvidos_totais: 13.30, solidos_suspensao_totais: 0.297,
-      nitratos: 0.10, ortofosfato_dissolvido: 0.08, cloreto: 6.00, alcalinidade_total: 9.00,
-      carbono_organico_total: 1.00, coliformes_totais: 11.00, escherichia_coli: 8.00,
+      temp_ar: 25.40, dbo: 4.00, nitrogenio_amoniacal: 1.20, nitrogenio_total: 2.50,
+      fosforo_total: 0.031, solidos_dissolvidos_totais: 18.60, solidos_suspensao_totais: 0.245,
+      nitratos: 0.30, ortofosfato_dissolvido: 0.07, cloreto: 5.00, alcalinidade_total: 12.00,
+      carbono_organico_total: 3.00, coliformes_totais: 14.00, escherichia_coli: 6.00,
     }
-    // Não exige acerto pixel-perfeito por campo — o achado desta
-    // entrega, medido repetidamente, é que OCR de scanner real erra
-    // ocasionalmente um dígito (3,17→3,47 documentado no cabeçalho da
-    // migration 305) SEM sinal de baixa confiança que o distinga de
-    // um acerto. É exatamente por isso que a conferência mostra o
-    // RECORTE DA IMAGEM, nunca confia no texto sozinho — o teste que
-    // vale é o de nível de sistema (identidade + recorte sempre
-    // presentes, abaixo), não "cada dígito tem de bater". O que se
-    // mede aqui é a TAXA de acerto, como piso de qualidade do
-    // gabarito, não uma prova de exatidão por célula.
+    // Não exige acerto em toda célula: o leitor troca um dígito de vez
+    // em quando sem avisar (3,17 virou 3,47 num papel real), e é por
+    // isso que a tela mostra o RECORTE e pede para conferir um por um.
     let corretos = 0
     for (const [campo, valor] of Object.entries(esperado)) {
       const lido = r.campos[campo]?.valor
       if (lido != null && Math.abs(lido - valor) < 0.005) corretos++
     }
-    // Calibração medida (migration 305): 14/14 nesta página em teste
-    // offline (poppler); no navegador real, o decodificador de imagem
-    // do Chromium é outro e a taxa cai um pouco — piso de 9/14 (64%),
-    // medido com folga sobre o pior caso observado nesta entrega.
     expect(corretos).toBeGreaterThanOrEqual(9)
   })
 
   test('cada célula lida traz o recorte da imagem, não só o texto — é o que sustenta a conferência', async ({ page }) => {
     await comOcr(page)
-    const r = await processarFixture(page, 'quilab-amostra-1.pdf', {
+    const r = await processarFixture(page, 'laudo-ficticio-1.pdf', {
       coletaAberta: { data_coleta: '2025-09-15' },
       ponto: { nome: 'Rio Iquiri', rio: 'Rio Iquiri', municipio: 'Senador Guiomard', codigos_alias: [] },
     })
@@ -337,13 +296,12 @@ test.describe('pipeline completo no navegador, contra laudo real do QUILAB', () 
     }
   })
 
-  // O caso que reproduzia o bug relatado, ponta a ponta: neste laudo
-  // real o OCR lê o ano como "2095". Antes, isso bloqueava o
-  // preenchimento inteiro e a tela dizia que o laudo era de outra
-  // amostra. Agora libera, porque dia/mês e procedência confirmam.
-  test('amostra 9 — ano lido "2095" pelo scanner não impede mais o autofill', async ({ page }) => {
+  // O leitor devolvia "2095" no lugar de "2025" num papel real, e isso
+  // travava o preenchimento inteiro. O laudo 2 tem o ano errado impresso:
+  // dia, mês e lugar confirmam, então libera.
+  test('laudo 2: ano lido "2095" não impede o preenchimento', async ({ page }) => {
     await comOcr(page)
-    const r = await processarFixture(page, 'quilab-amostra-9.pdf', {
+    const r = await processarFixture(page, 'laudo-ficticio-2.pdf', {
       coletaAberta: { data_coleta: '2025-09-24' },
       ponto: { nome: 'Rio Purus', rio: 'Rio Purus', municipio: 'Santa Rosa', codigos_alias: [] },
     })
@@ -353,10 +311,10 @@ test.describe('pipeline completo no navegador, contra laudo real do QUILAB', () 
 
   test('identidade de OUTRA amostra é detectada — nada preenchido quando a data não bate', async ({ page }) => {
     await comOcr(page)
-    // Mesma fixture (data real da coleta 15/09/2025), mas simulando
+    // Mesmo papel (coleta de 15/09/2025), mas simulando
     // que o técnico abriu esta tela para uma coleta de OUTRO dia —
     // o cenário real que a trava de identidade existe para pegar.
-    const r = await processarFixture(page, 'quilab-amostra-1.pdf', {
+    const r = await processarFixture(page, 'laudo-ficticio-1.pdf', {
       coletaAberta: { data_coleta: '2025-01-01' },
       ponto: { nome: 'Rio Iquiri', rio: 'Rio Iquiri', municipio: 'Senador Guiomard', codigos_alias: [] },
     })

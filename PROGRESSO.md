@@ -12,6 +12,11 @@
 - **Filme de lançamento da plataforma de pesquisa (27/12, no ramo `claude/brave-ritchie-y2088f`)**: roteiro aprovado pelo dono e filme ENTREGUE na
   conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
   **Falta o dono**: assistir e conferir a pronúncia; antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
+- **Senha do Copernicus estava exposta (27/12)**: dois arquivos Word na raiz do repositório público (e abertos também pelo site) traziam a senha, o
+  identificador e a chave das imagens Sentinel. Apagados da `main` com o "sim" do dono; continuam no histórico do GitHub.
+  **Falta (só o dono pode)**: trocar a senha da conta e criar outra chave no Copernicus, e pôr a nova em `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` na Vercel.
+- **Laudos de teste agora são fictícios (27/12)**: os dois reais tinham nome, registro e assinatura de pessoas. Gerador em `scripts/laudo_ficticio.py`.
+  O item 9 do `scripts/guardrails.sh` reprova PDF, Word e Excel no repositório.
 - **Conferência e Lançar Laudos da Água em colunas (27/12, na `main` com o "sim" do dono)**: etapa 2 do plano
   `docs/visual/plano-listas.md`. Lista estreita e a ficha da coleta ao lado, com Tela cheia; os gráficos foram para a aba Números. A ficha é a mesma de
   Campanha, Mapa e Relatórios, onde continua janela. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.

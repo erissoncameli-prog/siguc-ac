@@ -5467,9 +5467,10 @@ reimplementar numa página). Os dois vendorizados em `js/vendor/`
   FUNCTION`); trocar a lógica de merge por COALESCE quebraria o NULL
   explícito que a tela de conferência usa para limpar
   `quarentena_motivo`.
-- Guarda: `tests/agua-laudo-parser.test.js` (10 testes, pipeline real
-  no Chromium, contra páginas REAIS extraídas do lote enviado —
-  `tests/fixtures/laudos/`, nunca fixture sintética).
+- Guarda: `tests/agua-laudo-parser.test.js` (19, leitor de verdade no Chromium) contra **laudos FICTÍCIOS** de `tests/fixtures/laudos/`, desenhados por
+  `scripts/laudo_ficticio.py` no lugar em que o laboratório imprime e estragados como scanner. **Laudo real nunca entra no repositório, que é público**
+  (nome, registro e assinatura de pessoas); `scripts/guardrails.sh`, item 9, reprova qualquer outro PDF, Word ou Excel. Mudou o leitor ⇒ conferir também com um laudo
+  real, fora do repositório: imagem limpa lê melhor que scanner.
 - ⚠️ **A trava de identidade NÃO pode comparar texto de OCR
   literalmente — bug real relatado em produção: "não consegui fazer
   ele ler o laudo em PDF".** Medido no navegador contra os dois
