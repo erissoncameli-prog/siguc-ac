@@ -3805,7 +3805,9 @@ Cadastro em Configurações › **Tela inicial**, como no DIMA; nunca imagem fix
   `tela-inicial` ou de `data/tela-inicial/`). Sem dado pessoal; o crédito do autor sai na tela.
 - **A mesma peça desenha a entrada e a prévia**: `js/tela-inicial.js` + `css/tela-inicial.css`. Cadastro em `js/configuracoes-tela-inicial.js` (prefixo `tin`):
   nada sobe antes de "Publicar", e arquivo removido só é apagado depois de a lista nova estar gravada.
-- Vídeo toca sem som até o fim. Nasce parado com "reduzir movimento", economia de dados ou rede de celular. O botão de parar é obrigatório.
+- Vídeo começa sem som (o navegador não deixa de outro jeito) e toca até o fim; o que tem som ganha o botão "Ligar o som". Nasce parado com "reduzir movimento", economia de dados ou rede de celular. O botão de parar é obrigatório.
+- Vídeo com texto e legenda próprios: 1500 × 1200, nada importante acima de y 170, abaixo de y 900 nem a menos de 190 da lateral (logo, caixa de texto e corte do celular). Modelo em
+  `scripts/filme-pesquisa/unidades/`.
 - Tocar vídeo do Storage depende do `media-src` no `vercel.json`.
 - **`config_sistema.dados` é regravado inteiro**: quem grava parte de `_cfgDoBanco()` (Configurações), nunca da cópia lida ao abrir a tela.
 - Logos do topo (entrada e páginas do pesquisador) = `js/logo-justa.js`, sempre na placa branca.

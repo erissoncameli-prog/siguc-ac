@@ -11,6 +11,7 @@ test.describe.configure({ mode: 'parallel' })
 
 const FALSO = path.join(__dirname, 'fixtures', 'supabase-falso.js')
 const VIDEO = path.join(__dirname, 'fixtures', 'tela-inicial', 'vermelho.webm')
+const NO_AR = '/tests/fixtures/tela-inicial/', VIDEO_SOM = NO_AR + 'azul-com-som.webm'
 const FOTO = path.join(__dirname, '..', 'data', 'tela-inicial', 'borboleta-panacea.webp')
 const LOCAL = '/data/tela-inicial/', NUVEM = 'https://atqtybcsvepdabsvgaly.supabase.co/storage/v1/object/public/tela-inicial/'
 const foto = (n, extra = {}) => ({ tipo: 'foto', url: LOCAL + n + '.webp', legenda: 'Foto ' + n, credito: 'Autor ' + n, ...extra })
@@ -71,11 +72,50 @@ test('entrada: parar segura a imagem, os pontos trocam e as setas não mexem enq
 })
 
 test('entrada: o vídeo toca sem som até o fim e passa para o próximo', async ({ page }) => {
-  await page.route('**/v.webm', r => r.fulfill({ path: VIDEO, contentType: 'video/webm' }))
-  await entrada(page, [{ tipo: 'video', url: LOCAL + 'v.webm', capa: LOCAL + 'sagui-imperador.webp', legenda: 'Vídeo' }, foto('floresta-com-bambu')])
+  await entrada(page, [{ tipo: 'video', url: NO_AR + 'vermelho.webm', capa: LOCAL + 'sagui-imperador.webp', legenda: 'Vídeo' }, foto('floresta-com-bambu')])
   await expect(legenda(page)).toHaveText('Vídeo')
-  expect(await page.locator('video.ti-ativo').evaluate(v => [v.muted, v.playsInline, v.loop])).toEqual([true, true, false])
+  const fim = page.locator('video.ti-ativo').evaluate(v => new Promise(ok => v.addEventListener('ended', () => ok([v.muted, v.playsInline, v.loop, v.currentTime > 1]))))
+  expect(await fim).toEqual([true, true, false, true])   // tocou de verdade, até acabar
   await expect(legenda(page)).toHaveText('Foto floresta-com-bambu', { timeout: 5000 })
+})
+
+test('entrada: vídeo com som ganha o botão de ligar; ao acabar, o som se desliga', async ({ page }) => {
+  await entrada(page, [{ tipo: 'video', url: VIDEO_SOM, legenda: 'Com som' }])
+  const v = page.locator('video.ti-ativo'), ligar = page.getByRole('button', { name: 'Ligar o som' }), desligar = page.getByRole('button', { name: 'Desligar o som' })
+  await expect(ligar).toBeVisible()
+  expect(await v.evaluate(v => v.muted)).toBe(true)
+  const c = await ligar.boundingBox(); expect(Math.min(c.width, c.height)).toBeGreaterThanOrEqual(24)
+  await ligar.click()
+  await expect(desligar).toBeVisible()
+  expect(await v.evaluate(v => [v.muted, v.paused])).toEqual([false, false])
+  await expect(ligar).toBeVisible({ timeout: 6000 })   // acabou: volta a tocar, sem som
+  await expect.poll(() => v.evaluate(v => [v.muted, v.paused, v.loop])).toEqual([true, false, true])
+})
+
+test('entrada: ligar o som com a imagem parada faz o vídeo tocar; trocar de item desliga', async ({ page }) => {
+  await entrada(page, [{ tipo: 'video', url: VIDEO_SOM, legenda: 'Com som' }, foto('floresta-com-bambu')])
+  const ligar = page.getByRole('button', { name: 'Ligar o som' })
+  await expect(ligar).toBeVisible()
+  await page.getByRole('button', { name: 'Parar as imagens' }).click()
+  await ligar.click()
+  await expect(page.getByRole('button', { name: 'Parar as imagens' })).toBeVisible()
+  expect(await page.locator('video.ti-ativo').evaluate(v => [v.muted, v.paused])).toEqual([false, false])
+  await page.getByRole('button', { name: /Mostrar a foto 2 de 2/ }).click()
+  await expect(legenda(page)).toHaveText('Foto floresta-com-bambu')
+  await expect(page.locator('.ti-som')).toHaveCount(0)
+  expect(await page.evaluate(() => [...document.querySelectorAll('video')].every(v => v.muted && v.paused))).toBe(true)
+})
+
+test('entrada: no celular o título do sistema dá lugar ao vídeo e volta na foto', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await entrada(page, [{ tipo: 'video', url: NO_AR + 'vermelho.webm', legenda: 'Vídeo', credito: 'Autor do vídeo' }, foto('floresta-com-bambu')])
+  await expect(legenda(page)).toHaveText('Vídeo')
+  await expect(page.locator('.proj-nome')).toBeHidden()
+  await expect(legenda(page)).toBeHidden()
+  await expect(page.locator('#ti-texto .ti-credito')).toBeVisible()
+  await expect(page.locator('.ti-som')).toHaveCount(0)   // este vídeo não tem som
+  await expect(legenda(page)).toHaveText('Foto floresta-com-bambu', { timeout: 5000 })
+  await expect(page.locator('.proj-nome')).toBeVisible()
 })
 
 test('entrada: arquivo que não abre é pulado; texto do cadastro nunca vira HTML', async ({ page }) => {
@@ -102,6 +142,8 @@ test('entrada: sem cadastro ou sem internet, o login continua inteiro; a cópia 
   await expect(page.getByRole('button', { name: 'Entrar' })).toBeEnabled()
   await expect(page.locator('.ti-item')).toHaveCount(0)
   await expect(page.locator('#ti-controles')).toBeHidden()
+  const caixa = await page.locator('.projeto-info').boundingBox(), tela = page.viewportSize()
+  expect(tela.height - caixa.y - caixa.height).toBeLessThan(40)   // sem logos, a caixa fica embaixo, não sobe
   await page.evaluate(i => localStorage.setItem('siguc_tela_inicial', JSON.stringify({ tela: { itens: i }, logos: null })), DUAS)
   await page.reload()
   await expect(legenda(page)).toHaveText('Foto sagui-imperador')

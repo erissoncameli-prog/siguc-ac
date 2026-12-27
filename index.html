@@ -25,7 +25,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 .logos-topo[hidden]{display:none}
 .logos-topo img{height:clamp(30px,3vw,40px);width:auto;flex:none}
 
-.projeto-info{background:rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-left:2px solid var(--ouro);border-radius:10px;padding:15px 20px}
+.projeto-info{margin-top:auto;background:rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-left:2px solid var(--ouro);border-radius:10px;padding:15px 20px}
 .proj-badge{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro-c);margin-bottom:8px;display:flex;align-items:center;gap:7px}
 .proj-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--ouro-c);flex-shrink:0;animation:pulso 2.5s ease-in-out infinite}
 @keyframes pulso{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
@@ -96,6 +96,9 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
   .proj-nome{font-size:14.5px;text-align:center}
   .proj-badge,.proj-sub{display:none}
   .proj-nome{margin-bottom:6px}
+  /* vídeo costuma trazer a própria legenda: o título e a legenda do cadastro saem da frente; o crédito fica */
+  .ti-em-video .proj-nome,.ti-em-video .ti-legenda{display:none}
+  .painel-esq.ti-em-video .ti-veu{opacity:1;background:linear-gradient(to bottom,rgba(4,12,7,0) 72%,rgba(4,12,7,.86) 84%)}
   .ti-linha{flex-direction:column;align-items:center}
   .ti-texto,.ti-controles{justify-content:center;text-align:center}
   .painel-dir{width:100%;min-height:calc(100vh - 332px);background:#ffffff !important;border-radius:28px 28px 0 0;border-left:none !important;padding:0;margin-top:-28px;position:relative;z-index:1;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:0 -6px 32px rgba(0,0,0,.12)}
