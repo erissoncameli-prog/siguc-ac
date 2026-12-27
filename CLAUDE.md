@@ -6261,6 +6261,8 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
   internet, então confundir as duas coisas desconecta de verdade. Sessão vencida sem rede = `AuthRetryableFetchError` no `getSession()`.
 - Mesa: `carregarUsuario()` sem resposta mostra "Sem conexão com o servidor" e só recarrega quando ele responde (repetir a consulta não
   adianta: a biblioteca devolve o mesmo erro por 60 s). Biomonitor sem resposta abre pelo PIN de quem já usa o aparelho (`monitor_dono`).
+- **Tela de mesa sem login vai para a entrada**: `if (!await carregarUsuario()) { location.href = '../index.html'; return }` é a primeira linha da tela.
+  Chamar sem olhar a resposta deixava a tela aberta e vazia. Guarda: `tests/sem-login.test.js` (toda tela de mesa; nenhum pedido ao banco antes de entrar).
 - Guarda: `tests/sair-escopo.test.js` (reprova chamada sem escopo).
 
 ## Regra do sistema — identidade do monitor no app Biomonitor (migration 323)

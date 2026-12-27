@@ -8,7 +8,7 @@ const PG_MODOS = [
 let _pgModo = ''
 
 async function pgIniciar() {
-  await carregarUsuario()
+  if (!await carregarUsuario()) { location.href = '../index.html'; return }
   document.getElementById('app').innerHTML = gerarLayout('Painel do Gestor', 'painel-gestor') + `<div class="fade-in">
     <div class="imt-alto"><div class="imt-modos" role="tablist" aria-label="O que acompanhar">${PG_MODOS.map(m =>
       `<button type="button" role="tab" class="imt-modo" aria-selected="false" aria-controls="${m.raiz}" data-modo="${m.id}">${bico(m.icone)} ${m.rotulo}${m.id === 'avisos' ? '<span class="imt-modo-n" id="pg-n-avisos" hidden></span>' : ''}</button>`).join('')}</div><div id="imd-acoes"></div></div>

@@ -248,7 +248,7 @@ function aslLigar(raiz) {
 }
 
 async function aslIniciar(layout) {
-  await carregarUsuario()
+  if (!await carregarUsuario()) { location.href = '../index.html'; return }
   _aslEl('app').innerHTML = layout() + `<div class="fade-in asl" id="asl">${skeletonBlocoHTML(8)}</div></div></div></div>`
   try {
     await aslCarregar()

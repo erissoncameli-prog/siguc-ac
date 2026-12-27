@@ -5,6 +5,9 @@
 
 ## Estado atual — 27/12/2026
 
+- **Seis telas abriam sem login, vazias (27/12, na `main`)**: Painel do Gestor, Painel das UCs, Fogo e Desmate, Dashboard Executivo, Fundo Amazônia e
+  ASL agora vão para a entrada. Nenhum dado aparecia (o banco recusava). **Falta**: a página de entrada aponta para fotos e logos em `assets/`, pasta
+  que não existe no repositório; o dono precisa mandar as imagens.
 - **Mesma organização em Avisos, Cancelamentos e Pesquisas (27/12, na `main`)**: etapas 0 e 1 do plano
   `docs/visual/plano-listas.md`. A tela do IMAC virou peça comum (`js/lista-detalhe.js`) e ficou igual. Avisos agrupados pelo que falta fazer; Pesquisas por
   "de quem é a vez", com os documentos ao lado da ficha. Ajuda das duas telas refeita. Sem migration e sem mudança em `pwa/sw.js`.

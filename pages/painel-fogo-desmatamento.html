@@ -27,7 +27,7 @@ const PFD_FILTRO_PADRAO = () => ({ tipo: 'ambos', nivel: 'acre', mun: '', esfera
 const _pfd = { dados: null, f: PFD_FILTRO_PADRAO() }
 
 async function init() {
-  await carregarUsuario()
+  if (!await carregarUsuario()) { location.href = '../index.html'; return }
   document.getElementById('app').innerHTML =
     gerarLayout('Fogo e Desmatamento no Acre', 'painel-fogo-desmatamento') +
     `<div class="fade-in pfd">
