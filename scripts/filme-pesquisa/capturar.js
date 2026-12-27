@@ -88,4 +88,4 @@ const passos = {
     await p.locator('#btn-conferir').click(); await p.waitForTimeout(500); await p.fill('#cf-num', '2026/0012-01'); await p.locator('#cf-form [type=submit]').click(); await p.waitForTimeout(800); await foto(p, 'app-conferir'); await p.context().close()
   },
 }
-;(async () => { const br = await chromium.launch(); for (const k of process.argv.slice(2)) { try { await passos[k](br); console.log('ok', k) } catch (e) { console.log('FALHOU', k, e.message.slice(0, 400)) } } await br.close() })()
+;(async () => { const br = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}); for (const k of process.argv.slice(2)) { try { await passos[k](br); console.log('ok', k) } catch (e) { console.log('FALHOU', k, e.message.slice(0, 400)) } } await br.close() })()

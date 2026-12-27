@@ -16,6 +16,6 @@ Isabela `Pxxu743NJcLUqO1QxfD6` (recomendada, 141 s) ou Leo Antonio `EbiSUflQjzm4
 ## Refazer os quadros
 1. `python3 -m http.server 5500` na raiz do repositório.
 2. Salvar a resposta de `pesquisa_banco_publico` em `publico.json` e as logos de Configurações em `logoGoverno.png` e `logoSecr.png`, nesta pasta.
-3. `mkdir -p out`, depois `node capturar.js publica portal mesa app`, `node planos-limpos.js` e `node foto.js` (com `NODE_PATH=$(npm root -g)`).
+3. `mkdir -p out`, depois `node capturar.js publica portal mesa app`, `node planos-limpos.js` e `node foto.js`.
 
 Montagem do filme: HyperFrames (Apache 2.0, `npm i hyperframes`) com GSAP. Testado em 1920 × 1080 a 60 quadros por segundo.
