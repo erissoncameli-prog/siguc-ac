@@ -145,4 +145,14 @@ function bercarios_() {
 const bercarios = (page, op = {}) => B.abrir(page, 'biomonitor-bercarios', { fontes: { vw_bercarios_resumo: 'berc', lotes_bercario: 'lotes', vw_lotes_bercario_mortalidade: 'mortes', solturas_filhotes: 'solturas', ocorrencias_bercario: 'ocorrencias', vw_filhotes_bercario: 'filhotes', biometrias_individuais: 'medidas', alertas_quelonios: 'alertas', especies_quelonio_catalogo: 'especies' },
   rpc: T => ({ quelonio_tratar_alerta: a => { T.alertas.find(x => x.id === a.p_alerta_id).status = a.p_status; if (a.p_status === 'resolvido') T.berc[0].alertas_abertos = 0; return null } }), ...op, tab: { ...bercarios_(), especies: biomonitor_().especies, ...op.tab } })
 
-module.exports = { ...B, brigadas, biomonitor, bercarios, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }
+// Os mesmos dados, por nome de tabela: para quem não usa o banco com memória (tests/ajuda-telas.test.js)
+function porTabela(tela) {
+  const abrir = B.abrir
+  let o
+  B.abrir = (_, __, op) => { o = op }
+  tela({ route() {} })
+  B.abrir = abrir
+  return { ...o.tab, ...Object.fromEntries(Object.entries(o.fontes).map(([t, k]) => [t, o.tab[k]])) }
+}
+
+module.exports = { ...B, porTabela, brigadas, biomonitor, bercarios, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }

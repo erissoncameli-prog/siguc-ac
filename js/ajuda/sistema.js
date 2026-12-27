@@ -1,12 +1,10 @@
 // Ajuda — Sistema: usuários, acessos, estrutura, configurações, saúde e Meus dados. Regras de texto em docs/ajuda/plano.md (§4).
 // Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
-  const aba = a => ({ abrir: `[data-aba="${a}"]`, janela: '#tab-' + a })
+  const { aba: naAba, ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
+  const est = a => naAba('est', a)
   const cfg = a => ({ abrir: `[data-aba="${a}"]`, janela: '#pane-' + a })
-  const N_US = { abrir: '[onclick="abrirModal()"]', janela: '#f-nome', fechar: '#modal-usuario .modal-close' }
-  const N_OC = { abrir: '[onclick="abrirModalOcupacao()"]', janela: '#ocup-cargo', fechar: '#modal-ocupacao .modal-close' }
-  const N_LO = { abrir: '[onclick="abrirModalLotacao()"]', janela: '#lot-usuario', fechar: '#modal-lotacao .modal-close' }
-  const N_CR = { abrir: '[onclick="abrirModalCredenciamento()"]', janela: '#cred-usuario', fechar: '#modal-credenciamento .modal-close' }
+  const N_US = nova('usr', '#us-nome_completo'), N_LO = nova('estp', '#lot-usuario_id'), N_CR = nova('estc', '#cred-usuario_id'), N_SU = nova('estd', '#sub-cargo_id')
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
   SigucAjuda.registrar({ telas: {
@@ -14,26 +12,26 @@
       titulo: 'Usuários', escopo: 'usuarios-mesa',
       resumo: 'Quem entra no SIGUC e com qual perfil.',
       partes: [
-        { titulo: 'Números do alto', alvo: '#us-kpis', texto: 'Quantas contas existem e quantas estão ativas.' },
-        { titulo: 'Lista', alvo: '#tbody', texto: 'Cada linha mostra o perfil, a UC e a última entrada.' },
-        { titulo: 'Perfil não é setor', texto: 'O **perfil** diz o que a pessoa pode fazer. O **setor** onde ela trabalha fica em Estrutura Org., na aba **Lotações**.' },
+        { titulo: 'A lista', alvo: '#usr-grupos', texto: 'As contas ficam separadas pela situação: quem está com a entrada bloqueada, quem nunca entrou, quem usa e quem foi desativado.' },
+        { titulo: 'A ficha', alvo: '#usr-ficha', dentro: ficha('usr'), texto: 'Mostra o perfil, a UC, a última entrada e a foto. Tudo o que se faz com a conta está aqui.' },
+        { titulo: 'Perfil não é setor', texto: 'O **perfil** diz o que a pessoa pode fazer. O **setor** onde ela trabalha fica em Estrutura Org., na aba **Pessoas**.' },
         { titulo: 'Equipe de campo', texto: 'Brigadistas e monitores são cadastrados em Administrar, dentro de Brigadas e do Biomonitor.' },
       ],
       palavras: ['perfil', 'lotacao', 'uc'],
       guias: [
-        { slug: 'usuario-novo', titulo: 'Criar um usuário', icone: 'user', versao: 1, requer: '[onclick="abrirModal()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModal()"]', acao: 'clique', texto: 'Busque antes pelo nome: a pessoa pode ter uma conta desativada.', faca: 'clique em **Novo usuário**.' },
-          { titulo: 'Nome', alvo: '#f-nome', dentro: N_US, acao: 'escrever', texto: 'Nome completo.', faca: 'escreva o nome.' },
-          { titulo: 'E-mail', alvo: '#f-email', dentro: N_US, acao: 'escrever', texto: 'É com ele que a pessoa entra. Confira letra por letra.', faca: 'escreva o e-mail.' },
-          { titulo: 'Perfil', alvo: '#f-perfil', dentro: N_US, texto: 'Na dúvida, escolha o menor. **Super Admin** pode tudo: dê a pouquíssimas pessoas.' },
-          { titulo: 'Lotação', alvo: '#f-lotacao', dentro: N_US, texto: 'O setor onde a pessoa trabalha. Algumas telas dependem disso.' },
-          { titulo: 'Senha inicial', alvo: '#f-senha', dentro: N_US, texto: 'Ela vai trocar na primeira entrada. Entregue a senha só a ela.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar', dentro: N_US, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'usuario-novo', titulo: 'Criar um usuário', icone: 'user', versao: 2, requer: '[data-cad-novo="usr"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="usr"]', acao: 'clique', texto: 'Busque antes pelo nome: a pessoa pode ter uma conta desativada.', faca: 'clique em **Novo usuário**.' },
+          { titulo: 'Nome', alvo: '#us-nome_completo', dentro: N_US, acao: 'escrever', texto: 'Nome completo.', faca: 'escreva o nome.' },
+          { titulo: 'E-mail', alvo: '#us-email', dentro: N_US, acao: 'escrever', texto: 'É com ele que a pessoa entra. Confira letra por letra.', faca: 'escreva o e-mail.' },
+          { titulo: 'Perfil', alvo: '#us-perfil', dentro: N_US, texto: 'Na dúvida, escolha o menor. **Super Admin** pode tudo: dê a pouquíssimas pessoas.' },
+          { titulo: 'Lotação', alvo: '#us-unidade_org_id', dentro: N_US, texto: 'O setor onde a pessoa trabalha. Algumas telas dependem disso.' },
+          { titulo: 'Senha inicial', alvo: '#us-senha', dentro: N_US, texto: 'Ela vai trocar na primeira entrada. Entregue a senha só a ela.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_US, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
-        { slug: 'usuario-saiu', titulo: 'Senha esquecida ou pessoa que saiu', icone: 'key', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Ache a pessoa', alvo: '#busca', texto: 'Busque pelo nome ou e-mail.' },
-          { titulo: 'Esqueceu a senha?', alvo: '#tbody', texto: 'Na linha dela, **Redefinir senha** cria uma nova. Só o Super Admin vê este botão. Confirme antes quem está pedindo.' },
-          { titulo: 'Saiu da SEMA?', texto: '**Desativar** tira o acesso e guarda tudo o que ela registrou. Se voltar, é só clicar em **Ativar**.' },
+        { slug: 'usuario-saiu', titulo: 'Senha esquecida ou pessoa que saiu', icone: 'key', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Ache a pessoa', alvo: '#usr-lista .imt-busca', texto: 'Busque pelo nome ou e-mail e clique nela.' },
+          { titulo: 'Esqueceu a senha?', alvo: '#usr-ficha', dentro: ficha('usr'), texto: '**Redefinir senha** cria uma nova. Só o Super Admin vê este botão. Confirme antes quem está pedindo.' },
+          { titulo: 'Saiu da SEMA?', texto: '**Desativar** tira o acesso e guarda tudo o que ela registrou. Se voltar, é só reativar.' },
           { titulo: 'Quer ver quando entrou?', alvo: '[href="historico-acessos.html"]', texto: 'O **Histórico de acessos** mostra as entradas e as tentativas erradas.' },
         ] },
       ],
@@ -60,36 +58,41 @@
       titulo: 'Estrutura Organizacional', escopo: 'estrutura-mesa',
       resumo: 'Os setores da SEMA, quem chefia cada um e onde cada servidor trabalha.',
       partes: [
-        { titulo: 'As abas', alvo: '.tabs', texto: '**Unidades** são os setores. **Cargos** diz quem chefia. **Lotações** diz onde cada um trabalha.' },
+        { titulo: 'As abas', alvo: '.imt-modos', texto: '**Setores** diz quem chefia cada um. **Pessoas** diz onde cada servidor trabalha. **Substituições** é para férias e viagens.' },
         { titulo: 'Para que serve', texto: 'É por aqui que o SIGUC sabe a quem mandar cada aviso e quem vê o quê em algumas telas.' },
-        { titulo: 'Delegações', alvo: '#tab-delegacoes', dentro: aba('delegacoes'), texto: 'Quando o chefe sai de férias ou viaja, registre aqui quem responde no lugar dele e até quando.' },
-        { titulo: 'Sem lotação', alvo: '#tab-lotacoes', dentro: aba('lotacoes'), texto: 'O alto da aba **Lotações** avisa quem ainda não tem setor. Quem chefia já entra sozinho.' },
+        { titulo: 'Substituições', alvo: '#est-substituicoes', dentro: est('substituicoes'), texto: 'Quando quem chefia sai de férias ou viaja, registre aqui quem responde no lugar e até quando.' },
+        { titulo: 'Sem lotação', alvo: '#estp-grupos', dentro: est('pessoas'), texto: 'Quem ainda não tem setor aparece primeiro. Quem chefia já entra sozinho, e brigadista não precisa.' },
       ],
       palavras: ['lotacao', 'credenciamento', 'perfil'],
       guias: [
-        { slug: 'setor-chefe', titulo: 'Registrar quem chefia um setor', icone: 'user', versao: 1, requer: '[onclick="abrirModalOcupacao()"]', passos: [
-          { titulo: 'O que precisa existir', texto: 'O setor na aba **Unidades** e a pessoa em **Usuários**. O cargo de chefia é criado junto com o setor.' },
-          { titulo: 'Abra o registro', alvo: '[onclick="abrirModalOcupacao()"]', dentro: aba('cargos'), acao: 'clique', texto: 'Está na aba **Cargos**.', faca: 'clique em **Registrar ocupação**.' },
-          { titulo: 'Cargo', alvo: '#ocup-cargo', dentro: N_OC, acao: 'escrever', texto: 'O cargo que a pessoa vai ocupar.', faca: 'escolha o cargo.' },
-          { titulo: 'Servidor', alvo: '#ocup-usuario', dentro: N_OC, acao: 'escrever', texto: 'A mesma pessoa pode ocupar mais de um cargo.', faca: 'escolha a pessoa.' },
-          { titulo: 'Data e portaria', alvo: '#ocup-inicio', dentro: N_OC, texto: 'Use a data da nomeação e, embaixo, o número da portaria.' },
-          { titulo: 'Agora é com você', alvo: '#ocup-btn-salvar', dentro: N_OC, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'setor-chefe', titulo: 'Registrar ou trocar quem chefia um setor', icone: 'user', versao: 2, soMostrar: true, requer: '[data-cad-novo="ests"]', passos: [
+          { titulo: 'O que precisa existir', texto: 'O setor na aba **Setores** e a pessoa em **Usuários**. O cargo de chefia é criado junto com o setor.' },
+          { titulo: 'Abra o setor', alvo: '#ests-grupos', dentro: est('setores'), texto: 'Os que estão **sem chefia** vêm primeiro. Clique no setor.' },
+          { titulo: 'Está vago?', alvo: '#ests-ficha', dentro: ficha('ests'), texto: 'Clique em **Registrar quem chefia**. Escolha a pessoa, a data da nomeação e a portaria.' },
+          { titulo: 'Mudou a pessoa?', texto: 'Na ficha, use **Trocar quem chefia**. O SIGUC encerra a anterior no dia de antes e guarda as duas no histórico.' },
         ] },
-        { slug: 'setor-lotacao', titulo: 'Dizer onde um servidor trabalha', icone: 'pin', versao: 1, requer: '[onclick="abrirModalLotacao()"]', passos: [
-          { titulo: 'Abra a lotação', alvo: '[onclick="abrirModalLotacao()"]', dentro: aba('lotacoes'), acao: 'clique', texto: 'Está na aba **Lotações**.', faca: 'clique em **Nova Lotação**.' },
-          { titulo: 'Servidor', alvo: '#lot-usuario', dentro: N_LO, acao: 'escrever', texto: 'Se a pessoa não aparecer, crie antes em **Usuários**.', faca: 'escolha a pessoa.' },
-          { titulo: 'Unidade', alvo: '#lot-unidade', dentro: N_LO, acao: 'escrever', texto: 'O setor onde ela trabalha de fato.', faca: 'escolha o setor.' },
-          { titulo: 'Principal', alvo: 'label[for="lot-principal"]', dentro: N_LO, texto: 'Marque se este é o setor principal. Cada pessoa só tem um.' },
-          { titulo: 'Agora é com você', alvo: '#lot-btn-salvar', dentro: N_LO, texto: 'Clique em **Salvar**. Se ela mudou de setor, encerre também a lotação antiga.', nota: NAO_SALVA },
+        { slug: 'setor-lotacao', titulo: 'Dizer onde um servidor trabalha', icone: 'pin', versao: 2, requer: '[data-cad-novo="estp"]', passos: [
+          { titulo: 'Abra a lotação', alvo: '[data-cad-novo="estp"]', dentro: est('pessoas'), acao: 'clique', texto: 'Está na aba **Pessoas**.', faca: 'clique em **Nova lotação**.' },
+          { titulo: 'Pessoa', alvo: '#lot-usuario_id', dentro: N_LO, acao: 'escrever', texto: 'Se não aparecer, crie antes em **Usuários**.', faca: 'escolha a pessoa.' },
+          { titulo: 'Setor', alvo: '#lot-unidade_org_id', dentro: N_LO, acao: 'escrever', texto: 'O setor onde ela trabalha de fato.', faca: 'escolha o setor.' },
+          { titulo: 'Principal', alvo: '#lot-principal', dentro: N_LO, texto: 'Marque se este é o setor principal. Cada pessoa só tem um.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_LO, texto: 'Clique em **Salvar**. Se ela mudou de setor, encerre também a lotação antiga na ficha dela.', nota: NAO_SALVA },
         ] },
-        { slug: 'setor-credenciar', titulo: 'Liberar uma tela para quem é de outro setor', icone: 'key', versao: 1, requer: '[onclick="abrirModalCredenciamento()"]', passos: [
-          { titulo: 'Abra o credenciamento', alvo: '[onclick="abrirModalCredenciamento()"]', dentro: aba('credenciamentos'), acao: 'clique', texto: 'Use só para exceção, com prazo para acabar.', faca: 'clique em **Conceder credenciamento**.' },
-          { titulo: 'Servidor', alvo: '#cred-usuario', dentro: N_CR, acao: 'escrever', texto: 'Quem vai receber o acesso.', faca: 'escolha a pessoa.' },
-          { titulo: 'Módulo', alvo: '#cred-modulo', dentro: N_CR, texto: 'Libere só o que ela precisa.' },
+        { slug: 'setor-credenciar', titulo: 'Liberar uma tela para quem é de outro setor', icone: 'key', versao: 2, requer: '[data-cad-novo="estc"]', passos: [
+          { titulo: 'Abra o credenciamento', alvo: '[data-cad-novo="estc"]', dentro: est('credenciamentos'), acao: 'clique', texto: 'Use só para exceção, com prazo para acabar.', faca: 'clique em **Conceder**.' },
+          { titulo: 'Pessoa', alvo: '#cred-usuario_id', dentro: N_CR, acao: 'escrever', texto: 'Quem vai receber o acesso.', faca: 'escolha a pessoa.' },
+          { titulo: 'Módulo', alvo: '#cred-modulo_id', dentro: N_CR, texto: 'Libere só o que ela precisa.' },
           { titulo: 'Nível', alvo: '#cred-nivel', dentro: N_CR, texto: 'Se for só para consultar, escolha **Visualizar**.' },
           { titulo: 'Prazo', alvo: '#cred-prazo', dentro: N_CR, texto: 'O acesso termina sozinho no fim do prazo.' },
           { titulo: 'Justificativa', alvo: '#cred-justificativa', dentro: N_CR, texto: 'Pelo menos 20 letras. Fica guardada para consulta futura.' },
-          { titulo: 'Agora é com você', alvo: '#cred-btn-salvar', dentro: N_CR, texto: 'Confira e clique em **Conceder**.', nota: NAO_SALVA },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_CR, texto: 'Confira e clique em **Conceder**.', nota: NAO_SALVA },
+        ] },
+        { slug: 'setor-substituir', titulo: 'Registrar quem responde nas férias da chefia', icone: 'swap', versao: 1, requer: '[data-cad-novo="estd"]', passos: [
+          { titulo: 'Abra a substituição', alvo: '[data-cad-novo="estd"]', dentro: est('substituicoes'), acao: 'clique', texto: 'Está na aba **Substituições**.', faca: 'clique em **Nova substituição**.' },
+          { titulo: 'Cargo', alvo: '#sub-cargo_id', dentro: N_SU, acao: 'escrever', texto: 'O cargo que vai ficar com outra pessoa por um tempo.', faca: 'escolha o cargo.' },
+          { titulo: 'Quem responde', alvo: '#sub-delegado_id', dentro: N_SU, acao: 'escrever', texto: 'No período, esta pessoa recebe os avisos e pode o que a chefia pode.', faca: 'escolha a pessoa.' },
+          { titulo: 'De quando a quando', alvo: '#sub-data_inicio', dentro: N_SU, texto: 'Informe o início e o fim. Depois do último dia, volta ao normal sozinho.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_SU, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
       ],
     },

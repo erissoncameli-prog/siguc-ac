@@ -1,14 +1,12 @@
 // Ajuda — Biomonitor (quelônios), telas de mesa. O app de campo tem os guias dele em js/biomonitor-guias.js.
 // Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
-  const aba = a => ({ abrir: '#tab-' + a, janela: '#aba-' + a })
+  const { ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
+  const bam = a => SigucAjuda.pecas.aba('bam', a)
   const rel = (a, janela) => ({ abrir: '#tab-btn-' + a, janela })
-  const ficha = (tela, det) => ({ abrir: `#${tela}-grupos .imt-abre`, janela: `#${det || tela + '-ficha'} .imt-det-cab`, fechar: `#${det || tela + '-ficha'} .imt-fechar` })
   const EQUIPS = { abrir: '[data-modo="equipamentos"]', janela: '#beq-equipamentos' }
   const N_EQ = { abrir: '[data-beq="novo"]', janela: '#eq-descricao', fechar: '.imt-ov .modal-close' }
-  const N_MO = { abrir: '[onclick="abrirModalMonitor()"]', janela: '#mm-nome', fechar: '#modal-monitor .modal-close' }
-  const N_PR = { abrir: '[onclick="abrirModalPraia()"]', janela: '#mpr-nome', fechar: '#modal-praia .modal-close' }
-  const N_TE = { abrir: '[onclick="abrirModalTemporada()"]', janela: '#mt-nome', fechar: '#modal-temporada .modal-close' }
+  const N_MO = nova('bammonitores', '#mo-nome_completo'), N_PR = nova('bampraias', '#pr-nome'), N_TE = nova('bamtemporadas', '#te-nome')
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
   SigucAjuda.registrar({ telas: {
@@ -59,18 +57,17 @@
       titulo: 'Berçários', escopo: 'biomonitor-mesa',
       resumo: 'Acompanhe os filhotes: quantos há em cada berçário, como crescem e o que pede cuidado.',
       partes: [
-        { titulo: 'Números do alto', alvo: '#stats-bar', texto: 'A **ocupação** fica dourada a partir de 70% e vermelha a partir de 90% da capacidade.' },
-        { titulo: 'Cartões', alvo: '#grid-bercarios', texto: 'Um para cada berçário. **Ver detalhes** abre os lotes, as medições e as ocorrências.' },
+        { titulo: 'A lista', alvo: '#ber-grupos', texto: 'O berçário com alerta vem primeiro. Depois, os que estão quase cheios, a partir de 90% da capacidade.' },
+        { titulo: 'A ficha', alvo: '#ber-ficha', dentro: ficha('ber'), texto: 'Mostra quantos filhotes há, o que aconteceu com eles, os lotes, as medidas e as ocorrências.' },
         { titulo: 'De onde vêm os dados', texto: 'Tudo é registrado pelos monitores no app. Aqui você consulta e trata os alertas.' },
       ],
       palavras: ['bercario', 'lote', 'eclosao'],
       guias: [
-        { slug: 'bercario-ver', titulo: 'Ver como estão os filhotes', icone: 'eye', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Olhe os alertas primeiro', alvo: '#stats-bar', texto: 'Se **Alertas abertos** estiver em vermelho, comece por eles.' },
-          { titulo: 'Abra o berçário', alvo: '#grid-bercarios', texto: 'Clique em **Ver detalhes** ou direto no aviso do cartão.' },
-          { titulo: 'Lotes e indivíduos', texto: '**Lotes ativos** mostra os grupos que estão lá. **Indivíduos** traz as medidas de cada filhote.' },
-          { titulo: 'Crescimento e mortes', texto: 'A aba **Indicadores** mostra os gráficos. Mortes acima do normal pedem conversa com a equipe.' },
-          { titulo: 'Trate o alerta', texto: 'Na aba **Alertas**: **Marcar ciente** diz que você viu. **Resolver** diz que o problema acabou.' },
+        { slug: 'bercario-ver', titulo: 'Ver como estão os filhotes', icone: 'eye', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Olhe os alertas primeiro', alvo: '#ber-grupos', texto: 'Se houver o grupo **Com alerta**, comece por ele.' },
+          { titulo: 'Abra o berçário', alvo: '#ber-ficha', dentro: ficha('ber'), texto: 'De um lado ficam os números e os gráficos de crescimento. Do outro, os lotes e as ocorrências.' },
+          { titulo: 'Medidas de cada filhote', texto: 'Quando os filhotes são acompanhados um a um, **Ver as medidas** abre a tabela com casco, plastrão e peso.' },
+          { titulo: 'Trate o alerta', texto: '**Marcar como visto** diz que você viu. **Resolver** diz que o problema acabou.' },
         ] },
       ],
     },
@@ -154,37 +151,36 @@
       titulo: 'Administrar Biomonitor', escopo: 'biomonitor-mesa',
       resumo: 'Os cadastros do monitoramento: grupos, monitores, praias, temporadas, espécies, berçários e alertas.',
       partes: [
-        { titulo: 'As abas', alvo: '.mesa-abas', texto: 'A ordem para começar é: **Temporadas**, **Grupos**, **Praias** e **Monitores**.' },
-        { titulo: 'Login app', alvo: '#aba-monitores', dentro: aba('monitores'), texto: 'Mostra o e-mail com que o monitor entra. Se estiver diferente do cadastro, ele deve usar o que aparece nesta coluna.' },
-        { titulo: 'Praia de berçário', alvo: '#aba-praias', dentro: aba('praias'), texto: 'Praia marcada como **experimental / berçário** recebe ninhos de outras praias.' },
-        { titulo: 'Alertas', alvo: '#aba-alertas', dentro: aba('alertas'), texto: 'Avisos automáticos de calor, alagamento e predação, cada um com o que fazer.' },
-        { titulo: 'Espécies', alvo: '#aba-especies', dentro: aba('especies'), texto: 'O nome mudado aqui muda em todo o sistema.' },
+        { titulo: 'As abas', alvo: '.imt-modos', texto: 'A ordem para começar é: **Temporadas**, **Grupos**, **Praias** e **Monitores**.' },
+        { titulo: 'Acesso ao app', alvo: '#bammonitores-grupos', dentro: bam('monitores'), texto: 'Quem está sem acesso vem primeiro. **Login com outro e-mail** quer dizer que a pessoa entra com um e-mail diferente do cadastro: a ficha mostra qual.' },
+        { titulo: 'Praia de berçário', alvo: '#bampraias-grupos', dentro: bam('praias'), texto: 'A praia que **recebe ninhos de outras** é marcada no cadastro dela. É para lá que vão as transferências.' },
+        { titulo: 'Alertas', alvo: '#bamalertas-grupos', dentro: bam('alertas'), texto: 'Avisos automáticos de calor, alagamento e predação, cada um com o que fazer.' },
+        { titulo: 'Espécies', alvo: '#bamespecies-grupos', dentro: bam('especies'), texto: 'O nome mudado aqui muda em todo o sistema. Só gestor e Super Admin mudam espécies e limites.' },
       ],
       palavras: ['temporada', 'bercario', 'severidade'],
       guias: [
-        { slug: 'bio-novo-monitor', titulo: 'Cadastrar um monitor', icone: 'user', versao: 1, requer: '[onclick="abrirModalMonitor()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalMonitor()"]', dentro: aba('monitores'), acao: 'clique', texto: 'O grupo dele já precisa existir.', faca: 'clique em **Novo Monitor**.' },
-          { titulo: 'Grupo', alvo: '#mm-grupo', dentro: N_MO, acao: 'escrever', texto: 'O monitor só vê no app as praias e os equipamentos do grupo dele.', faca: 'escolha o grupo.' },
-          { titulo: 'Nome', alvo: '#mm-nome', dentro: N_MO, acao: 'escrever', texto: 'Nome completo.', faca: 'escreva o nome.' },
-          { titulo: 'E-mail', alvo: '#mm-email', dentro: N_MO, texto: 'Vai ser usado para entrar no app. Confira letra por letra.' },
-          { titulo: 'Início', alvo: '#mm-inicio', dentro: N_MO, texto: 'Informe quando a pessoa começou.' },
-          { titulo: 'Agora é com você', alvo: '[onclick="salvarMonitor()"]', dentro: N_MO, texto: 'Confira e clique em **Salvar**. Depois, crie o acesso ao app na linha do monitor.', nota: NAO_SALVA },
+        { slug: 'bio-novo-monitor', titulo: 'Cadastrar um monitor', icone: 'user', versao: 2, requer: '[data-cad-novo="bammonitores"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="bammonitores"]', dentro: bam('monitores'), acao: 'clique', texto: 'O grupo dele já precisa existir.', faca: 'clique em **Novo monitor**.' },
+          { titulo: 'Nome', alvo: '#mo-nome_completo', dentro: N_MO, acao: 'escrever', texto: 'Nome completo.', faca: 'escreva o nome.' },
+          { titulo: 'Grupo', alvo: '#mo-grupo_id', dentro: N_MO, acao: 'escrever', texto: 'O monitor só vê no app as praias e os equipamentos do grupo dele.', faca: 'escolha o grupo.' },
+          { titulo: 'Início', alvo: '#mo-data_inicio', dentro: N_MO, texto: 'Informe quando a pessoa começou.' },
+          { titulo: 'E-mail', alvo: '#mo-email', dentro: N_MO, texto: 'Vai ser usado para entrar no app. Confira letra por letra.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_MO, texto: 'Confira e clique em **Salvar**. Depois, crie o acesso ao app na ficha do monitor.', nota: NAO_SALVA },
         ] },
-        { slug: 'bio-nova-praia', titulo: 'Cadastrar uma praia', icone: 'map', versao: 1, requer: '[onclick="abrirModalPraia()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalPraia()"]', dentro: aba('praias'), acao: 'clique', texto: 'Veja antes se a praia já não está na lista.', faca: 'clique em **Nova Praia**.' },
-          { titulo: 'Nome', alvo: '#mpr-nome', dentro: N_PR, acao: 'escrever', texto: 'O nome usado pela comunidade.', faca: 'escreva o nome.' },
-          { titulo: 'Sigla', alvo: '#mpr-sigla', dentro: N_PR, texto: 'Curta e diferente das outras. Ela entra no número de cada ninho, então não mude depois.' },
-          { titulo: 'Onde fica', alvo: '#mpr-tipo-localizacao', dentro: N_PR, texto: 'Diga se está dentro de uma UC ou fora. O campo seguinte muda conforme a escolha.' },
-          { titulo: 'Desenhe no mapa', alvo: '#mpr-mapa', dentro: N_PR, texto: 'Desenhe o contorno da praia. É ele que confere se o ninho foi marcado no lugar certo.' },
-          { titulo: 'Agora é com você', alvo: '[onclick="salvarPraia()"]', dentro: N_PR, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'bio-nova-praia', titulo: 'Cadastrar uma praia', icone: 'map', versao: 2, requer: '[data-cad-novo="bampraias"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="bampraias"]', dentro: bam('praias'), acao: 'clique', texto: 'Veja antes se a praia já não está na lista.', faca: 'clique em **Nova praia**.' },
+          { titulo: 'Nome', alvo: '#pr-nome', dentro: N_PR, acao: 'escrever', texto: 'O nome usado pela comunidade.', faca: 'escreva o nome.' },
+          { titulo: 'Sigla', alvo: '#pr-sigla', dentro: N_PR, texto: 'Curta e diferente das outras. Ela entra no número de cada ninho, então não mude depois.' },
+          { titulo: 'Onde fica', alvo: '#pr-tipo_localizacao', dentro: N_PR, texto: 'Diga se está dentro de uma UC ou fora. O campo da UC só aparece quando precisa.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_PR, texto: 'Confira e clique em **Salvar**.', nota: 'Depois de salvar, a ficha pede o desenho no mapa. É ele que confere se o ninho foi marcado no lugar certo.' },
         ] },
-        { slug: 'bio-nova-temporada', titulo: 'Começar uma temporada nova', icone: 'clock', versao: 1, requer: '[onclick="abrirModalTemporada()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalTemporada()"]', dentro: aba('temporadas'), acao: 'clique', texto: 'Faça isso antes de os monitores irem a campo.', faca: 'clique em **Nova Temporada**.' },
-          { titulo: 'Programa e ano', alvo: '#mt-programa', dentro: N_TE, texto: 'Escolha o programa e, ao lado, o ano em que começa.' },
-          { titulo: 'Nome', alvo: '#mt-nome', dentro: N_TE, acao: 'escrever', texto: 'Por exemplo, **Quelônios 2025/2026**.', faca: 'escreva o nome.' },
-          { titulo: 'Início e fim', alvo: '#mt-inicio', dentro: N_TE, texto: 'Do começo da postura até a última soltura.' },
-          { titulo: 'Praias e ativação', alvo: '#mt-novas-opcoes', dentro: N_TE, texto: 'Dá para copiar as praias da temporada anterior. **Ativar agora encerra a temporada atual**: só marque se ela já acabou.' },
-          { titulo: 'Agora é com você', alvo: '[onclick="salvarTemporada()"]', dentro: N_TE, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'bio-nova-temporada', titulo: 'Começar uma temporada nova', icone: 'clock', versao: 2, requer: '[data-cad-novo="bamtemporadas"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="bamtemporadas"]', dentro: bam('temporadas'), acao: 'clique', texto: 'Faça isso antes de os monitores irem a campo.', faca: 'clique em **Nova temporada**.' },
+          { titulo: 'Nome', alvo: '#te-nome', dentro: N_TE, acao: 'escrever', texto: 'Por exemplo, **Quelônios 2026/2027**.', faca: 'escreva o nome.' },
+          { titulo: 'Início e fim', alvo: '#te-data_inicio', dentro: N_TE, texto: 'Do começo da postura até a última soltura.' },
+          { titulo: 'Copiar as praias', alvo: '#te-clonar', dentro: N_TE, texto: 'Traz as praias da temporada anterior, para não escolher uma por uma.' },
+          { titulo: 'Ativar agora', alvo: '#te-ativar', dentro: N_TE, texto: '**Encerra a temporada atual**: só marque se ela já acabou.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_TE, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
       ],
     },

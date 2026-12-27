@@ -50,6 +50,15 @@
   const eu = () => (typeof appState !== 'undefined' && appState.usuario && appState.usuario.id) || 'anon'
   const ler = k => { try { return localStorage.getItem(k) } catch (e) { return null } }
 
+  // Onde moram os passos das telas feitas com as peças comuns (js/lista-detalhe.js e js/cadastro.js)
+  const PECAS = {
+    // A faixa de abas rola de lado no celular: aproxima a aba antes de o guia clicar nela
+    aba: (tela, a) => ({ get abrir() { const b = `[data-modo="${a}"]`; document.querySelector(b)?.scrollIntoView({ block: 'nearest', inline: 'center' }); return b }, janela: `#${tela}-${a}` }),
+    ficha: (id, det = id + '-ficha') => ({ abrir: `#${id}-grupos .imt-abre`, janela: `#${det} .imt-det-cab`, fechar: `#${det} .imt-fechar` }),
+    nova: (id, campo) => ({ abrir: `[data-cad-novo="${id}"]`, janela: campo, fechar: '.imt-janela .modal-close' }),
+    salvar: '.imt-janela .modal-footer [data-ok]',
+  }
+
   function registrar(parte) {
     Object.assign(conteudo.telas, parte.telas || {})
     Object.assign(conteudo.palavras, parte.palavras || {})
@@ -263,5 +272,5 @@
     return Object.values(conteudo.telas).filter(c => c.escopo === escopo).flatMap(c => c.guias)
   }
 
-  window.SigucAjuda = { registrar, abrir, fechar, guiasDoEscopo, TELAS, conteudo }
+  window.SigucAjuda = { registrar, pecas: PECAS, abrir, fechar, guiasDoEscopo, TELAS, conteudo }
 })()

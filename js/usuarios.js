@@ -43,7 +43,7 @@ const USR_CAMPOS = [
   { k: 'uc_id', r: 'UC de atuação', t: 'escolha', vazio: 'Todas as UCs', ops: () => USR.ucs.map(u => [u.id, `${u.codigo} — ${u.nome}`]), atual: usrUC, ver: u => esc(usrUC(u) || 'Todas') },
   { k: 'cargo', r: 'Cargo', ph: 'Analista Ambiental' },
   { k: 'telefone', r: 'Telefone', t: 'tel', ph: '(68) 99999-9999' },
-  { k: 'unidade_org_id', r: 'Lotação', t: 'escolha', so: 'novo', largo: true, vazio: 'Definir depois', ops: () => USR.setores.map(s => [s.id, `${s.sigla} — ${s.nome}`]), dica: 'O setor onde a pessoa trabalha. Depois se muda em Estrutura Organizacional, aba Lotações.' },
+  { k: 'unidade_org_id', r: 'Lotação', t: 'escolha', so: 'novo', largo: true, vazio: 'Definir depois', ops: () => USR.setores.map(s => [s.id, `${s.sigla} — ${s.nome}`]), dica: 'O setor onde a pessoa trabalha. Depois se muda em Estrutura Organizacional, aba Pessoas.' },
   { k: 'senha', r: 'Senha inicial', t: 'senha', so: 'novo', obr: true, largo: true, dica: 'Pelo menos 8 letras ou números. A pessoa troca na primeira entrada.', confere: v => v.length < 8 ? 'A senha precisa de pelo menos 8 letras ou números.' : '' },
 ]
 
