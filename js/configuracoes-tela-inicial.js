@@ -5,7 +5,7 @@
 // - Quem grava é tela_inicial_salvar() (migration 431), que muda só a chave tela_inicial e confere cada item.
 // - Foto sai em WebP com até 2048 px; de vídeo guarda-se também a capa (um quadro), usada em aparelho lento.
 // - Arquivo que sai da lista é apagado do armazenamento só depois de a lista nova estar gravada.
-const TIN_MAX = 15, TIN_FOTO_MB = 25, TIN_VIDEO_MB = 40, TIN_BUCKET = 'tela-inicial'
+const TIN_ESPERA = 15000, TIN_MAX = 15, TIN_FOTO_MB = 25, TIN_VIDEO_MB = 40, TIN_BUCKET = 'tela-inicial'
 const TIN_FOCO = { '': 'O centro', esquerda: 'O lado esquerdo', direita: 'O lado direito', alto: 'A parte de cima', baixo: 'A parte de baixo' }
 const TIN_CAMPOS = ['tipo', 'url', 'capa', 'legenda', 'credito', 'foco']
 
@@ -174,21 +174,37 @@ async function tinLer(f) {
     const arquivo = await otimizarFoto(f, { maxLado: 2048, qualidade: .86 })
     return { tipo: 'foto', url: URL.createObjectURL(arquivo), arquivo, avisos }
   }
+  // Só o erro do navegador, ou um arquivo sem imagem, recusa o vídeo. Esperar o 1º quadro não dá: o iPhone só o carrega depois de mandar tocar.
   const url = URL.createObjectURL(f), v = document.createElement('video')
-  v.muted = true; v.playsInline = true; v.preload = 'auto'
-  const espera = ev => new Promise((ok, erro) => { v.addEventListener(ev, ok, { once: true }); v.addEventListener('error', () => erro(new Error('abrir')), { once: true }); setTimeout(() => erro(new Error('demora')), 15000) })
-  try {
-    const dados = espera('loadeddata'); v.src = url; await dados
-    const pos = espera('seeked'); v.currentTime = Math.min(1, (v.duration || 1) / 3); await pos
-  } catch (_) { URL.revokeObjectURL(url); throw new Error(`${nome} não toca no navegador. Salve de novo em MP4 (H.264) e anexe outra vez.`) }
-  const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas')
-  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height)
-  const arquivoCapa = await fotoCanvasParaBlob(c, { qualidade: .82 }), segundos = Math.round(v.duration) || 0
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.className = 'tin-leitor'; document.body.append(v)
+  const abriu = await new Promise(ok => {
+    v.addEventListener('loadedmetadata', () => ok(v.videoWidth ? 'sim' : 'erro'), { once: true }); v.addEventListener('error', () => ok('erro'), { once: true })
+    setTimeout(() => ok('demora'), TIN_ESPERA); v.src = url; v.play().catch(() => {})
+  })
+  if (abriu === 'erro') { v.remove(); URL.revokeObjectURL(url); throw new Error(`${nome} não toca neste navegador. Salve de novo em MP4 (H.264) e anexe outra vez.`) }
+  const arquivoCapa = abriu === 'sim' ? await _tinCapa(v).catch(() => null) : null, segundos = Math.round(v.duration) || 0
+  if (abriu === 'demora') avisos.push('Este aparelho não conseguiu conferir o vídeo. Veja na prévia se ele toca antes de publicar.')
+  else if (!arquivoCapa) avisos.push('Este aparelho não criou a capa, a imagem que aparece enquanto o vídeo carrega. O vídeo entra assim mesmo; para ter a capa, anexe pelo computador.')
   if (f.size > 12 * 1048576) avisos.push(`O vídeo pesa ${_tinMb(f.size)} e demora a abrir em internet lenta.`)
   if (segundos > 30) avisos.push(`O vídeo dura ${segundos} segundos: as outras imagens esperam ele acabar.`)
   if (v.videoHeight > v.videoWidth) avisos.push('O vídeo está em pé: em cima e embaixo ele será cortado.')
-  v.removeAttribute('src'); v.load()
-  return { tipo: 'video', url, arquivo: f, capa: URL.createObjectURL(arquivoCapa), arquivoCapa, segundos, avisos }
+  v.pause(); v.removeAttribute('src'); v.load(); v.remove()
+  return { tipo: 'video', url, arquivo: f, ...(arquivoCapa && { capa: URL.createObjectURL(arquivoCapa), arquivoCapa }), segundos, avisos }
+}
+
+// Capa = o quadro de 1 segundo. Tenta algumas vezes: no iPhone o quadro demora a ficar pronto, e com pouca bateria pode nem vir (null = sem capa).
+async function _tinCapa(v) {
+  const ate = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]), evento = n => new Promise(ok => v.addEventListener(n, ok, { once: true }))
+  if (v.readyState < 2) await ate(evento('loadeddata'), 4000)
+  v.pause()
+  const pos = evento('seeked'); v.currentTime = Number.isFinite(v.duration) ? Math.min(1, v.duration / 3) : 0; await ate(pos, 6000)
+  const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'), g = c.getContext('2d')
+  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k)
+  for (let i = 0; i < 6; i++) {
+    if (v.readyState >= 2) { g.drawImage(v, 0, 0, c.width, c.height); if (g.getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3]) return fotoCanvasParaBlob(c, { qualidade: .82 }) }
+    await ate(new Promise(() => {}), 250)
+  }
+  return null
 }
 
 async function _tinSubir(blob) {

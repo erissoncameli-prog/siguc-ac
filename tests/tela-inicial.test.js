@@ -300,6 +300,36 @@ test('cadastro: falha no envio ou recusa do banco não perde nada, e a nova tent
   expect(b.apagou).toEqual([])
 })
 
+// O iPhone só entrega quadro de vídeo depois de tocar: antes disso, nada de loadeddata nem de seeked, e o vídeo fica só com as medidas.
+const comoIphone = (page, tocaSozinho) => page.addInitScript(tocaSozinho => {
+  const P = HTMLMediaElement.prototype, V = HTMLVideoElement.prototype, tocou = new WeakSet(), ouvir = EventTarget.prototype.addEventListener, pronto = Object.getOwnPropertyDescriptor(P, 'readyState').get, tocar = P.play
+  Object.defineProperty(V, 'readyState', { get() { return tocou.has(this) ? pronto.call(this) : Math.min(1, pronto.call(this)) } })
+  V.play = function () { if (!tocaSozinho) return Promise.reject(new DOMException('economia de bateria', 'NotAllowedError')); tocou.add(this); return tocar.call(this) }
+  V.addEventListener = function (n, f, o) { return ouvir.call(this, n, ['loadeddata', 'canplay', 'seeked'].includes(n) ? e => { if (tocou.has(this)) f(e) } : f, o) }
+}, tocaSozinho)
+
+test('cadastro no iPhone: vídeo que só entrega imagem depois de tocar é aceito, com capa', async ({ page }) => {
+  await comoIphone(page, true); await cadastro(page)
+  await page.setInputFiles('#tin-arquivos', VIDEO)
+  await expect(page.locator('.tin-item')).toHaveCount(3)
+  await expect(page.locator('.tin-item').nth(2).locator('.tin-mini img')).toHaveAttribute('src', /^blob:/)
+  await expect(page.locator('.tin-aviso')).toHaveCount(0)
+  await expect(page.locator('.tin-leitor')).toHaveCount(0)
+})
+
+test('cadastro no iPhone com pouca bateria: o vídeo entra sem capa, avisa e publica', async ({ page }) => {
+  await comoIphone(page, false); await cadastro(page)
+  await page.setInputFiles('#tin-arquivos', VIDEO)
+  await expect(page.locator('.tin-item')).toHaveCount(3, { timeout: 20000 })
+  await expect(page.locator('.tin-aviso')).toContainText('não criou a capa')
+  await page.locator('[data-campo="credito"]').nth(2).fill('Acervo SEMA')
+  await publicar(page).click()
+  await expect(page.locator('#tin-estado')).toHaveText('3 de 15. É o que está no ar.')
+  const b = await banco(page)
+  expect(b.subiu.map(s => s.tipo)).toEqual(['video/webm'])
+  expect(b.rpc[0][2].capa).toBeFalsy()
+})
+
 test('cadastro: arquivo que não serve é recusado com o motivo, e os bons entram', async ({ page }) => {
   await cadastro(page)
   await page.setInputFiles('#tin-arquivos', [
@@ -310,7 +340,7 @@ test('cadastro: arquivo que não serve é recusado com o motivo, e os bons entra
   const d = page.getByRole('alertdialog')
   await expect(d).toContainText('“nota.pdf” não serve')
   await expect(d).toContainText('“ruim.jpg” não abriu')
-  await expect(d).toContainText('“ruim.mp4” não toca no navegador')
+  await expect(d).toContainText('“ruim.mp4” não toca neste navegador')
   await expect(page.locator('.tin-item')).toHaveCount(3)
 })
 

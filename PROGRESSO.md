@@ -23,6 +23,7 @@
 - **Vídeo das nove unidades, 2ª versão (27/12, na `main` com o "sim" do dono)**: pedidos do dono: Rio Liberdade com os 126 mil ha do decreto, mapa em relevo 3D como no filme, "Antimarí" e logos sem fundo branco.
   Limite refeito pelo memorial do Decreto 9.716/2004 (`scripts/filme-pesquisa/unidades/liberdade.py`) e desmatamento medido nele: 4.977,7 ha. Vídeos entregues na conversa. Na página de entrada, as logos
   ficam soltas sobre a imagem, em versão clara, e o quadro do celular acompanha a largura.
+  Anexar vídeo pelo iPhone dava "não toca no navegador": corrigido em 27/12 (a tela esperava um quadro que o iPhone só entrega depois de tocar).
   **Falta**: o dono anexar o vídeo "página" em Configurações; decidir se o SISTEMA também passa ao limite do decreto (hoje `unidades_conservacao.geom` tem 76,6 mil ha; 42,2 mil ha do
   decreto estão na Terra Indígena Rio Gregório). Mudar o limite mexe em CAR, alertas, PRODES e focos da unidade.
 - **Fotos e vídeos da tela de entrada cadastrados em Configurações (27/12, na `main` com o "sim" do dono)**: aba

@@ -44,7 +44,7 @@ const TelaInicial = (() => {
         el.preload = parado && it.capa ? 'none' : 'auto'
         pronto = new Promise((ok, erro) => {
           el.addEventListener('error', () => erro(new Error('vídeo não abriu')), { once: true })
-          if (it.capa) ok(); else el.addEventListener('loadeddata', ok, { once: true })
+          if (it.capa) ok(); else el.addEventListener('loadedmetadata', ok, { once: true })   // loadeddata: no iPhone só vem depois de tocar
         })
         el.addEventListener('ended', () => {
           if (i !== atual) return

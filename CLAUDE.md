@@ -3818,6 +3818,8 @@ Cadastro em Configurações › **Tela inicial**, como no DIMA; nunca imagem fix
 - Vídeo com texto e legenda próprios: 1500 × 1200, nada importante acima de y 170, abaixo de y 900 nem a menos de 190 da lateral (logo, caixa de texto e corte do celular). Modelo em
   `scripts/filme-pesquisa/unidades/`.
 - Tocar vídeo do Storage depende do `media-src` no `vercel.json`.
+- **O iPhone só entrega imagem de vídeo depois de tocar** (`loadeddata` nunca vem antes): quem lê vídeo espera `loadedmetadata`. No cadastro, só o erro do navegador recusa o arquivo; sem capa, o vídeo entra
+  com aviso.
 - **`config_sistema.dados` é regravado inteiro**: quem grava parte de `_cfgDoBanco()` (Configurações), nunca da cópia lida ao abrir a tela.
 - Logos do topo = `js/logo-justa.js`. Na entrada vão soltas sobre a imagem, em versão clara (`logoNoEscuro`: só bloco de uma cor e pouco contraste muda; o brasão nunca); logo sem fundo transparente volta para a placa
   branca. Nas páginas do pesquisador, sempre na placa branca.
