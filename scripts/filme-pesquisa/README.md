@@ -39,3 +39,15 @@ mapa em relevo são three.js; as capas dos estudos são as da própria página (
 5. O trecho sai em BT.601 (vem de JPEG): converter para BT.709 na junção, senão os verdes mudam no vídeo.
 
 O QR das telas do filme leva a sema.ac.gov.br, nunca a uma credencial.
+
+## Vídeo das nove unidades para a tela inicial (pasta `unidades/`)
+1500 × 1200, 1min34s, com voz da Isabela e legenda na imagem. Uma unidade de cada vez: nome, área, barra do que segue sem desmatamento e do que foi desmatado; cada barra sobe para a sequência do alto e, no fim, as nove
+aparecem juntas com o total. Fica livre o que a página de entrada cobre (logo, caixa de texto, corte do celular).
+- **Números** em `dados.json`, tirados do banco em 27/12/2026 (PRODES até 2025): área = `prodes_cobertura` classe `area_total`; desmatada = `d2007` + `residuo` + soma de `prodes_uc_ano`, a mesma conta de `pfdCobertura`.
+  Todas as áreas são as do **limite atual no mapa**, a base do desmatamento. Na Floresta do Rio Liberdade ele mede 76,6 mil ha, contra 126.360 ha do decreto: a zona em negociação com a FUNAI ficou fora do limite.
+  Saiu PRODES novo ⇒ trocar os números, `ano` e as frases da voz e da legenda que os citam.
+- **Tempo** em `tempo.json`: começo de cada unidade, deslocamento de cada trecho da voz e legendas (no tempo da gravação). Os começos caem em múltiplos de 0,6 s, que é a batida da trilha.
+- Voz: escrever **Xândles** e **Antimari**; as legendas ficam com Chandless e Antimary.
+1. `python3 unidades/satelite.py <sat>` (Sentinel-2 de cada unidade, uns 5 minutos).
+2. `sh unidades/monta.sh <projeto> <sat> DMSans.ttf <pasta do esbuild>` e `python3 unidades/som.py voz.mp3 <pasta dos sons do filme> som.wav`.
+3. `node filme/grava.js <projeto> 0.mp4 0 23.4 index.html 1500x1200` (um trecho por núcleo, até 93,6 s) e `sh unidades/junta.sh`, que junta os trechos, passa a 30 quadros com rastro de movimento e põe o som.

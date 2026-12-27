@@ -18,11 +18,15 @@
   e sem mudança em `pwa/sw.js`. Em produção o módulo ainda não tem viagem, abastecimento, defeito nem ordem: as telas abrem vazias.
   **Falta**: conferir com dado real e num celular. **Achado no banco, não mudado**: cancelar uma ordem de serviço não devolve o veículo à agenda (a tela avisa), e
   registrar uma ordem já concluída não renova a revisão ligada a ela.
+- **Vídeo das nove unidades para a tela inicial (27/12, na `main` com o "sim" do dono)**: pedido do dono. 1min34s com voz e legenda: área de cada unidade e barra do que segue sem desmatamento
+  (PRODES até 2025). Vídeo entregue na conversa; como refazer em `scripts/filme-pesquisa/README.md`. Na página de entrada: botão "Ligar o som", véu mais leve durante o vídeo e a caixa
+  de texto não sobe mais quando as logos não carregam.
+  **Falta**: o dono conferir a área da Floresta do Rio Liberdade (76,6 mil ha no limite atual, 126 mil no decreto) e anexar o vídeo em Configurações.
 - **Fotos e vídeos da tela de entrada cadastrados em Configurações (27/12, na `main` com o "sim" do dono)**: aba
   nova Tela inicial, como no DIMA: anexar, trocar, remover, pôr na ordem, legenda e crédito do autor, com prévia; só muda para o público em "Publicar". Migration
   431 JÁ aplicada (bucket `tela-inicial`, função e as cinco fotos escolhidas pelo dono já na lista). A entrada também voltou a ter as logos.
   Junto: botão desligado parecia ligado em todas as telas de mesa (`css/mesa.css`), corrigido.
-  **Falta**: o dono conferir anexando um arquivo dele (o envio ao Storage só foi testado com banco falso).
+  O dono já publicou três fotos por ela: o envio funciona no site.
 - **Filme de lançamento da plataforma de pesquisa (27/12, scripts na `main`)**: roteiro aprovado pelo dono e filme ENTREGUE na
   conversa (2min44s, com e sem legenda, corte vertical de 44 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
   Pronúncia de "Chandless" corrigida (XÂN-dles, escolha do dono) e filme reenviado como v2.

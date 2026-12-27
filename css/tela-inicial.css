@@ -9,6 +9,8 @@ img.ti-item { transform: scale(1.05); transition: opacity 1.4s cubic-bezier(.4,0
 img.ti-item.ti-ativo { transform: none; }
 .ti-veu { pointer-events: none; background: linear-gradient(to bottom, rgba(6,16,9,.46) 0%, rgba(6,16,9,.10) 28%, rgba(6,16,9,.14) 52%, rgba(4,12,7,.88) 100%); }
 
+.ti-em-video .ti-veu { opacity: .2; } /* o véu é para o texto sobre foto; no vídeo ele apagaria as cores e a legenda */
+
 .ti-texto { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; min-height: 18px; font-size: 12px; line-height: 1.45; color: rgba(255,255,255,.86); }
 .ti-legenda { font-weight: 600; color: #fff; }
 .ti-controles { display: flex; flex-wrap: wrap; align-items: center; }

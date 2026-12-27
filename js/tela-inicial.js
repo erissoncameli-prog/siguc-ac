@@ -5,7 +5,8 @@
 //   item = { tipo: 'foto'|'video', url, capa?, legenda?, credito?, foco? }
 //
 // - Baixa só o item da vez e o próximo; arquivo que não abre é pulado, sem buraco na tela.
-// - Foto fica 6 s; vídeo toca até o fim, sempre sem som. Um item só não troca (vídeo repete).
+// - Foto fica 6 s; vídeo toca até o fim e começa sem som (o navegador não deixa começar com som). Vídeo com som ganha um botão
+//   para ligar; ao acabar, o som se desliga. Um item só não troca (vídeo repete).
 // - Nasce PARADO com "reduzir movimento", economia de dados ou rede de celular: mostra o 1º (vídeo = a capa) e a pessoa segue
 //   pelos pontos ou pelo botão. O botão de pausar existe sempre que algo se mexe.
 // - Texto do cadastro entra por textContent, nunca como HTML.
@@ -14,6 +15,10 @@ const TelaInicial = (() => {
   const FOCO = { esquerda: '15% 50%', direita: '85% 50%', alto: '50% 15%', baixo: '50% 85%' }
   const PARAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>'
   const TOCAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>'
+
+  const MUDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg>'
+  const SOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/></svg>'
+  const temSom = v => !!(v.mozHasAudio || v.webkitAudioDecodedByteCount > 0 || v.audioTracks?.length)
 
   function nasceParado() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true
@@ -24,7 +29,7 @@ const TelaInicial = (() => {
   // palco = onde ficam as imagens; texto = legenda e crédito; controles = pausar e pontos
   function montar({ palco, texto, controles }, itens, { inicio = 0 } = {}) {
     const n = itens.length, pecas = new Map(), ruins = new Set()
-    let atual = -1, parado = nasceParado(), vez = 0, relogio = 0, vivo = true, botao = null, pontos = []
+    let atual = -1, parado = nasceParado(), vez = 0, relogio = 0, vivo = true, botao = null, somBt = null, som = false, pontos = []
 
     function peca(i) {
       if (pecas.has(i)) return pecas.get(i)
@@ -41,7 +46,12 @@ const TelaInicial = (() => {
           el.addEventListener('error', () => erro(new Error('vídeo não abriu')), { once: true })
           if (it.capa) ok(); else el.addEventListener('loadeddata', ok, { once: true })
         })
-        el.addEventListener('ended', () => { if (i === atual && !parado) proximo() })
+        el.addEventListener('ended', () => {
+          if (i !== atual) return
+          if (n === 1) { ligarSom(false); if (!parado) seguir() } else if (!parado) proximo()
+        })
+        const ouvir = () => { if (!temSom(el)) return; el.removeEventListener('timeupdate', ouvir); el.dataset.som = '1'; if (i === atual) pintarControles() }
+        el.addEventListener('timeupdate', ouvir)
         el.addEventListener('error', () => { ruins.add(i); if (i === atual) proximo() }, { once: true })
         el.src = it.url
       } else {
@@ -72,7 +82,9 @@ const TelaInicial = (() => {
       try { await peca(i).pronto } catch (_) { ruins.add(i); soltar(i); return minha === vez ? ir(i + passo, passo) : undefined }
       if (!vivo || minha !== vez) return
       const antes = atual
+      if (antes !== i) ligarSom(false)
       atual = i
+      palco.parentElement?.classList.toggle('ti-em-video', !!pecas.get(i).video)
       for (const [k, p] of pecas) p.el.classList.toggle('ti-ativo', k === i)
       if (antes !== i && pecas.get(antes)?.video) pecas.get(antes).el.pause()
       if (pecas.get(i).video && antes !== i) try { pecas.get(i).el.currentTime = 0 } catch (_) { /* ainda sem dados */ }
@@ -85,6 +97,12 @@ const TelaInicial = (() => {
       }
     }
     const proximo = () => ir(atual + 1)
+
+    function ligarSom(on) {
+      const p = pecas.get(atual); som = on && !!p?.video
+      if (!p?.video) return
+      p.el.muted = !som; p.el.loop = n === 1 && !som
+    }
 
     function seguir() {
       clearTimeout(relogio)
@@ -117,8 +135,12 @@ const TelaInicial = (() => {
           b.setAttribute('aria-label', `Mostrar ${it.tipo === 'video' ? 'o vídeo' : 'a foto'} ${i + 1} de ${n}${it.legenda ? ': ' + it.legenda : ''}`)
           b.addEventListener('click', () => ir(i)); return b
         }) : []
+        somBt = document.createElement('button'); somBt.type = 'button'; somBt.className = 'ti-pausar ti-som'
+        somBt.addEventListener('click', () => { ligarSom(!som); if (som) parado = false; pintarControles(); seguir() })
         controles.replaceChildren(botao, ...pontos)
       }
+      const v = pecas.get(atual); if (v?.video && v.el.dataset.som) { if (!somBt.isConnected) botao.after(somBt) } else somBt.remove()
+      somBt.innerHTML = som ? SOM : MUDO; somBt.title = som ? 'Desligar o som' : 'Ligar o som'; somBt.setAttribute('aria-label', somBt.title)
       botao.innerHTML = parado ? TOCAR : PARAR
       botao.setAttribute('aria-label', parado ? 'Passar as imagens' : 'Parar as imagens')
       botao.title = botao.getAttribute('aria-label')
@@ -136,7 +158,7 @@ const TelaInicial = (() => {
       ir, passar: d => ir(atual + d, d),
       // legenda, crédito e enquadramento mudados sem trocar o arquivo (prévia de Configurações)
       refrescar() { for (const [i, p] of pecas) p.el.style.objectPosition = FOCO[itens[i]?.foco] || '50% 50%'; pintarTexto() },
-      desmontar() { vivo = false; vez++; clearTimeout(relogio); document.removeEventListener('visibilitychange', aoTrocarAba); for (const k of [...pecas.keys()]) soltar(k); texto?.replaceChildren(); controles?.replaceChildren() },
+      desmontar() { ligarSom(false); palco.parentElement?.classList.remove('ti-em-video'); vivo = false; vez++; clearTimeout(relogio); document.removeEventListener('visibilitychange', aoTrocarAba); for (const k of [...pecas.keys()]) soltar(k); texto?.replaceChildren(); controles?.replaceChildren() },
     }
   }
 

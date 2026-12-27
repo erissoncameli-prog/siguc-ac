@@ -21,7 +21,7 @@ const _tinEl = id => document.getElementById(id)
 
 function tinPainelHTML() {
   return `<div id="pane-tela-inicial" class="cfg-pane" role="tabpanel">
-    <p class="cfg-nota">Fotos e vídeos que passam na página de entrada, vistos por qualquer pessoa antes do login. Eles seguem a ordem da lista: cada foto fica 6 segundos e o vídeo toca até o fim, sem som. <a href="../index.html" target="_blank" rel="noopener">Ver a página de entrada</a></p>
+    <p class="cfg-nota">Fotos e vídeos que passam na página de entrada, vistos por qualquer pessoa antes do login. Eles seguem a ordem da lista: cada foto fica 6 segundos e o vídeo toca até o fim. Ele começa sem som, e quem quiser ouvir toca em “Ligar o som”. <a href="../index.html" target="_blank" rel="noopener">Ver a página de entrada</a></p>
     <div class="tin-previa" id="tin-previa" aria-label="Prévia da página de entrada">
       <div class="tin-esq">
         <div class="ti-palco" id="tin-palco"></div><div class="ti-veu"></div>
