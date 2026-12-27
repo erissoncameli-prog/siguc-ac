@@ -1516,11 +1516,17 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
   no vencimento, uma vez por prazo (`meta.ref`). Avisos = `tipo 'sistema'`, `meta.modulo='imac'`, subtipos `imac_*`, com
   `demanda_id` (o `sino_resumo` passou a devolver) → `sinoLink` leva a `painel-gestor.html?visao=imac&demanda=<id>`.
 - **Tela** (`pages/painel-gestor.html`): troca no topo **Demandas ao IMAC (abre aqui) | Cancelamentos observados | Avisos**
-  (`?visao=imac|cancelamentos|avisos`). Quadro em 4 colunas (Para enviar · Aguardando o IMAC, prazo mais perto primeiro · Para concluir ·
-  Concluídas 30 dias), faixa "Hoje" (prazo vencido, SICAR para conferir, para enviar, para concluir — só o que for > 0, clique
-  filtra), filtros por assunto/UC/busca/"só as minhas", botão do próximo passo no próprio cartão, ficha em gaveta (próximo passo,
-  dados, vínculos com a situação no SICAR, outras ações, linha do tempo) e "Nova demanda" em 3 passos. Código em
-  `js/imac-demandas-tela.js` (`imd*`), CSS `css/imac-demandas.css` (prefixo `imd-`, só tokens).
+  (`?visao=imac|cancelamentos|avisos`). **Três colunas desde 27/12/2026** (proposta aprovada pelo dono; o quadro de 4 colunas saiu): filtros · lista
+  agrupada · detalhe. Código em `js/imac-demandas-tela.js` (`imd*`), CSS `css/imac-lista.css` (prefixo `imt-`). **`css/imac-demandas.css` (`imd-`) é também da
+  tela de Pesquisas**, que continua com quadro e cartões: não mudar nela o que é só das demandas.
+  - **Grupo = próximo passo** (`IMD_PASSOS`/`imdPasso`, saídos de `imdProximoPasso`): Cobrar, Conferir no SICAR, Concluir, Enviar, Aguardando, Concluídas. Nunca
+    uma segunda regra de situação. O número de cada filtro (`imdFacetas`) = linhas depois do clique (teste trava).
+  - **Um botão principal por vez** (`.imt-btn-ouro`, tokens `--destaque*` de `css/mesa.css`): o próximo passo da demanda aberta. Na lista não há botão de ação.
+  - **Ação = formulário dentro do detalhe** (`imdFormDetalhe`), sem janela; mudar de demanda com algo digitado pergunta antes. Janela só em "Nova
+    demanda", "Editar" e "Quem acompanha".
+  - **O detalhe é UM elemento (`#imd-ficha`), movido entre a 3ª coluna e a gaveta** no `<body>` (`_imdPorFicha`): nunca refazer ao trocar de largura, senão o
+    formulário se perde. Quem decide é a largura da ÁREA (`IMD_LARGA`/`IMD_MEDIA`), não a da janela: menu e Ajuda abertos tiram espaço.
+  - Agrupamento, colunas minimizadas e demandas fixadas (por pessoa) ficam em `localStorage siguc_imac_tela`, só neste aparelho.
   ⚠️ Gaveta fica no `<body>` (dentro do `.fade-in` saía cortada — transform) e `.imd-ficha[hidden]` precisa de `display:none`
   (o `display:flex` da gaveta vencia o atributo e a página rolava 378 px de lado no celular). ⚠️ `css/painel-gestor.css` fixa todo
   `.modal` em 400 px com padding: janela nova nesta página usa classe própria (`.modal.imd-janela`).
@@ -1545,13 +1551,12 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
 - **Registro no SEI (migration 393, pedido do dono)**: campos próprios `imac_demandas.sei_processo` (formato livre por instalação:
   algarismos, ponto, barra e hífen, terminando em `/AAAA-DV`) e `sei_documento` (só algarismos, 5–12), com quem/quando registrou;
   escrita só por `imac_demanda_sei(id, processo, documento)` (mesma permissão das ações; vazio apaga; cada mudança vira evento). O
-  antigo "Ofício ou SEI" virou só "Ofício". Tela: passo "Registro no SEI" no formulário, seção na ficha (copiar, corrigir), linha no
-  cartão e cartão "sem registro no SEI" na faixa Hoje (abertas sem processo). Regras em `imdSeiProcessoOk`/`imdSemSei`
-  (`js/imac-demandas.js`). Janelas das ações usam `.modal-overlay.imd-ov` (z 300): abertas de dentro da ficha (gaveta z 250) ficavam
-  ATRÁS dela. **Integração com o webservice do SEI** (gerar processo e documento direto no SEI) ainda não existe: depende do cadastro do
+  antigo "Ofício ou SEI" virou só "Ofício". Tela: passo "Registro no SEI" no formulário, seção no detalhe (copiar, corrigir), linha na
+  lista e filtro "Sem registro no SEI" (abertas sem processo). Regras em `imdSeiProcessoOk`/`imdSemSei` (`js/imac-demandas.js`). Janelas sobre a gaveta usam
+  `.modal-overlay.imd-ov` (z 300; a gaveta é 250). **Integração com o webservice do SEI** (gerar processo e documento direto no SEI) ainda não existe: depende do cadastro do
   SIGUC como sistema pelo administrador do SEI do Estado (ver PROGRESSO.md). Guarda: `supabase/tests/car/33_imac_sei.sql`.
 - Guardas: `supabase/tests/car/30_imac_demandas.sql` (9 passos, produção em transação desfeita) e `tests/imac-demandas.test.js`
-  (13; contrafactual conferido na gaveta, no celular e no botão da chefia); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
+  (18; contrafactual conferido); `python scripts/car_sicar_foto.py --autoteste`. Sem mudança em `pwa/sw.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha

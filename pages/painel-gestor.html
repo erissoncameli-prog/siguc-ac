@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/painel-gestor.css">
 <link rel="stylesheet" href="../css/imac-demandas.css">
+<link rel="stylesheet" href="../css/imac-lista.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -74,21 +75,23 @@ let _pgModo = 'imac';
 let _imdMontado = null;
 
 function modoHTML() {
-  return `<div class="imd-modo" role="tablist" aria-label="O que acompanhar">${PG_MODOS.map(m =>
-    `<button type="button" role="tab" class="imd-modo-b${m.id === _pgModo ? ' on' : ''}" aria-selected="${m.id === _pgModo}" data-modo="${m.id}" onclick="mudarModo('${m.id}')">${bico(m.icone)} ${m.rotulo}${m.id === 'avisos' ? '<span class="imd-modo-n" id="pg-n-avisos" hidden></span>' : ''}</button>`).join('')}</div>`;
+  return `<div class="imd-cabeca"><div class="imd-modo" role="tablist" aria-label="O que acompanhar">${PG_MODOS.map(m =>
+    `<button type="button" role="tab" class="imd-modo-b${m.id === _pgModo ? ' on' : ''}" aria-selected="${m.id === _pgModo}" data-modo="${m.id}" onclick="mudarModo('${m.id}')">${bico(m.icone)} ${m.rotulo}${m.id === 'avisos' ? '<span class="imd-modo-n" id="pg-n-avisos" hidden></span>' : ''}</button>`).join('')}</div><div id="imd-acoes"></div></div>`;
 }
 
 async function mudarModo(m, demandaId) {
+  if (m !== _pgModo && !(await _imdPodeDescartar())) return;
   _pgModo = m;
   document.querySelectorAll('.imd-modo-b').forEach(b => { const on = b.dataset.modo === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   document.getElementById('pg-avisos').hidden = m !== 'avisos';
   const raiz = document.getElementById('imd-raiz');
   raiz.hidden = m === 'avisos';
+  document.getElementById('imd-acoes').hidden = m === 'avisos';
   try { history.replaceState(null, '', location.pathname + '?visao=' + m + (demandaId ? '&demanda=' + encodeURIComponent(demandaId) : '')); } catch (_) {}
   if (m === 'avisos') return;
   const vista = m === 'imac' ? 'quadro' : 'cancelamentos';
   if (_imdMontado === null) { await imdMontar(raiz, vista); _imdMontado = vista; }
-  else if (_imdMontado !== vista) { IMD.vista = vista; _imdMontado = vista; document.getElementById('imd-corpo').innerHTML = skeletonBlocoHTML(6); await imdRecarregar(); }
+  else if (_imdMontado !== vista) { _imdMontado = vista; await imdMudarVista(vista); }
   if (demandaId) imdAbrirFicha(demandaId);
 }
 

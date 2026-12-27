@@ -5,6 +5,9 @@
 
 ## Estado atual — 27/12/2026
 
+- **Demandas ao IMAC em três colunas (27/12, no ramo `claude/lucid-keller-tgctzx`, falta ir para a `main`)**: filtros, lista agrupada pelo que falta fazer
+  e detalhe com o próximo passo; as ações são registradas no próprio detalhe. No celular o detalhe abre por cima e o botão principal fica no pé. Ajuda da tela
+  refeita. Sem migration e sem mudança em `pwa/sw.js` (tela de mesa).
 - **Endereço de mais 10 estudos do acervo (27/12, na `main` e em produção)**: a planilha PESQUISAS_UCE_FINAL foi
   conferida linha a linha (as 198 já estavam na plataforma) e as 31 sem localização foram procuradas na internet e no Drive. Migration 430 JÁ aplicada: 126
   estudos com texto aberto, 143 com endereço, 52 sem. **Falta**: DEBIO confirmar os 10 em Estudos publicados. Dois (certificação florestal e essências madeireiras)

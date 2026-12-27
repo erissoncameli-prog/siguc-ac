@@ -7,7 +7,7 @@
 .imd-modo-b:hover { color: var(--txt); }
 .imd-modo-b.on { background: var(--sup); color: var(--txt); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .imd-modo-n { padding: 1px 7px; border-radius: 9px; background: var(--sup-2); border: 1px solid var(--lin); font-size: 11px; font-variant-numeric: tabular-nums; }
-.imd-modo + #pg-avisos .pg-wrapper { height: calc(100vh - 160px); }
+.imd-cabeca + #pg-avisos .pg-wrapper { height: calc(100vh - 160px); }
 
 .imd { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .imd-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -44,7 +44,6 @@ span.imd-hoje-c { cursor: default; }
 .imd-col-n { font-variant-numeric: tabular-nums; color: var(--txt); }
 .imd-col-lista { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 380px); min-height: 60px; overflow-y: auto; }
 .imd-vazio { color: var(--txt-3); font-size: 12.5px; margin: 6px 4px; }
-.imd-ver-todas { align-self: flex-start; }
 
 .imd-card { background: var(--sup); border: 1px solid var(--lin); border-radius: var(--raio); padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
 .imd-card:hover { border-color: var(--lin-forte); }
@@ -55,17 +54,11 @@ span.imd-hoje-c { cursor: default; }
 .imd-card-tit { font: 600 13.5px var(--font-sans); color: var(--txt); line-height: 1.35; overflow-wrap: anywhere; }
 .imd-card-meta { font-size: 12px; color: var(--txt-2); }
 .imd-card-sit { font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--txt-2); }
-.imd-card-acao { align-self: flex-start; margin-top: 2px; }
-.imd-reit { color: var(--alerta-txt); }
 
 .imd-prazo { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
 .imd-prazo.vencido { color: var(--erro); }
 .imd-prazo.breve { color: var(--alerta); }
 .imd-prazo.ok { color: var(--txt-2); font-weight: 500; }
-.imd-sit-conferir_sicar { color: var(--alerta); font-weight: 600; }
-.imd-sit-atendido_sicar, .imd-sit-concluido { color: var(--ok); font-weight: 600; }
-.imd-sit-respondido { color: var(--info); font-weight: 600; }
-.imd-sit-arquivado { color: var(--txt-3); }
 
 /* Ficha (gaveta à direita) */
 .imd-ficha { position: fixed; top: 0; right: 0; bottom: 0; z-index: 250; width: min(520px, 100vw); display: flex; flex-direction: column; border-left: 1px solid var(--lin); box-shadow: -12px 0 32px rgba(0, 0, 0, .14);
@@ -109,7 +102,6 @@ span.imd-hoje-c { cursor: default; }
 .imd-ev-txt { color: var(--txt); overflow-wrap: anywhere; margin: 2px 0 4px; }
 
 /* Formulários */
-.imd-acao-cab { margin: 0 0 10px; font-size: 13px; color: var(--txt-2); }
 .imd-rot { display: block; font: 600 12.5px var(--font-sans); color: var(--txt); margin: 12px 0 5px; }
 .imd-opc { font-weight: 400; color: var(--txt-3); }
 .imd-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
@@ -150,8 +142,6 @@ span.imd-hoje-c { cursor: default; }
 }
 
 /* Registro no SEI (migration 393) */
-.imd-card-sei { font-size: 12px; color: var(--txt-2); margin-top: 4px; }
-.imd-card-sei.falta { color: var(--alerta); }
 .imd-hoje-c.sei .imd-hoje-n { color: var(--alerta); }
 .imd-sei-falta { font-size: 13px; color: var(--alerta); margin: 4px 0 8px; }
 .imd-dl-l dd .btn { margin-left: 6px; vertical-align: middle; }

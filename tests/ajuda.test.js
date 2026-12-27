@@ -101,11 +101,11 @@ test('conteúdo completo, alvos existem e nenhum passo clica em botão que grava
 
 test('botão só onde há conteúdo; gaveta, busca sem acento e Esc', async ({ page }) => {
   await abrir(page, 'painel-gestor.html')
-  await expect(page.locator('.imd-quadro')).toBeVisible()
+  await expect(page.locator('#imt')).toBeVisible()
   await abrirAjuda(page)
   await expect(page.locator('#aju-gaveta')).toContainText('Registrar uma demanda ao IMAC')
   // ao lado, não por cima: o conteúdo da página termina antes da gaveta
-  const g = await page.locator('#aju-gaveta').boundingBox(), q = await page.locator('.imd-quadro').boundingBox()
+  const g = await page.locator('#aju-gaveta').boundingBox(), q = await page.locator('#imt').boundingBox()
   expect(q.x + q.width).toBeLessThanOrEqual(g.x + 1)
   await page.fill('#aju-busca', 'cobranca')
   await expect(page.locator('#aju-corpo')).toContainText('Acompanhar uma demanda até o fim')
@@ -239,7 +239,7 @@ for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [390, 'claro']
   test(`todos os passos cabem na tela — ${largura}px ${tema}`, async ({ page }) => {
     test.setTimeout(90000)
     await abrir(page, 'painel-gestor.html', { largura, tema })
-    await expect(page.locator('.imd-quadro')).toBeVisible()
+    await expect(page.locator('#imt')).toBeVisible()
     await abrirAjuda(page)
     const saida = process.env.AJUDA_FOTOS
     if (saida) await page.screenshot({ path: `${saida}/gaveta-${largura}-${tema}.png` })

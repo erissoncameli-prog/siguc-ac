@@ -1,5 +1,5 @@
 // Demandas ao IMAC — regras da tela (puras, sem DOM nem banco). Migration 388.
-// Quem decide é o banco (imac_demanda_acao); aqui só rótulo, prazo, coluna do quadro e
+// Quem decide é o banco (imac_demanda_acao); aqui só rótulo, prazo, grupo da lista e
 // o "próximo passo" que a tela oferece. Mudou a regra no banco ⇒ ajustar aqui junto.
 
 const IMD_ASSUNTOS = {
@@ -25,22 +25,27 @@ const IMD_TIPOS = {
 }
 
 const IMD_SITUACAO = {
-  rascunho:       { rotulo: 'Para enviar', coluna: 'enviar' },
-  enviado:        { rotulo: 'Enviado — aguardando o IMAC', coluna: 'aguardando' },
-  em_analise:     { rotulo: 'Em análise no IMAC', coluna: 'aguardando' },
-  respondido:     { rotulo: 'Respondido', coluna: 'concluir' },
-  conferir_sicar: { rotulo: 'Mudança no SICAR — conferir', coluna: 'concluir' },
-  atendido_sicar: { rotulo: 'Atendido — visto no SICAR', coluna: 'concluir' },
-  concluido:      { rotulo: 'Concluída', coluna: 'concluidas' },
-  arquivado:      { rotulo: 'Arquivada', coluna: 'concluidas' },
+  rascunho:       { rotulo: 'Não enviada', nivel: 'neutro' },
+  enviado:        { rotulo: 'Aguardando o IMAC', nivel: 'neutro' },
+  em_analise:     { rotulo: 'Em análise no IMAC', nivel: 'neutro' },
+  respondido:     { rotulo: 'Respondida', nivel: 'info' },
+  conferir_sicar: { rotulo: 'Mudou no SICAR', nivel: 'alerta' },
+  atendido_sicar: { rotulo: 'Atendida no SICAR', nivel: 'feito' },
+  concluido:      { rotulo: 'Concluída', nivel: 'feito' },
+  arquivado:      { rotulo: 'Arquivada', nivel: 'neutro' },
 }
 
-const IMD_COLUNAS = [
-  { id: 'enviar',     rotulo: 'Para enviar',        vazio: 'Nada esperando envio.' },
-  { id: 'aguardando', rotulo: 'Aguardando o IMAC',  vazio: 'Nenhuma demanda aguardando resposta.' },
-  { id: 'concluir',   rotulo: 'Para concluir',      vazio: 'Nada para concluir.' },
-  { id: 'concluidas', rotulo: 'Concluídas',         vazio: 'Nenhuma concluída nos últimos 30 dias.' },
-]
+// Grupos da lista, na ordem do que é mais urgente. O grupo de cada demanda sai do próximo passo dela
+// (imdPasso), nunca de uma segunda regra.
+const IMD_PASSOS = {
+  cobrar:     { rotulo: 'Cobrar o IMAC',     curto: 'Cobrar',     dica: 'Prazo vencido' },
+  conferir:   { rotulo: 'Conferir no SICAR', curto: 'Conferir',   dica: 'O CAR mudou no SICAR' },
+  concluir:   { rotulo: 'Concluir',          curto: 'Concluir',   dica: 'Respondidas ou já atendidas' },
+  enviar:     { rotulo: 'Enviar ao IMAC',    curto: 'Enviar',     dica: 'Prontas, ainda não enviadas' },
+  aguardar:   { rotulo: 'Aguardando o IMAC', curto: 'Aguardando', dica: 'Prazo mais perto primeiro' },
+  encerradas: { rotulo: 'Concluídas',        curto: 'Concluídas', dica: '' },
+}
+const IMD_PASSO_DA_ACAO = { reiterar: 'cobrar', confirmar_sicar: 'conferir', concluir: 'concluir', enviar: 'enviar', responder: 'aguardar' }
 
 const IMD_RESULTADOS = {
   deferido: 'Deferido', deferido_parcial: 'Deferido em parte', indeferido: 'Indeferido',
@@ -68,16 +73,14 @@ function imdDataBR(iso) {
   return s.length === 3 ? `${s[2]}/${s[1]}/${s[0]}` : String(iso)
 }
 
-function imdColuna(d) { return (IMD_SITUACAO[d.situacao] || {}).coluna || 'enviar' }
-
 // Prazo: só conta para quem aguarda o IMAC. nivel = vencido | breve (≤ 5 dias) | ok
 function imdPrazo(d, hoje = imdHoje()) {
   if (!['enviado', 'em_analise'].includes(d.situacao) || !d.prazo_em) return null
   const dias = imdDiasEntre(hoje, String(d.prazo_em).slice(0, 10))
-  if (dias < 0) return { dias, nivel: 'vencido', texto: `Vencido há ${-dias} dia${dias === -1 ? '' : 's'} · cobrar` }
+  if (dias < 0) return { dias, nivel: 'vencido', texto: `Vencido há ${-dias} dia${dias === -1 ? '' : 's'}` }
   if (dias === 0) return { dias, nivel: 'breve', texto: 'Vence hoje' }
   if (dias <= 5) return { dias, nivel: 'breve', texto: `Vence em ${dias} dia${dias === 1 ? '' : 's'}` }
-  return { dias, nivel: 'ok', texto: `Prazo até ${imdDataBR(d.prazo_em)} · ${dias} dias` }
+  return { dias, nivel: 'ok', texto: `Vence em ${dias} dias` }
 }
 
 // O que o gestor faz agora com esta demanda (null = nada a fazer).
@@ -104,6 +107,20 @@ function imdProximoPasso(d, hoje = imdHoje()) {
     default:
       return null
   }
+}
+
+function imdPasso(d, hoje = imdHoje()) {
+  const p = imdProximoPasso(d, hoje)
+  return p ? IMD_PASSO_DA_ACAO[p.acao] : 'encerradas'
+}
+
+// Situação em poucas palavras (lista e detalhe): o prazo quando há um correndo, senão a situação.
+function imdSituacaoCurta(d, hoje = imdHoje()) {
+  const p = imdPrazo(d, hoje)
+  if (p) return { texto: p.texto, nivel: { vencido: 'erro', breve: 'alerta', ok: 'neutro' }[p.nivel] }
+  if (d.situacao === 'respondido' && d.resposta_resultado === 'pede_complemento') return { texto: 'Pede complemento', nivel: 'alerta' }
+  const s = IMD_SITUACAO[d.situacao] || { rotulo: d.situacao, nivel: 'neutro' }
+  return { texto: s.rotulo, nivel: s.nivel }
 }
 
 // Ações secundárias oferecidas na ficha (o banco recusa o que não couber).
@@ -136,44 +153,30 @@ function imdSeiNormProcesso(s) { return String(s || '').replace(/\s/g, '') }
 function imdSeiNormDocumento(s) { return String(s || '').replace(/[\s.]/g, '') }
 function imdSeiProcessoOk(s) { const v = imdSeiNormProcesso(s); return !v || /^[0-9][0-9./-]{6,28}\/[0-9]{4}-[0-9]{2}$/.test(v) }
 function imdSeiDocumentoOk(s) { const v = imdSeiNormDocumento(s); return !v || /^[0-9]{5,12}$/.test(v) }
-// Demanda aberta ainda sem o processo no SEI — o que a faixa "Hoje" lembra de registrar.
+// Demanda aberta ainda sem o processo no SEI — o que o filtro "Sem registro no SEI" mostra.
 function imdSemSei(d) { return !['concluido', 'arquivado'].includes(d.situacao) && !d.sei_processo }
-
-// Faixa "Hoje": o que pede ação (só aparece o que for > 0).
-function imdHojeContagem(lista, hoje = imdHoje()) {
-  let cobrar = 0, conferir = 0, enviar = 0, concluir = 0, sei = 0
-  for (const d of lista) {
-    const p = imdPrazo(d, hoje)
-    if (p && p.nivel === 'vencido') cobrar++
-    if (d.situacao === 'conferir_sicar') conferir++
-    if (d.situacao === 'rascunho') enviar++
-    if (['atendido_sicar', 'respondido'].includes(d.situacao)) concluir++
-    if (imdSemSei(d)) sei++
-  }
-  return { cobrar, conferir, enviar, concluir, sei }
-}
 
 function imdNorm(s) {
   return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 }
 
-// filtro = { assunto, uc, busca, minhas, eu, rapido, todasConcluidas }
+// Concluída ou arquivada há mais de 30 dias: só aparece quando a pessoa pede todas.
+function imdAntiga(d, hoje = imdHoje()) {
+  if (!['concluido', 'arquivado'].includes(d.situacao)) return false
+  const ref = String(d.concluido_em || d.atualizado_em || '').slice(0, 10)
+  return !!ref && imdDiasEntre(ref, hoje) > 30
+}
+
+// filtro = { passo, assunto, uc, busca, minhas, eu, semSei, todasConcluidas }
 function imdFiltrar(lista, f = {}, hoje = imdHoje()) {
   const q = imdNorm(f.busca).trim()
-  const limite = imdDiasEntre('2000-01-01', hoje) - 30
   return lista.filter(d => {
+    if (!f.todasConcluidas && imdAntiga(d, hoje)) return false
+    if (f.passo && imdPasso(d, hoje) !== f.passo) return false
     if (f.assunto && d.assunto !== f.assunto) return false
     if (f.uc && d.uc_id !== f.uc) return false
     if (f.minhas && d.responsavel_id !== f.eu) return false
-    if (f.rapido === 'cobrar' && !((imdPrazo(d, hoje) || {}).nivel === 'vencido')) return false
-    if (f.rapido === 'conferir' && d.situacao !== 'conferir_sicar') return false
-    if (f.rapido === 'enviar' && d.situacao !== 'rascunho') return false
-    if (f.rapido === 'concluir' && !['atendido_sicar', 'respondido'].includes(d.situacao)) return false
-    if (f.rapido === 'sei' && !imdSemSei(d)) return false
-    if (!f.todasConcluidas && imdColuna(d) === 'concluidas') {
-      const ref = String(d.concluido_em || d.atualizado_em || '').slice(0, 10)
-      if (ref && imdDiasEntre('2000-01-01', ref) < limite) return false
-    }
+    if (f.semSei && !imdSemSei(d)) return false
     if (q) {
       const alvo = imdNorm([d.protocolo, d.titulo, d.uc_nome, d.numero_oficio, d.numero_processo, d.sei_processo, d.sei_documento, d.responsavel_nome,
         ...(d.vinculos || []).map(v => v.ref + ' ' + (v.rotulo || ''))].join(' '))
@@ -183,12 +186,54 @@ function imdFiltrar(lista, f = {}, hoje = imdHoje()) {
   })
 }
 
-// Ordem dentro da coluna: aguardando = prazo mais perto primeiro; demais = mais recentes.
-function imdOrdenar(lista, coluna) {
-  const c = [...lista]
-  if (coluna === 'aguardando') c.sort((a, b) => String(a.prazo_em || '9').localeCompare(String(b.prazo_em || '9')))
-  else c.sort((a, b) => String(b.ultimo_evento_em || b.atualizado_em || '').localeCompare(String(a.ultimo_evento_em || a.atualizado_em || '')))
-  return c
+// Opções de cada filtro com a contagem DENTRO dos outros filtros. Opção que não traz nada some, menos a escolhida.
+function imdFacetas(lista, f = {}, hoje = imdHoje()) {
+  const contar = (campo, chave) => {
+    const n = new Map()
+    for (const d of imdFiltrar(lista, { ...f, [campo]: '' }, hoje)) { const k = chave(d); if (k) n.set(k, (n.get(k) || 0) + 1) }
+    if (f[campo] && !n.has(f[campo])) n.set(f[campo], 0)
+    return n
+  }
+  const passo = contar('passo', d => imdPasso(d, hoje)), assunto = contar('assunto', d => d.assunto), uc = contar('uc', d => d.uc_id)
+  const nomes = new Map(lista.filter(d => d.uc_id).map(d => [d.uc_id, d.uc_nome || 'UC']))
+  const fixas = (mapa, defs) => Object.keys(defs).filter(k => mapa.has(k)).map(k => ({ id: k, rotulo: defs[k].rotulo, curto: defs[k].curto, n: mapa.get(k) }))
+  return {
+    passo: fixas(passo, IMD_PASSOS),
+    assunto: fixas(assunto, IMD_ASSUNTOS),
+    uc: [...uc].map(([id, n]) => ({ id, rotulo: nomes.get(id) || 'UC', n })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR')),
+    semSei: imdFiltrar(lista, { ...f, semSei: true }, hoje).length,
+    minhas: imdFiltrar(lista, { ...f, minhas: true }, hoje).length,
+  }
+}
+
+// Ordem dentro do grupo: com prazo correndo, o mais perto (ou o mais vencido) primeiro; as demais, a mais recente.
+function imdOrdenar(lista, hoje = imdHoje()) {
+  const prazo = d => (imdPrazo(d, hoje) ? String(d.prazo_em).slice(0, 10) : null)
+  const mexeu = d => String(d.ultimo_evento_em || d.atualizado_em || '')
+  return [...lista].sort((a, b) => {
+    const pa = prazo(a), pb = prazo(b)
+    if (pa && pb) return pa.localeCompare(pb)
+    if (pa || pb) return pa ? -1 : 1
+    return mexeu(b).localeCompare(mexeu(a))
+  })
+}
+
+// Lista agrupada: por = 'passo' | 'uc' | 'assunto'. Grupo vazio não existe; as fixadas pela pessoa vêm antes.
+function imdAgrupar(lista, por = 'passo', fixadas = [], hoje = imdHoje()) {
+  const fixa = new Set(fixadas)
+  const grupos = []
+  const por1 = (id, rotulo, dica, itens) => { if (itens.length) grupos.push({ id, rotulo, dica, itens: imdOrdenar(itens, hoje) }) }
+  por1('fixadas', 'Fixadas', 'Escolhidas por você', lista.filter(d => fixa.has(d.id)))
+  const soltas = lista.filter(d => !fixa.has(d.id))
+  if (por === 'uc') {
+    const ucs = new Map(soltas.map(d => [d.uc_id || '', d.uc_id ? d.uc_nome || 'UC' : 'Sem UC']))
+    for (const [id, nome] of [...ucs].sort((a, b) => (!a[0]) - (!b[0]) || a[1].localeCompare(b[1], 'pt-BR'))) por1('uc-' + id, nome, '', soltas.filter(d => (d.uc_id || '') === id))
+  } else if (por === 'assunto') {
+    for (const [k, a] of Object.entries(IMD_ASSUNTOS)) por1('assunto-' + k, a.rotulo, '', soltas.filter(d => (IMD_ASSUNTOS[d.assunto] ? d.assunto : 'outro') === k))
+  } else {
+    for (const [k, a] of Object.entries(IMD_PASSOS)) por1(k, a.rotulo, a.dica, soltas.filter(d => imdPasso(d, hoje) === k))
+  }
+  return grupos
 }
 
 // Lê códigos de CAR colados (um por linha, vírgula ou espaço). Devolve { validos, invalidos }.
@@ -216,7 +261,7 @@ function imdSicarFrase(v) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { IMD_ASSUNTOS, IMD_TIPOS, IMD_SITUACAO, IMD_COLUNAS, imdPrazo, imdProximoPasso, imdOutrasAcoes,
-    imdHojeContagem, imdFiltrar, imdOrdenar, imdLerCodigosCar, imdSicarFrase, imdColuna, imdDataBR,
+  module.exports = { IMD_ASSUNTOS, IMD_TIPOS, IMD_SITUACAO, IMD_PASSOS, imdPrazo, imdProximoPasso, imdPasso, imdSituacaoCurta, imdOutrasAcoes,
+    imdFiltrar, imdFacetas, imdOrdenar, imdAgrupar, imdAntiga, imdLerCodigosCar, imdSicarFrase, imdDataBR,
     imdSeiProcessoOk, imdSeiDocumentoOk, imdSeiNormProcesso, imdSeiNormDocumento, imdSemSei }
 }
