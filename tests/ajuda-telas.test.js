@@ -30,12 +30,15 @@ const TABELAS = {
 // Telas cujo guia precisa de um item na lista
 const { coleta } = require('./fixtures/agua-mesa.js')
 const F = require('./fixtures/frota-mesa.js')
+const V = require('./fixtures/validacoes.js')
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
   'frota-solicitar': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] }, 'frota-viagens': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] },
   'frota-manutencao': { vw_frota_comunicados_manutencao: [F.comunicado('c1')] }, 'frota-abastecimentos': { vw_frota_abastecimentos_detalhe: [F.abastecimento('b1')] },
   'configuracoes': { config_sistema: [{ dados: { tela_inicial: { itens: [{ tipo: 'foto', url: '/data/tela-inicial/sagui-imperador.webp', legenda: 'Sagui', credito: 'Autor' }] } } }] },
+  'validacao-campo': { vw_registros_validacao: V.brigadas().registros }, 'biomonitor-validacao': { vw_ninhos_validacao: V.praias().ninhos },
+  'biomonitor-equipamentos': { vw_biomonitor_equipamentos_status: V.patrimonio().equip, vw_biomonitor_cautelas_detalhe: V.patrimonio().cautelas },
   'agua-laudos': { vw_agua_coletas_detalhe: [coleta('A', 'Xapuri', '2026-11-10')] },
   'agua-conferencia': { agua_coletas: [coleta('A', 'Xapuri', '2026-03-10', { status: 'quarentena', quarentena_motivo: 'pH fora da escala' })], vw_agua_coletas_detalhe: [coleta('A', 'Xapuri', '2026-03-10', { status: 'quarentena' })] },
 }
@@ -57,8 +60,8 @@ const TELAS = {
   'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#tbody-fontes',
   'frota-veiculos': '#aba-veiculos', 'frota-inspecoes': '#tbody-itens', 'frota-desempenho': '#tbody-pendentes',
-  'validacao-campo': '#lista-registros > *', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#aba-brigadas',
-  'biomonitor-validacao': '#stats-bar > *', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#stats-bar > *', 'biomonitor-equipamentos': '#tbody-equip',
+  'validacao-campo': '#vca-grupos .imt-linha', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#aba-brigadas',
+  'biomonitor-validacao': '#bnv-grupos .imt-linha', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#stats-bar > *', 'biomonitor-equipamentos': '#beqm-grupos .imt-linha',
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#aba-grupos',
   'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhe-lista', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
@@ -70,7 +73,7 @@ const TELAS = {
 const SEM_ALVO = {
   'laudos-lote': ['Confira a lista'],
   'boletim-fazer': ['Data', 'Avisos'], 'socio-pedir': ['Para quê', 'Até quando', 'Agora é com você'],
-  'campo-validar': ['Leia os dados', 'Veja o lugar', 'Decida', 'Agora é com você'],
+  'campo-validar': ['Agora é com você'],
   'ninhos-transferir': ['Confira os números', 'Agora é com você'],
   'frota-aprovar': ['Escolha o veículo', 'Escolha o motorista', 'Agora é com você'],
   'frota-validar-abast': ['Escolha o contrato', 'Corrija, se precisar', 'Agora é com você'],

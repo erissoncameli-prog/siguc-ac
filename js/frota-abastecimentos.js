@@ -45,7 +45,7 @@ function fabMes(lista, agora = new Date()) {
 
 async function fabIniciar() {
   const p = await frmPagina(() => gerarLayout('Frota — Abastecimentos', 'frota-abastecimentos'), 'editar', () =>
-    frmAbasHTML('fab', 'O que ver', [{ id: 'lista', rotulo: 'Abastecimentos', icone: 'fuel' }, { id: 'totais', rotulo: 'Totais por contrato', icone: 'bar-chart' }]))
+    imtAbasHTML('fab', 'O que ver', [{ id: 'lista', rotulo: 'Abastecimentos', icone: 'fuel' }, { id: 'totais', rotulo: 'Totais por contrato', icone: 'bar-chart' }]))
   if (!p) return
   const T = FAB.tela = imtCriar({
     id: 'fab', ficha: 'fab-ficha', el: document.getElementById('fab-lista'), acoes: document.getElementById('fab-acoes'), chave: 'siguc_frota_abastecimentos_tela', eu: () => p.usuario.id,
@@ -62,24 +62,24 @@ async function fabIniciar() {
       return { titulo: frmVeiculo(a), meta: `${esc(a.motorista_nome || 'Sem motorista')} · ${esc(formatDataHora(a.data_hora))}`, sit, nivel, extra: `${formatBRL(a.valor_final)} · ${formatNum(a.litros_final, 1)} L` }
     },
     buscar: id => ({ data: FAB.lista.find(a => a.id === id) || null }),
-    cabeca: a => a.codigo || 'Abastecimento', topo: fabTopo, passo: fabProximo, corpo: fabCorpo, acao: fabAcao, aoDesenhar: frotaAssinarFotos,
+    cabeca: a => a.codigo || 'Abastecimento', topo: fabTopo, passo: fabProximo, corpo: fabCorpo, acao: fabAcao, aoDesenhar: imtAssinar,
     clique: ev => { if (ev.target.closest('[data-frm="gps"]')) frmGpsJanela('captura_abastecimento', 'O app guarda onde o veículo estava na hora do abastecimento. Só o setor de transporte vê.', () => T.pintar()) },
-    aoAbrir: id => frmEndereco({ item: id }), aoFechar: () => frmEndereco({ item: '' }),
+    aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
   })
-  FAB.abas = frmAbas(document.querySelector('.fade-in'), (id, perguntar) => perguntar ? T.podeDescartar() : T.mostrar(id === 'lista'))
-  const q = frmLerEndereco()
+  FAB.abas = imtAbas(document.querySelector('.fade-in'), (id, perguntar) => perguntar ? T.podeDescartar() : T.mostrar(id === 'lista'))
+  const q = imtLerEndereco()
   await FAB.abas.ir(q.ver)
   await Promise.all([frmGpsCarregar(), db.from('frota_contratos_combustivel').select('*, frota_fontes_recurso(tipo,codigo,descricao)').eq('ativo', true).order('numero').then(r => { FAB.contratos = r.data || [] })])
   await fabCarregar(q.item)
 }
 
 async function fabCarregar(item) {
-  const { data, error } = await frmTudo(() => db.from('vw_frota_abastecimentos_detalhe').select('*').order('data_hora', { ascending: false }).order('id'))
+  const { data, error } = await imtTudo(() => db.from('vw_frota_abastecimentos_detalhe').select('*').order('data_hora', { ascending: false }).order('id'))
   if (error) { FAB.tela.erro(`Os abastecimentos não carregaram: ${esc(error.message)}`); return false }
   FAB.lista = data
   const n = data.filter(a => a.status === 'pendente').length, m = fabMes(data)
-  frmContar('fab-n-lista', n, frmQtd(n, 'abastecimento espera', 'abastecimentos esperam') + ' validação')
-  document.getElementById('fab-frase').textContent = `Neste mês: ${frmQtd(m.n, 'validado', 'validados')}, ${formatNum(m.litros, 1)} litros, ${formatBRL(m.valor)}.`
+  imtContar('fab-n-lista', n, imtQtd(n, 'abastecimento espera', 'abastecimentos esperam') + ' validação')
+  document.getElementById('fab-frase').textContent = `Neste mês: ${imtQtd(m.n, 'validado', 'validados')}, ${formatNum(m.litros, 1)} litros, ${formatBRL(m.valor)}.`
   fabTotais()
   FAB.tela.desenhar(item)
   return true
@@ -106,8 +106,8 @@ function fabProximo(a) {
 function fabNota(a) {
   if (!a.cupom_chave) return ''
   const n = fcuDaChave(a.cupom_chave), link = fcuLinkSefaz(a.cupom_qr)
-  return `${fcuOutroMes(n, a.data_hora) ? '<p class="imt-alerta frm-nota-1"><strong>Confira:</strong> a nota é de outro mês.</p>' : ''}
-    ${a.cupom_repetido ? `<p class="imt-erro frm-nota-1"><strong>Cupom repetido:</strong> a mesma nota está em ${esc(a.cupom_repetido)}.</p>` : ''}
+  return `${fcuOutroMes(n, a.data_hora) ? '<p class="imt-alerta imt-nota-1"><strong>Confira:</strong> a nota é de outro mês.</p>' : ''}
+    ${a.cupom_repetido ? `<p class="imt-erro imt-nota-1"><strong>Cupom repetido:</strong> a mesma nota está em ${esc(a.cupom_repetido)}.</p>` : ''}
     ${imtDl([['Número', `${n.numero}, série ${n.serie}`], ['Mês', `${FCU_MES[n.mes - 1]} de ${n.ano}`], ['CNPJ', esc(fcuCnpj(n.cnpj))], ['Chave', `<span class="imt-cod">${esc(a.cupom_chave)}</span>`]])}
     <div class="imt-docs">${link ? `<a class="btn btn-sm btn-secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir a nota na Sefaz</a>` : ''}${fabOutros(a).map(o =>
       `<button type="button" class="btn btn-sm btn-secondary" data-imt-abrir="${esc(o.id)}">Abrir ${esc(o.codigo || 'o outro')}</button>`).join('')}</div>`
@@ -117,7 +117,7 @@ function fabCorpo(a) {
   const p = fabPasso(a), ajuste = (v, t) => v != null ? ` <span class="imt-meta">(ajustado para ${t})</span>` : ''
   const bt = (acao, r) => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${acao}">${r}</button>`
   const outras = { validar: bt('rejeitar', 'Rejeitar'), repetido: bt('validar', 'Validar mesmo assim'), rejeitado: bt('validar', 'Validar') }[p]
-  return imtSec('Fotos', frmFotos([['Cupom', a.foto_cupom_url], ['Medidor do veículo', a.foto_hodometro_url]]) || '<p class="imt-nota frm-nota-1">O motorista não enviou fotos.</p>')
+  return imtSec('Fotos', imtFotos([['Cupom', a.foto_cupom_url], ['Medidor do veículo', a.foto_hodometro_url]]) || '<p class="imt-nota imt-nota-1">O motorista não enviou fotos.</p>')
     + imtSec('O que o motorista informou', imtDl([
       ['Litros', `${formatNum(a.litros, 2)} L${ajuste(a.litros_ajustado, formatNum(a.litros_ajustado, 2) + ' L')}`],
       ['Preço do litro', formatBRL(a.preco_litro)],
@@ -127,7 +127,7 @@ function fabCorpo(a) {
     ]))
     + imtSec('Nota fiscal', fabNota(a))
     + imtSec('Quem paga', imtDl([['Contrato', a.contrato_numero ? esc([a.contrato_numero, a.contrato_fornecedor].filter(Boolean).join(' · ')) : ''], ['Fonte', a.fonte_codigo ? esc(`${FAB_FONTE[a.fonte_tipo] || ''} · ${a.fonte_codigo} · ${a.fonte_descricao || ''}`) : ''], ['Validado em', a.validado_em && a.status === 'validado' ? esc(formatDataHora(a.validado_em)) : '']]))
-    + (outras ? imtSec('Outras ações', `<div class="imt-docs frm-nota-1">${outras}</div>`) : '')
+    + (outras ? imtSec('Outras ações', `<div class="imt-docs imt-nota-1">${outras}</div>`) : '')
 }
 
 // ── Ações ───────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ function fabFonteTexto(id) {
 function fabAcao(acao, a) {
   const T = FAB.tela
   if (acao === 'rejeitar') {
-    const j = T.formulario('Rejeitar', `${frmRot('fab-motivo', 'Motivo')}<textarea class="form-control" id="fab-motivo" rows="3"></textarea><p class="imt-nota">O motorista lê este motivo no app e pode lançar de novo.</p>`, 'Rejeitar', true)
+    const j = T.formulario('Rejeitar', `${imtRot('fab-motivo', 'Motivo')}<textarea class="form-control" id="fab-motivo" rows="3"></textarea><p class="imt-nota">O motorista lê este motivo no app e pode lançar de novo.</p>`, 'Rejeitar', true)
     j.ok.addEventListener('click', async () => {
       const m = j.el.querySelector('#fab-motivo')
       if (!m.value.trim()) { toast('Escreva o motivo.', 'warning'); m.focus(); return }
@@ -147,10 +147,10 @@ function fabAcao(acao, a) {
     return
   }
   const escolhido = a.contrato_id || (FAB.contratos.length === 1 ? FAB.contratos[0].id : '')
-  const j = T.formulario('Validar', `${frmRot('fab-contrato', 'Contrato que paga')}<select class="form-control" id="fab-contrato"><option value="">Escolha…</option>${FAB.contratos.map(c => `<option value="${esc(c.id)}"${c.id === escolhido ? ' selected' : ''}>${esc(c.numero)} · ${esc(c.fornecedor)}</option>`).join('')}</select>
+  const j = T.formulario('Validar', `${imtRot('fab-contrato', 'Contrato que paga')}<select class="form-control" id="fab-contrato"><option value="">Escolha…</option>${FAB.contratos.map(c => `<option value="${esc(c.id)}"${c.id === escolhido ? ' selected' : ''}>${esc(c.numero)} · ${esc(c.fornecedor)}</option>`).join('')}</select>
     <p class="imt-nota" id="fab-fonte">${esc(fabFonteTexto(escolhido))}</p>
-    <div class="imt-2col"><div>${frmRot('fab-litros', 'Litros certos', true)}<input class="form-control" id="fab-litros" type="number" min="0" step="0.01" value="${a.litros_ajustado ?? ''}"></div>
-      <div>${frmRot('fab-valor', 'Total certo, em R$', true)}<input class="form-control" id="fab-valor" type="number" min="0" step="0.01" value="${a.valor_ajustado ?? ''}"></div></div>
+    <div class="imt-2col"><div>${imtRot('fab-litros', 'Litros certos', true)}<input class="form-control" id="fab-litros" type="number" min="0" step="0.01" value="${a.litros_ajustado ?? ''}"></div>
+      <div>${imtRot('fab-valor', 'Total certo, em R$', true)}<input class="form-control" id="fab-valor" type="number" min="0" step="0.01" value="${a.valor_ajustado ?? ''}"></div></div>
     <p class="imt-nota">Preencha só se o cupom mostrar outro número. O que o motorista informou continua guardado.</p>`, 'Validar')
   const sel = j.el.querySelector('#fab-contrato')
   sel.addEventListener('change', () => { j.el.querySelector('#fab-fonte').textContent = fabFonteTexto(sel.value) })
@@ -158,13 +158,13 @@ function fabAcao(acao, a) {
     if (!sel.value) { toast('Escolha o contrato.', 'warning'); sel.focus(); return }
     if (a.cupom_repetido && !await sigucConfirmar({ titulo: 'Validar com cupom repetido?', perigo: true, ok: 'Validar mesmo assim',
       texto: `A mesma nota fiscal está em ${a.cupom_repetido}. Validando os dois, o contrato paga duas vezes.\n\nSe for um lançamento em dobro, volte e use Rejeitar.` })) return
-    fabConcluir(a, j, () => db.rpc('frota_validar_abastecimento', { p_id: a.id, p_contrato_id: sel.value, p_litros_ajust: frmNum(j.el.querySelector('#fab-litros').value), p_valor_ajust: frmNum(j.el.querySelector('#fab-valor').value) }), 'Abastecimento validado.')
+    fabConcluir(a, j, () => db.rpc('frota_validar_abastecimento', { p_id: a.id, p_contrato_id: sel.value, p_litros_ajust: imtNum(j.el.querySelector('#fab-litros').value), p_valor_ajust: imtNum(j.el.querySelector('#fab-valor').value) }), 'Abastecimento validado.')
   })
 }
 // Resolvido um, abre o seguinte da fila.
 async function fabConcluir(a, j, chamada, certo) {
-  if (!await frmGravar(j.ok, chamada, certo)) return
-  const proximo = frmSeguinte(FAB.tela, a.id)
+  if (!await imtGravar(j.ok, chamada, certo)) return
+  const proximo = imtSeguinte(FAB.tela, a.id)
   j.fechar()
   await fabCarregar(proximo)
 }

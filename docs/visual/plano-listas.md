@@ -24,7 +24,7 @@ As outras telas ficam como estão.
 | 1 | Avisos, Cancelamentos observados e Pesquisas | feita (27/12) |
 | 2 | Água: Conferência e Laudos | no site (27/12) |
 | 3 | Frota: Viagens, Abastecimentos, Manutenção, Tarefas, Solicitar | no site (27/12) |
-| 4 | Brigadas e Biomonitor: as duas validações e Equipamentos | a aprovar |
+| 4 | Brigadas e Biomonitor: as duas validações e Equipamentos | no site (27/12) |
 | 5 | Cadastros, em duas partes | a aprovar |
 | 6 | Painéis | opcional |
 
@@ -39,6 +39,6 @@ Cada etapa termina com fotos no computador e no celular, nos dois temas, testes 
    Se a tela já tem uma ficha pronta, usada também em outras páginas, ela não é refeita: entra como `propria` (exemplo: `aguaFichaNaColuna`, em
    `js/agua-ficha.js`). A peça cuida do lugar, da seleção e da tela cheia; a ficha, do conteúdo e da pergunta antes de sair.
    Filtro com muitas opções leva `todos: 'Todos os rios'` e vira lista suspensa.
-4. Teste: o número de cada filtro = as linhas depois do clique; um botão amarelo por vez; o que foi digitado não se perde; celular sem rolar
+4. Teste (banco falso pronto em `tests/fixtures/banco-falso.js`): o número de cada filtro = as linhas depois do clique; um botão amarelo por vez; o que foi digitado não se perde; celular sem rolar
    de lado e com alvos de 44 px; `tests/fixtures/contraste.js` nos dois temas.
 5. Ajuda da tela (`js/ajuda/*.js`): os alvos são `#<id>-grupos`, `#<id>-filtros`, `#<id>-passo` e a ficha.

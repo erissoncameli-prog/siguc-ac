@@ -3,7 +3,9 @@
 ;(function () {
   const aba = a => ({ abrir: '#tab-' + a, janela: '#aba-' + a })
   const rel = (a, janela) => ({ abrir: '#tab-btn-' + a, janela })
-  const N_EQ = { abrir: '[onclick="abrirModalEquip()"]', janela: '#eq-descricao', fechar: '#modal-equip .modal-close' }
+  const ficha = (tela, det) => ({ abrir: `#${tela}-grupos .imt-abre`, janela: `#${det || tela + '-ficha'} .imt-det-cab`, fechar: `#${det || tela + '-ficha'} .imt-fechar` })
+  const EQUIPS = { abrir: '[data-modo="equipamentos"]', janela: '#beq-equipamentos' }
+  const N_EQ = { abrir: '[data-beq="novo"]', janela: '#eq-descricao', fechar: '.imt-ov .modal-close' }
   const N_MO = { abrir: '[onclick="abrirModalMonitor()"]', janela: '#mm-nome', fechar: '#modal-monitor .modal-close' }
   const N_PR = { abrir: '[onclick="abrirModalPraia()"]', janela: '#mpr-nome', fechar: '#modal-praia .modal-close' }
   const N_TE = { abrir: '[onclick="abrirModalTemporada()"]', janela: '#mt-nome', fechar: '#modal-temporada .modal-close' }
@@ -14,19 +16,19 @@
       titulo: 'Validação de Ninhos', escopo: 'biomonitor-mesa',
       resumo: 'Confira os ninhos que os monitores registraram no app antes de usar os dados.',
       partes: [
-        { titulo: 'Filtros', alvo: '.filter-bar', texto: 'A tela abre só com os **Pendentes**. Filtre por praia, espécie, monitor ou data.' },
-        { titulo: 'Números', alvo: '#stats-bar', texto: 'Clique num número para ver só aqueles ninhos.' },
-        { titulo: 'Cards ou Lista', alvo: '#btn-view-lista', texto: '**Cards** mostra fotos e detalhes. **Lista** é melhor para conferir muitos de uma vez.' },
-        { titulo: 'Localização estimada', texto: 'Alguns ninhos têm a posição sorteada dentro da praia, porque foram anotados sem GPS. A ficha avisa. Se tiver a posição certa, corrija em **Editar localização**.' },
+        { titulo: 'A lista', alvo: '#bnv-grupos', texto: 'Os ninhos ficam separados pelo que falta fazer. O que espera sua validação vem primeiro.' },
+        { titulo: 'A ficha', alvo: '#bnv-ficha', dentro: ficha('bnv'), texto: 'Mostra o próximo passo, os ovos, o lugar, as fotos e tudo o que aconteceu com o ninho. Clique numa foto para ampliar.' },
+        { titulo: 'Filtros', alvo: '#bnv-lista', texto: 'Por praia, espécie, monitor, mês do encontro e outros. Cada opção mostra quantos ninhos ela traz. Ficam no botão **Filtros**.' },
+        { titulo: 'Posição estimada', texto: 'Alguns ninhos têm a posição sorteada dentro da praia, porque foram anotados sem GPS. A ficha avisa. Se tiver a posição certa, use **Corrigir praia ou posição**.' },
       ],
       palavras: ['temporada', 'postura', 'transferencia', 'viaveis'],
       guias: [
-        { slug: 'ninho-validar', titulo: 'Conferir um ninho', icone: 'check', versao: 2, soMostrar: true, passos: [
-          { titulo: 'Comece pelos pendentes', alvo: '#fil-status', texto: 'O filtro já vem assim. Para seguir uma ordem, filtre também por praia.' },
-          { titulo: 'Leia o ninho', alvo: '#lista-ninhos', texto: 'Veja número, espécie, praia, data e quantidade de ovos. Abra as fotos e confira a espécie.' },
-          { titulo: 'Está certo?', texto: 'Clique em **Validar**. O SIGUC mostra o número do ninho e pede sua confirmação.' },
-          { titulo: 'Tem algo errado?', texto: '**Correção** devolve ao monitor, com o motivo. **Rejeitar** é para registro que não deve ser usado.' },
-          { titulo: 'Validou sem querer?', texto: 'Mude o filtro para **Validados**, ache o ninho e peça **Correção**. O **Histórico** guarda cada mudança e quem fez.' },
+        { slug: 'ninho-validar', titulo: 'Conferir um ninho', icone: 'check', versao: 3, soMostrar: true, passos: [
+          { titulo: 'Abra o ninho', alvo: '#bnv-grupos', texto: 'Os que esperam você ficam em **Para validar**. Clique no primeiro.' },
+          { titulo: 'Leia a ficha', alvo: '#bnv-ficha', dentro: ficha('bnv'), texto: 'Confira a quantidade de ovos, a praia e a data. Abra as fotos e veja se a espécie é essa.' },
+          { titulo: 'Está certo?', alvo: '#bnv-passo', dentro: ficha('bnv'), texto: 'Clique em **Validar**. O SIGUC mostra o número do ninho e pede sua confirmação.' },
+          { titulo: 'Tem algo errado?', texto: 'Em **Outras ações**, **Pedir correção** devolve ao monitor, com o motivo. **Rejeitar** é para registro que não deve ser usado.' },
+          { titulo: 'Validou sem querer?', texto: 'Abra o ninho em **Validados** e use **Pedir correção**. O histórico, no fim da ficha, guarda cada mudança e quem fez.' },
         ] },
       ],
     },
@@ -77,26 +79,27 @@
       titulo: 'Equipamentos', escopo: 'biomonitor-mesa',
       resumo: 'O que o projeto tem, com qual monitor está e quando deve voltar.',
       partes: [
-        { titulo: 'Números do alto', alvo: '.kpi-grid', texto: 'Quantos equipamentos estão livres, com monitores ou parados.' },
-        { titulo: 'Catálogo', alvo: '#tbody-equip', texto: '**Com monitor** diz quem está com o equipamento.' },
-        { titulo: 'Cautelas', alvo: '#tbody-cautelas', texto: 'O que cada monitor assinou no app. O SIGUC avisa quando a devolução está perto.' },
-        { titulo: 'Ocorrências', alvo: '#tbody-ocorrencias', texto: 'Danos, defeitos e perdas que os monitores comunicaram.' },
+        { titulo: 'As duas partes', alvo: '.imt-modos', texto: '**Cautelas e problemas** mostra o que pede uma decisão. **Equipamentos** mostra tudo o que o projeto tem.' },
+        { titulo: 'O que fazer primeiro', alvo: '#beqm-grupos', dentro: { abrir: '[data-modo="movimento"]', janela: '#beq-movimento' }, texto: 'Problema avisado, devolução atrasada e cautela para validar vêm no alto.' },
+        { titulo: 'O equipamento', alvo: '#beqc-grupos', dentro: EQUIPS, texto: 'Clique num deles para ver a foto, o cadastro e com quem já esteve.' },
+        { titulo: 'Avisos', texto: 'O SIGUC avisa quem validou a cautela quando a devolução está perto e quando o prazo vence.' },
       ],
       palavras: ['cautela'],
       guias: [
-        { slug: 'equip-cadastrar', titulo: 'Cadastrar um equipamento', icone: 'plus', versao: 1, requer: '[onclick="abrirModalEquip()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalEquip()"]', acao: 'clique', texto: 'O monitor só consegue retirar no app o que está cadastrado aqui.', faca: 'clique em **Novo equipamento**.' },
-          { titulo: 'O que é', alvo: '#eq-descricao', dentro: N_EQ, acao: 'escrever', texto: 'Por exemplo, **GPS Garmin eTrex 22x**.', faca: 'escreva a descrição.' },
+        { slug: 'equip-cadastrar', titulo: 'Cadastrar um equipamento', icone: 'plus', versao: 2, requer: '[data-beq="novo"]', passos: [
+          { titulo: 'Vá aos equipamentos', alvo: '[data-modo="equipamentos"]', acao: 'clique', texto: 'O monitor só consegue retirar no app o que está cadastrado aqui.', faca: 'clique em **Equipamentos**.' },
+          { titulo: 'Abra o cadastro', alvo: '[data-beq="novo"]', dentro: EQUIPS, acao: 'clique', texto: 'Tenha em mãos a marca, o modelo e o número de série.', faca: 'clique em **Novo equipamento**.' },
+          { titulo: 'O que é', alvo: '#eq-descricao', dentro: N_EQ, acao: 'escrever', texto: 'Por exemplo, **GPS Garmin eTrex 22x**.', faca: 'escreva o que é.' },
           { titulo: 'Categoria', alvo: '#eq-categoria', dentro: N_EQ, texto: 'Conforme a categoria, aparecem outros campos mais abaixo.' },
           { titulo: 'Grupo', alvo: '#eq-grupo', dentro: N_EQ, texto: 'Só os monitores deste grupo vão poder retirar o equipamento.' },
           { titulo: 'Série e plaqueta', alvo: '#eq-numero-serie', dentro: N_EQ, texto: 'Ajudam a saber qual é, se houver dois iguais.' },
           { titulo: 'Agora é com você', alvo: '#btn-salvar-equip', dentro: N_EQ, texto: 'Confira e clique em **Salvar**. O código é criado sozinho.', nota: NAO_SALVA },
         ] },
-        { slug: 'equip-cautela', titulo: 'Validar uma retirada e receber de volta', icone: 'clipboard', versao: 1, soMostrar: true, passos: [
-          { titulo: 'O monitor assina no app', alvo: '#tbody-cautelas', texto: 'A retirada aparece aqui, esperando a sua validação.' },
-          { titulo: 'Valide', texto: 'Clique em **Validar**, confira a data de devolução e ajuste se precisar.' },
-          { titulo: 'Receba de volta', texto: 'Só registre depois de estar com o equipamento na mão. Clique em **Devolver** e marque o que voltou. Pode ser uma parte.' },
-          { titulo: 'Voltou com defeito?', alvo: '#tbody-ocorrencias', texto: 'Se o monitor comunicou, clique em **Tratar** e diga o que será feito com o equipamento.' },
+        { slug: 'equip-cautela', titulo: 'Validar uma retirada e receber de volta', icone: 'clipboard', versao: 2, soMostrar: true, passos: [
+          { titulo: 'O monitor assina no app', alvo: '#beqm-grupos', dentro: { abrir: '[data-modo="movimento"]', janela: '#beq-movimento' }, texto: 'A retirada aparece aqui, em **Cautela para validar**.' },
+          { titulo: 'Valide', alvo: '#beqm-passo', dentro: ficha('beqm', 'beq-ficha'), texto: 'Clique em **Validar a cautela**, confira a data de devolução e ajuste se precisar.' },
+          { titulo: 'Receba de volta', texto: 'Só registre depois de estar com o equipamento na mão. Clique em **Registrar devolução** e marque o que voltou. Pode ser uma parte. O que está em manutenção continua em manutenção.' },
+          { titulo: 'Voltou com defeito?', texto: 'Se o monitor avisou, o problema fica no alto da lista. Clique em **Resolver** e diga como o equipamento fica.' },
         ] },
       ],
     },

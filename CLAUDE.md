@@ -1551,7 +1551,8 @@ projetos de análise, outro); os outros departamentos entram depois. Proposta ap
 
 ## Regra do sistema — lista de trabalho em colunas (peça comum, 27/12/2026)
 `js/lista-detalhe.js` + `css/lista-detalhe.css` (prefixo `imt`): filtros, lista agrupada e detalhe com UM botão principal. Usada por Demandas ao
-IMAC, Cancelamentos, Avisos, Pesquisas, Conferência e Laudos da Água, e na Frota por Viagens, Abastecimentos, Manutenção, Tarefas e Solicitar; as próximas telas e como converter estão em `docs/visual/plano-listas.md`.
+IMAC, Cancelamentos, Avisos, Pesquisas, Conferência e Laudos da Água, na Frota por Viagens, Abastecimentos, Manutenção, Tarefas e Solicitar, e por Validação de
+Campo, Validação de Ninhos e Equipamentos do Biomonitor; as próximas telas e como converter estão em `docs/visual/plano-listas.md`.
 - **A tela diz o quê, a peça diz como.** A tela declara `def` (campos de filtro, busca, ordem), linha, detalhe e ações em `imtCriar({...})`. Largura, gaveta,
   contagem dos filtros, fixar, preferências, Esc, foco e a pergunta antes de descartar ficam só na peça: nunca repetir numa tela.
 - **1º campo da `def` = o grupo**: o que fazer, ou de quem é a vez. Cada item cai em um grupo só. O número de cada filtro = as linhas depois do clique.
@@ -1567,15 +1568,23 @@ IMAC, Cancelamentos, Avisos, Pesquisas, Conferência e Laudos da Água, e na Fro
 - Preferências por aparelho em `localStorage` (`siguc_imac_tela`, `siguc_canc_tela`, `siguc_avisos_tela`, `siguc_pesquisas_tela`, `siguc_agua_conferencia_tela`, `siguc_agua_laudos_tela`); fixadas são por pessoa.
 - **Tela montada por `js/<tela>.js`**: `paginasDeMesa()` (`scripts/inventario-visual.js`) procura `gerarLayout('…')` também nos scripts da página. Pesquisas
   escapava do inventário e dos testes de aparência e de Ajuda por isso.
-- **Frota (27/12/2026)**: o que as cinco telas repetem fica em `js/frota-mesa.js` (prefixo `frm`): página, abas e item no endereço (`?ver=`, `?item=`), consulta sem o
-  corte de 1.000 linhas (`frmTudo`), gravar com aviso (`frmGravar`), fotos, localização e o que uma viagem mostra. Cada tela só declara o seu (`fvg`/`fva`/`fvl`
-  viagens, `fab`, `fmn`, `fta`, `fso`). Resolvido um item, o seguinte da fila abre sozinho (`frmSeguinte`).
+- **O que toda tela repete também está na peça** (bloco "Apoio às telas em colunas"): abas e item no endereço (`imtAbas`, `?ver=`, `?item=`), consulta sem o corte de
+  1.000 linhas (`imtTudo`), gravar com aviso (`imtGravar`), abrir o seguinte da fila (`imtSeguinte`), fotos com visor (`imtFotos` + `imtAssinar`).
+  - Dia digitado ou gravado é o do computador (`imtDia`), nunca `toISOString()`: depois das 19h, no Acre, ele já dá o dia seguinte.
+  - UPDATE direto recusado pela RLS volta sem erro e sem linha: usar `imtMudar`, que confere o que voltou.
+  - Algo não salvo fora do formulário (desenho no mapa) = `sujo()`; `formulario(...).aoFechar` desfaz o que ele abriu.
+- **Frota (27/12/2026)**: `js/frota-mesa.js` (prefixo `frm`) monta a página e mostra o que é de viagem; cada tela só declara o seu (`fvg`/`fva`/`fvl` viagens,
+  `fab`, `fmn`, `fta`, `fso`).
   - Aba de `frota-administrar.html` que é tela em colunas leva `janela: true`: o iframe ocupa o resto da janela e rola por dentro.
-  - Dia digitado ou gravado é o do computador (`frmDia`), nunca `toISOString()`: depois das 19h, no Acre, ele já dá o dia seguinte.
-  - UPDATE direto recusado pela RLS volta sem erro e sem linha: `fmnMudar` confere o que voltou.
   - Variável de CSS que usa token da mesa vai no escopo de `.main-content`, nunca em `body.mesa` (lá o token não existe e a cor cai na reserva).
+- **Validações e Equipamentos (27/12/2026)**: `js/validacao-campo*.js` (`vca` lista e decisão, `vcm` mapa, `vce` incêndio evitado, `vcb` animais, `vcf` buscas externas),
+  `js/biomonitor-validacao.js` (`bnv`) e `js/biomonitor-equipamentos-mesa.js` (`beq`; `js/biomonitor-equipamentos.js` é do APP).
+  - Situação de equipamento com monitor é da cautela: editar o cadastro nunca a grava. Posição estimada de ninho não vem escrita no formulário.
+    Com monitor = cautela aberta, mesmo em manutenção; a devolução só libera o que estava `em_cautela` (migration 432).
+    `data_hora_evento` é hora de Londres: fonte de fora com hora (vento) é pedida em UTC.
+  - Mapa dentro da ficha: destruir antes de refazer, `ResizeObserver` para o tamanho, e em tela cheia a seção vai para o `<body>` (a animação da ficha prende o `fixed`).
 - Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`,
-  `tests/frota-mesa.test.js` (banco falso com memória em `tests/fixtures/frota-mesa.js`).
+  `tests/frota-mesa.test.js` e `tests/validacoes-mesa.test.js`. Banco falso com memória para tela nova: `tests/fixtures/banco-falso.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha

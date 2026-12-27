@@ -33,7 +33,7 @@
 .imt.vazia { grid-template-columns: minmax(0, 1fr); }
 .imt.vazia > :not(.imt-lista), .imt.vazia .imt-lista > .imt-cab { display: none; }
 
-.imt svg, .imt-det svg { width: 16px; height: 16px; flex-shrink: 0; }
+.imt svg:not(.leaflet-container *), .imt-det svg:not(.leaflet-container *) { width: 16px; height: 16px; flex-shrink: 0; }   /* ícones; o desenho de um mapa tem tamanho próprio */
 .imt-col { min-width: 0; background: var(--sup); border: 1px solid var(--lin); border-radius: var(--r-ctl); overflow: clip; }
 .imt-filtros, .imt-vaga .imt-det { position: sticky; top: calc(var(--header-h) + 12px); max-height: calc(100vh - var(--header-h) - 24px); overflow-y: auto; scroll-margin-top: calc(var(--header-h) + 12px); }
 .imt-vaga { min-width: 0; height: 100%; }
@@ -194,6 +194,7 @@ body.mesa .imt-btn-ouro:hover { background: var(--destaque-2); border-color: var
 .imt-form .imt-2col { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .imt-form .form-control { width: 100%; }
 .imt-form > p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--txt); }
+.imt-form > .imt-dl { margin: 8px 0; }
 .imt-form > .imt-nota { color: var(--txt-2); }
 .imt-form-pe { display: flex; gap: 8px; margin-top: 14px; }
 .imt-form-pe .btn { min-height: 46px; }
@@ -224,6 +225,24 @@ body.mesa .imt-btn-ouro:hover { background: var(--destaque-2); border-color: var
 }
 @media (prefers-reduced-motion: reduce) { .imt-grupo-h svg, .imt-gaveta, .imt-gaveta.aberta { transition: none; } }
 
+/* Fotos no detalhe e o visor que elas abrem */
+.imt-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.imt-fotos figure { margin: 0; min-width: 0; }
+.imt-fotos a { display: block; border: 1px solid var(--lin); border-radius: var(--r-ctl); overflow: hidden; background: var(--sup-2); cursor: zoom-in; }
+.imt-fotos img { display: block; width: 100%; height: 190px; object-fit: cover; }
+.imt-fotos figcaption { margin-top: 4px; font-size: 12.5px; color: var(--txt-2); }
+.imt-visor .modal { width: auto; max-width: min(1100px, 96vw); max-height: 94vh; display: flex; flex-direction: column; }
+.imt-visor img { flex: 1; min-height: 0; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.imt-visor-pe { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px; font-size: 13px; color: var(--txt-2); }
+.imt-visor-pe[hidden] { display: none; }
+.imt-visor svg { width: 16px; height: 16px; }
+
+.imt-link { color: var(--pri-600); text-decoration: underline; }
+.imt-nota-1 { margin-top: 0; }
+p.imt-nota-1 { margin-bottom: 8px; font-size: 13px; }
+p.imt-nota-1:last-child { margin-bottom: 0; }
+
 /* Janela (cadastro novo, listas de apoio): abre também de dentro da gaveta, então fica por cima dela. */
 .modal-overlay.imt-ov { z-index: 300; }
 .modal.imt-janela { width: 100%; }
+@media (max-width: 700px) { .imt-ov .modal-close { width: 44px; height: 44px; } }
