@@ -5,9 +5,9 @@
 
 ## Estado atual — 27/12/2026
 
-- **Filme de lançamento da plataforma de pesquisa (27/12, no ramo `claude/brave-ritchie-y2088f`)**: roteiro com prévia (quadros e duas vozes) na 2ª versão,
-  que fala só das 9 unidades de conservação estaduais (pedido do dono), esperando a aprovação. Material e regras em `scripts/filme-pesquisa/README.md`. **Falta o dono**: escolher a voz, dizer o endereço final e confirmar a frase do
-  "problema antigo". Só depois produzir o filme.
+- **Filme de lançamento da plataforma de pesquisa (27/12, no ramo `claude/brave-ritchie-y2088f`)**: roteiro aprovado pelo dono; cenas, som e legendas prontos,
+  gravação final em andamento (2min44s, com e sem legenda, corte vertical de 45 s e arquivo SRT). Vídeos não vão para o repositório; como refazer em `scripts/filme-pesquisa/README.md`.
+  **Falta o dono**: assistir e conferir a pronúncia; antes de divulgar, pôr em sema.ac.gov.br um link para a plataforma.
 - **ASL Fase 2: Livro de demandas e Mapa do recurso (27/12, na `main`)**: duas abas novas ao lado da Mesa de decisões em `pages/asl.html`.
   Migration 429 JÁ aplicada em produção (tema de cada demanda; a separação real está só no banco). Sem mudança em `pwa/sw.js`.
 - **Pesquisas publicadas, página nova com o voo (27/12, na `main`)**: rolar aproxima do Acre visto por satélite até a lista
