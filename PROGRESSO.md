@@ -20,10 +20,10 @@
   e sem mudança em `pwa/sw.js`. Em produção o módulo ainda não tem viagem, abastecimento, defeito nem ordem: as telas abrem vazias.
   **Falta**: conferir com dado real e num celular. **Achado no banco, não mudado**: cancelar uma ordem de serviço não devolve o veículo à agenda (a tela avisa), e
   registrar uma ordem já concluída não renova a revisão ligada a ela.
-- **Vídeo das nove unidades, 2ª versão (27/12, no ramo `claude/brave-ritchie-y2088f`)**: pedidos do dono: Rio Liberdade com os 126 mil ha do decreto, mapa em relevo 3D como no filme, "Antimarí" e logos sem fundo branco.
+- **Vídeo das nove unidades, 2ª versão (27/12, na `main` com o "sim" do dono)**: pedidos do dono: Rio Liberdade com os 126 mil ha do decreto, mapa em relevo 3D como no filme, "Antimarí" e logos sem fundo branco.
   Limite refeito pelo memorial do Decreto 9.716/2004 (`scripts/filme-pesquisa/unidades/liberdade.py`) e desmatamento medido nele: 4.977,7 ha. Vídeos entregues na conversa. Na página de entrada, as logos
   ficam soltas sobre a imagem, em versão clara, e o quadro do celular acompanha a largura.
-  **Falta**: o "sim" do dono para a `main`; ele anexar o vídeo "página" em Configurações; decidir se o SISTEMA também passa ao limite do decreto (hoje `unidades_conservacao.geom` tem 76,6 mil ha; 42,2 mil ha do
+  **Falta**: o dono anexar o vídeo "página" em Configurações; decidir se o SISTEMA também passa ao limite do decreto (hoje `unidades_conservacao.geom` tem 76,6 mil ha; 42,2 mil ha do
   decreto estão na Terra Indígena Rio Gregório). Mudar o limite mexe em CAR, alertas, PRODES e focos da unidade.
 - **Fotos e vídeos da tela de entrada cadastrados em Configurações (27/12, na `main` com o "sim" do dono)**: aba
   nova Tela inicial, como no DIMA: anexar, trocar, remover, pôr na ordem, legenda e crédito do autor, com prévia; só muda para o público em "Publicar". Migration
