@@ -446,3 +446,37 @@ test('brigadas: o gestor não vê a aba de apagar, e equipamento parado vem ante
   await acao(page, 'pessoas').click()
   await expect(page.locator('#abrp-recorte')).toContainText('3 de 5')
 })
+
+// ── Aparência das seis telas (claro e escuro; computador, celular e celular pequeno) ──
+// [tela, endereço, botão da ficha ou 'novo']
+const CASOS = [['usuarios', '?item=p1', null], ['usuarios', '?item=p1', 'editar'], ['usuarios', '', 'novo'], ['unidades', '?item=u2', null], ['unidades', '?item=u1', 'editar'], ['unidades', '?ver=documentos&item=d1', null], ['unidades', '?ver=documentos', 'novo'],
+  ['estrutura', '?item=s2', null], ['estrutura', '?item=s2', 'chefia'], ['estrutura', '?ver=pessoas&item=p2', 'lotar'], ['estrutura', '?ver=substituicoes', 'novo'], ['estrutura', '?ver=organograma', null], ['estrutura', '?ver=acesso', 'dono'], ['estrutura', '?ver=credenciamentos', 'renovar'],
+  ['brigadas', '?item=b1', null], ['brigadas', '?item=b2', 'editar'], ['brigadas', '?ver=pessoas&item=g3', 'renovar'], ['brigadas', '?ver=pessoas&item=g1', null], ['brigadas', '?ver=pessoas', 'novo'], ['brigadas', '?ver=diario', 'novo'], ['brigadas', '?ver=equipamentos', null], ['brigadas', '?ver=atividades', null], ['brigadas', '?ver=apagar', null],
+  ['biomonitor', '?item=m2', 'acesso'], ['biomonitor', '?item=m1', 'editar'], ['biomonitor', '?ver=grupos', null], ['biomonitor', '?ver=praias&item=p1', null], ['biomonitor', '?ver=praias', 'novo'], ['biomonitor', '?ver=bercarios', 'editar'], ['biomonitor', '?ver=temporadas', 'novo'], ['biomonitor', '?ver=especies', 'editar'], ['biomonitor', '?ver=alertas', 'resolvido'], ['biomonitor', '?ver=limites', 'editar'],
+  ['bercarios', '?item=c1', null]]
+const PARTE = 'usuarios unidades estrutura|brigadas|biomonitor bercarios'.split('|')
+for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) for (const parte of PARTE) {
+  test(`letra, contraste, largura e alvo de toque: ${parte} — ${largura}px ${tema}`, async ({ page }) => {
+    test.setTimeout(150000)
+    for (const [tela, busca, a] of CASOS.filter(c => parte.split(' ').includes(c[0]))) {
+      const caso = `${tela} ${busca} ${a || ''}`
+      await V[tela](page, { tema, largura, busca })
+      const ver = s => page.locator(s).filter({ visible: true }).first()
+      if (!/organograma|apagar/.test(busca)) await ver('.imt-linha, .imt-det-topo').waitFor()
+      if (a === 'novo') await ver('[data-cad-novo]').click()
+      else if (a) {
+        if (!/item=/.test(busca) && largura < 700) await ver('.imt-abre').click()
+        await ver(`[data-imt-acao="${a}"]`).click()
+      }
+      if (a) await ver('.imt-form [data-ok], .imt-janela [data-ok]').waitFor()
+      else if (/item=/.test(busca)) await ver('.imt-det-topo').waitFor()
+      await page.waitForTimeout(280)
+      // .avatar-foto: iniciais verdes sobre degradê dourado, que a medida não enxerga
+      expect.soft(await textosRuins(page, ':is(.fade-in, .imt-gaveta, .imt-ov) *:not(.avatar-foto):not(.leaflet-container *)'), caso).toEqual([])
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${caso} rola de lado`).toBeLessThanOrEqual(0)
+      if (largura >= 700) continue
+      const baixos = await page.locator(':is(.imt-gaveta.aberta, .imt-janela) :is(button, summary, select, input:not([type=checkbox]):not([type=radio]):not([type=file]), .btn)').evaluateAll(l => l.filter(e => e.getClientRects().length).map(e => [e.textContent.trim().slice(0, 30) || e.id || e.className, Math.round(e.getBoundingClientRect().height)]).filter(([, h]) => h < 32))
+      expect.soft(baixos, `${caso}: baixo demais para o dedo`).toEqual([])
+    }
+  })
+}
