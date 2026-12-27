@@ -311,15 +311,15 @@ async function enviarNotificacoes() {
 <body style="margin:0;padding:0;background:#f4efe6;font-family:'Segoe UI',Arial,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe6;padding:32px 0">
 <tr><td align="center">
-<table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.1)">
+<table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:6px;overflow:hidden">
   <!-- Header -->
-  <tr><td style="background:linear-gradient(135deg,#0A1A0F,#1F4E2C);padding:28px 32px">
+  <tr><td style="background:#17130F;padding:28px 32px">
     <div style="display:flex;align-items:center;gap:12px">
-      <div style="color:#C9A84C;font-size:24px;font-weight:900;letter-spacing:-1px">Sigabio</div>
+      <div style="color:#fff;font-size:24px;font-weight:900;letter-spacing:-1px">Sigabio</div>
       <div style="color:rgba(255,255,255,.4);font-size:18px">|</div>
       <div style="color:rgba(255,255,255,.8);font-size:13px;font-weight:500">Gestão Ambiental e Biodiversidade do Acre</div>
     </div>
-    <div style="margin-top:16px;padding:10px 14px;background:${cor};border-radius:8px;display:inline-block">
+    <div style="margin-top:16px;padding:10px 14px;background:${cor};border-radius:4px;display:inline-block">
       <span style="color:#fff;font-size:15px;font-weight:700">${tipoLabel} — Severidade ${alerta.severidade.toUpperCase()}</span>
     </div>
   </td></tr>
@@ -333,7 +333,7 @@ async function enviarNotificacoes() {
       <tr style="border-top:1px solid #E5E7EB"><td style="padding:10px 16px;font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em">Data Referência</td><td style="padding:10px 16px;font-size:13px;color:#374151">${alerta.data_referencia}</td></tr>
       ${alerta.area_ha ? `<tr style="border-top:1px solid #E5E7EB;background:#F9FAFB"><td style="padding:10px 16px;font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em">Área</td><td style="padding:10px 16px;font-size:13px;color:#374151">${Number(alerta.area_ha).toLocaleString('pt-BR')} ha</td></tr>` : ''}
     </table>
-    <div style="margin-top:24px;padding:16px;background:#FEF3C7;border-radius:8px;border-left:4px solid #C9A84C">
+    <div style="margin-top:24px;padding:16px;background:#FEF3C7;border-radius:4px">
       <p style="margin:0;font-size:12px;color:#92400E">⚠ Este é um alerta automático gerado pelo Sigabio. Acesse o sistema para verificar e registrar as ações tomadas.</p>
     </div>
   </td></tr>

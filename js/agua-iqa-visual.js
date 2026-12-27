@@ -256,7 +256,7 @@ function aguaIqaGaugeHTML(pct, opts) {
     <svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${w}px;height:auto;margin:0 auto" role="img"
         aria-label="${_aguaEsc(o.rotulo || 'Medidor')}: ${temValor ? Math.round(pct) + '%' : 'sem dado'}">
       ${segs}
-      <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="'Fraunces',Georgia,serif" font-size="${Math.round(w * 0.145)}" font-weight="700" style="fill:var(--agv-txt,#111827)">${temValor ? Math.round(pct) + '%' : o.vazioTexto}</text>
+      <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="'DM Sans',system-ui,sans-serif" font-size="${Math.round(w * 0.145)}" font-weight="700" style="fill:var(--agv-txt,#111827)">${temValor ? Math.round(pct) + '%' : o.vazioTexto}</text>
     </svg>
     ${o.rotulo ? `<p style="font-size:12px;color:var(--agv-txt3,#6B7280);margin:-6px 0 0;line-height:1.35">${_aguaEsc(o.rotulo)}</p>` : ''}
   </div>`

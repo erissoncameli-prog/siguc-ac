@@ -39,12 +39,12 @@ function wrapLayout(titulo: string, corpo: string): string {
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
         <!-- Header -->
-        <tr><td style="background:#0A1A0F;border-radius:12px 12px 0 0;padding:24px 32px">
-          <div style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:#F0CB6A;letter-spacing:-.02em">Sigabio</div>
-          <div style="font-size:11px;color:#9CA3AF;letter-spacing:.08em;text-transform:uppercase;margin-top:2px">Gestão Ambiental e Biodiversidade · SEMA/AC</div>
+        <tr><td style="background:#17130F;border-radius:6px 6px 0 0;padding:24px 32px">
+          <div style="font-size:24px;font-weight:800;color:#fff;letter-spacing:-.02em">Sigabio</div>
+          <div style="font-size:13px;color:#CDB8E4;margin-top:2px">Gestão Ambiental e Biodiversidade · SEMA/AC</div>
         </td></tr>
         <!-- Body -->
-        <tr><td style="background:#fff;padding:32px;border-radius:0 0 12px 12px">
+        <tr><td style="background:#fff;padding:32px;border-radius:0 0 6px 6px">
           ${corpo}
           <hr style="border:none;border-top:1px solid #F3F4F6;margin:28px 0">
           <p style="font-size:11px;color:#9CA3AF;margin:0;line-height:1.6">
@@ -60,7 +60,7 @@ function wrapLayout(titulo: string, corpo: string): string {
 }
 
 function h2(t: string) {
-  return `<h2 style="font-size:20px;font-weight:800;color:#0A1A0F;margin:0 0 16px">${t}</h2>`
+  return `<h2 style="font-size:20px;font-weight:800;color:#17130F;margin:0 0 16px">${t}</h2>`
 }
 function p(t: string) {
   return `<p style="font-size:14px;color:#374151;line-height:1.7;margin:0 0 12px">${t}</p>`

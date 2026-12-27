@@ -1,5 +1,5 @@
 /**
- * Gera a apresentação de treinamento do App Brigadas SIGUC-AC.
+ * Gera a apresentação de treinamento do App Brigadas do Sigabio.
  * Uso: node scripts/gerar-pptx.js
  */
 
@@ -93,8 +93,8 @@ function addHeader(slide, title) {
     fontSize: 24, bold: true, color: C.txt,
     fontFace: 'Georgia', valign: 'middle', margin: 0,
   });
-  // Número pequeno SIGUC no canto direito
-  slide.addText('SIGUC-AC · SEMA', {
+  // Nome do sistema no canto direito
+  slide.addText('Sigabio · SEMA', {
     x: 7.5, y: 0, w: 2.2, h: 0.7,
     fontSize: 9, color: C.green, fontFace: 'Calibri',
     valign: 'middle', align: 'right', margin: 0,

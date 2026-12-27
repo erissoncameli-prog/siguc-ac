@@ -4,7 +4,7 @@
  "area_acre_oficial_ha": 16422136,
  "total_2007_ha": 16413060.95,
  "total_2020_ha": 16431092.15,
- "nota": "Área calculada pela SEMA no SIG. Variação = (2020 − 2007) ÷ 2007, calculada pelo SIGUC. Classe sem área em 2007 não existia na Fase II.",
+ "nota": "Área calculada pela SEMA no SIG. Variação = (2020 − 2007) ÷ 2007, calculada pelo Sigabio. Classe sem área em 2007 não existia na Fase II.",
  "classes": {
   "1": {
    "nome": "Sistemas de Produção Agropecuários e Florestais Sustentáveis",

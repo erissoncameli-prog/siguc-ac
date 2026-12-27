@@ -57,7 +57,7 @@
 .guia-titulo {
   /* Fraunces é da identidade de título e vale aqui (não é número de
      KPI — ver a regra de tipografia dos KPIs no CLAUDE.md). */
-  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-family: var(--font-display, 'DM Sans', system-ui, sans-serif);
   font-size: 20px; line-height: 1.25; margin: 0; flex: 1; color: #0A1A0F;
 }
 .guia-fechar {

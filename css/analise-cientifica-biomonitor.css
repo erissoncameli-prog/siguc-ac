@@ -4,7 +4,7 @@
    no computador, 5 partes (A–E). Revisão de 10/2026 com a skill
    ui-ux-pro-max + regras do projeto:
    • número de KPI em DM Sans com algarismos tabulares (nunca Fraunces
-     nem monoespaçada — regra do sistema); Fraunces só nos títulos;
+     nem monoespaçada — regra do sistema);
    • selos Observado / Referência / Estimado no lugar de só texto;
    • cor de espécie da paleta validada para daltonismo
      (js/biomonitor-analise-ciencia.js);
@@ -246,7 +246,7 @@
   .ac-capa-hier .l3 { font-size:11px; color:var(--cinza-600); }
   .ac-capa-mid { margin:auto 0; display:flex; flex-direction:column; gap:5px; align-items:center; }
   .ac-capa-tipo { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#1A6B8C; }
-  .ac-capa-titulo { font-family:'Fraunces',Georgia,serif; font-size:30px; color:var(--cinza-900); margin:6px 0 0; line-height:1.15; }
+  .ac-capa-titulo { font-family:var(--font-sans); font-size:30px; color:var(--cinza-900); margin:6px 0 0; line-height:1.15; }
   .ac-capa-sub { font-size:14px; color:var(--cinza-600); }
   .ac-capa-temp { margin-top:16px; font-size:18px; font-weight:700; color:#1A6B8C; }
   .ac-capa-meta { margin:18px auto 0; border-collapse:collapse; font-size:11px; }
