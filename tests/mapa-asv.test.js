@@ -24,6 +24,7 @@ async function abrir(page, { falha = false, largura = 1366, altura = 768 } = {})
   await page.route('**/unpkg.com/leaflet@1.9.4/dist/leaflet.css', r => r.fulfill({ path: path.join(VENDOR, 'leaflet.css'), contentType: 'text/css' }));
   await page.goto(`${BASE}/pages/mapa.html`);
   await page.waitForFunction(() => typeof renderPagina === 'function' && typeof L !== 'undefined' && typeof asvLigar === 'function');
+  await page.evaluate(() => _dbReady);   // a conexão da página chega depois e tomaria o lugar do banco falso
   await page.evaluate(falha => {
     appState.perfil = 'gestor'; appState.usuario = { id: 'u1', nome_completo: 'Ana Teste' }; appState.permissoes = {};
     document.getElementById('app').innerHTML = gerarLayout('Mapa das UCs', 'mapa') + renderPagina() + '</div></div></div>';
