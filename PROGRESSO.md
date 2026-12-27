@@ -5,6 +5,11 @@
 
 ## Estado atual — 27/12/2026
 
+- **Endereço de mais 10 estudos do acervo (27/12, em produção; arquivo só no ramo `claude/eloquent-newton-ijeo8d`)**: a planilha PESQUISAS_UCE_FINAL foi
+  conferida linha a linha (as 198 já estavam na plataforma) e as 31 sem localização foram procuradas na internet e no Drive. Migration 430 JÁ aplicada: 126
+  estudos com texto aberto, 143 com endereço, 52 sem. **Falta**: DEBIO confirmar os 10 em Estudos publicados. Dois (certificação florestal e essências madeireiras)
+  apontam para o repositório do INPA, fora do ar em 27/12. Outros 9 têm endereço provável, a abrir à mão (SBPC, INPE, Domínio Público, UNIR, INPA, Congresso de Ecologia).
+  Conferir a UC do estudo do zooplâncton e *Anopheles darlingi*: parece ser em Cruzeiro do Sul, não no Lago do Amapá.
 - **ASL Fase 2: Livro de demandas e Mapa do recurso (27/12, na `main`)**: duas abas novas ao lado da Mesa de decisões em `pages/asl.html`.
   Migration 429 JÁ aplicada em produção (tema de cada demanda; a separação real está só no banco). Sem mudança em `pwa/sw.js`.
 - **Pesquisas publicadas, página nova com o voo (27/12, na `main`)**: rolar aproxima do Acre visto por satélite até a lista
