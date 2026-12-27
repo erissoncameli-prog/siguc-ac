@@ -5,6 +5,9 @@
 
 ## Estado atual — 26/12/2026
 
+- **Novo nome e marca para o SIGUC, em estudo (26/12, no ramo `claude/jolly-tesla-ckyhch`)**: dez nomes com dez marcas desenhadas a partir do mapa do
+  Acre, em `docs/marca/` (SVG e PNG; índice no `README.md` de lá) e na prancha "Novo nome e marca do SIGUC". Nada mudou no sistema.
+  **Falta (dono)**: escolher o nome, consultar INPI e Jurídico. Só depois planejar a troca (telas, apps, relatórios, endereço do site, LGPD).
 - **Pesquisas publicadas com movimento ao rolar (26/12, na `main`)**: fotos em cortina, os três estudos em cartas que
   se cobrem e o mapa que se desenha. Só CSS, sem biblioteca e sem migration. **Falta**: conferir num iPhone e no Firefox de verdade.
 - **Pesquisas publicadas com fotos (26/12, na `main`)**: abertura com busca, assuntos com foto, "Comece por aqui",
