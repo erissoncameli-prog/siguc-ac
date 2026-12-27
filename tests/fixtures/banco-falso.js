@@ -42,7 +42,7 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
           R.push({ fn: nome + '.' + muda.tipo, args: copia(muda.v) })
           if (recusa.includes(nome)) return { data: devolve ? [] : null, error: null }
           let saida = casa(base)
-          if (muda.tipo === 'insert') { saida = [].concat(muda.v).map(v => ({ id: 'novo' + (base.length + 1), ...v })); base.push(...saida) }
+          if (muda.tipo === 'insert' || muda.tipo === 'upsert') { saida = [].concat(muda.v).map(v => ({ id: 'novo' + (base.length + 1), ...v })); base.push(...saida) }
           else if (muda.tipo === 'update') saida.forEach(x => Object.assign(x, muda.v))
           else T[chave] = base.filter(x => !saida.includes(x))
           return { data: devolve ? (um ? copia(saida[0]) || null : copia(saida)) : null, error: null }
@@ -58,8 +58,8 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
         if (k === 'ilike') return (c, v) => { const t = v.replace(/%/g, '').toLowerCase(); filtros.push(d => String(d[c] || '').toLowerCase().includes(t)); return q }
         if (k === 'range') return (a, b) => { faixa = [a, b]; return q }
         if (k === 'single' || k === 'maybeSingle') return () => { um = true; return q }
-        if (k === 'select') return () => { devolve = true; return q }
-        if (['insert', 'update', 'delete'].includes(k)) return v => { muda = { tipo: k, v }; return q }
+        if (k === 'select') return c => { devolve = true; if (!muda) (window.__COLUNAS || (window.__COLUNAS = {}))[nome] = c; return q }
+        if (['insert', 'update', 'delete', 'upsert'].includes(k)) return v => { muda = { tipo: k, v }; return q }
         return () => q
       } })
       return q

@@ -6,7 +6,8 @@
 //   obr: obrigatório · dica: frase embaixo · ph: exemplo · largo: ocupa a linha toda da janela · so: 'novo' | 'editar'
 //   ops: [[valor, rótulo]] ou função(d) · vazio: rótulo da opção em branco · atual(d): rótulo do valor guardado que não está nas opções
 //   novo: valor inicial · valor(d): de onde ler, quando não é d[k] · trava(d): frase; o campo aparece, não muda e não vai no pedido
-//   confere(v, dados, d): frase do que está errado · sec: seção da ficha · ver(d): html na ficha (false = fora dela)
+//   se: [coluna, v => bool]: só aparece (e só é pedido) conforme o valor de um campo anterior; escondido, grava vazio
+//   maiusculas: grava em letra grande · confere(v, dados, d): frase do que está errado · sec: seção da ficha · ver(d): html na ficha (false = fora dela)
 
 const _cadVazio = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)
 const cadOps = (c, d) => (typeof c.ops === 'function' ? c.ops(d) : c.ops) || []
@@ -20,7 +21,7 @@ function cadCampo(c, d, pref) {
   const id = `${pref}-${c.k}`, v = cadValor(c, d), trava = c.trava ? c.trava(d) : '', dica = trava || (typeof c.dica === 'function' ? c.dica(d) : c.dica)
   const at = `id="${id}" data-cad="${c.k}"${trava ? ' disabled' : ''}${c.obr ? ' aria-required="true"' : ''}${dica ? ` aria-describedby="${id}-dica"` : ''}`
   const pe = dica ? `<p class="imt-nota" id="${id}-dica">${esc(dica)}</p>` : ''
-  const caixa = h => `<div class="${c.largo || c.t === 'area' || c.t === 'marcas' ? 'cad-largo' : ''}">${h}${pe}</div>`
+  const caixa = h => `<div data-cad-caixa class="${c.largo || c.t === 'area' || c.t === 'marcas' ? 'cad-largo' : ''}">${h}${pe}</div>`
   if (c.t === 'sim') return caixa(`<label class="imt-check imt-mt"><input type="checkbox" ${at}${v ? ' checked' : ''}> <span>${esc(c.r)}</span></label>`)
   if (c.t === 'marcas') return caixa(`<fieldset class="cad-marcas" ${at}><legend class="imt-rot">${esc(c.r)}${c.obr ? '' : ' <span class="imt-opc">(opcional)</span>'}</legend>${
     cadOps(c, d).map(([x, r]) => `<label class="imt-check"><input type="checkbox" value="${esc(x)}"${(v || []).includes(x) ? ' checked' : ''}> <span>${esc(r)}</span></label>`).join('') || '<p class="imt-nota imt-nota-1">Nada para marcar ainda.</p>'}</fieldset>`)
@@ -43,12 +44,20 @@ function cadForm(campos, d, pref) {
   return `<div class="cad-grade">${l.map(c => { const t = varias && c.sec && c.sec !== sec ? `<h5 class="cad-largo cad-sec">${esc(c.sec)}</h5>` : ''; sec = c.sec; return t + cadCampo(c, d, pref) }).join('')}</div>`
 }
 
+function cadLigarSe(raiz, campos) {
+  const grade = raiz.querySelector('.cad-grade'), pega = k => grade.querySelector(`[data-cad="${k}"]`)
+  const pintar = () => campos.forEach(c => { const e = c.se && pega(c.k), dono = c.se && pega(c.se[0]); if (e && dono) e.closest('[data-cad-caixa]').hidden = !c.se[1](dono.value) })
+  pintar()
+  grade.addEventListener('change', pintar)
+}
+
 // Lê o que está na tela. Falta algo ou está errado: avisa, põe o cursor lá e devolve null.
 function cadLer(raiz, campos, d) {
   const dados = {}
   for (const c of cadDe(campos, d)) {
     const e = raiz.querySelector(`[data-cad="${c.k}"]`)
     if (!e || e.disabled) continue
+    if (c.se && !c.se[1](dados[c.se[0]])) { dados[c.k] = null; continue }
     const errado = f => { toast(f, 'warning'); (c.t === 'marcas' ? e.querySelector('input') || e : e).focus(); return null }
     let v
     if (c.t === 'sim') v = e.checked
@@ -57,7 +66,7 @@ function cadLer(raiz, campos, d) {
     else {
       if (e.validity && e.validity.badInput) return errado(`Confira o que está em ${c.r}.`)
       const s = e.value.trim()
-      v = !s ? null : c.t === 'numero' ? parseFloat(s) : c.t === 'datahora' ? new Date(s).toISOString() : c.t === 'lista' ? s.split(',').map(x => x.trim()).filter(Boolean) : s
+      v = !s ? null : c.maiusculas ? s.toUpperCase() : c.t === 'numero' ? parseFloat(s) : c.t === 'datahora' ? new Date(s).toISOString() : c.t === 'lista' ? s.split(',').map(x => x.trim()).filter(Boolean) : s
     }
     if (c.obr && _cadVazio(v)) return errado(`Falta preencher: ${c.r}.`)
     const erro = c.confere && c.confere(v, dados, d)
@@ -101,6 +110,7 @@ async function cadTabela(tabela, d, dados) {
 function cadAbrir(o) {
   const { d, campos } = o, corpo = `${o.antes || ''}${cadForm(campos, d, o.pref)}`
   const j = d || o.dentro ? o.T.formulario(o.titulo, corpo, o.rotulo || 'Salvar', o.perigo) : imtJanela(o.titulo, corpo, o.rotulo || 'Salvar', o.janela || 640)
+  cadLigarSe(j.el, campos)
   if (o.ligar) o.ligar(j.el)
   j.ok.addEventListener('click', async () => {
     const todos = cadLer(j.el, campos, d)
@@ -136,7 +146,7 @@ function cadMostra(c, d) {
 function cadFicha(campos, d, { titulo = 'Cadastro', mais = {}, botoes = '' } = {}) {
   const secs = new Map([[titulo, []]])
   for (const c of campos) {
-    if (c.ver === false || c.t === 'senha' || c.t === 'nota' || c.so === 'novo') continue
+    if (c.ver === false || c.t === 'senha' || c.t === 'nota' || c.so === 'novo' || (c.se && !c.se[1](d[c.se[0]]))) continue
     const s = c.sec || titulo
     if (!secs.has(s)) secs.set(s, [])
     secs.get(s).push([c.rf || c.r, cadMostra(c, d)])

@@ -96,4 +96,36 @@ async function brigadas(page, { respostas, ...op } = {}) {
   await servidor(page, respostas)
 }
 
-module.exports = { ...B, brigadas, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }
+// ── Administração do Biomonitor ──
+const quadrado = (lng, lat, d = .002) => JSON.stringify({ type: 'MultiPolygon', coordinates: [[[[lng, lat], [lng + d, lat], [lng + d, lat + d], [lng, lat + d], [lng, lat]]]] })
+const praia = (id, nome, x = {}) => ({ id, nome, codigo: 'AC-T-' + id, sigla: id.toUpperCase(), programa_id: 'pg1', tipo_localizacao: 'dentro_uc', uc_id: 'u1', localizacao_referencia: null, rio: 'Rio de Teste', lat: -9.1, lng: -70.1, area_geojson: quadrado(-70.1, -9.1), area_ha: 4.9, comprimento_m: 300,
+  ativa: true, experimental: false, monitor_responsavel_id: null, ninhos_total: 12, ninhos_proprios: 10, ninhos_recebidos: 2, ovos_postura_total: 300, filhotes_vivos: 40, taxa_eclosao_pct: 81.5, ...x })
+const mon = (id, nome, x = {}) => ({ id, nome_completo: nome, usuario_id: 'conta-' + id, grupo_id: 'gr1', funcao: 'monitor', status: 'ativo', cpf: '000.000.000-00', data_inicio: dia(-100), email: `${id}@exemplo.invalid`, ...x })
+const limite = (id, especie, x = {}) => ({ id, especie, nome_referencia: 'Referência de teste', temp_letal_min: 25, temp_macho_max: 31, temp_pivotal: 32.5, temp_femea_min: 34, temp_critico_max: 36, umidade_min_pct: 4, umidade_max_pct: 14, dist_rio_min_m: 10, incubacao_dias_max: 65, friagem_temp_ar_min: 18, ...x })
+const alq = (id, status, severidade, x = {}) => ({ id, status, severidade, titulo: 'Predação no ninho P1-TR-2026-00' + id.slice(-1), faixa: 'Predação', mensagem: 'Sinais de <cachorro> perto do ninho.', providencia: 'Reponha a tela e visite de novo em dois dias.', praia_id: 'p1', praia_nome: 'Praia Um', grupo_nome: 'Grupo Um', criado_em: em(-3), ...x })
+function biomonitor_() {
+  return {
+    ucs: [{ id: 'u1', nome: uc1.nome, sigla: 'FA' }], programas: [{ id: 'pg1', nome: 'Quelônios de Teste' }],
+    grupos: [{ id: 'gr1', nome: "Grupo D'Um", programa_id: 'pg1', tipo_localizacao: 'dentro_uc', uc_id: 'u1', localizacao_referencia: null, ativo: true }, { id: 'gr2', nome: 'Grupo Dois', programa_id: 'pg1', tipo_localizacao: 'margem_livre', uc_id: null, localizacao_referencia: 'Rio de Teste, km 12', ativo: true }],
+    monitores: [mon('m1', "Ana D'Ávila Teste", { rg: '900', comunidade: 'Boa Vista', observacoes: 'Tem barco.' }), mon('m2', 'Beto Teste', { usuario_id: null, email: null }), mon('m3', 'Caio Teste', { funcao: 'coordenador' }), mon('m4', 'Dora Teste', { status: 'encerrado' })],
+    praias: [praia('p1', 'Praia Um'), praia('p2', 'Praia Dois', { area_geojson: null, lat: null, lng: null, ninhos_total: 0 }), praia('p3', 'Praia Três', { experimental: true, area_geojson: quadrado(-70.2, -9.2), lat: -9.2, lng: -70.2 }), praia('p4', 'Praia Quatro', { ativa: false })],
+    bercarios: [{ id: 'be1', nome: 'Berçário <Um>', codigo: 'BERC-01', tipo: 'viveiro', capacidade_max: 2000, uc_id: 'u1', responsavel_id: 'm1', status: true }],
+    temporadas: [{ id: 't1', nome: 'Temporada 2026', programa_id: 'pg1', ano_base: 2026, data_inicio: dia(-260), data_fim: dia(70), status: 'em_andamento', is_atual: true }, { id: 't2', nome: 'Temporada 2027', programa_id: 'pg1', ano_base: 2027, data_inicio: dia(100), data_fim: dia(400), status: 'planejada', is_atual: false }],
+    tp: [{ id: 'tp1', temporada_id: 't1', praia_id: 'p1', meta_ninhos: 20 }, { id: 'tp2', temporada_id: 't1', praia_id: 'p3', meta_ninhos: null }],
+    especies: [{ id: 'e1', codigo: 'tracaja', nome_popular: 'Tracajá', nome_cientifico: 'Podocnemis unifilis', sigla_placa: 'TR', ordem: 1, ativo: true }, { id: 'e2', codigo: 'cabecudo', nome_popular: 'Cabeçudo', sigla_placa: 'CB', ordem: 2, ativo: false }],
+    alertas: [alq('a1', 'resolvido', 'media', { resolvido_em: em(-1), resolvido_por_nome: 'Pessoa de Teste' }), alq('a2', 'ciente', 'alta'), alq('a3', 'aberto', 'critica')],
+    limites: [limite('l1', null), limite('l2', 'tracaja')], transf: [{ praia_origem_id: 'p1', praia_destino_id: 'p3' }, { praia_origem_id: 'p1', praia_destino_id: 'p3' }],
+  }
+}
+async function biomonitor(page, { respostas, ...op } = {}) {
+  await B.abrir(page, 'admin-biomonitor', { fontes: { grupos_biomonitor: 'grupos', monitores_biodiversidade: 'monitores', vw_praias_biomonitor: 'praias', praias_monitoramento: 'praias', temporadas_biomonitor: 'temporadas', programas_biomonitoramento: 'programas', unidades_conservacao: 'ucs', bercarios: 'bercarios', especies_quelonio_catalogo: 'especies',
+    vw_alertas_quelonios: 'alertas', parametros_incubacao_quelonios: 'limites', temporada_praias: 'tp', vw_transferencias_praia: 'transf' },
+    rpc: T => ({ bio_monitores_login_info: () => [{ monitor_id: 'm1', email_login: 'm1@exemplo.invalid', ultimo_acesso: '2026-12-14T20:00:00Z', email_cadastro: 'm1@exemplo.invalid', divergente: false }, { monitor_id: 'm3', email_login: 'outro@exemplo.invalid', ultimo_acesso: null, email_cadastro: 'm3@exemplo.invalid', divergente: true }],
+      quelonio_tratar_alerta: a => { Object.assign(T.alertas.find(x => x.id === a.p_alerta_id), { status: a.p_status, observacao: a.p_observacao }); return null },
+      ativar_temporada: a => { T.temporadas.forEach(t => { t.is_atual = t.id === a.p_temporada_id; t.status = t.is_atual ? 'em_andamento' : 'encerrada' }); return null }, encerrar_temporada: () => null,
+      gerar_nova_temporada: a => { T.temporadas.push({ id: 't9', nome: a.p_nome, programa_id: a.p_programa_id, ano_base: a.p_ano_base, data_inicio: a.p_data_inicio, data_fim: a.p_data_fim, status: 'planejada', is_atual: false }); return 't9' } }),
+    ...op, tab: { ...biomonitor_(), ...op.tab } })
+  await servidor(page, respostas)
+}
+
+module.exports = { ...B, brigadas, biomonitor, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }
