@@ -29,7 +29,9 @@ aqui fica a **etapa 3**, a parte principal das Tarefas. **Cada etapa só vai ao 
 ## Quem entra (piloto)
 
 O módulo `tarefas` nasce **fechado para todos os perfis**, menos o Super Admin. Para liberar alguém: Estrutura Organizacional › Credenciamentos ›
-Novo credenciamento, módulo Tarefas, nível **Editar** (com Visualizar, a pessoa participa, mas não cria). Só aparece na lista de "Quem faz" quem tem o módulo.
+Conceder credenciamento, tela **Tarefas**, **Editar** (com Só ver, a pessoa participa, mas não cria), prazo de 30, 90 ou 180 dias, que se renova.
+Conferido em produção em 28/12/2026: gestor e técnico passam a editar; visualizador só vê; brigadista continua sem acesso (é o teto do perfil).
+Só aparece na lista de "Quem faz" quem tem acesso à tela.
 Na abertura para toda a equipe: `UPDATE perfil_permissoes_padrao` para `editar` nos perfis de mesa.
 
 ## O que mudou em relação ao DIMA, e por quê
