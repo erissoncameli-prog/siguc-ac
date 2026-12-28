@@ -109,15 +109,17 @@ cada build** — o Android obriga a desinstalar para atualizar. Para evitar isso
 Cada release tem `versionCode` maior que o anterior — o workflow usa o número
 do run do GitHub Actions automaticamente, então cada build novo já é maior.
 
-Como o app detecta e oferece a atualização (lógica em `pages/brigada.html`):
+Como o app detecta e oferece a atualização (lógica em `js/app-versao.js`, a mesma do Biomonitor e da Água):
 
-- **No APK (Capacitor):** ao abrir, checa a *GitHub Releases API* no máximo
-  **1×/dia**; se houver um `brigadas-vX.Y.Z` maior que a versão instalada,
-  mostra o **banner "Nova versão disponível"** (e um pontinho no item *Config*).
-  Em *Config → "Verificar atualização do app"* a checagem é imediata. Ao
-  aceitar, abre o `browser_download_url` do `.apk` (download direto).
-- **Na web/PWA (inclui iPhone):** a atualização vem pelo ciclo do service
-  worker (botão "Verificar atualização" chama `registration.update()`).
+- **No APK (Capacitor):** a cada abertura, e ao voltar depois de uma hora,
+  pergunta ao site (`/api/apk-latest?app=brigadas&info=1`) qual é a versão
+  mais nova **deste** app. Se for maior que a instalada, mostra a faixa
+  "Nova versão disponível" (e um pontinho no item *Config*), também nas
+  próximas aberturas sem sinal. *Baixar* abre o `.apk` mais novo.
+- **Na web/PWA (inclui iPhone):** a versão nova se instala por trás da tela
+  aberta; a faixa avisa e *Atualizar* abre a nova. *Config → "Verificar
+  atualização do app"* só diz que está em dia quando a tela é a da versão
+  instalada e o servidor respondeu.
 
 O brigadista instala o `.apk` novo por cima do atual — os dados locais e a
 fila de envio são preservados. Para a detecção funcionar, **publique sempre

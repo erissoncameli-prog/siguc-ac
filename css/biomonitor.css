@@ -1002,13 +1002,14 @@ body.field-mode .bio-home-nome { font-size: 26px; }
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(8px + env(safe-area-inset-top)) 14px 9px;
   background: var(--bio-prim); color: #fff;
-  font-size: 13px; font-weight: 700;
+  font-size: 14px; font-weight: 700;
   box-shadow: 0 2px 12px rgba(0,0,0,.22);
 }
 .bio-update-banner[hidden] { display: none; }
+.bio-update-banner > div { display: flex; gap: 8px; flex: none; }
 .bio-ub-btn {
   background: rgba(255,255,255,.22); color: #fff; border: 0;
-  border-radius: 9px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer;
+  border-radius: 9px; padding: 6px 12px; min-height: 44px; font: inherit; font-weight: 700; cursor: pointer;
 }
 .bio-ub-btn-prim { background: #fff; color: var(--bio-prim); }
 

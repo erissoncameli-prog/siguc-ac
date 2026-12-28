@@ -3809,9 +3809,7 @@ sido consumida por um relatório.
 - Config: QR de instalação (aponta para
   siguc-ac.vercel.app/pages/instalar-brigadas.html), verificar
   atualização, alterar PIN, catálogo, zerar fila, sair.
-- Atualização: aviso automático (banner + pontinho no Config). Web/PWA
-  via ciclo do service worker (handler SKIP_WAITING no sw.js); APK
-  compara com GitHub Releases (1×/dia) e oferece download do APK.
+- Atualização: ver "Regra do sistema — aviso de versão nova".
 - Modo Copa (sazonal): de 11/06 a 19/07/2026 troca o mascote por
   icons/mascote-copa.png (fallback seguro p/ mascote.png) com brilho
   dourado. Controlado em brigada.html (ehModoCopa/aplicarMascoteCopa).
@@ -4597,6 +4595,13 @@ frota e do brigadas devolvia 404 e a da água 200).
   em nenhum `SHELLS`.
 - Guarda: `tests/apk-latest.test.js` (6 testes, sem rede — a resposta
   da API é injetada; verificado que reprova a versão antiga).
+
+## Regra do sistema — aviso de versão nova nos apps de campo (28/12/2026)
+Brigadas, Biomonitor e Água usam `js/app-versao.js` (prefixo `av`); a Frota tem a dela (`js/frota-atualiza.js`, `js/frota-perfil.js`). Nunca copiar para a página.
+- **Android pergunta ao site** (`/api/apk-latest?app=…&info=1`), nunca à lista do GitHub: os quatro apps vêm misturados nela, e a Água ficava fora das 5 que o aviso lia.
+- **Navegador e iPhone**: a versão nova se instala por trás da tela aberta. `avIniciar` escuta a troca desde a carga da página, num `<script>` próprio no fim dela; dentro
+  do `boot()`, depois de uma espera, a troca passava sem aviso. O número no rodapé é o da TELA, não o do que está guardado.
+- Guardas: `tests/app-versao.test.js` e `tests/frota-versao-nova.test.js`, com service worker de verdade (`tests/fixtures/site-sw.js`).
 
 ## Variáveis de ambiente
 SUPABASE_URL=https://atqtybcsvepdabsvgaly.supabase.co

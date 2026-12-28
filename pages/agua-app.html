@@ -563,6 +563,7 @@ const _aguaReady = _dbReady.then(function () {
 <script src="/js/agua-rio.js"></script>
 <script src="/js/pin-baralho.js"></script>
 <script src="/js/luz-nav.js"></script>
+<script src="/js/app-versao.js"></script>
 <!-- Detalhe da coleta (Histórico) → exportar ficha em PDF: mesmo motor
      jsPDF do relatório por bacia (Fase 5) e o mesmo compartilhamento em
      3 camadas do Biomonitor. jsPDF/autotable em si são carregados sob
@@ -780,15 +781,11 @@ function agLigarVoltar() {
 // Abre pelo que está guardado no aparelho e confere a conta por trás. Perguntar ao servidor antes da
 // primeira tela deixava o app parado (até 25 s) ou barrado no login quando não havia sinal.
 async function boot() {
-  if ('serviceWorker' in navigator && !window.Capacitor) {
-    navigator.serviceWorker.register('/pwa/sw.js', { scope: '/pages/agua-app.html' }).catch(console.warn)
-  }
   inserirFaixasInst()
   agLigarVoltar()
   await aOfflineInit()
   aOfflinePersistir().catch(() => {})
   aOfflineSoltarCorrecoes().catch(() => {})
-  checarAtualizacaoAuto()
   aComPrazo(_aguaReady, 20000).then(() => { carregarLogosInstitucionais(); aSyncRodar() })
 
   const uid = agSessaoGuardada()
@@ -2560,104 +2557,6 @@ function abrirQRInstalacao() {
   document.getElementById('qr-overlay').hidden = false
 }
 
-// ── Verificar atualização do app ──────────────────────────────
-const GH_RELEASES_API = 'https://api.github.com/repos/erissoncameli-prog/siguc-ac/releases'
-const APP_VERSAO_WEB = '1.0.0'
-
-function versaoAtualApp() {
-  const m = String(window.AGUA_BUILD || '').match(/(\d+\.\d+\.\d+)/)
-  return m ? m[1] : null
-}
-function cmpVersao(a, b) {
-  const pa = a.split('.').map(Number), pb = b.split('.').map(Number)
-  for (let i = 0; i < 3; i++) {
-    if ((pa[i] || 0) > (pb[i] || 0)) return 1
-    if ((pa[i] || 0) < (pb[i] || 0)) return -1
-  }
-  return 0
-}
-async function verificarAtualizacao() {
-  if (window.Capacitor) return verificarUpdateAndroid()
-  return verificarUpdateWeb()
-}
-async function verificarUpdateAndroid() {
-  toast('Verificando atualização…', 'info')
-  const atual = versaoAtualApp()
-  try {
-    const resp = await fetch(`${GH_RELEASES_API}?per_page=10`, { headers: { Accept: 'application/vnd.github+json' } })
-    const lista = await resp.json()
-    const rel = (lista || []).find(r => !r.draft && !r.prerelease && /^agua-v\d/.test(r.tag_name || ''))
-    if (!rel) { toast('Não foi possível verificar agora', 'warning'); return }
-    const ultima = rel.tag_name.replace('agua-v', '')
-    if (atual && cmpVersao(ultima, atual) > 0) {
-      const apk = rel.assets?.find(a => a.name?.endsWith('.apk'))?.browser_download_url || rel.html_url
-      if (await agPerguntar({ titulo: `Versão ${ultima} disponível`, texto: `Você está na ${atual}. Baixar agora?`, ok: 'Baixar' })) window.open(apk, '_blank')
-    } else {
-      toast(`Você já está na versão mais recente (${atual || ultima})`, 'success')
-    }
-  } catch (e) { toast('Sem conexão para verificar', 'warning') }
-}
-async function verificarUpdateWeb() {
-  if (!('serviceWorker' in navigator)) { location.reload(); return }
-  toast('Verificando atualização…', 'info')
-  const reg = await navigator.serviceWorker.getRegistration()
-  if (!reg) { location.reload(); return }
-  let achou = false
-  reg.addEventListener('updatefound', () => {
-    achou = true
-    const nw = reg.installing
-    if (!nw) return
-    nw.addEventListener('statechange', () => {
-      if (nw.state === 'installed') { toast('Atualização encontrada — recarregando…', 'success'); setTimeout(() => location.reload(), 900) }
-    })
-  })
-  try { await reg.update() } catch (e) {}
-  setTimeout(() => { if (!achou) toast('App já está atualizado', 'success') }, 2500)
-}
-let _swWaiting = null
-let _apkUpdateUrl = null
-function mostrarBannerUpdate() {
-  document.getElementById('update-banner').hidden = false
-  document.getElementById('nav-config')?.classList.add('tem-update')
-}
-function aplicarUpdate() {
-  if (window.Capacitor) { if (_apkUpdateUrl) window.open(_apkUpdateUrl, '_blank'); return }
-  if (_swWaiting) { try { _swWaiting.postMessage({ type: 'SKIP_WAITING' }) } catch (e) {} }
-  setTimeout(() => location.reload(), 300)
-}
-async function checarAtualizacaoAuto() {
-  if (window.Capacitor) {
-    const ultima = await aOfflineGetConfig('update_check_ts')
-    if (ultima && Date.now() - ultima < 86400000) return
-    try {
-      const resp = await fetch(`${GH_RELEASES_API}?per_page=5`, { headers: { Accept: 'application/vnd.github+json' } })
-      const lista = await resp.json()
-      const rel = (lista || []).find(r => !r.draft && !r.prerelease && /^agua-v\d/.test(r.tag_name || ''))
-      await aOfflineSetConfig('update_check_ts', Date.now())
-      const atual = versaoAtualApp()
-      if (rel && atual && cmpVersao(rel.tag_name.replace('agua-v', ''), atual) > 0) {
-        _apkUpdateUrl = rel.assets?.find(a => a.name?.endsWith('.apk'))?.browser_download_url || rel.html_url
-        mostrarBannerUpdate()
-      }
-    } catch (e) {}
-    return
-  }
-  if (!('serviceWorker' in navigator)) return
-  try {
-    const reg = await navigator.serviceWorker.getRegistration()
-    if (!reg) return
-    if (reg.waiting) { _swWaiting = reg.waiting; mostrarBannerUpdate() }
-    reg.addEventListener('updatefound', () => {
-      const nw = reg.installing
-      if (!nw) return
-      nw.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) { _swWaiting = reg.waiting || nw; mostrarBannerUpdate() }
-      })
-    })
-    reg.update().catch(() => {})
-  } catch (e) {}
-}
-
 // ════════════════════════════════════════════════════════════════
 // Event Listeners
 // ════════════════════════════════════════════════════════════════
@@ -2766,9 +2665,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof guiaAbrir === 'function') guiaAbrir(b.dataset.guiaTela, { voltarCentral: false })
   })
 
-  document.getElementById('btn-update-agora').addEventListener('click', aplicarUpdate)
-  document.getElementById('btn-update-depois').addEventListener('click', () => { document.getElementById('update-banner').hidden = true })
-
   document.getElementById('btn-ver-fila').addEventListener('click', () => mostrarTela('tela-fila'))
 
   document.getElementById('f-ponto').addEventListener('change', () => {
@@ -2803,7 +2699,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const ok = await agAtualizarDados()
     toast(ok ? `${aPlural(App.pontos.length, 'ponto atualizado', 'pontos atualizados')}` : 'Sem internet agora. Tente quando houver sinal.', ok ? 'success' : 'warning')
   })
-  document.getElementById('btn-verificar-update').addEventListener('click', verificarAtualizacao)
   document.getElementById('btn-aviso-privacidade').addEventListener('click', lgpdCampoAbrir)
   document.getElementById('btn-meus-dados').addEventListener('click', lgpdAbrirMeusDados)
   document.getElementById('btn-qr-instalar').addEventListener('click', abrirQRInstalacao)
@@ -2863,7 +2758,6 @@ document.addEventListener('DOMContentLoaded', () => {
   verificarConexao()
   setInterval(verificarConexao, 30000)
 
-  document.getElementById('app-versao').textContent = 'Sigabio Qualidade da Água · ' + (window.AGUA_BUILD || `v${APP_VERSAO_WEB} (web)`)
   document.getElementById('app-copyright').textContent = `© ${new Date().getFullYear()} · SEMA-AC`
 
   boot()
@@ -2875,6 +2769,13 @@ function agAvisarEnvio(r) {
   if (r === 'ocupado') toast('Já há um envio em andamento.', 'info')
   if (r === 'vazio') toast('Nenhuma coleta para enviar.', 'info')
 }
+</script>
+<script>
+// Versão nova (js/app-versao.js). Em bloco próprio: um problema aqui nunca impede o app de abrir.
+avIniciar({
+  app: 'agua', nome: 'Sigabio Qualidade da Água', pagina: '/pages/agua-app.html', build: () => window.AGUA_BUILD,
+  faixa: 'update-banner', botao: 'btn-verificar-update', rotulo: 'app-versao', dizer: toast, perguntar: agPerguntar,
+})
 </script>
 </body>
 </html>

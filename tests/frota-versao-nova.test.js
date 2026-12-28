@@ -1,27 +1,12 @@
-// App Frota no navegador e no iPhone: a versão nova se instala por trás, e a pessoa precisa saber. Service worker de verdade, num
-// servidor próprio (ele exige o cabeçalho Service-Worker-Allowed). O Android está em frota-atualiza.test.js.
+// App Frota no navegador e no iPhone: a versão nova se instala por trás, e a pessoa precisa saber. Service worker de verdade
+// (tests/fixtures/site-sw.js). O Android está em frota-atualiza.test.js; os outros três apps, em app-versao.test.js.
 const { test, expect } = require('@playwright/test')
-const http = require('http'), fs = require('fs'), path = require('path')
-const RAIZ = path.join(__dirname, '..')
-const TIPO = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' }
+const { siteSw, voltarDepois } = require('./fixtures/site-sw')
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-let srv, site
-test.beforeEach(async () => {
-  site = { versao: 9001, fora: false, pediuSw: 0 }
-  srv = http.createServer((q, s) => {
-    const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(RAIZ, u)
-    if (u === '/pwa/sw.js') site.pediuSw++
-    if (site.fora) return q.socket.destroy()
-    if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end() }
-    let corpo = fs.readFileSync(f)
-    if (u === '/pwa/sw.js') corpo = corpo.toString().replace(/frota: \d+/, 'frota: ' + site.versao)
-    s.writeHead(200, { 'content-type': TIPO[path.extname(f)] || 'application/octet-stream', 'service-worker-allowed': '/', 'cache-control': 'no-store' })
-    s.end(corpo)
-  })
-  await new Promise(ok => srv.listen(0, ok))
-})
-test.afterEach(() => { srv.closeAllConnections?.(); srv.close() })
+let site
+test.beforeEach(async () => { site = await siteSw('frota') })
+test.afterEach(() => site.fechar())
 
 const guardadas = page => page.evaluate(() => caches.keys()).catch(() => [])
 const faixa = page => page.locator('.fm-nova button')
@@ -30,7 +15,7 @@ const perfilDiz = page => page.evaluate(async () => { document.getElementById('f
 const botaoDiz = page => page.evaluate(async () => { const m = []; window.toast = x => m.push(x); await verificarUpdateWebFrota(); return m })
 // Já usa o app (versão 9001 no aparelho) e o site passa a ter a 9002.
 async function abrirDesatualizado(page) {
-  await page.goto(`http://localhost:${srv.address().port}/pages/frota-app.html`, { waitUntil: 'domcontentloaded' })
+  await page.goto(site.url('/pages/frota-app.html'), { waitUntil: 'domcontentloaded' })
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15000 }).toBe(true)
   site.versao = 9002
   await page.reload({ waitUntil: 'domcontentloaded' })
@@ -65,13 +50,9 @@ test('"Procurar atualização" com a nova já instalada abre a nova, e nunca diz
 test('app que ficou horas em segundo plano procura versão nova ao voltar', async ({ page }) => {
   await abrirDesatualizado(page)
   await page.reload({ waitUntil: 'domcontentloaded' }); await montar(page)
-  const voltar = min => page.evaluate(m => {
-    const por = v => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')) }
-    const agora = Date.now; por(true); Date.now = () => agora() + m * 60e3; por(false); Date.now = agora
-  }, min)
   await page.waitForTimeout(800)
   site.versao = 9003; const antes = site.pediuSw
-  await voltar(5); await page.waitForTimeout(400); expect(site.pediuSw).toBe(antes)
-  await voltar(90)
+  await voltarDepois(page, 5); await page.waitForTimeout(400); expect(site.pediuSw).toBe(antes)
+  await voltarDepois(page, 90)
   await expect(faixa(page)).toHaveText('Versão nova pronta. Toque para usar.', { timeout: 15000 })
 })

@@ -5263,32 +5263,7 @@ async function bioRenderDashboardPraias(temporadaId) {
 /* ════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════ */
-const BIO_VERSAO = '1.2.0'
 const BIO_INSTALL_URL = 'https://siguc-ac.vercel.app/pages/instalar-biomonitor.html'
-const BIO_GH_RELEASES = 'https://api.github.com/repos/erissoncameli-prog/siguc-ac/releases'
-
-// Número real do build. No APK (Capacitor) = carimbo window.BIO_BUILD do build
-// nativo. Na web = versão declarada no sw.js do servidor (sempre atual).
-// Fallback: maior cache instalado no aparelho.
-async function bioVersaoBuild() {
-  if (window.BIO_BUILD) return window.BIO_BUILD
-  try {
-    const r = await fetch('/pwa/sw.js', { cache: 'no-store' })
-    const txt = await r.text()
-    const m = txt.match(/siguc-biomonitor-v(\d+)/)
-    if (m) return 'v' + m[1]
-  } catch (_) {}
-  try {
-    if (!('caches' in window)) return null
-    const keys = await caches.keys()
-    const vers = keys
-      .map(k => (k.match(/siguc-biomonitor-v(\d+)/) || [])[1])
-      .filter(Boolean)
-      .map(Number)
-    if (vers.length) return 'v' + Math.max(...vers)
-  } catch (_) {}
-  return null
-}
 
 async function bioQuotaArmazenamento() {
   if (!navigator.storage?.estimate) return null
@@ -5359,90 +5334,6 @@ async function bioAlterarFotoMonitor() {
   } catch (e) {
     bioToast('Erro ao enviar foto: ' + (e.message || e), 'err')
   }
-}
-
-function bioCmpVersao(a, b) {
-  const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number)
-  for (let i = 0; i < 3; i++) {
-    if ((pa[i] || 0) > (pb[i] || 0)) return 1
-    if ((pa[i] || 0) < (pb[i] || 0)) return -1
-  }
-  return 0
-}
-
-function bioVersaoNumApp() {
-  const m = String(window.BIO_BUILD || '').match(/(\d+\.\d+\.\d+)/)
-  return m ? m[1] : null
-}
-
-// APK (Capacitor): compara com o último Release biomonitor-v* e oferece o .apk
-async function bioVerificarUpdateAndroid() {
-  bioToast('Verificando atualização…', 'info')
-  const atual = bioVersaoNumApp()
-  try {
-    const resp = await fetch(`${BIO_GH_RELEASES}?per_page=10`, { headers: { Accept: 'application/vnd.github+json' } })
-    const lista = await resp.json()
-    const rel = (lista || []).find(r => !r.draft && !r.prerelease && /^biomonitor-v\d/.test(r.tag_name || ''))
-    if (!rel) { bioToast('Não foi possível verificar agora', 'warn'); return }
-    const ultima = rel.tag_name.replace('biomonitor-v', '')
-    if (atual && bioCmpVersao(ultima, atual) > 0) {
-      const apk = rel.assets?.find(a => a.name?.endsWith('.apk'))?.browser_download_url || rel.html_url
-      if (confirm(`Nova versão ${ultima} disponível.\nVocê está na ${atual}.\n\nBaixar agora?`)) {
-        window.open(apk, '_blank')
-      }
-    } else {
-      bioToast(`Você já está na versão mais recente (${atual || ultima})`, 'ok')
-    }
-  } catch (e) {
-    console.warn('[bio-update]', e)
-    bioToast('Sem conexão para verificar', 'warn')
-  }
-}
-
-async function bioVerificarAtualizacao() {
-  if (window.Capacitor) return bioVerificarUpdateAndroid()
-  if (!('serviceWorker' in navigator)) { location.reload(); return }
-  bioToast('Verificando atualização…', 'info')
-
-  const reg = await navigator.serviceWorker.getRegistration()
-  if (!reg) { location.reload(); return }
-
-  // SW já instalado em waiting → atualização pronta, só precisa ativar
-  if (reg.waiting) {
-    bioToast('Atualização disponível — aplicando…', 'ok')
-    reg.waiting.postMessage({ type: 'SKIP_WAITING' })
-    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload())
-    return
-  }
-
-  // Busca nova versão no servidor
-  let achou = false
-  reg.addEventListener('updatefound', () => {
-    achou = true
-    const nw = reg.installing
-    if (!nw) return
-    nw.addEventListener('statechange', () => {
-      if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-        // Nova versão baixada e pronta
-        bioToast('Atualização baixada — aplicando…', 'ok')
-        nw.postMessage({ type: 'SKIP_WAITING' })
-        navigator.serviceWorker.addEventListener('controllerchange', () => location.reload())
-      } else if (nw.state === 'installed') {
-        // Primeira instalação (sem SW anterior) — reload normal
-        location.reload()
-      }
-    })
-  })
-
-  try { await reg.update() } catch (e) { console.warn('[bio-update]', e) }
-
-  // Se em 4 s nenhum updatefound → versão instalada é a mais recente
-  setTimeout(() => {
-    if (!achou) {
-      const buildAtual = document.getElementById('bio-app-versao')?.textContent ?? ''
-      bioToast(`Tudo certo — ${buildAtual.trim() || 'app atualizado'}`, 'ok')
-    }
-  }, 4000)
 }
 
 function bioAbrirQRInstalacao() {
@@ -5700,7 +5591,6 @@ function bioIniciarConfig() {
   })
   document.getElementById('bio-btn-sincronizar-praias')?.addEventListener('click', bioSincronizarDadosReferencia)
   document.getElementById('bio-btn-qr-instalar')?.addEventListener('click', bioAbrirQRInstalacao)
-  document.getElementById('bio-btn-verificar-update')?.addEventListener('click', bioVerificarAtualizacao)
   document.getElementById('bio-btn-zerar-fila')?.addEventListener('click', async () => {
     if (!confirm('Zerar a fila apaga todos os registros locais não enviados. Continuar?')) return
     await bioOfflineZerarFila()
@@ -6017,15 +5907,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     onConcluido: () => bioAtualizarBadgeFila(),
   })
 
-  // Versão exibida = número do cache do service worker (sobe automaticamente
-  // a cada deploy, sem manutenção manual). Fallback: constante BIO_VERSAO.
-  const versaoEl = document.getElementById('bio-app-versao')
-  if (versaoEl) {
-    const build = await bioVersaoBuild()
-    versaoEl.textContent = build
-      ? `Biomonitor Quelônios · ${build}`
-      : `Biomonitor Quelônios v${BIO_VERSAO}`
-  }
   const copyEl = document.getElementById('bio-app-copyright')
   if (copyEl) copyEl.innerHTML = 'Sigabio — Desenvolvido por <strong>Erisson Cameli Santiago</strong>'
 

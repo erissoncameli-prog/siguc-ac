@@ -2440,6 +2440,7 @@ const _bioReady = _dbReady.then(function () {
 </script>
 <script src="/js/pin-baralho.js"></script>
 <script src="/js/luz-nav.js"></script>
+<script src="/js/app-versao.js"></script>
 <script src="/js/biomonitor-offline.js"></script>
 <script src="/js/biomonitor-sync.js"></script>
 <script src="/js/biomonitor-alertas.js"></script>
@@ -2469,28 +2470,15 @@ document.getElementById('bio-btn-sync-fila')?.addEventListener('click', () => {
   })
 })
 
-// Service Worker para PWA (atualização) — pulado no app nativo (Capacitor),
-// onde os arquivos já são locais e a atualização vem por Release do APK.
-if ('serviceWorker' in navigator && !window.Capacitor) {
-  navigator.serviceWorker.register('/pwa/sw.js', { scope: '/pages/biomonitor.html' }).then(reg => {
-    reg.addEventListener('updatefound', () => {
-      const nw = reg.installing
-      nw.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          const banner = document.getElementById('bio-update-banner')
-          if (banner) banner.hidden = false
-          document.getElementById('bio-btn-update-agora')?.addEventListener('click', () => {
-            nw.postMessage({ type: 'SKIP_WAITING' })
-            location.reload()
-          })
-          document.getElementById('bio-btn-update-depois')?.addEventListener('click', () => {
-            if (banner) banner.hidden = true
-          })
-        }
-      })
-    })
-  })
-}
+</script>
+<script>
+// Versão nova (js/app-versao.js). Em bloco próprio: um problema aqui nunca impede o app de abrir.
+avIniciar({
+  app: 'biomonitor', nome: 'Biomonitor Quelônios', pagina: '/pages/biomonitor.html', build: () => window.BIO_BUILD,
+  faixa: 'bio-update-banner', botao: 'bio-btn-verificar-update', rotulo: 'bio-app-versao',
+  dizer: (m, tipo) => bioToast(m, { success: 'ok', warning: 'warn' }[tipo] || tipo),
+  perguntar: p => confirm(`${p.titulo}\n\n${p.texto}`),
+})
 </script>
 </body>
 </html>

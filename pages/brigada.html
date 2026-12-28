@@ -1000,6 +1000,7 @@ const _brigReady = _dbReady.then(function () {
 </script>
 <script src="/js/pin-baralho.js"></script>
 <script src="/js/luz-nav.js"></script>
+<script src="/js/app-versao.js"></script>
 <script src="/js/guia-app.js"></script>
 <script src="/js/brigada-guias.js"></script>
 <script src="/js/brigada-offline.js"></script>
@@ -1096,16 +1097,11 @@ function voltarTela() {
 async function boot() {
   // Aguarda env + cliente isolado; captura falhas sem travar a tela
   try { await _brigReady } catch (e) { console.warn('[boot] env indisponível:', e.message) }
-  // No app nativo (Capacitor) os arquivos já são locais — SW só na web
-  if ('serviceWorker' in navigator && !window.Capacitor) {
-    navigator.serviceWorker.register('/pwa/sw.js', { scope: '/pages/brigada.html' }).catch(console.warn)
-  }
   await bOfflineInit()
   bOfflinePersistir()
   inserirFaixasInst()
   aplicarMascoteCopa()      // mascote temático no período da Copa
   carregarLogosInstitucionais()
-  checarAtualizacaoAuto()   // aviso de nova versão (banner + pontinho)
 
   // 1. Sessão ativa — só verifica se Supabase está disponível (online)
   if (db) {
@@ -3090,136 +3086,6 @@ function abrirQRInstalacao() {
   document.getElementById('qr-overlay').hidden = false
 }
 
-// ── Verificar atualização do app ──────────────────────────────
-const GH_RELEASES_API = 'https://api.github.com/repos/erissoncameli-prog/siguc-ac/releases'
-
-// Versão exibida no app web/PWA (incl. iOS "adicionar à tela inicial").
-// No APK nativo, build-www.mjs estampa window.BRIGADA_BUILD com a versão
-// do Release. Mantenha este número alinhado à versão da APK ao publicar.
-const APP_VERSAO_WEB = '1.18.0'
-
-function versaoAtualApp() {
-  // BRIGADA_BUILD tem o formato 'v1.14.0 (app)' no APK nativo
-  const m = String(window.BRIGADA_BUILD || '').match(/(\d+\.\d+\.\d+)/)
-  return m ? m[1] : null
-}
-
-function cmpVersao(a, b) {
-  const pa = a.split('.').map(Number), pb = b.split('.').map(Number)
-  for (let i = 0; i < 3; i++) {
-    if ((pa[i] || 0) > (pb[i] || 0)) return 1
-    if ((pa[i] || 0) < (pb[i] || 0)) return -1
-  }
-  return 0
-}
-
-async function verificarAtualizacao() {
-  if (window.Capacitor) return verificarUpdateAndroid()
-  return verificarUpdateWeb()
-}
-
-// Android (APK): compara com o último Release e oferece o download
-async function verificarUpdateAndroid() {
-  toast('Verificando atualização…', 'info')
-  const atual = versaoAtualApp()
-  try {
-    const resp = await fetch(`${GH_RELEASES_API}?per_page=10`, { headers: { Accept: 'application/vnd.github+json' } })
-    const lista = await resp.json()
-    const rel = (lista || []).find(r => !r.draft && !r.prerelease && /^brigadas-v\d/.test(r.tag_name || ''))
-    if (!rel) { toast('Não foi possível verificar agora', 'warn'); return }
-    const ultima = rel.tag_name.replace('brigadas-v', '')
-    if (atual && cmpVersao(ultima, atual) > 0) {
-      const apk = rel.assets?.find(a => a.name?.endsWith('.apk'))?.browser_download_url || rel.html_url
-      if (confirm(`Nova versão ${ultima} disponível.\nVocê está na ${atual}.\n\nBaixar agora?`)) {
-        window.open(apk, '_blank')
-      }
-    } else {
-      toast(`Você já está na versão mais recente (${atual || ultima})`, 'ok')
-    }
-  } catch (e) {
-    console.warn('[update]', e)
-    toast('Sem conexão para verificar', 'warn')
-  }
-}
-
-// Web/PWA (inclui iOS): atualiza o service worker e recarrega
-async function verificarUpdateWeb() {
-  if (!('serviceWorker' in navigator)) { location.reload(); return }
-  toast('Verificando atualização…', 'info')
-  const reg = await navigator.serviceWorker.getRegistration()
-  if (!reg) { location.reload(); return }
-  let achou = false
-  reg.addEventListener('updatefound', () => {
-    achou = true
-    const nw = reg.installing
-    if (!nw) return
-    nw.addEventListener('statechange', () => {
-      if (nw.state === 'installed') {
-        toast('Atualização encontrada — recarregando…', 'ok')
-        setTimeout(() => location.reload(), 900)
-      }
-    })
-  })
-  try { await reg.update() } catch (e) { console.warn('[update]', e) }
-  setTimeout(() => { if (!achou) toast('App já está atualizado', 'ok') }, 2500)
-}
-
-// ── Aviso automático de atualização (banner + pontinho) ───────
-let _swWaiting = null
-let _apkUpdateUrl = null
-
-function mostrarBannerUpdate() {
-  const b = document.getElementById('update-banner')
-  if (b) b.hidden = false
-  document.getElementById('nav-config')?.classList.add('tem-update')
-}
-
-function aplicarUpdate() {
-  if (window.Capacitor) {
-    if (_apkUpdateUrl) window.open(_apkUpdateUrl, '_blank')
-    return
-  }
-  if (_swWaiting) { try { _swWaiting.postMessage({ type: 'SKIP_WAITING' }) } catch (e) {} }
-  setTimeout(() => location.reload(), 300)
-}
-
-// Checagem silenciosa ao abrir o app
-async function checarAtualizacaoAuto() {
-  if (window.Capacitor) {
-    const ultima = await bOfflineGetConfig('update_check_ts')
-    if (ultima && Date.now() - ultima < 86400000) return   // 1×/dia
-    try {
-      const resp  = await fetch(`${GH_RELEASES_API}?per_page=5`, { headers: { Accept: 'application/vnd.github+json' } })
-      const lista = await resp.json()
-      const rel   = (lista || []).find(r => !r.draft && !r.prerelease && /^brigadas-v\d/.test(r.tag_name || ''))
-      await bOfflineSetConfig('update_check_ts', Date.now())
-      const atual = versaoAtualApp()
-      if (rel && atual && cmpVersao(rel.tag_name.replace('brigadas-v', ''), atual) > 0) {
-        _apkUpdateUrl = rel.assets?.find(a => a.name?.endsWith('.apk'))?.browser_download_url || rel.html_url
-        mostrarBannerUpdate()
-      }
-    } catch (e) { /* silencioso */ }
-    return
-  }
-  if (!('serviceWorker' in navigator)) return
-  try {
-    const reg = await navigator.serviceWorker.getRegistration()
-    if (!reg) return
-    if (reg.waiting) { _swWaiting = reg.waiting; mostrarBannerUpdate() }
-    reg.addEventListener('updatefound', () => {
-      const nw = reg.installing
-      if (!nw) return
-      nw.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          _swWaiting = reg.waiting || nw
-          mostrarBannerUpdate()
-        }
-      })
-    })
-    reg.update().catch(() => {})
-  } catch (e) { /* silencioso */ }
-}
-
 // ── Desempenho da brigada: equipe / brigada / brigadista ──────
 let _desempData = null
 let _desempMetrica = 'n'
@@ -3523,12 +3389,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-back-config').addEventListener('click', () => mostrarTela('tela-home'))
   document.getElementById('btn-back-dados').addEventListener('click', () => mostrarTela('tela-home'))
 
-  // Banner de atualização
-  document.getElementById('btn-update-agora').addEventListener('click', aplicarUpdate)
-  document.getElementById('btn-update-depois').addEventListener('click', () => {
-    document.getElementById('update-banner').hidden = true
-  })
-
   // Foto de perfil
   document.getElementById('config-avatar').addEventListener('click', alterarFotoBrigadista)
 
@@ -3654,7 +3514,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const ok = await sincronizarEspecies()
     toast(ok ? 'Catálogo atualizado' : 'Sem conexão — tente mais tarde', ok ? 'ok' : 'warn')
   })
-  document.getElementById('btn-verificar-update').addEventListener('click', verificarAtualizacao)
   document.getElementById('btn-aviso-privacidade').addEventListener('click', lgpdCampoAbrir)
   document.getElementById('btn-meus-dados').addEventListener('click', lgpdAbrirMeusDados)
   document.getElementById('btn-ajuda').addEventListener('click', () => guiaAbrirCentral())
@@ -3779,10 +3638,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (v) document.body.classList.add('field-mode')
   })
 
-  // Versão (BRIGADA_BUILD é estampado pelo build do app nativo) e créditos.
-  // No web/PWA cai para o número mantido em APP_VERSAO_WEB.
-  document.getElementById('app-versao').textContent =
-    'Sigabio Brigadas · ' + (window.BRIGADA_BUILD || `v${APP_VERSAO_WEB} (web)`)
   document.getElementById('app-copyright').textContent =
     `© ${new Date().getFullYear()} · Todos os direitos reservados a Erisson Cameli Santiago`
 
@@ -3790,6 +3645,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Tentativa inicial: envia pendentes que sobraram da sessão anterior
   bSyncRodar()
+})
+</script>
+<script>
+// Versão nova (js/app-versao.js). Em bloco próprio: um problema aqui nunca impede o app de abrir.
+avIniciar({
+  app: 'brigadas', nome: 'Sigabio Brigadas', pagina: '/pages/brigada.html', build: () => window.BRIGADA_BUILD,
+  faixa: 'update-banner', botao: 'btn-verificar-update', rotulo: 'app-versao',
+  dizer: toast, perguntar: p => confirm(`${p.titulo}\n\n${p.texto}`),
 })
 </script>
 </body>
