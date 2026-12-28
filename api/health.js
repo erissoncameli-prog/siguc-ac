@@ -26,9 +26,10 @@ async function checkWithTimeout(fn, name) {
   }
 }
 
+// config_sistema é lida sem login; `usuarios` não é, e o banco responde 401 mesmo estando bem.
 async function checkDatabase() {
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/usuarios?select=id&limit=1`,
+    `${SUPABASE_URL}/rest/v1/config_sistema?select=id&limit=1`,
     {
       headers: {
         apikey:        SUPABASE_ANON_KEY,
