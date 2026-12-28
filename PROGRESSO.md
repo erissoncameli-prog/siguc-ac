@@ -5,6 +5,14 @@
 
 ## Estado atual — 28/12/2026
 
+- **Comparador de imagens do Mapa das UCs refeito (28/12, no ramo `claude/dazzling-maxwell-6p66ta`, aguardando o "sim" do dono para a `main`)**: abre no **Sentinel-2 do
+  acervo aberto** (AWS, sem chave), época seca de 2017 × 2026, com todas as cenas por data. Entrou o mosaico anual do INPE (2000 a 2025). Wayback voltou a mostrar as datas das fotos.
+  Fonte fora do ar aparece marcada, com o motivo. Planet saiu da lista (a conta não tem imagens). O painel Cobertura Vegetal e a linha do tempo usam o mesmo Sentinel. Regra no `CLAUDE.md`.
+  Sem banco e sem app de campo (nenhuma versão nova). Rotina nova `sentinel-cenas.yml`: no dia 3 de cada mês atualiza o índice de cenas e **grava sozinha na `main`**.
+  Corrigido junto: a "imagem vazia" dos três serviços de imagem era um arquivo estragado que saía preto (era o "Sentinel escuro" e o MapBiomas preto).
+  **MapBiomas**: eles fecharam o acesso público aos arquivos; só avisa na tela e volta sozinho se reabrirem. Próximo passo, se o dono quiser: guardar uma cópia só do Acre.
+  **Falta (só o dono pode)**: trocar a senha do Copernicus e apagar a chave antiga de lá. A chave nova é opcional: o Sentinel não depende mais dela.
+  **Achado, não mudado**: `tests/mapa-gps.test.js` tem 1 teste que já reprovava antes (conta as chamadas do sino como se fossem do GPS).
 - **Pulso da Equipe, vindo do DIMA (28/12, na `main` com o "sim" do dono)**: questionário anônimo por QR Code, tela no menu Principal, resultado, evolução,
   PDF, PowerPoint e Excel. Plano e decisões do dono em `docs/pulso/plano.md`; regra no `CLAUDE.md`. **Migration 447 aplicada em produção** e conferida: as 27 funções
   são iguais às testadas (`supabase/tests/pulso/local/rodar.sh`) e o caminho criar, responder, encerrar e exportar passou numa transação desfeita. Nada ficou gravado.

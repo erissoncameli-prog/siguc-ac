@@ -1779,10 +1779,24 @@ Map) — repositório sem licença, nenhum código dele. Plano em
 ## Regra do sistema — comparação de imagens no Mapa das UCs (24/10/2026)
 `js/mapa-comparar.js` (prefixo `cmp`), fonte única; a página chama
 `cmpMontar(mapaL, { camadasPorBaixo, prodesAnos })`. Botão no canto superior
-esquerdo do mapa (vale também no imersivo); divisor arrastável com Planet/NICFI
-mensal, Sentinel-2 (época seca do ano ou cena recente da área visível) e PRODES
-anual, MapBiomas anual, Esri Wayback e Google, misturáveis. Ideia do
-jurema-webgis, sem código dele.
+esquerdo do mapa (vale também no imersivo); divisor arrastável com Sentinel-2,
+mosaico anual do INPE, Esri Wayback, Google, MapBiomas e PRODES, misturáveis.
+Ideia do jurema-webgis, sem código dele.
+- **Fontes revistas em 28/12/2026 (dono: Sentinel ABERTO como fonte principal)**:
+  - **Sentinel-2 = acervo público `sentinel-cogs` da AWS**, sem chave e sem cota: `api/_sentinel-cog.js` lê só os blocos do tile (cor real `TCI.tif`, 10 m;
+    miniatura até o zoom 9). `ano=` = em cada quadro, a cena menos nublada de mai–out, perto de 1º/ago; o que ela não cobre é completado pela de outra órbita.
+    O Copernicus (`CDSE_CLIENT_ID/SECRET`) é só reserva, chamado se o acervo falhar.
+  - Cena sem medição de nuvem (`valid_cloud_cover` falso, vem como 0%) nunca entra; pixel quase preto junto da beirada da faixa não é pintado.
+  - Que cenas existem = `data/sentinel/cenas.json` (`scripts/sentinel_cenas.py`, rotina mensal `sentinel-cenas.yml`, que grava na `main`); o que for mais novo o servidor
+    procura sozinho. As datas valem para o CENTRO do mapa (caixa de ~0,8°): uma cena é uma faixa.
+  - **Mosaico do INPE** (`mapaInpeMosaicoLayer`): WMS do TerraBrasilis, um por ano desde 2000, 30 m, cor falsa que muda de um ano para outro (a tela avisa). O ano
+    novo é descoberto pedindo uma imagem mínima.
+  - **MapBiomas fechou o acesso público aos arquivos** (403 em tudo, inclusive no link do site deles). `mapaMapbiomasEstado()` avisa no comparador e no painel; volta sozinho.
+  - **Planet/NICFI** acabou em jan/2025: só aparece (comparador e painel) se a conta tiver mosaico.
+- **Falha da fonte = 502 sem guardar; "sem imagem aqui" = 200.** A "imagem transparente" dos três proxies era um PNG corrompido que o navegador pintava de PRETO, e com 200
+  contava como recebida. Imagem vazia = `TILE_VAZIO` de `api/_cog.js` (leitor de COG e PNG comum), nunca base64 colado.
+- **Ao abrir, cada fonte é conferida** (`_cmpForaDoAr`, definição única): marca "(fora do ar)", diz o motivo e começa pela primeira que responde, no maior intervalo dela.
+  Só o Sentinel segura a abertura; as outras chegam depois.
 - **Camadas de uma fonte só**: `mapaPlanetLayer`, `mapaSentinelLayer`,
   `mapaProdesLayer`, `mapaPlanetMosaicos`, `mapaSentinelCenas`
   (`js/mapa-camadas.js`). `pages/mapa.html` passou a carregar esse arquivo e as
@@ -1801,30 +1815,21 @@ jurema-webgis, sem código dele.
 - Divisor = `role="slider"` (setas 2%, Home/End). Arrastar desliga o arrasto do
   mapa só durante o gesto. Esc em captura sai da comparação sem sair da tela
   cheia; com ferramenta de medição ligada, o Esc é da medição.
-- Sentinel abre no último ano FECHADO (o corrente aparece como "parcial" até
-  1º/nov — a época seca do proxy vai de mai a out). PRODES lista os anos de
+- Sentinel abre na última época seca FECHADA (a corrente aparece como "parcial" até
+  1º/nov). ‹ › pula cena com mais de 30% de nuvem; a lista mostra todas. PRODES lista os anos de
   `prodes_resumo_ano` (via `_tlCarregarResumo`); sem o banco, 2008 → ano − 1.
 - Painel com z-index acima dos controles do Leaflet (legenda e caixa de
   informações o cobriam). `CART.imprimir` encerra a comparação antes de montar
   a folha (`cmpSairParaImprimir`) — o recorte não acompanha a A4 nesta fase.
 - ⚠️ Nos testes, o `load` da camada chega ANTES do fade dos tiles: medir pixel
   só depois de os `<img>` das panes estarem com opacidade 1.
-- **Fonte fora do ar DIZ a causa** (relato do usuário: "Sentinel fica escuro,
-  PRODES não muda"). Medido em produção, 24/10/2026: `/api/sentinel` devolvia
-  tile vazio com `token-http-401` (o Copernicus recusou CDSE_CLIENT_ID/SECRET)
-  e `/api/planet` devolve `conta-sem-mosaicos` — o lado ficava só com o mapa
-  base. A abertura chama `mapaSentinelCenas` (mesma consulta das cenas) e, com
-  `motivo`, marca "(fora do ar)", explica no aviso e o padrão cai para PRODES.
-  O proxy agora devolve a causa real no `X-Sentinel-Status` e no log, e o
-  evalscript leva `dataMask` no alfa (cena de um dia fora da faixa saía PRETA).
 - **PRODES compara ACUMULADO** (`ate:N` → `mapaProdesLayer({ate})`: camada
   acumulado 2007 + anual com `CQL_FILTER=INCLUDE;year<=N`). O polígono de um
   ano só tem ~7 ha em média e cai em lugares diferentes a cada ano — "só o
   ano" × "só o ano" não mostra mudança, e a tela avisa isso.
 - **Regra do usuário (25/10/2026): o MAIOR detalhe de tempo que cada fonte
   tem** — toda data publicada na lista, botões ‹ › para andar data a data,
-  nunca um intervalo fixo ("10 anos" era só exemplo). Sem Planet/Sentinel, abre
-  no MapBiomas 1º ano × último.
+  nunca um intervalo fixo ("10 anos" era só exemplo).
 - **MapBiomas por ano** (fonte `mapbiomas`, Coleção 11, 1985–2025): a MapBiomas
   NÃO publica tiles — só um COG por ano do Brasil inteiro (EPSG:4326, uint8,
   blocos 512, deflate + predictor 2, 10 versões reduzidas). `api/_mapbiomas-cog.js`
@@ -1850,12 +1855,13 @@ jurema-webgis, sem código dele.
   anda só entre elas e avisa "MESMA foto". ⚠️ A tilemap marca troca de tile
   mesmo com a MESMA foto no ponto (medido em Rio Branco: 14 "mudanças", 9
   fotos distintas de 2011 a 2025): `_cmpWbFotos` agrupa pela data de captura.
-  Metadados: subcamada `23 − zoom` (vizinhas se vier vazia). Pedido só ao escolher a fonte e no
+  Metadados: subcamada `23 − zoom` (vizinhas se vier vazia). **O servidor de datas da Esri leva de 2 a mais de 12 s por consulta**: a lista vem primeiro (`op=mudancas`) e a data de
+  cada foto depois, uma por pedido, 3 por vez (`op=captura`); num pedido só dava 504. Pedido só ao escolher a fonte e no
   botão "Datas desta área", nunca a cada movimento.
 - **Google** (fonte `google`): só a foto atual — o Google não publica datas
   antigas por endereço de tile, e a tela diz isso.
-- Guarda: `tests/mapa-comparar.test.js` (9, por PIXEL com tiles de cor sólida
-  servidos por stub) + `tests/mapbiomas-cog.test.js` (5, BigTIFF montado em
+- Guarda: `tests/mapa-comparar.test.js` (13, por PIXEL com tiles de cor sólida
+  servidos por stub), `tests/sentinel-cog.test.js` (8), `tests/geo-imagens.test.js` (4) + `tests/mapbiomas-cog.test.js` (5, BigTIFF montado em
   memória, sem rede; contrafactual conferido — sem desfazer o predictor reprova).
   Sem mudança em `pwa/sw.js` (nenhum arquivo tocado está em `SHELLS`).
 
@@ -4659,6 +4665,7 @@ SUPABASE_URL=https://atqtybcsvepdabsvgaly.supabase.co
 SUPABASE_ANON_KEY=(pública, já em config.js)
 SUPABASE_SERVICE_ROLE_KEY=(somente Edge Functions, nunca no frontend)
 RESEND_API_KEY=(e-mail de alertas)
+CDSE_CLIENT_ID / CDSE_CLIENT_SECRET=(Copernicus; opcionais, reserva do Sentinel aberto)
 PLANET_API_KEY=(Planet/NICFI Basemaps; só no servidor — usada pelos
   proxies /api/planet-tiles e /api/planet-mosaics. Nunca no frontend)
 
