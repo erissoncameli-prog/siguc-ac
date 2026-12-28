@@ -4365,7 +4365,7 @@ function _bioSetText(id, val, suffix) {
 function _bioSetRate(elId, barId, pct) {
   const el  = document.getElementById(elId)
   const bar = document.getElementById(barId)
-  if (el)  el.textContent    = pct != null ? pct + '%' : '—'
+  if (el)  el.textContent    = bioPct(pct)
   if (bar) bar.style.width   = pct != null ? Math.min(Math.max(pct, 0), 100) + '%' : '0%'
 }
 
@@ -4632,9 +4632,9 @@ function _bioRenderizarGraficos(d, Chart) {
   // 349), e "Descartados" soma registro + visitas (descartes_ovos).
   const df = d.desfecho_ovos || {}
   _bioBarsStatusH('chart-desfecho', 'card-desfecho',
-    ['Em incubação', 'Filhotes vivos', 'Filhotes mortos', 'Não nascidos', 'Ninho perdido', 'Descartados', 'Sem registro'],
-    [df.ovos_em_incubacao || 0, df.filhotes_vivos || 0, df.filhotes_mortos || 0, df.ovos_nao_nascidos || 0, df.ovos_ninho_perdido || 0, df.ovos_descartados || 0, df.ovos_encerrados || 0],
-    ['#C9A84C', '#2A9D6F', '#DC2626', '#D97706', '#7B57B0', '#9CA3AF', '#6B7280'],
+    ['Em incubação', 'Filhotes vivos', 'Filhotes mortos', 'Não nascidos', 'Ninho perdido', 'Descartados', 'Sem registro', 'Diferença de contagem'],
+    [df.ovos_em_incubacao || 0, df.filhotes_vivos || 0, df.filhotes_mortos || 0, df.ovos_nao_nascidos || 0, df.ovos_ninho_perdido || 0, df.ovos_descartados || 0, df.ovos_encerrados || 0, df.diferenca || 0],
+    ['#C9A84C', '#2A9D6F', '#DC2626', '#D97706', '#7B57B0', '#9CA3AF', '#6B7280', '#1A6B8C'],
     Chart,
     'Nenhum desfecho registrado nesta temporada.'
   )
@@ -4907,10 +4907,13 @@ async function bioCarregarTelaDados() {
   if (statusEl) statusEl.textContent = 'carregando…'
 
   try {
-    const [{ data, error }, fechamento] = await Promise.all([
+    const [{ data, error }, fechamento, taxas] = await Promise.all([
       bioSupabase().rpc('bio_dados_aba', { p_temporada_id: _tempDados, p_especie: _espDados }),
       // Fechamento da temporada (contado × estimado) — total não é por espécie
       _espDados ? null : Promise.resolve(bioSupabase().rpc('bio_fechamento_temporada', { p_temporada_id: _tempDados || null, p_praia_id: null, p_programa_id: null }))
+        .then(r => r.data || null).catch(() => null),
+      // Taxas: a mesma leitura dos relatórios da mesa, só com os ninhos do grupo
+      Promise.resolve(bioSupabase().rpc('bio_taxas_temporada', { p_temporada_id: _tempDados || null, p_especie: _espDados, p_meu_grupo: true }))
         .then(r => r.data || null).catch(() => null),
     ])
     if (error || !data) {
@@ -4934,6 +4937,8 @@ async function bioCarregarTelaDados() {
       o.ovos_encerrados    = Math.max((o.ovos_encerrados || 0) - _est.filhotes - _est.ovosGorados - _est.ovosPredados, 0)
     }
 
+    if (taxas?.temporada?.diferenca > 0) (data.desfecho_ovos || (data.desfecho_ovos = {})).diferenca = taxas.temporada.diferenca
+
     // KPIs — Tab Taxas
     _bioSetText('bio-kpi-ninhos',    data.grupo_ninhos)
     _bioSetText('bio-kpi-filhotes',  data.filhotes_vivos)
@@ -4956,8 +4961,8 @@ async function bioCarregarTelaDados() {
 
     const _elFech = document.getElementById('bio-fechamento')
     if (_elFech) {
-      const html = fechamento ? bioFechamentoHTML(fechamento) : ''
-      _elFech.innerHTML = html + (_est ? '<p class="bfe-nota">Os números e gráficos abaixo incluem essa estimativa; as taxas, não.</p>' : '')
+      const html = bioTaxasHTML(taxas) + (fechamento ? bioFechamentoHTML(fechamento) : '')
+      _elFech.innerHTML = html + (_est ? '<p class="bfe-nota">Os números e gráficos abaixo incluem essa estimativa; as taxas são só dos ninhos conferidos.</p>' : '')
       _elFech.hidden = !html
     }
 
@@ -4985,8 +4990,9 @@ async function bioCarregarTelaDados() {
     bioSupabase().rpc('bio_ovos_resumo', { p_temporada_id: _tempDados || null, p_especie: _espDados }).then(({ data: ov }) => {
       if (!ov) return
       _bioSetText('bio-kpi-ovos-postura',  ov.postura)
-      _bioSetText('bio-kpi-ovos-viaveis',  ov.viaveis)
-      _bioSetText('bio-kpi-ovos-perdidos', ov.perdidos)
+      const pred = _est?.ovosPredados || 0   // predados estimados não são viáveis
+      _bioSetText('bio-kpi-ovos-viaveis',  ov.viaveis == null ? null : Math.max(ov.viaveis - pred, 0))
+      _bioSetText('bio-kpi-ovos-perdidos', ov.perdidos == null ? null : Number(ov.perdidos) + pred)
       const mp = ov.ninho_maior_postura
       _bioSetText('bio-kpi-ninho-maior-ovos', mp?.postura)
       const sub = document.getElementById('bio-kpi-ninho-maior-ovos-sub')
@@ -5060,7 +5066,7 @@ async function bioRenderPainelEclosao(temporadaId, especie) {
       <div class="bio-ecl-esp-row">
         <span>${esc(nomeEsp(s.especie))}</span>
         <span>prev. ${s.incubacao_prevista_media ?? '—'} d · real ${s.incubacao_real_media ?? '—'} d
-          ${s.taxa_sucesso_pct != null ? `· ${s.taxa_sucesso_pct}% sucesso` : ''}
+          ${s.taxa_sucesso_pct != null ? `· eclosão ${bioPct(s.taxa_sucesso_pct)}` : ''}
           ${s.ovos_viaveis != null ? `· ${s.ovos_viaveis} viáveis` : ''}</span>
       </div>`).join('')
       : (totais ? '' : '<span style="color:#9CA3AF">Sem eclosões registradas ainda.</span>'))
@@ -5160,7 +5166,7 @@ async function bioRenderDashboardPraias(temporadaId) {
         <button type="button" class="bio-dash-head">
           ${bico('chevron-down', 'bio-dash-chevron')}
           <b>${esc(p.praia)}</b>${p.experimental ? ' <span class="bio-dash-tag">exp.</span>' : ''}
-          <span class="bio-dash-sucesso">${p.sucesso_pct != null ? p.sucesso_pct + '% sucesso' : '—'}</span>
+          <span class="bio-dash-sucesso">${p.sucesso_pct != null ? 'eclosão ' + bioPct(p.sucesso_pct) : '—'}</span>
         </button>
         <div class="bio-dash-corpo">
           <div class="bio-dash-grid">

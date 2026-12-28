@@ -155,13 +155,14 @@ window.acAplicar = async function (filtros) {
 
   // Total por praia berçário: não se divide por UC nem por localização
   const semRecorte = !filtros.uc && !filtros.localizacao
-  const [rRel, rAna, rDet, rPr, rComp, rFec] = await Promise.all([
+  const [rRel, rAna, rDet, rPr, rComp, rFec, rTax] = await Promise.all([
     db.rpc('bio_relatorio_completo', { ...params, p_tipo_localizacao: filtros.localizacao || null }),
     db.rpc('bio_analise_cientifica', { ...params, p_ref_date: null }),
     db.rpc('bio_analise_detalhada', params),
     db.rpc('bio_analise_praias', params),
     db.rpc('bio_analise_complementar', params),
     semRecorte ? db.rpc('bio_fechamento_temporada', { p_temporada_id: params.p_temporada_id, p_praia_id: params.p_praia_id, p_programa_id: params.p_programa_id }) : { data: null },
+    db.rpc('bio_taxas_temporada', { ...params, p_tipo_localizacao: filtros.localizacao || null }),
   ])
 
   if (rRel.error && rAna.error) {
@@ -179,7 +180,8 @@ window.acAplicar = async function (filtros) {
     ? accPosturaEstat(comp.postura || [], window.BIO_ESPECIES_REF || {}) : []
   const fase = (typeof accFaseBiologica === 'function') ? accFaseBiologica(comp.eventos, hoje) : { atual: null, etapas: [] }
   const fechamento = (rFec && !rFec.error && rFec.data) || null
-  const ctx = { dados, ana, det, pr, comp, kpis, hoje, posturaEstat, fase, fechamento }
+  const taxas = (rTax && !rTax.error && rTax.data) || null
+  const ctx = { dados, ana, det, pr, comp, kpis, hoje, posturaEstat, fase, fechamento, taxas, filtros }
 
   await acCarregarChartJS()
 
@@ -301,23 +303,28 @@ function acTabela(cab, linhas, classe) {
 
 // ── A1 · Resumo e principais achados ─────────────────────────────────
 function acSecSumario(ctx) {
-  const { kpis, det, comp, dados, posturaEstat } = ctx
+  const { kpis, det, comp, dados, posturaEstat, taxas } = ctx
   const total = acN(kpis.total_ninhos)
   const ec = det.eclosao || {}
   const achados = (typeof accAchados === 'function')
-    ? accAchados({ kpis, det, comp, nomes: AC_ESP_LABEL, porEspecie: dados.por_especie, posturaEstat }) : []
+    ? accAchados({ kpis, det, comp, nomes: AC_ESP_LABEL, porEspecie: dados.por_especie, posturaEstat, taxas }) : []
   const incubados = acN(ec.ovos_incubados)
   const ev = comp.eventos || {}
   const emerg = incubados > 0
-    ? acKpi(acPct(ec.taxa_emergencia_pct), `sucesso de emergência (${acFmt(ec.ninhos_abertos)} ninhos abertos)`, '#2A9D6F', AC_SELO.obs)
+    ? acKpi(acPct(ec.taxa_emergencia_pct), `sucesso de emergência, só nos ${acFmt(ec.ninhos_abertos)} ninhos abertos`, '#2A9D6F', AC_SELO.obs)
     : acKpi('—', 'sucesso de emergência', '#9CA3AF', '', ev.previsao_ini ? `aguardando eclosões (previstas a partir de ${acData(ev.previsao_ini)})` : 'aguardando eclosões')
+  const m = taxas && taxas.temporada, r = m ? bioTaxasResumo(taxas) : null
+  const selo = m && m.estimada ? AC_SELO.est : AC_SELO.obs
   const kpiCards = [
     acKpi(acFmt(total), 'ninhos monitorados', '#1D6FA8', AC_SELO.obs),
-    acKpi(acFmt((comp.funil || {}).viaveis ?? kpis.total_ovos_viaveis), 'ovos viáveis (postura − perdas)', '#1D6FA8', AC_SELO.obs),
-    acKpi(acPct((det.ovos || {}).taxa_fertilidade_pct), 'ovos íntegros no registro', '#A8862F', AC_SELO.obs),
+    r ? acKpi(r.taxa.valor, 'dos ovos postos viraram filhote', '#2A9D6F', selo, r.taxa.sub)
+      : acKpi(acFmt((comp.funil || {}).viaveis ?? kpis.total_ovos_viaveis), 'ovos viáveis (postura − perdas)', '#1D6FA8', AC_SELO.obs),
+    r ? acKpi(r.ninhos.valor, 'dos ninhos tiveram filhote', '#1D6FA8', selo, r.ninhos.sub)
+      : acKpi(acPct((det.ovos || {}).taxa_fertilidade_pct), 'ovos íntegros no registro', '#A8862F', AC_SELO.obs),
     emerg,
   ].join('')
   const corpo = `
+    ${ctx.filtros && ctx.filtros.localizacao ? `<div class="ac-flag ac-flag-warn">O filtro de localização vale só para este resumo e para o resultado da temporada. As outras seções mostram todas as localizações.</div>` : ''}
     ${total < 15 && total > 0 ? `<div class="ac-flag ac-flag-warn">Amostra ainda pequena (N = ${acFmt(total)} ninhos). As leituras abaixo são preliminares.</div>` : ''}
     ${achados.length ? `<div class="ac-achados"><div class="ac-achados-t">Principais achados</div><ul>${achados.map(a => `<li>${a}</li>`).join('')}</ul></div>`
       : `<div class="ac-flag">Nenhum ninho registrado nos filtros escolhidos.</div>`}
@@ -325,10 +332,11 @@ function acSecSumario(ctx) {
   return acSec('resumo', 'Resumo e principais achados', 'Frases geradas por regras a partir dos números abaixo — nenhuma interpretação automática', corpo)
 }
 
-// ── A1b · Fechamento da temporada (contado × estimado) ───────────────
+// ── A1b · Resultado da temporada (taxas + contado × estimado) ────────
 function acSecFechamento(ctx) {
-  const html = typeof bioFechamentoHTML === 'function' ? bioFechamentoHTML(ctx.fechamento, { semTitulo: true }) : ''
-  return html ? acSec('fechamento', 'Fechamento da temporada', 'Total informado pela equipe: o que foi contado ninho a ninho e o que é estimativa', html) : ''
+  const html = (typeof bioTaxasHTML === 'function' ? bioTaxasHTML(ctx.taxas, { link: 'biomonitor-validacao.html?marca=conta' }) : '')
+    + (typeof bioFechamentoHTML === 'function' ? bioFechamentoHTML(ctx.fechamento) : '')
+  return html ? acSec('fechamento', 'Resultado da temporada', 'O que foi contado ninho a ninho e o que é estimativa', html) : ''
 }
 
 // ── A2 · Fases pelos eventos de campo ────────────────────────────────
@@ -427,11 +435,11 @@ function acSecEspecies(ctx) {
 function acSecFunil(ctx) {
   const comp = ctx.comp || {}
   if (typeof accFunilEtapas !== 'function' || !acN((comp.funil || {}).postura)) return ''
-  const etapas = accFunilEtapas(comp.funil, comp.eventos)
+  const etapas = accFunilEtapas(comp.funil, comp.eventos, (ctx.taxas || {}).temporada)
   const corpo = `
     <p class="ac-prosa">Acompanha os mesmos ovos da postura até o rio: quantos se perderam antes da incubação, quantos eclodiram, quantos emergiram vivos e quantos foram soltos. É a medida-síntese de um programa de manejo — mostra em qual etapa a coorte se perde.</p>
     <div class="ac-fig">${acSvg(accFunilSVG(etapas), 'Funil de sobrevivência da coorte')}</div>
-    <p class="ac-fine">Percentuais das etapas de eclosão em diante são calculados sobre os ovos incubados dos ninhos já abertos, não sobre a postura inteira — os ninhos ainda fechados não entram no denominador.</p>`
+    <p class="ac-fine">Percentuais das etapas de eclosão em diante são calculados sobre os ovos incubados dos ninhos já abertos, não sobre a postura inteira — os ninhos fechados ou sem registro individual não entram no denominador.</p>`
   return acSec('funil', 'Funil de sobrevivência da coorte', 'Dos ovos postos aos filhotes soltos', corpo)
 }
 
@@ -479,7 +487,7 @@ function acSecEclosao(ctx) {
       ${acKpi(acPct(e.taxa_ovos_nao_eclodidos_pct), 'ovos não eclodidos', '#6B7280')}
       ${acKpi(acPct(e.taxa_mortalidade_filhote_ninho_pct), 'filhotes mortos no ninho (dos eclodidos)', '#B42318')}
     </div>
-    <p class="ac-fine">Base: ${acFmt(inc)} ovos incubados em ${acFmt(e.ninhos_abertos)} ninhos abertos. Emergência com IC 95%: ${ic(e.vivos)}. Para comparar com relatórios anteriores: vivos ÷ ovos abertos = ${acPct(e.taxa_eclosao_pct)}.</p>
+    <p class="ac-fine">Base: ${acFmt(inc)} ovos incubados em ${acFmt(e.ninhos_abertos)} ninhos abertos. Emergência com IC 95%: ${ic(e.vivos)}. ${acN(ctx.taxas && ctx.taxas.ninhos) > acN(e.ninhos_abertos) ? `Vale só para estes ninhos, de ${acFmt(ctx.taxas.ninhos)} na temporada.` : ''}</p>
     ${porEsp ? `${acMini('Por espécie')}${acTabela('<th>Espécie</th><th class="num">Ninhos abertos</th><th class="num">Ovos incubados</th><th class="num">Eclosão</th><th class="num">Emergência (IC 95%)</th>', porEsp)}` : ''}
     <div class="ac-chart-wrap ac-chart-rosca"><canvas id="ac-cv-ecl" aria-label="Desfecho dos ovos incubados"></canvas></div>`
   return acSec('eclosao', 'Eclosão e emergência', 'Desfecho dos ovos incubados', corpo)
@@ -495,6 +503,7 @@ function acSecPerdas(ctx) {
   const p = ctx.det.perdas || {}
   const pf = ctx.det.predacao_fases || {}
   const inc = pf.incubacao || {}, ec = pf.eclosao || {}, so = pf.soltura || {}
+  const est = (ctx.taxas || {}).temporada
   const lista = acPerdasLista(p)
   const totalPerdas = lista.reduce((s, [, v]) => s + acN(v), 0)
   const corpo = `
@@ -503,6 +512,7 @@ function acSecPerdas(ctx) {
       ${lista.map(([l, v, c]) => acKpi(acFmt(v), `ovos — ${l.toLowerCase()}`, c, '')).join('')}
       ${acKpi(acFmt(p.ninhos_perdidos), 'ninhos perdidos inteiros', '#6B7280')}
     </div>
+    ${est && est.perdidos_estimados > 0 ? `<p class="ac-fine">Além destes, a estimativa do fechamento soma ${acFmt(est.perdidos_estimados)} ovos de ${acFmt(est.predados - est.predados_contados)} ninhos predados sem registro individual ${AC_SELO.est}. Na temporada toda são ${acFmt(est.predados)} ninhos predados (${acPct(est.predacao_pct)}).</p>` : ''}
     ${totalPerdas > 0 ? `${acMini('Ovos perdidos por causa')}<div class="ac-chart-wrap"><canvas id="ac-cv-perdas" aria-label="Ovos perdidos por causa"></canvas></div>`
       : `<div class="ac-flag ac-flag-info">Nenhuma perda de ovo registrada nos filtros atuais.</div>`}
     ${acMini('Registros de predação por fase do ciclo')}
@@ -732,7 +742,7 @@ function acSecInteranual(ctx) {
   const linhas = anos.map(a => `<tr><td>${a.ano}</td><td class="num">${acFmt(a.ninhos)}</td><td class="num">${acFmt(a.filhotes)}</td><td class="num">${acPct(a.taxa_eclosao_pct)}</td></tr>`).join('')
   const corpo = `<p class="ac-prosa">Tendência robusta exige várias temporadas; leia as variações como sinais, não como conclusões.</p>
     ${acMini('Ninhos por ano')}<div class="ac-chart-wrap"><canvas id="ac-cv-inter" aria-label="Ninhos por ano"></canvas></div>
-    ${acTabela('<th>Ano</th><th class="num">Ninhos</th><th class="num">Filhotes vivos</th><th class="num">Vivos ÷ ovos abertos</th>', linhas)}`
+    ${acTabela('<th>Ano</th><th class="num">Ninhos</th><th class="num">Filhotes vivos</th><th class="num">Emergência</th>', linhas)}`
   return acSec('interanual', 'Comparação interanual', 'Linha de base em construção', corpo)
 }
 
@@ -759,6 +769,8 @@ function acSecPerspectivas(ctx) {
   if (acN(tr.n) && acN(tr.com_hora) / acN(tr.n) < 0.5) recs.push(['Hora da transferência', 'Anotar a hora em cada transferência — permite medir em horas a janela crítica de manejo do embrião.'])
   if (acN(tr.negativo)) recs.push(['Datas a revisar', `${acFmt(tr.negativo)} transferência(s) com data anterior ao encontro do ninho. Corrigir na tela de Validação.`])
   if (ec.taxa_emergencia_pct != null && ec.taxa_emergencia_pct < 60) recs.push(['Emergência baixa', `Emergência de ${acPct(ec.taxa_emergencia_pct)} — investigar por praia de proteção (densidade, alagamento, fungos).`])
+  if (ctx.taxas && ctx.taxas.a_conferir > 0) recs.push(['Contagens a conferir', `Em ${acFmt(ctx.taxas.a_conferir)} ninhos abertos a contagem não fecha com a postura. Conferir na Validação de Ninhos, marca "Contagem não fecha".`])
+  if (ctx.taxas && ctx.taxas.temporada && ctx.taxas.temporada.estimada) recs.push(['Contagem na abertura', `${acFmt(ctx.taxas.conferidos.encerrados)} ninhos ficaram sem registro individual e entraram só pelo total. Em eclosões de grande volume, abrir e contar uma amostra sorteada de ninhos em cada praia já permite uma taxa confiável.`])
   if (nBio === 0 && acN(kpis.bercario_total_entrada) > 0) recs.push(['Biometria no berçário', 'Registrar biometria (comprimento e peso) dos lotes a cada 15–30 dias; sem ela não há curva de crescimento.'])
   recs.push(['Consolidação da série', 'Manter a validação científica dos ninhos em dia para que a comparação entre temporadas ganhe robustez.'])
 
@@ -783,8 +795,9 @@ function acSecMetodologia(ctx) {
   const c = (ctx.comp || {}).completude || {}
   const corpo = `
     <p class="ac-prosa"><strong>Fonte:</strong> registros de campo do Biomonitor (ninhos, visitas, transferências, eclosões, berçário e solturas). <strong>Fases</strong> pelos eventos: postura = do 1º ao último encontro; eclosão = da 1ª abertura até o último ninho previsto; previsão = encontro + incubação de referência da espécie, ajustada pela temperatura quando há duas leituras ou mais.</p>
-    <p class="ac-prosa"><strong>Ovos:</strong> viáveis = postura − perdas registradas (no registro e nas visitas). <strong>Ovos incubados</strong> de um ninho aberto = o maior valor entre os viáveis e a contagem feita na abertura (vivos + mortos + não eclodidos). <strong>Sucesso de eclosão</strong> = (vivos + mortos) ÷ incubados. <strong>Sucesso de emergência</strong> = vivos ÷ incubados. <strong>Ovos não eclodidos</strong> = não nascidos ÷ incubados (inclui ovo sem embrião, que o registro não separa). <strong>Filhotes mortos no ninho</strong> = mortos ÷ (vivos + mortos). Ovo descartado no registro não conta como falha de incubação. A taxa antiga “vivos ÷ ovos abertos” segue disponível para comparação.</p>
-    <p class="ac-prosa"><strong>Estatística:</strong> intervalos de confiança de 95% pelo método de Wilson. Postura descrita por média, quartis e extremos. Densidade = ninhos encontrados ÷ comprimento ou área do polígono da praia de desova; praias de proteção ficam fora da densidade e são descritas por m² por ninho.</p>
+    <p class="ac-prosa"><strong>Ovos:</strong> viáveis = postura − perdas registradas (no registro e nas visitas). <strong>Ovos incubados</strong> de um ninho aberto = o maior valor entre os viáveis e a contagem feita na abertura (vivos + mortos + não eclodidos). <strong>Sucesso de eclosão</strong> = (vivos + mortos) ÷ incubados. <strong>Sucesso de emergência</strong> = vivos ÷ incubados. <strong>Ovos não eclodidos</strong> = não nascidos ÷ incubados (inclui ovo sem embrião, que o registro não separa). <strong>Filhotes mortos no ninho</strong> = mortos ÷ (vivos + mortos). Ovo descartado no registro não conta como falha de incubação.</p>
+    <p class="ac-prosa"><strong>Resultado da temporada:</strong> filhotes ÷ ovos postos, em todos os ninhos. Ninho encerrado sem registro individual entra pelo total informado pela equipe para cada praia berçário; a parte estimada é o total menos o que foi contado. <strong>Ninhos com filhote:</strong> nos ninhos sem registro, a conta é filhotes estimados ÷ média de filhotes por ninho aberto que teve filhote. O menor valor possível supõe que todos os ovos desses ninhos nasceram; o maior, que só os ninhos predados não tiveram filhote.</p>
+    <p class="ac-prosa"><strong>Estatística:</strong> intervalos de confiança de 95% pelo método de Wilson, que trata cada ovo como independente. Ovos do mesmo ninho têm destino parecido, então o intervalo real é mais largo. Postura descrita por média, quartis e extremos. Densidade = ninhos encontrados ÷ comprimento ou área do polígono da praia de desova; praias de proteção ficam fora da densidade e são descritas por m² por ninho.</p>
     <div class="ac-flag ac-flag-info"><strong>Limitações:</strong> N = ${acFmt(total)} ninho(s).${acN(c.gps_estimado) ? ` ${acFmt(c.gps_estimado)} posições são estimadas (sorteadas no polígono da praia de encontro) e não entram em análise espacial.` : ''} A leitura de razão sexual usa a temperatura média observada, não a do terço médio, e é só indicativa. Ninhos encontrados dias depois da desova fazem a incubação observada parecer mais curta. Comparações entre temporadas e com o clima ganham significado com mais anos de série.</div>`
   return acSec('metodo', 'Metodologia e limitações', '', corpo, 'ac-metodo')
 }
@@ -889,10 +902,13 @@ function acChartOvos(det) {
 function acChartEclosao(det) {
   const e = (det || {}).eclosao || {}
   const vals = [acN(e.vivos), acN(e.mortos), acN(e.nao_nascidos)]
+  const cores = ['#2A9D6F', '#B42318', '#9CA3AF'], rotulos = ['Filhotes vivos', 'Filhotes mortos', 'Ovos não eclodidos']
+  const sem = acN(e.ovos_incubados) - vals.reduce((a, b) => a + b, 0)
   if (vals.reduce((a, b) => a + b, 0) === 0) return
+  if (sem > 0) { vals.push(sem); cores.push('#C9A84C'); rotulos.push('Sem destino anotado') }
   acMkChart('ac-cv-ecl', {
     type: 'doughnut',
-    data: { labels: ['Filhotes vivos', 'Filhotes mortos', 'Ovos não eclodidos'], datasets: [{ data: vals, backgroundColor: ['#2A9D6F', '#B42318', '#9CA3AF'], borderColor: '#fff', borderWidth: 2 }] },
+    data: { labels: rotulos, datasets: [{ data: vals, backgroundColor: cores, borderColor: '#fff', borderWidth: 2 }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right' } } },
   })
 }

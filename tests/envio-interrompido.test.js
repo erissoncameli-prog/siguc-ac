@@ -31,7 +31,7 @@ function servidor() {
     for (const l of [].concat(op.linhas)) {
       s.gravacoes.push({ tabela: op.tabela, uuid: l.uuid_cliente })
       const velha = op.acao === 'upsert' && linhas.find(x => x.uuid_cliente === l.uuid_cliente)
-      if (velha) ultimo = Object.assign(velha, l)
+      if (velha) ultimo = velha.status === 'cancelado' ? velha : Object.assign(velha, l)   // cancelado não volta (migration 442)
       else linhas.push(ultimo = { id: `srv-${++seq}`, ...l })
     }
     return morre ? 'PENDURADO' : { data: op.um ? ultimo : null, error: null }
@@ -207,6 +207,18 @@ test.describe('Biomonitor', () => {
     expect(await chegou('individuos', { status: 'ativo' }, { status: 'soltado' })).toBe(true)
     expect(await chegou('lotes', { status: 'ativo', envio_em: '2026-12-20T10:00:00.123Z' }, { sincronizado_em: '2026-12-20T10:00:00.123+00:00' })).toBe(true)
     expect(await chegou('lotes', { status: 'ativo', envio_em: '2026-12-20T10:00:00.123Z' }, { sincronizado_em: '2026-12-19T10:00:00+00:00' })).toBe(false)
+  })
+
+  test('lote cancelado no servidor: o reenvio não o traz de volta e o aparelho passa a mostrá-lo cancelado', async ({ page }) => {
+    const s = servidor()
+    s.de('lotes_bercario').push({ id: 'l', uuid_cliente: 'l1', status: 'cancelado', ninho_id: null })
+    await abrir(page, s, 'bio')
+    await guardar(page, 'ninhos', reg('nx', { status_sync: 'confirmado', server_id: 'srv-nx' }))
+    await guardar(page, 'lotes', reg('l1', { ninho_uuid: 'nx', status: 'soltado' }))
+    await sincronizar(page)
+    expect(s.de('lotes_bercario')).toEqual([{ id: 'l', uuid_cliente: 'l1', status: 'cancelado', ninho_id: null }])
+    expect(await ler(page, 'lotes', 'l1')).toMatchObject({ status: 'cancelado', status_sync: 'confirmado', server_id: 'l' })
+    expect(await fila(page)).toBe(0)
   })
 
   test('a baixa de dados não passa por cima do lote e do filhote ainda não enviados', async ({ page }) => {

@@ -384,7 +384,7 @@ async function bioSyncLotes(monitorId, onProgresso) {
     const { data, error } = await bioSupabase()
       .from('lotes_bercario')
       .upsert(payload, { onConflict: 'uuid_cliente' })
-      .select('id')
+      .select('id, status')
       .single()
 
     if (error) {
@@ -393,6 +393,11 @@ async function bioSyncLotes(monitorId, onProgresso) {
     }
 
     await bioOfflineAtualizarSync('lotes', l.uuid_cliente, 'confirmado', data.id)
+    // Lote cancelado no servidor não volta a valer (migration 442): o aparelho
+    // passa a mostrá-lo como cancelado e não o oferece mais para soltura.
+    if (data.status === 'cancelado' && l.status !== 'cancelado') {
+      await bioOfflineSalvarLote({ ...l, status: 'cancelado', status_sync: 'confirmado', server_id: data.id })
+    }
     n++
   }
   return n

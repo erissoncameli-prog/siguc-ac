@@ -17,6 +17,7 @@
         { titulo: 'A lista', alvo: '#bnv-grupos', texto: 'Os ninhos ficam separados pelo que falta fazer. O que espera sua validação vem primeiro.' },
         { titulo: 'A ficha', alvo: '#bnv-ficha', dentro: ficha('bnv'), texto: 'Mostra o próximo passo, os ovos, o lugar, as fotos e tudo o que aconteceu com o ninho. Clique numa foto para ampliar.' },
         { titulo: 'Filtros', alvo: '#bnv-lista', texto: 'Por praia, espécie, monitor, mês do encontro e outros. Cada opção mostra quantos ninhos ela traz. Ficam no botão **Filtros**.' },
+        { titulo: 'Contagem não fecha', texto: 'Marque este filtro para ver os ninhos abertos em que os filhotes e os ovos contados não somam a postura. A ficha diz a diferença. Confira com o monitor antes de corrigir.' },
         { titulo: 'Posição estimada', texto: 'Alguns ninhos têm a posição sorteada dentro da praia, porque foram anotados sem GPS. A ficha avisa. Se tiver a posição certa, use **Corrigir praia ou posição**.' },
       ],
       palavras: ['temporada', 'postura', 'transferencia', 'viaveis'],
@@ -107,6 +108,7 @@
       partes: [
         { titulo: 'Filtros', alvo: '.rel-filtros', texto: 'Escolha a temporada, o programa, o lugar e a praia. Nada muda até clicar em **Aplicar**.' },
         { titulo: 'As abas', alvo: '.rel-tabs', texto: '**Painel** resume. **Detalhado** traz tudo. **Mapa** mostra as praias e os ninhos. **Fichas de Ninho** gera o PDF de cada um.' },
+        { titulo: 'A taxa da temporada', texto: '**Ovos que viraram filhote** conta todos os ovos postos, com a parte estimada. As **taxas dos ninhos conferidos** são só dos ninhos que a equipe abriu e contou, e costumam ser mais altas. Compare temporadas pela primeira.' },
         { titulo: 'Ponto vazado no mapa', texto: 'É um ninho com posição estimada, não medida em campo.' },
       ],
       palavras: ['temporada', 'postura', 'viaveis', 'eclosao', 'bercario', 'transferencia'],

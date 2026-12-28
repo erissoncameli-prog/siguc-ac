@@ -199,7 +199,9 @@ function accPosturaSVG(estat, nomes) {
 // Etapas com dado viram barra proporcional à postura; etapa ainda sem
 // evento (eclosão antes de qualquer ninho aberto) fica tracejada e diz
 // por quê — nunca vira zero.
-function accFunilEtapas(f, ev) {
+// `temp` = bio_taxas_temporada().temporada: a estimativa entra numa barra própria,
+// medida sobre a postura e nunca somada às etapas contadas.
+function accFunilEtapas(f, ev, temp) {
   f = f || {}; ev = ev || {}
   const abertos = _accNum(ev.ninhos_abertos)
   const pend = _accNum(ev.ninhos_pendentes)
@@ -213,6 +215,7 @@ function accFunilEtapas(f, ev) {
   // somem do funil nem entram nas etapas de eclosão.
   const enc = _accNum(ev.ninhos_encerrados)
   if (enc > 0) etapas.push({ chave: 'encerrado', lbl: `Sem registro individual (${_accFmt(enc)} ninhos encerrados)`, v: _accNum(f.encerrados), pendente: true })
+  if (temp && temp.estimada) etapas.push({ chave: 'temporada', lbl: 'Viraram filhote na temporada toda (estimativa)', v: _accNum(temp.filhotes), estimada: true })
   if (abertos > 0) {
     etapas.push({ chave: 'incubados', lbl: `Ovos incubados nos ${_accFmt(abertos)} ninhos abertos`, v: _accNum(f.incubados_abertos) })
     etapas.push({ chave: 'eclodidos', lbl: 'Eclodidos (vivos + mortos)', v: _accNum(f.eclodidos), base: 'incubados' })
@@ -258,9 +261,9 @@ function accFunilSVG(etapas) {
       s += `<rect x="1" y="${y}" width="${largura}" height="${barH}" rx="4" fill="none" stroke="#9CA3AF" stroke-dasharray="5 4"><title>${_accEsc(e.lbl)}: ${_accEsc(e.motivo || 'sem dado')}</title></rect>`
       s += `<text x="${W - 2}" y="${y + barH + 15}" font-size="12" fill="${ACC_TINTA2}" text-anchor="end">${_accEsc(e.motivo || 'sem dado')}</text>`
     } else {
-      const cor = e.pendente ? '#CBD5E1' : tons[Math.min(i, tons.length - 1)]
+      const cor = e.pendente ? '#CBD5E1' : e.estimada ? '#A7DCC0' : tons[Math.min(i, tons.length - 1)]
       const pct = e.pct != null ? ` · ${_accFmt(e.pct, 1)}% ${e.baseLbl}` : ''
-      s += `<rect x="1" y="${y}" width="${largura}" height="${barH}" rx="4" fill="${cor}"><title>${_accEsc(e.lbl)}: ${_accFmt(e.v)} ovos${pct}</title></rect>`
+      s += `<rect x="1" y="${y}" width="${largura}" height="${barH}" rx="4" fill="${cor}"${e.estimada ? ' stroke="#2A9D6F" stroke-dasharray="5 4"' : ''}><title>${_accEsc(e.lbl)}: ${_accFmt(e.v)} ovos${pct}</title></rect>`
       s += `<text x="${W - 2}" y="${y + barH + 15}" font-size="12.5" font-weight="700" fill="${ACC_TINTA}" text-anchor="end">${_accFmt(e.v)}${e.pct != null && e.chave !== 'postura' && e.chave !== 'incubados' ? ` · ${_accFmt(e.pct, 1)}%` : ''}</text>`
     }
     s += `<text x="2" y="${y + barH + 15}" font-size="11.5" fill="${ACC_TINTA2}">${_accEsc(e.lbl)}</text>`
@@ -341,6 +344,11 @@ function accAchados(ctx) {
   const out = []
   const total = _accNum(k.total_ninhos)
   if (!total) return out
+  const m = (ctx.taxas || {}).temporada
+  if (m) {
+    out.push(`<strong>${_accFmt(m.taxa_pct, 1)}% dos ovos postos</strong> viraram filhote: ${_accFmt(m.filhotes)} de ${_accFmt(m.ovos_postos)}${m.estimada ? `, sendo ${_accFmt(m.filhotes_contados)} contados e ${_accFmt(m.filhotes_estimados)} estimados` : ''}.`)
+    if (m.com_filhote != null) out.push(`${m.estimada ? 'Cerca de ' : ''}<strong>${_accFmt(m.com_filhote)} de ${_accFmt(ctx.taxas.ninhos)} ninhos</strong> tiveram filhote (${_accFmt(m.nidificacao_pct, 1)}%${m.estimada ? `; o número real deve ficar entre ${_accFmt(m.nidificacao_min_pct, 1)}% e ${_accFmt(m.nidificacao_max_pct, 1)}%` : ''}).`)
+  }
   const esp = (ctx.porEspecie || []).slice().sort((a, b) => _accNum(b.total) - _accNum(a.total))
   if (esp.length) {
     const p = Math.round(100 * _accNum(esp[0].total) / total)
@@ -364,12 +372,12 @@ function accAchados(ctx) {
   if (perdas > 0) {
     const causas = [['predação', pd.ovos_predacao], ['ação humana', pd.ovos_humana], ['alagamento', pd.ovos_alagamento], ['erosão', pd.ovos_erosao], ['causa natural', pd.ovos_natural]]
       .filter(([, v]) => _accNum(v) > 0).sort((a, b) => _accNum(b[1]) - _accNum(a[1]))
-    out.push(`<strong>${_accFmt(perdas)} ovos perdidos</strong>; a principal causa é ${causas[0][0]} (${_accFmt(causas[0][1])}).`)
+    out.push(`<strong>${_accFmt(perdas)} ovos perdidos</strong> com registro; a principal causa é ${causas[0][0]} (${_accFmt(causas[0][1])}).${m && _accNum(m.perdidos_estimados) > 0 ? ` A estimativa soma mais ${_accFmt(m.perdidos_estimados)} ovos em ninhos predados.` : ''}`)
   }
   const ec = det.eclosao || {}
   if (_accNum(ec.ovos_incubados) > 0) {
     const ic = accWilson(ec.vivos, ec.ovos_incubados)
-    out.push(`Sucesso de emergência de <strong>${_accFmt(ic.p, 1)}%</strong> nos ${_accFmt(ec.ninhos_abertos)} ninhos já abertos (IC 95%: ${_accFmt(ic.lo, 1)}–${_accFmt(ic.hi, 1)}%).`)
+    out.push(`Sucesso de emergência de <strong>${_accFmt(ic.p, 1)}%</strong> ${m && m.estimada ? 'só ' : ''}nos ${_accFmt(ec.ninhos_abertos)} ninhos já abertos (IC 95%: ${_accFmt(ic.lo, 1)}–${_accFmt(ic.hi, 1)}%).`)
   } else {
     const ev = comp.eventos || {}
     if (ev.previsao_ini) out.push(`Nenhum ninho aberto ainda; as eclosões estão previstas de <strong>${_accDataBR(ev.previsao_ini)}</strong> a <strong>${_accDataBR(ev.previsao_fim)}</strong>.`)
@@ -377,6 +385,7 @@ function accAchados(ctx) {
   const c = comp.completude || {}
   const nTemp = _accNum(c.com_temp_encontro) + _accNum(c.visitas_com_temp)
   if (nTemp === 0) out.push(`<strong>Sem temperatura de substrato</strong> registrada: a leitura de razão sexual (TSD) ainda não é possível.`)
+  if (_accNum((ctx.taxas || {}).a_conferir) > 0) out.push(`Em <strong>${_accFmt(ctx.taxas.a_conferir)} ninhos abertos</strong> a contagem não fecha com a postura — revisar na validação.`)
   const neg = _accNum((comp.transferencia || {}).negativo)
   if (neg > 0) out.push(`<strong>${_accFmt(neg)} transferência(s)</strong> com data anterior ao encontro do ninho — revisar na validação.`)
   return out

@@ -880,9 +880,10 @@ Protocolo baseado em PQRA / TAMAR / ICMBio.
 
 | Taxa | Fórmula | Interpretação |
 |------|---------|---------------|
-| **Taxa de Eclosão** | `filhotes_vivos / (vivos + mortos + não_nascidos) × 100` | Proporção de ovos que resultaram em filhotes vivos |
-| **Sucesso de Nidificação** | `ninhos_eclodidos / total_ninhos × 100` | Proporção de ninhos que eclodiram com sucesso |
-| **Taxa de Fertilidade** | `ovos_íntegros / ovos_postura × 100` | Proporção de ovos potencialmente férteis na postura |
+| **Ovos que viraram filhote (temporada)** | `filhotes (contados + estimados) / ovos postos × 100` | Resultado da temporada, com todos os ninhos |
+| **Taxa de Eclosão** | `filhotes_vivos / ovos incubados × 100` | Só dos ninhos abertos e contados (ver `docs/biomonitor-calculos-ovos-filhotes.md`) |
+| **Sucesso de Nidificação** | `ninhos com filhote / ninhos com desfecho × 100` | Proporção de ninhos que deram filhote |
+| **Ovos íntegros no registro** | `ovos_íntegros / ovos_postura × 100` | Ovos inteiros no dia em que o ninho foi achado; não é fertilidade |
 | **Eficiência do Ninho** | `filhotes_vivos / ovos_íntegros × 100` | Filhotes gerados por ovo íntegro incubado |
 | **Taxa de Predação** | `ninhos_perdidos / total_ninhos × 100` | Proporção de ninhos destruídos ou predados |
 | **Taxa de Transferência** | `ninhos_transferidos / total_ninhos × 100` | Proporção de ninhos que precisaram ser movidos |

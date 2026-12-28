@@ -1,7 +1,7 @@
 // Biomonitor — Validação de Ninhos em colunas (js/lista-detalhe.js): lista pelo que fazer e a ficha do ninho ao lado. Prefixo bnv.
 // O que aconteceu com o ninho vem de js/biomonitor-timeline.js (o mesmo do app de campo) e só é buscado quando a ficha abre.
 
-const BNV = { ninhos: [], alertas: new Map(), praias: null, tela: null, chefia: false }   // chefia: só ela reaplica a marca d'água
+const BNV = { ninhos: [], alertas: new Map(), contas: new Map(), praias: null, tela: null, chefia: false }   // chefia: só ela reaplica a marca d'água
 
 const BNV_PASSOS = {
   pendente:    { rotulo: 'Para validar',  curto: 'Para validar', dica: 'Confira e decida', urgente: true },
@@ -29,6 +29,9 @@ const _bnvMeses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', '
 const bnvEspecie = n => bioEspecieNome(n.especie) || n.especie || 'Sem espécie'
 const bnvMudou = n => !!n.praia_atual_nome && n.praia_atual_nome !== n.praia_nome
 const bnvAlertas = n => BNV.alertas.get(n.id) || []
+// Ovos da postura sem destino anotado (> 0) ou contados a mais na abertura (< 0). A conta é do banco (vw_ninho_eclosao).
+const bnvSemDestino = n => BNV.contas.get(n.id) || 0
+const bnvContaTexto = n => { const d = bnvSemDestino(n); return !d ? '' : d > 0 ? `${imtQtd(d, 'ovo', 'ovos')} da postura sem destino anotado` : `${imtQtd(-d, 'ovo contado', 'ovos contados')} a mais que a postura` }
 
 const bnvDef = {
   campos: {
@@ -45,6 +48,7 @@ const bnvDef = {
   },
   marcas: {
     alerta: { rotulo: 'Com alerta aberto', vale: n => bnvAlertas(n).length > 0 },
+    conta: { rotulo: 'Contagem não fecha', vale: n => !!bnvSemDestino(n) },
     semlugar: { rotulo: 'Sem posição no mapa', vale: n => n.lat == null },
   },
   texto: n => [n.numero_ninho, n.numero_atual, n.monitor_nome, n.praia_nome, n.praia_atual_nome, bnvEspecie(n)].join(' '),
@@ -74,16 +78,20 @@ async function bnvIniciar() {
     linha: bnvLinha, buscar: bnvBuscar, cabeca: n => `Ninho ${n.numero_ninho}`, topo: bnvTopo, passo: bnvProximo, corpo: bnvCorpo, acao: bnvAcao, aoDesenhar: imtAssinar,
     aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
   })
-  await bnvCarregar(imtLerEndereco().item)
+  const end = imtLerEndereco()
+  await bnvCarregar(end.item)
+  if (end.marca === 'conta') BNV.tela.filtrar({ conta: true })   // link do relatório: "Ver os ninhos a conferir"
 }
 
 async function bnvCarregar(item) {
-  const [ni, al] = await Promise.all([
+  const [ni, al, ct] = await Promise.all([
     imtTudo(() => db.from('vw_ninhos_validacao').select('*').order('criado_em', { ascending: false }).order('id')),
     imtTudo(() => db.from('vw_alertas_quelonios').select('id,ninho_id,parametro,faixa,severidade,titulo,providencia,status').in('status', ['aberto', 'ciente']).not('ninho_id', 'is', null).order('id')),
+    imtTudo(() => db.from('vw_ninho_eclosao').select('ninho_id,sem_destino').neq('sem_destino', 0).order('ninho_id')),
   ])
   if (ni.error) { BNV.tela.erro(`Os ninhos não carregaram: ${esc(ni.error.message)}`); return }
   BNV.ninhos = ni.data
+  BNV.contas = new Map((ct.data || []).map(c => [c.ninho_id, Number(c.sem_destino)]))
   BNV.alertas = new Map()
   for (const a of al.data || []) BNV.alertas.set(a.ninho_id, [...(BNV.alertas.get(a.ninho_id) || []), a])
   const n = s => BNV.ninhos.filter(x => x.status_validacao === s).length, comAlerta = BNV.ninhos.filter(x => bnvAlertas(x).length).length
@@ -96,7 +104,7 @@ async function bnvCarregar(item) {
 function bnvLinha(n) {
   const al = bnvAlertas(n).length
   return { titulo: n.numero_ninho, meta: esc([bnvEspecie(n), n.praia_nome || 'Sem praia'].join(' · ') + (bnvMudou(n) ? ` → ${n.praia_atual_nome}` : '')), sit: (BNV_NINHO[n.status] || {}).rotulo || n.status || '', nivel: 'neutro',
-    extra: al ? `<span class="imt-alerta">${imtQtd(al, 'alerta aberto', 'alertas abertos')}</span>` : esc(formatData(n.data_encontro)) }
+    extra: al ? `<span class="imt-alerta">${imtQtd(al, 'alerta aberto', 'alertas abertos')}</span>` : bnvSemDestino(n) ? '<span class="imt-alerta">Contagem não fecha</span>' : esc(formatData(n.data_encontro)) }
 }
 
 // ── Ficha ───────────────────────────────────────────────────────────
@@ -141,7 +149,8 @@ function bnvCorpo(n) {
       ${al.length ? imtSec('Alertas abertos', `<ul class="bnv-alertas">${al.map(a => `<li><b class="imt-${a.severidade === 'critica' ? 'erro' : 'alerta'}">${esc(a.titulo)}</b>${a.providencia ? `<span>${esc(a.providencia)}</span>` : ''}</li>`).join('')}</ul>`) : ''}
       ${imtSec('Ovos', (total ? `<div class="bnv-barra" role="img" aria-label="${esc(ovos.map(o => `${o.rotulo}: ${o.n}`).join(', '))}">${ovos.map(o => `<i style="flex:${o.n};background:${o.cor}"></i>`).join('')}</div><ul class="bnv-legenda">${ovos.map(o => `<li><i style="background:${o.cor}"></i>${esc(o.rotulo)} <b>${o.n}</b></li>`).join('')}</ul>` : '')
         + imtDl([['Na postura', naPostura], ['Íntegros', n.ovos_integros != null ? String(n.ovos_integros) : ''], ['Descartados', n.ovos_descartados != null ? `${n.ovos_descartados} ao registrar` : ''], ['Perdas depois', n.ovos_perdidos_total > 0 ? String(n.ovos_perdidos_total) : ''], ['Viáveis', n.ovos_viaveis != null && n.ovos_perdidos_total > 0 ? String(n.ovos_viaveis) : '']]))}
-      ${n.data_nascimento ? imtSec('Nascimento', imtDl([['Data', esc(formatData(n.data_nascimento))], ['Vivos', String(n.filhotes_vivos ?? 0)], ['Mortos', String(n.filhotes_mortos ?? 0)], ['Não nasceram', String(n.ovos_nao_nascidos ?? 0)], ['Predação', n.predacao && n.predacao !== 'nenhuma' ? esc(n.predacao) : '']])) : ''}
+      ${n.data_nascimento ? imtSec('Nascimento', imtDl([['Data', esc(formatData(n.data_nascimento))], ['Vivos', String(n.filhotes_vivos ?? 0)], ['Mortos', String(n.filhotes_mortos ?? 0)], ['Não nasceram', String(n.ovos_nao_nascidos ?? 0)], ['Predação', n.predacao && n.predacao !== 'nenhuma' ? esc(n.predacao) : ''],
+        ['Conferir', bnvSemDestino(n) ? `<span class="imt-alerta">${bnvContaTexto(n)}</span>` : '']])) : ''}
       ${imtSec('O ninho', imtDl([['Situação', esc((BNV_NINHO[n.status] || {}).rotulo || n.status || '')], ['Praia', esc(n.praia_nome || '')], ['Hoje está em', bnvMudou(n) ? esc(n.praia_atual_nome) : ''], ['Posição', lugar], ['Até o rio', n.dist_rio_m != null ? `${esc(String(n.dist_rio_m))} m (${n.dist_rio_metodo === 'tracker' ? 'medida com GPS' : 'estimada'})` : ''],
         ['Grupo', esc(n.grupo_nome || '')], ['UC', esc(n.uc_nome || '')], ['Temporada', esc(n.temporada_nome || '')], ['Areia', [n.temperatura_c != null ? `${n.temperatura_c} °C` : '', n.umidade_pct != null ? `${n.umidade_pct}% de umidade` : '', n.profundidade_cm != null ? `${n.profundidade_cm} cm de fundo` : ''].filter(Boolean).join(' · ')], ['No app', campo ? `O monitor confirmou o aviso: ${esc(campo)}` : '']])
         + (n.observacoes ? `<p class="imt-desc">${esc(n.observacoes)}</p>` : ''))}

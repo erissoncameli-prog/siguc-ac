@@ -30,11 +30,12 @@ window.acAplicarComparativo = async function (temporadaIds, filtros) {
 
   const bundles = (await Promise.all(temporadaIds.map(async tid => {
     const params = { ...paramsBase, p_temporada_id: tid }
-    const [rRel, rAna, rDet, rPr] = await Promise.all([
+    const [rRel, rAna, rDet, rPr, rTax] = await Promise.all([
       db.rpc('bio_relatorio_completo', { ...params, p_tipo_localizacao: filtros.localizacao || null }),
       db.rpc('bio_analise_cientifica', { ...params, p_ref_date: null }),
       db.rpc('bio_analise_detalhada', params),
       db.rpc('bio_analise_praias', params),
+      db.rpc('bio_taxas_temporada', { ...params, p_tipo_localizacao: filtros.localizacao || null }),
     ])
     const dados = rRel.data || {}
     const ana   = rAna.data || {}
@@ -43,6 +44,7 @@ window.acAplicarComparativo = async function (temporadaIds, filtros) {
       dados, ana,
       det: rDet.data || {},
       pr:  rPr.data  || {},
+      temp: rTax.data?.temporada || null,   // resultado da temporada; nulo enquanto houver ninho sem desfecho
       kpis: dados.kpis || {},
       temporada: ana.temporada || {},
     }
@@ -112,13 +114,14 @@ const AC_CMP_M = {
     { label: 'Ovos íntegros no registro',        get: b => b.det?.ovos?.taxa_fertilidade_pct,              pol: 'alta',   dec: 1, unidade: '%' },
   ],
   eclosao: [
-    { label: 'Filhotes vivos',                   get: b => acN(b.det?.eclosao?.vivos),                     pol: 'alta',   dec: 0 },
-    { label: 'Filhotes mortos',                  get: b => acN(b.det?.eclosao?.mortos),                    pol: 'baixa',  dec: 0 },
-    { label: 'Ovos não nascidos',                get: b => acN(b.det?.eclosao?.nao_nascidos),              pol: 'baixa',  dec: 0 },
+    { label: 'Ovos postos que viraram filhote (temporada)', get: b => b.temp?.taxa_pct,                    pol: 'alta',   dec: 1, unidade: '%' },
+    { label: 'Ninhos com filhote (temporada)',   get: b => b.temp?.nidificacao_pct,                        pol: 'alta',   dec: 1, unidade: '%' },
+    { label: 'Filhotes vivos, contados',         get: b => acN(b.det?.eclosao?.vivos),                     pol: 'alta',   dec: 0 },
+    { label: 'Filhotes mortos, contados',        get: b => acN(b.det?.eclosao?.mortos),                    pol: 'baixa',  dec: 0 },
+    { label: 'Ovos não nascidos, contados',      get: b => acN(b.det?.eclosao?.nao_nascidos),              pol: 'baixa',  dec: 0 },
     { label: 'Sucesso de eclosão (÷ incubados)', get: b => b.det?.eclosao?.taxa_sucesso_eclosao_pct,       pol: 'alta',   dec: 1, unidade: '%' },
     { label: 'Sucesso de emergência (÷ incubados)', get: b => b.det?.eclosao?.taxa_emergencia_pct,         pol: 'alta',   dec: 1, unidade: '%' },
     { label: 'Ovos não eclodidos (÷ incubados)', get: b => b.det?.eclosao?.taxa_ovos_nao_eclodidos_pct,    pol: 'baixa',  dec: 1, unidade: '%' },
-    { label: 'Vivos ÷ ovos abertos (taxa antiga)', get: b => b.det?.eclosao?.taxa_eclosao_pct,             pol: 'alta',   dec: 1, unidade: '%' },
   ],
   perdas: [
     { label: 'Ovos perdidos — alagamento',       get: b => acN(b.det?.perdas?.ovos_alagamento),            pol: 'baixa',  dec: 0 },
@@ -153,10 +156,12 @@ const AC_CMP_M = {
 const AC_CMP_M_SUMARIO = [
   { label: 'Praias monitoradas',        get: b => acN(b.pr?.resumo?.total_praias),   pol: 'alta',  dec: 0 },
   { label: 'Ninhos monitorados',        get: b => acN(b.kpis.total_ninhos),          pol: 'alta',  dec: 0 },
-  { label: 'Ninhos perdidos',           get: b => acN(b.kpis.perdidos),              pol: 'baixa', dec: 0 },
-  { label: 'Filhotes vivos',            get: b => acN(b.det?.eclosao?.vivos ?? b.kpis.total_filhotes_vivos), pol: 'alta', dec: 0 },
-  { label: 'Sucesso de emergência',     get: b => b.det?.eclosao?.taxa_emergencia_pct, pol: 'alta', dec: 1, unidade: '%' },
-  { label: 'Taxa de sucesso de nidificação', get: b => b.kpis.taxa_sucesso_nidificacao_pct, pol: 'alta', dec: 1, unidade: '%' },
+  // contados + os predados que a estimativa do fechamento acrescenta
+  { label: 'Ninhos perdidos',           get: b => acN(b.kpis.perdidos) + acN(b.temp?.predados) - acN(b.temp?.predados_contados), pol: 'baixa', dec: 0 },
+  { label: 'Filhotes vivos',            get: b => acN(b.temp?.filhotes ?? b.det?.eclosao?.vivos ?? b.kpis.total_filhotes_vivos), pol: 'alta', dec: 0 },
+  { label: 'Ovos postos que viraram filhote', get: b => b.temp?.taxa_pct,             pol: 'alta', dec: 1, unidade: '%' },
+  { label: 'Ninhos com filhote',        get: b => b.temp?.nidificacao_pct,            pol: 'alta', dec: 1, unidade: '%' },
+  { label: 'Sucesso de emergência, só ninhos abertos', get: b => b.det?.eclosao?.taxa_emergencia_pct, pol: 'alta', dec: 1, unidade: '%' },
 ]
 
 // ── Motor de análise: classificação e frase de variação ─────────────
@@ -185,7 +190,8 @@ function acCmpCor(deltaPct, pol) {
 
 function acCmpDelta(primeiro, ultimo, pol) {
   const p = acN(primeiro), u = acN(ultimo)
-  if (primeiro == null && ultimo == null) return { icone: '—', cor: '#9CA3AF', texto: '—', deltaPct: null }
+  // Faltando uma das pontas não há variação: tratar vazio como zero dava ±100%.
+  if (primeiro == null || ultimo == null) return { icone: '—', cor: '#9CA3AF', texto: '—', deltaPct: null }
   const deltaAbs = u - p
   const deltaPct = p !== 0 ? (deltaAbs / Math.abs(p)) * 100 : (u !== 0 ? 100 : 0)
   const icone = deltaAbs > 0 ? '▲' : deltaAbs < 0 ? '▼' : '≈'
@@ -198,7 +204,7 @@ function acCmpDelta(primeiro, ultimo, pol) {
 function acCmpFrase(m, bundles) {
   const vals = bundles.map(b => m.get(b))
   const primeiro = vals[0], ultimo = vals[vals.length - 1]
-  if (primeiro == null && ultimo == null) return null
+  if (primeiro == null || ultimo == null) return null
   const { deltaPct, deltaAbs } = acCmpDelta(primeiro, ultimo, m.pol)
   if (deltaPct == null) return null
   const classe = acCmpClassifica(deltaPct)
@@ -348,8 +354,9 @@ function acCmpSecSumario(bundles) {
       <div class="ac-fase-sub">${acData(t.data_inicio)} — ${acData(t.data_fim)}</div>
       <div class="ac-fase-grid">
         <div><b>${acFmt(b.kpis.total_ninhos)}</b><span>ninhos</span></div>
-        <div><b>${acFmt(b.det?.eclosao?.vivos ?? b.kpis.total_filhotes_vivos)}</b><span>filhotes vivos</span></div>
-        <div><b>${acPct(b.det?.eclosao?.taxa_emergencia_pct)}</b><span>emergência</span></div>
+        <div><b>${acFmt(b.temp?.filhotes ?? b.det?.eclosao?.vivos ?? b.kpis.total_filhotes_vivos)}</b><span>filhotes vivos</span></div>
+        ${b.temp ? `<div><b>${acPct(b.temp.taxa_pct)}</b><span>dos ovos viraram filhote${b.temp.estimada ? ' (estimativa)' : ''}</span></div>`
+          : `<div><b>${acPct(b.det?.eclosao?.taxa_emergencia_pct)}</b><span>emergência</span></div>`}
         <div><b>${acFmt(b.pr?.resumo?.total_praias)}</b><span>praias</span></div>
       </div></div>`
   }).join('')
@@ -543,7 +550,7 @@ function acCmpSecSintese(bundles) {
 function acCmpSecMetodologia(bundles) {
   return `<section class="ac-sec ac-metodo">
     ${acSecTitle('14', 'Metodologia do comparativo')}
-    <p class="ac-prosa"><strong>Fonte:</strong> as mesmas rotinas do Relatório Científico de temporada única, executadas uma vez por temporada marcada. Nenhum dado é agregado entre temporadas no banco — a comparação é montada nesta tela.</p>
+    <p class="ac-prosa"><strong>Fonte:</strong> as mesmas rotinas do Relatório Científico de temporada única, executadas uma vez por temporada marcada. Nenhum dado é agregado entre temporadas no banco — a comparação é montada nesta tela. As linhas "temporada" contam todos os ninhos e podem ter parte estimada; as de emergência e eclosão, só os ninhos abertos.</p>
     <p class="ac-prosa"><strong>Δ (variação):</strong> calculado entre a temporada mais antiga e a mais recente do grupo comparado (por <em>data de início</em> da temporada), não necessariamente entre pares consecutivos quando 3+ temporadas são marcadas. Classificação: <strong>estável</strong> (|Δ| &lt; 5%), <strong>leve</strong> (5–15%), <strong>expressiva</strong> (&gt; 15%). "Sinal positivo"/"ponto de atenção" depende da métrica: para taxas de eclosão e sobrevivência, subir é melhora; para predação, perdas e mortalidade, subir é piora; métricas de tempo/temperatura não recebem juízo de valor.</p>
     <div class="ac-flag ac-flag-info"><strong>Limitações:</strong> temporadas ainda em andamento têm contagens absolutas parciais (sinalizadas com "em andamento" nas tabelas) — comparar o total final de uma temporada encerrada com o acumulado parcial de uma em curso pode subestimar esta última. Taxas e médias (%) não sofrem esse viés do mesmo jeito. As frases de análise são geradas por regras determinísticas a partir dos números do sistema — não é um texto gerado por IA.</div>
   </section>`

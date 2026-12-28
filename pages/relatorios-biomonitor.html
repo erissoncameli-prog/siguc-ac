@@ -213,6 +213,7 @@
   // estimada, nunca recalculada aqui.
   let _posturaEstimada = null
   let _fechamento = null   // bio_fechamento_temporada (contado × estimado)
+  let _taxas = null        // bio_taxas_temporada (temporada × ninhos conferidos)
   let _chartJsCarregado = false
   let _bercMortalidade = []
   let _bercCrescimento = []
@@ -367,7 +368,7 @@
     // próprio "Natural (postura)" no gráfico de colunas, em vez de sumir.
     let qd = db.from('vw_descartes_ovos').select('motivo,causa,qtd')
     const tmp = sel('fil-temporada').value; if (tmp) qd = qd.eq('temporada_id', tmp)
-    const prr = sel('fil-praia').value;     if (prr) qd = qd.eq('praia_id', prr)
+    const prr = sel('fil-praia').value;     if (prr) qd = qd.or(`praia_id.eq.${prr},praia_atual_id.eq.${prr}`)
     const { data: descRows } = await qd
     _descAgg = { natural:0, predacao:0, humana:0, total:0,
       porCausa: { predacao:0, alagamento:0, erosao:0, humana:0, natural:0 } }
@@ -392,6 +393,17 @@
       p_uc_id:        sel('fil-uc').value        || null,
     })
     _posturaEstimada = pe || null
+
+    // Taxas: uma leitura só, a mesma do Relatório Científico e do app.
+    const { data: tx, error: erroTx } = await db.rpc('bio_taxas_temporada', {
+      p_temporada_id:     sel('fil-temporada').value   || null,
+      p_programa_id:      sel('fil-programa').value    || null,
+      p_uc_id:            sel('fil-uc').value          || null,
+      p_praia_id:         sel('fil-praia').value       || null,
+      p_tipo_localizacao: sel('fil-localizacao').value || null,
+    })
+    if (erroTx) console.warn('[biomonitor taxas]', erroTx.message)
+    _taxas = tx || null
 
     // Fechamento da temporada: total por praia berçário. Com filtro de UC ou
     // localização não se aplica (o total não é dividido por esses recortes).
@@ -550,7 +562,7 @@
     if (window.mapaEmTelaCheia && window.mapaEmTelaCheia()) window.mapaAlternarTelaCheia(false)
     _mapaLeafletInst = null  // força reinicialização do mapa ao re-aplicar filtros
     el.innerHTML = `
-      ${_fechamento ? `<div class="rel-sec" id="sec-fechamento"><div class="rel-sec-title">Fechamento da temporada</div>${bioFechamentoHTML(_fechamento, { semTitulo: true })}</div>` : ''}
+      ${htmlSecResultado()}
       ${htmlSecGeral(k)}
       ${htmlSecDescartes(_descAgg, d)}
       ${htmlSecTaxas(k)}
@@ -562,6 +574,12 @@
       ${htmlSecMonitores(d.por_monitor || [])}
     `
     document.getElementById('mapa-conteudo').innerHTML = htmlSecMapa()
+  }
+
+  // Abre a aba: a taxa da temporada e, quando houver, o fechamento por praia berçário.
+  function htmlSecResultado() {
+    const h = bioTaxasHTML(_taxas, { link: 'biomonitor-validacao.html?marca=conta' }) + (_fechamento ? bioFechamentoHTML(_fechamento) : '')
+    return h ? `<div class="rel-sec" id="sec-fechamento"><div class="rel-sec-title">Resultado da temporada</div>${h}</div>` : ''
   }
 
   // Desenha os gráficos e tabelas da aba Detalhado (chamado só quando a
@@ -595,7 +613,7 @@
 
   // ── Utilitários de renderização ─────────────────────────────────
   function v(val, suf) { return val != null ? val + (suf || '') : '—' }
-  function pct(val) { return val != null ? val + '%' : '—' }
+  const pct = bioPct
   function kpiCard(lbl, val, cor, sub) {
     return `<div class="rel-kpi"><div class="rel-kpi-val">${val}</div><div class="rel-kpi-lbl">${lbl}</div>${sub ? `<div class="rel-kpi-sub">${sub}</div>` : ''}</div>`
   }
@@ -609,6 +627,7 @@
       total_filhotes_vivos:         (k.total_filhotes_vivos || 0) + e.filhotes,
       total_filhotes_vivos_liquido: k.total_filhotes_vivos_liquido == null ? null : k.total_filhotes_vivos_liquido + e.filhotes,
       total_ovos_predados:          (k.total_ovos_predados || 0) + e.ovosPredados,
+      total_ovos_viaveis:           Math.max((k.total_ovos_viaveis || 0) - e.ovosPredados, 0),
       perdidos:                     (k.perdidos || 0) + e.ninhosPredados,
       encerrados:                   k.encerrados - e.ninhosPredados,
       total_ovos_nao_nascidos:      (k.total_ovos_nao_nascidos || 0) + e.ovosGorados,
@@ -727,8 +746,8 @@
         ${kpiCard('Total de ninhos',     n(k.total_ninhos),         '#3b82f6')}
         ${kpiCard('Ovos na postura',     n(k.total_ovos_postura),   '#C9A84C')}
         ${kpiCard('Ovos predados',       n(k.total_ovos_predados),  '#ef4444', est('total_ovos_predados', e?.ovosPredados))}
-        ${kpiCard('Ovos viáveis',        n(k.total_ovos_viaveis),   '#2A9D6F')}
-        ${kpiCard('Ovos íntegros',       n(k.total_ovos_integros),  '#4ade80')}
+        ${kpiCard('Ovos viáveis',        n(k.total_ovos_viaveis),   '#2A9D6F', e?.ovosPredados ? `${n(kc.total_ovos_viaveis)} menos os ${n(e.ovosPredados)} predados estimados` : '')}
+        ${kpiCard('Ovos íntegros no registro', n(k.total_ovos_integros),  '#4ade80')}
         ${kpiCard('Filhotes vivos',      n(k.total_filhotes_vivos), '#34d399', est('total_filhotes_vivos', e?.filhotes))}
         ${kpiCard('Filhotes vivos (líquido)', n(k.total_filhotes_vivos_liquido), '#10b981', est('total_filhotes_vivos_liquido', e?.filhotes))}
         ${kpiCard('Filhotes com anomalia', v(k.total_filhotes_anomalia), '#d97706')}
@@ -748,7 +767,7 @@
         <div class="rel-chart-card"><p class="rel-chart-title">Desfecho dos Ovos</p><div class="rel-chart-wrap"><canvas id="graf-desfecho"></canvas></div></div>
       </div>
       <div style="font-size:11px;color:var(--cinza-500);margin-top:8px">
-        ${e ? `Cartões e gráficos acima incluem a estimativa do fechamento da temporada. As taxas abaixo usam só os ninhos com desfecho registrado. ` : ''}"Filhotes vivos (líquido)" desconta as mortes já confirmadas em berçário — é o número que de fato deve chegar ao rio.
+        ${e ? `Cartões e gráficos acima incluem a estimativa do fechamento da temporada. As tabelas e as taxas abaixo usam só os ninhos conferidos. ` : ''}"Filhotes vivos (líquido)" desconta as mortes já confirmadas em berçário — é o número que de fato deve chegar ao rio.
       </div>
       ${htmlPosturaEstimada()}
     </div>`
@@ -777,21 +796,27 @@
     </div>`
   }
 
-  // ── Seção: Taxas Científicas ─────────────────────────────────────
+  // ── Seção: Taxas dos ninhos conferidos ───────────────────────────
+  // Só o que a equipe abriu e contou. A taxa da temporada fica na abertura.
+  const NOTA_TAXA = 'Taxa de eclosão: filhotes vivos ÷ ovos incubados, só nos ninhos abertos e contados (coluna Eclodidos).'
   function htmlSecTaxas(k) {
+    const c = _taxas?.conferidos, est = _taxas?.temporada?.estimada, n = x => formatNum(x || 0)
+    const aberto = (k.pendentes || 0) + (k.transferidos || 0) > 0 ? ' ou ainda abertos' : ''
+    const semMorte = (k.bercario_total_entrada || 0) > 0 && !(k.bercario_mortalidade > 0) ? '. Nenhuma morte foi lançada no berçário' : ''
     return `<div class="rel-sec" id="sec-taxas">
-      <div class="rel-sec-title">Taxas Científicas (Protocolo PQRA / TAMAR / ICMBio)</div>
+      <div class="rel-sec-title">Taxas dos ninhos conferidos</div>
+      ${c && c.ninhos < _taxas.ninhos ? `<p class="rel-chart-sub" style="margin:0 0 10px">A equipe abriu e contou ${n(c.ninhos)} de ${n(_taxas.ninhos)} ninhos. ${est ? 'Estas taxas valem só para eles; a da temporada está em Resultado da temporada.' : 'Estas taxas valem só para eles.'}</p>` : ''}
       <div class="rel-taxa-grid">
-        ${taxaCard('Taxa de Eclosão',k.taxa_eclosao_pct+'—',k.taxa_eclosao_pct,'#2A9D6F','Filhotes vivos / (vivos + mortos + não nascidos)')}
-        ${taxaCard('Mortalidade Embrionária',k.taxa_mortalidade_embrionaria_pct+'—',k.taxa_mortalidade_embrionaria_pct,'#ef4444','(Mortos + não nascidos) / total de ovos que chegaram à eclosão')}
-        ${taxaCard('Taxa de Anomalia',k.taxa_anomalia_pct+'—',k.taxa_anomalia_pct,'#d97706','Filhotes com anomalia congênita / total de filhotes vivos')}
-        ${taxaCard('Sucesso de Nidificação',k.taxa_sucesso_nidificacao_pct+'—',k.taxa_sucesso_nidificacao_pct,'#1A6B8C','Ninhos eclodidos / ninhos com desfecho registrado ou ainda abertos')}
-        ${taxaCard('Taxa de Fertilidade',k.taxa_fertilidade_pct+'—',k.taxa_fertilidade_pct,'#C9A84C','Ovos íntegros / ovos totais na postura')}
-        ${taxaCard('Eficiência do Ninho',k.eficiencia_ninho_pct+'—',k.eficiencia_ninho_pct,'#7ECEE8','Filhotes vivos / ovos íntegros, sem os ninhos encerrados sem registro')}
-        ${taxaCard('Taxa de Predação',k.taxa_predacao_pct+'—',k.taxa_predacao_pct,'#ef4444','Ninhos perdidos / ninhos com desfecho registrado ou ainda abertos')}
-        ${taxaCard('Taxa de Transferência',k.taxa_transferencia_pct+'—',k.taxa_transferencia_pct,'#D97706','Ninhos transferidos para local mais seguro')}
-        ${taxaCard('Sobrevivência em Berçário',k.taxa_sobrevivencia_bercario_pct+'—',k.taxa_sobrevivencia_bercario_pct,'#2A9D6F','Filhotes soltados / filhotes que entraram no berçário')}
-        ${taxaCard('Mortalidade em Berçário',k.taxa_mortalidade_bercario_pct+'—',k.taxa_mortalidade_bercario_pct,'#ef4444','Mortes no berçário / filhotes que entraram')}
+        ${taxaCard('Taxa de eclosão',k.taxa_eclosao_pct+'—',k.taxa_eclosao_pct,'#2A9D6F',`Filhotes vivos ÷ ovos incubados: ${n(k.total_filhotes_vivos)} de ${n(k.total_ovos_incubados)}`)}
+        ${taxaCard('Mortalidade embrionária',k.taxa_mortalidade_embrionaria_pct+'—',k.taxa_mortalidade_embrionaria_pct,'#ef4444','(Mortos no ninho + não nascidos) ÷ ovos incubados')}
+        ${taxaCard('Taxa de anomalia',k.taxa_anomalia_pct+'—',k.taxa_anomalia_pct,'#d97706','Filhotes com anomalia congênita ÷ filhotes vivos')}
+        ${taxaCard('Sucesso de nidificação',k.taxa_sucesso_nidificacao_pct+'—',k.taxa_sucesso_nidificacao_pct,'#1A6B8C',`Ninhos com filhote ÷ ninhos com desfecho${aberto}${c ? `: ${n(c.com_filhote)} de ${n(c.desfecho + c.sem_desfecho)}` : ''}`)}
+        ${taxaCard('Ovos íntegros no registro',k.taxa_fertilidade_pct+'—',k.taxa_fertilidade_pct,'#C9A84C','Ovos íntegros ÷ ovos da postura, no dia em que o ninho foi achado')}
+        ${taxaCard('Eficiência do ninho',k.eficiencia_ninho_pct+'—',k.eficiencia_ninho_pct,'#7ECEE8','Filhotes vivos ÷ ovos íntegros, contando também os ninhos perdidos')}
+        ${taxaCard('Taxa de predação',k.taxa_predacao_pct+'—',k.taxa_predacao_pct,'#ef4444',`Ninhos perdidos ÷ ninhos com desfecho${aberto}${est ? `. Na temporada toda, ${pct(_taxas.temporada.predacao_pct)}` : ''}`)}
+        ${taxaCard('Taxa de transferência',k.taxa_transferencia_pct+'—',k.taxa_transferencia_pct,'#D97706','Ninhos levados para local mais seguro ÷ todos os ninhos')}
+        ${taxaCard('Sobrevivência em berçário',k.taxa_sobrevivencia_bercario_pct+'—',k.taxa_sobrevivencia_bercario_pct,'#2A9D6F',`Filhotes soltos ÷ filhotes que entraram${semMorte}`)}
+        ${taxaCard('Mortalidade em berçário',k.taxa_mortalidade_bercario_pct+'—',k.taxa_mortalidade_bercario_pct,'#ef4444',`Mortes no berçário ÷ filhotes que entraram${semMorte}`)}
       </div>
       <div style="font-size:11px;color:var(--cinza-500);margin-top:-8px;margin-bottom:12px">
         Período de incubação médio: <strong style="color:var(--cinza-900)">${v(k.incubacao_media_dias,' dias')}</strong>
@@ -851,13 +876,14 @@
             <th>Espécie</th><th>Nome científico</th>
             <th style="text-align:right">Ninhos</th><th style="text-align:right">Eclodidos</th>
             <th style="text-align:right">Perdidos</th><th style="text-align:right">Filhotes vivos</th>
-            <th style="text-align:right">Média ovos</th><th style="text-align:right">Taxa eclosão</th>
+            <th style="text-align:right">Média ovos</th><th style="text-align:right">Taxa de eclosão</th>
             <th style="text-align:right">Eficiência</th><th style="text-align:right">Incubação</th>
             <th style="text-align:right">Dist. rio</th><th style="text-align:right">Temp.</th>
           </tr></thead>
           <tbody>${tbody || '<tr><td colspan="12" class="frm-vazio">Sem dados</td></tr>'}</tbody>
         </table>
       </div>
+      <p class="rel-chart-sub">${NOTA_TAXA}</p>
     </div>`
   }
 
@@ -906,7 +932,7 @@
         <th style="text-align:right" title="Ninhos recebidos por transferência de outra praia">Receb.</th>
         <th style="text-align:right" title="Ninhos que eclodiram nesta praia (inclui recebidos)">Eclodidos</th>
         <th style="text-align:right">Perdidos</th><th style="text-align:right">Filhotes</th>
-        <th style="text-align:right">Taxa eclosão</th><th style="text-align:right">Média ovos</th>
+        <th style="text-align:right">Taxa de eclosão</th><th style="text-align:right">Média ovos</th>
         <th style="text-align:right">Dist. rio</th>
         <th style="text-align:right">Ninhos/km</th>
         <th style="text-align:right">Predação</th>
@@ -916,8 +942,9 @@
         <th>UC</th><th>Sigla</th>
         <th style="text-align:right">Ninhos</th><th style="text-align:right">Eclodidos</th>
         <th style="text-align:right">Perdidos</th><th style="text-align:right">Filhotes</th>
-        <th style="text-align:right">Taxa eclosão</th><th style="text-align:right">Média ovos</th>
+        <th style="text-align:right">Taxa de eclosão</th><th style="text-align:right">Média ovos</th>
       </tr></thead><tbody id="tbody-ucs"></tbody></table></div>
+      <p class="rel-chart-sub">${NOTA_TAXA}</p>
     </div>`
   }
 
@@ -1021,11 +1048,12 @@
         <table class="rel-table"><thead><tr>
           <th>Monitor</th><th>Grupo</th>
           <th style="text-align:right">Ninhos</th><th style="text-align:right">Eclodidos</th>
-          <th style="text-align:right">Filhotes vivos</th><th style="text-align:right">Taxa eclosão</th>
+          <th style="text-align:right">Filhotes vivos</th><th style="text-align:right">Taxa de eclosão</th>
         </tr></thead>
         <tbody>${tbody || '<tr><td colspan="6" class="frm-vazio">Sem dados</td></tr>'}</tbody>
         </table>
       </div>
+      <p class="rel-chart-sub">${NOTA_TAXA}</p>
     </div>`
   }
 
@@ -1233,7 +1261,8 @@
       { lbl:'Ninho perdido',     v:k.total_ovos_ninho_perdido, cor:'#7B57B0' },
       { lbl:'Descartados',       v:k.total_ovos_descartes ?? k.total_ovos_descartados, cor:'#6b7280' },
       { lbl:'Sem registro individual', v:k.total_ovos_encerrados, cor:'#9CA3AF' },
-    ]
+      { lbl:'Diferença de contagem', v:Math.max(_taxas?.temporada?.diferenca || 0, 0), cor:'#1A6B8C' },
+    ].filter(f => f.v > 0 || f.lbl !== 'Diferença de contagem')
     mkChart('graf-desfecho', {
       type:'doughnut',
       rosca:{ centro:'ovos' },
@@ -1660,21 +1689,26 @@
     </div>`
   }
 
+  const painelSubViaveis = kf => {
+    const p = Math.max((kf.total_ovos_postura || 0) - (kf.total_ovos_viaveis || 0), 0), e = kf._est?.ovosPredados
+    return `postura ${formatNum(kf.total_ovos_postura || 0)} − ${formatNum(p)} perdidos${e ? `, ${formatNum(e)} estimados` : ''}`
+  }
+
   function renderPainel(d) {
     const k  = d.kpis || {}
     const ag = painelAgregados()
     const alertas = painelAlertas(ag)
     const nCrit = alertas.filter(a => a.sev === 'crit').length
     const nAlta = alertas.filter(a => a.sev === 'alta').length
-    const baixados = Math.max((k.total_ovos_postura || 0) - (k.total_ovos_viaveis || 0), 0)
 
     // KPIs
-    const kf = kpisComFechamento(k)
+    const kf = kpisComFechamento(k), tr = bioTaxasResumo(_taxas)
     const kpis = `<div class="painel-kpis">
       ${painelKpi('Ninhos monitorados', v(k.total_ninhos), '#2A9D6F', `${k.pendentes||0} encontrados · ${k.transferidos||0} transferidos`)}
-      ${painelKpi('Ovos viáveis', v(k.total_ovos_viaveis), '#1E6B4A', `postura ${formatNum(k.total_ovos_postura||0)} − ${formatNum(baixados)} baixados`)}
+      ${painelKpi('Ovos viáveis', formatNum(kf.total_ovos_viaveis || 0), '#1E6B4A', painelSubViaveis(kf))}
       ${painelKpi('Filhotes vivos', kf._est ? formatNum(kf.total_filhotes_vivos) : v(k.total_filhotes_vivos), '#C9A84C', kf._est ? bioFechamentoSub(k.total_filhotes_vivos, kf._est.filhotes) : `${v(k.bercario_total_soltado)} soltos via berçário`)}
-      ${painelKpi('Sucesso de nidificação', pct(k.taxa_sucesso_nidificacao_pct), '#1A6B8C', k.encerrados > 0 ? 'ninhos eclodidos ÷ com desfecho registrado' : 'ninhos eclodidos ÷ monitorados')}
+      ${painelKpi(tr.taxa.rotulo, tr.taxa.valor, '#2A9D6F', tr.taxa.sub)}
+      ${painelKpi(tr.ninhos.rotulo, tr.ninhos.valor, '#1A6B8C', tr.ninhos.sub)}
       ${painelKpi('Alertas ativos', String(alertas.length), alertas.length ? (nCrit ? '#DC2626' : '#EA580C') : '#2A9D6F', `${nCrit} crítico(s) · ${nAlta} alto(s)`)}
     </div>`
 
@@ -1822,16 +1856,15 @@
   function _painelSecaoKpis(ctx, k, alertas) {
     const nCrit = alertas.filter(a => a.sev === 'crit').length
     const nAlta = alertas.filter(a => a.sev === 'alta').length
-    const baixados = Math.max((k.total_ovos_postura || 0) - (k.total_ovos_viaveis || 0), 0)
-    const kf = kpisComFechamento(k)
+    const kf = kpisComFechamento(k), tr = bioTaxasResumo(_taxas)
     _biopdfTitulo(ctx, 'Indicadores Gerais')
     _biopdfTabela(ctx, {
       head: [['Indicador', 'Valor', 'Detalhe']],
       body: [
         ['Ninhos monitorados', v(k.total_ninhos), `${k.pendentes || 0} encontrados · ${k.transferidos || 0} transferidos`],
-        ['Ovos viáveis', v(k.total_ovos_viaveis), `postura ${formatNum(k.total_ovos_postura || 0)} − ${formatNum(baixados)} baixados`],
+        ['Ovos viáveis', formatNum(kf.total_ovos_viaveis || 0), painelSubViaveis(kf)],
         ['Filhotes vivos', kf._est ? formatNum(kf.total_filhotes_vivos) : v(k.total_filhotes_vivos), kf._est ? bioFechamentoSub(k.total_filhotes_vivos, kf._est.filhotes) : `${v(k.bercario_total_soltado)} soltos via berçário`],
-        ['Sucesso de nidificação', pct(k.taxa_sucesso_nidificacao_pct), 'ninhos eclodidos ÷ monitorados'],
+        ...[tr.taxa, tr.ninhos, tr.predacao].filter(Boolean).map(x => [x.rotulo, x.valor, x.sub]),
         ['Alertas ativos', String(alertas.length), `${nCrit} crítico(s) · ${nAlta} alto(s)`],
       ],
       columnStyles: { 0: { fontStyle: 'bold', cellWidth: 55 } },
@@ -2605,7 +2638,7 @@
     const corpo = document.getElementById('mapa-slide-corpo')
     if (!corpo) return
     const vf = (x, s) => x != null ? x + (s || '') : '—'
-    const pctF = x => x != null ? x + '%' : '—'
+    const pctF = bioPct
     const dt = (d) => d ? new Date(d).toLocaleDateString('pt-BR') : '—'
 
     // ── Modo Praia ──────────────────────────────────────────────
@@ -3095,20 +3128,21 @@
     if (!_dados) { toast('Aplique os filtros primeiro.', 'warning'); return }
     const d = _dados
     const praias = d.por_praia || []
-    const header = 'Praia,Código,UC,Ninhos,Eclodidos,Perdidos,Filhotes Vivos,Taxa Eclosão (%),Média Ovos,Dist. Rio (m),Ninhos/km'
+    const header = 'Praia,Código,UC,Ninhos,Eclodidos,Perdidos,Filhotes Vivos,Taxa de eclosão dos ninhos conferidos (%),Média Ovos,Dist. Rio (m),Ninhos/km'
     const rows = praias.map(p => [
       p.praia_nome, p.praia_codigo, p.uc_nome, p.ninhos_total, p.eclodidos, p.perdidos,
       p.filhotes_vivos, p.taxa_eclosao_pct, p.media_ovos, p.dist_rio_media_m, p.densidade_ninhos_km
     ].map(v => `"${v??''}"`).join(','))
 
     const esp = d.por_especie || []
-    const headerEsp = '\n\nEspécie,Nome científico,Ninhos,Eclodidos,Perdidos,Filhotes,Média ovos,Taxa eclosão (%),Eficiência (%),Incubação (dias)'
+    const headerEsp = '\n\nEspécie,Nome científico,Ninhos,Eclodidos,Perdidos,Filhotes,Média ovos,Taxa de eclosão dos ninhos conferidos (%),Eficiência (%),Incubação (dias)'
     const rowsEsp = esp.map(e => [
       espLabel(e.especie), e.especie, e.total, e.eclodidos, e.perdidos,
       e.filhotes_vivos, e.media_ovos_postura, e.taxa_eclosao_pct, e.eficiencia_pct, e.incubacao_media_dias
     ].map(v => `"${v??''}"`).join(','))
 
-    const csv = [header, ...rows, headerEsp, ...rowsEsp].join('\n')
+    const tr = bioTaxasResumo(_taxas), rowsTx = [tr.taxa, tr.ninhos, tr.predacao].filter(Boolean).map(x => `"${x.rotulo}","${x.valor}","${x.sub}"`)
+    const csv = [header, ...rows, headerEsp, ...rowsEsp, '\n\nTemporada,Valor,De onde saiu', ...rowsTx].join('\n')
     const blob = new Blob(['﻿'+csv], { type:'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)

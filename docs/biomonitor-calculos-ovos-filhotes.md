@@ -71,6 +71,44 @@ confirmado em `solturas_filhotes.mortalidade`. Qualquer RPC que precise
 desse número faz `JOIN vw_lotes_bercario_mortalidade` — nunca soma
 `filhotes_bercario`/`ocorrencias_bercario` na mão.
 
+**Regra: "taxa de eclosão" só tem UMA fórmula, em `vw_ninho_eclosao`
+(migration 443)**, só para ninho aberto:
+```
+incubados   = o maior entre viáveis e (vivos + mortos + não nascidos)
+taxa        = vivos ÷ incubados
+sem_destino = viáveis − (vivos + mortos + não nascidos)
+```
+`taxa_eclosao_pct` significa isso em toda RPC e view. Era vivos ÷ contados,
+que ignorava ovo sem destino anotado (70,5% × 66,9% em 2026).
+
+**Regra: o resultado da temporada sai de `bio_taxas_temporada()`
+(migration 443)**, e a tela só desenha (`bioTaxasHTML`/`bioTaxasResumo`, em
+`js/biomonitor-fechamento.js`):
+
+| Número | Conta | 2026/2027 |
+|---|---|---|
+| Ovos que viraram filhote | (contados + estimados) ÷ ovos postos, todos os ninhos | 52,2% (6.500 de 12.451) |
+| Ninhos com filhote | contados + estimados ÷ todos os ninhos | cerca de 75,7% (430 de 568) |
+| Ninhos predados | registrados + estimados ÷ todos os ninhos | 8,8% (50 de 568) |
+| Só os ninhos conferidos | vivos ÷ incubados, nos ninhos abertos | 66,9% (147 ninhos) |
+
+- Estimativa de ninhos com filhote, por praia berçário: filhotes estimados ÷
+  média de filhotes por ninho aberto que teve filhote (15,1 em 2026), sem
+  passar dos ninhos encerrados que não foram predados. O piso supõe que todos
+  os ovos desses ninhos nasceram; o teto, que só os predados falharam. A tela
+  mostra sempre a faixa (60% a 90,8%).
+- O destino dos ovos soma sempre a postura. O que não fecha aparece como
+  "Diferença de contagem", nunca escondido.
+- `temporada` nula tem `motivo`: `em_andamento` (há ninho sem desfecho) ou
+  `recorte` (o filtro corta ninhos encerrados, que só têm total por praia
+  berçário). Nunca calcular por fora nesses casos.
+- A divisão do total entre as duas praias berçário é proporcional aos ovos:
+  as taxas de cada uma não servem para comparar as praias.
+- Filtro por praia: entram os ninhos achados nela e os que ela recebeu, em
+  todos os relatórios.
+- Ninho com `sem_destino` diferente de zero vai para a lista "Contagem não
+  fecha" da Validação de Ninhos. Nenhum número é mudado sozinho.
+
 ## Onde cada cálculo deve aparecer (checklist de "todas as telas")
 
 Cálculo relacionado a ovos/filhotes tem, no mínimo, estas superfícies —

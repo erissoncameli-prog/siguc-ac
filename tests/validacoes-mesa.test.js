@@ -208,6 +208,14 @@ test('ninhos: o ninho levado responde pela praia de origem e pela de hoje, e o n
   await expect(page.locator('.imt-linha')).toHaveCount(2)
 })
 
+test('ninhos: o link do relatório abre só os que a contagem não fecha, e a ficha diz a diferença', async ({ page }) => {
+  await V.ninhos(page, { busca: '?marca=conta' })
+  await expect(page.locator('.imt-linha')).toHaveCount(1)
+  await expect(page.locator('.imt-linha')).toContainText('Contagem não fecha')
+  await abrirItem(page, 'n6')
+  await expect(page.locator('#bnv-ficha')).toContainText('5 ovos contados a mais que a postura')
+})
+
 test('ninhos: posição estimada não vem escrita; trocar a praia avisa e muda o número', async ({ page }) => {
   await V.ninhos(page, { busca: '?item=n8' })
   await acao(page, 'local').click()

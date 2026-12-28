@@ -52,11 +52,12 @@ function praias() {
     transf: [{ ninho_id: 'n1', data_transferencia: dia(-85), hora_transferencia: '08:10:00', praia_destino_nome: 'Praia Berçário', numero_atual: 'PB-TR-2026-014', local_destino: null, foto_urls: [foto('t1')] }],
     visitas: [{ ninho_id: 'n1', data_visita: dia(-60), hora_visita: '09:00:00', status_ninho: 'parcial_predado', temperatura_substrato_c: 30, temperatura_ar_c: 33, umidade: 'seca', predacao_incubacao: 'por_animais', ovos_predados_n: 3, ovos_perdidos_alagamento: 0, ovos_perdidos_erosao: 0, ovos_perdidos_humana: 0, sinal_alagamento: false, intervencao: 'Tela de proteção', observacoes: 'Pegadas em volta.', causa_destruicao: null, foto_urls: [] }],
     lotes: [], solturas: [], praias: [{ id: 'pr1', nome: 'Praia Teste', codigo: 'PT', ativa: true, experimental: false }, { id: 'pr2', nome: 'Praia Dois', codigo: 'PD', ativa: true, experimental: false }, { id: 'pr3', nome: 'Praia Berçário', codigo: 'PB', ativa: true, experimental: true }],
+    contas: [{ ninho_id: 'n6', sem_destino: -5 }],
     hist: [{ ninho_id: 'n4', status_de: 'pendente', status_para: 'em_correcao', motivo: 'Confira a quantidade de ovos.', numero_de: null, numero_para: null, usuario_nome: 'Pessoa de Teste', perfil: 'gestor', em: em(-3) }],
   }
 }
 const ninhos = (page, op = {}) => B.abrir(page, 'biomonitor-validacao', {
-  fontes: { vw_ninhos_validacao: 'ninhos', ninhos_quelonios: 'ninhos', vw_alertas_quelonios: 'alertas', vw_transferencias_praia: 'transf', visitas_ninho: 'visitas', lotes_bercario: 'lotes', solturas_filhotes: 'solturas', praias_monitoramento: 'praias', ninhos_validacao_historico: 'hist' },
+  fontes: { vw_ninhos_validacao: 'ninhos', ninhos_quelonios: 'ninhos', vw_alertas_quelonios: 'alertas', vw_transferencias_praia: 'transf', visitas_ninho: 'visitas', lotes_bercario: 'lotes', solturas_filhotes: 'solturas', praias_monitoramento: 'praias', ninhos_validacao_historico: 'hist', vw_ninho_eclosao: 'contas' },
   rpc: (T, achar) => ({
     biomonitor_corrigir_localizacao_ninho: a => {
       const n = achar('ninhos', a.p_ninho_id), trocou = n.praia_id !== a.p_praia_id, p = achar('praias', a.p_praia_id)

@@ -4365,14 +4365,20 @@ AGREGADO por praia berçário e marcado como estimado. **Nunca criar eclosão ou
   temporada = nova migration de dados, no molde da 398c.
 - Ninho sem registro individual = status **`encerrado`** (+ `fechamento_id`): fora de "em incubação", dos alertas de atraso e da
   lista padrão do app (filtro "Encerrado"; o botão Eclosão continua lá). Tela com lista de status de ninho inclui `encerrado`.
-- Sucesso de nidificação, predação e eficiência **excluem** os encerrados do denominador; taxa de transferência olha
+- **O número em destaque é o da temporada** (migration 443, 28/12/2026): `bio_taxas_temporada()` = filhotes ÷ ovos postos, em todos os ninhos (2026: 52,2%), desenhado por
+  `bioTaxasHTML`/`bioTaxasResumo`. A taxa dos ninhos conferidos (66,9%) é outra coisa e sempre diz de quantos ninhos é: mostrá-la sozinha fez parecer 70% de sucesso.
+- **`taxa_eclosao_pct` tem uma fórmula só**, em `vw_ninho_eclosao` (vivos ÷ incubados). Ninhos com filhote é estimativa e aparece sempre com a faixa. Contas e limites em
+  `docs/biomonitor-calculos-ovos-filhotes.md`.
+- Quando o filtro corta os encerrados, a taxa da temporada vem nula com o `motivo`: a tela diz por quê, nunca calcula por fora.
+- Sucesso de nidificação, predação e eficiência dos conferidos **excluem** os encerrados do denominador; taxa de transferência olha
   `praia_atual_id <> praia_id`, não o status. Total do fechamento não aparece com filtro de UC, localização ou espécie.
 - **Cartões e roscas somam a parcela estimada** (Visão Geral, Painel, PDF do Painel e aba Dados do app), por `bioFechamentoParcela`; o cartão
-  diz "contados + estimados". As taxas e as tabelas por praia, espécie e monitor seguem só com o contado.
+  diz "contados + estimados". As tabelas por praia, espécie e monitor seguem só com o contado.
+- **Lote cancelado não volta pelo celular** (migration 442): o envio é aceito e não muda nada, e a soltura dele chega anulada. Reativar um lote é só por migration.
 - Quadro único `js/biomonitor-fechamento.js` (`bioFechamentoHTML`): relatório, Relatório Científico e aba Dados do app.
 - Estado anterior dos registros alterados em `bio_fechamento_398_backup` (sem acesso pelo cliente). Lote repetido de berçário
   = `cancelado` E sem ninho/berçário/grupo/temporada, porque as RPCs não filtram `cancelado`.
-- Guarda: `tests/biomonitor-fechamento.test.js`.
+- Guardas: `tests/biomonitor-fechamento.test.js`, `supabase/tests/biomonitor/30_taxas_temporada.sql`.
 
 ## Biomonitor — Anomalias congênitas em filhotes (migration 321)
 Registro de eclosão ganhou contador `filhotes_anomalia` (SUBCONJUNTO

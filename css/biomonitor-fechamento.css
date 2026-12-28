@@ -10,3 +10,19 @@
 .bfe-nota { font-size: 12px; color: var(--txt-2, #4B5563); margin: 0 0 8px; }
 .bfe-nota:last-child { margin-bottom: 0; }
 .bfe-tab tbody tr:last-child th, .bfe-tab tbody tr:last-child td { border-bottom: 0; }
+
+/* Taxas da temporada (bioTaxasHTML) */
+.bfe-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.bfe-topo .bfe-frase { flex: 1 1 220px; margin: 0; }
+.bfe-num { font-family: var(--font-sans, 'DM Sans', sans-serif); font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.bfe-est { font-size: 12px; font-weight: 600; padding: 1px 7px; border: 1px solid currentColor; border-radius: 4px; white-space: nowrap; color: var(--txt-2, #4B5563); }
+.bfe-barra { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+.bfe-barra i { min-width: 2px; }
+.bfe-cor { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; }
+.bfe-tab .bfe-total th, .bfe-tab .bfe-total td { font-weight: 700; }
+.bfe-linhas { margin: 0 0 8px; }
+.bfe-linhas > div { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--borda, #E5E7EB); }
+.bfe-linhas dt { flex: 0 0 160px; font-weight: 600; }
+.bfe-linhas dd { flex: 1 1 220px; margin: 0; }
+.bfe-taxas a { color: inherit; font-weight: 600; text-decoration: underline; }
+.bfe + .bfe { margin-top: 22px; }
