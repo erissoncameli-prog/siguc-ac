@@ -109,7 +109,7 @@ async function bCameraAguaMarca(ctx, w, h, brigadista, gps, contexto = {}) {
 
   const linhaTipo = contexto.tipoOcorrencia || null
   const linhaLocal = contexto.local || null
-  const linhaNome = brigadista?.nome ?? 'Brigadista'
+  const linhaNome = brigadista?.nome || brigadista?.nome_completo || 'Brigadista'   // as Brigadas passam o cadastro, que tem nome_completo
   const partes = []
   if (contexto.brigada) partes.push(contexto.brigada)
   if (contexto.equipe)  partes.push(`Equipe ${contexto.equipe}`)
