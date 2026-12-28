@@ -1,42 +1,36 @@
-// SIGUC-AC · Sentinel-2 L2A (Copernicus Data Space Ecosystem) — endpoint único
-// que atende dois usos (consolidado num só arquivo para não estourar o limite
-// de Serverless Functions do plano Vercel):
+// SIGUC-AC · Sentinel-2 L2A — endpoint único (tiles e datas)
 //
 //   GET /api/sentinel?z={z}&x={x}&y={y}&data=AAAA-MM-DD&nuvem=30
-//     → tile PNG (cor real B04/B03/B02) via Process API, na data exata.
-//
+//     → tile PNG em cor real das cenas daquele dia (até `nuvem`% de nuvem).
 //   GET /api/sentinel?z={z}&x={x}&y={y}&ano=AAAA
-//     → tile PNG de composição anual (época seca mai–out, mosaicking
-//       leastCC = pixels das cenas menos nubladas). Usado pela Linha do
-//       Tempo do mapa para imagem histórica de alta resolução por ano.
+//     → tile PNG da melhor cena da época seca (mai–out) de cada área.
+//   GET /api/sentinel?bbox=oeste,sul,leste,norte[&desde=AAAA-MM-DD]
+//     → datas com cena ali, com % de nuvem (sem `desde` = últimos 60 dias).
 //
-//   GET /api/sentinel?bbox=oeste,sul,leste,norte
-//     → lista de datas com cena disponível (Catalog API), com % de nuvem.
-//
-// As credenciais CDSE_CLIENT_ID/CDSE_CLIENT_SECRET ficam SOMENTE no servidor;
-// o front nunca as recebe.
+// Fonte principal: acervo ABERTO na AWS (api/_sentinel-cog.js), sem chave e sem
+// cota. Copernicus Data Space fica de reserva: só é chamado se o acervo aberto
+// falhar E houver CDSE_CLIENT_ID/CDSE_CLIENT_SECRET no servidor (nunca no front).
+// X-Sentinel-Fonte diz de onde veio; X-Sentinel-Status, por que não veio.
+
+const ACERVO = require('./_sentinel-cog.js').criar();
 
 const CDSE_CLIENT_ID     = process.env.CDSE_CLIENT_ID;
 const CDSE_CLIENT_SECRET = process.env.CDSE_CLIENT_SECRET;
 
 const TOKEN_URL   = 'https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token';
 const PROCESS_URL = 'https://sh.dataspace.copernicus.eu/api/v1/process';
-const CATALOG_URL = 'https://sh.dataspace.copernicus.eu/api/v1/catalog/1.0.0/search';
 
 const TILE_SIZE   = 256;
-const DIAS_JANELA = 60; // procura cenas nos últimos N dias
+const DIAS_JANELA = 60; // sem `desde`, lista as cenas dos últimos N dias
 
-// PNG 1×1 transparente — devolvido quando não há credenciais ou tile
-// indisponível, para o mapa nunca quebrar (mostra "vazio" em vez de erro).
-const TILE_VAZIO = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64'
-);
+const { TILE_VAZIO } = require('./_cog.js');
 
-function tileVazio(res, motivo){
-  res.status(200)
+// Vazio de verdade (sem cena ali) = 200. Falha = 502, para a tela poder dizer
+// que a fonte caiu: com 200 ela contava como imagem recebida.
+function tileVazio(res, motivo, falha){
+  res.status(falha ? 502 : 200)
      .setHeader('Content-Type', 'image/png')
-     .setHeader('Cache-Control', 'public, max-age=300')
+     .setHeader('Cache-Control', falha ? 'no-store' : 'public, max-age=3600')
      .setHeader('X-Sentinel-Status', motivo)
      .send(TILE_VAZIO);
 }
@@ -84,41 +78,51 @@ function evaluatePixel(s) {
 }`;
 
 async function _tiles(req, res){
-  if(!CDSE_CLIENT_ID || !CDSE_CLIENT_SECRET){ tileVazio(res, 'sem-credenciais'); return; }
-
   const { z, x, y, data, ano, nuvem } = req.query;
-
-  // Validação estrita — evita SSRF / parâmetros inválidos no corpo do POST.
   const zi = parseInt(z, 10), xi = parseInt(x, 10), yi = parseInt(y, 10);
   if(!Number.isInteger(zi) || !Number.isInteger(xi) || !Number.isInteger(yi) ||
-     zi < 0 || zi > 20 || xi < 0 || yi < 0){
+     zi < 0 || zi > 20 || xi < 0 || yi < 0 || xi >= 2 ** zi || yi >= 2 ** zi){
     res.status(400).json({ error: 'Parâmetros z/x/y inválidos' }); return;
   }
-
-  // Dois modos: data=AAAA-MM-DD (cena do dia exato) ou ano=AAAA
-  // (composição da época seca do ano — jun–out, pixels menos nublados).
-  let timeRange, mosaickingOrder = null, nuvemMax, anoCorrente = false;
+  const hoje = new Date().toISOString().slice(0, 10);
+  const nuvemMax = Math.min(100, Math.max(0, Number.isFinite(parseInt(nuvem, 10)) ? parseInt(nuvem, 10) : (ano ? 60 : 30)));
+  let anoi = null;
   if(typeof ano === 'string' && ano){
-    const anoi = parseInt(ano, 10);
-    const anoHoje = new Date().getFullYear();
-    if(!Number.isInteger(anoi) || anoi < 2015 || anoi > anoHoje){
+    anoi = parseInt(ano, 10);
+    if(!Number.isInteger(anoi) || anoi < ACERVO.anoMin || anoi > Number(hoje.slice(0, 4))){
       res.status(400).json({ error: 'Parâmetro ano inválido' }); return;
     }
-    const hoje = new Date().toISOString().slice(0, 10);
-    let from = `${anoi}-05-01`, to = `${anoi}-10-31`;
-    if(to > hoje){ to = hoje; anoCorrente = true; }
-    if(from > hoje) from = `${anoi}-01-01`;
-    timeRange = { from: `${from}T00:00:00Z`, to: `${to}T23:59:59Z` };
-    mosaickingOrder = 'leastCC';                       // cena menos nublada primeiro
-    nuvemMax = Math.min(100, Math.max(0, parseInt(nuvem, 10) || 60));
-  } else {
-    if(typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)){
-      res.status(400).json({ error: 'Parâmetro data inválido (use AAAA-MM-DD) ou informe ano=AAAA' }); return;
-    }
-    timeRange = { from: `${data}T00:00:00Z`, to: `${data}T23:59:59Z` };
-    nuvemMax = Math.min(100, Math.max(0, parseInt(nuvem, 10) || 30));
+  } else if(typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)){
+    res.status(400).json({ error: 'Parâmetro data inválido (use AAAA-MM-DD) ou informe ano=AAAA' }); return;
   }
+  if(zi < ACERVO.Z_MIN || zi > ACERVO.Z_MAX){ tileVazio(res, 'zoom-fora-da-faixa'); return; }
 
+  // Época seca já encerrada e cena com mais de 10 dias não mudam mais.
+  const fechado = anoi ? hoje > `${anoi}-11-10` : Date.now() - Date.parse(data) > 10 * 86400e3;
+  try {
+    const r = anoi ? await ACERVO.tileDoAno(zi, xi, yi, anoi) : await ACERVO.tileDaData(zi, xi, yi, data, nuvemMax);
+    if(!r.pintados){ tileVazio(res, r.quadros ? 'sem-cena' : 'fora-da-area'); return; }
+    res.status(200)
+       .setHeader('Content-Type', 'image/png')
+       .setHeader('Cache-Control', fechado ? 'public, max-age=86400, s-maxage=2592000, immutable' : 'public, max-age=3600, s-maxage=21600')
+       .setHeader('X-Sentinel-Fonte', 'aberto')
+       .setHeader('X-Sentinel-Cenas', r.cenas.join(' ').slice(0, 400))
+       .send(ACERVO.png(r));
+  } catch(err){
+    const motivo = _motivo(err);
+    console.error('[sentinel] acervo', zi, xi, yi, motivo);
+    if(CDSE_CLIENT_ID && CDSE_CLIENT_SECRET) return _tilesCopernicus(res, { zi, xi, yi, data, anoi, nuvemMax, hoje, fechado });
+    tileVazio(res, motivo, true);
+  }
+}
+
+function _motivo(err){ return String((err && err.message) || 'erro').replace(/[^\w.-]/g, '-').slice(0, 60); }
+
+// ── Reserva: Process API do Copernicus ──────────────────────────────
+async function _tilesCopernicus(res, { zi, xi, yi, data, anoi, nuvemMax, hoje, fechado }){
+  const fim = anoi ? (`${anoi}-10-31` > hoje ? hoje : `${anoi}-10-31`) : data;
+  const timeRange = { from: `${anoi ? `${anoi}-05-01` : data}T00:00:00Z`, to: `${fim}T23:59:59Z` };
+  const mosaickingOrder = anoi ? 'leastCC' : null;
   try {
     const token = await _obterToken();
     const bbox = _tileParaBBox3857(zi, xi, yi);
@@ -149,34 +153,25 @@ async function _tiles(req, res){
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(20000),
     });
-    if(!r.ok){ tileVazio(res, `upstream-${r.status}`); return; }
+    if(!r.ok){ tileVazio(res, `upstream-${r.status}`, true); return; }
 
     const buf = Buffer.from(await r.arrayBuffer());
     res.status(200)
        .setHeader('Content-Type', 'image/png')
-       // Cena/composição de ano fechado é imutável → cache longo na borda.
-       // Ano corrente ainda recebe cenas novas → cache de 1 dia.
-       .setHeader('Cache-Control', anoCorrente
-         ? 'public, max-age=3600, s-maxage=86400'
-         : 'public, max-age=86400, s-maxage=2592000, immutable')
+       .setHeader('Cache-Control', fechado ? 'public, max-age=86400, s-maxage=2592000, immutable' : 'public, max-age=3600, s-maxage=21600')
+       .setHeader('X-Sentinel-Fonte', 'copernicus')
        .send(buf);
   } catch(err){
-    // a causa vai no cabeçalho (ex.: token-http-401 = credencial do CDSE
-    // recusada) e no log da Vercel — "erro" sozinho não dizia nada.
-    const motivo = String((err && err.message) || 'erro').replace(/[^\w.-]/g, '-').slice(0, 60);
-    console.error('[sentinel] tile', motivo);
-    tileVazio(res, motivo);
+    // a causa vai no cabeçalho (ex.: token-http-401 = chave do Copernicus recusada)
+    const motivo = _motivo(err);
+    console.error('[sentinel] copernicus', motivo);
+    tileVazio(res, motivo, true);
   }
 }
 
+// Datas: só do acervo aberto. As cenas são as mesmas nas duas fontes, e o índice
+// que acompanha o site responde mesmo com o acervo fora do ar.
 async function _dates(req, res){
-  if(!CDSE_CLIENT_ID || !CDSE_CLIENT_SECRET){
-    res.status(200)
-       .setHeader('Cache-Control', 'public, max-age=300')
-       .json({ disponivel: false, motivo: 'sem-credenciais', datas: [] });
-    return;
-  }
-
   const partes = String(req.query.bbox || '').split(',').map(Number);
   if(partes.length !== 4 || partes.some(n => !Number.isFinite(n))){
     res.status(400).json({ error: 'Parâmetro bbox inválido (use oeste,sul,leste,norte)' }); return;
@@ -185,52 +180,20 @@ async function _dates(req, res){
   if(w < -180 || e > 180 || s < -90 || n > 90 || w >= e || s >= n){
     res.status(400).json({ error: 'bbox fora dos limites geográficos' }); return;
   }
-
+  const { desde } = req.query;
+  if(desde !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(desde))){
+    res.status(400).json({ error: 'Parâmetro desde inválido (use AAAA-MM-DD)' }); return;
+  }
+  const de = desde || new Date(Date.now() - DIAS_JANELA * 86400e3).toISOString().slice(0, 10);
   try {
-    const token = await _obterToken();
-    const fim = new Date();
-    const inicio = new Date(fim.getTime() - DIAS_JANELA * 86400000);
-    const payload = {
-      collections: ['sentinel-2-l2a'],
-      bbox: [w, s, e, n],
-      datetime: `${inicio.toISOString()}/${fim.toISOString()}`,
-      limit: 100,
-      fields: {
-        include: ['properties.datetime', 'properties.eo:cloud_cover'],
-        exclude: ['geometry', 'assets', 'links'],
-      },
-    };
-    const r = await fetch(CATALOG_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(15000),
-    });
-    if(!r.ok) throw new Error(`catalog-http-${r.status}`);
-    const json = await r.json();
-    const features = Array.isArray(json.features) ? json.features : [];
-
-    // Agrupa por dia (YYYY-MM-DD), guardando a menor cobertura de nuvem do dia.
-    const porDia = {};
-    features.forEach(f => {
-      const dt = f.properties?.datetime;
-      const nuvemPct = f.properties?.['eo:cloud_cover'];
-      if(!dt || typeof nuvemPct !== 'number') return;
-      const dia = dt.slice(0, 10);
-      if(!(dia in porDia) || nuvemPct < porDia[dia]) porDia[dia] = nuvemPct;
-    });
-    const datas = Object.entries(porDia)
-      .map(([data, nuvem]) => ({ data, nuvem }))
-      .sort((a, b) => b.data.localeCompare(a.data));
-
+    const datas = await ACERVO.datas([w, s, e, n], de);
     res.status(200)
-       .setHeader('Content-Type', 'application/json')
        .setHeader('Cache-Control', 'public, max-age=1800, s-maxage=1800') // 30min
-       .json({ disponivel: datas.length > 0, dias: DIAS_JANELA, datas });
+       .json({ disponivel: datas.length > 0, dias: DIAS_JANELA, ano_min: ACERVO.anoMin, datas });
   } catch(err){
-    res.status(200)
-       .setHeader('Cache-Control', 'public, max-age=120')
-       .json({ disponivel: false, motivo: String(err.message || err), datas: [] });
+    const motivo = _motivo(err);
+    console.error('[sentinel] datas', motivo);
+    res.status(200).setHeader('Cache-Control', 'no-store').json({ disponivel: false, motivo, datas: [] });
   }
 }
 

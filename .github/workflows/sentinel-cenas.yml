@@ -1,0 +1,44 @@
+name: Índice de cenas do Sentinel-2
+
+# Atualiza data/sentinel/cenas.json (que cenas do acervo aberto cobrem o Acre e
+# com quanta nuvem), lido por api/_sentinel-cog.js. Uma vez por mês, no dia 3.
+# Se não rodar, nada quebra: o servidor procura sozinho as cenas mais novas que o
+# índice; ele só vai ficando mais lento conforme essa parte cresce.
+# O commit do GITHUB_TOKEN não dispara outros workflows.
+
+on:
+  schedule:
+    - cron: '23 8 3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-cenas
+  cancel-in-progress: false
+
+jobs:
+  indice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write   # grava data/sentinel/cenas.json no próprio branch (commit do bot)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      - name: Conferir o script (sem rede)
+        run: python3 scripts/sentinel_cenas.py --autoteste
+
+      - name: Buscar as cenas novas
+        run: python3 -u scripts/sentinel_cenas.py
+
+      - name: Gravar no branch
+        run: |
+          if git diff --quiet -- data/sentinel/cenas.json; then echo "nada novo"; exit 0; fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sentinel/cenas.json
+          git commit -m "Sentinel-2: índice de cenas atualizado"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

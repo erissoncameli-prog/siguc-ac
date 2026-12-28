@@ -17,12 +17,7 @@ const PLANET_KEY = process.env.PLANET_API_KEY;
 const TILES_BASE = 'https://tiles.planet.com/basemaps/v1/planet-tiles';
 const MOSAICS_API_BASE = 'https://api.planet.com/basemaps/v1/mosaics';
 
-// PNG 1×1 transparente — devolvido quando não há chave ou tile indisponível,
-// para o mapa nunca quebrar (mostra "vazio" em vez de erro).
-const TILE_VAZIO = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64'
-);
+const { TILE_VAZIO } = require('./_cog.js');
 
 function tileVazio(res, motivo) {
   res.status(200)

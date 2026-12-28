@@ -10,17 +10,25 @@
 // O desenho a partir do COG oficial vive em api/_mapbiomas-cog.js.
 // `c` (coleção) dos chamadores antigos é ignorado; sem `ano` = o mais recente.
 const MB = require('./_mapbiomas-cog.js');
-const TILE_VAZIO = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64'
-);
+const { TILE_VAZIO } = require('./_cog.js');
 
-function tileVazio(res, motivo) {
-  res.status(200).setHeader('Content-Type', 'image/png').setHeader('Cache-Control', 'public, max-age=300')
+// falha da fonte = 502, para a tela poder dizer que ela caiu (com 200 a imagem
+// vazia contava como recebida); sem dado no zoom pedido = 200
+function tileVazio(res, motivo, falha) {
+  res.status(falha ? 502 : 200).setHeader('Content-Type', 'image/png')
+     .setHeader('Cache-Control', falha ? 'no-store' : 'public, max-age=300')
      .setHeader('X-Mapbiomas-Status', motivo).send(TILE_VAZIO);
 }
 
+// GET /api/geo?svc=tile&op=estado → { disponivel, motivo } (os arquivos da
+// MapBiomas abrem agora?). Um pedido de 16 bytes, guardado por 10 min.
+async function handleEstado(res) {
+  const motivo = await MB.testarAcesso();
+  res.status(200).setHeader('Cache-Control', 'public, max-age=300, s-maxage=600').json({ disponivel: !motivo, ...(motivo ? { motivo } : {}) });
+}
+
 async function handleTile(req, res) {
+  if (req.query.op === 'estado') return handleEstado(res);
   const { z, x, y } = req.query;
   const zi = parseInt(z, 10), xi = parseInt(x, 10), yi = parseInt(y, 10);
   if (!Number.isInteger(zi) || !Number.isInteger(xi) || !Number.isInteger(yi) ||
@@ -42,7 +50,7 @@ async function handleTile(req, res) {
   } catch (err) {
     const motivo = String((err && err.message) || 'erro').replace(/[^\w.-]/g, '-').slice(0, 60);
     console.error('[geo] mapbiomas', ano, zi, xi, yi, motivo);
-    tileVazio(res, motivo);
+    tileVazio(res, motivo, true);
   }
 }
 
@@ -118,7 +126,11 @@ async function handleOverpass(req, res) {
 // ── Esri World Imagery Wayback: versões publicadas da foto de satélite ──
 // GET /api/geo?svc=wayback&op=lista → [{num, data}] (mais recente primeiro)
 // GET /api/geo?svc=wayback&op=mudancas&lat&lng&z → só as versões em que a foto
-//   DAQUELE ponto mudou, com a data de captura quando a Esri informa.
+//   DAQUELE ponto mudou (~2 s).
+// GET /api/geo?svc=wayback&op=captura&num&lat&lng&z → quando foi tirada a foto de
+//   UMA versão ali. Separado de propósito: o servidor de datas da Esri leva de 2 a
+//   mais de 12 s por consulta (medido em 28/12/2026), e com as ~13 fotos de um
+//   ponto num pedido só a resposta estourava os 30 s da função (504).
 // Passa pelo servidor porque o CSP do site não libera esses domínios em
 // connect-src (e não deve — são de terceiro); os tiles em si vão direto
 // pelo <img> (img-src https:). Gratuito, sem chave.
@@ -150,19 +162,26 @@ function wbTileXY(lat, lng, z) {
 // pode vir vazia, então tenta as vizinhas (mais grossas primeiro).
 async function wbCaptura(metaUrl, lat, lng, z) {
   if (!metaUrl) return null;
+  const limite = Date.now() + 25000;                         // a função tem 30 s
+  let respondeu = false;
   const q = 'query?f=json&returnGeometry=false&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryPoint'
     + `&inSR=4326&geometry=${lng},${lat}&outFields=*`;
   const base = Math.max(0, Math.min(13, 23 - z));
   const camadas = [base, base + 1, base + 2, base - 1, base + 3].filter(c => c >= 0 && c <= 13);
   for (const camada of camadas) {
+    const resta = limite - Date.now();
+    if (resta < 1500) break;
     try {
-      const r = await fetch(`${metaUrl}/${camada}/${q}`, { signal: AbortSignal.timeout(8000) });
+      const r = await fetch(`${metaUrl}/${camada}/${q}`, { signal: AbortSignal.timeout(Math.min(15000, resta)) });
       if (!r.ok) continue;
       const j = await r.json();
+      if (j && Array.isArray(j.features)) respondeu = true;
       const a = j && j.features && j.features[0] && j.features[0].attributes;
       if (!a) continue;
-      const bruto = a.SRC_DATE2 ?? a.SRC_DATE ?? a.src_date2 ?? a.src_date;
+      let bruto = a.SRC_DATE2 ?? a.SRC_DATE ?? a.src_date2 ?? a.src_date;
       let data = null;
+      // SRC_DATE2 é instante; SRC_DATE é o número 20230618
+      if (typeof bruto === 'number' && bruto > 19000101 && bruto < 21000101) bruto = String(bruto);
       if (typeof bruto === 'number') data = new Date(bruto).toISOString().slice(0, 10);
       else if (typeof bruto === 'string' && /^\d{8}$/.test(bruto)) data = `${bruto.slice(0, 4)}-${bruto.slice(4, 6)}-${bruto.slice(6, 8)}`;
       if (!data) continue;
@@ -170,13 +189,14 @@ async function wbCaptura(metaUrl, lat, lng, z) {
       return { data, fonte: a.NICE_DESC || a.SRC_DESC || a.NICE_NAME || null, resolucao_m: typeof res === 'number' ? res : null };
     } catch (_) { /* tenta a próxima subcamada */ }
   }
+  if (!respondeu) throw new Error('wb-datas-sem-resposta');  // não respondeu ≠ não tem data
   return null;
 }
 
 async function handleWayback(req, res) {
   try {
     const lista = await wbVersoes();
-    if (req.query.op !== 'mudancas') {
+    if (req.query.op !== 'mudancas' && req.query.op !== 'captura') {
       res.status(200).setHeader('Cache-Control', 'public, max-age=3600, s-maxage=21600')
          .json({ disponivel: true, versoes: lista.map(({ num, data }) => ({ num, data })) });
       return;
@@ -185,6 +205,14 @@ async function handleWayback(req, res) {
     const z = Math.min(17, Math.max(10, parseInt(req.query.z, 10) || 14));
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 85 || Math.abs(lng) > 180) {
       res.status(400).json({ error: 'lat/lng inválidos' }); return;
+    }
+    if (req.query.op === 'captura') {
+      const v = lista.find(w => w.num === Number(req.query.num));
+      if (!v) { res.status(400).json({ error: 'versão desconhecida' }); return; }
+      const captura = await wbCaptura(v.meta, lat, lng, z);
+      // a foto de uma versão publicada não muda mais
+      res.status(200).setHeader('Cache-Control', 'public, max-age=86400, s-maxage=2592000').json({ disponivel: true, num: v.num, captura });
+      return;
     }
     const { x, y } = wbTileXY(lat, lng, z);
     // Mesmo método do app Wayback da Esri: a tilemap de uma versão diz em QUAL
@@ -204,15 +232,12 @@ async function handleWayback(req, res) {
       if (!mudancas.some(m => m.num === dono.num)) mudancas.push(dono);
       i = (k >= 0 ? k : i) + 1;
     }
-    const comCaptura = await Promise.all(mudancas.map(async m => ({
-      num: m.num, data: m.data, captura: await wbCaptura(m.meta, lat, lng, z),
-    })));
     res.status(200).setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400')
-       .json({ disponivel: true, z, mudancas: comCaptura });
+       .json({ disponivel: true, z, mudancas: mudancas.map(({ num, data }) => ({ num, data })) });
   } catch (err) {
     const motivo = String((err && err.message) || 'erro').slice(0, 80);
     console.error('[geo] wayback', motivo);
-    res.status(200).setHeader('Cache-Control', 'public, max-age=120').json({ disponivel: false, motivo });
+    res.status(200).setHeader('Cache-Control', 'no-store').json({ disponivel: false, motivo });
   }
 }
 
