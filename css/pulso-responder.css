@@ -24,6 +24,7 @@
 @media (hover: hover) { .pr-op:hover { border-color: var(--pri-600); } }
 .pr-op[aria-pressed="true"] { border-color: var(--pri-700); background: var(--pri-700); color: var(--no-pri); } .pr-op[aria-pressed="true"] small { color: inherit; }
 .pr :is(.pr-op, .btn, textarea, a):focus-visible { outline: 3px solid var(--pri-600); outline-offset: 2px; }
+.pr h1:focus { outline: none; }   /* recebe o foco só para o leitor de tela anunciar a troca; não é um campo */
 .pr-notas { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 8px; } .pr-op.nota { padding: 0; text-align: center; font-weight: 650; }
 .pr .pr-pontas { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 14px; }
 .pr-texto span { display: block; margin-bottom: 6px; font-size: 14px; color: var(--txt-2); }
