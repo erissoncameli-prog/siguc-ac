@@ -2063,7 +2063,7 @@
         { id: 'graf-p-taxa-solt', titulo: 'Taxa de soltura por espécie', legenda: 'Filhotes soltos ÷ entrados no berçário (%).' },
         { id: 'graf-p-cresc', titulo: 'Crescimento por espécie', legenda: 'Comprimento médio da carapaça (cm) no berçário ao longo do tempo.' },
       ]))
-      _biopdfSecaoFotos(ctx, await _biopdfCarregarFotos(bioFotosEscolher(_fotos, FOTOS_PAINEL)), 'Fotos da temporada')
+      _biopdfSecaoFotos(ctx, (await _biopdfCarregarFotos(bioFotosEscolher(_fotos, FOTOS_PAINEL))).map(f => ({ ...f, titulo: f.titulo.replace(', —', '') })), 'Fotos da temporada')   // sem data: só a etapa
       _biopdfAssinatura(ctx)
 
       _biopdfAplicarCabecalhoRodapeGlobal(ctx, logos)

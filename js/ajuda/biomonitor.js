@@ -117,7 +117,8 @@
         { titulo: 'As abas', alvo: '.rel-tabs', texto: '**Painel** resume. **Detalhado** traz tudo. **Mapa** mostra as praias e os ninhos. **Fichas de Ninho** gera o PDF de cada um.' },
         { titulo: 'A taxa da temporada', texto: '**Ovos que viraram filhote** conta todos os ovos postos, com a parte estimada. As **taxas dos ninhos conferidos** são só dos ninhos que a equipe abriu e contou, e costumam ser mais altas. Compare temporadas pela primeira.' },
         { titulo: 'Imprimir ou salvar em PDF', alvo: '[onclick="relImprimir()"]', texto: '**Imprimir** leva para a folha a aba aberta, com o timbre e os filtros. Para guardar em PDF, escolha **Salvar como PDF** na janela do navegador. No mapa, abre a folha própria do mapa.' },
-        { titulo: 'Fotos da temporada', texto: 'São as que os monitores enviaram pelo app, do encontro do ninho à soltura. A foto repetida aparece uma vez só. Se uma não deve sair, por exemplo com o rosto de alguém, clique em **Tirar**: vale para os relatórios do Biomonitor neste computador, e nada é apagado.' },
+        { titulo: 'Fotos da temporada', texto: 'São as que os monitores enviaram pelo app, do encontro do ninho à soltura, e as que a equipe pôs aqui. A foto repetida aparece uma vez só. Se uma não deve sair, por exemplo com o rosto de alguém, clique em **Tirar**: vale para os relatórios do Biomonitor neste computador, e nada é apagado.' },
+        { titulo: 'Pôr ou corrigir fotos', texto: 'Só para quem edita o módulo. Serve para a foto da equipe que não é de um ninho, como as da câmera no dia da soltura. Use o botão **Pôr ou corrigir fotos**, embaixo das fotos: escolha o arquivo, diga a etapa e escreva a legenda, sem o nome de quem aparece. Ela entra em todos os relatórios da temporada. **Excluir** tira para todo mundo e apaga o arquivo.' },
         { titulo: 'Ponto vazado no mapa', texto: 'É um ninho com posição estimada, não medida em campo.' },
       ],
       palavras: ['temporada', 'postura', 'viaveis', 'eclosao', 'bercario', 'transferencia'],
@@ -145,7 +146,7 @@
       partes: [
         { titulo: 'Filtros', alvo: '.ac-filtros', texto: 'Uma temporada gera o relatório dela. Duas ou mais geram a **comparação** entre temporadas.' },
         { titulo: 'O relatório', alvo: '#ac-conteudo', texto: 'Tem fundo branco mesmo no tema escuro, porque é o que vai para o papel.' },
-        { titulo: 'Fotos da temporada', texto: 'São as que os monitores enviaram pelo app e ficam na seção de que tratam. A foto repetida aparece uma vez só. Se uma não deve sair, por exemplo com o rosto de alguém, clique em **Tirar**: vale para os relatórios do Biomonitor neste computador, e nada é apagado.' },
+        { titulo: 'Fotos da temporada', texto: 'São as que os monitores enviaram pelo app e as que a equipe pôs em Relatórios. Cada uma fica na seção de que trata. A foto repetida aparece uma vez só. Se uma não deve sair, por exemplo com o rosto de alguém, clique em **Tirar**: vale para os relatórios do Biomonitor neste computador, e nada é apagado.' },
         { titulo: 'Observado, referência e estimado', texto: 'Cada número diz de onde veio: medido em campo, tirado da literatura ou calculado.' },
       ],
       palavras: ['temporada', 'postura', 'eclosao', 'viaveis'],
