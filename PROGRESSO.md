@@ -5,13 +5,18 @@
 
 ## Estado atual — 28/12/2026
 
+- **Biomonitor: botão "Corrigir nascimento" e impressão refeita (28/12, no ramo `claude/busy-ramanujan-bpwqrt`, FALTA o "sim" do dono para a `main`)**:
+  na Validação de Ninhos, quem edita o módulo corrige postura, vivos, mortos e não nascidos de ninho já aberto, com motivo; berçário e soltura mudam junto e os números antigos ficam no
+  histórico. **Migration 444 JÁ aplicada** (`supabase/tests/biomonitor/40_corrigir_nascimento.sql` passou, 13 conferências, nada gravado); sem o botão no ar, nada muda para ninguém.
+  Impressão do relatório, do Científico e do comparativo: barra do sistema saía no papel, gráficos partidos ou passando da margem, tabela cortada no pé. Agora sai com timbre, em A4, sem corte.
+  Regras no `CLAUDE.md`. Nenhum arquivo de app de campo mudou (sem versão nova).
+  **Falta**: a equipe corrigir os 46 ninhos; o dono imprimir um relatório com os dados de verdade.
 - **Biomonitor: a taxa da temporada (28/12, na `main` com o "sim" do dono)**: os relatórios mostravam ~70% de sucesso, que era só dos 147
   ninhos abertos. Agora o destaque é a temporada: **52,2% dos ovos viraram filhote** (6.500 de 12.451) e **cerca de 430 de 568 ninhos tiveram filhote** (75,7%, entre 60% e 90,8%), com
   o que é estimativa sempre dito. Relatório, Painel, PDF do Painel, Científico, comparativo, mapa e app leem a mesma conta (`docs/biomonitor-calculos-ovos-filhotes.md`).
   **Migrations 442 e 443 JÁ aplicadas** (`supabase/tests/biomonitor/30_taxas_temporada.sql` passou, nada gravado): as telas antigas já mostram 66,9% no lugar de 70,5%.
   Corrigido junto: dois lotes de berçário cancelados tinham voltado por um celular em 26/12, com 9 filhotes a mais (havia 2.198 soltos contados, o certo é 2.189); agora lote cancelado
   não volta. Filtro por praia dava números diferentes nos dois relatórios. Versão: biomonitor 95.
-  **Falta a equipe**: conferir os 46 ninhos em que a contagem não fecha com a postura (Validação de Ninhos, filtro "Contagem não fecha").
   **Achado, não mudado**: no Científico o filtro de localização só vale para o resumo (a tela avisa); as taxas não saem no PDF de cada ninho, porque a view perdeu essas colunas;
   14 transferências com data anterior ao encontro; o intervalo de confiança trata cada ovo como independente e sai estreito demais.
 - **Logos nas fotos da Água (28/12, na `main` com o "sim" do dono)**: a foto da coleta sai com as duas logos, como nas Brigadas e no Biomonitor. Em foto

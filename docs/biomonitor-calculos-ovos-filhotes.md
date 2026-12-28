@@ -81,6 +81,14 @@ sem_destino = viáveis − (vivos + mortos + não nascidos)
 `taxa_eclosao_pct` significa isso em toda RPC e view. Era vivos ÷ contados,
 que ignorava ovo sem destino anotado (70,5% × 66,9% em 2026).
 
+**Ninho em que a contagem não fecha** = `vw_ninho_eclosao.a_conferir`
+(migration 444): `sem_destino` diferente de zero e ninguém conferiu ainda.
+Resolve-se na Validação de Ninhos, em **Corrigir nascimento**
+(`biomonitor_corrigir_nascimento`). Corrigir os vivos soma a mesma diferença
+no lote do berçário e na soltura do ninho, porque os três guardam o mesmo
+filhote. Quando os números estavam certos, a pessoa salva sem mudar e diz o
+motivo: a diferença fica aceita e o ninho sai da lista.
+
 **Regra: o resultado da temporada sai de `bio_taxas_temporada()`
 (migration 443)**, e a tela só desenha (`bioTaxasHTML`/`bioTaxasResumo`, em
 `js/biomonitor-fechamento.js`):

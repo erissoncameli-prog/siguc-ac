@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/relatorios-biomonitor.css">
 <link rel="stylesheet" href="../css/biomonitor-fechamento.css">
 <link rel="stylesheet" href="../css/mapa-folha.css">
+<link rel="stylesheet" href="../css/biomonitor-impressao.css" media="print" data-bio-impressao>
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -19,6 +20,7 @@
 <script src="../js/layout.js"></script>
 <script src="../js/biomonitor-especies.js"></script>
 <script src="../js/biomonitor-fechamento.js"></script>
+<script src="../js/biomonitor-impressao.js"></script>
 <script src="../js/biomonitor-timeline.js"></script>
 <script src="../js/biomonitor-pdf-fonts.js"></script>
 <script src="../js/relatorio-cabecalho-pdf.js"></script>
@@ -39,6 +41,7 @@
   document.getElementById('app').innerHTML =
     gerarLayout('Relatórios Biomonitor', 'relatorios-biomonitor') +
     `<div class="fade-in">
+      <div class="bio-imp-cab" id="rel-imp-cab" hidden></div>
 
       <!-- Filtros -->
       <div class="rel-filtros">
@@ -66,7 +69,7 @@
         </label>
         <div class="rel-filtros-acoes">
           <button class="btn btn-primary" onclick="aplicar()">Aplicar</button>
-          <button class="btn btn-secondary" onclick="window.print()" title="Imprimir / Salvar PDF">
+          <button class="btn btn-secondary" onclick="relImprimir()" title="Imprimir / Salvar PDF">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             Imprimir
           </button>
@@ -439,6 +442,28 @@
     mostrarTab(_tabAtual)
   }
 
+  // ── Imprimir ─────────────────────────────────────────────────────
+  // Sai a aba aberta, com o timbre. O mapa tem folha própria (escala, legenda e grade).
+  const ABA_IMPRESSA = { painel: 'Painel', detalhado: 'Relatório detalhado', mapa: 'Mapa', fichas: 'Lista de ninhos' }
+  let _cabImpressao = null
+  async function relTimbre() {
+    try { _cabImpressao = _cabImpressao || await getCabecalhoRelatorio('biomonitor') } catch (_) { return }
+    relEscreverTimbre()
+  }
+  function relEscreverTimbre() {
+    if (!_cabImpressao) return
+    document.getElementById('rel-imp-cab').innerHTML = bioImpressaoTimbreHTML(_cabImpressao, `Relatório do Biomonitor: ${ABA_IMPRESSA[_tabAtual] || ''}`,
+      `${_painelTextoFiltros()} · Impresso em ${new Date().toLocaleDateString('pt-BR')}`)
+  }
+  window.addEventListener('beforeprint', relEscreverTimbre)   // aba e filtros de agora
+  relTimbre()   // já fica pronto para quem imprime por Ctrl+P
+  window.relImprimir = async function() {
+    if (_tabAtual === 'mapa') { mapaExportarPDF(); return }
+    await relTimbre()
+    await Promise.all([...document.querySelectorAll('#rel-imp-cab img')].map(i => i.decode().catch(() => {})))   // sem esperar, a logo saía em branco
+    window.print()
+  }
+
   // ── Abas ─────────────────────────────────────────────────────────
   window.relTab = function(nome) { _tabAtual = nome; mostrarTab(nome) }
 
@@ -454,7 +479,7 @@
   // Impressão é papel: no tema escuro a página vira clara só enquanto imprime
   // (sem gravar a escolha da pessoa) e os gráficos são redesenhados para isso.
   let _temaAntesImpressao = null, _animAntesImpressao
-  window.addEventListener('beforeprint', () => {
+  bioImpressaoAntes(() => {
     if (document.documentElement.dataset.tema !== 'escuro') return
     _temaAntesImpressao = 'escuro'
     document.documentElement.dataset.tema = 'claro'
@@ -687,7 +712,7 @@
     const destrHtml = destr.length ? `
       <p class="rel-chart-sub" style="margin:14px 0 8px">Ninhos destruídos por causa</p>
       <div class="rel-kpi-grid">
-        ${destr.map(n => kpiCard(n.causa === '—' ? 'Não informada' : n.causa, v(n.n), '#ef4444')).join('')}
+        ${destr.map(n => kpiCard(n.causa === '—' ? 'Não informada' : PERDA_CAUSA.find(c => c.k === n.causa)?.lbl || n.causa, v(n.n), '#ef4444')).join('')}
       </div>` : ''
     const fasesHtml = (pf.incubacao || pf.eclosao || pf.soltura) ? `
       <p class="rel-chart-sub" style="margin:14px 0 8px">Predação por fase</p>
@@ -883,7 +908,7 @@
           <tbody>${tbody || '<tr><td colspan="12" class="frm-vazio">Sem dados</td></tr>'}</tbody>
         </table>
       </div>
-      <p class="rel-chart-sub">${NOTA_TAXA}</p>
+      <p class="rel-nota-tab">${NOTA_TAXA}</p>
     </div>`
   }
 
@@ -924,8 +949,8 @@
         <div class="rel-chart-card"><p class="rel-chart-title">Top Praias — Total de Ninhos</p><div class="rel-chart-wrap tall" id="wrap-praias-h"><canvas id="graf-praias-h"></canvas></div></div>
         <div class="rel-chart-card"><p class="rel-chart-title">Ninhos por UC</p><div class="rel-chart-wrap" id="wrap-ucs-h"><canvas id="graf-ucs-h"></canvas></div></div>
       </div>
-      <p style="font-size:12px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 8px">Praias</p>
-      <p style="font-size:11px;color:var(--cinza-400);margin:-4px 0 8px">Ninhos = desovados na praia (origem). Recebidos = transferidos de outra praia. Eclodidos/Filhotes/Taxa referem-se à praia onde o ninho eclodiu (destino).</p>
+      <p class="rel-sub-tit">Praias</p>
+      <p class="rel-sub-nota">Ninhos = desovados na praia (origem). Recebidos = transferidos de outra praia. Eclodidos/Filhotes/Taxa referem-se à praia onde o ninho eclodiu (destino).</p>
       <div class="rel-table-wrap" style="margin-bottom:14px"><table class="rel-table"><thead><tr>
         <th>Praia</th><th>UC</th>
         <th style="text-align:right" title="Ninhos desovados nesta praia (origem)">Ninhos</th>
@@ -937,14 +962,14 @@
         <th style="text-align:right">Ninhos/km</th>
         <th style="text-align:right">Predação</th>
       </tr></thead><tbody id="tbody-praias"></tbody></table></div>
-      <p style="font-size:12px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 8px">Unidades de Conservação</p>
+      <p class="rel-sub-tit">Unidades de Conservação</p>
       <div class="rel-table-wrap"><table class="rel-table"><thead><tr>
         <th>UC</th><th>Sigla</th>
         <th style="text-align:right">Ninhos</th><th style="text-align:right">Eclodidos</th>
         <th style="text-align:right">Perdidos</th><th style="text-align:right">Filhotes</th>
         <th style="text-align:right">Taxa de eclosão</th><th style="text-align:right">Média ovos</th>
       </tr></thead><tbody id="tbody-ucs"></tbody></table></div>
-      <p class="rel-chart-sub">${NOTA_TAXA}</p>
+      <p class="rel-nota-tab">${NOTA_TAXA}</p>
     </div>`
   }
 
@@ -1053,7 +1078,7 @@
         <tbody>${tbody || '<tr><td colspan="6" class="frm-vazio">Sem dados</td></tr>'}</tbody>
         </table>
       </div>
-      <p class="rel-chart-sub">${NOTA_TAXA}</p>
+      <p class="rel-nota-tab">${NOTA_TAXA}</p>
     </div>`
   }
 
@@ -1386,8 +1411,10 @@
 
   function grafUCsH(ucs) {
     const wrap = document.getElementById('wrap-ucs-h')
-    if (wrap) wrap.style.height = (ucs.length * 32 + 40) + 'px'
-    grafBarsH('graf-ucs-h', ucs.map(u => u.uc_sigla || u.uc_nome || '?'), ucs.map(u => u.ninhos_total), '#C9A84C99')
+    if (!wrap) return
+    wrap.style.height = ucs.length ? (ucs.length * 32 + 40) + 'px' : 'auto'
+    if (!ucs.length) wrap.innerHTML = '<div class="rel-loading" style="padding:40px 10px">Nenhum ninho dentro de UC neste filtro.</div>'
+    else grafBarsH('graf-ucs-h', ucs.map(u => u.uc_sigla || u.uc_nome || '?'), ucs.map(u => u.ninhos_total), '#C9A84C99')
   }
 
   function grafBiometria(serie) {
@@ -1596,7 +1623,7 @@
         datasets:[{ data:[k.solturas_direto_rio||0, k.solturas_via_bercario||0],
           backgroundColor:['#1A6B8C','#2A9D6F'], borderWidth:2, borderColor:'rgba(0,0,0,.3)', hoverOffset:8 }]
       },
-      options:{ cutout:'60%', plugins:{ legend:{...legendOpts, position:'bottom'} }, animation:{duration:600} }
+      options:{ cutout:'60%', responsive:true, maintainAspectRatio:false, plugins:{ legend:{...legendOpts, position:'bottom'} }, animation:{duration:600} }
     })
   }
 
@@ -1926,7 +1953,8 @@
       const par = disponiveis.slice(i, i + 2)
       const legLinhas = par.map(p => pdf.splitTextToSize(p.legenda, largura))
       const nLinhasLeg = Math.max(...legLinhas.map(l => l.length))
-      const alturaImg = Math.min(Math.max(...par.map(p => largura * p.ratio)), 75)
+      const alturaDe = p => Math.min(largura * p.ratio, 75)   // cada gráfico na própria proporção: a altura do par esticava o mais baixo
+      const alturaImg = Math.max(...par.map(alturaDe))
       const alturaTitulo = 4 + nLinhasLeg * 3.2
       _biopdfGarantirEspaco(ctx, alturaTitulo + alturaImg + 8)
       par.forEach((p, j) => {
@@ -1935,7 +1963,7 @@
         pdf.text(p.titulo, x, ctx.y)
         pdf.setFont('DMSans', 'normal'); pdf.setFontSize(6.8); pdf.setTextColor(...BIOPDF_COR.muted2)
         pdf.text(legLinhas[j], x, ctx.y + 3.6)
-        pdf.addImage(p.dataUrl, 'PNG', x, ctx.y + alturaTitulo, largura, alturaImg)
+        pdf.addImage(p.dataUrl, 'PNG', x, ctx.y + alturaTitulo, alturaDe(p) / p.ratio, alturaDe(p))
       })
       ctx.y += alturaTitulo + alturaImg + 8
     }

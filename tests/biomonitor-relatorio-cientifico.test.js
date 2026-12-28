@@ -98,9 +98,10 @@ const ANA = {
   clima: { ninhos_alagados: 0, ovos_perdidos_alagamento: 0, visitas_alagamento: 0, serie_mensal: [{ mes: '2026-08', ninhos: 508, temp_media: null }] },
 }
 
-async function abrir(page, { eclosao } = {}) {
+async function abrir(page, { eclosao, chart, temporadas = [TEMP] } = {}) {
   await page.clock.setFixedTime(new Date('2026-10-10T12:00:00-05:00'))
-  await page.route('**/cdn.jsdelivr.net/**', r => r.abort())
+  await page.route('**/cdn.jsdelivr.net/**', r => chart && /chart\.js@/.test(r.request().url())
+    ? r.fulfill({ path: path.join(__dirname, 'fixtures/vendor/chart-4.5.1.umd.min.js') }) : r.abort())
   const det = eclosao ? { ...DET_BASE, eclosao: ECLOSAO_ABERTA } : DET_BASE
   const comp = eclosao ? {
     ...COMP,
@@ -118,7 +119,7 @@ async function abrir(page, { eclosao } = {}) {
     bio_analise_complementar: comp,
     nivel_efetivo: 'editar',
   }
-  await page.addInitScript(([usuario, temporada, rpcs]) => {
+  await page.addInitScript(([usuario, temporadas, rpcs]) => {
     window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'fake-key' })
     window._rpcChamadas = []
     const consulta = (tabela) => {
@@ -126,7 +127,7 @@ async function abrir(page, { eclosao } = {}) {
         select: () => q, in: () => q, order: () => q, limit: () => q, is: () => q, eq: () => q,
         single: async () => ({ data: usuario, error: null }),
         maybeSingle: async () => ({ data: usuario, error: null }),
-        then: (r) => Promise.resolve({ data: tabela === 'temporadas_biomonitor' ? [temporada] : [], error: null }).then(r),
+        then: (r) => Promise.resolve({ data: tabela === 'temporadas_biomonitor' ? temporadas : [], error: null }).then(r),
       }
       return q
     }
@@ -142,7 +143,7 @@ async function abrir(page, { eclosao } = {}) {
         storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) },
       }),
     }
-  }, [USUARIO, TEMP, rpcs])
+  }, [USUARIO, temporadas, rpcs])
   await page.goto(`${BASE}/pages/analise-cientifica-biomonitor.html`)
   await page.locator('#ac-resumo').waitFor({ state: 'visible', timeout: 20_000 })
 }
@@ -248,6 +249,29 @@ test('página sem rolagem lateral em 390 px', async ({ page }) => {
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(sobra).toBeLessThanOrEqual(0)
 })
+
+for (const caso of ['uma temporada', 'comparativo']) {
+  test(`impressão (${caso}): capa, folha branca e nada cortado`, async ({ page }) => {
+    const { imprimir, terminar } = require('./fixtures/impressao.js')
+    await page.setViewportSize({ width: 1366, height: 820 })
+    await abrir(page, { eclosao: true, chart: true, temporadas: [TEMP, { id: 't-25', nome: 'Quelônios 2025/2026', is_atual: false }] })
+    if (caso === 'comparativo') {
+      await page.locator('#acf-temporadas > *', { hasText: '2025/2026' }).click()
+      await page.getByRole('button', { name: 'Gerar relatório' }).click()
+      await expect(page.locator('#ac-capa')).toContainText('Comparativo')
+    }
+    await page.waitForFunction(() => [...document.querySelectorAll('#ac-conteudo canvas')].some(c => Chart.getChart(c)))
+    await page.waitForTimeout(700)                       // os gráficos terminam a animação de entrada
+    await expect(page.locator('#ac-capa')).toBeHidden()
+    expect(await imprimir(page)).toEqual([])
+    await expect(page.locator('#ac-capa .ac-capa-titulo')).toBeVisible()
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.ac-papel')).backgroundColor)).toBe('rgb(255, 255, 255)')
+    if (process.env.IMPRESSO) await page.pdf({ path: process.env.IMPRESSO.replace('*', caso.split(' ')[0]), format: 'A4', preferCSSPageSize: true })
+    await terminar(page)
+    await expect(page.locator('#ac-capa')).toBeHidden()
+    await expect(page.locator('.topbar')).toBeVisible()
+  })
+}
 
 test('funções puras: Wilson e fase pelos eventos', async () => {
   const a = require(path.join(__dirname, '..', 'js', 'biomonitor-analise-ciencia.js'))

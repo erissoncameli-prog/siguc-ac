@@ -4378,7 +4378,20 @@ AGREGADO por praia berçário e marcado como estimado. **Nunca criar eclosão ou
 - Quadro único `js/biomonitor-fechamento.js` (`bioFechamentoHTML`): relatório, Relatório Científico e aba Dados do app.
 - Estado anterior dos registros alterados em `bio_fechamento_398_backup` (sem acesso pelo cliente). Lote repetido de berçário
   = `cancelado` E sem ninho/berçário/grupo/temporada, porque as RPCs não filtram `cancelado`.
-- Guardas: `tests/biomonitor-fechamento.test.js`, `supabase/tests/biomonitor/30_taxas_temporada.sql`.
+- **Corrigir o nascimento na mesa = `biomonitor_corrigir_nascimento()`** (migration 444, botão na Validação de Ninhos, só quem edita o módulo). Mudar os vivos muda junto o lote do berçário e a
+  soltura: nos três o número é o mesmo, e é isso que mantém contados + estimados = 6.500. Os números antigos vão para `ninhos_validacao_historico.mudancas`.
+  - Depois da correção (`eclosoes_ninho.corrigido_em`), o envio atrasado de um celular não traz o número velho de volta (gatilhos `trg_*_z_*nascimento_corrigido` e `trg_eclosao_z_corrigida`).
+  - "Contagem não fecha" = coluna `a_conferir` de `vw_ninho_eclosao`, nunca conta própria na tela. Conferido e mantido (`diferenca_aceita`) sai da lista.
+- Guardas: `tests/biomonitor-fechamento.test.js`, `tests/validacoes-mesa.test.js`, `supabase/tests/biomonitor/30_taxas_temporada.sql` e `40_corrigir_nascimento.sql`.
+
+## Regra do sistema — impressão dos relatórios do Biomonitor (28/12/2026)
+Relatórios, Relatório Científico e Comparativo usam a mesma folha: `css/biomonitor-impressao.css` (A4 em pé) e `js/biomonitor-impressao.js`. Nunca `@media print` na folha da tela.
+- **O gráfico é uma imagem do tamanho da tela.** Ao imprimir, a folha vale por um instante também na tela, com a página em 182 mm, e cada gráfico é redesenhado nessa largura; depois tudo volta.
+- O que cortava: caixa com rolagem (é fatiada entre páginas), coluna `1fr` com gráfico dentro (não encolhe: usar `minmax(0, 1fr)`) e o recuo animado do menu (a medida saía 240 px menor).
+- O que a página precisa fazer antes da medida vai em `bioImpressaoAntes(fn)`: a ordem dos `beforeprint` na `window` é a de registro, mesmo com captura.
+- Timbre = `bioImpressaoTimbreHTML`. Na aba Mapa, Imprimir abre a folha do mapa.
+- Guarda: `tests/fixtures/impressao.js` mede a página no instante da impressão (largura, rolagem, gráfico, legenda, bloco maior que a folha), usada por
+  `tests/biomonitor-impressao.test.js` e `tests/biomonitor-relatorio-cientifico.test.js`. Usar sempre com `tests/fixtures/biomonitor-relatorio.js` (nomes compridos e todos os gráficos).
 
 ## Biomonitor — Anomalias congênitas em filhotes (migration 321)
 Registro de eclosão ganhou contador `filhotes_anomalia` (SUBCONJUNTO

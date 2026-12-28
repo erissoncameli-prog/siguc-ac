@@ -1,0 +1,108 @@
+/* Impressão dos relatórios do Biomonitor (Relatórios, Relatório Científico e Comparativo). Ligada com media="print".
+   js/biomonitor-impressao.js a liga para a tela só durante a impressão, para os gráficos serem redesenhados na largura do papel.
+   Três cuidados que evitam corte:
+   · caixa com rolagem (overflow) não se parte entre páginas, é fatiada: aqui tudo é overflow visible;
+   · dentro de display flex o navegador ignora "não separe o título do texto": as colunas viram bloco;
+   · no papel a "janela" tem 182 mm: as colunas das grades são ditas aqui, sem depender de @media de largura. */
+@page {
+  size: A4 portrait; margin: 14mm 14mm 15mm;
+  @bottom-left  { content: "Governo do Estado do Acre · SEMA · Sigabio"; font: 8px sans-serif; color: #6B7280; }
+  @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8px sans-serif; color: #6B7280; }
+}
+
+/* ── Só o relatório vai para o papel ── */
+.sidebar, .sidebar-overlay, .topbar, .mobile-menu-btn, #siguc-progress-bar, .rel-filtros, .rel-tabs, .rel-nav, .ac-filtros, .no-print, .ac-indice, .ac-doc-head,
+.rel-fichas-cab, .rel-ficha input, .mapa-slide-panel, .mapa-comp-bar, .mapa-panel-esq, .mapa-filtros-ponto, .modal-overlay, .mesa-ov:not(.mapa-outer), .guia-fab, .gt-dica, .gt-tabela, .btn, .bfe-taxas a,
+body > div[style*="z-index: 9999"] { display: none !important; }
+html, body, body.mesa, #app, .app-layout, .main-content, .page-body, .fade-in, .ac-papel { background: #fff !important; }
+html, body, #app, .app-layout, .main-content, .page-body, .fade-in, .rel-tab-pane:not([hidden]), .ac-papel, .ac-doc {
+  display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  width: auto !important; max-width: none !important; min-height: 0 !important; height: auto !important; overflow: visible !important; animation: none !important; transform: none !important; }
+* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important;
+  transition: none !important; }   /* o recuo do menu some animado: sem isto o gráfico era medido 240 px mais estreito */
+
+/* ── Timbre (Relatórios; o Científico tem capa própria) ── */
+.bio-imp-cab { display: block !important; margin-bottom: 14px; }
+.bio-imp-timbre { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; border-bottom: 1.5px solid #111827; }
+.bio-imp-timbre img { flex: 0 0 auto; max-width: 110px; height: 44px; object-fit: contain; }
+.bio-imp-timbre div { flex: 1; text-align: center; font-size: 9.5px; line-height: 1.45; color: #374151; }
+.bio-imp-timbre b { display: block; font-size: 12px; color: #111827; }
+.bio-imp-cab h1 { margin: 10px 0 2px; font: 700 18px/1.25 var(--font-sans, 'DM Sans', sans-serif); color: #111827; }
+.bio-imp-cab p { margin: 0; font-size: 10.5px; color: #4B5563; }
+
+/* ── O que não se parte, e título que não fica sozinho ── */
+.rel-chart-card, .painel-card, .rel-kpi, .rel-taxa-card, .painel-kpi, .berc-kpi, .rel-postura-est, .rel-ficha, .bfe-topo, .bfe-barra, .bfe-linhas > div,
+.ac-chart-wrap, .ac-fase-card, .ac-esp-card, .ac-fig, .ac-kpi, .ac-kpis, .ac-rec, .ac-achados, .ac-flag, .ac-sec-head, .ac-parte-head, tr,
+.table-wrap:not(:has(tbody tr:nth-child(13))), .rel-table-wrap:not(:has(tbody tr:nth-child(13))) { break-inside: avoid !important; }
+.rel-sec-title, .rel-sub-tit, .rel-sub-nota, .rel-chart-title, .rel-chart-sub, .painel-card h3, .painel-card .cap, .bfe-tit, .ac-sec-head, .ac-parte-head, .ac-mini-title, h2, h3, h4 { break-after: avoid !important; }
+.ac-fine, .rel-nota-tab { break-before: avoid; }
+p, li, dd { orphans: 3; widows: 3; }
+
+/* ── Tabelas: cabem na folha e repetem o cabeçalho ── */
+.table-wrap, .rel-table-wrap, .bfe-rolar, .ac-tw, .rel-chart-card, .painel-card { overflow: visible !important; }
+thead { display: table-header-group; }
+.rel-table-wrap { border: 1px solid #D1D5DB !important; border-radius: 4px; background: #fff !important; }
+.rel-table { font-size: 9px; }
+.rel-table thead th { position: static !important; padding: 4px 4px !important; font-size: 8px !important; letter-spacing: 0 !important; white-space: normal !important; background: #EEF2EF !important; color: #374151 !important; }
+.rel-table tbody td { padding: 3px 4px !important; }
+.rel-table td.num, .rel-table td.rate { white-space: nowrap; }
+.ac-table { font-size: 10.5px; }
+.ac-table th { font-size: 8.5px; }
+.ac-table th, .ac-table td { padding: 5px 7px; }
+
+/* ── Resultado da temporada: cabe na primeira página ── */
+.bfe { font-size: 11.5px; line-height: 1.4; }
+.bfe-tab { font-size: 11.5px; }
+.bfe-tab th, .bfe-tab td, .bfe-linhas > div { padding-top: 5px; padding-bottom: 5px; }
+.bfe-tab thead th, .bfe-nota { font-size: 10.5px; }
+.bfe + .bfe { margin-top: 14px; }
+
+/* ── Relatórios: grades na largura do papel ── */
+.rel-chart-card, .painel-card, .rel-kpi, .rel-taxa-card, .painel-kpi { background: #fff !important; border: 1px solid #D1D5DB !important; border-radius: 6px !important; padding: 9px 11px !important; }
+.rel-sec { margin-bottom: 18px; }
+.rel-sec-title { color: #14532D !important; }
+.painel-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.painel-grid, .painel-charts, .rel-charts-row, .rel-charts-row.triple { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+#sec-descartes .painel-grid { align-items: start !important; }
+.painel-charts > :last-child:nth-child(odd), .rel-charts-row > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.rel-kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 7px !important; }
+.painel-grid .rel-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.rel-kpi, .rel-chart-card, .painel-card { min-width: 0 !important; }
+.rel-taxa-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 7px !important; }
+.berc-kpi-row { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 7px !important; }
+.mapa-outer { display: block !important; height: auto !important; border: 0 !important; }
+.mapa-area { height: 170mm !important; }
+
+/* ── Científico: colunas viram bloco, com o mesmo respiro ── */
+.ac-corpo, .ac-parte, .ac-sec, .ac-fig, .ac-flag, .ac-achados, .ac-achados ul { display: block !important; }
+.ac-parte { padding: 0 !important; }
+.ac-parte + .ac-parte { break-before: page; margin: 0 !important; border: 0 !important; }
+.ac-parte > * + *, .ac-sec + .ac-sec { margin-top: 18px; }
+.ac-sec > * + * { margin-top: 9px; }
+.ac-fig > * + *, .ac-achados > * + * { margin-top: 6px; }
+.ac-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.ac-chart-wrap { height: 210px !important; overflow: visible !important; }
+
+/* Gráfico: já redesenhado no tamanho certo; se o navegador não avisou da impressão, ao menos encolhe sem deformar. */
+html:not(.bio-imp-pronta) canvas { width: 100% !important; height: auto !important; max-height: none !important; }
+.bio-imp-vazio canvas { display: none !important; }
+.bio-imp-vazio::after { content: "Sem dados neste filtro."; display: block; padding: 34px 8px; text-align: center; font-size: 11px; color: #4B5563; }
+
+/* ── Capa do Científico ── */
+#ac-capa:not(:empty) { display: flex !important; flex-direction: column; min-height: 262mm; break-after: page; text-align: center; }
+.ac-capa-logos { display: flex; justify-content: space-between; align-items: center; margin: 4mm 0 14px; }
+.ac-capa-logos img { height: 62px; max-width: 150px; object-fit: contain; }
+.ac-capa-hier { border-bottom: 2px solid #111827; padding-bottom: 12px; }
+.ac-capa-hier .l1 { font-size: 10px; color: #6B7280; text-transform: uppercase; letter-spacing: .06em; }
+.ac-capa-hier .l2 { font-size: 14px; font-weight: 700; color: #111827; margin-top: 3px; }
+.ac-capa-hier .l3 { font-size: 11px; color: #4B5563; }
+.ac-capa-mid { margin: auto 0; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.ac-capa-tipo { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #1A6B8C; }
+.ac-capa-titulo { font: 700 28px/1.2 var(--font-sans, 'DM Sans', sans-serif); color: #111827; margin: 6px 0 0; }
+.ac-capa-sub { font-size: 14px; color: #4B5563; }
+.ac-capa-temp { margin-top: 16px; font-size: 18px; font-weight: 700; color: #1A6B8C; }
+.ac-capa-meta { width: auto !important; margin: 18px auto 0; border-collapse: collapse; font-size: 11px; }
+.ac-capa-meta td { border: 1px solid #E5EBF0 !important; padding: 5px 12px; text-align: left; }
+.ac-capa-meta td:first-child { color: #6B7280; font-weight: 600; background: #F9FAFB; }
+.ac-capa-rodape { margin-top: auto; font-size: 9px; color: #6B7280; line-height: 1.6; border-top: 1px solid #E5EBF0; padding-top: 8px; }
+.ac-capa-aviso { font-style: italic; margin-top: 4px; }

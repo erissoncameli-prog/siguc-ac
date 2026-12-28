@@ -69,23 +69,6 @@ function acDestruirCharts() {
   _acCharts = {}
 }
 
-// Chart.js só redimensiona via ResizeObserver, que nem sempre dispara na
-// transição para impressão — sem isso o canvas sai cortado no PDF.
-let _acPrintBound = false
-function acBindPrintResize() {
-  if (_acPrintBound) return
-  _acPrintBound = true
-  const resizeTodos = () => Object.values(_acCharts).forEach(c => { try { c.resize() } catch (_) {} })
-  window.addEventListener('beforeprint', resizeTodos)
-  window.addEventListener('afterprint', resizeTodos)
-  if (window.matchMedia) {
-    const mq = window.matchMedia('print')
-    const onChange = (e) => { if (e.matches) resizeTodos() }
-    if (mq.addEventListener) mq.addEventListener('change', onChange)
-    else if (mq.addListener) mq.addListener(onChange)
-  }
-}
-acBindPrintResize()
 
 // ── Selos (observado · referência · estimado) ──────────────────────
 const AC_SELO = {
@@ -737,7 +720,7 @@ function acSecInteranual(ctx) {
   const anos = ctx.dados.por_ano || []
   const bc = window.BIO_CONTEXTO || {}
   if (anos.length < 2) {
-    return acSec('interanual', 'Comparação interanual', 'Linha de base em construção', `<div class="ac-flag ac-flag-info">Há <strong>${anos.length || 0}</strong> ano(s) de dados no sistema. A série ganha significado a cada nova temporada — para comparar temporadas, marque duas ou mais no filtro e gere o Relatório Comparativo. Referência histórica: o Programa Quelônios da Amazônia (desde ${bc.pqa_criacao || 1979}) já soltou mais de <strong>${acFmt(bc.pqa_filhotes_acumulados)}</strong> filhotes <span class="ac-cite">[ref.]</span>.</div>`)
+    return acSec('interanual', 'Comparação interanual', 'Linha de base em construção', `<div class="ac-flag ac-flag-info"><span>Há <strong>${anos.length || 0}</strong> ano(s) de dados no sistema. A série ganha significado a cada nova temporada — para comparar temporadas, marque duas ou mais no filtro e gere o Relatório Comparativo. Referência histórica: o Programa Quelônios da Amazônia (desde ${bc.pqa_criacao || 1979}) já soltou mais de <strong>${acFmt(bc.pqa_filhotes_acumulados)}</strong> filhotes <span class="ac-cite">[ref.]</span>.</span></div>`)
   }
   const linhas = anos.map(a => `<tr><td>${a.ano}</td><td class="num">${acFmt(a.ninhos)}</td><td class="num">${acFmt(a.filhotes)}</td><td class="num">${acPct(a.taxa_eclosao_pct)}</td></tr>`).join('')
   const corpo = `<p class="ac-prosa">Tendência robusta exige várias temporadas; leia as variações como sinais, não como conclusões.</p>
