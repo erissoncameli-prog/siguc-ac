@@ -503,7 +503,8 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       itens: [
         { id: 'usuarios',                 href: '../pages/usuarios.html',                 label: t('nav.usuarios') },
         { id: 'estrutura-organizacional', href: '../pages/estrutura-organizacional.html', label: 'Estrutura Org.' },
-        { id: 'configuracoes',            href: '../pages/configuracoes.html',            label: t('nav.configuracoes') },
+        // A página e o banco só aceitam o Super Admin (config_escrita_admin): os outros não veem o item
+        { id: 'configuracoes',            href: '../pages/configuracoes.html',            label: t('nav.configuracoes'), perfis: ['super_admin'] },
         { id: 'saude-sistema',            href: '../pages/saude-sistema.html',            label: 'Saúde do Sistema' },
       ]
     },

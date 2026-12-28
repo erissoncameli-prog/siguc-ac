@@ -3670,6 +3670,8 @@ quebra):
 - **Só o Super Admin cadastra usuário e muda perfil** (decisão do dono, migration 437, 28/12/2026): gatilho `usuarios_travar_campos_sensiveis`, policy de INSERT e a rotina
   `admin-criar-usuario`. O Gestor edita os outros dados e desativa. Acesso de campo (brigadista, motorista, monitor) segue com quem cuida do módulo, pela rotina do servidor, que é a
   única sem trava. Guarda: `supabase/tests/usuarios/10_perfil.sql`.
+- **Configurações só para o Super Admin** (decisão do dono, 28/12/2026): menu, página e banco. `config_sistema` é lida até sem login (logos, tela de entrada): nunca guardar nela dado
+  pessoal nem segredo.
 
 **Regra permanente, vale a partir de agora**: policy nova que decide
 acesso a MÓDULO usa `pode_ver`/`pode_editar`, nunca `perfil = '...'`

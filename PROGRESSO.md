@@ -6,7 +6,8 @@
 ## Estado atual — 28/12/2026
 
 - **Só o Super Admin cadastra usuário e muda perfil (28/12, pedido do dono)**: migration 437 JÁ aplicada (`supabase/tests/usuarios/10_perfil.sql` passou). O Gestor continua editando cargo,
-  telefone e UC e desativando contas. **Falta o "sim" para a `main`**: tela Usuários (some "Novo usuário", perfil travado) e a rotina `admin-criar-usuario`, que até lá ainda aceita o Gestor.
+  telefone e UC e desativando contas. Tela Usuários e rotina `admin-criar-usuario` na `main`. Configurações saiu do menu de quem não é Super Admin (a página e o banco já recusavam).
+  **Achado, não mudado**: `config_sistema` é lida sem login; a lista de e-mails do relatório de rios (hoje vazia) ficaria visível se fosse preenchida.
 - **Mais seis cadastros em colunas (28/12, na `main` com o "sim" do dono)**: 2ª parte da etapa 5 do plano
   `docs/visual/plano-listas.md`: Veículos e Motoristas, Contratos, Inspeções, Pontos e Laboratórios da Água, Plataformas de Coleta e Questionários. Ajuda das seis refeita. Sem
   mudança em `pwa/sw.js`.
