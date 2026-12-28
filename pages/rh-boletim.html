@@ -42,7 +42,7 @@
     return
   }
   const podeEditar = nivel === 'editar'
-  const hoje = new Date().toISOString().slice(0, 10)
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Rio_Branco' })   // o dia do Acre, como em rh_relatorio_diario
 
   document.getElementById('app').innerHTML =
     gerarLayout('Boletim do Tempo / Relatório Hidrometeorológico', 'rh-boletim') +
@@ -333,7 +333,7 @@
   async function calcularChuvaMes(data) {
     const inicio = data.slice(0, 8) + '01'
     const { data: medicoes, error } = await db.from('rh_medicoes').select('estacao_id,chuva_mm,data_hora')
-      .gte('data_hora', inicio).lte('data_hora', data + 'T23:59:59')
+      .gte('data_hora', inicio + 'T00:00:00-05:00').lte('data_hora', data + 'T23:59:59-05:00')
     if (error) throw error
     const { data: estacoes } = await db.from('rh_estacoes').select('id,nome')
     const porId = {}
