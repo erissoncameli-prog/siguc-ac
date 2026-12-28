@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+import { recusaDaConta } from "../_shared/conta.ts"
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -49,17 +50,16 @@ async function provisionar(admin: ReturnType<typeof createClient>, brig: Brig, e
     const jaExiste = createErr.status === 422 || /already.*(registered|exists)/i.test(createErr.message)
     if (!jaExiste) throw createErr
 
-    // E-mail já existe no Auth — adota cadastros órfãos/incompletos, mas
-    // nunca uma conta que pertence a outro perfil do sistema
+    // E-mail já existe no Auth: só aproveita conta sem dono (_shared/conta.ts)
     const idExistente = await obterIdAuthPorEmail(admin, email)
     if (!idExistente) throw new Error(`${email}: já registrado no Auth, mas não encontrado`)
 
-    const { data: contaExistente } = await admin.from("usuarios").select("id, perfil").eq("id", idExistente).maybeSingle()
-    if (contaExistente && contaExistente.perfil !== "brigadista") {
-      throw new Error(`${email}: já pertence a outro usuário do sistema`)
-    }
-    const { data: outroBrig } = await admin.from("brigadistas").select("id").eq("usuario_id", idExistente).neq("id", brig.id).maybeSingle()
-    if (outroBrig) throw new Error(`${email}: já vinculado a outro brigadista`)
+    const recusa = await recusaDaConta(admin, idExistente, {
+      tabela: "brigadistas", id: brig.id,
+      aceitaUsuario: (perfil) => perfil === "brigadista",
+      saida: "Use outro e-mail. Sem e-mail na ficha, o login é o CPF.",
+    })
+    if (recusa) throw new Error(`${email}: ${recusa}`)
 
     const { error: updErr } = await admin.auth.admin.updateUserById(idExistente, {
       password: senha, email_confirm: true, user_metadata: { nome: brig.nome_completo },

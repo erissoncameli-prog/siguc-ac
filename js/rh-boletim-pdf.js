@@ -125,7 +125,7 @@ async function rhBoletimMontarPdf(b, ctxDados, cab, protocolo) {
       if (focosAnual.resumo.ranking.length) {
         _agpdfTabela(ctx, {
           head: [['Município', 'Focos no ano']],
-          body: focosAnual.resumo.ranking.map(r => [r.municipio, String(r.total)]),
+          body: focosAnual.resumo.ranking.map(r => [r.municipio, rhBoletimMil(r.total)]),
           columnStyles: { 1: { halign: 'right' } },
         })
       }
@@ -135,7 +135,7 @@ async function rhBoletimMontarPdf(b, ctxDados, cab, protocolo) {
       if (focosMensal.resumo.ranking.length) {
         _agpdfTabela(ctx, {
           head: [['Município', 'Focos no mês']],
-          body: focosMensal.resumo.ranking.map(r => [r.municipio, String(r.total)]),
+          body: focosMensal.resumo.ranking.map(r => [r.municipio, rhBoletimMil(r.total)]),
           columnStyles: { 1: { halign: 'right' } },
         })
       }

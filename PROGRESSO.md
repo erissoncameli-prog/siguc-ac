@@ -12,9 +12,11 @@
   não se editavam; aditivo não mudava o saldo do contrato; quem só vê a Frota não abria Inspeções; importar leituras de rio errava a hora em cinco horas e o ponto decimal, e punha
   leitura de uma estação em outra; comunidade tirada de uso sumia e não voltava; duas pessoas no mesmo rascunho de questionário, a última apagava a outra; "Reabrir" campanha com o prazo
   vencido nunca funcionava; a lista de fichas parava em 1.000 sem avisar.
-  **No servidor, com o "sim" do dono**: o relatório diário dos rios conta o dia do Acre, não mais das 19h às 19h (migration 436, JÁ aplicada); gerar acesso de motorista só aproveita conta
-  sem dono (`gerar-login-motorista`, publicada pelo deploy da `main`).
-  **Achado, não mudado**: as cotas de estiagem não geram aviso; o Boletim do Tempo lê só 1.000 focos do ano (há 2.711 em 2026), então os números de fogo dele saem menores.
+  **No servidor, com o "sim" do dono**: o relatório diário dos rios conta o dia do Acre, não mais das 19h às 19h (migration 436, JÁ aplicada); gerar acesso de motorista e de brigadista
+  só aproveita conta sem dono (publicadas pelo deploy da `main`).
+  **Boletim do Tempo, também com o "sim"**: contava só 1.000 focos do ano (há 2.711 em 2026); agora conta todos e diz desde quando há dados (03/07/2026). Os 4 boletins gravados são rascunhos:
+  nenhum saiu com número errado.
+  **Achado, não mudado**: as cotas de estiagem não geram aviso.
   **Dados que faltam**: 5 veículos sem Renavam nem documentos; 4 motoristas sem os dados da CNH; 1 contrato ativo com a vigência encerrada; 24 das 25 estações sem local e nenhuma
   leitura; 16 dos 17 pontos da Água com o local a confirmar.
 - **Seis telas de cadastro em colunas (27/12, na `main` com o "sim" do dono)**: 1ª parte da etapa 5 do plano

@@ -1601,8 +1601,8 @@ Campo, Validação de Ninhos e Equipamentos do Biomonitor; as próximas telas e 
   - A lista abre pelo que falta resolver no cadastro (documento vencido, sem local, sem perguntas). Os prazos da Frota são os de `js/frota-mesa.js` (`frmVencendo`, 30 dias), os
     mesmos do aviso automático.
   - Campo aceita `sug()` (sugestões da lista) e `limpa(texto)` (antes de gravar). `gravar` que devolve `{ desistiu: true }` mantém o formulário aberto sem erro.
-  - **Gerar acesso só aproveita conta sem dono** (`recusaDaConta`, em `supabase/functions/gerar-login-motorista/conta.ts`); quem já tem conta é ligado a ela pela tela. Guarda:
-    `tests/acesso-motorista.test.js`.
+  - **Gerar acesso só aproveita conta sem dono** (`recusaDaConta`, em `supabase/functions/_shared/conta.ts`, usada por motorista e brigadista); cadastro novo com acesso próprio entra
+    na lista `DONOS`. Guarda: `tests/acesso-conta.test.js`.
   - Lugar no mapa = `cadLugar`/`cadMapaLugar` (`js/cadastro-mapa.js`): coordenada digitada e alfinete são o mesmo campo.
   - Janela que grava e continua aberta chama `salvo()` do `imtJanela`, senão pergunta por mudança que já foi guardada.
   - Hodômetro e vínculo de conta só vão ao banco se a pessoa mudou: antes, salvar qualquer coisa do veículo regravava o hodômetro que os apps já tinham avançado.
@@ -3576,6 +3576,7 @@ vazão) da ANA/estado/terceiros. Plano completo em
   Importar planilha: hora escrita é a do Acre, ponto com menos de três casas é decimal, e leitura de estação que a planilha não identifica fica de fora, dita na tela.
   As cotas de estiagem aparecem na ficha; o aviso automático segue só para as de cheia.
 - **O dia é o do Acre** (migration 436): `rh_relatorio_diario` e o Boletim contam da meia-noite à meia-noite daqui. Guarda: `supabase/tests/rh/10_relatorio_diario.sql`.
+- **Boletim do Tempo**: focos e chuva são lidos inteiros (`rhBoletimTudo`), e o período do texto começa no primeiro dia de focos que o SIGUC tem (03/07/2026). Guarda: `tests/rh-boletim.test.js`.
 - Guarda: `tests/rh-estacoes.test.js` (22) — cota nunca calculada no cliente, sem-cota nunca vira
   "normal", planilha nunca inventa data.
 - `pwa/sw.js`: agua v20 → v21 (`agua-relatorio-dados.js`,

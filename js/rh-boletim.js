@@ -95,22 +95,58 @@ function rhBoletimFocosRanking(focosClassificados, limite) {
 // focos... O município de X lidera o ranking com total de Y focos,
 // seguido do município de Z com W focos e A com B focos."
 function rhBoletimFocosTexto(resumo, periodoTxt) {
+  if (!periodoTxt) return 'Sem dados de focos de calor para este período no SIGUC.'
   if (!resumo || !resumo.total) {
     return `Nenhum foco de calor registrado no período (${periodoTxt}).`
   }
   const top = resumo.ranking.slice(0, 3)
   let liderancaTxt = ''
   if (top.length) {
-    liderancaTxt = ` O município de ${top[0].municipio} lidera o ranking com total de ${top[0].total} foco(s)`
+    liderancaTxt = ` O município de ${top[0].municipio} lidera o ranking com total de ${rhBoletimMil(top[0].total)} foco(s)`
     if (top.length > 1) {
-      const seguintes = top.slice(1).map(r => `${r.municipio} com ${r.total} foco(s)`)
+      const seguintes = top.slice(1).map(r => `${r.municipio} com ${rhBoletimMil(r.total)} foco(s)`)
       liderancaTxt += `, seguido do município de ${seguintes.join(' e ')}`
     }
     liderancaTxt += '.'
   }
-  return `Houve registro total de ${resumo.total} foco(s) de calor no período (${periodoTxt})` +
+  return `Houve registro total de ${rhBoletimMil(resumo.total)} foco(s) de calor no período (${periodoTxt})` +
     (resumo.semMunicipio ? `, sendo ${resumo.semMunicipio} sem município identificado` : '') +
     '.' + liderancaTxt
+}
+
+const rhBoletimMil = n => Number(n).toLocaleString('pt-BR')
+
+// A API devolve no máximo 1.000 linhas por pedido, sem avisar: lê de 1.000 em 1.000 até acabar.
+async function rhBoletimTudo(montar) {
+  const tudo = []
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await montar().range(de, de + 999)
+    if (error) throw error
+    tudo.push(...(data || []))
+    if (!data || data.length < 1000) return tudo
+  }
+}
+// Do primeiro minuto do dia `de` ao último do dia `ate`, na hora do Acre (como rh_relatorio_diario)
+const rhBoletimInicio = dia => dia + 'T00:00:00-05:00'
+const rhBoletimFim = dia => dia + 'T23:59:59.999-05:00'
+
+// Focos do ano e do mês até o dia `data`. O texto só promete o período que o SIGUC tem: se a coleta de focos começou depois
+// de 1º de janeiro (ou do dia 1º do mês), o período começa no primeiro dia coletado.
+async function rhBoletimFocos(db, data) {
+  const [linhas, { data: [primeiro] = [], error }] = await Promise.all([
+    rhBoletimTudo(() => db.from('focos_calor').select('lat,lon,data_hora').gte('data_hora', rhBoletimInicio(data.slice(0, 4) + '-01-01')).lte('data_hora', rhBoletimFim(data)).order('data_hora').order('id')),
+    db.from('focos_calor').select('data_hora').order('data_hora').limit(1),
+  ])
+  if (error) throw error
+  const focos = rhBoletimFocosClassificar(linhas)
+  const base = primeiro && new Date(primeiro.data_hora).toLocaleDateString('en-CA', { timeZone: 'America/Rio_Branco' })
+  const parte = inicio => {
+    const de = base > inicio ? base : inicio, desde = Date.parse(rhBoletimInicio(inicio))
+    const resumo = rhBoletimFocosRanking(focos.filter(f => Date.parse(f.data_hora) >= desde), 10)
+    const periodo = base && de <= data ? `${de.slice(8)}/${de.slice(5, 7)} a ${rhBoletimDataTxt({ data_referencia: data })}` : ''
+    return { resumo, texto: rhBoletimFocosTexto(resumo, periodo) }
+  }
+  return { anual: parte(data.slice(0, 4) + '-01-01'), mensal: parte(data.slice(0, 8) + '01') }
 }
 
 // ── Chuva acumulada por estação (bloco "Gráfico 2/3" do original) ──
