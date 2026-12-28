@@ -1,0 +1,2171 @@
+{
+    "admin": {
+        "n": 19,
+        "id": "00000000-0000-4000-9000-000000000001",
+        "autor": "Gestor de Fora",
+        "geral": {
+            "n": 19,
+            "enps": -58,
+            "sintonia": 50,
+            "por_pergunta": {
+                "q1": {
+                    "n": 19,
+                    "conta": [
+                        0,
+                        3,
+                        8,
+                        5,
+                        3
+                    ],
+                    "media": 3.42,
+                    "dispersao": 0.94,
+                    "media_ajustada": 3.42
+                },
+                "q2": {
+                    "n": 19,
+                    "conta": [
+                        0,
+                        3,
+                        5,
+                        11,
+                        0
+                    ],
+                    "media": 3.42,
+                    "dispersao": 0.75,
+                    "media_ajustada": 3.42
+                },
+                "q3": {
+                    "n": 19,
+                    "conta": [
+                        5,
+                        3,
+                        2,
+                        1,
+                        8
+                    ],
+                    "media": 3.21,
+                    "dispersao": 1.70,
+                    "media_ajustada": 3.21
+                },
+                "q4": {
+                    "n": 19,
+                    "conta": [
+                        0,
+                        6,
+                        5,
+                        8,
+                        0
+                    ],
+                    "media": 3.11,
+                    "dispersao": 0.85,
+                    "media_ajustada": 3.11
+                },
+                "q5": {
+                    "n": 19,
+                    "conta": [
+                        0,
+                        6,
+                        9,
+                        4,
+                        0
+                    ],
+                    "media": 2.89,
+                    "dispersao": 0.72,
+                    "media_ajustada": 2.89
+                },
+                "q6": {
+                    "n": 19,
+                    "enps": -58,
+                    "conta": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        5,
+                        2,
+                        6,
+                        2,
+                        2,
+                        2,
+                        0
+                    ],
+                    "media": 6.00
+                },
+                "texto": {
+                    "n": 4
+                }
+            },
+            "comprometimento": 55
+        },
+        "papel": "admin",
+        "token": "exemplo1",
+        "aberto": false,
+        "textos": {
+            "texto": [
+                "Reuniões mais curtas, com pauta enviada na véspera.",
+                "Avisar as mudanças de prioridade antes de a semana começar.",
+                "Mais visitas de campo.",
+                "Definir quem decide cada assunto. Hoje a mesma demanda passa por três pessoas e volta."
+            ]
+        },
+        "titulo": "Pulso de setembro de 2026",
+        "indices": {
+            "enps": -58,
+            "sintonia": 50,
+            "comprometimento": 55
+        },
+        "setores": [
+            {
+                "nome": "Departamento de Biodiversidade",
+                "chave": "DEBIO"
+            },
+            {
+                "nome": "Departamento de Recursos Hídricos",
+                "chave": "DERHQA"
+            },
+            {
+                "nome": "Departamento de UCs",
+                "chave": "DEUC"
+            },
+            {
+                "nome": "Diretoria de Meio Ambiente",
+                "chave": "DIMA"
+            },
+            {
+                "nome": "Gabinete",
+                "chave": "SECRETARIA"
+            },
+            {
+                "nome": "Brigadas",
+                "chave": "_brigadas"
+            },
+            {
+                "nome": "Monitores do Biomonitor",
+                "chave": "_monitores"
+            },
+            {
+                "nome": "Outro setor ou prefiro não dizer",
+                "chave": "_outro"
+            }
+        ],
+        "editores": [
+        ],
+        "fecha_em": null,
+        "liberado": true,
+        "criado_em": "2026-09-21T20:00:00+00:00",
+        "esperados": 30,
+        "perguntas": [
+            {
+                "tema": "Propósito",
+                "tipo": "escala",
+                "chave": "q1",
+                "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Dedicação",
+                "tipo": "escala",
+                "chave": "q2",
+                "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Mesma direção",
+                "tipo": "escala",
+                "chave": "q3",
+                "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Confiança",
+                "tipo": "escala",
+                "chave": "q4",
+                "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Condições",
+                "tipo": "escala",
+                "chave": "q5",
+                "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Recomendação",
+                "tipo": "nps",
+                "chave": "q6",
+                "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                "obrigatoria": true
+            },
+            {
+                "tema": "Uma mudança",
+                "tipo": "texto",
+                "chave": "texto",
+                "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                "obrigatoria": false
+            }
+        ],
+        "por_setor": [
+            {
+                "n": 6,
+                "enps": -50,
+                "setor": "DEBIO",
+                "sintonia": 55,
+                "por_pergunta": {
+                    "q1": {
+                        "n": 6,
+                        "media": 3.33,
+                        "dispersao": 1.25,
+                        "media_ajustada": 3.33
+                    },
+                    "q2": {
+                        "n": 6,
+                        "media": 3.67,
+                        "dispersao": 0.75,
+                        "media_ajustada": 3.67
+                    },
+                    "q3": {
+                        "n": 6,
+                        "media": 3.17,
+                        "dispersao": 1.46,
+                        "media_ajustada": 3.17
+                    },
+                    "q4": {
+                        "n": 6,
+                        "media": 3.50,
+                        "dispersao": 0.50,
+                        "media_ajustada": 3.50
+                    },
+                    "q5": {
+                        "n": 6,
+                        "media": 3.00,
+                        "dispersao": 0.58,
+                        "media_ajustada": 3.00
+                    },
+                    "q6": {
+                        "n": 6,
+                        "enps": -50,
+                        "media": 6.33
+                    }
+                },
+                "comprometimento": 58
+            },
+            {
+                "n": 6,
+                "enps": -33,
+                "setor": "DEUC",
+                "sintonia": 57,
+                "por_pergunta": {
+                    "q1": {
+                        "n": 6,
+                        "media": 3.67,
+                        "dispersao": 0.75,
+                        "media_ajustada": 3.67
+                    },
+                    "q2": {
+                        "n": 6,
+                        "media": 3.33,
+                        "dispersao": 0.47,
+                        "media_ajustada": 3.33
+                    },
+                    "q3": {
+                        "n": 6,
+                        "media": 3.00,
+                        "dispersao": 1.73,
+                        "media_ajustada": 3.00
+                    },
+                    "q4": {
+                        "n": 6,
+                        "media": 2.83,
+                        "dispersao": 0.90,
+                        "media_ajustada": 2.83
+                    },
+                    "q5": {
+                        "n": 6,
+                        "media": 2.67,
+                        "dispersao": 0.47,
+                        "media_ajustada": 2.67
+                    },
+                    "q6": {
+                        "n": 6,
+                        "enps": -33,
+                        "media": 6.50
+                    }
+                },
+                "comprometimento": 53
+            },
+            {
+                "n": 7,
+                "enps": -86,
+                "setor": "_demais",
+                "sintonia": 47,
+                "por_pergunta": {
+                    "q1": {
+                        "n": 7,
+                        "media": 3.29,
+                        "dispersao": 0.70,
+                        "media_ajustada": 3.29
+                    },
+                    "q2": {
+                        "n": 7,
+                        "media": 3.29,
+                        "dispersao": 0.88,
+                        "media_ajustada": 3.29
+                    },
+                    "q3": {
+                        "n": 7,
+                        "media": 3.43,
+                        "dispersao": 1.84,
+                        "media_ajustada": 3.43
+                    },
+                    "q4": {
+                        "n": 7,
+                        "media": 3.00,
+                        "dispersao": 0.93,
+                        "media_ajustada": 3.00
+                    },
+                    "q5": {
+                        "n": 7,
+                        "media": 3.00,
+                        "dispersao": 0.93,
+                        "media_ajustada": 3.00
+                    },
+                    "q6": {
+                        "n": 7,
+                        "enps": -86,
+                        "media": 5.29
+                    }
+                },
+                "comprometimento": 55
+            }
+        ],
+        "expectativa": null,
+        "n_perguntas": 7,
+        "encerrado_em": "2026-09-21T22:00:00+00:00",
+        "pergunta_setor": true,
+        "minha_expectativa": null
+    },
+    "lista": [
+        {
+            "n": 0,
+            "id": "00000000-0000-4000-9000-000000000006",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo6",
+            "aberto": true,
+            "titulo": "Pulso de janeiro de 2027",
+            "indices": null,
+            "fecha_em": null,
+            "liberado": false,
+            "criado_em": "2026-12-20T20:00:00+00:00",
+            "esperados": 30,
+            "n_perguntas": 7,
+            "encerrado_em": null,
+            "pergunta_setor": true
+        },
+        {
+            "n": 12,
+            "id": "00000000-0000-4000-9000-000000000005",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo5",
+            "aberto": true,
+            "titulo": "Encontro das brigadas",
+            "indices": null,
+            "fecha_em": "2099-01-10T23:00:00+00:00",
+            "liberado": false,
+            "criado_em": "2026-12-19T20:00:00+00:00",
+            "esperados": 30,
+            "n_perguntas": 7,
+            "encerrado_em": null,
+            "pergunta_setor": true
+        },
+        {
+            "n": 26,
+            "id": "00000000-0000-4000-9000-000000000004",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo4",
+            "aberto": false,
+            "titulo": "Pulso de dezembro de 2026",
+            "indices": {
+                "enps": 31,
+                "sintonia": 58,
+                "comprometimento": 65
+            },
+            "fecha_em": null,
+            "liberado": true,
+            "criado_em": "2026-12-15T20:00:00+00:00",
+            "esperados": 30,
+            "n_perguntas": 9,
+            "encerrado_em": "2026-12-16T20:00:00+00:00",
+            "pergunta_setor": true
+        },
+        {
+            "n": 3,
+            "id": "00000000-0000-4000-9000-000000000003",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo3",
+            "aberto": false,
+            "titulo": "Reunião geral de novembro",
+            "indices": null,
+            "fecha_em": null,
+            "liberado": false,
+            "criado_em": "2026-11-20T20:00:00+00:00",
+            "esperados": 30,
+            "n_perguntas": 7,
+            "encerrado_em": "2026-11-20T22:00:00+00:00",
+            "pergunta_setor": true
+        },
+        {
+            "n": 22,
+            "id": "00000000-0000-4000-9000-000000000002",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo2",
+            "aberto": false,
+            "titulo": "Pulso de outubro de 2026",
+            "indices": {
+                "enps": 0,
+                "sintonia": 50,
+                "comprometimento": 64
+            },
+            "fecha_em": null,
+            "liberado": true,
+            "criado_em": "2026-10-21T20:00:00+00:00",
+            "esperados": 30,
+            "n_perguntas": 7,
+            "encerrado_em": "2026-10-21T22:00:00+00:00",
+            "pergunta_setor": true
+        },
+        {
+            "n": 19,
+            "id": "00000000-0000-4000-9000-000000000001",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo1",
+            "aberto": false,
+            "titulo": "Pulso de setembro de 2026",
+            "indices": {
+                "enps": -58,
+                "sintonia": 50,
+                "comprometimento": 55
+            },
+            "fecha_em": null,
+            "liberado": true,
+            "criado_em": "2026-09-21T20:00:00+00:00",
+            "esperados": 30,
+            "n_perguntas": 7,
+            "encerrado_em": "2026-09-21T22:00:00+00:00",
+            "pergunta_setor": true
+        }
+    ],
+    "padrao": [
+        {
+            "tema": "Propósito",
+            "tipo": "escala",
+            "chave": "q1",
+            "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+            "indice": true,
+            "invertida": false,
+            "obrigatoria": true
+        },
+        {
+            "tema": "Dedicação",
+            "tipo": "escala",
+            "chave": "q2",
+            "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+            "indice": true,
+            "invertida": false,
+            "obrigatoria": true
+        },
+        {
+            "tema": "Mesma direção",
+            "tipo": "escala",
+            "chave": "q3",
+            "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+            "indice": true,
+            "invertida": false,
+            "obrigatoria": true
+        },
+        {
+            "tema": "Confiança",
+            "tipo": "escala",
+            "chave": "q4",
+            "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+            "indice": true,
+            "invertida": false,
+            "obrigatoria": true
+        },
+        {
+            "tema": "Condições",
+            "tipo": "escala",
+            "chave": "q5",
+            "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+            "indice": true,
+            "invertida": false,
+            "obrigatoria": true
+        },
+        {
+            "tema": "Recomendação",
+            "tipo": "nps",
+            "chave": "q6",
+            "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+            "obrigatoria": true
+        },
+        {
+            "tema": "Uma mudança",
+            "tipo": "texto",
+            "chave": "texto",
+            "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+            "obrigatoria": false
+        }
+    ],
+    "publico": {
+        "aberto": true,
+        "titulo": "Encontro das brigadas",
+        "setores": [
+            {
+                "nome": "Departamento de Biodiversidade",
+                "chave": "DEBIO"
+            },
+            {
+                "nome": "Departamento de Recursos Hídricos",
+                "chave": "DERHQA"
+            },
+            {
+                "nome": "Departamento de UCs",
+                "chave": "DEUC"
+            },
+            {
+                "nome": "Diretoria de Meio Ambiente",
+                "chave": "DIMA"
+            },
+            {
+                "nome": "Gabinete",
+                "chave": "SECRETARIA"
+            },
+            {
+                "nome": "Brigadas",
+                "chave": "_brigadas"
+            },
+            {
+                "nome": "Monitores do Biomonitor",
+                "chave": "_monitores"
+            },
+            {
+                "nome": "Outro setor ou prefiro não dizer",
+                "chave": "_outro"
+            }
+        ],
+        "perguntas": [
+            {
+                "tema": "Propósito",
+                "tipo": "escala",
+                "chave": "q1",
+                "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Dedicação",
+                "tipo": "escala",
+                "chave": "q2",
+                "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Mesma direção",
+                "tipo": "escala",
+                "chave": "q3",
+                "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Confiança",
+                "tipo": "escala",
+                "chave": "q4",
+                "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Condições",
+                "tipo": "escala",
+                "chave": "q5",
+                "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                "indice": true,
+                "invertida": false,
+                "obrigatoria": true
+            },
+            {
+                "tema": "Recomendação",
+                "tipo": "nps",
+                "chave": "q6",
+                "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                "obrigatoria": true
+            },
+            {
+                "tema": "Uma mudança",
+                "tipo": "texto",
+                "chave": "texto",
+                "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                "obrigatoria": false
+            }
+        ],
+        "encontrado": true,
+        "ja_respondeu": false
+    },
+    "detalhes": {
+        "00000000-0000-4000-9000-000000000001": {
+            "n": 19,
+            "id": "00000000-0000-4000-9000-000000000001",
+            "autor": "Pessoa de Teste",
+            "geral": {
+                "n": 19,
+                "enps": -58,
+                "sintonia": 50,
+                "por_pergunta": {
+                    "q1": {
+                        "n": 19,
+                        "conta": [
+                            0,
+                            3,
+                            8,
+                            5,
+                            3
+                        ],
+                        "media": 3.42,
+                        "dispersao": 0.94,
+                        "media_ajustada": 3.42
+                    },
+                    "q2": {
+                        "n": 19,
+                        "conta": [
+                            0,
+                            3,
+                            5,
+                            11,
+                            0
+                        ],
+                        "media": 3.42,
+                        "dispersao": 0.75,
+                        "media_ajustada": 3.42
+                    },
+                    "q3": {
+                        "n": 19,
+                        "conta": [
+                            5,
+                            3,
+                            2,
+                            1,
+                            8
+                        ],
+                        "media": 3.21,
+                        "dispersao": 1.70,
+                        "media_ajustada": 3.21
+                    },
+                    "q4": {
+                        "n": 19,
+                        "conta": [
+                            0,
+                            6,
+                            5,
+                            8,
+                            0
+                        ],
+                        "media": 3.11,
+                        "dispersao": 0.85,
+                        "media_ajustada": 3.11
+                    },
+                    "q5": {
+                        "n": 19,
+                        "conta": [
+                            0,
+                            6,
+                            9,
+                            4,
+                            0
+                        ],
+                        "media": 2.89,
+                        "dispersao": 0.72,
+                        "media_ajustada": 2.89
+                    },
+                    "q6": {
+                        "n": 19,
+                        "enps": -58,
+                        "conta": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            5,
+                            2,
+                            6,
+                            2,
+                            2,
+                            2,
+                            0
+                        ],
+                        "media": 6.00
+                    },
+                    "texto": {
+                        "n": 4
+                    }
+                },
+                "comprometimento": 55
+            },
+            "papel": "criador",
+            "token": "exemplo1",
+            "aberto": false,
+            "textos": {
+                "texto": [
+                    "Definir quem decide cada assunto. Hoje a mesma demanda passa por três pessoas e volta.",
+                    "Reuniões mais curtas, com pauta enviada na véspera.",
+                    "Mais visitas de campo.",
+                    "Avisar as mudanças de prioridade antes de a semana começar."
+                ]
+            },
+            "titulo": "Pulso de setembro de 2026",
+            "indices": {
+                "enps": -58,
+                "sintonia": 50,
+                "comprometimento": 55
+            },
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "editores": [
+            ],
+            "fecha_em": null,
+            "liberado": true,
+            "criado_em": "2026-09-21T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                }
+            ],
+            "por_setor": [
+                {
+                    "n": 6,
+                    "enps": -50,
+                    "setor": "DEBIO",
+                    "sintonia": 55,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 6,
+                            "media": 3.33,
+                            "dispersao": 1.25,
+                            "media_ajustada": 3.33
+                        },
+                        "q2": {
+                            "n": 6,
+                            "media": 3.67,
+                            "dispersao": 0.75,
+                            "media_ajustada": 3.67
+                        },
+                        "q3": {
+                            "n": 6,
+                            "media": 3.17,
+                            "dispersao": 1.46,
+                            "media_ajustada": 3.17
+                        },
+                        "q4": {
+                            "n": 6,
+                            "media": 3.50,
+                            "dispersao": 0.50,
+                            "media_ajustada": 3.50
+                        },
+                        "q5": {
+                            "n": 6,
+                            "media": 3.00,
+                            "dispersao": 0.58,
+                            "media_ajustada": 3.00
+                        },
+                        "q6": {
+                            "n": 6,
+                            "enps": -50,
+                            "media": 6.33
+                        }
+                    },
+                    "comprometimento": 58
+                },
+                {
+                    "n": 6,
+                    "enps": -33,
+                    "setor": "DEUC",
+                    "sintonia": 57,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 6,
+                            "media": 3.67,
+                            "dispersao": 0.75,
+                            "media_ajustada": 3.67
+                        },
+                        "q2": {
+                            "n": 6,
+                            "media": 3.33,
+                            "dispersao": 0.47,
+                            "media_ajustada": 3.33
+                        },
+                        "q3": {
+                            "n": 6,
+                            "media": 3.00,
+                            "dispersao": 1.73,
+                            "media_ajustada": 3.00
+                        },
+                        "q4": {
+                            "n": 6,
+                            "media": 2.83,
+                            "dispersao": 0.90,
+                            "media_ajustada": 2.83
+                        },
+                        "q5": {
+                            "n": 6,
+                            "media": 2.67,
+                            "dispersao": 0.47,
+                            "media_ajustada": 2.67
+                        },
+                        "q6": {
+                            "n": 6,
+                            "enps": -33,
+                            "media": 6.50
+                        }
+                    },
+                    "comprometimento": 53
+                },
+                {
+                    "n": 7,
+                    "enps": -86,
+                    "setor": "_demais",
+                    "sintonia": 47,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 7,
+                            "media": 3.29,
+                            "dispersao": 0.70,
+                            "media_ajustada": 3.29
+                        },
+                        "q2": {
+                            "n": 7,
+                            "media": 3.29,
+                            "dispersao": 0.88,
+                            "media_ajustada": 3.29
+                        },
+                        "q3": {
+                            "n": 7,
+                            "media": 3.43,
+                            "dispersao": 1.84,
+                            "media_ajustada": 3.43
+                        },
+                        "q4": {
+                            "n": 7,
+                            "media": 3.00,
+                            "dispersao": 0.93,
+                            "media_ajustada": 3.00
+                        },
+                        "q5": {
+                            "n": 7,
+                            "media": 3.00,
+                            "dispersao": 0.93,
+                            "media_ajustada": 3.00
+                        },
+                        "q6": {
+                            "n": 7,
+                            "enps": -86,
+                            "media": 5.29
+                        }
+                    },
+                    "comprometimento": 55
+                }
+            ],
+            "expectativa": null,
+            "n_perguntas": 7,
+            "encerrado_em": "2026-09-21T22:00:00+00:00",
+            "pergunta_setor": true,
+            "minha_expectativa": null
+        },
+        "00000000-0000-4000-9000-000000000002": {
+            "n": 22,
+            "id": "00000000-0000-4000-9000-000000000002",
+            "autor": "Pessoa de Teste",
+            "geral": {
+                "n": 22,
+                "enps": 0,
+                "sintonia": 50,
+                "por_pergunta": {
+                    "q1": {
+                        "n": 22,
+                        "conta": [
+                            0,
+                            3,
+                            8,
+                            8,
+                            3
+                        ],
+                        "media": 3.50,
+                        "dispersao": 0.89,
+                        "media_ajustada": 3.50
+                    },
+                    "q2": {
+                        "n": 22,
+                        "conta": [
+                            0,
+                            3,
+                            9,
+                            7,
+                            3
+                        ],
+                        "media": 3.45,
+                        "dispersao": 0.89,
+                        "media_ajustada": 3.45
+                    },
+                    "q3": {
+                        "n": 22,
+                        "conta": [
+                            2,
+                            5,
+                            3,
+                            5,
+                            7
+                        ],
+                        "media": 3.45,
+                        "dispersao": 1.37,
+                        "media_ajustada": 3.45
+                    },
+                    "q4": {
+                        "n": 22,
+                        "conta": [
+                            0,
+                            3,
+                            6,
+                            8,
+                            5
+                        ],
+                        "media": 3.68,
+                        "dispersao": 0.97,
+                        "media_ajustada": 3.68
+                    },
+                    "q5": {
+                        "n": 22,
+                        "conta": [
+                            0,
+                            1,
+                            9,
+                            6,
+                            6
+                        ],
+                        "media": 3.77,
+                        "dispersao": 0.90,
+                        "media_ajustada": 3.77
+                    },
+                    "q6": {
+                        "n": 22,
+                        "enps": 0,
+                        "conta": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            3,
+                            2,
+                            4,
+                            6,
+                            3,
+                            3
+                        ],
+                        "media": 7.45
+                    },
+                    "texto": {
+                        "n": 4
+                    }
+                },
+                "comprometimento": 64
+            },
+            "papel": "criador",
+            "token": "exemplo2",
+            "aberto": false,
+            "textos": {
+                "texto": [
+                    "Definir quem decide cada assunto. Hoje a mesma demanda passa por três pessoas e volta.",
+                    "Reuniões mais curtas, com pauta enviada na véspera.",
+                    "Mais visitas de campo.",
+                    "Avisar as mudanças de prioridade antes de a semana começar."
+                ]
+            },
+            "titulo": "Pulso de outubro de 2026",
+            "indices": {
+                "enps": 0,
+                "sintonia": 50,
+                "comprometimento": 64
+            },
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "editores": [
+            ],
+            "fecha_em": null,
+            "liberado": true,
+            "criado_em": "2026-10-21T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                }
+            ],
+            "por_setor": [
+                {
+                    "n": 8,
+                    "enps": 38,
+                    "setor": "DEUC",
+                    "sintonia": 55,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 8,
+                            "media": 3.50,
+                            "dispersao": 0.71,
+                            "media_ajustada": 3.50
+                        },
+                        "q2": {
+                            "n": 8,
+                            "media": 3.38,
+                            "dispersao": 0.86,
+                            "media_ajustada": 3.38
+                        },
+                        "q3": {
+                            "n": 8,
+                            "media": 3.50,
+                            "dispersao": 1.32,
+                            "media_ajustada": 3.50
+                        },
+                        "q4": {
+                            "n": 8,
+                            "media": 3.75,
+                            "dispersao": 0.66,
+                            "media_ajustada": 3.75
+                        },
+                        "q5": {
+                            "n": 8,
+                            "media": 3.88,
+                            "dispersao": 0.93,
+                            "media_ajustada": 3.88
+                        },
+                        "q6": {
+                            "n": 8,
+                            "enps": 38,
+                            "media": 8.38
+                        }
+                    },
+                    "comprometimento": 65
+                },
+                {
+                    "n": 6,
+                    "enps": -17,
+                    "setor": "DEBIO",
+                    "sintonia": 56,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 6,
+                            "media": 3.50,
+                            "dispersao": 0.76,
+                            "media_ajustada": 3.50
+                        },
+                        "q2": {
+                            "n": 6,
+                            "media": 3.00,
+                            "dispersao": 0.82,
+                            "media_ajustada": 3.00
+                        },
+                        "q3": {
+                            "n": 6,
+                            "media": 4.00,
+                            "dispersao": 1.15,
+                            "media_ajustada": 4.00
+                        },
+                        "q4": {
+                            "n": 6,
+                            "media": 4.17,
+                            "dispersao": 1.07,
+                            "media_ajustada": 4.17
+                        },
+                        "q5": {
+                            "n": 6,
+                            "media": 4.00,
+                            "dispersao": 0.58,
+                            "media_ajustada": 4.00
+                        },
+                        "q6": {
+                            "n": 6,
+                            "enps": -17,
+                            "media": 7.00
+                        }
+                    },
+                    "comprometimento": 68
+                },
+                {
+                    "n": 8,
+                    "enps": -25,
+                    "setor": "_demais",
+                    "sintonia": 47,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 8,
+                            "media": 3.50,
+                            "dispersao": 1.12,
+                            "media_ajustada": 3.50
+                        },
+                        "q2": {
+                            "n": 8,
+                            "media": 3.88,
+                            "dispersao": 0.78,
+                            "media_ajustada": 3.88
+                        },
+                        "q3": {
+                            "n": 8,
+                            "media": 3.00,
+                            "dispersao": 1.41,
+                            "media_ajustada": 3.00
+                        },
+                        "q4": {
+                            "n": 8,
+                            "media": 3.25,
+                            "dispersao": 0.97,
+                            "media_ajustada": 3.25
+                        },
+                        "q5": {
+                            "n": 8,
+                            "media": 3.50,
+                            "dispersao": 1.00,
+                            "media_ajustada": 3.50
+                        },
+                        "q6": {
+                            "n": 8,
+                            "enps": -25,
+                            "media": 6.88
+                        }
+                    },
+                    "comprometimento": 61
+                }
+            ],
+            "expectativa": null,
+            "n_perguntas": 7,
+            "encerrado_em": "2026-10-21T22:00:00+00:00",
+            "pergunta_setor": true,
+            "minha_expectativa": null
+        },
+        "00000000-0000-4000-9000-000000000003": {
+            "n": 3,
+            "id": "00000000-0000-4000-9000-000000000003",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo3",
+            "aberto": false,
+            "titulo": "Reunião geral de novembro",
+            "indices": null,
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "editores": [
+            ],
+            "fecha_em": null,
+            "liberado": false,
+            "criado_em": "2026-11-20T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                }
+            ],
+            "n_perguntas": 7,
+            "encerrado_em": "2026-11-20T22:00:00+00:00",
+            "pergunta_setor": true,
+            "minha_expectativa": null
+        },
+        "00000000-0000-4000-9000-000000000004": {
+            "n": 26,
+            "id": "00000000-0000-4000-9000-000000000004",
+            "autor": "Pessoa de Teste",
+            "geral": {
+                "n": 26,
+                "enps": 31,
+                "sintonia": 58,
+                "por_pergunta": {
+                    "q1": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            8,
+                            9,
+                            9
+                        ],
+                        "media": 4.04,
+                        "dispersao": 0.81,
+                        "media_ajustada": 4.04
+                    },
+                    "q2": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            9,
+                            9,
+                            8
+                        ],
+                        "media": 3.96,
+                        "dispersao": 0.81,
+                        "media_ajustada": 3.96
+                    },
+                    "q3": {
+                        "n": 26,
+                        "conta": [
+                            2,
+                            1,
+                            7,
+                            7,
+                            9
+                        ],
+                        "media": 3.77,
+                        "dispersao": 1.19,
+                        "media_ajustada": 3.77
+                    },
+                    "q4": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            7,
+                            12,
+                            7
+                        ],
+                        "media": 4.00,
+                        "dispersao": 0.73,
+                        "media_ajustada": 4.00
+                    },
+                    "q5": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            12,
+                            9,
+                            5
+                        ],
+                        "media": 3.73,
+                        "dispersao": 0.76,
+                        "media_ajustada": 3.73
+                    },
+                    "q6": {
+                        "n": 26,
+                        "enps": 31,
+                        "conta": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            4,
+                            3,
+                            7,
+                            4,
+                            8
+                        ],
+                        "media": 8.35
+                    },
+                    "onde": {
+                        "n": 26,
+                        "conta": [
+                            12,
+                            7,
+                            7
+                        ]
+                    },
+                    "peso": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            10,
+                            10,
+                            6
+                        ],
+                        "media": 3.85,
+                        "dispersao": 0.77,
+                        "media_ajustada": 2.15
+                    },
+                    "texto": {
+                        "n": 4
+                    }
+                },
+                "comprometimento": 65
+            },
+            "papel": "criador",
+            "token": "exemplo4",
+            "aberto": false,
+            "textos": {
+                "texto": [
+                    "Reuniões mais curtas, com pauta enviada na véspera.",
+                    "Avisar as mudanças de prioridade antes de a semana começar.",
+                    "Definir quem decide cada assunto. Hoje a mesma demanda passa por três pessoas e volta.",
+                    "Mais visitas de campo."
+                ]
+            },
+            "titulo": "Pulso de dezembro de 2026",
+            "indices": {
+                "enps": 31,
+                "sintonia": 58,
+                "comprometimento": 65
+            },
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "editores": [
+                "Técnica Um"
+            ],
+            "fecha_em": null,
+            "liberado": true,
+            "criado_em": "2026-12-15T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                },
+                {
+                    "tema": "Reunião",
+                    "tipo": "escolha",
+                    "chave": "onde",
+                    "texto": "Qual o melhor dia para a reunião da equipe?",
+                    "opcoes": [
+                        "Segunda-feira",
+                        "Quarta-feira",
+                        "Sexta-feira à tarde"
+                    ],
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Sobrecarga",
+                    "tipo": "escala",
+                    "chave": "peso",
+                    "texto": "Tenho mais trabalho do que consigo entregar no prazo.",
+                    "indice": true,
+                    "invertida": true,
+                    "obrigatoria": true
+                }
+            ],
+            "por_setor": [
+                {
+                    "n": 9,
+                    "enps": 56,
+                    "setor": "DEBIO",
+                    "sintonia": 57,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 9,
+                            "media": 4.33,
+                            "dispersao": 0.82,
+                            "media_ajustada": 4.33
+                        },
+                        "q2": {
+                            "n": 9,
+                            "media": 3.89,
+                            "dispersao": 0.87,
+                            "media_ajustada": 3.89
+                        },
+                        "q3": {
+                            "n": 9,
+                            "media": 3.67,
+                            "dispersao": 1.25,
+                            "media_ajustada": 3.67
+                        },
+                        "q4": {
+                            "n": 9,
+                            "media": 4.44,
+                            "dispersao": 0.50,
+                            "media_ajustada": 4.44
+                        },
+                        "q5": {
+                            "n": 9,
+                            "media": 3.67,
+                            "dispersao": 0.82,
+                            "media_ajustada": 3.67
+                        },
+                        "q6": {
+                            "n": 9,
+                            "enps": 56,
+                            "media": 8.89
+                        },
+                        "peso": {
+                            "n": 9,
+                            "media": 3.89,
+                            "dispersao": 0.87,
+                            "media_ajustada": 2.11
+                        }
+                    },
+                    "comprometimento": 67
+                },
+                {
+                    "n": 9,
+                    "enps": 11,
+                    "setor": "DEUC",
+                    "sintonia": 63,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 9,
+                            "media": 4.00,
+                            "dispersao": 0.67,
+                            "media_ajustada": 4.00
+                        },
+                        "q2": {
+                            "n": 9,
+                            "media": 3.89,
+                            "dispersao": 0.74,
+                            "media_ajustada": 3.89
+                        },
+                        "q3": {
+                            "n": 9,
+                            "media": 3.78,
+                            "dispersao": 0.79,
+                            "media_ajustada": 3.78
+                        },
+                        "q4": {
+                            "n": 9,
+                            "media": 4.00,
+                            "dispersao": 0.82,
+                            "media_ajustada": 4.00
+                        },
+                        "q5": {
+                            "n": 9,
+                            "media": 3.67,
+                            "dispersao": 0.67,
+                            "media_ajustada": 3.67
+                        },
+                        "q6": {
+                            "n": 9,
+                            "enps": 11,
+                            "media": 8.00
+                        },
+                        "peso": {
+                            "n": 9,
+                            "media": 3.78,
+                            "dispersao": 0.79,
+                            "media_ajustada": 2.22
+                        }
+                    },
+                    "comprometimento": 65
+                },
+                {
+                    "n": 8,
+                    "enps": 25,
+                    "setor": "_demais",
+                    "sintonia": 59,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 8,
+                            "media": 3.75,
+                            "dispersao": 0.83,
+                            "media_ajustada": 3.75
+                        },
+                        "q2": {
+                            "n": 8,
+                            "media": 4.13,
+                            "dispersao": 0.78,
+                            "media_ajustada": 4.13
+                        },
+                        "q3": {
+                            "n": 8,
+                            "media": 3.88,
+                            "dispersao": 1.45,
+                            "media_ajustada": 3.88
+                        },
+                        "q4": {
+                            "n": 8,
+                            "media": 3.50,
+                            "dispersao": 0.50,
+                            "media_ajustada": 3.50
+                        },
+                        "q5": {
+                            "n": 8,
+                            "media": 3.88,
+                            "dispersao": 0.78,
+                            "media_ajustada": 3.88
+                        },
+                        "q6": {
+                            "n": 8,
+                            "enps": 25,
+                            "media": 8.13
+                        },
+                        "peso": {
+                            "n": 8,
+                            "media": 3.88,
+                            "dispersao": 0.60,
+                            "media_ajustada": 2.13
+                        }
+                    },
+                    "comprometimento": 64
+                }
+            ],
+            "expectativa": {
+                "q1": 4.50,
+                "q3": 3.00
+            },
+            "n_perguntas": 9,
+            "encerrado_em": "2026-12-16T20:00:00+00:00",
+            "pergunta_setor": true,
+            "minha_expectativa": {
+                "q1": 4.5,
+                "q3": 3.0
+            }
+        },
+        "00000000-0000-4000-9000-000000000005": {
+            "n": 12,
+            "id": "00000000-0000-4000-9000-000000000005",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo5",
+            "aberto": true,
+            "titulo": "Encontro das brigadas",
+            "indices": null,
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "editores": [
+            ],
+            "fecha_em": "2099-01-10T23:00:00+00:00",
+            "liberado": false,
+            "criado_em": "2026-12-19T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                }
+            ],
+            "n_perguntas": 7,
+            "encerrado_em": null,
+            "pergunta_setor": true,
+            "minha_expectativa": null
+        },
+        "00000000-0000-4000-9000-000000000006": {
+            "n": 0,
+            "id": "00000000-0000-4000-9000-000000000006",
+            "autor": "Pessoa de Teste",
+            "papel": "criador",
+            "token": "exemplo6",
+            "aberto": true,
+            "titulo": "Pulso de janeiro de 2027",
+            "indices": null,
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "editores": [
+            ],
+            "fecha_em": null,
+            "liberado": false,
+            "criado_em": "2026-12-20T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                }
+            ],
+            "n_perguntas": 7,
+            "encerrado_em": null,
+            "pergunta_setor": true,
+            "minha_expectativa": null
+        }
+    },
+    "editores": {
+        "pode": true,
+        "maximo": 5,
+        "pessoas": [
+            {
+                "id": "00000000-0000-0000-0000-000000000004",
+                "nome": "Gestor de Fora"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000003",
+                "nome": "Super Admin de Teste"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000008",
+                "nome": "Técnica Dois"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000010",
+                "nome": "Técnica Quatro"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000012",
+                "nome": "Técnica Seis"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Técnica Um"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000011",
+                "nome": "Técnico Cinco"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000013",
+                "nome": "Técnico Sete"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000009",
+                "nome": "Técnico Três"
+            }
+        ],
+        "editores": [
+            {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Técnica Um"
+            }
+        ]
+    },
+    "publico_encerrado": {
+        "aberto": false,
+        "titulo": "Pulso de dezembro de 2026",
+        "encontrado": true
+    }
+}

@@ -1,0 +1,56 @@
+/* Pulso da Equipe (pages/pulso.html). Prefixo pu-. Só tokens da mesa, mais a escala de concordância: laranja discorda, azul concorda,
+   cinza no meio, conferida para daltonismo nos dois temas. Lista, ficha e formulário: css/lista-detalhe.css. */
+body.mesa { --pu-1: #A8471F; --pu-2: #EE9E72; --pu-3: #D5D8DC; --pu-4: #7EA9D9; --pu-5: #1F5AA0; --pu-forte: #FFFFFF; --pu-suave: #0E1A13; --pu-a: #1F5AA0; --pu-b: #B4531A; }
+html[data-tema="escuro"] body.mesa { --pu-1: #F7A06A; --pu-2: #A84A1C; --pu-3: #66706A; --pu-4: #2C66BD; --pu-5: #A3CBF8; --pu-forte: #0E1A13; --pu-suave: #FFFFFF; --pu-a: #5B9BEF; --pu-b: #D9793D; }
+
+.pu-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+body.mesa .pu-kpis .kpi-card { padding: 12px 14px; } body.mesa .pu-kpis .kpi-valor { font-size: 28px; } body.mesa .pu-kpis .kpi-sub { font-size: 12px; }
+.pu-leitura { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--txt); }
+.imt-det-corpo > .pu-inteira { grid-column: 1 / -1; }
+.pu-opcoes { margin-top: 0; }
+.pu-perguntas { margin: 0; padding-left: 22px; font-size: 13.5px; line-height: 1.5; color: var(--txt); } .pu-perguntas li { margin: 6px 0; }
+
+/* Resultado de cada pergunta */
+.pu-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; padding: 0; list-style: none; font-size: 12px; color: var(--txt-2); }
+.pu-legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+.pu-q { padding: 12px 0; border-bottom: 1px solid var(--lin); } .pu-q:last-child { border: 0; padding-bottom: 0; }
+.pu-q h5 { margin: 0 0 8px; font: 600 13.5px/1.4 var(--font-sans); color: var(--txt); overflow-wrap: anywhere; }
+.pu-q p { margin: 6px 0 0; } .pu-q p b { color: var(--txt); }
+.pu-pilha { display: flex; gap: 2px; height: 24px; }
+.pu-pilha i { flex: 0 1 0; min-width: 3px; overflow: hidden; border-radius: 3px; font: 600 12px/24px var(--font-sans); text-align: center; font-variant-numeric: tabular-nums; }
+.pu-c1 { background: var(--pu-1); color: var(--pu-forte); } .pu-c2 { background: var(--pu-2); color: var(--pu-suave); } .pu-c3 { background: var(--pu-3); color: var(--pu-suave); }
+.pu-c4 { background: var(--pu-4); color: var(--pu-suave); } .pu-c5 { background: var(--pu-5); color: var(--pu-forte); }
+.pu-opcs { display: grid; gap: 6px; font-size: 13px; } .pu-opcs > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(60px, 34%) 76px; gap: 10px; align-items: center; overflow-wrap: anywhere; }
+.pu-opcs b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.pu-trilho { height: 10px; border-radius: 3px; background: var(--bg-2); } .pu-trilho i { display: block; height: 100%; border-radius: 3px; background: var(--pu-a); }
+.pu-coment { margin: 10px 0 0; padding: 0; list-style: none; } .pu-coment li { padding: 10px 0; border-top: 1px solid var(--lin); font-size: 13.5px; line-height: 1.5; color: var(--txt); overflow-wrap: anywhere; white-space: pre-line; }
+.pu-tab { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pu-tab :is(th, td) { padding: 9px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--lin); } body.mesa .pu-tab thead th { font-size: 12px; font-weight: 600; color: var(--txt-2); background: none; text-transform: none; letter-spacing: 0; }
+.pu-tab :is(th, td):first-child { text-align: left; } .pu-tab tbody th { font-weight: 600; color: var(--txt); } .pu-tab tbody tr:last-child > * { border: 0; }
+
+/* Evolução */
+body.mesa .pu-evol { padding: 18px 20px; } .pu-evol h3 { margin: 0 0 4px; font: 700 15px var(--font-sans); color: var(--txt); } #pu-graf { margin: 14px 0 18px; } body.mesa #pu-graf .gt-dica { font-size: 12px; }
+.pu-svg text { font: 12px var(--font-sans); fill: var(--txt-2); font-variant-numeric: tabular-nums; } .pu-svg .pu-nome { font-weight: 600; fill: var(--txt); }
+.pu-grade { stroke: var(--lin); } .pu-svg polyline { fill: none; stroke-width: 2; } .pu-svg circle { stroke: var(--sup); stroke-width: 2; }
+polyline.pu-l1 { stroke: var(--pu-a); } polyline.pu-l2 { stroke: var(--pu-b); } circle.pu-l1 { fill: var(--pu-a); } circle.pu-l2 { fill: var(--pu-b); } .pu-b1 { background: var(--pu-a); } .pu-b2 { background: var(--pu-b); }
+.pu-abre { padding: 4px 0; border: 0; background: none; color: var(--pri-600); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .pu-abre:focus-visible { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+
+/* Formulários */
+.pu-ed { position: relative; margin: 12px 0 0; padding: 4px 12px 10px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); min-width: 0; }
+.pu-ed legend { padding: 0 6px; font: 650 13px var(--font-sans); color: var(--txt); } .pu-ed-bts { position: absolute; top: -2px; right: 6px; display: flex; } .pu-ed-bts .btn { min-width: 32px; justify-content: center; }
+/* editando as perguntas, a ficha é só delas */
+.imt-det-corpo:has(.pu-ed) > :is(.imt-lado, .imt-resto) { display: none; } .imt-det-corpo > .imt-passo:has(.pu-ed) { grid-column: 1 / -1; }
+.pu-ed-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 12px; } .pu-ed-marcas { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; }
+.pu-pessoas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); max-height: 260px; margin-top: 10px; padding: 6px 10px; overflow-y: auto; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); } .pu-pessoas .imt-check { min-height: 34px; }
+.pu-formato { display: flex; min-height: 40px; font-size: 14px; }
+
+/* QR Code em tela cheia, claro nos dois temas: quem dá os tokens claros é a .mesa-claro de DENTRO (na mesma tag da .mesa-ov, o tema escuro vence) */
+body.mesa .pu-qr { position: fixed; inset: 0; z-index: 400; overflow: auto; background: #fff; }
+.pu-qr-folha { display: flex; flex-direction: column; min-height: 100%; padding: 16px clamp(16px, 3vw, 40px) 24px; box-sizing: border-box; color: var(--txt); }
+.pu-qr-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; } .pu-qr-topo img { height: clamp(40px, 7vh, 72px); margin-right: 24px; vertical-align: middle; object-fit: contain; }
+.pu-qr-meio { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(16px, 5vw, 80px); } .pu-qr-meio > div { flex: 0 1 560px; min-width: 0; }
+.pu-qr-img { width: min(70vh, 88vw, 620px); aspect-ratio: 1; image-rendering: pixelated; }
+.pu-qr h2 { margin: 0 0 16px; font: 700 clamp(24px, 3.4vw, 46px)/1.15 var(--font-sans); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.pu-qr ol { margin: 0; padding-left: 1.3em; font-size: clamp(17px, 1.8vw, 26px); line-height: 1.45; } .pu-qr li { margin: 8px 0; }
+.pu-qr-n { display: flex; align-items: baseline; gap: 12px; margin: 24px 0 8px; font-size: clamp(17px, 1.8vw, 26px); } .pu-qr-n b { font-size: clamp(44px, 6vw, 84px); line-height: 1; font-variant-numeric: tabular-nums; }
+.pu-qr-link { margin: 0; font-size: 14px; color: var(--txt-2); overflow-wrap: anywhere; }

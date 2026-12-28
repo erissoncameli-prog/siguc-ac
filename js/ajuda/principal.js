@@ -1,4 +1,4 @@
-// Ajuda — grupo Principal do menu: Dashboard Executivo, Mapa das UCs e Unidades. (A Visão Geral está em geral.js.)
+// Ajuda — grupo Principal do menu: Dashboard Executivo, Mapa das UCs, Unidades e Pulso da Equipe. (A Visão Geral está em geral.js.)
 // Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
   // Dashboard Executivo
@@ -17,6 +17,8 @@
   const NOVO_PJ  = { abrir: '[data-pj="novo"]', janela: '#pj-f-titulo', fechar: '.pj-ov .modal-close' }
   const { aba: naAba, ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
   const UN_LISTA = naAba('uni', 'unidades'), UN_DOCS = naAba('uni', 'documentos'), UN_NOVA = nova('unic', '#uc-nome'), UN_DOC = nova('unid', '#doc-titulo')
+
+  const PU_LISTA = naAba('pu', 'lista'), PU_EVOL = naAba('pu', 'evolucao'), PU_FICHA = ficha('pul', 'pu-ficha'), PU_ABERTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="aberto"]) .imt-abre', janela: '#pu-ficha [data-imt-acao="link"]' }, PU_PRONTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="pronto"]) .imt-abre', janela: '#pu-ficha .pu-kpis' }, PU_NOVO = { ...nova('pul', '#pu-titulo'), abrir: '[data-pu="novo"]' }
 
   SigucAjuda.registrar({ telas: {
     'dashboard-executivo': {
@@ -137,6 +139,40 @@
           { titulo: 'Endereço do arquivo', alvo: '#doc-arquivo_url', dentro: UN_DOC, texto: 'Cole o link completo, começando com https.' },
           { titulo: 'Visível ao público?', alvo: '#doc-publico', dentro: UN_DOC, texto: 'Deixe desmarcado se tiver nome, CPF ou assunto interno.' },
           { titulo: 'Agora é com você', alvo: SALVAR, dentro: UN_DOC, texto: 'Confira e clique em **Salvar**.', nota: 'O guia não salva por você.' },
+        ] },
+      ],
+    },
+
+    'pulso': {
+      titulo: 'Pulso da Equipe', escopo: 'pulso-mesa',
+      resumo: 'Um questionário de 2 minutos sobre como a equipe está trabalhando. Cada pessoa responde no próprio celular, pelo QR Code, sem se identificar.',
+      partes: [
+        { titulo: 'A lista', alvo: '#pul-grupos', dentro: PU_LISTA, texto: 'Você vê os questionários que criou e os que alguém chamou você para acompanhar. Os abertos vêm primeiro.' },
+        { titulo: 'O próximo passo', alvo: '#pul-passo', dentro: PU_FICHA, texto: 'O botão amarelo mostra o que fazer agora: mostrar o QR Code, encerrar ou baixar o resultado.' },
+        { titulo: 'Ninguém é identificado', texto: 'Não guardamos nome, dia nem hora. O resultado só aparece com 5 respostas ou mais e depois de encerrar. Setor com menos de 5 respostas aparece somado a outros.' },
+        { titulo: 'Comprometimento e sintonia', texto: '**Comprometimento** mostra quanto as pessoas concordam com as frases. **Sintonia** mostra quanto as respostas se parecem. As duas vão de 0 a 100.' },
+        { titulo: 'Recomendaria', texto: 'É a parte que deu nota 9 ou 10 menos a parte que deu de 0 a 6. Vai de −100 a +100; acima de zero, mais gente recomenda do que critica.' },
+        { titulo: 'Evolução', alvo: '#pu-evolucao', dentro: PU_EVOL, texto: 'Compara os questionários ao longo do tempo. Precisa de pelo menos 2 com resultado.' },
+      ],
+      palavras: [],
+      guias: [
+        { slug: 'pulso-criar', titulo: 'Criar um questionário', icone: 'plus', versao: 1, modulo: 'pulso', nivel: 'editar', requer: '[data-pu="novo"]', passos: [
+          { titulo: 'Comece aqui', alvo: '[data-pu="novo"]', dentro: PU_LISTA, acao: 'clique', texto: 'Ele já vem com 7 perguntas prontas. Você pode mudar depois.', faca: 'clique em **Novo questionário**.' },
+          { titulo: 'Título', alvo: '#pu-titulo', dentro: PU_NOVO, texto: 'É o que as pessoas leem no celular. Use o mês ou o nome da reunião.' },
+          { titulo: 'Quantas pessoas', alvo: '#pu-esperados', dentro: PU_NOVO, texto: 'Se escrever, a tela mostra quanto da equipe já respondeu.' },
+          { titulo: 'Quando encerra', alvo: '#pu-prazo', dentro: PU_NOVO, texto: 'Deixe vazio para encerrar você mesmo, na hora da reunião.' },
+          { titulo: 'Setor', alvo: '#pu-setor', dentro: PU_NOVO, texto: 'Marcado, a pessoa escolhe o setor antes das perguntas. Numa equipe pequena, desmarque.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: PU_NOVO, texto: 'Confira e clique em **Criar**.', nota: 'O guia não cria por você. Para desistir, feche no X.' },
+        ] },
+        { slug: 'pulso-reuniao', titulo: 'Usar na reunião', icone: 'users', versao: 1, soMostrar: true, requer: '[data-imt-grupo="aberto"]', passos: [
+          { titulo: 'Abra o questionário', alvo: '#pul-grupos .imt-linha', dentro: PU_LISTA, texto: 'Clique nele na lista. Confira as perguntas antes: elas travam quando chega a 1ª resposta.' },
+          { titulo: 'Mostre o QR Code', alvo: '#pu-ficha .pu-opcoes', dentro: PU_ABERTO, texto: 'Projete o QR Code ou copie o link e mande no grupo. A tela mostra quantas pessoas já responderam, nunca quem.' },
+          { titulo: 'Encerre', alvo: '#pul-passo', dentro: PU_ABERTO, texto: 'Quando chegarem 5 respostas, este botão passa a encerrar e mostrar o resultado. Depois disso, não dá para reabrir.' },
+        ] },
+        { slug: 'pulso-ler', titulo: 'Ler o resultado', icone: 'bar-chart', versao: 1, soMostrar: true, requer: '[data-imt-grupo="pronto"]', passos: [
+          { titulo: 'Os números', alvo: '#pu-ficha .imt-lado', dentro: PU_PRONTO, texto: 'Comece por aqui. Embaixo dos números há uma frase que explica o que eles dizem juntos.' },
+          { titulo: 'Cada pergunta', alvo: '#pu-ficha .imt-resto', dentro: PU_PRONTO, texto: 'Nas barras, laranja é quem discorda e azul é quem concorda. **Opiniões divididas** é bom assunto para a conversa.' },
+          { titulo: 'Leve à equipe', alvo: '#pul-passo', dentro: PU_PRONTO, texto: 'O PowerPoint sai pronto para projetar. Combinem até 3 mudanças, com responsável e prazo.' },
         ] },
       ],
     },

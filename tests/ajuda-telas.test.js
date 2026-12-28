@@ -35,6 +35,7 @@ const C = require('./fixtures/cadastros.js')
 const FC = require('./fixtures/frota-cadastros.js')
 const AC = require('./fixtures/agua-cadastros.js')
 const SO = require('./fixtures/socio-mesa.js').tabelas()
+const PU = require('./fixtures/pulso.js')
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
@@ -51,6 +52,7 @@ const DA_TELA = {
 }
 // Projetos: números inventados (repositório público)
 const RPCS = {
+  pulso_lista: PU.DADOS.lista, pulso_detalhe: { __por: 'p_ciclo', ...PU.DADOS.detalhes },   // __por: a resposta depende deste argumento
   painel_ucs_dados: PAINEL,
   pesq_painel: [{ id: 'p1', numero: 'PESQ/1', titulo: 'Aves', tipo: 'fauna', etapa: 'submetida', uc: UC.nome, uc_id: 'uc1', pesquisador: 'Pessoa', vez: [{ nome: 'Pessoa', tarefa: 'Conferir os documentos', eu: true }] }], minha_posicao: [{ nivel: 'chefe_deuc' }],
   fa_dados: { pode_editar: true, produtos: [{ codigo: 'P1', ordem: 1, nome: 'Produto de teste', area: 'Área A', valor: 10000, fisico_pct: 25 }],
@@ -63,7 +65,7 @@ const RPCS = {
   socio_indicadores: { minimo: 5, suprimido: true, n_fichas: 2, n_recusas: 0, n_aguardando: 0, por_municipio: [] },
 }
 const TELAS = {
-  'dashboard-executivo': '.nivel-tabs', 'unidades': '#unic-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
+  'dashboard-executivo': '.nivel-tabs', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
   'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#fcoc-grupos .imt-linha',
@@ -122,7 +124,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
         if (k === 'rpc') return (fn, args) => {
           if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach/.test(fn)) window.__GRAVOU.push(fn)
           if (!(fn in rpcs)) return o.rpc(fn, args)
-          const r = { data: structuredClone(rpcs[fn]), error: null }
+          const v = rpcs[fn], r = { data: structuredClone(v && v.__por ? v[args[v.__por]] : v), error: null }
           return Object.assign(Promise.resolve(r), { range: async de => de ? { ...r, data: [] } : r })
         }
         if (k === 'from') return t => {

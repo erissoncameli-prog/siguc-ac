@@ -6377,6 +6377,22 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
   tela leva até ela). A Água veio do catálogo antigo (`js/agua-guias-mesa.js`, apagado) com os MESMOS slugs: não renomear, a aba Capacitação
   de `agua-pontos.html` lê os títulos por `SigucAjuda.guiasDoEscopo('agua', 'agua-mesa')`.
 
+## Regra do sistema — Pulso da Equipe (migration 447, 28/12/2026)
+Questionário curto e anônimo aberto por QR Code, vindo do DIMA (mesmo autor). Plano, decisões do dono e contas em `docs/pulso/plano.md`.
+- **Anonimato, que nunca muda**: `pulso_respostas` não tem pessoa, data nem hora — **não acrescentar coluna que identifique**. Resultado só com
+  5 respostas **e** encerrado (`_pulso_liberado` é a única conta disso); com resultado, não reabre. Setor com menos de 5 entra em "Demais setores" e o
+  banco evita que ele apareça por diferença (`_pulso_por_setor`). **Nunca devolver nem exportar resposta individual.**
+- Nenhuma tabela `pulso_*` tem policy nem GRANT: tudo por função. O visitante só executa `pulso_publico_ciclo` e `pulso_publico_responder`.
+- **Quem vê** (`_pulso_papel`): quem criou, até 5 convidados e o Super Admin (que encerra, reabre e convida, mas não muda perguntas). Módulo `pulso`,
+  grupo Principal: quem edita cria; quem só vê entra por convite. Brigadista, monitor e motorista respondem pelo QR, sem tela.
+- Perguntas são dado do questionário (`pulso_ciclos.perguntas`) e travam, com título e prazo, na 1ª resposta. A `chave` liga a mesma pergunta de um mês ao outro.
+- Página do QR (`pages/pulso-responder.html`, `js/pulso-responder.js`): pública, sem supabase-js nem registro de uso; no aparelho fica só um número sorteado.
+  Os rótulos da escala são os mesmos de `js/pulso.js` (o teste confere).
+- Mesa: `js/pulso-tela.js` (lista e ficha na peça comum), `pulso-editar.js`, `pulso-qr.js`, `pulso-exportar.js`. Todo arquivo baixado sai de `pulso_exportar`,
+  que registra em `pulso_exportacoes`. No PDF, `ctx.linhaModulo` é obrigatório: sem ele o timbre comum escreve "Qualidade da Água".
+- Área clara dentro de janela (`.mesa-ov`): a `.mesa-claro` vai num elemento de DENTRO; na mesma tag, o tema escuro vence e o texto some.
+- Aviso de convite no sino: `sistema` / `pulso_convite` (`meta.pulso_id`). LGPD: TRAT-027.
+
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
 - **`{ scope: 'local' }`** na saída pedida pela pessoa, no "esqueci o PIN" e na limpeza de sessão (conta que não é deste app, senha provisória).

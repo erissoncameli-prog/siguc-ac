@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1195 · **emojis:** 265 · **style inline:** 1459 · **JS inline:** 20325 linhas
+**Telas de mesa:** 51 · **já no design system (body.mesa):** 51 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1196 · **emojis:** 265 · **style inline:** 1459 · **JS inline:** 20332 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -50,12 +50,13 @@
 | C | `frota-viagens` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | D | `mapa` | sim | 1 | 805 | 263 | 973 | 7449 |  |
 | D | `analise-cientifica-biomonitor` | sim | 0 | 1 | 0 | 1 | 108 |  |
-| D | `relatorios-biomonitor` | sim | 0 | 203 | 1 | 173 | 2926 |  |
+| D | `relatorios-biomonitor` | sim | 0 | 203 | 1 | 173 | 2932 |  |
 | D | `relatorios-brigadas` | sim | 0 | 95 | 0 | 132 | 2402 |  |
 | D | `validacao-campo` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `agua-campanha` | sim | 0 | 1 | 0 | 0 | 126 |  |
 | — | `asl` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `fundo-amazonia` | sim | 0 | 2 | 0 | 0 | 237 |  |
 | — | `painel-ucs` | sim | 0 | 1 | 0 | 4 | 369 |  |
+| — | `pulso` | sim | 0 | 1 | 0 | 0 | 1 |  |
 
 Ondas (Parte 4 do plano): A = telas simples · B = painéis · C = módulos com tema próprio (Frota, Biomonitor, Brigadas) · D = telas pesadas.

@@ -50,6 +50,7 @@
       case 'sla_vencendo': case 'escalamento': case 'documento_pendente': return p + 'painel-gestor.html?visao=avisos';
       case 'sistema':
         if (sub.indexOf('imac_') === 0) return p + 'painel-gestor.html?visao=imac' + (n.demanda_id ? '&demanda=' + encodeURIComponent(n.demanda_id) : '');
+        if (sub === 'pulso_convite') return p + 'pulso.html' + (n.pulso_id ? '?item=' + encodeURIComponent(n.pulso_id) : '');
         if (sub === 'pesquisa_autores') return p + 'pesquisas.html?autores=1';
         if (sub.indexOf('pesquisa_') === 0) return p + 'pesquisas.html' + (n.pesquisa_id ? '?pesquisa=' + encodeURIComponent(n.pesquisa_id) : '');
         if (sub === 'resposta_solicitacao') return p + 'meus-dados.html';

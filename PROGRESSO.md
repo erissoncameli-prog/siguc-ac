@@ -5,6 +5,12 @@
 
 ## Estado atual — 28/12/2026
 
+- **Pulso da Equipe, vindo do DIMA (28/12, no ramo `claude/funny-edison-3je1tn`, FORA do ar)**: questionário anônimo por QR Code, tela no menu Principal, resultado, evolução,
+  PDF, PowerPoint e Excel. Plano e decisões do dono em `docs/pulso/plano.md`; regra no `CLAUDE.md`. **Migration 447 AINDA NÃO aplicada**: testada só num banco local
+  (`supabase/tests/pulso/local/rodar.sh`). Versão: frota 143 (menu e sino estão no app Frota; gera APK sozinho ao ir para a `main`).
+  **Falta**: o "sim" do dono para aplicar a 447 e juntar à `main`; conferir se outra sessão já usou o número 447; responder de verdade com 5 celulares.
+  **Achado, não mudado**: o setor SECADJ está cadastrado como "Secretaria Ajunta" (deve ser Adjunta) e aparece assim para quem responde.
+  Próxima etapa, com novo "sim": Painel de Tarefas.
 - **Biomonitor: fotos da equipe nos relatórios (28/12, na `main` com o "sim" do dono)**: 10 fotos enviadas pelo dono já estão no sistema (7 da soltura de 17/12 e 3 do
   berçário), na pasta privada `biomonitor-fotos/temporada/`, com etapa e legenda. Botão novo "Pôr ou corrigir fotos" em Relatórios, para quem edita o módulo. **Migrations 446 e 446b JÁ aplicadas**
   (`supabase/tests/biomonitor/60_fotos_da_mesa.sql` passou, 10 conferências, nada gravado). Regra no `CLAUDE.md`. Nenhum app muda de versão.
