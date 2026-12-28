@@ -14,12 +14,14 @@
   <link rel="stylesheet" href="/css/socio-app.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/logos-app.css">
   <link rel="stylesheet" href="/css/guia-app.css">
 </head>
 <body class="socio-app">
 
 <!-- ══ LOGIN ═════════════════════════════════════════════════════ -->
-<main id="tela-login" class="tela lock" hidden>
+<main id="tela-login" class="tela lock com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-marca">
     <img class="lock-img" src="/pwa/icons/icon-socio-192.png" alt="">
     <h1 class="lock-titulo">Diagnóstico Socioeconômico</h1>
@@ -37,7 +39,8 @@
 </main>
 
 <!-- ══ TROCAR SENHA (1º acesso) ═════════════════════════════════ -->
-<main id="tela-senha" class="tela lock" hidden>
+<main id="tela-senha" class="tela lock com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-marca">
     <img class="lock-img" src="/pwa/icons/icon-socio-192.png" alt="">
     <h1 class="lock-titulo">Criar nova senha</h1>
@@ -54,7 +57,8 @@
 </main>
 
 <!-- ══ PIN (desbloquear ou criar) ═══════════════════════════════ -->
-<main id="tela-pin" class="tela lock" hidden>
+<main id="tela-pin" class="tela lock com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-marca">
     <img class="lock-img" src="/pwa/icons/icon-socio-192.png" alt="">
     <p class="lock-nome" id="pin-nome"></p>
@@ -159,6 +163,8 @@ window.__API_MONITOR_OFF = true
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
         onerror="console.warn('[socio-app] Supabase CDN indisponível — modo offline')"></script>
 <script src="/js/config.js"></script>
+<script src="/js/logo-justa.js"></script>
+<script>logosNoApp()</script>
 <script src="/js/fotos-privadas.js"></script>
 <script src="/js/lgpd.js"></script>
 <script>window.LGPD_CAMPO_APP = 'socio'</script>

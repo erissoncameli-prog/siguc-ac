@@ -27,7 +27,7 @@ const _frotaReady = _dbReady.then(() => {
 }).catch(e => console.error('[frota] cliente isolado', e))
 
 async function abrirApp() {
-  fmCorTopo(); fmLigarVoltar(); carregarLogos()
+  fmCorTopo(); fmLigarVoltar()
   const g = await fAcessoGuardado()
   if (g) {
     fUsar(g.usuario, g.perfil)

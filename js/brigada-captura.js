@@ -165,15 +165,12 @@ async function bCameraAguaMarca(ctx, w, h, brigadista, gps, contexto = {}) {
     ctx.fillText(badge, wSafe - bw - pad + pad, pad + fs)
   } catch (e) { console.warn('[marca-dagua] badge:', e) }
 
-  // Logos institucionais — canto inferior direito, discretas
+  // Logos institucionais (contexto.logos = logosBrancas(), js/logo-justa.js) — canto inferior direito, discretas
   try {
     const w = wSafe, h = hSafe
-    const logosCache = contexto.logos
-      ?? (typeof bOfflineGetConfig === 'function' ? await bOfflineGetConfig('logos_cache_v2') : null)
-    // [src, escala]: SEMA −40% (0.60), Acre −15% (0.85)
     const entradas = [
-      [logosCache?.sec, 0.60],
-      [logosCache?.gov, 0.85],
+      [contexto.logos?.sec, 0.60],
+      [contexto.logos?.gov, 0.52],
     ].filter(([src]) => src)
     if (entradas.length) {
       const logoHBase = Math.max(36, Math.round(h * 0.065))
@@ -190,7 +187,7 @@ async function bCameraAguaMarca(ctx, w, h, brigadista, gps, contexto = {}) {
 
       // calcula dimensões individuais com escala por logo
       let totalW = 0
-      const logoHMax = logoHBase // altura do container = logo maior (gov, 0.85)
+      const logoHMax = logoHBase
       const dims = imgs.map((img, i) => {
         if (!img) return null
         const escala = entradas[i][1]

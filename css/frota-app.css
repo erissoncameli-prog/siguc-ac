@@ -50,10 +50,9 @@ body :focus-visible { outline: 3px solid var(--ca-forte); outline-offset: 2px; }
 .fab { z-index: 2900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(24px + var(--sa-t)) 24px calc(24px + var(--sa-b)); }
 .fab-marca, .fm-login-logo { width: 92px; height: 92px; border-radius: 24px; object-fit: cover; }
 .fab b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
-.fab-logos { position: absolute; left: 0; right: 0; bottom: calc(28px + var(--sa-b)); }
 .fcs-logos { display: flex; align-items: center; justify-content: center; gap: 28px; min-height: 64px; }
-.fcs-logos img { height: 64px; max-width: 45vw; object-fit: contain; display: block; } .fcs-logos img + img { height: 34px; }
-.fcs-logos[hidden], .fcs-logos img[hidden] { display: none; }
+.fcs-logos img { height: 40px; max-width: 45vw; object-fit: contain; display: block; } .fcs-logos img + img { height: 30px; }
+.fcs-logos.sem-logos, .fcs-logos img[hidden] { display: none; }
 .fm-login-tela { z-index: 2950; overflow-y: auto; display: flex; padding: calc(24px + var(--sa-t)) 24px calc(24px + var(--sa-b)); }
 .fm-login-card { width: 100%; max-width: 380px; margin: auto; }
 .fm-login-marca { text-align: center; margin-bottom: 26px; } .fm-login-logo { margin-bottom: 14px; }

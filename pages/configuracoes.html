@@ -120,7 +120,7 @@ function renderCfg(cfg){
           <div id="logo-sec-area">${_renderLogoArea('sec', cfg.logos?.secretaria_url)}</div>
         </div>
       </div>
-      <div class="hint cfg-logos-nota">Formatos aceitos: PNG, SVG, JPG — máximo 2 MB. A logo é gravada assim que é enviada.</div>
+      <div class="hint cfg-logos-nota">Formatos aceitos: PNG, SVG, JPG — máximo 2 MB. A logo é gravada assim que é enviada e vale para tudo: relatórios, tela de entrada, páginas do pesquisador e os sete aplicativos. Cada aplicativo troca na próxima vez que abrir com internet.</div>
     </div>
 
     <!-- TAB: TELA INICIAL (js/configuracoes-tela-inicial.js) -->
@@ -819,7 +819,7 @@ async function _uploadLogo(tipo, input){
 
 async function _removerLogo(tipo){
   const ok = await sigucConfirmar({ titulo: 'Remover logo', perigo: true, ok: 'Remover',
-    texto: `A logo ${tipo==='gov'?'do Governo':'da Secretaria'} sai do cabeçalho de todos os relatórios gerados a partir de agora.` });
+    texto: `A logo ${tipo==='gov'?'do Governo':'da Secretaria'} sai dos relatórios gerados a partir de agora, da tela de entrada, das páginas do pesquisador e dos aplicativos.` });
   if(!ok) return;
   const cfg = await _cfgDoBanco();
   const novas = { ...cfg, logos: { ...(cfg.logos||{}), [tipo==='gov'?'governo_url':'secretaria_url']: null } };

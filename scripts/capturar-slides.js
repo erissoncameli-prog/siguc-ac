@@ -71,8 +71,6 @@ async function showOnly(page, id) {
     document.getElementById('gps-municipio').textContent = 'Cruzeiro do Sul — AC';
     document.getElementById('conn-texto').textContent = 'Online';
     document.getElementById('gps-status').textContent = '±8m';
-    // Make faixa logos visible
-    document.querySelectorAll('.faixa-logo-chip').forEach(el => el.hidden = false);
   });
   await shot(page, '03-home');
 

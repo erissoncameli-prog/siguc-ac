@@ -1,0 +1,38 @@
+/* ── Logos do Governo do Acre e da SEMA nos sete apps de campo ──────────────
+   Uma faixa só, no alto das telas de login, senha e PIN: Acre à esquerda, SEMA à direita, como no timbre dos relatórios.
+   As imagens vêm de Configurações › Logos (logosNoApp, em js/logo-justa.js). O lugar delas fica sempre reservado
+   (.com-logos na tela), para a tela não pular quando chegam. Tamanho por altura E largura: logo de outra forma também cabe.
+   Classes repetidas de propósito: vencem o CSS de cada app em qualquer ordem de carga. */
+:root {
+  --lg-topo: max(30px, calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))));   /* 30px: o Android nem sempre informa a barra do relógio */
+  --lg-acre: 44px;
+  --lg-sema: 26px;
+  --lg-emblema: 52px;   /* desenho do app nas telas de PIN */
+  --lg-folga: 14px;
+}
+.logos-faixa.logos-faixa {
+  position: absolute; z-index: 2; top: var(--lg-topo); left: 0; right: 0; height: var(--lg-acre);
+  padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none;
+}
+.logos-faixa img[hidden] { display: none; }
+.logos-faixa img { display: block; min-width: 0; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
+.logos-faixa img[data-logo=gov] { height: var(--lg-acre); max-width: 40%; }
+.logos-faixa img[data-logo=sec] { height: var(--lg-sema); max-width: 56%; margin-left: auto; }
+.com-logos.com-logos.com-logos { padding-top: calc(var(--lg-topo) + var(--lg-acre) + var(--lg-folga)); }
+
+/* Tela de PIN: o emblema do app cede o lugar da faixa, para o teclado não descer. Celular baixo: a faixa também encolhe. */
+@media (max-height: 860px) {
+  #tela-bloqueio.com-logos, #tela-config-pin.com-logos, #tela-pin.com-logos { padding-bottom: calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+  #tela-bloqueio .lock-mascote, #tela-config-pin .lock-mascote, #tela-bloqueio .bio-lock-mascote, #tela-config-pin .bio-lock-mascote, #tela-pin .lock-img { width: var(--lg-emblema); height: var(--lg-emblema); }
+  #tela-pin .lock-marca { margin-bottom: 12px; }
+}
+@media (max-height: 700px) { :root { --lg-acre: 36px; --lg-sema: 22px; --lg-emblema: 40px; } #tela-pin .lock-img { border-radius: 11px; } }
+@media (max-height: 600px) { :root { --lg-acre: 32px; --lg-sema: 20px; --lg-emblema: 32px; --lg-folga: 6px; --lg-topo: max(22px, calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))); } }
+
+/* ── Faixa do alto dentro do app (Brigadas, Biomonitor e Água) ──
+   Três colunas: Acre | espaço do emblema do app | SEMA. O brasão leva mais altura porque tem traço fino. */
+.faixa-logos { display: grid; grid-template-columns: minmax(0,1fr) 96px minmax(0,1fr); align-items: center; min-height: 86px; }
+.faixa-logos img { display: block; max-width: 100%; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0,0,0,.3)); }
+.faixa-logos img[hidden] { display: none; }
+.faixa-logos img[data-logo=gov] { grid-column: 1; justify-self: start; height: 52px; }
+.faixa-logos img[data-logo=sec] { grid-column: 3; justify-self: end; height: 38px; max-width: min(100%, 132px); }

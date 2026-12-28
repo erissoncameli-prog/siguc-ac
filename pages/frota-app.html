@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../css/pin-baralho.css">
 <link rel="stylesheet" href="../css/guia-app.css">
 <link rel="stylesheet" href="../css/luz-nav.css">
+<link rel="stylesheet" href="../css/logos-app.css">
 <link rel="stylesheet" href="../css/barra-vidro.css">
 <link rel="stylesheet" href="../css/frota-app.css">
 <link rel="stylesheet" href="../css/frota-motorista.css">
@@ -32,13 +33,14 @@ try { window.__SIGUC_ENV = window.__SIGUC_ENV || JSON.parse(localStorage.getItem
 <!-- A barra de abas fica FORA de #app: ancestral animado por transform prenderia o position:fixed dela. -->
 <div id="fm-nav-host"></div>
 
-<div id="fm-abertura" class="fab">
+<div id="fm-abertura" class="fab com-logos">
+  <div class="logos-faixa" data-logos-app></div>
   <img class="fab-marca" src="../pwa/icons/logo-frota.png" alt="">
   <b>App Frota</b>
-  <div class="fcs-logos fab-logos"><img data-logo="gov" alt="Governo do Acre" hidden><img data-logo="sec" alt="Secretaria de Estado do Meio Ambiente" hidden></div>
 </div>
 
-<div id="tela-login-frota" class="fm-login-tela" hidden>
+<div id="tela-login-frota" class="fm-login-tela com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <form class="fm-login-card" onsubmit="event.preventDefault(); loginFrota()">
     <div class="fm-login-marca">
       <img class="fm-login-logo" src="../pwa/icons/logo-frota.png" alt="">
@@ -122,7 +124,8 @@ try { window.__SIGUC_ENV = window.__SIGUC_ENV || JSON.parse(localStorage.getItem
 
 <input type="file" id="input-foto" accept="image/*" hidden onchange="trocarFotoFrota(this)">
 
-<div id="fm-pin-tela" class="fm-pin-tela" role="dialog" aria-labelledby="fm-pin-titulo" hidden>
+<div id="fm-pin-tela" class="fm-pin-tela com-logos" role="dialog" aria-labelledby="fm-pin-titulo" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="fm-pin-card">
     <img class="fm-pin-logo" src="../pwa/icons/logo-frota.png" alt="">
     <div class="fm-pin-titulo" id="fm-pin-titulo">Digite seu PIN</div>
@@ -154,6 +157,8 @@ try { window.__SIGUC_ENV = window.__SIGUC_ENV || JSON.parse(localStorage.getItem
 <script src="../js/observability.js"></script>
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
+<script src="../js/logo-justa.js"></script>
+<script>logosNoApp()</script>
 <script src="../js/foto-otimizar.js"></script>
 <script src="../js/lgpd.js"></script>
 <script src="../js/lgpd-campo.js"></script>

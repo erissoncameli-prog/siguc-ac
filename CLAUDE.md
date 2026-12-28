@@ -4603,6 +4603,15 @@ Brigadas, Biomonitor e Água usam `js/app-versao.js` (prefixo `av`); a Frota tem
   do `boot()`, depois de uma espera, a troca passava sem aviso. O número no rodapé é o da TELA, não o do que está guardado.
 - Guardas: `tests/app-versao.test.js` e `tests/frota-versao-nova.test.js`, com service worker de verdade (`tests/fixtures/site-sw.js`).
 
+## Regra do sistema — logos do Acre e da SEMA nos sete apps de campo (28/12/2026)
+Pedido do dono: as duas logos em toda tela de login, senha e PIN, vindas de um lugar só. O cadastro é Configurações › Logos (`config_sistema.dados.logos`).
+- **Só `js/logo-justa.js` busca e prepara logo para tela** (entrada, páginas do pesquisador e apps); relatório lê por `getCabecalhoRelatorio()`. Nunca outra cópia numa página.
+- App: `logosNoApp()` uma vez, logo depois do `config.js`. Tela de login, senha ou PIN nova leva a classe `com-logos` e `<div class="logos-faixa" data-logos-app></div>` (`css/logos-app.css`).
+  Tela montada depois da abertura chama `logosPintar()`; marca d'água de foto usa `logosBrancas()`.
+- A cópia fica no aparelho (`siguc_logos_app`): aparece antes do login e sem internet, e troca na próxima abertura com internet. Tirada de Configurações, some.
+- O brasão dos Bombeiros no PIN das Brigadas é arquivo fixo, fora do cadastro.
+- Guarda: `tests/logos-app.test.js`.
+
 ## Variáveis de ambiente
 SUPABASE_URL=https://atqtybcsvepdabsvgaly.supabase.co
 SUPABASE_ANON_KEY=(pública, já em config.js)

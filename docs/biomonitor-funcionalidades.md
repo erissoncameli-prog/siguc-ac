@@ -691,7 +691,6 @@ Solicita `navigator.storage.persist()` na inicialização para prevenir que o br
 | `praias_ultima_sync` | Timestamp do último pull de praias |
 | `ninhos_ultima_sync` | Timestamp do último pull de ninhos |
 | `persistencia_concedida` | Booleano: storage persistente concedido |
-| `bio_logos_cache_v1` | Cache dos logos para tela de login |
 
 ---
 

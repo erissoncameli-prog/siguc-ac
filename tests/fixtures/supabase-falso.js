@@ -13,6 +13,7 @@
 //   auth.getSession/getUser      → sessão do usuário de teste
 //   storage getPublicUrl/sign    → endereço vazio
 // O objeto é um Proxy: método que não existe aqui continua encadeável.
+// window.__LOGOS = { governo_url, secretaria_url } → o cadastro de Configurações › Logos
 // window.__SEM_SESSAO = true → ninguém entrou · window.__AO_PEDIR(nome) → avisa cada tabela ou função pedida
 ;(function () {
   const USUARIO = window.__USUARIO_TESTE || {
@@ -36,6 +37,7 @@
       return { publicUrl: '', signedUrl: '', path: '' }
     }
     const unico = /\.(single|maybeSingle)$/.test(p)
+    if (unico && caminho[0] === 'from:config_sistema' && window.__LOGOS) return { dados: { logos: window.__LOGOS }, logos: window.__LOGOS }
     if (unico) return caminho[0] === 'from:usuarios' || caminho[0] === 'from:pesquisadores' ? USUARIO : null
     if (caminho[0] && caminho[0].startsWith('rpc:')) {
       const fn = caminho[0].slice(4)

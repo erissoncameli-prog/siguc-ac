@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/css/avatar-foto.css">
   <link rel="stylesheet" href="/css/guia-app.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/logos-app.css">
   <link rel="stylesheet" href="/css/barra-vidro.css">
   <link rel="stylesheet" href="/css/biomonitor-fechamento.css">
   <style>
@@ -29,11 +30,8 @@
 <body class="bio-app">
 
 <!-- ══ TELA: LOGIN ══════════════════════════════════════════════ -->
-<div id="tela-login" class="bio-tela bio-lock">
-  <div class="bio-lock-faixa">
-    <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-    <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-  </div>
+<div id="tela-login" class="bio-tela bio-lock com-logos">
+  <div class="logos-faixa" data-logos-app></div>
   <div class="bio-lock-logo">
     <img src="/pwa/icons/biomonitor-logo.png" alt="" class="bio-lock-mascote">
     <span>Biomonitor</span>
@@ -57,11 +55,8 @@
 </div>
 
 <!-- ══ TELA: TROCAR SENHA (1º acesso) ════════════════════════════ -->
-<div id="tela-trocar-senha" class="bio-tela bio-lock">
-  <div class="bio-lock-faixa">
-    <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-    <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-  </div>
+<div id="tela-trocar-senha" class="bio-tela bio-lock com-logos">
+  <div class="logos-faixa" data-logos-app></div>
   <div class="bio-lock-logo">
     <img src="/pwa/icons/biomonitor-logo.png" alt="" class="bio-lock-mascote">
     <span>Criar Nova Senha</span>
@@ -78,11 +73,8 @@
 </div>
 
 <!-- ══ TELA: CONFIGURAR PIN ═══════════════════════════════════════ -->
-<div id="tela-config-pin" class="bio-tela bio-lock">
-  <div class="bio-lock-faixa">
-    <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-    <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-  </div>
+<div id="tela-config-pin" class="bio-tela bio-lock com-logos">
+  <div class="logos-faixa" data-logos-app></div>
   <div class="bio-lock-logo">
     <img src="/pwa/icons/biomonitor-logo.png" alt="" class="bio-lock-mascote">
     <span>Criar PIN de Campo</span>
@@ -121,11 +113,8 @@
 </div>
 
 <!-- ══ TELA: BLOQUEIO ════════════════════════════════════════════ -->
-<div id="tela-bloqueio" class="bio-tela bio-lock">
-  <div class="bio-lock-faixa">
-    <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-    <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-  </div>
+<div id="tela-bloqueio" class="bio-tela bio-lock com-logos">
+  <div class="logos-faixa" data-logos-app></div>
   <div class="bio-lock-logo">
     <img src="/pwa/icons/biomonitor-logo.png" alt="" class="bio-lock-mascote">
     <span>Biomonitor</span>
@@ -186,10 +175,7 @@
 
 <!-- ══ FAIXA INSTITUCIONAL GLOBAL (fixa em todas as telas de app) ══ -->
 <div id="bio-faixa-global" class="bio-faixa-inst" hidden>
-  <div class="bio-faixa-logos">
-    <span class="bio-faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-    <span class="bio-faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-  </div>
+  <div class="faixa-logos" data-logos-app></div>
   <img class="bio-faixa-mascote" src="/pwa/icons/biomonitor-logo.png" alt="Biomonitor Quelônios">
 </div>
 
@@ -2390,6 +2376,8 @@ window.__API_MONITOR_OFF = true
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
         onerror="console.warn('[biomonitor] Supabase CDN indisponível — modo offline')"></script>
 <script src="/js/config.js"></script>
+<script src="/js/logo-justa.js"></script>
+<script>logosNoApp()</script>
 <script src="/js/fotos-privadas.js"></script>
 <script src="/js/avatar-foto.js"></script>
 <script src="/js/lgpd.js"></script>

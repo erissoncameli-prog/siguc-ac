@@ -14,13 +14,15 @@
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/avatar-foto.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/logos-app.css">
   <link rel="stylesheet" href="/css/barra-vidro.css">
   <link rel="stylesheet" href="/css/guia-app.css">
 </head>
 <body class="brigada-app">
 
 <!-- ══ TELA: LOGIN ══════════════════════════════════════════════ -->
-<div id="tela-login" class="tela lock-screen" hidden>
+<div id="tela-login" class="tela lock-screen com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-logo">
     <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
     <span class="lock-titulo">Sigabio Brigadas</span>
@@ -40,7 +42,8 @@
 </div>
 
 <!-- ══ TELA: TROCAR SENHA (1º acesso) ══════════════════════════ -->
-<div id="tela-trocar-senha" class="tela lock-screen" hidden>
+<div id="tela-trocar-senha" class="tela lock-screen com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-logo">
     <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
     <span class="lock-titulo">Criar Nova Senha</span>
@@ -57,7 +60,8 @@
 </div>
 
 <!-- ══ TELA: ESCOLHER BRIGADA (gestores) ═══════════════════════ -->
-<div id="tela-escolher-brigada" class="tela lock-screen" hidden>
+<div id="tela-escolher-brigada" class="tela lock-screen com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-logo">
     <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
     <span class="lock-titulo">Escolher Brigada</span>
@@ -68,11 +72,8 @@
 </div>
 
 <!-- ══ TELA: BLOQUEIO ══════════════════════════════════════════ -->
-<div id="tela-bloqueio" class="tela ativa lock-screen" hidden>
-  <div class="lock-faixa">
-    <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-    <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-  </div>
+<div id="tela-bloqueio" class="tela ativa lock-screen com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-logo">
     <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
     <span class="lock-titulo">Sigabio Brigadas</span>
@@ -107,11 +108,8 @@
 </div>
 
 <!-- ══ TELA: CONFIGURAR PIN ════════════════════════════════════ -->
-<div id="tela-config-pin" class="tela lock-screen" hidden>
-  <div class="lock-faixa">
-    <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-    <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-  </div>
+<div id="tela-config-pin" class="tela lock-screen com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-logo">
     <img src="/pwa/icons/mascote.png" alt="" class="lock-mascote">
     <span class="lock-titulo">Criar PIN de Campo</span>
@@ -146,10 +144,7 @@
 <div id="tela-home" class="tela" hidden>
   <!-- Faixa institucional: Governo + SEMA com o mascote sobreposto -->
   <div class="faixa-inst">
-    <div class="faixa-logos">
-      <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-      <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-    </div>
+    <div class="faixa-logos" data-logos-app></div>
     <img class="faixa-mascote" src="/pwa/icons/mascote.png" alt="Brigadistas Comunitários — SEMA">
   </div>
 
@@ -960,6 +955,8 @@ window.__API_MONITOR_OFF = true
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
         onerror="console.warn('[brigada] Supabase CDN indisponível — modo offline')"></script>
 <script src="/js/config.js"></script>
+<script src="/js/logo-justa.js"></script>
+<script>logosNoApp()</script>
 <script src="/js/fotos-privadas.js"></script>
 <script src="/js/avatar-foto.js"></script>
 <script src="/js/lgpd.js"></script>
@@ -1101,7 +1098,6 @@ async function boot() {
   bOfflinePersistir()
   inserirFaixasInst()
   aplicarMascoteCopa()      // mascote temático no período da Copa
-  carregarLogosInstitucionais()
 
   // 1. Sessão ativa — só verifica se Supabase está disponível (online)
   if (db) {
@@ -1419,15 +1415,13 @@ function mascoteVideoFechar() {
 function inserirFaixasInst() {
   const faixa = `
     <div class="faixa-inst">
-      <div class="faixa-logos">
-        <span class="faixa-logo-chip gov" hidden><img alt="Governo do Acre"></span>
-        <span class="faixa-logo-chip sec" hidden><img alt="SEMA-AC"></span>
-      </div>
+      <div class="faixa-logos" data-logos-app></div>
       <img class="faixa-mascote" src="/pwa/icons/mascote.png" alt="Brigadistas Comunitários — SEMA">
     </div>`
   ;['tela-fila', 'tela-dados', 'tela-config', 'tela-form', 'tela-fauna'].forEach(id => {
     document.getElementById(id)?.insertAdjacentHTML('afterbegin', faixa)
   })
+  logosPintar()
 }
 
 // ── Modo Copa (mascote temático durante a Copa do Mundo FIFA 2026) ─
@@ -1449,78 +1443,6 @@ function aplicarMascoteCopa() {
     img.src = MASCOTE_COPA
     img.classList.add('copa')
   })
-}
-
-// ── Logos institucionais (config do SIGUC, cacheadas p/ offline) ─
-function renderFaixaLogos(c) {
-  const aplicar = (sel, dado) => {
-    if (!dado) return
-    document.querySelectorAll(sel).forEach(chip => {
-      chip.querySelector('img').src = dado
-      chip.hidden = false
-    })
-  }
-  aplicar('.faixa-logo-chip.gov', c?.gov)
-  aplicar('.faixa-logo-chip.sec', c?.sec)
-}
-
-// Converte a logo colorida em versão branca (knockout) para a faixa
-// verde: fundo branco vira transparente e o desenho vira silhueta
-// branca com alpha proporcional à "tinta" do pixel.
-async function logoParaBranco(blob) {
-  const img = new Image()
-  const url = URL.createObjectURL(blob)
-  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url })
-  const c = document.createElement('canvas')
-  c.width = img.naturalWidth; c.height = img.naturalHeight
-  const ctx = c.getContext('2d')
-  ctx.drawImage(img, 0, 0)
-  const d = ctx.getImageData(0, 0, c.width, c.height)
-  const p = d.data
-  for (let i = 0; i < p.length; i += 4) {
-    const lum = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) / 255
-    const tinta = (1 - lum) * (p[i + 3] / 255)
-    p[i] = p[i + 1] = p[i + 2] = 255
-    p[i + 3] = Math.round(255 * Math.min(1, tinta * 1.25))
-  }
-  ctx.putImageData(d, 0, 0)
-  URL.revokeObjectURL(url)
-  return new Promise(res => c.toBlob(b => res(b), 'image/png'))
-}
-
-async function carregarLogosInstitucionais() {
-  try {
-    const cache = await bOfflineGetConfig('logos_cache_v2')
-    if (cache) renderFaixaLogos(cache)
-
-    if (!db || !await bSyncTemConexao()) return
-    const { data } = await db.from('config_sistema').select('dados').eq('id', 1).single()
-    const logos = data?.dados?.logos
-    if (!logos) return
-
-    const baixar = async url => {
-      if (!url) return null
-      const r = await fetch(url)
-      return r.ok ? await r.blob() : null
-    }
-    // Se houver versão branca oficial na config, usa direto;
-    // senão baixa a colorida e gera o knockout branco no aparelho.
-    const preparar = async (urlBranca, urlColorida) => {
-      const oficial = await baixar(urlBranca)
-      if (oficial) return await bOfflineBlobParaBase64(oficial)
-      const colorida = await baixar(urlColorida)
-      if (!colorida) return null
-      return await bOfflineBlobParaBase64(await logoParaBranco(colorida))
-    }
-    const novo = {
-      gov: await preparar(logos.governo_branca_url,    logos.governo_url),
-      sec: await preparar(logos.secretaria_branca_url, logos.secretaria_url),
-    }
-    if (novo.gov || novo.sec) {
-      await bOfflineSetConfig('logos_cache_v2', novo)
-      renderFaixaLogos(novo)
-    }
-  } catch (e) { console.warn('[logos]', e) }
 }
 
 function mostrarErroLogin(msg) {
@@ -2202,6 +2124,7 @@ function _getContextoFoto() {
   return {
     brigada: App.brigada?.nome || '',
     equipe:  eq?.nome || '',
+    logos:   logosBrancas(),
   }
 }
 

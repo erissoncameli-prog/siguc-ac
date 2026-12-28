@@ -18,12 +18,14 @@
   <link rel="stylesheet" href="/css/projeto-campo.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
+  <link rel="stylesheet" href="/css/logos-app.css">
   <link rel="stylesheet" href="/css/guia-app.css">
 </head>
 <body class="socio-app pcampo">
 
 <!-- ══ LOGIN ═════════════════════════════════════════════════════ -->
-<main id="tela-login" class="tela lock" hidden>
+<main id="tela-login" class="tela lock com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-marca">
     <img class="lock-img" src="/pwa/icons/icon-projetos-192.png" alt="">
     <h1 class="lock-titulo">Projetos em campo</h1>
@@ -41,7 +43,8 @@
 </main>
 
 <!-- ══ PIN (desbloquear ou criar) ═══════════════════════════════ -->
-<main id="tela-pin" class="tela lock" hidden>
+<main id="tela-pin" class="tela lock com-logos" hidden>
+  <div class="logos-faixa" data-logos-app></div>
   <div class="lock-marca">
     <img class="lock-img" src="/pwa/icons/icon-projetos-192.png" alt="">
     <p class="lock-nome" id="pin-nome"></p>
@@ -142,6 +145,8 @@ window.__API_MONITOR_OFF = true
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/js/vendor/turf-6.5.0.min.js"></script>
 <script src="/js/config.js"></script>
+<script src="/js/logo-justa.js"></script>
+<script>logosNoApp()</script>
 <script>
 // Cliente Supabase ISOLADO do app de campo — sessão persistente em localStorage com chave
 // própria (mesmo padrão dos outros apps de campo). O PIN protege a reabertura.

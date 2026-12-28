@@ -186,18 +186,6 @@ body { margin: 0; }
   background: linear-gradient(135deg, #0A1E2F 0%, #0E4D6B 60%, var(--bio-prim) 130%);
   padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
 }
-.bio-faixa-logos {
-  display: grid; grid-template-columns: 1fr 96px 1fr;
-  align-items: center; min-height: 44px;
-}
-.bio-faixa-logo-chip {
-  width: 100%; max-width: 132px; height: 38px;
-  display: flex; align-items: center; justify-content: center;
-}
-.bio-faixa-logo-chip.gov { grid-column: 1; justify-self: start; max-width: 297px; height: 86px; }
-.bio-faixa-logo-chip.sec { grid-column: 3; justify-self: end; }
-.bio-faixa-logo-chip img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,.3)); }
-
 .bio-faixa-mascote {
   position: absolute; left: 50%; bottom: -40px;
   transform: translateX(-50%);
@@ -1149,22 +1137,6 @@ body.field-mode .bio-home-nome { font-size: 26px; }
 /* .bio-lock usa flex para centralizar — sobrescreve o display:block acima */
 .bio-tela.ativa.bio-lock { display: flex; padding-bottom: 0; }
 @keyframes bio-fadeSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-
-/* ── Faixa de logos institucionais na lock screen ────────────── */
-.bio-lock-faixa {
-  position: absolute;
-  top: calc(16px + env(safe-area-inset-top));
-  left: 0; right: 0;
-  padding: 0 22px;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; z-index: 2;
-}
-.bio-lock-faixa .bio-faixa-logo-chip { width: auto; max-width: 150px; height: 42px; }
-.bio-lock-faixa .bio-faixa-logo-chip.gov { max-width: 168px; height: 46px; }
-.bio-lock-faixa .bio-faixa-logo-chip img {
-  width: 100%; height: 100%; object-fit: contain;
-  filter: drop-shadow(0 1px 3px rgba(0,0,0,.45));
-}
 
 /* ── Filtro de status (Ninhos Abertos) ──────────────────────── */
 .bio-status-filtros {

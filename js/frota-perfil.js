@@ -25,10 +25,10 @@ function renderPerfil() {
       ${fmLn({ icone: 'refresh-cw', titulo: 'Procurar atualização', sub: '<span id="fm-cfg-versao"></span>', acao: 'verificarAtualizacaoFrota()', seta: false })}
       ${fmLn({ icone: 'help', titulo: 'Ajuda', acao: 'guiaAbrirCentral()' })}
       ${fmLn({ icone: 'logout', titulo: 'Sair', acao: 'fazerLogout()', seta: false, cls: 'sair' })}
-      <footer class="fpf-pe"><div class="fcs-logos" hidden><img data-logo="gov" alt="Governo do Acre" hidden><img data-logo="sec" alt="Secretaria de Estado do Meio Ambiente" hidden></div>
+      <footer class="fpf-pe"><div class="fcs-logos" data-logos-app></div>
         Desenvolvido por Erisson Cameli Santiago<br>© ${new Date().getFullYear()}</footer>
     </div>`)
-  if (mudou) { fmRegistrarFoto(); fmPintarAvatar(); carregarLogos() }
+  if (mudou) { fmRegistrarFoto(); fmPintarAvatar(); logosPintar() }
   renderFilaFrota(); atualizarItemPushConfig(); atualizarItemLembreteConfig(); atualizarVersaoFrota(); fmContarAvisos()
 }
 function fmTrocarTema(t) { SigucTema.definir(t); renderPerfil() }
@@ -373,50 +373,4 @@ if ('serviceWorker' in navigator && !fEhAppNativoFrota()) {
     procurou = Date.now()
     try { await (await navigator.serviceWorker.getRegistration('/pages/frota-app.html'))?.update() } catch (e) { /* tenta na próxima volta */ }
   })
-}
-
-// ── Logos do Governo e da SEMA (abertura e Perfil), em branco sobre o verde ──
-function _aplicarLogos(c) { ['gov', 'sec'].forEach(k => { if (c?.[k]) document.querySelectorAll(`[data-logo="${k}"]`).forEach(i => { i.src = c[k]; i.hidden = i.parentNode.hidden = false }) }) }
-let _logosPedidas = false
-async function carregarLogos() {
-  try {
-    _aplicarLogos(await fOfflineGetConfig('logos_cache_v2'))
-    await _frotaReady
-    if (_logosPedidas || !db || !_usuario || !navigator.onLine) return
-    _logosPedidas = true
-    const { data } = await db.from('config_sistema').select('dados').eq('id', 1).single()
-    const logos = data?.dados?.logos
-    if (!logos) return
-    const baixar = async url => { if (!url) return null; const r = await fetch(url); return r.ok ? await r.blob() : null }
-    const texto = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob) })
-    const preparar = async (branca, colorida) => {
-      const oficial = await baixar(branca)
-      if (oficial) return texto(oficial)
-      const cor = await baixar(colorida)
-      return cor ? texto(await logoParaBranco(cor)) : null
-    }
-    const novo = { gov: await preparar(logos.governo_branca_url, logos.governo_url), sec: await preparar(logos.secretaria_branca_url, logos.secretaria_url) }
-    if (novo.gov || novo.sec) { await fOfflineSetConfig('logos_cache_v2', novo); _aplicarLogos(novo) }
-  } catch (e) { console.warn('[frota] logos', e) }
-}
-// Fundo claro vira transparente e o desenho, silhueta branca com alfa proporcional à tinta do ponto.
-async function logoParaBranco(blob) {
-  const img = new Image()
-  const url = URL.createObjectURL(blob)
-  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url })
-  const c = document.createElement('canvas')
-  c.width = img.naturalWidth; c.height = img.naturalHeight
-  const ctx = c.getContext('2d')
-  ctx.drawImage(img, 0, 0)
-  const d = ctx.getImageData(0, 0, c.width, c.height)
-  const p = d.data
-  for (let i = 0; i < p.length; i += 4) {
-    const lum = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) / 255
-    const tinta = (1 - lum) * (p[i + 3] / 255)
-    p[i] = p[i + 1] = p[i + 2] = 255
-    p[i + 3] = Math.round(255 * Math.min(1, tinta * 1.25))
-  }
-  ctx.putImageData(d, 0, 0)
-  URL.revokeObjectURL(url)
-  return new Promise(res => c.toBlob(b => res(b), 'image/png'))
 }
