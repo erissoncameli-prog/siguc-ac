@@ -7,7 +7,8 @@
 
 - **O SIGUC agora se chama Sigabio (28/12, na `main` com o "sim" do dono)**: mudaram só o nome e as logos; cores, menu, botões e letras ficam como estavam (o dono viu a
   versão com o visual novo e recusou). A logo do sistema é a do mapa do Acre, com a frase da marca embaixo (escolha dele, 28/12); o quadrado ficou só nos ícones dos aplicativos. Os 4 aplicativos Android ganham versão nova; ícone e nome no celular só mudam quando a pessoa a instala, inclusive na Frota.
-  **Falta**: o banco (protocolo `SIGUC-ANO-Nº`, assunto dos e-mails de pesquisa, cinco textos da LGPD), que espera o "sim"; e o dono consultar INPI e Jurídico. Lista em
+  **Banco trocado (28/12, migration 439 JÁ aplicada)**: protocolos novos `SIGABIO-ANO-Nº`, assunto dos e-mails de pesquisa e mensagens; nenhuma permissão mudou.
+  **Falta**: cinco textos da LGPD (esperam o Jurídico), a nota que o DIMA lê, e o dono consultar o INPI. Lista em
   `docs/marca/troca.md`. Quem tem ramo aberto: juntar a `main` e rodar `node scripts/marca/trocar-nome.mjs`.
 - **Saúde do Sistema dizia que o banco estava fora (28/12, corrigido na `main`)**: a checagem (`api/health.js`) lia a lista de usuários sem login e o banco recusa. Agora lê uma tabela aberta.
 - **O menu Sistema só para o Super Admin (28/12, pedido do dono)**: Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e Saúde do Sistema. NA `main`, com o
