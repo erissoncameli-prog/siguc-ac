@@ -7,7 +7,7 @@
 // Fora do APK nada disto age (o navegador tem o service worker).
 
 const FAT_URL = 'https://siguc-ac.vercel.app/api/apk-latest?app=frota&info=1'
-const FAT_CHAVE = 'siguc_frota_atualizacao' // { recusada, visto, oferecida }
+const FAT_CHAVE = 'siguc_frota_atualizacao' // { recusada, visto, oferecida, apk }
 const FAT_ESPERA = 60 * 60e3
 const fatLer = () => { try { return JSON.parse(localStorage.getItem(FAT_CHAVE)) || {} } catch (e) { return {} } }
 const fatGuardar = x => { try { localStorage.setItem(FAT_CHAVE, JSON.stringify(Object.assign(fatLer(), x))) } catch (e) { /* sem espaço: só confere de novo */ } }
@@ -73,7 +73,11 @@ async function fatBuscar(manual) {
   if (!atual || fCmpVersao(versao, atual) <= 0) return { estado: 'em-dia', versao: atual || versao }
   // Pacote feito para um Android mais novo que o deste APK não serve: aí é preciso baixar o APK.
   const LU = fatPlugin('LiveUpdate')
-  if (!LU || !web || fCmpVersao((await fatPlugin('App').getInfo()).version, web.nativo_min) < 0) return { estado: 'apk', versao, apk }
+  if (!LU || !web || fCmpVersao((await fatPlugin('App').getInfo()).version, web.nativo_min) < 0) {
+    const r = { estado: 'apk', versao, apk }
+    fatGuardar({ apk: r })
+    return r
+  }
   if (manual) { await LU.clearBlockedBundles(); fatGuardar({ recusada: null }) }
   else if (fatLer().recusada === versao || (await LU.getBlockedBundles()).bundleIds.includes(versao)) return { estado: 'recusada', versao }
   if (!(await LU.getDownloadedBundles()).bundleIds.includes(versao)) {
@@ -87,7 +91,11 @@ async function fatBuscar(manual) {
   return { estado: 'pronta', versao }
 }
 
-const fatTemPronta = () => _fatEstado?.estado === 'pronta'
+// O que se sabe agora. A que precisa de APK fica lembrada: o aviso continua na abertura seguinte, sem esperar nova procura.
+const fatNova = () => {
+  const r = _fatEstado || fatLer().apk
+  return r && fCmpVersao(r.versao, fVersaoAtualApp()) > 0 ? r : null
+}
 const fatUsar = () => fatPlugin('LiveUpdate').reload()
 
 window.addEventListener('online', fatProcurar)

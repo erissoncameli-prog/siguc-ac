@@ -56,8 +56,12 @@ O app baixa por trás o pacote de telas da versão nova e passa a usá-lo na abe
   Quem decide o `nativo_min` é o script: mudou `android/`, a configuração ou a versão de um plugin, só o APK novo serve.
 - **A chave pública não fica no repositório**: `capacitor.config.json` tem `SEM-CHAVE`, e o workflow põe a verdadeira antes de compilar. Um
   APK compilado sem ela recusa qualquer pacote.
+- **A pessoa é avisada**: faixa verde no alto ("Versão nova pronta. Toque para usar." ou "Toque para baixar."), em `fmMostrarNova` (`js/frota-perfil.js`). A
+  que precisa de APK abre a pergunta uma vez só, mas a faixa continua até a pessoa instalar.
+- **No navegador e no iPhone** quem instala é o service worker, por trás: a tela aberta continua a antiga até recarregar. Por isso a versão mostrada no Perfil é a da
+  TELA (lida na abertura), e "Procurar atualização" abre a nova quando ela já está instalada. Teste: `tests/frota-versao-nova.test.js`.
 - **Teste num Android de verdade**: `frota-apk-conferir.yml`, job `atualizar` (emulador; `scripts/conferir-atualizacao.mjs`).
-- Celular com a versão 0.0.41 ou anterior precisa instalar o APK mais uma vez para ganhar isso.
+- Celular com a versão 0.0.44 ou anterior precisa instalar o APK mais uma vez: a 0.0.45 mudou o nome e o ícone, e o `nativo_min` subiu com ela.
 
 **Regra de ouro: toda alteração no app é feita nos arquivos web
 (`pages/frota-app.html`, `js/frota-*.js`, `css/frota-app.css`,

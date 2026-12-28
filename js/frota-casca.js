@@ -243,8 +243,9 @@ function montarShell(modo) {
   const emprestado = _modoBase && _modoBase !== modo
   document.getElementById('app').innerHTML = `<div class="fm-shell"><div class="fm-rede" role="status" hidden></div>
     ${emprestado ? `<button type="button" class="fcs-volta" onclick="voltarModoBase()">${bico('chevron-left')} Voltar para ${FM_PERFIL_NOME[_modoBase]}</button>` : ''}
+    <div class="fm-nova" role="status" hidden></div>
     <main id="fm-conteudo" class="fm-conteudo"></main></div>`
-  montarBarraNav(modo); fmMostrarRede()
+  montarBarraNav(modo); fmMostrarRede(); fmMostrarNova()
 }
 
 function fmAba(aba, arg) {

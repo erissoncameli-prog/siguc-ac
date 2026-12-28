@@ -2832,6 +2832,8 @@ Entrega 3 da revisão, menos o aviso com o app fechado (depende da conta do Fire
   renomear store, e cada conexão fecha a si mesma em `onversionchange`.
 - **Qual versão é boa ou ruim, quem sabe é o plugin** (baixadas, bloqueadas, próxima). Nunca anotar isso no `localStorage`: no Android ele demora
   segundos para ir ao disco e se perde se o app fechar.
+- **Versão instalada não é versão na tela**: o service worker troca por trás, e `reg.update()` já não acha nada. Dizer "você está na mais nova" exige conferir as duas
+  (`_fWebNova`). O aviso é a faixa `.fm-nova`; versão nova nunca chega em silêncio.
 - Subir o contador da Frota em `pwa/sw.js` publica APK **e** pacote de telas. Mexer em `app-frota/android`, na configuração ou em plugin obriga todo
   celular a baixar APK à mão: juntar essas mudanças e avisar o dono.
 - `capacitor.config.json` fica com `SEM-CHAVE` no repositório. Nunca gravar a chave verdadeira nele.

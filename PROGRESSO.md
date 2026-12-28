@@ -5,6 +5,10 @@
 
 ## Estado atual — 28/12/2026
 
+- **Frota não mostrava a versão nova (28/12, no ramo `claude/optimistic-einstein-89pqej`, espera o "sim" do dono)**: a barra nova estava no ar, mas a Frota trocava de versão em silêncio
+  e "Procurar atualização" respondia "Você já está na versão mais nova" com a tela antiga aberta. Agora há uma faixa no alto que avisa e troca num toque (frota 141). Celular Android com
+  a Frota instalada antes de 28/12 precisa baixar o APK uma vez (o nome e o ícone mudaram na 0.0.45). **Achado, não corrigido**: o aviso automático da Água, das Brigadas e o botão do
+  Biomonitor olham só as 5 ou 10 versões mais recentes do GitHub, que mistura os quatro apps; o botão da Água também diz "já está atualizado" com a tela antiga.
 - **Barra de botões de cristal nos quatro apps de campo (28/12, na `main` com o "sim" do dono)**: Frota e Água voltam ao
   formato compacto das Brigadas e do Biomonitor; vidro translúcido na cor de cada app; todos os botões em círculo, do mesmo tamanho (`css/barra-vidro.css`). Prévia no artifact
   "Barra de cristal dos aplicativos". Quatro versões Android (brigadas 287, biomonitor 90, frota 140, agua 63). **Falta**: olhar num iPhone e num Android de verdade.

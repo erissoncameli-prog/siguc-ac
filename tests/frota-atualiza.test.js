@@ -50,6 +50,7 @@ test('baixa por trás com a assinatura, não troca com o app aberto e entra na a
   expect(await versao(page)).toBe('0.0.42'); expect((await n(page)).reload).toBe(0)
   await perfil(page)
   await expect(page.locator('#fm-cfg-versao')).toHaveText('Versão 0.0.42. A nova entra na próxima vez que você abrir')
+  await expect(page.locator('.fm-nova button')).toHaveText('Versão nova pronta. Toque para usar.')
   await reabrir(page)
   expect(await versao(page)).toBe('0.0.43')
   // a versão seguinte baixa de novo, e a que ficou velha sai do celular
@@ -138,12 +139,27 @@ test('pacote que precisa de Android novo: oferece o APK uma vez, e nunca por cim
   await page.locator('.fm-folha.aberto .modal-close').click()
   await soltar(page); await procurar(page)
   await expect(page.locator('.fm-folha.aberto')).toContainText('Versão 0.0.50')
-  await page.getByRole('button', { name: 'Baixar' }).click()
+  await page.getByRole('button', { name: 'Baixar', exact: true }).click()
   expect(await page.evaluate(() => window.__aberto)).toEqual(['https://exemplo.invalid/siguc-frota.apk'])
   await expect(page.locator('.fm-folha.aberto')).toHaveCount(0)
   await soltar(page); await procurar(page)
   await expect(page.locator('.fm-folha.aberto')).toHaveCount(0)
   expect((await n(page)).baixou).toEqual([])
+  // a pergunta é uma só; a faixa do alto fica, inclusive na abertura seguinte, até a pessoa instalar
+  await page.reload(); await F.pin(page)
+  await expect(page.locator('.fm-nova button')).toHaveText('Versão nova do app. Toque para baixar.')
+  await page.locator('.fm-nova button').click()
+  await expect(page.locator('.fm-folha.aberto')).toContainText('Versão 0.0.50')
+})
+
+test('a faixa troca para a versão pronta num toque', async ({ page }) => {
+  await abrir(page, { nova: '0.0.43' })
+  await expect(page.locator('.fm-nova button')).toHaveCount(0)
+  await procurar(page)
+  await page.locator('.fm-nova button').click()
+  await expect.poll(() => versao(page).catch(() => null)).toBe('0.0.43')
+  await F.pin(page)
+  await expect(page.locator('.fm-nova button')).toHaveCount(0)
 })
 
 test('Release sem pacote de telas e APK sem o plugin também caem no APK', async ({ page, context }) => {

@@ -291,14 +291,31 @@ function abrirInstalarFrota() {
 
 // ── Versão e atualização ──
 // No APK, por js/frota-atualiza.js: troca as telas sem baixar o app de novo. No navegador, pelo service worker.
+// Versão nova que ainda não é a da tela. 'web' e 'pronta' entram num toque; 'apk' precisa ser baixada.
+let _fWebNova = false, _fTrocarJa = false
+const fmNova = () => _fWebNova ? { estado: 'web' } : ['pronta', 'apk'].includes(fatNova()?.estado) ? fatNova() : null
+function fmUsarNova() {
+  const r = fmNova()
+  if (!r) return
+  return r.estado === 'apk' ? fOferecerApk(r) : r.estado === 'web' ? location.reload() : fatUsar()
+}
+function fmMostrarNova() {
+  const el = document.querySelector('.fm-nova'), r = fmNova()
+  if (!el) return
+  el.hidden = !r
+  el.innerHTML = r ? `<button type="button" onclick="fmUsarNova()">${bico('refresh-cw')} ${r.estado === 'apk' ? 'Versão nova do app. Toque para baixar.' : 'Versão nova pronta. Toque para usar.'}</button>` : ''
+}
+// A versão DESTA tela, lida na abertura: depois que a nova se instala por trás, o que está guardado no aparelho já é da outra.
+const fVersaoGuardada = async () => {
+  if (fEhAppNativoFrota() || !('caches' in window)) return null
+  try { const c = (await caches.keys()).find(k => k.startsWith('siguc-frota-v')); return c ? `v${c.split('-v').pop()}` : null } catch (e) { return null }
+}
+const _fVersaoDaTela = fVersaoGuardada()
 async function atualizarVersaoFrota() {
   const el = document.getElementById('fm-cfg-versao')
   if (!el) return
-  let v = window.FROTA_BUILD
-  if (!v && !fEhAppNativoFrota() && 'caches' in window) {
-    try { const c = (await caches.keys()).find(k => k.startsWith('siguc-frota-v')); v = c && `v${c.split('-v').pop()}` } catch (e) { /* sem versão */ }
-  }
-  const nova = { pronta: '. A nova entra na próxima vez que você abrir', apk: '. Há uma nova para baixar' }[_fatEstado?.estado] || ''
+  const v = window.FROTA_BUILD || await _fVersaoDaTela || await fVersaoGuardada()
+  const nova = { web: '. Há uma nova pronta para usar', pronta: '. A nova entra na próxima vez que você abrir', apk: '. Há uma nova para baixar' }[fmNova()?.estado] || ''
   el.textContent = v ? `Versão ${String(v).replace(/^v/, '').replace(' (app)', '')}${nova}` : ''
 }
 async function verificarAtualizacaoFrota() {
@@ -317,23 +334,23 @@ async function fOferecerApk({ versao, apk }) {
   if (await fmPerguntar({ titulo: `Versão ${versao}`, ok: 'Baixar', cancelar: 'Depois', texto: 'Esta versão precisa ser instalada de novo, por cima da atual. O que você registrou continua guardado.' }))
     window.open(apk || 'https://siguc-ac.vercel.app/api/apk-latest?app=frota', '_blank')
 }
-// Chamada por js/frota-atualiza.js. Versão que precisa de APK é oferecida uma vez só, e nunca por cima do que a pessoa está fazendo.
+// Chamada por js/frota-atualiza.js. Versão que precisa de APK abre a pergunta uma vez só, e nunca por cima do que a pessoa está fazendo.
+// A faixa do alto continua até a pessoa instalar.
 function fatMudou(r, manual) {
-  atualizarVersaoFrota()
+  atualizarVersaoFrota(); fmMostrarNova()
   if (manual || r.estado !== 'apk' || !_modoAtivo || !fmLivre() || !document.getElementById('fm-pin-tela').hidden || fatLer().oferecida === r.versao) return
   fatGuardar({ oferecida: r.versao }); fOferecerApk(r)
 }
 async function verificarUpdateWebFrota() {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('/pages/frota-app.html').catch(() => null) : null
-  if (!reg) return location.reload()
-  let achou = false
-  reg.addEventListener('updatefound', () => {
-    achou = true
-    const nw = reg.installing
-    if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed') { toast('Atualizando.'); setTimeout(() => location.reload(), 900) } })
-  })
-  try { await reg.update() } catch (e) { console.warn('[frota] update', e) }
-  setTimeout(() => { if (!achou) toast('Você já está na versão mais nova.') }, 2500)
+  if (!reg || _fWebNova) return location.reload() // a nova já se instalou por trás: só falta abrir
+  try { await reg.update() } catch (e) { return toast('Não deu para conferir agora. Tente mais tarde.') }
+  const vindo = reg.installing || reg.waiting
+  if (_fWebNova) return location.reload()
+  if (!vindo || !navigator.serviceWorker.controller) return toast('Você já está na versão mais nova.')
+  toast('Baixando a versão nova.')
+  _fTrocarJa = true
+  vindo.addEventListener('statechange', () => { if (vindo.state === 'redundant') { _fTrocarJa = false; toast('Não deu para baixar a versão nova. Tente com sinal melhor.') } })
 }
 
 if ('serviceWorker' in navigator && !fEhAppNativoFrota()) {
@@ -344,9 +361,18 @@ if ('serviceWorker' in navigator && !fEhAppNativoFrota()) {
     else _deepLinkNotif = ev.data.notif
   })
   // Versão nova instalada com o app aberto: troca quando ele sai da frente, nunca no meio de um registro.
-  let tinha = !!navigator.serviceWorker.controller, nova = false
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinha) nova = true; tinha = true })
-  document.addEventListener('visibilitychange', () => { if (nova && document.hidden && fmLivre()) location.reload() })
+  let tinha = !!navigator.serviceWorker.controller, procurou = Date.now()
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (tinha) { _fWebNova = true; if (_fTrocarJa) return location.reload(); fmMostrarNova(); atualizarVersaoFrota() }
+    tinha = true
+  })
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { if (_fWebNova && fmLivre()) location.reload(); return }
+    // No iPhone o app fica dias em segundo plano sem abrir de novo, e sem abrir o navegador não procura versão.
+    if (!navigator.onLine || Date.now() - procurou < 60 * 60e3) return
+    procurou = Date.now()
+    try { await (await navigator.serviceWorker.getRegistration('/pages/frota-app.html'))?.update() } catch (e) { /* tenta na próxima volta */ }
+  })
 }
 
 // ── Logos do Governo e da SEMA (abertura e Perfil), em branco sobre o verde ──

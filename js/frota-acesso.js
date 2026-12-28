@@ -525,7 +525,7 @@ function instalarAutoLockPin() {
     if (document.hidden) { _fPinHiddenAt = Date.now(); return }
     if (!_fPinHiddenAt) return
     const decorrido = Date.now() - _fPinHiddenAt; _fPinHiddenAt = null
-    if (decorrido > 5 * 60 * 1000 && fatTemPronta() && fmLivre()) return fatUsar() // já ia pedir o PIN: abre na versão nova
+    if (decorrido > 5 * 60 * 1000 && fmLivre() && ['web', 'pronta'].includes(fmNova()?.estado)) return fmUsarNova() // já ia pedir o PIN: abre na versão nova
     const hash = await fOfflineGetConfig('pin_hash')
     if (hash && decorrido > 5 * 60 * 1000 && document.getElementById('fm-pin-tela').hidden) {
       await new Promise(resolve => { _fPinResolve = resolve; fPinMostrar('unlock') })
