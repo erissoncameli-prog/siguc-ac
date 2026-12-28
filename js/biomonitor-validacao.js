@@ -1,7 +1,7 @@
 // Biomonitor — Validação de Ninhos em colunas (js/lista-detalhe.js): lista pelo que fazer e a ficha do ninho ao lado. Prefixo bnv.
 // O que aconteceu com o ninho vem de js/biomonitor-timeline.js (o mesmo do app de campo) e só é buscado quando a ficha abre.
 
-const BNV = { ninhos: [], alertas: new Map(), contas: new Map(), praias: null, tela: null, chefia: false }   // chefia: só ela reaplica a marca d'água
+const BNV = { ninhos: [], alertas: new Map(), contas: new Map(), praias: null, tela: null, chefia: false, edita: false }   // chefia: só ela reaplica a marca d'água; edita: corrige o nascimento (o banco confere de novo)
 
 const BNV_PASSOS = {
   pendente:    { rotulo: 'Para validar',  curto: 'Para validar', dica: 'Confira e decida', urgente: true },
@@ -30,7 +30,8 @@ const bnvEspecie = n => bioEspecieNome(n.especie) || n.especie || 'Sem espécie'
 const bnvMudou = n => !!n.praia_atual_nome && n.praia_atual_nome !== n.praia_nome
 const bnvAlertas = n => BNV.alertas.get(n.id) || []
 // Ovos da postura sem destino anotado (> 0) ou contados a mais na abertura (< 0). A conta é do banco (vw_ninho_eclosao).
-const bnvSemDestino = n => BNV.contas.get(n.id) || 0
+const bnvSemDestino = n => (BNV.contas.get(n.id) || {}).dif || 0
+const bnvAConferir = n => !!(BNV.contas.get(n.id) || {}).conferir   // não fecha e ninguém conferiu ainda
 const bnvContaTexto = n => { const d = bnvSemDestino(n); return !d ? '' : d > 0 ? `${imtQtd(d, 'ovo', 'ovos')} da postura sem destino anotado` : `${imtQtd(-d, 'ovo contado', 'ovos contados')} a mais que a postura` }
 
 const bnvDef = {
@@ -48,7 +49,7 @@ const bnvDef = {
   },
   marcas: {
     alerta: { rotulo: 'Com alerta aberto', vale: n => bnvAlertas(n).length > 0 },
-    conta: { rotulo: 'Contagem não fecha', vale: n => !!bnvSemDestino(n) },
+    conta: { rotulo: 'Contagem não fecha', vale: bnvAConferir },
     semlugar: { rotulo: 'Sem posição no mapa', vale: n => n.lat == null },
   },
   texto: n => [n.numero_ninho, n.numero_atual, n.monitor_nome, n.praia_nome, n.praia_atual_nome, bnvEspecie(n)].join(' '),
@@ -64,6 +65,7 @@ async function bnvIniciar() {
   if (!['super_admin', 'gestor', 'tecnico'].includes(usuario.perfil)) { location.href = '../pages/dashboard.html'; return }
   await bioEspCarregar(db)   // nomes do catálogo (Administrar › Espécies) antes de desenhar
   BNV.chefia = ['super_admin', 'gestor'].includes(usuario.perfil)
+  BNV.edita = !['sem_acesso', 'visualizar'].includes((appState.permissoes || {}).biomonitor)
   document.getElementById('app').innerHTML = `${gerarLayout('Validação de Ninhos', 'biomonitor-validacao')}<div class="fade-in"><div class="imt-alto"><p class="imt-sub" id="bnv-frase"></p></div><div id="bnv-lista"></div></div></div></div></div>`
   carregarLogosSidebar()
   BNV.tela = imtCriar({
@@ -87,11 +89,11 @@ async function bnvCarregar(item) {
   const [ni, al, ct] = await Promise.all([
     imtTudo(() => db.from('vw_ninhos_validacao').select('*').order('criado_em', { ascending: false }).order('id')),
     imtTudo(() => db.from('vw_alertas_quelonios').select('id,ninho_id,parametro,faixa,severidade,titulo,providencia,status').in('status', ['aberto', 'ciente']).not('ninho_id', 'is', null).order('id')),
-    imtTudo(() => db.from('vw_ninho_eclosao').select('ninho_id,sem_destino').neq('sem_destino', 0).order('ninho_id')),
+    imtTudo(() => db.from('vw_ninho_eclosao').select('ninho_id,sem_destino,a_conferir').neq('sem_destino', 0).order('ninho_id')),
   ])
   if (ni.error) { BNV.tela.erro(`Os ninhos não carregaram: ${esc(ni.error.message)}`); return }
   BNV.ninhos = ni.data
-  BNV.contas = new Map((ct.data || []).map(c => [c.ninho_id, Number(c.sem_destino)]))
+  BNV.contas = new Map((ct.data || []).map(c => [c.ninho_id, { dif: Number(c.sem_destino), conferir: c.a_conferir }]))
   BNV.alertas = new Map()
   for (const a of al.data || []) BNV.alertas.set(a.ninho_id, [...(BNV.alertas.get(a.ninho_id) || []), a])
   const n = s => BNV.ninhos.filter(x => x.status_validacao === s).length, comAlerta = BNV.ninhos.filter(x => bnvAlertas(x).length).length
@@ -104,7 +106,7 @@ async function bnvCarregar(item) {
 function bnvLinha(n) {
   const al = bnvAlertas(n).length
   return { titulo: n.numero_ninho, meta: esc([bnvEspecie(n), n.praia_nome || 'Sem praia'].join(' · ') + (bnvMudou(n) ? ` → ${n.praia_atual_nome}` : '')), sit: (BNV_NINHO[n.status] || {}).rotulo || n.status || '', nivel: 'neutro',
-    extra: al ? `<span class="imt-alerta">${imtQtd(al, 'alerta aberto', 'alertas abertos')}</span>` : bnvSemDestino(n) ? '<span class="imt-alerta">Contagem não fecha</span>' : esc(formatData(n.data_encontro)) }
+    extra: al ? `<span class="imt-alerta">${imtQtd(al, 'alerta aberto', 'alertas abertos')}</span>` : bnvAConferir(n) ? '<span class="imt-alerta">Contagem não fecha</span>' : esc(formatData(n.data_encontro)) }
 }
 
 // ── Ficha ───────────────────────────────────────────────────────────
@@ -113,7 +115,7 @@ async function bnvBuscar(id) {
   if (!n) return { data: null }
   const [mapa, h] = await Promise.all([
     bioBuscarEventosServidor(db, [n]),
-    db.from('ninhos_validacao_historico').select('status_de,status_para,motivo,numero_de,numero_para,usuario_nome,perfil,em').eq('ninho_id', id).order('em', { ascending: true }),
+    db.from('ninhos_validacao_historico').select('status_de,status_para,motivo,numero_de,numero_para,usuario_nome,perfil,em,mudancas').eq('ninho_id', id).order('em', { ascending: true }),
   ])
   const evs = bioMontarHistoricoNinho(n, mapa[n.uuid_cliente])
   return { data: { ...n, evs, incompleto: !!mapa._falhou, hist: h.error ? null : h.data || [] } }
@@ -129,6 +131,7 @@ function bnvProximo(n) {
   if (n.status_validacao === 'pendente') return { texto: 'Confira os ovos, a praia e o que aconteceu. Se estiver certo, valide.', acao: 'validar', rotulo: 'Validar' }
   if (n.status_validacao === 'em_correcao') return { texto: `Esperando o monitor corrigir no app. O que foi pedido: ${n.motivo_rejeicao || 'sem motivo escrito'}` }
   if (n.status_validacao === 'rejeitado') return { texto: `Motivo da rejeição: ${n.motivo_rejeicao || 'sem motivo escrito'}` }
+  if (bnvAConferir(n)) return { texto: `A contagem do nascimento não fecha: ${bnvContaTexto(n)}. Confira na ficha de campo.`, ...(BNV.edita ? { acao: 'nascimento', rotulo: 'Corrigir nascimento' } : {}) }
   return null
 }
 
@@ -150,7 +153,8 @@ function bnvCorpo(n) {
       ${imtSec('Ovos', (total ? `<div class="bnv-barra" role="img" aria-label="${esc(ovos.map(o => `${o.rotulo}: ${o.n}`).join(', '))}">${ovos.map(o => `<i style="flex:${o.n};background:${o.cor}"></i>`).join('')}</div><ul class="bnv-legenda">${ovos.map(o => `<li><i style="background:${o.cor}"></i>${esc(o.rotulo)} <b>${o.n}</b></li>`).join('')}</ul>` : '')
         + imtDl([['Na postura', naPostura], ['Íntegros', n.ovos_integros != null ? String(n.ovos_integros) : ''], ['Descartados', n.ovos_descartados != null ? `${n.ovos_descartados} ao registrar` : ''], ['Perdas depois', n.ovos_perdidos_total > 0 ? String(n.ovos_perdidos_total) : ''], ['Viáveis', n.ovos_viaveis != null && n.ovos_perdidos_total > 0 ? String(n.ovos_viaveis) : '']]))}
       ${n.data_nascimento ? imtSec('Nascimento', imtDl([['Data', esc(formatData(n.data_nascimento))], ['Vivos', String(n.filhotes_vivos ?? 0)], ['Mortos', String(n.filhotes_mortos ?? 0)], ['Não nasceram', String(n.ovos_nao_nascidos ?? 0)], ['Predação', n.predacao && n.predacao !== 'nenhuma' ? esc(n.predacao) : ''],
-        ['Conferir', bnvSemDestino(n) ? `<span class="imt-alerta">${bnvContaTexto(n)}</span>` : '']])) : ''}
+        [bnvAConferir(n) ? 'Conferir' : 'Já conferido', bnvSemDestino(n) ? (bnvAConferir(n) ? `<span class="imt-alerta">${bnvContaTexto(n)}</span>` : bnvContaTexto(n)) : '']])
+        + (BNV.edita && (bnvProximo(n) || {}).acao !== 'nascimento' ? `<div class="imt-docs">${bnvBtn('nascimento', 'Corrigir nascimento')}</div>` : '')) : ''}
       ${imtSec('O ninho', imtDl([['Situação', esc((BNV_NINHO[n.status] || {}).rotulo || n.status || '')], ['Praia', esc(n.praia_nome || '')], ['Hoje está em', bnvMudou(n) ? esc(n.praia_atual_nome) : ''], ['Posição', lugar], ['Até o rio', n.dist_rio_m != null ? `${esc(String(n.dist_rio_m))} m (${n.dist_rio_metodo === 'tracker' ? 'medida com GPS' : 'estimada'})` : ''],
         ['Grupo', esc(n.grupo_nome || '')], ['UC', esc(n.uc_nome || '')], ['Temporada', esc(n.temporada_nome || '')], ['Areia', [n.temperatura_c != null ? `${n.temperatura_c} °C` : '', n.umidade_pct != null ? `${n.umidade_pct}% de umidade` : '', n.profundidade_cm != null ? `${n.profundidade_cm} cm de fundo` : ''].filter(Boolean).join(' · ')], ['No app', campo ? `O monitor confirmou o aviso: ${esc(campo)}` : '']])
         + (n.observacoes ? `<p class="imt-desc">${esc(n.observacoes)}</p>` : ''))}
@@ -171,12 +175,14 @@ function bnvVisitaHTML(r) {
     ['Alagamento', r.sinal_alagamento ? 'Havia sinal' : ''], ['O que fez', esc(r.intervencao || '')]]) + (r.observacoes ? `<p class="imt-desc">${esc(r.observacoes)}</p>` : '')
   return dl ? `<details class="bnv-visita"><summary>Ver a visita</summary>${dl}</details>` : ''
 }
+const BNV_MUDA = { postura: 'Postura', vivos: 'Vivos', mortos: 'Mortos', nao_nascidos: 'Não nasceram', data: 'Data', bercario: 'Entraram no berçário', soltos: 'Soltos' }
 function bnvHistHTML(h) {
   if (!h) return '<p class="imt-erro imt-nota-1">O histórico não carregou.</p>'
   if (!h.length) return '<p class="imt-nota imt-nota-1">Nenhuma mudança registrada. O registro automático começou em 02/10/2026.</p>'
   return `<ol class="imt-evs">${h.map(x => {
-    const acao = x.status_de == null ? `Situação mais antiga conhecida: ${(BNV_SIT[x.status_para] || [x.status_para])[0]}` : x.status_de !== x.status_para ? BNV_HIST[x.status_para] || `Mudou para ${x.status_para}` : 'Mudou o número'
-    return `<li class="imt-ev"><div class="imt-ev-quando">${esc(imtDataHora(x.em))} · ${esc(x.usuario_nome || 'Sem identificação')}</div><div class="imt-ev-txt"><b>${esc(acao)}</b>${x.numero_de || x.numero_para ? `<br>Número: ${esc(x.numero_de || '—')} → ${esc(x.numero_para || '—')}` : ''}${x.motivo ? `<br>${esc(x.motivo)}` : ''}</div></li>`
+    const muda = x.mudancas && Object.entries(BNV_MUDA).filter(([k]) => x.mudancas[k]).map(([k, r]) => `${r}: ${x.mudancas[k].map(v => k === 'data' ? formatData(v) : v ?? '—').join(' → ')}`)
+    const acao = muda ? (muda.length ? 'Corrigiu o nascimento' : 'Conferiu o nascimento e manteve a contagem') : x.status_de == null ? `Situação mais antiga conhecida: ${(BNV_SIT[x.status_para] || [x.status_para])[0]}` : x.status_de !== x.status_para ? BNV_HIST[x.status_para] || `Mudou para ${x.status_para}` : 'Mudou o número'
+    return `<li class="imt-ev"><div class="imt-ev-quando">${esc(imtDataHora(x.em))} · ${esc(x.usuario_nome || 'Sem identificação')}</div><div class="imt-ev-txt"><b>${esc(acao)}</b>${x.numero_de || x.numero_para ? `<br>Número: ${esc(x.numero_de || '—')} → ${esc(x.numero_para || '—')}` : ''}${muda && muda.length ? `<br>${esc(muda.join(' · '))}` : ''}${x.motivo ? `<br>${esc(x.motivo)}` : ''}</div></li>`
   }).join('')}</ol>`
 }
 
@@ -187,6 +193,7 @@ async function bnvAcao(acao, n, botao) {
   const T = BNV.tela
   if (acao === 'pdf') { bioAbrirRelatorioNinho(db, n.id); return }
   if (acao === 'local') { bnvLocal(n); return }
+  if (acao === 'nascimento') { bnvNascimento(n); return }
   if (acao === 'fotos') { bnvFotos(n); return }
   if (acao === 'marca') {
     const q = n.foto_urls.length
@@ -251,6 +258,49 @@ async function bnvLocal(n) {
     if (trocou && novo) toast(`Número novo do ninho: ${novo}.`, 'info')
     j.fechar()
     bnvCarregar(n.id)
+  })
+}
+
+// Nascimento já lançado: contagem, data e postura. O banco leva a mudança dos vivos ao berçário e à soltura e guarda os números antigos.
+function bnvNascimento(n) {
+  const perdas = (n.qtd_ovos ?? 0) - (n.ovos_viaveis ?? n.qtd_ovos ?? 0)
+  const antes = { data: n.data_nascimento, postura: n.qtd_ovos, vivos: n.filhotes_vivos ?? 0, mortos: n.filhotes_mortos ?? 0, nao_nascidos: n.ovos_nao_nascidos ?? 0 }
+  const campo = (k, r) => `<div>${imtRot('bnv-n-' + k, r)}<input class="form-control" id="bnv-n-${k}" type="text" inputmode="numeric" autocomplete="off" maxlength="4" value="${antes[k] ?? ''}"></div>`
+  const j = BNV.tela.formulario('Corrigir nascimento', `<div class="bnv-coord">${campo('postura', 'Ovos na postura')}${campo('vivos', 'Nasceram vivos')}${campo('mortos', 'Mortos no ninho')}${campo('nao_nascidos', 'Não nasceram')}</div>
+    <p class="imt-nota" id="bnv-n-conta" role="status"></p>
+    ${imtRot('bnv-n-data', 'Data do nascimento')}<input class="form-control" id="bnv-n-data" type="date" value="${esc(antes.data || '')}">
+    ${imtRot('bnv-n-motivo', 'De onde saiu o número certo')}<input class="form-control" id="bnv-n-motivo" type="text" maxlength="200" value="Ficha de campo">
+    <p class="imt-nota">Se os vivos mudarem, a entrada no berçário e a soltura deste ninho mudam junto. Os números antigos ficam no histórico.</p>`, 'Salvar')
+  const el = k => j.el.querySelector('#bnv-n-' + k), chaves = ['postura', 'vivos', 'mortos', 'nao_nascidos']
+  const num = k => /^\d+$/.test(el(k).value.trim()) ? Number(el(k).value) : null
+  const ler = () => { const v = Object.fromEntries(chaves.map(k => [k, num(k)])); return chaves.some(k => v[k] == null) ? null : { ...v, dif: v.postura - perdas - v.vivos - v.mortos - v.nao_nascidos } }
+  const falta = d => d > 0 ? `${d === 1 ? 'falta' : 'faltam'} ${imtQtd(d, 'ovo', 'ovos')}` : `${d === -1 ? 'sobra' : 'sobram'} ${imtQtd(-d, 'ovo', 'ovos')}`
+  const conta = () => {
+    const v = ler(), p = el('conta')
+    p.classList.toggle('imt-alerta', !v || v.dif !== 0)
+    p.textContent = !v ? 'Preencha todos os números, sem vírgula. Se não houve, escreva 0.'
+      : `${imtQtd(v.postura, 'ovo', 'ovos')}${perdas > 0 ? ` menos ${perdas === 1 ? '1 perdido' : `${perdas} perdidos`} antes` : ''}, ${v.vivos + v.mortos + v.nao_nascidos} contados: ${v.dif ? falta(v.dif) : 'a conta fecha'}.`
+  }
+  j.el.addEventListener('input', conta)
+  conta()
+  j.ok.addEventListener('click', async () => {
+    const v = ler(), data = el('data').value, motivo = el('motivo').value.trim()
+    if (!v) { toast('Preencha todos os números, sem vírgula.', 'warning'); return }
+    if (!data) { toast('Informe a data do nascimento.', 'warning'); return }
+    if (motivo.length < 5) { toast('Escreva de onde saiu o número certo.', 'warning'); return }
+    const mudou = data !== antes.data || chaves.some(k => v[k] !== antes[k])
+    if (!mudou && !bnvAConferir(n)) { toast('Nada mudou.', 'warning'); return }
+    if (v.dif && !await sigucConfirmar({ titulo: mudou ? 'Salvar com a conta sem fechar?' : 'Manter a contagem como está?', texto: `Ainda ${falta(v.dif)}. O ninho sai da lista "Contagem não fecha" e fica anotado que você conferiu.`, ok: mudou ? 'Salvar assim' : 'Manter' })) return
+    let r = null
+    if (!await imtGravar(j.ok, async () => {
+      const { data: d, error } = await db.rpc('biomonitor_corrigir_nascimento', { p_ninho_id: n.id, p_data: data, p_postura: v.postura, p_vivos: v.vivos, p_mortos: v.mortos, p_nao_nascidos: v.nao_nascidos, p_motivo: motivo, p_antes: antes })
+      r = d
+      return { error }
+    }, mudou ? 'Nascimento corrigido.' : 'Contagem conferida.')) return
+    if (r && r.conferir_bercario) toast('O berçário ou a soltura deste ninho têm outro número e não foram mudados. Confira.', 'warning')
+    const seguinte = BNV.tela.filtro.conta ? imtSeguinte(BNV.tela, n.id) : n.id   // conferindo a lista: passa para o próximo
+    j.fechar()
+    bnvCarregar(seguinte)
   })
 }
 

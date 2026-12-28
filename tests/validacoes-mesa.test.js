@@ -216,6 +216,57 @@ test('ninhos: o link do relatório abre só os que a contagem não fecha, e a fi
   await expect(page.locator('#bnv-ficha')).toContainText('5 ovos contados a mais que a postura')
 })
 
+test('ninhos: corrigir o nascimento mostra a conta na hora, grava só depois da confirmação e fica no histórico', async ({ page }) => {
+  await V.ninhos(page, { busca: '?item=n6' })
+  await expect(acao(page, 'nascimento')).toBeVisible()
+  await expect(page.locator('[data-imt-acao="nascimento"]')).toHaveCount(1)   // um botão só, no passo
+  await acao(page, 'nascimento').click()
+  await expect(page.locator('#bnv-n-conta')).toHaveText('21 ovos menos 1 perdido antes, 25 contados: sobram 5 ovos.')
+  await page.fill('#bnv-n-vivos', '')
+  await expect(page.locator('#bnv-n-conta')).toContainText('Preencha todos os números')
+  await ok(page).click()
+  await toast(page, 'Preencha todos os números')
+  await page.fill('#bnv-n-vivos', '14')
+  await page.fill('#bnv-n-nao_nascidos', '4')
+  await expect(page.locator('#bnv-n-conta')).toHaveText('21 ovos menos 1 perdido antes, 19 contados: falta 1 ovo.')
+  await ok(page).click()
+  await responder(page, 'Cancelar')
+  expect(await args(page, 'biomonitor_corrigir_nascimento')).toEqual([])
+  await page.fill('#bnv-n-nao_nascidos', '5')
+  await expect(page.locator('#bnv-n-conta')).toContainText('a conta fecha')
+  await ok(page).click()
+  await toast(page, 'Nascimento corrigido')
+  expect(await args(page, 'biomonitor_corrigir_nascimento')).toEqual([{ p_ninho_id: 'n6', p_data: dia(-20), p_postura: 21, p_vivos: 14, p_mortos: 1, p_nao_nascidos: 5, p_motivo: 'Ficha de campo',
+    p_antes: { data: dia(-20), postura: 21, vivos: 15, mortos: 1, nao_nascidos: 9 } }])
+  await expect(page.locator('#bnv-ficha')).toContainText('Vivos: 15 → 14 · Não nasceram: 9 → 5')
+  await expect(page.locator('#bnv-ficha')).not.toContainText('a mais que a postura')
+  await acao(page, 'nascimento').click()   // continua podendo corrigir, agora pela seção Nascimento
+  await ok(page).click()
+  await toast(page, 'Nada mudou')
+})
+
+test('ninhos: contagem conferida e mantida sai da lista; recusa do banco não perde o que foi digitado', async ({ page }) => {
+  await V.ninhos(page, { busca: '?marca=conta', erros: { biomonitor_corrigir_nascimento: 'outra pessoa mudou este ninho agora há pouco.' } })
+  await abrirItem(page, 'n6')
+  await acao(page, 'nascimento').click()
+  await page.fill('#bnv-n-motivo', 'Caderno do monitor')
+  await ok(page).click()
+  await responder(page, 'Manter')
+  await toast(page, 'outra pessoa mudou este ninho')
+  await expect(page.locator('#bnv-n-motivo')).toHaveValue('Caderno do monitor')
+  await page.evaluate(() => { window.__ERROS = {} })
+  await ok(page).click()
+  await responder(page, 'Manter')
+  await toast(page, 'Contagem conferida')
+  await expect(page.locator('.imt-linha')).toHaveCount(0)
+})
+
+test('ninhos: quem só vê o Biomonitor não corrige o nascimento', async ({ page }) => {
+  await V.ninhos(page, { perfil: 'tecnico', tab: { perms: [{ chave: 'biomonitor', nivel: 'visualizar' }] }, busca: '?item=n6' })
+  await expect(page.locator('#bnv-ficha')).toContainText('A contagem do nascimento não fecha')
+  await expect(page.locator('[data-imt-acao="nascimento"]')).toHaveCount(0)
+})
+
 test('ninhos: posição estimada não vem escrita; trocar a praia avisa e muda o número', async ({ page }) => {
   await V.ninhos(page, { busca: '?item=n8' })
   await acao(page, 'local').click()
@@ -498,7 +549,7 @@ test('o número de cada filtro é o das linhas depois do clique, nas três telas
   }
 })
 
-const CASOS = [['campo', 'r3', 'validar'], ['campo', 'r3', 'area-sugerir'], ['campo', 'r7', null], ['campo', 'r6', 'animal'], ['ninhos', 'n1', 'local'], ['ninhos', 'n2', 'fotos'], ['ninhos', 'n6', 'rejeitado'], ['equipamentos', 'c:k1', 'validar'], ['equipamentos', 'o:p1', 'tratar'], ['equipamentos', '0001', 'editar']]
+const CASOS = [['campo', 'r3', 'validar'], ['campo', 'r3', 'area-sugerir'], ['campo', 'r7', null], ['campo', 'r6', 'animal'], ['ninhos', 'n1', 'local'], ['ninhos', 'n6', 'nascimento'], ['ninhos', 'n2', 'fotos'], ['ninhos', 'n6', 'rejeitado'], ['equipamentos', 'c:k1', 'validar'], ['equipamentos', 'o:p1', 'tratar'], ['equipamentos', '0001', 'editar']]
 for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) {
   test(`letra, contraste, largura e alvo de toque nas três telas — ${largura}px ${tema}`, async ({ page }) => {
     test.setTimeout(120000)

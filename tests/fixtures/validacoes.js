@@ -45,20 +45,30 @@ function praias() {
   return {
     ninhos: [ninho(1, { ...bercario, numero_atual: 'PB-TR-2026-014' }), ninho(2, { observacoes: 'Ninho perto da <b>raiz</b>.' }), ninho(3, { especie: 'tartaruga', numero_ninho: 'PT-TA-2026-003', qtd_ovos: 96, ovos_integros: 90, ovos_descartados: 6, ovos_viaveis: 90, descartados_natural: 6, contagem_ovos_metodo: 'estimado', monitor_id: 'm2', monitor_nome: 'Monitor Dois', praia_id: 'pr2', praia_nome: 'Praia Dois', praia_atual_nome: 'Praia Dois' }),
       ninho(4, { status_validacao: 'em_correcao', motivo_rejeicao: 'Confira a quantidade de ovos.' }), ninho(5, { status_validacao: 'rejeitado', motivo_rejeicao: 'Registro de teste.', foto_urls: [] }),
-      ninho(6, { ...bercario, status: 'soltado', status_validacao: 'validado', data_nascimento: dia(-20), filhotes_vivos: 15, filhotes_mortos: 1, ovos_nao_nascidos: 4 }),
+      ninho(6, { ...bercario, status: 'soltado', status_validacao: 'validado', data_nascimento: dia(-20), filhotes_vivos: 15, filhotes_mortos: 1, ovos_nao_nascidos: 9 }),
       ninho(7, { status: 'encerrado', status_validacao: 'validado', lat: null, lng: null, foto_urls: [] }), ninho(8, { status_validacao: 'validado', localizacao_estimada: true }),
       ninho(9, { status_validacao: 'validado', numero_ninho: 'PT-TR-2025-009', temporada_id: 't25', temporada_nome: 'Temporada 2025/2026', temporada_atual: false, data_encontro: '2025-08-02' })],
     alertas: [{ id: 'a1', ninho_id: 'n2', parametro: 'temperatura', faixa: 'alta', severidade: 'alta', titulo: 'Areia quente demais', providencia: 'Fazer sombra e medir de novo em dois dias.', status: 'aberto' }],
     transf: [{ ninho_id: 'n1', data_transferencia: dia(-85), hora_transferencia: '08:10:00', praia_destino_nome: 'Praia Berçário', numero_atual: 'PB-TR-2026-014', local_destino: null, foto_urls: [foto('t1')] }],
     visitas: [{ ninho_id: 'n1', data_visita: dia(-60), hora_visita: '09:00:00', status_ninho: 'parcial_predado', temperatura_substrato_c: 30, temperatura_ar_c: 33, umidade: 'seca', predacao_incubacao: 'por_animais', ovos_predados_n: 3, ovos_perdidos_alagamento: 0, ovos_perdidos_erosao: 0, ovos_perdidos_humana: 0, sinal_alagamento: false, intervencao: 'Tela de proteção', observacoes: 'Pegadas em volta.', causa_destruicao: null, foto_urls: [] }],
     lotes: [], solturas: [], praias: [{ id: 'pr1', nome: 'Praia Teste', codigo: 'PT', ativa: true, experimental: false }, { id: 'pr2', nome: 'Praia Dois', codigo: 'PD', ativa: true, experimental: false }, { id: 'pr3', nome: 'Praia Berçário', codigo: 'PB', ativa: true, experimental: true }],
-    contas: [{ ninho_id: 'n6', sem_destino: -5 }],
+    perms: [],
+    contas: [{ ninho_id: 'n6', sem_destino: -5, a_conferir: true }],   // postura 20, contados 25 (o ninho 6 abaixo)
     hist: [{ ninho_id: 'n4', status_de: 'pendente', status_para: 'em_correcao', motivo: 'Confira a quantidade de ovos.', numero_de: null, numero_para: null, usuario_nome: 'Pessoa de Teste', perfil: 'gestor', em: em(-3) }],
   }
 }
 const ninhos = (page, op = {}) => B.abrir(page, 'biomonitor-validacao', {
-  fontes: { vw_ninhos_validacao: 'ninhos', ninhos_quelonios: 'ninhos', vw_alertas_quelonios: 'alertas', vw_transferencias_praia: 'transf', visitas_ninho: 'visitas', lotes_bercario: 'lotes', solturas_filhotes: 'solturas', praias_monitoramento: 'praias', ninhos_validacao_historico: 'hist', vw_ninho_eclosao: 'contas' },
+  fontes: { vw_ninhos_validacao: 'ninhos', ninhos_quelonios: 'ninhos', vw_alertas_quelonios: 'alertas', vw_transferencias_praia: 'transf', visitas_ninho: 'visitas', lotes_bercario: 'lotes', solturas_filhotes: 'solturas', praias_monitoramento: 'praias', ninhos_validacao_historico: 'hist', vw_ninho_eclosao: 'contas', minhas_permissoes: 'perms' },
   rpc: (T, achar) => ({
+    biomonitor_corrigir_nascimento: a => {
+      const n = achar('ninhos', a.p_ninho_id), antes = [n.qtd_ovos, n.filhotes_vivos, n.filhotes_mortos, n.ovos_nao_nascidos]
+      Object.assign(n, { data_nascimento: a.p_data, ovos_viaveis: n.ovos_viaveis + a.p_postura - n.qtd_ovos, qtd_ovos: a.p_postura, filhotes_vivos: a.p_vivos, filhotes_mortos: a.p_mortos, ovos_nao_nascidos: a.p_nao_nascidos })
+      const depois = [n.qtd_ovos, n.filhotes_vivos, n.filhotes_mortos, n.ovos_nao_nascidos], dif = n.ovos_viaveis - a.p_vivos - a.p_mortos - a.p_nao_nascidos
+      const mudancas = Object.fromEntries(['postura', 'vivos', 'mortos', 'nao_nascidos'].map((k, i) => [k, [antes[i], depois[i]]]).filter(([, v]) => v[0] !== v[1]))
+      T.contas = dif ? [{ ninho_id: n.id, sem_destino: dif, a_conferir: false }] : []
+      T.hist.push({ ninho_id: n.id, status_de: 'validado', status_para: 'validado', motivo: a.p_motivo, mudancas, usuario_nome: 'Pessoa de Teste', perfil: 'gestor', em: new Date().toISOString() })
+      return { mudancas, sem_destino: dif, conferir_bercario: false }
+    },
     biomonitor_corrigir_localizacao_ninho: a => {
       const n = achar('ninhos', a.p_ninho_id), trocou = n.praia_id !== a.p_praia_id, p = achar('praias', a.p_praia_id)
       Object.assign(n, { praia_id: p.id, praia_nome: p.nome, praia_atual_nome: p.nome, ...(a.p_lat != null ? { lat: a.p_lat, lng: a.p_lng, localizacao_estimada: false } : {}), ...(trocou ? { numero_ninho: p.codigo + '-TR-2026-030' } : {}) })
