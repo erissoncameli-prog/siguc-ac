@@ -32,9 +32,9 @@ html, body, #app, .app-layout, .main-content, .page-body, .fade-in, .rel-tab-pan
 
 /* ── O que não se parte, e título que não fica sozinho ── */
 .rel-chart-card, .painel-card, .rel-kpi, .rel-taxa-card, .painel-kpi, .berc-kpi, .rel-postura-est, .rel-ficha, .bfe-topo, .bfe-barra, .bfe-linhas > div,
-.ac-chart-wrap, .ac-fase-card, .ac-esp-card, .ac-fig, .ac-kpi, .ac-kpis, .ac-rec, .ac-achados, .ac-flag, .ac-sec-head, .ac-parte-head, tr,
+.ac-chart-wrap, .ac-fase-card, .ac-esp-card, .ac-fig, .ac-kpi, .ac-kpis, .ac-rec, .ac-achados, .ac-flag, .ac-sec-head, .ac-parte-head, tr, .bfo-fig,
 .table-wrap:not(:has(tbody tr:nth-child(13))), .rel-table-wrap:not(:has(tbody tr:nth-child(13))) { break-inside: avoid !important; }
-.rel-sec-title, .rel-sub-tit, .rel-sub-nota, .rel-chart-title, .rel-chart-sub, .painel-card h3, .painel-card .cap, .bfe-tit, .ac-sec-head, .ac-parte-head, .ac-mini-title, h2, h3, h4 { break-after: avoid !important; }
+.rel-sec-title, .rel-sub-tit, .rel-sub-nota, .rel-chart-title, .rel-chart-sub, .painel-card h3, .painel-card .cap, .bfe-tit, .bfo-tit, .ac-sec-head, .ac-parte-head, .ac-mini-title, h2, h3, h4 { break-after: avoid !important; }
 .ac-fine, .rel-nota-tab { break-before: avoid; }
 p, li, dd { orphans: 3; widows: 3; }
 
@@ -87,6 +87,13 @@ thead { display: table-header-group; }
 html:not(.bio-imp-pronta) canvas { width: 100% !important; height: auto !important; max-height: none !important; }
 .bio-imp-vazio canvas { display: none !important; }
 .bio-imp-vazio::after { content: "Sem dados neste filtro."; display: block; padding: 34px 8px; text-align: center; font-size: 11px; color: #4B5563; }
+
+/* ── Fotos: três por linha, cada uma inteira; a que não carregou não vai para o papel ── */
+.bfo-grade { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
+.bfo-fig img { max-height: 95mm; object-fit: contain; border-radius: 4px; background: none !important; }
+.bfo-fig figcaption, .bfo-nota { font-size: 9.5px; }
+.bfo-fig:not(:has(img)) { display: none !important; }
+.painel-card:has(> .bfo), .bfo { overflow: visible !important; break-inside: auto !important; }
 
 /* ── Capa do Científico ── */
 #ac-capa:not(:empty) { display: flex !important; flex-direction: column; min-height: 262mm; break-after: page; text-align: center; }

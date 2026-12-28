@@ -5,6 +5,13 @@
 
 ## Estado atual — 28/12/2026
 
+- **Biomonitor: fotos do app nos relatórios (28/12, no ramo `claude/busy-ramanujan-bpwqrt`, esperando o "sim" para a `main`)**: seção "Fotos da temporada" no Painel e no Detalhado, fotos nas seções do
+  Científico, no PDF do Painel, na ficha de cada ninho (que não trazia a soltura) e na aba Fotos do ninho no mapa (nunca mostrava nada). **Migration 445 JÁ aplicada** (9 conferências, nada gravado).
+  Na temporada há 11 fotos diferentes: 9 de nascimento (8 ninhos) e 2 de soltura, estas copiadas em 109 registros. Versão: biomonitor 96. Regra no `CLAUDE.md`.
+  Corrigido junto: em Relatórios, o PDF podia sair sem fotos e sem logos (faltava `js/fotos-privadas.js`).
+  **Falta**: o dono ver as fotos de verdade (daqui não dá para abrir o arquivo privado) e tirar a que não deve sair.
+  **Achado, não mudado**: (1) 23 fotos de ninho e 5 de visita, de 23/06 a 24/08/2026, sem registro nenhum no banco; (2) qualquer pessoa com login pode apagar foto do Biomonitor (policy
+  `biomonitor_fotos_delete`); (3) a soltura em lote grava a mesma foto em cada registro (205 MB para 2 imagens).
 - **Biomonitor: botão "Corrigir nascimento" e impressão refeita (28/12, na `main` com o "sim" do dono)**:
   na Validação de Ninhos, quem edita o módulo corrige postura, vivos, mortos e não nascidos de ninho já aberto, com motivo; berçário e soltura mudam junto e os números antigos ficam no
   histórico. **Migration 444 JÁ aplicada** (`supabase/tests/biomonitor/40_corrigir_nascimento.sql` passou, 13 conferências, nada gravado).

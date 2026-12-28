@@ -320,12 +320,7 @@ body.mapa-em-tela-cheia { overflow:hidden; }
 .slide-alerta.alta, .slide-alerta.media { color:var(--alerta-txt, var(--aviso)); }
 .slide-alerta.baixa { color:var(--txt-2, var(--cinza-600)); }
 
-.slide-foto-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; }
-.slide-foto {
-  aspect-ratio:1; border-radius:6px; object-fit:cover;
-  cursor:pointer; transition:opacity .15s; width:100%;
-}
-.slide-foto:hover { opacity:.8; }
+.mapa-slide-corpo .bfo-grade { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 
 /* ── Barra de Comparação ── */
 .mapa-comp-bar {

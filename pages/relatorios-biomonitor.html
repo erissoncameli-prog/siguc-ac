@@ -24,6 +24,8 @@
 <script src="../js/biomonitor-timeline.js"></script>
 <script src="../js/biomonitor-pdf-fonts.js"></script>
 <script src="../js/relatorio-cabecalho-pdf.js"></script>
+<script src="../js/fotos-privadas.js"></script>
+<script src="../js/biomonitor-fotos.js"></script>
 <script src="../js/biomonitor-relatorio-ninho.js"></script>
 <script src="../js/chart-rosca-rotulos.js"></script>
 <script src="../js/vendor/proj4-2.11.0.min.js"></script>
@@ -217,6 +219,7 @@
   let _posturaEstimada = null
   let _fechamento = null   // bio_fechamento_temporada (contado × estimado)
   let _taxas = null        // bio_taxas_temporada (temporada × ninhos conferidos)
+  let _fotos = null        // bio_fotos_temporada (js/biomonitor-fotos.js)
   let _chartJsCarregado = false
   let _bercMortalidade = []
   let _bercCrescimento = []
@@ -408,6 +411,14 @@
     if (erroTx) console.warn('[biomonitor taxas]', erroTx.message)
     _taxas = tx || null
 
+    _fotos = await bioFotosBuscar(db, {
+      p_temporada_id:     sel('fil-temporada').value   || null,
+      p_programa_id:      sel('fil-programa').value    || null,
+      p_uc_id:            sel('fil-uc').value          || null,
+      p_praia_id:         sel('fil-praia').value       || null,
+      p_tipo_localizacao: sel('fil-localizacao').value || null,
+    })
+
     // Fechamento da temporada: total por praia berçário. Com filtro de UC ou
     // localização não se aplica (o total não é dividido por esses recortes).
     _fechamento = null
@@ -461,6 +472,7 @@
     if (_tabAtual === 'mapa') { mapaExportarPDF(); return }
     await relTimbre()
     await Promise.all([...document.querySelectorAll('#rel-imp-cab img')].map(i => i.decode().catch(() => {})))   // sem esperar, a logo saía em branco
+    await bioFotosProntas()
     window.print()
   }
 
@@ -596,6 +608,7 @@
       ${htmlSecMetas(d.por_praia || [])}
       ${htmlSecLocais()}
       ${htmlSecBercario(k)}
+      ${htmlSecFotos()}
       ${htmlSecMonitores(d.por_monitor || [])}
     `
     document.getElementById('mapa-conteudo').innerHTML = htmlSecMapa()
@@ -605,6 +618,11 @@
   function htmlSecResultado() {
     const h = bioTaxasHTML(_taxas, { link: 'biomonitor-validacao.html?marca=conta' }) + (_fechamento ? bioFechamentoHTML(_fechamento) : '')
     return h ? `<div class="rel-sec" id="sec-fechamento"><div class="rel-sec-title">Resultado da temporada</div>${h}</div>` : ''
+  }
+
+  function htmlSecFotos() {
+    const h = bioFotosHTML(_fotos, { max: 12 })
+    return h ? `<div class="rel-sec" id="sec-fotos"><div class="rel-sec-title">Fotos da temporada</div>${h}</div>` : ''
   }
 
   // Desenha os gráficos e tabelas da aba Detalhado (chamado só quando a
@@ -634,6 +652,7 @@
     grafGanhoBerc(d.ganho_por_bercario || [], 'graf-ganho-peso', 'delta_peso', 'n_peso', 'g')
     renderTabelaPraias(d.por_praia || [])
     renderTabelaUCs(d.por_uc || [])
+    bioFotosAssinar(document.getElementById('rel-conteudo'))
   }
 
   // ── Utilitários de renderização ─────────────────────────────────
@@ -1721,6 +1740,7 @@
     return `postura ${formatNum(kf.total_ovos_postura || 0)} − ${formatNum(p)} perdidos${e ? `, ${formatNum(e)} estimados` : ''}`
   }
 
+  const FOTOS_PAINEL = { max: 3 }   // por etapa; as mesmas vão para o PDF do Painel
   function renderPainel(d) {
     const k  = d.kpis || {}
     const ag = painelAgregados()
@@ -1767,6 +1787,7 @@
           <div><div class="pa-t">Sem eclosões previstas para os próximos 7 dias</div><div class="pa-d">Nenhum ninho em incubação com previsão nesta janela</div></div>
           <span class="pa-tag" style="background:var(--cinza-400);color:#fff">—</span></div>`
 
+    const fotosPainel = bioFotosHTML(_fotos, FOTOS_PAINEL)
     document.getElementById('painel-conteudo').innerHTML = `
       <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
         <button class="btn btn-secondary" onclick="bioGerarPDFPainel()" style="padding:8px 14px" title="Gerar PDF do Painel">
@@ -1794,7 +1815,8 @@
         <div class="painel-card"><h3>Ovos por praia (top 8)</h3><p class="cap">Postura × viáveis × perdidos · por temporada/UC/praia.</p><div class="rel-chart-wrap tall"><canvas id="graf-p-ovospraia"></canvas></div></div>
         <div class="painel-card"><h3>Taxa de soltura por espécie</h3><p class="cap">Filhotes soltos ÷ entrados no berçário (%).</p>${_arr('taxa_soltura_por_especie') ? `<div class="rel-chart-wrap"><canvas id="graf-p-taxa-solt"></canvas></div>` : _vazio('Nenhum lote em berçário nos filtros atuais.')}</div>
         <div class="painel-card"><h3>Crescimento por espécie</h3><p class="cap">Comprimento médio da carapaça (cm) dos filhotes no berçário ao longo do tempo.</p>${_arr('crescimento_por_especie') ? `<div class="rel-chart-wrap"><canvas id="graf-p-cresc"></canvas></div>` : _vazio('Sem biometria registrada nos filtros atuais.')}</div>
-      </div>`
+      </div>
+      ${fotosPainel ? `<div class="painel-card" id="painel-fotos"><h3>Fotos da temporada</h3><p class="cap">Enviadas pelos monitores no app.</p>${fotosPainel}</div>` : ''}`
   }
 
   function desenharPainel(d) {
@@ -1867,6 +1889,7 @@
     // Berçário por espécie — taxa de soltura e crescimento (comprimento)
     grafTaxaSoltura(d.taxa_soltura_por_especie || [], 'graf-p-taxa-solt', t => espLabel(t.especie))
     grafCrescEspecie(d.crescimento_por_especie || [], 'graf-p-cresc', 'comp_medio', 'cm')
+    bioFotosAssinar(document.getElementById('painel-conteudo'))
   }
 
   // ── PDF do Painel — mesmo motor jsPDF do relatório de ninhos (js/
@@ -2030,6 +2053,7 @@
         { id: 'graf-p-taxa-solt', titulo: 'Taxa de soltura por espécie', legenda: 'Filhotes soltos ÷ entrados no berçário (%).' },
         { id: 'graf-p-cresc', titulo: 'Crescimento por espécie', legenda: 'Comprimento médio da carapaça (cm) no berçário ao longo do tempo.' },
       ]))
+      _biopdfSecaoFotos(ctx, await _biopdfCarregarFotos(bioFotosEscolher(_fotos, FOTOS_PAINEL)), 'Fotos da temporada')
       _biopdfAssinatura(ctx)
 
       _biopdfAplicarCabecalhoRodapeGlobal(ctx, logos)
@@ -2920,12 +2944,13 @@
     }
 
     else if (_mapaSlideTab === 'fotos') {
-      const urls = n.foto_urls || []
-      corpo.innerHTML = urls.length
-        ? `<div class="slide-foto-grid">${urls.map(u =>
-            `<img class="slide-foto" src="${esc(u)}" loading="lazy" onclick="window.open('${esc(u)}','_blank')" onerror="this.style.display='none'">`
-          ).join('')}</div>`
-        : '<div style="color:var(--cinza-500);font-size:12px;padding:16px 0">Nenhuma foto registrada para este ninho.</div>'
+      corpo.innerHTML = skeletonBlocoHTML(4)
+      bioFotosBuscar(db, { p_ninho_ids: [n.id] }).then(r => {
+        if (_mapaSlideNinho !== n || _mapaSlideTab !== 'fotos') return   // a pessoa já foi para outro ninho ou aba
+        const aviso = !r ? 'Não foi possível buscar as fotos. Confira a internet e abra a aba de novo.' : r.fotos.length ? '' : 'Nenhuma foto neste ninho.'
+        corpo.innerHTML = aviso ? `<p class="bim-vazio">${aviso}</p>` : `<div class="bfo-grade">${r.fotos.map(f => bioFotoFigura(f, false)).join('')}</div>`
+        assinarFotos(corpo)
+      })
     }
   }
 

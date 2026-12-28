@@ -84,6 +84,9 @@ function acSvg(svg, rotulo) {
     : svg
 }
 
+// Fotos do app na seção a que pertencem (js/biomonitor-fotos.js)
+function acFotos(ctx, etapas) { return bioFotosHTML(ctx.fotos, { etapas, max: 6 }) }
+
 // ── Numeração automática das seções e índice ─────────────────────────
 let _acSecN = 0
 let _acIndice = []
@@ -138,7 +141,7 @@ window.acAplicar = async function (filtros) {
 
   // Total por praia berçário: não se divide por UC nem por localização
   const semRecorte = !filtros.uc && !filtros.localizacao
-  const [rRel, rAna, rDet, rPr, rComp, rFec, rTax] = await Promise.all([
+  const [rRel, rAna, rDet, rPr, rComp, rFec, rTax, fotos] = await Promise.all([
     db.rpc('bio_relatorio_completo', { ...params, p_tipo_localizacao: filtros.localizacao || null }),
     db.rpc('bio_analise_cientifica', { ...params, p_ref_date: null }),
     db.rpc('bio_analise_detalhada', params),
@@ -146,6 +149,7 @@ window.acAplicar = async function (filtros) {
     db.rpc('bio_analise_complementar', params),
     semRecorte ? db.rpc('bio_fechamento_temporada', { p_temporada_id: params.p_temporada_id, p_praia_id: params.p_praia_id, p_programa_id: params.p_programa_id }) : { data: null },
     db.rpc('bio_taxas_temporada', { ...params, p_tipo_localizacao: filtros.localizacao || null }),
+    bioFotosBuscar(db, { ...params, p_tipo_localizacao: filtros.localizacao || null }),
   ])
 
   if (rRel.error && rAna.error) {
@@ -164,7 +168,7 @@ window.acAplicar = async function (filtros) {
   const fase = (typeof accFaseBiologica === 'function') ? accFaseBiologica(comp.eventos, hoje) : { atual: null, etapas: [] }
   const fechamento = (rFec && !rFec.error && rFec.data) || null
   const taxas = (rTax && !rTax.error && rTax.data) || null
-  const ctx = { dados, ana, det, pr, comp, kpis, hoje, posturaEstat, fase, fechamento, taxas, filtros }
+  const ctx = { dados, ana, det, pr, comp, kpis, hoje, posturaEstat, fase, fechamento, taxas, fotos, filtros }
 
   await acCarregarChartJS()
 
@@ -195,6 +199,7 @@ window.acAplicar = async function (filtros) {
     `<div class="ac-doc">${acIndiceHTML()}<div class="ac-corpo">${pA}${pB}${pC}${pD}${pE}</div></div>`
 
   if (typeof bIconsAplicar === 'function') bIconsAplicar(el)
+  bioFotosAssinar(el)
 
   acChartFenologia(dados)
   acChartPraias(ctx)
@@ -441,7 +446,7 @@ function acSecOvos(ctx) {
     <p class="ac-fine">“Íntegros ÷ postura” não é fertilidade: um ovo íntegro pode não ter embrião. A fertilidade só se conhece na abertura do ninho.</p>
     ${causas.length ? `${acMini('Ovos descartados por causa registrada')}<div class="ac-chart-wrap"><canvas id="ac-cv-ovos" aria-label="Ovos descartados por causa"></canvas></div>`
       : `<div class="ac-flag ac-flag-info">Sem descartes de ovos registrados nos filtros atuais.</div>`}`
-  return acSec('ovos', 'Biologia dos ovos', 'Postura e integridade no registro', corpo)
+  return acSec('ovos', 'Biologia dos ovos', 'Postura e integridade no registro', corpo + acFotos(ctx, ['encontro', 'transferencia']))
 }
 
 // ── B4 · Eclosão e emergência ──────────────────────────────────────────
@@ -472,7 +477,8 @@ function acSecEclosao(ctx) {
     </div>
     <p class="ac-fine">Base: ${acFmt(inc)} ovos incubados em ${acFmt(e.ninhos_abertos)} ninhos abertos. Emergência com IC 95%: ${ic(e.vivos)}. ${acN(ctx.taxas && ctx.taxas.ninhos) > acN(e.ninhos_abertos) ? `Vale só para estes ninhos, de ${acFmt(ctx.taxas.ninhos)} na temporada.` : ''}</p>
     ${porEsp ? `${acMini('Por espécie')}${acTabela('<th>Espécie</th><th class="num">Ninhos abertos</th><th class="num">Ovos incubados</th><th class="num">Eclosão</th><th class="num">Emergência (IC 95%)</th>', porEsp)}` : ''}
-    <div class="ac-chart-wrap ac-chart-rosca"><canvas id="ac-cv-ecl" aria-label="Desfecho dos ovos incubados"></canvas></div>`
+    <div class="ac-chart-wrap ac-chart-rosca"><canvas id="ac-cv-ecl" aria-label="Desfecho dos ovos incubados"></canvas></div>
+    ${acFotos(ctx, ['nascimento'])}`
   return acSec('eclosao', 'Eclosão e emergência', 'Desfecho dos ovos incubados', corpo)
 }
 
@@ -503,7 +509,7 @@ function acSecPerdas(ctx) {
       <tr><td>Incubação (visitas)</td><td class="num">${acFmt(inc.animais)}</td><td class="num">${acFmt(inc.pessoas)}</td><td class="num">${acFmt(inc.desconhecida)} causa desconhecida</td></tr>
       <tr><td>Eclosão</td><td class="num">${acFmt(ec.por_animais)}</td><td class="num">${acFmt(ec.por_pessoas)}</td><td class="num">—</td></tr>
       <tr><td>Soltura</td><td class="num" colspan="2">${acFmt(so.com)} soltura(s) com predação</td><td class="num">${acFmt(so.sem)} sem</td></tr>`)}`
-  return acSec('perdas', 'Perdas e predação', 'Onde e como a coorte é perdida', corpo)
+  return acSec('perdas', 'Perdas e predação', 'Onde e como a coorte é perdida', corpo + acFotos(ctx, ['visita']))
 }
 
 // ── B6 · Tempos do ciclo ─────────────────────────────────────────────
@@ -685,13 +691,13 @@ function acSecClima(ctx) {
 function acSecCrescimento(ctx) {
   const c = ctx.det.crescimento || {}
   const bc = window.BIO_CONTEXTO || {}
-  const nb = acN(c.n_biometrias)
+  const nb = acN(c.n_biometrias), fotos = acFotos(ctx, ['bercario', 'soltura'])
   const idealMin = (bc.tamanho_soltura_ideal_cm || [5, 7])[0]
   const idealMax = (bc.tamanho_soltura_ideal_cm || [5, 7])[1]
   const fund = `<p class="ac-prosa">Filhotes de Podocnemídeos podem <strong>dobrar o tamanho do casco</strong> no primeiro ano, num crescimento do tipo <strong>von Bertalanffy</strong> <span class="ac-cite">[ref.]</span>. O <em>headstarting</em> solta filhotes maiores e menos vulneráveis: na literatura, ~${bc.headstart_casco_mm || 62.7} mm de casco contra ~${bc.soltura_direta_casco_mm || 36.3} mm na soltura direta. Faixa-alvo de soltura adotada: <strong>${idealMin}–${idealMax} cm</strong> de casco.</p>`
   if (nb === 0) {
     return acSec('crescimento', 'Crescimento em berçário', 'Taxa de crescimento e tamanho de soltura', `${fund}
-      <div class="ac-flag ac-flag-info">Ainda sem biometria registrada no berçário. A seção é calculada sozinha quando os monitores registrarem biometrias (comprimento e peso) dos lotes no app. Sugestão: uma biometria por lote a cada 15–30 dias.</div>`)
+      <div class="ac-flag ac-flag-info">Ainda sem biometria registrada no berçário. A seção é calculada sozinha quando os monitores registrarem biometrias (comprimento e peso) dos lotes no app. Sugestão: uma biometria por lote a cada 15–30 dias.</div>${fotos}`)
   }
   const taxa = c.taxa_por_lote || []
   const tam = c.tamanho_soltura || []
@@ -712,7 +718,7 @@ function acSecCrescimento(ctx) {
     <div class="ac-chart-wrap" style="height:240px"><canvas id="ac-cv-cresc" aria-label="Comprimento da carapaça dos filhotes pela idade"></canvas></div>
     ${linhasTaxa ? `${acMini('Taxa de crescimento por lote')}${acTabela('<th>Berçário</th><th>Espécie</th><th class="num">Intervalo</th><th class="num">Compr. carapaça</th><th class="num">Peso</th>', linhasTaxa)}` : ''}
     ${linhasTam ? `${acMini(`Tamanho na última biometria × faixa-alvo (${idealMin}–${idealMax} cm)`)}${acTabela('<th>Berçário</th><th>Espécie</th><th class="num">Casco</th><th class="num">Idade</th><th>Leitura</th>', linhasTam)}` : ''}`
-  return acSec('crescimento', 'Crescimento em berçário', 'Taxa de crescimento e tamanho de soltura', corpo)
+  return acSec('crescimento', 'Crescimento em berçário', 'Taxa de crescimento e tamanho de soltura', corpo + fotos)
 }
 
 // ── E2 · Comparação interanual ─────────────────────────────────────────

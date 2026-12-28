@@ -66,11 +66,11 @@ const _biorelHora = h => h ? String(h).slice(0, 5) : ''
 // ── Coleta de dados (servidor) ──────────────────────────────────────
 // Reaproveita a mesma fonte/lógica da tela de validação (vw_ninhos_validacao
 // + bioBuscarEventosServidor/bioMontarHistoricoNinho) e acrescenta o que
-// falta para a ficha: fotos da eclosão, lotes de berçário com ocorrências,
+// falta para a ficha: fotos, lotes de berçário com ocorrências,
 // filhotes individuais e todas as suas biometrias, e a soltura (direta ou
 // do lote).
 // `opts.modo`: 'completo' (padrão, web — inclui fotos e biometria individual
-// por filhote) ou 'resumido' (app de campo — pula fotos da eclosão e a
+// por filhote) ou 'resumido' (app de campo — pula as fotos e a
 // biometria individual, mantendo identificação, timeline e destino dos
 // filhotes em contagens agregadas; menos consultas, ficha mais leve/rápida).
 async function bioColetarDadosRelatorioNinhos(db, ninhoIds, opts = {}) {
@@ -82,10 +82,12 @@ async function bioColetarDadosRelatorioNinhos(db, ninhoIds, opts = {}) {
 
   const mapaEventos = await bioBuscarEventosServidor(db, ninhos)
 
-  const [{ data: eclosoes }, { data: lotes }] = await Promise.all([
+  const [{ data: eclosoes }, fotos, { data: lotes }] = await Promise.all([
     modo === 'completo'
-      ? db.from('eclosoes_ninho').select('ninho_id,foto_urls,observacoes').in('ninho_id', ninhoIds)
+      ? db.from('eclosoes_ninho').select('ninho_id,observacoes').in('ninho_id', ninhoIds)
       : Promise.resolve({ data: [] }),
+    // Todas as fotos do ninho, do encontro à soltura, sem repetir (js/biomonitor-fotos.js: só nas telas de mesa)
+    modo === 'completo' ? bioFotosBuscar(db, { p_ninho_ids: ninhoIds, p_por_etapa: 100000 }) : null,
     db.from('lotes_bercario')
       .select('id,ninho_id,bercario_nome,data_entrada,hora_entrada,qtd_entrada,status,observacoes')
       .in('ninho_id', ninhoIds).order('data_entrada'),
@@ -130,7 +132,7 @@ async function bioColetarDadosRelatorioNinhos(db, ninhoIds, opts = {}) {
     return {
       ...n,
       _eventos: bioMontarHistoricoNinho(n, mapaEventos[n.uuid_cliente]),
-      _eclosaoFotos: eclosao?.foto_urls || [],
+      _fotos: fotos ? bioFotosEscolher(fotos, { max: Infinity }).filter(f => f.ninhos.includes(n.id)) : [],
       _eclosaoObs: eclosao?.observacoes || '',
       _lotes: lotesN,
       _solturaDireta: solturaDireta,
@@ -270,34 +272,31 @@ async function _biopdfBuscarDataURL(url) {
   } catch (e) { return null }
 }
 
-// Enquadra (cover) uma imagem num canvas de proporção fixa, igual ao
-// object-fit:cover usado antes na grade de fotos em HTML.
-function _biopdfImagemCover(dataUrl, larguraPx, alturaPx) {
+// Foto para o papel: inteira, em JPEG de até 900 px (a do celular tem 1 MB; numa ficha de muitos ninhos o PDF não abriria).
+function _biopdfFotoPapel(dataUrl) {
   return new Promise(resolve => {
     const img = new Image()
     img.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = larguraPx; canvas.height = alturaPx
+      const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), canvas = document.createElement('canvas')
+      canvas.width = Math.round(img.naturalWidth * k); canvas.height = Math.round(img.naturalHeight * k)
       const c = canvas.getContext('2d')
-      const escala = Math.max(larguraPx / img.naturalWidth, alturaPx / img.naturalHeight)
-      const w = img.naturalWidth * escala, h = img.naturalHeight * escala
-      c.drawImage(img, (larguraPx - w) / 2, (alturaPx - h) / 2, w, h)
-      resolve(canvas.toDataURL('image/jpeg', 0.85))
+      c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height)
+      c.drawImage(img, 0, 0, canvas.width, canvas.height)
+      resolve({ src: canvas.toDataURL('image/jpeg', 0.82), ratio: canvas.height / canvas.width })
     }
     img.onerror = () => resolve(null)
     img.src = dataUrl
   })
 }
 
-async function _biopdfPreCarregarFotos(n) {
-  const urls = [...(n.foto_urls || []), ...(n._eclosaoFotos || [])]
-  if (!urls.length) return []
-  const brutos = await Promise.all(urls.map(u => _biopdfBuscarDataURL(u)))
-  const validos = []
-  for (const b of brutos) {
-    if (b) validos.push(await _biopdfImagemCover(b, 400, 300))
-  }
-  return validos
+// `lista` de bio_fotos_temporada → fotos prontas para desenhar. `baixadas`: a mesma foto em várias fichas é baixada uma vez.
+async function _biopdfCarregarFotos(lista, baixadas = new Map()) {
+  const prontas = await Promise.all((lista || []).map(async f => {
+    if (!baixadas.has(f.url)) baixadas.set(f.url, _biopdfBuscarDataURL(f.url).then(d => d && _biopdfFotoPapel(d)))
+    const img = await baixadas.get(f.url)
+    return img && { ...img, titulo: `${BFO_ETAPA[f.etapa]}, ${formatData(f.data)}`, legenda: bioFotosLegenda(f) }
+  }))
+  return prontas.filter(Boolean)
 }
 
 // ── Gráficos: canvas 2D isolado (fora do DOM), viram imagem via toDataURL ──
@@ -674,22 +673,27 @@ function _biopdfSecaoDestinoFilhotes(ctx, n, modo) {
   }
 }
 
-function _biopdfSecaoFotos(ctx, fotosDataUrl) {
-  if (!fotosDataUrl?.length) return
-  const cols = 3, gap = 4
+function _biopdfSecaoFotos(ctx, fotos, titulo = 'Registro Fotográfico') {
+  if (!fotos?.length) return
+  const { pdf } = ctx, cols = 3, gap = 4
   const largura = (ctx.W - BIOPDF_M * 2 - gap * (cols - 1)) / cols
-  const altura = largura * 0.75
-  _biopdfGarantirEspaco(ctx, 10 + altura + 2) // título + pelo menos 1 linha de fotos juntos
-  _biopdfTitulo(ctx, 'Registro Fotográfico')
-  let col = 0
-  fotosDataUrl.forEach(u => {
-    if (col === 0) _biopdfGarantirEspaco(ctx, altura + 2)
-    const x = BIOPDF_M + col * (largura + gap)
-    ctx.pdf.addImage(u, 'JPEG', x, ctx.y, largura, altura)
-    col++
-    if (col === cols) { col = 0; ctx.y += altura + gap }
-  })
-  if (col !== 0) ctx.y += altura + gap
+  for (let i = 0; i < fotos.length; i += cols) {
+    const fila = fotos.slice(i, i + cols)
+    pdf.setFont('DMSans', 'normal'); pdf.setFontSize(7)
+    const linhas = fila.map(f => pdf.splitTextToSize(f.legenda || '', largura))
+    const altura = Math.min(95, Math.max(...fila.map(f => largura * f.ratio)))
+    const alturaFila = altura + 7 + Math.max(...linhas.map(l => l.length)) * 3 + 2
+    _biopdfGarantirEspaco(ctx, alturaFila + (i ? 0 : 10))   // o título nunca fica sem a primeira fila
+    if (!i) _biopdfTitulo(ctx, titulo)
+    pdf.setFontSize(7)
+    fila.forEach((f, j) => {
+      const x = BIOPDF_M + j * (largura + gap), h = Math.min(altura, largura * f.ratio), w = h / f.ratio
+      pdf.addImage(f.src, 'JPEG', x, ctx.y, w, h)
+      pdf.setFont('DMSans', 'bold'); pdf.setTextColor(...BIOPDF_COR.texto); pdf.text(f.titulo, x, ctx.y + h + 3.6)
+      pdf.setFont('DMSans', 'normal'); pdf.setTextColor(...BIOPDF_COR.muted); if (f.legenda) pdf.text(linhas[j], x, ctx.y + h + 6.8)
+    })
+    ctx.y += alturaFila
+  }
 }
 
 function _biopdfAssinatura(ctx) {
@@ -763,7 +767,7 @@ async function _biopdfFolhaNinho(ctx, n, idx, total, modo) {
     _biopdfTitulo(ctx, 'Observações')
     _biopdfParagrafo(ctx, n.observacoes)
   }
-  if (modo === 'completo') _biopdfSecaoFotos(ctx, n._fotosDataUrl)
+  if (modo === 'completo') _biopdfSecaoFotos(ctx, n._fotosPapel)
   _biopdfAssinatura(ctx)
 }
 
@@ -813,7 +817,8 @@ async function bioMontarPdfNinhos(ninhos, cab, protocolo, modo = 'completo') {
   }
 
   if (modo === 'completo') {
-    await Promise.all(ninhos.map(async n => { n._fotosDataUrl = await _biopdfPreCarregarFotos(n) }))
+    const baixadas = new Map()
+    await Promise.all(ninhos.map(async n => { n._fotosPapel = await _biopdfCarregarFotos(n._fotos, baixadas) }))
   }
 
   if (ninhos.length > 1) _biopdfFolhaCapa(ctx, ninhos)

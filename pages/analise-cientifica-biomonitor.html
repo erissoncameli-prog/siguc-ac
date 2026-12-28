@@ -20,6 +20,8 @@
 <script src="../js/biomonitor-especies.js"></script>
 <script src="../js/biomonitor-fechamento.js"></script>
 <script src="../js/biomonitor-impressao.js"></script>
+<script src="../js/fotos-privadas.js"></script>
+<script src="../js/biomonitor-fotos.js"></script>
 <script src="../js/biomonitor-fundamentacao.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/biomonitor-analise-ciencia.js"></script>
@@ -64,7 +66,7 @@
         </label>
         <div class="ac-acoes">
           <button class="btn btn-primary" id="acf-aplicar">Gerar relatório</button>
-          <button class="btn btn-secondary" onclick="window.print()" title="Imprimir / Salvar PDF">
+          <button class="btn btn-secondary" id="ac-imprimir" onclick="bioFotosProntas().then(() => window.print())" title="Imprimir / Salvar PDF">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             Imprimir
           </button>

@@ -4393,6 +4393,15 @@ Relatórios, Relatório Científico e Comparativo usam a mesma folha: `css/biomo
 - Guarda: `tests/fixtures/impressao.js` mede a página no instante da impressão (largura, rolagem, gráfico, legenda, bloco maior que a folha), usada por
   `tests/biomonitor-impressao.test.js` e `tests/biomonitor-relatorio-cientifico.test.js`. Usar sempre com `tests/fixtures/biomonitor-relatorio.js` (nomes compridos e todos os gráficos).
 
+## Regra do sistema — fotos do app nos relatórios do Biomonitor (migration 445, 28/12/2026)
+Painel, Detalhado, Relatório Científico, PDF do Painel, ficha do ninho e a aba Fotos do ninho no mapa leem a mesma `bio_fotos_temporada()` (mesmos filtros das taxas; `p_ninho_ids` para
+ficha e mapa) por `js/biomonitor-fotos.js` (prefixo `bfo`). Nenhuma tela lê `foto_urls` para relatório nem monta figura própria.
+- **Foto repetida sai uma vez**, com "A mesma foto está em N registros": a soltura em lote guarda a mesma imagem em cada registro. Quem diz que é a mesma é o `eTag` do arquivo. Arquivo que não existe fica de fora.
+- Foto sempre inteira, na proporção dela, nunca cortada: a data e o lugar estão escritos na imagem.
+- **"Tirar"** vale para os relatórios do Biomonitor naquele computador (`siguc_bio_fotos_fora`) e não apaga nada: pode haver rosto na foto.
+- Botão de imprimir em tela com foto chama `bioFotosProntas()` antes de `window.print()`. Tela que gera PDF com foto ou logo carrega `js/fotos-privadas.js`: sem ele, as duas somem sem erro.
+- Guardas: `tests/biomonitor-fotos.test.js`, `supabase/tests/biomonitor/50_fotos_relatorio.sql`.
+
 ## Biomonitor — Anomalias congênitas em filhotes (migration 321)
 Registro de eclosão ganhou contador `filhotes_anomalia` (SUBCONJUNTO
 de `filhotes_vivos`, CHECK `<=`, nunca um 4º balde somado ao total —

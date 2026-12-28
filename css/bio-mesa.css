@@ -38,3 +38,17 @@ body.mesa .main-content a:not([class]) { color: var(--pri-600); }
 .beq-marcar input { width: 18px; height: 18px; flex-shrink: 0; }
 @media (max-width: 700px) { .beq-marcar .imt-check { min-height: 44px; } }
 .beq-previa img { display: block; max-width: 160px; margin-top: 8px; border-radius: var(--r-ctl); }
+
+/* Fotos do app nos relatórios (js/biomonitor-fotos.js): a foto inteira, sem corte, na proporção dela */
+.bfo-tit { margin: 14px 0 8px; font-size: 14px; font-weight: 600; color: var(--txt); }
+.bfo > .bfo-tit:first-child { margin-top: 4px; }
+.bfo-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 14px 12px; align-items: start; }
+.bfo-fig { margin: 0; min-width: 0; }
+.bfo-fig a { display: block; border-radius: var(--r-ctl); }
+.bfo-fig img, .bfo-fig a > span { display: block; width: 100%; height: auto; aspect-ratio: auto 4 / 3; border-radius: var(--r-ctl); background: var(--bg-2); }
+.bfo-fig figcaption { margin-top: 5px; font-size: 12.5px; line-height: 1.4; color: var(--txt-2); overflow-wrap: anywhere; }
+.bfo-fig figcaption b { font-weight: 600; color: var(--txt); }
+.bfo-tirar { display: block; margin-left: -6px; padding: 3px 6px; border: 0; border-radius: 6px; background: none; color: var(--pri-600); font: inherit; min-height: 24px; text-decoration: underline; cursor: pointer; }
+.bfo-nota { margin: 8px 0 0; font-size: 12.5px; color: var(--txt-2); }
+.bfo-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 12.5px; color: var(--txt-2); }
+@media (max-width: 700px) { .bfo-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bfo-tirar { min-height: 44px; } }
