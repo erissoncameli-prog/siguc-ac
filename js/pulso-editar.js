@@ -1,4 +1,4 @@
-// Pulso da Equipe — criar, mudar título e prazo, perguntas, quem acompanha e o que se espera. Depois de js/pulso-tela.js.
+// Pulso da Equipe — criar, mudar título e prazo, perguntas, quem pode mudar e o que se espera. Depois de js/pulso-tela.js.
 
 // ── Novo, ou repetir um que já existe ───────────────────────────────
 const _puDadosCampos = (d = {}) => `${imtRot('pu-esperados', 'Quantas pessoas devem responder', true)}<input id="pu-esperados" class="form-control imt-curto" type="number" min="1" max="1000" inputmode="numeric" value="${d.esperados || ''}">
@@ -15,7 +15,7 @@ function puNovo(origem) {
     ${imtRot('pu-titulo', 'Título')}<input id="pu-titulo" class="form-control" maxlength="120" value="${esc(`Pulso de ${mes}`)}">
     ${origem || !PU.lista.length ? '' : `${imtRot('pu-copiar', 'Perguntas')}<select id="pu-copiar" class="form-control"><option value="">As 7 perguntas do modelo</option>${PU.lista.map(d => `<option value="${esc(d.id)}">As mesmas de “${esc(d.titulo)}”</option>`).join('')}</select>`}
     ${_puDadosCampos()}
-    <p class="imt-nota">Você pode mudar tudo até a 1ª resposta chegar.</p>`, 'Criar', 520)
+    <p class="imt-nota">Você pode mudar tudo até a 1ª resposta chegar. O resultado fica à vista do seu setor e do Super Admin, com todas as respostas juntas.</p>`, 'Criar', 520)
   j.ok.addEventListener('click', async () => {
     let novo
     if (await imtGravar(j.ok, async () => { const r = await puRpc('criar', { ..._puLerDados(j.el), p_copiar_de: origem ? origem.id : (j.el.querySelector('#pu-copiar') || {}).value || null }); novo = r.data; return r }, 'Questionário criado.')) {
@@ -89,12 +89,12 @@ function puEditarPerguntas(d) {
   })
 }
 
-// ── Quem acompanha ──────────────────────────────────────────────────
+// ── Quem pode mudar ──────────────────────────────────────────────────
 async function puEditores(d) {
   const { data, error } = await puRpc('editores_ver', { p_ciclo: d.id })
-  if (error || !data || !data.pode) { toast(error ? error.message : 'Você não pode mudar quem acompanha.', 'error'); return }
+  if (error || !data || !data.pode) { toast(error ? error.message : 'Você não pode mudar essa lista.', 'error'); return }
   const tem = new Set(data.editores.map(p => p.id)), pessoas = [...data.pessoas].sort((a, b) => tem.has(b.id) - tem.has(a.id))
-  const j = PU.tela.formulario('Quem acompanha', `<p>Até ${data.maximo} pessoas. Elas mudam as perguntas, encerram e veem o resultado, como você. Quem entra recebe um aviso no sino.</p>
+  const j = PU.tela.formulario('Quem pode mudar', `<p>${d.do_setor ? 'O setor já vê o questionário e o resultado. ' : ''}Escolha até ${data.maximo} pessoas para mudar as perguntas e encerrar também. Quem é de outro setor passa a ver. Cada uma recebe um aviso no sino.</p>
     <div class="pu-pessoas" role="group" aria-label="Pessoas">${pessoas.map(p => `<label class="imt-check"><input type="checkbox" value="${esc(p.id)}"${tem.has(p.id) ? ' checked' : ''}> ${esc(p.nome)}</label>`).join('')}</div><p class="imt-nota" role="status" id="pu-quantas"></p>`, 'Salvar')
   const marcadas = () => [...j.el.querySelectorAll('.pu-pessoas input:checked')].map(i => i.value)
   const contar = () => { const n = marcadas().length; j.el.querySelector('#pu-quantas').textContent = `${n} de ${data.maximo}`; j.el.querySelectorAll('.pu-pessoas input:not(:checked)').forEach(i => { i.disabled = n >= data.maximo }) }

@@ -1,4 +1,4 @@
-// Pulso da Equipe — rótulos e leitura do resultado (puros, sem tela nem banco). Prefixo pul. Migration 447.
+// Pulso da Equipe — rótulos e leitura do resultado (puros, sem tela nem banco). Prefixo pul. Migrations 447 e 449.
 // As contas (comprometimento, sintonia, recomendaria, setores que podem aparecer) são do banco: aqui só se escreve o que ele devolve.
 // Mudou um rótulo da escala? Mudar também em js/pulso-responder.js, que é o que a pessoa lê ao responder.
 
@@ -22,11 +22,15 @@ const PUL_SITUACAO = {
 const pulDef = {
   campos: {
     situacao: { titulo: 'Situação', valor: pulSituacao, opcoes: PUL_SITUACAO },
-    papel: { titulo: 'De quem', valor: d => d.papel, opcoes: { criador: { rotulo: 'Criei' }, coeditor: { rotulo: 'Fui convidado' }, admin: { rotulo: 'De outras pessoas' } } },
+    papel: { titulo: 'De quem', valor: d => d.papel, opcoes: { criador: { rotulo: 'Criei' }, coeditor: { rotulo: 'Fui convidado' }, setor: { rotulo: 'Do meu setor' }, admin: { rotulo: 'De outras pessoas' } } },
+    setor: { titulo: 'Setor', todos: 'Todos', valor: d => d.do_setor ? d.do_setor.sigla : '', nome: d => d.do_setor ? d.do_setor.sigla : '', sem: 'Sem setor' },
   },
-  texto: d => `${d.titulo} ${d.autor || ''}`,
+  texto: d => `${d.titulo} ${d.autor || ''} ${d.do_setor ? d.do_setor.sigla : ''}`,
 }
 
+// Quem mexe no questionário: quem criou e quem foi convidado mudam tudo; o Super Admin só encerra e convida; o colega do setor só olha.
+const pulMuda = d => d.papel === 'criador' || d.papel === 'coeditor'
+const pulCuida = d => d.papel !== 'setor'
 const pulDispersao = v => v == null ? '' : v < .8 ? 'respostas parecidas' : v <= 1.2 ? 'alguma diferença' : 'opiniões divididas'
 
 // O que o resultado diz, igual na tela e nos arquivos. Nulo quando não há pergunta de concordância.

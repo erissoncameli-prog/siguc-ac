@@ -317,7 +317,7 @@
         {
             "id": "00000000-0000-4000-9000-000000000007",
             "uc": "APA Lago do Amapá",
-            "vez": "acompanha",
+            "vez": "geral",
             "tipo": "geral",
             "itens": 0,
             "papel": "chefia",
@@ -558,6 +558,74 @@
         }
     ],
     "outros": {
+        "super6": {
+            "id": "00000000-0000-4000-9000-000000000006",
+            "uc": null,
+            "vez": "geral",
+            "pode": {
+                "fazer": false,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "super",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0006",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Organizar a pasta de ofícios de 2026",
+            "versao": 2,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+            ],
+            "restrita": false,
+            "situacao": "andamento",
+            "criado_em": "2026-12-16T08:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "começou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T10:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T06:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
         "admin12": {
             "id": "00000000-0000-4000-9000-000000000012",
             "uc": null,
@@ -616,6 +684,156 @@
             ],
             "comentarios": 1,
             "entregue_em": "2026-12-01T21:00:00+00:00",
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "colega3": {
+            "id": "00000000-0000-4000-9000-000000000003",
+            "uc": "Parque Estadual Chandless",
+            "vez": "geral",
+            "pode": {
+                "fazer": false,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "campo",
+            "itens": 2,
+            "papel": "setor",
+            "prazo": "2026-12-29",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000802",
+            "anexos": [
+                {
+                    "id": "00000000-0000-4000-9300-000000000001",
+                    "nome": "placa-margem-direita.jpg",
+                    "pode": false,
+                    "autor": "Tiago Melo",
+                    "caminho": "00000000-0000-4000-9000-000000000003/00000000-0000-4000-9000-000000000701.webp",
+                    "criado_em": "2026-12-22T21:00:00+00:00",
+                    "comentario_id": "00000000-0000-4000-9200-000000000002"
+                },
+                {
+                    "id": "00000000-0000-4000-9300-000000000002",
+                    "nome": "Modelo da placa.pdf",
+                    "pode": false,
+                    "autor": "Tiago Melo",
+                    "caminho": "00000000-0000-4000-9000-000000000003/00000000-0000-4000-9000-000000000702.pdf",
+                    "criado_em": "2026-12-22T21:00:00+00:00",
+                    "comentario_id": null
+                }
+            ],
+            "codigo": "T-0003",
+            "espera": 3,
+            "feitos": 2,
+            "titulo": "Trocar as placas da entrada do Parque Estadual Chandless",
+            "versao": 3,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+                {
+                    "eu": false,
+                    "id": "00000000-0000-4000-9200-000000000001",
+                    "tipo": "comentario",
+                    "autor": "Tiago Melo",
+                    "texto": "Fui na quinta. A placa da margem direita estava quebrada.",
+                    "criado_em": "2026-12-21T16:00:00+00:00"
+                },
+                {
+                    "eu": false,
+                    "id": "00000000-0000-4000-9200-000000000002",
+                    "tipo": "entrega",
+                    "autor": "Tiago Melo",
+                    "texto": "Placas trocadas nos dois lados. As fotos estão aqui.",
+                    "criado_em": "2026-12-22T21:00:00+00:00"
+                }
+            ],
+            "restrita": false,
+            "situacao": "revisao",
+            "criado_em": "2026-12-15T11:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "anexou \"Modelo da placa.pdf\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T10:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "anexou \"placa-margem-direita.jpg\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T06:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "enviou para revisão",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T02:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "fez a subtarefa \"Fotografar as novas\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "fez a subtarefa \"Retirar as antigas\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T18:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "começou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T14:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T10:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Ida a campo",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+                {
+                    "id": "00000000-0000-4000-9100-000000000003",
+                    "pode": false,
+                    "prazo": null,
+                    "texto": "Retirar as antigas",
+                    "feito_em": "2026-12-21T15:00:00+00:00",
+                    "feito_por": "Tiago Melo",
+                    "responsavel": null
+                },
+                {
+                    "id": "00000000-0000-4000-9100-000000000004",
+                    "pode": false,
+                    "prazo": null,
+                    "texto": "Fotografar as novas",
+                    "feito_em": "2026-12-21T15:00:00+00:00",
+                    "feito_por": "Tiago Melo",
+                    "responsavel": null
+                }
+            ],
+            "comentarios": 2,
+            "entregue_em": "2026-12-22T21:00:00+00:00",
             "assunto_tipo": null,
             "encerrado_em": null,
             "observadores": [
@@ -1421,7 +1639,7 @@
         "00000000-0000-4000-9000-000000000007": {
             "id": "00000000-0000-4000-9000-000000000007",
             "uc": "APA Lago do Amapá",
-            "vez": "acompanha",
+            "vez": "geral",
             "pode": {
                 "fazer": false,
                 "gerir": true,

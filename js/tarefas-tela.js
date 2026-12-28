@@ -1,4 +1,4 @@
-// Painel de Tarefas — tela da mesa (migration 448). Prefixo tf. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
+// Painel de Tarefas — tela da mesa (migrations 448 e 449). Prefixo tf. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
 // js/tarefas.js; criar, editar e anexar em js/tarefas-form.js. Quem vê e quem pode o quê é decidido no banco: a tela só deixa de
 // oferecer o que ele recusaria.
 
@@ -133,7 +133,7 @@ function tfCorpo(d) {
         ${tfArquivosHTML('tf-com-arq')}<button type="submit" class="btn btn-secondary">Comentar</button></form>`)}</div>
     <div class="imt-lado">${imtSec('Dados', imtDl([
       ['Tipo', esc(d.tipo_nome)], ['Unidade', esc(d.uc || '')], ['Assunto', assunto], ['Acompanha', d.observadores.length ? esc(tarMaiuscula(tarNomes(d.observadores, TF.eu))) : ''],
-      ['Quem vê', d.restrita ? 'Só quem está nela' : 'Quem está nela e a chefia do setor']]))}
+      ['Quem vê', d.restrita ? 'Só quem está nela e o Super Admin' : `Quem está nela, ${d.setor ? `o setor ${esc(d.setor)}, a chefia dele ` : ''}e o Super Admin`]]))}
     ${imtSec('Arquivos', `${d.anexos.length ? `<ul class="tf-arquivos">${d.anexos.map(x => `<li>${arquivo(x)}${x.pode ? `<button type="button" class="btn btn-sm btn-ghost" data-tf-tirar="${esc(x.id)}" aria-label="Tirar o arquivo ${esc(x.nome)}">${bico('trash')}</button>` : ''}</li>`).join('')}</ul>` : ''}
       ${tarEncerrada(d) ? (d.anexos.length ? '' : '<p class="imt-nota imt-nota-1">Nenhum arquivo.</p>') : tfArquivosHTML('tf-arq', 'Anexar arquivo')}`)}
     ${imtSec('Mais opções', `<div class="imt-docs tf-opcoes">${opcoes}</div>`)}

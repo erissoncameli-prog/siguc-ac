@@ -1,4 +1,4 @@
-// ── Pulso da Equipe: tela da mesa e página do QR (migration 447; js/pulso*.js) ──
+// ── Pulso da Equipe: tela da mesa e página do QR (migrations 447 e 449; js/pulso*.js) ──
 // Executar: npx playwright test tests/pulso.test.js   (servidor estático na raiz, porta 5500)
 //
 // Páginas REAIS, com os dados de tests/fixtures/pulso.json, que saem das funções de verdade
@@ -87,6 +87,17 @@ test.describe('Mesa', () => {
     await expect(acao(page, 'editar')).toHaveCount(0)
   })
 
+  // quem é só do setor: olha, mostra o QR, baixa e repete; não mexe
+  const COLEGA = { ...DADOS, lista: DADOS.lista.map(d => DADOS.colega[d.id] ? { ...d, papel: 'setor' } : d), detalhes: { ...DADOS.detalhes, ...DADOS.colega } }
+  for (const [n, ouro, texto, opcoes] of [[5, 'Mostrar o QR Code', 'O resultado aparece quando Pessoa de Teste encerrar.', ['link', 'repetir']], [4, 'Baixar o resultado', 'É o resultado do seu setor', ['repetir']], [3, null, 'O resultado precisa de 5 respostas', ['repetir']]]) test(`do setor, questionário ${n}: vê sem poder mudar`, async ({ page }) => {
+    await mesa(page, { busca: '?item=' + ID(n), dados: COLEGA })
+    await expect(passo(page)).toContainText(texto)
+    if (ouro) await expect(page.locator('#pu-ficha .imt-btn-ouro')).toHaveText([ouro]); else await expect(page.locator('#pu-ficha .imt-btn-ouro')).toHaveCount(0)
+    expect(await page.locator('#pu-ficha .pu-opcoes [data-imt-acao]').evaluateAll(l => l.map(b => b.dataset.imtAcao))).toEqual(opcoes)
+    await expect(page.locator('#pu-ficha .imt-lado')).toContainText(n === 4 ? 'O setor DEUC, Técnica Um e o Super Admin' : 'O setor DEUC e o Super Admin')
+    if (n === 4) await expect(page.locator('.pu-coment li')).toHaveCount(DADOS.detalhes[ID(4)].textos.texto.length)
+  })
+
   test('aberto não mostra resultado nenhum, só quantas pessoas responderam', async ({ page }) => {
     await mesa(page, { busca: '?item=' + ID(5) })
     await expect(passo(page)).toContainText('12 pessoas já responderam. O resultado aparece quando você encerrar.')
@@ -166,11 +177,11 @@ test.describe('Mesa', () => {
     expect(await chamadas(page, 'salvar_perguntas')).toHaveLength(0)
   })
 
-  test('quem acompanha: no máximo 5, e manda a lista inteira', async ({ page }) => {
+  test('quem pode mudar: no máximo 5, e manda a lista inteira', async ({ page }) => {
     await mesa(page, { busca: '?item=' + ID(4) })
     await acao(page, 'editores').click()
     const caixas = page.locator('.pu-pessoas input')
-    await expect(caixas.first()).toBeChecked()   // quem já acompanha vem primeiro
+    await expect(caixas.first()).toBeChecked()   // quem já pode vem primeiro
     await expect(page.locator('.pu-pessoas')).not.toContainText('Pessoa de Teste')   // quem criou não se convida
     for (let i = 1; i < 5; i++) await caixas.nth(i).check()
     await expect(page.locator('#pu-quantas')).toHaveText('5 de 5')
@@ -205,6 +216,20 @@ test.describe('Mesa', () => {
     await expect(page.locator('#pu-evolucao tbody tr')).toHaveCount(3)
     await page.locator('.pu-abre', { hasText: 'outubro' }).click()
     await expect(page.locator('#pu-ficha .imt-det-tit')).toHaveText('Pulso de outubro de 2026')
+  })
+  test('evolução com mais de um setor mostra um por vez', async ({ page }) => {
+    const outro = { sigla: 'DEBIO', nome: 'Departamento de Biodiversidade' }
+    await mesa(page, { busca: '?ver=evolucao', dados: { ...DADOS, lista: DADOS.lista.map(d => d.id === ID(1) ? { ...d, papel: 'admin', do_setor: outro } : d) } })
+    await expect(page.locator('#pu-evol-setor')).toHaveValue('DEUC')   // o do resultado mais novo
+    await expect(page.locator('#pu-evolucao tbody tr')).toHaveCount(2)
+    await page.selectOption('#pu-evol-setor', 'DEBIO')
+    await expect(page.locator('#pu-evolucao')).toContainText('Neste setor há 1.')
+    await expect(page.locator('#pu-evol-setor')).toBeFocused()
+    await page.selectOption('#pu-evol-setor', 'DEUC')
+    await expect(page.locator('#pu-graf svg circle')).toHaveCount(4)
+    await mesa(page, { busca: '?ver=evolucao' })
+    await expect(page.locator('#pu-graf svg circle')).toHaveCount(6)
+    await expect(page.locator('#pu-evol-setor')).toHaveCount(0)   // um setor só: nada a escolher
   })
   test('evolução com um só resultado explica o que falta', async ({ page }) => {
     await mesa(page, { busca: '?ver=evolucao', dados: { ...DADOS, lista: DADOS.lista.filter(d => d.id === ID(4)) } })
@@ -301,6 +326,7 @@ test.describe('Página do QR', () => {
   test('responde com um toque por pergunta e envia só o necessário', async ({ page }) => {
     const pedidos = await responder(page)
     await expect(page.locator('.pr-promessas')).toContainText('não guardamos nome, dia nem hora')
+    await expect(page.locator('.pr-promessas')).toContainText('Quem vê o resultado: o setor que criou o questionário (Departamento de UCs), quem ele convidar e a administração do Sigabio.')
     await ate(page)
     await page.fill('#pr-texto', '  Mais visitas de campo. ')
     await page.getByRole('button', { name: 'Enviar respostas' }).click()

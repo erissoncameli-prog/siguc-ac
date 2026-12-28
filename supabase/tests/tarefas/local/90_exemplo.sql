@@ -57,7 +57,7 @@ UPDATE tarefa_anexos SET criado_em = timestamptz '2026-12-22 16:00-05';
 WITH e AS (SELECT id, row_number() OVER (ORDER BY criado_em) AS k FROM tarefa_eventos) UPDATE tarefa_eventos x SET criado_em = timestamptz '2026-12-14 09:00-05' + e.k * interval '4 hours' FROM e WHERE e.id = x.id;
 
 CREATE FUNCTION visto(q int, t int) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(q); RETURN tarefa_detalhe(n(t)); END $$;
-CREATE TABLE outros AS SELECT jsonb_build_object('tecnico5', visto(3, 5), 'tecnico3', visto(3, 3)) j;
+CREATE TABLE outros AS SELECT jsonb_build_object('tecnico5', visto(3, 5), 'tecnico3', visto(3, 3), 'colega3', visto(4, 3), 'super6', visto(7, 6)) j;
 UPDATE tarefas SET entregue_em = timestamptz '2026-12-01 16:00-05' WHERE id = n(12); UPDATE tarefas SET situacao = 'revisao' WHERE id = n(12);
 INSERT INTO tarefa_comentarios (tarefa_id, autor_id, tipo, texto, criado_em) VALUES (n(12), p(3), 'entrega', 'Tudo conferido.', '2026-12-01 16:00-05');
 UPDATE outros SET j = j || jsonb_build_object('admin12', visto(7, 12));

@@ -25,7 +25,7 @@ DO $$ DECLARE r record; BEGIN
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname LIKE '%pulso%' AND prosecdef AND NOT coalesce(array_to_string(proconfig, ',') LIKE '%search_path%', false)), 'search_path fixo em todas');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name IN ('pulso_respostas', 'pulso_aparelhos') AND (data_type LIKE '%time%' OR data_type = 'date' OR column_name LIKE '%usuario%' OR column_name LIKE '%criado%')), 'resposta sem pessoa, data nem hora');
   PERFORM ok((SELECT count(*) FROM modulos WHERE chave = 'pulso') = 1 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-027') = 1, 'rodar duas vezes não duplica');
-  PERFORM ok(NOT EXISTS (SELECT 1 FROM perfil_permissoes_padrao WHERE perfil IN ('brigadista', 'pesquisador_externo')), 'brigadista e pesquisador sem a tela');
+  PERFORM ok(nivel_efetivo(p(5), 'pulso') = 'sem_acesso' AND NOT EXISTS (SELECT 1 FROM perfil_permissoes_padrao WHERE perfil IN ('brigadista', 'pesquisador_externo') AND nivel <> 'sem_acesso'), 'brigadista e pesquisador sem a tela');
 END $$;
 
 -- ── criar ──
@@ -45,6 +45,15 @@ SELECT ok(jsonb_array_length(pulso_lista()) = 1 AND pulso_lista()->0->>'papel' =
 SELECT eu(4), ok(pulso_lista() = '[]' AND pulso_detalhe(c('a')) IS NULL AND pulso_contagem(c('a')) IS NULL AND pulso_editores_ver(c('a')) IS NULL, 'outro gestor não vê nada');
 SELECT recusa($$SELECT pulso_situacao(c('a'), 'encerrar')$$, 'não pode', 'outro gestor não encerra');
 SELECT recusa($$SELECT pulso_criar('Cópia', true, NULL, NULL, c('a'))$$, 'não pode copiar', 'outro gestor não copia');
+-- quem é do mesmo setor vê, e só vê
+SELECT ok(setor_id = (SELECT id FROM unidades_organizacionais WHERE sigla = 'DEUC'), 'o questionário nasce no setor de quem criou') FROM pulso_ciclos WHERE id = c('a');
+SELECT eu(8), ok(pulso_lista()->0->>'papel' = 'setor' AND pulso_lista()->0->'do_setor'->>'sigla' = 'DEUC' AND pulso_contagem(c('a')) = 0, 'colega do setor vê');
+SELECT eu(6), ok(pulso_lista()->0->>'papel' = 'setor', 'divisão conta como departamento, e o visualizador também vê');
+SELECT eu(8), recusa($$SELECT pulso_situacao(c('a'), 'encerrar')$$, 'não pode', 'colega do setor não encerra'), recusa($$SELECT pulso_situacao(c('a'), 'descartar')$$, 'não pode', 'nem descarta');
+SELECT recusa($$SELECT pulso_alterar(c('a'), 'Outro nome', true, 20, NULL)$$, 'não pode', 'nem muda o título'), recusa($$SELECT pulso_salvar_perguntas(c('a'), pulso_perguntas_padrao())$$, 'não pode', 'nem as perguntas');
+SELECT recusa($$SELECT pulso_salvar_expectativa(c('a'), '{"q1": 3}')$$, 'não pode', 'nem registra expectativa'), recusa($$SELECT pulso_editores_salvar(c('a'), ARRAY[p(9)])$$, 'não pode', 'nem chama gente');
+SELECT ok(NOT (pulso_editores_ver(c('a'))->>'pode')::boolean AND pulso_editores_ver(c('a'))->'pessoas' = 'null', 'nem recebe a lista de pessoas');
+SELECT eu(9), ok(pulso_lista() = '[]', 'quem não tem setor não vê o de ninguém');
 SELECT eu(3), ok(pulso_lista()->0->>'papel' = 'admin', 'super admin vê');
 SELECT recusa($$SELECT pulso_alterar(c('a'), 'Outro nome', true, 20, NULL)$$, 'não pode', 'super admin não muda o questionário alheio');
 SELECT recusa($$SELECT pulso_salvar_perguntas(c('a'), pulso_perguntas_padrao())$$, 'não pode', 'super admin não muda as perguntas alheias');
@@ -82,6 +91,7 @@ SELECT recusa('SELECT * FROM pulso_respostas', 'permission denied', 'visitante n
 SELECT recusa('SELECT pulso_lista()', 'permission denied', 'visitante não lista');
 RESET ROLE;
 SELECT ok((pulso_publico_ciclo('nada')->>'encontrado')::boolean = false, 'código que não existe');
+SELECT ok(pulso_publico_ciclo(tk('a'))->'do_setor' = '{"sigla": "DEUC", "nome": "Departamento de UCs"}', 'a página diz de que setor é, para a pessoa saber quem vai ver');
 SELECT ok(pulso_publico_ciclo(tk('a')) ? 'perguntas' AND NOT pulso_publico_ciclo(tk('a')) ?| ARRAY['id', 'esperados', 'criado_por', 'n'], 'a página recebe só o que mostra');
 SELECT recusa($$SELECT resp('a', 1, NULL, 4, 9)$$, 'setor', 'sem setor');
 SELECT recusa($$SELECT resp('a', 1, 'VELHO', 4, 9)$$, 'setor', 'setor fora da lista');
@@ -130,7 +140,25 @@ SELECT recusa($$SELECT pulso_exportar(c('a'), 'doc')$$, 'Formato', 'formato desc
 SELECT ok(pulso_exportar(c('a'), 'pdf') ? 'geral', 'exporta o que a tela mostra');
 SELECT ok(jsonb_array_length(pulso_exportar_lista()) = 1, 'exporta a lista');
 SELECT ok(count(*) = 2, 'cada exportação fica registrada') FROM pulso_exportacoes;
-SELECT eu(4), recusa($$SELECT pulso_exportar(c('a'), 'pdf')$$, 'não pode', 'outro gestor não exporta');
+SELECT eu(4), recusa($$SELECT pulso_exportar(c('a'), 'pdf')$$, 'não pode', 'outro setor não exporta'), ok(pulso_detalhe(c('a')) IS NULL, 'nem vê o resultado');
+SELECT eu(6), ok(pulso_detalhe(c('a')) ? 'geral' AND pulso_detalhe(c('a'))->'textos'->'texto' = '["Mais reuniões curtas"]', 'o setor vê o resultado e os comentários');
+SELECT ok(pulso_exportar(c('a'), 'xlsx') ? 'geral', 'e baixa');
+SELECT ok(count(*) = 1, 'com registro') FROM pulso_exportacoes WHERE usuario_id = p(6);
+-- mudou de setor: deixa de ver o antigo; o questionário fica onde nasceu
+UPDATE usuario_lotacoes SET unidade_org_id = (SELECT id FROM unidades_organizacionais WHERE sigla = 'DEBIO') WHERE usuario_id IN (p(1), p(6));
+SELECT ok(pulso_detalhe(c('a')) IS NULL, 'quem saiu do setor deixa de ver');
+SELECT eu(8), ok(pulso_detalhe(c('a')) ? 'geral', 'quem ficou continua vendo');
+SELECT eu(4), ok(pulso_lista() = '[]', 'e o setor novo de quem criou não ganha acesso');
+SELECT eu(1), ok(pulso_detalhe(c('a'))->>'papel' = 'criador', 'quem criou não perde');
+UPDATE usuario_lotacoes SET unidade_org_id = (SELECT id FROM unidades_organizacionais WHERE sigla = 'DEUC') WHERE usuario_id IN (p(1), p(6));
+-- setor que copia as perguntas do colega cria o seu
+SELECT eu(8); INSERT INTO t SELECT 'z', pulso_criar('Do colega', true, NULL, NULL, c('a'));
+SELECT ok(criado_por = p(8) AND perguntas = (SELECT perguntas FROM pulso_ciclos WHERE id = c('a')), 'colega repete com as mesmas perguntas'), pulso_situacao(c('z'), 'descartar') FROM pulso_ciclos WHERE id = c('z');
+-- quem não tem setor: fica com quem criou e o Super Admin
+SELECT eu(9); INSERT INTO t SELECT 'y', pulso_criar('Sem setor', true, NULL, NULL, NULL);
+SELECT ok(pulso_lista()->0->'do_setor' = 'null' AND pulso_publico_ciclo(tk('y'))->'do_setor' = 'null', 'questionário de quem não tem setor');
+SELECT eu(10), ok(pulso_lista() = '[]', 'dois sem setor não se veem');
+SELECT eu(9), pulso_situacao(c('y'), 'descartar');
 SELECT eu(5), recusa($$SELECT pulso_exportar_lista()$$, 'não permite', 'brigadista não exporta a lista');
 
 -- ── menos de 5, prazo, reabrir, descartar ──

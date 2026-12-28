@@ -41,7 +41,7 @@ function tfCampos(d) {
       ${imtRot('tf-uc', 'Unidade de conservação', true)}<select id="tf-uc" class="form-control"><option value="">Nenhuma</option>${d && d.uc_id ? op(d.uc_id, d.uc, d.uc_id) : ''}</select>
       ${tfPessoasHTML('tf-obs', 'Quem só acompanha', d ? ids(d.observadores) : [], { opcional: true })}
       ${novo ? `${imtRot('tf-itens', 'Subtarefas, uma por linha', true)}<textarea id="tf-itens" class="form-control" rows="3"></textarea>` : ''}
-      ${novo || d.pode.restringir ? `<p class="imt-mt"><label class="imt-check"><input type="checkbox" id="tf-restrita"${d && d.restrita ? ' checked' : ''}> Restrita: só quem está nela vê, nem a chefia</label></p>` : ''}
+      ${novo || d.pode.restringir ? `<p class="imt-mt"><label class="imt-check"><input type="checkbox" id="tf-restrita"${d && d.restrita ? ' checked' : ''}> Restrita: só quem está nela e o Super Admin veem</label></p>` : ''}
     </details>`
 }
 function tfCamposLigar(r, d) {

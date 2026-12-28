@@ -1,4 +1,4 @@
-// ── Painel de Tarefas: tela da mesa (migration 448; js/tarefas*.js) ──
+// ── Painel de Tarefas: tela da mesa (migrations 448 e 449; js/tarefas*.js) ──
 // Executar: npx playwright test tests/tarefas.test.js   (servidor estático na raiz, porta 5500)
 //
 // Página REAL, com os dados de tests/fixtures/tarefas.json, que saem das funções de verdade
@@ -60,7 +60,7 @@ test.describe('Lista e próximo passo', () => {
   test('começa pelo que espera pela pessoa; encerradas só a pedido', async ({ page }) => {
     await mesa(page)
     await expect(page.locator('#tar-grupos .imt-linha')).toHaveCount(11)
-    expect(await page.locator('.imt-grupo-h button span:nth-of-type(1)').allTextContents()).toEqual(['Sua vez', 'Para você aprovar', 'Esperando outra pessoa', 'Você só acompanha'])
+    expect(await page.locator('.imt-grupo-h button span:nth-of-type(1)').allTextContents()).toEqual(['Sua vez', 'Para você aprovar', 'Esperando outra pessoa', 'Você só acompanha', 'Outras tarefas'])
     await expect(page.locator('#tf-frase')).toHaveText('5 tarefas na sua vez (1 vencida) e 1 para você aprovar.')
     await expect(page.locator('#tf-ficha .imt-det-tit')).toHaveText('Revisar o relatório da temporada de quelônios')   // a vencida, sozinha
     await expect(page.locator('.nav-item.ativo', { hasText: 'Tarefas' })).toBeVisible()
@@ -99,6 +99,21 @@ test.describe('Lista e próximo passo', () => {
     expect(texto(DADOS.outros.tecnico3, TIAGO)).toBe('Enviada. Agora Pessoa de Teste confere. Já são 3 dias úteis.')
     expect(texto(DADOS.outros.admin12, 'x')).toMatch(/Pessoa de Teste não respondeu em \d+ dias úteis, por isso a decisão passou para o Super Admin\./)
   })
+  // o colega do setor e o Super Admin leem e comentam; o banco não deixa mudar, e a tela não oferece
+  for (const [quem, chave, n, porque, veem] of [['colega do setor', 'colega3', 3, 'porque é do seu setor. A vez é de Pessoa de Teste', 'Quem está nela, o setor DEUC, a chefia dele e o Super Admin'], ['Super Admin', 'super6', 6, 'por ser Super Admin. A vez é de Pessoa de Teste', 'o Super Admin']]) test(`${quem}: lê e comenta, sem nenhum botão de mudar`, async ({ page }) => {
+    const d = DADOS.outros[chave]
+    await mesa(page, { eu: 'x', busca: '?item=' + ID(n), dados: { ...DADOS, lista: DADOS.lista.map(x => x.id === d.id ? { ...x, papel: d.papel, vez: d.vez } : x), detalhes: { ...DADOS.detalhes, [d.id]: d } } })
+    await expect(passo(page)).toContainText(porque)
+    await expect(passo(page).locator('.imt-btn-ouro')).toHaveCount(0)
+    expect(await page.locator('#tf-ficha .tf-opcoes [data-imt-acao]').evaluateAll(l => l.map(b => b.dataset.imtAcao))).toEqual(['link'])
+    await expect(page.locator('#tf-ficha [data-tf-form="comentar"]')).toHaveCount(1)
+    await expect(page.locator('#tf-ficha [data-tf-form="item"], #tf-ficha [data-tf-mudar], #tf-ficha [data-tf-tirar], #tf-ficha [data-tf-item]:not(:disabled)')).toHaveCount(0)
+    await expect(page.locator('#tf-ficha .imt-lado')).toContainText(veem)
+  })
+  test('restrita: a ficha diz que só quem está nela e o Super Admin veem', async ({ page }) => {
+    await mesa(page, { busca: '?item=' + ID(12) })
+    await expect(page.locator('#tf-ficha .imt-lado')).toContainText('Só quem está nela e o Super Admin')
+  })
   test('ficha: assunto só com o título que a pessoa pode ler, conversa em ordem, arquivos e histórico', async ({ page }) => {
     await mesa(page, { busca: '?item=' + ID(1) })
     await expect(page.locator('#tf-ficha .imt-lado a')).toHaveAttribute('href', `painel-gestor.html?visao=imac&demanda=${ID(901)}`)
@@ -123,6 +138,10 @@ test.describe('Lista e próximo passo', () => {
     await page.locator('[data-k="limpar"]').click()
     await page.locator('[data-imt-marca="criei"]').check()
     await expect(page.locator('#tar-grupos .imt-linha')).toHaveCount(5)
+    await page.locator('[data-imt-marca="criei"]').uncheck()
+    await page.locator('[data-imt-marca="minhas"]').check()   // some a que ela só vê por ser chefia
+    await expect(page.locator('#tar-grupos .imt-linha')).toHaveCount(10)
+    await expect(page.locator('#tar-grupos')).not.toContainText('Outras tarefas')
   })
   test('texto com código não vira código', async ({ page }) => {
     const mal = '<img src=x onerror="window.__mal=1">', c = DADOS.detalhes[ID(3)]

@@ -148,6 +148,10 @@
                 "chave": "_outro"
             }
         ],
+        "do_setor": {
+            "nome": "Departamento de UCs",
+            "sigla": "DEUC"
+        },
         "editores": [
         ],
         "fecha_em": null,
@@ -365,6 +369,10 @@
             "aberto": true,
             "titulo": "Pulso de janeiro de 2027",
             "indices": null,
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "fecha_em": null,
             "liberado": false,
             "criado_em": "2026-12-20T20:00:00+00:00",
@@ -382,6 +390,10 @@
             "aberto": true,
             "titulo": "Encontro das brigadas",
             "indices": null,
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "fecha_em": "2099-01-10T23:00:00+00:00",
             "liberado": false,
             "criado_em": "2026-12-19T20:00:00+00:00",
@@ -403,6 +415,10 @@
                 "sintonia": 58,
                 "comprometimento": 65
             },
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "fecha_em": null,
             "liberado": true,
             "criado_em": "2026-12-15T20:00:00+00:00",
@@ -420,6 +436,10 @@
             "aberto": false,
             "titulo": "Reunião geral de novembro",
             "indices": null,
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "fecha_em": null,
             "liberado": false,
             "criado_em": "2026-11-20T20:00:00+00:00",
@@ -440,6 +460,10 @@
                 "enps": 0,
                 "sintonia": 50,
                 "comprometimento": 64
+            },
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
             },
             "fecha_em": null,
             "liberado": true,
@@ -462,6 +486,10 @@
                 "sintonia": 50,
                 "comprometimento": 55
             },
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "fecha_em": null,
             "liberado": true,
             "criado_em": "2026-09-21T20:00:00+00:00",
@@ -471,6 +499,670 @@
             "pergunta_setor": true
         }
     ],
+    "colega": {
+        "00000000-0000-4000-9000-000000000003": {
+            "n": 3,
+            "id": "00000000-0000-4000-9000-000000000003",
+            "autor": "Pessoa de Teste",
+            "papel": "setor",
+            "token": "exemplo3",
+            "aberto": false,
+            "titulo": "Reunião geral de novembro",
+            "indices": null,
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
+            "editores": [
+            ],
+            "fecha_em": null,
+            "liberado": false,
+            "criado_em": "2026-11-20T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                }
+            ],
+            "n_perguntas": 7,
+            "encerrado_em": "2026-11-20T22:00:00+00:00",
+            "pergunta_setor": true,
+            "minha_expectativa": null
+        },
+        "00000000-0000-4000-9000-000000000004": {
+            "n": 26,
+            "id": "00000000-0000-4000-9000-000000000004",
+            "autor": "Pessoa de Teste",
+            "geral": {
+                "n": 26,
+                "enps": 31,
+                "sintonia": 58,
+                "por_pergunta": {
+                    "q1": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            8,
+                            9,
+                            9
+                        ],
+                        "media": 4.04,
+                        "dispersao": 0.81,
+                        "media_ajustada": 4.04
+                    },
+                    "q2": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            9,
+                            9,
+                            8
+                        ],
+                        "media": 3.96,
+                        "dispersao": 0.81,
+                        "media_ajustada": 3.96
+                    },
+                    "q3": {
+                        "n": 26,
+                        "conta": [
+                            2,
+                            1,
+                            7,
+                            7,
+                            9
+                        ],
+                        "media": 3.77,
+                        "dispersao": 1.19,
+                        "media_ajustada": 3.77
+                    },
+                    "q4": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            7,
+                            12,
+                            7
+                        ],
+                        "media": 4.00,
+                        "dispersao": 0.73,
+                        "media_ajustada": 4.00
+                    },
+                    "q5": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            12,
+                            9,
+                            5
+                        ],
+                        "media": 3.73,
+                        "dispersao": 0.76,
+                        "media_ajustada": 3.73
+                    },
+                    "q6": {
+                        "n": 26,
+                        "enps": 31,
+                        "conta": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            4,
+                            3,
+                            7,
+                            4,
+                            8
+                        ],
+                        "media": 8.35
+                    },
+                    "onde": {
+                        "n": 26,
+                        "conta": [
+                            12,
+                            7,
+                            7
+                        ]
+                    },
+                    "peso": {
+                        "n": 26,
+                        "conta": [
+                            0,
+                            0,
+                            10,
+                            10,
+                            6
+                        ],
+                        "media": 3.85,
+                        "dispersao": 0.77,
+                        "media_ajustada": 2.15
+                    },
+                    "texto": {
+                        "n": 4
+                    }
+                },
+                "comprometimento": 65
+            },
+            "papel": "setor",
+            "token": "exemplo4",
+            "aberto": false,
+            "textos": {
+                "texto": [
+                    "Definir quem decide cada assunto. Hoje a mesma demanda passa por três pessoas e volta.",
+                    "Reuniões mais curtas, com pauta enviada na véspera.",
+                    "Mais visitas de campo.",
+                    "Avisar as mudanças de prioridade antes de a semana começar."
+                ]
+            },
+            "titulo": "Pulso de dezembro de 2026",
+            "indices": {
+                "enps": 31,
+                "sintonia": 58,
+                "comprometimento": 65
+            },
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
+            "editores": [
+                "Técnica Um"
+            ],
+            "fecha_em": null,
+            "liberado": true,
+            "criado_em": "2026-12-15T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                },
+                {
+                    "tema": "Reunião",
+                    "tipo": "escolha",
+                    "chave": "onde",
+                    "texto": "Qual o melhor dia para a reunião da equipe?",
+                    "opcoes": [
+                        "Segunda-feira",
+                        "Quarta-feira",
+                        "Sexta-feira à tarde"
+                    ],
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Sobrecarga",
+                    "tipo": "escala",
+                    "chave": "peso",
+                    "texto": "Tenho mais trabalho do que consigo entregar no prazo.",
+                    "indice": true,
+                    "invertida": true,
+                    "obrigatoria": true
+                }
+            ],
+            "por_setor": [
+                {
+                    "n": 9,
+                    "enps": 56,
+                    "setor": "DEBIO",
+                    "sintonia": 57,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 9,
+                            "media": 4.33,
+                            "dispersao": 0.82,
+                            "media_ajustada": 4.33
+                        },
+                        "q2": {
+                            "n": 9,
+                            "media": 3.89,
+                            "dispersao": 0.87,
+                            "media_ajustada": 3.89
+                        },
+                        "q3": {
+                            "n": 9,
+                            "media": 3.67,
+                            "dispersao": 1.25,
+                            "media_ajustada": 3.67
+                        },
+                        "q4": {
+                            "n": 9,
+                            "media": 4.44,
+                            "dispersao": 0.50,
+                            "media_ajustada": 4.44
+                        },
+                        "q5": {
+                            "n": 9,
+                            "media": 3.67,
+                            "dispersao": 0.82,
+                            "media_ajustada": 3.67
+                        },
+                        "q6": {
+                            "n": 9,
+                            "enps": 56,
+                            "media": 8.89
+                        },
+                        "peso": {
+                            "n": 9,
+                            "media": 3.89,
+                            "dispersao": 0.87,
+                            "media_ajustada": 2.11
+                        }
+                    },
+                    "comprometimento": 67
+                },
+                {
+                    "n": 9,
+                    "enps": 11,
+                    "setor": "DEUC",
+                    "sintonia": 63,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 9,
+                            "media": 4.00,
+                            "dispersao": 0.67,
+                            "media_ajustada": 4.00
+                        },
+                        "q2": {
+                            "n": 9,
+                            "media": 3.89,
+                            "dispersao": 0.74,
+                            "media_ajustada": 3.89
+                        },
+                        "q3": {
+                            "n": 9,
+                            "media": 3.78,
+                            "dispersao": 0.79,
+                            "media_ajustada": 3.78
+                        },
+                        "q4": {
+                            "n": 9,
+                            "media": 4.00,
+                            "dispersao": 0.82,
+                            "media_ajustada": 4.00
+                        },
+                        "q5": {
+                            "n": 9,
+                            "media": 3.67,
+                            "dispersao": 0.67,
+                            "media_ajustada": 3.67
+                        },
+                        "q6": {
+                            "n": 9,
+                            "enps": 11,
+                            "media": 8.00
+                        },
+                        "peso": {
+                            "n": 9,
+                            "media": 3.78,
+                            "dispersao": 0.79,
+                            "media_ajustada": 2.22
+                        }
+                    },
+                    "comprometimento": 65
+                },
+                {
+                    "n": 8,
+                    "enps": 25,
+                    "setor": "_demais",
+                    "sintonia": 59,
+                    "por_pergunta": {
+                        "q1": {
+                            "n": 8,
+                            "media": 3.75,
+                            "dispersao": 0.83,
+                            "media_ajustada": 3.75
+                        },
+                        "q2": {
+                            "n": 8,
+                            "media": 4.13,
+                            "dispersao": 0.78,
+                            "media_ajustada": 4.13
+                        },
+                        "q3": {
+                            "n": 8,
+                            "media": 3.88,
+                            "dispersao": 1.45,
+                            "media_ajustada": 3.88
+                        },
+                        "q4": {
+                            "n": 8,
+                            "media": 3.50,
+                            "dispersao": 0.50,
+                            "media_ajustada": 3.50
+                        },
+                        "q5": {
+                            "n": 8,
+                            "media": 3.88,
+                            "dispersao": 0.78,
+                            "media_ajustada": 3.88
+                        },
+                        "q6": {
+                            "n": 8,
+                            "enps": 25,
+                            "media": 8.13
+                        },
+                        "peso": {
+                            "n": 8,
+                            "media": 3.88,
+                            "dispersao": 0.60,
+                            "media_ajustada": 2.13
+                        }
+                    },
+                    "comprometimento": 64
+                }
+            ],
+            "expectativa": {
+                "q1": 4.50,
+                "q3": 3.00
+            },
+            "n_perguntas": 9,
+            "encerrado_em": "2026-12-16T20:00:00+00:00",
+            "pergunta_setor": true,
+            "minha_expectativa": null
+        },
+        "00000000-0000-4000-9000-000000000005": {
+            "n": 12,
+            "id": "00000000-0000-4000-9000-000000000005",
+            "autor": "Pessoa de Teste",
+            "papel": "setor",
+            "token": "exemplo5",
+            "aberto": true,
+            "titulo": "Encontro das brigadas",
+            "indices": null,
+            "setores": [
+                {
+                    "nome": "Departamento de Biodiversidade",
+                    "chave": "DEBIO"
+                },
+                {
+                    "nome": "Departamento de Recursos Hídricos",
+                    "chave": "DERHQA"
+                },
+                {
+                    "nome": "Departamento de UCs",
+                    "chave": "DEUC"
+                },
+                {
+                    "nome": "Diretoria de Meio Ambiente",
+                    "chave": "DIMA"
+                },
+                {
+                    "nome": "Gabinete",
+                    "chave": "SECRETARIA"
+                },
+                {
+                    "nome": "Brigadas",
+                    "chave": "_brigadas"
+                },
+                {
+                    "nome": "Monitores do Biomonitor",
+                    "chave": "_monitores"
+                },
+                {
+                    "nome": "Outro setor ou prefiro não dizer",
+                    "chave": "_outro"
+                }
+            ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
+            "editores": [
+            ],
+            "fecha_em": "2099-01-10T23:00:00+00:00",
+            "liberado": false,
+            "criado_em": "2026-12-19T20:00:00+00:00",
+            "esperados": 30,
+            "perguntas": [
+                {
+                    "tema": "Propósito",
+                    "tipo": "escala",
+                    "chave": "q1",
+                    "texto": "Tenho clareza de como o meu trabalho contribui para os resultados da Secretaria.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Dedicação",
+                    "tipo": "escala",
+                    "chave": "q2",
+                    "texto": "Nas últimas semanas, me dediquei ao trabalho além do mínimo necessário.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Mesma direção",
+                    "tipo": "escala",
+                    "chave": "q3",
+                    "texto": "Sinto que a equipe está remando na mesma direção, com as mesmas prioridades.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Confiança",
+                    "tipo": "escala",
+                    "chave": "q4",
+                    "texto": "Posso discordar, errar ou pedir ajuda nesta equipe sem receio.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Condições",
+                    "tipo": "escala",
+                    "chave": "q5",
+                    "texto": "Tenho o que preciso (informação, decisões, ferramentas) para fazer bem o meu trabalho.",
+                    "indice": true,
+                    "invertida": false,
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Recomendação",
+                    "tipo": "nps",
+                    "chave": "q6",
+                    "texto": "De 0 a 10, quanto você recomendaria trabalhar nesta equipe a um colega?",
+                    "obrigatoria": true
+                },
+                {
+                    "tema": "Uma mudança",
+                    "tipo": "texto",
+                    "chave": "texto",
+                    "texto": "Se você pudesse mudar UMA coisa na forma como a equipe trabalha no próximo mês, qual seria?",
+                    "obrigatoria": false
+                }
+            ],
+            "n_perguntas": 7,
+            "encerrado_em": null,
+            "pergunta_setor": true,
+            "minha_expectativa": null
+        }
+    },
     "padrao": [
         {
             "tema": "Propósito",
@@ -569,6 +1261,10 @@
                 "chave": "_outro"
             }
         ],
+        "do_setor": {
+            "nome": "Departamento de UCs",
+            "sigla": "DEUC"
+        },
         "perguntas": [
             {
                 "tema": "Propósito",
@@ -783,6 +1479,10 @@
                     "chave": "_outro"
                 }
             ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "editores": [
             ],
             "fecha_em": null,
@@ -1093,10 +1793,10 @@
             "aberto": false,
             "textos": {
                 "texto": [
-                    "Definir quem decide cada assunto. Hoje a mesma demanda passa por três pessoas e volta.",
                     "Reuniões mais curtas, com pauta enviada na véspera.",
-                    "Mais visitas de campo.",
-                    "Avisar as mudanças de prioridade antes de a semana começar."
+                    "Avisar as mudanças de prioridade antes de a semana começar.",
+                    "Definir quem decide cada assunto. Hoje a mesma demanda passa por três pessoas e volta.",
+                    "Mais visitas de campo."
                 ]
             },
             "titulo": "Pulso de outubro de 2026",
@@ -1139,6 +1839,10 @@
                     "chave": "_outro"
                 }
             ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "editores": [
             ],
             "fecha_em": null,
@@ -1389,6 +2093,10 @@
                     "chave": "_outro"
                 }
             ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "editores": [
             ],
             "fecha_em": null,
@@ -1585,10 +2293,10 @@
             "aberto": false,
             "textos": {
                 "texto": [
-                    "Reuniões mais curtas, com pauta enviada na véspera.",
-                    "Avisar as mudanças de prioridade antes de a semana começar.",
                     "Definir quem decide cada assunto. Hoje a mesma demanda passa por três pessoas e volta.",
-                    "Mais visitas de campo."
+                    "Mais visitas de campo.",
+                    "Avisar as mudanças de prioridade antes de a semana começar.",
+                    "Reuniões mais curtas, com pauta enviada na véspera."
                 ]
             },
             "titulo": "Pulso de dezembro de 2026",
@@ -1631,6 +2339,10 @@
                     "chave": "_outro"
                 }
             ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "editores": [
                 "Técnica Um"
             ],
@@ -1927,6 +2639,10 @@
                     "chave": "_outro"
                 }
             ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "editores": [
             ],
             "fecha_em": "2099-01-10T23:00:00+00:00",
@@ -2042,6 +2758,10 @@
                     "chave": "_outro"
                 }
             ],
+            "do_setor": {
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            },
             "editores": [
             ],
             "fecha_em": null,
@@ -2154,6 +2874,10 @@
             {
                 "id": "00000000-0000-0000-0000-000000000009",
                 "nome": "Técnico Três"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000006",
+                "nome": "Visualizadora"
             }
         ],
         "editores": [

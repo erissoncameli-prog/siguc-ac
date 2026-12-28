@@ -62,7 +62,7 @@ async function puePdf(d) {
   pdf.setFont('DMSans', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...AGPDF_COR.texto)
   const t = pdf.splitTextToSize(d.titulo, larg)
   pdf.text(t, AGPDF_M, ctx.y); ctx.y += t.length * 6 + 1
-  _agpdfParagrafo(ctx, `Encerrado em ${formatData(d.encerrado_em)}. Criado por ${d.autor || 'pessoa removida'}.`)
+  _agpdfParagrafo(ctx, `Encerrado em ${formatData(d.encerrado_em)}. Criado por ${d.autor || 'pessoa removida'}${d.do_setor ? ` (${d.do_setor.sigla})` : ''}.`)
   const l = pulLeitura(d), ind = pueIndices(d), col = larg / ind.length
   ctx.y += 4
   ind.forEach(([r, v, s], i) => {
@@ -172,7 +172,7 @@ function _pueAba(wb, nome, colunas, linhas) {
 async function pueXlsx(d) {
   const wb = new ExcelJS.Workbook(), l = pulLeitura(d)
   wb.creator = 'Sigabio'
-  _pueAba(wb, 'Resumo', [['Item', 26], ['Valor', 90]], [['Questionário', d.titulo], ['Criado por', d.autor], ['Encerrado em', formatData(d.encerrado_em)], ['Comprometimento (0 a 100)', d.geral.comprometimento], ['Sintonia (0 a 100)', d.geral.sintonia], ['Recomendaria (−100 a +100)', d.geral.enps], ['Respostas', d.n], ['Pessoas esperadas', d.esperados], ...(l ? [['Leitura', `${l.titulo}. ${l.texto} ${l.pontos}`]] : []), ['Observação', pueRodape(d)]])
+  _pueAba(wb, 'Resumo', [['Item', 26], ['Valor', 90]], [['Questionário', d.titulo], ['Criado por', d.autor], ['Setor', d.do_setor ? d.do_setor.nome : ''], ['Encerrado em', formatData(d.encerrado_em)], ['Comprometimento (0 a 100)', d.geral.comprometimento], ['Sintonia (0 a 100)', d.geral.sintonia], ['Recomendaria (−100 a +100)', d.geral.enps], ['Respostas', d.n], ['Pessoas esperadas', d.esperados], ...(l ? [['Leitura', `${l.titulo}. ${l.texto} ${l.pontos}`]] : []), ['Observação', pueRodape(d)]])
   _pueAba(wb, 'Perguntas', [['Nº', 6], ['Pergunta', 70], ['Tema', 20], ['Respostas', 11], ['Média', 9], ['Dispersão', 11], ['Esperavam', 11], ['Observação', 26]], d.perguntas.map((q, i) => {
     const m = d.geral.por_pergunta[q.chave] || {}
     return [i + 1, q.texto, q.tema, m.n || 0, m.media, m.dispersao, d.expectativa && d.expectativa[q.chave], q.invertida ? 'Concordar é ruim' : '']
@@ -194,8 +194,8 @@ async function pueLista(b) {
     if (r.error) return r
     const wb = new ExcelJS.Workbook()
     wb.creator = 'Sigabio'
-    _pueAba(wb, 'Questionários', [['Questionário', 50], ['Criado por', 30], ['Criado em', 12], ['Situação', 26], ['Encerrado em', 14], ['Perguntas', 10], ['Respostas', 10], ['Esperadas', 10], ['Comprometimento', 17], ['Sintonia', 10], ['Recomendaria', 14]],
-      r.data.map(d => { const x = d.indices || {}; return [d.titulo, d.autor, formatData(d.criado_em), PUL_SITUACAO[pulSituacao(d)].rotulo, d.encerrado_em ? formatData(d.encerrado_em) : '', d.n_perguntas, d.n, d.esperados, x.comprometimento, x.sintonia, x.enps] }))
+    _pueAba(wb, 'Questionários', [['Questionário', 50], ['Criado por', 30], ['Setor', 14], ['Criado em', 12], ['Situação', 26], ['Encerrado em', 14], ['Perguntas', 10], ['Respostas', 10], ['Esperadas', 10], ['Comprometimento', 17], ['Sintonia', 10], ['Recomendaria', 14]],
+      r.data.map(d => { const x = d.indices || {}; return [d.titulo, d.autor, d.do_setor ? d.do_setor.sigla : '', formatData(d.criado_em), PUL_SITUACAO[pulSituacao(d)].rotulo, d.encerrado_em ? formatData(d.encerrado_em) : '', d.n_perguntas, d.n, d.esperados, x.comprometimento, x.sintonia, x.enps] }))
     pueBaixar(await wb.xlsx.writeBuffer(), `sigabio-pulso-lista-${imtDia()}.xlsx`)
     return r
   }, 'Planilha baixada.')

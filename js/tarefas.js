@@ -1,4 +1,4 @@
-// Painel de Tarefas — rótulos, grupos e frases (puros, sem tela nem banco). Prefixo tar. Migration 448.
+// Painel de Tarefas — rótulos, grupos e frases (puros, sem tela nem banco). Prefixo tar. Migrations 448 e 449.
 // De quem é a vez, quem vê e quem pode o quê vêm prontos do banco (_tarefa_vez, _tarefa_papel, tarefa_detalhe.pode): aqui só se escreve.
 
 const TAR_VEZ = {
@@ -6,6 +6,7 @@ const TAR_VEZ = {
   conferir: { rotulo: 'Para você aprovar', curto: 'Aprovar' },
   outro: { rotulo: 'Esperando outra pessoa', curto: 'Esperando' },
   acompanha: { rotulo: 'Você só acompanha', curto: 'Acompanho' },
+  geral: { rotulo: 'Outras tarefas', curto: 'Outras' },   // vê por causa do setor, ou por ser Super Admin
   encerrada: { rotulo: 'Encerradas', curto: 'Encerradas' },
 }
 const TAR_SITUACAO = {
@@ -73,7 +74,7 @@ const tarDef = hoje => ({
     uc: { titulo: 'Unidade', todos: 'Todas', valor: d => d.uc_id || '', nome: d => d.uc || '', sem: 'Sem unidade' },
     tipo: { titulo: 'Tipo', todos: 'Todos', valor: d => d.tipo, nome: d => d.tipo_nome },
   },
-  marcas: { urgente: { rotulo: 'Só as urgentes', vale: d => d.prioridade === 'urgente' }, criei: { rotulo: 'Só as que eu criei', vale: (d, f) => !!d.criador && d.criador.id === f.eu } },
+  marcas: { minhas: { rotulo: 'Só as minhas', vale: d => !['chefia', 'setor', 'super'].includes(d.papel) }, urgente: { rotulo: 'Só as urgentes', vale: d => d.prioridade === 'urgente' }, criei: { rotulo: 'Só as que eu criei', vale: (d, f) => !!d.criador && d.criador.id === f.eu } },
   texto: d => `${d.codigo} ${d.titulo} ${d.criador ? d.criador.nome : ''} ${d.responsaveis.map(p => p.nome).join(' ')} ${d.uc || ''} ${d.tipo_nome}`,
   antiga: tarEncerrada,
   // urgente antes, depois o prazo mais perto; sem prazo no fim; encerradas da mais nova para a mais velha
@@ -104,7 +105,8 @@ function tarPasso(d, eu) {
   }
   if (minha && d.situacao !== 'revisao') return { texto: `Uma parte é com você: ${minha.texto}`, acao: 'minha-parte', rotulo: 'Marcar como feita' }
   if (d.papel === 'criador') return { texto: `A vez é de ${quem}.`, acao: 'cobrar', rotulo: 'Cobrar por comentário' }
-  if (d.papel === 'chefia') return { texto: `Você vê esta tarefa por ser chefia do setor. A vez é de ${d.situacao === 'revisao' || d.situacao === 'bloqueada' ? criador : quem}.` }
+  const porque = { chefia: 'por ser chefia do setor', setor: 'porque é do seu setor', super: 'por ser Super Admin' }[d.papel]
+  if (porque) return { texto: `Você vê esta tarefa ${porque}. A vez é de ${d.situacao === 'revisao' || d.situacao === 'bloqueada' ? criador : quem}.` }
   if (d.papel === 'observador') return { texto: 'Você só acompanha. Não precisa fazer nada.' }
   if (d.situacao === 'revisao') return { texto: `Enviada. Agora ${criador} confere.${d.espera >= 3 ? ` Já são ${d.espera} dias úteis.` : ''}`, ...(d.espera >= 3 ? { acao: 'cobrar', rotulo: 'Cobrar por comentário' } : {}) }
   return { texto: `A vez é de ${quem}.` }

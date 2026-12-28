@@ -29,8 +29,11 @@ DO $$ DECLARE r record; BEGIN
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname LIKE '\_tarefa\_%' AND has_function_privilege('authenticated', oid, 'EXECUTE')), 'peças internas fechadas a quem entrou');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname ~ '^_?tarefa' AND NOT coalesce(array_to_string(proconfig, ',') LIKE '%search_path%', false)), 'search_path fixo em todas');
   PERFORM ok((SELECT count(*) FROM modulos WHERE chave = 'tarefas') = 1 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-028') = 1 AND (SELECT count(*) FROM tarefa_tipos) = 6, 'rodar duas vezes não duplica');
-  PERFORM ok((SELECT array_agg(perfil::text) FROM perfil_permissoes_padrao q JOIN modulos m ON m.id = q.modulo_id WHERE m.chave = 'tarefas' AND q.nivel <> 'sem_acesso') = ARRAY['super_admin'], 'começa fechado: só o Super Admin');
-  PERFORM ok(nivel_efetivo(p(8), 'pulso') <> 'sem_acesso' AND nivel_efetivo(p(8), 'tarefas') = 'sem_acesso', 'o "visualizar" do grupo Principal não abre as Tarefas');
+  PERFORM ok((SELECT array_agg(perfil::text ORDER BY perfil::text) FROM perfil_permissoes_padrao q JOIN modulos m ON m.id = q.modulo_id WHERE m.chave = 'tarefas' AND q.nivel = 'editar')
+    = ARRAY['assistente_admin', 'chefe_departamento', 'diretor', 'financeiro', 'gestor', 'gestor_uc', 'secretario', 'super_admin', 'tecnico'], 'aberto a quem trabalha na mesa');
+  PERFORM ok((SELECT array_agg(perfil::text || ' ' || q.nivel ORDER BY perfil::text) FROM perfil_permissoes_padrao q JOIN modulos m ON m.id = q.modulo_id WHERE m.chave = 'tarefas' AND q.nivel <> 'editar')
+    = ARRAY['biologo sem_acesso', 'brigadista sem_acesso', 'pesquisador_externo sem_acesso', 'validador_brigada sem_acesso', 'validador_fauna sem_acesso', 'visualizador visualizar'], 'visualizador só vê; campo e gente de fora não entram');
+  PERFORM ok((SELECT count(*) FROM perfil_permissoes_padrao q JOIN modulos m ON m.id = q.modulo_id WHERE m.chave = 'pulso' AND q.nivel = 'editar') = 9, 'o Pulso, aos mesmos');
 END $$;
 SELECT ok(_tarefa_dia_util('2026-12-28') AND NOT _tarefa_dia_util('2026-12-25') AND NOT _tarefa_dia_util('2026-12-27') AND NOT _tarefa_dia_util('2027-03-26') AND _tarefa_dia_util('2027-03-25') AND NOT _tarefa_dia_util('2027-01-01'), 'dia útil: fim de semana, Natal, Sexta-feira Santa');
 
@@ -76,9 +79,20 @@ SELECT eu(2), ok(d('eu')->>'papel' = 'chefia' AND d('colega')->>'papel' = 'chefi
 SELECT eu(1), ok(d('eu')->>'papel' = 'chefia' AND d('cruzada')->>'papel' = 'chefia', 'diretora vê o que está abaixo');
 SELECT eu(5), ok(d('cruzada')->>'papel' = 'chefia' AND d('eu') IS NULL, 'chefe do DEBIO vê a que chegou ao setor dele, e só ela');
 SELECT eu(12), ok(d('cruzada')->>'papel' = 'chefia', 'substituta da chefia também vê');
-SELECT eu(7), ok(tarefas_lista() = '[]' AND d('eu') IS NULL, 'Super Admin não vê por ser Super Admin');
-SELECT eu(4), ok(d('eu') IS NULL AND d('colega')->>'papel' = 'responsavel', 'colega do setor não vê a tarefa alheia');
-SELECT eu(3), nova('segredo', '{4}', '{"restrita": true}');
+SELECT eu(7), ok(jsonb_array_length(tarefas_lista()) = (SELECT count(*) FROM tarefas) AND d('eu')->>'papel' = 'super' AND vez('eu') = 'geral', 'Super Admin vê todas, separadas das dele');
+SELECT ok((SELECT bool_and(NOT v::boolean) FROM jsonb_each_text(d('eu')->'pode') x(k, v)), 'mas ver não é mandar: nenhum botão de mudar');
+SELECT recusa($$SELECT tarefa_editar(c('eu'), '{"titulo": "Outro nome"}', NULL, NULL)$$, 'quem criou, quem faz ou a chefia', 'nem muda'), recusa($$SELECT tarefa_situacao(c('eu'), 'cancelar', 'Não precisa mais')$$, 'Quem cancela', 'nem cancela');
+SELECT eu(4), ok(d('eu')->>'papel' = 'setor' AND vez('eu') = 'geral' AND d('colega')->>'papel' = 'responsavel', 'colega do setor vê a tarefa alheia, separada das dele');
+SELECT ok((SELECT bool_and(NOT v::boolean) FROM jsonb_each_text(d('eu')->'pode') x(k, v)), 'sem botão de mudar'), recusa($$SELECT tarefa_editar(c('eu'), '{"titulo": "Outro nome"}', NULL, NULL)$$, 'quem criou, quem faz ou a chefia', 'e o banco também recusa');
+SELECT recusa($$SELECT tarefa_item_salvar(c('eu'), NULL, 'Uma parte a mais', NULL, NULL)$$, 'não pode mudar as subtarefas', 'nem inclui subtarefa');
+SELECT ok(d('cruzada') IS NULL AND NOT tarefas_lista() @> jsonb_build_array(jsonb_build_object('setor', 'DEBIO')) AND NOT tarefas_lista() @> jsonb_build_array(jsonb_build_object('setor', 'DAF')), 'e nada de outro setor');
+SELECT eu(6), ok(d('eu') IS NULL AND d('dupla')->>'papel' = 'responsavel', 'nem o contrário');
+SELECT eu(11), ok(d('diretora')->>'papel' = 'responsavel' AND d('cruzada') IS NULL, 'DAF só vê a do DAF');
+SELECT eu(12), ok(d('diretora')->>'papel' = 'setor', 'a colega do DAF vê a do DAF');
+SELECT eu(10), ok(jsonb_array_length(tarefas_lista()) = 1, 'sem setor só vê as próprias');
+SELECT eu(3), nova('segredo', '{4}', '{"restrita": true}'), nova('segredo2', '{3}', '{"restrita": true}');
+SELECT eu(4), ok(d('segredo2') IS NULL, 'restrita: o colega do setor não vê');
+SELECT eu(7), ok(d('segredo2')->>'papel' = 'super', 'restrita: o Super Admin vê');
 SELECT eu(2), ok(d('segredo') IS NULL, 'restrita: a chefia não vê'), recusa($$SELECT tarefa_comentar(c('segredo'), 'oi')$$, 'fora do seu acesso', 'nem escreve nela');
 SELECT eu(4), ok(d('segredo') IS NOT NULL AND NOT (d('segredo')->'pode'->>'restringir')::boolean, 'restrita: quem faz vê, mas não abre para a chefia');
 SELECT recusa($$SELECT tarefa_editar(c('segredo'), '{"restrita": false}', NULL, NULL)$$, 'Só quem criou decide', 'só quem criou muda a restrição');
@@ -129,10 +143,10 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM notificacoes WHERE (meta->>'tarefa_id')::uui
 
 -- ── entrega parada 10 dias úteis, e quem criou saiu ──
 SELECT eu(4), tarefa_situacao(c('segredo'), 'entregar', 'Pronto, pode ver.');
-SELECT eu(7), ok(d('segredo') IS NULL, 'Super Admin ainda não vê');
+SELECT eu(7), ok(vez('segredo') = 'geral' AND NOT (d('segredo')->'pode'->>'aprovar')::boolean, 'Super Admin vê, mas ainda não decide');
 UPDATE tarefas SET entregue_em = now() - interval '25 days' WHERE id = c('segredo');
-SELECT ok(d('segredo')->>'papel' = 'admin' AND vez('segredo') = 'conferir' AND (d('segredo')->>'espera')::int >= 10, 'depois de 10 dias úteis aparece para o Super Admin'), tarefa_situacao(c('segredo'), 'aprovar', 'Aprovada por falta de resposta.');
-SELECT ok(d('segredo') IS NULL, 'aprovou e deixou de ver');
+SELECT ok(d('segredo')->>'papel' = 'admin' AND vez('segredo') = 'conferir' AND (d('segredo')->>'espera')::int >= 10, 'depois de 10 dias úteis a decisão passa para o Super Admin'), tarefa_situacao(c('segredo'), 'aprovar', 'Aprovada por falta de resposta.');
+SELECT ok(d('segredo')->>'papel' = 'super', 'aprovou e voltou a só ver');
 UPDATE usuarios SET ativo = false WHERE id = p(3);
 SELECT ok(d('colega')->>'papel' = 'admin', 'quem criou saiu: o Super Admin assume a aprovação');
 UPDATE usuarios SET ativo = true WHERE id = p(3);
@@ -158,7 +172,8 @@ SELECT eu(6), ok(vez('partes') = 'sua' AND d('partes')->>'papel' = 'item' AND av
 SELECT recusa($$SELECT tarefa_item_marcar((SELECT id FROM tarefa_itens WHERE tarefa_id = c('partes')), 'tirar')$$, 'outra pessoa', 'mas não tira a subtarefa');
 SELECT tarefa_item_marcar((SELECT id FROM tarefa_itens WHERE tarefa_id = c('partes')), 'feita'), ok(vez('partes') = 'outro' AND avisos(3, 'tarefa_subtarefa') = 1, 'feita: avisa quem faz a tarefa');
 SELECT eu(3), recusa($$SELECT tarefa_item_salvar(c('partes'), NULL, 'Outra parte', p(6), NULL)$$, 'outro setor', 'técnico não passa subtarefa para outro setor');
-SELECT eu(4), recusa($$SELECT tarefa_item_marcar((SELECT id FROM tarefa_itens WHERE tarefa_id = c('partes')), 'desfazer')$$, 'fora do seu acesso', 'quem não vê a tarefa não mexe na subtarefa');
+SELECT eu(4), recusa($$SELECT tarefa_item_marcar((SELECT id FROM tarefa_itens WHERE tarefa_id = c('partes')), 'desfazer')$$, 'outra pessoa', 'o colega do setor não mexe na subtarefa alheia');
+SELECT eu(11), recusa($$SELECT tarefa_item_marcar((SELECT id FROM tarefa_itens WHERE tarefa_id = c('partes')), 'desfazer')$$, 'fora do seu acesso', 'quem não vê a tarefa, menos ainda');
 
 -- ── arquivos ──
 CREATE FUNCTION arq(k text, n int) RETURNS text LANGUAGE sql AS $$ SELECT c(k) || '/00000000-0000-4000-8000-' || lpad(n::text, 12, '0') || '.pdf' $$;
@@ -167,7 +182,8 @@ SELECT ok(tarefa_arquivo_pode(arq('partes', 1), 'enviar') AND NOT tarefa_arquivo
 INSERT INTO storage.objects (bucket_id, name) VALUES ('tarefas-anexos', arq('partes', 1)), ('tarefas-anexos', arq('partes', 2)), ('outro', arq('partes', 3));
 SELECT recusa($$SELECT tarefa_anexar(c('partes'), arq('partes', 3), 'x.pdf')$$, 'não chegou', 'arquivo de outro lugar');
 INSERT INTO t SELECT 'anexo', tarefa_anexar(c('partes'), arq('partes', 1), 'laudo.pdf');
-SELECT eu(4), ok(NOT tarefa_arquivo_pode(arq('partes', 1), 'ler'), 'quem não vê a tarefa não lê o arquivo'), recusa($$SELECT tarefa_anexar(c('partes'), arq('partes', 2), 'x.pdf')$$, 'fora do seu acesso', 'nem anexa');
+SELECT eu(4), ok(tarefa_arquivo_pode(arq('partes', 1), 'ler'), 'o colega do setor lê o arquivo'), recusa($$SELECT tarefa_anexo_tirar(c('anexo'))$$, 'quem enviou', 'mas não tira');
+SELECT eu(11), ok(NOT tarefa_arquivo_pode(arq('partes', 1), 'ler'), 'outro setor não lê o arquivo'), recusa($$SELECT tarefa_anexar(c('partes'), arq('partes', 2), 'x.pdf')$$, 'fora do seu acesso', 'nem anexa');
 SELECT eu(6), ok(tarefa_arquivo_pode(arq('partes', 1), 'ler'), 'quem vê a tarefa lê'), recusa($$SELECT tarefa_anexo_tirar(c('anexo'))$$, 'quem enviou', 'mas não tira arquivo alheio');
 SELECT recusa($$SELECT tarefa_anexar(c('partes'), arq('partes', 2), 'x.pdf', (SELECT id FROM tarefa_comentarios LIMIT 1))$$, 'Comentário não encontrado', 'não anexa em comentário alheio');
 SELECT eu(3), tarefa_anexo_tirar(c('anexo'));
@@ -187,4 +203,12 @@ RESET ROLE;
 SELECT ok(sino_resumo()->'itens' @> jsonb_build_array(jsonb_build_object('subtipo', 'tarefa_devolvida', 'tarefa_id', c('fluxo'))) AND (sino_resumo()->'itens'->0) ? 'pulso_id', 'o aviso do sino leva à tarefa, e o do Pulso continua');
 SELECT ok(NOT EXISTS (SELECT 1 FROM notificacoes WHERE destinatario_id = remetente_id OR destinatario_id IN (p(8), p(9))), 'ninguém recebe aviso do que fez, nem quem não abre o painel');
 SELECT ok(jsonb_array_length(tarefas_lista()) = (SELECT count(*) FROM tarefas x WHERE _tarefa_papel(x, p(3)) IS NOT NULL), 'a lista traz exatamente o que a pessoa vê');
+SELECT ok(bool_and(_tarefa_papel(x, p(n)) IS NOT DISTINCT FROM _tarefa_papel_com(x, p(n), _tarefa_alcance(p(n)), _tarefa_setores(p(n)), n = 7)), 'a conta da lista e a da ficha dão o mesmo papel, para todos') FROM tarefas x, generate_series(1, 12) n WHERE n <> 9;
+
+-- ── restrição e comentário de quem é do setor ──
+SELECT eu(3), nova('abre', '{3}', '{"restrita": true}'), tarefa_editar(c('abre'), '{"restrita": false}', NULL, NULL), ok(d('abre')->'historico'->0->>'texto' LIKE '%o setor voltou a ver%', 'o histórico diz quem voltou a ver');
+SELECT eu(4), tarefa_comentar(c('abre'), 'Tenho o contato da gráfica.'), ok(avisos(3, 'tarefa_comentario') >= 2, 'o colega comenta, e quem faz é avisado');
+UPDATE usuario_lotacoes SET unidade_org_id = (SELECT id FROM unidades_organizacionais WHERE sigla = 'DAF') WHERE usuario_id = p(3);
+SELECT ok(d('abre')->>'papel' = 'setor', 'quem faz mudou de setor: a tarefa continua no setor em que nasceu');
+SELECT eu(3), ok(d('partes')->>'papel' = 'responsavel' AND d('subst')->>'papel' = 'responsavel', 'e ele não perde o que é dele');
 SELECT 'TUDO CERTO';

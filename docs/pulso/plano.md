@@ -6,8 +6,8 @@ o dono aprovou "pode iniciar pelo pulso com suas recomendações". **Cada etapa 
 | Etapa | O que entrega | Situação |
 |---|---|---|
 | 1 | Preparar: conta Gmail do Sigabio (só para as Tarefas) e setor das 4 pessoas sem setor | com o dono |
-| 2 | **Pulso da Equipe completo** | **no ar em 28/12/2026** (migration 447); falta o teste com celulares |
-| 3 | Tarefas: criar, passar, acompanhar, aprovar a conclusão (`docs/tarefas/plano.md`) | **no ar em 28/12/2026** (migration 448), só para quem for credenciado; falta usar com login de verdade |
+| 2 | **Pulso da Equipe completo** | **no ar em 28/12/2026** (migrations 447 e 449); falta o teste com celulares |
+| 3 | Tarefas: criar, passar, acompanhar, aprovar a conclusão (`docs/tarefas/plano.md`) | **no ar em 28/12/2026** (migrations 448 e 449), aberto a todos os setores; falta usar com login de verdade |
 | 4 | Tarefas: e-mail e cobrança só de quem precisa agir | a fazer |
 | 5 | Tarefas criadas pelo sistema (validação, frota, IMAC) e as dos projetos do Mapa das UCs | a fazer |
 | 6 | Reuniões, lista de presença e comunicados | a fazer |
@@ -16,8 +16,9 @@ o dono aprovou "pode iniciar pelo pulso com suas recomendações". **Cada etapa 
 
 1. E-mail por uma conta Gmail só do Sigabio (etapa 4).
 2. Passa tarefa quem é do mesmo setor; para outro setor, só a chefia.
-3. Vê a tarefa quem está nela e a chefia do setor.
-4. **Resultado do Pulso: quem criou, quem essa pessoa convidar (até 5) e o Super Admin.**
+3. **Cada setor vê só o que é dele, no Pulso e nas Tarefas; só o Super Admin vê tudo** (28/12/2026, depois de os dois estarem no ar). Substitui o que valia
+   antes: a tarefa só para quem está nela e a chefia, e o resultado do Pulso só para quem criou e os convidados. Nenhum questionário tinha resposta ainda.
+4. No Pulso, muda e encerra quem criou e até 5 pessoas convidadas por ele, do setor ou de fora.
 5. **Brigadistas, monitores e motoristas entram só no Pulso, pelo QR Code.**
 6. Reuniões, presença e comunicados ficam para o fim.
 
@@ -30,6 +31,9 @@ o dono aprovou "pode iniciar pelo pulso com suas recomendações". **Cada etapa 
 - **Ninguém entra com login para responder.** No DIMA a página oferecia o login; aqui o setor é escolhido na hora e nada liga a resposta à conta.
 - **Resposta repetida** é barrada por um número sorteado no aparelho; o banco guarda só o resumo dele misturado ao questionário.
   Limite conhecido: quem limpar os dados do navegador responde de novo. A contagem à vista de todos na reunião é o que denuncia isso.
+
+- **Cada setor vê só o dele.** O questionário guarda o setor de quem criou. No DIMA, só quem criou e a coordenação veem. Como mais gente lê os
+  comentários, a página do QR diz antes de começar quem vai ver o resultado.
 
 ## Contas (só no banco, `_pulso_metricas`)
 

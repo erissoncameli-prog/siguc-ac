@@ -29,6 +29,7 @@ body.mesa .pu-kpis .kpi-card { padding: 12px 14px; } body.mesa .pu-kpis .kpi-val
 .pu-tab :is(th, td):first-child { text-align: left; } .pu-tab tbody th { font-weight: 600; color: var(--txt); } .pu-tab tbody tr:last-child > * { border: 0; }
 
 /* Evolução */
+.pu-evol-setor { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; color: var(--txt); } .pu-evol-setor .form-control { width: auto; min-width: 140px; }
 body.mesa .pu-evol { padding: 18px 20px; } .pu-evol h3 { margin: 0 0 4px; font: 700 15px var(--font-sans); color: var(--txt); } #pu-graf { margin: 14px 0 18px; } body.mesa #pu-graf .gt-dica { font-size: 12px; }
 .pu-svg text { font: 12px var(--font-sans); fill: var(--txt-2); font-variant-numeric: tabular-nums; } .pu-svg .pu-nome { font-weight: 600; fill: var(--txt); }
 .pu-grade { stroke: var(--lin); } .pu-svg polyline { fill: none; stroke-width: 2; } .pu-svg circle { stroke: var(--sup); stroke-width: 2; }

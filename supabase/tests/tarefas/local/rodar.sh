@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o Painel de Tarefas (migration 448) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa o Painel de Tarefas (migrations 448 e 449) num Postgres 16 local e descartável. Nada toca a produção.
 # rodar.sh --exemplo > tests/fixtures/tarefas.json refaz os dados inventados dos testes de tela.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -12,9 +12,9 @@ PSQL=(psql -h "$TMP" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -
 export PGOPTIONS="-c client_min_messages=warning"
 "${PSQL[@]}" -f "$RAIZ/supabase/tests/pulso/local/00_stub.sql"
 "${PSQL[@]}" -f "$RAIZ/supabase/migrations/447_pulso_equipe.sql"   # a 448 completa o sino que a 447 mudou
-"${PSQL[@]}" -f "$DIR/00_stub.sql"
+"${PSQL[@]}" -f "$DIR/00_stub.sql" -f "$DIR/05_pessoas.sql"
 # duas vezes: rodar de novo não pode quebrar nem duplicar
-for _ in 1 2; do "${PSQL[@]}" -f "$RAIZ/supabase/migrations/448_tarefas.sql"; done
+for m in 448_tarefas 448_tarefas 449_pulso_tarefas_por_setor 449_pulso_tarefas_por_setor; do "${PSQL[@]}" -f "$RAIZ/supabase/migrations/$m.sql"; done
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
 export PGOPTIONS="-c client_min_messages=notice"
 "${PSQL[@]}" -f "$DIR/10_tarefas.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

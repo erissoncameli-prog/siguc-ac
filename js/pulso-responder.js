@@ -37,7 +37,8 @@ async function prAbrir() {
   prEl.innerHTML = `<section class="pr-cartao"><h1 tabindex="-1">${prEsc(c.titulo)}</h1>
     <p>São ${PR.passos.length} toques, cerca de 2 minutos.</p>
     <ul class="pr-promessas"><li>Ninguém fica sabendo quem respondeu: não guardamos nome, dia nem hora.</li>
-      <li>O resultado só aparece com 5 respostas ou mais, com todas juntas.</li><li>Nos comentários, evite escrever nomes.</li></ul>
+      <li>O resultado só aparece com 5 respostas ou mais, com todas juntas.</li>
+      <li>Quem vê o resultado: ${c.do_setor ? `o setor que criou o questionário (${prEsc(c.do_setor.nome)}), quem ele convidar` : 'quem criou o questionário, quem essa pessoa convidar'} e a administração do Sigabio.</li><li>Nos comentários, evite escrever nomes.</li></ul>
     <button type="button" class="btn btn-primary" data-ir="0">Começar</button></section>`
 }
 
@@ -88,7 +89,7 @@ async function prEnviar(b) {
   try {
     await prApi('rpc/pulso_publico_responder', { p_token: PR.token, p_aparelho: PR_APARELHO, p_setor: PR.setor, p_respostas: PR.resp })
     PR.passos = []; PR.resp = {}; PR.setor = null
-    prFim('Resposta enviada', 'Obrigado! Quando terminar, a equipe vê o resultado de todos juntos. Pode fechar esta página.')
+    prFim('Resposta enviada', 'Obrigado! O resultado sai quando o questionário terminar, com todas as respostas juntas. Pode fechar esta página.')
   } catch (e) {
     if (e.dica === 'encerrado') return prFim('Este questionário já foi encerrado', 'A sua resposta não chegou a tempo.')
     if (e.dica === 'ja_respondeu') return prFim('Este aparelho já respondeu', 'Cada aparelho responde uma vez. Obrigado por participar!')

@@ -6384,14 +6384,17 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
   tela leva até ela). A Água veio do catálogo antigo (`js/agua-guias-mesa.js`, apagado) com os MESMOS slugs: não renomear, a aba Capacitação
   de `agua-pontos.html` lê os títulos por `SigucAjuda.guiasDoEscopo('agua', 'agua-mesa')`.
 
-## Regra do sistema — Pulso da Equipe (migration 447, 28/12/2026)
+## Regra do sistema — Pulso da Equipe (migrations 447 e 449, 28/12/2026)
 Questionário curto e anônimo aberto por QR Code, vindo do DIMA (mesmo autor). Plano, decisões do dono e contas em `docs/pulso/plano.md`.
 - **Anonimato, que nunca muda**: `pulso_respostas` não tem pessoa, data nem hora — **não acrescentar coluna que identifique**. Resultado só com
   5 respostas **e** encerrado (`_pulso_liberado` é a única conta disso); com resultado, não reabre. Setor com menos de 5 entra em "Demais setores" e o
   banco evita que ele apareça por diferença (`_pulso_por_setor`). **Nunca devolver nem exportar resposta individual.**
 - Nenhuma tabela `pulso_*` tem policy nem GRANT: tudo por função. O visitante só executa `pulso_publico_ciclo` e `pulso_publico_responder`.
-- **Quem vê** (`_pulso_papel`): quem criou, até 5 convidados e o Super Admin (que encerra, reabre e convida, mas não muda perguntas). Módulo `pulso`,
-  grupo Principal: quem edita cria; quem só vê entra por convite. Brigadista, monitor e motorista respondem pelo QR, sem tela.
+- **Quem vê** (`_pulso_papel`): **cada setor só o dele; só o Super Admin vê todos** (decisão do dono). O setor é o de quem criou, gravado na hora
+  (`pulso_ciclos.setor_id`), e não muda se a pessoa mudar. Quem é só do setor lê, mostra o QR, baixa e repete; mudar e encerrar é de quem criou e de até
+  5 convidados (o Super Admin encerra, reabre e convida, mas não muda perguntas). **A página do QR diz, antes de responder, quem vai ver o resultado**:
+  mudou quem vê, muda `js/pulso-responder.js` junto, e nunca para questionário que já tem resposta. Evolução mostra um setor por vez.
+- Módulo `pulso`, grupo Principal, aberto a todos os perfis de mesa. Brigadista, monitor e motorista respondem pelo QR, sem tela.
 - Perguntas são dado do questionário (`pulso_ciclos.perguntas`) e travam, com título e prazo, na 1ª resposta. A `chave` liga a mesma pergunta de um mês ao outro.
 - Página do QR (`pages/pulso-responder.html`, `js/pulso-responder.js`): pública, sem supabase-js nem registro de uso; no aparelho fica só um número sorteado.
   Os rótulos da escala são os mesmos de `js/pulso.js` (o teste confere).
@@ -6400,14 +6403,15 @@ Questionário curto e anônimo aberto por QR Code, vindo do DIMA (mesmo autor). 
 - Área clara dentro de janela (`.mesa-ov`): a `.mesa-claro` vai num elemento de DENTRO; na mesma tag, o tema escuro vence e o texto some.
 - Aviso de convite no sino: `sistema` / `pulso_convite` (`meta.pulso_id`). LGPD: TRAT-027.
 
-## Regra do sistema — Painel de Tarefas (migration 448, 28/12/2026)
+## Regra do sistema — Painel de Tarefas (migrations 448 e 449, 28/12/2026)
 Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/tarefas/plano.md`.
-- Nenhuma tabela `tarefa*` tem policy nem GRANT: tudo por função, e o visitante não executa nenhuma. **Quem vê** = `_tarefa_papel` e **de quem é a vez**
+- Nenhuma tabela `tarefa*` tem policy nem GRANT: tudo por função, e o visitante não executa nenhuma. **Quem vê** = `_tarefa_papel_com` (`_tarefa_papel` é o atalho) e **de quem é a vez**
   = `_tarefa_vez`, as únicas contas disso; a tela só desenha o que `tarefas_lista` e `tarefa_detalhe` devolvem (`pode`, `vez`), nunca decide.
-- Vê quem está na tarefa e a chefia do setor; a restrita, só quem está nela. **O Super Admin não vê por ser Super Admin** (só decide se quem criou saiu ou
-  passou de 10 dias úteis sem responder). Passa tarefa: mesmo setor; para outro, só a chefia (`_tarefa_passa`).
+- **Cada setor vê só as dele; só o Super Admin vê todas**, também as restritas (decisão do dono). O setor é o de quem faz; a chefia vê também o que fica abaixo.
+  O colega do setor (`setor`) e o Super Admin (`super`) **só leem e comentam**: mudar é de quem criou, de quem faz e da chefia; o Super Admin só decide se quem
+  criou saiu ou passou de 10 dias úteis sem responder (`admin`). Restrita: nem o setor nem a chefia. Passa tarefa: mesmo setor; para outro, só a chefia (`_tarefa_passa`).
 - A situação só muda por `tarefa_situacao` (quem faz entrega, quem criou aprova). Editar manda `versao`. Nada se apaga (`ativo = false`).
-- Módulo `tarefas` nasce **fechado** (padrão `sem_acesso` escrito para cada perfil): o piloto entra por Estrutura Organizacional › Credenciamentos.
+- Módulo `tarefas` aberto a todos os perfis de mesa desde a 449 (o visualizador só vê; campo e gente de fora, `sem_acesso`).
 - Assunto novo ligado à tarefa: check de `tarefas.assunto_tipo`, `tarefa_assuntos` (SECURITY INVOKER de propósito: título só para quem pode ler) e `TAR_ASSUNTO`.
 - Arquivos no bucket privado `tarefas-anexos/<tarefa>/`; os tipos aceitos são os mesmos em `TAR_ARQUIVOS` (o teste confere).
 - Mesa: `js/tarefas.js` (regras puras), `tarefas-tela.js` (lista, ficha, quadro na peça comum) e `tarefas-form.js`. Aviso no sino: `sistema` / `tarefa_*`

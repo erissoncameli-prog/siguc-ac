@@ -147,13 +147,13 @@
 
     'tarefas': {
       titulo: 'Tarefas', escopo: 'tarefas-mesa',
-      resumo: 'O que cada um tem para fazer, com prazo, conversa e arquivos num lugar só. A lista começa pelo que espera por você.',
+      resumo: 'O que cada um do setor tem para fazer, com prazo, conversa e arquivos num lugar só. A lista começa pelo que espera por você.',
       partes: [
-        { titulo: 'De quem é a vez', alvo: '#tar-grupos', dentro: TF_LISTA, texto: '**Sua vez** é o que você precisa fazer. **Para você aprovar** é o que alguém entregou. **Esperando outra pessoa** é o que você passou ou já entregou.' },
+        { titulo: 'De quem é a vez', alvo: '#tar-grupos', dentro: TF_LISTA, texto: '**Sua vez** é o que você precisa fazer. **Para você aprovar** é o que alguém entregou. **Esperando outra pessoa** é o que você passou ou já entregou. **Outras tarefas** são as do seu setor em que você não está. Para escondê-las, marque **Só as minhas** nos filtros.' },
         { titulo: 'O próximo passo', alvo: '#tar-passo', dentro: TF_FICHA, texto: 'O botão amarelo mostra o que fazer agora: começar, enviar para revisão, aprovar ou cobrar.' },
         { titulo: 'Quadro', alvo: '#tf-quadro', dentro: naAba('tf', 'quadro'), texto: 'As mesmas tarefas em colunas, da que não começou à que está parada. Clique num cartão para abrir a tarefa.' },
         { titulo: 'Para quem posso passar', texto: 'Para você e para os colegas do seu setor. Para outro setor, só a chefia passa.' },
-        { titulo: 'Quem vê', texto: 'Quem está na tarefa e a chefia do setor. Marcada como **restrita**, só quem está nela.' },
+        { titulo: 'Quem vê', texto: 'Quem está na tarefa, o setor de quem faz e a chefia dele. Os colegas leem e comentam, mas não mudam. Outro setor não vê. Marcada como **restrita**, só quem está nela. O Super Admin vê todas.' },
         { titulo: 'Quem aprova', texto: 'Quem criou. Se essa pessoa não responder em 10 dias úteis, a decisão passa para o Super Admin.' },
         { titulo: 'Nada se apaga', texto: 'Mudança de prazo, devolução e arquivo tirado ficam no **Histórico**, com quem fez e quando.' },
       ],
@@ -185,12 +185,13 @@
       titulo: 'Pulso da Equipe', escopo: 'pulso-mesa',
       resumo: 'Um questionário de 2 minutos sobre como a equipe está trabalhando. Cada pessoa responde no próprio celular, pelo QR Code, sem se identificar.',
       partes: [
-        { titulo: 'A lista', alvo: '#pul-grupos', dentro: PU_LISTA, texto: 'Você vê os questionários que criou e os que alguém chamou você para acompanhar. Os abertos vêm primeiro.' },
+        { titulo: 'A lista', alvo: '#pul-grupos', dentro: PU_LISTA, texto: 'Você vê os questionários do seu setor e os que alguém chamou você para ajudar. Os abertos vêm primeiro.' },
+        { titulo: 'Quem vê e quem muda', texto: 'O setor de quem criou vê o questionário e o resultado. Outro setor não vê; o Super Admin vê todos. Só muda e encerra quem criou e as pessoas escolhidas em **Quem pode mudar**.' },
         { titulo: 'O próximo passo', alvo: '#pul-passo', dentro: PU_FICHA, texto: 'O botão amarelo mostra o que fazer agora: mostrar o QR Code, encerrar ou baixar o resultado.' },
         { titulo: 'Ninguém é identificado', texto: 'Não guardamos nome, dia nem hora. O resultado só aparece com 5 respostas ou mais e depois de encerrar. Setor com menos de 5 respostas aparece somado a outros.' },
         { titulo: 'Comprometimento e sintonia', texto: '**Comprometimento** mostra quanto as pessoas concordam com as frases. **Sintonia** mostra quanto as respostas se parecem. As duas vão de 0 a 100.' },
         { titulo: 'Recomendaria', texto: 'É a parte que deu nota 9 ou 10 menos a parte que deu de 0 a 6. Vai de −100 a +100; acima de zero, mais gente recomenda do que critica.' },
-        { titulo: 'Evolução', alvo: '#pu-evolucao', dentro: PU_EVOL, texto: 'Compara os questionários ao longo do tempo. Precisa de pelo menos 2 com resultado.' },
+        { titulo: 'Evolução', alvo: '#pu-evolucao', dentro: PU_EVOL, texto: 'Compara os questionários ao longo do tempo. Precisa de pelo menos 2 com resultado. Com mais de um setor, mostra um por vez.' },
       ],
       palavras: [],
       guias: [

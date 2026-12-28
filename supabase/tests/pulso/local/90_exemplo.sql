@@ -37,8 +37,11 @@ UPDATE pulso_ciclos SET criado_por = '00000000-0000-0000-0000-000000000004' WHER
 SELECT set_config('t.uid', '00000000-0000-0000-0000-000000000003', false) \g /dev/null
 CREATE TABLE admin AS SELECT pulso_detalhe('00000000-0000-4000-9000-000000000001') d;
 UPDATE pulso_ciclos SET criado_por = '00000000-0000-0000-0000-000000000001' WHERE id = '00000000-0000-4000-9000-000000000001';
+-- o mesmo, visto por quem só é do setor: com resultado (4), aberto (5) e encerrado sem resultado (3)
+SELECT set_config('t.uid', '00000000-0000-0000-0000-000000000008', false) \g /dev/null
+CREATE TABLE colega AS SELECT jsonb_object_agg(id, pulso_detalhe(id)) d FROM pulso_ciclos WHERE right(id::text, 1) IN ('3', '4', '5');
 SELECT set_config('t.uid', '00000000-0000-0000-0000-000000000001', false) \g /dev/null
 \pset format unaligned
 \pset tuples_only on
-SELECT jsonb_pretty(jsonb_build_object('lista', pulso_lista(), 'detalhes', (SELECT jsonb_object_agg(id, pulso_detalhe(id)) FROM pulso_ciclos), 'admin', (SELECT d FROM admin),
+SELECT jsonb_pretty(jsonb_build_object('lista', pulso_lista(), 'detalhes', (SELECT jsonb_object_agg(id, pulso_detalhe(id)) FROM pulso_ciclos), 'admin', (SELECT d FROM admin), 'colega', (SELECT d FROM colega),
   'editores', pulso_editores_ver('00000000-0000-4000-9000-000000000004'), 'publico', pulso_publico_ciclo('exemplo5'), 'publico_encerrado', pulso_publico_ciclo('exemplo4'), 'padrao', pulso_perguntas_padrao()));

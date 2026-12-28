@@ -1,4 +1,4 @@
-// Pulso da Equipe — tela da mesa (migration 447). Prefixo pu. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e
+// Pulso da Equipe — tela da mesa (migrations 447 e 449). Prefixo pu. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e
 // leitura em js/pulso.js; perguntas e convidados em js/pulso-editar.js; QR em js/pulso-qr.js; arquivos em js/pulso-exportar.js.
 // Quem cria, vê e muda o quê é decidido no banco (_pulso_papel): a tela só deixa de oferecer o que ele recusaria.
 
@@ -16,16 +16,16 @@ async function puIniciar() {
   PU.cria = nivel !== 'visualizar'
   PU.tela = imtCriar({
     id: 'pul', ficha: 'pu-ficha', el: document.getElementById('pu-lista'), acoes: document.getElementById('pu-acoes'), chave: 'siguc_pulso_tela', eu: () => usuario.id,
-    def: pulDef, lista: () => PU.lista, fichaLarga: true, vaziaInteira: true, agrupar: { situacao: 'Situação', papel: 'De quem' },
+    def: pulDef, lista: () => PU.lista, fichaLarga: true, vaziaInteira: true, agrupar: { situacao: 'Situação', papel: 'De quem', setor: 'Setor' },
     textos: {
       lista: 'Lista de questionários', buscar: 'Buscar questionário…', buscarRotulo: 'Buscar questionário', detalhe: 'Questionário', todos: 'Todos',
       semFiltro: 'Nenhum questionário com esses filtros.', escolha: 'Escolha um questionário na lista.', detalheVazio: '', naoAchou: 'Questionário não encontrado ou fora do seu acesso.',
       vazia: () => PU.cria ? 'Nenhum questionário ainda. Crie o primeiro e mostre o QR Code na próxima reunião: cada pessoa responde pelo celular em 2 minutos, sem se identificar.'
-        : 'Nenhum questionário por aqui. Eles aparecem quando alguém convida você para acompanhar.',
+        : 'Nenhum questionário por aqui. Eles aparecem quando alguém do seu setor cria um.',
     },
     topoAcoes: estreita => (estreita ? '' : PU.lista.length ? `<button type="button" class="btn btn-secondary" data-pu="planilha">${bico('download')} Lista em planilha</button>` : '')
       + (!PU.cria ? '' : estreita ? `<button type="button" class="imt-cab-b" data-pu="novo" aria-label="Novo questionário">${bico('plus')}</button>` : `<button type="button" class="btn btn-primary" data-pu="novo">${bico('plus')} Novo questionário</button>`),
-    linha: d => ({ titulo: d.titulo, meta: `${esc(d.autor || '')} · ${formatData(d.criado_em)}`, sit: pulQtd(d.n, 'resposta', 'respostas'), nivel: d.aberto ? 'info' : d.liberado ? 'feito' : 'neutro',
+    linha: d => ({ titulo: d.titulo, meta: [d.autor, d.do_setor && d.do_setor.sigla, formatData(d.criado_em)].filter(Boolean).map(esc).join(' · '), sit: pulQtd(d.n, 'resposta', 'respostas'), nivel: d.aberto ? 'info' : d.liberado ? 'feito' : 'neutro',
       extra: d.indices && d.indices.comprometimento != null ? `Comprometimento ${d.indices.comprometimento}` : d.aberto && d.fecha_em ? `Até ${imtDataHora(d.fecha_em)}` : '' }),
     buscar: id => puRpc('detalhe', { p_ciclo: id }), cabeca: () => 'Questionário', topo: puTopo, passo: puPasso, corpo: puCorpo,
     acao: (a, d, b) => PU_ACOES[a](d, b),
@@ -57,30 +57,30 @@ async function puCarregar(item) {
 
 // ── Ficha ───────────────────────────────────────────────────────────
 function puTopo(d) {
-  return `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(d.titulo)}</h4><p class="imt-meta">${esc(d.autor || 'Sem autor')} · criado em ${formatData(d.criado_em)}</p>
+  return `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(d.titulo)}</h4><p class="imt-meta">${esc(d.autor || 'Sem autor')}${d.do_setor ? ` · <span title="${esc(d.do_setor.nome)}">${esc(d.do_setor.sigla)}</span>` : ''} · criado em ${formatData(d.criado_em)}</p>
     <p class="imt-det-sit imt-${d.aberto ? 'info' : d.liberado ? 'feito' : 'neutro'}">${d.aberto ? `Recebendo respostas${d.fecha_em ? ` até ${imtDataHora(d.fecha_em)}` : ''}` : `Encerrado em ${imtDataHora(d.encerrado_em)}${d.liberado ? '' : ', sem resultado'}`}</p></header>`
 }
 
 function puPasso(d) {
-  const muda = d.papel !== 'admin'
-  if (d.liberado) return { texto: 'Mostre o resultado à equipe em até 48 horas e combinem até 3 mudanças.', acao: 'baixar', rotulo: 'Baixar o resultado' }
-  if (!d.aberto) return { texto: `${d.n ? `Só ${pulQtd(d.n, 'pessoa respondeu', 'pessoas responderam')}` : 'Ninguém respondeu'}. O resultado precisa de ${PUL_MINIMO} respostas, para ninguém ser identificado.`, acao: 'reabrir', rotulo: 'Reabrir' }
-  if (d.n >= PUL_MINIMO) return { texto: `${pulQtd(d.n, 'pessoa já respondeu', 'pessoas já responderam')}. O resultado aparece quando você encerrar.`, acao: 'encerrar', rotulo: 'Encerrar e ver o resultado' }
+  const muda = pulMuda(d), cuida = pulCuida(d)
+  if (d.liberado) return { texto: cuida ? 'Mostre o resultado à equipe em até 48 horas e combinem até 3 mudanças.' : 'É o resultado do seu setor, com todas as respostas juntas.', acao: 'baixar', rotulo: 'Baixar o resultado' }
+  if (!d.aberto) return { texto: `${d.n ? `Só ${pulQtd(d.n, 'pessoa respondeu', 'pessoas responderam')}` : 'Ninguém respondeu'}. O resultado precisa de ${PUL_MINIMO} respostas, para ninguém ser identificado.`, ...(cuida ? { acao: 'reabrir', rotulo: 'Reabrir' } : {}) }
+  if (d.n >= PUL_MINIMO) return { texto: `${pulQtd(d.n, 'pessoa já respondeu', 'pessoas já responderam')}. O resultado aparece quando ${cuida ? 'você' : d.autor || 'quem criou'} encerrar.`, ...(cuida ? { acao: 'encerrar', rotulo: 'Encerrar e ver o resultado' } : { acao: 'qr', rotulo: 'Mostrar o QR Code' }) }
   return { texto: d.n ? `${pulQtd(d.n, 'pessoa respondeu', 'pessoas responderam')}. ${pulQtd(PUL_MINIMO - d.n, 'resposta falta', 'respostas faltam')} para haver resultado.`
     : `Mostre o QR Code na reunião: a equipe aponta a câmera e responde.${muda ? ' Confira as perguntas antes, porque elas travam na 1ª resposta.' : ''}`, acao: 'qr', rotulo: 'Mostrar o QR Code' }
 }
 
 function puCorpo(d) {
-  const dono = d.papel !== 'admin', b = (acao, icone, rotulo, quando = true) => quando ? `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${acao}">${bico(icone)} ${rotulo}</button>` : ''
+  const muda = pulMuda(d), cuida = pulCuida(d), b = (acao, icone, rotulo, quando = true) => quando ? `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${acao}">${bico(icone)} ${rotulo}</button>` : ''
   const escalas = d.perguntas.some(q => q.tipo === 'escala')
   const lado = `<div class="imt-lado">${d.liberado ? puNumeros(d) : ''}
-    ${imtSec('Sobre', imtDl([['Respostas', `${d.n}${d.esperados ? ` (${pulParticipacao(d)})` : ''}`], ['Setor', d.pergunta_setor ? 'Pergunta o setor' : 'Não pergunta'], ['Quem vê', esc([d.autor, ...d.editores].filter(Boolean).join(', ')) + ' e o Super Admin']]))}
+    ${imtSec('Sobre', imtDl([['Respostas', `${d.n}${d.esperados ? ` (${pulParticipacao(d)})` : ''}`], ['Setor', d.pergunta_setor ? 'Pergunta o setor' : 'Não pergunta'], ['Quem vê', esc([d.do_setor ? `O setor ${d.do_setor.sigla}` : d.autor, ...d.editores].filter(Boolean).join(', ')) + ' e o Super Admin']]))}
     ${imtSec('Mais opções', `<div class="imt-docs pu-opcoes">
-      ${b('qr', 'qr', 'Mostrar o QR Code', d.aberto && d.n >= PUL_MINIMO)}${b('link', 'link', 'Copiar o link', d.aberto)}
-      ${b('perguntas', 'list', 'Mudar as perguntas', d.n === 0 && dono)}${b('editar', 'edit', 'Título e prazo', d.n === 0 && dono)}
-      ${b('expectativa', 'target', d.minha_expectativa ? 'Mudar o que eu espero' : 'Registrar o que eu espero', !d.liberado && escalas)}
-      ${b('editores', 'users', 'Quem acompanha', d.papel !== 'coeditor')}${b('repetir', 'refresh-cw', 'Repetir com as mesmas perguntas', PU.cria)}
-      ${b('encerrar', 'check', 'Encerrar', d.aberto && d.n > 0 && d.n < PUL_MINIMO)}${b('descartar', 'trash', 'Descartar', d.n === 0)}</div>`)}</div>`
+      ${b('qr', 'qr', 'Mostrar o QR Code', d.aberto && d.n >= PUL_MINIMO && cuida)}${b('link', 'link', 'Copiar o link', d.aberto)}
+      ${b('perguntas', 'list', 'Mudar as perguntas', d.n === 0 && muda)}${b('editar', 'edit', 'Título e prazo', d.n === 0 && muda)}
+      ${b('expectativa', 'target', d.minha_expectativa ? 'Mudar o que eu espero' : 'Registrar o que eu espero', !d.liberado && escalas && cuida)}
+      ${b('editores', 'users', 'Quem pode mudar', cuida && d.papel !== 'coeditor')}${b('repetir', 'refresh-cw', 'Repetir com as mesmas perguntas', PU.cria)}
+      ${b('encerrar', 'check', 'Encerrar', d.aberto && d.n > 0 && d.n < PUL_MINIMO && cuida)}${b('descartar', 'trash', 'Descartar', d.n === 0 && cuida)}</div>`)}</div>`
   if (!d.liberado) return `${lado}<div class="imt-resto">${imtSec(pulQtd(d.perguntas.length, 'pergunta', 'perguntas'), `<ol class="pu-perguntas">${d.perguntas.map(q => `<li>${esc(q.texto)} <span class="imt-meta">${esc(PUL_TIPOS[q.tipo])}${q.obrigatoria ? '' : ', opcional'}</span></li>`).join('')}</ol>`)}</div>`
   return `${lado}<div class="imt-resto">${imtSec('O que cada pergunta mostrou', puPerguntas(d))}</div>
     <div class="pu-inteira">${d.pergunta_setor ? imtSec('Por setor', puSetores(d)) : ''}${puComentarios(d)}
@@ -161,18 +161,28 @@ async function puSituacao(d, acao, b, pergunta, certo) {
 
 // ── Evolução ────────────────────────────────────────────────────────
 function puEvolucao() {
-  const el = document.getElementById('pu-evolucao')
-  const l = PU.lista.filter(d => d.indices && d.indices.comprometimento != null).sort((a, b) => Date.parse(a.encerrado_em) - Date.parse(b.encerrado_em)).slice(-12)
-  if (l.length < 2) { el.innerHTML = `<div class="imt-col imt-vazio"><p>A evolução aparece com 2 questionários encerrados e com resultado. Hoje ${l.length ? 'há 1' : 'não há nenhum'}.</p></div>`; return }
+  const el = document.getElementById('pu-evolucao'), sigla = d => d.do_setor ? d.do_setor.sigla : ''
+  const com = PU.lista.filter(d => d.indices && d.indices.comprometimento != null).sort((a, b) => Date.parse(a.encerrado_em) - Date.parse(b.encerrado_em))
+  // um setor por vez: juntar setores na mesma linha pareceria mudança no tempo. Começa pelo do resultado mais novo.
+  const setores = [...new Set(com.map(sigla))].sort((a, b) => (!a) - (!b) || a.localeCompare(b, 'pt-BR'))
+  if (!setores.includes(PU.evolucao)) PU.evolucao = com.length ? sigla(com[com.length - 1]) : ''
+  const l = com.filter(d => sigla(d) === PU.evolucao).slice(-12)
+  const escolha = setores.length < 2 ? '' : `<p class="pu-evol-setor"><label for="pu-evol-setor">Setor</label> <select id="pu-evol-setor" class="form-control">${setores.map(s => `<option value="${esc(s)}"${s === PU.evolucao ? ' selected' : ''}>${esc(s || 'Sem setor')}</option>`).join('')}</select></p>`
+  if (l.length < 2) { el.innerHTML = `${escolha}<div class="imt-col imt-vazio"><p>A evolução aparece com 2 questionários encerrados e com resultado. ${escolha ? 'Neste setor' : 'Hoje'} ${l.length ? 'há 1' : 'não há nenhum'}.</p></div>`; puEvolucaoSetor(el); return }
   const linhas = l.map(d => `<tr><th scope="row"><button type="button" class="pu-abre" data-id="${esc(d.id)}">${esc(d.titulo)}</button></th><td>${formatData(d.encerrado_em)}</td><td>${d.n}</td><td>${d.indices.comprometimento}</td><td>${d.indices.sintonia}</td><td>${pulSinal(d.indices.enps)}</td></tr>`).reverse().join('')
-  el.innerHTML = `<section class="card pu-evol"><h3>Comprometimento e sintonia, de 0 a 100</h3><p class="imt-sub">Compare questionários com as mesmas perguntas. Para isso, use “Repetir com as mesmas perguntas”.</p><div id="pu-graf"></div>
+  el.innerHTML = `${escolha}<section class="card pu-evol"><h3>Comprometimento e sintonia, de 0 a 100</h3><p class="imt-sub">Compare questionários com as mesmas perguntas. Para isso, use “Repetir com as mesmas perguntas”.</p><div id="pu-graf"></div>
     <div class="table-wrap"><table class="pu-tab"><thead><tr><th>Questionário</th><th>Encerrado em</th><th>Respostas</th><th>Comprometimento</th><th>Sintonia</th><th>Recomendaria</th></tr></thead><tbody>${linhas}</tbody></table></div></section>`
   el.querySelectorAll('.pu-abre').forEach(b => b.addEventListener('click', async () => { await PU.abas.ir('lista'); PU.tela.abrir(b.dataset.id) }))
+  puEvolucaoSetor(el)
   const g = document.getElementById('pu-graf')
   if (PU.olho) PU.olho.disconnect()
   let w = 0
   PU.olho = new ResizeObserver(() => { const n = Math.round(g.clientWidth); if (n && Math.abs(n - w) > 8) { w = n; requestAnimationFrame(() => { g.innerHTML = graficoTecladoEnvolver(puGrafico(l, w), { rotulo: 'Comprometimento e sintonia por questionário' }) }) } })
   PU.olho.observe(g)
+}
+function puEvolucaoSetor(el) {
+  const s = el.querySelector('#pu-evol-setor')
+  if (s) s.addEventListener('change', () => { PU.evolucao = s.value; puEvolucao(); document.getElementById('pu-evol-setor').focus() })
 }
 // Duas linhas no mesmo eixo de 0 a 100, com o nome no fim de cada uma
 function puGrafico(l, w) {
