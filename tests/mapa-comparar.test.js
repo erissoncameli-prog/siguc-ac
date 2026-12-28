@@ -2,15 +2,16 @@
 // Executar: npx playwright test tests/mapa-comparar.test.js
 // (servidor estático na raiz do repo — http://localhost:5500)
 //
-// Página REAL (pages/mapa.html). Os proxies /api/planet e /api/sentinel
-// são trocados por stub que devolve tile de COR SÓLIDA (Planet vermelho,
-// Sentinel azul), e a verificação é por PIXEL — mesma técnica de
+// Página REAL (pages/mapa.html). As fontes são trocadas por stub que devolve
+// tile de COR SÓLIDA (Planet vermelho, Sentinel azul, mosaico do INPE roxo), e a verificação é por PIXEL — mesma técnica de
 // tests/mapa-telacheia.test.js: o recorte 1×1 é comparado, byte a byte,
 // com o de um quadrado de referência pintado na própria página. Assim o
 // teste prova o que foi PINTADO, não o que o layout diz.
 // Trava: cada lado mostra a sua imagem; o recorte acompanha o divisor E o
 // pan do mapa; teclado move o divisor; Esc sai sem mexer no painel; camada
-// do painel só gera aviso (decisão do usuário), nunca é desligada.
+// do painel só gera aviso (decisão do usuário), nunca é desligada; fonte fora do
+// ar é dita com o motivo e a comparação começa por outra; fonte lenta não segura
+// a abertura.
 
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
@@ -37,8 +38,9 @@ function pngSolido([r, g, b]) {
   const cru = Buffer.concat(Array.from({ length: 256 }, () => linha))
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloco('IHDR', ihdr), bloco('IDAT', zlib.deflateSync(cru)), bloco('IEND', Buffer.alloc(0))])
 }
-const VERMELHO = [220, 20, 20], AZUL = [20, 40, 220], VERDE = [20, 160, 60], AMARELO = [230, 200, 40]
-const PNG_PLANET = pngSolido(VERMELHO), PNG_S2 = pngSolido(AZUL), PNG_MB = pngSolido(VERDE), PNG_WB = pngSolido(AMARELO)
+const VERMELHO = [220, 20, 20], AZUL = [20, 40, 220], VERDE = [20, 160, 60], AMARELO = [230, 200, 40], ROXO = [130, 40, 160]
+const PNG_PLANET = pngSolido(VERMELHO), PNG_S2 = pngSolido(AZUL), PNG_MB = pngSolido(VERDE), PNG_WB = pngSolido(AMARELO), PNG_INPE = pngSolido(ROXO)
+const HOJE = new Date(), ULTIMA_SECA = HOJE >= new Date(HOJE.getFullYear(), 10, 1) ? HOJE.getFullYear() : HOJE.getFullYear() - 1
 // Wayback falso: 6 versões; nesta área a foto só mudou em 3 delas
 const WB_VERSOES = [
   { num: 600, data: '2026-09-24' }, { num: 500, data: '2025-06-10' }, { num: 400, data: '2024-03-01' },
@@ -52,7 +54,9 @@ const WB_MUDANCAS = [
   { num: 100, data: '2014-02-20', captura: null },
 ]
 
-async function abrir(page, { semPlanet = false, s2Motivo = null, pedidos = null } = {}) {
+// Cenas do Sentinel: uma limpa, uma muito nublada no meio, uma que não cobre tudo
+const S2_DATAS = [{ data: '2026-09-10', nuvem: 4 }, { data: '2026-08-31', nuvem: 88 }, { data: '2026-08-21', nuvem: 12, parte: true }, { data: '2018-07-06', nuvem: 0 }]
+async function abrir(page, { semPlanet = false, s2Motivo = null, pedidos = null, inpeFora = false, mbFora = false, inpeEspera = 0, capturaEspera = 0 } = {}) {
   await page.addInitScript(() => {
     const mk = pend => { const f = function () {}; const p = new Proxy(f, { get(t, k) { if (k === 'then') return pend ? () => {} : r => r({ data: null, error: null }); if (k === 'auth') return mk(true); return mk(pend) }, apply() { return p } }); return p };
     window.supabase = { createClient: () => mk(false) };
@@ -61,7 +65,16 @@ async function abrir(page, { semPlanet = false, s2Motivo = null, pedidos = null 
   await page.route('**/*.tile.openstreetmap.org/**', r => r.abort());
   await page.route('**/mt*.google.com/**', r => r.abort());
   await page.route('**/storage.googleapis.com/**', r => r.abort());
-  await page.route('**/terrabrasilis.dpi.inpe.br/**', r => r.fulfill({ body: PNG_S2, contentType: 'image/png' }));
+  await page.route('**/terrabrasilis.dpi.inpe.br/**', async r => {
+    const u = r.request().url();
+    if (pedidos) pedidos.push(u);
+    if (!u.includes('temporal_mosaic')) return r.fulfill({ body: PNG_S2, contentType: 'image/png' });
+    if (inpeEspera) await new Promise(ok => setTimeout(ok, inpeEspera));
+    // ano ainda não publicado: o GeoServer responde 200 com um XML de erro
+    const ano = Number(/time=(\d{4})/i.exec(u)[1]);
+    if (inpeFora || ano >= HOJE.getFullYear()) return r.fulfill({ body: '<ServiceExceptionReport/>', contentType: 'application/vnd.ogc.se_xml' });
+    return r.fulfill({ body: PNG_INPE, contentType: 'image/png' });
+  });
   await page.route('**/unpkg.com/**', r => r.abort());
   await page.route('**/unpkg.com/leaflet@1.9.4/dist/leaflet.js', r => r.fulfill({ path: path.join(VENDOR, 'leaflet.js'), contentType: 'application/javascript' }));
   await page.route('**/unpkg.com/leaflet@1.9.4/dist/leaflet.css', r => r.fulfill({ path: path.join(VENDOR, 'leaflet.css'), contentType: 'text/css' }));
@@ -69,10 +82,15 @@ async function abrir(page, { semPlanet = false, s2Motivo = null, pedidos = null 
   await page.route('**/api/**', r => {
     const u = new URL(r.request().url());
     if (pedidos) pedidos.push(u.pathname + u.search);
+    if (u.pathname === '/api/geo' && u.searchParams.get('op') === 'estado') return r.fulfill({ json: mbFora ? { disponivel: false, motivo: 'cog-http-403' } : { disponivel: true } });
     if (u.pathname === '/api/geo' && u.searchParams.get('svc') === 'tile') return r.fulfill({ body: PNG_MB, contentType: 'image/png' });
+    if (u.pathname === '/api/geo' && u.searchParams.get('op') === 'captura') {
+      const m = WB_MUDANCAS.find(x => String(x.num) === u.searchParams.get('num'));
+      return new Promise(ok => setTimeout(ok, capturaEspera)).then(() => r.fulfill({ json: { disponivel: true, num: m.num, captura: m.captura } }));
+    }
     if (u.pathname === '/api/geo' && u.searchParams.get('svc') === 'wayback') {
       return r.fulfill({ json: u.searchParams.get('op') === 'mudancas'
-        ? { disponivel: true, z: 14, mudancas: WB_MUDANCAS } : { disponivel: true, versoes: WB_VERSOES } });
+        ? { disponivel: true, z: 14, mudancas: WB_MUDANCAS.map(({ num, data }) => ({ num, data })) } : { disponivel: true, versoes: WB_VERSOES } });
     }
     if (u.pathname === '/api/planet' && u.searchParams.get('op') === 'mosaics' && semPlanet) {
       return r.fulfill({ json: { disponivel: false, recente: null, motivo: 'conta-sem-mosaicos', mosaicos: [] } });
@@ -86,7 +104,10 @@ async function abrir(page, { semPlanet = false, s2Motivo = null, pedidos = null 
       ] } });
     }
     if (u.pathname === '/api/planet') return r.fulfill({ body: PNG_PLANET, contentType: 'image/png' });
-    if (u.pathname === '/api/sentinel' && u.searchParams.get('bbox')) return r.fulfill({ json: { disponivel: true, dias: 60, datas: [{ data: '2026-09-10', nuvem: 4.2 }] } });
+    if (u.pathname === '/api/sentinel' && u.searchParams.get('bbox')) {
+      const de = u.searchParams.get('desde') || '2026-08-01';
+      return r.fulfill({ json: { disponivel: true, dias: 60, ano_min: 2017, datas: S2_DATAS.filter(d => d.data >= de) } });
+    }
     if (u.pathname === '/api/sentinel') return r.fulfill({ body: PNG_S2, contentType: 'image/png' });
     return r.abort();
   });
@@ -123,6 +144,8 @@ async function caixaMapa(page) { return page.evaluate(() => { const r = mapaL.ge
 async function abrirComparacaoPlanetXSentinel(page) {
   await page.click('.cmp-abrir');
   await expect(page.locator('.cmp-painel')).toBeVisible();
+  await expect(page.locator('[data-cmp-fonte="esq"] option[value="planet"]')).toHaveCount(1);
+  await page.selectOption('[data-cmp-fonte="esq"]', 'planet');
   await page.selectOption('[data-cmp-fonte="dir"]', 'sentinel');
   await esperarTiles(page);
 }
@@ -202,16 +225,14 @@ test('camada do painel só gera aviso e nunca é desligada; mesma imagem avisa',
   expect(await page.evaluate(() => mapaL.hasLayer(VEG_LAYERS.mapbiomas.layer))).toBe(true);
 });
 
-test('padrão Planet recente × 2 anos antes; Sentinel oferece época seca e cenas; PRODES por ano', async ({ page }) => {
+test('abre no Sentinel, no MAIOR intervalo; PRODES por ano; a imagem fica entre a base e os vetores', async ({ page }) => {
   await abrir(page);
   await page.click('.cmp-abrir');
-  await expect(page.locator('[data-cmp-valor="esq"]')).toHaveValue('m2024-09');
-  await expect(page.locator('[data-cmp-valor="dir"]')).toHaveValue('m2026-09');
-  await expect(page.locator('.cmp-tag-dir')).toHaveText('Planet · set/2026');
-  await page.selectOption('[data-cmp-fonte="dir"]', 'sentinel');
-  await expect(page.locator('[data-cmp-valor="dir"] option[value="data:2026-09-10"]')).toHaveCount(1);
-  await expect(page.locator('[data-cmp-valor="dir"]')).toHaveValue(`ano:${new Date().getFullYear() - 1}`);
-  expect(await page.locator('[data-cmp-valor="dir"] option[value^="ano:"]').count()).toBeGreaterThan(5);
+  await expect(page.locator('[data-cmp-fonte="esq"]')).toHaveValue('sentinel');
+  await expect(page.locator('[data-cmp-valor="esq"]')).toHaveValue('ano:2017');
+  await expect(page.locator('[data-cmp-valor="dir"]')).toHaveValue(`ano:${ULTIMA_SECA}`);
+  await expect(page.locator('.cmp-tag-dir')).toHaveText(`Sentinel-2 · seca ${ULTIMA_SECA}`);
+  await expect(page.locator('[data-cmp-status="dir"]')).toContainText('a cena menos nublada');
   await page.selectOption('[data-cmp-fonte="esq"]', 'prodes');
   // PRODES abre no ACUMULADO (é o que mostra mudança entre dois anos)
   await expect(page.locator('[data-cmp-status="esq"]')).toContainText('desmatado até o ano');
@@ -247,14 +268,28 @@ test('no imersivo funciona e Esc sai da comparação sem sair da tela cheia; imp
   await expect(page.locator('.cmp-painel')).toHaveCount(0);
 });
 
-test('Sentinel com credencial recusada: aviso diz a causa; PRODES compara o acumulado', async ({ page }) => {
-  await abrir(page, { semPlanet: true, s2Motivo: 'token-http-401' });
+test('Sentinel sem resposta: diz o motivo e abre no mosaico do INPE; PRODES compara o acumulado', async ({ page }) => {
+  await abrir(page, { semPlanet: true, s2Motivo: 'acervo-http-503' });
+  await limparVetores(page);
   await page.click('.cmp-abrir');
   await expect(page.locator('[data-cmp-fonte="dir"] option[value="sentinel"]')).toContainText('fora do ar');
+  await expect(page.locator('[data-cmp-fonte="dir"] option[value="planet"]')).toHaveCount(0);
+  await expect(page.locator('[data-cmp-valor="esq"]')).toHaveValue('2000');
+  await expect(page.locator('[data-cmp-valor="dir"]')).toHaveValue(String(HOJE.getFullYear() - 1));   // o deste ano ainda não saiu
+  await expect(page.locator('.cmp-tag-esq')).toHaveText('INPE · mosaico 2000');
+  await expect(page.locator('.cmp-avisos')).toContainText('cores do mosaico do INPE mudam');
+  await esperarTiles(page);
+  // a mesma fonte escolhida nos dois lados vai para as pontas da série, nunca a mesma imagem
+  await page.selectOption('[data-cmp-fonte="esq"]', 'prodes');
+  await page.selectOption('[data-cmp-fonte="esq"]', 'inpe');
+  await expect(page.locator('[data-cmp-valor="esq"]')).toHaveValue('2000');
+  const wmsI = await page.evaluate(() => _cmp.lados.esq.layer.wmsParams);
+  expect(wmsI.time).toBe('2000-01-01T00:00:00.000Z');
+  await page.click('[data-cmp-passo="esq"][data-dir="-1"]');
+  await expect(page.locator('[data-cmp-valor="esq"]')).toHaveValue('2001');
   await page.selectOption('[data-cmp-fonte="dir"]', 'sentinel');
   await expect(page.locator('[data-cmp-status="dir"]')).toContainText('fora do ar');
-  await expect(page.locator('.cmp-avisos')).toContainText('token-http-401');
-  await expect(page.locator('.cmp-avisos')).toContainText('CDSE_CLIENT_ID');
+  await expect(page.locator('.cmp-avisos')).toContainText('acervo-http-503');
   const anos = await page.evaluate(() => _cmp.prodesAnos);
   // dois lados "só o ano": o aviso explica por que não parece mudar
   for (const [lado, a] of [['dir', anos[0]], ['esq', anos[3]]]) {
@@ -265,9 +300,9 @@ test('Sentinel com credencial recusada: aviso diz a causa; PRODES compara o acum
   await expect(page.locator('.cmp-avisos')).toContainText('Desmatado até');
 });
 
-test('sem Planet/Sentinel: abre no MapBiomas no MAIOR intervalo (1º ano × último), todos os anos e passo ‹ ›', async ({ page }) => {
+test('sem Sentinel nem INPE: abre no MapBiomas no MAIOR intervalo (1º ano × último), todos os anos e passo ‹ ›', async ({ page }) => {
   const pedidos = [];
-  await abrir(page, { semPlanet: true, s2Motivo: 'token-http-401', pedidos });
+  await abrir(page, { semPlanet: true, s2Motivo: 'rede', inpeFora: true, pedidos });
   await page.click('.cmp-abrir');
   const leg = await page.evaluate(async () => (await fetch('/data/mapbiomas-col11-legenda.json')).json());
   await expect(page.locator('[data-cmp-valor="esq"]')).toHaveValue(String(leg.ano_min));
@@ -294,7 +329,7 @@ test('sem Planet/Sentinel: abre no MapBiomas no MAIOR intervalo (1º ano × últ
 
 test('Wayback: lista TODAS as versões, as fotos novas da área com data de captura; passo anda entre fotos novas', async ({ page }) => {
   const pedidos = [];
-  await abrir(page, { semPlanet: true, s2Motivo: 'token-http-401', pedidos });
+  await abrir(page, { semPlanet: true, s2Motivo: 'rede', pedidos });
   await page.click('.cmp-abrir');
   await page.selectOption('[data-cmp-fonte="dir"]', 'wayback');
   await expect(page.locator('[data-cmp-valor="dir"] optgroup[label="Foto nova nesta área (centro do mapa)"] option')).toHaveCount(3);
@@ -322,7 +357,7 @@ test('Wayback: lista TODAS as versões, as fotos novas da área com data de capt
 });
 
 test('Google: só a foto atual, e a tela diz que não há data antiga', async ({ page }) => {
-  await abrir(page, { semPlanet: true, s2Motivo: 'token-http-401' });
+  await abrir(page, { semPlanet: true, s2Motivo: 'rede' });
   await page.route('**/mt*.google.com/**', r => r.fulfill({ body: PNG_S2, contentType: 'image/png' }));
   await page.click('.cmp-abrir');
   await page.selectOption('[data-cmp-fonte="dir"]', 'google');
@@ -330,4 +365,67 @@ test('Google: só a foto atual, e a tela diz que não há data antiga', async ({
   await expect(page.locator('[data-cmp-status="dir"]')).toContainText('Esri Wayback');
   await expect(page.locator('[data-cmp-passo="dir"][data-dir="1"]')).toBeDisabled();
   await page.waitForFunction(() => _cmp.lados.dir.layer && _cmp.lados.dir.layer._url.includes('lyrs=s'));
+});
+
+test('Sentinel: lista todas as cenas por ano, com nuvem; ‹ › pula a muito nublada; mapa mudou de lugar busca de novo', async ({ page }) => {
+  const pedidos = [];
+  await abrir(page, { pedidos });
+  await page.click('.cmp-abrir');
+  const val = page.locator('[data-cmp-valor="dir"]');
+  await expect(val.locator('option[value^="data:"]')).toHaveCount(S2_DATAS.length);
+  await expect(val.locator('optgroup[label="Cenas de 2018 no centro do mapa"] option')).toHaveCount(1);
+  await expect(val.locator('option[value="data:2026-08-31"]')).toContainText('nuvens 88%');
+  await expect(val.locator('option[value="data:2026-08-21"]')).toContainText('parte da área');
+  await val.selectOption('data:2026-09-10');
+  await expect(page.locator('[data-cmp-status="dir"]')).toContainText('nuvens 4%');
+  await page.click('[data-cmp-passo="dir"][data-dir="1"]');
+  await expect(val).toHaveValue('data:2026-08-21');                 // a de 31/08, com 88%, fica na lista mas o passo pula
+  await page.waitForFunction(() => _cmp.lados.dir.layer._url.includes('data=2026-08-21'));
+  // a consulta pede a série inteira, numa caixa pequena em volta do centro
+  const cx = pedidos.filter(p => p.startsWith('/api/sentinel?bbox'));
+  expect(cx).toHaveLength(1);
+  expect(cx[0]).toContain('desde=2017-01-01');
+  const b = decodeURIComponent(/bbox=([^&]+)/.exec(cx[0])[1]).split(',').map(Number);
+  expect(b[2] - b[0]).toBeLessThanOrEqual(0.801);
+  // perto dali não pergunta de novo; longe, sim, e a cena escolhida não se perde
+  await page.evaluate(() => { mapaL.setView([-7.6, -72.7], 11, { animate: false }) });
+  await expect.poll(() => pedidos.filter(p => p.startsWith('/api/sentinel?bbox')).length).toBe(2);
+  await expect(val).toHaveValue('data:2026-08-21');
+});
+
+test('MapBiomas fechado pela fonte: marcado, com o motivo, e o painel do mapa também avisa', async ({ page }) => {
+  await abrir(page, { mbFora: true });
+  await page.click('.cmp-abrir');
+  await expect(page.locator('[data-cmp-fonte="dir"] option[value="mapbiomas"]')).toContainText('fora do ar');
+  await page.selectOption('[data-cmp-fonte="dir"]', 'mapbiomas');
+  await expect(page.locator('[data-cmp-status="dir"]')).toContainText('fora do ar');
+  await expect(page.locator('.cmp-avisos')).toContainText('fechou o acesso público');
+  await expect(page.locator('.cmp-tag-dir')).toHaveText('MapBiomas · sem imagem');   // nunca o nome dela sobre a foto do mapa base
+  await page.click('[data-cmp-acao="sair"]');
+  await page.evaluate(() => { wgAbrirTema('veg') });
+  await expect(page.locator('#veg-mapbiomas-aviso')).toContainText('fechou o acesso público');
+});
+
+test('fonte lenta não segura a abertura; painel sem Planet não mostra o bloco vazio', async ({ page }) => {
+  await abrir(page, { semPlanet: true, inpeEspera: 4000 });
+  await page.click('.cmp-abrir');
+  await expect(page.locator('.cmp-painel')).toBeVisible({ timeout: 2500 });
+  await page.selectOption('[data-cmp-fonte="esq"]', 'inpe');
+  await expect(page.locator('[data-cmp-status="esq"]')).toContainText('Buscando as datas');
+  await expect(page.locator('[data-cmp-valor="esq"]')).toHaveValue(String(HOJE.getFullYear() - 1), { timeout: 9000 });
+  await page.click('[data-cmp-acao="sair"]');
+  await page.evaluate(() => { wgAbrirTema('veg') });
+  await expect(page.locator('#sentinel-data')).toHaveValue('2026-09-10');
+  await expect(page.locator('#veg-planet-bloco')).toBeHidden();
+});
+
+test('Wayback: a lista aparece antes das datas das fotos, que chegam depois', async ({ page }) => {
+  await abrir(page, { capturaEspera: 1500 });
+  await page.click('.cmp-abrir');
+  await page.selectOption('[data-cmp-fonte="dir"]', 'wayback');
+  const novas = page.locator('[data-cmp-valor="dir"] optgroup[label="Foto nova nesta área (centro do mapa)"] option');
+  await expect(novas).toHaveCount(4);                               // ainda sem saber que duas são a mesma foto
+  await expect(page.locator('[data-cmp-status="dir"]')).toContainText('Buscando quando cada foto foi tirada');
+  await expect(novas).toHaveCount(3, { timeout: 9000 });
+  await expect(page.locator('[data-cmp-status="dir"]')).toContainText('Foto capturada em 02/08/2024');
 });

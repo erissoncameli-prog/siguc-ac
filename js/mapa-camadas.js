@@ -79,32 +79,80 @@ function mapaPlanetLayer(L, mosaico, opacidade, extra) {
   );
 }
 
-// ── Sentinel-2 (proxy /api/sentinel, Copernicus Data Space) ──────────
-// Dois modos do proxy: { data: 'AAAA-MM-DD', nuvem } = cena do dia;
-// { ano: AAAA } = composição da época seca (mai–out, menos nublado).
-// Fonte única da URL: Mapa das UCs (camada do painel, linha do tempo e
-// comparação de imagens). Nunca remontar a URL numa página.
+// ── Sentinel-2 (/api/sentinel — acervo aberto na AWS, 10 m) ──────────
+// Dois modos: { data: 'AAAA-MM-DD', nuvem } = cenas do dia; { ano: AAAA } =
+// melhor cena da época seca (mai–out) em cada área. Fonte única da URL: Mapa das
+// UCs (camada do painel, linha do tempo e comparação de imagens). Nunca remontar
+// a URL numa página.
 function mapaSentinelLayer(L, { data, ano, nuvem, opacidade, ...extra } = {}) {
   const q = ano ? `ano=${encodeURIComponent(ano)}`
     : `data=${encodeURIComponent(data)}&nuvem=${encodeURIComponent(nuvem ?? 30)}`;
   return L.tileLayer(`/api/sentinel?z={z}&x={x}&y={y}&${q}`, {
-    attribution: 'Sentinel-2 / Copernicus',
+    attribution: 'Contém dados Copernicus Sentinel modificados',
     opacity: (opacidade ?? 80) / 100,
-    maxZoom: 21, maxNativeZoom: 15,
+    maxZoom: 21, maxNativeZoom: 14,        // pixel de 10 m ≈ zoom 14
     errorTileUrl: MAPA_TILE_VAZIO,
     ...extra,
   });
 }
 
-// Cenas Sentinel-2 que cobrem o retângulo [oeste, sul, leste, norte]
-// (últimos ~60 dias, pelo proxy). Devolve { disponivel, motivo?, dias?, datas:[{data, nuvem}] }.
-async function mapaSentinelCenas(bbox) {
+// Datas com cena Sentinel-2 no CENTRO do retângulo [oeste, sul, leste, norte].
+// Uma cena é uma faixa: na vista do estado inteiro nenhum dia cobre tudo, por
+// isso a caixa é limitada a ~0,8° de lado. Sem `desde`, os últimos 60 dias.
+// Devolve { disponivel, motivo?, dias, ano_min, bbox, datas:[{data, nuvem, parte?}] };
+// `parte` = o satélite não cobriu a área toda naquele dia.
+async function mapaSentinelCenas(bbox, { desde } = {}) {
+  const lado = (a, b) => { const c = (a + b) / 2, m = Math.min((b - a) / 2, 0.4); return [c - m, c + m]; };
+  const [o, l] = lado(bbox[0], bbox[2]), [s, n] = lado(bbox[1], bbox[3]);
+  const caixa = [o, s, l, n].map(v => Number(v.toFixed(3)));
   try {
-    const r = await fetch(`/api/sentinel?bbox=${encodeURIComponent(bbox.join(','))}`, { signal: AbortSignal.timeout(15000) });
-    return await r.json();
+    const r = await fetch(`/api/sentinel?bbox=${encodeURIComponent(caixa.join(','))}${desde ? `&desde=${desde}` : ''}`, { signal: AbortSignal.timeout(25000) });
+    return { ...(await r.json()), bbox: caixa };
   } catch (_) {
-    return { disponivel: false, motivo: 'rede', datas: [] };
+    return { disponivel: false, motivo: 'rede', datas: [], bbox: caixa };
   }
+}
+
+// ── INPE — mosaico anual de satélite (o que o PRODES interpreta) ─────
+// WMS do TerraBrasilis com dimensão de tempo: uma imagem por ano desde 2000,
+// Landsat e similares, 30 m, em cor falsa (verde = vegetação). Sem chave.
+const MAPA_INPE_MOSAICO_ANO_MIN = 2000;
+function _mapaInpeMosaicoParams(ano) {
+  return { layers: 'prodes-amazon-nb:temporal_mosaic_amz_biome', format: 'image/png8', transparent: true, version: '1.1.1', time: `${ano}-01-01T00:00:00.000Z` };
+}
+function mapaInpeMosaicoLayer(L, { ano, opacidade, ...extra } = {}) {
+  return L.tileLayer.wms(MAPA_PRODES_WMS, {
+    ..._mapaInpeMosaicoParams(ano),
+    attribution: 'Mosaico INPE/TerraBrasilis',
+    opacity: (opacidade ?? 100) / 100,
+    tileSize: 512,                         // o servidor leva o mesmo tempo para 256 e 512
+    maxZoom: 22, maxNativeZoom: 14,
+    errorTileUrl: MAPA_TILE_VAZIO,
+    ...extra,
+  });
+}
+// Anos publicados, do mais novo para o mais antigo ([] = servidor do INPE não
+// respondeu). O ano novo é descoberto pedindo uma imagem mínima: a lista oficial
+// (GetCapabilities) tem 4 MB.
+let _mapaInpeAnos = null;
+function mapaInpeMosaicoAnos() {
+  if (_mapaInpeAnos) return _mapaInpeAnos;
+  const existe = ano => new Promise(ok => {
+    const img = new Image(), fim = v => { clearTimeout(t); ok(v); };
+    const t = setTimeout(() => { img.src = ''; fim(false); }, 12000);
+    img.onload = () => fim(true); img.onerror = () => fim(false);
+    const q = new URLSearchParams({ service: 'WMS', request: 'GetMap', styles: '', srs: 'EPSG:4326', bbox: '-68,-10.1,-67.9,-10', width: 8, height: 8, ..._mapaInpeMosaicoParams(ano) });
+    img.src = `${MAPA_PRODES_WMS}?${q}`;
+  });
+  _mapaInpeAnos = (async () => {
+    const atual = new Date().getFullYear();
+    // do ano corrente e do anterior ao mesmo tempo (é onde a resposta está quase sempre)
+    const [a, b] = await Promise.all([existe(atual), existe(atual - 1)]);
+    let max = a ? atual : b ? atual - 1 : (await existe(atual - 2)) ? atual - 2 : null;
+    if (!max) { _mapaInpeAnos = null; return []; }
+    return Array.from({ length: max - MAPA_INPE_MOSAICO_ANO_MIN + 1 }, (_, i) => max - i);
+  })();
+  return _mapaInpeAnos;
 }
 
 // ── PRODES (WMS TerraBrasilis) ───────────────────────────────────────
@@ -163,6 +211,25 @@ async function mapaMapbiomasLegenda() {
   }
   return _mapaMbLegenda;
 }
+// Os arquivos da MapBiomas abrem agora? { disponivel, motivo? }. Em 28/12/2026
+// ela fechou o acesso público; quando reabrir, a camada volta sozinha.
+let _mapaMbEstado = null;
+async function mapaMapbiomasEstado() {
+  if (_mapaMbEstado) return _mapaMbEstado;
+  try {
+    const r = await fetch('/api/geo?svc=tile&op=estado&z=0&x=0&y=0', { signal: AbortSignal.timeout(20000) });
+    _mapaMbEstado = await r.json();
+  } catch (_) {
+    return { disponivel: false, motivo: 'rede' };
+  }
+  return _mapaMbEstado;
+}
+function mapaMapbiomasMotivoTexto(motivo) {
+  if (!motivo) return '';
+  return motivo === 'cog-http-403'
+    ? 'MapBiomas fora do ar: a MapBiomas fechou o acesso público aos arquivos do mapa. A camada volta sozinha quando eles reabrirem.'
+    : 'MapBiomas fora do ar no momento. Tente de novo mais tarde.';
+}
 function mapaMapbiomasLayer(L, { ano, opacidade, ...extra } = {}) {
   const q = ano ? `&ano=${encodeURIComponent(ano)}` : '';
   return L.tileLayer(`/api/geo?svc=tile${q}&z={z}&x={x}&y={y}`, {
@@ -189,7 +256,8 @@ async function mapaWaybackVersoes() {
   }
   return _mapaWbCache;
 }
-// Só as versões em que a foto DAQUELE ponto mudou (com data de captura).
+// Só as versões em que a foto DAQUELE ponto mudou. A data em que cada foto foi
+// tirada vem depois, uma a uma (mapaWaybackCaptura): a Esri demora a responder.
 async function mapaWaybackMudancas(lat, lng, z) {
   try {
     const r = await fetch(`/api/geo?svc=wayback&op=mudancas&lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&z=${z}`,
@@ -197,6 +265,18 @@ async function mapaWaybackMudancas(lat, lng, z) {
     return await r.json();
   } catch (_) {
     return { disponivel: false, motivo: 'rede', mudancas: [] };
+  }
+}
+// Quando foi tirada a foto de uma versão naquele ponto: { data, fonte } | null
+// (a Esri não informa) | undefined (não respondeu).
+async function mapaWaybackCaptura(num, lat, lng, z) {
+  try {
+    const r = await fetch(`/api/geo?svc=wayback&op=captura&num=${num}&lat=${lat.toFixed(3)}&lng=${lng.toFixed(3)}&z=${z}`,
+      { signal: AbortSignal.timeout(30000) });
+    const j = await r.json();
+    return j.disponivel ? j.captura : undefined;
+  } catch (_) {
+    return undefined;
   }
 }
 function mapaWaybackLayer(L, num, { opacidade, ...extra } = {}) {

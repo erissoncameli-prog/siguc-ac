@@ -87,6 +87,11 @@ consultado por ponto — fica de fora, e a tela não promete o que não mede):
 
 ## Fase 2 — Comparação temporal (divisor arrastável) — ENTREGUE (24/10/2026)
 
+> **Fontes revistas em 28/12/2026.** Medido: a chave do Copernicus foi recusada, o MapBiomas fechou os arquivos, o Planet/NICFI acabou e as datas do Wayback estouravam o tempo.
+> Vale o que está no `CLAUDE.md` ("comparação de imagens no Mapa das UCs"): Sentinel-2 do acervo aberto da AWS como principal, mosaico anual do INPE,
+> Wayback em duas etapas, Google, PRODES; MapBiomas volta sozinho se reabrir. O texto abaixo é o plano original.
+> Próximo passo possível: cópia só do Acre do MapBiomas guardada no projeto (precisa dos arquivos, pela MapBiomas ou pelo Google Earth Engine).
+
 Ajustes feitos na implementação (registrados no CLAUDE.md):
 - Entrada é um botão no próprio mapa (canto superior esquerdo), que já vale no
   imersivo — em vez de um botão na aba Cobertura Vegetal + outro no imersivo.

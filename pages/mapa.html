@@ -420,16 +420,10 @@ async function _planetPopularSeletor(){
   const stat = document.getElementById('planet-status');
   if(!sel) return;
   const info = await _planetCarregarMosaicos();
-  if(!info.disponivel || !info.mosaicos.length){
-    sel.innerHTML = '<option value="">— indisponível —</option>';
-    sel.disabled = true;
-    const chk = document.getElementById('veg-planet-chk'); if(chk) chk.disabled = true;
-    if(stat) stat.textContent = info.motivo === 'sem-chave'
-      ? 'Chave Planet não configurada no servidor.'
-      : 'Nenhum mosaico disponível para esta conta.';
-    return;
-  }
-  sel.disabled = false;
+  // O programa gratuito (NICFI) acabou em jan/2025: sem mosaico na conta, o bloco
+  // nem aparece. Volta sozinho se a SEMA contratar.
+  if(!info.disponivel || !info.mosaicos.length) return;
+  const bloco = document.getElementById('veg-planet-bloco'); if(bloco) bloco.hidden = false;
   sel.innerHTML = info.mosaicos.map(m => `<option value="${m.name}">${m.label}</option>`).join('');
   sel.value = _planetMosaicoSel || info.mosaicos[0].name;
   if(stat) stat.textContent = `${info.mosaicos.length} mosaicos · ~4,77 m/px · mais recente: ${info.mosaicos[0].label}`;
@@ -444,13 +438,27 @@ function planetAlterarMosaico(){
   _atualizarLegendaMapa();
 }
 
-// ── Sentinel-2 (Copernicus Data Space Ecosystem) — data exata + nuvem ──
+// Avisa no cartão do MapBiomas quando os arquivos da fonte não abrem.
+async function _mapbiomasAvisar(){
+  const e = await mapaMapbiomasEstado();
+  const el = document.getElementById('veg-mapbiomas-aviso'); if(!el) return;
+  el.textContent = e.disponivel ? '' : mapaMapbiomasMotivoTexto(e.motivo || 'sem-resposta');
+  el.hidden = !!e.disponivel;
+}
+
+// ── Sentinel-2 (acervo aberto) — data exata + nuvem ──
 let _sentinelDatas = null, _sentinelDataSel = null;
 function _fmtDataBR(iso){ if(!iso) return '—'; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; }
 async function _sentinelCarregarDatas(){
   const b = mapaL.getBounds();
   _sentinelDatas = await mapaSentinelCenas([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
-  if(_sentinelDatas.datas?.length) _sentinelDataSel = _sentinelDatas.datas[0].data;
+  // mantém a data escolhida; senão, a cena mais nova que passa no filtro de nuvem
+  // (ou, se nenhuma passa, a menos nublada)
+  const ds = _sentinelDatas.datas || [];
+  if(ds.length && !ds.some(d => d.data === _sentinelDataSel)){
+    const max = Number(document.getElementById('sentinel-nuvem')?.value || 30);
+    _sentinelDataSel = (ds.find(d => d.nuvem <= max) || [...ds].sort((a,b) => a.nuvem - b.nuvem)[0]).data;
+  }
   return _sentinelDatas;
 }
 async function _sentinelPopularSeletor(){
@@ -462,15 +470,15 @@ async function _sentinelPopularSeletor(){
   if(!info.disponivel || !info.datas.length){
     sel.innerHTML = '<option value="">Nenhuma cena disponível</option>';
     const chk = document.getElementById('veg-sentinel-chk'); if(chk) chk.disabled = true;
-    if(stat) stat.textContent = info.motivo === 'sem-credenciais'
-      ? 'Credenciais Copernicus não configuradas no servidor.'
-      : 'Nenhuma cena Sentinel-2 encontrada nesta área/período — tente afastar o zoom.';
+    if(stat) stat.textContent = info.motivo
+      ? 'Sentinel-2 sem resposta agora. Tente de novo em instantes.'
+      : 'Nenhuma cena Sentinel-2 dos últimos 60 dias no centro do mapa.';
     return;
   }
   const chk = document.getElementById('veg-sentinel-chk'); if(chk) chk.disabled = false;
-  sel.innerHTML = info.datas.map(d => `<option value="${d.data}">${_fmtDataBR(d.data)} — nuvens ${d.nuvem.toFixed(0)}%</option>`).join('');
+  sel.innerHTML = info.datas.map(d => `<option value="${d.data}">${_fmtDataBR(d.data)} — nuvens ${d.nuvem.toFixed(0)}%${d.parte ? ', parte da área' : ''}</option>`).join('');
   sel.value = _sentinelDataSel || info.datas[0].data;
-  if(stat) stat.textContent = `${info.datas.length} cena(s) nos últimos ${info.dias||60} dias`;
+  if(stat) stat.textContent = `${info.datas.length} data(s) nos últimos ${info.dias||60} dias no centro do mapa. Datas antigas: Comparar imagens.`;
   if(VEG_LAYERS.sentinel?.layer) _atualizarLegendaMapa();
 }
 function sentinelAlterarData(){
@@ -1320,6 +1328,7 @@ function toggleLayerBar(id){
     const chkS = document.getElementById('veg-sentinel-chk');
     if(chkS) chkS.checked = !!VEG_LAYERS.sentinel?.layer;
     _sentinelPopularSeletor();
+    _mapbiomasAvisar();
   }
   // Brigadas: restaura estado do toggle e dos seletores de exibição/peso
   if(id === 'brigadas'){
@@ -1429,7 +1438,7 @@ function _renderDropdown(id){
         </div>
       </div>
     </div>
-    <div style="border:1px solid #bfdbfe;border-radius:var(--raio);padding:10px 12px;background:#eff6ff;margin-top:10px">
+    <div id="veg-planet-bloco" hidden style="border:1px solid #bfdbfe;border-radius:var(--raio);padding:10px 12px;background:#eff6ff;margin-top:10px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
         <div style="width:14px;height:14px;border-radius:3px;background:#2563eb;flex-shrink:0"></div>
         <label style="font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;flex:1">
@@ -1461,7 +1470,7 @@ function _renderDropdown(id){
           🛰 Sentinel-2 — Cena de Data Exata
         </label>
       </div>
-      <p style="font-size:10px;color:#065f46;margin:0 0 8px">Copernicus/ESA · ~10 m/px · revisita ~5 dias. Só lista datas com cena real disponível para a área visível.</p>
+      <p style="font-size:10px;color:#065f46;margin:0 0 8px">Copernicus/ESA · 10 m · o satélite passa a cada ~5 dias. Só aparecem datas com imagem. Cena mais nublada que o limite abaixo não é desenhada.</p>
       <div style="display:flex;flex-direction:column;gap:6px">
         <div>
           <div style="font-size:10px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">Data da cena</div>
@@ -1879,6 +1888,7 @@ function _vegCard(id, titulo, desc, cor){
       </label>
     </div>
     <p style="font-size:10px;color:var(--cinza-500);margin:0 0 8px">${escHtml(desc)}</p>
+    <p id="veg-${id}-aviso" role="status" hidden style="font-size:11px;color:var(--erro);margin:0 0 8px"></p>
     <div style="display:flex;align-items:center;gap:8px">
       <span style="font-size:10px;color:var(--cinza-500);flex-shrink:0">Opacidade:</span>
       <input type="range" id="veg-${id}-opacity" min="0" max="100" value="70" style="flex:1;accent-color:${cor}" oninput="atualizarOpacidadeVeg('${id}')">
