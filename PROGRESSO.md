@@ -5,7 +5,7 @@
 
 ## Estado atual — 28/12/2026
 
-- **Biomonitor: fotos do app nos relatórios (28/12, no ramo `claude/busy-ramanujan-bpwqrt`, esperando o "sim" para a `main`)**: seção "Fotos da temporada" no Painel e no Detalhado, fotos nas seções do
+- **Biomonitor: fotos do app nos relatórios (28/12, na `main` com o "sim" do dono)**: seção "Fotos da temporada" no Painel e no Detalhado, fotos nas seções do
   Científico, no PDF do Painel, na ficha de cada ninho (que não trazia a soltura) e na aba Fotos do ninho no mapa (nunca mostrava nada). **Migration 445 JÁ aplicada** (9 conferências, nada gravado).
   Na temporada há 11 fotos diferentes: 9 de nascimento (8 ninhos) e 2 de soltura, estas copiadas em 109 registros. Versão: biomonitor 96. Regra no `CLAUDE.md`.
   Corrigido junto: em Relatórios, o PDF podia sair sem fotos e sem logos (faltava `js/fotos-privadas.js`).
