@@ -6,9 +6,10 @@
 ## Estado atual — 28/12/2026
 
 - **O SIGUC agora se chama Sigabio (28/12, na `main` com o "sim" do dono)**: mudaram só o nome e as logos; cores, menu, botões e letras ficam como estavam (o dono viu a
-  versão com o visual novo e recusou). Os 4 aplicativos Android ganham versão nova; ícone e nome no celular só mudam quando a pessoa a instala, inclusive na Frota.
+  versão com o visual novo e recusou). A logo do sistema é a do mapa do Acre, com a frase da marca embaixo (escolha dele, 28/12); o quadrado ficou só nos ícones dos aplicativos. Os 4 aplicativos Android ganham versão nova; ícone e nome no celular só mudam quando a pessoa a instala, inclusive na Frota.
   **Falta**: o banco (protocolo `SIGUC-ANO-Nº`, assunto dos e-mails de pesquisa, cinco textos da LGPD), que espera o "sim"; e o dono consultar INPI e Jurídico. Lista em
   `docs/marca/troca.md`. Quem tem ramo aberto: juntar a `main` e rodar `node scripts/marca/trocar-nome.mjs`.
+- **Saúde do Sistema dizia que o banco estava fora (28/12, corrigido na `main`)**: a checagem (`api/health.js`) lia a lista de usuários sem login e o banco recusa. Agora lê uma tabela aberta.
 - **O menu Sistema só para o Super Admin (28/12, pedido do dono)**: Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e Saúde do Sistema. NA `main`, com o
   "sim" do dono: migration 438 aplicada, `supabase/tests/usuarios/10_perfil.sql` e `20_menu_sistema.sql` passaram em produção (nada gravado), sem aviso novo de segurança.
   Efeito: férias e troca de chefia passam a ser registradas só pelos 3 Super Admins, e delas dependem os avisos e as demandas ao IMAC.
