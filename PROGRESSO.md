@@ -5,9 +5,9 @@
 
 ## Estado atual — 28/12/2026
 
-- **Biomonitor: fotos da equipe nos relatórios (28/12, no ramo, aguardando o "sim" do dono para a `main`)**: 10 fotos enviadas pelo dono já estão no sistema (7 da soltura de 17/12 e 3 do
+- **Biomonitor: fotos da equipe nos relatórios (28/12, na `main` com o "sim" do dono)**: 10 fotos enviadas pelo dono já estão no sistema (7 da soltura de 17/12 e 3 do
   berçário), na pasta privada `biomonitor-fotos/temporada/`, com etapa e legenda. Botão novo "Pôr ou corrigir fotos" em Relatórios, para quem edita o módulo. **Migrations 446 e 446b JÁ aplicadas**
-  (`supabase/tests/biomonitor/60_fotos_da_mesa.sql` passou, 10 conferências, nada gravado). O site de antes já mostra parte delas, sem a legenda. Regra no `CLAUDE.md`. Nenhum app muda de versão.
+  (`supabase/tests/biomonitor/60_fotos_da_mesa.sql` passou, 10 conferências, nada gravado). Regra no `CLAUDE.md`. Nenhum app muda de versão.
   Carga feita por uma Edge Function temporária, `carga-fotos-biomonitor`, já desativada (responde 410): pode ser apagada no painel do Supabase.
   **Ficou de fora**: a foto da fêmea desovando, criada pelo ChatGPT (está escrito no arquivo). Das 8 da soltura, a 1ª e a 7ª eram a mesma.
   **Falta**: a data das 3 do berçário; o dono dizer se a foto da caixa pode ficar (aparecem o nome num crachá e a placa de um carro).
