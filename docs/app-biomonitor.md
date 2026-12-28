@@ -83,6 +83,12 @@ Como o `applicationId` é diferente, não há conflito com o app Brigadas e cada
 build atualiza o anterior sem precisar desinstalar. Sem os secrets, o APK sai
 com chave de debug (instala, mas a assinatura muda a cada build).
 
+**A chave foi trocada em setembro de 2026** (conferido em 28/12/2026 no certificado de cada Release). O Android recusa instalar por
+cima quando a chave muda: quem tem versão anterior precisa desinstalar, e isso apaga o que não foi enviado. Primeira versão com a chave
+atual: Biomonitor 1.1.47 (14/09), Brigadas 1.18.13 (08/09), Frota 0.0.18 (18/09), Água 0.0.19 (19/09).
+Antes de desinstalar, o número em cima do botão **Fila** precisa ter sumido: ele conta todos os tipos de registro. Os números de dentro da
+tela Fila contam só ninhos. O passo a passo para as equipes está em `pages/instalar-biomonitor.html`. **Nunca trocar a chave de novo.**
+
 ## Compatibilidade / offline
 
 - **minSdk 24** (Android 7.0+) — cobre praticamente todos os aparelhos em uso.
@@ -103,5 +109,5 @@ Cada release tem `versionCode` maior (número do run do GitHub Actions).
   worker.
 
 O monitor instala o `.apk` novo por cima do atual — os dados locais e a fila
-de envio são preservados. Para a detecção funcionar, **publique sempre como
+de envio são preservados, **desde que a assinatura seja a mesma** (ver abaixo). Para a detecção funcionar, **publique sempre como
 Release** (o link `/releases/latest/download` ignora *artifacts* avulsos).

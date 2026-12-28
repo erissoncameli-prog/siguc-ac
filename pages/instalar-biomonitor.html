@@ -23,6 +23,9 @@
     ol li::before { content:counter(passo); flex:0 0 28px; height:28px; background:#DDEEF5; color:var(--azul-esc);
       font-weight:700; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.9rem; }
     .nota { background:#FFF8E8; border:1px solid #EFDFB0; border-radius:12px; padding:12px 14px; font-size:.92rem; color:#6B5A22; margin-top:8px; }
+    .nota + .nota { margin-top:10px; }
+    .nota a { color:inherit; font-weight:600; }
+    .cartao h3 { font-size:1.02rem; margin:20px 0 10px; }
     .rodape { text-align:center; color:var(--suave); font-size:.85rem; margin-top:32px; }
     .rodape a { color:var(--azul-esc); }
     b { font-weight:600; }
@@ -62,6 +65,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
       Android (aplicativo)<span class="rec">Recomendado</span>
     </h2>
+    <p class="nota" style="margin:0 0 16px"><b>Já usa o app neste celular?</b> Não desinstale ainda: os registros que não foram enviados seriam apagados. Siga <a href="#atualizar">Como atualizar o app</a>.</p>
     <p class="sub">Instale o app uma única vez. Depois é só tocar no ícone — funciona sem internet, como qualquer outro aplicativo.</p>
 
     <a class="btn-baixar" id="btn-apk" href="/api/apk-latest?app=biomonitor">
@@ -141,18 +145,25 @@
   </section>
 
   <!-- ── ATUALIZAR ─────────────────────────────────────────── -->
-  <section class="cartao">
+  <section class="cartao" id="atualizar">
     <h2>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
       Como atualizar o app
     </h2>
-    <p class="sub">As atualizações chegam automaticamente quando o celular está online.</p>
+    <p class="sub">O que ainda não foi enviado fica guardado só no celular. Siga esta ordem para não perder nada.</p>
+
+    <h3>Aplicativo Android</h3>
     <ol>
-      <li><span>Abra o app e vá em <b>Configurações</b>.</span></li>
-      <li><span>Toque em <b>"Verificar atualização"</b>.</span></li>
-      <li><span>No <b>aplicativo Android</b>, se houver versão nova ele oferece o download do novo <b>sigabio-biomonitor.apk</b> — instale por cima; seus dados e a fila são preservados. Na versão Chrome/iPhone, o app recarrega sozinho.</span></li>
+      <li><span>Com internet, abra o app. Na tela <b>Início</b>, toque no botão das <b>setas em círculo</b>, no alto, e espere o aviso <b>"Sincronizado!"</b>. Se ele não aparecer, espere um minuto e toque de novo.</span></li>
+      <li><span>Olhe o botão <b>Fila</b>, embaixo. Se houver um <b>número</b> em cima dele, ainda falta enviar: repita o passo 1 até o número sumir.</span></li>
+      <li><span>Com a Fila <b>sem número</b>, toque em <b>"Baixar o aplicativo"</b>, no alto desta página, abra o arquivo e instale <b>por cima</b>, sem apagar o app antigo.</span></li>
+      <li><span>Abra o app. Seus ninhos aparecem como antes.</span></li>
     </ol>
-    <p class="nota">No aplicativo Android você também pode baixar a versão mais recente a qualquer momento pelo botão <b>"Baixar o aplicativo"</b> no topo desta página.</p>
+    <p class="nota"><b>O celular não deixou instalar por cima?</b> Isso acontece com as versões anteriores à <b>1.1.47</b>, de 14/09/2026 (a versão aparece no fim das Configurações do app). Aí é preciso <b>desinstalar o app antigo</b> e instalar o novo. Desinstalar apaga o que não foi enviado, então só faça isso com a Fila <b>sem número</b>. Depois, com internet, entre com seu e-mail e senha e crie o PIN de novo: os ninhos já enviados voltam sozinhos.</p>
+    <p class="nota"><b>O número da Fila não some?</b> Não desinstale. Procure o coordenador do seu grupo ou a equipe DIMA.</p>
+
+    <h3>iPhone e Chrome</h3>
+    <p style="font-size:1.02rem">O app se atualiza sozinho quando há internet. O ícone antigo pode continuar na tela. <b>Não apague o ícone</b> para trocar pelo novo: isso pode apagar o que ainda não foi enviado.</p>
   </section>
 
   <p class="rodape">
