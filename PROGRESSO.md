@@ -15,8 +15,8 @@
   "Barra de cristal dos aplicativos". Quatro versões Android (brigadas 287, biomonitor 90, frota 140, agua 63). **Falta**: olhar num iPhone e num Android de verdade.
 - **O SIGUC agora se chama Sigabio (28/12, na `main` com o "sim" do dono)**: mudaram só o nome e as logos; cores, menu, botões e letras ficam como estavam (o dono viu a
   versão com o visual novo e recusou). A logo do sistema é a do mapa do Acre, com a frase da marca embaixo (escolha dele, 28/12); o quadrado ficou só nos ícones dos aplicativos. Os 4 aplicativos Android ganham versão nova; ícone e nome no celular só mudam quando a pessoa a instala, inclusive na Frota.
-  **Banco trocado (28/12, migration 439 JÁ aplicada)**: protocolos novos `SIGABIO-ANO-Nº`, assunto dos e-mails de pesquisa e mensagens; nenhuma permissão mudou.
-  **Falta**: cinco textos da LGPD (esperam o Jurídico), a nota que o DIMA lê, e o dono consultar o INPI. Lista em
+  **Banco trocado (28/12, migrations 439 e 440 JÁ aplicadas)**: protocolos novos `SIGABIO-ANO-Nº`, assunto dos e-mails de pesquisa e mensagens; nenhuma permissão mudou.
+  **Falta**: cinco textos da LGPD (esperam o Jurídico) e o dono consultar o INPI. Lista em
   `docs/marca/troca.md`. Quem tem ramo aberto: juntar a `main` e rodar `node scripts/marca/trocar-nome.mjs`.
 - **Atualizar o Biomonitor sem perder registro (28/12)**: a chave de assinatura dos aplicativos mudou em setembro, e quem tem Biomonitor anterior à 1.1.47 só atualiza
   desinstalando. `pages/instalar-biomonitor.html` ganhou o passo a passo (enviar tudo antes; vale o número em cima do botão Fila). Versões de corte de cada app em
