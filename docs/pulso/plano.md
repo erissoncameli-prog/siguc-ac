@@ -6,7 +6,7 @@ o dono aprovou "pode iniciar pelo pulso com suas recomendações". **Cada etapa 
 | Etapa | O que entrega | Situação |
 |---|---|---|
 | 1 | Preparar: conta Gmail do Sigabio (só para as Tarefas) e setor das 4 pessoas sem setor | com o dono |
-| 2 | **Pulso da Equipe completo** | programado (migration 447); falta o "sim" para o ar |
+| 2 | **Pulso da Equipe completo** | **no ar em 28/12/2026** (migration 447); falta o teste com celulares |
 | 3 | Tarefas: criar, passar, acompanhar, aprovar a conclusão | a fazer |
 | 4 | Tarefas: e-mail e cobrança só de quem precisa agir | a fazer |
 | 5 | Tarefas criadas pelo sistema (validação, frota, IMAC) | a fazer |
@@ -43,7 +43,6 @@ o dono aprovou "pode iniciar pelo pulso com suas recomendações". **Cada etapa 
 - Tela: `npx playwright test tests/pulso.test.js`. Os dados vêm das funções de verdade: mudou o formato, refazer com
   `rodar.sh --exemplo > tests/fixtures/pulso.json`.
 
-## O que falta para o ar
+## O que falta
 
-1. O "sim" do dono: aplicar a migration 447, conferir os avisos de segurança do Supabase e juntar à `main`.
-2. Um teste de verdade: criar um questionário, projetar o QR Code e responder com 5 celulares.
+Um teste de verdade: criar um questionário, projetar o QR Code e responder com 5 celulares.
