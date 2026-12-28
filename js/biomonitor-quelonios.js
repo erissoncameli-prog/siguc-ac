@@ -4280,7 +4280,7 @@ async function bioCarregarFilaLocal() {
   ecls.forEach(e => { eclosMap[e.ninho_uuid] = true })
 
   // Stats
-  const pendentes   = ninhos.filter(n => n.status_sync === 'pendente').length
+  const pendentes   = ninhos.filter(n => n.status_sync === 'pendente' || n.status_sync === 'enviando').length
   const confirmados = ninhos.filter(n => n.status_sync === 'confirmado').length
   document.getElementById('bio-fila-total').textContent      = ninhos.length
   document.getElementById('bio-fila-pendentes').textContent  = pendentes

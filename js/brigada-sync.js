@@ -59,7 +59,8 @@ async function bSyncRodar() {
   _syncRunning = true
   try {
     const pendentes = await bOfflineListarPendentes()
-    if (!pendentes.length) return 'vazio'
+    const interrompidos = await bOfflineListarInterrompidos()
+    if (!pendentes.length && !interrompidos.length) return 'vazio'
 
     if (!await bSyncTemConexao()) return 'sem_conexao'
 
@@ -69,6 +70,7 @@ async function bSyncRodar() {
       return 'sem_sessao'
     }
 
+    for (const reg of interrompidos) await bSyncRecuperar(reg)
     await bSyncExecutar()
     return 'ok'
   } finally {
@@ -91,6 +93,73 @@ async function bSyncExecutar() {
 
   await bOfflinePurgar()
   bSyncEmitir('sync-fim', { ok, erros, total: pendentes.length })
+}
+
+// ── Envio interrompido ────────────────────────────────────────
+// App fechado no meio de um envio deixava o registro em 'enviando' para sempre.
+// Antes de reenviar, pergunta ao servidor pelo uuid_cliente: o que já foi
+// validado ou recusado não se reenvia (o banco recusa e a fila ficaria em erro).
+// Sem resposta, fica como está e a próxima sincronização tenta de novo.
+async function bSyncRecuperar(reg) {
+  const uuid = reg.uuid_cliente
+  try {
+    const { data: rc, error } = await db.from('registros_campo')
+      .select('id, codigo_ocorrencia, status_validacao, motivo_rejeicao')
+      .eq('uuid_cliente', uuid).maybeSingle()
+    if (error) throw error
+
+    // `sincronizado_em: null` = correção que a pessoa mandou de volta
+    const correcao = reg.sincronizado_em === null && reg.status_validacao === 'aguardando'
+    const reenviar = !rc || rc.status_validacao === 'aguardando'
+      || (rc.status_validacao === 'requer_correcao' && correcao)
+    if (reenviar) { await bOfflineMarcar(uuid, 'pendente'); return }
+
+    // Chegou e já foi analisado. Fauna e participantes sobem depois do registro:
+    // se nada está lá, a interrupção foi entre os dois.
+    if (await bSyncFaltaNoServidor('registro_fauna', rc.id)) await bSyncEnviarFauna(reg, rc.id)
+    if (await bSyncFaltaNoServidor('registro_participantes', rc.id)) await bSyncEnviarParticipantes(reg, rc.id)
+    await bOfflineMarcar(uuid, 'confirmado', {
+      sincronizado_em: new Date().toISOString(),
+      ultimo_erro: null,
+      codigo_ocorrencia: rc.codigo_ocorrencia ?? null,
+      status_validacao:  rc.status_validacao,
+      motivo_rejeicao:   rc.motivo_rejeicao ?? null,
+    })
+    bSyncEmitir('confirmado', { uuid })
+    bSyncEmitir('validacao-atualizada', { mudancas: 1 })   // redesenha a Fila aberta
+  } catch (err) {
+    console.warn('[brigada-sync] interrompido', uuid, err)
+  }
+}
+
+async function bSyncFaltaNoServidor(tabela, rcId) {
+  const { data, error } = await db.from(tabela).select('id').eq('registro_campo_id', rcId).limit(1)
+  if (error) throw error
+  return !data.length
+}
+
+// Fauna e participantes: apaga e grava de novo.
+async function bSyncEnviarFauna(reg, rcId) {
+  const fauna = await bOfflineFaunaDeRegistro(reg.uuid_cliente)
+  if (!fauna.length) return
+  await db.from('registro_fauna').delete().eq('registro_campo_id', rcId)
+  const faunaPayload = await Promise.all(
+    fauna.map(async (f, idx) => {
+      const fotosF = await bSyncUploadFotosFauna(f, reg.uuid_cliente, idx)
+      return bSyncMontarFaunaPayload(f, rcId, fotosF)
+    })
+  )
+  const { error } = await db.from('registro_fauna').insert(faunaPayload)
+  if (error) throw error
+}
+
+async function bSyncEnviarParticipantes(reg, rcId) {
+  const participantes = await bOfflineParticipantesDeRegistro(reg.uuid_cliente)
+  if (!participantes.length) return
+  await db.from('registro_participantes').delete().eq('registro_campo_id', rcId)
+  const partPayload = participantes.map(p => bSyncMontarParticipantePayload(p, rcId))
+  const { error } = await db.from('registro_participantes').insert(partPayload)
+  if (error) throw error
 }
 
 async function bSyncUm(reg) {
@@ -119,28 +188,9 @@ async function bSyncUm(reg) {
       .single()
     if (errId) throw errId
 
-    // Fase 3: fauna (delete + reinsert)
-    const fauna = await bOfflineFaunaDeRegistro(reg.uuid_cliente)
-    if (fauna.length) {
-      await db.from('registro_fauna').delete().eq('registro_campo_id', rc.id)
-      const faunaPayload = await Promise.all(
-        fauna.map(async (f, idx) => {
-          const fotosF = await bSyncUploadFotosFauna(f, reg.uuid_cliente, idx)
-          return bSyncMontarFaunaPayload(f, rc.id, fotosF)
-        })
-      )
-      const { error: errF } = await db.from('registro_fauna').insert(faunaPayload)
-      if (errF) throw errF
-    }
-
-    // Fase 4: participantes da educação ambiental (delete + reinsert)
-    const participantes = await bOfflineParticipantesDeRegistro(reg.uuid_cliente)
-    if (participantes.length) {
-      await db.from('registro_participantes').delete().eq('registro_campo_id', rc.id)
-      const partPayload = participantes.map(p => bSyncMontarParticipantePayload(p, rc.id))
-      const { error: errP } = await db.from('registro_participantes').insert(partPayload)
-      if (errP) throw errP
-    }
+    // Fases 3 e 4: fauna e participantes
+    await bSyncEnviarFauna(reg, rc.id)
+    await bSyncEnviarParticipantes(reg, rc.id)
 
     await bOfflineMarcar(reg.uuid_cliente, 'confirmado', {
       sincronizado_em: new Date().toISOString(),
@@ -483,6 +533,5 @@ function bSyncSleep(ms) { return new Promise(r => setTimeout(r, ms)) }
 
 // ── Contagem de pendentes para badge ─────────────────────────
 async function bSyncContarPendentes() {
-  const lista = await bOfflineListarPendentes()
-  return lista.length
+  return (await bOfflineListarPendentes()).length + (await bOfflineListarInterrompidos()).length
 }

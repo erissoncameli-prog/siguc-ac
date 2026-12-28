@@ -89,9 +89,10 @@ atual: Biomonitor 1.1.47 (14/09), Brigadas 1.18.13 (08/09), Frota 0.0.18 (18/09)
 Antes de desinstalar, o número em cima do botão **Fila** precisa ter sumido: ele conta todos os tipos de registro. Os números de dentro da
 tela Fila contam só ninhos. O passo a passo para as equipes está em `pages/instalar-<app>.html`. **Nunca trocar a chave de novo.**
 
-**Defeito conhecido (28/12/2026, reproduzido)**: aplicativo fechado no meio de um envio deixa o registro em `enviando`. No Biomonitor e nas Brigadas
-ele não volta para `pendente`: não é mais enviado e, no Biomonitor, some do número da Fila. Frota e Água já recuperam. Por isso as páginas pedem para
-confirmar no sistema antes de desinstalar. Conserto: devolver `enviando` para `pendente` ao abrir, como em `js/agua-offline.js`.
+**Envio interrompido (corrigido em 28/12/2026, telas biomonitor 92 e brigadas 289)**: aplicativo fechado no meio de um envio deixava o registro em
+`enviando` para sempre, fora do número da Fila. Agora ele conta no número e, na sincronização seguinte, o aplicativo pergunta ao servidor se chegou: se
+chegou, confirma; se não, reenvia. Nunca reenviar sem perguntar: desfaria a validação do que a gestão já conferiu. Os aparelhos com a chave antiga não
+recebem o conserto; por isso as páginas de instalar pedem para confirmar no sistema antes de desinstalar.
 
 ## Compatibilidade / offline
 

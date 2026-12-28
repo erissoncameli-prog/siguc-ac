@@ -20,8 +20,9 @@
   `docs/marca/troca.md`. Quem tem ramo aberto: juntar a `main` e rodar `node scripts/marca/trocar-nome.mjs`.
 - **Atualizar o Biomonitor sem perder registro (28/12)**: a chave de assinatura dos aplicativos mudou em setembro, e quem tem Biomonitor anterior à 1.1.47 só atualiza
   desinstalando. `pages/instalar-biomonitor.html` ganhou o passo a passo (enviar tudo antes; vale o número em cima do botão Fila). Versões de corte de cada app em
-  `docs/app-biomonitor.md`. As páginas das Brigadas, da Frota e da Água têm o mesmo aviso. **Falta consertar (espera o "sim")**: no Biomonitor e nas Brigadas, registro
-  cujo envio foi interrompido fica em `enviando` para sempre, sem aviso; detalhe no mesmo documento.
+  `docs/app-biomonitor.md`. As páginas das Brigadas, da Frota e da Água têm o mesmo aviso. **Registro preso no
+  meio do envio, consertado no Biomonitor e nas Brigadas (28/12, com o "sim" do dono)**: volta sozinho para a fila, depois de o app perguntar ao servidor se ele já chegou.
+  Versões: biomonitor 92, brigadas 289. **Falta**: perguntar a quem usa o Biomonitor se algum registro sumiu, antes de alguém desinstalar a versão antiga.
 - **Saúde do Sistema dizia que o banco estava fora (28/12, corrigido na `main`)**: a checagem (`api/health.js`) lia a lista de usuários sem login e o banco recusa. Agora lê uma tabela aberta.
 - **O menu Sistema só para o Super Admin (28/12, pedido do dono)**: Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e Saúde do Sistema. NA `main`, com o
   "sim" do dono: migration 438 aplicada, `supabase/tests/usuarios/10_perfil.sql` e `20_menu_sistema.sql` passaram em produção (nada gravado), sem aviso novo de segurança.

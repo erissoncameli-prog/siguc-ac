@@ -827,8 +827,9 @@ async function bioOfflineContarPendentes() {
     bioOfflineBiometriasIndPendentes(),
   ])
   const erros = await bioOfflineTodosComErro()
+  const interrompidos = await bioOfflineInterrompidos()
   return n.length + t.length + e.length + v.length + l.length + s.length + oc.length
-    + ind.length + bi.length + erros.length
+    + ind.length + bi.length + erros.length + interrompidos.length
 }
 
 // Stores com fila de sync (label amigável do tipo de registro)
@@ -836,6 +837,37 @@ const _BIO_STORES_SYNC = {
   ninhos: 'Ninho', transferencias: 'Transferência', eclosoes: 'Eclosão',
   visitas: 'Visita', lotes: 'Berçário', solturas: 'Soltura', ocorrencias: 'Ocorrência',
   individuos: 'Filhote', biometrias_ind: 'Biometria individual',
+}
+
+// Registros em 'enviando': o envio começou e o app não viu o fim (fechado no
+// meio, celular desligado). Quem decide o que fazer com eles é
+// bioSyncRecuperarInterrompidos (js/biomonitor-sync.js), que pergunta ao
+// servidor antes. Contam no número da Fila: ainda não se sabe se chegaram.
+async function bioOfflineInterrompidos() {
+  const db = await bioOfflineInit()
+  const out = []
+  for (const store of [...Object.keys(_BIO_STORES_SYNC), 'cautelas', 'ocorrencias_equipamento']) {
+    if (!db.objectStoreNames.contains(store)) continue
+    const itens = await new Promise((res) => {
+      const req = db.transaction(store, 'readonly').objectStore(store).index('status_sync').getAll('enviando')
+      req.onsuccess = () => res(req.result || [])
+      req.onerror   = () => res([])
+    })
+    itens.forEach(item => out.push({ store, item }))
+  }
+  return out
+}
+
+// O que ainda não foi confirmado num store: a cópia que vem do servidor não
+// pode passar por cima (o envio pendente seria perdido sem aviso).
+async function bioOfflineNaoEnviados(store) {
+  const db = await bioOfflineInit()
+  return new Promise((res, rej) => {
+    const req = db.transaction(store, 'readonly').objectStore(store).getAll()
+    req.onsuccess = () => res(new Set((req.result || [])
+      .filter(x => x.status_sync && x.status_sync !== 'confirmado').map(x => x.uuid_cliente)))
+    req.onerror   = () => rej(req.error)
+  })
 }
 
 // Varre todos os stores e devolve os registros marcados como 'erro'
@@ -864,7 +896,9 @@ async function bioOfflineReenfileirarErros() {
 }
 
 // ── Atualizar status_sync de um item ──────────────────────────
-async function bioOfflineAtualizarSync(store, uuid, novoStatus, serverId) {
+// `envioEm` = a hora que vai gravada no servidor (`sincronizado_em`). É por ela
+// que se sabe, depois de uma interrupção, se foi ESTE envio que chegou.
+async function bioOfflineAtualizarSync(store, uuid, novoStatus, serverId, envioEm) {
   const db = await bioOfflineInit()
   return new Promise((res, rej) => {
     const tx  = db.transaction(store, 'readwrite')
@@ -875,6 +909,7 @@ async function bioOfflineAtualizarSync(store, uuid, novoStatus, serverId) {
       if (!item) { res(); return }
       item.status_sync   = novoStatus
       if (serverId) item.server_id = serverId
+      if (envioEm)  item.envio_em  = envioEm
       if (novoStatus === 'confirmado') {
         item.sincronizado_em = new Date().toISOString()
         item.sync_erro = null            // limpa erro anterior ao confirmar

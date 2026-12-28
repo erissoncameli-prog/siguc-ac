@@ -4140,6 +4140,15 @@ não havia como provar quem fez o quê.
   Não sobrescreve edição local ainda não enviada. `pwa/sw.js`:
   biomonitor 66 → 67.
 
+## Regra do sistema — envio interrompido nos apps de campo (28/12/2026)
+App fechado no meio de um envio deixa o registro em `enviando`. **Todo app com fila precisa recuperá-lo na sincronização seguinte e contá-lo no
+número da Fila.** Biomonitor: `bioSyncRecuperarInterrompidos`; Brigadas: `bSyncRecuperar`; Frota e Água já tinham.
+- **Perguntar ao servidor (pelo `uuid_cliente`) antes de reenviar**: o que já chegou pode ter sido validado ou corrigido, e o reenvio gravaria a cópia
+  velha por cima. No Biomonitor, `envio_em` = o `sincronizado_em` enviado, e é por ele que se sabe se foi aquele envio que chegou.
+- Erro na pergunta não é "não chegou": o registro fica como está. Tipo novo de registro no Biomonitor entra em `BIO_SYNC_TABELAS`.
+- A baixa de dados nunca passa por cima de lote ou filhote ainda não enviado (`bioOfflineNaoEnviados`).
+- Guarda: `tests/envio-interrompido.test.js` (12; reprova o código antigo e o reenvio sem pergunta).
+
 ## Regra do sistema — ninhos abertos no app Biomonitor (offline e sem travar, migrations 357/357b)
 Achado em 07/10/2026, às vésperas das eclosões: a aba "Ninhos Abertos"
 ficava vazia para os monitores. Quatro causas independentes:
