@@ -39,7 +39,7 @@ const usrDef = {
 const USR_CAMPOS = [
   { k: 'nome_completo', r: 'Nome completo', obr: true, largo: true, ver: false },
   { k: 'email', r: 'E-mail', t: 'email', obr: true, largo: true, ph: 'nome@ac.gov.br', dica: 'É com ele que a pessoa entra.', trava: u => u && !usrEhSuper() ? 'É o login da pessoa. Só o Super Admin troca.' : '' },
-  { k: 'perfil', r: 'Perfil', t: 'escolha', obr: true, novo: 'visualizador', ops: USR_ESCOLHE.map(p => [p, USR_PERFIL[p]]), atual: u => usrPerfil(u.perfil), dica: 'O que a pessoa pode fazer. Na dúvida, escolha o menor.' },
+  { k: 'perfil', r: 'Perfil', t: 'escolha', obr: true, novo: 'visualizador', ops: USR_ESCOLHE.map(p => [p, USR_PERFIL[p]]), atual: u => usrPerfil(u.perfil), dica: 'O que a pessoa pode fazer. Na dúvida, escolha o menor.', trava: () => usrEhSuper() ? '' : 'Só o Super Admin muda o perfil.' },
   { k: 'uc_id', r: 'UC de atuação', t: 'escolha', vazio: 'Todas as UCs', ops: () => USR.ucs.map(u => [u.id, `${u.codigo} — ${u.nome}`]), atual: usrUC, ver: u => esc(usrUC(u) || 'Todas') },
   { k: 'cargo', r: 'Cargo', ph: 'Analista Ambiental' },
   { k: 'telefone', r: 'Telefone', t: 'tel', ph: '(68) 99999-9999' },
@@ -55,7 +55,7 @@ async function usrIniciar() {
   USR.tela = cadTela({
     id: 'usr', el: document.getElementById('usr-lista'), acoes: document.getElementById('usr-acoes'), chave: 'siguc_usuarios_tela', eu: eu.id,
     um: 'usuário', varios: 'usuários', buscar: 'Buscar nome, e-mail ou cargo…', def: usrDef, lista: () => USR.lista, agrupar: { situacao: 'Situação', perfil: 'Perfil' },
-    novo: { rotulo: 'Novo usuário', abrir: usrNovo },
+    novo: usrEhSuper() && { rotulo: 'Novo usuário', abrir: usrNovo },   // o banco e o servidor recusam os outros (migration 437)
     linha: u => ({ titulo: u.nome_completo, meta: esc([u.email, u.cargo].filter(Boolean).join(' · ')), sit: usrPerfil(u.perfil), nivel: u.ativo ? 'info' : 'neutro', extra: esc(u.ultimo_login ? `entrou em ${imtDataHora(u.ultimo_login)}` : '') }),
     titulo: u => u.nome_completo, sub: u => esc([usrPerfil(u.perfil), u.cargo].filter(Boolean).join(' · ')),
     sit: u => ({ bloqueada: ['Bloqueada por senha errada', 'erro'], nunca: ['Ainda não entrou no site', 'alerta'], ativa: ['Conta ativa', 'feito'], app: ['Usa só o app de campo', 'info'], desativada: ['Conta desativada', 'erro'] })[usrSituacao(u)],
@@ -74,7 +74,7 @@ async function usrCarregar(item) {
   USR.lista = us.data; USR.ucs = uc.data || []; USR.setores = st.data || []
   cadFalhas([[uc, 'As UCs'], [st, 'Os setores']])
   const ativas = USR.lista.filter(u => u.ativo), adm = ativas.filter(u => ['super_admin', 'gestor'].includes(u.perfil)).length
-  document.getElementById('usr-frase').textContent = [imtQtd(ativas.length, 'conta ativa', 'contas ativas'), imtQtd(USR.lista.length - ativas.length, 'desativada', 'desativadas'), `${adm} ${adm === 1 ? 'administra' : 'administram'} (Super Admin e Gestor)`].join(' · ')
+  document.getElementById('usr-frase').textContent = [imtQtd(ativas.length, 'conta ativa', 'contas ativas'), imtQtd(USR.lista.length - ativas.length, 'desativada', 'desativadas'), `${adm} ${adm === 1 ? 'administra' : 'administram'} (Super Admin e Gestor)`, !usrEhSuper() && 'conta nova e perfil são com o Super Admin'].filter(Boolean).join(' · ')
   USR.tela.desenhar(item)
 }
 

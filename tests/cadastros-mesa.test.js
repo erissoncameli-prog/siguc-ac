@@ -49,13 +49,21 @@ test('usuários: o e-mail é do Super Admin e muda pelo servidor; o gestor vê o
   expect(page.__servidor).toEqual([{ fn: 'admin-editar-email-usuario', args: { usuario_id: 'p1', novo_email: 'ana.nova@exemplo.invalid' } }])
   expect(await args(page, 'usuarios.update')).toEqual([])
 })
-test('usuários: gestor não redefine senha nem troca e-mail', async ({ page }) => {
+test('usuários: gestor não cria conta, não muda perfil, não redefine senha nem troca e-mail; o resto ele edita', async ({ page }) => {
   await V.usuarios(page, { perfil: 'gestor' })
+  await expect(page.locator('#usr-frase')).toContainText('conta nova e perfil são com o Super Admin')
+  await expect(page.locator('[data-cad-novo]')).toHaveCount(0)
   await abrirItem(page, 'p2')
   await expect(page.locator('#usr-passo')).toContainText('Só o Super Admin redefine a senha')
   await expect(acao(page, 'senha')).toHaveCount(0)
   await acao(page, 'editar').click()
   await expect(page.locator('#us-email')).toBeDisabled()
+  await expect(page.locator('#us-perfil')).toBeDisabled()
+  await expect(page.locator('#us-perfil-dica')).toHaveText('Só o Super Admin muda o perfil.')
+  await page.fill('#us-telefone', '(68) 90000-0009')
+  await ok(page).click()
+  await toast(page, 'Usuário atualizado')
+  expect(await args(page, 'usuarios.update')).toEqual([{ telefone: '(68) 90000-0009' }])
 })
 
 test('usuários: conta nova confere a senha, vai ao servidor com a lotação e avisa o que ficou de fora', async ({ page }) => {

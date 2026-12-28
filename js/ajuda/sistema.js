@@ -14,6 +14,7 @@
       partes: [
         { titulo: 'A lista', alvo: '#usr-grupos', texto: 'As contas ficam separadas pela situação: quem está com a entrada bloqueada, quem nunca entrou, quem usa e quem foi desativado.' },
         { titulo: 'A ficha', alvo: '#usr-ficha', dentro: ficha('usr'), texto: 'Mostra o perfil, a UC, a última entrada e a foto. Tudo o que se faz com a conta está aqui.' },
+        { titulo: 'Quem pode o quê', texto: 'Só o **Super Admin** cria conta, muda o perfil, troca o e-mail e redefine a senha. O **Gestor** edita os outros dados e desativa a conta.' },
         { titulo: 'Perfil não é setor', texto: 'O **perfil** diz o que a pessoa pode fazer. O **setor** onde ela trabalha fica em Estrutura Org., na aba **Pessoas**.' },
         { titulo: 'Equipe de campo', texto: 'Brigadistas e monitores são cadastrados em Administrar, dentro de Brigadas e do Biomonitor.' },
       ],
