@@ -3,8 +3,18 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 27/12/2026
+## Estado atual — 28/12/2026
 
+- **Mais seis cadastros em colunas (28/12, SÓ no ramo `claude/lucid-keller-tgctzx`; falta o "sim" do dono para a `main`)**: 2ª parte da etapa 5 do plano
+  `docs/visual/plano-listas.md`: Veículos e Motoristas, Contratos, Inspeções, Pontos e Laboratórios da Água, Plataformas de Coleta e Questionários. Ajuda das seis refeita. Sem migration
+  e sem mudança em `pwa/sw.js`.
+  Corrigido junto: salvar um veículo regravava o hodômetro; editar motorista terceirizado apagava o vínculo com a conta; veículo e motorista baixados sumiam da tela; documento e multa
+  não se editavam; aditivo não mudava o saldo do contrato; quem só vê a Frota não abria Inspeções; importar leituras de rio errava a hora em cinco horas e o ponto decimal, e punha
+  leitura de uma estação em outra; comunidade tirada de uso sumia e não voltava; duas pessoas no mesmo rascunho de questionário, a última apagava a outra; "Reabrir" campanha com o prazo
+  vencido nunca funcionava; a lista de fichas parava em 1.000 sem avisar.
+  **Achado no banco, não mudado (falta o "sim")**: o relatório diário de rios conta o dia das 19h às 19h do Acre (`rh_relatorio_diario`, dia em UTC); as cotas de estiagem não geram aviso.
+  **Dados que faltam**: 5 veículos sem Renavam nem documentos; 4 motoristas sem os dados da CNH; 1 contrato ativo com a vigência encerrada; 24 das 25 estações sem local e nenhuma
+  leitura; 16 dos 17 pontos da Água com o local a confirmar.
 - **Seis telas de cadastro em colunas (27/12, na `main` com o "sim" do dono)**: 1ª parte da etapa 5 do plano
   `docs/visual/plano-listas.md`: Unidades, Usuários, Estrutura Organizacional, Administrar Brigadas, Administrar Biomonitor e Berçários. Base comum em `js/cadastro.js`.
   Ajuda das seis refeita. Sem migration e sem mudança em `pwa/sw.js`.
@@ -13,7 +23,7 @@
   berçário nunca apareciam; só vinham 500 alertas.
   **Corrigido também no banco (migration 435, JÁ aplicada)**: o app das Brigadas oferecia Fiscalização e Avaliação de dano, e o banco recusava o registro. Agora aceita toda
   atividade cadastrada na mesa. O que foi recusado antes ficou na fila do celular e entra na próxima sincronização. Os nomes nas telas vêm do cadastro (`js/brigada-atividades.js`).
-  **Falta**: conferir com dado real e num celular; aprovar a 2ª parte (Frota: Veículos, Contratos, Inspeções; Água: Pontos; Estações; Questionários).
+  **Falta**: conferir com dado real e num celular.
 - **Validação de Campo, Validação de Ninhos e Equipamentos em colunas (27/12, na `main` com o "sim" do dono)**:
   etapa 4 do plano `docs/visual/plano-listas.md`. Campo: registro corrigido vem primeiro, mapa, fotos e animais ao lado. Ninhos: um botão principal e o resto na
   ficha. Equipamentos: o que pede decisão numa aba, o cadastro na outra. Fotos abrem num visor, também na Frota. Ajuda das três refeita. Sem migration e sem mudança

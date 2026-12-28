@@ -215,7 +215,7 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   grava a ordem): virou consulta, dita na tela. Cores do Armazenamento = classes `arm-c1…c7` com par claro/escuro (nunca hex no
   JS); janelas da LGPD passaram de `.lgpd-gate-ov` para `.modal-overlay` (pilha da mesa); remover logo pede confirmação.
   3º lote (20/12): Diagnóstico Socioeconômico e Recursos Hídricos (Bacias, Plataformas de Coleta, Boletim). **Tela com pilha de
-  janelas própria** (Socioeconômico: `socAbrir`/`socFechar`, Esc e confirmação próprios) marca as janelas com `data-pilha="propria"`
+  janelas própria** (Esc e confirmação próprios, como a gaveta do Mapa da Água) marca as janelas com `data-pilha="propria"`
   — senão `js/janelas.js` e a tela agiriam juntas no mesmo Esc. **Ilha clara** (`css/mesa.css`): `.mesa-claro` e todo
   `.leaflet-container` recebem de novo os tokens claros no tema escuro (mapa e papel não escurecem; Onda D usa no Mapa das UCs).
   `css/agua-painel.css` é COMPARTILHADO com o painel público: ajuste de tema dele vai escopado em `body.mesa` (ex.: `css/rh.css`),
@@ -1596,8 +1596,18 @@ Campo, Validação de Ninhos e Equipamentos do Biomonitor; as próximas telas e 
   - **Atividade do registro de campo = o cadastro da mesa** (`atividades_campo_catalogo`, migration 435): cadastrar já libera o código no banco, e ele nunca sai de lá, porque
     pode haver registro na fila de um celular. O nome nas telas vem de `brigAtividade` (`js/brigada-atividades.js`), nunca de lista própria.
     Guarda: `bash supabase/tests/brigadas/local/rodar.sh`.
+- **2ª parte dos cadastros (28/12/2026)**: Veículos e Motoristas (`js/frota-veiculos.js`, `fve`), Contratos (`js/frota-contratos.js`), Inspeções (`js/frota-inspecoes.js`), Pontos e
+  Laboratórios da Água (`js/agua-pontos.js`), Plataformas de Coleta (`js/rh-estacoes.js`, `rhe`) e Questionários (`js/socio-mesa.js`, `soc`).
+  - A lista abre pelo que falta resolver no cadastro (documento vencido, sem local, sem perguntas). Os prazos da Frota são os de `js/frota-mesa.js` (`frmVencendo`, 30 dias), os
+    mesmos do aviso automático.
+  - Campo aceita `sug()` (sugestões da lista) e `limpa(texto)` (antes de gravar). `gravar` que devolve `{ desistiu: true }` mantém o formulário aberto sem erro.
+  - Lugar no mapa = `cadLugar`/`cadMapaLugar` (`js/cadastro-mapa.js`): coordenada digitada e alfinete são o mesmo campo.
+  - Janela que grava e continua aberta chama `salvo()` do `imtJanela`, senão pergunta por mudança que já foi guardada.
+  - Hodômetro e vínculo de conta só vão ao banco se a pessoa mudou: antes, salvar qualquer coisa do veículo regravava o hodômetro que os apps já tinham avançado.
+  - Aba que só lê ao ser aberta tem de carregar também pelo clique direto na aba, não só pelo botão que leva até ela.
 - Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`,
-  `tests/frota-mesa.test.js`, `tests/validacoes-mesa.test.js`, `tests/cadastros-mesa.test.js` e `tests/biomonitor-admin.test.js`. Banco falso com memória para tela nova: `tests/fixtures/banco-falso.js`.
+  `tests/frota-mesa.test.js`, `tests/validacoes-mesa.test.js`, `tests/cadastros-mesa.test.js`, `tests/frota-cadastros.test.js`, `tests/agua-pontos.test.js`, `tests/rh-estacoes.test.js` e `tests/biomonitor-admin.test.js`. Banco falso com
+  memória para tela nova: `tests/fixtures/banco-falso.js` (corta em 1.000 linhas, como a API); aparência nos dois temas e larguras: `tests/fixtures/aparencia.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha
@@ -2387,8 +2397,7 @@ Três superfícies consomem a função (todas devem ser tocadas juntas):
 - App do motorista (aba Resumo, `renderFmResumo` em js/frota-motorista.js):
   números do próprio motorista, por veículo usado. Conta abastecimentos
   pendentes+validados (rejeitados ficam fora — dado contestado).
-- Mesa (frota-veiculos.html, aba "Consumo" no cadastro do veículo →
-  carregarConsumoVeiculo): só abastecimentos VALIDADOS (mesma regra do
+- Mesa (ficha do veículo em `js/frota-veiculos.js`, seção Consumo): só abastecimentos VALIDADOS (mesma regra do
   restante do módulo — contrato/fonte já classificados pela gestão).
 - Dashboard (frota-dashboard.html → consumoPorVeiculo): só validados;
   KPI geral da frota usa `frotaConsumoAgregado` (soma km ÷ soma
@@ -3561,9 +3570,11 @@ vazão) da ANA/estado/terceiros. Plano completo em
   não 1×/dia como o resto do projeto, porque cheia é rápido; dedupe por
   `ref` evita spam) para super_admin/gestor/diretor/chefe_departamento/
   tecnico.
-- Guarda: `tests/rh-estacoes.test.js` (12 testes) — as 3 regras que não
-  podem quebrar: cota nunca calculada no cliente, sem-cota nunca vira
-  "normal", parser de planilha nunca inventa data.
+- **Tela em colunas (28/12/2026, `js/rh-estacoes.js`)**: a lista abre pelo que falta em cada estação; mapa, relatório por rio e leituras em abas ou na ficha.
+  Importar planilha: hora escrita é a do Acre, ponto com menos de três casas é decimal, e leitura de estação que a planilha não identifica fica de fora, dita na tela.
+  As cotas de estiagem aparecem na ficha; o aviso automático segue só para as de cheia.
+- Guarda: `tests/rh-estacoes.test.js` (22) — cota nunca calculada no cliente, sem-cota nunca vira
+  "normal", planilha nunca inventa data.
 - `pwa/sw.js`: agua v20 → v21 (`agua-relatorio-dados.js`,
   `agua-relatorio-pdf.js`, `agua-iqa-visual.js` — todos no shell do app
   de campo da Água).
@@ -5747,12 +5758,7 @@ foi homologada ainda.
 - Guarda: `tests/agua-etiqueta.test.js` (5 testes — desenho com
   conteúdo real por contagem de pixel preto, pool FIFO sem duplicar,
   salvar com/sem código digitado, reimpressão pela Fila sem rede, e o
-  bug real abaixo). `pages/agua-pontos.html` não tem suíte de teste
-  própria no repositório (nenhuma das 45 páginas de mesa "sozinhas"
-  tem, é convenção do projeto) — a aba nova foi conferida por
-  `node --check` (sintaxe) e leitura cruzada com o padrão das abas
-  irmãs (Pontos/Laboratórios/Equipamentos/Gabaritos), não por teste
-  executado ponta a ponta.
+  bug real abaixo). A tela de mesa tem teste em `tests/agua-pontos.test.js`.
 - **Bug real, achado com a etiqueta impressa de verdade**: o código
   da amostra em fonte fixa (5,5mm bold monoespaçado) era mais largo
   que os 40mm da etiqueta — vazava por baixo/por cima do QR, que
@@ -6455,23 +6461,14 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 - Guarda: `supabase/tests/socio/rodar.sh` (Postgres 16 local + stub do SIGUC):
   ~70 asserções de acesso e fluxo + 1.800 casos aleatórios JS × SQL. Contrafactual
   conferido (super_admin lendo ficha e JS divergente reprovam).
-- **Mesa — Fase 2** (`pages/socio-questionarios.html`, grupo "Diagnóstico
-  Socioeconômico" no menu, logo abaixo de Principal e fora dos superblocos, sem
-  `modulo:`/`perfis:` — a página é aberta a todos): abas Do meu departamento ·
-  Catálogo (com "Pedir acesso") · Pedidos (recebidos com contador + os meus); no
-  questionário, Versões (editor JSON + pré-visualização + conferência ao vivo por
-  `fn_socio_validar_estrutura`, publicar/arquivar com confirmação), Equipe
-  (chefe = gestor nato, caixa travada; super_admin só com justificativa), Acessos
-  (decidir/revogar — super_admin acompanha, não decide) e Cadastro (troca de dono
-  só super_admin). A tela só esconde botão: quem decide é o banco.
-  Pré-visualização em `js/socio-previa.js` (pura, saltos e derivadas escritos em
-  português; também oferece o MODELO do editor, que o `rodar.sh` confere contra a
-  validação do banco). Estilos em `css/socio.css` (prefixo `soc-`; `.card` do
-  SIGUC não tem padding — conteúdo solto vai em `.soc-corpo`). Erro do banco
-  `socio:<codigo>: <texto>` → a tela mostra só o texto (`msgErro`).
-  Guarda: `tests/socio-questionarios.test.js` (9, página real + banco falso em
-  memória; contrafactual conferido). `tests/sidebar-grupos.test.js` passou a
-  esperar 'socio' depois de 'principal'.
+- **Mesa = `pages/socio-questionarios.html`, tela em colunas (refeita em 28/12/2026)**, no grupo "Diagnóstico Socioeconômico" do menu, sem `modulo:` (aberta a todos).
+  Abas: Questionários (`socq`), Campanhas (`socc`), Fichas (`socf`), Números, Pedidos de acesso (`soca`), Comunidades (`socm`). Estado comum em `SOC` (`js/socio-mesa.js`, que
+  vem antes dos outros `js/socio-*.js` da mesa); versões em `js/socio-versoes.js`. A tela só esconde botão: quem decide é o banco.
+  - Fichas lidas por `socFichasGarantir`, uma vez e todas (`imtTudo`; `socio_fichas_lista` para em 2.000, e a tela avisa).
+  - Rascunho aberto por duas pessoas: antes de salvar confere `atualizado_em` e pergunta. Publicar só aparece com tudo salvo e sem pendência.
+  - Campanha encerrada só oferece reabrir dentro do período. Município e UC recortam os números, não a planilha (a tela diz).
+  - Erro do banco `socio:<codigo>: <texto>` → `socRpc` mostra só o texto. Modelo do editor em `js/socio-previa.js`, conferido pelo `rodar.sh`.
+  - Guardas: `tests/socio-questionarios.test.js` (23 com a aparência) e `tests/socio-mesa-fase4.test.js` (16), dados em `tests/fixtures/socio-mesa.js`.
 - `pwa/sw.js`: frota 113 → 114 (`js/layout.js` está no shell do Frota).
 - **App de campo — Fase 3** (`pages/socio-app.html`, migration 363; detalhe em
   §8 do plano): 5º app offline, PWA com escopo próprio (`VERSOES.socio`,
@@ -6492,32 +6489,20 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
   ligada/desligada por `page.route`; contrafactual conferido) e o bloco 7b do
   `supabase/tests/socio/10_testes.sql` (pacote e policies do bucket).
   `pwa/sw.js`: socio 1 (novo).
-- **Mesa — Fase 4** (abas Campanhas e Fichas do questionário, migration 364;
-  detalhe em §9 do plano): não são páginas próprias — `js/socio-campanhas.js` e
-  `js/socio-fichas.js`, carregados por `pages/socio-questionarios.html`. Leituras
-  montadas no banco: `socio_campanhas_resumo` (quem vê), `socio_campanha_equipe`
-  (gestor), `socio_fichas_lista` (filtra por `fn_socio_pode_ver_ficha`) e
-  `socio_ficha_detalhe` (identificação/fotos = `null` para quem não pode — a tela
-  só desenha o que veio). Escrita: `socio_salvar_campanha`,
-  `socio_situacao_campanha`, `socio_definir_aplicador`, `socio_mudar_status`
-  (devolver/descartar com motivo) e `socio_vincular_comunidade` (364, mesmo
-  município). Respostas desenhadas pela estrutura da VERSÃO da ficha.
-  ⚠️ Janela injetada no fim do `<body>` ficava por cima da confirmação (mesmo
-  z-index): `socAbrir` empilha pelo z-index na ordem de abertura.
-  Guarda: `tests/socio-mesa-fase4.test.js` (7; contrafactual conferido) e o
-  bloco 9b do `10_testes.sql`. Sem mudança em `pwa/sw.js` (tela de mesa).
+- **Campanhas e fichas (migration 364; §9 do plano)**. Leituras montadas no banco: `socio_campanhas_resumo` (quem vê), `socio_campanha_equipe`
+  (gestor), `socio_fichas_lista` (filtra por `fn_socio_pode_ver_ficha`) e `socio_ficha_detalhe` (identificação/fotos = `null` para quem não pode — a tela
+  só desenha o que veio). Escrita: `socio_salvar_campanha`, `socio_situacao_campanha`, `socio_definir_aplicador`, `socio_mudar_status`
+  (devolver/descartar com motivo) e `socio_vincular_comunidade` (mesmo município). Respostas desenhadas pela estrutura da VERSÃO da ficha.
+  Guarda no banco: bloco 9b do `10_testes.sql`.
 - **Fase 5** (migration 365 + Edge Function `socio-expurgo`; detalhe em §10 do
-  plano): aba Indicadores (`js/socio-indicadores.js`) lê `socio_indicadores` —
+  plano): aba Números (`js/socio-indicadores.js`) lê `socio_indicadores` —
   só validadas, sem treino, **nada por pergunta abaixo de 5 fichas** no recorte,
   número sem mínimo/máximo, texto livre nunca. Exportação por `socio_exportar`
   (ExcelJS, carregado no clique), registrada em `socio_exportacoes` na mesma
   transação; leitor sem texto livre; identificação só para o gestor que pedir.
   Retenção diária `fn_socio_aplicar_retencao` (prazo do TRAT-021; treino 30 dias)
   limpa os campos, nunca apaga linha; arquivo vai para `socio_expurgo_arquivos`
-  e a Edge Function remove do Storage. ⚠️ `socAbrir` só puxa o foco se ele ainda
-  não estiver dentro da janela (senão o texto digitado ia para outro campo).
-  Guarda: +4 em `tests/socio-mesa-fase4.test.js` (11; planilha aberta e
-  conferida; contrafactual conferido) e bloco 9c do `10_testes.sql`.
+  e a Edge Function remove do Storage. Guarda no banco: bloco 9c do `10_testes.sql`.
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e

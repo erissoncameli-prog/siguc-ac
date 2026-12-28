@@ -26,7 +26,7 @@ As outras telas ficam como estão.
 | 3 | Frota: Viagens, Abastecimentos, Manutenção, Tarefas, Solicitar | no site (27/12) |
 | 4 | Brigadas e Biomonitor: as duas validações e Equipamentos | no site (27/12) |
 | 5, 1ª parte | Unidades, Usuários, Estrutura Organizacional, Brigadas, Administrar Biomonitor, Berçários | no site (27/12) |
-| 5, 2ª parte | frota-veiculos, frota-contratos, frota-inspecoes, agua-pontos, rh-estacoes, socio-questionarios | a aprovar |
+| 5, 2ª parte | frota-veiculos, frota-contratos, frota-inspecoes, agua-pontos, rh-estacoes, socio-questionarios | pronta no ramo de trabalho (28/12); falta o "sim" para o site |
 | 6 | Painéis | opcional |
 
 Cada etapa termina com fotos no computador e no celular, nos dois temas, testes e Ajuda da tela em dia. Só vai para a `main` com o "sim" do dono.

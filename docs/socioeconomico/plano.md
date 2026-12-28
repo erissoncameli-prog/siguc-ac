@@ -11,6 +11,8 @@
 > migration 364 (leituras da mesa + ligar ficha a comunidade).
 > Fase 5 ENTREGUE (18/10/2026) — aba Indicadores (`js/socio-indicadores.js`), exportação
 > registrada, retenção diária; migration 365 + Edge Function `socio-expurgo`.
+> **Mesa refeita em colunas (28/12/2026)**: as seções 7, 9 e 10 descrevem as regras, que continuam valendo; os nomes de abas e funções da tela mudaram
+> (ver "Diagnóstico Socioeconômico" no `CLAUDE.md`).
 > **Origem:** o Diagnóstico Socioambiental do dima-plataforma (`diag_*`,
 > migrations `20260926_diag_01` a `20261009_diag_20`). O desenho e as regras
 > vêm de lá. O código é portado e adaptado ao SIGUC, não copiado às cegas.

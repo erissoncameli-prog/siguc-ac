@@ -48,7 +48,7 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
           return { data: devolve ? (um ? copia(saida[0]) || null : copia(saida)) : null, error: null }
         }
         let d = casa(base)
-        if (faixa) d = d.slice(faixa[0], faixa[1] + 1)
+        d = faixa ? d.slice(faixa[0], faixa[1] + 1) : d.slice(0, 1000)
         return { data: um ? copia(d[0]) || null : copia(d), error: null }
       }
       const q = new Proxy({}, { get(_, k) {
@@ -71,8 +71,9 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
       if (k === 'rpc') return (fn, args) => {
         if (!RPC[fn]) return o.rpc(fn, args)
         R.push({ fn, args: copia(args) })
-        const r = window.__ERROS[fn] ? { data: null, error: { message: window.__ERROS[fn] } } : { data: copia(RPC[fn](args || {})), error: null }
-        return Object.assign(Promise.resolve(r), { range: async (a, b) => ({ ...r, data: r.data && r.data.slice(a, b + 1) }) })
+        // como a API de verdade: lista sem .range() vem cortada em 1.000, sem aviso
+        const r = window.__ERROS[fn] ? { data: null, error: { message: window.__ERROS[fn] } } : { data: copia(RPC[fn](args || {})), error: null }, corta = (a, b) => ({ ...r, data: Array.isArray(r.data) ? r.data.slice(a, b + 1) : r.data })
+        return Object.assign(Promise.resolve(corta(0, 999)), { range: async (a, b) => corta(a, b) })
       }
       if (k === 'storage') return { from: b => ({
         createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: 'http://supabase.falso/foto-falsa/' + p })), error: null }),
