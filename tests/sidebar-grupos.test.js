@@ -98,13 +98,14 @@ test('superbloco "Administrativo" cerca só o grupo Frota; "Diretoria Técnica" 
   ]);
 });
 
-test('Configurações só aparece para o Super Admin; o Gestor segue com o resto do grupo Sistema', async ({ page }) => {
+test('o grupo Sistema só existe para o Super Admin', async ({ page }) => {
   const itens = () => page.locator('.nav-grupo[data-grupo="sistema"] .nav-item').evaluateAll(l => l.map(a => a.getAttribute('href').split('/').pop()));
-  await montarSidebar(page, 'dashboard', { perfil: 'gestor' });
-  expect(await itens()).toEqual(['usuarios.html', 'estrutura-organizacional.html', 'saude-sistema.html']);
-  await page.evaluate(() => document.querySelector('.app-layout')?.remove());
-  await page.evaluate(() => { appState.usuario.perfil = 'super_admin'; document.body.insertAdjacentHTML('beforeend', gerarLayout('Outra', 'dashboard')); });
-  expect(await itens()).toContain('configuracoes.html');
+  for (const perfil of ['gestor', 'diretor', 'secretario', 'chefe_departamento', 'tecnico', 'visualizador']) {
+    await montarSidebar(page, 'dashboard', { perfil });
+    await expect(page.locator('.nav-grupo[data-grupo="sistema"]')).toHaveCount(0);
+  }
+  await montarSidebar(page, 'dashboard', { perfil: 'super_admin' });
+  expect(await itens()).toEqual(['usuarios.html', 'estrutura-organizacional.html', 'configuracoes.html', 'saude-sistema.html']);
 });
 
 test('clicar no cabeçalho alterna o grupo e persiste a escolha entre renderizações', async ({ page }) => {

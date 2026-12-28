@@ -382,7 +382,7 @@ async function imdAbrirAcompanhantes() {
     caixa.innerHTML = `<p class="imt-sub">Quem é liberado aqui vê e age em todas as demandas ao IMAC, como a chefia, mas não libera outras pessoas.
         Só aparecem servidores lotados no DEUC; quem sair do departamento perde o acesso sozinho.</p>
       ${lista.length ? `<ul class="imd-acomp-lista">${lista.map(linha).join('')}</ul>`
-        : '<p class="imd-vazio">Nenhum servidor lotado no DEUC. Cadastre a lotação na Estrutura Organizacional.</p>'}`
+        : '<p class="imd-vazio">Nenhum servidor lotado no DEUC. A lotação é registrada pelo Super Admin.</p>'}`
     caixa.querySelectorAll('[data-ac]').forEach(b => b.addEventListener('click', () => {
       const p = lista.find(x => x.usuario_id === b.dataset.u)
       if (b.dataset.ac === 'revogar') _imdAcompRevogar(p, desenhar)

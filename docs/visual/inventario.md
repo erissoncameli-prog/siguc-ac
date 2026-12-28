@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1193 · **emojis:** 265 · **style inline:** 1461 · **JS inline:** 20271 linhas
+**Telas de mesa:** 50 · **já no design system (body.mesa):** 50 · **CSS dentro do HTML:** 1 linhas · **cores fixas:** 1193 · **emojis:** 265 · **style inline:** 1461 · **JS inline:** 20248 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -17,9 +17,9 @@
 | A | `historico-acessos` | sim | 0 | 1 | 0 | 0 | 164 |  |
 | A | `meus-dados` | sim | 0 | 1 | 0 | 0 | 21 |  |
 | A | `rh-bacias` | sim | 0 | 1 | 0 | 0 | 212 |  |
-| A | `rh-boletim` | sim | 0 | 1 | 0 | 0 | 484 |  |
+| A | `rh-boletim` | sim | 0 | 1 | 0 | 0 | 467 |  |
 | A | `rh-estacoes` | sim | 0 | 1 | 0 | 0 | 1 |  |
-| A | `saude-sistema` | sim | 0 | 1 | 0 | 0 | 340 |  |
+| A | `saude-sistema` | sim | 0 | 1 | 0 | 0 | 334 |  |
 | A | `socio-questionarios` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | A | `usuarios` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | B | `brigadas` | sim | 0 | 2 | 0 | 55 | 646 |  |

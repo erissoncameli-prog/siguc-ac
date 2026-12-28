@@ -89,7 +89,7 @@ function fmoCorpo(m) {
   const e = FVE.edita, conta = !m.usuario_id ? 'Sem acesso' : m.conta && m.conta.ativo === false ? 'Conta desativada' : `Entra com ${/@motoristas\.siguc\.local$/.test((m.conta || {}).email || '') ? 'o CPF' : (m.conta || {}).email || 'a conta do SIGUC'}`
   const seus = [...FVE.veiculos.filter(v => v.ativo && v.motorista_padrao_id === m.id).map(v => [esc(fveNome(v)), `${esc(v.placa)} · vinculado`, cadBtn('veiculo', 'Ver', ` data-id="${esc(v.id)}" aria-label="Ver ${esc(v.placa)}"`)])]
   return cadFicha(FMO_CAMPOS, m, { titulo: FMO_Q, mais: { [FMO_A]: [['Situação', esc(conta)]] },
-    botoes: e ? cadBtn('editar', 'Editar') + (!m.usuario_id && fmoPendencia(m) !== 'acesso' && m.ativo ? cadBtn('acesso', 'Dar acesso ao app') : '') + (m.usuario_id && ['super_admin', 'gestor'].includes(appState.perfil) ? cadLink(`usuarios.html?item=${m.usuario_id}`, 'Ver a conta').replace('<a ', '<a target="_top" ') : '') + (m.foto_url ? cadBtn('tirar-foto', 'Tirar a foto') : '') + (m.ativo ? cadBtn('retirar', 'Retirar do cadastro') : '') : '' })
+    botoes: e ? cadBtn('editar', 'Editar') + (!m.usuario_id && fmoPendencia(m) !== 'acesso' && m.ativo ? cadBtn('acesso', 'Dar acesso ao app') : '') + (m.usuario_id ? cadConta(m.usuario_id, 'Ver a conta').replace('<a ', '<a target="_top" ') : '') + (m.foto_url ? cadBtn('tirar-foto', 'Tirar a foto') : '') + (m.ativo ? cadBtn('retirar', 'Retirar do cadastro') : '') : '' })
     + imtSec('Veículos', cadLinhas(seus, 'Nenhum veículo vinculado.'))
 }
 
@@ -111,7 +111,7 @@ async function fmoAcao(acao, m, botao) {
   else if (acao === 'habilitacao') cadAbrir({ ...comum, titulo: 'Habilitação', campos: FMO_CAMPOS.filter(c => c.sec === FMO_H && c.t !== 'area'), d: m, certo: 'Habilitação atualizada.', gravar: x => cadTabela('frota_motoristas', m, x) })
   else if (acao === 'veiculo') fveIr('veiculos', botao.dataset.id)
   else if (acao === 'voltar') fveFeito(await cadTabela('frota_motoristas', m, { ativo: true }), 'Motorista de volta ao cadastro.', m.id)
-  else if (acao === 'retirar') fveRetirar({ tabela: 'frota_motoristas', coluna: 'motorista_id', d: m, nome: m.nome, certo: `Motorista retirado do cadastro.${m.usuario_id ? ' A conta no SIGUC continua: para encerrar, use Usuários.' : ''}`, depois: () => fveCarregar() })
+  else if (acao === 'retirar') fveRetirar({ tabela: 'frota_motoristas', coluna: 'motorista_id', d: m, nome: m.nome, certo: `Motorista retirado do cadastro.${m.usuario_id ? ' A conta no SIGUC continua até o Super Admin desativar.' : ''}`, depois: () => fveCarregar() })
   else if (acao === 'tirar-foto') { if (await sigucConfirmar({ titulo: 'Tirar a foto?', texto: 'No lugar dela aparecem as iniciais do nome.', ok: 'Tirar', perigo: true })) fveFeito(await fmoFoto(m, null), 'Foto retirada.', m.id) }
   else if (acao === 'acesso') {
     let cred = null

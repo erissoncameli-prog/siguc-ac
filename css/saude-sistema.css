@@ -70,6 +70,5 @@
 .saude-erros-nota { margin: 12px 0 0; font-size: 12px; color: var(--txt-2); }
 
 .saude-update { text-align: center; font-size: 12px; color: var(--txt-3); padding: 2px 0 8px; }
-.saude-restrito { text-align: center; padding: 48px; color: var(--txt-2); }
 
 @media (prefers-reduced-motion: reduce) { .st-load { animation: none; } }

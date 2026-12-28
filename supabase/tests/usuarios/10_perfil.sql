@@ -1,4 +1,4 @@
--- Só o Super Admin cadastra usuário e muda perfil (migration 437).
+-- Só o Super Admin cadastra usuário e muda perfil (migration 437) e edita a conta dos outros (438).
 -- Roda em PRODUÇÃO numa transação que termina com RAISE: nada fica gravado. Usa contas reais só para trocar de papel, sem mostrar quem são.
 DO $$
 DECLARE sup uuid; ges uuid; tec uuid; alvo uuid; f text := ''; r text;
@@ -27,14 +27,14 @@ BEGIN
   r := pg_temp.como(ges, format('UPDATE usuarios SET perfil = ''super_admin'' WHERE id = %L', ges));
   IF r <> '42501' OR (SELECT perfil FROM usuarios WHERE id = ges) <> 'gestor' THEN f := f || format('gestor mudou o próprio perfil (%s); ', r); END IF;
   r := pg_temp.como(ges, format('UPDATE usuarios SET perfil = ''gestor'' WHERE id = %L', alvo));
-  IF r <> '42501' OR (SELECT perfil FROM usuarios WHERE id = alvo) <> 'brigadista' THEN f := f || format('gestor mudou o perfil de outro (%s); ', r); END IF;
+  IF r <> 'ok 0' OR (SELECT perfil FROM usuarios WHERE id = alvo) <> 'brigadista' THEN f := f || format('gestor mudou o perfil de outro (%s); ', r); END IF;
   r := pg_temp.como(ges, format('INSERT INTO usuarios (id, nome_completo, email, perfil) VALUES (%L, ''Teste'', ''t437@exemplo.invalid'', ''visualizador'')', gen_random_uuid()));
   IF r <> '42501' THEN f := f || format('gestor cadastrou usuário (%s); ', r); END IF;
-  -- o que continua
   r := pg_temp.como(ges, format('UPDATE usuarios SET cargo = ''Teste 437'', perfil = perfil WHERE id = %L', alvo));
-  IF r <> 'ok 1' THEN f := f || format('gestor não edita os outros dados (%s); ', r); END IF;
+  IF r <> 'ok 0' THEN f := f || format('gestor editou a conta de outro (%s); ', r); END IF;
   r := pg_temp.como(ges, format('UPDATE usuarios SET ativo = false WHERE id = %L', alvo));
-  IF r <> 'ok 1' OR (SELECT ativo FROM usuarios WHERE id = alvo) THEN f := f || format('gestor não desativa (%s); ', r); END IF;
+  IF r <> 'ok 0' OR NOT (SELECT ativo FROM usuarios WHERE id = alvo) THEN f := f || format('gestor desativou outro (%s); ', r); END IF;
+  -- o que continua
   r := pg_temp.como(tec, format('UPDATE usuarios SET deve_trocar_senha = false, ativo = false, email = ''x@exemplo.invalid'' WHERE id = %L', tec));
   IF r <> 'ok 1' OR NOT (SELECT ativo AND email <> 'x@exemplo.invalid' FROM usuarios WHERE id = tec) THEN f := f || format('própria conta: campos travados falharam (%s); ', r); END IF;
   r := pg_temp.como(sup, format('UPDATE usuarios SET perfil = ''tecnico'' WHERE id = %L', alvo));

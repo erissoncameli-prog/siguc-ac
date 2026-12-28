@@ -3667,11 +3667,14 @@ quebra):
   do banco não está implementado (exigiria embutir `SERVICE_ROLE_KEY`
   num cron — anti-padrão que o projeto evita).
 
-- **Só o Super Admin cadastra usuário e muda perfil** (decisão do dono, migration 437, 28/12/2026): gatilho `usuarios_travar_campos_sensiveis`, policy de INSERT e a rotina
-  `admin-criar-usuario`. O Gestor edita os outros dados e desativa. Acesso de campo (brigadista, motorista, monitor) segue com quem cuida do módulo, pela rotina do servidor, que é a
-  única sem trava. Guarda: `supabase/tests/usuarios/10_perfil.sql`.
-- **Configurações só para o Super Admin** (decisão do dono, 28/12/2026): menu, página e banco. `config_sistema` é lida até sem login (logos, tela de entrada): nunca guardar nela dado
-  pessoal nem segredo.
+- **O menu Sistema inteiro é só do Super Admin** (decisões do dono, migrations 437 e 438, 28/12/2026): Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e
+  Saúde do Sistema, no menu, na página e no banco. Só ele cria conta, muda perfil, desativa, registra quem chefia, substituição e lotação. Tela nova ali = `perfis` do grupo +
+  `cadEntrar(['super_admin'])` + `is_super_admin()` na policy.
+  - Continuam para todos: ler nome, cargo, setor e quem chefia (várias telas usam) e cuidar do próprio perfil. Quem cuida do módulo segue criando o acesso de campo (brigadista,
+    motorista, monitor) pela rotina do servidor, a única sem trava, e trocando a foto pelo cadastro (`admin_atualizar_foto_usuario`).
+  - Link de outra tela para uma conta = `cadConta` (`js/cadastro.js`), que some para os outros.
+  - `config_sistema` é lida até sem login (logos, tela de entrada): nunca guardar nela dado pessoal nem segredo.
+  - Guardas: `supabase/tests/usuarios/` (10 e 20), `tests/menu-sistema.test.js`.
 
 **Regra permanente, vale a partir de agora**: policy nova que decide
 acesso a MÓDULO usa `pode_ver`/`pode_editar`, nunca `perfil = '...'`

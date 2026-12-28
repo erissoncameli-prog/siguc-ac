@@ -39,7 +39,7 @@ test('usuários: editar um brigadista não apaga nem troca o perfil dele', async
   expect(page.__servidor).toEqual([])
 })
 
-test('usuários: o e-mail é do Super Admin e muda pelo servidor; o gestor vê o campo travado', async ({ page }) => {
+test('usuários: o e-mail muda pelo servidor, não pela tabela', async ({ page }) => {
   await V.usuarios(page)
   await abrirItem(page, 'p1')   // nome com apóstrofo
   await acao(page, 'editar').click()
@@ -48,22 +48,6 @@ test('usuários: o e-mail é do Super Admin e muda pelo servidor; o gestor vê o
   await toast(page, 'Usuário atualizado')
   expect(page.__servidor).toEqual([{ fn: 'admin-editar-email-usuario', args: { usuario_id: 'p1', novo_email: 'ana.nova@exemplo.invalid' } }])
   expect(await args(page, 'usuarios.update')).toEqual([])
-})
-test('usuários: gestor não cria conta, não muda perfil, não redefine senha nem troca e-mail; o resto ele edita', async ({ page }) => {
-  await V.usuarios(page, { perfil: 'gestor' })
-  await expect(page.locator('#usr-frase')).toContainText('conta nova e perfil são com o Super Admin')
-  await expect(page.locator('[data-cad-novo]')).toHaveCount(0)
-  await abrirItem(page, 'p2')
-  await expect(page.locator('#usr-passo')).toContainText('Só o Super Admin redefine a senha')
-  await expect(acao(page, 'senha')).toHaveCount(0)
-  await acao(page, 'editar').click()
-  await expect(page.locator('#us-email')).toBeDisabled()
-  await expect(page.locator('#us-perfil')).toBeDisabled()
-  await expect(page.locator('#us-perfil-dica')).toHaveText('Só o Super Admin muda o perfil.')
-  await page.fill('#us-telefone', '(68) 90000-0009')
-  await ok(page).click()
-  await toast(page, 'Usuário atualizado')
-  expect(await args(page, 'usuarios.update')).toEqual([{ telefone: '(68) 90000-0009' }])
 })
 
 test('usuários: conta nova confere a senha, vai ao servidor com a lotação e avisa o que ficou de fora', async ({ page }) => {
@@ -196,21 +180,12 @@ test('estrutura: dizer onde a pessoa trabalha grava o setor principal; a aba Pes
   expect((await args(page, 'usuario_lotacoes.insert'))[0]).toMatchObject({ usuario_id: V.EU, unidade_org_id: 's3', principal: true, data_inicio: '2026-12-16', criado_por: V.EU })
 })
 
-test('estrutura: setor desativado pode voltar, e só o Super Admin mexe em setor e acesso', async ({ page }) => {
+test('estrutura: setor desativado pode voltar', async ({ page }) => {
   await V.estrutura(page)
   await abrirItem(page, 's5')
   await acao(page, 'ativar').click()
   await toast(page, 'Setor reativado')
   expect(await args(page, 'unidades_organizacionais.update')).toEqual([{ ativo: true }])
-})
-test('estrutura: o gestor registra chefia, mas não vê setor desativado, acesso nem credenciamento', async ({ page }) => {
-  await V.estrutura(page, { perfil: 'gestor' })
-  await expect(linha(page, 's3')).toBeVisible()
-  await expect(linha(page, 's5')).toHaveCount(0)
-  await expect(page.locator('.imt-modo')).toHaveCount(4)
-  await expect(novo(page)).toHaveCount(0)
-  await expect(acao(page, 'chefia')).toBeVisible()
-  await expect(acao(page, 'editar')).toHaveCount(0)
 })
 
 test('estrutura: credenciamento pede motivo para sair e leva de onde veio na renovação', async ({ page }) => {
@@ -371,6 +346,13 @@ test('brigadas: encerrar avisa que o acesso ao app continua', async ({ page }) =
   await toast(page, 'Vínculo encerrado')
   expect(await args(page, 'brigadistas.update')).toEqual([{ data_fim: '2026-12-16', status: 'encerrado' }])
   await expect(page.locator('#abrp-passo a')).toHaveAttribute('href', 'usuarios.html?item=conta-g1')
+})
+test('brigadas: só o Super Admin tem o caminho para a conta; o gestor lê a quem pedir', async ({ page }) => {
+  await V.brigadas(page, { perfil: 'gestor', busca: '?ver=pessoas&item=g1' })
+  await expect(page.locator('#abrp-ficha')).toContainText('O+')
+  await expect(page.locator('#abrp-lista a[href*="usuarios.html"], #abrp-ficha a[href*="usuarios.html"]')).toHaveCount(0)
+  await acao(page, 'encerrar').click()
+  await expect(page.locator('#abrp-passo')).toContainText('até o Super Admin desativar a conta')
 })
 
 test('brigadas: a foto de quem tem conta vale nos outros apps; sem conta fica no cadastro', async ({ page }) => {

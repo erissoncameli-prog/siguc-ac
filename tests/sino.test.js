@@ -174,7 +174,7 @@ test('para onde cada aviso leva e o "99+"', async ({ page }) => {
       resposta: L({ tipo: 'sistema', subtipo: 'resposta_solicitacao' }),
       acesso: ['acesso_pedido', 'acesso_aprovado', 'acesso_revogado'].map(subtipo => L({ tipo: 'sistema', subtipo })),
       fichaDevolvida: L({ tipo: 'sistema', subtipo: 'ficha_devolvida' }),
-      titular: ['super_admin', 'gestor'].map(p => { const antes = appState.perfil; appState.perfil = p; const r = L({ tipo: 'sistema', subtipo: 'solicitacao_titular' }); appState.perfil = antes; return r }),
+      titular: ['super_admin', 'gestor'].map(p => { const antes = appState.perfil; appState.perfil = p; const r = ['solicitacao_titular', 'credenciamento_vencimento'].map(subtipo => L({ tipo: 'sistema', subtipo })); appState.perfil = antes; return r }),
       semTela: L({ tipo: 'sistema', subtipo: 'outro' }),
       c5: window.SigucSino.sinoContagem(5), c150: window.SigucSino.sinoContagem(150),
     }
@@ -191,7 +191,7 @@ test('para onde cada aviso leva e o "99+"', async ({ page }) => {
     resposta: '../pages/meus-dados.html',
     acesso: Array(3).fill('../pages/socio-questionarios.html?ver=pedidos'),   // Diagnóstico Socioeconômico
     fichaDevolvida: '../pages/socio-app.html',
-    titular: ['../pages/configuracoes.html', null],   // só o Super Admin abre Configurações
+    titular: [['../pages/configuracoes.html', '../pages/estrutura-organizacional.html?ver=credenciamentos'], [null, null]],   // só o Super Admin abre o menu Sistema
     semTela: null,
     c5: '5', c150: '99+',
   })

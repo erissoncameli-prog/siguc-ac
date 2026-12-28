@@ -24,7 +24,6 @@ function usrSituacao(u, agora = Date.now()) {
 }
 const usrUC = u => u.unidades_conservacao ? `${u.unidades_conservacao.codigo} — ${u.unidades_conservacao.nome}` : ''
 const usrPerfil = p => USR_PERFIL[p] || p
-const usrEhSuper = () => USR.eu.perfil === 'super_admin'
 
 const usrDef = {
   campos: {
@@ -38,8 +37,8 @@ const usrDef = {
 
 const USR_CAMPOS = [
   { k: 'nome_completo', r: 'Nome completo', obr: true, largo: true, ver: false },
-  { k: 'email', r: 'E-mail', t: 'email', obr: true, largo: true, ph: 'nome@ac.gov.br', dica: 'É com ele que a pessoa entra.', trava: u => u && !usrEhSuper() ? 'É o login da pessoa. Só o Super Admin troca.' : '' },
-  { k: 'perfil', r: 'Perfil', t: 'escolha', obr: true, novo: 'visualizador', ops: USR_ESCOLHE.map(p => [p, USR_PERFIL[p]]), atual: u => usrPerfil(u.perfil), dica: 'O que a pessoa pode fazer. Na dúvida, escolha o menor.', trava: () => usrEhSuper() ? '' : 'Só o Super Admin muda o perfil.' },
+  { k: 'email', r: 'E-mail', t: 'email', obr: true, largo: true, ph: 'nome@ac.gov.br', dica: 'É com ele que a pessoa entra.' },
+  { k: 'perfil', r: 'Perfil', t: 'escolha', obr: true, novo: 'visualizador', ops: USR_ESCOLHE.map(p => [p, USR_PERFIL[p]]), atual: u => usrPerfil(u.perfil), dica: 'O que a pessoa pode fazer. Na dúvida, escolha o menor.' },
   { k: 'uc_id', r: 'UC de atuação', t: 'escolha', vazio: 'Todas as UCs', ops: () => USR.ucs.map(u => [u.id, `${u.codigo} — ${u.nome}`]), atual: usrUC, ver: u => esc(usrUC(u) || 'Todas') },
   { k: 'cargo', r: 'Cargo', ph: 'Analista Ambiental' },
   { k: 'telefone', r: 'Telefone', t: 'tel', ph: '(68) 99999-9999' },
@@ -48,14 +47,14 @@ const USR_CAMPOS = [
 ]
 
 async function usrIniciar() {
-  const eu = USR.eu = await cadEntrar(['super_admin', 'gestor'])
+  const eu = USR.eu = await cadEntrar(['super_admin'])
   if (!eu) return
   cadMontar(gerarLayout('Usuários', 'usuarios'), `<div class="imt-alto"><p class="imt-sub" id="usr-frase">Contas de acesso à plataforma, perfil e situação de cada pessoa.</p><div id="usr-acoes" class="imt-acoes"><a class="btn btn-secondary" href="historico-acessos.html">${bico('clock')} Histórico de acessos</a></div></div>
     <div id="usr-lista"></div>`)
   USR.tela = cadTela({
     id: 'usr', el: document.getElementById('usr-lista'), acoes: document.getElementById('usr-acoes'), chave: 'siguc_usuarios_tela', eu: eu.id,
     um: 'usuário', varios: 'usuários', buscar: 'Buscar nome, e-mail ou cargo…', def: usrDef, lista: () => USR.lista, agrupar: { situacao: 'Situação', perfil: 'Perfil' },
-    novo: usrEhSuper() && { rotulo: 'Novo usuário', abrir: usrNovo },   // o banco e o servidor recusam os outros (migration 437)
+    novo: { rotulo: 'Novo usuário', abrir: usrNovo },
     linha: u => ({ titulo: u.nome_completo, meta: esc([u.email, u.cargo].filter(Boolean).join(' · ')), sit: usrPerfil(u.perfil), nivel: u.ativo ? 'info' : 'neutro', extra: esc(u.ultimo_login ? `entrou em ${imtDataHora(u.ultimo_login)}` : '') }),
     titulo: u => u.nome_completo, sub: u => esc([usrPerfil(u.perfil), u.cargo].filter(Boolean).join(' · ')),
     sit: u => ({ bloqueada: ['Bloqueada por senha errada', 'erro'], nunca: ['Ainda não entrou no site', 'alerta'], ativa: ['Conta ativa', 'feito'], app: ['Usa só o app de campo', 'info'], desativada: ['Conta desativada', 'erro'] })[usrSituacao(u)],
@@ -74,19 +73,19 @@ async function usrCarregar(item) {
   USR.lista = us.data; USR.ucs = uc.data || []; USR.setores = st.data || []
   cadFalhas([[uc, 'As UCs'], [st, 'Os setores']])
   const ativas = USR.lista.filter(u => u.ativo), adm = ativas.filter(u => ['super_admin', 'gestor'].includes(u.perfil)).length
-  document.getElementById('usr-frase').textContent = [imtQtd(ativas.length, 'conta ativa', 'contas ativas'), imtQtd(USR.lista.length - ativas.length, 'desativada', 'desativadas'), `${adm} ${adm === 1 ? 'administra' : 'administram'} (Super Admin e Gestor)`, !usrEhSuper() && 'conta nova e perfil são com o Super Admin'].filter(Boolean).join(' · ')
+  document.getElementById('usr-frase').textContent = [imtQtd(ativas.length, 'conta ativa', 'contas ativas'), imtQtd(USR.lista.length - ativas.length, 'desativada', 'desativadas'), `${adm} ${adm === 1 ? 'administra' : 'administram'} (Super Admin e Gestor)`].join(' · ')
   USR.tela.desenhar(item)
 }
 
 function usrPasso(u) {
-  const s = usrSituacao(u), senha = usrEhSuper() ? { acao: 'senha', rotulo: 'Redefinir senha' } : {}, quem = usrEhSuper() ? '' : ' Só o Super Admin redefine a senha.'
-  if (s === 'bloqueada') return { texto: `Errou a senha 5 vezes. Pode tentar de novo às ${new Date(u.bloqueado_ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Se esqueceu, faça uma senha nova.${quem}`, ...senha }
-  if (s === 'nunca') return { texto: `A conta existe, mas a pessoa ainda não entrou no site. Se ela perdeu a senha inicial, faça outra.${quem}`, ...senha }
+  const s = usrSituacao(u), senha = { acao: 'senha', rotulo: 'Redefinir senha' }
+  if (s === 'bloqueada') return { texto: `Errou a senha 5 vezes. Pode tentar de novo às ${new Date(u.bloqueado_ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Se esqueceu, faça uma senha nova.`, ...senha }
+  if (s === 'nunca') return { texto: 'A conta existe, mas a pessoa ainda não entrou no site. Se ela perdeu a senha inicial, faça outra.', ...senha }
   if (s === 'desativada') return { texto: 'Sem acesso. O que a pessoa registrou continua guardado.', acao: 'ativar', rotulo: 'Reativar a conta' }
   return null
 }
 function usrCorpo(u) {
-  const botoes = cadBtn('editar', 'Editar') + (usrEhSuper() && !['bloqueada', 'nunca'].includes(usrSituacao(u)) ? cadBtn('senha', 'Redefinir senha') : '') + (u.ativo ? cadBtn('desativar', 'Desativar') : '')
+  const botoes = cadBtn('editar', 'Editar') + (!['bloqueada', 'nunca'].includes(usrSituacao(u)) ? cadBtn('senha', 'Redefinir senha') : '') + (u.ativo ? cadBtn('desativar', 'Desativar') : '')
   return cadFicha(USR_CAMPOS, u, { botoes })
     + imtSec('Acesso', imtDl([['Última entrada', u.ultimo_login ? esc(imtDataHora(u.ultimo_login)) : 'Nenhuma no site'], ['Senha', u.deve_trocar_senha ? 'Provisória: vai trocar na próxima entrada' : 'Já trocada pela pessoa'], ['Conta criada em', u.criado_em ? esc(formatData(u.criado_em)) : '']])
       + `<div class="imt-docs">${cadLink(`historico-acessos.html?usuario_id=${encodeURIComponent(u.id)}&nome=${encodeURIComponent(u.nome_completo)}`, 'Histórico de acessos')}</div>`)

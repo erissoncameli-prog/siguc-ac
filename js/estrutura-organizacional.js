@@ -2,7 +2,7 @@
 // Listas e fichas na peça comum (js/cadastro.js). Regras do acesso: docs/acesso-por-organograma.md.
 // O cargo de chefia nasce sozinho com o setor (gatilho no banco) e só aceita uma pessoa por vez: trocar = fechar a chefia atual e abrir a nova.
 
-const EST = { setores: [], cargos: [], cargosTodos: [], pessoas: [], ocupacoes: [], subst: [], lotacoes: [], modulos: [], donos: [], cred: [], T: {}, abas: null, eu: null, super: false, chefia: false, lota: false }
+const EST = { setores: [], cargos: [], cargosTodos: [], pessoas: [], ocupacoes: [], subst: [], lotacoes: [], modulos: [], donos: [], cred: [], T: {}, abas: null, eu: null }
 
 const EST_TIPO = { secretaria: 'Secretaria', diretoria: 'Diretoria', departamento: 'Departamento', coordenacao: 'Coordenação', divisao: 'Divisão', setor: 'Setor', nucleo: 'Núcleo' }
 const EST_NIVEL = { secretario: 'Secretário', diretor: 'Diretor', coordenador: 'Coordenador', chefe_deuc: 'Chefe de departamento', gestor_uc: 'Gestor de UC', analista_uc: 'Analista', pesquisador_externo: 'Pesquisador' }
@@ -120,49 +120,44 @@ const EST_CAMPOS_CRED = [
 
 // ── Página ──────────────────────────────────────────────────────────
 async function estIniciar() {
-  const eu = EST.eu = await cadEntrar()
+  const eu = EST.eu = await cadEntrar(['super_admin'])
   if (!eu) return
-  EST.super = eu.perfil === 'super_admin'
-  EST.chefia = EST.super || eu.perfil === 'gestor'
-  EST.lota = EST.super || eu.perfil === 'diretor'
   cadMontar(gerarLayout('Estrutura Organizacional', 'estrutura-organizacional'), imtAbasHTML('est', 'O que ver', [
     { id: 'setores', rotulo: 'Setores', icone: 'building' }, { id: 'pessoas', rotulo: 'Pessoas', icone: 'users' }, { id: 'substituicoes', rotulo: 'Substituições', icone: 'swap' }, { id: 'organograma', rotulo: 'Organograma', icone: 'layers' },
-    ...(EST.super ? [{ id: 'acesso', rotulo: 'Acesso por setor', icone: 'shield' }, { id: 'credenciamentos', rotulo: 'Credenciamentos', icone: 'key' }] : [])]))
+    { id: 'acesso', rotulo: 'Acesso por setor', icone: 'shield' }, { id: 'credenciamentos', rotulo: 'Credenciamentos', icone: 'key' }]))
   const comum = { acoes: document.getElementById('est-acoes'), eu: eu.id }, onde = id => document.getElementById('est-' + id)
   const T = EST.T
   T.setores = cadTela({ ...comum, id: 'ests', el: onde('setores'), chave: 'siguc_estrutura_tela', um: 'setor', varios: 'setores', buscar: 'Buscar setor ou quem chefia…',
-    def: estDefs.setores, lista: () => EST.setores, agrupar: { chefia: 'Chefia', pai: 'Faz parte de' }, novo: EST.super ? { rotulo: 'Novo setor', abrir: () => estSetorForm() } : null,
+    def: estDefs.setores, lista: () => EST.setores, agrupar: { chefia: 'Chefia', pai: 'Faz parte de' }, novo: { rotulo: 'Novo setor', abrir: () => estSetorForm() },
     linha: s => { const c = estCargo(s) || {}, q = estChefia(s); return { titulo: estNome(s), meta: esc([EST_TIPO[s.tipo] || s.tipo, s.pai_id ? 'faz parte de ' + ((estSetor(s.pai_id) || {}).sigla || '—') : 'no topo'].join(' · ')),
       sit: { vago: 'Sem chefia', interino: c.substituto_nome, ok: c.titular_nome, inativa: 'Desativado' }[q], nivel: { vago: 'erro', interino: 'info', ok: 'neutro', inativa: 'neutro' }[q], extra: q === 'interino' ? `no lugar de ${esc(c.titular_nome || '—')}` : '' } },
     cabeca: s => s.sigla, titulo: s => s.nome, sub: s => esc(EST_TIPO[s.tipo] || s.tipo),
     sit: s => ({ vago: ['Sem chefia', 'erro'], interino: ['Com substituto agora', 'info'], ok: ['Com chefia', 'feito'], inativa: ['Desativado', 'neutro'] })[estChefia(s)], passo: estSetorPasso, corpo: estSetorCorpo, acao: estSetorAcao })
   T.pessoas = cadTela({ ...comum, id: 'estp', el: onde('pessoas'), chave: 'siguc_estrutura_pessoas_tela', um: 'pessoa', varios: 'pessoas', fem: true, buscar: 'Buscar pessoa ou setor…',
-    def: estDefs.pessoas, lista: () => EST.pessoas, agrupar: { lotacao: 'Lotação', grupo: 'Setor' }, novo: EST.lota ? { rotulo: 'Nova lotação', abrir: () => estLotar() } : null,
+    def: estDefs.pessoas, lista: () => EST.pessoas, agrupar: { lotacao: 'Lotação', grupo: 'Setor' }, novo: { rotulo: 'Nova lotação', abrir: () => estLotar() },
     linha: p => { const l = estLotacoesDe(p.id), q = estLotacao(p); return { titulo: p.nome_completo, meta: esc(p.cargo || p.email), sit: q === 'com' ? l.map(x => x.sigla).join(', ') : q === 'sem' ? 'Sem lotação' : 'Brigadista', nivel: { com: 'neutro', sem: 'erro', campo: 'neutro' }[q], extra: l.some(x => x.chefia) ? 'Chefia' : '' } },
     titulo: p => p.nome_completo, sub: p => esc(p.cargo || p.email), sit: p => ({ com: ['Com lotação', 'feito'], sem: ['Falta dizer onde trabalha', 'erro'], campo: ['Brigadista: usa só o app', 'info'] })[estLotacao(p)], passo: estPessoaPasso, corpo: estPessoaCorpo, acao: estPessoaAcao })
   T.substituicoes = cadTela({ ...comum, id: 'estd', el: onde('substituicoes'), chave: 'siguc_estrutura_subst_tela', um: 'substituição', varios: 'substituições', fem: true, buscar: 'Buscar pessoa ou cargo…',
     vazia: 'Nenhuma substituição registrada. Use quando quem chefia sai de férias ou viaja.',
-    def: estDefs.subst, lista: () => EST.subst, agrupar: { quando: 'Quando', motivo: 'Motivo' }, novo: EST.chefia ? { rotulo: 'Nova substituição', abrir: () => estSubstituir() } : null,
+    def: estDefs.subst, lista: () => EST.subst, agrupar: { quando: 'Quando', motivo: 'Motivo' }, novo: { rotulo: 'Nova substituição', abrir: () => estSubstituir() },
     linha: d => { const q = estSubst(d); return { titulo: `${estQuem(d.delegado)} no lugar de ${estQuem(d.delegante)}`, meta: esc((d.cargos || {}).denominacao || ''), sit: q === 'fim' ? 'Encerrada' : `${q === 'agora' ? 'Até' : 'De'} ${formatData(q === 'agora' ? d.data_fim : d.data_inicio)}`, nivel: { agora: 'info', depois: 'neutro', fim: 'neutro' }[q], extra: esc(EST_MOTIVO[d.motivo] || '') } },
     titulo: d => `${estQuem(d.delegado)} no lugar de ${estQuem(d.delegante)}`, sub: d => esc((d.cargos || {}).denominacao || ''), sit: d => ({ agora: [`Vale até ${formatData(d.data_fim)}`, 'info'], depois: [`Começa em ${formatData(d.data_inicio)}`, 'neutro'], fim: ['Encerrada', 'neutro'] })[estSubst(d)],
-    corpo: d => cadFicha(EST_CAMPOS_SUBST, { ...d }, { titulo: 'Substituição', botoes: EST.super && estSubst(d) !== 'fim' ? cadBtn('encerrar', 'Encerrar agora') : '' }),
+    corpo: d => cadFicha(EST_CAMPOS_SUBST, { ...d }, { titulo: 'Substituição', botoes: estSubst(d) !== 'fim' ? cadBtn('encerrar', 'Encerrar agora') : '' }),
     acao: async (a, d) => {
       if (!(await sigucConfirmar({ titulo: 'Encerrar esta substituição?', texto: `${estQuem(d.delegado)} deixa de responder pelo cargo a partir de agora.`, ok: 'Encerrar', perigo: true }))) return
       estFeito(await cadTabela('delegacoes_temporarias', d, { ativa: false, data_fim: imtDia() }), 'Substituição encerrada.', d.id)
     } })
-  if (EST.super) {
-    T.acesso = cadTela({ ...comum, id: 'esta', el: onde('acesso'), chave: 'siguc_estrutura_acesso_tela', um: 'tela', varios: 'telas', fem: true, buscar: 'Buscar tela ou setor…', def: estDefs.acesso, lista: () => EST.modulos, agrupar: { dono: 'Setor dono', setor: 'Setor' },
-      pe: () => '<div class="imt-pe-texto"><p>Diz de qual setor é cada tela. Quem trabalha nele, ou em setor abaixo, recebe o nível marcado; quem chefia acima só vê.</p></div>',
-      linha: m => { const d = estDonos(m); return { titulo: m.nome, meta: esc(m.grupo), sit: d.length ? d.map(x => x.unidade_sigla).join(', ') : 'Sem setor dono', nivel: d.length ? 'info' : 'neutro', extra: m.exige_lotacao ? 'Já vale' : '' } },
-      titulo: m => m.nome, sub: m => esc(m.grupo), sit: m => m.exige_lotacao ? ['Já vale: entra quem é do setor dono', 'feito'] : ['Ainda vale o perfil de cada um', 'neutro'],
-      corpo: m => imtSec('Setores donos', cadLinhas(estDonos(m).map(d => [esc(estNome({ sigla: d.unidade_sigla, nome: d.unidade_nome })), esc(EST_ACESSO[d.nivel_concedido] || d.nivel_concedido) + (d.observacoes ? ' · ' + esc(d.observacoes) : ''), cadBtn('tirar', 'Tirar', ` data-id="${esc(d.id)}" aria-label="Tirar ${esc(d.unidade_sigla)}"`)]), m.exige_lotacao ? 'Nenhum setor. Sem dono, vale o perfil de cada um.' : 'Nenhum setor.') + `<div class="imt-docs">${cadBtn('dono', 'Dar a um setor')}</div>`),
-      acao: estAcessoAcao })
-    T.credenciamentos = cadTela({ ...comum, id: 'estc', el: onde('credenciamentos'), chave: 'siguc_estrutura_cred_tela', um: 'credenciamento', varios: 'credenciamentos', buscar: 'Buscar pessoa ou tela…', def: estDefs.cred, lista: () => EST.cred, agrupar: { situacao: 'Situação', modulo: 'Tela' },
-      novo: { rotulo: 'Conceder', abrir: () => estCredenciar() }, vazia: 'Nenhum credenciamento. Use só para exceção: alguém de outro setor que precisa de uma tela por um tempo.',
-      linha: c => { const q = estCred(c); return { titulo: c.usuario_nome, meta: esc(`${c.modulo_nome} · ${EST_ACESSO[c.nivel] || c.nivel}`), sit: { vence: `Vence em ${imtQtd(c.dias_restantes, 'dia', 'dias')}`, ativo: `Até ${formatData(c.data_fim)}`, agendado: `Começa em ${formatData(c.data_inicio)}`, expirado: 'Vencido', revogado: 'Revogado' }[q], nivel: { vence: 'alerta', ativo: 'feito' }[q] || 'neutro' } },
-      titulo: c => c.usuario_nome, sub: c => esc(`${c.modulo_nome} · ${EST_ACESSO[c.nivel] || c.nivel}`), sit: c => ({ vence: [`Vence em ${imtQtd(c.dias_restantes, 'dia', 'dias')}`, 'alerta'], ativo: [`Ativo até ${formatData(c.data_fim)}`, 'feito'], agendado: [`Começa em ${formatData(c.data_inicio)}`, 'neutro'], expirado: ['Vencido', 'neutro'], revogado: ['Revogado', 'erro'] })[estCred(c)],
-      passo: c => estCred(c) === 'vence' ? { texto: 'Se a pessoa ainda precisa desta tela, renove. Senão, deixe vencer: o acesso some sozinho.', acao: 'renovar', rotulo: 'Renovar' } : null, corpo: estCredCorpo, acao: estCredAcao })
-  }
+  T.acesso = cadTela({ ...comum, id: 'esta', el: onde('acesso'), chave: 'siguc_estrutura_acesso_tela', um: 'tela', varios: 'telas', fem: true, buscar: 'Buscar tela ou setor…', def: estDefs.acesso, lista: () => EST.modulos, agrupar: { dono: 'Setor dono', setor: 'Setor' },
+    pe: () => '<div class="imt-pe-texto"><p>Diz de qual setor é cada tela. Quem trabalha nele, ou em setor abaixo, recebe o nível marcado; quem chefia acima só vê.</p></div>',
+    linha: m => { const d = estDonos(m); return { titulo: m.nome, meta: esc(m.grupo), sit: d.length ? d.map(x => x.unidade_sigla).join(', ') : 'Sem setor dono', nivel: d.length ? 'info' : 'neutro', extra: m.exige_lotacao ? 'Já vale' : '' } },
+    titulo: m => m.nome, sub: m => esc(m.grupo), sit: m => m.exige_lotacao ? ['Já vale: entra quem é do setor dono', 'feito'] : ['Ainda vale o perfil de cada um', 'neutro'],
+    corpo: m => imtSec('Setores donos', cadLinhas(estDonos(m).map(d => [esc(estNome({ sigla: d.unidade_sigla, nome: d.unidade_nome })), esc(EST_ACESSO[d.nivel_concedido] || d.nivel_concedido) + (d.observacoes ? ' · ' + esc(d.observacoes) : ''), cadBtn('tirar', 'Tirar', ` data-id="${esc(d.id)}" aria-label="Tirar ${esc(d.unidade_sigla)}"`)]), m.exige_lotacao ? 'Nenhum setor. Sem dono, vale o perfil de cada um.' : 'Nenhum setor.') + `<div class="imt-docs">${cadBtn('dono', 'Dar a um setor')}</div>`),
+    acao: estAcessoAcao })
+  T.credenciamentos = cadTela({ ...comum, id: 'estc', el: onde('credenciamentos'), chave: 'siguc_estrutura_cred_tela', um: 'credenciamento', varios: 'credenciamentos', buscar: 'Buscar pessoa ou tela…', def: estDefs.cred, lista: () => EST.cred, agrupar: { situacao: 'Situação', modulo: 'Tela' },
+    novo: { rotulo: 'Conceder', abrir: () => estCredenciar() }, vazia: 'Nenhum credenciamento. Use só para exceção: alguém de outro setor que precisa de uma tela por um tempo.',
+    linha: c => { const q = estCred(c); return { titulo: c.usuario_nome, meta: esc(`${c.modulo_nome} · ${EST_ACESSO[c.nivel] || c.nivel}`), sit: { vence: `Vence em ${imtQtd(c.dias_restantes, 'dia', 'dias')}`, ativo: `Até ${formatData(c.data_fim)}`, agendado: `Começa em ${formatData(c.data_inicio)}`, expirado: 'Vencido', revogado: 'Revogado' }[q], nivel: { vence: 'alerta', ativo: 'feito' }[q] || 'neutro' } },
+    titulo: c => c.usuario_nome, sub: c => esc(`${c.modulo_nome} · ${EST_ACESSO[c.nivel] || c.nivel}`), sit: c => ({ vence: [`Vence em ${imtQtd(c.dias_restantes, 'dia', 'dias')}`, 'alerta'], ativo: [`Ativo até ${formatData(c.data_fim)}`, 'feito'], agendado: [`Começa em ${formatData(c.data_inicio)}`, 'neutro'], expirado: ['Vencido', 'neutro'], revogado: ['Revogado', 'erro'] })[estCred(c)],
+    passo: c => estCred(c) === 'vence' ? { texto: 'Se a pessoa ainda precisa desta tela, renove. Senão, deixe vencer: o acesso some sozinho.', acao: 'renovar', rotulo: 'Renovar' } : null, corpo: estCredCorpo, acao: estCredAcao })
   EST.abas = cadAbas(T, { organograma: () => {} })
   onde('organograma').addEventListener('click', ev => {
     const b = ev.target.closest('[data-setor]'), d = ev.target.closest('.est-dobra')
@@ -176,7 +171,6 @@ async function estIniciar() {
 async function estIr(aba, item) { if (await EST.abas.ir(aba)) EST.T[aba].abrir(item) }
 
 async function estCarregar(item) {
-  const vazio = { data: [] }, S = EST.super
   const [ca, cg, us, oc, dl, un, lo, mo, dn, cr] = await Promise.all([
     db.from('cargos_atuais').select('*'),
     db.from('cargos').select('*,unidades_organizacionais(sigla,nome)').eq('ativo', true).order('nivel'),
@@ -185,14 +179,13 @@ async function estCarregar(item) {
     db.from('delegacoes_temporarias').select('*,cargos(denominacao),delegante:usuarios!delegacoes_temporarias_delegante_id_fkey(nome_completo),delegado:usuarios!delegacoes_temporarias_delegado_id_fkey(nome_completo)').order('data_inicio', { ascending: false }),
     db.from('unidades_organizacionais').select('*').order('criado_em'),
     db.from('vw_lotacoes_vigentes').select('*'),
-    S ? db.from('modulos').select('id,chave,nome,grupo,exige_lotacao').eq('ativo', true).order('grupo').order('ordem') : vazio,
-    S ? db.from('vw_modulo_unidades').select('*') : vazio,
-    S ? db.from('vw_credenciamentos').select('*').order('concedido_em', { ascending: false }) : vazio,
+    db.from('modulos').select('id,chave,nome,grupo,exige_lotacao').eq('ativo', true).order('grupo').order('ordem'),
+    db.from('vw_modulo_unidades').select('*'),
+    db.from('vw_credenciamentos').select('*').order('concedido_em', { ascending: false }),
   ])
   cadFalhas([[un, 'Os setores'], [ca, 'As chefias'], [us, 'As pessoas'], [lo, 'As lotações'], [dl, 'As substituições'], [mo, 'As telas'], [dn, 'Os setores donos'], [cr, 'Os credenciamentos']])
   const d = r => r.data || []
-  Object.assign(EST, { cargos: d(ca), cargosTodos: d(cg), pessoas: d(us), ocupacoes: d(oc), subst: d(dl), lotacoes: d(lo), modulos: d(mo), donos: d(dn), cred: d(cr) })
-  EST.setores = d(un).filter(s => s.ativo || S)   // desativado só para quem pode reativar
+  Object.assign(EST, { setores: d(un), cargos: d(ca), cargosTodos: d(cg), pessoas: d(us), ocupacoes: d(oc), subst: d(dl), lotacoes: d(lo), modulos: d(mo), donos: d(dn), cred: d(cr) })
   const vagos = EST.setores.filter(s => estChefia(s) === 'vago').length, sem = EST.pessoas.filter(p => estLotacao(p) === 'sem').length
   document.getElementById('est-frase').textContent = [imtQtd(EST.setores.filter(s => s.ativo).length, 'setor', 'setores'), `${vagos} sem chefia`, `${imtQtd(sem, 'pessoa', 'pessoas')} sem lotação`].join(' · ')
   imtContar('est-n-setores', vagos, 'Sem chefia'); imtContar('est-n-pessoas', sem, 'Sem lotação'); imtContar('est-n-substituicoes', EST.subst.filter(x => estSubst(x) === 'agora').length, 'Valendo agora'); imtContar('est-n-credenciamentos', EST.cred.filter(c => estCred(c) === 'vence').length, 'Vencendo')
@@ -214,16 +207,16 @@ function estOrganograma() {
 
 // ── Setor ───────────────────────────────────────────────────────────
 function estSetorPasso(s) {
-  if (estChefia(s) === 'vago') return EST.chefia ? { texto: 'Ninguém chefia este setor. Registre quem foi nomeado.', acao: 'chefia', rotulo: 'Registrar quem chefia' } : { texto: 'Ninguém chefia este setor.' }
-  if (estChefia(s) === 'inativa') return EST.super ? { texto: 'O setor está fora do organograma.', acao: 'ativar', rotulo: 'Reativar o setor' } : null
+  if (estChefia(s) === 'vago') return { texto: 'Ninguém chefia este setor. Registre quem foi nomeado.', acao: 'chefia', rotulo: 'Registrar quem chefia' }
+  if (estChefia(s) === 'inativa') return { texto: 'O setor está fora do organograma.', acao: 'ativar', rotulo: 'Reativar o setor' }
   return null
 }
 function estSetorCorpo(s) {
   const c = estCargo(s) || {}, oc = EST.ocupacoes.filter(o => o.cargo_id === c.cargo_id), hoje = imtDia(), q = estChefia(s)
   const antes = oc.filter(o => o.data_fim && o.data_fim < hoje), gente = EST.lotacoes.filter(l => l.unidade_org_id === s.id), abaixo = EST.setores.filter(x => x.pai_id === s.id && x.ativo), telas = EST.donos.filter(d => d.unidade_org_id === s.id)
   return imtSec('Chefia', imtDl([['Cargo', esc(c.denominacao || '')], ['Titular', esc(c.titular_nome || 'Vago')], ['Desde', c.titular_desde ? esc(formatData(c.titular_desde)) : ''], ['Portaria', esc(c.portaria_nomeacao || '')], ['No lugar agora', c.substituto_nome ? esc(`${c.substituto_nome}, até ${formatData(c.delegacao_fim)}`) : ''], ['Nível', esc(EST_NIVEL[c.nivel] || c.nivel || '')], ['Símbolo', esc(c.simbolo || '')]])
-      + `<div class="imt-docs">${EST.chefia && s.ativo && c.titular_id ? cadBtn('chefia', 'Trocar quem chefia') + cadBtn('vagar', 'Deixou o cargo') + cadBtn('substituir', 'Registrar substituição') : ''}</div>`)
-    + cadFicha(EST_CAMPOS_SETOR, s, { titulo: 'Setor', botoes: EST.super ? cadBtn('editar', 'Editar') + (s.ativo ? cadBtn('desativar', 'Desativar') : '') : '' })
+      + `<div class="imt-docs">${s.ativo && c.titular_id ? cadBtn('chefia', 'Trocar quem chefia') + cadBtn('vagar', 'Deixou o cargo') + cadBtn('substituir', 'Registrar substituição') : ''}</div>`)
+    + cadFicha(EST_CAMPOS_SETOR, s, { titulo: 'Setor', botoes: cadBtn('editar', 'Editar') + (s.ativo ? cadBtn('desativar', 'Desativar') : '') })
     + imtSec('Quem trabalha aqui', q === 'inativa' ? '' : cadLinhas(gente.map(l => [esc(l.usuario_nome), `Desde ${esc(formatData(l.data_inicio))}${l.principal ? '' : ' · não é o principal'}`, cadBtn('pessoa', 'Abrir', ` data-id="${esc(l.usuario_id)}" aria-label="Abrir ${esc(l.usuario_nome)}"`)]), 'Ninguém lotado, além de quem chefia.'))
     + imtSec('Setores que fazem parte', abaixo.length ? cadLinhas(abaixo.map(x => [esc(estNome(x)), esc((estCargo(x) || {}).titular_nome || 'Sem chefia'), cadBtn('setor', 'Abrir', ` data-id="${esc(x.id)}" aria-label="Abrir ${esc(x.sigla)}"`)])) : '')
     + imtSec('Telas deste setor', telas.length ? cadLinhas(telas.map(d => [esc(d.modulo_nome), esc(EST_ACESSO[d.nivel_concedido] || d.nivel_concedido)])) : '')
@@ -271,14 +264,14 @@ function estSubstituir(c) {
 }
 
 // ── Pessoa ──────────────────────────────────────────────────────────
-const estPessoaPasso = p => estLotacao(p) !== 'sem' ? null : { texto: 'O SIGUC ainda não sabe em que setor esta pessoa trabalha. Sem isso, algumas telas não abrem para ela.', ...(EST.lota ? { acao: 'lotar', rotulo: 'Dizer onde trabalha' } : {}) }
+const estPessoaPasso = p => estLotacao(p) !== 'sem' ? null : { texto: 'O SIGUC ainda não sabe em que setor esta pessoa trabalha. Sem isso, algumas telas não abrem para ela.', acao: 'lotar', rotulo: 'Dizer onde trabalha' }
 function estPessoaCorpo(p) {
   const cred = EST.cred.filter(c => c.usuario_id === p.id && ['ativo', 'agendado'].includes(c.situacao))
   return imtSec('Onde trabalha', cadLinhas(estLotacoesDe(p.id).map(l => [esc(estNome(l)), esc([l.chefia ? 'Chefia' : l.principal ? 'Principal' : '', l.desde ? 'desde ' + formatData(l.desde) : '', l.portaria, l.obs].filter(Boolean).join(' · ')),
-      l.chefia ? cadBtn('setor', 'Ver o setor', ` data-sigla="${esc(l.sigla)}"`) : EST.lota ? cadBtn('encerrar', 'Encerrar', ` data-id="${esc(l.id)}" aria-label="Encerrar a lotação em ${esc(l.sigla)}"`) : '']), 'Nenhum setor.')
-      + `<div class="imt-docs">${EST.lota && estLotacao(p) !== 'sem' ? cadBtn('lotar', 'Nova lotação') : ''}</div>`)
+      l.chefia ? cadBtn('setor', 'Ver o setor', ` data-sigla="${esc(l.sigla)}"`) : cadBtn('encerrar', 'Encerrar', ` data-id="${esc(l.id)}" aria-label="Encerrar a lotação em ${esc(l.sigla)}"`)]), 'Nenhum setor.')
+      + `<div class="imt-docs">${estLotacao(p) !== 'sem' ? cadBtn('lotar', 'Nova lotação') : ''}</div>`)
     + imtSec('Telas liberadas por exceção', cred.length ? cadLinhas(cred.map(c => [esc(c.modulo_nome), esc(`${EST_ACESSO[c.nivel] || c.nivel}, até ${formatData(c.data_fim)}`), cadBtn('cred', 'Abrir', ` data-id="${esc(c.id)}"`)])) : '')
-    + imtSec('Contato', imtDl([['E-mail', esc(p.email || '')]]) + (EST.chefia ? `<div class="imt-docs">${cadLink('usuarios.html?item=' + encodeURIComponent(p.id), 'Abrir em Usuários')}</div>` : ''))
+    + imtSec('Contato', imtDl([['E-mail', esc(p.email || '')]]) + `<div class="imt-docs">${cadLink('usuarios.html?item=' + encodeURIComponent(p.id), 'Abrir em Usuários')}</div>`)
 }
 async function estPessoaAcao(acao, p, botao) {
   if (acao === 'lotar') estLotar(p)

@@ -172,7 +172,7 @@ function socEquipeSec(c) {
   const com = c.pessoas.filter(p => papeis(p).length), sem = c.pessoas.length - com.length
   return imtSec('Equipe', cadLinhas(com.map(p => [esc(p.nome), esc(papeis(p).join(' · ')), cadBtn('papel', 'Mudar', ` data-p="${esc(p.usuario_id)}" aria-label="Mudar o papel de ${esc(p.nome)}"`)]), 'Ninguém tem papel neste questionário ainda.')
     + (sem ? `<div class="imt-docs">${cadBtn('papel', 'Dar papel a alguém')}</div>` : '')
-    + `<p class="imt-nota">${c.pessoas.length ? `Aparecem só as pessoas do ${esc(c.departamento_sigla)}.` : `Ninguém está lotado no ${esc(c.departamento_sigla)}.`} Quem falta precisa da lotação, em Estrutura Organizacional. Quem é de outro departamento pede acesso.</p>`)
+    + `<p class="imt-nota">${c.pessoas.length ? `Aparecem só as pessoas do ${esc(c.departamento_sigla)}.` : `Ninguém está lotado no ${esc(c.departamento_sigla)}.`} Quem falta precisa da lotação, que o Super Admin registra. Quem é de outro departamento pede acesso.</p>`)
 }
 function socAcessosSec(c) {
   const l = SOC.acessos.filter(a => a.instrumento_id === c.id && a.usuario_id !== SOC.eu), vale = l.filter(a => ['vigor', 'decidir', 'gestor'].includes(socPedSit(a)))

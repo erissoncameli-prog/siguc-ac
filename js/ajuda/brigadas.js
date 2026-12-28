@@ -94,7 +94,7 @@
         { slug: 'brig-contrato', titulo: 'Contrato que terminou', icone: 'clock', versao: 1, soMostrar: true, passos: [
           { titulo: 'Quem está assim', alvo: '#abrp-grupos', dentro: abr('pessoas'), texto: 'O grupo **Contrato terminado** mostra quem passou da data de fim e segue como ativo.' },
           { titulo: 'Continua na brigada?', texto: 'Na ficha, **Renovar o contrato** pede só a nova data.' },
-          { titulo: 'Saiu?', texto: '**Encerrar o vínculo** guarda a data e o motivo. O acesso ao app **continua**: para tirar, desative a conta em **Usuários**. A ficha traz o caminho.' },
+          { titulo: 'Saiu?', texto: '**Encerrar o vínculo** guarda a data e o motivo. O acesso ao app **continua** até o Super Admin desativar a conta: avise quando alguém sair.' },
         ] },
       ],
     },

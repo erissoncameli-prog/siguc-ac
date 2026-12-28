@@ -5,8 +5,10 @@
 
 ## Estado atual — 28/12/2026
 
-- **Só o Super Admin cadastra usuário e muda perfil (28/12, pedido do dono)**: migration 437 JÁ aplicada (`supabase/tests/usuarios/10_perfil.sql` passou). O Gestor continua editando cargo,
-  telefone e UC e desativando contas. Tela Usuários e rotina `admin-criar-usuario` na `main`. Configurações saiu do menu de quem não é Super Admin (a página e o banco já recusavam).
+- **O menu Sistema só para o Super Admin (28/12, pedido do dono)**: Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e Saúde do Sistema. PRONTO NO RAMO, falta o
+  "sim" para aplicar a migration 438 e publicar na `main` (as duas coisas juntas: só o banco deixaria o Gestor com botões que falham). Ensaio da 438 em produção passou, desfeito no fim.
+  Efeito: férias e troca de chefia passam a ser registradas só pelos 3 Super Admins, e delas dependem os avisos e as demandas ao IMAC.
+- **Só o Super Admin cadastra usuário e muda perfil (28/12, pedido do dono)**: migration 437 JÁ aplicada (`supabase/tests/usuarios/10_perfil.sql` passou). Tela Usuários e rotina `admin-criar-usuario` na `main`. Configurações saiu do menu de quem não é Super Admin (a página e o banco já recusavam).
   **Achado, não mudado**: `config_sistema` é lida sem login; a lista de e-mails do relatório de rios (hoje vazia) ficaria visível se fosse preenchida.
 - **Mais seis cadastros em colunas (28/12, na `main` com o "sim" do dono)**: 2ª parte da etapa 5 do plano
   `docs/visual/plano-listas.md`: Veículos e Motoristas, Contratos, Inspeções, Pontos e Laboratórios da Água, Plataformas de Coleta e Questionários. Ajuda das seis refeita. Sem

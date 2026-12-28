@@ -25,7 +25,7 @@ const POR_PAGINA = 50
 ;(async function () {
   const usuario = await carregarUsuario()
   if (!usuario) { window.location.href = '../index.html'; return }
-  if (!['super_admin','gestor'].includes(usuario.perfil)) { window.location.href = 'dashboard.html'; return }
+  if (usuario.perfil !== 'super_admin') { window.location.href = 'dashboard.html'; return }
 
   const params = new URLSearchParams(window.location.search)
   _usuarioFiltro = params.get('usuario_id') || null

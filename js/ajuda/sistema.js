@@ -14,7 +14,7 @@
       partes: [
         { titulo: 'A lista', alvo: '#usr-grupos', texto: 'As contas ficam separadas pela situação: quem está com a entrada bloqueada, quem nunca entrou, quem usa e quem foi desativado.' },
         { titulo: 'A ficha', alvo: '#usr-ficha', dentro: ficha('usr'), texto: 'Mostra o perfil, a UC, a última entrada e a foto. Tudo o que se faz com a conta está aqui.' },
-        { titulo: 'Quem pode o quê', texto: 'Só o **Super Admin** cria conta, muda o perfil, troca o e-mail e redefine a senha. O **Gestor** edita os outros dados e desativa a conta.' },
+        { titulo: 'Quem pode o quê', texto: 'Só o **Super Admin** vê o menu **Sistema** e mexe nas contas. Cada pessoa cuida da própria foto e da própria senha em **Meu perfil**.' },
         { titulo: 'Perfil não é setor', texto: 'O **perfil** diz o que a pessoa pode fazer. O **setor** onde ela trabalha fica em Estrutura Org., na aba **Pessoas**.' },
         { titulo: 'Equipe de campo', texto: 'Brigadistas e monitores são cadastrados em Administrar, dentro de Brigadas e do Biomonitor.' },
       ],
@@ -31,7 +31,7 @@
         ] },
         { slug: 'usuario-saiu', titulo: 'Senha esquecida ou pessoa que saiu', icone: 'key', versao: 2, soMostrar: true, passos: [
           { titulo: 'Ache a pessoa', alvo: '#usr-lista .imt-busca', texto: 'Busque pelo nome ou e-mail e clique nela.' },
-          { titulo: 'Esqueceu a senha?', alvo: '#usr-ficha', dentro: ficha('usr'), texto: '**Redefinir senha** cria uma nova. Só o Super Admin vê este botão. Confirme antes quem está pedindo.' },
+          { titulo: 'Esqueceu a senha?', alvo: '#usr-ficha', dentro: ficha('usr'), texto: '**Redefinir senha** cria uma nova. Confirme antes quem está pedindo.' },
           { titulo: 'Saiu da SEMA?', texto: '**Desativar** tira o acesso e guarda tudo o que ela registrou. Se voltar, é só reativar.' },
           { titulo: 'Quer ver quando entrou?', alvo: '[href="historico-acessos.html"]', texto: 'O **Histórico de acessos** mostra as entradas e as tentativas erradas.' },
         ] },
@@ -137,7 +137,7 @@
         { titulo: 'Status geral', alvo: '.saude-head', texto: 'O resumo de tudo. Atualiza sozinho a cada 30 segundos.' },
         { titulo: 'Serviços essenciais', alvo: '#saude-essenciais', texto: 'Sem eles o SIGUC para. Se algum ficar vermelho, avise o suporte.' },
         { titulo: 'Integrações externas', alvo: '#saude-externas', texto: 'Serviços de outros órgãos, como o SICAR. Se um parar, só a parte que depende dele fica sem dados.' },
-        { titulo: 'Erros dos aplicativos', alvo: '#saude-erros-card', texto: 'O que deu errado no App Frota, nos celulares. Só quem administra o sistema vê.' },
+        { titulo: 'Erros dos aplicativos', alvo: '#saude-erros-card', texto: 'O que deu errado no App Frota, nos celulares. São guardados sem dizer quem é a pessoa.' },
       ],
       palavras: ['sicar', 'integracao'],
       guias: [

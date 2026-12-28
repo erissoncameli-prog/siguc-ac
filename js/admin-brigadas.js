@@ -274,14 +274,14 @@ function abrPessoaPasso(p) {
   const q = abrVezPessoa(p)
   if (q === 'vencido') return { texto: `O contrato terminou em ${formatData(p.data_fim)}, mas a pessoa continua como ativa. Renove ou encerre.`, acao: 'renovar', rotulo: 'Renovar o contrato' }
   if (q === 'sem') return { texto: 'Sem acesso, esta pessoa não registra nada em campo.', acao: 'acesso', rotulo: 'Criar o acesso ao app' }
-  if (q === 'encerrado' && p.conta && p.conta.ativo) return { texto: 'O vínculo acabou, mas esta pessoa ainda consegue entrar no app. Para tirar o acesso, desative a conta em Usuários.', html: cadLink(`usuarios.html?item=${p.usuario_id}`, 'Abrir a conta em Usuários') }
+  if (q === 'encerrado' && p.conta && p.conta.ativo) return { texto: 'O vínculo acabou, mas esta pessoa ainda consegue entrar no app. Quem desativa a conta é o Super Admin.', html: cadConta(p.usuario_id, 'Abrir a conta em Usuários') }
   return null
 }
 function abrPessoaCorpo(p) {
   const conta = !p.usuario_id ? 'Sem acesso' : p.conta && !p.conta.ativo ? 'Conta desativada' : 'Com acesso'
   const s = p.data_fim && p.status !== 'encerrado' ? cadBtn('renovar', 'Mudar o fim do contrato') : ''
   return cadFicha(ABR_CAMPOS_PESSOA, p, { titulo: ABR_ID, mais: { [ABR_VINC]: [['Acesso ao app', esc(conta)]] },
-    botoes: cadBtn('editar', 'Editar') + (abrVezPessoa(p) === 'vencido' ? '' : s) + (p.status !== 'encerrado' ? cadBtn('encerrar', 'Encerrar o vínculo') : '') + (p.usuario_id ? cadLink(`usuarios.html?item=${p.usuario_id}`, 'Ver a conta') : p.status === 'ativo' && abrVezPessoa(p) !== 'sem' ? cadBtn('acesso', 'Criar o acesso ao app') : '') + (p.foto_url ? cadBtn('tirar-foto', 'Tirar a foto') : '') })
+    botoes: cadBtn('editar', 'Editar') + (abrVezPessoa(p) === 'vencido' ? '' : s) + (p.status !== 'encerrado' ? cadBtn('encerrar', 'Encerrar o vínculo') : '') + (p.usuario_id ? cadConta(p.usuario_id, 'Ver a conta') : p.status === 'ativo' && abrVezPessoa(p) !== 'sem' ? cadBtn('acesso', 'Criar o acesso ao app') : '') + (p.foto_url ? cadBtn('tirar-foto', 'Tirar a foto') : '') })
 }
 // a lista de equipes é a da brigada escolhida
 const abrLigarEquipe = el => el.querySelector('#bg-brigada_id').addEventListener('change', ev => {
@@ -303,7 +303,7 @@ async function abrPessoaAcao(acao, p) {
   if (acao === 'editar') cadAbrir({ ...comum, titulo: 'Editar o cadastro', campos: ABR_CAMPOS_PESSOA, d: p, certo: 'Cadastro atualizado.', ligar: abrLigarEquipe, gravar: d => cadTabela('brigadistas', p, d) })
   else if (acao === 'renovar') cadAbrir({ ...comum, dentro: true, titulo: 'Novo fim do contrato', campos: [{ k: 'data_fim', r: 'Vale até', t: 'data', obr: true, confere: v => v < imtDia() ? 'A data já passou.' : '' }], certo: 'Contrato atualizado.', gravar: d => cadTabela('brigadistas', p, d) })
   else if (acao === 'encerrar') {
-    cadAbrir({ ...comum, dentro: true, titulo: 'Encerrar o vínculo', rotulo: 'Encerrar', perigo: true, certo: 'Vínculo encerrado.', campos: [{ t: 'nota', r: p.usuario_id ? 'A pessoa sai das listas de ativos. O acesso ao app continua até a conta ser desativada em Usuários.' : 'A pessoa sai das listas de ativos.' },
+    cadAbrir({ ...comum, dentro: true, titulo: 'Encerrar o vínculo', rotulo: 'Encerrar', perigo: true, certo: 'Vínculo encerrado.', campos: [{ t: 'nota', r: p.usuario_id ? 'A pessoa sai das listas de ativos. O acesso ao app continua até o Super Admin desativar a conta.' : 'A pessoa sai das listas de ativos.' },
       { k: 'data_fim', r: 'Último dia', t: 'data', obr: true, novo: p.data_fim && p.data_fim < imtDia() ? p.data_fim : imtDia(), confere: v => v < p.data_inicio ? 'O último dia vem antes do início do contrato.' : '' }], gravar: d => cadTabela('brigadistas', p, { ...d, status: 'encerrado' }) })
   } else if (acao === 'acesso') {
     let cred

@@ -159,6 +159,8 @@ function cadFicha(campos, d, { titulo = 'Cadastro', mais = {}, botoes = '' } = {
 }
 const cadBtn = (acao, rotulo, mais = '') => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${acao}"${mais}>${rotulo}</button>`
 const cadLink = (href, rotulo) => `<a class="btn btn-sm btn-secondary" href="${esc(href)}">${rotulo}</a>`
+// A conta de outra pessoa se muda em Usuários, que só o Super Admin abre: para os outros, sem link.
+const cadConta = (id, rotulo) => appState.perfil === 'super_admin' ? cadLink(`usuarios.html?item=${encodeURIComponent(id)}`, rotulo) : ''
 const cadLinhas = (l, vazio) => l.length ? `<ul class="cad-itens">${l.map(([t, sub, dir]) => `<li><span><b>${t}</b>${sub ? `<span class="imt-meta">${sub}</span>` : ''}</span>${dir ? `<span class="cad-dir">${dir}</span>` : ''}</li>`).join('')}</ul>` : `<p class="imt-nota imt-nota-1">${esc(vazio)}</p>`
 
 // Escolha rápida no lugar do próximo passo: a tela lê com cadEscolhido(botao)

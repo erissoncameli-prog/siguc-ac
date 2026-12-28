@@ -498,13 +498,13 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       ]
     },
     {
+      // Só do Super Admin (decisão do dono, 28/12/2026): as páginas e o banco também recusam os outros (migration 438)
       id: 'sistema', label: 'Sistema',
-      perfis: ['super_admin', 'gestor'],
+      perfis: ['super_admin'],
       itens: [
         { id: 'usuarios',                 href: '../pages/usuarios.html',                 label: t('nav.usuarios') },
         { id: 'estrutura-organizacional', href: '../pages/estrutura-organizacional.html', label: 'Estrutura Org.' },
-        // A página e o banco só aceitam o Super Admin (config_escrita_admin): os outros não veem o item
-        { id: 'configuracoes',            href: '../pages/configuracoes.html',            label: t('nav.configuracoes'), perfis: ['super_admin'] },
+        { id: 'configuracoes',            href: '../pages/configuracoes.html',            label: t('nav.configuracoes') },
         { id: 'saude-sistema',            href: '../pages/saude-sistema.html',            label: 'Saúde do Sistema' },
       ]
     },
