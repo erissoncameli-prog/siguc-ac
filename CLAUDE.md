@@ -2445,19 +2445,28 @@ viewport, zero transform nos ancestrais, fixa ao rolar, e clique real
 chegando ao botão. Qualquer elemento fixo novo no app deve seguir a
 mesma regra.
 
+## Regra do sistema — barra de vidro dos apps de campo (28/12/2026)
+Frota, Água, Brigadas e Biomonitor têm a mesma barra de botões: `css/barra-vidro.css`, fonte única do formato e do vidro (classe `barra-vidro` no `<nav>`).
+- **Escolha do dono**: vidro na cor de cada app e **todo botão é um círculo do mesmo tamanho nos quatro** (60 px; só encolhe, sempre redondo, quando não cabe).
+- Cada app declara no próprio CSS só `--bv-n`, `--bv-gap`, `--bv-cor`, `--luz-cor` e `--luz-cor-alerta`. Botão de ação (Registrar, Novo ninho) = `bv-acao`.
+- **Nome de 10 px**: exceção do dono à letra mínima de 14 px do app no sol, só na barra. É a maior com que "Campanha" cabe; nome novo mais comprido não cabe.
+- O brilho reduzido do fundo (`brightness(.6)`) é o que mantém a letra legível. Mexeu na cor ou na transparência ⇒ o teste mede de novo sobre seis fundos.
+- Nada opaco atrás da barra (o degradê da Frota saiu): sem conteúdo passando, não há vidro. Sem suporte ao desfoque, a barra fica lisa.
+- Os apps Diagnóstico, Projetos e Pesquisa em campo seguem com a barra antiga de `css/socio-app.css`.
+- ⚠️ Foto com `deviceScaleFactor: 2` do Playwright mostra o texto nítido na beira do vidro: é defeito da emulação. Para fotografar, `--force-device-scale-factor=2`
+  no navegador e `viewport: null`.
+- Guarda: `tests/barra-vidro.test.js` (10, página real dos quatro).
+
 ## Regra do sistema — anel/bastão da barra de navegação (os 4 apps de campo)
-**No Frota (casca nova, 26/12/2026)** a barra é a `.fm-abas`: flutuante, escura nos dois temas (sobre fundo claro a luz não aparece),
-quatro abas com nome de 14 px. A entrega 2 tinha tirado a luz e o dono sentiu falta: **não tirar de novo**.
-- O módulo mede o `<button>`; por isso o botão é só o círculo de 44 px do ícone. O nome fica abaixo, dentro dele, e o `::after` leva o
-  toque à aba inteira. Nada de `transform` no botão (o módulo mediria o tamanho encolhido): quem encolhe ao toque é o ícone.
-- As regras de empilhamento e cor de `.fm-abas` ficam em `css/frota-app.css`; `js/luz-nav.js` e `css/luz-nav.css` não mudaram (mudar neles
-  sobe os 4 APKs). O selo leva `fm-badge fm-selo`: é por `fm-badge` que a luz fica âmbar na aba com número.
+**No Frota** a barra é a `.fm-abas`. A entrega 2 tinha tirado a luz e o dono sentiu falta: **não tirar de novo**.
+- O módulo mede o `<button>`: nada de `transform` nele (mediria o tamanho encolhido); quem encolhe ao toque é o ícone.
+- O selo leva `fm-badge fm-selo`: é por `fm-badge` que a luz fica âmbar na aba com número.
 - `fmSelo` só mexe no `hidden` se mudou: regravar o atributo no meio da troca de aba corta a luz no caminho.
 - **`.fm-shell` corta a largura** (`overflow-x: clip`): a tela que entra de lado alargava a página por 240 ms, e no celular a barra fixa
   alargava junto (a luz parava fora do ícone).
 - `touch-action: none` na barra é o que deixa arrastar a luz com o dedo; gesto cortado pelo Android devolve a luz à aba aberta (`fmLuz`).
 
-O que segue descreve a primeira versão, com a barra antiga do Frota (`.fm-pill-nav`).
+O que segue descreve a primeira versão da luz (o módulo não mudou); o formato da barra hoje é o de `css/barra-vidro.css`.
 
 A aba ativa das 4 barras (Brigadas, Biomonitor, Frota, Água) tinha um
 preenchimento translúcido estático que trocava de botão por classe —

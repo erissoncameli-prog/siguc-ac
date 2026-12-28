@@ -5,6 +5,9 @@
 
 ## Estado atual — 28/12/2026
 
+- **Barra de botões de cristal nos quatro apps de campo (28/12, no ramo `claude/optimistic-einstein-89pqej`, espera o "sim" do dono para a `main`)**: Frota e Água voltam ao
+  formato compacto das Brigadas e do Biomonitor; vidro translúcido na cor de cada app; todos os botões em círculo, do mesmo tamanho (`css/barra-vidro.css`). Prévia no artifact
+  "Barra de cristal dos aplicativos". Ao ir para a `main` saem quatro versões Android (brigadas 287, biomonitor 90, frota 140, agua 63). **Falta**: olhar num iPhone e num Android de verdade.
 - **O SIGUC agora se chama Sigabio (28/12, na `main` com o "sim" do dono)**: mudaram só o nome e as logos; cores, menu, botões e letras ficam como estavam (o dono viu a
   versão com o visual novo e recusou). A logo do sistema é a do mapa do Acre, com a frase da marca embaixo (escolha dele, 28/12); o quadrado ficou só nos ícones dos aplicativos. Os 4 aplicativos Android ganham versão nova; ícone e nome no celular só mudam quando a pessoa a instala, inclusive na Frota.
   **Banco trocado (28/12, migration 439 JÁ aplicada)**: protocolos novos `SIGABIO-ANO-Nº`, assunto dos e-mails de pesquisa e mensagens; nenhuma permissão mudou.

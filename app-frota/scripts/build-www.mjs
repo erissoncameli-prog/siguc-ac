@@ -56,7 +56,7 @@ cpSync(join(RAIZ, 'pwa/icons/logo-frota.png'), join(WWW, 'pwa/icons/logo-frota.p
 // ── CSS (remove @import do Google Fonts — fontes são locais) ──
 // Lista derivada de todo <link rel="stylesheet" href="../css/..."> em
 // pages/frota-app.html.
-const ARQUIVOS_CSS = ['global.css', 'avatar-foto.css', 'pin-baralho.css', 'luz-nav.css', 'guia-app.css', 'frota-app.css', 'frota-motorista.css']
+const ARQUIVOS_CSS = ['global.css', 'avatar-foto.css', 'pin-baralho.css', 'luz-nav.css', 'barra-vidro.css', 'guia-app.css', 'frota-app.css', 'frota-motorista.css']
 for (const f of ARQUIVOS_CSS) {
   let css = readFileSync(join(RAIZ, 'css', f), 'utf8')
   css = css.replace(/@import url\('https:\/\/fonts\.googleapis\.com[^']*'\);?\n?/g, '')

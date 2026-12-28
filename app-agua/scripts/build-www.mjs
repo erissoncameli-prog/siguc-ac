@@ -62,6 +62,7 @@ cpSync(join(RAIZ, 'css', 'avatar-foto.css'), join(WWW, 'css', 'avatar-foto.css')
 cpSync(join(RAIZ, 'css', 'pin-baralho.css'), join(WWW, 'css', 'pin-baralho.css'))
 cpSync(join(RAIZ, 'css', 'guia-app.css'), join(WWW, 'css', 'guia-app.css'))
 cpSync(join(RAIZ, 'css', 'luz-nav.css'), join(WWW, 'css', 'luz-nav.css'))
+cpSync(join(RAIZ, 'css', 'barra-vidro.css'), join(WWW, 'css', 'barra-vidro.css'))
 
 // ── Vendor: Supabase UMD (transpilado para ES2017) + fontes ────
 copiarJsTranspilado(join(APP, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), join(WWW, 'vendor/supabase.js'))
@@ -141,7 +142,7 @@ html = html.replace('</head>', `<script>window.__SIGUC_ENV=${envJson}</script>\n
 writeFileSync(join(WWW, 'index.html'), html)
 
 // ── Sanidade ───────────────────────────────────────────────────
-for (const f of ['index.html', 'vendor/supabase.js', 'vendor/fonts.css', 'css/agua-app.css', 'css/avatar-foto.css', 'css/pin-baralho.css', 'css/guia-app.css', 'css/luz-nav.css', 'js/config.js', 'js/foto-otimizar.js', 'js/fotos-privadas.js', 'js/avatar-foto.js', 'js/pin-baralho.js', 'js/luz-nav.js', 'js/lgpd.js', 'js/lgpd-campo.js', 'js/qrcode-generator.js', 'js/guia-app.js', 'js/agua-guias.js', 'js/agua-campo.js', 'js/agua-campanha.js', 'js/agua-offline.js', 'js/agua-sync.js', 'js/etiqueta-termica.js', 'js/agua-etiqueta.js', 'js/brigada-captura.js', 'js/grafico-teclado.js', 'js/agua-iqa-visual.js', 'js/agua-alertas.js', 'js/agua-rio.js', 'js/config-sistema.js', 'js/biomonitor-pdf-fonts.js', 'js/relatorio-cabecalho-pdf.js', 'js/agua-relatorio-dados.js', 'js/agua-relatorio-pdf.js', 'js/compartilhar-arquivo.js', 'js/vendor/jspdf-2.5.2.umd.min.js', 'js/vendor/jspdf-autotable-3.8.4.min.js']) {
+for (const f of ['index.html', 'vendor/supabase.js', 'vendor/fonts.css', 'css/agua-app.css', 'css/avatar-foto.css', 'css/pin-baralho.css', 'css/guia-app.css', 'css/luz-nav.css', 'css/barra-vidro.css', 'js/config.js', 'js/foto-otimizar.js', 'js/fotos-privadas.js', 'js/avatar-foto.js', 'js/pin-baralho.js', 'js/luz-nav.js', 'js/lgpd.js', 'js/lgpd-campo.js', 'js/qrcode-generator.js', 'js/guia-app.js', 'js/agua-guias.js', 'js/agua-campo.js', 'js/agua-campanha.js', 'js/agua-offline.js', 'js/agua-sync.js', 'js/etiqueta-termica.js', 'js/agua-etiqueta.js', 'js/brigada-captura.js', 'js/grafico-teclado.js', 'js/agua-iqa-visual.js', 'js/agua-alertas.js', 'js/agua-rio.js', 'js/config-sistema.js', 'js/biomonitor-pdf-fonts.js', 'js/relatorio-cabecalho-pdf.js', 'js/agua-relatorio-dados.js', 'js/agua-relatorio-pdf.js', 'js/compartilhar-arquivo.js', 'js/vendor/jspdf-2.5.2.umd.min.js', 'js/vendor/jspdf-autotable-3.8.4.min.js']) {
   if (!existsSync(join(WWW, f))) { console.error(`ERRO: faltando www/${f}`); process.exit(1) }
 }
 const indexFinal = readFileSync(join(WWW, 'index.html'), 'utf8')

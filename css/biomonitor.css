@@ -25,7 +25,7 @@
   --bio-ink:        #0D1E27;
   --bio-soft:       #7ECEE8;    /* ciano claro — realce dos chips */
 
-  --bio-nav-h:      64px;
+  --bio-nav-h:      70px;
   --bio-nav-radius: 32px;
 
   --font-ui:   'DM Sans', sans-serif;
@@ -408,51 +408,8 @@ body { margin: 0; }
   border: 1px solid rgba(217,119,6,.3); font-size: 13px; font-weight: 500;
 }
 
-/* ── Nav flutuante ──────────────────────────────────────────── */
-.bio-pill-nav {
-  position: fixed;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  left: 50%; transform: translateX(-50%);
-  max-width: calc(100vw - 16px);
-  background: var(--bio-ink); border-radius: var(--bio-nav-radius);
-  height: var(--bio-nav-h); padding: 0 12px;
-  display: flex; align-items: center; gap: 4px;
-  box-shadow: 0 8px 32px rgba(0,0,0,.4); z-index: 1000;
-  /* cor do anel/bastão (js/luz-nav.js + css/luz-nav.css) — o mesmo
-     ciano suave já usado no resto do app, nunca uma cor nova */
-  --luz-cor: var(--bio-soft);
-  --luz-cor-alerta: var(--bio-alerta);
-}
-.bio-pill-btn {
-  position: relative;
-  width: 52px; height: 52px; border-radius: 50%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  border: none; background: transparent; cursor: pointer;
-  color: rgba(255,255,255,.62); gap: 2px;
-  transition: background .15s, color .15s, transform .18s var(--spring);
-  -webkit-tap-highlight-color: transparent;
-  font-family: var(--font-ui); font-size: 9px; font-weight: 500;
-}
-.bio-pill-btn svg { width: 22px; height: 22px; stroke: currentColor; }
-.bio-pill-btn.ativa { background: rgba(255,255,255,.12); color: #fff; }
-.bio-pill-btn:active { transform: scale(.9); }
-#bio-nav-cam {
-  width: 56px; height: 56px; border-radius: 50%;
-  background: var(--bio-soft); color: var(--bio-ink);
-  box-shadow: 0 4px 12px rgba(126,206,232,.5); margin: 0 6px;
-}
-#bio-nav-cam svg { stroke: var(--bio-ink); }
-.bio-pill-badge {
-  position: absolute; top: 2px; right: 2px;
-  min-width: 16px; height: 16px; border-radius: 8px;
-  background: var(--bio-perigo); color: #fff;
-  font-size: 10px; font-weight: 700; text-align: center; line-height: 16px; padding: 0 4px;
-}
-.bio-pill-btn.tem-update::after {
-  content: ''; position: absolute; top: 4px; right: calc(50% - 16px);
-  width: 9px; height: 9px; border-radius: 50%;
-  background: #EF4444; border: 2px solid #fff;
-}
+/* ── Barra de botões: formato e vidro em css/barra-vidro.css; aqui, só o que é deste app ── */
+.bio-pill-nav { --bv-n: 6; --bv-gap: 4px; --bv-cor: 8 84 114; --luz-cor: var(--bio-soft); --luz-cor-alerta: var(--bio-alerta); }
 
 /* ── Cabeçalho de formulário ────────────────────────────────── */
 .bio-form-header {
@@ -1025,7 +982,7 @@ body.field-mode .bio-home-nome { font-size: 26px; }
 
 /* ── Toast ───────────────────────────────────────────────────── */
 .bio-toast {
-  position: fixed; bottom: calc(var(--bio-nav-h) + 24px); left: 50%;
+  position: fixed; bottom: calc(var(--bio-nav-h) + 24px + env(safe-area-inset-bottom, 0px)); left: 50%;
   transform: translateX(-50%);
   background: var(--bio-ink); color: #fff;
   padding: 10px 20px; border-radius: 20px;
@@ -1178,18 +1135,6 @@ body.field-mode .bio-home-nome { font-size: 26px; }
 @media (prefers-reduced-motion: reduce) {
   .bio-faixa-mascote, .bio-lock-mascote,
   .bio-radar-sweep { animation: none; }
-}
-
-/* ── Telas estreitas ─────────────────────────────────────────── */
-@media (max-width: 380px) {
-  .bio-pill-nav { padding: 0 6px; gap: 2px; }
-  .bio-pill-btn { width: 48px; height: 48px; font-size: 8px; }
-  #bio-nav-cam  { width: 52px; height: 52px; margin: 0 3px; }
-}
-@media (max-width: 330px) {
-  .bio-pill-btn { width: 44px; height: 44px; }
-  .bio-pill-btn > span { display: none; }
-  #bio-nav-cam  { width: 50px; height: 50px; }
 }
 
 /* ── Telas (visibilidade) ────────────────────────────────────── */

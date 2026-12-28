@@ -288,17 +288,18 @@ test('aviso novo aparece no Perfil, leva ao lugar certo e some depois de lido', 
 })
 
 // ── Aparência: os três perfis, nos dois temas ──
-// Contraste medido na cor pintada: 4,5:1 (3:1 para letra grande). Menor letra: 14 px, fora a placa e o número da aba.
+// Contraste medido na cor pintada: 4,5:1 (3:1 para letra grande). Menor letra: 14 px, fora a placa.
+// A barra de botões é de vidro e tem teste próprio (barra-vidro.test.js), que mede o contraste no desenho da tela.
 const medir = page => page.evaluate(() => {
   const rgb = c => (c.match(/[\d.]+/g) || []).map(Number), lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * r + .7152 * g + .0722 * b }
   const topo = [...document.querySelectorAll('.fm-folha.aberto, .fet')].pop(), ruins = []
   for (const el of document.querySelectorAll('body *')) {
     if (topo ? !topo.contains(el) : false) continue
     const s = getComputedStyle(el)
-    if (!el.offsetParent && s.position !== 'fixed' || el.closest('[hidden], [aria-hidden=true], option, .fm-aviso') || s.visibility === 'hidden') continue
+    if (!el.offsetParent && s.position !== 'fixed' || el.closest('[hidden], [aria-hidden=true], option, .fm-aviso, .barra-vidro') || s.visibility === 'hidden') continue
     if (![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue
     const px = parseFloat(s.fontSize), nome = `${el.tagName}.${el.className} "${el.textContent.trim().slice(0, 24)}"`
-    if (px < 14 && !el.closest('.fm-selo, .fin-placa')) ruins.push(`${nome} ${px}px`)
+    if (px < 14 && !el.closest('.fin-placa')) ruins.push(`${nome} ${px}px`)
     if (el.disabled || el.closest('.avatar-foto, .sidebar-avatar')) continue
     let f = el, fundo = [255, 255, 255]
     for (; f; f = f.parentElement) { const b = rgb(getComputedStyle(f).backgroundColor); if (b.length === 3 || b[3] === 1) { fundo = b.slice(0, 3); break } }

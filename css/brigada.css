@@ -29,7 +29,7 @@
   --soft:        #7BE0AE;
 
   /* Nav flutuante */
-  --nav-h:       64px;
+  --nav-h:       70px;
   --nav-bg:      var(--ink-d);
   --nav-radius:  32px;
 
@@ -616,7 +616,7 @@
 
 /* ── Toast / feedback ───────────────────────────────────── */
 .pwa-toast {
-  position: fixed; bottom: calc(var(--nav-h) + 24px); left: 50%; transform: translateX(-50%);
+  position: fixed; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
   background: var(--ink-d); color: #fff;
   padding: 10px 20px; border-radius: 20px;
   font-size: 13px; font-weight: 500;
@@ -832,59 +832,8 @@ body { margin: 0; }
 }
 .fila-icone { font-size: 18px; flex-shrink: 0; }
 
-/* ── Nav flutuante (nomes reais do HTML) ────────────────── */
-.pill-nav {
-  position: fixed;
-  /* acima da área de gestos do aparelho (safe area) */
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  left: 50%; transform: translateX(-50%);
-  max-width: calc(100vw - 16px);
-  background: var(--ink-d); border-radius: var(--nav-radius);
-  height: var(--nav-h); padding: 0 12px;
-  display: flex; align-items: center; gap: 4px;
-  box-shadow: 0 8px 32px rgba(0,0,0,.4); z-index: 1000;
-  /* cor do anel/bastão (js/luz-nav.js + css/luz-nav.css) — o mesmo
-     verde suave já usado no resto do app, nunca uma cor nova */
-  --luz-cor: var(--soft);
-  --luz-cor-alerta: var(--alerta);
-}
-.pill-btn {
-  position: relative;
-  width: 52px; height: 52px; border-radius: 50%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  border: none; background: transparent; cursor: pointer;
-  color: rgba(255,255,255,.62); gap: 2px;
-  transition: background .15s, color .15s, transform .18s var(--spring);
-  -webkit-tap-highlight-color: transparent;
-  font-family: var(--font-ui); font-size: 9px; font-weight: 500;
-}
-.pill-btn svg { width: 22px; height: 22px; stroke: currentColor; }
-.pill-btn.ativa { background: rgba(255,255,255,.12); color: #fff; }
-.pill-btn:active { transform: scale(.9); }
-#nav-cam {
-  width: 56px; height: 56px; border-radius: 50%;
-  background: var(--soft); color: var(--ink-d);
-  box-shadow: 0 4px 12px rgba(123,224,174,.5); margin: 0 6px;
-}
-#nav-cam svg { stroke: var(--ink-d); }
-.pill-badge {
-  position: absolute; top: 2px; right: 2px;
-  min-width: 16px; height: 16px; border-radius: 8px;
-  background: var(--combate); color: #fff;
-  font-size: 10px; font-weight: 700; text-align: center; line-height: 16px; padding: 0 4px;
-}
-
-/* Telas estreitas: encolhe a barra para caber sem cortar botões */
-@media (max-width: 380px) {
-  .pill-nav { padding: 0 6px; gap: 2px; }
-  .pill-btn { width: 48px; height: 48px; font-size: 8px; }
-  #nav-cam  { width: 52px; height: 52px; margin: 0 3px; }
-}
-@media (max-width: 330px) {
-  .pill-btn { width: 44px; height: 44px; }
-  .pill-btn > span { display: none; }   /* só ícones em telas muito pequenas */
-  #nav-cam  { width: 50px; height: 50px; }
-}
+/* ── Barra de botões: formato e vidro em css/barra-vidro.css; aqui, só o que é deste app ── */
+.pill-nav { --bv-n: 5; --bv-gap: 6px; --bv-cor: 2 96 58; --luz-cor: var(--soft); --luz-cor-alerta: var(--alerta); }
 
 /* ── Cabeçalho dos formulários ──────────────────────────── */
 .form-header {
@@ -1203,13 +1152,6 @@ body { margin: 0; }
 }
 .ub-btn-prim { background: #fff; color: var(--prim, #12A66A); }
 
-/* Pontinho de "atualização disponível" no ícone Config */
-.pill-btn.tem-update { position: relative; }
-.pill-btn.tem-update::after {
-  content: ''; position: absolute; top: 4px; right: calc(50% - 16px);
-  width: 9px; height: 9px; border-radius: 50%;
-  background: #EF4444; border: 2px solid #fff;
-}
 .home-chip-equipe {
   background: rgba(201,168,76,.18); color: #7A5E12;
   padding-right: 8px;

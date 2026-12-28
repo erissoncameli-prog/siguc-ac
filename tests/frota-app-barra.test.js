@@ -135,11 +135,10 @@ for (const w of [320, 390, 844]) {
     await page.setViewportSize({ width: w, height: 640 })
     await preparar(page, 'gestor')
     const v = await page.evaluate(() => {
-      const n = document.querySelector('.fm-abas').getBoundingClientRect(), abas = [...document.querySelectorAll('.fm-aba')], cel = (n.width - 12) / 4, erros = []
+      const n = document.querySelector('.fm-abas').getBoundingClientRect(), abas = [...document.querySelectorAll('.fm-aba')], meio = abas.map(b => { const r = b.getBoundingClientRect(); return r.left + r.width / 2 }), passo = meio[1] - meio[0], erros = []
       abas.forEach((b, i) => {
-        const x0 = n.left + 6 + cel * i
-        for (const fx of [.06, .5, .94]) for (const fy of [.1, .5, .9]) {
-          const e = document.elementFromPoint(x0 + cel * fx, n.top + n.height * fy)
+        for (const fx of [-.44, 0, .44]) for (const fy of [.1, .5, .9]) {
+          const e = document.elementFromPoint(meio[i] + passo * fx, n.top + n.height * fy)
           if (!e || e.closest('.fm-aba') !== b) erros.push(`${b.dataset.tab} ${fx}x${fy}`)
         }
       })

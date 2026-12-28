@@ -213,7 +213,7 @@ const _rolagem = {}, _selos = {}
 
 function montarBarraNav(modo) {
   const host = document.getElementById('fm-nav-host')
-  host.innerHTML = FM_ABAS[modo] ? `<nav class="fm-abas" aria-label="Partes do app">${FM_ABAS[modo].map(([id, ic, nome]) =>
+  host.innerHTML = FM_ABAS[modo] ? `<nav class="fm-abas barra-vidro" aria-label="Partes do app">${FM_ABAS[modo].map(([id, ic, nome]) =>
     `<button type="button" class="fm-aba" data-tab="${id}" onclick="fmAba('${id}')">${bico(ic)}<span>${nome}</span><span class="fm-badge fm-selo" hidden></span></button>`).join('')}</nav>` : ''
   fmLuz()
   Object.keys(_selos).forEach(a => fmSelo(a))

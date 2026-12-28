@@ -57,6 +57,7 @@ cpSync(join(RAIZ, 'css', 'avatar-foto.css'), join(WWW, 'css', 'avatar-foto.css')
 cpSync(join(RAIZ, 'css', 'pin-baralho.css'), join(WWW, 'css', 'pin-baralho.css'))
 cpSync(join(RAIZ, 'css', 'guia-app.css'), join(WWW, 'css', 'guia-app.css'))
 cpSync(join(RAIZ, 'css', 'luz-nav.css'), join(WWW, 'css', 'luz-nav.css'))
+cpSync(join(RAIZ, 'css', 'barra-vidro.css'), join(WWW, 'css', 'barra-vidro.css'))
 cpSync(join(RAIZ, 'css', 'biomonitor-fechamento.css'), join(WWW, 'css', 'biomonitor-fechamento.css'))
 
 // ── Vendor: Supabase UMD (transpilado para ES2017) + fontes ────
@@ -140,7 +141,7 @@ html = html.replace('</head>', `<script>window.__SIGUC_ENV=${envJson}</script>\n
 writeFileSync(join(WWW, 'index.html'), html)
 
 // ── Sanidade ───────────────────────────────────────────────────
-for (const f of ['index.html', 'vendor/supabase.js', 'vendor/fonts.css', 'css/biomonitor.css', 'css/avatar-foto.css', 'css/pin-baralho.css', 'css/guia-app.css', 'css/luz-nav.css', 'css/biomonitor-fechamento.css', 'js/config.js', 'js/foto-otimizar.js', 'js/fotos-privadas.js', 'js/avatar-foto.js', 'js/pin-baralho.js', 'js/luz-nav.js', 'js/lgpd.js', 'js/lgpd-campo.js', 'js/qrcode-generator.js', 'js/guia-app.js', 'js/biomonitor-biometria-figura.js', 'js/biomonitor-guias.js', 'js/biomonitor-timeline.js', 'js/biomonitor-pdf-fonts.js', 'js/relatorio-cabecalho-pdf.js', 'js/biomonitor-especies.js', 'js/biomonitor-fechamento.js', 'js/biomonitor-relatorio-ninho.js', 'js/compartilhar-arquivo.js', 'js/biomonitor-relatorio-campo.js', 'js/biomonitor-equipamentos.js', 'js/etiqueta-termica.js', 'js/biomonitor-etiqueta.js', 'js/biomonitor-quelonios.js', 'js/vendor/jspdf-2.5.2.umd.min.js', 'pwa/icons/biomonitor-logo.png']) {
+for (const f of ['index.html', 'vendor/supabase.js', 'vendor/fonts.css', 'css/biomonitor.css', 'css/avatar-foto.css', 'css/pin-baralho.css', 'css/guia-app.css', 'css/luz-nav.css', 'css/barra-vidro.css', 'css/biomonitor-fechamento.css', 'js/config.js', 'js/foto-otimizar.js', 'js/fotos-privadas.js', 'js/avatar-foto.js', 'js/pin-baralho.js', 'js/luz-nav.js', 'js/lgpd.js', 'js/lgpd-campo.js', 'js/qrcode-generator.js', 'js/guia-app.js', 'js/biomonitor-biometria-figura.js', 'js/biomonitor-guias.js', 'js/biomonitor-timeline.js', 'js/biomonitor-pdf-fonts.js', 'js/relatorio-cabecalho-pdf.js', 'js/biomonitor-especies.js', 'js/biomonitor-fechamento.js', 'js/biomonitor-relatorio-ninho.js', 'js/compartilhar-arquivo.js', 'js/biomonitor-relatorio-campo.js', 'js/biomonitor-equipamentos.js', 'js/etiqueta-termica.js', 'js/biomonitor-etiqueta.js', 'js/biomonitor-quelonios.js', 'js/vendor/jspdf-2.5.2.umd.min.js', 'pwa/icons/biomonitor-logo.png']) {
   if (!existsSync(join(WWW, f))) { console.error(`ERRO: faltando www/${f}`); process.exit(1) }
 }
 const indexFinal = readFileSync(join(WWW, 'index.html'), 'utf8')

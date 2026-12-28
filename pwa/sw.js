@@ -18,7 +18,7 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 286, biomonitor: 89, frota: 139, agua: 62, socio: 10, projetos: 5, pesquisa: 5 }
+const VERSOES = { brigadas: 287, biomonitor: 90, frota: 140, agua: 63, socio: 10, projetos: 5, pesquisa: 5 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
@@ -32,6 +32,7 @@ const SHELLS = {
     '/css/avatar-foto.css',
     '/css/pin-baralho.css',
     '/css/luz-nav.css',
+    '/css/barra-vidro.css',
     '/js/config.js',
     '/js/foto-otimizar.js',
     '/js/fotos-privadas.js',
@@ -65,6 +66,7 @@ const SHELLS = {
     '/css/avatar-foto.css',
     '/css/pin-baralho.css',
     '/css/luz-nav.css',
+    '/css/barra-vidro.css',
     '/js/config.js',
     '/js/foto-otimizar.js',
     '/js/fotos-privadas.js',
@@ -109,6 +111,7 @@ const SHELLS = {
     '/css/avatar-foto.css',
     '/css/pin-baralho.css',
     '/css/luz-nav.css',
+    '/css/barra-vidro.css',
     '/css/frota-app.css',
     '/css/frota-motorista.css',
     '/js/tema.js',
@@ -150,6 +153,7 @@ const SHELLS = {
     '/css/pin-baralho.css',
     '/css/guia-app.css',
     '/css/luz-nav.css',
+    '/css/barra-vidro.css',
     '/js/config.js',
     '/js/foto-otimizar.js',
     '/js/fotos-privadas.js',

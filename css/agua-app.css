@@ -37,7 +37,7 @@
   --soft:        #7DD3FC;
 
   /* Nav flutuante */
-  --nav-h:       80px;
+  --nav-h:       70px;
 
   /* Tipografia */
   --font-ui:     'DM Sans', sans-serif;
@@ -570,22 +570,8 @@ body { margin: 0; }
 .quota-fill { height: 100%; border-radius: 4px; background: var(--forte); transition: width .3s; }
 .btn-salvar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 12px; border: 0; border-radius: 14px; background: var(--forte); color: #fff; font: 700 16px/1.2 var(--font-ui); cursor: pointer; }
 
-/* ── Barra de abas ──
-   Escura, porque a luz que corre entre as abas (js/luz-nav.js) só aparece sobre fundo escuro. O botão é só o círculo
-   do ícone, que a luz mede; o nome fica embaixo e o ::after leva o toque à aba inteira. Sem transform em nada daqui. */
-.pill-nav {
-  position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 1000; height: var(--nav-h);
-  max-width: 480px; margin: 0 auto; display: flex; justify-content: space-around; padding: 0 4px; border-radius: 26px;
-  background: var(--ink-d); box-shadow: 0 8px 28px rgba(0,0,0,.34); --luz-cor: var(--soft); --luz-cor-alerta: var(--alerta); touch-action: none;
-}
-.pill-btn { position: relative; width: 44px; height: 44px; margin-top: 7px; padding: 0; border: 0; border-radius: 50%; background: none; color: #C5D5E2; font: 600 14px/1 var(--font-ui); cursor: pointer; transition: color .2s; -webkit-tap-highlight-color: transparent; }
-.pill-btn::after { content: ''; position: absolute; top: -7px; left: calc(50% - min((100vw - 32px) / 8, 59px)); width: min((100vw - 32px) / 4, 118px); height: var(--nav-h); }
-.pill-btn svg { display: block; width: 23px; height: 23px; margin: auto; }
-.pill-btn > span:not(.pill-badge) { position: absolute; top: 49px; left: 50%; width: 88px; margin-left: -44px; text-align: center; pointer-events: none; }
-.pill-btn.ativa { color: #fff; background: rgba(255,255,255,.14); }
-.agua-app .pill-btn:focus-visible { outline-color: #fff; }
-.pill-badge { position: absolute; top: -3px; left: 27px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #D23B32; color: #fff; font: 700 13px/20px var(--font-ui); text-align: center; }
-.pill-btn.tem-update::before { content: ''; position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: #EF4444; border: 2px solid var(--ink-d); }
+/* ── Barra de botões: formato e vidro em css/barra-vidro.css; aqui, só o que é deste app ── */
+.pill-nav { --bv-n: 4; --bv-gap: 16px; --bv-cor: 0 82 140; --luz-cor: var(--soft); --luz-cor-alerta: var(--alerta); }
 
 /* ── Folha que sobe do pé e aviso curto (js/agua-campanha.js) ── */
 .ag-folha { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-end; justify-content: center; background: rgba(8,20,32,.6); }

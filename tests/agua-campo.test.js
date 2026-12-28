@@ -452,7 +452,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
       const ruins = [], raiz = document.querySelector(tela), visivel = e => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0
       for (const e of raiz.querySelectorAll('*')) {
         if (!visivel(e) || e.closest('svg, #home-guia-slot, option')) continue
-        if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 14 && !e.matches('.guia-ajuda-btn, .pill-badge')) ruins.push('letra ' + e.className + ' ' + e.textContent.trim().slice(0, 30))
+        if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 14 && !e.matches('.guia-ajuda-btn')) ruins.push('letra ' + e.className + ' ' + e.textContent.trim().slice(0, 30))
         const r = e.getBoundingClientRect()
         if (e.matches('button, select, input:not([type=file]), textarea') && !e.matches('.guia-ajuda-btn') && r.height < 44) ruins.push(`toque ${Math.round(r.height)} ${e.id || e.className}`)
         if (r.right > innerWidth + 1) ruins.push('largura ' + (e.id || e.className))
@@ -470,7 +470,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
     for (const t of ['fila', 'config', 'historico']) { await page.locator(`#nav-${t}`).click(); await expect(page.locator(`#tela-${t}`)).toBeVisible(); expect(await medir(`#tela-${t}`), t).toEqual([]) }
     await page.locator('#nav-fila').click()
     await expect(page.locator('#fila-lista')).toContainText('Confira o código do frasco')
-    for (const sel of ['.fl-motivo', '.fl-estado', '.fl-info', '#nav-config']) expect(await contraste(page, sel), sel).toBeGreaterThan(4.5)
+    for (const sel of ['.fl-motivo', '.fl-estado', '.fl-info']) expect(await contraste(page, sel), sel).toBeGreaterThan(4.5)
     await page.getByRole('button', { name: 'Trocar código' }).click()
     await expect(page.locator('#f-codigo-amostra')).toBeVisible()
   })

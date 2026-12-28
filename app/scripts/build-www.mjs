@@ -47,6 +47,7 @@ writeFileSync(join(WWW, 'css', 'brigada.css'), css)
 cpSync(join(RAIZ, 'css', 'avatar-foto.css'), join(WWW, 'css', 'avatar-foto.css'))
 cpSync(join(RAIZ, 'css', 'pin-baralho.css'), join(WWW, 'css', 'pin-baralho.css'))
 cpSync(join(RAIZ, 'css', 'luz-nav.css'), join(WWW, 'css', 'luz-nav.css'))
+cpSync(join(RAIZ, 'css', 'barra-vidro.css'), join(WWW, 'css', 'barra-vidro.css'))
 cpSync(join(RAIZ, 'css', 'guia-app.css'), join(WWW, 'css', 'guia-app.css'))
 
 // ── Vendor: Supabase UMD + fontes ──────────────────────────────
@@ -94,7 +95,7 @@ html = html.replace('</head>', `<script>window.BRIGADA_BUILD='v${versao} (app)'<
 writeFileSync(join(WWW, 'index.html'), html)
 
 // ── Sanidade ───────────────────────────────────────────────────
-for (const f of ['index.html', 'vendor/supabase.js', 'vendor/fonts.css', 'css/brigada.css', 'css/avatar-foto.css', 'css/pin-baralho.css', 'css/luz-nav.css', 'css/guia-app.css', 'js/config.js', 'js/avatar-foto.js', 'js/pin-baralho.js', 'js/luz-nav.js']) {
+for (const f of ['index.html', 'vendor/supabase.js', 'vendor/fonts.css', 'css/brigada.css', 'css/avatar-foto.css', 'css/pin-baralho.css', 'css/luz-nav.css', 'css/barra-vidro.css', 'css/guia-app.css', 'js/config.js', 'js/avatar-foto.js', 'js/pin-baralho.js', 'js/luz-nav.js']) {
   if (!existsSync(join(WWW, f))) { console.error(`ERRO: faltando www/${f}`); process.exit(1) }
 }
 const idxFinal = readFileSync(join(WWW, 'index.html'), 'utf8')
