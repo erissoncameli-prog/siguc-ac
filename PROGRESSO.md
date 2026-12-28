@@ -7,7 +7,7 @@
 
 - **Logos do Acre e da SEMA em todos os sete apps (28/12, no ramo `claude/optimistic-einstein-89pqej`, espera o "sim" para a `main`)**: login, senha e PIN mostram as duas, no mesmo lugar.
   Antes só o Biomonitor mostrava em tudo; Água e Brigadas só no PIN, Frota só na abertura, Diagnóstico, Projetos e Pesquisa em nada. Eram cinco cópias do código; agora é uma peça
-  que lê Configurações › Logos (regra no `CLAUDE.md`, "logos do Acre e da SEMA nos sete apps"). Sem mudança no banco. Versões: brigadas 289, biomonitor 92, frota 142, agua 65, socio 11,
+  que lê Configurações › Logos (regra no `CLAUDE.md`, "logos do Acre e da SEMA nos sete apps"). Sem mudança no banco. Versões: brigadas 290, biomonitor 93, frota 142, agua 65, socio 11,
   projetos 6, pesquisa 6 (quatro versões Android). **Achado, não mudado**: a foto da coleta na Água sai sem as logos na marca d'água; nas Brigadas e no Biomonitor sai com elas.
 - **Aviso de versão nova nos quatro apps (28/12, na `main` com o "sim" do dono)**: a barra nova estava no ar, mas a Frota trocava de versão em silêncio, e "Procurar atualização" dizia
   "Você já está na versão mais nova" com a tela antiga aberta. A Água tinha o mesmo botão enganoso, e o aviso dela no Android nunca aparecia. Agora os quatro avisam numa faixa no alto e
@@ -19,13 +19,16 @@
   "Barra de cristal dos aplicativos". Quatro versões Android (brigadas 287, biomonitor 90, frota 140, agua 63). **Falta**: olhar num iPhone e num Android de verdade.
 - **O SIGUC agora se chama Sigabio (28/12, na `main` com o "sim" do dono)**: mudaram só o nome e as logos; cores, menu, botões e letras ficam como estavam (o dono viu a
   versão com o visual novo e recusou). A logo do sistema é a do mapa do Acre, com a frase da marca embaixo (escolha dele, 28/12); o quadrado ficou só nos ícones dos aplicativos. Os 4 aplicativos Android ganham versão nova; ícone e nome no celular só mudam quando a pessoa a instala, inclusive na Frota.
-  **Banco trocado (28/12, migration 439 JÁ aplicada)**: protocolos novos `SIGABIO-ANO-Nº`, assunto dos e-mails de pesquisa e mensagens; nenhuma permissão mudou.
-  **Falta**: cinco textos da LGPD (esperam o Jurídico), a nota que o DIMA lê, e o dono consultar o INPI. Lista em
+  **Banco trocado (28/12, migrations 439 e 440 JÁ aplicadas)**: protocolos novos `SIGABIO-ANO-Nº`, assunto dos e-mails de pesquisa e mensagens; nenhuma permissão mudou.
+  **Falta**: cinco textos da LGPD (esperam o Jurídico) e o dono consultar o INPI. Lista em
   `docs/marca/troca.md`. Quem tem ramo aberto: juntar a `main` e rodar `node scripts/marca/trocar-nome.mjs`.
 - **Atualizar o Biomonitor sem perder registro (28/12)**: a chave de assinatura dos aplicativos mudou em setembro, e quem tem Biomonitor anterior à 1.1.47 só atualiza
   desinstalando. `pages/instalar-biomonitor.html` ganhou o passo a passo (enviar tudo antes; vale o número em cima do botão Fila). Versões de corte de cada app em
-  `docs/app-biomonitor.md`. As páginas das Brigadas, da Frota e da Água têm o mesmo aviso. **Falta consertar (espera o "sim")**: no Biomonitor e nas Brigadas, registro
-  cujo envio foi interrompido fica em `enviando` para sempre, sem aviso; detalhe no mesmo documento.
+  `docs/app-biomonitor.md`. As páginas das Brigadas, da Frota e da Água têm o mesmo aviso. **Registro preso no
+  meio do envio, consertado no Biomonitor e nas Brigadas (28/12, com o "sim" do dono)**: volta sozinho para a fila, depois de o app perguntar ao servidor se ele já chegou.
+  Versões: biomonitor 92, brigadas 289. **Falta**: perguntar a quem usa o Biomonitor se algum registro sumiu, antes de alguém desinstalar a versão antiga.
+- **DIMA: focos dentro de um polígono (28/12, migration 441 JÁ aplicada, com o "sim" do dono)**: a consulta passava do limite de 8 s e falhava em 10 de 15 pedidos.
+  Agora usa `focos_linha_tempo_em` e responde em menos de 0,1 s. **Falta**: ver um pedido real do DIMA sem erro em `api_externa_acessos`.
 - **Saúde do Sistema dizia que o banco estava fora (28/12, corrigido na `main`)**: a checagem (`api/health.js`) lia a lista de usuários sem login e o banco recusa. Agora lê uma tabela aberta.
 - **O menu Sistema só para o Super Admin (28/12, pedido do dono)**: Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e Saúde do Sistema. NA `main`, com o
   "sim" do dono: migration 438 aplicada, `supabase/tests/usuarios/10_perfil.sql` e `20_menu_sistema.sql` passaram em produção (nada gravado), sem aviso novo de segurança.

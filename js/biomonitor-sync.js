@@ -109,7 +109,7 @@ async function bioSyncNinhos(monitorId, onProgresso) {
       sincronizado_em:  new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('ninhos', ninho.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('ninhos', ninho.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('ninhos_quelonios')
@@ -217,7 +217,7 @@ async function bioSyncTransferencias(monitorId, onProgresso) {
       sincronizado_em:     new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('transferencias', t.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('transferencias', t.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('transferencias_ninho')
@@ -276,7 +276,7 @@ async function bioSyncEclosoes(monitorId, onProgresso) {
       sincronizado_em:    new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('eclosoes', e.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('eclosoes', e.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('eclosoes_ninho')
@@ -336,7 +336,7 @@ async function bioSyncVisitas(monitorId, onProgresso) {
       sincronizado_em:         new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('visitas', v.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('visitas', v.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('visitas_ninho')
@@ -379,7 +379,7 @@ async function bioSyncLotes(monitorId, onProgresso) {
       sincronizado_em: new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('lotes', l.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('lotes', l.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('lotes_bercario')
@@ -442,7 +442,7 @@ async function bioSyncSolturas(monitorId, onProgresso) {
       sincronizado_em:  new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('solturas', s.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('solturas', s.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('solturas_filhotes')
@@ -504,7 +504,7 @@ async function bioSyncOcorrencias(monitorId, onProgresso) {
       sincronizado_em:      new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('ocorrencias', oc.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('ocorrencias', oc.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('ocorrencias_bercario')
@@ -548,7 +548,7 @@ async function bioSyncIndividuos(monitorId, onProgresso) {
       sincronizado_em: new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('individuos', ind.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('individuos', ind.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('filhotes_bercario')
@@ -593,7 +593,7 @@ async function bioSyncBiometriasInd(monitorId, onProgresso) {
       sincronizado_em: new Date().toISOString(),
     }
 
-    await bioOfflineAtualizarSync('biometrias_ind', b.uuid_cliente, 'enviando')
+    await bioOfflineAtualizarSync('biometrias_ind', b.uuid_cliente, 'enviando', null, payload.sincronizado_em)
 
     const { data, error } = await bioSupabase()
       .from('biometrias_individuais')
@@ -698,6 +698,80 @@ async function bioSyncCacheEquipamentos(grupoId) {
 }
 
 // ── Sincronização completa ────────────────────────────────────
+// ── Envio interrompido ─────────────────────────────────────────
+// App fechado no meio de um envio deixava o registro em 'enviando' para
+// sempre: nunca mais era enviado e sumia do número da Fila.
+//
+// Devolver tudo para a fila sem conferir estragaria o que já chegou: o reenvio
+// de um ninho validado grava a cópia velha por cima e o devolve para
+// 'pendente'; o de uma transferência é recusado por "número já ocupado". Por
+// isso a pergunta vem antes, pelo uuid_cliente:
+//   • chegou     → 'confirmado' (a baixa de dados traz a versão do servidor);
+//   • não chegou → volta para a fila;
+//   • sem resposta → fica como está e a próxima sincronização tenta de novo.
+const BIO_SYNC_TABELAS = {
+  ninhos:         ['ninhos_quelonios',       'status_validacao'],
+  transferencias: ['transferencias_ninho'],
+  eclosoes:       ['eclosoes_ninho'],
+  visitas:        ['visitas_ninho'],
+  lotes:          ['lotes_bercario',         'status'],
+  solturas:       ['solturas_filhotes'],
+  ocorrencias:    ['ocorrencias_bercario'],
+  individuos:     ['filhotes_bercario',      'status', 'doente', 'anomalia'],
+  biometrias_ind: ['biometrias_individuais'],
+}
+
+// O registro existe no servidor. Foi ESTE envio que chegou, ou só um anterior?
+function bioSyncEnvioChegou(store, item, serv) {
+  if (item.envio_em && serv.sincronizado_em) {
+    return new Date(serv.sincronizado_em) >= new Date(item.envio_em)
+  }
+  // Interrompido por uma versão antiga do app, que não guardava a hora: reenvia
+  // só se o aparelho tem algo que o servidor ainda não tem.
+  if (store === 'ninhos') return !(serv.status_validacao === 'em_correcao' && item.reenvio_correcao)
+  if (store === 'lotes')  return !(item.status === 'soltado' && serv.status === 'ativo')
+  if (store === 'individuos') {
+    return !((item.status && item.status !== 'ativo' && serv.status === 'ativo')
+      || (item.doente && !serv.doente) || (item.anomalia && !serv.anomalia))
+  }
+  return true
+}
+
+// Só é chamada com o envio parado (dentro de bioSyncTudo, antes de tudo).
+async function bioSyncRecuperarInterrompidos(monitorId) {
+  let n = 0
+  for (const { store, item } of await bioOfflineInterrompidos()) {
+    const uuid = item.uuid_cliente
+    const [tabela, ...extras] = BIO_SYNC_TABELAS[store] || []
+    // Equipamento vai por função do servidor que não repete o mesmo uuid
+    if (!tabela) { await bioOfflineAtualizarSync(store, uuid, 'pendente'); n++; continue }
+
+    const { data, error } = await bioSupabase().from(tabela)
+      .select(['id', 'sincronizado_em', ...extras].join(','))
+      .eq('uuid_cliente', uuid).maybeSingle()
+    if (error) { if (!error.code) break; continue }   // sem código = sem internet: não insiste nos outros
+
+    if (!data || !bioSyncEnvioChegou(store, item, data)) {
+      await bioOfflineAtualizarSync(store, uuid, 'pendente', data?.id)
+      n++
+      continue
+    }
+    // As causas dos ovos descartados sobem logo depois do ninho: se nenhuma
+    // está lá, a interrupção foi entre os dois.
+    if (store === 'ninhos' && item.descartes_dirty) {
+      const { data: desc, error: errDesc } = await bioSupabase().from('descartes_ovos')
+        .select('id').eq('ninho_id', data.id).eq('etapa', 'registro').limit(1)
+      if (errDesc) continue
+      if (!desc?.length || data.status_validacao === 'pendente') {
+        await bioSyncReconciliarDescartes(uuid, data.id, monitorId)
+      }
+    }
+    await bioOfflineAtualizarSync(store, uuid, 'confirmado', data.id)
+    n++
+  }
+  return n
+}
+
 async function bioSyncTudo({ monitorId, onProgresso, onConcluido, onErro } = {}) {
   // Modo treinamento: nunca sincroniza. Isto sozinho já bastaria (o
   // banco de treino nem existe no servidor), mas é a segunda camada da
@@ -716,6 +790,7 @@ async function bioSyncTudo({ monitorId, onProgresso, onConcluido, onErro } = {})
     // seguintes (ninhos → filhos). A resiliência por registro fica dentro
     // de cada função (marca 'erro' e segue).
     const cat = async fn => { try { return await fn(monitorId, onProgresso) } catch (e) { console.warn('[sync]', fn.name, e); return 0 } }
+    await cat(bioSyncRecuperarInterrompidos)
     const n  = await cat(bioSyncNinhos)
     const t  = await cat(bioSyncTransferencias)
     const e  = await cat(bioSyncEclosoes)
@@ -960,7 +1035,9 @@ async function bioSyncPullLotes(grupoId) {
 
   if (error || !data) return
 
+  const aEnviar = await bioOfflineNaoEnviados('lotes')
   for (const l of data) {
+    if (aEnviar.has(l.uuid_cliente)) continue
     await bioOfflineSalvarLote({
       uuid_cliente:  l.uuid_cliente,
       ninho_uuid:    l.ninho?.uuid_cliente ?? null,
@@ -999,8 +1076,9 @@ async function bioSyncPullIndividuos(grupoId) {
 
   if (error || !data) return
 
+  const aEnviar = await bioOfflineNaoEnviados('individuos')
   for (const ind of data) {
-    if (!ind.lote?.uuid_cliente) continue
+    if (!ind.lote?.uuid_cliente || aEnviar.has(ind.uuid_cliente)) continue
     await bioOfflineSalvarIndividuo({
       uuid_cliente: ind.uuid_cliente,
       lote_uuid:    ind.lote.uuid_cliente,

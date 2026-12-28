@@ -177,6 +177,17 @@ async function bOfflineListarPendentes() {
   })
 }
 
+// Envio que começou e o app não viu o fim (fechado no meio, celular desligado).
+async function bOfflineListarInterrompidos() {
+  const db = await bOfflineInit()
+  return new Promise((res, rej) => {
+    const tx  = db.transaction('registros', 'readonly')
+    const req = tx.objectStore('registros').index('status').getAll('enviando')
+    req.onsuccess = () => res(req.result)
+    req.onerror   = () => rej(req.error)
+  })
+}
+
 async function bOfflineListarTodos() {
   const db = await bOfflineInit()
   return new Promise((res, rej) => {

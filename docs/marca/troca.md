@@ -33,11 +33,10 @@ Rodar `trocar-nome.mjs` de novo. `tests/marca.test.js` reprova texto visível co
 
 1. **Aplicativos** (feito: a `main` publica o site e gera os quatro). O ícone e o nome no celular só mudam quando a pessoa instala o aplicativo novo;
    até lá o antigo continua funcionando. O Frota também pede o aplicativo novo: ícone e nome mudam a parte nativa, e o pacote de telas só serve nela.
-2. **Banco** (feito: migration 439, 17 funções e o formato em Configurações). Os protocolos novos saem `SIGABIO-ANO-NÚMERO`, na mesma
+2. **Banco** (feito: migrations 439, com 17 funções e o formato em Configurações, e 440, a nota do resumo anual que o DIMA lê). Os protocolos novos saem `SIGABIO-ANO-NÚMERO`, na mesma
    numeração; os já emitidos não mudam. O assunto dos e-mails de pesquisa começa com `[Sigabio]`. Continuam com o nome antigo:
    - LGPD, versão nova de cada texto: política de privacidade, termo de uso, política da pesquisa, aviso de campo da Água e RIPD do CAR.
      Texto novo pede a ciência de todos outra vez: esperar o Jurídico e juntar com outra revisão, se houver.
-   - A nota de `fn_apix_resumo_anual`, que o DIMA lê: combinar antes.
    - Os motivos de "Possível redeclaração" já gravados: a rotina diária do CAR os reescreve sozinha.
    - Endereços e códigos internos (`siguc-ac.vercel.app`, `_siguc_pid`, `siguc-ac:coleta:`): não trocar.
 3. **E-mails**: o remetente segue `alertas@siguc.sema.ac.gov.br` até existir outro domínio.

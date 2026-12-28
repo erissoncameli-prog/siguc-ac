@@ -860,8 +860,8 @@ mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do ma
   revogar = `ativo=false`). Trilha em `api_externa_acessos`; limite por minuto por cliente. A chave do DIMA nasce no banco
   do DIMA (`integracao_chaves.siguc_api`) e nunca passou por aqui em claro.
 - Rotas: `/v1/alertas?dias` (DETER, sem queimada, 1–90 dias, com polígono simplificado), `/v1/focos?dias` (FIRMS +
-  BDQueimadas, 1–30), `/v1/resumo-anual`, `/v1/focos-ano?ano` (`vw_focos_linha_tempo`), `POST /v1/focos-poligono`,
-  `/v1/embargos?bbox`, `/v1/asv?bbox&car`, `/v1/coletas` (última coleta de cada fonte).
+  BDQueimadas, 1–30), `/v1/resumo-anual`, `/v1/focos-ano?ano` (`vw_focos_linha_tempo`), `POST /v1/focos-poligono`
+  (`focos_linha_tempo_em`: pela view passava do limite de 8 s da API), `/v1/embargos?bbox`, `/v1/asv?bbox&car`, `/v1/coletas` (última coleta de cada fonte).
 - Tudo por `fn_apix_*` (SECURITY DEFINER, EXECUTE só service_role). Recorte pelo Acre = o mesmo do mapa
   (`geo_ponto_no_acre`, `dentro_acre`). **ASV sai sem CPF/CNPJ, detentor e nome do imóvel; embargo sai sem a descrição.**
   Campo novo com dado pessoal NÃO entra na API. Regra nova = na função SQL, não na Edge Function.
@@ -4139,6 +4139,15 @@ não havia como provar quem fez o quê.
   número antigo e o card lia a divergência como "Transferido de …".
   Não sobrescreve edição local ainda não enviada. `pwa/sw.js`:
   biomonitor 66 → 67.
+
+## Regra do sistema — envio interrompido nos apps de campo (28/12/2026)
+App fechado no meio de um envio deixa o registro em `enviando`. **Todo app com fila precisa recuperá-lo na sincronização seguinte e contá-lo no
+número da Fila.** Biomonitor: `bioSyncRecuperarInterrompidos`; Brigadas: `bSyncRecuperar`; Frota e Água já tinham.
+- **Perguntar ao servidor (pelo `uuid_cliente`) antes de reenviar**: o que já chegou pode ter sido validado ou corrigido, e o reenvio gravaria a cópia
+  velha por cima. No Biomonitor, `envio_em` = o `sincronizado_em` enviado, e é por ele que se sabe se foi aquele envio que chegou.
+- Erro na pergunta não é "não chegou": o registro fica como está. Tipo novo de registro no Biomonitor entra em `BIO_SYNC_TABELAS`.
+- A baixa de dados nunca passa por cima de lote ou filhote ainda não enviado (`bioOfflineNaoEnviados`).
+- Guarda: `tests/envio-interrompido.test.js` (12; reprova o código antigo e o reenvio sem pergunta).
 
 ## Regra do sistema — ninhos abertos no app Biomonitor (offline e sem travar, migrations 357/357b)
 Achado em 07/10/2026, às vésperas das eclosões: a aba "Ninhos Abertos"
