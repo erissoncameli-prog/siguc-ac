@@ -1737,7 +1737,7 @@ function agPintarAlertas() {
   }
 }
 
-function _getContextoFoto() { return { tipoOcorrencia: 'Coleta de água', local: agPontoEscolhido()?.nome || '' } }
+function _getContextoFoto() { return { tipoOcorrencia: 'Coleta de água', local: agPontoEscolhido()?.nome || '', logos: logosBrancas() } }
 
 // Uma foto por coleta: com ela na tela, os botões saem.
 function agMostrarFotos() {

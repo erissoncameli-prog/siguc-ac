@@ -4616,7 +4616,8 @@ Brigadas, Biomonitor e Água usam `js/app-versao.js` (prefixo `av`); a Frota tem
 Pedido do dono: as duas logos em toda tela de login, senha e PIN, vindas de um lugar só. O cadastro é Configurações › Logos (`config_sistema.dados.logos`).
 - **Só `js/logo-justa.js` busca e prepara logo para tela** (entrada, páginas do pesquisador e apps); relatório lê por `getCabecalhoRelatorio()`. Nunca outra cópia numa página.
 - App: `logosNoApp()` uma vez, logo depois do `config.js`. Tela de login, senha ou PIN nova leva a classe `com-logos` e `<div class="logos-faixa" data-logos-app></div>` (`css/logos-app.css`).
-  Tela montada depois da abertura chama `logosPintar()`; marca d'água de foto usa `logosBrancas()`.
+  Tela montada depois da abertura chama `logosPintar()`; marca d'água de foto usa `logosBrancas()` (Brigadas, Biomonitor e Água),
+  e o desenho (`js/brigada-captura.js`) não deixa as logos cobrirem o texto nem o texto sair da foto.
 - A cópia fica no aparelho (`siguc_logos_app`): aparece antes do login e sem internet, e troca na próxima abertura com internet. Tirada de Configurações, some.
 - O brasão dos Bombeiros no PIN das Brigadas é arquivo fixo, fora do cadastro.
 - Guarda: `tests/logos-app.test.js`.

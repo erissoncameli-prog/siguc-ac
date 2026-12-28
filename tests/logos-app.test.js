@@ -6,7 +6,8 @@
 // 2. Elas vêm só do cadastro de Configurações › Logos: trocou lá, trocam; tirou, somem.
 // 3. Sem internet, ou se a logo nova não baixar, fica a que está no aparelho.
 // 4. A margem do arquivo é cortada e o desenho sai branco, também com fundo cheio, SVG ou logo já branca.
-// 5. Não existe segunda cópia do código, e os arquivos estão no cache e no build de cada app.
+// 5. A foto de campo leva as duas logos, e elas nunca cobrem o texto da marca d'água nem saem da foto.
+// 6. Não existe segunda cópia do código, e os arquivos estão no cache e no build de cada app.
 const { test, expect } = require('@playwright/test')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -141,6 +142,33 @@ test('a logo sai branca e sem margem com fundo transparente, fundo cheio ou já 
     return [u, { forma: +(c.width / c.height).toFixed(1), centro: [...p].map(v => v > 200) }]
   }))), ['/logos-teste/acre.svg', '/logos-teste/fundo-cheio.svg', '/logos-teste/ja-branca.svg'])
   for (const [u, v] of Object.entries(r)) expect(v, u).toEqual({ forma: 2, centro: [true, true, true, true] })
+})
+
+// Tira a foto pelo mesmo caminho do app e guarda as caixas desenhadas: texto, selo e logos, nesta ordem
+const FOTO = {
+  agua: ['agua-app', f => { App.coletor = { id: 'c1', nome_completo: 'Maria Aparecida da Silva Souza' }; return processarFotosArquivos([f]) }],
+  brigadas: ['brigada', f => { App.brigadista = { id: 'b1', nome: 'Maria Aparecida da Silva Souza' }; App.brigada = { nome: 'Brigada Comunitária da APA Igarapé São Francisco e do seu entorno' }; return bCapturaProcessarArquivo(f, App.brigadista, null, _getContextoFoto()) }],
+}
+for (const [nome, [pagina, tirar]] of Object.entries(FOTO)) test(`foto de campo (${nome}): leva as logos, sem cobrir o texto, em pé e deitada`, async ({ page }) => {
+  await abrir(page, pagina)
+  await page.waitForFunction(() => { const l = logosBrancas(); return l.gov && l.sec })
+  await page.evaluate(codigo => { window.__tirar = new Function('return ' + codigo)() }, tirar.toString())
+  for (const [w, h] of [[1600, 1200], [1200, 1600], [900, 1600]]) {
+    const m = await page.evaluate(async ([w, h]) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').fillRect(0, 0, w, h)
+      const arquivo = new File([await new Promise(r => c.toBlob(r, 'image/jpeg'))], 'a.jpg', { type: 'image/jpeg' })
+      const P = CanvasRenderingContext2D.prototype, caixa = P.roundRect, imagem = P.drawImage, caixas = []; let logos = 0
+      P.roundRect = function (x, y, lw, lh, r) { caixas.push({ x, y, d: x + lw, b: y + lh }); return caixa.call(this, x, y, lw, lh, r) }
+      P.drawImage = function (i, ...a) { if (Object.values(logosBrancas()).includes(i.src)) logos++; return imagem.call(this, i, ...a) }
+      bCapturaLimpar()   // a Água aceita uma foto por coleta
+      try { await window.__tirar(arquivo) } finally { P.roundRect = caixa; P.drawImage = imagem }
+      return { caixas, logos }
+    }, [w, h])
+    expect(m.logos, `${w}×${h}`).toBe(2); expect(m.caixas).toHaveLength(3)
+    const [texto, , logos] = m.caixas
+    for (const cx of m.caixas) { expect(cx.x).toBeGreaterThanOrEqual(0); expect(cx.y).toBeGreaterThanOrEqual(0); expect(cx.d, `${w}×${h}: sai da foto`).toBeLessThanOrEqual(w); expect(cx.b).toBeLessThanOrEqual(h) }
+    expect(logos.x < texto.d && logos.d > texto.x && logos.y < texto.b && logos.b > texto.y, `${w}×${h}: logos sobre o texto`).toBe(false)
+  }
 })
 
 test('uma cópia só do código, e os arquivos no cache e no build de cada app', () => {

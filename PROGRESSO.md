@@ -5,10 +5,13 @@
 
 ## Estado atual — 28/12/2026
 
+- **Logos nas fotos da Água (28/12, no ramo `claude/optimistic-einstein-89pqej`, espera o "sim" para a `main`)**: a foto da coleta sai com as duas logos, como nas Brigadas e no Biomonitor. Em foto
+  estreita as logos cobriam o nome de quem tirou (nos três): agora sobem, e nome comprido diminui em vez de sair cortado. Foto já enviada não muda. Versões: brigadas 291, biomonitor 94, agua 66, socio 12.
+  **Achado, não mudado**: nas fotos das Brigadas sai "Brigadista" no lugar do nome; a marca d'água lê `nome` e o app guarda `nome_completo` (`js/brigada-captura.js`).
 - **Logos do Acre e da SEMA em todos os sete apps (28/12, na `main` com o "sim" do dono)**: login, senha e PIN mostram as duas, no mesmo lugar.
   Antes só o Biomonitor mostrava em tudo; Água e Brigadas só no PIN, Frota só na abertura, Diagnóstico, Projetos e Pesquisa em nada. Eram cinco cópias do código; agora é uma peça
   que lê Configurações › Logos (regra no `CLAUDE.md`, "logos do Acre e da SEMA nos sete apps"). Sem mudança no banco. Versões: brigadas 290, biomonitor 93, frota 142, agua 65, socio 11,
-  projetos 6, pesquisa 6 (quatro versões Android). **Achado, não mudado**: a foto da coleta na Água sai sem as logos na marca d'água; nas Brigadas e no Biomonitor sai com elas.
+  projetos 6, pesquisa 6 (quatro versões Android). 
   **Falta**: olhar num iPhone e num Android de verdade.
 - **Aviso de versão nova nos quatro apps (28/12, na `main` com o "sim" do dono)**: a barra nova estava no ar, mas a Frota trocava de versão em silêncio, e "Procurar atualização" dizia
   "Você já está na versão mais nova" com a tela antiga aberta. A Água tinha o mesmo botão enganoso, e o aviso dela no Android nunca aparecia. Agora os quatro avisam numa faixa no alto e

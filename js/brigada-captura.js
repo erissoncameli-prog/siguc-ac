@@ -120,18 +120,22 @@ async function bCameraAguaMarca(ctx, w, h, brigadista, gps, contexto = {}) {
   const linhaData = new Date().toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco' })
 
   const pad = 12
-  const fs  = Math.max(14, Math.round(hSafe * 0.018))
+  let fs  = Math.max(14, Math.round(hSafe * 0.018))
+  let topoTexto = hSafe, fimTexto = 0   // onde o bloco de texto ficou: as logos não podem cobri-lo
 
   // Bloco de texto (nome/tipo/local/gps/data) — se algo aqui falhar,
   // ainda tentamos desenhar o badge e os logos em seguida.
   try {
     ctx.font = `${fs}px DM Mono, monospace`
     const linhas  = [linhaTipo, linhaLocal, linhaNome, linhaGrupo, linhaGps, linhaData].filter(Boolean)
-    const largMax = Math.max(0, ...linhas.map(l => ctx.measureText(l).width))
+    let largMax = Math.max(0, ...linhas.map(l => ctx.measureText(l).width))
+    const cabe = wSafe - pad * 4   // nome comprido em foto estreita: a letra diminui, em vez de sair cortado
+    if (largMax > cabe) { fs = Math.max(10, Math.floor(fs * cabe / largMax)); ctx.font = `${fs}px DM Mono, monospace`; largMax = Math.max(0, ...linhas.map(l => ctx.measureText(l).width)) }
     const alturaCaixa = (fs + 4) * linhas.length + pad * 2
 
     const x = pad
     const y = hSafe - alturaCaixa - pad
+    topoTexto = y; fimTexto = x + largMax + pad * 2
 
     ctx.fillStyle = 'rgba(0,0,0,0.55)'
     ctx.beginPath()
@@ -198,11 +202,13 @@ async function bCameraAguaMarca(ctx, w, h, brigadista, gps, contexto = {}) {
       }).filter(Boolean)
       totalW -= logoGap
 
-      const bgX = w - logoPad - totalW - logoPad
-      const bgY = h - logoPad - logoHMax - logoPad
+      const alturaLogos = logoHMax + logoPad * 1.2
+      const bgX = w - logoPad * 3 - totalW
+      // Foto estreita, em pé: se encostar no texto, sobe para cima dele
+      const bgY = (bgX < fimTexto + logoPad ? topoTexto : h) - logoPad - alturaLogos
       ctx.fillStyle = 'rgba(0,0,0,0.30)'
       ctx.beginPath()
-      ctx.roundRect(bgX, bgY, totalW + logoPad * 2, logoHMax + logoPad * 1.2, 6)
+      ctx.roundRect(bgX, bgY, totalW + logoPad * 2, alturaLogos, 6)
       ctx.fill()
 
       // desenha logos da direita para esquerda, alinhadas na base
