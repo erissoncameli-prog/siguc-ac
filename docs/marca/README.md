@@ -11,7 +11,7 @@ O dono escolheu a gravura de cordel. Pasta `sigabio/`.
 
 | Pasta | O que tem |
 |---|---|
-| `marca/` | `horizontal`, `vertical`, `simbolo` (o taco) e `menu` (taco e nome, para menu e topo) |
+| `marca/` | `horizontal` (a logo completa), `vertical`, `simbolo` (o taco) e `menu` (taco e nome). **Nas telas valem** `mapa-nome` (o mapa e o nome) e `descricao`, em uma e em duas linhas: são pedaços da `horizontal`, porque dentro dela a descrição fica pequena demais para ler |
 | `assinaturas/<área>/` | `completa` e `curta` (uma linha, para o topo da página); 15 áreas do menu, mais `projetos-em-campo` e `pesquisa-em-campo` |
 | `reduzidos/` | corte grosso de cada taco, em `currentColor`: menu, aba do navegador e avisos |
 | `icones/<app>/web/` | 192, 512, maskable 512, iPhone 180, favicon (svg, 32 e ico) |
@@ -25,7 +25,7 @@ Regras de uso:
 - **A tinta é sempre a mesma (`#17130F`); o papel muda com a área.** Área nova = taco novo no mesmo corte e um papel próprio.
 - Sem degradê, sombra ou contorno. Uma cor só: `-preto` ou `-branco`.
 - Taco abaixo de 32 px = usar o de `reduzidos/`. No Android o taco é redondo, porque o celular recorta o ícone.
-- No menu, só a logo Sigabio no alto. Os grupos e os itens mantêm o que já tinham.
+- No menu, na entrada e no portal, a logo é a do mapa (escolha do dono, 28/12/2026); o taco fica nos ícones dos aplicativos. No menu, só ela no alto. Os grupos e os itens mantêm o que já tinham.
 - Fundo Amazônia e ASL têm marca própria: usam a assinatura `projetos`.
 - Letra do nome: Big Shoulders, recortada à faca; descrição: Besley (as duas de licença aberta, já em curvas).
 

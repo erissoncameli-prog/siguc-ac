@@ -19,7 +19,7 @@
 /* Topo e rodapé */
 .pt-topo { background: var(--sup); border-bottom: 1px solid var(--lin); }
 .pt-topo > div { max-width: 1120px; margin: 0 auto; padding: 8px 20px; min-height: 60px; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
-.portal .pt-marca { display: block; flex: none; width: 92px; height: 32px; background: var(--txt); -webkit-mask: url(/pwa/marca/sigabio.svg) left center / auto 100% no-repeat; mask: url(/pwa/marca/sigabio.svg) left center / auto 100% no-repeat; }
+.portal .pt-marca { display: block; flex: none; width: 118px; height: 44px; background: var(--txt); -webkit-mask: url(/pwa/marca/mapa-nome.svg) left center / contain no-repeat; mask: url(/pwa/marca/mapa-nome.svg) left center / contain no-repeat; }
 .pt-nav { display: flex; gap: 2px; margin-right: auto; }
 .portal .pt-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r-ctl); color: var(--txt-2); font-size: 15px; text-decoration: none; }
 .portal .pt-nav a:hover { color: var(--txt); background: var(--bg-2); }

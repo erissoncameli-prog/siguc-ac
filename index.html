@@ -47,8 +47,8 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 .login-box{width:100%;max-width:360px;margin:auto;position:relative;z-index:1;background:rgba(244,239,230,.045);border:1px solid rgba(244,239,230,.10);border-radius:22px;padding:28px 30px 24px;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 8px 48px rgba(0,0,0,.32),inset 0 1px 0 rgba(244,239,230,.09),inset 0 -1px 0 rgba(0,0,0,.12)}
 .siguc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
 .siguc-wordmark{display:flex;align-items:center;gap:10px}
-.siguc-logo{width:120px;height:42px;background:var(--t1);-webkit-mask:url(pwa/marca/sigabio.svg) left center / auto 100% no-repeat;mask:url(pwa/marca/sigabio.svg) left center / auto 100% no-repeat;}
-.siguc-name-sub{font-size:11px;color:var(--t2);letter-spacing:.04em;margin-top:5px}
+.siguc-logo{width:240px;height:90px;background:var(--t1);-webkit-mask:url(pwa/marca/mapa-nome.svg) left center / contain no-repeat;mask:url(pwa/marca/mapa-nome.svg) left center / contain no-repeat}
+.siguc-name-sub{width:252px;height:9px;margin-top:12px;background:var(--t1);-webkit-mask:url(pwa/marca/descricao.svg) left center / contain no-repeat;mask:url(pwa/marca/descricao.svg) left center / contain no-repeat}
 
 .login-head{margin-bottom:22px}
 .login-titulo{font-family:Arial,Helvetica,sans-serif !important;font-size:clamp(28px,2.6vw,36px);font-weight:700;line-height:1.12;color:var(--t1);letter-spacing:-.01em;margin-bottom:7px}
@@ -110,8 +110,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
   .painel-dir::before,.painel-dir::after{display:none}
   .login-box::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#E5E7EB;margin:0 auto 22px}
   .login-box{max-width:none;width:100%;padding:18px 26px 44px;background:transparent;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-  .siguc-logo{background:#0A1A0F}
-  .siguc-name-sub{color:#5B6A62}
+  .siguc-logo,.siguc-name-sub{background:#0A1A0F}
   .login-titulo{color:#0A1A0F;font-size:32px}
   .login-sub{color:#5B6A62}
   .form-label{color:#5B6A62}
@@ -169,7 +168,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
       <div class="siguc-wordmark">
         <div>
           <div class="siguc-logo" role="img" aria-label="Sigabio"></div>
-          <div class="siguc-name-sub">Gestão de UCs · SEMA/AC</div>
+          <div class="siguc-name-sub" role="img" aria-label="Gestão Ambiental e Biodiversidade do Acre"></div>
         </div>
       </div>
     </div>
@@ -205,7 +204,7 @@ body{font-family:var(--ff-ui);min-height:100vh;display:flex;overflow:hidden;back
 
     <div class="login-footer">
       Acesso restrito a servidores e colaboradores autorizados<br>
-      SEMA/AC · Gestão Ambiental e Biodiversidade do Acre<br>
+      Secretaria de Estado do Meio Ambiente · SEMA/AC<br>
       <a href="pages/privacidade.html" style="color:inherit;text-decoration:underline">Política de Privacidade</a>
     </div>
   </div>

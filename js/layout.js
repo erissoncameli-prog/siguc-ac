@@ -603,7 +603,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <div class="sidebar-brand-logo" role="img" aria-label="Sigabio"></div>
-      <div class="sidebar-brand-sub">Gestão de UCs · SEMA/AC</div>
+      <div class="sidebar-brand-sub" role="img" aria-label="Gestão Ambiental e Biodiversidade do Acre"></div>
       <button type="button" class="sb-recolher" id="sb-recolher" onclick="alternarMenuTrilho()"
               aria-label="${rotRecolher}" title="${rotRecolher}" aria-pressed="${trilho}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>

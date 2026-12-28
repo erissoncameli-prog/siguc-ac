@@ -174,7 +174,7 @@ pres.author = 'DIMA · SEMA-AC';
   });
 
   // Texto rodapé
-  s.addText('Sistema de Gestão de Unidades de Conservação do Acre', {
+  s.addText('Gestão Ambiental e Biodiversidade do Acre', {
     x: M, y: H - 0.55, w: 5.0, h: 0.4,
     fontSize: 10, color: '3D6B50', fontFace: 'Calibri', margin: 0,
   });

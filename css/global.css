@@ -164,8 +164,8 @@ html[data-tema="escuro"] body.mesa .sidebar { --sb-aba: #0B120E; --sb-aba-tx: va
 .sidebar-brand { padding: 18px 16px 12px; position: relative; text-align: center; }
 /* "SIGUC" é o ÚNICO lugar da mesa em Fraunces (decisão de 19/12/2026) */
 /* Logo Sigabio na cor do menu; recolhido, aparece só o taco (docs/marca/README.md) */
-.sidebar-brand-logo { width: 98px; height: 34px; margin: 0 auto; background: var(--sb-forte); -webkit-mask: url(/pwa/marca/sigabio.svg) left center / auto 100% no-repeat; mask: url(/pwa/marca/sigabio.svg) left center / auto 100% no-repeat; }
-.sidebar-brand-sub { font-size: 9px; color: var(--sb-tx-3); letter-spacing: .08em; text-transform: uppercase; margin-top: 3px; text-align: center; }
+.sidebar-brand-logo { width: 150px; height: 56.2px; margin: 0 auto; background: var(--sb-forte); -webkit-mask: url(/pwa/marca/mapa-nome.svg) left center / auto 100% no-repeat; mask: url(/pwa/marca/mapa-nome.svg) left center / auto 100% no-repeat; }
+.sidebar-brand-sub { width: 134px; height: 22.8px; margin: 9px auto 0; background: var(--sb-forte); -webkit-mask: url(/pwa/marca/descricao-2-linhas.svg) center / contain no-repeat; mask: url(/pwa/marca/descricao-2-linhas.svg) center / contain no-repeat; }
 .sidebar-logo-img { height: 58px; width: 100%; max-width: 180px; display: block; object-fit: contain; object-position: center; }
 
 /* Avatar redondo com iniciais — usado também fora do menu (app Frota, fotos-privadas.js) */
@@ -246,7 +246,7 @@ html.sb-trilho .sb-recolher svg { transform: rotate(180deg); }
 @media (min-width: 769px) {
   html.sb-trilho { --sidebar-w: 72px; }
   html.sb-trilho .sidebar-brand { padding: 44px 6px 8px; }
-  html.sb-trilho .sidebar-brand-logo { width: 34px; }
+  html.sb-trilho .sidebar-brand-logo { width: 55.5px; height: 39.6px; }   /* só o mapa: 52,7% da largura da logo */
   html.sb-trilho .sidebar-brand-sub { display: none; }
   html.sb-trilho .sb-recolher { right: 50%; transform: translateX(50%); }
   html.sb-trilho .sidebar .nav-item,

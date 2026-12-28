@@ -118,6 +118,7 @@ Sistema já tem login, sidebar, layout e páginas funcionando.
 ## Nome do sistema: Sigabio (27/12/2026)
 O nome visível é **Sigabio** ("Gestão Ambiental e Biodiversidade do Acre"). SIGUC continua só em nome interno, comentário e endereço.
 - **Decisão do dono: mudam só o nome e as logos.** Nunca levar a paleta ou o estilo da marca para menu, botão, letra ou fundo de tela: ele viu e recusou.
+- Logo do sistema = o mapa do Acre com o nome (`pwa/marca/mapa-nome.svg`); a frase "Gestão Ambiental e Biodiversidade do Acre" embaixo sai de `descricao*.svg`. O quadrado (taco) é só ícone de aplicativo.
 - Texto novo já nasce "Sigabio"; `tests/marca.test.js` reprova o nome antigo visível. Logo se troca em `docs/marca/sigabio` e com `scripts/marca/copiar-arquivos.mjs`.
 - O que falta no banco: `docs/marca/troca.md`.
 

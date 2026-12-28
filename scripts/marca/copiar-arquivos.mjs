@@ -8,8 +8,8 @@ import { dirname } from 'node:path'
 const M = 'docs/marca/sigabio'
 const cp = (de, para) => { mkdirSync(dirname(para), { recursive: true }); cpSync(`${M}/${de}`, para, { recursive: true }) }
 
-// site: o taco com o nome (menu, entrada e portal), recortado numa cor só e pintado pelo CSS na cor do lugar
-cp('marca/menu-preto.svg', 'pwa/marca/sigabio.svg')
+// site: o mapa com o nome e a descrição (menu, entrada e portal), recortados numa cor só e pintados pelo CSS na cor do lugar
+for (const n of ['mapa-nome', 'descricao', 'descricao-2-linhas']) cp(`marca/${n}-preto.svg`, `pwa/marca/${n}.svg`)
 
 // ícone de cada aplicativo no celular
 const APPS = { brigadas: '', biomonitor: 'biomonitor-', agua: 'agua-', frota: 'frota-', socio: 'socio-', projetos: 'projetos-', pesquisa: 'pesquisa-' }

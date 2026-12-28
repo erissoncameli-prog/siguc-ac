@@ -11,7 +11,7 @@ A versão com o visual inteiro da Xilogravura foi feita, vista por ele em imagen
 |---|---|
 | Nome nas telas, e-mails, relatórios e aplicativos | `node scripts/marca/trocar-nome.mjs` |
 | Frase por extenso | "Gestão Ambiental e Biodiversidade do Acre", no lugar de "Sistema de Gestão de Unidades de Conservação" |
-| Logo do menu, da entrada e do portal | `pwa/marca/sigabio.svg`, pintada pelo CSS na cor que o nome já tinha |
+| Logo do menu, da entrada e do portal | o mapa com o nome, `pwa/marca/mapa-nome.svg`, e a frase embaixo, `descricao*.svg` (menu e entrada), pintados pelo CSS na cor que o nome já tinha |
 | Logos e ícones dos aplicativos | `node scripts/marca/copiar-arquivos.mjs`: troca o conteúdo da imagem, no mesmo lugar e tamanho |
 | Arquivo do aplicativo | `sigabio-<app>.apk`; o link de baixar ainda aceita o nome antigo até sair o primeiro novo |
 

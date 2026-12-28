@@ -26,5 +26,5 @@ test('o menu mostra a logo com o nome lido pelo leitor de tela', async ({ page }
   await page.goto(`${BASE}/pages/dashboard.html`)
   const logo = page.getByRole('img', { name: 'Sigabio' })
   await expect(logo).toBeVisible()
-  expect(await logo.evaluate(e => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage)).toContain('/pwa/marca/sigabio.svg')
+  expect(await logo.evaluate(e => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage)).toContain('/pwa/marca/mapa-nome.svg')
 })
