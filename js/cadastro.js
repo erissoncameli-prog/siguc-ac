@@ -239,7 +239,7 @@ function cadFalhas(partes) {
 }
 
 // Uma lista de cadastro. o: { id, el, acoes, chave, eu, um, varios, fem, def, lista(), agrupar, buscar (frase), novo: { rotulo, abrir },
-//   pe() (html no fim dos filtros), linha(d), titulo(d), sub(d) (html), sit(d) → [texto, nível], foto(d) (html, ao lado do nome), passo(d), corpo(d), acao(nome, d, botao), clique(ev), vazia }
+//   mais(estreita) (html: botões ao lado do Novo), pe() (html no fim dos filtros), linha(d), titulo(d), sub(d) (html), sit(d) → [texto, nível], foto(d) (html, ao lado do nome), passo(d), corpo(d), acao(nome, d, botao), clique(ev), vazia }
 function cadTela(o) {
   const a = o.fem ? 'a' : 'o', nenhum = o.fem ? 'Nenhuma' : 'Nenhum', Um = o.um[0].toUpperCase() + o.um.slice(1)
   return imtCriar({
@@ -252,7 +252,7 @@ function cadTela(o) {
       semFiltro: `${nenhum} ${o.um} com esses filtros.`, escolha: `Escolha um${o.fem ? 'a' : ''} ${o.um} na lista.`, detalheVazio: '', naoAchou: `${Um} não encontrad${a}.`,
       vazia: () => o.vazia || `${nenhum} ${o.um} cadastrad${a}.`, antigas: o.antigas,
     },
-    topoAcoes: estreita => !o.novo ? '' : estreita ? `<button type="button" class="imt-cab-b" data-cad-novo="${o.id}" aria-label="${esc(o.novo.rotulo)}">${bico('plus')}</button>` : `<button type="button" class="btn btn-primary" data-cad-novo="${o.id}">${bico('plus')} ${esc(o.novo.rotulo)}</button>`,
+    topoAcoes: estreita => (o.mais ? o.mais(estreita) : '') + (!o.novo ? '' : estreita ? `<button type="button" class="imt-cab-b" data-cad-novo="${o.id}" aria-label="${esc(o.novo.rotulo)}">${bico('plus')}</button>` : `<button type="button" class="btn btn-primary" data-cad-novo="${o.id}">${bico('plus')} ${esc(o.novo.rotulo)}</button>`),
     linha: o.linha, buscar: async id => { const d = o.lista().find(x => x.id === id) || null; return o.completar && d ? o.completar(d) : { data: d } },
     cabeca: o.cabeca || (() => Um),
     topo: d => { const s = o.sit ? o.sit(d) : null; const txt = `<h4 class="imt-det-tit">${esc(o.titulo(d))}</h4>${o.sub ? `<p class="imt-meta">${o.sub(d)}</p>` : ''}${s ? `<p class="imt-det-sit imt-${s[1]}">${esc(s[0])}</p>` : ''}`; return `<header class="imt-det-topo">${o.foto ? `<div class="cad-pessoa">${o.foto(d)}<div>${txt}</div></div>` : txt}</header>` },

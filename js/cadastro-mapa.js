@@ -5,7 +5,7 @@
 // Os dois campos. ler(d) → [lat, lng] ou null. A faixa pega número trocado ou sem o sinal de menos.
 const cadLugar = (ler, { sec = 'Lugar', obr = true } = {}) => [
   { sec, k: 'lat', r: 'Latitude', t: 'numero', casas: 6, obr, ver: false, ph: '-9,97', valor: d => (ler(d) || [])[0], confere: v => v != null && (v < -14 || v > -4) ? 'Confira a latitude: no Acre ela fica entre -12 e -7.' : '' },
-  { sec, k: 'lng', r: 'Longitude', t: 'numero', casas: 6, obr, ver: false, ph: '-67,81', valor: d => (ler(d) || [])[1], confere: v => v != null && (v < -78 || v > -60) ? 'Confira a longitude: no Acre ela fica entre -74 e -66.' : '' },
+  { sec, k: 'lng', r: 'Longitude', t: 'numero', casas: 6, obr, ver: false, ph: '-67,81', valor: d => (ler(d) || [])[1], confere: (v, x) => v != null && (v < -78 || v > -60) ? 'Confira a longitude: no Acre ela fica entre -74 e -66.' : (v == null) !== (x.lat == null) ? 'Informe a latitude e a longitude, ou nenhuma das duas.' : '' },
 ]
 // lat e lng do formulário → coluna geom. Mudou só um dos dois: o outro é o que já estava.
 function cadLugarGeom(x, antes) {

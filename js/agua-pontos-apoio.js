@@ -45,7 +45,7 @@ async function aptBuscarEtiquetas(botao) {
   if (error) cx.innerHTML = `<p class="imt-erro imt-nota-1">A busca não funcionou. Confira a internet e tente de novo.</p>`
   else if (!data.length) cx.innerHTML = '<p class="imt-nota imt-nota-1">Nenhuma coleta encontrada.</p>'
   else cx.innerHTML = `${data.length === APT_ETQ.teto ? `<p class="imt-nota imt-alerta">Aparecem só as ${APT_ETQ.teto} mais novas. Use o período para achar as outras.</p>` : ''}
-    <div class="table-wrap"><table><thead><tr><th><label class="imt-check"><input type="checkbox" id="etq-todas"> <span>Todas</span></label></th><th>Ponto</th><th>Data</th><th>Quem coletou</th></tr></thead><tbody>${data.map(c =>
+    <div class="table-wrap cad-tabela"><table><thead><tr><th><label class="imt-check"><input type="checkbox" id="etq-todas"> <span>Todas</span></label></th><th>Ponto</th><th>Data</th><th>Quem coletou</th></tr></thead><tbody>${data.map(c =>
       `<tr><td><label class="imt-check"><input type="checkbox" value="${esc(c.id)}"> <span class="imt-cod">${esc(c.codigo_amostra)}</span></label></td><td>${esc([c.ponto_nome, c.ponto_rio].filter(Boolean).join(' · '))}</td><td>${formatData(c.data_coleta)}${c.hora_coleta ? ' ' + esc(String(c.hora_coleta).slice(0, 5)) : ''}</td><td>${esc(c.coletor_nome || 'Não informado')}</td></tr>`).join('')}</tbody></table></div>`
   aptMarcadas()
 }

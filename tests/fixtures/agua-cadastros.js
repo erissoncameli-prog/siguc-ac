@@ -1,4 +1,4 @@
-// Pontos e Laboratórios da Água com banco falso com memória (tests/fixtures/banco-falso.js). Tudo inventado.
+// Pontos e Laboratórios da Água e Plataformas de Coleta com banco falso com memória (tests/fixtures/banco-falso.js). Tudo inventado.
 const B = require('./banco-falso.js')
 const { dia, em } = B
 
@@ -28,4 +28,24 @@ function pontos(page, { nivel = 'editar', mudar = () => {}, ...o } = {}) {
         agua_codigos_reservados_pendentes: () => T.reservados, capacitacao_relatorio: () => T.guias }
     } })
 }
-module.exports = { ...B, pontos, ponto, gabarito, coleta }
+
+// ── Plataformas de Coleta ──
+const estacao = (id, nome, mais = {}) => ({ id, nome, codigo_ana: '1360000' + id.slice(1), codigo_operadora: null, tipo: 'fluviopluviometrica', situacao: 'operante', telemetrica: true, operadora: 'ANA', rio: 'Rio Acre', bacia: 'Purus', municipio: 'Cidade A', lat: -9.97, lng: -67.81,
+  cota_atencao_cm: 1200, cota_alerta_cm: 1370, cota_inundacao_cm: 1420, cota_estiagem_alerta_cm: 250, cota_estiagem_alerta_maximo_cm: 200, link_fonte: null, observacoes: null, ativo: true,
+  ultima_leitura: em(0, -2), ultima_origem: 'telemetria', nivel_atual_cm: 640, vazao_atual_m3s: null, variacao_24h_cm: -25, chuva_24h: 0, chuva_7d: 18, situacao_cota: 'normal', ...mais })
+const semLeitura = { ultima_leitura: null, ultima_origem: null, nivel_atual_cm: null, variacao_24h_cm: null, chuva_24h: null, chuva_7d: null, situacao_cota: null }
+const semCota = { cota_atencao_cm: null, cota_alerta_cm: null, cota_inundacao_cm: null, situacao_cota: null }
+const rios = () => ({
+  estacoes: [estacao('e1', 'Ponte Metálica', { nivel_atual_cm: 1395, variacao_24h_cm: 295, chuva_24h: 50.5, situacao_cota: 'alerta' }), estacao('e2', 'Régua do Iaco', { rio: 'Rio Iaco' }), estacao('e3', 'Cidade C', { ...semCota, rio: 'Rio Juruá', bacia: 'Juruá', cota_estiagem_alerta_cm: null, cota_estiagem_alerta_maximo_cm: null }),
+    estacao('e4', 'Xapuri, régua', { ...semLeitura, ...semCota, lat: null, lng: null, rio: null }), estacao('e5', 'Parada há dias', { ultima_leitura: em(-5), situacao_cota: 'alerta' }), estacao('e6', 'Desligada', { ativo: false, ...semLeitura })],
+  medicoes: Array.from({ length: 60 }, (_, i) => ({ id: 'm' + i, estacao_id: 'e1', data_hora: em(-20 + i / 3), nivel_cm: 1100 + i * 5, chuva_mm: i % 4 ? 0 : 12.5, vazao_m3s: null, origem: 'telemetria' })),
+  dia: [{ rio: 'Rio Acre', bacia: 'Purus', n_estacoes: 1, nivel_medio_cm: 1290, nivel_max_cm: 1395, variacao_cm: 215, chuva_total_mm: 50.5, chuva_max_mm: 50.5, estacoes_em_cota: 1, pior_situacao: 'alerta', detalhe: [{ estacao_id: 'e1', nome: 'Ponte Metálica', situacao: 'alerta' }] },
+    { rio: 'Rio Juruá', bacia: 'Juruá', n_estacoes: 1, nivel_medio_cm: 640, nivel_max_cm: 650, variacao_cm: -25, chuva_total_mm: 0, chuva_max_mm: 0, estacoes_em_cota: 0, pior_situacao: null, detalhe: [{ estacao_id: 'e3', nome: 'Cidade C', situacao: null }] }],
+})
+function estacoes(page, { nivel = 'editar', mudar = () => {}, ...o } = {}) {
+  const tab = { ...rios(), nivel: [{ id: 'n', v: nivel }] }
+  mudar(tab)
+  return B.abrir(page, 'rh-estacoes', { ...o, tab, fontes: { vw_rh_estacoes_detalhe: 'estacoes', rh_estacoes: 'estacoes', rh_medicoes: 'medicoes' },
+    rpc: T => ({ nivel_efetivo: () => T.nivel[0].v, rh_relatorio_diario: () => T.dia, rh_registrar_medicoes: a => a.p_medicoes.length, gerar_protocolo_relatorio: () => 'P-1' }) })
+}
+module.exports = { ...B, pontos, ponto, gabarito, coleta, estacoes, estacao, rios }

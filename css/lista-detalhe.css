@@ -276,6 +276,8 @@ p.imt-nota-1:last-child { margin-bottom: 0; }
 .cad-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .cad-qr img { width: 240px; height: 240px; padding: 8px; border-radius: 12px; background: #fff; }
 .cad-qr p { margin: 0; overflow-wrap: anywhere; }
+body.mesa .cad-tabela th { font-size: 12px; }
+.imt-det .gt-dica { font-size: 12px; }   /* dica do gráfico (js/grafico-teclado.js) */
 /* lugar no mapa (js/cadastro-mapa.js) */
 .cad-mapa { height: 38vh; min-height: 240px; max-height: 380px; margin-top: 12px; border: 1px solid var(--lin); border-radius: var(--r-ctl); }
 .cad-alfinete { color: #0A1A0F; }

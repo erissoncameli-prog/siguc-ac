@@ -4,8 +4,7 @@
 // catálogo antigo: a aba Capacitação continua reconhecendo quem já concluiu. Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
   const P = SigucAjuda.pecas, apt = a => P.aba('apt', a), N_PT = P.nova('aptp', '#pt-codigo_ana')
-  const N_ES = { abrir: '[onclick="abrirEstacao()"]', janela: '#f-codigo', fechar: '#rhe-modal .modal-close' }
-  const N_IM = { abrir: '[onclick="abrirImportacao()"]', janela: '#f-imp-estacao', fechar: '#rhe-modal .modal-close' }
+  const rhe = a => P.aba('rhe', a), N_ES = P.nova('rhee', '#es-nome'), N_IM = { abrir: '[data-rhe="importar"]', janela: '#imp-estacao', fechar: '.imt-janela .modal-close' }
   const N_CP = { abrir: '#cp-editar', janela: '#cp-inicio', fechar: '#modal-camp .modal-close' }
   const N_LT = { abrir: '#lz-btn-lote', janela: '#lt-lab', fechar: '#lote .modal-close' }
   const ficha = tela => ({ abrir: `#${tela}-grupos .imt-abre`, janela: '#fi-dados', fechar: '.imt-fechar' })
@@ -204,31 +203,32 @@
       titulo: 'Plataformas de Coleta', escopo: 'bacias-mesa',
       resumo: 'O nível dos rios e a chuva medidos pelas estações.',
       partes: [
-        { titulo: 'Situação', alvo: '#rhe-kpis', texto: 'Quantas estações há e quantas passaram de uma cota.' },
-        { titulo: 'Sem cota cadastrada', texto: 'Não quer dizer que está normal: falta cadastrar as cotas da estação para poder avisar.' },
-        { titulo: 'Relatório diário', alvo: '#rhe-diario', texto: 'Quanto cada rio subiu ou desceu no dia escolhido, e a chuva.' },
-        { titulo: 'Estações', alvo: '#rhe-lista', texto: 'Clique numa linha para ver o gráfico de nível e chuva.' },
+        { titulo: 'Estações', alvo: '#rhee-grupos', dentro: rhe('estacoes'), texto: 'Quem está acima da cota vem primeiro. **Parou de mandar** quer dizer mais de 36 horas sem leitura: o nível mostrado pode estar velho.' },
+        { titulo: 'Sem cota de cheia', texto: 'Não quer dizer que está normal: falta cadastrar as cotas da estação para o SIGUC poder avisar.' },
+        { titulo: 'A ficha', alvo: '#rhee-ficha', dentro: P.ficha('rhee'), texto: 'O gráfico dos últimos 30 dias, com a chuva em cima e o nível embaixo, as cotas e o cadastro.' },
+        { titulo: 'Rios no dia', alvo: '#rhe-diario', dentro: rhe('dia'), texto: 'Quanto cada rio subiu ou desceu no dia escolhido, e a chuva. Sai em PDF e em planilha.' },
+        { titulo: 'Mapa', alvo: '#rhe-mapa-frase', dentro: rhe('mapa'), texto: 'Clique num ponto para abrir a estação. Sem o lugar marcado, ela não aparece aqui.' },
       ],
       palavras: ['cota', 'telemetrica'],
       guias: [
-        { slug: 'rio-do-dia', titulo: 'Ver a situação dos rios num dia', icone: 'droplet', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Escolha o dia', alvo: '#rhe-data', texto: 'A tela abre no dia de hoje.' },
-          { titulo: 'Leia por rio', alvo: '#rhe-diario', texto: 'Procure primeiro quem está em alerta ou subindo rápido.' },
-          { titulo: 'Baixe', alvo: '#rhe-btn-export', texto: 'O relatório do dia sai em PDF ou planilha.' },
+        { slug: 'rio-do-dia', titulo: 'Ver a situação dos rios num dia', icone: 'droplet', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Escolha o dia', alvo: '#rhe-data', dentro: rhe('dia'), texto: 'A tela abre no dia de hoje.' },
+          { titulo: 'Leia por rio', alvo: '#rhe-diario', dentro: rhe('dia'), texto: 'Procure primeiro quem está em alerta ou subindo rápido. O botão com o nome da estação abre o gráfico dela.' },
+          { titulo: 'Baixe', alvo: '#rhe-dia-pdf', dentro: rhe('dia'), texto: 'O relatório do dia sai em PDF ou em planilha.' },
         ] },
-        { slug: 'estacao-nova', titulo: 'Cadastrar uma estação', icone: 'plus', versao: 1, modulo: 'bacias', nivel: 'editar', requer: '[onclick="abrirEstacao()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirEstacao()"]', acao: 'clique', texto: 'Veja antes se ela já não está na lista.', faca: 'clique em **Nova estação**.' },
-          { titulo: 'Nome', alvo: '#f-nome', dentro: N_ES, acao: 'escrever', texto: 'Cidade e referência, por exemplo, **Rio Branco — Ponte Metálica**.', faca: 'escreva o nome.' },
-          { titulo: 'Rio', alvo: '#f-rio', dentro: N_ES, texto: 'O relatório diário junta as estações pelo nome do rio. Escreva igual às outras.' },
-          { titulo: 'Cotas', alvo: '#f-atencao', dentro: N_ES, texto: 'Atenção, alerta e inundação, em **centímetros**. Use o valor oficial. Sem ele, deixe em branco.' },
-          { titulo: 'Agora é com você', alvo: '#rhe-modal .modal-footer .btn-primary', dentro: N_ES, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'estacao-nova', titulo: 'Cadastrar uma estação', icone: 'plus', versao: 2, modulo: 'bacias', nivel: 'editar', requer: '[data-cad-novo="rhee"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="rhee"]', dentro: rhe('estacoes'), acao: 'clique', texto: 'Veja antes se ela já não está na lista.', faca: 'clique em **Nova estação**.' },
+          { titulo: 'Nome', alvo: '#es-nome', dentro: N_ES, acao: 'escrever', texto: 'Cidade e referência, por exemplo, **Rio Branco — Ponte Metálica**.', faca: 'escreva o nome.' },
+          { titulo: 'Rio', alvo: '#es-rio', dentro: N_ES, texto: 'O relatório do dia junta as estações pelo nome do rio. Escreva igual às outras.' },
+          { titulo: 'Cotas', alvo: '#es-cota_atencao_cm', dentro: N_ES, texto: 'Atenção, alerta e inundação, em **centímetros**. Use o valor oficial. Sem ele, deixe em branco.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: N_ES, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
-        { slug: 'leituras-importar', titulo: 'Importar leituras de uma planilha', icone: 'upload', versao: 1, modulo: 'bacias', nivel: 'editar', requer: '[onclick="abrirImportacao()"]', passos: [
-          { titulo: 'Prepare o arquivo', texto: 'Salve em CSV, com uma linha por leitura e o nome das colunas na primeira linha. A própria janela mostra os nomes aceitos.' },
-          { titulo: 'Abra a importação', alvo: '[onclick="abrirImportacao()"]', acao: 'clique', texto: 'A estação já precisa estar cadastrada.', faca: 'clique em **Importar leituras**.' },
-          { titulo: 'Estação', alvo: '#f-imp-estacao', dentro: N_IM, texto: 'Confira bem: todas as leituras do arquivo vão para ela.' },
-          { titulo: 'Arquivo', alvo: '#f-imp-arquivo', dentro: N_IM, texto: 'Escolha o CSV.' },
-          { titulo: 'Agora é com você', alvo: '#rhe-modal .modal-footer .btn-primary', dentro: N_IM, texto: 'Clique em **Importar**. Depois, abra a estação e veja se o gráfico faz sentido.', nota: 'O guia não importa por você.' },
+        { slug: 'leituras-importar', titulo: 'Importar leituras de uma planilha', icone: 'upload', versao: 2, modulo: 'bacias', nivel: 'editar', requer: '[data-rhe="importar"]', passos: [
+          { titulo: 'Prepare o arquivo', texto: 'Salve em CSV, com uma linha por leitura e o nome das colunas na primeira linha. A hora do arquivo é lida como hora do Acre.' },
+          { titulo: 'Abra a importação', alvo: '[data-rhe="importar"]', dentro: rhe('estacoes'), acao: 'clique', texto: 'A estação já precisa estar cadastrada.', faca: 'clique em **Importar leituras**.' },
+          { titulo: 'Arquivo', alvo: '#imp-arquivo', dentro: N_IM, texto: 'Escolha o CSV. O SIGUC lê e mostra um resumo, sem gravar nada ainda.' },
+          { titulo: 'Estação', alvo: '#imp-estacao', dentro: N_IM, texto: 'Se o arquivo traz o código da ANA, cada leitura vai para a estação dela. Se não traz, escolha a estação aqui.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: N_IM, texto: 'Confira o período e a faixa do nível no resumo e clique em **Importar**. Repetir o mesmo arquivo não duplica.', nota: 'O guia não importa por você.' },
         ] },
       ],
     },
