@@ -5,9 +5,9 @@
 
 ## Estado atual — 28/12/2026
 
-- **Biomonitor: botão "Corrigir nascimento" e impressão refeita (28/12, no ramo `claude/busy-ramanujan-bpwqrt`, FALTA o "sim" do dono para a `main`)**:
+- **Biomonitor: botão "Corrigir nascimento" e impressão refeita (28/12, na `main` com o "sim" do dono)**:
   na Validação de Ninhos, quem edita o módulo corrige postura, vivos, mortos e não nascidos de ninho já aberto, com motivo; berçário e soltura mudam junto e os números antigos ficam no
-  histórico. **Migration 444 JÁ aplicada** (`supabase/tests/biomonitor/40_corrigir_nascimento.sql` passou, 13 conferências, nada gravado); sem o botão no ar, nada muda para ninguém.
+  histórico. **Migration 444 JÁ aplicada** (`supabase/tests/biomonitor/40_corrigir_nascimento.sql` passou, 13 conferências, nada gravado).
   Impressão do relatório, do Científico e do comparativo: barra do sistema saía no papel, gráficos partidos ou passando da margem, tabela cortada no pé. Agora sai com timbre, em A4, sem corte.
   Regras no `CLAUDE.md`. Nenhum arquivo de app de campo mudou (sem versão nova).
   **Falta**: a equipe corrigir os 46 ninhos; o dono imprimir um relatório com os dados de verdade.
