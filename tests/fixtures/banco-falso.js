@@ -71,7 +71,8 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
       if (k === 'rpc') return (fn, args) => {
         if (!RPC[fn]) return o.rpc(fn, args)
         R.push({ fn, args: copia(args) })
-        return Promise.resolve(window.__ERROS[fn] ? { data: null, error: { message: window.__ERROS[fn] } } : { data: copia(RPC[fn](args || {})), error: null })
+        const r = window.__ERROS[fn] ? { data: null, error: { message: window.__ERROS[fn] } } : { data: copia(RPC[fn](args || {})), error: null }
+        return Object.assign(Promise.resolve(r), { range: async (a, b) => ({ ...r, data: r.data && r.data.slice(a, b + 1) }) })
       }
       if (k === 'storage') return { from: b => ({
         createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: 'http://supabase.falso/foto-falsa/' + p })), error: null }),

@@ -1,304 +1,108 @@
-// ── SIGUC-AC · Diagnóstico Socioeconômico — mesa: campanhas (Fase 4) ───
-//
-// Aba "Campanhas" do questionário em pages/socio-questionarios.html.
-// Usa os utilitários da página (rpc, esc, bico, badge, fmtDia, msgErro,
-// socAbrir/socFechar, confirmar, catPorId, _sel, carregarVersoes/_versoes).
-//
-// Toda escrita é por RPC (362c): socio_salvar_campanha,
-// socio_situacao_campanha, socio_definir_aplicador, socio_salvar_comunidade.
-// Leituras montadas no banco (364): socio_campanhas_resumo (contagens, para
-// quem vê o questionário) e socio_campanha_equipe (só gestor). A tela só
-// esconde botão: quem decide é o banco.
+// Diagnóstico Socioeconômico, mesa: campanhas (quando, onde e com quem o questionário vai a campo). Prefixo soc.
+// O app de campo só mostra campanha ABERTA a quem está na equipe dela. Ficha concluída no período ainda sobe por 15 dias.
 
-let _camps = [], _campEd = null, _campEquipe = null, _terr = null, _comEd = null
+const SOC_CARENCIA = 15
+const SOC_CAMP = {
+  vencida: { rotulo: 'O período acabou', dica: 'Encerre ou mude a data', urgente: true }, abrir: { rotulo: 'Para abrir', dica: 'Ninguém vê ainda' }, campo: { rotulo: 'Em campo' }, fim: { rotulo: 'Encerradas' },
+}
+const SOC_CAMP_COR = { vencida: 'alerta', abrir: 'info', campo: 'feito', fim: 'neutro' }
+const socCampSit = k => k.situacao === 'encerrada' ? 'fim' : k.fim < socHoje() ? 'vencida' : k.situacao === 'aberta' ? 'campo' : 'abrir'
+const socCampFichas = k => k.n_enviadas + k.n_devolvidas + k.n_validadas + k.n_descartadas
+const socCampQuantas = k => socCampFichas(k) ? imtQtd(socCampFichas(k), 'ficha', 'fichas') : 'sem fichas'
+const socCampNomes = (l, ops, todos) => { const n = Object.fromEntries(ops); return l && l.length ? l.map(x => n[x] || x).join(', ') : todos }
 
-const SIT_CAMP = {
-  planejada: ['badge-ouro', 'Planejada'], aberta: ['badge-verde', 'Aberta'], encerrada: ['badge-cinza', 'Encerrada'],
+function socCampSec(c) {
+  const l = socCamps(c.id)
+  return imtSec('Campanhas', cadLinhas(l.map(k => [esc(k.nome), esc(`${socPeriodo(k)} · ${SOC_CAMP[socCampSit(k)].rotulo.toLowerCase()} · ${socCampQuantas(k)}`), cadBtn('campanha', 'Ver', ` data-p="${esc(k.id)}" aria-label="Ver a campanha ${esc(k.nome)}"`)]), 'Nenhuma campanha ainda.')
+    + (c.pode_gerir && c.versao_publicada && c.ativo ? `<div class="imt-docs">${cadBtn('novacampanha', 'Nova campanha')}</div>` : ''))
 }
 
-// municípios, UCs e comunidades: o mesmo pacote que o app de campo usa
-async function socTerritorio(forcar) {
-  if (_terr && !forcar) return _terr
-  const p = await rpc('socio_app_pacote')
-  _terr = { municipios: p.municipios || [], ucs: p.ucs || [], comunidades: p.comunidades || [] }
-  return _terr
+// Período e versão não mudam depois da primeira ficha: ela foi feita com aquelas perguntas
+const socCampTrava = k => k && socCampFichas(k) ? 'Já há fichas enviadas: não muda mais.' : ''
+const socCampOps = k => SOC.versoes.filter(v => v.status === 'publicado' && socQ(v.instrumento_id).pode_gerir && (socQ(v.instrumento_id).ativo) && (!k || v.instrumento_id === k.inst)).map(v => [v.id, `${socQ(v.instrumento_id).codigo}, versão ${v.versao}`])
+const SOC_CAMPOS_CAMP = [
+  { sec: 'Campanha', k: 'nome', r: 'Nome', obr: true, largo: true, ph: 'Campanha 2027, Alto Juruá', ver: false, confere: v => v.length < 3 ? 'Dê um nome à campanha.' : '' },
+  { sec: 'Campanha', k: 'questionario_id', r: 'Perguntas', t: 'escolha', obr: true, ops: socCampOps, atual: k => `${socQ(k.inst).codigo}, versão ${k.versao}`, trava: socCampTrava, dica: 'Só versões publicadas.' },
+  { sec: 'Campanha', k: 'inicio', r: 'Início', t: 'data', obr: true, novo: () => socHoje(), trava: socCampTrava },
+  { sec: 'Campanha', k: 'fim', r: 'Fim', t: 'data', obr: true, novo: () => socMais(socHoje(), 30), dica: `As fichas feitas até o fim ainda sobem por ${SOC_CARENCIA} dias.`, confere: (v, x, k) => v < (x.inicio || (k && k.inicio)) ? 'O fim não pode ser antes do início.' : '' },
+  { sec: 'Onde', k: 'exige_municipio', r: 'O entrevistador precisa dizer o município', rf: 'Município obrigatório', t: 'sim', novo: true, largo: true },
+  { sec: 'Onde', k: 'exige_uc', r: 'O entrevistador precisa dizer a Unidade de Conservação', rf: 'UC obrigatória', t: 'sim', largo: true },
+  { sec: 'Onde', k: 'municipios', r: 'Municípios', t: 'marcas', ops: socMuns, dica: 'Nenhum marcado: vale para qualquer município.', ver: k => esc(socCampNomes(k.municipios, socMuns(), 'Qualquer um')) },
+  { sec: 'Onde', k: 'ucs', r: 'Unidades de Conservação', t: 'marcas', ops: socUcs, dica: 'Nenhuma marcada: vale para qualquer uma.', ver: k => esc(socCampNomes(k.ucs, socUcs(), 'Qualquer uma')) },
+]
+
+function socCampMontar() {
+  const criar = SOC.cat.some(c => c.pode_gerir)
+  SOC.T.campanhas = cadTela({
+    id: 'socc', el: document.getElementById('soc-campanhas'), acoes: document.getElementById('soc-acoes'), chave: 'siguc_socio_campanhas_tela', eu: SOC.eu, um: 'campanha', varios: 'campanhas', fem: true, buscar: 'Buscar campanha…', fichaLarga: true,
+    def: { campos: { situacao: { titulo: 'Situação', valor: socCampSit, opcoes: SOC_CAMP }, quest: { titulo: 'Questionário', valor: k => k.inst, nome: k => socQ(k.inst).titulo || 'Questionário' } },
+      marcas: { equipe: { rotulo: 'Sem equipe', vale: k => !k.n_aplicadores }, validar: { rotulo: 'Com fichas para validar', vale: k => k.n_enviadas > 0 } }, texto: k => [k.nome, socQ(k.inst).titulo, socQ(k.inst).codigo].join(' '), antiga: k => socCampSit(k) === 'fim' && !k.n_enviadas },
+    lista: () => SOC.camps, agrupar: { situacao: 'Situação', quest: 'Questionário' }, antigas: (n, a) => a ? 'Esconder as encerradas' : `Ver as encerradas (${n})`, novo: criar ? { rotulo: 'Nova campanha', abrir: () => socCampForm() } : null,
+    vazia: 'Nenhuma campanha ainda. Ela diz quando, onde e com quem o questionário vai a campo.',
+    linha: k => ({ titulo: k.nome, meta: esc(`${socQ(k.inst).codigo} · ${socPeriodo(k)}`), sit: SOC_CAMP[socCampSit(k)].rotulo, nivel: SOC_CAMP_COR[socCampSit(k)], extra: socCampQuantas(k) }),
+    cabeca: k => socQ(k.inst).codigo || 'Campanha', titulo: k => k.nome, sub: k => esc(socQ(k.inst).titulo || ''), sit: k => [SOC_CAMP[socCampSit(k)].rotulo, SOC_CAMP_COR[socCampSit(k)]],
+    completar: async k => { if (!socQ(k.inst).pode_gerir) return { data: k }; const { data, error } = await socRpc('socio_campanha_equipe', { p_campanha: k.id }); return { data: { ...k, equipe: error ? null : data || [] } } },
+    passo: socCampPasso, corpo: socCampCorpo, acao: socCampAcao,
+  })
+}
+function socCampPasso(k) {
+  if (!socQ(k.inst).pode_gerir) return null
+  const s = socCampSit(k), validar = { texto: `${k.n_enviadas === 1 ? 'Uma ficha espera' : `${k.n_enviadas} fichas esperam`} a sua conferência.`, acao: 'validar', rotulo: 'Conferir as fichas' }
+  if (s === 'vencida') return k.situacao === 'planejada' ? { texto: 'A data de fim passou e a campanha nunca foi aberta.', acao: 'editar', rotulo: 'Mudar o período' }
+    : { texto: `Acabou em ${formatData(k.fim)}. As fichas feitas até lá sobem até ${formatData(socMais(k.fim, SOC_CARENCIA))}, mesmo com a campanha encerrada.`, acao: 'encerrar', rotulo: 'Encerrar a campanha' }
+  if (s === 'fim') return k.n_enviadas ? validar : k.fim >= socHoje() ? { texto: `O período vai até ${formatData(k.fim)}: ainda dá para voltar a campo.`, acao: 'abrir', rotulo: 'Reabrir a campanha' } : { texto: 'Encerrada, e o período acabou. Para voltar a campo, crie outra campanha.' }
+  if (!k.n_aplicadores) return { texto: 'Sem equipe, ninguém vê o questionário no app.', acao: 'equipe', rotulo: 'Montar a equipe' }
+  if (s === 'abrir') return { texto: 'Aberta, a equipe passa a ver o questionário no app de campo.', acao: 'abrir', rotulo: 'Abrir a campanha' }
+  return k.n_enviadas ? validar : null
+}
+function socCampCorpo(k) {
+  const g = socQ(k.inst).pode_gerir, s = socCampSit(k), fichas = socCampFichas(k), c = socQ(k.inst)
+  const time = (k.equipe || []).filter(p => p.na_equipe)
+  const equipe = !g ? `<p class="imt-nota imt-nota-1">${imtQtd(k.n_aplicadores, 'entrevistador', 'entrevistadores')}.</p>` : !k.equipe ? '<p class="imt-erro imt-nota-1">A equipe não carregou. Abra a campanha de novo.</p>'
+    : cadLinhas(time.map(p => [esc(p.nome), p.pode_aplicar ? esc(p.origem === 'acesso' ? 'De outro departamento' : 'Do departamento') : '<span class="imt-alerta">Perdeu o acesso de aplicador: não consegue enviar</span>', esc(imtQtd(p.n_fichas, 'ficha', 'fichas'))]), 'Ninguém na equipe ainda.') + (s === 'fim' ? '' : `<div class="imt-docs">${cadBtn('equipe', 'Mudar a equipe')}</div>`)
+  return `<div class="imt-resto">${cadFicha(SOC_CAMPOS_CAMP, k, { titulo: 'Campanha', botoes: !g ? '' : (s === 'fim' ? '' : cadBtn('editar', 'Editar')) + (k.situacao !== 'encerrada' && !(s === 'vencida' && k.situacao === 'aberta') ? cadBtn('encerrar', 'Encerrar') : '') })}</div>
+    <div class="imt-lado">${imtSec('Fichas', (fichas ? imtDl([['Para validar', k.n_enviadas], ['Devolvidas', k.n_devolvidas], ['Validadas', k.n_validadas], ['Descartadas', k.n_descartadas]].map(([r, n]) => [r, String(n)])) : '<p class="imt-nota imt-nota-1">Nenhuma chegou ainda.</p>')
+      + (fichas && (c.pode_ler_fichas || g || c.pode_aplicar) ? `<div class="imt-docs">${cadBtn('fichas', 'Ver as fichas')}</div>` : ''))}${imtSec('Equipe', equipe)}</div>`
 }
 
-function _campTerritorioTxt(c) {
-  const t = _terr || { municipios: [], ucs: [] }
-  const mun = (c.municipios || []).length
-    ? c.municipios.map(cd => (t.municipios.find(m => m.cd_ibge === cd) || {}).nome || cd).join(', ')
-    : 'qualquer município'
-  const uc = (c.ucs || []).length ? `${c.ucs.length} UC(s)` : (c.exige_uc ? 'qualquer UC' : '')
-  const exige = [c.exige_municipio ? 'município obrigatório' : '', c.exige_uc ? 'UC obrigatória' : ''].filter(Boolean).join(' · ')
-  return `${esc(mun)}${uc ? ' · ' + esc(uc) : ''}${exige ? `<div class="soc-sub">${esc(exige)}</div>` : ''}`
+function socCampForm(k, inst) {
+  const ops = socCampOps(k), pub = inst && socPublicada(inst)
+  if (!k && !ops.length) { toast('Publique primeiro uma versão das perguntas.', 'warning'); return }
+  const campos = SOC_CAMPOS_CAMP.map(c => c.k === 'questionario_id' ? { ...c, novo: pub ? pub.id : ops.length === 1 ? ops[0][0] : null } : c)
+  cadAbrir({ T: SOC.T.campanhas, titulo: k ? 'Editar a campanha' : 'Nova campanha', campos, d: k, pref: 'sc', janela: 760, certo: k ? 'Campanha atualizada.' : 'Campanha criada. Agora, monte a equipe.',
+    gravar: async x => {
+      const v = { ...k, ...x }, dono = (SOC.versoes.find(y => y.id === v.questionario_id) || { instrumento_id: v.inst }).instrumento_id
+      const { data, error } = await socRpc('socio_salvar_campanha', { p_id: k ? k.id : null, p_instrumento: dono, p_questionario: v.questionario_id, p_nome: v.nome, p_inicio: v.inicio, p_fim: v.fim, p_exige_municipio: !!v.exige_municipio, p_exige_uc: !!v.exige_uc, p_municipios: v.municipios || [], p_ucs: v.ucs || [] })
+      return { id: data, error }
+    },
+    fim: async id => { if (SOC.abas.atual !== 'campanhas') await SOC.abas.ir('campanhas'); socCarregar(id) } })
 }
-
-async function campanhasHTML() {
-  const c = catPorId(_sel)
-  const g = c.pode_gerir
-  const [lista] = await Promise.all([rpc('socio_campanhas_resumo', { p_instrumento: _sel }), socTerritorio(), carregarVersoes()])
-  _camps = lista || []
-  const publicadas = _versoes.filter(v => v.status === 'publicado')
-  const topo = g ? `<div class="filter-bar soc-fb-dir">
-      ${publicadas.length ? `<button class="btn btn-primary" type="button" onclick="campAbrir(null)">${bico('plus')} Nova campanha</button>`
-        : '<span class="soc-sub">Publique uma versão do questionário antes de criar campanha.</span>'}</div>` : ''
-  const tabela = `<div class="card soc-mb16"><div class="table-wrap"><table class="soc-tab"><thead><tr>
-      <th>Campanha</th><th>Período</th><th>Situação</th><th>Versão</th><th>Onde</th><th>Equipe</th><th>Fichas</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
-    ${_camps.length ? _camps.map(k => {
-      const [cls, txt] = SIT_CAMP[k.situacao] || ['badge-cinza', k.situacao]
-      const venceu = k.situacao === 'aberta' && k.fim < hojeAcre()
-      const ac = []
-      if (g) {
-        if (k.situacao !== 'encerrada') ac.push(`<button class="btn btn-secondary btn-sm" type="button" onclick="campAbrir('${k.id}')">Editar</button>`)
-        ac.push(`<button class="btn btn-secondary btn-sm" type="button" onclick="campEquipe('${k.id}')">Equipe</button>`)
-        if (k.situacao === 'planejada') ac.push(`<button class="btn btn-primary btn-sm" type="button" onclick="campSituacao('${k.id}','aberta')">Abrir</button>`)
-        if (k.situacao !== 'encerrada') ac.push(`<button class="btn btn-ghost btn-sm" type="button" onclick="campSituacao('${k.id}','encerrada')">Encerrar</button>`)
-        else ac.push(`<button class="btn btn-ghost btn-sm" type="button" onclick="campSituacao('${k.id}','aberta')">Reabrir</button>`)
+async function socCampAcao(acao, k, botao) {
+  if (acao === 'editar') socCampForm(k)
+  else if (acao === 'equipe') socCampEquipe(k)
+  else if (acao === 'fichas') socVerFichas({ campanha: k.id })
+  else if (acao === 'validar') socVerFichas({ campanha: k.id, situacao: 'enviada' })
+  else {
+    const abre = acao === 'abrir'
+    if (!(await sigucConfirmar(abre ? { titulo: `Abrir ${k.nome}?`, texto: `${imtQtd(k.n_aplicadores, 'pessoa passa', 'pessoas passam')} a ver o questionário no app, até ${formatData(k.fim)}.`, ok: 'Abrir' }
+      : { titulo: `Encerrar ${k.nome}?`, texto: `Ninguém começa entrevista nova. As já concluídas no período ainda sobem por ${SOC_CARENCIA} dias.`, ok: 'Encerrar', perigo: true }))) return
+    if (await imtGravar(botao, () => socRpc('socio_situacao_campanha', { p_id: k.id, p_situacao: abre ? 'aberta' : 'encerrada' }), abre ? 'Campanha aberta.' : 'Campanha encerrada.')) socCarregar(k.id)
+  }
+}
+function socCampEquipe(k) {
+  if (!k.equipe) { toast('A equipe não carregou. Abra a campanha de novo.', 'warning'); return }
+  const pode = k.equipe.filter(p => p.pode_aplicar || p.na_equipe)
+  if (!pode.length) { toast('Ninguém é aplicador deste questionário. Dê o papel a alguém, na ficha dele.', 'warning'); return }
+  cadAbrir({ T: SOC.T.campanhas, titulo: 'Equipe da campanha', dentro: true, pref: 'se', certo: 'Equipe atualizada.', campos: [{ k: 'quem', r: 'Quem entrevista', t: 'marcas', novo: pode.filter(p => p.na_equipe).map(p => p.usuario_id), ops: pode.map(p => [p.usuario_id, p.nome + (p.pode_aplicar ? '' : ' (perdeu o acesso)')]), dica: 'Só aparecem os aplicadores do questionário. Tirar da equipe não apaga as fichas da pessoa.' }],
+    gravar: async x => {
+      const muda = pode.filter(p => p.na_equipe !== x.quem.includes(p.usuario_id))
+      if (!muda.length) return { error: { message: 'ninguém entrou nem saiu.' } }
+      let feitos = 0
+      for (const p of muda) {
+        const { error } = await socRpc('socio_definir_aplicador', { p_campanha: k.id, p_usuario: p.usuario_id, p_incluir: !p.na_equipe })
+        if (error) return { error: { message: `${p.nome}: ${error.message}${feitos ? ' Uma parte já foi gravada: feche e confira.' : ''}` } }
+        feitos++
       }
-      ac.push(`<button class="btn btn-ghost btn-sm" type="button" onclick="fichasDaCampanha('${k.id}')">Ver fichas</button>`)
-      return `<tr><td><div class="soc-tit">${esc(k.nome)}</div></td>
-        <td class="soc-num">${fmtDia(k.inicio)} a ${fmtDia(k.fim)}${venceu ? '<div class="soc-sub">período acabou — só envio (15 dias)</div>' : ''}</td>
-        <td>${badge(cls, txt)}</td><td class="soc-num">v${k.versao}</td><td>${_campTerritorioTxt(k)}</td>
-        <td class="soc-num">${k.n_aplicadores}</td>
-        <td class="soc-num" title="aguardando · devolvidas · validadas · descartadas">${k.n_enviadas} aguardando · ${k.n_devolvidas} devolvidas · ${k.n_validadas} validadas${k.n_descartadas ? ' · ' + k.n_descartadas + ' descartadas' : ''}</td>
-        <td><div class="soc-acoes">${ac.join('')}</div></td></tr>`
-    }).join('') : `<tr><td colspan="8"><div class="empty-state">${g ? 'Nenhuma campanha ainda. Crie a primeira, monte a equipe e abra — só então o app de campo mostra o questionário.'
-      : 'Nenhuma campanha ainda.'}</div></td></tr>`}</tbody></table></div></div>`
-  return `<p class="soc-intro">Campanha = quando, onde e com quem o questionário vai a campo. O app de campo só mostra campanhas
-      <strong>abertas</strong> a quem está na <strong>equipe</strong> dela; fichas concluídas a tempo ainda sobem até 15 dias depois do fim.</p>`
-    + topo + tabela + (g ? comunidadesHTML() : '')
-}
-
-// ── campanha: criar / editar ──
-function _campModal() {
-  if (document.getElementById('modal-campanha')) return
-  document.body.insertAdjacentHTML('beforeend', `
-  <div class="modal-overlay" id="modal-campanha" role="dialog" aria-modal="true" aria-labelledby="cp-titulo">
-    <div class="modal soc-modal-l">
-      <div class="modal-header"><div class="modal-title" id="cp-titulo">Campanha</div>
-        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('campanha')">${bico('x')}</button></div>
-      <div class="modal-body">
-        <div class="form-group"><label class="form-label" for="cp-nome">Nome <span class="obrig">*</span></label>
-          <input class="form-control" id="cp-nome" maxlength="150" placeholder="Ex.: Campanha 2026 — Alto Juruá"></div>
-        <div class="grid-2">
-          <div class="form-group"><label class="form-label" for="cp-ini">Início <span class="obrig">*</span></label><input class="form-control" id="cp-ini" type="date"></div>
-          <div class="form-group"><label class="form-label" for="cp-fim">Fim <span class="obrig">*</span></label><input class="form-control" id="cp-fim" type="date"></div>
-        </div>
-        <div class="form-group"><label class="form-label" for="cp-versao">Versão do questionário <span class="obrig">*</span></label>
-          <select class="form-control" id="cp-versao"></select>
-          <div class="form-hint" id="cp-versao-dica">Só versões publicadas. Com fichas já enviadas, a versão e o início não mudam.</div></div>
-        <fieldset class="form-group soc-fieldset"><legend class="form-label">O que o entrevistador informa</legend>
-          <label class="soc-papel"><input type="checkbox" id="cp-ex-mun"><span>Município é obrigatório</span></label>
-          <label class="soc-papel"><input type="checkbox" id="cp-ex-uc"><span>Unidade de conservação é obrigatória</span></label></fieldset>
-        <fieldset class="form-group soc-fieldset"><legend class="form-label">Municípios da campanha</legend>
-          <div class="form-hint">Nenhum marcado = qualquer município do Acre.</div>
-          <div class="soc-checks" id="cp-muns"></div></fieldset>
-        <fieldset class="form-group soc-fieldset soc-m0"><legend class="form-label">Unidades de conservação</legend>
-          <div class="form-hint">Nenhuma marcada = qualquer UC (ou nenhuma, se não for obrigatória).</div>
-          <div class="soc-checks soc-checks-alto" id="cp-ucs"></div></fieldset>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" type="button" onclick="socFechar('campanha')">Cancelar</button>
-        <button class="btn btn-primary" type="button" id="cp-salvar" onclick="campSalvar()">Salvar</button>
-      </div>
-    </div>
-  </div>`)
-}
-
-async function campAbrir(id) {
-  _campModal()
-  await socTerritorio()
-  const k = id ? _camps.find(x => x.id === id) : null
-  _campEd = id
-  const temFichas = k && (k.n_enviadas + k.n_devolvidas + k.n_validadas + k.n_descartadas) > 0
-  document.getElementById('cp-titulo').textContent = k ? 'Editar campanha' : 'Nova campanha'
-  document.getElementById('cp-nome').value = k ? k.nome : ''
-  document.getElementById('cp-ini').value = k ? k.inicio : hojeAcre()
-  document.getElementById('cp-fim').value = k ? k.fim : somarDias(hojeAcre(), 30)
-  const pubs = _versoes.filter(v => v.status === 'publicado')
-  const sel = document.getElementById('cp-versao')
-  sel.innerHTML = pubs.map(v => `<option value="${v.id}">v${v.versao} — publicada em ${fmtDia(v.publicado_em)}</option>`).join('')
-  sel.value = k ? k.questionario_id : (pubs[0] || {}).id
-  sel.disabled = !!temFichas
-  document.getElementById('cp-ini').disabled = false
-  document.getElementById('cp-ex-mun').checked = k ? k.exige_municipio : true
-  document.getElementById('cp-ex-uc').checked = k ? k.exige_uc : false
-  const muns = new Set(k ? k.municipios : []), ucs = new Set(k ? k.ucs : [])
-  document.getElementById('cp-muns').innerHTML = _terr.municipios.map(m =>
-    `<label class="soc-papel"><input type="checkbox" value="${esc(m.cd_ibge)}" ${muns.has(m.cd_ibge) ? 'checked' : ''}><span>${esc(m.nome)}</span></label>`).join('')
-  document.getElementById('cp-ucs').innerHTML = _terr.ucs.map(u =>
-    `<label class="soc-papel"><input type="checkbox" value="${esc(u.id)}" ${ucs.has(u.id) ? 'checked' : ''}><span>${esc(u.nome)}</span></label>`).join('')
-    || '<span class="soc-sub">Nenhuma UC cadastrada.</span>'
-  socAbrir('campanha')
-}
-
-async function campSalvar() {
-  const marcados = id => Array.from(document.querySelectorAll(`#${id} input:checked`)).map(i => i.value)
-  const dados = {
-    p_id: _campEd, p_instrumento: _sel, p_questionario: document.getElementById('cp-versao').value,
-    p_nome: document.getElementById('cp-nome').value.trim(),
-    p_inicio: document.getElementById('cp-ini').value, p_fim: document.getElementById('cp-fim').value,
-    p_exige_municipio: document.getElementById('cp-ex-mun').checked, p_exige_uc: document.getElementById('cp-ex-uc').checked,
-    p_municipios: marcados('cp-muns'), p_ucs: marcados('cp-ucs'),
-  }
-  if (dados.p_nome.length < 3) return toast('Dê um nome à campanha.', 'warning')
-  if (!dados.p_inicio || !dados.p_fim) return toast('Informe início e fim.', 'warning')
-  if (dados.p_fim < dados.p_inicio) return toast('O fim não pode ser antes do início.', 'warning')
-  if (!dados.p_questionario) return toast('Escolha a versão do questionário.', 'warning')
-  const pronto = btnEspera(document.getElementById('cp-salvar'))
-  try {
-    await rpc('socio_salvar_campanha', dados)
-    socFechar('campanha')
-    toast(_campEd ? 'Campanha atualizada.' : 'Campanha criada. Monte a equipe e abra quando for a campo.', 'success')
-    await renderSub()
-  } catch (e) { toast(msgErro(e), 'error') } finally { pronto() }
-}
-
-async function campSituacao(id, sit) {
-  const k = _camps.find(x => x.id === id)
-  const textos = {
-    aberta: k.situacao === 'encerrada'
-      ? `Reabrir <strong>${esc(k.nome)}</strong>? A equipe volta a ver o questionário no app.`
-      : `Abrir <strong>${esc(k.nome)}</strong>? A equipe passa a ver o questionário no app e pode entrevistar até ${fmtDia(k.fim)}.`,
-    encerrada: `Encerrar <strong>${esc(k.nome)}</strong>? Ninguém começa entrevista nova. Fichas concluídas no período ainda podem subir por 15 dias.`,
-  }
-  const ok = await confirmar({ titulo: sit === 'aberta' ? 'Abrir campanha' : 'Encerrar campanha', texto: textos[sit],
-    ok: sit === 'aberta' ? (k.situacao === 'encerrada' ? 'Reabrir' : 'Abrir') : 'Encerrar', perigo: sit === 'encerrada' })
-  if (!ok) return
-  try {
-    await rpc('socio_situacao_campanha', { p_id: id, p_situacao: sit })
-    toast(sit === 'aberta' ? 'Campanha aberta.' : 'Campanha encerrada.', 'success')
-    await renderSub()
-  } catch (e) { toast(msgErro(e), 'error') }
-}
-
-// ── equipe da campanha ──
-function _equipeModal() {
-  if (document.getElementById('modal-equipe-camp')) return
-  document.body.insertAdjacentHTML('beforeend', `
-  <div class="modal-overlay" id="modal-equipe-camp" role="dialog" aria-modal="true" aria-labelledby="eq-titulo">
-    <div class="modal soc-modal-ml">
-      <div class="modal-header"><div class="modal-title" id="eq-titulo">Equipe da campanha</div>
-        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('equipe-camp')">${bico('x')}</button></div>
-      <div class="modal-body" id="eq-corpo"></div>
-      <div class="modal-footer"><button class="btn btn-secondary" type="button" onclick="socFechar('equipe-camp')">Fechar</button></div>
-    </div>
-  </div>`)
-}
-
-const ORIGEM_EQ = { departamento: 'do departamento', acesso: 'acesso de aplicador aprovado', sem_acesso: 'perdeu o acesso de aplicador' }
-
-async function campEquipe(id) {
-  _equipeModal()
-  _campEquipe = id
-  const k = _camps.find(x => x.id === id)
-  document.getElementById('eq-titulo').textContent = 'Equipe — ' + k.nome
-  document.getElementById('eq-corpo').innerHTML = skeletonBlocoHTML(3)
-  socAbrir('equipe-camp')
-  await _equipeRender()
-}
-
-async function _equipeRender() {
-  const el = document.getElementById('eq-corpo')
-  try {
-    const pessoas = await rpc('socio_campanha_equipe', { p_campanha: _campEquipe }) || []
-    el.innerHTML = `<p class="soc-intro">Só entra quem é <strong>aplicador</strong> do questionário (aba Equipe) ou tem acesso de aplicador aprovado.
-        Tirar da equipe não apaga nada: as fichas que a pessoa já fez continuam.</p>
-      ${pessoas.length ? `<div class="table-wrap"><table class="soc-tab"><thead><tr><th>Na equipe</th><th>Pessoa</th><th>Fichas</th></tr></thead><tbody>
-        ${pessoas.map(p => `<tr><td><label class="soc-papel"><input type="checkbox" ${p.na_equipe ? 'checked' : ''} ${!p.pode_aplicar && !p.na_equipe ? 'disabled' : ''}
-            onchange="campDefinirAplicador('${p.usuario_id}', this)" aria-label="Na equipe: ${esc(p.nome)}"><span class="sr-only">Na equipe</span></label></td>
-          <td><div class="soc-tit">${esc(p.nome)}</div><div class="soc-sub">${esc(p.email || '')} · ${esc(ORIGEM_EQ[p.origem] || p.origem)}</div></td>
-          <td class="soc-num">${p.n_fichas}</td></tr>`).join('')}</tbody></table></div>`
-        : '<div class="empty-state">Ninguém pode ser escalado ainda. Dê o papel <strong>Aplicador</strong> a alguém do departamento na aba Equipe.</div>'}`
-  } catch (e) {
-    el.innerHTML = `<div class="soc-aviso" role="alert">${bico('alert-triangle')}<div>${esc(msgErro(e))}</div></div>`
-  }
-}
-
-async function campDefinirAplicador(uid, caixa) {
-  const incluir = caixa.checked
-  caixa.disabled = true
-  try {
-    await rpc('socio_definir_aplicador', { p_campanha: _campEquipe, p_usuario: uid, p_incluir: incluir })
-    toast(incluir ? 'Incluído na equipe.' : 'Retirado da equipe.', 'success')
-    await _equipeRender()
-    const k = _camps.find(x => x.id === _campEquipe)
-    if (k) k.n_aplicadores += incluir ? 1 : -1
-  } catch (e) { caixa.checked = !incluir; caixa.disabled = false; toast(msgErro(e), 'error') }
-}
-
-// ── comunidades (cadastro comum a todos os questionários) ──
-function comunidadesHTML() {
-  const t = _terr || { comunidades: [], municipios: [] }
-  const nomeMun = cd => (t.municipios.find(m => m.cd_ibge === cd) || {}).nome || cd
-  const coms = t.comunidades.slice().sort((a, b) => nomeMun(a.cd_mun).localeCompare(nomeMun(b.cd_mun)) || a.nome.localeCompare(b.nome))
-  return `<div class="card"><div class="card-header"><div class="card-title">Comunidades</div>
-      <button class="btn btn-secondary btn-sm" type="button" onclick="comAbrir(null)">${bico('plus')} Nova comunidade</button></div>
-    <div class="soc-corpo"><p class="soc-intro soc-mb12 soc-mt0">Cadastro comum a todos os questionários da SEMA. O entrevistador escolhe da lista;
-      se a comunidade não estiver nela, ele digita o nome e você liga a ficha à comunidade certa na aba Fichas.</p>
-    <div class="table-wrap"><table class="soc-tab"><thead><tr><th>Comunidade</th><th>Município</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
-    ${coms.length ? coms.map(c => `<tr><td>${esc(c.nome)}</td><td>${esc(nomeMun(c.cd_mun))}</td>
-      <td><div class="soc-acoes"><button class="btn btn-ghost btn-sm" type="button" onclick="comAbrir('${c.id}')">Editar</button></div></td></tr>`).join('')
-      : '<tr><td colspan="3"><div class="empty-state">Nenhuma comunidade cadastrada.</div></td></tr>'}</tbody></table></div></div></div>`
-}
-
-function _comModal() {
-  if (document.getElementById('modal-comunidade')) return
-  document.body.insertAdjacentHTML('beforeend', `
-  <div class="modal-overlay" id="modal-comunidade" role="dialog" aria-modal="true" aria-labelledby="cm-titulo">
-    <div class="modal soc-modal-s">
-      <div class="modal-header"><div class="modal-title" id="cm-titulo">Comunidade</div>
-        <button class="modal-close" type="button" aria-label="Fechar" onclick="socFechar('comunidade')">${bico('x')}</button></div>
-      <div class="modal-body">
-        <div class="form-group"><label class="form-label" for="cm-nome">Nome <span class="obrig">*</span></label><input class="form-control" id="cm-nome" maxlength="150"></div>
-        <div class="form-group"><label class="form-label" for="cm-mun">Município <span class="obrig">*</span></label><select class="form-control" id="cm-mun"></select></div>
-        <div class="form-group"><label class="form-label" for="cm-uc">Unidade de conservação</label><select class="form-control" id="cm-uc"></select></div>
-        <label class="soc-papel" id="cm-ativo-grupo"><input type="checkbox" id="cm-ativo" checked><span>Ativa (aparece no app)</span></label>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" type="button" onclick="socFechar('comunidade')">Cancelar</button>
-        <button class="btn btn-primary" type="button" id="cm-salvar" onclick="comSalvar()">Salvar</button>
-      </div>
-    </div>
-  </div>`)
-}
-
-// `pre` (opcional): {nome, cd_mun} — usado ao cadastrar a partir de uma ficha
-let _comDepois = null
-async function comAbrir(id, pre, depois) {
-  _comModal()
-  await socTerritorio()
-  const c = id ? _terr.comunidades.find(x => x.id === id) : null
-  _comEd = id
-  _comDepois = depois || null
-  document.getElementById('cm-titulo').textContent = c ? 'Editar comunidade' : 'Nova comunidade'
-  document.getElementById('cm-nome').value = c ? c.nome : ((pre && pre.nome) || '')
-  const cd = c ? c.cd_mun : ((pre && pre.cd_mun) || '')
-  document.getElementById('cm-mun').innerHTML = '<option value="">Escolha…</option>' + _terr.municipios.map(m =>
-    `<option value="${esc(m.cd_ibge)}" ${m.cd_ibge === cd ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')
-  document.getElementById('cm-uc').innerHTML = '<option value="">Fora de UC</option>' + _terr.ucs.map(u =>
-    `<option value="${esc(u.id)}" ${c && u.id === c.uc_id ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')
-  document.getElementById('cm-ativo').checked = true
-  document.getElementById('cm-ativo-grupo').hidden = !c
-  socAbrir('comunidade')
-}
-
-async function comSalvar() {
-  const nome = document.getElementById('cm-nome').value.trim()
-  const cd = document.getElementById('cm-mun').value
-  if (nome.length < 2) return toast('Escreva o nome da comunidade.', 'warning')
-  if (!cd) return toast('Escolha o município.', 'warning')
-  const pronto = btnEspera(document.getElementById('cm-salvar'))
-  try {
-    const id = await rpc('socio_salvar_comunidade', {
-      p_nome: nome, p_cd_mun: cd, p_uc_id: document.getElementById('cm-uc').value || null,
-      p_id: _comEd, p_ativo: document.getElementById('cm-ativo').checked,
-    })
-    socFechar('comunidade')
-    toast('Comunidade salva.', 'success')
-    await socTerritorio(true)
-    if (_comDepois) await _comDepois(id)
-    else if (_subAba === 'campanhas') await renderSub()
-  } catch (e) { toast(msgErro(e), 'error') } finally { pronto() }
+      return { id: k.id }
+    }, fim: () => socCarregar(k.id) })
 }

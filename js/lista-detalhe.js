@@ -532,7 +532,7 @@ function imtJanela(titulo, corpo, rotuloOk, largura, { soConsulta } = {}) {
     if (!sujo || await sigucConfirmar(IMT_DESCARTAR)) fechar()
   })
   setTimeout(() => { const i = ov.querySelector('.modal-body input, .modal-body select, .modal-body textarea'); if (i) i.focus() }, 30)
-  return { el: ov, fechar, ok: ov.querySelector('[data-ok]') }
+  return { el: ov, fechar, ok: ov.querySelector('[data-ok]'), salvo: () => { sujo = false } }   // salvo(): gravou e continua aberta
 }
 
 async function imtCopiar(texto, btn) {

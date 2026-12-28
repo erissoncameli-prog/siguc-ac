@@ -1,47 +1,55 @@
 // Ajuda — Diagnóstico Socioeconômico e Fundo Amazônia. Regras de texto em docs/ajuda/plano.md (§4).
 // Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
-  const N_QU = { abrir: '[onclick="abrirNovo()"]', janela: '#nv-codigo', fechar: '#modal-novo .modal-close' }
-  const CATAL = { abrir: '#aba-catalogo', janela: '#aba-catalogo[aria-selected="true"]' }
+  const P = SigucAjuda.pecas, soc = a => P.aba('soc', a), N_QU = P.nova('socq', '#sq-codigo')
   const fa = a => ({ abrir: `[data-aba="${a}"]`, janela: `[data-aba="${a}"][aria-selected="true"]` })
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
   SigucAjuda.registrar({ telas: {
     'socio-questionarios': {
       titulo: 'Questionários', escopo: 'socio-mesa',
-      resumo: 'Os questionários aplicados nas comunidades. Cada um tem um departamento dono, que decide quem vê.',
+      resumo: 'Os questionários aplicados nas comunidades, do texto das perguntas ao resultado. Cada um tem um departamento dono, que decide quem vê.',
       partes: [
-        { titulo: 'Do meu departamento', alvo: '#aba-meus', texto: 'Os do seu departamento e os que outros liberaram para você.' },
-        { titulo: 'Catálogo', alvo: '#aba-catalogo', texto: 'Todos os questionários da SEMA. Para ver as respostas de outro departamento, peça acesso.' },
-        { titulo: 'Pedidos', alvo: '#aba-pedidos', texto: 'Os que você fez e, se for gestor do questionário, os que esperam a sua decisão.' },
-        { titulo: 'Dentro do questionário', texto: '**Versões** são as perguntas. **Campanhas** são as idas a campo. **Fichas** são as entrevistas. **Indicadores** são os resultados.' },
-        { titulo: 'Nome e localização', texto: 'Só o gestor do questionário e quem fez a entrevista veem quem respondeu.' },
+        { titulo: 'Questionários', alvo: '#socq-grupos', dentro: soc('lista'), texto: 'Os da SEMA inteira, na ordem do que há para fazer. Os de outro departamento aparecem, mas as respostas só com acesso.' },
+        { titulo: 'A ficha do questionário', alvo: '#socq-ficha', dentro: P.ficha('socq'), texto: '**Versões** são as perguntas. **Campanhas** são as idas a campo. **Equipe** diz quem faz o quê.' },
+        { titulo: 'Campanhas', alvo: '#soc-campanhas', dentro: soc('campanhas'), texto: 'Quando, onde e com quem o questionário vai a campo. O app só mostra as abertas, e só para a equipe.' },
+        { titulo: 'Fichas', alvo: '#soc-fichas', dentro: soc('fichas'), texto: 'As entrevistas que chegaram do campo. Quem gere o questionário valida ou devolve.' },
+        { titulo: 'Números', alvo: '#soc-numeros', dentro: soc('numeros'), texto: 'Contam só as fichas validadas. Com menos de 5, o resultado não aparece, para ninguém ser identificado.' },
+        { titulo: 'Pedidos de acesso', alvo: '#soc-pedidos', dentro: soc('pedidos'), texto: 'Os que você fez e os que esperam a sua decisão.' },
+        { titulo: 'Nome e lugar', texto: 'Só o gestor do questionário e quem fez a entrevista veem quem respondeu.' },
       ],
       palavras: ['versao_quest', 'campanha_quest', 'ficha', 'lotacao'],
       guias: [
-        { slug: 'socio-novo', titulo: 'Criar um questionário', icone: 'plus', versao: 1, requer: '[onclick="abrirNovo()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirNovo()"]', acao: 'clique', texto: 'Aqui você cria só a capa. As perguntas vêm depois.', faca: 'clique em **Novo questionário**.' },
-          { titulo: 'Departamento', alvo: '#nv-dep', dentro: N_QU, texto: 'O dono do questionário. É ele que decide quem tem acesso.' },
-          { titulo: 'Código', alvo: '#nv-codigo', dentro: N_QU, acao: 'escrever', texto: 'Uma palavra curta, como **PESCA**. Ela aparece no número de cada ficha.', faca: 'escreva o código.' },
-          { titulo: 'Título', alvo: '#nv-titulo', dentro: N_QU, acao: 'escrever', texto: 'O nome completo da pesquisa.', faca: 'escreva o título.' },
-          { titulo: 'Para que serve', alvo: '#nv-finalidade', dentro: N_QU, texto: 'Explique em uma ou duas frases. Todos leem isto no catálogo.' },
-          { titulo: 'Agora é com você', alvo: '#nv-salvar', dentro: N_QU, texto: 'Clique em **Criar**. Depois monte as perguntas em **Versões** e chame a equipe em **Equipe**.', nota: NAO_SALVA },
+        { slug: 'socio-novo', titulo: 'Criar um questionário', icone: 'plus', versao: 2, requer: '[data-cad-novo="socq"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="socq"]', dentro: soc('lista'), acao: 'clique', texto: 'Aqui você cria só a capa. As perguntas vêm depois.', faca: 'clique em **Novo questionário**.' },
+          { titulo: 'Departamento', alvo: '#sq-unidade_org_id', dentro: N_QU, texto: 'O dono do questionário. É ele que decide quem tem acesso.' },
+          { titulo: 'Código', alvo: '#sq-codigo', dentro: N_QU, acao: 'escrever', texto: 'Uma palavra curta, como **PESCA**. Ela aparece no número de cada ficha.', faca: 'escreva o código.' },
+          { titulo: 'Título', alvo: '#sq-titulo', dentro: N_QU, acao: 'escrever', texto: 'O nome completo da pesquisa.', faca: 'escreva o título.' },
+          { titulo: 'Para que serve', alvo: '#sq-finalidade', dentro: N_QU, texto: 'Explique em uma ou duas frases. Os outros departamentos leem isto.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: N_QU, texto: 'Clique em **Criar**. Em seguida, o SIGUC abre a janela das perguntas com um modelo.', nota: NAO_SALVA },
         ] },
-        { slug: 'socio-pedir', titulo: 'Pedir acesso a um questionário', icone: 'key', versao: 1, passos: [
-          { titulo: 'Abra o catálogo', alvo: '#aba-catalogo', acao: 'clique', texto: 'Ele mostra os questionários de todos os departamentos.', faca: 'clique em **Catálogo**.' },
-          { titulo: 'Ache o questionário', alvo: '#soc-tbody', dentro: CATAL, acao: 'clique', clicavel: '#soc-tbody .btn-primary', texto: 'Use a busca, se a lista for longa.', faca: 'clique em **Pedir acesso** na linha dele.' },
-          { titulo: 'O que você precisa', texto: 'Peça só o necessário: **Números**, **Ler fichas** ou **Aplicar**. Ninguém recebe nome nem localização por aqui.' },
-          { titulo: 'Para quê', alvo: '#pd-just', texto: 'Explique o uso, com pelo menos 20 letras. O gestor decide por este texto.' },
-          { titulo: 'Até quando', alvo: '#pd-fim', texto: 'No máximo um ano. Depois disso, o acesso termina sozinho.' },
-          { titulo: 'Agora é com você', alvo: '#pd-enviar', texto: 'Clique em **Enviar pedido** e acompanhe a resposta em **Pedidos**.', nota: 'O guia não envia por você.' },
+        { slug: 'socio-pedir', titulo: 'Pedir acesso a um questionário', icone: 'key', versao: 2, passos: [
+          { titulo: 'Ache o questionário', alvo: '#socq-grupos', dentro: soc('lista'), texto: 'Os de outro departamento ficam no grupo **Sem acesso**. Abra o que você precisa e clique em **Pedir acesso**.' },
+          { titulo: 'O que você precisa', texto: 'Peça só o necessário: **Números**, **Ler fichas** ou **Aplicar**. Ninguém recebe nome nem lugar por aqui.' },
+          { titulo: 'Para que precisa', texto: 'Explique o uso, com pelo menos 20 letras. O gestor decide por este texto.' },
+          { titulo: 'Até quando', texto: 'No máximo um ano. Depois disso, o acesso termina sozinho.' },
+          { titulo: 'Acompanhe', alvo: '#soc-pedidos', dentro: soc('pedidos'), texto: 'A resposta chega como aviso no sino e fica aqui, com o que o gestor escreveu.' },
         ] },
-        { slug: 'socio-campo', titulo: 'Da pergunta ao resultado', icone: 'list', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Monte as perguntas', texto: 'Abra o questionário e vá em **Versões**. Versão publicada não muda mais: para corrigir, crie outra.' },
-          { titulo: 'Escolha a equipe', texto: 'Em **Equipe**, diga quem vai entrevistar.' },
-          { titulo: 'Crie a campanha', texto: 'Em **Campanhas**, informe o período e o lugar e escale os entrevistadores.' },
+        { slug: 'socio-validar', titulo: 'Conferir uma ficha', icone: 'check', versao: 1, soMostrar: true, passos: [
+          { titulo: 'O que chegou', alvo: '#socf-grupos', dentro: soc('fichas'), texto: 'As mais antigas vêm primeiro. A linha já diz o que conferir: pergunta em branco, comunidade para ligar.' },
+          { titulo: 'As respostas', alvo: '#socf-ficha', dentro: P.ficha('socf'), texto: 'De um lado, as respostas na ordem das perguntas. Do outro, quem respondeu, as fotos e o que pede atenção.' },
+          { titulo: 'Comunidade que não estava na lista', texto: 'Use **Ligar à comunidade certa**. Veja antes se não é a mesma, com outra escrita.' },
+          { titulo: 'Falta algo?', texto: 'Em **Outras ações**, clique em **Devolver ao entrevistador** e diga o que corrigir. Ele recebe o aviso e corrige no app.' },
+          { titulo: 'Está certa', texto: 'Clique em **Validar a ficha**. Ela entra nos números, e a tela passa para a seguinte.' },
+        ] },
+        { slug: 'socio-campo', titulo: 'Da pergunta ao resultado', icone: 'list', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Escolha o questionário', alvo: '#socq-grupos', dentro: soc('lista'), texto: 'A lista já vem na ordem do que há para fazer.' },
+          { titulo: 'Escreva as perguntas', alvo: '#socq-ficha', dentro: P.ficha('socq'), texto: 'Na ficha do questionário, em **Versões**. Versão publicada não muda mais: para corrigir, faça outra.' },
+          { titulo: 'Escolha a equipe', texto: 'Ainda na ficha, em **Equipe**, diga quem é **Aplicador**.' },
+          { titulo: 'Crie a campanha', alvo: '#soc-campanhas', dentro: soc('campanhas'), texto: 'Informe o período e o lugar, escale os entrevistadores e abra a campanha.' },
           { titulo: 'Vá a campo', texto: 'As entrevistas são feitas no **App de campo**, mesmo sem internet. Dá para treinar antes, sem misturar com as de verdade.' },
-          { titulo: 'Valide as fichas', texto: 'Em **Fichas**, confira cada entrevista. Se faltar algo, devolva dizendo o quê.' },
-          { titulo: 'Veja os resultados', texto: '**Indicadores** conta só as fichas validadas. Com menos de 5, o número não aparece, para ninguém ser identificado.' },
+          { titulo: 'Confira as fichas', alvo: '#soc-fichas', dentro: soc('fichas'), texto: 'Valide cada entrevista. Se faltar algo, devolva dizendo o quê.' },
+          { titulo: 'Veja o resultado', alvo: '#soc-numeros', dentro: soc('numeros'), texto: 'Conta só as fichas validadas, e também sai em planilha.' },
         ] },
       ],
     },

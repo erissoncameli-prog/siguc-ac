@@ -1,161 +1,74 @@
-// ── SIGUC-AC · Diagnóstico Socioeconômico — mesa: indicadores e exportação (Fase 5) ──
-//
-// Aba "Indicadores" do questionário em pages/socio-questionarios.html.
-// Usa os utilitários da página (rpc, esc, bico, badge, msgErro, confirmar,
-// catPorId, _sel) e os de js/socio-campanhas.js (_camps, socTerritorio).
-//
-// Os números vêm PRONTOS de socio_indicadores (migration 365): só fichas
-// validadas, fora do treino, e nada por pergunta abaixo de 5 fichas no
-// recorte (supressão decidida no banco — a tela nunca recalcula nem
-// "completa" o que veio nulo). Texto livre nunca aparece aqui.
-//
-// Exportação: socio_exportar devolve as fichas JÁ filtradas para quem pede
-// (leitor sem texto livre; identificação só para o gestor que pedir) e
-// grava o registro da exportação na mesma chamada. A planilha é montada
-// aqui com ExcelJS (js/vendor, carregado só no clique — nunca SheetJS).
+// Diagnóstico Socioeconômico, mesa: os números das fichas validadas e a planilha. Prefixo soc.
+// Os números vêm PRONTOS de socio_indicadores: só validadas, sem treino, e nada por pergunta abaixo de 5 fichas no recorte.
+// Quem corta é o banco; a tela nunca recalcula nem completa o que veio vazio. Texto livre não aparece aqui.
+// socio_exportar devolve as fichas já filtradas para quem pede e registra a exportação na mesma chamada.
 
-let _indFiltro = { campanha: '', cd_mun: '', uc: '' }
-let _indDados = null
+const socFmt = (n, casas = 1) => n === null || n === undefined || n === '' ? '—' : Number(n).toLocaleString('pt-BR', { maximumFractionDigits: casas })
+const socPct = (n, base) => base ? Math.round((n / base) * 1000) / 10 : 0
 
-const IND_COR = 'var(--verde-medio)'
+// O valor é texto na página (lido por leitor de tela e copiável); a barra só ajuda a comparar.
+const socBarras = (l, base) => `<ul class="soc-barras">${l.map(o => `<li><span>${esc(o.r)}</span><progress max="100" value="${socPct(o.n, base)}" aria-hidden="true"></progress><b>${socFmt(o.n, 0)} · ${socFmt(socPct(o.n, base))}%</b></li>`).join('')}</ul>`
+const socEstat = e => !e ? '<p class="imt-nota imt-nota-1">Nenhum número informado.</p>' : imtDl([['Média', socFmt(e.media, 2)], ['Valor do meio', `${socFmt(e.mediana, 2)} <span class="imt-meta">metade está abaixo</span>`], ['Faixa comum', `${socFmt(e.q1, 2)} a ${socFmt(e.q3, 2)} <span class="imt-meta">a metade do centro</span>`]])
 
-function _indFmt(n, casas) {
-  if (n === null || n === undefined || n === '') return '—'
-  return Number(n).toLocaleString('pt-BR', { maximumFractionDigits: casas ?? 1 })
-}
-function _indPct(n, base) { return base ? Math.round((n / base) * 1000) / 10 : 0 }
-
-// barras horizontais, uma série só (sem legenda: o título do card nomeia).
-// Cada barra tem <title> — é o que o tooltip de mouse, o teclado e a
-// tabela alternativa de js/grafico-teclado.js leem.
-function _indBarrasSVG(opcoes, base) {
-  const L = 560, rot = 200, alt = 26, gap = 6, larg = L - rot - 90
-  const h = opcoes.length * (alt + gap)
-  const corpo = opcoes.map((o, i) => {
-    const y = i * (alt + gap)
-    const p = _indPct(o.n, base)
-    const w = Math.max(o.n ? 4 : 0, Math.round((p / 100) * larg))
-    const txt = `${o.r}: ${o.n} (${_indFmt(p)}%)`
-    return `<g><title>${esc(txt)}</title>
-      <text x="${rot - 8}" y="${y + alt / 2 + 4}" text-anchor="end" class="soc-ind-rot">${esc(String(o.r).length > 30 ? String(o.r).slice(0, 29) + '…' : o.r)}</text>
-      <rect x="${rot}" y="${y + 4}" width="${larg}" height="${alt - 8}" rx="4" class="soc-ind-trilho"/>
-      ${w ? `<rect x="${rot}" y="${y + 4}" width="${w}" height="${alt - 8}" rx="4" fill="${IND_COR}"/>` : ''}
-      <text x="${rot + larg + 8}" y="${y + alt / 2 + 4}" class="soc-ind-val">${o.n} · ${_indFmt(p)}%</text></g>`
-  }).join('')
-  return `<svg viewBox="0 0 ${L} ${h}" width="100%" role="img" class="soc-ind-svg" preserveAspectRatio="xMinYMin meet">${corpo}</svg>`
+function socPergunta(p) {
+  const num = p.rotulo || p.n, pe = `${imtQtd(p.n_respostas, 'respondeu', 'responderam')}${p.n_nr ? `, ${p.n_nr} ${p.n_nr === 1 ? 'preferiu' : 'preferiram'} não responder` : ''}${p.tipo === 'multipla' ? '. Dava para marcar mais de uma: a soma passa de 100%' : ''}.`
+  const corpo = p.opcoes ? socBarras(p.opcoes, p.n_respostas) : p.estat !== undefined ? socEstat(p.estat) : '<p class="imt-nota imt-nota-1">Resposta escrita: não aparece aqui, porque pode identificar a pessoa. Leia nas fichas.</p>'
+  return `<article class="card soc-num"><h4>${num == null ? '' : `${esc(num)}. `}${esc(p.texto)}</h4>${corpo}<p class="imt-nota">${pe}</p></article>`
 }
 
-function _indGrafico(titulo, opcoes, base) {
-  const svg = _indBarrasSVG(opcoes, base)
-  return typeof graficoTecladoEnvolver === 'function' ? graficoTecladoEnvolver(svg, { rotulo: titulo }) : svg
+let socVezNum = 0
+async function socNumeros() {
+  const cx = document.getElementById('soc-numeros'), pode = SOC.cat.filter(c => c.pode_ver && c.versao_publicada), pedido = imtLerEndereco().quest
+  if (!pode.length) { cx.innerHTML = '<p class="imt-vazio">Nenhum questionário publicado para você ver os números ainda.</p>'; return }
+  if (!SOC.num || !pode.some(c => c.id === SOC.num.quest)) SOC.num = { quest: (pode.find(c => c.id === pedido) || pode[0]).id }
+  const f = SOC.num, c = socQ(f.quest), camps = socCamps(c.id), minha = ++socVezNum
+  if (f.campanha && !camps.some(k => k.id === f.campanha)) f.campanha = ''
+  imtEndereco({ quest: SOC.abas.atual === 'numeros' && pode.length > 1 ? f.quest : '' })
+  const sel = (k, r, ops, todos) => `<div><label class="imt-rot" for="sn-${k}">${r}</label><select class="form-control" id="sn-${k}" data-sn="${k}">${todos ? `<option value="">${todos}</option>` : ''}${ops.map(([v, t]) => `<option value="${esc(v)}"${f[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`
+  const foco = document.activeElement && document.activeElement.id
+  cx.innerHTML = `<div class="card soc-filtros">${pode.length > 1 ? sel('quest', 'Questionário', pode.map(x => [x.id, `${x.codigo} · ${x.titulo}`])) : ''}${sel('campanha', 'Campanha', camps.map(k => [k.id, k.nome]), 'Todas')}${sel('cd_mun', 'Município', socMuns(), 'Todos')}${sel('uc', 'Unidade de Conservação', socUcs(), 'Todas')}</div><div id="sn-corpo" aria-live="polite">${skeletonBlocoHTML(6)}</div>`
+  cx.querySelectorAll('[data-sn]').forEach(s => s.addEventListener('change', () => { SOC.num = s.dataset.sn === 'quest' ? { quest: s.value } : { ...f, [s.dataset.sn]: s.value }; socNumeros() }))
+  if (/^sn-/.test(foco || '') && document.getElementById(foco)) document.getElementById(foco).focus()
+  const { data: d, error } = await socRpc('socio_indicadores', { p_instrumento: c.id, p_campanha: f.campanha || null, p_cd_mun: f.cd_mun || null, p_uc: f.uc || null })
+  if (minha !== socVezNum) return   // trocou o filtro enquanto esperava
+  const corpo = document.getElementById('sn-corpo')
+  if (error || !d) { corpo.innerHTML = `<p class="imt-vazio">Os números não carregaram. ${esc(error ? error.message : '')}</p>`; return }
+  corpo.innerHTML = socNumerosHTML(c, d, f)
+  const exp = document.getElementById('sn-exportar')
+  if (exp) exp.addEventListener('click', () => socExportar(c, exp))
 }
-
-function _indEstatHTML(e) {
-  if (!e) return '<p class="soc-sub">Nenhum número informado.</p>'
-  return `<dl class="soc-ind-estat">
-    <div><dt>Média</dt><dd>${_indFmt(e.media, 2)}</dd></div>
-    <div><dt>Mediana</dt><dd>${_indFmt(e.mediana, 2)}</dd></div>
-    <div><dt>Metade central</dt><dd>${_indFmt(e.q1, 2)} a ${_indFmt(e.q3, 2)}</dd></div>
-    <div><dt>Responderam</dt><dd>${_indFmt(e.n, 0)}</dd></div></dl>
-    <p class="soc-sub">Mínimo e máximo não são mostrados: o extremo costuma ser uma casa só.</p>`
-}
-
-function _indPerguntaHTML(p) {
-  const num = p.rotulo || p.n
-  const cab = `<div class="soc-ind-cab"><span class="soc-pv-num">${esc(num == null ? '' : 'P' + num)}</span>
-    <span class="soc-tit">${esc(p.texto)}</span>${p.derivada ? ' <span class="soc-pv-tag">calculada</span>' : ''}</div>`
-  const rodape = `<p class="soc-sub">${p.n_respostas} responderam${p.n_nr ? ` · ${p.n_nr} não responderam` : ''}${p.tipo === 'multipla' ? ' · podia marcar mais de uma, os percentuais somam mais de 100%' : ''}</p>`
+function socNumerosHTML(c, d, f) {
+  const min = d.minimo || 5, kpi = (n, r) => `<div class="kpi-card neutro"><div class="kpi-label">${r}</div><div class="kpi-valor">${socFmt(n, 0)}</div></div>`
+  const muns = !f.cd_mun && (d.por_municipio || []).length ? `<section class="soc-bloco"><h3>Fichas por município</h3><article class="card soc-num">${socBarras(d.por_municipio.map(m => ({ r: m.nome, n: m.n })), d.n_fichas)}<p class="imt-nota">Município com menos de ${min} fichas entra em “Outros municípios”.</p></article></section>` : ''
   let corpo
-  if (p.opcoes) corpo = _indGrafico(p.texto, p.opcoes, p.n_respostas)
-  else if (p.estat !== undefined) corpo = _indEstatHTML(p.estat)
-  else corpo = '<p class="soc-sub">Resposta em texto livre — não aparece nos indicadores (pode identificar quem respondeu). Leia nas fichas.</p>'
-  return `<article class="soc-ind-perg">${cab}${corpo}${rodape}</article>`
-}
-
-async function indicadoresHTML() {
-  const c = catPorId(_sel)
-  const [camps] = await Promise.all([rpc('socio_campanhas_resumo', { p_instrumento: _sel }), socTerritorio()])
-  _camps = camps || []
-  if (_indFiltro.campanha && !_camps.some(k => k.id === _indFiltro.campanha)) _indFiltro.campanha = ''
-  _indDados = await rpc('socio_indicadores', {
-    p_instrumento: _sel, p_campanha: _indFiltro.campanha || null,
-    p_cd_mun: _indFiltro.cd_mun || null, p_uc: _indFiltro.uc || null,
-  })
-  const d = _indDados || {}
-  const opt = (v, t, sel) => `<option value="${esc(v)}"${sel === v ? ' selected' : ''}>${esc(t)}</option>`
-  const filtros = `<div class="filter-bar soc-filtros">
-      <label class="soc-filtro"><span>Campanha</span><select class="form-control" id="in-camp" onchange="indFiltrar()">
-        ${opt('', 'Todas', _indFiltro.campanha)}${_camps.map(k => opt(k.id, k.nome, _indFiltro.campanha)).join('')}</select></label>
-      <label class="soc-filtro"><span>Município</span><select class="form-control" id="in-mun" onchange="indFiltrar()">
-        ${opt('', 'Todos', _indFiltro.cd_mun)}${(_terr.municipios || []).map(m => opt(m.cd_ibge, m.nome, _indFiltro.cd_mun)).join('')}</select></label>
-      <label class="soc-filtro"><span>Unidade de conservação</span><select class="form-control" id="in-uc" onchange="indFiltrar()">
-        ${opt('', 'Todas', _indFiltro.uc)}${(_terr.ucs || []).map(u => opt(u.id, u.nome, _indFiltro.uc)).join('')}</select></label>
-    </div>`
-  const kpi = (n, r, sub) => `<div class="soc-kpi"><div class="soc-kpi-num">${_indFmt(n, 0)}</div><div class="soc-kpi-rot">${esc(r)}</div>${sub ? `<div class="soc-sub">${esc(sub)}</div>` : ''}</div>`
-  const kpis = `<div class="soc-kpis">${kpi(d.n_fichas, 'fichas validadas', 'entram nos números')}
-    ${kpi(d.n_recusas, 'recusaram a entrevista')}${kpi(d.n_aguardando, 'aguardando validação', 'ainda fora dos números')}</div>`
-  const muns = (d.por_municipio || []).length && !_indFiltro.cd_mun
-    ? `<div class="card soc-mb16"><div class="card-header"><div class="card-title">Fichas por município</div></div>
-        <div class="soc-corpo">${_indGrafico('Fichas por município', d.por_municipio.map(m => ({ r: m.nome, n: m.n })), d.n_fichas)}
-        <p class="soc-sub">Município com menos de ${d.minimo} fichas entra em "Outros municípios" (e some se mesmo assim não chegar a ${d.minimo}).</p></div></div>` : ''
-  let corpo
-  if (d.suprimido) {
-    corpo = `<div class="soc-aviso">${bico('shield')}<div><strong>Menos de ${d.minimo} fichas validadas neste recorte.</strong>
-      Os números por pergunta ficam ocultos para que ninguém seja identificado pelas respostas. Amplie o recorte (outra campanha, todos os municípios) ou valide mais fichas.</div></div>`
-  } else {
-    const blocos = []
-    ;(d.perguntas || []).forEach(p => {
-      let b = blocos.find(x => x.titulo === p.bloco)
-      if (!b) { b = { titulo: p.bloco, itens: [] }; blocos.push(b) }
-      b.itens.push(p)
-    })
-    corpo = blocos.map(b => `<section class="soc-ind-bloco"><h3 class="soc-ind-bloco-tit">${esc(b.titulo)}</h3>
-        <div class="soc-ind-grade">${b.itens.map(_indPerguntaHTML).join('')}</div></section>`).join('')
-    if (d.lista) {
-      corpo += `<section class="soc-ind-bloco"><h3 class="soc-ind-bloco-tit">${esc(d.lista.titulo)} <span class="soc-sub">(${d.lista.n_linhas} linhas)</span></h3>
-        <div class="soc-ind-grade">${d.lista.colunas.map(col => `<article class="soc-ind-perg"><div class="soc-ind-cab"><span class="soc-tit">${esc(col.rotulo)}</span></div>
-          ${col.opcoes ? _indGrafico(col.rotulo, col.opcoes, d.lista.n_linhas) : _indEstatHTML(col.estat)}</article>`).join('')}</div>
-        <p class="soc-sub">Colunas de identificação e de texto livre da lista não entram nos indicadores.</p></section>`
-    }
+  if (d.suprimido) corpo = `<p class="card soc-num">${d.n_fichas ? `<b>Menos de ${min} fichas validadas aqui.</b> As respostas ficam escondidas para ninguém ser identificado. Escolha um recorte maior ou valide mais fichas.` : '<b>Nenhuma ficha validada aqui ainda.</b> Os números aparecem depois da conferência.'}</p>`
+  else {
+    const blocos = [...new Set((d.perguntas || []).map(p => p.bloco))]
+    corpo = blocos.map(b => `<section class="soc-bloco"><h3>${esc(b)}</h3><div class="soc-grade">${d.perguntas.filter(p => p.bloco === b).map(socPergunta).join('')}</div></section>`).join('')
+      + (d.lista ? `<section class="soc-bloco"><h3>${esc(d.lista.titulo)} (${imtQtd(d.lista.n_linhas, 'linha', 'linhas')})</h3><div class="soc-grade">${d.lista.colunas.map(k => `<article class="card soc-num"><h4>${esc(k.rotulo)}</h4>${k.opcoes ? socBarras(k.opcoes, d.lista.n_linhas) : socEstat(k.estat)}</article>`).join('')}</div></section>` : '')
   }
-  const podeExp = c.pode_ler_fichas || c.pode_gerir
-  const exp = podeExp ? `<div class="card soc-mt16"><div class="card-header"><div class="card-title">Exportar fichas validadas</div></div>
-      <div class="soc-corpo"><p class="soc-intro soc-mb12 soc-mt0">Planilha com uma linha por ficha validada${_indFiltro.campanha ? ' da campanha escolhida acima' : ''}.
-        ${c.pode_gerir ? 'Sem identificação por padrão; marque abaixo só se precisar do nome e da localização.' : 'Sai sem identificação e sem as respostas em texto livre, que podem trazer nomes.'}
-        Toda exportação fica registrada com o seu nome e a data.</p>
-      <div class="soc-acoes soc-acoes-esq">
-        ${c.pode_gerir ? '<label class="soc-papel"><input type="checkbox" id="in-ident"><span>Incluir identificação (nome do entrevistado e localização)</span></label>' : ''}
-        <button class="btn btn-primary" type="button" id="in-exportar" onclick="indExportar()">${bico('download')} Exportar planilha</button></div></div></div>` : ''
-  return `<p class="soc-intro">Números das fichas <strong>validadas</strong>, sem treino. Abaixo de ${d.minimo || 5} fichas no recorte,
-      só a contagem aparece. Versão de referência das perguntas: v${esc(d.versao_referencia ?? '—')}.</p>` + filtros + kpis + muns + corpo + exp
+  const planilha = !(c.pode_ler_fichas || c.pode_gerir) ? '' : `<section class="soc-bloco"><h3>Levar para uma planilha</h3><div class="card soc-num"><p>Uma linha por ficha validada${f.campanha ? ', da campanha escolhida' : ''}. ${f.cd_mun || f.uc ? 'O município e a UC escolhidos acima <b>não</b> recortam a planilha: ela sai com todos. ' : ''}${c.pode_gerir ? '' : 'Sai sem nome, sem lugar e sem as respostas escritas. '}A exportação fica registrada com o seu nome.</p>
+    ${c.pode_gerir ? '<label class="imt-check"><input type="checkbox" id="sn-ident"> <span>Incluir nome e lugar de quem respondeu</span></label>' : ''}<div class="imt-docs"><button type="button" class="btn btn-secondary" id="sn-exportar">${bico('download')} Baixar a planilha</button></div></div></section>`
+  return `<div class="soc-kpis">${kpi(d.n_fichas, 'fichas validadas')}${kpi(d.n_recusas, 'não aceitaram participar')}${kpi(d.n_aguardando, 'esperando validação, fora dos números')}</div>${muns}${corpo}${planilha}<p class="imt-nota">Perguntas da versão ${esc(d.versao_referencia ?? '—')}. Só fichas validadas, sem as de treino.</p>`
 }
 
-function indFiltrar() {
-  _indFiltro = {
-    campanha: document.getElementById('in-camp').value,
-    cd_mun: document.getElementById('in-mun').value,
-    uc: document.getElementById('in-uc').value,
-  }
-  return renderSub()
-}
-
-// ── exportação ──
-let _indLibPromise = null
-function _indCarregarExcel() {
+// ── Planilha ────────────────────────────────────────────────────────
+let _socExcel = null
+function socCarregarExcel() {
   if (window.ExcelJS) return Promise.resolve()
-  if (_indLibPromise) return _indLibPromise
-  _indLibPromise = new Promise((res, rej) => {
+  if (_socExcel) return _socExcel
+  _socExcel = new Promise((res, rej) => {
     const s = document.createElement('script')
     s.src = '../js/vendor/exceljs-4.4.0.bare.min.js'
     s.onload = res
-    s.onerror = () => { _indLibPromise = null; rej(new Error('Não foi possível carregar a biblioteca da planilha.')) }
+    s.onerror = () => { _socExcel = null; rej(new Error('Não foi possível carregar a biblioteca da planilha.')) }
     document.head.appendChild(s)
   })
-  return _indLibPromise
+  return _socExcel
 }
 
 // valor de uma resposta como texto de planilha (rótulo da opção, nunca o código)
-function indValorCelula(p, v) {
+function socCelula(p, v) {
   if (v === undefined || v === null) return ''
   if (v === '_nr') return 'Não respondeu'
   const rot = x => { const o = (p.opcoes || []).find(y => y.v === x); return o ? o.r : x }
@@ -166,7 +79,7 @@ function indValorCelula(p, v) {
 
 // colunas da aba Fichas a partir da estrutura (pergunta de texto livre
 // fica de fora quando o banco a omitiu — o leitor não recebe)
-function indColunasFichas(dados) {
+function socColunas(dados) {
   const omit = new Set(dados.colunas_omitidas || [])
   const fixas = [['codigo', 'Código'], ['campanha', 'Campanha'], ['versao', 'Versão'], ['dt_entrevista', 'Data da entrevista'],
     ['municipio', 'Município'], ['uc', 'UC'], ['comunidade', 'Comunidade']]
@@ -177,28 +90,21 @@ function indColunasFichas(dados) {
   ;((dados.estrutura || {}).blocos || []).forEach(b => (b.perguntas || []).forEach(p => {
     if (p.tipo === 'tabela' || omit.has(p.chave)) return
     const num = p.rotulo || p.n
-    cols.push({ cab: `P${num} ${p.texto}`, valor: f => indValorCelula(p, (f.respostas || {})[p.chave]) })
+    cols.push({ cab: `P${num} ${p.texto}`, valor: f => socCelula(p, (f.respostas || {})[p.chave]) })
     if (!dados.sem_texto && (p.opcoes || []).some(o => o.v === 'outro'))
       cols.push({ cab: `P${num} (outro, qual)`, valor: f => (f.respostas || {})[p.chave + '_outro'] || '' })
   }))
   return cols
 }
 
-async function indExportar() {
-  const c = catPorId(_sel)
-  const ident = !!(document.getElementById('in-ident') || {}).checked
-  const ok = await confirmar({
-    titulo: 'Exportar fichas', ok: 'Exportar', perigo: ident,
-    texto: ident ? 'A planilha vai ter <strong>nome e localização</strong> dos entrevistados. Guarde em local restrito e não envie por e-mail aberto. A exportação fica registrada com o seu nome.'
-      : 'A exportação fica registrada com o seu nome e a data.',
-  })
-  if (!ok) return
-  const pronto = btnEspera(document.getElementById('in-exportar'))
+async function socExportar(c, botao) {
+  const f = SOC.num, ident = !!(document.getElementById('sn-ident') || {}).checked
+  if (ident && !(await sigucConfirmar({ titulo: 'Exportar com nome e lugar?', texto: 'A planilha vai identificar quem respondeu. Guarde em lugar restrito e não mande por e-mail.', ok: 'Exportar assim', perigo: true }))) return
+  const pronto = btnEspera(botao)
   try {
-    const [dados] = await Promise.all([
-      rpc('socio_exportar', { p_instrumento: _sel, p_campanha: _indFiltro.campanha || null, p_identificada: ident }),
-      _indCarregarExcel(),
-    ])
+    const [r] = await Promise.all([socRpc('socio_exportar', { p_instrumento: c.id, p_campanha: f.campanha || null, p_identificada: ident }), socCarregarExcel()])
+    if (r.error) throw r.error
+    const dados = r.data
     if (!dados.n_fichas) { toast('Nenhuma ficha validada para exportar neste recorte.', 'warning'); return }
     const wb = new window.ExcelJS.Workbook()
     wb.creator = 'SIGUC-AC'
@@ -207,7 +113,7 @@ async function indExportar() {
       ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2D6A4F' } }
       ws.views = [{ state: 'frozen', ySplit: 1 }]
     }
-    const cols = indColunasFichas(dados)
+    const cols = socColunas(dados)
     const ws = wb.addWorksheet('Fichas')
     ws.addRow(cols.map(x => x.cab))
     dados.fichas.forEach(f => ws.addRow(cols.map(x => x.valor(f))))
@@ -221,14 +127,14 @@ async function indExportar() {
       const wl = wb.addWorksheet(String(lista.titulo || 'Lista').slice(0, 31).replace(/[\\/?*[\]:]/g, ' '))
       wl.addRow(['Código da ficha', 'Linha', ...(lista.marca_entrevistado ? ['É o entrevistado'] : []), ...lc.map(col => col.rotulo || col.chave)])
       dados.linhas.forEach(l => wl.addRow([l.codigo, l.ordem, ...(lista.marca_entrevistado ? [l.e_entrevistado ? 'Sim' : ''] : []),
-        ...lc.map(col => indValorCelula(col, l[col.chave]))]))
+        ...lc.map(col => socCelula(col, l[col.chave]))]))
       cabecalho(wl)
     }
 
-    const camp = _camps.find(k => k.id === _indFiltro.campanha)
+    const camp = SOC.camps.find(k => k.id === f.campanha)
     const wsob = wb.addWorksheet('Sobre')
     ;[['Questionário', `${c.codigo} — ${c.titulo}`], ['Departamento', `${c.departamento_sigla} — ${c.departamento_nome}`],
-      ['Campanha', camp ? camp.nome : 'Todas'], ['Fichas', dados.n_fichas], ['Gerado em', fmtMomento(dados.gerado_em)],
+      ['Campanha', camp ? camp.nome : 'Todas'], ['Fichas', dados.n_fichas], ['Gerado em', imtDataHora(dados.gerado_em)],
       ['Registro da exportação', dados.exportacao_id],
       ['Identificação', dados.identificada ? 'INCLUÍDA — guardar em local restrito' : 'Não incluída'],
       ['Texto livre', dados.sem_texto ? 'Não incluído (acesso de leitura)' : 'Incluído'],
@@ -245,5 +151,5 @@ async function indExportar() {
     document.body.appendChild(a); a.click(); a.remove()
     setTimeout(() => URL.revokeObjectURL(a.href), 2000)
     toast(`Planilha com ${dados.n_fichas} fichas gerada.`, 'success')
-  } catch (e) { toast(msgErro(e), 'error') } finally { pronto() }
+  } catch (e) { toast('A planilha não foi gerada. ' + (e.message || e), 'error') } finally { pronto() }
 }

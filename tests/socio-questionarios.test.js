@@ -1,277 +1,236 @@
-// ── SIGUC · Diagnóstico Socioeconômico · tela de questionários (Fase 2) ─
-// Executar: npx playwright test tests/socio-questionarios.test.js
+// ── SIGUC · Diagnóstico Socioeconômico, mesa: questionários, versões, equipe, pedidos e comunidades (js/socio-mesa.js, js/socio-versoes.js) ──
+// Executar: npx playwright test tests/socio-questionarios.test.js   (servidor estático na raiz, porta 5500)
 //
-// A regra de acesso mora no BANCO (fn_socio_pode_de, migration 362) e é
-// testada lá (supabase/tests/socio/rodar.sh). Aqui o que se trava é a
-// TELA: que ela mostre a cada um o que o catálogo do banco diz que ele
-// pode, chame a RPC certa com os argumentos certos e nunca deixe a
-// pessoa num beco (sem lotação, pedido pendente, JSON quebrado).
-//
-// Página real, cliente Supabase stubado por um "banco" em memória que
-// registra cada RPC chamada. O CDN do supabase-js é bloqueado — senão o
-// cliente real sobrescreve o stub e a página cai no login.
+// Quem pode o quê é decidido no BANCO (fn_socio_pode_de; supabase/tests/socio/rodar.sh). O QUE ESTE TESTE TRAVA é a tela:
+// 1. Cada questionário num grupo só, com o próximo passo certo; sem acesso só se oferece pedir.
+// 2. Escrever as perguntas: conferência do banco, publicar só com tudo salvo, e duas pessoas no mesmo rascunho não se apagam.
+// 3. Papéis: chefe já é gestor, só o que mudou vai ao banco, administrador diz o motivo, deixar de ser gestor pergunta antes.
+// 4. Pedidos: aprovar nunca passa do prazo pedido, recusar exige motivo. Comunidade tirada de uso volta.
+// 5. Erro do banco sem o prefixo técnico. Letra, contraste, largura e alvo de toque.
+const { test, expect } = require('@playwright/test')
+const fs = require('node:fs')
+if (fs.existsSync('/opt/pw-browsers/chromium')) test.use({ launchOptions: { executablePath: '/opt/pw-browsers/chromium' } })
+test.use({ timezoneId: 'America/Rio_Branco' })
+const F = require('./fixtures/socio-mesa.js')
+const aparencia = require('./fixtures/aparencia.js')
+const { pedidos, EU, em, dia } = F
 
-const { test, expect } = require('@playwright/test');
-const fs = require('node:fs');
+const det = page => page.locator('.imt-det').filter({ visible: true })
+const acao = (page, a) => det(page).locator(`[data-imt-acao="${a}"]`).first().click()
+const salvar = page => page.locator('.imt-form [data-ok], .imt-janela [data-ok]').filter({ visible: true }).click()
+const dialogo = page => page.locator('.jan-dialogo')
+const avisa = (page, t) => expect(page.getByText(t).last()).toBeVisible()
+const papel = (page, n) => page.locator('#sp-papeis .imt-check', { hasText: n }).locator('input')
+const ultimo = async (page, fn) => (await pedidos(page, fn)).at(-1)?.args
+test.afterEach(async ({ page }) => { expect(page.__erros || []).toEqual([]) })
 
-const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
-const CHROMIUM_PATH = '/opt/pw-browsers/chromium';
-if (fs.existsSync(CHROMIUM_PATH)) {
-  test.use({ launchOptions: { executablePath: CHROMIUM_PATH } });
+test('cada questionário fica num grupo só, e o número do filtro é o das linhas', async ({ page }) => {
+  await F.questionarios(page)
+  const g = n => page.locator('#socq-grupos .imt-grupo', { hasText: n })
+  await expect(g('Fichas para validar')).toContainText('Diagnóstico de domicílios')
+  await expect(g('Faltam as perguntas')).toContainText('Renda das famílias')
+  await expect(g('Você pode consultar')).toContainText('Turismo de base comunitária')
+  await expect(g('Sem acesso')).toContainText('Pesca artesanal')
+  await expect(page.locator('#socq-grupos')).not.toContainText('Questionário antigo')
+  await expect(page.locator('#soc-n-fichas')).toHaveText('2')
+  await expect(page.locator('#soc-n-pedidos')).toHaveText('1')
+  await page.click('#socq [data-imt="filtros-abrir"]')
+  await page.locator('#socq-filtros [data-imt-op="dono"][data-v="outros"]').click()
+  await expect(page.locator('#socq-grupos .imt-linha')).toHaveCount(1)
+})
+
+test('sem acesso: não mostra versão nem campanha, e o pedido vai com o motivo e o prazo', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q3' })
+  await expect(det(page)).toContainText('O gestor de lá decide quem vê')
+  await expect(det(page)).not.toContainText('Versões')
+  await acao(page, 'pedir')
+  await page.selectOption('#pd-nivel', 'leitor')
+  await page.fill('#pd-just', 'curto')
+  await salvar(page)
+  await avisa(page, 'pelo menos 20 letras')
+  await page.fill('#pd-just', 'Cruzar a pesca com o monitoramento de quelônios.')
+  await page.fill('#pd-ate', dia(500))
+  await salvar(page)
+  await avisa(page, 'no máximo até')
+  await page.fill('#pd-ate', dia(90))
+  await salvar(page)
+  await expect(det(page)).toContainText('espera a decisão do gestor')
+  expect(await ultimo(page, 'socio_pedir_acesso')).toEqual({ p_instrumento: 'q3', p_nivel: 'leitor', p_justificativa: 'Cruzar a pesca com o monitoramento de quelônios.', p_data_fim: dia(90) })
+})
+
+test('sem lotação: diz o porquê, não oferece criar e continua podendo pedir acesso', async ({ page }) => {
+  await F.questionarios(page, { mudar: t => { t.deps = []; t.cat = [t.cat[2]]; t.acessos = [] } })
+  await expect(page.locator('#soc-semdep')).toContainText('não está lotado')
+  await expect(page.locator('[data-cad-novo="socq"]')).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: 'Comunidades' })).toHaveCount(0)
+  await expect(det(page).locator('[data-imt-acao="pedir"]')).toBeVisible()
+})
+
+test('criar: o código sai em letra grande e sem acento, e a janela das perguntas abre em seguida', async ({ page }) => {
+  await F.questionarios(page)
+  await page.locator('[data-cad-novo="socq"]').filter({ visible: true }).click()
+  await expect(page.locator('#sq-unidade_org_id')).toHaveValue('dep-um')     // só tem um departamento: já vem
+  await page.fill('#sq-codigo', 'água')
+  await page.fill('#sq-titulo', 'Acesso à água')
+  await page.fill('#sq-finalidade', 'Saber de onde vem a água.')
+  await salvar(page)
+  await expect(page.getByRole('dialog', { name: 'AGUA, nova versão' })).toBeVisible()
+  expect(await ultimo(page, 'socio_criar_instrumento')).toEqual({ p_codigo: 'AGUA', p_titulo: 'Acesso à água', p_finalidade: 'Saber de onde vem a água.', p_unidade_analise: 'domicilio', p_unidade_org_id: 'dep-um' })
+})
+
+test('código repetido: aparece a frase do banco, sem o prefixo, e o que foi escrito fica', async ({ page }) => {
+  await F.questionarios(page, { erros: { socio_criar_instrumento: 'socio:codigo_em_uso: já existe instrumento com o código DSA' } })
+  await page.locator('[data-cad-novo="socq"]').filter({ visible: true }).click()
+  await page.fill('#sq-codigo', 'DSA'); await page.fill('#sq-titulo', 'Repetido'); await page.fill('#sq-finalidade', 'Teste de código repetido.')
+  await salvar(page)
+  await avisa(page, 'já existe instrumento com o código DSA')
+  await expect(page.getByText('codigo_em_uso')).toHaveCount(0)
+  await expect(page.locator('#sq-titulo')).toHaveValue('Repetido')
+})
+
+test('perguntas: a prévia fala português, texto quebrado é acusado, e publicar só aparece com tudo salvo', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q2' })
+  await acao(page, 'perguntas')
+  await expect(page.locator('#ed-previa')).toContainText('Só aparece se P1 é “Rio”')
+  await expect(page.locator('#ed-publicar')).toBeVisible()
+  await page.fill('#ed-json', '{ "blocos": [')
+  await expect(page.locator('#ed-erros')).toContainText('não está no formato JSON')
+  await expect(page.locator('#ed-publicar')).toBeHidden()
+  await page.fill('#ed-json', '{"blocos":[]}')
+  await expect(page.locator('#ed-erros')).toContainText('1 ponto a resolver')
+  const boa = { blocos: [{ id: 'b', titulo: 'Bloco', perguntas: [{ n: 1, chave: 'x', tipo: 'texto', texto: 'Pergunta nova?' }] }] }
+  await page.fill('#ed-json', JSON.stringify(boa))
+  await expect(page.locator('#ed-erros')).toContainText('Salve para poder publicar')
+  await expect(page.locator('#ed-publicar')).toBeHidden()
+  await salvar(page)
+  await expect(page.locator('#ed-publicar')).toBeVisible()
+  expect(await ultimo(page, 'socio_salvar_versao')).toEqual({ p_instrumento: 'q2', p_estrutura: boa, p_aviso: 'Aviso lido ao entrevistado antes de começar.', p_questionario_id: 'v2' })
+  await page.click('#ed-publicar')
+  await dialogo(page).getByRole('button', { name: 'Publicar' }).click()
+  await expect(page.locator('.imt-janela')).toHaveCount(0)
+  await expect(det(page)).toContainText('Criar a campanha')
+  expect(await ultimo(page, 'socio_publicar_versao')).toEqual({ p_questionario_id: 'v2' })
+})
+
+test('duas pessoas no mesmo rascunho: quem salva depois é avisado, e Voltar não apaga nada', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q2' })
+  await acao(page, 'perguntas')
+  await page.fill('#ed-aviso', 'Aviso novo, lido antes de começar a entrevista.')
+  await page.evaluate(t => { window.__TAB.versoes.find(v => v.id === 'v2').atualizado_em = t }, em(0, 1))
+  await salvar(page)
+  await expect(dialogo(page)).toContainText('Outra pessoa mudou este rascunho')
+  await dialogo(page).getByRole('button', { name: 'Voltar' }).click()
+  expect(await pedidos(page, 'socio_salvar_versao')).toEqual([])
+  await expect(page.locator('#ed-aviso')).toHaveValue(/Aviso novo/)
+  await salvar(page)
+  await dialogo(page).getByRole('button', { name: 'Salvar por cima' }).click()
+  await expect.poll(async () => (await pedidos(page, 'socio_salvar_versao')).length).toBe(1)
+})
+
+test('fechar com algo não salvo pergunta; depois de salvar, não', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q2' })
+  await acao(page, 'perguntas')
+  await page.fill('#ed-aviso', 'Outro aviso, com letras suficientes para valer.')
+  await page.keyboard.press('Escape')
+  await expect(dialogo(page)).toContainText('Descartar')
+  await dialogo(page).getByRole('button', { name: 'Continuar digitando' }).click()
+  await salvar(page)
+  await expect(page.locator('#ed-publicar')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.imt-janela')).toHaveCount(0)
+})
+
+test('versão publicada só se vê; nova versão parte dela', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q1' })
+  await det(page).getByRole('button', { name: 'Ver a versão 1' }).click()
+  await expect(page.locator('.imt-janela')).toContainText('4 perguntas e uma lista')
+  await expect(page.locator('.imt-janela textarea')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Nova versão a partir desta' }).click()
+  await expect(page.getByRole('dialog', { name: 'DSA, nova versão a partir da 1' })).toBeVisible()
+  await salvar(page)
+  await expect.poll(async () => (await ultimo(page, 'socio_salvar_versao') || {}).p_questionario_id).toBe(null)
+})
+
+test('papéis: chefe já é gestor, e só o que mudou vai ao banco', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q1' })
+  await det(page).getByRole('button', { name: 'Mudar o papel de Chefe do Departamento' }).click()
+  await expect(page.locator('#sp-papeis')).not.toContainText('Gestor:')
+  await expect(page.locator('.imt-form')).toContainText('Já é gestor por ser chefe')
+  await page.locator('.imt-form [data-imt="cancelar-form"]').click()
+  await det(page).getByRole('button', { name: 'Mudar o papel de Pessoa Dois' }).click()
+  await papel(page, 'Lê fichas').check()
+  await salvar(page)
+  await expect.poll(async () => (await pedidos(page, 'socio_definir_papel')).map(r => r.args)).toEqual([{ p_instrumento: 'q1', p_usuario: 'u2', p_papel: 'leitor', p_ativo: true, p_justificativa: null }])
+})
+
+test('deixar de ser gestor pergunta antes, e desistir não grava', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q1' })
+  await det(page).getByRole('button', { name: 'Mudar o papel de Pessoa de Teste' }).click()
+  await papel(page, 'Gestor').uncheck()
+  await salvar(page)
+  await expect(dialogo(page)).toContainText('Deixar de ser gestor?')
+  await dialogo(page).getByRole('button', { name: 'Cancelar' }).click()
+  expect(await pedidos(page, 'socio_definir_papel')).toEqual([])
+})
+
+test('administrador vê a equipe e acompanha pedidos, mas não decide, e mudar papel pede o motivo', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q1', mudar: t => t.cat.forEach(c => Object.assign(c, { sou_admin: true, pode_gerir: false, pode_ler_fichas: false, pode_ver: true })) })
+  await expect(det(page)).toContainText('Administração: perguntas e números, sem as fichas')
+  await expect(det(page).locator('[data-imt-acao="versao"][data-o="nova"]')).toHaveCount(0)
+  await det(page).getByRole('button', { name: 'Mudar o papel de Pessoa Dois' }).click()
+  await papel(page, 'Lê fichas').check()
+  await salvar(page)
+  await avisa(page, 'Falta preencher: Motivo')
+  await page.fill('#sp-motivo', 'O gestor saiu e deixou a equipe errada.')
+  await salvar(page)
+  await expect.poll(async () => (await ultimo(page, 'socio_definir_papel') || {}).p_justificativa).toBe('O gestor saiu e deixou a equipe errada.')
+  await page.getByRole('tab', { name: /Pedidos de acesso/ }).click()
+  await expect(page.locator('#soca-grupos')).toContainText('Esperando o gestor')
+  await expect(det(page).locator('[data-imt-acao="aprovar"]')).toHaveCount(0)
+})
+
+test('pedidos: aprovar não passa do prazo pedido, recusar exige motivo', async ({ page }) => {
+  await F.questionarios(page, { busca: '?ver=pedidos&item=a1' })
+  await acao(page, 'aprovar')
+  await expect(page.locator('#sa-ate')).toHaveValue(dia(60))
+  await page.fill('#sa-ate', dia(61))
+  await salvar(page)
+  await avisa(page, 'O pedido vai só até')
+  await page.locator('.imt-form [data-imt="cancelar-form"]').click()
+  await dialogo(page).getByRole('button', { name: 'Descartar' }).click()
+  await acao(page, 'recusar')
+  await salvar(page)
+  await avisa(page, 'Falta preencher: Motivo')
+  await page.fill('#sa-texto', 'As fichas ainda não foram validadas.')
+  await salvar(page)
+  await expect(page.locator('#soc-n-pedidos')).toBeHidden()
+  expect(await ultimo(page, 'socio_decidir_acesso')).toEqual({ p_acesso: 'a1', p_aprovar: false, p_parecer: 'As fichas ainda não foram validadas.', p_data_fim: null })
+})
+
+test('comunidade tirada de uso continua na tela e volta', async ({ page }) => {
+  await F.questionarios(page, { busca: '?ver=comunidades' })
+  await expect(page.locator('#socm-grupos')).not.toContainText('Vila Fechada')
+  await page.getByRole('button', { name: 'Ver as fora de uso (1)' }).click()
+  await page.locator('#socm-grupos .imt-abre', { hasText: 'Vila Fechada' }).click()
+  await acao(page, 'ligar')
+  await expect.poll(() => ultimo(page, 'socio_salvar_comunidade')).toEqual({ p_nome: 'Vila Fechada', p_cd_mun: '1200203', p_uc_id: null, p_id: 'm3', p_ativo: true })
+})
+
+test('arquivar com campanha em campo avisa; parte que não carregou é dita', async ({ page }) => {
+  await F.questionarios(page, { busca: '?item=q1', falha: { socio_comunidades: 'fora do ar' } })
+  await expect(page.locator('#cad-falha')).toContainText('As comunidades não carregaram')
+  await acao(page, 'ligar')
+  await expect(dialogo(page)).toContainText('campanha em campo')
+  await dialogo(page).getByRole('button', { name: 'Arquivar' }).click()
+  await expect.poll(async () => (await ultimo(page, 'socio_atualizar_instrumento') || {}).p_ativo).toBe(false)
+})
+
+const V = { q: (page, o) => F.questionarios(page, o) }
+const CASOS = [['q', ''], ['q', '?item=q1'], ['q', '?item=q1', 'papel'], ['q', '?item=q1', 'editar'], ['q', '?item=q2', 'perguntas'], ['q', '?item=q3', 'pedir'], ['q', '', 'novo'], ['q', '?ver=campanhas'], ['q', '?ver=campanhas&item=c1'], ['q', '?ver=campanhas&item=c2', 'equipe'], ['q', '?ver=campanhas', 'novo'],
+  ['q', '?ver=fichas'], ['q', '?ver=fichas&item=f1'], ['q', '?ver=fichas&item=f1', 'devolver'], ['q', '?ver=numeros'], ['q', '?ver=pedidos&item=a1'], ['q', '?ver=pedidos&item=a1', 'aprovar'], ['q', '?ver=comunidades', 'novo']]
+for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [390, 'claro'], [390, 'escuro']]) {
+  for (const parte of [0, 1]) test(`letra, contraste, largura e toque: ${largura}px ${tema} (${parte + 1})`, async ({ page }) => {
+    test.setTimeout(110000)
+    await aparencia(page, V, CASOS.filter((_, i) => i % 2 === parte), { tema, largura, semLista: /ver=numeros/ })
+  })
 }
-
-const EU = { id: 'u-eu', nome_completo: 'Técnica do DEUC', email: 'eu@x.invalid', perfil: 'tecnico', ativo: true };
-const DEUC = 'dep-deuc', DEBIO = 'dep-debio';
-
-function cenario(over) {
-  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Rio_Branco' }).format(new Date());
-  const base = {
-    hoje,
-    deps: [{ unidade_org_id: DEUC, sigla: 'DEUC', nome: 'Departamento de UCs', origem: 'lotacao' }],
-    cat: [
-      { id: 'i-dsa', codigo: 'DSA', titulo: 'Diagnóstico de domicílios', finalidade: 'Conhecer as famílias das UCs.', unidade_analise: 'domicilio',
-        ativo: true, unidade_org_id: DEUC, departamento_sigla: 'DEUC', departamento_nome: 'Departamento de UCs', versao_publicada: 1,
-        pode_ver: true, pode_ler_fichas: true, pode_aplicar: false, pode_gerir: true, sou_admin: false, do_meu_departamento: true,
-        pedidos_pendentes: [], acessos_vigentes: [] },
-      { id: 'i-pesca', codigo: 'PESCA', titulo: 'Pesca artesanal', finalidade: 'Mapear a pesca de subsistência.', unidade_analise: 'pessoa',
-        ativo: true, unidade_org_id: DEBIO, departamento_sigla: 'DEBIO', departamento_nome: 'Departamento de Biodiversidade', versao_publicada: 2,
-        pode_ver: false, pode_ler_fichas: false, pode_aplicar: false, pode_gerir: false, sou_admin: false, do_meu_departamento: false,
-        pedidos_pendentes: [], acessos_vigentes: [] },
-    ],
-    versoes: [
-      { id: 'q-1', instrumento_id: 'i-dsa', versao: 1, status: 'publicado', publicado_em: '2026-10-10T12:00:00Z', hash_sha256: 'a'.repeat(64),
-        criado_em: '2026-10-09T12:00:00Z', atualizado_em: '2026-10-10T12:00:00Z', aviso_entrevistado: 'Aviso lido ao entrevistado antes de começar.',
-        estrutura: { blocos: [{ id: 'agua', titulo: 'Água', perguntas: [
-          { n: 1, chave: 'agua_fonte', tipo: 'unica', texto: 'De onde vem a água?', opcoes: [{ v: 'rio', r: 'Rio' }, { v: 'poco', r: 'Poço' }] },
-          { n: 2, chave: 'agua_trata', tipo: 'unica', texto: 'É tratada?', opcoes: [{ v: 'sim', r: 'Sim' }, { v: 'nao', r: 'Não' }],
-            mostrar_se: { se: 'agua_fonte', op: '=', valor: 'rio' } }] }] } },
-    ],
-    acessos: [
-      { id: 'a-1', instrumento_id: 'i-dsa', usuario_id: 'u-debio', nivel: 'leitor', justificativa: 'Cruzar com o monitoramento de fauna.',
-        data_fim: '2099-12-31', status: 'pendente', parecer: null, criado_em: '2026-10-17T12:00:00Z',
-        solicitante: { nome_completo: 'Bióloga do DEBIO', email: 'debio@x.invalid' } },
-    ],
-    pessoas: [
-      { usuario_id: 'u-chefe', nome: 'Chefe do DEUC', email: 'chefe@x.invalid', papeis: [], e_chefe: true },
-      { usuario_id: EU.id, nome: EU.nome_completo, email: EU.email, papeis: ['gestor'], e_chefe: false },
-    ],
-  };
-  return Object.assign(base, over || {});
-}
-
-async function abrir(page, over) {
-  await page.route('**/cdn.jsdelivr.net/**', route => route.abort());
-  await page.addInitScript(([usuario, est]) => {
-    window.__rpc = [];
-    window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'fake-key' });
-    const q = (tabela) => {
-      const filtros = {};
-      const o = {
-        select: () => o, order: () => o, limit: () => o, in: () => o, is: () => o,
-        eq: (c, v) => { filtros[c] = v; return o },
-        single: async () => ({ data: usuario, error: null }),
-        maybeSingle: async () => ({ data: usuario, error: null }),
-        then: (r) => {
-          let data = [];
-          if (tabela === 'socio_acessos') data = est.acessos;
-          if (tabela === 'socio_questionarios') data = est.versoes.filter(v => v.instrumento_id === filtros.instrumento_id)
-            .sort((a, b) => b.versao - a.versao);
-          return Promise.resolve({ data, error: null }).then(r);
-        },
-      };
-      return o;
-    };
-    const erro = (m) => ({ data: null, error: { message: m } });
-    const rpcs = {
-      socio_catalogo: () => est.cat,
-      socio_meus_departamentos: () => est.deps,
-      socio_pessoas_do_departamento: () => est.pessoas,
-      fn_socio_validar_estrutura: (a) => (a.p && Array.isArray(a.p.blocos) ? [] : ['a estrutura precisa de "blocos" com ao menos um bloco']),
-      socio_pedir_acesso: (a) => {
-        const c = est.cat.find(x => x.id === a.p_instrumento); c.pedidos_pendentes = [a.p_nivel];
-        est.acessos.unshift({ id: 'a-novo', instrumento_id: a.p_instrumento, usuario_id: usuario.id, nivel: a.p_nivel,
-          justificativa: a.p_justificativa, data_fim: a.p_data_fim, status: 'pendente', criado_em: new Date().toISOString(), solicitante: usuario });
-        return 'a-novo';
-      },
-      socio_salvar_versao: (a) => {
-        let v = a.p_questionario_id && est.versoes.find(x => x.id === a.p_questionario_id);
-        if (!v) { v = { id: 'q-' + (est.versoes.length + 1), instrumento_id: a.p_instrumento, status: 'rascunho', hash_sha256: 'b'.repeat(64),
-          versao: Math.max(0, ...est.versoes.filter(x => x.instrumento_id === a.p_instrumento).map(x => x.versao)) + 1 }; est.versoes.push(v); }
-        v.estrutura = a.p_estrutura; v.aviso_entrevistado = a.p_aviso;
-        return { id: v.id, versao: v.versao, status: 'rascunho', erros: [] };
-      },
-      socio_publicar_versao: (a) => { const v = est.versoes.find(x => x.id === a.p_questionario_id); v.status = 'publicado'; return { id: v.id, versao: v.versao } },
-      socio_decidir_acesso: (a) => { const x = est.acessos.find(y => y.id === a.p_acesso); x.status = a.p_aprovar ? 'aprovado' : 'recusado'; x.parecer = a.p_parecer; return null },
-      socio_definir_papel: () => null,
-      socio_criar_instrumento: (a) => {
-        if (est.cat.some(c => c.codigo === a.p_codigo)) return { __erro: 'socio:codigo_em_uso: já existe instrumento com o código ' + a.p_codigo };
-        est.cat.push({ id: 'i-novo', codigo: a.p_codigo, titulo: a.p_titulo, finalidade: a.p_finalidade, unidade_analise: a.p_unidade_analise,
-          ativo: true, unidade_org_id: a.p_unidade_org_id, departamento_sigla: 'DEUC', departamento_nome: 'Departamento de UCs', versao_publicada: null,
-          pode_ver: true, pode_ler_fichas: true, pode_aplicar: false, pode_gerir: true, sou_admin: false, do_meu_departamento: true,
-          pedidos_pendentes: [], acessos_vigentes: [] });
-        return 'i-novo';
-      },
-    };
-    window.supabase = {
-      createClient: () => ({
-        auth: {
-          getSession: async () => ({ data: { session: { user: { id: usuario.id } } } }),
-          getUser: async () => ({ data: { user: { id: usuario.id } } }),
-          signOut: async () => ({}),
-          onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-        },
-        rpc: async (nome, args) => {
-          window.__rpc.push({ nome, args });
-          if (!rpcs[nome]) return { data: null, error: null };
-          const r = rpcs[nome](args || {});
-          return r && r.__erro ? erro(r.__erro) : { data: JSON.parse(JSON.stringify(r === undefined ? null : r)), error: null };
-        },
-        from: (t) => q(t),
-        storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) },
-      }),
-    };
-  }, [EU, cenario(over)]);
-  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
-  await page.goto(`${BASE}/pages/socio-questionarios.html`);
-  await page.locator('#soc-conteudo').waitFor({ state: 'visible', timeout: 20_000 });
-}
-const chamadas = (page, nome) => page.evaluate(n => window.__rpc.filter(r => r.nome === n), nome);
-
-test('menu lateral tem o grupo e a página abre na aba do departamento', async ({ page }) => {
-  await abrir(page);
-  await expect(page.locator('a[href$="socio-questionarios.html"]')).toHaveCount(1);
-  await expect(page.locator('#soc-tbody tr')).toHaveCount(1);          // só o DSA é "meu"
-  await expect(page.locator('#soc-tbody')).toContainText('DSA');
-  await expect(page.locator('#soc-tbody')).toContainText('Gestor');
-});
-
-test('catálogo mostra o de outro departamento só com "Pedir acesso", e o pedido vai ao banco', async ({ page }) => {
-  await abrir(page);
-  await page.click('#aba-catalogo');
-  const pesca = page.locator('#soc-tbody tr', { hasText: 'PESCA' });
-  await expect(pesca.getByRole('button', { name: 'Abrir' })).toHaveCount(0);
-  await pesca.getByRole('button', { name: 'Pedir acesso' }).click();
-  await expect(page.locator('#modal-pedir')).toHaveClass(/aberto/);
-  await page.check('input[name="pd-nivel"][value="leitor"]');
-  await page.fill('#pd-just', 'curto');
-  await page.click('#pd-enviar');
-  expect(await chamadas(page, 'socio_pedir_acesso')).toHaveLength(0);   // barrado na tela: < 20 caracteres
-  await page.fill('#pd-just', 'Cruzar a pesca com o uso das UCs estaduais.');
-  await page.click('#pd-enviar');
-  await expect(page.locator('#modal-pedir')).not.toHaveClass(/aberto/);
-  const [c] = await chamadas(page, 'socio_pedir_acesso');
-  expect(c.args).toMatchObject({ p_instrumento: 'i-pesca', p_nivel: 'leitor', p_justificativa: 'Cruzar a pesca com o uso das UCs estaduais.' });
-  expect(c.args.p_data_fim).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  await expect(page.locator('#soc-tbody tr', { hasText: 'PESCA' })).toContainText('aguardando');
-  await expect(page.locator('#soc-tbody tr', { hasText: 'PESCA' }).getByRole('button', { name: 'Pedir acesso' })).toHaveCount(0);
-});
-
-test('sem lotação: avisa o porquê, não oferece criar, e o catálogo continua usável', async ({ page }) => {
-  await abrir(page, { deps: [], cat: [] });
-  await expect(page.locator('.soc-aviso')).toContainText('não está lotado');
-  await expect(page.getByRole('button', { name: /Novo questionário/ })).toHaveCount(0);
-  await page.click('#aba-catalogo');
-  await expect(page.locator('#soc-tbody')).toContainText('Nenhum questionário');
-});
-
-test('editor: modelo na nova versão, pré-visualização com salto em português, JSON quebrado avisado, salvar envia o objeto', async ({ page }) => {
-  await abrir(page);
-  await page.locator('#soc-tbody tr', { hasText: 'DSA' }).getByRole('button', { name: 'Abrir' }).click();
-  // versão publicada: abre só para leitura, salto escrito por extenso
-  await page.locator('#soc-sub tr', { hasText: 'v1' }).getByRole('button', { name: 'Ver' }).click();
-  await expect(page.locator('#ed-json')).toHaveJSProperty('readOnly', true);
-  await expect(page.locator('#ed-previa')).toContainText('Só aparece se P1 é “Rio”');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#modal-editor')).not.toHaveClass(/aberto/);
-
-  await page.getByRole('button', { name: /Nova versão/ }).click();
-  await expect(page.locator('#ed-titulo')).toContainText('a partir da v1');
-  await expect(page.locator('#ed-aviso')).toHaveValue('Aviso lido ao entrevistado antes de começar.');   // aviso vem da v1
-  await page.fill('#ed-json', '{ "blocos": [ ');
-  await expect(page.locator('#ed-erros')).toContainText('não é um JSON válido');
-  await page.click('#ed-salvar');
-  expect(await chamadas(page, 'socio_salvar_versao')).toHaveLength(0);
-  await page.getByRole('button', { name: 'Usar modelo' }).click();
-  await page.locator('#modal-confirmar #cf-ok').click();
-  await expect(page.locator('#ed-previa')).toContainText('Quem mora no domicílio');
-  await expect(page.locator('#ed-previa')).toContainText('Só aparece se P3 não é “Rede pública”');
-  await page.fill('#ed-aviso', 'Somos da SEMA. A entrevista é voluntária e você pode parar quando quiser.');
-  await expect(page.locator('#ed-erros')).toContainText('Sem pendências');
-  await page.click('#ed-salvar');
-  await expect(page.locator('#ed-estado')).toContainText('Salvo');
-  const [s] = await chamadas(page, 'socio_salvar_versao');
-  expect(s.args.p_instrumento).toBe('i-dsa');
-  expect(s.args.p_questionario_id).toBeNull();
-  expect(Array.isArray(s.args.p_estrutura.blocos)).toBe(true);          // objeto, nunca o texto cru
-  await page.click('#ed-rodape .btn-secondary');                        // Fechar (sem alteração pendente)
-  await expect(page.locator('#modal-editor')).not.toHaveClass(/aberto/);
-  // rascunho novo aparece com Publicar; publicar pede confirmação
-  const v2 = page.locator('#soc-sub tr', { hasText: 'v2' });
-  await expect(v2).toContainText('Rascunho');
-  await v2.getByRole('button', { name: 'Publicar' }).click();
-  await expect(page.locator('#cf-texto')).toContainText('não pode mais ser alterada');
-  await page.click('#cf-ok');
-  await expect.poll(async () => (await chamadas(page, 'socio_publicar_versao')).length).toBe(1);
-});
-
-test('fechar o editor com alteração não salva pede confirmação', async ({ page }) => {
-  await abrir(page);
-  await page.locator('#soc-tbody tr', { hasText: 'DSA' }).getByRole('button', { name: 'Abrir' }).click();
-  await page.getByRole('button', { name: /Nova versão/ }).click();
-  await page.fill('#ed-aviso', 'Texto novo do aviso, ainda não salvo.');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#modal-confirmar')).toHaveClass(/aberto/);
-  await page.keyboard.press('Escape');                                   // Esc fecha só a confirmação
-  await expect(page.locator('#modal-editor')).toHaveClass(/aberto/);
-  await expect(page.locator('#ed-aviso')).toHaveValue('Texto novo do aviso, ainda não salvo.');
-});
-
-test('pedidos: contador na aba, recusa exige parecer, decisão chama o banco', async ({ page }) => {
-  await abrir(page);
-  await expect(page.locator('#aba-pedidos .soc-contador')).toHaveText('1');
-  await page.click('#aba-pedidos');
-  await page.getByRole('button', { name: 'Decidir' }).click();
-  await page.check('input[name="dc-dec"][value="nao"]');
-  await page.click('#dc-confirmar');
-  expect(await chamadas(page, 'socio_decidir_acesso')).toHaveLength(0);
-  await page.fill('#dc-parecer', 'O estudo de fauna não precisa de ficha individual.');
-  await page.click('#dc-confirmar');
-  await expect.poll(async () => (await chamadas(page, 'socio_decidir_acesso')).length).toBe(1);
-  const [d] = await chamadas(page, 'socio_decidir_acesso');
-  expect(d.args).toMatchObject({ p_acesso: 'a-1', p_aprovar: false, p_data_fim: null });
-  await expect(page.locator('#aba-pedidos .soc-contador')).toHaveCount(0);
-});
-
-test('equipe: chefe é gestor nato (caixa travada) e marcar papel chama o banco', async ({ page }) => {
-  await abrir(page);
-  await page.locator('#soc-tbody tr', { hasText: 'DSA' }).getByRole('button', { name: 'Abrir' }).click();
-  await page.click('#sub-equipe');
-  const chefe = page.locator('#soc-sub tr', { hasText: 'Chefe do DEUC' });
-  await expect(chefe.getByRole('checkbox', { name: /Gestor/ })).toBeDisabled();
-  await expect(chefe.getByRole('checkbox', { name: /Gestor/ })).toBeChecked();
-  await chefe.getByRole('checkbox', { name: /Aplicador/ }).check();
-  await expect.poll(async () => (await chamadas(page, 'socio_definir_papel')).length).toBe(1);
-  const [p] = await chamadas(page, 'socio_definir_papel');
-  expect(p.args).toMatchObject({ p_instrumento: 'i-dsa', p_usuario: 'u-chefe', p_papel: 'aplicador', p_ativo: true, p_justificativa: null });
-});
-
-test('novo questionário: código repetido mostra o texto do banco, sem o prefixo técnico', async ({ page }) => {
-  await abrir(page);
-  await page.getByRole('button', { name: /Novo questionário/ }).click();
-  await page.fill('#nv-codigo', 'dsa');
-  await expect(page.locator('#nv-codigo')).toHaveValue('DSA');
-  await page.fill('#nv-titulo', 'Outro');
-  await page.fill('#nv-finalidade', 'Finalidade qualquer para teste.');
-  await page.click('#nv-salvar');
-  const toastTxt = page.locator('div', { hasText: /^já existe instrumento com o código DSA$/ });
-  await expect(toastTxt).toHaveCount(1);
-  await expect(page.locator('#modal-novo')).toHaveClass(/aberto/);
-});
-
-test('celular (390px): a página não rola de lado', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await abrir(page);
-  await page.click('#aba-catalogo');
-  const largura = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(largura).toBeLessThanOrEqual(390);
-});

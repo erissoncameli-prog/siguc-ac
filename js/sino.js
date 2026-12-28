@@ -54,6 +54,8 @@
         if (sub.indexOf('pesquisa_') === 0) return p + 'pesquisas.html' + (n.pesquisa_id ? '?pesquisa=' + encodeURIComponent(n.pesquisa_id) : '');
         if (sub === 'resposta_solicitacao') return p + 'meus-dados.html';
         if (sub === 'solicitacao_titular' || sub === 'lgpd_revisao_anual') return p + 'configuracoes.html';
+        if (sub === 'ficha_devolvida') return p + 'socio-app.html';                 // Socioeconômico: quem corrige é o entrevistador, no app
+        if (/^acesso_(pedido|sem_gestor|aprovado|recusado|revogado)$/.test(sub)) return p + 'socio-questionarios.html?ver=pedidos';
         if (sub === 'credenciamento_vencimento') return p + 'estrutura-organizacional.html?ver=credenciamentos';
         return null;
       default: return null;

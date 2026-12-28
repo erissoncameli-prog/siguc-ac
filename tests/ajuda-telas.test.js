@@ -34,6 +34,7 @@ const V = require('./fixtures/validacoes.js')
 const C = require('./fixtures/cadastros.js')
 const FC = require('./fixtures/frota-cadastros.js')
 const AC = require('./fixtures/agua-cadastros.js')
+const SO = require('./fixtures/socio-mesa.js').tabelas()
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
@@ -57,8 +58,9 @@ const RPCS = {
     processos: [], empenhos: [], pagamentos: [], importacoes: [], prazos: [], textos: [], evidencias: [] },
   asl_dados: { pode_editar: true, nomes: {}, pendencias: [], anterior: null, planilha: { id: 'a', nome: 'teste.xlsx', enviada_em: '2026-01-01T12:00:00Z', demandas: [
     { c: '0001', nome: 'Demanda de teste', atividade: 'Teste', planejado: 1000, realizado: 100, linha: '1', inicio: '', fim: '', situacao: 'Em andamento', docs: [['TDR', 'N/A']], espera: '', itens: [] }] } },
-  socio_catalogo: [{ id: 's1', codigo: 'TESTE', titulo: 'Questionário de teste', finalidade: 'Teste', unidade_analise: 'domicilio', ativo: true, departamento_sigla: 'DEP', departamento_nome: 'Departamento' }],
-  socio_meus_departamentos: [{ unidade_org_id: 'd1', sigla: 'DEP', nome: 'Departamento', origem: 'lotacao' }],
+  socio_catalogo: [SO.cat[0]], socio_meus_departamentos: SO.deps, socio_campanhas_resumo: SO.camps, socio_pessoas_do_departamento: SO.pessoas, socio_campanha_equipe: SO.equipe,
+  socio_app_pacote: { municipios: SO.municipios, ucs: SO.ucs }, socio_fichas_lista: SO.fichas.filter(f => !f.treino), socio_ficha_detalhe: { ficha: { ...SO.fichas[1], instrumento_id: 'q1', respostas: {}, linhas: [], alertas: [] }, questionario: { versao: 1, estrutura: SO.estrutura[0].v }, pode_gerir: true, fotos: [], historico: [] },
+  socio_indicadores: { minimo: 5, suprimido: true, n_fichas: 2, n_recusas: 0, n_aguardando: 0, por_municipio: [] },
 }
 const TELAS = {
   'dashboard-executivo': '.nivel-tabs', 'unidades': '#unic-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
@@ -71,14 +73,14 @@ const TELAS = {
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#bammonitores-grupos .imt-linha',
   'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aptp-grupos .imt-linha', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhee-grupos .imt-linha', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
-  'socio-questionarios': '#aba-catalogo', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
+  'socio-questionarios': '#socq-grupos .imt-linha', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
   'usuarios': '#usr-grupos .imt-linha', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#ests-grupos .imt-linha', 'configuracoes': '#pane-privacidade',
   'saude-sistema': '#saude-essenciais > *', 'meus-dados': '#lgpd-md-root',
 }
 // Passos que prometem um alvo que só existe depois de uma ação da pessoa (resultado do SICAR, ponto no mapa, lista aberta).
 const SEM_ALVO = {
   'laudos-lote': ['Confira a lista'],
-  'boletim-fazer': ['Data', 'Avisos'], 'socio-pedir': ['Para quê', 'Até quando', 'Agora é com você'],
+  'boletim-fazer': ['Data', 'Avisos'],
   'campo-validar': ['Agora é com você'],
   'ninhos-transferir': ['Confira os números', 'Agora é com você'],
   'frota-aprovar': ['Escolha o veículo', 'Escolha o motorista', 'Agora é com você'],
@@ -119,7 +121,9 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
       return new Proxy(c, { get(o, k) {
         if (k === 'rpc') return (fn, args) => {
           if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach/.test(fn)) window.__GRAVOU.push(fn)
-          return fn in rpcs ? Promise.resolve({ data: structuredClone(rpcs[fn]), error: null }) : o.rpc(fn, args)
+          if (!(fn in rpcs)) return o.rpc(fn, args)
+          const r = { data: structuredClone(rpcs[fn]), error: null }
+          return Object.assign(Promise.resolve(r), { range: async de => de ? { ...r, data: [] } : r })
         }
         if (k === 'from') return t => {
           let n = 0, um = false
