@@ -174,7 +174,7 @@ for (const [caso, usuarios, escopo] of [['desativada', { ...PESSOA, ativo: false
 // ── Falha de rede ──
 for (const sessao of [true, 'vencida-sem-rede']) {
   test(`mesa sem resposta do servidor (sessão ${sessao === true ? 'valendo' : 'vencida'}): avisa e reabre quando ele volta, sem desconectar`, async ({ page }) => {
-    const srv = await abrir(page, 'pages/usuarios.html', { rede: false, sessao })
+    const srv = await abrir(page, 'pages/usuarios.html', { rede: false, sessao, tabelas: { usuarios: { ...PESSOA, perfil: 'super_admin' } } })   // a tela é só do Super Admin
     const aviso = page.locator('#sem-servidor')
     await expect(aviso).toContainText('Sua sessão continua aberta')
     await aviso.getByRole('button').click()                  // ainda sem rede: o aviso fica

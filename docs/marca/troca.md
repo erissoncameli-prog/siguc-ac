@@ -1,6 +1,6 @@
 # Troca de SIGUC para Sigabio
 
-Pronta no ramo `claude/jolly-tesla-ckyhch`. **Não está na `main`, no site nem no banco.**
+**Na `main` desde 28/12/2026, com o "sim" do dono.** O banco ainda diz SIGUC nos lugares do item 2 abaixo.
 
 Decisão do dono (27/12/2026): **mudar só o nome e as logos.** Cores, menu, botões, letras e desenho das telas ficam como estão.
 A versão com o visual inteiro da Xilogravura foi feita, vista por ele em imagens e recusada.
@@ -18,19 +18,20 @@ A versão com o visual inteiro da Xilogravura foi feita, vista por ele em imagen
 Ficam: o mascote das Brigadas (é personagem, não logo), as logos do Governo e da SEMA, e os nomes internos (`siguc_*`, `sigucConfirmar`,
 identificação dos aplicativos no Android, endereço `siguc-ac.vercel.app`). Trocar esses quebraria o que já está instalado ou gravado.
 
-## Depois de juntar a `main` no ramo
+## Ramo antigo que juntar a `main`
 
-Rodar os dois scripts de novo. `tests/marca.test.js` reprova texto visível com o nome antigo e logo que falte.
+Rodar `trocar-nome.mjs` de novo. `tests/marca.test.js` reprova texto visível com o nome antigo e logo que falte.
 
-## Antes da troca (dono)
+## Do dono
 
 - [ ] Consultar o INPI sobre "Sigabio".
 - [ ] Ouvir o Jurídico sobre o nome e os textos da LGPD.
-- [ ] Autorizar a ida para a `main`.
+- [x] Autorizar a ida para a `main` (28/12/2026).
+- [ ] Autorizar a mudança no banco (item 2).
 
-## No dia da troca
+## O que fica para depois da `main`
 
-1. **`main`**: publica o site e gera os quatro aplicativos novos. O ícone e o nome no celular só mudam quando a pessoa instala o aplicativo novo;
+1. **Aplicativos** (feito: a `main` publica o site e gera os quatro). O ícone e o nome no celular só mudam quando a pessoa instala o aplicativo novo;
    até lá o antigo continua funcionando. O Frota também pede o aplicativo novo: ícone e nome mudam a parte nativa, e o pacote de telas só serve nela.
 2. **Banco** (uma migration, conferida com a lista abaixo no dia):
    - `config_sistema.dados.protocolo_formato` e `gerar_protocolo_relatorio()`: os protocolos novos saem `SIGABIO-ANO-NÚMERO`. Os já emitidos não mudam.

@@ -1,6 +1,6 @@
 # Propostas de nome e marca para substituir "SIGUC"
 
-Estudo de dezembro de 2026. A troca está pronta no ramo `claude/jolly-tesla-ckyhch`, sem ir para o ar: ver `troca.md`.
+Estudo de dezembro de 2026. Escolhido Sigabio; na `main` desde 28/12/2026: ver `troca.md`.
 
 ## SIGABIO, marca escolhida: Xilogravura (27/12/2026)
 
