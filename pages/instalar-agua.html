@@ -26,6 +26,8 @@
     ol li::before { content:counter(passo); flex:0 0 28px; height:28px; background:#E5EEF7; color:var(--azul-esc);
       font-weight:700; border-radius:50%; display:flex; align-items:center; justify-content:center; }
     .nota { background:#FFF8E8; border:1px solid #EFDFB0; border-radius:12px; padding:12px 14px; font-size:.92rem; color:#6B5A22; margin-top:8px; }
+    .nota + .nota { margin-top:10px; }
+    .nota a { color:inherit; font-weight:600; }
     .rodape { text-align:center; color:var(--suave); font-size:.85rem; margin-top:32px; }
     .rodape a { color:var(--azul-esc); }
     b { font-weight:600; }
@@ -58,6 +60,7 @@
   <!-- ── ANDROID ──────────────────────────────────────────── -->
   <section class="cartao">
     <h2><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Celular Android</h2>
+    <p class="nota" style="margin:0 0 16px"><b>Já usa o app neste celular?</b> Não desinstale ainda: as coletas que não foram enviadas seriam apagadas. Siga <a href="#atualizar">Como atualizar o app</a>.</p>
     <p class="sub">Instale o aplicativo uma única vez. Depois é só tocar no ícone, como qualquer outro app.</p>
 
     <a class="btn-baixar" href="/api/apk-latest?app=agua">
@@ -107,17 +110,18 @@
   </section>
 
   <!-- ── ATUALIZAR O APP ──────────────────────────────────── -->
-  <section class="cartao">
+  <section class="cartao" id="atualizar">
     <h2><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Como atualizar o app</h2>
-    <p class="sub">De tempos em tempos o app recebe melhorias. Atualizar é simples:</p>
+    <p class="sub">O que ainda não foi enviado fica guardado só no celular. Siga esta ordem para não perder nada.</p>
 
     <p style="font-weight:600;margin:4px 0 6px"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Android</p>
     <ol>
-      <li><span>Abra o app e vá em <b>Configurações</b> (engrenagem).</span></li>
-      <li><span>Toque em <b>"Verificar atualização do app"</b>. Se houver versão nova, ele oferece o download.</span></li>
-      <li><span>Baixe e abra o novo <b>sigabio-agua.apk</b> e toque em <b>Instalar/Atualizar</b> por cima — seus dados e a fila são preservados.</span></li>
+      <li><span>Com internet, abra o app. Na tela <b>Fila</b> (nas versões mais novas, <b>Envio</b>), toque no botão de enviar, o das <b>setas em círculo</b>.</span></li>
+      <li><span>Espere não sobrar nada para enviar: na Fila, <b>Pendentes</b> e <b>Enviando</b> em <b>0</b>; no Envio, nenhuma coleta esperando.</span></li>
+      <li><span>Só então toque em <b>"Baixar o aplicativo"</b>, no alto desta página, abra o arquivo e instale <b>por cima</b>, sem apagar o app antigo.</span></li>
     </ol>
-    <p class="nota">Se preferir, você também pode tocar no botão <b>"Baixar o aplicativo"</b> no topo desta página a qualquer momento — ele sempre traz a versão mais recente.</p>
+    <p class="nota"><b>O celular não deixou instalar por cima?</b> Isso acontece com as versões anteriores à <b>0.0.19</b>, de setembro de 2026 (a versão aparece no fim das Configurações do app). Aí é preciso <b>desinstalar o app antigo</b> e instalar o novo. Desinstalar apaga o que não foi enviado, então antes <b>confirme com a coordenação do seu setor</b> que suas últimas coletas já aparecem no sistema. Depois, com internet, entre com seu e-mail e senha e crie o PIN de novo.</p>
+    <p class="nota"><b>Sempre sobra alguma coleta para enviar?</b> Não desinstale. Procure a coordenação do seu setor ou a equipe DIMA.</p>
 
     <p style="font-weight:600;margin:16px 0 6px"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> iPhone (versão web)</p>
     <ol>
@@ -125,6 +129,7 @@
       <li><span>Toque em <b>"Verificar atualização do app"</b> — ele atualiza e recarrega sozinho.</span></li>
       <li><span>Se nada mudar, feche o app e abra de novo (pode precisar abrir 2 vezes).</span></li>
     </ol>
+    <p class="nota"><b>Não apague o ícone</b> para trocar pelo novo: isso pode apagar o que ainda não foi enviado.</p>
   </section>
 
   <p class="rodape">
