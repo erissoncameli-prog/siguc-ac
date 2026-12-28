@@ -23,6 +23,8 @@
   `docs/app-biomonitor.md`. As páginas das Brigadas, da Frota e da Água têm o mesmo aviso. **Registro preso no
   meio do envio, consertado no Biomonitor e nas Brigadas (28/12, com o "sim" do dono)**: volta sozinho para a fila, depois de o app perguntar ao servidor se ele já chegou.
   Versões: biomonitor 92, brigadas 289. **Falta**: perguntar a quem usa o Biomonitor se algum registro sumiu, antes de alguém desinstalar a versão antiga.
+- **DIMA: focos dentro de um polígono (28/12, migration 441 JÁ aplicada, com o "sim" do dono)**: a consulta passava do limite de 8 s e falhava em 10 de 15 pedidos.
+  Agora usa `focos_linha_tempo_em` e responde em menos de 0,1 s. **Falta**: ver um pedido real do DIMA sem erro em `api_externa_acessos`.
 - **Saúde do Sistema dizia que o banco estava fora (28/12, corrigido na `main`)**: a checagem (`api/health.js`) lia a lista de usuários sem login e o banco recusa. Agora lê uma tabela aberta.
 - **O menu Sistema só para o Super Admin (28/12, pedido do dono)**: Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e Saúde do Sistema. NA `main`, com o
   "sim" do dono: migration 438 aplicada, `supabase/tests/usuarios/10_perfil.sql` e `20_menu_sistema.sql` passaram em produção (nada gravado), sem aviso novo de segurança.

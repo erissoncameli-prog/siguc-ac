@@ -860,8 +860,8 @@ mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do ma
   revogar = `ativo=false`). Trilha em `api_externa_acessos`; limite por minuto por cliente. A chave do DIMA nasce no banco
   do DIMA (`integracao_chaves.siguc_api`) e nunca passou por aqui em claro.
 - Rotas: `/v1/alertas?dias` (DETER, sem queimada, 1–90 dias, com polígono simplificado), `/v1/focos?dias` (FIRMS +
-  BDQueimadas, 1–30), `/v1/resumo-anual`, `/v1/focos-ano?ano` (`vw_focos_linha_tempo`), `POST /v1/focos-poligono`,
-  `/v1/embargos?bbox`, `/v1/asv?bbox&car`, `/v1/coletas` (última coleta de cada fonte).
+  BDQueimadas, 1–30), `/v1/resumo-anual`, `/v1/focos-ano?ano` (`vw_focos_linha_tempo`), `POST /v1/focos-poligono`
+  (`focos_linha_tempo_em`: pela view passava do limite de 8 s da API), `/v1/embargos?bbox`, `/v1/asv?bbox&car`, `/v1/coletas` (última coleta de cada fonte).
 - Tudo por `fn_apix_*` (SECURITY DEFINER, EXECUTE só service_role). Recorte pelo Acre = o mesmo do mapa
   (`geo_ponto_no_acre`, `dentro_acre`). **ASV sai sem CPF/CNPJ, detentor e nome do imóvel; embargo sai sem a descrição.**
   Campo novo com dado pessoal NÃO entra na API. Regra nova = na função SQL, não na Edge Function.
