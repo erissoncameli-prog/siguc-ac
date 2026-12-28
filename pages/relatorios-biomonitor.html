@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/bio-mesa.css">
+<link rel="stylesheet" href="../css/lista-detalhe.css">
 <link rel="stylesheet" href="../css/relatorios-biomonitor.css">
 <link rel="stylesheet" href="../css/biomonitor-fechamento.css">
 <link rel="stylesheet" href="../css/mapa-folha.css">
@@ -25,7 +26,10 @@
 <script src="../js/biomonitor-pdf-fonts.js"></script>
 <script src="../js/relatorio-cabecalho-pdf.js"></script>
 <script src="../js/fotos-privadas.js"></script>
+<script src="../js/foto-otimizar.js"></script>
+<script src="../js/lista-detalhe.js"></script>
 <script src="../js/biomonitor-fotos.js"></script>
+<script src="../js/biomonitor-fotos-mesa.js"></script>
 <script src="../js/biomonitor-relatorio-ninho.js"></script>
 <script src="../js/chart-rosca-rotulos.js"></script>
 <script src="../js/vendor/proj4-2.11.0.min.js"></script>
@@ -220,6 +224,11 @@
   let _fechamento = null   // bio_fechamento_temporada (contado × estimado)
   let _taxas = null        // bio_taxas_temporada (temporada × ninhos conferidos)
   let _fotos = null        // bio_fotos_temporada (js/biomonitor-fotos.js)
+  let filtrosFotos = {}    // os do relatório na tela, não os que a pessoa está trocando
+  bioFotosMesaIniciar({
+    temporada: () => (temporadas || []).find(t => filtrosFotos.p_temporada_id ? t.id === filtrosFotos.p_temporada_id : t.is_atual),
+    depois: async () => { _fotos = await bioFotosBuscar(db, filtrosFotos) || _fotos; bioFotosTrocar(_fotos) },
+  })
   let _chartJsCarregado = false
   let _bercMortalidade = []
   let _bercCrescimento = []
@@ -411,13 +420,14 @@
     if (erroTx) console.warn('[biomonitor taxas]', erroTx.message)
     _taxas = tx || null
 
-    _fotos = await bioFotosBuscar(db, {
+    filtrosFotos = {
       p_temporada_id:     sel('fil-temporada').value   || null,
       p_programa_id:      sel('fil-programa').value    || null,
       p_uc_id:            sel('fil-uc').value          || null,
       p_praia_id:         sel('fil-praia').value       || null,
       p_tipo_localizacao: sel('fil-localizacao').value || null,
-    })
+    }
+    _fotos = await bioFotosBuscar(db, filtrosFotos)
 
     // Fechamento da temporada: total por praia berçário. Com filtro de UC ou
     // localização não se aplica (o total não é dividido por esses recortes).
@@ -1740,7 +1750,7 @@
     return `postura ${formatNum(kf.total_ovos_postura || 0)} − ${formatNum(p)} perdidos${e ? `, ${formatNum(e)} estimados` : ''}`
   }
 
-  const FOTOS_PAINEL = { max: 3 }   // por etapa; as mesmas vão para o PDF do Painel
+  const FOTOS_PAINEL = { max: 3 }   // do app, por etapa; as mesmas vão para o PDF do Painel
   function renderPainel(d) {
     const k  = d.kpis || {}
     const ag = painelAgregados()
@@ -1816,7 +1826,7 @@
         <div class="painel-card"><h3>Taxa de soltura por espécie</h3><p class="cap">Filhotes soltos ÷ entrados no berçário (%).</p>${_arr('taxa_soltura_por_especie') ? `<div class="rel-chart-wrap"><canvas id="graf-p-taxa-solt"></canvas></div>` : _vazio('Nenhum lote em berçário nos filtros atuais.')}</div>
         <div class="painel-card"><h3>Crescimento por espécie</h3><p class="cap">Comprimento médio da carapaça (cm) dos filhotes no berçário ao longo do tempo.</p>${_arr('crescimento_por_especie') ? `<div class="rel-chart-wrap"><canvas id="graf-p-cresc"></canvas></div>` : _vazio('Sem biometria registrada nos filtros atuais.')}</div>
       </div>
-      ${fotosPainel ? `<div class="painel-card" id="painel-fotos"><h3>Fotos da temporada</h3><p class="cap">Enviadas pelos monitores no app.</p>${fotosPainel}</div>` : ''}`
+      ${fotosPainel ? `<div class="painel-card" id="painel-fotos"><h3>Fotos da temporada</h3><p class="cap">Do app dos monitores e da equipe.</p>${fotosPainel}</div>` : ''}`
   }
 
   function desenharPainel(d) {

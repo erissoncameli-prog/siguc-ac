@@ -52,3 +52,13 @@ body.mesa .main-content a:not([class]) { color: var(--pri-600); }
 .bfo-nota { margin: 8px 0 0; font-size: 12.5px; color: var(--txt-2); }
 .bfo-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 12.5px; color: var(--txt-2); }
 @media (max-width: 700px) { .bfo-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bfo-tirar { min-height: 44px; } }
+/* Pôr ou corrigir as fotos da temporada (js/biomonitor-fotos-mesa.js) */
+.bfm-foto { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 16px; padding: 14px 0; border-bottom: 1px solid var(--lin); }
+.bfm-img img { display: block; width: 100%; max-height: 170px; object-fit: contain; border-radius: var(--r-ctl); background: var(--bg-2); }
+.bfm-img .btn { margin-top: 8px; }
+.bfm-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.bfm-campos > .bfm-dois .imt-rot { margin-top: 0; }
+.bfm-por { position: relative; margin-top: 14px; }
+.bfm-por input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.bfm-por:focus-within { box-shadow: var(--anel); }
+@media (max-width: 700px) { .bfm-foto { grid-template-columns: minmax(0, 1fr); gap: 10px; } .bfm-img { display: flex; align-items: flex-end; gap: 12px; } .bfm-img img { width: 130px; } .bfm-img .btn, .bfm-por { min-height: 44px; } }

@@ -92,7 +92,7 @@ html:not(.bio-imp-pronta) canvas { width: 100% !important; height: auto !importa
 .bfo-grade { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
 .bfo-fig img { max-height: 95mm; object-fit: contain; border-radius: 4px; background: none !important; }
 .bfo-fig figcaption, .bfo-nota { font-size: 9.5px; }
-.bfo-fig:not(:has(img)) { display: none !important; }
+.bfo-fig:not(:has(img)), :is(.painel-card, .rel-sec):has(> .bfo):not(:has(.bfo-fig)) { display: none !important; }
 .painel-card:has(> .bfo), .bfo { overflow: visible !important; break-inside: auto !important; }
 
 /* ── Capa do Científico ── */

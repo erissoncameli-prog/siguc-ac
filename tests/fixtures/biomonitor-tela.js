@@ -33,8 +33,14 @@ const FOTOS = (() => {
   for (const i of [0, 1]) fotos.push({ etapa: 'soltura', data: '2026-12-17', url: `${URL_FOTO}solturas/${i}.jpg`, especie: 'tracaja', lugar: 'Margem do rio Modelo', registros: 109, ninhos: ['n0', 'n1'] })
   return { fotos, totais: { nascimento: 9, soltura: 2 } }
 })()
+// Com quatro postas pela mesa (migration 446): três do dia da soltura e uma do berçário, sem data.
+const FOTOS_MESA = (() => {
+  const m = (i, etapa, op) => ({ etapa, url: `/storage/v1/object/public/biomonitor-fotos/temporada/${20 + i}.jpg`, registros: 1, mesa: `m${i}`, ...op })
+  return { fotos: [m(0, 'soltura', { data: '2026-12-17', lugar: 'Margem do rio Modelo', legenda: 'Equipe solta os filhotes' }), m(1, 'soltura', { data: '2026-12-17', legenda: 'Filhotes entram na água' }),
+    m(2, 'soltura', { data: '2026-12-17', legenda: 'Filhotes na caixa' }), m(3, 'bercario', { legenda: 'Pesagem de um filhote' }), ...FOTOS.fotos], totais: { nascimento: 9, soltura: 5, bercario: 1 } }
+})()
 
-async function abrir(page, pagina, { fotos = null, fech = FECH, comp = null, taxas = TAXAS, taxasUC = TAXAS_UC, tema = 'claro', logos = null, dados = {} } = {}) {
+async function abrir(page, pagina, { fotos = null, fech = FECH, comp = null, taxas = TAXAS, taxasUC = TAXAS_UC, tema = 'claro', logos = null, dados = {}, nivel = 'editar' } = {}) {
   await page.route('**/*', r => {
     const u = new URL(r.request().url())
     if (/chart\.js@[^/]+\/dist\/chart\.umd(\.min)?\.js$/.test(u.href)) return r.fulfill({ path: path.join(__dirname, 'vendor/chart-4.5.1.umd.min.js') })
@@ -43,27 +49,31 @@ async function abrir(page, pagina, { fotos = null, fech = FECH, comp = null, tax
     return u.hostname === 'localhost' ? r.continue() : r.abort()
   })
   await page.addInitScript({ path: path.join(__dirname, 'supabase-falso.js') })
-  await page.addInitScript(([rpcs, tema, logos]) => {
+  await page.addInitScript(([rpcs, tema, logos, tabelas]) => {
     localStorage.setItem('siguc_tema', tema)
     window.__LOGOS = logos
     const criar = window.supabase.createClient
-    window._rpc = []
+    window._rpc = []; window._arq = []
     window.supabase = { createClient: (...a) => {
       const c = criar(...a)
       // Autorização das fotos: desenho deitado (4:3) e em pé (3:4), alternados; __FOTO_ATRASO segura a imagem, __FOTO_FALHA recusa
       const desenho = p => { const n = +(p.match(/(\d+)\.jpg/) || [])[1] || 0, [w, h] = n % 2 ? [600, 800] : [800, 600]
         return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="hsl(${n * 35},45%,45%)"/><text x="30" y="90" font-size="60" fill="#fff">${p}</text></svg>`)}` }
       const assinar = async ps => { await new Promise(ok => setTimeout(ok, window.__FOTO_ATRASO || 0)); return window.__FOTO_FALHA ? { data: null, error: { message: 'sem rede' } } : { data: ps.map(path => ({ path, signedUrl: desenho(path) })), error: null } }
-      const storage = { from: () => ({ createSignedUrls: assinar, createSignedUrl: async p => { const r = await assinar([p]); return { data: r.data && r.data[0], error: r.error } } }) }
-      return new Proxy(c, { get: (o, k) => k === 'storage' ? storage : k !== 'rpc' ? o[k] : (nome, p) => {
+      const storage = { from: b => ({ upload: async (c, f, op) => { window._arq.push(['enviou', b, c, f.type, op.contentType]); return { data: {}, error: window.__ENVIO_FALHA ? { message: 'sem rede' } : null } },
+        remove: async l => { window._arq.push(['apagou', b, ...l]); return { data: l, error: null } }, createSignedUrls: assinar, createSignedUrl: async p => { const r = await assinar([p]); return { data: r.data && r.data[0], error: r.error } } }) }
+      const linhas = data => new Proxy({}, { get: (_, k) => k === 'then' ? ok => Promise.resolve({ data, error: null }).then(ok) : () => linhas(data) })
+      return new Proxy(c, { get: (o, k) => k === 'storage' ? storage : k === 'from' ? n => n in tabelas ? linhas(tabelas[n]) : o.from(n) : k !== 'rpc' ? o[k] : (nome, p) => {
         window._rpc.push({ nome, p })
         if (nome === 'bio_taxas_temporada' && p.p_uc_id) return Promise.resolve({ data: rpcs.taxas_uc, error: null })
+        if (nome === 'bio_fotos_mesa_salvar') return Promise.resolve(window.__SALVAR_FALHA ? { data: null, error: { message: window.__SALVAR_FALHA } } : { data: { excluidos: p.p_excluir.map(i => `temporada/${i}.jpg`) }, error: null })
         return nome in rpcs ? Promise.resolve({ data: rpcs[nome], error: null }) : o.rpc(nome, p)
       } })
     } }
-  }, [{ bio_relatorio_completo: { kpis: KPIS, ...dados }, bio_fechamento_temporada: fech, bio_analise_complementar: comp, bio_taxas_temporada: taxas, taxas_uc: taxasUC, bio_fotos_temporada: fotos }, tema, logos])
+  }, [{ bio_relatorio_completo: { kpis: KPIS, ...dados }, bio_fechamento_temporada: fech, bio_analise_complementar: comp, bio_taxas_temporada: taxas, taxas_uc: taxasUC, bio_fotos_temporada: fotos }, tema, logos,
+    { temporadas_biomonitor: [{ id: 't1', nome: 'Quelônios 2026/2027', is_atual: true }, { id: 't0', nome: 'Quelônios 2025/2026', is_atual: false }], minhas_permissoes: [{ chave: 'biomonitor', nivel }] }])
   await page.goto(`${BASE}/pages/${pagina}.html`)
   if (pagina === 'relatorios-biomonitor') await page.getByRole('button', { name: 'Aplicar', exact: true }).click()
 }
 
-module.exports = { BASE, FECH, TAXAS, FOTOS, abrir }
+module.exports = { BASE, FECH, TAXAS, FOTOS, FOTOS_MESA, abrir }
