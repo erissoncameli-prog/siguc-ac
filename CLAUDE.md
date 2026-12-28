@@ -6400,6 +6400,20 @@ Questionário curto e anônimo aberto por QR Code, vindo do DIMA (mesmo autor). 
 - Área clara dentro de janela (`.mesa-ov`): a `.mesa-claro` vai num elemento de DENTRO; na mesma tag, o tema escuro vence e o texto some.
 - Aviso de convite no sino: `sistema` / `pulso_convite` (`meta.pulso_id`). LGPD: TRAT-027.
 
+## Regra do sistema — Painel de Tarefas (migration 448, 28/12/2026)
+Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/tarefas/plano.md`.
+- Nenhuma tabela `tarefa*` tem policy nem GRANT: tudo por função, e o visitante não executa nenhuma. **Quem vê** = `_tarefa_papel` e **de quem é a vez**
+  = `_tarefa_vez`, as únicas contas disso; a tela só desenha o que `tarefas_lista` e `tarefa_detalhe` devolvem (`pode`, `vez`), nunca decide.
+- Vê quem está na tarefa e a chefia do setor; a restrita, só quem está nela. **O Super Admin não vê por ser Super Admin** (só decide se quem criou saiu ou
+  passou de 10 dias úteis sem responder). Passa tarefa: mesmo setor; para outro, só a chefia (`_tarefa_passa`).
+- A situação só muda por `tarefa_situacao` (quem faz entrega, quem criou aprova). Editar manda `versao`. Nada se apaga (`ativo = false`).
+- Módulo `tarefas` nasce **fechado** (padrão `sem_acesso` escrito para cada perfil): o piloto entra por Estrutura Organizacional › Credenciamentos.
+- Assunto novo ligado à tarefa: check de `tarefas.assunto_tipo`, `tarefa_assuntos` (SECURITY INVOKER de propósito: título só para quem pode ler) e `TAR_ASSUNTO`.
+- Arquivos no bucket privado `tarefas-anexos/<tarefa>/`; os tipos aceitos são os mesmos em `TAR_ARQUIVOS` (o teste confere).
+- Mesa: `js/tarefas.js` (regras puras), `tarefas-tela.js` (lista, ficha, quadro na peça comum) e `tarefas-form.js`. Aviso no sino: `sistema` / `tarefa_*`
+  (`meta.tarefa_id`). LGPD: TRAT-028. As tarefas dos projetos do Mapa (`mapa_projeto_tarefas`) seguem à parte até a etapa 5.
+- `frota-tarefas.html` não é daqui: são os avisos da Frota, e no menu se chama "Avisos do transporte".
+
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
 - **`{ scope: 'local' }`** na saída pedida pela pessoa, no "esqueci o PIN" e na limpeza de sessão (conta que não é deste app, senha provisória).

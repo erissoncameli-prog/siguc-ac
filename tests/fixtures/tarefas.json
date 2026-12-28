@@ -1,0 +1,1920 @@
+{
+    "ucs": [
+        {
+            "id": "00000000-0000-4000-9000-000000000801",
+            "nome": "APA Lago do Amapá"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000802",
+            "nome": "Parque Estadual Chandless"
+        }
+    ],
+    "apoio": {
+        "cria": true,
+        "tipos": [
+            {
+                "nome": "Geral",
+                "ativo": true,
+                "codigo": "geral"
+            },
+            {
+                "nome": "Ida a campo",
+                "ativo": true,
+                "codigo": "campo"
+            },
+            {
+                "nome": "Documento ou parecer",
+                "ativo": true,
+                "codigo": "documento"
+            },
+            {
+                "nome": "Relatório",
+                "ativo": true,
+                "codigo": "relatorio"
+            },
+            {
+                "nome": "Dados e mapa",
+                "ativo": true,
+                "codigo": "dados"
+            },
+            {
+                "nome": "Compra ou contrato",
+                "ativo": true,
+                "codigo": "compra"
+            }
+        ],
+        "chefia": true,
+        "pessoas": [
+            {
+                "id": "00000000-0000-0000-0000-000000000005",
+                "nome": "Beto Nunes",
+                "passa": true,
+                "setor": "DEBIO"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000006",
+                "nome": "Bia Castro",
+                "passa": true,
+                "setor": "DEBIO"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000011",
+                "nome": "Davi Alves",
+                "passa": true,
+                "setor": "DAF"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "nome": "Diana Prado",
+                "passa": true,
+                "setor": "DIMA"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000004",
+                "nome": "Gilda Rocha",
+                "passa": true,
+                "setor": "DEUC"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000010",
+                "nome": "Lia Sem Setor",
+                "passa": true,
+                "setor": null
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste",
+                "passa": true,
+                "setor": "DEUC"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000012",
+                "nome": "Sara Dias",
+                "passa": true,
+                "setor": "DAF"
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000007",
+                "nome": "Sofia Reis",
+                "passa": true,
+                "setor": null
+            },
+            {
+                "id": "00000000-0000-0000-0000-000000000003",
+                "nome": "Tiago Melo",
+                "passa": true,
+                "setor": "DEUC"
+            }
+        ],
+        "tem_setor": true,
+        "tipos_edita": false
+    },
+    "lista": [
+        {
+            "id": "00000000-0000-4000-9000-000000000013",
+            "uc": null,
+            "vez": "sua",
+            "tipo": "geral",
+            "itens": 1,
+            "papel": "item",
+            "prazo": "2027-01-15",
+            "setor": "DEBIO",
+            "uc_id": null,
+            "codigo": "T-0013",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Fechar o calendário de 2027 do DEBIO",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "nome": "Diana Prado"
+            },
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-18T09:00:00+00:00",
+            "tipo_nome": "Geral",
+            "prioridade": "normal",
+            "comentarios": 0,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000005",
+                    "nome": "Beto Nunes"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000012",
+            "uc": null,
+            "vez": "outro",
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": "2027-01-05",
+            "setor": "DEUC",
+            "uc_id": null,
+            "codigo": "T-0012",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Conferir as diárias de dezembro",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "restrita": true,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-18T02:00:00+00:00",
+            "tipo_nome": "Geral",
+            "prioridade": "normal",
+            "comentarios": 0,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000011",
+            "uc": null,
+            "vez": "outro",
+            "tipo": "relatorio",
+            "itens": 0,
+            "papel": "responsavel",
+            "prazo": "2026-12-28",
+            "setor": "DEUC",
+            "uc_id": null,
+            "codigo": "T-0011",
+            "espera": 3,
+            "feitos": 0,
+            "titulo": "Escrever a parte do DEUC no relatório anual",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "nome": "Diana Prado"
+            },
+            "restrita": false,
+            "situacao": "revisao",
+            "criado_em": "2026-12-17T19:00:00+00:00",
+            "tipo_nome": "Relatório",
+            "prioridade": "normal",
+            "comentarios": 1,
+            "entregue_em": "2026-12-22T21:00:00+00:00",
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000010",
+            "uc": null,
+            "vez": "encerrada",
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": null,
+            "codigo": "T-0010",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Reunir fotos antigas do Chandless",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "restrita": false,
+            "situacao": "cancelada",
+            "criado_em": "2026-12-17T12:00:00+00:00",
+            "tipo_nome": "Geral",
+            "prioridade": "normal",
+            "comentarios": 1,
+            "entregue_em": null,
+            "encerrado_em": "2026-12-25T01:00:00+00:00",
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000009",
+            "uc": null,
+            "vez": "encerrada",
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": null,
+            "codigo": "T-0009",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Enviar o mapa da trilha para a gráfica",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "restrita": false,
+            "situacao": "concluida",
+            "criado_em": "2026-12-17T05:00:00+00:00",
+            "tipo_nome": "Geral",
+            "prioridade": "normal",
+            "comentarios": 1,
+            "entregue_em": null,
+            "encerrado_em": "2026-12-25T00:00:00+00:00",
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000008",
+            "uc": null,
+            "vez": "acompanha",
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "observador",
+            "prazo": "2027-01-20",
+            "setor": "DEBIO",
+            "uc_id": null,
+            "codigo": "T-0008",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Montar o plano da próxima temporada",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000005",
+                "nome": "Beto Nunes"
+            },
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-16T22:00:00+00:00",
+            "tipo_nome": "Geral",
+            "prioridade": "normal",
+            "comentarios": 0,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "nome": "Bia Castro"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000007",
+            "uc": "APA Lago do Amapá",
+            "vez": "acompanha",
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "chefia",
+            "prazo": "2027-02-15",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000801",
+            "codigo": "T-0007",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Atualizar a lista de moradores do núcleo",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000003",
+                "nome": "Tiago Melo"
+            },
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-16T15:00:00+00:00",
+            "tipo_nome": "Geral",
+            "prioridade": "normal",
+            "comentarios": 0,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000006",
+            "uc": null,
+            "vez": "sua",
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": null,
+            "codigo": "T-0006",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Organizar a pasta de ofícios de 2026",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "restrita": false,
+            "situacao": "andamento",
+            "criado_em": "2026-12-16T08:00:00+00:00",
+            "tipo_nome": "Geral",
+            "prioridade": "normal",
+            "comentarios": 0,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000005",
+            "uc": "APA Lago do Amapá",
+            "vez": "sua",
+            "tipo": "campo",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000801",
+            "codigo": "T-0005",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Visitar o foco de calor na APA Lago do Amapá",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "restrita": false,
+            "situacao": "bloqueada",
+            "criado_em": "2026-12-16T01:00:00+00:00",
+            "tipo_nome": "Ida a campo",
+            "prioridade": "normal",
+            "comentarios": 1,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000004",
+            "uc": "APA Lago do Amapá",
+            "vez": "outro",
+            "tipo": "geral",
+            "itens": 2,
+            "papel": "criador",
+            "prazo": "2027-01-08",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000801",
+            "codigo": "T-0004",
+            "espera": null,
+            "feitos": 1,
+            "titulo": "Separar os frascos da campanha de janeiro",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-15T18:00:00+00:00",
+            "tipo_nome": "Geral",
+            "prioridade": "urgente",
+            "comentarios": 0,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000003",
+            "uc": "Parque Estadual Chandless",
+            "vez": "conferir",
+            "tipo": "campo",
+            "itens": 2,
+            "papel": "criador",
+            "prazo": "2026-12-29",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000802",
+            "codigo": "T-0003",
+            "espera": 3,
+            "feitos": 2,
+            "titulo": "Trocar as placas da entrada do Parque Estadual Chandless",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "restrita": false,
+            "situacao": "revisao",
+            "criado_em": "2026-12-15T11:00:00+00:00",
+            "tipo_nome": "Ida a campo",
+            "prioridade": "normal",
+            "comentarios": 2,
+            "entregue_em": "2026-12-22T21:00:00+00:00",
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000002",
+            "uc": null,
+            "vez": "sua",
+            "tipo": "relatorio",
+            "itens": 0,
+            "papel": "responsavel",
+            "prazo": "2026-12-22",
+            "setor": "DEUC",
+            "uc_id": null,
+            "codigo": "T-0002",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Revisar o relatório da temporada de quelônios",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000005",
+                "nome": "Beto Nunes"
+            },
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-15T04:00:00+00:00",
+            "tipo_nome": "Relatório",
+            "prioridade": "normal",
+            "comentarios": 0,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        {
+            "id": "00000000-0000-4000-9000-000000000001",
+            "uc": null,
+            "vez": "sua",
+            "tipo": "documento",
+            "itens": 2,
+            "papel": "responsavel",
+            "prazo": "2026-12-30",
+            "setor": "DEUC",
+            "uc_id": null,
+            "codigo": "T-0001",
+            "espera": null,
+            "feitos": 1,
+            "titulo": "Conferir a resposta do IMAC sobre o CAR na Floresta Estadual do Antimary",
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "nome": "Diana Prado"
+            },
+            "restrita": false,
+            "situacao": "andamento",
+            "criado_em": "2026-12-14T21:00:00+00:00",
+            "tipo_nome": "Documento ou parecer",
+            "prioridade": "normal",
+            "comentarios": 0,
+            "entregue_em": null,
+            "encerrado_em": null,
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        }
+    ],
+    "outros": {
+        "admin12": {
+            "id": "00000000-0000-4000-9000-000000000012",
+            "uc": null,
+            "vez": "conferir",
+            "pode": {
+                "fazer": false,
+                "gerir": true,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": true,
+                "restringir": false
+            },
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "admin",
+            "prazo": "2027-01-05",
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0012",
+            "espera": 18,
+            "feitos": 0,
+            "titulo": "Conferir as diárias de dezembro",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+                {
+                    "eu": false,
+                    "id": "00000000-0000-4000-9200-000000000007",
+                    "tipo": "entrega",
+                    "autor": "Tiago Melo",
+                    "texto": "Tudo conferido.",
+                    "criado_em": "2026-12-01T21:00:00+00:00"
+                }
+            ],
+            "restrita": true,
+            "situacao": "revisao",
+            "criado_em": "2026-12-18T02:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-18T22:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 1,
+            "entregue_em": "2026-12-01T21:00:00+00:00",
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "tecnico3": {
+            "id": "00000000-0000-4000-9000-000000000003",
+            "uc": "Parque Estadual Chandless",
+            "vez": "outro",
+            "pode": {
+                "fazer": true,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "campo",
+            "itens": 2,
+            "papel": "responsavel",
+            "prazo": "2026-12-29",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000802",
+            "anexos": [
+                {
+                    "id": "00000000-0000-4000-9300-000000000001",
+                    "nome": "placa-margem-direita.jpg",
+                    "pode": true,
+                    "autor": "Tiago Melo",
+                    "caminho": "00000000-0000-4000-9000-000000000003/00000000-0000-4000-9000-000000000701.webp",
+                    "criado_em": "2026-12-22T21:00:00+00:00",
+                    "comentario_id": "00000000-0000-4000-9200-000000000002"
+                },
+                {
+                    "id": "00000000-0000-4000-9300-000000000002",
+                    "nome": "Modelo da placa.pdf",
+                    "pode": true,
+                    "autor": "Tiago Melo",
+                    "caminho": "00000000-0000-4000-9000-000000000003/00000000-0000-4000-9000-000000000702.pdf",
+                    "criado_em": "2026-12-22T21:00:00+00:00",
+                    "comentario_id": null
+                }
+            ],
+            "codigo": "T-0003",
+            "espera": 3,
+            "feitos": 2,
+            "titulo": "Trocar as placas da entrada do Parque Estadual Chandless",
+            "versao": 3,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+                {
+                    "eu": true,
+                    "id": "00000000-0000-4000-9200-000000000001",
+                    "tipo": "comentario",
+                    "autor": "Tiago Melo",
+                    "texto": "Fui na quinta. A placa da margem direita estava quebrada.",
+                    "criado_em": "2026-12-21T16:00:00+00:00"
+                },
+                {
+                    "eu": true,
+                    "id": "00000000-0000-4000-9200-000000000002",
+                    "tipo": "entrega",
+                    "autor": "Tiago Melo",
+                    "texto": "Placas trocadas nos dois lados. As fotos estão aqui.",
+                    "criado_em": "2026-12-22T21:00:00+00:00"
+                }
+            ],
+            "restrita": false,
+            "situacao": "revisao",
+            "criado_em": "2026-12-15T11:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "anexou \"Modelo da placa.pdf\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T10:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "anexou \"placa-margem-direita.jpg\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T06:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "enviou para revisão",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T02:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "fez a subtarefa \"Fotografar as novas\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "fez a subtarefa \"Retirar as antigas\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T18:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "começou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T14:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T10:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Ida a campo",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+                {
+                    "id": "00000000-0000-4000-9100-000000000003",
+                    "pode": false,
+                    "prazo": null,
+                    "texto": "Retirar as antigas",
+                    "feito_em": "2026-12-21T15:00:00+00:00",
+                    "feito_por": "Tiago Melo",
+                    "responsavel": null
+                },
+                {
+                    "id": "00000000-0000-4000-9100-000000000004",
+                    "pode": false,
+                    "prazo": null,
+                    "texto": "Fotografar as novas",
+                    "feito_em": "2026-12-21T15:00:00+00:00",
+                    "feito_por": "Tiago Melo",
+                    "responsavel": null
+                }
+            ],
+            "comentarios": 2,
+            "entregue_em": "2026-12-22T21:00:00+00:00",
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "tecnico5": {
+            "id": "00000000-0000-4000-9000-000000000005",
+            "uc": "APA Lago do Amapá",
+            "vez": "outro",
+            "pode": {
+                "fazer": true,
+                "gerir": false,
+                "so_eu": false,
+                "editar": true,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "campo",
+            "itens": 0,
+            "papel": "responsavel",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000801",
+            "anexos": [
+            ],
+            "codigo": "T-0005",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Visitar o foco de calor na APA Lago do Amapá",
+            "versao": 2,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+                {
+                    "eu": true,
+                    "id": "00000000-0000-4000-9200-000000000003",
+                    "tipo": "bloqueio",
+                    "autor": "Tiago Melo",
+                    "texto": "Não há veículo livre até quarta.",
+                    "criado_em": "2026-12-21T20:00:00+00:00"
+                }
+            ],
+            "restrita": false,
+            "situacao": "bloqueada",
+            "criado_em": "2026-12-16T01:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "avisou que a tarefa parou",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T02:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T22:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Ida a campo",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 1,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        }
+    },
+    "assuntos": {
+        "imac": [
+            {
+                "id": "00000000-0000-4000-9000-000000000901",
+                "nome": "IMAC-2026-0004 · CAR na Floresta Estadual do Antimary",
+                "uc_id": null
+            }
+        ],
+        "projeto": [
+            {
+                "id": "00000000-0000-4000-9000-000000000902",
+                "nome": "Ramal novo na APA",
+                "uc_id": "00000000-0000-4000-9000-000000000801"
+            }
+        ],
+        "pesquisa": [
+        ],
+        "ocorrencia": [
+        ]
+    },
+    "detalhes": {
+        "00000000-0000-4000-9000-000000000001": {
+            "id": "00000000-0000-4000-9000-000000000001",
+            "uc": null,
+            "vez": "sua",
+            "pode": {
+                "fazer": true,
+                "gerir": true,
+                "so_eu": false,
+                "editar": true,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "documento",
+            "itens": 2,
+            "papel": "responsavel",
+            "prazo": "2026-12-30",
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0001",
+            "espera": null,
+            "feitos": 1,
+            "titulo": "Conferir a resposta do IMAC sobre o CAR na Floresta Estadual do Antimary",
+            "versao": 2,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "nome": "Diana Prado"
+            },
+            "conversa": [
+            ],
+            "restrita": false,
+            "situacao": "andamento",
+            "criado_em": "2026-12-14T21:00:00+00:00",
+            "descricao": "O ofício chegou no dia 21.\nConfira se os quatro imóveis citados são os mesmos que pedimos.",
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "fez a subtarefa \"Ler o ofício\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T02:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "começou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-14T22:00:00+00:00"
+                },
+                {
+                    "autor": "Diana Prado",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-14T18:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Documento ou parecer",
+            "assunto_id": "00000000-0000-4000-9000-000000000901",
+            "prioridade": "normal",
+            "subtarefas": [
+                {
+                    "id": "00000000-0000-4000-9100-000000000001",
+                    "pode": true,
+                    "prazo": null,
+                    "texto": "Ler o ofício",
+                    "feito_em": "2026-12-21T15:00:00+00:00",
+                    "feito_por": "Pessoa de Teste",
+                    "responsavel": null
+                },
+                {
+                    "id": "00000000-0000-4000-9100-000000000002",
+                    "pode": true,
+                    "prazo": null,
+                    "texto": "Comparar com o SICAR",
+                    "feito_em": null,
+                    "feito_por": null,
+                    "responsavel": null
+                }
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": "imac",
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000002": {
+            "id": "00000000-0000-4000-9000-000000000002",
+            "uc": null,
+            "vez": "sua",
+            "pode": {
+                "fazer": true,
+                "gerir": true,
+                "so_eu": false,
+                "editar": true,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "relatorio",
+            "itens": 0,
+            "papel": "responsavel",
+            "prazo": "2026-12-22",
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0002",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Revisar o relatório da temporada de quelônios",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000005",
+                "nome": "Beto Nunes"
+            },
+            "conversa": [
+            ],
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-15T04:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Beto Nunes",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T06:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Relatório",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000003": {
+            "id": "00000000-0000-4000-9000-000000000003",
+            "uc": "Parque Estadual Chandless",
+            "vez": "conferir",
+            "pode": {
+                "fazer": false,
+                "gerir": true,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": true,
+                "restringir": true
+            },
+            "tipo": "campo",
+            "itens": 2,
+            "papel": "criador",
+            "prazo": "2026-12-29",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000802",
+            "anexos": [
+                {
+                    "id": "00000000-0000-4000-9300-000000000001",
+                    "nome": "placa-margem-direita.jpg",
+                    "pode": true,
+                    "autor": "Tiago Melo",
+                    "caminho": "00000000-0000-4000-9000-000000000003/00000000-0000-4000-9000-000000000701.webp",
+                    "criado_em": "2026-12-22T21:00:00+00:00",
+                    "comentario_id": "00000000-0000-4000-9200-000000000002"
+                },
+                {
+                    "id": "00000000-0000-4000-9300-000000000002",
+                    "nome": "Modelo da placa.pdf",
+                    "pode": true,
+                    "autor": "Tiago Melo",
+                    "caminho": "00000000-0000-4000-9000-000000000003/00000000-0000-4000-9000-000000000702.pdf",
+                    "criado_em": "2026-12-22T21:00:00+00:00",
+                    "comentario_id": null
+                }
+            ],
+            "codigo": "T-0003",
+            "espera": 3,
+            "feitos": 2,
+            "titulo": "Trocar as placas da entrada do Parque Estadual Chandless",
+            "versao": 3,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+                {
+                    "eu": false,
+                    "id": "00000000-0000-4000-9200-000000000001",
+                    "tipo": "comentario",
+                    "autor": "Tiago Melo",
+                    "texto": "Fui na quinta. A placa da margem direita estava quebrada.",
+                    "criado_em": "2026-12-21T16:00:00+00:00"
+                },
+                {
+                    "eu": false,
+                    "id": "00000000-0000-4000-9200-000000000002",
+                    "tipo": "entrega",
+                    "autor": "Tiago Melo",
+                    "texto": "Placas trocadas nos dois lados. As fotos estão aqui.",
+                    "criado_em": "2026-12-22T21:00:00+00:00"
+                }
+            ],
+            "restrita": false,
+            "situacao": "revisao",
+            "criado_em": "2026-12-15T11:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "anexou \"Modelo da placa.pdf\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T10:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "anexou \"placa-margem-direita.jpg\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T06:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "enviou para revisão",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T02:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "fez a subtarefa \"Fotografar as novas\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "fez a subtarefa \"Retirar as antigas\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T18:00:00+00:00"
+                },
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "começou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T14:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-15T10:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Ida a campo",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+                {
+                    "id": "00000000-0000-4000-9100-000000000003",
+                    "pode": false,
+                    "prazo": null,
+                    "texto": "Retirar as antigas",
+                    "feito_em": "2026-12-21T15:00:00+00:00",
+                    "feito_por": "Tiago Melo",
+                    "responsavel": null
+                },
+                {
+                    "id": "00000000-0000-4000-9100-000000000004",
+                    "pode": false,
+                    "prazo": null,
+                    "texto": "Fotografar as novas",
+                    "feito_em": "2026-12-21T15:00:00+00:00",
+                    "feito_por": "Tiago Melo",
+                    "responsavel": null
+                }
+            ],
+            "comentarios": 2,
+            "entregue_em": "2026-12-22T21:00:00+00:00",
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000004": {
+            "id": "00000000-0000-4000-9000-000000000004",
+            "uc": "APA Lago do Amapá",
+            "vez": "outro",
+            "pode": {
+                "fazer": false,
+                "gerir": true,
+                "so_eu": false,
+                "editar": true,
+                "aprovar": true,
+                "restringir": true
+            },
+            "tipo": "geral",
+            "itens": 2,
+            "papel": "criador",
+            "prazo": "2027-01-08",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000801",
+            "anexos": [
+            ],
+            "codigo": "T-0004",
+            "espera": null,
+            "feitos": 1,
+            "titulo": "Separar os frascos da campanha de janeiro",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+            ],
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-15T18:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "fez a subtarefa \"Imprimir etiquetas\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T18:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T14:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "urgente",
+            "subtarefas": [
+                {
+                    "id": "00000000-0000-4000-9100-000000000005",
+                    "pode": true,
+                    "prazo": null,
+                    "texto": "Pedir gelo",
+                    "feito_em": null,
+                    "feito_por": null,
+                    "responsavel": null
+                },
+                {
+                    "id": "00000000-0000-4000-9100-000000000006",
+                    "pode": true,
+                    "prazo": null,
+                    "texto": "Imprimir etiquetas",
+                    "feito_em": "2026-12-21T15:00:00+00:00",
+                    "feito_por": "Pessoa de Teste",
+                    "responsavel": null
+                }
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000005": {
+            "id": "00000000-0000-4000-9000-000000000005",
+            "uc": "APA Lago do Amapá",
+            "vez": "sua",
+            "pode": {
+                "fazer": false,
+                "gerir": true,
+                "so_eu": false,
+                "editar": true,
+                "aprovar": true,
+                "restringir": true
+            },
+            "tipo": "campo",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000801",
+            "anexos": [
+            ],
+            "codigo": "T-0005",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Visitar o foco de calor na APA Lago do Amapá",
+            "versao": 2,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+                {
+                    "eu": false,
+                    "id": "00000000-0000-4000-9200-000000000003",
+                    "tipo": "bloqueio",
+                    "autor": "Tiago Melo",
+                    "texto": "Não há veículo livre até quarta.",
+                    "criado_em": "2026-12-21T20:00:00+00:00"
+                }
+            ],
+            "restrita": false,
+            "situacao": "bloqueada",
+            "criado_em": "2026-12-16T01:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "avisou que a tarefa parou",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T02:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-16T22:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Ida a campo",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 1,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000006": {
+            "id": "00000000-0000-4000-9000-000000000006",
+            "uc": null,
+            "vez": "sua",
+            "pode": {
+                "fazer": true,
+                "gerir": true,
+                "so_eu": true,
+                "editar": true,
+                "aprovar": true,
+                "restringir": true
+            },
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0006",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Organizar a pasta de ofícios de 2026",
+            "versao": 2,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+            ],
+            "restrita": false,
+            "situacao": "andamento",
+            "criado_em": "2026-12-16T08:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "começou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T10:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T06:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000007": {
+            "id": "00000000-0000-4000-9000-000000000007",
+            "uc": "APA Lago do Amapá",
+            "vez": "acompanha",
+            "pode": {
+                "fazer": false,
+                "gerir": true,
+                "so_eu": false,
+                "editar": true,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "chefia",
+            "prazo": "2027-02-15",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000801",
+            "anexos": [
+            ],
+            "codigo": "T-0007",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Atualizar a lista de moradores do núcleo",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000003",
+                "nome": "Tiago Melo"
+            },
+            "conversa": [
+            ],
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-16T15:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Tiago Melo",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T14:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000008": {
+            "id": "00000000-0000-4000-9000-000000000008",
+            "uc": null,
+            "vez": "acompanha",
+            "pode": {
+                "fazer": false,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "observador",
+            "prazo": "2027-01-20",
+            "setor": "DEBIO",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0008",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Montar o plano da próxima temporada",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000005",
+                "nome": "Beto Nunes"
+            },
+            "conversa": [
+            ],
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-16T22:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Beto Nunes",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T18:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "nome": "Bia Castro"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000009": {
+            "id": "00000000-0000-4000-9000-000000000009",
+            "uc": null,
+            "vez": "encerrada",
+            "pode": {
+                "fazer": false,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": true,
+                "restringir": false
+            },
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0009",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Enviar o mapa da trilha para a gráfica",
+            "versao": 2,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+                {
+                    "eu": true,
+                    "id": "00000000-0000-4000-9200-000000000004",
+                    "tipo": "conclusao",
+                    "autor": "Pessoa de Teste",
+                    "texto": "Enviado por e-mail.",
+                    "criado_em": "2026-12-21T22:00:00+00:00"
+                }
+            ],
+            "restrita": false,
+            "situacao": "concluida",
+            "criado_em": "2026-12-17T05:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "concluiu a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-18T02:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-17T22:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 1,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": "2026-12-25T00:00:00+00:00",
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000010": {
+            "id": "00000000-0000-4000-9000-000000000010",
+            "uc": null,
+            "vez": "encerrada",
+            "pode": {
+                "fazer": false,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": true,
+                "restringir": false
+            },
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": null,
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0010",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Reunir fotos antigas do Chandless",
+            "versao": 2,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+                {
+                    "eu": true,
+                    "id": "00000000-0000-4000-9200-000000000005",
+                    "tipo": "cancelamento",
+                    "autor": "Pessoa de Teste",
+                    "texto": "As fotos já estavam no acervo.",
+                    "criado_em": "2026-12-22T00:00:00+00:00"
+                }
+            ],
+            "restrita": false,
+            "situacao": "cancelada",
+            "criado_em": "2026-12-17T12:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "cancelou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-18T10:00:00+00:00"
+                },
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-18T06:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 1,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": "2026-12-25T01:00:00+00:00",
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000011": {
+            "id": "00000000-0000-4000-9000-000000000011",
+            "uc": null,
+            "vez": "outro",
+            "pode": {
+                "fazer": true,
+                "gerir": true,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "relatorio",
+            "itens": 0,
+            "papel": "responsavel",
+            "prazo": "2026-12-28",
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0011",
+            "espera": 3,
+            "feitos": 0,
+            "titulo": "Escrever a parte do DEUC no relatório anual",
+            "versao": 2,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "nome": "Diana Prado"
+            },
+            "conversa": [
+                {
+                    "eu": true,
+                    "id": "00000000-0000-4000-9200-000000000006",
+                    "tipo": "entrega",
+                    "autor": "Pessoa de Teste",
+                    "texto": "Texto pronto, faltam só as fotos do Antimary.",
+                    "criado_em": "2026-12-22T21:00:00+00:00"
+                }
+            ],
+            "restrita": false,
+            "situacao": "revisao",
+            "criado_em": "2026-12-17T19:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "enviou para revisão",
+                    "motivo": null,
+                    "criado_em": "2026-12-18T18:00:00+00:00"
+                },
+                {
+                    "autor": "Diana Prado",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-18T14:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Relatório",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 1,
+            "entregue_em": "2026-12-22T21:00:00+00:00",
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000012": {
+            "id": "00000000-0000-4000-9000-000000000012",
+            "uc": null,
+            "vez": "outro",
+            "pode": {
+                "fazer": false,
+                "gerir": true,
+                "so_eu": false,
+                "editar": true,
+                "aprovar": true,
+                "restringir": true
+            },
+            "tipo": "geral",
+            "itens": 0,
+            "papel": "criador",
+            "prazo": "2027-01-05",
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0012",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Conferir as diárias de dezembro",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "conversa": [
+            ],
+            "restrita": true,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-18T02:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-18T22:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        },
+        "00000000-0000-4000-9000-000000000013": {
+            "id": "00000000-0000-4000-9000-000000000013",
+            "uc": null,
+            "vez": "sua",
+            "pode": {
+                "fazer": false,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "geral",
+            "itens": 1,
+            "papel": "item",
+            "prazo": "2027-01-15",
+            "setor": "DEBIO",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "codigo": "T-0013",
+            "espera": null,
+            "feitos": 0,
+            "titulo": "Fechar o calendário de 2027 do DEBIO",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "nome": "Diana Prado"
+            },
+            "conversa": [
+            ],
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-18T09:00:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Diana Prado",
+                    "texto": "incluiu a subtarefa \"Mandar as datas do DEUC\"",
+                    "motivo": null,
+                    "criado_em": "2026-12-19T06:00:00+00:00"
+                },
+                {
+                    "autor": "Diana Prado",
+                    "texto": "criou a tarefa",
+                    "motivo": null,
+                    "criado_em": "2026-12-19T02:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Geral",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+                {
+                    "id": "00000000-0000-4000-9100-000000000007",
+                    "pode": true,
+                    "prazo": "2027-01-10",
+                    "texto": "Mandar as datas do DEUC",
+                    "feito_em": null,
+                    "feito_por": null,
+                    "responsavel": {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                }
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000005",
+                    "nome": "Beto Nunes"
+                }
+            ],
+            "atualizado_em": "2026-12-27T14:00:00+00:00"
+        }
+    }
+}

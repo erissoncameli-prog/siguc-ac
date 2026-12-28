@@ -1,4 +1,4 @@
-// Frota — Minhas Tarefas: os avisos do transporte que chegaram para a própria pessoa (notificacoes, tipo 'frota').
+// Frota — Avisos do transporte (até 28/12/2026, "Minhas Tarefas"; o nome do arquivo ficou): os avisos do transporte que chegaram para a própria pessoa (notificacoes, tipo 'frota').
 // Lista, filtros e detalhe são da peça comum (js/lista-detalhe.js).
 
 const FTA = { lista: [], tela: null }
@@ -9,15 +9,15 @@ const FTA_ASSUNTO = {
   manutencao: 'Manutenção', defeito: 'Defeito no veículo', vencimento: 'Documento ou CNH vencendo', sla_atrasado: 'Sem resposta no prazo',
 }
 const FTA_PASSOS = {
-  nova:      { rotulo: 'Novas',      curto: 'Novas',      dica: 'Ainda não vistas' },
-  vista:     { rotulo: 'Já vistas',  curto: 'Já vistas',  dica: 'Conclua o que já resolveu' },
-  concluida: { rotulo: 'Concluídas', curto: 'Concluídas' },
+  nova:      { rotulo: 'Novos',      curto: 'Novos',      dica: 'Ainda não vistos' },
+  vista:     { rotulo: 'Já vistos',  curto: 'Já vistos',  dica: 'Conclua o que já resolveu' },
+  concluida: { rotulo: 'Concluídos', curto: 'Concluídos' },
 }
 const ftaPasso = n => n.status === 'resolvida' ? 'concluida' : ['gerada', 'enviada'].includes(n.status) ? 'nova' : 'vista'
 const _ftaMeta = n => n.meta || {}
 const ftaAssunto = n => FTA_ASSUNTO[_ftaMeta(n).subtipo] || 'Aviso'
 
-// Onde a tarefa se resolve: [endereço, o que o botão diz]. O mesmo caminho do sino (sinoLink, js/sino.js), já no item certo.
+// Onde o aviso se resolve: [endereço, o que o botão diz]. O mesmo caminho do sino (sinoLink, js/sino.js), já no item certo.
 function ftaDestino(n) {
   const m = _ftaMeta(n), ir = (pagina, item) => `${pagina}.html${item ? `?item=${encodeURIComponent(item)}` : ''}`
   if (m.para === 'motorista') return ['frota-app.html', 'Abrir o app da Frota']
@@ -41,34 +41,34 @@ const ftaDef = {
 }
 
 async function ftaIniciar() {
-  const p = await frmPagina(() => gerarLayout('Frota — Minhas Tarefas', 'frota-tarefas'), '', () => '<div class="imt-alto"><p class="imt-sub" id="fta-frase"></p></div><div id="fta-lista"></div>')
+  const p = await frmPagina(() => gerarLayout('Avisos do transporte', 'frota-tarefas'), '', () => '<div class="imt-alto"><p class="imt-sub" id="fta-frase"></p></div><div id="fta-lista"></div>')
   if (!p) return
   FTA.eu = p.usuario.id
   FTA.tela = imtCriar({
     id: 'fta', ficha: 'fta-ficha', el: document.getElementById('fta-lista'), chave: 'siguc_frota_tarefas_tela', eu: () => FTA.eu, def: ftaDef, lista: () => FTA.lista, vaziaInteira: true,
     agrupar: { passo: 'Situação', assunto: 'Assunto' },
     textos: {
-      lista: 'Lista de tarefas', buscar: 'Buscar tarefa…', buscarRotulo: 'Buscar tarefa', detalhe: 'Detalhe da tarefa', semFiltro: 'Nenhuma tarefa com esses filtros.',
-      vazia: () => 'Nenhuma tarefa para você. Os avisos do transporte aparecem aqui.', escolha: 'Escolha uma tarefa na lista.', detalheVazio: '', naoAchou: 'Tarefa não encontrada.',
-      antigas: (n, aberto) => aberto ? 'Esconder as antigas' : `Ver as concluídas há mais de 30 dias (${n})`,
+      lista: 'Lista de avisos', buscar: 'Buscar aviso…', buscarRotulo: 'Buscar aviso', detalhe: 'Detalhe do aviso', todos: 'Todos', semFiltro: 'Nenhum aviso com esses filtros.',
+      vazia: () => 'Nenhum aviso para você. O que o transporte mandar aparece aqui.', escolha: 'Escolha um aviso na lista.', detalheVazio: '', naoAchou: 'Aviso não encontrado.',
+      antigas: (n, aberto) => aberto ? 'Esconder os antigos' : `Ver os concluídos há mais de 30 dias (${n})`,
     },
-    linha: n => ({ titulo: n.titulo, meta: `${esc(ftaAssunto(n))} · ${esc(formatDataHora(n.criado_em))}`, sit: { nova: 'Nova', vista: 'Já vista', concluida: 'Concluída' }[ftaPasso(n)], nivel: { nova: 'info', vista: 'neutro', concluida: 'feito' }[ftaPasso(n)] }),
+    linha: n => ({ titulo: n.titulo, meta: `${esc(ftaAssunto(n))} · ${esc(formatDataHora(n.criado_em))}`, sit: { nova: 'Novo', vista: 'Já visto', concluida: 'Concluído' }[ftaPasso(n)], nivel: { nova: 'info', vista: 'neutro', concluida: 'feito' }[ftaPasso(n)] }),
     buscar: ftaAbrir, cabeca: ftaAssunto,
     topo: n => `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(n.titulo)}</h4><p class="imt-meta">Chegou em ${esc(formatDataHora(n.criado_em))}</p>
-      ${n.status === 'resolvida' ? `<p class="imt-det-sit imt-feito">Concluída${n.resolvido_em ? ` em ${esc(formatDataHora(n.resolvido_em))}` : ''}</p>` : ''}${n.mensagem ? `<p class="imt-desc">${esc(n.mensagem)}</p>` : ''}</header>`,
+      ${n.status === 'resolvida' ? `<p class="imt-det-sit imt-feito">Concluído${n.resolvido_em ? ` em ${esc(formatDataHora(n.resolvido_em))}` : ''}</p>` : ''}${n.mensagem ? `<p class="imt-desc">${esc(n.mensagem)}</p>` : ''}</header>`,
     passo: n => {
       if (n.status === 'resolvida') return null
       const d = ftaDestino(n)
-      return d ? { texto: 'Resolva na tela do assunto. Depois, conclua a tarefa aqui.', acao: 'ir', rotulo: d[1] } : { texto: 'É só um aviso. Conclua para tirar da lista.', acao: 'concluir', rotulo: 'Concluir' }
+      return d ? { texto: 'Resolva na tela do assunto. Depois, conclua o aviso aqui.', acao: 'ir', rotulo: d[1] } : { texto: 'É só um aviso. Conclua para tirar da lista.', acao: 'concluir', rotulo: 'Concluir' }
     },
     corpo: n => {
       const d = ftaDestino(n), aberta = n.status !== 'resolvida', bt = (a, r) => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${a}">${esc(r)}</button>`
-      const outras = d ? bt(aberta ? 'concluir' : 'ir', aberta ? 'Concluir a tarefa' : d[1]) : ''
+      const outras = d ? bt(aberta ? 'concluir' : 'ir', aberta ? 'Concluir o aviso' : d[1]) : ''
       return outras ? imtSec('Outras ações', `<div class="imt-docs imt-nota-1">${outras}</div>`) : ''
     },
     acao: async (acao, n, b) => {
       if (acao === 'ir') { location.href = ftaDestino(n)[0]; return }
-      if (!await imtGravar(b, () => db.rpc('avancar_notificacao', { p_notificacao_id: n.id, p_novo_status: 'resolvida' }), 'Tarefa concluída.')) return
+      if (!await imtGravar(b, () => db.rpc('avancar_notificacao', { p_notificacao_id: n.id, p_novo_status: 'resolvida' }), 'Aviso concluído.')) return
       ftaCarregar(imtSeguinte(FTA.tela, n.id))
     },
     aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
@@ -78,14 +78,14 @@ async function ftaIniciar() {
 
 async function ftaCarregar(item) {
   const { data, error } = await imtTudo(() => db.from('notificacoes').select('*').eq('destinatario_id', FTA.eu).eq('tipo', 'frota').order('criado_em', { ascending: false }).order('id'))
-  if (error) { FTA.tela.erro(`As tarefas não carregaram: ${esc(error.message)}`); return }
+  if (error) { FTA.tela.erro(`Os avisos não carregaram: ${esc(error.message)}`); return }
   FTA.lista = data
   ftaFrase()
   FTA.tela.desenhar(item)
 }
 function ftaFrase() {
   const n = p => FTA.lista.filter(x => ftaPasso(x) === p).length
-  document.getElementById('fta-frase').textContent = `${imtQtd(n('nova'), 'tarefa nova', 'tarefas novas')} · ${n('vista')} para concluir`
+  document.getElementById('fta-frase').textContent = `${imtQtd(n('nova'), 'aviso novo', 'avisos novos')} · ${n('vista')} para concluir`
 }
 
 // Abrir é o que marca como vista. O que a própria tela escolheu mostrar (auto) não conta: ninguém clicou.

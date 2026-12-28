@@ -1,0 +1,207 @@
+// Painel de Tarefas — tela da mesa (migration 448). Prefixo tf. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
+// js/tarefas.js; criar, editar e anexar em js/tarefas-form.js. Quem vê e quem pode o quê é decidido no banco: a tela só deixa de
+// oferecer o que ele recusaria.
+
+const TF = { lista: [], apoio: null, eu: null, tela: null, abas: null, rascunho: new Map() }   // rascunho: comentário começado, por tarefa
+const tfRpc = (nome, dados) => db.rpc(nome, dados).then(r => r.error ? { ...r, error: { ...r.error, message: String(r.error.message || r.error).replace(/^tarefa:\s*/, '') } } : r)
+
+async function tfIniciar() {
+  const usuario = await carregarUsuario()
+  if (!usuario) { location.href = '../index.html'; return }
+  const entra = (appState.permissoes || {}).tarefas !== 'sem_acesso'
+  document.getElementById('app').innerHTML = `${gerarLayout('Tarefas', 'tarefas')}<div class="fade-in">${!entra ? '<p class="alert alert-danger">Seu acesso ainda não inclui o Painel de Tarefas.</p>'
+    : imtAbasHTML('tf', 'Como ver', [{ id: 'lista', rotulo: 'Lista', icone: 'list' }, { id: 'quadro', rotulo: 'Quadro', icone: 'layers' }])}</div></div></div></div>`
+  carregarLogosSidebar()
+  if (!entra) return
+  TF.eu = usuario.id
+  TF.tela = imtCriar({
+    id: 'tar', ficha: 'tf-ficha', el: document.getElementById('tf-lista'), acoes: document.getElementById('tf-acoes'), chave: 'siguc_tarefas_tela', eu: () => TF.eu,
+    def: tarDef(imtDia), lista: () => TF.lista, fichaLarga: true, vaziaInteira: true, agrupar: { vez: 'De quem é a vez', prazo: 'Prazo', situacao: 'Situação', setor: 'Setor' },
+    textos: {
+      lista: 'Lista de tarefas', buscar: 'Buscar tarefa ou pessoa…', buscarRotulo: 'Buscar tarefa', detalhe: 'Tarefa', todos: 'Todas',
+      semFiltro: 'Nenhuma tarefa com esses filtros.', escolha: 'Escolha uma tarefa na lista.', detalheVazio: '', naoAchou: 'Tarefa não encontrada ou fora do seu acesso.',
+      antigas: (n, mostrando) => mostrando ? 'Esconder as encerradas' : `Mostrar ${n === 1 ? 'a encerrada' : `as ${n} encerradas`}`,
+      vazia: () => `Nenhuma tarefa por aqui.${TF.apoio && TF.apoio.cria ? ' Crie a primeira: para você mesmo ou para um colega.' : ' Elas aparecem quando alguém passa uma para você.'}`,
+    },
+    topoAcoes: estreita => (!estreita && TF.apoio && TF.apoio.tipos_edita ? `<button type="button" class="btn btn-secondary" data-tf="tipos">${bico('list')} Tipos</button>` : '')
+      + (!TF.apoio || !TF.apoio.cria ? '' : estreita ? `<button type="button" class="imt-cab-b" data-tf="nova" aria-label="Nova tarefa">${bico('plus')}</button>` : `<button type="button" class="btn btn-primary" data-tf="nova">${bico('plus')} Nova tarefa</button>`),
+    linha: tfLinha, buscar: tfBuscar, cabeca: d => d.codigo, topo: tfTopo, corpo: tfCorpo,
+    passo: d => { const p = tarPasso(d, TF.eu); return p && { ...p, html: p.outra ? `<button type="button" class="btn btn-secondary tf-outra" data-imt-acao="${p.outra.acao}">${esc(p.outra.rotulo)}</button>` : '' } },
+    acao: (a, d, b) => tfAcao(a, d, b), clique: tfClique, aoDesenhar: tfAoDesenhar,
+    aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }), aoFiltrar: () => tfQuadro(),
+  })
+  TF.abas = imtAbas(document.querySelector('.fade-in'), (id, perguntar) => {
+    if (perguntar) return TF.tela.podeDescartar()
+    TF.tela.mostrar(id === 'lista')
+    if (id === 'quadro') tfQuadro()
+  })
+  document.getElementById('tf-quadro').addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-tf-abrir]'), a = ev.target.closest('[data-tf]')
+    if (b) { await TF.abas.ir('lista'); TF.tela.abrir(b.dataset.tfAbrir) } else if (a && a.dataset.tf === 'limpar') TF.tela.filtrar({})
+    else if (a) tfClique(ev)
+  })
+  const { ver, item } = imtLerEndereco()
+  await TF.abas.ir(item ? 'lista' : ver)
+  await tfCarregar(item)
+}
+
+async function tfCarregar(item) {
+  const [l, a] = await Promise.all([tfRpc('tarefas_lista'), TF.apoio ? { data: TF.apoio } : tfRpc('tarefa_apoio')])
+  if (l.error || a.error) { TF.tela.erro(`As tarefas não carregaram: ${esc((l.error || a.error).message)}`); return }
+  TF.lista = l.data || []; TF.apoio = a.data
+  tfFrase()
+  // tarefa encerrada fica fora da lista até pedir: quem chegou por ela precisa vê-la marcada
+  if (item && TF.lista.some(d => d.id === item && tarEncerrada(d))) TF.tela.filtro.todas = true
+  TF.tela.desenhar(item)
+  tfQuadro()
+}
+// Depois de uma ação na ficha: relê a lista e a mesma tarefa, sem voltar ao topo
+async function tfReler(id, foco) {
+  const { data } = await tfRpc('tarefas_lista')
+  if (data) TF.lista = data
+  tfFrase()
+  if (TF.lista.some(d => d.id === id && tarEncerrada(d))) TF.tela.filtro.todas = true
+  TF.tela.pintar()
+  await TF.tela.abrir(id, { manter: true })
+  const alvo = foco && document.querySelector(`#tf-ficha ${foco}`)
+  if (alvo) alvo.focus({ preventScroll: true })
+}
+function tfFrase() {
+  const n = v => TF.lista.filter(d => d.vez === v).length, sua = n('sua'), aprovar = n('conferir'), venceu = TF.lista.filter(d => d.vez === 'sua' && tarFaixa(d, imtDia()) === 'venceu').length
+  document.getElementById('tf-frase').textContent = [sua && `${tarQtd(sua, 'tarefa', 'tarefas')} na sua vez${venceu ? ` (${tarQtd(venceu, 'vencida', 'vencidas')})` : ''}`, aprovar && `${aprovar} para você aprovar`].filter(Boolean).join(' e ') + (sua || aprovar ? '.' : 'Nada esperando por você agora.')
+  imtContar('tf-n-lista', sua + aprovar, 'Esperando você')
+}
+
+function tfLinha(d) {
+  const hoje = imtDia(), s = TAR_SITUACAO[d.situacao], faixa = tarFaixa(d, hoje), meu = d.responsaveis.some(p => p.id === TF.eu)
+  const quem = meu ? (d.criador && d.criador.id === TF.eu ? 'Só sua' : `De ${tarNome(d.criador, TF.eu)}`) : `Com ${tarCurto(d.responsaveis, TF.eu)}`
+  return { nome: d.titulo, titulo: d.titulo, meta: `${d.prioridade === 'urgente' && !tarEncerrada(d) ? '<b class="imt-erro">Urgente</b> · ' : ''}${esc(quem)}${d.setor ? ` · ${esc(d.setor)}` : ''}`, sit: s.rotulo, nivel: s.nivel,
+    extra: `<span class="${faixa === 'venceu' ? 'imt-erro' : ''}">${esc(tarPrazoTexto(d, hoje))}</span>` }
+}
+
+// ── Quadro: as mesmas tarefas e os mesmos filtros da lista, em colunas ──
+function tfQuadro() {
+  const el = document.getElementById('tf-quadro')
+  if (!el || el.hidden || !TF.apoio) return
+  const hoje = imtDia(), abertas = TF.lista.filter(d => !tarEncerrada(d)), f = { ...TF.tela.filtro, eu: TF.eu, todas: false }, l = tarDef(imtDia).ordenar(imtFiltrar(tarDef(imtDia), abertas, f))
+  el.innerHTML = `<div class="tf-quadro-topo">${l.length === abertas.length ? `<span>${tarQtd(l.length, 'tarefa aberta', 'tarefas abertas')}</span>` : `<span>${l.length} de ${abertas.length}, com os filtros da lista</span><button type="button" class="btn btn-sm btn-secondary" data-tf="limpar">Limpar filtros</button>`}
+    ${TF.apoio.cria ? `<button type="button" class="btn btn-primary" data-tf="nova">${bico('plus')} Nova tarefa</button>` : ''}</div>
+    <div class="tf-quadro">${TAR_QUADRO.map(s => {
+      const c = l.filter(d => d.situacao === s)
+      return `<section class="imt-col" aria-label="${TAR_SITUACAO[s].rotulo}"><h3 class="tf-col-tit"><span>${TAR_SITUACAO[s].rotulo}</span><span class="imt-n">${c.length}</span></h3>${c.map(d => {
+        const faixa = tarFaixa(d, hoje)
+        return `<button type="button" class="tf-cartao" data-tf-abrir="${esc(d.id)}"><b>${esc(d.titulo)}</b><span>${d.prioridade === 'urgente' ? '<b class="imt-erro">Urgente</b> · ' : ''}${esc(tarMaiuscula(tarCurto(d.responsaveis, TF.eu)))}</span>
+          <span class="${faixa === 'venceu' ? 'imt-erro' : ''}">${esc(tarMaiuscula(tarPrazoTexto(d, hoje)))}${d.itens ? ` · ${d.feitos} de ${d.itens} ${d.itens === 1 ? 'subtarefa' : 'subtarefas'}` : ''}</span></button>`
+      }).join('') || '<p class="imt-nota">Nenhuma.</p>'}</section>`
+    }).join('')}</div>`
+}
+
+// ── Ficha ───────────────────────────────────────────────────────────
+async function tfBuscar(id) {
+  const r = await tfRpc('tarefa_detalhe', { p_tarefa: id })
+  // o nome do assunto vem pelas regras do módulo dele: quem não vê o assunto não lê o título
+  if (r.data && r.data.assunto_id) { const a = await tfRpc('tarefa_assuntos', { p_tipo: r.data.assunto_tipo, p_id: r.data.assunto_id }); r.data.assunto = (a.data || [])[0] || null }
+  return r
+}
+
+function tfTopo(d) {
+  const s = TAR_SITUACAO[d.situacao], hoje = imtDia(), venceu = tarFaixa(d, hoje) === 'venceu'
+  return `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(d.titulo)}</h4>
+    <p class="imt-meta">De ${esc(tarNome(d.criador, TF.eu))} para ${esc(tarNomes(d.responsaveis, TF.eu))}${d.setor ? ` · ${esc(d.setor)}` : ''}</p>
+    <p class="imt-det-sit"><span class="imt-${s.nivel}">${s.rotulo}</span>${d.prioridade === 'urgente' ? ', <span class="imt-erro">urgente</span>' : ''} · <span class="${venceu ? 'imt-erro' : 'imt-neutro'}">${esc(tarPrazoTexto(d, hoje))}</span></p></header>`
+}
+
+function tfCorpo(d) {
+  const a = TAR_ASSUNTO[d.assunto_tipo], quando = c => `${esc(c.autor)} · ${imtDataHora(c.criado_em)}`
+  const arquivo = x => `<button type="button" class="btn btn-sm btn-secondary" data-tf-arquivo="${esc(x.caminho)}">${bico('paperclip')} ${esc(x.nome)}</button>`
+  const assunto = a ? (d.assunto ? (a.abre ? `<a class="imt-link" href="${esc(a.abre(d.assunto_id))}">${esc(d.assunto.nome)}</a>` : esc(d.assunto.nome)) + `<br><span class="imt-meta">${a.rotulo}</span>` : `${a.rotulo} <span class="imt-meta">(fora do seu acesso)</span>`) : ''
+  const itens = d.subtarefas.map(i => {
+    const de = [i.responsavel && tarMaiuscula(tarNome(i.responsavel, TF.eu)), i.feito_em ? `feita em ${tarDia(tarLocal(i.feito_em), imtDia())}` : i.prazo && `até ${tarDia(i.prazo, imtDia())}`].filter(Boolean).join(' · ')
+    return `<li><label class="tf-item"><input type="checkbox" data-tf-item="${esc(i.id)}"${i.feito_em ? ' checked' : ''}${i.pode ? '' : ' disabled'}><span><span class="tf-item-txt">${esc(i.texto)}</span>${de ? `<span class="imt-meta">${esc(de)}</span>` : ''}</span></label>
+      ${d.pode.editar ? `<button type="button" class="btn btn-sm btn-ghost" data-tf-mudar="${esc(i.id)}" aria-label="Mudar a subtarefa: ${esc(i.texto)}">${bico('edit')}</button>` : ''}</li>`
+  }).join('')
+  const subtarefas = d.subtarefas.length || d.pode.editar ? imtSec(d.itens ? `Subtarefas (${d.feitos} de ${d.itens})` : 'Subtarefas', `${itens ? `<ul class="tf-itens">${itens}</ul>` : ''}
+    ${d.pode.editar ? `<form class="tf-incluir" data-tf-form="item"><input class="form-control" id="tf-item-novo" maxlength="200" placeholder="Nova subtarefa" aria-label="Nova subtarefa"><button type="submit" class="btn btn-secondary">Incluir</button></form>` : ''}`) : ''
+  const conversa = d.conversa.map(c => {
+    const anexos = d.anexos.filter(x => x.comentario_id === c.id)
+    return `<li><p class="imt-meta">${quando(c)}${TAR_CONVERSA[c.tipo] ? ` · <b>${TAR_CONVERSA[c.tipo]}</b>` : ''}</p><p class="tf-fala">${esc(c.texto)}</p>${anexos.length ? `<div class="imt-docs">${anexos.map(arquivo).join('')}</div>` : ''}</li>`
+  }).join('')
+  const opcoes = tarOutras(d, TF.eu).map(o => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${o.acao}">${bico(o.icone)} ${esc(o.rotulo)}</button>`).join('')
+  return `<div class="imt-resto">${d.descricao ? imtSec('Detalhes', `<p class="tf-fala">${esc(d.descricao)}</p>`) : ''}${subtarefas}
+    ${imtSec('Conversa', `${conversa ? `<ul class="tf-conversa">${conversa}</ul>` : ''}
+      <form class="tf-comentar" data-tf-form="comentar"><textarea id="tf-comentario" class="form-control" rows="2" maxlength="4000" placeholder="Escreva um comentário" aria-label="Comentário"></textarea>
+        ${tfArquivosHTML('tf-com-arq')}<button type="submit" class="btn btn-secondary">Comentar</button></form>`)}</div>
+    <div class="imt-lado">${imtSec('Dados', imtDl([
+      ['Tipo', esc(d.tipo_nome)], ['Unidade', esc(d.uc || '')], ['Assunto', assunto], ['Acompanha', d.observadores.length ? esc(tarMaiuscula(tarNomes(d.observadores, TF.eu))) : ''],
+      ['Quem vê', d.restrita ? 'Só quem está nela' : 'Quem está nela e a chefia do setor']]))}
+    ${imtSec('Arquivos', `${d.anexos.length ? `<ul class="tf-arquivos">${d.anexos.map(x => `<li>${arquivo(x)}${x.pode ? `<button type="button" class="btn btn-sm btn-ghost" data-tf-tirar="${esc(x.id)}" aria-label="Tirar o arquivo ${esc(x.nome)}">${bico('trash')}</button>` : ''}</li>`).join('')}</ul>` : ''}
+      ${tarEncerrada(d) ? (d.anexos.length ? '' : '<p class="imt-nota imt-nota-1">Nenhum arquivo.</p>') : tfArquivosHTML('tf-arq', 'Anexar arquivo')}`)}
+    ${imtSec('Mais opções', `<div class="imt-docs tf-opcoes">${opcoes}</div>`)}
+    <details class="imt-sec tf-historico"><summary>${bico('chevron-right')}Histórico (${d.historico.length})</summary><ol class="imt-evs">${d.historico.map(e => `<li class="imt-ev"><div class="imt-ev-quando">${imtDataHora(e.criado_em)}</div><div class="imt-ev-txt">${esc(e.autor)} ${esc(e.texto)}${e.motivo ? `.<br>Motivo: ${esc(e.motivo)}` : ''}</div></li>`).join('')}</ol></details></div>`
+}
+
+// Liga o que a ficha nova precisa: o comentário começado volta, os formulários gravam, o arquivo escolhido sobe.
+function tfAoDesenhar(ficha) {
+  const d = TF.tela.det, campo = ficha.querySelector('#tf-comentario'), guardado = TF.rascunho.get(d.id)
+  if (guardado) campo.value = guardado
+  campo.addEventListener('input', () => TF.rascunho.set(d.id, campo.value))
+  ficha.querySelectorAll('[data-tf-form]').forEach(f => f.addEventListener('submit', ev => { ev.preventDefault(); tfEnviarForm(f.dataset.tfForm, f, d) }))
+  const solto = ficha.querySelector('#tf-arq')
+  if (solto) solto.addEventListener('change', () => tfAnexarSolto(d, solto))
+  const com = ficha.querySelector('#tf-com-arq')
+  com.addEventListener('change', () => tfArquivosNomes(com))
+  ficha.querySelectorAll('[data-tf-item]').forEach(c => c.addEventListener('change', () => tfMarcar(d, c.dataset.tfItem, c.checked ? 'feita' : 'desfazer', c)))
+}
+
+async function tfEnviarForm(qual, form, d) {
+  const b = form.querySelector('[type=submit]')
+  if (qual === 'item') {
+    const c = form.querySelector('input'), texto = c.value.trim()
+    if (!texto) { c.focus(); return }
+    if (await imtGravar(b, () => tfRpc('tarefa_item_salvar', { p_tarefa: d.id, p_item: null, p_texto: texto, p_responsavel: null, p_prazo: null }), 'Subtarefa incluída.')) tfReler(d.id, '#tf-item-novo')
+    return
+  }
+  const c = form.querySelector('textarea'), arquivos = form.querySelector('[type=file]')
+  if (!c.value.trim()) { toast(arquivos.files.length ? 'Escreva algo junto com o arquivo.' : 'Escreva o comentário.', 'warning'); c.focus(); return }
+  if (await tfGravarCom(b, d.id, arquivos, () => tfRpc('tarefa_comentar', { p_tarefa: d.id, p_texto: c.value }), 'Comentário enviado.')) { TF.rascunho.delete(d.id); tfReler(d.id, '#tf-comentario') }
+}
+
+async function tfMarcar(d, item, acao, campo) {
+  if (campo) campo.disabled = true
+  const { error } = await tfRpc('tarefa_item_marcar', { p_item: item, p_acao: acao })
+  if (error) { toast('Não foi salvo: ' + error.message, 'error'); if (campo) { campo.disabled = false; campo.checked = !campo.checked } return }
+  tfReler(d.id, `[data-tf-item="${item}"]`)
+}
+
+function tfClique(ev) {
+  const t = ev.target.closest('[data-tf],[data-tf-arquivo],[data-tf-mudar],[data-tf-tirar]')
+  if (!t) return
+  const d = TF.tela.det, ds = t.dataset
+  if (ds.tf === 'nova') tfNova()
+  else if (ds.tf === 'tipos') tfTipos()
+  else if (ds.tfArquivo) tfAbrirArquivo(ds.tfArquivo, t)
+  else if (ds.tfMudar) tfMudarItem(d, d.subtarefas.find(i => i.id === ds.tfMudar))
+  else if (ds.tfTirar) tfTirarArquivo(d, ds.tfTirar, t)
+}
+
+// ── Ações ───────────────────────────────────────────────────────────
+async function tfAcao(a, d, b) {
+  if (a === 'link') { imtCopiar(`${location.origin}${location.pathname}?item=${d.id}`, b); return }
+  if (a === 'editar') { tfEditar(d); return }
+  if (a === 'prazo') { tfMudarPrazo(d); return }
+  if (a === 'minha-parte') { tfMarcar(d, d.subtarefas.find(i => !i.feito_em && i.responsavel && i.responsavel.id === TF.eu).id, 'feita'); return }
+  if (a === 'cobrar') {
+    const c = document.getElementById('tf-comentario')
+    if (!c.value.trim()) { c.value = 'Como está esta tarefa? '; TF.rascunho.set(d.id, c.value) }
+    c.focus(); c.setSelectionRange(c.value.length, c.value.length); c.scrollIntoView({ block: 'center' })
+    return
+  }
+  if (a === 'comecar') { if (await imtGravar(b, () => tfRpc('tarefa_situacao', { p_tarefa: d.id, p_acao: 'comecar' }), 'Tarefa começada.')) tfReler(d.id); return }
+  const x = TAR_ACAO[a]
+  const j = TF.tela.formulario(x.titulo, `${imtRot('tf-texto', x.campo, x.opcional)}<textarea id="tf-texto" class="form-control" rows="3" maxlength="4000"></textarea>${x.arquivos ? tfArquivosHTML('tf-ac-arq') : ''}`, x.ok, x.perigo)
+  const arq = j.el.querySelector('[type=file]')
+  if (arq) arq.addEventListener('change', () => tfArquivosNomes(arq))
+  j.ok.addEventListener('click', async () => {
+    if (await tfGravarCom(j.ok, d.id, arq, () => tfRpc('tarefa_situacao', { p_tarefa: d.id, p_acao: a, p_texto: j.el.querySelector('#tf-texto').value }), x.certo)) { j.fechar(); tfReler(d.id) }
+  })
+}

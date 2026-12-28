@@ -19,19 +19,19 @@
 
   SigucAjuda.registrar({ telas: {
     'frota-tarefas': {
-      titulo: 'Minhas Tarefas', escopo: 'frota-mesa',
+      titulo: 'Avisos do transporte', escopo: 'frota-mesa',
       resumo: 'Os avisos da frota que são para você: viagem para aprovar, resposta do seu pedido, manutenção chegando.',
       partes: [
-        { titulo: 'A lista', alvo: '#fta-lista', texto: '**Novas** são as que você ainda não abriu. **Já vistas** esperam você concluir. **Concluídas** ficam só para consulta.' },
+        { titulo: 'A lista', alvo: '#fta-lista', texto: '**Novos** são os que você ainda não abriu. **Já vistos** esperam você concluir. **Concluídos** ficam só para consulta.' },
         { titulo: 'Filtros', texto: FILTROS },
-        { titulo: 'O detalhe', texto: 'O botão amarelo abre a tela onde a tarefa se resolve, já no item certo.' },
+        { titulo: 'O detalhe', texto: 'O botão amarelo abre a tela onde o aviso se resolve, já no item certo.' },
       ],
       palavras: ['os', 'preventiva'],
       guias: [
-        { slug: 'frota-ver-tarefas', titulo: 'Cuidar das minhas tarefas', icone: 'check', versao: 2, soMostrar: true, passos: [
-          { titulo: 'Comece pelas novas', alvo: '#fta-grupos', texto: 'Clique numa tarefa para ver o que ela pede.' },
+        { slug: 'frota-ver-tarefas', titulo: 'Cuidar dos avisos do transporte', icone: 'check', versao: 3, soMostrar: true, passos: [
+          { titulo: 'Comece pelos novos', alvo: '#fta-grupos', texto: 'Clique num aviso para ver o que ele pede.' },
           { titulo: 'Vá resolver', alvo: '#fta-passo', dentro: item('fta'), texto: 'O botão amarelo leva à viagem, ao defeito ou à revisão de que o aviso fala.' },
-          { titulo: 'Depois, conclua', texto: '**Concluir a tarefa** só tira o aviso da lista. Não aprova viagem nem faz a manutenção: faça isso antes, na tela certa.' },
+          { titulo: 'Depois, conclua', texto: '**Concluir o aviso** só tira da lista. Não aprova viagem nem faz a manutenção: faça isso antes, na tela certa.' },
         ] },
       ],
     },

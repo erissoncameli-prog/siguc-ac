@@ -1,0 +1,42 @@
+/* Painel de Tarefas (pages/tarefas.html). Prefixo tf-. Só tokens da mesa. Lista, ficha e formulário: css/lista-detalhe.css. */
+.tf-outra { width: 100%; min-height: 44px; margin-bottom: 8px; justify-content: center; }
+.tf-fala { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--txt); white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Subtarefas */
+.tf-itens { margin: 0 0 10px; padding: 0; list-style: none; }
+.tf-itens li { display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--lin); }
+.tf-item { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; cursor: pointer; }
+.tf-item:has(:disabled) { cursor: default; }
+.tf-item input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--pri-600); }
+.tf-item > span { min-width: 0; display: grid; gap: 2px; }
+.tf-item-txt { font-size: 13.5px; line-height: 1.4; color: var(--txt); overflow-wrap: anywhere; } .tf-item :checked + span .tf-item-txt { color: var(--txt-2); text-decoration: line-through; }
+.tf-itens .btn { margin-top: 4px; }
+.tf-incluir { display: flex; gap: 8px; } .tf-incluir .form-control { flex: 1; min-width: 0; }
+
+/* Conversa e arquivos */
+.tf-conversa { margin: 0 0 14px; padding: 0; list-style: none; } .tf-conversa li { padding: 10px 0; border-bottom: 1px solid var(--lin); } .tf-conversa li:first-child { padding-top: 0; } .tf-conversa p.imt-meta { margin: 0 0 3px; } .tf-conversa b { color: var(--txt); }
+.tf-comentar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } .tf-comentar textarea { flex: 1 1 100%; width: 100%; }
+.tf-anexar { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; overflow-wrap: anywhere; } .tf-anexar label { position: relative; cursor: pointer; } .tf-anexar label:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+:is(.tf-form, .imt-form) > .tf-anexar { margin-top: 12px; }
+.tf-arquivos { margin: 0 0 10px; padding: 0; list-style: none; display: grid; gap: 6px; } .tf-arquivos li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+body.mesa :is(.tf-arquivos, .tf-conversa) .btn[data-tf-arquivo] { min-width: 0; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+.tf-opcoes { margin-top: 0; }
+.tf-historico summary, .tf-mais summary { min-height: 32px; display: flex; align-items: center; gap: 6px; font: 600 13.5px var(--font-sans); color: var(--pri-600); cursor: pointer; list-style: none; } .tf-historico summary svg, .tf-mais summary svg { width: 16px; height: 16px; } details[open] > summary > svg { transform: rotate(90deg); } .tf-historico .imt-evs { margin-top: 10px; }
+
+/* Formulário */
+.imt-janela .tf-form > .imt-rot:first-child { margin-top: 0; }
+.tf-form .form-control { width: 100%; } body.mesa .tf-data { max-width: 190px; } .tf-abaixo { margin-top: 8px; } .tf-mais { margin-top: 12px; }
+.tf-escolhidas { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; } .tf-escolhidas:empty { display: none; }
+.tf-escolhidas li { display: inline-flex; align-items: center; max-width: 100%; padding-left: 10px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); font-size: 13px; color: var(--txt); }
+.tf-escolhidas button { display: grid; place-items: center; width: 32px; min-height: 32px; border: 0; background: none; color: var(--txt-2); cursor: pointer; } .tf-escolhidas button:hover { color: var(--erro); } .tf-escolhidas button:focus-visible { outline: 2px solid var(--pri-600); outline-offset: -2px; } .tf-escolhidas svg { width: 14px; height: 14px; }
+.tf-tipos { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; } .tf-tipos li { display: flex; align-items: center; gap: 12px; } .tf-tipos .form-control { flex: 1; min-width: 0; } .tf-tipos .imt-check { flex: none; min-height: 40px; }
+
+/* Quadro */
+.tf-quadro-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; font-size: 13.5px; color: var(--txt-2); } .tf-quadro-topo .btn-primary { margin-left: auto; }
+.tf-quadro { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: start; }
+.tf-quadro > section { padding-bottom: 10px; background: var(--sup-2); }
+.tf-col-tit { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; padding: 10px 14px; border-bottom: 1px solid var(--lin); font: 700 13.5px var(--font-sans); color: var(--txt); }
+.tf-cartao { display: grid; gap: 4px; width: calc(100% - 20px); margin: 0 10px 8px; padding: 10px 12px; border: 1px solid var(--lin); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt-2); font: 400 12.5px/1.4 var(--font-sans); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.tf-cartao > b { font-weight: 600; font-size: 14px; line-height: 1.35; color: var(--txt); } .tf-cartao:hover { border-color: var(--pri-600); } .tf-cartao:focus-visible { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.tf-quadro .imt-nota { margin: 0 14px; font-size: 12.5px; }
+@media (max-width: 700px) { .tf-incluir .btn, .tf-comentar .btn, .tf-opcoes .btn, .tf-arquivos .btn, .tf-itens .btn { min-height: 44px; } .tf-itens .btn { margin-top: 0; min-width: 44px; justify-content: center; } .tf-escolhidas button { width: 40px; min-height: 40px; } }

@@ -5,6 +5,10 @@
 
 ## Estado atual — 28/12/2026
 
+- **Painel de Tarefas, vindo do DIMA (28/12, SÓ NO RAMO `claude/funny-edison-3je1tn`, aguarda o "sim" do dono)**: criar, passar, acompanhar, entregar, aprovar ou
+  devolver; subtarefas, conversa, arquivos, histórico, quadro e aviso no sino. Decisões e regras em `docs/tarefas/plano.md` e no `CLAUDE.md`.
+  **Migration 448 NÃO aplicada**: aplicar antes de juntar à `main` (o menu esconde o item de quem não tem o módulo). Nenhum app de campo muda de versão.
+  A "Minhas Tarefas" da Frota passou a "Avisos do transporte". Falta depois do "sim": o dono escolher quem entra no piloto (Credenciamentos).
 - **Comparador de imagens do Mapa das UCs refeito (28/12, na `main` com o "sim" do dono)**: abre no **Sentinel-2 do
   acervo aberto** (AWS, sem chave), época seca de 2017 × 2026, com todas as cenas por data. Entrou o mosaico anual do INPE (2000 a 2025). Wayback voltou a mostrar as datas das fotos.
   Fonte fora do ar aparece marcada, com o motivo. Planet saiu da lista (a conta não tem imagens). O painel Cobertura Vegetal e a linha do tempo usam o mesmo Sentinel. Regra no `CLAUDE.md`.
@@ -16,7 +20,7 @@
 - **Pulso da Equipe, vindo do DIMA (28/12, na `main` com o "sim" do dono)**: questionário anônimo por QR Code, tela no menu Principal, resultado, evolução,
   PDF, PowerPoint e Excel. Plano e decisões do dono em `docs/pulso/plano.md`; regra no `CLAUDE.md`. **Migration 447 aplicada em produção** e conferida: as 27 funções
   são iguais às testadas (`supabase/tests/pulso/local/rodar.sh`) e o caminho criar, responder, encerrar e exportar passou numa transação desfeita. Nada ficou gravado.
-  Versão: frota 143 (menu e sino estão no app Frota; gera APK sozinho).
+  Versão: frota 143.
   **Falta**: responder de verdade com 5 celulares, na próxima reunião.
   **Achado, não mudado**: o setor SECADJ está cadastrado como "Secretaria Ajunta" (deve ser Adjunta) e aparece assim para quem responde.
   Próxima etapa, com novo "sim": Painel de Tarefas.

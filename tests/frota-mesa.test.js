@@ -1,4 +1,4 @@
-// Telas de mesa da Frota em colunas: Abastecimentos, Manutenção, Viagens, Minhas Tarefas, Solicitar e a moldura Administrar.
+// Telas de mesa da Frota em colunas: Abastecimentos, Manutenção, Viagens, Avisos do transporte, Solicitar e a moldura Administrar.
 // Página real + banco falso com memória (tests/fixtures/frota-mesa.js, dados inventados).
 // Executar: npx playwright test tests/frota-mesa.test.js   (servidor estático na raiz, porta 5500)
 const { test, expect } = require('@playwright/test')
@@ -229,25 +229,25 @@ test('veículos livres: consulta não reserva nem pergunta ao fechar', async ({ 
   await expect(janela(page)).toHaveCount(0)
 })
 
-// ── Minhas Tarefas ──────────────────────────────────────────────────
-test('tarefas: só o clique marca como vista; o botão leva ao item certo; concluir tira da fila', async ({ page }) => {
+// ── Avisos do transporte (frota-tarefas) ──────────────────────────────────────────────────
+test('avisos: só o clique marca como vista; o botão leva ao item certo; concluir tira da fila', async ({ page }) => {
   await F.abrir(page, 'frota-tarefas', { avisos: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } }), F.aviso('n2', 'defeito', { criado_em: em(-2), meta: { para: 'chefe', comunicado_id: 'c9' } })] })
   await expect(page.locator('#fta-ficha')).toContainText('Aviso n1')                   // a tela mostrou sozinha
   expect(await chamou(page, 'avancar_notificacao')).toEqual([])
-  await expect(page.locator('#fta-frase')).toContainText('2 tarefas novas')
+  await expect(page.locator('#fta-frase')).toContainText('2 avisos novos')
   await linha(page, 'n2').click()
-  await expect(page.locator('#fta-frase')).toContainText('1 tarefa nova · 1 para concluir')
+  await expect(page.locator('#fta-frase')).toContainText('1 aviso novo · 1 para concluir')
   expect(await chamou(page, 'avancar_notificacao')).toEqual([{ p_notificacao_id: 'n2', p_novo_status: 'visualizada' }])
   await acao(page, 'concluir').click()
-  await toast(page, 'Tarefa concluída')
+  await toast(page, 'Aviso concluído')
   await linha(page, 'n1').click()
   await acao(page, 'ir').click()
   await page.waitForURL(/frota-viagens\.html\?item=a1/)
 })
 
-test('tarefas: cada assunto leva à tela que o resolve', async ({ page }) => {
+test('avisos: cada assunto leva à tela que o resolve', async ({ page }) => {
   await F.abrir(page, 'frota-tarefas')
-  await expect(page.locator('#fta-lista')).toContainText('Nenhuma tarefa para você')
+  await expect(page.locator('#fta-lista')).toContainText('Nenhum aviso para você')
   const r = await page.evaluate(() => [{ subtipo: 'viagem_aprovada', para: 'solicitante', viagem_id: 'v' }, { subtipo: 'viagem_recusada' }, { subtipo: 'viagem_aprovada', para: 'motorista', viagem_id: 'v' }, { subtipo: 'manutencao', plano_id: 'p', para: 'chefe' },
     { subtipo: 'sla_atrasado', origem: 'abastecimento', ref_id: 'b' }, { subtipo: 'sla_atrasado', origem: 'comunicado', ref_id: 'c' }, { subtipo: 'vencimento', origem: 'cnh', para: 'chefe' }, { subtipo: 'outro' }].map(meta => (ftaDestino({ meta }) || [null])[0]))
   expect(r).toEqual(['frota-solicitar.html?item=v', 'frota-solicitar.html?ver=minhas', 'frota-app.html', 'frota-manutencao.html?item=p%3Ap', 'frota-abastecimentos.html?item=b', 'frota-manutencao.html?item=d%3Ac', 'frota-administrar.html#veiculos', null])

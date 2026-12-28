@@ -238,7 +238,7 @@ test('Agenda de Viagens/Painel/Administrar Frota continuam restritos por item, m
   await expect(grupo.locator('a[href*="frota-administrar"]')).toHaveCount(0);
 });
 
-test('App Frota volta a exigir perfil próprio (2026-08-16) — Solicitar Viagem/Minhas Tarefas continuam abertos', async ({ page }) => {
+test('App Frota volta a exigir perfil próprio (2026-08-16) — Solicitar Viagem/Avisos do transporte continuam abertos', async ({ page }) => {
   await montarSidebar(page, 'dashboard', { perfil: 'brigadista', permissoes: {} });
 
   const grupo = page.locator('.nav-grupo[data-grupo="frota"]');
@@ -296,7 +296,7 @@ test('Agenda/Painel/Administrar Frota somem sem lotação, mesmo com o perfil no
   await expect(grupo.locator('a[href*="frota-viagens"]')).toHaveCount(0);
   await expect(grupo.locator('a[href*="frota-dashboard"]')).toHaveCount(0);
   await expect(grupo.locator('a[href*="frota-administrar"]')).toHaveCount(0);
-  // Solicitar Viagem/Minhas Tarefas continuam abertos mesmo sem lotação.
+  // Solicitar Viagem/Avisos do transporte continuam abertos mesmo sem lotação.
   await expect(grupo.locator('a[href*="frota-solicitar"]')).toHaveCount(1);
   await expect(grupo.locator('a[href*="frota-tarefas"]')).toHaveCount(1);
 });

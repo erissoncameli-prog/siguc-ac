@@ -36,6 +36,7 @@ const FC = require('./fixtures/frota-cadastros.js')
 const AC = require('./fixtures/agua-cadastros.js')
 const SO = require('./fixtures/socio-mesa.js').tabelas()
 const PU = require('./fixtures/pulso.js')
+const TF = require('./fixtures/tarefas.js')
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
@@ -52,6 +53,7 @@ const DA_TELA = {
 }
 // Projetos: números inventados (repositório público)
 const RPCS = {
+  tarefas_lista: TF.DADOS.lista, tarefa_detalhe: { __por: 'p_tarefa', ...TF.DADOS.detalhes }, tarefa_apoio: TF.DADOS.apoio,
   pulso_lista: PU.DADOS.lista, pulso_detalhe: { __por: 'p_ciclo', ...PU.DADOS.detalhes },   // __por: a resposta depende deste argumento
   painel_ucs_dados: PAINEL,
   pesq_painel: [{ id: 'p1', numero: 'PESQ/1', titulo: 'Aves', tipo: 'fauna', etapa: 'submetida', uc: UC.nome, uc_id: 'uc1', pesquisador: 'Pessoa', vez: [{ nome: 'Pessoa', tarefa: 'Conferir os documentos', eu: true }] }], minha_posicao: [{ nivel: 'chefe_deuc' }],
@@ -65,7 +67,7 @@ const RPCS = {
   socio_indicadores: { minimo: 5, suprimido: true, n_fichas: 2, n_recusas: 0, n_aguardando: 0, por_municipio: [] },
 }
 const TELAS = {
-  'dashboard-executivo': '.nivel-tabs', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
+  'dashboard-executivo': '.nivel-tabs', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'tarefas': '#tar-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
   'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#fcoc-grupos .imt-linha',

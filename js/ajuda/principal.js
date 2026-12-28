@@ -1,4 +1,4 @@
-// Ajuda — grupo Principal do menu: Dashboard Executivo, Mapa das UCs, Unidades e Pulso da Equipe. (A Visão Geral está em geral.js.)
+// Ajuda — grupo Principal do menu: Dashboard Executivo, Mapa das UCs, Unidades, Tarefas e Pulso da Equipe. (A Visão Geral está em geral.js.)
 // Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
   // Dashboard Executivo
@@ -18,6 +18,8 @@
   const { aba: naAba, ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
   const UN_LISTA = naAba('uni', 'unidades'), UN_DOCS = naAba('uni', 'documentos'), UN_NOVA = nova('unic', '#uc-nome'), UN_DOC = nova('unid', '#doc-titulo')
 
+  const TF_LISTA = naAba('tf', 'lista'), TF_FICHA = ficha('tar', 'tf-ficha'), TF_NOVA = { ...nova('tar', '#tf-titulo'), abrir: '[data-tf="nova"]' }
+  const TF_SUA = { ...TF_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="sua"]) .imt-abre', janela: '#tf-ficha .tf-comentar' }, TF_APROVAR = { ...TF_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="conferir"]) .imt-abre', janela: '#tf-ficha [data-imt-acao="devolver"]' }
   const PU_LISTA = naAba('pu', 'lista'), PU_EVOL = naAba('pu', 'evolucao'), PU_FICHA = ficha('pul', 'pu-ficha'), PU_ABERTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="aberto"]) .imt-abre', janela: '#pu-ficha [data-imt-acao="link"]' }, PU_PRONTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="pronto"]) .imt-abre', janela: '#pu-ficha .pu-kpis' }, PU_NOVO = { ...nova('pul', '#pu-titulo'), abrir: '[data-pu="novo"]' }
 
   SigucAjuda.registrar({ telas: {
@@ -139,6 +141,42 @@
           { titulo: 'Endereço do arquivo', alvo: '#doc-arquivo_url', dentro: UN_DOC, texto: 'Cole o link completo, começando com https.' },
           { titulo: 'Visível ao público?', alvo: '#doc-publico', dentro: UN_DOC, texto: 'Deixe desmarcado se tiver nome, CPF ou assunto interno.' },
           { titulo: 'Agora é com você', alvo: SALVAR, dentro: UN_DOC, texto: 'Confira e clique em **Salvar**.', nota: 'O guia não salva por você.' },
+        ] },
+      ],
+    },
+
+    'tarefas': {
+      titulo: 'Tarefas', escopo: 'tarefas-mesa',
+      resumo: 'O que cada um tem para fazer, com prazo, conversa e arquivos num lugar só. A lista começa pelo que espera por você.',
+      partes: [
+        { titulo: 'De quem é a vez', alvo: '#tar-grupos', dentro: TF_LISTA, texto: '**Sua vez** é o que você precisa fazer. **Para você aprovar** é o que alguém entregou. **Esperando outra pessoa** é o que você passou ou já entregou.' },
+        { titulo: 'O próximo passo', alvo: '#tar-passo', dentro: TF_FICHA, texto: 'O botão amarelo mostra o que fazer agora: começar, enviar para revisão, aprovar ou cobrar.' },
+        { titulo: 'Quadro', alvo: '#tf-quadro', dentro: naAba('tf', 'quadro'), texto: 'As mesmas tarefas em colunas, da que não começou à que está parada. Clique num cartão para abrir a tarefa.' },
+        { titulo: 'Para quem posso passar', texto: 'Para você e para os colegas do seu setor. Para outro setor, só a chefia passa.' },
+        { titulo: 'Quem vê', texto: 'Quem está na tarefa e a chefia do setor. Marcada como **restrita**, só quem está nela.' },
+        { titulo: 'Quem aprova', texto: 'Quem criou. Se essa pessoa não responder em 10 dias úteis, a decisão passa para o Super Admin.' },
+        { titulo: 'Nada se apaga', texto: 'Mudança de prazo, devolução e arquivo tirado ficam no **Histórico**, com quem fez e quando.' },
+      ],
+      palavras: ['uc'],
+      guias: [
+        { slug: 'tarefas-criar', titulo: 'Passar uma tarefa', icone: 'plus', versao: 1, modulo: 'tarefas', nivel: 'editar', requer: '[data-tf="nova"]', passos: [
+          { titulo: 'Comece aqui', alvo: '[data-tf="nova"]', dentro: TF_LISTA, acao: 'clique', texto: 'Serve para passar algo a um colega ou para anotar algo seu.', faca: 'clique em **Nova tarefa**.' },
+          { titulo: 'O que é para fazer', alvo: '#tf-titulo', dentro: TF_NOVA, texto: 'Comece por um verbo: conferir, enviar, visitar. Quem lê precisa entender sem perguntar.' },
+          { titulo: 'Quem faz', alvo: '#tf-resp', dentro: TF_NOVA, texto: 'Pode ser mais de uma pessoa. Elas recebem um aviso no sino.' },
+          { titulo: 'Prazo', alvo: '#tf-prazo', dentro: TF_NOVA, texto: 'Pode ficar vazio. Depois de criada, mudar o prazo pede um motivo.' },
+          { titulo: 'O resto é opcional', alvo: '.tf-mais summary', dentro: TF_NOVA, texto: 'Aqui você liga a tarefa a uma unidade ou a um assunto do Sigabio, inclui subtarefas e escolhe quem só acompanha.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: TF_NOVA, texto: 'Confira e clique em **Criar tarefa**.', nota: 'O guia não cria por você. Para desistir, feche no X.' },
+        ] },
+        { slug: 'tarefas-fazer', titulo: 'Cuidar de uma tarefa minha', icone: 'check', versao: 1, soMostrar: true, requer: '[data-imt-grupo="sua"]', passos: [
+          { titulo: 'Abra a tarefa', alvo: '.imt-grupo:has([data-imt-grupo="sua"])', dentro: TF_LISTA, texto: 'Em **Sua vez**, as urgentes e as de prazo mais perto vêm primeiro.' },
+          { titulo: 'Siga o botão amarelo', alvo: '#tar-passo', dentro: TF_SUA, texto: 'Primeiro **Começar**. No fim, **Enviar para revisão**, contando o que foi feito.' },
+          { titulo: 'Converse ali mesmo', alvo: '#tf-ficha .tf-comentar', dentro: TF_SUA, texto: 'Escreva dúvidas e mande arquivos. Quem criou recebe um aviso.' },
+          { titulo: 'Parou por falta de algo?', alvo: '#tf-ficha .tf-opcoes', dentro: TF_SUA, texto: 'Use **Avisar que parou** e diga o que falta. A vez passa para quem criou.' },
+        ] },
+        { slug: 'tarefas-aprovar', titulo: 'Conferir o que me entregaram', icone: 'eye', versao: 1, soMostrar: true, requer: '[data-imt-grupo="conferir"]', passos: [
+          { titulo: 'O que chegou', alvo: '.imt-grupo:has([data-imt-grupo="conferir"])', dentro: TF_LISTA, texto: 'Em **Para você aprovar** estão as tarefas que você criou e alguém já entregou.' },
+          { titulo: 'Leia a entrega', alvo: '#tar-passo', dentro: TF_APROVAR, texto: '**Aprovar** encerra a tarefa. **Devolver para ajuste** pede que você diga o que falta.' },
+          { titulo: 'Veja os arquivos', alvo: '#tf-ficha .tf-arquivos', dentro: TF_APROVAR, texto: 'Clique no nome para abrir.' },
         ] },
       ],
     },
