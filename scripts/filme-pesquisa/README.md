@@ -59,9 +59,15 @@ alto e, no fim, as nove aparecem juntas com o total. Fica livre o que a página 
 4. `sh unidades/junta.sh trechos.txt som-pagina.wav pagina.mp4` e `sh unidades/junta.sh trechos.txt som.wav divulgacao.mp4 <projeto>/a/logos-topo.png`.
 
 ## Vídeo "O CAR nas unidades de conservação" (pasta `car/`)
-**Só o roteiro existe (27/12/2026), à espera da aprovação do dono**: artifact "Roteiro: o CAR nas unidades de conservação" (https://claude.ai/artifact/9zw8GzQ8TLVyQ6xKQE81Wv), com a narração, as 13 cenas, as fontes e o que ficou de fora.
-- `dados.py` baixa o CAR (SICAR) e os alertas (INPE) e conta; `quadros.js` desenha os quadros sobre o relevo das nove unidades. O CAR baixado não fica no repositório.
-- Nunca mostrar número de cadastro, nome, CPF ou município: imóvel de exemplo é desenho inventado e diz "Exemplo ilustrativo".
-- **Alerta de desmatamento se conta no INPE, não no banco**: `alertas_ambientais` repete o mesmo alerta a cada publicação do DETER (85 reais × 136 no banco, em 12 meses, nas nove unidades).
+Roteiro aprovado pelo dono em 27/12/2026 (artifact "Roteiro: o CAR nas unidades de conservação", com as fontes e o que ficou de fora). Duas versões, 1500 × 1200: **completa** (2min55s, 13 cenas, logos no alto e assinatura) e
+**curta** (1min45s, 8 cenas, sem logos porque a página de entrada já as mostra). Uma tomada de voz só para as duas (Isabela, `eleven_v4`); a curta usa uma frase própria no lugar das cenas 2 a 5.
+- `dados.py` baixa o CAR (SICAR) e os alertas (INPE) e conta. O que ele baixa, a voz e os vídeos não ficam no repositório.
+- `telas.js` fotografa telas de verdade com dados inventados, pela mesma montagem dos testes; `tempo.py` põe a voz no tempo e calcula cenas, legendas e saltos da trilha; `car.js` anima; `som.py` monta o som.
+- **Instante de uma fala = `K(segundo na gravação)`**, no `car.js` e no `som.py`: nunca escrever o segundo do filme à mão. Mudou a voz, só `tempo.py` muda.
+- Nunca mostrar número de cadastro, nome, CPF ou município: imóvel de exemplo é desenho inventado, e tela do sistema diz "com dados inventados".
+- **85 alertas em 12 meses = todo alerta do INPE que toca a unidade em 0,3 ha ou mais**, com o Rio Liberdade no limite do decreto. O sistema conta pelo centro do desenho e mostra 84.
 - Terra pública = Parque Chandless e as cinco florestas; o CAR é permitido nas duas APAs e na ARIE. A frase é sempre "imóvel particular não cabe": comunidade tradicional pode ter cadastro próprio.
 - Redeclaração é indício ("pode ter voltado"), nunca fraude. O SICAR não diz quem cancelou nem quando.
+
+Refazer: `monta.sh` (acima) → `python3 car/dados.py` → servidor na raiz e `node car/telas.js <projeto>/t` → `python3 car/tempo.py <projeto>/d` → esbuild de `car/car.js` no projeto, com uma página por versão
+(`window.TEMPO = 'd/completa.json'`) → `filme/grava.js` em trechos → `python3 car/som.py <tempo.json> voz.mp3 <sons> som.wav` → `sh unidades/junta.sh trechos.txt som.wav saida.mp4 [logos-topo.png tempo.json]`.

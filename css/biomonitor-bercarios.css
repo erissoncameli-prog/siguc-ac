@@ -1,11 +1,18 @@
-/* Biomonitor — Berçários — só tokens */
-.berc-tab-btn.ativo { background:var(--branco);color:var(--bio-prim,#1A6B8C);opacity:1;box-shadow:0 1px 4px rgba(0,0,0,.12) }
-.berc-card { background:var(--branco);border-radius:12px;padding:16px;border:1px solid var(--borda);box-shadow:var(--sombra);display:flex;flex-direction:column;gap:10px }
-.berc-bar-track { width:100%;height:8px;border-radius:99px;background:var(--bg-2);overflow:hidden }
-.berc-bar-fill { height:100%;border-radius:99px;transition:width .2s }
-.det-lote-card { background:var(--sup-2);border-radius:10px;padding:12px 14px;border:1px solid var(--borda) }
-.ind-chart-card { background:var(--branco);border-radius:10px;padding:14px 16px;border:1px solid var(--borda) }
-.ind-chart-title { font-size:.85rem;font-weight:700;color:var(--txt);margin:0 0 4px }
-.ind-chart-sub { font-size:.72rem;color:var(--cinza-500);margin:0 0 10px }
-.ind-chart-wrap { position:relative;height:200px }
-.berc-detalhe { display:flex; flex-direction:column; gap:10px; max-height:56vh; overflow-y:auto; }
+/* Berçários: barras, gráfico e dobras da ficha (o resto é da peça comum, css/lista-detalhe.css). Prefixo ber-. */
+.ber-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 13px; }
+.ber-barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; color: var(--txt); }
+.ber-barras i { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: linear-gradient(var(--pri-600), var(--pri-600)) 0 0 / var(--p) 100% no-repeat, var(--sup-2); box-shadow: inset 0 0 0 1px var(--lin); }
+.ber-barras i.erro { background-image: linear-gradient(var(--erro), var(--erro)); }
+.ber-barras i.alerta { background-image: linear-gradient(var(--alerta-txt), var(--alerta-txt)); }
+.ber-dobra summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--pri-700); }
+html[data-tema="escuro"] .ber-dobra summary { color: var(--pri-400); }
+.ber-item { width: 100%; }
+.ber-item-t { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 2px; }
+.ber-item .imt-meta { margin: 2px 0 0; }
+.ber-g { display: block; width: 100%; height: auto; }
+.ber-g-e { stroke: var(--lin); }
+.ber-g-l { fill: none; stroke: var(--pri-600); stroke-width: 2; }
+.ber-g-p { fill: var(--pri-600); stroke: var(--sup); stroke-width: 1.5; }
+.ber-g-v { font: 700 12px var(--font-sans); fill: var(--txt); stroke: var(--sup); stroke-width: 4px; paint-order: stroke; }   /* contorno: a linha não corta o número */
+.ber-g-d { font: 500 11.5px var(--font-sans); fill: var(--txt-2); }
+body.mesa .main-content .ber-dobra thead th, body.mesa .imt-gaveta .ber-dobra thead th { font-size: 12px; }

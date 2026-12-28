@@ -33,7 +33,7 @@
 .imt.vazia { grid-template-columns: minmax(0, 1fr); }
 .imt.vazia > :not(.imt-lista), .imt.vazia .imt-lista > .imt-cab { display: none; }
 
-.imt svg:not(.leaflet-container *), .imt-det svg:not(.leaflet-container *) { width: 16px; height: 16px; flex-shrink: 0; }   /* ícones; o desenho de um mapa tem tamanho próprio */
+.imt svg:not(.leaflet-container *, .gt-wrap *), .imt-det svg:not(.leaflet-container *, .gt-wrap *) { width: 16px; height: 16px; flex-shrink: 0; }   /* ícones; mapa e gráfico têm tamanho próprio */
 .imt-col { min-width: 0; background: var(--sup); border: 1px solid var(--lin); border-radius: var(--r-ctl); overflow: clip; }
 .imt-filtros, .imt-vaga .imt-det { position: sticky; top: calc(var(--header-h) + 12px); max-height: calc(100vh - var(--header-h) - 24px); overflow-y: auto; scroll-margin-top: calc(var(--header-h) + 12px); }
 .imt-vaga { min-width: 0; height: 100%; }
@@ -245,4 +245,42 @@ p.imt-nota-1:last-child { margin-bottom: 0; }
 /* Janela (cadastro novo, listas de apoio): abre também de dentro da gaveta, então fica por cima dela. */
 .modal-overlay.imt-ov { z-index: 300; }
 .modal.imt-janela { width: 100%; }
+.imt-janela .btn[hidden] { display: none; }
 @media (max-width: 700px) { .imt-ov .modal-close { width: 44px; height: 44px; } }
+
+/* Telas de cadastro (js/cadastro.js): duas colunas na janela, uma só dentro da ficha */
+.cad-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; align-items: start; }
+.cad-grade > .cad-largo { grid-column: 1 / -1; }
+.imt-form .cad-grade { grid-template-columns: minmax(0, 1fr); }
+.cad-grade .form-control { width: 100%; }
+.imt-form:has(.cad-grade) .imt-form-pe { position: sticky; bottom: 0; z-index: 1; margin: 14px -14px -14px; padding: 12px 14px 14px; border-radius: 0 0 var(--r-ctl) var(--r-ctl); background: linear-gradient(var(--pri-50), var(--pri-50)), var(--sup); }   /* formulário comprido: Salvar sempre à vista */
+.cad-marcas { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
+.cad-marcas legend { float: left; width: 100%; padding: 0; }
+.cad-marcas .imt-check, .cad-grade .imt-check { min-height: 32px; }
+.cad-escolha { width: 100%; margin-bottom: 12px; }
+.cad-sec { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--lin); font: 700 13.5px var(--font-sans); color: var(--txt); }
+.cad-sec:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.cad-texto { white-space: pre-wrap; }
+.cad-itens { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--txt); }
+.cad-itens li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--lin); }
+.cad-itens li:last-child { border-bottom: 0; }
+.cad-itens li > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cad-itens .imt-meta { display: block; }
+.cad-itens .cad-dir { flex: 0 1 auto; max-width: 50%; text-align: right; }
+.cad-pessoa { display: flex; align-items: center; gap: 14px; }
+.cad-pessoa > :last-child { min-width: 0; }
+.cad-pessoa .avatar-foto-wrap { width: 58px; height: 58px; margin: 5px; }
+.cad-pessoa .avatar-foto { font-size: 18px; }
+@media (max-width: 700px) { .cad-grade { grid-template-columns: minmax(0, 1fr); } }
+.cad-cartao { padding: 18px; max-width: 640px; }
+.cad-tit { margin: 0 0 8px; font: 700 16px var(--font-sans); }
+.cad-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.cad-qr img { width: 240px; height: 240px; padding: 8px; border-radius: 12px; background: #fff; }
+.cad-qr p { margin: 0; overflow-wrap: anywhere; }
+body.mesa .cad-tabela th { font-size: 12px; }
+.imt-det .gt-dica { font-size: 12px; }   /* dica do gráfico (js/grafico-teclado.js) */
+/* lugar no mapa (js/cadastro-mapa.js) */
+.cad-mapa { height: 38vh; min-height: 240px; max-height: 380px; margin-top: 12px; border: 1px solid var(--lin); border-radius: var(--r-ctl); }
+.cad-alfinete { color: #0A1A0F; }
+.cad-alfinete svg { width: 32px; height: 32px; fill: #F0CB6A; }
+@media print { body:has(> .cad-imprime) > :not(.cad-imprime) { display: none !important; } .cad-imprime .modal-footer, .cad-imprime .modal-close { display: none; } }

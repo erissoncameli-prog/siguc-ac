@@ -42,7 +42,7 @@
     return
   }
   const podeEditar = nivel === 'editar'
-  const hoje = new Date().toISOString().slice(0, 10)
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Rio_Branco' })   // o dia do Acre, como em rh_relatorio_diario
 
   document.getElementById('app').innerHTML =
     gerarLayout('Boletim do Tempo / Relatório Hidrometeorológico', 'rh-boletim') +
@@ -331,34 +331,17 @@
   }
 
   async function calcularChuvaMes(data) {
-    const inicio = data.slice(0, 8) + '01'
-    const { data: medicoes, error } = await db.from('rh_medicoes').select('estacao_id,chuva_mm,data_hora')
-      .gte('data_hora', inicio).lte('data_hora', data + 'T23:59:59')
-    if (error) throw error
+    const medicoes = await rhBoletimTudo(() => db.from('rh_medicoes').select('estacao_id,chuva_mm')
+      .gte('data_hora', rhBoletimInicio(data.slice(0, 8) + '01')).lte('data_hora', rhBoletimFim(data)).order('data_hora').order('id'))
     const { data: estacoes } = await db.from('rh_estacoes').select('id,nome')
     const porId = {}
     ;(estacoes || []).forEach(e => { porId[e.id] = { nome: e.nome } })
-    return rhBoletimChuvaAcumulada(medicoes || [], porId)
+    return rhBoletimChuvaAcumulada(medicoes, porId)
   }
 
   async function calcularFocos(data) {
     await garantirMunicipios()
-    const fimAno = data + 'T23:59:59'
-    const inicioAno = data.slice(0, 4) + '-01-01'
-    const inicioMes = data.slice(0, 8) + '01'
-    const { data: focosAno, error } = await db.from('focos_calor').select('lat,lon,data_hora')
-      .gte('data_hora', inicioAno).lte('data_hora', fimAno)
-    if (error) throw error
-    const classificados = rhBoletimFocosClassificar(focosAno || [])
-    const resumoAno = rhBoletimFocosRanking(classificados, 10)
-    const classificadosMes = classificados.filter(f => f.data_hora >= inicioMes)
-    const resumoMes = rhBoletimFocosRanking(classificadosMes, 10)
-    const periodoAnoTxt = `01/01 a ${rhBoletimDataTxt({ data_referencia: data })}`
-    const periodoMesTxt = `01/${data.slice(5, 7)} a ${rhBoletimDataTxt({ data_referencia: data })}`
-    return {
-      anual: { resumo: resumoAno, texto: rhBoletimFocosTexto(resumoAno, periodoAnoTxt) },
-      mensal: { resumo: resumoMes, texto: rhBoletimFocosTexto(resumoMes, periodoMesTxt) },
-    }
+    return rhBoletimFocos(db, data)
   }
 
   async function calcularQualidadeAr() {

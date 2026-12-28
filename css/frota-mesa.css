@@ -90,3 +90,10 @@ body.mesa :is(.main-content, .modal-overlay, .mesa-ov) { --fp-tx: var(--txt); --
 .frm-vez { padding: 10px 12px; margin-bottom: 4px; border: 1px solid var(--lin); border-radius: var(--r-ctl); background: var(--sup); font-size: 13px; line-height: 1.45; color: var(--txt); }
 .frm-vez-quem { display: flex; align-items: center; gap: 12px; }
 .frm-vez summary { margin-top: 8px; min-height: 24px; cursor: pointer; font-weight: 600; color: var(--pri-600); }
+
+/* Veículos e Motoristas (js/frota-veiculos.js) */
+.fve-foto { flex: none; width: 104px; height: 72px; object-fit: cover; border-radius: var(--r-ctl); border: 1px solid var(--lin); background: var(--sup-2); }
+.fve-foto:not([src]) { display: none; }
+/* Contratos (js/frota-contratos.js): quanto do valor já foi gasto */
+.fco-barra { height: 8px; margin: 10px 0 4px; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
+.fco-barra span { display: block; height: 100%; background: var(--pri-600); }

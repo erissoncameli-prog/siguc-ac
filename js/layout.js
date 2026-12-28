@@ -498,8 +498,9 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       ]
     },
     {
+      // Só do Super Admin (decisão do dono, 28/12/2026): as páginas e o banco também recusam os outros (migration 438)
       id: 'sistema', label: 'Sistema',
-      perfis: ['super_admin', 'gestor'],
+      perfis: ['super_admin'],
       itens: [
         { id: 'usuarios',                 href: '../pages/usuarios.html',                 label: t('nav.usuarios') },
         { id: 'estrutura-organizacional', href: '../pages/estrutura-organizacional.html', label: 'Estrutura Org.' },

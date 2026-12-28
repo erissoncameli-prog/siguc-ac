@@ -20,16 +20,16 @@
 
 <script>
 // Subir junto com a versão do app quando uma página de aba mudar.
-const FA_VERSAO = '2026-12-27-1'
+const FA_VERSAO = '2026-12-27-2'
 
 // janela: a aba ocupa o resto da janela e rola por dentro. É o que as telas em colunas (js/lista-detalhe.js) precisam:
 // com o quadro do tamanho do conteúdo, o detalhe não acompanharia a rolagem e a gaveta abriria no meio da página.
 const FA_ABAS = [
   { id: 'manutencao',     label: 'Manutenção',              src: 'frota-manutencao.html',     janela: true },
   { id: 'abastecimentos', label: 'Abastecimentos',          src: 'frota-abastecimentos.html', janela: true },
-  { id: 'contratos',      label: 'Contratos de Combustível', src: 'frota-contratos.html' },
-  { id: 'veiculos',       label: 'Veículos e Motoristas',    src: 'frota-veiculos.html' },
-  { id: 'inspecoes',      label: 'Inspeções',                src: 'frota-inspecoes.html' },
+  { id: 'contratos',      label: 'Contratos de Combustível', src: 'frota-contratos.html', janela: true },
+  { id: 'veiculos',       label: 'Veículos e Motoristas',    src: 'frota-veiculos.html',  janela: true },
+  { id: 'inspecoes',      label: 'Inspeções',                src: 'frota-inspecoes.html', janela: true },
   { id: 'desempenho',     label: 'Desempenho',               src: 'frota-desempenho.html' },
 ]
 
@@ -44,13 +44,19 @@ const FA_ABAS = [
       <div class="fa-frame-wrap"><div id="fa-loading" class="fa-loading" hidden>${skeletonBlocoHTML(6)}</div>${FA_ABAS.map(a => `<iframe id="fa-frame-${a.id}" class="fa-frame" title="${a.label}"></iframe>`).join('')}</div>
     </div>`
   carregarLogosSidebar()
-  // #<aba> no endereço abre direto nela (volta da ajuda, link copiado)
-  faMudarAba((FA_ABAS.find(a => '#' + a.id === location.hash) || FA_ABAS[0]).id)
+  faDoEndereco()
+  addEventListener('hashchange', faDoEndereco)   // link de uma aba para outra
 })()
+
+// #<aba> abre direto nela (volta da ajuda, link copiado); #<aba>?item=<id> abre já no item
+function faDoEndereco() {
+  const [id, busca] = location.hash.slice(1).split('?')
+  faMudarAba((FA_ABAS.find(a => a.id === id) || FA_ABAS[0]).id, busca)
+}
 
 const faQuadro = id => document.getElementById(`fa-frame-${id}`)
 
-function faMudarAba(id) {
+function faMudarAba(id, busca) {
   const aba = FA_ABAS.find(a => a.id === id)
   FA_ABAS.forEach(a => {
     const b = document.getElementById(`fa-tab-${a.id}`), on = a.id === id
@@ -59,7 +65,7 @@ function faMudarAba(id) {
     faQuadro(a.id).classList.toggle('ativo', on)
   })
   history.replaceState(null, '', '#' + id)
-  if (!faQuadro(id).src) faCarregarAba(aba)
+  if (busca || !faQuadro(id).src) faCarregarAba(aba, busca)
   faEspera(aba)
   faJanela()
 }
@@ -67,7 +73,7 @@ function faMudarAba(id) {
 // A tela em colunas já mostra a própria espera; as outras só têm altura depois de carregar.
 function faEspera(aba) { document.getElementById('fa-loading').hidden = !!aba.janela || !!aba.pronta }
 
-function faCarregarAba(aba) {
+function faCarregarAba(aba, busca) {
   const iframe = faQuadro(aba.id)
   iframe.addEventListener('load', () => {
     aba.pronta = true
@@ -78,7 +84,7 @@ function faCarregarAba(aba) {
   // Sem isso o Safari (principalmente no iPhone) serve o HTML antigo do
   // iframe por tempo indeterminado, e a aba fica mostrando uma versão
   // anterior enquanto o resto do site já atualizou.
-  iframe.src = `${aba.src}?embed=1&v=${FA_VERSAO}`
+  iframe.src = `${aba.src}?embed=1&v=${FA_VERSAO}${busca ? '&' + busca : ''}`
 }
 
 // Do alto da aba até o fim da janela, menos a folga de baixo da página.

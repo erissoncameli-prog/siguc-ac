@@ -3,12 +3,40 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 27/12/2026
+## Estado atual — 28/12/2026
 
 - **Nome novo: SIGABIO (27/12, no ramo `claude/jolly-tesla-ckyhch`, nada no ar)**: o dono viu a versão com o visual inteiro da Xilogravura, não gostou e
   decidiu: **mudam só o nome e as logos**; cores, menu, botões e letras ficam como estão. A troca está pronta assim no ramo (telas, e-mails, relatórios, ícones
   dos 7 aplicativos). Como refazer depois de juntar a `main` e a lista do dia da troca em `docs/marca/troca.md`.
   **Falta (dono)**: consultar INPI e Jurídico e autorizar. No dia: `main` (gera APK dos 4), uma migration com os textos do banco e textos novos da LGPD.
+- **O menu Sistema só para o Super Admin (28/12, pedido do dono)**: Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e Saúde do Sistema. NA `main`, com o
+  "sim" do dono: migration 438 aplicada, `supabase/tests/usuarios/10_perfil.sql` e `20_menu_sistema.sql` passaram em produção (nada gravado), sem aviso novo de segurança.
+  Efeito: férias e troca de chefia passam a ser registradas só pelos 3 Super Admins, e delas dependem os avisos e as demandas ao IMAC.
+- **Só o Super Admin cadastra usuário e muda perfil (28/12, pedido do dono)**: migration 437 JÁ aplicada (`supabase/tests/usuarios/10_perfil.sql` passou). Tela Usuários e rotina `admin-criar-usuario` na `main`. Configurações saiu do menu de quem não é Super Admin (a página e o banco já recusavam).
+  **Achado, não mudado**: `config_sistema` é lida sem login; a lista de e-mails do relatório de rios (hoje vazia) ficaria visível se fosse preenchida.
+- **Mais seis cadastros em colunas (28/12, na `main` com o "sim" do dono)**: 2ª parte da etapa 5 do plano
+  `docs/visual/plano-listas.md`: Veículos e Motoristas, Contratos, Inspeções, Pontos e Laboratórios da Água, Plataformas de Coleta e Questionários. Ajuda das seis refeita. Sem
+  mudança em `pwa/sw.js`.
+  Corrigido junto: salvar um veículo regravava o hodômetro; editar motorista terceirizado apagava o vínculo com a conta; veículo e motorista baixados sumiam da tela; documento e multa
+  não se editavam; aditivo não mudava o saldo do contrato; quem só vê a Frota não abria Inspeções; importar leituras de rio errava a hora em cinco horas e o ponto decimal, e punha
+  leitura de uma estação em outra; comunidade tirada de uso sumia e não voltava; duas pessoas no mesmo rascunho de questionário, a última apagava a outra; "Reabrir" campanha com o prazo
+  vencido nunca funcionava; a lista de fichas parava em 1.000 sem avisar.
+  **No servidor, com o "sim" do dono**: o relatório diário dos rios conta o dia do Acre, não mais das 19h às 19h (migration 436, JÁ aplicada); gerar acesso de motorista e de brigadista
+  só aproveita conta sem dono (publicadas pelo deploy da `main`).
+  **Boletim do Tempo, também com o "sim"**: contava só 1.000 focos do ano (há 2.711 em 2026); agora conta todos e diz desde quando há dados (03/07/2026). Os 4 boletins gravados são rascunhos:
+  nenhum saiu com número errado.
+  **Achado, não mudado**: as cotas de estiagem não geram aviso.
+  **Dados que faltam**: 5 veículos sem Renavam nem documentos; 4 motoristas sem os dados da CNH; 1 contrato ativo com a vigência encerrada; 24 das 25 estações sem local e nenhuma
+  leitura; 16 dos 17 pontos da Água com o local a confirmar.
+- **Seis telas de cadastro em colunas (27/12, na `main` com o "sim" do dono)**: 1ª parte da etapa 5 do plano
+  `docs/visual/plano-listas.md`: Unidades, Usuários, Estrutura Organizacional, Administrar Brigadas, Administrar Biomonitor e Berçários. Base comum em `js/cadastro.js`.
+  Ajuda das seis refeita. Sem migration e sem mudança em `pwa/sw.js`.
+  Corrigido junto: editar uma brigada apagava contrato, contato e observações; a hora do Diário andava cinco horas a cada gravação; editar um brigadista em Usuários falhava;
+  "Reativar" setor não funcionava; documento de UC não abria dentro da tela; salvar a praia regravava o desenho; técnico via "salvo" sem nada ser gravado; os alertas do
+  berçário nunca apareciam; só vinham 500 alertas.
+  **Corrigido também no banco (migration 435, JÁ aplicada)**: o app das Brigadas oferecia Fiscalização e Avaliação de dano, e o banco recusava o registro. Agora aceita toda
+  atividade cadastrada na mesa. O que foi recusado antes ficou na fila do celular e entra na próxima sincronização. Os nomes nas telas vêm do cadastro (`js/brigada-atividades.js`).
+  **Falta**: conferir com dado real e num celular.
 - **Validação de Campo, Validação de Ninhos e Equipamentos em colunas (27/12, na `main` com o "sim" do dono)**:
   etapa 4 do plano `docs/visual/plano-listas.md`. Campo: registro corrigido vem primeiro, mapa, fotos e animais ao lado. Ninhos: um botão principal e o resto na
   ficha. Equipamentos: o que pede decisão numa aba, o cadastro na outra. Fotos abrem num visor, também na Frota. Ajuda das três refeita. Sem migration e sem mudança
@@ -24,9 +52,11 @@
   e sem mudança em `pwa/sw.js`. Em produção o módulo ainda não tem viagem, abastecimento, defeito nem ordem: as telas abrem vazias.
   **Falta**: conferir com dado real e num celular. **Achado no banco, não mudado**: cancelar uma ordem de serviço não devolve o veículo à agenda (a tela avisa), e
   registrar uma ordem já concluída não renova a revisão ligada a ela.
-- **Roteiro do vídeo "O CAR nas unidades de conservação" (27/12, no ramo `claude/brave-ritchie-y2088f`)**: apresentado ao dono, esperando aprovação (link e regras em `scripts/filme-pesquisa/README.md`).
-  **Defeito achado: alertas do DETER repetidos.** `monitorar-alertas` reconhece o alerta pelo `gid` do INPE, que muda a cada publicação: em dezembro entraram 1.850 linhas para 285 alertas do Acre. Infla mapa, painel e API do DIMA.
-  Também faltam alertas de antes de 28/11 (a coleta só pegava uma parte). Corrigir: chave por data + desenho, apagar as repetições e recarregar o ano pelo INPE. Espera o "sim" do dono.
+- **Vídeo "O CAR nas unidades de conservação" (27/12)**: roteiro aprovado pelo dono; duas versões entregues na conversa (completa de 2min55s para divulgar, curta de 1min45s para a página de entrada).
+  Como refazer: `scripts/filme-pesquisa/README.md`. **Falta**: IMAC e Jurídico lerem antes de divulgar (o vídeo diz que 76 imóveis particulares seguem válidos em área pública).
+- **Alertas do INPE repetidos: corrigido (27/12, na `main` com o "sim" do dono)**: o mesmo alerta entrava de novo todo dia desde 28/11. Rotina corrigida, 3.414 linhas repetidas tiradas (guardadas em
+  `alertas_deter_433_copias`; apagar quando o dono quiser) e a base completada com o que o INPE publica desde 08/2024: 5.395 alertas, nenhum repetido. Migrations 433 e 434 JÁ aplicadas. Os números do Mapa,
+  do Painel e da API do DIMA mudam por isso. **Achado, não mudado**: há cerca de 520 alertas antigos de fora do Acre na tabela (o mapa já não os mostra).
 - **Vídeo das nove unidades, 2ª versão (27/12, na `main` com o "sim" do dono)**: pedidos do dono: Rio Liberdade com os 126 mil ha do decreto, mapa em relevo 3D como no filme, "Antimarí" e logos sem fundo branco.
   Limite refeito pelo memorial do Decreto 9.716/2004 (`scripts/filme-pesquisa/unidades/liberdade.py`) e desmatamento medido nele: 4.977,7 ha. Vídeos entregues na conversa. Na página de entrada, as logos
   ficam soltas sobre a imagem, em versão clara, e o quadro do celular acompanha a largura.

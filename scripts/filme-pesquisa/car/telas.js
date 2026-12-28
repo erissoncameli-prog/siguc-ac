@@ -1,0 +1,42 @@
+// Telas de verdade do sistema para o vídeo do CAR, com imóveis, pessoas e números INVENTADOS (tema escuro, sem o menu).
+// Uso: servidor na raiz (python3 -m http.server 5500) e  node telas.js <pasta de saída>. A montagem da tela é a mesma dos testes.
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), RAIZ = path.join(__dirname, '../../..'), OUT = process.argv[2], BASE = 'http://localhost:5500', FALSO = path.join(RAIZ, 'tests/fixtures/supabase-falso.js'), caixas = {}
+const trecho = (arq, de, ate) => { const s = fs.readFileSync(path.join(RAIZ, 'tests', arq), 'utf8'), a = s.indexOf(de); return s.slice(a, s.indexOf(ate, a)) }
+const monta = (cod, volta, extra = {}) => new Function(...Object.keys(extra), cod + `\nreturn { ${volta} }`)(...Object.values(extra))
+const quad = (x0, y0, x1, y1) => ({ type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] }), cod = n => 'AC-1299999-' + String(n).repeat(8).slice(0, 8).toUpperCase()
+// recorte entre dois elementos (do alto do primeiro ao pé do último), com folga
+const foto = async (p, nome, sels, f = 0) => {
+  await p.locator(sels[0]).first().evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(250); const b = []; for (const q of sels) { const x = await p.locator(q).first().boundingBox(); if (!x) return console.log('sem', nome, q); b.push(x) }
+  const x = Math.min(...b.map(q => q.x)) - f, y = Math.min(...b.map(q => q.y)) - f, w = Math.max(...b.map(q => q.x + q.width)) + f - x, h = Math.max(...b.map(q => q.y + q.height)) + f - y
+  await p.screenshot({ path: `${OUT}/${nome}.png`, clip: { x, y, width: w, height: Math.min(h, p.viewportSize().height - y) } }); caixas[nome] = [Math.round(w), Math.round(h)]
+}
+async function car(br) {
+  const p = await br.newPage({ viewport: { width: 460, height: 1000 }, deviceScaleFactor: 4 }), im = [[quad(-69.98, -9.985, -69.955, -9.962), 1, 'Imóvel Exemplo A', 612, 'IRU', '2025-08-14'], [quad(-69.945, -9.96, -69.93, -9.944), 2, 'Imóvel Exemplo B', 290, 'IRU', '2025-10-02'], [quad(-69.965, -9.968, -69.944, -9.95), 3, 'Imóvel Exemplo C', 451, 'IRU', '2026-02-19'], [quad(-69.915, -9.93, -69.895, -9.912), 4, 'Imóvel Exemplo D', 437, 'IRU', '2025-05-23']]
+  const UC = { id: 'uc-teste', codigo: 'UC-999', nome: 'Unidade de Exemplo', sigla: 'FLOE', categoria: 'FLOE', grupo: 'uso_sustentavel', esfera: 'estadual', area_ha: 12000, data_criacao: '2005-06-01' }
+  const WFS = { type: 'FeatureCollection', totalFeatures: im.length, features: im.map(([g, n, , a, t]) => ({ type: 'Feature', geometry: g, properties: { cod_imovel: cod(n), condicao: 'Ativo', tipo_imovel: t, municipio: 'Município Exemplo', area: a } })) }
+  const CADASTRO = Object.fromEntries(im.map(([, n, nome, a, , d]) => [cod(n), { cod_imovel: cod(n), nom_imovel: nome, nome_compl: 'Titular de Exemplo ' + n, cpf_cnpj_mascarado: '***.000.000-**', num_area_i: a, num_modulo: 6, nom_munici: 'Município Exemplo', condicao_i: 'Ativo', nome_class: 'Amarelo', dat_criaca: d, titular_grupo: n, titular_cars_estado: 1, titular_tipo_doc: 'cpf' }]))
+  const PRODES = { anual: { features: [[2019, quad(-69.978, -9.983, -69.972, -9.978)], [2025, quad(-69.968, -9.975, -69.962, -9.968)]].map(([y, g], i) => ({ type: 'Feature', id: 'p' + i, geometry: g, properties: { year: y } })) }, historico: { features: [] } }
+  await p.route('**/api/prodes-proxy**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(PRODES) }))
+  const src = trecho('car-uc-relatorio.test.js', "const UC_GEOM =", '// Só linhas de imóvel').replace(/const WFS = [\s\S]*?\n\] };/, '').replace(/const CADASTRO = [\s\S]*?\n\};/, '').replace(/i\.cod === 'AC-A'/g, `i.cod === '${cod(1)}'`).replace(/2019: 9, 2023: 2, 2024: 3/, '2024: 2, 2025: 1').replace('focos_total: 14', 'focos_total: 3').replace(/'gestor'/g, "'super_admin'").replace(/\[\[\[-69\.915[^\]]*\](, \[[^\]]*\])*\]\]/, '[[[-69.979,-9.984],[-69.970,-9.984],[-69.970,-9.976],[-69.979,-9.976],[-69.979,-9.984]]]')
+  const { abrir } = monta(src, 'abrir', { quad, UC, WFS, CADASTRO, BASE, Buffer, URL }); await p.addInitScript(() => localStorage.setItem('siguc_tema', 'escuro'))
+  await p.addInitScript(c => { window.__REDECL = [{ cod_imovel: c, chance: 'alta', relacao: 'mesmo_desenho', coincidencia_pct: 97, cancelado_cod: 'AC-1299999-90909090' }] }, cod(3))
+  await abrir(p); await p.selectOption('#caruc-uc', 'uc-teste'); for (const id of ['caruc-focos', 'caruc-deter', 'caruc-prodes']) await p.check('#' + id).catch(() => console.log('sem', id)); await p.click('#caruc-gerar'); await p.locator('#caruc-tabela tbody tr').first().waitFor(); await p.waitForTimeout(1500)
+  await p.evaluate(() => document.querySelectorAll('.toast,[class*=toast],#api-aviso,[class*=apimon]').forEach(e => e.remove())); const kpi = t => `.kpi-card:has-text("${t}")`
+  for (const [n, q] of [['prodes', 'PRODES após 2008'], ['focos', 'Focos 20'], ['sobrepoe', 'CARs sobrepostos entre si'], ['alta', 'Prioridade alta']]) await foto(p, n, [kpi(q)])
+  await p.screenshot({ path: `${OUT}/car-tudo.png`, fullPage: true }); const l = '#caruc-tabela tbody tr.caruc-imovel-tr >> nth=0'; await foto(p, 'prioridade', [l + ' >> td >> nth=0', l + ' >> td >> nth=1']); await p.setViewportSize({ width: 1420, height: 1000 }); await p.waitForTimeout(500)
+  const th = await p.locator('#caruc-tabela thead th').allTextContents(); for (const [n, q] of [['dentro', /rea na UC/], ['zona', /Zonas/]]) { const i = th.findIndex(v => q.test(v)); await foto(p, n, [`#caruc-tabela thead th >> nth=${i}`, `${l} >> td >> nth=${i}`]) } await p.close()
+}
+async function imac(br) {
+  const p = await br.newPage({ viewport: { width: 460, height: 1000 }, deviceScaleFactor: 4 }), dia = n => new Date(Date.now() - 5 * 3600e3 + n * 864e5).toISOString().slice(0, 10), C = cod(1), v = [{ tipo: 'car', ref: C, rotulo: C }]
+  const base = { assunto: 'car', tipo_documento: 'cancelamento_car', titulo: 'Cancelamento do CAR na unidade', uc_id: 'uc1', uc_nome: 'Unidade de Exemplo', n_vinculos: 1, vinculos: v, responsavel_nome: 'Gestor de Exemplo', reiteracoes: 0 }
+  const DEMANDAS = [{ ...base, id: 'd2', protocolo: 'IMAC-2026-0002', situacao: 'rascunho', atualizado_em: dia(-1), vinculos_detalhe: v }, { ...base, id: 'd1', protocolo: 'IMAC-2026-0001', situacao: 'atendido_sicar', prazo_em: dia(12), prazo_dias: 30, enviado_em: dia(-18), atualizado_em: dia(-1) }]
+  const DETALHE = { ...DEMANDAS[1], vinculos_detalhe: [{ ...v[0], sicar_no_envio: { situacao: 'AT' }, sicar_atual: { situacao: 'CA', situacao_desde: dia(-1) + 'T12:00:00Z', situacao_desde_min: dia(-2) + 'T12:00:00Z' } }], eventos: [] }
+  const { abrir } = monta(trecho('imac-demandas.test.js', 'async function abrir', "test('").replace(/args\.p_id === 'd1' \? det : \{[^}]*\}/, "(args.p_id === 'd1' ? det : { eventos: [], ...dem.find(d => d.id === args.p_id) })").replace(/Estação Ecológica Teste/g, 'Unidade de Exemplo'), 'abrir', { BASE, FALSO, URL, DEMANDAS, DETALHE, CANC: [], ACOMP: [] })
+  await abrir(p, { largura: 460, altura: 1000, tema: 'escuro' }); await p.waitForTimeout(1500)
+  for (const [id, n] of [['d2', 'pedido'], ['d1', 'conferencia']]) { await p.goto(`${BASE}/pages/painel-gestor.html?visao=imac&demanda=${id}`); await p.waitForTimeout(1800); await p.screenshot({ path: `${OUT}/${n}.png` }) } await p.close()
+}
+async function sino(br) {
+  const p = await br.newPage({ viewport: { width: 460, height: 900 }, deviceScaleFactor: 4 }), AVISOS = [{ id: 'a1', tipo: 'car', status: 'gerada', titulo: 'CAR novo na Unidade de Exemplo', mensagem: '2 inscrições novas no SICAR. 1 com chance alta de repetir um CAR cancelado.', criado_em: new Date(Date.now() - 12 * 6e4).toISOString(), uc_id: 'uc-1', subtipo: 'car_novo' }]
+  const { abrir } = monta(trecho('sino.test.js', 'async function abrir', "test('").replace("'siguc_tema', 'claro'", "'siguc_tema', 'escuro'"), 'abrir', { BASE, FALSO, URL, AVISOS }); await abrir(p, { largura: 460 }); await p.click('#tb-sino'); await p.waitForTimeout(700); await p.screenshot({ path: `${OUT}/aviso.png` }); await p.close()
+}
+;(async () => { fs.mkdirSync(OUT, { recursive: true }); const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--lang=pt-BR'] }); for (const f of [car, imac, sino]) await f(br).catch(e => console.log(f.name, e.message.slice(0, 600))); fs.writeFileSync(`${OUT}/caixas.json`, JSON.stringify(caixas)); await br.close() })()

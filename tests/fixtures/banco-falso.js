@@ -42,24 +42,25 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
           R.push({ fn: nome + '.' + muda.tipo, args: copia(muda.v) })
           if (recusa.includes(nome)) return { data: devolve ? [] : null, error: null }
           let saida = casa(base)
-          if (muda.tipo === 'insert') { saida = [].concat(muda.v).map(v => ({ id: 'novo' + (base.length + 1), ...v })); base.push(...saida) }
+          if (muda.tipo === 'insert' || muda.tipo === 'upsert') { saida = [].concat(muda.v).map(v => ({ id: 'novo' + (base.length + 1), ...v })); base.push(...saida) }
           else if (muda.tipo === 'update') saida.forEach(x => Object.assign(x, muda.v))
           else T[chave] = base.filter(x => !saida.includes(x))
           return { data: devolve ? (um ? copia(saida[0]) || null : copia(saida)) : null, error: null }
         }
         let d = casa(base)
-        if (faixa) d = d.slice(faixa[0], faixa[1] + 1)
+        d = faixa ? d.slice(faixa[0], faixa[1] + 1) : d.slice(0, 1000)
         return { data: um ? copia(d[0]) || null : copia(d), error: null }
       }
       const q = new Proxy({}, { get(_, k) {
         if (k === 'then') return (ok, er) => Promise.resolve(rodar()).then(ok, er)
         if (k === 'eq') return (c, v) => { filtros.push(d => d[c] === undefined ? c !== 'id' : d[c] === v); return q }
+        if (k === 'is') return (c, v) => { filtros.push(d => (d[c] ?? null) === v); return q }
         if (k === 'in') return (c, l) => { filtros.push(d => l.includes(d[c])); return q }
         if (k === 'ilike') return (c, v) => { const t = v.replace(/%/g, '').toLowerCase(); filtros.push(d => String(d[c] || '').toLowerCase().includes(t)); return q }
         if (k === 'range') return (a, b) => { faixa = [a, b]; return q }
         if (k === 'single' || k === 'maybeSingle') return () => { um = true; return q }
-        if (k === 'select') return () => { devolve = true; return q }
-        if (['insert', 'update', 'delete'].includes(k)) return v => { muda = { tipo: k, v }; return q }
+        if (k === 'select') return c => { devolve = true; if (!muda) (window.__COLUNAS || (window.__COLUNAS = {}))[nome] = c; return q }
+        if (['insert', 'update', 'delete', 'upsert'].includes(k)) return v => { muda = { tipo: k, v }; return q }
         return () => q
       } })
       return q
@@ -70,14 +71,18 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
       if (k === 'rpc') return (fn, args) => {
         if (!RPC[fn]) return o.rpc(fn, args)
         R.push({ fn, args: copia(args) })
-        return Promise.resolve(window.__ERROS[fn] ? { data: null, error: { message: window.__ERROS[fn] } } : { data: copia(RPC[fn](args || {})), error: null })
+        // como a API de verdade: lista sem .range() vem cortada em 1.000, sem aviso
+        const r = window.__ERROS[fn] ? { data: null, error: { message: window.__ERROS[fn] } } : { data: copia(RPC[fn](args || {})), error: null }, corta = (a, b) => ({ ...r, data: Array.isArray(r.data) ? r.data.slice(a, b + 1) : r.data })
+        return Object.assign(Promise.resolve(corta(0, 999)), { range: async (a, b) => corta(a, b) })
       }
       if (k === 'storage') return { from: b => ({
         createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: 'http://supabase.falso/foto-falsa/' + p })), error: null }),
         createSignedUrl: async p => ({ data: { signedUrl: 'http://supabase.falso/foto-falsa/' + p }, error: null }),
         upload: async (p, arq, op) => { if (window.__FALHA['storage.upload']) return { data: null, error: { message: window.__FALHA['storage.upload'] } }; R.push({ fn: 'storage.upload', args: { balde: b, caminho: p, tamanho: arq.size, upsert: !!(op && op.upsert) } }); return { data: { path: p }, error: null } },
+        remove: async ps => { R.push({ fn: 'storage.remove', args: ps }); const e = window.__FALHA['storage.remove']; return e ? { data: null, error: { message: e } } : { data: [], error: null } },
         getPublicUrl: p => ({ data: { publicUrl: `http://supabase.falso/storage/v1/object/public/${b}/${p}` } }),
       }) }
+      if (k === 'auth') return new Proxy(o.auth, { get: (x, m) => m === 'signInWithPassword' ? async ({ password }) => ({ data: {}, error: password === 'senha-certa' ? null : { message: 'Invalid login credentials' } }) : x[m] })
       return o[k]
     } })
   }, { tab, fontes, rpc: rpc.toString(), erros, falha, recusa, tema, EU })

@@ -266,6 +266,17 @@ test('campo: os grupos dizem de quem é a vez, com o corrigido em primeiro', asy
   await expect(page.locator('.imt-evs').last()).toContainText('Mudou: localização')
 })
 
+test('atividade criada na mesa aparece pelo nome do cadastro, na validação e no relatório', async ({ page }) => {
+  const registros = [V.registro(1, { atividade: 'ronda_a_noite' }), V.registro(2, { atividade: 'avaliacao_dano' })]
+  await V.campo(page, { tab: { registros } })
+  await expect(linha(page, 'r1')).toContainText('Ronda à noite')
+  await expect(linha(page, 'r2')).toContainText('Avaliação de dano')
+  await V.abrir(page, 'relatorios-brigadas', { fontes: { vw_registros_validacao: 'registros', atividades_campo_catalogo: 'atividades' }, tab: { registros, atividades: V.brigadas().atividades } })
+  await expect.poll(() => page.evaluate(() => [brigAtividade('ronda_a_noite'), _registros.length])).toEqual(['Ronda à noite', 2])
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => exportarCSV())])
+  expect(fs.readFileSync(await csv.path(), 'utf8')).toMatch(/Ronda à noite[\s\S]*Avaliação de dano/)
+})
+
 test('campo: validar com veredito e observação; motivo obrigatório para correção', async ({ page }) => {
   await V.campo(page)
   await abrirItem(page, 'r3')

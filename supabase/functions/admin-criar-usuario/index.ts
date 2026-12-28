@@ -24,8 +24,8 @@ Deno.serve(async (req) => {
     if (authErr || !user) return json({ error: "Token inválido" }, 401)
 
     const { data: solicitante } = await admin.from("usuarios").select("perfil, ativo").eq("id", user.id).single()
-    if (!solicitante?.ativo || !["super_admin", "gestor"].includes(solicitante.perfil)) {
-      return json({ error: "Acesso negado" }, 403)
+    if (!solicitante?.ativo || solicitante.perfil !== "super_admin") {
+      return json({ error: "Só o Super Admin cadastra usuário" }, 403)
     }
 
     const body = await req.json()
@@ -79,11 +79,7 @@ Deno.serve(async (req) => {
     if (dbErr) throw dbErr
 
     // Lotação inicial (opcional) — frente "vínculos no cadastro" de
-    // docs/acesso-por-organograma.md. Decisão do usuário: quem já pode
-    // criar a identidade inteira da pessoa (perfil/UC/cargo-texto) também
-    // pode lotá-la, mesmo sendo `gestor` — por isso isto roda aqui, com
-    // service_role, em vez de um INSERT client-side em usuario_lotacoes
-    // (cuja RLS restringe a super_admin/diretor). Melhor esforço: se
+    // docs/acesso-por-organograma.md. Melhor esforço: se
     // falhar, a criação do usuário NÃO é desfeita — o admin lota depois
     // pela aba Lotações.
     let lotacao_aviso: string | null = null

@@ -15,11 +15,8 @@
   const ANALISE  = { abrir: '.wg-trilho [data-wg="analise"]', janela: '[data-wan="desenhar"]' }
   const FERRAM   = { abrir: '.wg-trilho [data-wg="ferramentas"]', janela: '#wv-box' }
   const NOVO_PJ  = { abrir: '[data-pj="novo"]', janela: '#pj-f-titulo', fechar: '.pj-ov .modal-close' }
-  // Unidades
-  const UN_LISTA = { abrir: '[data-tab="lista"]', janela: '#tab-lista' }
-  const UN_DOCS  = { abrir: '[data-tab="documentos"]', janela: '#tab-documentos' }
-  const UN_NOVA  = { abrir: '[onclick="abrirModalUC()"]', janela: '#f-nome', fechar: '#modal-uc .modal-close' }
-  const UN_DOC   = { abrir: '[onclick="abrirModalDoc()"]', janela: '#f-titulo', fechar: '#modal-doc .modal-close' }
+  const { aba: naAba, ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
+  const UN_LISTA = naAba('uni', 'unidades'), UN_DOCS = naAba('uni', 'documentos'), UN_NOVA = nova('unic', '#uc-nome'), UN_DOC = nova('unid', '#doc-titulo')
 
   SigucAjuda.registrar({ telas: {
     'dashboard-executivo': {
@@ -113,35 +110,33 @@
       titulo: 'Unidades de Conservação', escopo: 'unidades-mesa',
       resumo: 'O cadastro das UCs do Acre: dados oficiais, quem gere cada uma e os documentos.',
       partes: [
-        { titulo: 'As duas abas', alvo: '#page-tabs', texto: '**Lista de UCs** traz o cadastro. **Documentos** guarda os planos de manejo, decretos, atas e relatórios.' },
-        { titulo: 'Filtros', alvo: '#tab-lista .filter-bar', dentro: UN_LISTA, texto: 'A lista abre só com as UCs **estaduais**. Para ver as outras, mude o filtro para **Todas as esferas**.' },
-        { titulo: 'Gestor(a) da UC', alvo: '#tab-lista table', dentro: UN_LISTA, texto: 'É quem recebe os avisos de CAR novo e vê as demandas ao IMAC daquela UC. **Sem gestor definido**, em vermelho, quer dizer que ninguém está recebendo.' },
-        { titulo: 'Documentos', alvo: '#arvore', dentro: UN_DOCS, texto: 'Ficam separados por UC e por tipo. Clique num documento para ler sem sair da tela.' },
+        { titulo: 'As duas abas', alvo: '.imt-modos', texto: '**Unidades** traz o cadastro. **Documentos** guarda os planos de manejo, decretos, atas e relatórios.' },
+        { titulo: 'O que falta', alvo: '#unic-grupos', dentro: UN_LISTA, texto: 'A lista começa pelas UCs com alguma pendência. **Falta gestor(a)** vem primeiro.' },
+        { titulo: 'Gestor(a) da UC', alvo: '#unic-ficha', dentro: ficha('unic'), texto: 'É quem recebe os avisos de CAR novo e vê as demandas ao IMAC daquela UC. Só a chefia pode trocar.' },
+        { titulo: 'Documentos', alvo: '#unid-grupos', dentro: UN_DOCS, texto: 'Ficam separados por UC. Clique num deles e depois em abrir: o arquivo aparece em outra aba do navegador.' },
       ],
       palavras: ['uc', 'grupo_uc', 'esfera', 'imac'],
       guias: [
-        { slug: 'uc-achar', titulo: 'Encontrar uma UC e os documentos dela', icone: 'search', versao: 1, passos: [
-          { titulo: 'Procure pelo nome', alvo: '#busca-uc', dentro: UN_LISTA, acao: 'escrever', texto: 'Escreva parte do nome da UC, o código ou o nome do gestor.', faca: 'escreva o nome.' },
-          { titulo: 'Não apareceu?', alvo: '#fil-esfera', dentro: UN_LISTA, texto: 'A lista começa só com as estaduais. Escolha **Todas as esferas** para incluir as federais, municipais e privadas.' },
-          { titulo: 'Abra os documentos', alvo: '[data-tab="documentos"]', dentro: UN_LISTA, acao: 'clique', texto: 'Os documentos ficam na outra aba.', faca: 'clique em **Documentos**.' },
-          { titulo: 'Filtre pela UC', alvo: '#fil-uc-lista', dentro: UN_DOCS, texto: 'Escolha a UC na lista. Dá para filtrar também pelo tipo, como **Plano de Manejo**.' },
-          { titulo: 'Leia ou baixe', alvo: '#arvore', dentro: UN_DOCS, texto: 'Clique no documento para ler. O botão **Baixar** guarda o arquivo no computador.' },
+        { slug: 'uc-achar', titulo: 'Encontrar uma UC e os documentos dela', icone: 'search', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Procure', alvo: '#uni-unidades .imt-busca', dentro: UN_LISTA, texto: 'Escreva parte do nome da UC, o código, o município ou o nome de quem gere.' },
+          { titulo: 'Veja só as federais', alvo: '#uni-unidades', dentro: UN_LISTA, texto: 'O botão **Filtros** separa por esfera, grupo e categoria. As estaduais vêm sempre primeiro.' },
+          { titulo: 'Abra a UC', alvo: '#unic-ficha', dentro: ficha('unic'), texto: 'A ficha mostra os dados, quem gere e, mais abaixo, os documentos daquela UC.' },
         ] },
-        { slug: 'uc-cadastrar', titulo: 'Cadastrar uma UC', icone: 'plus', versao: 1, requer: '[onclick="abrirModalUC()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalUC()"]', dentro: UN_LISTA, acao: 'clique', texto: 'Antes, busque na lista para ter certeza de que a UC ainda não existe.', faca: 'clique em **Nova UC**.', nota: 'Para corrigir uma UC que já existe, use **Editar** na linha dela. Os campos são os mesmos.' },
-          { titulo: 'Nome oficial', alvo: '#f-nome', dentro: UN_NOVA, acao: 'escrever', texto: 'Escreva o nome como está no ato de criação.', faca: 'escreva o nome.' },
-          { titulo: 'Categoria', alvo: '#f-categoria', dentro: UN_NOVA, texto: 'Ao escolher a categoria, o **grupo** é preenchido sozinho.' },
-          { titulo: 'Área e ato de criação', alvo: '#f-area', dentro: UN_NOVA, texto: 'Preencha a área em hectares e, ao lado, o decreto ou a lei que criou a UC.' },
-          { titulo: 'Gestor(a) da UC', alvo: '#f-gestor', dentro: UN_NOVA, texto: 'Escolha a pessoa responsável. Só a chefia pode mudar este campo; para os demais, ele fica travado.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-uc', dentro: UN_NOVA, texto: 'Confira e clique em **Salvar**. Os campos com * são obrigatórios.', nota: 'O guia não salva por você. Para desistir, feche no X.' },
+        { slug: 'uc-cadastrar', titulo: 'Cadastrar uma UC', icone: 'plus', versao: 2, requer: '[data-cad-novo="unic"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="unic"]', dentro: UN_LISTA, acao: 'clique', texto: 'Antes, busque na lista para ter certeza de que a UC ainda não existe.', faca: 'clique em **Nova unidade**.', nota: 'Para corrigir uma UC que já existe, abra a ficha dela e clique em **Editar**.' },
+          { titulo: 'Nome oficial', alvo: '#uc-nome', dentro: UN_NOVA, acao: 'escrever', texto: 'Escreva o nome como está no ato de criação.', faca: 'escreva o nome.' },
+          { titulo: 'Categoria', alvo: '#uc-categoria', dentro: UN_NOVA, texto: 'Ao escolher a categoria, o **grupo** é preenchido sozinho.' },
+          { titulo: 'Área e ato de criação', alvo: '#uc-area_ha', dentro: UN_NOVA, texto: 'Preencha a área em hectares e, mais abaixo, o decreto ou a lei que criou a UC.' },
+          { titulo: 'Gestor(a) da UC', alvo: '#uc-gestor_id', dentro: UN_NOVA, texto: 'Escolha a pessoa responsável. Só a chefia pode mudar este campo; para os demais, ele fica travado.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: UN_NOVA, texto: 'Confira e clique em **Salvar**. Os campos com * são obrigatórios.', nota: 'O guia não salva por você. Para desistir, feche no X.' },
         ] },
-        { slug: 'uc-documento', titulo: 'Adicionar um documento', icone: 'upload', versao: 1, requer: '[onclick="abrirModalDoc()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirModalDoc()"]', dentro: UN_DOCS, acao: 'clique', texto: 'Tenha em mãos o endereço (link) do arquivo. O Sigabio guarda o link, não o arquivo.', faca: 'clique em **Adicionar**.' },
-          { titulo: 'Título', alvo: '#f-titulo', dentro: UN_DOC, acao: 'escrever', texto: 'Use um nome que qualquer pessoa entenda, com o ano se houver.', faca: 'escreva o título.' },
-          { titulo: 'Tipo e UC', alvo: '#f-tipo', dentro: UN_DOC, texto: 'Escolha o tipo e a UC. Sem UC, ele entra como documento institucional.' },
-          { titulo: 'Visível ao público?', alvo: '#f-publico', dentro: UN_DOC, texto: 'Deixe em **Não** se tiver nome, CPF ou assunto interno.' },
-          { titulo: 'Endereço do arquivo', alvo: '#f-url', dentro: UN_DOC, texto: 'Cole o link completo, começando com https.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-doc', dentro: UN_DOC, texto: 'Confira e clique em **Salvar**.', nota: 'O guia não salva por você.' },
+        { slug: 'uc-documento', titulo: 'Adicionar um documento', icone: 'upload', versao: 2, requer: '[data-cad-novo="unid"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="unid"]', dentro: UN_DOCS, acao: 'clique', texto: 'Tenha em mãos o endereço (link) do arquivo. O Sigabio guarda o link, não o arquivo.', faca: 'clique em **Novo documento**.' },
+          { titulo: 'Título', alvo: '#doc-titulo', dentro: UN_DOC, acao: 'escrever', texto: 'Use um nome que qualquer pessoa entenda, com o ano se houver.', faca: 'escreva o título.' },
+          { titulo: 'Tipo e UC', alvo: '#doc-tipo', dentro: UN_DOC, texto: 'Escolha o tipo e a UC. Sem UC, ele entra como documento institucional.' },
+          { titulo: 'Endereço do arquivo', alvo: '#doc-arquivo_url', dentro: UN_DOC, texto: 'Cole o link completo, começando com https.' },
+          { titulo: 'Visível ao público?', alvo: '#doc-publico', dentro: UN_DOC, texto: 'Deixe desmarcado se tiver nome, CPF ou assunto interno.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: UN_DOC, texto: 'Confira e clique em **Salvar**.', nota: 'O guia não salva por você.' },
         ] },
       ],
     },

@@ -191,10 +191,3 @@ test('filtros da fila e da conferência ficam no endereço', async ({ page }) =>
   const n = await page.locator('#ag-grupos .imt-linha').count();
   await expect(page.locator('#ag-recorte')).toContainText(`${n} de ${COLETAS.length}`);
 });
-
-test('aba do cadastro de pontos também vai no endereço', async ({ page }) => {
-  await abrirMesa(page, 'agua-pontos', { coletas: [], busca: '#labs' });
-  await expect(page.locator('#tab-labs')).toHaveAttribute('aria-selected', 'true');
-  await page.click('#tab-equip');
-  await expect(page).toHaveURL(/#equip$/);
-});

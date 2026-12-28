@@ -45,7 +45,7 @@ const ApiMonitor = (() => {
     { teste: u => _ehHostSupabase(u),            nome: 'Banco de dados (Supabase)',
       solucao: 'Falha ao consultar o banco de dados. Verifique sua conexão. Se persistir, a base pode estar em manutenção — avise a equipe técnica.' },
     { teste: u => /\/api\//.test(u),             nome: 'API interna',
-      solucao: 'Um serviço interno respondeu com erro. Se o problema continuar, abra a Saúde do Sistema para diagnosticar.' },
+      solucao: 'Um serviço interno respondeu com erro. Se continuar, avise a equipe técnica.' },
   ];
 
   function _classificarFonte(url) {
@@ -121,6 +121,11 @@ const ApiMonitor = (() => {
     return c;
   }
 
+  // Só o Super Admin abre a Saúde do Sistema. Página pública ou conta ainda não lida: sem link, o aviso sai igual.
+  function _ehSuperAdmin() {
+    try { return appState.perfil === 'super_admin'; } catch { return false; }
+  }
+
   function _card({ titulo, motivo, solucao }) {
     const c = _container();
     while (c.children.length >= MAX_CARDS) c.removeChild(c.firstChild);
@@ -143,10 +148,10 @@ const ApiMonitor = (() => {
           <div style="font-size:13px;font-weight:700;color:#111827;line-height:1.3">${_esc(titulo)}</div>
           <div style="font-size:12px;color:#B91C1C;margin-top:2px">${_esc(motivo)}</div>
           <div style="font-size:12px;color:#4B5563;margin-top:6px;line-height:1.5">${_esc(solucao)}</div>
-          <a href="/pages/saude-sistema.html" style="display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:12px;font-weight:600;color:#047857;text-decoration:none">
+          ${_ehSuperAdmin() ? `<a href="/pages/saude-sistema.html" style="display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:12px;font-weight:600;color:#047857;text-decoration:none">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             Abrir Saúde do Sistema
-          </a>
+          </a>` : ''}
         </div>
         <button aria-label="Fechar" style="background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:18px;line-height:1;padding:0 2px;flex-shrink:0">×</button>
       </div>`;

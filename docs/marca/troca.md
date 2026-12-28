@@ -31,7 +31,7 @@ Rodar os dois scripts de novo. `tests/marca.test.js` reprova texto visível com 
 ## No dia da troca
 
 1. **`main`**: publica o site e gera os quatro aplicativos novos. O ícone e o nome no celular só mudam quando a pessoa instala o aplicativo novo;
-   dentro do Frota, as telas se atualizam sozinhas.
+   até lá o antigo continua funcionando. O Frota também pede o aplicativo novo: ícone e nome mudam a parte nativa, e o pacote de telas só serve nela.
 2. **Banco** (uma migration, conferida com a lista abaixo no dia):
    - `config_sistema.dados.protocolo_formato` e `gerar_protocolo_relatorio()`: os protocolos novos saem `SIGABIO-ANO-NÚMERO`. Os já emitidos não mudam.
    - Mensagens e textos em `_pesq_email`, `car_sicar_comparar`, `despachar_*` (sete), `solicitar_complementacao`, `submeter_pesquisa_*`,

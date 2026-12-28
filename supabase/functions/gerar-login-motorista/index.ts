@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+import { recusaDaConta } from "../_shared/conta.ts"
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -49,13 +50,16 @@ async function provisionar(admin: ReturnType<typeof createClient>, mot: Mot, ema
     const jaExiste = createErr.status === 422 || /already.*(registered|exists)/i.test(createErr.message)
     if (!jaExiste) throw createErr
 
-    // E-mail já existe no Auth — adota cadastros órfãos/incompletos, mas
-    // nunca uma conta que já pertence a outra pessoa do sistema
+    // E-mail já existe no Auth: só aproveita conta sem dono (_shared/conta.ts)
     const idExistente = await obterIdAuthPorEmail(admin, email)
     if (!idExistente) throw new Error(`${email}: já registrado no Auth, mas não encontrado`)
 
-    const { data: outroMot } = await admin.from("frota_motoristas").select("id").eq("usuario_id", idExistente).neq("id", mot.id).maybeSingle()
-    if (outroMot) throw new Error(`${email}: já vinculado a outro motorista`)
+    const recusa = await recusaDaConta(admin, idExistente, {
+      tabela: "frota_motoristas", id: mot.id,
+      aceitaUsuario: () => email === `${cpfDigitos}@${DOMINIO_CPF}`,   // o login feito com o CPF desta mesma ficha
+      saida: "Use outro e-mail ou ligue o motorista à conta que já existe.",
+    })
+    if (recusa) throw new Error(`${email}: ${recusa}`)
 
     const { error: updErr } = await admin.auth.admin.updateUserById(idExistente, {
       password: senha, email_confirm: true, user_metadata: { nome: mot.nome },

@@ -318,13 +318,7 @@ function alternarAuto(ativo) {
 ;(async function () {
   const usuario = await carregarUsuario();
   if (!usuario) { window.location.href = '../index.html'; return; }
-  if (!['super_admin', 'gestor'].includes(usuario.perfil)) {
-    document.getElementById('app').innerHTML =
-      gerarLayout('Saúde do Sistema', 'saude-sistema') +
-      `<div class="card saude-restrito"><p>Acesso restrito a administradores e gestores.</p></div></div></div></div>`;
-    carregarLogosSidebar();
-    return;
-  }
+  if (usuario.perfil !== 'super_admin') { window.location.href = 'dashboard.html'; return; }
 
   document.getElementById('app').innerHTML =
     gerarLayout('Saúde do Sistema', 'saude-sistema') +

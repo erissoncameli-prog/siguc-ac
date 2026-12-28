@@ -24,8 +24,8 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Token inválido" }), { status: 401, headers: { ...CORS, "Content-Type": "application/json" } })
     }
 
-    const { data: perfil } = await admin.from("usuarios").select("perfil").eq("id", user.id).single()
-    if (perfil?.perfil !== "super_admin") {
+    const { data: solicitante } = await admin.from("usuarios").select("perfil, ativo").eq("id", user.id).single()
+    if (!solicitante?.ativo || solicitante.perfil !== "super_admin") {
       return new Response(JSON.stringify({ error: "Acesso negado" }), { status: 403, headers: { ...CORS, "Content-Type": "application/json" } })
     }
 

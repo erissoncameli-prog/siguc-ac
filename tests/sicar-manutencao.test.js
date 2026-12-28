@@ -67,6 +67,17 @@ test('aviso na tela: título, previsão e, em outra falha, o texto de sempre', a
   await page.evaluate(() => fetch('/api/car-proxy?url=x'));
   await expect(card).toContainText('Falha em CAR / SICAR');
   await expect(card).toContainText('HTTP 500');
+  await expect(card.locator('a')).toHaveCount(0);   // sem conta lida, sem link
+
+  // O caminho para a Saúde do Sistema é só do Super Admin
+  for (const [perfil, links] of [['gestor', 0], ['super_admin', 1]]) {
+    await page.reload();
+    await page.evaluate(p => { window.appState = { perfil: p }; }, perfil);
+    await page.addScriptTag({ path: 'js/api-monitor.js' });
+    await page.evaluate(() => fetch('/api/car-proxy?url=x'));
+    await expect(card).toContainText('HTTP 500');
+    await expect(card.locator('a[href*="saude-sistema"]')).toHaveCount(links);
+  }
 });
 
 test('Saúde do Sistema consulta o SICAR de verdade e não o repete a cada atualização', async ({ page }) => {

@@ -926,7 +926,9 @@ saiu do cliente e entrou na Edge Function `admin-criar-usuario`
 (versão 18), que já roda com `service_role` (ignora RLS) — em vez de
 replicar essa regra em JS, ela nasce correta ali. Melhor esforço: se a
 lotação falhar, a criação do usuário não é desfeita, e a resposta
-carrega `aviso` para a tela mostrar.
+carrega `aviso` para a tela mostrar. **Revisto em 28/12/2026**: só o
+Super Admin cadastra usuário e muda perfil (migration 437), então a
+lotação no cadastro também é dele.
 
 Consequência registrada: `gestor` agora tem, por este caminho
 específico, uma capacidade que não tem em nenhuma outra tela do

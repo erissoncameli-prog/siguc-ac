@@ -26,7 +26,8 @@ const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8')
 // Conteúdo carregado fora do navegador
 const conteudo = { telas: {}, palavras: {} }
 {
-  const SigucAjuda = { registrar: p => { Object.assign(conteudo.telas, p.telas || {}); Object.assign(conteudo.palavras, p.palavras || {}) } }
+  const pecas = new Function('document', 'return ' + ler('js/ajuda.js').match(/const PECAS = (\{[\s\S]*?\n  \})/)[1])({ querySelector: () => null })
+  const SigucAjuda = { pecas, registrar: p => { Object.assign(conteudo.telas, p.telas || {}); Object.assign(conteudo.palavras, p.palavras || {}) } }
   for (const f of fs.readdirSync(path.join(RAIZ, 'js/ajuda'))) new Function('SigucAjuda', ler('js/ajuda/' + f))(SigucAjuda)
 }
 const TELAS = Object.keys(new Function('return ' + ler('js/ajuda.js').match(/const TELAS = (\{[^}]*\})/)[1])())
@@ -88,10 +89,14 @@ test('conteúdo completo, alvos existem e nenhum passo clica em botão que grava
     const html = ler(`pages/${t}.html`)
     const scripts = [...html.matchAll(/src="\.\.\/(js\/[^"?]+)"/g)].map(m => ler(m[1])).join('\n')
     // os ids da peça comum nascem do nome que cada tela dá a ela
-    const codigo = layout + html + scripts + [...scripts.matchAll(/(?:imtCriar\(|aguaFilaMontar\([^{]*)\{\s*id: '(\w+)'/g)].map(m => ler('js/lista-detalhe.js').replaceAll('${id}', m[1])).join('\n')
+    const pref = (/id: '(\w+)' \+ id/.exec(scripts) || [])[1]
+    const montados = pref ? [...scripts.matchAll(/comum\('(\w+)'/g)].map(m => [0, pref + m[1]]) : [...scripts.matchAll(/\{ id: '(\w+)', tabela/g)]
+    const codigo = layout + html + scripts + [...montados, ...scripts.matchAll(/(?:imtCriar\(|cadTela\(|aguaFilaMontar\([^{]*)\{\s*(?:\.\.\.comum, )?id: '(\w+)'/g)].map(m => ler('js/lista-detalhe.js').replaceAll('${id}', m[1])).join('\n')
     const passos = [...c.partes, ...c.guias.flatMap(g => g.passos)]
     for (const p of passos) for (const sel of [p.alvo, p.clicavel, ...Object.values(p.dentro || {})].filter(Boolean)) {
-      const existe = sel.split(',').some(s => [...s.matchAll(/[#.]([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(m => codigo.includes(m[1] || m[2]) && (!m[3] || codigo.includes(m[3]))))
+      // campo dos cadastros (js/cadastro.js): #<prefixo>-<coluna>; a tela real confere em ajuda-telas
+      const tem = x => codigo.includes(x) || /^[a-z]+-\w+$/.test(x) && codigo.includes(`'${x.split('-')[0]}'`) && codigo.includes(x.split('-')[1])
+      const existe = sel.split(',').some(s => [...s.matchAll(/[#.]([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(m => tem(m[1] || m[2]) && (!m[3] || codigo.includes(m[3]))))
       expect(existe, `${t} · "${p.titulo}": ${sel}`).toBe(true)
     }
     for (const p of passos) for (const sel of [/clique/.test(p.acao || '') && p.alvo, p.dentro && p.dentro.abrir].filter(Boolean)) {

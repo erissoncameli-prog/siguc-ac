@@ -85,10 +85,11 @@ function brigadas() {
     especies: [{ id: 'e1', nome_cientifico: 'Bradypus variegatus', nomes_populares: ['Preguiça-comum'], classe: 'mamifero', ameacada: false, ativo: true }, { id: 'e2', nome_cientifico: 'Boa constrictor', nomes_populares: ['Jiboia'], classe: 'reptil', ameacada: false, ativo: true }],
     areas: [{ id: 'ar1', registro_id: 'r3', geom: quadrado(-69.51, -9.51, .006), area_ha: 43.5, descricao: 'Margem do igarapé', metodo: 'manual', criado_por_nome: 'Pessoa de Teste' }],
     perimetros: [{ id: 'r3', g: quadrado(-69.502, -9.502, .003) }],
+    atividades: [{ id: 'a1', slug: 'fogo', label: 'Combate a fogo', ativo: true }, { id: 'a2', slug: 'ronda_a_noite', label: 'Ronda à noite', ativo: false }],
   }
 }
 const campo = (page, op = {}) => B.abrir(page, 'validacao-campo', {
-  fontes: { vw_registros_validacao: 'registros', registro_fauna: 'fauna', registro_participantes: 'gente', especies_fauna: 'especies' },
+  fontes: { vw_registros_validacao: 'registros', registro_fauna: 'fauna', registro_participantes: 'gente', especies_fauna: 'especies', atividades_campo_catalogo: 'atividades' },
   rpc: (T, achar) => ({
     registro_geojson: a => { const r = achar('registros', a.p_id), p = achar('perimetros', a.p_id); return { ponto: r.lat == null ? null : { type: 'Point', coordinates: [r.lng, r.lat] }, perimetro: p.g || null, perimetro_validado: p.v || null, area_estimada_ha: r.area_estimada_ha, area_medida_ha: r.area_medida_ha, area_validada_ha: r.area_validada_ha } },
     focos_proximos_registro: a => a.p_registro_id === 'r3' ? { total: 2, focos: [{ lat: -9.501, lon: -69.503, fonte: 'FIRMS', data: '2026-12-13', dist_m: 340 }, { lat: -9.498, lon: -69.499, fonte: 'FIRMS', data: '2026-12-14', dist_m: 250 }] } : { total: 0, focos: [] },

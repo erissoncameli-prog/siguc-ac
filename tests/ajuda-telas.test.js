@@ -31,11 +31,18 @@ const TABELAS = {
 const { coleta } = require('./fixtures/agua-mesa.js')
 const F = require('./fixtures/frota-mesa.js')
 const V = require('./fixtures/validacoes.js')
+const C = require('./fixtures/cadastros.js')
+const FC = require('./fixtures/frota-cadastros.js')
+const AC = require('./fixtures/agua-cadastros.js')
+const SO = require('./fixtures/socio-mesa.js').tabelas()
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
   'frota-solicitar': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] }, 'frota-viagens': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] },
   'frota-manutencao': { vw_frota_comunicados_manutencao: [F.comunicado('c1')] }, 'frota-abastecimentos': { vw_frota_abastecimentos_detalhe: [F.abastecimento('b1')] },
+  'frota-veiculos': C.porTabela(FC.veiculos), 'frota-contratos': C.porTabela(FC.contratos), 'frota-inspecoes': C.porTabela(FC.inspecoes),
+  'agua-pontos': C.porTabela(AC.pontos), 'rh-estacoes': C.porTabela(AC.estacoes), 'usuarios': C.porTabela(C.usuarios), 'unidades': C.porTabela(C.unidades), 'estrutura-organizacional': C.porTabela(C.estrutura),
+  'admin-brigadas': C.porTabela(C.brigadas), 'admin-biomonitor': C.porTabela(C.biomonitor), 'biomonitor-bercarios': C.porTabela(C.bercarios),
   'configuracoes': { config_sistema: [{ dados: { tela_inicial: { itens: [{ tipo: 'foto', url: '/data/tela-inicial/sagui-imperador.webp', legenda: 'Sagui', credito: 'Autor' }] } } }] },
   'validacao-campo': { vw_registros_validacao: V.brigadas().registros }, 'biomonitor-validacao': { vw_ninhos_validacao: V.praias().ninhos },
   'biomonitor-equipamentos': { vw_biomonitor_equipamentos_status: V.patrimonio().equip, vw_biomonitor_cautelas_detalhe: V.patrimonio().cautelas },
@@ -51,28 +58,29 @@ const RPCS = {
     processos: [], empenhos: [], pagamentos: [], importacoes: [], prazos: [], textos: [], evidencias: [] },
   asl_dados: { pode_editar: true, nomes: {}, pendencias: [], anterior: null, planilha: { id: 'a', nome: 'teste.xlsx', enviada_em: '2026-01-01T12:00:00Z', demandas: [
     { c: '0001', nome: 'Demanda de teste', atividade: 'Teste', planejado: 1000, realizado: 100, linha: '1', inicio: '', fim: '', situacao: 'Em andamento', docs: [['TDR', 'N/A']], espera: '', itens: [] }] } },
-  socio_catalogo: [{ id: 's1', codigo: 'TESTE', titulo: 'Questionário de teste', finalidade: 'Teste', unidade_analise: 'domicilio', ativo: true, departamento_sigla: 'DEP', departamento_nome: 'Departamento' }],
-  socio_meus_departamentos: [{ unidade_org_id: 'd1', sigla: 'DEP', nome: 'Departamento', origem: 'lotacao' }],
+  socio_catalogo: [SO.cat[0]], socio_meus_departamentos: SO.deps, socio_campanhas_resumo: SO.camps, socio_pessoas_do_departamento: SO.pessoas, socio_campanha_equipe: SO.equipe,
+  socio_app_pacote: { municipios: SO.municipios, ucs: SO.ucs }, socio_fichas_lista: SO.fichas.filter(f => !f.treino), socio_ficha_detalhe: { ficha: { ...SO.fichas[1], instrumento_id: 'q1', respostas: {}, linhas: [], alertas: [] }, questionario: { versao: 1, estrutura: SO.estrutura[0].v }, pode_gerir: true, fotos: [], historico: [] },
+  socio_indicadores: { minimo: 5, suprimido: true, n_fichas: 2, n_recusas: 0, n_aguardando: 0, por_municipio: [] },
 }
 const TELAS = {
-  'dashboard-executivo': '.nivel-tabs', 'unidades': '#tab-lista tbody tr', 'painel-ucs': '#pucs-ranking',
+  'dashboard-executivo': '.nivel-tabs', 'unidades': '#unic-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
   'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
-  'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#tbody-fontes',
-  'frota-veiculos': '#aba-veiculos', 'frota-inspecoes': '#tbody-itens', 'frota-desempenho': '#tbody-pendentes',
-  'validacao-campo': '#vca-grupos .imt-linha', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#aba-brigadas',
-  'biomonitor-validacao': '#bnv-grupos .imt-linha', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#stats-bar > *', 'biomonitor-equipamentos': '#beqm-grupos .imt-linha',
-  'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#aba-grupos',
-  'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
-  'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhe-lista', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
-  'socio-questionarios': '#aba-catalogo', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
-  'usuarios': '#us-kpis', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#tab-cargos', 'configuracoes': '#pane-privacidade',
+  'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#fcoc-grupos .imt-linha',
+  'frota-veiculos': '#fvei-grupos .imt-linha', 'frota-inspecoes': '#fisf-area > *', 'frota-desempenho': '#tbody-pendentes',
+  'validacao-campo': '#vca-grupos .imt-linha', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#abrb-grupos .imt-linha',
+  'biomonitor-validacao': '#bnv-grupos .imt-linha', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#ber-grupos .imt-linha', 'biomonitor-equipamentos': '#beqm-grupos .imt-linha',
+  'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#bammonitores-grupos .imt-linha',
+  'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aptp-grupos .imt-linha', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
+  'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhee-grupos .imt-linha', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
+  'socio-questionarios': '#socq-grupos .imt-linha', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
+  'usuarios': '#usr-grupos .imt-linha', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#ests-grupos .imt-linha', 'configuracoes': '#pane-privacidade',
   'saude-sistema': '#saude-essenciais > *', 'meus-dados': '#lgpd-md-root',
 }
 // Passos que prometem um alvo que só existe depois de uma ação da pessoa (resultado do SICAR, ponto no mapa, lista aberta).
 const SEM_ALVO = {
   'laudos-lote': ['Confira a lista'],
-  'boletim-fazer': ['Data', 'Avisos'], 'socio-pedir': ['Para quê', 'Até quando', 'Agora é com você'],
+  'boletim-fazer': ['Data', 'Avisos'],
   'campo-validar': ['Agora é com você'],
   'ninhos-transferir': ['Confira os números', 'Agora é com você'],
   'frota-aprovar': ['Escolha o veículo', 'Escolha o motorista', 'Agora é com você'],
@@ -113,7 +121,9 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
       return new Proxy(c, { get(o, k) {
         if (k === 'rpc') return (fn, args) => {
           if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach/.test(fn)) window.__GRAVOU.push(fn)
-          return fn in rpcs ? Promise.resolve({ data: structuredClone(rpcs[fn]), error: null }) : o.rpc(fn, args)
+          if (!(fn in rpcs)) return o.rpc(fn, args)
+          const r = { data: structuredClone(rpcs[fn]), error: null }
+          return Object.assign(Promise.resolve(r), { range: async de => de ? { ...r, data: [] } : r })
         }
         if (k === 'from') return t => {
           let n = 0, um = false
@@ -129,7 +139,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
         return o[k]
       } })
     }
-  }, [tema, { ...TABELAS, ...DA_TELA[tela] }, RPCS])
+  }, [tema, { ...TABELAS, ...DA_TELA[tela], ...(usuario && { usuarios: [usuario] }) }, RPCS])
   await page.goto(`${BASE}/pages/${tela}.html`)
   await page.locator(TELAS[tela]).first().waitFor({ state: 'attached', timeout: 20000 })
   if (tela === 'mapa') await page.waitForFunction(() => typeof _wg !== 'undefined' && _wg.mapa && document.querySelector('[data-moc="nova"]'), null, { timeout: 20000 })
@@ -184,13 +194,13 @@ test('"Fazer comigo": cadastrar UC, cadastrar pesquisa e criar projeto avançam 
   test.setTimeout(90000)
   await abrir(page, 'unidades')
   await abrirAjuda(page); await guia(page, 'uc-cadastrar', true).click()
-  await page.locator('[onclick="abrirModalUC()"]').click()
+  await page.locator('[data-cad-novo="unic"]').click()
   await expect(titulo(page)).toHaveText('Nome oficial')
   await page.keyboard.type('Parque')
-  await expect(page.locator('#f-nome')).toHaveValue('Parque')
+  await expect(page.locator('#uc-nome')).toHaveValue('Parque')
   await expect(prox(page)).toHaveText('Continuar')
   await page.keyboard.press('Escape')
-  await expect(page.locator('#f-nome')).toBeVisible()          // Esc fechou só o guia
+  await expect(page.locator('#uc-nome')).toBeVisible()          // Esc fechou só o guia
   expect(await gravou(page)).toEqual([])
 
   const p2 = await context.newPage()
@@ -261,12 +271,11 @@ test('Administrar Frota: a ajuda acompanha a aba, o guia abre a aba em tela inte
   await expect(guia(page, 'frota-nova-os')).toHaveCount(0)
   await guia(page, 'frota-contrato', true).click()
   await page.waitForURL(/frota-contratos\.html/)
-  await expect(titulo(page)).toHaveText('A fonte já existe?', { timeout: 15000 })
-  await prox(page).click()
-  await page.locator('[onclick="abrirContrato(null)"]').click()
+  await expect(titulo(page)).toHaveText('Abra o contrato', { timeout: 15000 })
+  await page.locator('[data-cad-novo="fcoc"]').click()
   await expect(titulo(page)).toHaveText('Número')
   await page.keyboard.press('Escape')
-  await page.locator('#modal-contrato .modal-close').click()
+  await page.locator('.imt-janela .modal-close').click()
   await abrirAjuda(page)
   await page.getByRole('link', { name: 'Voltar para Administrar Frota' }).click()
   await expect(page.locator('#fa-tab-contratos')).toHaveAttribute('aria-selected', 'true')

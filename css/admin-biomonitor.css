@@ -1,0 +1,10 @@
+/* Administrar Biomonitor: só o mapa (o resto é da peça comum, css/lista-detalhe.css). Prefixo bam-. */
+.bam-mapa-cartao { padding: 0; overflow: hidden; }
+.bam-mapa-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 16px; }
+#bam-mapa-geral { height: 68vh; min-height: 360px; }
+.bam-desenho-botoes .btn[hidden] { display: none; }
+#bam-desenho { height: 46vh; min-height: 300px; margin: 10px 0; border-radius: var(--r-ctl, 10px); }
+.cad-itens .bam-meta { flex: none; width: 96px; }
+.leaflet-container .btn-secondary { font-size: 12.5px; }
+.bam-alfinete { color: #0A1A0F; }
+.bam-alfinete svg { width: 32px; height: 32px; fill: #F0CB6A; }

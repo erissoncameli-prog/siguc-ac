@@ -1,21 +1,16 @@
-/* ── Qualidade da Água · telas de cadastro e lançamento (agua-laudos, agua-conferencia, agua-pontos) ──
+/* ── Qualidade da Água · telas de cadastro e lançamento (agua-laudos, agua-conferencia, agua-campanha, agua-pontos) ──
    Visual da mesa (Parte 4 de docs/visual/plano.md): body.mesa + css/mesa.css. Peças comuns às três
    telas; só tokens; prefixo aq-. Aviso = texto colorido em cartão neutro (sem caixa tingida). */
 
 .form-section-label { font-size: 12.5px; font-weight: 700; color: var(--cinza-800); padding: 8px 0 4px; margin-bottom: 10px;
   border-bottom: 1px solid var(--borda); }
 
-.aq-intro { color: var(--cinza-500); font-size: 13px; margin: 0 0 16px; max-width: 860px; line-height: 1.55; }
 .aq-contexto { font-size: 12px; color: var(--cinza-500); margin-bottom: 12px; }
 .aq-sem-dado { font-size: 12px; color: var(--cinza-400); }
 .aq-vazio { text-align: center; padding: 24px; color: var(--cinza-400); }
-.aq-pequeno { font-size: 12px; }
-.aq-sub { color: var(--cinza-400); font-size: 11px; }
-.aq-footer-entre { justify-content: space-between; flex-wrap: wrap; }
 .modal.aq-modal-680 { max-width: 680px; }
 .modal.aq-modal-760 { max-width: 760px; }
-.modal.aq-modal-520 { max-width: 520px; }
-.aq-mt8 { margin-top: 8px; } .aq-mt12 { margin-top: 12px; } .aq-mt16 { margin-top: 16px; }
+.aq-mt8 { margin-top: 8px; } .aq-mt12 { margin-top: 12px; }
 .aq-mb16 { margin-bottom: 16px; }
 
 
@@ -140,18 +135,17 @@ body.mesa .na-coluna .imt-btn-ouro { width: auto; min-height: 44px; padding: 0 1
 .aq-arq-det { color: var(--cinza-500); }
 .aq-arq-res:empty { display: none; }
 
-/* ── cadastro (agua-pontos.html) ── */
-.aq-mapa-ponto { height: 240px; border-radius: var(--raio); overflow: hidden; border: 1px solid var(--borda); margin-bottom: 12px; }
+/* ── pontos e laboratórios (js/agua-pontos*.js): etiquetas, capacitação e a folha do gabarito ── */
+.apt-cartao { padding: 18px; margin-bottom: 16px; max-width: 980px; }
+.apt-busca { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; margin: 14px 0; }
+.apt-busca > div { flex: 0 1 170px; } .apt-busca > .apt-busca-larga { flex: 1 1 240px; }
+.apt-busca .btn { min-height: 44px; }
+#etq-btn-gerar { margin-top: 14px; min-height: 44px; }
+.apt-pagina { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; }
+.apt-pagina .imt-nota { flex: 1 1 180px; margin: 0; }
+.apt-pagina svg.apt-folha { flex: 0 0 200px; width: 200px; height: auto; border-radius: 4px; }   /* papel: branco nos dois temas */
 .aq-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .aq-check input { width: auto; }
-.aq-mb6 { margin-bottom: 6px; }
-.aq-json { font-size: 12px; }
-.aq-json-prev { font-size: 11.5px; color: var(--cinza-500); margin-top: 4px; }
-.aq-sel { max-width: 260px; }
-.aq-data { max-width: 160px; }
-.aq-th-check { width: 36px; }
-.aq-acoes-fim { display: flex; justify-content: flex-end; margin: 12px 0 28px; }
-.aq-sub-bloco { font-size: 11.5px; color: var(--cinza-500); }
 .aq-ok-txt { color: var(--sucesso); }
 .aq-erro-txt { color: var(--erro); }
 .aq-alerta-txt { color: var(--aviso); font-weight: 600; }

@@ -251,7 +251,7 @@ function _perfilPainelDados(u, temFoto) {
       <div class="pf-campo">
         <label class="pf-lbl">E-mail de acesso</label>
         <input class="pf-inp" value="${esc(u.email || '')}" readonly>
-        <div class="pf-ajuda">Troca de e-mail é feita em Usuários.</div>
+        <div class="pf-ajuda">Para trocar, peça ao Super Admin.</div>
       </div>
       <div class="pf-campo">
         <label class="pf-lbl">Perfil de acesso</label>

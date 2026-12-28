@@ -25,12 +25,15 @@ As outras telas ficam como estão.
 | 2 | Água: Conferência e Laudos | no site (27/12) |
 | 3 | Frota: Viagens, Abastecimentos, Manutenção, Tarefas, Solicitar | no site (27/12) |
 | 4 | Brigadas e Biomonitor: as duas validações e Equipamentos | no site (27/12) |
-| 5 | Cadastros, em duas partes | a aprovar |
+| 5, 1ª parte | Unidades, Usuários, Estrutura Organizacional, Brigadas, Administrar Biomonitor, Berçários | no site (27/12) |
+| 5, 2ª parte | frota-veiculos, frota-contratos, frota-inspecoes, agua-pontos, rh-estacoes, socio-questionarios | no site (28/12) |
 | 6 | Painéis | opcional |
 
 Cada etapa termina com fotos no computador e no celular, nos dois temas, testes e Ajuda da tela em dia. Só vai para a `main` com o "sim" do dono.
 
 ## Converter uma tela
+
+Cadastro não chama `imtCriar` direto: usa `cadTela`, `cadAbrir` e `cadFicha` (`js/cadastro.js`). Exemplo curto: `js/usuarios.js`; com abas: `js/unidades.js`.
 
 1. Na página: `css/lista-detalhe.css`, `js/lista-detalhe.js` antes do script da tela, e a tela em `js/<tela>.js`.
 2. Escrever a `def` (campos, marcas, texto da busca, antiga, ordenar). O 1º campo é o principal: "o que fazer" ou "de quem é a vez".
@@ -41,4 +44,4 @@ Cada etapa termina com fotos no computador e no celular, nos dois temas, testes 
    Filtro com muitas opções leva `todos: 'Todos os rios'` e vira lista suspensa.
 4. Teste (banco falso pronto em `tests/fixtures/banco-falso.js`): o número de cada filtro = as linhas depois do clique; um botão amarelo por vez; o que foi digitado não se perde; celular sem rolar
    de lado e com alvos de 44 px; `tests/fixtures/contraste.js` nos dois temas.
-5. Ajuda da tela (`js/ajuda/*.js`): os alvos são `#<id>-grupos`, `#<id>-filtros`, `#<id>-passo` e a ficha.
+5. Ajuda da tela (`js/ajuda/*.js`, com `SigucAjuda.pecas`): os alvos são `#<id>-grupos`, `#<id>-filtros`, `#<id>-passo` e a ficha.

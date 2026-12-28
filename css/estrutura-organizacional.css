@@ -1,89 +1,15 @@
-/* Estrutura Organizacional (pages/estrutura-organizacional.html). Cores só de tokens: segue o tema da mesa (body.mesa). */
-/* ── Abas ─────────────────────────────────────────────── */
-.tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:20px; border-bottom:2px solid var(--cinza-200); }
-.tab-btn {
-  padding:10px 20px; font-size:13px; font-weight:600; border:none;
-  background:none; color:var(--cinza-500); cursor:pointer; border-bottom:2px solid transparent;
-  margin-bottom:-2px; transition:color .15s,border-color .15s;
-}
-.tab-btn.ativo { color:var(--pri-600); border-bottom-color:var(--pri-600); }
-.tab-btn:hover:not(.ativo) { color:var(--cinza-700); }
-.tab-panel { display:none; }
-.tab-panel.ativo { display:block; }
-
-/* ── Organograma (árvore pai_id) ──────────────────────── */
-.org-tree { display:flex; flex-direction:column; gap:0; }
-
-/* nó de unidade organizacional */
-.org-no {
-  display:flex; flex-direction:column;
-}
-.org-no-header {
-  display:flex; align-items:center; gap:10px;
-  padding:10px 14px; border-radius:10px; cursor:pointer;
-  transition:background .12s; user-select:none;
-}
-.org-no-header:hover { background:rgba(82,183,136,.07); }
-.org-no-filhos { padding-left:28px; border-left:2px solid var(--cinza-200); margin-left:18px; }
-.org-no-filhos.colapsado { display:none; }
-
-.org-tipo-badge {
-  font-size:10px; font-weight:700; letter-spacing:.06em;
-  text-transform:uppercase; padding:2px 7px; border-radius:20px;
-  flex-shrink:0;
-}
-.org-tipo-secretaria { background:var(--aviso-bg); color:var(--aviso); }
-.org-tipo-diretoria  { background:var(--verde-bg); color:var(--sucesso); }
-.org-tipo-departamento{ background:var(--roxo-bg); color:var(--roxo); }
-.org-tipo-coordenacao { background:var(--azul-bg); color:var(--info); }
-.org-tipo-divisao    { background:var(--erro-bg); color:var(--erro); }
-.org-tipo-nucleo     { background:var(--cinza-100); color:var(--cinza-700); }
-.org-tipo-setor      { background:var(--verde-bg); color:var(--sucesso); }
-
-.org-no-nome { font-size:13px; font-weight:700; color:var(--cinza-900); flex:1; }
-.org-no-sigla { font-size:11px; color:var(--cinza-400); }
-
-/* cargos dentro do nó */
-.org-cargos { display:flex; flex-wrap:wrap; gap:10px; padding:8px 14px 12px; }
-.org-cargo-card {
-  background:var(--branco); border:1px solid var(--cinza-200); border-radius:8px;
-  padding:10px 14px; min-width:200px; flex:1; max-width:280px;
-  box-shadow:0 1px 3px rgba(0,0,0,.05);
-}
-.org-cargo-denom { font-size:12px; font-weight:600; color:var(--cinza-700); margin-bottom:6px; }
-.org-cargo-titular { display:flex; align-items:center; gap:7px; }
-.org-avatar {
-  width:26px; height:26px; border-radius:50%;
-  background:linear-gradient(135deg,#F4D35E,#D4A017);
-  display:flex; align-items:center; justify-content:center;
-  font-size:9px; font-weight:700; color:var(--verde); flex-shrink:0;
-}
-.org-cargo-nome { font-size:11px; font-weight:600; color:var(--cinza-700); }
-.org-cargo-portaria { font-size:10px; color:var(--cinza-400); margin-top:1px; }
-.org-cargo-vago { font-size:11px; color:var(--cinza-300); font-style:italic; }
-.org-badge-sub {
-  display:inline-flex; align-items:center; gap:4px;
-  background:var(--aviso-bg); color:var(--aviso); border-radius:20px;
-  font-size:9px; font-weight:600; padding:1px 6px; margin-top:4px;
-}
-.org-chevron {
-  transition:transform .2s; flex-shrink:0; color:var(--cinza-400);
-}
-.org-chevron.aberto { transform:rotate(90deg); }
-
-/* ── Aviso inline modal ───────────────────────────────── */
-.aviso-inline {
-  background: var(--aviso-bg); border: 1px solid var(--alerta-borda);
-  border-radius: 8px; padding: 10px 14px;
-  font-size: 12px; color: var(--aviso); line-height: 1.5;
-  margin-bottom: 14px; display: flex; gap: 8px; align-items: flex-start;
-}
-.aviso-inline svg { flex-shrink: 0; margin-top: 1px; }
-.aviso-inline a { color: var(--aviso); font-weight: 700; text-decoration: underline; }
-
-/* ── Vazio ────────────────────────────────────────────── */
-.empty-state {
-  text-align:center; padding:48px 24px; color:var(--cinza-400);
-}
-.empty-state svg { opacity:.3; margin-bottom:12px; }
-.empty-state p { font-size:14px; }
+/* Estrutura Organizacional: só o organograma; o resto é da peça comum (css/lista-detalhe.css) */
+.est-arvore, .est-arvore ul { list-style: none; margin: 0; padding: 0; }
+.est-arvore ul { margin-left: 18px; padding-left: 26px; border-left: 2px solid var(--lin); }
+.est-arvore li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; }
+.est-arvore li > ul { flex: 1 1 100%; min-width: 0; }
+.est-arvore li:not(.aberto) > ul { display: none; }
+.est-dobra { display: grid; place-items: center; width: 38px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--txt-2); cursor: pointer; }
+.est-dobra:hover { background: var(--pri-50); }
+.est-dobra svg { width: 16px; height: 16px; transition: transform var(--dur-1) var(--ease); }
+.est-arvore li:not(.aberto) > .est-dobra svg { transform: rotate(-90deg); }
+.est-no { flex: 0 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 9px 14px; border: 1px solid var(--lin); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font: 400 13px var(--font-sans); text-align: left; cursor: pointer; }
+.est-no:hover { background: var(--pri-50); }
+.est-no b { font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .est-arvore ul { margin-left: 8px; padding-left: 8px; } .est-no { flex: 1 1 0; } }
+@media (prefers-reduced-motion: reduce) { .est-dobra svg { transition: none; } }

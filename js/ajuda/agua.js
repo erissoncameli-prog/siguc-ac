@@ -3,10 +3,8 @@
 // Os slugs caminho-do-dado, lancar-laudo, conferir-quarentena, cadastros-agua, ler-o-painel e mapa-das-coletas são os do
 // catálogo antigo: a aba Capacitação continua reconhecendo quem já concluiu. Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
-  const aba = a => ({ abrir: '#tab-' + a, janela: '#aba-' + a })
-  const N_PT = { abrir: '[onclick="abrirPonto(null)"]', janela: '#p-codigo', fechar: '#modal-ponto .modal-close' }
-  const N_ES = { abrir: '[onclick="abrirEstacao()"]', janela: '#f-codigo', fechar: '#rhe-modal .modal-close' }
-  const N_IM = { abrir: '[onclick="abrirImportacao()"]', janela: '#f-imp-estacao', fechar: '#rhe-modal .modal-close' }
+  const P = SigucAjuda.pecas, apt = a => P.aba('apt', a), N_PT = P.nova('aptp', '#pt-codigo_ana')
+  const rhe = a => P.aba('rhe', a), N_ES = P.nova('rhee', '#es-nome'), N_IM = { abrir: '[data-rhe="importar"]', janela: '#imp-estacao', fechar: '.imt-janela .modal-close' }
   const N_CP = { abrir: '#cp-editar', janela: '#cp-inicio', fechar: '#modal-camp .modal-close' }
   const N_LT = { abrir: '#lz-btn-lote', janela: '#lt-lab', fechar: '#lote .modal-close' }
   const ficha = tela => ({ abrir: `#${tela}-grupos .imt-abre`, janela: '#fi-dados', fechar: '.imt-fechar' })
@@ -68,27 +66,34 @@
       titulo: 'Pontos e Laboratórios', escopo: 'agua-mesa',
       resumo: 'Os cadastros que o resto da Qualidade da Água usa: pontos, laboratórios, sondas e etiquetas.',
       partes: [
-        { titulo: 'Pontos de coleta', alvo: '#aba-pontos', dentro: aba('pontos'), texto: 'A **classe** do rio define quais limites do CONAMA valem ali. Ponto novo só aparece no app depois que o coletor atualizar os dados no aparelho.' },
-        { titulo: 'Laboratórios', alvo: '#aba-labs', dentro: aba('labs'), texto: 'Quem analisa as amostras. Cada laudo diz de qual laboratório veio.' },
-        { titulo: 'Equipamentos', alvo: '#aba-equip', dentro: aba('equip'), texto: 'As sondas usadas em campo. A sonda ativa aparece para escolher no app.' },
-        { titulo: 'Gabaritos de laudo', alvo: '#aba-templates', dentro: aba('templates'), texto: 'Ensinam o Sigabio a achar cada valor no PDF de um laboratório. É trabalho técnico: só mexa se o laboratório mudou o formato do laudo.' },
-        { titulo: 'Capacitação', alvo: '#aba-capacitacao', dentro: aba('capacitacao'), texto: 'Quem já concluiu os guias da Água. É só histórico: não libera nem bloqueia nada.' },
+        { titulo: 'Pontos', alvo: '#aptp-grupos', dentro: apt('pontos'), texto: 'Separados pelo que falta: **Falta conferir o lugar** quer dizer que ninguém confirmou em campo a posição do ponto. A ficha mostra as últimas coletas.' },
+        { titulo: 'Classe do rio', texto: 'A **classe** define quais limites do CONAMA valem no ponto. Hoje o Sigabio tem os limites da Classe 2.' },
+        { titulo: 'Laboratórios', alvo: '#aptl-grupos', dentro: apt('labs'), texto: 'Quem analisa as amostras. **Sem gabarito**, o laudo dele é digitado à mão.' },
+        { titulo: 'Sondas', alvo: '#apts-grupos', dentro: apt('sondas'), texto: 'Os aparelhos de campo. Só a sonda em uso aparece para escolher no app.' },
+        { titulo: 'Gabaritos', alvo: '#aptg-grupos', dentro: apt('gabaritos'), texto: 'Ensinam o Sigabio a achar cada valor no PDF de um laboratório. A ficha desenha a página com os quadros. É trabalho técnico: só mexa se o laboratório mudou o formato do laudo.' },
+        { titulo: 'Capacitação', alvo: '#cap-lista', dentro: apt('capacitacao'), texto: 'Quem já concluiu os guias da Água. É só histórico: não libera nem bloqueia nada.' },
+        { titulo: 'Senha e motivo', texto: 'Cadastrar é direto. Para **mudar** o que já existe, o Sigabio pede a senha uma vez por sessão e o motivo, que fica no histórico.' },
       ],
       palavras: ['enquadramento', 'gabarito', 'campanha'],
       guias: [
-        { slug: 'cadastros-agua', titulo: 'Cadastrar um ponto de coleta', icone: 'pin', versao: 2, modulo: 'agua', nivel: 'editar', requer: '[onclick="abrirPonto(null)"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirPonto(null)"]', dentro: aba('pontos'), acao: 'clique', texto: 'Veja antes se o ponto já não está na lista.', faca: 'clique em **Novo Ponto**.' },
-          { titulo: 'Código ANA', alvo: '#p-codigo', dentro: N_PT, acao: 'escrever', texto: 'O número do ponto na Agência Nacional de Águas.', faca: 'escreva o código.' },
-          { titulo: 'Nome', alvo: '#p-nome', dentro: N_PT, acao: 'escrever', texto: 'O nome que a equipe usa.', faca: 'escreva o nome.' },
-          { titulo: 'Bacia', alvo: '#p-bacia', dentro: N_PT, texto: 'Se não tiver certeza, deixe em branco. É melhor do que errar.' },
-          { titulo: 'Classe', alvo: '#p-classe', dentro: N_PT, texto: 'Define os limites do CONAMA. Confirme com quem responde pela área.' },
-          { titulo: 'Lugar', alvo: '#pt-mapa-wrap', dentro: N_PT, texto: 'Marque no mapa ou digite as coordenadas embaixo.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-ponto', dentro: N_PT, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'cadastros-agua', titulo: 'Cadastrar um ponto de coleta', icone: 'pin', versao: 3, modulo: 'agua', nivel: 'editar', requer: '[data-cad-novo="aptp"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="aptp"]', dentro: apt('pontos'), acao: 'clique', texto: 'Veja antes se o ponto já não está na lista.', faca: 'clique em **Novo ponto**.' },
+          { titulo: 'Código ANA', alvo: '#pt-codigo_ana', dentro: N_PT, acao: 'escrever', texto: 'O número do ponto na Agência Nacional de Águas.', faca: 'escreva o código.' },
+          { titulo: 'Nome', alvo: '#pt-nome', dentro: N_PT, acao: 'escrever', texto: 'O nome que a equipe usa.', faca: 'escreva o nome.' },
+          { titulo: 'Bacia', alvo: '#pt-bacia', dentro: N_PT, texto: 'Se não tiver certeza, deixe em branco. É melhor do que errar.' },
+          { titulo: 'Classe', alvo: '#pt-classe_enquadramento', dentro: N_PT, texto: 'Define os limites do CONAMA. Confirme com quem responde pela área.' },
+          { titulo: 'Lugar', alvo: '[data-cad-lugar]', dentro: N_PT, texto: 'Clique no mapa ou escreva as coordenadas embaixo. Se o lugar cair fora do Acre, o Sigabio avisa.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: N_PT, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
-        { slug: 'agua-etiquetas', titulo: 'Imprimir de novo uma etiqueta', icone: 'printer', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Quando usar', alvo: '#aba-etiquetas', dentro: aba('etiquetas'), texto: 'Quando a impressora falhou em campo. A coleta já precisa ter chegado ao Sigabio.' },
-          { titulo: 'Ache a coleta', alvo: '#etq-busca', dentro: aba('etiquetas'), texto: 'Escreva o código ou o ponto, ou escolha o período, e clique em **Buscar**.' },
-          { titulo: 'Gere o PDF', alvo: '#etq-btn-gerar', dentro: aba('etiquetas'), texto: 'Marque as coletas e clique aqui. A etiqueta sai com 40 × 60 mm. Imprima sem reduzir.' },
+        { slug: 'agua-lugar-conferido', titulo: 'Registrar que o lugar foi conferido', icone: 'check', versao: 1, modulo: 'agua', nivel: 'editar', soMostrar: true, passos: [
+          { titulo: 'Quais faltam', alvo: '#aptp-grupos', dentro: apt('pontos'), texto: 'O grupo **Falta conferir o lugar** traz os pontos cuja posição veio só do papel.' },
+          { titulo: 'Quando alguém for ao ponto', alvo: '#aptp-ficha', dentro: P.ficha('aptp'), texto: 'O botão amarelo abre o mapa. Corrija a posição, se precisar, e escreva como foi conferido.' },
+          { titulo: 'A anotação antiga fica', texto: 'O que já estava escrito sobre o lugar continua, com a sua anotação embaixo.' },
+        ] },
+        { slug: 'agua-etiquetas', titulo: 'Imprimir de novo uma etiqueta', icone: 'printer', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Quando usar', alvo: '#etq-form', dentro: apt('etiquetas'), texto: 'Quando a impressora falhou em campo. A coleta já precisa ter chegado ao Sigabio.' },
+          { titulo: 'Ache a coleta', alvo: '#etq-busca', dentro: apt('etiquetas'), texto: 'Escreva o código ou o ponto, ou escolha o período, e clique em **Buscar**.' },
+          { titulo: 'Gere o PDF', alvo: '#etq-btn-gerar', dentro: apt('etiquetas'), texto: 'Marque as coletas e clique aqui. A etiqueta sai com 40 × 60 mm. Imprima sem reduzir.' },
         ] },
       ],
     },
@@ -198,31 +203,32 @@
       titulo: 'Plataformas de Coleta', escopo: 'bacias-mesa',
       resumo: 'O nível dos rios e a chuva medidos pelas estações.',
       partes: [
-        { titulo: 'Situação', alvo: '#rhe-kpis', texto: 'Quantas estações há e quantas passaram de uma cota.' },
-        { titulo: 'Sem cota cadastrada', texto: 'Não quer dizer que está normal: falta cadastrar as cotas da estação para poder avisar.' },
-        { titulo: 'Relatório diário', alvo: '#rhe-diario', texto: 'Quanto cada rio subiu ou desceu no dia escolhido, e a chuva.' },
-        { titulo: 'Estações', alvo: '#rhe-lista', texto: 'Clique numa linha para ver o gráfico de nível e chuva.' },
+        { titulo: 'Estações', alvo: '#rhee-grupos', dentro: rhe('estacoes'), texto: 'Quem está acima da cota vem primeiro. **Parou de mandar** quer dizer mais de 36 horas sem leitura: o nível mostrado pode estar velho.' },
+        { titulo: 'Sem cota de cheia', texto: 'Não quer dizer que está normal: falta cadastrar as cotas da estação para o Sigabio poder avisar.' },
+        { titulo: 'A ficha', alvo: '#rhee-ficha', dentro: P.ficha('rhee'), texto: 'O gráfico dos últimos 30 dias, com a chuva em cima e o nível embaixo, as cotas e o cadastro.' },
+        { titulo: 'Rios no dia', alvo: '#rhe-diario', dentro: rhe('dia'), texto: 'Quanto cada rio subiu ou desceu no dia escolhido, e a chuva. Sai em PDF e em planilha.' },
+        { titulo: 'Mapa', alvo: '#rhe-mapa-frase', dentro: rhe('mapa'), texto: 'Clique num ponto para abrir a estação. Sem o lugar marcado, ela não aparece aqui.' },
       ],
       palavras: ['cota', 'telemetrica'],
       guias: [
-        { slug: 'rio-do-dia', titulo: 'Ver a situação dos rios num dia', icone: 'droplet', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Escolha o dia', alvo: '#rhe-data', texto: 'A tela abre no dia de hoje.' },
-          { titulo: 'Leia por rio', alvo: '#rhe-diario', texto: 'Procure primeiro quem está em alerta ou subindo rápido.' },
-          { titulo: 'Baixe', alvo: '#rhe-btn-export', texto: 'O relatório do dia sai em PDF ou planilha.' },
+        { slug: 'rio-do-dia', titulo: 'Ver a situação dos rios num dia', icone: 'droplet', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Escolha o dia', alvo: '#rhe-data', dentro: rhe('dia'), texto: 'A tela abre no dia de hoje.' },
+          { titulo: 'Leia por rio', alvo: '#rhe-diario', dentro: rhe('dia'), texto: 'Procure primeiro quem está em alerta ou subindo rápido. O botão com o nome da estação abre o gráfico dela.' },
+          { titulo: 'Baixe', alvo: '#rhe-dia-pdf', dentro: rhe('dia'), texto: 'O relatório do dia sai em PDF ou em planilha.' },
         ] },
-        { slug: 'estacao-nova', titulo: 'Cadastrar uma estação', icone: 'plus', versao: 1, modulo: 'bacias', nivel: 'editar', requer: '[onclick="abrirEstacao()"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirEstacao()"]', acao: 'clique', texto: 'Veja antes se ela já não está na lista.', faca: 'clique em **Nova estação**.' },
-          { titulo: 'Nome', alvo: '#f-nome', dentro: N_ES, acao: 'escrever', texto: 'Cidade e referência, por exemplo, **Rio Branco — Ponte Metálica**.', faca: 'escreva o nome.' },
-          { titulo: 'Rio', alvo: '#f-rio', dentro: N_ES, texto: 'O relatório diário junta as estações pelo nome do rio. Escreva igual às outras.' },
-          { titulo: 'Cotas', alvo: '#f-atencao', dentro: N_ES, texto: 'Atenção, alerta e inundação, em **centímetros**. Use o valor oficial. Sem ele, deixe em branco.' },
-          { titulo: 'Agora é com você', alvo: '#rhe-modal .modal-footer .btn-primary', dentro: N_ES, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'estacao-nova', titulo: 'Cadastrar uma estação', icone: 'plus', versao: 2, modulo: 'bacias', nivel: 'editar', requer: '[data-cad-novo="rhee"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="rhee"]', dentro: rhe('estacoes'), acao: 'clique', texto: 'Veja antes se ela já não está na lista.', faca: 'clique em **Nova estação**.' },
+          { titulo: 'Nome', alvo: '#es-nome', dentro: N_ES, acao: 'escrever', texto: 'Cidade e referência, por exemplo, **Rio Branco — Ponte Metálica**.', faca: 'escreva o nome.' },
+          { titulo: 'Rio', alvo: '#es-rio', dentro: N_ES, texto: 'O relatório do dia junta as estações pelo nome do rio. Escreva igual às outras.' },
+          { titulo: 'Cotas', alvo: '#es-cota_atencao_cm', dentro: N_ES, texto: 'Atenção, alerta e inundação, em **centímetros**. Use o valor oficial. Sem ele, deixe em branco.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: N_ES, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
-        { slug: 'leituras-importar', titulo: 'Importar leituras de uma planilha', icone: 'upload', versao: 1, modulo: 'bacias', nivel: 'editar', requer: '[onclick="abrirImportacao()"]', passos: [
-          { titulo: 'Prepare o arquivo', texto: 'Salve em CSV, com uma linha por leitura e o nome das colunas na primeira linha. A própria janela mostra os nomes aceitos.' },
-          { titulo: 'Abra a importação', alvo: '[onclick="abrirImportacao()"]', acao: 'clique', texto: 'A estação já precisa estar cadastrada.', faca: 'clique em **Importar leituras**.' },
-          { titulo: 'Estação', alvo: '#f-imp-estacao', dentro: N_IM, texto: 'Confira bem: todas as leituras do arquivo vão para ela.' },
-          { titulo: 'Arquivo', alvo: '#f-imp-arquivo', dentro: N_IM, texto: 'Escolha o CSV.' },
-          { titulo: 'Agora é com você', alvo: '#rhe-modal .modal-footer .btn-primary', dentro: N_IM, texto: 'Clique em **Importar**. Depois, abra a estação e veja se o gráfico faz sentido.', nota: 'O guia não importa por você.' },
+        { slug: 'leituras-importar', titulo: 'Importar leituras de uma planilha', icone: 'upload', versao: 2, modulo: 'bacias', nivel: 'editar', requer: '[data-rhe="importar"]', passos: [
+          { titulo: 'Prepare o arquivo', texto: 'Salve em CSV, com uma linha por leitura e o nome das colunas na primeira linha. A hora do arquivo é lida como hora do Acre.' },
+          { titulo: 'Abra a importação', alvo: '[data-rhe="importar"]', dentro: rhe('estacoes'), acao: 'clique', texto: 'A estação já precisa estar cadastrada.', faca: 'clique em **Importar leituras**.' },
+          { titulo: 'Arquivo', alvo: '#imp-arquivo', dentro: N_IM, texto: 'Escolha o CSV. O Sigabio lê e mostra um resumo, sem gravar nada ainda.' },
+          { titulo: 'Estação', alvo: '#imp-estacao', dentro: N_IM, texto: 'Se o arquivo traz o código da ANA, cada leitura vai para a estação dela. Se não traz, escolha a estação aqui.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: N_IM, texto: 'Confira o período e a faixa do nível no resumo e clique em **Importar**. Repetir o mesmo arquivo não duplica.', nota: 'O guia não importa por você.' },
         ] },
       ],
     },

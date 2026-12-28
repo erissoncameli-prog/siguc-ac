@@ -26,6 +26,7 @@ async function abrir(page, { perfil = 'gestor', query = '', largura = 1366, altu
   await page.route('**/unpkg.com/leaflet@1.9.4/dist/leaflet.css', r => r.fulfill({ path: path.join(VENDOR, 'leaflet.css'), contentType: 'text/css' }));
   await page.goto(`${BASE}/pages/mapa.html${query}`);
   await page.waitForFunction(() => typeof renderPagina === 'function' && typeof L !== 'undefined' && typeof mocForm === 'function');
+  await page.evaluate(() => _dbReady);   // a conexão da página chega depois e tomaria o lugar do banco falso
   await page.evaluate(({ perfil, recusa }) => {
     appState.perfil = perfil; appState.usuario = { id: 'u1', nome_completo: 'Ana Teste' }; appState.permissoes = {};
     document.getElementById('app').innerHTML = gerarLayout('Mapa das UCs', 'mapa') + renderPagina() + '</div></div></div>';
@@ -191,6 +192,7 @@ test('banco recusa em silêncio (zero linhas): a janela fica aberta e a tela diz
 test('quem só vê não registra nem edita', async ({ page }) => {
   await abrir(page, { perfil: 'visualizador' });
   await abrirBloco(page);
+  await expect.poll(() => page.evaluate(() => _todasOcorrencias.length)).toBeGreaterThan(0);
   await expect(page.locator('[data-moc="nova"]')).toHaveCount(0);
   await expect(page.locator('.moc-sem [data-moc]')).toHaveCount(0);
   expect(await page.evaluate(() => mocPopupHTML(_todasOcorrencias[0]).includes('data-moc'))).toBe(false);

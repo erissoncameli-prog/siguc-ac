@@ -11,16 +11,14 @@
 //     cadastrada" (mesma distinção de conama_violacoes nulo na Água).
 //     Dizer "normal" para um rio que ninguém sabe classificar é o pior
 //     erro possível numa tela de cheia.
-// (3) O parser de planilha aceita as grafias reais (HidroWeb e planilha
+// (3) A hora da planilha é hora do Acre, e cada leitura vai para a estação do código dela.
+// (4) O parser de planilha aceita as grafias reais (HidroWeb e planilha
 //     do estado não usam o mesmo cabeçalho) e nunca inventa data:
 //     linha sem data válida é descartada e CONTADA, nunca silenciada.
 const { test, expect } = require('@playwright/test');
-const path = require('path');
 
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
 const PAGINA = `${BASE}/pages/rh-estacoes.html`;
-
-const USUARIO_STUB = { id: 'u-teste', nome_completo: 'Técnica de Teste', email: 't@x.invalid', perfil: 'gestor', ativo: true };
 
 const AGORA = Date.now();
 const hAtras = h => new Date(AGORA - h * 3600 * 1000).toISOString();
@@ -52,70 +50,6 @@ function fixtureEstacoes() {
       ultima_leitura: null, nivel_atual_cm: null, variacao_24h_cm: null, chuva_24h: null, chuva_7d: null,
       situacao_cota: null, ativo: true },
   ];
-}
-
-function fixtureDiario() {
-  return [
-    { rio: 'Rio Acre', bacia: 'Purus', n_estacoes: 2, nivel_medio_cm: 1290, nivel_max_cm: 1395,
-      variacao_cm: 215, chuva_total_mm: 50.5, chuva_max_mm: 30, estacoes_em_cota: 1, pior_situacao: 'alerta',
-      detalhe: [{ estacao_id: 'e1', nome: 'Rio Branco — Ponte', nivel_ini_cm: 1180, nivel_fim_cm: 1395, variacao_cm: 215, amplitude_cm: 215, chuva_mm: 50.5, situacao: 'alerta' }] },
-    { rio: 'Rio Iaco', bacia: 'Purus', n_estacoes: 1, nivel_medio_cm: 640, nivel_max_cm: 650,
-      variacao_cm: -25, chuva_total_mm: 0, chuva_max_mm: 0, estacoes_em_cota: 0, pior_situacao: 'normal',
-      detalhe: [{ estacao_id: 'e2', nome: 'Sena Madureira', nivel_ini_cm: 665, nivel_fim_cm: 640, variacao_cm: -25, amplitude_cm: 25, chuva_mm: 0, situacao: 'normal' }] },
-  ];
-}
-
-async function abrirPagina(page, { estacoes = fixtureEstacoes(), diario = fixtureDiario(), medicoes = [] } = {}) {
-  await page.route('**/cdn.jsdelivr.net/**', route => route.abort());
-  await page.route('**/tile.openstreetmap.org/**', route => route.abort());
-  // Leaflet do próprio repositório — unpkg oscila na política de rede
-  // deste tipo de ambiente (a PÁGINA continua no CDN em produção).
-  await page.route('**/unpkg.com/leaflet@1.9.4/dist/leaflet.js', route =>
-    route.fulfill({ path: path.join(__dirname, 'fixtures/vendor/leaflet.js'), contentType: 'application/javascript' }));
-  await page.route('**/unpkg.com/leaflet@1.9.4/dist/leaflet.css', route =>
-    route.fulfill({ path: path.join(__dirname, 'fixtures/vendor/leaflet.css'), contentType: 'text/css' }));
-
-  await page.addInitScript(({ estacoes, diario, medicoes, usuario }) => {
-    window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'fake-key' });
-    window.__rpcChamadas = [];
-    const consulta = (linhas) => {
-      const q = {
-        _linhas: linhas,
-        eq(col, val) { q._linhas = q._linhas.filter(l => l[col] === val); return q },
-        is(col, val) { q._linhas = q._linhas.filter(l => l[col] === val); return q },
-        gte() { return q },
-        order() { return q },
-        then(res) { return Promise.resolve({ data: q._linhas, error: null }).then(res) },
-      };
-      return q;
-    };
-    window.supabase = {
-      createClient: () => ({
-        auth: {
-          getSession: async () => ({ data: { session: { user: { id: 'u-teste' } } } }),
-          signOut: async () => ({}),
-        },
-        rpc: async (nome, args) => {
-          window.__rpcChamadas.push({ nome, args });
-          if (nome === 'nivel_efetivo') return { data: 'editar' };
-          if (nome === 'rh_relatorio_diario') return { data: diario };
-          if (nome === 'rh_registrar_medicoes') return { data: (args?.p_medicoes || []).length };
-          return { data: null };
-        },
-        from: (tabela) => {
-          if (tabela === 'usuarios') return { select: () => ({ eq: () => ({ single: async () => ({ data: usuario }) }) }) };
-          if (tabela === 'minhas_permissoes') return { select: async () => ({ data: [{ chave: 'bacias', nivel: 'editar' }] }) };
-          if (tabela === 'vw_rh_estacoes_detalhe') return { select: () => consulta(estacoes.slice()) };
-          if (tabela === 'rh_medicoes') return { select: () => consulta(medicoes.slice()) };
-          return { select: () => ({ eq: () => ({ single: async () => ({ data: null }) }) }) };
-        },
-      }),
-    };
-  }, { estacoes, diario, medicoes, usuario: USUARIO_STUB });
-
-  await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
-  await page.goto(PAGINA);
-  await page.waitForSelector('.rhe-kpis .rhe-kpi, .rhe-vazio', { timeout: 15_000 });
 }
 
 // ── Funções puras ────────────────────────────────────────────────
@@ -189,7 +123,7 @@ test.describe('js/rh-hidro.js — rótulos, resumo e planilha', () => {
     expect(r.linhas).toHaveLength(2);
     expect(r.linhas[0].nivel_cm).toBe(1180.5);
     expect(r.linhas[0].chuva_mm).toBe(12.5);
-    expect(r.linhas[0].data_hora.startsWith('2026-03-10T08:00')).toBe(true);
+    expect(r.linhas[0].data_hora).toBe('2026-03-10T08:00:00-05:00');   // hora do Acre: sem o fuso, o banco gravaria 5 horas antes
     expect(r.erros.join(' ')).toContain('1 linha(s) sem data válida');
   });
 
@@ -223,91 +157,187 @@ test.describe('js/rh-hidro.js — rótulos, resumo e planilha', () => {
     const vazio = await page.evaluate(() => window.rhHidrogramaHTML([], {}));
     expect(vazio).toContain('Sem leituras no período');
   });
+
+  test('número com ponto ou vírgula, data sem fuso e data que não existe', async ({ page }) => {
+    await page.goto(PAGINA);
+    await page.waitForFunction(() => typeof window.rhParseCsvMedicoes === 'function');
+    const ler = txt => page.evaluate(t => rhParseCsvMedicoes(t), txt);
+    let r = await ler('data;nivel;chuva\n2026-03-10 08:00;1180.5;1.180\n31/02/2026;900;1\n2026-03-10T08:00:00Z;1.180,5;0,4');
+    expect(r.linhas.map(l => [l.data_hora, l.nivel_cm, l.chuva_mm])).toEqual([['2026-03-10T08:00:00-05:00', 1180.5, 1180], ['2026-03-10T08:00:00.000Z', 1180.5, .4]]);
+    expect(r.erros.join(' ')).toContain('1 linha(s) sem data válida');
+    r = await ler('data_hora,nivel_cm\n2026-03-10 08:00,1.180');         // separado por vírgula: o ponto é a casa decimal
+    expect(r.linhas[0].nivel_cm).toBe(1.18);
+  });
+
+  test('leitura de outra estação nunca entra na escolhida; hora repetida vale a última', async ({ page }) => {
+    await page.goto(PAGINA);
+    await page.waitForFunction(() => typeof window.rhDistribuirLeituras === 'function');
+    const r = await page.evaluate(() => {
+      const est = [{ id: 'a', codigo_ana: '111111' }, { id: 'b', codigo_ana: '222222' }, { id: 'c', codigo_ana: null }];
+      const l = (codigo, h, nivel_cm) => ({ codigo, data_hora: `2026-03-10T${h}:00:00-05:00`, nivel_cm, chuva_mm: null, vazao_m3s: null });
+      const linhas = [l('111111', '08', 1), l('111111', '08', 2), l('222222', '08', 3), l('999999', '08', 4), l('111111', '09', null)];
+      const so = d => [d.leituras.map(x => x.estacao_id + x.nivel_cm), d.fora, d.semCodigo, d.vazias];
+      return { porCodigo: so(rhDistribuirLeituras(linhas, est, '')), escolhida: so(rhDistribuirLeituras(linhas, est, 'a')), semCodigoNaEstacao: so(rhDistribuirLeituras(linhas, est, 'c')), semColuna: so(rhDistribuirLeituras([l(null, '08', 5)], est, 'c')), nemUm: so(rhDistribuirLeituras([l(null, '08', 5)], est, '')) };
+    });
+    expect(r.porCodigo).toEqual([['a2', 'b3'], { 999999: 1 }, 0, 1]);
+    expect(r.escolhida).toEqual([['a2'], { 222222: 1, 999999: 1 }, 0, 1]);
+    expect(r.semCodigoNaEstacao[0]).toEqual([]);                         // três códigos no arquivo e a estação sem código: não adivinha
+    expect(r.semColuna[0]).toEqual(['c5']);
+    expect(r.nemUm).toEqual([[], {}, 1, 0]);
+  });
 });
 
-// ── Render ───────────────────────────────────────────────────────
-test.describe('tela das plataformas — render', () => {
-  test('KPIs, lista e mapa saem do dado da view', async ({ page }) => {
-    await abrirPagina(page);
+// ── Tela ─────────────────────────────────────────────────────────
+const F = require('./fixtures/agua-cadastros.js');
+const aparencia = require('./fixtures/aparencia.js');
+const { pedidos } = F;
+const det = page => page.locator('.imt-det').filter({ visible: true });
+const linha = (page, nome) => page.locator('#rhee-grupos .imt-linha', { hasText: nome });
+const salvar = page => page.locator('.imt-form [data-ok], .imt-janela [data-ok]').filter({ visible: true }).click();
 
-    await expect(page.locator('.rhe-kpi').first()).toContainText('4');
-    await expect(page.locator('.rhe-kpi', { hasText: 'Acima de alguma cota' })).toContainText('Alerta');
-    // #rhe-lista escopa: a tabela do relatório diário usa a MESMA classe.
-    await expect(page.locator('#rhe-lista .rhe-tab tbody tr')).toHaveCount(4);
-    // Estação sem leitura continua na lista (silêncio é informação).
-    await expect(page.locator('#rhe-lista tbody tr', { hasText: 'Xapuri' })).toContainText('sem leitura');
-    // Um marcador por estação com coordenada.
-    await expect(page.locator('.leaflet-marker-pane, .leaflet-overlay-pane path')).not.toHaveCount(0);
+test.describe('tela das plataformas', () => {
+  test.use({ timezoneId: 'America/Rio_Branco' });
+  test.afterEach(async ({ page }) => { expect(page.__erros || []).toEqual([]) });
+
+  test('grupos: acima da cota primeiro, parada não conta como alerta, sem cota nunca vira "Normal"', async ({ page }) => {
+    await F.estacoes(page);
+    await expect(linha(page, 'Ponte Metálica')).toContainText('Alerta');
+    await expect(linha(page, 'Ponte Metálica')).toContainText('1.395 cm (+295 cm em 24 h)');
+    await expect(linha(page, 'Parada há dias')).toContainText('Parou de mandar');     // o banco diz "alerta" pela última leitura, de 5 dias atrás
+    await expect(linha(page, 'Cidade C')).toContainText('Sem cota de cheia');
+    await expect(linha(page, 'Cidade C')).not.toContainText('Normal');
+    await expect(linha(page, 'Xapuri')).toContainText('Nunca mandou leitura');
+    await expect(page.locator('#rhe-n-estacoes')).toHaveText('1');
+    await expect(page.locator('#rhe-frase')).toHaveText('5 estações · 3 mandando leitura · 1 acima da cota');
   });
 
-  test('a coluna de cota mostra "Sem cota cadastrada" — nunca "Normal" — para estação sem cota', async ({ page }) => {
-    await abrirPagina(page);
-
-    const linha = page.locator('#rhe-lista tbody tr', { hasText: 'Cruzeiro do Sul' });
-    await expect(linha.locator('.rhe-cota')).toHaveText('Sem cota cadastrada');
-    await expect(page.locator('#rhe-lista tbody tr', { hasText: 'Sena Madureira' }).locator('.rhe-cota')).toHaveText('Normal');
+  test('ficha: gráfico com as cotas da estação, cotas de estiagem à vista e leituras em planilha', async ({ page }) => {
+    await F.estacoes(page, { busca: '?item=e1' });
+    await expect(det(page)).toContainText('Acima da cota de alerta');
+    await expect(det(page).locator('svg[aria-label^="Hidrograma"]')).toBeVisible();
+    await expect(det(page)).toContainText('60 leituras');
+    await expect(det(page)).toContainText('abaixo de 250 cm');
+    const baixa = page.waitForEvent('download');
+    await det(page).locator('[data-imt-acao="planilha"]').click();
+    expect((await baixa).suggestedFilename()).toBe('leituras-13600001.csv');
   });
 
-  test('relatório diário por rio aparece com variação e estações em cota', async ({ page }) => {
-    await abrirPagina(page);
-
-    const bloco = page.locator('.adash-card', { hasText: 'Relatório diário por rio' });
-    await expect(bloco.locator('tbody tr')).toHaveCount(2);
-    await expect(bloco.locator('tbody tr', { hasText: 'Rio Acre' })).toContainText('+215 cm');
-    await expect(bloco.locator('tbody tr', { hasText: 'Rio Acre' }).locator('.rhe-cota')).toHaveText('Alerta');
-    // Rio sem estação em cota não mostra chip nenhum.
-    await expect(bloco.locator('tbody tr', { hasText: 'Rio Iaco' }).locator('.rhe-cota')).toHaveCount(0);
-    // A RPC é chamada com a data escolhida — a tela nunca agrega sozinha.
-    const chamadas = await page.evaluate(() => window.__rpcChamadas.filter(c => c.nome === 'rh_relatorio_diario'));
-    expect(chamadas.length).toBeGreaterThan(0);
-    expect(chamadas[0].args.p_data).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  test('mudar uma cota manda só ela; ordem trocada e número quebrado não passam', async ({ page }) => {
+    await F.estacoes(page, { busca: '?item=e1' });
+    await det(page).locator('[data-imt-acao="cotas"]').click();
+    await page.fill('#es-cota_alerta_cm', '1100'); await salvar(page);
+    await expect(page.locator('body')).toContainText('A cota de alerta precisa ser maior que a de atenção.');
+    await page.fill('#es-cota_alerta_cm', '1380.5'); await salvar(page);
+    await expect(page.locator('body')).toContainText('número inteiro');
+    await page.fill('#es-cota_alerta_cm', '1380');
+    await page.fill('#es-cota_estiagem_alerta_maximo_cm', '300'); await salvar(page);
+    await expect(page.locator('body')).toContainText('não pode ser maior que o alerta');
+    await page.fill('#es-cota_estiagem_alerta_maximo_cm', '200'); await salvar(page);
+    await expect(det(page)).toContainText('1.380 cm');
+    expect((await pedidos(page, 'rh_estacoes.update')).map(p => p.args)).toEqual([{ cota_alerta_cm: 1380 }]);
   });
 
-  test('clicar numa estação abre o hidrograma com as cotas dela', async ({ page }) => {
-    await abrirPagina(page, {
-      medicoes: [
-        { estacao_id: 'e1', data_hora: hAtras(30), nivel_cm: 1180, chuva_mm: 12.5, origem: 'telemetria' },
-        { estacao_id: 'e1', data_hora: hAtras(20), nivel_cm: 1305, chuva_mm: 30, origem: 'telemetria' },
-        { estacao_id: 'e1', data_hora: hAtras(2), nivel_cm: 1395, chuva_mm: 8, origem: 'telemetria' },
-      ],
+  test('estação nova sem lugar entra; metade da coordenada não; recusa do banco é dita', async ({ page }) => {
+    await F.estacoes(page);
+    await page.click('[data-cad-novo="rhee"]');
+    await page.fill('#es-nome', 'Estação nova'); await page.fill('#es-codigo_ana', '13600001'); await salvar(page);
+    await expect(page.locator('body')).toContainText('Este código já é de Ponte Metálica.');
+    await page.fill('#es-codigo_ana', '13600099'); await page.fill('#es-lat', '-9.9'); await salvar(page);
+    await expect(page.locator('body')).toContainText('Informe a latitude e a longitude, ou nenhuma das duas.');
+    await page.fill('#es-lat', ''); await salvar(page);
+    await expect(linha(page, 'Estação nova').or(page.locator('#rhee-grupos'))).toBeVisible();
+    expect((await pedidos(page, 'rh_estacoes.insert'))[0].args).toMatchObject({ nome: 'Estação nova', geom: null, tipo: 'fluviopluviometrica', cota_alerta_cm: null, criado_por: F.EU });
+
+    await F.estacoes(page, { busca: '?item=e4', recusa: ['rh_estacoes'] });
+    await det(page).locator('[data-imt-acao="editar"]').click();
+    await page.fill('#es-rio', 'Rio Acre'); await salvar(page);
+    await expect(page.locator('body')).toContainText('você não pode mudar este registro');
+    await expect(page.locator('#es-rio')).toHaveValue('Rio Acre');
+  });
+
+  const CSV = 'Codigo;Data;Cota;Chuva\n13600001;10/03/2026 08:00;1.180,5;12,5\n13600001;10/03/2026 14:00;1305;30\n13600002;10/03/2026 08:00;640;0\n77777777;10/03/2026 08:00;10;0\n13600001;10/03/2099 08:00;1;0';
+  const arquivo = txt => ({ name: 'leituras.csv', mimeType: 'text/csv', buffer: Buffer.from(txt) });
+
+  test('importar: mostra o resumo antes, manda cada leitura para a estação do código e diz o que ficou de fora', async ({ page }) => {
+    await F.estacoes(page);
+    await page.click('[data-rhe="importar"]');
+    await expect(page.locator('.imt-janela [data-ok]')).toBeDisabled();
+    await page.setInputFiles('#imp-arquivo', arquivo(CSV));
+    const r = page.locator('#imp-resumo');
+    await expect(r).toContainText('de 640 cm a 1.305 cm');
+    await expect(r).toContainText('Ponte Metálica (2)');
+    await expect(r).toContainText('nenhuma estação cadastrada: 77777777');
+    await expect(r).toContainText('1 linha tem data no futuro.');
+    expect(await pedidos(page, 'rh_registrar_medicoes')).toEqual([]);
+    await page.selectOption('#imp-estacao', 'e2');
+    await expect(r).toContainText('Régua do Iaco (1)');
+    await expect(r).not.toContainText('Ponte Metálica');
+    await page.selectOption('#imp-estacao', '');
+    await salvar(page);
+    await expect(page.locator('body')).toContainText('3 leituras importadas');
+    const [p] = await pedidos(page, 'rh_registrar_medicoes');
+    expect(p.args.p_medicoes.find(m => m.nivel_cm === 1180.5)).toEqual({ estacao_id: 'e1', data_hora: '2026-03-10T08:00:00-05:00', nivel_cm: 1180.5, chuva_mm: 12.5, vazao_m3s: null, origem: 'importacao' });
+  });
+
+  test('arquivo grande vai em partes de mil', async ({ page }) => {
+    await F.estacoes(page, { busca: '?item=e4' });
+    await det(page).locator('[data-imt-acao="importar"]').first().click();
+    const linhas = Array.from({ length: 2300 }, (_, i) => { const d = new Date(Date.UTC(2026, 0, 1, i)); return `${d.toISOString().slice(0, 10)} ${d.toISOString().slice(11, 16)};${600 + i % 90}` });
+    await page.setInputFiles('#imp-arquivo', arquivo('data;nivel\n' + linhas.join('\n')));
+    await expect(page.locator('#imp-resumo')).toContainText('2.300');
+    await salvar(page);
+    await expect(page.locator('body')).toContainText('2300 leituras importadas');
+    expect((await pedidos(page, 'rh_registrar_medicoes')).map(p => p.args.p_medicoes.length)).toEqual([1000, 1000, 300]);
+  });
+
+  test('rios no dia: a conta é do banco, o dia é o do Acre e o rio leva à estação', async ({ page }) => {
+    await F.estacoes(page, { busca: '?ver=dia' });
+    const t = page.locator('#rhe-diario tbody tr');
+    await expect(t).toHaveCount(2);
+    await expect(t.first()).toContainText('+215 cm');
+    await expect(t.nth(1)).toContainText('Sem cota cadastrada');
+    expect((await pedidos(page, 'rh_relatorio_diario')).map(p => p.args)).toEqual([{ p_data: '2026-12-16' }]);
+    const baixa = page.waitForEvent('download');
+    await page.click('#rhe-dia-csv');
+    expect((await baixa).suggestedFilename()).toBe('rios-2026-12-16.csv');
+    await t.first().getByRole('button', { name: 'Ponte Metálica' }).click();
+    await expect(det(page)).toContainText('Acima da cota de alerta');
+  });
+
+  test('às 22h no Acre o dia do relatório ainda é o de hoje, e dia sem leitura não vira tabela vazia', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-16T22:00:00-05:00') });
+    await F.estacoes(page, { busca: '?ver=dia', mudar: t => { t.dia = [] } });
+    await page.clock.setFixedTime(new Date('2026-12-16T22:00:00-05:00'));
+    await page.reload();
+    await expect(page.locator('#rhe-data')).toHaveValue('2026-12-16');
+    await expect(page.locator('#rhe-diario')).toContainText('Nenhuma leitura neste dia.');
+    await expect(page.locator('#rhe-dia-pdf')).toBeDisabled();
+  });
+
+  test('mapa: um ponto por estação com lugar, e o ponto abre a ficha', async ({ page }) => {
+    await F.estacoes(page, { busca: '?ver=mapa', mudar: t => { t.estacoes.forEach((e, i) => { if (e.lat) e.lat -= i / 4 }) } });
+    await expect(page.locator('#rhe-mapa-frase')).toContainText('4 estações no mapa. 1 ainda não tem');
+    const pontos = page.locator('#rhe-mapa-caixa path.leaflet-interactive[fill-opacity="0.9"]');
+    await expect(pontos).toHaveCount(4);
+    await page.waitForTimeout(400);
+    await pontos.first().click({ force: true });
+    await expect(det(page)).toContainText('Ponte Metálica');
+  });
+
+  test('quem só vê não muda nada; lista vazia orienta', async ({ page }) => {
+    await F.estacoes(page, { nivel: 'visualizar', busca: '?item=e4' });
+    await expect(det(page)).toContainText('Nunca mandou leitura');
+    await expect(page.locator('[data-cad-novo], [data-rhe="importar"]')).toHaveCount(0);
+    await expect(det(page).locator('[data-imt-acao]')).toHaveCount(0);
+    await F.estacoes(page, { mudar: t => { t.estacoes = [] } });
+    await expect(page.locator('#rhe-estacoes')).toContainText('Nenhuma estação cadastrada.');
+  });
+
+  const CASOS = [['estacoes', '?item=e1', ''], ['estacoes', '?item=e4', ''], ['estacoes', '?item=e1', 'editar'], ['estacoes', '?item=e3', 'cotas'], ['estacoes', '?item=e4', 'importar'], ['estacoes', '', 'novo'], ['estacoes', '?ver=dia', ''], ['estacoes', '?ver=mapa', '']];
+  for (const [largura, tema] of [[1366, 'claro'], [1366, 'escuro'], [390, 'claro'], [320, 'escuro']]) {
+    test(`letra, contraste, largura e alvo de toque — ${largura}px ${tema}`, async ({ page }) => {
+      test.setTimeout(120000);
+      await aparencia(page, F, CASOS, { tema, largura, semLista: /ver=/ });
     });
-
-    await page.locator('#rhe-lista tbody tr', { hasText: 'Rio Branco' }).click();
-    const modal = page.locator('#rhe-modal');
-    await expect(modal).toHaveClass(/aberto/);
-    await expect(modal).toContainText('Rio Branco — Ponte');
-    await expect(modal.locator('svg[aria-label^="Hidrograma"]')).toBeVisible();
-    await expect(modal).toContainText('Cota de alerta');
-    await expect(modal).toContainText('3 leitura(s) no período');
-  });
-
-  test('estação sem cota avisa no detalhe que o sistema não classifica', async ({ page }) => {
-    await abrirPagina(page, { medicoes: [{ estacao_id: 'e3', data_hora: hAtras(4), nivel_cm: 810, chuva_mm: 8, origem: 'telemetria' }] });
-
-    await page.locator('#rhe-lista tbody tr', { hasText: 'Cruzeiro do Sul' }).click();
-    await expect(page.locator('#rhe-modal')).toContainText('não tem cota cadastrada');
-  });
-
-  test('importação usa a RPC idempotente, nunca INSERT direto', async ({ page }) => {
-    await abrirPagina(page);
-
-    await page.locator('button', { hasText: 'Importar leituras' }).click();
-    await expect(page.locator('#rhe-modal')).toContainText('Importar leituras');
-
-    const csv = 'Data;Cota;Chuva\n10/03/2026 08:00;1180;12,5\n10/03/2026 14:00;1305;30';
-    await page.setInputFiles('#f-imp-arquivo', { name: 'leituras.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') });
-    await page.locator('button', { hasText: 'Importar' }).last().click();
-
-    await expect(page.locator('#rhe-imp-msg')).toContainText('2 leitura(s) gravada(s)');
-    const chamada = await page.evaluate(() => window.__rpcChamadas.find(c => c.nome === 'rh_registrar_medicoes'));
-    expect(chamada).toBeTruthy();
-    expect(chamada.args.p_medicoes).toHaveLength(2);
-    expect(chamada.args.p_medicoes[0].estacao_id).toBeTruthy();
-  });
-
-  test('sem estação nenhuma, a tela orienta em vez de mostrar tabela vazia', async ({ page }) => {
-    await abrirPagina(page, { estacoes: [], diario: [] });
-    await expect(page.locator('#rhe-lista .rhe-vazio')).toContainText('Nenhuma estação cadastrada');
-    await expect(page.locator('#rhe-diario .rhe-vazio')).toContainText('Nenhuma leitura registrada');
-  });
+  }
 });

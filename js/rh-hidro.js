@@ -101,7 +101,7 @@ function rhHidrogramaHTML(medicoes, opts) {
     return '<p style="text-align:center;color:var(--cinza-400,#9CA3AF);font-size:13px;padding:32px 0">Sem leituras no período selecionado</p>'
   }
 
-  const PAD_L = 46, PAD_R = 46, PAD_T = 14, PAD_B = 26
+  const PAD_L = 46, PAD_R = 60, PAD_T = 14, PAD_B = 26
   const w = o.width, h = o.height
   const plotW = w - PAD_L - PAD_R, plotH = h - PAD_T - PAD_B
   const faixaChuva = plotH * 0.32   // terço de cima para a chuva
@@ -157,8 +157,8 @@ function rhHidrogramaHTML(medicoes, opts) {
     const y = yNivel(Number(cotas[k]))
     if (!isFinite(y)) return ''
     return `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${w - PAD_R}" y2="${y.toFixed(1)}"
-        stroke="${RH_COTA_COR[k]}" stroke-width="1.4" stroke-dasharray="5 4" opacity=".85"/>
-      <text x="${w - PAD_R + 4}" y="${(y + 3).toFixed(1)}" font-size="9" fill="${RH_COTA_COR[k]}" font-weight="700">${RH_COTA_LABEL[k]}</text>`
+        class="rhh-cota-${k}" stroke="${RH_COTA_COR[k]}" stroke-width="1.4" stroke-dasharray="5 4" opacity=".85"/>
+      <text x="${w - PAD_R + 4}" y="${(y + 3).toFixed(1)}" font-size="9" class="rhh-cota-${k}-txt" fill="${RH_COTA_COR[k]}" font-weight="700">${RH_COTA_LABEL[k]}</text>`
   }).join('')
 
   // Linha do nível — quebra em leitura ausente, nunca interpola por
@@ -199,11 +199,11 @@ function rhHidrogramaHTML(medicoes, opts) {
 
   return `
     ${corpoHidro}
-    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:2px;font-size:10.5px;color:var(--cinza-500,#6B7280)">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:2px;font-size:12px;color:var(--cinza-500,#6B7280)">
       <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:2px;background:var(--rhh-nivel,#1F4E2C);display:inline-block"></span>Nível do rio (cm)</span>
       <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:9px;height:9px;background:var(--rhh-chuva,#2563A8);opacity:.68;display:inline-block;border-radius:1px"></span>Chuva (mm)</span>
       ${['atencao', 'alerta', 'inundacao'].filter(k => cotas[k] != null).map(k =>
-        `<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;border-top:2px dashed ${RH_COTA_COR[k]};display:inline-block"></span>Cota de ${RH_COTA_LABEL[k].toLowerCase()}</span>`).join('')}
+        `<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;border-top:2px dashed var(--rhh-${k},${RH_COTA_COR[k]});display:inline-block"></span>Cota de ${RH_COTA_LABEL[k].toLowerCase()}</span>`).join('')}
     </div>`
 }
 
@@ -292,21 +292,26 @@ function rhParseCsvMedicoes(texto) {
   }
   if (erros.length) return { linhas: [], erros }
 
+  // "1.180,5" e "1180.5" são o mesmo número. Só com pontos ("1.180") é milhar, a não ser que o arquivo separe as colunas por
+  // vírgula: aí o ponto só pode ser a casa decimal.
   const num = v => {
-    const s = String(v ?? '').trim().replace(/^"|"$/g, '').replace(/\./g, '').replace(',', '.')
+    let s = String(v ?? '').trim().replace(/^"|"$/g, '')
     if (!s) return null
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.')
+    else if (sep === ';' && /^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '')
     const n = Number(s)
     return isFinite(n) ? n : null
   }
+  // dd/mm/aaaa [hh:mm] ou aaaa-mm-dd [hh:mm]. Sem fuso escrito, é hora do Acre: o banco leria como hora de Londres, 5 horas antes.
   const data = v => {
     const s = String(v ?? '').trim().replace(/^"|"$/g, '')
-    // dd/mm/aaaa [hh:mm] — formato das planilhas brasileiras — ou ISO.
-    const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2}))?/)
-    if (br) {
-      const [, d, m, a, hh, mm] = br
-      return `${a}-${m}-${d}T${(hh || '00').padStart(2, '0')}:${mm || '00'}:00`
+    const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2}))?/), iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?)?$/)
+    if (br || iso) {
+      const [a, m, d, hh, mm] = br ? [br[3], br[2], br[1], br[4], br[5]] : iso.slice(1)
+      const t = `${a}-${m}-${d}T${(hh || '00').padStart(2, '0')}:${mm || '00'}:00-05:00`, x = new Date(t)
+      return isNaN(x) || new Date(x.getTime() - 5 * 36e5).getUTCDate() !== Number(d) ? null : t   // 31/02 não existe
     }
-    return isNaN(new Date(s).getTime()) ? null : new Date(s).toISOString()
+    return /^\d{4}-/.test(s) && !isNaN(new Date(s)) ? new Date(s).toISOString() : null
   }
 
   const out = []
@@ -327,4 +332,21 @@ function rhParseCsvMedicoes(texto) {
     erros.push(`${descartadas.length} linha(s) sem data válida foram ignoradas (primeira: linha ${descartadas[0]}).`)
   }
   return { linhas: out, erros }
+}
+
+// Para que estação vai cada linha. `escolhida`: id, ou '' = pelo código ANA que vem no arquivo.
+// Linha com o código de outra estação nunca entra na escolhida; repetida (mesma estação e hora) vale a última.
+function rhDistribuirLeituras(linhas, estacoes, escolhida) {
+  const cod = v => String(v || '').replace(/\D/g, ''), porCodigo = {}, una = (estacoes || []).find(e => e.id === escolhida)
+  for (const e of estacoes || []) if (cod(e.codigo_ana)) porCodigo[cod(e.codigo_ana)] = e.id
+  const vao = new Map(), fora = {}
+  let semCodigo = 0, vazias = 0
+  const outros = new Set(linhas.map(l => cod(l.codigo)).filter(Boolean)).size
+  for (const l of linhas) {
+    if (l.nivel_cm == null && l.chuva_mm == null && l.vazao_m3s == null) { vazias++; continue }
+    const c = cod(l.codigo), id = !una ? porCodigo[c] : !c || c === cod(una.codigo_ana) || (!cod(una.codigo_ana) && outros < 2) ? una.id : null
+    if (!id) { if (c) fora[c] = (fora[c] || 0) + 1; else semCodigo++; continue }
+    vao.set(`${id} ${l.data_hora}`, { estacao_id: id, data_hora: l.data_hora, nivel_cm: l.nivel_cm, chuva_mm: l.chuva_mm, vazao_m3s: l.vazao_m3s })
+  }
+  return { leituras: [...vao.values()].sort((a, b) => a.data_hora.localeCompare(b.data_hora)), fora, semCodigo, vazias }
 }

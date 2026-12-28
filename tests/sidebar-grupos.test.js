@@ -98,6 +98,16 @@ test('superbloco "Administrativo" cerca só o grupo Frota; "Diretoria Técnica" 
   ]);
 });
 
+test('o grupo Sistema só existe para o Super Admin', async ({ page }) => {
+  const itens = () => page.locator('.nav-grupo[data-grupo="sistema"] .nav-item').evaluateAll(l => l.map(a => a.getAttribute('href').split('/').pop()));
+  for (const perfil of ['gestor', 'diretor', 'secretario', 'chefe_departamento', 'tecnico', 'visualizador']) {
+    await montarSidebar(page, 'dashboard', { perfil });
+    await expect(page.locator('.nav-grupo[data-grupo="sistema"]')).toHaveCount(0);
+  }
+  await montarSidebar(page, 'dashboard', { perfil: 'super_admin' });
+  expect(await itens()).toEqual(['usuarios.html', 'estrutura-organizacional.html', 'configuracoes.html', 'saude-sistema.html']);
+});
+
 test('clicar no cabeçalho alterna o grupo e persiste a escolha entre renderizações', async ({ page }) => {
   await montarSidebar(page, 'dashboard');
 

@@ -221,7 +221,7 @@ Plano aprovado em `docs/visual/plano.md` (Partes 0–5; decisões: menu "Verde d
   grava a ordem): virou consulta, dita na tela. Cores do Armazenamento = classes `arm-c1…c7` com par claro/escuro (nunca hex no
   JS); janelas da LGPD passaram de `.lgpd-gate-ov` para `.modal-overlay` (pilha da mesa); remover logo pede confirmação.
   3º lote (20/12): Diagnóstico Socioeconômico e Recursos Hídricos (Bacias, Plataformas de Coleta, Boletim). **Tela com pilha de
-  janelas própria** (Socioeconômico: `socAbrir`/`socFechar`, Esc e confirmação próprios) marca as janelas com `data-pilha="propria"`
+  janelas própria** (Esc e confirmação próprios, como a gaveta do Mapa da Água) marca as janelas com `data-pilha="propria"`
   — senão `js/janelas.js` e a tela agiriam juntas no mesmo Esc. **Ilha clara** (`css/mesa.css`): `.mesa-claro` e todo
   `.leaflet-container` recebem de novo os tokens claros no tema escuro (mapa e papel não escurecem; Onda D usa no Mapa das UCs).
   `css/agua-painel.css` é COMPARTILHADO com o painel público: ajuste de tema dele vai escopado em `body.mesa` (ex.: `css/rh.css`),
@@ -869,6 +869,10 @@ mesmo autor), que LÊ daqui em vez de coletar (decisão E-1 do inventário do ma
   data do evento caía na data da coleta (lia `data_imagem`, que não existe: o campo é `view_date`); tipo sempre desmatamento e sem
   polígono. Agora: `uf='AC'` + últimos 45 dias, data = `view_date`, tipo pela `classname`, polígono gravado (o gatilho calcula área e
   severidade). `ano_deter` é coluna calculada: não gravar. Data/tipo dos DETER antigos corrigidos pelo `raw_data` (2.253 registros; área e severidade deles seguem aproximadas, sem polígono).
+  **O `gid` do INPE não identifica o alerta** (muda a cada publicação): de 28/11 a 27/12/2026 o mesmo alerta entrou de novo todo dia. A chave (`fonte_id`)
+  é a data da imagem + o ponto, em `supabase/functions/monitorar-alertas/deter.ts`; rodar duas vezes tem de incluir zero. As migrations 433 e 434 tiraram
+  3.414 linhas repetidas (guardadas em `alertas_deter_433_copias`, sem acesso pelo cliente) e a base passou a ter tudo o que o INPE publica desde
+  08/2024. Buscar um período antigo: `{ "deter": { "desde": …, "ate": … } }` na função (até 200 dias por vez). Guarda: `tests/deter-alertas.test.js`.
   O deploy automático (`.github/workflows/deploy.yml`) falhava desde 27/10 (a CLI pede confirmação): agora com `--yes`.
   As ASV não têm polígono (só ponto): `fn_apix_asv` busca pelo ponto e pelo código do CAR (369b).
 - **ASV do SINAFLOR** (Edge Function `sincronizar-sinaflor`, diária 08:00 UTC; leitura do CSV em `asv.ts`): ficou parada de
@@ -1378,8 +1382,7 @@ opcionais. Sem mapa (pedido do usuário). Exporta PDF (timbre), Excel
   apesar de ser o nome usado no design system deste arquivo. Usado
   numa página, dá cor transparente em silêncio: a aba ativa, a barra de
   progresso e o contador do botão de filtros ficavam invisíveis. A
-  guarda compara a cor calculada. `pages/estrutura-organizacional.html`
-  tem o mesmo problema (não corrigido nesta entrega).
+  guarda compara a cor calculada.
 - ⚠️ **`.main-content` é item flex com `min-width:auto`**: uma tabela
   larga fazia a PÁGINA inteira rolar de lado no celular (1.410px em
   390px), mesmo dentro do `.table-wrap`. Corrigido com `min-width:0`
@@ -1589,8 +1592,30 @@ Campo, Validação de Ninhos e Equipamentos do Biomonitor; as próximas telas e 
     Com monitor = cautela aberta, mesmo em manutenção; a devolução só libera o que estava `em_cautela` (migration 432).
     `data_hora_evento` é hora de Londres: fonte de fora com hora (vento) é pedida em UTC.
   - Mapa dentro da ficha: destruir antes de refazer, `ResizeObserver` para o tamanho, e em tela cheia a seção vai para o `<body>` (a animação da ficha prende o `fixed`).
+- **Cadastros = `js/cadastro.js` (prefixo `cad`) sobre a peça comum (27/12/2026)**: Unidades, Usuários, Estrutura Organizacional, Administrar Brigadas, Administrar
+  Biomonitor e Berçários (`uni`, `usr`, `est`, `abr`, `bam`, `ber`). Cada tela declara a lista de campos uma vez: dela saem a ficha, o formulário e o que é gravado.
+  - Grava só o que mudou, e coluna que o formulário grava tem de estar na consulta (o teste confere): foi assim que editar uma brigada apagava o contrato.
+    Coluna do cadastro que a pessoa não pode mudar fica travada com o motivo, nunca aceita e perdida.
+  - `cadTabela` acusa a recusa da RLS, que volta sem erro. Conta e senha vão por `cadServidor` (Edge Function); senha provisória aparece uma vez, em `cadAcessos`.
+  - Hora digitada = `t: 'datahora'` (hora do Acre). Campo que depende de outro = `se`. Foto de quem tem conta = `cadFotoDaConta` (vale em todos os apps).
+  - Desenho da praia só é enviado se mudou (`js/admin-biomonitor-mapa.js`). Alertas de um berçário se leem na tabela `alertas_quelonios`: a view não traz o berçário.
+  - **Atividade do registro de campo = o cadastro da mesa** (`atividades_campo_catalogo`, migration 435): cadastrar já libera o código no banco, e ele nunca sai de lá, porque
+    pode haver registro na fila de um celular. O nome nas telas vem de `brigAtividade` (`js/brigada-atividades.js`), nunca de lista própria.
+    Guarda: `bash supabase/tests/brigadas/local/rodar.sh`.
+- **2ª parte dos cadastros (28/12/2026)**: Veículos e Motoristas (`js/frota-veiculos.js`, `fve`), Contratos (`js/frota-contratos.js`), Inspeções (`js/frota-inspecoes.js`), Pontos e
+  Laboratórios da Água (`js/agua-pontos.js`), Plataformas de Coleta (`js/rh-estacoes.js`, `rhe`) e Questionários (`js/socio-mesa.js`, `soc`).
+  - A lista abre pelo que falta resolver no cadastro (documento vencido, sem local, sem perguntas). Os prazos da Frota são os de `js/frota-mesa.js` (`frmVencendo`, 30 dias), os
+    mesmos do aviso automático.
+  - Campo aceita `sug()` (sugestões da lista) e `limpa(texto)` (antes de gravar). `gravar` que devolve `{ desistiu: true }` mantém o formulário aberto sem erro.
+  - **Gerar acesso só aproveita conta sem dono** (`recusaDaConta`, em `supabase/functions/_shared/conta.ts`, usada por motorista e brigadista); cadastro novo com acesso próprio entra
+    na lista `DONOS`. Guarda: `tests/acesso-conta.test.js`.
+  - Lugar no mapa = `cadLugar`/`cadMapaLugar` (`js/cadastro-mapa.js`): coordenada digitada e alfinete são o mesmo campo.
+  - Janela que grava e continua aberta chama `salvo()` do `imtJanela`, senão pergunta por mudança que já foi guardada.
+  - Hodômetro e vínculo de conta só vão ao banco se a pessoa mudou: antes, salvar qualquer coisa do veículo regravava o hodômetro que os apps já tinham avançado.
+  - Aba que só lê ao ser aberta tem de carregar também pelo clique direto na aba, não só pelo botão que leva até ela.
 - Contraste e letra: `tests/fixtures/contraste.js`. Guardas: `tests/imac-demandas.test.js`, `tests/painel-gestor-avisos.test.js`, `tests/pesquisa-mesa.test.js`,
-  `tests/frota-mesa.test.js` e `tests/validacoes-mesa.test.js`. Banco falso com memória para tela nova: `tests/fixtures/banco-falso.js`.
+  `tests/frota-mesa.test.js`, `tests/validacoes-mesa.test.js`, `tests/cadastros-mesa.test.js`, `tests/frota-cadastros.test.js`, `tests/agua-pontos.test.js`, `tests/rh-estacoes.test.js` e `tests/biomonitor-admin.test.js`. Banco falso com
+  memória para tela nova: `tests/fixtures/banco-falso.js` (corta em 1.000 linhas, como a API); aparência nos dois temas e larguras: `tests/fixtures/aparencia.js`.
 
 ## Regra do sistema — relatórios do mapa: moldura e cabeçalho únicos (17/10/2026)
 > Desde a etapa 6 do WebGIS (20/12/2026) os mapas do relatório do imóvel CAR (laudos) e o "Imprimir" do mapa saem da folha
@@ -2380,8 +2405,7 @@ Três superfícies consomem a função (todas devem ser tocadas juntas):
 - App do motorista (aba Resumo, `renderFmResumo` em js/frota-motorista.js):
   números do próprio motorista, por veículo usado. Conta abastecimentos
   pendentes+validados (rejeitados ficam fora — dado contestado).
-- Mesa (frota-veiculos.html, aba "Consumo" no cadastro do veículo →
-  carregarConsumoVeiculo): só abastecimentos VALIDADOS (mesma regra do
+- Mesa (ficha do veículo em `js/frota-veiculos.js`, seção Consumo): só abastecimentos VALIDADOS (mesma regra do
   restante do módulo — contrato/fonte já classificados pela gestão).
 - Dashboard (frota-dashboard.html → consumoPorVeiculo): só validados;
   KPI geral da frota usa `frotaConsumoAgregado` (soma km ÷ soma
@@ -3346,7 +3370,7 @@ o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redire
     quem recebe aviso de CAR novo: só `imac_chefia()` troca, e só por usuário ativo (gatilho `trg_uc_gestor_so_chefia`; rotina do
     servidor passa). A tela só desabilita o campo. UC estadual sem gestor e gestor com conta desativada aparecem em vermelho.
   - **Equipe saiu** (endereço antigo → Unidades). A tabela `equipe_servidores` ficou no banco (cargo e vínculo), sem tela.
-  - Guardas: `tests/unidades-gestor.test.js` (4), `tests/painel-gestor-avisos.test.js`, `supabase/tests/car/34_gestor_da_uc.sql`.
+  - Guardas: `tests/unidades-gestor.test.js` (9), `tests/painel-gestor-avisos.test.js`, `supabase/tests/car/34_gestor_da_uc.sql`.
 
 ## Regra do sistema — autorizações de desmate (ASV) no Mapa das UCs (migrations 395/395b, 25/12/2026)
 Tema "Autorizações de desmate" do Catálogo, `js/mapa-asv.js` (prefixo `asv`), dados de `mapa_asv()` (`pode_ver('mapa')`, sem CPF/CNPJ,
@@ -3554,9 +3578,13 @@ vazão) da ANA/estado/terceiros. Plano completo em
   não 1×/dia como o resto do projeto, porque cheia é rápido; dedupe por
   `ref` evita spam) para super_admin/gestor/diretor/chefe_departamento/
   tecnico.
-- Guarda: `tests/rh-estacoes.test.js` (12 testes) — as 3 regras que não
-  podem quebrar: cota nunca calculada no cliente, sem-cota nunca vira
-  "normal", parser de planilha nunca inventa data.
+- **Tela em colunas (28/12/2026, `js/rh-estacoes.js`)**: a lista abre pelo que falta em cada estação; mapa, relatório por rio e leituras em abas ou na ficha.
+  Importar planilha: hora escrita é a do Acre, ponto com menos de três casas é decimal, e leitura de estação que a planilha não identifica fica de fora, dita na tela.
+  As cotas de estiagem aparecem na ficha; o aviso automático segue só para as de cheia.
+- **O dia é o do Acre** (migration 436): `rh_relatorio_diario` e o Boletim contam da meia-noite à meia-noite daqui. Guarda: `supabase/tests/rh/10_relatorio_diario.sql`.
+- **Boletim do Tempo**: focos e chuva são lidos inteiros (`rhBoletimTudo`), e o período do texto começa no primeiro dia de focos que o SIGUC tem (03/07/2026). Guarda: `tests/rh-boletim.test.js`.
+- Guarda: `tests/rh-estacoes.test.js` (22) — cota nunca calculada no cliente, sem-cota nunca vira
+  "normal", planilha nunca inventa data.
 - `pwa/sw.js`: agua v20 → v21 (`agua-relatorio-dados.js`,
   `agua-relatorio-pdf.js`, `agua-iqa-visual.js` — todos no shell do app
   de campo da Água).
@@ -3612,7 +3640,7 @@ quebra):
   estado — mudar de setor fecha uma linha e abre outra). Diferente de
   `cargo_ocupacoes` (chefia, 1 titular por unidade) — quem ocupa cargo
   é lotado por DERIVAÇÃO (`usuario_unidades()`), nunca digitado duas
-  vezes. Tela: aba "Lotações" em `estrutura-organizacional.html`.
+  vezes. Tela: aba "Pessoas" em `estrutura-organizacional.html`.
 - **`modulo_unidades`**: qual setor é DONO de cada módulo, com herança
   pela árvore (`alcance_por_lotacao()`) — descendente da unidade dona
   herda o mesmo nível; ancestral (chefia acima) herda só `visualizar`.
@@ -3644,6 +3672,15 @@ quebra):
   (`trilha_auditoria_selos`) é gerado e gravado, mas o ENVIO para fora
   do banco não está implementado (exigiria embutir `SERVICE_ROLE_KEY`
   num cron — anti-padrão que o projeto evita).
+
+- **O menu Sistema inteiro é só do Super Admin** (decisões do dono, migrations 437 e 438, 28/12/2026): Usuários, Histórico de acessos, Estrutura Organizacional, Configurações e
+  Saúde do Sistema, no menu, na página e no banco. Só ele cria conta, muda perfil, desativa, registra quem chefia, substituição e lotação. Tela nova ali = `perfis` do grupo +
+  `cadEntrar(['super_admin'])` + `is_super_admin()` na policy.
+  - Continuam para todos: ler nome, cargo, setor e quem chefia (várias telas usam) e cuidar do próprio perfil. Quem cuida do módulo segue criando o acesso de campo (brigadista,
+    motorista, monitor) pela rotina do servidor, a única sem trava, e trocando a foto pelo cadastro (`admin_atualizar_foto_usuario`).
+  - Link de outra tela para uma conta = `cadConta` (`js/cadastro.js`), que some para os outros.
+  - `config_sistema` é lida até sem login (logos, tela de entrada): nunca guardar nela dado pessoal nem segredo.
+  - Guardas: `supabase/tests/usuarios/` (10 e 20), `tests/menu-sistema.test.js`.
 
 **Regra permanente, vale a partir de agora**: policy nova que decide
 acesso a MÓDULO usa `pode_ver`/`pode_editar`, nunca `perfil = '...'`
@@ -5740,12 +5777,7 @@ foi homologada ainda.
 - Guarda: `tests/agua-etiqueta.test.js` (5 testes — desenho com
   conteúdo real por contagem de pixel preto, pool FIFO sem duplicar,
   salvar com/sem código digitado, reimpressão pela Fila sem rede, e o
-  bug real abaixo). `pages/agua-pontos.html` não tem suíte de teste
-  própria no repositório (nenhuma das 45 páginas de mesa "sozinhas"
-  tem, é convenção do projeto) — a aba nova foi conferida por
-  `node --check` (sintaxe) e leitura cruzada com o padrão das abas
-  irmãs (Pontos/Laboratórios/Equipamentos/Gabaritos), não por teste
-  executado ponta a ponta.
+  bug real abaixo). A tela de mesa tem teste em `tests/agua-pontos.test.js`.
 - **Bug real, achado com a etiqueta impressa de verdade**: o código
   da amostra em fonte fixa (5,5mm bold monoespaçado) era mais largo
   que os 40mm da etiqueta — vazava por baixo/por cima do QR, que
@@ -6263,6 +6295,7 @@ Plano, fases e regras de texto em `docs/ajuda/plano.md` (solução B, escolhida 
 - **Esc com guia aberto é só do guia**: `js/janelas.js` cede a vez por `guiaEstaAberto()`. Antes fechava o formulário de trás.
 - Quem vê: tela = a que está no menu da pessoa; guia com `nivel: 'editar'` some para quem só visualiza. Progresso e convite por
   pessoa no aparelho; conclusão em `capacitacao_conclusoes`, escopo `<módulo>-mesa` (sem migration).
+- Passos nas telas em colunas usam `SigucAjuda.pecas` (`aba`, `ficha`, `nova`, `salvar`), que também aproxima a aba escondida na faixa do celular.
 - **Tela que é aba de outra (iframe `?embed=1`)**: botão da aba com `data-ajuda-tela="<tela>"` e entrada em `DENTRO` (`js/ajuda.js`). A gaveta
   mostra a ajuda da aba aberta; o guia abre a aba em tela inteira, porque dentro do iframe o destaque sairia do lugar.
 - Guia cuja tarefa depende de um botão leva `requer: '<seletor>'`: sem o botão na tela, o guia some.
@@ -6335,8 +6368,8 @@ monitor para aquele `auth.uid()`. Achado em produção com 1 monitor
   edição que só queria corrigir o CPF. **Regra: toda coluna que um
   formulário GRAVA precisa estar no `select` que o alimenta** — vale
   para qualquer tela de cadastro do projeto, não só esta. Guarda:
-  `tests/biomonitor-admin-monitor.test.js` (consistência de fonte entre
-  o payload de `salvarMonitor` e o `select` de `carregarDados`).
+  `tests/biomonitor-admin.test.js` (campos do formulário × colunas
+  pedidas ao banco).
 
 ## Regra do sistema — Gestão de Pesquisa (migrations 396 a 405, 25/12/2026)
 Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/plano.md`. Norma: IN SEMAPI nº 1/2021; os prazos ficam em
@@ -6447,23 +6480,14 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
 - Guarda: `supabase/tests/socio/rodar.sh` (Postgres 16 local + stub do SIGUC):
   ~70 asserções de acesso e fluxo + 1.800 casos aleatórios JS × SQL. Contrafactual
   conferido (super_admin lendo ficha e JS divergente reprovam).
-- **Mesa — Fase 2** (`pages/socio-questionarios.html`, grupo "Diagnóstico
-  Socioeconômico" no menu, logo abaixo de Principal e fora dos superblocos, sem
-  `modulo:`/`perfis:` — a página é aberta a todos): abas Do meu departamento ·
-  Catálogo (com "Pedir acesso") · Pedidos (recebidos com contador + os meus); no
-  questionário, Versões (editor JSON + pré-visualização + conferência ao vivo por
-  `fn_socio_validar_estrutura`, publicar/arquivar com confirmação), Equipe
-  (chefe = gestor nato, caixa travada; super_admin só com justificativa), Acessos
-  (decidir/revogar — super_admin acompanha, não decide) e Cadastro (troca de dono
-  só super_admin). A tela só esconde botão: quem decide é o banco.
-  Pré-visualização em `js/socio-previa.js` (pura, saltos e derivadas escritos em
-  português; também oferece o MODELO do editor, que o `rodar.sh` confere contra a
-  validação do banco). Estilos em `css/socio.css` (prefixo `soc-`; `.card` do
-  SIGUC não tem padding — conteúdo solto vai em `.soc-corpo`). Erro do banco
-  `socio:<codigo>: <texto>` → a tela mostra só o texto (`msgErro`).
-  Guarda: `tests/socio-questionarios.test.js` (9, página real + banco falso em
-  memória; contrafactual conferido). `tests/sidebar-grupos.test.js` passou a
-  esperar 'socio' depois de 'principal'.
+- **Mesa = `pages/socio-questionarios.html`, tela em colunas (refeita em 28/12/2026)**, no grupo "Diagnóstico Socioeconômico" do menu, sem `modulo:` (aberta a todos).
+  Abas: Questionários (`socq`), Campanhas (`socc`), Fichas (`socf`), Números, Pedidos de acesso (`soca`), Comunidades (`socm`). Estado comum em `SOC` (`js/socio-mesa.js`, que
+  vem antes dos outros `js/socio-*.js` da mesa); versões em `js/socio-versoes.js`. A tela só esconde botão: quem decide é o banco.
+  - Fichas lidas por `socFichasGarantir`, uma vez e todas (`imtTudo`; `socio_fichas_lista` para em 2.000, e a tela avisa).
+  - Rascunho aberto por duas pessoas: antes de salvar confere `atualizado_em` e pergunta. Publicar só aparece com tudo salvo e sem pendência.
+  - Campanha encerrada só oferece reabrir dentro do período. Município e UC recortam os números, não a planilha (a tela diz).
+  - Erro do banco `socio:<codigo>: <texto>` → `socRpc` mostra só o texto. Modelo do editor em `js/socio-previa.js`, conferido pelo `rodar.sh`.
+  - Guardas: `tests/socio-questionarios.test.js` (23 com a aparência) e `tests/socio-mesa-fase4.test.js` (16), dados em `tests/fixtures/socio-mesa.js`.
 - `pwa/sw.js`: frota 113 → 114 (`js/layout.js` está no shell do Frota).
 - **App de campo — Fase 3** (`pages/socio-app.html`, migration 363; detalhe em
   §8 do plano): 5º app offline, PWA com escopo próprio (`VERSOES.socio`,
@@ -6484,32 +6508,20 @@ retenção são as Fases 2–5. Nada veio do DIMA (nem fichas, nem estrutura).
   ligada/desligada por `page.route`; contrafactual conferido) e o bloco 7b do
   `supabase/tests/socio/10_testes.sql` (pacote e policies do bucket).
   `pwa/sw.js`: socio 1 (novo).
-- **Mesa — Fase 4** (abas Campanhas e Fichas do questionário, migration 364;
-  detalhe em §9 do plano): não são páginas próprias — `js/socio-campanhas.js` e
-  `js/socio-fichas.js`, carregados por `pages/socio-questionarios.html`. Leituras
-  montadas no banco: `socio_campanhas_resumo` (quem vê), `socio_campanha_equipe`
-  (gestor), `socio_fichas_lista` (filtra por `fn_socio_pode_ver_ficha`) e
-  `socio_ficha_detalhe` (identificação/fotos = `null` para quem não pode — a tela
-  só desenha o que veio). Escrita: `socio_salvar_campanha`,
-  `socio_situacao_campanha`, `socio_definir_aplicador`, `socio_mudar_status`
-  (devolver/descartar com motivo) e `socio_vincular_comunidade` (364, mesmo
-  município). Respostas desenhadas pela estrutura da VERSÃO da ficha.
-  ⚠️ Janela injetada no fim do `<body>` ficava por cima da confirmação (mesmo
-  z-index): `socAbrir` empilha pelo z-index na ordem de abertura.
-  Guarda: `tests/socio-mesa-fase4.test.js` (7; contrafactual conferido) e o
-  bloco 9b do `10_testes.sql`. Sem mudança em `pwa/sw.js` (tela de mesa).
+- **Campanhas e fichas (migration 364; §9 do plano)**. Leituras montadas no banco: `socio_campanhas_resumo` (quem vê), `socio_campanha_equipe`
+  (gestor), `socio_fichas_lista` (filtra por `fn_socio_pode_ver_ficha`) e `socio_ficha_detalhe` (identificação/fotos = `null` para quem não pode — a tela
+  só desenha o que veio). Escrita: `socio_salvar_campanha`, `socio_situacao_campanha`, `socio_definir_aplicador`, `socio_mudar_status`
+  (devolver/descartar com motivo) e `socio_vincular_comunidade` (mesmo município). Respostas desenhadas pela estrutura da VERSÃO da ficha.
+  Guarda no banco: bloco 9b do `10_testes.sql`.
 - **Fase 5** (migration 365 + Edge Function `socio-expurgo`; detalhe em §10 do
-  plano): aba Indicadores (`js/socio-indicadores.js`) lê `socio_indicadores` —
+  plano): aba Números (`js/socio-indicadores.js`) lê `socio_indicadores` —
   só validadas, sem treino, **nada por pergunta abaixo de 5 fichas** no recorte,
   número sem mínimo/máximo, texto livre nunca. Exportação por `socio_exportar`
   (ExcelJS, carregado no clique), registrada em `socio_exportacoes` na mesma
   transação; leitor sem texto livre; identificação só para o gestor que pedir.
   Retenção diária `fn_socio_aplicar_retencao` (prazo do TRAT-021; treino 30 dias)
   limpa os campos, nunca apaga linha; arquivo vai para `socio_expurgo_arquivos`
-  e a Edge Function remove do Storage. ⚠️ `socAbrir` só puxa o foco se ele ainda
-  não estiver dentro da janela (senão o texto digitado ia para outro campo).
-  Guarda: +4 em `tests/socio-mesa-fase4.test.js` (11; planilha aberta e
-  conferida; contrafactual conferido) e bloco 9c do `10_testes.sql`.
+  e a Edge Function remove do Storage. Guarda no banco: bloco 9c do `10_testes.sql`.
 
 ## Próxima tarefa
 **Visual do DIMA no SIGUC** — Partes 0 a 3 entregues (guarda, base de cores/tema, menu de vidro e topo, janelas e
