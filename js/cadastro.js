@@ -7,6 +7,7 @@
 //   ops: [[valor, rótulo]] ou função(d) · vazio: rótulo da opção em branco · atual(d): rótulo do valor guardado que não está nas opções
 //   novo: valor inicial · valor(d): de onde ler, quando não é d[k] · trava(d): frase; o campo aparece, não muda e não vai no pedido
 //   se: [coluna, v => bool]: só aparece (e só é pedido) conforme o valor de um campo anterior; escondido, grava vazio
+//   sug(): valores já usados, oferecidos enquanto se escreve · limpa(texto): o que é gravado no lugar do que foi escrito
 //   maiusculas: grava em letra grande · confere(v, dados, d): frase do que está errado · sec: seção da ficha · ver(d): html na ficha (false = fora dela)
 
 const _cadVazio = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)
@@ -35,7 +36,8 @@ function cadCampo(c, d, pref) {
   if (c.t === 'area') return caixa(`${rot}<textarea class="form-control" rows="${c.linhas || 3}" ${at} placeholder="${esc(c.ph || '')}">${esc(v ?? '')}</textarea>`)
   const tipo = { numero: 'number', data: 'date', datahora: 'datetime-local', email: 'email', tel: 'tel', senha: 'password' }[c.t] || 'text'
   const mais = `${c.t === 'numero' ? ` step="${c.passo || 'any'}"${c.min !== undefined ? ` min="${c.min}"` : ''}${c.max !== undefined ? ` max="${c.max}"` : ''}` : ''}${c.t === 'senha' ? ' autocomplete="new-password"' : ''}`
-  return caixa(`${rot}<input class="form-control" type="${tipo}"${mais} ${at} placeholder="${esc(c.ph || '')}" value="${esc(c.t === 'lista' ? (v || []).join(', ') : c.t === 'data' ? String(v || '').slice(0, 10) : c.t === 'datahora' ? (v ? imtDiaHora(new Date(v)) : '') : v ?? '')}">`)
+  const sug = c.sug ? [...new Set(c.sug().filter(Boolean))].sort((x, y) => x.localeCompare(y, 'pt-BR')) : []
+  return caixa(`${rot}<input class="form-control" type="${tipo}"${mais} ${at}${sug.length ? ` list="${id}-sug"` : ''} placeholder="${esc(c.ph || '')}" value="${esc(c.t === 'lista' ? (v || []).join(', ') : c.t === 'data' ? String(v || '').slice(0, 10) : c.t === 'datahora' ? (v ? imtDiaHora(new Date(v)) : '') : v ?? '')}">${sug.length ? `<datalist id="${id}-sug">${sug.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`)
 }
 // Formulário comprido ganha o título de cada seção
 function cadForm(campos, d, pref) {
@@ -66,7 +68,7 @@ function cadLer(raiz, campos, d) {
     else {
       if (e.validity && e.validity.badInput) return errado(`Confira o que está em ${c.r}.`)
       const s = e.value.trim()
-      v = !s ? null : c.maiusculas ? s.toUpperCase() : c.t === 'numero' ? parseFloat(s) : c.t === 'datahora' ? new Date(s).toISOString() : c.t === 'lista' ? s.split(',').map(x => x.trim()).filter(Boolean) : s
+      v = !s ? null : c.limpa ? c.limpa(s) : c.maiusculas ? s.toUpperCase() : c.t === 'numero' ? parseFloat(s) : c.t === 'datahora' ? new Date(s).toISOString() : c.t === 'lista' ? s.split(',').map(x => x.trim()).filter(Boolean) : s
     }
     if (c.obr && _cadVazio(v)) return errado(`Falta preencher: ${c.r}.`)
     const erro = c.confere && c.confere(v, dados, d)
@@ -105,7 +107,7 @@ async function cadTabela(tabela, d, dados) {
 }
 
 // Abre o formulário: dentro da ficha para mudar o que existe (`d`) ou para uma ação sobre o item (`dentro`); em janela para cadastro novo.
-// o: { T, titulo, campos, d, dentro, pref, rotulo, perigo, certo, janela (largura em px), antes (html), ligar(raiz), gravar(dados) → { id, error, aviso }, fim(id) }
+// o: { T, titulo, campos, d, dentro, pref, rotulo, perigo, certo, janela (largura em px), antes (html), ligar(raiz), gravar(dados) → { id, error, aviso, desistiu }, fim(id) }
 // Com `d`, `dados` traz só o que mudou.
 function cadAbrir(o) {
   const { d, campos } = o, corpo = `${o.antes || ''}${cadForm(campos, d, o.pref)}`
@@ -120,6 +122,7 @@ function cadAbrir(o) {
     let r = null
     const volta = btnEspera(j.ok)
     try { r = await o.gravar(dados) } catch (e) { r = { error: e } } finally { volta() }
+    if (r && r.desistiu) return
     if (!r || r.error) { toast('Não foi salvo: ' + ((r && (r.error.message || r.error)) || 'sem resposta do servidor.'), 'error'); return }
     toast(r.aviso || o.certo || 'Salvo.', r.aviso ? 'warning' : 'success')
     j.fechar()

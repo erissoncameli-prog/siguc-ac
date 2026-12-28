@@ -16,8 +16,8 @@ module.exports = async (page, V, casos, { tema, largura, semLista = /^$/ }) => {
     if (a) await ver('.imt-form [data-ok], .imt-janela [data-ok]').waitFor()
     else if (/item=/.test(busca)) await ver('.imt-det-topo').waitFor()
     await page.waitForTimeout(280)
-    // .avatar-foto: iniciais verdes sobre degradê dourado, que a medida não enxerga
-    expect.soft(await textosRuins(page, ':is(.fade-in, .imt-gaveta, .imt-ov) *:not(.avatar-foto):not(.leaflet-container *)'), caso).toEqual([])
+    // botão apagado não entra na conta (WCAG 1.4.3); .avatar-foto: iniciais verdes sobre degradê dourado, que a medida não enxerga
+    expect.soft(await textosRuins(page, ':is(.fade-in, .imt-gaveta, .imt-ov) *:not(.avatar-foto):not(.leaflet-container *):not(:disabled, :disabled *)'), caso).toEqual([])
     expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${caso} rola de lado`).toBeLessThanOrEqual(0)
     if (largura >= 700) continue
     const baixos = await page.locator(':is(.imt-gaveta.aberta, .imt-janela) :is(button, summary, select, input:not([type=checkbox]):not([type=radio]):not([type=file]), .btn)').evaluateAll(l => l.filter(e => e.getClientRects().length).map(e => [e.textContent.trim().slice(0, 30) || e.id || e.className, Math.round(e.getBoundingClientRect().height)]).filter(([, h]) => h < 32))

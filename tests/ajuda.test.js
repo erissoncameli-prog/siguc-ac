@@ -90,7 +90,7 @@ test('conteúdo completo, alvos existem e nenhum passo clica em botão que grava
     const scripts = [...html.matchAll(/src="\.\.\/(js\/[^"?]+)"/g)].map(m => ler(m[1])).join('\n')
     // os ids da peça comum nascem do nome que cada tela dá a ela
     const pref = (/id: '(\w+)' \+ id/.exec(scripts) || [])[1]
-    const montados = pref ? [...scripts.matchAll(/comum\('(\w+)'/g)].map(m => [0, pref + m[1]]) : []
+    const montados = pref ? [...scripts.matchAll(/comum\('(\w+)'/g)].map(m => [0, pref + m[1]]) : [...scripts.matchAll(/\{ id: '(\w+)', tabela/g)]
     const codigo = layout + html + scripts + [...montados, ...scripts.matchAll(/(?:imtCriar\(|cadTela\(|aguaFilaMontar\([^{]*)\{\s*(?:\.\.\.comum, )?id: '(\w+)'/g)].map(m => ler('js/lista-detalhe.js').replaceAll('${id}', m[1])).join('\n')
     const passos = [...c.partes, ...c.guias.flatMap(g => g.passos)]
     for (const p of passos) for (const sel of [p.alvo, p.clicavel, ...Object.values(p.dentro || {})].filter(Boolean)) {

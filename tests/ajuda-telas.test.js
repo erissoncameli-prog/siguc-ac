@@ -33,13 +33,14 @@ const F = require('./fixtures/frota-mesa.js')
 const V = require('./fixtures/validacoes.js')
 const C = require('./fixtures/cadastros.js')
 const FC = require('./fixtures/frota-cadastros.js')
+const AC = require('./fixtures/agua-cadastros.js')
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
   'frota-solicitar': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] }, 'frota-viagens': { vw_frota_viagens_detalhe: [F.viagem('a1', DEPOIS)] },
   'frota-manutencao': { vw_frota_comunicados_manutencao: [F.comunicado('c1')] }, 'frota-abastecimentos': { vw_frota_abastecimentos_detalhe: [F.abastecimento('b1')] },
   'frota-veiculos': C.porTabela(FC.veiculos), 'frota-contratos': C.porTabela(FC.contratos), 'frota-inspecoes': C.porTabela(FC.inspecoes),
-  'usuarios': C.porTabela(C.usuarios), 'unidades': C.porTabela(C.unidades), 'estrutura-organizacional': C.porTabela(C.estrutura),
+  'agua-pontos': C.porTabela(AC.pontos), 'usuarios': C.porTabela(C.usuarios), 'unidades': C.porTabela(C.unidades), 'estrutura-organizacional': C.porTabela(C.estrutura),
   'admin-brigadas': C.porTabela(C.brigadas), 'admin-biomonitor': C.porTabela(C.biomonitor), 'biomonitor-bercarios': C.porTabela(C.bercarios),
   'configuracoes': { config_sistema: [{ dados: { tela_inicial: { itens: [{ tipo: 'foto', url: '/data/tela-inicial/sagui-imperador.webp', legenda: 'Sagui', credito: 'Autor' }] } } }] },
   'validacao-campo': { vw_registros_validacao: V.brigadas().registros }, 'biomonitor-validacao': { vw_ninhos_validacao: V.praias().ninhos },
@@ -68,7 +69,7 @@ const TELAS = {
   'validacao-campo': '#vca-grupos .imt-linha', 'relatorios-brigadas': '.rel-tabs', 'admin-brigadas': '#abrb-grupos .imt-linha',
   'biomonitor-validacao': '#bnv-grupos .imt-linha', 'biomonitor-transferencias': '#tl-origem option', 'biomonitor-bercarios': '#ber-grupos .imt-linha', 'biomonitor-equipamentos': '#beqm-grupos .imt-linha',
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#bammonitores-grupos .imt-linha',
-  'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aba-pontos', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
+  'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aptp-grupos .imt-linha', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhe-lista', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
   'socio-questionarios': '#aba-catalogo', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
   'usuarios': '#usr-grupos .imt-linha', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#ests-grupos .imt-linha', 'configuracoes': '#pane-privacidade',

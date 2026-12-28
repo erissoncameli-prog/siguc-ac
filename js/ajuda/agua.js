@@ -3,8 +3,7 @@
 // Os slugs caminho-do-dado, lancar-laudo, conferir-quarentena, cadastros-agua, ler-o-painel e mapa-das-coletas são os do
 // catálogo antigo: a aba Capacitação continua reconhecendo quem já concluiu. Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
-  const aba = a => ({ abrir: '#tab-' + a, janela: '#aba-' + a })
-  const N_PT = { abrir: '[onclick="abrirPonto(null)"]', janela: '#p-codigo', fechar: '#modal-ponto .modal-close' }
+  const P = SigucAjuda.pecas, apt = a => P.aba('apt', a), N_PT = P.nova('aptp', '#pt-codigo_ana')
   const N_ES = { abrir: '[onclick="abrirEstacao()"]', janela: '#f-codigo', fechar: '#rhe-modal .modal-close' }
   const N_IM = { abrir: '[onclick="abrirImportacao()"]', janela: '#f-imp-estacao', fechar: '#rhe-modal .modal-close' }
   const N_CP = { abrir: '#cp-editar', janela: '#cp-inicio', fechar: '#modal-camp .modal-close' }
@@ -68,27 +67,34 @@
       titulo: 'Pontos e Laboratórios', escopo: 'agua-mesa',
       resumo: 'Os cadastros que o resto da Qualidade da Água usa: pontos, laboratórios, sondas e etiquetas.',
       partes: [
-        { titulo: 'Pontos de coleta', alvo: '#aba-pontos', dentro: aba('pontos'), texto: 'A **classe** do rio define quais limites do CONAMA valem ali. Ponto novo só aparece no app depois que o coletor atualizar os dados no aparelho.' },
-        { titulo: 'Laboratórios', alvo: '#aba-labs', dentro: aba('labs'), texto: 'Quem analisa as amostras. Cada laudo diz de qual laboratório veio.' },
-        { titulo: 'Equipamentos', alvo: '#aba-equip', dentro: aba('equip'), texto: 'As sondas usadas em campo. A sonda ativa aparece para escolher no app.' },
-        { titulo: 'Gabaritos de laudo', alvo: '#aba-templates', dentro: aba('templates'), texto: 'Ensinam o SIGUC a achar cada valor no PDF de um laboratório. É trabalho técnico: só mexa se o laboratório mudou o formato do laudo.' },
-        { titulo: 'Capacitação', alvo: '#aba-capacitacao', dentro: aba('capacitacao'), texto: 'Quem já concluiu os guias da Água. É só histórico: não libera nem bloqueia nada.' },
+        { titulo: 'Pontos', alvo: '#aptp-grupos', dentro: apt('pontos'), texto: 'Separados pelo que falta: **Falta conferir o lugar** quer dizer que ninguém confirmou em campo a posição do ponto. A ficha mostra as últimas coletas.' },
+        { titulo: 'Classe do rio', texto: 'A **classe** define quais limites do CONAMA valem no ponto. Hoje o SIGUC tem os limites da Classe 2.' },
+        { titulo: 'Laboratórios', alvo: '#aptl-grupos', dentro: apt('labs'), texto: 'Quem analisa as amostras. **Sem gabarito**, o laudo dele é digitado à mão.' },
+        { titulo: 'Sondas', alvo: '#apts-grupos', dentro: apt('sondas'), texto: 'Os aparelhos de campo. Só a sonda em uso aparece para escolher no app.' },
+        { titulo: 'Gabaritos', alvo: '#aptg-grupos', dentro: apt('gabaritos'), texto: 'Ensinam o SIGUC a achar cada valor no PDF de um laboratório. A ficha desenha a página com os quadros. É trabalho técnico: só mexa se o laboratório mudou o formato do laudo.' },
+        { titulo: 'Capacitação', alvo: '#cap-lista', dentro: apt('capacitacao'), texto: 'Quem já concluiu os guias da Água. É só histórico: não libera nem bloqueia nada.' },
+        { titulo: 'Senha e motivo', texto: 'Cadastrar é direto. Para **mudar** o que já existe, o SIGUC pede a senha uma vez por sessão e o motivo, que fica no histórico.' },
       ],
       palavras: ['enquadramento', 'gabarito', 'campanha'],
       guias: [
-        { slug: 'cadastros-agua', titulo: 'Cadastrar um ponto de coleta', icone: 'pin', versao: 2, modulo: 'agua', nivel: 'editar', requer: '[onclick="abrirPonto(null)"]', passos: [
-          { titulo: 'Abra o cadastro', alvo: '[onclick="abrirPonto(null)"]', dentro: aba('pontos'), acao: 'clique', texto: 'Veja antes se o ponto já não está na lista.', faca: 'clique em **Novo Ponto**.' },
-          { titulo: 'Código ANA', alvo: '#p-codigo', dentro: N_PT, acao: 'escrever', texto: 'O número do ponto na Agência Nacional de Águas.', faca: 'escreva o código.' },
-          { titulo: 'Nome', alvo: '#p-nome', dentro: N_PT, acao: 'escrever', texto: 'O nome que a equipe usa.', faca: 'escreva o nome.' },
-          { titulo: 'Bacia', alvo: '#p-bacia', dentro: N_PT, texto: 'Se não tiver certeza, deixe em branco. É melhor do que errar.' },
-          { titulo: 'Classe', alvo: '#p-classe', dentro: N_PT, texto: 'Define os limites do CONAMA. Confirme com quem responde pela área.' },
-          { titulo: 'Lugar', alvo: '#pt-mapa-wrap', dentro: N_PT, texto: 'Marque no mapa ou digite as coordenadas embaixo.' },
-          { titulo: 'Agora é com você', alvo: '#btn-salvar-ponto', dentro: N_PT, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
+        { slug: 'cadastros-agua', titulo: 'Cadastrar um ponto de coleta', icone: 'pin', versao: 3, modulo: 'agua', nivel: 'editar', requer: '[data-cad-novo="aptp"]', passos: [
+          { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="aptp"]', dentro: apt('pontos'), acao: 'clique', texto: 'Veja antes se o ponto já não está na lista.', faca: 'clique em **Novo ponto**.' },
+          { titulo: 'Código ANA', alvo: '#pt-codigo_ana', dentro: N_PT, acao: 'escrever', texto: 'O número do ponto na Agência Nacional de Águas.', faca: 'escreva o código.' },
+          { titulo: 'Nome', alvo: '#pt-nome', dentro: N_PT, acao: 'escrever', texto: 'O nome que a equipe usa.', faca: 'escreva o nome.' },
+          { titulo: 'Bacia', alvo: '#pt-bacia', dentro: N_PT, texto: 'Se não tiver certeza, deixe em branco. É melhor do que errar.' },
+          { titulo: 'Classe', alvo: '#pt-classe_enquadramento', dentro: N_PT, texto: 'Define os limites do CONAMA. Confirme com quem responde pela área.' },
+          { titulo: 'Lugar', alvo: '[data-cad-lugar]', dentro: N_PT, texto: 'Clique no mapa ou escreva as coordenadas embaixo. Se o lugar cair fora do Acre, o SIGUC avisa.' },
+          { titulo: 'Agora é com você', alvo: P.salvar, dentro: N_PT, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
-        { slug: 'agua-etiquetas', titulo: 'Imprimir de novo uma etiqueta', icone: 'printer', versao: 1, soMostrar: true, passos: [
-          { titulo: 'Quando usar', alvo: '#aba-etiquetas', dentro: aba('etiquetas'), texto: 'Quando a impressora falhou em campo. A coleta já precisa ter chegado ao SIGUC.' },
-          { titulo: 'Ache a coleta', alvo: '#etq-busca', dentro: aba('etiquetas'), texto: 'Escreva o código ou o ponto, ou escolha o período, e clique em **Buscar**.' },
-          { titulo: 'Gere o PDF', alvo: '#etq-btn-gerar', dentro: aba('etiquetas'), texto: 'Marque as coletas e clique aqui. A etiqueta sai com 40 × 60 mm. Imprima sem reduzir.' },
+        { slug: 'agua-lugar-conferido', titulo: 'Registrar que o lugar foi conferido', icone: 'check', versao: 1, modulo: 'agua', nivel: 'editar', soMostrar: true, passos: [
+          { titulo: 'Quais faltam', alvo: '#aptp-grupos', dentro: apt('pontos'), texto: 'O grupo **Falta conferir o lugar** traz os pontos cuja posição veio só do papel.' },
+          { titulo: 'Quando alguém for ao ponto', alvo: '#aptp-ficha', dentro: P.ficha('aptp'), texto: 'O botão amarelo abre o mapa. Corrija a posição, se precisar, e escreva como foi conferido.' },
+          { titulo: 'A anotação antiga fica', texto: 'O que já estava escrito sobre o lugar continua, com a sua anotação embaixo.' },
+        ] },
+        { slug: 'agua-etiquetas', titulo: 'Imprimir de novo uma etiqueta', icone: 'printer', versao: 2, soMostrar: true, passos: [
+          { titulo: 'Quando usar', alvo: '#etq-form', dentro: apt('etiquetas'), texto: 'Quando a impressora falhou em campo. A coleta já precisa ter chegado ao SIGUC.' },
+          { titulo: 'Ache a coleta', alvo: '#etq-busca', dentro: apt('etiquetas'), texto: 'Escreva o código ou o ponto, ou escolha o período, e clique em **Buscar**.' },
+          { titulo: 'Gere o PDF', alvo: '#etq-btn-gerar', dentro: apt('etiquetas'), texto: 'Marque as coletas e clique aqui. A etiqueta sai com 40 × 60 mm. Imprima sem reduzir.' },
         ] },
       ],
     },

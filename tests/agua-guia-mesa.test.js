@@ -26,7 +26,7 @@ async function abrirLaudosComStub(page) {
     window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'fake-key' });
     const vazio = () => {
       const q = {
-        select: () => q, eq: () => q, in: () => q, is: () => q, order: () => q, limit: () => q,
+        select: () => q, eq: () => q, in: () => q, is: () => q, order: () => q, limit: () => q, range: () => q,
         single: async () => ({ data: usuario, error: null }),
         maybeSingle: async () => ({ data: usuario, error: null }),
         then: r => Promise.resolve({ data: [], error: null }).then(r),
@@ -66,7 +66,7 @@ test('aba Capacitação existe e lê a RPC do relatório, nunca a tabela direto'
     window.__rpcChamadas = [];
     window.loadEnv = () => Promise.resolve({ supabaseUrl: 'http://fake.test', supabaseKey: 'fake-key' });
     const vazio = tabela => {
-      const q = { select: () => q, eq: () => q, in: () => q, is: () => q, order: () => q, limit: () => q,
+      const q = { select: () => q, eq: () => q, in: () => q, is: () => q, order: () => q, limit: () => q, range: () => q,
         single: async () => ({ data: usuario, error: null }),
         maybeSingle: async () => ({ data: usuario, error: null }),
         then: r => { window.__tabelas = (window.__tabelas || []).concat(tabela); return Promise.resolve({ data: [], error: null }).then(r) } };
@@ -90,17 +90,16 @@ test('aba Capacitação existe e lê a RPC do relatório, nunca a tabela direto'
 
   await page.addInitScript(() => { if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', 'claro') }); // tela da mesa: sem a pergunta de tema da 1ª visita
   await page.goto(`${BASE}/pages/agua-pontos.html`);
-  await page.locator('#tab-capacitacao').waitFor({ state: 'visible', timeout: 20_000 });
-  await page.locator('#tab-capacitacao').click();
+  await page.locator('[data-modo="capacitacao"]').click({ timeout: 20_000 });
 
-  await expect(page.locator('#tbody-capacitacao')).toContainText('Ana');
+  await expect(page.locator('#cap-lista')).toContainText('Ana');
   // Os TÍTULOS vêm do catálogo do cliente — o banco não guarda texto de guia.
-  await expect(page.locator('#tbody-capacitacao')).toContainText('Fazer uma coleta');
+  await expect(page.locator('#cap-lista')).toContainText('Fazer uma coleta');
 
   // Telas de mesa: títulos do catálogo da gaveta (js/ajuda/agua.js), inclusive os slugs antigos.
-  await page.evaluate(() => { document.getElementById('tbody-capacitacao').innerHTML = '' });
+  await page.evaluate(() => { document.getElementById('cap-lista').innerHTML = '' });
   await page.locator('#cap-escopo').selectOption('agua-mesa');
-  await expect(page.locator('#tbody-capacitacao')).toContainText('Ana');
+  await expect(page.locator('#cap-lista')).toContainText('Ana');
   expect(await page.evaluate(() => SigucAjuda.guiasDoEscopo('agua', 'agua-mesa').then(g => g.map(x => x.slug))))
     .toEqual(expect.arrayContaining(['caminho-do-dado', 'lancar-laudo', 'conferir-quarentena', 'cadastros-agua', 'ler-o-painel', 'mapa-das-coletas']));
 

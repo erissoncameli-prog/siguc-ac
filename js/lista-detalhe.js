@@ -606,8 +606,9 @@ function imtContar(id, n, titulo) {
 // Chama o banco e avisa. Erro mostra a frase do banco e deixa o formulário como está. Devolve true quando gravou.
 async function imtGravar(botao, chamada, certo) {
   const volta = btnEspera(botao)
-  let error
-  try { ({ error } = await chamada()) } catch (e) { error = e } finally { volta() }
+  let error, desistiu
+  try { ({ error, desistiu } = await chamada()) } catch (e) { error = e } finally { volta() }
+  if (desistiu) return false   // a pessoa fechou a confirmação
   if (error) { toast('Não foi salvo: ' + (error.message || error), 'error'); return false }
   toast(certo, 'success')
   return true
