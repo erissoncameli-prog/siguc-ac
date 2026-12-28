@@ -5,10 +5,11 @@
 
 ## Estado atual — 28/12/2026
 
-- **Logos do Acre e da SEMA em todos os sete apps (28/12, no ramo `claude/optimistic-einstein-89pqej`, espera o "sim" para a `main`)**: login, senha e PIN mostram as duas, no mesmo lugar.
+- **Logos do Acre e da SEMA em todos os sete apps (28/12, na `main` com o "sim" do dono)**: login, senha e PIN mostram as duas, no mesmo lugar.
   Antes só o Biomonitor mostrava em tudo; Água e Brigadas só no PIN, Frota só na abertura, Diagnóstico, Projetos e Pesquisa em nada. Eram cinco cópias do código; agora é uma peça
   que lê Configurações › Logos (regra no `CLAUDE.md`, "logos do Acre e da SEMA nos sete apps"). Sem mudança no banco. Versões: brigadas 290, biomonitor 93, frota 142, agua 65, socio 11,
   projetos 6, pesquisa 6 (quatro versões Android). **Achado, não mudado**: a foto da coleta na Água sai sem as logos na marca d'água; nas Brigadas e no Biomonitor sai com elas.
+  **Falta**: olhar num iPhone e num Android de verdade.
 - **Aviso de versão nova nos quatro apps (28/12, na `main` com o "sim" do dono)**: a barra nova estava no ar, mas a Frota trocava de versão em silêncio, e "Procurar atualização" dizia
   "Você já está na versão mais nova" com a tela antiga aberta. A Água tinha o mesmo botão enganoso, e o aviso dela no Android nunca aparecia. Agora os quatro avisam numa faixa no alto e
   trocam num toque; o rodapé mostra o número da versão da tela. Regra e arquivo comum no `CLAUDE.md` ("aviso de versão nova"). Versões: brigadas 288, biomonitor 91, frota 141, agua 64.
