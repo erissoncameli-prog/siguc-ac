@@ -5,10 +5,12 @@
 
 ## Estado atual — 28/12/2026
 
-- **Painel de Tarefas, vindo do DIMA (28/12, SÓ NO RAMO `claude/funny-edison-3je1tn`, aguarda o "sim" do dono)**: criar, passar, acompanhar, entregar, aprovar ou
+- **Painel de Tarefas, vindo do DIMA (28/12, na `main` com o "sim" do dono)**: criar, passar, acompanhar, entregar, aprovar ou
   devolver; subtarefas, conversa, arquivos, histórico, quadro e aviso no sino. Decisões e regras em `docs/tarefas/plano.md` e no `CLAUDE.md`.
-  **Migration 448 NÃO aplicada**: aplicar antes de juntar à `main` (o menu esconde o item de quem não tem o módulo). Nenhum app de campo muda de versão.
-  A "Minhas Tarefas" da Frota passou a "Avisos do transporte". Falta depois do "sim": o dono escolher quem entra no piloto (Credenciamentos).
+  **Migration 448 JÁ aplicada** e conferida: as 39 funções são iguais às testadas (`supabase/tests/tarefas/local/rodar.sh`) e o caminho criar, fazer, entregar com arquivo e
+  aprovar passou numa transação desfeita; nada ficou gravado. Nenhum app de campo muda de versão. A "Minhas Tarefas" da Frota passou a "Avisos do transporte".
+  **Só o Super Admin entra hoje.** Falta (só o dono pode): credenciar quem vai usar primeiro e pôr o setor das 4 pessoas sem setor.
+  Próxima etapa, com novo "sim": e-mail e cobrança; depende da conta Gmail do Sigabio.
 - **Comparador de imagens do Mapa das UCs refeito (28/12, na `main` com o "sim" do dono)**: abre no **Sentinel-2 do
   acervo aberto** (AWS, sem chave), época seca de 2017 × 2026, com todas as cenas por data. Entrou o mosaico anual do INPE (2000 a 2025). Wayback voltou a mostrar as datas das fotos.
   Fonte fora do ar aparece marcada, com o motivo. Planet saiu da lista (a conta não tem imagens). O painel Cobertura Vegetal e a linha do tempo usam o mesmo Sentinel. Regra no `CLAUDE.md`.
@@ -23,7 +25,6 @@
   Versão: frota 143.
   **Falta**: responder de verdade com 5 celulares, na próxima reunião.
   **Achado, não mudado**: o setor SECADJ está cadastrado como "Secretaria Ajunta" (deve ser Adjunta) e aparece assim para quem responde.
-  Próxima etapa, com novo "sim": Painel de Tarefas.
 - **Biomonitor: fotos da equipe nos relatórios (28/12, na `main` com o "sim" do dono)**: 10 fotos enviadas pelo dono já estão no sistema (7 da soltura de 17/12 e 3 do
   berçário), na pasta privada `biomonitor-fotos/temporada/`, com etapa e legenda. Botão novo "Pôr ou corrigir fotos" em Relatórios, para quem edita o módulo. **Migrations 446 e 446b JÁ aplicadas**
   (`supabase/tests/biomonitor/60_fotos_da_mesa.sql` passou, 10 conferências, nada gravado). Regra no `CLAUDE.md`. Nenhum app muda de versão.

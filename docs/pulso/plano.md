@@ -7,7 +7,7 @@ o dono aprovou "pode iniciar pelo pulso com suas recomendações". **Cada etapa 
 |---|---|---|
 | 1 | Preparar: conta Gmail do Sigabio (só para as Tarefas) e setor das 4 pessoas sem setor | com o dono |
 | 2 | **Pulso da Equipe completo** | **no ar em 28/12/2026** (migration 447); falta o teste com celulares |
-| 3 | Tarefas: criar, passar, acompanhar, aprovar a conclusão (`docs/tarefas/plano.md`) | **programada em 28/12/2026** (migration 448, não aplicada); aguarda o "sim" |
+| 3 | Tarefas: criar, passar, acompanhar, aprovar a conclusão (`docs/tarefas/plano.md`) | **no ar em 28/12/2026** (migration 448), só para quem for credenciado; falta usar com login de verdade |
 | 4 | Tarefas: e-mail e cobrança só de quem precisa agir | a fazer |
 | 5 | Tarefas criadas pelo sistema (validação, frota, IMAC) e as dos projetos do Mapa das UCs | a fazer |
 | 6 | Reuniões, lista de presença e comunicados | a fazer |
