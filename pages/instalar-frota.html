@@ -26,6 +26,8 @@
     ol li::before { content:counter(passo); flex:0 0 28px; height:28px; background:#E7F5EE; color:var(--verde-esc);
       font-weight:700; border-radius:50%; display:flex; align-items:center; justify-content:center; }
     .nota { background:#FFF8E8; border:1px solid #EFDFB0; border-radius:12px; padding:12px 14px; font-size:.92rem; color:#6B5A22; margin-top:8px; }
+    .nota + .nota { margin-top:10px; }
+    .nota a { color:inherit; font-weight:600; }
     .rodape { text-align:center; color:var(--suave); font-size:.85rem; margin-top:32px; }
     .rodape a { color:var(--verde-esc); }
     b { font-weight:600; }
@@ -55,6 +57,7 @@
   <!-- ── ANDROID ──────────────────────────────────────────── -->
   <section class="cartao">
     <h2><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Celular Android</h2>
+    <p class="nota" style="margin:0 0 16px"><b>Já usa o app neste celular?</b> Não desinstale ainda: os registros que não foram enviados seriam apagados. Siga <a href="#atualizar">Como atualizar o app</a>.</p>
     <p class="sub">Instale o aplicativo uma única vez. Depois é só tocar no ícone, como qualquer outro app.</p>
 
     <a class="btn-baixar" href="/api/apk-latest?app=frota">
@@ -104,18 +107,23 @@
   </section>
 
   <!-- ── ATUALIZAR O APP ──────────────────────────────────── -->
-  <section class="cartao">
+  <section class="cartao" id="atualizar">
     <h2><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Como atualizar o app</h2>
     <p style="font-weight:600;margin:4px 0 6px"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Android</p>
+    <p class="sub">O aplicativo se atualiza sozinho: baixa a versão nova quando há internet e passa a usá-la na próxima vez que você abrir. De vez em quando ele avisa que é preciso baixar de novo. Aí siga esta ordem, para não perder nada:</p>
     <ol>
-      <li><span>O aplicativo se atualiza sozinho: baixa a versão nova quando há internet e passa a usá-la na próxima vez que você abrir.</span></li>
-      <li><span>De vez em quando ele avisa que é preciso baixar de novo. Aí volte a esta página, toque em <b>"Baixar o aplicativo"</b> e instale por cima. Seus dados continuam no celular.</span></li>
+      <li><span>Com internet, abra o app. Na tela <b>Config</b> (nas versões mais novas, <b>Perfil</b>), espere aparecer <b>"tudo enviado"</b>. Só quem dirige tem essa parte; quem pede ou aprova viagem pode seguir.</span></li>
+      <li><span>Só então toque em <b>"Baixar o aplicativo"</b>, no alto desta página, abra o arquivo e instale <b>por cima</b>, sem apagar o app antigo.</span></li>
     </ol>
+    <p class="nota"><b>O celular não deixou instalar por cima?</b> Isso acontece com as versões anteriores à <b>0.0.18</b>, de setembro de 2026 (a versão aparece no fim das Configurações do app). Aí é preciso <b>desinstalar o app antigo</b> e instalar o novo. Desinstalar apaga o que não foi enviado, então antes <b>confirme com o setor de transporte</b> que suas últimas viagens e abastecimentos já aparecem no sistema. Depois, com internet, entre com seu e-mail e senha e crie o PIN de novo.</p>
+    <p class="nota"><b>Não aparece "tudo enviado"?</b> Não desinstale. Procure o setor de transporte ou a equipe DIMA.</p>
+
     <p style="font-weight:600;margin:16px 0 6px"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> iPhone (versão web)</p>
     <ol>
       <li><span>O app web atualiza sozinho ao abrir, quando há internet.</span></li>
       <li><span>Se algo não mudar, feche o app pelo ícone e abra de novo (pode precisar abrir 2 vezes).</span></li>
     </ol>
+    <p class="nota"><b>Não apague o ícone</b> para trocar pelo novo: isso pode apagar o que ainda não foi enviado.</p>
   </section>
 
   <p class="rodape">

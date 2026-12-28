@@ -87,7 +87,11 @@ com chave de debug (instala, mas a assinatura muda a cada build).
 cima quando a chave muda: quem tem versão anterior precisa desinstalar, e isso apaga o que não foi enviado. Primeira versão com a chave
 atual: Biomonitor 1.1.47 (14/09), Brigadas 1.18.13 (08/09), Frota 0.0.18 (18/09), Água 0.0.19 (19/09).
 Antes de desinstalar, o número em cima do botão **Fila** precisa ter sumido: ele conta todos os tipos de registro. Os números de dentro da
-tela Fila contam só ninhos. O passo a passo para as equipes está em `pages/instalar-biomonitor.html`. **Nunca trocar a chave de novo.**
+tela Fila contam só ninhos. O passo a passo para as equipes está em `pages/instalar-<app>.html`. **Nunca trocar a chave de novo.**
+
+**Defeito conhecido (28/12/2026, reproduzido)**: aplicativo fechado no meio de um envio deixa o registro em `enviando`. No Biomonitor e nas Brigadas
+ele não volta para `pendente`: não é mais enviado e, no Biomonitor, some do número da Fila. Frota e Água já recuperam. Por isso as páginas pedem para
+confirmar no sistema antes de desinstalar. Conserto: devolver `enviando` para `pendente` ao abrir, como em `js/agua-offline.js`.
 
 ## Compatibilidade / offline
 
