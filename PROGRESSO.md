@@ -5,11 +5,15 @@
 
 ## Estado atual — 28/12/2026
 
+- **Pulso e Tarefas abertos a todos os setores, cada um só com o dele (28/12, na `main`, pedido do dono)**: o colega do setor lê e comenta, sem mudar; outro setor não
+  vê; só o Super Admin vê tudo, também as tarefas restritas. As 22 contas de mesa entram nos dois. A página do QR diz, antes de responder, quem vai ver o resultado.
+  **Migration 449 JÁ aplicada** e conferida: as 69 funções são iguais às testadas e o caminho com contas de verdade passou numa transação desfeita; nada ficou gravado.
+  Regra no `CLAUDE.md` e nos dois planos. Nenhum app de campo muda de versão.
+  **Falta (só o dono pode)**: pôr o setor das 4 pessoas sem setor (até lá só veem o que é delas) e usar com login de verdade.
 - **Painel de Tarefas, vindo do DIMA (28/12, na `main` com o "sim" do dono)**: criar, passar, acompanhar, entregar, aprovar ou
   devolver; subtarefas, conversa, arquivos, histórico, quadro e aviso no sino. Decisões e regras em `docs/tarefas/plano.md` e no `CLAUDE.md`.
   **Migration 448 JÁ aplicada** e conferida: as 39 funções são iguais às testadas (`supabase/tests/tarefas/local/rodar.sh`) e o caminho criar, fazer, entregar com arquivo e
   aprovar passou numa transação desfeita; nada ficou gravado. Nenhum app de campo muda de versão. A "Minhas Tarefas" da Frota passou a "Avisos do transporte".
-  **Só o Super Admin entra hoje.** Falta (só o dono pode): credenciar quem vai usar primeiro e pôr o setor das 4 pessoas sem setor.
   Próxima etapa, com novo "sim": e-mail e cobrança; depende da conta Gmail do Sigabio.
 - **Comparador de imagens do Mapa das UCs refeito (28/12, na `main` com o "sim" do dono)**: abre no **Sentinel-2 do
   acervo aberto** (AWS, sem chave), época seca de 2017 × 2026, com todas as cenas por data. Entrou o mosaico anual do INPE (2000 a 2025). Wayback voltou a mostrar as datas das fotos.
