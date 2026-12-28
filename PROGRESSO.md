@@ -8,7 +8,8 @@
 - **Aviso de versão nova nos quatro apps (28/12, na `main` com o "sim" do dono)**: a barra nova estava no ar, mas a Frota trocava de versão em silêncio, e "Procurar atualização" dizia
   "Você já está na versão mais nova" com a tela antiga aberta. A Água tinha o mesmo botão enganoso, e o aviso dela no Android nunca aparecia. Agora os quatro avisam numa faixa no alto e
   trocam num toque; o rodapé mostra o número da versão da tela. Regra e arquivo comum no `CLAUDE.md` ("aviso de versão nova"). Versões: brigadas 288, biomonitor 91, frota 141, agua 64.
-  Celular Android com a Frota instalada antes de 28/12 precisa baixar o APK uma vez (o nome e o ícone mudaram na 0.0.45). **Falta**: olhar num iPhone e num Android de verdade.
+  Android: a Frota instalada antes de 28/12 precisa baixar o APK uma vez (o nome e o ícone mudaram na 0.0.45), e a **Água até a 0.0.38 não acha a versão nova sozinha** (o botão antigo
+  olha só 10 itens do GitHub e ela ficou em 12º): instalar por `pages/instalar-agua.html`, por cima. **Falta**: olhar num iPhone e num Android de verdade.
 - **Barra de botões de cristal nos quatro apps de campo (28/12, na `main` com o "sim" do dono)**: Frota e Água voltam ao
   formato compacto das Brigadas e do Biomonitor; vidro translúcido na cor de cada app; todos os botões em círculo, do mesmo tamanho (`css/barra-vidro.css`). Prévia no artifact
   "Barra de cristal dos aplicativos". Quatro versões Android (brigadas 287, biomonitor 90, frota 140, agua 63). **Falta**: olhar num iPhone e num Android de verdade.
