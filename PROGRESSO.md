@@ -5,7 +5,7 @@
 
 ## Estado atual — 28/12/2026
 
-- **Biomonitor: a taxa da temporada (28/12, no ramo `claude/busy-ramanujan-bpwqrt`, falta o "sim" do dono para a `main`)**: os relatórios mostravam ~70% de sucesso, que era só dos 147
+- **Biomonitor: a taxa da temporada (28/12, na `main` com o "sim" do dono)**: os relatórios mostravam ~70% de sucesso, que era só dos 147
   ninhos abertos. Agora o destaque é a temporada: **52,2% dos ovos viraram filhote** (6.500 de 12.451) e **cerca de 430 de 568 ninhos tiveram filhote** (75,7%, entre 60% e 90,8%), com
   o que é estimativa sempre dito. Relatório, Painel, PDF do Painel, Científico, comparativo, mapa e app leem a mesma conta (`docs/biomonitor-calculos-ovos-filhotes.md`).
   **Migrations 442 e 443 JÁ aplicadas** (`supabase/tests/biomonitor/30_taxas_temporada.sql` passou, nada gravado): as telas antigas já mostram 66,9% no lugar de 70,5%.
