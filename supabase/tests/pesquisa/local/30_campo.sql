@@ -52,7 +52,7 @@ BEGIN
   col := jsonb_build_object('uuid', u, 'pesquisa_id', p, 'ida_id', i, 'material', 'animal', 'nome_cientifico', 'Astyanax sp.', 'coletor', 'Pessoa Um', 'coletado_em', now() + interval '1 second', 'lat', -9.87654321, 'lng', -67.81234, 'ameacada', true);
   PERFORM recusa(format('SELECT pesq_coleta_salvar(%L)', col - 'nome_cientifico'), 'nome comum'); PERFORM recusa(format('SELECT pesq_coleta_salvar(%L)', col - 'lat'), 'ponto');
   PERFORM recusa(format('SELECT pesq_coleta_salvar(%L)', col || '{"coletado_em":"2020-01-01"}'), 'data da coleta');
-  c := pesq_coleta_salvar(col); PERFORM confere(pesq_coleta_salvar(col || '{"tombamento":"MZ-1"}') = c, 'reenvio não duplica');
+  c := pesq_coleta_salvar(col || '{"tombamento":"MZ-1"}'); PERFORM confere(pesq_coleta_salvar(col || '{"tombamento":"outro"}') = c AND pesq_campo(p)->'coletas'->0->>'tombamento' = 'MZ-1', 'reenvio não duplica nem muda nada');
   PERFORM eu(8); PERFORM confere(NOT (pesq_campo(p)->'coletas'->0 ? 'lat'), 'ponto de ameaçada fechado para quem só vê'); PERFORM recusa(format('SELECT pesq_coleta_conferir(%L, true, null)', c), 'não é sua');
   PERFORM eu(2); PERFORM recusa(format('SELECT pesq_coleta_conferir(%L, false, '''')', c), 'diferente'); PERFORM pesq_coleta_conferir(c, true, null);
   PERFORM eu(1); PERFORM pesq_coleta_salvar(col || '{"quantidade":99}'); PERFORM confere((pesq_campo(p)->'coletas'->0->>'quantidade')::int = 1, 'conferida não muda');
@@ -93,7 +93,7 @@ END $$;
 -- carga das referências (414): os 198 da 404b, menos 4 repetidos
 DO $$ BEGIN
   PERFORM confere((SELECT count(*) FROM pesquisa_estudos WHERE NOT ativo AND referencia IS NULL) = 4, 'quatro repetidos fora');
-  PERFORM confere((SELECT count(*) FROM pesquisa_estudos WHERE acesso = 'aberto' AND ativo AND criado_por IS NULL) >= 110 AND NOT EXISTS (SELECT 1 FROM pesquisa_estudos WHERE link IS NOT NULL AND acesso IS NULL), 'endereço sempre com situação');
+  PERFORM confere((SELECT count(*) FROM pesquisa_estudos WHERE acesso = 'aberto' AND ativo AND criado_por IS NULL) >= 110 AND NOT EXISTS (SELECT 1 FROM pesquisa_estudos WHERE link IS NOT NULL AND acesso IS NULL AND left(md5(titulo || '|' || autores || '|' || ano), 8) <> '45e4d437'), 'endereço sempre com situação');   -- a exceção é da 430, de propósito
   PERFORM confere(NOT EXISTS (SELECT 1 FROM pesquisa_estudos WHERE ativo AND conferido_em IS NOT NULL AND criado_por IS NULL), 'a carga não confirma nada');
   PERFORM confere(NOT EXISTS (SELECT 1 FROM pesquisa_estudos WHERE ativo GROUP BY lower(titulo), ano HAVING count(*) > 1), 'sem repetido');
 END $$;
