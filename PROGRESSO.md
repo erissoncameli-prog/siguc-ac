@@ -5,10 +5,10 @@
 
 ## Estado atual — 29/12/2026
 
-- **Menu e tela inicial (29/12, só a proposta, esperando as respostas do dono; nada programado)**: pedido dele: Tarefas e Reuniões numa tela só; Visão Geral e Dashboard Executivo numa
-  tela só; Mapa das UCs no grupo DEUC; grupo Biomonitor vira "Coordenação de Biodiversidade". Maquete no artifact "Menu e tela inicial, proposta", com sete decisões.
-  Medido em produção: 14 dos 29 quadros das duas telas mostram zero ou uma fatia só (0 ocorrências, 21 de 21 UCs como "criada", 3 pesquisas arquivadas, 6 projetos sem UC); 11 das 22
-  contas de mesa veem o mapa e as unidades, mas nenhuma outra tela do DEUC. As duas telas contam ocorrência aberta e crítica de jeitos diferentes. **Não programar antes do "sim".**
+- **Menu mais curto e uma tela inicial só (29/12, pronto no ramo `claude/blissful-clarke-uzmevo`, FORA do ar: falta o "sim" do dono para publicar)**: as sete decisões da proposta, com
+  as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
+  grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
+  **Depois de publicar**: conferir os dois redirecionamentos no site. **Só o dono pode**: dizer se o nome oficial do DEBIO mudou; o DEUC atualizar a situação das 21 unidades.
 - **Frota: cadastros de teste apagados (29/12, FEITO em produção, a pedido do dono)**: saíram os 5 veículos, os 4 motoristas e a autorização que ligava um ao outro (viagens, abastecimentos
   e manutenção já tinham saído em 26/12). As contas de usuário dos motoristas continuam. Com novo "sim" do dono, saíram também o contrato 002 e as 6 fontes de recurso.
   Ficaram as sugestões de peças e o checklist, que são catálogo. **Migration 459 JÁ aplicada**; cópia em `frota_cadastro_copia` (sem acesso pelo app). Voltar: `SELECT _frota_cadastros_desfazer();` e só depois, se for o caso,
