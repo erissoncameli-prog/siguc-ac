@@ -157,6 +157,7 @@ test.describe('assinar e acompanhar', () => {
   })
   test('concluído: o que falta regularizar, com o caminho de cada um', async ({ page }) => {
     await abrir(page, 'patrimonio-inventario', { inv: 'concluido' }); const r = page.locator('#pcf-resultado'); await expect(r).toContainText('Para regularizar (6)'); await expect(r).toContainText('OC-0006')
+    expect(await r.locator('.pcf-mini').first().evaluate(m => Math.round(m.nextElementSibling.getBoundingClientRect().left - m.getBoundingClientRect().right))).toBeLessThan(20)   // o nome fica ao lado da foto
     await expect(r.locator(`a[href="patrimonio.html?item=${BEM(7).id}"]`)).toBeVisible(); await expect(r.locator('a[href^="patrimonio.html?achado="]').first()).toHaveAttribute('href', new RegExp(`&inv=${ID}$`))
     await r.locator('[data-pcf="tem-ficha"]').first().click(); await page.fill('#pcr-codigo', 'cadeira'); await salvar(page); await avisou(page, 'Escreva o número como na etiqueta.'); await page.fill('#pcr-codigo', '4'); await salvar(page)
     await r.locator('[data-pcf="nao-e"]').last().click(); await page.fill('#pcr-fora', 'É de um servidor'); await salvar(page)
