@@ -243,9 +243,9 @@ async function _relPopularResponsaveis() {
   if (!sel) return;
   let cab; try { cab = await getCabecalhoRelatorio(); } catch (_) { return; }
   const u = appState.usuario?.nome_completo || appState.usuario?.email || 'Usuário';
-  const opts = [`<option value="__user__">Usuário logado — ${_relEsc(u)}</option>`];
+  const opts = [`<option value="__user__">${_relEsc(u)} (você)</option>`];
   (cab.responsaveis || []).forEach((r, i) => {
-    opts.push(`<option value="${i}">${_relEsc(r.nome)}${r.cargo ? ' — ' + _relEsc(r.cargo) : ''}</option>`);
+    opts.push(`<option value="${i}">${_relEsc(r.nome)}${r.cargo ? ', ' + _relEsc(r.cargo) : ''}</option>`);
   });
   sel.innerHTML = opts.join('');
   // Padrão: primeiro responsável técnico cadastrado, se houver
@@ -290,102 +290,37 @@ function abrirModalRelatorio(escopo) {
     const camadasDisponiveis = (typeof camadas !== 'undefined' ? camadas : [])
       .filter(c => c.geojson?.features?.length);
 
-    // HTML dos checkboxes de camadas
+    const TIPO = { ponto: 'pontos', linha: 'linhas' };
+    const camadasSel = _relCamadasSelecionadas().length;
     const htmlCamadas = camadasDisponiveis.length
-      ? camadasDisponiveis.map(c => {
-          const checked = (!_relCamadasSel || _relCamadasSel.has(c.id)) ? 'checked' : '';
-          const tipo = _tipoGeomCamada(c.geojson);
-          const icTipo = tipo === 'ponto' ? '●' : tipo === 'linha' ? '━' : '▪';
-          return `<label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;cursor:pointer">
-            <input type="checkbox" id="rel-cam-${c.id}" ${checked} onchange="_relToggleCamada(${c.id})"
-              style="accent-color:#52B788;width:14px;height:14px;cursor:pointer">
-            <span style="width:12px;height:12px;border-radius:2px;background:${_relEsc(c.cor||'#6b7280')};flex-shrink:0"></span>
-            <span>${_relEsc(c.nome)}</span>
-            <span style="margin-left:auto;font-size:10px;color:#9ca3af">${icTipo} ${tipo}</span>
-          </label>`;
-        }).join('')
-      : '<div style="font-size:11px;color:#9ca3af">Nenhuma camada vetorial carregada.</div>';
+      ? camadasDisponiveis.map(c => `<label class="ctm-chk"><input type="checkbox" id="rel-cam-${c.id}"${!_relCamadasSel || _relCamadasSel.has(c.id) ? ' checked' : ''} onchange="_relToggleCamada(${c.id})">
+          <i class="rlm-cor" style="background:${_relEsc(c.cor || '#6b7280')}"></i><span>${_relEsc(c.nome)}</span><small>${TIPO[_tipoGeomCamada(c.geojson)] || 'áreas'}</small></label>`).join('')
+      : '<p class="cpn-peq">Nenhuma camada enviada pela SEMA está carregada.</p>';
+    // opção de um grupo: `sub` explica; sem poder escolher, `sub` diz o motivo
+    const op = (grupo, id, ao, rotulo, sub, pode = true, on = false) => `<label class="rlm-op"><input type="radio" name="rlm-${grupo}" id="${id}" onchange="${ao}"${on ? ' checked' : ''}${pode ? '' : ' disabled'}><span><b>${rotulo}</b><small>${sub}</small></span></label>`;
 
-  // Remove modal anterior se existir
-  document.getElementById('rel-modal-overlay')?.remove();
-
-  const el = document.createElement('div');
-  el.id = 'rel-modal-overlay';
-  el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;';
-  el.innerHTML = `
-  <div id="rel-modal" style="background:#fff;border-radius:12px;width:480px;max-width:95vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:'DM Sans',system-ui,sans-serif;">
-    <div class="rm-hdr" style="padding:16px 20px;background:linear-gradient(135deg,#0A1A0F,#1F4E2C);position:sticky;top:0;z-index:1">
-      <h3 style="font-size:14px;font-weight:700;color:#fff;margin:0;">Gerar Relatório</h3>
-      <p style="color:#86efac;font-size:11px;margin:2px 0 0">${nomeImovel} · ${_relEsc(_carAbertoCod)}</p>
-    </div>
-    <div class="rm-body">
-      <div class="rm-label">Escopo do relatório</div>
-      <div class="rm-opcao ativo" id="rel-esc-atual" onclick="_relSetEscopo('atual')">
-        <span class="rm-ic">🏡</span>
-        <div class="rm-tx"><h4>Imóvel atual</h4><p>Laudo apenas para este imóvel CAR.</p></div>
+    document.getElementById('rel-modal-overlay')?.remove();
+    document.body.insertAdjacentHTML('beforeend', `<div id="rel-modal-overlay" class="modal-overlay mesa-ov car-ov aberto" aria-labelledby="rlm-tit"><div id="rel-modal" class="modal rlm">
+      <div class="modal-header"><h2 class="modal-title" id="rlm-tit">Gerar relatório</h2><button type="button" class="modal-close" data-fechar aria-label="Fechar">${bico('x')}</button></div>
+      <div class="modal-body">
+        <fieldset><legend>O que entra</legend>
+          ${op('escopo', 'rel-esc-atual', "_relSetEscopo('atual')", 'Este imóvel', `${nomeImovel === _relEsc(_carAbertoCod) ? '' : nomeImovel + ', '}<code>${_relEsc(_carAbertoCod)}</code>`)}
+          ${op('escopo', 'rel-esc-marc', "_relSetEscopo('marcados')", nMarcados ? (nMarcados === 1 ? 'O imóvel marcado' : `Os ${nMarcados} imóveis marcados`) : 'Os imóveis marcados', nMarcados ? 'Uma parte e um mapa para cada um.' : 'Nenhum imóvel está marcado.', !!nMarcados)}
+          ${op('escopo', 'rel-esc-uc', "_relSetEscopo('uc')", ucReal ? `A UC ${_relEsc(_carUCAtual)} inteira` : 'A UC inteira', ucReal ? 'Os imóveis sobrepostos, as camadas e a conclusão.' : 'Para esta opção, carregue o CAR por UC.', !!ucReal)}</fieldset>
+        <fieldset class="rlm-dois"><legend>Tamanho</legend>
+          ${op('modo', 'rel-modo-det', "_relSetModo('detalhado')", 'Completo', 'Laudo com tabelas e texto da análise.')}
+          ${op('modo', 'rel-modo-sint', "_relSetModo('sintetico')", 'Resumido', 'De 1 a 2 páginas por imóvel.')}</fieldset>
+        <fieldset class="rlm-dois"><legend>Fundo dos mapas</legend>
+          ${op('fundo', 'rel-fundo-sat', "_relSetFundo('satelite')", 'Satélite', 'Imagem da Esri, com o crédito.', true, _relFundo === 'satelite')}
+          ${op('fundo', 'rel-fundo-sem', "_relSetFundo('sem')", 'Sem fundo', 'Só os limites. Gasta menos tinta.', true, _relFundo === 'sem')}</fieldset>
+        <div class="rlm-quem"><label for="rel-resp-sel">Quem assina</label><select id="rel-resp-sel" class="form-control" onchange="_relSetResp(this.value)"><option value="__user__">Você</option></select>
+          <p class="cpn-peq">Os responsáveis são cadastrados em Configurações, na aba Relatórios.</p></div>
+        <details class="rlm-cam"><summary>Camadas analisadas <span id="rlm-ncam">${camadasSel} de ${camadasDisponiveis.length}</span>${bico('chevron-down')}</summary><div>${htmlCamadas}</div></details>
       </div>
-      <div class="rm-opcao${nMarcados?'':' disabled'}" id="rel-esc-marc"
-           style="${nMarcados?'':'opacity:.45;cursor:not-allowed'}"
-           onclick="${nMarcados?"_relSetEscopo('marcados')":''}">
-        <span class="rm-ic">📌</span>
-        <div class="rm-tx">
-          <h4>Todos os imóveis marcados</h4>
-          <p>Laudo consolidado — cada imóvel vira uma seção com mapa próprio.</p>
-        </div>
-        ${nMarcados?`<span class="rm-badge">${nMarcados} marcado${nMarcados>1?'s':''}</span>`:'<span class="rm-badge" style="background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb">0 marcados</span>'}
-      </div>
-      <div class="rm-opcao${ucReal?'':' disabled'}" id="rel-esc-uc"
-           style="${ucReal?'':'opacity:.45;cursor:not-allowed'}"
-           onclick="${ucReal?"_relSetEscopo('uc')":''}">
-        <span class="rm-ic">🌿</span>
-        <div class="rm-tx">
-          <h4>Toda a UC selecionada</h4>
-          <p>Laudo da unidade inteira — análise por camadas, imóveis sobrepostos e conclusão.</p>
-        </div>
-        ${ucReal?`<span class="rm-badge" style="background:#dcfce7;color:#166534;border-color:#86efac">${_relEsc(_carUCAtual||'')}</span>`:'<span class="rm-badge" style="background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb">sem UC</span>'}
-      </div>
-      <hr class="rm-sep">
-      <div class="rm-label">Camadas para análise ambiental</div>
-      <div style="border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;max-height:140px;overflow-y:auto">
-        ${htmlCamadas}
-      </div>
-      <div style="font-size:10px;color:#9ca3af;margin-top:4px">Camadas marcadas são analisadas (interseção/contagem) no recorte do relatório.</div>
-      <hr class="rm-sep">
-      <div class="rm-label">Fundo dos mapas</div>
-      <div class="rm-modos">
-        <div class="rm-modo${_relFundo === 'satelite' ? ' ativo' : ''}" id="rel-fundo-sat" onclick="_relEscolherFundo('satelite')">
-          <h4>Satélite</h4><p>Imagem Esri World Imagery, com crédito no mapa.</p>
-        </div>
-        <div class="rm-modo${_relFundo === 'sem' ? ' ativo' : ''}" id="rel-fundo-sem" onclick="_relEscolherFundo('sem')">
-          <h4>Sem fundo</h4><p>Só os limites e camadas — impressão mais leve.</p>
-        </div>
-      </div>
-      <hr class="rm-sep">
-      <div class="rm-label">Nível de detalhamento</div>
-      <div class="rm-modos">
-        <div class="rm-modo" id="rel-modo-sint" onclick="_relSetModo('sintetico')">
-          <div class="rm-mi">📋</div><h4>Sintético</h4>
-          <p>1–2 páginas por imóvel. KPIs, mapas e conclusão.</p>
-        </div>
-        <div class="rm-modo ativo" id="rel-modo-det" onclick="_relSetModo('detalhado')">
-          <div class="rm-mi">📑</div><h4>Detalhado</h4>
-          <p>Laudo técnico completo com tabelas e narrativa jurídica.</p>
-        </div>
-      </div>
-      <hr class="rm-sep">
-      <div class="rm-label">Responsável técnico (assinatura)</div>
-      <select id="rel-resp-sel" onchange="_relSetResp(this.value)" style="width:100%;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;font-family:inherit;background:#fff">
-        <option value="__user__">Usuário logado</option>
-      </select>
-      <div style="font-size:10px;color:#9ca3af;margin-top:4px">Cadastre responsáveis em Configurações → Relatórios.</div>
-    </div>
-    <div class="rm-footer" style="position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;padding:12px 20px;display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn btn-secondary" onclick="_fecharModalRelatorio()">Cancelar</button>
-      <button class="btn btn-outline"   onclick="_abrirPreviewRelatorio()">Pré-visualizar</button>
-      <button class="btn btn-primary"   onclick="_imprimirRelatorio()">Imprimir / PDF</button>
-    </div>
-  </div>`;
-  document.body.appendChild(el);
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-fechar>Cancelar</button><button type="button" class="btn btn-secondary" onclick="_abrirPreviewRelatorio()">Pré-visualizar</button>
+        <button type="button" class="btn car-ouro" onclick="_imprimirRelatorio()">${bico('printer')}Imprimir ou salvar PDF</button></div></div></div>`);
+    const el = document.getElementById('rel-modal-overlay');
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-fechar]')) _fecharModalRelatorio(); });
   _relSetEscopo(escopo === 'marcados' && nMarcados ? 'marcados' : 'atual');   // sempre o que a janela mostra: a escolha anterior ficava valendo escondida
   _relSetModo('detalhado');
   _relPopularResponsaveis();
@@ -395,21 +330,13 @@ function abrirModalRelatorio(escopo) {
   }
 }
 
-function _relEscolherFundo(v) {
-  _relSetFundo(v);
-  document.getElementById('rel-fundo-sat')?.classList.toggle('ativo', _relFundo === 'satelite');
-  document.getElementById('rel-fundo-sem')?.classList.toggle('ativo', _relFundo === 'sem');
-}
-
 function _fecharModalRelatorio() {
   document.getElementById('rel-modal-overlay')?.remove();
 }
 
 function _relSetEscopo(v) {
   _relEscopo = v;
-  document.getElementById('rel-esc-atual')?.classList.toggle('ativo', v==='atual');
-  document.getElementById('rel-esc-marc')?.classList.toggle('ativo', v==='marcados');
-  document.getElementById('rel-esc-uc')?.classList.toggle('ativo', v==='uc');
+  const el = document.getElementById({ atual: 'rel-esc-atual', marcados: 'rel-esc-marc', uc: 'rel-esc-uc' }[v]); if (el) el.checked = true;
 }
 
 function _relToggleCamada(id) {
@@ -421,6 +348,8 @@ function _relToggleCamada(id) {
   if (_relCamadasSel.has(id)) _relCamadasSel.delete(id); else _relCamadasSel.add(id);
   const cb = document.getElementById('rel-cam-' + id);
   if (cb) cb.checked = _relCamadasSel.has(id);
+  const n = document.getElementById('rlm-ncam');
+  if (n) n.textContent = `${_relCamadasSelecionadas().length} de ${(typeof camadas !== 'undefined' ? camadas : []).filter(c => c.geojson?.features?.length).length}`;
 }
 
 function _relCamadasSelecionadas() {
@@ -431,8 +360,7 @@ function _relCamadasSelecionadas() {
 
 function _relSetModo(v) {
   _relModo = v;
-  document.getElementById('rel-modo-sint')?.classList.toggle('ativo', v==='sintetico');
-  document.getElementById('rel-modo-det')?.classList.toggle('ativo', v==='detalhado');
+  const el = document.getElementById(v === 'sintetico' ? 'rel-modo-sint' : 'rel-modo-det'); if (el) el.checked = true;
 }
 
 // ── Coleta imóveis para o relatório ───────────────────────────────────────

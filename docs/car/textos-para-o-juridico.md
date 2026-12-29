@@ -15,6 +15,18 @@ O que falta: marcar em cada linha se o texto pode voltar, e com que redação.
 | 5 | "Situação de Não Conformidade: Ação Recomendada" | Conclusão jurídica a partir de dado de satélite. | "Pendente de verificação: confirmar a autorização (SINAFLOR)" |
 | 6 | Zona de proteção: "Supressão irregular" | O mesmo, no painel da zona de manejo. | "Zona de proteção: apurar" |
 
+## Painel de análise do alerta (Mapa das UCs)
+
+A aba "Legal" do painel antigo citava crimes e penas a partir de um alerta de satélite. Em 29/12/2026 ela virou "O que verificar", sem essas citações.
+
+| Nº | O que o painel dizia | Por que saiu | Como está agora |
+|---|---|---|---|
+| 7 | Alerta dentro de UC: "Supressão vedada pelo Art. 28 da Lei 9.985/2000" | O Art. 28 proíbe o que for contrário aos objetivos e ao Plano de Manejo, não toda supressão | "Se o Plano de Manejo permite a atividade nesse lugar. Na UC, o que for contrário a ele é proibido (Lei 9.985/2000, art. 28)" |
+| 8 | Queimada em UC: "Art. 41 da Lei 9.605/1998, reclusão de 2 a 4 anos, acrescida de multa" | Afirma crime e pena sem apuração | "Se há autorização de queima" |
+| 9 | Desmatamento em UC: "Art. 38 CF e Art. 50 da Lei 9.605/1998. Acionar IBAMA/SEMA e MP" | O mesmo, e o Art. 38 do Código Florestal é sobre fogo | "Se há autorização de desmate", com o resultado da base do IBAMA |
+| 10 | Mineração em UC: "Art. 44 da Lei 9.985/2000. Comunicar DNPM/ANM" | O Art. 44 trata de ilhas, e o DNPM foi substituído pela ANM. O DETER não traz esse tipo de alerta aqui. | Retirado |
+| 11 | Queimada fora de UC: "Art. 38-A CF: uso de fogo exige autorização" | O Código Florestal não tem Art. 38-A | "Se há autorização de queima" |
+
 Continuam no texto, e também merecem leitura:
 
 - Área consolidada até 22/07/2008 (Art. 61-A).
