@@ -5,7 +5,7 @@
 
 ## Estado atual — 29/12/2026
 
-- **Organograma da SEMA cadastrado (29/12, banco FEITO em produção; telas no ramo `claude/exciting-cerf-m0whmu`, esperando o "sim" do dono para a `main`)**: a partir da imagem do organograma, com as
+- **Organograma da SEMA cadastrado (29/12, banco e telas na `main`, com o "sim" do dono)**: a partir da imagem do organograma, com as
   decisões do dono (já em vigor; diretorias direto na Secretaria; Bioeconomia virou DIPBIO no DEFBIO; colegiados com tipo próprio). 26 dos 28 setores que existiam foram aproveitados, 61 são novos.
   **Migrations 460, 461 e 462 JÁ aplicadas** e conferidas (2.698 comparações de acesso, antes e depois). Regra no `CLAUDE.md`. Biomonitor passa à versão 97 (gera APK): o PDF de campo lê o nome do setor no cadastro.
   Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (saiu da Biodiversidade: sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.
