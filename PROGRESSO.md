@@ -5,7 +5,7 @@
 
 ## Estado atual — 29/12/2026
 
-- **CAR no mapa, 2ª etapa (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, FALTA o "sim" do dono para ir à `main`)**: Consultar, Gerar relatório, lista das zonas e análise de alerta no
+- **CAR no mapa, 2ª etapa (29/12, na `main` com o "sim" do dono)**: Consultar, Gerar relatório, lista das zonas e análise de alerta no
   formato das outras telas; "Configurar" saiu e virou parte do painel do CAR no Catálogo. Regra no `CLAUDE.md`. **Migration 465 JÁ aplicada** (busca sem acento, no banco com o nome `463_car_busca_sem_acento`; a tela antiga segue
   funcionando). Corrigido junto: situação da planilha na consulta, município que trazia os vizinhos, UC inteira pelo retângulo no alerta, INPE fora do ar lido como "nenhum desmatamento".
   `docs/car/textos-para-o-juridico.md` ganhou os textos do alerta. **Fica com o visual antigo**: resumo dos alertas, painel de alertas no Catálogo e janela Nova camada.
