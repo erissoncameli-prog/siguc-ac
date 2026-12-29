@@ -1,4 +1,4 @@
-// Chamados de TI — tela da mesa (migration 466). Prefixo chm. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
+// Chamados de TI — tela da mesa (migrations 466 e 469). Prefixo chm. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
 // js/chamados.js; abrir em js/chamados-abrir.js; equipamentos em js/chamados-equipamentos.js.
 // Quem vê e quem pode o quê é decidido no banco: a tela só deixa de oferecer o que ele recusaria.
 
@@ -34,7 +34,7 @@ async function chmIniciar() {
       vazia: () => chmTI() ? 'Nenhum chamado por aqui. Quando alguém pedir ajuda, aparece nesta lista e no sino.' : 'Você ainda não pediu ajuda à TI. Computador, impressora, internet, senha: abra um chamado e acompanhe por aqui.',
     },
     topoAcoes: estreita => estreita ? `<button type="button" class="imt-cab-b" data-chm="abrir" aria-label="Abrir chamado">${bico('plus')}</button>`
-      : `${CHM.d.eu.regras ? `<button type="button" class="btn btn-secondary" data-chm="expediente">${bico('clock')} Expediente</button>` : ''}<button type="button" class="btn btn-primary" data-chm="abrir">${bico('plus')} Abrir chamado</button>`,
+      : `${chmTI() ? `<button type="button" class="btn btn-secondary" data-chm="expediente">${bico('clock')} Expediente</button>` : ''}<button type="button" class="btn btn-primary" data-chm="abrir">${bico('plus')} Abrir chamado</button>`,
     linha: chmLinha, buscar: id => chmRpc('chamado_detalhe', { p_chamado: id }), cabeca: d => d.codigo, topo: chmTopo, corpo: chmCorpo,
     passo: d => { const p = chmPasso(d, CHM.eu); return p && { ...p, html: p.outra ? `<button type="button" class="btn btn-secondary chm-outra" data-imt-acao="${p.outra.acao}">${esc(p.outra.rotulo)}</button>` : '' } },
     acao: chmAcao, clique: chmClique, aoDesenhar: chmAoDesenhar, aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
@@ -70,7 +70,7 @@ function chmFraseTela(aba = CHM.abas && CHM.abas.atual) {
   document.getElementById('chm-frase').textContent = aba === 'equipamentos' ? 'O que a TI cuida: configuração, onde está e o que já foi consertado.' : chmFrase(CHM.lista, chmTI())
   imtContar('chm-n-chamados', r.sua + r.chegou + r.aprovar, 'Esperando você')
   regra.hidden = !(chmTI() && !x.conferido && aba !== 'equipamentos')
-  if (!regra.hidden) regra.innerHTML = `O prazo está contando de ${esc(chmExpediente(x))}. ${CHM.d.eu.regras ? 'Confira se é este o horário da TI em <button type="button" class="imt-link chm-lk" data-chm="expediente">Expediente</button>.' : 'A chefia da TI ainda precisa conferir este horário.'}`
+  if (!regra.hidden) regra.innerHTML = `O prazo está contando de ${esc(chmExpediente(x))}. Confira se é este o horário da TI em <button type="button" class="imt-link chm-lk" data-chm="expediente">Expediente</button>.`
 }
 // Depois de gravar: relê a lista e o mesmo chamado, sem voltar ao topo
 async function chmReler(id, foco) {
@@ -97,7 +97,7 @@ function chmLinha(d) {
 function chmTopo(d) {
   const s = chmSit(d), p = CHM_PRIORIDADE[d.prioridade], venceu = chmFaixa(d) === 'venceu'
   return `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(d.titulo)}</h4>
-    <p class="imt-meta">${esc(chmCat(d.categoria))} · ${d.solicitante && d.solicitante.id === CHM.eu ? 'pedido por você' : `de ${esc(chmNome(d.solicitante, CHM.eu))}`}${d.setor ? ` · ${esc(d.setor)}` : ''}</p>
+    <p class="imt-meta">${esc(chmCat(d.categoria))} · ${d.solicitante && d.solicitante.id === CHM.eu ? 'pedido por você' : `de ${esc(chmNome(d.solicitante, CHM.eu))}`}${d.setor ? ` · ${esc(d.setor)}` : ''}${d.origem === 'qr' ? ' · pelo QR Code, sem conta' : ''}</p>
     <p class="imt-det-sit"><span class="imt-${s.nivel}">${esc(s.rotulo)}</span>, prioridade <span class="imt-${p.nivel}">${p.rotulo.toLowerCase()}</span> · <span class="${venceu ? 'imt-erro' : 'imt-neutro'}">${esc(chmPrazoTexto(d))}</span></p></header>`
 }
 const chmArquivo = x => `<button type="button" class="btn btn-sm btn-secondary" data-chm-arquivo="${esc(x.caminho)}">${bico('paperclip')} ${esc(x.nome)}</button>`
@@ -164,13 +164,14 @@ async function chmLigar(d, id, ligar, botao) {
 async function chmAcao(a, d, b) {
   const T = CHM.tela
   if (a === 'link') { imtCopiar(`${location.origin}${location.pathname}?item=${d.id}`, b); return }
+  if (a === 'link-fora') { imtCopiar(location.origin + location.pathname.replace(/[^/]*$/, `chamado-qr.html?c=${d.acompanhar}`), b); return }
   if (a === 'responder') { const c = document.getElementById('chm-mensagem'); c.focus(); c.scrollIntoView({ block: 'center' }); return }
   if (a === 'cadastrar-equip') { cheNovo({ tombamento: d.plaqueta, chamado: d.id, setor: d.setor }); return }
   if (a === 'assumir' || a === 'comecar') { if (await imtGravar(b, () => chmFazer(d, a), a === 'assumir' ? 'O chamado é seu. Quem pediu foi avisado.' : 'Atendimento começado.')) chmReler(d.id); return }
   if (a === 'ligar-equip') { chmLigarForm(d); return }
   if (a === 'passar') {
     const l = CHM.d.equipe.filter(p => !d.atendente || p.id !== d.atendente.id)
-    if (!l.length) { sigucAviso({ titulo: 'Não há a quem passar', texto: 'Ninguém mais está registrado na TI. Quem registra é o Super Admin, em Estrutura Organizacional.' }); return }
+    if (!l.length) { sigucAviso({ titulo: 'Não há a quem passar', texto: 'Quem atende é o responsável pela DITEC, o substituto dele e o Super Admin. O responsável se registra em Estrutura Organizacional.' }); return }
     const j = T.formulario('Passar para um colega', `${imtRot('chm-para', 'Quem vai atender')}<select id="chm-para" class="form-control"><option value="">Escolher…</option>${l.map(p => `<option value="${esc(p.id)}">${esc(chmMaiuscula(chmNome(p, CHM.eu)))}</option>`).join('')}</select>${imtRot('chm-texto', 'Recado', true)}<textarea id="chm-texto" class="form-control" rows="2" maxlength="1000"></textarea>`, 'Passar')
     j.ok.addEventListener('click', async () => {
       const para = j.el.querySelector('#chm-para').value
@@ -181,7 +182,7 @@ async function chmAcao(a, d, b) {
   }
   if (a === 'parar') {
     const j = T.formulario('O que o chamado está esperando?', `<div class="chm-escolha" role="radiogroup" aria-label="O que está esperando">${Object.entries(CHM_PARADO).map(([k, x], i) => `<label class="imt-check"><input type="radio" name="chm-motivo" value="${k}"${i ? '' : ' checked'}> ${x.escolha}</label>`).join('')}</div>
-      <div id="chm-rot">${imtRot('chm-texto', CHM_PARADO.pessoa.campo)}</div><textarea id="chm-texto" class="form-control" rows="3" maxlength="4000"></textarea><p class="imt-nota">Quem pediu recebe este texto. O prazo para de contar até você retomar. Se a espera é pela resposta, ele volta sozinho quando ela chega.</p>`, 'Avisar')
+      <div id="chm-rot">${imtRot('chm-texto', CHM_PARADO.pessoa.campo)}</div><textarea id="chm-texto" class="form-control" rows="3" maxlength="4000"></textarea><p class="imt-nota">${d.origem === 'qr' ? `${esc(d.solicitante.nome)} não tem conta e não recebe aviso: ligue para ${esc(d.contato)} ou mande o link do chamado.` : 'Quem pediu recebe este texto.'} O prazo para de contar até você retomar. Se a espera é pela resposta, ele volta sozinho quando ela chega.</p>`, 'Avisar')
     const motivo = () => j.el.querySelector('[name=chm-motivo]:checked').value
     j.el.querySelector('.chm-escolha').addEventListener('change', () => { j.el.querySelector('#chm-rot label').textContent = CHM_PARADO[motivo()].campo })
     j.ok.addEventListener('click', async () => { if (await imtGravar(j.ok, () => chmFazer(d, a, { motivo: motivo(), texto: j.el.querySelector('#chm-texto').value }), 'Avisado. O prazo parou de contar.')) { j.fechar(); chmReler(d.id) } })
@@ -212,7 +213,7 @@ const chmRegra = k => { const r = CHM.d.prioridades[k]; return `responder em ${c
 
 // Achar pelo número. A resposta diz só o que é, nunca com quem está.
 function chmLigarForm(d) {
-  const j = CHM.tela.formulario('Ligar equipamento', `${imtRot('chm-num', 'Número da plaqueta ou da série')}<div class="chm-achar"><input id="chm-num" class="form-control" maxlength="80" autocomplete="off"><button type="button" class="btn btn-secondary" id="chm-buscar">Procurar</button></div><div id="chm-achado" role="status"></div>`, '')
+  const j = CHM.tela.formulario('Ligar equipamento', `${imtRot('chm-num', 'Número da plaqueta ou da série')}<div class="chm-achar"><input id="chm-num" class="form-control" maxlength="80" autocomplete="off"><button type="button" class="btn btn-secondary" id="chm-buscar">Procurar</button></div>${chmQrHTML('chm-ler')}<div id="chm-achado" role="status"></div>`, '')
   const num = j.el.querySelector('#chm-num'), onde = j.el.querySelector('#chm-achado')
   const procurar = async () => {
     if (!num.value.trim()) { num.focus(); return }
@@ -225,6 +226,7 @@ function chmLigarForm(d) {
     if (novo) novo.addEventListener('click', () => { const tombamento = num.value; j.fechar(); cheNovo({ tombamento, chamado: d.id, setor: d.setor }) })
   }
   j.el.querySelector('#chm-buscar').addEventListener('click', procurar)
+  chmQrLigar(j.el, '#chm-ler', num, procurar)
   num.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); procurar() } })
 }
 
@@ -235,6 +237,14 @@ function chmExpedienteMudar() {
     <h3 class="cad-sec">Prazos</h3>${imtDl(Object.entries(CHM_PRIORIDADE).map(([k, p]) => [p.rotulo, esc(chmMaiuscula(chmRegra(k)))]))}`, x.conferido ? 'Salvar' : 'Confirmar o horário', 480)
   const v = id => j.el.querySelector('#' + id).value
   j.ok.addEventListener('click', async () => { if (await imtGravar(j.ok, () => chmRpc('chamado_expediente_salvar', { p: { manha_ini: v('chm-mi'), manha_fim: v('chm-mf'), tarde_ini: v('chm-ti'), tarde_fim: v('chm-tf') } }), 'Expediente salvo.')) { j.fechar(); chmReler(CHM.tela.sel) } })
+}
+
+// ── Ler o adesivo com a câmera ──
+const chmLerQr = async () => chmLerCodigo(await qrScannerAbrir({ titulo: 'Ler o QR Code', dica: 'Aponte para o adesivo colado no equipamento.' }))
+const chmQrHTML = id => qrScannerSuportado() ? `<button type="button" class="btn btn-sm btn-secondary chm-qr" id="${id}">${bico('qr')} Ler o QR Code</button>` : ''
+function chmQrLigar(raiz, sel, campo, depois) {
+  const b = raiz.querySelector(sel)
+  if (b) b.addEventListener('click', async () => { const lido = await chmLerQr(); if (lido) { campo.value = lido; campo.dispatchEvent(new Event('input', { bubbles: true })); depois() } })
 }
 
 // ── Arquivos ────────────────────────────────────────────────────────

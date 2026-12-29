@@ -19,10 +19,11 @@ body.mesa .imt-janela .srv-tab thead th { font-size: 12.5px; }
 .srv-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; max-height: 46vh; overflow: auto; }
 .srv-fotos > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--lin); border-radius: var(--r-in); }
 .srv-fotos > div.foi { opacity: .72; }
-.srv-fotos img, .srv-sem { display: block; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: center 22%; background: var(--bg-2); }
+.srv-fotos img, .srv-sem { display: block; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--bg-2); }
 .srv-fotos small { display: block; margin-bottom: 4px; font-size: 12.5px; color: var(--txt-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .srv-fotos p { min-height: 18px; margin: 4px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--txt-2); }
 .srv-fotos p.imt-erro { color: var(--erro); }
+.srv-fotos [data-srv-ajustar] { min-height: 36px; margin-top: 6px; }
 .srv-ok { min-height: 44px; margin-top: 12px; font-size: 14px; }
 .srv-ok[hidden] { display: none; }
 @media (max-width: 640px) { .srv-faltam > div { grid-template-columns: minmax(0, 1fr); } .srv-tab, .srv-fotos { max-height: none; } .srv-faltam select, .srv-fotos select { min-height: 44px; } }

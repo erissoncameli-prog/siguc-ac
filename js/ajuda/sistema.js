@@ -14,7 +14,7 @@
       resumo: 'Quem entra no Sigabio e com qual perfil.',
       partes: [
         { titulo: 'A lista', alvo: '#usr-grupos', texto: 'As contas ficam separadas pela situação: quem está com a entrada bloqueada, quem nunca entrou, quem usa e quem foi desativado.' },
-        { titulo: 'A ficha', alvo: '#usr-ficha', dentro: ficha('usr'), texto: 'Mostra o perfil, a UC, a última entrada e a foto. Tudo o que se faz com a conta está aqui.' },
+        { titulo: 'A ficha', alvo: '#usr-ficha', dentro: ficha('usr'), texto: 'Mostra o perfil, a UC, a última entrada e a foto. Clique no retrato para trocar a foto ou **Ajustar posição**, quando o rosto ficar cortado.' },
         { titulo: 'Quem pode o quê', texto: 'Só o **Super Admin** vê o menu **Sistema** e mexe nas contas. Cada pessoa cuida da própria foto e da própria senha em **Meu perfil**.' },
         { titulo: 'Perfil não é setor', texto: 'O **perfil** diz o que a pessoa pode fazer. O **setor** onde ela trabalha fica em Estrutura Org., na aba **Pessoas**.' },
         { titulo: 'Equipe de campo', texto: 'Brigadistas e monitores são cadastrados em Administrar, dentro de Brigadas e do Biomonitor.' },
@@ -91,7 +91,7 @@
         { slug: 'servidores-fotos', titulo: 'Enviar várias fotos de uma vez', icone: 'camera', versao: 1, soMostrar: true, requer: '[data-srv="fotos"]', passos: [
           { titulo: 'Peça a autorização', texto: 'A foto é opcional. Só envie a de quem autorizou.' },
           { titulo: 'Dê nome aos arquivos', texto: 'Use o nome da pessoa, como **Maria Silva.jpg**. Assim cada foto vai sozinha para a pessoa certa.' },
-          { titulo: 'Escolha as fotos', alvo: '.srv-arq', dentro: SV_FO, texto: 'Pode marcar todas juntas. As que eu não reconhecer ficam esperando você dizer de quem são.' },
+          { titulo: 'Escolha as fotos', alvo: '.srv-arq', dentro: SV_FO, texto: 'Pode marcar todas juntas. As que eu não reconhecer ficam esperando você dizer de quem são. Se um rosto ficar cortado, use **Ajustar posição**.' },
           { titulo: 'Agora é com você', alvo: '.imt-janela [data-ok]', dentro: SV_FO, texto: 'Marque a autorização e clique em **Enviar**.', nota: 'O guia não envia por você.' },
         ] },
         { slug: 'setor-credenciar', titulo: 'Liberar uma tela para quem é de outro setor', icone: 'key', versao: 2, requer: '[data-cad-novo="estc"]', passos: [

@@ -303,8 +303,9 @@ test.describe('arquivos', () => {
     await abrir(page, 'patrimonio')
     for (const [m, folhas] of [['placa', 2], ['media', 2], ['pequena', 1]]) {
       await page.locator('[data-pat="baixar"]').click(); await page.check('[name="pat-op"][value="etiquetas"]'); await salvar(page)
-      await page.fill('#pat-pular', m === 'placa' ? '3' : '1')
-      const [, c] = await escolher(page, m), t = await texto(c)
+      await page.fill('#etb-pular', m === 'placa' ? '3' : '1')
+      await page.check(`[name="etb-tamanho"][value="${m}"]`)
+      const [, c] = await baixar(page, () => salvar(page)), t = await texto(c)
       expect((t.match(/SEMA-0000\d\d/g) || []).length, m).toBe(14)
       expect((t.match(/-- \d+ of \d+ --/g) || []).length, m).toBe(folhas)
       expect(t).toContain('Adquirido com recursos do Fundo Amazônia')

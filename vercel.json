@@ -62,6 +62,12 @@
       ]
     },
     {
+      "source": "/pages/chamados.html",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(), geolocation=(self)" }
+      ]
+    },
+    {
       "source": "/pages/agua-publico(\\.html)?",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },

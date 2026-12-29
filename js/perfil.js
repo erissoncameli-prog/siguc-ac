@@ -18,17 +18,15 @@
 // da mesma conta — ver o cabeçalho da migration para o porquê de copiar
 // em vez de resolver por join (os apps de campo são offline-first).
 //
-// A imagem é reduzida para 512 px e reencodada em JPEG antes de subir:
-// foto de celular chega com 4-8 MB e o avatar é exibido a 34 px na
-// sidebar. Se o canvas não conseguir decodificar (HEIC em navegador que
-// não suporta), sobe o arquivo original — o bucket aceita heic.
+// Antes de subir, a pessoa enquadra o rosto na janela de js/foto-ajuste.js.
+// Ficam guardadas a foto enquadrada (a que aparece) e a inteira, ao lado,
+// para "Ajustar posição" funcionar sem escolher o arquivo de novo. Remover
+// apaga as duas.
 //
 // Bucket privado não serve pela URL pública: quem exibe assina na hora
 // com js/fotos-privadas.js (regra do sistema, migrations 200/210), que
 // este arquivo carrega sob demanda porque as telas de mesa não o
 // incluem por padrão.
-
-const PERFIL_FOTO_MAX = 512
 
 let _perfilAba = 'perfil'
 let _perfilSalvando = false
@@ -47,28 +45,30 @@ function _perfilCarregarFotos() {
   return window._perfilFotosPromise
 }
 
-// Moldura + menu "Ver foto / Trocar foto" únicos (js/avatar-foto.js +
-// css/avatar-foto.css) — mesmo carregamento sob demanda de
+// Moldura + menu do retrato (js/avatar-foto.js) e a janela de enquadrar
+// (js/foto-ajuste.js) — mesmo carregamento sob demanda de
 // _perfilCarregarFotos, mesmo motivo (não pendurar em 45 páginas).
-function _perfilCarregarAvatarFoto() {
-  if (!document.getElementById('avatar-foto-css')) {
+function _perfilCarregarPeca(nome, funcao) {
+  if (!document.querySelector(`link[href$="/css/${nome}.css"]`)) {
     const l = document.createElement('link')
-    l.id = 'avatar-foto-css'
     l.rel = 'stylesheet'
-    l.href = '/css/avatar-foto.css'
+    l.href = `/css/${nome}.css`
     document.head.appendChild(l)
   }
-  if (typeof avatarFotoClicar === 'function') return Promise.resolve(true)
-  if (window._perfilAvatarFotoPromise) return window._perfilAvatarFotoPromise
-  window._perfilAvatarFotoPromise = new Promise(resolve => {
+  if (typeof window[funcao] === 'function') return Promise.resolve(true)
+  const chave = '_perfilPeca_' + nome
+  if (window[chave]) return window[chave]
+  window[chave] = new Promise(resolve => {
     const s = document.createElement('script')
-    s.src = '/js/avatar-foto.js'
+    s.src = `/js/${nome}.js`
     s.onload = () => resolve(true)
-    s.onerror = () => { console.warn('[perfil] não foi possível carregar avatar-foto.js'); resolve(false) }
+    s.onerror = () => { console.warn('[perfil] não foi possível carregar ' + nome); window[chave] = null; resolve(false) }
     document.head.appendChild(s)
   })
-  return window._perfilAvatarFotoPromise
+  return window[chave]
 }
+const _perfilCarregarAvatarFoto = () => Promise.all([_perfilCarregarFotos(), _perfilCarregarPeca('avatar-foto', 'avatarFotoClicar'), _perfilCarregarPeca('foto-ajuste', 'fotoAjustar')])
+  .then(l => l.every(Boolean))
 
 // Avatar da sidebar: iniciais por padrão, foto quando houver. Chamado
 // no fim do bootstrap de cada página e de novo após salvar, para a
@@ -176,7 +176,7 @@ function _perfilHTML(u) {
       <div class="pf-ident">
         <div class="pf-avatar">
           <div class="avatar-foto-anel"></div>
-          <div class="pf-foto" id="pf-foto" onclick="avatarFotoClicar('pf-foto')" role="button" tabindex="0" aria-label="Ver ou trocar foto">${esc(ini)}</div>
+          <div class="pf-foto" id="pf-foto" onclick="perfilMenuFoto()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();perfilMenuFoto()}" role="button" tabindex="0" aria-label="Ver, ajustar ou trocar a foto">${esc(ini)}</div>
           <button class="pf-cam" onclick="perfilEscolherFoto()" title="Trocar foto" aria-label="Trocar foto">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </button>
@@ -221,12 +221,10 @@ function _perfilPainelDados(u, temFoto) {
         Uma foto só, usada em todo o sistema — ao trocar aqui, ela substitui seu avatar
         nos apps de campo em que você tem cadastro vinculado (Brigadas, Biomonitor,
         Frota e Qualidade da Água). Também aparece no Organograma, para os colegas
-        que usam o sistema. É opcional: você pode remover quando quiser.
+        que usam o sistema. A foto inteira fica guardada junto, só para você poder
+        ajustar a posição depois. É opcional: Remover apaga as duas.
         <div class="pf-foto-acoes">
-          <button class="btn btn-secondary btn-sm" onclick="perfilEscolherFoto()">
-            ${temFoto ? 'Trocar foto' : 'Enviar foto'}
-          </button>
-          ${temFoto ? `<button class="btn btn-ghost btn-sm" onclick="perfilRemoverFoto()">Remover</button>` : ''}
+          ${_perfilBotoesFoto(temFoto)}
         </div>
       </div>
     </div>
@@ -364,74 +362,57 @@ function _perfilRegistrarAvatar() {
       return await fotoUrlAssinada(u)
     },
     trocarFoto: () => perfilEscolherFoto(),
+    ajustar: () => perfilAjustarFoto(),
   })
 }
 
 function perfilEscolherFoto() { document.getElementById('pf-file')?.click() }
 
+async function _perfilPronto() {
+  const ok = await _perfilCarregarAvatarFoto()
+  if (!ok) toast('Não foi possível abrir a foto agora. Confira a internet e tente de novo.', 'error')
+  return ok
+}
+async function perfilMenuFoto() { if (await _perfilPronto()) fotoMenu('pf-foto') }
+
 async function perfilFotoEscolhida(input) {
   const arq = input.files?.[0]
   input.value = ''
-  if (!arq) return
-  // arq.type vem vazio em alguns navegadores para HEIC/HEIF (iOS) — o
-  // <input accept="image/*"> já filtrou a escolha, então só um MIME
-  // reconhecido e explicitamente NÃO-imagem é rejeitado aqui.
-  if (arq.size > 5 * 1024 * 1024 || (arq.type && !/^image\//.test(arq.type))) {
-    toast('Escolha uma imagem de até 5 MB.', 'error'); return
-  }
-  toast('Enviando foto…', 'info')
-  try {
-    const blob = await _perfilReduzir(arq)
-    const uid  = appState.usuario.id
-    const ext  = blob.type === 'image/jpeg' ? 'jpg' : (arq.name.split('.').pop() || 'jpg').toLowerCase()
-    const path = `${uid}/${Date.now()}.${ext}`
+  if (arq && await _perfilPronto()) await _perfilEnquadrar(await fotoDeArquivo(arq))
+}
+async function perfilAjustarFoto(botao) {
+  if (!await _perfilPronto()) return
+  const volta = btnEspera(botao), f = await fotoDeUrl(appState.usuario.foto_url)
+  volta()
+  await _perfilEnquadrar(f)
+}
 
-    const { error: upErr } = await db.storage.from('avatares')
-      .upload(path, blob, { contentType: blob.type || arq.type, upsert: false })
-    if (upErr) throw upErr
-
-    const { data: pub } = db.storage.from('avatares').getPublicUrl(path)
-    // O endereço público é gravado como ENDEREÇO (bucket + caminho); o
-    // bucket é privado, então ele não serve o arquivo — quem exibe
-    // assina. Mesmo padrão do resto do sistema (js/fotos-privadas.js).
-    const { error: rpcErr } = await db.rpc('perfil_atualizar_foto', { p_url: pub.publicUrl })
-    if (rpcErr) throw rpcErr
-
-    const antiga = appState.usuario.foto_url
-    appState.usuario.foto_url = pub.publicUrl
-    _perfilApagarObjeto(antiga)          // sem await: limpeza, não bloqueia a tela
-    await _perfilPintarFoto(pub.publicUrl)
-    perfilAtualizarAvatarSidebar()
-    toast('Foto atualizada em todos os apps.', 'success')
-  } catch (e) {
-    toast(e.message || 'Não foi possível enviar a foto.', 'error')
-  }
+// O endereço público é gravado como ENDEREÇO (bucket + caminho); o bucket é
+// privado, então ele não serve o arquivo — quem exibe assina (js/fotos-privadas.js).
+async function _perfilEnquadrar(f) {
+  const u = appState.usuario
+  let nova = null
+  const ok = await fotoAjustar(f, { gravar: p => fotoGuardar('avatares', `${u.id}/${Date.now()}`, p, url => { nova = url; return db.rpc('perfil_atualizar_foto', { p_url: url }) }, u.foto_url) })
+  if (!ok) return
+  u.foto_url = nova
+  await _perfilPintarFoto(nova)
+  perfilAtualizarAvatarSidebar()
+  toast('Foto atualizada em todos os apps.', 'success')
 }
 
 async function perfilRemoverFoto() {
-  if (!confirm('Remover sua foto de perfil? Ela deixará de aparecer em todos os apps e o arquivo será apagado.')) return
+  if (!await _perfilPronto()) return
+  if (!await sigucConfirmar({ titulo: 'Remover sua foto?', texto: 'Ela deixa de aparecer em todos os apps e o arquivo é apagado. No lugar ficam as iniciais do seu nome.', ok: 'Remover', perigo: true })) return
   const antiga = appState.usuario.foto_url
   try {
     const { error } = await db.rpc('perfil_atualizar_foto', { p_url: null })
     if (error) throw error
     appState.usuario.foto_url = null
-    await _perfilApagarObjeto(antiga)
+    await fotoApagar(antiga)   // LGPD: remover a foto apaga o arquivo, não só o endereço
     await _perfilPintarFoto(null)
     perfilAtualizarAvatarSidebar()
     toast('Foto removida.', 'success')
   } catch (e) { toast(e.message || 'Não foi possível remover a foto.', 'error') }
-}
-
-// Apaga o objeto no Storage. A LGPD pede que remover a foto apague o
-// arquivo, não só o endereço — e trocar de foto deixaria a anterior
-// para trás sem isto. Falha aqui não é erro para o usuário: o endereço
-// já saiu do banco e a foto já não aparece em lugar nenhum.
-async function _perfilApagarObjeto(url) {
-  if (!url) return
-  const m = url.match(/\/object\/(?:public\/)?avatares\/(.+)$/)
-  if (!m) return
-  try { await db.storage.from('avatares').remove([decodeURIComponent(m[1].split('?')[0])]) }
-  catch (e) { console.warn('[perfil] foto antiga não pôde ser apagada', e?.message || e) }
 }
 
 async function _perfilPintarFoto(url) {
@@ -445,37 +426,12 @@ async function _perfilPintarFoto(url) {
     const assinada = await fotoUrlAssinada(url)
     if (assinada) { el.textContent = ''; el.style.backgroundImage = `url("${assinada}")` }
   }
-  // Reabre a aba para o botão "Remover" aparecer/sumir junto.
-  const painel = document.querySelector('.pf-painel[data-aba="perfil"]')
-  if (painel) {
-    const acoes = painel.querySelector('.pf-foto-acoes')
-    if (acoes) acoes.innerHTML =
-      `<button class="btn btn-secondary btn-sm" onclick="perfilEscolherFoto()">${url ? 'Trocar foto' : 'Enviar foto'}</button>` +
-      (url ? `<button class="btn btn-ghost btn-sm" onclick="perfilRemoverFoto()">Remover</button>` : '')
-  }
+  // Os botões acompanham: sem foto, só "Enviar foto".
+  const acoes = document.querySelector('.pf-foto-acoes')
+  if (acoes) acoes.innerHTML = _perfilBotoesFoto(!!url)
 }
-
-// Reduz para PERFIL_FOTO_MAX px no maior lado e reencoda em JPEG.
-// Devolve o arquivo original se o navegador não souber decodificar
-// (HEIC do iPhone em navegador sem suporte) — o bucket aceita heic.
-function _perfilReduzir(arq) {
-  return new Promise(resolve => {
-    const url = URL.createObjectURL(arq)
-    const img = new Image()
-    img.onload = () => {
-      try {
-        const escala = Math.min(1, PERFIL_FOTO_MAX / Math.max(img.width, img.height))
-        const c = document.createElement('canvas')
-        c.width  = Math.round(img.width * escala)
-        c.height = Math.round(img.height * escala)
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-        c.toBlob(b => { URL.revokeObjectURL(url); resolve(b || arq) }, 'image/jpeg', 0.85)
-      } catch (e) { URL.revokeObjectURL(url); resolve(arq) }
-    }
-    img.onerror = () => { URL.revokeObjectURL(url); resolve(arq) }
-    img.src = url
-  })
-}
+const _perfilBotoesFoto = tem => `<button class="btn btn-secondary btn-sm" onclick="perfilEscolherFoto()">${tem ? 'Trocar foto' : 'Enviar foto'}</button>`
+  + (tem ? `<button class="btn btn-secondary btn-sm" onclick="perfilAjustarFoto(this)">Ajustar posição</button><button class="btn btn-ghost btn-sm" onclick="perfilRemoverFoto()">Remover</button>` : '')
 
 // ── aba Senha ─────────────────────────────────────────────────
 function perfilForca() {

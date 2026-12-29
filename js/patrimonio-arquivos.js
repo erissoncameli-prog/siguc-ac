@@ -1,12 +1,7 @@
 // Patrimônio — PDF, Excel e etiquetas. Prefixo pat. As bibliotecas só carregam no clique (js/baixar-arquivo.js).
 // Termo e comprovante não têm linha para assinar à mão: quem recebe confirmou com a senha, e o papel mostra quem, quando e o código de verificação.
-// A relação de um projeto é para a prestação de contas: não leva nome de pessoa. A etiqueta não leva nome nem valor.
+// A relação de um projeto é para a prestação de contas: não leva nome de pessoa. A etiqueta (js/etiqueta-bem.js) não leva nome nem valor.
 
-const PAT_ETIQUETAS = {
-  placa:   { nome: 'Placa de 6 × 8 cm', dica: 'folha adesiva inteira, 9 por folha, cortar nas marcas', w: 60, h: 80, col: 3, lin: 3, topo: 28.5, lado: 15, vao: 0, corte: true },
-  media:   { nome: 'Etiqueta de 99,1 × 67,7 mm', dica: 'folha já cortada, 8 por folha', w: 99.1, h: 67.7, col: 2, lin: 4, topo: 13.1, lado: 4.65, vao: 2.5 },
-  pequena: { nome: 'Etiqueta de 63,5 × 38,1 mm', dica: 'folha já cortada, 21 por folha, para bem pequeno', w: 63.5, h: 38.1, col: 3, lin: 7, topo: 15.15, lado: 7.25, vao: 2.5 },
-}
 const _patOpcoes = (nome, ops) => `<div role="radiogroup" aria-label="${esc(nome)}">${ops.map(([v, r, d], i) => `<label class="imt-check pat-op"><input type="radio" name="pat-op" value="${v}"${i ? '' : ' checked'}> <span><b>${esc(r)}</b>${d ? `, ${esc(d)}` : ''}</span></label>`).join('')}</div>`
 
 // ── Escolher o que baixar ──
@@ -135,49 +130,14 @@ async function patBaixaPdf(x) {
   _patFim(ctx, `Baixa ${x.codigo}`)
 }
 
-// ── Etiquetas ──
+// ── Etiquetas: a folha e a janela estão em js/etiqueta-bem.js ──
 function patEtiquetas(bens) {
   const irmaos = bens.length === 1 && bens[0].entrada ? PAT.d.bens.filter(b => b.compra && bens[0].compra && patProjeto(b.compra) === patProjeto(bens[0].compra) && patVivo(b)) : []
-  const j = imtJanela('Etiquetas com QR', `<p class="imt-nota imt-nota-1">O QR abre a ficha para quem tem acesso. A etiqueta não leva nome nem valor. Imprima em tamanho real (100%).</p>${_patOpcoes('Tamanho', Object.entries(PAT_ETIQUETAS).map(([k, e]) => [k, e.nome, e.dica]))}
-    ${irmaos.length > 1 ? `<label class="imt-check imt-mt"><input type="checkbox" id="pat-irmaos"> <span>Os ${irmaos.length} bens da mesma compra</span></label>` : ''}
-    <div class="imt-curto">${imtRot('pat-pular', 'Começar na posição')}<input class="form-control" type="number" id="pat-pular" min="1" max="21" step="1" value="1"></div><p class="imt-nota">Para aproveitar uma folha já começada.</p>`, 'Baixar', 480, { soConsulta: true })
-  j.ok.addEventListener('click', async () => {
-    const m = PAT_ETIQUETAS[j.el.querySelector('input:checked').value], todos = j.el.querySelector('#pat-irmaos'), l = todos && todos.checked ? irmaos : bens, de = Math.min(m.col * m.lin, Math.max(1, parseInt(j.el.querySelector('#pat-pular').value) || 1))
-    if (await imtGravar(j.ok, async () => { await arqLibs('pdf'); await patEtiquetasPdf(l, m, de - 1); return {} }, 'Etiquetas baixadas.')) j.fechar()
-  })
-}
-async function patEtiquetasPdf(bens, m, pular) {
-  bens = [...bens].sort((a, b) => a.codigo.localeCompare(b.codigo))
-  await _agpdfCarregarLibs()
-  const pdf = _agpdfNovoDocumento(), cab = await getCabecalhoRelatorio('patrimonio'), base = location.origin + location.pathname.replace(/[^/]*$/, 'patrimonio.html'), porFolha = m.col * m.lin
-  const logos = m.h > 40 ? [await _agpdfBuscarDataURL(cab.logoGoverno), await _agpdfBuscarDataURL(cab.logoSecr)].filter(Boolean) : []
+  const base = location.origin + location.pathname.replace(/[^/]*$/, 'patrimonio.html')
   const frase = b => { const p = b.compra && PAT.d.projetos.find(x => x.codigo === b.compra.projeto); return p ? p.frase_etiqueta || `Adquirido com recursos do projeto ${p.nome}` : '' }
-  const texto = (t, x, y, tam, peso, larg, max, alinha) => { pdf.setFont('DMSans', peso); pdf.setFontSize(tam); const l = pdf.splitTextToSize(t, larg); const s = l.slice(0, max); if (l.length > max) s[max - 1] = s[max - 1].replace(/.{2}$/, '…'); pdf.text(s, x, y, { align: alinha }); return s.length * tam * .4 }
-  // QR em quadrados cheios, uma faixa por vez: sai nítido em qualquer tamanho
-  const qr = (t, x, y, lado) => {
-    const q = qrcode(0, 'M'); q.addData(t); q.make()
-    const n = q.getModuleCount(), u = lado / n
-    for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) if (q.isDark(i, k)) { let f = k; while (f + 1 < n && q.isDark(i, f + 1)) f++; pdf.rect(x + k * u, y + i * u, (f - k + 1) * u + .01, u + .01, 'F'); k = f }
-  }
-  bens.forEach((b, i) => {
-    const pos = (i + pular) % porFolha
-    if (i && !pos) pdf.addPage()
-    const x = m.lado + (pos % m.col) * (m.w + m.vao), y = m.topo + Math.floor(pos / m.col) * m.h, meio = x + m.w / 2, f = frase(b)
-    pdf.setFillColor(0, 0, 0); pdf.setTextColor(0, 0, 0)
-    if (m.corte) { pdf.setDrawColor(150); pdf.setLineWidth(.1); for (const [cx, dx] of [[x, 1], [x + m.w, -1]]) for (const [cy, dy] of [[y, 1], [y + m.h, -1]]) { pdf.line(cx, cy, cx + dx * 3, cy); pdf.line(cx, cy, cx, cy + dy * 3) } }
-    if (m.h > m.w) {   // em pé: logos, QR, número, nome
-      logos.forEach((l, k) => { const g = _relpdfEncaixarLogo(pdf, l), e = 8 / Math.max(g.h, g.w * .5); pdf.addImage(l, g.fmt, k ? x + m.w - 5 - g.w * e : x + 5, y + 4, g.w * e, g.h * e) })
-      qr(`${base}?bem=${b.codigo}`, meio - 17, y + 14, 34)
-      texto(b.codigo, meio, y + 54.5, 14, 'bold', m.w - 6, 1, 'center')
-      const h = texto(patNome(b), meio, y + 60, 8, 'normal', m.w - 8, 2, 'center')
-      if (f) texto(f, meio, y + 63 + h, 6.5, 'normal', m.w - 8, 2, 'center')
-    } else {
-      const g = m.h > 50, lado = g ? 40 : 25, x0 = x + (g ? 6 : 3.5), tx = x0 + lado + (g ? 5 : 3), larg = x + m.w - tx - 3
-      if (g) logos.forEach((l, k) => { const z = _relpdfEncaixarLogo(pdf, l), e = 8 / Math.max(z.h, z.w * .5); pdf.addImage(l, z.fmt, k ? x + m.w - 6 - z.w * e : tx, y + 6, z.w * e, z.h * e) })
-      qr(`${base}?bem=${b.codigo}`, x0, y + (m.h - lado) / 2, lado)
-      const y0 = y + (g ? 24 : 10), a = texto(b.codigo, tx, y0, g ? 14 : 10, 'bold', larg, 1), h = texto(patNome(b), tx, y0 + a + (g ? 1 : .5), g ? 8.5 : 6.5, 'normal', larg, g ? 3 : 2)
-      if (f) texto(f, tx, y0 + a + h + (g ? 5 : 2.5), g ? 7 : 5.5, 'normal', larg, 3)
-    }
+  etbJanela({
+    nota: 'O QR abre a ficha para quem tem acesso. No equipamento de informática, também serve para pedir ajuda à TI. A etiqueta não leva nome nem valor.', modulo: 'patrimonio',
+    mais: irmaos.length > 1 ? `<label class="imt-check imt-mt"><input type="checkbox" id="pat-irmaos"> <span>Os ${irmaos.length} bens da mesma compra</span></label>` : '',
+    itens: el => { const todos = el.querySelector('#pat-irmaos'); return (todos && todos.checked ? irmaos : bens).map(b => ({ url: `${base}?bem=${b.codigo}`, codigo: b.codigo, nome: patNome(b), frase: frase(b) })) },
   })
-  arqBaixar(pdf.output('arraybuffer'), arqNome(bens.length === 1 ? `etiqueta ${bens[0].codigo}` : `etiquetas ${bens[0].codigo} e mais ${bens.length - 1}`, 'pdf'))
 }
