@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/css/brigada.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/avatar-foto.css">
+  <link rel="stylesheet" href="/css/foto-ajuste.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
   <link rel="stylesheet" href="/css/logos-app.css">
   <link rel="stylesheet" href="/css/barra-vidro.css">
@@ -843,6 +844,7 @@
 <div id="avatar-menu" class="avatar-menu" hidden>
   <div class="avatar-menu-card">
     <button class="am-item" id="am-ver" type="button" data-icon="eye">Ver foto em tela cheia</button>
+    <button class="am-item" id="am-ajustar" type="button" data-icon="crosshair">Ajustar posição</button>
     <button class="am-item" id="am-trocar" type="button" data-icon="camera">Trocar foto</button>
     <button class="am-item am-cancel" id="am-cancel" type="button">Cancelar</button>
   </div>
@@ -959,6 +961,7 @@ window.__API_MONITOR_OFF = true
 <script>logosNoApp()</script>
 <script src="/js/fotos-privadas.js"></script>
 <script src="/js/avatar-foto.js"></script>
+<script src="/js/foto-ajuste.js"></script>
 <script src="/js/lgpd.js"></script>
 <script>window.LGPD_CAMPO_APP = 'brigadas'</script>
 <script src="/js/lgpd-campo.js"></script>
@@ -3108,26 +3111,6 @@ async function renderHomeAvatar() {
   }
 }
 
-// Recorte quadrado central + redimensionamento (canvas)
-function fotoQuadrada(blob, tam) {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    const url = URL.createObjectURL(blob)
-    img.onload = () => {
-      const lado = Math.min(img.naturalWidth, img.naturalHeight)
-      const sx = (img.naturalWidth  - lado) / 2
-      const sy = (img.naturalHeight - lado) / 2
-      const c = document.createElement('canvas')
-      c.width = c.height = tam
-      c.getContext('2d').drawImage(img, sx, sy, lado, lado, 0, 0, tam, tam)
-      URL.revokeObjectURL(url)
-      c.toBlob(b => resolve(b), 'image/jpeg', 0.85)
-    }
-    img.onerror = reject
-    img.src = url
-  })
-}
-
 async function alterarFotoBrigadista() {
   if (!App.brigadista?.id) return
   if (!db || !await bSyncTemConexao()) {
@@ -3157,30 +3140,24 @@ async function alterarFotoBrigadista() {
       inp.click()
     })
   }
-  if (!blob) return
-
-  toast('Enviando foto…', 'info')
-  try {
-    const quadrada = await fotoQuadrada(blob, 512)
-    // Sobe para o bucket ÚNICO `avatares` e propaga pela RPC
-    // perfil_atualizar_foto (migrations 261/289) — grava usuarios.foto_url
-    // e, na mesma chamada, a linha de brigadistas/frota_motoristas/
-    // monitores_biodiversidade da mesma conta. Antes gravava direto no
-    // bucket/tabela do Brigadas e a troca ficava presa neste app só.
-    const fotoUrl = await avatarSincronizarFotoPropria(db, quadrada)
-    // Também grava direto na própria linha (idempotente com o que a RPC
-    // já fez): garante o avatar local mesmo se o cadastro do brigadista
-    // não estiver vinculado a uma conta (usuario_id nulo, PIN-only) —
-    // aí a RPC não tem o que propagar, e é esta linha que atualiza.
-    await db.from('brigadistas').update({ foto_url: fotoUrl }).eq('id', App.brigadista.id)
-
-    App.brigadista.foto_url = fotoUrl
-    await bOfflineSetConfig('brigadista', App.brigadista)
-    renderAvatar()
-    toast('Foto atualizada em todos os seus apps!', 'ok')
-  } catch (e) {
-    toast('Erro ao enviar foto: ' + (e.message || e), 'erro')
-  }
+  if (blob) enquadrarFotoBrigadista(await fotoDeArquivo(blob))
+}
+async function ajustarFotoBrigadista() {
+  if (!db || !await bSyncTemConexao()) { toast('Sem conexão. Ajuste a foto quando houver internet.', 'warn'); return }
+  enquadrarFotoBrigadista(await fotoDeUrl(App.brigadista.foto_url))
+}
+// A janela de enquadrar e o envio são de js/foto-ajuste.js, iguais em todos os apps.
+async function enquadrarFotoBrigadista(f) {
+  let fotoUrl = null
+  const ok = await fotoAjustar(f, { avisar: t => toast(t, 'erro'), gravar: async p => { const r = await fotoGuardarMinha(p, App.brigadista.foto_url); fotoUrl = r.url; return r } })
+  if (!ok) return
+  // Também grava na própria linha (igual ao que a função do banco já fez): é o que atualiza o cadastro
+  // de campo que não está vinculado a uma conta.
+  await db.from('brigadistas').update({ foto_url: fotoUrl }).eq('id', App.brigadista.id)
+  App.brigadista.foto_url = fotoUrl
+  await bOfflineSetConfig('brigadista', App.brigadista)
+  renderAvatar()
+  toast('Foto atualizada em todos os seus apps!', 'ok')
 }
 
 // ── Menu / visualizador da foto do brigadista ─────────────────
@@ -3313,13 +3290,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-back-dados').addEventListener('click', () => mostrarTela('tela-home'))
 
   // Foto de perfil
-  document.getElementById('config-avatar').addEventListener('click', alterarFotoBrigadista)
+  document.getElementById('config-avatar').addEventListener('click', abrirMenuFoto)
 
   // Foto do brigadista na home: menu (ver em tela cheia / trocar)
   document.getElementById('home-avatar').addEventListener('click', abrirMenuFoto)
   document.getElementById('am-cancel').addEventListener('click', fecharMenuFoto)
   document.getElementById('avatar-menu').addEventListener('click', e => { if (e.target.id === 'avatar-menu') fecharMenuFoto() })
   document.getElementById('am-ver').addEventListener('click', () => { fecharMenuFoto(); abrirFotoViewer() })
+  document.getElementById('am-ajustar').addEventListener('click', () => { fecharMenuFoto(); ajustarFotoBrigadista() })
   document.getElementById('am-trocar').addEventListener('click', () => { fecharMenuFoto(); alterarFotoBrigadista() })
   document.getElementById('foto-viewer-fechar').addEventListener('click', fecharFotoViewer)
   document.getElementById('foto-viewer').addEventListener('click', e => { if (e.target.id === 'foto-viewer') fecharFotoViewer() })

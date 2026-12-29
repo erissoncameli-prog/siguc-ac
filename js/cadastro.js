@@ -172,7 +172,7 @@ function cadEscolhido(botao) {
 }
 
 // ── Foto da pessoa ── moldura e menu de js/avatar-foto.js; o enquadramento é de js/foto-ajuste.js. o: { nome, url, certo }
-const cadFotoHTML = o => `<div class="avatar-foto-wrap" onclick="fotoMenu('cad-foto')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fotoMenu('cad-foto')}" role="button" tabindex="0" aria-label="Ver, ajustar ou trocar a foto de ${esc(o.nome)}" title="Ver, ajustar ou trocar a foto"><div class="avatar-foto-anel"></div><div class="avatar-foto">${esc(iniciais(o.nome))}</div></div>`
+const cadFotoHTML = o => `<div class="avatar-foto-wrap" onclick="avatarFotoClicar('cad-foto')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();avatarFotoClicar('cad-foto')}" role="button" tabindex="0" aria-label="Ver, ajustar ou trocar a foto de ${esc(o.nome)}" title="Ver, ajustar ou trocar a foto"><div class="avatar-foto-anel"></div><div class="avatar-foto">${esc(iniciais(o.nome))}</div></div>`
 // trocar(pacote de fotoPacote) → { error }; aoTrocar() depois de gravar
 async function cadFotoLigar(ficha, o, trocar, aoTrocar) {
   const img = ficha.querySelector('.avatar-foto')

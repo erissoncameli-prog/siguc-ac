@@ -39,7 +39,7 @@ async function montarComPerfil(page, usuarioExtra) {
     window.supabase = { createClient: () => ({
       auth: {
         getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'teste@sema.ac.gov.br' } } } }),
-        getUser: async () => ({ data: { user: { email: 'teste@sema.ac.gov.br' } } }),
+        getUser: async () => ({ data: { user: { id: 'u1', email: 'teste@sema.ac.gov.br' } } }),
         signInWithPassword: async () => ({ error: null }),
         updateUser: async () => ({ error: null }),
       },

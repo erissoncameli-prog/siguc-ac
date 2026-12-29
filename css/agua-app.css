@@ -35,6 +35,7 @@
   --surface:     #FFFFFF;
   --ink-d:       #0F1A13;
   --soft:        #7DD3FC;
+  --fja-cor:     var(--forte);   /* janela Ajustar foto (css/foto-ajuste.css) */
 
   /* Nav flutuante */
   --nav-h:       70px;
