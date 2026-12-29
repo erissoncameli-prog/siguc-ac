@@ -233,6 +233,9 @@ test.describe('Na mesa', () => {
     await page.addInitScript(() => { window.__USUARIO_TESTE = null; const c = window.supabase.createClient; window.supabase.createClient = (...a) => new Proxy(c(...a), { get: (o, k) => k === 'auth' ? { ...o.auth, getSession: async () => ({ data: { session: null }, error: null }), getUser: async () => ({ data: { user: null }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } : o[k] }) })
     await page.goto(`${BASE}/pages/patrimonio.html?bem=SEMA-000012`)
     await page.waitForURL(/chamado-qr\.html\?e=SEMA-000012/)
+    // endereço adulterado não leva a lugar nenhum além da entrada
+    await page.goto(`${BASE}/pages/patrimonio.html?bem=${encodeURIComponent('//outro.site/x')}`)
+    await page.waitForURL(/index\.html$/)
   })
 })
 

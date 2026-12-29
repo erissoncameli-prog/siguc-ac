@@ -19,10 +19,11 @@ async function patLocalId(nome) {
 }
 const PAT_LOCAL = { k: 'local', r: 'Onde vai ficar', obr: true, sug: () => patLocais(), dica: 'Escolha um lugar da lista ou escreva um novo.' }
 
+// O adesivo lido por quem não entrou: a página sem conta pede ajuda à TI ou leva ao login e de volta à ficha. Só um número SEMA-000000 passa.
+const patSemEntrar = bem => { const n = patCodigo(bem); return n ? `chamado-qr.html?e=${n}` : '../index.html' }
 async function patIniciar() {
   const usuario = await carregarUsuario()
-  // o adesivo lido por quem não entrou: a página sem conta pede ajuda à TI ou leva ao login e de volta à ficha
-  if (!usuario) { const bem = patCodigo(new URLSearchParams(location.search).get('bem')); location.href = bem ? `chamado-qr.html?e=${bem}` : '../index.html'; return }
+  if (!usuario) { location.href = patSemEntrar(imtLerEndereco().bem); return }
   const casca = miolo => { document.getElementById('app').innerHTML = `${gerarLayout('Controle de bens', 'patrimonio')}<div class="fade-in">${miolo}</div></div></div></div>`; carregarLogosSidebar() }
   casca(skeletonBlocoHTML(8))
   const { data, error } = await patRpc('pat_dados')
