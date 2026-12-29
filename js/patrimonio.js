@@ -1,4 +1,4 @@
-// Patrimônio — rótulos, grupos, frases e contas (puros, sem tela nem banco). Prefixo pat. Migrations 463, 467 e 468.
+// Patrimônio — rótulos, grupos, frases e contas (puros, sem tela nem banco). Prefixo pat. Migrations 463, 467 e 470.
 // Quem vê e quem pode o quê vêm prontos do banco (_pat_papel, pat_bem.pode): aqui só se escreve.
 
 const PAT_VEZ = {
@@ -27,7 +27,7 @@ const PAT_DONO = { a_confirmar: 'A confirmar no contrato', sema: 'Da SEMA desde 
 const PAT_FOTO = { frente: 'De frente', placa: 'Placa ou série', detalhe: 'Detalhe' }
 const PAT_TERMO = { aguardando: 'esperando aceite', aceito: 'aceito', recusado: 'recusado', cancelado: 'cancelado', encerrado: 'encerrado, tudo devolvido' }
 
-// Ocorrência, conserto e baixa (migration 468)
+// Ocorrência, conserto e baixa (migration 470)
 const PAT_OCORRENCIA = {
   defeito:  { nome: 'Defeito ou dano', curto: 'Com defeito', nivel: 'alerta' },
   acidente: { nome: 'Acidente, incêndio ou alagamento', curto: 'Acidente', nivel: 'alerta' },

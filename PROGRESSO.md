@@ -7,16 +7,26 @@
 
 - **Patrimônio, etapa 4 (29/12, pronta no ramo `claude/funny-meitner-1v7blp`, FORA do ar, esperando o "sim" do dono)**: registrar defeito, acidente, bem que sumiu e furto (em Controle de bens, em
   Meus bens e nas telas da Frota, do Biomonitor, das Brigadas e da Água); mandar para o conserto e receber; pedir a baixa, que outra pessoa da chefia aprova com a senha; termo de baixa em PDF.
-  Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`. **Migration 468 NÃO aplicada.** Para pôr no ar: aplicar a 468, conferir o caminho inteiro numa transação desfeita e só então juntar à `main`.
-  Nenhum app de campo muda de versão. Resta a etapa 5 (inventário), com novo "sim".
-  **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). **Para a sessão dos Chamados de TI**: `pat_bens.situacao` ganha `baixado`; `_ch_equip_vale`,
-  `_ch_sincronizar` e a importação só excluem `anulado`, e o computador com baixa continuaria na lista da TI.
+  Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`. **Migration 470 NÃO aplicada.** Para pôr no ar: aplicar a 470, conferir o caminho inteiro numa transação desfeita e só então juntar à `main`.
+  Nenhum app de campo muda de versão. O computador com baixa também sai da lista da TI. Resta a etapa 5 (inventário), com novo "sim".
+  **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo).
+- **Organograma em PDF (29/12, etapa 3 e última; na `main` com o "sim" do dono)**: botão "Baixar PDF" no Organograma: A3 com o desenho inteiro, folha de um setor (A4) e caderno com sumário, com ou sem
+  fotos. Regra no `CLAUDE.md`. Sem banco e sem app de campo. As três etapas da proposta estão prontas.
+  **Só o dono pode**: imprimir um A3 e dizer se a letra está boa na parede.
+- **Servidores sem conta no organograma (29/12, etapa 2; na `main` com o "sim" do dono)**: aba nova em Estrutura Organizacional, só para o Super Admin. Cadastro um a um, planilha (Excel ou CSV,
+  com prévia e modelo para baixar) e várias fotos de uma vez. Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
+  **Migration 468 JÁ aplicada** e conferida: 11 funções iguais às testadas, caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio.
+  **Só o dono pode**: trazer a planilha da SEMA (nome, função, setor) e as fotos de quem autorizou.
+- **Chamados de TI, etapa 1 (29/12, na `main` com o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no expediente, conversa com foto, aprovação da chefia para
+  equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI. **Migration 466 JÁ aplicada** (seis partes) e conferida
+  com contas de verdade numa transação desfeita. **A TI é a DITEC**, confirmado. Nenhum app de campo mudou de versão.
+  **Só o dono pode**: registrar quem trabalha e quem chefia a DITEC (hoje ninguém: só o Super Admin atende e recebe os avisos), dizer o expediente da TI (está 8h–12h e 14h–18h, a
+  conferir) e mandar um exemplo da planilha de bens do Estado. Etapas 2 a 4 (QR Code sem conta, painel, vida do equipamento) esperam novo "sim".
 - **Organograma novo, com fotos e a função de cada setor (29/12, etapa 1; na `main` com o "sim" do dono)**: página "Organograma" no menu Principal, aberta a todos os perfis de mesa, no
   lugar da aba antiga de Estrutura Organizacional. Explorar, Ver tudo e Pessoas; busca; "Funções a aprovar". Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
   **Migration 465 JÁ aplicada** (`465_organograma_1_estrutura` e `_2_textos`) e conferida: igual à testada, cada perfil com o acesso certo, visitante sem nada, aprovação de verdade numa
   transação desfeita. São 86 textos: 10 de documento, 76 rascunhos.
   **Só o dono pode**: aprovar (ou pedir às chefias) os 76 textos; dizer o setor das 4 contas que não aparecem; pedir as fotos (1 de 22 contas tem).
-  **Etapa 2**: cadastro de servidores sem conta, planilha e envio de várias fotos. **Etapa 3**: PDF em A3 e uma folha por setor. As duas já têm o "sim" do dono, nessa ordem.
 - **Patrimônio, etapa 3 (29/12, no banco e na `main` com o "sim" do dono)**: veículos da Frota e equipamentos do Biomonitor, das Brigadas e da Água apontam para o bem. Cadastra uma vez, no
   Patrimônio, e o módulo completa o que é dele. Nenhum app de campo muda de versão. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`. **Migration 467 JÁ aplicada** e conferida
   (368 peças iguais às testadas, caminho inteiro com contas reais numa transação desfeita). Nos módulos há 1 equipamento sem ficha, do Biomonitor. Os computadores dos Chamados de TI

@@ -23,7 +23,7 @@ body.mesa .org-busca input { height: 44px; padding-left: 40px; font-size: 15px; 
 
 /* Retrato */
 .org-av { position: relative; flex: none; display: grid; place-items: center; width: var(--t); height: var(--t); border-radius: 50%; overflow: hidden; background: var(--bg-2); border: 2px solid var(--c, var(--lin-forte)); color: var(--txt-forte-2); font: 700 max(12px, calc(var(--t) * .32))/1 var(--font-sans); letter-spacing: .01em; }
-.org-av .org-foto { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.org-av .org-foto { position: absolute; inset: 0; background-size: cover; background-position: center 22%; }   /* retrato em pé: mostra o rosto, não a camisa */
 .org-av svg { width: 46%; height: 46%; color: var(--c, var(--txt-2)); }
 .org-av.vago { border: 2px dashed var(--txt-3); background: transparent; color: var(--txt-2); }   /* sem vermelho: são dezenas de vagas, e não é erro da tela */
 .org-av.livre { background: transparent; }
@@ -133,6 +133,14 @@ body.mesa .org-filtro select { width: auto; max-width: 100%; min-height: 44px; }
 .org-pc i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--c, var(--txt-2)); }
 .org-vazio { margin: 16px 0 0; font-size: 14px; color: var(--txt-2); }
 .org-vazio a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pri-600); }
+
+/* Janela do PDF */
+.org-op { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--lin-forte); border-radius: var(--r-in); cursor: pointer; }
+.org-op:has(:checked) { border-color: var(--pri-600); background: var(--pri-50); }
+.org-op input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--pri-600); }
+.org-op b { display: block; font-size: 14.5px; color: var(--txt); }
+.org-op small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--txt-2); }
+.org-op-foto { min-height: 44px; font-size: 14px; }
 
 /* Ficha da pessoa */
 body.mesa .org-ficha { position: relative; display: grid; justify-items: center; gap: 4px; width: min(92vw, 400px); padding: 30px 22px 22px; text-align: center; }

@@ -1,4 +1,4 @@
-// O Patrimônio nas telas dos módulos: Frota, Biomonitor, Brigadas e Água. Prefixo pmo. Migrations 467 e 468.
+// O Patrimônio nas telas dos módulos: Frota, Biomonitor, Brigadas e Água. Prefixo pmo. Migrations 467 e 470.
 // O bem é cadastrado uma vez, no Patrimônio. Aqui a tela mostra o que chegou de lá para completar, trava o que vem do bem e diz quem responde por ele.
 // A baixa é pedida no Patrimônio: aqui a tela não oferece "Baixado" para cadastro ligado a um bem (pmoSemBaixa), e quem cuida do módulo avisa que quebrou ou sumiu.
 // Precisa de js/lista-detalhe.js e, para o aviso, de js/cadastro.js, js/patrimonio.js e js/patrimonio-aviso.js. Sem resposta do banco, PMO fica vazio e a tela funciona como sempre.

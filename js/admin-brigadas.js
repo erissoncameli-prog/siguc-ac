@@ -25,7 +25,7 @@ const ABR_PESSOA = {
   encerrado: { rotulo: 'Encerrados' },
 }
 const ABR_CONDICAO = { inoperante: { rotulo: 'Inoperante', urgente: true }, ruim: { rotulo: 'Ruim' }, regular: { rotulo: 'Regular' }, bom: { rotulo: 'Bom' }, baixado: { rotulo: 'Com baixa' } }
-const abrCond = e => e.baixado_em ? 'baixado' : e.condicao   // a baixa vem do Patrimônio (migration 468)
+const abrCond = e => e.baixado_em ? 'baixado' : e.condicao   // a baixa vem do Patrimônio (migration 470)
 
 // ── Regras ──────────────────────────────────────────────────────────
 const abrBrigada = id => ABR.brigadas.find(b => b.id === id)

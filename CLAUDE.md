@@ -3427,7 +3427,7 @@ detentor nem nome do imóvel).
 - Guardas: `tests/mapa-asv.test.js` (5), `supabase/tests/mapa/50_asv.sql`.
 
 ## Regra do sistema — menu e Visão Geral (decisões do dono, 29/12/2026)
-- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Pulso da Equipe, Organograma. Tela de um assunto fica no grupo do departamento.
+- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Chamados de TI, Pulso da Equipe, Organograma. Tela de um assunto fica no grupo do departamento.
 - **Mapa das UCs e Unidades ficam no DEUC, sem `modulo:`**: quem não é do DEUC (11 das 22 contas de mesa) continua vendo os dois, e para essa pessoa o grupo aparece só com eles.
 - O grupo do Biomonitor se chama "Coordenadoria de Biodiversidade", como no organograma (CBIO). O id do grupo segue `biomonitor`.
 - **Uma tela inicial** (`pages/dashboard.html`, `js/visao-geral.js`, prefixo `vg`): juntou a Visão Geral e o Dashboard Executivo. Abre nas estaduais; filtro no endereço (`?esfera=`).
@@ -3694,11 +3694,20 @@ O organograma da SEMA está cadastrado inteiro. O cadastro é a tela; migration 
 - NUFERG cuida de três UCs (Mogno, Liberdade, Gregório); o gestor de cada UC continua sendo `unidades_conservacao.gestor_id`.
 - **Tela do organograma (migration 465, `pages/organograma.html`, prefixo `org`)**: aberta a todos os perfis de mesa, com três jeitos de ver (Explorar, Ver tudo, Pessoas). Tudo vem de
   `organograma_dados()`; a tela só desenha. Muda-se a estrutura em Estrutura Organizacional, que perdeu a aba "Organograma".
-  - Aparece quem tem conta ativa e setor, com nome, `usuarios.cargo`, foto e setor. **Nunca e-mail, telefone nem perfil.** O número de chefias vagas é só do Super Admin.
+  - Aparece quem tem conta ativa e setor, mais os servidores sem conta, com nome, função, foto e setor. **Nunca e-mail, telefone nem perfil.** O número de chefias vagas é só do Super Admin.
   - **O que o setor faz** fica em `unidade_funcoes` (sem policy nem GRANT). Vale para todos quando tem `fonte` (documento) ou aprovação; sem as duas é rascunho, e o texto só sai do banco para quem
     pode aprovar: a chefia do setor ou de cima (`_org_chefia`, qualquer tamanho de setor) e o Super Admin. Mudou o texto, a fonte cai. Texto escrito pelo Claude entra sempre como rascunho.
   - Setor novo nasce sem texto e aparece assim. As cores são do ramo ligado à Secretaria e só reforçam a sigla. De longe o desenho mostra a sigla; de perto, o nome.
-  - Guardas: `bash supabase/tests/organograma/local/rodar.sh` (46), `tests/organograma.test.js` (20).
+  - **Servidores sem conta (migration 468)**: tabela `servidores`, só para o organograma. **Não dá acesso a nada** nem entra em Tarefas, avisos ou aprovações. Cadastro só pelo Super Admin, em Estrutura
+    Organizacional (`js/estrutura-servidores.js`, prefixo `srv`), tudo por função do banco. Só nome, função, setor, chefia e foto: nunca acrescentar CPF, matrícula, e-mail ou telefone.
+    - Ganhou conta = ligar (`servidor_conta`), nunca cadastrar de novo. A pessoa aparece uma vez, pela conta; o que faltar nela vem daqui. A ligação não muda lotação.
+    - Chefia com conta (`cargo_ocupacoes`) vence a daqui, que só aparece no organograma ("Chefia só no organograma").
+    - Foto só com a autorização da pessoa (o banco recusa sem ela), no bucket fechado `servidores`. Saiu da Secretaria: a foto e o arquivo são apagados. Fotos em lote: exige dois nomes iguais e uma pessoa só, e nunca troca
+      sozinho a foto de quem já tem.
+    - **A lista de verdade nunca entra no repositório**: vai pela tela. Os testes usam nomes inventados.
+  - **PDF = `js/organograma-pdf.js`** (prefixo `orp`): organograma inteiro em A3, folha de um setor em A4 e caderno com sumário. Vetor, com o timbre comum. **Texto em rascunho nunca entra**, nem para quem aprova: o
+    arquivo circula fora do sistema. Letra de 6 pt para cima; a sigla nunca é cortada; APA e ARIE só abreviam quando o nome não cabe. O tamanho das caixas é calculado: setor novo não pede ajuste.
+  - Guardas: `bash supabase/tests/organograma/local/rodar.sh` (99), `tests/organograma.test.js` (20), `tests/organograma-pdf.test.js` (5), `tests/servidores.test.js` (16).
 - GABIN, COORD/CIGMA, OUV, REGAR, SIMAMC, FEMAF e CEMAF só agrupam: o cargo de chefia deles fica inativo. A chefia do CIGMA se registra no CIGMA.
 - Guardas: `supabase/tests/estrutura/` (compara o acesso de cada pessoa antes e depois), `supabase/tests/tarefas/local/60_o_que_e_setor.sql`, `tests/cadastros-mesa.test.js`.
 
@@ -6500,7 +6509,23 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
-## Regra do sistema — Patrimônio (migrations 463, 467 e 468, 29/12/2026)
+## Regra do sistema — Chamados de TI (migration 466, 29/12/2026)
+Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos equipamentos. Decisões do dono e etapas em `docs/chamados/plano.md`.
+- **REPOSITÓRIO PÚBLICO: pessoa, plaqueta e planilha reais só no banco.** Ideias do GLPI, do Snipe-IT e do Frappe Helpdesk; nenhum código deles (GPL e AGPL).
+- Nenhuma tabela (`chamado*`, `ti_equip*`) tem policy ou GRANT: tudo por função, erro `chamado: texto`. As únicas contas são `_ch_papel` (quem vê), `_ch_vez` (de quem é a vez), `_ch_prazos`
+  (os dois prazos) e `chamado_detalhe.pode`; a tela só desenha.
+- **TI = `_ch_ti`**: lotado ou com cargo na unidade dona do módulo (`modulo_unidades`, hoje a DITEC) ou abaixo dela, credenciado com "editar", e o Super Admin. Mudou de divisão = trocar a
+  linha, nunca a função. Sem ninguém na TI, o aviso vai ao Super Admin (`_ch_plantao`).
+- `visualizar` no módulo **abre** chamado: é o de toda conta de mesa. A anotação interna e a foto dela, só a TI.
+- **Prazo só conta no expediente** (`chamado_expediente`, sem feriado nacional) e para enquanto depende de quem pediu, de peça ou da assistência. A resposta de quem pediu faz voltar sozinho.
+- **Equipamento novo passa pela chefia do setor**; a TI só vê depois. Setor sem chefe: sobe até achar um; sem nenhum, o Super Admin. O pedido da própria chefia já entra aprovado.
+- **`ti_equipamentos` é a ficha técnica, não um segundo patrimônio**: com `bem_id`, nome, série, plaqueta, setor e responsável são lidos de `pat_bens` na hora. `_ch_sincronizar` traz o que é de informática e liga pela
+  plaqueta ou pela série o que a TI já tinha. Valor, nota e fornecedor nunca saem por aqui, e quem procura pelo número vê o que é, nunca com quem está.
+- Planilha: a conferência não grava; o que já existe só recebe campo vazio. Procurar por linha dentro do laço passou do tempo limite (20 s em 500 linhas): os índices são montados uma vez.
+- Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
+- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (175), `tests/chamados.test.js` (43). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
+
+## Regra do sistema — Patrimônio (migrations 463, 467 e 470, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nota, valor, fornecedor, série e nome reais só no banco.** Os testes usam dado inventado.
 - Nenhuma tabela `pat_*` nem `projetos_institucionais` tem policy ou GRANT: tudo por função, erro `patrimonio: texto`. **Quem vê** = `_pat_papel` e **quem vê valor** =
@@ -6522,17 +6547,18 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
   - **Quem está com o bem agora** = retirada aberta no Biomonitor ou viagem em andamento (`pat_registros.com`); quem responde é quem aceitou o termo. Nesses dois casos não se recebe de volta.
   - Cada unidade é um bem: linha de brigada com 5 unidades vira 5 linhas. O valor da compra fica só no Patrimônio (a tabela da brigada é lida por todos).
   - Telas dos módulos: `js/patrimonio-modulo.js` (`pmo`), que some sem erro se o banco não responder. Módulo novo com equipamento = ramo na visão, em `_pat_modulo_tabela`, no gatilho e em `PAT_MODULO`.
-- **Ocorrência, conserto e baixa (468)**: `pat_bens.situacao` só ganhou `baixado` (final). Furtado, no conserto e com baixa pedida saem de `pat_ocorrencias`, `pat_consertos` e `pat_baixas`:
+- **Ocorrência, conserto e baixa (470)**: `pat_bens.situacao` só ganhou `baixado` (final). Furtado, no conserto e com baixa pedida saem de `pat_ocorrencias`, `pat_consertos` e `pat_baixas`:
   nunca criar outra situação para isso. **O que impede de mexer num bem agora = `_pat_preso`** (termo, conserto, baixa pedida, bem sumido); função nova que mova bem chama ela.
   - Registra ocorrência = `_pat_avisa` (gestor, quem responde, quem edita o módulo dele). Uma aberta por bem. Furto só vai para baixa com número e arquivo do boletim.
   - **Baixa = duas pessoas**: o gestor pede (`pat_baixa_pedir`), a chefia decide com a senha (`pat_baixa_decidir`), nunca quem pediu nem quem responde pelo bem; a tabela também recusa.
     O bem baixado conta como ficha e como compra do projeto, vale zero, e só `pat_bem_reaver` o traz de volta.
   - Baixa aqui = baixado no módulo (`_pat_modulo_marcar`). No módulo, cadastro com ficha não é baixado direto (`pmoSemBaixa`). **Gravação que venha de celular nunca dá erro por isso**: o gatilho mantém
     "baixado" em silêncio. Conserto de veículo é na Frota.
+  - Lista nova que leia `pat_bens` exclui `anulado` **e** `baixado` (a 470 já trocou nos Chamados de TI).
   - Relato, boletim e fotos (`pat_arquivos.tipo = 'documento'`) não saem para colega de setor nem para quem acompanha o projeto; por isso o histórico nunca leva o relato.
   - Telas: `js/patrimonio-aviso.js` (`pav`: registrar e completar, em qualquer tela) e `js/patrimonio-baixa.js` (`pab`: gestor e chefia).
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
-- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (322), `tests/patrimonio.test.js` (34), `tests/patrimonio-modulos.test.js` (20) e `tests/patrimonio-baixa.test.js` (25). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (325), `tests/patrimonio.test.js` (34), `tests/patrimonio-modulos.test.js` (20) e `tests/patrimonio-baixa.test.js` (25). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

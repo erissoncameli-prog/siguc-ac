@@ -1,4 +1,4 @@
-// Patrimônio — Meus bens: o que a pessoa tem para aceitar, o que está com ela e o que já devolveu. Prefixo pam. Migrations 463 e 468.
+// Patrimônio — Meus bens: o que a pessoa tem para aceitar, o que está com ela e o que já devolveu. Prefixo pam. Migrations 463 e 470.
 // Pensada para o celular: é aonde o sino leva. Aceitar pede a senha dela na hora (js/reautenticar.js), e o banco confere.
 const PAM = { d: null }
 
@@ -31,6 +31,8 @@ function pamTermo(t) {
     <blockquote>${esc(t.texto)}</blockquote>
     <div class="pam-acoes"><button type="button" class="btn imt-btn-ouro" data-pam="aceitar" data-v="${esc(t.id)}">Aceitar com a minha senha</button><button type="button" class="btn btn-secondary" data-pam="recusar" data-v="${esc(t.id)}">Não recebi ou não concordo</button></div></section>`
 }
+// Defeito de informática é com a TI (js/chamados-abrir.js); o aviso ao gestor é para furto, perda e estado do bem
+const pamTI = b => ['informatica', 'comunicacao'].includes(b.categoria) && ['visualizar', 'editar'].includes((appState.permissoes || {}).chamados)
 function pamBem(b) {
   const hoje = imtDia(), atrasou = b.devolver_ate && b.devolver_ate < hoje
   return `<article class="card pam-bem">${b.foto ? `<div class="imt-fotos"><figure><a ${fotoAttr(patUrl(b.foto))} target="_blank" rel="noopener" aria-label="Ver em tamanho grande: ${esc(b.descricao)}"><img ${fotoAttr(patUrl(b.foto))} alt="${esc(b.descricao)}"></a></figure></div>` : ''}<div><h3>${esc(patNome(b))}</h3>
@@ -38,7 +40,7 @@ function pamBem(b) {
     ${b.uso && b.uso.registro ? `<p class="imt-meta">Usado ${PAT_MODULO[b.uso.modulo].em}: ${esc([b.uso.nome, b.uso.detalhe].filter(Boolean).join(', '))}</p>` : ''}${b.uso && b.uso.com ? `<p>Agora com ${esc(patHoje(b.uso))}${b.uso.modulo === 'frota' ? ', em viagem' : ', pelo aplicativo do Biomonitor'}</p>` : ''}
     ${b.pedido ? `<p class="imt-alerta">Você avisou: "${esc(b.pedido.texto)}". O gestor vai responder.</p>` : ''}
     ${pamAndamento(b)}
-    <div class="imt-docs">${b.pedido || !patSolto({ ...b, termo: null }) ? '' : `<button type="button" class="btn btn-sm btn-secondary" data-pam="devolver" data-v="${esc(b.id)}">Quero devolver</button>`}${b.oc ? '' : `<button type="button" class="btn btn-sm btn-secondary" data-pam="problema" data-v="${esc(b.id)}">Avisar um problema</button>`}${b.termo ? `<button type="button" class="btn btn-sm btn-secondary" data-pam="pdf" data-tipo="termo" data-v="${esc(b.termo.id)}">Ver o termo</button>` : ''}</div></div></article>`
+    <div class="imt-docs">${b.pedido || !patSolto({ ...b, termo: null }) ? '' : `<button type="button" class="btn btn-sm btn-secondary" data-pam="devolver" data-v="${esc(b.id)}">Quero devolver</button>`}${b.oc ? '' : `<button type="button" class="btn btn-sm btn-secondary" data-pam="problema" data-v="${esc(b.id)}">Avisar um problema</button>`}${pamTI(b) && !b.conserto && !(b.oc && ['furto', 'extravio'].includes(b.oc.tipo)) ? `<a class="btn btn-sm btn-secondary" href="chamados.html?abrir=1&numero=${encodeURIComponent(b.codigo)}">Pedir conserto à TI</a>` : ''}${b.termo ? `<button type="button" class="btn btn-sm btn-secondary" data-pam="pdf" data-tipo="termo" data-v="${esc(b.termo.id)}">Ver o termo</button>` : ''}</div></div></article>`
 }
 
 // O que está acontecendo com o bem: a ocorrência que a pessoa abriu, o conserto e o pedido de baixa

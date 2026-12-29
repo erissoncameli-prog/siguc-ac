@@ -1,4 +1,4 @@
-// Patrimônio, etapa 4 (migration 468): ocorrência, conserto e baixa em Controle de bens, em Meus bens e nas telas dos módulos.
+// Patrimônio, etapa 4 (migration 470): ocorrência, conserto e baixa em Controle de bens, em Meus bens e nas telas dos módulos.
 // Dados inventados, feitos pelas funções do banco: 11 furtada sem boletim · 12 com defeito, na garantia · 13 no conserto, atrasado · 14 baixa pedida · 15 com baixa · 16 sem conserto.
 // As regras do banco têm teste próprio: supabase/tests/patrimonio/local/40_ocorrencia.sql. PATRIMONIO_SAIDA=<pasta> guarda os PDF.
 const { test, expect } = require('@playwright/test')

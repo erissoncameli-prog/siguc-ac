@@ -1,4 +1,4 @@
--- 468 — Patrimônio, etapa 4: ocorrência, conserto e baixa.
+-- 470 — Patrimônio, etapa 4: ocorrência, conserto e baixa.
 -- Plano em docs/patrimonio/plano.md. Precisa da 463 e da 467. Rodar de novo não muda nada.
 --
 --   Ocorrência (OC-0001): defeito, acidente, bem não encontrado, furto. Registra quem responde pelo bem, quem cuida do módulo em que ele é usado ou o gestor. Uma aberta por bem.
@@ -476,7 +476,7 @@ DECLARE d text := pg_get_functiondef(f); n int;
 BEGIN
   IF position(para IN d) > 0 THEN RETURN; END IF;
   n := (length(d) - length(replace(d, de, ''))) / length(de);
-  IF n <> 1 THEN RAISE EXCEPTION '468: % não é a que esta migration conhece (trecho achado % vezes)', f, n; END IF;
+  IF n <> 1 THEN RAISE EXCEPTION '470: % não é a que esta migration conhece (trecho achado % vezes)', f, n; END IF;
   EXECUTE replace(d, de, para);
 END $$;
 SELECT pg_temp.trocar('_pat_exigir(uuid, pat_escopo, integer)', $a$foi anulado.', b.codigo; END IF;$a$, $a$foi anulado.', b.codigo; END IF;
@@ -570,6 +570,14 @@ BEGIN
   RETURN n;
 END $$;
 
+-- Chamados de TI (466): computador com baixa sai da lista da TI, como já saía o de cadastro anulado
+DO $$ BEGIN
+  IF to_regprocedure('public._ch_equip_vale(ti_equipamentos)') IS NULL THEN RETURN; END IF;
+  PERFORM pg_temp.trocar('_ch_equip_vale(ti_equipamentos)', $a$b.situacao = 'anulado'$a$, $a$b.situacao IN ('anulado', 'baixado')$a$);
+  PERFORM pg_temp.trocar('_ch_sincronizar()', $a$x.situacao <> 'anulado'$a$, $a$x.situacao NOT IN ('anulado', 'baixado')$a$);
+  PERFORM pg_temp.trocar('_ch_sincronizar()', $a$b.situacao <> 'anulado'$a$, $a$b.situacao NOT IN ('anulado', 'baixado')$a$);
+END $$;
+
 -- ── Quem executa o quê (mesma regra da 463) ─────────────────
 DO $$ DECLARE f regprocedure; BEGIN
   FOR f IN SELECT oid::regprocedure FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND (proname LIKE '\_pat\_%' OR proname LIKE 'pat\_%') LOOP
@@ -583,5 +591,5 @@ END $$;
 -- ── LGPD ────────────────────────────────────────────────────
 UPDATE lgpd_tratamentos SET tabelas = tabelas || ARRAY['pat_ocorrencias', 'pat_consertos', 'pat_baixas', 'pat_baixa_itens'],
   categorias_dados = categorias_dados || ARRAY['relato da ocorrência, boletim e fotos, com o que a pessoa escrever sobre o fato', 'quem pediu e quem aprovou a baixa'],
-  observacoes = observacoes || ' Migration 468: relato, boletim e fotos de ocorrência só para quem registrou, quem respondia pelo bem, o gestor e quem consulta todos os bens; quem acompanha o projeto lê o tipo, o dia e como terminou.'
+  observacoes = observacoes || ' Migration 470: relato, boletim e fotos de ocorrência só para quem registrou, quem respondia pelo bem, o gestor e quem consulta todos os bens; quem acompanha o projeto lê o tipo, o dia e como terminou.'
 WHERE codigo = 'TRAT-031' AND NOT 'pat_ocorrencias' = ANY (tabelas);

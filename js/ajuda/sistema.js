@@ -5,6 +5,7 @@
   const est = a => naAba('est', a)
   const cfg = a => ({ abrir: `[data-aba="${a}"]`, janela: '#pane-' + a })
   const N_US = nova('usr', '#us-nome_completo'), N_LO = nova('estp', '#lot-usuario_id'), N_CR = nova('estc', '#cred-usuario_id'), N_SU = nova('estd', '#sub-cargo_id')
+  const SV_PL = { abrir: '[data-srv="planilha"]', janela: '#srv-arq', fechar: '.imt-janela .modal-close' }, SV_FO = { abrir: '[data-srv="fotos"]', janela: '#srv-fotos', fechar: '.imt-janela .modal-close' }
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
   SigucAjuda.registrar({ telas: {
@@ -62,6 +63,7 @@
         { titulo: 'As abas', alvo: '.imt-modos', texto: '**Setores** diz quem chefia cada um. **Pessoas** diz onde cada servidor trabalha. **Substituições** é para férias e viagens.' },
         { titulo: 'Para que serve', texto: 'É por aqui que o Sigabio sabe a quem mandar cada aviso e quem vê o quê em algumas telas.' },
         { titulo: 'Substituições', alvo: '#est-substituicoes', dentro: est('substituicoes'), texto: 'Quando quem chefia sai de férias ou viaja, registre aqui quem responde no lugar e até quando.' },
+        { titulo: 'Servidores sem conta', alvo: '#est-servidores', dentro: est('servidores'), texto: 'Quem trabalha na SEMA e não entra no Sigabio. Serve só para o organograma: não dá acesso a nada.' },
         { titulo: 'Sem lotação', alvo: '#estp-grupos', dentro: est('pessoas'), texto: 'Quem ainda não tem setor aparece primeiro. Quem chefia já entra sozinho, e brigadista não precisa.' },
       ],
       palavras: ['lotacao', 'credenciamento', 'perfil'],
@@ -78,6 +80,19 @@
           { titulo: 'Setor', alvo: '#lot-unidade_org_id', dentro: N_LO, acao: 'escrever', texto: 'O setor onde ela trabalha de fato.', faca: 'escolha o setor.' },
           { titulo: 'Principal', alvo: '#lot-principal', dentro: N_LO, texto: 'Marque se este é o setor principal. Cada pessoa só tem um.' },
           { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_LO, texto: 'Clique em **Salvar**. Se ela mudou de setor, encerre também a lotação antiga na ficha dela.', nota: NAO_SALVA },
+        ] },
+        { slug: 'servidores-planilha', titulo: 'Cadastrar servidores por planilha', icone: 'upload', versao: 1, soMostrar: true, requer: '[data-srv="planilha"]', passos: [
+          { titulo: 'Prepare a planilha', texto: 'Excel ou CSV, uma pessoa por linha, com os títulos **Nome** e **Setor**. **Função** e **Chefia** são opcionais. O resto não é lido.' },
+          { titulo: 'Abra a janela', alvo: '[data-srv="planilha"]', dentro: est('servidores'), texto: 'Está na aba **Servidores sem conta**.' },
+          { titulo: 'Escolha o arquivo', alvo: '.srv-arq', dentro: SV_PL, texto: 'Em **Baixar um modelo** há uma planilha pronta, com a lista das siglas.' },
+          { titulo: 'Confira', texto: 'Aparece o que vai acontecer com cada pessoa. Se eu não reconhecer um setor, diga qual é.' },
+          { titulo: 'Agora é com você', alvo: '.imt-janela [data-ok]', dentro: SV_PL, texto: 'Clique em **Gravar**. Enviar a mesma planilha de novo não duplica ninguém.', nota: NAO_SALVA },
+        ] },
+        { slug: 'servidores-fotos', titulo: 'Enviar várias fotos de uma vez', icone: 'camera', versao: 1, soMostrar: true, requer: '[data-srv="fotos"]', passos: [
+          { titulo: 'Peça a autorização', texto: 'A foto é opcional. Só envie a de quem autorizou.' },
+          { titulo: 'Dê nome aos arquivos', texto: 'Use o nome da pessoa, como **Maria Silva.jpg**. Assim cada foto vai sozinha para a pessoa certa.' },
+          { titulo: 'Escolha as fotos', alvo: '.srv-arq', dentro: SV_FO, texto: 'Pode marcar todas juntas. As que eu não reconhecer ficam esperando você dizer de quem são.' },
+          { titulo: 'Agora é com você', alvo: '.imt-janela [data-ok]', dentro: SV_FO, texto: 'Marque a autorização e clique em **Enviar**.', nota: 'O guia não envia por você.' },
         ] },
         { slug: 'setor-credenciar', titulo: 'Liberar uma tela para quem é de outro setor', icone: 'key', versao: 2, requer: '[data-cad-novo="estc"]', passos: [
           { titulo: 'Abra o credenciamento', alvo: '[data-cad-novo="estc"]', dentro: est('credenciamentos'), acao: 'clique', texto: 'Use só para exceção, com prazo para acabar.', faca: 'clique em **Conceder**.' },

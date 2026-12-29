@@ -1,5 +1,5 @@
 // Patrimônio — registrar uma ocorrência (defeito, acidente, bem que sumiu, furto) de qualquer tela: Controle de bens, Meus bens e as dos módulos. Prefixo pav.
-// Precisa de js/lista-detalhe.js, js/cadastro.js, js/foto-otimizar.js e js/patrimonio.js. Quem pode registrar é o banco que diz (_pat_avisa, migration 468).
+// Precisa de js/lista-detalhe.js, js/cadastro.js, js/foto-otimizar.js e js/patrimonio.js. Quem pode registrar é o banco que diz (_pat_avisa, migration 470).
 
 const patRpc = (nome, dados) => db.rpc(nome, dados).then(r => r.error ? { ...r, error: { ...r.error, message: String(r.error.message || r.error).replace(/^patrimonio:\s*/, '') } } : r)
 const patUrl = caminho => caminho ? db.storage.from('patrimonio').getPublicUrl(caminho).data.publicUrl : ''   // vale como endereço; o acesso é assinado na hora

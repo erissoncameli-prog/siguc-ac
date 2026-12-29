@@ -1,4 +1,4 @@
-// Patrimônio — o que o gestor e a chefia fazem com um bem que quebrou, sumiu ou não serve mais: encerrar a ocorrência, conserto e baixa. Prefixo pab. Migration 468.
+// Patrimônio — o que o gestor e a chefia fazem com um bem que quebrou, sumiu ou não serve mais: encerrar a ocorrência, conserto e baixa. Prefixo pab. Migration 470.
 // Usado em Controle de bens, depois de js/patrimonio-aviso.js. O gestor pede a baixa; quem decide é outra pessoa da chefia, com a senha. O banco confere tudo de novo.
 
 // ── Na ficha ──
