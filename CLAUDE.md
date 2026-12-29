@@ -3427,7 +3427,7 @@ detentor nem nome do imóvel).
 - Guardas: `tests/mapa-asv.test.js` (5), `supabase/tests/mapa/50_asv.sql`.
 
 ## Regra do sistema — menu e Visão Geral (decisões do dono, 29/12/2026)
-- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Chamados de TI, Pulso da Equipe. Tela de um assunto fica no grupo do departamento.
+- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Chamados de TI, Pulso da Equipe, Organograma. Tela de um assunto fica no grupo do departamento.
 - **Mapa das UCs e Unidades ficam no DEUC, sem `modulo:`**: quem não é do DEUC (11 das 22 contas de mesa) continua vendo os dois, e para essa pessoa o grupo aparece só com eles.
 - O grupo do Biomonitor se chama "Coordenadoria de Biodiversidade", como no organograma (CBIO). O id do grupo segue `biomonitor`.
 - **Uma tela inicial** (`pages/dashboard.html`, `js/visao-geral.js`, prefixo `vg`): juntou a Visão Geral e o Dashboard Executivo. Abre nas estaduais; filtro no endereço (`?esfera=`).
@@ -3692,6 +3692,13 @@ O organograma da SEMA está cadastrado inteiro. O cadastro é a tela; migration 
 - Regra que precisa de um setor pela sigla (`_pesq_titular('CBIO')`, `'DEUC'`, `'DIMA'`, `'SEMA'`): trocar a sigla exige trocar a função junto. A tela não deixa mudar sigla.
 - Diretorias e CIGMA são ligados à Secretaria; assessorias, Controle Interno e Ouvidorias, ao GABIN. Nada disso fica abaixo do Gabinete do Adjunto.
 - NUFERG cuida de três UCs (Mogno, Liberdade, Gregório); o gestor de cada UC continua sendo `unidades_conservacao.gestor_id`.
+- **Tela do organograma (migration 465, `pages/organograma.html`, prefixo `org`)**: aberta a todos os perfis de mesa, com três jeitos de ver (Explorar, Ver tudo, Pessoas). Tudo vem de
+  `organograma_dados()`; a tela só desenha. Muda-se a estrutura em Estrutura Organizacional, que perdeu a aba "Organograma".
+  - Aparece quem tem conta ativa e setor, com nome, `usuarios.cargo`, foto e setor. **Nunca e-mail, telefone nem perfil.** O número de chefias vagas é só do Super Admin.
+  - **O que o setor faz** fica em `unidade_funcoes` (sem policy nem GRANT). Vale para todos quando tem `fonte` (documento) ou aprovação; sem as duas é rascunho, e o texto só sai do banco para quem
+    pode aprovar: a chefia do setor ou de cima (`_org_chefia`, qualquer tamanho de setor) e o Super Admin. Mudou o texto, a fonte cai. Texto escrito pelo Claude entra sempre como rascunho.
+  - Setor novo nasce sem texto e aparece assim. As cores são do ramo ligado à Secretaria e só reforçam a sigla. De longe o desenho mostra a sigla; de perto, o nome.
+  - Guardas: `bash supabase/tests/organograma/local/rodar.sh` (46), `tests/organograma.test.js` (20).
 - GABIN, COORD/CIGMA, OUV, REGAR, SIMAMC, FEMAF e CEMAF só agrupam: o cargo de chefia deles fica inativo. A chefia do CIGMA se registra no CIGMA.
 - Guardas: `supabase/tests/estrutura/` (compara o acesso de cada pessoa antes e depois), `supabase/tests/tarefas/local/60_o_que_e_setor.sql`, `tests/cadastros-mesa.test.js`.
 

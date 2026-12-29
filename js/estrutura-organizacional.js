@@ -4,7 +4,7 @@
 
 const EST = { setores: [], cargos: [], cargosTodos: [], pessoas: [], ocupacoes: [], subst: [], lotacoes: [], modulos: [], donos: [], cred: [], T: {}, abas: null, eu: null }
 
-// Na ordem em que aparecem no organograma. O que conta como setor em Tarefas, Pulso e Comunicados é regra do banco (_unidade_e_setor, migration 461)
+// Na ordem em que aparecem na lista. O que conta como setor em Tarefas, Pulso e Comunicados é regra do banco (_unidade_e_setor, migration 461)
 const EST_TIPO = { secretaria: 'Secretaria', gabinete: 'Gabinete', diretoria: 'Diretoria', centro: 'Centro integrado', departamento: 'Departamento', coordenacao: 'Coordenadoria', assessoria: 'Assessoria ou controle', divisao: 'Divisão', setorial: 'Setorial', setor: 'Setor', nucleo: 'Núcleo', colegiado: 'Colegiado ou fundo' }
 const EST_NIVEL = { secretario: 'Secretário', diretor: 'Diretor', coordenador: 'Chefe de divisão ou assessoria', chefe_deuc: 'Chefe de departamento, coordenadoria ou centro', gestor_uc: 'Gestor de núcleo', analista_uc: 'Chefe de setor', pesquisador_externo: 'Pesquisador' }
 const EST_MOTIVO = { ferias: 'Férias', licenca: 'Licença', interinidade: 'Interinidade', viagem: 'Viagem de serviço', outro: 'Outro' }
@@ -127,7 +127,7 @@ async function estIniciar() {
   const eu = EST.eu = await cadEntrar(['super_admin'])
   if (!eu) return
   cadMontar(gerarLayout('Estrutura Organizacional', 'estrutura-organizacional'), imtAbasHTML('est', 'O que ver', [
-    { id: 'setores', rotulo: 'Setores', icone: 'building' }, { id: 'pessoas', rotulo: 'Pessoas', icone: 'users' }, { id: 'substituicoes', rotulo: 'Substituições', icone: 'swap' }, { id: 'organograma', rotulo: 'Organograma', icone: 'layers' },
+    { id: 'setores', rotulo: 'Setores', icone: 'building' }, { id: 'pessoas', rotulo: 'Pessoas', icone: 'users' }, { id: 'substituicoes', rotulo: 'Substituições', icone: 'swap' },
     { id: 'acesso', rotulo: 'Acesso por setor', icone: 'shield' }, { id: 'credenciamentos', rotulo: 'Credenciamentos', icone: 'key' }]))
   const comum = { acoes: document.getElementById('est-acoes'), eu: eu.id }, onde = id => document.getElementById('est-' + id)
   const T = EST.T
@@ -162,13 +162,7 @@ async function estIniciar() {
     linha: c => { const q = estCred(c); return { titulo: c.usuario_nome, meta: esc(`${c.modulo_nome} · ${EST_ACESSO[c.nivel] || c.nivel}`), sit: { vence: `Vence em ${imtQtd(c.dias_restantes, 'dia', 'dias')}`, ativo: `Até ${formatData(c.data_fim)}`, agendado: `Começa em ${formatData(c.data_inicio)}`, expirado: 'Vencido', revogado: 'Revogado' }[q], nivel: { vence: 'alerta', ativo: 'feito' }[q] || 'neutro' } },
     titulo: c => c.usuario_nome, sub: c => esc(`${c.modulo_nome} · ${EST_ACESSO[c.nivel] || c.nivel}`), sit: c => ({ vence: [`Vence em ${imtQtd(c.dias_restantes, 'dia', 'dias')}`, 'alerta'], ativo: [`Ativo até ${formatData(c.data_fim)}`, 'feito'], agendado: [`Começa em ${formatData(c.data_inicio)}`, 'neutro'], expirado: ['Vencido', 'neutro'], revogado: ['Revogado', 'erro'] })[estCred(c)],
     passo: c => estCred(c) === 'vence' ? { texto: 'Se a pessoa ainda precisa desta tela, renove. Senão, deixe vencer: o acesso some sozinho.', acao: 'renovar', rotulo: 'Renovar' } : null, corpo: estCredCorpo, acao: estCredAcao })
-  EST.abas = cadAbas(T, { organograma: () => {} })
-  onde('organograma').addEventListener('click', ev => {
-    const b = ev.target.closest('[data-setor]'), d = ev.target.closest('.est-dobra'), tudo = ev.target.closest('[data-abrir]')
-    if (b) estIr('setores', b.dataset.setor)
-    else if (tudo) onde('organograma').querySelectorAll('.est-dobra').forEach(x => x.setAttribute('aria-expanded', String(x.parentElement.classList.toggle('aberto', !!tudo.dataset.abrir))))
-    else if (d) d.setAttribute('aria-expanded', String(d.parentElement.classList.toggle('aberto')))
-  })
+  EST.abas = cadAbas(T)
   const { ver, item } = imtLerEndereco()
   await EST.abas.ir(ver)
   await estCarregar(item)
@@ -192,25 +186,12 @@ async function estCarregar(item) {
   const d = r => r.data || []
   Object.assign(EST, { setores: d(un), cargos: d(ca), cargosTodos: d(cg), pessoas: d(us), ocupacoes: d(oc), subst: d(dl), lotacoes: d(lo), modulos: d(mo), donos: d(dn), cred: d(cr) })
   const vagos = EST.setores.filter(s => estChefia(s) === 'vago').length, sem = EST.pessoas.filter(p => estLotacao(p) === 'sem').length
-  document.getElementById('est-frase').textContent = [imtQtd(EST.setores.filter(s => s.ativo && s.tipo !== 'colegiado').length, 'setor', 'setores'), `${vagos} sem chefia`, `${imtQtd(sem, 'pessoa', 'pessoas')} sem lotação`].join(' · ')
+  document.getElementById('est-frase').innerHTML = [imtQtd(EST.setores.filter(s => s.ativo && s.tipo !== 'colegiado').length, 'setor', 'setores'), `${vagos} sem chefia`, `${imtQtd(sem, 'pessoa', 'pessoas')} sem lotação`, '<a href="organograma.html">Ver o organograma</a>'].join(' · ')
   imtContar('est-n-setores', vagos, 'Sem chefia'); imtContar('est-n-pessoas', sem, 'Sem lotação'); imtContar('est-n-substituicoes', EST.subst.filter(x => estSubst(x) === 'agora').length, 'Valendo agora'); imtContar('est-n-credenciamentos', EST.cred.filter(c => estCred(c) === 'vence').length, 'Vencendo')
-  estOrganograma()
   for (const [k, T] of Object.entries(EST.T)) T.desenhar(EST.abas.atual === k ? item : undefined)
 }
 // Resposta de uma gravação sem formulário
 function estFeito(r, certo, item) { if (r.error) { toast('Não foi salvo: ' + r.error.message, 'error'); return } toast(certo, 'success'); estCarregar(item) }
-
-function estOrganograma() {
-  const filhos = id => estDefs.setores.ordenar(EST.setores.filter(s => s.ativo && (s.pai_id || null) === id))
-  const grande = EST.setores.filter(s => s.ativo).length > 30   // com a Secretaria inteira, abre só o primeiro nível
-  const no = (s, n) => {
-    const c = estCargo(s) || {}, f = filhos(s.id), q = estChefia(s), aberto = !grande || !n
-    const quem = q === 'vago' ? 'Sem chefia' : q === 'livre' ? '' : c.substituto_nome ? `${c.substituto_nome} (no lugar de ${c.titular_nome || '—'})` : c.titular_nome
-    const caixa = `<button type="button" class="est-no" data-setor="${esc(s.id)}"><span class="imt-meta">${esc(EST_TIPO[s.tipo] || s.tipo)}</span><b>${esc(estNome(s))}</b>${quem ? `<span class="imt-${q === 'vago' ? 'erro' : 'neutro'}">${esc(quem)}</span>` : ''}</button>`
-    return `<li${f.length && aberto ? ' class="aberto"' : ''}>${f.length ? `<button type="button" class="est-dobra" aria-expanded="${aberto}" aria-label="Setores de ${esc(s.sigla)}">${bico('chevron-down')}</button>` : ''}${caixa}${f.length ? `<ul>${f.map(x => no(x, n + 1)).join('')}</ul>` : ''}</li>`
-  }
-  document.getElementById('est-organograma').innerHTML = `<p class="imt-nota imt-nota-1">Clique num setor para ver e mudar.</p>${grande ? '<div class="est-org-acoes"><button type="button" class="btn btn-secondary btn-sm" data-abrir="1">Abrir tudo</button><button type="button" class="btn btn-secondary btn-sm" data-abrir="">Fechar tudo</button></div>' : ''}<ul class="est-arvore">${filhos(null).map(x => no(x, 0)).join('')}</ul>`
-}
 
 // ── Setor ───────────────────────────────────────────────────────────
 function estSetorPasso(s) {

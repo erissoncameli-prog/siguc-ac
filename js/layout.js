@@ -3,6 +3,8 @@
 // Ícones só da mesa. Ficam aqui, e não em js/config.js, porque aquele está nos apps de campo: mudar lá pede versão nova de todos eles.
 if (typeof BICON_PATHS !== 'undefined') Object.assign(BICON_PATHS, {
   calendar:     '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  sitemap:      '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>',
+  minus:        '<line x1="5" y1="12" x2="19" y2="12"/>',
   megaphone:    '<path d="M3 11v3a1 1 0 0 0 1 1h3l8 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M19 9a4 4 0 0 1 0 7"/>',
 });   // o ponto e vírgula é preciso: a linha de baixo começa com parêntese
 
@@ -249,6 +251,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     chamados:     { svg: '<path d="M3 12v-1a9 9 0 0 1 18 0v1"/><rect x="2" y="12" width="5" height="7" rx="2"/><rect x="17" y="12" width="5" height="7" rx="2"/><path d="M20 19v0a3 3 0 0 1-3 3h-3"/>', cor: '#60a5fa', bg: 'rgba(96,165,250,0.22)' },
     patrimonio:   { svg: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', cor: '#f59e0b', bg: 'rgba(245,158,11,0.22)' },
     'meus-bens':  { svg: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h3"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M13 16h8"/>', cor: '#f59e0b', bg: 'rgba(245,158,11,0.18)' },
+    organograma:  { svg: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>', cor: '#fb923c', bg: 'rgba(251,146,60,0.22)' },
     pulso:        { svg: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M7 10h2.5l1.5-3 2 6 1.5-3H17"/>', cor: '#f472b6', bg: 'rgba(244,114,182,0.22)' },
     ocorrencias:  { svg: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', cor: '#fb7185', bg: 'rgba(251,113,133,0.22)' },
     documentos:   { svg: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', cor: '#fbbf24', bg: 'rgba(251,191,36,0.22)' },
@@ -323,6 +326,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
         { id: 'tarefas',             href: '../pages/tarefas.html',             label: 'Tarefas e Reuniões', modulo: 'tarefas' },
         { id: 'chamados',            href: '../pages/chamados.html',            label: 'Chamados de TI', modulo: 'chamados' },
         { id: 'pulso',               href: '../pages/pulso.html',               label: 'Pulso da Equipe', modulo: 'pulso' },
+        { id: 'organograma',         href: '../pages/organograma.html',         label: 'Organograma', modulo: 'organograma' },
       ]
     },
     {

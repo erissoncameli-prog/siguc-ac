@@ -111,7 +111,7 @@ test('estrutura: setor sem chefia vem antes; registrar quem chefia num cargo vag
   await V.estrutura(page)
   await expect(linha(page, 's3')).toContainText('Sem chefia')
   expect((await grupos(page)).map(t => t.replace(/ O cargo.*/, ''))).toEqual(['Sem chefia 2', 'Com substituto agora 1', 'Com chefia 1', 'Desativados 1'])
-  await expect(page.locator('#est-frase')).toHaveText('4 setores · 2 sem chefia · 1 pessoa sem lotação')
+  await expect(page.locator('#est-frase')).toHaveText('4 setores · 2 sem chefia · 1 pessoa sem lotação · Ver o organograma')
   await acao(page, 'chefia').click()
   await page.selectOption('#che-usuario_id', 'p1')
   await page.fill('#che-data_inicio', '2026-12-01')
@@ -210,28 +210,10 @@ test('estrutura: credenciamento pede motivo para sair e leva de onde veio na ren
   expect((await args(page, 'credenciamentos.update'))[0]).toMatchObject({ revogado_motivo: 'Mudou de setor', revogado_por: V.EU })
 })
 
-test('estrutura: o organograma fecha um ramo e leva ao setor', async ({ page }) => {
-  await V.estrutura(page, { busca: '?ver=organograma' })
-  await expect(page.locator('.est-no')).toHaveCount(4)
-  await page.getByRole('button', { name: 'Setores de DEP' }).click()
-  await expect(page.locator('[data-setor="s4"]')).toBeHidden()
-  await page.locator('[data-setor="s3"]').click()
-  await expect(page.locator('#est-setores .imt-det-tit')).toHaveText("Departamento d'Água")
-})
-
-test('estrutura: a Secretaria inteira abre só no primeiro nível, e "Abrir tudo" cabe no celular', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await V.estruturaSema(page, { busca: '?ver=organograma' })
-  await expect(page.locator('.est-no')).toHaveCount(85)
-  await expect(page.locator('.est-no:visible')).toHaveCount(19)   // a SEMA e as 18 caixas ligadas a ela
-  const primeiro = await page.locator('.est-arvore > li > ul > li > .est-no .imt-meta').allTextContents()
-  expect(primeiro.slice(0, 5)).toEqual(['Gabinete', 'Gabinete', 'Diretoria', 'Diretoria', 'Centro integrado'])
-  expect(primeiro.slice(-4)).toEqual(Array(4).fill('Colegiado ou fundo'))
-  await page.getByRole('button', { name: 'Abrir tudo' }).click()
-  await expect(page.locator('.est-no:visible')).toHaveCount(85)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-  await page.getByRole('button', { name: 'Fechar tudo' }).click()
-  await expect(page.locator('.est-no:visible')).toHaveCount(1)
+test('estrutura: o organograma mudou para a tela própria', async ({ page }) => {
+  await V.estrutura(page, { busca: '?ver=organograma' })   // endereço antigo cai na lista de setores
+  await expect(page.locator('.imt-modo.on')).toContainText('Setores')
+  await expect(page.locator('#est-frase a')).toHaveAttribute('href', 'organograma.html')
 })
 
 test('estrutura: caixa que só agrupa e colegiado não contam como sem chefia', async ({ page }) => {
@@ -489,7 +471,7 @@ test('brigadas: toda coluna que o formulário grava é lida', async ({ page }) =
 // ── Aparência das seis telas (claro e escuro; computador, celular e celular pequeno) ──
 // [tela, endereço, botão da ficha ou 'novo']
 const CASOS = [['usuarios', '?item=p1', null], ['usuarios', '?item=p1', 'editar'], ['usuarios', '', 'novo'], ['unidades', '?item=u2', null], ['unidades', '?item=u1', 'editar'], ['unidades', '?ver=documentos&item=d1', null], ['unidades', '?ver=documentos', 'novo'],
-  ['estrutura', '?item=s2', null], ['estrutura', '?item=s2', 'chefia'], ['estrutura', '?ver=pessoas&item=p2', 'lotar'], ['estrutura', '?ver=substituicoes', 'novo'], ['estrutura', '?ver=organograma', null], ['estrutura', '?ver=acesso', 'dono'], ['estrutura', '?ver=credenciamentos', 'renovar'],
+  ['estrutura', '?item=s2', null], ['estrutura', '?item=s2', 'chefia'], ['estrutura', '?ver=pessoas&item=p2', 'lotar'], ['estrutura', '?ver=substituicoes', 'novo'], ['estrutura', '?ver=acesso', 'dono'], ['estrutura', '?ver=credenciamentos', 'renovar'],
   ['brigadas', '?item=b1', null], ['brigadas', '?item=b2', 'editar'], ['brigadas', '?ver=pessoas&item=g3', 'renovar'], ['brigadas', '?ver=pessoas&item=g1', null], ['brigadas', '?ver=pessoas', 'novo'], ['brigadas', '?ver=diario', 'novo'], ['brigadas', '?ver=equipamentos', null], ['brigadas', '?ver=atividades', null], ['brigadas', '?ver=apagar', null],
   ['biomonitor', '?item=m2', 'acesso'], ['biomonitor', '?item=m1', 'editar'], ['biomonitor', '?ver=grupos', null], ['biomonitor', '?ver=praias&item=p1', null], ['biomonitor', '?ver=praias', 'novo'], ['biomonitor', '?ver=bercarios', 'editar'], ['biomonitor', '?ver=temporadas', 'novo'], ['biomonitor', '?ver=especies', 'editar'], ['biomonitor', '?ver=alertas', 'resolvido'], ['biomonitor', '?ver=limites', 'editar'],
   ['bercarios', '?item=c1', null]]
@@ -497,6 +479,6 @@ const PARTE = 'usuarios unidades estrutura|brigadas|biomonitor bercarios'.split(
 for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) for (const parte of PARTE) {
   test(`letra, contraste, largura e alvo de toque: ${parte} — ${largura}px ${tema}`, async ({ page }) => {
     test.setTimeout(150000)
-    await aparencia(page, V, CASOS.filter(c => parte.split(' ').includes(c[0])), { tema, largura, semLista: /organograma|apagar/ })
+    await aparencia(page, V, CASOS.filter(c => parte.split(' ').includes(c[0])), { tema, largura, semLista: /apagar/ })
   })
 }

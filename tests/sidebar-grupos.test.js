@@ -291,7 +291,7 @@ test('DEUC e Brigadas têm permissões separadas; o mapa e as unidades continuam
 // Decisões do dono, 29/12/2026: telas parecidas juntas, mapa e unidades no DEUC, nome novo do grupo do Biomonitor
 test('Principal só tem o que é de todos os setores; o mapa abre o grupo DEUC; Coordenadoria de Biodiversidade', async ({ page }) => {
   await montarSidebar(page, 'mapa', { perfil: 'super_admin' });
-  await expect(page.locator('.nav-grupo[data-grupo="principal"] .nav-item > span:last-child')).toHaveText(['Visão Geral', 'Tarefas e Reuniões', 'Chamados de TI', 'Pulso da Equipe']);
+  await expect(page.locator('.nav-grupo[data-grupo="principal"] .nav-item > span:last-child')).toHaveText(['Visão Geral', 'Tarefas e Reuniões', 'Chamados de TI', 'Pulso da Equipe', 'Organograma']);
   await expect(page.locator('.nav-grupo[data-grupo="gestao"]')).toHaveClass(/aberto/);
   await expect(page.locator('a.nav-item.ativo > span:last-child')).toHaveText('Mapa das UCs');
   await expect(page.locator('.nav-grupo[data-grupo="biomonitor"] .nav-section')).toHaveText('Coordenadoria de Biodiversidade');
