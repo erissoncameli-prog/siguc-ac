@@ -57,6 +57,7 @@ const RPCS = {
   tarefas_lista: TF.COM_REUNIOES.lista, tarefa_detalhe: { __por: 'p_tarefa', ...TF.COM_REUNIOES.detalhes }, tarefa_apoio: TF.DADOS.apoio,
   comunicados_lista: TF.DADOS.comunicados, comunicado_abrir: { __por: 'p_comunicado', ...Object.fromEntries(Object.values(TF.DADOS.comunicados.detalhes).map(d => [d.id, d])) },
   pulso_lista: PU.DADOS.lista, pulso_detalhe: { __por: 'p_ciclo', ...PU.DADOS.detalhes },   // __por: a resposta depende deste argumento
+  sino_resumo: { nao_lidas: 1, avisos: [] },   // sem resposta o sino fica escondido, e o passeio pula o passo dele
   reunioes_painel: RE.DADOS.diretora, reunioes_publico: RE.DADOS.publico.tudo,
   painel_ucs_dados: PAINEL,
   pesq_painel: [{ id: 'p1', numero: 'PESQ/1', titulo: 'Aves', tipo: 'fauna', etapa: 'submetida', uc: UC.nome, uc_id: 'uc1', pesquisador: 'Pessoa', vez: [{ nome: 'Pessoa', tarefa: 'Conferir os documentos', eu: true }] }], minha_posicao: [{ nivel: 'chefe_deuc' }],
