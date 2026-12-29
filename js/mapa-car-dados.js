@@ -40,6 +40,14 @@ const cpnModulos = (p, local) => parseFloat(local?.num_modulo) || parseFloat(p?.
 const cpnPequena = m => m > 0 && m <= 4
 const cpnArea = (f, local) => parseFloat(local?.num_area_i) || parseFloat(f?.properties?.area) || (f?.geometry ? turf.area(f) / 10000 : 0)
 
+// O formato de car_mascarar_documento (banco), o mesmo do CAR na UC. Um formato só, de propósito: dois
+// recortes diferentes do mesmo CPF, juntos, mostrariam o número inteiro.
+function cpnMascararDoc(v) {
+  const d = String(v ?? '').replace(/\D/g, '')
+  if (!d) return ''
+  return d.length === 11 ? `***.${d.slice(3, 6)}.${d.slice(6, 9)}-**` : d.length === 14 ? `**.${d.slice(2, 5)}.${d.slice(5, 8)}/****-**` : '***'
+}
+
 // Situação + condição, como o SICAR informa. `tom` é a cor do texto na tela.
 function cpnSituacao(p, local) {
   const s = _relSituacaoAtual(local || {}, p || {})
@@ -125,6 +133,21 @@ async function cpnAsvDoImovel(f) {
   const dentro = a => { try { return a.lat != null && turf.booleanPointInPolygon(turf.point([a.lon, a.lat]), f) } catch (e) { return false } }
   return { carga: base.carga, lista: base.lista.filter(a => (cod && String(a.cod_imovel || '').toUpperCase() === cod) || dentro(a)).map(a => ({
     num_asv: a.numero, area_ha: a.area_ha, data_emissao: a.data_emissao, data_validade: a.data_validade, tipo_supressao: a.finalidade, status: a.situacao })) }
+}
+
+// ── Embargos (IBAMA e IMAC): a regra é _relEmbargos (js/relatorio-car.js), a mesma do PDF ──
+const _cpnEmb = new Map()
+function cpnEmbargos(f) {
+  const cod = cpnCod(f)
+  if (_cpnEmb.has(cod)) return Promise.resolve(_cpnEmb.get(cod))
+  return _cpnUmaVez('e' + cod, async () => { const r = await _relEmbargos(f?.geometry ? turf.feature(f.geometry) : null, cod); if (!r.falhou) _cpnEmb.set(cod, r); return r })
+}
+const cpnEmbVigentes = r => (r?.lista || []).filter(e => e.situacao === 'vigente')
+const cpnEmbFonte = e => _REL_EMB_FONTE[e.fonte] || String(e.fonte || '').toUpperCase()
+function cpnEmbFrase(r) {
+  const v = cpnEmbVigentes(r); if (!v.length) return ''
+  if (v.length > 1) return `Há ${v.length} embargos vigentes (${[...new Set(v.map(cpnEmbFonte))].join(' e ')}).`
+  return `Há embargo vigente do ${cpnEmbFonte(v[0])} ${v[0].ha != null ? `sobre ${cpnN2(v[0].ha)} ha` : 'ligado a este CAR'}.`
 }
 
 // Desmate de um ano PRODES: consolidado (até 22/07/2008), com autorização no prazo daquele ano, ou a verificar

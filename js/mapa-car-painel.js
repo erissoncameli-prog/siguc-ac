@@ -190,10 +190,14 @@ function _cpnImovel(c) {
     ${_cpnSec('Titular', _cpnEspera(3), 'cpn-tit')}
     ${_cpnSec('Outros CARs no mesmo lugar', _cpnEspera(2), 'cpn-ov')}
     <details class="cpn-det" id="cpn-ap"><summary>Aparência no mapa${bico('chevron-down')}</summary><div class="cpn-det-c" data-cpn-ap>${cpnAparenciaHTML(f)}</div></details>`
-  let diag = null
-  const frase = () => { const t = cpnFrase(cpnSituacao(f.properties, _cpnLocal()), diag, _cpn.sobre); _cpnPor('cpn-frase', t ? `<p class="cpn-passo">${cpnEsc(t)}</p>` : '') }
+  let diag = null, emb = null
+  const frase = () => {
+    const t = cpnFrase(cpnSituacao(f.properties, _cpnLocal()), diag, _cpn.sobre), e = cpnEmbFrase(emb)
+    _cpnPor('cpn-frase', t || e ? `<p class="cpn-passo">${cpnEsc(t)}${e ? ` <b class="cpn-er">${cpnEsc(e)}</b>` : ''}</p>` : '')
+  }
   cpnDiagnostico(f).then(d => { diag = d; if (!_cpnVale(cod, 'im')) return; _cpnTrocar('cpn-uc', cpnUcHTML(d)); frase() })
   cpnSobreposicoes(f, _carFeatures).then(l => { if (!_cpnVale(cod, 'im')) return; _cpn.sobre = l; _cpnTrocar('cpn-ov', cpnVizinhosHTML(l, _cpn.todos)); if (diag) frase() })
+  cpnEmbargos(f).then(r => { if (!_cpnVale(cod, 'im')) return; emb = r; if (diag) frase() })
   _cpnTitular(cod)
 }
 function _cpnTrocar(id, html) { const el = _cpnEl(id); if (el) { const h = el.querySelector('h3'); el.innerHTML = html; el.prepend(h) } }
@@ -231,10 +235,6 @@ function cpnTitularHTML(l) {
     ['Nome', cpnEsc(l.nome_compl || '—')], ['CPF ou CNPJ', l.cpf_cnpj ? cpnEsc(cpnMascararDoc(l.cpf_cnpj)) : ''],
     ['Relação', cpnEsc(l.tipo_docum || '')], ['Documento', cpnEsc(l.nome_docum || '')], ['Classificação', cl ? cpnEsc(cl[0]) : '', cl?.[1]],
   ]) + '<p class="cpn-peq">Dados da planilha de agosto de 2025. Esta consulta fica registrada com o seu nome.</p>'
-}
-function cpnMascararDoc(v) {
-  const d = String(v || '').replace(/\D/g, '')
-  return d.length < 6 ? '***' : d.slice(0, 3) + '*'.repeat(d.length - 5) + d.slice(-2)
 }
 function cpnVizinhosHTML(lista, todos) {
   if (!lista.length) return `<p>Nenhum entre os ${cpnPlural((_carFeatures || []).length, 'imóvel carregado', 'imóveis carregados')} no mapa.</p>`
@@ -295,13 +295,27 @@ async function _cpnAparenciaPadrao(btn) {
   const c = document.querySelector('#cpn-ap .cpn-det-c'); if (c && _carAbertoFeat) c.innerHTML = cpnAparenciaHTML(_carAbertoFeat)
 }
 
+// ── Embargos ────────────────────────────────────────────────────────────
+const CPN_SEC_EMB = () => _cpnSec('Embargos ambientais', _cpnEspera(2), 'cpn-emb')
+function cpnEmbargosHTML(r) {
+  if (r.falhou) return _cpnFalha('Não foi possível consultar os embargos. Isso não quer dizer que não há embargo.', 'embargos')
+  const cargas = ['ibama', 'imac'].map(k => [_REL_EMB_FONTE[k], (r.atualizacao || []).find(x => x.fonte === k)]), sem = cargas.filter(c => !c[1]).map(c => c[0])
+  const base = cargas.filter(c => c[1]).map(([n, c]) => `${n}, lida em ${cpnData(c.executado_em)}`).join('; ')
+  const pe = `<p class="cpn-peq">${base ? `Bases: ${base}.` : ''}${sem.length ? ` Sem carga no sistema: ${sem.join(' e ')}.` : ''}</p>`
+  if (!r.lista.length) return (sem.length === 2 ? '<p class="cpn-al">As bases de embargo não estão carregadas: não dá para dizer se há embargo.</p>' : `<p>Nenhum embargo ${sem.length ? `do ${cargas.find(c => c[1])[0]}` : 'do IBAMA nem do IMAC'} sobre este imóvel.</p>`) + pe
+  return `<ul class="cpn-asv">${r.lista.map(e => `<li${e.situacao === 'vigente' ? ' class="cpn-er"' : ''}><b>${cpnEsc(cpnEmbFonte(e))}, ${cpnEsc((_REL_EMB_SIT[e.situacao] || e.situacao || '').toLowerCase())}</b>${e.ha != null ? `, sobre ${cpnN2(e.ha)} ha do imóvel` : ', ligado pelo nº do CAR'}
+      <small>${[e.data_embargo ? 'Embargo de ' + cpnData(e.data_embargo) : '', e.num_termo ? 'termo ' + cpnEsc(e.num_termo) : e.num_auto ? 'auto ' + cpnEsc(e.num_auto) : '', e.area_ha != null ? `área embargada de ${cpnN2(e.area_ha)} ha` : ''].filter(Boolean).join(', ')}</small></li>`).join('')}</ul>${pe}`
+}
+
 // ── Aba Análise ─────────────────────────────────────────────────────────
 function _cpnAnalise(c) {
   const f = _carAbertoFeat, cod = _carAbertoCod
-  if (cpnAnalisePronta(cod)) c.innerHTML = cpnAnaliseHTML(_carProdesCache.get(cod))
+  const embargos = () => cpnEmbargos(f).then(r => { if (_cpnVale(cod, 'an')) _cpnTrocar('cpn-emb', cpnEmbargosHTML(r)) })
+  if (cpnAnalisePronta(cod)) { c.innerHTML = cpnAnaliseHTML(_carProdesCache.get(cod)); embargos() }
   else {
-    c.innerHTML = `<p class="cpn-peq cpn-carrega" role="status">Consultando o INPE, as autorizações e os focos de calor…</p>${_cpnEspera(2)}${_cpnSec('Ano a ano', _cpnEspera(4))}${_cpnSec('Código Florestal', _cpnEspera(4))}`
-    cpnAnalise(f).then(a => { if (_cpnVale(cod, 'an')) { c.innerHTML = cpnAnaliseHTML(a); _cpnRecentes(cod) } })
+    c.innerHTML = `<p class="cpn-peq cpn-carrega" role="status">Consultando o INPE, as autorizações e os focos de calor…</p>${_cpnEspera(2)}${CPN_SEC_EMB()}${_cpnSec('Ano a ano', _cpnEspera(4))}${_cpnSec('Código Florestal', _cpnEspera(4))}`
+    embargos()       // não espera o INPE
+    cpnAnalise(f).then(a => { if (_cpnVale(cod, 'an')) { c.innerHTML = cpnAnaliseHTML(a); _cpnRecentes(cod); embargos() } })
   }
   if (!_cpn.recentes.has(cod)) cpnFocosRecentes(f).then(l => { _cpn.recentes.set(cod, l.length); if (_cpnVale(cod, 'an')) _cpnRecentes(cod) }).catch(e => console.warn('[car] focos recentes', e))
   else _cpnRecentes(cod)
@@ -323,7 +337,7 @@ function cpnAnosHTML(a) {
 }
 const cpnNumerosHTML = l => `<div class="cpn-nums">${l.map(([v, r]) => `<div><b>${v}</b><span>${r}</span></div>`).join('')}</div>`
 function cpnAnaliseHTML(a) {
-  if (!a || a.erro) return `<section class="cpn-sec">${_cpnFalha(cpnEsc(a?.erro || 'A consulta falhou.') + ' A falta do dado não quer dizer que não houve desmatamento.', 'analisar')}</section>`
+  if (!a || a.erro) return `<section class="cpn-sec">${_cpnFalha(cpnEsc(a?.erro || 'A consulta falhou.') + ' A falta do dado não quer dizer que não houve desmatamento.', 'analisar')}</section>${CPN_SEC_EMB()}`
   const rl = cpnReservaLegal(a), cores = new Set(a.anual.geojsonFeatures.map(x => x.properties.clf.tipo))
   const leg = [['a_verificar', 'Vermelho: a verificar'], ['autorizado', 'Verde: com autorização'], ['consolidado', 'Marrom: até 2008']].filter(x => cores.has(x[0])).map(x => x[1]).join('. ')
   const asv = !a.asvBase ? _cpnFalha('A base de autorizações não respondeu.', 'analisar')
@@ -332,6 +346,7 @@ function cpnAnaliseHTML(a) {
   return `<div id="cpn-recentes"></div><p class="cpn-passo"><b>${cpnEsc(cpnManchete(a))}</b></p>
     ${a.incompleto ? '<p class="cpn-al cpn-aviso">Parte da consulta ao INPE falhou: o total pode ser maior.</p>' : ''}
     ${cpnNumerosHTML([[`${cpnN2(a.totalGeral)} ha`, `desmatados, ${cpnN1(a.areaCAR ? a.totalGeral / a.areaCAR * 100 : 0)}% do imóvel`], [`${cpnN2(a.haConsolidado)} ha`, 'até 2008'], [a.focos.erro ? '?' : cpnN2(a.focos.total), a.focos.erro ? 'focos não consultados' : 'focos de calor dentro']])}
+    ${CPN_SEC_EMB()}
     ${_cpnSec('Ano a ano', cpnAnosHTML(a) + (leg ? `<p class="cpn-peq">${leg}.</p>` : '') + (a.focos.erro ? `<button type="button" class="wg-link" data-cpn="analisar">Consultar os focos de novo</button>` : ''))}
     ${_cpnSec('Código Florestal', _cpnDl([['Até 2008', `${cpnN2(a.haConsolidado)} ha<small>Área consolidada</small>`], ['Com autorização', a.asvBase ? `${cpnN2(a.haAutorizado)} ha` : 'Não consultado'],
       ['A verificar', `<b>${cpnN2(a.haAVerificar)} ha</b>`, a.haAVerificar >= 0.01 ? 'er' : ''], ['Reserva Legal', `${cpnEsc(rl.texto)}<small>${cpnEsc(rl.sub)}</small>`, rl.tom]]))}
@@ -506,6 +521,7 @@ async function _cpnClique(ev) {
     case 'todos': _cpn.todos = true; _cpnTrocar('cpn-ov', cpnVizinhosHTML(_cpn.sobre || [], true)); break
     case 'titular': _cpnTrocar('cpn-tit', _cpnEspera(3)); _cpnTitular(_carAbertoCod); break
     case 'analisar': _cpnCorpo(true); break
+    case 'embargos': { const cod = _carAbertoCod; _cpnTrocar('cpn-emb', _cpnEspera(2)); cpnEmbargos(_carAbertoFeat).then(r => { if (_cpnVale(cod, 'an')) _cpnTrocar('cpn-emb', cpnEmbargosHTML(r)) }); break }
     case 'camada': _cpnCamada(v, b); break
     case 'marcar': toggleMarcarCAR(b); break
     case 'desmarcar': if (await _cpnApagarMarcados([v])) { _cpnMarcadosMudou(); toast('Imóvel desmarcado.', 'success') } break

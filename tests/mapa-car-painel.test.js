@@ -47,7 +47,8 @@ async function abrir(page, o = {}) {
   await page.evaluate(() => _dbReady);
   await page.evaluate(({ o, feats }) => {
     const chamadas = window.__rpc = [], gravados = window.__grav = [], nada = __mk(false);
-    window.__resp = { mapa_asv: { asv: o.asv || [], carga: '2026-12-29T08:00:08Z' }, mapa_analisar_area: { focos_ano: o.focos || [{ ano: 2022, focos: 1 }, { ano: 2024, focos: 1 }] }, car_consultar_local: o.local ? [o.local] : [] };
+    window.__resp = { mapa_asv: { asv: o.asv || [], carga: '2026-12-29T08:00:08Z' }, mapa_analisar_area: { focos_ano: o.focos || [{ ano: 2022, focos: 1 }, { ano: 2024, focos: 1 }] }, car_consultar_local: o.local ? [o.local] : [],
+      car_embargos_busca: o.embargos || [], car_embargos_atualizacao: [{ fonte: 'ibama', executado_em: '2026-12-28T17:58:22Z', ok: true }, { fonte: 'imac', executado_em: '2026-12-28T17:58:37Z', ok: true }] };
     window.__erros = o.erros || {};
     const rpc = async (n, a) => { chamadas.push([n, a]); return __erros[n] ? { data: null, error: { message: __erros[n] } } : { data: __resp[n] ?? null, error: null } };
     const tabela = nome => {
@@ -65,7 +66,7 @@ async function abrir(page, o = {}) {
     window.confirm = () => { throw new Error('confirm() do navegador') };
     iniciarMapa();
     _carFeatures = feats; _carUCAtual = 'Rio Gregório';
-  }, { o: { asv: o.asv, focos: o.focos, local: o.local, erros: o.erros }, feats: [A, B, F] });
+  }, { o: { embargos: o.embargos, asv: o.asv, focos: o.focos, local: o.local, erros: o.erros }, feats: [A, B, F] });
   await page.waitForFunction(() => mapaL && _ucLayer && _ucLayer.getLayers().length > 0);
   await page.evaluate(() => { _aplicarCamadaCAR(); wgFechar() });
 }
@@ -121,10 +122,13 @@ test('cadastro na planilha: nome, documento escondido, classificação; e o nome
   await page.click('#cpn-t-im');
   await expect(page.locator('#car-det-panel h2')).toHaveText('Sítio Inventado');
   await expect(page.locator('#cpn-tit')).toContainText('Pessoa <b>Inventada</b>');     // texto, não HTML
-  await expect(page.locator('#cpn-tit')).toContainText('123******45');
-  await expect(page.locator('#cpn-tit')).not.toContainText('12345678945');
+  await expect(page.locator('#cpn-tit')).toContainText('***.456.789-**');               // o mesmo recorte do CAR na UC
+  await expect(page.locator('#cpn-tit')).not.toContainText(/123|45$/);
   await expect(page.locator('#cpn-tit')).toContainText('Amarelo: pendências a resolver');
   await expect(page.locator('#cpn-tit')).toContainText('fica registrada com o seu nome');
+  const pdf = await page.evaluate(async () => { const f = _carAbertoFeat; await cpnPreparar(f); const d = await _montarDadosRelatorio(f); return _htmlFolhasDetalhadas(d, {}, 'P', 1, 1, false).join('') + JSON.stringify({ ...d, geometry: 0 }) });
+  expect(pdf).toContain('***.456.789-**');
+  expect(pdf, 'o laudo nunca leva o CPF inteiro').not.toMatch(/12345678945|123\.456\.789-45/);
 });
 
 test('UC sai do desenho do imóvel, também quando o CAR foi carregado por município', async ({ page }) => {
@@ -226,10 +230,35 @@ test('autorização: no prazo do ano muda a conta; sem resposta da base não vir
   await expect(painel(page)).toContainText('Nenhuma autorização ligada a este CAR na base do IBAMA, lida em 29/12/2026.');
 });
 
+test('embargo vigente aparece na primeira linha e na Análise; falha não vira "nenhum"', async ({ page }) => {
+  const emb = (props, g) => ({ id: 1, fonte: 'ibama', num_termo: 'T-1', situacao: 'vigente', data_embargo: '2023-05-29', area_ha: 30177.71, descricao: 'texto livre com nome de alguém', cod_car: null, geojson: JSON.stringify(g || quad(-71.21, -7.96, 0.016, 0.05).geometry), ...props });
+  await abrir(page, { embargos: [emb(), emb({ id: 2, fonte: 'imac', situacao: 'desembargado', num_termo: 'T-2' }), emb({ id: 3, num_termo: 'T-LONGE' }, quad(-71.5, -7.5, 0.01, 0.01).geometry)] });
+  await ver(page);
+  await expect(page.locator('#cpn-frase')).toContainText(/Há embargo vigente do IBAMA sobre 1\d\d,\d+ ha\./);      // metade do imóvel
+  await analise(page);
+  const s = page.locator('#cpn-emb');
+  await expect(s.locator('li')).toHaveCount(2);
+  await expect(s.locator('li').first()).toContainText('IBAMA, vigente');
+  await expect(s.locator('li').first()).toContainText('Embargo de 29/05/2023, termo T-1, área embargada de 30.177,71 ha');
+  await expect(s).toContainText('IBAMA, lida em 28/12/2026');
+  await expect(s, 'a descrição é texto livre do órgão: fica só no laudo').not.toContainText('alguém');
+
+  await ver(page, 'AC-TESTE-F', 'an');
+  await expect(s).toContainText('Nenhum embargo do IBAMA nem do IMAC sobre este imóvel.');
+  await page.evaluate(() => { __erros.car_embargos_busca = 'fora do ar' });
+  await ver(page, 'AC-TESTE-B', 'an');
+  await expect(s).toContainText('Não foi possível consultar os embargos.');
+  await expect(s).not.toContainText('Nenhum embargo');
+  await page.evaluate(() => { delete __erros.car_embargos_busca; __resp.car_embargos_atualizacao = [] ; __resp.car_embargos_busca = [] });
+  await s.locator('[data-cpn="embargos"]').click();
+  await expect(s).toContainText('não dá para dizer se há embargo');
+});
+
 test('INPE fora do ar não vira "sem desmatamento", nem no painel nem no PDF', async ({ page }) => {
   await abrir(page, { prodes: { anual: { features: [], _error: 'timeout' }, historico: { features: [] } } });
   await analise(page);
   await expect(painel(page)).toContainText('O INPE não respondeu. A falta do dado não quer dizer que não houve desmatamento.');
+  await expect(page.locator('#cpn-emb'), 'os embargos não dependem do INPE').toContainText('Nenhum embargo');
   const h = await page.evaluate(async () => { const f = _carAbertoFeat; await cpnPreparar(f); return _htmlFolhasDetalhadas(await _montarDadosRelatorio(f), {}, 'P', 1, 1, false).join('') });
   expect(h).toContain('PRODES não consultado');
   expect(h).toContain('Análise incompleta');

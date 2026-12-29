@@ -2363,10 +2363,12 @@ Clicar num imóvel abre o painel no lugar do "Neste ponto", com três abas (Imó
 - **UC pelo desenho do imóvel**, nunca por `_carUCAtual`, que guarda também município ("mun_…"), assentamento e consulta. Módulos fiscais: `m_fiscal` do SICAR.
 - Ano PRODES 2008 = consolidado (marco 2009, como no CAR na UC). Desmate sem autorização localizada = **"a verificar"**: nada de crime, infração ou "ilegal" até o Jurídico
   responder `docs/car/textos-para-o-juridico.md`.
+- Embargos: `cpnEmbargos` sobre `_relEmbargos`, a mesma regra do PDF. **CPF/CNPJ só por `cpnMascararDoc`, no formato de `car_mascarar_documento`**: dois recortes diferentes do mesmo
+  número, juntos, mostrariam ele inteiro.
 - O nome do titular só é pedido quando vai ser mostrado (aba Imóvel e relatório): cada consulta fica registrada. Marcados é uma lista só, de todos: tirar todos pergunta antes.
 - Aparência é prévia (`cpnPrevia`, lida por `_estiloCAR`) até salvar. Desenho da análise no mapa entra no catálogo (`car-analise`, `zona-analise`), que faz a legenda.
 - O painel de análise de ALERTA ainda é o antigo e usa `_htmlFocosSection`/`_fetchFocosCAR` (retângulo).
-- Guarda: `tests/mapa-car-painel.test.js` (18; contrafactual conferido).
+- Guarda: `tests/mapa-car-painel.test.js` (19; contrafactual conferido).
 
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,

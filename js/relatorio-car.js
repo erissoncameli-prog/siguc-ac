@@ -590,7 +590,7 @@ async function _montarDadosRelatorio(feat) {
     naPlanilha, cadastroConsultado,                  // ponto 6 — falha na consulta não é "fora da planilha"
     nom_imovel:   local.nom_imovel  || p.nome || cod,
     nome_compl:   local.nome_compl  || '',
-    cpf_cnpj:     local.cpf_cnpj    || p.cpf_cnpj || '—',
+    cpf_cnpj:     cpnMascararDoc(local.cpf_cnpj) || '—',      // nunca inteiro no laudo: o documento circula em processo
     nom_munici:   local.nom_munici  || p.municipio || '—',
     ind_status:   sit.status,                        // ponto 5 — SICAR ao vivo primeiro
     condicao_analise: sit.condicao,                  // condição (legível; no cancelado, o motivo)

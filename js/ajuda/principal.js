@@ -31,7 +31,7 @@
         { titulo: 'Busca', alvo: '.wg-busca', texto: 'Acha UC, terra indígena, assentamento, município, número do CAR ou coordenada.' },
         { titulo: 'Legenda', alvo: '#mapa-legenda', texto: 'Explica as cores do que está ligado no mapa. Muda sozinha quando você liga ou desliga uma camada.' },
         { titulo: 'Clicar no mapa', texto: 'Clique numa área para ver **Neste ponto**: tudo o que está ligado naquele lugar. Num ponto, como um alerta, abre um balão com os dados.' },
-        { titulo: 'Clicar num imóvel do CAR', texto: 'Abre à direita o painel do imóvel. **Imóvel**: situação no SICAR, UC, titular e outros CARs no mesmo lugar. **Análise**: desmatamento, focos e autorizações. **Marcados**: a lista para o relatório em conjunto.' },
+        { titulo: 'Clicar num imóvel do CAR', texto: 'Abre à direita o painel do imóvel. **Imóvel**: situação no SICAR, UC, titular e outros CARs no mesmo lugar. **Análise**: desmatamento, focos, embargos e autorizações. **Marcados**: a lista para o relatório em conjunto.' },
         { titulo: 'Imagens antigas', alvo: '#tl-fab', texto: 'A **Linha do Tempo** mostra o desmatamento e os focos ano a ano. Em **Ferramentas**, **Comparar imagens** põe duas datas lado a lado, com fotos de satélite de 2017 até hoje.' },
         { titulo: 'Barra de baixo', alvo: '#wg-status', texto: 'Mostra a coordenada do cursor, a escala e a data da imagem de satélite.' },
       ],
@@ -54,7 +54,7 @@
         { slug: 'mapa-car', titulo: 'Analisar um imóvel do CAR', icone: 'file-text', versao: 1, soMostrar: true, passos: [
           { titulo: 'Mostre os imóveis', alvo: 'label:has(#car-toggle)', dentro: CAR, texto: 'Ligue a camada do CAR e escolha a **UC**, o **município** ou o **assentamento**.', nota: 'Os imóveis vêm na hora do SICAR, por isso pode demorar.' },
           { titulo: 'Clique num imóvel', texto: 'O painel abre à direita. A aba **Imóvel** mostra a situação no SICAR, quanto está dentro da UC, o titular e os outros CARs no mesmo lugar.', nota: 'Cada consulta ao titular fica registrada com o seu nome. Use só para o trabalho.' },
-          { titulo: 'Abra a Análise', texto: 'Traz o desmatamento e os focos de calor ano a ano, e as autorizações. **A verificar** é o desmate de depois de 2008 sem autorização localizada.', nota: 'Quando o INPE não responde, o painel avisa. Isso não quer dizer que não houve desmatamento.' },
+          { titulo: 'Abra a Análise', texto: 'Traz o desmatamento e os focos de calor ano a ano, os embargos do IBAMA e do IMAC e as autorizações. **A verificar** é o desmate de depois de 2008 sem autorização localizada.', nota: 'Quando o INPE não responde, o painel avisa. Isso não quer dizer que não houve desmatamento.' },
           { titulo: 'Gere o relatório', texto: '**Gerar relatório** monta o laudo do imóvel em PDF. O que ainda não foi consultado é buscado na hora.' },
           { titulo: 'Vários imóveis', texto: '**Marcar** põe o imóvel numa lista. Na aba **Marcados** sai um relatório só, com todos.', nota: 'A lista é a mesma para todos os usuários.' },
         ] },
