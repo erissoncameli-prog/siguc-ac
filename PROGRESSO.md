@@ -5,6 +5,11 @@
 
 ## Estado atual — 29/12/2026
 
+- **Frota: cadastros de teste apagados (29/12, FEITO em produção, a pedido do dono)**: saíram os 5 veículos, os 4 motoristas e a autorização que ligava um ao outro (viagens, abastecimentos
+  e manutenção já tinham saído em 26/12). As contas de usuário dos motoristas continuam. Ficaram o contrato 002, as 6 fontes de recurso (esperam resposta do dono), as sugestões de peças e o
+  checklist, que são catálogo. **Migration 459 JÁ aplicada**; cópia em `frota_cadastro_copia` (sem acesso pelo app). Voltar: `SELECT _frota_cadastros_desfazer();` e só depois, se for o caso,
+  `SELECT _frota_limpeza_desfazer();`. Contrato e fontes: `_frota_limpar_cadastros('{contratos,fontes}', …)`. Teste: `bash supabase/tests/frota/limpeza/rodar.sh` (41). Nenhum app muda de versão.
+  **Falta**: cadastrar os veículos e motoristas de verdade; daqui a uns 30 dias, apagar as duas cópias (têm dado pessoal) e as 16 fotos de teste do Storage.
 - **Painel de reuniões (29/12, na `main` com o "sim" do dono)**: página "Reuniões" abaixo de Tarefas, com as seis
   decisões aprovadas: o que pede atenção, gráficos por mês, setor, lotação, gênero, cor e idade, o que saiu das reuniões, tabela, PDF e Excel. Sugestões ao digitar a lotação e projeto da
   reunião (ASL Fase 2, Fundo Amazônia). Regra no `CLAUDE.md`; decisões em `docs/tarefas/plano.md`. Nenhum app de campo muda de versão.

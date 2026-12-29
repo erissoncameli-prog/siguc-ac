@@ -6,7 +6,7 @@ CREATE FUNCTION t_erro(p_sql text, p_parte text, p_nome text) RETURNS void LANGU
   RAISE EXCEPTION 'FALHOU: % (não recusou)', p_nome; END $$;
 -- Retrato de todas as tabelas, sem a cópia: igual antes e depois = nada mudou
 CREATE FUNCTION t_retrato() RETURNS text LANGUAGE plpgsql AS $$ DECLARE t text; h text; r text := ''; BEGIN
-  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('frota_limpeza_copia', 't_push', 't_guarda') ORDER BY 1 LOOP
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('frota_limpeza_copia', 'frota_cadastro_copia', 't_push', 't_guarda') ORDER BY 1 LOOP
     EXECUTE format('SELECT md5(coalesce(string_agg(x::text, ''|'' ORDER BY x::text), '''')) FROM %I x', t) INTO h; r := r || t || ':' || h || E'\n'; END LOOP; RETURN r; END $$;
 CREATE FUNCTION u(p text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT md5(p)::uuid $$;
 
