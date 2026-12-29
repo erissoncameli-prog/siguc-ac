@@ -46,4 +46,14 @@ SELECT ok((ln('velho')->>'parado_dias')::int = 6 AND NOT (ln('velho')->>'venceu'
 -- ── os que já existiam antes da medida ──
 ALTER TABLE chamados DISABLE TRIGGER trg_ch_medir; UPDATE chamados SET resposta_min = NULL, resposta_ok = NULL WHERE id = c('m2'); ALTER TABLE chamados ENABLE TRIGGER trg_ch_medir;
 SELECT eu(16), faz('m2', 'reabrir', txt('Mais uma vez.')), ok((med('m2')).resposta_min IS NOT NULL, 'o que faltava medir é medido na próxima mudança');
+
+-- ── adesivo de equipamento com baixa (a 470 mudou estas duas peças em produção; aqui ficam iguais) ──
+ALTER TABLE pat_bens DROP CONSTRAINT pat_bens_situacao_check;
+CREATE OR REPLACE FUNCTION _ch_equip_vale(e ti_equipamentos) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT e.ativo AND NOT EXISTS (SELECT 1 FROM pat_bens b WHERE b.id = e.bem_id AND b.situacao IN ('anulado', 'baixado')) $$;
+SELECT bem('bx', 'Notebook que saiu de uso', 'informatica'), bem('bx2', 'Cadeira quebrada', 'mobiliario'), eu(0);
+SELECT ok(chamado_publico_equipamento((SELECT codigo FROM pat_bens WHERE id = c('bx')))->>'estado' = 'ok', 'antes da baixa, o adesivo abre o pedido');
+UPDATE ti_equipamentos SET qr = 'abcdef012345' WHERE bem_id = c('bx'); UPDATE pat_bens SET situacao = 'baixado' WHERE id IN (c('bx'), c('bx2'));
+SELECT ok(chamado_publico_equipamento((SELECT codigo FROM pat_bens WHERE id = c('bx'))) = '{"estado": "baixado"}' AND chamado_publico_equipamento('ABCDEF012345') = '{"estado": "baixado"}', 'depois da baixa, diz que não está mais em uso, e só isso, pelos dois adesivos');
+SELECT ok(chamado_publico_equipamento((SELECT codigo FROM pat_bens WHERE id = c('bx2')))->>'estado' = 'patrimonio' AND chamado_publico_equipamento('abcdef999999')->>'estado' = 'nao_achou' AND chamado_publico_equipamento('')->>'estado' = 'nao_achou', 'móvel com baixa não é da TI; código qualquer não existe');
+SELECT recusa($q$SELECT chamado_publico_abrir('abcdef012345', jsonb_build_object('id', gen_random_uuid(), 'categoria', 'computador', 'titulo', 'Não liga', 'impede', 1, 'afeta', 0, 'nome', 'Fulano', 'contato', 'ramal 1'))$q$, 'não encontrado', 'e não se pede por ele');
 DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;

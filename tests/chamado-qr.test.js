@@ -103,11 +103,12 @@ test.describe('Sem conta', () => {
     await page.waitForURL(/index\.html/)
     expect(await page.evaluate(() => localStorage.getItem('siguc_redirect'))).toBe(`pages/chamados.html?abrir=1&numero=${ADESIVO}`)
   })
-  test('adesivo de bem que não é da TI, adesivo desconhecido e página sem código', async ({ page }) => {
+  test('adesivo de bem que não é da TI, de equipamento com baixa, desconhecido e página sem código', async ({ page }) => {
     await pagina(page, '?e=SEMA-000004', { chamado_publico_equipamento: { estado: 'patrimonio' } })
     await expect(page.locator('h1')).toHaveText('Este bem não é da TI')
     await page.getByRole('button', { name: 'Entrar e ver a ficha' }).click(); await page.waitForURL(/index\.html/)
     expect(await page.evaluate(() => localStorage.getItem('siguc_redirect'))).toBe('pages/patrimonio.html?bem=SEMA-000004')
+    await pagina(page, '?e=SEMA-000009', { chamado_publico_equipamento: { estado: 'baixado' } }); await expect(page.locator('h1')).toHaveText('Este equipamento não está mais em uso'); await expect(page.locator('#pr')).toContainText('avise a TI'); await expect(page.locator('form')).toHaveCount(0)
     await pagina(page, '?e=x', { chamado_publico_equipamento: { estado: 'nao_achou' } }); await expect(page.locator('h1')).toHaveText('Equipamento não encontrado')
     const p = await pagina(page, ''); await expect(page.locator('#pr')).toContainText('Aponte a câmera do celular'); expect(p).toEqual([])
   })

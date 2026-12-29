@@ -12,7 +12,7 @@
   **Migration 470 JÁ aplicada** (cinco partes) e conferida: 648 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. Nenhum app de campo muda de versão. O computador com
   baixa também sai da lista da TI. O cadastro continua vazio. Resta a etapa 5 (inventário), com novo "sim".
   **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). Hoje só os dois Super Admins aprovam baixa: se um pede, o outro decide.
-  **Para os Chamados de TI**: adesivo de computador com baixa, lido sem conta, ainda diz "não é de informática" (`chamado_publico_equipamento`).
+  Adesivo de computador com baixa, lido sem conta, ainda diz "não é de informática": corrigido na etapa 3 dos Chamados de TI quando ela for ao ar.
 - **Ajustar a foto de perfil (29/12, na `main` com o "sim" do dono)**: ao escolher uma foto no computador, abre a janela para arrastar, aproximar e girar até o rosto
   caber no círculo. Botão "Ajustar posição" em Meu perfil, Usuários, brigadistas, motoristas, servidores sem conta e no envio de várias fotos. A foto inteira fica guardada junto. Regra no `CLAUDE.md`.
   Sem migration e sem mudar versão de app. **Falta**: levar aos 4 apps de campo, na próxima versão de cada um (hoje cortam no meio); ajustar a foto do secretário na tela Usuários.

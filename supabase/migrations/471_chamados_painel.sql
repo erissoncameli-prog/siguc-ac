@@ -1,4 +1,4 @@
--- 471 — Chamados de TI: medidas de cada chamado e o painel de quem atende. Depende da 469.
+-- 471 — Chamados de TI: medidas de cada chamado, o painel de quem atende e o adesivo de equipamento com baixa. Depende da 469.
 -- O tempo é medido quando a coisa acontece e fica gravado: mudar o expediente ou reabrir depois não reescreve o que já foi.
 --   resposta_min / resposta_ok   do pedido até alguém assumir, na primeira vez
 --   solucao_min  / solucao_ok    até a última solução, somando as voltas de quem foi reaberto e sem o tempo parado. No prazo = todas as voltas no prazo
@@ -49,6 +49,21 @@ BEGIN
         'venceu', v.aberto AND v.parado IS NULL AND coalesce(CASE WHEN v.situacao = 'recebido' THEN v.prazo_resposta ELSE v.prazo_solucao END < now(), false)) ORDER BY v.dia DESC, v.numero DESC), '[]')
       FROM v LEFT JOIN unidades_organizacionais u ON u.id = v.setor_id)) INTO r;
   RETURN r;
+END $$;
+
+-- ── Adesivo de computador que já teve baixa no Patrimônio (470) ──
+-- Dizia "não é de informática". Agora diz que o equipamento não está mais em uso. O resto da função é o da 469.
+CREATE OR REPLACE FUNCTION chamado_publico_equipamento(p_codigo text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE q ti_equipamentos := _ch_qr(p_codigo); v text := btrim(coalesce(p_codigo, '')); b pat_bens; v_ti boolean;
+BEGIN
+  IF q.id IS NULL THEN
+    SELECT x.* INTO b FROM pat_bens x WHERE x.codigo = upper(v) OR x.id = (SELECT e.bem_id FROM ti_equipamentos e WHERE v ~* '^[0-9a-f]{12}$' AND e.qr = lower(v));
+    v_ti := b.categoria IN ('informatica', 'comunicacao') OR EXISTS (SELECT 1 FROM ti_equipamentos e WHERE e.bem_id = b.id);
+    RETURN jsonb_build_object('estado', CASE WHEN b.id IS NULL OR b.situacao = 'anulado' THEN 'nao_achou' WHEN b.situacao = 'baixado' AND v_ti THEN 'baixado' WHEN b.codigo = upper(v) THEN 'patrimonio' ELSE 'nao_achou' END);
+  END IF;
+  RETURN _ch_qr_curto(q) || jsonb_build_object('estado', 'ok',
+    'aberto_em', (SELECT max(c.criado_em) FROM chamado_bens x JOIN chamados c ON c.id = x.chamado_id WHERE x.equipamento_id = q.id AND x.ativo AND c.situacao IN ('recebido', 'analise', 'atendimento')),
+    'categorias', (SELECT jsonb_agg(jsonb_build_object('codigo', k.codigo, 'nome', k.nome, 'dica', k.dica) ORDER BY k.ordem) FROM chamado_categorias k WHERE k.ativo AND NOT k.pede_aprovacao));
 END $$;
 
 DO $$ DECLARE f regprocedure; BEGIN
