@@ -1,11 +1,12 @@
 // Enquadrar a foto de perfil (js/foto-ajuste.js): Meu perfil, Usuários, brigadistas, motoristas e servidores sem conta.
-// A foto do teste é em pé, com faixas de cor: vermelho no alto (o rosto), verde no meio (o peito), azul embaixo.
+// Nos 4 apps de campo: tests/foto-ajuste-apps.test.js. A foto do teste tem faixas de cor: tests/fixtures/retrato.js.
 // Executar: npx playwright test tests/foto-ajuste.test.js --config scripts/visual/pw.config.js   (servidor estático na raiz, porta 5500)
 const { test, expect } = require('@playwright/test')
 const B = require('./fixtures/banco-falso.js')
 const V = require('./fixtures/cadastros.js')
 const textosRuins = require('./fixtures/contraste.js')
 const { abrirItem } = require('./fixtures/passos-lista.js')
+const { foto, cores } = require('./fixtures/retrato.js')
 test.use({ timezoneId: 'America/Rio_Branco' })
 test.afterEach(({ page }) => { expect(page.__erros || []).toEqual([]) })
 
@@ -14,17 +15,6 @@ const janela = page => page.locator('.fja'), quadro = page => page.locator('.fja
 // folga: com a máquina cheia, o navegador adia a gravação da imagem
 const fechou = page => expect(janela(page)).toHaveCount(0, { timeout: 15000 })
 const usar = page => page.getByRole('button', { name: 'Usar esta foto' }).click()
-const foto = (page, w = 600, h = 1200) => page.evaluate(async ([w, h]) => {
-  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h
-  ;['#ff0000', '#00ff00', '#0000ff'].forEach((x, i) => { g.fillStyle = x; if (h >= w) g.fillRect(0, i * h / 3, w, h / 3 + 1); else g.fillRect(i * w / 3, 0, w / 3 + 1, h) })
-  const b = await new Promise(r => c.toBlob(r, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]
-}, [w, h]).then(b => ({ name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from(b) }))
-// Cor de pontos do arquivo que subiu: [x, y] de 0 a 1
-const cores = (page, nome, pontos) => page.evaluate(async ([nome, pontos]) => {
-  const k = Object.keys(window.__ARQ).filter(k => new RegExp(nome).test(k)).pop(), i = await createImageBitmap(window.__ARQ[k]), c = document.createElement('canvas'), g = c.getContext('2d')
-  c.width = i.width; c.height = i.height; g.drawImage(i, 0, 0)
-  return { w: i.width, h: i.height, cor: pontos.map(([x, y]) => { const d = g.getImageData(Math.min(i.width - 1, x * i.width), Math.min(i.height - 1, y * i.height), 1, 1).data; return d[0] > 180 ? 'vermelho' : d[1] > 180 ? 'verde' : d[2] > 180 ? 'azul' : '?' }) }
-}, [nome, pontos])
 async function escolher(page, w, h) {
   const arq = await foto(page, w, h), [e] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.avatar-foto-wrap').filter({ visible: true }).click()])
   await e.setFiles(arq); await janela(page).waitFor()

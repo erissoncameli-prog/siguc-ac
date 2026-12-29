@@ -3115,7 +3115,7 @@ motoristas`, `biomonitor-fotos`) e trocavam a foto gravando DIRETO lá
 + direto na própria tabela — a troca ficava presa naquele app, nunca
 voltava para `usuarios` nem para os outros dois. Corrigido: os 3 apps
 agora sobem para `avatares` e chamam `perfil_atualizar_foto` (helper
-único `avatarSincronizarFotoPropria`, `js/avatar-foto.js`) — e SÓ
+único `fotoGuardarMinha`, `js/foto-ajuste.js`) — e SÓ
 DEPOIS disso, opcionalmente, também atualizam a própria linha direto
 (idempotente com o que a RPC já fez; é o que sustenta um cadastro de
 campo sem `usuario_id` — PIN-only —, caso em que a RPC não tem o que
@@ -3123,7 +3123,7 @@ propagar). Os buckets antigos continuam existindo (fotos já gravadas
 antes desta entrega), só não recebem upload novo do fluxo de troca de
 foto própria.
 
-**Moldura + menu "Ver foto / Trocar foto" únicos**
+**Moldura + menu "Ver foto / Ajustar posição / Trocar foto" únicos**
 (`js/avatar-foto.js` + `css/avatar-foto.css`): anel dourado afastado
 da borda sólida branca, sem glow/gradiente animado — de propósito,
 para não parecer o clichê visual de "gerado por IA". Tocar a foto abre
@@ -3163,7 +3163,7 @@ query e em `App.coletor` (cacheado offline junto); `agAtualizarAvatar()`
 pinta os dois avatares via `fotoUrlAssinada`; `agRegistrarAvatarMenu()`
 liga os dois ao menu Ver/Trocar (`avatarFotoClicar`/`avatarFotoRegistrar`
 de `js/avatar-foto.js`) — chamado em `entrarHome()` e `carregarConfig()`.
-Troca sobe pelo MESMO `avatarSincronizarFotoPropria` dos outros 3 apps,
+Troca sobe pelo MESMO `fotoGuardarMinha` dos outros 3 apps,
 mas aqui sem gravação redundante na própria tabela: Água NÃO tem tabela
 de identidade própria (migration 261) — o "coletor" É a linha de
 `usuarios`, então a RPC `perfil_atualizar_foto` já grava a única linha
@@ -3172,16 +3172,18 @@ que existe. `pwa/sw.js`: agua 17→18 (`js/avatar-foto.js` +
 atualizado em paralelo (mesmo sem o APK ser gerado ainda) para não
 divergir do que os outros 3 `build-www.mjs` já fazem.
 
-### Enquadrar a foto antes de guardar (29/12/2026, telas de mesa)
+### Enquadrar a foto antes de guardar (29/12/2026, mesa e os 4 apps de campo)
 Todo retrato do sistema é um círculo com o meio da foto; em foto em pé, isso cortava a cabeça. `js/foto-ajuste.js` (prefixo `fja`, estilo em `css/foto-ajuste.css`) é a
-única janela de enquadrar: Meu perfil, Usuários, brigadistas, motoristas e servidores sem conta (também no envio de várias fotos).
+única janela de enquadrar: Meu perfil, Usuários, brigadistas, motoristas, servidores sem conta (também no envio de várias fotos) e a foto da própria pessoa nos apps.
 - **A foto sobe já enquadrada**, por isso nenhuma tela que mostra retrato muda. Tela nova que receba foto de pessoa usa `fotoAjustar` + `fotoGuardar`, nunca envia o arquivo cru.
 - **Dois arquivos por foto**: `<base>-<x>-<y>-<lado>.jpg` (o endereço no banco) e `<base>-inteira.jpg`, para ajustar de novo sem escolher o arquivo. Os números do nome são
   onde o círculo estava. Trocar ou remover apaga os dois, sempre por `fotoApagar`; foto antiga, sem esse nome, é um arquivo só.
 - Abre no alto quando a foto é em pé, e aproximar mantém o círculo no alto. Se gravar falhar, a janela continua aberta e o que subiu é tirado.
-- **Os 4 apps de campo ainda cortam no meio** (decisão do dono: entram na próxima versão de cada um) e não apagam a foto anterior. Quando mudarem: levar "Ajustar posição" de
-  `fotoMenu` para `js/avatar-foto.js`, trocar `avatarFotoQuadrada`/`fotoQuadrada`/`bioFotoQuadrada` pela janela, e pôr os 2 arquivos no `SHELLS` e nos `build-www.mjs`.
-- Guarda: `tests/foto-ajuste.test.js` (16; confere a cor do que foi gravado; contrafactual conferido).
+- **Apps de campo usam a mesma janela** (`.fja-app`; na mesa ela usa `.modal`): cada app declara só `--fja-cor` (e a Frota as cores dos dois temas e `--fja-z`) no próprio CSS. A foto da própria
+  pessoa sobe sempre por `fotoGuardarMinha`, e o app guarda o endereço novo no aparelho, porque o arquivo antigo é apagado. Erro aparece dentro da janela: o aviso de cada app ficaria atrás dela.
+  Botão voltar: `fotoAjusteVoltar` em `_fmVoltarPara` e `_agVoltarPara`. Aparelho com versão antiga do app ainda corta no meio.
+- "Ajustar posição" no menu do retrato: a tela registra `ajustar` em `avatarFotoRegistrar`. As Brigadas têm menu próprio (`#avatar-menu`).
+- Guardas: `tests/foto-ajuste.test.js` (16, mesa) e `tests/foto-ajuste-apps.test.js` (20, página real dos 4 apps); conferem a cor do que foi gravado.
 
 ## LGPD — governança de dados pessoais
 Plano em 5 fases; 0 a 2 entregues. Migrations 209–212.

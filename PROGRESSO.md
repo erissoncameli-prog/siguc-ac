@@ -5,9 +5,9 @@
 
 ## Estado atual — 29/12/2026
 
-- **Ajustar a foto de perfil (29/12, na `main` com o "sim" do dono)**: ao escolher uma foto no computador, abre a janela para arrastar, aproximar e girar até o rosto
-  caber no círculo. Botão "Ajustar posição" em Meu perfil, Usuários, brigadistas, motoristas, servidores sem conta e no envio de várias fotos. A foto inteira fica guardada junto. Regra no `CLAUDE.md`.
-  Sem migration e sem mudar versão de app. **Falta**: levar aos 4 apps de campo, na próxima versão de cada um (hoje cortam no meio); ajustar a foto do secretário na tela Usuários.
+- **Ajustar a foto de perfil (29/12)**: ao escolher uma foto, abre a janela para arrastar, aproximar e girar até o rosto caber no círculo; "Ajustar posição" muda depois. A foto inteira fica guardada
+  junto. Regra no `CLAUDE.md`. Sem migration. **No computador: já na `main`.** **Nos 4 apps de campo: pronto no ramo `claude/hopeful-gauss-bte5ar`, esperando o "sim" do dono** (Brigadas 292,
+  Biomonitor 98, Frota 144, Água 67: ir à `main` gera os quatro APKs). Os quatro pacotes de telas foram montados e conferidos. **Só o dono pode**: ajustar a foto do secretário em Usuários.
 - **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
   pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:
   66 funções iguais às testadas, caminho inteiro com contas reais e com visitante sem conta numa transação desfeita. Pesquisa em campo 8 → 9 (só o leitor de QR); nenhum APK.

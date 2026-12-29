@@ -373,7 +373,7 @@ async function _perfilPronto() {
   if (!ok) toast('Não foi possível abrir a foto agora. Confira a internet e tente de novo.', 'error')
   return ok
 }
-async function perfilMenuFoto() { if (await _perfilPronto()) fotoMenu('pf-foto') }
+async function perfilMenuFoto() { if (await _perfilPronto()) avatarFotoClicar('pf-foto') }
 
 async function perfilFotoEscolhida(input) {
   const arq = input.files?.[0]
@@ -392,7 +392,7 @@ async function perfilAjustarFoto(botao) {
 async function _perfilEnquadrar(f) {
   const u = appState.usuario
   let nova = null
-  const ok = await fotoAjustar(f, { gravar: p => fotoGuardar('avatares', `${u.id}/${Date.now()}`, p, url => { nova = url; return db.rpc('perfil_atualizar_foto', { p_url: url }) }, u.foto_url) })
+  const ok = await fotoAjustar(f, { gravar: async p => { const r = await fotoGuardarMinha(p, u.foto_url); nova = r.url; return r } })
   if (!ok) return
   u.foto_url = nova
   await _perfilPintarFoto(nova)
