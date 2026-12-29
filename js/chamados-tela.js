@@ -53,6 +53,15 @@ async function chmIniciar() {
   chmComEncerrados(item)
   CHM.tela.desenhar(item)
   if (abrir) chmAbrir({ numero })
+  // a fila anda sozinha com a tela à vista; a ficha aberta e o que está sendo digitado ficam como estão
+  setInterval(chmAtualizar, 120000)
+}
+async function chmAtualizar() {
+  if (document.hidden) return
+  const { data } = await chmRpc('chamados_lista')
+  if (!data) return   // sem internet: fica o que já estava
+  CHM.d = data; CHM.lista = data.chamados
+  chmFraseTela(); CHM.tela.pintar()
 }
 // encerrado fica fora da lista até pedir: quem chegou por ele precisa vê-lo marcado
 const chmComEncerrados = id => { if (CHM.lista.some(d => d.id === id && chmEncerrado(d))) CHM.tela.filtro.todas = true }

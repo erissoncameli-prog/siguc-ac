@@ -127,6 +127,17 @@ test.describe('Lista e ficha', () => {
     await chamados(page, { quem: 'pessoa', respostas: { chamados_lista: { erro: 'chamado: Seu acesso não inclui os Chamados de TI.' } } })
     await expect(page.locator('.alert-danger')).toHaveText('Seu acesso não inclui os Chamados de TI.')
   })
+  test('a fila se atualiza sem mexer na ficha aberta nem no que está sendo escrito', async ({ page }) => {
+    const l = DADOS.ti.lista, depois = { ...l, chamados: [{ ...l.chamados.find(c => c.id === ID(1)), id: ID(99), codigo: 'TI-0099', titulo: 'Acabou de chegar' }, ...l.chamados] }
+    await abre(page, { busca: `?item=${ID(2)}`, respostas: { chamados_lista: { fila: [l, depois] } } })
+    await page.fill('#chm-mensagem', 'Estou escrevendo')
+    await page.evaluate(() => chmAtualizar())
+    await expect(page.locator('#chml')).toContainText('Acabou de chegar')
+    await expect(page.locator('#chm-frase')).toContainText('3 chamados sem ninguém atendendo')
+    await expect(page.locator('#chm-mensagem')).toHaveValue('Estou escrevendo')
+    await expect(page.locator('#chm-mensagem')).toBeFocused()
+    expect((await chamadas(page, 'chamado_detalhe')).length).toBe(1)
+  })
   test('o texto escrito por alguém nunca vira código na página', async ({ page }) => {
     const mal = '<img src=x onerror="window.__XSS=1">', d = { ...DADOS.ti.detalhes[ID(2)], titulo: mal, descricao: mal, local: mal, contato: mal, mensagens: [{ id: 'm', tipo: 'mensagem', texto: mal, interna: false, autor: { id: 'x', nome: mal }, criado_em: '2026-12-28T10:00:00Z' }], anexos: [{ id: 'a', caminho: `${ID(2)}/x.pdf`, nome: mal, mensagem: null }] }
     const lista = { ...DADOS.ti.lista, chamados: DADOS.ti.lista.chamados.map(c => c.id === ID(2) ? { ...c, titulo: mal } : c) }

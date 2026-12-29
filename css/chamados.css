@@ -46,14 +46,14 @@ body.mesa #chm-a-prev { margin: 12px 0 0; font-size: 13.5px; }
 .chm-achar { display: flex; gap: 8px; } .chm-achar .form-control { flex: 1; min-width: 0; }
 .chm-achei { display: grid; gap: 10px; margin: 12px 0 0; } .chm-achei .imt-meta { display: block; }
 .chm-escolha { display: grid; gap: 4px; } .chm-escolha .imt-check { min-height: 32px; }
-.chm-notas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .chm-notas label { position: relative; display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); } .chm-notas b { font: 700 16px var(--font-sans); color: var(--txt); } .chm-notas span { font-size: 12px; color: var(--txt-2); }
+.chm-notas { display: grid; margin-top: 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .chm-notas label { position: relative; display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); } .chm-notas b { font: 700 16px var(--font-sans); color: var(--txt); } .chm-notas span { font-size: 12px; color: var(--txt-2); }
 
 /* Equipamentos */
 .chm-solucao { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--txt); }
 .che-arquivo { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 13.5px; font-weight: 600; color: var(--txt); overflow-wrap: anywhere; } .che-arquivo svg { flex: none; width: 16px; height: 16px; }
 .che-conta { margin: 12px 0; padding: 0; list-style: none; font-size: 14px; color: var(--txt); } .che-conta li { padding: 6px 0; border-bottom: 1px solid var(--lin); } .che-conta b { display: inline-block; min-width: 44px; font-variant-numeric: tabular-nums; }
 .che-probs { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--txt-2); }
-label.btn:has(#che-arq) { position: relative; cursor: pointer; } label.btn:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+label.btn:has(#che-arq) { position: relative; margin-top: 8px; cursor: pointer; } label.btn:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
 
 @media (max-width: 700px) {
   .chm-comentar .btn, .chm-opcoes .btn, .chm-achar .btn, .imt-det .imt-docs .btn, .imt-det .cad-itens .btn, .chm-form .chm-anexar .btn, .imt-form .chm-anexar .btn { min-height: 44px; } .imt-det .cad-itens .btn { min-width: 44px; justify-content: center; }

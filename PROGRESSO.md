@@ -5,6 +5,11 @@
 
 ## Estado atual — 29/12/2026
 
+- **Chamados de TI, etapa 1 (29/12, pronta no ramo `claude/ecstatic-mendel-zxh9p9`, FORA do ar, esperando o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no
+  expediente, conversa com foto, aprovação da chefia para equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI.
+  **Migration 465 NÃO aplicada.** Para pôr no ar: aplicar a 465, conferir o caminho inteiro numa transação desfeita e só então juntar à `main`. Nenhum app de campo muda de versão.
+  **Só o dono pode**: registrar quem trabalha e quem chefia a DITEC (hoje ninguém: os avisos vão ao Super Admin), dizer o expediente da TI (está 8h–12h e 14h–18h, a conferir) e mandar
+  um exemplo da planilha de bens do Estado. Etapas 2 a 4 (QR Code sem conta, painel, vida do equipamento) esperam novo "sim".
 - **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
   Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
   **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante
