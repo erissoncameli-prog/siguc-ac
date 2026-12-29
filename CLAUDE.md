@@ -3694,11 +3694,18 @@ O organograma da SEMA está cadastrado inteiro. O cadastro é a tela; migration 
 - NUFERG cuida de três UCs (Mogno, Liberdade, Gregório); o gestor de cada UC continua sendo `unidades_conservacao.gestor_id`.
 - **Tela do organograma (migration 465, `pages/organograma.html`, prefixo `org`)**: aberta a todos os perfis de mesa, com três jeitos de ver (Explorar, Ver tudo, Pessoas). Tudo vem de
   `organograma_dados()`; a tela só desenha. Muda-se a estrutura em Estrutura Organizacional, que perdeu a aba "Organograma".
-  - Aparece quem tem conta ativa e setor, com nome, `usuarios.cargo`, foto e setor. **Nunca e-mail, telefone nem perfil.** O número de chefias vagas é só do Super Admin.
+  - Aparece quem tem conta ativa e setor, mais os servidores sem conta, com nome, função, foto e setor. **Nunca e-mail, telefone nem perfil.** O número de chefias vagas é só do Super Admin.
   - **O que o setor faz** fica em `unidade_funcoes` (sem policy nem GRANT). Vale para todos quando tem `fonte` (documento) ou aprovação; sem as duas é rascunho, e o texto só sai do banco para quem
     pode aprovar: a chefia do setor ou de cima (`_org_chefia`, qualquer tamanho de setor) e o Super Admin. Mudou o texto, a fonte cai. Texto escrito pelo Claude entra sempre como rascunho.
   - Setor novo nasce sem texto e aparece assim. As cores são do ramo ligado à Secretaria e só reforçam a sigla. De longe o desenho mostra a sigla; de perto, o nome.
-  - Guardas: `bash supabase/tests/organograma/local/rodar.sh` (46), `tests/organograma.test.js` (20).
+  - **Servidores sem conta (migration 468)**: tabela `servidores`, só para o organograma. **Não dá acesso a nada** nem entra em Tarefas, avisos ou aprovações. Cadastro só pelo Super Admin, em Estrutura
+    Organizacional (`js/estrutura-servidores.js`, prefixo `srv`), tudo por função do banco. Só nome, função, setor, chefia e foto: nunca acrescentar CPF, matrícula, e-mail ou telefone.
+    - Ganhou conta = ligar (`servidor_conta`), nunca cadastrar de novo. A pessoa aparece uma vez, pela conta; o que faltar nela vem daqui. A ligação não muda lotação.
+    - Chefia com conta (`cargo_ocupacoes`) vence a daqui, que só aparece no organograma ("Chefia só no organograma").
+    - Foto só com a autorização da pessoa (o banco recusa sem ela), no bucket fechado `servidores`. Saiu da Secretaria: a foto e o arquivo são apagados. Fotos em lote: exige dois nomes iguais e uma pessoa só, e nunca troca
+      sozinho a foto de quem já tem.
+    - **A lista de verdade nunca entra no repositório**: vai pela tela. Os testes usam nomes inventados.
+  - Guardas: `bash supabase/tests/organograma/local/rodar.sh` (99), `tests/organograma.test.js` (20), `tests/servidores.test.js` (16).
 - GABIN, COORD/CIGMA, OUV, REGAR, SIMAMC, FEMAF e CEMAF só agrupam: o cargo de chefia deles fica inativo. A chefia do CIGMA se registra no CIGMA.
 - Guardas: `supabase/tests/estrutura/` (compara o acesso de cada pessoa antes e depois), `supabase/tests/tarefas/local/60_o_que_e_setor.sql`, `tests/cadastros-mesa.test.js`.
 
