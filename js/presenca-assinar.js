@@ -30,7 +30,7 @@ function prForm() {
     ${l.perfil ? `<fieldset class="pr-grupo"><legend>Sobre você</legend><p class="pr-dica">Estas três respostas não ficam ligadas ao seu nome. Só aparecem somadas às das outras pessoas.</p>
       ${Object.entries(PR_PERFIL).map(([k, [rotulo, nomes]]) => `<label class="pr-campo"><span>${rotulo}</span><select id="pr-${k}"><option value="">Escolher…</option>${Object.entries(nomes).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`).join('')}</fieldset>` : ''}
     <p class="pr-erro" role="alert" id="pr-erro"></p><button type="submit" class="btn btn-primary">Assinar presença</button>
-    <p class="pr-dica pr-aviso">Seu nome e de onde você é ficam no registro da reunião. O contato, só com quem organiza.</p></form>`
+    <p class="pr-dica pr-aviso">Seu nome e de onde você é ficam no registro da reunião. O contato, só quem organiza e a chefia do setor veem.</p></form>`
   scrollTo(0, 0)
   prEl.querySelector('h1').focus({ preventScroll: true })
 }

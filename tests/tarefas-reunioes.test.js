@@ -300,6 +300,7 @@ test.describe('Página do QR', () => {
   })
   test('sem as perguntas extras são só três campos', async ({ page }) => {
     await assinar(page, { lista: { ...DADOS.agenda.publica.aberta, perfil: false, imagem: false, termo: null } }); await expect(page.locator('input:visible, select:visible')).toHaveCount(3)
+    await expect(page.locator('.pr-aviso')).toHaveText('Seu nome e de onde você é ficam no registro da reunião. O contato, só quem organiza e a chefia do setor veem.')   // é o que _presenca_resumo faz
   })
   test('diz o que falta, na ordem, e põe o cursor lá', async ({ page }) => {
     const pedidos = await assinar(page), b = page.getByRole('button', { name: 'Assinar presença' }), erro = page.locator('#pr-erro')
