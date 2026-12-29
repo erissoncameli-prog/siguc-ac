@@ -5,7 +5,7 @@
 
 ## Estado atual — 29/12/2026
 
-- **Organograma em PDF (29/12, etapa 3 e última; no ramo, falta o "sim" do dono para a `main`)**: botão "Baixar PDF" no Organograma: A3 com o desenho inteiro, folha de um setor (A4) e caderno com sumário, com ou sem
+- **Organograma em PDF (29/12, etapa 3 e última; na `main` com o "sim" do dono)**: botão "Baixar PDF" no Organograma: A3 com o desenho inteiro, folha de um setor (A4) e caderno com sumário, com ou sem
   fotos. Regra no `CLAUDE.md`. Sem banco e sem app de campo. As três etapas da proposta estão prontas.
   **Só o dono pode**: imprimir um A3 e dizer se a letra está boa na parede.
 - **Servidores sem conta no organograma (29/12, etapa 2; na `main` com o "sim" do dono)**: aba nova em Estrutura Organizacional, só para o Super Admin. Cadastro um a um, planilha (Excel ou CSV,
