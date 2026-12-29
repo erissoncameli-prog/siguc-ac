@@ -5,11 +5,11 @@
 
 ## Estado atual — 29/12/2026
 
-- **App de campo do pesquisador: foto na coleta e correção de coleta guardada (29/12, no ramo `claude/optimistic-hopper-czzu6a`, FALTA o "sim" do dono para ir à `main`)**: até
-  5 fotos por coleta, lista "Ver coletas", corrigir e excluir até a SEMA conferir, rascunho se o celular fechar o app. Mesa e portal acompanham. Regra no `CLAUDE.md`.
-  **Migration 453 JÁ aplicada** e conferida (funções iguais às testadas, caminho inteiro numa transação desfeita); é compatível com o app antigo.
-  **Migration 454 (aviso 2.1 e política 1.1) NÃO aplicada**: só depois de publicar, porque o texto fala da foto. Versão: pesquisa 7 (sem APK).
-  Falta: testar com câmera de verdade em Android e iPhone. Nenhuma pesquisa em campo existe ainda em produção.
+- **App de campo do pesquisador: foto na coleta e correção de coleta guardada (29/12, na `main` com o "sim" do dono)**: até 5 fotos por coleta, lista "Ver coletas", corrigir e
+  excluir até a SEMA conferir, rascunho se o celular fechar o app. Mesa e portal acompanham. Regra no `CLAUDE.md`. **Migrations 453 e 454 JÁ aplicadas** e conferidas (aviso 2.1 e
+  política 1.1 vigentes). Versão: pesquisa 7 (sem APK). Falta: testar com câmera de verdade em Android e iPhone. Nenhuma pesquisa em campo existe ainda em produção.
+- **App do pesquisador que se adapta à pesquisa: PROPOSTA, nada programado (29/12)**: cada um vê só as próprias pesquisas e a situação, a equipe entra com conta própria, e a ficha de
+  campo muda conforme o tipo de trabalho. Resumo e decisões pendentes em `docs/pesquisa/plano.md`. Espera as respostas do dono.
 - **Reuniões, atividades, lista de presença e comunicados no Painel de Tarefas (29/12, na `main` e no banco, com o "sim" do dono)**: pedido do dono ("as
   tarefas têm que gerar reuniões e outras atividades, conforme no DIMA"). Reunião com resposta de quem foi chamado, lembrete no sino, arquivo para o calendário e o que foi
   decidido; tarefa ou reunião criada a partir de outra; Agenda; presença por QR Code com PDF e Excel; comunicados com ciência. Regras no `CLAUDE.md` e em `docs/tarefas/plano.md`.
