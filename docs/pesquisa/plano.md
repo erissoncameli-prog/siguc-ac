@@ -39,6 +39,9 @@ o que foi corrigido; o portal avisa a coleta que não confere. No ar, com as dua
 - **Padrões lidos na fonte**: `tdwg/camtrap-dp` (MIT) e a extensão Humboldt, `tdwg/hc` (CC BY 4.0). Nenhuma biblioteca de formulário nova. Fichas de parcela, trilha e água ainda precisam
   ser conferidas pelo DEBIO com os protocolos do Monitora (ICMBio) e do PPBio.
 
+- **Lista para o DEBIO** (29/12/2026): documento "Fichas de campo do app de pesquisa: lista para o DEBIO marcar", com campos sugeridos, sete perguntas e o lugar de assinar. Fontes lidas: ficha
+  "Mapeamento Estrutura de Vegetação" do PPBio (abril de 2014) e manual da RAINFOR (parcela); roteiro do ICMBio de 2014 (trilha); formulários 1 a 3 do ICMBio, protocolo TEAM e Camtrap DP (armadilha).
+
 **Decisões do dono**
 1. A equipe entra com **conta própria**, ligada à pesquisa pelo código que o responsável mostra e pelo CPF que está no pedido.
 2. A equipe **vê os registros dos colegas**, só daquela pesquisa. Cada um corrige o que fez; o responsável corrige tudo.
@@ -49,7 +52,7 @@ o que foi corrigido; o portal avisa a coleta que não confere. No ar, com as dua
 | Etapa | Entrega | Situação |
 |---|---|---|
 | 1 | Cada um vê o que é seu, em todas as etapas, com de quem é a vez e o prazo; entrada da equipe; conferência em aba própria | No ar desde 29/12/2026 (455, 456, app 1.2.0) |
-| 2 | Fichas de parcela, trilha e armadilha fotográfica | Espera um "sim" e o DEBIO conferir os campos |
+| 2 | Fichas de parcela, trilha e armadilha fotográfica | Lista de campos pronta para o DEBIO marcar (29/12/2026). Espera a resposta dele e um "sim" |
 | 3 | Água, entrevistas, captura e ajuste das fichas na mesa | Depois da 2 |
 | 4 | Espécies e relatório | Depois da 3 |
 

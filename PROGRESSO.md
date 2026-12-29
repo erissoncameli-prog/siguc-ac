@@ -11,7 +11,8 @@
 - **App do pesquisador, etapa 1: cada um vê o que é seu (29/12, na `main` com o "sim" do dono)**: o dono aprovou as cinco decisões (`docs/pesquisa/plano.md`).
   Pesquisas da pessoa em todas as etapas, com de quem é a vez, o que fazer e o prazo; equipe entra com conta própria (convite + CPF); conferência de credencial em aba separada.
   **Migrations 455 e 456 JÁ aplicadas** e conferidas (funções iguais às testadas, caminho inteiro numa transação desfeita; política 1.2 e aviso 2.2 vigentes). Versão: pesquisa 8 (sem APK).
-  Falta: testar com duas contas de verdade e com a câmera em Android e iPhone. A etapa 2 (fichas) espera novo "sim" e o DEBIO conferir os campos.
+  Falta: testar com duas contas de verdade e com a câmera em Android e iPhone. A lista de campos para o DEBIO marcar está pronta (documento e Word entregues ao dono);
+  a etapa 2 (fichas) espera a resposta do DEBIO e novo "sim".
 - **Reuniões, atividades, lista de presença e comunicados no Painel de Tarefas (29/12, na `main` e no banco, com o "sim" do dono)**: pedido do dono ("as
   tarefas têm que gerar reuniões e outras atividades, conforme no DIMA"). Reunião com resposta de quem foi chamado, lembrete no sino, arquivo para o calendário e o que foi
   decidido; tarefa ou reunião criada a partir de outra; Agenda; presença por QR Code com PDF e Excel; comunicados com ciência. Regras no `CLAUDE.md` e em `docs/tarefas/plano.md`.
