@@ -8,7 +8,7 @@
 --   · mudar dia ou hora pede motivo, avisa todos e pergunta de novo quem vai;
 --   · lembrete no sino 24 h e 1 h antes (rotina a cada 5 minutos).
 -- GERAR: qualquer atividade pode nascer de outra (tarefas.origem_id): da tarefa sai a reunião; da reunião, as tarefas decididas nela.
--- Horários são do Acre, guardados como a pessoa escreveu (dia, hora, ate). Sem DROP: as assinaturas são as da 448 e da 449.
+-- Horários são do Acre, guardados como a pessoa escreveu (dia, hora, ate). As assinaturas das funções são as da 448 e da 449.
 
 -- ── Tabelas ─────────────────────────────────────────────────
 ALTER TABLE tarefa_tipos ADD COLUMN IF NOT EXISTS campos jsonb NOT NULL DEFAULT '[]';
