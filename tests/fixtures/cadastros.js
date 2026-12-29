@@ -167,4 +167,4 @@ function porTabela(tela) {
   return { ...o.tab, ...Object.fromEntries(Object.entries(o.fontes).map(([t, k]) => [t, o.tab[k]])) }
 }
 
-module.exports = { ...B, porTabela, brigadas, biomonitor, bercarios, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura, estruturaSema }
+module.exports = { ...B, porTabela, brigadas, biomonitor, bercarios, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura, sema, estruturaSema }

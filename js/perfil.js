@@ -220,7 +220,8 @@ function _perfilPainelDados(u, temFoto) {
       <div>
         Uma foto só, usada em todo o sistema — ao trocar aqui, ela substitui seu avatar
         nos apps de campo em que você tem cadastro vinculado (Brigadas, Biomonitor,
-        Frota e Qualidade da Água). É opcional: você pode remover quando quiser.
+        Frota e Qualidade da Água). Também aparece no Organograma, para os colegas
+        que usam o sistema. É opcional: você pode remover quando quiser.
         <div class="pf-foto-acoes">
           <button class="btn btn-secondary btn-sm" onclick="perfilEscolherFoto()">
             ${temFoto ? 'Trocar foto' : 'Enviar foto'}

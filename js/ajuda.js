@@ -18,7 +18,7 @@
 
   // tela → arquivo de conteúdo (toda tela de mesa; tests/ajuda.test.js reprova a que faltar)
   const TELAS = {
-    'dashboard': 'geral', 'mapa': 'principal', 'unidades': 'principal', 'pulso': 'principal', 'tarefas': 'principal',
+    'dashboard': 'geral', 'mapa': 'principal', 'unidades': 'principal', 'pulso': 'principal', 'tarefas': 'principal', 'organograma': 'principal',
     'painel-gestor': 'deuc', 'painel-ucs': 'deuc', 'painel-fogo-desmatamento': 'deuc', 'relatorios': 'deuc', 'pesquisas': 'deuc',
     'frota-tarefas': 'frota', 'frota-solicitar': 'frota', 'frota-viagens': 'frota', 'frota-dashboard': 'frota', 'frota-administrar': 'frota',
     'frota-manutencao': 'frota', 'frota-abastecimentos': 'frota', 'frota-contratos': 'frota', 'frota-veiculos': 'frota', 'frota-inspecoes': 'frota', 'frota-desempenho': 'frota',

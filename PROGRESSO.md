@@ -5,6 +5,12 @@
 
 ## Estado atual — 29/12/2026
 
+- **Organograma novo, com fotos e a função de cada setor (29/12, etapa 1; no ramo, falta o "sim" do dono para a `main`)**: página "Organograma" no menu Principal, aberta a todos os perfis de mesa, no
+  lugar da aba antiga de Estrutura Organizacional. Explorar, Ver tudo e Pessoas; busca; "Funções a aprovar". Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
+  **Migration 465 JÁ aplicada** (`465_organograma_1_estrutura` e `_2_textos`) e conferida: igual à testada, cada perfil com o acesso certo, visitante sem nada, aprovação de verdade numa
+  transação desfeita. São 86 textos: 10 de documento, 76 rascunhos.
+  **Só o dono pode**: aprovar (ou pedir às chefias) os 76 textos; dizer o setor das 4 contas que não aparecem; pedir as fotos (1 de 22 contas tem).
+  **Etapa 2**: cadastro de servidores sem conta, planilha e envio de várias fotos. **Etapa 3**: PDF em A3 e uma folha por setor. As duas já têm o "sim" do dono, nessa ordem.
 - **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
   Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
   **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante
