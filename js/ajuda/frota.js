@@ -229,6 +229,7 @@
         { titulo: 'Veículos', alvo: '#fvei-grupos', dentro: fve('veiculos'), texto: 'Separados pelo que falta fazer: documento vencido e revisão atrasada vêm primeiro. **Situação**, no alto da lista, mostra quem está livre agora.' },
         { titulo: 'A ficha do veículo', alvo: '#fvei-ficha', dentro: P.ficha('fvei'), texto: 'Documentos, multas, revisões, quem dirige e o consumo ficam juntos. O botão amarelo diz o próximo passo.' },
         { titulo: 'Quem pode usar o veículo', texto: 'Na ficha, **Liberar outro motorista** deixa mais alguém abastecer com ele, sem trocar o motorista vinculado.' },
+        { titulo: 'Chegou do Patrimônio', texto: 'Veículo comprado é cadastrado uma vez, no Patrimônio, e aparece no alto desta tela. **Completar o cadastro** pede só o que falta: placa, medidor e setor. Marca, modelo e chassi vêm de lá.' },
         { titulo: 'Motoristas', alvo: '#fmo-grupos', dentro: fve('motoristas'), texto: 'Primeiro quem está com a habilitação vencida e quem ainda não tem acesso ao app.' },
         { titulo: 'Filtros', texto: FILTROS },
       ],

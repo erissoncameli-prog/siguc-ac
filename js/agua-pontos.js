@@ -117,7 +117,7 @@ async function aptIniciar() {
   T.sondas = tela('sondas', { varios: 'sondas', buscar: 'Buscar sonda…', antigas: (n, a) => a ? 'Esconder as fora de uso' : `Ver as fora de uso (${n})`, vazia: 'Nenhuma sonda cadastrada. A sonda em uso aparece para escolher no app de coleta.',
     linha: e => ({ titulo: e.nome, meta: esc([e.marca, e.modelo].filter(Boolean).join(' ') || 'Marca não informada'), sit: (APT_SONDA[e.status] || {}).rotulo, nivel: APT_COR[e.status], extra: esc(aptVezes(aptColetas('equipamento_id', e.id))) }),
     titulo: e => e.nome, sub: e => esc([e.marca, e.modelo].filter(Boolean).join(' ')), sit: e => [e.status === 'ativo' ? 'Em uso: aparece no app' : `${(APT_SONDA[e.status] || {}).rotulo}: não aparece no app`, APT_COR[e.status]],
-    corpo: e => cadFicha(APT_CAMPOS.sondas, e, { titulo: 'Sonda', botoes: !APT.edita ? '' : cadBtn('editar', 'Editar') + cadPares(APT_SONDA).filter(([k]) => k !== e.status).map(([k]) => cadBtn('situacao', { ativo: 'Voltar a usar', manutencao: 'Mandar para manutenção', baixado: 'Tirar de uso' }[k], ` data-para="${k}"`)).join('') }) + aptUltimas(aptColetas('equipamento_id', e.id), 'Nenhuma coleta com esta sonda.', true) })
+    corpo: e => cadFicha(APT_CAMPOS.sondas, e, { titulo: 'Sonda', botoes: !APT.edita ? '' : cadBtn('editar', 'Editar') + cadPares(APT_SONDA).filter(([k]) => k !== e.status).map(([k]) => cadBtn('situacao', { ativo: 'Voltar a usar', manutencao: 'Mandar para manutenção', baixado: 'Tirar de uso' }[k], ` data-para="${k}"`)).join('') }) + pmoSecao(e) + aptUltimas(aptColetas('equipamento_id', e.id), 'Nenhuma coleta com esta sonda.', true) })
   T.gabaritos = tela('gabaritos', { varios: 'gabaritos', buscar: 'Buscar gabarito…', antigas: (n, a) => a ? 'Esconder os fora de uso' : `Ver os fora de uso (${n})`,
     linha: g => ({ titulo: aptDe('labs', g.laboratorio_id).nome || 'Laboratório', meta: `Versão ${esc(g.versao)}`, sit: g.ativo ? 'Em uso' : 'Fora de uso', nivel: g.ativo ? 'feito' : 'neutro', extra: imtQtd(Object.keys(g.campos || {}).length, 'resultado', 'resultados') }),
     titulo: g => aptDe('labs', g.laboratorio_id).nome || 'Laboratório', sub: g => `Versão ${esc(g.versao)}`, sit: g => g.ativo ? ['Em uso na leitura dos laudos', 'feito'] : ['Fora de uso', 'neutro'], corpo: aptCorpoGabarito })
@@ -126,14 +126,20 @@ async function aptIniciar() {
   const { ver, item } = imtLerEndereco(), antigo = { labs: 'labs', equip: 'sondas', templates: 'gabaritos', etiquetas: 'etiquetas', capacitacao: 'capacitacao' }[location.hash.slice(1)]   // link salvo antes das abas novas
   await APT.abas.ir(ver || antigo)
   await aptCarregar(item)
+  pmoDoEndereco(aptSondaDoBem)
 }
+// O que chegou do Patrimônio vira sonda: marca, modelo, série e compra vêm de lá; o nome que o coletor vê é dado aqui
+const aptSondaDoBem = bem => aptForm('sondas', null, { titulo: 'Completar o cadastro da sonda', antes: `<p>${esc(pmoNome(bem))}, ${esc(bem.codigo)}.</p>`, campos: pmoCampos(APT_CAMPOS.sondas, bem), gravar: x => pmoGravar(bem, false, x, y => aptGravar('sondas', null, y)) })
 
 async function aptCarregar(item) {
   const r = Object.fromEntries(await Promise.all([
     ['pontos', db.from('agua_pontos_coleta').select('*').order('nome')], ['labs', db.from('agua_laboratorios').select('*').order('nome')], ['sondas', db.from('agua_equipamentos').select('*').order('nome')],
     ['gabaritos', db.from('agua_laudo_templates').select('*').order('versao', { ascending: false })], ['ucs', db.from('unidades_conservacao').select('id,nome').order('nome')], ['limites', db.from('agua_limites_conama').select('classe')],
     ['coletas', imtTudo(() => db.from('vw_agua_coletas_detalhe').select('id,ponto_id,laboratorio_id,equipamento_id,ponto_nome,data_coleta,campanha_nome,iqa,iqa_faixa,status').order('data_coleta', { ascending: false }).order('id'))],
+    ['pat', pmoCarregar('agua').then(() => ({ data: null }))],
   ].map(async ([k, q]) => [k, await q])))
+  delete r.pat
+  pmoEspera(aptSondaDoBem)
   cadFalhas([[r.pontos, 'Os pontos'], [r.labs, 'Os laboratórios'], [r.sondas, 'As sondas'], [r.gabaritos, 'Os gabaritos'], [r.ucs, 'As Unidades de Conservação'], [r.coletas, 'As coletas']])
   for (const [k, x] of Object.entries(r)) { APT.falta[k] = !!x.error; if (!x.error) APT[k] = k === 'limites' ? new Set((x.data || []).map(l => l.classe)) : x.data || [] }
   document.getElementById('apt-frase').textContent = imtQtd(APT.pontos.filter(p => p.ativo).length, 'ponto em uso', 'pontos em uso')
@@ -195,10 +201,11 @@ async function aptGravar(tipo, d, x, campos = APT_CAMPOS[tipo]) {
 function aptForm(tipo, d, mais = {}) {
   const g = APT_TIPO[tipo], a = g.fem ? 'a' : 'o', Um = g.um[0].toUpperCase() + g.um.slice(1)
   if (tipo === 'gabaritos' && !APT.labs.some(l => l.ativo)) { toast('Cadastre primeiro o laboratório.', 'warning'); APT.abas.ir('labs'); return }
-  cadAbrir({ T: APT.T[tipo], titulo: d ? `Editar ${a} ${g.um}` : g.novo, campos: APT_CAMPOS[tipo], d, pref: g.pref, janela: g.janela, certo: `${Um} ${d ? 'atualizad' : 'cadastrad'}${a}.`, gravar: x => aptGravar(tipo, d, x), fim: aptCarregar,
+  cadAbrir({ T: APT.T[tipo], titulo: d ? `Editar ${a} ${g.um}` : g.novo, campos: tipo === 'sondas' ? pmoCampos(APT_CAMPOS.sondas, null, d) : APT_CAMPOS[tipo], d, pref: g.pref, janela: g.janela, certo: `${Um} ${d ? 'atualizad' : 'cadastrad'}${a}.`, gravar: x => aptGravar(tipo, d, x), fim: aptCarregar,
     ligar: raiz => { if (tipo === 'pontos') cadMapaLugar(raiz, 'o ponto de coleta') }, ...mais })
 }
 async function aptAcao(tipo, acao, d, botao) {
+  if (tipo === 'sondas' && pmoAcao(acao, d, APT.T.sondas, aptCarregar)) return
   const T = APT.T[tipo], mudar = async (x, campos, certo) => { if (await imtGravar(botao, () => aptGravar(tipo, d, x, campos), certo)) aptCarregar(d.id) }
   if (acao === 'editar') aptForm(tipo, d)
   else if (acao === 'ligar') mudar({ ativo: !d.ativo }, [{ k: 'ativo', r: 'Em uso', t: 'sim' }], d.ativo ? 'Fora de uso.' : 'Em uso de novo.')

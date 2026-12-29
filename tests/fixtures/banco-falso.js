@@ -29,6 +29,7 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
     window.__FALHA = falha; window.__ERROS = erros
     const achar = (l, id) => T[l].find(x => x.id === id) || {}
     const RPC = new Function('return ' + rpc)()(T, achar, EU)
+    if (T.patModulo) Object.assign(RPC, { pat_modulo: () => T.patModulo, pat_modulo_ligar: () => null, pat_modulo_desligar: () => null })   // o que o módulo sabe do Patrimônio
     const consulta = nome => {
       const chave = fontes[nome], filtros = []
       if (!chave) return null

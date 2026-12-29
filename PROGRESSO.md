@@ -5,12 +5,15 @@
 
 ## Estado atual — 29/12/2026
 
+- **Patrimônio, etapa 3 (29/12, NO RAMO `claude/funny-meitner-1v7blp`, FORA DO AR)**: "sim, pode fazer a etapa 3". Veículos da Frota e equipamentos do Biomonitor, das Brigadas e da
+  Água apontam para o bem: cadastra uma vez, no Patrimônio, e o módulo completa o que é dele. **Migration 465 NÃO aplicada.** Próximo passo: o dono ver as telas e dizer "sim"; aí
+  aplicar a 465, testar com contas reais numa transação desfeita e juntar à `main`. Nenhum app de campo muda de versão. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
 - **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
   Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
   **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante
   sem nada, e o caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio; o primeiro bem será o SEMA-000001.
   **Só o dono pode**: indicar os gestores (Estrutura Organizacional › Credenciamentos, Patrimônio, nível editar; hoje só os Super Admins cadastram), dizer de quem são os bens de cada
-  projeto e pedir à contabilidade a vida útil das 7 categorias. Etapas 3 a 5 (equipamentos dos outros módulos, conserto e baixa, inventário) esperam novo "sim".
+  projeto e pedir à contabilidade a vida útil das 7 categorias. Etapas 3 a 5 (a 3 está no ramo; conserto e baixa e inventário esperam novo "sim").
 - **Organograma da SEMA cadastrado (29/12, banco e telas na `main`, com o "sim" do dono)**: da imagem e, no mesmo dia, da Portaria SEMA nº 287/2026 (Diário Oficial de 29/12), que o dono mandou depois.
   Os 77 itens do art. 2º estão iguais no cadastro. 26 dos 28 setores que existiam foram aproveitados. **Migrations 460 a 464 JÁ aplicadas** e conferidas (acesso de cada pessoa antes e depois).
   Regra no `CLAUDE.md`. Biomonitor 1.1.87 no ar. Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.

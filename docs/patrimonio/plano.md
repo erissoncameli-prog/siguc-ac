@@ -7,7 +7,7 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 |---|---|---|
 | 1 | Cadastro pela nota fiscal, ligação com projetos, o que foi comprado e não tem ficha, etiquetas com QR, relação para a prestação de contas | no ar desde 29/12/2026 |
 | 2 | Entrega, empréstimo e devolução com senha, Meus bens, avisos no sino | no ar desde 29/12/2026 |
-| 3 | Equipamentos do Biomonitor, das Brigadas, da Água e veículos da Frota na mesma lista | a fazer, com novo "sim" |
+| 3 | Equipamentos do Biomonitor, das Brigadas, da Água e veículos da Frota ligados ao Patrimônio | pronta no ramo, esperando o "sim" para ir ao ar |
 | 4 | Ocorrência, conserto e baixa | a fazer, com novo "sim" |
 | 5 | Inventário (conferir tudo com a câmera) | a fazer, com novo "sim" |
 
@@ -29,6 +29,21 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
   fica "em uso" com o nome de alguém: o banco não aceita um sem o outro.
 - **Vida útil diz que está a conferir** enquanto a contabilidade da SEMA não confirmar.
 
+## Etapa 3: o que cada lado faz
+
+| Módulo | O que vem do Patrimônio | O que continua lá |
+|---|---|---|
+| Frota | marca, modelo, chassi | placa, medidor, viagens, manutenção |
+| Biomonitor | marca, modelo, série, plaqueta (o número SEMA), data da compra | grupo, categoria, retirada pelo aplicativo |
+| Brigadas | série, data da compra | brigada, condição |
+| Água | marca, modelo, série, data da compra | o nome que o coletor vê, situação |
+
+- **Bem novo**: o gestor cadastra pela nota e separa para o módulo (veículo vai sozinho para a Frota). Ele aparece no alto da tela do módulo, em "Chegou do Patrimônio", e quem cuida de lá completa.
+- **O que já existia no módulo** aparece em Controle de bens, no grupo "Nos outros módulos, sem ficha": cadastrar, ligar a um bem que já tem ficha ou dizer que não é patrimônio.
+- Em produção, em 29/12/2026, só há um caso: um equipamento do Biomonitor.
+- A baixa num módulo ainda não dá baixa no Patrimônio, nem o contrário: é a etapa 4.
+- Nenhum aplicativo de campo muda de versão: a plaqueta com o número do bem já aparece no do Biomonitor.
+
 ## Contas (só no banco)
 
 - **Comprado**: item do Fundo Amazônia concluído ou com pagamento; no ASL, demanda com subitem de equipamento finalizado e pago. O ASL não diz a quantidade: a
@@ -46,6 +61,6 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 
 ## Para colocar no ar
 
-1. Aplicar a migration 460 (ela precisa entrar antes das telas: a edição do item do Fundo Amazônia grava a coluna nova `gera_bem`).
+1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463 já está aplicada; a da etapa 3 é a 465.
 2. Conferir as funções e o caminho inteiro numa transação desfeita, com contas de verdade.
 3. Juntar à `main`. Nenhum app de campo muda de versão.

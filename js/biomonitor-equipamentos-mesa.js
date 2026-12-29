@@ -117,6 +117,7 @@ async function beqIniciar() {
   const { ver, item } = imtLerEndereco()
   await BEQ.abas.ir(item ? (beqDoMov(item) ? 'movimento' : 'equipamentos') : ver)
   await beqCarregar(item)
+  pmoDoEndereco(b => beqJanela(null, b))
 }
 
 async function beqCarregar(item) {
@@ -125,7 +126,9 @@ async function beqCarregar(item) {
     imtTudo(() => db.from('vw_biomonitor_cautelas_detalhe').select('*').order('assinado_em', { ascending: false }).order('id')),
     imtTudo(() => db.from('vw_biomonitor_ocorrencias_equipamento').select('*').order('criado_em', { ascending: false }).order('id')),
     db.from('grupos_biomonitor').select('id,nome').eq('ativo', true).order('nome'),
+    pmoCarregar('biomonitor'),
   ])
+  pmoEspera(b => beqJanela(null, b))
   if (!eq.error) BEQ.equip = eq.data
   if (!ca.error) BEQ.cautelas = ca.data
   if (!pr.error) BEQ.problemas = pr.data
@@ -243,9 +246,11 @@ function beqCorpoCat(e) {
   return imtSec('Foto', imtFotos([[e.descricao, e.foto_url]]))
     + imtSec('Cadastro', imtDl([['Código', esc(e.codigo || '')], ['Plaqueta', esc(e.plaqueta || 'Sem plaqueta')], ['Nº de série', esc(e.numero_serie || '')], ['Grupo', esc(e.grupo_nome || '')], ['Comprado em', e.data_aquisicao ? esc(formatData(e.data_aquisicao)) : ''], ['Fornecedor', esc(e.fornecedor || '')], ...espec, ['Observação', esc(e.observacoes || '')]])
       + `<div class="imt-docs">${beqBtn('editar', 'Editar')}</div>`)
+    + pmoSecao(e)
     + imtSec('Por onde passou', passou.length ? `<ol class="imt-evs">${passou.map(p => `<li class="imt-ev"><div class="imt-ev-quando">${esc(imtDataHora(p.em))}</div><div class="imt-ev-txt">${esc(p.txt)}</div>${beqBtn('ver-mov', p.rotulo, ` data-id="${esc(p.id)}"`)}</li>`).join('')}</ol>` : '<p class="imt-nota imt-nota-1">Nenhum monitor retirou este equipamento ainda.</p>')
 }
 async function beqAcaoCat(acao, e, botao) {
+  if (pmoAcao(acao, e, BEQ.cat, beqCarregar)) return
   if (acao === 'editar') beqJanela(e)
   else if (acao === 'ver-cautela') beqIr('movimento', 'c:' + e.cautela_aberta_id)
   else if (acao === 'ver-mov') beqIr('movimento', botao.dataset.id)
@@ -253,22 +258,27 @@ async function beqAcaoCat(acao, e, botao) {
 }
 
 // ── Cadastro ────────────────────────────────────────────────────────
-function beqJanela(e) {
-  const ops = (o, v) => Object.entries(o).map(([k, r]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(r)}</option>`).join(''), val = k => esc((e && e[k]) || '')
+// O que chegou do Patrimônio já diz que tipo de equipamento é (categoria de lá → de cá)
+const BEQ_DO_BEM = { comunicacao: 'gps', audio_video: 'camera', informatica: 'informatica', maquinas: 'equip_medicao', estruturas: 'mobiliario_campo', mobiliario: 'mobiliario_campo', veiculos: 'embarcacao' }
+// bem: o que chegou do Patrimônio. Marca, modelo, série, plaqueta e compra vêm dele; categoria daqui, grupo e situação são desta tela.
+function beqJanela(e, bem) {
+  const ops = (o, v) => Object.entries(o).map(([k, r]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(r)}</option>`).join(''), val = k => esc((e && e[k]) || (bem && (k === 'descricao' ? bem.descricao : bem[PMO_VEM.biomonitor[k]])) || '')
+  const trava = k => pmoVem(k, bem, e) ? ` disabled title="${PMO_TRAVA}"` : '', doBem = !!bem || !!pmoDe(e), iguais = bem ? pmoIguais(bem).length : 0
   const fora = beqComMonitor(e)
-  const j = imtJanela(e ? 'Editar equipamento' : 'Novo equipamento', `${imtRot('eq-descricao', 'O que é')}<input class="form-control" id="eq-descricao" placeholder="Ex.: GPS Garmin eTrex 22x" value="${val('descricao')}">
-    <div class="imt-2col"><div>${imtRot('eq-categoria', 'Categoria')}<select class="form-control" id="eq-categoria">${ops(BEQ_CATEGORIA, (e && e.categoria) || 'outro')}</select></div>
+  const j = imtJanela(e ? 'Editar equipamento' : bem ? 'Completar o cadastro no Biomonitor' : 'Novo equipamento', `${doBem ? `<p class="imt-nota imt-nota-1">${bem ? `${esc(pmoNome(bem))}, ${esc(bem.codigo)}. ` : ''}O que está travado vem do Patrimônio. A correção é feita lá.</p>` : ''}${imtRot('eq-descricao', 'O que é')}<input class="form-control" id="eq-descricao" placeholder="Ex.: GPS Garmin eTrex 22x" value="${val('descricao')}">
+    <div class="imt-2col"><div>${imtRot('eq-categoria', 'Categoria')}<select class="form-control" id="eq-categoria">${ops(BEQ_CATEGORIA, (e && e.categoria) || (bem && BEQ_DO_BEM[bem.categoria]) || 'outro')}</select></div>
       <div>${imtRot('eq-grupo', 'Grupo de monitoramento')}<select class="form-control" id="eq-grupo"><option value="">Escolha…</option>${BEQ.grupos.map(g => `<option value="${esc(g.id)}"${e && e.grupo_id === g.id ? ' selected' : ''}>${esc(g.nome)}</option>`).join('')}${e && e.grupo_id && !BEQ.grupos.some(g => g.id === e.grupo_id) ? `<option value="${esc(e.grupo_id)}" selected>${esc(e.grupo_nome || 'Grupo desativado')}</option>` : ''}</select></div>
-      <div>${imtRot('eq-marca', 'Marca', true)}<input class="form-control" id="eq-marca" value="${val('marca')}"></div>
-      <div>${imtRot('eq-modelo', 'Modelo', true)}<input class="form-control" id="eq-modelo" value="${val('modelo')}"></div>
-      <div>${imtRot('eq-numero-serie', 'Nº de série', true)}<input class="form-control" id="eq-numero-serie" value="${val('numero_serie')}"></div>
-      <div>${imtRot('eq-plaqueta', 'Plaqueta de patrimônio', true)}<input class="form-control" id="eq-plaqueta" value="${val('plaqueta')}"></div>
-      <div>${imtRot('eq-data-aquisicao', 'Comprado em', true)}<input class="form-control" type="date" id="eq-data-aquisicao" value="${val('data_aquisicao')}"></div>
-      <div>${imtRot('eq-fornecedor', 'Fornecedor', true)}<input class="form-control" id="eq-fornecedor" value="${val('fornecedor')}"></div></div>
+      <div>${imtRot('eq-marca', 'Marca', !trava('marca'))}<input class="form-control" id="eq-marca" value="${val('marca')}"${trava('marca')}></div>
+      <div>${imtRot('eq-modelo', 'Modelo', !trava('modelo'))}<input class="form-control" id="eq-modelo" value="${val('modelo')}"${trava('modelo')}></div>
+      <div>${imtRot('eq-numero-serie', 'Nº de série', !trava('numero_serie'))}<input class="form-control" id="eq-numero-serie" value="${val('numero_serie')}"${trava('numero_serie')}></div>
+      <div>${imtRot('eq-plaqueta', 'Plaqueta de patrimônio', !trava('plaqueta'))}<input class="form-control" id="eq-plaqueta" value="${val('plaqueta')}"${trava('plaqueta')}></div>
+      <div>${imtRot('eq-data-aquisicao', 'Comprado em', !trava('data_aquisicao'))}<input class="form-control" type="date" id="eq-data-aquisicao" value="${val('data_aquisicao')}"${trava('data_aquisicao')}></div>
+      ${doBem ? '' : `<div>${imtRot('eq-fornecedor', 'Fornecedor', true)}<input class="form-control" id="eq-fornecedor" value="${val('fornecedor')}"></div>`}</div>
     <div class="imt-2col" id="eq-espec"></div>
     ${imtRot('eq-foto', 'Foto', true)}<input class="form-control" type="file" accept="image/*" id="eq-foto"><div id="eq-foto-previa" class="beq-previa">${e && e.foto_url ? `<img ${_imtFoto(e.foto_url)} alt="Foto atual">` : ''}</div>
     ${fora ? `<p class="imt-nota">Está com ${esc(e.com_monitor || 'um monitor')}. Registre a devolução antes de mudar a situação.</p>` : `${imtRot('eq-status', 'Situação')}<select class="form-control" id="eq-status">${ops({ disponivel: 'Disponível', manutencao: 'Em manutenção', baixado: 'Baixado' }, (e && e.status) || 'disponivel')}</select>`}
     ${imtRot('eq-observacoes', 'Observação', true)}<textarea class="form-control" id="eq-observacoes" rows="2">${val('observacoes')}</textarea>
+    ${iguais ? `<label class="imt-check"><input type="checkbox" id="eq-todos" checked> <span>Cadastrar também ${iguais === 1 ? 'o outro igual' : `os outros ${iguais} iguais`}, com os mesmos dados</span></label>` : ''}
     ${e ? '' : '<p class="imt-nota">O código é criado sozinho.</p>'}`, 'Salvar', 640)
   j.ok.id = 'btn-salvar-equip'
   const $ = s => j.el.querySelector('#eq-' + s), v = s => $(s).value.trim() || null
@@ -296,15 +306,17 @@ function beqJanela(e) {
       }
       const dados = {
         descricao: v('descricao'), categoria: v('categoria'), grupo_id: v('grupo'), marca: v('marca'), modelo: v('modelo'), numero_serie: v('numero-serie'), plaqueta: v('plaqueta'),
-        data_aquisicao: v('data-aquisicao'), fornecedor: v('fornecedor'), observacoes: v('observacoes'),
+        data_aquisicao: v('data-aquisicao'), ...(doBem ? {} : { fornecedor: v('fornecedor') }), observacoes: v('observacoes'),
         especificacoes: Object.fromEntries([...j.el.querySelectorAll('[data-espec]')].map(i => [i.dataset.espec, i.value.trim()]).filter(([, x]) => x)),
         ...(fora ? {} : { status: v('status') }),   // com o monitor: a situação é da cautela, nunca do cadastro
         ...(arq ? { foto_url: foto.url } : {}),
       }
       if (e) return imtMudar('biomonitor_equipamentos', e.id, dados)
-      const { data, error } = await db.from('biomonitor_equipamentos').insert(dados).select('id').single()
-      if (data) id = data.id
-      return { error }
+      const criar = async x => { const { data, error } = await db.from('biomonitor_equipamentos').insert(x).select('id').single(); return { id: data && data.id, error } }
+      const r = bem ? await pmoGravar(bem, iguais && $('todos').checked, dados, criar) : await criar(dados)
+      id = r.id
+      if (r.aviso) toast(r.aviso, 'warning')
+      return { error: r.error }
     }, 'Equipamento salvo.')) return
     j.fechar()
     beqCarregar(id)

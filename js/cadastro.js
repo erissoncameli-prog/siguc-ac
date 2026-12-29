@@ -26,7 +26,7 @@ function cadCampo(c, d, pref) {
   if (c.t === 'sim') return caixa(`<label class="imt-check imt-mt"><input type="checkbox" ${at}${v ? ' checked' : ''}> <span>${esc(c.r)}</span></label>`)
   if (c.t === 'marcas') return caixa(`<fieldset class="cad-marcas" ${at}><legend class="imt-rot">${esc(c.r)}${c.obr ? '' : ' <span class="imt-opc">(opcional)</span>'}</legend>${
     cadOps(c, d).map(([x, r]) => `<label class="imt-check"><input type="checkbox" value="${esc(x)}"${(v || []).includes(x) ? ' checked' : ''}> <span>${esc(r)}</span></label>`).join('') || '<p class="imt-nota imt-nota-1">Nada para marcar ainda.</p>'}</fieldset>`)
-  const rot = imtRot(id, esc(c.r), !c.obr && !(c.t === 'escolha' && c.vazio === undefined))
+  const rot = imtRot(id, esc(c.r), !c.obr && !trava && !(c.t === 'escolha' && c.vazio === undefined))
   if (c.t === 'escolha') {
     const ops = cadOps(c, d).map(([x, r]) => [String(x), r]), tem = _cadVazio(v) || ops.some(([x]) => x === String(v))
     // o valor guardado aparece sempre, mesmo fora das opções: senão salvar outra coisa o trocaria sem ninguém ver

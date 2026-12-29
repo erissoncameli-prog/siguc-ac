@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o Patrimônio (migration 463) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa o Patrimônio (migrations 463 e 465) num Postgres 16 local e descartável. Nada toca a produção.
 # rodar.sh --exemplo > tests/fixtures/patrimonio.json refaz os dados inventados dos testes de tela.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -15,7 +15,8 @@ for m in 448_tarefas 450_tarefas_atividades 451_reunioes_presenca 452_comunicado
 "${PSQL[@]}" -f "$DIR/00_stub.sql" -f "$M/384_fundo_amazonia.sql" -f "$M/418_asl.sql" -f "$M/429_asl_temas.sql" -f "$DIR/05_dados.sql"
 # duas vezes: rodar de novo não pode quebrar nem duplicar
 for m in 463_patrimonio 463_patrimonio; do "${PSQL[@]}" -f "$M/$m.sql"; done
+"${PSQL[@]}" -f "$DIR/07_modulos.sql"; for m in 465_patrimonio_modulos 465_patrimonio_modulos; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/06_apoio.sql"
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
 export PGOPTIONS="-c client_min_messages=notice"
-"${PSQL[@]}" -f "$DIR/10_cadastro.sql" -f "$DIR/20_guarda.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
+"${PSQL[@]}" -f "$DIR/10_cadastro.sql" -f "$DIR/20_guarda.sql" -f "$DIR/30_modulos.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

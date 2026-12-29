@@ -21,6 +21,8 @@
         partes: [
           { titulo: 'A lista', alvo: '#patl-grupos', dentro: LISTA, texto: 'Vem primeiro o que precisa de alguém: avisos, empréstimos atrasados, bens sem responsável e compras que ainda não têm ficha.' },
           { titulo: 'Comprado e sem ficha', texto: 'O Sigabio olha o que o Fundo Amazônia e o ASL já compraram e mostra o que falta cadastrar. Some da lista quando todas as unidades têm ficha.' },
+          { titulo: 'Nos outros módulos, sem ficha', texto: 'Equipamento que a Frota, o Biomonitor, uma brigada ou a Água já cadastrou e ainda não está no Patrimônio. Cadastre, ligue a um bem que já existe ou diga que não é patrimônio.' },
+          { titulo: 'No dia a dia', texto: 'A ficha mostra em que módulo o bem é usado e com quem está agora: a retirada no aplicativo do Biomonitor ou a viagem em andamento. Quem responde pelo bem continua sendo quem aceitou o termo.' },
           { titulo: 'Quem vê o quê', texto: 'Cada setor vê os bens dele. Quem cuida de um projeto vê os bens do projeto, com o valor. O gestor do patrimônio vê todos.' },
           { titulo: 'O botão amarelo', alvo: '#patl-passo', dentro: FICHA, texto: 'Mostra o próximo passo daquele bem: entregar, receber de volta, responder ou anexar a nota.' },
           { titulo: 'Quem pagou e quem usa', texto: '**Quem pagou** é o projeto da compra e não muda. **Serve também a** mostra outros projetos em que o bem é usado.' },
@@ -43,6 +45,12 @@
             { titulo: 'Entregue', alvo: '#patl-passo', dentro: FICHA, texto: 'O botão amarelo vira **Entregar a alguém**. Escolha a pessoa e, se for empréstimo, a data para devolver.' },
             { titulo: 'A pessoa aceita', texto: 'Ela recebe um aviso no sino e aceita com a senha dela, no computador ou no celular. Só então o bem fica no nome dela.' },
             { titulo: 'Receba de volta', texto: 'Na ficha, use **Receber de volta**: diga como o bem voltou e onde vai ficar. A sua senha vale como assinatura, e a pessoa recebe o comprovante.' },
+          ] },
+          { slug: 'bens-modulos', titulo: 'Levar um bem para a Frota, o Biomonitor, as Brigadas ou a Água', icone: 'link', versao: 1, soMostrar: true, requer: '[data-pat="novo"]', passos: [
+            { titulo: 'Abra o bem', alvo: '#patl-grupos .imt-linha', dentro: LISTA, texto: 'Veículo novo já vai separado para a Frota. Para os outros, use a ficha.' },
+            { titulo: 'Separe', alvo: '#pat-ficha', dentro: FICHA, texto: 'Em **No dia a dia**, clique em **Separar para um módulo** e escolha onde vai ser usado. Os iguais podem ir junto.' },
+            { titulo: 'Quem cuida de lá completa', texto: 'O bem aparece no alto da tela do módulo. A pessoa informa só o que é de lá: placa, grupo, brigada ou nome da sonda. Marca, modelo e série vão daqui.' },
+            { titulo: 'O que já existia lá', texto: 'Procure o grupo **Nos outros módulos, sem ficha**. Ao cadastrar por ele, a ficha já sai ligada ao cadastro do módulo.' },
           ] },
           { slug: 'bens-relacao', titulo: 'Baixar a relação ou as etiquetas', icone: 'download', versao: 1, passos: [
             { titulo: 'Filtre antes', alvo: '#patl-grupos', dentro: LISTA, texto: 'O arquivo sai com os bens que estão na lista. Em **Filtros**, escolha o projeto, o setor ou a pessoa.' },
