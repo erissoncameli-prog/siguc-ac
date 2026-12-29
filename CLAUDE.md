@@ -6508,6 +6508,12 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - Bucket `pesquisa-documentos`: `<pesquisa_id>/<arquivo>`. O código de acompanhamento mostra o andamento; documento só com a conta.
 - **App `pages/pesquisa-campo.html`** (`VERSOES.pesquisa`, sem APK): grava no aparelho e a fila envia. Função chamada pela fila tem de ser
   idempotente (`uuid`). O gestor recebe o SHA-256 do código do QR, nunca o código. Mudou `css/socio-app.css` ⇒ subir também `VERSOES.pesquisa`.
+- **Coleta: foto e correção (migration 453, 29/12/2026)**, em `js/pesquisa-campo-coletas.js`. O dado vai antes da foto: sinal fraco não prende o registro por causa da imagem.
+  - A coleta tem um `uuid` só. O que não saiu do aparelho é corrigido no mesmo registro da fila (`rev`: resultado de envio antigo não apaga a correção); o que já saiu vira
+    correção com código próprio (`correcao`). Reenvio sem esse código nunca muda nada.
+  - Corrige-se até a SEMA dizer que confere. "Não confere" volta para a conferência quando corrigida. A versão anterior fica em `pesquisa_coleta_correcoes`; foto e coleta retiradas não se apagam.
+  - Foto: até 5, JPEG, bucket `pesquisa-documentos`, nome `foto-coleta_<uuid>_<16 do SHA-256>`. A de espécie ameaçada segue a regra do ponto: só o pesquisador e quem confere (`pesquisa_arquivo_pode`).
+  - Abrir a câmera pode fazer o celular fechar o app: o formulário guarda rascunho (7 dias) com o ponto já lido, que a posição de agora não substitui.
 - **Câmera**: o `vercel.json` a bloqueia no site todo (`camera=()`); página que lê QR precisa de bloco próprio, como a do app.
 - **Público** (`pesquisa_banco_publico`, `pages/pesquisas-publicas.html`): sem nome do pesquisador e sem ponto de coleta. Relatório só com
   `pesq_relatorio_liberar`, pela Edge Function `pesquisa-relatorio-publico`. Espécie ameaçada sai do Darwin Core com ponto de 0,1 grau.

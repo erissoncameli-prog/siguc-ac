@@ -30,6 +30,9 @@ Lida numa versão em Word com marcas de revisão. **Conferir com o DOE nº 13.11
 
 **Publicado em 25/12/2026**, nesta ordem: 401b, 402, 403, 404, 404b e 405; telas e Edge Functions; por último a 401. No banco a 403 entrou em duas partes (`403_pesquisa_campo_parte1` e `_parte2`), com o mesmo conteúdo do arquivo.
 
+**Foto na coleta e correção (29/12/2026, migrations 453 e 454)**: até 5 fotos por coleta, lista de coletas no app, corrigir e excluir até a SEMA conferir. A mesa mostra as fotos e
+o que foi corrigido; o portal avisa a coleta que não confere. A 453 está no banco. A 454 (textos de privacidade) só entra depois de o app novo estar no ar.
+
 ## Acesso aos estudos publicados
 
 Regra aprovada pelo dono em 26/12/2026 (o Jurídico ainda valida o texto; o DEBIO confirma cada estudo):
@@ -51,7 +54,7 @@ A separação por assunto foi feita pelas palavras do título; a equipe corrige 
 
 ## O que ficou de fora
 - Assinatura eletrônica do termo por cada pessoa: a equipe não tem conta. O termo sai preenchido, é assinado (gov.br ou à mão) e enviado.
-- O gestor confere a coleta pela mesa; no app ele confere a credencial.
+- O gestor confere a coleta pela mesa, com as fotos; no app ele confere a credencial.
 - Envio direto ao SiBBr: o pacote sai pronto, mas a SEMA precisa ter cadastro de publicadora lá.
 - Saída piloto (art. 10) e exploração comercial (art. 9º): só a marcação no pedido.
 
