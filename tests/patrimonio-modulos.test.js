@@ -51,7 +51,7 @@ test.describe('Controle de bens', () => {
     await acao(page, 'fora'); await page.fill('#pz-motivo', 'É de outro órgão'); await salvar(page)
     await expect.poll(async () => (await pedidos(page, 'pat_modulo_fora')).map(x => x.args)).toEqual([{ p_modulo: 'biomonitor', p_registro: avulso('Barraca de quatro pessoas').registro, p_motivo: 'É de outro órgão' }])
     await expect(page.getByText('Lanterna de cabeça')).toHaveCount(0)
-    await page.getByRole('button', { name: 'Mostrar 2 anulados ou fora do patrimônio' }).click()
+    await page.getByRole('button', { name: 'Mostrar 3 com baixa, com cadastro anulado ou fora do patrimônio' }).click()
     await page.getByText('Lanterna de cabeça').click()
     await expect(ficha(page)).toContainText('Fora do patrimônio: "Material de consumo"')
     await acao(page, 'voltar-avulso')
@@ -61,7 +61,7 @@ test.describe('Controle de bens', () => {
     await abrir(page, 'patrimonio', { busca: '?item=' + idDe(avulso('Barraca de quatro pessoas')) })
     await acao(page, 'ligar-avulso')
     const ops = await page.locator('#pu-bem option').allTextContents()
-    expect([ops.length, ops.some(o => o.includes('SEMA-000009')), ops.some(o => o.includes('SEMA-000010'))]).toEqual([9, false, false])   // o GPS já é do Biomonitor; o 10 foi anulado
+    expect([ops.length, ops.some(o => o.includes('SEMA-000009')), ops.some(o => o.includes('SEMA-000010'))]).toEqual([14, false, false])   // o GPS já é do Biomonitor; o 10 foi anulado
     await page.selectOption('#pu-bem', BEM(4).id); await salvar(page)
     await expect.poll(async () => (await pedidos(page, 'pat_modulo_ligar')).map(x => x.args)).toEqual([{ p_modulo: 'biomonitor', p_registro: avulso('Barraca de quatro pessoas').registro, p_bens: [BEM(4).id] }])
     expect(page.__erros).toEqual([])

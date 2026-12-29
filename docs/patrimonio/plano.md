@@ -8,7 +8,7 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 | 1 | Cadastro pela nota fiscal, ligação com projetos, o que foi comprado e não tem ficha, etiquetas com QR, relação para a prestação de contas | no ar desde 29/12/2026 |
 | 2 | Entrega, empréstimo e devolução com senha, Meus bens, avisos no sino | no ar desde 29/12/2026 |
 | 3 | Equipamentos do Biomonitor, das Brigadas, da Água e veículos da Frota ligados ao Patrimônio | no ar desde 29/12/2026 |
-| 4 | Ocorrência, conserto e baixa | a fazer, com novo "sim" |
+| 4 | Ocorrência, conserto e baixa | pronta no ramo, esperando o "sim" para ir ao ar |
 | 5 | Inventário (conferir tudo com a câmera) | a fazer, com novo "sim" |
 
 ## Decisões do dono
@@ -41,8 +41,24 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 - **Bem novo**: o gestor cadastra pela nota e separa para o módulo (veículo vai sozinho para a Frota). Ele aparece no alto da tela do módulo, em "Chegou do Patrimônio", e quem cuida de lá completa.
 - **O que já existia no módulo** aparece em Controle de bens, no grupo "Nos outros módulos, sem ficha": cadastrar, ligar a um bem que já tem ficha ou dizer que não é patrimônio.
 - Em produção, em 29/12/2026, só há um caso: um equipamento do Biomonitor.
-- A baixa num módulo ainda não dá baixa no Patrimônio, nem o contrário: é a etapa 4.
 - Nenhum aplicativo de campo muda de versão: a plaqueta com o número do bem já aparece no do Biomonitor.
+
+## Etapa 4: o caminho de um bem que quebra, some ou não serve mais
+
+| Caso | Quem registra | O que acontece |
+|---|---|---|
+| Defeito ou acidente | quem responde pelo bem, quem cuida do módulo dele ou o gestor | conserto (a volta encerra a ocorrência), encerrar, ou baixa se não tem conserto |
+| Não foi encontrado | os mesmos; o extravio avisado pelo monitor no aplicativo entra sozinho | "Foi encontrado" encerra; se não aparecer, baixa |
+| Furto ou roubo | os mesmos, já sem esperar o boletim | a baixa só anda com o número e o arquivo do boletim |
+| Sem uso, doação, leilão, devolvido ao dono | o gestor, com o bem já de volta | pedido de baixa com foto, laudo ou documento |
+
+- **Quem responde pelo bem continua respondendo** no conserto e na ocorrência, até a chefia aprovar a baixa.
+- **Baixa**: o gestor pede; decide a chefia da DAF ou o Super Admin, com a senha. Nunca quem pediu nem quem responde pelo bem. Um pedido pode ter vários bens. Vale o que foi lido: se o pedido mudar, a aprovação é recusada.
+- **Bem baixado** vale zero hoje, continua na conta do que o projeto comprou e aparece como baixado na relação. O número não volta a ser usado. Se aparecer, a chefia o traz de volta, e a baixa fica no histórico.
+- **Módulos**: a baixa aqui marca "baixado" lá. Lá, cadastro com ficha não é baixado direto. No conserto, equipamento do Biomonitor e sonda ficam em manutenção até a volta. **O conserto de veículo é na Frota**, em Manutenção.
+- **Relato, boletim e fotos** só para quem registrou, quem respondia pelo bem, o gestor e quem consulta todos. Quem acompanha o projeto lê o tipo, o dia e como terminou.
+- **Avisos no sino**: ocorrência nova, furto há 3, 7 e 14 dias sem boletim, conserto atrasado, ocorrência parada a cada 30 dias e baixa sem decisão.
+- O termo de baixa diz que não substitui ato ou processo próprio do Estado. **Falta a DAF dizer que ato é esse** (comissão, laudo, processo no SEI): se for obrigatório, vira campo exigido no pedido.
 
 ## Contas (só no banco)
 
@@ -57,10 +73,11 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 - Dizer quem são os 1 ou 2 gestores e credenciá-los (Estrutura Organizacional › Credenciamentos).
 - Conferir no contrato de quem são os bens de cada projeto.
 - Pedir à contabilidade que confirme a vida útil das sete categorias.
+- Perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo) e se o financiador precisa autorizar a baixa de bem de projeto.
 - Conferir, no Fundo Amazônia, as compras em que o pago não bate com o previsto (a tela mostra quais).
 
 ## Para colocar no ar
 
-1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463 e a 467 já estão aplicadas.
+1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463 e a 467 já estão aplicadas; a da etapa 4 é a 468.
 2. Conferir as funções e o caminho inteiro numa transação desfeita, com contas de verdade.
 3. Juntar à `main`. Nenhum app de campo muda de versão.

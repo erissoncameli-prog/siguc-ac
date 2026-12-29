@@ -79,7 +79,7 @@ const FVE_CAMPOS = [
   { sec: FVE_V, k: 'chassi', r: 'Chassi' },
   // sem contar quem dirige: é este número que decide quantos veículos uma viagem precisa (migration 242)
   { sec: FVE_V, k: 'capacidade_passageiros', r: 'Passageiros, além do motorista', t: 'numero', min: 1, max: 99, passo: 1, dica: 'Não conte quem dirige: caminhonete de 5 lugares = 4.', confere: v => v == null || (Number.isInteger(v) && v >= 1 && v <= 99) ? '' : 'Confira o número de passageiros.' },
-  { sec: FVE_U, k: 'status', r: 'Situação', t: 'escolha', obr: true, novo: 'disponivel', ops: () => cadPares(FVE_SITUACAO).filter(([k]) => k !== 'em_viagem').map(([k, o]) => [k, o.rotulo]), atual: () => 'Em viagem', dica: '“Em viagem” o app põe e tira sozinho.', ver: false },
+  { sec: FVE_U, k: 'status', r: 'Situação', t: 'escolha', obr: true, novo: 'disponivel', ops: v => cadPares(FVE_SITUACAO).filter(([k]) => k !== 'em_viagem' && !(k === 'baixado' && pmoSemBaixa(v))).map(([k, o]) => [k, o.rotulo]), atual: () => 'Em viagem', dica: '“Em viagem” o app põe e tira sozinho.', ver: false },
   { sec: FVE_U, k: 'medidor', r: 'Medidor', t: 'escolha', obr: true, novo: 'hodometro', ops: [['hodometro', 'Hodômetro (km)'], ['horimetro', 'Horímetro (horas)']], ver: false },
   fveUso('hodometro_km', 'Hodômetro', 'km', 'hodometro', 0), fveUso('horimetro_horas', 'Horímetro', 'h', 'horimetro', 1),
   { sec: FVE_U, k: 'setor_id', r: 'Setor', t: 'escolha', vazio: 'Sem setor', ops: fveOpSetores, atual: v => fveSetor(v.setor_id).sigla || 'Setor desativado' },
@@ -178,7 +178,7 @@ function fveCorpo(v) {
   const extras = (v.au.data || []).map(a => fveMotorista(a.motorista_id)).filter(Boolean), abast = v.ab.data || [], soma = k => abast.reduce((s, a) => s + Number(a[k] || 0), 0)
   const anos = [v.ano_fabricacao, v.ano_modelo].filter(Boolean).join('/'), tem = FVE_EXTRAS.filter(([k]) => v[k]).map(([, r]) => r).join(', ')
   return cadFicha(FVE_CAMPOS, v, { titulo: FVE_V, mais: { [FVE_V]: [['Ano', esc(anos)], ['Equipamentos', esc(tem)]] },
-    botoes: e ? cadBtn('editar', 'Editar') + cadBtn('foto', v.foto_url ? 'Trocar a foto' : 'Pôr foto') + (v.foto_url ? cadBtn('tirar-foto', 'Tirar a foto') : '') + (v.ativo ? cadBtn('retirar', 'Retirar do cadastro') : '') : '' })
+    botoes: e ? cadBtn('editar', 'Editar') + cadBtn('foto', v.foto_url ? 'Trocar a foto' : 'Pôr foto') + (v.foto_url ? cadBtn('tirar-foto', 'Tirar a foto') : '') + (v.ativo && !pmoDe(v) ? cadBtn('retirar', 'Retirar do cadastro') : '') : '' })
     + pmoSecao(v)
     + imtSec('Quem dirige', fveNaoVeio(v.au) + cadLinhas([...(dono ? [[esc(dono.nome), 'Motorista vinculado', at('motorista', dono.id, 'Ver', dono.nome)]] : []), ...extras.map(m => [esc(m.nome), 'Liberado para usar', at('motorista', m.id, 'Ver', m.nome) + (e ? at('desliberar', m.id, 'Tirar', m.nome) : '')])], 'Ninguém ainda. Sem isso, o veículo só aparece no app para quem tem viagem com ele.')
       + (e ? `<div class="imt-docs">${cadBtn('liberar', 'Liberar outro motorista')}</div>` : ''))

@@ -12,6 +12,7 @@ CREATE TABLE frota_veiculos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), plac
 CREATE TABLE frota_viagens (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), veiculo_id uuid REFERENCES frota_veiculos(id), motorista_id uuid REFERENCES frota_motoristas(id), status status_viagem_frota NOT NULL, data_retorno_prevista timestamptz, checkout_em timestamptz, checkin_em timestamptz);
 CREATE TYPE status_biomonitor_equipamento AS ENUM ('disponivel', 'em_cautela', 'manutencao', 'baixado');
 CREATE TYPE categoria_biomonitor_equipamento AS ENUM ('gps', 'camera', 'equip_medicao', 'equip_mergulho', 'embarcacao', 'radio_comunicacao', 'informatica', 'mobiliario_campo', 'outro');
+CREATE TYPE tipo_biomonitor_ocorrencia_equip AS ENUM ('dano', 'defeito', 'extravio', 'perda', 'outro');
 CREATE TYPE status_biomonitor_ocorrencia_equip AS ENUM ('aberta', 'em_analise', 'resolvida');
 CREATE TABLE grupos_biomonitor (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text NOT NULL);
 CREATE TABLE monitores_biodiversidade (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome_completo text NOT NULL);
@@ -20,7 +21,7 @@ CREATE TABLE biomonitor_equipamentos (id uuid PRIMARY KEY DEFAULT gen_random_uui
   categoria categoria_biomonitor_equipamento NOT NULL DEFAULT 'outro', grupo_id uuid REFERENCES grupos_biomonitor(id), marca text, modelo text, numero_serie text, data_aquisicao date, fornecedor text);
 CREATE TABLE biomonitor_cautelas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), monitor_id uuid REFERENCES monitores_biodiversidade(id), assinado_em timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'aberta', data_prevista_devolucao date NOT NULL DEFAULT current_date + 7);
 CREATE TABLE biomonitor_cautela_itens (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), cautela_id uuid REFERENCES biomonitor_cautelas(id), equipamento_id uuid REFERENCES biomonitor_equipamentos(id), entregue_em timestamptz NOT NULL DEFAULT now(), devolvido_em timestamptz);
-CREATE TABLE biomonitor_equipamento_ocorrencias (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), equipamento_id uuid REFERENCES biomonitor_equipamentos(id), monitor_id uuid REFERENCES monitores_biodiversidade(id), descricao text NOT NULL, status status_biomonitor_ocorrencia_equip NOT NULL DEFAULT 'aberta', criado_em timestamptz NOT NULL DEFAULT now());
+CREATE TABLE biomonitor_equipamento_ocorrencias (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), equipamento_id uuid REFERENCES biomonitor_equipamentos(id), monitor_id uuid REFERENCES monitores_biodiversidade(id), tipo tipo_biomonitor_ocorrencia_equip NOT NULL DEFAULT 'defeito', descricao text NOT NULL, status status_biomonitor_ocorrencia_equip NOT NULL DEFAULT 'aberta', criado_em timestamptz NOT NULL DEFAULT now());
 CREATE TABLE brigadas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text NOT NULL);
 CREATE TABLE equipamentos_brigada (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), brigada_id uuid NOT NULL REFERENCES brigadas(id) ON DELETE CASCADE, descricao text NOT NULL, quantidade smallint NOT NULL DEFAULT 1, condicao text NOT NULL DEFAULT 'bom' CHECK (condicao IN ('bom', 'regular', 'ruim', 'inoperante')),
   numero_serie text, data_aquisicao date, valor_aquisicao numeric, observacoes text);

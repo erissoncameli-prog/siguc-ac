@@ -5,6 +5,12 @@
 
 ## Estado atual — 29/12/2026
 
+- **Patrimônio, etapa 4 (29/12, pronta no ramo `claude/funny-meitner-1v7blp`, FORA do ar, esperando o "sim" do dono)**: registrar defeito, acidente, bem que sumiu e furto (em Controle de bens, em
+  Meus bens e nas telas da Frota, do Biomonitor, das Brigadas e da Água); mandar para o conserto e receber; pedir a baixa, que outra pessoa da chefia aprova com a senha; termo de baixa em PDF.
+  Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`. **Migration 468 NÃO aplicada.** Para pôr no ar: aplicar a 468, conferir o caminho inteiro numa transação desfeita e só então juntar à `main`.
+  Nenhum app de campo muda de versão. Resta a etapa 5 (inventário), com novo "sim".
+  **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). **Para a sessão dos Chamados de TI**: `pat_bens.situacao` ganha `baixado`; `_ch_equip_vale`,
+  `_ch_sincronizar` e a importação só excluem `anulado`, e o computador com baixa continuaria na lista da TI.
 - **Organograma novo, com fotos e a função de cada setor (29/12, etapa 1; na `main` com o "sim" do dono)**: página "Organograma" no menu Principal, aberta a todos os perfis de mesa, no
   lugar da aba antiga de Estrutura Organizacional. Explorar, Ver tudo e Pessoas; busca; "Funções a aprovar". Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
   **Migration 465 JÁ aplicada** (`465_organograma_1_estrutura` e `_2_textos`) e conferida: igual à testada, cada perfil com o acesso certo, visitante sem nada, aprovação de verdade numa
