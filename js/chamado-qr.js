@@ -20,6 +20,7 @@ async function prAbrir() {
   if (CQ.link) return cqMostrar()
   const q = CQ.equip
   if (q.estado === 'ok') return cqForm()
+  if (q.estado === 'baixado') { prFim('Este equipamento não está mais em uso', 'A Secretaria já deu baixa nele. Se ele ainda está sendo usado, avise a TI.'); cqMeus(); return }
   if (q.estado === 'patrimonio') { prFim('Este bem não é da TI', 'É um bem da Secretaria, mas não é de informática. Quem tem conta no Sigabio pode ver a ficha dele.'); prEl.querySelector('section').insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-primary" data-entrar="bem">Entrar e ver a ficha</button>'); return }
   prFim('Equipamento não encontrado', q.estado === 'sem_codigo' ? 'Aponte a câmera do celular para o adesivo colado no equipamento.' : 'Aponte a câmera para o adesivo outra vez. Se continuar assim, avise a TI.')
   cqMeus()

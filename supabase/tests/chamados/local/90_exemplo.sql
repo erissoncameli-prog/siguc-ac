@@ -78,4 +78,18 @@ CREATE FUNCTION publico() RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb :
   RETURN r || jsonb_build_object('encerrado', chamado_publico_ver(k)); END $$;
 \pset format unaligned
 UPDATE ti_equipamentos SET qr = right(id::text, 12);
-SELECT tudo() || jsonb_build_object('qr', publico());
+-- O painel: um ano de histórico inventado, com as medidas já gravadas. "Agora" fica parado em 28/12/2026, às 10h.
+CREATE FUNCTION historico() RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN
+  CREATE OR REPLACE FUNCTION _tarefa_hoje() RETURNS date LANGUAGE sql STABLE AS 'SELECT date ''2026-12-28''';
+  -- as medidas saíram do relógio de verdade: refaz com os horários fixos (é o próprio gatilho que mede)
+  ALTER TABLE chamados DISABLE TRIGGER trg_ch_medir; UPDATE chamados SET resposta_min = NULL, resposta_ok = NULL, solucao_min = NULL, solucao_ok = NULL, voltas_min = 0, atrasou = false; ALTER TABLE chamados ENABLE TRIGGER trg_ch_medir; UPDATE chamados SET titulo = titulo;
+  EXECUTE replace(pg_get_functiondef('chamados_painel(date)'::regprocedure), '< now()', '< ac(''2026-12-28 10:00'')');
+  INSERT INTO chamados (id, titulo, categoria, impede, afeta, prioridade, solicitante_id, setor_id, atendente_id, situacao, inicio_em, criado_em, respondido_em, comecou_em, resolvido_em, encerrado_em, resposta_min, resposta_ok, solucao_min, solucao_ok, nota, reaberturas, origem, nome, contato, acompanhar)
+  SELECT n(100 + i), 'Chamado antigo ' || i, cat, 1, 0, pri, CASE WHEN i % 5 > 0 THEN p(3) END, md5(setor)::uuid, p(CASE WHEN i % 3 = 0 THEN 16 ELSE 15 END), CASE WHEN i % 13 = 0 THEN 'cancelado' ELSE 'encerrado' END, em, em, em, em, CASE WHEN i % 13 > 0 THEN em + make_interval(days => 1 + sol / 480) END, em + make_interval(days => 2 + sol / 480),
+    CASE WHEN i % 13 > 0 THEN res END, CASE WHEN i % 13 > 0 THEN res <= CASE pri WHEN 'alta' THEN 120 WHEN 'normal' THEN 240 ELSE 480 END END, CASE WHEN i % 13 > 0 THEN sol END, CASE WHEN i % 13 > 0 THEN sol <= CASE pri WHEN 'alta' THEN 480 WHEN 'normal' THEN 1440 ELSE 3360 END END,
+    CASE WHEN i % 13 > 0 AND i % 4 > 0 THEN 1 + (i * 7) % 5 END, CASE WHEN i % 9 = 0 THEN 1 ELSE 0 END, CASE WHEN i % 5 = 0 THEN 'qr' ELSE 'conta' END, CASE WHEN i % 5 = 0 THEN 'Visitante Inventado' END, CASE WHEN i % 5 = 0 THEN 'ramal 99' END, CASE WHEN i % 5 = 0 THEN 'antigo-' || i END
+   FROM (SELECT i, (ARRAY['computador', 'rede', 'computador', 'impressora', 'acesso', 'programa', 'computador', 'outro'])[1 + i % 8] AS cat, (ARRAY['normal', 'alta', 'normal', 'baixa'])[1 + i % 4] AS pri, (ARRAY['DEUC', 'DEBIO', 'DEUC', 'DAF', 'DIMA'])[1 + i % 5] AS setor, ac('2026-01-12 09:00') + make_interval(days => i * 6) AS em, 10 + (i * 37) % 300 AS res, 30 + (i * i * 53) % 2600 AS sol FROM generate_series(1, 54) i) z;
+  INSERT INTO chamado_bens (chamado_id, equipamento_id, criado_em) SELECT n(100 + i), e(CASE WHEN i % 8 IN (0, 2, 6) THEN 1 WHEN i % 8 = 3 THEN 2 ELSE 5 END), ac('2026-01-01 08:00') FROM generate_series(1, 54) i WHERE i % 8 IN (0, 2, 3, 6) OR i % 16 = 7;
+  PERFORM eu(16); RETURN jsonb_build_object('tudo', chamados_painel(), 'desde_2025', chamados_painel('2025-01-01')); END $$;
+CREATE FUNCTION em_ordem() RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb := tudo(); BEGIN r := r || jsonb_build_object('qr', publico()); RETURN r || jsonb_build_object('painel', historico()); END $$;
+SELECT em_ordem();

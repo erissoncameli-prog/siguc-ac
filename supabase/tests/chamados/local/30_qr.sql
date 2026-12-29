@@ -62,4 +62,3 @@ INSERT INTO chamado_mensagens (chamado_id, texto, de_fora) SELECT c('v3'), 'oi',
 SELECT recusa($$SELECT age('v3', 'responder', '{"texto": "mais uma"}')$$, 'muitas mensagens', 'no máximo quarenta mensagens');
 SELECT eu(16), ok(chamado_equipamento_achar(cod('achado'))->>'descricao' = 'Impressora HP' AND NOT chamado_equipamento_achar(cod('achado')) ? 'qr' AND lista('achado')->>'qr' = cod('achado'), 'na mesa, o código do adesivo acha o equipamento');
 SELECT recusa($$INSERT INTO chamados (titulo, categoria, impede, afeta, prioridade, origem) VALUES ('Sem nome', 'outro', 0, 0, 'baixa', 'qr')$$, 'chamados_qr_completo', 'pedido sem conta sempre tem nome e link');
-DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;
