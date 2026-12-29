@@ -59,7 +59,7 @@ const DA_TELA = {
 const RPCS = {
   tarefas_lista: TF.COM_REUNIOES.lista, tarefa_detalhe: { __por: 'p_tarefa', ...TF.COM_REUNIOES.detalhes }, tarefa_apoio: TF.DADOS.apoio,
   comunicados_lista: TF.DADOS.comunicados, comunicado_abrir: { __por: 'p_comunicado', ...Object.fromEntries(Object.values(TF.DADOS.comunicados.detalhes).map(d => [d.id, d])) },
-  chamados_lista: CH.ti.lista, chamado_detalhe: { __por: 'p_chamado', ...CH.ti.detalhes }, chamado_apoio: CH.ti.apoio, chamado_equipamentos: CH.equipamentos, chamado_equipamento: { __por: 'p_id', ...CH.equip_detalhes },
+  chamados_lista: CH.ti.lista, chamados_painel: CH.painel.desde_2025, chamado_detalhe: { __por: 'p_chamado', ...CH.ti.detalhes }, chamado_apoio: CH.ti.apoio, chamado_equipamentos: CH.equipamentos, chamado_equipamento: { __por: 'p_id', ...CH.equip_detalhes },
   pulso_lista: PU.DADOS.lista, pulso_detalhe: { __por: 'p_ciclo', ...PU.DADOS.detalhes },   // __por: a resposta depende deste argumento
   sino_resumo: { nao_lidas: 1, avisos: [] },   // sem resposta o sino fica escondido, e o passeio pula o passo dele
   reunioes_painel: RE.DADOS.diretora, reunioes_publico: RE.DADOS.publico.tudo,

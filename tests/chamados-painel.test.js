@@ -93,8 +93,9 @@ test.describe('Tela', () => {
   test('pede atenção: o número é o de linhas depois do clique, em qualquer período', async ({ page }) => {
     await abrir(page, '&per=passado')
     await expect(corpo(page)).toContainText('Nenhum chamado neste período')   // o que pede atenção continua à vista
+    expect(Object.values(C.CHP_ATENCAO).filter(a => D.chamados.some(a.vale)).length).toBeGreaterThan(1)
     for (const k of Object.keys(C.CHP_ATENCAO)) {
-      const b = page.locator('#chp-ver-' + k), n = +await b.locator('b').innerText(); if (!n) { await expect(b).toBeDisabled(); continue }
+      const b = page.locator('#chp-ver-' + k), n = D.chamados.filter(C.CHP_ATENCAO[k].vale).length; await expect(b.locator('b')).toHaveText(String(n)); if (!n) { await expect(b).toBeDisabled(); continue }
       await b.click(); await expect(b).toHaveAttribute('aria-pressed', 'true'); await expect(b).toBeFocused(); await expect(linhas(page)).toHaveCount(n); await b.click(); await expect(page.locator('#chp-lista tbody')).toHaveCount(0)
     }
   })

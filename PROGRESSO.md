@@ -5,6 +5,8 @@
 
 ## Estado atual — 29/12/2026
 
+- **Chamados de TI, etapa 3 (29/12, pronta no ramo `claude/ecstatic-mendel-zxh9p9`, esperando o "sim" do dono)**: aba Painel para quem atende, com relatório em PDF e Excel. **Migration 471 NÃO aplicada.**
+  As peças de gráfico do Painel de reuniões viraram arquivos comuns (`js/painel-pecas.js`, `js/painel-pdf.js`), sem mudar o que ele mostra. Como pôr no ar e o que o dono pode mudar: `docs/chamados/plano.md`.
 - **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
   pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:
   66 funções iguais às testadas, caminho inteiro com contas reais e com visitante sem conta numa transação desfeita. Pesquisa em campo 8 → 9 (só o leitor de QR); nenhum APK.
