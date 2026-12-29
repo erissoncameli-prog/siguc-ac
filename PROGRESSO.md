@@ -11,7 +11,9 @@
   etapa 4 (vida do equipamento), com novo "sim": parte dela já existe no Patrimônio (termo, conserto e baixa), rever o que sobra antes de propor.
 - **Ajustar a foto de perfil (29/12)**: ao escolher uma foto, abre a janela para arrastar, aproximar e girar até o rosto caber no círculo; "Ajustar posição" muda depois. A foto inteira fica guardada
   junto. Regra no `CLAUDE.md`. Sem migration. No computador e nos 4 apps de campo, na `main` com o "sim" do dono (Brigadas 292,
-  Biomonitor 98, Frota 144, Água 67: os quatro ganham APK novo). Os quatro pacotes de telas foram montados e conferidos. **Só o dono pode**: ajustar a foto do secretário em Usuários.
+  Biomonitor 98, Frota 144, Água 67). **Publicado e conferido**: site igual ao repositório e os quatro APKs no ar (Brigadas 1.18.32, Biomonitor 1.1.88, Frota 0.0.51, Água 0.0.42).
+  Nada pela metade. Falta ver num celular de verdade. App ainda na versão antiga corta a foto no meio, e foto que já subiu cortada precisa ser escolhida de novo.
+  **Só o dono pode**: ajustar a foto do secretário em Usuários (retrato › Ajustar posição; se a cabeça não estiver na foto, pedir outra) e testar a troca de foto em um dos apps.
 - **Patrimônio, etapa 4 (29/12, na `main` com o "sim" do dono)**: registrar defeito, acidente, bem que sumiu e furto (em Controle de bens, em Meus bens e nas telas da Frota, do Biomonitor, das
   Brigadas e da Água); mandar para o conserto e receber; pedir a baixa, que outra pessoa da chefia aprova com a senha; termo de baixa em PDF. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
   **Migration 470 JÁ aplicada** (cinco partes) e conferida: 648 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. Nenhum app de campo muda de versão. O computador com
