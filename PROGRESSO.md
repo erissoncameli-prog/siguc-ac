@@ -5,6 +5,12 @@
 
 ## Estado atual — 29/12/2026
 
+- **Organograma da SEMA cadastrado (29/12, banco FEITO em produção; telas no ramo `claude/exciting-cerf-m0whmu`, esperando o "sim" do dono para a `main`)**: a partir da imagem do organograma, com as
+  decisões do dono (já em vigor; diretorias direto na Secretaria; Bioeconomia virou DIPBIO no DEFBIO; colegiados com tipo próprio). 26 dos 28 setores que existiam foram aproveitados, 61 são novos.
+  **Migrations 460, 461 e 462 JÁ aplicadas** e conferidas (2.698 comparações de acesso, antes e depois). Regra no `CLAUDE.md`. Biomonitor passa à versão 97 (gera APK): o PDF de campo lê o nome do setor no cadastro.
+  Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (saiu da Biodiversidade: sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.
+  **Só o dono pode**: dizer quem chefia (58 dos 73 cargos estão vagos) e onde trabalha cada servidor (14 têm lotação); confirmar as siglas que o desenho não traz (CEA, OUV, PRES/SIMAMC); avisar quem
+  desenhou que a legenda soma 82 e há 85 caixas; dizer se o menu "Coordenação de Biodiversidade" passa a "Coordenadoria".
 - **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.

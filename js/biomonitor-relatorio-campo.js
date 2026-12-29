@@ -13,7 +13,7 @@ const BIOCAMPO_CAB_PADRAO = {
   governo: 'Governo do Estado do Acre', gestao: '',
   secretaria: 'Secretaria de Estado do Meio Ambiente do Acre', siglaSecr: 'SEMA-AC',
   diretoria: 'Diretoria de Meio Ambiente', siglaDiret: 'DIMA',
-  departamento: 'Departamento de Biodiversidade', siglaDep: 'DEBIO',
+  departamento: 'Coordenadoria de Biodiversidade', siglaDep: 'CBIO',
   logoGoverno: null, logoSecr: null,
 }
 
@@ -26,17 +26,18 @@ async function bioCompartilharArquivo(blob, filename, titulo) {
   await compartilharArquivo(blob, filename, titulo, msg => bioToast(msg, ''))
 }
 
-// Logos institucionais (mesmas de config_sistema.dados.logos usadas na tela
-// de login do app — aqui a variante colorida normal, para fundo branco).
-async function _biocampoBuscarLogos() {
+// Logos (config_sistema.dados.logos) e nome do setor (modulo_departamento, o dono do módulo em Estrutura Organizacional): o setor que muda de
+// nome no cadastro muda no PDF sem versão nova do app. O que não vier fica com o padrão acima.
+async function _biocampoBuscarCab() {
+  const cab = {}
   try {
-    const { data } = await bioSupabase().from('config_sistema').select('dados').eq('id', 1).single()
-    const logos = data?.dados?.logos
-    return { logoGoverno: logos?.governo_url || null, logoSecr: logos?.secretaria_url || null }
-  } catch (e) {
-    console.warn('[biomonitor] logos institucionais indisponíveis para o PDF:', e)
-    return { logoGoverno: null, logoSecr: null }
-  }
+    const db = bioSupabase()
+    const [cfg, dep] = await Promise.all([db.from('config_sistema').select('dados').eq('id', 1).single(), db.rpc('modulo_departamento', { p_modulo_chave: 'biomonitor' })])
+    const logos = (cfg.data && cfg.data.dados && cfg.data.dados.logos) || {}, setor = (dep.data || [])[0]
+    cab.logoGoverno = logos.governo_url || null; cab.logoSecr = logos.secretaria_url || null
+    if (setor && setor.nome) { cab.departamento = setor.nome; cab.siglaDep = setor.sigla }
+  } catch (e) { console.warn('[biomonitor] cabeçalho do PDF com o padrão:', e) }
+  return cab
 }
 
 // ── Ponto de entrada: botão "Gerar PDF" no card do ninho ────────────
@@ -45,16 +46,16 @@ async function bioGerarPDFCampo(n) {
   bioToast('Gerando PDF…', '')
 
   try {
-    const [ninhos, logos] = await Promise.all([
+    const [ninhos, institucional] = await Promise.all([
       bioColetarDadosRelatorioNinhos(bioSupabase(), [n.id], { modo: 'resumido' }),
-      _biocampoBuscarLogos(),
+      _biocampoBuscarCab(),
     ])
     if (!ninhos.length) { bioToast('Ninho não encontrado.', 'err'); return }
     const ninho = ninhos[0]
 
     const cab = {
       ...BIOCAMPO_CAB_PADRAO,
-      ...logos,
+      ...institucional,
       responsavel: { nome: BioApp.monitor?.nome_completo || 'Monitor de campo', orgao: 'SEMA-AC' },
     }
     const protocolo = 'CAMPO-' + new Date().toISOString().slice(0, 10).replace(/-/g, '')
