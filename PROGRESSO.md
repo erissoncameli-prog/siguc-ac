@@ -5,10 +5,15 @@
 
 ## Estado atual — 29/12/2026
 
+- **Alertas e focos no mapa, 3ª etapa (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, ESPERA o "sim" do dono)**: painel do Catálogo e resumo refeitos. Regra no `CLAUDE.md`. Sem migration e sem app de campo.
+  **Achado grave**: a coleta diária de focos apagava os da tarde desde julho; o Painel de Fogo mostra 1.390 focos na temporada de 2026, contra 14.527 em 2025. Consertada no ramo (vai ao ar com a `main`, pelo deploy).
+  **Depois de publicar, com o "sim" do dono**: recarregar 01/07 até hoje, de 31 em 31 dias, um pedido por vez (`net.http_post` para `ingest-focos` com `{"desde","ate"}`), rodar
+  `focos_resumo_ano_atualizar()` e conferir o Painel de Fogo, o Painel das UCs e o Boletim do Tempo.
+  **Achado, não mudado**: o Boletim do Tempo diz que os focos são do satélite de referência do INPE, mas conta a tabela do FIRMS (e os últimos dias do INPE junto).
 - **CAR no mapa, 2ª etapa (29/12, na `main` com o "sim" do dono)**: Consultar, Gerar relatório, lista das zonas e análise de alerta no
   formato das outras telas; "Configurar" saiu e virou parte do painel do CAR no Catálogo. Regra no `CLAUDE.md`. **Migration 465 JÁ aplicada** (busca sem acento, no banco com o nome `463_car_busca_sem_acento`; a tela antiga segue
   funcionando). Corrigido junto: situação da planilha na consulta, município que trazia os vizinhos, UC inteira pelo retângulo no alerta, INPE fora do ar lido como "nenhum desmatamento".
-  `docs/car/textos-para-o-juridico.md` ganhou os textos do alerta. **Fica com o visual antigo**: resumo dos alertas, painel de alertas no Catálogo e janela Nova camada.
+  `docs/car/textos-para-o-juridico.md` ganhou os textos do alerta. **Fica com o visual antigo**: a janela Nova camada.
 - **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
   Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
   **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante

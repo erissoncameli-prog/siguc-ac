@@ -1180,34 +1180,20 @@ período. Gráficos de linha, barra, área, rosca e ranking, em SVG à mão.
   página sem rolagem lateral em 390px.
 - `pwa/sw.js`: frota 112 → 113 (`js/layout.js` está no shell do Frota).
 
-Painel-resumo (`abrirResumoAlertas`, pages/mapa.html): abre junto com a
-camada, gráficos em SVG à mão (o projeto não tem lib de gráfico; padrão
-já era esse, ver `#usc-donut`).
-⚠ NÃO é modal e NÃO tem overlay. Nasceu com um `#resumo-overlay`
-cobrindo a viewport (`inset:0`) com onclick de fechar, e isso fazia
-duas coisas erradas: fechava a qualquer clique fora E matava o mapa —
-arrastar, zoom e clique em marcador não chegavam ao Leaflet. Resumo do
-que está no mapa tem de ser lido COM o mapa em uso; é gaveta lateral,
-como a legenda do mapa. Fecha só no ✕ ou ao desligar a camada.
-Qualquer painel novo que descreva o mapa segue a mesma regra —
-overlay de tela cheia só para diálogo que exige decisão.
-`fecharResumoAlertas(porEscolha)`: `false` é o fechamento automático ao
-desligar a camada e NÃO grava preferência; `true` (o ✕) grava
-`siguc_resumo_alertas='0'` e impede a reabertura automática até o
-usuário clicar em "Resumo e gráficos" de novo. Largura arrastável pela
-alça (`.painel-resize`, 280–600 px, persistida em
-`siguc_resumo_largura`) porque a gaveta cobre parte do mapa. Os dois
-painéis da direita (resumo e análise por alerta) se alternam — abrir um
-fecha o outro, senão empilham. Cores validadas para daltonismo sem
-sair das cores dos marcadores: desmatamento #166534 × queimada #EA580C
-(ΔE 9,6 protan) e dentro #2F9E5B × fora de UC #F59E0B (ΔE 9,4). NÃO
-usar #166534 com #DC2626 (a cor do marcador de queimada) num gráfico:
-ΔE 1,6 — indistinguível. Identidade sempre também em rótulo direto +
-tabela, nunca só na cor.
-Guardas: `tests/mapa-recorte.test.js` (geometria) e
-`tests/mapa-resumo-painel.test.js` (painel não-modal). Nos testes, a
-gaveta anima 0,28s: esperar o `transform` virar identidade antes de
-medir ou clicar, senão o alvo está em movimento.
+## Regra do sistema — alertas e focos no Mapa das UCs (29/12/2026)
+`js/mapa-alertas-tema.js` (`alt`): dados, filtros e painel do Catálogo. `js/mapa-alertas-resumo.js` (`ars`): resumo à direita, na moldura do painel do imóvel.
+- **Desmatamento, degradação e focos nunca somados**, cada um com o seu período. FIRMS e BDQueimadas veem o mesmo fogo: lado a lado, nunca num total.
+- **Três respostas para "onde"** (`altOnde`): dentro das UCs do mapa, em UC que não está no mapa, fora de qualquer UC. O mapa abre só com as estaduais, e foco em UC federal não é "fora de UC".
+- **Dia sem dado não vira zero**: a série cobre só o período carregado, e a do DETER para na última imagem publicada. Consulta que falha diz que falhou (`_alt.erro`).
+- `_filtrarAlertas()` e `_filtrarFocos()` são a única definição do que está no mapa (desenho, legenda e resumo).
+- **BDQueimadas no mapa sai de `alertas_ambientais`** (tipo `queimada`): em `focos_calor` ficam só os últimos dias dele, para o cruzamento de campo.
+- O resumo é lido com o mapa em uso: sem véu, clicar no mapa não o fecha. Dá lugar a imóvel, alerta e "Neste ponto" e volta depois; só o ✕ grava que a pessoa não quer (`siguc_resumo_alertas`).
+  No celular não abre sozinho. Painel novo que descreva o mapa segue a mesma regra.
+- Gráfico: desmatamento #166534, degradação #92400E, foco #EA580C. Nunca #166534 com #DC2626: indistinguíveis para daltônico.
+- **Coleta diária dos focos = `supabase/functions/ingest-focos/janela.ts`.** De 03/07 a 29/12/2026 ela apagava 72 horas e regravava 3 dias corridos: sumia todo dia a passagem da tarde (a temporada de 2026
+  ficou com 1.390 focos). Agora só troca o que a fonte devolveu, satélite por satélite; resposta vazia ou pela metade não apaga nada; foco igual não troca de id. Recarregar um período:
+  `{ "desde": …, "ate": … }` na função (até 31 dias por vez). O Suomi NPP parou de mandar dado em 02/11/2026: a série de anos (`vw_focos_linha_tempo`) depende dele.
+- Guardas: `tests/mapa-resumo-painel.test.js` (9), `tests/ingest-focos.test.js` (5), `tests/mapa-recorte.test.js`; dados inventados em `tests/fixtures/mapa-alertas.js`.
 
 ## Regra do sistema — relatório "CAR na UC" (DEUC › CAR nas UCs, migration 350)
 Aba "CAR na UC" em `pages/relatorios.html` (a página ganhou abas; a
@@ -2401,10 +2387,7 @@ Mesma família da armadilha da barra do Frota: um ancestral muda as
 regras de renderização dos descendentes. Elemento novo que precise
 aparecer no imersivo = ficar na faixa acima de 300 e NÃO virar irmão
 de um elemento em fullscreen.
-No imersivo as gavetas da direita (`.malerta-panel` — resumo e análise
-por alerta) usam a geometria do drawer "Exibição" (recuo 14px, cantos
-arredondados) e se ALTERNAM com ele (`_setDrawer` / `abrirResumoAlertas`):
-disputam o mesmo canto.
+Os painéis da direita (imóvel, zona, alerta, resumo) moram dentro do `.wg` e por isso já acompanham a tela cheia.
 Guarda: `tests/mapa-telacheia.test.js`. A verificação é por PIXEL de
 propósito — `checkVisibility`, `getBoundingClientRect` e
 `elementFromPoint` reportam o painel como visível nos dois bugs, porque

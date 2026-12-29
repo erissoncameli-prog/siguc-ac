@@ -229,6 +229,7 @@ function _folRecortar(v, g) {
 // ── Ler o mapa: o que está desenhado, pelo catálogo ───────────────────
 const _folPxMm = 0.24   // 1 px de traço na tela ≈ 0,24 mm na folha
 function _folCorMarcador(l) {
+  if (l.options?.corFolha) return l.options.corFolha      // a cor da legenda, quando o ícone tem várias
   const html = l.options?.icon?.options?.html || ''
   const m = String(html).match(/(?:background(?:-color)?|fill|color)\s*[:=]\s*["']?(#[0-9a-f]{3,8}|rgb\([^)]+\))/i)
   return m ? m[1] : '#1D4ED8'

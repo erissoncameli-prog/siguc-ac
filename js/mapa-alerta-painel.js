@@ -85,7 +85,6 @@ function abrirAnaliseAlertaMapa(chave) {
   if (!a._lat || !a._lng) { toast('Este alerta está sem a posição.', 'error'); return }
   try { mapaL.closePopup() } catch (e) { }
   cpnFecharOutros('alerta'); _alpLimpar()
-  if (typeof _resumoAberto !== 'undefined' && _resumoAberto) fecharResumoAlertas(false)      // os dois ficam à direita; não conta como a pessoa dispensar o resumo
   _alp.a = a; _alp.aba = 'al'
   const sev = ALP_SEV[a.severidade]
   _alpParte('cab').innerHTML = `<div class="cpn-cab-l"><h2>${cpnEsc(alpTipo(a))}</h2><button type="button" class="wg-btn-ic" data-alp="fechar" title="Fechar" aria-label="Fechar o painel do alerta">${bico('x')}</button></div>

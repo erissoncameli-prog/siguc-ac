@@ -91,11 +91,15 @@ function mapaCatalogoRegistrar(mapa) {
     },
   })
   C.registrar({
-    id: 'alertas', grupo: 'monitoramento', nome: 'Alertas de desmatamento (DETER)', fonte: 'INPE · DETER', tipo: 'pontos',
+    id: 'alertas', grupo: 'monitoramento', nome: 'Alertas do DETER', fonte: 'INPE · DETER', tipo: 'pontos',
     ligada: () => !!(_alertasAtivo && _alertasLayer),
     ligar: on => toggleAlertasMapa(!!on),
     camadas: () => [_alertasLayer],
-    legenda: () => [{ simbolo: 'circle', cor: '#dc2626', label: 'DETER — Desmatamento', curto: 'Alertas de desmatamento (DETER)', valor: _filtrarAlertas().length, unidade: 'n' }],
+    legenda: () => {
+      const vis = _filtrarAlertas()
+      return [['desmatamento', 'DETER — Desmatamento', 'Desmatamento'], ['degradacao', 'DETER — Degradação da floresta', 'Degradação da floresta']]
+        .map(([t, label, curto]) => ({ simbolo: 'circle', cor: COR_ALERTA_TIPO[t], label, curto, valor: vis.filter(a => a.tipo === t).length, unidade: 'n' })).filter((i, k) => i.valor || !k)
+    },
   })
 
   C.registrar({
@@ -140,9 +144,9 @@ function mapaCatalogoRegistrar(mapa) {
     ligada: () => !!(_focosNrtAtivo && _focosNrtLayer),
     ligar: on => toggleAlertasMapa(!!on),
     camadas: () => [_focosNrtLayer],
-    legenda: () => [['FIRMS', '#7c3aed', 'Focos — FIRMS/NASA'], ['BDQUEIMADAS', '#ea580c', 'Focos — BDQueimadas/INPE']]
+    legenda: () => [['FIRMS', 'Focos — FIRMS/NASA'], ['BDQUEIMADAS', 'Focos — BDQueimadas/INPE']]
       .filter(([f]) => _alertaFiltroLer().focos.has(f) && _focosNrtMapa.some(x => x.fonte === f))
-      .map(([f, cor, label]) => ({ simbolo: 'circle', cor, label, valor: _filtrarFocos().filter(x => x.fonte === f).length, unidade: 'n' })),
+      .map(([f, label]) => ({ simbolo: 'circle', cor: _FOCO_FONTE_COR[f], label, valor: _filtrarFocos().filter(x => x.fonte === f).length, unidade: 'n' })),
   })
 
   // ── Projetos ──
