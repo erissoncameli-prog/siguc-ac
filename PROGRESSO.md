@@ -5,12 +5,15 @@
 
 ## Estado atual — 29/12/2026
 
+- **CAR no mapa, 2ª etapa (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, FALTA o "sim" do dono para ir à `main`)**: Consultar, Gerar relatório, lista das zonas e análise de alerta no
+  formato das outras telas; "Configurar" saiu e virou parte do painel do CAR no Catálogo. Regra no `CLAUDE.md`. **Migration 463 JÁ aplicada** (busca sem acento; a tela antiga segue
+  funcionando). Corrigido junto: situação da planilha na consulta, município que trazia os vizinhos, UC inteira pelo retângulo no alerta, INPE fora do ar lido como "nenhum desmatamento".
+  `docs/car/textos-para-o-juridico.md` ganhou os textos do alerta. **Fica com o visual antigo**: resumo dos alertas, painel de alertas no Catálogo e janela Nova camada.
 - **Painel do imóvel do CAR no Mapa das UCs refeito (29/12, na `main` com o "sim" do dono)**: três abas, no formato do "Neste ponto"; zona de manejo na mesma moldura.
   Corrigidos no painel e no PDF: focos (o PDF saía sempre com zero), "Dentro da UC: Não" ao carregar por município, busca do cadastro que não terminava, base de autorizações,
   situação, pequena propriedade, falha do INPE que virava "sem desmatamento". Embargos do IBAMA e do IMAC no painel. CPF com parte escondida também no PDF, no mesmo formato do
   CAR na UC. Regra no `CLAUDE.md`. Sem banco e sem app de campo.
   **Só o dono pode**: mandar `docs/car/textos-para-o-juridico.md` ao Jurídico; conferir com a conta dele.
-  **Etapa 2, com novo "sim"**: janelas Consultar, Configurar e Gerar relatório, e o painel de análise de alerta (visual antigo; a Consultar ainda mostra a situação da planilha).
   **Achado, não mudado**: `car_consultar_local` manda o CPF inteiro ao navegador, que o esconde na tela; no CAR na UC quem esconde é o banco.
 - **Organograma da SEMA cadastrado (29/12, banco e telas na `main`, com o "sim" do dono)**: a partir da imagem do organograma, com as
   decisões do dono (já em vigor; diretorias direto na Secretaria; Bioeconomia virou DIPBIO no DEFBIO; colegiados com tipo próprio). 26 dos 28 setores que existiam foram aproveitados, 61 são novos.

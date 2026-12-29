@@ -84,7 +84,7 @@ test('carrega só o que toca o polígono; "Incluir entorno" traz o retângulo; r
   await page.check('input[name="car-modo"][value="pa"]');
   await page.waitForFunction(() => document.querySelectorAll('#car-sel-pa option').length > 1);
   await page.selectOption('#car-sel-pa', SIPRA);
-  await expect(page.locator('#car-status-txt')).toContainText('3 imóvel(is) em PAE CHICO MENDES');
+  await expect(page.locator('#car-status-txt')).toContainText('3 imóveis em PAE CHICO MENDES');
   expect(await page.evaluate(() => _carFeatures.map(f => f.properties.cod_imovel).sort())).toEqual(['AC-AST-1', 'AC-IRU-1', 'AC-IRU-2']);
   await expect(page.locator('#car-pa-tipos')).toContainText('1 AST');
   await expect(page.locator('#car-pa-tipos')).toContainText('2 IRU');
@@ -93,7 +93,7 @@ test('carrega só o que toca o polígono; "Incluir entorno" traz o retângulo; r
   expect(await page.evaluate(() => _carUCAtual)).toBe('PAE CHICO MENDES');
 
   await page.check('#car-pa-bbox');
-  await expect(page.locator('#car-status-txt')).toContainText('4 imóvel(is)');
+  await expect(page.locator('#car-status-txt')).toContainText('4 imóveis em');
 
   // trocar de modo limpa o resumo do assentamento
   await page.check('input[name="car-modo"][value="uc"]');
@@ -122,7 +122,7 @@ test('botão da janela do assentamento liga a camada CAR e carrega', async ({ pa
   await page.evaluate(h => { document.body.insertAdjacentHTML('beforeend', `<div id="__pop">${h}</div>`) }, html);
   await page.click('#__pop .pa-btn-car');
   await page.waitForFunction(() => _carPaAtual === 'AC0016000' && _carFeatures.length === 3);
-  await expect(page.locator('#car-status-txt')).toContainText('3 imóvel(is)');
+  await expect(page.locator('#car-status-txt')).toContainText('3 imóveis em');
   expect(await page.evaluate(() => document.getElementById('car-toggle').checked)).toBe(true);
   expect(await page.evaluate(() => document.querySelector('input[name="car-modo"][value="pa"]').checked)).toBe(true);
   await expect(page.locator('#car-sel-pa')).toHaveValue(SIPRA);

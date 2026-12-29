@@ -72,7 +72,7 @@ function analisarProdesZona(zid) {
 
 function abrirProdesZona(f) {
   if (!f || !document.getElementById('zona-prodes-panel')) return
-  _limparProdesZonaLayers(); fecharDetalhesCAR()
+  _limparProdesZonaLayers(); cpnFecharOutros('zona')
   _zonaProdesFeatAtual = f
   const p = f.properties || {}, meta = _zonaMeta(p.zona_codigo, p._corCamada), corpo = cpnParte('zona-prodes-panel', 'corpo'), key = _zonaKey(f)
   cpnParte('zona-prodes-panel', 'cab').innerHTML = `<div class="cpn-cab-l"><h2>${cpnEsc(meta.nome || p.zona_nome || 'Zona de manejo')}</h2>
