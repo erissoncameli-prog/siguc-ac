@@ -177,8 +177,10 @@ async function cpnFocosRecentes(f) {
 }
 
 // Pontos dos focos, para desenhar. Só os anos que a contagem trouxe: série histórica e, no ano que ela
-// ainda não cobre, a coleta diária dos mesmos satélites na temporada (regra de vw_focos_linha_tempo; pela
+// ainda não cobre, a coleta diária na temporada, com um VIIRS por vez (regra de vw_focos_linha_tempo; pela
 // view a consulta por retângulo passa de 8 s, por isso as tabelas).
+// O Suomi NPP (N) foi aposentado em 02/11/2026 e o NOAA-20 (N20) entrou no lugar: a mesma data de focos_viirs_troca(), no banco
+const cpnFocoDaSerie = x => !/^N/.test(x.satelite) || (x.satelite === 'N') === (Date.parse(x.data_hora) < Date.UTC(2026, 10, 2))
 async function cpnFocosPontos(f, porAno) {
   const b = turf.bbox(f), dentro = x => { try { return turf.booleanPointInPolygon(turf.point([Number(x.lon), Number(x.lat)]), f) } catch (e) { return false } }
   const caixa = q => q.gte('lat', b[1]).lte('lat', b[3]).gte('lon', b[0]).lte('lon', b[2])
@@ -187,10 +189,10 @@ async function cpnFocosPontos(f, porAno) {
   const pts = (s.data || []).filter(dentro).map(x => ({ lat: Number(x.lat), lon: Number(x.lon), ano: Number(x.ano), data: x.acq_date, sat: /VIIRS/i.test(x.source || '') ? 'VIIRS' : 'MODIS' }))
   const tem = new Set(pts.map(p => p.ano))
   for (const { ano } of porAno.filter(a => !tem.has(a.ano))) {
-    const d = await _buscarTudo(() => caixa(db.from('focos_calor').select('id,lat,lon,satelite,data_hora').eq('fonte', 'FIRMS').in('satelite', ['N', 'Terra', 'Aqua'])
+    const d = await _buscarTudo(() => caixa(db.from('focos_calor').select('id,lat,lon,satelite,data_hora').eq('fonte', 'FIRMS').in('satelite', ['N', 'N20', 'Terra', 'Aqua'])
       .gte('data_hora', `${ano}-07-01T05:00:00Z`).lt('data_hora', `${ano}-11-05T05:00:00Z`)).order('id'))
     if (d.error) throw new Error(d.error.message)
-    ;(d.data || []).filter(dentro).forEach(x => pts.push({ lat: x.lat, lon: x.lon, ano, data: x.data_hora, sat: x.satelite === 'N' ? 'VIIRS' : 'MODIS' }))
+    ;(d.data || []).filter(x => cpnFocoDaSerie(x) && dentro(x)).forEach(x => pts.push({ lat: x.lat, lon: x.lon, ano, data: x.data_hora, sat: /^N/.test(x.satelite) ? 'VIIRS' : 'MODIS' }))
   }
   return pts
 }

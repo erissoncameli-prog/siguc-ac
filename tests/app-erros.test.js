@@ -64,6 +64,7 @@ async function saude(page, tema, resposta) {
     window.__erros = r; window.__resolvidos = []
     window.supabase.createClient = (...a) => { const c = cria(...a); return new Proxy(c, { get: (o, k) => k !== 'rpc' ? o[k] : (f, p) => {
       if (f === 'app_erros_resumo') return Promise.resolve(window.__erros ? { data: window.__erros, error: null } : { data: null, error: { message: 'Sem permissão' } })
+      if (f === 'focos_satelites_situacao') return Promise.resolve(window.__satelites ? { data: window.__satelites, error: null } : { data: null, error: { message: 'Sem permissão' } })
       if (f === 'app_erros_resolver') { window.__resolvidos.push(p); window.__erros.find(e => e.assinatura === p.p_assinatura).resolvido = true; return Promise.resolve({ data: null, error: null }) }
       return o.rpc(f, p)
     } }) }
@@ -95,4 +96,29 @@ for (const [tema, largura] of [['claro', 1280], ['escuro', 390]]) test(`Saúde d
 test('quem não administra o sistema não vê o cartão', async ({ page }) => {
   await saude(page, 'claro', null)
   await expect(page.locator('#saude-erros-card')).toBeHidden()
+})
+
+// Satélites dos focos de calor (migration 471)
+for (const [tema, largura] of [['claro', 1280], ['escuro', 390]]) test(`Saúde do Sistema (${tema}, ${largura} px): satélite em dia, parado e aposentado`, async ({ page }) => {
+  await page.setViewportSize({ width: largura, height: 900 })
+  await page.addInitScript(() => { window.__satelites = [
+    { nome: 'NOAA-20', encerrado_em: null, nota: null, ultimo_dia: '2026-12-29', coletado_em: '2026-12-29T14:15:00Z', erro: null, parado: false },
+    { nome: 'Terra e Aqua', encerrado_em: null, nota: null, ultimo_dia: '2026-12-20', coletado_em: '2026-12-20T14:15:00Z', erro: 'HTTP 500 <b>', parado: true },
+    { nome: 'Suomi NPP', encerrado_em: '2026-11-02', nota: 'Aposentado pela NOAA. O NOAA-20 entrou no lugar dele.', ultimo_dia: '2026-11-02', coletado_em: null, erro: null, parado: false }] })
+  await saude(page, tema, null)
+  const l = page.locator('#saude-satelites .saude-linha')
+  await expect(l).toHaveCount(3)
+  await expect(l.nth(0)).toContainText('Dados da NASA até 29/12/2026')
+  await expect(l.nth(0)).toContainText('Em dia')
+  await expect(l.nth(1)).toContainText('HTTP 500 <b>')
+  await expect(l.nth(1).locator('.saude-pill')).toHaveText('Parado')
+  await expect(l.nth(2)).toContainText('Último dia: 02/11/2026. Aposentado pela NOAA.')
+  await expect(l.nth(2).locator('.saude-pill')).toHaveText('Aposentado')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  if (process.env.FOTOS) await page.locator('#saude-satelites-card').screenshot({ path: `${process.env.FOTOS}/satelites-${tema}.png` })
+})
+
+test('sem acesso ou sem resposta, o cartão dos satélites não aparece', async ({ page }) => {
+  await saude(page, 'claro', null)
+  await expect(page.locator('#saude-satelites-card')).toBeHidden()
 })

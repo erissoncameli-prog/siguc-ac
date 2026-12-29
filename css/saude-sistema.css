@@ -34,6 +34,7 @@
 .st-lento, .st-manut { background: var(--alerta); }
 .st-fora { background: var(--erro); }
 .st-load { background: var(--lin-forte); animation: saude-pulse 1s ease-in-out infinite; }
+.saude-dot-parado { animation: none; }
 @keyframes saude-pulse { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
 
 .pill-ok   { background: var(--ok-bg);     color: var(--ok-txt); }

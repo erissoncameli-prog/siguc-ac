@@ -17,8 +17,8 @@
 // sempre foi (scripts/importar_focos_calor.py, MESES_FOGO), e o diário
 // é recortado na mesma janela (migration 341) para os anos baterem.
 const TL_ORIGEM_ROTULO = {
-  serie_historica: 'temporada de fogo · MODIS + VIIRS S-NPP',
-  firms_diario:    'temporada de fogo · registro diário FIRMS, MODIS + VIIRS S-NPP',
+  serie_historica: 'temporada de fogo · satélites MODIS + VIIRS',
+  firms_diario:    'temporada de fogo · registro diário FIRMS, satélites MODIS + VIIRS',
 }
 
 function _tlFmtDataCurta(iso) {

@@ -65,12 +65,12 @@
           { titulo: 'Gere o relatório', texto: '**Gerar relatório** monta o laudo do imóvel em PDF. O que ainda não foi consultado é buscado na hora.' },
           { titulo: 'Vários imóveis', texto: '**Marcar** põe o imóvel numa lista. Na aba **Marcados** sai um relatório só, com todos.', nota: 'A lista é a mesma para todos os usuários.' },
         ] },
-        { slug: 'mapa-alertas', titulo: 'Ver alertas e focos de calor', icone: 'flame', versao: 1, passos: [
+        { slug: 'mapa-alertas', titulo: 'Ver alertas e focos de calor', icone: 'flame', versao: 2, passos: [
           { titulo: 'Abra os alertas', alvo: '.wg-trilho [data-wg="tema:alertas"]', acao: 'clique', texto: 'Aqui ficam os alertas de desmatamento e os focos de calor dos últimos dias.', faca: 'clique em **Alertas**.' },
           { titulo: 'Ligue a camada', alvo: 'label:has(#alertas-toggle)', dentro: ALERTAS, texto: 'Marque a caixa para os pontos aparecerem no mapa.' },
-          { titulo: 'Escolha o período', alvo: '#alertas-dias', dentro: ALERTAS, texto: 'Com a camada ligada, escolha de quantos dias quer ver. Conta pela data em que o alerta aconteceu.' },
-          { titulo: 'Dentro ou fora das UCs', alvo: '[name="alerta-loc"]', dentro: ALERTAS, texto: 'Dá para ver tudo, só o que está dentro das UCs ou só o que está fora.' },
-          { titulo: 'Veja o resumo', alvo: '[onclick="abrirResumoAlertas()"]', dentro: ALERTAS, texto: 'O **resumo** conta e desenha em gráficos o que está no mapa, com os filtros que você escolheu.' },
+          { titulo: 'Escolha o período', alvo: '#alertas-dias', dentro: ALERTAS, texto: 'Com a camada ligada, escolha de quantos dias quer ver. No desmatamento, conta a data da imagem de satélite. Os focos têm o próprio período, mais abaixo.', nota: 'O INPE publica com dias de atraso: a última imagem pode ser de semanas atrás.' },
+          { titulo: 'Dentro ou fora das UCs', alvo: '[name="alerta-loc"]', dentro: ALERTAS, texto: 'Dá para ver tudo, só o que está dentro das UCs que aparecem no mapa ou só o que está fora de qualquer UC.' },
+          { titulo: 'Veja o resumo', alvo: '[onclick="abrirResumoAlertas()"]', dentro: ALERTAS, texto: 'O **resumo** abre à direita e segue os filtros. Mostra o desmatamento, a degradação da floresta e os focos, cada um separado por dentro e fora de UC.', nota: 'FIRMS e BDQueimadas veem o mesmo fogo: não some um com o outro.' },
           { titulo: 'Abra um alerta', texto: 'Clique num ponto do mapa para ver a data, a área e a fonte. Dali dá para criar um projeto de acompanhamento.' },
           { titulo: 'Analise um alerta', texto: 'Clique num alerta e em **Analisar**. **No alerta** mostra embargo, autorização e o que verificar. **Em volta** mostra o desmatamento e os focos até 5 km.', nota: 'Quando o INPE não responde, o painel avisa. Isso não quer dizer que não houve desmatamento.' },
         ] },

@@ -17,7 +17,6 @@
 <script src="../js/foto-otimizar.js"></script>
 <script src="../js/config-sistema.js"></script>
 <script src="../js/layout.js"></script>
-<script src="../js/mapa-recorte.js"></script>
 <script src="../js/fotos-privadas.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
@@ -272,7 +271,7 @@
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Focos de calor por município</div>
           <div class="rhb-auto" id="rhb-auto-focos">Carregando...</div>
-          <p class="rhb-hint rh-mt6">Automático — focos_calor classificado por município (ponto-em-polígono contra o limite de cada município), acumulado do mês e do ano corrente.</p>
+          <p class="rhb-hint rh-mt6">Automático: total do ano e do mês até a data da edição, pelo município onde cada foco caiu. ${esc(RH_BOLETIM_FOCOS_FONTE)}</p>
         </div>
 
         ${blocoImagem('mapa-risco', 'Risco de fogo — mapa do estado (upload — gerado no QGIS)', b.mapa_risco_fogo_url, 'f-texto-risco', 'Leitura do mapa', b.texto_risco_fogo)}
@@ -315,15 +314,6 @@
   }
 
   // ── Blocos automáticos (preview na tela) ─────────────────────────
-  let _municipiosPromise = null
-  function garantirMunicipios() {
-    if (!_municipiosPromise) {
-      _municipiosPromise = fetch('../data/municipios_acre.geojson').then(r => r.json()).then(gj => geoMunicipiosPreparar(gj))
-        .catch(e => console.warn('[rh-boletim] municípios indisponíveis:', e.message))
-    }
-    return _municipiosPromise
-  }
-
   async function calcularDiario(data) {
     const { data: linhas, error } = await db.rpc('rh_relatorio_diario', { p_data: data })
     if (error) throw error
@@ -337,11 +327,6 @@
     const porId = {}
     ;(estacoes || []).forEach(e => { porId[e.id] = { nome: e.nome } })
     return rhBoletimChuvaAcumulada(medicoes, porId)
-  }
-
-  async function calcularFocos(data) {
-    await garantirMunicipios()
-    return rhBoletimFocos(db, data)
   }
 
   async function calcularQualidadeAr() {
@@ -374,7 +359,7 @@
     } catch (e) { elChuva.textContent = 'Não foi possível calcular: ' + e.message }
 
     try {
-      const focos = await calcularFocos(data)
+      const focos = await rhBoletimFocos(db, data)
       window._rhbCtxFocos = focos
       elFocos.innerHTML = `<div class="rh-mb6">${esc(focos.anual.texto)}</div><div>${esc(focos.mensal.texto)}</div>`
     } catch (e) { elFocos.textContent = 'Não foi possível calcular: ' + e.message }

@@ -86,7 +86,7 @@ test('alertas: 30 dias pela data do aviso, sem corte em 1.000, e o período muda
   await page.evaluate(async () => { wgAbrirTema('alertas'); await toggleAlertasMapa(true) });
   expect(await page.evaluate(() => _alertasMapa.length)).toBe(1250);
   expect(await page.evaluate(() => _alertasMapa.some(a => a.id === 'velho'))).toBe(false);
-  await expect(page.locator('#alertas-mapa-stat')).toContainText('1250 alertas exibidos · o mais recente é de');
+  await expect(page.locator('#alertas-mapa-stat')).toContainText('1.250 alertas no mapa, o mais recente de');
   await page.selectOption('#alertas-dias', '7');
   await page.waitForFunction(() => _alertasMapa.length < 1250);
   const n = await page.evaluate(() => _alertasMapa.length);

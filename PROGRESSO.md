@@ -10,6 +10,14 @@
   Testado no banco de teste e nas telas, com contraprova. **Próximo passo**: perguntar ao dono se pode ir ao ar; com o "sim", aplicar a 473 (em partes), conferir com contas reais numa transação desfeita e só então
   juntar à `main`. Muda a versão do app Pesquisa em campo (10), que usa o mesmo leitor de QR.
   **Só o dono pode**: dizer quem participa da comissão, perguntar à DAF se ela precisa de portaria e testar a câmera num celular de verdade.
+- **Alertas e focos no mapa, 3ª etapa (29/12, na `main` com o "sim" do dono)**: painel de Alertas do Catálogo e Resumo refeitos no formato das outras telas. Regra no `CLAUDE.md`. Sem migration e
+  sem app de campo. A coleta de focos foi consertada e 2026 recarregado pela outra sessão (item abaixo); aqui só se conferiu: de 10 a 14/09 o Suomi NPP tem 1.562 focos no banco, o mesmo que na NASA.
+  **Fica com o visual antigo**: a janela Nova camada.
+- **Focos de calor corrigidos (29/12, na `main` com o "sim" do dono)**: a coleta diária perdia a tarde do dia mais antigo, todo dia. A temporada de 2026 mostrava 1.390 focos e teve **19.285** (2025: 14.527).
+  2026 foi buscado de novo na NASA desde 1º de janeiro (o que havia antes está em `focos_calor_copia_471`, sem acesso pelo sistema: apagar depois de conferido). O satélite Suomi NPP foi aposentado
+  pela NOAA em 02/11/2026; o NOAA-20 entra no lugar dele a partir daí, e os anos publicados não mudam (decisão do dono). Satélite que para agora avisa no sino e em Saúde do Sistema.
+  O **Boletim do Tempo** conta só a NASA/FIRMS, todos os satélites (decisão do dono), e diz isso na tela e no PDF. Regra no `CLAUDE.md`. **Migration 471 JÁ aplicada.** Nenhum app de campo muda.
+  **Achado, fora desta entrega**: as imagens diárias da NASA no mapa não carregam (o endereço que usamos é recusado).
 - **Chamados de TI, etapa 3 (29/12, na `main` com o "sim" do dono)**: aba Painel para quem atende, com relatório em PDF e Excel. **Migration 472 JÁ aplicada** (o 471 ficou com os focos de calor, de outra
   sessão) e conferida: as três funções iguais às testadas e o caminho com contas reais numa transação desfeita. A numeração voltou ao começo: o primeiro chamado sai TI-0001. Nenhum app de campo muda de versão.
   As peças de gráfico do Painel de reuniões viraram arquivos comuns (`js/painel-pecas.js`, `js/painel-pdf.js`), sem mudar o que ele mostra. A comparação por quem atendeu ficou, por decisão do dono. Resta a
@@ -51,7 +59,7 @@
 - **CAR no mapa, 2ª etapa (29/12, na `main` com o "sim" do dono)**: Consultar, Gerar relatório, lista das zonas e análise de alerta no
   formato das outras telas; "Configurar" saiu e virou parte do painel do CAR no Catálogo. Regra no `CLAUDE.md`. **Migration 465 JÁ aplicada** (busca sem acento, no banco com o nome `463_car_busca_sem_acento`; a tela antiga segue
   funcionando). Corrigido junto: situação da planilha na consulta, município que trazia os vizinhos, UC inteira pelo retângulo no alerta, INPE fora do ar lido como "nenhum desmatamento".
-  `docs/car/textos-para-o-juridico.md` ganhou os textos do alerta. **Fica com o visual antigo**: resumo dos alertas, painel de alertas no Catálogo e janela Nova camada.
+  `docs/car/textos-para-o-juridico.md` ganhou os textos do alerta. **Fica com o visual antigo**: a janela Nova camada.
 - **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
   Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
   **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante

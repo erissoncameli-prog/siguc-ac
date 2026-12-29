@@ -64,6 +64,7 @@
         if (sub === 'solicitacao_titular' || sub === 'lgpd_revisao_anual') return appState.perfil === 'super_admin' ? p + 'configuracoes.html' : null;   // só ele abre o menu Sistema
         if (sub === 'ficha_devolvida') return p + 'socio-app.html';                 // Socioeconômico: quem corrige é o entrevistador, no app
         if (/^acesso_(pedido|sem_gestor|aprovado|recusado|revogado)$/.test(sub)) return p + 'socio-questionarios.html?ver=pedidos';
+        if (sub === 'focos_satelite') return appState.perfil === 'super_admin' ? p + 'saude-sistema.html' : null;
         if (sub === 'credenciamento_vencimento') return appState.perfil === 'super_admin' ? p + 'estrutura-organizacional.html?ver=credenciamentos' : null;
         return null;
       default: return null;

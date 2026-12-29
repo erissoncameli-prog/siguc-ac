@@ -27,6 +27,7 @@
 // nada ali, ou seja, sumiu.
 
 const { test, expect } = require('@playwright/test');
+const { PONTO, alerta, abrirAlertas } = require('./fixtures/mapa-alertas.js');
 
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:5500';
 
@@ -65,31 +66,24 @@ async function entrarImersivo(page) {
   await page.waitForTimeout(700); // animação mapa-fs-in (.28s) + fullscreen
 }
 
-test('painel-resumo continua PINTADO em tela cheia', async ({ page }) => {
-  await prepararMapa(page);
-  await page.evaluate(() => { window._alertasAtivo = false; window.abrirResumoAlertas(); });
-  await page.waitForFunction(() => {
-    const t = getComputedStyle(document.getElementById('resumo-panel')).transform;
-    return t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)';
-  }, null, { timeout: 5_000 });
-
-  await entrarImersivo(page);
-
-  const { width, height } = page.viewportSize();
-  const cx = Math.round(width - 120);          // dentro do painel (direita)
-  const cy = Math.round(height / 2);
-  const fundoX = Math.round(width * 0.25);     // área do mapa, longe do painel
-
-  const noPainel = await pixel(page, cx, cy);
-  const noFundo  = await pixel(page, fundoX, cy);
-
-  // O painel é branco; o fundo imersivo é #0A1A0F. Se o painel tivesse
-  // sumido, os dois recortes seriam idênticos.
-  expect(noPainel.equals(noFundo),
-    'o painel-resumo não pintou nada em tela cheia — voltou a ficar fora da top layer ou abaixo do wrapper').toBe(false);
-
-  // E o painel segue aberto (não foi só um efeito de fechar sozinho).
-  await expect(page.locator('#resumo-panel')).toHaveClass(/aberto/);
+test('o resumo dos alertas continua PINTADO em tela cheia', async ({ page }) => {
+  await abrirAlertas(page, { deter: [alerta('desmatamento', 'baixa', 10, 3, PONTO.fora)] });
+  await expect(page.locator('#resumo-panel')).toBeVisible();
+  await page.locator('.wg-topo').getByRole('button', { name: 'Tela cheia' }).click();
+  await page.waitForFunction(() => document.body.classList.contains('mapa-imersivo'), null, { timeout: 5_000 });
+  await page.waitForTimeout(700); // animação mapa-fs-in (.28s) + fullscreen
+  const r = await page.locator('#resumo-panel').boundingBox();
+  // dentro do painel, com e sem ele: bytes iguais = não pintou nada ali
+  const x = Math.round(r.x + r.width / 2), y = Math.round(r.y + r.height - 30);
+  const com = await pixel(page, x, y);
+  await page.evaluate(() => { document.getElementById('resumo-panel').style.visibility = 'hidden' });
+  const sem = await pixel(page, x, y);
+  await page.evaluate(() => { document.getElementById('resumo-panel').style.visibility = '' });
+  expect(com.equals(sem), 'o resumo não pintou nada em tela cheia — voltou a ficar fora da top layer ou abaixo do wrapper').toBe(false);
+  // com ele aberto, o Esc é dele; a tela cheia só sai na tecla seguinte
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#resumo-panel')).toBeHidden();
+  expect(await page.evaluate(() => document.body.classList.contains('mapa-imersivo'))).toBe(true);
 });
 
 test('tela cheia é pedida na raiz do documento, não no wrapper', async ({ page }) => {
@@ -113,10 +107,10 @@ test('wrapper imersivo não enterra a faixa de z-index dos painéis', async ({ p
 
   const z = await page.evaluate(() => {
     const w = document.querySelector('.mapa-wrapper');
-    // Consultar, Gerar relatório e projeto nascem ao abrir: aqui basta a moldura deles (o painel do imóvel, da zona e do
-    // alerta mora dentro do mapa, tests/mapa-car-painel.test.js)
+    // Consultar, Gerar relatório e projeto nascem ao abrir: aqui basta a moldura deles (o painel do imóvel, da zona, do
+    // alerta e o resumo moram dentro do mapa, tests/mapa-car-painel.test.js)
     document.body.insertAdjacentHTML('beforeend', '<div id="t-car-ov" class="modal-overlay car-ov"></div><div id="t-pj-ov" class="modal-overlay pj-ov"></div>');
-    const alvos = ['resumo-panel', 'modal-nova-camada', 't-car-ov', 't-pj-ov'];
+    const alvos = ['modal-nova-camada', 't-car-ov', 't-pj-ov'];
     return {
       wrapper: parseInt(getComputedStyle(w).zIndex, 10),
       painefs: alvos.map(id => {
@@ -126,39 +120,9 @@ test('wrapper imersivo não enterra a faixa de z-index dos painéis', async ({ p
     };
   });
 
-  expect(z.painefs.length).toBe(4);
+  expect(z.painefs.length).toBe(3);
   for (const p of z.painefs) {
     expect(p.z, `${p.id} (z=${p.z}) precisa ficar acima do wrapper imersivo (z=${z.wrapper})`)
       .toBeGreaterThan(z.wrapper);
   }
-});
-
-test('no imersivo, resumo e drawer "Exibição" se alternam', async ({ page }) => {
-  await prepararMapa(page);
-  // O drawer só existe no layout real; onde ele não foi montado,
-  // injeta a casca que _setDrawer manipula.
-  await page.evaluate(() => {
-    if (!document.querySelector('.mapa-painel-wrap')) {
-      const d = document.createElement('div');
-      d.className = 'mapa-painel-wrap';
-      document.querySelector('.mapa-wrapper').appendChild(d);
-    }
-  });
-  await entrarImersivo(page);
-
-  await page.evaluate(() => { window._alertasAtivo = false; window.abrirResumoAlertas(); });
-  await expect(page.locator('#resumo-panel')).toHaveClass(/aberto/);
-
-  // Abrir o drawer fecha o resumo…
-  await page.evaluate(() => window._setDrawer(true));
-  await expect(page.locator('#resumo-panel')).not.toHaveClass(/aberto/);
-  expect(await page.evaluate(() => document.querySelector('.mapa-painel-wrap').classList.contains('drawer-aberto'))).toBe(true);
-
-  // …e reabrir o resumo fecha o drawer.
-  await page.evaluate(() => window.abrirResumoAlertas());
-  await expect(page.locator('#resumo-panel')).toHaveClass(/aberto/);
-  expect(await page.evaluate(() => document.querySelector('.mapa-painel-wrap').classList.contains('drawer-aberto'))).toBe(false);
-
-  // Fechar o resumo pela alternância NÃO grava "não quero mais ver".
-  expect(await page.evaluate(() => localStorage.getItem('siguc_resumo_alertas'))).not.toBe('0');
 });

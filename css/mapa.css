@@ -429,26 +429,6 @@ body.mapa-imersivo .page-body{animation:none!important;transform:none!important;
 .nc-drop-icon{font-size:24px;margin-bottom:4px;}
 .nc-drop-txt{font-size:11px;color:var(--cinza-500);}
 .nc-drop-tipos{font-size:10px;color:var(--cinza-400);margin-top:3px;}
-/* Painel análise alerta */
-.malerta-panel{position:fixed;top:0;right:0;width:400px;height:100vh;background:#fff;z-index:650;display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.4,0,.2,1);overflow:hidden;min-width:280px;max-width:600px;transform:translateX(100%);}
-.malerta-panel.aberto{transform:translateX(0);box-shadow:-4px 0 32px rgba(0,0,0,.22);}
-/* No imersivo as gavetas da direita (resumo e análise por alerta) usam
-   a mesma geometria do drawer "Exibição", com quem disputam o canto:
-   recuadas 14px e com cantos arredondados. Sem isto elas encostam na
-   borda enquanto todo o resto do modo é recuado, e parece quebrado.
-   O deslocamento de saída ganha +28px para a gaveta sumir por
-   completo apesar do recuo — mesma conta do .mapa-painel-wrap. */
-body.mapa-imersivo .malerta-panel{top:64px;right:14px;bottom:14px;height:auto;border-radius:16px;transform:translateX(calc(100% + 28px));}
-body.mapa-imersivo .malerta-panel.aberto{transform:none;box-shadow:0 14px 44px rgba(10,26,15,.34);}
-/* Alça de redimensionar da gaveta lateral. O painel-resumo fica sobre
-   o mapa sem overlay, então quem está lendo precisa poder estreitá-lo
-   para ver o que está embaixo. */
-.painel-resize{position:absolute;left:0;top:0;bottom:0;width:7px;cursor:ew-resize;z-index:5;background:transparent;touch-action:none;}
-.painel-resize:hover,.painel-resize.arrastando{background:linear-gradient(90deg,rgba(31,78,44,.28),transparent);}
-/* Em tela estreita a gaveta não pode passar da viewport. */
-@media(max-width:520px){.malerta-panel{width:100vw !important;min-width:0;max-width:100vw;}.painel-resize{display:none;}}
-.malerta-body{flex:1;overflow-y:auto;padding:14px 16px;}
-
 /* ── Mesa (Onda D): cabeçalho da página no tema; a ferramenta do mapa é ilha clara ── */
 body.mesa .mapa-container.mesa-claro { color:var(--txt); }
 body.mesa .btn-mapa-fs { background:var(--sup); color:var(--txt); border-color:var(--lin); }
