@@ -62,6 +62,7 @@
         { titulo: 'Duas visões', alvo: '[onclick="fapTrocar()"]', texto: 'O Painel abre na **visão da gestão**, mais direta. **Mesa de controle** traz cada item e o que pede atenção.' },
         { titulo: 'Financeiro e físico', texto: '**Financeiro** é quanto já foi pago. **Físico** é quanto do trabalho está pronto. Os dois não precisam andar juntos.' },
         { titulo: 'Um produto não cobre o outro', texto: 'O saldo de um produto não pode ser usado em outro.' },
+        { titulo: 'Bens', texto: 'A aba **Bens** mostra, item por item, o que foi comprado e já tem ficha no Patrimônio. Se um item não gera bem (um serviço, por exemplo), diga isso ao editar o item.' },
         { titulo: 'Pagamentos incompletos', texto: 'Quando falta importar um relatório do SICAF, a tela avisa. Até lá, o valor pago aparece menor do que é.' },
       ],
       palavras: ['sicaf', 'empenho', 'sei'],

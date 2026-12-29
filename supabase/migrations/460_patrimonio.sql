@@ -879,7 +879,7 @@ BEGIN
   FOR b IN SELECT * FROM pat_bens WHERE situacao = 'emprestado' AND (devolver_ate IN (h, h + 3) OR (devolver_ate < h AND (h - devolver_ate) % 7 = 1))
        AND NOT EXISTS (SELECT 1 FROM notificacoes x WHERE x.meta->>'subtipo' = 'patrimonio_prazo' AND x.meta->>'bem_id' = pat_bens.id::text AND x.criado_em > now() - interval '20 hours') LOOP
     PERFORM _pat_avisar(ARRAY[b.responsavel_id], 'patrimonio_prazo', CASE WHEN b.devolver_ate < h THEN 'Devolução atrasada: ' WHEN b.devolver_ate = h THEN 'Devolver hoje: ' ELSE 'Devolver em 3 dias: ' END || b.descricao || ' (' || b.codigo || ')', 'O prazo do empréstimo é ' || to_char(b.devolver_ate, 'DD/MM/YYYY') || '. Entregue ao gestor do patrimônio.', b.id);
-    IF b.devolver_ate < h THEN PERFORM _pat_avisar(_pat_gestores(), 'patrimonio_prazo', 'Empréstimo atrasado: ' || b.descricao || ' (' || b.codigo || ')', 'Está com ' || _pat_nome(b.responsavel_id) || ' e o prazo era ' || to_char(b.devolver_ate, 'DD/MM/YYYY') || '.', b.id); END IF;
+    IF b.devolver_ate < h THEN PERFORM _pat_avisar(_pat_gestores(), 'patrimonio_atraso', 'Empréstimo atrasado: ' || b.descricao || ' (' || b.codigo || ')', 'Está com ' || _pat_nome(b.responsavel_id) || ' e o prazo era ' || to_char(b.devolver_ate, 'DD/MM/YYYY') || '.', b.id); END IF;
     n := n + 1;
   END LOOP;
   FOR t IN SELECT * FROM pat_termos WHERE situacao = 'aguardando' AND h - (criado_em AT TIME ZONE 'America/Rio_Branco')::date IN (3, 7, 14)

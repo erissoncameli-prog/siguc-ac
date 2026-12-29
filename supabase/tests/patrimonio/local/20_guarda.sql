@@ -44,7 +44,7 @@ SELECT eu(15); SELECT termo('t4', ARRAY[4, 5], 6, jsonb_build_object('tipo', 'em
 SELECT ok(f(4)->>'situacao' = 'emprestado' AND (f(4)->>'devolver_ate')::date = _pat_hoje() + 3 AND td('t4')->>'texto' LIKE '%até ' || to_char(_pat_hoje() + 3, 'DD/MM/YYYY') || '%', 'empréstimo guarda o prazo');
 SELECT eu(0); SELECT ok(pat_lembretes() = 2 AND avisos(6, 'patrimonio_prazo') = 2 AND pat_lembretes() = 0, 'lembra 3 dias antes, uma vez');
 UPDATE pat_bens SET devolver_ate = _pat_hoje() - 1 WHERE id = bem(4); UPDATE pat_bens SET devolver_ate = _pat_hoje() + 10 WHERE id = bem(5); UPDATE notificacoes SET criado_em = criado_em - interval '2 days';
-SELECT ok(pat_lembretes() = 1 AND avisos(6, 'patrimonio_prazo') = 3 AND avisos(15, 'patrimonio_prazo') = 1, 'atrasou: avisa a pessoa e o gestor');
+SELECT ok(pat_lembretes() = 1 AND avisos(6, 'patrimonio_prazo') = 3 AND avisos(15, 'patrimonio_atraso') = 1, 'atrasou: avisa a pessoa e o gestor');
 -- ── aviso de quem está com o bem ──
 SELECT eu(4); SELECT recusa('SELECT pat_pedir(bem(1), ''problema'', ''Tela quebrou'')', 'Só quem está', 'colega não avisa pelo outro');
 SELECT eu(3); SELECT pat_pedir(bem(1), 'problema', 'A tela quebrou'); SELECT eu(15); SELECT ok(f(1)->'pedido'->>'texto' = 'A tela quebrou' AND avisos(15, 'patrimonio_pedido') = 1 AND avisos(7, 'patrimonio_pedido') = 1 AND avisos(11, 'patrimonio_pedido') = 0, 'o problema chega a quem cuida do patrimônio');

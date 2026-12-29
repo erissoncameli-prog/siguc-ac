@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
 <link rel="stylesheet" href="../css/fundo-amazonia.css">
+<link rel="stylesheet" href="../css/patrimonio.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -21,6 +22,11 @@
 <script src="../js/fundo-amazonia-relatorio.js"></script>
 <script src="../js/fundo-amazonia-relatorio-tela.js"></script>
 <script src="../js/fundo-amazonia-painel.js"></script>
+<script src="../js/lista-detalhe.js"></script>
+<script src="../js/baixar-arquivo.js"></script>
+<script src="../js/patrimonio.js"></script>
+<script src="../js/patrimonio-projeto.js"></script>
+<script src="../js/patrimonio-arquivos.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
@@ -30,7 +36,7 @@
 // js/fundo-amazonia-relatorio-tela.js, aba Painel em
 // js/fundo-amazonia-painel.js, banco nas migrations 384 e 385).
 // Estado da tela no endereço: #aba=&prod=&ver=mesa (painel: gestão ou mesa)
-const FA_ABAS = [['painel', 'Painel'], ['itens', 'Itens'], ['processos', 'Processos'], ['pagamentos', 'Pagamentos'], ['prazos', 'Prazos'], ['relatorio', 'Relatório']]
+const FA_ABAS = [['painel', 'Painel'], ['itens', 'Itens'], ['processos', 'Processos'], ['pagamentos', 'Pagamentos'], ['bens', 'Bens'], ['prazos', 'Prazos'], ['relatorio', 'Relatório']]
 const _fa = { d: null, c: null, aba: 'painel', prod: '', ver: '' }
 const faBRL = v => formatBRL(Number(v || 0))
 const faPct = v => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(v)}%`
@@ -93,7 +99,7 @@ function faAcoesHTML(emitir) {
 function faRender() {
   const { c, d } = _fa, painel = _fa.aba === 'painel', gestao = painel && !_fa.ver
   const foco = document.activeElement?.dataset?.foco   // a tela é redesenhada: devolve o foco ao mesmo botão
-  const corpo = { painel: fapHTML, itens: faItensHTML, processos: faProcessosHTML, pagamentos: faPagamentosHTML, prazos: faPrazosHTML, relatorio: faRelatorioHTML }[_fa.aba]()
+  const corpo = { painel: fapHTML, itens: faItensHTML, processos: faProcessosHTML, pagamentos: faPagamentosHTML, bens: () => `<div id="fam-bens">${skeletonBlocoHTML(6)}</div>`, prazos: faPrazosHTML, relatorio: faRelatorioHTML }[_fa.aba]()
   // Na visão da gestão o título e os botões ficam na abertura (fapGestaoHTML).
   document.getElementById('fam').innerHTML = `
     <div class="fam-topo"><div class="mesa-abas" role="tablist" aria-label="Partes do controle" onkeydown="faTeclaAba(event)">${FA_ABAS.map(([id, r]) =>
@@ -104,6 +110,7 @@ function faRender() {
     ${d.pode_editar ? '<input type="file" id="fam-arquivo" accept="application/pdf,.pdf" hidden onchange="faImportar(this)">' : ''}
     <div class="fam-corpo" id="fam-corpo" role="tabpanel" aria-labelledby="fam-aba-${_fa.aba}">${corpo}</div>`
   fapPronto()
+  if (_fa.aba === 'bens') patAbaProjeto(document.getElementById('fam-bens'), 'fundo-amazonia')   // js/patrimonio-projeto.js
   if (foco) document.querySelector(`#fam [data-foco="${foco}"]`)?.focus({ preventScroll: true })
 }
 
@@ -258,7 +265,7 @@ function faEditarFisico(cod) {
 function faEditarItem(cod) {
   const i = _fa.d.itens.find(x => x.codigo === cod)
   faJanela(`${cod} ${i.descricao}`, [['situacao', 'Situação', Object.entries(FAM_SITUACOES), i.situacao], ['responsavel', 'Responsável', 'text', i.responsavel],
-    ['pago_anterior', 'Pago em ano sem relatório importado (R$)', 'number', i.pago_anterior], ['pago_anterior_ano', 'Ano desse pagamento', 'number', i.pago_anterior_ano], ['observacao', 'Observação', 'textarea', i.observacao]],
+    ['gera_bem', 'O que é comprado aqui vira bem do patrimônio?', [['true', 'Sim'], ['false', 'Não']], String(!!i.gera_bem)], ['pago_anterior', 'Pago em ano sem relatório importado (R$)', 'number', i.pago_anterior], ['pago_anterior_ano', 'Ano desse pagamento', 'number', i.pago_anterior_ano], ['observacao', 'Observação', 'textarea', i.observacao]],
   v => db.from('fa_itens').update({ ...v, pago_anterior: v.pago_anterior || 0 }).eq('codigo', cod).select('codigo'))
 }
 function faEditarProcesso(id) {

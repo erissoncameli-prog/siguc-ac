@@ -54,7 +54,7 @@ function _pateDestinos(v) {
   const op = (x, r) => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(r)}</option>`
   if (PATE.origem !== 'projeto') return op(PATE_BEM, 'É bem do patrimônio') + op(PATE_CONSUMO, 'Consumo, não vira bem')
   return op('', 'Escolha o item do projeto…') + op(PATE_CONSUMO, 'Consumo, não vira bem') + PAT.d.projetos.filter(p => p.ativo).map(p => {
-    const l = PATE.itens[p.codigo] || [], um = i => op(`${p.codigo}|${i.item}`, `${i.item} ${i.nome}`)
+    const l = PATE.itens[p.codigo] || [], um = i => op(`${p.codigo}|${i.item}`, `${i.item} ${i.nome} (${p.nome})`)
     if (!p.itens) return `<optgroup label="${esc(p.nome)}">${op(`${p.codigo}|`, p.nome)}</optgroup>`
     return `<optgroup label="${esc(p.nome)}">${l.filter(i => i.gera_bem).map(um).join('')}</optgroup>${l.some(i => !i.gera_bem) ? `<optgroup label="${esc(p.nome)}, outros itens">${l.filter(i => !i.gera_bem).map(um).join('')}</optgroup>` : ''}`
   }).join('')

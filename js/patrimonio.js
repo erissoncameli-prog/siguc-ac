@@ -23,6 +23,7 @@ const PAT_TERMO = { aguardando: 'esperando aceite', aceito: 'aceito', recusado: 
 
 const patQtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 const patDia = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : ''
+const patQuando = s => new Date(s).toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco', dateStyle: 'short', timeStyle: 'short' })   // documento: hora do Acre e ano com 4 números
 const patBRL = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 // "1.234,56", "1234.56" ou "1234,5" → número. NaN = não dá para ler.
 function patNumero(t) {
@@ -31,6 +32,11 @@ function patNumero(t) {
   return Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s)
 }
 const patProjeto = v => v ? v.nome + (v.item ? `, item ${v.item}` : '') : ''
+// O total de um projeto só conta o que ELE pagou; bem de outra origem usado nele é dito à parte.
+function patSoma(rel) {
+  const seus = rel.projeto ? rel.bens.filter(b => b.compra && b.compra.projeto === rel.projeto.codigo) : rel.bens, soma = k => seus.reduce((s, b) => s + Number(b[k] || 0), 0), outros = rel.bens.length - seus.length
+  return { n: seus.length, outros, valor: soma('valor'), hoje: soma('valor_hoje'), texto: patQtd(seus.length, 'bem', 'bens') + (rel.projeto ? (seus.length === 1 ? ' comprado' : ' comprados') + ' pelo projeto' : ''), tambem: outros ? `O projeto também usa ${patQtd(outros, 'bem', 'bens')} de outra origem, fora desta soma.` : '' }
+}
 const patNome = d => [d.descricao, d.marca, d.modelo].filter(Boolean).join(' ')
 
 // ── Grupo de cada linha: o que fazer primeiro. Cada bem cai em um só. ──
@@ -61,7 +67,7 @@ function patDica(p, plano) {
 }
 
 function patSit(d, hoje) {
-  if (patDoPlano(d)) return { rotulo: patQuanto(d), nivel: 'alerta' }
+  if (patDoPlano(d)) return { rotulo: d.quantidade == null ? 'Conferir nas notas' : patQuanto(d) + ' sem ficha', nivel: 'alerta' }
   if (d.termo && !d.responsavel) return { rotulo: 'Esperando aceite', nivel: 'info' }
   if (d.situacao === 'emprestado' && d.devolver_ate < hoje) return { rotulo: 'Devolução atrasada', nivel: 'erro' }
   return PAT_SITUACAO[d.situacao]
@@ -119,4 +125,4 @@ function patSugerir(linha, plano) {
 // Cada unidade com o próprio número: "SEMA-000012" → posição do bem na lista, ou o código vindo do QR
 const patCodigo = t => { const m = /SEMA-?0*(\d+)/i.exec(String(t || '')); return m ? 'SEMA-' + m[1].padStart(6, '0') : '' }
 
-if (typeof module !== 'undefined') module.exports = { PAT_VEZ, PAT_SITUACAO, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSugerir, patCodigo, patQuanto, patBRL, patDia }
+if (typeof module !== 'undefined') module.exports = { PAT_VEZ, PAT_SITUACAO, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }

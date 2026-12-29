@@ -1,0 +1,74 @@
+// Ajuda — Patrimônio: Controle de bens e Meus bens.
+// Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
+;(function () {
+  const { aba, ficha, salvar: SALVAR } = SigucAjuda.pecas
+  const LISTA = aba('pat', 'bens'), PROJ = aba('pat', 'projetos'), LUGARES = aba('pat', 'listas')
+  const FICHA = ficha('patl', 'pat-ficha')
+  const NOVO = { abrir: '[data-pat="novo"]', janela: '#pe-origem', fechar: '.imt-janela .modal-close' }
+  const BAIXAR = { abrir: '[data-pat="baixar"]', janela: '.imt-janela [name="pat-op"]', fechar: '.imt-janela .modal-close' }
+
+  SigucAjuda.registrar({
+    palavras: {
+      'termo-de-bem': { nome: 'Termo de responsabilidade', texto: 'O documento em que a pessoa confirma que recebeu o bem e responde por ele. Aqui o aceite é com a senha: não precisa imprimir nem assinar.' },
+      'tombamento': { nome: 'Tombamento', texto: 'O número da plaqueta do Estado. É diferente do número SEMA, que o Sigabio dá na hora do cadastro. Quando a plaqueta chegar, escreva o número em **Editar**.' },
+      'titularidade': { nome: 'De quem são os bens', texto: 'Em projeto financiado, o contrato diz se o bem é da SEMA desde a compra ou só depois da doação. Enquanto ninguém conferir, fica **A confirmar**.' },
+      'vida-util': { nome: 'Vida útil', texto: 'Por quantos anos o bem perde valor na conta. O Sigabio usa a referência federal até a contabilidade da SEMA confirmar.' },
+    },
+    telas: {
+      'patrimonio': {
+        titulo: 'Controle de bens', escopo: 'patrimonio-mesa',
+        resumo: 'Cada bem tem uma ficha: quem comprou, com que nota, onde está e quem responde por ele.',
+        partes: [
+          { titulo: 'A lista', alvo: '#patl-grupos', dentro: LISTA, texto: 'Vem primeiro o que precisa de alguém: avisos, empréstimos atrasados, bens sem responsável e compras que ainda não têm ficha.' },
+          { titulo: 'Comprado e sem ficha', texto: 'O Sigabio olha o que o Fundo Amazônia e o ASL já compraram e mostra o que falta cadastrar. Some da lista quando todas as unidades têm ficha.' },
+          { titulo: 'Quem vê o quê', texto: 'Cada setor vê os bens dele. Quem cuida de um projeto vê os bens do projeto, com o valor. O gestor do patrimônio vê todos.' },
+          { titulo: 'O botão amarelo', alvo: '#patl-passo', dentro: FICHA, texto: 'Mostra o próximo passo daquele bem: entregar, receber de volta, responder ou anexar a nota.' },
+          { titulo: 'Quem pagou e quem usa', texto: '**Quem pagou** é o projeto da compra e não muda. **Serve também a** mostra outros projetos em que o bem é usado.' },
+          { titulo: 'Projetos', alvo: '#pat-projetos .pat-proj', dentro: PROJ, texto: 'Item por item, quantas unidades compradas já têm ficha. A relação de bens daqui serve para a prestação de contas.' },
+          { titulo: 'Lugares e categorias', alvo: '#pat-listas .pat-lista', dentro: LUGARES, texto: 'Lugares são salas, depósitos e bases. As categorias guardam a vida útil usada na conta do valor de hoje.' },
+        ],
+        palavras: ['termo-de-bem', 'tombamento', 'titularidade', 'vida-util'],
+        guias: [
+          { slug: 'bens-cadastrar', titulo: 'Cadastrar bens pela nota fiscal', icone: 'plus', versao: 1, requer: '[data-pat="novo"]', passos: [
+            { titulo: 'Comece aqui', alvo: '[data-pat="novo"]', dentro: LISTA, acao: 'clique', texto: 'Uma nota pode ter vários bens. Cada unidade ganha o próprio número.', faca: 'clique em **Cadastrar bens**.' },
+            { titulo: 'Escolha a nota', alvo: '.pat-arq', dentro: NOVO, texto: 'PDF ou XML. O Sigabio lê e preenche as linhas. Sem a nota à mão, preencha você e anexe depois.' },
+            { titulo: 'Quem pagou', alvo: '#pl-destino-0', dentro: NOVO, texto: 'Em cada linha, escolha o item do projeto. Material de consumo não vira bem: marque **Consumo**.' },
+            { titulo: 'Quantidade e valor', alvo: '.pat-linha .pat-tres', dentro: NOVO, texto: 'O valor é o da linha inteira. O Sigabio divide entre as unidades sem perder centavo.' },
+            { titulo: 'Fotos', alvo: '.pat-fotos-ent', dentro: NOVO, texto: 'A de frente é obrigatória. Unidades iguais usam a mesma foto; depois dá para trocar em cada ficha.' },
+            { titulo: 'Onde estão', alvo: '#pe-local', dentro: NOVO, texto: 'Escolha um lugar da lista ou escreva um novo.' },
+            { titulo: 'Agora é com você', alvo: SALVAR, dentro: NOVO, texto: 'Confira e clique em **Cadastrar**. O próximo passo é entregar a quem vai responder.', nota: 'O guia não cadastra por você. Para desistir, feche no X.' },
+          ] },
+          { slug: 'bens-entregar', titulo: 'Entregar, emprestar e receber de volta', icone: 'user', versao: 1, soMostrar: true, requer: '[data-pat="novo"]', passos: [
+            { titulo: 'Abra o bem', alvo: '#patl-grupos .imt-linha', dentro: LISTA, texto: 'Procure em **Sem responsável** ou em **Guardados**.' },
+            { titulo: 'Entregue', alvo: '#patl-passo', dentro: FICHA, texto: 'O botão amarelo vira **Entregar a alguém**. Escolha a pessoa e, se for empréstimo, a data para devolver.' },
+            { titulo: 'A pessoa aceita', texto: 'Ela recebe um aviso no sino e aceita com a senha dela, no computador ou no celular. Só então o bem fica no nome dela.' },
+            { titulo: 'Receba de volta', texto: 'Na ficha, use **Receber de volta**: diga como o bem voltou e onde vai ficar. A sua senha vale como assinatura, e a pessoa recebe o comprovante.' },
+          ] },
+          { slug: 'bens-relacao', titulo: 'Baixar a relação ou as etiquetas', icone: 'download', versao: 1, passos: [
+            { titulo: 'Filtre antes', alvo: '#patl-grupos', dentro: LISTA, texto: 'O arquivo sai com os bens que estão na lista. Em **Filtros**, escolha o projeto, o setor ou a pessoa.' },
+            { titulo: 'Baixe', alvo: '[data-pat="baixar"]', dentro: LISTA, acao: 'clique', texto: 'Serve para a planilha, para o PDF com o timbre e para as etiquetas.', faca: 'clique em **Baixar**.' },
+            { titulo: 'Escolha o formato', alvo: '.imt-janela [role=radiogroup]', dentro: BAIXAR, texto: 'A etiqueta tem o número e um QR que abre a ficha. Ela não leva nome nem valor.' },
+          ] },
+        ],
+      },
+      'meus-bens': {
+        titulo: 'Meus bens', escopo: 'patrimonio-mesa',
+        resumo: 'Os bens que estão no seu nome e os que esperam você aceitar.',
+        partes: [
+          { titulo: 'Para aceitar', texto: 'Confira o bem na mão antes. Aceitar com a senha põe o bem no seu nome. Se não recebeu ou algo está errado, recuse e diga por quê.' },
+          { titulo: 'Com você', alvo: '#pam', texto: 'Por estes bens você responde. O termo de cada um fica guardado aqui, em PDF.' },
+          { titulo: 'Devolver', texto: '**Quero devolver** avisa o gestor. O bem só sai do seu nome quando ele recebe e assina. Guarde o comprovante.' },
+          { titulo: 'Quebrou ou sumiu', texto: 'Use **Avisar um problema** logo. Em caso de furto ou roubo, faça também o boletim de ocorrência.' },
+        ],
+        palavras: ['termo-de-bem', 'tombamento'],
+        guias: [
+          { slug: 'bens-meus', titulo: 'Aceitar, devolver e avisar um problema', icone: 'user', versao: 1, soMostrar: true, passos: [
+            { titulo: 'Os seus bens', alvo: '#pam', texto: 'O que espera você aceitar vem em cima, com a borda amarela. Embaixo, o que já está no seu nome.' },
+            { titulo: 'Aceitar', texto: 'O Sigabio pede a sua senha: ela vale como assinatura. Depois disso você pode baixar o termo quando quiser.' },
+            { titulo: 'Devolver ou avisar', texto: 'Em cada bem há **Quero devolver** e **Avisar um problema**. O gestor do patrimônio recebe na hora e responde por aqui.' },
+          ] },
+        ],
+      },
+    },
+  })
+})()

@@ -6,7 +6,7 @@
 // POR QUE ESTE TESTE EXISTE: js/layout.js é a fonte única do menu das
 // 45 páginas de mesa (gerarLayout). A entrega que dividiu a sidebar em
 // grupos recolhíveis por acordeão (Principal / Diretoria Técnica —
-// DEUC, Biodiversidade, Água / Administrativo — Frota /
+// DEUC, Biodiversidade, Água / Administrativo — Frota e Patrimônio /
 // Sistema) tem duas regras fáceis de quebrar numa edição futura:
 // (1) o grupo da página atual sempre nasce aberto, senão o usuário
 //     chega numa página e não acha o próprio link na sidebar;
@@ -71,7 +71,7 @@ test('grupo da página ativa nasce aberto; os demais, fechados', async ({ page }
   await expect(page.locator('a.nav-item.ativo > span:last-child')).toHaveText('Agenda de Viagens');
 });
 
-test('superbloco "Administrativo" cerca só o grupo Frota; "Diretoria Técnica" cerca os 4 outros', async ({ page }) => {
+test('superbloco "Administrativo" cerca Frota e Patrimônio; "Diretoria Técnica" cerca os 4 outros', async ({ page }) => {
   await montarSidebar(page, 'dashboard');
 
   const rotulos = await page.evaluate(() => {
@@ -93,7 +93,7 @@ test('superbloco "Administrativo" cerca só o grupo Frota; "Diretoria Técnica" 
   expect(ordem).toEqual([
     'principal', 'socio', 'projetos',
     'super:Diretoria Técnica', 'gestao', 'biomonitor', 'derhqa',
-    'super:Administrativo', 'frota',
+    'super:Administrativo', 'frota', 'patrimonio',
     'sistema',
   ]);
 });

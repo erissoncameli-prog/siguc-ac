@@ -1,0 +1,60 @@
+-- Dados INVENTADOS dos testes de tela (tests/fixtures/patrimonio.json), feitos pelas próprias funções do banco. Hoje = 16/12/2026.
+-- 1 com Tiago · 2 esperando Tiago aceitar · 3 recusado por Gilda · 4 e 5 guardados (5 já foi e voltou) · 6 com Tiago, quer devolver · 7 sem responsável, sem nota
+-- 8 emprestado a Bia, atrasado, usado também no Fundo Amazônia · 9 doado, guardado · 10 anulado
+\set ON_ERROR_STOP 1
+CREATE OR REPLACE FUNCTION _pat_hoje() RETURNS date LANGUAGE sql STABLE SET search_path = public AS $$ SELECT date '2026-12-16' $$;
+CREATE SEQUENCE sx;
+CREATE FUNCTION sid() RETURNS uuid LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = public AS $$ SELECT ('00000000-0000-4000-a000-' || lpad(nextval('sx')::text, 12, '0'))::uuid $$;
+GRANT EXECUTE ON FUNCTION sid() TO PUBLIC;
+DO $$ DECLARE r record; BEGIN
+  FOR r IN SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'id' AND data_type = 'uuid' AND table_name ~ '^pat_' LOOP
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN id SET DEFAULT sid()', r.table_name); END LOOP; END $$;
+UPDATE unidades_conservacao SET id = md5(nome)::uuid;
+CREATE FUNCTION ent(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('00000000-0000-4000-b000-' || lpad(n::text, 12, '0'))::uuid $$;
+CREATE FUNCTION termo(k text, bens int[], pessoa int, mais jsonb DEFAULT '{}') RETURNS void LANGUAGE sql AS $$
+  INSERT INTO t SELECT k, pat_termo_criar(jsonb_build_object('bens', (SELECT jsonb_agg(bem(x)) FROM unnest(bens) x), 'pessoa', p(pessoa), 'tipo', 'uso') || mais) $$;
+CREATE FUNCTION aceitar(k text, pessoa int) RETURNS void LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(pessoa, 'ok'); PERFORM pat_termo_decidir(c(k), true, NULL, pat_documento('termo', c(k))->>'hash'); PERFORM eu(15); END $$;
+
+SELECT eu(15) \g /dev/null
+INSERT INTO t SELECT 'dep', pat_local_salvar(NULL, 'Depósito da sede', NULL);
+INSERT INTO t SELECT 'sala', pat_local_salvar(NULL, 'Sala 3, sede', NULL);
+INSERT INTO t SELECT 'base', pat_local_salvar(NULL, 'Base do Lago do Amapá', (SELECT id FROM unidades_conservacao WHERE nome LIKE 'APA%'));
+SELECT pat_projeto_salvar('fundo-amazonia', '{"nome": "Fundo Amazônia", "financiador": "BNDES", "contrato": "CT-000/2025", "titularidade": "a_confirmar", "frase_etiqueta": "Adquirido com recursos do Fundo Amazônia", "ativo": true}') \g /dev/null
+SELECT pat_entrada(jsonb_build_object('id', ent(1), 'origem', 'projeto', 'fornecedor', 'Loja Exemplo Ltda', 'empenho', '100/2026', 'adquirido_em', '2026-05-04', 'uso_desde', '2026-05-20', 'local_id', c('sala'),
+  'nota', jsonb_build_object('numero', '1234', 'data', '2026-05-02', 'chave', repeat('1', 44), 'caminho', arq(ent(1), 9, 'pdf'), 'nome', 'nota.pdf'),
+  'linhas', jsonb_build_array(linha(ent(1), 'Notebook intermediário', 'informatica', 3, 30500, 'fundo-amazonia', '11.13', '{"marca": "Marca A", "modelo": "NX-15", "series": ["SN-001", "SN-002"], "garantia_ate": "2027-05-02"}')))) \g /dev/null
+SELECT pat_entrada(jsonb_build_object('id', ent(2), 'origem', 'projeto', 'adquirido_em', '2026-08-10', 'local_id', c('dep'), 'linhas', jsonb_build_array(linha(ent(2), 'Cadeira giratória', 'mobiliario', 4, 7600, 'fundo-amazonia', '1.13')))) \g /dev/null
+SELECT pat_entrada(jsonb_build_object('id', ent(3), 'origem', 'projeto', 'fornecedor', 'Aeroteste', 'adquirido_em', '2026-09-01', 'local_id', c('base'), 'nota', jsonb_build_object('numero', '77', 'data', '2026-09-01', 'caminho', arq(ent(3), 9, 'pdf'), 'nome', 'nota.pdf'),
+  'linhas', jsonb_build_array(linha(ent(3), 'Drone com câmera térmica', (SELECT codigo FROM pat_categorias WHERE pede_serie ORDER BY ordem DESC LIMIT 1), 1, 5000.5, 'asl-fase-2', '0007', '{"series": ["DR-9"]}')))) \g /dev/null
+SELECT pat_entrada(jsonb_build_object('id', ent(4), 'origem', 'doacao', 'origem_detalhe', 'Instituto Exemplo, termo 5/2026', 'adquirido_em', '2026-10-05', 'local_id', c('dep'), 'linhas', jsonb_build_array(
+  linha(ent(4), 'GPS de mão', 'informatica', 1, 900, NULL, NULL), linha(ent(4), 'Item lançado duas vezes', 'informatica', 1, 900, NULL, NULL)))) \g /dev/null
+
+SELECT termo('a', ARRAY[1], 3), aceitar('a', 3) \g /dev/null
+SELECT termo('b', ARRAY[2], 3, jsonb_build_object('observacao', 'Vai com carregador e mochila', 'local_id', c('sala'))) \g /dev/null
+SELECT termo('r', ARRAY[3], 4) \g /dev/null
+SELECT eu(4), pat_termo_decidir(c('r'), false, 'Já tenho um notebook', NULL), eu(15) \g /dev/null
+SELECT pat_bem_guardar(bem(4), c('dep')), pat_bem_guardar(bem(9), c('dep')) \g /dev/null
+SELECT termo('d', ARRAY[5, 6], 3), aceitar('d', 3) \g /dev/null
+SELECT eu(15, 'ok') \g /dev/null
+INSERT INTO t SELECT 'td', pat_devolver(jsonb_build_object('bens', jsonb_build_array(jsonb_build_object('id', bem(5), 'condicao', 'bom')), 'local_id', c('dep'), 'observacao', 'Sem marcas'));
+SELECT eu(3), pat_pedir(bem(6), 'devolver', 'Mudei de sala. Posso entregar na sexta.'), eu(15) \g /dev/null
+SELECT termo('e', ARRAY[8], 6, '{"tipo": "emprestimo", "devolver_ate": "2026-12-20"}'), aceitar('e', 6) \g /dev/null
+UPDATE pat_bens SET devolver_ate = '2026-12-10' WHERE id = bem(8);
+SELECT pat_projeto_ligar(bem(8), 'fundo-amazonia', '1.14', '2026-10-01') \g /dev/null
+SELECT eu(14), pat_bem_anular(bem(10), 'Lançado duas vezes por engano'), eu(15) \g /dev/null
+
+-- datas fixas, em ordem
+UPDATE pat_bens SET criado_em = '2026-12-01 09:00-05', atualizado_em = '2026-12-15 09:00-05', pedido = CASE WHEN pedido IS NULL THEN NULL ELSE pedido || '{"em": "2026-12-15T09:00:00-05:00"}' END;
+UPDATE pat_termos SET criado_em = '2026-12-02 09:00-05'::timestamptz + numero * interval '1 day', decidido_em = CASE WHEN decidido_em IS NULL THEN NULL ELSE '2026-12-02 11:30-05'::timestamptz + numero * interval '1 day' END;
+UPDATE pat_devolucoes SET criado_em = '2026-12-12 15:00-05';
+WITH e AS (SELECT id, row_number() OVER (ORDER BY criado_em, id) AS k FROM pat_eventos) UPDATE pat_eventos x SET criado_em = '2026-12-01 09:00-05'::timestamptz + e.k * interval '6 hours' FROM e WHERE e.id = x.id;
+
+CREATE FUNCTION tudo(q int) RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE d jsonb; BEGIN PERFORM eu(q); d := pat_dados();
+  RETURN jsonb_build_object('dados', d, 'detalhes', (SELECT coalesce(jsonb_object_agg(x->>'id', pat_bem((x->>'id')::uuid)), '{}') FROM jsonb_array_elements(d->'bens') x), 'meus', pat_meus()); END $$;
+CREATE FUNCTION rel(x text) RETURNS jsonb LANGUAGE sql AS $$ SELECT pat_relacao(x) || '{"em": "2026-12-16T15:00:00+00:00"}' $$;
+CREATE TABLE saida AS SELECT jsonb_build_object('gestora', tudo(15), 'chefia', tudo(14), 'tecnico', tudo(3), 'fundo', tudo(16)) j;
+SELECT eu(15) \g /dev/null
+\pset format unaligned
+\pset tuples_only on
+SELECT jsonb_pretty(j || jsonb_build_object('itens', pat_itens(), 'pessoas', pat_pessoas(), 'relacao', jsonb_build_object('tudo', rel(NULL), 'fundo-amazonia', rel('fundo-amazonia'), 'asl-fase-2', rel('asl-fase-2')),
+  'documentos', (SELECT jsonb_object_agg(id, pat_documento('termo', id)) FROM pat_termos) || (SELECT jsonb_object_agg(id, pat_documento('devolucao', id)) FROM pat_devolucoes))) FROM saida;
