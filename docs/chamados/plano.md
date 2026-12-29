@@ -1,6 +1,6 @@
 # Chamados de TI — plano e decisões (29/12/2026)
 
-**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapas 1 e 2 no ar em 29/12/2026, com o "sim" do dono.**
+**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapas 1, 2 e 3 no ar em 29/12/2026, com o "sim" do dono.**
 A maquete navegável está no artifact "Chamados de TI — proposta". Regras permanentes no `CLAUDE.md`.
 
 ## Recomendação
@@ -35,7 +35,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 
 1. Equipamento e chamado: cadastro, importação, abrir, fila, ficha, fases, prazos, conversa, fotos, sino.
 2. QR Code: etiqueta, página sem conta, leitura pela câmera. **No ar em 29/12/2026.**
-3. Painel e relatórios: indicadores, nota, PDF e Excel.
+3. Painel e relatórios: indicadores, nota, PDF e Excel. **No ar em 29/12/2026.**
 4. Vida do equipamento: entrega com termo, devolução, manutenção, garantia, conferência anual.
 
 ## Decisões do dono (29/12/2026)
@@ -65,6 +65,18 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 - Limites contra abuso: 3 pedidos abertos por equipamento, 30 por hora no total e 40 mensagens por chamado.
 - "Todos os usuários" inclui brigadista, biólogo e validadores. Ficou de fora só o pesquisador externo, que não é da Secretaria.
 
+## Etapa 3: o que decidi e o dono pode mudar
+
+- Só quem atende vê o painel: o responsável pela DITEC, o substituto dele e o Super Admin. A chefia dos outros setores não vê.
+- O tempo é medido na hora em que a coisa acontece e fica gravado. Mudar o expediente depois não muda o que já passou.
+- "Para resolver" é o tempo do meio (mediana), e não a média: um chamado que ficou meses aberto não estraga o número dos outros. Não conta o tempo parado.
+- Reaberto soma o tempo de todas as vezes e só está no prazo se todas estiverem.
+- "Chegaram" conta pelo dia do pedido; prazo, tempo e nota, pelo dia em que ficou pronto.
+- Com menos de 5 chamados, aparece "3 de 4" em vez de porcentagem.
+- "Pede atenção" é sempre sobre agora: sem ninguém atendendo, fora do prazo, parado há 5 dias úteis ou mais, à espera da confirmação de quem pediu.
+- Dá para comparar por quem atendeu, com prazo e nota de cada pessoa. É dado de desempenho de servidor: o dono foi avisado e manteve (29/12/2026).
+- O relatório não leva quem pediu nem o texto do pedido, só o número do chamado.
+
 ## O que falta do dono
 
 1. Registrar quem chefia a DITEC, em Estrutura Organizacional, com a conta dessa pessoa: chefe cadastrado como servidor sem conta aparece no organograma, mas não atende. Até lá, só o Super Admin atende e recebe os avisos.
@@ -81,3 +93,9 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 
 Migration 469 aplicada antes da tela (a tela antiga funciona com o banco novo; o contrário, não). Conferida com contas de verdade e com visitante sem conta numa transação desfeita. O app Pesquisa em
 campo subiu da 8 para a 9, porque usa o mesmo leitor de QR. Nenhum APK.
+
+## Como a etapa 3 foi ao ar (29/12/2026)
+
+Migration 472 aplicada antes da tela. O número 471 já estava com os focos de calor, de outra sessão. As três funções de produção são iguais às do banco de teste. Conferido numa transação desfeita: abrir, assumir,
+ligar o equipamento, resolver, reabrir e resolver com contas de verdade; gestor de outro setor e visitante recusados no painel; adesivo antes e depois da baixa. A numeração foi devolvida ao começo.
+Nenhum app de campo mudou de versão.

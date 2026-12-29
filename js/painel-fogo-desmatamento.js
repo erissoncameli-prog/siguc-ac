@@ -539,7 +539,7 @@ function pfdMiniMapaSVG(geo, o) {
 // associação e o que ele NÃO sabe. Nunca inventa causa.
 // ══════════════════════════════════════════════════════════════════
 const PFD_SECA_DIAS = 122   // jun–set completo
-// A série FIRMS (MODIS + VIIRS S-NPP) só tem o VIIRS a partir de 2012, e ele
+// A série FIRMS (MODIS + VIIRS) só tem o VIIRS a partir de 2012, e ele
 // detecta muito mais focos pequenos: o Acre passa de 3.418 (2011) a 23.974
 // (2012) sem o fogo ter sextuplicado. Comparar anos de um lado e do outro
 // dessa virada inventa alta. Tendência e comparações do FIRMS começam aqui;

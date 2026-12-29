@@ -31,7 +31,7 @@ async function init() {
   document.getElementById('app').innerHTML =
     gerarLayout('Fogo e Desmatamento no Acre', 'painel-fogo-desmatamento') +
     `<div class="fade-in pfd">
-      <p class="pfd-intro">Histórico de focos de calor (satélites MODIS e VIIRS S-NPP, temporada de fogo)
+      <p class="pfd-intro">Histórico de focos de calor (satélites MODIS e VIIRS, temporada de fogo)
       e de desmatamento (PRODES/INPE) no Acre, por município e por Unidade de Conservação.</p>
       <div class="pfd-filtros" id="pfd-filtros" role="group" aria-label="Filtros do painel">${pfdFiltrosHTML(null)}</div>
       <div id="pfd-conteudo">${skeletonBlocoHTML(6)}</div>
@@ -398,8 +398,9 @@ function pfdRender() {
   }
 
   html += `<div class="pfd-notas"><strong>Sobre os dados</strong><ul>
-    <li><strong>Focos — FIRMS/NASA</strong>: satélites MODIS (Terra/Aqua) e VIIRS S-NPP, só dentro do Acre, na temporada de fogo
-      (1º/jul a 4/nov) — a mesma janela em todos os anos, para a comparação ser justa. Até ${_pfdUltimaSerie()} vêm do
+    <li><strong>Focos — FIRMS/NASA</strong>: satélites MODIS (Terra/Aqua) e VIIRS, só dentro do Acre, na temporada de fogo
+      (1º/jul a 4/nov) — a mesma janela em todos os anos, para a comparação ser justa. O VIIRS é o do Suomi NPP até 1º/11/2026, quando ele foi
+      aposentado, e o do NOAA-20 depois. Os dois veem quase o mesmo no Acre: em três temporadas, a diferença foi de menos de 5%. Até ${_pfdUltimaSerie()} vêm do
       arquivo definitivo do FIRMS/NASA; o ano em curso vem do registro diário e é parcial.</li>
     <li><strong>Focos — BDQueimadas/INPE</strong>: série oficial do INPE pelo satélite de referência (AQUA, tarde), ano civil
       inteiro, de ${_pfdBdqPrimeiro()} em diante. Um satélite só é o que mantém os anos comparáveis entre si. O número é menor que o do

@@ -152,6 +152,7 @@
         { titulo: 'Status geral', alvo: '.saude-head', texto: 'O resumo de tudo. Atualiza sozinho a cada 30 segundos.' },
         { titulo: 'Serviços essenciais', alvo: '#saude-essenciais', texto: 'Sem eles o Sigabio para. Se algum ficar vermelho, avise o suporte.' },
         { titulo: 'Integrações externas', alvo: '#saude-externas', texto: 'Serviços de outros órgãos, como o SICAR. Se um parar, só a parte que depende dele fica sem dados.' },
+        { titulo: 'Satélites dos focos de calor', alvo: '#saude-satelites-card', texto: 'De onde vêm os focos do mapa, do Painel de Fogo e do Boletim do Tempo. **Parado** quer dizer mais de três dias sem dado novo: você também recebe um aviso no sino.' },
         { titulo: 'Erros dos aplicativos', alvo: '#saude-erros-card', texto: 'O que deu errado no App Frota, nos celulares. São guardados sem dizer quem é a pessoa.' },
       ],
       palavras: ['sicar', 'integracao'],

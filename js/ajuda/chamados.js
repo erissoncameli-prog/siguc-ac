@@ -4,6 +4,7 @@
   const LISTA = aba('chm', 'chamados'), FICHA = ficha('chml', 'chm-ficha'), NOVO = { ...nova('chm', '#chm-a-titulo'), abrir: '[data-chm="abrir"]' }
   const CHEGOU = { ...FICHA, abrir: '.imt-grupo:has([data-imt-grupo="chegou"]) .imt-abre' }
   const EQUIP = aba('chm', 'equipamentos'), EQ_FICHA = ficha('chel', 'che-ficha'), EQ_NOVO = { ...nova('che', '#che-tipo'), abrir: '[data-che="novo"]' }, PLANILHA = { ...nova('che', '#che-arq'), abrir: '[data-che="planilha"]', janela: '.imt-janela label:has(#che-arq)' }
+  const PAINEL = aba('chm', 'painel')
   const SO_TI = '[data-modo="equipamentos"]'
 
   SigucAjuda.registrar({ telas: {
@@ -20,6 +21,7 @@
         { titulo: 'Quem atende', texto: 'O responsável pela DITEC, o substituto dele e o Super Admin. Todos os outros pedem e acompanham.' },
         { titulo: 'O adesivo com QR Code', texto: 'Aponte a câmera do celular para o adesivo do equipamento e peça ajuda na hora, mesmo sem conta. Quem pede assim acompanha por um link.' },
         { titulo: 'Equipamentos (só a TI)', alvo: '#chel-grupos', dentro: EQUIP, texto: 'A ficha de cada computador, impressora ou roteador: configuração, onde está e o que já foi consertado. O que está no Patrimônio aparece aqui sozinho.' },
+        { titulo: 'Painel (só a TI)', alvo: '.re-atencao', dentro: PAINEL, texto: 'Quantos chamados chegam, quantos saem no prazo, quanto tempo levam, que nota as pessoas dão e quais equipamentos mais dão problema. **Baixar relatório** faz o PDF ou o Excel do que está na tela.' },
       ],
       palavras: ['plaqueta', 'prioridade_ti', 'expediente_ti'],
       guias: [
@@ -62,6 +64,14 @@
           { titulo: 'Para começar o cadastro', alvo: '[data-che="planilha"]', dentro: EQUIP, texto: 'Se o sistema do Estado exporta os bens em planilha, não é preciso digitar um por um.' },
           { titulo: 'Escolha o arquivo', alvo: 'label:has(#che-arq)', dentro: PLANILHA, texto: 'Em .xlsx ou .csv. O Sigabio descobre sozinho qual coluna é a plaqueta e qual é a descrição, e você pode corrigir.' },
           { titulo: 'Confira antes de gravar', alvo: SALVAR, dentro: PLANILHA, texto: 'Aparece quantos são novos, quantos já existem e que linhas não entram. Só depois do seu clique alguma coisa é gravada.', nota: 'O que a TI já escreveu nunca é trocado pela planilha.' },
+        ] },
+        { slug: 'chamado-painel', titulo: 'Ler o painel da TI', icone: 'bar-chart', versao: 1, soMostrar: true, requer: SO_TI, passos: [
+          { titulo: 'O que pede atenção', alvo: '.re-atencao', dentro: PAINEL, texto: 'É sempre sobre agora, seja qual for o período. Clique num número para ver quais são, na lista do fim da página.' },
+          { titulo: 'O período', alvo: '[data-chp-f="per"]', dentro: PAINEL, texto: '**Chegaram** conta pelo dia do pedido. Prazo, tempo e nota contam pelo dia em que ficou pronto.' },
+          { titulo: 'Quanto tempo leva', alvo: '.re-kpis .kpi-card:nth-child(3)', dentro: PAINEL, texto: '**Para resolver** é o tempo do meio: metade dos chamados levou menos que isso. Só conta o expediente, sem o que ficou parado esperando alguém.' },
+          { titulo: 'Compare', alvo: '.chp-seg', dentro: PAINEL, texto: 'Por assunto, setor, prioridade, quem atendeu ou como pediram. O clique num nome filtra a página toda, e outro clique desfaz.' },
+          { titulo: 'O que mais quebra', alvo: '.chp-equips', dentro: PAINEL, texto: 'Equipamento que volta muitas vezes pode valer a troca. A ficha mostra o que já foi feito nele.' },
+          { titulo: 'Para levar adiante', alvo: '[data-chp="baixar"]', dentro: PAINEL, texto: 'O PDF serve para enviar; o Excel, para fazer outras contas. Nenhum dos dois leva o nome de quem pediu.' },
         ] },
       ],
     },

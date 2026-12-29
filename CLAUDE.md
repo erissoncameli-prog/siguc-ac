@@ -907,9 +907,30 @@ são do Acre.
 - **Foco da linha do tempo = `vw_focos_linha_tempo`**, definição única:
   série histórica (`dentro_acre`) + FIRMS diário (`focos_calor`) nos
   anos que a série não cobre. Do diário entram só os MESMOS sensores da
-  série (VIIRS S-NPP `'N'` + MODIS Terra/Aqua) — NOAA-20 e BDQueimadas
-  ficam fora, senão o ano recente pareceria pior só por ter mais
-  satélite (ou a mesma detecção contada duas vezes).
+  série (UM VIIRS por vez + MODIS Terra/Aqua): dois VIIRS juntos ou o
+  BDQueimadas contariam o mesmo fogo de novo.
+- **O VIIRS é o do Suomi NPP (`'N'`) até 1º/11/2026 e o do NOAA-20 (`'N20'`)
+  desde 02/11/2026** (decisão do dono; migration 471): a NOAA aposentou o
+  Suomi NPP. Os dois veem quase o mesmo no Acre (menos de 5% de diferença em
+  três temporadas). A data mora em `focos_viirs_troca()`; no cliente, só em
+  `cpnFocoDaSerie` (`js/mapa-car-dados.js`). Ano já publicado não muda.
+- **Coleta diária (`ingest-focos`) grava só por `focos_firms_gravar()`, por DIA
+  inteiro** (UTC) e por satélite: ela tira apenas o que a NASA não confirma no
+  mesmo período e mantém o id de quem fica (o aviso dos projetos do mapa se
+  guia por ele). Nunca voltar a "apagar as últimas N horas": a coleta apagava
+  72 h e pedia três dias, e a tarde do dia mais antigo sumia todo dia — a
+  temporada de 2026 mostrava 1.390 focos e teve 19.285. Resposta sem o cabeçalho
+  do CSV é falha, não "nenhum foco". Guardas: `tests/ingest-focos.test.js` e
+  `bash supabase/tests/focos/local/rodar.sh`.
+- **Buscar um período de novo**: `focos_recarga_pedir(de, ate)` → esperar →
+  `focos_recarga_ler(8)` repetido até `faltam = 0` → `focos_resumo_ano_atualizar()`
+  e `focos_mun_atualizar()`. O que havia antes da recarga de 2026 está em
+  `focos_calor_copia_471` (apagar depois de conferido).
+- **Satélite que para avisa**: a NASA responde 200 com a lista vazia quando o
+  satélite não existe mais. `focos_satelites` guarda até que dia cada um foi
+  publicado; mais de 3 dias parado ⇒ aviso no sino do Super Admin e "Parado" em
+  Saúde do Sistema. Satélite novo ou aposentado = linha nessa tabela, `SENSORES`
+  (`supabase/functions/ingest-focos/focos.ts`) e `focos_viirs_troca()`.
 - Totais em `focos_resumo_ano` (pg_cron diário 09:45 UTC, depois do
   `ingest-focos`) e `prodes_resumo_ano` (WFS do TerraBrasilis, mesma
   camada que a tela desenha; pg_net em 2 passos — `prodes_resumo_solicitar`
@@ -931,8 +952,8 @@ são do Acre.
 - **Série completada pelo próprio banco** (migrations 341/341b): o FIRMS
   responde via pg_net (o proxy das sessões de desenvolvimento bloqueia;
   o banco não). `focos_serie_verificar` → `focos_serie_solicitar` →
-  `focos_serie_coletar`, mesmos produtos (MODIS_SP + VIIRS_SNPP_SP),
-  mesmas 27 janelas de 5 dias, mesma chave única — reimportar é
+  `focos_serie_coletar`, mesmos produtos (MODIS_SP + VIIRS_SNPP_SP; o
+  VIIRS_NOAA20_SP desde a troca, `_focos_serie_satelites`), mesmas 27 janelas de 5 dias, mesma chave única — reimportar é
   idempotente. Validado antes de gravar: a janela 11–15/08/2024
   reimportada casou 1.214/1.214 (MODIS) e 4.230/4.230 (VIIRS) com a
   série. 2025 entrou assim: 22.098 focos no bbox, 14.527 no Acre.
@@ -1190,10 +1211,8 @@ período. Gráficos de linha, barra, área, rosca e ranking, em SVG à mão.
 - O resumo é lido com o mapa em uso: sem véu, clicar no mapa não o fecha. Dá lugar a imóvel, alerta e "Neste ponto" e volta depois; só o ✕ grava que a pessoa não quer (`siguc_resumo_alertas`).
   No celular não abre sozinho. Painel novo que descreva o mapa segue a mesma regra.
 - Gráfico: desmatamento #166534, degradação #92400E, foco #EA580C. Nunca #166534 com #DC2626: indistinguíveis para daltônico.
-- **Coleta diária dos focos = `supabase/functions/ingest-focos/janela.ts`.** De 03/07 a 29/12/2026 ela apagava 72 horas e regravava 3 dias corridos: sumia todo dia a passagem da tarde (a temporada de 2026
-  ficou com 1.390 focos). Agora só troca o que a fonte devolveu, satélite por satélite; resposta vazia ou pela metade não apaga nada; foco igual não troca de id. Recarregar um período:
-  `{ "desde": …, "ate": … }` na função (até 31 dias por vez). O Suomi NPP parou de mandar dado em 02/11/2026: a série de anos (`vw_focos_linha_tempo`) depende dele.
-- Guardas: `tests/mapa-resumo-painel.test.js` (9), `tests/ingest-focos.test.js` (5), `tests/mapa-recorte.test.js`; dados inventados em `tests/fixtures/mapa-alertas.js`.
+- Coleta diária, troca de satélite e recarga de um período: ver "linha do tempo do mapa lê o banco, nunca constante". O mapa mostra todos os satélites do FIRMS; a série de anos, um VIIRS por vez.
+- Guardas: `tests/mapa-resumo-painel.test.js` (9), `tests/mapa-recorte.test.js`; dados inventados em `tests/fixtures/mapa-alertas.js`.
 
 ## Regra do sistema — relatório "CAR na UC" (DEUC › CAR nas UCs, migration 350)
 Aba "CAR na UC" em `pages/relatorios.html` (a página ganhou abas; a
@@ -3631,7 +3650,9 @@ vazão) da ANA/estado/terceiros. Plano completo em
   Importar planilha: hora escrita é a do Acre, ponto com menos de três casas é decimal, e leitura de estação que a planilha não identifica fica de fora, dita na tela.
   As cotas de estiagem aparecem na ficha; o aviso automático segue só para as de cheia.
 - **O dia é o do Acre** (migration 436): `rh_relatorio_diario` e o Boletim contam da meia-noite à meia-noite daqui. Guarda: `supabase/tests/rh/10_relatorio_diario.sql`.
-- **Boletim do Tempo**: focos e chuva são lidos inteiros (`rhBoletimTudo`), e o período do texto começa no primeiro dia de focos que o SIGUC tem (03/07/2026). Guarda: `tests/rh-boletim.test.js`.
+- **Boletim do Tempo**: a chuva é lida inteira (`rhBoletimTudo`) e os focos vêm contados do banco por município (`rh_boletim_focos`, desde 01/01/2026).
+  Focos = só `fonte = 'FIRMS'`, todos os satélites (decisão do dono, 29/12/2026); mudou a função, muda `RH_BOLETIM_FOCOS_FONTE`, o texto da tela e do PDF. O número não é o do Painel
+  de Fogo (um VIIRS por vez, só a temporada) nem o oficial do INPE. Guarda: `tests/rh-boletim.test.js`.
 - Guarda: `tests/rh-estacoes.test.js` (22) — cota nunca calculada no cliente, sem-cota nunca vira
   "normal", planilha nunca inventa data.
 - `pwa/sw.js`: agua v20 → v21 (`agua-relatorio-dados.js`,
@@ -6505,7 +6526,7 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
-## Regra do sistema — Chamados de TI (migrations 466 e 469, 29/12/2026)
+## Regra do sistema — Chamados de TI (migrations 466, 469 e 472, 29/12/2026)
 Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos equipamentos. Decisões do dono e etapas em `docs/chamados/plano.md`.
 - **REPOSITÓRIO PÚBLICO: pessoa, plaqueta e planilha reais só no banco.** Ideias do GLPI, do Snipe-IT e do Frappe Helpdesk; nenhum código deles (GPL e AGPL).
 - Nenhuma tabela (`chamado*`, `ti_equip*`) tem policy ou GRANT: tudo por função, erro `chamado: texto`. As únicas contas são `_ch_papel` (quem vê), `_ch_vez` (de quem é a vez), `_ch_prazos`
@@ -6524,9 +6545,13 @@ Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos eq
   - Quem pede sem conta não é `solicitante_id`: é `chamados.nome`, com `origem = 'qr'`, e `de_fora` nas mensagens e no histórico. Não recebe aviso; acompanha por `chamados.acompanhar` (`?c=`), que não mostra nome, telefone
     nem anotação interna e vale até 30 dias depois de encerrado. Limites no banco: 3 abertos por equipamento, 30 por hora, 40 mensagens. No aparelho fica só o código do link.
   - Sem foto na página sem conta: visitante não grava no Storage.
+- **Painel** (472, aba Painel, só quem atende): `chamados_painel()` manda uma linha por chamado, **sem quem pediu**, e a tela faz as contas (`js/chamados-painel.js`, prefixo `chp`; tela e arquivo em `-tela.js` e
+  `-relatorio.js`). O tempo é medido pelo gatilho `_ch_medir` quando acontece e fica gravado: nunca recalcular na leitura.
+  - "Chegaram" vale pelo dia do pedido; prazo, tempo e nota, pelo dia em que ficou pronto. "Pede atenção" não olha o período. Menos de 5 = "3 de 4", nunca porcentagem. Tempo = mediana.
+  - Peças de painel com números (cartão, barras, colunas, barra dividida) = `js/painel-pecas.js`; no PDF, `js/painel-pdf.js`; estilo em `css/reunioes.css`. São as mesmas do Painel de reuniões: painel novo usa essas.
 - Folha de etiquetas = `js/etiqueta-bem.js` (`etb`), a mesma do Patrimônio. Ler com a câmera = `js/qr-scanner.js`; `chmLerCodigo` diz o que o QR lido quer dizer.
 - Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
-- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (225), `tests/chamados.test.js` (43), `tests/chamado-qr.test.js` (18). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
+- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (252), `tests/chamados.test.js` (43), `tests/chamado-qr.test.js` (18), `tests/chamados-painel.test.js` (25). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
 
 ## Regra do sistema — Patrimônio (migrations 463, 467 e 470, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.

@@ -56,6 +56,12 @@ body.mesa #chm-a-prev { margin: 12px 0 0; font-size: 13.5px; }
 .che-probs { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--txt-2); }
 label.btn:has(#che-arq) { position: relative; margin-top: 8px; cursor: pointer; } label.btn:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
 
+/* Painel (peças em css/reunioes.css) */
+.chp-filtros { flex: 1 1 520px; margin: 0; } .re-topo:has(.chp-filtros) { align-items: flex-end; }
+.chp-seg { flex-wrap: wrap; } .chp-lk { min-height: 24px; padding: 0; border: 0; background: none; font: 600 13.5px/1.4 var(--font-sans); text-align: left; cursor: pointer; overflow-wrap: anywhere; } .chp-lk[aria-pressed="true"] { font-weight: 750; text-decoration-thickness: 2px; }
+.chp-comp { max-width: 980px; } .chp-comp td { vertical-align: middle; } .chp-barra { min-width: 190px; } .chp-barra > span { display: grid; grid-template-columns: minmax(90px, 1fr) 34px; align-items: center; gap: 10px; } .chp-barra b { text-align: right; font-weight: 650; } .chp-comp .fraco .re-trilho i { opacity: .45; } .chp-comp .imt-meta { display: inline; }
+.chp-equips li { align-items: center; } .chp-n { min-width: 34px; text-align: right; font: 700 18px/1.2 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--txt); } .re .chp-frase { margin: 14px 0 0; }
+
 @media (max-width: 700px) {
   .chm-comentar .btn, .chm-opcoes .btn, .chm-achar .btn, .chm-qr, .imt-det .imt-docs .btn, .imt-det .cad-itens .btn, .chm-form .chm-anexar .btn, .imt-form .chm-anexar .btn { min-height: 44px; } .imt-det .cad-itens .btn { min-width: 44px; justify-content: center; }
   .chm-seg label { min-height: 44px; } .chm-equip, .chm-escolha .imt-check, .chm-comentar .imt-check { min-height: 44px; } .chm-equip { padding: 10px 0; } .chm-lk { min-height: 32px; }
@@ -66,3 +72,4 @@ label.btn:has(#che-arq) { position: relative; margin-top: 8px; cursor: pointer; 
   .chm-fases { display: grid; gap: 0; padding: 4px 16px 14px; } .chm-fases li { grid-template-columns: 24px auto 1fr; align-items: center; justify-items: start; gap: 0 10px; padding: 4px 0; text-align: left; font-size: 13px; }
   .chm-fases li + li::before { top: -50%; right: auto; left: 11px; width: 2px; height: 100%; } .chm-fases li > span:last-child { justify-self: end; }
 }
+@media (max-width: 768px) { .chp-seg button { flex: 1 1 30%; } .re-tab td.chp-barra { flex: 1 1 100%; } .re-tab td.chp-barra[data-r]::before { display: none; } .chp-lk { min-height: 32px; } }
