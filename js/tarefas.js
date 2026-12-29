@@ -53,6 +53,14 @@ const TAR_ACAO_REUNIAO = {
 
 const tarQtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 const tarEncerrada = d => d.vez === 'encerrada'
+// Quantas esperam pela pessoa: a frase de Tarefas e a faixa "Para você" da Visão Geral dizem os mesmos números
+function tarResumo(lista, hoje) {
+  const sua = lista.filter(d => d.vez === 'sua'), tarefas = sua.filter(d => !tarReuniao(d))
+  return { sua: tarefas.length, venceu: tarefas.filter(d => tarFaixa(d, hoje) === 'venceu').length, reunioes: sua.length - tarefas.length, aprovar: lista.filter(d => d.vez === 'conferir').length }
+}
+// A próxima reunião da pessoa que ainda não terminou. Fica fora a que ela só enxerga pelo cargo ou pelo setor e a que ela disse que não vai.
+const tarProxima = (lista, agora) => lista.filter(d => tarReuniao(d) && d.situacao === 'a_fazer' && !['chefia', 'setor', 'super'].includes(d.papel) && d.reuniao.resposta !== 'nao_vou' && Date.parse(d.reuniao.fim) > agora)
+  .sort((a, b) => Date.parse(a.reuniao.inicio) - Date.parse(b.reuniao.inicio))[0] || null
 // Datas como texto AAAA-MM-DD, do computador da pessoa (imtDia): nada de fuso
 const tarDias = (dia, hoje) => Math.round((Date.parse(dia + 'T12:00Z') - Date.parse(hoje + 'T12:00Z')) / 864e5)
 const tarDia = (dia, hoje) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}${dia.slice(0, 4) === hoje.slice(0, 4) ? '' : '/' + dia.slice(0, 4)}`
@@ -231,4 +239,4 @@ const TAR_ARQUIVOS = {
 }
 const tarExt = nome => (String(nome).match(/\.([a-z0-9]{1,5})$/i) || ['', ''])[1].toLowerCase()
 
-if (typeof module !== 'undefined') module.exports = { TAR_VEZ, TAR_SITUACAO, TAR_QUADRO, TAR_ACAO, TAR_ARQUIVOS, tarDef, tarFaixa, tarPrazoTexto, tarPasso, tarOutras, tarNomes, tarCurto, tarExt, tarDia, tarSit, tarHora, tarConvite, tarIcs, tarMes, tarMesVizinho, tarMesNome }
+if (typeof module !== 'undefined') module.exports = { TAR_VEZ, TAR_SITUACAO, TAR_QUADRO, TAR_ACAO, TAR_ARQUIVOS, tarDef, tarFaixa, tarPrazoTexto, tarPasso, tarOutras, tarNomes, tarCurto, tarExt, tarDia, tarSit, tarHora, tarConvite, tarIcs, tarMes, tarMesVizinho, tarMesNome, tarResumo, tarProxima }

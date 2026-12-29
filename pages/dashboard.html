@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -13,158 +13,13 @@
 <script src="../js/queryLogger.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/lista-detalhe.js"></script>
+<script src="../js/avisos-deuc.js"></script>
+<script src="../js/tarefas.js"></script>
+<script src="../js/visao-geral.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
-<script>
-;(async function () {
-  const usuario = await carregarUsuario()
-  if (!usuario) { window.location.href = '../index.html'; return }
-
-  document.getElementById('app').innerHTML =
-    gerarLayout('Visão Geral', 'dashboard') +
-    `<div class="fade-in">
-
-      <div class="kpi-grid" id="kpi-grid">
-        <div class="kpi-card neutro"><div class="kpi-label">Total de UCs</div><div class="kpi-valor" id="kpi-total">—</div><div class="kpi-sub">Unidades cadastradas</div></div>
-        <div class="kpi-card neutro"><div class="kpi-label">Área Total</div><div class="kpi-valor" id="kpi-area">—</div><div class="kpi-sub">Hectares protegidos</div></div>
-        <div class="kpi-card neutro" id="kpi-card-oc"><div class="kpi-label">Ocorrências Abertas</div><div class="kpi-valor" id="kpi-oc">—</div><div class="kpi-sub">Requerem atenção</div></div>
-        <div class="kpi-card neutro" id="kpi-card-crit"><div class="kpi-label">Ocorrências Críticas</div><div class="kpi-valor" id="kpi-crit">—</div><div class="kpi-sub">Severidade crítica/alta</div></div>
-      </div>
-
-      <div class="grid-60-40 dsh-linha">
-        <div class="card">
-          <div class="card-header">
-            <div><div class="card-title">Unidades de Conservação</div><div class="card-subtitle">Estaduais em destaque · depois federais e municipais</div></div>
-            <a href="unidades.html" class="btn btn-sm btn-secondary">Ver todas</a>
-          </div>
-          <div class="table-wrap">
-            <table id="tbl-ucs">
-              <thead><tr><th>Código</th><th>Nome</th><th>Esfera</th><th>Categoria</th><th>Área (ha)</th><th>Status</th></tr></thead>
-              <tbody id="tbody-ucs">${skeletonTabelaHTML(6, 6)}</tbody>
-            </table>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">Ocorrências Recentes</div></div>
-          <div id="lista-ocorrencias" class="dsh-lista">
-            ${skeletonBlocoHTML(4)}
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-2 dsh-linha">
-        <div class="card">
-          <div class="card-header"><div class="card-title">UCs por Categoria</div></div>
-          <div class="card-body dsh-graf" id="chart-categoria">
-            ${skeletonBlocoHTML(4)}
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">UCs por Status</div></div>
-          <div class="card-body dsh-graf" id="chart-status">
-            ${skeletonBlocoHTML(4)}
-          </div>
-        </div>
-      </div>
-
-    </div>` +
-    '</div></div></div>'
-
-  carregarLogosSidebar()
-  await carregarDados()
-})()
-
-async function carregarDados() {
-  const [{ data: ucs }, { data: ocorrencias }] = await Promise.all([
-    db.from('unidades_conservacao').select('id,codigo,nome,categoria,grupo,area_ha,status,esfera').eq('ativo', true).order('criado_em', { ascending: false }),
-    db.from('ocorrencias').select('id,titulo,tipo,severidade,status,data_ocorrencia,uc_id,unidades_conservacao(nome)').neq('status','arquivada').order('criado_em', { ascending: false }).limit(20)
-  ])
-
-  // KPIs
-  const total = ucs?.length || 0
-  const areaTotal = ucs?.reduce((s, u) => s + (u.area_ha || 0), 0) || 0
-  const ocAbertas = ocorrencias?.filter(o => o.status !== 'resolvida' && o.status !== 'arquivada').length || 0
-  const ocCriticas = ocorrencias?.filter(o => ['critica','alta'].includes(o.severidade) && o.status !== 'resolvida').length || 0
-
-  document.getElementById('kpi-total').textContent = total
-  document.getElementById('kpi-area').textContent = formatNum(areaTotal, 0)
-  document.getElementById('kpi-oc').textContent = ocAbertas
-  document.getElementById('kpi-crit').textContent = ocCriticas
-  // cor só quando o número pede atenção (regra da mesa)
-  document.getElementById('kpi-card-oc').classList.toggle('neutro', !ocAbertas)
-  document.getElementById('kpi-card-oc').classList.toggle('ouro', ocAbertas > 0)
-  document.getElementById('kpi-card-crit').classList.toggle('neutro', !ocCriticas)
-  document.getElementById('kpi-card-crit').classList.toggle('erro', ocCriticas > 0)
-
-  // Tabela UCs — estaduais primeiro, depois federais, municipais por último
-  const tbody = document.getElementById('tbody-ucs')
-  if (!ucs?.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="dsh-vazio">Nenhuma UC cadastrada</td></tr>'
-  } else {
-    const ordemEsfera = { estadual: 0, federal: 1, municipal: 2 }
-    const ucOrdenadas = [...ucs].sort((a, b) => {
-      const ea = ordemEsfera[(a.esfera||'').toLowerCase()] ?? 3
-      const eb = ordemEsfera[(b.esfera||'').toLowerCase()] ?? 3
-      return ea - eb
-    })
-    const BADGE_ESFERA = { estadual:'badge-verde', federal:'badge-blue', municipal:'badge-ouro' }
-    tbody.innerHTML = ucOrdenadas.slice(0, 10).map(u => {
-      const esfera = (u.esfera||'').toLowerCase()
-      return `<tr${esfera === 'estadual' ? ' class="dsh-estadual"' : ''}>
-        <td class="mono">${esc(u.codigo)}</td>
-        <td><strong>${esc(u.nome)}</strong></td>
-        <td><span class="badge dsh-esfera ${BADGE_ESFERA[esfera]||'badge-cinza'}">${esc(u.esfera||'—')}</span></td>
-        <td><span class="badge ${BADGE_CATEGORIA[u.categoria]||'badge-cinza'}">${esc(u.categoria)}</span></td>
-        <td class="mono">${u.area_ha ? formatNum(u.area_ha, 0) : '—'}</td>
-        <td><span class="badge ${BADGE_STATUS_UC[u.status]||'badge-cinza'}">${esc(t('status_uc.'+u.status))}</span></td>
-      </tr>`
-    }).join('')
-  }
-
-  // Lista ocorrências
-  const lista = document.getElementById('lista-ocorrencias')
-  if (!ocorrencias?.length) {
-    lista.innerHTML = '<div class="dsh-vazio">Nenhuma ocorrência registrada</div>'
-  } else {
-    lista.innerHTML = ocorrencias.slice(0, 6).map(o => `
-      <div class="dsh-oc">
-        <span class="badge ${BADGE_SEVERIDADE[o.severidade]||'badge-cinza'}">${esc(o.severidade)}</span>
-        <div class="dsh-oc-corpo">
-          <div class="dsh-oc-tit">${esc(o.titulo)}</div>
-          <div class="dsh-oc-sub">${esc(o.unidades_conservacao?.nome||'—')} · ${formatData(o.data_ocorrencia)}</div>
-        </div>
-        <span class="badge ${BADGE_STATUS_OC[o.status]||'badge-cinza'}">${esc(o.status)}</span>
-      </div>`).join('')
-  }
-
-  // Gráfico categorias
-  const porCategoria = {}
-  ucs?.forEach(u => { porCategoria[u.categoria] = (porCategoria[u.categoria]||0)+1 })
-  document.getElementById('chart-categoria').innerHTML = Object.entries(porCategoria)
-    .sort((a,b)=>b[1]-a[1])
-    .map(([cat, n]) => `
-      <div class="dsh-barra">
-        <span class="badge dsh-rot-cat ${BADGE_CATEGORIA[cat]||'badge-cinza'}">${esc(cat)}</span>
-        <div class="prog-bar">
-          <div class="prog-fill" style="width:${Math.round(n/total*100)}%"></div>
-        </div>
-        <span class="prog-pct">${n}</span>
-      </div>`).join('') || '<div class="dsh-vazio">Sem dados</div>'
-
-  // Gráfico status
-  const porStatus = {}
-  ucs?.forEach(u => { porStatus[u.status] = (porStatus[u.status]||0)+1 })
-  document.getElementById('chart-status').innerHTML = Object.entries(porStatus)
-    .map(([s, n]) => `
-      <div class="dsh-barra">
-        <span class="badge dsh-rot-status ${BADGE_STATUS_UC[s]||'badge-cinza'}">${esc(t('status_uc.'+s))}</span>
-        <div class="prog-bar">
-          <div class="prog-fill" style="width:${Math.round(n/total*100)}%"></div>
-        </div>
-        <span class="prog-pct">${n}</span>
-      </div>`).join('') || '<div class="dsh-vazio">Sem dados</div>'
-}
-</script>
+<script>vgIniciar()</script>
 </body>
 </html>

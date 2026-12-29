@@ -273,10 +273,6 @@ test.describe('Projeto da reunião e sugestões de lotação (migration 458)', (
     await reuniao(page, 18, { dados: com18({ dados: { ...d18.dados, projeto: 'ASL Fase 2' } }) }); await expect(acao(page, 'projeto')).toHaveText(/Mudar o projeto/)
     await reuniao(page, 18, { dados: muda(18, { presenca: { ...d18.presenca, gere: false } }) }); await expect(acao(page, 'link')).toHaveCount(1); await expect(acao(page, 'projeto')).toHaveCount(0)
   })
-  test('o botão do painel Reuniões abre o formulário, uma vez só; quem só vê não abre', async ({ page }) => {
-    await mesa(page, { busca: '?nova=reuniao' }); await expect(page.locator('.imt-janela .modal-title')).toHaveText('Nova reunião'); expect(new URL(page.url()).search).toBe('')
-    await mesa(page, { busca: '?nova=reuniao', dados: { ...COM_REUNIOES, apoio: { ...DADOS.apoio, cria: false } } }); await expect(page.locator('#tar-grupos .imt-linha').first()).toBeVisible(); await expect(page.locator('.imt-janela')).toHaveCount(0)
-  })
   test('lotação com sugestões na ficha e na página do QR; sem elas, escreve-se igual', async ({ page }) => {
     const lugares = [['DEUC', 'Departamento de UCs'], ['Ufac', '']]
     await reuniao(page, 16, { respostas: { presenca_lotacoes: lugares } }); await tr(page, 'incluir').click(); await expect(page.locator('#tr-lugares option')).toHaveCount(2); await expect(page.locator('#tr-de_onde')).toHaveAttribute('list', 'tr-lugares')
@@ -298,7 +294,7 @@ test.describe('Agenda', () => {
   test('mês sem nada diz isso; o quadro não mistura reunião', async ({ page }) => {
     await mesa(page, { busca: '?ver=agenda' }); for (let i = 0; i < 4; i++) await page.locator('#tf-agenda [data-n="1"]').click()
     await expect(page.locator('#tf-agenda')).toContainText('Nenhuma reunião ou prazo neste mês.')
-    await page.locator('[data-modo="quadro"]').click(); await expect(page.locator('#tf-quadro')).not.toContainText('Combinar a soltura')
+    await page.locator('[data-modo="tarefas"]').click(); await page.locator('[data-tf-modo="quadro"]').click(); await expect(page.locator('#tf-quadro')).not.toContainText('Combinar a soltura')
   })
 })
 

@@ -22,7 +22,7 @@ function reuPeriodoNome(f, hoje) {
 function reuFiltro(p, d) {
   const dia = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '') ? x : '', per = p.per in REU_PERIODOS ? p.per : '12m'
   return { per, de: per === 'datas' ? dia(p.de) : '', ate: per === 'datas' ? dia(p.ate) : '', setor: p.setor === REU_SEM || d.setores.some(s => s.id === p.setor) ? p.setor : '',
-    projeto: p.projeto === REU_SEM || (d.projetos || []).includes(p.projeto) ? p.projeto : '', ver: p.ver in REU_ATENCAO ? p.ver : '' }
+    projeto: p.projeto === REU_SEM || (d.projetos || []).includes(p.projeto) ? p.projeto : '', pede: p.pede in REU_ATENCAO ? p.pede : '' }
 }
 function reuFiltrar(d, f, { semSetor } = {}) {
   const { de, ate } = reuPeriodo(f, d.hoje), quer = v => v === REU_SEM ? '' : v

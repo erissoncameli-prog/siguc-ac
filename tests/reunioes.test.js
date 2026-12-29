@@ -1,7 +1,7 @@
 // ── Painel de reuniões (migration 458) ──
 // Executar: npx playwright test tests/reunioes.test.js   (servidor estático na raiz, porta 5500)
 //
-// Página REAL (pages/reunioes.html) com o que as funções do banco devolvem (tests/fixtures/reunioes.json). Quem vê cada reunião, a trava de
+// Página REAL (aba Reuniões de pages/tarefas.html) com o que as funções do banco devolvem (tests/fixtures/reunioes.json). Quem vê cada reunião, a trava de
 // 5 respostas e a lotação escrita de qualquer jeito são testados no banco (supabase/tests/tarefas/local/50_painel.sql).
 //
 // O QUE ESTE TESTE TRAVA
@@ -15,7 +15,7 @@ const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
 if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
 const { DADOS, setor, mesa } = require('./fixtures/reunioes.js')
 const textosRuins = require('./fixtures/contraste.js')
-const R = require('../js/reunioes.js')
+const R = require('../js/reunioes.js'), T = require('./fixtures/tarefas.js')
 
 const D = DADOS.diretora, DEUC = setor('DEUC'), f = (x = {}) => R.reuFiltro(x, D), corpo = page => page.locator('#re-corpo'), linhas = page => page.locator('#re-lista tbody tr')
 const chamadas = page => page.evaluate(() => window.__RPC.filter(x => x[0] === 'reunioes_publico').map(x => x[1]))
@@ -29,8 +29,8 @@ test.describe('Contas', () => {
     expect(R.reuPeriodoNome({ per: 'passado' }, '2026-12-28')).toBe('de 01/01/2025 a 31/12/2025')
   })
   test('valor estranho no endereço é ignorado', () => {
-    expect(f({ per: 'x', setor: 'apagado', projeto: 'Outro', ver: 'nada', de: '2026-01-01' })).toEqual({ per: '12m', de: '', ate: '', setor: '', projeto: '', ver: '' })
-    expect(f({ per: 'datas', de: '2026-13', ate: '2026-05-01', setor: DEUC, projeto: '-', ver: 'vencida' })).toEqual({ per: 'datas', de: '', ate: '2026-05-01', setor: DEUC, projeto: '-', ver: 'vencida' })
+    expect(f({ per: 'x', setor: 'apagado', projeto: 'Outro', pede: 'nada', de: '2026-01-01' })).toEqual({ per: '12m', de: '', ate: '', setor: '', projeto: '', pede: '' })
+    expect(f({ per: 'datas', de: '2026-13', ate: '2026-05-01', setor: DEUC, projeto: '-', pede: 'vencida' })).toEqual({ per: 'datas', de: '', ate: '2026-05-01', setor: DEUC, projeto: '-', pede: 'vencida' })
   })
   test('a soma à mão dá o mesmo, em cada setor e projeto', () => {
     for (const x of [{}, { setor: DEUC }, { setor: setor('DIMA') }, { projeto: 'ASL Fase 2' }, { projeto: '-' }, { per: 'datas', de: '2026-05-01', ate: '2026-09-30' }]) {
@@ -61,14 +61,14 @@ test.describe('Tela', () => {
     expect(await page.locator('.re-kpis .kpi-valor').allTextContents()).toEqual([String(c.realizadas), String(c.presencas), c.comparecimento + '%', c.concluidas + '%'])
     await expect(page.locator('.re-frase')).toHaveText('As reuniões do seu setor e dos que ficam abaixo dele.'); await expect(page.locator('.re-colunas').first().locator('li')).toHaveCount(11)
     await expect(linhas(page)).toHaveCount(10); await expect(page.locator('#re-lista')).toContainText('As 10 mais recentes de 17'); await page.locator('[data-re="todas"]').click(); await expect(linhas(page)).toHaveCount(17); await expect(linhas(page).nth(10).locator('a')).toBeFocused()
-    await expect(page.getByRole('link', { name: 'Capacitação de monitores' })).toHaveAttribute('href', 'tarefas.html?item=' + D.reunioes.find(r => r.titulo === 'Capacitação de monitores').id); await expect(page.locator('#re-marcar')).toHaveAttribute('href', 'tarefas.html?nova=reuniao')
+    await expect(page.getByRole('link', { name: 'Capacitação de monitores' })).toHaveAttribute('href', 'tarefas.html?item=' + D.reunioes.find(r => r.titulo === 'Capacitação de monitores').id)
   })
   test('pede atenção: o número é o de linhas depois do clique, e outro clique tira', async ({ page }) => {
     await mesa(page)
     for (const k of Object.keys(R.REU_ATENCAO)) {
       const b = page.locator('#re-ver-' + k), n = +await b.locator('b').textContent(); expect(n).toBe(D.reunioes.filter(R.REU_ATENCAO[k].vale).length)
-      await b.click(); await expect(linhas(page)).toHaveCount(n); await expect(b).toHaveAttribute('aria-pressed', 'true'); await expect(b).toBeFocused(); expect(page.url()).toContain('ver=' + k)
-      await b.click(); await expect(linhas(page)).toHaveCount(10); expect(page.url()).not.toContain('ver=')
+      await b.click(); await expect(linhas(page)).toHaveCount(n); await expect(b).toHaveAttribute('aria-pressed', 'true'); await expect(b).toBeFocused(); expect(page.url()).toContain('pede=' + k)
+      await b.click(); await expect(linhas(page)).toHaveCount(10); expect(page.url()).not.toContain('pede=')
     }
   })
   test('filtros valem para tudo, vão para o endereço e voltam dele', async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe('Tela', () => {
   test('escolher as datas começa pelo período que estava na tela', async ({ page }) => {
     await mesa(page); await page.selectOption('#re-per', 'datas'); await expect(page.locator('#re-per')).toBeFocused(); await expect(page.locator('#re-de')).toHaveValue('2026-01-01'); await expect(page.locator('#re-ate')).toHaveValue('2026-12-28')
     await page.fill('#re-de', '2026-05-01'); await page.fill('#re-ate', '2026-05-31'); await expect(linhas(page)).toHaveCount(2); await expect(corpo(page)).not.toContainText('Reuniões por mês')   // um mês só: não há o que comparar
-    await page.fill('#re-ate', '2026-05-02'); await expect(corpo(page)).toContainText('Nenhuma reunião com estes filtros'); await page.getByRole('button', { name: 'Limpar filtros' }).click(); await expect(page.locator('#re-per')).toHaveValue('12m'); await expect(linhas(page)).toHaveCount(10); expect(new URL(page.url()).search).toBe('')
+    await page.fill('#re-ate', '2026-05-02'); await expect(corpo(page)).toContainText('Nenhuma reunião com estes filtros'); await page.getByRole('button', { name: 'Limpar filtros' }).click(); await expect(page.locator('#re-per')).toHaveValue('12m'); await expect(linhas(page)).toHaveCount(10); expect(new URL(page.url()).search).toBe('?ver=reunioes')
   })
   test('clique no setor filtra; a comparação continua com todos', async ({ page }) => {
     await mesa(page); const b = page.locator('#re-s-' + DEUC); await b.click(); await expect(page.locator('#re-setor')).toHaveValue(DEUC); await expect(b).toBeFocused(); await expect(page.locator('.re-cliques li')).toHaveCount(3)
@@ -105,7 +105,7 @@ test.describe('Tela', () => {
   test('nada ainda, sem setor, sem acesso e sem conexão', async ({ page }) => {
     await mesa(page, { quem: 'sem_nada' }); await expect(page.locator('.re-frase')).toContainText('Você ainda não tem setor'); await expect(corpo(page)).toContainText('Marque a primeira'); await expect(page.locator('[data-re="baixar"], .re-filtros')).toHaveCount(0)
     const outra = async o => { await page.unrouteAll({ behavior: 'ignoreErrors' }); const p = await page.context().newPage(); await mesa(p, o); return p }
-    let p = await outra({ nivel: 'sem_acesso' }); await expect(p.locator('.re')).toContainText('não inclui o Painel de Tarefas'); expect(await p.evaluate(() => window.__RPC)).toEqual([])
+    let p = await outra({ nivel: 'sem_acesso' }); await expect(p.locator('.fade-in')).toContainText('não inclui o Painel de Tarefas'); expect(await p.evaluate(() => window.__RPC)).toEqual([])
     p = await outra({ respostas: { reunioes_painel: { erro: 'tarefa: Falhou a rede' } } }); await expect(p.locator('#re-corpo')).toContainText('O painel não carregou: Falhou a rede'); await expect(p.getByRole('button', { name: 'Tentar de novo' })).toBeVisible()
     p = await outra({ respostas: { reunioes_publico: { erro: 'tarefa: Falhou a rede' } } }); await expect(p.locator('#re-publico')).toContainText('Esta parte não carregou'); await expect(p.locator('.re-kpis')).toContainText('14')
   })
@@ -113,6 +113,24 @@ test.describe('Tela', () => {
     const mal = '<img src=x onerror="window.__mal=1">'
     await mesa(page, { dados: { reunioes: [reuniao({ estado: 'marcada', decidida: false, sem_resposta: 2, titulo: mal, dia: '2027-01-10' })], origens: [] } })
     await expect(linhas(page).locator('a')).toHaveText(mal); await expect(corpo(page)).toContainText('Nenhuma reunião aconteceu ainda neste período.'); await expect(page.locator('.re-kpis')).toHaveCount(0); expect(await page.evaluate(() => window.__mal)).toBeUndefined()
+  })
+})
+
+test.describe('Junto com as tarefas', () => {
+  // a 1ª reunião do painel passa a ser uma das que estão na lista de tarefas (18, já realizada)
+  const comFicha = { reunioes: D.reunioes.map(r => r.titulo === 'Capacitação de monitores' ? { ...r, id: T.ID(18) } : r) }, leituras = page => page.evaluate(() => window.__RPC.filter(x => x[0] === 'reunioes_painel').length)
+  test('o nome abre a ficha ali mesmo; voltar para a aba mantém o filtro e não relê à toa', async ({ page }) => {
+    await mesa(page, { dados: comFicha, busca: '?setor=' + setor('DEBIO') }); await expect(linhas(page)).toHaveCount(5); await linhas(page).getByRole('link', { name: 'Capacitação de monitores' }).click()
+    await expect(page.locator('#tf-ficha .imt-det-tit')).toHaveText(T.COM_REUNIOES.detalhes[T.ID(18)].titulo); await expect(page.locator('[data-modo="tarefas"]')).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('#tar-grupos [aria-current="true"]')).toHaveCount(1); expect(page.url()).toContain('tarefas.html')
+    await page.locator('[data-modo="reunioes"]').click(); await expect(page.locator('#re-setor')).toHaveValue(setor('DEBIO')); await expect(linhas(page)).toHaveCount(5); expect(await leituras(page)).toBe(1)
+  })
+  test('mudou uma tarefa: o painel relê quando a aba abre de novo', async ({ page }) => {
+    await mesa(page, { dados: comFicha }); await expect(linhas(page)).toHaveCount(10); await page.locator('[data-modo="tarefas"]').click(); await page.evaluate(id => tfReler(id), T.ID(18)); await page.locator('[data-modo="reunioes"]').click()
+    await expect.poll(() => leituras(page)).toBe(2); await expect(linhas(page)).toHaveCount(10); await page.locator('[data-modo="agenda"]').click(); await page.locator('[data-modo="reunioes"]').click(); expect(await leituras(page)).toBe(2)
+  })
+  test('Nova reunião abre o formulário sem sair do painel; quem só vê não tem o botão', async ({ page }) => {
+    await mesa(page); await page.locator('[data-re="nova"]').click(); await expect(page.locator('.imt-janela .modal-title')).toHaveText('Nova reunião'); await expect(page.locator('#tf-d-dia')).toBeVisible()
+    await page.unrouteAll({ behavior: 'ignoreErrors' }); const p = await page.context().newPage(); await mesa(p, { dados: { cria: false } }); await expect(linhas(p)).toHaveCount(10); await expect(p.locator('[data-re="nova"]')).toHaveCount(0)
   })
 })
 

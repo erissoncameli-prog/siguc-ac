@@ -1,19 +1,24 @@
 // Painel de Tarefas — tela da mesa (migrations 448 a 452). Prefixo tf. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
-// js/tarefas.js; criar, editar e anexar em js/tarefas-form.js; reunião, presença e agenda em js/tarefas-reuniao.js; comunicados em js/tarefas-comunicados.js. Quem vê e quem pode o quê é decidido no banco: a tela só deixa de
+// js/tarefas.js; criar, editar e anexar em js/tarefas-form.js; reunião, presença e agenda em js/tarefas-reuniao.js; comunicados em js/tarefas-comunicados.js;
+// o painel da aba Reuniões em js/reunioes-tela.js. Quem vê e quem pode o quê é decidido no banco: a tela só deixa de
 // oferecer o que ele recusaria.
 
-const TF = { lista: [], apoio: null, eu: null, tela: null, abas: null, rascunho: new Map() }   // rascunho: comentário começado, por tarefa
+// aba: a que está aberta · modo: em Tarefas, 'lista' ou 'quadro' · rascunho: comentário começado, por tarefa
+const TF = { lista: [], apoio: null, eu: null, tela: null, abas: null, aba: '', modo: 'lista', rascunho: new Map() }
 const tfRpc = (nome, dados) => db.rpc(nome, dados).then(r => r.error ? { ...r, error: { ...r.error, message: String(r.error.message || r.error).replace(/^tarefa:\s*/, '') } } : r)
 
 async function tfIniciar() {
   const usuario = await carregarUsuario()
   if (!usuario) { location.href = '../index.html'; return }
   const entra = (appState.permissoes || {}).tarefas !== 'sem_acesso'
-  document.getElementById('app').innerHTML = `${gerarLayout('Tarefas', 'tarefas')}<div class="fade-in">${!entra ? '<p class="alert alert-danger">Seu acesso ainda não inclui o Painel de Tarefas.</p>'
-    : imtAbasHTML('tf', 'Como ver', [{ id: 'lista', rotulo: 'Lista', icone: 'list' }, { id: 'quadro', rotulo: 'Quadro', icone: 'layers' }, { id: 'agenda', rotulo: 'Agenda', icone: 'calendar' }, { id: 'comunicados', rotulo: 'Comunicados', icone: 'megaphone' }])}</div></div></div></div>`
+  document.getElementById('app').innerHTML = `${gerarLayout('Tarefas e Reuniões', 'tarefas')}<div class="fade-in">${!entra ? '<p class="alert alert-danger">Seu acesso ainda não inclui o Painel de Tarefas.</p>'
+    : imtAbasHTML('tf', 'Partes da tela', [{ id: 'tarefas', rotulo: 'Tarefas', icone: 'list' }, { id: 'agenda', rotulo: 'Agenda', icone: 'calendar' }, { id: 'reunioes', rotulo: 'Reuniões', icone: 'users' }, { id: 'comunicados', rotulo: 'Comunicados', icone: 'megaphone' }])}</div></div></div></div>`
   carregarLogosSidebar()
   if (!entra) return
   TF.eu = usuario.id
+  document.getElementById('tf-tarefas').innerHTML = '<div id="tf-lista"></div><div id="tf-quadro" hidden></div>'
+  document.querySelector('.imt-alto').insertAdjacentHTML('afterend', `<div class="tf-sob" id="tf-sob"><div class="tf-ver" id="tf-ver" role="group" aria-label="Como ver as tarefas">${[['lista', 'Lista'], ['quadro', 'Quadro']].map(([k, r]) => `<button type="button" data-tf-modo="${k}">${r}</button>`).join('')}</div></div>`)
+  document.getElementById('tf-sob').append(document.getElementById('tf-frase'))
   TF.tela = imtCriar({
     id: 'tar', ficha: 'tf-ficha', el: document.getElementById('tf-lista'), acoes: document.getElementById('tf-acoes'), chave: 'siguc_tarefas_tela', eu: () => TF.eu,
     def: tarDef(imtDia), lista: () => TF.lista, fichaLarga: true, vaziaInteira: true, agrupar: { vez: 'De quem é a vez', prazo: 'Prazo', situacao: 'Situação', setor: 'Setor' },
@@ -33,29 +38,57 @@ async function tfIniciar() {
   tcCriar()
   TF.abas = imtAbas(document.querySelector('.fade-in'), (id, perguntar) => {
     if (perguntar) return Promise.all([TF.tela.podeDescartar(), TC.tela.podeDescartar()]).then(l => l.every(Boolean))
-    TF.tela.mostrar(id === 'lista'); TC.tela.mostrar(id === 'comunicados')
-    tfQuadro(); tfAgenda()
+    TF.aba = id
+    tfMostrar()
   })
+  // o botão é da aba Tarefas, mas leva até ela de qualquer outra: é por ele que a Ajuda chega à lista e ao quadro
+  document.getElementById('tf-ver').addEventListener('click', async ev => { const b = ev.target.closest('button'); if (b && (TF.modo === b.dataset.tfModo || await TF.tela.podeDescartar())) tfIr('tarefas', b.dataset.tfModo) })
   for (const aba of ['quadro', 'agenda']) document.getElementById('tf-' + aba).addEventListener('click', async ev => {
     const b = ev.target.closest('[data-tf-abrir]'), a = ev.target.closest('[data-tf]')
-    if (b) { await TF.abas.ir('lista'); TF.tela.abrir(b.dataset.tfAbrir) } else if (a && a.dataset.tf === 'limpar') TF.tela.filtrar({})
+    if (b) tfAbrirNaLista(b.dataset.tfAbrir); else if (a && a.dataset.tf === 'limpar') TF.tela.filtrar({})
     else if (a) tfClique(ev)
   })
-  const { ver, item, comunicado, nova } = imtLerEndereco()
-  await TF.abas.ir(comunicado ? 'comunicados' : item ? 'lista' : ver)
+  const { ver, item, comunicado } = imtLerEndereco()
+  if (ver === 'quadro' && !item) TF.modo = 'quadro'
+  await TF.abas.ir(comunicado ? 'comunicados' : item ? 'tarefas' : ver)
   await Promise.all([tfCarregar(item), tcCarregar(comunicado)])
-  // o botão "Marcar reunião" do Painel de reuniões chega aqui; some do endereço para não abrir de novo ao recarregar
-  if (nova === 'reuniao') { imtEndereco({ nova: '' }); if (TF.apoio && TF.apoio.cria) tfNova(true) }
 }
+// O que aparece: a aba e, em Tarefas, a lista ou o quadro. No endereço, o quadro é ?ver=quadro, como sempre foi.
+function tfMostrar() {
+  const tarefas = TF.aba === 'tarefas', lista = tarefas && TF.modo === 'lista', el = id => document.getElementById(id)
+  el('tf-lista').hidden = !lista; el('tf-quadro').hidden = lista || !tarefas
+  el('tf-ver').hidden = !tarefas; el('tf-sob').hidden = TF.aba === 'reunioes'   // o painel tem a frase dele
+  el('tf-ver').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tfModo === TF.modo)))
+  if (tarefas && !lista) imtEndereco({ ver: 'quadro' })
+  TF.tela.mostrar(lista); TC.tela.mostrar(TF.aba === 'comunicados')
+  tfQuadro(); tfAgenda()
+  if (TF.aba === 'reunioes') reMostrar()
+}
+async function tfIr(aba, modo = TF.modo) {
+  const antes = TF.modo
+  TF.modo = modo
+  if (await TF.abas.ir(aba)) return true
+  TF.modo = antes   // havia algo digitado e a pessoa ficou
+  return false
+}
+// Do quadro, da agenda ou do painel de reuniões para a ficha
+async function tfAbrirNaLista(id) {
+  if (!(await tfIr('tarefas', 'lista'))) return
+  tfComEncerradas(id)
+  TF.tela.pintar()
+  TF.tela.abrir(id)
+}
+// encerrada fica fora da lista até pedir: quem chegou por ela precisa vê-la marcada
+const tfComEncerradas = id => { if (TF.lista.some(d => d.id === id && tarEncerrada(d))) TF.tela.filtro.todas = true }
 const tfBotoesNovos = () => `<button type="button" class="btn btn-secondary" data-tf="nova-reuniao">${bico('calendar')} Nova reunião</button><button type="button" class="btn btn-primary" data-tf="nova">${bico('plus')} Nova tarefa</button>`
 
 async function tfCarregar(item) {
+  if (TF.apoio) RE.velho = true   // tarefa ou reunião nova muda o painel de reuniões: ele relê quando a aba abrir
   const [l, a] = await Promise.all([tfRpc('tarefas_lista'), TF.apoio ? { data: TF.apoio } : tfRpc('tarefa_apoio')])
   if (l.error || a.error) { TF.tela.erro(`As tarefas não carregaram: ${esc((l.error || a.error).message)}`); return }
   TF.lista = l.data || []; TF.apoio = a.data
   tfFrase()
-  // tarefa encerrada fica fora da lista até pedir: quem chegou por ela precisa vê-la marcada
-  if (item && TF.lista.some(d => d.id === item && tarEncerrada(d))) TF.tela.filtro.todas = true
+  if (item) tfComEncerradas(item)
   TF.tela.desenhar(item)
   tfQuadro(); tfAgenda()
 }
@@ -63,18 +96,19 @@ async function tfCarregar(item) {
 async function tfReler(id, foco) {
   const { data } = await tfRpc('tarefas_lista')
   if (data) TF.lista = data
+  RE.velho = true
   tfFrase()
-  if (TF.lista.some(d => d.id === id && tarEncerrada(d))) TF.tela.filtro.todas = true
+  tfComEncerradas(id)
   TF.tela.pintar()
   await TF.tela.abrir(id, { manter: true })
   const alvo = foco && document.querySelector(`#tf-ficha ${foco}`)
   if (alvo) alvo.focus({ preventScroll: true })
 }
 function tfFrase() {
-  const l = v => TF.lista.filter(d => d.vez === v), sua = l('sua').filter(d => !tarReuniao(d)).length, reunioes = l('sua').length - sua, aprovar = l('conferir').length, venceu = l('sua').filter(d => !tarReuniao(d) && tarFaixa(d, imtDia()) === 'venceu').length
+  const { sua, venceu, reunioes, aprovar } = tarResumo(TF.lista, imtDia())
   const partes = [sua && `${tarQtd(sua, 'tarefa', 'tarefas')} na sua vez${venceu ? ` (${tarQtd(venceu, 'vencida', 'vencidas')})` : ''}`, reunioes && `${tarQtd(reunioes, 'reunião', 'reuniões')} esperando você`, aprovar && `${aprovar} para você aprovar`].filter(Boolean)
   document.getElementById('tf-frase').textContent = partes.length ? `${partes.length > 1 ? `${partes.slice(0, -1).join(', ')} e ${partes[partes.length - 1]}` : partes[0]}.` : 'Nada esperando por você agora.'
-  imtContar('tf-n-lista', sua + reunioes + aprovar, 'Esperando você')
+  imtContar('tf-n-tarefas', sua + reunioes + aprovar, 'Esperando você')
 }
 
 function tfLinha(d) {

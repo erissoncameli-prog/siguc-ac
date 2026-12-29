@@ -144,7 +144,7 @@ function tfNova(reuniao, pre) {
       id = x.data
       return { ...x, data: null }   // os arquivos entram na tarefa, não num comentário
     }
-    if (await tfGravarCom(j.ok, () => id, arq, criar, reuniao ? 'Reunião marcada. Quem foi chamado recebeu o aviso.' : 'Tarefa criada.')) { j.fechar(); await TF.abas.ir('lista'); TF.tela.filtrar({}); tfCarregar(id) }
+    if (await tfGravarCom(j.ok, () => id, arq, criar, reuniao ? 'Reunião marcada. Quem foi chamado recebeu o aviso.' : 'Tarefa criada.')) { j.fechar(); await tfIr('tarefas', 'lista'); TF.tela.filtrar({}); tfCarregar(id) }
   })
 }
 function tfEditar(d) {

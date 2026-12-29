@@ -1,5 +1,5 @@
 // js/avisos-deuc.js — quais avisos (`notificacoes`) são do DEUC. Fonte única do Painel do Gestor e do
-// "SLA Vencidos" do Dashboard Executivo.
+// "prazo vencido" da Visão Geral.
 //
 // Lista do que ENTRA, nunca do que sai: aviso novo de outro departamento (quelônios, equipamentos, frota, cotas de
 // rio, LGPD, credenciamento, socioeconômico…) nasce fora sozinho e chega ao destinatário pelo sino.
