@@ -5,6 +5,9 @@
 
 ## Estado atual — 29/12/2026
 
+- **Boletim do Tempo: focos com a fonte certa (29/12, no ramo `claude/dreamy-fermi-0dti3l`, ainda fora da `main`)**: o boletim conta só a NASA/FIRMS, todos os satélites (escolha do dono), e a tela e o
+  PDF dizem isso; antes o PDF escrevia "INPE, AQUA Tarde" e, nos dois últimos dias, podia somar o BDQueimadas. Os totais de hoje não mudam (2.699 focos desde 03/07). Sem banco e sem app de campo.
+  **Achado, não mudado**: o Suomi NPP não traz foco desde 01/11/2026 (o NOAA-20 segue trazendo). O Painel de Fogo não usa o NOAA-20: se o satélite não voltar, a temporada de 2027 sai baixa nele.
 - **Chamados de TI, etapa 1 (29/12, na `main` com o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no expediente, conversa com foto, aprovação da chefia para
   equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI. **Migration 466 JÁ aplicada** (seis partes) e conferida
   com contas de verdade numa transação desfeita. **A TI é a DITEC**, confirmado. Nenhum app de campo mudou de versão.

@@ -4,6 +4,7 @@
 // O QUE ESTE TESTE TRAVA:
 // 1. Focos e chuva são lidos inteiros: a API corta em 1.000 linhas sem avisar, e o boletim saía com número menor.
 // 2. O dia é o do Acre. 3. O texto só promete o período que o SIGUC tem de focos guardados.
+// 4. Só o FIRMS conta: o BDQueimadas da mesma tabela vê o mesmo fogo. A fonte escrita, na tela e no PDF, é a contada.
 const { test, expect } = require('@playwright/test')
 const fs = require('node:fs')
 const vm = require('node:vm')
@@ -18,13 +19,13 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/rh-boletim.js'), 'ut
 const banco = (focos, erro) => ({ from: () => {
   let l = [...focos]
   const t = x => Date.parse(x), q = {
-    select: () => q, gte: (c, v) => (l = l.filter(x => t(x[c]) >= t(v)), q), lte: (c, v) => (l = l.filter(x => t(x[c]) <= t(v)), q),
+    select: () => q, eq: (c, v) => (l = l.filter(x => x[c] === v), q), gte: (c, v) => (l = l.filter(x => t(x[c]) >= t(v)), q), lte: (c, v) => (l = l.filter(x => t(x[c]) <= t(v)), q),
     order: c => (c === 'data_hora' && l.sort((a, b) => t(a[c]) - t(b[c])), q), limit: n => (l = l.slice(0, n), q), range: (a, b) => (l = l.slice(a, b + 1), q),
     then: (ok, er) => Promise.resolve(erro ? { data: null, error: { message: erro } } : { data: l.slice(0, 1000).map(x => ({ ...x })), error: null }).then(ok, er),
   }
   return q
 } })
-const foco = (data_hora, lat = -10) => ({ data_hora, lat, lon: -68 })
+const foco = (data_hora, lat = -10, fonte = 'FIRMS') => ({ data_hora, lat, lon: -68, fonte })
 const muitos = (n, quando, lat) => Array.from({ length: n }, () => foco(quando, lat))
 
 test('mais de 1.000 focos: conta todos, no ano e no mês, e o município certo lidera', async () => {
@@ -49,16 +50,24 @@ test('foco às 23h do último dia conta; o da madrugada seguinte, não', async (
   expect(r.mensal.resumo.total).toBe(1)
 })
 
+test('BDQueimadas não soma com o FIRMS nem antecipa o começo do período', async () => {
+  const bdq = (quando, n) => Array.from({ length: n }, () => foco(quando, -8, 'BDQUEIMADAS'))
+  const r = await ctx.rhBoletimFocos(banco([...bdq('2026-06-01T12:00:00Z', 5), ...muitos(3, '2026-07-10T12:00:00Z'), ...bdq('2026-07-10T12:00:00Z', 7)]), '2026-07-31')
+  expect([r.anual.resumo.total, r.mensal.resumo.total]).toEqual([3, 3])
+  expect(r.anual.resumo.ranking).toEqual([{ municipio: 'Município Um', total: 3 }])
+  expect(r.anual.texto).toContain('(10/07 a 31/07/2026)')
+})
+
 test('falha na leitura é dita, nunca vira número', async () => {
   expect(await ctx.rhBoletimFocos(banco([foco('2026-01-01T12:00:00Z')], 'fora do ar'), '2026-12-28').then(() => 'respondeu', e => e.message)).toBe('fora do ar')
 })
 
-test('na tela: focos e chuva do mês somam tudo o que há', async ({ page }) => {
+test('na tela e no PDF: focos e chuva do mês somam tudo o que há, com a fonte certa escrita', async ({ page }) => {
   const erros = []
   page.on('pageerror', e => erros.push(e.message))
   const dado = {
     boletins: [{ id: 'b1', tipo: 'boletim_tempo', numero: null, status: 'rascunho', data_referencia: B.dia(0), criado_em: B.em(0), previsao_regional: [] }],
-    focos: Array.from({ length: 1300 }, (_, i) => ({ id: 'f' + i, lat: -9.97, lon: -67.8, data_hora: B.em(-i / 1000) })),
+    focos: Array.from({ length: 1340 }, (_, i) => ({ id: 'f' + i, fonte: i < 1300 ? 'FIRMS' : 'BDQUEIMADAS', lat: -9.97, lon: -67.8, data_hora: B.em(-i / 1000) })),
     estacoes: [{ id: 'e1', nome: 'Ponte de Teste' }], medicoes: Array.from({ length: 1200 }, (_, i) => ({ id: 'm' + i, estacao_id: 'e1', chuva_mm: 1, data_hora: B.em(-i / 1000) })),
   }
   await B.abrir(page, 'rh-boletim', { tab: dado, fontes: { rh_boletins: 'boletins', focos_calor: 'focos', rh_estacoes: 'estacoes', rh_medicoes: 'medicoes' },
@@ -67,5 +76,21 @@ test('na tela: focos e chuva do mês somam tudo o que há', async ({ page }) => 
   await expect(page.locator('#rhb-auto-focos')).toContainText('total de 1.300 foco(s)')
   await expect(page.locator('#rhb-auto-focos')).toContainText('Rio Branco lidera')
   await expect(page.locator('#rhb-auto-chuva')).toContainText('Ponte de Teste: 1.200')
+  await expect(page.locator('.rhb-bloco', { has: page.locator('#rhb-auto-focos') })).toContainText('Fonte: NASA/FIRMS (satélites NOAA-20, Suomi NPP, Terra e Aqua)')
+  // O PDF de verdade, anotando cada parágrafo escrito na seção de focos
+  const escrito = await page.evaluate(async () => {
+    const tudo = [], titulo = _agpdfTitulo, paragrafo = _agpdfParagrafo
+    window._agpdfTitulo = (c, t, ...r) => { tudo.push('# ' + t); return titulo(c, t, ...r) }
+    window._agpdfParagrafo = (c, t, ...r) => { tudo.push(t); return paragrafo(c, t, ...r) }
+    const f = window._rhbCtxFocos
+    const pdf = await rhBoletimMontarPdf({ tipo: 'boletim_tempo', data_referencia: '2026-12-28', previsao_regional: [] }, { focosAnual: f.anual, focosMensal: f.mensal },
+      { secretaria: 'Secretaria de Teste', siglaSecr: 'TESTE', diretoria: 'Diretoria de Teste', departamento: 'Departamento de Teste' }, 'TESTE')
+    return { arquivo: pdf.output('datauristring').split(',').pop(), paginas: pdf.getNumberOfPages(), focos: tudo.slice(tudo.indexOf('# Focos de calor') + 1) }
+  })
+  expect(escrito.paginas).toBeGreaterThan(0)
+  if (process.env.BOLETIM_SAIDA) fs.writeFileSync(process.env.BOLETIM_SAIDA, Buffer.from(escrito.arquivo, 'base64'))
+  expect(escrito.focos[0]).toContain('total de 1.300 foco(s)')
+  expect(escrito.focos.at(-1)).toContain('Fonte: NASA/FIRMS')
+  expect(escrito.focos.join(' ')).not.toContain('BDQueimadas')
   expect(erros).toEqual([])
 })

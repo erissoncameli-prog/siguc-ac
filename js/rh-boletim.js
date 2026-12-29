@@ -9,7 +9,7 @@
 // sempre que a edição é aberta ou o PDF é gerado):
 //   • nível dos rios / PCD por bacia   → rh_relatorio_diario (RPC já existente)
 //   • chuva acumulada por estação      → rh_medicoes (rhBoletimChuvaAcumulada)
-//   • focos de calor por município     → focos_calor + PIP client-side
+//   • focos de calor por município     → focos_calor, só a fonte FIRMS, + PIP client-side
 //     (rhBoletimFocosClassificar/rhBoletimFocosResumo) — achado ao
 //     construir isto: focos_calor.municipio nunca é preenchido na
 //     ingestão (0 de 291 linhas em produção), então a classificação
@@ -130,12 +130,21 @@ async function rhBoletimTudo(montar) {
 const rhBoletimInicio = dia => dia + 'T00:00:00-05:00'
 const rhBoletimFim = dia => dia + 'T23:59:59.999-05:00'
 
+// Só o FIRMS (NASA), todos os satélites: escolha do dono em 29/12/2026. A tabela guarda também o BDQueimadas (INPE) dos últimos
+// dias, que vê o mesmo fogo: somar as duas contaria duas vezes. O texto da fonte (tela e PDF) sai daqui, junto da consulta.
+const RH_BOLETIM_FOCOS = {
+  fonte: 'FIRMS',
+  texto: 'Fonte: NASA/FIRMS (satélites NOAA-20, Suomi NPP, Terra e Aqua). O mesmo fogo pode ser visto por mais de um satélite: ' +
+    'o total é maior que o do satélite de referência do INPE e não se compara com ele.',
+}
+
 // Focos do ano e do mês até o dia `data`. O texto só promete o período que o SIGUC tem: se a coleta de focos começou depois
 // de 1º de janeiro (ou do dia 1º do mês), o período começa no primeiro dia coletado.
 async function rhBoletimFocos(db, data) {
   const [linhas, { data: [primeiro] = [], error }] = await Promise.all([
-    rhBoletimTudo(() => db.from('focos_calor').select('lat,lon,data_hora').gte('data_hora', rhBoletimInicio(data.slice(0, 4) + '-01-01')).lte('data_hora', rhBoletimFim(data)).order('data_hora').order('id')),
-    db.from('focos_calor').select('data_hora').order('data_hora').limit(1),
+    rhBoletimTudo(() => db.from('focos_calor').select('lat,lon,data_hora').eq('fonte', RH_BOLETIM_FOCOS.fonte)
+      .gte('data_hora', rhBoletimInicio(data.slice(0, 4) + '-01-01')).lte('data_hora', rhBoletimFim(data)).order('data_hora').order('id')),
+    db.from('focos_calor').select('data_hora').eq('fonte', RH_BOLETIM_FOCOS.fonte).order('data_hora').limit(1),
   ])
   if (error) throw error
   const focos = rhBoletimFocosClassificar(linhas)

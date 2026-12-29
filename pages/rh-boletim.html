@@ -272,7 +272,7 @@
         <div class="rhb-bloco">
           <div class="rhb-bloco-tit">Focos de calor por município</div>
           <div class="rhb-auto" id="rhb-auto-focos">Carregando...</div>
-          <p class="rhb-hint rh-mt6">Automático — focos_calor classificado por município (ponto-em-polígono contra o limite de cada município), acumulado do mês e do ano corrente.</p>
+          <p class="rhb-hint rh-mt6">Automático: total do ano e do mês até a data da edição, pelo município onde cada foco caiu. ${esc(RH_BOLETIM_FOCOS.texto)}</p>
         </div>
 
         ${blocoImagem('mapa-risco', 'Risco de fogo — mapa do estado (upload — gerado no QGIS)', b.mapa_risco_fogo_url, 'f-texto-risco', 'Leitura do mapa', b.texto_risco_fogo)}

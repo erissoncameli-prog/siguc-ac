@@ -115,7 +115,7 @@ async function rhBoletimMontarPdf(b, ctxDados, cab, protocolo) {
     })
   }
 
-  // ── Focos de calor (automático — focos_calor + PIP por município) ─
+  // ── Focos de calor (automático — FIRMS + PIP por município) ──────
   const focosMensal = ctxDados.focosMensal
   const focosAnual = ctxDados.focosAnual
   if (focosMensal || focosAnual) {
@@ -140,7 +140,7 @@ async function rhBoletimMontarPdf(b, ctxDados, cab, protocolo) {
         })
       }
     }
-    _agpdfParagrafo(ctx, 'Fonte: INPE/BDQueimadas (satélite de referência AQUA Tarde).', { muted: true })
+    _agpdfParagrafo(ctx, RH_BOLETIM_FOCOS.texto, { muted: true })
   }
 
   // ── Risco de fogo — estado e UCs ─────────────────────────────────

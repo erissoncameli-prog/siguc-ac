@@ -3635,7 +3635,9 @@ vazão) da ANA/estado/terceiros. Plano completo em
   Importar planilha: hora escrita é a do Acre, ponto com menos de três casas é decimal, e leitura de estação que a planilha não identifica fica de fora, dita na tela.
   As cotas de estiagem aparecem na ficha; o aviso automático segue só para as de cheia.
 - **O dia é o do Acre** (migration 436): `rh_relatorio_diario` e o Boletim contam da meia-noite à meia-noite daqui. Guarda: `supabase/tests/rh/10_relatorio_diario.sql`.
-- **Boletim do Tempo**: focos e chuva são lidos inteiros (`rhBoletimTudo`), e o período do texto começa no primeiro dia de focos que o SIGUC tem (03/07/2026). Guarda: `tests/rh-boletim.test.js`.
+- **Boletim do Tempo**: focos e chuva são lidos inteiros (`rhBoletimTudo`), e o período do texto começa no primeiro dia de focos que o SIGUC tem (03/07/2026).
+  Focos = só `fonte = 'FIRMS'`, todos os satélites (decisão do dono, 29/12/2026); consulta e texto da fonte (tela e PDF) saem de `RH_BOLETIM_FOCOS`. O número não é o do Painel de Fogo
+  (sem o NOAA-20) nem o oficial do INPE. Guarda: `tests/rh-boletim.test.js`.
 - Guarda: `tests/rh-estacoes.test.js` (22) — cota nunca calculada no cliente, sem-cota nunca vira
   "normal", planilha nunca inventa data.
 - `pwa/sw.js`: agua v20 → v21 (`agua-relatorio-dados.js`,
