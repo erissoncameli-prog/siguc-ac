@@ -20,6 +20,7 @@
 
   const TF_LISTA = naAba('tf', 'lista'), TF_FICHA = ficha('tar', 'tf-ficha'), TF_NOVA = { ...nova('tar', '#tf-titulo'), abrir: '[data-tf="nova"]' }
   const TF_SUA = { ...TF_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="sua"]) .imt-abre', janela: '#tf-ficha .tf-comentar' }, TF_APROVAR = { ...TF_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="conferir"]) .imt-abre', janela: '#tf-ficha [data-imt-acao="devolver"]' }
+  const TF_REUNIAO = { ...nova('tar', '#tf-d-dia'), abrir: '[data-tf="nova-reuniao"]' }, TF_COM = naAba('tf', 'comunicados'), TF_COM_NOVO = { ...nova('com', '#tc-titulo'), abrir: '[data-tc="novo"]' }
   const PU_LISTA = naAba('pu', 'lista'), PU_EVOL = naAba('pu', 'evolucao'), PU_FICHA = ficha('pul', 'pu-ficha'), PU_ABERTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="aberto"]) .imt-abre', janela: '#pu-ficha [data-imt-acao="link"]' }, PU_PRONTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="pronto"]) .imt-abre', janela: '#pu-ficha .pu-kpis' }, PU_NOVO = { ...nova('pul', '#pu-titulo'), abrir: '[data-pu="novo"]' }
 
   SigucAjuda.registrar({ telas: {
@@ -147,29 +148,48 @@
 
     'tarefas': {
       titulo: 'Tarefas', escopo: 'tarefas-mesa',
-      resumo: 'O que cada um do setor tem para fazer, com prazo, conversa e arquivos num lugar só. A lista começa pelo que espera por você.',
+      resumo: 'Tarefas, reuniões e comunicados do setor num lugar só, com prazo, conversa e arquivos. A lista começa pelo que espera por você.',
       partes: [
         { titulo: 'De quem é a vez', alvo: '#tar-grupos', dentro: TF_LISTA, texto: '**Sua vez** é o que você precisa fazer. **Para você aprovar** é o que alguém entregou. **Esperando outra pessoa** é o que você passou ou já entregou. **Outras tarefas** são as do seu setor em que você não está. Para escondê-las, marque **Só as minhas** nos filtros.' },
         { titulo: 'O próximo passo', alvo: '#tar-passo', dentro: TF_FICHA, texto: 'O botão amarelo mostra o que fazer agora: começar, enviar para revisão, aprovar ou cobrar.' },
-        { titulo: 'Quadro', alvo: '#tf-quadro', dentro: naAba('tf', 'quadro'), texto: 'As mesmas tarefas em colunas, da que não começou à que está parada. Clique num cartão para abrir a tarefa.' },
-        { titulo: 'Para quem posso passar', texto: 'Para você e para os colegas do seu setor. Para outro setor, só a chefia passa.' },
+        { titulo: 'Quadro', alvo: '#tf-quadro', dentro: naAba('tf', 'quadro'), texto: 'As mesmas tarefas em colunas, da que não começou à que está parada. Reunião não entra aqui: fica na Agenda.' },
+        { titulo: 'Reuniões', texto: 'Você marca dia, hora e lugar e chama pessoas de qualquer setor. Cada uma responde se vai. O sino lembra um dia e uma hora antes. Quem é de fora não recebe aviso: use **Copiar o convite** e mande por mensagem.' },
+        { titulo: 'Lista de presença', texto: 'Abre sozinha 15 minutos antes da reunião. Quem organiza mostra o QR Code e cada pessoa assina no próprio celular, mesmo sem conta no Sigabio. A lista sai em PDF ou Excel.' },
+        { titulo: 'Uma puxa a outra', texto: 'Terminou a reunião? Escreva o que foi decidido e use **Criar tarefa a partir desta**. As duas ficam ligadas. De uma tarefa também dá para marcar uma reunião.' },
+        { titulo: 'Agenda', alvo: '#tf-agenda', dentro: naAba('tf', 'agenda'), texto: 'O mês com as reuniões, de contorno verde, e os prazos das tarefas. Vencido aparece em vermelho.' },
+        { titulo: 'Comunicados', alvo: '#com-grupos', dentro: TF_COM, texto: 'Avisos da chefia ao setor. Quem recebe clica em **Estou ciente**; quem enviou vê quem falta. Depois de enviado o texto não muda: para corrigir, sai um novo, ligado ao primeiro.' },
+        { titulo: 'Para quem posso passar', texto: 'Para você e para os colegas do seu setor. Para outro setor, só a chefia passa. Para reunião não há essa regra: chame quem precisar.' },
         { titulo: 'Quem vê', texto: 'Quem está na tarefa, o setor de quem faz e a chefia dele. Os colegas leem e comentam, mas não mudam. Outro setor não vê. Marcada como **restrita**, só quem está nela. O Super Admin vê todas.' },
         { titulo: 'Quem aprova', texto: 'Quem criou. Se essa pessoa não responder em 10 dias úteis, a decisão passa para o Super Admin.' },
         { titulo: 'Nada se apaga', texto: 'Mudança de prazo, devolução e arquivo tirado ficam no **Histórico**, com quem fez e quando.' },
       ],
       palavras: ['uc'],
       guias: [
-        { slug: 'tarefas-criar', titulo: 'Passar uma tarefa', icone: 'plus', versao: 1, modulo: 'tarefas', nivel: 'editar', requer: '[data-tf="nova"]', passos: [
+        { slug: 'tarefas-criar', titulo: 'Passar uma tarefa', icone: 'plus', versao: 2, modulo: 'tarefas', nivel: 'editar', requer: '[data-tf="nova"]', passos: [
           { titulo: 'Comece aqui', alvo: '[data-tf="nova"]', dentro: TF_LISTA, acao: 'clique', texto: 'Serve para passar algo a um colega ou para anotar algo seu.', faca: 'clique em **Nova tarefa**.' },
           { titulo: 'O que é para fazer', alvo: '#tf-titulo', dentro: TF_NOVA, texto: 'Comece por um verbo: conferir, enviar, visitar. Quem lê precisa entender sem perguntar.' },
+          { titulo: 'Tipo', alvo: '#tf-tipo', dentro: TF_NOVA, texto: 'Alguns tipos pedem mais. Em **Diligência**, por exemplo, você diz para quem vai o pedido.' },
           { titulo: 'Quem faz', alvo: '#tf-resp', dentro: TF_NOVA, texto: 'Pode ser mais de uma pessoa. Elas recebem um aviso no sino.' },
           { titulo: 'Prazo', alvo: '#tf-prazo', dentro: TF_NOVA, texto: 'Pode ficar vazio. Depois de criada, mudar o prazo pede um motivo.' },
           { titulo: 'O resto é opcional', alvo: '.tf-mais summary', dentro: TF_NOVA, texto: 'Aqui você liga a tarefa a uma unidade ou a um assunto do Sigabio, inclui subtarefas e escolhe quem só acompanha.' },
           { titulo: 'Agora é com você', alvo: SALVAR, dentro: TF_NOVA, texto: 'Confira e clique em **Criar tarefa**.', nota: 'O guia não cria por você. Para desistir, feche no X.' },
         ] },
-        { slug: 'tarefas-fazer', titulo: 'Cuidar de uma tarefa minha', icone: 'check', versao: 1, soMostrar: true, requer: '[data-imt-grupo="sua"]', passos: [
+        { slug: 'tarefas-reuniao', titulo: 'Marcar uma reunião', icone: 'calendar', versao: 1, modulo: 'tarefas', nivel: 'editar', requer: '[data-tf="nova-reuniao"]', passos: [
+          { titulo: 'Comece aqui', alvo: '[data-tf="nova-reuniao"]', dentro: TF_LISTA, acao: 'clique', texto: 'Qualquer pessoa pode marcar.', faca: 'clique em **Nova reunião**.' },
+          { titulo: 'Assunto, dia e hora', alvo: '#tf-titulo', dentro: TF_REUNIAO, texto: 'O horário é sempre o do Acre. Depois de marcada, mudar o dia ou a hora pede um motivo e avisa todos.' },
+          { titulo: 'Como vai ser', alvo: '#tf-d-formato', dentro: TF_REUNIAO, texto: 'Presencial pede o local. Pela internet pede o link da chamada.' },
+          { titulo: 'Quem participa', alvo: '#tf-obs', dentro: TF_REUNIAO, texto: 'Escolha uma pessoa por vez ou **Todos de** um setor. Elas recebem o aviso no sino e dizem se vão.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: TF_REUNIAO, texto: 'Confira e clique em **Marcar reunião**. Na hora dela, a ficha mostra o QR Code da presença.', nota: 'O guia não marca por você. Para desistir, feche no X.' },
+        ] },
+        { slug: 'tarefas-comunicado', titulo: 'Enviar um comunicado ao setor', icone: 'megaphone', versao: 1, modulo: 'tarefas', requer: '[data-tc="novo"]', passos: [
+          { titulo: 'Comece aqui', alvo: '[data-tc="novo"]', dentro: TF_COM, acao: 'clique', texto: 'Só a chefia do setor e o Super Admin enviam.', faca: 'clique em **Novo comunicado**.' },
+          { titulo: 'Título e texto', alvo: '#tc-texto', dentro: TF_COM_NOVO, texto: 'Diga logo o que muda e a partir de quando.' },
+          { titulo: 'Para quem', alvo: '.tc-para', dentro: TF_COM_NOVO, texto: 'Para o setor todo ou só para algumas pessoas.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: TF_COM_NOVO, texto: '**Salvar e conferir** guarda o rascunho. O envio é outro botão, com o número de pessoas à vista, e pode ser agendado.', nota: 'O guia não envia por você. Para desistir, feche no X.' },
+        ] },
+        { slug: 'tarefas-fazer', titulo: 'Cuidar de uma tarefa minha', icone: 'check', versao: 2, soMostrar: true, requer: '[data-imt-grupo="sua"]', passos: [
           { titulo: 'Abra a tarefa', alvo: '.imt-grupo:has([data-imt-grupo="sua"])', dentro: TF_LISTA, texto: 'Em **Sua vez**, as urgentes e as de prazo mais perto vêm primeiro.' },
-          { titulo: 'Siga o botão amarelo', alvo: '#tar-passo', dentro: TF_SUA, texto: 'Primeiro **Começar**. No fim, **Enviar para revisão**, contando o que foi feito.' },
+          { titulo: 'Siga o botão amarelo', alvo: '#tar-passo', dentro: TF_SUA, texto: 'Na tarefa, primeiro **Começar** e, no fim, **Enviar para revisão**. Na reunião, ele pergunta se você vai.' },
           { titulo: 'Converse ali mesmo', alvo: '#tf-ficha .tf-comentar', dentro: TF_SUA, texto: 'Escreva dúvidas e mande arquivos. Quem criou recebe um aviso.' },
           { titulo: 'Parou por falta de algo?', alvo: '#tf-ficha .tf-opcoes', dentro: TF_SUA, texto: 'Use **Avisar que parou** e diga o que falta. A vez passa para quem criou.' },
         ] },

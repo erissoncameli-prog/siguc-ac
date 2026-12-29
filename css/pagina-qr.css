@@ -1,5 +1,5 @@
-/* Pulso da Equipe: a página que o QR abre no celular (js/pulso-responder.js). Prefixo pr-.
-   Tokens e tema de css/mesa.css (escopo .portal). Feita para o polegar: alvo de 52 px e uma pergunta por tela. */
+/* Páginas que um QR abre no celular, sem conta: Pulso da Equipe (js/pulso-responder.js) e lista de presença (js/presenca-assinar.js). Prefixo pr-.
+   Tokens e tema de css/mesa.css (escopo .portal). Feitas para o polegar: alvo de 52 px. */
 .pr { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--txt); font: 400 16px/1.5 var(--font-sans); }
 .pr [hidden] { display: none; }
 .pr-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 16px; background: var(--sup); border-bottom: 1px solid var(--lin); }
@@ -23,12 +23,16 @@
 .pr-op:active { background: var(--pri-50); }
 @media (hover: hover) { .pr-op:hover { border-color: var(--pri-600); } }
 .pr-op[aria-pressed="true"] { border-color: var(--pri-700); background: var(--pri-700); color: var(--no-pri); } .pr-op[aria-pressed="true"] small { color: inherit; }
-.pr :is(.pr-op, .btn, textarea, a):focus-visible { outline: 3px solid var(--pri-600); outline-offset: 2px; }
+.pr :is(.pr-op, .btn, textarea, input, select, summary, a):focus-visible { outline: 3px solid var(--pri-600); outline-offset: 2px; }
 .pr h1:focus { outline: none; }   /* recebe o foco só para o leitor de tela anunciar a troca; não é um campo */
 .pr-notas { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 8px; } .pr-op.nota { padding: 0; text-align: center; font-weight: 650; }
 .pr .pr-pontas { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 14px; }
 .pr-texto span { display: block; margin-bottom: 6px; font-size: 14px; color: var(--txt-2); }
 .pr-texto textarea { display: block; width: 100%; padding: 12px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font: 400 16px/1.5 var(--font-sans); resize: vertical; }
+.pr-campo { display: block; margin: 0 0 14px; } .pr-campo span { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; color: var(--txt); }
+.pr-campo :is(input, select) { display: block; width: 100%; min-height: 50px; padding: 0 12px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font: 400 16px/1.4 var(--font-sans); } .pr-campo input::placeholder { color: var(--txt-2); opacity: 1; }
+.pr-grupo { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; } .pr-grupo legend { margin-bottom: 8px; padding: 0; font-size: 17px; font-weight: 650; } .pr-grupo details { margin-bottom: 4px; font-size: 14px; line-height: 1.55; } .pr-grupo summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--pri-600); text-decoration: underline; cursor: pointer; } .pr-grupo details p { white-space: pre-line; }
+.pr-marca { display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 16px; } .pr-marca input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--pri-600); } .pr .pr-aviso { margin: 14px 0 0; }
 .pr .pr-erro { min-height: 24px; margin: 8px 0 0; color: var(--erro); font-weight: 600; font-size: 15px; }
 .pr-pe { display: flex; gap: 10px; margin-top: 8px; } .pr-pe .btn { flex: 1; }
 .pr .pr-dica { font-size: 14px; } .pr .pr-centro { padding: 48px 0; text-align: center; } .pr-fim p:last-child { margin: 0; }

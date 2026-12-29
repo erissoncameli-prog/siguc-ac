@@ -1,5 +1,5 @@
 // Pulso da Equipe — tela da mesa (migrations 447 e 449). Prefixo pu. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e
-// leitura em js/pulso.js; perguntas e convidados em js/pulso-editar.js; QR em js/pulso-qr.js; arquivos em js/pulso-exportar.js.
+// leitura em js/pulso.js; perguntas e convidados em js/pulso-editar.js; QR em js/qr-projetar.js; arquivos em js/pulso-exportar.js.
 // Quem cria, vê e muda o quê é decidido no banco (_pulso_papel): a tela só deixa de oferecer o que ele recusaria.
 
 const PU = { lista: [], tela: null, abas: null, cria: false }
@@ -140,7 +140,10 @@ const puComentarios = d => d.perguntas.filter(q => q.tipo === 'texto').map(q => 
 
 // ── Ações ───────────────────────────────────────────────────────────
 const PU_ACOES = {
-  qr: d => puQr(d),
+  qr: d => qrProjetar({
+    link: pulLink(d), titulo: d.titulo, n: d.n, passos: ['Aponte a câmera do celular para o código.', 'Toque no endereço que aparecer.', 'Responda: leva 2 minutos e ninguém fica sabendo quem respondeu.'],
+    frase: n => d.esperados ? `de ${d.esperados} pessoas já responderam` : n === 1 ? 'pessoa já respondeu' : 'pessoas já responderam',
+    contar: () => puRpc('contagem', { p_ciclo: d.id }).then(r => r.data), aoFechar: n => { if (n !== d.n) puCarregar(d.id) } }),
   link: (d, b) => imtCopiar(pulLink(d), b),
   baixar: d => pueForm(d),
   editar: d => puDados(d),

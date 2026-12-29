@@ -51,7 +51,9 @@
       case 'sistema':
         if (sub.indexOf('imac_') === 0) return p + 'painel-gestor.html?visao=imac' + (n.demanda_id ? '&demanda=' + encodeURIComponent(n.demanda_id) : '');
         if (sub === 'pulso_convite') return p + 'pulso.html' + (n.pulso_id ? '?item=' + encodeURIComponent(n.pulso_id) : '');
-        if (sub.indexOf('tarefa_') === 0 && n.tarefa_id) return p + 'tarefas.html?item=' + encodeURIComponent(n.tarefa_id);
+        if (/^(tarefa|reuniao)_/.test(sub) && n.tarefa_id) return p + 'tarefas.html?item=' + encodeURIComponent(n.tarefa_id);
+        if (sub === 'reuniao_fora') return p + 'tarefas.html?ver=agenda';   // quem saiu da reunião pode não ter mais acesso a ela
+        if (sub.indexOf('comunicado_') === 0 && n.comunicado_id) return p + 'tarefas.html?comunicado=' + encodeURIComponent(n.comunicado_id);
         if (sub === 'pesquisa_autores') return p + 'pesquisas.html?autores=1';
         if (sub.indexOf('pesquisa_') === 0) return p + 'pesquisas.html' + (n.pesquisa_id ? '?pesquisa=' + encodeURIComponent(n.pesquisa_id) : '');
         if (sub === 'resposta_solicitacao') return p + 'meus-dados.html';

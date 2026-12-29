@@ -15,31 +15,140 @@
             {
                 "nome": "Geral",
                 "ativo": true,
+                "campos": [
+                ],
                 "codigo": "geral"
+            },
+            {
+                "nome": "Reunião",
+                "ativo": true,
+                "campos": [
+                    {
+                        "tipo": "date",
+                        "chave": "dia",
+                        "rotulo": "Dia",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "hora",
+                        "rotulo": "Começa às",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "ate",
+                        "rotulo": "Termina às"
+                    },
+                    {
+                        "tipo": "select",
+                        "chave": "formato",
+                        "opcoes": [
+                            "Presencial",
+                            "Pela internet",
+                            "Dos dois jeitos"
+                        ],
+                        "rotulo": "Como vai ser",
+                        "obrigatorio": true
+                    },
+                    {
+                        "dica": "Sala ou endereço",
+                        "tipo": "text",
+                        "chave": "local",
+                        "rotulo": "Local"
+                    },
+                    {
+                        "dica": "Meet, Teams ou Zoom",
+                        "tipo": "url",
+                        "chave": "link",
+                        "rotulo": "Link da chamada"
+                    },
+                    {
+                        "tipo": "textarea",
+                        "chave": "pauta",
+                        "rotulo": "Pauta"
+                    },
+                    {
+                        "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                        "tipo": "textarea",
+                        "chave": "de_fora",
+                        "rotulo": "Convidados de fora do Sigabio"
+                    }
+                ],
+                "codigo": "reuniao"
             },
             {
                 "nome": "Ida a campo",
                 "ativo": true,
+                "campos": [
+                ],
                 "codigo": "campo"
+            },
+            {
+                "nome": "Diligência",
+                "ativo": true,
+                "campos": [
+                    {
+                        "dica": "Órgão, instituição ou pessoa",
+                        "tipo": "text",
+                        "chave": "destinatario",
+                        "rotulo": "Para quem vai o pedido",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "text",
+                        "chave": "documento",
+                        "rotulo": "Ofício, processo ou protocolo"
+                    },
+                    {
+                        "dica": "Preencha quando a resposta chegar",
+                        "tipo": "date",
+                        "chave": "respondida_em",
+                        "rotulo": "Respondida em"
+                    }
+                ],
+                "codigo": "diligencia"
             },
             {
                 "nome": "Documento ou parecer",
                 "ativo": true,
+                "campos": [
+                ],
                 "codigo": "documento"
+            },
+            {
+                "nome": "Ação administrativa",
+                "ativo": true,
+                "campos": [
+                ],
+                "codigo": "administrativa"
             },
             {
                 "nome": "Relatório",
                 "ativo": true,
+                "campos": [
+                ],
                 "codigo": "relatorio"
+            },
+            {
+                "nome": "Análise ou revisão",
+                "ativo": true,
+                "campos": [
+                ],
+                "codigo": "analise"
             },
             {
                 "nome": "Dados e mapa",
                 "ativo": true,
+                "campos": [
+                ],
                 "codigo": "dados"
             },
             {
                 "nome": "Compra ou contrato",
                 "ativo": true,
+                "campos": [
+                ],
                 "codigo": "compra"
             }
         ],
@@ -557,6 +666,2549 @@
             "atualizado_em": "2026-12-27T14:00:00+00:00"
         }
     ],
+    "agenda": {
+        "lista": [
+            {
+                "id": "00000000-0000-4000-9000-000000000020",
+                "uc": null,
+                "vez": "marcada",
+                "tipo": "reuniao",
+                "itens": 0,
+                "papel": "observador",
+                "prazo": "2027-01-19",
+                "setor": "DIMA",
+                "uc_id": null,
+                "codigo": "T-0020",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Reunião de janeiro da DIMA",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "nome": "Diana Prado"
+                },
+                "reuniao": {
+                    "dia": "2027-01-19",
+                    "fim": "2027-01-19T17:00:00+00:00",
+                    "vao": 1,
+                    "hora": "10:00",
+                    "local": "Sala da diretoria",
+                    "inicio": "2027-01-19T15:00:00+00:00",
+                    "formato": "Presencial",
+                    "nao_vao": 0,
+                    "resposta": "vou",
+                    "participa": true,
+                    "participantes": 2
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T17:20:00+00:00",
+                "tipo_nome": "Reunião",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000001",
+                        "nome": "Diana Prado"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000019",
+                "uc": null,
+                "vez": "outro",
+                "tipo": "diligencia",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2027-01-11",
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0019",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Pedir ao INCRA a base dos assentamentos",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T17:10:00+00:00",
+                "tipo_nome": "Diligência",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000018",
+                "uc": null,
+                "vez": "encerrada",
+                "tipo": "reuniao",
+                "itens": 0,
+                "papel": "observador",
+                "prazo": "2026-12-15",
+                "setor": "DIMA",
+                "uc_id": null,
+                "codigo": "T-0018",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Reunião de dezembro da DIMA",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "nome": "Diana Prado"
+                },
+                "reuniao": {
+                    "ate": "11:30",
+                    "dia": "2026-12-15",
+                    "fim": "2026-12-15T16:30:00+00:00",
+                    "vao": 2,
+                    "hora": "10:00",
+                    "link": "https://meet.google.com/xyz-abcd-efg",
+                    "local": "Sala da diretoria",
+                    "inicio": "2026-12-15T15:00:00+00:00",
+                    "formato": "Dos dois jeitos",
+                    "nao_vao": 0,
+                    "resposta": "vou",
+                    "participa": true,
+                    "participantes": 2
+                },
+                "restrita": false,
+                "situacao": "concluida",
+                "criado_em": "2026-12-14T17:00:00+00:00",
+                "tipo_nome": "Reunião",
+                "prioridade": "normal",
+                "comentarios": 1,
+                "entregue_em": null,
+                "encerrado_em": "2026-12-15T16:40:00+00:00",
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000001",
+                        "nome": "Diana Prado"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000017",
+                "uc": null,
+                "vez": "sua",
+                "tipo": "reuniao",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2026-12-22",
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0017",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Acertar a escala de fim de ano",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "reuniao": {
+                    "ate": "09:00",
+                    "dia": "2026-12-22",
+                    "fim": "2026-12-22T14:00:00+00:00",
+                    "vao": 0,
+                    "hora": "08:00",
+                    "local": "Sala do DEUC",
+                    "inicio": "2026-12-22T13:00:00+00:00",
+                    "formato": "Presencial",
+                    "nao_vao": 0,
+                    "resposta": null,
+                    "participa": false,
+                    "participantes": 2
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T16:50:00+00:00",
+                "tipo_nome": "Reunião",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000016",
+                "uc": "APA Lago do Amapá",
+                "vez": "marcada",
+                "tipo": "reuniao",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2026-12-28",
+                "setor": "DEUC",
+                "uc_id": "00000000-0000-4000-9000-000000000801",
+                "codigo": "T-0016",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Oficina do plano de manejo da APA Lago do Amapá",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "reuniao": {
+                    "ate": "12:00",
+                    "dia": "2026-12-28",
+                    "fim": "2026-12-28T17:00:00+00:00",
+                    "vao": 2,
+                    "hora": "09:30",
+                    "local": "Associação de Moradores",
+                    "inicio": "2026-12-28T14:30:00+00:00",
+                    "formato": "Presencial",
+                    "nao_vao": 0,
+                    "resposta": null,
+                    "participa": false,
+                    "participantes": 2
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T16:40:00+00:00",
+                "tipo_nome": "Reunião",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000015",
+                "uc": null,
+                "vez": "sua",
+                "tipo": "reuniao",
+                "itens": 0,
+                "papel": "observador",
+                "prazo": "2026-12-29",
+                "setor": "DEBIO",
+                "uc_id": null,
+                "codigo": "T-0015",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Combinar a soltura dos filhotes de quelônio",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000005",
+                    "nome": "Beto Nunes"
+                },
+                "reuniao": {
+                    "dia": "2026-12-29",
+                    "fim": "2026-12-29T21:00:00+00:00",
+                    "vao": 0,
+                    "hora": "14:00",
+                    "link": "https://meet.google.com/abc-defg-hij",
+                    "inicio": "2026-12-29T19:00:00+00:00",
+                    "formato": "Pela internet",
+                    "nao_vao": 0,
+                    "resposta": null,
+                    "participa": true,
+                    "participantes": 2
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T16:30:00+00:00",
+                "tipo_nome": "Reunião",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000005",
+                        "nome": "Beto Nunes"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000014",
+                "uc": "APA Lago do Amapá",
+                "vez": "marcada",
+                "tipo": "reuniao",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2027-01-05",
+                "setor": "DEUC",
+                "uc_id": "00000000-0000-4000-9000-000000000801",
+                "codigo": "T-0014",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Planejar a prevenção de fogo de 2027",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "reuniao": {
+                    "ate": "10:30",
+                    "dia": "2027-01-05",
+                    "fim": "2027-01-05T15:30:00+00:00",
+                    "vao": 1,
+                    "hora": "09:00",
+                    "local": "Sala de reuniões da SEMA",
+                    "inicio": "2027-01-05T14:00:00+00:00",
+                    "formato": "Presencial",
+                    "nao_vao": 1,
+                    "resposta": null,
+                    "participa": false,
+                    "participantes": 3
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T16:20:00+00:00",
+                "tipo_nome": "Reunião",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000013",
+                "uc": null,
+                "vez": "sua",
+                "tipo": "geral",
+                "itens": 1,
+                "papel": "item",
+                "prazo": "2027-01-15",
+                "setor": "DEBIO",
+                "uc_id": null,
+                "codigo": "T-0013",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Fechar o calendário de 2027 do DEBIO",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "nome": "Diana Prado"
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-18T09:00:00+00:00",
+                "tipo_nome": "Geral",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000005",
+                        "nome": "Beto Nunes"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000012",
+                "uc": null,
+                "vez": "outro",
+                "tipo": "geral",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2027-01-05",
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0012",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Conferir as diárias de dezembro",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "restrita": true,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-18T02:00:00+00:00",
+                "tipo_nome": "Geral",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000011",
+                "uc": null,
+                "vez": "outro",
+                "tipo": "relatorio",
+                "itens": 0,
+                "papel": "responsavel",
+                "prazo": "2026-12-28",
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0011",
+                "espera": 3,
+                "feitos": 0,
+                "titulo": "Escrever a parte do DEUC no relatório anual",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "nome": "Diana Prado"
+                },
+                "restrita": false,
+                "situacao": "revisao",
+                "criado_em": "2026-12-17T19:00:00+00:00",
+                "tipo_nome": "Relatório",
+                "prioridade": "normal",
+                "comentarios": 1,
+                "entregue_em": "2026-12-22T21:00:00+00:00",
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000010",
+                "uc": null,
+                "vez": "encerrada",
+                "tipo": "geral",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": null,
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0010",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Reunir fotos antigas do Chandless",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "restrita": false,
+                "situacao": "cancelada",
+                "criado_em": "2026-12-17T12:00:00+00:00",
+                "tipo_nome": "Geral",
+                "prioridade": "normal",
+                "comentarios": 1,
+                "entregue_em": null,
+                "encerrado_em": "2026-12-25T01:00:00+00:00",
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000009",
+                "uc": null,
+                "vez": "encerrada",
+                "tipo": "geral",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": null,
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0009",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Enviar o mapa da trilha para a gráfica",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "restrita": false,
+                "situacao": "concluida",
+                "criado_em": "2026-12-17T05:00:00+00:00",
+                "tipo_nome": "Geral",
+                "prioridade": "normal",
+                "comentarios": 1,
+                "entregue_em": null,
+                "encerrado_em": "2026-12-25T00:00:00+00:00",
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000008",
+                "uc": null,
+                "vez": "acompanha",
+                "tipo": "geral",
+                "itens": 0,
+                "papel": "observador",
+                "prazo": "2027-01-20",
+                "setor": "DEBIO",
+                "uc_id": null,
+                "codigo": "T-0008",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Montar o plano da próxima temporada",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000005",
+                    "nome": "Beto Nunes"
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-16T22:00:00+00:00",
+                "tipo_nome": "Geral",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000006",
+                        "nome": "Bia Castro"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000007",
+                "uc": "APA Lago do Amapá",
+                "vez": "geral",
+                "tipo": "geral",
+                "itens": 0,
+                "papel": "chefia",
+                "prazo": "2027-02-15",
+                "setor": "DEUC",
+                "uc_id": "00000000-0000-4000-9000-000000000801",
+                "codigo": "T-0007",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Atualizar a lista de moradores do núcleo",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo"
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-16T15:00:00+00:00",
+                "tipo_nome": "Geral",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000004",
+                        "nome": "Gilda Rocha"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000006",
+                "uc": null,
+                "vez": "sua",
+                "tipo": "geral",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": null,
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0006",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Organizar a pasta de ofícios de 2026",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "restrita": false,
+                "situacao": "andamento",
+                "criado_em": "2026-12-16T08:00:00+00:00",
+                "tipo_nome": "Geral",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000005",
+                "uc": "APA Lago do Amapá",
+                "vez": "sua",
+                "tipo": "campo",
+                "itens": 0,
+                "papel": "criador",
+                "prazo": null,
+                "setor": "DEUC",
+                "uc_id": "00000000-0000-4000-9000-000000000801",
+                "codigo": "T-0005",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Visitar o foco de calor na APA Lago do Amapá",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "restrita": false,
+                "situacao": "bloqueada",
+                "criado_em": "2026-12-16T01:00:00+00:00",
+                "tipo_nome": "Ida a campo",
+                "prioridade": "normal",
+                "comentarios": 1,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000004",
+                        "nome": "Gilda Rocha"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000004",
+                "uc": "APA Lago do Amapá",
+                "vez": "outro",
+                "tipo": "geral",
+                "itens": 2,
+                "papel": "criador",
+                "prazo": "2027-01-08",
+                "setor": "DEUC",
+                "uc_id": "00000000-0000-4000-9000-000000000801",
+                "codigo": "T-0004",
+                "espera": null,
+                "feitos": 1,
+                "titulo": "Separar os frascos da campanha de janeiro",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-15T18:00:00+00:00",
+                "tipo_nome": "Geral",
+                "prioridade": "urgente",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000004",
+                        "nome": "Gilda Rocha"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000003",
+                "uc": "Parque Estadual Chandless",
+                "vez": "conferir",
+                "tipo": "campo",
+                "itens": 2,
+                "papel": "criador",
+                "prazo": "2026-12-29",
+                "setor": "DEUC",
+                "uc_id": "00000000-0000-4000-9000-000000000802",
+                "codigo": "T-0003",
+                "espera": 3,
+                "feitos": 2,
+                "titulo": "Trocar as placas da entrada do Parque Estadual Chandless",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "restrita": false,
+                "situacao": "revisao",
+                "criado_em": "2026-12-15T11:00:00+00:00",
+                "tipo_nome": "Ida a campo",
+                "prioridade": "normal",
+                "comentarios": 2,
+                "entregue_em": "2026-12-22T21:00:00+00:00",
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000002",
+                "uc": null,
+                "vez": "sua",
+                "tipo": "relatorio",
+                "itens": 0,
+                "papel": "responsavel",
+                "prazo": "2026-12-22",
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0002",
+                "espera": null,
+                "feitos": 0,
+                "titulo": "Revisar o relatório da temporada de quelônios",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000005",
+                    "nome": "Beto Nunes"
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-15T04:00:00+00:00",
+                "tipo_nome": "Relatório",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            },
+            {
+                "id": "00000000-0000-4000-9000-000000000001",
+                "uc": null,
+                "vez": "sua",
+                "tipo": "documento",
+                "itens": 2,
+                "papel": "responsavel",
+                "prazo": "2026-12-30",
+                "setor": "DEUC",
+                "uc_id": null,
+                "codigo": "T-0001",
+                "espera": null,
+                "feitos": 1,
+                "titulo": "Conferir a resposta do IMAC sobre o CAR na Floresta Estadual do Antimary",
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "nome": "Diana Prado"
+                },
+                "restrita": false,
+                "situacao": "andamento",
+                "criado_em": "2026-12-14T21:00:00+00:00",
+                "tipo_nome": "Documento ou parecer",
+                "prioridade": "normal",
+                "comentarios": 0,
+                "entregue_em": null,
+                "encerrado_em": null,
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-27T14:00:00+00:00"
+            }
+        ],
+        "publica": {
+            "antes": {
+                "abre": "08:45",
+                "local": "Sala de reuniões da SEMA",
+                "estado": "antes",
+                "quando": "05/01/2027, das 9h às 10h30",
+                "titulo": "Planejar a prevenção de fogo de 2027"
+            },
+            "aberta": {
+                "abre": "09:15",
+                "local": "Associação de Moradores",
+                "termo": {
+                    "texto": "Autorizo a Secretaria de Estado do Meio Ambiente do Acre (SEMA) a usar, sem pagamento, fotos e vídeos desta reunião em que eu apareço.\n\nPara quê: relatórios e prestação de contas da Secretaria, e divulgação do trabalho no site, nas redes sociais e em materiais da SEMA.\n\nO que não será feito: venda, propaganda comercial ou de partido, nem uso que prejudique a minha honra ou a minha imagem.\n\nSe eu não autorizar, a minha presença é registrada do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nMeus dados são tratados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, art. 7º, I).",
+                    "versao": 1
+                },
+                "estado": "aberta",
+                "imagem": true,
+                "perfil": true,
+                "quando": "28/12/2026, das 9h30 às 12h",
+                "titulo": "Oficina do plano de manejo da APA Lago do Amapá"
+            },
+            "encerrada": {
+                "abre": "07:45",
+                "local": "Sala do DEUC",
+                "estado": "encerrada",
+                "quando": "22/12/2026, das 8h às 9h",
+                "titulo": "Acertar a escala de fim de ano"
+            }
+        },
+        "detalhes": {
+            "00000000-0000-4000-9000-000000000014": {
+                "id": "00000000-0000-4000-9000-000000000014",
+                "uc": "APA Lago do Amapá",
+                "vez": "marcada",
+                "pode": {
+                    "fazer": true,
+                    "gerir": true,
+                    "so_eu": true,
+                    "editar": true,
+                    "aprovar": true,
+                    "restringir": true
+                },
+                "tipo": "reuniao",
+                "dados": {
+                    "ate": "10:30",
+                    "dia": "2027-01-05",
+                    "hora": "09:00",
+                    "local": "Sala de reuniões da SEMA",
+                    "pauta": "1. O que funcionou em 2026\n2. Quem fica em cada UC\n3. Compra de equipamentos",
+                    "de_fora": "Corpo de Bombeiros",
+                    "formato": "Presencial"
+                },
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2027-01-05",
+                "setor": "DEUC",
+                "uc_id": "00000000-0000-4000-9000-000000000801",
+                "anexos": [
+                ],
+                "campos": [
+                    {
+                        "tipo": "date",
+                        "chave": "dia",
+                        "rotulo": "Dia",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "hora",
+                        "rotulo": "Começa às",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "ate",
+                        "rotulo": "Termina às"
+                    },
+                    {
+                        "tipo": "select",
+                        "chave": "formato",
+                        "opcoes": [
+                            "Presencial",
+                            "Pela internet",
+                            "Dos dois jeitos"
+                        ],
+                        "rotulo": "Como vai ser",
+                        "obrigatorio": true
+                    },
+                    {
+                        "dica": "Sala ou endereço",
+                        "tipo": "text",
+                        "chave": "local",
+                        "rotulo": "Local"
+                    },
+                    {
+                        "dica": "Meet, Teams ou Zoom",
+                        "tipo": "url",
+                        "chave": "link",
+                        "rotulo": "Link da chamada"
+                    },
+                    {
+                        "tipo": "textarea",
+                        "chave": "pauta",
+                        "rotulo": "Pauta"
+                    },
+                    {
+                        "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                        "tipo": "textarea",
+                        "chave": "de_fora",
+                        "rotulo": "Convidados de fora do Sigabio"
+                    }
+                ],
+                "codigo": "T-0014",
+                "espera": null,
+                "feitos": 0,
+                "origem": null,
+                "titulo": "Planejar a prevenção de fogo de 2027",
+                "versao": 1,
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "geradas": [
+                ],
+                "reuniao": {
+                    "ate": "10:30",
+                    "dia": "2027-01-05",
+                    "fim": "2027-01-05T15:30:00+00:00",
+                    "vao": 1,
+                    "hora": "09:00",
+                    "local": "Sala de reuniões da SEMA",
+                    "inicio": "2027-01-05T14:00:00+00:00",
+                    "formato": "Presencial",
+                    "nao_vao": 1,
+                    "resposta": null,
+                    "participa": false,
+                    "participantes": 3
+                },
+                "conversa": [
+                ],
+                "presenca": {
+                    "abre": "2027-01-05T13:45:00+00:00",
+                    "gere": true,
+                    "fecha": "2027-01-05T17:30:00+00:00",
+                    "lista": [
+                    ],
+                    "posso": true,
+                    "termo": null,
+                    "token": "exemplo14",
+                    "estado": "antes",
+                    "imagem": false,
+                    "perfil": false,
+                    "totais": null,
+                    "assinei": false,
+                    "faltaram": [
+                        "Diana Prado",
+                        "Gilda Rocha",
+                        "Pessoa de Teste",
+                        "Tiago Melo"
+                    ]
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T16:20:00+00:00",
+                "descricao": null,
+                "historico": [
+                    {
+                        "autor": "Pessoa de Teste",
+                        "texto": "marcou a reunião para 05/01/2027, das 9h às 10h30",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T15:00:00+00:00"
+                    }
+                ],
+                "tipo_nome": "Reunião",
+                "assunto_id": null,
+                "prioridade": "normal",
+                "subtarefas": [
+                ],
+                "comentarios": 0,
+                "entregue_em": null,
+                "assunto_tipo": null,
+                "encerrado_em": null,
+                "observadores": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000001",
+                        "nome": "Diana Prado",
+                        "resposta": "nao_vou"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "resposta": "vou"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000004",
+                        "nome": "Gilda Rocha",
+                        "resposta": null
+                    }
+                ],
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            "00000000-0000-4000-9000-000000000015": {
+                "id": "00000000-0000-4000-9000-000000000015",
+                "uc": null,
+                "vez": "sua",
+                "pode": {
+                    "fazer": false,
+                    "gerir": false,
+                    "so_eu": false,
+                    "editar": false,
+                    "aprovar": false,
+                    "restringir": false
+                },
+                "tipo": "reuniao",
+                "dados": {
+                    "dia": "2026-12-29",
+                    "hora": "14:00",
+                    "link": "https://meet.google.com/abc-defg-hij",
+                    "formato": "Pela internet"
+                },
+                "itens": 0,
+                "papel": "observador",
+                "prazo": "2026-12-29",
+                "setor": "DEBIO",
+                "uc_id": null,
+                "anexos": [
+                ],
+                "campos": [
+                    {
+                        "tipo": "date",
+                        "chave": "dia",
+                        "rotulo": "Dia",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "hora",
+                        "rotulo": "Começa às",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "ate",
+                        "rotulo": "Termina às"
+                    },
+                    {
+                        "tipo": "select",
+                        "chave": "formato",
+                        "opcoes": [
+                            "Presencial",
+                            "Pela internet",
+                            "Dos dois jeitos"
+                        ],
+                        "rotulo": "Como vai ser",
+                        "obrigatorio": true
+                    },
+                    {
+                        "dica": "Sala ou endereço",
+                        "tipo": "text",
+                        "chave": "local",
+                        "rotulo": "Local"
+                    },
+                    {
+                        "dica": "Meet, Teams ou Zoom",
+                        "tipo": "url",
+                        "chave": "link",
+                        "rotulo": "Link da chamada"
+                    },
+                    {
+                        "tipo": "textarea",
+                        "chave": "pauta",
+                        "rotulo": "Pauta"
+                    },
+                    {
+                        "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                        "tipo": "textarea",
+                        "chave": "de_fora",
+                        "rotulo": "Convidados de fora do Sigabio"
+                    }
+                ],
+                "codigo": "T-0015",
+                "espera": null,
+                "feitos": 0,
+                "origem": null,
+                "titulo": "Combinar a soltura dos filhotes de quelônio",
+                "versao": 1,
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000005",
+                    "nome": "Beto Nunes"
+                },
+                "geradas": [
+                ],
+                "reuniao": {
+                    "dia": "2026-12-29",
+                    "fim": "2026-12-29T21:00:00+00:00",
+                    "vao": 0,
+                    "hora": "14:00",
+                    "link": "https://meet.google.com/abc-defg-hij",
+                    "inicio": "2026-12-29T19:00:00+00:00",
+                    "formato": "Pela internet",
+                    "nao_vao": 0,
+                    "resposta": null,
+                    "participa": true,
+                    "participantes": 2
+                },
+                "conversa": [
+                ],
+                "presenca": {
+                    "abre": "2026-12-29T18:45:00+00:00",
+                    "gere": false,
+                    "fecha": "2026-12-29T23:00:00+00:00",
+                    "lista": [
+                    ],
+                    "posso": true,
+                    "termo": null,
+                    "token": null,
+                    "estado": "antes",
+                    "imagem": false,
+                    "perfil": false,
+                    "totais": null,
+                    "assinei": false,
+                    "faltaram": [
+                        "Beto Nunes",
+                        "Bia Castro",
+                        "Pessoa de Teste"
+                    ]
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T16:30:00+00:00",
+                "descricao": null,
+                "historico": [
+                    {
+                        "autor": "Beto Nunes",
+                        "texto": "marcou a reunião para 29/12/2026, às 14h",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T16:00:00+00:00"
+                    }
+                ],
+                "tipo_nome": "Reunião",
+                "assunto_id": null,
+                "prioridade": "normal",
+                "subtarefas": [
+                ],
+                "comentarios": 0,
+                "entregue_em": null,
+                "assunto_tipo": null,
+                "encerrado_em": null,
+                "observadores": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste",
+                        "resposta": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000006",
+                        "nome": "Bia Castro",
+                        "resposta": null
+                    }
+                ],
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000005",
+                        "nome": "Beto Nunes"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            "00000000-0000-4000-9000-000000000016": {
+                "id": "00000000-0000-4000-9000-000000000016",
+                "uc": "APA Lago do Amapá",
+                "vez": "marcada",
+                "pode": {
+                    "fazer": true,
+                    "gerir": true,
+                    "so_eu": true,
+                    "editar": true,
+                    "aprovar": true,
+                    "restringir": true
+                },
+                "tipo": "reuniao",
+                "dados": {
+                    "ate": "12:00",
+                    "dia": "2026-12-28",
+                    "hora": "09:30",
+                    "local": "Associação de Moradores",
+                    "formato": "Presencial"
+                },
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2026-12-28",
+                "setor": "DEUC",
+                "uc_id": "00000000-0000-4000-9000-000000000801",
+                "anexos": [
+                ],
+                "campos": [
+                    {
+                        "tipo": "date",
+                        "chave": "dia",
+                        "rotulo": "Dia",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "hora",
+                        "rotulo": "Começa às",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "ate",
+                        "rotulo": "Termina às"
+                    },
+                    {
+                        "tipo": "select",
+                        "chave": "formato",
+                        "opcoes": [
+                            "Presencial",
+                            "Pela internet",
+                            "Dos dois jeitos"
+                        ],
+                        "rotulo": "Como vai ser",
+                        "obrigatorio": true
+                    },
+                    {
+                        "dica": "Sala ou endereço",
+                        "tipo": "text",
+                        "chave": "local",
+                        "rotulo": "Local"
+                    },
+                    {
+                        "dica": "Meet, Teams ou Zoom",
+                        "tipo": "url",
+                        "chave": "link",
+                        "rotulo": "Link da chamada"
+                    },
+                    {
+                        "tipo": "textarea",
+                        "chave": "pauta",
+                        "rotulo": "Pauta"
+                    },
+                    {
+                        "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                        "tipo": "textarea",
+                        "chave": "de_fora",
+                        "rotulo": "Convidados de fora do Sigabio"
+                    }
+                ],
+                "codigo": "T-0016",
+                "espera": null,
+                "feitos": 0,
+                "origem": null,
+                "titulo": "Oficina do plano de manejo da APA Lago do Amapá",
+                "versao": 1,
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "geradas": [
+                ],
+                "reuniao": {
+                    "ate": "12:00",
+                    "dia": "2026-12-28",
+                    "fim": "2026-12-28T17:00:00+00:00",
+                    "vao": 2,
+                    "hora": "09:30",
+                    "local": "Associação de Moradores",
+                    "inicio": "2026-12-28T14:30:00+00:00",
+                    "formato": "Presencial",
+                    "nao_vao": 0,
+                    "resposta": null,
+                    "participa": false,
+                    "participantes": 2
+                },
+                "conversa": [
+                ],
+                "presenca": {
+                    "abre": "2026-12-28T14:15:00+00:00",
+                    "gere": true,
+                    "fecha": "2026-12-28T19:00:00+00:00",
+                    "lista": [
+                        {
+                            "id": "00000000-0000-4000-9600-000000001601",
+                            "nome": "Ana Exemplo da Silva",
+                            "imagem": "sim",
+                            "origem": "qr",
+                            "contato": "68 90000-0001",
+                            "de_onde": "Comunidade Lago do Amapá",
+                            "convidado": false,
+                            "assinada_em": "2026-12-28T14:32:00+00:00"
+                        },
+                        {
+                            "id": "00000000-0000-4000-9600-000000001602",
+                            "nome": "Francisca Exemplo",
+                            "imagem": "nao",
+                            "origem": "qr",
+                            "contato": null,
+                            "de_onde": "Comunidade Lago do Amapá",
+                            "convidado": false,
+                            "assinada_em": "2026-12-28T14:34:00+00:00"
+                        },
+                        {
+                            "id": "00000000-0000-4000-9600-000000001603",
+                            "nome": "José Exemplo Souza",
+                            "imagem": "sim",
+                            "origem": "qr",
+                            "contato": null,
+                            "de_onde": "Colônia de Pescadores",
+                            "convidado": false,
+                            "assinada_em": "2026-12-28T14:36:00+00:00"
+                        },
+                        {
+                            "id": "00000000-0000-4000-9600-000000001604",
+                            "nome": "Marta Exemplo",
+                            "imagem": "sim",
+                            "origem": "qr",
+                            "contato": "marta@exemplo.invalid",
+                            "de_onde": "Universidade Federal do Acre",
+                            "convidado": false,
+                            "assinada_em": "2026-12-28T14:38:00+00:00"
+                        },
+                        {
+                            "id": "00000000-0000-4000-9600-000000001605",
+                            "nome": "Sebastião Exemplo",
+                            "imagem": null,
+                            "origem": "manual",
+                            "contato": null,
+                            "de_onde": "Ramal do Aquiri",
+                            "convidado": false,
+                            "assinada_em": "2026-12-28T14:40:00+00:00"
+                        },
+                        {
+                            "id": "00000000-0000-4000-9600-000000001606",
+                            "nome": "Tiago Melo",
+                            "imagem": "sim",
+                            "origem": "painel",
+                            "contato": null,
+                            "de_onde": "DEUC",
+                            "convidado": true,
+                            "assinada_em": "2026-12-28T14:42:00+00:00"
+                        }
+                    ],
+                    "posso": true,
+                    "termo": {
+                        "texto": "Autorizo a Secretaria de Estado do Meio Ambiente do Acre (SEMA) a usar, sem pagamento, fotos e vídeos desta reunião em que eu apareço.\n\nPara quê: relatórios e prestação de contas da Secretaria, e divulgação do trabalho no site, nas redes sociais e em materiais da SEMA.\n\nO que não será feito: venda, propaganda comercial ou de partido, nem uso que prejudique a minha honra ou a minha imagem.\n\nSe eu não autorizar, a minha presença é registrada do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nMeus dados são tratados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, art. 7º, I).",
+                        "versao": 1
+                    },
+                    "token": "exemplo16",
+                    "estado": "aberta",
+                    "imagem": true,
+                    "perfil": true,
+                    "totais": {
+                        "n": 5,
+                        "raca": {
+                            "parda": 2,
+                            "preta": 1,
+                            "branca": 1,
+                            "indigena": 1
+                        },
+                        "sexo": {
+                            "homem": 2,
+                            "mulher": 3
+                        },
+                        "idade": {
+                            "30_44": 2,
+                            "45_59": 2,
+                            "60_mais": 1
+                        }
+                    },
+                    "assinei": false,
+                    "faltaram": [
+                        "Gilda Rocha",
+                        "Pessoa de Teste"
+                    ]
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T16:40:00+00:00",
+                "descricao": null,
+                "historico": [
+                    {
+                        "autor": "Pessoa de Teste",
+                        "texto": "marcou a reunião para 28/12/2026, das 9h30 às 12h",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T17:00:00+00:00"
+                    }
+                ],
+                "tipo_nome": "Reunião",
+                "assunto_id": null,
+                "prioridade": "normal",
+                "subtarefas": [
+                ],
+                "comentarios": 0,
+                "entregue_em": null,
+                "assunto_tipo": null,
+                "encerrado_em": null,
+                "observadores": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "resposta": "vou"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000004",
+                        "nome": "Gilda Rocha",
+                        "resposta": "vou"
+                    }
+                ],
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            "00000000-0000-4000-9000-000000000017": {
+                "id": "00000000-0000-4000-9000-000000000017",
+                "uc": null,
+                "vez": "sua",
+                "pode": {
+                    "fazer": true,
+                    "gerir": true,
+                    "so_eu": true,
+                    "editar": true,
+                    "aprovar": true,
+                    "restringir": true
+                },
+                "tipo": "reuniao",
+                "dados": {
+                    "ate": "09:00",
+                    "dia": "2026-12-22",
+                    "hora": "08:00",
+                    "local": "Sala do DEUC",
+                    "formato": "Presencial"
+                },
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2026-12-22",
+                "setor": "DEUC",
+                "uc_id": null,
+                "anexos": [
+                ],
+                "campos": [
+                    {
+                        "tipo": "date",
+                        "chave": "dia",
+                        "rotulo": "Dia",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "hora",
+                        "rotulo": "Começa às",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "ate",
+                        "rotulo": "Termina às"
+                    },
+                    {
+                        "tipo": "select",
+                        "chave": "formato",
+                        "opcoes": [
+                            "Presencial",
+                            "Pela internet",
+                            "Dos dois jeitos"
+                        ],
+                        "rotulo": "Como vai ser",
+                        "obrigatorio": true
+                    },
+                    {
+                        "dica": "Sala ou endereço",
+                        "tipo": "text",
+                        "chave": "local",
+                        "rotulo": "Local"
+                    },
+                    {
+                        "dica": "Meet, Teams ou Zoom",
+                        "tipo": "url",
+                        "chave": "link",
+                        "rotulo": "Link da chamada"
+                    },
+                    {
+                        "tipo": "textarea",
+                        "chave": "pauta",
+                        "rotulo": "Pauta"
+                    },
+                    {
+                        "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                        "tipo": "textarea",
+                        "chave": "de_fora",
+                        "rotulo": "Convidados de fora do Sigabio"
+                    }
+                ],
+                "codigo": "T-0017",
+                "espera": null,
+                "feitos": 0,
+                "origem": null,
+                "titulo": "Acertar a escala de fim de ano",
+                "versao": 1,
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "geradas": [
+                ],
+                "reuniao": {
+                    "ate": "09:00",
+                    "dia": "2026-12-22",
+                    "fim": "2026-12-22T14:00:00+00:00",
+                    "vao": 0,
+                    "hora": "08:00",
+                    "local": "Sala do DEUC",
+                    "inicio": "2026-12-22T13:00:00+00:00",
+                    "formato": "Presencial",
+                    "nao_vao": 0,
+                    "resposta": null,
+                    "participa": false,
+                    "participantes": 2
+                },
+                "conversa": [
+                ],
+                "presenca": {
+                    "abre": "2026-12-22T12:45:00+00:00",
+                    "gere": true,
+                    "fecha": "2026-12-22T16:00:00+00:00",
+                    "lista": [
+                        {
+                            "id": "00000000-0000-4000-9600-000000001701",
+                            "nome": "Raimundo Exemplo",
+                            "imagem": null,
+                            "origem": "qr",
+                            "contato": null,
+                            "de_onde": "Associação de Moradores",
+                            "convidado": false,
+                            "assinada_em": "2026-12-22T13:02:00+00:00"
+                        },
+                        {
+                            "id": "00000000-0000-4000-9600-000000001702",
+                            "nome": "Tiago Melo",
+                            "imagem": null,
+                            "origem": "painel",
+                            "contato": null,
+                            "de_onde": "DEUC",
+                            "convidado": true,
+                            "assinada_em": "2026-12-22T13:04:00+00:00"
+                        }
+                    ],
+                    "posso": true,
+                    "termo": null,
+                    "token": "exemplo17",
+                    "estado": "encerrada",
+                    "imagem": false,
+                    "perfil": false,
+                    "totais": null,
+                    "assinei": false,
+                    "faltaram": [
+                        "Gilda Rocha",
+                        "Pessoa de Teste"
+                    ]
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T16:50:00+00:00",
+                "descricao": null,
+                "historico": [
+                    {
+                        "autor": "Pessoa de Teste",
+                        "texto": "marcou a reunião para 22/12/2026, das 8h às 9h",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T18:00:00+00:00"
+                    }
+                ],
+                "tipo_nome": "Reunião",
+                "assunto_id": null,
+                "prioridade": "normal",
+                "subtarefas": [
+                ],
+                "comentarios": 0,
+                "entregue_em": null,
+                "assunto_tipo": null,
+                "encerrado_em": null,
+                "observadores": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "resposta": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000004",
+                        "nome": "Gilda Rocha",
+                        "resposta": null
+                    }
+                ],
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            "00000000-0000-4000-9000-000000000018": {
+                "id": "00000000-0000-4000-9000-000000000018",
+                "uc": null,
+                "vez": "encerrada",
+                "pode": {
+                    "fazer": false,
+                    "gerir": false,
+                    "so_eu": false,
+                    "editar": false,
+                    "aprovar": false,
+                    "restringir": false
+                },
+                "tipo": "reuniao",
+                "dados": {
+                    "ate": "11:30",
+                    "dia": "2026-12-15",
+                    "hora": "10:00",
+                    "link": "https://meet.google.com/xyz-abcd-efg",
+                    "local": "Sala da diretoria",
+                    "pauta": "Fechamento do ano",
+                    "formato": "Dos dois jeitos"
+                },
+                "itens": 0,
+                "papel": "observador",
+                "prazo": "2026-12-15",
+                "setor": "DIMA",
+                "uc_id": null,
+                "anexos": [
+                ],
+                "campos": [
+                    {
+                        "tipo": "date",
+                        "chave": "dia",
+                        "rotulo": "Dia",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "hora",
+                        "rotulo": "Começa às",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "ate",
+                        "rotulo": "Termina às"
+                    },
+                    {
+                        "tipo": "select",
+                        "chave": "formato",
+                        "opcoes": [
+                            "Presencial",
+                            "Pela internet",
+                            "Dos dois jeitos"
+                        ],
+                        "rotulo": "Como vai ser",
+                        "obrigatorio": true
+                    },
+                    {
+                        "dica": "Sala ou endereço",
+                        "tipo": "text",
+                        "chave": "local",
+                        "rotulo": "Local"
+                    },
+                    {
+                        "dica": "Meet, Teams ou Zoom",
+                        "tipo": "url",
+                        "chave": "link",
+                        "rotulo": "Link da chamada"
+                    },
+                    {
+                        "tipo": "textarea",
+                        "chave": "pauta",
+                        "rotulo": "Pauta"
+                    },
+                    {
+                        "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                        "tipo": "textarea",
+                        "chave": "de_fora",
+                        "rotulo": "Convidados de fora do Sigabio"
+                    }
+                ],
+                "codigo": "T-0018",
+                "espera": null,
+                "feitos": 0,
+                "origem": null,
+                "titulo": "Reunião de dezembro da DIMA",
+                "versao": 2,
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "nome": "Diana Prado"
+                },
+                "geradas": [
+                    {
+                        "id": "00000000-0000-4000-9000-000000000019",
+                        "uc": null,
+                        "vez": "outro",
+                        "tipo": "diligencia",
+                        "itens": 0,
+                        "papel": "criador",
+                        "prazo": "2027-01-11",
+                        "setor": "DEUC",
+                        "uc_id": null,
+                        "codigo": "T-0019",
+                        "espera": null,
+                        "feitos": 0,
+                        "titulo": "Pedir ao INCRA a base dos assentamentos",
+                        "criador": {
+                            "id": "00000000-0000-0000-0000-000000000002",
+                            "nome": "Pessoa de Teste"
+                        },
+                        "restrita": false,
+                        "situacao": "a_fazer",
+                        "criado_em": "2026-12-14T17:10:00+00:00",
+                        "tipo_nome": "Diligência",
+                        "prioridade": "normal",
+                        "comentarios": 0,
+                        "entregue_em": null,
+                        "encerrado_em": null,
+                        "responsaveis": [
+                            {
+                                "id": "00000000-0000-0000-0000-000000000003",
+                                "nome": "Tiago Melo"
+                            }
+                        ],
+                        "atualizado_em": "2026-12-28T14:00:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9000-000000000020",
+                        "uc": null,
+                        "vez": "marcada",
+                        "tipo": "reuniao",
+                        "itens": 0,
+                        "papel": "observador",
+                        "prazo": "2027-01-19",
+                        "setor": "DIMA",
+                        "uc_id": null,
+                        "codigo": "T-0020",
+                        "espera": null,
+                        "feitos": 0,
+                        "titulo": "Reunião de janeiro da DIMA",
+                        "criador": {
+                            "id": "00000000-0000-0000-0000-000000000001",
+                            "nome": "Diana Prado"
+                        },
+                        "reuniao": {
+                            "dia": "2027-01-19",
+                            "fim": "2027-01-19T17:00:00+00:00",
+                            "vao": 1,
+                            "hora": "10:00",
+                            "local": "Sala da diretoria",
+                            "inicio": "2027-01-19T15:00:00+00:00",
+                            "formato": "Presencial",
+                            "nao_vao": 0,
+                            "resposta": "vou",
+                            "participa": true,
+                            "participantes": 2
+                        },
+                        "restrita": false,
+                        "situacao": "a_fazer",
+                        "criado_em": "2026-12-14T17:20:00+00:00",
+                        "tipo_nome": "Reunião",
+                        "prioridade": "normal",
+                        "comentarios": 0,
+                        "entregue_em": null,
+                        "encerrado_em": null,
+                        "responsaveis": [
+                            {
+                                "id": "00000000-0000-0000-0000-000000000001",
+                                "nome": "Diana Prado"
+                            }
+                        ],
+                        "atualizado_em": "2026-12-28T14:00:00+00:00"
+                    }
+                ],
+                "reuniao": {
+                    "ate": "11:30",
+                    "dia": "2026-12-15",
+                    "fim": "2026-12-15T16:30:00+00:00",
+                    "vao": 2,
+                    "hora": "10:00",
+                    "link": "https://meet.google.com/xyz-abcd-efg",
+                    "local": "Sala da diretoria",
+                    "inicio": "2026-12-15T15:00:00+00:00",
+                    "formato": "Dos dois jeitos",
+                    "nao_vao": 0,
+                    "resposta": "vou",
+                    "participa": true,
+                    "participantes": 2
+                },
+                "conversa": [
+                    {
+                        "eu": false,
+                        "id": "00000000-0000-4000-9200-000000000008",
+                        "tipo": "conclusao",
+                        "autor": "Diana Prado",
+                        "texto": "1. O relatório anual fecha dia 28.\n2. O DEUC pede ao INCRA a base dos assentamentos.\n3. Nova reunião em janeiro.",
+                        "criado_em": "2026-12-15T16:40:00+00:00"
+                    }
+                ],
+                "presenca": {
+                    "abre": "2026-12-15T14:45:00+00:00",
+                    "gere": false,
+                    "fecha": "2026-12-15T18:30:00+00:00",
+                    "lista": [
+                        {
+                            "id": "00000000-0000-4000-9600-000000001801",
+                            "nome": "Diana Prado",
+                            "origem": "painel",
+                            "de_onde": "DIMA",
+                            "convidado": true,
+                            "assinada_em": "2026-12-15T15:02:00+00:00"
+                        },
+                        {
+                            "id": "00000000-0000-4000-9600-000000001802",
+                            "nome": "Pessoa de Teste",
+                            "origem": "painel",
+                            "de_onde": "DEUC",
+                            "convidado": true,
+                            "assinada_em": "2026-12-15T15:04:00+00:00"
+                        }
+                    ],
+                    "posso": true,
+                    "termo": null,
+                    "token": null,
+                    "estado": "encerrada",
+                    "imagem": false,
+                    "perfil": false,
+                    "totais": null,
+                    "assinei": true,
+                    "faltaram": [
+                        "Beto Nunes"
+                    ]
+                },
+                "restrita": false,
+                "situacao": "concluida",
+                "criado_em": "2026-12-14T17:00:00+00:00",
+                "descricao": null,
+                "historico": [
+                    {
+                        "autor": "Diana Prado",
+                        "texto": "criou a T-0020 a partir desta",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T23:00:00+00:00"
+                    },
+                    {
+                        "autor": "Pessoa de Teste",
+                        "texto": "criou a T-0019 a partir desta",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T21:00:00+00:00"
+                    },
+                    {
+                        "autor": "Diana Prado",
+                        "texto": "encerrou a reunião",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T20:00:00+00:00"
+                    },
+                    {
+                        "autor": "Diana Prado",
+                        "texto": "marcou a reunião para 15/12/2026, das 10h às 11h30",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T19:00:00+00:00"
+                    }
+                ],
+                "tipo_nome": "Reunião",
+                "assunto_id": null,
+                "prioridade": "normal",
+                "subtarefas": [
+                ],
+                "comentarios": 1,
+                "entregue_em": null,
+                "assunto_tipo": null,
+                "encerrado_em": "2026-12-15T16:40:00+00:00",
+                "observadores": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste",
+                        "resposta": "vou"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000005",
+                        "nome": "Beto Nunes",
+                        "resposta": "vou"
+                    }
+                ],
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000001",
+                        "nome": "Diana Prado"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            "00000000-0000-4000-9000-000000000019": {
+                "id": "00000000-0000-4000-9000-000000000019",
+                "uc": null,
+                "vez": "outro",
+                "pode": {
+                    "fazer": false,
+                    "gerir": true,
+                    "so_eu": false,
+                    "editar": true,
+                    "aprovar": true,
+                    "restringir": true
+                },
+                "tipo": "diligencia",
+                "dados": {
+                    "documento": "Ofício 214/2026",
+                    "destinatario": "INCRA, Superintendência do Acre"
+                },
+                "itens": 0,
+                "papel": "criador",
+                "prazo": "2027-01-11",
+                "setor": "DEUC",
+                "uc_id": null,
+                "anexos": [
+                ],
+                "campos": [
+                    {
+                        "dica": "Órgão, instituição ou pessoa",
+                        "tipo": "text",
+                        "chave": "destinatario",
+                        "rotulo": "Para quem vai o pedido",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "text",
+                        "chave": "documento",
+                        "rotulo": "Ofício, processo ou protocolo"
+                    },
+                    {
+                        "dica": "Preencha quando a resposta chegar",
+                        "tipo": "date",
+                        "chave": "respondida_em",
+                        "rotulo": "Respondida em"
+                    }
+                ],
+                "codigo": "T-0019",
+                "espera": null,
+                "feitos": 0,
+                "origem": {
+                    "id": "00000000-0000-4000-9000-000000000018",
+                    "codigo": "T-0018",
+                    "titulo": "Reunião de dezembro da DIMA"
+                },
+                "titulo": "Pedir ao INCRA a base dos assentamentos",
+                "versao": 1,
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                },
+                "geradas": [
+                ],
+                "conversa": [
+                ],
+                "presenca": null,
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T17:10:00+00:00",
+                "descricao": null,
+                "historico": [
+                    {
+                        "autor": "Pessoa de Teste",
+                        "texto": "criou a tarefa",
+                        "motivo": null,
+                        "criado_em": "2026-12-14T22:00:00+00:00"
+                    }
+                ],
+                "tipo_nome": "Diligência",
+                "assunto_id": null,
+                "prioridade": "normal",
+                "subtarefas": [
+                ],
+                "comentarios": 0,
+                "entregue_em": null,
+                "assunto_tipo": null,
+                "encerrado_em": null,
+                "observadores": [
+                ],
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            },
+            "00000000-0000-4000-9000-000000000020": {
+                "id": "00000000-0000-4000-9000-000000000020",
+                "uc": null,
+                "vez": "marcada",
+                "pode": {
+                    "fazer": false,
+                    "gerir": false,
+                    "so_eu": false,
+                    "editar": false,
+                    "aprovar": false,
+                    "restringir": false
+                },
+                "tipo": "reuniao",
+                "dados": {
+                    "dia": "2027-01-19",
+                    "hora": "10:00",
+                    "local": "Sala da diretoria",
+                    "formato": "Presencial"
+                },
+                "itens": 0,
+                "papel": "observador",
+                "prazo": "2027-01-19",
+                "setor": "DIMA",
+                "uc_id": null,
+                "anexos": [
+                ],
+                "campos": [
+                    {
+                        "tipo": "date",
+                        "chave": "dia",
+                        "rotulo": "Dia",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "hora",
+                        "rotulo": "Começa às",
+                        "obrigatorio": true
+                    },
+                    {
+                        "tipo": "time",
+                        "chave": "ate",
+                        "rotulo": "Termina às"
+                    },
+                    {
+                        "tipo": "select",
+                        "chave": "formato",
+                        "opcoes": [
+                            "Presencial",
+                            "Pela internet",
+                            "Dos dois jeitos"
+                        ],
+                        "rotulo": "Como vai ser",
+                        "obrigatorio": true
+                    },
+                    {
+                        "dica": "Sala ou endereço",
+                        "tipo": "text",
+                        "chave": "local",
+                        "rotulo": "Local"
+                    },
+                    {
+                        "dica": "Meet, Teams ou Zoom",
+                        "tipo": "url",
+                        "chave": "link",
+                        "rotulo": "Link da chamada"
+                    },
+                    {
+                        "tipo": "textarea",
+                        "chave": "pauta",
+                        "rotulo": "Pauta"
+                    },
+                    {
+                        "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                        "tipo": "textarea",
+                        "chave": "de_fora",
+                        "rotulo": "Convidados de fora do Sigabio"
+                    }
+                ],
+                "codigo": "T-0020",
+                "espera": null,
+                "feitos": 0,
+                "origem": {
+                    "id": "00000000-0000-4000-9000-000000000018",
+                    "codigo": "T-0018",
+                    "titulo": "Reunião de dezembro da DIMA"
+                },
+                "titulo": "Reunião de janeiro da DIMA",
+                "versao": 1,
+                "criador": {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "nome": "Diana Prado"
+                },
+                "geradas": [
+                ],
+                "reuniao": {
+                    "dia": "2027-01-19",
+                    "fim": "2027-01-19T17:00:00+00:00",
+                    "vao": 1,
+                    "hora": "10:00",
+                    "local": "Sala da diretoria",
+                    "inicio": "2027-01-19T15:00:00+00:00",
+                    "formato": "Presencial",
+                    "nao_vao": 0,
+                    "resposta": "vou",
+                    "participa": true,
+                    "participantes": 2
+                },
+                "conversa": [
+                ],
+                "presenca": {
+                    "abre": "2027-01-19T14:45:00+00:00",
+                    "gere": false,
+                    "fecha": "2027-01-19T19:00:00+00:00",
+                    "lista": [
+                    ],
+                    "posso": true,
+                    "termo": null,
+                    "token": null,
+                    "estado": "antes",
+                    "imagem": false,
+                    "perfil": false,
+                    "totais": null,
+                    "assinei": false,
+                    "faltaram": [
+                        "Beto Nunes",
+                        "Diana Prado",
+                        "Pessoa de Teste"
+                    ]
+                },
+                "restrita": false,
+                "situacao": "a_fazer",
+                "criado_em": "2026-12-14T17:20:00+00:00",
+                "descricao": null,
+                "historico": [
+                    {
+                        "autor": "Diana Prado",
+                        "texto": "marcou a reunião para 19/01/2027, às 10h",
+                        "motivo": null,
+                        "criado_em": "2026-12-15T00:00:00+00:00"
+                    }
+                ],
+                "tipo_nome": "Reunião",
+                "assunto_id": null,
+                "prioridade": "normal",
+                "subtarefas": [
+                ],
+                "comentarios": 0,
+                "entregue_em": null,
+                "assunto_tipo": null,
+                "encerrado_em": null,
+                "observadores": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000002",
+                        "nome": "Pessoa de Teste",
+                        "resposta": "vou"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000005",
+                        "nome": "Beto Nunes",
+                        "resposta": null
+                    }
+                ],
+                "responsaveis": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000001",
+                        "nome": "Diana Prado"
+                    }
+                ],
+                "atualizado_em": "2026-12-28T14:00:00+00:00"
+            }
+        },
+        "participante16": {
+            "id": "00000000-0000-4000-9000-000000000016",
+            "uc": "APA Lago do Amapá",
+            "vez": "marcada",
+            "pode": {
+                "fazer": false,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "reuniao",
+            "dados": {
+                "ate": "12:00",
+                "dia": "2026-12-28",
+                "hora": "09:30",
+                "local": "Associação de Moradores",
+                "formato": "Presencial"
+            },
+            "itens": 0,
+            "papel": "observador",
+            "prazo": "2026-12-28",
+            "setor": "DEUC",
+            "uc_id": "00000000-0000-4000-9000-000000000801",
+            "anexos": [
+            ],
+            "campos": [
+                {
+                    "tipo": "date",
+                    "chave": "dia",
+                    "rotulo": "Dia",
+                    "obrigatorio": true
+                },
+                {
+                    "tipo": "time",
+                    "chave": "hora",
+                    "rotulo": "Começa às",
+                    "obrigatorio": true
+                },
+                {
+                    "tipo": "time",
+                    "chave": "ate",
+                    "rotulo": "Termina às"
+                },
+                {
+                    "tipo": "select",
+                    "chave": "formato",
+                    "opcoes": [
+                        "Presencial",
+                        "Pela internet",
+                        "Dos dois jeitos"
+                    ],
+                    "rotulo": "Como vai ser",
+                    "obrigatorio": true
+                },
+                {
+                    "dica": "Sala ou endereço",
+                    "tipo": "text",
+                    "chave": "local",
+                    "rotulo": "Local"
+                },
+                {
+                    "dica": "Meet, Teams ou Zoom",
+                    "tipo": "url",
+                    "chave": "link",
+                    "rotulo": "Link da chamada"
+                },
+                {
+                    "tipo": "textarea",
+                    "chave": "pauta",
+                    "rotulo": "Pauta"
+                },
+                {
+                    "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                    "tipo": "textarea",
+                    "chave": "de_fora",
+                    "rotulo": "Convidados de fora do Sigabio"
+                }
+            ],
+            "codigo": "T-0016",
+            "espera": null,
+            "feitos": 0,
+            "origem": null,
+            "titulo": "Oficina do plano de manejo da APA Lago do Amapá",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "geradas": [
+            ],
+            "reuniao": {
+                "ate": "12:00",
+                "dia": "2026-12-28",
+                "fim": "2026-12-28T17:00:00+00:00",
+                "vao": 2,
+                "hora": "09:30",
+                "local": "Associação de Moradores",
+                "inicio": "2026-12-28T14:30:00+00:00",
+                "formato": "Presencial",
+                "nao_vao": 0,
+                "resposta": "vou",
+                "participa": true,
+                "participantes": 2
+            },
+            "conversa": [
+            ],
+            "presenca": {
+                "abre": "2026-12-28T14:15:00+00:00",
+                "gere": false,
+                "fecha": "2026-12-28T19:00:00+00:00",
+                "lista": [
+                    {
+                        "id": "00000000-0000-4000-9600-000000001601",
+                        "nome": "Ana Exemplo da Silva",
+                        "origem": "qr",
+                        "de_onde": "Comunidade Lago do Amapá",
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:32:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001602",
+                        "nome": "Francisca Exemplo",
+                        "origem": "qr",
+                        "de_onde": "Comunidade Lago do Amapá",
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:34:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001603",
+                        "nome": "José Exemplo Souza",
+                        "origem": "qr",
+                        "de_onde": "Colônia de Pescadores",
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:36:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001604",
+                        "nome": "Marta Exemplo",
+                        "origem": "qr",
+                        "de_onde": "Universidade Federal do Acre",
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:38:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001605",
+                        "nome": "Sebastião Exemplo",
+                        "origem": "manual",
+                        "de_onde": "Ramal do Aquiri",
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:40:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001606",
+                        "nome": "Tiago Melo",
+                        "origem": "painel",
+                        "de_onde": "DEUC",
+                        "convidado": true,
+                        "assinada_em": "2026-12-28T14:42:00+00:00"
+                    }
+                ],
+                "posso": true,
+                "termo": {
+                    "texto": "Autorizo a Secretaria de Estado do Meio Ambiente do Acre (SEMA) a usar, sem pagamento, fotos e vídeos desta reunião em que eu apareço.\n\nPara quê: relatórios e prestação de contas da Secretaria, e divulgação do trabalho no site, nas redes sociais e em materiais da SEMA.\n\nO que não será feito: venda, propaganda comercial ou de partido, nem uso que prejudique a minha honra ou a minha imagem.\n\nSe eu não autorizar, a minha presença é registrada do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nMeus dados são tratados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, art. 7º, I).",
+                    "versao": 1
+                },
+                "token": null,
+                "estado": "aberta",
+                "imagem": true,
+                "perfil": true,
+                "totais": null,
+                "assinei": true,
+                "faltaram": [
+                    "Gilda Rocha",
+                    "Pessoa de Teste"
+                ]
+            },
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-14T16:40:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "marcou a reunião para 28/12/2026, das 9h30 às 12h",
+                    "motivo": null,
+                    "criado_em": "2026-12-14T17:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Reunião",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo",
+                    "resposta": "vou"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha",
+                    "resposta": "vou"
+                }
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-28T14:00:00+00:00"
+        },
+        "participante17": {
+            "id": "00000000-0000-4000-9000-000000000017",
+            "uc": null,
+            "vez": "acompanha",
+            "pode": {
+                "fazer": false,
+                "gerir": false,
+                "so_eu": false,
+                "editar": false,
+                "aprovar": false,
+                "restringir": false
+            },
+            "tipo": "reuniao",
+            "dados": {
+                "ate": "09:00",
+                "dia": "2026-12-22",
+                "hora": "08:00",
+                "local": "Sala do DEUC",
+                "formato": "Presencial"
+            },
+            "itens": 0,
+            "papel": "observador",
+            "prazo": "2026-12-22",
+            "setor": "DEUC",
+            "uc_id": null,
+            "anexos": [
+            ],
+            "campos": [
+                {
+                    "tipo": "date",
+                    "chave": "dia",
+                    "rotulo": "Dia",
+                    "obrigatorio": true
+                },
+                {
+                    "tipo": "time",
+                    "chave": "hora",
+                    "rotulo": "Começa às",
+                    "obrigatorio": true
+                },
+                {
+                    "tipo": "time",
+                    "chave": "ate",
+                    "rotulo": "Termina às"
+                },
+                {
+                    "tipo": "select",
+                    "chave": "formato",
+                    "opcoes": [
+                        "Presencial",
+                        "Pela internet",
+                        "Dos dois jeitos"
+                    ],
+                    "rotulo": "Como vai ser",
+                    "obrigatorio": true
+                },
+                {
+                    "dica": "Sala ou endereço",
+                    "tipo": "text",
+                    "chave": "local",
+                    "rotulo": "Local"
+                },
+                {
+                    "dica": "Meet, Teams ou Zoom",
+                    "tipo": "url",
+                    "chave": "link",
+                    "rotulo": "Link da chamada"
+                },
+                {
+                    "tipo": "textarea",
+                    "chave": "pauta",
+                    "rotulo": "Pauta"
+                },
+                {
+                    "dica": "Um por linha: nome e instituição. O sistema não avisa essas pessoas: copie o convite e envie.",
+                    "tipo": "textarea",
+                    "chave": "de_fora",
+                    "rotulo": "Convidados de fora do Sigabio"
+                }
+            ],
+            "codigo": "T-0017",
+            "espera": null,
+            "feitos": 0,
+            "origem": null,
+            "titulo": "Acertar a escala de fim de ano",
+            "versao": 1,
+            "criador": {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "nome": "Pessoa de Teste"
+            },
+            "geradas": [
+            ],
+            "reuniao": {
+                "ate": "09:00",
+                "dia": "2026-12-22",
+                "fim": "2026-12-22T14:00:00+00:00",
+                "vao": 0,
+                "hora": "08:00",
+                "local": "Sala do DEUC",
+                "inicio": "2026-12-22T13:00:00+00:00",
+                "formato": "Presencial",
+                "nao_vao": 0,
+                "resposta": null,
+                "participa": true,
+                "participantes": 2
+            },
+            "conversa": [
+            ],
+            "presenca": {
+                "abre": "2026-12-22T12:45:00+00:00",
+                "gere": false,
+                "fecha": "2026-12-22T16:00:00+00:00",
+                "lista": [
+                    {
+                        "id": "00000000-0000-4000-9600-000000001701",
+                        "nome": "Raimundo Exemplo",
+                        "origem": "qr",
+                        "de_onde": "Associação de Moradores",
+                        "convidado": false,
+                        "assinada_em": "2026-12-22T13:02:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001702",
+                        "nome": "Tiago Melo",
+                        "origem": "painel",
+                        "de_onde": "DEUC",
+                        "convidado": true,
+                        "assinada_em": "2026-12-22T13:04:00+00:00"
+                    }
+                ],
+                "posso": true,
+                "termo": null,
+                "token": null,
+                "estado": "encerrada",
+                "imagem": false,
+                "perfil": false,
+                "totais": null,
+                "assinei": true,
+                "faltaram": [
+                    "Gilda Rocha",
+                    "Pessoa de Teste"
+                ]
+            },
+            "restrita": false,
+            "situacao": "a_fazer",
+            "criado_em": "2026-12-14T16:50:00+00:00",
+            "descricao": null,
+            "historico": [
+                {
+                    "autor": "Pessoa de Teste",
+                    "texto": "marcou a reunião para 22/12/2026, das 8h às 9h",
+                    "motivo": null,
+                    "criado_em": "2026-12-14T18:00:00+00:00"
+                }
+            ],
+            "tipo_nome": "Reunião",
+            "assunto_id": null,
+            "prioridade": "normal",
+            "subtarefas": [
+            ],
+            "comentarios": 0,
+            "entregue_em": null,
+            "assunto_tipo": null,
+            "encerrado_em": null,
+            "observadores": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo",
+                    "resposta": null
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "nome": "Gilda Rocha",
+                    "resposta": null
+                }
+            ],
+            "responsaveis": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "nome": "Pessoa de Teste"
+                }
+            ],
+            "atualizado_em": "2026-12-28T14:00:00+00:00"
+        }
+    },
     "outros": {
         "super6": {
             "id": "00000000-0000-4000-9000-000000000006",
@@ -571,6 +3223,8 @@
                 "restringir": false
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 0,
             "papel": "super",
             "prazo": null,
@@ -578,17 +3232,23 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0006",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Organizar a pasta de ofícios de 2026",
             "versao": 2,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "andamento",
             "criado_em": "2026-12-16T08:00:00+00:00",
@@ -639,6 +3299,8 @@
                 "restringir": false
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 0,
             "papel": "admin",
             "prazo": "2027-01-05",
@@ -646,15 +3308,20 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0012",
             "espera": 18,
             "feitos": 0,
+            "origem": null,
             "titulo": "Conferir as diárias de dezembro",
             "versao": 1,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": false,
@@ -665,6 +3332,7 @@
                     "criado_em": "2026-12-01T21:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": true,
             "situacao": "revisao",
             "criado_em": "2026-12-18T02:00:00+00:00",
@@ -709,6 +3377,8 @@
                 "restringir": false
             },
             "tipo": "campo",
+            "dados": {
+            },
             "itens": 2,
             "papel": "setor",
             "prazo": "2026-12-29",
@@ -734,15 +3404,20 @@
                     "comentario_id": null
                 }
             ],
+            "campos": [
+            ],
             "codigo": "T-0003",
             "espera": 3,
             "feitos": 2,
+            "origem": null,
             "titulo": "Trocar as placas da entrada do Parque Estadual Chandless",
             "versao": 3,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": false,
@@ -761,6 +3436,7 @@
                     "criado_em": "2026-12-22T21:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "revisao",
             "criado_em": "2026-12-15T11:00:00+00:00",
@@ -859,6 +3535,8 @@
                 "restringir": false
             },
             "tipo": "campo",
+            "dados": {
+            },
             "itens": 2,
             "papel": "responsavel",
             "prazo": "2026-12-29",
@@ -884,15 +3562,20 @@
                     "comentario_id": null
                 }
             ],
+            "campos": [
+            ],
             "codigo": "T-0003",
             "espera": 3,
             "feitos": 2,
+            "origem": null,
             "titulo": "Trocar as placas da entrada do Parque Estadual Chandless",
             "versao": 3,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": true,
@@ -911,6 +3594,7 @@
                     "criado_em": "2026-12-22T21:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "revisao",
             "criado_em": "2026-12-15T11:00:00+00:00",
@@ -1009,6 +3693,8 @@
                 "restringir": false
             },
             "tipo": "campo",
+            "dados": {
+            },
             "itens": 0,
             "papel": "responsavel",
             "prazo": null,
@@ -1016,15 +3702,20 @@
             "uc_id": "00000000-0000-4000-9000-000000000801",
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0005",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Visitar o foco de calor na APA Lago do Amapá",
             "versao": 2,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": true,
@@ -1035,6 +3726,7 @@
                     "criado_em": "2026-12-21T20:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "bloqueada",
             "criado_em": "2026-12-16T01:00:00+00:00",
@@ -1111,6 +3803,8 @@
                 "restringir": false
             },
             "tipo": "documento",
+            "dados": {
+            },
             "itens": 2,
             "papel": "responsavel",
             "prazo": "2026-12-30",
@@ -1118,17 +3812,23 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0001",
             "espera": null,
             "feitos": 1,
+            "origem": null,
             "titulo": "Conferir a resposta do IMAC sobre o CAR na Floresta Estadual do Antimary",
             "versao": 2,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000001",
                 "nome": "Diana Prado"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "andamento",
             "criado_em": "2026-12-14T21:00:00+00:00",
@@ -1203,6 +3903,8 @@
                 "restringir": false
             },
             "tipo": "relatorio",
+            "dados": {
+            },
             "itens": 0,
             "papel": "responsavel",
             "prazo": "2026-12-22",
@@ -1210,17 +3912,23 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0002",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Revisar o relatório da temporada de quelônios",
             "versao": 1,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000005",
                 "nome": "Beto Nunes"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "a_fazer",
             "criado_em": "2026-12-15T04:00:00+00:00",
@@ -1265,6 +3973,8 @@
                 "restringir": true
             },
             "tipo": "campo",
+            "dados": {
+            },
             "itens": 2,
             "papel": "criador",
             "prazo": "2026-12-29",
@@ -1290,15 +4000,20 @@
                     "comentario_id": null
                 }
             ],
+            "campos": [
+            ],
             "codigo": "T-0003",
             "espera": 3,
             "feitos": 2,
+            "origem": null,
             "titulo": "Trocar as placas da entrada do Parque Estadual Chandless",
             "versao": 3,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": false,
@@ -1317,6 +4032,7 @@
                     "criado_em": "2026-12-22T21:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "revisao",
             "criado_em": "2026-12-15T11:00:00+00:00",
@@ -1415,6 +4131,8 @@
                 "restringir": true
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 2,
             "papel": "criador",
             "prazo": "2027-01-08",
@@ -1422,17 +4140,23 @@
             "uc_id": "00000000-0000-4000-9000-000000000801",
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0004",
             "espera": null,
             "feitos": 1,
+            "origem": null,
             "titulo": "Separar os frascos da campanha de janeiro",
             "versao": 1,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "a_fazer",
             "criado_em": "2026-12-15T18:00:00+00:00",
@@ -1501,6 +4225,8 @@
                 "restringir": true
             },
             "tipo": "campo",
+            "dados": {
+            },
             "itens": 0,
             "papel": "criador",
             "prazo": null,
@@ -1508,15 +4234,20 @@
             "uc_id": "00000000-0000-4000-9000-000000000801",
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0005",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Visitar o foco de calor na APA Lago do Amapá",
             "versao": 2,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": false,
@@ -1527,6 +4258,7 @@
                     "criado_em": "2026-12-21T20:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "bloqueada",
             "criado_em": "2026-12-16T01:00:00+00:00",
@@ -1581,6 +4313,8 @@
                 "restringir": true
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 0,
             "papel": "criador",
             "prazo": null,
@@ -1588,17 +4322,23 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0006",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Organizar a pasta de ofícios de 2026",
             "versao": 2,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "andamento",
             "criado_em": "2026-12-16T08:00:00+00:00",
@@ -1649,6 +4389,8 @@
                 "restringir": false
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 0,
             "papel": "chefia",
             "prazo": "2027-02-15",
@@ -1656,17 +4398,23 @@
             "uc_id": "00000000-0000-4000-9000-000000000801",
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0007",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Atualizar a lista de moradores do núcleo",
             "versao": 1,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000003",
                 "nome": "Tiago Melo"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "a_fazer",
             "criado_em": "2026-12-16T15:00:00+00:00",
@@ -1711,6 +4459,8 @@
                 "restringir": false
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 0,
             "papel": "observador",
             "prazo": "2027-01-20",
@@ -1718,17 +4468,23 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0008",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Montar o plano da próxima temporada",
             "versao": 1,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000005",
                 "nome": "Beto Nunes"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "a_fazer",
             "criado_em": "2026-12-16T22:00:00+00:00",
@@ -1753,7 +4509,8 @@
             "observadores": [
                 {
                     "id": "00000000-0000-0000-0000-000000000002",
-                    "nome": "Pessoa de Teste"
+                    "nome": "Pessoa de Teste",
+                    "resposta": null
                 }
             ],
             "responsaveis": [
@@ -1777,6 +4534,8 @@
                 "restringir": false
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 0,
             "papel": "criador",
             "prazo": null,
@@ -1784,15 +4543,20 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0009",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Enviar o mapa da trilha para a gráfica",
             "versao": 2,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": true,
@@ -1803,6 +4567,7 @@
                     "criado_em": "2026-12-21T22:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "concluida",
             "criado_em": "2026-12-17T05:00:00+00:00",
@@ -1853,6 +4618,8 @@
                 "restringir": false
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 0,
             "papel": "criador",
             "prazo": null,
@@ -1860,15 +4627,20 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0010",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Reunir fotos antigas do Chandless",
             "versao": 2,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": true,
@@ -1879,6 +4651,7 @@
                     "criado_em": "2026-12-22T00:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "cancelada",
             "criado_em": "2026-12-17T12:00:00+00:00",
@@ -1929,6 +4702,8 @@
                 "restringir": false
             },
             "tipo": "relatorio",
+            "dados": {
+            },
             "itens": 0,
             "papel": "responsavel",
             "prazo": "2026-12-28",
@@ -1936,15 +4711,20 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0011",
             "espera": 3,
             "feitos": 0,
+            "origem": null,
             "titulo": "Escrever a parte do DEUC no relatório anual",
             "versao": 2,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000001",
                 "nome": "Diana Prado"
             },
+            "geradas": [
+            ],
             "conversa": [
                 {
                     "eu": true,
@@ -1955,6 +4735,7 @@
                     "criado_em": "2026-12-22T21:00:00+00:00"
                 }
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "revisao",
             "criado_em": "2026-12-17T19:00:00+00:00",
@@ -2005,6 +4786,8 @@
                 "restringir": true
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 0,
             "papel": "criador",
             "prazo": "2027-01-05",
@@ -2012,17 +4795,23 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0012",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Conferir as diárias de dezembro",
             "versao": 1,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000002",
                 "nome": "Pessoa de Teste"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": true,
             "situacao": "a_fazer",
             "criado_em": "2026-12-18T02:00:00+00:00",
@@ -2067,6 +4856,8 @@
                 "restringir": false
             },
             "tipo": "geral",
+            "dados": {
+            },
             "itens": 1,
             "papel": "item",
             "prazo": "2027-01-15",
@@ -2074,17 +4865,23 @@
             "uc_id": null,
             "anexos": [
             ],
+            "campos": [
+            ],
             "codigo": "T-0013",
             "espera": null,
             "feitos": 0,
+            "origem": null,
             "titulo": "Fechar o calendário de 2027 do DEBIO",
             "versao": 1,
             "criador": {
                 "id": "00000000-0000-0000-0000-000000000001",
                 "nome": "Diana Prado"
             },
+            "geradas": [
+            ],
             "conversa": [
             ],
+            "presenca": null,
             "restrita": false,
             "situacao": "a_fazer",
             "criado_em": "2026-12-18T09:00:00+00:00",
@@ -2133,6 +4930,284 @@
                 }
             ],
             "atualizado_em": "2026-12-27T14:00:00+00:00"
+        }
+    },
+    "comunicados": {
+        "envia": true,
+        "lista": [
+            {
+                "id": "00000000-0000-4000-9400-000000000001",
+                "meu": false,
+                "autor": "Sofia Reis",
+                "recebi": true,
+                "titulo": "Recesso de fim de ano",
+                "retifica": null,
+                "situacao": "enviado",
+                "ciente_em": null,
+                "criado_em": "2026-12-28T13:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": "2026-12-28T13:00:00+00:00",
+                "retificado_por": null
+            },
+            {
+                "n": 0,
+                "id": "00000000-0000-4000-9400-000000000003",
+                "meu": true,
+                "autor": "Pessoa de Teste",
+                "recebi": false,
+                "titulo": "Troca de crachás",
+                "cientes": 0,
+                "retifica": null,
+                "situacao": "rascunho",
+                "ciente_em": null,
+                "criado_em": "2026-12-27T15:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": null,
+                "retificado_por": null
+            },
+            {
+                "n": 0,
+                "id": "00000000-0000-4000-9400-000000000004",
+                "meu": true,
+                "autor": "Pessoa de Teste",
+                "recebi": false,
+                "titulo": "Vistoria dos veículos",
+                "cientes": 0,
+                "retifica": null,
+                "situacao": "agendado",
+                "ciente_em": null,
+                "criado_em": "2026-12-27T15:00:00+00:00",
+                "enviar_em": "2027-01-04T13:00:00+00:00",
+                "enviado_em": null,
+                "retificado_por": null
+            },
+            {
+                "n": 2,
+                "id": "00000000-0000-4000-9400-000000000002",
+                "meu": true,
+                "autor": "Pessoa de Teste",
+                "recebi": false,
+                "titulo": "Novo modelo de relatório de campo",
+                "cientes": 1,
+                "retifica": null,
+                "situacao": "enviado",
+                "ciente_em": null,
+                "criado_em": "2026-12-27T14:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": "2026-12-27T14:00:00+00:00",
+                "retificado_por": null
+            },
+            {
+                "id": "00000000-0000-4000-9400-000000000006",
+                "meu": false,
+                "autor": "Diana Prado",
+                "recebi": true,
+                "titulo": "Prazo das diárias (corrigido)",
+                "retifica": {
+                    "id": "00000000-0000-4000-9400-000000000005",
+                    "titulo": "Prazo das diárias"
+                },
+                "situacao": "enviado",
+                "ciente_em": "2026-12-21T14:00:00+00:00",
+                "criado_em": "2026-12-21T14:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": "2026-12-21T14:00:00+00:00",
+                "retificado_por": null
+            },
+            {
+                "id": "00000000-0000-4000-9400-000000000005",
+                "meu": false,
+                "autor": "Diana Prado",
+                "recebi": true,
+                "titulo": "Prazo das diárias",
+                "retifica": null,
+                "situacao": "enviado",
+                "ciente_em": "2026-12-20T14:00:00+00:00",
+                "criado_em": "2026-12-20T14:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": "2026-12-20T14:00:00+00:00",
+                "retificado_por": {
+                    "id": "00000000-0000-4000-9400-000000000006",
+                    "titulo": "Prazo das diárias (corrigido)"
+                }
+            }
+        ],
+        "todos": false,
+        "pessoas": [
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000004",
+            "00000000-0000-0000-0000-000000000008",
+            "00000000-0000-0000-0000-000000000002"
+        ],
+        "setores": [
+            {
+                "id": "a6493fcf-f0b4-4c0a-a458-26e173bd7878",
+                "nome": "Departamento de UCs",
+                "sigla": "DEUC"
+            }
+        ],
+        "detalhes": {
+            "1": {
+                "id": "00000000-0000-4000-9400-000000000001",
+                "meu": false,
+                "autor": "Sofia Reis",
+                "texto": "A Secretaria funciona em regime de plantão de 30/12 a 02/01.\n\nCada setor manda a escala até amanhã.",
+                "anexos": [
+                ],
+                "recebi": true,
+                "titulo": "Recesso de fim de ano",
+                "retifica": null,
+                "situacao": "enviado",
+                "ciente_em": null,
+                "criado_em": "2026-12-28T13:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": "2026-12-28T13:00:00+00:00",
+                "retificado_por": null
+            },
+            "2": {
+                "n": 2,
+                "id": "00000000-0000-4000-9400-000000000002",
+                "meu": true,
+                "autor": "Pessoa de Teste",
+                "texto": "A partir de janeiro, o relatório de campo segue o modelo em anexo.\n\nDúvidas, falem comigo.",
+                "anexos": [
+                    {
+                        "id": "00000000-0000-4000-9500-000000000001",
+                        "nome": "Modelo de relatório.docx",
+                        "caminho": "00000000-0000-4000-9400-000000000002/00000000-0000-4000-9000-000000000704.docx"
+                    }
+                ],
+                "recebi": false,
+                "titulo": "Novo modelo de relatório de campo",
+                "cientes": 1,
+                "pessoas": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000004",
+                        "nome": "Gilda Rocha",
+                        "lido_em": null,
+                        "ciente_em": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "lido_em": "2026-12-27T14:00:00+00:00",
+                        "ciente_em": "2026-12-27T14:00:00+00:00"
+                    }
+                ],
+                "retifica": null,
+                "situacao": "enviado",
+                "vai_para": null,
+                "ciente_em": null,
+                "criado_em": "2026-12-27T14:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": "2026-12-27T14:00:00+00:00",
+                "para_todos": false,
+                "lembrado_em": null,
+                "para_pessoas": [
+                ],
+                "para_setores": [
+                    "a6493fcf-f0b4-4c0a-a458-26e173bd7878"
+                ],
+                "retificado_por": null
+            },
+            "3": {
+                "n": 0,
+                "id": "00000000-0000-4000-9400-000000000003",
+                "meu": true,
+                "autor": "Pessoa de Teste",
+                "texto": "Os crachás novos ficam prontos no dia 15. Tragam o antigo.",
+                "anexos": [
+                ],
+                "recebi": false,
+                "titulo": "Troca de crachás",
+                "cientes": 0,
+                "pessoas": [
+                ],
+                "retifica": null,
+                "situacao": "rascunho",
+                "vai_para": 2,
+                "ciente_em": null,
+                "criado_em": "2026-12-27T15:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": null,
+                "para_todos": false,
+                "lembrado_em": null,
+                "para_pessoas": [
+                ],
+                "para_setores": [
+                    "a6493fcf-f0b4-4c0a-a458-26e173bd7878"
+                ],
+                "retificado_por": null
+            },
+            "4": {
+                "n": 0,
+                "id": "00000000-0000-4000-9400-000000000004",
+                "meu": true,
+                "autor": "Pessoa de Teste",
+                "texto": "A vistoria será no pátio, das 8h às 12h.",
+                "anexos": [
+                ],
+                "recebi": false,
+                "titulo": "Vistoria dos veículos",
+                "cientes": 0,
+                "pessoas": [
+                ],
+                "retifica": null,
+                "situacao": "agendado",
+                "vai_para": 1,
+                "ciente_em": null,
+                "criado_em": "2026-12-27T15:00:00+00:00",
+                "enviar_em": "2027-01-04T13:00:00+00:00",
+                "enviado_em": null,
+                "para_todos": false,
+                "lembrado_em": null,
+                "para_pessoas": [
+                    "00000000-0000-0000-0000-000000000003"
+                ],
+                "para_setores": [
+                ],
+                "retificado_por": null
+            },
+            "5": {
+                "id": "00000000-0000-4000-9400-000000000005",
+                "meu": false,
+                "autor": "Diana Prado",
+                "texto": "As diárias de dezembro fecham no dia 29.",
+                "anexos": [
+                ],
+                "recebi": true,
+                "titulo": "Prazo das diárias",
+                "retifica": null,
+                "situacao": "enviado",
+                "ciente_em": "2026-12-20T14:00:00+00:00",
+                "criado_em": "2026-12-20T14:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": "2026-12-20T14:00:00+00:00",
+                "retificado_por": {
+                    "id": "00000000-0000-4000-9400-000000000006",
+                    "titulo": "Prazo das diárias (corrigido)"
+                }
+            },
+            "6": {
+                "id": "00000000-0000-4000-9400-000000000006",
+                "meu": false,
+                "autor": "Diana Prado",
+                "texto": "As diárias de dezembro fecham no dia 30, e não 29.",
+                "anexos": [
+                ],
+                "recebi": true,
+                "titulo": "Prazo das diárias (corrigido)",
+                "retifica": {
+                    "id": "00000000-0000-4000-9400-000000000005",
+                    "titulo": "Prazo das diárias"
+                },
+                "situacao": "enviado",
+                "ciente_em": "2026-12-21T14:00:00+00:00",
+                "criado_em": "2026-12-21T14:00:00+00:00",
+                "enviar_em": null,
+                "enviado_em": "2026-12-21T14:00:00+00:00",
+                "retificado_por": null
+            }
         }
     }
 }

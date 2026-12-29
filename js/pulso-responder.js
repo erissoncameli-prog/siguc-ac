@@ -1,13 +1,10 @@
-// Pulso da Equipe — a página que o QR abre, sem conta (migration 447). Prefixo pr.
+// Pulso da Equipe — a página que o QR abre, sem conta (migration 447). Prefixo pr. Depois de js/pagina-qr.js.
 // Uma pergunta por vez, com o toque já passando para a próxima. As respostas ficam só na memória da página até o envio:
 // nada delas é guardado no aparelho. O que fica é um número sorteado, para este aparelho não responder duas vezes.
-// Sem supabase-js e sem registro de uso: a página pede ao banco só as duas funções pulso_publico_*.
+// A página pede ao banco só as duas funções pulso_publico_*.
 
 const PR = { token: new URLSearchParams(location.search).get('c') || '', ciclo: null, passos: [], i: 0, setor: null, resp: {}, passar: 0 }
 const PR_ESCALA = ['Discordo totalmente', 'Discordo', 'Nem concordo nem discordo', 'Concordo', 'Concordo totalmente']
-const prEsc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const prEl = document.getElementById('pr')
-
 const PR_APARELHO = (() => {
   const novo = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
   try {
@@ -16,14 +13,6 @@ const PR_APARELHO = (() => {
     return a
   } catch (_) { return novo() }   // navegação privada
 })()
-
-async function prApi(caminho, corpo) {
-  const { supabaseUrl, supabaseKey } = await loadEnv()
-  const r = await fetch(supabaseUrl + '/rest/v1/' + caminho, { method: corpo ? 'POST' : 'GET', headers: { apikey: supabaseKey, 'Content-Type': 'application/json' }, body: corpo && JSON.stringify(corpo) })
-  const d = await r.json()
-  if (!r.ok) throw Object.assign(new Error(d.message || 'erro'), { dica: d.hint, doBanco: !!d.code })
-  return d
-}
 
 async function prAbrir() {
   prEl.innerHTML = '<p class="pr-centro" role="status">Carregando…</p>'
@@ -40,11 +29,6 @@ async function prAbrir() {
       <li>O resultado só aparece com 5 respostas ou mais, com todas juntas.</li>
       <li>Quem vê o resultado: ${c.do_setor ? `o setor que criou o questionário (${prEsc(c.do_setor.nome)}), quem ele convidar` : 'quem criou o questionário, quem essa pessoa convidar'} e a administração do Sigabio.</li><li>Nos comentários, evite escrever nomes.</li></ul>
     <button type="button" class="btn btn-primary" data-ir="0">Começar</button></section>`
-}
-
-function prFim(titulo, texto, botao) {
-  prEl.innerHTML = `<section class="pr-cartao pr-fim"><h1 tabindex="-1">${prEsc(titulo)}</h1><p>${prEsc(texto)}</p>${botao ? `<button type="button" class="btn btn-primary" data-de-novo>${prEsc(botao)}</button>` : ''}</section>`
-  prEl.querySelector('h1').focus()
 }
 
 const prOpcao = (valor, rotulo, atual, classe = '') => `<button type="button" class="pr-op ${classe}" data-valor="${prEsc(valor)}" aria-pressed="${String(atual ?? '') === String(valor)}">${rotulo}</button>`
@@ -116,8 +100,3 @@ prEl.addEventListener('click', ev => {
 })
 
 prAbrir()
-// Logos de Configurações › Logos. Sem elas a página funciona igual.
-prApi('config_sistema?select=dados&id=eq.1').then(d => logosJustas(d[0]?.dados?.logos)).then(l => {
-  const e = document.getElementById('pr-logos')
-  if (l.length) { e.innerHTML = l.map(x => `<img src="${prEsc(x.src)}" alt="${prEsc(x.nome)}">`).join(''); e.hidden = false }
-}).catch(() => {})

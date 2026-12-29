@@ -1,36 +1,16 @@
 // Pulso da Equipe — baixar o resultado: PDF, PowerPoint ou Excel. Prefixo pue. Migration 447.
 // Só sai o que a tela já mostra, e cada download fica registrado: os dados vêm de pulso_exportar, que confere quem pode e grava
-// antes de devolver. Nunca há resposta de uma pessoa aqui. As bibliotecas só carregam no clique.
+// antes de devolver. Nunca há resposta de uma pessoa aqui. As bibliotecas só carregam no clique (js/baixar-arquivo.js).
 
-const PUE_LIBS = {
-  xlsx: ['../js/vendor/exceljs-4.4.0.bare.min.js'],
-  pptx: ['../js/vendor/pptxgenjs-4.0.1.bundle.js'],
-  pdf: ['../js/config-sistema.js', '../js/biomonitor-pdf-fonts.js', '../js/relatorio-cabecalho-pdf.js', '../js/agua-relatorio-pdf.js'],
-}
 const PUE_FORMATOS = { pdf: ['PDF', 'para arquivar e enviar'], pptx: ['PowerPoint', 'para mostrar à equipe, com gráficos que dá para editar'], xlsx: ['Excel', 'para fazer outras contas'] }
 const PUE_COR = { 1: 'A8471F', 2: 'EE9E72', 3: 'D5D8DC', 4: '7EA9D9', 5: '1F5AA0', verde: '1D5A3C', cinza: '56655C', texto: '0E1A13' }
-
-const _pueCarregados = {}
-const pueLib = src => _pueCarregados[src] ||= new Promise((ok, falha) => {
-  const s = document.createElement('script')
-  s.src = src
-  s.onload = ok
-  s.onerror = () => { delete _pueCarregados[src]; falha(new Error('O gerador do arquivo não carregou. Confira a internet e tente de novo.')) }
-  document.head.append(s)
-})
-const pueNome = (titulo, ext) => `sigabio-${imtNorm(titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)}.${ext}`
-function pueBaixar(conteudo, nome) {
-  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([conteudo]))
-  a.href = url; a.download = nome; a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 5000)
-}
 
 function pueForm(d) {
   const j = PU.tela.formulario('Baixar o resultado', `<div role="radiogroup" aria-label="Formato">${Object.entries(PUE_FORMATOS).map(([k, [nome, para]], i) => `<label class="imt-check pu-formato"><input type="radio" name="pu-formato" value="${k}"${i ? '' : ' checked'}> <span><b>${nome}</b>, ${para}</span></label>`).join('')}</div><p class="imt-nota">Fica registrado quem baixou e quando. O arquivo não tem resposta individual.</p>`, 'Baixar')
   j.ok.addEventListener('click', async () => {
     const f = j.el.querySelector('input:checked').value
     if (await imtGravar(j.ok, async () => {
-      for (const src of PUE_LIBS[f]) await pueLib(src)
+      await arqLibs(f)
       const r = await puRpc('exportar', { p_ciclo: d.id, p_formato: f })
       if (!r.error) await { pdf: puePdf, pptx: puePptx, xlsx: pueXlsx }[f](r.data)
       return r
@@ -116,7 +96,7 @@ async function puePdf(d) {
   }
   _agpdfParagrafo(ctx, pueRodape(d), { muted: true })
   _agpdfAplicarCabecalhoRodapeGlobal(ctx, logos)
-  pueBaixar(pdf.output('arraybuffer'), pueNome(d.titulo, 'pdf'))
+  arqBaixar(pdf.output('arraybuffer'), arqNome(d.titulo, 'pdf'))
 }
 
 // ── PowerPoint ──────────────────────────────────────────────────────
@@ -158,45 +138,38 @@ async function puePptx(d) {
   for (const [q, l] of pueTextos(d)) for (let i = 0; i < l.length; i += 6)
     slide(q.texto, 'Comentários fora de ordem e sem o setor').addText(l.slice(i, i + 6).map(t => ({ text: t, options: { bullet: true, breakLine: true } })), { x: .6, y: 1.9, w: 12.1, h: 4.9, fontFace: F, fontSize: 16, color: C.texto, valign: 'top', paraSpaceAfter: 8, fit: 'shrink' })
   slide('Nossa conversa').addText(['O que mais surpreendeu?', 'Onde enxergamos o trabalho de jeitos diferentes, e por quê?', 'Até 3 mudanças, cada uma com responsável e prazo.'].map(t => ({ text: t, options: { bullet: { type: 'number' }, breakLine: true } })), { x: .6, y: 1.6, w: 12.1, h: 3, fontFace: F, fontSize: 24, color: C.texto, valign: 'top', paraSpaceAfter: 14 })
-  await p.writeFile({ fileName: pueNome(d.titulo, 'pptx') })
+  await p.writeFile({ fileName: arqNome(d.titulo, 'pptx') })
 }
 
 // ── Excel ───────────────────────────────────────────────────────────
-function _pueAba(wb, nome, colunas, linhas) {
-  const ws = wb.addWorksheet(nome, { views: [{ state: 'frozen', ySplit: 1 }] })
-  ws.columns = colunas.map(([header, width]) => ({ header, width, style: { alignment: { vertical: 'top', wrapText: width > 24 } } }))
-  linhas.forEach(l => ws.addRow(l))
-  ws.getRow(1).eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + PUE_COR.verde } } })
-  return ws
-}
 async function pueXlsx(d) {
   const wb = new ExcelJS.Workbook(), l = pulLeitura(d)
   wb.creator = 'Sigabio'
-  _pueAba(wb, 'Resumo', [['Item', 26], ['Valor', 90]], [['Questionário', d.titulo], ['Criado por', d.autor], ['Setor', d.do_setor ? d.do_setor.nome : ''], ['Encerrado em', formatData(d.encerrado_em)], ['Comprometimento (0 a 100)', d.geral.comprometimento], ['Sintonia (0 a 100)', d.geral.sintonia], ['Recomendaria (−100 a +100)', d.geral.enps], ['Respostas', d.n], ['Pessoas esperadas', d.esperados], ...(l ? [['Leitura', `${l.titulo}. ${l.texto} ${l.pontos}`]] : []), ['Observação', pueRodape(d)]])
-  _pueAba(wb, 'Perguntas', [['Nº', 6], ['Pergunta', 70], ['Tema', 20], ['Respostas', 11], ['Média', 9], ['Dispersão', 11], ['Esperavam', 11], ['Observação', 26]], d.perguntas.map((q, i) => {
+  arqAba(wb, 'Resumo', [['Item', 26], ['Valor', 90]], [['Questionário', d.titulo], ['Criado por', d.autor], ['Setor', d.do_setor ? d.do_setor.nome : ''], ['Encerrado em', formatData(d.encerrado_em)], ['Comprometimento (0 a 100)', d.geral.comprometimento], ['Sintonia (0 a 100)', d.geral.sintonia], ['Recomendaria (−100 a +100)', d.geral.enps], ['Respostas', d.n], ['Pessoas esperadas', d.esperados], ...(l ? [['Leitura', `${l.titulo}. ${l.texto} ${l.pontos}`]] : []), ['Observação', pueRodape(d)]])
+  arqAba(wb, 'Perguntas', [['Nº', 6], ['Pergunta', 70], ['Tema', 20], ['Respostas', 11], ['Média', 9], ['Dispersão', 11], ['Esperavam', 11], ['Observação', 26]], d.perguntas.map((q, i) => {
     const m = d.geral.por_pergunta[q.chave] || {}
     return [i + 1, q.texto, q.tema, m.n || 0, m.media, m.dispersao, d.expectativa && d.expectativa[q.chave], q.invertida ? 'Concordar é ruim' : '']
   }))
-  _pueAba(wb, 'Contagem', [['Pergunta', 70], ['Resposta', 34], ['Quantas', 10], ['%', 8]], d.perguntas.filter(q => q.tipo !== 'texto').flatMap(q => {
+  arqAba(wb, 'Contagem', [['Pergunta', 70], ['Resposta', 34], ['Quantas', 10], ['%', 8]], d.perguntas.filter(q => q.tipo !== 'texto').flatMap(q => {
     const m = d.geral.por_pergunta[q.chave] || {}
     return (m.conta || []).map((n, k) => [q.texto, q.tipo === 'escala' ? PUL_ESCALA[k] : q.tipo === 'nps' ? `Nota ${k}` : q.opcoes[k], n, pulPct(n, m.n)])
   }))
-  if (d.por_setor.length) _pueAba(wb, 'Por setor', [['Setor', 40], ['Respostas', 11], ['Comprometimento', 17], ['Sintonia', 10], ['Recomendaria', 14], ...pueEscalas(d).map(q => [q.tema, 14])], d.por_setor.map(s => [pulSetor(d, s.setor).nome, s.n, s.comprometimento, s.sintonia, s.enps, ...pueEscalas(d).map(q => (s.por_pergunta[q.chave] || {}).media)]))
+  if (d.por_setor.length) arqAba(wb, 'Por setor', [['Setor', 40], ['Respostas', 11], ['Comprometimento', 17], ['Sintonia', 10], ['Recomendaria', 14], ...pueEscalas(d).map(q => [q.tema, 14])], d.por_setor.map(s => [pulSetor(d, s.setor).nome, s.n, s.comprometimento, s.sintonia, s.enps, ...pueEscalas(d).map(q => (s.por_pergunta[q.chave] || {}).media)]))
   const textos = pueTextos(d).flatMap(([q, l]) => l.map(t => [q.texto, t]))
-  if (textos.length) _pueAba(wb, 'Comentários', [['Pergunta', 50], ['Comentário', 100]], textos)
-  pueBaixar(await wb.xlsx.writeBuffer(), pueNome(d.titulo, 'xlsx'))
+  if (textos.length) arqAba(wb, 'Comentários', [['Pergunta', 50], ['Comentário', 100]], textos)
+  arqBaixar(await wb.xlsx.writeBuffer(), arqNome(d.titulo, 'xlsx'))
 }
 
 async function pueLista(b) {
   await imtGravar(b, async () => {
-    await pueLib(PUE_LIBS.xlsx[0])
+    await arqLibs('xlsx')
     const r = await puRpc('exportar_lista')
     if (r.error) return r
     const wb = new ExcelJS.Workbook()
     wb.creator = 'Sigabio'
-    _pueAba(wb, 'Questionários', [['Questionário', 50], ['Criado por', 30], ['Setor', 14], ['Criado em', 12], ['Situação', 26], ['Encerrado em', 14], ['Perguntas', 10], ['Respostas', 10], ['Esperadas', 10], ['Comprometimento', 17], ['Sintonia', 10], ['Recomendaria', 14]],
+    arqAba(wb, 'Questionários', [['Questionário', 50], ['Criado por', 30], ['Setor', 14], ['Criado em', 12], ['Situação', 26], ['Encerrado em', 14], ['Perguntas', 10], ['Respostas', 10], ['Esperadas', 10], ['Comprometimento', 17], ['Sintonia', 10], ['Recomendaria', 14]],
       r.data.map(d => { const x = d.indices || {}; return [d.titulo, d.autor, d.do_setor ? d.do_setor.sigla : '', formatData(d.criado_em), PUL_SITUACAO[pulSituacao(d)].rotulo, d.encerrado_em ? formatData(d.encerrado_em) : '', d.n_perguntas, d.n, d.esperados, x.comprometimento, x.sintonia, x.enps] }))
-    pueBaixar(await wb.xlsx.writeBuffer(), `sigabio-pulso-lista-${imtDia()}.xlsx`)
+    arqBaixar(await wb.xlsx.writeBuffer(), `sigabio-pulso-lista-${imtDia()}.xlsx`)
     return r
   }, 'Planilha baixada.')
 }

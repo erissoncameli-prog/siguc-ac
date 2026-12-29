@@ -1,9 +1,10 @@
-// Painel de Tarefas — rótulos, grupos e frases (puros, sem tela nem banco). Prefixo tar. Migrations 448 e 449.
+// Painel de Tarefas — rótulos, grupos e frases (puros, sem tela nem banco). Prefixo tar. Migrations 448 a 451.
 // De quem é a vez, quem vê e quem pode o quê vêm prontos do banco (_tarefa_vez, _tarefa_papel, tarefa_detalhe.pode): aqui só se escreve.
 
 const TAR_VEZ = {
   sua: { rotulo: 'Sua vez', curto: 'Sua vez' },
   conferir: { rotulo: 'Para você aprovar', curto: 'Aprovar' },
+  marcada: { rotulo: 'Reuniões marcadas', curto: 'Reuniões' },
   outro: { rotulo: 'Esperando outra pessoa', curto: 'Esperando' },
   acompanha: { rotulo: 'Você só acompanha', curto: 'Acompanho' },
   geral: { rotulo: 'Outras tarefas', curto: 'Outras' },   // vê por causa do setor, ou por ser Super Admin
@@ -12,8 +13,17 @@ const TAR_VEZ = {
 const TAR_SITUACAO = {
   a_fazer: { rotulo: 'A fazer', nivel: 'neutro' }, andamento: { rotulo: 'Em andamento', nivel: 'info' }, revisao: { rotulo: 'Em revisão', nivel: 'info' },
   bloqueada: { rotulo: 'Bloqueada', nivel: 'alerta' }, concluida: { rotulo: 'Concluída', nivel: 'feito' }, cancelada: { rotulo: 'Cancelada', nivel: 'neutro' },
+  marcada: { rotulo: 'Reunião marcada', nivel: 'info' },   // só na tela: no banco é a_fazer
 }
-const TAR_QUADRO = ['a_fazer', 'andamento', 'revisao', 'bloqueada']
+const TAR_QUADRO = ['a_fazer', 'andamento', 'revisao', 'bloqueada']   // reunião fica na Agenda
+const tarReuniao = d => d.tipo === 'reuniao'
+// Situação com o nome certo: a mesma palavra do banco quer dizer outra coisa numa reunião
+function tarSit(d) {
+  if (!tarReuniao(d)) return TAR_SITUACAO[d.situacao]
+  if (d.situacao !== 'a_fazer') return d.situacao === 'concluida' ? { rotulo: 'Realizada', nivel: 'feito' } : TAR_SITUACAO[d.situacao]
+  if (d.vez !== 'sua') return { rotulo: 'Marcada', nivel: 'info' }
+  return { rotulo: d.reuniao.participa ? 'Diga se você vai' : 'Falta registrar', nivel: 'alerta' }
+}
 const TAR_PRAZO = {
   venceu: { rotulo: 'Vencidas', urgente: true }, semana: { rotulo: 'Vencem em até 7 dias' }, depois: { rotulo: 'Vencem depois' }, sem: { rotulo: 'Sem prazo' }, entregue: { rotulo: 'Já entregues' },
 }
@@ -35,19 +45,33 @@ const TAR_ACAO = {
   reabrir: { titulo: 'Reabrir a tarefa', campo: 'Por que está reabrindo', ok: 'Reabrir', certo: 'Tarefa reaberta.' },
   cancelar: { titulo: 'Cancelar a tarefa', campo: 'Por que está cancelando', ok: 'Cancelar a tarefa', certo: 'Tarefa cancelada.', perigo: true },
 }
+const TAR_ACAO_REUNIAO = {
+  concluir: { titulo: 'O que foi decidido', campo: 'Escreva as decisões. Todos que foram chamados recebem', ok: 'Encerrar a reunião', certo: 'Reunião encerrada. Agora dá para criar as tarefas que saíram dela.', arquivos: true },
+  reabrir: { titulo: 'Reabrir a reunião', campo: 'Por que está reabrindo', ok: 'Reabrir', certo: 'Reunião reaberta.' },
+  cancelar: { titulo: 'Cancelar a reunião', campo: 'Por que está cancelando', ok: 'Cancelar a reunião', certo: 'Reunião cancelada. Todos foram avisados.', perigo: true },
+}
 
 const tarQtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 const tarEncerrada = d => d.vez === 'encerrada'
 // Datas como texto AAAA-MM-DD, do computador da pessoa (imtDia): nada de fuso
 const tarDias = (dia, hoje) => Math.round((Date.parse(dia + 'T12:00Z') - Date.parse(hoje + 'T12:00Z')) / 864e5)
 const tarDia = (dia, hoje) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}${dia.slice(0, 4) === hoje.slice(0, 4) ? '' : '/' + dia.slice(0, 4)}`
+const TAR_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
+const tarSemana = dia => TAR_SEMANA[new Date(dia + 'T12:00Z').getUTCDay()]
+const tarHora = h => `${+h.slice(0, 2)}h${h.slice(3) === '00' ? '' : h.slice(3)}`
+const tarHoras = r => r.ate ? `das ${tarHora(r.hora)} às ${tarHora(r.ate)}` : `às ${tarHora(r.hora)}`
 const tarFaixa = (d, hoje) => {
   if (d.situacao === 'revisao' || tarEncerrada(d)) return 'entregue'
   if (!d.prazo) return 'sem'
   const n = tarDias(d.prazo, hoje)
+  if (tarReuniao(d) && n < 0) return d.vez === 'sua' ? 'venceu' : 'entregue'   // passou, e só falta alguém registrar
   return n < 0 ? 'venceu' : n <= 7 ? 'semana' : 'depois'
 }
 function tarPrazoTexto(d, hoje) {
+  if (tarReuniao(d) && d.situacao !== 'cancelada') {
+    const n = tarDias(d.prazo, hoje), dia = tarDia(d.prazo, hoje)
+    return tarEncerrada(d) || n < 0 ? `foi em ${dia}` : `${n === 0 ? 'hoje' : n === 1 ? 'amanhã' : dia} ${tarHoras(d.reuniao)}`
+  }
   if (tarEncerrada(d)) return `${d.situacao === 'cancelada' ? 'cancelada' : 'concluída'} em ${tarDia(tarLocal(d.encerrado_em), hoje)}`
   if (d.situacao === 'revisao') return `entregue em ${tarDia(tarLocal(d.entregue_em), hoje)}`
   if (!d.prazo) return 'sem prazo'
@@ -68,7 +92,7 @@ const tarDef = hoje => ({
   campos: {
     vez: { titulo: 'De quem é a vez', valor: d => d.vez, opcoes: TAR_VEZ },
     prazo: { titulo: 'Prazo', valor: d => tarEncerrada(d) ? '' : tarFaixa(d, hoje()), opcoes: TAR_PRAZO },
-    situacao: { titulo: 'Situação', valor: d => d.situacao, opcoes: TAR_SITUACAO },
+    situacao: { titulo: 'Situação', valor: d => tarReuniao(d) && d.situacao === 'a_fazer' ? 'marcada' : d.situacao, opcoes: TAR_SITUACAO },
     quem: { titulo: 'Quem faz', todos: 'Qualquer pessoa', valor: d => d.responsaveis.map(p => p.id), nome: (d, v) => d.responsaveis.find(p => p.id === v).nome },
     setor: { titulo: 'Setor', todos: 'Todos', valor: d => d.setor || '', nome: d => d.setor || 'Sem setor', sem: 'Sem setor' },
     uc: { titulo: 'Unidade', todos: 'Todas', valor: d => d.uc_id || '', nome: d => d.uc || '', sem: 'Sem unidade' },
@@ -82,13 +106,34 @@ const tarDef = hoje => ({
     : (b.prioridade === 'urgente') - (a.prioridade === 'urgente') || String(a.prazo || '9999').localeCompare(b.prazo || '9999') || Date.parse(a.criado_em) - Date.parse(b.criado_em)),
 })
 
+// Reunião: responder, assinar a presença, mostrar o QR ou registrar o que foi decidido, conforme a hora.
+function tarPassoReuniao(d, eu, agora) {
+  const r = d.reuniao, p = d.presenca || {}, criador = tarNome(d.criador, eu), acabou = agora > Date.parse(r.fim), aberta = p.estado === 'aberta'
+  const assinar = { acao: 'assinar', rotulo: 'Assinar presença' }, falta = aberta && p.posso && !p.assinei
+  if (d.vez === 'sua' && acabou) return { texto: 'A reunião terminou. Escreva o que foi decidido: quem foi chamado recebe no sino.', acao: 'concluir', rotulo: 'Escrever o que foi decidido', ...(falta ? { outra: assinar } : {}) }
+  if (aberta && p.gere && !acabou) return { texto: `A lista de presença está aberta: ${tarQtd(p.lista.length, 'pessoa assinou', 'pessoas assinaram')}. Mostre o QR Code para todos assinarem pelo celular.`, acao: 'qr', rotulo: 'Mostrar o QR Code', ...(falta ? { outra: assinar } : {}) }
+  if (falta && (acabou || r.resposta !== 'nao_vou')) return { texto: acabou ? 'A reunião terminou e a lista de presença ainda está aberta. Se você foi, assine.' : 'A lista de presença está aberta.', ...assinar }
+  if (r.participa && !acabou) {
+    if (!r.resposta) return { texto: `${tarMaiuscula(criador)} chamou você. Você vai?`, acao: 'vou', rotulo: 'Vou', outra: { acao: 'nao_vou', rotulo: 'Não vou' } }
+    return r.resposta === 'vou' ? { texto: 'Você disse que vai. O sino lembra um dia e uma hora antes.', acao: 'agenda', rotulo: 'Pôr na minha agenda' } : { texto: `Você avisou que não vai.`, acao: 'vou', rotulo: 'Mudei de ideia: vou' }
+  }
+  if (r.participa) return { texto: `A reunião terminou. Falta ${criador} escrever o que foi decidido.` }
+  if (d.papel === 'criador') {
+    const faltam = r.participantes - r.vao - r.nao_vao
+    return { texto: r.participantes ? `${r.vao} de ${tarQtd(r.participantes, 'pessoa vai', 'pessoas vão')}${r.nao_vao ? `, ${r.nao_vao} não` : ''}${faltam ? `. ${faltam === 1 ? 'Falta 1 responder' : `Faltam ${faltam} responder`}` : ''}.` : 'Só há convidados de fora. O sistema não avisa essas pessoas: envie o convite.', acao: 'convite', rotulo: 'Copiar o convite' }
+  }
+  return { texto: `Você vê esta reunião ${TAR_PORQUE[d.papel] || 'porque ela está no seu acesso'}. Quem organiza é ${criador}.` }
+}
+const TAR_PORQUE = { chefia: 'por ser chefia do setor', setor: 'porque é do seu setor', super: 'por ser Super Admin' }
+
 // O próximo passo: uma frase e UM botão. `outra` = segunda saída, em botão comum.
-function tarPasso(d, eu) {
+function tarPasso(d, eu, agora = Date.now()) {
   const quem = tarNomes(d.responsaveis, eu), criador = tarNome(d.criador, eu), faltam = d.itens - d.feitos
   // quem disse e o quê: com duas pessoas na tarefa, só uma escreveu
   const ultimo = (tipo, verbo) => { const c = (d.conversa || []).filter(x => x.tipo === tipo).pop(); return c ? `${c.eu ? 'Você' : c.autor} ${verbo}: “${c.texto}”` : '' }
   const minha = (d.subtarefas || []).find(i => !i.feito_em && i.responsavel && i.responsavel.id === eu)
   if (tarEncerrada(d)) return null
+  if (tarReuniao(d)) return tarPassoReuniao(d, eu, agora)
   if (d.vez === 'conferir') {
     return { texto: `${ultimo('entrega', 'entregou')}${d.papel === 'admin' ? ` ${d.criador && d.espera >= 10 ? `${d.criador.nome} não respondeu em ${d.espera} dias úteis` : 'Quem criou não está mais no sistema'}, por isso a decisão passou para o Super Admin.` : ''}`,
       acao: 'aprovar', rotulo: 'Aprovar', outra: { acao: 'devolver', rotulo: 'Devolver para ajuste' } }
@@ -105,7 +150,7 @@ function tarPasso(d, eu) {
   }
   if (minha && d.situacao !== 'revisao') return { texto: `Uma parte é com você: ${minha.texto}`, acao: 'minha-parte', rotulo: 'Marcar como feita' }
   if (d.papel === 'criador') return { texto: `A vez é de ${quem}.`, acao: 'cobrar', rotulo: 'Cobrar por comentário' }
-  const porque = { chefia: 'por ser chefia do setor', setor: 'porque é do seu setor', super: 'por ser Super Admin' }[d.papel]
+  const porque = TAR_PORQUE[d.papel]
   if (porque) return { texto: `Você vê esta tarefa ${porque}. A vez é de ${d.situacao === 'revisao' || d.situacao === 'bloqueada' ? criador : quem}.` }
   if (d.papel === 'observador') return { texto: 'Você só acompanha. Não precisa fazer nada.' }
   if (d.situacao === 'revisao') return { texto: `Enviada. Agora ${criador} confere.${d.espera >= 3 ? ` Já são ${d.espera} dias úteis.` : ''}`, ...(d.espera >= 3 ? { acao: 'cobrar', rotulo: 'Cobrar por comentário' } : {}) }
@@ -113,19 +158,68 @@ function tarPasso(d, eu) {
 }
 
 // O que mais dá para fazer, na ordem em que aparece. Nunca repete o botão do próximo passo.
-function tarOutras(d, eu) {
-  const passo = tarPasso(d, eu) || {}, ja = [passo.acao, passo.outra && passo.outra.acao], l = [], p = d.pode, viva = ['a_fazer', 'andamento'].includes(d.situacao)
+function tarOutras(d, eu, cria = false, agora = Date.now()) {
+  const passo = tarPasso(d, eu, agora) || {}, ja = [passo.acao, passo.outra && passo.outra.acao], l = [], p = d.pode, viva = ['a_fazer', 'andamento'].includes(d.situacao)
   const por = (acao, icone, rotulo, quando) => { if (quando && !ja.includes(acao)) l.push({ acao, icone, rotulo }) }
   por('editar', 'edit', 'Editar', p.editar)
+  if (tarReuniao(d)) {
+    const r = d.reuniao, x = d.presenca || {}, vale = d.situacao !== 'cancelada', antes = !tarEncerrada(d) && agora < Date.parse(r.fim), comecou = agora >= Date.parse(r.inicio)
+    por('vou', 'check', 'Mudar a resposta: vou', antes && r.participa && r.resposta === 'nao_vou')
+    por('nao_vou', 'x', 'Mudar a resposta: não vou', antes && r.participa && r.resposta === 'vou')
+    por('assinar', 'check', 'Assinar presença', x.estado === 'aberta' && x.posso && !x.assinei)
+    por('agenda', 'calendar', 'Pôr na minha agenda', antes)
+    por('convite', 'clipboard', 'Copiar o convite', antes)
+    por('concluir', 'check', 'Escrever o que foi decidido', p.aprovar && d.situacao === 'a_fazer' && comecou)
+    por('gerar-tarefa', 'plus', 'Criar tarefa a partir desta', cria && vale)
+    por('gerar-reuniao', 'calendar', 'Marcar a próxima reunião', cria && vale)
+    por('reabrir', 'refresh-cw', 'Reabrir', tarEncerrada(d) && p.aprovar)
+    por('link', 'link', 'Copiar o link', true)
+    por('cancelar', 'x', 'Cancelar a reunião', p.gerir)
+    return l
+  }
   por('prazo', 'clock', 'Mudar o prazo', p.editar)
   por('bloquear', 'alert-triangle', 'Avisar que parou', p.fazer && viva)
   por('entregar', 'check', 'Enviar para revisão', p.fazer && !p.so_eu && d.situacao === 'a_fazer' && d.itens === d.feitos)
   por('concluir', 'check', p.so_eu ? 'Concluir' : 'Concluir sem esperar a entrega', p.aprovar && (viva || d.situacao === 'bloqueada') && d.itens === d.feitos)
+  por('gerar-reuniao', 'calendar', 'Marcar reunião sobre esta', cria && d.situacao !== 'cancelada')
+  por('gerar-tarefa', 'plus', 'Criar tarefa a partir desta', cria && d.situacao !== 'cancelada')
   por('reabrir', 'refresh-cw', 'Reabrir', tarEncerrada(d) && p.aprovar)
   por('link', 'link', 'Copiar o link', true)
   por('cancelar', 'x', 'Cancelar a tarefa', p.gerir)
   return l
 }
+
+// ── Convite e agenda ────────────────────────────────────────────────
+// Para colar no WhatsApp ou no e-mail: o sistema não avisa quem é de fora
+function tarConvite(d) {
+  const x = d.dados, dia = `${x.dia.slice(8, 10)}/${x.dia.slice(5, 7)}/${x.dia.slice(0, 4)}`
+  return [`Reunião: ${d.titulo}`, `Quando: ${tarSemana(x.dia)}, ${dia}, ${tarHoras(x)} (hora do Acre)`, x.local && `Onde: ${x.local}`, x.link && `Chamada: ${x.link}`, x.pauta && `Pauta:\n${x.pauta}`].filter(Boolean).join('\n')
+}
+// Arquivo que o celular e o computador abrem no calendário. O mesmo UID com SEQUENCE maior troca o evento, em vez de criar outro.
+function tarIcs(d, agora = Date.now()) {
+  const t = s => String(s).replace(/\\/g, '\\\\').replace(/([;,])/g, '\\$1').replace(/\r?\n/g, '\\n'), utc = q => new Date(q).toISOString().replace(/[-:]|\.\d+/g, ''), x = d.dados
+  const linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SEMA AC//Sigabio//PT', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:${d.id}@sigabio`, `SEQUENCE:${d.versao}`, `DTSTAMP:${utc(agora)}`, `DTSTART:${utc(d.reuniao.inicio)}`, `DTEND:${utc(d.reuniao.fim)}`,
+    `SUMMARY:${t(d.titulo)}`, x.local || x.link ? `LOCATION:${t(x.local || x.link)}` : '', x.link || x.pauta ? `DESCRIPTION:${t([x.link && `Chamada: ${x.link}`, x.pauta && `Pauta:\n${x.pauta}`].filter(Boolean).join('\n\n'))}` : '', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reunião', 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR']
+  // linha de até 75 bytes, sem partir uma letra acentuada
+  const dobrar = l => { const p = ['']; let n = 0; for (const c of l) { const b = c.codePointAt(0) < 128 ? 1 : c.codePointAt(0) < 2048 ? 2 : c.codePointAt(0) < 65536 ? 3 : 4; if (n + b > 74) { p.push(''); n = 0 } p[p.length - 1] += c; n += b } return p.join('\r\n ') }
+  return linhas.filter(Boolean).map(dobrar).join('\r\n') + '\r\n'
+}
+
+// ── Agenda do mês ───────────────────────────────────────────────────
+// mes = AAAA-MM. Semanas de segunda a domingo, com os dias vizinhos para fechar a grade. Reunião antes, na ordem da hora.
+function tarMes(mes, lista) {
+  const [a, m] = mes.split('-').map(Number), ini = new Date(Date.UTC(a, m - 1, 1)), fim = new Date(Date.UTC(a, m, 0)), dias = []
+  ini.setUTCDate(ini.getUTCDate() - (ini.getUTCDay() + 6) % 7); fim.setUTCDate(fim.getUTCDate() + (7 - fim.getUTCDay()) % 7)
+  const hora = d => tarReuniao(d) ? d.reuniao.hora : '99'
+  for (const x = new Date(ini); x <= fim; x.setUTCDate(x.getUTCDate() + 1)) {
+    const dia = x.toISOString().slice(0, 10)
+    dias.push({ dia, fora: dia.slice(0, 7) !== mes, itens: lista.filter(d => d.prazo === dia).sort((p, q) => hora(p).localeCompare(hora(q)) || p.titulo.localeCompare(q.titulo, 'pt-BR')) })
+  }
+  return dias
+}
+const tarMesVizinho = (mes, n) => { const [a, m] = mes.split('-').map(Number); return new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7) }
+const TAR_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+const tarMesNome = mes => `${TAR_MESES[+mes.slice(5) - 1]} de ${mes.slice(0, 4)}`
 
 // Arquivos aceitos (os mesmos do bucket). O tipo sai do nome: o Windows manda CSV como Excel e KML sem tipo nenhum.
 const TAR_MB = 15
@@ -136,4 +230,4 @@ const TAR_ARQUIVOS = {
 }
 const tarExt = nome => (String(nome).match(/\.([a-z0-9]{1,5})$/i) || ['', ''])[1].toLowerCase()
 
-if (typeof module !== 'undefined') module.exports = { TAR_VEZ, TAR_SITUACAO, TAR_QUADRO, TAR_ACAO, TAR_ARQUIVOS, tarDef, tarFaixa, tarPrazoTexto, tarPasso, tarOutras, tarNomes, tarCurto, tarExt, tarDia }
+if (typeof module !== 'undefined') module.exports = { TAR_VEZ, TAR_SITUACAO, TAR_QUADRO, TAR_ACAO, TAR_ARQUIVOS, tarDef, tarFaixa, tarPrazoTexto, tarPasso, tarOutras, tarNomes, tarCurto, tarExt, tarDia, tarSit, tarHora, tarConvite, tarIcs, tarMes, tarMesVizinho, tarMesNome }

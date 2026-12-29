@@ -1,0 +1,11 @@
+/* QR Code em tela cheia (js/qr-projetar.js), claro nos dois temas. Prefixo qrp-. Quem dá os tokens claros é a .mesa-claro de DENTRO:
+   na mesma tag da .mesa-ov, o tema escuro vence. */
+body.mesa .qrp { position: fixed; inset: 0; z-index: 400; overflow: auto; background: #fff; }
+.qrp-folha { display: flex; flex-direction: column; min-height: 100%; padding: 16px clamp(16px, 3vw, 40px) 24px; box-sizing: border-box; color: var(--txt); }
+.qrp-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; } .qrp-topo img { height: clamp(40px, 7vh, 72px); margin-right: 24px; vertical-align: middle; object-fit: contain; }
+.qrp-meio { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(16px, 5vw, 80px); } .qrp-meio > div { flex: 0 1 560px; min-width: 0; }
+.qrp-img { width: min(70vh, 88vw, 620px); aspect-ratio: 1; image-rendering: pixelated; }
+.qrp h2 { margin: 0 0 16px; font: 700 clamp(24px, 3.4vw, 46px)/1.15 var(--font-sans); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.qrp ol { margin: 0; padding-left: 1.3em; font-size: clamp(17px, 1.8vw, 26px); line-height: 1.45; } .qrp li { margin: 8px 0; }
+.qrp-n { display: flex; align-items: baseline; gap: 12px; margin: 24px 0 8px; font-size: clamp(17px, 1.8vw, 26px); } .qrp-n b { font-size: clamp(44px, 6vw, 84px); line-height: 1; font-variant-numeric: tabular-nums; }
+.qrp-link { margin: 0; font-size: 14px; color: var(--txt-2); overflow-wrap: anywhere; }

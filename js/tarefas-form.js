@@ -1,11 +1,12 @@
-// Painel de Tarefas — nova tarefa, editar, prazo, subtarefa, arquivos e tipos. Depois de js/tarefas-tela.js.
+// Painel de Tarefas — nova tarefa ou reunião, editar, prazo, subtarefa, arquivos e tipos. Depois de js/tarefas-tela.js.
 
 // ── Escolher pessoas: uma lista suspensa e os nomes escolhidos embaixo ──
 // `passa`: só quem eu posso encarregar (o banco confere). Quem já estava na tarefa continua, mesmo que hoje eu não pudesse pôr.
-function tfPessoasHTML(id, rotulo, escolhidas, { passa, opcional } = {}) {
-  const eu = TF.apoio.pessoas.find(p => p.id === TF.eu), l = TF.apoio.pessoas.filter(p => p !== eu && (!passa || p.passa)), setores = [...new Set(l.map(p => p.setor || 'Sem setor'))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+// `setores`: dá para chamar o setor inteiro de uma vez. `so`: só estas pessoas.
+function tfPessoasHTML(id, rotulo, escolhidas, { passa, opcional, setores: porSetor, so } = {}) {
+  const eu = TF.apoio.pessoas.find(p => p.id === TF.eu), l = TF.apoio.pessoas.filter(p => p !== eu && (!passa || p.passa) && (!so || so.includes(p.id))), setores = [...new Set(l.map(p => p.setor || 'Sem setor'))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
   return `<div class="tf-pessoas" id="${id}" data-ids="${esc(JSON.stringify(escolhidas))}">${imtRot(id + '-sel', rotulo, opcional)}
-    <select id="${id}-sel" class="form-control"><option value="">Escolher pessoa…</option>${eu && passa ? `<option value="${esc(eu.id)}">Eu mesmo</option>` : ''}${setores.map(s => `<optgroup label="${esc(s)}">${l.filter(p => (p.setor || 'Sem setor') === s).map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <select id="${id}-sel" class="form-control"><option value="">Escolher pessoa…</option>${eu && passa ? `<option value="${esc(eu.id)}">Eu mesmo</option>` : ''}${setores.map(s => `<optgroup label="${esc(s)}">${porSetor && s !== 'Sem setor' ? `<option value="setor:${esc(s)}">Todos de ${esc(s)}</option>` : ''}${l.filter(p => (p.setor || 'Sem setor') === s).map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</optgroup>`).join('')}</select>
     <ul class="tf-escolhidas"></ul></div>`
 }
 function tfPessoasLigar(raiz, nomes = []) {
@@ -17,35 +18,81 @@ function tfPessoasLigar(raiz, nomes = []) {
       ul.innerHTML = ids.map(id => `<li>${esc(nome(id))}<button type="button" data-tira="${esc(id)}" aria-label="Tirar ${esc(nome(id))}">${bico('x')}</button></li>`).join('')
       sel.querySelectorAll('option[value]').forEach(o => { o.disabled = !!o.value && ids.includes(o.value) })
     }
-    sel.addEventListener('change', () => { if (sel.value) por([...ler(), sel.value]); sel.value = '' })
+    sel.addEventListener('change', () => {
+      const v = sel.value, ids = v.startsWith('setor:') ? [...sel.selectedOptions[0].parentElement.children].slice(1).map(o => o.value) : v ? [v] : []
+      por([...new Set([...ler(), ...ids])]); sel.value = ''
+    })
     ul.addEventListener('click', ev => { const b = ev.target.closest('[data-tira]'); if (b) { por(ler().filter(x => x !== b.dataset.tira)); sel.focus(); sel.dispatchEvent(new Event('input', { bubbles: true })) } })
     por(ler())
   })
 }
 const tfPessoasLer = (raiz, id) => JSON.parse(raiz.querySelector('#' + id).dataset.ids)
 
-// ── Campos da tarefa, iguais ao criar e ao editar ───────────────────
-function tfCampos(d) {
-  const novo = !d, tipos = TF.apoio.tipos.filter(t => t.ativo || (d && d.tipo === t.codigo)), ids = l => l.map(p => p.id)
-  const dica = TF.apoio.chefia ? '' : TF.apoio.tem_setor ? 'Aparecem você e os colegas do seu setor. Para outro setor, peça à chefia.' : 'Você ainda não tem setor no sistema, por isso só pode criar para si. O Super Admin define em Estrutura Organizacional.'
-  const soEu = !TF.apoio.pessoas.some(p => p.passa && p.id !== TF.eu), op = (v, r, atual) => `<option value="${esc(v)}"${v === atual ? ' selected' : ''}>${esc(r)}</option>`
-  return `${imtRot('tf-titulo', 'O que é para fazer')}<input id="tf-titulo" class="form-control" maxlength="160" value="${esc(d ? d.titulo : '')}">
-    ${tfPessoasHTML('tf-resp', 'Quem faz', d ? ids(d.responsaveis) : soEu ? [TF.eu] : [], { passa: true })}${dica ? `<p class="imt-nota">${dica}</p>` : ''}
-    ${novo ? `${imtRot('tf-prazo', 'Prazo', true)}<input id="tf-prazo" class="form-control tf-data" type="date" min="${imtDia()}">` : ''}
-    ${imtRot('tf-descricao', 'Detalhes', true)}<textarea id="tf-descricao" class="form-control" rows="3" maxlength="4000">${esc(d ? d.descricao || '' : '')}</textarea>
-    <p class="imt-mt"><label class="imt-check"><input type="checkbox" id="tf-urgente"${d && d.prioridade === 'urgente' ? ' checked' : ''}> É urgente</label></p>
-    <details class="tf-mais"${novo ? '' : ' open'}><summary>${bico('chevron-right')}Tipo, unidade, assunto e quem acompanha</summary>
-      ${imtRot('tf-tipo', 'Tipo')}<select id="tf-tipo" class="form-control">${tipos.map(t => op(t.codigo, t.nome, d ? d.tipo : tipos[0].codigo)).join('')}</select>
-      ${imtRot('tf-assunto-tipo', 'Assunto do Sigabio', true)}<select id="tf-assunto-tipo" class="form-control"><option value="">Nenhum</option>${Object.entries(TAR_ASSUNTO).map(([k, a]) => op(k, a.rotulo, d ? d.assunto_tipo : '')).join('')}</select>
+// ── Campos que cada tipo pede (tarefa_tipos.campos): o banco confere de novo ──
+const tfTipo = codigo => TF.apoio.tipos.find(t => t.codigo === codigo) || { campos: [] }
+function tfCampoTipo(c, v) {
+  const id = 'tf-d-' + c.chave, fala = c.dica ? ` aria-describedby="${id}-dica"` : ''
+  const campo = c.tipo === 'textarea' ? `<textarea id="${id}" class="form-control" rows="3" maxlength="4000"${fala}>${esc(v || '')}</textarea>`
+    : c.tipo === 'select' ? `<select id="${id}" class="form-control"${fala}>${c.obrigatorio ? '' : '<option value=""></option>'}${c.opcoes.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+    : `<input id="${id}" class="form-control${['date', 'time'].includes(c.tipo) ? ' tf-data' : ''}" type="${esc(c.tipo)}"${c.tipo === 'text' ? ' maxlength="200"' : c.tipo === 'url' ? ' maxlength="500" placeholder="https://"' : ''} value="${esc(v || '')}"${fala}>`
+  return `<div data-campo="${esc(c.chave)}">${imtRot(id, esc(c.rotulo), !c.obrigatorio)}${campo}${c.dica ? `<p class="imt-nota" id="${id}-dica">${esc(c.dica)}</p>` : ''}</div>`
+}
+// Só os que estão à vista: o link de uma reunião que voltou a ser presencial não vai junto
+const tfLerDados = r => Object.fromEntries([...r.querySelectorAll('[data-campo]:not([hidden])')].map(x => [x.dataset.campo, x.querySelector('input, select, textarea').value.trim()]).filter(([, v]) => v))
+
+// ── Campos da tarefa e da reunião, iguais ao criar e ao editar ──────
+// d = a que está sendo editada; x = de onde saem os valores (a própria, ou a atividade de origem de uma nova)
+const _tfIds = l => (l || []).map(p => p.id)
+const tfOrigem = x => x.origem ? `<p class="imt-nota imt-nota-1">Vai ficar ligada à ${esc(x.origem_codigo)}: ${esc(x.origem_titulo)}</p>` : ''
+function tfExtras(d, x) {
+  const op = (v, r, atual) => `<option value="${esc(v)}"${v === atual ? ' selected' : ''}>${esc(r)}</option>`
+  return `${imtRot('tf-assunto-tipo', 'Assunto do Sigabio', true)}<select id="tf-assunto-tipo" class="form-control"><option value="">Nenhum</option>${Object.entries(TAR_ASSUNTO).map(([k, a]) => op(k, a.rotulo, x.assunto_tipo)).join('')}</select>
       <select id="tf-assunto" class="form-control tf-abaixo" aria-label="Qual" hidden></select><p class="imt-nota" id="tf-assunto-nota" role="status"></p>
-      ${imtRot('tf-uc', 'Unidade de conservação', true)}<select id="tf-uc" class="form-control"><option value="">Nenhuma</option>${d && d.uc_id ? op(d.uc_id, d.uc, d.uc_id) : ''}</select>
-      ${tfPessoasHTML('tf-obs', 'Quem só acompanha', d ? ids(d.observadores) : [], { opcional: true })}
+      ${imtRot('tf-uc', 'Unidade de conservação', true)}<select id="tf-uc" class="form-control"><option value="">Nenhuma</option>${x.uc_id ? op(x.uc_id, x.uc, x.uc_id) : ''}</select>`
+}
+const tfRestrita = (d, oque) => !d || d.pode.restringir ? `<p class="imt-mt"><label class="imt-check"><input type="checkbox" id="tf-restrita"${d && d.restrita ? ' checked' : ''}> Restrita: só quem está ${oque} e o Super Admin veem</label></p>` : ''
+function tfCampos(d, pre) {
+  const novo = !d, x = d || pre || {}, tipos = TF.apoio.tipos.filter(t => t.codigo !== 'reuniao' && (t.ativo || x.tipo === t.codigo)), tipo = tipos.some(t => t.codigo === x.tipo) ? x.tipo : tipos[0].codigo
+  const dica = TF.apoio.chefia ? '' : TF.apoio.tem_setor ? 'Aparecem você e os colegas do seu setor. Para outro setor, peça à chefia.' : 'Você ainda não tem setor no sistema, por isso só pode criar para si. O Super Admin define em Estrutura Organizacional.'
+  const soEu = !TF.apoio.pessoas.some(p => p.passa && p.id !== TF.eu)
+  return `${tfOrigem(x)}${imtRot('tf-titulo', 'O que é para fazer')}<input id="tf-titulo" class="form-control" maxlength="160" value="${esc(x.titulo || '')}">
+    ${imtRot('tf-tipo', 'Tipo')}<select id="tf-tipo" class="form-control">${tipos.map(t => `<option value="${esc(t.codigo)}"${t.codigo === tipo ? ' selected' : ''}>${esc(t.nome)}</option>`).join('')}</select>
+    <div id="tf-do-tipo">${tfTipo(tipo).campos.map(c => tfCampoTipo(c, (x.dados || {})[c.chave])).join('')}</div>
+    ${tfPessoasHTML('tf-resp', 'Quem faz', d ? _tfIds(d.responsaveis) : soEu ? [TF.eu] : [], { passa: true })}${dica ? `<p class="imt-nota">${dica}</p>` : ''}
+    ${novo ? `${imtRot('tf-prazo', 'Prazo', true)}<input id="tf-prazo" class="form-control tf-data" type="date" min="${imtDia()}">` : ''}
+    ${imtRot('tf-descricao', 'Detalhes', true)}<textarea id="tf-descricao" class="form-control" rows="3" maxlength="4000">${esc(x.descricao || '')}</textarea>
+    <p class="imt-mt"><label class="imt-check"><input type="checkbox" id="tf-urgente"${x.prioridade === 'urgente' ? ' checked' : ''}> É urgente</label></p>
+    <details class="tf-mais"${novo ? '' : ' open'}><summary>${bico('chevron-right')}Unidade, assunto e quem acompanha</summary>
+      ${tfExtras(d, x)}
+      ${tfPessoasHTML('tf-obs', 'Quem só acompanha', d ? _tfIds(d.observadores) : [], { opcional: true })}
       ${novo ? `${imtRot('tf-itens', 'Subtarefas, uma por linha', true)}<textarea id="tf-itens" class="form-control" rows="3"></textarea>` : ''}
-      ${novo || d.pode.restringir ? `<p class="imt-mt"><label class="imt-check"><input type="checkbox" id="tf-restrita"${d && d.restrita ? ' checked' : ''}> Restrita: só quem está nela e o Super Admin veem</label></p>` : ''}
+      ${tfRestrita(d, 'nela')}
     </details>`
 }
-function tfCamposLigar(r, d) {
-  tfPessoasLigar(r, d ? [...d.responsaveis, ...d.observadores] : [])
+function tfCamposReuniao(d, pre) {
+  const x = d || pre || {}, v = x.dados || {}, c = Object.fromEntries(tfTipo('reuniao').campos.map(k => [k.chave, k])), um = (k, mais) => tfCampoTipo({ ...c[k], ...mais }, v[k])
+  return `${tfOrigem(x)}${imtRot('tf-titulo', 'Assunto da reunião')}<input id="tf-titulo" class="form-control" maxlength="160" value="${esc(x.titulo || '')}">
+    <div class="tf-linha">${um('dia')}${um('hora')}${um('ate')}</div>
+    ${um('formato')}${um('local', { obrigatorio: true })}${um('link', { obrigatorio: true })}
+    ${d ? `<div id="tf-porque" hidden>${imtRot('tf-motivo', 'Por que mudou de dia ou de hora')}<textarea id="tf-motivo" class="form-control" rows="2" maxlength="500"></textarea><p class="imt-nota">Todos são avisados e dizem de novo se vão.</p></div>` : ''}
+    ${tfPessoasHTML('tf-obs', 'Quem participa, além de você', _tfIds(x.observadores), { setores: true })}<p class="imt-nota">De qualquer setor. Cada pessoa recebe o aviso no sino e diz se vai.</p>
+    ${um('pauta')}
+    <details class="tf-mais"${v.de_fora || x.uc_id || x.assunto_tipo ? ' open' : ''}><summary>${bico('chevron-right')}Convidados de fora, unidade e assunto</summary>
+      ${um('de_fora')}${tfExtras(d, x)}${tfRestrita(d, 'nela')}
+    </details>`
+}
+function tfCamposLigar(r, d, pre) {
+  const x = d || pre || {}
+  tfPessoasLigar(r, d ? [...d.responsaveis, ...d.observadores] : x.observadores || [])
+  const doTipo = r.querySelector('#tf-tipo'), formato = r.querySelector('#tf-d-formato')
+  if (doTipo) doTipo.addEventListener('change', () => { const cx = r.querySelector('#tf-do-tipo'), ja = { ...(x.dados || {}), ...tfLerDados(cx) }; cx.innerHTML = tfTipo(doTipo.value).campos.map(c => tfCampoTipo(c, ja[c.chave])).join('') })
+  if (formato) {
+    const ver = () => { r.querySelector('[data-campo=local]').hidden = formato.value === 'Pela internet'; r.querySelector('[data-campo=link]').hidden = formato.value === 'Presencial' }
+    formato.addEventListener('change', ver); ver()
+    r.querySelector('#tf-d-dia').min = imtDia()
+    const porque = r.querySelector('#tf-porque')
+    if (porque) r.querySelector('.tf-linha').addEventListener('input', () => { porque.hidden = !tfRemarcou(r, d) })
+  }
   const tipo = r.querySelector('#tf-assunto-tipo'), qual = r.querySelector('#tf-assunto'), nota = r.querySelector('#tf-assunto-nota'), uc = r.querySelector('#tf-uc')
   let assuntos = []
   const carregar = async atual => {
@@ -63,41 +110,50 @@ function tfCamposLigar(r, d) {
     qual.value = atual || ''
   }
   tipo.addEventListener('change', () => carregar())
-  qual.addEventListener('change', () => { const a = assuntos.find(x => x.id === qual.value); if (a && a.uc_id && !uc.value && uc.querySelector(`option[value="${a.uc_id}"]`)) uc.value = a.uc_id })
-  if (d && d.assunto_id) carregar(d.assunto_id)
+  qual.addEventListener('change', () => { const a = assuntos.find(y => y.id === qual.value); if (a && a.uc_id && !uc.value && uc.querySelector(`option[value="${a.uc_id}"]`)) uc.value = a.uc_id })
+  if (x.assunto_id) carregar(x.assunto_id)
   db.from('unidades_conservacao').select('id,nome').eq('ativo', true).order('nome').then(({ data }) => {
     const v = uc.value
-    uc.innerHTML = `<option value="">Nenhuma</option>${d && d.uc_id && !(data || []).some(u => u.id === d.uc_id) ? `<option value="${esc(d.uc_id)}">${esc(d.uc)}</option>` : ''}${(data || []).map(u => `<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join('')}`
+    uc.innerHTML = `<option value="">Nenhuma</option>${x.uc_id && !(data || []).some(u => u.id === x.uc_id) ? `<option value="${esc(x.uc_id)}">${esc(x.uc)}</option>` : ''}${(data || []).map(u => `<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join('')}`
     uc.value = v
   })
 }
+const tfRemarcou = (r, d) => { const x = tfLerDados(r.querySelector('.tf-linha')); return x.dia !== d.dados.dia || x.hora !== d.dados.hora }
 function tfLer(r) {
-  const v = id => (r.querySelector('#' + id) || {}).value, restrita = r.querySelector('#tf-restrita'), tipo = v('tf-assunto-tipo'), qual = v('tf-assunto')
+  const v = id => (r.querySelector('#' + id) || {}).value, restrita = r.querySelector('#tf-restrita'), tipo = v('tf-assunto-tipo'), qual = v('tf-assunto'), reuniao = !r.querySelector('#tf-tipo')
   if (tipo && !qual) { r.querySelector('.tf-mais').open = true; const c = r.querySelector('#tf-assunto'); if (!c.hidden) c.focus(); throw new Error('Escolha o assunto, ou deixe em "Nenhum".') }
-  return { titulo: v('tf-titulo'), responsaveis: tfPessoasLer(r, 'tf-resp'), observadores: tfPessoasLer(r, 'tf-obs'), descricao: v('tf-descricao'), prioridade: r.querySelector('#tf-urgente').checked ? 'urgente' : 'normal', tipo: v('tf-tipo'),
-    uc_id: v('tf-uc') || null, assunto_tipo: tipo || null, assunto_id: qual || null, ...(restrita ? { restrita: restrita.checked } : {}) }
+  return { titulo: v('tf-titulo'), tipo: reuniao ? 'reuniao' : v('tf-tipo'), dados: tfLerDados(r), observadores: tfPessoasLer(r, 'tf-obs'), uc_id: v('tf-uc') || null, assunto_tipo: tipo || null, assunto_id: qual || null, ...(restrita ? { restrita: restrita.checked } : {}),
+    ...(reuniao ? {} : { responsaveis: tfPessoasLer(r, 'tf-resp'), descricao: v('tf-descricao'), prioridade: r.querySelector('#tf-urgente').checked ? 'urgente' : 'normal' }) }
 }
 
-function tfNova() {
-  const j = imtJanela('Nova tarefa', `<div class="tf-form">${tfCampos()}${tfArquivosHTML('tf-novo-arq', 'Anexar arquivo')}</div>`, 'Criar tarefa', 560), arq = j.el.querySelector('#tf-novo-arq')
-  tfCamposLigar(j.el)
+// Uma atividade que nasce de outra leva a unidade e o assunto; a reunião leva também as pessoas, e a próxima reunião, o lugar e a pauta.
+function tfDaOrigem(d, reuniao) {
+  const pessoas = [d.criador, ...d.responsaveis, ...d.observadores].filter((p, i, l) => p && p.id !== TF.eu && l.findIndex(q => q && q.id === p.id) === i), outra = reuniao && tarReuniao(d)
+  return { origem: d.id, origem_codigo: d.codigo, origem_titulo: d.titulo, uc_id: d.uc_id, uc: d.uc, assunto_tipo: d.assunto_tipo, assunto_id: d.assunto_id, ...(reuniao ? { titulo: d.titulo, observadores: pessoas } : {}), ...(outra ? { dados: { ...d.dados, dia: '' } } : {}) }
+}
+function tfNova(reuniao, pre) {
+  const j = imtJanela(reuniao ? 'Nova reunião' : 'Nova tarefa', `<div class="tf-form">${reuniao ? tfCamposReuniao(null, pre) : tfCampos(null, pre)}${tfArquivosHTML('tf-novo-arq', 'Anexar arquivo')}</div>`, reuniao ? 'Marcar reunião' : 'Criar tarefa', 560), arq = j.el.querySelector('#tf-novo-arq')
+  tfCamposLigar(j.el, null, pre)
   arq.addEventListener('change', () => tfArquivosNomes(arq))
   j.ok.addEventListener('click', async () => {
     const r = j.el
     let id
     const criar = async () => {
-      const p = { ...tfLer(r), prazo: r.querySelector('#tf-prazo').value || null, subtarefas: r.querySelector('#tf-itens').value.split('\n').map(x => x.trim()).filter(Boolean) }
+      const p = { ...tfLer(r), ...(pre && pre.origem ? { origem: pre.origem } : {}), ...(reuniao ? {} : { prazo: r.querySelector('#tf-prazo').value || null, subtarefas: r.querySelector('#tf-itens').value.split('\n').map(x => x.trim()).filter(Boolean) }) }
       const x = await tfRpc('tarefa_criar', { p })
       id = x.data
       return { ...x, data: null }   // os arquivos entram na tarefa, não num comentário
     }
-    if (await tfGravarCom(j.ok, () => id, arq, criar, 'Tarefa criada.')) { j.fechar(); await TF.abas.ir('lista'); TF.tela.filtrar({}); tfCarregar(id) }
+    if (await tfGravarCom(j.ok, () => id, arq, criar, reuniao ? 'Reunião marcada. Quem foi chamado recebeu o aviso.' : 'Tarefa criada.')) { j.fechar(); await TF.abas.ir('lista'); TF.tela.filtrar({}); tfCarregar(id) }
   })
 }
 function tfEditar(d) {
-  const j = TF.tela.formulario('Editar a tarefa', `<div class="tf-form">${tfCampos(d)}</div>`, 'Salvar')
+  const reuniao = tarReuniao(d), j = TF.tela.formulario(reuniao ? 'Editar a reunião' : 'Editar a tarefa', `<div class="tf-form">${reuniao ? tfCamposReuniao(d) : tfCampos(d)}</div>`, 'Salvar')
   tfCamposLigar(j.el, d)
-  j.ok.addEventListener('click', async () => { if (await imtGravar(j.ok, async () => tfRpc('tarefa_editar', { p_tarefa: d.id, p: tfLer(j.el), p_motivo: null, p_versao: d.versao }), 'Salvo.')) { j.fechar(); tfReler(d.id) } })
+  j.ok.addEventListener('click', async () => {
+    const motivo = reuniao && tfRemarcou(j.el, d) ? j.el.querySelector('#tf-motivo').value : null
+    if (await imtGravar(j.ok, async () => tfRpc('tarefa_editar', { p_tarefa: d.id, p: tfLer(j.el), p_motivo: motivo, p_versao: d.versao }), 'Salvo.')) { j.fechar(); tfReler(d.id) }
+  })
 }
 function tfMudarPrazo(d) {
   const j = TF.tela.formulario('Mudar o prazo', `${imtRot('tf-prazo', 'Novo prazo')}<input id="tf-prazo" class="form-control tf-data" type="date" min="${imtDia()}" value="${esc(d.prazo || '')}"><p class="imt-nota">Em branco, a tarefa fica sem prazo.</p>
@@ -136,12 +192,13 @@ async function tfPreparar(campo) {
   }
   return l
 }
-async function tfSubir(tarefa, l, comentario) {
+// `anexar`: a função que liga o arquivo (a tarefa ou o comunicado, que é a primeira pasta do caminho)
+async function tfSubir(tarefa, l, comentario, anexar = 'tarefa_anexar') {
   const falhas = []
   for (const a of l) {
     const caminho = `${tarefa}/${crypto.randomUUID()}.${a.ext}`
     let { error } = await db.storage.from('tarefas-anexos').upload(caminho, a.corpo, { contentType: a.tipo, upsert: false })
-    if (!error) ({ error } = await tfRpc('tarefa_anexar', { p_tarefa: tarefa, p_caminho: caminho, p_nome: a.nome, p_comentario: comentario || null }))
+    if (!error) ({ error } = await tfRpc(anexar, anexar === 'tarefa_anexar' ? { p_tarefa: tarefa, p_caminho: caminho, p_nome: a.nome, p_comentario: comentario || null } : { p_comunicado: tarefa, p_caminho: caminho, p_nome: a.nome }))
     if (error) falhas.push(`${a.nome} (${error.message})`)
   }
   return falhas
@@ -181,10 +238,11 @@ async function tfTirarArquivo(d, id, b) {
 
 // ── Tipos (Super Admin) ─────────────────────────────────────────────
 function tfTipos() {
+  const tipos = TF.apoio.tipos.filter(t => t.codigo !== 'reuniao')   // reunião tem formulário próprio e não sai de uso
   const linha = (t, i) => `<li><input class="form-control" data-i="${i}" maxlength="40" value="${esc(t ? t.nome : '')}" aria-label="${t ? 'Nome do tipo' : 'Novo tipo'}"${t ? '' : ' placeholder="Novo tipo"'}>${t ? `<label class="imt-check"><input type="checkbox" data-uso="${i}"${t.ativo ? ' checked' : ''}> Em uso</label>` : ''}</li>`
-  const j = imtJanela('Tipos de tarefa', `<p class="imt-nota imt-nota-1">Tipo fora de uso continua nas tarefas antigas e some das novas.</p><ul class="tf-tipos">${TF.apoio.tipos.map(linha).join('')}${linha(null, 'novo')}</ul>`, 'Salvar', 460)
+  const j = imtJanela('Tipos de tarefa', `<p class="imt-nota imt-nota-1">Tipo fora de uso continua nas tarefas antigas e some das novas.</p><ul class="tf-tipos">${tipos.map(linha).join('')}${linha(null, 'novo')}</ul>`, 'Salvar', 460)
   j.ok.addEventListener('click', async () => {
-    const nome = i => j.el.querySelector(`[data-i="${i}"]`).value.trim(), mudou = TF.apoio.tipos.map((t, i) => ({ codigo: t.codigo, nome: nome(i), ativo: j.el.querySelector(`[data-uso="${i}"]`).checked, antes: t })).filter(t => t.nome !== t.antes.nome || t.ativo !== t.antes.ativo)
+    const nome = i => j.el.querySelector(`[data-i="${i}"]`).value.trim(), mudou = tipos.map((t, i) => ({ codigo: t.codigo, nome: nome(i), ativo: j.el.querySelector(`[data-uso="${i}"]`).checked, antes: t })).filter(t => t.nome !== t.antes.nome || t.ativo !== t.antes.ativo)
     if (nome('novo')) mudou.push({ codigo: null, nome: nome('novo'), ativo: true })
     if (!mudou.length) { j.fechar(); return }
     const ok = await imtGravar(j.ok, async () => { for (const t of mudou) { const r = await tfRpc('tarefa_tipo_salvar', { p_codigo: t.codigo, p_nome: t.nome, p_ativo: t.ativo }); if (r.error) return r } return {} }, 'Tipos salvos.')

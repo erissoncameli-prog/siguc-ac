@@ -45,13 +45,3 @@ polyline.pu-l1 { stroke: var(--pu-a); } polyline.pu-l2 { stroke: var(--pu-b); } 
 .pu-pessoas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); max-height: 260px; margin-top: 10px; padding: 6px 10px; overflow-y: auto; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); } .pu-pessoas .imt-check { min-height: 34px; }
 .pu-formato { display: flex; min-height: 40px; font-size: 14px; }
 
-/* QR Code em tela cheia, claro nos dois temas: quem dá os tokens claros é a .mesa-claro de DENTRO (na mesma tag da .mesa-ov, o tema escuro vence) */
-body.mesa .pu-qr { position: fixed; inset: 0; z-index: 400; overflow: auto; background: #fff; }
-.pu-qr-folha { display: flex; flex-direction: column; min-height: 100%; padding: 16px clamp(16px, 3vw, 40px) 24px; box-sizing: border-box; color: var(--txt); }
-.pu-qr-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; } .pu-qr-topo img { height: clamp(40px, 7vh, 72px); margin-right: 24px; vertical-align: middle; object-fit: contain; }
-.pu-qr-meio { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(16px, 5vw, 80px); } .pu-qr-meio > div { flex: 0 1 560px; min-width: 0; }
-.pu-qr-img { width: min(70vh, 88vw, 620px); aspect-ratio: 1; image-rendering: pixelated; }
-.pu-qr h2 { margin: 0 0 16px; font: 700 clamp(24px, 3.4vw, 46px)/1.15 var(--font-sans); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
-.pu-qr ol { margin: 0; padding-left: 1.3em; font-size: clamp(17px, 1.8vw, 26px); line-height: 1.45; } .pu-qr li { margin: 8px 0; }
-.pu-qr-n { display: flex; align-items: baseline; gap: 12px; margin: 24px 0 8px; font-size: clamp(17px, 1.8vw, 26px); } .pu-qr-n b { font-size: clamp(44px, 6vw, 84px); line-height: 1; font-variant-numeric: tabular-nums; }
-.pu-qr-link { margin: 0; font-size: 14px; color: var(--txt-2); overflow-wrap: anywhere; }

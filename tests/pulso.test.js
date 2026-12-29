@@ -259,7 +259,7 @@ test.describe('QR Code', () => {
   for (const tema of ['claro', 'escuro']) test(`a câmera lê o código projetado (${tema}) e Esc fecha`, async ({ page }) => {
     await mesa(page, { busca: '?item=' + ID(6), tema })
     await passo(page).locator('.imt-btn-ouro').click()
-    await expect(page.locator('.pu-qr-n')).toContainText('de 30 pessoas já responderam')
+    await expect(page.locator('.qrp-n')).toContainText('de 30 pessoas já responderam')
     const foto = (await page.screenshot()).toString('base64')
     await page.addScriptTag({ url: '/js/vendor/jsqr-1.4.0.js' })
     const lido = await page.evaluate(async b => {
@@ -269,17 +269,17 @@ test.describe('QR Code', () => {
       return (jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height) || {}).data
     }, foto)
     expect(lido).toMatch(/\/pages\/pulso-responder\.html\?c=exemplo6$/)
-    expect(await textosRuins(page, '.pu-qr *')).toEqual([])
+    expect(await textosRuins(page, '.qrp *')).toEqual([])
     await page.keyboard.press('Escape')
-    await expect(page.locator('.pu-qr')).toHaveCount(0)
+    await expect(page.locator('.qrp')).toHaveCount(0)
   })
   test('o contador anda sozinho', async ({ page }) => {
     await page.clock.install()
     await mesa(page, { busca: '?item=' + ID(6) })
     await passo(page).locator('.imt-btn-ouro').click()
-    await expect(page.locator('.pu-qr-n b')).toHaveText('0')
+    await expect(page.locator('.qrp-n b')).toHaveText('0')
     await page.clock.runFor(5500)
-    await expect(page.locator('.pu-qr-n b')).toHaveText('13')
+    await expect(page.locator('.qrp-n b')).toHaveText('13')
   })
 })
 

@@ -31,8 +31,31 @@ body.mesa :is(.tf-arquivos, .tf-conversa) .btn[data-tf-arquivo] { min-width: 0; 
 .tf-escolhidas button { display: grid; place-items: center; width: 32px; min-height: 32px; border: 0; background: none; color: var(--txt-2); cursor: pointer; } .tf-escolhidas button:hover { color: var(--erro); } .tf-escolhidas button:focus-visible { outline: 2px solid var(--pri-600); outline-offset: -2px; } .tf-escolhidas svg { width: 14px; height: 14px; }
 .tf-tipos { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; } .tf-tipos li { display: flex; align-items: center; gap: 12px; } .tf-tipos .form-control { flex: 1; min-width: 0; } .tf-tipos .imt-check { flex: none; min-height: 40px; }
 
+body.mesa #tf-frase { flex-basis: 240px; }   /* quatro abas e dois botões na mesma linha */
+/* Campos lado a lado: dia, começa, termina */
+.tf-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 12px; } body.mesa .tf-linha .tf-data { max-width: none; }
+.tf-ligacao { padding: 4px 0; border: 0; background: none; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.tf-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; } .tf-lista li { display: grid; font-size: 13.5px; }
+
+/* Reunião: quem foi chamado e quem assinou */
+.tr-pessoas, .tr-assinaturas { margin: 0; padding: 0; list-style: none; } .tr-pessoas li, .tr-assinaturas li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--lin); font-size: 13.5px; color: var(--txt); overflow-wrap: anywhere; }
+.tr-pessoas .imt-meta { flex: none; } .tr-assinaturas b { font-weight: 600; } .tr-perfil { margin-top: 12px; } .tr-op { display: flex; align-items: flex-start; min-height: 32px; margin-top: 6px; line-height: 1.45; } .tr-op input { margin-top: 3px; }
+
+/* Comunicado */
+.tc-texto { font-size: 14.5px; line-height: 1.6; } .tc-corrigido { margin: 0 0 12px; font-size: 13.5px; }
+.tc-para { margin: 0; padding: 0; border: 0; } .tc-modos, .tc-setores { display: flex; flex-wrap: wrap; gap: 6px 18px; } .tc-setores { margin-top: 10px; } .tc-para .imt-check { min-height: 32px; } .tc-para [hidden] { display: none; }
+
+/* Agenda */
+.tf-novos { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; } .tf-mes { display: flex; align-items: center; gap: 8px; } .tf-mes h3 { min-width: 170px; margin: 0; font: 700 16px var(--font-sans); color: var(--txt); text-align: center; }
+.tf-agenda { border: 1px solid var(--lin); border-radius: var(--r-card); overflow: hidden; background: var(--sup); }
+.tf-semana, .tf-agenda ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; } .tf-semana span { padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--txt-2); }
+.tf-agenda li { min-height: 104px; padding: 6px; border-top: 1px solid var(--lin); border-left: 1px solid var(--lin); } .tf-agenda li:nth-child(7n+1) { border-left: 0; } .tf-agenda li.fora { background: var(--sup-2); }
+.tf-dia { margin: 0 0 4px; padding: 0 4px; font-size: 12.5px; color: var(--txt-2); font-variant-numeric: tabular-nums; } .tf-dia-sem { display: none; } .hoje .tf-dia { font-weight: 700; color: var(--pri-600); }
+.tf-dia-item { display: block; width: 100%; margin: 0 0 3px; padding: 4px 6px; border: 1px solid var(--lin); border-radius: 6px; background: var(--sup); color: var(--txt); font: 400 12.5px/1.35 var(--font-sans); text-align: left; overflow-wrap: anywhere; cursor: pointer; } .tf-dia-item.reuniao { border-color: var(--pri-600); } .tf-dia-item.venceu { color: var(--erro); }
+.tf-dia-item:hover { border-color: var(--pri-600); } .tf-dia-item:focus-visible { outline: 2px solid var(--pri-600); outline-offset: 1px; } .tf-agenda-vazia { text-align: center; }
+
 /* Quadro */
-.tf-quadro-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; font-size: 13.5px; color: var(--txt-2); } .tf-quadro-topo .btn-primary { margin-left: auto; }
+.tf-quadro-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; font-size: 13.5px; color: var(--txt-2); }
 .tf-quadro { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: start; }
 .tf-quadro > section { padding-bottom: 10px; background: var(--sup-2); }
 .tf-col-tit { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; padding: 10px 14px; border-bottom: 1px solid var(--lin); font: 700 13.5px var(--font-sans); color: var(--txt); }
@@ -40,3 +63,6 @@ body.mesa :is(.tf-arquivos, .tf-conversa) .btn[data-tf-arquivo] { min-width: 0; 
 .tf-cartao > b { font-weight: 600; font-size: 14px; line-height: 1.35; color: var(--txt); } .tf-cartao:hover { border-color: var(--pri-600); } .tf-cartao:focus-visible { outline: 2px solid var(--pri-600); outline-offset: 2px; }
 .tf-quadro .imt-nota { margin: 0 14px; font-size: 12.5px; }
 @media (max-width: 700px) { .tf-incluir .btn, .tf-comentar .btn, .tf-opcoes .btn, .tf-arquivos .btn, .tf-itens .btn { min-height: 44px; } .tf-itens .btn { margin-top: 0; min-width: 44px; justify-content: center; } .tf-escolhidas button { width: 40px; min-height: 40px; } }
+/* Agenda no celular: só os dias que têm algo, um embaixo do outro */
+@media (max-width: 760px) { .tf-semana { display: none; } .tf-agenda ol { display: block; } .tf-agenda li { min-height: 0; padding: 10px 12px; border-left: 0; } .tf-agenda li.fora, .tf-agenda li.vazio:not(.hoje) { display: none; } .tf-dia { padding: 0; font-size: 13.5px; } .tf-dia-sem { display: inline; } .tf-dia-item { padding: 10px 12px; font-size: 14px; }
+  .tf-novos { width: 100%; margin: 0; } .tf-novos .btn { flex: 1; justify-content: center; min-height: 44px; } .tf-mes { width: 100%; justify-content: space-between; } .tf-mes .btn { min-width: 44px; min-height: 44px; justify-content: center; } .tf-mes h3 { min-width: 0; } .tr-op, .tc-para .imt-check { min-height: 44px; align-items: center; } .tr-assinaturas .btn { min-width: 44px; min-height: 44px; justify-content: center; } }

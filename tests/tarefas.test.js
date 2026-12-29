@@ -60,7 +60,7 @@ test.describe('Lista e próximo passo', () => {
   test('começa pelo que espera pela pessoa; encerradas só a pedido', async ({ page }) => {
     await mesa(page)
     await expect(page.locator('#tar-grupos .imt-linha')).toHaveCount(11)
-    expect(await page.locator('.imt-grupo-h button span:nth-of-type(1)').allTextContents()).toEqual(['Sua vez', 'Para você aprovar', 'Esperando outra pessoa', 'Você só acompanha', 'Outras tarefas'])
+    expect(await page.locator('#tar-grupos .imt-grupo-h button span:nth-of-type(1)').allTextContents()).toEqual(['Sua vez', 'Para você aprovar', 'Esperando outra pessoa', 'Você só acompanha', 'Outras tarefas'])
     await expect(page.locator('#tf-frase')).toHaveText('5 tarefas na sua vez (1 vencida) e 1 para você aprovar.')
     await expect(page.locator('#tf-ficha .imt-det-tit')).toHaveText('Revisar o relatório da temporada de quelônios')   // a vencida, sozinha
     await expect(page.locator('.nav-item.ativo', { hasText: 'Tarefas' })).toBeVisible()
@@ -105,7 +105,7 @@ test.describe('Lista e próximo passo', () => {
     await mesa(page, { eu: 'x', busca: '?item=' + ID(n), dados: { ...DADOS, lista: DADOS.lista.map(x => x.id === d.id ? { ...x, papel: d.papel, vez: d.vez } : x), detalhes: { ...DADOS.detalhes, [d.id]: d } } })
     await expect(passo(page)).toContainText(porque)
     await expect(passo(page).locator('.imt-btn-ouro')).toHaveCount(0)
-    expect(await page.locator('#tf-ficha .tf-opcoes [data-imt-acao]').evaluateAll(l => l.map(b => b.dataset.imtAcao))).toEqual(['link'])
+    expect(await page.locator('#tf-ficha .tf-opcoes [data-imt-acao]').evaluateAll(l => l.map(b => b.dataset.imtAcao))).toEqual(['gerar-reuniao', 'gerar-tarefa', 'link'])   // criar outra a partir desta não muda esta
     await expect(page.locator('#tf-ficha [data-tf-form="comentar"]')).toHaveCount(1)
     await expect(page.locator('#tf-ficha [data-tf-form="item"], #tf-ficha [data-tf-mudar], #tf-ficha [data-tf-tirar], #tf-ficha [data-tf-item]:not(:disabled)')).toHaveCount(0)
     await expect(page.locator('#tf-ficha .imt-lado')).toContainText(veem)
@@ -163,7 +163,7 @@ test.describe('Criar e editar', () => {
     await page.selectOption('#tf-resp-sel', { label: 'Tiago Melo' })
     await page.locator('.imt-janela [data-ok]').click()
     await aviso(page, 'Tarefa criada.')
-    expect((await ultima(page, 'tarefa_criar')).p).toEqual({ titulo: 'Conferir as placas', responsaveis: [TIAGO], observadores: [], descricao: '', prioridade: 'normal', tipo: 'geral', uc_id: null, assunto_tipo: null, assunto_id: null, restrita: false, prazo: null, subtarefas: [] })
+    expect((await ultima(page, 'tarefa_criar')).p).toEqual({ titulo: 'Conferir as placas', dados: {}, responsaveis: [TIAGO], observadores: [], descricao: '', prioridade: 'normal', tipo: 'geral', uc_id: null, assunto_tipo: null, assunto_id: null, restrita: false, prazo: null, subtarefas: [] })
     await expect(page.locator('#tf-ficha .imt-det-tit')).toHaveText(DADOS.detalhes[ID(4)].titulo)   // abriu a tarefa que o banco devolveu
     expect(await page.evaluate(() => new URLSearchParams(location.search).get('item'))).toBe(ID(4))
   })
@@ -180,7 +180,7 @@ test.describe('Criar e editar', () => {
     await expect(page.locator('.imt-janela .tf-anexar')).toContainText('laudo.pdf')
     await page.locator('.imt-janela [data-ok]').click()
     await aviso(page, 'Tarefa criada.')
-    expect((await ultima(page, 'tarefa_criar')).p).toEqual({ titulo: 'Ver o ramal', responsaveis: [GILDA, EU], observadores: [BIA], descricao: '', prioridade: 'urgente', tipo: 'campo', uc_id: ID(801), assunto_tipo: 'projeto', assunto_id: ID(902), restrita: true, prazo: '2027-01-20', subtarefas: ['Ir até lá', 'Tirar fotos'] })
+    expect((await ultima(page, 'tarefa_criar')).p).toEqual({ titulo: 'Ver o ramal', dados: {}, responsaveis: [GILDA, EU], observadores: [BIA], descricao: '', prioridade: 'urgente', tipo: 'campo', uc_id: ID(801), assunto_tipo: 'projeto', assunto_id: ID(902), restrita: true, prazo: '2027-01-20', subtarefas: ['Ir até lá', 'Tirar fotos'] })
     const [[bucket, caminho, , tipo]] = await page.evaluate(() => window.__SUBIU)
     expect([bucket, tipo]).toEqual(['tarefas-anexos', 'application/pdf']); expect(caminho).toMatch(new RegExp(`^${ID(4)}/[0-9a-f-]{36}\\.pdf$`))
     expect(await ultima(page, 'tarefa_anexar')).toEqual({ p_tarefa: ID(4), p_caminho: caminho, p_nome: 'laudo.pdf', p_comentario: null })
@@ -216,7 +216,7 @@ test.describe('Criar e editar', () => {
     await page.fill('#tf-titulo', 'Conferir a resposta do IMAC'); await page.locator('#tf-ficha [data-ok]').click()
     await aviso(page, 'Salvo.')
     const x = await ultima(page, 'tarefa_editar'), d = DADOS.detalhes[ID(1)]
-    expect(x).toEqual({ p_tarefa: ID(1), p_motivo: null, p_versao: d.versao, p: { titulo: 'Conferir a resposta do IMAC', responsaveis: [EU], observadores: [], descricao: d.descricao, prioridade: 'normal', tipo: 'documento', uc_id: null, assunto_tipo: 'imac', assunto_id: ID(901) } })
+    expect(x).toEqual({ p_tarefa: ID(1), p_motivo: null, p_versao: d.versao, p: { titulo: 'Conferir a resposta do IMAC', dados: {}, responsaveis: [EU], observadores: [], descricao: d.descricao, prioridade: 'normal', tipo: 'documento', uc_id: null, assunto_tipo: 'imac', assunto_id: ID(901) } })
   })
   test('mudar o prazo pede motivo e não grava prazo igual', async ({ page }) => {
     await mesa(page, { busca: '?item=' + ID(4) })
@@ -349,7 +349,8 @@ test.describe('Quadro, tipos e acesso', () => {
     await mesa(page); await expect(page.locator('[data-tf="tipos"]')).toHaveCount(0)
     await mesa(page, { dados: { ...DADOS, apoio: { ...DADOS.apoio, tipos_edita: true } } })
     await page.locator('[data-tf="tipos"]').click()
-    await page.locator('[data-uso="5"]').uncheck(); await page.locator('[data-i="novo"]').fill('Vistoria'); await page.locator('.imt-janela [data-ok]').click(); await aviso(page, 'Tipos salvos.')
+    await expect(page.locator('.tf-tipos input[data-i]').filter({ visible: true })).toHaveCount(DADOS.apoio.tipos.length)   // sem Reunião, mais o campo do novo
+    await page.locator('.tf-tipos li', { has: page.locator('[value="Compra ou contrato"]') }).locator('[data-uso]').uncheck(); await page.locator('[data-i="novo"]').fill('Vistoria'); await page.locator('.imt-janela [data-ok]').click(); await aviso(page, 'Tipos salvos.')
     expect(await chamadas(page, 'tarefa_tipo_salvar')).toEqual([{ p_codigo: 'compra', p_nome: 'Compra ou contrato', p_ativo: false }, { p_codigo: null, p_nome: 'Vistoria', p_ativo: true }])
   })
   test('sem acesso não consulta; quem só visualiza não cria; lista vazia explica', async ({ page }) => {
