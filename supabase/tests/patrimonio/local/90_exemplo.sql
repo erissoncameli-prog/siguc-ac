@@ -1,13 +1,14 @@
 -- Dados INVENTADOS dos testes de tela (tests/fixtures/patrimonio.json), feitos pelas próprias funções do banco. Hoje = 16/12/2026.
 -- 1 com Tiago · 2 esperando Tiago aceitar · 3 recusado por Gilda · 4 e 5 guardados (5 já foi e voltou) · 6 com Tiago, quer devolver · 7 sem responsável, sem nota
--- 8 emprestado a Bia, atrasado, usado também no Fundo Amazônia · 9 doado, guardado · 10 anulado
+-- 8 emprestado a Bia, atrasado, usado também no Fundo Amazônia, separado para as Brigadas · 9 doado, guardado, no Biomonitor com o monitor · 10 anulado
+-- Nos módulos, sem ficha: uma barraca (Biomonitor), três sopradores numa linha só (Brigadas) e uma lanterna que não é patrimônio
 \set ON_ERROR_STOP 1
 CREATE OR REPLACE FUNCTION _pat_hoje() RETURNS date LANGUAGE sql STABLE SET search_path = public AS $$ SELECT date '2026-12-16' $$;
 CREATE SEQUENCE sx;
 CREATE FUNCTION sid() RETURNS uuid LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = public AS $$ SELECT ('00000000-0000-4000-a000-' || lpad(nextval('sx')::text, 12, '0'))::uuid $$;
 GRANT EXECUTE ON FUNCTION sid() TO PUBLIC;
 DO $$ DECLARE r record; BEGIN
-  FOR r IN SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'id' AND data_type = 'uuid' AND table_name ~ '^pat_' LOOP
+  FOR r IN SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'id' AND data_type = 'uuid' AND table_name ~ '^(pat_(?!registros)|biomonitor_equipamentos$|equipamentos_brigada$)' LOOP
     EXECUTE format('ALTER TABLE %I ALTER COLUMN id SET DEFAULT sid()', r.table_name); END LOOP; END $$;
 UPDATE unidades_conservacao SET id = md5(nome)::uuid;
 CREATE FUNCTION ent(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('00000000-0000-4000-b000-' || lpad(n::text, 12, '0'))::uuid $$;
@@ -42,6 +43,14 @@ SELECT termo('e', ARRAY[8], 6, '{"tipo": "emprestimo", "devolver_ate": "2026-12-
 UPDATE pat_bens SET devolver_ate = '2026-12-10' WHERE id = bem(8);
 SELECT pat_projeto_ligar(bem(8), 'fundo-amazonia', '1.14', '2026-10-01') \g /dev/null
 SELECT eu(14), pat_bem_anular(bem(10), 'Lançado duas vezes por engano'), eu(15) \g /dev/null
+
+INSERT INTO cred VALUES ('00000000-0000-0000-0000-000000000015', 'biomonitor', 'visualizar'), ('00000000-0000-0000-0000-000000000015', 'brigadas', 'editar');
+SELECT eu(15), pat_bem_destinar(ARRAY[bem(9)], 'biomonitor'), pat_bem_destinar(ARRAY[bem(8)], 'brigadas') \g /dev/null
+INSERT INTO biomonitor_equipamentos (descricao, categoria, grupo_id, status, bem_id) SELECT 'GPS de mão', 'gps', id, 'em_cautela', bem(9) FROM grupos_biomonitor;
+INSERT INTO biomonitor_cautelas (monitor_id, assinado_em, data_prevista_devolucao) SELECT id, '2026-12-14 08:00-05', '2026-12-21' FROM monitores_biodiversidade; INSERT INTO biomonitor_cautela_itens (cautela_id, equipamento_id, entregue_em) SELECT c.id, e.id, c.assinado_em FROM biomonitor_cautelas c, biomonitor_equipamentos e;
+INSERT INTO biomonitor_equipamentos (descricao, categoria, grupo_id, marca, data_aquisicao) SELECT x, 'mobiliario_campo', g.id, m, d FROM grupos_biomonitor g, (VALUES ('Barraca de quatro pessoas', 'Marca T', date '2026-03-02'), ('Lanterna de cabeça', NULL, NULL)) v(x, m, d);
+INSERT INTO equipamentos_brigada (brigada_id, descricao, quantidade, valor_aquisicao) SELECT id, 'Soprador costal', 3, 2700 FROM brigadas;
+SELECT pat_modulo_fora('biomonitor', (SELECT id FROM biomonitor_equipamentos WHERE descricao LIKE 'Lanterna%'), 'Material de consumo') \g /dev/null
 
 -- datas fixas, em ordem
 UPDATE pat_bens SET criado_em = '2026-12-01 09:00-05', atualizado_em = '2026-12-15 09:00-05', pedido = CASE WHEN pedido IS NULL THEN NULL ELSE pedido || '{"em": "2026-12-15T09:00:00-05:00"}' END;

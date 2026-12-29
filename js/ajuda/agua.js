@@ -70,6 +70,7 @@
         { titulo: 'Classe do rio', texto: 'A **classe** define quais limites do CONAMA valem no ponto. Hoje o Sigabio tem os limites da Classe 2.' },
         { titulo: 'Laboratórios', alvo: '#aptl-grupos', dentro: apt('labs'), texto: 'Quem analisa as amostras. **Sem gabarito**, o laudo dele é digitado à mão.' },
         { titulo: 'Sondas', alvo: '#apts-grupos', dentro: apt('sondas'), texto: 'Os aparelhos de campo. Só a sonda em uso aparece para escolher no app.' },
+        { titulo: 'Chegou do Patrimônio', texto: 'Sonda comprada é cadastrada uma vez, no Patrimônio, e aparece no alto desta tela. Dê o nome que o coletor vai ver no app; o resto vem de lá.' },
         { titulo: 'Gabaritos', alvo: '#aptg-grupos', dentro: apt('gabaritos'), texto: 'Ensinam o Sigabio a achar cada valor no PDF de um laboratório. A ficha desenha a página com os quadros. É trabalho técnico: só mexa se o laboratório mudou o formato do laudo.' },
         { titulo: 'Capacitação', alvo: '#cap-lista', dentro: apt('capacitacao'), texto: 'Quem já concluiu os guias da Água. É só histórico: não libera nem bloqueia nada.' },
         { titulo: 'Senha e motivo', texto: 'Cadastrar é direto. Para **mudar** o que já existe, o Sigabio pede a senha uma vez por sessão e o motivo, que fica no histórico.' },

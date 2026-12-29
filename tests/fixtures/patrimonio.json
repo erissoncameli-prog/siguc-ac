@@ -1,3 +1,39 @@
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
 {
     "fundo": {
         "meus": {
@@ -15,6 +51,12 @@
                 "gere": false,
                 "geral": false,
                 "chefia": false,
+                "modulos": {
+                    "agua": "sem_acesso",
+                    "frota": "sem_acesso",
+                    "brigadas": "sem_acesso",
+                    "biomonitor": "sem_acesso"
+                },
                 "projetos": [
                     "fundo-amazonia"
                 ],
@@ -34,6 +76,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000004",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -76,6 +119,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000008",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -125,6 +169,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000012",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -168,6 +213,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000016",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -207,6 +253,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000020",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -250,6 +297,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000024",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -296,6 +344,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000028",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -335,6 +384,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000032",
                     "uc": "APA Lago do Amapá",
+                    "uso": {
+                        "ate": null,
+                        "com": null,
+                        "sit": null,
+                        "nome": null,
+                        "nivel": null,
+                        "modulo": "brigadas",
+                        "detalhe": null,
+                        "registro": null
+                    },
                     "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                     "usos": [
                         {
@@ -470,6 +529,8 @@
                     "uc_id": null
                 }
             ],
+            "avulsos": [
+            ],
             "projetos": [
                 {
                     "nome": "Fundo Amazônia",
@@ -573,6 +634,7 @@
             "00000000-0000-4000-a000-000000000004": {
                 "id": "00000000-0000-4000-a000-000000000004",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": false,
@@ -657,6 +719,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -675,6 +739,7 @@
             "00000000-0000-4000-a000-000000000008": {
                 "id": "00000000-0000-4000-a000-000000000008",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": null,
@@ -763,6 +828,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -778,6 +845,7 @@
             "00000000-0000-4000-a000-000000000012": {
                 "id": "00000000-0000-4000-a000-000000000012",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": null,
@@ -866,6 +934,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -881,6 +951,7 @@
             "00000000-0000-4000-a000-000000000016": {
                 "id": "00000000-0000-4000-a000-000000000016",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": null,
@@ -959,6 +1030,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": null,
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -974,6 +1047,7 @@
             "00000000-0000-4000-a000-000000000020": {
                 "id": "00000000-0000-4000-a000-000000000020",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": null,
@@ -1068,6 +1142,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -1083,6 +1159,7 @@
             "00000000-0000-4000-a000-000000000024": {
                 "id": "00000000-0000-4000-a000-000000000024",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": false,
@@ -1177,6 +1254,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -1195,6 +1274,7 @@
             "00000000-0000-4000-a000-000000000028": {
                 "id": "00000000-0000-4000-a000-000000000028",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": null,
@@ -1267,6 +1347,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": null,
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -1282,6 +1364,16 @@
             "00000000-0000-4000-a000-000000000032": {
                 "id": "00000000-0000-4000-a000-000000000032",
                 "uc": "APA Lago do Amapá",
+                "uso": {
+                    "ate": null,
+                    "com": null,
+                    "sit": null,
+                    "nome": null,
+                    "nivel": null,
+                    "modulo": "brigadas",
+                    "detalhe": null,
+                    "registro": null
+                },
                 "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                 "pode": {
                     "foto": false,
@@ -1334,7 +1426,7 @@
                 "recusa": null,
                 "termos": [
                 ],
-                "versao": 2,
+                "versao": 3,
                 "entrada": {
                     "id": "00000000-0000-4000-b000-000000000003",
                     "faixa": "SEMA-000008",
@@ -1353,6 +1445,12 @@
                 "criado_em": "2026-12-01T14:00:00+00:00",
                 "descricao": "Drone com câmera térmica",
                 "historico": [
+                    {
+                        "autor": "Paula Patrimônio",
+                        "texto": "separou o bem para as Brigadas",
+                        "motivo": null,
+                        "criado_em": "2026-12-08T20:00:00+00:00"
+                    },
                     {
                         "autor": "Paula Patrimônio",
                         "texto": "ligou ao projeto Fundo Amazônia, item 1.14, desde 01/10/2026",
@@ -1380,6 +1478,8 @@
                 ],
                 "item_nome": "Combate a incêndios",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -1459,6 +1559,12 @@
                 "gere": true,
                 "geral": true,
                 "chefia": true,
+                "modulos": {
+                    "agua": "sem_acesso",
+                    "frota": "sem_acesso",
+                    "brigadas": "sem_acesso",
+                    "biomonitor": "sem_acesso"
+                },
                 "projetos": [
                 ],
                 "tem_setor": true
@@ -1477,6 +1583,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000004",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -1519,6 +1626,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000008",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -1568,6 +1676,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000012",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -1611,6 +1720,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000016",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -1650,6 +1760,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000020",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -1693,6 +1804,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000024",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -1739,6 +1851,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000028",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -1778,6 +1891,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000032",
                     "uc": "APA Lago do Amapá",
+                    "uso": {
+                        "ate": null,
+                        "com": null,
+                        "sit": null,
+                        "nome": null,
+                        "nivel": null,
+                        "modulo": "brigadas",
+                        "detalhe": null,
+                        "registro": null
+                    },
                     "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                     "usos": [
                         {
@@ -1828,6 +1951,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000036",
                     "uc": null,
+                    "uso": {
+                        "ate": "2026-12-21",
+                        "com": "Mario Monitor",
+                        "sit": "Com monitor",
+                        "nome": "GPS de mão",
+                        "nivel": "info",
+                        "modulo": "biomonitor",
+                        "detalhe": "BIOEQ-2026-0001, Grupo Exemplo",
+                        "registro": "00000000-0000-4000-a000-000000000067"
+                    },
                     "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                     "usos": [
                     ],
@@ -1860,6 +1993,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000039",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                     "usos": [
                     ],
@@ -1990,6 +2124,59 @@
                     "uc_id": null
                 }
             ],
+            "avulsos": [
+                {
+                    "sit": "Disponível",
+                    "fora": null,
+                    "foto": null,
+                    "nome": "Barraca de quatro pessoas",
+                    "marca": "Marca T",
+                    "o_que": "Barraca de quatro pessoas",
+                    "serie": null,
+                    "valor": null,
+                    "modelo": null,
+                    "modulo": "biomonitor",
+                    "detalhe": "BIOEQ-2026-0002, Grupo Exemplo",
+                    "comprado": "2026-03-02",
+                    "registro": "00000000-0000-4000-a000-000000000069",
+                    "categoria": "estruturas",
+                    "quantidade": 1
+                },
+                {
+                    "sit": "Disponível",
+                    "fora": "Material de consumo",
+                    "foto": null,
+                    "nome": "Lanterna de cabeça",
+                    "marca": null,
+                    "o_que": "Lanterna de cabeça",
+                    "serie": null,
+                    "valor": null,
+                    "modelo": null,
+                    "modulo": "biomonitor",
+                    "detalhe": "BIOEQ-2026-0003, Grupo Exemplo",
+                    "comprado": null,
+                    "registro": "00000000-0000-4000-a000-000000000070",
+                    "categoria": "estruturas",
+                    "quantidade": 1
+                },
+                {
+                    "sit": "Condição: bom",
+                    "fora": null,
+                    "foto": null,
+                    "nome": "Soprador costal",
+                    "marca": null,
+                    "o_que": "Soprador costal",
+                    "serie": null,
+                    "valor": 2700,
+                    "modelo": null,
+                    "modulo": "brigadas",
+                    "detalhe": "Brigada Exemplo",
+                    "comprado": null,
+                    "registro": "00000000-0000-4000-a000-000000000071",
+                    "categoria": "maquinas",
+                    "quantidade": 3
+                }
+            ],
             "projetos": [
                 {
                     "nome": "Fundo Amazônia",
@@ -2093,6 +2280,7 @@
             "00000000-0000-4000-a000-000000000004": {
                 "id": "00000000-0000-4000-a000-000000000004",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": true,
@@ -2186,6 +2374,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -2204,6 +2394,7 @@
             "00000000-0000-4000-a000-000000000008": {
                 "id": "00000000-0000-4000-a000-000000000008",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": true,
@@ -2301,6 +2492,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -2316,6 +2509,7 @@
             "00000000-0000-4000-a000-000000000012": {
                 "id": "00000000-0000-4000-a000-000000000012",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": true,
@@ -2413,6 +2607,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -2428,6 +2624,7 @@
             "00000000-0000-4000-a000-000000000016": {
                 "id": "00000000-0000-4000-a000-000000000016",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -2506,6 +2703,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": null,
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -2521,6 +2720,7 @@
             "00000000-0000-4000-a000-000000000020": {
                 "id": "00000000-0000-4000-a000-000000000020",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -2624,6 +2824,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -2639,6 +2841,7 @@
             "00000000-0000-4000-a000-000000000024": {
                 "id": "00000000-0000-4000-a000-000000000024",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -2742,6 +2945,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -2760,6 +2965,7 @@
             "00000000-0000-4000-a000-000000000028": {
                 "id": "00000000-0000-4000-a000-000000000028",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -2832,6 +3038,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": null,
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -2847,6 +3055,16 @@
             "00000000-0000-4000-a000-000000000032": {
                 "id": "00000000-0000-4000-a000-000000000032",
                 "uc": "APA Lago do Amapá",
+                "uso": {
+                    "ate": null,
+                    "com": null,
+                    "sit": null,
+                    "nome": null,
+                    "nivel": null,
+                    "modulo": "brigadas",
+                    "detalhe": null,
+                    "registro": null
+                },
                 "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                 "pode": {
                     "foto": true,
@@ -2908,7 +3126,7 @@
                         "devolucao_codigo": null
                     }
                 ],
-                "versao": 2,
+                "versao": 3,
                 "entrada": {
                     "id": "00000000-0000-4000-b000-000000000003",
                     "faixa": "SEMA-000008",
@@ -2927,6 +3145,12 @@
                 "criado_em": "2026-12-01T14:00:00+00:00",
                 "descricao": "Drone com câmera térmica",
                 "historico": [
+                    {
+                        "autor": "Paula Patrimônio",
+                        "texto": "separou o bem para as Brigadas",
+                        "motivo": null,
+                        "criado_em": "2026-12-08T20:00:00+00:00"
+                    },
                     {
                         "autor": "Paula Patrimônio",
                         "texto": "ligou ao projeto Fundo Amazônia, item 1.14, desde 01/10/2026",
@@ -2954,6 +3178,8 @@
                 ],
                 "item_nome": "Combate a incêndios",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -2972,6 +3198,16 @@
             "00000000-0000-4000-a000-000000000036": {
                 "id": "00000000-0000-4000-a000-000000000036",
                 "uc": null,
+                "uso": {
+                    "ate": "2026-12-21",
+                    "com": "Mario Monitor",
+                    "sit": "Com monitor",
+                    "nome": "GPS de mão",
+                    "nivel": "info",
+                    "modulo": "biomonitor",
+                    "detalhe": "BIOEQ-2026-0001, Grupo Exemplo",
+                    "registro": "00000000-0000-4000-a000-000000000067"
+                },
                 "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                 "pode": {
                     "foto": true,
@@ -3009,7 +3245,7 @@
                 "recusa": null,
                 "termos": [
                 ],
-                "versao": 2,
+                "versao": 3,
                 "entrada": {
                     "id": "00000000-0000-4000-b000-000000000004",
                     "faixa": "SEMA-000009 a SEMA-000010",
@@ -3030,6 +3266,18 @@
                 "historico": [
                     {
                         "autor": "Paula Patrimônio",
+                        "texto": "pôs o bem em uso no Biomonitor: GPS de mão, BIOEQ-2026-0001, Grupo Exemplo",
+                        "motivo": null,
+                        "criado_em": "2026-12-09T02:00:00+00:00"
+                    },
+                    {
+                        "autor": "Paula Patrimônio",
+                        "texto": "separou o bem para o Biomonitor",
+                        "motivo": null,
+                        "criado_em": "2026-12-08T14:00:00+00:00"
+                    },
+                    {
+                        "autor": "Paula Patrimônio",
                         "texto": "deixou guardado em Depósito da sede",
                         "motivo": null,
                         "criado_em": "2026-12-05T20:00:00+00:00"
@@ -3043,6 +3291,12 @@
                 ],
                 "item_nome": null,
                 "uso_desde": null,
+                "movimentos": [
+                    {
+                        "em": "2026-12-14T13:00:00+00:00",
+                        "texto": "Mario Monitor retirou pelo aplicativo, ainda não devolveu"
+                    }
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -3058,6 +3312,7 @@
             "00000000-0000-4000-a000-000000000039": {
                 "id": "00000000-0000-4000-a000-000000000039",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                 "pode": {
                     "foto": false,
@@ -3129,6 +3384,8 @@
                 ],
                 "item_nome": null,
                 "uso_desde": null,
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -3159,6 +3416,12 @@
                 "gere": true,
                 "geral": true,
                 "chefia": false,
+                "modulos": {
+                    "agua": "editar",
+                    "frota": "sem_acesso",
+                    "brigadas": "editar",
+                    "biomonitor": "visualizar"
+                },
                 "projetos": [
                 ],
                 "tem_setor": true
@@ -3177,6 +3440,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000004",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -3219,6 +3483,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000008",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -3268,6 +3533,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000012",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -3311,6 +3577,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000016",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -3350,6 +3617,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000020",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -3393,6 +3661,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000024",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -3439,6 +3708,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000028",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -3478,6 +3748,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000032",
                     "uc": "APA Lago do Amapá",
+                    "uso": {
+                        "ate": null,
+                        "com": null,
+                        "sit": null,
+                        "nome": null,
+                        "nivel": null,
+                        "modulo": "brigadas",
+                        "detalhe": null,
+                        "registro": null
+                    },
                     "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                     "usos": [
                         {
@@ -3528,6 +3808,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000036",
                     "uc": null,
+                    "uso": {
+                        "ate": "2026-12-21",
+                        "com": "Mario Monitor",
+                        "sit": "Com monitor",
+                        "nome": "GPS de mão",
+                        "nivel": "info",
+                        "modulo": "biomonitor",
+                        "detalhe": "BIOEQ-2026-0001, Grupo Exemplo",
+                        "registro": "00000000-0000-4000-a000-000000000067"
+                    },
                     "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                     "usos": [
                     ],
@@ -3560,6 +3850,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000039",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                     "usos": [
                     ],
@@ -3690,6 +3981,59 @@
                     "uc_id": null
                 }
             ],
+            "avulsos": [
+                {
+                    "sit": "Disponível",
+                    "fora": null,
+                    "foto": null,
+                    "nome": "Barraca de quatro pessoas",
+                    "marca": "Marca T",
+                    "o_que": "Barraca de quatro pessoas",
+                    "serie": null,
+                    "valor": null,
+                    "modelo": null,
+                    "modulo": "biomonitor",
+                    "detalhe": "BIOEQ-2026-0002, Grupo Exemplo",
+                    "comprado": "2026-03-02",
+                    "registro": "00000000-0000-4000-a000-000000000069",
+                    "categoria": "estruturas",
+                    "quantidade": 1
+                },
+                {
+                    "sit": "Disponível",
+                    "fora": "Material de consumo",
+                    "foto": null,
+                    "nome": "Lanterna de cabeça",
+                    "marca": null,
+                    "o_que": "Lanterna de cabeça",
+                    "serie": null,
+                    "valor": null,
+                    "modelo": null,
+                    "modulo": "biomonitor",
+                    "detalhe": "BIOEQ-2026-0003, Grupo Exemplo",
+                    "comprado": null,
+                    "registro": "00000000-0000-4000-a000-000000000070",
+                    "categoria": "estruturas",
+                    "quantidade": 1
+                },
+                {
+                    "sit": "Condição: bom",
+                    "fora": null,
+                    "foto": null,
+                    "nome": "Soprador costal",
+                    "marca": null,
+                    "o_que": "Soprador costal",
+                    "serie": null,
+                    "valor": 2700,
+                    "modelo": null,
+                    "modulo": "brigadas",
+                    "detalhe": "Brigada Exemplo",
+                    "comprado": null,
+                    "registro": "00000000-0000-4000-a000-000000000071",
+                    "categoria": "maquinas",
+                    "quantidade": 3
+                }
+            ],
             "projetos": [
                 {
                     "nome": "Fundo Amazônia",
@@ -3793,6 +4137,7 @@
             "00000000-0000-4000-a000-000000000004": {
                 "id": "00000000-0000-4000-a000-000000000004",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": true,
@@ -3886,6 +4231,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -3904,6 +4251,7 @@
             "00000000-0000-4000-a000-000000000008": {
                 "id": "00000000-0000-4000-a000-000000000008",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": true,
@@ -4001,6 +4349,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -4016,6 +4366,7 @@
             "00000000-0000-4000-a000-000000000012": {
                 "id": "00000000-0000-4000-a000-000000000012",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": true,
@@ -4113,6 +4464,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -4128,6 +4481,7 @@
             "00000000-0000-4000-a000-000000000016": {
                 "id": "00000000-0000-4000-a000-000000000016",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -4206,6 +4560,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": null,
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -4221,6 +4577,7 @@
             "00000000-0000-4000-a000-000000000020": {
                 "id": "00000000-0000-4000-a000-000000000020",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -4324,6 +4681,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -4339,6 +4698,7 @@
             "00000000-0000-4000-a000-000000000024": {
                 "id": "00000000-0000-4000-a000-000000000024",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -4442,6 +4802,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -4460,6 +4822,7 @@
             "00000000-0000-4000-a000-000000000028": {
                 "id": "00000000-0000-4000-a000-000000000028",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -4532,6 +4895,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": null,
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,
@@ -4547,6 +4912,16 @@
             "00000000-0000-4000-a000-000000000032": {
                 "id": "00000000-0000-4000-a000-000000000032",
                 "uc": "APA Lago do Amapá",
+                "uso": {
+                    "ate": null,
+                    "com": null,
+                    "sit": null,
+                    "nome": null,
+                    "nivel": null,
+                    "modulo": "brigadas",
+                    "detalhe": null,
+                    "registro": null
+                },
                 "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                 "pode": {
                     "foto": true,
@@ -4608,7 +4983,7 @@
                         "devolucao_codigo": null
                     }
                 ],
-                "versao": 2,
+                "versao": 3,
                 "entrada": {
                     "id": "00000000-0000-4000-b000-000000000003",
                     "faixa": "SEMA-000008",
@@ -4627,6 +5002,12 @@
                 "criado_em": "2026-12-01T14:00:00+00:00",
                 "descricao": "Drone com câmera térmica",
                 "historico": [
+                    {
+                        "autor": "Paula Patrimônio",
+                        "texto": "separou o bem para as Brigadas",
+                        "motivo": null,
+                        "criado_em": "2026-12-08T20:00:00+00:00"
+                    },
                     {
                         "autor": "Paula Patrimônio",
                         "texto": "ligou ao projeto Fundo Amazônia, item 1.14, desde 01/10/2026",
@@ -4654,6 +5035,8 @@
                 ],
                 "item_nome": "Combate a incêndios",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -4672,6 +5055,16 @@
             "00000000-0000-4000-a000-000000000036": {
                 "id": "00000000-0000-4000-a000-000000000036",
                 "uc": null,
+                "uso": {
+                    "ate": "2026-12-21",
+                    "com": "Mario Monitor",
+                    "sit": "Com monitor",
+                    "nome": "GPS de mão",
+                    "nivel": "info",
+                    "modulo": "biomonitor",
+                    "detalhe": "BIOEQ-2026-0001, Grupo Exemplo",
+                    "registro": "00000000-0000-4000-a000-000000000067"
+                },
                 "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                 "pode": {
                     "foto": true,
@@ -4709,7 +5102,7 @@
                 "recusa": null,
                 "termos": [
                 ],
-                "versao": 2,
+                "versao": 3,
                 "entrada": {
                     "id": "00000000-0000-4000-b000-000000000004",
                     "faixa": "SEMA-000009 a SEMA-000010",
@@ -4730,6 +5123,18 @@
                 "historico": [
                     {
                         "autor": "Paula Patrimônio",
+                        "texto": "pôs o bem em uso no Biomonitor: GPS de mão, BIOEQ-2026-0001, Grupo Exemplo",
+                        "motivo": null,
+                        "criado_em": "2026-12-09T02:00:00+00:00"
+                    },
+                    {
+                        "autor": "Paula Patrimônio",
+                        "texto": "separou o bem para o Biomonitor",
+                        "motivo": null,
+                        "criado_em": "2026-12-08T14:00:00+00:00"
+                    },
+                    {
+                        "autor": "Paula Patrimônio",
                         "texto": "deixou guardado em Depósito da sede",
                         "motivo": null,
                         "criado_em": "2026-12-05T20:00:00+00:00"
@@ -4743,6 +5148,12 @@
                 ],
                 "item_nome": null,
                 "uso_desde": null,
+                "movimentos": [
+                    {
+                        "em": "2026-12-14T13:00:00+00:00",
+                        "texto": "Mario Monitor retirou pelo aplicativo, ainda não devolveu"
+                    }
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -4758,6 +5169,7 @@
             "00000000-0000-4000-a000-000000000039": {
                 "id": "00000000-0000-4000-a000-000000000039",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                 "pode": {
                     "foto": false,
@@ -4829,6 +5241,8 @@
                 ],
                 "item_nome": null,
                 "uso_desde": null,
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -4844,6 +5258,16 @@
         }
     },
     "pessoas": [
+        {
+            "id": "00000000-0000-0000-0000-000000000019",
+            "nome": "Agda da Água",
+            "setor": null
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000018",
+            "nome": "Bela do Biomonitor",
+            "setor": null
+        },
         {
             "id": "00000000-0000-0000-0000-000000000005",
             "nome": "Beto Nunes",
@@ -4877,6 +5301,11 @@
         {
             "id": "00000000-0000-0000-0000-000000000016",
             "nome": "Fabio Fundo",
+            "setor": null
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000017",
+            "nome": "Fred da Frota",
             "setor": null
         },
         {
@@ -4923,6 +5352,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000004",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -4972,6 +5402,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000008",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -5028,6 +5459,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000012",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -5078,6 +5510,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000016",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -5124,6 +5557,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000020",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -5174,6 +5608,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000024",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -5227,6 +5662,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000028",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -5273,6 +5709,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000032",
                     "uc": "APA Lago do Amapá",
+                    "uso": {
+                        "ate": null,
+                        "com": null,
+                        "sit": null,
+                        "nome": null,
+                        "nivel": null,
+                        "modulo": "brigadas",
+                        "detalhe": null,
+                        "registro": null
+                    },
                     "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                     "usos": [
                         {
@@ -5330,6 +5776,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000036",
                     "uc": null,
+                    "uso": {
+                        "ate": "2026-12-21",
+                        "com": "Mario Monitor",
+                        "sit": "Com monitor",
+                        "nome": "GPS de mão",
+                        "nivel": "info",
+                        "modulo": "biomonitor",
+                        "detalhe": "BIOEQ-2026-0001, Grupo Exemplo",
+                        "registro": "00000000-0000-4000-a000-000000000067"
+                    },
                     "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
                     "usos": [
                     ],
@@ -5379,6 +5835,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000032",
                     "uc": "APA Lago do Amapá",
+                    "uso": {
+                        "ate": null,
+                        "com": null,
+                        "sit": null,
+                        "nome": null,
+                        "nivel": null,
+                        "modulo": "brigadas",
+                        "detalhe": null,
+                        "registro": null
+                    },
                     "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                     "usos": [
                         {
@@ -5469,6 +5935,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000004",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -5518,6 +5985,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000008",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -5574,6 +6042,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000012",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -5624,6 +6093,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000016",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -5670,6 +6140,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000020",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -5720,6 +6191,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000024",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -5773,6 +6245,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000028",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -5819,6 +6292,16 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000032",
                     "uc": "APA Lago do Amapá",
+                    "uso": {
+                        "ate": null,
+                        "com": null,
+                        "sit": null,
+                        "nome": null,
+                        "nivel": null,
+                        "modulo": "brigadas",
+                        "detalhe": null,
+                        "registro": null
+                    },
                     "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
                     "usos": [
                         {
@@ -5957,6 +6440,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000004",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -6003,6 +6487,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000024",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -6116,6 +6601,12 @@
                 "gere": false,
                 "geral": false,
                 "chefia": false,
+                "modulos": {
+                    "agua": "sem_acesso",
+                    "frota": "sem_acesso",
+                    "brigadas": "sem_acesso",
+                    "biomonitor": "sem_acesso"
+                },
                 "projetos": [
                 ],
                 "tem_setor": true
@@ -6134,6 +6625,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000004",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                     "usos": [
                     ],
@@ -6176,6 +6668,7 @@
                 {
                     "id": "00000000-0000-4000-a000-000000000024",
                     "uc": null,
+                    "uso": null,
                     "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                     "usos": [
                     ],
@@ -6241,6 +6734,8 @@
                     "ativo": true,
                     "uc_id": null
                 }
+            ],
+            "avulsos": [
             ],
             "projetos": [
                 {
@@ -6345,6 +6840,7 @@
             "00000000-0000-4000-a000-000000000004": {
                 "id": "00000000-0000-4000-a000-000000000004",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
                 "pode": {
                     "foto": true,
@@ -6419,6 +6915,8 @@
                 ],
                 "item_nome": "Notebook intermediário",
                 "uso_desde": "2026-05-20",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": true,
                 "tombamento": null,
@@ -6437,6 +6935,7 @@
             "00000000-0000-4000-a000-000000000024": {
                 "id": "00000000-0000-4000-a000-000000000024",
                 "uc": null,
+                "uso": null,
                 "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
                 "pode": {
                     "foto": true,
@@ -6521,6 +7020,8 @@
                 ],
                 "item_nome": "Cadeira giratória",
                 "uso_desde": "2026-12-16",
+                "movimentos": [
+                ],
                 "observacao": null,
                 "pede_serie": false,
                 "tombamento": null,

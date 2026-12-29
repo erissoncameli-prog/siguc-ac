@@ -127,6 +127,7 @@ async function fveIniciar() {
   const { ver, item } = imtLerEndereco()
   await FVE.abas.ir(ver)
   await fveCarregar(item)
+  pmoDoEndereco(b => fveForm(null, b))
 }
 async function fveIr(aba, item) { if (await FVE.abas.ir(aba)) FVE.T[aba].abrir(item) }
 
@@ -139,7 +140,9 @@ async function fveCarregar(item) {
     imtTudo(() => db.from('frota_veiculo_documentos').select('*').order('id')),
     imtTudo(() => db.from('frota_multas').select('*').order('data_infracao', { ascending: false }).order('id')),
     db.from('vw_frota_manutencoes_pendentes').select('*'),
+    pmoCarregar('frota'),
   ])
+  pmoEspera(b => fveForm(null, b))
   cadFalhas([[ve, 'Os veículos'], [mo, 'Os motoristas'], [se, 'Os setores'], [co, 'As contas do Sigabio'], [dc, 'Os documentos'], [mu, 'As multas'], [pl, 'As revisões']])
   for (const [k, r] of [['veiculos', ve], ['motoristas', mo], ['setores', se], ['contas', co], ['docs', dc], ['multas', mu], ['planos', pl]]) if (!r.error) FVE[k] = r.data || []
   const frota = FVE.veiculos.filter(v => fvePendencia(v) !== 'fora'), n = s => frota.filter(v => v.status === s).length, mot = FVE.motoristas.filter(m => fmoPendencia(m) !== 'fora')
@@ -176,6 +179,7 @@ function fveCorpo(v) {
   const anos = [v.ano_fabricacao, v.ano_modelo].filter(Boolean).join('/'), tem = FVE_EXTRAS.filter(([k]) => v[k]).map(([, r]) => r).join(', ')
   return cadFicha(FVE_CAMPOS, v, { titulo: FVE_V, mais: { [FVE_V]: [['Ano', esc(anos)], ['Equipamentos', esc(tem)]] },
     botoes: e ? cadBtn('editar', 'Editar') + cadBtn('foto', v.foto_url ? 'Trocar a foto' : 'Pôr foto') + (v.foto_url ? cadBtn('tirar-foto', 'Tirar a foto') : '') + (v.ativo ? cadBtn('retirar', 'Retirar do cadastro') : '') : '' })
+    + pmoSecao(v)
     + imtSec('Quem dirige', fveNaoVeio(v.au) + cadLinhas([...(dono ? [[esc(dono.nome), 'Motorista vinculado', at('motorista', dono.id, 'Ver', dono.nome)]] : []), ...extras.map(m => [esc(m.nome), 'Liberado para usar', at('motorista', m.id, 'Ver', m.nome) + (e ? at('desliberar', m.id, 'Tirar', m.nome) : '')])], 'Ninguém ainda. Sem isso, o veículo só aparece no app para quem tem viagem com ele.')
       + (e ? `<div class="imt-docs">${cadBtn('liberar', 'Liberar outro motorista')}</div>` : ''))
     + imtSec('Documentos', cadLinhas(fveDocs(v).map(d => [`${esc(FVE_DOC[d.tipo] || d.tipo)}${d.numero ? ' ' + esc(d.numero) : ''}`, `<span class="imt-${{ vencido: 'erro', perto: 'alerta' }[frmVencendo(d.data_vencimento)] || 'neutro'}">${esc(frmVence(d.data_vencimento))}</span>${d.descricao ? ' · ' + esc(d.descricao) : ''}`, e ? at('doc', d.id, 'Mudar', FVE_DOC[d.tipo]) + at('doc-tirar', d.id, 'Excluir', FVE_DOC[d.tipo]) : '']), 'Nenhum documento.')
@@ -191,15 +195,17 @@ function fveCorpo(v) {
 }
 
 // ── Ações ───────────────────────────────────────────────────────────
-function fveForm(v) {
-  cadAbrir({ T: FVE.T.veiculos, titulo: v ? 'Editar o veículo' : 'Novo veículo', campos: FVE_CAMPOS, d: v, pref: 'vei', janela: 720, certo: v ? 'Veículo atualizado.' : 'Veículo cadastrado.', fim: fveCarregar,
+// bem: o que chegou do Patrimônio. Marca, modelo e chassi vêm dele; placa, medidor e o resto são daqui.
+function fveForm(v, bem) {
+  const tipo = bem && Object.keys(FVE_TIPO).find(k => imtNorm(bem.descricao).includes(imtNorm(FVE_TIPO[k]))), campos = pmoCampos(FVE_CAMPOS, bem, v).map(c => c.k === 'tipo' && tipo ? { ...c, novo: tipo } : c.k === 'medidor' && tipo === 'embarcacao' ? { ...c, novo: 'horimetro' } : c)
+  cadAbrir({ T: FVE.T.veiculos, titulo: v ? 'Editar o veículo' : bem ? 'Completar o cadastro na Frota' : 'Novo veículo', antes: bem ? `<p>${esc(pmoNome(bem))}, ${esc(bem.codigo)}.</p>` : '', campos, d: v, pref: 'vei', janela: 720, certo: v ? 'Veículo atualizado.' : 'Veículo cadastrado.', fim: fveCarregar,
     ligar: el => el.querySelector('#vei-tipo').addEventListener('change', ev => {
       if (v) return
       const m = el.querySelector('#vei-medidor')
       m.value = ev.target.value === 'embarcacao' ? 'horimetro' : 'hodometro'
       m.dispatchEvent(new Event('change', { bubbles: true }))
     }),
-    gravar: x => fveGravar(v, x) })
+    gravar: x => bem ? pmoGravar(bem, false, x, y => fveGravar(null, y)) : fveGravar(v, x) })
 }
 async function fveGravar(v, x) {
   // o medidor que não é usado fica escondido no formulário: o que ele marcava continua guardado
@@ -242,6 +248,7 @@ async function fveAcao(acao, v, botao) {
   const T = FVE.T.veiculos, id = botao.dataset.id, comum = { T, dentro: true, fim: () => fveCarregar(v.id) }
   const doc = d => cadAbrir({ ...comum, titulo: d ? `Mudar: ${FVE_DOC[d.tipo]}` : 'Adicionar documento', campos: d ? FVE_CAMPOS_DOC : FVE_CAMPOS_DOC.map(c => c.k === 'data_vencimento' ? { ...c, obr: true } : c), d, pref: 'doc', certo: d ? 'Documento atualizado.' : 'Documento adicionado.', gravar: x => cadTabela('frota_veiculo_documentos', d, d ? x : { ...x, veiculo_id: v.id }) })
   const multa = m => cadAbrir({ ...comum, titulo: m ? 'Mudar a multa' : 'Registrar multa', campos: FVE_CAMPOS_MULTA, d: m, pref: 'mul', certo: m ? 'Multa atualizada.' : 'Multa registrada.', gravar: x => cadTabela('frota_multas', m, m ? x : { ...x, veiculo_id: v.id }) })
+  if (pmoAcao(acao, v, T, fveCarregar)) return
   if (acao === 'editar') fveForm(v)
   else if (acao === 'voltar') fveFeito(await cadTabela('frota_veiculos', v, { ativo: true }), 'Veículo de volta ao cadastro.', v.id)
   else if (acao === 'retirar') fveRetirar({ tabela: 'frota_veiculos', coluna: 'veiculo_id', d: v, nome: v.placa, certo: 'Veículo retirado do cadastro.', depois: () => fveCarregar() })

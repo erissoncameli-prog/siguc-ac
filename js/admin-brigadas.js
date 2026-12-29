@@ -186,7 +186,7 @@ async function abrIniciar() {
     def: abrDefs.equipamentos, lista: () => ABR.equip, agrupar: { condicao: 'Condição', brigada: 'Brigada' }, novo: { rotulo: 'Novo equipamento', abrir: () => abrEquipForm() },
     linha: e => ({ titulo: e.descricao, meta: esc(abrNome(e.brigada_id)), sit: (ABR_CONDICAO[e.condicao] || {}).rotulo || e.condicao, nivel: { inoperante: 'erro', ruim: 'alerta', bom: 'feito' }[e.condicao] || 'neutro', extra: imtQtd(e.quantidade, 'unidade', 'unidades') }),
     titulo: e => e.descricao, sub: e => esc(abrNome(e.brigada_id)), sit: e => [`Condição: ${((ABR_CONDICAO[e.condicao] || {}).rotulo || e.condicao).toLowerCase()}`, { inoperante: 'erro', ruim: 'alerta', bom: 'feito' }[e.condicao] || 'neutro'],
-    corpo: e => cadFicha(ABR_CAMPOS_EQUIP, e, { titulo: 'Equipamento', botoes: cadBtn('editar', 'Editar') }), acao: (_, e) => abrEquipForm(e) })
+    corpo: e => cadFicha(ABR_CAMPOS_EQUIP, e, { titulo: 'Equipamento', botoes: cadBtn('editar', 'Editar') }) + pmoSecao(e), acao: (a, e) => pmoAcao(a, e, T.equipamentos, abrCarregar) || abrEquipForm(e) })
   T.atividades = cadTela({ ...comum, id: 'abra', el: onde('atividades'), chave: 'siguc_brigadas_ativ_tela', um: 'atividade', varios: 'atividades', fem: true, buscar: 'Buscar atividade…',
     pe: () => '<div class="imt-pe-texto"><p>É a lista que o brigadista vê no app ao registrar. O aparelho recebe a mudança quando abre com internet.</p></div>',
     def: abrDefs.atividades, lista: () => ABR.ativ, agrupar: { situacao: 'Situação' }, novo: { rotulo: 'Nova atividade', abrir: () => abrAtivForm() },
@@ -198,6 +198,7 @@ async function abrIniciar() {
   const { ver, item } = imtLerEndereco()
   await ABR.abas.ir(ver)
   await abrCarregar(item)
+  pmoDoEndereco(b => abrEquipForm(null, b))
 }
 async function abrIr(aba, item) { if (await ABR.abas.ir(aba)) ABR.T[aba].abrir(item) }
 
@@ -212,7 +213,9 @@ async function abrCarregar(item) {
     imtTudo(() => db.from('atividades_brigada').select('*').order('data_inicio', { ascending: false }).order('id')),
     imtTudo(() => db.from('equipamentos_brigada').select('*').order('descricao').order('id')),
     db.from('atividades_campo_catalogo').select('*').order('ordem'),
+    pmoCarregar('brigadas'),
   ])
+  pmoEspera(b => abrEquipForm(null, b))
   cadFalhas([[br, 'As brigadas'], [pe, 'Os brigadistas'], [eq, 'As equipes'], [di, 'As atividades do diário'], [ep, 'Os equipamentos'], [at, 'As atividades do app'], [uc, 'As UCs']])
   const d = r => r.data || []
   Object.assign(ABR, { ucs: d(uc), brigadas: d(br), pessoas: d(pe), equipes: d(eq), diario: d(di), equip: d(ep), ativ: d(at) })
@@ -340,8 +343,13 @@ function abrDiarioForm(a) {
   cadAbrir({ T: ABR.T.diario, titulo: a ? 'Editar a atividade' : 'Lançar atividade', campos: ABR_CAMPOS_DIARIO, d: a, pref: 'di', certo: a ? 'Atividade atualizada.' : 'Atividade lançada.', fim: abrCarregar,
     gravar: d => cadTabela('atividades_brigada', a, d.brigada_id ? { ...d, uc_id: (abrBrigada(d.brigada_id) || {}).uc_id || null } : d) })
 }
-function abrEquipForm(e) {
-  cadAbrir({ T: ABR.T.equipamentos, titulo: e ? 'Editar o equipamento' : 'Novo equipamento', campos: ABR_CAMPOS_EQUIP, d: e, pref: 'ep', certo: e ? 'Equipamento atualizado.' : 'Equipamento cadastrado.', gravar: d => cadTabela('equipamentos_brigada', e, d), fim: abrCarregar })
+// bem: o que chegou do Patrimônio. Cada bem é uma linha, com uma unidade; o valor da compra fica só lá.
+function abrEquipForm(e, bem) {
+  const iguais = bem ? pmoIguais(bem).length : 0, so = bem || pmoDe(e)
+  const campos = [...pmoCampos(ABR_CAMPOS_EQUIP, bem, e).filter(c => !so || !['quantidade', 'valor_aquisicao'].includes(c.k)).map(c => c.k === 'descricao' && bem ? { ...c, novo: bem.descricao } : c),
+    ...(iguais ? [{ k: 'todos', r: `Cadastrar também ${iguais === 1 ? 'o outro igual' : `os outros ${iguais} iguais`}, com os mesmos dados`, t: 'sim', novo: true, largo: true }] : [])]
+  if (bem) { cadAbrir({ T: ABR.T.equipamentos, titulo: 'Completar o cadastro nas Brigadas', antes: `<p>${esc(pmoNome(bem))}, ${esc(bem.codigo)}.</p>`, campos, pref: 'ep', certo: iguais ? 'Pronto.' : 'Equipamento cadastrado.', fim: abrCarregar, gravar: ({ todos, ...d }) => pmoGravar(bem, todos, d, x => cadTabela('equipamentos_brigada', null, x)) }); return }
+  cadAbrir({ T: ABR.T.equipamentos, titulo: e ? 'Editar o equipamento' : 'Novo equipamento', campos, d: e, pref: 'ep', certo: e ? 'Equipamento atualizado.' : 'Equipamento cadastrado.', gravar: d => cadTabela('equipamentos_brigada', e, d), fim: abrCarregar })
 }
 function abrAtivForm(a) {
   cadAbrir({ T: ABR.T.atividades, titulo: a ? 'Editar a atividade' : 'Nova atividade do app', campos: ABR_CAMPOS_ATIV, d: a, pref: 'at', certo: a ? 'Atividade atualizada.' : 'Atividade criada.', gravar: d => cadTabela('atividades_campo_catalogo', a, d), fim: abrCarregar,
