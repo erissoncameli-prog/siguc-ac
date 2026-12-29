@@ -10,12 +10,12 @@ const _pateAvulso = a => ({ registro: _pateChave(a), descricao: a.o_que || a.nom
 const _pateAvulsos = () => patLinhasAvulsas(PAT.d.avulsos).filter(a => !a.fora)
 const _pateDoRegistro = l => l.registro ? _pateAvulsos().find(a => _pateChave(a) === l.registro) : null
 
-// pre: item do plano de onde a pessoa veio; avulso: cadastro de outro módulo de onde ela veio (opcionais)
-async function patEntrada(pre, avulso) {
+// pre: item do plano de onde a pessoa veio; avulso: cadastro de outro módulo; achado: bem sem ficha que a comissão do inventário encontrou (opcionais)
+async function patEntrada(pre, avulso, achado) {
   const itens = await patCarregar(null, patItens)
   if (!itens) return
   const destino = pre ? `${pre.projeto}|${pre.item}` : ''
-  PATE = { id: crypto.randomUUID(), pre, itens, origem: 'projeto', arquivo: null, lida: null, enviados: new Map(), linhas: [_pateLinha({ destino, descricao: pre ? pre.nome : '', quantidade: pre ? String(patFalta(pre)) : '', ...(avulso ? _pateAvulso(avulso) : {}) })] }
+  PATE = { id: crypto.randomUUID(), pre, itens, origem: achado ? 'sema' : 'projeto', arquivo: null, lida: null, enviados: new Map(), linhas: [_pateLinha({ destino, descricao: pre ? pre.nome : '', quantidade: pre ? String(patFalta(pre)) : '', ...(avulso ? _pateAvulso(avulso) : {}), ...(achado ? { destino: PATE_BEM, descricao: achado.descricao, quantidade: '1', achado: achado.id } : {}) })] }
   const hoje = imtDia(), campo = (id, rotulo, html, dica) => `<div>${imtRot(id, rotulo[0], rotulo[1])}${html}${dica ? `<p class="imt-nota">${dica}</p>` : ''}</div>`
   const lista = (id, l) => `<datalist id="${id}">${l.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>`
   const j = imtJanela('Cadastrar bens', `<div class="pat-ent">
@@ -52,6 +52,8 @@ async function patEntrada(pre, avulso) {
   j.ok.addEventListener('click', _pateGravar)
   if (avulso && avulso.comprado) j.el.querySelector('#pe-chegada').value = avulso.comprado
   _pateLinhas()
+  if (achado) { j.el.querySelector('#pe-origem').value = 'sema'; j.el.querySelector('#pe-local').value = achado.local; j.el.querySelector('#pe-lida').innerHTML = `<p class="imt-nota">Achado no inventário ${esc(achado.inventario)}, em ${esc(achado.local)}.${achado.observacao ? ` ${esc(achado.observacao)}.` : ''} Sem a nota, use o valor de avaliação e a data em que se sabe que ele já estava aqui.</p>` }
+  if (achado && achado.foto) _pateFotoDoModulo(patUrl(achado.foto))
   if (avulso && avulso.foto) _pateFotoDoModulo(avulso.foto)
 }
 // A foto que o módulo já tem poupa outra. Sem acesso a ela, a pessoa tira ou escolhe uma.
@@ -176,7 +178,7 @@ async function _pateGravar() {
     for (const l of bens) {
       const fotos = {}, [projeto, item] = E.origem === 'projeto' ? l.destino.split('|') : []
       for (const k of Object.keys(PAT_FOTO)) if (l.fotos[k]) fotos[k] = await subir(l.fotos[k].arquivo, true)
-      linhas.push({ descricao: l.descricao, categoria: l.categoria, quantidade: _pateN(l), valor: patNumero(l.valor), marca: l.marca, modelo: l.modelo, garantia_ate: l.garantia_ate, series: l.series.split('\n'), projeto, item, fotos, ...(l.registro ? { registro: { modulo: l.registro.split(':')[0], id: l.registro.split(':')[1] } } : {}) })
+      linhas.push({ descricao: l.descricao, categoria: l.categoria, quantidade: _pateN(l), valor: patNumero(l.valor), marca: l.marca, modelo: l.modelo, garantia_ate: l.garantia_ate, series: l.series.split('\n'), projeto, item, fotos, ...(l.registro ? { registro: { modulo: l.registro.split(':')[0], id: l.registro.split(':')[1] } } : {}), ...(l.achado ? { achado: l.achado } : {}) })
     }
     const consumo = E.linhas.filter(l => l.destino === PATE_CONSUMO).map(l => ({ descricao: l.descricao, quantidade: l.quantidade, valor: patNumero(l.valor) || 0 }))
     r = await patRpc('pat_entrada', { p: { id: E.id, origem: E.origem, origem_detalhe: v('detalhe'), fornecedor: v('fornecedor'), empenho: v('empenho'), adquirido_em: v('chegada'), uso_desde: v('uso'), local_id, linhas,

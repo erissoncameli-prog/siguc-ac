@@ -2,6 +2,7 @@
 -- 1 com Tiago · 2 esperando Tiago aceitar · 3 recusado por Gilda · 4 e 5 guardados (5 já foi e voltou) · 6 com Tiago, quer devolver · 7 sem responsável, sem nota
 -- 8 emprestado a Bia, atrasado, usado também no Fundo Amazônia, separado para as Brigadas · 9 doado, guardado, no Biomonitor com o monitor · 10 anulado
 -- 11 furtada com Tiago, falta o boletim · 12 com defeito, na garantia · 13 no conserto, atrasado, com Bia · 14 baixa pedida pela gestora · 15 com baixa por furto, era de Tiago · 16 voltou sem conserto
+-- Inventário (chave inventario): em conferência, para assinar e concluído, vistos por Tiago, que preside, e pela gestora
 -- Nos módulos, sem ficha: uma barraca (Biomonitor), três sopradores numa linha só (Brigadas) e uma lanterna que não é patrimônio
 \set ON_ERROR_STOP 1
 CREATE OR REPLACE FUNCTION _pat_hoje() RETURNS date LANGUAGE sql STABLE SET search_path = public AS $$ SELECT date '2026-12-16' $$;
@@ -82,8 +83,35 @@ CREATE FUNCTION tudo(q int) RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE d jsonb
   RETURN jsonb_build_object('dados', d, 'detalhes', (SELECT coalesce(jsonb_object_agg(x->>'id', pat_bem((x->>'id')::uuid)), '{}') FROM jsonb_array_elements(d->'bens') x), 'meus', pat_meus()); END $$;
 CREATE FUNCTION rel(x text) RETURNS jsonb LANGUAGE sql AS $$ SELECT pat_relacao(x) || '{"em": "2026-12-16T15:00:00+00:00"}' $$;
 CREATE TABLE saida AS SELECT jsonb_build_object('gestora', tudo(15), 'chefia', tudo(14), 'tecnico', tudo(3), 'fundo', tudo(16)) j;
+CREATE TABLE apoio AS SELECT pat_itens() AS itens, pat_pessoas() AS pessoas, jsonb_build_object('tudo', rel(NULL), 'fundo-amazonia', rel('fundo-amazonia'), 'asl-fase-2', rel('asl-fase-2')) AS relacao FROM (SELECT eu(15)) z;
+
+-- ── Inventário, depois de guardado o resto: os outros dados não mudam. Três fotografias: em conferência, para assinar e concluído ──
+-- Comissão: Tiago (3, preside), Bia (6) e Dora (14). 4 igual · 5 mudou de lugar e de estado · 1 com outra pessoa e sem etiqueta · 11 estava dada como furtada · 15 já tinha baixa · 7 não encontrado · 12 sem acesso
+CREATE TABLE inv (k text PRIMARY KEY, j jsonb);
+CREATE FUNCTION iid() RETURNS uuid LANGUAGE sql AS $$ SELECT '00000000-0000-4000-9000-000000000001'::uuid $$;
+CREATE FUNCTION le(n int, cod int, res text, mais jsonb DEFAULT '{}') RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN pat_inventario_conferir(iid(), jsonb_build_array(jsonb_build_object('codigo', 'SEMA-' || lpad(cod::text, 6, '0'), 'resultado', res, 'local_id', (SELECT local_id FROM pat_bens WHERE codigo = 'SEMA-' || lpad(cod::text, 6, '0')), 'condicao', (SELECT condicao FROM pat_bens WHERE codigo = 'SEMA-' || lpad(cod::text, 6, '0')), 'modo', 'qr') || mais)); END $$;
+CREATE FUNCTION retrato(p_k text) RETURNS void LANGUAGE plpgsql AS $$ DECLARE n int; q text; BEGIN
+  UPDATE pat_inventarios SET aberto_em = '2026-12-07 09:00-05', enviado_em = CASE WHEN enviado_em IS NULL THEN NULL ELSE timestamptz '2026-12-15 16:00-05' END, concluido_em = CASE WHEN concluido_em IS NULL THEN NULL ELSE timestamptz '2026-12-16 09:00-05' END,
+    historico = (SELECT jsonb_agg(h || jsonb_build_object('em', timestamptz '2026-12-07 09:00-05' + o * interval '1 day') ORDER BY o) FROM jsonb_array_elements(historico) WITH ORDINALITY z(h, o));
+  UPDATE pat_inventario_itens i SET lido_em = timestamptz '2026-12-14 08:00-05' + (SELECT numeric_ltrim * interval '1 minute' FROM (SELECT substr(codigo, 6)::int AS numeric_ltrim FROM pat_bens WHERE id = i.bem_id) z) WHERE lido_em IS NOT NULL;
+  UPDATE pat_inventario_achados SET em = '2026-12-14 10:00-05'; UPDATE pat_inventario_comissao SET assinou_em = CASE WHEN assinou_em IS NULL THEN NULL ELSE timestamptz '2026-12-15 17:00-05' END; UPDATE pat_inventarios SET hash = _pat_inv_hash(id) WHERE hash IS NOT NULL;
+  FOR n, q IN VALUES (3, 'tecnico'), (15, 'gestora') LOOP PERFORM eu(n); INSERT INTO inv SELECT p_k || '_' || q, pat_inventario(iid()); INSERT INTO inv SELECT p_k || '_' || q || '_resumo', CASE WHEN n = 15 THEN pat_dados()->'inventarios' ELSE pat_meus()->'inventarios' END; END LOOP; END $$;
+SELECT eu(15), pat_inventario_abrir(jsonb_build_object('id', iid(), 'titulo', 'Inventário anual de 2026', 'escopo', 'tudo', 'prazo', '2026-12-22', 'ato', 'Portaria Exemplo nº 1/2026', 'comissao', jsonb_build_array(p(3), p(6), p(14)))) \g /dev/null
+SELECT eu(15); INSERT INTO t SELECT 'garagem', pat_local_salvar(NULL, 'Garagem', NULL);
+SELECT le(3, 4, 'achado'), le(6, 11, 'achado'), le(6, 1, 'achado', '{"com_outra": "Vigia do turno da noite", "sem_etiqueta": true}'), le(3, 5, 'achado', jsonb_build_object('local_id', c('garagem'), 'condicao', 'regular', 'observacao', 'Tecido rasgado')), le(6, 15, 'achado') \g /dev/null
+SELECT eu(3), pat_inventario_achado(iid(), jsonb_build_object('id', '00000000-0000-4000-9000-0000000000a1', 'descricao', 'Ventilador de coluna cinza', 'local_id', c('garagem'), 'observacao', 'Plaqueta antiga nº 88', 'foto', arq(iid(), 1))), pat_inventario_achado(iid(), jsonb_build_object('id', '00000000-0000-4000-9000-0000000000a2', 'descricao', 'Cafeteira', 'local_id', c('garagem'))) \g /dev/null
+SELECT retrato('aberto') \g /dev/null
+SELECT le(3, 7, 'nao_achado', '{"observacao": "Procurado em todas as salas"}'), le(3, 12, 'sem_acesso', '{"observacao": "Sala trancada, chave com a chefia"}') \g /dev/null
+SELECT le(6, substr(b.codigo, 6)::int, 'achado') FROM pat_inventario_itens i JOIN pat_bens b ON b.id = i.bem_id LEFT JOIN _pat_ausentes() a ON a.bem_id = b.id WHERE i.esperado AND i.resultado IS NULL AND a.bem_id IS NULL AND b.responsavel_id IS DISTINCT FROM p(6) ORDER BY b.codigo \g /dev/null
+SELECT le(3, substr(b.codigo, 6)::int, 'achado') FROM pat_inventario_itens i JOIN pat_bens b ON b.id = i.bem_id LEFT JOIN _pat_ausentes() a ON a.bem_id = b.id WHERE i.esperado AND i.resultado IS NULL AND a.bem_id IS NULL ORDER BY b.codigo \g /dev/null
+SELECT eu(3), pat_inventario_enviar(iid()) \g /dev/null
+SELECT eu(6, 'ok'), pat_inventario_assinar(iid(), pat_inventario(iid())->>'hash') \g /dev/null
+SELECT retrato('assinatura') \g /dev/null
+SELECT eu(3, 'ok'), pat_inventario_assinar(iid(), pat_inventario(iid())->>'hash') \g /dev/null
+SELECT eu(14, 'ok'), pat_inventario_assinar(iid(), pat_inventario(iid())->>'hash') \g /dev/null
+SELECT retrato('concluido') \g /dev/null
 SELECT eu(15) \g /dev/null
 \pset format unaligned
 \pset tuples_only on
-SELECT replace(jsonb_pretty(j || jsonb_build_object('itens', pat_itens(), 'pessoas', pat_pessoas(), 'relacao', jsonb_build_object('tudo', rel(NULL), 'fundo-amazonia', rel('fundo-amazonia'), 'asl-fase-2', rel('asl-fase-2')),
+SELECT replace(jsonb_pretty(j || (SELECT jsonb_build_object('itens', itens, 'pessoas', pessoas, 'relacao', relacao) FROM apoio) || jsonb_build_object('inventario', (SELECT jsonb_object_agg(k, inv.j) FROM inv),
   'documentos', (SELECT jsonb_object_agg(id, pat_documento('termo', id)) FROM pat_termos) || (SELECT jsonb_object_agg(id, pat_documento('devolucao', id)) FROM pat_devolucoes) || (SELECT jsonb_object_agg(id, pat_documento('baixa', id)) FROM pat_baixas))), c('td')::text, '00000000-0000-4000-c000-000000000001') FROM saida;

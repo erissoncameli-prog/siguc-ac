@@ -17,7 +17,8 @@ async function pamCarregar() {
   if (error) { el.innerHTML = `<p class="alert alert-danger">${esc(error.message)}</p>`; return }
   PAM.d = data
   const { termos, bens, devolvidos } = data, baixas = data.baixas || []
-  el.innerHTML = `${termos.map(pamTermo).join('')}
+  const inv = data.inventarios || []
+  el.innerHTML = `${termos.map(pamTermo).join('')}${inv.length ? `<section><h2>Inventário: você está na comissão</h2>${inv.map(i => pinCartao(i, true)).join('')}</section>` : ''}
     <section><h2>Com você${bens.length ? ` (${bens.length})` : ''}</h2>${bens.length ? bens.map(pamBem).join('') : `<p class="pam-vazio">${termos.length ? 'Os bens aparecem aqui depois que você aceitar.' : 'Nenhum bem no seu nome. Quando alguém lhe entregar um, o aviso chega no sino e o termo aparece aqui.'}</p>`}</section>
     ${baixas.length ? `<section><h2>Com baixa</h2><div class="card"><ul class="cad-itens">${baixas.map(x => `<li><span><b>${esc(x.descricao)}</b><span class="imt-meta">${esc(PAT_BAIXA[x.motivo].toLowerCase())}, em ${patDia(x.em)}. Você não responde mais por ele.</span></span><span class="cad-dir"><button type="button" class="btn btn-sm btn-secondary" data-pam="pdf" data-tipo="baixa" data-v="${esc(x.id)}">Termo de baixa</button></span></li>`).join('')}</ul></div></section>` : ''}
     ${devolvidos.length ? `<section><h2>Já devolvidos</h2><div class="card"><ul class="cad-itens">${devolvidos.map(d => `<li><span><b>${esc(d.bens.length === 1 ? d.bens[0].descricao : patQtd(d.bens.length, 'bem', 'bens'))}</b><span class="imt-meta">recebido por ${esc(d.recebido_por)} em ${imtDataHora(d.criado_em)}</span></span><span class="cad-dir"><button type="button" class="btn btn-sm btn-secondary" data-pam="pdf" data-tipo="devolucao" data-v="${esc(d.id)}">Comprovante</button></span></li>`).join('')}</ul></div></section>` : ''}`

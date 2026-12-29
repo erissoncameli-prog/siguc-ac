@@ -65,7 +65,7 @@ const RPCS = {
   reunioes_painel: RE.DADOS.diretora, reunioes_publico: RE.DADOS.publico.tudo,
   organograma_dados: OR.dados({ adm: true }), servidores_lista: [C.semConta('v1', 'Neide Alves', 's3')],
   painel_ucs_dados: PAINEL,
-  pat_dados: PT.gestora.dados, pat_bem: { __por: 'p_bem', ...PT.gestora.detalhes }, pat_itens: PT.itens, pat_pessoas: PT.pessoas, pat_meus: PT.tecnico.meus, pat_relacao: PT.relacao['fundo-amazonia'],
+  pat_dados: PT.gestora.dados, pat_bem: { __por: 'p_bem', ...PT.gestora.detalhes }, pat_itens: PT.itens, pat_pessoas: PT.pessoas, pat_meus: { ...PT.tecnico.meus, inventarios: PT.inventario.aberto_tecnico_resumo }, pat_inventario: PT.inventario.aberto_tecnico, pat_relacao: PT.relacao['fundo-amazonia'],
   pesq_painel: [{ id: 'p1', numero: 'PESQ/1', titulo: 'Aves', tipo: 'fauna', etapa: 'submetida', uc: UC.nome, uc_id: 'uc1', pesquisador: 'Pessoa', vez: [{ nome: 'Pessoa', tarefa: 'Conferir os documentos', eu: true }] }], minha_posicao: [{ nivel: 'chefe_deuc' }],
   fa_dados: { pode_editar: true, produtos: [{ codigo: 'P1', ordem: 1, nome: 'Produto de teste', area: 'Área A', valor: 10000, fisico_pct: 25 }],
     itens: [{ codigo: '1.1', produto: 'P1', ordem: 1, rubrica: 'Serviços', descricao: 'Serviço de teste', quantidade: 1, unidade: 'un', valor: 10000, situacao: 'nao_iniciado', pago_anterior: 0 }],
@@ -88,7 +88,7 @@ const TELAS = {
   'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aptp-grupos .imt-linha', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhee-grupos .imt-linha', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
   'socio-questionarios': '#socq-grupos .imt-linha', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
-  'patrimonio': '#patl-grupos .imt-linha', 'meus-bens': '.pam-termo',
+  'patrimonio': '#patl-grupos .imt-linha', 'meus-bens': '.pam-termo', 'patrimonio-inventario': '#pcf-itens li',
   'usuarios': '#usr-grupos .imt-linha', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#ests-grupos .imt-linha', 'configuracoes': '#pane-privacidade',
   'saude-sistema': '#saude-essenciais > *', 'meus-dados': '#lgpd-md-root',
 }
