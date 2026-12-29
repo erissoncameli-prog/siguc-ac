@@ -2353,6 +2353,21 @@ Os 4 opcionais do plano (`docs/mapa-ucs/plano-webgis.md`, etapa 7), todos escolh
   Testes: `tests/projeto-campo.test.js` (3) e `supabase/tests/mapa/30_diario_campo.sql` (produção, transação desfeita).
   Pendente: foto na anotação de campo e o aviso de privacidade próprio (`lgpd_documentos`, `app = 'projetos'`).
 
+## Regra do sistema — painel do imóvel do CAR no Mapa das UCs (29/12/2026)
+Clicar num imóvel abre o painel no lugar do "Neste ponto", com três abas (Imóvel, Análise, Marcados). O da zona de manejo usa a mesma moldura.
+- **Uma fonte para a tela e para o PDF: `js/mapa-car-dados.js`** (prefixo `cpn`): situação, UC, focos, autorizações, desmatamento, frases e recomendação.
+  `js/relatorio-car.js` só monta as folhas. Tela em `js/mapa-car-painel.js`; zona em `js/mapa-zona-painel.js` (`zp`); estilo em `css/mapa-car-painel.css`.
+- **Falha de consulta nunca vira zero nem "não há"**: o `/api/prodes-proxy` devolve 200 com a lista vazia e `_error` quando o INPE falha, e a RLS de `sinaflor_asv` devolve
+  vazio para alguns perfis (por isso `mapa_asv`). Cadastro: `null` = fora da planilha; erro = "não foi possível consultar".
+- **Focos do imóvel = `mapa_analisar_area` (polígono)**. O `/api/focos-proxy` conta o retângulo em volta: só serve para as últimas horas, filtrado pelo desenho.
+- **UC pelo desenho do imóvel**, nunca por `_carUCAtual`, que guarda também município ("mun_…"), assentamento e consulta. Módulos fiscais: `m_fiscal` do SICAR.
+- Ano PRODES 2008 = consolidado (marco 2009, como no CAR na UC). Desmate sem autorização localizada = **"a verificar"**: nada de crime, infração ou "ilegal" até o Jurídico
+  responder `docs/car/textos-para-o-juridico.md`.
+- O nome do titular só é pedido quando vai ser mostrado (aba Imóvel e relatório): cada consulta fica registrada. Marcados é uma lista só, de todos: tirar todos pergunta antes.
+- Aparência é prévia (`cpnPrevia`, lida por `_estiloCAR`) até salvar. Desenho da análise no mapa entra no catálogo (`car-analise`, `zona-analise`), que faz a legenda.
+- O painel de análise de ALERTA ainda é o antigo e usa `_htmlFocosSection`/`_fetchFocosCAR` (retângulo).
+- Guarda: `tests/mapa-car-painel.test.js` (18; contrafactual conferido).
+
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,
 projeto de análise, análise do alerta, painel-resumo, barra de

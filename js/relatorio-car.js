@@ -1,5 +1,6 @@
 // SIGUC-AC · Relatório de Impressão CAR
-// Depende de: config-sistema.js, turf.js (já carregado no mapa.html)
+// Depende de: config-sistema.js, turf.js (já carregado no mapa.html) e js/mapa-car-dados.js (prefixo cpn: os
+// números, o texto da análise e a recomendação são os MESMOS do painel do imóvel no mapa)
 // Leaflet já carregado globalmente como `L`
 
 // ── Utilitários ───────────────────────────────────────────────────────────
@@ -66,10 +67,9 @@ function _zonaImovel(d){ return _utmZone((d?.centroide && d.centroide[0]) || -69
 const _LEG_LOC = [{ label: 'Imóvel (CAR)', color: '#dc2626', kind: 'fill' }];
 const _LEG_DET = [
   { label: 'Limite do imóvel (CAR)', color: 'car', kind: 'line', dash: true },
-  { label: 'Desmat. autorizado',     color: '#16a34a', kind: 'fill' },
-  { label: 'Desmat. irregular',      color: '#f97316', kind: 'fill' },
-  { label: 'Desmat. ilegal/a verificar', color: '#dc2626', kind: 'fill' },
-  { label: 'Acumulado pré-2008',     color: '#c2410c', kind: 'fill' },
+  { label: 'Desmatamento com autorização', color: '#16a34a', kind: 'fill' },
+  { label: 'Desmatamento a verificar', color: '#dc2626', kind: 'fill' },
+  { label: 'Desmatamento até 2008 (consolidado)', color: '#c2410c', kind: 'fill' },
 ];
 
 // ── Motor de análise de camadas ───────────────────────────────────────────
@@ -265,9 +265,11 @@ function _htmlAssinatura(cab) {
   </div>`;
 }
 
+const _relEhUC = nome => !!nome && typeof _ucGeojson !== 'undefined' && !!_ucGeojson?.features?.some(f => f.properties?.nome === nome);
+
 // ── Abrir modal de seleção ─────────────────────────────────────────────────
 
-function abrirModalRelatorio() {
+function abrirModalRelatorio(escopo) {
   try {
     if (!_carAbertoCod) {
       toast('Selecione um imóvel CAR no mapa antes de gerar o relatório.','warning');
@@ -281,8 +283,8 @@ function abrirModalRelatorio() {
       _carAbertoFeat?.properties?.cod_imovel || _carAbertoCod
     );
 
-    // UC real = _carUCAtual existe e NÃO começa com "Consulta:"
-    const ucReal = _carUCAtual && !String(_carUCAtual).startsWith('Consulta:');
+    // UC de verdade: _carUCAtual também guarda município ("mun_…"), assentamento e consulta
+    const ucReal = _relEhUC(_carUCAtual);
 
     // Camadas com GeoJSON disponível
     const camadasDisponiveis = (typeof camadas !== 'undefined' ? camadas : [])
@@ -384,6 +386,8 @@ function abrirModalRelatorio() {
     </div>
   </div>`;
   document.body.appendChild(el);
+  _relSetEscopo(escopo === 'marcados' && nMarcados ? 'marcados' : 'atual');   // sempre o que a janela mostra: a escolha anterior ficava valendo escondida
+  _relSetModo('detalhado');
   _relPopularResponsaveis();
   } catch(err) {
     console.error('[Relatório] Erro ao abrir modal:', err);
@@ -433,14 +437,15 @@ function _relSetModo(v) {
 
 // ── Coleta imóveis para o relatório ───────────────────────────────────────
 
-function _relColetarImoveis() {
+async function _relColetarImoveis() {
   if (_relEscopo === 'marcados' && _carMarcados?.size) {
-    // Imóveis marcados — usa features do layer CAR
-    const cods = [..._carMarcados.keys()];
-    return cods.map(cod => {
-      const feat = _carFeatures?.find?.(f => f.properties?.cod_imovel === cod);
-      return feat || null;
-    }).filter(Boolean);
+    const cods = [..._carMarcados.keys()], tem = new Map((_carFeatures || []).map(f => [f.properties?.cod_imovel, f]));
+    // marcado de outra área não está carregado no mapa: busca o desenho no SICAR (antes ficava de fora sem aviso)
+    const faltam = cods.filter(c => !tem.has(c));
+    if (faltam.length) { try { (await _fetchCARgeomsPorCodigos(faltam)).forEach(f => tem.set(f.properties?.cod_imovel, f)); } catch (e) { console.warn('[relatorio-car] marcados', e); } }
+    const fora = cods.filter(c => !tem.has(c)).length;
+    if (fora) toast(`${fora} imóvel(is) marcado(s) ficaram fora do relatório: o SICAR não devolveu o desenho.`, 'warning');
+    return cods.map(c => tem.get(c)).filter(Boolean);
   }
   return _carAbertoFeat ? [_carAbertoFeat] : [];
 }
@@ -554,7 +559,7 @@ async function _montarDadosRelatorio(feat) {
   const cod     = p.cod_imovel;
   const rawLocal= _carDadosLocais?.get?.(cod);   // null/undefined se fora da planilha
   const local   = rawLocal || {};
-  const naPlanilha = !!rawLocal;
+  const naPlanilha = !!rawLocal, cadastroConsultado = !!_carDadosLocais?.has?.(cod);
   const pr      = _carProdesCache?.get?.(cod);
   const diag    = _carDiagCache?.get?.(cod);
 
@@ -572,8 +577,8 @@ async function _montarDadosRelatorio(feat) {
   else if (parseFloat(p.area) > 0)                                  { areaCAR = parseFloat(p.area);          area_fonte = 'SICAR (WFS)'; }
   else                                                             { areaCAR = carPoly ? turf.area(carPoly)/10000 : 0; area_fonte = 'Calculada (geometria)'; }
 
-  const numModulo = parseFloat(local.num_modulo || p.num_modulo || 0);
-  const pequenaProp = numModulo > 0 && numModulo <= 4;
+  const numModulo = cpnModulos(p, local);
+  const pequenaProp = cpnPequena(numModulo);
   const sit = _relSituacaoAtual(local, p);
   const [embargos, zee] = await Promise.all([_relEmbargos(carPoly, cod), _relZee(carPoly)]);
   const totalGeral  = pr?.totalGeral || 0;
@@ -582,7 +587,7 @@ async function _montarDadosRelatorio(feat) {
   return {
     // Identificação
     cod_imovel:   cod,
-    naPlanilha,                                      // ponto 6
+    naPlanilha, cadastroConsultado,                  // ponto 6 — falha na consulta não é "fora da planilha"
     nom_imovel:   local.nom_imovel  || p.nome || cod,
     nome_compl:   local.nome_compl  || '',
     cpf_cnpj:     local.cpf_cnpj    || p.cpf_cnpj || '—',
@@ -595,7 +600,7 @@ async function _montarDadosRelatorio(feat) {
     embargosVigentes: embargos.lista.filter(e => e.situacao === 'vigente').length,
     nome_class:   local.nome_class  || '—',
     num_modulo:   numModulo,
-    dat_criaca:   _relDataBR(local.dat_criaca),      // ponto 5
+    dat_criaca:   cpnData(p.dat_criacao || local.dat_criaca) || '—',      // ponto 5
     area_ha:      areaCAR,
     area_fonte,                                      // ponto 1
     pequenaPropriedade: pequenaProp,
@@ -606,7 +611,9 @@ async function _montarDadosRelatorio(feat) {
     haConsolidado:   haConsol,
     haPos2008:       Math.max(0, totalGeral - haConsol),  // ponto 3
     haAutorizado:    pr?.haAutorizado  || 0,
-    haAVerificar:    (pr?.haAVerificar||0) + (pr?.haIrregular||0),
+    haAVerificar:    pr?.haAVerificar || 0,
+    prodesIncompleto: !!pr?.incompleto,
+    analise:         pr && !pr.erro ? pr : null,      // texto e recomendação saem daqui (js/mapa-car-dados.js)
     anosAnual:       pr?.anosAnual     || [],
     porAno:          pr?.anual?.porAno || {},
     geojsonFeatAnual:pr?.anual?.geojsonFeatures || [],
@@ -615,9 +622,11 @@ async function _montarDadosRelatorio(feat) {
     florestaReman:   pr?.florestaRemanescente || Math.max(0, areaCAR - totalGeral),
     deficitRL:       pequenaProp ? 0 : (pr?.deficitRL || 0),                // ponto 2
     asvList:         pr?.asvList       || [],
-    asvBase:         pr?.asvBase       || false,
+    asvBase:         pr?.asvBase       || false,      // a consulta às autorizações respondeu
+    asvCarga:        pr?.asvCarga      || null,
 
     // Focos
+    focosErro:         pr ? pr.focos?.erro || (pr.erro ? 'não consultado' : null) : 'não consultado',
     focosTotal:        pr?.focos?.total || 0,
     focosPorAno:       pr?.focos?.porAno || [],
     focosCorrelAnos:   pr?.focos?.correlacionados?.map?.(r=>r.ano) || [],
@@ -626,7 +635,8 @@ async function _montarDadosRelatorio(feat) {
 
     // UC
     emUC:    diag?.emUC   || false,
-    ucNome:  _carUCAtual  || null,
+    ucNome:  diag?.ucNome || null,                   // pelo desenho do imóvel, nunca pela área carregada no mapa
+    ucs:     diag?.ucs    || [],
     areaUC:  diag?.areaUC || 0,
 
     // Análise de camadas vetoriais
@@ -717,11 +727,11 @@ function _htmlFolhaCapa(imoveis, cab, protocolo, modo, mapaId) {
           <tr><th>#</th><th>Nome</th><th>Código CAR</th><th>Município</th><th>Área (ha)</th><th>SICAR</th></tr>
           ${imoveis.map((d,i)=>`<tr>
             <td>${i+1}</td>
-            <td>${_relEsc(d.nom_imovel)}${!d.naPlanilha?' <span style="color:#d97706;font-size:7px">⚠ fora da planilha</span>':''}</td>
+            <td>${_relEsc(d.nom_imovel)}${d.cadastroConsultado&&!d.naPlanilha?' <span style="color:#92400e;font-size:7px">fora da planilha</span>':''}</td>
             <td style="font-family:monospace;font-size:8px">${_relEsc(d.cod_imovel)}</td>
             <td>${_relEsc(d.nom_munici)}</td>
             <td>${_relF2(d.area_ha)}</td>
-            <td>${_badgeClassCAR?.(d.nome_class)||d.nome_class}</td>
+            <td>${_relEsc(d.nome_class)}</td>
           </tr>`).join('')}
         </table>
       </div>
@@ -767,6 +777,7 @@ function _htmlCabecalho(cab, protocolo, data, mini=false) {
 // ── Badges auxiliares ─────────────────────────────────────────────────────
 
 function _relBadgeSICAR(classe) {
+  if (!classe || classe === '—') return '';       // fora da planilha não há classificação
   const map = {
     'Verde':          'background:#dcfce7;color:#166534;border-color:#86efac',
     'Amarelo':        'background:#fef9c3;color:#854d0e;border-color:#fde047',
@@ -774,8 +785,7 @@ function _relBadgeSICAR(classe) {
     'Não Classificado':'background:#f3f4f6;color:#6b7280;border-color:#e5e7eb',
   };
   const s = map[classe] || map['Não Classificado'];
-  const emoji = classe==='Verde'?'🟢':classe==='Amarelo'?'🟡':classe==='Vermelho'?'🔴':'⚪';
-  return `<span class="rel-badge" style="${s}">${emoji} ${_relEsc(classe)} — SICAR</span>`;
+  return `<span class="rel-badge" style="${s}">${_relEsc(classe)} — SICAR</span>`;
 }
 
 // ── Folha SINTÉTICA ───────────────────────────────────────────────────────
@@ -784,7 +794,6 @@ function _htmlFolhaSintetica(d, cab, protocolo, idx, total, multi) {
   const data = _relData();
   const mapLocId  = `rel-mapa-loc-${d.cod_imovel.replace(/\W/g,'_')}`;
   const mapDetId  = `rel-mapa-det-${d.cod_imovel.replace(/\W/g,'_')}`;
-  const pctDesMat = _relPct(d.totalGeral_ha, d.area_ha);
   const pctIl     = _relPct(d.haAVerificar, d.area_ha);
 
   // Recomendação automática
@@ -801,22 +810,22 @@ function _htmlFolhaSintetica(d, cab, protocolo, idx, total, multi) {
         <div class="rel-cod-imovel">${_relEsc(d.cod_imovel)} · ${_relEsc(d.nom_munici)}/AC · Bioma Amazônia</div>
         <div class="rel-badges">
           ${_relBadgeSICAR(d.nome_class)}
-          ${d.pequenaPropriedade?`<span class="rel-badge" style="background:#f5f3ff;color:#6d28d9;border-color:#c4b5fd">⚖️ ${_relF1(d.num_modulo)} módulos fiscais</span>`:''}
+          ${d.pequenaPropriedade?`<span class="rel-badge" style="background:#f5f3ff;color:#6d28d9;border-color:#c4b5fd">${_relF1(d.num_modulo)} módulos fiscais</span>`:''}
         </div>
       </div>`:'<div style="font-weight:700;font-size:13px;padding:8px 0">'+(idx)+'. '+_relEsc(d.nom_imovel)+'</div>'}
 
       <!-- KPIs -->
       <div class="rel-kpi-grid">
         <div class="rel-kpi kpi-lrnj"><div class="kl">Área declarada</div><div class="kv">${_relF2(d.area_ha)}<span style="font-size:9px"> ha</span></div><div class="ks">Fonte: ${_relEsc(d.area_fonte)}</div></div>
-        <div class="rel-kpi ${d.totalGeral_ha>0?'kpi-verm':'kpi-verde'}"><div class="kl">Supressão total detectada</div><div class="kv">${_relF2(d.totalGeral_ha)}<span style="font-size:9px"> ha</span></div><div class="ks">PRODES/INPE · ${pctDesMat}% · inclui consolidado</div></div>
-        <div class="rel-kpi ${d.rlArt67||d.deficitRL<=0?'kpi-verde':'kpi-verm'}"><div class="kl">Déficit Reserva Legal</div><div class="kv">${d.rlArt67?'N/A':_relF2(d.deficitRL)}<span style="font-size:9px">${d.rlArt67?'':' ha'}</span></div><div class="ks">${d.rlArt67?'Art. 67 — pequena propr.':'Exig. 80% = '+_relF2(d.exigenciaRL)+' ha'}</div></div>
-        <div class="rel-kpi ${d.focosTotal>0?'kpi-lrnj':'kpi-verde'}"><div class="kl">Focos de calor</div><div class="kv">${d.focosTotal}</div><div class="ks">${d.focosMin&&d.focosMax?d.focosMin+'–'+d.focosMax:'—'}</div></div>
+        ${_relKpiProdes(d)}
+        ${_relKpiRL(d)}
+        ${_relKpiFocos(d)}
       </div>
       <!-- Conformidade -->
       <div class="rel-conf-grid">
-        <div class="rel-conf conf-cons"><div class="cl">🟡 Consolidado pré-2008</div><div class="cv">${_relF2(d.haConsolidado)} ha</div><div class="cs">Art. 61-A CF · ${_relPct(d.haConsolidado,d.totalGeral_ha)}%</div></div>
-        <div class="rel-conf conf-aut" ><div class="cl">✅ Autorizado (ASV)</div><div class="cv">${_relF2(d.haAutorizado)} ha</div><div class="cs">Arts. 26-27 CF · ${_relPct(d.haAutorizado,d.totalGeral_ha)}%</div></div>
-        <div class="rel-conf conf-il"  ><div class="cl">${d.asvBase?'🔴 A verificar / Ilegal':'🟠 A verificar'}</div><div class="cv">${_relF2(d.haAVerificar)} ha</div><div class="cs">${d.asvBase?'Art. 38 CF':'Base ASV indisp.'} · ${_relPct(d.haAVerificar,d.totalGeral_ha)}%</div></div>
+        <div class="rel-conf conf-cons"><div class="cl">Até 2008 (consolidado)</div><div class="cv">${d.prodesCarregado?_relF2(d.haConsolidado)+' ha':'?'}</div><div class="cs">Art. 61-A CF · ${_relPct(d.haConsolidado,d.totalGeral_ha)}%</div></div>
+        <div class="rel-conf conf-aut" ><div class="cl">Com autorização (ASV)</div><div class="cv">${d.prodesCarregado?_relF2(d.haAutorizado)+' ha':'?'}</div><div class="cs">Arts. 26-27 CF · ${_relPct(d.haAutorizado,d.totalGeral_ha)}%</div></div>
+        <div class="rel-conf conf-il"><div class="cl">A verificar</div><div class="cv">${d.prodesCarregado?_relF2(d.haAVerificar)+' ha':'?'}</div><div class="cs">${!d.prodesCarregado?'Não consultado':d.asvBase?'Sem autorização localizada':'Autorizações não consultadas'}</div></div>
       </div>
 
       ${_relZeeHTML(d.zee, true)}
@@ -833,7 +842,7 @@ function _htmlFolhaSintetica(d, cab, protocolo, idx, total, multi) {
       <div class="rel-secao">
         <div class="rel-secao-titulo">Recomendação</div>
         <div class="rel-narrativa" style="font-size:10px">${rec}</div>
-        <div class="rel-refs"><strong>Base legal:</strong> Arts. 12/I · 26 · 38 · 61-A · 66 · 67 · 78-A — Lei nº 12.651/2012</div>
+        <div class="rel-refs"><strong>Base legal:</strong> Arts. 12/I · 26 · 61-A · 66 · 67 — Lei nº 12.651/2012</div>
       </div>
       ${_htmlAssinatura(cab)}
     </div>
@@ -872,22 +881,22 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
         <div class="rel-cod-imovel">${_relEsc(d.cod_imovel)} · ${_relEsc(d.nom_munici)}/AC · Bioma Amazônia</div>
         <div class="rel-badges">
           ${_relBadgeSICAR(d.nome_class)}
-          ${d.emUC?`<span class="rel-badge" style="background:#fef9c3;color:#854d0e;border-color:#fde047">⚠️ Sobreposição com UC</span>`:''}
-          ${d.pequenaPropriedade?`<span class="rel-badge" style="background:#f5f3ff;color:#6d28d9;border-color:#c4b5fd">⚖️ ${_relF1(d.num_modulo)} módulos fiscais</span>`:''}
-          ${!d.prodesCarregado?`<span class="rel-badge" style="background:#fef2f2;color:#991b1b;border-color:#fca5a5">⚠️ Dados PRODES não carregados</span>`:''}
+          ${d.emUC?`<span class="rel-badge" style="background:#fef9c3;color:#854d0e;border-color:#fde047">Sobreposição com UC</span>`:''}
+          ${d.pequenaPropriedade?`<span class="rel-badge" style="background:#f5f3ff;color:#6d28d9;border-color:#c4b5fd">${_relF1(d.num_modulo)} módulos fiscais</span>`:''}
+          ${!d.prodesCarregado?`<span class="rel-badge" style="background:#fef2f2;color:#991b1b;border-color:#fca5a5">PRODES não consultado</span>`:''}
         </div>
       </div>
 
       <div class="rel-kpi-grid">
         <div class="rel-kpi kpi-lrnj"><div class="kl">Área declarada</div><div class="kv">${_relF2(d.area_ha)}<span style="font-size:9px"> ha</span></div><div class="ks">${_relEsc(d.area_fonte)}</div></div>
-        <div class="rel-kpi ${d.totalGeral_ha>0?'kpi-verm':'kpi-verde'}"><div class="kl">Supressão total detectada</div><div class="kv">${_relF2(d.totalGeral_ha)}<span style="font-size:9px"> ha</span></div><div class="ks">PRODES/INPE · ${_relPct(d.totalGeral_ha,d.area_ha)}% · inclui consolidado</div></div>
-        <div class="rel-kpi ${d.rlArt67||d.deficitRL<=0?'kpi-verde':'kpi-verm'}"><div class="kl">Déficit Reserva Legal</div><div class="kv">${d.rlArt67?'N/A':_relF2(d.deficitRL)}<span style="font-size:9px">${d.rlArt67?'':' ha'}</span></div><div class="ks">${d.rlArt67?'Art. 67 — pequena propr.':'Exig. 80% = '+_relF2(d.exigenciaRL)+' ha'}</div></div>
-        <div class="rel-kpi ${d.focosTotal>0?'kpi-lrnj':'kpi-verde'}"><div class="kl">Focos de calor</div><div class="kv">${d.focosTotal}</div><div class="ks">${d.focosMin&&d.focosMax?d.focosMin+'–'+d.focosMax:'—'}</div></div>
+        ${_relKpiProdes(d)}
+        ${_relKpiRL(d)}
+        ${_relKpiFocos(d)}
       </div>
       <div class="rel-conf-grid">
-        <div class="rel-conf conf-cons"><div class="cl">🟡 Consolidado pré-2008</div><div class="cv">${_relF2(d.haConsolidado)} ha</div><div class="cs">Art. 61-A CF</div></div>
-        <div class="rel-conf conf-aut"><div class="cl">✅ Autorizado (ASV)</div><div class="cv">${_relF2(d.haAutorizado)} ha</div><div class="cs">Arts. 26-27 CF</div></div>
-        <div class="rel-conf conf-il"><div class="cl">${d.asvBase?'🔴 A verificar / Ilegal':'🟠 A verificar'}</div><div class="cv">${_relF2(d.haAVerificar)} ha</div><div class="cs">${d.asvBase?'Art. 38 CF':'Base ASV indisp.'}</div></div>
+        <div class="rel-conf conf-cons"><div class="cl">Até 2008 (consolidado)</div><div class="cv">${d.prodesCarregado?_relF2(d.haConsolidado)+' ha':'?'}</div><div class="cs">Art. 61-A CF</div></div>
+        <div class="rel-conf conf-aut"><div class="cl">Com autorização (ASV)</div><div class="cv">${d.prodesCarregado?_relF2(d.haAutorizado)+' ha':'?'}</div><div class="cs">Arts. 26-27 CF</div></div>
+        <div class="rel-conf conf-il"><div class="cl">A verificar</div><div class="cv">${d.prodesCarregado?_relF2(d.haAVerificar)+' ha':'?'}</div><div class="cs">${!d.prodesCarregado?'Não consultado':d.asvBase?'Sem autorização localizada':'Autorizações não consultadas'}</div></div>
       </div>
 
       <div class="rel-secao">
@@ -903,10 +912,10 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
           <tr><td>Situação CAR</td><td>${_relEsc(d.ind_status)}</td></tr>
           ${d.condicao_analise?`<tr><td>Condição (análise)</td><td>${_relEsc(d.condicao_analise)}</td></tr>`:''}
           ${d.dat_cancelamento?`<tr><td>Cancelado — última atualização no SICAR</td><td>${_relEsc(d.dat_cancelamento)} <span style="color:#9ca3af">(o SICAR não publica a data do cancelamento; esta é a última alteração do registro e pode ser bem posterior a ele)</span></td></tr>`:''}
-          <tr><td>Classificação SICAR</td><td>${d.nome_class==='Vermelho'?'<strong style="color:#dc2626">🔴 Vermelho — Art. 78-A CF aplicável</strong>':_relEsc(d.nome_class)}</td></tr>
+          <tr><td>Classificação SICAR</td><td>${_relEsc(d.nome_class)}</td></tr>
           ${d.dat_criaca&&d.dat_criaca!=='—'?`<tr><td>Data de cadastro</td><td>${_relEsc(d.dat_criaca)}</td></tr>`:''}
-          ${!d.naPlanilha?`<tr><td>Cadastro local</td><td><strong style="color:#d97706">⚠️ Imóvel não consta na planilha SICAR local — proprietário e CPF/CNPJ não disponíveis</strong></td></tr>`:''}
-          ${d.emUC?`<tr><td>Sobreposição com UC</td><td><strong style="color:#d97706">⚠️ ${_relEsc(d.ucNome||'UC do Acre')} — ${_relF2(d.areaUC)} ha sobrepostos</strong></td></tr>`:''}
+          ${!d.cadastroConsultado?`<tr><td>Cadastro local</td><td><strong style="color:#92400e">Não consultado: a consulta falhou. Proprietário e CPF/CNPJ não conferidos.</strong></td></tr>`:!d.naPlanilha?`<tr><td>Cadastro local</td><td>O imóvel não está na planilha de cadastro do sistema (agosto de 2025): proprietário e CPF/CNPJ não disponíveis.</td></tr>`:''}
+          ${d.emUC?`<tr><td>Sobreposição com UC</td><td><strong style="color:#92400e">${(d.ucs?.length?d.ucs:[{rotulo:d.ucNome||'UC do Acre',ha:d.areaUC}]).map(u=>`${_relEsc(u.rotulo)}: ${_relF2(u.ha)} ha${u.pct!=null?` (${_relF1(u.pct)}% do imóvel)`:''}`).join('<br>')}</strong></td></tr>`:''}
         </table>
         ${_relEmbargosHTML(d.embargos)}
         ${_relZeeHTML(d.zee)}
@@ -932,7 +941,7 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
     const pct = Math.round(ha/maxProdes*100);
     const clf = d.geojsonFeatAnual.find(f=>f.properties?.ano===ano)?.properties?.clf;
     const cor = clf?.cor || '#dc2626';
-    const ico = clf?.tipo==='autorizado'?'✅':clf?.tipo==='irregular'?'🟠':'🔴';
+    const ico = clf?.tipo==='autorizado'?'A':clf?.tipo==='consolidado'?'C':'V';   // letra, para valer também em preto e branco
     return `<div class="rel-barra-row">
       <span class="rel-barra-ano">${ano}</span>
       <div class="rel-barra-bg"><div class="rel-barra-fill" style="width:${pct}%;background:${cor}"></div></div>
@@ -949,7 +958,7 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
       <span class="rel-barra-ano">${r.ano}</span>
       <div class="rel-barra-bg"><div class="rel-barra-fill" style="width:${pct}%;background:#f97316"></div></div>
       <span class="rel-barra-val">${r.total}</span>
-      <span class="rel-barra-clf">${corr?'⚠️':''}</span>
+      <span class="rel-barra-clf">${corr?'D':''}</span>
     </div>`;
   }).join('');
 
@@ -966,43 +975,43 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
       <div class="rel-secao">
         <div class="rel-secao-titulo">3. Análise de Desmatamento — PRODES/INPE</div>
         ${d.prodesCarregado ? `
-        <div style="font-size:8px;color:#9ca3af;margin-bottom:6px">✅ autorizado · 🟠 irregular · 🔴 ${d.asvBase?'ilegal/a verificar':'a verificar'} · ⚠️ foco de calor no mesmo ano</div>
+        <div style="font-size:8px;color:#6b7280;margin-bottom:6px">A: com autorização no prazo · V: a verificar · C: até 2008, área consolidada</div>
         <div class="rel-barras">${barrasProdes||'<div style="font-size:9px;color:#9ca3af">Nenhum polígono PRODES detectado.</div>'}</div>
         <table class="rel-table rel-table-sm" style="margin-top:8px">
           <tr><th>Categoria</th><th>Área (ha)</th><th>% da área</th><th>Base legal</th></tr>
           <tr><td>Acumulado pré-2008 (consolidado)</td><td>${_relF2(d.haConsolidado)}</td><td>${_relPct(d.haConsolidado,d.area_ha)}%</td><td>Art. 61-A CF</td></tr>
           <tr><td>Autorizado por ASV (pós-2008)</td><td>${_relF2(d.haAutorizado)}</td><td>${_relPct(d.haAutorizado,d.area_ha)}%</td><td>Arts. 26-27 CF</td></tr>
-          <tr><td>${d.asvBase?'A verificar / Ilegal (pós-2008)':'A verificar — sem base ASV (pós-2008)'}</td><td>${_relF2(d.haAVerificar)}</td><td>${_relPct(d.haAVerificar,d.area_ha)}%</td><td>${d.asvBase?'Art. 38 CF':'—'}</td></tr>
-          <tr style="background:#fafafa"><td><em>Subtotal pós-2008</em></td><td><em>${_relF2(d.haPos2008)}</em></td><td><em>${_relPct(d.haPos2008,d.area_ha)}%</em></td><td><em>Arts. 26-38 CF</em></td></tr>
+          <tr><td>A verificar (depois de 2008, ${d.asvBase?'sem autorização localizada':'autorizações não consultadas'})</td><td>${_relF2(d.haAVerificar)}</td><td>${_relPct(d.haAVerificar,d.area_ha)}%</td><td>Art. 26</td></tr>
+          <tr style="background:#fafafa"><td><em>Subtotal pós-2008</em></td><td><em>${_relF2(d.haPos2008)}</em></td><td><em>${_relPct(d.haPos2008,d.area_ha)}%</em></td><td>—</td></tr>
           <tr><td><strong>Supressão total detectada</strong></td><td><strong>${_relF2(d.totalGeral_ha)}</strong></td><td><strong>${_relPct(d.totalGeral_ha,d.area_ha)}%</strong></td><td>—</td></tr>
         </table>
-        <div style="font-size:7px;color:#9ca3af;margin-top:3px">Obs.: a supressão total inclui a área consolidada pré-2008 (regularizável — Art. 61-A); somente a parcela pós-2008 sem ASV configura potencial infração.${d.asvBase?'':' Base de ASV (SINAFLOR) indisponível — parcela classificada como "a verificar".'}</div>`:`<div style="font-size:10px;color:#9ca3af;padding:8px 0">⚠️ Dados PRODES não carregados — acesse a aba 🌳 PRODES antes de gerar o relatório.</div>`}
+        <div style="font-size:7px;color:#9ca3af;margin-top:3px">Obs.: a supressão total inclui a área consolidada pré-2008 (regularizável — Art. 61-A); a parcela de depois de 2008 sem autorização localizada precisa ser verificada no IBAMA e no IMAC. O ano PRODES vai de agosto a julho.${d.prodesIncompleto?' Parte da consulta ao INPE falhou: o total pode ser maior.':''}</div>`:`<div style="font-size:10px;color:#9ca3af;padding:8px 0">Não foi possível consultar o PRODES para este imóvel. A falta do dado não quer dizer que não houve desmatamento.</div>`}
       </div>
 
       <div class="rel-secao">
-        <div class="rel-secao-titulo">4. Focos de Calor — BDQueimadas/INPE · FIRMS/NASA</div>
+        <div class="rel-secao-titulo">4. Focos de Calor dentro do imóvel — MODIS e VIIRS (FIRMS/NASA)</div>
         ${d.focosPorAno.length ? `
-        <div style="font-size:8px;color:#9ca3af;margin-bottom:5px">⚠️ = correlação temporal com desmatamento PRODES no mesmo ano</div>
+        <div style="font-size:8px;color:#6b7280;margin-bottom:5px">Temporada de fogo, de julho a 4 de novembro · D: desmatamento PRODES no mesmo ano</div>
         <div class="rel-barras">${barrasFocos}</div>`
-        :`<div style="font-size:10px;color:#9ca3af;padding:8px 0">Nenhum foco de calor registrado na base atual para este imóvel.</div>`}
+        :`<div style="font-size:10px;color:#9ca3af;padding:8px 0">${d.focosErro?'Não foi possível consultar os focos de calor. A falta do dado não quer dizer que não houve foco.':'Nenhum foco de calor registrado dentro do imóvel.'}</div>`}
       </div>
 
       <div class="rel-secao">
         <div class="rel-secao-titulo">5. Autorizações de Supressão — SINAFLOR/IBAMA</div>
         ${d.asvList.length ? `
         <table class="rel-table rel-table-sm">
-          <tr><th>Nº ASV</th><th>Emissão</th><th>Validade</th><th>Área (ha)</th><th>Tipo</th><th>Status</th></tr>
+          <tr><th>Nº ASV</th><th>Emissão</th><th>Validade</th><th>Área (ha)</th><th>Finalidade</th><th>Situação</th></tr>
           ${d.asvList.map(a=>`<tr>
             <td style="font-family:monospace">${_relEsc(a.num_asv||'—')}</td>
-            <td>${a.data_emissao?new Date(a.data_emissao).toLocaleDateString('pt-BR'):'—'}</td>
-            <td>${a.data_validade?new Date(a.data_validade).toLocaleDateString('pt-BR'):'—'}</td>
+            <td>${_relDataBR(a.data_emissao)}</td>
+            <td>${_relDataBR(a.data_validade)}</td>
             <td>${_relF2(a.area_ha)}</td>
             <td>${_relEsc(a.tipo_supressao||'—')}</td>
             <td><span class="asv-badge asv-${a.status||'vigente'}">${_relEsc(a.status||'vigente')}</span></td>
           </tr>`).join('')}
         </table>`
-        :`<div style="font-size:10px;color:#9ca3af;padding:8px 0">${d.asvBase?'Nenhuma ASV localizada para este imóvel.':'⚠️ Base SINAFLOR não carregada — verificar IBAMA/SEMA-AC.'}</div>`}
-        <div style="font-size:7px;color:#9ca3af;margin-top:4px">Fonte: IBAMA Dados Abertos · Atualizado: ${_relData()}</div>
+        :`<div style="font-size:10px;color:#9ca3af;padding:8px 0">${d.asvBase?'Nenhuma autorização ligada a este CAR na base do IBAMA.':'Não foi possível consultar as autorizações. Verificar no IBAMA e no IMAC.'}</div>`}
+        <div style="font-size:7px;color:#9ca3af;margin-top:4px">Fonte: SINAFLOR/IBAMA, dados abertos${d.asvCarga?' · base lida em '+cpnData(d.asvCarga):''}</div>
       </div>
 
       ${_htmlSecaoCamadas(d.camadasAnalise, '2. Análise Ambiental por Camadas Vetoriais')}
@@ -1024,7 +1033,7 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
     <div class="rel-body">
       <div class="rel-secao">
         <div class="rel-secao-titulo">6. Reserva Legal — Art. 12, I · Lei 12.651/2012</div>
-        ${d.rlArt67 ? `
+        ${!d.prodesCarregado ? '<div style="font-size:10px;color:#92400e">Não estimada: depende do PRODES, que não pôde ser consultado.</div>' : d.rlArt67 ? `
         <div style="font-size:9px;color:#6b7280;margin-bottom:8px">Pequena propriedade rural (${_relF1(d.num_modulo)} módulos fiscais ≤ 4). Pelo <strong>Art. 67 da Lei 12.651/2012</strong>, a Reserva Legal corresponde à vegetação nativa existente em 22/07/2008, <strong>sem exigência de recomposição</strong> — não se aplica o percentual de 80%.</div>
         <table class="rel-table" style="margin-bottom:10px">
           <tr><td>Área total declarada</td><td><strong>${_relF2(d.area_ha)} ha</strong></td></tr>
@@ -1046,7 +1055,7 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
         </div>
         <div style="display:flex;justify-content:space-between;font-size:7px;color:#9ca3af">
           <span>Remanescente: ${_relF2(d.florestaReman)} ha</span>
-          ${d.deficitRL>0?`<span style="color:#dc2626">Déficit: ${_relF2(d.deficitRL)} ha</span>`:'<span style="color:#16a34a">✅ Sem déficit</span>'}
+          ${d.deficitRL>0?`<span style="color:#dc2626">Déficit: ${_relF2(d.deficitRL)} ha</span>`:'<span style="color:#16a34a">Sem déficit</span>'}
         </div>`}
       </div>
 
@@ -1054,20 +1063,20 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
         <div class="rel-secao-titulo">7. Análise de Conformidade — Lei 12.651/2012</div>
         <div class="rel-narrativa">${narrativa}</div>
         <div class="rel-refs">
-          <strong>Referências legais:</strong> Art. 3/II (APP) · Art. 3/III (Reserva Legal) · Art. 12/I (RL 80% Amazônia) · Art. 26 (vedação supressão sem autorização) · Art. 38 (crime de desmatamento ilegal) · Art. 61-A (áreas consolidadas — corte 22/07/2008) · Art. 66 (obrigação de recomposição de RL) · Art. 67 (pequenas propriedades — ≤4 módulos fiscais) · Art. 78-A (restrição de crédito para imóveis irregulares) — Lei nº 12.651, de 25 de maio de 2012
+          <strong>Referências legais:</strong> Art. 3/II (APP) · Art. 3/III (Reserva Legal) · Art. 12/I (RL 80% Amazônia) · Art. 26 (vedação supressão sem autorização) · Art. 61-A (áreas consolidadas — corte 22/07/2008) · Art. 66 (obrigação de recomposição de RL) · Art. 67 (pequenas propriedades — ≤4 módulos fiscais) — Lei nº 12.651, de 25 de maio de 2012
         </div>
       </div>
 
       <div class="rel-secao">
         <div class="rel-secao-titulo">8. Conclusão e Recomendação</div>
         <table class="rel-table rel-table-sm">
-          <tr><th colspan="2" style="background:${d.haAVerificar>0&&d.asvBase?'#991b1b':d.haAVerificar>0||d.deficitRL>0?'#92400e':'#166534'}">
-            ${d.haAVerificar>0&&d.asvBase?'Situação de Não Conformidade — Ação Recomendada':d.haAVerificar>0?'Pendente de Verificação — confirmar ASV (SINAFLOR)':d.deficitRL>0?'Regularização Pendente':'Situação Regular'}
+          <tr><th colspan="2" style="background:${!d.prodesCarregado||d.haAVerificar>0||d.deficitRL>0?'#92400e':'#166534'}">
+            ${!d.prodesCarregado?'Análise incompleta: PRODES não consultado':d.haAVerificar>0?'Pendente de verificação: confirmar a autorização (SINAFLOR)':d.deficitRL>0?'Reserva Legal a verificar':'Sem pendência nesta análise'}
           </th></tr>
-          <tr><td>Prioridade</td><td>${d.haAVerificar>0&&d.asvBase&&d.focosCorrelAnos.length?'🔴 Alta':d.haAVerificar>0?'🟡 Média':'🟢 Baixa'}</td></tr>
+          <tr><td>Prioridade</td><td>${!d.prodesCarregado?'Não definida':d.haAVerificar>0&&d.focosCorrelAnos.length?'Alta':d.haAVerificar>0?'Média':'Baixa'}</td></tr>
           <tr><td>Recomendação</td><td>${rec}</td></tr>
           ${d.embargosVigentes ? `<tr><td>Embargo</td><td><strong style="color:#dc2626">${d.embargosVigentes} embargo(s) vigente(s) sobre o imóvel — ver seção 1</strong></td></tr>` : ''}
-          ${d.nome_class==='Vermelho'?`<tr><td>Crédito rural</td><td>Art. 78-A CF: restrição aplicável até regularização</td></tr>`:''}
+          ${d.nome_class==='Vermelho'?`<tr><td>Crédito rural</td><td>Imóvel Vermelho no SICAR: verificar se há restrição (Art. 78-A)</td></tr>`:''}
         </table>
       </div>
 
@@ -1090,51 +1099,31 @@ function _htmlFolhasDetalhadas(d, cab, protocolo, idx, total, multi) {
 
 // ── Narrativa jurídica automática ─────────────────────────────────────────
 
+// O texto é o do painel do imóvel (cpnTextoAnalise, cpnReservaLegal, cpnRecomendacao em js/mapa-car-dados.js).
+// Não afirma crime, infração nem restrição de crédito: ver docs/car/textos-para-o-juridico.md.
 function _gerarNarrativaJuridica(d) {
-  const nome = `<strong>${_relEsc(d.nom_imovel)}</strong>`;
-  const total = `<strong>${_relF2(d.totalGeral_ha)} ha</strong>`;
-  const cons  = `<strong>${_relF2(d.haConsolidado)} ha</strong>`;
-  const pos   = `<strong>${_relF2(d.totalGeral_ha - d.haConsolidado)} ha</strong>`;
-  const aut   = `<strong>${_relF2(d.haAutorizado)} ha</strong>`;
-  const il    = `<strong>${_relF2(d.haAVerificar)} ha</strong>`;
-  const nFoc  = d.focosTotal;
-  const nCorr = d.focosCorrelAnos.length;
-
-  let sinaf = d.asvBase
-    ? `Dos ${pos} suprimidos após 2008, ${aut} possuem ASV vigente no SINAFLOR (Arts. 26-27, Lei 12.651/2012)${d.haAVerificar>0?` e ${il} não possuem autorização localizada`:'.'}`
-    : `Dos ${pos} suprimidos após 2008, nenhuma autorização de supressão (ASV) foi localizada na base local — situação a verificar junto ao IBAMA/SEMA-AC (Arts. 26-27, Lei 12.651/2012).`;
-
-  let focoTxt = nFoc > 0
-    ? `Foram detectados <strong>${nFoc}</strong> focos de calor dentro do imóvel${d.focosMin?` entre ${d.focosMin} e ${d.focosMax}`:''}${nCorr>0?`, com <strong>correlação temporal em ${nCorr} ano(s)</strong> com polígonos de desmatamento PRODES — indício de incêndio associado a supressão ${d.asvBase?'ilegal':'a verificar'}`:'.'}`
-    : 'Não foram detectados focos de calor históricos dentro do imóvel na base atual.';
-
-  let rlTxt = d.rlArt67
-    ? `Por se tratar de pequena propriedade rural (≤4 módulos fiscais), aplica-se o <strong>Art. 67 da Lei 12.651/2012</strong>: a Reserva Legal corresponde à vegetação nativa existente em 22/07/2008, sem exigência de recomposição.`
-    : d.deficitRL > 0
-      ? `O imóvel apresenta <strong>déficit estimado de Reserva Legal de ${_relF2(d.deficitRL)} ha</strong> (exigência: 80% = ${_relF2(d.exigenciaRL)} ha — Art. 12, I, CF).`
-      : `A cobertura remanescente estimada atende à exigência de Reserva Legal de 80% (Art. 12, I, CF).`;
-
-  let sicarTxt = d.nome_class === 'Vermelho'
-    ? `O imóvel está classificado como <strong>Vermelho</strong> no SICAR — <strong>Art. 78-A CF: restrição de crédito rural aplicável</strong>.`
-    : `O imóvel está classificado como <strong>${_relEsc(d.nome_class)}</strong> no SICAR.`;
-
-  return `${nome} (${_relEsc(d.cod_imovel)}) possui ${total} de desmatamento detectado pelo PRODES/INPE. Desses, ${cons} foram suprimidos antes de 22/07/2008 (área consolidada — Art. 61-A, Lei 12.651/2012). ${sinaf}<br><br>${focoTxt}<br><br>${sicarTxt} ${rlTxt}`;
+  const nome = d.nom_imovel === d.cod_imovel ? `Imóvel <strong>${_relEsc(d.cod_imovel)}</strong>` : `<strong>${_relEsc(d.nom_imovel)}</strong> (${_relEsc(d.cod_imovel)})`;
+  if (!d.analise) return `${nome}: não foi possível consultar o PRODES. A falta do dado não quer dizer que não houve desmatamento.`;
+  const rl = cpnReservaLegal(d.analise);
+  const sicar = d.nome_class && d.nome_class !== '—' ? `Classificação no SICAR (planilha de agosto de 2025): <strong>${_relEsc(d.nome_class)}</strong>. ` : '';
+  return [nome + '.', ...cpnTextoAnalise(d.analise).map(_relEsc), `${sicar}Reserva Legal: ${_relEsc(rl.texto.charAt(0).toLowerCase() + rl.texto.slice(1))}. ${_relEsc(rl.sub)}.`].join('<br><br>');
 }
 
-function _gerarRecomendacao(d) {
-  if (!d.prodesCarregado) return 'Carregar dados PRODES antes de gerar o relatório para análise completa.';
-  if (d.totalGeral_ha === 0) return 'Imóvel sem registro de desmatamento no PRODES — manter monitoramento periódico.';
-  if (d.haAVerificar > 0 && d.focosCorrelAnos.length > 0)
-    return d.asvBase
-      ? `Instaurar procedimento administrativo — desmatamento ilegal correlacionado com focos de calor (Arts. 38 e 50 CF). Verificar necessidade de embargo e PRA (Arts. 59-68 CF)${d.nome_class==='Vermelho'?' · Restrição de crédito rural (Art. 78-A CF)':''}.`
-      : `Priorizar verificação de ASV no SINAFLOR e fiscalização in loco — supressão pós-2008 correlacionada com focos de calor (a confirmar). Avaliar embargo/PRA (Arts. 59-68 CF)${d.nome_class==='Vermelho'?' · Art. 78-A CF':''}.`;
-  if (d.haAVerificar > 0)
-    return `Verificar ASVs vigentes no SINAFLOR${d.asvBase?'':' (base local vazia)'}. Desmatamento pós-2008 sem autorização configura infração (Art. 38 CF). Avaliar PRA (Arts. 59-68 CF).`;
-  if (d.deficitRL > 0 && !d.pequenaPropriedade)
-    return `Déficit de Reserva Legal de ${_relF2(d.deficitRL)} ha — recomposição obrigatória (Art. 66 CF).`;
-  if (d.nome_class === 'Vermelho')
-    return 'Imóvel Vermelho no SICAR — regularização obrigatória para acesso ao crédito rural (Art. 78-A CF). Orientar adesão ao PRA.';
-  return 'Regularização em andamento. Monitorar prazo de adesão ao PRA e recomposição de Reserva Legal.';
+const _gerarRecomendacao = d => _relEsc(cpnRecomendacao(d.analise));
+
+// Cartões que dependem de consulta: sem resposta, "não consultado", nunca zero
+function _relKpiProdes(d) {
+  if (!d.prodesCarregado) return '<div class="rel-kpi kpi-lrnj"><div class="kl">Supressão total detectada</div><div class="kv">?</div><div class="ks">PRODES não consultado</div></div>';
+  return `<div class="rel-kpi ${d.totalGeral_ha > 0 ? 'kpi-verm' : 'kpi-verde'}"><div class="kl">Supressão total detectada</div><div class="kv">${_relF2(d.totalGeral_ha)}<span style="font-size:9px"> ha</span></div><div class="ks">PRODES/INPE · ${_relPct(d.totalGeral_ha, d.area_ha)}% · inclui consolidado</div></div>`;
+}
+function _relKpiRL(d) {
+  if (!d.prodesCarregado && !d.rlArt67) return '<div class="rel-kpi kpi-lrnj"><div class="kl">Déficit Reserva Legal</div><div class="kv">?</div><div class="ks">depende do PRODES</div></div>';
+  return `<div class="rel-kpi ${d.rlArt67 || d.deficitRL <= 0 ? 'kpi-verde' : 'kpi-verm'}"><div class="kl">Déficit Reserva Legal</div><div class="kv">${d.rlArt67 ? 'N/A' : _relF2(d.deficitRL)}<span style="font-size:9px">${d.rlArt67 ? '' : ' ha'}</span></div><div class="ks">${d.rlArt67 ? 'Art. 67 — pequena propr.' : 'Exig. 80% = ' + _relF2(d.exigenciaRL) + ' ha'}</div></div>`;
+}
+function _relKpiFocos(d) {
+  if (d.focosErro) return '<div class="rel-kpi kpi-lrnj"><div class="kl">Focos de calor</div><div class="kv">?</div><div class="ks">não consultados</div></div>';
+  const anos = d.focosMin && d.focosMax ? (d.focosMin === d.focosMax ? d.focosMin : d.focosMin + '–' + d.focosMax) : '—';
+  return `<div class="rel-kpi ${d.focosTotal > 0 ? 'kpi-lrnj' : 'kpi-verde'}"><div class="kl">Focos de calor</div><div class="kv">${d.focosTotal}</div><div class="ks">${anos}</div></div>`;
 }
 
 // ── Laudo de UC ───────────────────────────────────────────────────────────
@@ -1458,7 +1447,7 @@ async function _inicializarMapasRelatorio(imoveis, multi, dadosUC) {
         legenda: [{ simbolo: 'rect', cor: '#c2410c', opacidade: 0.4, label: 'Desmatamento até 2007 (consolidado)' }] })
       if (d.geojsonFeatAnual.length) grupos.push({ rotulo: 'PRODES anual', fonte: 'PRODES/INPE',
         desenhos: folDesenhos({ type: 'FeatureCollection', features: d.geojsonFeatAnual }, f => { const cor = f.properties?.clf?.cor || '#dc2626'; return { cor, preenchimento: cor, opacidade: 0.5, espessura: 0.2 } }),
-        legenda: _LEG_DET.filter(x => x.color !== 'car' && x.color !== '#c2410c').map(x => ({ simbolo: 'rect', cor: x.color, opacidade: 0.5, label: x.label })) })
+        legenda: _LEG_DET.filter(x => x.color !== 'car').map(x => ({ simbolo: 'rect', cor: x.color, opacidade: 0.5, label: x.label })) })
       grupos.push(_relGrupoCAR(geomCar))
       grupos.push(..._relGruposCamadas(camadasSel))
       tarefas.push(_relDesenharQuadro(`rel-mapa-det-${codKey}`, { bbox: d.bbox, grupos, localizacao: true, titulo: 'Detalhe do imóvel ' + d.cod_imovel }))
@@ -1509,13 +1498,19 @@ async function _abrirPreviewRelatorio() {
 
   if (_relEscopo === 'uc') {
     const ucNome = _carUCAtual;
-    if (!ucNome || ucNome.startsWith('Consulta:')) { toast('Nenhuma UC selecionada.', 'warning'); return; }
+    if (!_relEhUC(ucNome)) { toast('Nenhuma UC selecionada.', 'warning'); return; }
     dadosUC = await _montarDadosLaudoUC(ucNome);
     if (!dadosUC) { toast('Não foi possível montar o laudo da UC.', 'error'); return; }
     html = await _gerarHTMLRelatorio([], _relModo, cab, protocolo, dadosUC);
   } else {
-    const imovelFeats = _relColetarImoveis();
+    const imovelFeats = await _relColetarImoveis();
     if (!imovelFeats.length) { toast('Nenhum imóvel selecionado.', 'warning'); return; }
+    // o relatório busca sozinho o que ainda não foi consultado (antes pedia para abrir a aba do PRODES)
+    const varios = imovelFeats.length > 1;
+    _analiseLoteCancel = false;
+    if (varios) cpnProgresso(imovelFeats.length, 'Preparando o relatório', 'Cadastro, desmatamento, autorizações e focos de cada imóvel.');
+    try { await cpnPrepararVarios(imovelFeats, varios ? cpnProgressoAndar : null, () => _analiseLoteCancel); } finally { if (varios) cpnProgressoFim(); }
+    if (_analiseLoteCancel) { toast('Relatório cancelado.', 'info'); return; }
     dadosList = await Promise.all(imovelFeats.map(_montarDadosRelatorio));
     html = await _gerarHTMLRelatorio(dadosList, _relModo, cab, protocolo, null);
   }

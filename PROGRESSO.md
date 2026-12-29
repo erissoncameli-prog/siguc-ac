@@ -5,6 +5,13 @@
 
 ## Estado atual — 29/12/2026
 
+- **Painel do imóvel do CAR no Mapa das UCs refeito (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, FALTA o "sim" do dono para ir à `main`)**: o dono aprovou as cinco
+  recomendações da proposta. Três abas, no formato do "Neste ponto"; zona de manejo na mesma moldura. Corrigidos no painel e no PDF: focos (o PDF saía sempre com zero), "Dentro da
+  UC: Não" ao carregar por município, busca do cadastro que não terminava, base de autorizações, situação, pequena propriedade, falha do INPE que virava "sem desmatamento".
+  Regra no `CLAUDE.md`. Sem banco e sem app de campo.
+  **Só o dono pode**: mandar `docs/car/textos-para-o-juridico.md` ao Jurídico.
+  **Etapa 2, com novo "sim"**: janelas Consultar, Configurar e Gerar relatório, e o painel de análise de alerta (visual antigo; a Consultar ainda mostra a situação da planilha).
+  **Achado, não mudado**: o laudo em PDF mostra o CPF inteiro do titular; no resto do sistema ele sai com parte escondida.
 - **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
