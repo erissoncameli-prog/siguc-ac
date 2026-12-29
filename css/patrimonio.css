@@ -73,3 +73,45 @@ body.mesa .main-content :is(.pat-lista, .pat-cx) .table-wrap thead th { font-siz
   .pat-item { grid-template-columns: minmax(0, 1fr) auto; } .pat-barra { grid-column: 1 / -1; grid-row: 2; } span:empty:not(.pat-barra) + b { grid-column: 2; }
   .pat-fotos .btn, .pat-linha .btn, button.pat-lk { min-height: 44px; }
 }
+
+/* ── Inventário: cartões, conferência e resultado. Prefixos pin- e pcf- ── */
+.pin-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 14px; }
+.pin-cartao, .pin-vazio { padding: 16px 18px; min-width: 0; } .pin-cartao h3, .pin-vazio h3 { margin: 0; font-size: 16px; font-weight: 700; } .pin-vazio p { margin: 6px 0 0; max-width: 62ch; font-size: 14px; line-height: 1.5; color: var(--txt-2); }
+body.mesa .pin-nota { margin-top: 14px; font-size: 13.5px; }
+.pin-tit { margin: 20px 0 10px; font-size: 15px; font-weight: 700; }
+.pin-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; } .pin-cab > :first-child { min-width: 0; overflow-wrap: anywhere; } .pin-cab span { font-size: 13px; font-weight: 600; }
+.pin-barra { height: 8px; margin: 10px 0 0; border-radius: 4px; background: var(--sup-2); box-shadow: inset 0 0 0 1px var(--lin); overflow: hidden; } .pin-barra i { display: block; height: 100%; border-radius: 4px; background: var(--pri-600); }
+.pin-frase { margin: 8px 0 10px; font-size: 13.5px; line-height: 1.45; color: var(--txt); }
+.pam .pin-cartao { margin-bottom: 10px; } .pam .pin-cartao .btn { min-height: 44px; }
+
+.pcf { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.pcf h2 { margin: 0; font-size: 20px; font-weight: 700; } .pcf h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.pcf-topo, .pcf-ler, .pcf-lista, .pcf-fim, .pcf-parte { padding: 16px 18px; min-width: 0; }
+.pcf-topo > .imt-meta { margin: 0 0 2px; } .pcf-prog { margin: 10px 0 0; font-size: 14px; color: var(--txt); } .pcf-prog b { font-variant-numeric: tabular-nums; } .pcf-topo > .imt-btn-ouro { margin-top: 12px; min-height: 48px; }
+.pcf-mais { margin-top: 10px; } .pcf-mais > summary, .pcf-dobra > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font: 700 14px var(--font-sans); color: var(--txt); cursor: pointer; list-style: none; }
+.pcf-mais > summary::-webkit-details-marker, .pcf-dobra > summary::-webkit-details-marker { display: none; } .pcf-mais > summary svg, .pcf-dobra > summary svg { width: 16px; height: 16px; transition: transform .15s; }
+.pcf-gente { margin: 4px 0 10px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; color: var(--txt); } .pcf-mais .imt-evs { margin-top: 14px; }
+#pcf-aviso:empty { display: none; } #pcf-aviso { display: grid; gap: 10px; } #pcf-aviso p { margin: 0; } #pcf-aviso ul { margin: 6px 0 0; padding-left: 18px; } .pcf-trava .imt-docs { margin-top: 8px; }
+.pcf-cols { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 14px; align-items: start; } .pcf-cols.so { grid-template-columns: minmax(0, 1fr); }
+.pcf-dir { display: grid; gap: 14px; min-width: 0; } #pcf-fim:empty { display: none; }
+.pcf-ler { display: grid; gap: 12px; position: sticky; top: 76px; grid-template-columns: minmax(0, 1fr); } .pcf-ler > .btn { min-height: 48px; justify-content: center; }
+.pcf-cam { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-ctl); overflow: hidden; background: #000; } .pcf-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pcf-mira { position: absolute; top: 12%; bottom: 12%; left: 50%; aspect-ratio: 1; transform: translateX(-50%); border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .3); pointer-events: none; }
+.pcf-num > div { display: flex; gap: 8px; } .pcf-num input { min-width: 0; font-size: 16px; } .pcf-num .btn { min-height: 44px; flex: none; }
+.pcf-ult { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: var(--r-ctl); background: var(--sup-2); font-size: 14px; line-height: 1.45; color: var(--txt); box-shadow: inset 0 0 0 2px var(--sucesso); } .pcf-ult.ruim { box-shadow: inset 0 0 0 2px var(--erro); } .pcf-ult.ja { box-shadow: inset 0 0 0 2px var(--lin-2, var(--lin)); }
+.pcf-ult > div { min-width: 0; overflow-wrap: anywhere; } .pcf-ult p { margin: 2px 0 0; } .pcf-ult img { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.pcf-aj { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } body.mesa .pcf-aj .mesa-chip { min-height: 40px; }
+.pcf-fim p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.45; color: var(--txt); } .pcf-fim .btn { min-height: 48px; }
+.pcf-lista .mesa-chips { margin-bottom: 10px; } .pcf-lista h4 { margin: 16px 0 4px; font-size: 13.5px; font-weight: 700; color: var(--txt-2); }
+.pcf-itens { margin: 0; padding: 0; list-style: none; } .pcf-itens li { border-top: 1px solid var(--lin); }
+.pcf-item { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; width: 100%; min-height: 52px; padding: 8px 4px; border: 0; background: none; font: 400 14px/1.4 var(--font-sans); color: var(--txt); text-align: left; } button.pcf-item { cursor: pointer; } button.pcf-item:hover { background: var(--sup-2); }
+.pcf-nome { min-width: 0; overflow-wrap: anywhere; } .pcf-nome b { font-weight: 600; } .pcf-nome .imt-meta { display: block; } .pcf-item > span:last-child:not(.pcf-nome) { flex: none; max-width: 45%; font-size: 13px; text-align: right; }
+.pcf-ver { width: 100%; margin-top: 10px; justify-content: center; } .pcf-vazio { margin: 14px 0 4px; font-size: 14px; color: var(--txt-2); }
+.pcf .cad-itens li > .pcf-mini { flex: 0 0 56px; } .pcf .cad-itens li > .pcf-mini + span { flex: 1; min-width: 0; } .pcf-mini img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; display: block; }
+.pcf-parte { margin-bottom: 14px; } .pcf-grupo { padding: 14px 0 4px; border-top: 1px solid var(--lin); } .pcf-grupo h4 { margin: 0 0 2px; font-size: 14.5px; font-weight: 700; color: var(--txt); } .pcf-dobra { border-top: 1px solid var(--lin); } .pcf .cad-dir { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.pcf-ler > div > .imt-rot, .pcf-num > .imt-rot { margin-top: 0; }
+@media (max-width: 640px) { .pcf .cad-itens li { flex-wrap: wrap; } .pcf .cad-itens li > span:not(.cad-dir):not(.pcf-mini) { flex: 1 1 70%; } .pcf .cad-dir { max-width: 100%; justify-content: flex-start; } }
+@media (max-width: 900px) {
+  .pcf-cols { grid-template-columns: minmax(0, 1fr); } .pcf-ler { position: static; }
+  .pcf .btn, .pcf .pat-lk, .pcf .form-control, body.mesa .pcf .mesa-chip { min-height: 44px; }
+}

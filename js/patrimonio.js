@@ -118,7 +118,8 @@ function patSit(d, hoje) {
   return PAT_SITUACAO[d.situacao]
 }
 
-function patDef(hoje) {
+// inventariou: já houve inventário; antes disso o filtro diria "nunca" de todos
+function patDef(hoje, inventariou) {
   const vez = d => patVez(d, hoje()), projs = d => [d.compra, ...(d.usos || [])].filter(Boolean)
   const PV = Object.fromEntries(Object.entries(PAT_VEZ).map(([k, v]) => [k, v]))
   return {
@@ -131,6 +132,7 @@ function patDef(hoje) {
       pessoa: { titulo: 'Com quem', todos: 'Todos', valor: d => d.responsavel && d.responsavel.id, nome: d => d.responsavel && d.responsavel.nome, sem: 'Com ninguém' },
       modulo: { titulo: 'Usado em', todos: 'Todos', valor: d => d.uso && d.uso.modulo, nome: d => PAT_MODULO[d.uso.modulo].nome, sem: 'Nenhum módulo' },
       local: { titulo: 'Lugar', todos: 'Todos', valor: d => d.local_id, nome: d => d.local, sem: 'Sem lugar' },
+      ...(inventariou ? { inventario: { titulo: 'Inventário', todos: 'Todos', valor: d => patDoPlano(d) || patAvulso(d) ? 'nao_se_aplica' : !d.conferido_em ? 'nunca' : d.conferido_em >= String(Number(hoje().slice(0, 4)) - 1) + hoje().slice(4) ? 'ano' : 'antigo', nome: (d, v) => ({ ano: 'Conferidos há menos de 1 ano', antigo: 'Conferidos há mais de 1 ano', nunca: 'Nunca conferidos', nao_se_aplica: 'Ainda sem ficha' }[v]) } } : {}),
     },
     marcas: {
       nota: { rotulo: 'Falta a nota fiscal', vale: d => !!d.nota_pendente && patVivo(d) },
@@ -208,4 +210,4 @@ const patHoje = u => u && u.com ? `${u.com}${u.ate ? `, até ${patDia(u.ate)}` :
 // Cada unidade com o próprio número: "SEMA-000012" → posição do bem na lista, ou o código vindo do QR
 const patCodigo = t => { const m = /SEMA-?0*(\d+)/i.exec(String(t || '')); return m ? 'SEMA-' + m[1].padStart(6, '0') : '' }
 
-if (typeof module !== 'undefined') module.exports = { patMotivosBaixa, patSolto, PAT_OCORRENCIA, PAT_BAIXA, PAT_VEZ, PAT_SITUACAO, PAT_MODULO, patLinhasAvulsas, patAvulsoDaLinha, patHoje, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }
+if (typeof module !== 'undefined') module.exports = { patQtd, PAT_CONDICAO, patMotivosBaixa, patSolto, PAT_OCORRENCIA, PAT_BAIXA, PAT_VEZ, PAT_SITUACAO, PAT_MODULO, patLinhasAvulsas, patAvulsoDaLinha, patHoje, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }

@@ -106,6 +106,44 @@
 
  
 
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
 {
     "fundo": {
         "meus": {
@@ -117,6 +155,8 @@
             "termos": [
             ],
             "devolvidos": [
+            ],
+            "inventarios": [
             ]
         },
         "dados": {
@@ -189,6 +229,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -242,6 +283,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -289,6 +331,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -332,6 +375,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -379,6 +423,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -429,6 +474,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -472,6 +518,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -535,6 +582,7 @@
                         "id": "00000000-0000-0000-0000-000000000006",
                         "nome": "Bia Castro"
                     },
+                    "conferido_em": null,
                     "devolver_ate": "2026-12-10",
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -628,6 +676,8 @@
                 }
             ],
             "avulsos": [
+            ],
+            "setores": [
             ],
             "oficinas": [
             ],
@@ -728,6 +778,8 @@
                     "residual_pct": 10.00,
                     "vida_util_meses": 180
                 }
+            ],
+            "inventarios": [
             ]
         },
         "detalhes": {
@@ -847,6 +899,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -971,6 +1024,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -1095,6 +1149,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -1209,6 +1264,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -1339,6 +1395,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -1472,6 +1529,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -1580,6 +1638,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -1732,6 +1791,7 @@
                     "nome": "Bia Castro"
                 },
                 "adquirido_em": "2026-09-01",
+                "conferido_em": null,
                 "devolver_ate": "2026-12-10",
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -1797,6 +1857,8 @@
             "termos": [
             ],
             "devolvidos": [
+            ],
+            "inventarios": [
             ]
         },
         "dados": {
@@ -1868,6 +1930,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -1921,6 +1984,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -1968,6 +2032,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -2011,6 +2076,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -2058,6 +2124,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -2108,6 +2175,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -2151,6 +2219,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -2214,6 +2283,7 @@
                         "id": "00000000-0000-0000-0000-000000000006",
                         "nome": "Bia Castro"
                     },
+                    "conferido_em": null,
                     "devolver_ate": "2026-12-10",
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -2259,6 +2329,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -2295,6 +2366,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -2340,6 +2412,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -2382,6 +2455,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -2431,6 +2505,7 @@
                         "id": "00000000-0000-0000-0000-000000000006",
                         "nome": "Bia Castro"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -2474,6 +2549,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Máquinas e equipamentos diversos"
@@ -2517,6 +2593,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Celulares, rádios e GPS"
@@ -2559,6 +2636,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -2717,6 +2795,18 @@
                     "quantidade": 3
                 }
             ],
+            "setores": [
+                {
+                    "id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+                    "nome": "Departamento de Biodiversidade",
+                    "sigla": "DEBIO"
+                },
+                {
+                    "id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+                    "nome": "Departamento de UCs",
+                    "sigla": "DEUC"
+                }
+            ],
             "oficinas": [
                 "Assistência Exemplo",
                 "Eletrônica Exemplo"
@@ -2818,6 +2908,8 @@
                     "residual_pct": 10.00,
                     "vida_util_meses": 180
                 }
+            ],
+            "inventarios": [
             ]
         },
         "detalhes": {
@@ -2946,6 +3038,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -3079,6 +3172,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -3212,6 +3306,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -3326,6 +3421,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -3465,6 +3561,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -3607,6 +3704,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -3715,6 +3813,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -3876,6 +3975,7 @@
                     "nome": "Bia Castro"
                 },
                 "adquirido_em": "2026-09-01",
+                "conferido_em": null,
                 "devolver_ate": "2026-12-10",
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -4008,6 +4108,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-10-05",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -4115,6 +4216,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-10-05",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -4272,6 +4374,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -4410,6 +4513,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-06-30",
                 "titularidade": null,
@@ -4590,6 +4694,7 @@
                     "nome": "Bia Castro"
                 },
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -4748,6 +4853,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -4960,6 +5066,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -5123,6 +5230,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -5142,6 +5250,8 @@
             "termos": [
             ],
             "devolvidos": [
+            ],
+            "inventarios": [
             ]
         },
         "dados": {
@@ -5213,6 +5323,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -5266,6 +5377,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -5313,6 +5425,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -5356,6 +5469,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -5403,6 +5517,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -5453,6 +5568,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -5496,6 +5612,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -5559,6 +5676,7 @@
                         "id": "00000000-0000-0000-0000-000000000006",
                         "nome": "Bia Castro"
                     },
+                    "conferido_em": null,
                     "devolver_ate": "2026-12-10",
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -5604,6 +5722,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -5640,6 +5759,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -5685,6 +5805,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -5727,6 +5848,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -5776,6 +5898,7 @@
                         "id": "00000000-0000-0000-0000-000000000006",
                         "nome": "Bia Castro"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -5819,6 +5942,7 @@
                     "pede_serie": false,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Máquinas e equipamentos diversos"
@@ -5862,6 +5986,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Celulares, rádios e GPS"
@@ -5904,6 +6029,7 @@
                     "pede_serie": true,
                     "tombamento": null,
                     "responsavel": null,
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -6062,6 +6188,18 @@
                     "quantidade": 3
                 }
             ],
+            "setores": [
+                {
+                    "id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+                    "nome": "Departamento de Biodiversidade",
+                    "sigla": "DEBIO"
+                },
+                {
+                    "id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+                    "nome": "Departamento de UCs",
+                    "sigla": "DEUC"
+                }
+            ],
             "oficinas": [
                 "Assistência Exemplo",
                 "Eletrônica Exemplo"
@@ -6163,6 +6301,8 @@
                     "residual_pct": 10.00,
                     "vida_util_meses": 180
                 }
+            ],
+            "inventarios": [
             ]
         },
         "detalhes": {
@@ -6291,6 +6431,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -6424,6 +6565,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -6557,6 +6699,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -6671,6 +6814,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -6810,6 +6954,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -6952,6 +7097,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -7060,6 +7206,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -7221,6 +7368,7 @@
                     "nome": "Bia Castro"
                 },
                 "adquirido_em": "2026-09-01",
+                "conferido_em": null,
                 "devolver_ate": "2026-12-10",
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -7353,6 +7501,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-10-05",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -7460,6 +7609,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-10-05",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -7617,6 +7767,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -7755,6 +7906,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-06-30",
                 "titularidade": null,
@@ -7935,6 +8087,7 @@
                     "nome": "Bia Castro"
                 },
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -8093,6 +8246,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -8305,6 +8459,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -8468,6 +8623,7 @@
                 ],
                 "responsavel": null,
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -8618,6 +8774,7 @@
                         "nome": "Tiago Melo"
                     },
                     "adquirido_em": "2026-05-04",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -8678,6 +8835,7 @@
                     "valor_hoje": 9251.66,
                     "responsavel": null,
                     "adquirido_em": "2026-05-04",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -8732,6 +8890,7 @@
                     "valor_hoje": 9251.68,
                     "responsavel": null,
                     "adquirido_em": "2026-05-04",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -8782,6 +8941,7 @@
                     "valor_hoje": 1900.00,
                     "responsavel": null,
                     "adquirido_em": "2026-08-10",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -8836,6 +8996,7 @@
                     "valor_hoje": 1900.00,
                     "responsavel": null,
                     "adquirido_em": "2026-08-10",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -8893,6 +9054,7 @@
                         "nome": "Tiago Melo"
                     },
                     "adquirido_em": "2026-08-10",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -8943,6 +9105,7 @@
                     "valor_hoje": 1900.00,
                     "responsavel": null,
                     "adquirido_em": "2026-08-10",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -9013,6 +9176,7 @@
                         "nome": "Bia Castro"
                     },
                     "adquirido_em": "2026-09-01",
+                    "conferido_em": null,
                     "devolver_ate": "2026-12-10",
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -9065,6 +9229,7 @@
                     "valor_hoje": 900.00,
                     "responsavel": null,
                     "adquirido_em": "2026-10-05",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -9117,6 +9282,7 @@
                         "nome": "Tiago Melo"
                     },
                     "adquirido_em": "2026-07-01",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -9166,6 +9332,7 @@
                     "valor_hoje": 2716.00,
                     "responsavel": null,
                     "adquirido_em": "2026-07-01",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -9222,6 +9389,7 @@
                         "nome": "Bia Castro"
                     },
                     "adquirido_em": "2026-07-01",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -9272,6 +9440,7 @@
                     "valor_hoje": 679.00,
                     "responsavel": null,
                     "adquirido_em": "2026-07-01",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Máquinas e equipamentos diversos"
@@ -9322,6 +9491,7 @@
                     "valor_hoje": 0,
                     "responsavel": null,
                     "adquirido_em": "2026-07-01",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Celulares, rádios e GPS"
@@ -9371,6 +9541,7 @@
                     "valor_hoje": 873.00,
                     "responsavel": null,
                     "adquirido_em": "2026-07-01",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -9451,6 +9622,7 @@
                         "nome": "Bia Castro"
                     },
                     "adquirido_em": "2026-09-01",
+                    "conferido_em": null,
                     "devolver_ate": "2026-12-10",
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -9537,6 +9709,7 @@
                         "nome": "Tiago Melo"
                     },
                     "adquirido_em": "2026-05-04",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -9597,6 +9770,7 @@
                     "valor_hoje": 9251.66,
                     "responsavel": null,
                     "adquirido_em": "2026-05-04",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -9651,6 +9825,7 @@
                     "valor_hoje": 9251.68,
                     "responsavel": null,
                     "adquirido_em": "2026-05-04",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -9701,6 +9876,7 @@
                     "valor_hoje": 1900.00,
                     "responsavel": null,
                     "adquirido_em": "2026-08-10",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -9755,6 +9931,7 @@
                     "valor_hoje": 1900.00,
                     "responsavel": null,
                     "adquirido_em": "2026-08-10",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -9812,6 +9989,7 @@
                         "nome": "Tiago Melo"
                     },
                     "adquirido_em": "2026-08-10",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -9862,6 +10040,7 @@
                     "valor_hoje": 1900.00,
                     "responsavel": null,
                     "adquirido_em": "2026-08-10",
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -9932,6 +10111,7 @@
                         "nome": "Bia Castro"
                     },
                     "adquirido_em": "2026-09-01",
+                    "conferido_em": null,
                     "devolver_ate": "2026-12-10",
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -10064,6 +10244,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -10119,6 +10300,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -10188,6 +10370,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -10259,6 +10442,8 @@
                     "observacao": "Sem marcas",
                     "recebido_por": "Paula Patrimônio"
                 }
+            ],
+            "inventarios": [
             ]
         },
         "dados": {
@@ -10330,6 +10515,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Computadores e informática"
@@ -10380,6 +10566,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": true,
                     "categoria_nome": "Mobiliário"
@@ -10425,6 +10612,7 @@
                         "id": "00000000-0000-0000-0000-000000000003",
                         "nome": "Tiago Melo"
                     },
+                    "conferido_em": null,
                     "devolver_ate": null,
                     "nota_pendente": false,
                     "categoria_nome": "Áudio, vídeo e foto"
@@ -10453,6 +10641,8 @@
                 }
             ],
             "avulsos": [
+            ],
+            "setores": [
             ],
             "oficinas": [
             ],
@@ -10553,6 +10743,8 @@
                     "residual_pct": 10.00,
                     "vida_util_meses": 180
                 }
+            ],
+            "inventarios": [
             ]
         },
         "detalhes": {
@@ -10662,6 +10854,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-05-04",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": "2027-05-02",
                 "titularidade": "a_confirmar",
@@ -10785,6 +10978,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-08-10",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": "a_confirmar",
@@ -10923,6 +11117,7 @@
                     "nome": "Tiago Melo"
                 },
                 "adquirido_em": "2026-07-01",
+                "conferido_em": null,
                 "devolver_ate": null,
                 "garantia_ate": null,
                 "titularidade": null,
@@ -11278,5 +11473,2892 @@
             "observacao": "Sem marcas",
             "recebido_por": "Paula Patrimônio"
         }
+    },
+    "inventario": {
+        "aberto_gestora": {
+            "eu": "00000000-0000-0000-0000-000000000015",
+            "id": "00000000-0000-4000-9000-000000000001",
+            "ato": "Portaria Exemplo nº 1/2026",
+            "hash": "",
+            "pode": {
+                "editar": true,
+                "enviar": true,
+                "reabrir": false,
+                "cancelar": true,
+                "conferir": false,
+                "resolver": true
+            },
+            "itens": [
+                {
+                    "em": "2026-12-14T13:01:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000004",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "frase": "Adquirido com recursos do Fundo Amazônia",
+                    "local": "Sala 3, sede",
+                    "serie": "SN-001",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000001",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Computadores e informática",
+                    "com_outra": "Vigia do turno da noite",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": true,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000008",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "serie": "SN-002",
+                    "codigo": "SEMA-000002",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000012",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "codigo": "SEMA-000003",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:04:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000016",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000004",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:05:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000020",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000005",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "observacao": "Tecido rasgado",
+                    "achado_nome": "Garagem",
+                    "achado_local": "00000000-0000-4000-a000-000000000117",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "regular"
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000024",
+                    "com": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000006",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Mobiliário",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000028",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000007",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Mobiliário",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000032",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
+                    "nome": "Drone com câmera térmica",
+                    "novo": false,
+                    "local": "Base do Lago do Amapá",
+                    "serie": "DR-9",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000008",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "ausente": "Emprestado a Bia Castro até 10/12/2026",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000003",
+                    "situacao": "emprestado",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Áudio, vídeo e foto",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000036",
+                    "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
+                    "nome": "GPS de mão",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000009",
+                    "ausente": "Com Mario Monitor, pela retirada no aplicativo",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Computadores e informática",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:11:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000072",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Câmera fotográfica",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CAM-1",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000011",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "furto",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000075",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Projetor",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "PRJ-1",
+                    "codigo": "SEMA-000012",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "defeito",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000078",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Impressora",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "IMP-1",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000013",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "ausente": "No conserto, em Assistência Exemplo, até 11/12/2026",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Computadores e informática",
+                    "oc_aberta": "defeito",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000081",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Bebedouro",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000014",
+                    "ausente": "Baixa pedida (BX-0002)",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Máquinas e equipamentos diversos",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:15:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000084",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Celular",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CEL-1",
+                    "codigo": "SEMA-000015",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": false,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "baixado",
+                    "categoria": "Celulares, rádios e GPS",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000087",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Caixa de som",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "SOM-1",
+                    "codigo": "SEMA-000016",
+                    "condicao": "inservivel",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "acidente",
+                    "sem_etiqueta": false
+                }
+            ],
+            "prazo": "2026-12-22",
+            "total": 14,
+            "assina": false,
+            "codigo": "INV-0001",
+            "escopo": "tudo",
+            "locais": [
+                {
+                    "id": "00000000-0000-4000-a000-000000000003",
+                    "nome": "Base do Lago do Amapá"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000001",
+                    "nome": "Depósito da sede"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000117",
+                    "nome": "Garagem"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000002",
+                    "nome": "Sala 3, sede"
+                }
+            ],
+            "membro": false,
+            "titulo": "Inventário anual de 2026",
+            "achados": 4,
+            "eu_nome": "Paula Patrimônio",
+            "integro": true,
+            "ausentes": 4,
+            "comissao": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo",
+                    "preside": true,
+                    "assinou_em": null
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "nome": "Bia Castro",
+                    "preside": false,
+                    "assinou_em": null
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000014",
+                    "nome": "Dora da DAF",
+                    "preside": false,
+                    "assinou_em": null
+                }
+            ],
+            "situacao": "aberto",
+            "aberto_em": "2026-12-07T14:00:00+00:00",
+            "historico": [
+                {
+                    "em": "2026-12-08T14:00:00+00:00",
+                    "autor": "Paula Patrimônio",
+                    "texto": "abriu o inventário, com 14 bens"
+                }
+            ],
+            "sem_ficha": 2,
+            "aberto_por": "Paula Patrimônio",
+            "enviado_em": null,
+            "sem_acesso": 0,
+            "nao_achados": 0,
+            "concluido_em": null,
+            "escopo_texto": "Todos os bens",
+            "fora_da_lista": 1,
+            "achados_sem_ficha": [
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a1",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": "00000000-0000-4000-9000-000000000001/97402ab6-27b3-3d92-4708-79290786d71c.jpg",
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Ventilador de coluna cinza",
+                    "observacao": "Plaqueta antiga nº 88"
+                },
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a2",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": null,
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Cafeteira",
+                    "observacao": null
+                }
+            ]
+        },
+        "aberto_tecnico": {
+            "eu": "00000000-0000-0000-0000-000000000003",
+            "id": "00000000-0000-4000-9000-000000000001",
+            "ato": "Portaria Exemplo nº 1/2026",
+            "hash": "",
+            "pode": {
+                "editar": false,
+                "enviar": true,
+                "reabrir": false,
+                "cancelar": false,
+                "conferir": true,
+                "resolver": false
+            },
+            "itens": [
+                {
+                    "em": "2026-12-14T13:01:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000004",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "frase": "Adquirido com recursos do Fundo Amazônia",
+                    "local": "Sala 3, sede",
+                    "serie": "SN-001",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000001",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Computadores e informática",
+                    "com_outra": "Vigia do turno da noite",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": true,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000008",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "serie": "SN-002",
+                    "codigo": "SEMA-000002",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000012",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "codigo": "SEMA-000003",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:04:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000016",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000004",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:05:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000020",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000005",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "observacao": "Tecido rasgado",
+                    "achado_nome": "Garagem",
+                    "achado_local": "00000000-0000-4000-a000-000000000117",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "regular"
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000024",
+                    "com": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000006",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Mobiliário",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000028",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000007",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Mobiliário",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000032",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
+                    "nome": "Drone com câmera térmica",
+                    "novo": false,
+                    "local": "Base do Lago do Amapá",
+                    "serie": "DR-9",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000008",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "ausente": "Emprestado a Bia Castro até 10/12/2026",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000003",
+                    "situacao": "emprestado",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Áudio, vídeo e foto",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000036",
+                    "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
+                    "nome": "GPS de mão",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000009",
+                    "ausente": "Com Mario Monitor, pela retirada no aplicativo",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Computadores e informática",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:11:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000072",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Câmera fotográfica",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CAM-1",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000011",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "furto",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000075",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Projetor",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "PRJ-1",
+                    "codigo": "SEMA-000012",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "defeito",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000078",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Impressora",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "IMP-1",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000013",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "ausente": "No conserto, em Assistência Exemplo, até 11/12/2026",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Computadores e informática",
+                    "oc_aberta": "defeito",
+                    "sem_etiqueta": false
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000081",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Bebedouro",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000014",
+                    "ausente": "Baixa pedida (BX-0002)",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Máquinas e equipamentos diversos",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:15:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000084",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Celular",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CEL-1",
+                    "codigo": "SEMA-000015",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": false,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "baixado",
+                    "categoria": "Celulares, rádios e GPS",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "bem": "00000000-0000-4000-a000-000000000087",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Caixa de som",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "SOM-1",
+                    "codigo": "SEMA-000016",
+                    "condicao": "inservivel",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "acidente",
+                    "sem_etiqueta": false
+                }
+            ],
+            "prazo": "2026-12-22",
+            "total": 14,
+            "assina": false,
+            "codigo": "INV-0001",
+            "escopo": "tudo",
+            "locais": [
+                {
+                    "id": "00000000-0000-4000-a000-000000000003",
+                    "nome": "Base do Lago do Amapá"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000001",
+                    "nome": "Depósito da sede"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000117",
+                    "nome": "Garagem"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000002",
+                    "nome": "Sala 3, sede"
+                }
+            ],
+            "membro": true,
+            "titulo": "Inventário anual de 2026",
+            "achados": 4,
+            "eu_nome": "Tiago Melo",
+            "integro": true,
+            "ausentes": 4,
+            "comissao": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo",
+                    "preside": true,
+                    "assinou_em": null
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "nome": "Bia Castro",
+                    "preside": false,
+                    "assinou_em": null
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000014",
+                    "nome": "Dora da DAF",
+                    "preside": false,
+                    "assinou_em": null
+                }
+            ],
+            "situacao": "aberto",
+            "aberto_em": "2026-12-07T14:00:00+00:00",
+            "historico": [
+                {
+                    "em": "2026-12-08T14:00:00+00:00",
+                    "autor": "Paula Patrimônio",
+                    "texto": "abriu o inventário, com 14 bens"
+                }
+            ],
+            "sem_ficha": 2,
+            "aberto_por": "Paula Patrimônio",
+            "enviado_em": null,
+            "sem_acesso": 0,
+            "nao_achados": 0,
+            "concluido_em": null,
+            "escopo_texto": "Todos os bens",
+            "fora_da_lista": 1,
+            "achados_sem_ficha": [
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a1",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": "00000000-0000-4000-9000-000000000001/97402ab6-27b3-3d92-4708-79290786d71c.jpg",
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Ventilador de coluna cinza",
+                    "observacao": "Plaqueta antiga nº 88"
+                },
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a2",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": null,
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Cafeteira",
+                    "observacao": null
+                }
+            ]
+        },
+        "concluido_gestora": {
+            "eu": "00000000-0000-0000-0000-000000000015",
+            "id": "00000000-0000-4000-9000-000000000001",
+            "ato": "Portaria Exemplo nº 1/2026",
+            "hash": "f2170139ce73700086af50a2969b684c4d2c1d1ffbadf0551d1bc36c3565e25a",
+            "pode": {
+                "editar": false,
+                "enviar": false,
+                "reabrir": false,
+                "cancelar": false,
+                "conferir": false,
+                "resolver": true
+            },
+            "itens": [
+                {
+                    "em": "2026-12-14T13:01:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000004",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "frase": "Adquirido com recursos do Fundo Amazônia",
+                    "local": "Sala 3, sede",
+                    "serie": "SN-001",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000001",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Computadores e informática",
+                    "com_outra": "Vigia do turno da noite",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": true,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:02:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000008",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "serie": "SN-002",
+                    "codigo": "SEMA-000002",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:03:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000012",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "codigo": "SEMA-000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:04:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000016",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000004",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:05:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000020",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000005",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "observacao": "Tecido rasgado",
+                    "achado_nome": "Garagem",
+                    "achado_local": "00000000-0000-4000-a000-000000000117",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "regular"
+                },
+                {
+                    "em": "2026-12-14T13:06:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000024",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000006",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:07:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000028",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000007",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Mobiliário",
+                    "oc_aberta": "extravio",
+                    "resultado": "nao_achado",
+                    "observacao": "Procurado em todas as salas",
+                    "ocorrencia": "OC-0006",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:08:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000032",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
+                    "nome": "Drone com câmera térmica",
+                    "novo": false,
+                    "local": "Base do Lago do Amapá",
+                    "serie": "DR-9",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000008",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000003",
+                    "situacao": "emprestado",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Áudio, vídeo e foto",
+                    "resultado": "ausente",
+                    "observacao": "Emprestado a Bia Castro até 10/12/2026",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:09:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000036",
+                    "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
+                    "nome": "GPS de mão",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000009",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Computadores e informática",
+                    "resultado": "ausente",
+                    "observacao": "Com Mario Monitor, pela retirada no aplicativo",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:11:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000072",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Câmera fotográfica",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CAM-1",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000011",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "furto",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:12:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000075",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Projetor",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "PRJ-1",
+                    "codigo": "SEMA-000012",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "defeito",
+                    "resultado": "sem_acesso",
+                    "observacao": "Sala trancada, chave com a chefia",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:13:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000078",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Impressora",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "IMP-1",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000013",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Computadores e informática",
+                    "oc_aberta": "defeito",
+                    "resultado": "ausente",
+                    "observacao": "No conserto, em Assistência Exemplo, até 11/12/2026",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:14:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000081",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Bebedouro",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000014",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Máquinas e equipamentos diversos",
+                    "resultado": "ausente",
+                    "observacao": "Baixa pedida (BX-0002)",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:15:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000084",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Celular",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CEL-1",
+                    "codigo": "SEMA-000015",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": false,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "baixado",
+                    "categoria": "Celulares, rádios e GPS",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:16:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000087",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Caixa de som",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "SOM-1",
+                    "codigo": "SEMA-000016",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "inservivel",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "acidente",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "inservivel"
+                }
+            ],
+            "prazo": "2026-12-22",
+            "total": 14,
+            "assina": false,
+            "codigo": "INV-0001",
+            "escopo": "tudo",
+            "locais": [
+                {
+                    "id": "00000000-0000-4000-a000-000000000003",
+                    "nome": "Base do Lago do Amapá"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000001",
+                    "nome": "Depósito da sede"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000117",
+                    "nome": "Garagem"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000002",
+                    "nome": "Sala 3, sede"
+                }
+            ],
+            "membro": false,
+            "titulo": "Inventário anual de 2026",
+            "achados": 8,
+            "eu_nome": "Paula Patrimônio",
+            "integro": true,
+            "ausentes": 4,
+            "comissao": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo",
+                    "preside": true,
+                    "assinou_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "nome": "Bia Castro",
+                    "preside": false,
+                    "assinou_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000014",
+                    "nome": "Dora da DAF",
+                    "preside": false,
+                    "assinou_em": "2026-12-15T22:00:00+00:00"
+                }
+            ],
+            "situacao": "concluido",
+            "aberto_em": "2026-12-07T14:00:00+00:00",
+            "historico": [
+                {
+                    "em": "2026-12-12T14:00:00+00:00",
+                    "autor": "Dora da DAF",
+                    "texto": "assinou com a senha"
+                },
+                {
+                    "em": "2026-12-11T14:00:00+00:00",
+                    "autor": "Tiago Melo",
+                    "texto": "assinou com a senha"
+                },
+                {
+                    "em": "2026-12-10T14:00:00+00:00",
+                    "autor": "Bia Castro",
+                    "texto": "assinou com a senha"
+                },
+                {
+                    "em": "2026-12-09T14:00:00+00:00",
+                    "autor": "Tiago Melo",
+                    "texto": "mandou para assinatura"
+                },
+                {
+                    "em": "2026-12-08T14:00:00+00:00",
+                    "autor": "Paula Patrimônio",
+                    "texto": "abriu o inventário, com 14 bens"
+                }
+            ],
+            "sem_ficha": 2,
+            "aberto_por": "Paula Patrimônio",
+            "enviado_em": "2026-12-15T21:00:00+00:00",
+            "sem_acesso": 1,
+            "nao_achados": 1,
+            "concluido_em": "2026-12-16T14:00:00+00:00",
+            "escopo_texto": "Todos os bens",
+            "fora_da_lista": 1,
+            "achados_sem_ficha": [
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a1",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": "00000000-0000-4000-9000-000000000001/97402ab6-27b3-3d92-4708-79290786d71c.jpg",
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Ventilador de coluna cinza",
+                    "observacao": "Plaqueta antiga nº 88"
+                },
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a2",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": null,
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Cafeteira",
+                    "observacao": null
+                }
+            ]
+        },
+        "concluido_tecnico": {
+            "eu": "00000000-0000-0000-0000-000000000003",
+            "id": "00000000-0000-4000-9000-000000000001",
+            "ato": "Portaria Exemplo nº 1/2026",
+            "hash": "f2170139ce73700086af50a2969b684c4d2c1d1ffbadf0551d1bc36c3565e25a",
+            "pode": {
+                "editar": false,
+                "enviar": false,
+                "reabrir": false,
+                "cancelar": false,
+                "conferir": false,
+                "resolver": false
+            },
+            "itens": [
+                {
+                    "em": "2026-12-14T13:01:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000004",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "frase": "Adquirido com recursos do Fundo Amazônia",
+                    "local": "Sala 3, sede",
+                    "serie": "SN-001",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000001",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Computadores e informática",
+                    "com_outra": "Vigia do turno da noite",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": true,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:02:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000008",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "serie": "SN-002",
+                    "codigo": "SEMA-000002",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:03:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000012",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "codigo": "SEMA-000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:04:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000016",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000004",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:05:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000020",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000005",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "observacao": "Tecido rasgado",
+                    "achado_nome": "Garagem",
+                    "achado_local": "00000000-0000-4000-a000-000000000117",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "regular"
+                },
+                {
+                    "em": "2026-12-14T13:06:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000024",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000006",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:07:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000028",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000007",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Mobiliário",
+                    "oc_aberta": "extravio",
+                    "resultado": "nao_achado",
+                    "observacao": "Procurado em todas as salas",
+                    "ocorrencia": "OC-0006",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:08:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000032",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
+                    "nome": "Drone com câmera térmica",
+                    "novo": false,
+                    "local": "Base do Lago do Amapá",
+                    "serie": "DR-9",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000008",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000003",
+                    "situacao": "emprestado",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Áudio, vídeo e foto",
+                    "resultado": "ausente",
+                    "observacao": "Emprestado a Bia Castro até 10/12/2026",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:09:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000036",
+                    "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
+                    "nome": "GPS de mão",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000009",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Computadores e informática",
+                    "resultado": "ausente",
+                    "observacao": "Com Mario Monitor, pela retirada no aplicativo",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:11:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000072",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Câmera fotográfica",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CAM-1",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000011",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "furto",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:12:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000075",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Projetor",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "PRJ-1",
+                    "codigo": "SEMA-000012",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "defeito",
+                    "resultado": "sem_acesso",
+                    "observacao": "Sala trancada, chave com a chefia",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:13:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000078",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Impressora",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "IMP-1",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000013",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Computadores e informática",
+                    "oc_aberta": "defeito",
+                    "resultado": "ausente",
+                    "observacao": "No conserto, em Assistência Exemplo, até 11/12/2026",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:14:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000081",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Bebedouro",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000014",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Máquinas e equipamentos diversos",
+                    "resultado": "ausente",
+                    "observacao": "Baixa pedida (BX-0002)",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:15:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000084",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Celular",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CEL-1",
+                    "codigo": "SEMA-000015",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": false,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "baixado",
+                    "categoria": "Celulares, rádios e GPS",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:16:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000087",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Caixa de som",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "SOM-1",
+                    "codigo": "SEMA-000016",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "inservivel",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "acidente",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "inservivel"
+                }
+            ],
+            "prazo": "2026-12-22",
+            "total": 14,
+            "assina": false,
+            "codigo": "INV-0001",
+            "escopo": "tudo",
+            "locais": [
+                {
+                    "id": "00000000-0000-4000-a000-000000000003",
+                    "nome": "Base do Lago do Amapá"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000001",
+                    "nome": "Depósito da sede"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000117",
+                    "nome": "Garagem"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000002",
+                    "nome": "Sala 3, sede"
+                }
+            ],
+            "membro": true,
+            "titulo": "Inventário anual de 2026",
+            "achados": 8,
+            "eu_nome": "Tiago Melo",
+            "integro": true,
+            "ausentes": 4,
+            "comissao": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo",
+                    "preside": true,
+                    "assinou_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "nome": "Bia Castro",
+                    "preside": false,
+                    "assinou_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000014",
+                    "nome": "Dora da DAF",
+                    "preside": false,
+                    "assinou_em": "2026-12-15T22:00:00+00:00"
+                }
+            ],
+            "situacao": "concluido",
+            "aberto_em": "2026-12-07T14:00:00+00:00",
+            "historico": [
+                {
+                    "em": "2026-12-12T14:00:00+00:00",
+                    "autor": "Dora da DAF",
+                    "texto": "assinou com a senha"
+                },
+                {
+                    "em": "2026-12-11T14:00:00+00:00",
+                    "autor": "Tiago Melo",
+                    "texto": "assinou com a senha"
+                },
+                {
+                    "em": "2026-12-10T14:00:00+00:00",
+                    "autor": "Bia Castro",
+                    "texto": "assinou com a senha"
+                },
+                {
+                    "em": "2026-12-09T14:00:00+00:00",
+                    "autor": "Tiago Melo",
+                    "texto": "mandou para assinatura"
+                },
+                {
+                    "em": "2026-12-08T14:00:00+00:00",
+                    "autor": "Paula Patrimônio",
+                    "texto": "abriu o inventário, com 14 bens"
+                }
+            ],
+            "sem_ficha": 2,
+            "aberto_por": "Paula Patrimônio",
+            "enviado_em": "2026-12-15T21:00:00+00:00",
+            "sem_acesso": 1,
+            "nao_achados": 1,
+            "concluido_em": "2026-12-16T14:00:00+00:00",
+            "escopo_texto": "Todos os bens",
+            "fora_da_lista": 1,
+            "achados_sem_ficha": [
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a1",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": "00000000-0000-4000-9000-000000000001/97402ab6-27b3-3d92-4708-79290786d71c.jpg",
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Ventilador de coluna cinza",
+                    "observacao": "Plaqueta antiga nº 88"
+                },
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a2",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": null,
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Cafeteira",
+                    "observacao": null
+                }
+            ]
+        },
+        "assinatura_gestora": {
+            "eu": "00000000-0000-0000-0000-000000000015",
+            "id": "00000000-0000-4000-9000-000000000001",
+            "ato": "Portaria Exemplo nº 1/2026",
+            "hash": "f2170139ce73700086af50a2969b684c4d2c1d1ffbadf0551d1bc36c3565e25a",
+            "pode": {
+                "editar": false,
+                "enviar": false,
+                "reabrir": true,
+                "cancelar": true,
+                "conferir": false,
+                "resolver": true
+            },
+            "itens": [
+                {
+                    "em": "2026-12-14T13:01:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000004",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "frase": "Adquirido com recursos do Fundo Amazônia",
+                    "local": "Sala 3, sede",
+                    "serie": "SN-001",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000001",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Computadores e informática",
+                    "com_outra": "Vigia do turno da noite",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": true,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:02:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000008",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "serie": "SN-002",
+                    "codigo": "SEMA-000002",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:03:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000012",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "codigo": "SEMA-000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:04:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000016",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000004",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:05:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000020",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000005",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "observacao": "Tecido rasgado",
+                    "achado_nome": "Garagem",
+                    "achado_local": "00000000-0000-4000-a000-000000000117",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "regular"
+                },
+                {
+                    "em": "2026-12-14T13:06:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000024",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000006",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:07:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000028",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000007",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Mobiliário",
+                    "resultado": "nao_achado",
+                    "observacao": "Procurado em todas as salas",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:08:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000032",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
+                    "nome": "Drone com câmera térmica",
+                    "novo": false,
+                    "local": "Base do Lago do Amapá",
+                    "serie": "DR-9",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000008",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000003",
+                    "situacao": "emprestado",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Áudio, vídeo e foto",
+                    "resultado": "ausente",
+                    "observacao": "Emprestado a Bia Castro até 10/12/2026",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:09:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000036",
+                    "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
+                    "nome": "GPS de mão",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000009",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Computadores e informática",
+                    "resultado": "ausente",
+                    "observacao": "Com Mario Monitor, pela retirada no aplicativo",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:11:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000072",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Câmera fotográfica",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CAM-1",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000011",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "furto",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:12:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000075",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Projetor",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "PRJ-1",
+                    "codigo": "SEMA-000012",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "defeito",
+                    "resultado": "sem_acesso",
+                    "observacao": "Sala trancada, chave com a chefia",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:13:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000078",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Impressora",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "IMP-1",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000013",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Computadores e informática",
+                    "oc_aberta": "defeito",
+                    "resultado": "ausente",
+                    "observacao": "No conserto, em Assistência Exemplo, até 11/12/2026",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:14:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000081",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Bebedouro",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000014",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Máquinas e equipamentos diversos",
+                    "resultado": "ausente",
+                    "observacao": "Baixa pedida (BX-0002)",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:15:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000084",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Celular",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CEL-1",
+                    "codigo": "SEMA-000015",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": false,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "baixado",
+                    "categoria": "Celulares, rádios e GPS",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:16:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000087",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Caixa de som",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "SOM-1",
+                    "codigo": "SEMA-000016",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "inservivel",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "acidente",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "inservivel"
+                }
+            ],
+            "prazo": "2026-12-22",
+            "total": 14,
+            "assina": false,
+            "codigo": "INV-0001",
+            "escopo": "tudo",
+            "locais": [
+                {
+                    "id": "00000000-0000-4000-a000-000000000003",
+                    "nome": "Base do Lago do Amapá"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000001",
+                    "nome": "Depósito da sede"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000117",
+                    "nome": "Garagem"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000002",
+                    "nome": "Sala 3, sede"
+                }
+            ],
+            "membro": false,
+            "titulo": "Inventário anual de 2026",
+            "achados": 8,
+            "eu_nome": "Paula Patrimônio",
+            "integro": true,
+            "ausentes": 4,
+            "comissao": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo",
+                    "preside": true,
+                    "assinou_em": null
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "nome": "Bia Castro",
+                    "preside": false,
+                    "assinou_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000014",
+                    "nome": "Dora da DAF",
+                    "preside": false,
+                    "assinou_em": null
+                }
+            ],
+            "situacao": "assinatura",
+            "aberto_em": "2026-12-07T14:00:00+00:00",
+            "historico": [
+                {
+                    "em": "2026-12-10T14:00:00+00:00",
+                    "autor": "Bia Castro",
+                    "texto": "assinou com a senha"
+                },
+                {
+                    "em": "2026-12-09T14:00:00+00:00",
+                    "autor": "Tiago Melo",
+                    "texto": "mandou para assinatura"
+                },
+                {
+                    "em": "2026-12-08T14:00:00+00:00",
+                    "autor": "Paula Patrimônio",
+                    "texto": "abriu o inventário, com 14 bens"
+                }
+            ],
+            "sem_ficha": 2,
+            "aberto_por": "Paula Patrimônio",
+            "enviado_em": "2026-12-15T21:00:00+00:00",
+            "sem_acesso": 1,
+            "nao_achados": 1,
+            "concluido_em": null,
+            "escopo_texto": "Todos os bens",
+            "fora_da_lista": 1,
+            "achados_sem_ficha": [
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a1",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": "00000000-0000-4000-9000-000000000001/97402ab6-27b3-3d92-4708-79290786d71c.jpg",
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Ventilador de coluna cinza",
+                    "observacao": "Plaqueta antiga nº 88"
+                },
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a2",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": null,
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Cafeteira",
+                    "observacao": null
+                }
+            ]
+        },
+        "assinatura_tecnico": {
+            "eu": "00000000-0000-0000-0000-000000000003",
+            "id": "00000000-0000-4000-9000-000000000001",
+            "ato": "Portaria Exemplo nº 1/2026",
+            "hash": "f2170139ce73700086af50a2969b684c4d2c1d1ffbadf0551d1bc36c3565e25a",
+            "pode": {
+                "editar": false,
+                "enviar": false,
+                "reabrir": true,
+                "cancelar": false,
+                "conferir": false,
+                "resolver": false
+            },
+            "itens": [
+                {
+                    "em": "2026-12-14T13:01:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000004",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "frase": "Adquirido com recursos do Fundo Amazônia",
+                    "local": "Sala 3, sede",
+                    "serie": "SN-001",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000001",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Computadores e informática",
+                    "com_outra": "Vigia do turno da noite",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": true,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:02:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000008",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "serie": "SN-002",
+                    "codigo": "SEMA-000002",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:03:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000012",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg",
+                    "modo": "qr",
+                    "nome": "Notebook intermediário Marca A NX-15",
+                    "novo": false,
+                    "local": "Sala 3, sede",
+                    "codigo": "SEMA-000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000002",
+                    "situacao": "sem_destino",
+                    "categoria": "Computadores e informática",
+                    "resultado": "achado",
+                    "achado_nome": "Sala 3, sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000002",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:04:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000016",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000004",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:05:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000020",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000005",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "observacao": "Tecido rasgado",
+                    "achado_nome": "Garagem",
+                    "achado_local": "00000000-0000-4000-a000-000000000117",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "regular"
+                },
+                {
+                    "em": "2026-12-14T13:06:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000024",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000006",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Mobiliário",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "novo"
+                },
+                {
+                    "em": "2026-12-14T13:07:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000028",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg",
+                    "modo": "qr",
+                    "nome": "Cadeira giratória",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000007",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Mobiliário",
+                    "resultado": "nao_achado",
+                    "observacao": "Procurado em todas as salas",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:08:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000032",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg",
+                    "nome": "Drone com câmera térmica",
+                    "novo": false,
+                    "local": "Base do Lago do Amapá",
+                    "serie": "DR-9",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000008",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000003",
+                    "situacao": "emprestado",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Áudio, vídeo e foto",
+                    "resultado": "ausente",
+                    "observacao": "Emprestado a Bia Castro até 10/12/2026",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:09:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000036",
+                    "foto": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg",
+                    "nome": "GPS de mão",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000009",
+                    "condicao": "novo",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "guardado",
+                    "categoria": "Computadores e informática",
+                    "resultado": "ausente",
+                    "observacao": "Com Mario Monitor, pela retirada no aplicativo",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:11:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000072",
+                    "com": "Tiago Melo",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Câmera fotográfica",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CAM-1",
+                    "setor": "DEUC",
+                    "codigo": "SEMA-000011",
+                    "com_id": "00000000-0000-0000-0000-000000000003",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000003",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "furto",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:12:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000075",
+                    "por": "Tiago Melo",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Projetor",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "PRJ-1",
+                    "codigo": "SEMA-000012",
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "defeito",
+                    "resultado": "sem_acesso",
+                    "observacao": "Sala trancada, chave com a chefia",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:13:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000078",
+                    "com": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Impressora",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "IMP-1",
+                    "setor": "DEBIO",
+                    "codigo": "SEMA-000013",
+                    "com_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "ruim",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "em_uso",
+                    "agora_com": "00000000-0000-0000-0000-000000000006",
+                    "categoria": "Computadores e informática",
+                    "oc_aberta": "defeito",
+                    "resultado": "ausente",
+                    "observacao": "No conserto, em Assistência Exemplo, até 11/12/2026",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:14:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000081",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "nome": "Bebedouro",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "codigo": "SEMA-000014",
+                    "condicao": "bom",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Máquinas e equipamentos diversos",
+                    "resultado": "ausente",
+                    "observacao": "Baixa pedida (BX-0002)",
+                    "sem_etiqueta": false
+                },
+                {
+                    "em": "2026-12-14T13:15:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000084",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Celular",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "CEL-1",
+                    "codigo": "SEMA-000015",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "bom",
+                    "esperado": false,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "baixado",
+                    "categoria": "Celulares, rádios e GPS",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "bom"
+                },
+                {
+                    "em": "2026-12-14T13:16:00+00:00",
+                    "bem": "00000000-0000-4000-a000-000000000087",
+                    "por": "Bia Castro",
+                    "foto": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg",
+                    "modo": "qr",
+                    "nome": "Caixa de som",
+                    "novo": false,
+                    "local": "Depósito da sede",
+                    "serie": "SOM-1",
+                    "codigo": "SEMA-000016",
+                    "por_id": "00000000-0000-0000-0000-000000000006",
+                    "condicao": "inservivel",
+                    "esperado": true,
+                    "local_id": "00000000-0000-4000-a000-000000000001",
+                    "situacao": "sem_destino",
+                    "categoria": "Áudio, vídeo e foto",
+                    "oc_aberta": "acidente",
+                    "resultado": "achado",
+                    "achado_nome": "Depósito da sede",
+                    "achado_local": "00000000-0000-4000-a000-000000000001",
+                    "sem_etiqueta": false,
+                    "achado_condicao": "inservivel"
+                }
+            ],
+            "prazo": "2026-12-22",
+            "total": 14,
+            "assina": true,
+            "codigo": "INV-0001",
+            "escopo": "tudo",
+            "locais": [
+                {
+                    "id": "00000000-0000-4000-a000-000000000003",
+                    "nome": "Base do Lago do Amapá"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000001",
+                    "nome": "Depósito da sede"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000117",
+                    "nome": "Garagem"
+                },
+                {
+                    "id": "00000000-0000-4000-a000-000000000002",
+                    "nome": "Sala 3, sede"
+                }
+            ],
+            "membro": true,
+            "titulo": "Inventário anual de 2026",
+            "achados": 8,
+            "eu_nome": "Tiago Melo",
+            "integro": true,
+            "ausentes": 4,
+            "comissao": [
+                {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "nome": "Tiago Melo",
+                    "preside": true,
+                    "assinou_em": null
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "nome": "Bia Castro",
+                    "preside": false,
+                    "assinou_em": "2026-12-15T22:00:00+00:00"
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000014",
+                    "nome": "Dora da DAF",
+                    "preside": false,
+                    "assinou_em": null
+                }
+            ],
+            "situacao": "assinatura",
+            "aberto_em": "2026-12-07T14:00:00+00:00",
+            "historico": [
+                {
+                    "em": "2026-12-10T14:00:00+00:00",
+                    "autor": "Bia Castro",
+                    "texto": "assinou com a senha"
+                },
+                {
+                    "em": "2026-12-09T14:00:00+00:00",
+                    "autor": "Tiago Melo",
+                    "texto": "mandou para assinatura"
+                },
+                {
+                    "em": "2026-12-08T14:00:00+00:00",
+                    "autor": "Paula Patrimônio",
+                    "texto": "abriu o inventário, com 14 bens"
+                }
+            ],
+            "sem_ficha": 2,
+            "aberto_por": "Paula Patrimônio",
+            "enviado_em": "2026-12-15T21:00:00+00:00",
+            "sem_acesso": 1,
+            "nao_achados": 1,
+            "concluido_em": null,
+            "escopo_texto": "Todos os bens",
+            "fora_da_lista": 1,
+            "achados_sem_ficha": [
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a1",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": "00000000-0000-4000-9000-000000000001/97402ab6-27b3-3d92-4708-79290786d71c.jpg",
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Ventilador de coluna cinza",
+                    "observacao": "Plaqueta antiga nº 88"
+                },
+                {
+                    "em": "2026-12-14T15:00:00+00:00",
+                    "id": "00000000-0000-4000-9000-0000000000a2",
+                    "bem": null,
+                    "por": "Tiago Melo",
+                    "fora": null,
+                    "foto": null,
+                    "local": "Garagem",
+                    "codigo": null,
+                    "por_id": "00000000-0000-0000-0000-000000000003",
+                    "local_id": "00000000-0000-4000-a000-000000000117",
+                    "descricao": "Cafeteira",
+                    "observacao": null
+                }
+            ]
+        },
+        "aberto_gestora_resumo": [
+            {
+                "id": "00000000-0000-4000-9000-000000000001",
+                "prazo": "2026-12-22",
+                "total": 14,
+                "assina": false,
+                "codigo": "INV-0001",
+                "membro": false,
+                "titulo": "Inventário anual de 2026",
+                "achados": 4,
+                "ausentes": 4,
+                "comissao": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "preside": true,
+                        "assinou_em": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000006",
+                        "nome": "Bia Castro",
+                        "preside": false,
+                        "assinou_em": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000014",
+                        "nome": "Dora da DAF",
+                        "preside": false,
+                        "assinou_em": null
+                    }
+                ],
+                "situacao": "aberto",
+                "aberto_em": "2026-12-07T14:00:00+00:00",
+                "sem_ficha": 2,
+                "sem_acesso": 0,
+                "nao_achados": 0,
+                "concluido_em": null,
+                "escopo_texto": "Todos os bens",
+                "fora_da_lista": 1
+            }
+        ],
+        "aberto_tecnico_resumo": [
+            {
+                "id": "00000000-0000-4000-9000-000000000001",
+                "prazo": "2026-12-22",
+                "total": 14,
+                "assina": false,
+                "codigo": "INV-0001",
+                "membro": true,
+                "titulo": "Inventário anual de 2026",
+                "achados": 4,
+                "ausentes": 4,
+                "comissao": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "preside": true,
+                        "assinou_em": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000006",
+                        "nome": "Bia Castro",
+                        "preside": false,
+                        "assinou_em": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000014",
+                        "nome": "Dora da DAF",
+                        "preside": false,
+                        "assinou_em": null
+                    }
+                ],
+                "situacao": "aberto",
+                "aberto_em": "2026-12-07T14:00:00+00:00",
+                "sem_ficha": 2,
+                "sem_acesso": 0,
+                "nao_achados": 0,
+                "concluido_em": null,
+                "escopo_texto": "Todos os bens",
+                "fora_da_lista": 1
+            }
+        ],
+        "concluido_gestora_resumo": [
+            {
+                "id": "00000000-0000-4000-9000-000000000001",
+                "prazo": "2026-12-22",
+                "total": 14,
+                "assina": false,
+                "codigo": "INV-0001",
+                "membro": false,
+                "titulo": "Inventário anual de 2026",
+                "achados": 8,
+                "ausentes": 4,
+                "comissao": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "preside": true,
+                        "assinou_em": "2026-12-15T22:00:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000006",
+                        "nome": "Bia Castro",
+                        "preside": false,
+                        "assinou_em": "2026-12-15T22:00:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000014",
+                        "nome": "Dora da DAF",
+                        "preside": false,
+                        "assinou_em": "2026-12-15T22:00:00+00:00"
+                    }
+                ],
+                "situacao": "concluido",
+                "aberto_em": "2026-12-07T14:00:00+00:00",
+                "sem_ficha": 2,
+                "sem_acesso": 1,
+                "nao_achados": 1,
+                "concluido_em": "2026-12-16T14:00:00+00:00",
+                "escopo_texto": "Todos os bens",
+                "fora_da_lista": 1
+            }
+        ],
+        "concluido_tecnico_resumo": [
+        ],
+        "assinatura_gestora_resumo": [
+            {
+                "id": "00000000-0000-4000-9000-000000000001",
+                "prazo": "2026-12-22",
+                "total": 14,
+                "assina": false,
+                "codigo": "INV-0001",
+                "membro": false,
+                "titulo": "Inventário anual de 2026",
+                "achados": 8,
+                "ausentes": 4,
+                "comissao": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "preside": true,
+                        "assinou_em": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000006",
+                        "nome": "Bia Castro",
+                        "preside": false,
+                        "assinou_em": "2026-12-15T22:00:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000014",
+                        "nome": "Dora da DAF",
+                        "preside": false,
+                        "assinou_em": null
+                    }
+                ],
+                "situacao": "assinatura",
+                "aberto_em": "2026-12-07T14:00:00+00:00",
+                "sem_ficha": 2,
+                "sem_acesso": 1,
+                "nao_achados": 1,
+                "concluido_em": null,
+                "escopo_texto": "Todos os bens",
+                "fora_da_lista": 1
+            }
+        ],
+        "assinatura_tecnico_resumo": [
+            {
+                "id": "00000000-0000-4000-9000-000000000001",
+                "prazo": "2026-12-22",
+                "total": 14,
+                "assina": true,
+                "codigo": "INV-0001",
+                "membro": true,
+                "titulo": "Inventário anual de 2026",
+                "achados": 8,
+                "ausentes": 4,
+                "comissao": [
+                    {
+                        "id": "00000000-0000-0000-0000-000000000003",
+                        "nome": "Tiago Melo",
+                        "preside": true,
+                        "assinou_em": null
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000006",
+                        "nome": "Bia Castro",
+                        "preside": false,
+                        "assinou_em": "2026-12-15T22:00:00+00:00"
+                    },
+                    {
+                        "id": "00000000-0000-0000-0000-000000000014",
+                        "nome": "Dora da DAF",
+                        "preside": false,
+                        "assinou_em": null
+                    }
+                ],
+                "situacao": "assinatura",
+                "aberto_em": "2026-12-07T14:00:00+00:00",
+                "sem_ficha": 2,
+                "sem_acesso": 1,
+                "nao_achados": 1,
+                "concluido_em": null,
+                "escopo_texto": "Todos os bens",
+                "fora_da_lista": 1
+            }
+        ]
     }
 }

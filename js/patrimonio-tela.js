@@ -28,10 +28,10 @@ async function patIniciar() {
   if (error) { casca(`<p class="alert alert-danger">${esc(error.message)}</p>`); return }
   PAT.d = data
   const tudo = data.eu.geral || data.eu.projetos.length > 0   // quem só vê o próprio setor não precisa das outras abas
-  casca(imtAbasHTML('pat', 'O que ver', [{ id: 'bens', rotulo: 'Bens', icone: 'list' }, ...(tudo ? [{ id: 'projetos', rotulo: 'Projetos', icone: 'layers' }] : []), ...(data.eu.geral ? [{ id: 'listas', rotulo: 'Lugares e categorias', icone: 'map-pin' }] : [])]))
+  casca(imtAbasHTML('pat', 'O que ver', [{ id: 'bens', rotulo: 'Bens', icone: 'list' }, ...(data.eu.geral ? [{ id: 'inventarios', rotulo: 'Inventários', icone: 'clipboard' }] : []), ...(tudo ? [{ id: 'projetos', rotulo: 'Projetos', icone: 'layers' }] : []), ...(data.eu.geral ? [{ id: 'listas', rotulo: 'Lugares e categorias', icone: 'map-pin' }] : [])]))
   PAT.tela = imtCriar({
     id: 'patl', ficha: 'pat-ficha', el: document.getElementById('pat-bens'), acoes: document.getElementById('pat-acoes'), chave: 'siguc_patrimonio_tela', eu: () => PAT.d.eu.id,
-    def: patDef(imtDia), lista: patLinhas, fichaLarga: true, vaziaInteira: true, agrupar: { vez: 'O que fazer', compra: 'Quem pagou', setor: 'Setor', local: 'Lugar' },
+    def: patDef(imtDia, data.bens.some(b => b.conferido_em)), lista: patLinhas, fichaLarga: true, vaziaInteira: true, agrupar: { vez: 'O que fazer', compra: 'Quem pagou', setor: 'Setor', local: 'Lugar' },
     textos: {
       lista: 'Lista de bens', buscar: 'Buscar bem, número, série ou pessoa…', buscarRotulo: 'Buscar bem', detalhe: 'Bem', todos: 'Todos', semFiltro: 'Nenhum bem com esses filtros.', escolha: 'Escolha um bem na lista.', detalheVazio: '', naoAchou: 'Bem não encontrado ou fora do seu acesso.',
       antigas: (n, aberto) => { const l = [PAT.d.bens.some(b => b.situacao === 'baixado') && 'com baixa', PAT.d.bens.some(b => b.situacao === 'anulado') && 'com cadastro anulado', (PAT.d.avulsos || []).some(a => a.fora) && 'fora do patrimônio'].filter(Boolean), q = l.length > 1 ? `${l.slice(0, -1).join(', ')} ou ${l[l.length - 1]}` : l[0]; return aberto ? `Esconder o que está ${q}` : `Mostrar ${n} ${q}` },
@@ -46,11 +46,11 @@ async function patIniciar() {
   PAT.abas = imtAbas(document.querySelector('.fade-in'), (id, perguntar) => {
     if (perguntar) return PAT.tela.podeDescartar()
     PAT.tela.mostrar(id === 'bens')
-    patProjetos(); patListas()
+    patInventarios(); patProjetos(); patListas()
   })
-  for (const aba of ['projetos', 'listas']) { const e = document.getElementById('pat-' + aba); if (e) e.addEventListener('click', patClique) }
-  const { ver, item, bem, projeto, cadastrar } = imtLerEndereco()
-  imtEndereco({ bem: '', projeto: '', cadastrar: '' })
+  for (const aba of ['inventarios', 'projetos', 'listas']) { const e = document.getElementById('pat-' + aba); if (e) e.addEventListener('click', patClique) }
+  const { ver, item, bem, projeto, cadastrar, achado, inv } = imtLerEndereco()
+  imtEndereco({ bem: '', projeto: '', cadastrar: '', achado: '', inv: '' })
   // o QR da etiqueta traz o número; o endereço das outras telas, o id
   const alvo = item || (bem ? (PAT.d.bens.find(b => b.codigo === patCodigo(bem)) || { id: 'fora' }).id : '')
   if (projeto && PAT.d.projetos.some(p => p.codigo === projeto)) PAT.tela.filtro.projeto = projeto
@@ -59,14 +59,22 @@ async function patIniciar() {
   if (alvo && PAT.d.bens.some(b => b.id === alvo && !patVivo(b))) PAT.tela.filtro.todas = true
   PAT.tela.desenhar(alvo)
   if (cadastrar && patGere()) patEntrada(PAT.d.plano.find(p => `${p.projeto}:${p.item}` === cadastrar))
+  if (achado && inv && patGere()) patDoInventario(inv, achado)
 }
 
+// Bem que a comissão achou sem ficha: o cadastro já abre com o que ela anotou, e o inventário fica sabendo
+async function patDoInventario(inv, id) {
+  const { data } = await patRpc('pat_inventario', { p_inv: inv }), a = data && data.achados_sem_ficha.find(x => x.id === id)
+  if (!a || a.codigo || a.fora) { toast('Este achado já foi resolvido.', 'info'); return }
+  patEntrada(null, null, { ...a, inventario: data.codigo })
+}
 function patFrase() {
   const hoje = imtDia(), n = v => PAT.d.bens.filter(d => patVez(d, hoje) === v).length, falta = PAT.d.plano.reduce((s, p) => s + (p.quantidade == null ? 0 : patFalta(p)), 0), sem = n('sem')
   const soltos = (PAT.d.avulsos || []).filter(a => !a.fora).length
   const l = [n('baixa') && `${patQtd(n('baixa'), 'baixa', 'baixas')} para a chefia decidir`, n('ocorrencia') && `${patQtd(n('ocorrencia'), 'ocorrência aberta', 'ocorrências abertas')}`, falta && `${patQtd(falta, 'unidade comprada', 'unidades compradas')} e sem ficha`, soltos && `${patQtd(soltos, 'cadastro', 'cadastros')} de outros módulos sem ficha`, sem && `${patQtd(sem, 'bem', 'bens')} sem responsável`, n('atrasado') && `${patQtd(n('atrasado'), 'empréstimo atrasado', 'empréstimos atrasados')}`].filter(Boolean)
   document.getElementById('pat-frase').textContent = !patGere() ? (PAT.d.eu.geral ? 'Todos os bens da Secretaria, para consulta.' : PAT.d.eu.projetos.length ? 'Os bens do seu setor e dos projetos que você acompanha.' : 'Os bens do seu setor.') : l.length ? l.join(', ') + '.' : 'Nada pendente agora.'
   imtContar('pat-n-bens', PAT.d.bens.filter(patVivo).length, 'Bens cadastrados')
+  imtContar('pat-n-inventarios', (PAT.d.inventarios || []).filter(i => ['aberto', 'assinatura'].includes(i.situacao)).length, 'Inventários em andamento')
 }
 // Depois de gravar: relê tudo e o mesmo bem, sem voltar ao topo
 async function patReler(id) {
@@ -75,7 +83,7 @@ async function patReler(id) {
   PAT.d = data
   patFrase()
   if (id && data.bens.some(b => b.id === id && !patVivo(b))) PAT.tela.filtro.todas = true
-  PAT.tela.pintar(); patProjetos(); patListas()
+  PAT.tela.pintar(); patInventarios(); patProjetos(); patListas()
   if (id && patLinhas().some(x => x.id === id)) await PAT.tela.abrir(id, { manter: true })
 }
 
@@ -136,7 +144,7 @@ function patCorpo(d) {
   return `<div class="imt-resto">${emCurso ? pabSecoes(d) : ''}
     ${imtSec('Quem pagou', imtDl(d.compra ? [['Projeto', esc(d.compra.nome)], ['Item', d.compra.item ? esc(`${d.compra.item} ${d.item_nome || '(não está mais na planilha)'}`) : ''], ['De quem é', d.titularidade ? PAT_DONO[d.titularidade] : '']] : [['Origem', PAT_ORIGEM[d.origem]], ['Documento', esc(n.origem_detalhe || '')]]) + (d.compra && p.corrigir ? patBotoes([['corrigir-projeto', 'Corrigir quem pagou']]) : ''))}
     ${imtSec('Serve também a', (usos ? `<ul class="cad-itens">${usos}</ul>` : `<p class="imt-nota imt-nota-1">Nenhum outro projeto.</p>`) + (p.editar ? patBotoes([['ligar', 'Ligar a um projeto', 'link']]) : ''))}
-    ${imtSec('Com quem está', imtDl([['Responsável', d.responsavel ? esc(d.responsavel.nome) : 'Ninguém'], ['Setor', esc(d.setor || '')], [patVivo(d) ? 'Lugar' : 'Último lugar', esc(d.local || '')], ['Unidade', esc(d.uc || '')], ['Devolver até', patDia(d.devolver_ate)]]) + patBotoes([p.receber && ['receber', 'Receber de volta']]))}
+    ${imtSec('Com quem está', imtDl([['Responsável', d.responsavel ? esc(d.responsavel.nome) : 'Ninguém'], ['Setor', esc(d.setor || '')], [patVivo(d) ? 'Lugar' : 'Último lugar', esc(d.local || '')], ['Unidade', esc(d.uc || '')], ['Devolver até', patDia(d.devolver_ate)], ['Último inventário', d.conferido_em ? `conferido em ${patDia(d.conferido_em)}` : '']]) + patBotoes([p.receber && ['receber', 'Receber de volta']]))}
     ${patUsoHTML(d)}
     ${emCurso ? '' : pabSecoes(d)}
     ${termos ? imtSec('Termos e devoluções', `<ul class="cad-itens">${termos}</ul>`) : ''}
@@ -273,6 +281,7 @@ function patClique(ev) {
   if (!t) return
   const { pat, v, tipo } = t.dataset
   if (pat === 'novo') patEntrada()
+  else if (pat === 'inventario') pinAbrir(t)
   else if (pat === 'baixar') patBaixar()
   else if (pat === 'relacao') patBaixar(v)
   else if (pat === 'abrir') patAbrirArquivo(v, t)
