@@ -5,6 +5,11 @@
 
 ## Estado atual — 29/12/2026
 
+- **Patrimônio, etapa 5, inventário (29/12, FORA DO AR, no ramo `claude/funny-meitner-1v7blp`)**: o gestor abre em Controle de bens › Inventários; a comissão confere pelo celular com a câmera (funciona sem sinal),
+  responde pelos que faltam e assina com a senha; o que não foi achado vira ocorrência; relatório em PDF e planilha. **Migration 473 NÃO aplicada.** Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
+  Testado no banco de teste e nas telas, com contraprova. **Próximo passo**: perguntar ao dono se pode ir ao ar; com o "sim", aplicar a 473 (em partes), conferir com contas reais numa transação desfeita e só então
+  juntar à `main`. Muda a versão do app Pesquisa em campo (10), que usa o mesmo leitor de QR.
+  **Só o dono pode**: dizer quem participa da comissão, perguntar à DAF se ela precisa de portaria e testar a câmera num celular de verdade.
 - **Chamados de TI, etapa 3 (29/12, na `main` com o "sim" do dono)**: aba Painel para quem atende, com relatório em PDF e Excel. **Migration 472 JÁ aplicada** (o 471 ficou com os focos de calor, de outra
   sessão) e conferida: as três funções iguais às testadas e o caminho com contas reais numa transação desfeita. A numeração voltou ao começo: o primeiro chamado sai TI-0001. Nenhum app de campo muda de versão.
   As peças de gráfico do Painel de reuniões viraram arquivos comuns (`js/painel-pecas.js`, `js/painel-pdf.js`), sem mudar o que ele mostra. A comparação por quem atendeu ficou, por decisão do dono. Resta a
@@ -19,7 +24,6 @@
   **Migration 470 JÁ aplicada** (cinco partes) e conferida: 648 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. Nenhum app de campo muda de versão. O computador com
   baixa também sai da lista da TI. O cadastro continua vazio. Resta a etapa 5 (inventário), com novo "sim".
   **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). Hoje só os dois Super Admins aprovam baixa: se um pede, o outro decide.
-  Adesivo de computador com baixa, lido sem conta, ainda diz "não é de informática": já corrigido na etapa 3 dos Chamados de TI, que espera o "sim".
 - **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
   pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:
   66 funções iguais às testadas, caminho inteiro com contas reais e com visitante sem conta numa transação desfeita. Pesquisa em campo 8 → 9 (só o leitor de QR); nenhum APK.

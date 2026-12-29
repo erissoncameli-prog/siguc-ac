@@ -1,4 +1,4 @@
-// Patrimônio, etapa 5 (migration 471): inventário. Conferir com a câmera, sem sinal, assinar, regularizar, e a aba do Controle de bens.
+// Patrimônio, etapa 5 (migration 473): inventário. Conferir com a câmera, sem sinal, assinar, regularizar, e a aba do Controle de bens.
 // Dados inventados, feitos pelas funções do banco (chave `inventario` de tests/fixtures/patrimonio.json): Tiago preside; 6 está no nome dele; 7 e 12 faltam; 15 já tinha baixa.
 // As regras do banco têm teste próprio: supabase/tests/patrimonio/local/50_inventario.sql. PATRIMONIO_SAIDA=<pasta> guarda o PDF.
 const { test, expect } = require('@playwright/test')
@@ -175,7 +175,7 @@ test.describe('Controle de bens, Meus bens e arquivos', () => {
   test('abrir: o que entra, a comissão e o que vai para o banco', async ({ page }) => {
     await abrir(page, 'patrimonio', { busca: '?ver=inventarios' }); await expect(page.locator('#pat-inventarios')).toContainText('Nenhum inventário ainda'); await page.click('[data-pat="inventario"]')
     await page.selectOption('#pi-escopo', 'local'); await salvar(page); await avisou(page, 'Falta preencher: Lugares.'); await page.locator('#pi-local').getByText('Depósito da sede (10)').click()
-    const p = DADOS.pessoas.map(x => x.id); await page.selectOption('#pi-preside', p[1]); await salvar(page); await avisou(page, 'Falta preencher: Segunda pessoa.'); await page.selectOption('#pi-segunda', p[0]); await page.fill('#pi-ato', 'Portaria 9'); await salvar(page)
+    const p = DADOS.pessoas.map(x => x.id); await page.selectOption('#pi-preside', p[1]); await salvar(page); await avisou(page, 'Falta preencher: Segunda pessoa.'); await page.selectOption('#pi-segunda', p[1]); await salvar(page); await avisou(page, /duas vezes na comissão/); await page.selectOption('#pi-segunda', p[0]); await page.fill('#pi-ato', 'Portaria 9'); await salvar(page)
     await expect.poll(async () => (await pedidos(page, 'pat_inventario_abrir'))[0]?.args.p).toEqual({ id: expect.stringMatching(UUID), titulo: 'Inventário de 2026', escopo: 'local', alvos: [DEP], prazo: '2027-01-15', ato: 'Portaria 9', comissao: [p[1], p[0]], avisar: true })
   })
   test('a aba mostra o andamento e leva à tela; quem só vê o próprio setor não tem a aba', async ({ page }) => {

@@ -1,4 +1,4 @@
-// Patrimônio — inventário: contas e frases (puras), o cartão, a aba do Controle de bens e o formulário de abrir. Prefixo pin. Migration 471.
+// Patrimônio — inventário: contas e frases (puras), o cartão, a aba do Controle de bens e o formulário de abrir. Prefixo pin. Migration 473.
 // A conferência e o resultado ficam em js/patrimonio-conferir.js; o relatório, em js/patrimonio-inventario-arquivos.js. Quem pode o quê vem do banco (pat_inventario.pode).
 
 const PIN_SIT = {

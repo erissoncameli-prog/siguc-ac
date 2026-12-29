@@ -6549,7 +6549,7 @@ Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos eq
 - Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
 - Guardas: `bash supabase/tests/chamados/local/rodar.sh` (252), `tests/chamados.test.js` (43), `tests/chamado-qr.test.js` (18), `tests/chamados-painel.test.js` (25). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
 
-## Regra do sistema — Patrimônio (migrations 463, 467 e 470, 29/12/2026)
+## Regra do sistema — Patrimônio (migrations 463, 467, 470 e 473, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nota, valor, fornecedor, série e nome reais só no banco.** Os testes usam dado inventado.
 - Nenhuma tabela `pat_*` nem `projetos_institucionais` tem policy ou GRANT: tudo por função, erro `patrimonio: texto`. **Quem vê** = `_pat_papel` e **quem vê valor** =
@@ -6581,8 +6581,18 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
   - Lista nova que leia `pat_bens` exclui `anulado` **e** `baixado` (a 470 já trocou nos Chamados de TI).
   - Relato, boletim e fotos (`pat_arquivos.tipo = 'documento'`) não saem para colega de setor nem para quem acompanha o projeto; por isso o histórico nunca leva o relato.
   - Telas: `js/patrimonio-aviso.js` (`pav`: registrar e completar, em qualquer tela) e `js/patrimonio-baixa.js` (`pab`: gestor e chefia).
-- Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
-- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (325), `tests/patrimonio.test.js` (34), `tests/patrimonio-modulos.test.js` (20) e `tests/patrimonio-baixa.test.js` (25). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+- **Inventário (473)**: o gestor abre, a lista fica como estava naquele dia e **só a comissão confere** (2 a 10 pessoas; a primeira preside). Quem responde pelo bem não confere o próprio. Um bem não fica em
+  dois inventários ao mesmo tempo.
+  - **O que já se sabe onde está = `_pat_ausentes`** (conserto, viagem, empréstimo, furto avisado, baixa pedida), única conta disso: não conta como falta. Motivo novo entra nela.
+  - Leitura vale pela hora em que foi feita: a mais nova vence, reenviar não duplica, e uma recusada não segura as outras (`pat_inventario_conferir` devolve só as que não entraram).
+  - **Só na última assinatura a ficha muda** (`_pat_inv_concluir`): lugar e estado, e só se o cadastro ainda diz o que dizia na conferência; o que não foi achado vira extravio (se já tinha defeito aberto, é
+    a mesma ocorrência que muda de tipo). A assinatura leva a impressão digital do resultado (`_pat_inv_hash`); reabrir derruba todas.
+  - Achado sem ficha se resolve de três jeitos: cadastrar (`pat_entrada` com `achado` na linha), ligar a uma ficha ou dizer que não é patrimônio.
+  - Tela `pages/patrimonio-inventario.html` (`js/patrimonio-conferir.js`, `pcf`), feita para o celular: cada leitura fica no aparelho (IndexedDB `siguc_inventario`, por pessoa) até o banco confirmar. Contas
+    e aba em `js/patrimonio-inventario.js` (`pin`); PDF e planilha, sem valor, em `js/patrimonio-inventario-arquivos.js`. A posição do celular não é lida.
+  - Câmera que lê um atrás do outro = `qrScannerSeguido` (`js/qr-scanner.js`, que está no app da Pesquisa: mudou, sobe `VERSOES.pesquisa`).
+- Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; `patrimonio_inventario`, ao inventário; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (416), `tests/patrimonio.test.js` (34), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (25) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

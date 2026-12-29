@@ -1,4 +1,4 @@
--- 471 — Patrimônio, etapa 5: inventário.
+-- 473 — Patrimônio, etapa 5: inventário.
 -- Plano em docs/patrimonio/plano.md. Precisa da 463, da 467 e da 470. Rodar de novo não muda nada.
 --
 --   O gestor abre (INV-0001): o que entra, até quando e a comissão, de 2 a 10 pessoas; a primeira preside. A lista de bens é congelada na abertura.
@@ -295,7 +295,7 @@ BEGIN
   PERFORM _pat_inv_avisar(_pat_inv_comissao(p_inv), p_inv, 'Inventário ' || _pat_inv_cod(i.numero) || ' para assinar', i.titulo || ': a conferência terminou. Leia o resultado e assine com a sua senha.');
 END $$;
 CREATE OR REPLACE FUNCTION _pat_inv_concluir(p_inv uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE i pat_inventarios; q pat_inventario_itens; b pat_bens; cod text; o int; n_nao int := 0; n_div int := 0; n_sem int;
+DECLARE i pat_inventarios; q pat_inventario_itens; b pat_bens; cod text; o int; v_rel text; n_nao int := 0; n_div int := 0; n_sem int;
 BEGIN
   SELECT * INTO i FROM pat_inventarios WHERE id = p_inv; cod := _pat_inv_cod(i.numero);
   FOR q IN SELECT * FROM pat_inventario_itens WHERE inventario_id = p_inv AND resultado IN ('achado', 'nao_achado', 'sem_acesso') ORDER BY bem_id LOOP
@@ -311,9 +311,15 @@ BEGIN
     ELSE
       n_nao := n_nao + 1;
       INSERT INTO pat_eventos (bem_id, autor_id, texto, motivo) VALUES (b.id, q.conferido_por, 'não encontrou no inventário ' || cod, q.observacao);
-      CONTINUE WHEN b.situacao IN ('anulado', 'baixado') OR (_pat_ocorrencia_de(b.id)).id IS NOT NULL OR EXISTS (SELECT 1 FROM _pat_ausentes() a WHERE a.bem_id = b.id);
-      INSERT INTO pat_ocorrencias (id, bem_id, tipo, ocorrido_em, relato, responsavel_id, inventario_id) VALUES (gen_random_uuid(), b.id, 'extravio', _pat_hoje(), 'Não foi encontrado no inventário ' || cod || ' (' || i.titulo || ').' || coalesce(' ' || q.observacao, ''), b.responsavel_id, p_inv) RETURNING numero INTO o;
-      INSERT INTO pat_eventos (bem_id, texto) VALUES (b.id, 'abriu a ocorrência ' || _pat_ocorrencia_cod(o) || ' pelo inventário ' || cod);
+      CONTINUE WHEN b.situacao IN ('anulado', 'baixado') OR EXISTS (SELECT 1 FROM _pat_ausentes() a WHERE a.bem_id = b.id);
+      v_rel := 'Não foi encontrado no inventário ' || cod || ' (' || i.titulo || ').' || coalesce(' ' || q.observacao, '');
+      -- só há uma ocorrência aberta por bem: se já estava com defeito, é ela que passa a ser de extravio, com o relato antigo guardado
+      UPDATE pat_ocorrencias SET tipo = 'extravio', inventario_id = p_inv, relato = left(relato || E'\n\nEm ' || to_char(_pat_hoje(), 'DD/MM/YYYY') || ', inventário: ' || v_rel, 8000) WHERE bem_id = b.id AND situacao = 'aberta' RETURNING numero INTO o;
+      IF FOUND THEN INSERT INTO pat_eventos (bem_id, texto) VALUES (b.id, 'passou a ocorrência ' || _pat_ocorrencia_cod(o) || ' para extravio pelo inventário ' || cod);
+      ELSE
+        INSERT INTO pat_ocorrencias (id, bem_id, tipo, ocorrido_em, relato, responsavel_id, inventario_id) VALUES (gen_random_uuid(), b.id, 'extravio', _pat_hoje(), v_rel, b.responsavel_id, p_inv) RETURNING numero INTO o;
+        INSERT INTO pat_eventos (bem_id, texto) VALUES (b.id, 'abriu a ocorrência ' || _pat_ocorrencia_cod(o) || ' pelo inventário ' || cod);
+      END IF;
       PERFORM _pat_avisar(ARRAY[b.responsavel_id], 'patrimonio_resposta', 'Não foi encontrado: ' || b.descricao || ' (' || b.codigo || ')', 'A comissão do inventário ' || cod || ' não achou este bem, que está no seu nome. Se está com você, avise o gestor do patrimônio.', b.id);
     END IF;
   END LOOP;
@@ -376,11 +382,11 @@ DECLARE d text := pg_get_functiondef(f); n int;
 BEGIN
   IF position(para IN d) > 0 THEN RETURN; END IF;
   n := (length(d) - length(replace(d, de, ''))) / length(de);
-  IF n <> 1 THEN RAISE EXCEPTION '471: % não é a que esta migration conhece (trecho achado % vezes)', f, n; END IF;
+  IF n <> 1 THEN RAISE EXCEPTION '473: % não é a que esta migration conhece (trecho achado % vezes)', f, n; END IF;
   EXECUTE replace(d, de, para);
 END $$;
 SELECT pg_temp.trocar('_pat_linha(pat_bens, text)', $a$'pedido', b.pedido,$a$, $a$'conferido_em', b.conferido_em, 'pedido', b.pedido,$a$);
-SELECT pg_temp.trocar('_pat_ocorrencia_json(pat_ocorrencias, boolean)', $a$CASE WHEN o.registrado_por IS NULL THEN 'Aplicativo do Biomonitor'$a$, $a$CASE WHEN o.inventario_id IS NOT NULL THEN 'Inventário ' || (SELECT _pat_inv_cod(numero) FROM pat_inventarios WHERE id = o.inventario_id) WHEN o.registrado_por IS NULL THEN 'Aplicativo do Biomonitor'$a$);
+SELECT pg_temp.trocar('_pat_ocorrencia_json(pat_ocorrencias, boolean)', $a$CASE WHEN o.registrado_por IS NULL THEN 'Aplicativo do Biomonitor'$a$, $a$CASE WHEN o.inventario_id IS NOT NULL AND o.registrado_por IS NULL THEN 'Inventário ' || (SELECT _pat_inv_cod(numero) FROM pat_inventarios WHERE id = o.inventario_id) WHEN o.registrado_por IS NULL THEN 'Aplicativo do Biomonitor'$a$);
 SELECT pg_temp.trocar('pat_dados()', $a$    'oficinas', CASE$a$, $a$    'inventarios', CASE WHEN e.geral THEN (SELECT coalesce(jsonb_agg(_pat_inv_resumo(i, e) ORDER BY i.numero DESC), '[]') FROM pat_inventarios i) ELSE '[]' END,
     'setores', CASE WHEN e.gere THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'sigla', s.sigla, 'nome', s.nome) ORDER BY s.sigla), '[]') FROM unidades_organizacionais s WHERE EXISTS (SELECT 1 FROM pat_bens b WHERE b.setor_id = s.id AND b.situacao NOT IN ('anulado', 'baixado'))) ELSE '[]' END,
     'oficinas', CASE$a$);
@@ -418,5 +424,5 @@ END $$;
 -- ── LGPD ────────────────────────────────────────────────────
 UPDATE lgpd_tratamentos SET tabelas = tabelas || ARRAY['pat_inventarios', 'pat_inventario_comissao', 'pat_inventario_itens', 'pat_inventario_achados'],
   categorias_dados = categorias_dados || ARRAY['inventário: quem estava na comissão, quem conferiu cada bem e quando, e com quem o bem foi achado'],
-  observacoes = observacoes || ' Migration 471: a comissão do inventário lê, enquanto ele está aberto, o nome de quem responde por cada bem da lista, sem valor. A posição do celular não é lida nem gravada.'
+  observacoes = observacoes || ' Migration 473: a comissão do inventário lê, enquanto ele está aberto, o nome de quem responde por cada bem da lista, sem valor. A posição do celular não é lida nem gravada.'
 WHERE codigo = 'TRAT-031' AND NOT 'pat_inventarios' = ANY (tabelas);

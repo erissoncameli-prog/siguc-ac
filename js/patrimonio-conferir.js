@@ -232,6 +232,8 @@ function pcfAjustar(codigo, muda) {
   const x = PCF.itens.get(codigo)
   if (x) pcfRegistrar(codigo, { resultado: x.resultado, local_id: x.achado_local, condicao: x.achado_condicao, com_outra: x.com_outra || null, sem_etiqueta: !!x.sem_etiqueta, observacao: x.observacao || null, modo: x.modo, ...muda })
 }
+// sinal fraco: a resposta pode não vir nunca. Mandar de novo não duplica.
+const _pcfPrazo = p => Promise.race([p, new Promise(ok => setTimeout(() => ok({ error: { message: 'timeout' } }), 25000))])
 const _pcfRede = e => !navigator.onLine || (!e.code && /fetch|network|load failed|time.?out|abort/i.test(e.message || ''))
 async function pcfEnviar() {
   if (PCF.enviando || !PCF.d || !pcfPendentes() || (PCF.trava && PCF.d.situacao !== 'aberto')) return
@@ -243,13 +245,13 @@ async function pcfEnviar() {
       if (x.foto && !x.dados.foto) {   // a foto vai antes; se cair no meio, não é enviada duas vezes
         try { x.dados.foto = await patSubir(PCF.inv, new File([x.foto], 'achado.jpg', { type: x.tipo }), true); await pcfGuarda.por(x) } catch (e) { falhou(e); return }
       }
-      const { error } = await patRpc('pat_inventario_achado', { p_inv: PCF.inv, p: x.dados })
+      const { error } = await _pcfPrazo(patRpc('pat_inventario_achado', { p_inv: PCF.inv, p: x.dados }))
       if (error) { falhou(error); return }
       PCF.novos.delete(x.dados.id); pcfGuarda.tirar(x.k); reler = true
     }
     const lote = [...PCF.fila.values()].filter(f => !f.erro).slice(0, 200)
     if (lote.length) {
-      const { data, error } = await patRpc('pat_inventario_conferir', { p_inv: PCF.inv, p: lote.map(f => f.dados) })
+      const { data, error } = await _pcfPrazo(patRpc('pat_inventario_conferir', { p_inv: PCF.inv, p: lote.map(f => f.dados) }))
       if (error) { falhou(error); return }
       const ruins = new Map((data || []).map(r => [r.codigo, r.erro]))
       for (const f of lote) {

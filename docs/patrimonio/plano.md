@@ -9,7 +9,7 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 | 2 | Entrega, empréstimo e devolução com senha, Meus bens, avisos no sino | no ar desde 29/12/2026 |
 | 3 | Equipamentos do Biomonitor, das Brigadas, da Água e veículos da Frota ligados ao Patrimônio | no ar desde 29/12/2026 |
 | 4 | Ocorrência, conserto e baixa | no ar desde 29/12/2026 |
-| 5 | Inventário (conferir tudo com a câmera) | a fazer, com novo "sim" |
+| 5 | Inventário: a comissão confere tudo com a câmera do celular e assina o resultado | pronta no ramo, esperando o "sim" |
 
 ## Decisões do dono
 
@@ -60,6 +60,24 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 - **Avisos no sino**: ocorrência nova, furto há 3, 7 e 14 dias sem boletim, conserto atrasado, ocorrência parada a cada 30 dias e baixa sem decisão.
 - O termo de baixa diz que não substitui ato ou processo próprio do Estado. **Falta a DAF dizer que ato é esse** (comissão, laudo, processo no SEI): se for obrigatório, vira campo exigido no pedido.
 
+## Etapa 5: o caminho de um inventário
+
+| Passo | Quem faz | O que acontece |
+|---|---|---|
+| Abrir | o gestor, em Controle de bens › Inventários | escolhe todos os bens, alguns lugares, alguns setores ou um projeto; diz o prazo e a comissão. A lista fica como está naquele dia |
+| Conferir | a comissão, no celular, de sala em sala | escolhe o lugar e aponta a câmera: leu, está conferido. Sem sinal, as leituras ficam no aparelho e vão depois |
+| Responder pelos que faltam | a comissão | não foi encontrado, ou não deu para conferir (com o motivo). Sem isso, não vai para assinatura |
+| Assinar | cada pessoa da comissão, com a própria senha | a última assinatura conclui |
+| Regularizar | o gestor | a tela mostra só o que ainda falta, com o caminho de cada um |
+
+- **Bem que já se sabe onde está** (conserto, viagem, empréstimo, furto avisado, baixa pedida) não conta como falta e entra no resultado com o motivo.
+- **Quem está com o bem não confere o próprio.** Por isso a comissão tem pelo menos duas pessoas.
+- **Nada muda na ficha antes da última assinatura.** Depois: lugar e estado são acertados, e o que não foi encontrado vira ocorrência de extravio, com aviso a quem respondia por ele.
+- **Bem achado sem ficha**: a comissão anota o que é, com foto. O gestor cadastra, diz que ficha é ou marca que não é patrimônio.
+- **O resultado assinado não muda.** O que é resolvido depois aparece ao lado, sem mexer no relatório; se alguém mexesse no resultado por fora, a tela avisaria.
+- O relatório sai em PDF com o timbre, e em planilha, sem valor. Antes da última assinatura, o PDF diz que ainda não vale.
+- **Falta a DAF dizer** se a comissão precisa de portaria e de quantas pessoas. Já há um campo para o número do ato, que sai no relatório.
+
 ## Contas (só no banco)
 
 - **Comprado**: item do Fundo Amazônia concluído ou com pagamento; no ASL, demanda com subitem de equipamento finalizado e pago. O ASL não diz a quantidade: a
@@ -73,11 +91,12 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 - Dizer quem são os 1 ou 2 gestores e credenciá-los (Estrutura Organizacional › Credenciamentos).
 - Conferir no contrato de quem são os bens de cada projeto.
 - Pedir à contabilidade que confirme a vida útil das sete categorias.
+- Dizer quem participa da comissão do inventário e perguntar à DAF se ela precisa de portaria.
 - Perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo) e se o financiador precisa autorizar a baixa de bem de projeto.
 - Conferir, no Fundo Amazônia, as compras em que o pago não bate com o previsto (a tela mostra quais).
 
 ## Para colocar no ar
 
-1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463, a 467 e a 470 já estão aplicadas.
+1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463, a 467 e a 470 já estão aplicadas; a 473 (inventário), não.
 2. Conferir as funções e o caminho inteiro numa transação desfeita, com contas de verdade.
-3. Juntar à `main`. Nenhum app de campo muda de versão.
+3. Juntar à `main`. Na etapa 5, só o app Pesquisa em campo muda de versão (o leitor de QR é o mesmo arquivo).
