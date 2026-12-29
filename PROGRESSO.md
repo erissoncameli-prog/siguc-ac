@@ -10,10 +10,17 @@
   Regra no `CLAUDE.md`. Biomonitor 1.1.87 no ar. Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.
   **Só o dono pode**: dizer quem chefia (58 dos 73 cargos estão vagos) e onde trabalha cada servidor (14 têm lotação); pedir a retificação da portaria, que esqueceu a DIAA no texto; dizer a sigla
   oficial das Ouvidorias (usamos OUV) e da Presidência do SIMAMC (PRES/SIMAMC).
+- **Painel do imóvel do CAR no Mapa das UCs refeito (29/12, na `main` com o "sim" do dono)**: três abas, no formato do "Neste ponto"; zona de manejo na mesma moldura.
+  Corrigidos no painel e no PDF: focos (o PDF saía sempre com zero), "Dentro da UC: Não" ao carregar por município, busca do cadastro que não terminava, base de autorizações,
+  situação, pequena propriedade, falha do INPE que virava "sem desmatamento". Embargos do IBAMA e do IMAC no painel. CPF com parte escondida também no PDF, no mesmo formato do
+  CAR na UC. Regra no `CLAUDE.md`. Sem banco e sem app de campo.
+  **Só o dono pode**: mandar `docs/car/textos-para-o-juridico.md` ao Jurídico; conferir com a conta dele.
+  **Etapa 2, com novo "sim"**: janelas Consultar, Configurar e Gerar relatório, e o painel de análise de alerta (visual antigo; a Consultar ainda mostra a situação da planilha).
+  **Achado, não mudado**: `car_consultar_local` manda o CPF inteiro ao navegador, que o esconde na tela; no CAR na UC quem esconde é o banco.
 - **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
-  **Só o dono pode**: dizer se o nome oficial do DEBIO mudou; o DEUC atualizar a situação das 21 unidades.
+  **Só o dono pode**: o DEUC atualizar a situação das 21 unidades.
 - **Frota: cadastros de teste apagados (29/12, FEITO em produção, a pedido do dono)**: saíram os 5 veículos, os 4 motoristas e a autorização que ligava um ao outro (viagens, abastecimentos
   e manutenção já tinham saído em 26/12). As contas de usuário dos motoristas continuam. Com novo "sim" do dono, saíram também o contrato 002 e as 6 fontes de recurso.
   Ficaram as sugestões de peças e o checklist, que são catálogo. **Migration 459 JÁ aplicada**; cópia em `frota_cadastro_copia` (sem acesso pelo app). Voltar: `SELECT _frota_cadastros_desfazer();` e só depois, se for o caso,

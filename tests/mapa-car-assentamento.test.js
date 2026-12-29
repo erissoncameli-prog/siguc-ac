@@ -101,13 +101,14 @@ test('carrega só o que toca o polígono; "Incluir entorno" traz o retângulo; r
   expect(await page.evaluate(() => _carPaAtual)).toBeNull();
 });
 
-test('detalhe do imóvel diz "Assentamento (INCRA)" em vez de UC', async ({ page }) => {
+test('dados do imóvel dizem o assentamento quando o CAR foi carregado por ele', async ({ page }) => {
   await abrir(page);
   await page.evaluate(async (s) => { _carModo = 'pa'; await carregarDadosCARAssentamento(s) }, SIPRA);
-  const html = await page.evaluate(() => _htmlCarAtributos(_carFeatures[1]));
+  const html = await page.evaluate(() => cpnImovelHTML(_carFeatures[1], null));
   expect(html).toContain('Assentamento (INCRA)');
   expect(html).toContain('PAE CHICO MENDES');
-  expect(html).not.toContain('UC correspondente');
+  // a UC não vem mais da área carregada: sai do desenho do imóvel (tests/mapa-car-painel.test.js)
+  expect(await page.evaluate(() => { _carPaAtual = null; return cpnImovelHTML(_carFeatures[1], null) })).not.toContain('PAE CHICO MENDES');
 });
 
 test('botão da janela do assentamento liga a camada CAR e carrega', async ({ page }) => {
