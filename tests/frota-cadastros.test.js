@@ -239,14 +239,14 @@ test('motoristas: cadastro novo cria o acesso junto e diz quando ele falhou', as
 
 test('motoristas: a foto de quem tem conta vale em todos os apps; sem conta, fica no cadastro', async ({ page }) => {
   await C.veiculos(page, MOT)
-  const trocar = async () => { const [e] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.avatar-foto-wrap').filter({ visible: true }).click()]); await e.setFiles('tests/fixtures/agua-teste.jpg'); await toast(page, 'Foto trocada') }
+  const trocar = async () => { const [e] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.avatar-foto-wrap').filter({ visible: true }).click()]); await e.setFiles('tests/fixtures/agua-teste.jpg'); await page.getByRole('button', { name: 'Usar esta foto' }).click(); await toast(page, 'Foto trocada') }
   await abrirItem(page, 'm1')
   await trocar()
   expect((await args(page, 'admin_atualizar_foto_usuario'))[0].p_usuario_id).toBe('p1')
   await abrirItem(page, 'm3')
   await trocar()
-  await expect.poll(async () => (await args(page, 'storage.upload')).length).toBe(2)
-  expect((await args(page, 'storage.upload'))[1].caminho).toMatch(/^m3\/\d+\.jpg$/)
+  await expect.poll(async () => (await args(page, 'storage.upload')).length).toBe(4)   // a enquadrada e a inteira, para cada pessoa
+  expect((await args(page, 'storage.upload'))[2].caminho).toMatch(/^m3\/\d+-\d+-\d+-\d+\.jpg$/)
   expect((await args(page, 'frota_motoristas.update'))[0].foto_url).toContain('/frota-motoristas/m3/')
 })
 

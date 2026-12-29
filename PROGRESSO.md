@@ -5,6 +5,9 @@
 
 ## Estado atual — 29/12/2026
 
+- **Ajustar a foto de perfil (29/12, no ramo `claude/hopeful-gauss-bte5ar`; falta o "sim" do dono para a `main`)**: ao escolher uma foto no computador, abre a janela para arrastar, aproximar e girar até o rosto
+  caber no círculo. Botão "Ajustar posição" em Meu perfil, Usuários, brigadistas, motoristas, servidores sem conta e no envio de várias fotos. A foto inteira fica guardada junto. Regra no `CLAUDE.md`.
+  Sem migration e sem mudar versão de app. **Falta**: levar aos 4 apps de campo, na próxima versão de cada um (hoje cortam no meio); ajustar a foto do secretário na tela Usuários.
 - **Servidores sem conta no organograma (29/12, etapa 2; na `main` com o "sim" do dono)**: aba nova em Estrutura Organizacional, só para o Super Admin. Cadastro um a um, planilha (Excel ou CSV,
   com prévia e modelo para baixar) e várias fotos de uma vez. Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
   **Migration 468 JÁ aplicada** e conferida: 11 funções iguais às testadas, caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio.

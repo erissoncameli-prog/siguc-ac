@@ -58,7 +58,7 @@ async function usrIniciar() {
     linha: u => ({ titulo: u.nome_completo, meta: esc([u.email, u.cargo].filter(Boolean).join(' · ')), sit: usrPerfil(u.perfil), nivel: u.ativo ? 'info' : 'neutro', extra: esc(u.ultimo_login ? `entrou em ${imtDataHora(u.ultimo_login)}` : '') }),
     titulo: u => u.nome_completo, sub: u => esc([usrPerfil(u.perfil), u.cargo].filter(Boolean).join(' · ')),
     sit: u => ({ bloqueada: ['Bloqueada por senha errada', 'erro'], nunca: ['Ainda não entrou no site', 'alerta'], ativa: ['Conta ativa', 'feito'], app: ['Usa só o app de campo', 'info'], desativada: ['Conta desativada', 'erro'] })[usrSituacao(u)],
-    foto: u => cadFotoHTML({ nome: u.nome_completo }), aoDesenhar: f => { const u = USR.tela.det; cadFotoLigar(f, { url: u.foto_url }, b => cadFotoDaConta(u.id, b), () => usrCarregar(u.id)) }, passo: usrPasso, corpo: usrCorpo, acao: usrAcao,
+    foto: u => cadFotoHTML({ nome: u.nome_completo }), aoDesenhar: f => { const u = USR.tela.det; cadFotoLigar(f, { nome: u.nome_completo, url: u.foto_url }, p => cadFotoDaConta(u.id, p, u.foto_url), () => usrCarregar(u.id)) }, passo: usrPasso, corpo: usrCorpo, acao: usrAcao,
   })
   await usrCarregar(imtLerEndereco().item)
 }

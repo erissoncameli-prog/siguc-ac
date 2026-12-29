@@ -3172,6 +3172,17 @@ que existe. `pwa/sw.js`: agua 17→18 (`js/avatar-foto.js` +
 atualizado em paralelo (mesmo sem o APK ser gerado ainda) para não
 divergir do que os outros 3 `build-www.mjs` já fazem.
 
+### Enquadrar a foto antes de guardar (29/12/2026, telas de mesa)
+Todo retrato do sistema é um círculo com o meio da foto; em foto em pé, isso cortava a cabeça. `js/foto-ajuste.js` (prefixo `fja`, estilo em `css/foto-ajuste.css`) é a
+única janela de enquadrar: Meu perfil, Usuários, brigadistas, motoristas e servidores sem conta (também no envio de várias fotos).
+- **A foto sobe já enquadrada**, por isso nenhuma tela que mostra retrato muda. Tela nova que receba foto de pessoa usa `fotoAjustar` + `fotoGuardar`, nunca envia o arquivo cru.
+- **Dois arquivos por foto**: `<base>-<x>-<y>-<lado>.jpg` (o endereço no banco) e `<base>-inteira.jpg`, para ajustar de novo sem escolher o arquivo. Os números do nome são
+  onde o círculo estava. Trocar ou remover apaga os dois, sempre por `fotoApagar`; foto antiga, sem esse nome, é um arquivo só.
+- Abre no alto quando a foto é em pé, e aproximar mantém o círculo no alto. Se gravar falhar, a janela continua aberta e o que subiu é tirado.
+- **Os 4 apps de campo ainda cortam no meio** (decisão do dono: entram na próxima versão de cada um) e não apagam a foto anterior. Quando mudarem: levar "Ajustar posição" de
+  `fotoMenu` para `js/avatar-foto.js`, trocar `avatarFotoQuadrada`/`fotoQuadrada`/`bioFotoQuadrada` pela janela, e pôr os 2 arquivos no `SHELLS` e nos `build-www.mjs`.
+- Guarda: `tests/foto-ajuste.test.js` (16; confere a cor do que foi gravado; contrafactual conferido).
+
 ## LGPD — governança de dados pessoais
 Plano em 5 fases; 0 a 2 entregues. Migrations 209–212.
 - **ROPA vivo no banco** (`lgpd_tratamentos`, migration 211): 16
