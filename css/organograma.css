@@ -1,0 +1,158 @@
+/* Organograma (js/organograma.js). Prefixo org-. Tokens da mesa; a cor de cada ramo (--c) só reforça a sigla, que está sempre escrita. */
+body.mesa :is(.main-content, .mesa-ov, .modal-overlay) { --org-c0: #56655C; --org-c1: #8A6510; --org-c2: #A94A22; --org-c3: #76448A; --org-c4: #1D6E46; --org-c5: #1F5FBF; --org-c6: #0F6B73; }
+html[data-tema="escuro"] body.mesa :is(.main-content, .mesa-ov, .modal-overlay) { --org-c0: #A9B8AF; --org-c1: #E3BF5E; --org-c2: #F0986F; --org-c3: #CFA3E0; --org-c4: #6FCB97; --org-c5: #7FB3EC; --org-c6: #6CCBD4; }
+.org-a0 { --c: var(--org-c0); } .org-a1 { --c: var(--org-c1); } .org-a2 { --c: var(--org-c2); } .org-a3 { --c: var(--org-c3); } .org-a4 { --c: var(--org-c4); } .org-a5 { --c: var(--org-c5); } .org-a6 { --c: var(--org-c6); }
+:where(#org-explorar, #org-tudo, #org-pessoas, #org-achados, .org-ficha) button:where(:not(.btn, .modal-close)) { font-family: var(--font-sans); color: inherit; text-align: left; cursor: pointer; }
+
+/* Alto: busca e atalhos */
+#org-acoes { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
+#org-atalhos { display: flex; flex-wrap: wrap; gap: 8px; }
+#org-acoes .btn { min-height: 44px; }
+.org-n { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--destaque); color: var(--destaque-txt); font-size: 12px; font-weight: 700; text-align: center; }
+.org-busca { position: relative; flex: 1 1 260px; max-width: 520px; }
+.org-busca[hidden] { display: none; }
+.org-busca > svg { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; color: var(--txt-2); pointer-events: none; }
+body.mesa .org-busca input { height: 44px; padding-left: 40px; font-size: 15px; }
+#org-achados { position: absolute; z-index: 30; top: 50px; left: 0; right: 0; max-height: min(60vh, 420px); overflow: auto; padding: 6px; background: var(--sup); border: 1px solid var(--lin-forte); border-radius: var(--r-in); box-shadow: var(--sh-2); }
+#org-achados[hidden] { display: none; }
+#org-achados button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; }
+#org-achados button:hover { background: var(--sup-2); }
+#org-achados b { display: block; font-size: 14px; color: var(--txt); }
+#org-achados small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--txt-2); }
+#org-achados p { margin: 0; padding: 12px; color: var(--txt-2); }
+
+/* Retrato */
+.org-av { position: relative; flex: none; display: grid; place-items: center; width: var(--t); height: var(--t); border-radius: 50%; overflow: hidden; background: var(--bg-2); border: 2px solid var(--c, var(--lin-forte)); color: var(--txt-forte-2); font: 700 max(12px, calc(var(--t) * .32))/1 var(--font-sans); letter-spacing: .01em; }
+.org-av .org-foto { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.org-av svg { width: 46%; height: 46%; color: var(--c, var(--txt-2)); }
+.org-av.vago { border: 2px dashed var(--txt-3); background: transparent; color: var(--txt-2); }   /* sem vermelho: são dezenas de vagas, e não é erro da tela */
+.org-av.livre { background: transparent; }
+
+/* Explorar */
+.org-trilha { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 8px; font-size: 14px; color: var(--txt-2); }
+.org-trilha button { min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--pri-600); font-size: 14px; font-weight: 600; text-align: center; }
+.org-trilha button:hover { background: var(--pri-50); }
+.org-trilha b { padding: 0 8px; color: var(--txt); }
+.org-foco { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 20px clamp(18px, 3vw, 36px); padding: clamp(18px, 2.4vw, 28px); border-radius: var(--r-xl); background: var(--pri-900); color: #fff; animation: org-entra var(--dur-2) var(--ease); }
+@keyframes org-entra { from { opacity: 0; transform: translateY(6px); } }
+.org-foco .org-av { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .55); color: #fff; }
+.org-foco .org-av svg { color: #fff; }
+.org-ch { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; }
+.org-ch > .org-av, .org-ch .org-av { border-width: 3px; border-color: var(--destaque); }
+.org-ch > .org-av.vago { border-color: rgba(255, 255, 255, .7); background: transparent; }
+.org-rosto { padding: 0; border: 0; border-radius: 50%; background: none; }
+.org-ch b { margin-top: 4px; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
+.org-ch > span:not(.org-av) { font-size: 13.5px; line-height: 1.35; color: rgba(255, 255, 255, .84); }
+.org-tipo { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .84); }
+.org-foco h2 { margin: 2px 0; font: 700 clamp(21px, 2.3vw, 28px)/1.15 var(--font-sans); letter-spacing: -.012em; color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
+.org-foco h2:focus { outline: none; }
+.org-sigla { margin: 0; font-size: 16px; font-weight: 700; color: var(--destaque); }
+.org-func { max-width: 66ch; margin: 12px 0 0; font-size: 16px; line-height: 1.5; }
+.org-func.falta { color: rgba(255, 255, 255, .8); }
+.org-nota { margin: 6px 0 0; font-size: 13px; color: rgba(255, 255, 255, .8); }
+.org-nota.aguarda { color: var(--destaque); font-weight: 600; }
+.org-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+body.mesa .org-botoes .btn { min-height: 44px; }
+body.mesa .org-ouro { background: var(--destaque); border-color: var(--destaque); color: var(--destaque-txt); font-weight: 700; }
+body.mesa .org-ouro:hover { background: var(--destaque-2); }
+body.mesa .org-claro { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .4); color: #fff; }
+body.mesa .org-claro:hover { background: rgba(255, 255, 255, .2); }
+.org-equipe { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .2); }
+.org-equipe h3 { margin: 0 0 8px; font: 700 14px var(--font-sans); color: #fff; }
+.org-equipe ul { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+.org-equipe button { display: grid; justify-items: center; gap: 6px; width: 92px; padding: 6px 2px; border: 0; border-radius: 10px; background: none; }
+.org-equipe button:hover { background: rgba(255, 255, 255, .12); }
+.org-equipe button > span:last-child { font-size: 13px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.org-cadastro { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: #fff; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.org-foco :focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+.org-sub { margin: 24px 0 10px; font: 700 16px var(--font-sans); color: var(--txt); }
+.org-sub small { margin-left: 4px; font-size: 14px; font-weight: 500; color: var(--txt-2); }
+.org-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.org-cd { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 10px 12px; padding: 14px; background: var(--sup); border: 1px solid var(--lin); border-radius: var(--r-card); box-shadow: var(--sh-1); transition: border-color var(--dur-1), transform var(--dur-1) var(--ease); }
+.org-cd:hover { border-color: var(--c); transform: translateY(-2px); }
+.org-cd-t { align-self: center; }
+.org-cd-t b { display: block; font-size: 16px; line-height: 1.15; color: var(--c); }
+.org-cd-t span { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; line-height: 1.28; color: var(--txt); }
+.org-cd-f { grid-column: 1 / -1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.42; color: var(--txt-2); }
+.org-cd-p { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-height: 34px; margin-top: auto; }
+.org-cd-p strong, .org-cd-p small { display: block; font-size: 13px; line-height: 1.3; }
+.org-cd-p strong { color: var(--txt); font-weight: 600; }
+.org-cd-p .vago { color: var(--txt-2); }
+.org-cd-p small { color: var(--txt-2); }
+.org-pilha { display: flex; padding-left: 8px; }
+.org-pilha .org-av { margin-left: -8px; border-color: var(--sup); }
+
+/* Ver tudo */
+.org-mapa { position: relative; border: 1px solid var(--lin); border-radius: var(--r-card); overflow: hidden; background: var(--sup-2); }
+.org-zoom { position: absolute; z-index: 3; bottom: 18px; right: 18px; display: flex; gap: 6px; }
+.org-zoom .btn { min-width: 44px; min-height: 44px; justify-content: center; box-shadow: var(--sh-1); }
+#org-rol { height: max(420px, calc(100vh - 230px)); overflow: auto; cursor: grab; }
+#org-rol.pega { cursor: grabbing; user-select: none; }
+#org-arv { display: inline-block; min-width: 100%; padding: 24px 24px 90px; }
+.org-no { display: flex; align-items: center; gap: 8px; width: 204px; height: 62px; padding: 6px 10px; border: 1px solid var(--lin-forte); border-radius: 12px; background: var(--sup); }
+.org-no:hover { border-color: var(--c); }
+.org-no > span:last-child { min-width: 0; flex: 1; }
+.org-no b { display: block; font-size: 14px; line-height: 1.15; color: var(--c); }
+.org-no .n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; line-height: 1.22; color: var(--txt); }
+.org-no.topo, .org-no.raiz { background: var(--pri-900); border-color: var(--pri-900); }
+:is(.org-no.topo, .org-no.raiz) b { color: var(--destaque); }
+:is(.org-no.topo, .org-no.raiz) .n { color: #fff; }
+:is(.org-no.topo, .org-no.raiz) .org-av { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .7); color: #fff; }
+:is(.org-no.topo, .org-no.raiz) .org-av svg { color: #fff; }
+.org-no.raiz { width: 330px; height: 78px; margin: 0 auto; }
+.org-no.raiz b { font-size: 20px; } .org-no.raiz .n { font-size: 14px; }
+.longe .org-no .n { display: none; }
+.longe .org-no b { font-size: 23px; } .longe .org-no b.longa { font-size: 16px; } .longe .org-no.raiz b { font-size: 34px; }
+.org-tronco { width: 2px; height: 26px; margin: 0 auto; background: var(--lin-forte); }
+.org-t1 { display: flex; justify-content: center; align-items: flex-start; gap: 20px; }
+.org-t1 > div { position: relative; padding-top: 22px; }
+.org-t1 > div::before { content: ""; position: absolute; top: 0; left: 102px; width: 2px; height: 22px; background: var(--lin-forte); }
+.org-t1 > div:not(:last-child)::after { content: ""; position: absolute; top: 0; left: 102px; right: -122px; height: 2px; background: var(--lin-forte); }
+.org-t1 > div:has(+ .org-bloco)::after { right: -136px; }
+.org-t1 > .org-bloco { padding: 22px 14px 14px; margin: 0 -2px; }
+.org-bloco::before, .org-t1 > .org-bloco::before { left: 116px; }
+.org-t1 > .org-bloco:not(:last-child)::after { left: 116px; right: -122px; }
+.org-t2 { display: flex; align-items: flex-start; gap: 16px; margin-top: 12px; padding: 12px; border: 1px solid var(--lin-forte); border-radius: 16px; }
+.org-t2 > div > div + div { margin-top: 18px; }
+.org-cols > div + div { margin-top: 14px; }
+.org-v { margin: 0; padding: 0 0 0 20px; list-style: none; }
+.org-v li { position: relative; padding-top: 8px; }
+.org-v li::before { content: ""; position: absolute; left: -10px; top: 0; bottom: 0; width: 2px; background: var(--lin-forte); }
+.org-v li:last-child::before { bottom: auto; height: 39px; }
+.org-v li::after { content: ""; position: absolute; left: -10px; top: 38px; width: 10px; height: 2px; background: var(--lin-forte); }
+
+/* Pessoas */
+.org-filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--txt-2); font-size: 14px; }
+.org-filtro label { font-weight: 600; color: var(--txt); }
+body.mesa .org-filtro select { width: auto; max-width: 100%; min-height: 44px; }
+.org-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+#org-pessoas .org-pc { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 16px 10px 14px; background: var(--sup); border: 1px solid var(--lin); border-radius: var(--r-card); text-align: center; transition: border-color var(--dur-1); }
+.org-pc:hover { border-color: var(--c, var(--lin-forte)); }
+.org-pc b { margin-top: 8px; font-size: 14.5px; line-height: 1.22; color: var(--txt); overflow-wrap: anywhere; }
+.org-pc > span:not(.org-av) { font-size: 13px; line-height: 1.3; color: var(--txt-2); }
+.org-pc i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--c, var(--txt-2)); }
+.org-vazio { margin: 16px 0 0; font-size: 14px; color: var(--txt-2); }
+.org-vazio a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pri-600); }
+
+/* Ficha da pessoa */
+body.mesa .org-ficha { position: relative; display: grid; justify-items: center; gap: 4px; width: min(92vw, 400px); padding: 30px 22px 22px; text-align: center; }
+.org-ficha .modal-close { position: absolute; top: 10px; right: 10px; }
+.org-ficha h2 { margin: 12px 0 0; font: 700 21px/1.2 var(--font-sans); color: var(--txt); overflow-wrap: anywhere; }
+.org-ficha p { margin: 0; font-size: 14.5px; color: var(--txt-2); }
+.org-ficha ul { width: 100%; margin: 14px 0 0; padding: 0; list-style: none; }
+.org-ficha li button { width: 100%; min-height: 48px; margin-bottom: 8px; padding: 9px 12px; border: 1px solid var(--lin-forte); border-radius: 12px; background: var(--sup); }
+.org-ficha li button:hover { border-color: var(--c); }
+.org-ficha li b { display: block; font-size: 14.5px; color: var(--c); }
+.org-ficha li span { display: block; font-size: 13.5px; line-height: 1.3; color: var(--txt); }
+.org-ficha li small { display: block; font-size: 13px; color: var(--txt-2); }
+
+@media (max-width: 640px) {
+  .org-foco { grid-template-columns: minmax(0, 1fr); }
+  .org-ch { grid-template-columns: auto minmax(0, 1fr); justify-items: start; column-gap: 14px; text-align: left; }
+  .org-ch > :first-child { grid-row: span 2; } .org-ch .org-av { --t: 88px !important; }
+  .org-ch b { align-self: end; margin: 0; } .org-ch > span:not(.org-av) { align-self: start; }
+  .org-busca { max-width: none; flex-basis: 100%; }
+  .org-galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #org-rol { height: max(380px, calc(100vh - 300px)); }
+}
+@media (prefers-reduced-motion: reduce) { .org-foco { animation: none; } .org-cd { transition: none; } .org-cd:hover { transform: none; } }

@@ -145,7 +145,8 @@ body.mesa .form-control { border-radius: var(--r-ctl); }
 body.mesa .form-control::placeholder { color: var(--txt-3); }
 body.mesa .form-label { color: var(--txt-forte-2); }
 body.mesa .form-hint { color: var(--txt-2); }
-body.mesa :is(.form-control:disabled, .form-control[readonly]) { background: var(--bg-2); color: var(--txt-2); }
+/* :not(#_) só dá peso: sem ele a cor de campo comum, acima, vencia, e o campo travado parecia livre */
+body.mesa .form-control:is(:disabled, [readonly]):not(#_) { background: var(--bg-2); color: var(--txt-2); cursor: not-allowed; }
 body.mesa :is(input[type=checkbox], input[type=radio], input[type=range]) { accent-color: var(--pri-600); }
 
 /* ── Tabelas: cabeçalho sem caixa alta, linha neutra, passar o mouse = tom da cor de destaque ── */

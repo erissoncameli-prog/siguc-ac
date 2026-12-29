@@ -16,7 +16,7 @@ async function abrir(page, tela, { quem = 'gestora', mudar = () => {}, ...o } = 
       pat_relacao: a => D.relacao[a.p_projeto || 'tudo'], pat_documento: a => D.documentos[a.p_id] || null, pat_nota_usada: a => a.p_chave === '1'.repeat(44) ? 'SEMA-000001 a SEMA-000003' : null,
       fa_dados: () => D.fa, asl_dados: () => D.asl,
       pat_entrada: a => ({ faixa: 'SEMA-000001 a SEMA-000003', bens: [D.eu.dados.bens[0].id] }), pat_local_salvar: a => a.p_id || 'lugar-novo',
-      ...Object.fromEntries(['entrada_nota', 'bem_editar', 'bem_anular', 'bem_guardar', 'bem_foto', 'projeto_ligar', 'projeto_desligar', 'projeto_corrigir', 'item_fechar', 'categoria_salvar', 'projeto_salvar', 'termo_criar', 'termo_decidir', 'termo_cancelar', 'devolver', 'pedir', 'pedido_resolver'].map(n => ['pat_' + n, fim])),
+      ...Object.fromEntries(['entrada_nota', 'bem_editar', 'bem_anular', 'bem_guardar', 'bem_foto', 'projeto_ligar', 'projeto_desligar', 'projeto_corrigir', 'item_fechar', 'categoria_salvar', 'projeto_salvar', 'termo_criar', 'termo_decidir', 'termo_cancelar', 'devolver', 'pedir', 'pedido_resolver', 'bem_destinar', 'modulo_fora', 'modulo_ligar', 'modulo_desligar'].map(n => ['pat_' + n, fim])),
     } } })
 }
 module.exports = { ...banco, DADOS, BEM, abrir }

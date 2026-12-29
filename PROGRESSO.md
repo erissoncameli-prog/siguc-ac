@@ -10,6 +10,21 @@
   **Depois de publicar, com o "sim" do dono**: recarregar 01/07 até hoje, de 31 em 31 dias, um pedido por vez (`net.http_post` para `ingest-focos` com `{"desde","ate"}`), rodar
   `focos_resumo_ano_atualizar()` e conferir o Painel de Fogo, o Painel das UCs e o Boletim do Tempo.
   **Achado, não mudado**: o Boletim do Tempo diz que os focos são do satélite de referência do INPE, mas conta a tabela do FIRMS (e os últimos dias do INPE junto).
+- **Chamados de TI, etapa 1 (29/12, na `main` com o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no expediente, conversa com foto, aprovação da chefia para
+  equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI. **Migration 466 JÁ aplicada** (seis partes) e conferida
+  com contas de verdade numa transação desfeita. **A TI é a DITEC**, confirmado. Nenhum app de campo mudou de versão.
+  **Só o dono pode**: registrar quem trabalha e quem chefia a DITEC (hoje ninguém: só o Super Admin atende e recebe os avisos), dizer o expediente da TI (está 8h–12h e 14h–18h, a
+  conferir) e mandar um exemplo da planilha de bens do Estado. Etapas 2 a 4 (QR Code sem conta, painel, vida do equipamento) esperam novo "sim".
+- **Organograma novo, com fotos e a função de cada setor (29/12, etapa 1; na `main` com o "sim" do dono)**: página "Organograma" no menu Principal, aberta a todos os perfis de mesa, no
+  lugar da aba antiga de Estrutura Organizacional. Explorar, Ver tudo e Pessoas; busca; "Funções a aprovar". Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
+  **Migration 465 JÁ aplicada** (`465_organograma_1_estrutura` e `_2_textos`) e conferida: igual à testada, cada perfil com o acesso certo, visitante sem nada, aprovação de verdade numa
+  transação desfeita. São 86 textos: 10 de documento, 76 rascunhos.
+  **Só o dono pode**: aprovar (ou pedir às chefias) os 76 textos; dizer o setor das 4 contas que não aparecem; pedir as fotos (1 de 22 contas tem).
+  **Etapa 2**: cadastro de servidores sem conta, planilha e envio de várias fotos. **Etapa 3**: PDF em A3 e uma folha por setor. As duas já têm o "sim" do dono, nessa ordem.
+- **Patrimônio, etapa 3 (29/12, no banco e na `main` com o "sim" do dono)**: veículos da Frota e equipamentos do Biomonitor, das Brigadas e da Água apontam para o bem. Cadastra uma vez, no
+  Patrimônio, e o módulo completa o que é dele. Nenhum app de campo muda de versão. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`. **Migration 467 JÁ aplicada** e conferida
+  (368 peças iguais às testadas, caminho inteiro com contas reais numa transação desfeita). Nos módulos há 1 equipamento sem ficha, do Biomonitor. Os computadores dos Chamados de TI
+  (`ti_equipamentos`, de outra sessão) têm ligação própria com o bem e não passam por aqui.
 - **CAR no mapa, 2ª etapa (29/12, na `main` com o "sim" do dono)**: Consultar, Gerar relatório, lista das zonas e análise de alerta no
   formato das outras telas; "Configurar" saiu e virou parte do painel do CAR no Catálogo. Regra no `CLAUDE.md`. **Migration 465 JÁ aplicada** (busca sem acento, no banco com o nome `463_car_busca_sem_acento`; a tela antiga segue
   funcionando). Corrigido junto: situação da planilha na consulta, município que trazia os vizinhos, UC inteira pelo retângulo no alerta, INPE fora do ar lido como "nenhum desmatamento".
@@ -19,7 +34,7 @@
   **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante
   sem nada, e o caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio; o primeiro bem será o SEMA-000001.
   **Só o dono pode**: indicar os gestores (Estrutura Organizacional › Credenciamentos, Patrimônio, nível editar; hoje só os Super Admins cadastram), dizer de quem são os bens de cada
-  projeto e pedir à contabilidade a vida útil das 7 categorias. Etapas 3 a 5 (equipamentos dos outros módulos, conserto e baixa, inventário) esperam novo "sim".
+  projeto e pedir à contabilidade a vida útil das 7 categorias. Etapas 3 a 5 (a 3 já está no ar; conserto e baixa e inventário esperam novo "sim").
 - **Organograma da SEMA cadastrado (29/12, banco e telas na `main`, com o "sim" do dono)**: da imagem e, no mesmo dia, da Portaria SEMA nº 287/2026 (Diário Oficial de 29/12), que o dono mandou depois.
   Os 77 itens do art. 2º estão iguais no cadastro. 26 dos 28 setores que existiam foram aproveitados. **Migrations 460 a 464 JÁ aplicadas** e conferidas (acesso de cada pessoa antes e depois).
   Regra no `CLAUDE.md`. Biomonitor 1.1.87 no ar. Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.

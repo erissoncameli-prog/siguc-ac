@@ -1,4 +1,4 @@
-// Ajuda — Tarefas e Reuniões, Pulso da Equipe, Mapa das UCs e Unidades (as duas últimas ficam no grupo DEUC do menu). A Visão Geral está em geral.js.
+// Ajuda — Tarefas e Reuniões, Pulso da Equipe, Organograma, Mapa das UCs e Unidades (as duas últimas ficam no grupo DEUC do menu). A Visão Geral está em geral.js.
 // Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
   // Mapa: lista de temas, temas abertos e vistas da gaveta
@@ -19,6 +19,7 @@
   const TF_LISTA = tfModo('lista'), TF_REU = naAba('tf', 'reunioes'), TF_FICHA = ficha('tar', 'tf-ficha'), TF_NOVA = { ...nova('tar', '#tf-titulo'), abrir: '[data-tf="nova"]' }
   const TF_SUA = { ...TF_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="sua"]) .imt-abre', janela: '#tf-ficha .tf-comentar' }, TF_APROVAR = { ...TF_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="conferir"]) .imt-abre', janela: '#tf-ficha [data-imt-acao="devolver"]' }
   const TF_REUNIAO = { ...nova('tar', '#tf-d-dia'), abrir: '[data-tf="nova-reuniao"]' }, TF_COM = naAba('tf', 'comunicados'), TF_COM_NOVO = { ...nova('com', '#tc-titulo'), abrir: '[data-tc="novo"]' }
+  const OR_EXP = naAba('org', 'explorar'), OR_TUDO = naAba('org', 'tudo'), OR_PES = naAba('org', 'pessoas'), OR_TEXTO = { abrir: '[data-org="proximo"]', janela: '#org-explorar [data-org="aprovar"]' }
   const RE_BAIXAR = { abrir: '[data-re="baixar"]', janela: '.imt-janela [name="re-formato"]', fechar: '.imt-janela .modal-close' }
   const PU_LISTA = naAba('pu', 'lista'), PU_EVOL = naAba('pu', 'evolucao'), PU_FICHA = ficha('pul', 'pu-ficha'), PU_ABERTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="aberto"]) .imt-abre', janela: '#pu-ficha [data-imt-acao="link"]' }, PU_PRONTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="pronto"]) .imt-abre', janela: '#pu-ficha .pu-kpis' }, PU_NOVO = { ...nova('pul', '#pu-titulo'), abrir: '[data-pu="novo"]' }
 
@@ -241,6 +242,32 @@
           { titulo: 'Os números', alvo: '#pu-ficha .imt-lado', dentro: PU_PRONTO, texto: 'Comece por aqui. Embaixo dos números há uma frase que explica o que eles dizem juntos.' },
           { titulo: 'Cada pergunta', alvo: '#pu-ficha .imt-resto', dentro: PU_PRONTO, texto: 'Nas barras, laranja é quem discorda e azul é quem concorda. **Opiniões divididas** é bom assunto para a conversa.' },
           { titulo: 'Leve à equipe', alvo: '#pul-passo', dentro: PU_PRONTO, texto: 'O PowerPoint sai pronto para projetar. Combinem até 3 mudanças, com responsável e prazo.' },
+        ] },
+      ],
+    },
+
+    'organograma': {
+      titulo: 'Organograma', escopo: 'organograma-mesa',
+      resumo: 'Os setores da SEMA, quem chefia, quem trabalha em cada um e o que cada um faz.',
+      partes: [
+        { titulo: 'Explorar', alvo: '.org-foco', dentro: OR_EXP, texto: 'Mostra um setor por vez, com a chefia, a função e a equipe. Clique num setor ligado para entrar nele; o caminho no alto leva de volta.' },
+        { titulo: 'Ver tudo', alvo: '#org-rol', dentro: OR_TUDO, texto: 'O desenho inteiro. Arraste para andar e use **+** e **−** para aproximar. De longe aparece só a sigla; de perto, o nome.' },
+        { titulo: 'Pessoas', alvo: '.org-galeria', dentro: OR_PES, texto: 'Quem tem conta no Sigabio e setor informado. Clique numa pessoa para ver onde ela trabalha.' },
+        { titulo: 'Quem falta', texto: 'Servidor sem conta no Sigabio ainda não aparece. Quem tem conta e não aparece está sem setor no cadastro.' },
+        { titulo: 'A sua foto', texto: 'É a mesma do seu perfil e é opcional. Sem foto, aparecem as letras do seu nome.' },
+        { titulo: 'Rascunho', texto: 'A função do setor só aparece para todos depois de aprovada por quem chefia. Antes disso, só quem pode aprovar lê.' },
+      ],
+      palavras: ['lotacao'],
+      guias: [
+        { slug: 'organograma-achar', titulo: 'Achar um setor ou uma pessoa', icone: 'search', versao: 1, passos: [
+          { titulo: 'Escreva na busca', alvo: '#org-q', acao: 'escrever', texto: 'Serve a sigla, um pedaço do nome ou o assunto. Buscar “água” acha os setores que cuidam disso.', faca: 'escreva pelo menos 2 letras.' },
+          { titulo: 'Escolha na lista', texto: 'Setor abre com a chefia e a equipe. Pessoa abre com a foto e o setor dela.' },
+        ] },
+        { slug: 'organograma-funcao', titulo: 'Aprovar a função do seu setor', icone: 'check', versao: 1, soMostrar: true, requer: '[data-org="proximo"]', passos: [
+          { titulo: 'O que falta aprovar', alvo: '[data-org="proximo"]', texto: 'Este botão abre um texto por vez. O número mostra quantos esperam por você.' },
+          { titulo: 'Leia o texto', alvo: '.org-func', dentro: OR_TEXTO, texto: 'Deve dizer, em uma ou duas frases, o que o setor faz. Pense em quem não trabalha nele.' },
+          { titulo: 'Não está bom?', alvo: '#org-explorar [data-org="funcao"]', dentro: OR_TEXTO, texto: 'Clique em **Corrigir texto**, mude o que quiser e aprove ali mesmo.' },
+          { titulo: 'Agora é com você', alvo: '#org-explorar [data-org="aprovar"]', dentro: OR_TEXTO, texto: 'Clique em **Aprovar texto**. Todos passam a ler, e dá para corrigir depois.', nota: 'O guia não aprova por você.' },
         ] },
       ],
     },

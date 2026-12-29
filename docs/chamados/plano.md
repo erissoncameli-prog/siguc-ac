@@ -1,0 +1,68 @@
+# Chamados de TI — plano e decisões (29/12/2026)
+
+**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapa 1 no ar em 29/12/2026, com o "sim" do dono.**
+A maquete navegável está no artifact "Chamados de TI — proposta". Regras permanentes no `CLAUDE.md`.
+
+## Recomendação
+
+Módulo próprio dentro do Sigabio, com o GLPI e o Snipe-IT como modelo de fases e de patrimônio. Nenhum código deles é copiado: as licenças são GPL e AGPL.
+
+| Projeto lido | Licença | Por que não usar direto | O que se aproveita |
+|---|---|---|---|
+| `glpi-project/glpi` | GPL-3.0 | Servidor próprio com PHP 8.3 e MariaDB ou MySQL, outro login | Fases, pausa do prazo, urgência × impacto, vários bens por chamado, nota |
+| `grokability/snipe-it` | AGPL-3.0 | Servidor PHP à parte, sem chamados | Ficha do bem, situação, com quem está, manutenção, garantia, conferência |
+| `frappe/helpdesk` | AGPL-3.0 | Servidor com o Frappe (Python) | Dois prazos, expediente e feriados, nome da fase para quem pede × quem atende |
+| `gastaldellomarco/pcReady` | MIT | React, em italiano, para empresa que cobra por assistência | Mesmo banco (Supabase): histórico de equipamento por chamado |
+
+Se a TI precisar de inventário automático dos computadores da rede, a recomendação muda para o GLPI.
+
+## Desenho
+
+- **Fases**: Recebido → Em análise → Em atendimento → Resolvido → Encerrado. Parado sempre com motivo (quem pediu, peça ou compra, assistência técnica); o prazo não
+  conta enquanto não depende da TI. Quem pediu confirma e dá nota; sem resposta em 5 dias úteis, encerra sozinho; reabre em um toque.
+- **Prioridade calculada**: "impede você de trabalhar?" × "quem é afetado?". A TI muda com motivo.
+- **Prazos sugeridos** (resposta / solução, só no expediente): crítica 1 h / 4 h; alta 2 h / 1 dia útil; normal 4 h / 3 dias úteis; baixa 1 dia útil / 7 dias úteis.
+- **Telas**: Abrir chamado, Meus chamados, Atendimento da TI, Equipamentos, Painel, e a página do QR Code sem conta.
+- **Um cadastro de bens só**: o do Patrimônio (migration 463), feito no mesmo dia por outra sessão. A TI tem a ficha técnica (configuração, onde está, o que já foi consertado), que se liga ao
+  bem pela plaqueta ou pela série e lê de lá nome, setor e responsável. Existe à parte porque o Patrimônio começa vazio e só recebe bem com foto, valor e gestor credenciado; a
+  TI precisa atender hoje o computador que ainda não está lá. Chamado e equipamento são N para N.
+- **Acesso**: cada pessoa vê os seus, a chefia os do setor, a TI todos; anotação interna só a TI. Tudo por função no banco, como em Tarefas.
+- **Reaproveita**: `js/lista-detalhe.js`, `js/pagina-qr.js`, `js/qr-scanner.js`, `js/etiqueta-termica.js`, `js/foto-otimizar.js`, sino, dias úteis (`_tarefa_dia_util`), setor e chefia do organograma.
+- **Não é um tipo de Tarefa**: lá só a chefia passa tarefa a outro setor, e não há prazo em horas nem pedido sem conta.
+- Página sem conta grava nome e telefone: tratamento novo no registro da LGPD.
+
+## Etapas (cada uma só vai ao ar com o "sim" do dono)
+
+1. Equipamento e chamado: cadastro, importação, abrir, fila, ficha, fases, prazos, conversa, fotos, sino.
+2. QR Code: etiqueta, página sem conta, leitura pela câmera.
+3. Painel e relatórios: indicadores, nota, PDF e Excel.
+4. Vida do equipamento: entrega com termo, devolução, manutenção, garantia, conferência anual.
+
+## Decisões do dono (29/12/2026)
+
+1. **A TI é a DITEC** (Divisão de Tecnologia da Informação, DAF), confirmado pelo dono. A DITINF (CIGMA) não atende chamados. Trocar é uma linha em `modulo_unidades`.
+2. Cadastro pronto para todos os bens, começando por TI: atendido pelo Patrimônio.
+3. Pedido sem conta pelo QR Code: sim (etapa 2).
+4. Prazos da lista acima: aceitos.
+5. Compra e equipamento novo com aprovação da chefia: sim.
+
+## Decisões que tomei e o dono pode mudar
+
+- Expediente de partida: segunda a sexta, 8h às 12h e 14h às 18h. A tela avisa que falta conferir, e a chefia da TI muda em **Expediente**.
+- Setor sem chefe registrado: o pedido de equipamento sobe até achar um; sem nenhum, decide o Super Admin. O pedido da própria chefia já entra aprovado.
+- Colega do setor não vê o chamado do outro; só a chefia.
+- A nota (1 a 5) é pedida, mas não é obrigatória.
+- Reabrir vale até 30 dias depois de encerrado, e o prazo recomeça.
+- Da planilha entram só os itens de informática, a menos que se marque o contrário, e ela nunca troca o que a TI já escreveu.
+
+## O que falta do dono
+
+1. Registrar quem trabalha e quem chefia a DITEC, em Estrutura Organizacional. Até lá, só o Super Admin atende e recebe os avisos.
+2. Dizer o expediente da TI.
+3. Um exemplo da planilha que o sistema de patrimônio do Estado exporta. A importação já reconhece os nomes de coluna mais comuns e deixa corrigir na tela.
+
+## Como a etapa 1 foi ao ar (29/12/2026)
+
+1. Migration 466 aplicada em seis partes (`466_chamados_ti_1` a `_6`), por causa do tamanho. As 57 funções e as colunas de produção foram comparadas com as do banco de teste: iguais.
+2. Caminho inteiro conferido com contas de verdade numa transação desfeita, com uma pessoa posta na DITEC só ali. A numeração foi devolvida ao começo.
+3. Nenhum app de campo mudou de versão.

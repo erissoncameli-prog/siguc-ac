@@ -1,4 +1,4 @@
-// Patrimônio (migration 463): Controle de bens, Meus bens, bens no Fundo Amazônia e no ASL.
+// Patrimônio (migrations 463 e 467): Controle de bens, Meus bens, bens no Fundo Amazônia e no ASL.
 // Dados inventados, feitos pelas funções do banco (tests/fixtures/patrimonio.js). As regras do banco têm teste próprio: supabase/tests/patrimonio/local/rodar.sh.
 // PATRIMONIO_SAIDA=<pasta> guarda os PDF, o Excel e as etiquetas.
 const { test, expect } = require('@playwright/test')
@@ -47,9 +47,9 @@ test.describe('regras (sem tela)', () => {
 test.describe('Controle de bens', () => {
   test('a lista abre pelo que precisa de alguém, e o número de cada grupo é o das linhas', async ({ page }) => {
     await abrir(page, 'patrimonio')
-    await expect(page.locator('#pat-frase')).toHaveText('5 unidades compradas e sem ficha, 2 bens sem responsável, 1 empréstimo atrasado.')
-    expect(await page.locator('[data-imt-grupo]').evaluateAll(l => l.map(b => b.dataset.imtGrupo))).toEqual(['pedido', 'atrasado', 'aceite', 'sem', 'plano', 'uso', 'guardado'])
-    await expect(page.locator('#patl-grupos .imt-linha')).toHaveCount(13)   // 9 bens e 4 compras; o anulado fica escondido
+    await expect(page.locator('#pat-frase')).toHaveText('5 unidades compradas e sem ficha, 2 cadastros de outros módulos sem ficha, 3 bens sem responsável, 1 empréstimo atrasado.')
+    expect(await page.locator('[data-imt-grupo]').evaluateAll(l => l.map(b => b.dataset.imtGrupo))).toEqual(['pedido', 'atrasado', 'aceite', 'sem', 'plano', 'avulso', 'uso', 'guardado'])
+    await expect(page.locator('#patl-grupos .imt-linha')).toHaveCount(15)   // 9 bens, 4 compras e 2 cadastros de módulos; o anulado e a lanterna ficam escondidos
     await expect(page.locator('#pat-ficha')).toContainText('quer devolver')
     expect(erros(page)).toEqual([])
   })
@@ -253,6 +253,15 @@ test.describe('Meus bens', () => {
     await expect.poll(async () => (await pedidos(page, 'pat_pedir')).map(r => r.args)).toEqual([{ p_bem: BEM(1).id, p_tipo: 'problema', p_texto: 'A tela piscou' }])
     expect(erros(page)).toEqual([])
   })
+  test('conserto de informática leva ao chamado da TI, com o número do bem; móvel não', async ({ page }) => {
+    const b = DADOS.tecnico.meus.bens.find(x => x.categoria === 'informatica')
+    await abrir(page, 'meus-bens', { quem: 'tecnico' })
+    await expect(page.locator('.pam-bem').first()).toBeVisible()
+    await expect(page.locator('a[href^="chamados.html"]')).toHaveCount(0)   // sem acesso aos chamados, o botão não aparece
+    await page.evaluate(() => { appState.permissoes = { ...appState.permissoes, chamados: 'visualizar' }; return pamCarregar() })
+    await expect(page.locator('.pam-bem', { hasText: b.codigo }).getByRole('link', { name: 'Pedir conserto à TI' })).toHaveAttribute('href', 'chamados.html?abrir=1&numero=' + b.codigo)
+    await expect(page.locator('.pam-bem', { hasText: 'Cadeira' }).locator('a[href^="chamados.html"]')).toHaveCount(0)
+  })
   test('quem não tem nada lê o que fazer', async ({ page }) => {
     await abrir(page, 'meus-bens', { quem: 'tecnico', mudar: D => { D.tecnico.meus = { gere: false, termos: [], bens: [], devolvidos: [] } } })
     await expect(page.locator('#pam')).toContainText('Nenhum bem no seu nome')
@@ -272,7 +281,9 @@ test.describe('arquivos', () => {
     const abas = await page.evaluate(async b64 => { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer); return Object.fromEntries(wb.worksheets.map(w => [w.name, w.getSheetValues().slice(1).map(l => l.slice(1))])) }, fs.readFileSync(x, 'base64'))
     expect(abas.Bens).toHaveLength(1 + DADOS.relacao['fundo-amazonia'].bens.length)
     expect(abas.Bens[1][abas.Bens[0].indexOf('Valor (R$)')]).toBeCloseTo(10166.66, 1)
-    expect(JSON.stringify(abas)).not.toMatch(/Tiago|Bia Castro|Com quem/)
+    expect(JSON.stringify(abas)).not.toMatch(/Tiago|Bia Castro|Mario Monitor|Com quem/)
+    const drone = abas.Bens.find(l => l[0] === 'SEMA-000008'); expect(drone[abas.Bens[0].indexOf('Usado em')]).toBe('Brigadas, falta completar lá')
+    expect(await page.evaluate(async b64 => { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer); const w = wb.getWorksheet('Bens'), h = w.getRow(1).values; return ['Valor (R$)', 'Hoje vale (R$)'].map(n => w.getRow(2).getCell(h.indexOf(n)).numFmt) }, fs.readFileSync(x, 'base64'))).toEqual(['#,##0.00', '#,##0.00'])
     expect(abas.Plano.find(l => l[0] === '11.14').slice(2, 5)).toEqual([2, 0, 2])
     await abre(); const [, p] = await escolher(page, 'pdf'), t = await texto(p)
     for (const s of ['Relação de bens: Fundo Amazônia', '7 bens comprados pelo projeto, por R$ 38.100,00', '16/12/2026', 'SEMA-000001', 'CT-000/2025', 'Comprado e ainda sem ficha'.toUpperCase(), 'Notebook avançado', 'Patrimônio']) expect(t).toContain(s)
