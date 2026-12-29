@@ -16,8 +16,11 @@ for m in 448_tarefas 450_tarefas_atividades 451_reunioes_presenca 452_comunicado
 for m in 384_fundo_amazonia 418_asl 429_asl_temas 463_patrimonio; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/05_dados.sql"
 # duas vezes: rodar de novo não pode quebrar nem duplicar
-for m in 466_chamados_ti 466_chamados_ti 469_chamados_qr 469_chamados_qr 472_chamados_painel 472_chamados_painel; do "${PSQL[@]}" -f "$M/$m.sql"; done
+# a ordem de produção: a 467 e a 470 do Patrimônio entram no meio
+# (as pessoas 17 a 19 de lá têm outro número aqui, onde já são outras)
+sed -E "s/0000000000(1[789])'/0000000090\1'/g" "$T/patrimonio/local/07_modulos.sql" | "${PSQL[@]}" -f - -f "$M/467_patrimonio_modulos.sql"
+for m in 466_chamados_ti 466_chamados_ti 469_chamados_qr 469_chamados_qr 470_patrimonio_ocorrencia_baixa 472_chamados_painel 472_chamados_painel 473_patrimonio_inventario 474_chamados_vida_equipamento 474_chamados_vida_equipamento; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/06_apoio.sql"
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
 export PGOPTIONS="-c client_min_messages=notice"
-"${PSQL[@]}" -f "$DIR/10_chamados.sql" -f "$DIR/20_equipamentos.sql" -f "$DIR/30_qr.sql" -f "$DIR/40_painel.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
+"${PSQL[@]}" -f "$DIR/10_chamados.sql" -f "$DIR/20_equipamentos.sql" -f "$DIR/30_qr.sql" -f "$DIR/40_painel.sql" -f "$DIR/50_vida.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
