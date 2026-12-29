@@ -3427,7 +3427,7 @@ detentor nem nome do imóvel).
 - Guardas: `tests/mapa-asv.test.js` (5), `supabase/tests/mapa/50_asv.sql`.
 
 ## Regra do sistema — menu e Visão Geral (decisões do dono, 29/12/2026)
-- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Pulso da Equipe, Organograma. Tela de um assunto fica no grupo do departamento.
+- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Chamados de TI, Pulso da Equipe, Organograma. Tela de um assunto fica no grupo do departamento.
 - **Mapa das UCs e Unidades ficam no DEUC, sem `modulo:`**: quem não é do DEUC (11 das 22 contas de mesa) continua vendo os dois, e para essa pessoa o grupo aparece só com eles.
 - O grupo do Biomonitor se chama "Coordenadoria de Biodiversidade", como no organograma (CBIO). O id do grupo segue `biomonitor`.
 - **Uma tela inicial** (`pages/dashboard.html`, `js/visao-geral.js`, prefixo `vg`): juntou a Visão Geral e o Dashboard Executivo. Abre nas estaduais; filtro no endereço (`?esfera=`).
@@ -6499,6 +6499,22 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
 - Mesa das partes novas: `js/tarefas-reuniao.js` (`tr`: ficha, presença, agenda), `js/tarefas-presenca.js` (`tr`: arquivos da lista) e `js/tarefas-comunicados.js` (`tc`). Sino: `reuniao_*` e `comunicado_*`.
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
+
+## Regra do sistema — Chamados de TI (migration 466, 29/12/2026)
+Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos equipamentos. Decisões do dono e etapas em `docs/chamados/plano.md`.
+- **REPOSITÓRIO PÚBLICO: pessoa, plaqueta e planilha reais só no banco.** Ideias do GLPI, do Snipe-IT e do Frappe Helpdesk; nenhum código deles (GPL e AGPL).
+- Nenhuma tabela (`chamado*`, `ti_equip*`) tem policy ou GRANT: tudo por função, erro `chamado: texto`. As únicas contas são `_ch_papel` (quem vê), `_ch_vez` (de quem é a vez), `_ch_prazos`
+  (os dois prazos) e `chamado_detalhe.pode`; a tela só desenha.
+- **TI = `_ch_ti`**: lotado ou com cargo na unidade dona do módulo (`modulo_unidades`, hoje a DITEC) ou abaixo dela, credenciado com "editar", e o Super Admin. Mudou de divisão = trocar a
+  linha, nunca a função. Sem ninguém na TI, o aviso vai ao Super Admin (`_ch_plantao`).
+- `visualizar` no módulo **abre** chamado: é o de toda conta de mesa. A anotação interna e a foto dela, só a TI.
+- **Prazo só conta no expediente** (`chamado_expediente`, sem feriado nacional) e para enquanto depende de quem pediu, de peça ou da assistência. A resposta de quem pediu faz voltar sozinho.
+- **Equipamento novo passa pela chefia do setor**; a TI só vê depois. Setor sem chefe: sobe até achar um; sem nenhum, o Super Admin. O pedido da própria chefia já entra aprovado.
+- **`ti_equipamentos` é a ficha técnica, não um segundo patrimônio**: com `bem_id`, nome, série, plaqueta, setor e responsável são lidos de `pat_bens` na hora. `_ch_sincronizar` traz o que é de informática e liga pela
+  plaqueta ou pela série o que a TI já tinha. Valor, nota e fornecedor nunca saem por aqui, e quem procura pelo número vê o que é, nunca com quem está.
+- Planilha: a conferência não grava; o que já existe só recebe campo vazio. Procurar por linha dentro do laço passou do tempo limite (20 s em 500 linhas): os índices são montados uma vez.
+- Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
+- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (175), `tests/chamados.test.js` (43). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
 
 ## Regra do sistema — Patrimônio (migrations 463 e 467, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.

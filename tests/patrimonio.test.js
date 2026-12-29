@@ -253,6 +253,15 @@ test.describe('Meus bens', () => {
     await expect.poll(async () => (await pedidos(page, 'pat_pedir')).map(r => r.args)).toEqual([{ p_bem: BEM(1).id, p_tipo: 'problema', p_texto: 'A tela piscou' }])
     expect(erros(page)).toEqual([])
   })
+  test('conserto de informática leva ao chamado da TI, com o número do bem; móvel não', async ({ page }) => {
+    const b = DADOS.tecnico.meus.bens.find(x => x.categoria === 'informatica')
+    await abrir(page, 'meus-bens', { quem: 'tecnico' })
+    await expect(page.locator('.pam-bem').first()).toBeVisible()
+    await expect(page.locator('a[href^="chamados.html"]')).toHaveCount(0)   // sem acesso aos chamados, o botão não aparece
+    await page.evaluate(() => { appState.permissoes = { ...appState.permissoes, chamados: 'visualizar' }; return pamCarregar() })
+    await expect(page.locator('.pam-bem', { hasText: b.codigo }).getByRole('link', { name: 'Pedir conserto à TI' })).toHaveAttribute('href', 'chamados.html?abrir=1&numero=' + b.codigo)
+    await expect(page.locator('.pam-bem', { hasText: 'Cadeira' }).locator('a[href^="chamados.html"]')).toHaveCount(0)
+  })
   test('quem não tem nada lê o que fazer', async ({ page }) => {
     await abrir(page, 'meus-bens', { quem: 'tecnico', mudar: D => { D.tecnico.meus = { gere: false, termos: [], bens: [], devolvidos: [] } } })
     await expect(page.locator('#pam')).toContainText('Nenhum bem no seu nome')
