@@ -70,6 +70,7 @@ CREATE FUNCTION publico() RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb :
   PERFORM chamado_acao(n(11), 'parar', '{"motivo": "pessoa", "texto": "Aparece algum número no visor?"}'), passo('2026-12-28 09:10', 'parado_em');
   PERFORM eu(0); r := r || jsonb_build_object('pergunta', chamado_publico_ver(k));
   PERFORM chamado_publico_agir(k, 'responder', '{"texto": "Aparece E-04."}'), passo('2026-12-28 09:20', '');
+  UPDATE chamados SET pausado_min = 10 WHERE id = n(11); PERFORM _ch_prazos(n(11));   -- o tempo parado é medido pelo relógio de verdade
   PERFORM eu(15); r := r || jsonb_build_object('mesa_respondeu', chamado_detalhe(n(11)));
   PERFORM chamado_acao(n(11), 'resolver', '{"texto": "Rolo de papel limpo e testado com dez folhas."}'); UPDATE chamados SET comecou_em = ac('2026-12-28 09:30') WHERE id = n(11); PERFORM passo('2026-12-28 09:40', 'resolvido_em');
   PERFORM eu(0); r := r || jsonb_build_object('resolvido', chamado_publico_ver(k));
