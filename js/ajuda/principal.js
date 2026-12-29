@@ -252,9 +252,10 @@
       partes: [
         { titulo: 'Explorar', alvo: '.org-foco', dentro: OR_EXP, texto: 'Mostra um setor por vez, com a chefia, a função e a equipe. Clique num setor ligado para entrar nele; o caminho no alto leva de volta.' },
         { titulo: 'Ver tudo', alvo: '#org-rol', dentro: OR_TUDO, texto: 'O desenho inteiro. Arraste para andar e use **+** e **−** para aproximar. De longe aparece só a sigla; de perto, o nome.' },
-        { titulo: 'Pessoas', alvo: '.org-galeria', dentro: OR_PES, texto: 'Quem tem conta no Sigabio e setor informado. Clique numa pessoa para ver onde ela trabalha.' },
-        { titulo: 'Quem falta', texto: 'Servidor sem conta no Sigabio ainda não aparece. Quem tem conta e não aparece está sem setor no cadastro.' },
-        { titulo: 'A sua foto', texto: 'É a mesma do seu perfil e é opcional. Sem foto, aparecem as letras do seu nome.' },
+        { titulo: 'Pessoas', alvo: '.org-galeria', dentro: OR_PES, texto: 'Todos os cadastrados, com ou sem conta no Sigabio. Clique numa pessoa para ver onde ela trabalha.' },
+        { titulo: 'Quem falta', texto: 'O Super Admin cadastra quem não tem conta no Sigabio. Quem tem conta e não aparece está sem setor no cadastro.' },
+        { titulo: 'A sua foto', texto: 'É a mesma do seu perfil e é opcional. Se o rosto ficar cortado, use **Ajustar posição** em Meu perfil. Sem foto, aparecem as letras do seu nome.' },
+        { titulo: 'Baixar PDF', alvo: '#org-atalhos [data-org="pdf"]', texto: 'O organograma inteiro em A3, a folha de um setor ou o caderno, com uma folha para cada. Tem nomes e fotos: use dentro da Secretaria.' },
         { titulo: 'Rascunho', texto: 'A função do setor só aparece para todos depois de aprovada por quem chefia. Antes disso, só quem pode aprovar lê.' },
       ],
       palavras: ['lotacao'],

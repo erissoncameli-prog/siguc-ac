@@ -1,4 +1,4 @@
-/* Páginas que um QR abre no celular, sem conta: Pulso da Equipe (js/pulso-responder.js) e lista de presença (js/presenca-assinar.js). Prefixo pr-.
+/* Páginas que um QR abre no celular, sem conta: Pulso da Equipe (js/pulso-responder.js), lista de presença (js/presenca-assinar.js) e ajuda da TI (js/chamado-qr.js). Prefixo pr-.
    Tokens e tema de css/mesa.css (escopo .portal). Feitas para o polegar: alvo de 52 px. */
 .pr { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--txt); font: 400 16px/1.5 var(--font-sans); }
 .pr [hidden] { display: none; }
@@ -43,3 +43,22 @@
 .pr .pr-dica { font-size: 14px; } .pr .pr-centro { padding: 48px 0; text-align: center; } .pr-fim p:last-child { margin: 0; }
 .pr-rodape { padding: 14px 16px 20px; text-align: center; font-size: 13px; color: var(--txt-2); } .pr-rodape a { display: inline-block; padding: 4px; color: var(--pri-600); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .pr-passo progress::-webkit-progress-value { transition: none; } }
+
+/* Ajuda da TI (js/chamado-qr.js). Prefixo cq-. */
+.pr .cq-equip { margin: -6px 0 14px; font-size: 17px; color: var(--txt); } .pr h2 { margin: 0 0 12px; font: 650 17px/1.35 var(--font-sans); }
+.pr .cq-nota { padding: 10px 12px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup-2); color: var(--txt); font-size: 15px; }
+.cq-lk { min-height: 32px; padding: 4px 0; border: 0; background: none; color: var(--pri-600); font-family: inherit; font-size: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.cq-bloco { display: block; margin-top: 20px; } .pr-campo small, .pr-grupo legend small { font-size: 14px; font-weight: 400; color: var(--txt-2); }
+.pr-campo textarea { display: block; width: 100%; padding: 12px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font: 400 16px/1.5 var(--font-sans); resize: vertical; } .pr-campo textarea::placeholder { color: var(--txt-2); opacity: 1; }
+.pr-cartao + .pr-cartao { margin-top: 14px; }
+.pr .cq-feito { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--pri-700); color: var(--no-pri); font-weight: 600; }
+.pr .cq-passo { font-size: 17px; color: var(--txt); overflow-wrap: anywhere; } .pr .cq-passo.sua { padding: 10px 14px; border-radius: var(--r-ctl); background: var(--pri-50); font-weight: 600; }
+.cq-fases { margin: 18px 0 0; padding: 0; list-style: none; } .cq-fases li { position: relative; display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 0 12px; min-height: 40px; font-size: 15px; color: var(--txt-2); }
+.cq-fases i { position: relative; z-index: 1; width: 18px; height: 18px; border: 2px solid var(--lin-forte); border-radius: 50%; background: var(--sup); } .cq-fases li + li::before { content: ''; position: absolute; left: 8px; top: -50%; width: 2px; height: 100%; background: var(--lin-forte); }
+.cq-fases b { font-weight: 500; } .cq-fases :is(.feito, .agora) b { color: var(--txt); font-weight: 650; } .cq-fases :is(.feito, .agora) i { border-color: var(--pri-600); background: var(--pri-600); } .cq-fases .agora i { box-shadow: 0 0 0 3px var(--sup), 0 0 0 5px var(--pri-600); }
+.cq-fases li.feito + li::before { background: var(--pri-600); }
+.cq-conversa { display: grid; gap: 10px; margin: 0 0 6px; padding: 0; list-style: none; } .cq-conversa li { padding: 10px 14px; border: 1px solid var(--lin); border-radius: var(--r-ctl); } .cq-conversa li.da-ti { background: var(--sup-2); }
+.cq-conversa b { font-size: 14px; color: var(--txt); } .cq-conversa small { font-size: 13px; color: var(--txt-2); } .pr .cq-conversa p { margin: 4px 0 0; color: var(--txt); white-space: pre-line; overflow-wrap: anywhere; }
+.pr form > .btn { width: 100%; } .cq-botoes { display: grid; gap: 10px; }
+.cq-pe { display: grid; justify-items: center; gap: 8px; margin-top: 16px; text-align: center; } .cq-pe .btn { width: 100%; } .cq-pe .cq-lk { min-height: 44px; } .cq-pe p { margin: 0; }
+.cq-meus { display: grid; gap: 8px; margin-top: 22px; } .cq-meus h2 { margin: 0; } .cq-meus a { display: flex; align-items: center; justify-content: space-between; text-decoration: none; }

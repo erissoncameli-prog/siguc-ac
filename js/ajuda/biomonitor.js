@@ -87,7 +87,7 @@
         { titulo: 'As duas partes', alvo: '.imt-modos', texto: '**Cautelas e problemas** mostra o que pede uma decisão. **Equipamentos** mostra tudo o que o projeto tem.' },
         { titulo: 'O que fazer primeiro', alvo: '#beqm-grupos', dentro: { abrir: '[data-modo="movimento"]', janela: '#beq-movimento' }, texto: 'Problema avisado, devolução atrasada e cautela para validar vêm no alto.' },
         { titulo: 'O equipamento', alvo: '#beqc-grupos', dentro: EQUIPS, texto: 'Clique num deles para ver a foto, o cadastro e com quem já esteve.' },
-        { titulo: 'Chegou do Patrimônio', texto: 'O que o gestor do patrimônio separou para o Biomonitor aparece no alto. **Completar o cadastro** pede o grupo e a categoria; marca, série e plaqueta vêm de lá.' },
+        { titulo: 'Chegou do Patrimônio', texto: 'O que o gestor do patrimônio separou para o Biomonitor aparece no alto. **Completar o cadastro** pede o grupo e a categoria; marca, série e plaqueta vêm de lá. Se quebrar, sumir ou for furtado, use **Avisar um problema** na ficha: a baixa é pedida lá.' },
         { titulo: 'Avisos', texto: 'O Sigabio avisa quem validou a cautela quando a devolução está perto e quando o prazo vence.' },
       ],
       palavras: ['cautela'],

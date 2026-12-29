@@ -1,6 +1,7 @@
 -- Dados INVENTADOS dos testes de tela (tests/fixtures/patrimonio.json), feitos pelas próprias funções do banco. Hoje = 16/12/2026.
 -- 1 com Tiago · 2 esperando Tiago aceitar · 3 recusado por Gilda · 4 e 5 guardados (5 já foi e voltou) · 6 com Tiago, quer devolver · 7 sem responsável, sem nota
 -- 8 emprestado a Bia, atrasado, usado também no Fundo Amazônia, separado para as Brigadas · 9 doado, guardado, no Biomonitor com o monitor · 10 anulado
+-- 11 furtada com Tiago, falta o boletim · 12 com defeito, na garantia · 13 no conserto, atrasado, com Bia · 14 baixa pedida pela gestora · 15 com baixa por furto, era de Tiago · 16 voltou sem conserto
 -- Nos módulos, sem ficha: uma barraca (Biomonitor), três sopradores numa linha só (Brigadas) e uma lanterna que não é patrimônio
 \set ON_ERROR_STOP 1
 CREATE OR REPLACE FUNCTION _pat_hoje() RETURNS date LANGUAGE sql STABLE SET search_path = public AS $$ SELECT date '2026-12-16' $$;
@@ -52,6 +53,25 @@ INSERT INTO biomonitor_equipamentos (descricao, categoria, grupo_id, marca, data
 INSERT INTO equipamentos_brigada (brigada_id, descricao, quantidade, valor_aquisicao) SELECT id, 'Soprador costal', 3, 2700 FROM brigadas;
 SELECT pat_modulo_fora('biomonitor', (SELECT id FROM biomonitor_equipamentos WHERE descricao LIKE 'Lanterna%'), 'Material de consumo') \g /dev/null
 
+-- etapa 4
+SELECT pat_entrada(jsonb_build_object('id', ent(5), 'origem', 'sema', 'fornecedor', 'Loja Exemplo Ltda', 'adquirido_em', '2026-07-01', 'uso_desde', '2026-07-10', 'local_id', c('dep'), 'nota', jsonb_build_object('numero', '88', 'data', '2026-06-30', 'caminho', arq(ent(5), 9, 'pdf'), 'nome', 'nota.pdf'), 'linhas', jsonb_build_array(
+  linha(ent(5), 'Câmera fotográfica', 'audio_video', 1, 3200, NULL, NULL, '{"series": ["CAM-1"]}'), linha(ent(5), 'Projetor', 'audio_video', 1, 2800, NULL, NULL, '{"series": ["PRJ-1"], "garantia_ate": "2027-06-30"}'), linha(ent(5), 'Impressora', 'informatica', 1, 1900, NULL, NULL, '{"series": ["IMP-1"]}'),
+  linha(ent(5), 'Bebedouro', 'maquinas', 1, 700, NULL, NULL), linha(ent(5), 'Celular', 'comunicacao', 1, 1500, NULL, NULL, '{"series": ["CEL-1"]}'), linha(ent(5), 'Caixa de som', 'audio_video', 1, 900, NULL, NULL, '{"series": ["SOM-1"]}')))) \g /dev/null
+SELECT termo('f', ARRAY[11, 15], 3), aceitar('f', 3), termo('g', ARRAY[13], 6), aceitar('g', 6) \g /dev/null
+CREATE FUNCTION oc(n int, cod int, tipo text, dia date, txt text, mais jsonb DEFAULT '{}') RETURNS uuid LANGUAGE sql AS $$ SELECT pat_ocorrencia_registrar(jsonb_build_object('id', ('00000000-0000-4000-d000-' || lpad(n::text, 12, '0')), 'bem', bem(cod), 'tipo', tipo, 'ocorrido_em', dia, 'relato', txt) || mais) $$;
+CREATE FUNCTION bid(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('00000000-0000-4000-e000-' || lpad(n::text, 12, '0'))::uuid $$;
+CREATE FUNCTION doc(cod int, n int, rot text, ext text) RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_build_array(jsonb_build_object('caminho', arq(bem(cod), n, ext), 'nome', rot || '.' || ext, 'rotulo', rot)) $$;
+SELECT eu(3), oc(1, 11, 'furto', '2026-12-13', 'Estava no carro, no estacionamento. Quebraram o vidro durante a noite.', '{"lugar": "Estacionamento da sede"}'), oc(2, 15, 'furto', '2026-11-20', 'Levaram a mochila com o celular dentro, na rodoviária.', jsonb_build_object('boletim', '4567/2026', 'arquivos', doc(15, 21, 'boletim', 'pdf'))) \g /dev/null
+SELECT eu(15), oc(3, 12, 'defeito', '2026-12-12', 'Liga e apaga sozinho depois de alguns minutos.', jsonb_build_object('condicao', 'ruim', 'arquivos', doc(12, 22, 'foto', 'jpg'))), oc(4, 13, 'defeito', '2026-11-25', 'Puxa o papel torto e mancha a folha.', '{"condicao": "ruim"}'), oc(5, 16, 'acidente', '2026-11-28', 'Caiu na água durante a oficina.', '{"condicao": "ruim"}') \g /dev/null
+SELECT pat_conserto_sair(jsonb_build_object('bem', bem(13), 'oficina', 'Assistência Exemplo', 'servico', 'Trocar o rolo e limpar', 'saiu_em', '2026-12-01', 'previsto_para', '2026-12-11')) \g /dev/null
+SELECT pat_conserto_sair(jsonb_build_object('bem', bem(16), 'oficina', 'Eletrônica Exemplo', 'servico', 'Avaliar a placa', 'saiu_em', '2026-12-02', 'previsto_para', '2026-12-10')) \g /dev/null
+SELECT pat_conserto_voltar(jsonb_build_object('bem', bem(16), 'voltou_em', '2026-12-09', 'resultado', 'sem_conserto', 'condicao', 'inservivel', 'custo', 60, 'texto', 'Placa queimada', 'arquivos', doc(16, 23, 'laudo', 'pdf'))) \g /dev/null
+SELECT pat_baixa_pedir(jsonb_build_object('id', bid(1), 'bens', jsonb_build_array(bem(15)), 'motivo', 'furto', 'justificativa', 'Furtado em 20/11. A polícia não localizou, e o boletim está anexado à ocorrência.', 'processo', '0000.000000.00001/2026-00')), eu(14, 'ok') \g /dev/null
+SELECT pat_baixa_decidir(bid(1), true, 'Conferido com o processo', pat_documento('baixa', bid(1))->>'hash') \g /dev/null
+SELECT eu(15), pat_baixa_pedir(jsonb_build_object('id', bid(2), 'bens', jsonb_build_array(bem(14)), 'motivo', 'inservivel', 'justificativa', 'O tanque furou e a assistência não fabrica mais a peça.', 'arquivos', doc(14, 24, 'foto', 'jpg') || doc(14, 25, 'laudo', 'pdf'))) \g /dev/null
+UPDATE pat_ocorrencias SET registrado_em = ocorrido_em + time '14:00', encerrada_em = CASE WHEN encerrada_em IS NULL THEN NULL ELSE timestamptz '2026-12-10 10:00-05' END; UPDATE pat_consertos SET criado_em = saiu_em + time '14:00';
+UPDATE pat_baixas SET pedido_em = '2026-12-01 09:00-05'::timestamptz + numero * interval '7 days', decidido_em = CASE WHEN decidido_em IS NULL THEN NULL ELSE timestamptz '2026-12-10 10:00-05' END; UPDATE pat_baixas SET hash = _pat_baixa_hash(id) WHERE hash IS NOT NULL;
+
 -- datas fixas, em ordem
 UPDATE pat_bens SET criado_em = '2026-12-01 09:00-05', atualizado_em = '2026-12-15 09:00-05', pedido = CASE WHEN pedido IS NULL THEN NULL ELSE pedido || '{"em": "2026-12-15T09:00:00-05:00"}' END;
 UPDATE pat_termos SET criado_em = '2026-12-02 09:00-05'::timestamptz + numero * interval '1 day', decidido_em = CASE WHEN decidido_em IS NULL THEN NULL ELSE '2026-12-02 11:30-05'::timestamptz + numero * interval '1 day' END;
@@ -66,4 +86,4 @@ SELECT eu(15) \g /dev/null
 \pset format unaligned
 \pset tuples_only on
 SELECT replace(jsonb_pretty(j || jsonb_build_object('itens', pat_itens(), 'pessoas', pat_pessoas(), 'relacao', jsonb_build_object('tudo', rel(NULL), 'fundo-amazonia', rel('fundo-amazonia'), 'asl-fase-2', rel('asl-fase-2')),
-  'documentos', (SELECT jsonb_object_agg(id, pat_documento('termo', id)) FROM pat_termos) || (SELECT jsonb_object_agg(id, pat_documento('devolucao', id)) FROM pat_devolucoes))), c('td')::text, '00000000-0000-4000-c000-000000000001') FROM saida;
+  'documentos', (SELECT jsonb_object_agg(id, pat_documento('termo', id)) FROM pat_termos) || (SELECT jsonb_object_agg(id, pat_documento('devolucao', id)) FROM pat_devolucoes) || (SELECT jsonb_object_agg(id, pat_documento('baixa', id)) FROM pat_baixas))), c('td')::text, '00000000-0000-4000-c000-000000000001') FROM saida;

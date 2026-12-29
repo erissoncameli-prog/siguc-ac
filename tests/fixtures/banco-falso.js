@@ -17,7 +17,7 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
   await page.clock.setFixedTime(new Date(AGORA))
   await page.route('**/*', r => {
     const u = new URL(r.request().url()), lib = /unpkg\.com\/leaflet(?:-draw)?@[^/]+\/dist\/(leaflet(?:\.draw)?\.(?:js|css))$/.exec(u.href)
-    if (/foto-falsa/.test(u.href)) return r.fulfill({ path: path.join(__dirname, 'agua-teste.jpg'), contentType: 'image/jpeg' })
+    if (/foto-falsa/.test(u.href)) return r.fulfill({ path: path.join(__dirname, 'agua-teste.jpg'), contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } })
     if (lib) return r.fulfill({ path: path.join(__dirname, 'vendor', lib[1]) })
     return u.origin === new URL(BASE).origin && !u.pathname.startsWith('/api/') ? r.continue() : r.abort()
   })
@@ -26,10 +26,10 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
   await page.addInitScript(({ tab, fontes, rpc, erros, falha, recusa, tema, EU }) => {
     if (!localStorage.getItem('siguc_tema')) localStorage.setItem('siguc_tema', tema)
     const T = window.__TAB = tab, R = window.__RPC = [], copia = x => x === undefined ? null : JSON.parse(JSON.stringify(x))
-    window.__FALHA = falha; window.__ERROS = erros
+    window.__FALHA = falha; window.__ERROS = erros; window.__ARQ = {}
     const achar = (l, id) => T[l].find(x => x.id === id) || {}
-    const RPC = new Function('return ' + rpc)()(T, achar, EU)
-    if (T.patModulo) Object.assign(RPC, { pat_modulo: () => T.patModulo, pat_modulo_ligar: () => null, pat_modulo_desligar: () => null })   // o que o módulo sabe do Patrimônio
+    const RPC = Object.assign({ perfil_atualizar_foto: a => a.p_url }, new Function('return ' + rpc)()(T, achar, EU))
+    if (T.patModulo) Object.assign(RPC, { pat_modulo: () => T.patModulo, pat_modulo_ligar: () => null, pat_modulo_desligar: () => null, pat_ocorrencia_registrar: a => a.p.id })   // o que o módulo sabe do Patrimônio
     const consulta = nome => {
       const chave = fontes[nome], filtros = []
       if (!chave) return null
@@ -79,7 +79,8 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
       if (k === 'storage') return { from: b => ({
         createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: 'http://supabase.falso/foto-falsa/' + p })), error: null }),
         createSignedUrl: async p => ({ data: { signedUrl: 'http://supabase.falso/foto-falsa/' + p }, error: null }),
-        upload: async (p, arq, op) => { if (window.__FALHA['storage.upload']) return { data: null, error: { message: window.__FALHA['storage.upload'] } }; R.push({ fn: 'storage.upload', args: { balde: b, caminho: p, tamanho: arq.size, upsert: !!(op && op.upsert) } }); return { data: { path: p }, error: null } },
+        download: async p => { const e = window.__FALHA['storage.download']; if (e) return { data: null, error: { message: e } }; R.push({ fn: 'storage.download', args: b + '/' + p }); return { data: window.__ARQ[b + '/' + p] || await (await fetch('/tests/fixtures/agua-teste.jpg')).blob(), error: null } },   // o que subiu volta igual
+        upload: async (p, arq, op) => { if (window.__FALHA['storage.upload']) return { data: null, error: { message: window.__FALHA['storage.upload'] } }; window.__ARQ[b + '/' + p] = arq; R.push({ fn: 'storage.upload', args: { balde: b, caminho: p, tamanho: arq.size, upsert: !!(op && op.upsert) } }); return { data: { path: p }, error: null } },
         remove: async ps => { R.push({ fn: 'storage.remove', args: ps }); const e = window.__FALHA['storage.remove']; return e ? { data: null, error: { message: e } } : { data: [], error: null } },
         getPublicUrl: p => ({ data: { publicUrl: `http://supabase.falso/storage/v1/object/public/${b}/${p}` } }),
       }) }

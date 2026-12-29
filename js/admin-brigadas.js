@@ -24,7 +24,8 @@ const ABR_PESSOA = {
   parado:    { rotulo: 'Afastados e suspensos', curto: 'Parados' },
   encerrado: { rotulo: 'Encerrados' },
 }
-const ABR_CONDICAO = { inoperante: { rotulo: 'Inoperante', urgente: true }, ruim: { rotulo: 'Ruim' }, regular: { rotulo: 'Regular' }, bom: { rotulo: 'Bom' } }
+const ABR_CONDICAO = { inoperante: { rotulo: 'Inoperante', urgente: true }, ruim: { rotulo: 'Ruim' }, regular: { rotulo: 'Regular' }, bom: { rotulo: 'Bom' }, baixado: { rotulo: 'Com baixa' } }
+const abrCond = e => e.baixado_em ? 'baixado' : e.condicao   // a baixa vem do Patrimônio (migration 470)
 
 // ── Regras ──────────────────────────────────────────────────────────
 const abrBrigada = id => ABR.brigadas.find(b => b.id === id)
@@ -60,8 +61,8 @@ const abrDefs = {
     texto: a => [a.descricao, a.localidade, abrNome(a.brigada_id)].join(' '), ordenar: l => [...l].sort((a, b) => String(b.data_inicio).localeCompare(a.data_inicio)),
   },
   equipamentos: {
-    campos: { condicao: { titulo: 'Condição', valor: e => e.condicao, opcoes: ABR_CONDICAO }, brigada: { titulo: 'Brigada', valor: e => e.brigada_id, nome: e => abrNome(e.brigada_id), todos: 'Todas' } },
-    texto: e => [e.descricao, e.numero_serie, abrNome(e.brigada_id)].join(' '),
+    campos: { condicao: { titulo: 'Condição', valor: abrCond, opcoes: ABR_CONDICAO }, brigada: { titulo: 'Brigada', valor: e => e.brigada_id, nome: e => abrNome(e.brigada_id), todos: 'Todas' } },
+    texto: e => [e.descricao, e.numero_serie, abrNome(e.brigada_id)].join(' '), antiga: e => !!e.baixado_em,
   },
   atividades: {
     campos: { situacao: { titulo: 'Situação', valor: a => a.ativo ? 'sim' : 'nao', opcoes: { sim: { rotulo: 'Aparecem no app' }, nao: { rotulo: 'Desativadas' } } }, natureza: { titulo: 'Natureza', valor: a => a.naturezas, nome: (a, v) => ABR_NATUREZA[v] || v } },
@@ -176,16 +177,16 @@ async function abrIniciar() {
     completar: async p => { const r = await db.from('brigadistas').select('*,conta:usuarios!brigadistas_usuario_id_fkey(ativo,email)').eq('id', p.id).maybeSingle(); return { data: r.data, error: r.error } },
     titulo: p => p.nome_completo, sub: p => esc([abrFuncao(p.funcao), abrNome(p.brigada_id)].join(' · ')),
     sit: p => ({ sem: ['Sem acesso ao app', 'erro'], vencido: ['Contrato terminado', 'alerta'], ativo: ['Em atividade', 'feito'], parado: [ABR_SITUACAO[p.status], 'alerta'], encerrado: ['Encerrado', 'neutro'] })[abrVezPessoa(p)],
-    foto: p => cadFotoHTML({ nome: p.nome_completo }), aoDesenhar: f => { const p = T.pessoas.det; cadFotoLigar(f, { url: p.foto_url, certo: p.usuario_id ? '' : 'Foto trocada.' }, b => abrFoto(p, b), () => abrCarregar(p.id)) },
+    foto: p => cadFotoHTML({ nome: p.nome_completo }), aoDesenhar: f => { const p = T.pessoas.det; cadFotoLigar(f, { nome: p.nome_completo, url: p.foto_url, certo: p.usuario_id ? '' : 'Foto trocada.' }, x => abrFoto(p, x), () => abrCarregar(p.id)) },
     passo: abrPessoaPasso, corpo: abrPessoaCorpo, acao: abrPessoaAcao, clique: ev => { if (ev.target.closest('[data-abr-todos]')) abrTodosAcessos() } })
   T.diario = cadTela({ ...comum, id: 'abrd', el: onde('diario'), chave: 'siguc_brigadas_diario_tela', um: 'atividade', varios: 'atividades', fem: true, buscar: 'Buscar atividade ou lugar…', vazia: 'Nenhuma atividade lançada. Use para o que não veio pelo app: treinamento, reunião, manutenção.',
     def: abrDefs.diario, lista: () => ABR.diario, agrupar: { brigada: 'Brigada', tipo: 'Tipo' }, novo: { rotulo: 'Lançar atividade', abrir: () => abrDiarioForm() },
     linha: a => ({ titulo: ABR_ATIVIDADE[a.tipo] || a.tipo, meta: esc([abrNome(a.brigada_id), a.localidade].filter(Boolean).join(' · ')), sit: imtDataHora(a.data_inicio), extra: a.num_brigadistas ? imtQtd(a.num_brigadistas, 'pessoa', 'pessoas') : '' }),
     titulo: a => ABR_ATIVIDADE[a.tipo] || a.tipo, sub: a => esc(`${abrNome(a.brigada_id)} · ${imtDataHora(a.data_inicio)}`), corpo: a => cadFicha(ABR_CAMPOS_DIARIO, a, { titulo: 'Atividade', botoes: cadBtn('editar', 'Editar') }), acao: (_, a) => abrDiarioForm(a) })
-  T.equipamentos = cadTela({ ...comum, id: 'abre', el: onde('equipamentos'), chave: 'siguc_brigadas_equip_tela', um: 'equipamento', varios: 'equipamentos', buscar: 'Buscar equipamento ou nº de série…', vazia: 'Nenhum equipamento cadastrado. Cadastre o que está com cada brigada.',
+  T.equipamentos = cadTela({ ...comum, id: 'abre', el: onde('equipamentos'), chave: 'siguc_brigadas_equip_tela', um: 'equipamento', varios: 'equipamentos', buscar: 'Buscar equipamento ou nº de série…', vazia: 'Nenhum equipamento cadastrado. Cadastre o que está com cada brigada.', antigas: (n, a) => a ? 'Esconder os que tiveram baixa' : `Ver os que tiveram baixa (${n})`,
     def: abrDefs.equipamentos, lista: () => ABR.equip, agrupar: { condicao: 'Condição', brigada: 'Brigada' }, novo: { rotulo: 'Novo equipamento', abrir: () => abrEquipForm() },
-    linha: e => ({ titulo: e.descricao, meta: esc(abrNome(e.brigada_id)), sit: (ABR_CONDICAO[e.condicao] || {}).rotulo || e.condicao, nivel: { inoperante: 'erro', ruim: 'alerta', bom: 'feito' }[e.condicao] || 'neutro', extra: imtQtd(e.quantidade, 'unidade', 'unidades') }),
-    titulo: e => e.descricao, sub: e => esc(abrNome(e.brigada_id)), sit: e => [`Condição: ${((ABR_CONDICAO[e.condicao] || {}).rotulo || e.condicao).toLowerCase()}`, { inoperante: 'erro', ruim: 'alerta', bom: 'feito' }[e.condicao] || 'neutro'],
+    linha: e => ({ titulo: e.descricao, meta: esc(abrNome(e.brigada_id)), sit: (ABR_CONDICAO[abrCond(e)] || {}).rotulo || e.condicao, nivel: { inoperante: 'erro', ruim: 'alerta', bom: 'feito' }[abrCond(e)] || 'neutro', extra: imtQtd(e.quantidade, 'unidade', 'unidades') }),
+    titulo: e => e.descricao, sub: e => esc(abrNome(e.brigada_id)), sit: e => e.baixado_em ? ['Com baixa no Patrimônio', 'neutro'] : [`Condição: ${((ABR_CONDICAO[e.condicao] || {}).rotulo || e.condicao).toLowerCase()}`, { inoperante: 'erro', ruim: 'alerta', bom: 'feito' }[e.condicao] || 'neutro'],
     corpo: e => cadFicha(ABR_CAMPOS_EQUIP, e, { titulo: 'Equipamento', botoes: cadBtn('editar', 'Editar') }) + pmoSecao(e), acao: (a, e) => pmoAcao(a, e, T.equipamentos, abrCarregar) || abrEquipForm(e) })
   T.atividades = cadTela({ ...comum, id: 'abra', el: onde('atividades'), chave: 'siguc_brigadas_ativ_tela', um: 'atividade', varios: 'atividades', fem: true, buscar: 'Buscar atividade…',
     pe: () => '<div class="imt-pe-texto"><p>É a lista que o brigadista vê no app ao registrar. O aparelho recebe a mudança quando abre com internet.</p></div>',
@@ -221,7 +222,7 @@ async function abrCarregar(item) {
   Object.assign(ABR, { ucs: d(uc), brigadas: d(br), pessoas: d(pe), equipes: d(eq), diario: d(di), equip: d(ep), ativ: d(at) })
   const n = v => ABR.pessoas.filter(p => abrVezPessoa(p) === v).length, ativos = ABR.pessoas.filter(p => p.status === 'ativo').length
   document.getElementById('abr-frase').textContent = [imtQtd(ABR.brigadas.filter(b => b.ativa).length, 'brigada', 'brigadas'), imtQtd(ativos, 'brigadista ativo', 'brigadistas ativos'), n('vencido') && `${n('vencido')} com contrato terminado`, abrSemAcesso().length && `${abrSemAcesso().length} sem acesso ao app`].filter(Boolean).join(' · ')
-  imtContar('abr-n-brigadas', ABR.brigadas.filter(b => abrVez(b) === 'chefe').length, 'Sem chefe'); imtContar('abr-n-pessoas', n('sem') + n('vencido'), 'Sem acesso ou com contrato terminado'); imtContar('abr-n-equipamentos', ABR.equip.filter(e => e.condicao === 'inoperante').length, 'Inoperantes')
+  imtContar('abr-n-brigadas', ABR.brigadas.filter(b => abrVez(b) === 'chefe').length, 'Sem chefe'); imtContar('abr-n-pessoas', n('sem') + n('vencido'), 'Sem acesso ou com contrato terminado'); imtContar('abr-n-equipamentos', ABR.equip.filter(e => abrCond(e) === 'inoperante').length, 'Inoperantes')
   for (const [k, T] of Object.entries(ABR.T)) T.desenhar(ABR.abas.atual === k ? item : undefined)
 }
 const abrSemAcesso = () => ABR.pessoas.filter(p => p.status === 'ativo' && !p.usuario_id)
@@ -319,16 +320,8 @@ async function abrPessoaAcao(acao, p) {
   }
 }
 // Quem tem conta: a foto é a da conta e vale em todos os apps. Sem conta: fica só no cadastro do brigadista.
-async function abrFoto(p, blob) {
-  if (p.usuario_id) return cadFotoDaConta(p.usuario_id, blob)
-  let url = null
-  if (blob) {
-    const caminho = `${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`, { error } = await db.storage.from('brigadistas').upload(caminho, blob, { contentType: 'image/jpeg' })
-    if (error) return { error }
-    url = db.storage.from('brigadistas').getPublicUrl(caminho).data.publicUrl
-  }
-  return cadTabela('brigadistas', p, { foto_url: url })
-}
+const abrFoto = (p, foto) => p.usuario_id ? cadFotoDaConta(p.usuario_id, foto, p.foto_url)
+  : cadFotoGravar('brigadistas', `${Date.now()}_${Math.random().toString(36).slice(2)}`, foto, url => cadTabela('brigadistas', p, { foto_url: url }), p.foto_url)
 async function abrTodosAcessos() {
   const n = abrSemAcesso().length
   if (!(await sigucConfirmar({ titulo: 'Criar acesso ao app', texto: `${n === 1 ? '1 pessoa ativa vai' : `${n} pessoas ativas vão`} receber acesso, com senha provisória criada pelo sistema.`, ok: 'Criar' }))) return

@@ -555,6 +555,7 @@ async function bioEntrarNaHome() {
       temFoto: () => !!BioApp.monitor?.foto_url,
       verFoto: async () => BioApp.monitor?.foto_url ? await fotoUrlAssinada(BioApp.monitor.foto_url) : null,
       trocarFoto: () => bioAlterarFotoMonitor(),
+      ajustar: () => bioAjustarFotoMonitor(),
     })
   }
 
@@ -5211,65 +5212,35 @@ async function bioQuotaArmazenamento() {
   }
 }
 
-function bioFotoQuadrada(blob, tam) {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    const url = URL.createObjectURL(blob)
-    img.onload = () => {
-      const lado = Math.min(img.naturalWidth, img.naturalHeight)
-      const sx = (img.naturalWidth  - lado) / 2
-      const sy = (img.naturalHeight - lado) / 2
-      const c = document.createElement('canvas')
-      c.width = c.height = tam
-      c.getContext('2d').drawImage(img, sx, sy, lado, lado, 0, 0, tam, tam)
-      URL.revokeObjectURL(url)
-      c.toBlob(b => resolve(b), 'image/jpeg', 0.85)
-    }
-    img.onerror = reject
-    img.src = url
-  })
-}
-
+// Foto de perfil: a janela de enquadrar e o envio são de js/foto-ajuste.js, iguais em todos os apps.
+const bioTemInternetFoto = () => navigator.onLine || (bioToast('Sem conexão. Mude a foto quando houver internet.', 'warn'), false)
 async function bioAlterarFotoMonitor() {
-  const monitor = BioApp.monitor
-  if (!monitor?.id) return
-  if (!navigator.onLine) {
-    bioToast('Sem conexão — altere a foto quando houver internet', 'warn')
-    return
-  }
-  const blob = await new Promise(res => {
+  if (!BioApp.monitor?.id || !bioTemInternetFoto()) return
+  const arq = await new Promise(res => {
     const inp = document.getElementById('bio-input-foto-perfil')
     inp.value = ''
     inp.onchange = () => res(inp.files[0] || null)
     inp.click()
   })
-  if (!blob) return
-
-  bioToast('Enviando foto…', 'info')
-  try {
-    const quadrada = await bioFotoQuadrada(blob, 512)
-    // Bucket único `avatares` + RPC perfil_atualizar_foto — mesma
-    // sincronização de Brigadas/Frota (migrations 261/289). Antes
-    // gravava direto em `biomonitor-fotos`/monitores_biodiversidade e a
-    // troca não voltava para usuarios nem para os outros apps.
-    const fotoUrl = await avatarSincronizarFotoPropria(bioSupabase(), quadrada)
-    // Redundante com o que a RPC já fez quando a conta é vinculada, mas
-    // é o que atualiza a própria linha para monitor PIN-only (sem
-    // usuario_id) — a RPC não tem o que propagar nesse caso.
-    await bioSupabase().from('monitores_biodiversidade').update({ foto_url: fotoUrl }).eq('id', monitor.id)
-
-    BioApp.monitor.foto_url = fotoUrl
-    await bioOfflineSetConfig('monitor', BioApp.monitor)
-    const avatarEl = document.getElementById('bio-config-avatar')
-    if (avatarEl) {
-      const assinada = await fotoUrlAssinada(fotoUrl)
-      avatarEl.style.backgroundImage = `url("${assinada || fotoUrl}")`
-      avatarEl.textContent = ''
-    }
-    bioToast('Foto atualizada em todos os seus apps!', 'ok')
-  } catch (e) {
-    bioToast('Erro ao enviar foto: ' + (e.message || e), 'err')
+  if (arq) bioEnquadrarFoto(await fotoDeArquivo(arq))
+}
+async function bioAjustarFotoMonitor() { if (bioTemInternetFoto()) bioEnquadrarFoto(await fotoDeUrl(BioApp.monitor.foto_url)) }
+async function bioEnquadrarFoto(f) {
+  const monitor = BioApp.monitor
+  let fotoUrl = null
+  const ok = await fotoAjustar(f, { avisar: t => bioToast(t, 'err'), gravar: async p => { const r = await fotoGuardarMinha(p, monitor.foto_url); fotoUrl = r.url; return r } })
+  if (!ok) return
+  // Redundante com o que a função do banco já fez quando a conta é vinculada; é o que atualiza a linha do
+  // monitor sem conta vinculada.
+  await bioSupabase().from('monitores_biodiversidade').update({ foto_url: fotoUrl }).eq('id', monitor.id)
+  monitor.foto_url = fotoUrl
+  await bioOfflineSetConfig('monitor', monitor)
+  const avatarEl = document.getElementById('bio-config-avatar')
+  if (avatarEl) {
+    const assinada = await fotoUrlAssinada(fotoUrl)
+    if (assinada) { avatarEl.style.backgroundImage = `url("${assinada}")`; avatarEl.textContent = '' }
   }
+  bioToast('Foto atualizada em todos os seus apps!', 'ok')
 }
 
 function bioAbrirQRInstalacao() {

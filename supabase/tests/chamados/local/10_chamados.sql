@@ -5,7 +5,7 @@ DO $$ DECLARE r record; BEGIN
   FOR r IN SELECT relname, relrowsecurity FROM pg_class WHERE relname ~ '^(chamado|ti_equip)' AND relkind = 'r' LOOP
     PERFORM ok(r.relrowsecurity AND NOT has_table_privilege('anon', r.relname, 'SELECT,INSERT,UPDATE,DELETE') AND NOT has_table_privilege('authenticated', r.relname, 'SELECT,INSERT,UPDATE,DELETE'), 'tabela fechada: ' || r.relname);
   END LOOP;
-  PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname ~ '^(_ch_|chamado)' AND has_function_privilege('anon', oid, 'EXECUTE')), 'visitante não executa nada');
+  PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname ~ '^(_ch_|chamado)' AND proname !~ '^chamado_publico_' AND has_function_privilege('anon', oid, 'EXECUTE')), 'visitante só alcança as funções da página do QR');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE (proname LIKE '\_ch\_%' OR proname = 'chamados_rotina') AND has_function_privilege('authenticated', oid, 'EXECUTE')), 'peças internas e rotina fechadas a quem entrou');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname ~ '^(_ch_|chamado)' AND NOT coalesce(array_to_string(proconfig, ',') LIKE '%search_path%', false)), 'search_path fixo em todas');
   PERFORM ok((SELECT count(*) FROM modulos WHERE chave = 'chamados') = 1 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-032') = 1 AND (SELECT count(*) FROM chamado_categorias) = 7 AND (SELECT count(*) FROM modulo_unidades x JOIN modulos m ON m.id = x.modulo_id WHERE m.chave = 'chamados') = 1, 'rodar duas vezes não duplica');
@@ -32,9 +32,11 @@ UPDATE chamado_expediente SET manha_ini = '00:00', manha_fim = '12:00', tarde_in
 SELECT eu(0), recusa('SELECT chamados_lista()', 'não inclui', 'sem entrar não lista');
 SELECT eu(8), recusa('SELECT chamados_lista()', 'não inclui', 'sem acesso não lista'), recusa($$SELECT abre('x')$$, 'não inclui', 'nem abre');
 SELECT eu(9), recusa('SELECT chamado_apoio()', 'não inclui', 'conta desativada não entra');
-SELECT eu(13), recusa('SELECT chamados_lista()', 'não inclui', 'brigadista não entra pela mesa');
-SELECT ok(_ch_ti(p(15)) AND _ch_ti(p(16)) AND _ch_ti(p(17)) AND _ch_ti(p(7)), 'TI: núcleo abaixo da DITEC, chefe, credenciada e Super Admin');
-SELECT ok(NOT _ch_ti(p(14)) AND NOT _ch_ti(p(18)) AND NOT _ch_ti(p(3)), 'a diretoria acima da DITEC e os outros não são TI');
+SELECT eu(21), recusa('SELECT chamados_lista()', 'não inclui', 'pesquisador de fora não entra');
+BEGIN; SELECT eu(13), abre('brigada'), ok(d('brigada')->>'situacao' = 'recebido' AND NOT (chamados_lista()->'eu'->>'ti')::boolean, 'brigadista também pede'), eu(19), abre('cred'), ok(d('cred')->>'papel' = 'solicitante', 'e quem tem "editar" no módulo'); ROLLBACK; ALTER TABLE chamados ALTER numero RESTART;
+SELECT ok(_ch_ti(p(15)) AND _ch_ti(p(16)) AND _ch_ti(p(17)) AND _ch_ti(p(7)), 'atendem: o responsável pela DITEC, o substituto, o adjunto e o Super Admin');
+SELECT ok(NOT _ch_ti(p(14)) AND NOT _ch_ti(p(18)) AND NOT _ch_ti(p(3)) AND NOT _ch_ti(p(19)) AND NOT _ch_ti(p(20)) AND NOT _ch_ti(NULL), 'não atendem: a diretoria acima, quem é credenciado e quem só trabalha na DITEC');
+BEGIN; UPDATE delegacoes_temporarias SET data_fim = current_date - 1 WHERE delegado_id = p(15); SELECT ok(NOT _ch_ti(p(15)), 'o substituto deixa de atender quando o prazo acaba'); ROLLBACK;
 SELECT ok(_ch_plantao() @> ARRAY[p(15), p(16), p(17)] AND NOT p(7) = ANY (_ch_plantao()), 'havendo TI, o Super Admin não recebe o aviso');
 
 -- ── abrir ──
@@ -134,7 +136,7 @@ SELECT eu(8), ok(NOT chamado_arquivo_pode(cam('foto', 1), 'ler'), 'sem acesso ao
 SELECT eu(0), ok(NOT chamado_arquivo_pode(cam('foto', 1), 'ler'), 'visitante, também');
 
 -- ── expediente ──
-SELECT eu(15), recusa($$SELECT chamado_expediente_salvar('{"manha_ini": "07:00", "manha_fim": "13:00"}')$$, 'chefia da TI', 'técnico não muda o expediente');
+SELECT eu(20), recusa($$SELECT chamado_expediente_salvar('{"manha_ini": "07:00", "manha_fim": "13:00"}')$$, 'Só a TI', 'quem só trabalha na DITEC não muda o expediente');
 SELECT eu(16), recusa($$SELECT chamado_expediente_salvar('{"manha_ini": "13:00", "manha_fim": "07:00"}')$$, 'Confira', 'horário ao contrário');
 BEGIN; SELECT chamado_expediente_salvar('{"manha_ini": "07:00", "manha_fim": "13:00", "tarde_ini": "", "tarde_fim": ""}');
 SELECT ok(chamados_lista()->'expediente' = '{"manha_ini": "07:00", "manha_fim": "13:00", "tarde_ini": null, "tarde_fim": null, "conferido": true}' AND _ch_dia_min() = 360, 'um período só, conferido');
@@ -170,8 +172,8 @@ SELECT ok(chamados_rotina() = 0 OR extract(hour FROM now() AT TIME ZONE 'America
 
 -- quem atendia saiu da TI
 SELECT eu(3), abre('saiu'), eu(17), faz('saiu', 'assumir'), faz('saiu', 'resolver', txt('Programa instalado de novo.'));
-UPDATE cred SET nivel = 'visualizar' WHERE usuario_id = p(17);
+UPDATE cargo_ocupacoes SET data_fim = current_date - 1 WHERE usuario_id = p(17);
 SELECT eu(17), ok(d('saiu') IS NULL, 'quem deixou a TI deixa de ver'), eu(3), faz('saiu', 'reabrir', txt('O programa sumiu.'));
 SELECT ok(d('saiu')->>'situacao' = 'recebido' AND d('saiu')->'atendente' = 'null' AND (SELECT prazo_resposta > now() FROM chamados WHERE id = c('saiu')), 'e o reaberto volta para a fila, com prazo de resposta');
-UPDATE cred SET nivel = 'editar' WHERE usuario_id = p(17);
+UPDATE cargo_ocupacoes SET data_fim = NULL WHERE usuario_id = p(17);
 SELECT eu(3), ok(jsonb_array_length(sino_resumo()->'itens') > 0 AND sino_resumo()->'itens'->0 ? 'chamado_id', 'o aviso traz o código do chamado');

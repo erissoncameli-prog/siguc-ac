@@ -11,7 +11,7 @@ function chmAbrir(pre = {}) {
     ${imtRot('chm-a-desc', 'Mais detalhes', true)}<textarea id="chm-a-desc" class="form-control" rows="3" maxlength="4000" placeholder="Quando começou, o que aparece na tela, o que você já tentou"></textarea>
     ${chmArquivosHTML('chm-a-arq', 'Foto da tela ou arquivo')}
     <div id="chm-a-equip"><p class="imt-rot" id="chm-a-eq-r">Qual equipamento? <span class="imt-opc">(opcional)</span></p><div id="chm-a-lista" role="group" aria-labelledby="chm-a-eq-r"><p class="imt-nota">Carregando os seus equipamentos…</p></div>
-      ${imtRot('chm-a-plaq', 'Ou digite o número da plaqueta', true)}<input id="chm-a-plaq" class="form-control chm-curto" maxlength="40" autocomplete="off"><p class="imt-nota" id="chm-a-achado" role="status"></p></div>
+      ${imtRot('chm-a-plaq', 'Ou diga o número da plaqueta', true)}<div class="chm-plaq"><input id="chm-a-plaq" class="form-control chm-curto" maxlength="40" autocomplete="off">${chmQrHTML('chm-a-ler')}</div><p class="imt-nota" id="chm-a-achado" role="status"></p></div>
     <p class="imt-rot" id="chm-a-impede-r">Isso impede você de trabalhar?</p>${escolha('chm-a-impede', CHM_IMPEDE)}
     <p class="imt-rot" id="chm-a-afeta-r">Quem é afetado?</p>${escolha('chm-a-afeta', CHM_AFETA)}
     <p class="mesa-nota" id="chm-a-prev" role="status" hidden></p>
@@ -52,6 +52,7 @@ function chmAbrir(pre = {}) {
     }, 400)
   }
   el('plaq').addEventListener('input', procurar)
+  chmQrLigar(j.el, '#chm-a-ler', el('plaq'), () => {})
   if (pre.numero) { el('plaq').value = pre.numero; procurar() }
   carregar()
 

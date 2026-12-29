@@ -4,7 +4,7 @@ function renderPerfil() {
   const outros = [..._papeis, 'solicitante'].filter(p => p !== _modoAtivo)
   const emprestado = _modoBase && _modoBase !== _modoAtivo
   const mudou = fmPintar(`<header class="fpf-topo">
-      <div class="avatar-foto-wrap" onclick="avatarFotoClicar('fm-foto')" role="button" tabindex="0" aria-label="Ver ou trocar a foto"
+      <div class="avatar-foto-wrap" onclick="avatarFotoClicar('fm-foto')" role="button" tabindex="0" aria-label="Ver, ajustar ou trocar a foto"
         onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click() }"><div class="avatar-foto" data-avatar>${esc(iniciais(fmMeuNome()))}</div></div>
       <div><h1>${esc(fmMeuNome())}</h1><p>${FM_PERFIL_NOME[_modoAtivo]}</p></div>${fmAjudaBt()}</header>
     <div class="fcs-corpo">
@@ -39,19 +39,21 @@ function fmRegistrarFoto() {
     temFoto: () => !!fmMinhaFoto(),
     verFoto: async () => await frotaFotoUrlAssinada(fmMinhaFoto()),
     trocarFoto: () => { const i = document.getElementById('input-foto'); i.value = ''; i.click() },
+    ajustar: async () => fmEnquadrarFoto(await fotoDeUrl(fmMinhaFoto())),
   })
 }
-async function trocarFotoFrota(input) {
-  const file = input.files[0]
-  if (!file) return
-  toast('Enviando a foto.')
-  try {
-    const url = await avatarSincronizarFotoPropria(db, await avatarFotoQuadrada(file, 512))
-    // Motorista sem conta vinculada: a função acima não tem o que propagar.
-    if (_motorista) { await db.from('frota_motoristas').update({ foto_url: url }).eq('id', _motorista.id); _motorista.foto_url = url }
-    _usuario.foto_url = url
-    fmPintarAvatar(); fmConfirmou('Foto trocada em todos os seus apps.')
-  } catch (e) { toast('A foto não foi enviada. ' + (navigator.onLine ? e.message || '' : 'Tente de novo com internet.'), 'error') }
+async function trocarFotoFrota(input) { const arq = input.files[0]; if (arq) fmEnquadrarFoto(await fotoDeArquivo(arq)) }
+async function fmEnquadrarFoto(f) {
+  let url = null
+  const ok = await fotoAjustar(f, { avisar: t => toast(t, 'error'), gravar: async p => { const r = await fotoGuardarMinha(p, fmMinhaFoto()); url = r.url; return r } })
+  if (!ok) return
+  // Motorista sem conta vinculada: a função do banco não tem o que propagar.
+  if (_motorista) { await db.from('frota_motoristas').update({ foto_url: url }).eq('id', _motorista.id); _motorista.foto_url = url }
+  _usuario.foto_url = url
+  // O app abre pelo que está guardado, e o arquivo antigo já não existe
+  fOfflineSetConfig('usuario_cache', _usuario).catch(() => {})
+  if (_motorista) fOfflineGetConfig('perfil_cache').then(p => p?.motorista && fOfflineSetConfig('perfil_cache', { ...p, motorista: { ...p.motorista, foto_url: url } })).catch(() => {})
+  fmPintarAvatar(); fmConfirmou('Foto trocada em todos os seus apps.')
 }
 
 // ── Para enviar: o que espera, o que não foi aceito e por quê ──

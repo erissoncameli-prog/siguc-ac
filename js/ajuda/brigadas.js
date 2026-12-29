@@ -63,7 +63,7 @@
         { titulo: 'Brigadistas', alvo: '#abrp-grupos', dentro: abr('pessoas'), texto: 'Primeiro quem está sem acesso ao app, depois quem está com o contrato terminado.' },
         { titulo: 'Diário', alvo: '#abr-diario', dentro: abr('diario'), texto: 'Para lançar na mesa uma atividade que não veio pelo app.' },
         { titulo: 'Equipamentos', alvo: '#abr-equipamentos', dentro: abr('equipamentos'), texto: 'O que está com cada brigada e em que estado.' },
-        { titulo: 'Chegou do Patrimônio', texto: 'O que o gestor do patrimônio separou para as Brigadas aparece no alto. Escolha a brigada e a condição. Cada bem ocupa uma linha, com o próprio número.' },
+        { titulo: 'Chegou do Patrimônio', texto: 'O que o gestor do patrimônio separou para as Brigadas aparece no alto. Escolha a brigada e a condição. Cada bem ocupa uma linha, com o próprio número. Se quebrar, sumir ou for furtado, use **Avisar um problema** na ficha: a baixa é pedida no Patrimônio.' },
         { titulo: 'Atividades do app', alvo: '#abr-atividades', dentro: abr('atividades'), texto: 'A lista de atividades que o brigadista escolhe no app.' },
         { titulo: 'Apagar registros', texto: 'Só o administrador do sistema vê esta aba. Ela **apaga os registros de campo e não dá para desfazer**. Não use sem combinar com a chefia.' },
       ],

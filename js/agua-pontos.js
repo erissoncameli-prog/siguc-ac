@@ -74,7 +74,7 @@ const APT_CAMPOS = {
   sondas: [
     { k: 'nome', r: 'Nome', obr: true, largo: true, ph: 'Sonda 1', dica: 'É o nome que aparece para escolher no app.', ver: false },
     { k: 'marca', r: 'Marca' }, { k: 'modelo', r: 'Modelo' }, { k: 'numero_serie', r: 'Número de série' }, { k: 'data_aquisicao', r: 'Data da compra', t: 'data' },
-    { k: 'status', r: 'Situação', t: 'escolha', obr: true, novo: 'ativo', ops: cadPares(APT_SONDA).map(([k, o]) => [k, o.rotulo]), ver: false },
+    { k: 'status', r: 'Situação', t: 'escolha', obr: true, novo: 'ativo', ops: e => cadPares(APT_SONDA).filter(([k]) => !(k === 'baixado' && e && pmoSemBaixa(e)) && !(k === 'ativo' && e && pmoConserto(e))).map(([k, o]) => [k, o.rotulo]), ver: false },
     { k: 'observacoes', r: 'Observações', t: 'area', linhas: 2 },
   ],
   gabaritos: [
@@ -117,7 +117,7 @@ async function aptIniciar() {
   T.sondas = tela('sondas', { varios: 'sondas', buscar: 'Buscar sonda…', antigas: (n, a) => a ? 'Esconder as fora de uso' : `Ver as fora de uso (${n})`, vazia: 'Nenhuma sonda cadastrada. A sonda em uso aparece para escolher no app de coleta.',
     linha: e => ({ titulo: e.nome, meta: esc([e.marca, e.modelo].filter(Boolean).join(' ') || 'Marca não informada'), sit: (APT_SONDA[e.status] || {}).rotulo, nivel: APT_COR[e.status], extra: esc(aptVezes(aptColetas('equipamento_id', e.id))) }),
     titulo: e => e.nome, sub: e => esc([e.marca, e.modelo].filter(Boolean).join(' ')), sit: e => [e.status === 'ativo' ? 'Em uso: aparece no app' : `${(APT_SONDA[e.status] || {}).rotulo}: não aparece no app`, APT_COR[e.status]],
-    corpo: e => cadFicha(APT_CAMPOS.sondas, e, { titulo: 'Sonda', botoes: !APT.edita ? '' : cadBtn('editar', 'Editar') + cadPares(APT_SONDA).filter(([k]) => k !== e.status).map(([k]) => cadBtn('situacao', { ativo: 'Voltar a usar', manutencao: 'Mandar para manutenção', baixado: 'Tirar de uso' }[k], ` data-para="${k}"`)).join('') }) + pmoSecao(e) + aptUltimas(aptColetas('equipamento_id', e.id), 'Nenhuma coleta com esta sonda.', true) })
+    corpo: e => cadFicha(APT_CAMPOS.sondas, e, { titulo: 'Sonda', botoes: !APT.edita ? '' : cadBtn('editar', 'Editar') + cadPares(APT_SONDA).filter(([k]) => k !== e.status && !(k === 'baixado' && pmoSemBaixa(e)) && !(k !== 'baixado' && (pmoConserto(e) || (e.status === 'baixado' && pmoDe(e))))).map(([k]) => cadBtn('situacao', { ativo: 'Voltar a usar', manutencao: 'Mandar para manutenção', baixado: 'Tirar de uso' }[k], ` data-para="${k}"`)).join('') }) + pmoSecao(e) + aptUltimas(aptColetas('equipamento_id', e.id), 'Nenhuma coleta com esta sonda.', true) })
   T.gabaritos = tela('gabaritos', { varios: 'gabaritos', buscar: 'Buscar gabarito…', antigas: (n, a) => a ? 'Esconder os fora de uso' : `Ver os fora de uso (${n})`,
     linha: g => ({ titulo: aptDe('labs', g.laboratorio_id).nome || 'Laboratório', meta: `Versão ${esc(g.versao)}`, sit: g.ativo ? 'Em uso' : 'Fora de uso', nivel: g.ativo ? 'feito' : 'neutro', extra: imtQtd(Object.keys(g.campos || {}).length, 'resultado', 'resultados') }),
     titulo: g => aptDe('labs', g.laboratorio_id).nome || 'Laboratório', sub: g => `Versão ${esc(g.versao)}`, sit: g => g.ativo ? ['Em uso na leitura dos laudos', 'feito'] : ['Fora de uso', 'neutro'], corpo: aptCorpoGabarito })

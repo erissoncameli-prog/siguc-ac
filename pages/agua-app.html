@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/css/agua-app.css">
   <link rel="stylesheet" href="/css/pin-baralho.css">
   <link rel="stylesheet" href="/css/avatar-foto.css">
+  <link rel="stylesheet" href="/css/foto-ajuste.css">
   <link rel="stylesheet" href="/css/guia-app.css">
   <link rel="stylesheet" href="/css/luz-nav.css">
   <link rel="stylesheet" href="/css/logos-app.css">
@@ -135,7 +136,7 @@
   </div>
 
   <header class="home-header">
-    <div class="home-avatar" id="home-avatar" onclick="avatarFotoClicar('agua-home-avatar')" role="button" tabindex="0" aria-label="Ver ou trocar foto"><span id="home-avatar-letra"></span></div>
+    <div class="home-avatar" id="home-avatar" onclick="avatarFotoClicar('agua-home-avatar')" role="button" tabindex="0" aria-label="Ver, ajustar ou trocar a foto"><span id="home-avatar-letra"></span></div>
     <div class="home-id-texto">
       <h1 class="home-nome"><span id="home-saudacao">Bom dia</span>, <span id="home-nome">Coletor</span></h1>
       <span class="conn-chip" id="conn-chip"><span class="conn-dot"></span><span id="conn-texto">…</span></span>
@@ -332,7 +333,7 @@
 
   <div class="form-body">
     <div class="config-card" id="config-coletor-card">
-      <div class="config-avatar" id="config-avatar" onclick="avatarFotoClicar('agua-config-avatar')" role="button" tabindex="0" aria-label="Ver ou trocar foto"><span id="avatar-letra">C</span></div>
+      <div class="config-avatar" id="config-avatar" onclick="avatarFotoClicar('agua-config-avatar')" role="button" tabindex="0" aria-label="Ver, ajustar ou trocar a foto"><span id="avatar-letra">C</span></div>
       <div>
         <strong id="config-nome-coletor">—</strong>
         <p class="campo-dica">Toque na foto para ver ou trocar</p>
@@ -510,6 +511,7 @@ window.__API_MONITOR_OFF = true
 <script>logosNoApp()</script>
 <script src="/js/fotos-privadas.js"></script>
 <script src="/js/avatar-foto.js"></script>
+<script src="/js/foto-ajuste.js"></script>
 <script src="/js/lgpd.js"></script>
 <script>window.LGPD_CAMPO_APP = 'agua'</script>
 <script src="/js/lgpd-campo.js"></script>
@@ -726,6 +728,7 @@ function _agVoltarPara() {
   const q = s => document.querySelector(s)
   const naTela = id => !document.getElementById(id).hidden
   if (typeof guiaEstaAberto === 'function' && guiaEstaAberto()) return guiaFechar
+  if (q('.fja-ov')) return fotoAjusteVoltar
   if (q('.avatar-viewer-overlay.aberto')) return _avatarViewerFechar
   if (q('.avatar-menu-overlay.aberto')) return _avatarMenuFechar
   const folha = agFolhaAberta()
@@ -1291,14 +1294,15 @@ async function confirmarPinSetup() {
 // "coletor" É a linha de usuarios (ver migration 261/289), então a
 // foto já é lida direto de App.coletor.foto_url, sem fan-out nenhum
 // para LER. Trocar sincroniza com os demais apps pela mesma RPC
-// perfil_atualizar_foto (helper único js/avatar-foto.js — nunca
-// reimplementar upload/menu aqui).
+// perfil_atualizar_foto (js/foto-ajuste.js; menu em js/avatar-foto.js — nunca
+// reimplementar upload/menu aqui). O enquadramento é de js/foto-ajuste.js.
 // ════════════════════════════════════════════════════════════════
 function agRegistrarAvatarMenu() {
   const cfg = {
     temFoto: () => !!App.coletor?.foto_url,
     verFoto: async () => App.coletor?.foto_url ? await fotoUrlAssinada(App.coletor.foto_url) : null,
     trocarFoto: () => agAbrirSeletorFoto(),
+    ajustar: agAjustarFoto,
   }
   avatarFotoRegistrar('agua-home-avatar', cfg)
   avatarFotoRegistrar('agua-config-avatar', cfg)
@@ -1314,21 +1318,20 @@ function agAbrirSeletorFoto() {
 async function agFotoColetorEscolhida(input) {
   const arq = input.files?.[0]
   input.value = ''
-  if (!arq) return
-  if (arq.size > 5 * 1024 * 1024 || (arq.type && !/^image\//.test(arq.type))) {
-    toast('Escolha uma imagem de até 5 MB.', 'error'); return
-  }
-  toast('Enviando foto…', 'info')
-  try {
-    const quadrada = await avatarFotoQuadrada(arq, 512)
-    const fotoUrl = await avatarSincronizarFotoPropria(db, quadrada)
-    App.coletor.foto_url = fotoUrl
-    await aOfflineSetConfig('coletor', App.coletor)
-    await agAtualizarAvatar()
-    toast('Foto atualizada em todos os seus apps!', 'success')
-  } catch (e) {
-    toast('Erro ao enviar foto: ' + (e.message || e), 'error')
-  }
+  if (arq) agEnquadrarFoto(await fotoDeArquivo(arq))
+}
+async function agAjustarFoto() {
+  if (!navigator.onLine) { toast('Sem conexão. Ajuste a foto quando houver internet.', 'error'); return }
+  agEnquadrarFoto(await fotoDeUrl(App.coletor.foto_url))
+}
+async function agEnquadrarFoto(f) {
+  let url = null
+  const ok = await fotoAjustar(f, { avisar: t => toast(t, 'error'), gravar: async p => { const r = await fotoGuardarMinha(p, App.coletor.foto_url); url = r.url; return r } })
+  if (!ok) return
+  App.coletor.foto_url = url
+  await aOfflineSetConfig('coletor', App.coletor)
+  await agAtualizarAvatar()
+  toast('Foto atualizada em todos os seus apps!', 'success')
 }
 
 // Pinta os DOIS avatares (home + config) — mesma foto, duas telas.

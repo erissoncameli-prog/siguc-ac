@@ -14,6 +14,7 @@ test.afterEach(({ page }) => { expect(page.__erros || []).toEqual([]) })
 async function trocarFoto(page) {
   const [e] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.avatar-foto-wrap').click()])
   await e.setFiles('tests/fixtures/agua-teste.jpg')
+  await page.getByRole('button', { name: 'Usar esta foto' }).click()   // janela de enquadrar: tests/foto-ajuste.test.js
 }
 
 // ── Usuários ────────────────────────────────────────────────────────
@@ -100,7 +101,7 @@ test('usuários: trocar a foto sobe na pasta da pessoa e vale para todos os apps
   await trocarFoto(page)
   await toast(page, 'Foto trocada')
   const [sobe] = await args(page, 'storage.upload'), [grava] = await args(page, 'admin_atualizar_foto_usuario')
-  expect(sobe.balde + '/' + sobe.caminho).toMatch(/^avatares\/p1\/\d+\.jpg$/)
+  expect(sobe.balde + '/' + sobe.caminho).toMatch(/^avatares\/p1\/\d+-\d+-\d+-\d+\.jpg$/)
   expect(grava.p_usuario_id).toBe('p1')
   expect(grava.p_url).toContain('/avatares/p1/')
 })
@@ -387,7 +388,7 @@ test('brigadas: a foto de quem tem conta vale nos outros apps; sem conta fica no
   await abrirItem(page, 'g2')
   await trocarFoto(page)
   await expect.poll(async () => (await args(page, 'brigadistas.update')).length).toBe(1)
-  expect((await args(page, 'storage.upload'))[1].balde).toBe('brigadistas')
+  expect((await args(page, 'storage.upload')).map(u => u.balde)).toEqual(['avatares', 'avatares', 'brigadistas', 'brigadistas'])   // a enquadrada e a inteira
 })
 
 test('brigadas: o diário mostra e grava a hora do Acre', async ({ page }) => {

@@ -31,6 +31,11 @@
 .pat-fotos figcaption { font-size: 12.5px; } .pat-fotos .btn { padding-inline: 6px; }
 .pat-fotos label, .pat-arq { position: relative; cursor: pointer; } .pat-fotos label:focus-within, .pat-arq:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
 
+/* ── Ocorrência, conserto e baixa ── */
+.pab-relato { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--txt); overflow-wrap: anywhere; }
+.pab-pedido { margin: 12px 0; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--sup); font-size: 13.5px; line-height: 1.55; color: var(--txt); overflow-wrap: anywhere; }
+.pab-caro { margin: 10px 0 0; }
+
 /* ── Abas Projetos e Lugares ── */
 .pat-topo { margin-bottom: 14px; }
 .pat-projs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 14px; align-items: start; }
