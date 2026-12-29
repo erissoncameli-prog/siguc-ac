@@ -3,11 +3,14 @@
 // FIRMS (NASA) + BDQueimadas (INPE) → tabela focos_calor.
 // Desacoplada do módulo de Alertas: NÃO envia e-mails. Serve para
 // o cruzamento na validação de campo (RPC focos_proximos_registro).
-// Cron: 06h BRT (09h UTC). Idempotente (refaz a janela recente).
+// Cron: 06h BRT (09h UTC). Idempotente: refaz os 3 últimos dias inteiros, dia a dia, por focos_firms_gravar (migration 471),
+// que só tira o que a NASA não confirma mais no mesmo dia. No fim, conta a focos_satelites_registrar quem respondeu: é ela que
+// avisa o Super Admin quando um satélite para.
 // ═══════════════════════════════════════════════════════════
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { carregarLimiteAcre, noAcre } from '../_shared/acre.ts'
+import { SENSORES, DIAS, diasDaColeta, csvParaObjetos, focosDoCSV, publicadoAte } from './focos.ts'
 
 // Chave FIRMS: mesma já usada (e pública) em /api/focos-proxy.js.
 // Pode ser sobrescrita pelo secret FIRMS_MAP_KEY.
@@ -23,32 +26,12 @@ const db = createClient(SUPABASE_URL, SUPABASE_SRK)
 // Acre é o recorte pelo polígono, em ../_shared/acre.ts (e, como
 // garantia dura, a trigger da migration 239 no banco).
 const ACRE_BBOX = '-74.05,-11.25,-66.55,-7.05'
-const SENSORES  = ['VIIRS_NOAA20_NRT', 'VIIRS_SNPP_NRT', 'MODIS_NRT']
-const DIAS      = 3
+const FIRMS     = 'https://firms.modaps.eosdis.nasa.gov/api'
 
-function csvParaObjetos(csv: string): Record<string, string>[] {
-  const linhas = csv.trim().split('\n')
-  if (linhas.length < 2) return []
-  const cab = linhas[0].split(',').map(h => h.trim())
-  return linhas.slice(1).map(l => {
-    const v = l.split(',')
-    const o: Record<string, string> = {}
-    cab.forEach((h, i) => { o[h] = (v[i] ?? '').trim() })
-    return o
-  })
-}
-
-// acq_date = 'YYYY-MM-DD', acq_time = 'HHMM' (UTC)
-function dataHoraUTC(acqDate: string, acqTime: string): string {
-  const t = String(acqTime ?? '0').padStart(4, '0')
-  return `${acqDate}T${t.slice(0, 2)}:${t.slice(2, 4)}:00Z`
-}
-
-async function buscarFIRMS(sensor: string): Promise<any[]> {
-  const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${FIRMS_KEY}/${sensor}/${ACRE_BBOX}/${DIAS}`
-  const r = await fetch(url, { signal: AbortSignal.timeout(20000) })
-  if (!r.ok) throw new Error(`${sensor} HTTP ${r.status}`)
-  return csvParaObjetos(await r.text())
+async function texto(url: string, prazo = 20000): Promise<string> {
+  const r = await fetch(url, { signal: AbortSignal.timeout(prazo) })
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  return await r.text()
 }
 
 // BDQueimadas (INPE) — CSV de Dados Abertos (focos diários do Brasil).
@@ -81,24 +64,30 @@ Deno.serve(async () => {
   const comLimite = await carregarLimiteAcre()
   let foraAcre = 0
 
-  // FIRMS (NASA)
-  for (const s of SENSORES) {
+  // FIRMS (NASA): cada satélite por si. O que falhou não apaga nada e é pedido de novo amanhã.
+  let inseridos = 0
+  const dias = diasDaColeta(new Date())
+  const satelites: any[] = []
+  for (const { produto, satelites: codigos } of SENSORES) {
+    let erro: string | null = null
     try {
-      for (const f of await buscarFIRMS(s)) {
-        const lat = parseFloat(f.latitude), lon = parseFloat(f.longitude)
-        if (!isFinite(lat) || !isFinite(lon)) continue
-        if (!noAcre(lat, lon)) { foraAcre++; continue }
-        linhas.push({
-          lat, lon,
-          data_hora: dataHoraUTC(f.acq_date, f.acq_time),
-          satelite:  f.satellite || s,
-          fonte:     'FIRMS',
-          frp:       f.frp ? parseFloat(f.frp) : null,
-          confianca: f.confidence || null,
-        })
+      const focos = focosDoCSV(await texto(`${FIRMS}/area/csv/${FIRMS_KEY}/${produto}_NRT/${ACRE_BBOX}/${DIAS}/${dias[0].dia}`), noAcre)
+      for (const d of dias) {
+        const { data, error } = await db.rpc('focos_firms_gravar', { p_satelites: codigos, p_de: d.de, p_ate: d.ate, p_linhas: focos.filter(x => x.data_hora >= d.de && x.data_hora < d.ate) })
+        if (error) throw new Error('gravar: ' + error.message)
+        inseridos += data ?? 0
       }
-    } catch (e) { erros.push(String((e as Error).message ?? e)) }
+    } catch (e) { erro = String((e as Error).message ?? e); erros.push(`${produto}: ${erro}`) }
+    satelites.push({ produto, coletou: !erro, erro })
   }
+  let avisos: number | null = null
+  try {
+    const ate = publicadoAte(await texto(`${FIRMS}/data_availability/csv/${FIRMS_KEY}/ALL`))
+    satelites.forEach(x => Object.assign(x, ate[x.produto]))
+  } catch (e) { erros.push('disponibilidade: ' + String((e as Error).message ?? e)) }
+  const reg = await db.rpc('focos_satelites_registrar', { p: satelites })
+  if (reg.error) erros.push('satélites: ' + reg.error.message)
+  else avisos = reg.data
 
   // BDQueimadas (INPE) — best-effort
   try {
@@ -122,11 +111,10 @@ Deno.serve(async () => {
     }
   } catch (e) { erros.push('BDQ: ' + String((e as Error).message ?? e)) }
 
-  // Idempotência: limpa a janela recente e reinsere
-  const corte = new Date(Date.now() - DIAS * 86400000).toISOString()
-  await db.from('focos_calor').delete().in('fonte', ['FIRMS', 'BDQUEIMADAS']).gte('data_hora', corte)
-
-  let inseridos = 0
+  // Do BDQueimadas ficam só os dois últimos dias: ele vê o mesmo fogo que o FIRMS, e guardar os dois faria as contas somarem.
+  // Sem resposta do INPE, o que é desses dois dias fica como está.
+  await db.from('focos_calor').delete().eq('fonte', 'BDQUEIMADAS').lt('data_hora', dias[DIAS - 2].de)
+  if (linhas.length) await db.from('focos_calor').delete().eq('fonte', 'BDQUEIMADAS')
   for (let i = 0; i < linhas.length; i += 500) {
     const lote = linhas.slice(i, i + 500)
     const { error } = await db.from('focos_calor').insert(lote)
@@ -154,7 +142,7 @@ Deno.serve(async () => {
   } catch (e) { erros.push('BDQ série: ' + String((e as Error).message ?? e)) }
 
   return new Response(
-    JSON.stringify({ ok: true, inseridos, total: linhas.length, fora_do_acre: foraAcre, recorte_aplicado: comLimite, bdq_serie: bdqSerie, erros }),
+    JSON.stringify({ ok: true, inseridos, satelites, avisos, bdq: linhas.length, fora_do_acre: foraAcre, recorte_aplicado: comLimite, bdq_serie: bdqSerie, erros }),
     { headers: { 'Content-Type': 'application/json' } },
   )
 })

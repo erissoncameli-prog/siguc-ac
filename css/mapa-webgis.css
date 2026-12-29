@@ -31,7 +31,7 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
 /* Painéis que moram dentro do mapa: andam com a gaveta e ficam acima da barra de status */
 .wg #acre-editor { top: 54px; left: var(--wg-esq); }
 .wg #tl-fab { top: 54px; left: calc(var(--wg-esq) + 44px); transition: left .2s ease; }
-.wg #auto-badge { top: auto; right: auto; bottom: calc(var(--wg-status) + 10px); left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); transform: translateX(-50%); }
+.wg #auto-badge { top: auto; right: auto; bottom: calc(var(--wg-status) + 10px); left: calc(var(--wg-esq) + (100% - var(--wg-esq) - var(--wg-dir)) / 2); transform: translateX(-50%); }
 .wg #timeline-bar { left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); bottom: calc(var(--wg-status) + 10px); width: min(820px, calc(100% - var(--wg-esq) - 12px)); }
 .wg #tl-painel { top: 54px; left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); }
 .wg .cmp-painel { left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); bottom: calc(var(--wg-status) + 10px); width: min(560px, calc(100% - var(--wg-esq) - 12px)); }

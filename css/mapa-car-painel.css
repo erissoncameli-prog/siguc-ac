@@ -1,5 +1,5 @@
-/* Mapa das UCs · CAR: painel do imóvel, da zona de manejo e do alerta (js/mapa-car-painel.js, -zona-, -alerta-), o CAR
-   no Catálogo (ctm-, js/mapa-car-tema.js) e as janelas Consultar (ccs-), Gerar relatório (rlm-) e lista das zonas (zrl-).
+/* Mapa das UCs · painéis da direita: imóvel do CAR, zona de manejo, alerta e resumo dos alertas (js/mapa-car-painel.js, -zona-,
+   -alerta-, -alertas-resumo), o CAR e os alertas no Catálogo (ctm- e alt-) e as janelas Consultar (ccs-), Gerar relatório (rlm-) e lista das zonas (zrl-).
    Prefixo cpn-. Mesmo lugar do "Neste ponto": dentro do .wg, por isso só tokens da mesa (hoje ilha clara).
    Situação é TEXTO colorido; caixa colorida, não. Cor de dado (barras do PRODES) vem do JS. */
 .wg { --cpn-larg: 372px; }
@@ -111,10 +111,30 @@ body.mesa .cpn .btn.cpn-ouro:hover:not(:disabled) { background: var(--destaque-2
 .alp-ver { margin: 0; padding-left: 18px; } .alp-ver li + li { margin-top: 6px; }
 .camada-popup.alp-balao { font: 400 13px/1.45 var(--font-sans); }
 .alp-balao h3 { margin: 0; font: 700 14px var(--font-sans); } .alp-balao p { margin: 2px 0 8px !important; font-weight: 600; }
-.camada-popup.alp-balao .cp-row { font-size: 13px; color: var(--txt); } .camada-popup.alp-balao .cp-row strong { font-weight: 400; color: var(--txt-2); min-width: 56px; }
+.camada-popup.alp-balao .cp-row { font-size: 13px; color: var(--txt); } .camada-popup.alp-balao .cp-row strong { font-weight: 400; color: var(--txt-2); min-width: 66px; }
 .alp-balao .btn { width: 100%; justify-content: center; min-height: 36px; margin-top: 8px; font-size: 13px; }
 
-/* CAR no Catálogo (js/mapa-car-tema.js) */
+/* gaveta e painel abertos numa tela comum: a legenda taparia o que sobra do mapa. Volta quando um dos dois fecha */
+@media (min-width: 769px) and (max-width: 1600px) { .wg.wg-aberta.cpn-aberto :is(.lgm, #tl-fab span) { display: none; } }
+
+/* resumo dos alertas (js/mapa-alertas-resumo.js) */
+.cpn .cpn-peq.ars-filtro { margin: -4px 16px 12px; }
+.ars-nums { grid-template-columns: 1.2fr .8fr 1fr; padding: 0 0 12px; }
+.ars-onde { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.ars-onde li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 0 10px; align-items: baseline; }
+.ars-com-ha li { grid-template-columns: minmax(0, 1fr) 44px 74px; }
+.cpn-sec > p + .ars-onde { margin-top: 10px; } .ars-onde :is(b, .ars-ha) { text-align: right; white-space: nowrap; } .ars-ha { color: var(--txt-2); }
+.ars-onde .cpn-bar { grid-column: 1 / -1; height: 6px; margin: 4px 0 0; }
+.ars-serie { margin-top: 14px; } .ars-serie + p { margin-top: 6px; }
+.ars-serie svg { display: block; overflow: visible; } .ars-serie text { font: 400 12px var(--font-sans); fill: var(--txt-2); }
+.ars-serie .ars-max { font-weight: 600; fill: var(--txt); } .ars-eixo { stroke: var(--lin-forte); } .ars-zero { fill: var(--lin-forte); }
+.cpn .gt-dica { margin: 0; height: 0; font-size: 12px; color: var(--txt-2); } .cpn .gt-svg:focus-visible ~ .gt-dica { height: auto; margin-top: 4px; }
+.ars-focos { display: grid; gap: 16px; } .ars-focos + p { margin-top: 12px !important; }
+.ars-focos h4 { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 8px; font: 600 13.5px var(--font-sans); }
+body.mesa .ars-ucs th:first-child { width: auto; } body.mesa .ars-ucs :is(td, tbody th) { padding-top: 6px; padding-bottom: 6px; border-top: 1px solid var(--lin); vertical-align: baseline; }
+body.mesa .ars-ucs td { white-space: nowrap; } .ars-ucs .wg-link { text-align: left; } .ars-ucs + .wg-link { margin-top: 8px; }
+
+/* CAR no Catálogo (js/mapa-car-tema.js) e alertas no Catálogo (js/mapa-alertas-tema.js) */
 .ctm { display: grid; gap: 12px; font: 400 13.5px/1.45 var(--font-sans); color: var(--txt); }
 .ctm p { margin: 0; } .ctm svg.bico { width: 16px; height: 16px; vertical-align: 0 !important; }
 .ctm-chk { display: flex; align-items: center; gap: 9px; min-height: 30px; font-size: 13.5px; font-weight: 400; color: var(--txt); cursor: pointer; }
@@ -122,7 +142,10 @@ body.mesa .cpn .btn.cpn-ouro:hover:not(:disabled) { background: var(--destaque-2
 .ctm-chk > span { min-width: 0; }
 .ctm-liga { font-weight: 600; }
 .ctm .btn.ctm-larga { width: 100%; justify-content: center; gap: 7px; min-height: 38px; }
-#car-filtros-wrap:not([hidden]) { display: grid; gap: 12px; }
+:is(#car-filtros-wrap, #alertas-filtros-wrap):not([hidden]) { display: grid; gap: 12px; }
+.alt fieldset { min-width: 0; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--lin); display: grid; gap: 8px; }
+.alt legend { float: left; width: 100%; padding: 0; font: 700 13.5px var(--font-sans); color: var(--txt); }
+.alt fieldset > * { clear: both; } .alt .ctm-linha { min-height: 30px; } #diag-body-mapa { font-size: 13px; } #diag-body-mapa small { display: block; font-size: 12.5px; color: var(--txt-2); } #diag-body-mapa p { margin-top: 8px; }
 #car-filtros-wrap [hidden] { display: none; }
 .ctm-ops { display: flex; gap: 2px; padding: 3px; background: var(--bg-2); border-radius: var(--r-ctl); }
 .ctm-ops label { flex: 1; min-width: 0; position: relative; }

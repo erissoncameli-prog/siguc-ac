@@ -907,9 +907,30 @@ são do Acre.
 - **Foco da linha do tempo = `vw_focos_linha_tempo`**, definição única:
   série histórica (`dentro_acre`) + FIRMS diário (`focos_calor`) nos
   anos que a série não cobre. Do diário entram só os MESMOS sensores da
-  série (VIIRS S-NPP `'N'` + MODIS Terra/Aqua) — NOAA-20 e BDQueimadas
-  ficam fora, senão o ano recente pareceria pior só por ter mais
-  satélite (ou a mesma detecção contada duas vezes).
+  série (UM VIIRS por vez + MODIS Terra/Aqua): dois VIIRS juntos ou o
+  BDQueimadas contariam o mesmo fogo de novo.
+- **O VIIRS é o do Suomi NPP (`'N'`) até 1º/11/2026 e o do NOAA-20 (`'N20'`)
+  desde 02/11/2026** (decisão do dono; migration 471): a NOAA aposentou o
+  Suomi NPP. Os dois veem quase o mesmo no Acre (menos de 5% de diferença em
+  três temporadas). A data mora em `focos_viirs_troca()`; no cliente, só em
+  `cpnFocoDaSerie` (`js/mapa-car-dados.js`). Ano já publicado não muda.
+- **Coleta diária (`ingest-focos`) grava só por `focos_firms_gravar()`, por DIA
+  inteiro** (UTC) e por satélite: ela tira apenas o que a NASA não confirma no
+  mesmo período e mantém o id de quem fica (o aviso dos projetos do mapa se
+  guia por ele). Nunca voltar a "apagar as últimas N horas": a coleta apagava
+  72 h e pedia três dias, e a tarde do dia mais antigo sumia todo dia — a
+  temporada de 2026 mostrava 1.390 focos e teve 19.285. Resposta sem o cabeçalho
+  do CSV é falha, não "nenhum foco". Guardas: `tests/ingest-focos.test.js` e
+  `bash supabase/tests/focos/local/rodar.sh`.
+- **Buscar um período de novo**: `focos_recarga_pedir(de, ate)` → esperar →
+  `focos_recarga_ler(8)` repetido até `faltam = 0` → `focos_resumo_ano_atualizar()`
+  e `focos_mun_atualizar()`. O que havia antes da recarga de 2026 está em
+  `focos_calor_copia_471` (apagar depois de conferido).
+- **Satélite que para avisa**: a NASA responde 200 com a lista vazia quando o
+  satélite não existe mais. `focos_satelites` guarda até que dia cada um foi
+  publicado; mais de 3 dias parado ⇒ aviso no sino do Super Admin e "Parado" em
+  Saúde do Sistema. Satélite novo ou aposentado = linha nessa tabela, `SENSORES`
+  (`supabase/functions/ingest-focos/focos.ts`) e `focos_viirs_troca()`.
 - Totais em `focos_resumo_ano` (pg_cron diário 09:45 UTC, depois do
   `ingest-focos`) e `prodes_resumo_ano` (WFS do TerraBrasilis, mesma
   camada que a tela desenha; pg_net em 2 passos — `prodes_resumo_solicitar`
@@ -931,8 +952,8 @@ são do Acre.
 - **Série completada pelo próprio banco** (migrations 341/341b): o FIRMS
   responde via pg_net (o proxy das sessões de desenvolvimento bloqueia;
   o banco não). `focos_serie_verificar` → `focos_serie_solicitar` →
-  `focos_serie_coletar`, mesmos produtos (MODIS_SP + VIIRS_SNPP_SP),
-  mesmas 27 janelas de 5 dias, mesma chave única — reimportar é
+  `focos_serie_coletar`, mesmos produtos (MODIS_SP + VIIRS_SNPP_SP; o
+  VIIRS_NOAA20_SP desde a troca, `_focos_serie_satelites`), mesmas 27 janelas de 5 dias, mesma chave única — reimportar é
   idempotente. Validado antes de gravar: a janela 11–15/08/2024
   reimportada casou 1.214/1.214 (MODIS) e 4.230/4.230 (VIIRS) com a
   série. 2025 entrou assim: 22.098 focos no bbox, 14.527 no Acre.
@@ -1180,34 +1201,18 @@ período. Gráficos de linha, barra, área, rosca e ranking, em SVG à mão.
   página sem rolagem lateral em 390px.
 - `pwa/sw.js`: frota 112 → 113 (`js/layout.js` está no shell do Frota).
 
-Painel-resumo (`abrirResumoAlertas`, pages/mapa.html): abre junto com a
-camada, gráficos em SVG à mão (o projeto não tem lib de gráfico; padrão
-já era esse, ver `#usc-donut`).
-⚠ NÃO é modal e NÃO tem overlay. Nasceu com um `#resumo-overlay`
-cobrindo a viewport (`inset:0`) com onclick de fechar, e isso fazia
-duas coisas erradas: fechava a qualquer clique fora E matava o mapa —
-arrastar, zoom e clique em marcador não chegavam ao Leaflet. Resumo do
-que está no mapa tem de ser lido COM o mapa em uso; é gaveta lateral,
-como a legenda do mapa. Fecha só no ✕ ou ao desligar a camada.
-Qualquer painel novo que descreva o mapa segue a mesma regra —
-overlay de tela cheia só para diálogo que exige decisão.
-`fecharResumoAlertas(porEscolha)`: `false` é o fechamento automático ao
-desligar a camada e NÃO grava preferência; `true` (o ✕) grava
-`siguc_resumo_alertas='0'` e impede a reabertura automática até o
-usuário clicar em "Resumo e gráficos" de novo. Largura arrastável pela
-alça (`.painel-resize`, 280–600 px, persistida em
-`siguc_resumo_largura`) porque a gaveta cobre parte do mapa. Os dois
-painéis da direita (resumo e análise por alerta) se alternam — abrir um
-fecha o outro, senão empilham. Cores validadas para daltonismo sem
-sair das cores dos marcadores: desmatamento #166534 × queimada #EA580C
-(ΔE 9,6 protan) e dentro #2F9E5B × fora de UC #F59E0B (ΔE 9,4). NÃO
-usar #166534 com #DC2626 (a cor do marcador de queimada) num gráfico:
-ΔE 1,6 — indistinguível. Identidade sempre também em rótulo direto +
-tabela, nunca só na cor.
-Guardas: `tests/mapa-recorte.test.js` (geometria) e
-`tests/mapa-resumo-painel.test.js` (painel não-modal). Nos testes, a
-gaveta anima 0,28s: esperar o `transform` virar identidade antes de
-medir ou clicar, senão o alvo está em movimento.
+## Regra do sistema — alertas e focos no Mapa das UCs (29/12/2026)
+`js/mapa-alertas-tema.js` (`alt`): dados, filtros e painel do Catálogo. `js/mapa-alertas-resumo.js` (`ars`): resumo à direita, na moldura do painel do imóvel.
+- **Desmatamento, degradação e focos nunca somados**, cada um com o seu período. FIRMS e BDQueimadas veem o mesmo fogo: lado a lado, nunca num total.
+- **Três respostas para "onde"** (`altOnde`): dentro das UCs do mapa, em UC que não está no mapa, fora de qualquer UC. O mapa abre só com as estaduais, e foco em UC federal não é "fora de UC".
+- **Dia sem dado não vira zero**: a série cobre só o período carregado, e a do DETER para na última imagem publicada. Consulta que falha diz que falhou (`_alt.erro`).
+- `_filtrarAlertas()` e `_filtrarFocos()` são a única definição do que está no mapa (desenho, legenda e resumo).
+- **BDQueimadas no mapa sai de `alertas_ambientais`** (tipo `queimada`): em `focos_calor` ficam só os últimos dias dele, para o cruzamento de campo.
+- O resumo é lido com o mapa em uso: sem véu, clicar no mapa não o fecha. Dá lugar a imóvel, alerta e "Neste ponto" e volta depois; só o ✕ grava que a pessoa não quer (`siguc_resumo_alertas`).
+  No celular não abre sozinho. Painel novo que descreva o mapa segue a mesma regra.
+- Gráfico: desmatamento #166534, degradação #92400E, foco #EA580C. Nunca #166534 com #DC2626: indistinguíveis para daltônico.
+- Coleta diária, troca de satélite e recarga de um período: ver "linha do tempo do mapa lê o banco, nunca constante". O mapa mostra todos os satélites do FIRMS; a série de anos, um VIIRS por vez.
+- Guardas: `tests/mapa-resumo-painel.test.js` (9), `tests/mapa-recorte.test.js`; dados inventados em `tests/fixtures/mapa-alertas.js`.
 
 ## Regra do sistema — relatório "CAR na UC" (DEUC › CAR nas UCs, migration 350)
 Aba "CAR na UC" em `pages/relatorios.html` (a página ganhou abas; a
@@ -2401,10 +2406,7 @@ Mesma família da armadilha da barra do Frota: um ancestral muda as
 regras de renderização dos descendentes. Elemento novo que precise
 aparecer no imersivo = ficar na faixa acima de 300 e NÃO virar irmão
 de um elemento em fullscreen.
-No imersivo as gavetas da direita (`.malerta-panel` — resumo e análise
-por alerta) usam a geometria do drawer "Exibição" (recuo 14px, cantos
-arredondados) e se ALTERNAM com ele (`_setDrawer` / `abrirResumoAlertas`):
-disputam o mesmo canto.
+Os painéis da direita (imóvel, zona, alerta, resumo) moram dentro do `.wg` e por isso já acompanham a tela cheia.
 Guarda: `tests/mapa-telacheia.test.js`. A verificação é por PIXEL de
 propósito — `checkVisibility`, `getBoundingClientRect` e
 `elementFromPoint` reportam o painel como visível nos dois bugs, porque
@@ -3648,7 +3650,9 @@ vazão) da ANA/estado/terceiros. Plano completo em
   Importar planilha: hora escrita é a do Acre, ponto com menos de três casas é decimal, e leitura de estação que a planilha não identifica fica de fora, dita na tela.
   As cotas de estiagem aparecem na ficha; o aviso automático segue só para as de cheia.
 - **O dia é o do Acre** (migration 436): `rh_relatorio_diario` e o Boletim contam da meia-noite à meia-noite daqui. Guarda: `supabase/tests/rh/10_relatorio_diario.sql`.
-- **Boletim do Tempo**: focos e chuva são lidos inteiros (`rhBoletimTudo`), e o período do texto começa no primeiro dia de focos que o SIGUC tem (03/07/2026). Guarda: `tests/rh-boletim.test.js`.
+- **Boletim do Tempo**: a chuva é lida inteira (`rhBoletimTudo`) e os focos vêm contados do banco por município (`rh_boletim_focos`, desde 01/01/2026).
+  Focos = só `fonte = 'FIRMS'`, todos os satélites (decisão do dono, 29/12/2026); mudou a função, muda `RH_BOLETIM_FOCOS_FONTE`, o texto da tela e do PDF. O número não é o do Painel
+  de Fogo (um VIIRS por vez, só a temporada) nem o oficial do INPE. Guarda: `tests/rh-boletim.test.js`.
 - Guarda: `tests/rh-estacoes.test.js` (22) — cota nunca calculada no cliente, sem-cota nunca vira
   "normal", planilha nunca inventa data.
 - `pwa/sw.js`: agua v20 → v21 (`agua-relatorio-dados.js`,

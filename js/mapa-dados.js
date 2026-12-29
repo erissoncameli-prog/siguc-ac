@@ -224,7 +224,7 @@ function _wdConsultarServidores(latlng, sessao) {
 
 function _wdRender() {
   const det = document.getElementById('wg-detalhes'), corpo = document.getElementById('wd-corpo'); if (!det || !corpo) return
-  if (det.hidden && typeof cpnFecharOutros === 'function') cpnFecharOutros()      // o mesmo lugar à direita: imóvel, zona ou alerta sai da frente
+  if (det.hidden && typeof cpnFecharOutros === 'function') cpnFecharOutros()      // o mesmo lugar à direita: imóvel, zona, alerta ou resumo sai da frente
   det.hidden = false
   document.getElementById('wg')?.classList.add('wg-det-aberto')
   const ll = _wd.latlng
@@ -264,6 +264,7 @@ function wdDetalhesFechar() {
   const det = document.getElementById('wg-detalhes'); if (det) det.hidden = true
   document.getElementById('wg')?.classList.remove('wg-det-aberto')
   _wd.itens = []; _wd.sessao++
+  if (typeof arsTalvezVoltar === 'function') arsTalvezVoltar()      // o resumo dos alertas, se foi ele que deu lugar
 }
 
 function _wdAcao(e) {

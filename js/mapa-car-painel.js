@@ -45,18 +45,19 @@ const cpnParte = (id, parte) => _cpnEl(id)?.querySelector('.cpn-' + parte) || nu
 // funções declaradas, não const: a página as chama (Esc, resumo) mesmo que este arquivo tenha parado no meio
 function cpnAberto(id) { return !!document.getElementById(id)?.classList.contains('aberto') }
 function cpnAlgumAberto() { return !!document.querySelector('.cpn.aberto') }
-// Um painel por vez à direita: imóvel, zona ou alerta. Fecha os outros (ou todos).
+// Um painel por vez à direita: imóvel, zona, alerta ou resumo. Fecha os outros (ou todos).
 function cpnFecharOutros(menos) {
   if (menos !== 'car') fecharDetalhesCAR()
   if (menos !== 'zona' && typeof fecharProdesZona === 'function') fecharProdesZona()
   if (menos !== 'alerta' && typeof fecharAnaliseAlertaMapa === 'function') fecharAnaliseAlertaMapa()
+  if (menos !== 'resumo' && typeof arsDarLugar === 'function') arsDarLugar()      // o resumo volta quando o outro sair
 }
 function cpnMostrar(id, on) {
   const el = _cpnEl(id); if (!el) return
   el.hidden = !on
   el.classList.toggle('aberto', !!on)          // o "Neste ponto" vigia esta classe (js/mapa-dados.js)
   _cpnEl('wg')?.classList.toggle('cpn-aberto', cpnAlgumAberto())
-  if (!on) return
+  if (!on) { if (typeof arsTalvezVoltar === 'function') arsTalvezVoltar(); return }
   if (typeof wdDetalhesFechar === 'function') wdDetalhesFechar()
   if (typeof wgFechar === 'function' && window.matchMedia('(max-width: 768px)').matches) wgFechar()   // no celular as duas folhas ocupariam o mesmo lugar
 }
@@ -89,6 +90,7 @@ function cpnMontar() {
   const el = cpnMoldura('car-det-panel', 'Imóvel do CAR')
   if (typeof zpMontar === 'function') zpMontar()
   if (typeof alpMontar === 'function') alpMontar()
+  if (typeof arsMontar === 'function') arsMontar()
   _cpnLarguraPor(_cpnLarguraLer())
   el.querySelector('.cpn-corpo').setAttribute('role', 'tabpanel')
   el.addEventListener('click', _cpnClique)
@@ -104,7 +106,8 @@ function cpnMontar() {
     if (e.key !== 'Escape' || e.defaultPrevented || !cpnAlgumAberto()) return
     if (document.querySelector('.modal-overlay.aberto, .mesa-ov.aberto, #rel-modal-overlay, #rel-preview-overlay')) return
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '') && !e.target.closest('.cpn')) return
-    cpnFecharOutros()                          // a tela cheia só sai na tecla seguinte (pages/mapa.html)
+    if (cpnAberto('resumo-panel')) fecharResumoAlertas(false)
+    else cpnFecharOutros()                     // a tela cheia só sai na tecla seguinte (pages/mapa.html)
   })
   if (typeof MapaCatalogo !== 'undefined') MapaCatalogo.registrar({
     id: 'car-analise', grupo: 'car', nome: 'Análise do imóvel aberto', fonte: 'PRODES/INPE e FIRMS/NASA', tipo: 'temporaria',
