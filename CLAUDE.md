@@ -6509,7 +6509,7 @@ Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos eq
 - Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
 - Guardas: `bash supabase/tests/chamados/local/rodar.sh` (175), `tests/chamados.test.js` (43). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
 
-## Regra do sistema — Patrimônio (migration 463, 29/12/2026)
+## Regra do sistema — Patrimônio (migrations 463 e 467, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nota, valor, fornecedor, série e nome reais só no banco.** Os testes usam dado inventado.
 - Nenhuma tabela `pat_*` nem `projetos_institucionais` tem policy ou GRANT: tudo por função, erro `patrimonio: texto`. **Quem vê** = `_pat_papel` e **quem vê valor** =
@@ -6524,8 +6524,15 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
 - Bucket privado `patrimonio`, `<id da entrada ou do bem>/<uuid>`. Nota e fotos sobem antes, na pasta da entrada; o id nasce no navegador e repetir o envio não duplica.
 - Telas: `pages/patrimonio.html` (`js/patrimonio-tela.js`, `-entrada.js`, `-arquivos.js`, regras puras em `js/patrimonio.js`) e `pages/meus-bens.html` (`js/patrimonio-meus.js`, prefixo `pam`).
   Dentro do Fundo Amazônia (aba Bens) e do ASL: `js/patrimonio-projeto.js`; sem acesso ou sem rede, a tela do projeto continua inteira.
+- **Equipamento dos módulos aponta para o bem** (467): `bem_id` em `frota_veiculos`, `biomonitor_equipamentos`, `equipamentos_brigada` e `agua_equipamentos`. O gestor separa
+  (`pat_bens.modulo`; veículo já nasce separado para a Frota) e quem cuida do módulo completa na tela dele. Os quatro cadastros são lidos por uma visão só, `pat_registros`.
+  - **O que é do bem vem do bem**: marca, modelo, série e data da compra são copiados por gatilho (`_pat_registro_antes`) a cada gravação. A tela trava esses campos (`pmoCampos`); mudar é na
+    ficha do bem. Coluna nova que venha do bem entra no gatilho e em `PMO_VEM`.
+  - **Quem está com o bem agora** = retirada aberta no Biomonitor ou viagem em andamento (`pat_registros.com`); quem responde é quem aceitou o termo. Nesses dois casos não se recebe de volta.
+  - Cada unidade é um bem: linha de brigada com 5 unidades vira 5 linhas. O valor da compra fica só no Patrimônio (a tabela da brigada é lida por todos).
+  - Telas dos módulos: `js/patrimonio-modulo.js` (`pmo`), que some sem erro se o banco não responder. Módulo novo com equipamento = ramo na visão, em `_pat_modulo_tabela`, no gatilho e em `PAT_MODULO`.
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
-- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (160), `tests/patrimonio.test.js` (34). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (213), `tests/patrimonio.test.js` (34) e `tests/patrimonio-modulos.test.js` (20). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

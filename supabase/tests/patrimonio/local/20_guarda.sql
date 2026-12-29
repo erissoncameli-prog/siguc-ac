@@ -70,4 +70,3 @@ SELECT eu(15); SELECT termo('t6', ARRAY[1], 6); SELECT ok(jsonb_array_length(f(1
 UPDATE pat_termos SET criado_em = now() - interval '3 days' WHERE id = c('t6'); UPDATE notificacoes SET criado_em = criado_em - interval '3 days'; SELECT eu(0); SELECT ok(pat_lembretes() = 2 AND avisos(6, 'patrimonio_termo') = 5, 'termo parado há 3 dias é lembrado, junto com o empréstimo atrasado');
 SELECT eu(6); SELECT ok((SELECT x->>'termo_id' FROM jsonb_array_elements(sino_resumo()->'itens') x WHERE x->>'subtipo' = 'patrimonio_termo' LIMIT 1) IS NOT NULL, 'o sino leva ao termo');
 SELECT recusa('UPDATE pat_bens SET situacao = ''em_uso'', responsavel_id = NULL WHERE id = bem(1)', 'pat_em_uso_com_responsavel', 'nem o banco aceita bem em uso sem responsável');
-DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;

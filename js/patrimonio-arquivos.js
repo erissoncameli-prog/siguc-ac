@@ -11,7 +11,7 @@ const _patOpcoes = (nome, ops) => `<div role="radiogroup" aria-label="${esc(nome
 
 // ── Escolher o que baixar ──
 function patBaixar(projeto) {
-  const p = projeto && PAT.d.projetos.find(x => x.codigo === projeto), naTela = PAT.tela.grupos.flatMap(g => g.itens).filter((d, i, l) => !patDoPlano(d) && l.findIndex(x => x.id === d.id) === i)
+  const p = projeto && PAT.d.projetos.find(x => x.codigo === projeto), naTela = PAT.tela.grupos.flatMap(g => g.itens).filter((d, i, l) => d.codigo && l.findIndex(x => x.id === d.id) === i)
   const j = imtJanela(p ? `Relação de bens: ${p.nome}` : 'Baixar', `<p class="imt-nota imt-nota-1">${p ? 'Os bens comprados pelo projeto, os que ele usa e o que ainda falta cadastrar. Sem nome de pessoa.' : `${patQtd(naTela.length, 'bem', 'bens')}, com os filtros da tela.`}</p>${
     _patOpcoes('O que baixar', [['xlsx', 'Planilha em Excel', 'com uma linha por bem'], ['pdf', 'Relação em PDF', 'com o timbre, para enviar'], ...(p ? [] : [['etiquetas', 'Etiquetas com QR', 'para colar nos bens']])])}`, 'Baixar', 460, { soConsulta: true })
   j.ok.addEventListener('click', async () => {
@@ -37,11 +37,11 @@ const _patTitulo = rel => rel.projeto ? `Relação de bens: ${rel.projeto.nome}`
 const _patPagou = b => b.compra ? patProjeto(b.compra) : PAT_ORIGEM[b.origem]
 async function patRelacaoXlsx(rel) {
   const wb = new ExcelJS.Workbook(), valor = rel.bens.some(b => b.valor != null), pj = !!rel.projeto
-  const ws = arqAba(wb, 'Bens', [['Número', 14], ['Tombamento', 16], ['Bem', 38], ['Marca', 16], ['Modelo', 18], ['Série', 20], ['Categoria', 26], ['Quem pagou', 34], ['Usado também por', 28], ['Situação', 16], ['Estado', 12], ['Setor', 12], ['Lugar', 26], ['Unidade', 26], ...(pj ? [] : [['Com quem está', 26]]), ['Chegou em', 12], ['Em uso desde', 12],
+  const ws = arqAba(wb, 'Bens', [['Número', 14], ['Tombamento', 16], ['Bem', 38], ['Marca', 16], ['Modelo', 18], ['Série', 20], ['Categoria', 26], ['Quem pagou', 34], ['Usado também por', 28], ['Situação', 16], ['Estado', 12], ['Setor', 12], ['Lugar', 26], ['Unidade', 26], ['Usado em', 30], ...(pj ? [] : [['Com quem está', 26]]), ['Chegou em', 12], ['Em uso desde', 12],
     ...(valor ? [['Valor (R$)', 14], ['Hoje vale (R$)', 14], ['Nota fiscal', 14], ['Data da nota', 12], ['Fornecedor', 30], ['Empenho', 16]] : [])],
-    rel.bens.map(b => [b.codigo, b.tombamento, b.descricao, b.marca, b.modelo, b.serie, b.categoria_nome, _patPagou(b), b.usos.map(patProjeto).join('; '), PAT_SITUACAO[b.situacao].rotulo, PAT_CONDICAO[b.condicao], b.setor, b.local, b.uc, ...(pj ? [] : [b.responsavel ? b.responsavel.nome : '']), patDia(b.adquirido_em), patDia(b.uso_desde),
+    rel.bens.map(b => [b.codigo, b.tombamento, b.descricao, b.marca, b.modelo, b.serie, b.categoria_nome, _patPagou(b), b.usos.map(patProjeto).join('; '), PAT_SITUACAO[b.situacao].rotulo, PAT_CONDICAO[b.condicao], b.setor, b.local, b.uc, b.uso ? [PAT_MODULO[b.uso.modulo].nome, b.uso.detalhe || 'falta completar lá'].join(', ') : '', ...(pj ? [] : [b.responsavel ? b.responsavel.nome : '']), patDia(b.adquirido_em), patDia(b.uso_desde),
       ...(valor ? [_patValor(b.valor), _patValor(b.valor_hoje), b.nf_numero, patDia(b.nf_data), b.fornecedor, b.empenho] : [])]))
-  if (valor) { const c = pj ? 17 : 18; [c, c + 1].forEach(i => { ws.getColumn(i).numFmt = '#,##0.00' }) }
+  if (valor) { const c = pj ? 18 : 19; [c, c + 1].forEach(i => { ws.getColumn(i).numFmt = '#,##0.00' }) }
   if (rel.plano.length) arqAba(wb, 'Plano', [['Item', 10], ['O que é', 46], ['Previsto', 12], ['Com ficha', 12], ['Falta', 10], ['Previsto (R$)', 16], ['Pago (R$)', 16], ['Observação', 40]], rel.plano.map(p => [p.item, p.nome, p.quantidade, p.com_ficha, p.quantidade == null ? '' : patFalta(p), _patValor(p.previsto), _patValor(p.pago), p.fechado ? 'Nada mais a cadastrar: ' + p.fechado : p.comprado ? '' : 'Ainda não comprado']))
   arqAba(wb, 'Sobre', [['Relatório', 26], ['', 80]], [['Título', _patTitulo(rel)], ['Emitido por', rel.por], ['Emitido em', patQuando(rel.em)], ['Hoje vale', 'Depreciação em linha reta, por mês fechado, desde o início do uso. Vida útil da referência federal, a conferir com a contabilidade.']])
   arqBaixar(await wb.xlsx.writeBuffer(), arqNome(_patTitulo(rel), 'xlsx'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
