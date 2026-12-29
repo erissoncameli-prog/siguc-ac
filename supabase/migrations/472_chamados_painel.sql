@@ -1,4 +1,4 @@
--- 471 — Chamados de TI: medidas de cada chamado, o painel de quem atende e o adesivo de equipamento com baixa. Depende da 469.
+-- 472 — Chamados de TI: medidas de cada chamado, o painel de quem atende e o adesivo de equipamento com baixa. Depende da 469.
 -- O tempo é medido quando a coisa acontece e fica gravado: mudar o expediente ou reabrir depois não reescreve o que já foi.
 --   resposta_min / resposta_ok   do pedido até alguém assumir, na primeira vez
 --   solucao_min  / solucao_ok    até a última solução, somando as voltas de quem foi reaberto e sem o tempo parado. No prazo = todas as voltas no prazo

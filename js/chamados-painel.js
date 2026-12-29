@@ -1,4 +1,4 @@
-// Chamados de TI, painel de quem atende — filtros e contas (puros, sem tela nem banco). Prefixo chp. Migration 471. Depois de js/reunioes.js (período e somas).
+// Chamados de TI, painel de quem atende — filtros e contas (puros, sem tela nem banco). Prefixo chp. Migration 472. Depois de js/reunioes.js (período e somas).
 // O banco manda uma linha por chamado (chamados_painel), com o tempo já medido no expediente e sem o nome de quem pediu.
 //
 // Duas contagens, e cada número diz qual é: "chegaram" vale pelo dia do pedido; "resolvidos", tempo, prazo e nota valem pelo dia em que ficou pronto.

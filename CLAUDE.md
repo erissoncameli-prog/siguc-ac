@@ -6522,7 +6522,7 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
-## Regra do sistema — Chamados de TI (migrations 466, 469 e 471, 29/12/2026)
+## Regra do sistema — Chamados de TI (migrations 466, 469 e 472, 29/12/2026)
 Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos equipamentos. Decisões do dono e etapas em `docs/chamados/plano.md`.
 - **REPOSITÓRIO PÚBLICO: pessoa, plaqueta e planilha reais só no banco.** Ideias do GLPI, do Snipe-IT e do Frappe Helpdesk; nenhum código deles (GPL e AGPL).
 - Nenhuma tabela (`chamado*`, `ti_equip*`) tem policy ou GRANT: tudo por função, erro `chamado: texto`. As únicas contas são `_ch_papel` (quem vê), `_ch_vez` (de quem é a vez), `_ch_prazos`
@@ -6541,7 +6541,7 @@ Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos eq
   - Quem pede sem conta não é `solicitante_id`: é `chamados.nome`, com `origem = 'qr'`, e `de_fora` nas mensagens e no histórico. Não recebe aviso; acompanha por `chamados.acompanhar` (`?c=`), que não mostra nome, telefone
     nem anotação interna e vale até 30 dias depois de encerrado. Limites no banco: 3 abertos por equipamento, 30 por hora, 40 mensagens. No aparelho fica só o código do link.
   - Sem foto na página sem conta: visitante não grava no Storage.
-- **Painel** (471, aba Painel, só quem atende): `chamados_painel()` manda uma linha por chamado, **sem quem pediu**, e a tela faz as contas (`js/chamados-painel.js`, prefixo `chp`; tela e arquivo em `-tela.js` e
+- **Painel** (472, aba Painel, só quem atende): `chamados_painel()` manda uma linha por chamado, **sem quem pediu**, e a tela faz as contas (`js/chamados-painel.js`, prefixo `chp`; tela e arquivo em `-tela.js` e
   `-relatorio.js`). O tempo é medido pelo gatilho `_ch_medir` quando acontece e fica gravado: nunca recalcular na leitura.
   - "Chegaram" vale pelo dia do pedido; prazo, tempo e nota, pelo dia em que ficou pronto. "Pede atenção" não olha o período. Menos de 5 = "3 de 4", nunca porcentagem. Tempo = mediana.
   - Peças de painel com números (cartão, barras, colunas, barra dividida) = `js/painel-pecas.js`; no PDF, `js/painel-pdf.js`; estilo em `css/reunioes.css`. São as mesmas do Painel de reuniões: painel novo usa essas.

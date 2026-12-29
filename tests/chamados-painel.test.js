@@ -1,4 +1,4 @@
-// ── Chamados de TI: o painel de quem atende (migration 471; js/chamados-painel*.js) ──
+// ── Chamados de TI: o painel de quem atende (migration 472; js/chamados-painel*.js) ──
 // Executar: npx playwright test tests/chamados-painel.test.js   (servidor estático na raiz, porta 5500)
 //
 // Página REAL (aba Painel de pages/chamados.html) com um ano de chamados inventados que saem das funções do banco (tests/fixtures/chamados.json, chave painel).

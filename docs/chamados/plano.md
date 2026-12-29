@@ -1,6 +1,6 @@
 # Chamados de TI — plano e decisões (29/12/2026)
 
-**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapas 1 e 2 no ar em 29/12/2026, com o "sim" do dono. Etapa 3 pronta no ramo.**
+**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapas 1, 2 e 3 no ar em 29/12/2026, com o "sim" do dono.**
 A maquete navegável está no artifact "Chamados de TI — proposta". Regras permanentes no `CLAUDE.md`.
 
 ## Recomendação
@@ -35,7 +35,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 
 1. Equipamento e chamado: cadastro, importação, abrir, fila, ficha, fases, prazos, conversa, fotos, sino.
 2. QR Code: etiqueta, página sem conta, leitura pela câmera. **No ar em 29/12/2026.**
-3. Painel e relatórios: indicadores, nota, PDF e Excel. **Pronta em 29/12/2026, no ramo; falta o "sim" para ir ao ar.**
+3. Painel e relatórios: indicadores, nota, PDF e Excel. **No ar em 29/12/2026.**
 4. Vida do equipamento: entrega com termo, devolução, manutenção, garantia, conferência anual.
 
 ## Decisões do dono (29/12/2026)
@@ -74,7 +74,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 - "Chegaram" conta pelo dia do pedido; prazo, tempo e nota, pelo dia em que ficou pronto.
 - Com menos de 5 chamados, aparece "3 de 4" em vez de porcentagem.
 - "Pede atenção" é sempre sobre agora: sem ninguém atendendo, fora do prazo, parado há 5 dias úteis ou mais, à espera da confirmação de quem pediu.
-- Dá para comparar por quem atendeu, com prazo e nota de cada pessoa. É dado de desempenho de servidor: se o dono preferir, sai da tela e do arquivo.
+- Dá para comparar por quem atendeu, com prazo e nota de cada pessoa. É dado de desempenho de servidor: o dono foi avisado e manteve (29/12/2026).
 - O relatório não leva quem pediu nem o texto do pedido, só o número do chamado.
 
 ## O que falta do dono
@@ -94,6 +94,8 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 Migration 469 aplicada antes da tela (a tela antiga funciona com o banco novo; o contrário, não). Conferida com contas de verdade e com visitante sem conta numa transação desfeita. O app Pesquisa em
 campo subiu da 8 para a 9, porque usa o mesmo leitor de QR. Nenhum APK.
 
-## Para pôr a etapa 3 no ar
+## Como a etapa 3 foi ao ar (29/12/2026)
 
-Aplicar a migration 471 antes da tela (só acrescenta colunas, um gatilho e uma função). Conferir com contas de verdade numa transação desfeita e só então levar o ramo para a `main`. Nenhum app de campo muda de versão.
+Migration 472 aplicada antes da tela. O número 471 já estava com os focos de calor, de outra sessão. As três funções de produção são iguais às do banco de teste. Conferido numa transação desfeita: abrir, assumir,
+ligar o equipamento, resolver, reabrir e resolver com contas de verdade; gestor de outro setor e visitante recusados no painel; adesivo antes e depois da baixa. A numeração foi devolvida ao começo.
+Nenhum app de campo mudou de versão.

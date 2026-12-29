@@ -5,8 +5,10 @@
 
 ## Estado atual — 29/12/2026
 
-- **Chamados de TI, etapa 3 (29/12, pronta no ramo `claude/ecstatic-mendel-zxh9p9`, esperando o "sim" do dono)**: aba Painel para quem atende, com relatório em PDF e Excel. **Migration 471 NÃO aplicada.**
-  As peças de gráfico do Painel de reuniões viraram arquivos comuns (`js/painel-pecas.js`, `js/painel-pdf.js`), sem mudar o que ele mostra. Como pôr no ar e o que o dono pode mudar: `docs/chamados/plano.md`.
+- **Chamados de TI, etapa 3 (29/12, na `main` com o "sim" do dono)**: aba Painel para quem atende, com relatório em PDF e Excel. **Migration 472 JÁ aplicada** (o 471 ficou com os focos de calor, de outra
+  sessão) e conferida: as três funções iguais às testadas e o caminho com contas reais numa transação desfeita. A numeração voltou ao começo: o primeiro chamado sai TI-0001. Nenhum app de campo muda de versão.
+  As peças de gráfico do Painel de reuniões viraram arquivos comuns (`js/painel-pecas.js`, `js/painel-pdf.js`), sem mudar o que ele mostra. A comparação por quem atendeu ficou, por decisão do dono. Resta a
+  etapa 4 (vida do equipamento), com novo "sim": parte dela já existe no Patrimônio (termo, conserto e baixa), rever o que sobra antes de propor.
 - **Ajustar a foto de perfil (29/12)**: ao escolher uma foto, abre a janela para arrastar, aproximar e girar até o rosto caber no círculo; "Ajustar posição" muda depois. A foto inteira fica guardada
   junto. Regra no `CLAUDE.md`. Sem migration. No computador e nos 4 apps de campo, na `main` com o "sim" do dono (Brigadas 292,
   Biomonitor 98, Frota 144, Água 67: os quatro ganham APK novo). Os quatro pacotes de telas foram montados e conferidos. **Só o dono pode**: ajustar a foto do secretário em Usuários.
