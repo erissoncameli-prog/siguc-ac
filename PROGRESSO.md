@@ -6,7 +6,8 @@
 ## Estado atual — 29/12/2026
 
 - **Alertas e focos no mapa, 3ª etapa (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, ESPERA o "sim" do dono)**: painel do Catálogo e resumo refeitos. Regra no `CLAUDE.md`. Sem migration e sem app de campo.
-  **Achado grave**: a coleta diária de focos apagava os da tarde desde julho; o Painel de Fogo mostra 1.390 focos na temporada de 2026, contra 14.527 em 2025. Consertada no ramo (vai ao ar com a `main`, pelo deploy).
+  **Achado grave**: a coleta diária de focos apagava os da tarde desde julho; o Painel de Fogo mostra 1.390 focos na temporada de 2026, contra 14.527 em 2025. Conferido na NASA: de 10 a 14/09 o Suomi NPP viu 1.562 focos no Acre e o banco tem 94,
+  exatamente os da madrugada. Consertada no ramo (vai ao ar com a `main`, pelo deploy).
   **Depois de publicar, com o "sim" do dono**: recarregar 01/07 até hoje, de 31 em 31 dias, um pedido por vez (`net.http_post` para `ingest-focos` com `{"desde","ate"}`), rodar
   `focos_resumo_ano_atualizar()` e conferir o Painel de Fogo, o Painel das UCs e o Boletim do Tempo.
   **Achado, não mudado**: o Boletim do Tempo diz que os focos são do satélite de referência do INPE, mas conta a tabela do FIRMS (e os últimos dias do INPE junto).
