@@ -1,6 +1,6 @@
 # Chamados de TI — plano e decisões (29/12/2026)
 
-**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapa 1 no ar em 29/12/2026, com o "sim" do dono.**
+**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapas 1 e 2 no ar em 29/12/2026, com o "sim" do dono.**
 A maquete navegável está no artifact "Chamados de TI — proposta". Regras permanentes no `CLAUDE.md`.
 
 ## Recomendação
@@ -34,7 +34,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 ## Etapas (cada uma só vai ao ar com o "sim" do dono)
 
 1. Equipamento e chamado: cadastro, importação, abrir, fila, ficha, fases, prazos, conversa, fotos, sino.
-2. QR Code: etiqueta, página sem conta, leitura pela câmera. **Pronta no ramo, fora do ar.**
+2. QR Code: etiqueta, página sem conta, leitura pela câmera. **No ar em 29/12/2026.**
 3. Painel e relatórios: indicadores, nota, PDF e Excel.
 4. Vida do equipamento: entrega com termo, devolução, manutenção, garantia, conferência anual.
 
@@ -77,9 +77,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 2. Caminho inteiro conferido com contas de verdade numa transação desfeita, com uma pessoa posta na DITEC só ali. A numeração foi devolvida ao começo.
 3. Nenhum app de campo mudou de versão.
 
-## Para colocar a etapa 2 no ar
+## Como a etapa 2 foi ao ar (29/12/2026)
 
-1. Conferir se o número 469 continua livre e aplicar `469_chamados_qr.sql` (depende da 466).
-2. Conferir numa transação desfeita: o visitante pede, a TI responde, o visitante confirma; quem não chefia a DITEC não atende.
-3. Juntar à `main`. O app Pesquisa em campo sobe da 8 para a 9 (só o leitor de QR mudou). Nenhum APK.
-4. A tela antiga funciona com o banco novo; a nova, não funciona com o banco antigo. Por isso o banco vai primeiro.
+Migration 469 aplicada antes da tela (a tela antiga funciona com o banco novo; o contrário, não). Conferida com contas de verdade e com visitante sem conta numa transação desfeita. O app Pesquisa em
+campo subiu da 8 para a 9, porque usa o mesmo leitor de QR. Nenhum APK.
