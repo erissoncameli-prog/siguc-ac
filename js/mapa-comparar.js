@@ -677,7 +677,7 @@ function _cmpAvisos() {
     av.push('Cada lado mostra só o desmatamento daquele ano, em lugares diferentes. Para ver o que mudou, use "Desmatado até" nos dois lados.')
   let baixo = []
   try { baixo = (_cmp.opts.camadasPorBaixo && _cmp.opts.camadasPorBaixo()) || [] } catch (_) {}
-  if (baixo.length) av.push(`Ligadas no painel e por baixo da comparação (aparecem só onde a imagem não cobre): ${baixo.join(', ')}. Ajuste em Cobertura Vegetal, se quiser.`)
+  if (baixo.length) av.push(`Ligadas no painel e por baixo da comparação (aparecem só onde a imagem não cobre): ${baixo.join(', ')}. Ajuste em Imagens e desmatamento, no Catálogo, se quiser.`)
   p.querySelector('.cmp-avisos').innerHTML = av.map(t => `<p>${_cmpEsc(t)}</p>`).join('')
 }
 

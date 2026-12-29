@@ -7,7 +7,9 @@
 
 - **Alertas e focos no mapa, 3ª etapa (29/12, na `main` com o "sim" do dono)**: painel de Alertas do Catálogo e Resumo refeitos no formato das outras telas. Regra no `CLAUDE.md`. Sem migration e
   sem app de campo. A coleta de focos foi consertada e 2026 recarregado pela outra sessão (item abaixo); aqui só se conferiu: de 10 a 14/09 o Suomi NPP tem 1.562 focos no banco, o mesmo que na NASA.
-  **Fica com o visual antigo**: a janela Nova camada.
+- **Imagens da NASA e janela Nova camada no mapa (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, ESPERA o "sim" do dono)**: foto, focos e temperatura do solo de qualquer dia desde 2000 voltaram a carregar; os anos
+  até 2016 da Linha do Tempo usam o mosaico do INPE; o dia conta os focos dele mesmo. Nova camada refeita, com aviso de coluna com dado de pessoa. Regra no `CLAUDE.md`. Sem migration e sem app de campo.
+  O ambiente da nuvem ganhou acesso a `gibs.earthdata.nasa.gov`, com o "sim" do dono. **Fica com o visual antigo**: a barra da Linha do Tempo e os painéis do Catálogo de áreas, bacias e brigadas.
 - **Focos de calor corrigidos (29/12, na `main` com o "sim" do dono)**: a coleta diária perdia a tarde do dia mais antigo, todo dia. A temporada de 2026 mostrava 1.390 focos e teve **19.285** (2025: 14.527).
   2026 foi buscado de novo na NASA desde 1º de janeiro (o que havia antes está em `focos_calor_copia_471`, sem acesso pelo sistema: apagar depois de conferido). O satélite Suomi NPP foi aposentado
   pela NOAA em 02/11/2026; o NOAA-20 entra no lugar dele a partir daí, e os anos publicados não mudam (decisão do dono). Satélite que para agora avisa no sino e em Saúde do Sistema.

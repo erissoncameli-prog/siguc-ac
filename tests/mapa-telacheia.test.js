@@ -107,10 +107,10 @@ test('wrapper imersivo não enterra a faixa de z-index dos painéis', async ({ p
 
   const z = await page.evaluate(() => {
     const w = document.querySelector('.mapa-wrapper');
-    // Consultar, Gerar relatório e projeto nascem ao abrir: aqui basta a moldura deles (o painel do imóvel, da zona, do
+    // Consultar, Gerar relatório, Nova camada e projeto nascem ao abrir: aqui basta a moldura deles (o painel do imóvel, da zona, do
     // alerta e o resumo moram dentro do mapa, tests/mapa-car-painel.test.js)
     document.body.insertAdjacentHTML('beforeend', '<div id="t-car-ov" class="modal-overlay car-ov"></div><div id="t-pj-ov" class="modal-overlay pj-ov"></div>');
-    const alvos = ['modal-nova-camada', 't-car-ov', 't-pj-ov'];
+    const alvos = ['t-car-ov', 't-pj-ov'];
     return {
       wrapper: parseInt(getComputedStyle(w).zIndex, 10),
       painefs: alvos.map(id => {
@@ -120,7 +120,7 @@ test('wrapper imersivo não enterra a faixa de z-index dos painéis', async ({ p
     };
   });
 
-  expect(z.painefs.length).toBe(3);
+  expect(z.painefs.length).toBe(2);
   for (const p of z.painefs) {
     expect(p.z, `${p.id} (z=${p.z}) precisa ficar acima do wrapper imersivo (z=${z.wrapper})`)
       .toBeGreaterThan(z.wrapper);

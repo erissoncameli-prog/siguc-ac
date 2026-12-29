@@ -25,9 +25,9 @@ async function abrirAlertas(page, o = {}) {
         T.pedidos.push([qual, c.gte])
         if (T.falha.includes(qual)) return { data: null, error: { message: 'fora do ar' } }
         const col = qual === 'FIRMS' ? 'data_hora' : 'data_referencia', l = { FIRMS: T.firms, BDQUEIMADAS: T.bdq, DETER: T.deter }[qual]
-        return { data: l.filter(x => !c.gte || x[col] >= c.gte).slice(de, Math.min(ate, de + 999) + 1).map(x => ({ ...x })), error: null }
+        return { data: l.filter(x => (!c.gte || x[col] >= c.gte) && (!c.lt || x[col] < c.lt) && (!c.eq.data_referencia || x.data_referencia === c.eq.data_referencia)).slice(de, Math.min(ate, de + 999) + 1).map(x => ({ ...x })), error: null }
       }
-      Object.assign(q, { select: s => (c.sel = s, q), eq: (k2, v) => (c.eq[k2] = v, q), neq: () => q, in: () => q, order: () => q, gte: (k2, v) => (c.gte = v, q), limit: n => Promise.resolve(fim(0, n - 1)), range: async (a, b) => fim(a, b),
+      Object.assign(q, { select: s => (c.sel = s, q), eq: (k2, v) => (c.eq[k2] = v, q), neq: () => q, in: () => q, order: () => q, gte: (k2, v) => (c.gte = v, q), lt: (k2, v) => (c.lt = v, q), limit: n => Promise.resolve(fim(0, n - 1)), range: async (a, b) => fim(a, b),
         single: async () => ({ data: { municipio: 'Tarauacá', poligono: null }, error: null }) })
       return q
     } })

@@ -1,7 +1,7 @@
 // Validação de Campo — o mapa da ficha: satélite, focos por perto, outras imagens e a correção do contorno. Prefixo vcm.
 // O mapa é refeito a cada registro aberto. O contorno corrigido fica só na tela até a pessoa decidir (validar, pedir correção, rejeitar).
 
-const VCM = { mapa: null, desenho: null, contorno: null, focos: null, gibs: null, planet: null, lapis: null, editado: false, geo: null, olho: null, cheia: null }
+const VCM = { mapa: null, desenho: null, contorno: null, focos: null, nasa: null, planet: null, lapis: null, editado: false, geo: null, olho: null, cheia: null }
 const VCM_VERDE = { color: '#12A66A', weight: 2, fillColor: '#12A66A', fillOpacity: .2 }
 
 // A ferramenta de desenho fala inglês: aqui, só as frases que aparecem ao desenhar e ajustar
@@ -19,8 +19,9 @@ function vcmHTML(r) {
     <div class="imt-docs"><button type="button" class="btn btn-sm btn-secondary" data-vcm="cheia">${bico('maximize')} Tela cheia</button>${
       r.status_validacao === 'validado' ? '' : `<button type="button" class="btn btn-sm btn-secondary" data-vcm="editar">${tem ? 'Corrigir o contorno' : 'Desenhar o contorno'}</button><button type="button" class="btn btn-sm btn-secondary" data-vcm="desfazer" hidden>Desfazer o contorno</button>`}</div>
     <details class="vcm-mais"><summary>Outras imagens</summary>
-      <label class="imt-check"><input type="checkbox" id="vcm-gibs"> Manchas e focos do dia (NASA)</label>
-      <div class="vcm-linha"><select class="form-control" id="vcm-gibs-camada" aria-label="Camada da NASA"></select><input class="form-control" type="date" id="vcm-gibs-dia" aria-label="Dia da imagem da NASA"></div>
+      <label class="imt-check"><input type="checkbox" id="vcm-nasa"> O que o satélite viu no dia (NASA)</label>
+      <div class="vcm-linha"><select class="form-control" id="vcm-nasa-produto" aria-label="O que ver">${Object.entries(MAPA_NASA).map(([k, x]) => `<option value="${k}"${k === 'focos' ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select><input class="form-control" type="date" id="vcm-nasa-dia" aria-label="Dia da imagem da NASA" min="${MAPA_NASA_PRIMEIRO_DIA}" max="${mapaNasaUltimoDia()}"></div>
+      <p class="imt-nota imt-nota-1" id="vcm-nasa-aviso" role="status"></p>
       <label class="imt-check"><input type="checkbox" id="vcm-planet" disabled> Planet, imagem do mês (4,77 m)</label>
       <select class="form-control" id="vcm-planet-mes" aria-label="Mês da imagem Planet" disabled><option value="">Carregando…</option></select></details></section>`
 }
@@ -35,7 +36,7 @@ function vcmDestruir() {
   if (VCM.olho) VCM.olho.disconnect()
   try { if (VCM.contorno && VCM.contorno.editing) VCM.contorno.editing.disable() } catch (_) { /* já saiu */ }
   if (VCM.mapa) VCM.mapa.remove()
-  Object.assign(VCM, { mapa: null, desenho: null, contorno: null, focos: null, gibs: null, planet: null, lapis: null, editado: false, geo: null, olho: null })
+  Object.assign(VCM, { mapa: null, desenho: null, contorno: null, focos: null, nasa: null, planet: null, lapis: null, editado: false, geo: null, olho: null })
 }
 function vcmMontar(ficha, r) {
   vcmDestruir()
@@ -55,13 +56,18 @@ function vcmMontar(ficha, r) {
   VCM.olho.observe(m.getContainer())
 
   const $ = s => sec.querySelector('#vcm-' + s)
-  $('gibs-camada').innerHTML = MAPA_GIBS_CAMADAS.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')
-  $('gibs-camada').value = (MAPA_GIBS_CAMADAS.find(c => c.id.includes('Thermal')) || MAPA_GIBS_CAMADAS[0]).id
-  $('gibs-dia').value = mapaGibsDataSegura()
+  // a imagem abre no dia do registro (hora do Acre), que é o que interessa a quem confere
+  const dia = r.data_hora_evento ? _mapaNasaDia(Date.parse(r.data_hora_evento)) : '', ultimo = mapaNasaUltimoDia()
+  $('nasa-dia').value = dia && dia < ultimo ? dia : ultimo
   const trocar = (nome, camada) => { if (VCM[nome]) m.removeLayer(VCM[nome]); VCM[nome] = camada ? camada.addTo(m) : null }
-  const gibs = () => trocar('gibs', $('gibs').checked && mapaGibsLayer(L, $('gibs-camada').value, $('gibs-dia').value || mapaGibsDataSegura(), 75))
+  const nasa = () => {
+    const c = $('nasa').checked && mapaNasaLayer(L, { produto: $('nasa-produto').value, dia: $('nasa-dia').value, opacidade: 75 }), diz = t => { $('nasa-aviso').textContent = t }
+    diz(c ? 'Buscando a imagem…' : '')
+    if (c) c.on('nasa', e => { if (VCM.nasa === c) diz(e.satelite ? `Satélite ${e.satelite}.` : 'A NASA não tem imagem deste dia ou não respondeu.') })
+    trocar('nasa', c)
+  }
   const planet = () => trocar('planet', $('planet').checked && $('planet-mes').value && mapaPlanetLayer(L, $('planet-mes').value, 85))
-  sec.addEventListener('change', ev => { if (/^vcm-gibs/.test(ev.target.id)) gibs(); else if (/^vcm-planet/.test(ev.target.id)) planet() })
+  sec.addEventListener('change', ev => { if (/^vcm-nasa/.test(ev.target.id)) nasa(); else if (/^vcm-planet/.test(ev.target.id)) planet() })
   sec.querySelector('.vcm-mais').addEventListener('toggle', async () => {   // só pergunta ao servidor quais meses existem quando a pessoa abre
     const info = await mapaPlanetMosaicos(), tem = info.disponivel && info.mosaicos.length
     $('planet').disabled = $('planet-mes').disabled = !tem

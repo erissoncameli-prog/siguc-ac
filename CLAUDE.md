@@ -1870,6 +1870,19 @@ Ideia do jurema-webgis, sem código dele.
   memória, sem rede; contrafactual conferido — sem desfazer o predictor reprova).
   Sem mudança em `pwa/sw.js` (nenhum arquivo tocado está em `SHELLS`).
 
+## Regra do sistema — imagens da NASA e janela "Nova camada" no Mapa das UCs (29/12/2026)
+- **Imagem do dia da NASA = `mapaNasaLayer` (`js/mapa-camadas.js`), fonte única** (painel do mapa, Linha do Tempo por dia e Validação de Campo). A pessoa escolhe o que ver (`MAPA_NASA`: foto, focos,
+  temperatura) e o dia; o satélite sai da lista, na ordem, e passa ao seguinte quando não tem imagem do dia. **Nunca fixar um satélite na tela**: o Suomi NPP parou em 02/11/2026 e o Terra em 1º/12/2026.
+  - O endereço leva o nível da grade (`GoogleMapsCompatible_Level9`); sem ele a NASA devolve erro 400, e era por isso que nada aparecia. Focos são desenho, não grade: vêm do WMS.
+  - Terra e Aqua deixam faixas pretas sobre o Acre em parte dos dias; VIIRS, não. A foto de hoje só entra depois das 20h (antes vem preta).
+- **Linha do Tempo**: ano anterior a 2017 usa o mosaico anual do INPE; foto de um dia não serve para representar um ano. No modo Dias, focos e DETER são pedidos daquele dia (`_tlDoDia`): o painel de Alertas só
+  guarda o período dele, e fora dele o dia saía com zero.
+- Painel "Imagens e desmatamento": cada bloco é `_vegCard`; marcado e opacidade saem da camada que está no mapa, porque o painel é refeito a cada abertura.
+- **Nova camada, nome/UC e excluir = `js/mapa-camada-nova.js`** (`ncm`). Primeiro o arquivo, depois o resto; a UC vem da posição do desenho. Tudo confere a linha devolvida: recusa da RLS volta sem erro.
+  - **Coluna com dado de pessoa que o gatilho da 367 não reconhece pelo nome (Morador, Telefone, CPF em outra coluna) nasce desmarcada e não é enviada** se a pessoa não marcar. `NCM_GUARDADA` é a mesma lista do banco (o teste compara).
+  - Coordenada em metros (shapefile sem `.prj`) é recusada; desenho fora do Acre só avisa.
+- Guardas: `tests/mapa-nasa.test.js` (9), `tests/mapa-camada-nova.test.js` (13), `tests/mapa-camadas-kml.test.js`, `tests/validacoes-mesa.test.js`.
+
 ## Regra do sistema — camadas enviadas: popup, cor por atributo e dado pessoal (24/10/2026)
 Fase 3 do plano em `docs/mapa-ucs/plano-medicao-comparacao.md`. Fonte única
 `js/mapa-camadas-config.js` (prefixo `ccf`); `_renderizarCamada` só chama.
@@ -1897,9 +1910,9 @@ no ⚙ da camada, gravado pelo "Salvar estilo" de sempre.
   propósito), CPF/CNPJ por `car_mascarar_documento`, uma linha em
   `lgpd_acesso_dado_terceiro` (`origem = mapa_camada`). ROPA TRAT-022. Na tela,
   botão "Ver dados pessoais" no popup; sem permissão, só o aviso.
-- ⚠️ Campo pessoal com nome fora da lista (ex.: "Morador") NÃO é pego — a
-  detecção é pelo nome da coluna. Upload novo com outro nome = ampliar a regex
-  da função (e reaplicar `UPDATE camadas_mapa SET geojson = geojson`).
+- ⚠️ Campo pessoal com nome fora da lista (ex.: "Morador") NÃO é pego pelo banco — a
+  detecção é pelo nome da coluna; a janela Nova camada segura parte deles (ver acima). Nome novo = ampliar a regex
+  da função, e `NCM_GUARDADA` junto, (e reaplicar `UPDATE camadas_mapa SET geojson = geojson`).
 - ⚠️ Cópia de segurança `camadas_mapa_backup_367` (RLS sem policy, sem GRANT)
   guarda o GeoJSON ORIGINAL das 3 camadas, com os CPFs — apagar depois de
   conferido (`DROP TABLE` no SQL Editor).
@@ -1908,7 +1921,7 @@ no ⚙ da camada, gravado pelo "Salvar estilo" de sempre.
   `pwa/sw.js` (tela de mesa).
 
 ## Regra do sistema — camada enviada em KML/KMZ (Mapa das UCs, 11/11/2026)
-O modal "Nova camada" (`pages/mapa.html`, `onNovaCamadaArquivo`) aceita `.kml` e
+A janela "Nova camada" (`js/mapa-camada-nova.js`) aceita `.kml` e
 `.kmz` além de GeoJSON e Shapefile. Fonte única da conversão: `js/mapa-kml.js`
 (prefixo `kml`, a página só chama `kmlLerArquivo(file)`), sobre a
 **@tmcw/togeojson 7.1.2** vendorizada (`js/vendor/togeojson-7.1.2.umd.js`,

@@ -185,7 +185,7 @@ function mapaCatalogoRegistrar(mapa) {
     ligada: () => !!VEG_LAYERS[k]?.layer,
     ligar: on => { caixa(`veg-${k}-chk`, on); return toggleCamadaVeg(k, !!on) },
     camadas: () => [VEG_LAYERS[k]?.layer],
-    // opacidade da imagem: a mesma barra do painel Cobertura Vegetal acompanha
+    // opacidade da imagem: a mesma barra do painel Imagens e desmatamento acompanha
     opacidade: {
       ler: () => VEG_LAYERS[k]?.layer?.options?.opacity ?? 0.7,
       gravar: v => {
@@ -199,10 +199,9 @@ function mapaCatalogoRegistrar(mapa) {
   veg('prodes', 'PRODES anual', 'INPE · TerraBrasilis', () => [{ simbolo: 'rect', cor: '#dc2626', opacidade: 0.7, label: 'PRODES — Desmatamento' }])
   veg('prodes_hist', 'PRODES acumulado', 'INPE · TerraBrasilis', () => [{ simbolo: 'rect', cor: '#b45309', opacidade: 0.7, label: 'PRODES — Acumulado' }])
   veg('hidrografia', 'Hidrografia (IBGE)', 'IBGE', () => [{ simbolo: 'rect', cor: '#2563eb', opacidade: 0.7, label: 'Hidrografia — IBGE (rios/água)' }])
-  veg('gibs', 'Imagem do dia (NASA GIBS)', 'NASA · GIBS', () => {
-    const sel = document.getElementById('gibs-camada')
-    const rot = sel ? GIBS_CAMADAS.find(c => c.id === sel.value)?.label : null
-    return [{ simbolo: 'rect', cor: '#6366f1', opacidade: 0.7, label: rot ? 'GIBS — ' + rot : 'GIBS — NASA Earthdata' }]
+  veg('gibs', 'Imagem do dia (NASA)', 'NASA · EOSDIS GIBS', () => {
+    const n = VEG_LAYERS.gibs.layer.nasa(), p = MAPA_NASA[n.produto]
+    return [{ ...p.simbolo, label: `${p.nome}, ${_fmtDataBR(n.dia)}${n.satelite ? ` (${n.satelite})` : ''}` }]
   })
   veg('planet', 'Planet/NICFI (mensal)', 'Planet', () => {
     const pm = _planetMosaicos?.mosaicos?.find(m => m.name === _planetMosaicoSel)

@@ -171,6 +171,11 @@ body.mesa .ars-ucs td { white-space: nowrap; } .ars-ucs .wg-link { text-align: l
 :is(.ctm-ap, .rlm-cam) summary:focus-visible { outline: 2px solid var(--pri-600); outline-offset: 2px; border-radius: 6px; }
 .ctm-ap .cpn-peq { margin: 8px 0; } .ctm-ap .cpn-faixa { grid-template-columns: 96px minmax(0, 1fr) 46px; }
 
+/* painel das imagens no Catálogo: um bloco por imagem */
+.veg-bloco { padding: 12px 0; } .veg-bloco + .veg-bloco { border-top: 1px solid var(--lin); } .veg-bloco:first-child { padding-top: 0; }
+.veg-bloco p { margin: 2px 0 0; } .veg-bloco .ctm-rot { margin-top: 10px !important; } .veg-bloco .form-control { width: 100%; min-height: 36px; }
+.veg-bloco .cpn-faixa { font-size: 13px; } .veg-dia { display: flex; gap: 6px; } .veg-dia .btn { flex-shrink: 0; width: 38px; padding: 0; justify-content: center; }
+
 /* janelas do CAR (consultar, relatório e lista das zonas): no <body>, acima do mapa em tela cheia (300) */
 .modal-overlay.car-ov { z-index: 700; }
 .car-ov .modal { font: 400 14px/1.45 var(--font-sans); }
@@ -209,8 +214,21 @@ body.mesa .car-ov .btn.car-ouro:hover:not(:disabled) { background: var(--destaqu
 .rlm-cam { margin-top: 12px; border-top: 1px solid var(--lin); } .rlm-cam summary span { font-weight: 400; color: var(--txt-2); }
 .rlm-cam > div { max-height: 180px; overflow-y: auto; } .rlm-cam small { margin-left: auto; } .rlm-cor { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, .25); flex-shrink: 0; }
 
+/* janela Nova camada (js/mapa-camada-nova.js) */
+.ncm.modal { max-width: 560px; } .ncm .modal-footer span { font-size: 13px; }
+.ncm .form-control { width: 100%; min-height: 40px; } .ncm .ctm-rot { margin-top: 14px !important; } #ncm-campos > .ctm-rot:first-child { margin-top: 0 !important; } #ncm-uc-nota:not(:empty) { margin-top: 5px; }
+.ncm-arq { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ncm-solta { display: grid; justify-items: center; gap: 2px; padding: 30px 16px; border: 2px dashed var(--lin-forte); border-radius: var(--r-ctl); text-align: center; color: var(--txt-2); cursor: pointer; }
+.ncm-solta[hidden], .ncm-lido[hidden] { display: none; } .ncm-solta b { font-size: 15px; color: var(--pri-600); } .car-ov .ncm-solta svg.bico { width: 24px; height: 24px; margin-bottom: 6px; } .ncm-solta small { margin-top: 6px; }
+.ncm-solta:hover, .ncm-solta.sobre { border-color: var(--pri-600); background: var(--pri-50); } #ncm-form:has(.ncm-arq:focus-visible) .ncm-solta { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.ncm-lido { display: flex; gap: 14px; margin-bottom: 18px; } .ncm-lido > div { min-width: 0; } .ncm-lido b { font-weight: 600; overflow-wrap: anywhere; } .ncm-lido p { margin-top: 2px; } .ncm-lido .wg-link { display: inline-block; margin-top: 6px; color: var(--pri-600); cursor: pointer; }
+.ncm-mini { flex-shrink: 0; width: 132px; height: 96px; background: #F3F5F3; border: 1px solid var(--lin); border-radius: var(--r-ctl); }
+.ncm-status { min-height: 0; } .ncm-status:not(:empty) { margin: 10px 0 !important; }
+.ncm-cores { padding: 2px 0; } .ncm .ctm-ap { margin-top: 16px; } .ncm .ctm-ap summary .cpn-peq { margin-left: 2px; } .ncm small.cpn-al { color: var(--alerta-txt); } .ncm .ctm-ap .ctm-chk { align-items: flex-start; padding: 5px 0; } .ncm .ctm-ap .ctm-chk input { margin-top: 2px; }
+
 .zrl.modal { max-width: 720px; } .zrl .table-wrap { margin: 12px 0; } body.mesa .zrl th { font-size: 12.5px; } .zrl .zrl-n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
+@media (min-width: 769px) { .ncm .modal-footer { flex-wrap: nowrap; } .ncm .modal-footer .btn { flex-shrink: 0; } }
 @media (max-width: 768px) {
   .wg.cpn-aberto { --wg-dir: var(--wg-m); }
   .wg.cpn-aberto .leaflet-right { right: 0; }
@@ -223,6 +241,7 @@ body.mesa .car-ov .btn.car-ouro:hover:not(:disabled) { background: var(--destaqu
   .ctm-cor, .ctm-paleta .ap-cor { width: 36px; height: 36px; }
   .car-ov .modal { margin: 10px; max-height: calc(100dvh - 20px); } .car-ov :is(.modal-header, .modal-body, .modal-footer) { padding-left: 16px; padding-right: 16px; }
   .ccs-l { grid-template-columns: 16px minmax(0, 1fr); } .ccs-o, .ccs-s { grid-column: 2; } .ccs-o small { display: inline; margin-left: 8px; } .ccs-lista { max-height: none; }
+  .ncm-lido { gap: 12px; } .ncm-mini { width: 104px; height: 76px; } .ncm-cores .ap-cor { width: 36px; height: 36px; }
   .ccs-pe span { width: 100%; } .car-ov .modal-footer .btn { flex: 1 1 auto; }
 }
 @keyframes cpn-sobe { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
