@@ -177,7 +177,7 @@ test('setor com o de cima desativado sobe para a Secretaria: ninguém some', asy
 for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) {
   test(`letra, contraste, largura e alvo de toque — ${largura}px ${tema}`, async ({ page }) => {
     test.setTimeout(90000)
-    for (const [busca, clique] of [['', null], ['?setor=DIMA', null], ['?setor=DEUC', '[data-org="funcao"]'], ['?setor=CBIO', '.org-rosto'], ['?ver=pessoas', null], ['?ver=tudo', null], ['?ver=tudo', '[data-org-zoom="1"]']]) {
+    for (const [busca, clique] of [['', null], ['?setor=DIMA', null], ['?setor=DEUC', '[data-org="funcao"]'], ['?setor=CBIO', '.org-rosto'], ['?setor=DIMA', '#org-atalhos [data-org="pdf"]'], ['?ver=pessoas', null], ['?ver=tudo', null], ['?ver=tudo', '[data-org-zoom="1"]']]) {
       const caso = `${busca} ${clique || ''}`
       await V.abrir(page, { tema, largura, altura: 844, busca })
       await page.locator('.org-foco, .org-pc, .org-no').first().waitFor()
