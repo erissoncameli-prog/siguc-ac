@@ -124,11 +124,6 @@
 .pa-btn-car{margin-top:8px;width:100%;min-height:30px;background:#6D28D9;color:#fff;border:none;border-radius:6px;font:600 11.5px 'DM Sans',sans-serif;cursor:pointer}
 .pa-btn-car:hover{background:#5B21B6}
 .pa-btn-car:focus-visible{outline:2px solid #FACC15;outline-offset:2px}
-.car-pa-tipos{margin-top:8px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:7px 9px;font-size:11px;color:#4C1D95}
-.car-pa-tipos-l{display:flex;flex-wrap:wrap;gap:4px 10px}
-.car-pa-tipo b{font-variant-numeric:tabular-nums}
-.car-pa-tipo small{color:#6b7280;font-size:10px}
-.car-pa-nota{margin-top:5px;color:#5B21B6;font-size:10.5px;line-height:1.35}
 .pa-resumo{display:flex;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px 10px;margin-top:10px}
 .pa-resumo>div{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px}
 .pa-resumo b{font-size:15px;font-weight:700;color:#5B21B6;line-height:1;font-variant-numeric:tabular-nums}
@@ -161,32 +156,7 @@
 .brig-carousel .car-counter{position:absolute;bottom:4px;right:7px;font-size:9px;color:#fff;background:rgba(0,0,0,.5);border-radius:99px;padding:1px 6px;}
 .brig-ativ-icon{font-size:18px;margin-right:4px;vertical-align:middle;}
 /* CAR — Modal de configurações */
-#car-cfg-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:700;display:none;align-items:center;justify-content:center}
-#car-cfg-overlay.aberto{display:flex}
-#car-consulta-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:701;display:none;align-items:center;justify-content:center}
-#car-consulta-overlay.aberto{display:flex}
-#car-cfg-modal{background:#fff;border-radius:14px;width:min(520px,94vw);max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.32);font-family:'DM Sans',sans-serif}
-.car-cfg-header{background:linear-gradient(135deg,#1a3c2a,#2D6A4F);padding:14px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0}
-.car-cfg-header h3{margin:0;font-size:14px;font-weight:700;color:#fff;flex:1}
-.car-cfg-body{flex:1;overflow-y:auto;padding:18px}
-.car-cfg-section{margin-bottom:18px}
-.car-cfg-section-title{font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--cinza-100)}
-.car-cfg-row{display:flex;align-items:center;gap:8px;padding:4px 0}
-.car-cfg-lbl{font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.05em;width:90px;flex-shrink:0}
-.car-cfg-val{font-size:10px;font-weight:700;color:var(--cinza-700);width:38px;text-align:right;flex-shrink:0}
-.car-cfg-slider{flex:1;height:4px;accent-color:#1F4E2C;cursor:pointer;min-width:0}
-.car-cfg-footer{padding:12px 18px;border-top:1px solid var(--borda);display:flex;gap:8px;flex-shrink:0}
 /* CAR */
-.car-det-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid;}
-.car-status-ativo{background:#f0fdf4;color:#16a34a;border-color:#86efac;}
-.car-status-aguardando{background:#fffbeb;color:#d97706;border-color:#fde68a;}
-.car-status-analise{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;}
-.car-status-outro{background:var(--cinza-100);color:var(--cinza-600);border-color:var(--borda);}
-.car-status-cancelado{background:#fef2f2;color:#dc2626;border-color:#fecaca;}
-.car-chip-status{cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .15s,transform .1s;}
-.car-chip-status:hover{transform:translateY(-1px);}
-.car-chip-status.car-chip-off{opacity:.32;}
-.car-chip-todos{background:var(--cinza-100);color:var(--cinza-600);border-color:var(--borda);}
 .car-stat-val{font-weight:700;color:var(--cinza-900);}
 /* UCs */
 .uc-secao-titulo{font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.06em;padding:6px 0 4px;border-bottom:1px solid var(--cinza-100);margin-bottom:4px;}
@@ -477,10 +447,6 @@ body.mapa-imersivo .malerta-panel.aberto{transform:none;box-shadow:0 14px 44px r
 .painel-resize:hover,.painel-resize.arrastando{background:linear-gradient(90deg,rgba(31,78,44,.28),transparent);}
 /* Em tela estreita a gaveta não pode passar da viewport. */
 @media(max-width:520px){.malerta-panel{width:100vw !important;min-width:0;max-width:100vw;}.painel-resize{display:none;}}
-.malerta-tabs-bar{display:flex;border-bottom:1px solid var(--borda);flex-shrink:0;background:#fff;}
-.malerta-tab{flex:1;padding:10px 0;font-size:12px;font-weight:500;border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;color:#6B7280;font-family:'DM Sans',sans-serif;transition:all .15s;}
-.malerta-tab.ativo{color:#1F4E2C;border-bottom-color:#1F4E2C;}
-.malerta-tab:hover:not(.ativo){background:#f9fafb;}
 .malerta-body{flex:1;overflow-y:auto;padding:14px 16px;}
 
 /* ── Mesa (Onda D): cabeçalho da página no tema; a ferramenta do mapa é ilha clara ── */

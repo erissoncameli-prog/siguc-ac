@@ -52,6 +52,12 @@
           { titulo: 'Ver os imóveis do CAR', alvo: '#mlb-btn-car', dentro: CATALOGO, texto: 'Para ver os imóveis de uma área, abra **CAR — Imóveis Rurais** no Catálogo.' },
           { titulo: 'Escolha a área do CAR', alvo: 'label:has(#car-toggle)', dentro: CAR, texto: 'Ligue a camada e escolha por **UC**, **município** ou **assentamento**. Os imóveis vêm na hora do SICAR, por isso pode demorar.', nota: 'Se o SICAR estiver fora do ar, a tela avisa. Tente mais tarde.' },
         ] },
+        { slug: 'mapa-consultar', titulo: 'Achar um imóvel do CAR', icone: 'search', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Abra a consulta', alvo: '.ctm-larga', dentro: CAR, texto: 'No tema do CAR, **Consultar por nome, CPF ou número** abre a busca.' },
+          { titulo: 'Escreva o que você tem', texto: 'Serve o nome do imóvel ou do titular, o CPF, o CNPJ, o número do CAR ou um pedaço dele. Acento e ordem das palavras não importam.', nota: 'Nome e CPF são procurados na planilha de agosto de 2025. Um CAR mais novo só aparece pelo número.' },
+          { titulo: 'Confira a situação', texto: 'A situação ao lado de cada imóvel é a do SICAR, lida na hora. **Não está mais no SICAR** quer dizer que não há desenho para mostrar.' },
+          { titulo: 'Mostre no mapa', texto: 'Marque um ou mais e clique em **Mostrar no mapa**. Com um só, o painel dele já abre.' },
+        ] },
         { slug: 'mapa-car', titulo: 'Analisar um imóvel do CAR', icone: 'file-text', versao: 1, soMostrar: true, passos: [
           { titulo: 'Mostre os imóveis', alvo: 'label:has(#car-toggle)', dentro: CAR, texto: 'Ligue a camada do CAR e escolha a **UC**, o **município** ou o **assentamento**.', nota: 'Os imóveis vêm na hora do SICAR, por isso pode demorar.' },
           { titulo: 'Clique num imóvel', texto: 'O painel abre à direita. A aba **Imóvel** mostra a situação no SICAR, quanto está dentro da UC, o titular e os outros CARs no mesmo lugar.', nota: 'Cada consulta ao titular fica registrada com o seu nome. Use só para o trabalho.' },
@@ -66,6 +72,7 @@
           { titulo: 'Dentro ou fora das UCs', alvo: '[name="alerta-loc"]', dentro: ALERTAS, texto: 'Dá para ver tudo, só o que está dentro das UCs ou só o que está fora.' },
           { titulo: 'Veja o resumo', alvo: '[onclick="abrirResumoAlertas()"]', dentro: ALERTAS, texto: 'O **resumo** conta e desenha em gráficos o que está no mapa, com os filtros que você escolheu.' },
           { titulo: 'Abra um alerta', texto: 'Clique num ponto do mapa para ver a data, a área e a fonte. Dali dá para criar um projeto de acompanhamento.' },
+          { titulo: 'Analise um alerta', texto: 'Clique num alerta e em **Analisar**. **No alerta** mostra embargo, autorização e o que verificar. **Em volta** mostra o desmatamento e os focos até 5 km.', nota: 'Quando o INPE não responde, o painel avisa. Isso não quer dizer que não houve desmatamento.' },
         ] },
         { slug: 'mapa-ocorrencia', titulo: 'Registrar uma ocorrência', icone: 'alert-triangle', versao: 1, requer: '[data-moc="nova"]', passos: [
           { titulo: 'O que registrar aqui', alvo: '[onclick="toggleBloco(\'bloco-oc\')"]', dentro: CATALOGO, texto: 'Ocorrência é um fato que a equipe viu ou soube: incêndio, invasão, desmatamento, caça. Fica no fim do **Catálogo**.' },

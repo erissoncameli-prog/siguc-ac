@@ -224,6 +224,7 @@ function _wdConsultarServidores(latlng, sessao) {
 
 function _wdRender() {
   const det = document.getElementById('wg-detalhes'), corpo = document.getElementById('wd-corpo'); if (!det || !corpo) return
+  if (det.hidden && typeof cpnFecharOutros === 'function') cpnFecharOutros()      // o mesmo lugar à direita: imóvel, zona ou alerta sai da frente
   det.hidden = false
   document.getElementById('wg')?.classList.add('wg-det-aberto')
   const ll = _wd.latlng

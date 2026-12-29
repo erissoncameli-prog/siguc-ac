@@ -77,6 +77,9 @@
 <script src="../js/mapa-car-dados.js"></script>
 <script src="../js/mapa-car-painel.js"></script>
 <script src="../js/mapa-zona-painel.js"></script>
+<script src="../js/mapa-alerta-painel.js"></script>
+<script src="../js/mapa-car-tema.js"></script>
+<script src="../js/mapa-car-consulta.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
 </head>
@@ -132,134 +135,6 @@
     <div class="nc-footer">
       <button onclick="fecharModalNovaCamada()" class="btn btn-secondary" style="flex:1">Cancelar</button>
       <button id="btn-salvar-nova-camada" onclick="salvarNovaCamada()" class="btn btn-primary" style="flex:2">Salvar camada</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal de Configurações CAR -->
-<div id="car-cfg-overlay" onclick="if(event.target===this)fecharCfgCAR()">
-  <div id="car-cfg-modal">
-    <div class="car-cfg-header">
-      <span style="font-size:20px">🏡</span>
-      <h3>Configurações CAR — Imóveis Rurais</h3>
-      <button onclick="fecharCfgCAR()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">✕</button>
-    </div>
-    <div class="car-cfg-body">
-
-      <!-- Seleção de UC -->
-      <div class="car-cfg-section">
-        <div class="car-cfg-section-title">🌿 Unidade de Conservação</div>
-        <label style="font-size:11px;color:var(--cinza-600);display:block;margin-bottom:4px">Selecione a UC para carregar os imóveis:</label>
-        <select id="car-sel-uc-modal" style="width:100%;font-size:12px;padding:6px 8px;border:1px solid var(--borda);border-radius:var(--raio);font-family:inherit" onchange="_carModalUCChange(this.value)">
-          <option value="todas">Selecione uma UC...</option>
-        </select>
-        <div id="car-cfg-status" style="font-size:11px;color:var(--cinza-500);margin-top:6px"></div>
-      </div>
-
-      <!-- Filtro por situação -->
-      <div class="car-cfg-section">
-        <div class="car-cfg-section-title">📊 Filtrar por Situação</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--cinza-700);cursor:pointer;padding:5px 8px;border:1px solid #86efac;background:#f0fdf4;border-radius:var(--raio)">
-            <input type="checkbox" checked data-car-filtro="ativo" style="accent-color:#16a34a;cursor:pointer;width:13px;height:13px" onchange="aplicarFiltroStatusCAR()">
-            <span style="color:#16a34a;font-weight:600">● Ativo</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--cinza-700);cursor:pointer;padding:5px 8px;border:1px solid #fde68a;background:#fffbeb;border-radius:var(--raio)">
-            <input type="checkbox" checked data-car-filtro="aguardando" style="accent-color:#d97706;cursor:pointer;width:13px;height:13px" onchange="aplicarFiltroStatusCAR()">
-            <span style="color:#d97706;font-weight:600">● Aguardando</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--cinza-700);cursor:pointer;padding:5px 8px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:var(--raio)">
-            <input type="checkbox" checked data-car-filtro="analise" style="accent-color:#2563eb;cursor:pointer;width:13px;height:13px" onchange="aplicarFiltroStatusCAR()">
-            <span style="color:#2563eb;font-weight:600">● Em análise</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--cinza-700);cursor:pointer;padding:5px 8px;border:1px solid var(--borda);background:var(--cinza-50);border-radius:var(--raio)">
-            <input type="checkbox" checked data-car-filtro="cancelado" style="accent-color:#dc2626;cursor:pointer;width:13px;height:13px" onchange="aplicarFiltroStatusCAR()">
-            <span style="color:#dc2626;font-weight:600">● Cancelado</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--cinza-700);cursor:pointer;padding:5px 8px;border:1px solid var(--borda);background:var(--cinza-50);border-radius:var(--raio)" style="grid-column:1/-1">
-            <input type="checkbox" checked data-car-filtro="outro" style="accent-color:#9ca3af;cursor:pointer;width:13px;height:13px" onchange="aplicarFiltroStatusCAR()">
-            <span style="color:#9ca3af;font-weight:600">● Outros</span>
-          </label>
-        </div>
-        <div style="margin-top:8px;padding:7px 10px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);font-size:11px" id="car-cfg-stats"></div>
-      </div>
-
-      <!-- Estilo global da camada -->
-      <div class="car-cfg-section">
-        <div class="car-cfg-section-title">🎨 Estilo Global da Camada</div>
-        <div class="car-cfg-row">
-          <span class="car-cfg-lbl">Opacidade fill</span>
-          <input type="range" min="0" max="100" step="5" value="18" id="car-gl-fo" class="car-cfg-slider"
-            oninput="this.nextElementSibling.textContent=this.value+'%';_previewEstiloGlobalCAR()">
-          <span class="car-cfg-val">18%</span>
-        </div>
-        <div class="car-cfg-row">
-          <span class="car-cfg-lbl">Espessura borda</span>
-          <input type="range" min="0.5" max="5" step="0.5" value="1.5" id="car-gl-sw" class="car-cfg-slider"
-            oninput="this.nextElementSibling.textContent=this.value+'px';_previewEstiloGlobalCAR()">
-          <span class="car-cfg-val">1.5px</span>
-        </div>
-        <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div>
-            <div style="font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Cor — Ativo</div>
-            <input type="color" id="car-gl-c-ativo" value="#16a34a" style="width:100%;height:28px;border:1px solid var(--borda);border-radius:var(--raio);cursor:pointer" oninput="_previewEstiloGlobalCAR()">
-          </div>
-          <div>
-            <div style="font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Cor — Aguardando</div>
-            <input type="color" id="car-gl-c-aguardando" value="#d97706" style="width:100%;height:28px;border:1px solid var(--borda);border-radius:var(--raio);cursor:pointer" oninput="_previewEstiloGlobalCAR()">
-          </div>
-          <div>
-            <div style="font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Cor — Em análise</div>
-            <input type="color" id="car-gl-c-analise" value="#2563eb" style="width:100%;height:28px;border:1px solid var(--borda);border-radius:var(--raio);cursor:pointer" oninput="_previewEstiloGlobalCAR()">
-          </div>
-          <div>
-            <div style="font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Cor — Cancelado</div>
-            <input type="color" id="car-gl-c-cancelado" value="#dc2626" style="width:100%;height:28px;border:1px solid var(--borda);border-radius:var(--raio);cursor:pointer" oninput="_previewEstiloGlobalCAR()">
-          </div>
-        </div>
-        <button onclick="_resetarEstiloGlobalCAR()" style="margin-top:10px;width:100%;padding:6px;font-size:11px;border:1px solid var(--borda);border-radius:var(--raio);background:var(--cinza-50);cursor:pointer;font-family:inherit">↩ Restaurar cores padrão</button>
-      </div>
-
-    </div>
-    <div class="car-cfg-footer">
-      <button onclick="fecharCfgCAR()" class="btn btn-primary" style="flex:1;font-size:12px">✓ Fechar</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal de Consulta CAR -->
-<div id="car-consulta-overlay" onclick="if(event.target===this)fecharConsultaCAR()">
-  <div style="background:#fff;border-radius:14px;width:min(780px,96vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.32);font-family:'DM Sans',sans-serif">
-    <div class="car-cfg-header">
-      <span style="font-size:20px">🔍</span>
-      <h3>Consultar Imóveis CAR</h3>
-      <button onclick="fecharConsultaCAR()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">✕</button>
-    </div>
-    <div class="car-cfg-body">
-      <div class="car-cfg-section">
-        <div class="car-cfg-section-title">Buscar imóvel</div>
-        <input id="car-consulta-input" type="text" autocomplete="off"
-          placeholder="Nome, CPF/CNPJ ou número do CAR (AC-...)"
-          style="width:100%;font-size:13px;padding:9px 11px;border:1px solid var(--borda);border-radius:var(--raio);font-family:inherit;box-sizing:border-box"
-          oninput="_atualizarHintConsulta()" onkeydown="if(event.key==='Enter')executarConsultaCAR()">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px">
-          <span id="car-consulta-hint" style="font-size:11px;color:var(--cinza-500)"></span>
-          <button onclick="executarConsultaCAR()" class="btn btn-primary" style="font-size:12px;padding:7px 16px;white-space:nowrap">Buscar</button>
-        </div>
-        <p style="font-size:10px;color:var(--cinza-400);margin:8px 0 0;line-height:1.5">Nome e CPF/CNPJ consultam a planilha SICAR local (Acre) · Número do CAR consulta o SICAR (WFS). Os dados são cruzados quando possível.</p>
-      </div>
-      <div class="car-cfg-section" style="margin-bottom:0">
-        <div id="car-consulta-resultado" style="min-height:60px">
-          <div style="font-size:12px;color:var(--cinza-400);text-align:center;padding:18px 0">Digite um termo e clique em <strong>Buscar</strong>.</div>
-        </div>
-      </div>
-    </div>
-    <div class="car-cfg-footer" style="justify-content:space-between;align-items:center">
-      <span id="car-consulta-count" style="font-size:12px;color:var(--cinza-600);font-weight:600">0 selecionados</span>
-      <div style="display:flex;gap:8px">
-        <button onclick="fecharConsultaCAR()" class="btn btn-secondary" style="font-size:12px">Cancelar</button>
-        <button id="car-consulta-confirmar" onclick="confirmarConsultaCAR()" class="btn btn-primary" style="font-size:12px" disabled>Exibir no mapa</button>
-      </div>
     </div>
   </div>
 </div>
@@ -1249,6 +1124,7 @@ function toggleLayerBar(id){
   }
   if(id === 'projetos' && typeof pjMontarPainel === 'function') pjMontarPainel(document.getElementById('pj-raiz'));
   if(id === 'meio' && typeof mfLigarPainel === 'function') mfLigarPainel(document.getElementById('mf-painel'));
+  if(id === 'car') ctmMontar();
   if(id === 'zee' && typeof zeeLigarPainel === 'function') zeeLigarPainel(document.getElementById('zee-painel'));
   // Cobertura Vegetal: carrega os mosaicos Planet/NICFI e as datas Sentinel-2.
   if(id === 'veg'){
@@ -1440,76 +1316,7 @@ function _renderDropdown(id){
     <div id="hidro-status-txt" style="font-size:11px;color:var(--cinza-500)"></div>
     <a href="rh-estacoes.html" style="display:inline-block;margin-top:8px;font-size:12px;color:#0891b2;font-weight:600;text-decoration:none">Abrir Plataformas de Coleta (hidrograma, relatório diário) →</a>
   ` + foot;
-  if(id==='car') return hdr('CAR — Cadastro Ambiental Rural') + `
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-      <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;flex:1">
-        <input type="checkbox" id="car-toggle" style="accent-color:#1F4E2C;width:14px;height:14px" onchange="toggleCamadaCAR(this)">
-        Exibir imóveis CAR do Acre
-      </label>
-      <button onclick="abrirConsultaCAR()" title="Consultar por nome, CPF/CNPJ ou número do CAR"
-        style="background:#eff6ff;border:1px solid #93c5fd;color:#1d4ed8;border-radius:var(--raio);padding:4px 9px;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;display:flex;align-items:center;gap:4px;white-space:nowrap">
-        🔍 Consultar
-      </button>
-      <button onclick="abrirCfgCAR()" title="Configurações avançadas"
-        style="background:#f0fdf4;border:1px solid #86efac;color:#1F4E2C;border-radius:var(--raio);padding:4px 9px;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;display:flex;align-items:center;gap:4px;white-space:nowrap">
-        ⚙ Configurar
-      </button>
-    </div>
-    <p style="font-size:11px;color:var(--cinza-500);margin:0 0 10px">Dados públicos do SICAR. Carregamento por UC, município ou assentamento.</p>
-    <div id="car-filtros-wrap" style="display:none;flex-direction:column;gap:8px">
-      <div style="display:flex;gap:4px;flex-wrap:wrap">
-        <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);padding:4px 8px;flex:1;justify-content:center">
-          <input type="radio" name="car-modo" value="uc" checked style="accent-color:#1F4E2C;width:12px;height:12px" onchange="carModoChange('uc')">
-          Por UC
-        </label>
-        <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);padding:4px 8px;flex:1;justify-content:center">
-          <input type="radio" name="car-modo" value="municipio" style="accent-color:#1F4E2C;width:12px;height:12px" onchange="carModoChange('municipio')">
-          Por Município
-        </label>
-        <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);padding:4px 8px;flex:1;justify-content:center">
-          <input type="radio" name="car-modo" value="pa" style="accent-color:#1F4E2C;width:12px;height:12px" onchange="carModoChange('pa')">
-          Por Assentamento
-        </label>
-      </div>
-      <div id="car-wrap-uc">
-        <label style="font-size:11px;font-weight:600;color:var(--cinza-600);display:block;margin-bottom:4px">Filtrar por UC:</label>
-        <select id="car-sel-uc" style="width:100%;font-size:12px;padding:5px 8px;border:1px solid var(--borda);border-radius:var(--raio)" onchange="carregarDadosCAR(this.value)">
-          <option value="todas">Selecione uma UC...</option>
-        </select>
-        <label style="display:flex;align-items:center;gap:5px;font-size:11px;margin-top:6px;cursor:pointer;color:var(--cinza-600)">
-          <input type="checkbox" id="car-bbox-mode" style="accent-color:#1F4E2C;width:12px;height:12px" onchange="carBboxModeChange(this.checked)">
-          Ampliar para BBOX da UC (inclui entorno)
-        </label>
-      </div>
-      <div id="car-wrap-pa" style="display:none">
-        <label style="font-size:11px;font-weight:600;color:var(--cinza-600);display:block;margin-bottom:4px">Projeto de Assentamento (INCRA):</label>
-        <select id="car-sel-pa" style="width:100%;font-size:12px;padding:5px 8px;border:1px solid var(--borda);border-radius:var(--raio)" onchange="carregarDadosCARAssentamento(this.value)">
-          <option value="">Selecione um assentamento...</option>
-        </select>
-        <label style="display:flex;align-items:center;gap:5px;font-size:11px;margin-top:6px;cursor:pointer;color:var(--cinza-600)">
-          <input type="checkbox" id="car-pa-bbox" style="accent-color:#1F4E2C;width:12px;height:12px" onchange="carPaBboxChange(this.checked)">
-          Incluir entorno (retângulo do assentamento)
-        </label>
-        <div id="car-pa-tipos" class="car-pa-tipos" style="display:none"></div>
-      </div>
-      <div id="car-wrap-mun" style="display:none">
-        <label style="font-size:11px;font-weight:600;color:var(--cinza-600);display:block;margin-bottom:4px">Município:</label>
-        <select id="car-sel-municipio" style="width:100%;font-size:12px;padding:5px 8px;border:1px solid var(--borda);border-radius:var(--raio)" onchange="carregarDadosCARMunicipio(this.value)">
-          <option value="">Selecione um município...</option>
-        </select>
-      </div>
-      <div style="font-size:11px;color:var(--cinza-500)" id="car-status-txt"></div>
-      <div id="car-legenda-inline" style="display:none;gap:6px;flex-wrap:wrap;align-items:center">
-        <span style="font-size:10px;font-weight:700;color:var(--cinza-500);width:100%;margin-bottom:2px">FILTRAR POR STATUS:</span>
-        <button type="button" class="car-det-badge car-status-ativo car-chip-status" data-car-chip="ativo" onclick="_carToggleChipStatus('ativo')" title="Mostrar/ocultar imóveis Ativos"><span id="car-leg-ativo" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#16a34a"></span>Ativo <span id="car-leg-n-ativo"></span></button>
-        <button type="button" class="car-det-badge car-status-aguardando car-chip-status" data-car-chip="aguardando" onclick="_carToggleChipStatus('aguardando')" title="Mostrar/ocultar imóveis Aguardando"><span id="car-leg-aguardando" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#d97706"></span>Aguardando <span id="car-leg-n-aguardando"></span></button>
-        <button type="button" class="car-det-badge car-status-analise car-chip-status" data-car-chip="analise" onclick="_carToggleChipStatus('analise')" title="Mostrar/ocultar imóveis Em análise"><span id="car-leg-analise" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#2563eb"></span>Em análise <span id="car-leg-n-analise"></span></button>
-        <button type="button" class="car-det-badge car-status-cancelado car-chip-status" data-car-chip="cancelado" onclick="_carToggleChipStatus('cancelado')" title="Mostrar/ocultar imóveis Cancelados"><span id="car-leg-cancelado" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#dc2626"></span>Cancelado <span id="car-leg-n-cancelado"></span></button>
-        <button type="button" class="car-det-badge car-status-outro car-chip-status" data-car-chip="outro" onclick="_carToggleChipStatus('outro')" title="Mostrar/ocultar outros status"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#9ca3af"></span>Outros <span id="car-leg-n-outro"></span></button>
-        <button type="button" class="car-det-badge car-chip-status car-chip-todos" onclick="_carToggleTodosStatus()" title="Marcar/desmarcar todos">Todos</button>
-      </div>
-    </div>
-  ` + foot;
+  if(id==='car') return hdr('CAR, Cadastro Ambiental Rural') + ctmHTML() + foot;      // js/mapa-car-tema.js
   if(id==='uc') return hdr('Unidades de Conservação') + `
     <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
       <label style="font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px"><input type="checkbox" id="uc-esfera-estadual" checked style="accent-color:#1F4E2C" onchange="toggleUCEsfera()"> Estadual</label>
@@ -2437,10 +2244,7 @@ function abrirResumoAlertas(porEscolha = true) {
   if (porEscolha) { try { localStorage.setItem('siguc_resumo_alertas', '1') } catch {} }
   // Os dois painéis ocupam a mesma gaveta à direita — abrir um fecha
   // o outro, senão ficam empilhados e só o de cima é utilizável.
-  if (typeof fecharAnaliseAlertaMapa === 'function'
-      && document.getElementById('malerta-panel')?.classList.contains('aberto')) {
-    fecharAnaliseAlertaMapa()
-  }
+  if (cpnAberto('alerta-panel')) fecharAnaliseAlertaMapa()
   // Mesma disputa com o drawer "Exibição", mas só no imersivo, onde
   // ele também vira gaveta da direita (ver _setDrawer).
   if (_mapaImersivo) _setDrawer(false)
@@ -2955,11 +2759,7 @@ function renderAlertasMapa() {
       lng = parseFloat(m[1]); lat = parseFloat(m[2])
     }
     if (!lat || !lng) return
-    const cor      = COR_ALERTA[a.severidade]  ?? '#6b7280'
-    const corTipo  = COR_ALERTA_TIPO[a.tipo]   ?? '#6b7280'
-    const icone    = ICONE_ALERTA[a.tipo]       ?? '⚠'
     const ucNome   = a.uc_nome || _ucNomePorCoordenada(lat, lng)
-    const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`
     // Guarda lat/lng no objeto para o modal
     const alertaModal = { ...a, uc_nome: ucNome, _lat: lat, _lng: lng }
     const alertaKey   = `_alerta_${a.id}`
@@ -2967,28 +2767,7 @@ function renderAlertasMapa() {
 
     const mk = L.marker([lat, lng], { icon: _alertaMarkerIcon(a.tipo, a.severidade, _animarDeter) })
     mk.feature = { type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { nome: `${a.tipo} · ${a.data_referencia || ''}`, uc: ucNome || 'Fora de UC', tipo: a.tipo, severidade: a.severidade, fonte: a.fonte, data: a.data_referencia, area_ha: a.area_ha == null ? null : Number(a.area_ha) } }
-    mk.bindPopup(`<div class="camada-popup">
-      <div class="cp-header" style="background:${corTipo}">${icone} ${escHtml(a.tipo.charAt(0).toUpperCase()+a.tipo.slice(1))}</div>
-      <div class="cp-layer">
-        <div class="cp-row"><strong>UC</strong><span>${escHtml(ucNome ?? 'Fora de UC')}</span></div>
-        <div class="cp-row"><strong>Fonte</strong><span>${escHtml(a.fonte)}</span></div>
-        <div class="cp-row"><strong>Data evento</strong><span>${escHtml(a.data_referencia)}</span></div>
-        ${a.area_ha ? `<div class="cp-row"><strong>Área</strong><span>${Number(a.area_ha).toLocaleString('pt-BR')} ha</span></div>` : ''}
-        <div class="cp-row" style="color:#9CA3AF;font-size:10px">📍 ${coordStr}</div>
-        <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">
-          <span class="cp-badge" style="background:${corTipo}22;border-color:${corTipo};color:${corTipo}">${icone} ${escHtml(a.tipo)}</span>
-          <span class="cp-badge" style="background:${cor}22;border-color:${cor};color:${cor}">${escHtml(a.severidade)}</span>
-        </div>
-        <button onclick="abrirModalProjeto(window['${alertaKey}'])"
-          style="margin-top:8px;width:100%;padding:6px 0;background:#1F4E2C;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">
-          ${bico('polygon')} Criar projeto de acompanhamento
-        </button>
-        <button onclick="abrirAnaliseAlertaMapa('${alertaKey}')"
-          style="margin-top:5px;width:100%;padding:5px 0;background:#fff;color:#1F4E2C;border:1.5px solid #1F4E2C;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">
-          🔬 Ver análise ambiental
-        </button>
-      </div>
-    </div>`, { maxWidth: 260 }).addTo(_alertasLayer)
+    mk.bindPopup(alpBalaoHTML(alertaModal, alertaKey), { maxWidth: 260 }).addTo(_alertasLayer)
   })
   _alertasLayer.addTo(mapaL)
 
@@ -4987,8 +4766,8 @@ function _popularFiltroCarUC(targetId = 'car-sel-uc'){
     (grupos[g] = grupos[g]||[]).push(nome);
   });
   Object.values(grupos).forEach(arr => arr.sort());
-  const labels = {estadual:'🌿 Estaduais (SEMA-AC)', federal:'🏛 Federais (ICMBio)', municipal:'🏙 Municipais', privada:'🔒 Privadas', outro:'Outras'};
-  let html = '<option value="todas">Selecione uma UC...</option>';
+  const labels = {estadual:'Estaduais (SEMA)', federal:'Federais (ICMBio)', municipal:'Municipais', privada:'Privadas', outro:'Outras'};
+  let html = '<option value="">Escolha uma UC</option>';
   [...ordem, 'outro'].forEach(g => {
     if(!grupos[g]?.length) return;
     html += `<optgroup label="${labels[g]||g}">`;
@@ -5049,27 +4828,19 @@ async function toggleCamadaHidro(el){
   _atualizarLegendaMapa();
 }
 
+// Vale com o painel do CAR aberto ou não (o olho em Camadas ativas também chama). Religar devolve o que estava no mapa.
 async function toggleCamadaCAR(el){
-  if(!el.checked){
+  _ctm.ligado = !!el.checked;
+  if(!_ctm.ligado){
     if(_carLayer){mapaL.removeLayer(_carLayer); _carLayer=null;}
     fecharDetalhesCAR();
-    document.getElementById('car-filtros-wrap').style.display='none';
-    document.getElementById('car-count-badge').style.display='none';
-    document.getElementById('car-legenda-inline').style.display='none';
-    _atualizarLegendaMapa();
+    _atualizarBadgeCAR([]); _atualizarLegendaMapa();
+    await ctmMontar();
     return;
   }
   if(!_ucGeojson) await _carregarUC();
-  _popularFiltroCarUC('car-sel-uc');
-  document.getElementById('car-filtros-wrap').style.display='flex';
-  // Garante visibilidade correta dos wrappers conforme o modo atual
-  const wrapUC  = document.getElementById('car-wrap-uc');
-  const wrapMun = document.getElementById('car-wrap-mun');
-  if(wrapUC)  wrapUC.style.display  = _carModo === 'uc' ? '' : 'none';
-  if(wrapMun) wrapMun.style.display = _carModo === 'municipio' ? '' : 'none';
-  const wrapPa  = document.getElementById('car-wrap-pa');
-  if(wrapPa)  wrapPa.style.display  = _carModo === 'pa' ? '' : 'none';
-  if(_carModo === 'pa') _popularFiltroCarPA();
+  if(_carFeatures.length) _aplicarCamadaCAR();
+  await ctmMontar();
 }
 
 // Calcula BBOX [minX,minY,maxX,maxY] de uma UC
@@ -5093,19 +4864,9 @@ async function carregarDadosCAR(ucNome){
   if(!ucNome || ucNome==='todas') return;
   if(_carCarregando) return;
 
-  const statusEl = document.getElementById('car-status-txt');
-  const setStatus = html => { if(statusEl) statusEl.innerHTML = html; };
-
-  // Cache hit
   if(_carCacheUC.has(ucNome)){
-    _carFeatures = _carCacheUC.get(ucNome);
-    _carUCAtual  = ucNome;
-    _aplicarCamadaCAR();
-    const n = _carFeatures.length;
-    setStatus(`✅ <strong>${n}</strong> imóvel(is) carregado(s) (cache)`);
-    const badge = document.getElementById('car-count-badge');
-    if(badge){ badge.textContent=n; badge.style.display=n?'':'none'; }
-    if(n>0 && mapaL){ try{ mapaL.fitBounds(_carLayer.getBounds(),{padding:[20,20]}); }catch(e){} }
+    _carFeatures = _carCacheUC.get(ucNome); _carUCAtual = ucNome;
+    _carMostrarCarga(`na UC ${ucNome}`);
     return;
   }
 
@@ -5117,7 +4878,7 @@ async function carregarDadosCAR(ucNome){
     ? `${bboxArr[0]},${bboxArr[1]},${bboxArr[2]},${bboxArr[3]},EPSG:4326`
     : '-73.5,-11.2,-66.5,-7.1,EPSG:4326';
 
-  setStatus(`⏳ Buscando imóveis CAR para <strong>${escHtml(ucNome)}</strong>...`);
+  ctmAviso(`Buscando no SICAR os imóveis da UC ${ucNome}…`);
 
   try{
     // WFS 1.1.0 — versão 2.0.0 está quebrada no servidor SICAR (NoClassDefFoundError)
@@ -5127,7 +4888,7 @@ async function carregarDadosCAR(ucNome){
 
     const res0 = await _carFetchJson(url0);
     const features = await _carBaixarPaginas(`${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json&BBOX=${bbox}`, res0,
-      (f, n) => setStatus(`⏳ Carregando imóveis CAR — página ${f} de ${n}...`));
+      (f, n) => ctmAviso(`Buscando no SICAR: parte ${f} de ${n}…`));
 
     // Filtra por interseção com o polígono da UC (desativado se BBOX mode estiver ativo)
     // booleanIntersects inclui CARs que cruzam a fronteira da UC, ao contrário do centroide
@@ -5143,22 +4904,22 @@ async function carregarDadosCAR(ucNome){
     _carFeatures = dentro;
     _carUCAtual  = ucNome;
     await _carregarMarcados();
-    _aplicarCamadaCAR();
-    const n = dentro.length;
-    setStatus(`✅ <strong>${n}</strong> imóvel(is) carregado(s)`);
-    const badge = document.getElementById('car-count-badge');
-    if(badge){ badge.textContent=n; badge.style.display=n?'':'none'; }
-    if(n>0 && mapaL){ try{ mapaL.fitBounds(_carLayer.getBounds(),{padding:[20,20]}); }catch(e){} }
-    if(!n){
-      const dica = _carBboxMode ? '' : ' <span style="color:var(--cinza-400)">(tente "Ampliar para BBOX")</span>';
-      setStatus(`⚠ Nenhum imóvel CAR encontrado dentro de <strong>${escHtml(ucNome)}</strong>${dica}`);
-    }
+    _carMostrarCarga(`na UC ${ucNome}`);
+    if(!dentro.length) ctmAviso(`O SICAR não tem imóvel nesta UC.${_carBboxMode ? '' : ' Marque "Incluir o entorno da UC" para procurar em volta.'}`, 'al');
   }catch(err){
-    setStatus(`⚠ Erro ao carregar CAR: ${escHtml(err.message.substring(0,120))}`);
+    console.warn('[car] carga', err); ctmAviso(_carErroTexto(err), 'er');
   }finally{
     _carCarregando = false;
   }
 }
+
+// Depois de qualquer carga: desenha, atualiza a frase do painel e enquadra
+function _carMostrarCarga(onde){
+  _ctm.onde = onde; _ctm.aviso = null;
+  _aplicarCamadaCAR();
+  if(_carFeatures.length) carEnquadrar();
+}
+const _carErroTexto = err => `Não foi possível carregar os imóveis. ${/manuten/i.test(err?.message||'') ? err.message : 'O SICAR não respondeu.'} Tente de novo em instantes.`;
 
 // ── CAR por município ─────────────────────────────────────────────────────
 let _carModo = 'uc';     // 'uc' | 'municipio' | 'pa'
@@ -5169,23 +4930,14 @@ let _municipiosGeojson = null;
 
 function carModoChange(modo){
   _carModo = modo;
-  const wrapUC  = document.getElementById('car-wrap-uc');
-  const wrapMun = document.getElementById('car-wrap-mun');
-  if(wrapUC)  wrapUC.style.display  = modo === 'uc' ? '' : 'none';
-  if(wrapMun) wrapMun.style.display = modo === 'municipio' ? '' : 'none';
-  const wrapPa  = document.getElementById('car-wrap-pa');
-  if(wrapPa)  wrapPa.style.display  = modo === 'pa' ? '' : 'none';
-  if(modo === 'municipio') _popularFiltroMunicipio();
-  if(modo === 'pa') _popularFiltroCarPA();
-  if(modo !== 'pa'){ _carPaAtual = null; const t=document.getElementById('car-pa-tipos'); if(t){ t.style.display='none'; t.innerHTML=''; } }
+  _ctmMostrarArea();
+  if(modo !== 'pa') _carPaAtual = null;
+  const t = document.getElementById('car-pa-tipos'); if(t){ t.hidden = true; t.innerHTML = ''; }
   // Limpa camada ao trocar modo
   if(_carLayer){ mapaL.removeLayer(_carLayer); _carLayer = null; }
-  _carFeatures = [];
-  const sb = document.getElementById('car-status-txt');
-  if(sb) sb.innerHTML = '';
-  const badge = document.getElementById('car-count-badge');
-  if(badge) badge.style.display = 'none';
-  document.getElementById('car-legenda-inline').style.display = 'none';
+  _carFeatures = []; _carUCAtual = null; _ctm.aviso = null;
+  fecharDetalhesCAR(); _atualizarBadgeCAR([]); _atualizarLegendaMapa();
+  ctmListas();
 }
 
 function carBboxModeChange(checked){
@@ -5207,7 +4959,7 @@ async function _popularFiltroMunicipio(){
   const nomes = (_municipiosGeojson.features||[])
     .map(f => f.properties?.nome || '')
     .filter(Boolean).sort();
-  sel.innerHTML = '<option value="">Selecione um município...</option>'
+  sel.innerHTML = '<option value="">Escolha um município</option>'
     + nomes.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
 }
 
@@ -5216,70 +4968,31 @@ async function carregarDadosCARMunicipio(munNome){
   if(_carCarregando) return;
   _carMunAtual = munNome;
 
-  const statusEl = document.getElementById('car-status-txt');
-  const setStatus = html => { if(statusEl) statusEl.innerHTML = html; };
-
   const cacheKey = `mun_${munNome}`;
   if(_carCacheUC.has(cacheKey)){
-    _carFeatures = _carCacheUC.get(cacheKey);
-    _carUCAtual  = cacheKey;
-    _aplicarCamadaCAR();
-    const n = _carFeatures.length;
-    setStatus(`✅ <strong>${n}</strong> imóvel(is) em ${escHtml(munNome)} (cache)`);
-    const badge = document.getElementById('car-count-badge');
-    if(badge){ badge.textContent = n; badge.style.display = n ? '' : 'none'; }
-    if(n && mapaL){ try{ mapaL.fitBounds(_carLayer.getBounds(),{padding:[20,20]}); }catch(e){} }
+    _carFeatures = _carCacheUC.get(cacheKey); _carUCAtual = cacheKey;
+    _carMostrarCarga(`em ${munNome}`);
     return;
   }
 
-  if(!_municipiosGeojson){
-    try{
-      const r = await fetch('/data/municipios_acre.geojson');
-      _municipiosGeojson = await r.json();
-    }catch(e){ setStatus('⚠ Erro ao carregar municípios'); return; }
-  }
-
-  const munFeat = (_municipiosGeojson.features||[])
-    .find(f => (f.properties?.nome||'') === munNome);
-
-  if(!munFeat?.geometry){ setStatus(`⚠ Geometria não encontrada para ${escHtml(munNome)}`); return; }
-
-  const coords = [];
-  const extCoords = g => {
-    if(g.type==='MultiPolygon') g.coordinates.forEach(p=>p.forEach(r=>r.forEach(c=>coords.push(c))));
-    else if(g.type==='Polygon') g.coordinates.forEach(r=>r.forEach(c=>coords.push(c)));
-  };
-  extCoords(munFeat.geometry);
-  if(!coords.length){ setStatus('⚠ Coordenadas inválidas'); return; }
-
-  const lngs = coords.map(c=>c[0]), lats = coords.map(c=>c[1]);
-  const bbox = `${Math.min(...lngs)},${Math.min(...lats)},${Math.max(...lngs)},${Math.max(...lats)},EPSG:4326`;
-
   _carCarregando = true;
-  setStatus(`⏳ Buscando imóveis CAR em <strong>${escHtml(munNome)}</strong>...`);
-
+  ctmAviso(`Buscando no SICAR os imóveis de ${munNome}…`);
   try{
-    const url0 = `${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature`
-               + `&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json`
-               + `&BBOX=${bbox}&maxFeatures=${CAR_PAGE}&startIndex=0`;
-
-    const res0 = await _carFetchJson(url0);
-    const features = await _carBaixarPaginas(`${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json&BBOX=${bbox}`, res0,
-      (f, n) => setStatus(`⏳ Carregando imóveis em ${escHtml(munNome)} — página ${f} de ${n}...`));
+    // Pelo município que o SICAR informa. O retângulo em volta trazia os vizinhos junto: Rio Branco dava 17.670
+    // imóveis, e tem 8.454 (medido em 29/12/2026). Os 22 nomes são iguais nos dois lugares.
+    const base = `${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json`
+               + `&CQL_FILTER=${encodeURIComponent(`municipio='${munNome.replace(/'/g, "''")}'`)}`;
+    const res0 = await _carFetchJson(`${base}&maxFeatures=${CAR_PAGE}&startIndex=0`);
+    const features = await _carBaixarPaginas(base, res0, (f, n) => ctmAviso(`Buscando no SICAR: parte ${f} de ${n}…`));
 
     _carCacheUC.set(cacheKey, features);
     _carFeatures = features;
     _carUCAtual  = cacheKey;
     await _carregarMarcados();
-    _aplicarCamadaCAR();
-    const n = features.length;
-    setStatus(`✅ <strong>${n}</strong> imóvel(is) em ${escHtml(munNome)}`);
-    const badge = document.getElementById('car-count-badge');
-    if(badge){ badge.textContent = n; badge.style.display = n ? '' : 'none'; }
-    if(n && mapaL){ try{ mapaL.fitBounds(_carLayer.getBounds(),{padding:[20,20]}); }catch(e){} }
-    if(!n) setStatus(`⚠ Nenhum imóvel CAR encontrado em ${escHtml(munNome)}`);
+    _carMostrarCarga(`em ${munNome}`);
+    if(!features.length) ctmAviso(`O SICAR não tem imóvel em ${munNome}.`, 'al');
   }catch(err){
-    setStatus(`⚠ Erro ao carregar CAR: ${escHtml(err.message.substring(0,120))}`);
+    console.warn('[car] carga', err); ctmAviso(_carErroTexto(err), 'er');
   }finally{
     _carCarregando = false;
   }
@@ -5298,7 +5011,7 @@ async function _popularFiltroCarPA(){
   const grupos = {};
   feats.forEach(f=>{ const p=f.properties||{}; (grupos[p.modalidade||'Outro'] = grupos[p.modalidade||'Outro'] || []).push(p); });
   const ordem = ['PA','PAE','PDS','PAF','Outro'];
-  let html = '<option value="">Selecione um assentamento...</option>';
+  let html = '<option value="">Escolha um assentamento</option>';
   ordem.forEach(m=>{
     const g = grupos[m]; if(!g?.length) return;
     g.sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));
@@ -5325,57 +5038,54 @@ function _carPaTiposHTML(feats){
   const chaves = [...ordem.filter(k=>cont[k]), ...Object.keys(cont).filter(k=>!ordem.includes(k)).sort()];
   const itens = chaves.map(k=>`<span class="car-pa-tipo"><b>${cont[k]}</b> ${escHtml(k)}${NOME[k]?' <small>'+NOME[k]+'</small>':''}</span>`).join('');
   const nota = cont.AST && cont.IRU
-    ? '<div class="car-pa-nota">AST é o cadastro do assentamento inteiro; os IRU são lotes inscritos por cima dele — a sobreposição é esperada.</div>'
+    ? '<div class="car-pa-nota">AST é o cadastro do assentamento inteiro; os IRU são lotes inscritos por cima dele, e a sobreposição é esperada.</div>'
     : '';
   return `<div class="car-pa-tipos-l">${itens}</div>${nota}`;
+}
+function ctmTipos(){
+  const t = document.getElementById('car-pa-tipos'); if(!t) return;
+  const on = _carModo === 'pa' && !!_carPaAtual && _carFeatures.length > 0;
+  t.hidden = !on; t.innerHTML = on ? _carPaTiposHTML(_carFeatures) : '';
 }
 
 async function carregarDadosCARAssentamento(cdSipra){
   if(!cdSipra) return;
   if(_carCarregando) return;
-  const statusEl = document.getElementById('car-status-txt');
-  const setStatus = html => { if(statusEl) statusEl.innerHTML = html; };
-  const tiposEl = document.getElementById('car-pa-tipos');
   const gj = typeof paCarregar === 'function' ? await paCarregar() : null;
   const feat = (gj?.features||[]).find(f=>f.properties?.cd_sipra === cdSipra);
-  if(!feat?.geometry){ setStatus('⚠ Assentamento não encontrado na camada do INCRA'); return; }
+  if(!feat?.geometry){ ctmAviso('Este assentamento não está na camada do INCRA.', 'er'); return; }
   const rotulo = feat.properties.nome_completo || feat.properties.nome || cdSipra;
 
-  const fim = (feats, cache) => {
+  const fim = feats => {
     _carFeatures = feats; _carUCAtual = rotulo; _carPaAtual = cdSipra;
-    _aplicarCamadaCAR();
-    const n = feats.length;
-    setStatus(n ? `✅ <strong>${n}</strong> imóvel(is) em ${escHtml(rotulo)}${cache?' (cache)':''}`
-                : `⚠ Nenhum imóvel CAR encontrado em <strong>${escHtml(rotulo)}</strong>${_carPaBbox?'':' <span style="color:var(--cinza-400)">(tente "Incluir entorno")</span>'}`);
-    const badge = document.getElementById('car-count-badge');
-    if(badge){ badge.textContent = n; badge.style.display = n ? '' : 'none'; }
-    if(tiposEl){ tiposEl.innerHTML = n ? _carPaTiposHTML(feats) : ''; tiposEl.style.display = n ? '' : 'none'; }
-    if(n && mapaL){ try{ mapaL.fitBounds(_carLayer.getBounds(),{padding:[20,20]}); }catch(e){} }
+    _carMostrarCarga(`em ${rotulo}`);
+    if(!feats.length) ctmAviso(`O SICAR não tem imóvel neste assentamento.${_carPaBbox ? '' : ' Marque "Incluir o entorno do assentamento" para procurar em volta.'}`, 'al');
+    ctmTipos();
   };
 
   const cacheKey = `pa_${cdSipra}_${_carPaBbox?'bbox':'poli'}`;
-  if(_carCacheUC.has(cacheKey)){ fim(_carCacheUC.get(cacheKey), true); return; }
+  if(_carCacheUC.has(cacheKey)){ fim(_carCacheUC.get(cacheKey)); return; }
 
   let bb;
-  try{ bb = turf.bbox(feat); }catch(e){ setStatus('⚠ Geometria do assentamento inválida'); return; }
+  try{ bb = turf.bbox(feat); }catch(e){ ctmAviso('O desenho deste assentamento tem defeito.', 'er'); return; }
   const bbox = `${bb[0]},${bb[1]},${bb[2]},${bb[3]},EPSG:4326`;
   _carCarregando = true;
-  setStatus(`⏳ Buscando imóveis CAR em <strong>${escHtml(rotulo)}</strong>...`);
+  ctmAviso(`Buscando no SICAR os imóveis de ${rotulo}…`);
   try{
     const base = `${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature`
                + `&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json&BBOX=${bbox}&maxFeatures=${CAR_PAGE}`;
     const res0 = await _carFetchJson(`${base}&startIndex=0`);
     const features = await _carBaixarPaginas(base.replace(`&maxFeatures=${CAR_PAGE}`, ''), res0,
-      (f, n) => setStatus(`⏳ Carregando imóveis em ${escHtml(rotulo)} — página ${f} de ${n}...`));
+      (f, n) => ctmAviso(`Buscando no SICAR: parte ${f} de ${n}…`));
     let dentro = features;
     if(!_carPaBbox && typeof turf?.booleanIntersects === 'function'){
       dentro = features.filter(f=>{ if(!f.geometry) return false; try{ return turf.booleanIntersects(f, feat); }catch(e){ return false; } });
     }
     if(dentro.length) _carCacheUC.set(cacheKey, dentro);
     await _carregarMarcados();
-    fim(dentro, false);
+    fim(dentro);
   }catch(err){
-    setStatus(`⚠ Erro ao carregar CAR: ${escHtml(String(err.message||err).substring(0,120))}`);
+    console.warn('[car] carga', err); ctmAviso(_carErroTexto(err), 'er');
   }finally{
     _carCarregando = false;
   }
@@ -5388,14 +5098,10 @@ async function carAbrirAssentamento(cdSipra){ return carAbrirArea('pa', cdSipra)
 // Área do CAR carregada agora ({modo, chave}) — usada pelo link da vista (js/mapa-vista.js).
 // chave = nome da UC, nome do município ou código SIPRA do assentamento; nada de imóvel nem de pessoa.
 function carAreaAtual(){
-  if(!_carLayer || !_carFeatures.length) return null;
+  if(!_carLayer || !_carFeatures.length || /^Consulta: /.test(_carUCAtual||'')) return null;
   if(_carModo === 'pa') return _carPaAtual ? { modo:'pa', chave:String(_carPaAtual) } : null;
-  if(_carModo === 'municipio'){
-    const v = document.getElementById('car-sel-municipio')?.value || _carMunAtual;
-    return v ? { modo:'municipio', chave:v } : null;
-  }
-  const v = document.getElementById('car-sel-uc')?.value || (_carUCAtual && !/^Consulta: /.test(_carUCAtual) ? _carUCAtual : null);
-  return v && v !== 'todas' ? { modo:'uc', chave:v } : null;
+  if(_carModo === 'municipio') return _carMunAtual ? { modo:'municipio', chave:_carMunAtual } : null;
+  return _carUCAtual ? { modo:'uc', chave:_carUCAtual } : null;
 }
 
 // Liga o CAR e carrega a área pedida (por UC, município ou assentamento). Os controles do CAR só
@@ -5435,27 +5141,7 @@ let _carDiagCache    = new Map();
 let _carRenderer     = null;
 const _carProdesCache = new Map();
 
-// Estilo global da camada CAR (editável no modal)
-let _carGlobal = {
-  fillOpacity: 0.18,
-  strokeWidth: 1.5,
-  cores: { ativo:'#16a34a', aguardando:'#d97706', analise:'#2563eb', cancelado:'#dc2626', outro:'#9ca3af' }
-};
-// Filtros de status ativos
-let _carStatusAtivos = new Set(['ativo','aguardando','analise','cancelado','outro']);
-
-// ── Helpers de cor / status ───────────────────────────────────────────────
-function _carStatusKey(condicao){
-  const c=(condicao||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  if(c.includes('cancelado')||c.includes('cancel')) return 'cancelado';
-  if(c.includes('ativo'))                           return 'ativo';
-  if(c.includes('aguardando'))                      return 'aguardando';
-  if(c.includes('analise'))                         return 'analise';
-  return 'outro';
-}
-function _carCor(key){
-  return _carGlobal.cores[key] || '#9ca3af';
-}
+// Aparência geral, situações à vista e _carStatusKey/_carCor: js/mapa-car-tema.js
 function _estiloCAR(f, hover, sel){
   const cod     = f.properties?.cod_imovel;
   const previa  = typeof cpnPrevia === 'function' ? cpnPrevia(cod) : null;   // aparência sendo escolhida no painel, ainda não salva
@@ -5468,141 +5154,7 @@ function _estiloCAR(f, hover, sel){
   return     {color:custom?.stroke_color||corBase,weight:sw,opacity:1,fillColor:custom?.fill_color||corBase,fillOpacity:fo};
 }
 
-// ── Modal de Configurações CAR ────────────────────────────────────────────
-function abrirCfgCAR(){
-  // Sincroniza select do modal com o select do painel
-  _popularFiltroCarUC('car-sel-uc-modal');
-  const selModal = document.getElementById('car-sel-uc-modal');
-  const selPanel = document.getElementById('car-sel-uc');
-  if(selModal && selPanel) selModal.value = selPanel.value || 'todas';
-  // Sincroniza controles de estilo
-  const fo = document.getElementById('car-gl-fo');
-  if(fo){ fo.value = Math.round(_carGlobal.fillOpacity*100); fo.nextElementSibling.textContent = fo.value+'%'; }
-  const sw = document.getElementById('car-gl-sw');
-  if(sw){ sw.value = _carGlobal.strokeWidth; sw.nextElementSibling.textContent = sw.value+'px'; }
-  Object.entries(_carGlobal.cores).forEach(([k,v])=>{
-    const el = document.getElementById('car-gl-c-'+k); if(el) el.value = v;
-  });
-  // Sincroniza checkboxes de status
-  document.querySelectorAll('[data-car-filtro]').forEach(cb=>{
-    cb.checked = _carStatusAtivos.has(cb.dataset.carFiltro);
-  });
-  _atualizarCfgStats();
-  document.getElementById('car-cfg-overlay').classList.add('aberto');
-}
-function fecharCfgCAR(){
-  document.getElementById('car-cfg-overlay').classList.remove('aberto');
-}
-
-// ── Consulta de imóveis CAR (nome / CPF-CNPJ / número do CAR) ──────────────
-// Híbrida: nome e CPF/CNPJ na planilha local (car_dados_locais); número do CAR
-// no WFS público do SICAR. Os dados são cruzados quando possível.
-let _consultaResultados = [];
-
-function abrirConsultaCAR(){
-  const inp = document.getElementById('car-consulta-input');
-  if(inp) inp.value = '';
-  _consultaResultados = [];
-  const res = document.getElementById('car-consulta-resultado');
-  if(res) res.innerHTML = '<div style="font-size:12px;color:var(--cinza-400);text-align:center;padding:18px 0">Digite um termo e clique em <strong>Buscar</strong>.</div>';
-  const hint = document.getElementById('car-consulta-hint'); if(hint) hint.textContent = '';
-  _atualizarSelecaoConsulta();
-  document.getElementById('car-consulta-overlay').classList.add('aberto');
-  setTimeout(()=>{ if(inp) inp.focus(); }, 50);
-}
-function fecharConsultaCAR(){
-  document.getElementById('car-consulta-overlay').classList.remove('aberto');
-}
-
-function _detectarTipoBuscaCAR(termo){
-  const t = (termo||'').trim();
-  const dig = t.replace(/\D/g,'');
-  // Número do CAR: prefixo de UF (ex.: AC-...) seguido de dígitos
-  if(/^[A-Za-z]{2}-?\d/.test(t)) return 'car';
-  if(dig.length === 11) return 'cpf';
-  if(dig.length === 14) return 'cnpj';
-  // String com hífens e bloco alfanumérico longo => provável código CAR
-  if(t.includes('-') && t.replace(/[^A-Za-z0-9]/g,'').length >= 12) return 'car';
-  return 'nome';
-}
-function _rotuloTipoBusca(tipo){
-  return { car:'Número do CAR (SICAR/WFS)', cpf:'CPF (planilha local)', cnpj:'CNPJ (planilha local)', nome:'Nome (planilha local)' }[tipo] || '';
-}
-function _atualizarHintConsulta(){
-  const t = document.getElementById('car-consulta-input')?.value || '';
-  const hint = document.getElementById('car-consulta-hint');
-  if(!hint) return;
-  if(t.trim().length < 3){ hint.textContent = t.trim() ? 'Digite ao menos 3 caracteres' : ''; return; }
-  hint.innerHTML = `Detectado: <strong>${_rotuloTipoBusca(_detectarTipoBuscaCAR(t))}</strong>`;
-}
-
-async function executarConsultaCAR(){
-  const res = document.getElementById('car-consulta-resultado');
-  const termo = (document.getElementById('car-consulta-input')?.value || '').trim();
-  if(termo.length < 3){ if(res) res.innerHTML = '<div style="font-size:12px;color:#dc2626;text-align:center;padding:14px 0">Digite ao menos 3 caracteres.</div>'; return; }
-  const tipo = _detectarTipoBuscaCAR(termo);
-  if(res) res.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 0;color:var(--cinza-500);font-size:12px"><div style="width:16px;height:16px;border:2px solid #e5e7eb;border-top-color:#2D6A4F;border-radius:50%;animation:spin .7s linear infinite"></div>Consultando…</div>';
-  try{
-    const rows = tipo === 'car'
-      ? await _consultaCARporCodigo(termo)
-      : await _consultaCARLocal(tipo, termo);
-    _consultaResultados = rows;
-    _renderTabelaConsulta(rows, tipo, termo);
-  }catch(err){
-    if(res) res.innerHTML = `<div style="font-size:12px;color:#dc2626;text-align:center;padding:14px 0">Erro na consulta: ${escHtml(String(err.message||err).substring(0,160))}</div>`;
-  }
-}
-
-// Busca por nome ou CPF/CNPJ na planilha local
-//
-// Via RPC (não select direto): car_buscar_local (migration 221) nunca
-// devolve cpf_cnpj — o CPF não é necessário para escolher QUAL
-// resultado abrir, só o nome/imóvel são. Antes, a linha bruta (com
-// CPF) vinha pro navegador e um clique em "confirmar seleção"
-// pré-populava o cache de detalhe sem passar pela RPC de log
-// (car_consultar_local) — furava o log da migration 216 no caminho
-// mais comum de uso. `local` aqui NUNCA tem a chave `cpf_cnpj`, o que
-// `_buscarDadosLocais` usa para saber que ainda precisa buscar (e
-// logar) o registro completo na hora de abrir o detalhe.
-async function _consultaCARLocal(tipo, termo){
-  const dig = (tipo === 'cpf' || tipo === 'cnpj') ? termo.replace(/\D/g,'') : termo.replace(/[%,()]/g,' ').trim();
-  const { data, error } = await db.rpc('car_buscar_local', { p_tipo: tipo, p_termo: dig });
-  if(error) throw new Error(error.message);
-  return (data||[]).filter(r=>r.cod_imovel).map(r=>({
-    cod: r.cod_imovel,
-    nome: r.nom_imovel || r.nome_compl || '—',
-    municipio: r.nom_munici || '—',
-    area: r.num_area_i != null ? Number(r.num_area_i) : null,
-    situacao: r.condicao_i || '—',
-    naPlanilha: true,
-    local: r,
-    wfsFeature: null,
-  }));
-}
-
-// Busca por número de CAR no WFS, cruzando com a planilha local
-async function _consultaCARporCodigo(termo){
-  const cod = termo.trim().toUpperCase();
-  const cql = cod.replace(/[^A-Z0-9-]/g,'').length >= 15 ? `cod_imovel='${cod}'` : `cod_imovel LIKE '%${cod}%'`;
-  const feats = await _fetchCARporCQL(cql, 200);
-  const rows = [];
-  for(const f of feats){
-    const c = f.properties?.cod_imovel; if(!c) continue;
-    const local = await _buscarDadosLocais(c).catch(() => null);
-    rows.push({
-      cod: c,
-      nome: local?.nom_imovel || local?.nome_compl || '—',
-      municipio: local?.nom_munici || f.properties?.municipio || '—',
-      area: local?.num_area_i != null ? Number(local.num_area_i) : (parseFloat(f.properties?.area) || null),
-      situacao: local?.condicao_i || f.properties?.condicao || '—',
-      naPlanilha: !!local,
-      local: local || null,
-      wfsFeature: f,
-    });
-  }
-  return rows;
-}
-
+// Consultar: js/mapa-car-consulta.js. Situações, cores e aparência: js/mapa-car-tema.js
 async function _fetchCARporCQL(cqlFilter, maxFeat = 1000){
   const url = `${CAR_WFS_BASE}?service=WFS&version=1.1.0&request=GetFeature`
             + `&typeName=sicar:sicar_imoveis_ac&outputFormat=application/json`
@@ -5624,196 +5176,6 @@ async function _fetchCARgeomsPorCodigos(codigos){
   return out;
 }
 
-function _renderTabelaConsulta(rows, tipo, termo){
-  const res = document.getElementById('car-consulta-resultado');
-  if(!res) return;
-  if(!rows.length){
-    res.innerHTML = `<div style="font-size:12px;color:var(--cinza-500);text-align:center;padding:16px 0">Nenhum imóvel encontrado para <strong>${escHtml(termo)}</strong>.${tipo!=='car'?'<br><span style="font-size:11px;color:var(--cinza-400)">Nome e CPF/CNPJ são buscados na planilha SICAR local.</span>':''}</div>`;
-    _atualizarSelecaoConsulta();
-    return;
-  }
-  const f2 = n => n == null ? '—' : Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
-  res.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <span style="font-size:11px;color:var(--cinza-600)"><strong>${rows.length}</strong> imóvel(is) encontrado(s)</span>
-      <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;color:var(--cinza-600)">
-        <input type="checkbox" id="car-consulta-all" onchange="_toggleTodosConsulta(this.checked)" style="accent-color:#1F4E2C;width:13px;height:13px"> Marcar todos
-      </label>
-    </div>
-    <div style="max-height:340px;overflow:auto;border:1px solid var(--borda);border-radius:var(--raio)">
-      <table style="width:100%;border-collapse:collapse;font-size:11px">
-        <thead style="position:sticky;top:0;background:var(--cinza-50);z-index:1">
-          <tr style="text-align:left;color:var(--cinza-500)">
-            <th style="padding:7px 8px;width:28px"></th>
-            <th style="padding:7px 8px">Código CAR</th>
-            <th style="padding:7px 8px">Nome / Proprietário</th>
-            <th style="padding:7px 8px">Município</th>
-            <th style="padding:7px 8px;text-align:right">Área (ha)</th>
-            <th style="padding:7px 8px">Situação</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.map((r,i)=>`
-          <tr style="border-top:1px solid var(--cinza-100)">
-            <td style="padding:6px 8px"><input type="checkbox" class="car-consulta-chk" data-i="${i}" onchange="_atualizarSelecaoConsulta()" style="accent-color:#1F4E2C;width:14px;height:14px"></td>
-            <td style="padding:6px 8px;font-family:monospace;font-size:10px;color:var(--cinza-600);word-break:break-all">${escHtml(r.cod)}</td>
-            <td style="padding:6px 8px">${escHtml(r.nome)}${!r.naPlanilha?'<br><span style="font-size:9px;color:#d97706">⚠ não consta na planilha local</span>':''}</td>
-            <td style="padding:6px 8px">${escHtml(r.municipio)}</td>
-            <td style="padding:6px 8px;text-align:right">${f2(r.area)}</td>
-            <td style="padding:6px 8px">${escHtml(r.situacao)}</td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>`;
-  _atualizarSelecaoConsulta();
-}
-
-function _toggleTodosConsulta(checked){
-  document.querySelectorAll('.car-consulta-chk').forEach(cb=>{ cb.checked = checked; });
-  _atualizarSelecaoConsulta();
-}
-function _atualizarSelecaoConsulta(){
-  const total = document.querySelectorAll('.car-consulta-chk').length;
-  const n = document.querySelectorAll('.car-consulta-chk:checked').length;
-  const cnt = document.getElementById('car-consulta-count');
-  if(cnt) cnt.textContent = `${n} selecionado${n===1?'':'s'}`;
-  const btn = document.getElementById('car-consulta-confirmar');
-  if(btn) btn.disabled = n === 0;
-  const all = document.getElementById('car-consulta-all');
-  if(all) all.checked = total > 0 && n === total;
-}
-
-async function confirmarConsultaCAR(){
-  const checks = [...document.querySelectorAll('.car-consulta-chk:checked')];
-  if(!checks.length) return;
-  const btn = document.getElementById('car-consulta-confirmar');
-  const orig = btn ? btn.textContent : '';
-  if(btn){ btn.disabled = true; btn.textContent = 'Carregando…'; }
-  try{
-    const selecionados = checks.map(cb=>_consultaResultados[parseInt(cb.dataset.i,10)]).filter(Boolean);
-    if(!_ucGeojson) await _carregarUC();
-    // Geometrias: já temos para buscas por código; buscamos no WFS as demais
-    const comGeom = [], semGeom = [];
-    selecionados.forEach(r=>{ if(r.wfsFeature) comGeom.push(r.wfsFeature); else semGeom.push(r.cod); });
-    const buscadas = semGeom.length ? await _fetchCARgeomsPorCodigos(semGeom) : [];
-    const porCod = new Map();
-    [...comGeom, ...buscadas].forEach(f=>{ const c=f.properties?.cod_imovel; if(c && !porCod.has(c)) porCod.set(c,f); });
-    const features = [...porCod.values()];
-    // Semeia dados cadastrais locais para o painel de detalhe (cruzamento)
-    selecionados.forEach(r=>{ if(r.local) _carDadosLocais.set(r.cod, r.local); });
-    if(!features.length){ toast('Nenhuma geometria encontrada no SICAR para os imóveis selecionados.', 'error'); return; }
-    const semWfs = selecionados.filter(r=>!porCod.has(r.cod));
-    // Garante a camada CAR ativa, depois injeta as features da consulta
-    const toggle = document.getElementById('car-toggle');
-    if(toggle && !toggle.checked){ toggle.checked = true; await toggleCamadaCAR(toggle); }
-    _carFeatures = features;
-    _carUCAtual  = 'Consulta: ' + (document.getElementById('car-consulta-input')?.value || '').trim();
-    _carPaAtual  = null;
-    await _carregarMarcados();
-    _aplicarCamadaCAR();
-    if(mapaL && _carLayer){ try{ mapaL.fitBounds(_carLayer.getBounds(),{padding:[24,24]}); }catch(e){} }
-    fecharConsultaCAR();
-    let msg = `${features.length} imóvel(is) exibido(s) no mapa.`;
-    if(semWfs.length) msg += ` ${semWfs.length} sem geometria no SICAR.`;
-    toast(msg, semWfs.length ? 'warning' : 'success');
-  }catch(err){
-    toast('Erro ao carregar imóveis: ' + (err.message || err), 'error');
-  }finally{
-    if(btn){ btn.disabled = false; btn.textContent = orig; }
-  }
-}
-function _carModalUCChange(val){
-  // Sincroniza com o select do painel e dispara carregamento
-  const selPanel = document.getElementById('car-sel-uc');
-  if(selPanel) selPanel.value = val;
-  const statusEl = document.getElementById('car-cfg-status');
-  if(statusEl) statusEl.textContent = val==='todas' ? '' : '⏳ Carregando...';
-  carregarDadosCAR(val).then(()=>{
-    if(statusEl) statusEl.textContent = _carFeatures.length ? `✅ ${_carFeatures.length.toLocaleString('pt-BR')} imóveis carregados` : '';
-    _atualizarCfgStats();
-  });
-}
-function aplicarFiltroStatusCAR(){
-  _carStatusAtivos.clear();
-  document.querySelectorAll('[data-car-filtro]').forEach(cb=>{
-    if(cb.checked) _carStatusAtivos.add(cb.dataset.carFiltro);
-  });
-  if(_carLayer) _aplicarCamadaCAR();
-  _atualizarCfgStats();
-  _atualizarLegendaInlineCAR();
-}
-
-// Chips rápidos de status no painel principal (fora do modal)
-const CAR_STATUS_KEYS = ['ativo','aguardando','analise','cancelado','outro'];
-function _carToggleChipStatus(key){
-  if(_carStatusAtivos.has(key)) _carStatusAtivos.delete(key); else _carStatusAtivos.add(key);
-  if(_carLayer) _aplicarCamadaCAR();
-  _atualizarCfgStats();
-  _atualizarLegendaInlineCAR();
-}
-function _carToggleTodosStatus(){
-  const todosAtivos = CAR_STATUS_KEYS.every(k=>_carStatusAtivos.has(k));
-  _carStatusAtivos = new Set(todosAtivos ? [] : CAR_STATUS_KEYS);
-  if(_carLayer) _aplicarCamadaCAR();
-  _atualizarCfgStats();
-  _atualizarLegendaInlineCAR();
-}
-function _atualizarLegendaInlineCAR(){
-  const leg = document.getElementById('car-legenda-inline');
-  if(!leg) return;
-  if(!_carFeatures.length){ leg.style.display='none'; return; }
-  leg.style.display='flex';
-  const porKey = {};
-  _carFeatures.forEach(f=>{ const k=_carStatusKey(f.properties?.condicao); porKey[k]=(porKey[k]||0)+1; });
-  CAR_STATUS_KEYS.forEach(k=>{
-    const n = document.getElementById('car-leg-n-'+k);
-    if(n) n.textContent = `(${(porKey[k]||0).toLocaleString('pt-BR')})`;
-    const chip = leg.querySelector(`[data-car-chip="${k}"]`);
-    if(chip) chip.classList.toggle('car-chip-off', !_carStatusAtivos.has(k));
-    const dot = document.getElementById('car-leg-'+k);
-    if(dot && _carGlobal.cores[k]) dot.style.background = _carGlobal.cores[k];
-  });
-}
-function _atualizarCfgStats(){
-  const sb = document.getElementById('car-cfg-stats'); if(!sb) return;
-  if(!_carFeatures.length){ sb.innerHTML = '<span style="color:var(--cinza-400)">Nenhuma UC selecionada</span>'; return; }
-  const visiveis = _carFeatures.filter(f=>_carStatusAtivos.has(_carStatusKey(f.properties?.condicao)));
-  const porKey = {};
-  _carFeatures.forEach(f=>{ const k=_carStatusKey(f.properties?.condicao); porKey[k]=(porKey[k]||0)+1; });
-  const cor = {ativo:'#16a34a',aguardando:'#d97706',analise:'#2563eb',cancelado:'#dc2626',outro:'#9ca3af'};
-  sb.innerHTML = `
-    <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-      <span style="font-weight:600">Total carregado</span><strong>${_carFeatures.length.toLocaleString('pt-BR')}</strong>
-    </div>
-    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-      <span style="font-weight:600">Visíveis (filtro)</span><strong style="color:#1F4E2C">${visiveis.length.toLocaleString('pt-BR')}</strong>
-    </div>
-    ${Object.entries(porKey).map(([k,n])=>`
-    <div style="display:flex;justify-content:space-between;font-size:10px;padding:1px 0">
-      <span style="color:${cor[k]||'#9ca3af'}">● ${k.charAt(0).toUpperCase()+k.slice(1)}</span><span>${n.toLocaleString('pt-BR')}</span>
-    </div>`).join('')}`;
-}
-function _previewEstiloGlobalCAR(){
-  _carGlobal.fillOpacity = (document.getElementById('car-gl-fo')?.value||18)/100;
-  _carGlobal.strokeWidth = parseFloat(document.getElementById('car-gl-sw')?.value||1.5);
-  ['ativo','aguardando','analise','cancelado'].forEach(k=>{
-    const el=document.getElementById('car-gl-c-'+k); if(el) _carGlobal.cores[k]=el.value;
-  });
-  // Atualiza legenda inline
-  ['ativo','aguardando','analise','cancelado'].forEach(k=>{
-    const leg=document.getElementById('car-leg-'+k); if(leg) leg.style.background=_carGlobal.cores[k];
-  });
-  if(_carLayer) _aplicarCamadaCAR();
-}
-function _resetarEstiloGlobalCAR(){
-  _carGlobal = {fillOpacity:0.18,strokeWidth:1.5,cores:{ativo:'#16a34a',aguardando:'#d97706',analise:'#2563eb',cancelado:'#dc2626',outro:'#9ca3af'}};
-  const fo=document.getElementById('car-gl-fo'); if(fo){fo.value=18;fo.nextElementSibling.textContent='18%';}
-  const sw=document.getElementById('car-gl-sw'); if(sw){sw.value=1.5;sw.nextElementSibling.textContent='1.5px';}
-  Object.entries(_carGlobal.cores).forEach(([k,v])=>{ const el=document.getElementById('car-gl-c-'+k); if(el) el.value=v; });
-  if(_carLayer) _aplicarCamadaCAR();
-  toast('Cores restauradas ao padrão','info');
-}
-
 // ── Camada no mapa ────────────────────────────────────────────────────────
 function _aplicarCamadaCAR(){
   if(_carLayer){ mapaL.removeLayer(_carLayer); _carLayer=null; }
@@ -5821,7 +5183,7 @@ function _aplicarCamadaCAR(){
   const visiveis = _carFeatures
     .filter(f => _carStatusAtivos.has(_carStatusKey(f.properties?.condicao)))
     .sort((a, b) => (parseFloat(b.properties?.area) || 0) - (parseFloat(a.properties?.area) || 0));
-  if(!visiveis.length){ _atualizarBadgeCAR(visiveis); return; }
+  if(!visiveis.length){ _atualizarBadgeCAR(visiveis); _atualizarLegendaMapa(); return; }
   if(!_carRenderer) _carRenderer = L.canvas({pane:'carPane', padding:0.5});
   _carLayer = L.geoJSON({type:'FeatureCollection', features:visiveis},{
     pane:'carPane', renderer:_carRenderer,
@@ -5837,18 +5199,10 @@ function _aplicarCamadaCAR(){
 }
 
 function _atualizarBadgeCAR(visiveis){
-  const all = _carFeatures;
-  const vis = visiveis || all;
+  const vis = visiveis || _carFeatures;
   const badge = document.getElementById('car-count-badge');
   if(badge){ badge.textContent=vis.length.toLocaleString('pt-BR'); badge.style.display=vis.length?'inline-flex':'none'; }
-  const sb = document.getElementById('car-status-txt');
-  if(sb && all.length){
-    const areaTot=all.reduce((s,f)=>s+(parseFloat(f.properties?.area)||0),0);
-    const filtrado = vis.length < all.length ? ` <span style="color:#d97706">(${vis.length.toLocaleString('pt-BR')} visíveis)</span>` : '';
-    sb.innerHTML=`✅ <strong>${all.length.toLocaleString('pt-BR')}</strong> imóvel(is) · ${areaTot.toLocaleString('pt-BR',{maximumFractionDigits:0})} ha${filtrado}`;
-  }
-  _atualizarLegendaInlineCAR();
-  _atualizarCfgStats();
+  ctmResumo();
 }
 
 // ── Seleção ───────────────────────────────────────────────────────────────
@@ -5870,8 +5224,8 @@ function _selecionarCAR(f, layer){
 async function _buscarDadosLocais(cod){
   if(!cod) return null;
   // 'cpf_cnpj' in cache distingue o registro COMPLETO (veio da RPC de
-  // log) do cache leve que a busca pode ter semeado (confirmarConsultaCAR)
-  // — esse nunca tem a chave cpf_cnpj (ver _consultaCARLocal). Sem essa
+  // log) do cache leve que a busca pode ter semeado (janela Consultar)
+  // — esse nunca tem a chave cpf_cnpj (ver js/mapa-car-consulta.js). Sem essa
   // checagem, abrir o detalhe de um imóvel achado por busca mostraria o
   // CPF sem nunca ter passado pela RPC que loga o acesso.
   // null no cache = consultado e fora da planilha (não perguntar de novo).
@@ -5948,49 +5302,16 @@ function _abrirRelatorioZonasLote(resultados){
   const escopo = _zonasFiltroUC==='todas' ? 'Todas as UCs' : _zonasFiltroUC;
   _zonasRelUltimo = { linhas, totGeral, escopo };
 
-  const rows = linhas.map((l,i)=>{
-    const pctZ = l.area>0 ? l.total/l.area*100 : 0;
-    const cor  = l.total<0.01 ? '#16a34a' : _enquadrarZona(l.cod).cor;
-    return `<tr style="border-bottom:1px solid #eef2f7">
-      <td style="padding:7px 8px;font-size:11px;color:#6b7280;text-align:center">${i+1}</td>
-      <td style="padding:7px 8px;font-size:11px;color:#111827"><strong>${escHtml(l.cod)}</strong> — ${escHtml(l.nome)}<div style="font-size:9px;color:#9ca3af">${escHtml(l.uc)}${l.n>1?` · ${l.n} polígonos`:''}</div></td>
-      <td style="padding:7px 8px;font-size:12px;font-weight:700;color:${cor};text-align:right;white-space:nowrap">${f2(l.total)} ha</td>
-      <td style="padding:7px 8px;font-size:11px;color:#6b7280;text-align:right;white-space:nowrap">${f1(pctZ)}%</td>
-    </tr>`;
-  }).join('');
-
-  const el = document.createElement('div');
-  el.id = 'zonas-relatorio-overlay';
-  el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;font-family:DM Sans,system-ui,sans-serif;padding:16px';
-  el.onclick = e => { if(e.target===el) el.remove(); };
-  el.innerHTML = `<div style="background:#fff;border-radius:14px;width:min(680px,96vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.32)">
-    <div class="car-cfg-header">
-      <span style="font-size:20px">🌳</span>
-      <h3>Desmatamento por Zona de Manejo — PRODES</h3>
-      <button onclick="document.getElementById('zonas-relatorio-overlay').remove()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:15px">✕</button>
-    </div>
-    <div style="padding:14px 18px;border-bottom:1px solid var(--borda);display:flex;gap:18px;flex-wrap:wrap">
-      <div><div style="font-size:9px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em">Escopo</div><div style="font-size:13px;font-weight:700;color:#0A1A0F">${escHtml(escopo)}</div></div>
-      <div><div style="font-size:9px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em">Zonas analisadas</div><div style="font-size:13px;font-weight:700;color:#0A1A0F">${linhas.length}</div></div>
-      <div><div style="font-size:9px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em">Total desmatado</div><div style="font-size:13px;font-weight:700;color:#dc2626">${f2(totGeral)} ha</div></div>
-    </div>
-    <div style="flex:1;overflow-y:auto;padding:6px 12px 14px">
-      <table style="width:100%;border-collapse:collapse">
-        <thead><tr style="border-bottom:2px solid #e5e7eb">
-          <th style="padding:6px 8px;font-size:9px;color:#6b7280;text-transform:uppercase;text-align:center">#</th>
-          <th style="padding:6px 8px;font-size:9px;color:#6b7280;text-transform:uppercase;text-align:left">Zona / UC</th>
-          <th style="padding:6px 8px;font-size:9px;color:#6b7280;text-transform:uppercase;text-align:right">Desmatado</th>
-          <th style="padding:6px 8px;font-size:9px;color:#6b7280;text-transform:uppercase;text-align:right">% da zona</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-    <div style="padding:10px 18px;border-top:1px solid var(--borda);display:flex;align-items:center;gap:12px">
-      <span style="flex:1;font-size:10px;color:#9ca3af;line-height:1.5">Fonte: PRODES/INPE (TerraBrasilis) · % calculado sobre a área de cada zona · Clique numa zona no mapa para o detalhamento por ano.</span>
-      <button class="btn btn-primary btn-sm" onclick="_zonasImprimir()">${bico('printer')} Imprimir / PDF</button>
-    </div>
-  </div>`;
-  document.body.appendChild(el);
+  document.getElementById('zonas-relatorio-overlay')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="zonas-relatorio-overlay" class="modal-overlay mesa-ov car-ov aberto" aria-labelledby="zrl-tit"><div class="modal zrl">
+    <div class="modal-header"><h2 class="modal-title" id="zrl-tit">Desmatamento por zona de manejo</h2><button type="button" class="modal-close" data-fechar aria-label="Fechar">${bico('x')}</button></div>
+    <div class="modal-body"><p><b>${f2(totGeral)} ha</b> desmatados em ${linhas.length} ${linhas.length===1?'zona':'zonas'}, ${_zonasFiltroUC==='todas'?'em todas as UCs':'em '+escHtml(escopo)}.</p>
+      <div class="table-wrap"><table><thead><tr><th>Zona</th><th>UC</th><th class="zrl-n">Desmatado</th><th class="zrl-n">Da zona</th></tr></thead>
+      <tbody>${linhas.map(l=>{ const e=_enquadrarZona(l.cod); return `<tr><td><b>${escHtml(l.nome)}</b><small>${escHtml(l.cod)}${l.n>1?`, ${l.n} polígonos`:''}</small></td><td>${escHtml(l.uc)}</td><td class="zrl-n${l.total>=0.01&&e.tom?' cpn-'+e.tom:''}"><b>${f2(l.total)} ha</b></td><td class="zrl-n">${f1(l.area>0?l.total/l.area*100:0)}%</td></tr>`; }).join('')}</tbody></table></div>
+      <p class="cpn-peq">Fonte: PRODES/INPE. Para ver ano a ano, clique na zona no mapa.</p></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-fechar>Fechar</button><button type="button" class="btn car-ouro" onclick="_zonasImprimir()">${bico('printer')}Imprimir ou salvar PDF</button></div></div></div>`);
+  const el = document.getElementById('zonas-relatorio-overlay');
+  el.addEventListener('click', e => { if(e.target===el || e.target.closest('[data-fechar]')) el.remove(); });
 }
 
 // Folha A4 do relatório de zonas — mesmo timbre e mesma prévia dos demais
@@ -6041,8 +5362,7 @@ async function _zonasImprimir(){
 // CLICK NO MAPA
 // ══════════════════════════════════════════════════════════════
 function onMapaClick(e){
-  if(cpnAberto('car-det-panel')) fecharDetalhesCAR();
-  if(cpnAberto('zona-prodes-panel')) fecharProdesZona();
+  if(cpnAlgumAberto()) cpnFecharOutros();
 }
 function vincularEventos(){
   // Nota: o preenchimento das zonas no popup é feito via popup.on('add') em _renderizarUC
@@ -6211,404 +5531,6 @@ function initScrollbarCustom(){
   outer.addEventListener('click',e=>{ if(e.target===thumb) return; const rect=outer.getBoundingClientRect(); const clickRatio=(e.clientY-rect.top)/outer.clientHeight; painel.scrollTop=clickRatio*(painel.scrollHeight-painel.clientHeight); });
 }
 
-// ─── Painel análise ambiental (aba Alertas) ──────────────────────────────────
-
-let _mAlertaAberto   = null
-let _mAnaliseDados   = null
-let _mAnaliseTabAtiva = 'prodes'
-const _mAnaliseCache  = {}
-
-// ── Focos do painel de análise do ALERTA: conta o retângulo em volta (o do CAR e o da zona usam o polígono, js/mapa-car-dados.js) ───────────────────────────
-async function _fetchFocosCAR(bb){
-  try{
-    const [x0,y0,x1,y1] = bb;
-    const url = `/api/focos-proxy?minLon=${x0}&minLat=${y0}&maxLon=${x1}&maxLat=${y1}`;
-    const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if(!r.ok) return { historico:[], recentes:{total:0,focos:[]}, erro: `HTTP ${r.status}` };
-    return await r.json();
-  }catch(e){
-    return { historico:[], recentes:{total:0,focos:[]}, erro: e.message };
-  }
-}
-
-// ── Camada de focos no mapa ───────────────────────────────────────────────
-let _focosLayer = null;
-function _toggleFocosLayer(ativo){
-  if(_focosLayer){ mapaL.removeLayer(_focosLayer); _focosLayer=null; }
-  if(!ativo) return;
-  const todos = _mAnaliseDados?.focos?.recentes?.focos || [];   // só os recentes têm ponto
-  if(!todos.length){ toast('Nenhum foco recente para exibir no mapa.','info'); const el=document.getElementById('focos-mapa-toggle'); if(el) el.checked=false; return; }
-
-  _focosLayer = L.layerGroup();
-  todos.forEach(f => {
-    L.circleMarker([f.lat, f.lon], {
-      radius:5, fillColor:'#ef4444', fillOpacity:0.8,
-      color:'#991b1b', weight:1
-    }).bindTooltip(`🔥 ${f.acq_date} · ${f.satellite||'VIIRS'} · FRP: ${f.frp||'—'} MW`)
-      .addTo(_focosLayer);
-  });
-  _focosLayer.addTo(mapaL);
-}
-
-
-// ── Seção Focos de Calor ──────────────────────────────────────────────────
-function _htmlFocosSection(focos, prodesData){
-  if(!focos) return `<div style="padding:8px 10px;background:var(--cinza-50);border:1px dashed var(--borda);border-radius:var(--raio);font-size:11px;color:var(--cinza-400)">
-    🔥 Focos de calor: carregando dados históricos...
-  </div>`;
-
-  if(focos.erro && !focos.historico?.length) return `<div style="padding:8px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio);font-size:11px;color:#dc2626">
-    ⚠️ Focos de calor: ${escHtml(focos.erro||'indisponível')}
-  </div>`;
-
-  const hist    = focos.historico || [];
-  const recentes = focos.recentes || { total:0, focos:[] };
-  const totalHist = hist.reduce((s,r)=>s+Number(r.total||0), 0);
-  const total   = totalHist + recentes.total;
-  const ultimo  = hist.reduce((m,r)=> r.ultimo_registro>m?r.ultimo_registro:m, '') ||
-                  recentes.focos[0]?.acq_date || '—';
-
-  if(!total) return `<div style="padding:10px 12px;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--raio);font-size:11px;color:#16a34a;margin-bottom:10px">
-    ✅ Nenhum foco de calor registrado nesta área (julho–outubro, histórico MODIS/VIIRS + recentes).
-  </div>`;
-
-  // Anos com PRODES para correlação
-  const anosProdes = new Set();
-  if(prodesData && !prodesData.erro){
-    Object.keys(prodesData.anual?.porAno||{}).forEach(a=>anosProdes.add(a));
-    Object.keys(prodesData.historico?.porAno||{}).forEach(a=>anosProdes.add(a));
-  }
-
-  const maxTotal = Math.max(...hist.map(r=>Number(r.total||0)), recentes.total||1, 1);
-  const barras = hist.map(r => {
-    const n   = Number(r.total||0);
-    const w   = (n/maxTotal*100).toFixed(1);
-    const corrProdes = anosProdes.has(String(r.ano));
-    const cor = corrProdes ? '#ef4444' : '#f97316';
-    return `<div style="display:flex;align-items:center;gap:6px;padding:2px 0">
-      <span style="font-size:10px;color:var(--cinza-500);width:32px;flex-shrink:0">${r.ano}</span>
-      <div style="flex:1;height:13px;background:#f3f4f6;border-radius:3px;overflow:hidden;position:relative">
-        <div style="height:100%;width:${w}%;background:${cor};border-radius:3px"></div>
-      </div>
-      <span style="font-size:10px;font-weight:600;color:var(--cinza-700);width:30px;text-align:right">${n}</span>
-      ${corrProdes?`<span title="Desmatamento PRODES no mesmo ano" style="font-size:9px;color:#dc2626">⚠</span>`:`<span style="width:12px"></span>`}
-    </div>`;
-  }).join('');
-
-  // Focos recentes (NRT)
-  const recHtml = recentes.total > 0 ? `
-  <div style="padding:7px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio);font-size:11px;margin-bottom:8px;display:flex;align-items:center;gap:8px">
-    <span style="font-size:16px">🔥</span>
-    <div><strong style="color:#dc2626">${recentes.total} foco(s) nos últimos 3 dias</strong>
-    <div style="font-size:10px;color:#9ca3af">Satélite VIIRS/NOAA-20 · Tempo Real (NRT)</div></div>
-  </div>` : '';
-
-  return `
-  <div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:var(--raio);margin-bottom:10px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
-      <div>
-        <div style="font-size:10px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">🔥 Focos de Calor — INPE/FIRMS</div>
-        <div style="font-size:22px;font-weight:700;color:#ea580c;line-height:1.1">${total.toLocaleString('pt-BR')}</div>
-        <div style="font-size:10px;color:#9a3412">focos históricos (jul–out, MODIS+VIIRS)</div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:9px;color:#9a3412;font-weight:600">Último registro</div>
-        <div style="font-size:11px;font-weight:700;color:#7c2d12">${ultimo}</div>
-        ${anosProdes.size?`<div style="font-size:9px;color:#dc2626;margin-top:3px">⚠ Correlação c/ PRODES</div>`:''}
-      </div>
-    </div>
-    ${recHtml}
-    ${hist.length?`<div style="margin-bottom:4px">
-      <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">
-        Série histórica · <span style="color:#ef4444">■</span> com desmatamento PRODES
-      </div>
-      ${barras}
-    </div>`:''}
-    <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:5px 0;border-top:1px solid #fed7aa;margin-top:6px">
-      <input type="checkbox" id="focos-mapa-toggle" style="accent-color:#ef4444;width:13px;height:13px;cursor:pointer"
-        onchange="_toggleFocosLayer(this.checked)">
-      <span style="font-size:11px;color:#7c2d12">🗺 Exibir focos recentes no mapa</span>
-    </label>
-    <div style="font-size:9px;color:#d97706;margin-top:4px;line-height:1.4">
-      📊 Fonte: MODIS Terra/Aqua (2001+) e VIIRS SNPP (2012+) via NASA FIRMS · Cobertura: julho–outubro de cada ano
-    </div>
-  </div>`;
-}
-
-
-function _mGeomAreaHa(geometry) {
-  const LAT_M = 111200, LON_M = 109800
-  const ring = r => {
-    let a = 0
-    for (let i = 0, j = r.length - 1; i < r.length; j = i++)
-      a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1])
-    return Math.abs(a / 2) * LON_M * LAT_M / 10000
-  }
-  if (!geometry) return 0
-  if (geometry.type === 'Polygon')      return ring(geometry.coordinates[0])
-  if (geometry.type === 'MultiPolygon') return geometry.coordinates.reduce((s,p) => s + ring(p[0]), 0)
-  return 0
-}
-
-function _mBboxAlerta(a) {
-  const lat = a._lat, lng = a._lng
-  if (!lat || !lng) return null
-  const buf = 0.05
-  let bbox = [lng - buf, lat - buf, lng + buf, lat + buf]
-  if ((a.uc_id || a.uc_nome) && _ucGeojson?.features) {
-    const nome = a.uc_nome
-    const feat = nome ? _ucGeojson.features.find(f => {
-      const n = f.properties?.nome || f.properties?.NAME || f.properties?.name || ''
-      return n === nome || n.toLowerCase().includes(nome.toLowerCase().slice(0, 10))
-    }) : null
-    if (feat?.geometry) {
-      const flat = feat.geometry.type === 'Polygon'
-        ? feat.geometry.coordinates.flat(1)
-        : feat.geometry.type === 'MultiPolygon'
-          ? feat.geometry.coordinates.flat(2)
-          : []
-      if (flat.length) {
-        const lons = flat.map(c => c[0]), lats = flat.map(c => c[1])
-        bbox = [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
-      }
-    }
-  }
-  return bbox
-}
-
-async function abrirAnaliseAlertaMapa(alertaKey) {
-  const a = window[alertaKey]
-  if (!a) return
-  const bbox = _mBboxAlerta(a)
-  if (!bbox) { toast('Alerta sem coordenadas.', 'error'); return }
-
-  _mAlertaAberto = a
-  const COR_TIPO_M  = { queimada:'#DC2626', desmatamento:'#166534', degradacao:'#92400E' }
-  const ICONE_TIPO_M = { queimada:'🔥', desmatamento:'🌳', degradacao:'🍂' }
-  const LABEL_FONTE_M = { FIRMS:'FIRMS/NASA', DETER:'DETER/INPE', BDQUEIMADAS:'BDQueimadas', PRODES:'PRODES' }
-  const cor = COR_TIPO_M[a.tipo] ?? '#1F4E2C'
-
-  document.getElementById('malerta-header').innerHTML = `
-    <div style="display:flex;align-items:flex-start;gap:8px;padding:14px 16px 12px;background:linear-gradient(135deg,${cor}ee,${cor}99)">
-      <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.3">
-          ${ICONE_TIPO_M[a.tipo]??'⚠'} ${a.tipo.charAt(0).toUpperCase()+a.tipo.slice(1)}
-          <span style="font-size:10px;font-weight:600;background:rgba(255,255,255,.2);border-radius:99px;padding:1px 7px;margin-left:4px">${(a.severidade||'').toUpperCase()}</span>
-        </div>
-        <div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-          ${escHtml(a.uc_nome ?? 'Fora de UC')} · ${a.data_referencia ?? ''}
-        </div>
-        <div style="font-size:10px;color:rgba(255,255,255,.65);margin-top:1px">${LABEL_FONTE_M[a.fonte]??escHtml(a.fonte??'')}</div>
-      </div>
-      <button onclick="fecharAnaliseAlertaMapa()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;cursor:pointer;padding:4px 9px;font-size:14px;line-height:1;flex-shrink:0">✕</button>
-    </div>`
-
-  // Mesma gaveta do painel-resumo — ver comentário em abrirResumoAlertas.
-  // Fechamento automático, então não conta como o usuário dispensar o resumo.
-  if (_resumoAberto) fecharResumoAlertas(false)
-  document.getElementById('malerta-overlay').style.display = ''
-  document.getElementById('malerta-panel').classList.add('aberto')
-  tabAnaliseAlertaMapa('prodes')
-  document.getElementById('malerta-body').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 16px;gap:12px">
-    <div style="width:28px;height:28px;border:3px solid #e5e7eb;border-top-color:#52B788;border-radius:50%;animation:_malspin .8s linear infinite"></div>
-    <div style="font-size:12px;color:#9CA3AF">Consultando PRODES/INPE e FIRMS...</div>
-    <style>@keyframes _malspin{to{transform:rotate(360deg)}}</style>
-  </div>`
-
-  const cid = String(a.id)
-  if (_mAnaliseCache[cid]) {
-    _mAnaliseDados = _mAnaliseCache[cid]
-    _mRenderAba(_mAnaliseTabAtiva, _mAnaliseDados, a)
-    return
-  }
-
-  const [pr, fo] = await Promise.allSettled([
-    _mFetchProdes(bbox),
-    _fetchFocosCAR(bbox)
-  ])
-
-  _mAnaliseDados = {
-    prodes: pr.status === 'fulfilled' ? pr.value : { erro: 'Falha na consulta PRODES' },
-    focos:  fo.status === 'fulfilled' ? fo.value : { historico:[], recentes:{total:0,focos:[]}, erro:'Falha' },
-    bbox
-  }
-  _mAnaliseCache[cid] = _mAnaliseDados
-  _mRenderAba(_mAnaliseTabAtiva, _mAnaliseDados, a)
-}
-
-function tabAnaliseAlertaMapa(tab) {
-  _mAnaliseTabAtiva = tab
-  ;['prodes','focos','legal'].forEach(t => document.getElementById('maltab-'+t)?.classList.toggle('ativo', t===tab))
-  if (_mAlertaAberto && _mAnaliseDados) _mRenderAba(tab, _mAnaliseDados, _mAlertaAberto)
-}
-
-function _mRenderAba(tab, dados, a) {
-  const bod = document.getElementById('malerta-body')
-  if (!bod) return
-  if (tab === 'prodes') bod.innerHTML = _mHtmlProdes(dados.prodes, a)
-  else if (tab === 'focos') bod.innerHTML = _htmlFocosSection(dados.focos, dados.prodes.erro ? null : dados.prodes)
-  else bod.innerHTML = _mHtmlLegal(a, dados.prodes)
-}
-
-function fecharAnaliseAlertaMapa() {
-  document.getElementById('malerta-panel').classList.remove('aberto')
-  document.getElementById('malerta-overlay').style.display = 'none'
-  _mAlertaAberto = null
-  _mAnaliseDados  = null
-  if (_focosLayer) { mapaL.removeLayer(_focosLayer); _focosLayer = null }
-}
-
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharAnaliseAlertaMapa() })
-
-async function _mFetchProdes(bbox) {
-  try {
-    const r = await fetch('/api/prodes-proxy', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ bbox }),
-      signal: AbortSignal.timeout(30000)
-    })
-    if (!r.ok) return { erro: `HTTP ${r.status}` }
-    return await r.json()
-  } catch(e) {
-    return { erro: e.name==='TimeoutError' ? 'Tempo limite — servidor INPE pode estar lento.' : e.message }
-  }
-}
-
-function _mHtmlProdes(d, alerta) {
-  const f2 = n => Number(n||0).toLocaleString('pt-BR', { maximumFractionDigits:1 })
-  if (!d || d.erro) return `<div style="padding:14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;font-size:12px;color:#dc2626;display:flex;flex-direction:column;gap:8px">
-    <div>⚠ ${escHtml(d?.erro ?? 'Dados indisponíveis')}</div>
-    <a href="https://terrabrasilis.dpi.inpe.br" target="_blank" style="font-size:11px;color:#2563eb">Acessar TerraBrasilis →</a>
-    <button onclick="_mFetchProdes(_mAnaliseDados?.bbox).then(r=>{_mAnaliseDados.prodes=r;_mRenderAba('prodes',_mAnaliseDados,_mAlertaAberto)})" class="btn btn-outline" style="font-size:11px">🔄 Tentar novamente</button>
-  </div>`
-
-  const anualFeats = d.anual?.features  || []
-  const histFeats  = d.historico?.features || []
-  const porAno = {}
-  anualFeats.forEach(f => {
-    const ano = String(f.properties?.year || f.properties?.ano || f.properties?.data_detec?.slice(0,4) || 'N/D')
-    porAno[ano] = (porAno[ano] || 0) + _mGeomAreaHa(f.geometry)
-  })
-  const totalAnual = Object.values(porAno).reduce((s,v) => s+v, 0)
-  const totalHist  = histFeats.reduce((s,f) => s + _mGeomAreaHa(f.geometry), 0)
-  const total = totalAnual + totalHist
-  const anos  = Object.keys(porAno).sort()
-  const maxHa = Math.max(...Object.values(porAno), 0.01)
-  const bboxInfo = alerta.uc_nome ? `UC: ${escHtml(alerta.uc_nome)}` : 'Buffer ~0.05° ao redor do ponto'
-
-  if (total < 0.01) return `<div style="padding:16px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;text-align:center;font-size:12px;color:#16a34a">
-    ✅ Nenhum polígono de desmatamento PRODES detectado no entorno.
-    <div style="font-size:10px;color:#9CA3AF;margin-top:6px">${bboxInfo}</div>
-  </div>`
-
-  const corTotal = total > 100 ? '#dc2626' : total > 20 ? '#d97706' : '#f59e0b'
-  const anoMaior = anos.length ? anos.reduce((m,a) => porAno[a] > (porAno[m]||0) ? a : m, anos[0]) : null
-
-  const barras = anos.map(ano => {
-    const ha = porAno[ano], w = (ha/maxHa*100).toFixed(1)
-    return `<div style="display:flex;align-items:center;gap:6px;padding:2px 0">
-      <span style="font-size:10px;color:#6b7280;width:32px;flex-shrink:0">${ano}</span>
-      <div style="flex:1;height:13px;background:#f3f4f6;border-radius:3px;overflow:hidden">
-        <div style="height:100%;width:${w}%;background:#dc2626;border-radius:3px"></div>
-      </div>
-      <span style="font-size:10px;font-weight:600;color:#374151;width:58px;text-align:right">${f2(ha)} ha</span>
-    </div>`
-  }).join('')
-
-  return `<div style="display:flex;flex-direction:column;gap:10px">
-    <div style="padding:14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;text-align:center">
-      <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Total desmatado — PRODES/INPE</div>
-      <div style="font-size:30px;font-weight:700;color:${corTotal};line-height:1.1">${f2(total)} ha</div>
-      <div style="font-size:10px;color:#9CA3AF;margin-top:3px">${bboxInfo}</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px">
-        <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;margin-bottom:3px">🕰 Pré-2008</div>
-        <div style="font-size:18px;font-weight:700;color:#c2410c">${f2(totalHist)} ha</div>
-        <div style="font-size:9px;color:#9a3412">Área consolidada</div>
-      </div>
-      <div style="padding:10px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px">
-        <div style="font-size:9px;font-weight:700;color:#991b1b;text-transform:uppercase;margin-bottom:3px">📅 2008–hoje</div>
-        <div style="font-size:18px;font-weight:700;color:#dc2626">${f2(totalAnual)} ha</div>
-        <div style="font-size:9px;color:#991b1b">${anos.length} ano(s) com dado</div>
-      </div>
-    </div>
-    ${anoMaior ? `<div style="padding:8px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;font-size:11px;color:#92400e">
-      📌 Maior registro: <strong>${anoMaior}</strong> — <strong>${f2(porAno[anoMaior])} ha</strong>
-    </div>` : ''}
-    ${anos.length ? `<div style="padding:10px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px">
-      <div style="font-size:10px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Desmatamento anual</div>
-      ${barras}
-    </div>` : ''}
-    <div style="padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:10px;color:#92400e;line-height:1.5">
-      ⚠ Dados referem-se ao entorno do ponto do alerta. Para análise de imóvel rural, use o painel CAR.
-    </div>
-    <a href="https://terrabrasilis.dpi.inpe.br/app/dashboard/deforestation/biomes/amazon/increments" target="_blank"
-      style="font-size:11px;color:#2563eb;text-align:center;display:block">📊 Ver painel oficial PRODES/INPE →</a>
-  </div>`
-}
-
-function _mHtmlLegal(a, prod) {
-  const emUC = !!(a.uc_id || a.uc_nome)
-  const tipo = a.tipo, sev = a.severidade
-  const itens = []
-
-  if (emUC) {
-    itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
-      titulo:'Ocorrência dentro de Unidade de Conservação',
-      desc:'Supressão vedada pelo Art. 28 da Lei 9.985/2000 (SNUC) e Art. 26 da Lei 12.651/2012 (Código Florestal).' })
-    if (tipo==='queimada') itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
-      titulo:'Incêndio em UC',
-      desc:'Art. 41 da Lei 9.605/1998 — reclusão de 2 a 4 anos, acrescida de multa.' })
-    if (tipo==='desmatamento') itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
-      titulo:'Desmatamento em UC',
-      desc:'Art. 38 CF e Art. 50 da Lei 9.605/1998. Acionar IBAMA/SEMA e MP.' })
-    if (tipo==='mineracao_ilegal') itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
-      titulo:'Mineração em UC — Gravíssima',
-      desc:'Art. 55 da Lei 9.605/1998 + Art. 44 da Lei 9.985/2000. Comunicar DNPM/ANM.' })
-  } else {
-    if (tipo==='desmatamento') {
-      const histLen = prod?.historico?.features?.length || 0
-      const anuLen  = prod?.anual?.features?.length || 0
-      if (histLen > 0 && anuLen === 0)
-        itens.push({ icon:'🟡', cor:'#d97706', bg:'#fffbeb', bord:'#fde68a',
-          titulo:'Provável área consolidada anterior a 2008',
-          desc:'Art. 61-A CF: consolidação admitida. Verificar CAR e PRA.' })
-      else
-        itens.push({ icon:'🔴', cor:'#dc2626', bg:'#fef2f2', bord:'#fca5a5',
-          titulo:'Desmatamento fora de UC — verificar ASV',
-          desc:'Art. 26 CF: supressão exige ASV. Consultar SINAFLOR. Art. 38 CF: crime sem autorização.' })
-    }
-    if (tipo==='queimada') itens.push({ icon:'🟠', cor:'#f97316', bg:'#fff7ed', bord:'#fed7aa',
-      titulo:'Foco de calor — verificar autorização',
-      desc:'Art. 38-A CF: uso de fogo exige autorização do órgão ambiental.' })
-    if (tipo==='degradacao') itens.push({ icon:'🟡', cor:'#d97706', bg:'#fffbeb', bord:'#fde68a',
-      titulo:'Degradação de vegetação nativa',
-      desc:'Arts. 38 e 61-A CF + Art. 50 Lei 9.605/1998. Verificar extensão e forma de recuperação.' })
-  }
-
-  const acao = { critica:{ label:'🚨 Ação imediata — acionar fiscalização', cor:'#dc2626' },
-                 alta:   { label:'⚠ Alta prioridade — responder em 24h',    cor:'#f97316' },
-                 media:  { label:'👁 Monitorar — verificar em campo',         cor:'#d97706' },
-                 baixa:  { label:'📋 Registro preventivo — monitorar',        cor:'#059669' }
-               }[sev] || { label:'Verificar', cor:'#6b7280' }
-
-  return `<div style="display:flex;flex-direction:column;gap:8px">
-    <div style="padding:10px 12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px">
-      <div style="font-size:12px;font-weight:700;color:${acao.cor}">${acao.label}</div>
-      <div style="font-size:10px;color:#6b7280;margin-top:2px">${(sev||'').toUpperCase()} · ${emUC ? `UC: ${escHtml(a.uc_nome)}` : 'Fora de UC cadastrada'}</div>
-    </div>
-    ${itens.map(i => `<div style="padding:10px 12px;background:${i.bg};border:1px solid ${i.bord};border-radius:8px">
-      <div style="font-size:13px;margin-bottom:4px">${i.icon} <strong style="font-size:12px;color:${i.cor}">${i.titulo}</strong></div>
-      <div style="font-size:11px;color:#374151;line-height:1.5">${i.desc}</div>
-    </div>`).join('')}
-    ${!itens.length?`<div style="padding:14px;text-align:center;color:#6b7280;font-size:12px">Sem disposições específicas identificadas automaticamente.</div>`:''}
-    <div style="padding:8px 10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:10px;color:#6b7280;line-height:1.5">
-      ℹ Análise automática e orientativa. Consultar assessoria jurídica da SEMA-AC para fins legais.
-    </div>
-  </div>`
-}
-
 // ══════════════════════════════════════════════════════════════
 // SYNC DE PREFERÊNCIAS DO MAPA POR USUÁRIO (Supabase)
 // Cada usuário tem suas configurações salvas na nuvem e
@@ -6683,6 +5605,7 @@ function _prefsAplicar(dados){
   if(dados.car_width){
     try{ localStorage.setItem('siguc_car_panel_width', String(dados.car_width)); }catch(e){}
   }
+  if(typeof ctmLerAparencia==='function') ctmLerAparencia();     // js/mapa-car-tema.js leu antes de a conta chegar
 }
 
 let _prefsLido = false;   // só grava na conta depois de ler a conta (aparelho novo sem rede não apaga a cópia)
@@ -6792,20 +5715,8 @@ async function _ultimasColetasMapaAPI(){
   return out;
 }
 </script>
-<div id="malerta-overlay" onclick="fecharAnaliseAlertaMapa()" style="display:none;position:fixed;inset:0;z-index:640;background:rgba(0,0,0,.2)"></div>
-<div id="malerta-panel" class="malerta-panel">
-  <div id="malerta-header"></div>
-  <div class="malerta-tabs-bar">
-    <button class="malerta-tab ativo" id="maltab-prodes" onclick="tabAnaliseAlertaMapa('prodes')">🌳 PRODES</button>
-    <button class="malerta-tab" id="maltab-focos" onclick="tabAnaliseAlertaMapa('focos')">🔥 Focos</button>
-    <button class="malerta-tab" id="maltab-legal" onclick="tabAnaliseAlertaMapa('legal')">⚖ Legal</button>
-  </div>
-  <div id="malerta-body" class="malerta-body"></div>
-</div>
-
 <!-- Painel-resumo dos alertas (totais + gráficos, dentro × fora de UC).
-     Reusa a classe .malerta-panel (gaveta lateral) com ids próprios —
-     o painel de análise por alerta continua existindo em paralelo.
+     A análise de UM alerta é outro painel (js/mapa-alerta-painel.js); os dois se alternam.
 
      NÃO é modal e NÃO tem overlay de propósito: ele descreve o que
      está no mapa, então precisa ser lido COM o mapa em uso. Um
