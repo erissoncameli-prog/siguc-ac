@@ -1,5 +1,5 @@
 // Chamados de TI — abrir um chamado. Depois de js/chamados-tela.js. A pessoa responde duas perguntas e a prioridade sai delas.
-// pre: { equipamento } = aberto a partir da ficha de um equipamento.
+// pre: { equipamento } = aberto da ficha de um equipamento; { numero } = de Meus bens, que manda o número do Patrimônio.
 function chmAbrir(pre = {}) {
   const id = crypto.randomUUID()   // nasce aqui: enviar de novo depois de uma queda da internet não abre outro
   const cats = CHM.d.categorias.filter(c => c.ativo), escolha = (nome, l) => `<div class="chm-seg" role="radiogroup" aria-labelledby="${nome}-r">${l.map((r, i) => `<label><input type="radio" name="${nome}" value="${i}"><span>${r}</span></label>`).join('')}</div>`
@@ -42,7 +42,7 @@ function chmAbrir(pre = {}) {
       previa()
     }
   })
-  el('plaq').addEventListener('input', () => {
+  const procurar = () => {
     clearTimeout(tNumero); el('achado').textContent = ''
     const minha = ++vezNumero, numero = el('plaq').value.trim()
     if (numero.length < 2) return
@@ -50,7 +50,9 @@ function chmAbrir(pre = {}) {
       const { data, error } = await chmRpc('chamado_equipamento_achar', { p_numero: numero })
       if (minha === vezNumero) el('achado').textContent = error ? '' : data ? `É: ${chmEquipNome(data)}.` : 'Este número ainda não está no cadastro. Pode enviar assim: a TI cadastra.'
     }, 400)
-  })
+  }
+  el('plaq').addEventListener('input', procurar)
+  if (pre.numero) { el('plaq').value = pre.numero; procurar() }
   carregar()
 
   j.ok.addEventListener('click', async () => {

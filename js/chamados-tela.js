@@ -46,13 +46,13 @@ async function chmIniciar() {
     if (chmTI()) { CHE.tela.mostrar(id === 'equipamentos'); if (id === 'equipamentos') cheAbrirAba() }
     chmFraseTela(id)
   })
-  const { ver, item, abrir, equipamento } = imtLerEndereco()
-  imtEndereco({ abrir: '', equipamento: '' })
+  const { ver, item, abrir, equipamento, numero } = imtLerEndereco()
+  imtEndereco({ abrir: '', equipamento: '', numero: '' })
   CHE.pedido = equipamento || ''
   await CHM.abas.ir(equipamento && chmTI() ? 'equipamentos' : item ? 'chamados' : ver)
   chmComEncerrados(item)
   CHM.tela.desenhar(item)
-  if (abrir) chmAbrir()
+  if (abrir) chmAbrir({ numero })
 }
 // encerrado fica fora da lista até pedir: quem chegou por ele precisa vê-lo marcado
 const chmComEncerrados = id => { if (CHM.lista.some(d => d.id === id && chmEncerrado(d))) CHM.tela.filtro.todas = true }

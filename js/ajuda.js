@@ -29,6 +29,7 @@
     'agua-campanha': 'agua', 'agua-mapa': 'agua', 'agua-pontos': 'agua', 'agua-laudos': 'agua', 'agua-conferencia': 'agua', 'agua-relatorios': 'agua',
     'rh-bacias': 'agua', 'rh-estacoes': 'agua', 'rh-boletim': 'agua', 'ar-qualidade': 'agua',
     'socio-questionarios': 'projetos', 'fundo-amazonia': 'projetos', 'asl': 'projetos',
+    'patrimonio': 'patrimonio', 'meus-bens': 'patrimonio',
     'usuarios': 'sistema', 'historico-acessos': 'sistema', 'estrutura-organizacional': 'sistema', 'configuracoes': 'sistema', 'saude-sistema': 'sistema', 'meus-dados': 'sistema',
   }
   // Telas que são ABAS de outra (cada uma num iframe ?embed=1). A de fora marca o botão da aba com

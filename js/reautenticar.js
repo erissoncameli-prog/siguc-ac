@@ -1,4 +1,4 @@
-// ── SIGUC Qualidade da Água — senha uma vez por sessão, motivo quando muda algo já gravado ──
+// ── SIGUC — senha uma vez por sessão, motivo quando muda algo já gravado (Qualidade da Água e Patrimônio) ──
 // A senha é conferida num cliente Supabase ISOLADO (persistSession: false): entrar por ele carimba
 // auth.mfa_amr_claims do mesmo usuário, e é isso que o banco confere (agua_reauth_valida, 8 horas). A trava é
 // sempre a do banco; o que fica no navegador só evita perguntar de novo.
@@ -9,6 +9,7 @@
 //
 // justificativa: false = ação que só acrescenta; com a senha já conferida, nem abre a janela.
 // mudancas: ['pH: de 6,8 para 7,0'] = mostrado em cima do campo do motivo.
+// sempre: true = assinatura (Patrimônio): pede a senha toda vez, mesmo com a da sessão valendo. O banco exige uma dos últimos 5 minutos.
 
 const REAUT_HORAS = 8, REAUT_CHAVE = 'siguc_reaut'
 let _reautClienteIsolado = null
@@ -49,7 +50,7 @@ function _reautMontarModal() {
         <div class="form-group" id="reaut-bloco-senha">
           <label class="form-label" for="reaut-senha">Sua senha <span class="obrig">*</span></label>
           <input class="form-control" id="reaut-senha" type="password" autocomplete="current-password">
-          <div class="form-hint">Uma vez por sessão de trabalho. Não será pedida de novo nesta aba pelas próximas ${REAUT_HORAS} horas.</div>
+          <div class="form-hint" id="reaut-dica"></div>
         </div>
         <div class="form-group" id="reaut-bloco-just">
           <label class="form-label" for="reaut-justificativa">Por que mudou? <span class="obrig">*</span></label>
@@ -65,8 +66,8 @@ function _reautMontarModal() {
   document.body.appendChild(el)
 }
 
-function reautenticar({ motivo = 'confirmar esta alteração', justificativa = true, mudancas = [] } = {}) {
-  const pedeSenha = !_reautSenhaVale()
+function reautenticar({ motivo = 'confirmar esta alteração', justificativa = true, mudancas = [], sempre = false } = {}) {
+  const pedeSenha = sempre || !_reautSenhaVale()
   if (!pedeSenha && !justificativa) return Promise.resolve({ justificativa: null })
 
   _reautMontarModal()
@@ -75,6 +76,7 @@ function reautenticar({ motivo = 'confirmar esta alteração', justificativa = t
   el('reaut-motivo').textContent = mudancas.length ? 'Você vai mudar o que já estava gravado:' : `Para ${motivo}.`
   el('reaut-mudancas').innerHTML = mudancas.slice(0, 8).map(m => `<li>${esc(m)}</li>`).join('') + (mudancas.length > 8 ? `<li>e mais ${mudancas.length - 8}</li>` : '')
   el('reaut-bloco-senha').hidden = !pedeSenha
+  el('reaut-dica').textContent = sempre ? 'A senha vale como a sua assinatura.' : `Uma vez por sessão de trabalho. Não será pedida de novo nesta aba pelas próximas ${REAUT_HORAS} horas.`
   el('reaut-bloco-just').hidden = !justificativa
   el('reaut-senha').value = el('reaut-justificativa').value = ''
   el('reaut-erro').hidden = true

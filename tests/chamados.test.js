@@ -330,6 +330,12 @@ test.describe('Abrir', () => {
     await preencher(page); await enviar(page); await aviso(page, 'Chamado aberto')
     expect((await ultima(page, 'chamado_abrir')).p.para).toBe(P(6))
   })
+  test('vindo de Meus bens, o número já vem escrito', async ({ page }) => {
+    await chamados(page, { quem: 'pessoa', busca: '?abrir=1&numero=SEMA-000001', respostas: { chamado_equipamento_achar: DADOS.equipamentos.equipamentos.find(e => e.bem_id) } })
+    await expect(page.locator('#chm-a-plaq')).toHaveValue('SEMA-000001')
+    await expect(page.locator('#chm-a-achado')).toHaveText('É: Notebook Acer Aspire.')
+    expect(page.url()).not.toContain('numero')
+  })
   test('fechar com algo escrito pergunta antes', async ({ page }) => {
     await chamados(page, { quem: 'pessoa', busca: '?abrir=1' })
     await page.fill('#chm-a-titulo', 'Não pode sumir'); await page.keyboard.press('Escape')

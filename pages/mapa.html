@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../css/mapa.css">
 <link rel="stylesheet" href="../css/mapa-webgis.css">
 <link rel="stylesheet" href="../css/mapa-projetos.css">
+<link rel="stylesheet" href="../css/mapa-car-painel.css">
 <link rel="stylesheet" href="../css/mapa-folha.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -73,6 +74,9 @@
 <script src="../js/mapa-projeto-relatorio.js"></script>
 <script src="../js/mapa-analise.js"></script>
 <script src="../js/mapa-3d.js"></script>
+<script src="../js/mapa-car-dados.js"></script>
+<script src="../js/mapa-car-painel.js"></script>
+<script src="../js/mapa-zona-painel.js"></script>
 <script src="../js/grafico-teclado.js"></script>
 <script src="../js/rh-hidro.js"></script>
 </head>
@@ -259,82 +263,6 @@
     </div>
   </div>
 </div>
-
-<!-- Painel lateral CAR -->
-<div class="car-det-panel" id="car-det-panel">
-  <div class="car-det-resize-handle" id="car-resize-handle" title="Arrastar para redimensionar"></div>
-  <div class="car-det-header">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-      <div style="flex:1;min-width:0">
-        <h4>🏡 Imóvel Rural — CAR</h4>
-        <p id="car-det-codigo" style="font-family:monospace;font-size:10px;color:rgba(255,255,255,.65);margin-top:4px;word-break:break-all;line-height:1.3"></p>
-      </div>
-      <div style="display:flex;gap:4px;flex-shrink:0;margin-top:-2px">
-        <button id="btn-car-pin-hdr" onclick="toggleMarcarCAR()" title="Marcar / desmarcar este imóvel"
-          style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s">📌</button>
-        <button onclick="fecharDetalhesCAR()"
-          style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">✕</button>
-      </div>
-    </div>
-  </div>
-  <!-- Abas -->
-  <div style="display:flex;border-bottom:1px solid var(--borda);flex-shrink:0;background:var(--cinza-50)">
-    <button class="car-det-tab ativo" data-tab="atributos"   onclick="abaCarDet('atributos')">📋 Dados</button>
-    <button class="car-det-tab"       data-tab="diagnostico" onclick="abaCarDet('diagnostico')">🔬 Diagnóstico</button>
-    <button class="car-det-tab"       data-tab="prodes"      onclick="abaCarDet('prodes')">🌳 PRODES</button>
-    <button class="car-det-tab"       data-tab="estilo"      onclick="abaCarDet('estilo')">🎨 Estilo</button>
-    <button class="car-det-tab"       data-tab="marcados"    onclick="abaCarDet('marcados')">📌 <span id="car-pin-count-tab">0</span></button>
-  </div>
-  <!-- Corpo -->
-  <div class="car-det-body" id="car-det-body">
-    <div style="padding:40px 0;text-align:center;color:var(--cinza-400)">Clique em um imóvel para ver os detalhes</div>
-  </div>
-  <!-- Rodapé -->
-  <div style="padding:10px 14px;border-top:1px solid var(--borda);flex-shrink:0;display:flex;gap:7px">
-    <button id="btn-car-marcar" onclick="toggleMarcarCAR()"
-      class="btn btn-outline" style="font-size:12px;flex:1;display:flex;align-items:center;justify-content:center;gap:4px">
-      📌 Marcar
-    </button>
-    <a id="car-det-link-sicar" href="#" target="_blank" rel="noopener"
-      class="btn btn-primary" style="font-size:12px;flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px">
-      Ver no SICAR ↗
-    </a>
-  </div>
-  <div style="padding:0 14px 8px;flex-shrink:0">
-    <button onclick="analisarMarcarTodosCAR()" id="btn-analisar-todos"
-      style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--raio);font-size:12px;font-weight:600;color:#1F4E2C;cursor:pointer;font-family:inherit;transition:background .15s"
-      onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'"
-      title="Roda diagnóstico e PRODES de todos os imóveis carregados e marca todos — para o relatório consolidado">
-      🔬 Analisar e marcar todos os carregados<span id="car-analisar-todos-n"></span>
-    </button>
-  </div>
-  <div style="padding:0 14px 10px;flex-shrink:0">
-    <button onclick="abrirModalRelatorio()"
-      style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;background:#fff;border:1px solid var(--borda);border-radius:var(--raio);font-size:12px;font-weight:600;color:var(--cinza-700);cursor:pointer;font-family:inherit;transition:background .15s"
-      onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='#fff'">
-      🖨️ Gerar Relatório / PDF
-    </button>
-  </div>
-</div>
-
-<!-- Painel lateral — Análise PRODES da Zona de Manejo -->
-<div class="car-det-panel" id="zona-prodes-panel">
-  <div class="car-det-resize-handle" id="zona-prodes-resize-handle" title="Arrastar para redimensionar"></div>
-  <div class="car-det-header">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-      <div style="flex:1;min-width:0">
-        <h4 id="zona-prodes-titulo">🗂 Zona de Manejo — PRODES</h4>
-        <p id="zona-prodes-sub" style="font-size:10px;color:rgba(255,255,255,.65);margin-top:4px;line-height:1.3"></p>
-      </div>
-      <button onclick="fecharProdesZona()"
-        style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">✕</button>
-    </div>
-  </div>
-  <div class="car-det-body" id="zona-prodes-body">
-    <div style="padding:40px 0;text-align:center;color:var(--cinza-400)">Selecione uma zona e clique em “Analisar desmatamento”.</div>
-  </div>
-</div>
-
 
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -1150,7 +1078,7 @@ function _autoHideDrawer(){ if(_mapaImersivo && !_drawerFixado) _setDrawer(false
 
 // Esc sai do modo; F alterna (fora de campos de texto)
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape' && _mapaImersivo){ sairTelaCheia(); return; }
+  if(e.key === 'Escape' && _mapaImersivo){ if(!cpnAlgumAberto()) sairTelaCheia(); return; }   // com um imóvel ou zona aberto, o Esc é do painel
   if((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey){
     const tag = (e.target && e.target.tagName || '').toLowerCase();
     if(tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
@@ -1211,6 +1139,8 @@ function iniciarMapa(){
   mapaCatalogoRegistrar(mapaL);
   // Moldura WebGIS: trilho, gaveta, camadas ativas, busca e barra de status (js/mapa-webgis.js)
   if(typeof wgMontar === 'function') wgMontar(mapaL);
+  // Painéis do imóvel do CAR e da zona de manejo (js/mapa-car-painel.js) — antes do "Neste ponto", que os vigia
+  cpnMontar();
   // Etapa 2: "Neste ponto", tabela de atributos (js/mapa-dados.js) e vistas (js/mapa-vista.js)
   if(typeof wdMontar === 'function') wdMontar(mapaL);
   if(typeof wvMontar === 'function') wvMontar();
@@ -5499,14 +5429,11 @@ let _carMunAtual = null;
 // ── Estado extra CAR ─────────────────────────────────────────────────────
 let _carSelecionado  = null;
 let _carAbertoFeat   = null;
-let _carDetAba       = 'atributos';
 let _carMarcados     = new Map();
 let _carDadosLocais  = new Map();
 let _carDiagCache    = new Map();
-let _carUltimoEstilo = null;
 let _carRenderer     = null;
 const _carProdesCache = new Map();
-const CAR_WIDTH_KEY   = 'siguc_car_panel_width';
 
 // Estilo global da camada CAR (editável no modal)
 let _carGlobal = {
@@ -5531,11 +5458,12 @@ function _carCor(key){
 }
 function _estiloCAR(f, hover, sel){
   const cod     = f.properties?.cod_imovel;
-  const custom  = _carMarcados.get(cod);
+  const previa  = typeof cpnPrevia === 'function' ? cpnPrevia(cod) : null;   // aparência sendo escolhida no painel, ainda não salva
+  const custom  = previa || _carMarcados.get(cod);
   const corBase = _carCor(_carStatusKey(f.properties?.condicao));
   const fo      = custom?.fill_opacity ?? _carGlobal.fillOpacity;
   const sw      = custom?.stroke_width ?? _carGlobal.strokeWidth;
-  if(sel)   return {color:'#7c3aed',weight:3,opacity:1,fillColor:custom?.fill_color||'#7c3aed',fillOpacity:0.35};
+  if(sel && !previa) return {color:'#7c3aed',weight:3,opacity:1,fillColor:custom?.fill_color||'#7c3aed',fillOpacity:0.35};
   if(hover) return {color:custom?.stroke_color||corBase,weight:sw+1,opacity:1,fillColor:custom?.fill_color||corBase,fillOpacity:Math.min(fo+0.2,1)};
   return     {color:custom?.stroke_color||corBase,weight:sw,opacity:1,fillColor:custom?.fill_color||corBase,fillOpacity:fo};
 }
@@ -5660,7 +5588,7 @@ async function _consultaCARporCodigo(termo){
   const rows = [];
   for(const f of feats){
     const c = f.properties?.cod_imovel; if(!c) continue;
-    const local = await _buscarDadosLocais(c);
+    const local = await _buscarDadosLocais(c).catch(() => null);
     rows.push({
       cod: c,
       nome: local?.nom_imovel || local?.nome_compl || '—',
@@ -5921,11 +5849,6 @@ function _atualizarBadgeCAR(visiveis){
   }
   _atualizarLegendaInlineCAR();
   _atualizarCfgStats();
-  _atualizarBtnAnalisarTodos();
-}
-function _atualizarBtnAnalisarTodos(){
-  const el = document.getElementById('car-analisar-todos-n');
-  if(el) el.textContent = _carFeatures?.length ? ` (${_carFeatures.length})` : '';
 }
 
 // ── Seleção ───────────────────────────────────────────────────────────────
@@ -5951,1556 +5874,20 @@ async function _buscarDadosLocais(cod){
   // — esse nunca tem a chave cpf_cnpj (ver _consultaCARLocal). Sem essa
   // checagem, abrir o detalhe de um imóvel achado por busca mostraria o
   // CPF sem nunca ter passado pela RPC que loga o acesso.
+  // null no cache = consultado e fora da planilha (não perguntar de novo).
   const cache = _carDadosLocais.get(cod);
-  if(cache && 'cpf_cnpj' in cache) return cache;
-  const {data: rows} = await db.rpc('car_consultar_local', { p_cod_imovel: cod });
+  if(cache === null || (cache && 'cpf_cnpj' in cache)) return cache;
+  const {data: rows, error} = await db.rpc('car_consultar_local', { p_cod_imovel: cod });
+  if(error) throw new Error(error.message);     // falha não vira "não está na planilha"
   const data = rows?.[0] || null;
-  _carDadosLocais.set(cod, data||null);
-  return data||null;
+  _carDadosLocais.set(cod, data);
+  return data;
 }
 async function _carregarMarcados(){
   const {data} = await db.from('car_marcados').select('*');
   _carMarcados = new Map((data||[]).map(r=>[r.cod_imovel,r]));
   _atualizarContadorPins();
 }
-function _atualizarContadorPins(){
-  const el=document.getElementById('car-pin-count-tab');
-  if(el) el.textContent=_carMarcados.size;
-}
-
-// ── Abas ──────────────────────────────────────────────────────────────────
-function abaCarDet(aba){
-  _carDetAba=aba;
-  document.querySelectorAll('.car-det-tab').forEach(b=>b.classList.toggle('ativo',b.dataset.tab===aba));
-  _renderCarDetBody();
-}
-function _atualizarAbas(){
-  document.querySelectorAll('.car-det-tab').forEach(b=>b.classList.toggle('ativo',b.dataset.tab===_carDetAba));
-}
-function _renderCarDetBody(){
-  const bod=document.getElementById('car-det-body'); if(!bod) return;
-  if(_carDetAba==='atributos')        bod.innerHTML=_htmlCarAtributos(_carAbertoFeat);
-  else if(_carDetAba==='diagnostico'){bod.innerHTML=_htmlCarDiagLoading(); _iniciarDiagnosticoCAR(_carAbertoFeat);}
-  else if(_carDetAba==='prodes')     {bod.innerHTML=_htmlProdesLoading(); _iniciarProdesCAR(_carAbertoFeat);}
-  else if(_carDetAba==='estilo')      bod.innerHTML=_htmlCarEstilo(_carAbertoFeat);
-  else if(_carDetAba==='marcados')    bod.innerHTML=_htmlCarMarcados();
-}
-
-// ── Aba Dados ─────────────────────────────────────────────────────────────
-function _mascaraCpfCnpj(v){
-  if(!v) return '—';
-  const d=String(v).replace(/\D/g,'');
-  if(d.length<6) return d;
-  return d.slice(0,3)+'*'.repeat(d.length-5)+d.slice(-2);
-}
-function _badgeClassCAR(nome_class){
-  if(!nome_class) return '<span style="font-size:10px;color:var(--cinza-400)">—</span>';
-  const cfg={
-    'Verde':           {bg:'#f0fdf4',cor:'#16a34a',brd:'#86efac',ico:'🟢'},
-    'Amarelo':         {bg:'#fffbeb',cor:'#d97706',brd:'#fde68a',ico:'🟡'},
-    'Vermelho':        {bg:'#fef2f2',cor:'#dc2626',brd:'#fca5a5',ico:'🔴'},
-    'Não Classificado':{bg:'#f3f4f6',cor:'#6b7280',brd:'#d1d5db',ico:'⚪'},
-  };
-  const c=cfg[nome_class]||{bg:'#f3f4f6',cor:'#6b7280',brd:'#d1d5db',ico:'○'};
-  return `<span style="display:inline-flex;align-items:center;gap:4px;background:${c.bg};color:${c.cor};border:1px solid ${c.brd};border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700">${c.ico} ${escHtml(nome_class)}</span>`;
-}
-function _htmlCarAtributos(f){
-  if(!f) return '<div style="padding:24px;text-align:center;color:var(--cinza-400);font-size:12px">Nenhum imóvel selecionado</div>';
-  const p=f.properties||{};
-  const cod=p.cod_imovel;
-  const key=_carStatusKey(p.condicao);
-  const badgeCls={ativo:'car-status-ativo',aguardando:'car-status-aguardando',analise:'car-status-analise',outro:'car-status-outro'}[key]||'car-status-outro';
-  const labels={ativo:'Ativo',aguardando:'Aguardando análise',analise:'Em análise',outro:'Outro'};
-  const f2=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
-  const fDt=d=>d?new Date(d).toLocaleDateString('pt-BR'):'—';
-  const local=_carDadosLocais.get(cod);
-  // Mesma checagem de _buscarDadosLocais: um cache "leve" vindo da
-  // busca (sem a chave cpf_cnpj) ainda vai buscar o registro completo
-  // — o spinner deve continuar visível até isso terminar.
-  const carregando=!(local && 'cpf_cnpj' in local);
-
-  const secaoLocal=carregando
-    ?`<div class="car-det-field" style="background:var(--cinza-50);border-radius:var(--raio)">
-        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--cinza-400);padding:4px 0">
-          <div style="width:10px;height:10px;border:2px solid #e5e7eb;border-top-color:#2D6A4F;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0"></div>
-          Buscando dados cadastrais…
-        </div></div>`
-    :local?`
-    <div style="background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);padding:8px 0;margin:6px 0">
-      <div style="font-size:9px;font-weight:700;color:var(--cinza-400);text-transform:uppercase;letter-spacing:.06em;padding:0 12px 6px;border-bottom:1px solid var(--cinza-100);margin-bottom:4px">📋 Dados Cadastrais — SICAR Acre</div>
-      ${local.nom_imovel?`<div class="car-det-field"><div class="car-det-label">Nome do Imóvel</div><div class="car-det-value" style="font-size:13px;font-weight:700;color:var(--cinza-900)">${escHtml(local.nom_imovel)}</div></div>`:''}
-      ${local.nome_compl?`<div class="car-det-field"><div class="car-det-label">Proprietário / Possuidor</div><div class="car-det-value">${escHtml(local.nome_compl)}</div></div>`:''}
-      ${local.cpf_cnpj?`<div class="car-det-field"><div class="car-det-label">CPF / CNPJ</div><div class="car-det-value" style="font-family:monospace">${escHtml(_mascaraCpfCnpj(local.cpf_cnpj))}</div></div>`:''}
-      ${local.num_area_i?`<div class="car-det-field"><div class="car-det-label">Área (SICAR)</div><div class="car-det-value" style="font-weight:700;color:#1F4E2C">${Number(local.num_area_i).toLocaleString('pt-BR',{maximumFractionDigits:4})} ha</div></div>`:''}
-      ${local.num_modulo?`<div class="car-det-field"><div class="car-det-label">Módulos Fiscais</div><div class="car-det-value">${Number(local.num_modulo).toLocaleString('pt-BR',{maximumFractionDigits:4})}</div></div>`:''}
-      ${local.nom_munici?`<div class="car-det-field"><div class="car-det-label">Município (SICAR)</div><div class="car-det-value">${escHtml(local.nom_munici)}</div></div>`:''}
-      ${local.condicao_i?`<div class="car-det-field"><div class="car-det-label">Situação (SICAR)</div><div class="car-det-value">${escHtml(local.condicao_i)}</div></div>`:''}
-      ${local.nome_class?`<div class="car-det-field"><div class="car-det-label">Classificação Ambiental</div><div class="car-det-value">${_badgeClassCAR(local.nome_class)}</div></div>`:''}
-      ${local.tipo_docum?`<div class="car-det-field"><div class="car-det-label">Relação Jurídica</div><div class="car-det-value">${escHtml(local.tipo_docum)}</div></div>`:''}
-      ${local.nome_docum?`<div class="car-det-field"><div class="car-det-label">Documento</div><div class="car-det-value" style="font-size:11px">${escHtml(local.nome_docum)}</div></div>`:''}
-    </div>`:
-    `<div style="padding:8px 10px;background:var(--cinza-50);border:1px dashed var(--borda);border-radius:var(--raio);font-size:11px;color:var(--cinza-400);margin:6px 0">
-      ℹ️ Dados cadastrais da planilha SICAR não disponíveis para este imóvel.
-    </div>`;
-
-  const areaExib=local?.num_area_i?Number(local.num_area_i).toLocaleString('pt-BR',{maximumFractionDigits:4}):f2(p.area);
-  const municExib=local?.nom_munici||p.municipio||'—';
-
-  return `
-    ${secaoLocal}
-    <div class="car-det-field"><div class="car-det-label">Situação CAR</div>
-      <div class="car-det-value"><span class="car-det-badge ${badgeCls}">${labels[key]||key}</span></div></div>
-    <div class="car-det-field"><div class="car-det-label">Área Declarada</div>
-      <div class="car-det-value" style="font-size:18px;font-weight:700;color:#1F4E2C">${areaExib} ha</div></div>
-    <div class="car-det-field"><div class="car-det-label">Município</div>
-      <div class="car-det-value">${escHtml(municExib)} · ${escHtml(p.uf||'AC')}</div></div>
-    <div class="car-det-field"><div class="car-det-label">Tipo de Imóvel</div>
-      <div class="car-det-value">${escHtml(p.tipo_imovel||'—')}</div></div>
-    <div class="car-det-field"><div class="car-det-label">${_carPaAtual?'Assentamento (INCRA)':'UC correspondente'}</div>
-      <div class="car-det-value">${_carUCAtual?(_carPaAtual?'':'🌿 ')+escHtml(_carUCAtual):'—'}</div></div>
-    <div class="car-det-field"><div class="car-det-label">Data de Cadastro</div>
-      <div class="car-det-value">${fDt(p.dat_criacao||p.dat_criaca)}</div></div>
-    <div class="car-det-field"><div class="car-det-label">Código CAR</div>
-      <div class="car-det-value" style="font-family:monospace;font-size:10px;word-break:break-all;color:var(--cinza-400)">${escHtml(p.cod_imovel||'—')}</div></div>`;
-}
-
-// ── Aba Diagnóstico ───────────────────────────────────────────────────────
-function _htmlCarDiagLoading(){
-  return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;gap:10px;color:var(--cinza-500)">
-    <div style="width:24px;height:24px;border:3px solid #e5e7eb;border-top-color:#1F4E2C;border-radius:50%;animation:spin .8s linear infinite"></div>
-    <div style="font-size:12px">Calculando diagnóstico espacial…</div>
-    <div style="font-size:10px;color:var(--cinza-400)">Cruzando com camadas de delimitação</div>
-  </div>`;
-}
-async function _iniciarDiagnosticoCAR(f){
-  if(!f) return;
-  const cod=f.properties?.cod_imovel; if(!cod) return;
-  if(_carDiagCache.has(cod)){
-    if(_carAbertoCod===cod && _carDetAba==='diagnostico')
-      document.getElementById('car-det-body').innerHTML=_htmlCarDiagnostico(_carDiagCache.get(cod),f);
-    return;
-  }
-  const dados=await _calcularDiagnosticoCAR(f);
-  _carDiagCache.set(cod,dados);
-  if(_carAbertoCod===cod && _carDetAba==='diagnostico'){
-    const bod=document.getElementById('car-det-body');
-    if(bod) bod.innerHTML=_htmlCarDiagnostico(dados,f);
-  }
-}
-async function _calcularDiagnosticoCAR(f){
-  const p=f.properties||{};
-  if(!f.geometry) return {erro:'Geometria inválida para este imóvel.'};
-  if(typeof turf==='undefined' || typeof turf.bbox!=='function')
-    return {erro:'Biblioteca de cálculo espacial (Turf) indisponível. Recarregue a página.'};
-  const carPoly = f;
-  const carBbox=turf.bbox(carPoly);
-
-  // Localiza camadas carregadas (UC geojson local é suficiente; outras camadas opcionais)
-  const ucGeojson = _ucGeojson;
-  const ucFeat = ucGeojson?.features?.find(uc=>uc.properties?.nome===_carUCAtual);
-
-  function intersectArea(feats){
-    if(!feats) return 0;
-    let total=0;
-    for(const feat of feats){
-      try{
-        const fb=turf.bbox(feat);
-        if(fb[2]<carBbox[0]||fb[0]>carBbox[2]||fb[3]<carBbox[1]||fb[1]>carBbox[3]) continue;
-        const inter=turf.intersect(carPoly, feat);
-        if(inter) total+=turf.area(inter);
-      }catch(_){}
-    }
-    return total/10000;
-  }
-  function countPoints(feats){
-    if(!feats) return 0;
-    let n=0;
-    for(const feat of feats){
-      try{
-        if(turf.booleanPointInPolygon(feat, carPoly)) n++;
-      }catch(_){}
-    }
-    return n;
-  }
-
-  const areaCAR=parseFloat(p.area)||turf.area(carPoly)/10000;
-  // Sem camadas locais específicas, retorna métricas básicas
-  const emUC = ucFeat ? (() => { try{ return turf.booleanIntersects(carPoly, ucFeat); }catch(_){ return false; } })() : false;
-  const areaUC = ucFeat ? intersectArea([ucFeat]) : 0;
-  const pctUC  = areaCAR>0 ? areaUC/areaCAR*100 : 0;
-
-  return { areaCAR, emUC, areaUC, pctUC, erro:null };
-}
-function _htmlCarDiagnostico(d, f){
-  if(!d||d.erro) return `<div style="padding:24px;text-align:center;color:var(--cinza-400);font-size:12px">
-    ${d?.erro||'Não foi possível calcular o diagnóstico.'}<br>
-    <small>Verifique se as camadas estão ativas.</small></div>`;
-  const p=f?.properties||{};
-  const local=_carDadosLocais.get(p.cod_imovel)||{};
-  const f2=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
-  const f1=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
-  const barra=(val,max,cor)=>`<div style="height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:3px"><div style="height:100%;width:${Math.min(100,val/max*100).toFixed(1)}%;background:${cor};border-radius:3px"></div></div>`;
-
-  return `
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
-    <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:var(--raio);padding:10px 12px">
-      <div style="font-size:10px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em">Área CAR</div>
-      <div style="font-size:18px;font-weight:700;color:#1F4E2C">${f2(d.areaCAR)} ha</div>
-    </div>
-    <div style="background:${d.emUC?'#f0fdf4':'#fffbeb'};border:1px solid ${d.emUC?'#86efac':'#fde68a'};border-radius:var(--raio);padding:10px 12px">
-      <div style="font-size:10px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em">Dentro da UC</div>
-      <div style="font-size:14px;font-weight:700;color:${d.emUC?'#16a34a':'#d97706'}">${d.emUC?'Sim':'Não'}</div>
-      ${d.areaUC>0?`<div style="font-size:10px;color:#6b7280">${f1(d.pctUC)}% da área (${f2(d.areaUC)} ha)</div>${barra(d.pctUC,100,'#16a34a')}`:''}
-    </div>
-  </div>
-
-  <div style="padding:8px 10px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);font-size:11px;margin-bottom:10px">
-    <div style="font-weight:700;color:var(--cinza-700);margin-bottom:6px">📋 Informações do Imóvel</div>
-    <div style="display:flex;justify-content:space-between;padding:2px 0"><span>Situação CAR</span><strong>${escHtml(p.condicao||'—')}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:2px 0"><span>Município</span><strong>${escHtml(p.municipio||local.nom_munici||'—')}</strong></div>
-    ${local.nome_class?`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>Classificação</span><strong>${_badgeClassCAR(local.nome_class)}</strong></div>`:''}
-    ${local.num_modulo?`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>Módulos fiscais</span><strong>${Number(local.num_modulo).toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></div>`:''}
-  </div>
-
-  ${local.nome_class?`
-  <div style="background:var(--cinza-50);border-left:3px solid #1F4E2C;padding:10px 12px;border-radius:0 var(--raio) var(--raio) 0;font-size:11px;color:var(--cinza-700);line-height:1.7;margin-bottom:10px">
-    <div style="font-size:9px;font-weight:700;color:#1F4E2C;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">📋 Diagnóstico SICAR</div>
-    ${{'Verde':'✅ Classificado como <strong>Verde</strong> no SICAR — imóvel em conformidade com o Código Florestal.',
-       'Amarelo':'🟡 Classificado como <strong>Amarelo</strong> no SICAR — pendências de regularização a resolver.',
-       'Vermelho':'🔴 Classificado como <strong>Vermelho</strong> — imóvel em <strong>não conformidade</strong> com o Código Florestal.',
-       'Não Classificado':'⚪ <strong>Não classificado</strong> no SICAR — análise técnica pendente.'}[local.nome_class]||''}
-    ${d.emUC?`<p style="margin:5px 0 0">⚠️ Imóvel com sobreposição com <strong>${escHtml(_carUCAtual||'UC')}</strong> — situação requer análise de regularização fundiária.</p>`:''}
-  </div>`:''}
-
-  ${(()=>{
-    // Narrativa jurídica integrada — usa dados PRODES+focos do cache se disponível
-    const pr = _carProdesCache?.get?.(p.cod_imovel);
-    if(!pr || pr.erro) return `
-    <div style="padding:8px 10px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);margin-bottom:10px;font-size:10px;color:var(--cinza-500);text-align:center">
-      📊 Acesse a aba <strong>🌳 PRODES</strong> para análise integrada de conformidade com o Código Florestal.
-    </div>`;
-    const f2n = n => Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
-    const f1n = n => Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
-    const nome    = escHtml(local.nom_imovel||local.nome_compl||p.cod_imovel||'Este imóvel');
-    const totalHa = f2n(pr.totalGeral);
-    const haConsol= f2n(pr.haConsolidado);
-    const haPos   = f2n(pr.anual?.totalHa||0);
-    const haIl    = f2n((pr.haAVerificar||0)+(pr.haIrregular||0));
-    const haAut   = f2n(pr.haAutorizado||0);
-    const focos   = pr.focos||{};
-    const nFocos  = focos.total||0;
-    const anoMin  = focos.anoMin;
-    const anoMax  = focos.anoMax;
-    const nCorrel = focos.correlacionados?.length||0;
-    const classe  = escHtml(local.nome_class||'Não Classificado');
-    const defRL   = pr.deficitRL||0;
-    const exigRL  = f2n(pr.exigenciaRL||0);
-    const defRLf  = f2n(defRL);
-    const modf    = pr.numModulo>0 ? f1n(pr.numModulo) : null;
-    const pequena = pr.pequenaPropriedade;
-
-    // Recomendação
-    const ilegalHa = (pr.haAVerificar||0)+(pr.haIrregular||0);
-    let recomendacao;
-    if(pr.totalGeral===0) recomendacao='<strong>Recomendação:</strong> Imóvel sem registro de desmatamento no PRODES — manter monitoramento periódico.';
-    else if(ilegalHa>0 && nFocos>0 && nCorrel>0) recomendacao='<strong>Recomendação:</strong> Instaurar procedimento administrativo — desmatamento ilegal correlacionado com focos de calor (Arts. 38 e 50 CF). Verificar necessidade de embargo e PRA (Arts. 59-68 CF).';
-    else if(ilegalHa>0) recomendacao=`<strong>Recomendação:</strong> Verificar ASVs vigentes no SINAFLOR${pr.asvBase?'':' (base local vazia)'}. Desmatamento pós-2008 sem autorização localizada configura infração (Art. 38 CF). Avaliar PRA (Arts. 59-68 CF) ou embargo.`;
-    else if(defRL>0 && !pequena) recomendacao=`<strong>Recomendação:</strong> Déficit de Reserva Legal de ${defRLf} ha — proprietário obrigado à recomposição (Art. 66 CF).`;
-    else if(classe==='Vermelho') recomendacao='<strong>Recomendação:</strong> Imóvel Vermelho no SICAR — regularização obrigatória para acesso ao crédito rural (Art. 78-A CF). Orientar adesão ao PRA.';
-    else recomendacao='<strong>Recomendação:</strong> Regularização em andamento. Monitorar prazo de adesão ao PRA e recomposição de Reserva Legal.';
-
-    // Trecho SINAFLOR
-    const sinaflorTxt = pr.asvBase
-      ? `Dos ${haPos} ha suprimidos após 2008, ${haAut} ha possuem ASV vigente no SINAFLOR (Arts. 26-27, Lei 12.651/2012)`+(ilegalHa>0?` e ${haIl} ha não possuem autorização localizada`:'')+'.'
-      : `Dos ${haPos} ha suprimidos após 2008, nenhuma autorização de supressão (ASV) foi localizada na base local do SINAFLOR — situação a verificar junto ao IBAMA/SEMA-AC (Arts. 26-27, Lei 12.651/2012).`;
-
-    // Trecho focos
-    const focosTxt = nFocos>0
-      ? `Foram detectados <strong>${nFocos}</strong> focos de calor dentro do imóvel${anoMin?` entre ${anoMin} e ${anoMax}`:''}${nCorrel>0?`, com <strong>correlação temporal em ${nCorrel} ano(s)</strong> com polígonos de desmatamento PRODES — indício de incêndio associado a supressão ilegal`:''}.`
-      : 'Não foram detectados focos de calor históricos dentro do imóvel na base atual.';
-
-    // Trecho RL
-    const rlTxt = !pr.deficitRL && pr.deficitRL!==0 ? '' : defRL>0
-      ? `O imóvel apresenta <strong>déficit estimado de Reserva Legal de ${defRLf} ha</strong> (exigência: 80% = ${exigRL} ha — Art. 12, I, CF${pequena?`; pequena propriedade Art. 67 CF — ${modf} módulos fiscais`:''}).`
-      : `A cobertura remanescente estimada atende à Reserva Legal de 80% (Art. 12, I, CF${pequena?`; pequena propriedade Art. 67 CF — ${modf} módulos fiscais`:''}).`;
-
-    return `
-    <div style="background:#f8fafc;border:1px solid var(--borda);border-radius:var(--raio);padding:10px 12px;margin-bottom:10px">
-      <div style="font-size:9px;font-weight:700;color:#1F4E2C;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">⚖️ Análise de Conformidade — Lei 12.651/2012</div>
-      <p style="font-size:11px;color:var(--cinza-700);line-height:1.7;margin:0 0 6px">
-        <strong>${nome}</strong> possui <strong>${totalHa} ha</strong> de desmatamento detectado pelo PRODES/INPE.
-        Desses, <strong>${haConsol} ha</strong> foram suprimidos antes de 22/07/2008
-        (área consolidada — Art. 61-A, Lei 12.651/2012). ${sinaflorTxt}
-      </p>
-      <p style="font-size:11px;color:var(--cinza-700);line-height:1.7;margin:0 0 6px">${focosTxt}</p>
-      <p style="font-size:11px;color:var(--cinza-700);line-height:1.7;margin:0 0 6px">
-        O imóvel está classificado como <strong>${classe}</strong> no SICAR${classe==='Vermelho'?' — <strong>Art. 78-A CF: restrição de crédito rural aplicável</strong>':''}.
-        ${rlTxt}
-      </p>
-      <p style="font-size:11px;color:var(--cinza-700);line-height:1.7;margin:0">${recomendacao}</p>
-      <div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--cinza-100);font-size:9px;color:var(--cinza-400);line-height:1.6">
-        Refs.: Arts. 3/II (APP) · 3/III (RL) · 12/I (RL 80% Amazônia) · 26 (vedação supressão) · 38 (crime desmatamento) · 61-A (áreas consolidadas) · 66 (recomposição RL) · 67 (≤4 módulos) · 78-A (crédito rural) — Lei 12.651/2012
-      </div>
-    </div>`;
-  })()}
-
-  <div style="font-size:9px;color:var(--cinza-400);text-align:center">
-    📐 Cálculo via Turf.js · Área UC via GeoJSON local
-  </div>`;
-}
-
-// ── Aba PRODES/INPE ───────────────────────────────────────────────────────
-const _prodesCarLayers = { anual: null, hist: null, focos: null };
-
-function _htmlProdesLoading(){
-  return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:220px;gap:12px;color:var(--cinza-500)">
-    <div style="width:28px;height:28px;border:3px solid #e5e7eb;border-top-color:#dc2626;border-radius:50%;animation:spin .8s linear infinite"></div>
-    <div style="font-size:13px;font-weight:600">Consultando PRODES/INPE…</div>
-    <div style="font-size:11px;color:var(--cinza-400);text-align:center;max-width:220px">Buscando dados oficiais de desmatamento via TerraBrasilis</div>
-  </div>`;
-}
-
-const _carFocosCache = new Map(); // cod_imovel → dados focos
-
-async function _iniciarProdesCAR(f){
-  if(!f) return;
-  const cod = f.properties?.cod_imovel; if(!cod) return;
-
-  // Cache hit — ambos disponíveis
-  if(_carProdesCache.has(cod) && _carFocosCache.has(cod)){
-    if(_carAbertoCod===cod && _carDetAba==='prodes')
-      document.getElementById('car-det-body').innerHTML =
-        _htmlProdes(_carProdesCache.get(cod), f, _carFocosCache.get(cod));
-    return;
-  }
-
-  try{
-    // bbox com proteção contra geometria inválida
-    let bb = null;
-    try{ if(f.geometry) bb = turf.bbox(f); }catch(_){}
-
-    // allSettled → nunca rejeita; cada falha vira dado de erro
-    const [prodesRes, focosRes] = await Promise.allSettled([
-      _carProdesCache.has(cod)
-        ? Promise.resolve(_carProdesCache.get(cod))
-        : _fetchProdesCAR(f),
-      _carFocosCache.has(cod) || !bb
-        ? Promise.resolve(_carFocosCache.has(cod)
-            ? _carFocosCache.get(cod)
-            : { historico:[], recentes:{total:0,focos:[]} })
-        : _fetchFocosCAR(bb),
-    ]);
-
-    const dadosProdes = prodesRes.status==='fulfilled'
-      ? prodesRes.value
-      : { erro: prodesRes.reason?.message || 'Erro PRODES' };
-    const dadosFocos  = focosRes.status==='fulfilled'
-      ? focosRes.value
-      : { historico:[], recentes:{total:0,focos:[]}, erro: focosRes.reason?.message };
-
-    _carProdesCache.set(cod, dadosProdes);
-    _carFocosCache.set(cod, dadosFocos);
-
-    if(_carAbertoCod===cod && _carDetAba==='prodes'){
-      const bod = document.getElementById('car-det-body');
-      if(bod) bod.innerHTML = _htmlProdes(dadosProdes, f, dadosFocos);
-    }
-  }catch(e){
-    if(_carAbertoCod===cod && _carDetAba==='prodes'){
-      const bod = document.getElementById('car-det-body');
-      if(bod) bod.innerHTML = `<div style="padding:20px;text-align:center;color:#dc2626;font-size:12px">
-        ⚠️ Erro: ${escHtml(e.message)}<br>
-        <button onclick="_iniciarProdesCAR(_carAbertoFeat)" class="btn btn-outline" style="margin-top:10px;font-size:11px">🔄 Tentar novamente</button>
-      </div>`;
-    }
-  }
-}
-
-// ── Fetch focos de calor (Supabase + FIRMS NRT) ───────────────────────────
-async function _fetchFocosCAR(bb){
-  try{
-    const [x0,y0,x1,y1] = bb;
-    const url = `/api/focos-proxy?minLon=${x0}&minLat=${y0}&maxLon=${x1}&maxLat=${y1}`;
-    const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if(!r.ok) return { historico:[], recentes:{total:0,focos:[]}, erro: `HTTP ${r.status}` };
-    return await r.json();
-  }catch(e){
-    return { historico:[], recentes:{total:0,focos:[]}, erro: e.message };
-  }
-}
-
-// ── Camada de focos no mapa ───────────────────────────────────────────────
-let _focosLayer = null;
-function _toggleFocosLayer(ativo){
-  if(_focosLayer){ mapaL.removeLayer(_focosLayer); _focosLayer=null; }
-  if(!ativo) return;
-  const cod  = _carAbertoCod;
-  const data = cod ? _carFocosCache.get(cod) : null;
-  const pts  = [...(data?.historico||[]).flatMap(()=>[]),
-                ...(data?.recentes?.focos||[])];
-
-  // Coleta coordenadas do histórico (reconstruídas via focos recentes + cache)
-  const todos = data?.recentes?.focos || [];
-  if(!todos.length){ toast('Nenhum foco recente para exibir no mapa.','info'); const el=document.getElementById('focos-mapa-toggle'); if(el) el.checked=false; return; }
-
-  _focosLayer = L.layerGroup();
-  todos.forEach(f => {
-    L.circleMarker([f.lat, f.lon], {
-      radius:5, fillColor:'#ef4444', fillOpacity:0.8,
-      color:'#991b1b', weight:1
-    }).bindTooltip(`🔥 ${f.acq_date} · ${f.satellite||'VIIRS'} · FRP: ${f.frp||'—'} MW`)
-      .addTo(_focosLayer);
-  });
-  _focosLayer.addTo(mapaL);
-}
-
-// Classifica um polígono PRODES pelo Código Florestal (Lei 12.651/2012)
-function _classificarDesmatamentoCF(ano, asvList){
-  if(!ano || ano < 2008) return { tipo:'consolidado', cor:'#d97706', label:'🟡 Consolidado', art:'Art. 61-A' };
-  if(!asvList || !asvList.length) return { tipo:'a_verificar', cor:'#dc2626', label:'🔴 A verificar', art:'Art. 38 · sem base ASV' };
-  const inicio = new Date(`${ano}-01-01`);
-  const fim    = new Date(`${ano}-12-31`);
-  const asv = asvList.find(a => {
-    if(!a.data_emissao || !a.data_validade) return false;
-    return new Date(a.data_emissao) <= fim && new Date(a.data_validade) >= inicio;
-  });
-  if(!asv) return { tipo:'ilegal', cor:'#dc2626', label:'🔴 Ilegal', art:'Art. 38 CF' };
-  if(new Date(asv.data_validade) < inicio) return { tipo:'irregular', cor:'#f97316', label:'🟠 Irregular', art:'ASV vencida' };
-  return { tipo:'autorizado', cor:'#16a34a', label:'✅ Autorizado', art:'Arts. 26-27 CF' };
-}
-
-async function _fetchProdesCAR(f){
-  if(!f.geometry) return { erro: 'Geometria inválida para este imóvel.' };
-  if(typeof turf==='undefined' || typeof turf.bbox!=='function')
-    return { erro: 'Biblioteca de cálculo espacial (Turf) indisponível. Recarregue a página.' };
-  const carPoly = f;
-
-  const bb   = turf.bbox(carPoly);
-  const bbox = [bb[0]-0.01, bb[1]-0.01, bb[2]+0.01, bb[3]+0.01];
-  const cod     = f.properties?.cod_imovel;
-  const cpfCnpj = f.properties?.cpf_cnpj;
-
-  try{
-    const [prodesRes, focosRes, asvRes] = await Promise.allSettled([
-      fetch('/api/prodes-proxy', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ bbox }), signal: AbortSignal.timeout(35000),
-      }).then(r => r.json()),
-      fetch(`/api/focos-proxy?minLon=${bbox[0]}&minLat=${bbox[1]}&maxLon=${bbox[2]}&maxLat=${bbox[3]}`, {
-        signal: AbortSignal.timeout(20000),
-      }).then(r => r.ok ? r.json() : { historico:[], recentes:{total:0,focos:[]}, erro:`HTTP ${r.status}` }),
-      cod
-        ? db.from('sinaflor_asv')
-            .select('num_asv,area_ha,data_emissao,data_validade,tipo_supressao,status:situacao_atual')   // prazo encerrado = vencida (395)
-            .or(`cod_imovel.eq.${cod}${cpfCnpj?`,cpf_cnpj.eq.${cpfCnpj}`:''}`)
-            .order('data_emissao')
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-
-    const json = prodesRes.status === 'fulfilled' ? prodesRes.value : null;
-    if(!json || json.error) throw new Error(json?.error || 'Erro PRODES');
-
-    const asvList   = asvRes.status==='fulfilled' ? (asvRes.value?.data||[]) : [];
-    const focosData = focosRes.status==='fulfilled' ? focosRes.value : { porAno:[], pontos:[], total:0, temDados:false };
-
-    const areaCAR = parseFloat(f.properties?.area) || turf.area(carPoly)/10000;
-
-    function calcIntersect(features){
-      const porAno = {}; let totalHa = 0; let nIntersect = 0;
-      const geojsonFeatures = [];
-      for(const feat of (features||[])){
-        if(!feat.geometry) continue;
-        try{
-          const inter = turf.intersect(carPoly, feat);
-          if(!inter) continue;
-          const ha  = turf.area(inter)/10000;
-          if(ha < 0.01) continue;
-          const ano = String(feat.properties?.year||feat.properties?.ano
-            ||feat.properties?.data_detec?.slice(0,4)||'N/D');
-          const clf = _classificarDesmatamentoCF(parseInt(ano), asvList);
-          porAno[ano] = (porAno[ano]||0) + ha;
-          totalHa += ha; nIntersect++;
-          geojsonFeatures.push({...inter, properties:{...feat.properties, ha_calc:ha, ano, clf}});
-        }catch(_){}
-      }
-      return { porAno, totalHa, nIntersect, geojsonFeatures };
-    }
-
-    const anual     = calcIntersect(json.anual?.features);
-    const historico = calcIntersect(json.historico?.features);
-    const totalGeral = anual.totalHa + historico.totalHa;
-    const anosAnual  = Object.keys(anual.porAno).sort();
-
-    // Totais por conformidade CF (somente polígonos 2008+)
-    let haAutorizado=0, haIlegal=0, haAVerificar=0, haIrregular=0;
-    for(const feat of anual.geojsonFeatures){
-      const ha  = feat.properties.ha_calc;
-      const tp  = feat.properties.clf?.tipo;
-      if(tp==='autorizado')  haAutorizado  += ha;
-      else if(tp==='irregular') haIrregular += ha;
-      else                    haAVerificar  += ha; // ilegal + a_verificar
-    }
-
-    // Reserva Legal (Art. 12, I — 80% na Amazônia)
-    const numModulo        = parseFloat(f.properties?.num_modulo || 0);
-    const pequenaPropriedade = numModulo > 0 && numModulo <= 4;
-    const exigenciaRL      = areaCAR * 0.80;
-    const florestaRemanescente = Math.max(0, areaCAR - totalGeral);
-    const deficitRL        = Math.max(0, exigenciaRL - florestaRemanescente);
-
-    // Correlação focos × desmatamento (mesmo ano)
-    const anosComDesmat = new Set(anosAnual);
-    const focosCorrel   = (focosData.porAno||[]).filter(r => anosComDesmat.has(String(r.ano)));
-    const focosAnos     = (focosData.porAno||[]);
-    const totalFocos    = focosData.total || 0;
-    const anoMinFocos   = focosAnos.length ? Math.min(...focosAnos.map(r=>r.ano)) : null;
-    const anoMaxFocos   = focosAnos.length ? Math.max(...focosAnos.map(r=>r.ano)) : null;
-
-    return {
-      anual, historico, totalGeral, anosAnual, areaCAR,
-      nFeaturesAnual:     json.anual?.features?.length||0,
-      nFeaturesHistorico: json.historico?.features?.length||0,
-      // conformidade CF
-      haConsolidado: historico.totalHa, haAutorizado, haAVerificar, haIrregular,
-      asvList, asvBase: asvList.length > 0,
-      // RL
-      numModulo, pequenaPropriedade, exigenciaRL, florestaRemanescente, deficitRL,
-      // focos
-      focos: {
-        porAno: focosAnos, pontos: focosData.pontos||[],
-        total: totalFocos, temDados: focosData.temDados||totalFocos>0,
-        correlacionados: focosCorrel, anoMin: anoMinFocos, anoMax: anoMaxFocos,
-      },
-    };
-  }catch(e){
-    const msg = e.name==='TimeoutError'
-      ? 'Tempo limite atingido — o servidor INPE pode estar lento. Tente novamente.'
-      : (e.message||'Erro ao consultar PRODES.');
-    return { erro: msg, link:'https://terrabrasilis.dpi.inpe.br' };
-  }
-}
-
-// ── Seção Focos de Calor ──────────────────────────────────────────────────
-function _htmlFocosSection(focos, prodesData){
-  if(!focos) return `<div style="padding:8px 10px;background:var(--cinza-50);border:1px dashed var(--borda);border-radius:var(--raio);font-size:11px;color:var(--cinza-400)">
-    🔥 Focos de calor: carregando dados históricos...
-  </div>`;
-
-  if(focos.erro && !focos.historico?.length) return `<div style="padding:8px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio);font-size:11px;color:#dc2626">
-    ⚠️ Focos de calor: ${escHtml(focos.erro||'indisponível')}
-  </div>`;
-
-  const hist    = focos.historico || [];
-  const recentes = focos.recentes || { total:0, focos:[] };
-  const totalHist = hist.reduce((s,r)=>s+Number(r.total||0), 0);
-  const total   = totalHist + recentes.total;
-  const ultimo  = hist.reduce((m,r)=> r.ultimo_registro>m?r.ultimo_registro:m, '') ||
-                  recentes.focos[0]?.acq_date || '—';
-
-  if(!total) return `<div style="padding:10px 12px;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--raio);font-size:11px;color:#16a34a;margin-bottom:10px">
-    ✅ Nenhum foco de calor registrado dentro deste imóvel (julho–outubro, histórico MODIS/VIIRS + recentes).
-  </div>`;
-
-  // Anos com PRODES para correlação
-  const anosProdes = new Set();
-  if(prodesData && !prodesData.erro){
-    Object.keys(prodesData.anual?.porAno||{}).forEach(a=>anosProdes.add(a));
-    Object.keys(prodesData.historico?.porAno||{}).forEach(a=>anosProdes.add(a));
-  }
-
-  const maxTotal = Math.max(...hist.map(r=>Number(r.total||0)), recentes.total||1, 1);
-  const barras = hist.map(r => {
-    const n   = Number(r.total||0);
-    const w   = (n/maxTotal*100).toFixed(1);
-    const corrProdes = anosProdes.has(String(r.ano));
-    const cor = corrProdes ? '#ef4444' : '#f97316';
-    return `<div style="display:flex;align-items:center;gap:6px;padding:2px 0">
-      <span style="font-size:10px;color:var(--cinza-500);width:32px;flex-shrink:0">${r.ano}</span>
-      <div style="flex:1;height:13px;background:#f3f4f6;border-radius:3px;overflow:hidden;position:relative">
-        <div style="height:100%;width:${w}%;background:${cor};border-radius:3px"></div>
-      </div>
-      <span style="font-size:10px;font-weight:600;color:var(--cinza-700);width:30px;text-align:right">${n}</span>
-      ${corrProdes?`<span title="Desmatamento PRODES no mesmo ano" style="font-size:9px;color:#dc2626">⚠</span>`:`<span style="width:12px"></span>`}
-    </div>`;
-  }).join('');
-
-  // Focos recentes (NRT)
-  const recHtml = recentes.total > 0 ? `
-  <div style="padding:7px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio);font-size:11px;margin-bottom:8px;display:flex;align-items:center;gap:8px">
-    <span style="font-size:16px">🔥</span>
-    <div><strong style="color:#dc2626">${recentes.total} foco(s) nos últimos 3 dias</strong>
-    <div style="font-size:10px;color:#9ca3af">Satélite VIIRS/NOAA-20 · Tempo Real (NRT)</div></div>
-  </div>` : '';
-
-  return `
-  <div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:var(--raio);margin-bottom:10px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
-      <div>
-        <div style="font-size:10px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">🔥 Focos de Calor — INPE/FIRMS</div>
-        <div style="font-size:22px;font-weight:700;color:#ea580c;line-height:1.1">${total.toLocaleString('pt-BR')}</div>
-        <div style="font-size:10px;color:#9a3412">focos históricos (jul–out, MODIS+VIIRS)</div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:9px;color:#9a3412;font-weight:600">Último registro</div>
-        <div style="font-size:11px;font-weight:700;color:#7c2d12">${ultimo}</div>
-        ${anosProdes.size?`<div style="font-size:9px;color:#dc2626;margin-top:3px">⚠ Correlação c/ PRODES</div>`:''}
-      </div>
-    </div>
-    ${recHtml}
-    ${hist.length?`<div style="margin-bottom:4px">
-      <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">
-        Série histórica · <span style="color:#ef4444">■</span> com desmatamento PRODES
-      </div>
-      ${barras}
-    </div>`:''}
-    <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:5px 0;border-top:1px solid #fed7aa;margin-top:6px">
-      <input type="checkbox" id="focos-mapa-toggle" style="accent-color:#ef4444;width:13px;height:13px;cursor:pointer"
-        onchange="_toggleFocosLayer(this.checked)">
-      <span style="font-size:11px;color:#7c2d12">🗺 Exibir focos recentes no mapa</span>
-    </label>
-    <div style="font-size:9px;color:#d97706;margin-top:4px;line-height:1.4">
-      📊 Fonte: MODIS Terra/Aqua (2001+) e VIIRS SNPP (2012+) via NASA FIRMS · Cobertura: julho–outubro de cada ano
-    </div>
-  </div>`;
-}
-
-function _htmlProdes(d, f, focosExt){
-  const p = f?.properties||{};
-  if(d?.erro) return `
-    <div style="padding:20px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio)">
-        <span style="font-size:20px;flex-shrink:0">⚠️</span>
-        <div>
-          <div style="font-size:12px;font-weight:600;color:#dc2626;margin-bottom:4px">Não foi possível obter os dados</div>
-          <div style="font-size:11px;color:#6b7280;line-height:1.5">${escHtml(d.erro)}</div>
-        </div>
-      </div>
-      ${d.link?`<a href="${d.link}" target="_blank" style="font-size:11px;color:#2563eb;text-align:center">Acessar TerraBrasilis →</a>`:''}
-      <button onclick="_iniciarProdesCAR(_carAbertoFeat)" class="btn btn-outline" style="font-size:12px">🔄 Tentar novamente</button>
-    </div>`;
-
-  const f2 = n => Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
-  const f1 = n => Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
-  const pct = (v,tot) => tot>0 ? (v/tot*100) : 0;
-  // Null-safe: protege contra dados incompletos
-  const anual    = d.anual    || { totalHa:0, porAno:{}, nIntersect:0, geojsonFeatures:[] };
-  const historico= d.historico|| { totalHa:0, porAno:{}, nIntersect:0, geojsonFeatures:[] };
-  const pctGeral = pct(d.totalGeral||0, d.areaCAR||1);
-  const pctAnual = pct(anual.totalHa, d.areaCAR||1);
-  const pctHist  = pct(historico.totalHa, d.areaCAR||1);
-  const corGeral = pctGeral>30?'#dc2626':pctGeral>10?'#d97706':'#16a34a';
-  const semDados = d.totalGeral===0;
-  const local    = _carDadosLocais?.get?.(p.cod_imovel)||{};
-  const nomeClass= local.nome_class||'';
-
-  // ── Gráfico barras PRODES anual ─────────────────────────────────────────
-  const maxAnualHa = Math.max(...Object.values(anual.porAno), 0.01);
-  const barrasAnos = d.anosAnual.map(ano => {
-    const ha  = anual.porAno[ano];
-    const w   = (ha/maxAnualHa*100).toFixed(1);
-    // cor por conformidade CF (primeiro feature deste ano)
-    const clf = anual.geojsonFeatures.find(ft=>ft.properties?.ano===ano)?.properties?.clf;
-    const cor = clf?.cor||'#dc2626';
-    return `<div style="display:flex;align-items:center;gap:6px;padding:3px 0">
-      <span style="font-size:10px;color:var(--cinza-500);width:32px;flex-shrink:0">${ano}</span>
-      <div style="flex:1;height:14px;background:#f3f4f6;border-radius:3px;overflow:hidden">
-        <div style="height:100%;width:${w}%;background:${cor};border-radius:3px"></div>
-      </div>
-      <span style="font-size:10px;font-weight:600;color:var(--cinza-700);width:60px;text-align:right">${f2(ha)} ha</span>
-      ${clf&&clf.tipo!=='consolidado'?`<span style="font-size:9px;color:${cor};width:16px;text-align:center" title="${clf.label} — ${clf.art}">${clf.tipo==='autorizado'?'✅':clf.tipo==='irregular'?'🟠':'🔴'}</span>`:''}
-    </div>`;
-  }).join('');
-
-  // focos vêm via parâmetro focosExt — renderizados por _htmlFocosSection abaixo
-
-  // ── Card conformidade CF ────────────────────────────────────────────────
-  const haIlLbl = d.asvBase ? 'Ilegal / sem ASV' : 'A verificar (sem base ASV)';
-  const pctIl   = pct(d.haAVerificar+d.haIrregular, d.areaCAR);
-  const pctAut  = pct(d.haAutorizado, d.areaCAR);
-  const pctCons = pct(d.haConsolidado, d.areaCAR);
-  const conformBg  = (d.haAVerificar+d.haIrregular)>0 ? '#fef2f2' : semDados ? '#f0fdf4' : '#fffbeb';
-  const conformBor = (d.haAVerificar+d.haIrregular)>0 ? '#fca5a5' : semDados ? '#86efac' : '#fde68a';
-  // RL
-  const modTxt = d.pequenaPropriedade ? `⚖️ Pequena propriedade (${f1(d.numModulo)} mód.) — Art. 67 CF aplicável` : '';
-
-  const cardConformidade = `
-  <div style="padding:10px 12px;background:${conformBg};border:1px solid ${conformBor};border-radius:var(--raio);margin-bottom:10px">
-    <div style="font-size:10px;font-weight:700;color:var(--cinza-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">⚖️ Conformidade — Lei 12.651/2012</div>
-    ${!d.asvBase?`<div style="font-size:10px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;padding:5px 8px;margin-bottom:8px">⚠️ Base SINAFLOR não carregada — desmatamentos pós-2008 classificados como <strong>a verificar</strong></div>`:''}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px">
-      <div style="padding:7px 9px;background:#fff7ed;border-radius:4px">
-        <div style="font-size:9px;font-weight:700;color:#9a3412;margin-bottom:2px">🟡 Consolidado</div>
-        <div style="font-weight:700;color:#c2410c">${f2(d.haConsolidado)} ha</div>
-        <div style="font-size:9px;color:#9a3412">${f1(pctCons)}% · Art. 61-A</div>
-      </div>
-      <div style="padding:7px 9px;background:#f0fdf4;border-radius:4px">
-        <div style="font-size:9px;font-weight:700;color:#166534;margin-bottom:2px">✅ Autorizado</div>
-        <div style="font-weight:700;color:#16a34a">${f2(d.haAutorizado)} ha</div>
-        <div style="font-size:9px;color:#166534">${f1(pctAut)}% · Arts. 26-27</div>
-      </div>
-      <div style="padding:7px 9px;background:#fef2f2;border-radius:4px;grid-column:1/-1">
-        <div style="font-size:9px;font-weight:700;color:#991b1b;margin-bottom:2px">🔴 ${escHtml(haIlLbl)}</div>
-        <div style="font-weight:700;color:#dc2626">${f2(d.haAVerificar+d.haIrregular)} ha</div>
-        <div style="font-size:9px;color:#991b1b">${f1(pctIl)}% · Art. 38 CF</div>
-      </div>
-    </div>
-    ${d.deficitRL>0?`
-    <div style="margin-top:8px;padding:6px 8px;background:#faf5ff;border:1px solid #e9d5ff;border-radius:4px;font-size:10px;color:#6d28d9">
-      📐 <strong>Déficit de Reserva Legal estimado: ${f2(d.deficitRL)} ha</strong>
-      <div style="font-size:9px;color:#7c3aed;margin-top:2px">Exigência: 80% = ${f2(d.exigenciaRL)} ha · Remanescente estimado: ${f2(d.florestaRemanescente)} ha — Art. 12, I CF${d.pequenaPropriedade?' · '+modTxt:''}</div>
-    </div>`:''}
-    ${nomeClass==='Vermelho'?`<div style="margin-top:6px;font-size:10px;color:#dc2626;padding:5px 8px;background:#fef2f2;border-radius:4px">🔴 Imóvel Vermelho no SICAR — Art. 78-A CF: restrição de crédito rural aplicável.</div>`:''}
-  </div>`;
-
-  return `<div style="padding:4px 0">
-    ${cardConformidade}
-
-    <!-- KPI total -->
-    <div style="margin:0 0 10px;padding:14px;background:${semDados?'#f0fdf4':'#fef2f2'};border:1px solid ${semDados?'#86efac':'#fca5a5'};border-radius:var(--raio);text-align:center">
-      <div style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Total desmatado — PRODES/INPE</div>
-      <div style="font-size:28px;font-weight:700;color:${semDados?'#16a34a':corGeral};line-height:1.1">${f2(d.totalGeral)} ha</div>
-      <div style="font-size:12px;color:#6b7280;margin-top:2px">${f1(pctGeral)}% da área declarada (${f2(d.areaCAR)} ha)</div>
-      <div style="height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:8px">
-        <div style="height:100%;width:${Math.min(100,pctGeral).toFixed(1)}%;background:${corGeral};border-radius:3px"></div>
-      </div>
-    </div>
-
-    ${semDados?`<div style="padding:14px;text-align:center;font-size:12px;color:#16a34a;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--raio);margin-bottom:10px">
-      ✅ Nenhum polígono de desmatamento PRODES detectado dentro deste imóvel.
-    </div>`:`
-    <!-- Pré-2008 vs 2008+ -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-      <div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:var(--raio)">
-        <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">🕰 Acumulado pré-2008</div>
-        <div style="font-size:18px;font-weight:700;color:#c2410c">${f2(historico.totalHa)} ha</div>
-        <div style="font-size:10px;color:#9a3412;margin-top:2px">${f1(pctHist)}% da área</div>
-        <div style="font-size:9px;color:#fdba74;margin-top:4px">Área consolidada — Art. 61-A</div>
-      </div>
-      <div style="padding:10px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio)">
-        <div style="font-size:9px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">📅 Anual 2008–hoje</div>
-        <div style="font-size:18px;font-weight:700;color:#dc2626">${f2(anual.totalHa)} ha</div>
-        <div style="font-size:10px;color:#991b1b;margin-top:2px">${f1(pctAnual)}% da área</div>
-        <div style="font-size:9px;color:#fca5a5;margin-top:4px">${d.anosAnual.length} ano(s) com registro</div>
-      </div>
-    </div>
-    ${d.anosAnual.length?`
-    <div style="padding:10px 12px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);margin-bottom:10px">
-      <div style="font-size:10px;font-weight:700;color:var(--cinza-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Desmatamento anual — colorido por conformidade CF</div>
-      <div style="font-size:9px;color:var(--cinza-400);margin-bottom:8px">✅ autorizado · 🟠 irregular · 🔴 a verificar/ilegal · ⚠️ = foco no mesmo ano</div>
-      ${barrasAnos}
-    </div>`:''}`}
-
-    <!-- Focos de calor renderizados por _htmlFocosSection abaixo -->
-
-    <!-- Metadados -->
-    <div style="padding:8px 10px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);margin-bottom:10px;font-size:11px">
-      <div style="display:flex;justify-content:space-between;padding:2px 0">
-        <span style="color:var(--cinza-500)">Polígonos pré-2008 intersectados</span>
-        <strong>${historico.nIntersect} / ${d.nFeaturesHistorico}</strong>
-      </div>
-      <div style="display:flex;justify-content:space-between;padding:2px 0">
-        <span style="color:var(--cinza-500)">Polígonos anuais intersectados</span>
-        <strong>${anual.nIntersect} / ${d.nFeaturesAnual}</strong>
-      </div>
-      <div style="display:flex;justify-content:space-between;padding:2px 0">
-        <span style="color:var(--cinza-500)">Base SINAFLOR (ASVs)</span>
-        <strong>${d.asvBase?`${d.asvList.length} registro(s)`:'⚠️ não carregada'}</strong>
-      </div>
-    </div>
-
-    <!-- Aviso precisão -->
-    <div style="padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--raio);font-size:10px;color:#92400e;line-height:1.5;margin-bottom:10px">
-      ⚠️ <strong>Precisão:</strong> Dados PRODES têm resolução de 30m (Landsat/Sentinel-2). Margem de erro de 5–15%. Para uso oficial consulte o INPE diretamente.
-    </div>
-
-    <!-- Exibir no mapa -->
-    <div style="padding:8px 10px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);margin-bottom:10px">
-      <div style="font-size:10px;font-weight:700;color:var(--cinza-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">🗺 Exibir no mapa</div>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0;border-bottom:1px solid var(--cinza-100)">
-        <input type="checkbox" id="prodes-toggle-anual" style="accent-color:#dc2626;width:13px;height:13px;cursor:pointer"
-          onchange="_toggleProdesCarLayer('anual',this.checked)">
-        <div style="width:12px;height:12px;background:#dc2626;border-radius:2px;flex-shrink:0;opacity:.85"></div>
-        <span style="font-size:11px;color:var(--cinza-700);flex:1">Desmatamento anual (2008–hoje) — colorido por CF</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0;border-bottom:1px solid var(--cinza-100)">
-        <input type="checkbox" id="prodes-toggle-hist" style="accent-color:#c2410c;width:13px;height:13px;cursor:pointer"
-          onchange="_toggleProdesCarLayer('hist',this.checked)">
-        <div style="width:12px;height:12px;background:#c2410c;border-radius:2px;flex-shrink:0;opacity:.85"></div>
-        <span style="font-size:11px;color:var(--cinza-700);flex:1">Acumulado pré-2008 (área consolidada)</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0">
-        <input type="checkbox" id="prodes-toggle-focos" style="accent-color:#f97316;width:13px;height:13px;cursor:pointer"
-          onchange="_toggleProdesCarLayer('focos',this.checked)">
-        <div style="width:12px;height:12px;background:#f97316;border-radius:50%;flex-shrink:0;opacity:.9"></div>
-        <span style="font-size:11px;color:var(--cinza-700);flex:1">Focos de calor</span>
-        ${focosExt?.recentes?.total?`<span style="font-size:9px;color:#f97316;font-weight:600">${focosExt.recentes.total} recentes</span>`:''}
-      </label>
-    </div>
-
-    <!-- Focos de Calor -->
-    ${_htmlFocosSection(focosExt, d)}
-
-    <div style="text-align:center;margin-top:4px">
-      <a href="https://terrabrasilis.dpi.inpe.br/app/dashboard/deforestation/biomes/amazon/increments"
-         target="_blank" style="font-size:10px;color:#2563eb;text-decoration:none">
-        📊 Ver painel oficial PRODES/INPE →
-      </a>
-    </div>
-  </div>`;
-}
-
-function _toggleProdesCarLayer(tipo, ativo){
-  if(_prodesCarLayers[tipo]){ mapaL.removeLayer(_prodesCarLayers[tipo]); _prodesCarLayers[tipo]=null; }
-  if(!ativo) return;
-  const cod   = _carAbertoCod;
-  const dados = cod ? _carProdesCache.get(cod) : null;
-  if(!dados||dados.erro){
-    toast('Dados PRODES não carregados — acesse a aba 🌳 PRODES primeiro.','warning');
-    const el=document.getElementById(`prodes-toggle-${tipo}`); if(el) el.checked=false; return;
-  }
-
-  if(tipo==='focos'){
-    // Usa pontos históricos do Supabase; fallback para NRT FIRMS
-    const pts = dados.focos?.pontos||[];
-    if(!pts.length){
-      toast('Nenhum foco de calor registrado neste imóvel.','info');
-      const el=document.getElementById('prodes-toggle-focos'); if(el) el.checked=false; return;
-    }
-    let carPoly;
-    if(_carAbertoFeat?.geometry) carPoly = _carAbertoFeat;
-    const markers = [];
-    for(const pt of pts){
-      try{
-        if(carPoly){
-          const p=turf.point([pt.lon,pt.lat]);
-          if(!turf.booleanPointInPolygon(p, carPoly)) continue;
-        }
-        const m = L.circleMarker([pt.lat, pt.lon],{
-          radius:5, fillColor:'#f97316', fillOpacity:0.85,
-          color:'#9a3412', weight:1,
-        });
-        const dt = pt.data_hora ? new Date(pt.data_hora).toLocaleDateString('pt-BR') : pt.ano||'—';
-        m.bindTooltip(`🔥 <strong>Foco de calor</strong><br>Data: ${dt}<br>Satélite: ${pt.satelite||'—'}<br>Fonte: ${pt.fonte||'—'}`,{sticky:true});
-        markers.push(m);
-      }catch(_){}
-    }
-    if(!markers.length){
-      toast('Nenhum foco de calor dentro do polígono deste imóvel.','info');
-      const el=document.getElementById('prodes-toggle-focos'); if(el) el.checked=false; return;
-    }
-    _prodesCarLayers.focos = L.layerGroup(markers).addTo(mapaL);
-    return;
-  }
-
-  const src   = tipo==='anual' ? dados.anual : dados.historico;
-  const feats = src.geojsonFeatures||[];
-  if(!feats.length){
-    toast('Nenhum polígono PRODES neste imóvel.','info');
-    const el=document.getElementById(`prodes-toggle-${tipo}`); if(el) el.checked=false; return;
-  }
-
-  // Camada das manchas: cor por conformidade CF + hover com a classificação
-  // legal, borda reforçada (weight 2) para delimitar cada mancha.
-  const manchas = L.geoJSON({type:'FeatureCollection',features:feats},{
-    style(feat){
-      const clf = feat.properties?.clf;
-      if(tipo==='anual' && clf){
-        const cor = clf.cor||'#dc2626';
-        return {fillColor:cor, fillOpacity:0.5, color:cor, weight:2, opacity:1};
-      }
-      const corFill   = tipo==='anual'?'#dc2626':'#c2410c';
-      const corStroke = tipo==='anual'?'#7f1d1d':'#7c2d12';
-      return {fillColor:corFill, fillOpacity:0.5, color:corStroke, weight:2, opacity:1};
-    },
-    onEachFeature(feat,layer){
-      const pr = feat.properties||{};
-      const ha = Number(pr.ha_calc||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
-      const clf = pr.clf;
-      layer.bindTooltip(
-        `<strong>PRODES ${tipo==='anual'?'Anual':'Pré-2008'}</strong><br>`+
-        `Ano: ${pr.ano||'—'}<br>Área: ${ha} ha`+
-        (clf?`<br>${clf.label} — ${clf.art}`:''),
-        {sticky:true}
-      );
-    }
-  });
-  // Camada-rótulo (invisível, não-interativa): ano permanente nas manchas ≥ 1 ha,
-  // sem tirar o hover da camada de baixo (pointer-events desligado).
-  const grandes = feats.filter(f => Number(f.properties?.ha_calc||0) >= 1);
-  const rotulos = L.geoJSON({type:'FeatureCollection',features:grandes},{
-    interactive:false,
-    style(){ return {stroke:false, fill:false, opacity:0, fillOpacity:0}; },
-    onEachFeature(feat,layer){
-      layer.bindTooltip(String(feat.properties?.ano||''), {permanent:true, direction:'center', className:'prodes-ano-label', interactive:false});
-      layer.on('add', ()=>layer.openTooltip());
-    }
-  });
-  _prodesCarLayers[tipo] = L.featureGroup([manchas, rotulos]).addTo(mapaL);
-}
-
-function _limparProdesCarLayers(){
-  ['anual','hist','focos'].forEach(t=>{ if(_prodesCarLayers[t]){ mapaL.removeLayer(_prodesCarLayers[t]); _prodesCarLayers[t]=null; } });
-}
-
-// ── Aba Estilo ────────────────────────────────────────────────────────────
-function _htmlCarEstilo(f){
-  if(!f) return '<div style="padding:24px;text-align:center;color:var(--cinza-400);font-size:12px">Selecione um imóvel primeiro</div>';
-  const cod=f.properties?.cod_imovel;
-  const custom=_carMarcados.get(cod)||{};
-  const corBase=_carCor(_carStatusKey(f.properties?.condicao));
-  const fill=custom.fill_color||corBase;
-  const fo=custom.fill_opacity!=null?Math.round(custom.fill_opacity*100):18;
-  const stroke=custom.stroke_color||corBase;
-  const sw=custom.stroke_width!=null?custom.stroke_width:1.5;
-  const podeRepetir=_carUltimoEstilo&&_carUltimoEstilo.cod_imovel!==cod;
-  return `
-  ${podeRepetir?`<div style="margin-bottom:12px;padding:9px 12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--raio);display:flex;align-items:center;gap:8px">
-    <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#7c3aed">🎨 Repetir estilo anterior</div>
-    <div style="font-size:10px;color:#9ca3af">Preench. <span style="font-family:monospace">${_carUltimoEstilo.fill_color||'—'}</span> · Borda <span style="font-family:monospace">${_carUltimoEstilo.stroke_color||'—'}</span></div></div>
-    <button onclick="_aplicarUltimoEstiloCAR()" style="font-size:11px;border:1px solid #7c3aed;color:#7c3aed;background:#fff;border-radius:var(--raio);padding:4px 10px;cursor:pointer">Aplicar</button>
-  </div>`:''}
-  <div style="padding:0 0 10px;font-size:11px;color:var(--cinza-500);line-height:1.5">Personalize a aparência. Visível para todos os usuários.</div>
-  <div class="car-style-row"><span class="car-style-lbl">Preenchimento</span><input type="color" value="${fill}" id="cs-fill" style="width:28px;height:22px;border:1px solid var(--borda);border-radius:4px;cursor:pointer" oninput="_previewCarEstilo()"></div>
-  <div class="car-style-row"><span class="car-style-lbl">Opacidade</span><input type="range" min="0" max="100" step="5" value="${fo}" id="cs-fo" class="car-style-slider" oninput="_previewCarEstilo();this.nextElementSibling.textContent=this.value+'%'"><span class="car-style-val">${fo}%</span></div>
-  <div class="car-style-row" style="margin-top:8px"><span class="car-style-lbl">Borda (cor)</span><input type="color" value="${stroke}" id="cs-stroke" style="width:28px;height:22px;border:1px solid var(--borda);border-radius:4px;cursor:pointer" oninput="_previewCarEstilo()"></div>
-  <div class="car-style-row"><span class="car-style-lbl">Espessura</span><input type="range" min="0.5" max="6" step="0.5" value="${sw}" id="cs-sw" class="car-style-slider" oninput="_previewCarEstilo();this.nextElementSibling.textContent=this.value+'px'"><span class="car-style-val">${sw}px</span></div>
-  <div style="display:flex;gap:7px;margin-top:14px">
-    <button onclick="salvarCarEstilo()" class="btn btn-primary" style="font-size:12px;flex:1">💾 Salvar estilo</button>
-    <button onclick="restaurarCarEstilo()" class="btn btn-outline" style="font-size:12px;flex:1">↩ Restaurar</button>
-  </div>`;
-}
-function _aplicarUltimoEstiloCAR(){
-  if(!_carUltimoEstilo) return;
-  const u=_carUltimoEstilo;
-  const fo=Math.round((u.fill_opacity??0.18)*100);
-  const fillEl=document.getElementById('cs-fill');
-  const foEl=document.getElementById('cs-fo');
-  const strokeEl=document.getElementById('cs-stroke');
-  const swEl=document.getElementById('cs-sw');
-  if(fillEl&&u.fill_color)   fillEl.value=u.fill_color;
-  if(foEl){ foEl.value=fo; foEl.nextElementSibling&&(foEl.nextElementSibling.textContent=fo+'%'); }
-  if(strokeEl&&u.stroke_color) strokeEl.value=u.stroke_color;
-  if(swEl){ swEl.value=u.stroke_width??1.5; swEl.nextElementSibling&&(swEl.nextElementSibling.textContent=(u.stroke_width??1.5)+'px'); }
-  _previewCarEstilo();
-}
-function _previewCarEstilo(){
-  if(!_carAbertoFeat) return;
-  const cod=_carAbertoFeat.properties?.cod_imovel;
-  const cur=_carMarcados.get(cod)||{};
-  const prev={...cur,
-    fill_color:document.getElementById('cs-fill')?.value||cur.fill_color,
-    fill_opacity:(document.getElementById('cs-fo')?.value||18)/100,
-    stroke_color:document.getElementById('cs-stroke')?.value||cur.stroke_color,
-    stroke_width:parseFloat(document.getElementById('cs-sw')?.value||1.5),
-  };
-  _carLayer?.eachLayer(l=>{
-    if(l.feature?.properties?.cod_imovel!==cod) return;
-    _carMarcados.set(cod,prev);
-    l.setStyle(_estiloCAR(l.feature,false,_carSelecionado===l));
-  });
-}
-async function salvarCarEstilo(){
-  if(!_carAbertoFeat) return;
-  const cod=_carAbertoFeat.properties?.cod_imovel;
-  const p=_carAbertoFeat.properties||{};
-  const payload={cod_imovel:cod,area:parseFloat(p.area)||null,municipio:p.municipio||null,condicao:p.condicao||null,
-    fill_color:document.getElementById('cs-fill')?.value||null,
-    fill_opacity:(document.getElementById('cs-fo')?.value||18)/100,
-    stroke_color:document.getElementById('cs-stroke')?.value||null,
-    stroke_width:parseFloat(document.getElementById('cs-sw')?.value||1.5),
-    atualizado_em:new Date().toISOString()};
-  const {error}=await db.from('car_marcados').upsert(payload,{onConflict:'cod_imovel'});
-  if(error){ toast('Erro ao salvar: '+error.message,'error'); return; }
-  _carMarcados.set(cod,payload);
-  _carUltimoEstilo={fill_color:payload.fill_color,fill_opacity:payload.fill_opacity,stroke_color:payload.stroke_color,stroke_width:payload.stroke_width,cod_imovel:cod};
-  _atualizarLayerCAR(cod);
-  _atualizarBtnMarcar();
-  _atualizarContadorPins();
-  _renderCarDetBody();
-  toast('Estilo salvo!','success');
-}
-async function restaurarCarEstilo(){
-  if(!_carAbertoFeat) return;
-  const cod=_carAbertoFeat.properties?.cod_imovel;
-  _carMarcados.delete(cod);
-  await db.from('car_marcados').delete().eq('cod_imovel',cod);
-  _atualizarLayerCAR(cod);
-  _renderCarDetBody();
-  _atualizarBtnMarcar();
-  _atualizarContadorPins();
-  toast('Estilo restaurado ao padrão','info');
-}
-
-// ── Aba Marcados ──────────────────────────────────────────────────────────
-function _htmlCarMarcados(){
-  const lista=[..._carMarcados.entries()];
-  if(!lista.length) return `<div style="padding:32px 16px;text-align:center;color:var(--cinza-400)">
-    <div style="font-size:32px;margin-bottom:8px">📌</div>
-    <div style="font-size:13px;font-weight:600;margin-bottom:4px">Nenhum imóvel marcado</div>
-    <div style="font-size:11px">Abra um imóvel e clique em 📌 Marcar</div></div>`;
-  const f2=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
-  const areaTot=lista.reduce((s,[,r])=>s+(parseFloat(r.area)||0),0);
-  return `
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 10px;border-bottom:1px solid var(--borda);margin-bottom:4px">
-    <span style="font-size:12px;font-weight:600;color:var(--cinza-700)">${lista.length} marcado(s) · ${f2(areaTot)} ha</span>
-    <button onclick="limparTodosMarcados()" style="font-size:11px;color:#dc2626;border:1px solid #fca5a5;background:#fff;border-radius:var(--raio);padding:3px 10px;cursor:pointer">🗑 Limpar</button>
-  </div>
-  ${lista.map(([cod,r])=>`
-  <div class="car-pin-item" onclick="irParaCAR('${escHtml(cod)}')">
-    <div style="width:10px;height:10px;border-radius:50%;background:#7c3aed;border:2px solid #c4b5fd;flex-shrink:0"></div>
-    <div style="flex:1;min-width:0">
-      <div style="font-size:11px;font-weight:600;color:var(--cinza-800);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(cod)}">${escHtml(cod.slice(-12))}…</div>
-      <div style="font-size:10px;color:var(--cinza-500)">${escHtml(r.municipio||'—')} · ${f2(r.area)} ha</div>
-    </div>
-    <button onclick="event.stopPropagation();desmarcarCAR('${escHtml(cod)}')"
-      style="font-size:11px;padding:2px 7px;border:1px solid #fca5a5;border-radius:4px;background:#fff;color:#dc2626;cursor:pointer;flex-shrink:0">✕</button>
-  </div>`).join('')}
-  <div style="padding:10px 0 4px;font-size:11px;color:var(--cinza-400);text-align:center;border-top:1px solid var(--cinza-100);margin-top:6px">Clique em um item para centralizar no mapa</div>`;
-}
-
-// ── Marcação ──────────────────────────────────────────────────────────────
-async function toggleMarcarCAR(){
-  if(!_carAbertoFeat) return;
-  const cod=_carAbertoFeat.properties?.cod_imovel;
-  if(_carMarcados.has(cod)){ await desmarcarCAR(cod); return; }
-  const p=_carAbertoFeat.properties||{};
-  const payload={cod_imovel:cod,area:parseFloat(p.area)||null,municipio:p.municipio||null,condicao:p.condicao||null,atualizado_em:new Date().toISOString()};
-  const {error}=await db.from('car_marcados').upsert(payload,{onConflict:'cod_imovel'});
-  if(error){ toast('Erro: '+error.message,'error'); return; }
-  _carMarcados.set(cod,payload);
-  _atualizarLayerCAR(cod);
-  _atualizarBtnMarcar();
-  _atualizarContadorPins();
-  if(_carDetAba==='marcados') _renderCarDetBody();
-  toast('Imóvel marcado!','success');
-}
-async function desmarcarCAR(cod){
-  const {error}=await db.from('car_marcados').delete().eq('cod_imovel',cod);
-  if(error){ toast('Erro: '+error.message,'error'); return; }
-  _carMarcados.delete(cod);
-  _atualizarLayerCAR(cod);
-  if(cod===_carAbertoCod) _atualizarBtnMarcar();
-  _atualizarContadorPins();
-  if(_carDetAba==='marcados') _renderCarDetBody();
-  toast('Marcação removida','info');
-}
-async function limparTodosMarcados(){
-  if(!confirm(`Remover todos os ${_carMarcados.size} imóveis marcados?`)) return;
-  const {error}=await db.from('car_marcados').delete().neq('cod_imovel','__nenhum__');
-  if(error){ toast('Erro: '+error.message,'error'); return; }
-  const cods=[..._carMarcados.keys()];
-  _carMarcados.clear();
-  cods.forEach(c=>_atualizarLayerCAR(c));
-  _atualizarBtnMarcar();
-  _atualizarContadorPins();
-  _renderCarDetBody();
-  toast('Todos os marcados foram removidos','info');
-}
-function irParaCAR(cod){
-  if(!_carLayer) return;
-  let found=null;
-  _carLayer.eachLayer(l=>{ if(!found&&l.feature?.properties?.cod_imovel===cod) found=l; });
-  if(!found){ toast('Este imóvel está fora do filtro atual','warning'); return; }
-  try{ mapaL.fitBounds(found.getBounds(),{maxZoom:17,padding:[30,30]}); }catch(_){}
-  _selecionarCAR(found.feature,found);
-}
-function _atualizarLayerCAR(cod){
-  if(!_carLayer) return;
-  _carLayer.eachLayer(l=>{
-    if(l.feature?.properties?.cod_imovel!==cod) return;
-    l.setStyle(_estiloCAR(l.feature,false,_carSelecionado===l));
-  });
-}
-function _atualizarBtnMarcar(){
-  const cod=_carAbertoFeat?.properties?.cod_imovel;
-  const marcado=cod&&_carMarcados.has(cod);
-  const btnFoot=document.getElementById('btn-car-marcar');
-  const btnHdr=document.getElementById('btn-car-pin-hdr');
-  if(btnFoot){ btnFoot.textContent=marcado?'📌 Desmarcar':'📌 Marcar'; btnFoot.classList.toggle('btn-car-marcado',!!marcado); }
-  if(btnHdr) btnHdr.style.background=marcado?'#7c3aed':'rgba(255,255,255,.15)';
-}
-
-// ── Análise em lote: diagnóstico + PRODES + marcar de todos os carregados ──
-// Popula _carDiagCache/_carProdesCache/_carFocosCache de cada imóvel e marca
-// todos, para que o relatório consolidado ("Todos os marcados") saia completo.
-let _analiseLoteCancel = false;
-
-async function analisarMarcarTodosCAR(){
-  const feats = (_carFeatures||[]).filter(f => f?.properties?.cod_imovel && f.geometry);
-  if(!feats.length){ toast('Nenhum imóvel CAR carregado para analisar.','warning'); return; }
-  if(feats.length > 30 && !confirm(
-      `Você vai analisar e marcar ${feats.length} imóveis.\n\n`+
-      `Isso faz consultas de PRODES e focos ao SICAR para cada um e pode levar alguns minutos. Continuar?`)){
-    return;
-  }
-  _analiseLoteCancel = false;
-  _abrirProgressoAnalise(feats.length);
-
-  const processados = [];
-  let concluidos = 0;
-  let idx = 0;
-  const CONC = 3; // imóveis em paralelo (PRODES é a parte de rede)
-
-  async function worker(){
-    while(idx < feats.length && !_analiseLoteCancel){
-      const f = feats[idx++];
-      try{
-        await _iniciarDiagnosticoCAR(f); // local (turf) → _carDiagCache
-        await _iniciarProdesCAR(f);      // rede → _carProdesCache + _carFocosCache
-      }catch(e){ /* falha de um imóvel não interrompe o lote */ }
-      processados.push(f);
-      concluidos++;
-      _atualizarProgressoAnalise(concluidos, feats.length);
-    }
-  }
-  await Promise.all(Array.from({length: Math.min(CONC, feats.length)}, worker));
-
-  // Marca todos os imóveis processados (upsert em lote)
-  if(processados.length) await _marcarTodosCAR(processados);
-
-  _fecharProgressoAnalise();
-  if(_analiseLoteCancel){
-    toast(`Análise interrompida em ${concluidos}/${feats.length}. Os processados já estão marcados.`,'warning');
-  }else{
-    toast(`${feats.length} imóveis analisados e marcados. Gere o relatório "Todos os marcados".`,'success');
-  }
-}
-
-async function _marcarTodosCAR(feats){
-  const agora = new Date().toISOString();
-  const novos = feats.filter(f => { const c=f.properties?.cod_imovel; return c && !_carMarcados.has(c); });
-  if(novos.length){
-    const payload = novos.map(f => { const p=f.properties||{}; return {
-      cod_imovel: p.cod_imovel,
-      area: parseFloat(p.area)||null,
-      municipio: p.municipio||null,
-      condicao: p.condicao||null,
-      atualizado_em: agora,
-    }; });
-    const { error } = await db.from('car_marcados').upsert(payload,{onConflict:'cod_imovel'});
-    if(error){ toast('Erro ao marcar imóveis: '+error.message,'error'); return; }
-    payload.forEach(r => _carMarcados.set(r.cod_imovel, r));
-  }
-  if(_carLayer) _aplicarCamadaCAR();
-  _atualizarContadorPins();
-  _atualizarBtnMarcar();
-  if(_carDetAba==='marcados') _renderCarDetBody();
-}
-
-function _abrirProgressoAnalise(total, titulo, subtitulo){
-  document.getElementById('analise-prog-overlay')?.remove();
-  const el = document.createElement('div');
-  el.id = 'analise-prog-overlay';
-  el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;font-family:DM Sans,system-ui,sans-serif';
-  el.innerHTML = `<div style="background:#fff;border-radius:12px;width:360px;max-width:92vw;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
-    <h3 style="margin:0 0 4px;font-size:14px;color:#0A1A0F">${escHtml(titulo||'🔬 Analisando imóveis CAR')}</h3>
-    <p style="margin:0 0 12px;font-size:12px;color:#6b7280">${escHtml(subtitulo||'Rodando diagnóstico e PRODES de cada imóvel…')}</p>
-    <div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden">
-      <div id="analise-prog-bar" style="height:100%;width:0%;background:#2D6A4F;transition:width .2s"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-      <span id="analise-prog-txt" style="font-size:12px;color:#374151;font-weight:600">0 / ${total}</span>
-      <button onclick="_cancelarAnaliseLote()" style="font-size:12px;padding:5px 12px;border:1px solid #fca5a5;background:#fff;color:#dc2626;border-radius:6px;cursor:pointer">Cancelar</button>
-    </div>
-  </div>`;
-  document.body.appendChild(el);
-}
-function _atualizarProgressoAnalise(n, total){
-  const bar = document.getElementById('analise-prog-bar');
-  const txt = document.getElementById('analise-prog-txt');
-  if(bar) bar.style.width = (total ? Math.round(n/total*100) : 0)+'%';
-  if(txt) txt.textContent = `${n} / ${total}`;
-}
-function _fecharProgressoAnalise(){ document.getElementById('analise-prog-overlay')?.remove(); }
-function _cancelarAnaliseLote(){
-  _analiseLoteCancel = true;
-  const t = document.getElementById('analise-prog-txt');
-  if(t) t.textContent += ' (cancelando…)';
-}
-
-// ── Abrir / fechar painel ─────────────────────────────────────────────────
-async function abrirDetalhesCAR(f){
-  _limparProdesCarLayers();
-  fecharProdesZona();
-  _carAbertoFeat=f;
-  _carAbertoCod=f.properties?.cod_imovel;
-  const panel=document.getElementById('car-det-panel'); if(!panel) return;
-  const cod=document.getElementById('car-det-codigo');
-  const lnk=document.getElementById('car-det-link-sicar');
-  if(cod) cod.textContent=_carAbertoCod||'—';
-  if(_carDetAba==='marcados') _carDetAba='atributos';
-  _atualizarAbas();
-  _renderCarDetBody();
-  _atualizarBtnMarcar();
-  if(lnk&&_carAbertoCod)
-    lnk.href=`https://consultapublica.car.gov.br/publico/imoveis/index?idImovel=${encodeURIComponent(_carAbertoCod)}`;
-  panel.classList.add('aberto');
-  // Busca dados enriquecidos (Supabase) em segundo plano
-  if(_carDetAba==='atributos'){
-    await _buscarDadosLocais(_carAbertoCod);
-    if(_carAbertoCod===f.properties?.cod_imovel && _carDetAba==='atributos') _renderCarDetBody();
-  }
-}
-function fecharDetalhesCAR(){
-  document.getElementById('car-det-panel')?.classList.remove('aberto');
-  if(_carSelecionado){
-    try{ _carSelecionado.setStyle(_estiloCAR(_carSelecionado.feature||{properties:{}},false,false)); }catch(_){}
-    _carSelecionado=null;
-  }
-  _carAbertoFeat=null; _carAbertoCod=null;
-  _limparProdesCarLayers();
-  if(_focosLayer){ mapaL.removeLayer(_focosLayer); _focosLayer=null; }
-}
-
-// ── Resize do painel ──────────────────────────────────────────────────────
-(function _iniciarResizeCAR(){
-  const handle=document.getElementById('car-resize-handle');
-  if(!handle) return setTimeout(_iniciarResizeCAR,300);
-  const panel=document.getElementById('car-det-panel');
-  let dragging=false, startX=0, startW=0;
-  const saved=parseInt(localStorage.getItem(CAR_WIDTH_KEY));
-  if(saved&&saved>=280&&saved<=680) panel.style.width=saved+'px';
-  handle.addEventListener('mousedown',e=>{ dragging=true; startX=e.clientX; startW=panel.offsetWidth; handle.classList.add('dragging'); e.preventDefault(); });
-  document.addEventListener('mousemove',e=>{ if(!dragging) return; const w=Math.max(280,Math.min(680,startW-(e.clientX-startX))); panel.style.width=w+'px'; });
-  document.addEventListener('mouseup',()=>{ if(!dragging) return; dragging=false; handle.classList.remove('dragging'); localStorage.setItem(CAR_WIDTH_KEY,panel.offsetWidth); _prefsAgendarSalvamento(); });
-}());
-
-// ══════════════════════════════════════════════════════════════
-// ANÁLISE PRODES DAS ZONAS DE MANEJO
-// Reaproveita /api/prodes-proxy + turf (mesmo motor do CAR), mas com
-// enquadramento pela regra da própria zona (SNUC/Plano de Manejo) — sem
-// Reserva Legal / Código Florestal, que valem só para o imóvel rural.
-// ══════════════════════════════════════════════════════════════
-const _ZONA_GRUPO_PROTECAO = new Set(['ZI','ZP','ZOC','ZUP','ZUE','ZUC']);
-const _ZONA_GRUPO_USO      = new Set(['ZEX','ZPR','ZPO','ZOT']);
-
-function _enquadrarZona(cod){
-  if(_ZONA_GRUPO_PROTECAO.has(cod)) return {
-    nivel:'grave', cor:'#dc2626', rotulo:'🔴 Supressão irregular',
-    texto:'Zona de proteção — a supressão de vegetação é, em regra, vedada. O desmatamento detectado tende a ser irregular e sujeito a apuração.' };
-  if(_ZONA_GRUPO_USO.has(cod)) return {
-    nivel:'atencao', cor:'#d97706', rotulo:'🟠 Verificar autorização',
-    texto:'Zona de uso sustentável — o uso é permitido, mas o PRODES detecta corte raso. Supressão sem plano de manejo aprovado é irregular.' };
-  if(cod==='ZOA') return {
-    nivel:'regulado', cor:'#ca8a04', rotulo:'🟡 Uso regulado',
-    texto:'Zona de amortecimento — atividades reguladas. Avaliar se a supressão respeitou as normas do entorno (APP/RL e Código Florestal).' };
-  return { nivel:'neutro', cor:'#6b7280', rotulo:'Sem enquadramento definido',
-    texto:'Tipo de zona sem regra específica cadastrada — avaliar caso a caso pelo Plano de Manejo.' };
-}
-
-// Chave de cache estável por feição (uc + código + bbox arredondado)
-function _zonaKey(f){
-  const p = f.properties||{};
-  let bb = '';
-  try{ bb = turf.bbox(f).map(n=>n.toFixed(3)).join(','); }catch(_){}
-  return `${p.uc_nome||''}::${p.zona_codigo||''}::${bb}`;
-}
-
-// Soma o desmatamento (ha) que cai dentro do polígono da zona, por ano
-function _prodesIntersectZona(poly, features){
-  const porAno = {}; let totalHa = 0; let nIntersect = 0;
-  const geojsonFeatures = [];
-  for(const feat of (features||[])){
-    if(!feat.geometry) continue;
-    try{
-      const inter = turf.intersect(poly, feat);
-      if(!inter) continue;
-      const ha = turf.area(inter)/10000;
-      if(ha < 0.01) continue;
-      const ano = String(feat.properties?.year||feat.properties?.ano
-        ||feat.properties?.data_detec?.slice(0,4)||'N/D');
-      porAno[ano] = (porAno[ano]||0) + ha;
-      totalHa += ha; nIntersect++;
-      geojsonFeatures.push({...inter, properties:{...feat.properties, ha_calc:ha, ano}});
-    }catch(_){}
-  }
-  return { porAno, totalHa, nIntersect, geojsonFeatures };
-}
-
-async function _fetchProdesZona(f){
-  if(!f?.geometry) return { erro:'Geometria inválida para esta zona.' };
-  if(typeof turf==='undefined' || typeof turf.bbox!=='function')
-    return { erro:'Biblioteca de cálculo espacial (Turf) indisponível. Recarregue a página.' };
-  try{
-    const bb = turf.bbox(f);
-    const bbox = [bb[0]-0.005, bb[1]-0.005, bb[2]+0.005, bb[3]+0.005];
-    const [prodesRes, focosRes] = await Promise.allSettled([
-      fetch('/api/prodes-proxy', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ bbox }), signal: AbortSignal.timeout(45000),
-      }).then(r=>r.json()),
-      _fetchFocosCAR(bbox),
-    ]);
-
-    const json = prodesRes.status==='fulfilled' ? prodesRes.value : null;
-    if(!json || json.error) throw new Error(json?.error || 'Erro PRODES');
-
-    const areaZona = parseFloat(String(f.properties?.hectares||'').replace(',','.')) || turf.area(f)/10000;
-    const anual     = _prodesIntersectZona(f, json.anual?.features);
-    const historico = _prodesIntersectZona(f, json.historico?.features);
-    const totalGeral = anual.totalHa + historico.totalHa;
-    const anosAnual  = Object.keys(anual.porAno).sort();
-    const nFeaturesAnual     = json.anual?.features?.length||0;
-    const nFeaturesHistorico = json.historico?.features?.length||0;
-    // Teto do proxy (MAX_FEAT=2000): sinaliza subestimativa em zonas grandes
-    const truncado = nFeaturesAnual>=2000 || nFeaturesHistorico>=2000;
-    const focosData = focosRes.status==='fulfilled' ? focosRes.value
-      : { historico:[], recentes:{total:0,focos:[]} };
-
-    return { anual, historico, totalGeral, anosAnual, areaZona,
-      nFeaturesAnual, nFeaturesHistorico, truncado, focos: focosData };
-  }catch(e){
-    const msg = e.name==='TimeoutError'
-      ? 'Tempo limite atingido — o servidor INPE pode estar lento. Tente novamente.'
-      : (e.message||'Erro ao consultar PRODES.');
-    return { erro: msg, link:'https://terrabrasilis.dpi.inpe.br' };
-  }
-}
-
-// ── Abrir / fechar painel da zona ─────────────────────────────────────────
-function analisarProdesZona(zid){
-  const f = _zonaFeatRegistro.get(zid);
-  if(!f){ toast('Zona não encontrada — reabra o popup e tente de novo.','warning'); return; }
-  try{ mapaL.closePopup(); }catch(_){}
-  abrirProdesZona(f);
-}
-
-function abrirProdesZona(f){
-  if(!f) return;
-  _limparProdesZonaLayers();
-  // fecha o painel do CAR para não sobrepor
-  document.getElementById('car-det-panel')?.classList.remove('aberto');
-  _zonaProdesFeatAtual = f;
-  const p = f.properties||{};
-  const meta = _zonaMeta(p.zona_codigo, p._corCamada);
-  const panel = document.getElementById('zona-prodes-panel'); if(!panel) return;
-  const tit = document.getElementById('zona-prodes-titulo');
-  const sub = document.getElementById('zona-prodes-sub');
-  if(tit) tit.innerHTML = `🗂 ${escHtml(p.zona_codigo||'')} — ${escHtml(meta.nome||p.zona_nome||'Zona')}`;
-  if(sub) sub.textContent = p.uc_nome||'';
-  panel.classList.add('aberto');
-  const bod = document.getElementById('zona-prodes-body');
-  const key = _zonaKey(f);
-  if(_zonaProdesCache.has(key)){
-    if(bod) bod.innerHTML = _htmlProdesZona(_zonaProdesCache.get(key), f);
-    return;
-  }
-  if(bod) bod.innerHTML = _htmlProdesZonaLoading();
-  _fetchProdesZona(f).then(d=>{
-    _zonaProdesCache.set(key, d);
-    if(_zonaProdesFeatAtual===f){
-      const b = document.getElementById('zona-prodes-body');
-      if(b) b.innerHTML = _htmlProdesZona(d, f);
-    }
-  });
-}
-
-function fecharProdesZona(){
-  document.getElementById('zona-prodes-panel')?.classList.remove('aberto');
-  _zonaProdesFeatAtual = null;
-  _limparProdesZonaLayers();
-}
-
-function _limparProdesZonaLayers(){
-  ['anual','hist','focos'].forEach(t=>{ if(_prodesZonaLayers[t]){ mapaL.removeLayer(_prodesZonaLayers[t]); _prodesZonaLayers[t]=null; } });
-}
-
-function _toggleProdesZonaLayer(tipo, ativo){
-  if(_prodesZonaLayers[tipo]){ mapaL.removeLayer(_prodesZonaLayers[tipo]); _prodesZonaLayers[tipo]=null; }
-  if(!ativo) return;
-  const f = _zonaProdesFeatAtual;
-  const d = f ? _zonaProdesCache.get(_zonaKey(f)) : null;
-  if(!d || d.erro){ toast('Dados PRODES não carregados.','warning'); const el=document.getElementById(`zprodes-toggle-${tipo}`); if(el) el.checked=false; return; }
-
-  if(tipo==='focos'){
-    const pts = d.focos?.recentes?.focos || [];
-    const markers = [];
-    for(const pt of pts){
-      const lat = pt.lat ?? pt.latitude, lon = pt.lon ?? pt.longitude;
-      if(lat==null || lon==null) continue;
-      try{ if(f?.geometry && !turf.booleanPointInPolygon(turf.point([lon,lat]), f)) continue; }catch(_){}
-      const m = L.circleMarker([lat,lon],{radius:5,fillColor:'#f97316',fillOpacity:0.85,color:'#9a3412',weight:1});
-      m.bindTooltip(`🔥 Foco · ${pt.acq_date||pt.ano||'—'}`,{sticky:true});
-      markers.push(m);
-    }
-    if(!markers.length){ toast('Nenhum foco recente dentro desta zona.','info'); const el=document.getElementById('zprodes-toggle-focos'); if(el) el.checked=false; return; }
-    _prodesZonaLayers.focos = L.layerGroup(markers).addTo(mapaL);
-    return;
-  }
-
-  const src = tipo==='anual' ? d.anual : d.historico;
-  const feats = src?.geojsonFeatures||[];
-  if(!feats.length){ toast('Nenhum polígono PRODES nesta zona.','info'); const el=document.getElementById(`zprodes-toggle-${tipo}`); if(el) el.checked=false; return; }
-  const corFill   = tipo==='anual'?'#dc2626':'#c2410c';
-  const corStroke = tipo==='anual'?'#7f1d1d':'#7c2d12';
-  // interactive:false → o clique atravessa a mancha e reabre o popup da zona
-  // (com o botão de análise), em vez de ser capturado por ela.
-  _prodesZonaLayers[tipo] = L.geoJSON({type:'FeatureCollection',features:feats},{
-    interactive: false,
-    style(){ return {fillColor:corFill,fillOpacity:0.5,color:corStroke,weight:2,opacity:1,dashArray:null}; },
-    onEachFeature(feat,layer){
-      const ano  = feat.properties?.ano || '—';
-      const haNum= Number(feat.properties?.ha_calc||0);
-      // Rótulo permanente do ano só nas manchas relevantes (≥ 1 ha) para não poluir
-      if(haNum >= 1){
-        layer.bindTooltip(String(ano), { permanent:true, direction:'center', className:'prodes-ano-label', interactive:false });
-        layer.on('add', ()=>layer.openTooltip());
-      }
-    }
-  }).addTo(mapaL);
-}
-
-function _htmlProdesZonaLoading(){
-  return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:220px;gap:12px;color:var(--cinza-500)">
-    <div style="width:28px;height:28px;border:3px solid #e5e7eb;border-top-color:#dc2626;border-radius:50%;animation:spin .8s linear infinite"></div>
-    <div style="font-size:13px;font-weight:600">Consultando PRODES/INPE…</div>
-    <div style="font-size:11px;color:var(--cinza-400);text-align:center;max-width:220px">Calculando o desmatamento dentro desta zona de manejo</div>
-  </div>`;
-}
-
-function _htmlProdesZona(d, f){
-  const p = f?.properties||{};
-  if(d?.erro) return `
-    <div style="padding:20px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio)">
-        <span style="font-size:20px;flex-shrink:0">⚠️</span>
-        <div>
-          <div style="font-size:12px;font-weight:600;color:#dc2626;margin-bottom:4px">Não foi possível obter os dados</div>
-          <div style="font-size:11px;color:#6b7280;line-height:1.5">${escHtml(d.erro)}</div>
-        </div>
-      </div>
-      ${d.link?`<a href="${d.link}" target="_blank" style="font-size:11px;color:#2563eb;text-align:center">Acessar TerraBrasilis →</a>`:''}
-      <button onclick="abrirProdesZona(_zonaProdesFeatAtual)" class="btn btn-outline" style="font-size:12px">🔄 Tentar novamente</button>
-    </div>`;
-
-  const f2 = n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
-  const f1 = n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
-  const pct = (v,t)=> t>0 ? v/t*100 : 0;
-  const anual     = d.anual||{totalHa:0,porAno:{},nIntersect:0,geojsonFeatures:[]};
-  const historico = d.historico||{totalHa:0,porAno:{},nIntersect:0,geojsonFeatures:[]};
-  const pctGeral = pct(d.totalGeral||0, d.areaZona||1);
-  const pctAnual = pct(anual.totalHa, d.areaZona||1);
-  const pctHist  = pct(historico.totalHa, d.areaZona||1);
-  const corGeral = pctGeral>15?'#dc2626':pctGeral>3?'#d97706':'#16a34a';
-  const semDados = (d.totalGeral||0) < 0.01;
-  const enq  = _enquadrarZona(p.zona_codigo);
-  const meta = _zonaMeta(p.zona_codigo, p._corCamada);
-
-  const maxAnualHa = Math.max(...Object.values(anual.porAno), 0.01);
-  const barrasAnos = d.anosAnual.map(ano=>{
-    const ha = anual.porAno[ano]; const w=(ha/maxAnualHa*100).toFixed(1);
-    return `<div style="display:flex;align-items:center;gap:6px;padding:3px 0">
-      <span style="font-size:10px;color:var(--cinza-500);width:32px;flex-shrink:0">${ano}</span>
-      <div style="flex:1;height:14px;background:#f3f4f6;border-radius:3px;overflow:hidden">
-        <div style="height:100%;width:${w}%;background:#dc2626;border-radius:3px"></div>
-      </div>
-      <span style="font-size:10px;font-weight:600;color:var(--cinza-700);width:60px;text-align:right">${f2(ha)} ha</span>
-    </div>`;
-  }).join('');
-
-  const focos = d.focos||{};
-  const focosHist = (focos.historico||[]).slice().sort((a,b)=>Number(a.ano)-Number(b.ano));
-  const totalFocos = focosHist.reduce((s,r)=>s+Number(r.total||0),0) + (focos.recentes?.total||0);
-  const anosProdes = new Set([...Object.keys(anual.porAno), ...Object.keys(historico.porAno)]);
-  const focosCorrel = focosHist.filter(r=>anosProdes.has(String(r.ano)));
-  // Gráfico de barras dos focos por ano (correlação c/ desmatamento em vermelho)
-  const maxFocos = Math.max(...focosHist.map(r=>Number(r.total||0)), 1);
-  const barrasFocos = focosHist.map(r=>{
-    const n = Number(r.total||0); const w=(n/maxFocos*100).toFixed(1);
-    const corr = anosProdes.has(String(r.ano));
-    const cor = corr ? '#ef4444' : '#f97316';
-    return `<div style="display:flex;align-items:center;gap:6px;padding:2px 0">
-      <span style="font-size:10px;color:var(--cinza-500);width:32px;flex-shrink:0">${r.ano}</span>
-      <div style="flex:1;height:13px;background:#f3f4f6;border-radius:3px;overflow:hidden">
-        <div style="height:100%;width:${w}%;background:${cor};border-radius:3px"></div>
-      </div>
-      <span style="font-size:10px;font-weight:600;color:var(--cinza-700);width:34px;text-align:right">${n.toLocaleString('pt-BR')}</span>
-      ${corr?`<span title="Desmatamento PRODES no mesmo ano" style="font-size:9px;color:#dc2626;width:12px">⚠</span>`:`<span style="width:12px"></span>`}
-    </div>`;
-  }).join('');
-
-  const verdict = semDados
-    ? `<div style="padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--raio);margin-bottom:10px">
-        <div style="font-size:12px;font-weight:700;color:#16a34a;margin-bottom:3px">✅ Sem desmatamento PRODES</div>
-        <div style="font-size:11px;color:#166534;line-height:1.5">Nenhum polígono de desmatamento do PRODES/INPE foi detectado dentro desta zona.</div>
-      </div>`
-    : `<div style="padding:12px;background:#fff;border:1px solid ${enq.cor}55;border-left:4px solid ${enq.cor};border-radius:var(--raio);margin-bottom:10px">
-        <div style="font-size:12px;font-weight:700;color:${enq.cor};margin-bottom:4px">${enq.rotulo}</div>
-        <div style="font-size:11px;color:#374151;line-height:1.5;margin-bottom:6px">${escHtml(enq.texto)}</div>
-        ${meta.base_legal?`<div style="font-size:10px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:6px;line-height:1.4"><span style="font-weight:700">⚖ Base:</span> ${escHtml(meta.base_legal)}</div>`:''}
-      </div>`;
-
-  return `<div style="padding:4px 0">
-    ${verdict}
-    ${d.truncado?`<div style="padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--raio);font-size:10px;color:#92400e;line-height:1.5;margin-bottom:10px">
-      ⚠️ <strong>Total subestimado:</strong> esta zona é grande e atingiu o limite de 2.000 polígonos por consulta ao INPE. O número abaixo é um piso — para o valor exato consulte o TerraBrasilis diretamente.
-    </div>`:''}
-
-    <div style="margin:0 0 10px;padding:14px;background:${semDados?'#f0fdf4':'#fef2f2'};border:1px solid ${semDados?'#86efac':'#fca5a5'};border-radius:var(--raio);text-align:center">
-      <div style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Total desmatado — PRODES/INPE</div>
-      <div style="font-size:28px;font-weight:700;color:${semDados?'#16a34a':corGeral};line-height:1.1">${f2(d.totalGeral)} ha</div>
-      <div style="font-size:12px;color:#6b7280;margin-top:2px">${f1(pctGeral)}% da zona (${f2(d.areaZona)} ha)</div>
-      <div style="height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:8px">
-        <div style="height:100%;width:${Math.min(100,pctGeral).toFixed(1)}%;background:${corGeral};border-radius:3px"></div>
-      </div>
-    </div>
-
-    ${semDados?'':`
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-      <div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:var(--raio)">
-        <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">🕰 Acumulado pré-2008</div>
-        <div style="font-size:18px;font-weight:700;color:#c2410c">${f2(historico.totalHa)} ha</div>
-        <div style="font-size:10px;color:#9a3412;margin-top:2px">${f1(pctHist)}% da zona</div>
-      </div>
-      <div style="padding:10px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio)">
-        <div style="font-size:9px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">📅 Anual 2008–hoje</div>
-        <div style="font-size:18px;font-weight:700;color:#dc2626">${f2(anual.totalHa)} ha</div>
-        <div style="font-size:10px;color:#991b1b;margin-top:2px">${f1(pctAnual)}% · ${d.anosAnual.length} ano(s)</div>
-      </div>
-    </div>
-    ${d.anosAnual.length?`<div style="padding:10px 12px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);margin-bottom:10px">
-      <div style="font-size:10px;font-weight:700;color:var(--cinza-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Desmatamento anual (ha)</div>
-      ${barrasAnos}
-    </div>`:''}`}
-
-    ${totalFocos?`<div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:var(--raio);margin-bottom:10px">
-      <div style="font-size:10px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">🔥 Focos de calor — INPE/FIRMS</div>
-      <div style="font-size:22px;font-weight:700;color:#ea580c;line-height:1.1">${totalFocos.toLocaleString('pt-BR')}</div>
-      <div style="font-size:10px;color:#9a3412">focos no entorno (jul–out, MODIS+VIIRS)${focosCorrel.length?` · <span style="color:#dc2626;font-weight:700">⚠ correlação c/ desmatamento em ${focosCorrel.length} ano(s)</span>`:''}</div>
-      ${barrasFocos?`<div style="margin-top:8px;border-top:1px solid #fed7aa;padding-top:8px">
-        <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Série histórica por ano · <span style="color:#ef4444">■</span> com desmatamento PRODES</div>
-        ${barrasFocos}
-      </div>`:''}
-    </div>`:''}
-
-    <div style="padding:8px 10px;background:var(--cinza-50);border:1px solid var(--borda);border-radius:var(--raio);margin-bottom:10px">
-      <div style="font-size:10px;font-weight:700;color:var(--cinza-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">🗺 Exibir no mapa</div>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0;border-bottom:1px solid var(--cinza-100)">
-        <input type="checkbox" id="zprodes-toggle-anual" style="accent-color:#dc2626;width:13px;height:13px;cursor:pointer" onchange="_toggleProdesZonaLayer('anual',this.checked)">
-        <div style="width:12px;height:12px;background:#dc2626;border-radius:2px;flex-shrink:0;opacity:.85"></div>
-        <span style="font-size:11px;color:var(--cinza-700);flex:1">Desmatamento anual (2008–hoje)</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0;border-bottom:1px solid var(--cinza-100)">
-        <input type="checkbox" id="zprodes-toggle-hist" style="accent-color:#c2410c;width:13px;height:13px;cursor:pointer" onchange="_toggleProdesZonaLayer('hist',this.checked)">
-        <div style="width:12px;height:12px;background:#c2410c;border-radius:2px;flex-shrink:0;opacity:.85"></div>
-        <span style="font-size:11px;color:var(--cinza-700);flex:1">Acumulado pré-2008</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0">
-        <input type="checkbox" id="zprodes-toggle-focos" style="accent-color:#f97316;width:13px;height:13px;cursor:pointer" onchange="_toggleProdesZonaLayer('focos',this.checked)">
-        <div style="width:12px;height:12px;background:#f97316;border-radius:50%;flex-shrink:0;opacity:.9"></div>
-        <span style="font-size:11px;color:var(--cinza-700);flex:1">Focos de calor recentes</span>
-      </label>
-    </div>
-
-    <div style="padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--raio);font-size:10px;color:#92400e;line-height:1.5;margin-bottom:10px">
-      ⚠️ <strong>Precisão:</strong> PRODES tem resolução de 30m. Margem de 5–15%. Para uso oficial, consulte o INPE diretamente.
-    </div>
-    <div style="text-align:center;margin-top:4px">
-      <a href="https://terrabrasilis.dpi.inpe.br/app/dashboard/deforestation/biomes/amazon/increments" target="_blank" style="font-size:10px;color:#2563eb;text-decoration:none">📊 Ver painel oficial PRODES/INPE →</a>
-    </div>
-  </div>`;
-}
-
 // ── Análise em lote: PRODES de todas as zonas visíveis + ranking ──────────
 function _zonasFeaturesVisiveis(){
   const todas = _zonasTodasFeatures();
@@ -7521,12 +5908,10 @@ async function analisarProdesZonasLote(){
   const feats = _zonasFeaturesVisiveis();
   if(!feats.length){ toast('Nenhuma zona visível para analisar.','warning'); return; }
   const escopo = _zonasFiltroUC==='todas' ? 'de todas as UCs' : `da UC ${_zonasFiltroUC}`;
-  if(feats.length>25 && !confirm(
-      `Você vai analisar ${feats.length} zonas ${escopo}.\n\n`+
-      `Cada uma consulta o PRODES/INPE — pode levar alguns minutos. Continuar?`)) return;
+  if(feats.length>25 && !await sigucConfirmar({ titulo: `Analisar ${feats.length} zonas ${escopo}?`, texto: 'O sistema consulta o PRODES de cada zona. Pode levar alguns minutos, e dá para cancelar no meio.', ok: 'Começar' })) return;
 
   _analiseLoteCancel = false;
-  _abrirProgressoAnalise(feats.length, '🌳 Analisando zonas de manejo', 'Consultando PRODES/INPE de cada zona…');
+  cpnProgresso(feats.length, 'Analisando as zonas de manejo', 'Desmatamento do PRODES em cada zona.');
   const resultados = [];
   let concluidos=0, idx=0; const CONC=3;
   async function worker(){
@@ -7534,13 +5919,13 @@ async function analisarProdesZonasLote(){
       const f = feats[idx++];
       const key = _zonaKey(f);
       let d = _zonaProdesCache.get(key);
-      if(!d){ try{ d = await _fetchProdesZona(f); _zonaProdesCache.set(key,d); }catch(e){ d={erro:e.message}; } }
+      if(!d || d.erro){ try{ d = await _fetchProdesZona(f, false); _zonaProdesCache.set(key,d); }catch(e){ d={erro:e.message}; } }
       if(d && !d.erro) resultados.push({ f, d });
-      concluidos++; _atualizarProgressoAnalise(concluidos, feats.length);
+      concluidos++; cpnProgressoAndar(concluidos, feats.length);
     }
   }
   await Promise.all(Array.from({length:Math.min(CONC,feats.length)}, worker));
-  _fecharProgressoAnalise();
+  cpnProgressoFim();
   if(_analiseLoteCancel){ toast(`Análise interrompida em ${concluidos}/${feats.length}.`,'warning'); }
   if(!resultados.length){ toast('Não foi possível analisar as zonas (falha de rede?).','error'); return; }
   _abrirRelatorioZonasLote(resultados);
@@ -7652,28 +6037,14 @@ async function _zonasImprimir(){
   relAbrirPreview({ titulo: 'Desmatamento por zona de manejo — ' + r.escopo, modo: 'ZONEAMENTO', html });
 }
 
-// ── Resize do painel de zona (espelha o do CAR) ───────────────────────────
-(function _iniciarResizeZonaProdes(){
-  const handle = document.getElementById('zona-prodes-resize-handle');
-  if(!handle) return setTimeout(_iniciarResizeZonaProdes,300);
-  const panel = document.getElementById('zona-prodes-panel');
-  let dragging=false, startX=0, startW=0;
-  const saved = parseInt(localStorage.getItem(CAR_WIDTH_KEY));
-  if(saved&&saved>=280&&saved<=680) panel.style.width=saved+'px';
-  handle.addEventListener('mousedown',e=>{ dragging=true; startX=e.clientX; startW=panel.offsetWidth; handle.classList.add('dragging'); e.preventDefault(); });
-  document.addEventListener('mousemove',e=>{ if(!dragging) return; const w=Math.max(280,Math.min(680,startW-(e.clientX-startX))); panel.style.width=w+'px'; });
-  document.addEventListener('mouseup',()=>{ if(!dragging) return; dragging=false; handle.classList.remove('dragging'); localStorage.setItem(CAR_WIDTH_KEY,panel.offsetWidth); });
-}());
-
 // ══════════════════════════════════════════════════════════════
 // CLICK NO MAPA
 // ══════════════════════════════════════════════════════════════
 function onMapaClick(e){
-  if(document.getElementById('car-det-panel').classList.contains('aberto')) fecharDetalhesCAR();
-  if(document.getElementById('zona-prodes-panel')?.classList.contains('aberto')) fecharProdesZona();
+  if(cpnAberto('car-det-panel')) fecharDetalhesCAR();
+  if(cpnAberto('zona-prodes-panel')) fecharProdesZona();
 }
 function vincularEventos(){
-  document.addEventListener('keydown', e => { if(e.key==='Escape'){ fecharDetalhesCAR(); fecharProdesZona(); } });
   // Nota: o preenchimento das zonas no popup é feito via popup.on('add') em _renderizarUC
 }
 
@@ -7847,6 +6218,124 @@ let _mAnaliseDados   = null
 let _mAnaliseTabAtiva = 'prodes'
 const _mAnaliseCache  = {}
 
+// ── Focos do painel de análise do ALERTA: conta o retângulo em volta (o do CAR e o da zona usam o polígono, js/mapa-car-dados.js) ───────────────────────────
+async function _fetchFocosCAR(bb){
+  try{
+    const [x0,y0,x1,y1] = bb;
+    const url = `/api/focos-proxy?minLon=${x0}&minLat=${y0}&maxLon=${x1}&maxLat=${y1}`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if(!r.ok) return { historico:[], recentes:{total:0,focos:[]}, erro: `HTTP ${r.status}` };
+    return await r.json();
+  }catch(e){
+    return { historico:[], recentes:{total:0,focos:[]}, erro: e.message };
+  }
+}
+
+// ── Camada de focos no mapa ───────────────────────────────────────────────
+let _focosLayer = null;
+function _toggleFocosLayer(ativo){
+  if(_focosLayer){ mapaL.removeLayer(_focosLayer); _focosLayer=null; }
+  if(!ativo) return;
+  const todos = _mAnaliseDados?.focos?.recentes?.focos || [];   // só os recentes têm ponto
+  if(!todos.length){ toast('Nenhum foco recente para exibir no mapa.','info'); const el=document.getElementById('focos-mapa-toggle'); if(el) el.checked=false; return; }
+
+  _focosLayer = L.layerGroup();
+  todos.forEach(f => {
+    L.circleMarker([f.lat, f.lon], {
+      radius:5, fillColor:'#ef4444', fillOpacity:0.8,
+      color:'#991b1b', weight:1
+    }).bindTooltip(`🔥 ${f.acq_date} · ${f.satellite||'VIIRS'} · FRP: ${f.frp||'—'} MW`)
+      .addTo(_focosLayer);
+  });
+  _focosLayer.addTo(mapaL);
+}
+
+
+// ── Seção Focos de Calor ──────────────────────────────────────────────────
+function _htmlFocosSection(focos, prodesData){
+  if(!focos) return `<div style="padding:8px 10px;background:var(--cinza-50);border:1px dashed var(--borda);border-radius:var(--raio);font-size:11px;color:var(--cinza-400)">
+    🔥 Focos de calor: carregando dados históricos...
+  </div>`;
+
+  if(focos.erro && !focos.historico?.length) return `<div style="padding:8px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio);font-size:11px;color:#dc2626">
+    ⚠️ Focos de calor: ${escHtml(focos.erro||'indisponível')}
+  </div>`;
+
+  const hist    = focos.historico || [];
+  const recentes = focos.recentes || { total:0, focos:[] };
+  const totalHist = hist.reduce((s,r)=>s+Number(r.total||0), 0);
+  const total   = totalHist + recentes.total;
+  const ultimo  = hist.reduce((m,r)=> r.ultimo_registro>m?r.ultimo_registro:m, '') ||
+                  recentes.focos[0]?.acq_date || '—';
+
+  if(!total) return `<div style="padding:10px 12px;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--raio);font-size:11px;color:#16a34a;margin-bottom:10px">
+    ✅ Nenhum foco de calor registrado nesta área (julho–outubro, histórico MODIS/VIIRS + recentes).
+  </div>`;
+
+  // Anos com PRODES para correlação
+  const anosProdes = new Set();
+  if(prodesData && !prodesData.erro){
+    Object.keys(prodesData.anual?.porAno||{}).forEach(a=>anosProdes.add(a));
+    Object.keys(prodesData.historico?.porAno||{}).forEach(a=>anosProdes.add(a));
+  }
+
+  const maxTotal = Math.max(...hist.map(r=>Number(r.total||0)), recentes.total||1, 1);
+  const barras = hist.map(r => {
+    const n   = Number(r.total||0);
+    const w   = (n/maxTotal*100).toFixed(1);
+    const corrProdes = anosProdes.has(String(r.ano));
+    const cor = corrProdes ? '#ef4444' : '#f97316';
+    return `<div style="display:flex;align-items:center;gap:6px;padding:2px 0">
+      <span style="font-size:10px;color:var(--cinza-500);width:32px;flex-shrink:0">${r.ano}</span>
+      <div style="flex:1;height:13px;background:#f3f4f6;border-radius:3px;overflow:hidden;position:relative">
+        <div style="height:100%;width:${w}%;background:${cor};border-radius:3px"></div>
+      </div>
+      <span style="font-size:10px;font-weight:600;color:var(--cinza-700);width:30px;text-align:right">${n}</span>
+      ${corrProdes?`<span title="Desmatamento PRODES no mesmo ano" style="font-size:9px;color:#dc2626">⚠</span>`:`<span style="width:12px"></span>`}
+    </div>`;
+  }).join('');
+
+  // Focos recentes (NRT)
+  const recHtml = recentes.total > 0 ? `
+  <div style="padding:7px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio);font-size:11px;margin-bottom:8px;display:flex;align-items:center;gap:8px">
+    <span style="font-size:16px">🔥</span>
+    <div><strong style="color:#dc2626">${recentes.total} foco(s) nos últimos 3 dias</strong>
+    <div style="font-size:10px;color:#9ca3af">Satélite VIIRS/NOAA-20 · Tempo Real (NRT)</div></div>
+  </div>` : '';
+
+  return `
+  <div style="padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:var(--raio);margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">🔥 Focos de Calor — INPE/FIRMS</div>
+        <div style="font-size:22px;font-weight:700;color:#ea580c;line-height:1.1">${total.toLocaleString('pt-BR')}</div>
+        <div style="font-size:10px;color:#9a3412">focos históricos (jul–out, MODIS+VIIRS)</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:9px;color:#9a3412;font-weight:600">Último registro</div>
+        <div style="font-size:11px;font-weight:700;color:#7c2d12">${ultimo}</div>
+        ${anosProdes.size?`<div style="font-size:9px;color:#dc2626;margin-top:3px">⚠ Correlação c/ PRODES</div>`:''}
+      </div>
+    </div>
+    ${recHtml}
+    ${hist.length?`<div style="margin-bottom:4px">
+      <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">
+        Série histórica · <span style="color:#ef4444">■</span> com desmatamento PRODES
+      </div>
+      ${barras}
+    </div>`:''}
+    <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:5px 0;border-top:1px solid #fed7aa;margin-top:6px">
+      <input type="checkbox" id="focos-mapa-toggle" style="accent-color:#ef4444;width:13px;height:13px;cursor:pointer"
+        onchange="_toggleFocosLayer(this.checked)">
+      <span style="font-size:11px;color:#7c2d12">🗺 Exibir focos recentes no mapa</span>
+    </label>
+    <div style="font-size:9px;color:#d97706;margin-top:4px;line-height:1.4">
+      📊 Fonte: MODIS Terra/Aqua (2001+) e VIIRS SNPP (2012+) via NASA FIRMS · Cobertura: julho–outubro de cada ano
+    </div>
+  </div>`;
+}
+
+
 function _mGeomAreaHa(geometry) {
   const LAT_M = 111200, LON_M = 109800
   const ring = r => {
@@ -7966,6 +6455,7 @@ function fecharAnaliseAlertaMapa() {
   document.getElementById('malerta-overlay').style.display = 'none'
   _mAlertaAberto = null
   _mAnaliseDados  = null
+  if (_focosLayer) { mapaL.removeLayer(_focosLayer); _focosLayer = null }
 }
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharAnaliseAlertaMapa() })

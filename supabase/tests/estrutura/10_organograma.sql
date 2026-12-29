@@ -1,6 +1,6 @@
--- Organograma da SEMA (migrations 461 e 462). Roda em PRODUÇÃO numa transação que termina com RAISE: nada fica gravado.
+-- Organograma da SEMA (migrations 461 a 464). Roda em PRODUÇÃO numa transação que termina com RAISE: nada fica gravado.
 -- Antes de aplicar: `bash supabase/tests/estrutura/montar.sh` junta o retrato de antes, a 462 e esta conferência.
--- Depois de aplicadas: rodar só este arquivo; sem o retrato (pg_temp.antes), a parte do acesso é pulada.
+-- Hoje espera também a 463 e a 464 (Portaria nº 287). Com tudo aplicado: rodar só este arquivo; sem o retrato (pg_temp.antes), a parte do acesso é pulada.
 DO $$
 DECLARE f text := ''; n text; x text; r record; v uuid; v_uc uuid;
 BEGIN
@@ -18,7 +18,7 @@ BEGIN
   IF x <> '76 setores, 10 colegiados, 2 fora' THEN f := f || 'contagem: ' || x || '; '; END IF;
   SELECT string_agg(sigla, ', ') INTO x FROM unidades_organizacionais WHERE pai_id IS NULL;
   IF x <> 'SEMA' THEN f := f || 'no topo: ' || x || '; '; END IF;
-  FOR r IN SELECT * FROM (VALUES ('DAF', 'SEMA'), ('DIMA', 'SEMA'), ('CIGMA', 'SEMA'), ('ASCOM', 'SEMA'), ('SETLOG', 'DIMAL'), ('DIPBIO', 'DEFBIO'), ('CBIO', 'DIMA'), ('CEA', 'DIMA'), ('NUFERG', 'DEUC'), ('UGAI - ANTIMARY', 'DIGAIS'), ('NUGZEE', 'UCGEO'), ('CIMAF', 'CIMAS'), ('SECEX/CEMAF', 'CEMAF')) z(a, b) LOOP
+  FOR r IN SELECT * FROM (VALUES ('DAF', 'SEMA'), ('DIMA', 'SEMA'), ('CIGMA', 'SEMA'), ('ASCOM', 'GABIN'), ('SETLOG', 'DIMAL'), ('DIPBIO', 'DEFBIO'), ('CBIO', 'DIMA'), ('CEA', 'DIMA'), ('NUFERG', 'DEUC'), ('UGAI - ANTIMARY', 'DIGAIS'), ('NUGZEE', 'CIGMA'), ('NUMQA', 'DERHQA'), ('CIMAF', 'CIMAS'), ('SECEX/CEMAF', 'CEMAF')) z(a, b) LOOP
     IF (SELECT p.sigla FROM unidades_organizacionais u JOIN unidades_organizacionais p ON p.id = u.pai_id WHERE u.sigla = r.a) IS DISTINCT FROM r.b THEN f := f || r.a || ' fora do lugar; '; END IF;
   END LOOP;
   SELECT string_agg(u.sigla, ', ') INTO x FROM unidades_organizacionais u WHERE (SELECT count(*) FROM cargos c WHERE c.unidade_org_id = u.id) <> 1;
@@ -47,7 +47,7 @@ BEGIN
   IF (SELECT sigla FROM modulo_departamento('biomonitor')) <> 'CBIO' OR (SELECT nome FROM modulo_departamento('frota')) <> 'Setorial de Transporte e Logística' OR (SELECT sigla FROM modulo_departamento('agua')) <> 'DERHQA' THEN f := f || 'cabeçalho dos relatórios; '; END IF;
   IF (_presenca_lotacao('DEBIO'), _presenca_lotacao('SEMA'), _presenca_lotacao('Departamento de Transporte e Logistica'), _presenca_lotacao('CEMAF'), _presenca_lotacao('UC-018')) IS DISTINCT FROM ('CBIO', 'SEMA', 'DAF', NULL, 'DEUC') THEN f := f || 'lotação escrita com o nome antigo; '; END IF;
   SELECT string_agg(s->>'chave', ' ') INTO x FROM jsonb_array_elements(_pulso_setores()) s WHERE s->>'chave' !~ '^_';
-  IF x <> 'ASBM ASCOM ASGOP ASPEX ASPLAC ASSIN CBIO CEA CI CIGMA CONJUR DAF DEFBIO DERHQA DESIL DEUC DIMA GABIN GABIN/ADJ OUV SEMA' THEN f := f || 'setores do Pulso: ' || x || '; '; END IF;
+  IF x <> 'ASBM ASCOM ASGAB/ADJ ASGOP ASPEX ASPLAC ASSIN CBIO CEA CHGAB CI CIGMA CONJUR DAF DEFBIO DERHQA DESIL DEUC DIMA GABIN GABIN/ADJ OUV SEMA' THEN f := f || 'setores do Pulso: ' || x || '; '; END IF;
   SELECT string_agg(p.proname, ', ') INTO x FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('_unidade_e_setor', '_tarefa_setor', '_tarefa_chefias', '_comunicado_setores', '_pulso_setores', '_presenca_lotacao', '_pesq_papel', '_pesq_acervo_pode', 'trg_unidade_guarda_nome')
      AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR has_function_privilege('authenticated', p.oid, 'EXECUTE'));
   IF x IS NOT NULL THEN f := f || 'aberta para quem usa: ' || x || '; '; END IF;

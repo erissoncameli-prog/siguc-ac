@@ -157,7 +157,7 @@ test('laudo do imóvel: localização mostra o Acre e o imóvel; detalhe com leg
   expect(det.svg && det.norte).toBe(true);
   expect(det.textos).toMatch(/\d{3}\.\d{3} E/);                // grade UTM rotulada
   expect(det.textos).toMatch(/1:[\d.]+/);
-  expect(det.leg).toContain('Desmat. autorizado');
+  expect(det.leg).toContain('Desmatamento com autorização');
   expect(det.leg).not.toContain('ilegal');                     // antes: classes fixas, "Ilegal" sem haver nada ilegal
   expect(det.leg).not.toContain('2007');                       // pré-2008 não desenhado = fora da legenda
   expect(det.leg).toContain('Limite da UC Antimary');          // antes: a sobreposição não aparecia no mapa

@@ -275,3 +275,11 @@ html[data-tema="escuro"] .mesa-tema button[aria-pressed="true"] { background: #2
 @media (prefers-reduced-motion: reduce) {
   body.mesa :is(.btn, .mesa-aba) { transition: none; }
 }
+
+/* ── senha e motivo (js/reautenticar.js) ── */
+.reaut .modal { max-width: 440px; }
+.reaut { z-index: 310; }   /* acima da gaveta (250) e das janelas de cadastro (300) */
+.reaut-txt { font-size: 13px; margin: 0 0 10px; }
+.reaut-mudancas { font-size: 13px; margin: 0 0 14px; padding-left: 18px; }
+.reaut-mudancas:empty { display: none; }
+.reaut-erro { font-size: 12.5px; color: var(--erro); }

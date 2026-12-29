@@ -5,16 +5,28 @@
 
 ## Estado atual — 29/12/2026
 
-- **Organograma da SEMA cadastrado (29/12, banco e telas na `main`, com o "sim" do dono)**: a partir da imagem do organograma, com as
-  decisões do dono (já em vigor; diretorias direto na Secretaria; Bioeconomia virou DIPBIO no DEFBIO; colegiados com tipo próprio). 26 dos 28 setores que existiam foram aproveitados, 61 são novos.
-  **Migrations 460, 461 e 462 JÁ aplicadas** e conferidas (2.698 comparações de acesso, antes e depois). Regra no `CLAUDE.md`. Biomonitor passa à versão 97 (gera APK): o PDF de campo lê o nome do setor no cadastro.
-  Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (saiu da Biodiversidade: sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.
-  **Só o dono pode**: dizer quem chefia (58 dos 73 cargos estão vagos) e onde trabalha cada servidor (14 têm lotação); confirmar as siglas que o desenho não traz (CEA, OUV, PRES/SIMAMC); avisar quem
-  desenhou que a legenda soma 82 e há 85 caixas. O menu já diz "Coordenadoria de Biodiversidade", a pedido do dono.
+- **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
+  Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
+  **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante
+  sem nada, e o caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio; o primeiro bem será o SEMA-000001.
+  **Só o dono pode**: indicar os gestores (Estrutura Organizacional › Credenciamentos, Patrimônio, nível editar; hoje só os Super Admins cadastram), dizer de quem são os bens de cada
+  projeto e pedir à contabilidade a vida útil das 7 categorias. Etapas 3 a 5 (equipamentos dos outros módulos, conserto e baixa, inventário) esperam novo "sim".
+- **Organograma da SEMA cadastrado (29/12, banco e telas na `main`, com o "sim" do dono)**: da imagem e, no mesmo dia, da Portaria SEMA nº 287/2026 (Diário Oficial de 29/12), que o dono mandou depois.
+  Os 77 itens do art. 2º estão iguais no cadastro. 26 dos 28 setores que existiam foram aproveitados. **Migrations 460 a 464 JÁ aplicadas** e conferidas (acesso de cada pessoa antes e depois).
+  Regra no `CLAUDE.md`. Biomonitor 1.1.87 no ar. Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.
+  **Só o dono pode**: dizer quem chefia (58 dos 73 cargos estão vagos) e onde trabalha cada servidor (14 têm lotação); pedir a retificação da portaria, que esqueceu a DIAA no texto; dizer a sigla
+  oficial das Ouvidorias (usamos OUV) e da Presidência do SIMAMC (PRES/SIMAMC).
+- **Painel do imóvel do CAR no Mapa das UCs refeito (29/12, na `main` com o "sim" do dono)**: três abas, no formato do "Neste ponto"; zona de manejo na mesma moldura.
+  Corrigidos no painel e no PDF: focos (o PDF saía sempre com zero), "Dentro da UC: Não" ao carregar por município, busca do cadastro que não terminava, base de autorizações,
+  situação, pequena propriedade, falha do INPE que virava "sem desmatamento". Embargos do IBAMA e do IMAC no painel. CPF com parte escondida também no PDF, no mesmo formato do
+  CAR na UC. Regra no `CLAUDE.md`. Sem banco e sem app de campo.
+  **Só o dono pode**: mandar `docs/car/textos-para-o-juridico.md` ao Jurídico; conferir com a conta dele.
+  **Etapa 2, com novo "sim"**: janelas Consultar, Configurar e Gerar relatório, e o painel de análise de alerta (visual antigo; a Consultar ainda mostra a situação da planilha).
+  **Achado, não mudado**: `car_consultar_local` manda o CPF inteiro ao navegador, que o esconde na tela; no CAR na UC quem esconde é o banco.
 - **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
-  **Só o dono pode**: dizer se o nome oficial do DEBIO mudou; o DEUC atualizar a situação das 21 unidades.
+  **Só o dono pode**: o DEUC atualizar a situação das 21 unidades.
 - **Frota: cadastros de teste apagados (29/12, FEITO em produção, a pedido do dono)**: saíram os 5 veículos, os 4 motoristas e a autorização que ligava um ao outro (viagens, abastecimentos
   e manutenção já tinham saído em 26/12). As contas de usuário dos motoristas continuam. Com novo "sim" do dono, saíram também o contrato 002 e as 6 fontes de recurso.
   Ficaram as sugestões de peças e o checklist, que são catálogo. **Migration 459 JÁ aplicada**; cópia em `frota_cadastro_copia` (sem acesso pelo app). Voltar: `SELECT _frota_cadastros_desfazer();` e só depois, se for o caso,
