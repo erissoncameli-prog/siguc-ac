@@ -111,14 +111,6 @@ body.mesa .na-coluna .imt-btn-ouro { width: auto; min-height: 44px; padding: 0 1
 .aq-lote-lin small { display: block; margin-top: 3px; font-size: 12px; }
 @media (max-width: 640px) { .aq-lote-lin { grid-template-columns: minmax(0, 1fr); } }
 
-/* ── senha e motivo (js/reautenticar.js) ── */
-.reaut .modal { max-width: 440px; }
-.reaut { z-index: 260; }
-.reaut-txt { font-size: 13px; margin: 0 0 10px; }
-.reaut-mudancas { font-size: 13px; margin: 0 0 14px; padding-left: 18px; }
-.reaut-mudancas:empty { display: none; }
-.reaut-erro { font-size: 12.5px; color: var(--erro); }
-
 /* ── avisos, recortes do papel e arquivos ── */
 .aq-estado { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px; font-size: 12.5px; margin: 8px 0; }
 .aq-estado.erro { color: var(--erro); } .aq-estado.alerta { color: var(--aviso); } .aq-estado.ok { color: var(--sucesso); }

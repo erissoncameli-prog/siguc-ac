@@ -2371,7 +2371,7 @@ Clicar num imóvel abre o painel no lugar do "Neste ponto", com três abas (Imó
 - **CAR no Catálogo = `js/mapa-car-tema.js`** (`ctm`): situação e cor (`CAR_SITUACOES`, usada também na legenda), aparência guardada na conta. O painel da gaveta é refeito a cada
   abertura: estado sai de variável, nunca do que está marcado na tela. "Analisado, aguardando…" é "Já analisado", não "Aguardando análise".
 - **Por município = o município que o SICAR informa**, nunca o retângulo em volta (Rio Branco dava 17.670 imóveis; são 8.454).
-- **Consultar = `js/mapa-car-consulta.js`** (`ccs`). Nome e documento na planilha (`car_buscar_local`, migration 463: sem acento, palavras em qualquer ordem, até 500), situação sempre do
+- **Consultar = `js/mapa-car-consulta.js`** (`ccs`). Nome e documento na planilha (`car_buscar_local`, migration 465: sem acento, palavras em qualquer ordem, até 500), situação sempre do
   SICAR. Busca por pedaço do número só pede o titular até 10 resultados: cada pedido fica registrado como acesso.
 - **Alerta = `js/mapa-alerta-painel.js`** (`alp`): "No alerta" lê dentro do desenho do DETER (`alertas_ambientais.poligono`); "Em volta", 5 km. A UC inteira se lê no Painel de Fogo.
 - Janela do CAR = `.modal-overlay.mesa-ov.car-ov` (z 700, acima do mapa em tela cheia).
@@ -3680,14 +3680,17 @@ Pessoas chave:
 - Secretário: Leonardo das Neves Carvalho
 - Diretor DIMA: Erisson Cameli Santiago
 
-### Organograma em vigor (migrations 460 a 462, 29/12/2026)
-O organograma da SEMA está cadastrado inteiro: 85 caixas, lista em `462_estrutura_organograma_sema.sql`. O cadastro é a tela; migration não se edita.
+### Organograma em vigor (Portaria SEMA nº 287/2026, DOE nº 14.425 de 29/12/2026; migrations 460 a 464)
+O organograma da SEMA está cadastrado inteiro. O cadastro é a tela; migration não se edita.
+- **Vale o texto do art. 2º da portaria**, não o desenho (arts. 3º e 8º). Nome e sigla são os dela (art. 6º), sem corrigir. Conferência item por item:
+  `supabase/tests/estrutura/20_portaria_287.sql` (nenhuma linha = igual). Portaria nova = migration nova e essa lista refeita.
+- Fora do texto e ativas: DIAA (só no desenho, mantida por decisão do dono) e a UGAI do Antimary, na DIGAIS. OUV e PRES/SIMAMC são siglas nossas: a portaria não dá.
 - **Setor que muda de nome é o mesmo registro, renomeado**: chefia, lotação, telas e histórico ficam. O nome antigo vai sozinho para `anteriores` e continua
   achando o setor na busca e na lista de presença. DEBIO virou CBIO, DITLOG virou SETLOG, DUC virou DIVGUC, e `SECRETARIA` virou `SEMA`.
 - **O que conta como setor em Tarefas, Pulso, Comunicados e Reuniões = `_unidade_e_setor()`**, única conta disso: secretaria, gabinete, diretoria, centro,
-  departamento, coordenadoria e a assessoria ligada direto à Secretaria. Divisão, setorial, núcleo e assessoria de diretoria são do setor de cima. Colegiado nunca conta.
+  departamento, coordenadoria e a assessoria ligada à Secretaria ou a um gabinete. Divisão, setorial, núcleo e assessoria de diretoria são do setor de cima. Colegiado nunca conta.
 - Regra que precisa de um setor pela sigla (`_pesq_titular('CBIO')`, `'DEUC'`, `'DIMA'`, `'SEMA'`): trocar a sigla exige trocar a função junto. A tela não deixa mudar sigla.
-- Diretorias, CIGMA e assessorias são ligadas à Secretaria, não ao Gabinete do Adjunto (decisão do dono). A UGAI do Antimary não está no desenho e fica na DIGAIS.
+- Diretorias e CIGMA são ligados à Secretaria; assessorias, Controle Interno e Ouvidorias, ao GABIN. Nada disso fica abaixo do Gabinete do Adjunto.
 - NUFERG cuida de três UCs (Mogno, Liberdade, Gregório); o gestor de cada UC continua sendo `unidades_conservacao.gestor_id`.
 - GABIN, COORD/CIGMA, OUV, REGAR, SIMAMC, FEMAF e CEMAF só agrupam: o cargo de chefia deles fica inativo. A chefia do CIGMA se registra no CIGMA.
 - Guardas: `supabase/tests/estrutura/` (compara o acesso de cada pessoa antes e depois), `supabase/tests/tarefas/local/60_o_que_e_setor.sql`, `tests/cadastros-mesa.test.js`.
@@ -6489,6 +6492,24 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
 - Mesa das partes novas: `js/tarefas-reuniao.js` (`tr`: ficha, presença, agenda), `js/tarefas-presenca.js` (`tr`: arquivos da lista) e `js/tarefas-comunicados.js` (`tc`). Sino: `reuniao_*` e `comunicado_*`.
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
+
+## Regra do sistema — Patrimônio (migration 463, 29/12/2026)
+Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
+- **REPOSITÓRIO PÚBLICO: nota, valor, fornecedor, série e nome reais só no banco.** Os testes usam dado inventado.
+- Nenhuma tabela `pat_*` nem `projetos_institucionais` tem policy ou GRANT: tudo por função, erro `patrimonio: texto`. **Quem vê** = `_pat_papel` e **quem vê valor** =
+  `_pat_ve_valor`, as únicas contas disso; a tela só desenha o que `pat_dados` e `pat_bem` devolvem (`pode`).
+- Gestor = nível `editar` no módulo `patrimonio` (credenciamento feito pelo Super Admin). Corrigir valor, corrigir quem pagou e anular = `_pat_chefia`.
+- **Bem em uso tem responsável, e vice-versa** (CHECK). O responsável só muda por termo aceito (`pat_termo_decidir`) ou devolução (`pat_devolver`), os dois com a senha digitada nos
+  últimos 5 minutos: na tela, `reautenticar({ sempre: true })`. O gestor nunca aceita por outra pessoa nem recebe o próprio bem. O aceite leva a impressão digital do termo lido.
+- **Quem pagou × quem usa** = `pat_vinculos.papel` (`comprado` | `usado`). A ligação é com o código do item, porque a planilha do ASL é trocada inteira.
+- **O que falta cadastrar** sai de `_pat_plano()` (itens com `fa_itens.gera_bem` e subitens de equipamento do ASL), nunca de conta na tela. Projeto novo = linha em
+  `projetos_institucionais`; com plano próprio dentro do Sigabio, também um ramo em `_pat_plano` e `pat_itens`.
+- Total de projeto = `patSoma`: bem comprado por outro projeto fica fora da soma. A relação de um projeto não leva nome de pessoa; a etiqueta não leva nome nem valor.
+- Bucket privado `patrimonio`, `<id da entrada ou do bem>/<uuid>`. Nota e fotos sobem antes, na pasta da entrada; o id nasce no navegador e repetir o envio não duplica.
+- Telas: `pages/patrimonio.html` (`js/patrimonio-tela.js`, `-entrada.js`, `-arquivos.js`, regras puras em `js/patrimonio.js`) e `pages/meus-bens.html` (`js/patrimonio-meus.js`, prefixo `pam`).
+  Dentro do Fundo Amazônia (aba Bens) e do ASL: `js/patrimonio-projeto.js`; sem acesso ou sem rede, a tela do projeto continua inteira.
+- Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (160), `tests/patrimonio.test.js` (34). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

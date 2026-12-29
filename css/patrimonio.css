@@ -1,0 +1,70 @@
+/* Patrimônio: Controle de bens, Meus bens e os bens dentro do Fundo Amazônia e do ASL. Prefixos pat- e pam-. Só tokens da mesa.
+   Lista, ficha e formulário vêm de css/lista-detalhe.css; o bloco "Nas telas dos projetos" não depende dela. */
+
+/* ── Nas telas dos projetos ── */
+.pat-lk { padding: 0; border: 0; background: none; color: var(--pri-600); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; overflow-wrap: anywhere; }
+.pat-meta { display: block; font-size: 12.5px; line-height: 1.4; color: var(--txt-2); }
+.pat-passou { color: var(--erro); }
+.pat-plano { margin-top: 12px; }
+.pat-plano-tit { margin: 0 0 4px; font-size: 13.5px; color: var(--txt); }
+.pat-item { display: grid; grid-template-columns: minmax(0, 1fr) 72px auto; align-items: center; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--lin); font-size: 13px; line-height: 1.4; color: var(--txt); }
+.pat-item-nome { min-width: 0; overflow-wrap: anywhere; }
+.pat-item b { min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
+.pat-barra { height: 7px; border-radius: 4px; background: var(--sup-2); box-shadow: inset 0 0 0 1px var(--lin); overflow: hidden; }
+.pat-barra i { display: block; height: 100%; border-radius: 4px; background: var(--pri-600); }
+.pat-cx { padding: 18px 20px; margin-bottom: 14px; }
+.pat-cx h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.pat-cx .table-wrap { margin-top: 12px; }
+.pat-lista-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } .pat-lista .pat-lista-cab { margin-bottom: 10px; } .pat-lista .pat-lista-cab h3 { margin: 0; }
+.pat-baixar { display: flex; gap: 8px; }
+.pat-bens-item { margin: 0; padding: 0; list-style: none; font-size: 13.5px; } .pat-bens-item li { padding: 6px 0; border-bottom: 1px solid var(--lin); }
+
+/* ── Ficha do bem ── */
+.pat-outra { width: 100%; min-height: 44px; margin-bottom: 8px; justify-content: center; }
+.pat-dica { margin: 12px 16px; }
+.pat-historico > summary, .pat-mais > summary { display: flex; align-items: center; gap: 6px; min-height: 32px; font: 700 13.5px var(--font-sans); color: var(--txt); cursor: pointer; list-style: none; }
+.pat-historico > summary::-webkit-details-marker, .pat-mais > summary::-webkit-details-marker { display: none; }
+.pat-historico > summary svg, .pat-mais > summary svg { width: 16px; height: 16px; transition: transform .15s; } details[open] > summary svg { transform: rotate(90deg); }
+.imt-fotos.pat-fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pat-fotos img, .pat-sem-foto { width: 100%; height: 116px; border-radius: var(--r-ctl); }
+.pat-sem-foto { display: grid; place-items: center; border: 1px dashed var(--lin-2, var(--lin)); font-size: 12.5px; color: var(--txt-2); }
+.pat-fotos figcaption { font-size: 12.5px; } .pat-fotos .btn { padding-inline: 6px; }
+.pat-fotos label, .pat-arq { position: relative; cursor: pointer; } .pat-fotos label:focus-within, .pat-arq:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+
+/* ── Abas Projetos e Lugares ── */
+.pat-topo { margin-bottom: 14px; }
+.pat-projs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 14px; align-items: start; }
+.pat-proj, .pat-lista { padding: 18px 20px; min-width: 0; } .pat-lista { margin-bottom: 14px; }
+.pat-proj h3, .pat-lista h3 { margin: 0 0 10px; font-size: 16px; font-weight: 700; } .pat-proj.fora h3 { color: var(--txt-2); }
+.pat-lista .pat-lk { min-height: 24px; }
+body.mesa .main-content :is(.pat-lista, .pat-cx) .table-wrap thead th { font-size: 12.5px; }
+
+/* ── Cadastrar pela nota ── */
+.pat-arq { max-width: 100%; white-space: normal; } .pat-arq span { overflow-wrap: anywhere; }
+.pat-ent > .btn, .pat-ent > .pat-arq { margin-top: 10px; }
+.pat-linha { margin-top: 12px; padding: 12px 14px 14px; border: 1px solid var(--lin); border-radius: var(--r-ctl); background: var(--sup-2); } .pat-linha.consumo { background: none; }
+.pat-linha-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 28px; font-size: 13.5px; color: var(--txt); } .pat-linha-cab .btn { margin-left: auto; }
+.pat-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.pat-fotos-ent .pat-fotos { max-width: 420px; }
+.pat-op { display: flex; align-items: flex-start; min-height: 36px; padding: 6px 0; line-height: 1.4; } .pat-op input { margin-top: 2px; }
+
+/* ── Meus bens ── */
+.pam { max-width: 760px; display: grid; gap: 14px; }
+.pam h2 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+.pam-termo, .pam-bem { padding: 16px 18px; scroll-margin-top: 80px; } .pam-termo:focus { outline: none; }
+.pam-termo { border: 2px solid var(--destaque); } .pam-termo h2 { margin: 0 0 4px; }
+.pam-termo blockquote { margin: 14px 0; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--sup-2); font-size: 14px; line-height: 1.55; color: var(--txt); }
+.pam-bens { margin: 14px 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.pam-bens li, .pam-bem { display: flex; align-items: flex-start; gap: 14px; font-size: 14px; color: var(--txt); } .pam-bens li > span, .pam-bem > div:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pam-bens .imt-meta { display: block; margin-top: 2px; }
+.pam .imt-fotos { flex: none; display: block; width: 84px; } .pam .imt-fotos img { height: 84px; }
+.pam-acoes { display: grid; gap: 8px; } .pam-acoes .btn, .pam-bem .btn { min-height: 44px; justify-content: center; }
+.pam-bem { margin-bottom: 10px; } .pam-bem h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; } .pam-bem p { margin: 4px 0 0; font-size: 13.5px; }
+.pam-vazio { margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt-2); }
+.pam .cad-itens { padding: 6px 18px; }
+
+@media (max-width: 640px) {
+  .pat-tres { grid-template-columns: minmax(0, 1fr); }
+  .pat-item { grid-template-columns: minmax(0, 1fr) auto; } .pat-barra { grid-column: 1 / -1; grid-row: 2; } span:empty:not(.pat-barra) + b { grid-column: 2; }
+  .pat-fotos .btn, .pat-linha .btn, button.pat-lk { min-height: 44px; }
+}

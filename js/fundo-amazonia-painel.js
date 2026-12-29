@@ -178,7 +178,8 @@ function fapAbrirItem(cod) {
     ${fapLinhas([['Responsável', i.responsavel || 'Sem responsável'], ['Rubrica', i.rubrica], ['Observação', i.observacao]])}
     ${edita ? `<button type="button" class="btn btn-primary" onclick="fapFechar(); faEditarItem('${cod}')">Editar item</button>` : ''}
     ${_fa.c.processos.filter(p => p.item === cod).map(p => `<h3>${esc(p.assunto)}</h3>${fapLinhas([['Etapa', FAM_ETAPAS[p.etapa]], [famTramitando(p) ? 'Sem mudar há' : 'Nesta etapa há', fapQtd(p.dias, 'dia', 'dias')], ['Com quem está', p.com_quem], ['Próximo passo', p.proximo_passo], ['Número SEI', p.numero_sei]])}
-      ${edita ? `<button type="button" class="btn btn-secondary" onclick="fapFechar(); faEditarProcesso('${p.id}')">Editar processo</button>` : ''}`).join('')}`)
+      ${edita ? `<button type="button" class="btn btn-secondary" onclick="fapFechar(); faEditarProcesso('${p.id}')">Editar processo</button>` : ''}`).join('')}<div class="fam-g-bens" id="fam-g-bens" data-item="${cod}"></div>`)
+  if (typeof patDoProjeto === 'function') patDoProjeto('fundo-amazonia').then(r => { const e = document.getElementById('fam-g-bens'); if (r && e && e.dataset.item === cod) e.innerHTML = patBensHTML(r, cod) })
 }
 function fapAbrirProduto(cod) {
   const p = _fa.c.produtos.find(x => x.codigo === cod)
