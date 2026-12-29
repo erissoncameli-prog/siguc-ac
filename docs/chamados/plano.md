@@ -1,6 +1,6 @@
 # Chamados de TI — plano e decisões (29/12/2026)
 
-**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapa 1 pronta no ramo, fora do ar.**
+**Situação: proposta aceita pelo dono em 29/12/2026 ("aceito as sugestões, pode começar pelo cadastro de equipamentos e chamados"). Etapa 1 no ar em 29/12/2026, com o "sim" do dono.**
 A maquete navegável está no artifact "Chamados de TI — proposta". Regras permanentes no `CLAUDE.md`.
 
 ## Recomendação
@@ -40,8 +40,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 
 ## Decisões do dono (29/12/2026)
 
-1. A TI já está cadastrada no organograma. **Entendi que é a DITEC** (Divisão de Tecnologia da Informação, DAF); falta o dono confirmar, porque há também a DITINF (Divisão de Tecnologia e
-   Sistemas de Informação, CIGMA). Trocar, ou pôr as duas, é uma linha em `modulo_unidades`.
+1. **A TI é a DITEC** (Divisão de Tecnologia da Informação, DAF), confirmado pelo dono. A DITINF (CIGMA) não atende chamados. Trocar é uma linha em `modulo_unidades`.
 2. Cadastro pronto para todos os bens, começando por TI: atendido pelo Patrimônio.
 3. Pedido sem conta pelo QR Code: sim (etapa 2).
 4. Prazos da lista acima: aceitos.
@@ -62,8 +61,8 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 2. Dizer o expediente da TI.
 3. Um exemplo da planilha que o sistema de patrimônio do Estado exporta. A importação já reconhece os nomes de coluna mais comuns e deixa corrigir na tela.
 
-## Para colocar a etapa 1 no ar
+## Como a etapa 1 foi ao ar (29/12/2026)
 
-1. Aplicar a migration 466 (depende da 463, já no ar).
-2. Conferir as funções e o caminho inteiro numa transação desfeita, com contas de verdade.
-3. Juntar à `main`. Nenhum app de campo muda de versão.
+1. Migration 466 aplicada em seis partes (`466_chamados_ti_1` a `_6`), por causa do tamanho. As 57 funções e as colunas de produção foram comparadas com as do banco de teste: iguais.
+2. Caminho inteiro conferido com contas de verdade numa transação desfeita, com uma pessoa posta na DITEC só ali. A numeração foi devolvida ao começo.
+3. Nenhum app de campo mudou de versão.
