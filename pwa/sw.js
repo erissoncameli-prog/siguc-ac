@@ -18,7 +18,7 @@ const APP = SCOPE.includes('/pages/biomonitor.html') ? 'biomonitor'
 // Ao concluir uma implementação que toque arquivos web de um app,
 // incrementar SÓ o número daquele app (vN → vN+1) — não precisa mexer
 // nos outros dois.
-const VERSOES = { brigadas: 291, biomonitor: 97, frota: 143, agua: 66, socio: 12, projetos: 6, pesquisa: 10 }
+const VERSOES = { brigadas: 292, biomonitor: 98, frota: 144, agua: 67, socio: 12, projetos: 6, pesquisa: 10 }
 const CACHE = `siguc-${APP}-v${VERSOES[APP]}`
 
 const SHELLS = {
@@ -30,6 +30,7 @@ const SHELLS = {
     '/css/brigada.css',
     '/css/global.css',
     '/css/avatar-foto.css',
+    '/css/foto-ajuste.css',
     '/css/pin-baralho.css',
     '/css/luz-nav.css',
     '/css/logos-app.css',
@@ -38,6 +39,7 @@ const SHELLS = {
     '/js/foto-otimizar.js',
     '/js/fotos-privadas.js',
     '/js/avatar-foto.js',
+    '/js/foto-ajuste.js',
     '/js/pin-baralho.js',
     '/js/luz-nav.js',
     '/js/logo-justa.js',
@@ -67,6 +69,7 @@ const SHELLS = {
     '/pages/biomonitor.html',
     '/css/biomonitor.css',
     '/css/avatar-foto.css',
+    '/css/foto-ajuste.css',
     '/css/pin-baralho.css',
     '/css/luz-nav.css',
     '/css/logos-app.css',
@@ -75,6 +78,7 @@ const SHELLS = {
     '/js/foto-otimizar.js',
     '/js/fotos-privadas.js',
     '/js/avatar-foto.js',
+    '/js/foto-ajuste.js',
     '/js/pin-baralho.js',
     '/js/luz-nav.js',
     '/js/logo-justa.js',
@@ -115,6 +119,7 @@ const SHELLS = {
     '/pwa/icons/logo-frota.png',
     '/css/global.css',
     '/css/avatar-foto.css',
+    '/css/foto-ajuste.css',
     '/css/pin-baralho.css',
     '/css/luz-nav.css',
     '/css/logos-app.css',
@@ -144,6 +149,7 @@ const SHELLS = {
     '/js/frota-notif-local.js',
     '/js/fotos-privadas.js',
     '/js/avatar-foto.js',
+    '/js/foto-ajuste.js',
     '/js/pin-baralho.js',
     '/js/luz-nav.js',
     '/js/logo-justa.js',
@@ -158,6 +164,7 @@ const SHELLS = {
     '/pages/agua-app.html',
     '/css/agua-app.css',
     '/css/avatar-foto.css',
+    '/css/foto-ajuste.css',
     '/css/pin-baralho.css',
     '/css/guia-app.css',
     '/css/luz-nav.css',
@@ -167,6 +174,7 @@ const SHELLS = {
     '/js/foto-otimizar.js',
     '/js/fotos-privadas.js',
     '/js/avatar-foto.js',
+    '/js/foto-ajuste.js',
     '/js/pin-baralho.js',
     '/js/luz-nav.js',
     '/js/logo-justa.js',

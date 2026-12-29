@@ -1,5 +1,5 @@
 // Chamados de TI — tela da mesa (migrations 466 e 469). Prefixo chm. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
-// js/chamados.js; abrir em js/chamados-abrir.js; equipamentos em js/chamados-equipamentos.js.
+// js/chamados.js; abrir em js/chamados-abrir.js; equipamentos em js/chamados-equipamentos.js; painel em js/chamados-painel*.js.
 // Quem vê e quem pode o quê é decidido no banco: a tela só deixa de oferecer o que ele recusaria.
 
 if (typeof BICON_PATHS !== 'undefined') Object.assign(BICON_PATHS, {
@@ -21,7 +21,7 @@ async function chmIniciar() {
   const { data, error } = await chmRpc('chamados_lista')
   if (error || !data) { casca(`<p class="alert alert-danger">${esc(error ? error.message : 'Os chamados não carregaram. Recarregue a página.')}</p>`); return }
   CHM.eu = usuario.id; CHM.d = data; CHM.lista = data.chamados
-  casca(imtAbasHTML('chm', 'Partes da tela', [{ id: 'chamados', rotulo: 'Chamados', icone: 'list' }, ...(chmTI() ? [{ id: 'equipamentos', rotulo: 'Equipamentos', icone: 'monitor' }] : [])]) + '<p class="mesa-nota chm-regra" id="chm-regra" hidden></p>')
+  casca(imtAbasHTML('chm', 'Partes da tela', [{ id: 'chamados', rotulo: 'Chamados', icone: 'list' }, ...(chmTI() ? [{ id: 'equipamentos', rotulo: 'Equipamentos', icone: 'monitor' }, { id: 'painel', rotulo: 'Painel', icone: 'bar-chart' }] : [])]) + '<p class="mesa-nota chm-regra" id="chm-regra" hidden></p>')
   const alto = document.querySelector('.imt-alto')
   alto.after(document.getElementById('chm-regra'))
   if (!chmTI()) alto.querySelector('.imt-modos').hidden = true   // uma aba só não é aba
@@ -43,7 +43,7 @@ async function chmIniciar() {
   CHM.abas = imtAbas(document.querySelector('.fade-in'), (id, perguntar) => {
     if (perguntar) return Promise.all([CHM.tela.podeDescartar(), !chmTI() || CHE.tela.podeDescartar()]).then(l => l.every(Boolean))
     CHM.tela.mostrar(id === 'chamados')
-    if (chmTI()) { CHE.tela.mostrar(id === 'equipamentos'); if (id === 'equipamentos') cheAbrirAba() }
+    if (chmTI()) { CHE.tela.mostrar(id === 'equipamentos'); if (id === 'equipamentos') cheAbrirAba(); else if (id === 'painel') chpMostrar() }
     chmFraseTela(id)
   })
   const { ver, item, abrir, equipamento, numero } = imtLerEndereco()
@@ -60,6 +60,7 @@ async function chmAtualizar() {
   if (document.hidden) return
   const { data } = await chmRpc('chamados_lista')
   if (!data) return   // sem internet: fica o que já estava
+  if (JSON.stringify(data.chamados) !== JSON.stringify(CHM.lista)) CHP.velho = true
   CHM.d = data; CHM.lista = data.chamados
   chmFraseTela(); CHM.tela.pintar()
 }
@@ -67,7 +68,7 @@ async function chmAtualizar() {
 const chmComEncerrados = id => { if (CHM.lista.some(d => d.id === id && chmEncerrado(d))) CHM.tela.filtro.todas = true }
 function chmFraseTela(aba = CHM.abas && CHM.abas.atual) {
   const r = chmResumo(CHM.lista), x = CHM.d.expediente, regra = document.getElementById('chm-regra')
-  document.getElementById('chm-frase').textContent = aba === 'equipamentos' ? 'O que a TI cuida: configuração, onde está e o que já foi consertado.' : chmFrase(CHM.lista, chmTI())
+  document.getElementById('chm-frase').textContent = aba === 'equipamentos' ? 'O que a TI cuida: configuração, onde está e o que já foi consertado.' : aba === 'painel' ? 'Quantos chegam, quanto tempo levam e o que mais quebra. Só quem atende vê.' : chmFrase(CHM.lista, chmTI())
   imtContar('chm-n-chamados', r.sua + r.chegou + r.aprovar, 'Esperando você')
   regra.hidden = !(chmTI() && !x.conferido && aba !== 'equipamentos')
   if (!regra.hidden) regra.innerHTML = `O prazo está contando de ${esc(chmExpediente(x))}. Confira se é este o horário da TI em <button type="button" class="imt-link chm-lk" data-chm="expediente">Expediente</button>.`
@@ -78,6 +79,7 @@ async function chmReler(id, foco) {
   if (data) { CHM.d = data; CHM.lista = data.chamados } else toast('Salvo, mas a lista não atualizou. Recarregue a página.', 'warning')
   chmFraseTela()
   if (CHE.d) CHE.velho = true
+  CHP.velho = true
   chmComEncerrados(id)
   CHM.tela.pintar()
   if (!id) return

@@ -5,15 +5,21 @@
 
 ## Estado atual — 29/12/2026
 
+- **Chamados de TI, etapa 3 (29/12, na `main` com o "sim" do dono)**: aba Painel para quem atende, com relatório em PDF e Excel. **Migration 472 JÁ aplicada** (o 471 ficou com os focos de calor, de outra
+  sessão) e conferida: as três funções iguais às testadas e o caminho com contas reais numa transação desfeita. A numeração voltou ao começo: o primeiro chamado sai TI-0001. Nenhum app de campo muda de versão.
+  As peças de gráfico do Painel de reuniões viraram arquivos comuns (`js/painel-pecas.js`, `js/painel-pdf.js`), sem mudar o que ele mostra. A comparação por quem atendeu ficou, por decisão do dono. Resta a
+  etapa 4 (vida do equipamento), com novo "sim": parte dela já existe no Patrimônio (termo, conserto e baixa), rever o que sobra antes de propor.
+- **Ajustar a foto de perfil (29/12)**: ao escolher uma foto, abre a janela para arrastar, aproximar e girar até o rosto caber no círculo; "Ajustar posição" muda depois. A foto inteira fica guardada
+  junto. Regra no `CLAUDE.md`. Sem migration. No computador e nos 4 apps de campo, na `main` com o "sim" do dono (Brigadas 292,
+  Biomonitor 98, Frota 144, Água 67). **Publicado e conferido**: site igual ao repositório e os quatro APKs no ar (Brigadas 1.18.32, Biomonitor 1.1.88, Frota 0.0.51, Água 0.0.42).
+  Nada pela metade. Falta ver num celular de verdade. App ainda na versão antiga corta a foto no meio, e foto que já subiu cortada precisa ser escolhida de novo.
+  **Só o dono pode**: ajustar a foto do secretário em Usuários (retrato › Ajustar posição; se a cabeça não estiver na foto, pedir outra) e testar a troca de foto em um dos apps.
 - **Patrimônio, etapa 4 (29/12, na `main` com o "sim" do dono)**: registrar defeito, acidente, bem que sumiu e furto (em Controle de bens, em Meus bens e nas telas da Frota, do Biomonitor, das
   Brigadas e da Água); mandar para o conserto e receber; pedir a baixa, que outra pessoa da chefia aprova com a senha; termo de baixa em PDF. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
   **Migration 470 JÁ aplicada** (cinco partes) e conferida: 648 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. Nenhum app de campo muda de versão. O computador com
   baixa também sai da lista da TI. O cadastro continua vazio. Resta a etapa 5 (inventário), com novo "sim".
   **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). Hoje só os dois Super Admins aprovam baixa: se um pede, o outro decide.
-  **Para os Chamados de TI**: adesivo de computador com baixa, lido sem conta, ainda diz "não é de informática" (`chamado_publico_equipamento`).
-- **Ajustar a foto de perfil (29/12, na `main` com o "sim" do dono)**: ao escolher uma foto no computador, abre a janela para arrastar, aproximar e girar até o rosto
-  caber no círculo. Botão "Ajustar posição" em Meu perfil, Usuários, brigadistas, motoristas, servidores sem conta e no envio de várias fotos. A foto inteira fica guardada junto. Regra no `CLAUDE.md`.
-  Sem migration e sem mudar versão de app. **Falta**: levar aos 4 apps de campo, na próxima versão de cada um (hoje cortam no meio); ajustar a foto do secretário na tela Usuários.
+  Adesivo de computador com baixa, lido sem conta, ainda diz "não é de informática": já corrigido na etapa 3 dos Chamados de TI, que espera o "sim".
 - **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
   pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:
   66 funções iguais às testadas, caminho inteiro com contas reais e com visitante sem conta numa transação desfeita. Pesquisa em campo 8 → 9 (só o leitor de QR); nenhum APK.

@@ -10,6 +10,7 @@
 /* ── Tokens do app Biomonitor ──────────────────────────────── */
 :root {
   --bio-prim:       #1A6B8C;    /* azul-rio profundo */
+  --fja-cor:        #1A6B8C;    /* janela Ajustar foto (css/foto-ajuste.css) */
   --bio-prim-bg:    rgba(26,107,140,.12);
   --bio-verde:      #2A9D6F;    /* verde-água */
   --bio-verde-bg:   rgba(42,157,111,.12);
