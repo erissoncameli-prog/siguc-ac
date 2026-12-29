@@ -77,11 +77,11 @@
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
   **Só o dono pode**: o DEUC atualizar a situação das 21 unidades.
-- **Frota: cadastros de teste apagados (29/12, FEITO em produção, a pedido do dono)**: saíram os 5 veículos, os 4 motoristas e a autorização que ligava um ao outro (viagens, abastecimentos
-  e manutenção já tinham saído em 26/12). As contas de usuário dos motoristas continuam. Com novo "sim" do dono, saíram também o contrato 002 e as 6 fontes de recurso.
-  Ficaram as sugestões de peças e o checklist, que são catálogo. **Migration 459 JÁ aplicada**; cópia em `frota_cadastro_copia` (sem acesso pelo app). Voltar: `SELECT _frota_cadastros_desfazer();` e só depois, se for o caso,
-  `SELECT _frota_limpeza_desfazer();`. Teste: `bash supabase/tests/frota/limpeza/rodar.sh` (41). Nenhum app muda de versão.
-  **Falta**: cadastrar as fontes, os contratos, os veículos e os motoristas de verdade (sem contrato não se valida abastecimento); daqui a uns 30 dias, apagar as duas cópias (têm dado pessoal) e as 16 fotos de teste do Storage.
+- **Frota zerada, sem volta (29/12, FEITO em produção, a pedido do dono)**: saíram veículos, motoristas, contrato 002 e as 6 fontes de recurso de teste (viagens, abastecimentos e manutenção
+  já tinham saído em 26/12). As cópias de segurança e as 16 fotos de teste também foram apagadas: não há mais como voltar. As contas de usuário dos motoristas continuam. Ficaram as sugestões
+  de peças e o checklist, que são catálogo. **Migrations 459 e 473 JÁ aplicadas** (a 473 apagou as cópias e as funções da limpeza). Nenhum app muda de versão.
+  A Edge Function temporária `frota-fotos-teste-temporaria` está desativada (responde 410): pode ser apagada no painel do Supabase.
+  **Falta**: cadastrar as fontes, os contratos, os motoristas e os veículos de verdade (sem contrato não se valida abastecimento) e abrir com internet os celulares usados nos testes.
 - **Painel de reuniões (29/12, na `main` com o "sim" do dono)**: página "Reuniões" abaixo de Tarefas, com as seis
   decisões aprovadas: o que pede atenção, gráficos por mês, setor, lotação, gênero, cor e idade, o que saiu das reuniões, tabela, PDF e Excel. Sugestões ao digitar a lotação e projeto da
   reunião (ASL Fase 2, Fundo Amazônia). Regra no `CLAUDE.md`; decisões em `docs/tarefas/plano.md`. Nenhum app de campo muda de versão.
@@ -384,12 +384,8 @@
   celular**; daí em diante o app se atualiza sozinho. Conferido num Android de verdade na nuvem, quatro vezes. Falta: ver a primeira atualização
   sozinha num celular real; conta do Firebase (o dono vai criar) para aviso com o app fechado.
   Regra em `CLAUDE.md`, "App Frota: atualização sem APK, erros e avisos".
-- **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409 (o 408 é de outra sessão, Água) e chamada
-  com conferência. Saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo
-  de teste; ficaram 5 veículos com medidor em zero (o app aceita a próxima leitura como a primeira), 4 motoristas e o contrato com saldo cheio.
-  Cópia em `frota_limpeza_copia` (sem acesso pelo app) e 11 fotos no Storage; `SELECT _frota_limpeza_desfazer();` volta tudo até o primeiro
-  abastecimento ou ordem de serviço de verdade. Teste: `bash supabase/tests/frota/limpeza/rodar.sh` (24). Falta: km de painel dos 5 veículos,
-  recriar os planos de manutenção, abrir com internet os celulares usados nos testes e, daqui a uns 30 dias, apagar a cópia e as fotos.
+- **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409: saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço,
+  2 planos, 935 avisos e o veículo de teste. Completada em 29/12, quando a cópia também foi apagada (ver acima).
 - **App Frota, luz da barra de volta (26/12, na `main`)**: a luz que corre de
   uma aba para outra, com arrasto do dedo, na barra nova. `pwa/sw.js` frota 133 → 134 (APK novo). Corrigido junto: na
   troca de aba a barra alargava por um instante no celular. Conferir no aparelho real.
