@@ -53,4 +53,3 @@ SELECT ok(q('achado')->>'marca' = 'HP' AND q('achado')->>'descricao' = 'Impresso
 SELECT ok(r->>'novos' = '0' AND r->>'completados' = '0' AND r->>'iguais' = '3', 'importar de novo não muda nada') FROM (SELECT chamado_equipamentos_importar(j, true) AS r FROM pl) z;
 SELECT eu(3), recusa($$SELECT chamado_equipamentos_importar('[{"descricao": "x"}]')$$, 'Só a TI', 'só a TI importa');
 SELECT ok((SELECT count(*) FROM trilha WHERE tabela = 'ti_equipamentos') > 5, 'a trilha registra');
-DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;
