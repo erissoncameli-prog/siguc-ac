@@ -5,6 +5,10 @@
 
 ## Estado atual — 29/12/2026
 
+- **Menu e tela inicial (29/12, só a proposta, esperando as respostas do dono; nada programado)**: pedido dele: Tarefas e Reuniões numa tela só; Visão Geral e Dashboard Executivo numa
+  tela só; Mapa das UCs no grupo DEUC; grupo Biomonitor vira "Coordenação de Biodiversidade". Maquete no artifact "Menu e tela inicial, proposta", com sete decisões.
+  Medido em produção: 14 dos 29 quadros das duas telas mostram zero ou uma fatia só (0 ocorrências, 21 de 21 UCs como "criada", 3 pesquisas arquivadas, 6 projetos sem UC); 11 das 22
+  contas de mesa veem o mapa e as unidades, mas nenhuma outra tela do DEUC. As duas telas contam ocorrência aberta e crítica de jeitos diferentes. **Não programar antes do "sim".**
 - **Painel de reuniões (29/12, na `main` com o "sim" do dono)**: página "Reuniões" abaixo de Tarefas, com as seis
   decisões aprovadas: o que pede atenção, gráficos por mês, setor, lotação, gênero, cor e idade, o que saiu das reuniões, tabela, PDF e Excel. Sugestões ao digitar a lotação e projeto da
   reunião (ASL Fase 2, Fundo Amazônia). Regra no `CLAUDE.md`; decisões em `docs/tarefas/plano.md`. Nenhum app de campo muda de versão.
