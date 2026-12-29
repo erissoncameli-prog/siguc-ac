@@ -6404,7 +6404,7 @@ Questionário curto e anônimo aberto por QR Code, vindo do DIMA (mesmo autor). 
 - Área clara dentro de janela (`.mesa-ov`): a `.mesa-claro` vai num elemento de DENTRO; na mesma tag, o tema escuro vence e o texto some.
 - Aviso de convite no sino: `sistema` / `pulso_convite` (`meta.pulso_id`). LGPD: TRAT-027.
 
-## Regra do sistema — Painel de Tarefas (migrations 448 a 452, 28 e 29/12/2026)
+## Regra do sistema — Painel de Tarefas (migrations 448 a 452 e 457, 28 e 29/12/2026)
 Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/tarefas/plano.md`.
 - Nenhuma tabela `tarefa*` tem policy nem GRANT: tudo por função, e o visitante não executa nenhuma. **Quem vê** = `_tarefa_papel_com` (`_tarefa_papel` é o atalho) e **de quem é a vez**
   = `_tarefa_vez`, as únicas contas disso; a tela só desenha o que `tarefas_lista` e `tarefa_detalhe` devolvem (`pode`, `vez`), nunca decide.
@@ -6423,12 +6423,16 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
 - **Reunião é uma tarefa `tipo = 'reuniao'`** (450): quem organiza é o único responsável, quem foi chamado é `observador` com `resposta`, e pode ser de qualquer
   setor. `a_fazer` quer dizer marcada; só conclui (com o que foi decidido), reabre ou cancela. Hora sempre a do Acre (`dados.dia/hora/ate`, UTC-5). Remarcar
   pede motivo e zera as respostas. Lembretes no sino por `_tarefa_lembrar`, cron `tarefas-lembretes`, a cada 5 minutos. Fica fora do Quadro; aparece na Agenda.
-- **Lista de presença** (451): uma por reunião, abre 15 minutos antes e fecha 2 horas depois. Página `pages/presenca.html` (`js/presenca-assinar.js`), sem conta: o
-  visitante só executa `presenca_publica` e `presenca_publica_assinar`. **Sexo, cor ou raça e idade ficam em `presenca_perfis`, sem nome, hora nem ligação com a
-  assinatura: não acrescentar coluna que ligue os dois**; só saem em totais, com 5 respostas ou mais. Os valores são os mesmos nas duas telas (o teste confere).
-  Termo de imagem tem versão (`presenca_termos`) e não se edita: texto novo é linha nova. Contato só para quem organiza e a chefia. Baixar passa por `presenca_exportar`.
+- **Lista de presença** (451 e 457), nas nove colunas do modelo de papel da SEMA: uma por reunião, abre 15 minutos antes e fecha 2 horas depois. Página `pages/presenca.html`
+  (`js/presenca-assinar.js`), sem conta: o visitante só executa `presenca_publica` e `presenca_publica_assinar`.
+  - **Cor, idade e gênero ficam ao lado do nome só de quem autorizou o compartilhamento** (decisão do dono; o CHECK `presenca_perfil_so_autorizado` garante). De quem não autorizou, a
+    resposta vai para `presenca_perfis`, sem nome, hora nem ligação com a assinatura: **não acrescentar coluna que ligue os dois**. Só soma nos totais com a lista fechada e 5 ou mais.
+  - Cada um desses dados por pessoa sai só no arquivo, nunca na tela. `presenca_exportar` já não devolve contato nem perfil de quem não autorizou: a tela não esconde, não recebe.
+  - Menor de 18 conta como "não". A autorização nunca vem marcada, nem para quem tem conta (o resto vem preenchido). O perfil vem ligado; quem organiza desliga em reunião interna.
+  - PDF, Excel e folha em branco em `js/tarefas-presenca.js`; o pé da folha usa o endereço de Configurações. As opções são as mesmas nas duas telas e no banco (o teste confere).
+  - Textos com versão (`presenca_autorizacoes`, `presenca_termos`) não se editam: texto novo é linha nova. Contato na tela só para quem organiza e a chefia.
 - **Comunicados** (452): a chefia envia ao próprio setor, o Super Admin a todos. Enviado não muda; corrigir é outro, ligado por `retifica_id`. Ciência só na plataforma.
-- Mesa das partes novas: `js/tarefas-reuniao.js` (`tr`: ficha, presença, agenda) e `js/tarefas-comunicados.js` (`tc`). Sino: `reuniao_*` e `comunicado_*`.
+- Mesa das partes novas: `js/tarefas-reuniao.js` (`tr`: ficha, presença, agenda), `js/tarefas-presenca.js` (`tr`: arquivos da lista) e `js/tarefas-comunicados.js` (`tc`). Sino: `reuniao_*` e `comunicado_*`.
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 

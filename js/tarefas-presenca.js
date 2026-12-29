@@ -76,12 +76,13 @@ const TR_TABELA = { theme: 'grid', headStyles: { fillColor: [217, 224, 219], tex
 const _trEstilo = mais => ({ font: 'DMSans', fontSize: 8.4, textColor: [27, 27, 27], lineColor: [125, 138, 131], lineWidth: 0.2, cellPadding: 1.4, valign: 'middle', overflow: 'linebreak', ...mais })
 
 async function trPdf(d) {
-  const ctx = await _trFolha(d), { pdf } = ctx, p = d.presenca, cinza = AGPDF_COR.muted2
-  const larguras = p.perfil ? [9, 58, 37, 48, 28, 27, 20, 19, 21] : [9, 82, 58, 58, 32, 28]
+  const ctx = await _trFolha(d), { pdf } = ctx, p = d.presenca, cinza = AGPDF_COR.muted, titulos = _trColunas(p)
+  titulos[4] = 'Autorização de\ncompartilhamento\nde dados'   // sem isto a palavra parte no meio
+  const larguras = p.perfil ? [9, 56, 35, 47, 29, 29, 20, 20, 22] : [9, 82, 58, 58, 31, 29]
   _trTitulo(ctx)
   pdf.autoTable({
     ...TR_TABELA, startY: ctx.y, margin: { left: AGPDF_M, right: AGPDF_M, top: 26, bottom: TR_PE }, rowPageBreak: 'avoid', styles: _trEstilo(),
-    head: [['Nº', ..._trColunas(p)]], body: p.lista.map((a, i) => [i + 1, ..._trLinha(p, a)]),
+    head: [['Nº', ...titulos]], body: p.lista.map((a, i) => [i + 1, ..._trLinha(p, a)]),
     columnStyles: Object.fromEntries(larguras.map((w, i) => [i, { cellWidth: w, ...(i ? {} : { halign: 'center', fontStyle: 'bold' }), ...(i === 1 ? { cellPadding: { top: 1.4, right: 1.4, bottom: 4.4, left: 1.4 } } : {}) }])),
     didParseCell: c => { if (c.section === 'body' && c.column.index > 2 && ['não autorizou', '—'].includes(c.cell.raw)) { c.cell.styles.textColor = cinza; c.cell.styles.fontSize = 7.4 } },
     // embaixo do nome, a hora e como a pessoa assinou
@@ -141,9 +142,11 @@ function trBranco(d) {
   })
 }
 async function trPdfBranco(d, folhas) {
-  const ctx = await _trFolha(d), { pdf } = ctx, p = d.presenca, larguras = p.perfil ? [8, 57, 30, 42, 25, 17, 33, 21, 34] : [8, 90, 55, 60, 32, 22]
+  const ctx = await _trFolha(d), { pdf } = ctx, p = d.presenca, titulos = _trColunas(p)
+  const larguras = p.perfil ? [8, 52, 30, 41, 25, 20, 31, 20, 40] : [8, 90, 55, 60, 32, 22]
+  titulos[4] = 'Autoriza compartilhar os dados?'
   // duas colunas de opções dentro da mesma célula: cabem 9 pessoas por folha, e não 6
-  const MARCAS = { 6: [['Branca', 'Preta', 'Parda'], ['Indígena', 'Amarela'], 16], 7: [['Menos de 18', '18 a 29', '30 a 50', 'Mais de 50'], [], 0], 8: [['Mulher cis', 'Homem cis', 'Outro'], ['Mulher trans', 'Homem trans'], 16.5] }
+  const MARCAS = { 6: [['Branca', 'Preta', 'Parda'], ['Indígena', 'Amarela'], 15.2], 7: [['Menos de 18', '18 a 29', '30 a 50', 'Mais de 50'], [], 0], 8: [['Mulher cis', 'Homem cis', 'Outro'], ['Mulher trans', 'Homem trans'], 18] }
   const texto = `Autorização de compartilhamento de dados: ${p.autorizacao.texto.replace(/\s*\n+\s*/g, ' ')}${p.perfil ? ' Deixe em branco o que preferir não responder. Menor de 18 anos não autoriza sozinho: marca “Não”.' : ''}`
   for (let f = 0; f < folhas; f++) {
     if (f) pdf.addPage()
@@ -151,10 +154,10 @@ async function trPdfBranco(d, folhas) {
     pdf.setFont('DMSans', 'normal'); pdf.setFontSize(7); pdf.setTextColor(...AGPDF_COR.muted)
     const linhas = pdf.splitTextToSize(texto, ctx.W - AGPDF_M * 2)
     pdf.text(linhas, AGPDF_M, ctx.y); ctx.y += linhas.length * 2.9 + 0.4
-    const altura = Math.min(13, (ctx.H - TR_PE - ctx.y - 8.5) / TR_POR_FOLHA)
+    const altura = Math.min(13, (ctx.H - TR_PE - ctx.y - 11) / TR_POR_FOLHA)
     pdf.autoTable({
       ...TR_TABELA, startY: ctx.y, margin: { left: AGPDF_M, right: AGPDF_M, bottom: TR_PE }, styles: _trEstilo({ fontSize: 6.8, cellPadding: 0.9 }),
-      head: [['Nº', ..._trColunas(p)]], body: Array.from({ length: TR_POR_FOLHA }, (_, i) => [f * TR_POR_FOLHA + i + 1, '', '', '', '', '(   ) Sim\n(   ) Não', ...(p.perfil ? ['', '', ''] : [])]),
+      head: [['Nº', ...titulos]], body: Array.from({ length: TR_POR_FOLHA }, (_, i) => [f * TR_POR_FOLHA + i + 1, '', '', '', '', '(   ) Sim\n(   ) Não', ...(p.perfil ? ['', '', ''] : [])]),
       columnStyles: Object.fromEntries(larguras.map((w, i) => [i, { cellWidth: w, minCellHeight: altura, ...(i ? {} : { halign: 'center', fontStyle: 'bold', fontSize: 8.4 }) }])),
       headStyles: { ...TR_TABELA.headStyles, fontSize: 7 },
       didDrawCell: c => {

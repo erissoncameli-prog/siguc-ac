@@ -5,6 +5,11 @@
 
 ## Estado atual — 29/12/2026
 
+- **Lista de presença no modelo de papel da SEMA (29/12, pronta no ramo `claude/blissful-clarke-uzmevo`, FORA do ar, esperando o "sim" do dono para publicar)**: as nove colunas do
+  papel no celular, na ficha da reunião, no PDF deitado e no Excel, e a lista em branco para imprimir. Cor, idade e gênero ao lado do nome só de quem autorizar o compartilhamento. Decisões
+  em `docs/tarefas/plano.md`; regra no `CLAUDE.md`. **A migration 457 ainda NÃO foi aplicada**: aplicar e publicar na `main` juntas, porque a página nova não abre com o banco antigo.
+  Nenhum app de campo muda de versão. As assinaturas já gravadas continuam valendo, com a autorização "Não perguntado".
+  **Falta (só o dono pode)**: dizer qual é o endereço certo da SEMA (Configurações diz nº 906, o modelo diz 856) e pedir ao Jurídico que leia o texto da autorização.
 - **App de campo do pesquisador: foto na coleta e correção de coleta guardada (29/12, na `main` com o "sim" do dono)**: até 5 fotos por coleta, lista "Ver coletas", corrigir e
   excluir até a SEMA conferir, rascunho se o celular fechar o app. Mesa e portal acompanham. Regra no `CLAUDE.md`. **Migrations 453 e 454 JÁ aplicadas** e conferidas (aviso 2.1 e
   política 1.1 vigentes). Versão: pesquisa 7 (sem APK). Falta: testar com câmera de verdade em Android e iPhone. Nenhuma pesquisa em campo existe ainda em produção.

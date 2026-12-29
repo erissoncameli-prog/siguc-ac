@@ -36,7 +36,7 @@ function prForm() {
     <div id="pr-autoriza">${prEscolha('compartilha', 'Autoriza compartilhar os seus dados?', PR_SIM_NAO, prTermo('Ler com quem e para quê', l.autorizacao))}
       <p class="pr-dica pr-nao">Com “Não”, a sua presença vale do mesmo jeito${l.perfil ? ', e a cor, a idade e o gênero não ficam ligados ao seu nome' : ''}.</p>
       ${l.imagem ? prEscolha('imagem', 'Autoriza o uso da sua imagem?', PR_SIM_NAO, prTermo('Ler o termo', l.termo)) : ''}</div>
-    <p class="pr-dica" id="pr-menor" hidden>Menor de idade não autoriza sozinho. Sua presença vale, e a cor, a idade e o gênero não ficam ligados ao seu nome.</p>
+    ${l.perfil ? '<p class="pr-dica pr-nao" id="pr-menor" hidden>Menor de idade não autoriza sozinho. Sua presença vale, e a cor, a idade e o gênero não ficam ligados ao seu nome.</p>' : ''}
     <p class="pr-erro" role="alert" id="pr-erro"></p><button type="submit" class="btn btn-primary">Assinar presença</button>
     <p class="pr-dica pr-aviso">Seu nome e a lotação ficam no registro da reunião. E-mail e telefone, só quem organiza e a chefia do setor veem. Para fora da SEMA, só vão se você autorizar.</p></form>`
   scrollTo(0, 0)

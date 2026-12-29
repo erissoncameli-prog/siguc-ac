@@ -91,11 +91,10 @@ function trAssinar(d) {
   const j = TF.tela.formulario('Assinar presença', `${_trCampo('email', meu.email)}${_trCampo('telefone', meu.telefone)}${p.perfil ? _trPerfilCampos(meu, 'Escolher…') : ''}
     <div id="tr-autoriza">${_trSimNao('compartilha', 'Autoriza compartilhar os seus dados?', 'Ler com quem e para quê', p.autorizacao.texto)}
     <p class="imt-nota">Com “Não”, a presença vale do mesmo jeito${p.perfil ? ', e a cor, a idade e o gênero não ficam ligados ao seu nome' : ''}.</p>${p.imagem ? _trSimNao('imagem', 'Autoriza o uso da sua imagem?', 'Ler o termo', p.termo.texto) : ''}</div>
-    <p class="imt-nota" id="tr-menor" hidden>Menor de idade não autoriza sozinho. A presença vale, e a cor, a idade e o gênero não ficam ligados ao nome.</p>`, 'Assinar')
+    ${p.perfil ? '<p class="imt-nota" id="tr-menor" hidden>Menor de idade não autoriza sozinho. A presença vale, e a cor, a idade e o gênero não ficam ligados ao nome.</p>' : ''}`, 'Assinar')
   const idade = j.el.querySelector('#tr-idade'), menor = () => !!idade && idade.value === 'menos_18', marcado = n => (j.el.querySelector(`[name=tr-${n}]:checked`) || {}).value
   const mostrar = () => { j.el.querySelector('#tr-autoriza').hidden = menor(); j.el.querySelector('#tr-menor').hidden = !menor() }
-  if (idade) idade.addEventListener('change', mostrar)
-  mostrar()
+  if (idade) { idade.addEventListener('change', mostrar); mostrar() }
   _trEnviar(d, j, () => tfRpc('presenca_assinar', { p_tarefa: d.id, p_dados: { ..._trValores(j, ['email', 'telefone', ...(p.perfil ? TR_PERFIL_IDS : [])]),
     ...(menor() ? {} : { compartilha: marcado('compartilha'), autorizacao: p.autorizacao.versao, ...(p.imagem ? { imagem: marcado('imagem'), termo: p.termo.versao } : {}) }) } }), 'Presença registrada.')
 }

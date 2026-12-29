@@ -11,7 +11,7 @@ aqui ficam a **etapa 3**, a parte principal das Tarefas, e a **etapa 6**, reuni�
 - **Aberto a todos os setores** na mesma decisão, sem esperar o e-mail (etapa 4). Até lá, o aviso é só pelo sino.
 - Brigadista, monitor e motorista ficam de fora: para eles, só o Pulso pelo QR Code.
 
-## Regras (todas no banco, migrations 448 a 452)
+## Regras (todas no banco, migrations 448 a 452 e 457)
 
 - **De quem é a vez** é a conta que organiza a tela (`_tarefa_vez`): `sua`, `conferir` (para você aprovar), `outro`, `acompanha`, `geral`
   ("Outras tarefas": a pessoa vê por causa do setor, por ser chefia ou Super Admin) e `encerrada`.
@@ -36,15 +36,27 @@ aqui ficam a **etapa 3**, a parte principal das Tarefas, e a **etapa 6**, reuni�
   a resposta de novo. O sino lembra um dia e uma hora antes. "Pôr na minha agenda" baixa um arquivo que o calendário do celular abre; remarcada, o mesmo
   arquivo troca o evento em vez de criar outro. Depois da hora, quem organizou escreve **o que foi decidido**, e dali cria as tarefas e a próxima reunião.
 - **Uma puxa a outra**: tarefa ou reunião criada a partir de outra leva a unidade, o assunto e a ligação; a ficha das duas mostra o caminho.
-- **Lista de presença por QR Code**: abre sozinha 15 minutos antes, fecha 2 horas depois. A pessoa escreve nome e de onde é; telefone ou e-mail é opcional.
-  Quem está na equipe assina num clique. Quem está sem celular é incluído por quem organiza. Quem organiza pode ligar duas perguntas a mais, antes da
-  primeira assinatura: uso de imagem e perfil do público. Sai em PDF e Excel, e cada download fica no histórico.
+- **Lista de presença por QR Code, no modelo de papel da SEMA** (migration 457, 29/12/2026): abre sozinha 15 minutos antes, fecha 2 horas depois. A pessoa
+  preenche nome, lotação, e-mail e telefone (se tiver), cor ou raça, idade, gênero e se autoriza compartilhar os dados. Quem tem conta encontra quase tudo
+  preenchido. Quem está sem celular é incluído por quem organiza, e para lugar sem internet há a lista em branco para imprimir. Antes da primeira assinatura,
+  quem organiza pode desligar o perfil (reunião interna) e ligar o uso de imagem. Sai em PDF deitado e Excel, e cada download fica no histórico.
 - **Agenda**: o mês com reuniões e prazos, com os mesmos filtros da lista.
 - **Comunicados**: a chefia envia ao setor, o Super Admin a todos. Escrever salva um rascunho; enviar é outro passo, com o número de pessoas à vista, e dá para
   agendar. Quem recebe confirma com "Estou ciente"; quem enviou vê quem falta e lembra, no máximo uma vez por hora.
 
-**Diferente do DIMA, e por quê**: lá, sexo, raça e idade ficam na mesma linha do nome. Aqui são opcionais e ficam guardados **sem ligação com a pessoa**,
-só em totais. O que lá sai por e-mail (convite, link pessoal, lembrete, ciência pelo link) espera a etapa 4.
+**Diferente do DIMA, e por quê**: lá, sexo, raça e idade ficam na mesma linha do nome. Aqui ficam ao lado do nome só de quem autoriza; os demais
+ficam guardados **sem ligação com a pessoa**, só em totais. O que lá sai por e-mail (convite, link pessoal, lembrete, ciência pelo link) espera a etapa 4.
+
+### Lista de presença: decisões do dono em 29/12/2026
+
+- **Cor, idade e gênero ao lado do nome só de quem autorizar.** De quem não autoriza, a presença vale, o contato fica na tela de quem organiza e o perfil só
+  entra nos totais, sem o nome. Era uma regra do sistema nunca ligar os dois; o modelo de papel pede, e a autorização da pessoa passou a decidir.
+- **O perfil já vem ligado**; em reunião interna, quem organiza desliga.
+- **Idade corrigida**: menos de 18, 18 a 29, 30 a 50, mais de 50 (o papel não tinha lugar para quem tem 18 anos).
+- **Lista em branco para imprimir**, com nome, data e horário escritos.
+- O papel tinha outros dois erros, corrigidos: "Branca" sumia da linha 21 em diante, e não havia "Prefiro não dizer".
+- O endereço no pé vem de Configurações (nº 906). O modelo diz 856: **falta o dono confirmar qual está certo**. O texto da autorização **merece uma leitura do Jurídico**.
+- Menor de 18 anos não autoriza sozinho. Uso de imagem continua opcional e separado.
 
 ## Quem entra
 
