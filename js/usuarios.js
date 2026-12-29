@@ -67,7 +67,7 @@ async function usrCarregar(item) {
   const [us, uc, st] = await Promise.all([
     imtTudo(() => db.from('usuarios').select('*,unidades_conservacao!fk_usuarios_uc(nome,codigo)').order('nome_completo').order('id')),
     db.from('unidades_conservacao').select('id,nome,codigo').eq('ativo', true).order('codigo'),
-    db.from('unidades_organizacionais').select('id,sigla,nome').eq('ativo', true).order('sigla'),
+    db.from('unidades_organizacionais').select('id,sigla,nome').eq('ativo', true).neq('tipo', 'colegiado').order('sigla'),
   ])
   if (us.error) { USR.tela.erro(`Os usuários não carregaram. Atualize a página. ${esc(us.error.message)}`); return }
   USR.lista = us.data; USR.ucs = uc.data || []; USR.setores = st.data || []

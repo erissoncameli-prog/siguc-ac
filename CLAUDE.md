@@ -2215,7 +2215,7 @@ leaflet-draw (unpkg) saíram do mapa.
 - **Quem vê = `projeto_pode(projeto, 'ver'|'editar'|'gerir')`, fonte única** (policies e RPCs). super_admin tudo; quem criou e
   o responsável tudo; `privado` = mais ninguém (nem gestor); gestor vê e gere o resto; editor escolhido edita (desenha,
   guarda feição e vista), nunca gere (dados e pessoas); leitor e setor só veem; `setor` = **a linha do setor de quem criou**
-  (`projeto_mesmo_setor`: a própria unidade, acima e abaixo — DEBIO não vê projeto da DEUC). Criador sem lotação ⇒ vê quem
+  (`projeto_mesmo_setor`: a própria unidade, acima e abaixo — CBIO não vê projeto do DEUC). Criador sem lotação ⇒ vê quem
   tem o módulo Mapa (fail-open; 14 de 71 servidores tinham lotação em 20/12/2026). Diário e seguir: basta ver.
 - **Escrita só por RPC** SECURITY DEFINER (`projeto_salvar`, `projeto_item_salvar`/`_remover`, `projeto_vista_salvar`,
   `projeto_pessoas_salvar`, `projeto_seguir`, `projeto_diario_anotar`); tabelas novas com SELECT pela policy e sem escrita
@@ -3047,7 +3047,7 @@ Institucional/Privacidade, `pages/configuracoes.html`). Nenhum
 relatório tem URL de logo fixa no código — todos leem
 `getCabecalhoRelatorio()` (`js/config-sistema.js`) no momento de
 gerar o documento, com a única exceção da ficha de campo do
-Biomonitor (`js/biomonitor-relatorio-campo.js`, `_biocampoBuscarLogos`),
+Biomonitor (`js/biomonitor-relatorio-campo.js`, `_biocampoBuscarCab`),
 que consulta a MESMA coluna só porque `pages/biomonitor.html` usa
 cliente Supabase isolado (`window._bioDB_client`, sem o `db` global
 que `getCabecalhoRelatorio()` precisa) — não é uma segunda fonte,
@@ -3404,7 +3404,7 @@ detentor nem nome do imóvel).
 ## Regra do sistema — menu e Visão Geral (decisões do dono, 29/12/2026)
 - **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Pulso da Equipe. Tela de um assunto fica no grupo do departamento.
 - **Mapa das UCs e Unidades ficam no DEUC, sem `modulo:`**: quem não é do DEUC (11 das 22 contas de mesa) continua vendo os dois, e para essa pessoa o grupo aparece só com eles.
-- **"Coordenação de Biodiversidade" é só o rótulo do menu.** O id do grupo segue `biomonitor`, e no organograma e nos relatórios o setor segue "Departamento de Biodiversidade (DEBIO)".
+- O grupo do Biomonitor se chama "Coordenadoria de Biodiversidade", como no organograma (CBIO). O id do grupo segue `biomonitor`.
 - **Uma tela inicial** (`pages/dashboard.html`, `js/visao-geral.js`, prefixo `vg`): juntou a Visão Geral e o Dashboard Executivo. Abre nas estaduais; filtro no endereço (`?esfera=`).
   - Consulta que falha mostra "—" e diz o que faltou, **nunca zero** (o Executivo pedia coluna que não existe e mostrou 0 alertas por meses). O que está zerado vira uma linha em
     "Pede atenção", e coluna só de traços não aparece. Quadro novo só entra se disser algo com o dado de hoje.
@@ -3416,10 +3416,10 @@ detentor nem nome do imóvel).
 ## Regra do sistema — aviso vai para o departamento dono do módulo, nunca por perfil (migration 391, 25/12/2026)
 Os alertas de ninho iam a todo `perfil` gestor/super_admin (13 a 16 pessoas por alerta, a maioria do DEUC). Perfil não diz
 departamento: quem diz é `modulo_unidades` + `usuario_unidades()`.
-- Avisos do Biomonitor = **`biomonitor_destinatarios(grupo)`** (interna): lotados ou com cargo na unidade dona do módulo (DEBIO) +
+- Avisos do Biomonitor = **`biomonitor_destinatarios(grupo)`** (interna): lotados ou com cargo na unidade dona do módulo (CBIO) +
   coordenador ativo do grupo; lista vazia ⇒ super_admin (alerta nunca se perde). Usada em `quelonio_emitir_notificacoes` e na cautela
   pendente. Vencimento de cautela e ocorrência de equipamento seguem com validador + super_admin.
-- Quem entra ou sai do DEBIO: mudar a lotação em Estrutura Organizacional, nunca a função.
+- Quem entra ou sai da CBIO: mudar a lotação em Estrutura Organizacional, nunca a função.
 - **O que é aviso do DEUC = `AVISOS_DEUC` (`js/avisos-deuc.js`)**, usado no Painel do Gestor e no "prazo vencido" da Visão
   Geral. É lista do que ENTRA: aviso de outro departamento fica fora sozinho; aviso novo do DEUC precisa entrar nela.
 - Guardas: `supabase/tests/biomonitor/10_avisos_debio.sql`, `tests/painel-gestor-avisos.test.js` e `tests/visao-geral.test.js`.
@@ -3441,7 +3441,7 @@ acordeão de 2 níveis, sem tocar nenhuma das 45 páginas (só
   class="nav-super">` antes do primeiro grupo daquela leva — a função
   compara `grupo.super` com o super do grupo anterior renderizado, só
   imprime de novo quando muda. Frota — Transporte é o único grupo em
-  `'Administrativo'`; DEUC (com Brigadas)/Coordenação de Biodiversidade/DERHQA
+  `'Administrativo'`; DEUC (com Brigadas)/Coordenadoria de Biodiversidade/DERHQA
   ficam em `'Diretoria Técnica'`. `Principal` (só o que é de todos os setores) e
   `Sistema` (Usuários/Estrutura Org./Configurações/Saúde do Sistema,
   renomeado de "Administração" nesta entrega) ficam SEM `super` —
@@ -3655,7 +3655,17 @@ Pessoas chave:
 - Secretário: Leonardo das Neves Carvalho
 - Diretor DIMA: Erisson Cameli Santiago
 
-Unidades: SECRETARIA > DIMA > DEUC | CIGMA | JURÍDICO
+### Organograma em vigor (migrations 460 a 462, 29/12/2026)
+O organograma da SEMA está cadastrado inteiro: 85 caixas, lista em `462_estrutura_organograma_sema.sql`. O cadastro é a tela; migration não se edita.
+- **Setor que muda de nome é o mesmo registro, renomeado**: chefia, lotação, telas e histórico ficam. O nome antigo vai sozinho para `anteriores` e continua
+  achando o setor na busca e na lista de presença. DEBIO virou CBIO, DITLOG virou SETLOG, DUC virou DIVGUC, e `SECRETARIA` virou `SEMA`.
+- **O que conta como setor em Tarefas, Pulso, Comunicados e Reuniões = `_unidade_e_setor()`**, única conta disso: secretaria, gabinete, diretoria, centro,
+  departamento, coordenadoria e a assessoria ligada direto à Secretaria. Divisão, setorial, núcleo e assessoria de diretoria são do setor de cima. Colegiado nunca conta.
+- Regra que precisa de um setor pela sigla (`_pesq_titular('CBIO')`, `'DEUC'`, `'DIMA'`, `'SEMA'`): trocar a sigla exige trocar a função junto. A tela não deixa mudar sigla.
+- Diretorias, CIGMA e assessorias são ligadas à Secretaria, não ao Gabinete do Adjunto (decisão do dono). A UGAI do Antimary não está no desenho e fica na DIGAIS.
+- NUFERG cuida de três UCs (Mogno, Liberdade, Gregório); o gestor de cada UC continua sendo `unidades_conservacao.gestor_id`.
+- GABIN, COORD/CIGMA, OUV, REGAR, SIMAMC, FEMAF e CEMAF só agrupam: o cargo de chefia deles fica inativo. A chefia do CIGMA se registra no CIGMA.
+- Guardas: `supabase/tests/estrutura/` (compara o acesso de cada pessoa antes e depois), `supabase/tests/tarefas/local/60_o_que_e_setor.sql`, `tests/cadastros-mesa.test.js`.
 
 ## Regra do sistema — Acesso por organograma
 Plano completo, com o levantamento contra produção que justifica cada
@@ -3741,7 +3751,7 @@ Conservação": `getCabecalhoRelatorio()` (js/config-sistema.js) sempre
 leu UM campo genérico único (`config_sistema.dados.departamento`),
 compartilhado por TODO relatório do sistema, não importa o módulo.
 `modulo_unidades` já resolvia isso desde a migration 265 (`agua` →
-DERHQA, `biomonitor` → DEBIO, `frota` → DITLOG...) — só nunca tinha
+DERHQA, `biomonitor` → CBIO, `frota` → SETLOG...) — só nunca tinha
 sido consumida por um relatório.
 - `getCabecalhoRelatorio(moduloChave)` ganhou parâmetro OPCIONAL: com
   ele, `departamento`/`siglaDep` vêm da nova função
@@ -6548,10 +6558,10 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - **Público** (`pesquisa_banco_publico`, `pages/pesquisas-publicas.html`): sem nome do pesquisador e sem ponto de coleta. Relatório só com
   `pesq_relatorio_liberar`, pela Edge Function `pesquisa-relatorio-publico`. Espécie ameaçada sai do Darwin Core com ponto de 0,1 grau.
 - **Estudos do acervo (migrations 413/414)**: `acesso` = `aberto` | `resumo` | `restrito`; vazio = não localizado, e a página diz isso.
-  Endereço só entra quando o título é o mesmo (obra parecida do mesmo autor não vale). **Quem confirma é o DEBIO**
+  Endereço só entra quando o título é o mesmo (obra parecida do mesmo autor não vale). **Quem confirma é a CBIO**
   (`pesq_estudo_confirmar`); mudou o estudo, a confirmação cai. Repetido = `ativo = false`, nunca apagado. Tela em `js/pesquisa-acervo.js`.
 - **PDF dos estudos no site (migration 417)**: só aparece com motivo (licença com a página de prova, documento da SEMA ou autorização
-  anexada), DEBIO confirmou arquivo e estudo, e a publicação ligada por super_admin com o parecer do Jurídico (**nasce desligada**). A conta
+  anexada), CBIO confirmou arquivo e estudo, e a publicação ligada por super_admin com o parecer do Jurídico (**nasce desligada**). A conta
   é `_pesq_pdf_publico`, em um lugar só; trocar o arquivo ou editar o estudo tira do ar. Bucket fechado `pesquisa-acervo`, sem UPDATE nem
   DELETE; o público lê por link de 5 minutos da Edge Function `pesquisa-relatorio-publico` (`{ estudo }`). Leitor: `js/ler-pdf.js`, que fica
   dentro do `.portal`, senão perde as cores do tema.

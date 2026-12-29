@@ -64,7 +64,7 @@ window.acAplicarComparativo = async function (temporadaIds, filtros) {
   try {
     const capaEl = document.getElementById('ac-capa')
     if (capaEl && typeof getCabecalhoRelatorio === 'function') {
-      // Departamento vem de modulo_departamento('biomonitor') — DEBIO,
+      // Departamento vem de modulo_departamento('biomonitor') — CBIO,
       // pelo organograma (migration 265/299) — não mais hardcoded aqui.
       const cab = await getCabecalhoRelatorio('biomonitor')
       capaEl.innerHTML = acCmpCapa(bundles, cab)
@@ -247,7 +247,7 @@ function acCmpCapa(bundles, cab) {
       <div class="l1">${esc(cab.governo || 'Governo do Estado do Acre')}${gestao}</div>
       <div class="l2">${esc(cab.secretaria || 'Secretaria de Estado do Meio Ambiente do Acre')} — ${esc(cab.siglaSecr || 'SEMA-AC')}</div>
       <div class="l3">${esc(cab.diretoria || 'Diretoria de Meio Ambiente')} (${esc(cab.siglaDiret || 'DIMA')})</div>
-      ${cab.departamento ? `<div class="l3">${esc(cab.departamento)} (${esc(cab.siglaDep || 'DEBIO')})</div>` : ''}
+      ${cab.departamento ? `<div class="l3">${esc(cab.departamento)} (${esc(cab.siglaDep || 'CBIO')})</div>` : ''}
     </div>
     <div class="ac-capa-mid">
       <div class="ac-capa-tipo">Relatório Comparativo</div>

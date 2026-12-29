@@ -47,7 +47,7 @@ function pauDesenhar(ov = document.getElementById('pau-lista')) {
   const el = ov.querySelector('[data-pau]')
   el.innerHTML = `<p>${prec.length} estudos dependem da autorização do autor. <b>${sem}</b> sem contato, <b>${n('nao_pedido') - sem}</b> para pedir, <b>${n('pedido') + n('cobrar')}</b> esperando resposta, <b>${n('autorizado')}</b> autorizados e <b>${n('recusado')}</b> recusados.</p>
     <p class="pac-pub">${t?.validado_em ? `<b>Texto do pedido: aprovado.</b> ${esc(t.parecer)}` : '<b>Texto do pedido: rascunho.</b> Já dá para cadastrar os contatos. Os e-mails só podem ser enviados depois do parecer do Jurídico.'} <button type="button" class="btn btn-xs btn-secondary" data-pau-a="texto">Ver o texto</button></p>
-    ${d.email ? '' : '<p class="pac-pub"><b>Falta o e-mail do setor.</b> É para ele que o autor responde. O DEBIO informa em "E-mail dos pedidos", na janela anterior.</p>'}
+    ${d.email ? '' : '<p class="pac-pub"><b>Falta o e-mail do setor.</b> É para ele que o autor responde. A CBIO informa em "E-mail dos pedidos", na janela anterior.</p>'}
     <div class="pac-filtros"><button type="button" class="btn btn-primary btn-sm" data-pau-a="novo">${bico('plus')} Incluir contato</button><select class="form-control" data-pau-f aria-label="Mostrar contatos">${Object.entries(PAU_FILTRO).map(([k, [r]]) => `<option value="${k}"${k === (PSM.pauFiltro || '') ? ' selected' : ''}>${r}</option>`).join('')}</select></div>
     <ul class="ps-docs">${pauItens()}</ul>`
   el.querySelector('[data-pau-f]').addEventListener('change', ev => { PSM.pauFiltro = ev.target.value; el.querySelector('ul').innerHTML = pauItens() })
@@ -97,7 +97,7 @@ async function pauEmail(a, pedido) {
   const pede = async l => { const { data, error } = await db.rpc('pesq_autor_pedido_texto', { p_autor: a.id, p_estudos: l, p_pedido: pedido || null }); if (error) toast(psqMsg(error), 'error'); return data }
   let m = await pede(ids); if (!m) return
   const pode = m.validado && !!m.setor
-  const ov = psmJanela({ titulo: pedido ? 'Lembrar o autor' : 'Pedir autorização', largo: true, ok: pode ? 'Já enviei este e-mail' : '', corpo: `${pode ? '<p>Copie o texto, envie pelo e-mail do setor e volte aqui para marcar que enviou. O Sigabio não envia sozinho.</p>' : `<p class="pac-pub"><b>Só para conferir.</b> ${m.validado ? 'Falta o e-mail do setor, que o DEBIO informa em "E-mail dos pedidos".' : 'O texto ainda é rascunho. O envio é liberado quando o parecer do Jurídico for registrado.'}</p>`}
+  const ov = psmJanela({ titulo: pedido ? 'Lembrar o autor' : 'Pedir autorização', largo: true, ok: pode ? 'Já enviei este e-mail' : '', corpo: `${pode ? '<p>Copie o texto, envie pelo e-mail do setor e volte aqui para marcar que enviou. O Sigabio não envia sozinho.</p>' : `<p class="pac-pub"><b>Só para conferir.</b> ${m.validado ? 'Falta o e-mail do setor, que a CBIO informa em "E-mail dos pedidos".' : 'O texto ainda é rascunho. O envio é liberado quando o parecer do Jurídico for registrado.'}</p>`}
     ${pedido ? '' : `<fieldset class="ps-escolha ps-col" data-est><legend>Estudos deste pedido</legend>${ids.map(id => `<label><input type="checkbox" value="${esc(id)}" checked> ${esc(pauEst(id).titulo)}</label>`).join('')}</fieldset>`}
     <dl class="pau-mail"><dt>Para</dt><dd>${esc(m.para)}</dd><dt>Assunto</dt><dd data-assunto></dd></dl><pre class="pau-texto" data-corpo tabindex="0" aria-label="Texto do e-mail"></pre>
     ${pode ? `<div class="imt-docs"><button type="button" class="btn btn-primary" data-cp="corpo">Copiar o texto</button><button type="button" class="btn btn-secondary" data-cp="assunto">Copiar o assunto</button><button type="button" class="btn btn-secondary" data-cp="para">Copiar o endereço</button><a class="btn btn-secondary" data-abrir>${bico('share')} Abrir no meu e-mail</a></div><p class="ps-dica">"Abrir no meu e-mail" já leva o endereço e o assunto e copia o texto: é só colar.</p>${pauData('Enviado em')}` : ''}`,
@@ -125,7 +125,7 @@ function pauResponder(a) {
       if (v.resposta === 'autorizado' && !f) return 'Anexe a resposta do autor.'
       const itens = []; for (const id of l) itens.push({ estudo: id, arquivo: f ? await pacSubirAutorizacao(id, f) : '' }) // cada estudo guarda a sua cópia
       const er = await psmRpc('pesq_autor_responder', { p: { resposta: v.resposta, data: v.data, observacao: v.obs, itens } }); if (er) return er
-      toast(v.resposta === 'autorizado' ? 'Autorização registrada. O DEBIO ainda confere cada PDF.' : 'Resposta registrada. Ninguém pedirá de novo.', 'success'); await pauDepois()
+      toast(v.resposta === 'autorizado' ? 'Autorização registrada. A CBIO ainda confere cada PDF.' : 'Resposta registrada. Ninguém pedirá de novo.', 'success'); await pauDepois()
     } })
 }
 

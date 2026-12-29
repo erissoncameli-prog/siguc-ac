@@ -37,7 +37,7 @@ o que foi corrigido; o portal avisa a coleta que não confere. No ar, com as dua
 
 - **Ficha é dado, não tela**: cadastro com versão, lido pelo motor que já existe (`js/socio-regras.js`, `js/socio-form.js`). Duas partes: lugar ou sessão (esforço) e registro.
 - **Padrões lidos na fonte**: `tdwg/camtrap-dp` (MIT) e a extensão Humboldt, `tdwg/hc` (CC BY 4.0). Nenhuma biblioteca de formulário nova. Fichas de parcela, trilha e água ainda precisam
-  ser conferidas pelo DEBIO com os protocolos do Monitora (ICMBio) e do PPBio.
+  ser conferidas pela CBIO com os protocolos do Monitora (ICMBio) e do PPBio.
 
 **Decisões do dono**
 1. A equipe entra com **conta própria**, ligada à pesquisa pelo código que o responsável mostra e pelo CPF que está no pedido.
@@ -49,13 +49,13 @@ o que foi corrigido; o portal avisa a coleta que não confere. No ar, com as dua
 | Etapa | Entrega | Situação |
 |---|---|---|
 | 1 | Cada um vê o que é seu, em todas as etapas, com de quem é a vez e o prazo; entrada da equipe; conferência em aba própria | No ar desde 29/12/2026 (455, 456, app 1.2.0) |
-| 2 | Fichas de parcela, trilha e armadilha fotográfica | Espera um "sim" e o DEBIO conferir os campos |
+| 2 | Fichas de parcela, trilha e armadilha fotográfica | Espera um "sim" e a CBIO conferir os campos |
 | 3 | Água, entrevistas, captura e ajuste das fichas na mesa | Depois da 2 |
 | 4 | Espécies e relatório | Depois da 3 |
 
 ## Acesso aos estudos publicados
 
-Regra aprovada pelo dono em 26/12/2026 (o Jurídico ainda valida o texto; o DEBIO confirma cada estudo):
+Regra aprovada pelo dono em 26/12/2026 (o Jurídico ainda valida o texto; a CBIO confirma cada estudo):
 
 1. Licença aberta, documento da SEMA ou autorização do autor: ler e baixar no próprio site (etapa 2).
 2. Aberto em outro site: "Ler na fonte" (etapa 1, feita).
@@ -64,7 +64,7 @@ Regra aprovada pelo dono em 26/12/2026 (o Jurídico ainda valida o texto; o DEBI
 Etapa 2 (construída em 26/12/2026, publicação desligada até o aval do Jurídico): leitor de PDF, envio em lote com sugestão de qual estudo é
 cada arquivo, bucket fechado, entrega só do que foi confirmado. 37 estudos têm licença Creative Commons declarada pela fonte: começar por eles.
 Complemento (26/12/2026, migration 420): capas, filtros com e sem PDF e 133 PDFs do Drive guardados no SIGUC: 36 de licença aberta, 1 da SEMA e 96
-sem autorização, só para a equipe. Todos esperam o DEBIO; a publicação segue desligada.
+sem autorização, só para a equipe. Todos esperam a CBIO; a publicação segue desligada.
 Etapa 3 (construída em 26/12/2026, migration 427, envio travado até o Jurídico aprovar o texto): contato do autor, um e-mail por autor com todos os
 estudos dele, lembrete em 30 dias e registro da resposta, que já vira o motivo do PDF. A equipe envia pelo e-mail do setor. Resposta por link fica para
 depois: depende do envio automático de e-mails.

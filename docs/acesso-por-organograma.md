@@ -44,6 +44,8 @@ atual do sistema para ninguém.
 
 ### 1.1 O organograma já existe. E está desligado da permissão.
 
+> Levantamento de agosto de 2026. A estrutura de hoje é a das migrations 460 a 462 (29/12/2026): DEBIO é CBIO, DITLOG é SETLOG, DUC é DIVGUC.
+
 `unidades_organizacionais` (25), `cargos` (25), `cargo_ocupacoes` (18),
 `delegacoes_temporarias` (0) **estão em produção** — o `CLAUDE.md` ainda
 lista o Módulo A como "a implementar". A árvore está montada e correta:

@@ -219,6 +219,46 @@ test('estrutura: o organograma fecha um ramo e leva ao setor', async ({ page }) 
   await expect(page.locator('#est-setores .imt-det-tit')).toHaveText("Departamento d'Água")
 })
 
+test('estrutura: a Secretaria inteira abre só no primeiro nível, e "Abrir tudo" cabe no celular', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await V.estruturaSema(page, { busca: '?ver=organograma' })
+  await expect(page.locator('.est-no')).toHaveCount(85)
+  await expect(page.locator('.est-no:visible')).toHaveCount(19)   // a SEMA e as 18 caixas ligadas a ela
+  const primeiro = await page.locator('.est-arvore > li > ul > li > .est-no .imt-meta').allTextContents()
+  expect(primeiro.slice(0, 5)).toEqual(['Gabinete', 'Gabinete', 'Diretoria', 'Diretoria', 'Centro integrado'])
+  expect(primeiro.slice(-4)).toEqual(Array(4).fill('Colegiado ou fundo'))
+  await page.getByRole('button', { name: 'Abrir tudo' }).click()
+  await expect(page.locator('.est-no:visible')).toHaveCount(85)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: 'Fechar tudo' }).click()
+  await expect(page.locator('.est-no:visible')).toHaveCount(1)
+})
+
+test('estrutura: caixa que só agrupa e colegiado não contam como sem chefia', async ({ page }) => {
+  await V.estruturaSema(page)
+  await expect(page.locator('#est-frase')).toContainText('75 setores · 71 sem chefia')   // 85 caixas − 10 colegiados; GABIN, COORD/CIGMA e OUV só agrupam; a CBIO tem chefia
+  await abrirItem(page, 'x-GABIN')
+  await expect(page.locator('#ests-ficha')).toContainText('Esta caixa só agrupa: não tem chefia própria.')
+  await expect(acao(page, 'chefia')).toHaveCount(0)
+  await abrirItem(page, 'x-SECEX/CEMAF')
+  await expect(acao(page, 'chefia')).toHaveText('Registrar quem responde')
+  await expect(page.locator('#ests-ficha')).not.toContainText('Ninguém chefia este setor')
+})
+
+test('estrutura: o nome antigo ainda acha o setor, e ninguém é lotado em colegiado', async ({ page }) => {
+  await V.estruturaSema(page)
+  await page.locator('#est-setores input[type="search"]').fill('debio')
+  await expect(linha(page, 'x-CBIO')).toBeVisible()
+  await expect(linha(page, 'x-DEUC')).toHaveCount(0)
+  await linha(page, 'x-CBIO').click()
+  await expect(page.locator('#ests-ficha')).toContainText('Nomes anteriores')
+  await V.estruturaSema(page, { busca: '?ver=pessoas' })
+  await novo(page, 'estp').click()
+  const ops = await page.locator('#lot-unidade_org_id option').allTextContents()
+  expect(ops.some(o => o.startsWith('ASCOM'))).toBe(true)
+  expect(ops.filter(o => /^(CEMAF|FEMAF|SECEX)/.test(o))).toEqual([])
+})
+
 // ── Brigadas ────────────────────────────────────────────────────────
 test('brigadas: a sem chefe vem antes e se resolve na própria ficha', async ({ page }) => {
   await V.brigadas(page)

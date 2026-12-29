@@ -205,7 +205,7 @@ test('em campo: responder a ida, conferir coleta e acervo com pacote do SiBBr', 
   await expect(page.locator('#ps-ficha .imt-form')).toHaveCount(0); expect((await chamadas(page, 'pesq_coleta_conferir'))[0].p_confere).toBe(true)
   
   await page.getByRole('button', { name: 'Estudos publicados' }).click(); await expect(page.locator('[data-lista] li')).toHaveCount(2)
-  await expect(page.locator('.modal-body')).toContainText('1 espera a confirmação do DEBIO')
+  await expect(page.locator('.modal-body')).toContainText('1 espera a confirmação da CBIO')
   await foto(page, 'acervo')
   await page.getByLabel('Mostrar', { exact: true }).selectOption('falta'); await expect(page.locator('[data-lista] li')).toHaveCount(1)
   await page.locator('[data-conf="e1"]').click(); await expect(page.locator('[data-lista]')).toContainText('Nenhum estudo')
