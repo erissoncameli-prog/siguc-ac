@@ -1,0 +1,317 @@
+// Patrimônio — Controle de bens, tela da mesa (migration 460). Prefixo pat. Lista e ficha na peça comum (js/lista-detalhe.js), formulários em
+// js/cadastro.js, rótulos e frases em js/patrimonio.js, entrada pela nota em js/patrimonio-entrada.js, PDF, Excel e etiquetas em js/patrimonio-arquivos.js.
+// Quem vê e quem pode o quê é decidido no banco: a tela só deixa de oferecer o que ele recusaria.
+
+const PAT = { d: null, itens: null, pessoas: null, tela: null, abas: null }
+const patRpc = (nome, dados) => db.rpc(nome, dados).then(r => r.error ? { ...r, error: { ...r.error, message: String(r.error.message || r.error).replace(/^patrimonio:\s*/, '') } } : r)
+const patUrl = caminho => caminho ? db.storage.from('patrimonio').getPublicUrl(caminho).data.publicUrl : ''   // vale como endereço; o acesso é assinado na hora
+const patGere = () => !!(PAT.d && PAT.d.eu.gere)
+const patLinhas = () => [...patLinhasPlano(PAT.d.plano), ...PAT.d.bens]
+const patLocais = () => PAT.d.locais.filter(l => l.ativo).map(l => l.nome)
+// Lugar escrito: o que já existe ou um novo
+async function patLocalId(nome) {
+  const l = PAT.d.locais.find(x => imtNorm(x.nome).trim() === imtNorm(nome).trim())
+  if (l) return l.id
+  const { data, error } = await patRpc('pat_local_salvar', { p_id: null, p_nome: nome, p_uc: null })
+  if (error) throw error
+  PAT.d.locais.push({ id: data, nome: String(nome).trim(), uc_id: null, ativo: true })
+  return data
+}
+const PAT_LOCAL = { k: 'local', r: 'Onde vai ficar', obr: true, sug: () => patLocais(), dica: 'Escolha um lugar da lista ou escreva um novo.' }
+
+async function patIniciar() {
+  const usuario = await carregarUsuario()
+  if (!usuario) { location.href = '../index.html'; return }
+  const casca = miolo => { document.getElementById('app').innerHTML = `${gerarLayout('Controle de bens', 'patrimonio')}<div class="fade-in">${miolo}</div></div></div></div>`; carregarLogosSidebar() }
+  casca(skeletonBlocoHTML(8))
+  const { data, error } = await patRpc('pat_dados')
+  if (error) { casca(`<p class="alert alert-danger">${esc(error.message)}</p>`); return }
+  PAT.d = data
+  const tudo = data.eu.geral || data.eu.projetos.length > 0   // quem só vê o próprio setor não precisa das outras abas
+  casca(imtAbasHTML('pat', 'O que ver', [{ id: 'bens', rotulo: 'Bens', icone: 'list' }, ...(tudo ? [{ id: 'projetos', rotulo: 'Projetos', icone: 'layers' }] : []), ...(data.eu.geral ? [{ id: 'listas', rotulo: 'Lugares e categorias', icone: 'map-pin' }] : [])]))
+  PAT.tela = imtCriar({
+    id: 'patl', ficha: 'pat-ficha', el: document.getElementById('pat-bens'), acoes: document.getElementById('pat-acoes'), chave: 'siguc_patrimonio_tela', eu: () => PAT.d.eu.id,
+    def: patDef(imtDia), lista: patLinhas, fichaLarga: true, vaziaInteira: true, agrupar: { vez: 'O que fazer', compra: 'Quem pagou', setor: 'Setor', local: 'Lugar' },
+    textos: {
+      lista: 'Lista de bens', buscar: 'Buscar bem, número, série ou pessoa…', buscarRotulo: 'Buscar bem', detalhe: 'Bem', todos: 'Todos', semFiltro: 'Nenhum bem com esses filtros.', escolha: 'Escolha um bem na lista.', detalheVazio: '', naoAchou: 'Bem não encontrado ou fora do seu acesso.',
+      antigas: (n, aberto) => aberto ? 'Esconder os anulados' : `Mostrar ${n === 1 ? 'o cadastro anulado' : `os ${n} cadastros anulados`}`,
+      vazia: () => patGere() ? 'Nenhum bem cadastrado. Comece pela nota fiscal de uma compra.' : PAT.d.eu.tem_setor ? 'Nenhum bem no seu setor ainda. Os que estão com você ficam em <a href="meus-bens.html">Meus bens</a>.' : 'Você ainda não tem setor cadastrado, por isso não há bens para mostrar. Os que estão com você ficam em <a href="meus-bens.html">Meus bens</a>.',
+    },
+    topoAcoes: estreita => estreita ? (patGere() ? `<button type="button" class="imt-cab-b" data-pat="novo" aria-label="Cadastrar bens">${bico('plus')}</button>` : '')
+      : `<button type="button" class="btn btn-secondary" data-pat="baixar">${bico('download')} Baixar</button>${patGere() ? `<button type="button" class="btn btn-primary" data-pat="novo">${bico('plus')} Cadastrar bens</button>` : ''}`,
+    linha: patLinha, buscar: patBuscar, cabeca: d => d.codigo || 'Comprado e sem ficha', topo: patTopo, corpo: patCorpo, acao: patAcao, clique: patClique,
+    passo: d => { const p = patPasso(d, patGere()); return p && { ...p, html: p.outra ? `<button type="button" class="btn btn-secondary pat-outra" data-imt-acao="${p.outra[0]}">${esc(p.outra[1])}</button>` : '' } },
+    aoDesenhar: patAoDesenhar, aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
+  })
+  PAT.abas = imtAbas(document.querySelector('.fade-in'), (id, perguntar) => {
+    if (perguntar) return PAT.tela.podeDescartar()
+    PAT.tela.mostrar(id === 'bens')
+    patProjetos(); patListas()
+  })
+  for (const aba of ['projetos', 'listas']) { const e = document.getElementById('pat-' + aba); if (e) e.addEventListener('click', patClique) }
+  const { ver, item, bem, projeto, cadastrar } = imtLerEndereco()
+  imtEndereco({ bem: '', projeto: '', cadastrar: '' })
+  // o QR da etiqueta traz o número; o endereço das outras telas, o id
+  const alvo = item || (bem ? (PAT.d.bens.find(b => b.codigo === patCodigo(bem)) || { id: 'fora' }).id : '')
+  if (projeto && PAT.d.projetos.some(p => p.codigo === projeto)) PAT.tela.filtro.projeto = projeto
+  await PAT.abas.ir(alvo ? 'bens' : ver)
+  patFrase()
+  if (alvo && PAT.d.bens.some(b => b.id === alvo && b.situacao === 'anulado')) PAT.tela.filtro.todas = true
+  PAT.tela.desenhar(alvo)
+  if (cadastrar && patGere()) patEntrada(PAT.d.plano.find(p => `${p.projeto}:${p.item}` === cadastrar))
+}
+
+function patFrase() {
+  const hoje = imtDia(), n = v => PAT.d.bens.filter(d => patVez(d, hoje) === v).length, falta = PAT.d.plano.reduce((s, p) => s + (p.quantidade == null ? 0 : patFalta(p)), 0), sem = n('sem')
+  const l = [falta && `${patQtd(falta, 'unidade comprada', 'unidades compradas')} e sem ficha`, sem && `${patQtd(sem, 'bem', 'bens')} sem responsável`, n('atrasado') && `${patQtd(n('atrasado'), 'empréstimo atrasado', 'empréstimos atrasados')}`].filter(Boolean)
+  document.getElementById('pat-frase').textContent = !patGere() ? (PAT.d.eu.geral ? 'Todos os bens da Secretaria, para consulta.' : PAT.d.eu.projetos.length ? 'Os bens do seu setor e dos projetos que você acompanha.' : 'Os bens do seu setor.') : l.length ? l.join(', ') + '.' : 'Nada pendente agora.'
+  imtContar('pat-n-bens', PAT.d.bens.filter(b => b.situacao !== 'anulado').length, 'Bens cadastrados')
+}
+// Depois de gravar: relê tudo e o mesmo bem, sem voltar ao topo
+async function patReler(id) {
+  const { data, error } = await patRpc('pat_dados')
+  if (error) { toast('Salvo, mas a lista não atualizou. Recarregue a página.', 'warning'); return }
+  PAT.d = data
+  patFrase()
+  if (id && data.bens.some(b => b.id === id && b.situacao === 'anulado')) PAT.tela.filtro.todas = true
+  PAT.tela.pintar(); patProjetos(); patListas()
+  if (id && patLinhas().some(x => x.id === id)) await PAT.tela.abrir(id, { manter: true })
+}
+
+// ── Lista ───────────────────────────────────────────────────────────
+function patLinha(d) {
+  const s = patSit(d, imtDia())
+  if (patDoPlano(d)) return { nome: d.nome, titulo: d.nome, meta: esc(patProjeto(d.compra)), sit: s.rotulo, nivel: s.nivel, extra: d.com_ficha ? `${d.com_ficha} com ficha` : '' }
+  return { nome: d.descricao, titulo: patNome(d), meta: `<span class="imt-prot">${esc(d.codigo)}</span>${d.compra ? ' · ' + esc(patProjeto(d.compra)) : ''}`, sit: s.rotulo, nivel: s.nivel, extra: esc(d.responsavel ? d.responsavel.nome : d.termo ? d.termo.pessoa : d.local || '') }
+}
+async function patBuscar(id) {
+  const p = id.startsWith('plano:') && patLinhasPlano(PAT.d.plano).find(x => x.id === id)
+  return p ? { data: p } : id.startsWith('plano:') || id === 'fora' ? { data: null } : patRpc('pat_bem', { p_bem: id })
+}
+
+// ── Ficha ───────────────────────────────────────────────────────────
+function patTopo(d) {
+  const s = patSit(d, imtDia()), plano = patDoPlano(d)
+  return `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(plano ? d.nome : patNome(d))}</h4><p class="imt-meta">${esc(plano ? patProjeto(d.compra) : [d.categoria_nome, d.serie ? 'série ' + d.serie : '', d.tombamento ? 'tombamento ' + d.tombamento : ''].filter(Boolean).join(' · '))}</p>
+    <p class="imt-det-sit"><span class="imt-${s.nivel}">${plano ? `${esc(s.rotulo)} sem ficha` : esc(s.rotulo)}</span></p></header>`
+}
+const patBotoes = l => { const h = l.filter(Boolean).map(([acao, rotulo, icone]) => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${acao}">${icone ? bico(icone) + ' ' : ''}${esc(rotulo)}</button>`).join(''); return h ? `<div class="imt-docs">${h}</div>` : '' }
+
+function patCorpoPlano(d) {
+  const p = PAT.d.plano.find(x => patIdPlano(x) === d.id), dica = patDica(p, PAT.d.plano), bens = PAT.d.bens.filter(b => b.compra && b.compra.projeto === d.projeto && b.compra.item === d.item && b.situacao !== 'anulado')
+  return `<div class="imt-resto">${dica ? `<p class="mesa-nota pat-dica">${esc(dica)}</p>` : ''}${imtSec('A compra', imtDl([['Projeto', esc(d.projeto_nome)], [d.quantidade == null ? 'Demanda' : 'Item do plano', esc(`${d.item} ${d.nome}`)], ['Previsto', d.quantidade == null ? '' : `${patQtd(d.quantidade, 'unidade', 'unidades')}, ${patBRL(d.previsto)}`],
+      [d.quantidade == null ? 'Compras de equipamento' : 'Pago', patBRL(d.pago)], ['Com ficha', d.quantidade == null ? String(d.com_ficha) : `${d.com_ficha} de ${d.quantidade}`]]))}
+    ${bens.length ? imtSec('Já cadastrados', `<ul class="cad-itens">${bens.map(b => `<li><span><button type="button" class="imt-link pat-ligacao" data-imt-abrir="${esc(b.id)}">${esc(patNome(b))}</button><span class="imt-meta">${esc(b.codigo)}</span></span></li>`).join('')}</ul>`) : ''}
+    ${patGere() ? imtSec('Não há mais nada para cadastrar?', `<p class="imt-nota imt-nota-1">Se veio menos do que o previsto, ou se era material de consumo, tire esta compra da lista.</p>${patBotoes([['fechar-item', 'Tirar da lista']])}`) : ''}</div>`
+}
+
+function patCorpo(d) {
+  if (patDoPlano(d)) return patCorpoPlano(d)
+  const p = d.pode, n = d.entrada, c = d.contas, fotos = Object.keys(PAT_FOTO).map(k => patFotoHTML(d, k)).join(''), usos = d.usos.map(v => `<li><span><b>${esc(patProjeto(v))}</b><span class="imt-meta">desde ${patDia(v.desde)}</span></span>${p.editar ? `<span class="cad-dir"><button type="button" class="btn btn-sm btn-ghost" data-pat="desligar" data-v="${esc(v.id)}">Desligar</button></span>` : ''}</li>`).join('')
+  const termos = d.termos.map(t => `<li><span><b>${esc(t.codigo)}</b><span class="imt-meta">${esc(t.pessoa)}, ${PAT_TERMO[t.situacao]}</span></span><span class="cad-dir"><button type="button" class="btn btn-sm btn-secondary" data-pat="pdf" data-tipo="termo" data-v="${esc(t.id)}">Termo</button>${t.devolucao ? `<button type="button" class="btn btn-sm btn-secondary" data-pat="pdf" data-tipo="devolucao" data-v="${esc(t.devolucao)}">Devolução ${esc(t.devolucao_codigo)}</button>` : ''}</span></li>`).join('')
+  return `<div class="imt-resto">
+    ${imtSec('Quem pagou', imtDl(d.compra ? [['Projeto', esc(d.compra.nome)], ['Item', d.compra.item ? esc(`${d.compra.item} ${d.item_nome || '(não está mais na planilha)'}`) : ''], ['De quem é', d.titularidade ? PAT_DONO[d.titularidade] : '']] : [['Origem', PAT_ORIGEM[d.origem]], ['Documento', esc(n.origem_detalhe || '')]]) + (d.compra && p.corrigir ? patBotoes([['corrigir-projeto', 'Corrigir quem pagou']]) : ''))}
+    ${imtSec('Serve também a', (usos ? `<ul class="cad-itens">${usos}</ul>` : `<p class="imt-nota imt-nota-1">Nenhum outro projeto.</p>`) + (p.editar ? patBotoes([['ligar', 'Ligar a um projeto', 'link']]) : ''))}
+    ${imtSec('Com quem está', imtDl([['Responsável', d.responsavel ? esc(d.responsavel.nome) : 'Ninguém'], ['Setor', esc(d.setor || '')], ['Lugar', esc(d.local || '')], ['Unidade', esc(d.uc || '')], ['Devolver até', patDia(d.devolver_ate)]]) + patBotoes([p.receber && ['receber', 'Receber de volta']]))}
+    ${termos ? imtSec('Termos e devoluções', `<ul class="cad-itens">${termos}</ul>`) : ''}
+    ${d.historico.length ? `<details class="imt-sec pat-historico"><summary>${bico('chevron-right')}Histórico (${d.historico.length})</summary><ol class="imt-evs">${d.historico.map(e => `<li class="imt-ev"><div class="imt-ev-quando">${imtDataHora(e.criado_em)}</div><div class="imt-ev-txt"><b>${esc(e.autor)}</b> ${esc(e.texto)}${e.motivo ? `<br><span class="imt-meta">${esc(e.motivo)}</span>` : ''}</div></li>`).join('')}</ol></details>` : ''}</div>
+  <div class="imt-lado"><section class="imt-sec"><h4>Fotos</h4><div class="imt-fotos pat-fotos">${fotos}</div></section>
+    ${imtSec('O bem', imtDl([['Número', esc(d.codigo)], ['Tombamento', esc(d.tombamento || (p.editar ? 'Ainda sem o do Estado' : ''))], ['Série', esc(d.serie || (d.pede_serie ? 'Falta informar' : ''))], ['Estado', PAT_CONDICAO[d.condicao]], ['Detalhes', esc(d.especificacao || '')], ['Garantia até', patDia(d.garantia_ate)], ['Observação', esc(d.observacao || '')]]) + patBotoes([p.editar && ['editar', 'Editar', 'edit'], ['etiqueta', 'Etiqueta', 'qr']]))}
+    ${c ? imtSec('A compra', imtDl([['Valor', patBRL(d.valor)], ['Hoje vale', `${patBRL(c.hoje)}${d.uso_desde ? '' : ' (ainda sem uso)'}`], ['Chegou em', patDia(d.adquirido_em)], ['Em uso desde', patDia(d.uso_desde)], ['Vida útil', `${c.vida_util_meses % 12 ? `${c.vida_util_meses} meses` : patQtd(c.vida_util_meses / 12, 'ano', 'anos')}${c.conferida ? '' : ' (a conferir com a contabilidade)'}`],
+      ['Fornecedor', esc(n.fornecedor || '')], ['Empenho', esc(n.empenho || '')], ['Nota fiscal', n.nf_numero ? `${esc(n.nf_numero)}${n.nf_data ? ` de ${patDia(n.nf_data)}` : ''}` : d.nota_pendente ? '<span class="imt-alerta">Falta anexar</span>' : ''], ['Mesma nota', n.junto ? `${n.faixa}` : '']])
+      + `<div class="imt-docs">${n.nf_caminho ? `<button type="button" class="btn btn-sm btn-secondary" data-pat="abrir" data-v="${esc(n.nf_caminho)}">${bico('file-text')} Abrir a nota</button>` : d.nota_pendente && p.editar ? '<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="nota">Anexar a nota</button>' : ''}${p.corrigir ? '<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="corrigir">Corrigir valor ou datas</button>' : ''}</div>`) : ''}
+    ${imtSec('Mais opções', patBotoes([['link', 'Copiar o link', 'link'], p.anular && ['anular', 'Anular o cadastro', 'trash']]))}</div>`
+}
+function patFotoHTML(d, k) {
+  const url = patUrl(d.fotos[k]), nome = `${PAT_FOTO[k]}, ${d.codigo}`
+  if (!url && !d.pode.foto) return ''
+  return `<figure>${url ? `<a ${fotoAttr(url)} target="_blank" rel="noopener" aria-label="Ver em tamanho grande: ${esc(nome)}"><img ${fotoAttr(url)} alt="${esc(nome)}"></a>` : '<div class="pat-sem-foto">Sem foto</div>'}<figcaption>${PAT_FOTO[k]}</figcaption>
+    ${d.pode.foto ? `<label class="btn btn-sm btn-ghost">${url ? 'Trocar' : 'Pôr foto'}<input type="file" class="imt-so-leitor" accept="image/*" data-pat-foto="${k}" aria-label="${url ? 'Trocar' : 'Pôr'} a foto: ${PAT_FOTO[k]}"></label>` : ''}</figure>`
+}
+function patAoDesenhar(f) {
+  imtAssinar(f)
+  f.querySelectorAll('[data-pat-foto]').forEach(c => c.addEventListener('change', () => patTrocarFoto(PAT.tela.det, c.dataset.patFoto, c)))
+}
+
+// ── Arquivos ──
+// Foto sai menor e sem o lugar gravado nela. Devolve o caminho dentro do bucket.
+async function patSubir(pasta, arquivo, foto) {
+  const corpo = foto ? await otimizarFoto(arquivo) : arquivo, tipo = corpo.type || arquivo.type || '', ext = foto ? fotoExtDoTipo(corpo) : /xml/.test(tipo) || /\.xml$/i.test(arquivo.name) ? 'xml' : 'pdf'
+  if (foto && !/^image\/(jpeg|png|webp)$/.test(tipo)) throw new Error('Esta foto não abre aqui. Use JPG ou PNG.')
+  if (!foto && !/\.(pdf|xml)$/i.test(arquivo.name)) throw new Error('A nota precisa ser PDF ou XML.')
+  if (corpo.size > 15 * 1048576) throw new Error('O arquivo passa de 15 MB.')
+  const caminho = `${pasta}/${crypto.randomUUID()}.${ext === 'jpeg' ? 'jpg' : ext}`, { error } = await db.storage.from('patrimonio').upload(caminho, corpo, { contentType: foto ? tipo : ext === 'xml' ? 'application/xml' : 'application/pdf', upsert: false })
+  if (error) throw new Error('O arquivo não foi enviado. ' + (error.message || ''))
+  return caminho
+}
+async function patTrocarFoto(d, tipo, campo) {
+  if (!campo.files[0]) return
+  const ok = await imtGravar(campo.closest('label'), async () => patRpc('pat_bem_foto', { p_bem: d.id, p_tipo: tipo, p_caminho: await patSubir(d.id, campo.files[0], true) }), 'Foto salva.')
+  if (ok) patReler(d.id)
+}
+async function patAbrirArquivo(caminho, b) {
+  const volta = btnEspera(b), aba = window.open('', '_blank')   // antes do await: depois dele o navegador bloqueia a aba nova
+  const { data, error } = await db.storage.from('patrimonio').createSignedUrl(caminho, 300)
+  volta()
+  if (error || !data) { if (aba) aba.close(); toast('Não foi possível abrir o arquivo.', 'error'); return }
+  if (aba) { aba.opener = null; aba.location.replace(data.signedUrl) } else location.assign(data.signedUrl)
+}
+
+// ── Ações ───────────────────────────────────────────────────────────
+// Projeto e item numa escolha só. O que gera bem vem primeiro.
+async function patItens() {
+  if (!PAT.itens) { const { data, error } = await patRpc('pat_itens'); if (error) throw error; PAT.itens = data }
+  return PAT.itens
+}
+const patOpcoesItens = itens => PAT.d.projetos.filter(p => p.ativo).flatMap(p => p.itens ? [...(itens[p.codigo] || [])].sort((a, b) => b.gera_bem - a.gera_bem).map(i => [`${p.codigo}|${i.item}`, `${p.nome}, ${i.item} ${i.nome}`]) : [[`${p.codigo}|`, p.nome]])
+const patSeparar = v => { const [projeto, item] = String(v || '').split('|'); return { p_projeto: projeto, p_item: item || null } }
+// Lista de apoio que falta: avisa e não abre o formulário pela metade
+async function patCarregar(b, fn) {
+  const volta = b ? btnEspera(b) : () => {}
+  try { return await fn() } catch (e) { toast('Não carregou: ' + (e.message || e), 'error'); return null } finally { volta() }
+}
+const patAssinar = motivo => reautenticar({ motivo, justificativa: false, sempre: true })
+
+const PAT_ACAO = {
+  cadastrar: d => patEntrada(PAT.d.plano.find(p => patIdPlano(p) === d.id)),
+  link: (d, b) => imtCopiar(`${location.origin}${location.pathname}?bem=${d.codigo}`, b),
+  termo: (d, b) => patDocumento('termo', d.termo.id, b),
+  etiqueta: d => patEtiquetas([d]),
+  editar: d => cadAbrir({ T: PAT.tela, titulo: 'Editar', d: { ...d, local: d.local }, pref: 'pe', campos: [
+    { k: 'descricao', r: 'O que é', obr: true, largo: true }, { k: 'marca', r: 'Marca' }, { k: 'modelo', r: 'Modelo' }, { k: 'serie', r: 'Número de série' }, { k: 'tombamento', r: 'Tombamento do Estado', dica: 'O número da plaqueta do Estado, quando chegar.' },
+    { k: 'condicao', r: 'Estado', t: 'escolha', obr: true, ops: Object.entries(PAT_CONDICAO) }, { ...PAT_LOCAL, r: 'Onde está' }, { k: 'garantia_ate', r: 'Garantia até', t: 'data' }, { k: 'especificacao', r: 'Detalhes', t: 'area', linhas: 2 }, { k: 'observacao', r: 'Observação', t: 'area', linhas: 2 }],
+    certo: 'Bem atualizado.', fim: patReler, gravar: async v => { const { local, ...r } = v; if (local) r.local_id = await patLocalId(local); return patRpc('pat_bem_editar', { p_bem: d.id, p: r, p_motivo: null, p_versao: d.versao }) } }),
+  corrigir: d => cadAbrir({ T: PAT.tela, titulo: 'Corrigir valor ou datas', d: { ...d, vida_util_meses: d.contas.vida_util_meses, residual_pct: d.contas.residual_pct }, pref: 'pc', campos: [
+    { k: 'valor', r: 'Valor (R$)', t: 'numero', passo: '0.01', min: 0, obr: true }, { k: 'categoria', r: 'Categoria', t: 'escolha', obr: true, ops: PAT.d.categorias.map(c => [c.codigo, c.nome]) }, { k: 'adquirido_em', r: 'Chegou em', t: 'data', obr: true }, { k: 'uso_desde', r: 'Em uso desde', t: 'data' },
+    { k: 'vida_util_meses', r: 'Vida útil (meses)', t: 'numero', passo: 1, min: 1, obr: true }, { k: 'residual_pct', r: 'Residual (%)', t: 'numero', passo: '0.01', min: 0, obr: true }, { k: 'motivo', r: 'Por que está corrigindo', t: 'area', linhas: 2, obr: true }],
+    certo: 'Correção salva.', fim: patReler, gravar: v => { const { motivo, ...r } = v; return patRpc('pat_bem_editar', { p_bem: d.id, p: r, p_motivo: motivo, p_versao: d.versao }) } }),
+  async entregar(d, b) {
+    const pessoas = PAT.pessoas || await patCarregar(b, async () => { const r = await patRpc('pat_pessoas'); if (r.error) throw r.error; return r.data })
+    if (!pessoas) return
+    PAT.pessoas = pessoas
+    // os livres da mesma compra vêm primeiro: costumam ir juntos
+    const livres = PAT.d.bens.filter(x => x.id !== d.id && ['sem_destino', 'guardado'].includes(x.situacao) && !x.termo).sort((x, y) => (patNome(y) === patNome(d)) - (patNome(x) === patNome(d))).slice(0, 40)
+    cadAbrir({ T: PAT.tela, titulo: 'Entregar a alguém', dentro: true, pref: 'pt', rotulo: 'Mandar o termo', certo: 'Termo enviado. O bem muda de mãos quando a pessoa aceitar com a senha.', antes: '<p>A pessoa recebe um aviso no sino e aceita com a senha dela. Não precisa imprimir.</p>', campos: [
+      { k: 'pessoa', r: 'Quem vai receber', t: 'escolha', obr: true, largo: true, vazio: 'Escolha a pessoa…', ops: pessoas.map(x => [x.id, x.nome + (x.setor ? ` (${x.setor})` : ' (sem setor cadastrado)')]), dica: 'Para uma equipe de campo, escolha o responsável por ela.' },
+      { k: 'tipo', r: 'Para', t: 'escolha', obr: true, novo: 'uso', ops: [['uso', 'Uso no trabalho, sem prazo'], ['emprestimo', 'Empréstimo, com data para devolver']] }, { k: 'devolver_ate', r: 'Devolver até', t: 'data', obr: true, se: ['tipo', v => v === 'emprestimo'] },
+      { ...PAT_LOCAL, obr: false, dica: 'Em branco, continua onde está.' }, { k: 'observacao', r: 'Observação', largo: true }, ...(livres.length ? [{ k: 'junto', r: 'Entregar junto', t: 'marcas', ops: livres.map(x => [x.id, `${patNome(x)}, ${x.codigo}`]) }] : [])],
+      fim: () => patReler(d.id), gravar: async v => patRpc('pat_termo_criar', { p: { bens: [d.id, ...(v.junto || [])], pessoa: v.pessoa, tipo: v.tipo, devolver_ate: v.devolver_ate, local_id: v.local ? await patLocalId(v.local) : null, observacao: v.observacao } }) })
+  },
+  receber(d) {
+    const outros = PAT.d.bens.filter(x => x.id !== d.id && x.responsavel && x.responsavel.id === d.responsavel.id)
+    cadAbrir({ T: PAT.tela, titulo: `Receber de volta de ${d.responsavel.nome}`, dentro: true, pref: 'pr', rotulo: 'Receber e assinar', certo: 'Devolução registrada. A pessoa recebeu o comprovante.', antes: '<p>Confira o bem na mão. A sua senha vale como assinatura de quem recebeu.</p>', campos: [
+      { k: 'condicao', r: 'Como voltou', t: 'escolha', obr: true, ops: Object.entries(PAT_CONDICAO) }, PAT_LOCAL, { k: 'observacao', r: 'Observação', largo: true, ph: 'Veio com carregador e capa' },
+      ...(outros.length ? [{ k: 'junto', r: 'Voltaram junto, no mesmo estado', t: 'marcas', ops: outros.map(x => [x.id, `${patNome(x)}, ${x.codigo}`]) }] : [])],
+      fim: () => patReler(d.id), gravar: async v => {
+        const local_id = await patLocalId(v.local)
+        if (!await patAssinar('assinar que recebeu de volta')) return { desistiu: true }
+        return patRpc('pat_devolver', { p: { bens: [d.id, ...(v.junto || [])].map(id => ({ id, condicao: v.condicao })), local_id, observacao: v.observacao } })
+      } })
+  },
+  guardar: d => cadAbrir({ T: PAT.tela, titulo: 'Deixar guardado', dentro: true, pref: 'pg', rotulo: 'Guardar', certo: 'Bem guardado.', campos: [PAT_LOCAL], fim: () => patReler(d.id), gravar: async v => patRpc('pat_bem_guardar', { p_bem: d.id, p_local: await patLocalId(v.local) }) }),
+  responder: d => cadAbrir({ T: PAT.tela, titulo: 'Responder', dentro: true, pref: 'ps', rotulo: 'Responder', certo: 'Resposta enviada.', campos: [{ k: 'texto', r: 'O que ficou combinado', t: 'area', obr: true }], fim: () => patReler(d.id), gravar: v => patRpc('pat_pedido_resolver', { p_bem: d.id, p_texto: v.texto }) }),
+  anular: d => cadAbrir({ T: PAT.tela, titulo: 'Anular o cadastro', dentro: true, pref: 'pa', rotulo: 'Anular', perigo: true, certo: 'Cadastro anulado.', antes: `<p>Só para cadastro feito por engano. O número ${esc(d.codigo)} não volta a ser usado.</p>`, campos: [{ k: 'motivo', r: 'O que está errado', t: 'area', linhas: 2, obr: true }], fim: () => patReler(d.id), gravar: v => patRpc('pat_bem_anular', { p_bem: d.id, p_motivo: v.motivo }) }),
+  'fechar-item': d => cadAbrir({ T: PAT.tela, titulo: 'Tirar da lista', dentro: true, pref: 'pf', rotulo: 'Tirar da lista', certo: 'Compra fora da lista. Ela continua na aba Projetos.', campos: [{ k: 'motivo', r: 'Por quê', t: 'area', linhas: 2, obr: true, ph: 'Vieram 5 unidades, e não 6' }], fim: () => patReler(), gravar: v => patRpc('pat_item_fechar', { p_projeto: d.projeto, p_item: d.item, p_motivo: v.motivo }) }),
+  async ligar(d, b) {
+    const itens = await patCarregar(b, patItens)
+    if (itens) cadAbrir({ T: PAT.tela, titulo: 'Ligar a um projeto', dentro: true, pref: 'pl', rotulo: 'Ligar', certo: 'Bem ligado ao projeto.', antes: '<p>Para bem usado num projeto que não pagou por ele.</p>', campos: [
+      { k: 'alvo', r: 'Projeto', t: 'escolha', obr: true, largo: true, vazio: 'Escolha…', ops: patOpcoesItens(itens).filter(([v]) => ![d.compra, ...d.usos].some(x => x && x.projeto === v.split('|')[0])) }, { k: 'desde', r: 'Desde', t: 'data', obr: true, novo: imtDia }],
+      fim: () => patReler(d.id), gravar: v => patRpc('pat_projeto_ligar', { p_bem: d.id, ...patSeparar(v.alvo), p_desde: v.desde }) })
+  },
+  async 'corrigir-projeto'(d, b) {
+    const itens = await patCarregar(b, patItens)
+    if (itens) cadAbrir({ T: PAT.tela, titulo: 'Corrigir quem pagou', dentro: true, pref: 'px', rotulo: 'Corrigir', certo: 'Correção salva.', antes: `<p>Hoje: ${esc(patProjeto(d.compra))}.</p>`, campos: [{ k: 'alvo', r: 'Projeto certo', t: 'escolha', obr: true, largo: true, vazio: 'Escolha…', ops: patOpcoesItens(itens) }, { k: 'motivo', r: 'Por que está corrigindo', t: 'area', linhas: 2, obr: true }],
+      fim: () => patReler(d.id), gravar: v => patRpc('pat_projeto_corrigir', { p_bem: d.id, ...patSeparar(v.alvo), p_motivo: v.motivo }) })
+  },
+  nota(d) {
+    let lida = {}
+    const j = cadAbrir({ T: PAT.tela, titulo: 'Anexar a nota fiscal', dentro: true, pref: 'pn', rotulo: 'Anexar', certo: 'Nota anexada.', antes: `${d.entrada.junto ? `<p>Vale para ${esc(d.entrada.faixa)}, que entraram juntos.</p>` : ''}<label class="btn btn-secondary pat-arq">${bico('upload')} <span>Escolher PDF ou XML</span><input type="file" class="imt-so-leitor" id="pn-arq" accept=".pdf,.xml,application/pdf,text/xml"></label>`,
+      campos: [{ k: 'numero', r: 'Número da nota', obr: true }, { k: 'data', r: 'Data da nota', t: 'data' }, { k: 'fornecedor', r: 'Fornecedor', largo: true, novo: d.entrada.fornecedor || '' }], fim: () => patReler(d.id), gravar: async v => {
+        const f = j.el.querySelector('#pn-arq').files[0]
+        if (!f) return { error: { message: 'escolha o arquivo da nota.' } }
+        return patRpc('pat_entrada_nota', { p_bem: d.id, p: { ...v, chave: lida.chave, nome: f.name, caminho: await patSubir(d.entrada.id, f) } })
+      } })
+    j.el.querySelector('#pn-arq').addEventListener('change', async ev => {
+      const f = ev.target.files[0], campo = k => j.el.querySelector(`[data-cad="${k}"]`)
+      if (!f) return
+      j.el.querySelector('.pat-arq span').textContent = f.name
+      try { lida = await PatNF.lerArquivo(f) } catch (e) { lida = {}; return }   // nota digitalizada: a pessoa preenche
+      if (!campo('numero').value) campo('numero').value = lida.numero || ''
+      if (!campo('data').value) campo('data').value = lida.emissao || ''
+      if (!campo('fornecedor').value) campo('fornecedor').value = lida.emitente || ''
+    })
+  },
+}
+function patAcao(a, d, b) { if (PAT_ACAO[a]) PAT_ACAO[a](d, b) }
+
+function patClique(ev) {
+  const t = ev.target.closest('[data-pat]')
+  if (!t) return
+  const { pat, v, tipo } = t.dataset
+  if (pat === 'novo') patEntrada()
+  else if (pat === 'baixar') patBaixar()
+  else if (pat === 'relacao') patBaixar(v)
+  else if (pat === 'abrir') patAbrirArquivo(v, t)
+  else if (pat === 'pdf') patDocumento(tipo, v, t)
+  else if (pat === 'desligar') patDesligar(v)
+  else if (pat === 'ver-projeto') PAT.abas.ir('bens').then(ok => { if (ok !== false) PAT.tela.filtrar({ projeto: v }) })
+  else if (pat === 'projeto') patProjetoForm(v)
+  else if (pat === 'local') patLocalForm(v)
+  else if (pat === 'categoria') patCategoriaForm(v)
+  else if (pat === 'reabrir') imtGravar(t, () => patRpc('pat_item_fechar', { p_projeto: v.split('|')[0], p_item: v.split('|')[1], p_motivo: null }), 'A compra voltou para a lista.').then(ok => { if (ok) patReler() })
+}
+function patDesligar(vinculo) {
+  const d = PAT.tela.det, u = d.usos.find(x => x.id === vinculo)
+  cadAbrir({ T: PAT.tela, titulo: `Desligar de ${u.nome}`, dentro: true, pref: 'pd', rotulo: 'Desligar', certo: 'Ligação encerrada.', campos: [{ k: 'ate', r: 'Último dia no projeto', t: 'data', obr: true, novo: imtDia }], fim: () => patReler(d.id), gravar: v => patRpc('pat_projeto_desligar', { p_vinculo: vinculo, p_ate: v.ate }) })
+}
+
+// ── Projetos ────────────────────────────────────────────────────────
+function patProjetos() {
+  const el = document.getElementById('pat-projetos')
+  if (!el || el.hidden) return
+  const vivos = PAT.d.bens.filter(b => b.situacao !== 'anulado'), l = PAT.d.projetos.filter(p => PAT.d.eu.geral || PAT.d.eu.projetos.includes(p.codigo))
+  el.innerHTML = `${patGere() ? `<div class="pat-topo"><button type="button" class="btn btn-primary" data-pat="projeto" data-v="">${bico('plus')} Novo projeto</button></div>` : ''}<div class="pat-projs">${l.map(p => {
+    const bens = vivos.filter(b => b.compra && b.compra.projeto === p.codigo), usa = vivos.filter(b => b.usos.some(u => u.projeto === p.codigo)), plano = PAT.d.plano.filter(x => x.projeto === p.codigo && x.comprado)
+    return `<section class="card pat-proj${p.ativo ? '' : ' fora'}"><h3>${esc(p.nome)}</h3>${imtDl([['Bens comprados', String(bens.length)], ['Valor', bens.length ? patBRL(bens.reduce((s, b) => s + Number(b.valor || 0), 0)) : ''], ['Usa também', usa.length ? patQtd(usa.length, 'bem de outra origem', 'bens de outra origem') : ''], ['Financiador', esc(p.financiador || '')], ['Contrato', esc(p.contrato || '')], ['De quem são', PAT_DONO[p.titularidade]], ['Situação', p.ativo ? '' : 'Encerrado']])}
+      ${plano.length ? patPlanoHTML(plano, PAT.d.eu.gere) : ''}
+      <div class="imt-docs"><button type="button" class="btn btn-sm btn-secondary" data-pat="ver-projeto" data-v="${esc(p.codigo)}">Ver os bens</button><button type="button" class="btn btn-sm btn-secondary" data-pat="relacao" data-v="${esc(p.codigo)}">${bico('download')} Relação de bens</button>${patGere() ? `<button type="button" class="btn btn-sm btn-secondary" data-pat="projeto" data-v="${esc(p.codigo)}">${bico('edit')} Editar</button>` : ''}</div></section>`
+  }).join('')}</div>`
+}
+function patProjetoForm(codigo) {
+  const p = PAT.d.projetos.find(x => x.codigo === codigo)
+  const j = imtJanela(p ? p.nome : 'Novo projeto', cadForm(PAT_CAMPOS_PROJETO, p, 'pj'), 'Salvar', 620)
+  j.ok.addEventListener('click', async () => {
+    const v = cadLer(j.el, PAT_CAMPOS_PROJETO, p)
+    if (v && await imtGravar(j.ok, () => patRpc('pat_projeto_salvar', { p_codigo: p ? p.codigo : null, p: v }), 'Projeto salvo.')) { j.fechar(); PAT.itens = null; patReler(PAT.tela.detId) }
+  })
+}
+const PAT_CAMPOS_PROJETO = [
+  { k: 'nome', r: 'Nome', obr: true, largo: true }, { k: 'financiador', r: 'Financiador' }, { k: 'contrato', r: 'Contrato' },
+  { k: 'titularidade', r: 'De quem são os bens', t: 'escolha', obr: true, largo: true, novo: 'a_confirmar', ops: Object.entries(PAT_DONO), dica: 'Está no contrato do projeto. Pode ficar a confirmar.' },
+  { k: 'frase_etiqueta', r: 'Frase na etiqueta', largo: true, ph: 'Adquirido com recursos do projeto…', confere: v => v && v.length > 90 ? 'A frase da etiqueta vai até 90 letras.' : '' }, { k: 'ativo', r: 'Projeto em andamento', t: 'sim', novo: true },
+]
+
+// ── Lugares e categorias ────────────────────────────────────────────
+function patListas() {
+  const el = document.getElementById('pat-listas')
+  if (!el || el.hidden) return
+  const n = id => PAT.d.bens.filter(b => b.local_id === id && b.situacao !== 'anulado').length, uc = id => PAT.d.ucs.find(u => u.id === id)
+  el.innerHTML = `<section class="card pat-lista"><div class="pat-lista-cab"><h3>Lugares</h3>${patGere() ? `<button type="button" class="btn btn-secondary" data-pat="local" data-v="">${bico('plus')} Novo lugar</button>` : ''}</div>${PAT.d.locais.length ? `<div class="table-wrap"><table><thead><tr><th>Lugar</th><th>Unidade de conservação</th><th>Bens</th></tr></thead><tbody>${PAT.d.locais.map(l => `<tr><td>${patGere() ? `<button type="button" class="imt-link pat-ligacao" data-pat="local" data-v="${esc(l.id)}">${esc(l.nome)}</button>` : esc(l.nome)}${l.ativo ? '' : ' (fora de uso)'}</td><td>${esc(l.uc_id ? (uc(l.uc_id) || {}).nome || '' : 'Nenhuma')}</td><td>${n(l.id)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="imt-nota">Nenhum lugar ainda. Eles nascem quando você escreve onde um bem está.</p>'}</section>
+    <section class="card pat-lista"><div class="pat-lista-cab"><h3>Categorias e vida útil</h3></div><p class="imt-nota imt-nota-1">A vida útil segue a referência federal até a contabilidade da SEMA confirmar.${PAT.d.eu.chefia ? ' Clique numa categoria para conferir.' : ''}</p><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Vida útil</th><th>Residual</th><th>Contabilidade</th></tr></thead><tbody>${PAT.d.categorias.map(c => `<tr><td>${PAT.d.eu.chefia ? `<button type="button" class="imt-link pat-ligacao" data-pat="categoria" data-v="${esc(c.codigo)}">${esc(c.nome)}</button>` : esc(c.nome)}</td><td>${c.vida_util_meses % 12 ? `${c.vida_util_meses} meses` : patQtd(c.vida_util_meses / 12, 'ano', 'anos')}</td><td>${Number(c.residual_pct)}%</td><td>${c.conferida ? 'Conferida' : '<span class="imt-alerta">A conferir</span>'}</td></tr>`).join('')}</tbody></table></div></section>`
+}
+function patLocalForm(id) {
+  const l = PAT.d.locais.find(x => x.id === id), campos = [{ k: 'nome', r: 'Nome do lugar', obr: true, largo: true, ph: 'Sala 3, sede' }, { k: 'uc_id', r: 'Unidade de conservação', t: 'escolha', largo: true, vazio: 'Nenhuma', ops: PAT.d.ucs.map(u => [u.id, u.nome]), dica: 'Se o lugar fica dentro de uma unidade.' }, { k: 'ativo', r: 'Em uso', t: 'sim', novo: true, so: 'editar' }]
+  const j = imtJanela(l ? 'Mudar o lugar' : 'Novo lugar', cadForm(campos, l, 'pq'), 'Salvar', 520)
+  j.ok.addEventListener('click', async () => {
+    const v = cadLer(j.el, campos, l)
+    if (v && await imtGravar(j.ok, () => patRpc('pat_local_salvar', { p_id: l ? l.id : null, p_nome: v.nome, p_uc: v.uc_id, p_ativo: l ? v.ativo : true }), 'Lugar salvo.')) { j.fechar(); patReler(PAT.tela.detId) }
+  })
+}
+function patCategoriaForm(codigo) {
+  const c = PAT.d.categorias.find(x => x.codigo === codigo), campos = [{ k: 'vida_util_meses', r: 'Vida útil (meses)', t: 'numero', passo: 1, min: 1, obr: true }, { k: 'residual_pct', r: 'Residual (%)', t: 'numero', passo: '0.01', min: 0, obr: true, dica: 'Quanto o bem ainda vale no fim da vida útil.' }, { k: 'conferida', r: 'A contabilidade confirmou', t: 'sim' }]
+  const j = imtJanela(c.nome, cadForm(campos, c, 'py') + `<p class="imt-nota">${c.conferida ? 'Vale para os bens cadastrados daqui em diante.' : 'Vale também para os bens já cadastrados nesta categoria.'}</p>`, 'Salvar', 520)
+  j.ok.addEventListener('click', async () => {
+    const v = cadLer(j.el, campos, c)
+    if (v && await imtGravar(j.ok, () => patRpc('pat_categoria_salvar', { p_codigo: codigo, p_vida: v.vida_util_meses, p_residual: v.residual_pct, p_conferida: v.conferida }), 'Categoria salva.')) { j.fechar(); patReler(PAT.tela.detId) }
+  })
+}
