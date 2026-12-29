@@ -6,7 +6,7 @@
 ## Estado atual — 29/12/2026
 
 - **Patrimônio, etapa 5, inventário (29/12, na `main` com o "sim" do dono)**: o gestor abre em Controle de bens › Inventários; a comissão confere pelo celular com a câmera (funciona sem sinal),
-  responde pelos que faltam e assina com a senha; o que não foi achado vira ocorrência; relatório em PDF e planilha. **Migration 473 JÁ aplicada** (cinco partes). Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
+  responde pelos que faltam e assina com a senha; o que não foi achado vira ocorrência; relatório em PDF e planilha. **Migration 473 JÁ aplicada** (cinco partes; há outra 473, da Frota: são coisas diferentes). Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
   Conferida em produção: 794 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. O cadastro continua vazio e a numeração, no começo (INV-0001). As cinco etapas do plano estão
   no ar. Só o app Pesquisa em campo muda de versão (10), porque usa o mesmo leitor de QR.
   **Só o dono pode**: dizer quem participa da comissão, perguntar à DAF se ela precisa de portaria e testar a câmera num celular de verdade.
