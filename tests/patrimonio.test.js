@@ -1,4 +1,4 @@
-// Patrimônio (migrations 463 e 465): Controle de bens, Meus bens, bens no Fundo Amazônia e no ASL.
+// Patrimônio (migrations 463 e 466): Controle de bens, Meus bens, bens no Fundo Amazônia e no ASL.
 // Dados inventados, feitos pelas funções do banco (tests/fixtures/patrimonio.js). As regras do banco têm teste próprio: supabase/tests/patrimonio/local/rodar.sh.
 // PATRIMONIO_SAIDA=<pasta> guarda os PDF, o Excel e as etiquetas.
 const { test, expect } = require('@playwright/test')

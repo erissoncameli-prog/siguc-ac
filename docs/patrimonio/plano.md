@@ -61,6 +61,6 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 
 ## Para colocar no ar
 
-1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463 já está aplicada; a da etapa 3 é a 465.
+1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463 já está aplicada; a da etapa 3 é a 466.
 2. Conferir as funções e o caminho inteiro numa transação desfeita, com contas de verdade.
 3. Juntar à `main`. Nenhum app de campo muda de versão.

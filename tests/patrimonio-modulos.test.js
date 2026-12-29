@@ -1,4 +1,4 @@
-// Patrimônio, etapa 3 (migration 465): o bem e o cadastro dele na Frota, no Biomonitor, nas Brigadas e na Água.
+// Patrimônio, etapa 3 (migration 466): o bem e o cadastro dele na Frota, no Biomonitor, nas Brigadas e na Água.
 // Dados inventados. As regras do banco têm teste próprio: supabase/tests/patrimonio/local/30_modulos.sql.
 const { test, expect } = require('@playwright/test')
 const { abrir, pedidos, DADOS, BEM } = require('./fixtures/patrimonio.js')

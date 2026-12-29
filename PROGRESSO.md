@@ -6,8 +6,8 @@
 ## Estado atual — 29/12/2026
 
 - **Patrimônio, etapa 3 (29/12, NO RAMO `claude/funny-meitner-1v7blp`, FORA DO AR)**: "sim, pode fazer a etapa 3". Veículos da Frota e equipamentos do Biomonitor, das Brigadas e da
-  Água apontam para o bem: cadastra uma vez, no Patrimônio, e o módulo completa o que é dele. **Migration 465 NÃO aplicada.** Próximo passo: o dono ver as telas e dizer "sim"; aí
-  aplicar a 465, testar com contas reais numa transação desfeita e juntar à `main`. Nenhum app de campo muda de versão. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
+  Água apontam para o bem: cadastra uma vez, no Patrimônio, e o módulo completa o que é dele. **Migration 466 NÃO aplicada.** Próximo passo: o dono ver as telas e dizer "sim"; aí
+  aplicar a 466, testar com contas reais numa transação desfeita e juntar à `main`. Nenhum app de campo muda de versão. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
 - **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
   Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
   **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante
