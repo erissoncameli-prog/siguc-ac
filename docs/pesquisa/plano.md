@@ -48,7 +48,7 @@ o que foi corrigido; o portal avisa a coleta que não confere. No ar, com as dua
 
 | Etapa | Entrega | Situação |
 |---|---|---|
-| 1 | Cada um vê o que é seu, em todas as etapas, com de quem é a vez e o prazo; entrada da equipe; conferência em aba própria | Pronta (455, 456, app 1.2.0). Falta publicar |
+| 1 | Cada um vê o que é seu, em todas as etapas, com de quem é a vez e o prazo; entrada da equipe; conferência em aba própria | No ar desde 29/12/2026 (455, 456, app 1.2.0) |
 | 2 | Fichas de parcela, trilha e armadilha fotográfica | Espera um "sim" e o DEBIO conferir os campos |
 | 3 | Água, entrevistas, captura e ajuste das fichas na mesa | Depois da 2 |
 | 4 | Espécies e relatório | Depois da 3 |
