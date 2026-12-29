@@ -5,10 +5,10 @@
 
 ## Estado atual — 29/12/2026
 
-- **Patrimônio, etapa 5, inventário (29/12, FORA DO AR, no ramo `claude/funny-meitner-1v7blp`)**: o gestor abre em Controle de bens › Inventários; a comissão confere pelo celular com a câmera (funciona sem sinal),
-  responde pelos que faltam e assina com a senha; o que não foi achado vira ocorrência; relatório em PDF e planilha. **Migration 473 NÃO aplicada.** Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
-  Testado no banco de teste e nas telas, com contraprova. **Próximo passo**: perguntar ao dono se pode ir ao ar; com o "sim", aplicar a 473 (em partes), conferir com contas reais numa transação desfeita e só então
-  juntar à `main`. Muda a versão do app Pesquisa em campo (10), que usa o mesmo leitor de QR.
+- **Patrimônio, etapa 5, inventário (29/12, na `main` com o "sim" do dono)**: o gestor abre em Controle de bens › Inventários; a comissão confere pelo celular com a câmera (funciona sem sinal),
+  responde pelos que faltam e assina com a senha; o que não foi achado vira ocorrência; relatório em PDF e planilha. **Migration 473 JÁ aplicada** (cinco partes). Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
+  Conferida em produção: 794 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. O cadastro continua vazio e a numeração, no começo (INV-0001). As cinco etapas do plano estão
+  no ar. Só o app Pesquisa em campo muda de versão (10), porque usa o mesmo leitor de QR.
   **Só o dono pode**: dizer quem participa da comissão, perguntar à DAF se ela precisa de portaria e testar a câmera num celular de verdade.
 - **Alertas e focos no mapa, 3ª etapa (29/12, na `main` com o "sim" do dono)**: painel de Alertas do Catálogo e Resumo refeitos no formato das outras telas. Regra no `CLAUDE.md`. Sem migration e
   sem app de campo. A coleta de focos foi consertada e 2026 recarregado pela outra sessão (item abaixo); aqui só se conferiu: de 10 a 14/09 o Suomi NPP tem 1.562 focos no banco, o mesmo que na NASA.
@@ -30,7 +30,7 @@
 - **Patrimônio, etapa 4 (29/12, na `main` com o "sim" do dono)**: registrar defeito, acidente, bem que sumiu e furto (em Controle de bens, em Meus bens e nas telas da Frota, do Biomonitor, das
   Brigadas e da Água); mandar para o conserto e receber; pedir a baixa, que outra pessoa da chefia aprova com a senha; termo de baixa em PDF. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
   **Migration 470 JÁ aplicada** (cinco partes) e conferida: 648 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. Nenhum app de campo muda de versão. O computador com
-  baixa também sai da lista da TI. O cadastro continua vazio. Resta a etapa 5 (inventário), com novo "sim".
+  baixa também sai da lista da TI. O cadastro continua vazio.
   **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). Hoje só os dois Super Admins aprovam baixa: se um pede, o outro decide.
 - **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
   pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:

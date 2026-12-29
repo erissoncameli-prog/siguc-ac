@@ -9,7 +9,7 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 | 2 | Entrega, empréstimo e devolução com senha, Meus bens, avisos no sino | no ar desde 29/12/2026 |
 | 3 | Equipamentos do Biomonitor, das Brigadas, da Água e veículos da Frota ligados ao Patrimônio | no ar desde 29/12/2026 |
 | 4 | Ocorrência, conserto e baixa | no ar desde 29/12/2026 |
-| 5 | Inventário: a comissão confere tudo com a câmera do celular e assina o resultado | pronta no ramo, esperando o "sim" |
+| 5 | Inventário: a comissão confere tudo com a câmera do celular e assina o resultado | no ar desde 29/12/2026 |
 
 ## Decisões do dono
 
@@ -97,6 +97,6 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 
 ## Para colocar no ar
 
-1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463, a 467 e a 470 já estão aplicadas; a 473 (inventário), não.
+1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463, a 467, a 470 e a 473 já estão aplicadas.
 2. Conferir as funções e o caminho inteiro numa transação desfeita, com contas de verdade.
 3. Juntar à `main`. Na etapa 5, só o app Pesquisa em campo muda de versão (o leitor de QR é o mesmo arquivo).
