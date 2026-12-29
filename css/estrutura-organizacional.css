@@ -1,4 +1,5 @@
 /* Estrutura Organizacional: só o organograma; o resto é da peça comum (css/lista-detalhe.css) */
+.est-org-acoes { display: flex; gap: 8px; margin: 10px 0 4px; }
 .est-arvore, .est-arvore ul { list-style: none; margin: 0; padding: 0; }
 .est-arvore ul { margin-left: 18px; padding-left: 26px; border-left: 2px solid var(--lin); }
 .est-arvore li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; }

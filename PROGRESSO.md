@@ -5,10 +5,18 @@
 
 ## Estado atual — 29/12/2026
 
-- **Patrimônio, etapas 1 e 2 (29/12, NO RAMO `claude/funny-meitner-1v7blp`, FORA DO AR)**: pedido do dono; proposta aprovada ("pode fazer as etapas 1 e 2 juntas, como recomendado").
-  Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel.
-  **Migration 463 NÃO aplicada.** Próximo passo: o dono ver as telas e dizer "sim"; aí aplicar a 463, conferir numa transação desfeita e juntar à `main`. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`.
-  **Só o dono pode**: indicar os gestores do patrimônio, dizer de quem são os bens de cada projeto e pedir à contabilidade a vida útil.
+- **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
+  Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
+  **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante
+  sem nada, e o caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio; o primeiro bem será o SEMA-000001.
+  **Só o dono pode**: indicar os gestores (Estrutura Organizacional › Credenciamentos, Patrimônio, nível editar; hoje só os 3 Super Admins cadastram), dizer de quem são os bens de cada
+  projeto e pedir à contabilidade a vida útil das 7 categorias. Etapas 3 a 5 (equipamentos dos outros módulos, conserto e baixa, inventário) esperam novo "sim".
+- **Organograma da SEMA cadastrado (29/12, banco e telas na `main`, com o "sim" do dono)**: a partir da imagem do organograma, com as
+  decisões do dono (já em vigor; diretorias direto na Secretaria; Bioeconomia virou DIPBIO no DEFBIO; colegiados com tipo próprio). 26 dos 28 setores que existiam foram aproveitados, 61 são novos.
+  **Migrations 460, 461 e 462 JÁ aplicadas** e conferidas (2.698 comparações de acesso, antes e depois). Regra no `CLAUDE.md`. Biomonitor passa à versão 97 (gera APK): o PDF de campo lê o nome do setor no cadastro.
+  Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (saiu da Biodiversidade: sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.
+  **Só o dono pode**: dizer quem chefia (58 dos 73 cargos estão vagos) e onde trabalha cada servidor (14 têm lotação); confirmar as siglas que o desenho não traz (CEA, OUV, PRES/SIMAMC); avisar quem
+  desenhou que a legenda soma 82 e há 85 caixas. O menu já diz "Coordenadoria de Biodiversidade", a pedido do dono.
 - **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.

@@ -865,7 +865,7 @@ async function bioAbrirRelatorioNinhos(db, ninhoIds) {
   toast('Gerando PDF…', 'info')
 
   try {
-    // Departamento vem de modulo_departamento('biomonitor') — DEBIO,
+    // Departamento vem de modulo_departamento('biomonitor') — CBIO,
     // pelo organograma (migration 265/299) — não mais hardcoded aqui.
     const [cab, protocolo] = await Promise.all([getCabecalhoRelatorio('biomonitor'), gerarProtocolo()])
     cab.responsavel = {

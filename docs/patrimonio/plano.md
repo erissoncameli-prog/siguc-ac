@@ -5,8 +5,8 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 
 | Etapa | O que entrega | Situação |
 |---|---|---|
-| 1 | Cadastro pela nota fiscal, ligação com projetos, o que foi comprado e não tem ficha, etiquetas com QR, relação para a prestação de contas | pronta no ramo, esperando o "sim" |
-| 2 | Entrega, empréstimo e devolução com senha, Meus bens, avisos no sino | pronta no ramo, esperando o "sim" |
+| 1 | Cadastro pela nota fiscal, ligação com projetos, o que foi comprado e não tem ficha, etiquetas com QR, relação para a prestação de contas | no ar desde 29/12/2026 |
+| 2 | Entrega, empréstimo e devolução com senha, Meus bens, avisos no sino | no ar desde 29/12/2026 |
 | 3 | Equipamentos do Biomonitor, das Brigadas, da Água e veículos da Frota na mesma lista | a fazer, com novo "sim" |
 | 4 | Ocorrência, conserto e baixa | a fazer, com novo "sim" |
 | 5 | Inventário (conferir tudo com a câmera) | a fazer, com novo "sim" |

@@ -192,15 +192,15 @@
           { titulo: 'Abra a lista', texto: 'Clique em **Estudos publicados**, no alto da tela. É a mesma lista que o público vê.' },
           { titulo: 'Confira', texto: 'Clique no endereço do estudo e veja se abre a obra certa. Se algo estiver errado, use **Editar**.' },
           { titulo: 'Marque os assuntos', texto: 'Em **Editar**, marque os assuntos do estudo. O público escolhe por eles, tocando nas fotos da página. O filtro **Sem assunto** mostra os que faltam.' },
-          { titulo: 'Confirme', texto: 'Quem confirma é a equipe do DEBIO, no botão **Confirmar**. Se alguém mudar o estudo depois, ele volta a esperar confirmação.' },
+          { titulo: 'Confirme', texto: 'Quem confirma é a equipe da CBIO, no botão **Confirmar**. Se alguém mudar o estudo depois, ele volta a esperar confirmação.' },
           { titulo: 'Pedidos do público', texto: 'Em **E-mail dos pedidos**, informe o e-mail do setor. Ele aparece nos estudos sem texto aberto.' },
         ] },
         { slug: 'pesquisa-pdf', titulo: 'Pôr o PDF de um estudo no site', icone: 'upload', versao: 2, soMostrar: true, passos: [
           { titulo: 'Escolha os arquivos', texto: 'Em **Estudos publicados**, clique em **Enviar PDFs**. Pode escolher vários de uma vez.' },
           { titulo: 'Confira a sugestão', texto: 'O sistema lê o arquivo e sugere o estudo. PDF escaneado não tem texto: escolha você.' },
           { titulo: 'Diga por que pode publicar', texto: 'Licença aberta, documento da SEMA ou autorização do autor. Estar aberto em outro site não basta. Ainda sem autorização? Escolha **Ainda não tem autorização**: o arquivo fica guardado só para a equipe.' },
-          { titulo: 'A autorização chegou', texto: 'Filtre por **Com PDF, falta autorização**, abra o PDF do estudo e use **Registrar autorização**. O DEBIO confere depois. Se o pedido foi feito pelo Sigabio, use **Autorização dos autores**.' },
-          { titulo: 'O DEBIO confere', texto: 'Em **Conferir PDF**, abra o arquivo, marque os três itens e confirme. Só depois disso ele pode ir ao público.' },
+          { titulo: 'A autorização chegou', texto: 'Filtre por **Com PDF, falta autorização**, abra o PDF do estudo e use **Registrar autorização**. A CBIO confere depois. Se o pedido foi feito pelo Sigabio, use **Autorização dos autores**.' },
+          { titulo: 'A CBIO confere', texto: 'Em **Conferir PDF**, abra o arquivo, marque os três itens e confirme. Só depois disso ele pode ir ao público.' },
           { titulo: 'Reclamação de autor ou editora', texto: 'Abra o PDF e use **Retirar este PDF**. Ele sai do site na hora.' },
         ] },
         { slug: 'pesquisa-autores', titulo: 'Pedir autorização aos autores', icone: 'users', versao: 1, soMostrar: true, passos: [
@@ -208,7 +208,7 @@
           { titulo: 'Monte o e-mail', texto: 'Clique em **Montar e-mail**, copie o texto e envie pelo e-mail do setor. O Sigabio não envia sozinho.' },
           { titulo: 'Marque que enviou', texto: 'Volte à mesma janela, confira a data e clique em **Já enviei este e-mail**. O envio só é liberado depois do parecer do Jurídico sobre o texto.' },
           { titulo: 'Sem resposta em 30 dias', texto: 'Você recebe um aviso no sino. Abra **Lembrar** e envie o lembrete pronto.' },
-          { titulo: 'O autor respondeu', texto: 'Use **Registrar resposta** e anexe o e-mail em PDF. Se autorizou, a resposta já vale como motivo do PDF e o DEBIO confere. Se recusou, ninguém pede de novo.' },
+          { titulo: 'O autor respondeu', texto: 'Use **Registrar resposta** e anexe o e-mail em PDF. Se autorizou, a resposta já vale como motivo do PDF e a CBIO confere. Se recusou, ninguém pede de novo.' },
           { titulo: 'O autor mudou de ideia', texto: 'Registre a nova resposta. Se ele cancelou, o PDF sai do site na hora.' },
         ] },
         { slug: 'pesquisa-nova', titulo: 'Cadastrar uma pesquisa', icone: 'plus', versao: 2, requer: '[onclick="abrirModalNova()"]', passos: [
