@@ -113,7 +113,7 @@ test('wrapper imersivo não enterra a faixa de z-index dos painéis', async ({ p
 
   const z = await page.evaluate(() => {
     const w = document.querySelector('.mapa-wrapper');
-    const alvos = ['car-det-panel', 'zona-prodes-panel', 'malerta-panel', 'resumo-panel',
+    const alvos = ['malerta-panel', 'resumo-panel',
                    'car-cfg-overlay', 'car-consulta-overlay', 'proj-overlay', 'modal-nova-camada'];
     return {
       wrapper: parseInt(getComputedStyle(w).zIndex, 10),

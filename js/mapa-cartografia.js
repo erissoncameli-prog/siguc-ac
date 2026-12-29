@@ -364,7 +364,7 @@ window.CART = (function () {
   /* Esconde tudo do layout */
   #sidebar, .topbar, .mapa-topbar, .mapa-layerbar,
   .mapa-painel-wrap, .btn-filtros-mobile, .mapa-backdrop,
-  .car-det-panel, .acre-editor, .leaflet-control-zoom,
+  .cpn, .acre-editor, .leaflet-control-zoom,
   .leaflet-control-minimap, .mapa-modo-ctrl,
   .lgm,
   .leaflet-control-attribution,
