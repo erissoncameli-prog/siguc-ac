@@ -5,10 +5,10 @@
 
 ## Estado atual — 29/12/2026
 
-- **Menu mais curto e uma tela inicial só (29/12, pronto no ramo `claude/blissful-clarke-uzmevo`, FORA do ar: falta o "sim" do dono para publicar)**: as sete decisões da proposta, com
+- **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
-  **Depois de publicar**: conferir os dois redirecionamentos no site. **Só o dono pode**: dizer se o nome oficial do DEBIO mudou; o DEUC atualizar a situação das 21 unidades.
+  **Só o dono pode**: dizer se o nome oficial do DEBIO mudou; o DEUC atualizar a situação das 21 unidades.
 - **Frota: cadastros de teste apagados (29/12, FEITO em produção, a pedido do dono)**: saíram os 5 veículos, os 4 motoristas e a autorização que ligava um ao outro (viagens, abastecimentos
   e manutenção já tinham saído em 26/12). As contas de usuário dos motoristas continuam. Com novo "sim" do dono, saíram também o contrato 002 e as 6 fontes de recurso.
   Ficaram as sugestões de peças e o checklist, que são catálogo. **Migration 459 JÁ aplicada**; cópia em `frota_cadastro_copia` (sem acesso pelo app). Voltar: `SELECT _frota_cadastros_desfazer();` e só depois, se for o caso,
