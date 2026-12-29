@@ -23,7 +23,7 @@ body.mesa .org-busca input { height: 44px; padding-left: 40px; font-size: 15px; 
 
 /* Retrato */
 .org-av { position: relative; flex: none; display: grid; place-items: center; width: var(--t); height: var(--t); border-radius: 50%; overflow: hidden; background: var(--bg-2); border: 2px solid var(--c, var(--lin-forte)); color: var(--txt-forte-2); font: 700 max(12px, calc(var(--t) * .32))/1 var(--font-sans); letter-spacing: .01em; }
-.org-av .org-foto { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.org-av .org-foto { position: absolute; inset: 0; background-size: cover; background-position: center 22%; }   /* retrato em pé: mostra o rosto, não a camisa */
 .org-av svg { width: 46%; height: 46%; color: var(--c, var(--txt-2)); }
 .org-av.vago { border: 2px dashed var(--txt-3); background: transparent; color: var(--txt-2); }   /* sem vermelho: são dezenas de vagas, e não é erro da tela */
 .org-av.livre { background: transparent; }

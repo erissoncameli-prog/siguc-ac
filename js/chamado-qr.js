@@ -1,4 +1,4 @@
-// Chamados de TI — a página que o adesivo do equipamento abre no celular, sem conta (migration 468). Prefixo cq. Depois de js/pagina-qr.js e js/chamados.js.
+// Chamados de TI — a página que o adesivo do equipamento abre no celular, sem conta (migration 469). Prefixo cq. Depois de js/pagina-qr.js e js/chamados.js.
 // ?e=<código do adesivo> pede ajuda; ?c=<código do link> acompanha. A página só alcança as funções chamado_publico_*.
 // No aparelho fica só o código do link dos últimos pedidos: nem nome, nem telefone, nem o que foi escrito.
 

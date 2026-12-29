@@ -7,7 +7,11 @@
 
 - **Chamados de TI, etapa 2 (29/12, pronta no ramo `claude/ecstatic-mendel-zxh9p9`, FORA do ar, esperando o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor
   de QR na mesa e folha de etiquetas. No mesmo pacote, a pedido do dono: Chamados de TI foi para Administrativo › Tecnologia da Informação, todos pedem e só atendem o responsável pela DITEC e o Super Admin.
-  **Migration 468 NÃO aplicada**; o banco vai antes da tela. Passos em `docs/chamados/plano.md`.
+  **Migration 469 NÃO aplicada**; o banco vai antes da tela. Passos em `docs/chamados/plano.md`.
+- **Servidores sem conta no organograma (29/12, etapa 2; na `main` com o "sim" do dono)**: aba nova em Estrutura Organizacional, só para o Super Admin. Cadastro um a um, planilha (Excel ou CSV,
+  com prévia e modelo para baixar) e várias fotos de uma vez. Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
+  **Migration 468 JÁ aplicada** e conferida: 11 funções iguais às testadas, caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio.
+  **Só o dono pode**: trazer a planilha da SEMA (nome, função, setor) e as fotos de quem autorizou.
 - **Chamados de TI, etapa 1 (29/12, na `main` com o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no expediente, conversa com foto, aprovação da chefia para
   equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI. **Migration 466 JÁ aplicada** (seis partes) e conferida
   com contas de verdade numa transação desfeita. **A TI é a DITEC**, confirmado. Nenhum app de campo mudou de versão.
@@ -18,7 +22,7 @@
   **Migration 465 JÁ aplicada** (`465_organograma_1_estrutura` e `_2_textos`) e conferida: igual à testada, cada perfil com o acesso certo, visitante sem nada, aprovação de verdade numa
   transação desfeita. São 86 textos: 10 de documento, 76 rascunhos.
   **Só o dono pode**: aprovar (ou pedir às chefias) os 76 textos; dizer o setor das 4 contas que não aparecem; pedir as fotos (1 de 22 contas tem).
-  **Etapa 2**: cadastro de servidores sem conta, planilha e envio de várias fotos. **Etapa 3**: PDF em A3 e uma folha por setor. As duas já têm o "sim" do dono, nessa ordem.
+  **Etapa 3**, depois da 2: PDF em A3 e uma folha por setor (já tem o "sim" do dono).
 - **Patrimônio, etapa 3 (29/12, no banco e na `main` com o "sim" do dono)**: veículos da Frota e equipamentos do Biomonitor, das Brigadas e da Água apontam para o bem. Cadastra uma vez, no
   Patrimônio, e o módulo completa o que é dele. Nenhum app de campo muda de versão. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`. **Migration 467 JÁ aplicada** e conferida
   (368 peças iguais às testadas, caminho inteiro com contas reais numa transação desfeita). Nos módulos há 1 equipamento sem ficha, do Biomonitor. Os computadores dos Chamados de TI

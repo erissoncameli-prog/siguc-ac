@@ -67,7 +67,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 
 ## O que falta do dono
 
-1. Registrar quem chefia a DITEC, em Estrutura Organizacional. Até lá, só o Super Admin atende e recebe os avisos.
+1. Registrar quem chefia a DITEC, em Estrutura Organizacional, com a conta dessa pessoa: chefe cadastrado como servidor sem conta aparece no organograma, mas não atende. Até lá, só o Super Admin atende e recebe os avisos.
 2. Dizer o expediente da TI.
 3. Um exemplo da planilha que o sistema de patrimônio do Estado exporta. A importação já reconhece os nomes de coluna mais comuns e deixa corrigir na tela.
 
@@ -79,7 +79,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 
 ## Para colocar a etapa 2 no ar
 
-1. Conferir se o número 468 continua livre e aplicar `468_chamados_qr.sql` (depende da 466).
+1. Conferir se o número 469 continua livre e aplicar `469_chamados_qr.sql` (depende da 466).
 2. Conferir numa transação desfeita: o visitante pede, a TI responde, o visitante confirma; quem não chefia a DITEC não atende.
 3. Juntar à `main`. O app Pesquisa em campo sobe da 8 para a 9 (só o leitor de QR mudou). Nenhum APK.
 4. A tela antiga funciona com o banco novo; a nova, não funciona com o banco antigo. Por isso o banco vai primeiro.

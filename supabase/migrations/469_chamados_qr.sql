@@ -1,4 +1,4 @@
--- 468 — Chamados de TI: quem atende, quem pede e o QR Code. Depende da 466.
+-- 469 — Chamados de TI: quem atende, quem pede e o QR Code. Depende da 466.
 -- Decisões do dono (29/12/2026): todos pedem; atende só o responsável pela DITEC e o Super Admin. Pedido sem conta pelo QR Code colado no equipamento.
 --
 -- A página sem conta (pages/chamado-qr.html) só alcança quatro funções, chamado_publico_*:
@@ -14,7 +14,7 @@ DECLARE d text := pg_get_functiondef(f); n int;
 BEGIN
   IF position(para IN d) > 0 THEN RETURN; END IF;
   n := (length(d) - length(replace(d, de, ''))) / length(de);
-  IF n <> 1 THEN RAISE EXCEPTION '468: % não é a que esta migration conhece (trecho achado % vezes)', f, n; END IF;
+  IF n <> 1 THEN RAISE EXCEPTION '469: % não é a que esta migration conhece (trecho achado % vezes)', f, n; END IF;
   EXECUTE replace(d, de, para);
 END $$;
 
@@ -209,6 +209,6 @@ END $$;
 DO $$ BEGIN
   UPDATE lgpd_tratamentos SET categorias_titulares = ARRAY['servidores e colaboradores da Secretaria', 'quem pede ajuda pelo QR Code, sem conta', 'pessoas citadas em textos e arquivos'],
     origem_detalhe = 'Escrito pela própria pessoa, com conta ou pelo QR Code do equipamento, pela TI ou trazido da planilha de bens do Estado.',
-    observacoes = 'Migrations 466 e 468. Nenhuma leitura direta das tabelas; arquivos em bucket privado. Quem procura um equipamento pelo número vê só o que ele é, nunca com quem está. Pelo QR Code, sem conta, grava-se nome, telefone ou ramal e o pedido; o link de acompanhamento não mostra nome nem telefone e deixa de valer 30 dias depois de encerrado.'
+    observacoes = 'Migrations 466 e 469. Nenhuma leitura direta das tabelas; arquivos em bucket privado. Quem procura um equipamento pelo número vê só o que ele é, nunca com quem está. Pelo QR Code, sem conta, grava-se nome, telefone ou ramal e o pedido; o link de acompanhamento não mostra nome nem telefone e deixa de valer 30 dias depois de encerrado.'
    WHERE codigo = 'TRAT-032';
 END $$;

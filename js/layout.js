@@ -520,7 +520,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     {
       // Patrimônio (migration 463). Sem `modulo:` de propósito: cada setor vê os bens dele, e quem decide é _pat_papel, no banco. Conta de
       // campo e de pesquisador não entra: nas equipes, quem responde pelo bem é o responsável por ela.
-      id: 'ti', label: 'Tecnologia da Informação', super: 'Administrativo',   // toda conta pede; quem atende é decidido no banco (migration 468)
+      id: 'ti', label: 'Tecnologia da Informação', super: 'Administrativo',   // toda conta pede; quem atende é decidido no banco (migration 469)
       itens: [
         { id: 'chamados-abrir', href: '../pages/chamados.html?abrir=1', label: 'Solicitar chamado', modulo: 'chamados' },
         { id: 'chamados',       href: '../pages/chamados.html',         label: 'Chamados de TI', modulo: 'chamados' },

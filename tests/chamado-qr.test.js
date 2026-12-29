@@ -1,4 +1,4 @@
-// ── Chamados de TI: QR Code (migration 468) — a página sem conta, o leitor na mesa e a folha de etiquetas ──
+// ── Chamados de TI: QR Code (migration 469) — a página sem conta, o leitor na mesa e a folha de etiquetas ──
 // Executar: npx playwright test tests/chamado-qr.test.js   (servidor estático na raiz, porta 5500)
 //
 // As respostas do banco vêm de tests/fixtures/chamados.json (parte "qr"), geradas pelas funções de verdade. Limites, código do adesivo e validade do

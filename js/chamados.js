@@ -1,4 +1,4 @@
-// Chamados de TI — rótulos, grupos, prazos e frases (puros, sem tela nem banco). Prefixo chm. Migrations 466 e 468.
+// Chamados de TI — rótulos, grupos, prazos e frases (puros, sem tela nem banco). Prefixo chm. Migrations 466 e 469.
 // Usado pela mesa e pela página que o QR Code abre sem conta (js/chamado-qr.js).
 // De quem é a vez, quem vê, a prioridade, o prazo e o que cada um pode vêm prontos do banco (_ch_vez, _ch_papel, _ch_prazos,
 // chamado_detalhe.pode): aqui só se escreve.

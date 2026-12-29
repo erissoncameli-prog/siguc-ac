@@ -1,4 +1,4 @@
-// ── Chamados de TI: tela da mesa (migrations 466 e 468; js/chamados*.js). O QR Code: tests/chamado-qr.test.js ──
+// ── Chamados de TI: tela da mesa (migrations 466 e 469; js/chamados*.js). O QR Code: tests/chamado-qr.test.js ──
 // Executar: npx playwright test tests/chamados.test.js   (servidor estático na raiz, porta 5500)
 //
 // Página REAL, com os dados de tests/fixtures/chamados.json, que saem das funções de verdade (supabase/tests/chamados/local/rodar.sh --exemplo).
