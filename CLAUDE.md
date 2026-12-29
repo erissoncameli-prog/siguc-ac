@@ -6545,7 +6545,7 @@ Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos eq
   - Peças de painel com números (cartão, barras, colunas, barra dividida) = `js/painel-pecas.js`; no PDF, `js/painel-pdf.js`; estilo em `css/reunioes.css`. São as mesmas do Painel de reuniões: painel novo usa essas.
 - Folha de etiquetas = `js/etiqueta-bem.js` (`etb`), a mesma do Patrimônio. Ler com a câmera = `js/qr-scanner.js`; `chmLerCodigo` diz o que o QR lido quer dizer.
 - Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
-- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (247), `tests/chamados.test.js` (43), `tests/chamado-qr.test.js` (18), `tests/chamados-painel.test.js` (25). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
+- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (248), `tests/chamados.test.js` (43), `tests/chamado-qr.test.js` (18), `tests/chamados-painel.test.js` (25). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
 
 ## Regra do sistema — Patrimônio (migrations 463 e 467, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.

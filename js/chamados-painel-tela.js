@@ -84,7 +84,7 @@ function chpPintar() {
       reKpi(c.chegaram, c.chegaram === 1 ? 'chamado chegou' : 'chamados chegaram', [c.abertos && reuQtd(c.abertos, 'ainda aberto', 'ainda abertos'), c.cancelados && reuQtd(c.cancelados, 'cancelado', 'cancelados')].filter(Boolean).join(' e ')),
       reKpi(chpParte(c.prazo), 'resolvidos no prazo', c.resolvidos ? c.resolvidos < 5 ? '' : `${c.prazo[0]} de ${c.prazo[1]}` : 'nenhum resolvido no período'),
       reKpi(chpTempo(c.tempo, d.dia_min), 'para resolver', c.tempo == null ? '' : 'metade levou menos que isso; só conta o expediente'),
-      reKpi(chpNota(c.nota), 'de nota média, de 1 a 5', nNotas ? reuQtd(nNotas, 'pessoa respondeu', 'pessoas responderam') : 'ninguém deu nota')].join('')}</div>
+      reKpi(chpNota(c.nota), 'de nota média, de\u00a01\u00a0a\u00a05', nNotas ? reuQtd(nNotas, 'pessoa respondeu', 'pessoas responderam') : 'ninguém deu nota')].join('')}</div>
     ${atencao}
     ${meses.length > 1 ? `<div class="re-dois">${reCaixa(`Chegaram por ${porAno}`, 'Pelo dia do pedido', reColunas(meses, 'chegaram', max))}${reCaixa(`Resolvidos por ${porAno}`, 'Pelo dia em que ficou pronto', reColunas(meses, 'resolvidos', max))}</div>` : ''}
     ${chpComparar()}

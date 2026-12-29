@@ -19,9 +19,9 @@ const CHP_NOTAS = 'O tempo conta só o expediente da TI, sem o que ficou parado 
 
 async function chpPdf() {
   await _agpdfCarregarLibs()
-  const { d, f } = CHP, c = chpContas(d, f), meses = chpMeses(d, f), equip = chpEquipamentos(d, f), cab = await getCabecalhoRelatorio('chamados'), pdf = _agpdfNovoDocumento(), ctx = _agpdfCtx(pdf, cab, `CHAMADOS-${d.hoje.replace(/-/g, '')}`)
+  const { d, f } = CHP, c = chpContas(d, f), meses = chpMeses(d, f), equip = chpEquipamentos(d, f), dono = await getCabecalhoRelatorio('chamados'), cab = { ...dono, diretoria: dono.departamento, siglaDiret: dono.siglaDep, departamento: 'Chamados de TI' }, pdf = _agpdfNovoDocumento(), ctx = _agpdfCtx(pdf, cab, `CHAMADOS-${d.hoje.replace(/-/g, '')}`)
   const logos = { gov: await _agpdfBuscarDataURL(cab.logoGoverno), secr: await _agpdfBuscarDataURL(cab.logoSecr) }, { letra, kpis, barras, colunas } = rePdfPecas(ctx), nNotas = reuSoma(c.notas, n => n)
-  ctx.linhaModulo = 'Chamados de TI'   // obrigatório: sem ele o timbre comum escreve o nome de outro módulo
+  ctx.linhaModulo = 'painel do atendimento'   // obrigatório: sem ele o timbre comum escreve o nome de outro módulo
   ctx.y = 36
   letra('bold', 15, AGPDF_COR.texto); pdf.text('Chamados de TI', AGPDF_M, ctx.y); ctx.y += 6
   _agpdfParagrafo(ctx, chpFiltrosTexto())
@@ -31,7 +31,8 @@ async function chpPdf() {
     _agpdfTitulo(ctx, meses[0].chave.length === 4 ? 'Por ano' : 'Por mês')
     colunas(meses, [['Chegaram', 'chegaram'], ['Resolvidos', 'resolvidos']], Math.max(1, ...meses.flatMap(m => [m.chegaram, m.resolvidos])))
   }
-  const junta = n => _agpdfGarantirEspaco(ctx, 24 + Math.min(n, 12) * 7.4)   // título, cabeçalho e linhas na mesma página
+  // título, cabeçalho e linhas na mesma página; na página nova, longe do fio do timbre
+  const junta = n => { const p = pdf.internal.getNumberOfPages(); _agpdfGarantirEspaco(ctx, 24 + Math.min(n, 12) * 7.4); if (pdf.internal.getNumberOfPages() > p) ctx.y += 5 }
   for (const [rotulo, l] of chpTabelas()) {
     junta(l.length)
     _agpdfTitulo(ctx, `Por ${rotulo[0].toLowerCase()}${rotulo.slice(1)}`.replace('Por como pediram', 'Como pediram').replace('Por quem atendeu', 'Quem atendeu'))

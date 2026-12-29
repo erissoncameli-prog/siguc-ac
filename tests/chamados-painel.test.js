@@ -138,7 +138,7 @@ test.describe('Relatório', () => {
     await abrir(page); const [nome, arquivo] = await baixar(page, 'pdf'); expect(nome).toBe('sigabio-chamados-de-ti-2026-12-28.pdf')
     const { PDFParse } = require('pdf-parse'), p = new PDFParse({ data: fs.readFileSync(arquivo) }), { text } = await p.getText(), t = text.replace(/\s+/g, ' '); await p.destroy()
     for (const x of ['Período: de 01/01/2026 a 28/12/2026. Todos os assuntos e setores.', '2 dias e 6 h', 'POR ASSUNTO', 'QUEM ATENDEU', 'Plaqueta 000451', '9 de 20 (45%)', 'Chamados de TI', 'Pessoa de Teste']) expect(t).toContain(x)
-    expect(t).not.toMatch(/Chamado antigo|O computador não liga|Visitante|Tiago|ramal|Qualidade da Água/)
+    expect(t).not.toMatch(/Chamado antigo|O computador não liga|Visitante|Tiago|ramal|Qualidade da Água|Diretoria de Meio Ambiente/)
   })
   test('Excel: uma linha por chamado do filtro, com as abas', async ({ page }) => {
     await abrir(page, '&setor=DEUC'); const [, arquivo] = await baixar(page, 'xlsx')

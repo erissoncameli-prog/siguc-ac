@@ -21,6 +21,8 @@ SELECT eu(3), abre('m2', '{"impede": 2, "afeta": 2}'), volta('m2', 100), eu(16),
 SELECT ok(NOT (med('m2')).resposta_ok AND NOT (med('m2')).solucao_ok, 'crítico: resposta depois de 1 hora e solução depois de 4 são fora do prazo');
 SELECT eu(3), faz('m2', 'reabrir', txt('Caiu de novo.')), eu(16), faz('m2', 'resolver', txt('Cabo refeito na hora.'));
 SELECT ok(NOT (med('m2')).solucao_ok AND (med('m2')).atrasou, 'uma volta fora do prazo basta: a segunda, rápida, não apaga');
+SELECT eu(3), abre('m4'), eu(16), faz('m4', 'assumir'), volta('m4', 40), faz('m4', 'parar', '{"motivo": "assistencia", "texto": "Foi para a loja"}'), volta('m4', 300), faz('m4', 'resolver', txt('Voltou da loja funcionando.'));
+SELECT ok((med('m4')).solucao_min BETWEEN 38 AND 42 AND (med('m4')).solucao_ok, 'resolvido ainda parado, sem retomar: o tempo na assistência não conta');
 SELECT eu(3), abre('m3'), faz('m3', 'cancelar', txt('Era engano.')), ok((med('m3')).solucao_min IS NULL AND (med('m3')).resposta_min IS NULL, 'cancelado não tem tempo');
 
 -- ── quem recebe ──
