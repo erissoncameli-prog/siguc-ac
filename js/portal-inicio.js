@@ -56,7 +56,7 @@ ptIniciar(async () => {
   $('bv-sub').textContent = sub; $('bv-sub').hidden = !sub
   if (_pesquisas.some(p => p.inadimplente && !FECHADA.includes(p.etapa))) $('btn-nova').hidden = true   // o banco recusa pedido novo com relatório vencido
   $('pendencias').innerHTML = pend.map(pendenciaHTML).join('')
-  $('suas-pesquisas').hidden = !_pesquisas.length
+  $('suas-pesquisas').hidden = !_pesquisas.length; $('so-equipe').hidden = !!_pesquisas.length
   $('lista-pesquisas').innerHTML = _pesquisas.map(p => linhaHTML(p, pend.some(x => x.p.id === p.id))).join('')
   $('loading').hidden = true; $('conteudo').hidden = false
   portalGuiasIniciar()

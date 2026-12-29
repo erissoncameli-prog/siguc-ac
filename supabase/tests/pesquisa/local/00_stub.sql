@@ -20,7 +20,7 @@ CREATE TYPE tipo_documento_pesquisa AS ENUM ('formulario','proposta','sisbio','c
 CREATE TYPE tipo_relatorio_pesquisa AS ENUM ('parcial','final','complementar');
 CREATE TYPE status_relatorio AS ENUM ('pendente','entregue','aprovado','reprovado','exigencia');
 CREATE TYPE tipo_pesquisa AS ENUM ('fauna','flora'); CREATE TYPE vinculo_sisbio AS ENUM ('pendente','valido','invalido','nao_requerido'); CREATE TYPE resultado_triagem AS ENUM ('pendente','aprovada','rejeitada');
-CREATE TABLE pesquisadores (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, nome_completo text, email text, ativo boolean DEFAULT true);
+CREATE TABLE pesquisadores (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, nome_completo text, email text, cpf text, ativo boolean DEFAULT true);
 CREATE TABLE pesquisas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), numero_processo text, titulo text, resumo text, tipo tipo_pesquisa, etapa etapa_pesquisa DEFAULT 'submetida', uc_id uuid, area_pesquisa_ha numeric,
   data_inicio_prevista date, data_fim_prevista date, data_fim_real date, pesquisador_id uuid, pesquisador_nome text, pesquisador_cpf text, pesquisador_email text, pesquisador_instituicao text,
   triagem_resultado resultado_triagem DEFAULT 'pendente', triagem_responsavel uuid, triagem_em timestamptz, triagem_observacao text, aap_numero text UNIQUE, aap_emitida_em timestamptz, aap_validade date, aap_qr_token text, aap_assinado_por uuid, aap_assinado_em timestamptz, aap_pdf_path text, aap_condicionantes text, aap_emitido_por uuid,
@@ -30,7 +30,7 @@ CREATE TABLE pesquisa_documentos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 CREATE TABLE pesquisa_relatorios (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), pesquisa_id uuid, tipo tipo_relatorio_pesquisa, status status_relatorio, periodo_ref text, prazo date, entregue_em timestamptz, avaliado_em timestamptz, avaliado_por uuid, arquivo_path text, observacoes text, criado_em timestamptz DEFAULT now());
 CREATE TABLE pesquisa_historico (id uuid DEFAULT gen_random_uuid(), pesquisa_id uuid, etapa_anterior etapa_pesquisa, etapa_nova etapa_pesquisa NOT NULL, usuario_id uuid REFERENCES usuarios(id), observacao text, criado_em timestamptz DEFAULT clock_timestamp());
 CREATE TABLE pesquisa_emails (id uuid DEFAULT gen_random_uuid(), pesquisa_id uuid, evento text, destinatario text, assunto text, status text DEFAULT 'pendente', criado_em timestamptz DEFAULT now());
-CREATE TABLE pesquisa_equipe (id uuid DEFAULT gen_random_uuid(), pesquisa_id uuid, nome_completo text, cpf text, email text, funcao text, instituicao text, lattes text, criado_em timestamptz DEFAULT now());
+CREATE TABLE pesquisa_equipe (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), pesquisa_id uuid, nome_completo text, cpf text, email text, funcao text, instituicao text, lattes text, criado_em timestamptz DEFAULT now());
 CREATE SEQUENCE seq_pesquisa_processo;
 CREATE FUNCTION submeter_pesquisa_autenticada(p_titulo text, p_resumo text, p_tipo tipo_pesquisa, p_uc uuid, p_ini date, p_fim date, p_area numeric, p_sisbio text, p_sisgen text, p_coleta boolean, p_humanos boolean) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE v uuid; BEGIN INSERT INTO pesquisas (numero_processo, titulo, resumo, tipo, uc_id, data_inicio_prevista, data_fim_prevista, coleta_biologica, pesquisa_humanos, pesquisador_conta_id, pesquisador_nome, pesquisador_cpf, pesquisador_email, token_publico)

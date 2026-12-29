@@ -250,10 +250,10 @@ test('pedido: o que falta no cadastro pode ser preenchido e volta para o cadastr
 
 // Padrão visual: tokens do sistema, sem emoji, letra de 13 px ou mais, sem rolagem de lado, nos dois temas
 // ── Política de Privacidade da Área do Pesquisador (migration 422): o texto testado é o da própria migration ──
-// com as trocas da 454 (versão 1.1) já feitas
+// com as trocas da 454 (versão 1.1) e da 456 (versão 1.2) já feitas
 const migra = f => fs.readFileSync(path.join(__dirname, '../supabase/migrations', f), 'utf8')
-const TEXTO = [...migra('454_pesquisa_privacidade_foto.sql').split('-- política da área do pesquisador')[1].matchAll(/troca\(t, '([^']+)', ((?:'[^']*'|E'\\n'|[\s|])+)\);/g)]
-  .reduce((t, [, de, para]) => { if (!t.includes(de)) throw new Error('454 não acha: ' + de); return t.replaceAll(de, [...para.matchAll(/(E?)'([^']*)'/g)].map(m => m[1] ? '\n' : m[2]).join('')) }, migra('422_politica_privacidade_pesquisador.sql').split('$md$')[1])
+const TEXTO = ['454_pesquisa_privacidade_foto.sql', '456_pesquisa_privacidade_equipe.sql'].reduce((texto, f) => [...migra(f).split('-- política da área do pesquisador')[1].matchAll(/troca\(t, '([^']+)', ((?:'[^']*'|E'(?:\\n)+'|[\s|])+)\);/g)]
+  .reduce((t, [, de, para]) => { if (!t.includes(de)) throw new Error(f + ' não acha: ' + de); return t.replaceAll(de, [...para.matchAll(/(E?)'([^']*)'/g)].map(m => m[1] ? m[2].replaceAll('\\n', '\n') : m[2]).join('')) }, texto), migra('422_politica_privacidade_pesquisador.sql').split('$md$')[1])
 const SEC = { nome: 'Secretaria', email: 'secretaria@x.invalid', telefone: '(68) 0000-0000', endereco: 'Rua Um' }
 const POLITICA = { 'from:vw_lgpd_documentos_vigentes': { tipo: 'politica_pesquisa', titulo: 'Política', versao: '1.0', vigente_desde: '2026-12-26', conteudo_md: TEXTO, hash_sha256: 'a'.repeat(64) }, 'from:config_sistema': { dados: { secretaria: SEC } } }
 test.describe(() => {
@@ -287,6 +287,9 @@ test('política: diz a verdade sobre o que o sistema mostra, e as páginas do pe
   for (const f of ['js/portal.js', 'pages/cadastro-pesquisador.html', 'pages/perfil-pesquisador.html', 'pages/pesquisa-publica.html', 'pages/pesquisa-campo.html']) expect(ler(f), f).toContain('privacidade-pesquisador.html')
   // o app de campo guarda foto da coleta e a versão anterior de uma corrigida (453): o texto diz isso, e o aviso do portal também
   for (const t of [TEXTO, migra('454_pesquisa_privacidade_foto.sql').split('-- política da área')[0]]) { expect(t).toMatch(/foto da coleta/i); expect(t).toMatch(/guarda também a versão anterior/) }
+  // a equipe entra no app com a própria conta e vê ponto e foto (455)
+  for (const t of [TEXTO, migra('456_pesquisa_privacidade_equipe.sql').split('-- política da área')[0]]) expect(t).toMatch(/da equipe[^.]*coletas, com quem registrou, o ponto e as fotos/)
+  expect(TEXTO).toContain('para a equipe da pesquisa no aplicativo de campo'); expect(TEXTO.match(/só vale para o CPF que está no pedido/g)).toHaveLength(1)
   expect(TEXTO).not.toContain('SIGUC')
   // serviço de fora chamado pelas páginas tem de estar no texto
   const fora = { 'viacep.com.br': 'ViaCEP', 'fonts.googleapis.com': 'Google Fonts', 'cdn.jsdelivr.net': 'jsDelivr' }

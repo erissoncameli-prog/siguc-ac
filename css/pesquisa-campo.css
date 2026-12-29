@@ -1,4 +1,5 @@
 /* Pesquisa em campo (pages/pesquisa-campo.html), sobre a base css/socio-app.css. Só o que é próprio. */
+.pqcampo { --tinta-3:#586459; }      /* o cinza da base não chega a 4,5:1 sobre o fundo claro */
 .pq-tit { font-weight:700; margin:0 0 4px; overflow-wrap:anywhere; }
 .pq-linha { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .pq-ida { border-top:1px solid var(--borda); margin-top:12px; padding-top:12px; font-size:15px; }
@@ -27,3 +28,17 @@
 .pq-retoma { flex-wrap:wrap; font-size:15px; } .pq-retoma p { flex:1 1 200px; margin:0; } .pq-alerta { margin:12px 0 0; }
 .pq-coleta .pq-tit { margin:0; } .pq-coleta .card-sub { margin:4px 0 10px; } #col-lista > .btn { width:100%; margin-bottom:14px; } .pq-acoes { margin-top:12px; } .selo { flex:none; }
 .pq-tirar { margin-top:22px; border-top:1px solid var(--borda); padding-top:6px; font-size:15px; } .pq-tirar summary { min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--erro); cursor:pointer; }
+
+/* situação da pesquisa: etapa, de quem é a vez e o que fazer */
+.pq-passos { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; margin:2px 0 6px; } .pq-passos i { height:7px; border-radius:4px; background:#D9DFD9; } .pq-passos .feito { background:var(--verde-m); } .pq-passos .atual { background:var(--ouro); }
+.pq-agora { border-radius:var(--raio); padding:13px 14px; margin-bottom:12px; background:#E3EBE4; font-size:15px; overflow-wrap:anywhere; } .pq-agora p { margin:0 0 4px; } .pq-agora .pq-agora-t { font-size:17px; font-weight:700; line-height:1.25; }
+.pq-agora .btn { margin-top:8px; width:100%; color:var(--tinta); text-decoration:none; } .pq-agora.voce { background:var(--verde); color:#fff; } .pq-agora.voce .btn { background:var(--ouro-c); border-color:var(--ouro-c); }
+.pq-agora.parado { background:var(--erro-bg); color:#7F1D1D; }
+a.btn { color:var(--tinta); text-decoration:none; } .pq-fechadas { margin:18px 0; } .pq-fechadas summary { min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--tinta-2); cursor:pointer; }
+.pq-tempo { list-style:none; margin:14px 0 0; padding:0; } .pq-tempo li { position:relative; padding:0 0 16px 32px; color:var(--tinta-2); } .pq-tempo li::before { content:''; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; border:2px solid #A9B5AB; background:#fff; box-sizing:border-box; }
+.pq-tempo li:not(:last-child)::after { content:''; position:absolute; left:10px; top:19px; bottom:-3px; width:2px; background:#CFD7D0; } .pq-tempo li:last-child { padding-bottom:0; } .pq-tempo b { font-weight:500; } .pq-tempo span { display:block; font-size:15px; }
+.pq-tempo .feito::before { background:var(--verde-m); border-color:var(--verde-m); } .pq-tempo .atual { color:var(--tinta); } .pq-tempo .atual b { font-weight:700; font-size:17px; } .pq-tempo .atual::before { background:var(--ouro-c); border-color:#8A6A14; }
+.pq-convite { text-align:center; } .pq-qr svg { width:min(64vw,240px); height:auto; } .pq-cod { font-size:30px; font-weight:700; letter-spacing:.06em; margin:4px 0; } .pq-lista { padding-left:22px; font-size:15px; } .pq-lista li { margin-bottom:8px; }
+#tela-login .btn-link-lock { display:inline-flex; align-items:center; font-size:15px; } #login-convite { margin:16px 0 0; }
+#home-minhas .btn-linha .btn { padding-inline:10px; } .card > .pq-dl:first-child div:first-child { border-top:0; padding-top:0; }
+@media (max-width:359px) { .pill-btn { width:68px; } }

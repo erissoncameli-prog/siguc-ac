@@ -18,8 +18,8 @@ const IDA = { id: 'i1', inicio: dia(0), fim: dia(2), local: 'Trilha norte', situ
 const PACOTE = { em: new Date().toISOString(), minhas: [{ ...PESQ, campo: { credenciais: CRED, idas: [IDA] } }],
   confiro: [{ ...PESQ, credenciais: CRED.map(({ token, ...c }) => ({ ...c, resumo: sha(token) })), idas: [{ ...IDA }] }] }
 
-async function abrirApp(page, { pacote = PACOTE, erros = {}, qr = null } = {}) {
-  await page.setViewportSize({ width: 390, height: 800 })
+async function abrirApp(page, { pacote = PACOTE, erros = {}, qr = null, busca = '', largura = 390 } = {}) {
+  await page.setViewportSize({ width: largura, height: 800 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.context().grantPermissions(['geolocation'])
   await page.context().setGeolocation({ latitude: -9.975, longitude: -67.81, accuracy: 6 })
@@ -39,14 +39,14 @@ async function abrirApp(page, { pacote = PACOTE, erros = {}, qr = null } = {}) {
       auth: { getSession: async () => ({ data: { session: logado ? sessao : null } }), signInWithPassword: async () => { logado = true; sessionStorage.setItem('log', '1'); return { data: { session: sessao }, error: null } }, signOut: async () => { logado = false; sessionStorage.removeItem('log'); return {} }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
       storage: { from: b => ({ upload: async (c, blob, o) => { if (window.__semFoto) return { data: null, error: { message: window.__semFoto } }; window.__rpc.push(['subir', { bucket: b, caminho: c, tipo: o.contentType, sha: [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('') }]); return { data: {}, error: null } },
         createSignedUrls: async l => ({ data: l.map(c => ({ signedUrl: `${location.origin}/pwa/icons/icon-pesquisa-192.png?${c.length}` })) }) }) },
-      rpc: async (fn, args) => { if (fn === 'pesq_app_pacote') return { data: window.__pacote || pacote, error: null }; window.__rpc.push([fn, JSON.parse(JSON.stringify(args))]); if (window.__segura) await window.__segura; return erros[fn] ? { data: null, error: { message: erros[fn] } } : { data: 'ok', error: null } } }) }
+      rpc: async (fn, args) => { if (fn === 'pesq_app_dados') return { data: window.__pacote || pacote, error: null }; window.__rpc.push([fn, JSON.parse(JSON.stringify(args))]); if (window.__segura) await window.__segura; return erros[fn] ? { data: null, error: { message: erros[fn] } } : { data: (window.__resposta || {})[fn] ?? 'ok', error: null } } }) }
     if (qr) { window.BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code'] } async detect() { return [{ rawValue: qr }] } }; navigator.mediaDevices.getUserMedia = async () => new MediaStream() }
   }, [pacote, erros, qr])
-  await page.goto(`${BASE}/pages/pesquisa-campo.html`)
+  await page.goto(`${BASE}/pages/pesquisa-campo.html${busca}`)
   await page.locator('#login-email').fill('p@x.invalid'); await page.locator('#login-senha').fill('x'); await page.locator('#btn-login').click()
   await expect(page.locator('#pin-dica')).toContainText('Crie um PIN')
   await pin(page); await expect(page.locator('#pin-dica')).toContainText('de novo'); await pin(page)
-  await expect(page.locator('#home-dados')).toContainText('Dados de')
+  await expect(page.locator('#home-dados, #conf-dados').filter({ hasText: 'Dados de' }).first()).toBeAttached()
   await page.evaluate(() => document.querySelectorAll('.guia-convite [data-guia-fechar], .guia-convite button').forEach(b => /agora|não|fechar/i.test(b.textContent + b.ariaLabel) && b.click()))
   return rede
 }
@@ -110,8 +110,9 @@ test('QR de fora não vale, credencial vence sozinha no aparelho e sair apaga os
   const velho = { ...PACOTE, em: new Date(Date.now() - 5 * 864e5).toISOString(), minhas: [{ ...PACOTE.minhas[0], validade: dia(-1) }] }
   await abrirApp(page, { pacote: velho, qr: 'https://x.invalid/pages/validar-aap.html?c=inventado' })
   await expect(page.locator('#home-aviso')).toContainText('mais de 3 dias')
-  await page.locator('#btn-conferir').click(); await page.locator('#cf-cam').click(); await expect(page.locator('#cf-erro')).toContainText('não encontrada')
-  await page.locator('#btn-voltar').click(); await page.locator('[data-a="credencial"]').click(); await expect(page.locator('.pq-sit')).toHaveText('Vencida')
+  await expect(page.locator('.pq-agora')).toContainText('Não vá a campo')
+  await page.locator('#nav-conferir').click(); await page.locator('#btn-conferir').click(); await page.locator('#cf-cam').click(); await expect(page.locator('#cf-erro')).toContainText('não encontrada')
+  await page.locator('#btn-voltar').click(); await expect(page.locator('#tela-conferir')).toBeVisible(); await page.locator('[data-tela="tela-home"]').click(); await page.locator('[data-a="credencial"]').click(); await expect(page.locator('.pq-sit')).toHaveText('Vencida')
   await page.locator('#btn-voltar').click(); await page.locator('[data-tela="tela-config"]').click(); await page.locator('#btn-sair').click(); await page.locator('#btn-sair').click()
   await expect(page.locator('#tela-login')).toBeVisible()
   expect(await page.evaluate(() => cfg('pacote'))).toBeNull()
@@ -230,6 +231,101 @@ test('quem já usava o app não perde o que estava na fila', async ({ page }) =>
     r.onsuccess = () => { const t = r.result.transaction('fila', 'readwrite'); t.objectStore('fila').put({ uuid: 'q1', fn: 'pesq_coleta_salvar', args: { p: { uuid: 'v1', pesquisa_id: 'p1', nome_comum: 'Antiga', material: 'animal', quantidade: 1, coletado_em: new Date().toISOString() } }, titulo: 'Coleta: Antiga', estado: 'pendente', dono: 'u1', criado_em: new Date().toISOString() }); t.oncomplete = () => { r.result.close(); ok() } } }))
   await abrirApp(page); await expect.poll(async () => (await chamadas(page)).map(x => x[1].p.nome_comum)).toEqual(['Antiga'])
   await expect.poll(async () => (await itens(page)).map(x => x.estado)).toEqual(['enviado'])
+})
+
+// ── cada um vê o que é seu: situação, equipe e convite (455) ──
+const DOC = { id: 'p1', papel: 'responsavel', numero: 'PESQ/1', titulo: 'Morcegos da várzea', tipo: 'fauna', uc: 'Parque de Teste', responsavel: 'Ana Souza', instituicao: 'Universidade', etapa: 'em_campo', prazo_etapa: null, resultado: 'autorizada', inicio: dia(-10), fim: dia(80),
+  aap_numero: 'AAP/SEMA-AC/2026/0012', validade: dia(100), suspensa: false, coleta: true, sisbio: '1-1', complementacao_solicitada: false, sema: null, exigidos: null, relatorios: null, acompanhar: 'tok-publico',
+  equipe: [{ id: 'e1', nome: 'Davi Lima', funcao: 'bolsista', entrou: false, eu: false, aceita: true }, { id: 'e2', nome: 'Eva Reis', funcao: 'mestrando', entrou: true, eu: false, aceita: true }],
+  campo: { primeira_ida: dia(8), credenciais: [{ id: 'c1', numero: 'AAP-01', nome: 'Ana Souza', funcao: 'responsavel', situacao: 'valida', token: 't1', minha: true, equipe_id: null }, { id: 'c2', numero: 'AAP-02', nome: 'Davi Lima', funcao: 'bolsista', situacao: 'valida', token: 't2', equipe_id: 'e1' }], idas: null, coletas: null } }
+const dados = (minhas, mais) => ({ em: new Date().toISOString(), tem_cpf: true, confere: false, confiro: null, minhas, ...mais })
+const EQUIPE = { ...DOC, papel: 'equipe', acompanhar: undefined, equipe: [{ ...DOC.equipe[0], entrou: true, eu: true }, DOC.equipe[1]], campo: { ...DOC.campo, credenciais: [{ ...DOC.campo.credenciais[0], token: null, minha: false }, { ...DOC.campo.credenciais[1], minha: true }] } }
+
+test('situação: diz de quem é a vez em cada etapa, para o responsável e para a equipe', async ({ page }) => {
+  await abrirApp(page, { pacote: dados([DOC]) })
+  const casos = await page.evaluate(([R, E, d]) => {
+    const ida = x => ({ id: 'i1', inicio: d.hoje, fim: d.depois, local: 'Trilha', situacao: 'confirmada', participantes: ['c2'], ...x }), com = (p, x) => ({ ...p, campo: { ...p.campo, ...x } }), v = (p, o) => { const a = agoraDe(p, o); return `${a.de}: ${a.titulo}` }
+    const nos2 = (x, o) => [v({ ...R, ...x }, o), v({ ...E, ...x }, o)]
+    return {
+      pareceres: nos2({ etapa: 'pareceres', sema: ['Dar o parecer da UC'] }), complemento: nos2({ etapa: 'submetida', complementacao_solicitada: true, complementacao_motivo: 'Falta o SISBIO' }),
+      termo: nos2({ etapa: 'termos', exigidos: [{ tipo: 'termo_compromisso', situacao: 'falta' }] }), termo_enviado: nos2({ etapa: 'termos', exigidos: [{ tipo: 'termo_compromisso', situacao: 'enviado' }] }), negada: nos2({ etapa: 'manifestacao' }),
+      suspensa: nos2({ suspensa: true }), vencida: nos2({ validade: '2020-01-01' }), sem_ida: nos2({}), encerrada: nos2({ etapa: 'encerrada' }), arquivada: nos2({ etapa: 'arquivada', resultado: 'negada' }),
+      hoje: [v(com(R, { idas: [ida()] })), v(com(E, { idas: [ida()] }))], outra_pessoa: v(com(E, { idas: [ida({ participantes: ['c1'] })] })), na_uc: v(com(E, { idas: [ida()] }), { m: { i1entrada: d.agora } }), saiu: v(com(R, { idas: [ida({ entrada_em: d.agora, saida_em: d.agora })] })),
+      corrigir: v(R, { corrigir: 2 }), pedida: v(com(R, { idas: [ida({ situacao: 'pedida', inicio: d.depois })] })), riscos: v(com(R, { idas: [ida({ situacao: 'falta_termo', inicio: d.depois })] })), confirmada: v(com(R, { idas: [ida({ inicio: d.depois })] })),
+      relatorio: nos2({ etapa: 'relatorios', relatorios: [{ tipo: 'coleta', status: 'pendente', prazo: d.depois }] }), entregue: nos2({ etapa: 'relatorios', sema: ['Avaliar o relatório entregue'], relatorios: [{ tipo: 'final', status: 'entregue' }] }),
+      nao_aceita: v({ ...E, equipe: [{ ...E.equipe[0], aceita: false }] }), sema: agoraDe({ ...R, etapa: 'pareceres', sema: ['Dar o parecer da biodiversidade', 'Dar o parecer da UC'], prazo_etapa: d.depois }) }
+  }, [DOC, EQUIPE, { hoje: dia(0), depois: dia(5), agora: new Date().toISOString() }])
+  const br = dia(5).split('-').reverse().join('/')
+  expect(casos).toMatchObject({
+    pareceres: ['sema: A vez é da SEMA', 'sema: A vez é da SEMA'], complemento: ['voce: Envie o que falta', 'resp: A vez é de Ana'], termo: ['voce: Falta o Termo de Compromisso', 'resp: A vez é de Ana'], termo_enviado: ['sema: A vez é da SEMA', 'sema: A vez é da SEMA'], negada: ['voce: O pedido foi negado', 'resp: A vez é de Ana'],
+    suspensa: ['parado: Autorização suspensa', 'parado: Autorização suspensa'], vencida: ['parado: Autorização vencida', 'parado: Autorização vencida'], sem_ida: ['voce: Avise a próxima ida a campo', 'resp: Nenhuma ida marcada para você'], encerrada: ['fim: Pesquisa encerrada', 'fim: Pesquisa encerrada'], arquivada: ['fim: Negada', 'fim: Negada'],
+    hoje: ['voce: A ida a campo é hoje', 'voce: A ida a campo é hoje'], outra_pessoa: 'resp: Nenhuma ida marcada para você', na_uc: 'voce: Vocês estão na UC', saiu: 'voce: Avise a próxima ida a campo', corrigir: 'voce: Corrija 2 coletas', pedida: 'sema: A UC vai responder sobre a ida', riscos: 'voce: Falta o Termo de Assunção de Riscos', confirmada: `certo: Ida confirmada: ${br} a ${br}`,
+    relatorio: ['voce: Entregue o relatório de coleta', 'resp: A vez é de Ana'], entregue: ['sema: A vez é da SEMA', 'sema: A vez é da SEMA'], nao_aceita: 'sema: Falta a SEMA aceitar você na equipe' })
+  expect(casos.sema).toMatchObject({ texto: 'Falta o parecer da biodiversidade. Falta o parecer da UC.', prazoSema: dia(5) })
+})
+
+test('início: pedido em análise já aparece, sem botões de campo; o que é para fazer vem primeiro; fechadas ficam recolhidas', async ({ page }) => {
+  const analise = { ...DOC, id: 'p2', titulo: 'Aves do lago', etapa: 'pareceres', sema: ['Dar o parecer da UC'], prazo_etapa: dia(20), aap_numero: null, validade: null, campo: null }
+  const rede = await abrirApp(page, { pacote: dados([{ ...DOC, id: 'p3', titulo: 'Já terminou', etapa: 'encerrada', campo: null }, analise, DOC]), largura: 320 })
+  await expect(page.locator('#home-minhas > article .pq-tit')).toHaveText(['Morcegos da várzea', 'Aves do lago'])
+  const c = page.locator('[data-pesq="p2"]'); await expect(c.locator('.pq-passos')).toHaveAttribute('aria-label', 'Etapa 3 de 8: Pareceres'); await expect(c.locator('.pq-agora')).toContainText('Falta o parecer da UC.'); await expect(c.locator('.pq-agora')).toContainText('Prazo da SEMA')
+  await expect(c.locator('[data-a]')).toHaveText(['Andamento', 'Equipe'])
+  await expect(page.locator('.pq-fechadas article')).toBeHidden(); await page.locator('.pq-fechadas summary').click(); await expect(page.locator('.pq-fechadas article')).toContainText('Já terminou')
+  await expect(page.locator('#nav-conferir')).toBeHidden(); await foto(page, 'inicio-320'); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await expect(page.locator('[data-pesq="p1"] [data-portal]')).toHaveAttribute('href', '/pages/pesquisa-status.html?token=tok-publico')
+  await c.locator('[data-a="andamento"]').click(); await expect(page.locator('.pq-tempo li')).toHaveCount(8); await expect(page.locator('[aria-current="step"]')).toContainText('Pareceres'); await foto(page, 'andamento')
+  await page.locator('#btn-voltar').click(); rede.on = false; await page.context().setOffline(true); await page.locator('[data-pesq="p1"] [data-portal]').click(); await expect(page.locator('#toast-s')).toHaveText('O portal precisa de internet.'); expect(page.context().pages()).toHaveLength(1)
+})
+
+test('equipe: só a própria credencial, vê as coletas de todos e corrige só a sua', async ({ page }) => {
+  const k = (id, minha, coletor) => ({ ...COLETA, id, uuid_cliente: id, nome_cientifico: 'Espécie ' + id, coletor, minha, fotos: [] })
+  await abrirApp(page, { pacote: dados([{ ...EQUIPE, campo: { ...EQUIPE.campo, idas: [{ id: 'i1', inicio: dia(0), fim: dia(1), local: 'Trilha', situacao: 'confirmada', participantes: ['c2'] }], coletas: [k('a', true, 'Davi Lima'), k('b', false, 'Ana Souza')] } }]) })
+  const c = page.locator('[data-pesq="p1"]'); await expect(c).toContainText('responsável: Ana Souza'); await expect(c.locator('[data-portal]')).toHaveCount(0); await foto(page, 'equipe-inicio')
+  await expect(c.locator('.pq-alerta')).toContainText('1 coleta precisa')     // a da colega não conta para ele
+  await c.locator('[data-a="credencial"]').click(); await expect(page.locator('.cr-nome')).toHaveText('Davi Lima'); await expect(page.locator('#cr-quem')).toHaveCount(0); await page.locator('#btn-voltar').click()
+  await c.locator('[data-a="entrada"]').click(); await expect(c.locator('.pq-agora')).toContainText('Vocês estão na UC'); await expect(c.locator('.btn-linha .btn').first()).toHaveText('Nova coleta')
+  await c.locator('[data-a="coletas"]').click(); await expect(page.locator('.pq-coleta')).toHaveCount(2); await expect(page.locator('[data-a="corrigir"]')).toHaveCount(1); await expect(page.locator('.pq-coleta', { hasText: 'Espécie b' })).toContainText('De Ana Souza. Só quem registrou')
+  await page.evaluate(() => telaColeta('p1', 'b')); await expect(page.locator('#toast-s')).toContainText('Só quem registrou'); await page.locator('#btn-voltar').click()
+  await c.locator('[data-a="minha-equipe"]').click(); await expect(page.locator('#eq-lista')).toContainText('Davi Lima (você)'); await expect(page.locator('#eq-lista [data-a]')).toHaveCount(0)
+})
+
+test('convite: QR e código para a pessoa certa; tirar o acesso pede confirmação; sem sinal avisa', async ({ page }) => {
+  const rede = await abrirApp(page, { pacote: dados([DOC]) })
+  await page.evaluate(ate => { window.__resposta = { pesq_equipe_convidar: { codigo: 'K7PM2XQA', nome: 'Davi Lima', expira_em: ate } }; delete Navigator.prototype.share; navigator.clipboard.writeText = async t => { window.__copiado = t } }, new Date(Date.now() + 7 * 864e5).toISOString())
+  await page.locator('[data-a="minha-equipe"]').click(); await expect(page.locator('#eq-lista')).toContainText('ainda não entrou no app'); await foto(page, 'equipe-lista')
+  rede.on = false; await page.locator('[data-a="convidar"]').click(); await expect(page.locator('#toast-s')).toContainText('Precisa de internet'); rede.on = true
+  await page.locator('[data-a="convidar"]').click(); await expect(page.locator('.pq-cod')).toHaveText('K7PM-2XQA'); await expect(page.locator('.pq-qr svg')).toBeVisible(); await foto(page, 'convite')
+  await page.locator('#cv-enviar').click(); await expect.poll(() => page.evaluate(() => window.__copiado)).toContain('/pages/pesquisa-campo.html?equipe=K7PM2XQA'); expect(await page.evaluate(() => window.__copiado)).toContain('cadastro-pesquisador.html')
+  await page.locator('#btn-voltar').click(); await page.locator('[data-a="desligar"]').click(); expect((await chamadas(page)).map(x => x[0])).toEqual(['pesq_equipe_convidar']); await page.locator('[data-a="desligar"]').click()
+  await expect.poll(async () => (await chamadas(page)).at(-1)).toEqual(['pesq_equipe_desligar', { p_equipe: 'e2' }])
+})
+
+test('entrar na equipe: o convite do link espera a pessoa ter conta; motivo da recusa; CPF só para quem não tem', async ({ page }) => {
+  const erros = {}; await abrirApp(page, { pacote: dados(null, { tem_cpf: false }), busca: '?equipe=k7pm2xqa', erros })
+  expect(new URL(page.url()).search).toBe('')
+  await expect(page.locator('#det-tit')).toHaveText('Entrar numa equipe'); await expect(page.locator('[name=codigo]')).toHaveValue('K7PM-2XQA'); await foto(page, 'entrar')
+  await page.locator('#eq-entrar [type=submit]').click(); await expect(page.locator('#eq-entrar .pq-erro')).toHaveText('Confira o CPF.')
+  await page.locator('[name=cpf]').fill('333.333.333-33'); await page.evaluate(() => { const r = db.rpc; db.rpc = async (f, a) => f === 'pesq_equipe_entrar' && !window.__ja ? (window.__ja = 1, { data: null, error: { message: 'pesquisa: código errado, já usado ou vencido. Peça outro ao responsável.' } }) : r(f, a) })
+  await page.locator('#eq-entrar [type=submit]').click(); await expect(page.locator('#eq-entrar .pq-erro')).toHaveText('Código errado, já usado ou vencido. Peça outro ao responsável.')
+  await page.evaluate(p => { window.__pacote = p }, dados([EQUIPE])); await page.locator('#eq-entrar [type=submit]').click()
+  await expect(page.locator('[data-pesq="p1"]')).toBeVisible(); expect(await chamadas(page)).toEqual([['pesq_equipe_entrar', { p_codigo: 'K7PM2XQA', p_cpf: '333.333.333-33' }]]); expect(await page.evaluate(() => cfg('convite'))).toBeNull()
+  await page.locator('[data-a="entrar-equipe"]').click(); await expect(page.locator('[name=codigo]')).toHaveValue(''); await page.locator('[name=codigo]').fill('ABC'); await page.locator('#eq-entrar [type=submit]').click(); await expect(page.locator('#eq-entrar .pq-erro')).toContainText('8 letras')
+})
+
+test('letra e contraste nas telas novas', async ({ page }) => {
+  const ruins = require('./fixtures/contraste'); await abrirApp(page, { pacote: dados([DOC, { ...EQUIPE, id: 'p4', suspensa: true }, { ...DOC, id: 'p2', etapa: 'pareceres', sema: ['Dar o parecer da UC'], campo: null }]) })
+  expect(await ruins(page, '#home-minhas *')).toEqual([])
+  await page.locator('[data-pesq="p1"] [data-a="andamento"]').click(); expect(await ruins(page, '#det *')).toEqual([]); await page.locator('#btn-voltar').click()
+  await page.locator('[data-pesq="p1"] [data-a="minha-equipe"]').click(); expect(await ruins(page, '#det *')).toEqual([]); await page.locator('#btn-voltar').click()
+  await page.locator('[data-a="entrar-equipe"]').click(); expect(await ruins(page, '#det *')).toEqual([])
+})
+
+test('conferir fica em aba própria: só para quem confere, e o gestor sem pesquisa abre direto nela', async ({ page }) => {
+  await abrirApp(page, { pacote: dados(null, { confere: true, confiro: PACOTE.confiro }), largura: 320 })
+  await expect(page.locator('#tela-conferir')).toBeVisible(); await expect(page.locator('#home-confiro')).toContainText('Peixes do igarapé'); await expect(page.locator('#nav-conferir')).toHaveClass(/ativa/); await foto(page, 'conferir-aba')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  const b = await page.locator('.pill-btn:visible').evaluateAll(l => l.map(x => { const r = x.getBoundingClientRect(); return [r.left, r.right, r.height] })); expect(b).toHaveLength(4); b.forEach(([, , h]) => expect(h).toBeGreaterThanOrEqual(44)); for (let i = 1; i < 4; i++) expect(b[i][0]).toBeGreaterThanOrEqual(b[i - 1][1] - 0.5)
+  await page.locator('[data-tela="tela-home"]').click(); await expect(page.locator('#home-minhas')).toContainText('Nenhuma pesquisa sua por aqui'); await expect(page.locator('#tela-home')).not.toContainText('Peixes do igarapé')
 })
 
 // ── página pública e QR da credencial ──

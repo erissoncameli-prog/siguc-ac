@@ -1,9 +1,9 @@
 // ── Pesquisa em campo (Fase 4 de docs/pesquisa/plano.md) · pages/pesquisa-campo.html ──
-// Um app para o pesquisador (credencial, entrada e saída, coleta) e para o gestor da UC (conferir a credencial).
-// Coletas (formulário, fotos, correção) em js/pesquisa-campo-coletas.js.
+// Um app para o pesquisador e a equipe dele (situação, credencial, entrada e saída, coleta) e para o gestor da UC (aba Conferir).
+// Minhas pesquisas, situação e equipe em js/pesquisa-campo-pesquisas.js; coletas (formulário, fotos, correção) em js/pesquisa-campo-coletas.js.
 // NADA IMPEDE O TRABALHO DE CAMPO: cada registro é gravado no aparelho no toque e a fila envia depois. As funções do
 // banco (403) são idempotentes: mandar de novo nunca duplica. O gestor só tem o resumo (SHA-256) do código do QR.
-const PQ_VERSAO = '1.1.0', PQ_VELHO_DIAS = 3
+const PQ_VERSAO = '1.2.0', PQ_VELHO_DIAS = 3
 const App = { volta: null, usuario: null, pinModo: 'abrir', esqueceuPin: false, pacote: null, pacoteEm: 0, watch: null }
 const $ = id => document.getElementById(id)
 const icones = r => { if (typeof bIconsAplicar === 'function') bIconsAplicar(r || document) }
@@ -104,10 +104,10 @@ async function badge() { const n = (await fila()).filter(x => x.estado !== 'envi
 async function baixar(avisar) {
   const on = await temConexao(); conexao(on)
   if (!on || !await sessaoOk()) { if (avisar) aviso(on ? 'Entre de novo com a senha para atualizar.' : 'Sem internet agora.'); return }
-  const quando = Date.now(), { data, error } = await chama(() => db.rpc('pesq_app_pacote'), 30000)
+  const quando = Date.now(), { data, error } = await chama(() => db.rpc('pesq_app_dados'), 30000)
   if (error || !data || !App.usuario) { if (avisar) aviso('Não foi possível atualizar agora.'); return }
-  App.pacote = data; App.pacoteEm = quando; await gravaCfg('pacote', { dono: App.usuario.id, data, quando })
-  if (!$('tela-home').hidden) telaHome()
+  App.pacote = arrumarPacote(data); App.pacoteEm = quando; await gravaCfg('pacote', { dono: App.usuario.id, data, quando })
+  if (!$('tela-home').hidden) telaHome(); if (!$('tela-conferir').hidden) telaConferirLista()
   if (avisar) aviso('Atualizado.')
 }
 const conexao = on => { const c = $('chip-con'); c.textContent = on ? 'Online' : 'Offline'; c.classList.toggle('on', on); c.classList.toggle('off', !on) }
@@ -119,7 +119,7 @@ async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/pwa/sw.js', { scope: '/pages/pesquisa-campo.html' }).catch(console.warn)
   await abrirBanco(); navigator.storage?.persist?.(); icones()
   for (const x of await fila()) if (x.estado === 'enviado' && Date.now() - Date.parse(x.enviado_em) > 60 * 864e5) await tx('fila', 'readwrite', s => s.delete(x.uuid))
-  await faxinaFotos()
+  await faxinaFotos(); await guardarConvite()
   const u = await cfg('usuario')
   if (u && await cfg('pin_hash') && await cfg('pin_dono') === u.id) { App.usuario = u; return abrirPin('abrir') }
   try { const { data: { session } } = await db.auth.getSession(); if (session) return await autenticado(session) } catch (_) { }
@@ -184,14 +184,17 @@ async function teclaPin(v) {
   } finally { _pinOcupado = false }
 }
 async function home() {
-  const g = await cfg('pacote'); App.pacote = g?.dono === App.usuario.id ? g.data : null; App.pacoteEm = App.pacote ? g.quando || Date.parse(g.data.em) : 0
-  tela('tela-home')
+  const g = await cfg('pacote'); App.pacote = g?.dono === App.usuario.id ? arrumarPacote(g.data) : null; App.pacoteEm = App.pacote ? g.quando || Date.parse(g.data.em) : 0
+  const inicio = () => App.pacote?.confere && !App.pacote.minhas.length ? 'tela-conferir' : 'tela-home', novo = !App.pacote      // quem só confere abre direto na aba Conferir
+  tela(inicio())
   if (typeof guiaDefinir === 'function' && !App.guias) { App.guias = true; guiaDefinir(PESQUISA_GUIAS); guiaConvite({ container: '#tela-home', guia: 'antes-de-ir', texto: 'Um guia curto mostra o que fazer antes de sair.' }); guiaBotaoFlutuante() }
   badge(); await baixar(); enviar()
+  if (await cfg('convite')) return telaEntrar()
+  if (novo && !$('tela-home').hidden && inicio() !== 'tela-home') tela(inicio())
 }
 
 // ── Telas ───────────────────────────────────────────────────
-const COM_NAV = ['tela-home', 'tela-fila', 'tela-config']
+const COM_NAV = ['tela-home', 'tela-conferir', 'tela-fila', 'tela-config']
 function tela(id) {
   if (id !== 'tela-det') pararGps()
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id })
@@ -201,7 +204,7 @@ function tela(id) {
   document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('ativa', b.dataset.tela === id))
   if (nav && typeof luzNavMontar === 'function') luzNavMontar('.pill-nav')
   scrollTo(0, 0)
-  if (id === 'tela-home') telaHome(); if (id === 'tela-fila') telaFila()
+  if (id === 'tela-home') telaHome(); if (id === 'tela-conferir') telaConferirLista(); if (id === 'tela-fila') telaFila()
   if (id === 'tela-config') { $('cfg-nome').textContent = App.usuario.nome; $('cfg-versao').textContent = PQ_VERSAO }
 }
 function detalhe(titulo, html, volta) { pararGps(); App.volta = volta; $('det-tit').textContent = titulo; $('det').innerHTML = html; icones($('det')); tela('tela-det') }
@@ -210,28 +213,9 @@ const situacao = (c, p) => c.situacao === 'valida' && psqDias(p.validade) < 0 ? 
 const marcadas = async () => Object.fromEntries((await fila()).filter(x => x.fn === 'pesq_ida_marcar' && x.estado !== 'erro').map(x => [x.args.p_ida + x.args.p_tipo, x.args.p_em]))
 const btn = (a, id, rot, ic, pri) => `<button type="button" class="btn${pri ? ' btn-prim' : ''}" data-a="${a}" data-id="${esc(id)}" data-icon="${ic}">${rot}</button>`
 
-async function telaHome() {
-  $('home-ola').textContent = 'Olá, ' + (App.usuario.nome || '').split(' ')[0]
-  const k = App.pacote
-  $('home-dados').textContent = k ? 'Dados de ' + psqDataHora(k.em) : 'Ainda sem dados neste aparelho'
-  $('home-aviso').innerHTML = !k ? '<p class="faixa faixa-aviso" style="margin-top:12px">Com internet, toque em Atualizar antes de ir a campo.</p>' : Date.now() - Date.parse(k.em) > PQ_VELHO_DIAS * 864e5 ? '<p class="faixa faixa-aviso" style="margin-top:12px">Os dados têm mais de 3 dias. Uma credencial suspensa depois disso ainda aparece como válida.</p>' : ''
-  const minhas = k?.minhas || [], conf = k?.confiro || [], m = await marcadas(), col = {}
-  for (const p of minhas) col[p.id] = await coletasDe(p.id)
-  $('btn-conferir').hidden = !conf.length
-  $('home-minhas').innerHTML = minhas.length ? '<h2 class="secao-tit">Minhas pesquisas</h2>' + minhas.map(p => {
-    const idas = (p.campo?.idas || []).filter(i => i.situacao === 'confirmada' && psqDias(i.fim) >= -7 && !i.saida_em).sort((a, b) => a.inicio.localeCompare(b.inicio))
-    return `<article class="card"><p class="pq-tit">${esc(p.titulo)}</p><p class="card-sub">${esc(p.uc)} · ${esc(p.aap_numero)} · ${psqDias(p.validade) < 0 ? 'vencida em' : 'válida até'} ${psqData(p.validade)}</p>
-      ${p.suspensa ? '<p class="faixa faixa-erro">Autorização suspensa. Não vá a campo.</p>' : ''}<div class="btn-linha">${btn('credencial', p.id, 'Credencial', 'user', true)}${p.coleta ? btn('coleta', p.id, 'Nova coleta', 'edit') : ''}${col[p.id].length ? btn('coletas', p.id, `Ver coletas (${col[p.id].length})`, 'list') : ''}</div>${coletasAlerta(col[p.id])}
-      ${idas.map(i => { const e = i.entrada_em || m[i.id + 'entrada'], s = m[i.id + 'saida']; return `<div class="pq-ida"><p><b>${psqData(i.inicio)} a ${psqData(i.fim)}</b> · ${esc(i.local)}</p>${s ? `<p>Saída registrada em ${psqDataHora(s)}</p>` : e ? `<p>Entrada registrada em ${psqDataHora(e)}</p>${btn('saida', i.id, 'Saímos da UC', 'logout')}` : psqDias(i.inicio) <= 0 ? btn('entrada', i.id, 'Entramos na UC', 'pin') : '<p class="card-sub">Confirmada pela UC</p>'}</div>` }).join('')}</article>`
-  }).join('') : k && !conf.length ? '<p class="vazio">Nenhuma pesquisa em campo na sua conta. A credencial aparece aqui depois que a autorização é emitida.</p>' : ''
-  $('home-confiro').innerHTML = conf.length ? '<h2 class="secao-tit">Pesquisas na sua UC</h2>' + conf.map(p => `<article class="card"><p class="pq-tit">${esc(p.titulo)}</p><p class="card-sub">${esc(p.uc)} · ${esc(p.responsavel)}${p.suspensa ? ' · suspensa' : ''}</p>
-      ${(p.idas || []).map(i => `<div class="pq-ida"><p><b>${psqData(i.inicio)} a ${psqData(i.fim)}</b> · ${esc(i.local)}</p><p class="card-sub">${esc((p.credenciais || []).filter(c => i.participantes.includes(c.id)).map(c => c.nome).join(', '))}</p></div>`).join('')}
-      <div class="btn-linha">${btn('equipe', p.id, 'Ver a equipe', 'users')}</div></article>`).join('') : ''
-  icones($('tela-home'))
-}
 const minha = id => App.pacote.minhas.find(p => p.id === id)
 function telaCredencial(pid, cid) {
-  const p = minha(pid), l = (p.campo.credenciais || []).filter(c => c.situacao !== 'cancelada'), c = l.find(x => x.id === cid) || l[0]
+  const p = minha(pid), l = (p.campo?.credenciais || []).filter(c => c.token && c.situacao !== 'cancelada'), c = l.find(x => x.id === cid) || l[0]
   if (!c) return aviso('Sem credencial neste aparelho. Atualize com internet.')
   const s = situacao(c, p)
   detalhe('Credencial', `${l.length > 1 ? `<label class="pq-campo">Pessoa<select id="cr-quem" data-p="${esc(pid)}">${l.map(x => `<option value="${esc(x.id)}"${x === c ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>` : ''}
@@ -254,11 +238,21 @@ async function marcar(tipo, ida, b) {
   volta(); aviso(tipo === 'entrada' ? 'Entrada registrada.' : 'Saída registrada.'); telaHome()
 }
 
-// ── Conferir (gestor) ───────────────────────────────────────
+// ── Conferir (gestor da UC e quem analisa o pedido) ─────────
+const voltaConferir = () => tela('tela-conferir')
+function telaConferirLista() {
+  const k = App.pacote, conf = k?.confiro || []
+  $('conf-dados').textContent = k ? 'Dados de ' + psqDataHora(k.em) : 'Ainda sem dados neste aparelho'
+  $('nav-conferir').hidden = !k?.confere; $('btn-conferir').hidden = !conf.length
+  $('home-confiro').innerHTML = (k && pacoteVelho(k) ? `<p class="faixa faixa-aviso">${VELHO}</p>` : '') + (conf.length ? '<h2 class="secao-tit">Pesquisas para conferir</h2>' + conf.map(p => `<article class="card"><p class="pq-tit">${esc(p.titulo)}</p><p class="card-sub">${esc(p.uc)} · ${esc(p.responsavel)}${p.suspensa ? ' · suspensa' : ''}</p>
+      ${(p.idas || []).map(i => `<div class="pq-ida"><p><b>${psqData(i.inicio)} a ${psqData(i.fim)}</b> · ${esc(i.local)}</p><p class="card-sub">${esc((p.credenciais || []).filter(c => i.participantes.includes(c.id)).map(c => c.nome).join(', '))}</p></div>`).join('')}
+      <div class="btn-linha">${btn('equipe', p.id, 'Ver a equipe', 'users')}</div></article>`).join('') : '<p class="vazio">Nenhuma pesquisa em campo para você conferir agora.</p>')
+  icones($('tela-conferir'))
+}
 const achar = fn => { for (const p of App.pacote?.confiro || []) for (const c of p.credenciais || []) if (fn(c)) return { p, c } }
 async function telaConferir() {
   detalhe('Conferir credencial', `${qrScannerSuportado() ? '<button type="button" class="btn btn-prim btn-larg" id="cf-cam" data-icon="search">Ler o QR com a câmera</button>' : '<p class="faixa faixa-aviso">Este navegador não abre a câmera. Digite o número da credencial.</p>'}
-    <form id="cf-form" style="margin-top:18px"><label class="pq-campo">Número da credencial<input id="cf-num" autocomplete="off" placeholder="Ex.: 2026/0012-01"><small>Está embaixo do QR. Bastam o ano, o número e o final.</small></label><p class="pq-erro" id="cf-erro" role="alert" hidden></p><button class="btn btn-larg" type="submit">Procurar</button></form>`)
+    <form id="cf-form" style="margin-top:18px"><label class="pq-campo">Número da credencial<input id="cf-num" autocomplete="off" placeholder="Ex.: 2026/0012-01"><small>Está embaixo do QR. Bastam o ano, o número e o final.</small></label><p class="pq-erro" id="cf-erro" role="alert" hidden></p><button class="btn btn-larg" type="submit">Procurar</button></form>`, voltaConferir)
   const nao = t => { $('cf-erro').textContent = t; $('cf-erro').hidden = false }
   $('cf-cam')?.addEventListener('click', async () => {
     const lido = await qrScannerAbrir({ titulo: 'Ler credencial', dica: 'Aponte para o QR da credencial.' }); if (!lido) return
@@ -277,17 +271,17 @@ function telaResultado({ p, c }) {
       ${hoje ? '' : '<p class="faixa faixa-aviso">Não há ida a campo confirmada para esta pessoa hoje.</p>'}
       <dl class="pq-dl">${l('Pesquisa', p.titulo)}${l('Responsável', p.responsavel)}${l('Instituição', p.instituicao)}${l('Válida até', psqData(p.validade))}${l('Coleta', p.coleta ? 'Permitida, conforme a licença SISBIO ' + (p.sisbio || '') : 'Não permitida')}${l('Condições', p.condicoes)}</dl></div>
     <form id="cf-reg"><label class="pq-campo">O que encontrou<textarea name="obs" rows="3"></textarea><small>Obrigatório se estiver irregular.</small></label><p class="pq-erro" role="alert" hidden></p>
-      <div class="btn-linha"><button class="btn btn-prim" type="submit" value="1">Regular</button><button class="btn btn-perigo" type="submit" value="0">Irregular</button></div></form>`)
+      <div class="btn-linha"><button class="btn btn-prim" type="submit" value="1">Regular</button><button class="btn btn-perigo" type="submit" value="0">Irregular</button></div></form>`, voltaConferir)
   $('cf-reg').addEventListener('submit', async ev => { ev.preventDefault()
     const ok = ev.submitter?.value === '1', obs = ev.target.elements.obs.value.trim(), er = ev.target.querySelector('.pq-erro')
     if (!ok && obs.length < 10) { er.textContent = 'Conte o que encontrou (pelo menos 10 letras).'; er.hidden = false; return }
     const volta = btnEspera(ev.submitter), em = new Date().toISOString(), g = await umPonto(); volta()
     await guardar('pesq_abordagem', { p: { uuid: uuid(), credencial_id: c.id, regular: ok, observacao: obs, em, lat: g?.lat ?? null, lng: g?.lng ?? null } }, `Conferência de ${c.nome}: ${ok ? 'regular' : 'irregular'}`)
-    aviso('Conferência guardada.'); tela('tela-home') })
+    aviso('Conferência guardada.'); voltaConferir() })
 }
 function telaEquipe(id) {
   const p = App.pacote.confiro.find(x => x.id === id)
-  detalhe('Equipe', `<div class="card"><p class="pq-tit">${esc(p.titulo)}</p></div>${(p.credenciais || []).map(c => { const s = situacao(c, p); return `<div class="card pq-linha"><div><p class="pq-tit">${esc(c.nome)}</p><p class="card-sub" style="margin:0">${esc(c.funcao === 'responsavel' ? 'Responsável' : PSQ_FUNCOES[c.funcao] || c.funcao)} · ${PSQ_SIT_CRED[s]}</p></div>${btn('resultado', c.id, 'Conferir', 'check')}</div>` }).join('')}`)
+  detalhe('Equipe', `<div class="card"><p class="pq-tit">${esc(p.titulo)}</p></div>${(p.credenciais || []).map(c => { const s = situacao(c, p); return `<div class="card pq-linha"><div><p class="pq-tit">${esc(c.nome)}</p><p class="card-sub" style="margin:0">${esc(c.funcao === 'responsavel' ? 'Responsável' : PSQ_FUNCOES[c.funcao] || c.funcao)} · ${PSQ_SIT_CRED[s]}</p></div>${btn('resultado', c.id, 'Conferir', 'check')}</div>` }).join('')}`, voltaConferir)
 }
 
 async function telaFila() {
@@ -300,7 +294,7 @@ async function telaFila() {
 async function sair(ev) {
   const b = ev.currentTarget
   if (b.dataset.certeza !== '1') { b.dataset.certeza = '1'; b.textContent = 'Toque de novo para sair'; setTimeout(() => { b.dataset.certeza = ''; b.textContent = 'Sair da conta' }, 5000); return }
-  for (const k of ['pacote', 'usuario', 'pin_hash', 'pin_dono', 'coletor']) await gravaCfg(k, null)
+  for (const k of ['pacote', 'usuario', 'pin_hash', 'pin_dono', 'coletor', 'convite']) await gravaCfg(k, null)
   App.pacote = App.usuario = null
   try { await db.auth.signOut({ scope: 'local' }) } catch (_) { }
   tela('tela-login')
@@ -319,9 +313,11 @@ $('btn-trocar-pin').addEventListener('click', () => abrirPin('criar'))
 $('btn-sair').addEventListener('click', sair)
 document.addEventListener('change', ev => { if (ev.target.id === 'cr-quem') telaCredencial(ev.target.dataset.p, ev.target.value) })
 document.addEventListener('click', ev => {
+  if (ev.target.closest('[data-portal]') && !navigator.onLine) { ev.preventDefault(); return aviso('O portal precisa de internet.') }
   const b = ev.target.closest('[data-a]'); if (!b) return
   const { a, id } = b.dataset
   if (a === 'credencial') telaCredencial(id); if (a === 'coleta') telaColeta(id); if (a === 'coletas') telaColetas(id); if (a === 'corrigir') telaColeta(b.dataset.p, id); if (a === 'descartar') descartar(id, b); if (a === 'entrada' || a === 'saida') marcar(a, id, b)
+  if (a === 'andamento') telaAndamento(id); if (a === 'minha-equipe') telaMinhaEquipe(id); if (a === 'convidar') convidar(id, b); if (a === 'desligar') desligar(id, b); if (a === 'entrar-equipe') telaEntrar()
   if (a === 'equipe') telaEquipe(id); if (a === 'resultado') telaResultado(achar(c => c.id === id))
 })
 addEventListener('online', () => { if (App.usuario) baixar().then(() => enviar()) }); addEventListener('offline', () => conexao(false))

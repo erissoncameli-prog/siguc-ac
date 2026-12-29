@@ -38,6 +38,8 @@
     <input type="password" id="login-senha" class="login-input" placeholder="Senha" autocomplete="current-password" required>
     <button type="submit" id="btn-login" class="btn-lock">Entrar</button>
   </form>
+  <p class="lock-dica" id="login-convite" hidden>Seu convite para a equipe está guardado. Entre com a sua conta, ou crie uma, para usar.</p>
+  <a class="btn-link-lock" href="/pages/cadastro-pesquisador.html">Criar uma conta de pesquisador</a>
   <p class="lock-erro" id="login-erro" role="alert"></p>
 </main>
 
@@ -68,9 +70,15 @@
 <!-- ══ INÍCIO ════════════════════════════════════════════════════ -->
 <main id="tela-home" class="tela tela-trab" hidden>
   <div class="topo"><div><h1 id="home-ola">Olá</h1><p id="home-dados"></p></div><span class="chip-con off" id="chip-con">Offline</span></div>
-  <div class="btn-linha"><button type="button" class="btn" id="btn-atualizar" data-icon="refresh-cw">Atualizar</button><button type="button" class="btn btn-prim" id="btn-conferir" data-icon="search" hidden>Conferir credencial</button></div>
+  <div class="btn-linha"><button type="button" class="btn" id="btn-atualizar" data-icon="refresh-cw">Atualizar</button></div>
   <div id="home-aviso"></div>
   <div id="home-minhas"></div>
+</main>
+
+<!-- ══ CONFERIR (gestor da UC e quem analisa o pedido) ═══════════ -->
+<main id="tela-conferir" class="tela tela-trab" hidden>
+  <div class="topo"><div><h1>Conferir</h1><p id="conf-dados"></p></div></div>
+  <button type="button" class="btn btn-prim btn-larg" id="btn-conferir" data-icon="search" hidden>Conferir credencial</button>
   <div id="home-confiro"></div>
 </main>
 
@@ -90,7 +98,7 @@
 <main id="tela-config" class="tela tela-trab" hidden>
   <div class="topo"><div><h1>Ajustes</h1><p id="cfg-nome"></p></div></div>
   <div class="card"><h2>Este aparelho</h2>
-    <p class="card-sub">O app guarda as credenciais e as idas para funcionar sem internet. A posição só é lida quando você registra uma coleta, a entrada, a saída ou uma conferência, e vai junto do registro. Nada é acompanhado. As fotos das coletas ficam aqui até chegarem à SEMA. Com internet, leia a <a href="/pages/privacidade-pesquisador.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+    <p class="card-sub">O app guarda só as pesquisas de que você participa, com as credenciais e as idas, para funcionar sem internet. A posição só é lida quando você registra uma coleta, a entrada, a saída ou uma conferência, e vai junto do registro. Nada é acompanhado. As fotos das coletas ficam aqui até chegarem à SEMA. Com internet, leia a <a href="/pages/privacidade-pesquisador.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
     <div class="btn-linha"><button type="button" class="btn" id="btn-ajuda" data-icon="help">Ajuda</button><button type="button" class="btn" id="btn-trocar-pin" data-icon="key">Trocar PIN</button></div></div>
   <div class="card"><h2>Conta</h2><p class="card-sub">Ao sair, as credenciais guardadas são apagadas deste aparelho. O que ainda não foi enviado continua aqui e sobe quando você entrar de novo.</p>
     <button type="button" class="btn btn-perigo btn-larg" id="btn-sair" data-icon="logout">Sair da conta</button></div>
@@ -99,6 +107,7 @@
 
 <nav class="pill-nav" id="pill-nav" aria-label="Seções do app" hidden>
   <button type="button" class="pill-btn" data-tela="tela-home"><span data-icon="home" aria-hidden="true"></span>Início</button>
+  <button type="button" class="pill-btn" data-tela="tela-conferir" id="nav-conferir" hidden><span data-icon="search" aria-hidden="true"></span>Conferir</button>
   <button type="button" class="pill-btn" data-tela="tela-fila"><span data-icon="upload" aria-hidden="true"></span>Envios<span class="pill-badge" id="badge-fila" hidden></span></button>
   <button type="button" class="pill-btn" data-tela="tela-config"><span data-icon="sliders" aria-hidden="true"></span>Ajustes</button>
 </nav>
@@ -138,6 +147,7 @@ const _pqReady = _dbReady.then(function () {
 <script src="/js/pesquisa-impressos.js"></script>
 <script src="/js/foto-otimizar.js"></script>
 <script src="/js/pesquisa-campo-coletas.js"></script>
+<script src="/js/pesquisa-campo-pesquisas.js"></script>
 <script src="/js/pesquisa-campo.js"></script>
 </body>
 </html>

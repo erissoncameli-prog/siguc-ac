@@ -9,14 +9,14 @@ const idaDe = (p, quando) => (p.campo?.idas || []).find(i => i.situacao === 'con
 
 // ── A lista: o que a SEMA já tem, com o que mudou neste aparelho por cima ──
 async function coletasDe(pid) {
-  const p = minha(pid), m = new Map((p?.campo?.coletas || []).map(c => [c.uuid_cliente, { ...c, uuid: c.uuid_cliente, precisao: c.precisao_m, fotos: c.fotos || [], na_sema: true }]))
+  const p = minha(pid), m = new Map((p?.campo?.coletas || []).map(c => [c.uuid_cliente, { ...c, uuid: c.uuid_cliente, minha: c.minha !== false, precisao: c.precisao_m, fotos: c.fotos || [], na_sema: true }]))
   for (const x of await fila()) {
     if (x.dono !== App.usuario.id) continue
     const velho = x.estado === 'enviado' && Date.parse(x.enviado_em) <= App.pacoteEm      // a lista baixada depois já conta com ele
     if (x.fn === 'pesq_coleta_retirar') { const c = m.get(x.args.p_id); if (c && !velho) x.estado === 'erro' ? c.tirar = x : m.delete(x.args.p_id); continue }
     if (x.fn !== 'pesq_coleta_salvar' || x.args.p.pesquisa_id !== pid || velho) continue
     const a = x.args.p, s = m.get(a.uuid), fora = a.fotos_tirar || [], novas = x.fotos || []
-    m.set(a.uuid, { ...a, na_sema: !!s?.na_sema || !!x.dados_ok, conferida: x.estado === 'erro' && s?.conferida ? true : null, item: x,
+    m.set(a.uuid, { ...a, minha: s ? s.minha : true, na_sema: !!s?.na_sema || !!x.dados_ok, conferida: x.estado === 'erro' && s?.conferida ? true : null, item: x,
       fotos: [...(s?.fotos || []).filter(f => !fora.includes(f.caminho) && !novas.some(n => n.caminho === f.caminho)), ...novas.map(f => ({ ...f, nova: !f.ok }))] })
   }
   return [...m.values()].sort((a, b) => Date.parse(b.coletado_em) - Date.parse(a.coletado_em))
@@ -30,7 +30,8 @@ function sitColeta(c) {
   return c.conferida ? ['Conferida', 'selo-ok', ''] : ['Enviada', 'selo-cinza', '']
 }
 const precisaCorrigir = c => sitColeta(c)[1] === 'selo-erro'
-function coletasAlerta(l) { const n = l.filter(precisaCorrigir).length; return n ? `<p class="faixa faixa-aviso pq-alerta">${n === 1 ? '1 coleta precisa' : n + ' coletas precisam'} de correção. Toque em Ver coletas.</p>` : '' }
+const possoMudar = (p, c) => p.papel !== 'equipe' || c.minha       // na equipe, cada um corrige o que registrou
+function coletasAlerta(p, l) { const n = l.filter(c => precisaCorrigir(c) && possoMudar(p, c)).length; return n ? `<p class="faixa faixa-aviso pq-alerta">${n === 1 ? '1 coleta precisa' : n + ' coletas precisam'} de correção. Toque em Ver coletas.</p>` : '' }
 
 async function telaColetas(pid) {
   const p = minha(pid), l = p ? await coletasDe(pid) : []
@@ -39,8 +40,8 @@ async function telaColetas(pid) {
     ${l.map(c => { const [sit, cls, motivo] = sitColeta(c), n = c.fotos.length
       return `<article class="card pq-coleta"><div class="pq-linha"><p class="pq-tit">${esc(nomeColeta(c))}</p><span class="selo ${cls}">${sit}</span></div>
         <p class="card-sub">${esc(PSQ_MATERIAL[c.material] || '')}, ${String(c.quantidade).replace('.', ',')} · ${psqDataHora(c.coletado_em)}${n ? ` · ${n} foto${n > 1 ? 's' : ''}` : ''}</p>${motivo ? `<p class="pq-erro">${esc(motivo)}</p>` : ''}
-        ${c.conferida && !motivo ? '<p class="card-sub" style="margin:0">A SEMA já conferiu. Para mudar, fale com o gestor da UC.</p>' : ''}
-        <div class="btn-linha">${c.conferida ? '' : `<button type="button" class="btn" data-a="corrigir" data-p="${esc(pid)}" data-id="${esc(c.uuid)}" data-icon="edit">Corrigir</button>`}${descartavel(c) ? btn('descartar', (c.tirar || c.item).uuid, 'Descartar a mudança', 'x') : ''}</div></article>` }).join('') || '<p class="vazio">Nenhuma coleta registrada ainda.</p>'}</div>`)
+        ${c.conferida && !motivo ? '<p class="card-sub" style="margin:0">A SEMA já conferiu. Para mudar, fale com o gestor da UC.</p>' : ''}${!c.conferida && !possoMudar(p, c) ? `<p class="card-sub" style="margin:0">De ${esc(c.coletor)}. Só quem registrou, ou o responsável, pode mudar.</p>` : ''}
+        <div class="btn-linha">${c.conferida || !possoMudar(p, c) ? '' : `<button type="button" class="btn" data-a="corrigir" data-p="${esc(pid)}" data-id="${esc(c.uuid)}" data-icon="edit">Corrigir</button>`}${descartavel(c) ? btn('descartar', (c.tirar || c.item).uuid, 'Descartar a mudança', 'x') : ''}</div></article>` }).join('') || '<p class="vazio">Nenhuma coleta registrada ainda.</p>'}</div>`)
 }
 function telaColetasAtualizar() { const e = $('col-lista'); if (e && !$('tela-det').hidden && App.usuario) telaColetas(e.dataset.p) }
 // mudança recusada em algo que a SEMA já tem: desistir dela devolve a coleta como está lá
@@ -102,7 +103,7 @@ async function desenharFotos(ul, fotos) {
 const paraCampoHora = v => { const d = new Date(v); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) }
 async function telaColeta(pid, qual) {
   const p = minha(pid), antes = qual ? (await coletasDe(pid)).find(c => c.uuid === qual) : null
-  if (qual && (!antes || antes.conferida)) return aviso(antes ? 'A SEMA já conferiu esta coleta.' : 'Esta coleta não está mais na lista.')
+  if (qual && (!antes || antes.conferida || !possoMudar(p, antes))) return aviso(!antes ? 'Esta coleta não está mais na lista.' : antes.conferida ? 'A SEMA já conferiu esta coleta.' : 'Só quem registrou, ou o responsável, pode mudar.')
   const chave = `rasc:${App.usuario.id}:${qual || 'nova:' + pid}`, r = await cfg(chave), uid = antes?.uuid || r?.uuid || uuid()
   const v = { quantidade: 1, coletor: await cfg('coletor') || App.usuario.nome, ...antes, ...(antes ? { quando: paraCampoHora(antes.coletado_em) } : {}), ...r?.v }
   const c = (rot, x, d) => `<label class="pq-campo">${rot}${x}${d ? `<small>${d}</small>` : ''}</label>`, val = k => `name="${k}" value="${esc(v[k] ?? '')}"`
