@@ -73,14 +73,23 @@ SigucAjuda.registrar({
   telas: {
     'dashboard': {
       titulo: 'Visão Geral', escopo: 'geral-mesa',
-      resumo: 'É a primeira tela do Sigabio: um resumo das unidades de conservação e das ocorrências.',
+      resumo: 'É a primeira tela do Sigabio: o que espera por você e um resumo das unidades de conservação.',
       partes: [
-        { titulo: 'Números do topo', alvo: '#kpi-card-oc', texto: 'Quantas UCs existem, a área total e quantas ocorrências estão abertas ou são críticas. O número só ganha cor quando pede atenção.' },
-        { titulo: 'Lista de unidades', alvo: '#tbody-ucs', texto: 'Mostra até 10 UCs, com as estaduais primeiro. Para ver a lista inteira, clique em **Ver todas**.' },
-        { titulo: 'Ocorrências recentes', alvo: '#lista-ocorrencias', texto: 'As últimas ocorrências registradas, com a gravidade e a situação. Para registrar uma nova, use o **Mapa das UCs**.' },
+        { titulo: 'Para você', alvo: '#vg-voce', texto: 'As tarefas e as reuniões que esperam por você, e a próxima reunião. Clique para abrir.' },
+        { titulo: 'Quais unidades', alvo: '#vg-esferas', texto: 'A tela abre nas **estaduais**, que são as da SEMA. Clique em **Federais**, **Municipais** ou **Todas** para mudar os números, os gráficos e a lista.' },
+        { titulo: 'Números do alto', alvo: '#vg-kpis', texto: 'Quantas unidades são, a área, os alertas de queimada e desmatamento e as pesquisas em andamento. O alerta conta pelo dia em que aconteceu.' },
+        { titulo: 'Pede atenção', alvo: '#vg-atencao', texto: 'O que é novo ou está pendente: alertas dos últimos 7 dias, ocorrências abertas, prazos vencidos e pesquisas com pendência. Cada um leva à tela onde se resolve.' },
+        { titulo: 'Alertas por unidade', alvo: '#vg-alertas', texto: 'Onde houve alerta nos últimos 30 dias. Para ver o lugar de cada um, abra o **Mapa das UCs**, no grupo **DEUC** do menu.' },
+        { titulo: 'Lista de unidades', alvo: '#vg-lista', texto: 'O nome abre a ficha da unidade. Ocorrências, pesquisas e projetos ganham coluna quando alguma unidade tiver.' },
       ],
-      palavras: ['uc', 'severidade'],
+      palavras: ['uc', 'severidade', 'grupo_uc', 'inadimplente'],
       guias: [
+        { slug: 'visao-geral-ler', titulo: 'Entender os números das unidades', icone: 'bar-chart', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Escolha as unidades', alvo: '#vg-esferas', texto: 'Tudo abaixo muda junto. O endereço da página guarda a escolha: dá para mandar o link.' },
+          { titulo: 'Olhe o que pede atenção', alvo: '#vg-atencao', texto: 'Se houver algo, aparece aqui com o número em vermelho. Clique para ir resolver.' },
+          { titulo: 'Onde estão os alertas', alvo: '#vg-alertas', texto: 'A barra separa queimada de desmatamento.' },
+          { titulo: 'Compare as unidades', alvo: '#vg-lista', texto: 'As que tiveram alerta vêm primeiro.' },
+        ] },
         { slug: 'conhecer-o-siguc', titulo: 'Conhecer o Sigabio', icone: 'home', versao: 1, soMostrar: true, passos: [
           { titulo: 'Vamos conhecer o Sigabio', texto: 'Vou mostrar onde fica cada coisa. É só ler e clicar em **Próximo**. Nada é alterado.' },
           { titulo: 'O menu', alvo: '#sidebar .sidebar-nav, .mobile-menu-btn',

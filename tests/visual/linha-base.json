@@ -176,16 +176,6 @@
     },
     "celular": {
       "abre": true,
-      "transborda": 40
-    }
-  },
-  "dashboard-executivo": {
-    "computador": {
-      "abre": true,
-      "transborda": 0
-    },
-    "celular": {
-      "abre": true,
       "transborda": 0
     }
   },

@@ -1,24 +1,24 @@
-// Painel de reuniões — tela da mesa (pages/reunioes.html). Prefixo re. Contas em js/reunioes.js; o arquivo, em js/reunioes-relatorio.js.
+// Painel de reuniões — aba Reuniões de Tarefas e Reuniões (pages/tarefas.html). Prefixo re. Contas em js/reunioes.js; o arquivo, em js/reunioes-relatorio.js.
 // Uma leitura traz todas as reuniões que a pessoa vê; trocar o filtro não vai ao banco, a não ser para o público (gênero, cor e idade).
 
-const RE = { d: null, f: null, medida: 'reunioes', publico: new Map(), todas: false }
+// velho: algo mudou em Tarefas desde a última leitura
+const RE = { d: null, f: null, medida: 'reunioes', publico: new Map(), todas: false, velho: true }
 const reRpc = (nome, dados) => db.rpc(nome, dados).then(r => r.error ? { ...r, error: { ...r.error, message: String(r.error.message || r.error).replace(/^tarefa:\s*/, '') } } : r)
 
-async function reIniciar() {
-  const usuario = await carregarUsuario()
-  if (!usuario) { location.href = '../index.html'; return }
-  const entra = (appState.permissoes || {}).tarefas !== 'sem_acesso'
-  document.getElementById('app').innerHTML = `${gerarLayout('Reuniões', 'reunioes')}<div class="fade-in re">${entra ? `<div id="re-topo"></div><div id="re-corpo">${skeletonBlocoHTML(8)}</div>` : '<p class="alert alert-danger">Seu acesso ainda não inclui o Painel de Tarefas, de onde saem as reuniões.</p>'}</div></div></div></div>`
-  carregarLogosSidebar()
-  if (!entra) return
-  document.querySelector('.re').addEventListener('click', reClique)
-  document.querySelector('.re').addEventListener('change', reMudou)
-  await reCarregar()
+// A aba abriu: monta na primeira vez e relê se algo mudou. Na releitura o que estava na tela fica até a resposta chegar.
+function reMostrar() {
+  const el = document.getElementById('tf-reunioes')
+  if (!el.firstChild) {
+    el.innerHTML = `<div class="re"><div id="re-topo"></div><div id="re-corpo">${skeletonBlocoHTML(8)}</div></div>`
+    el.addEventListener('click', reClique)
+    el.addEventListener('change', reMudou)
+  }
+  if (RE.velho) { RE.velho = false; return reCarregar() }
 }
 async function reCarregar() {
   const { data, error } = await reRpc('reunioes_painel')
-  if (error) { document.getElementById('re-corpo').innerHTML = `<div class="alert alert-danger">O painel não carregou: ${esc(error.message)} <button type="button" class="btn btn-sm btn-secondary" data-re="de-novo">Tentar de novo</button></div>`; return }
-  RE.d = data
+  if (error) { RE.velho = true; document.getElementById('re-corpo').innerHTML = `<div class="alert alert-danger">O painel não carregou: ${esc(error.message)} <button type="button" class="btn btn-sm btn-secondary" data-re="de-novo">Tentar de novo</button></div>`; return }
+  RE.d = data; RE.publico.clear()
   RE.f = reuFiltro(imtLerEndereco(), data)
   reTopo(); rePintar()
 }
@@ -33,7 +33,7 @@ function reTopo() {
   const data = (id, rotulo) => campo(id, rotulo, `<input id="${id}" class="form-control" type="date" data-re-f="${id.slice(3)}" value="${esc(f[id.slice(3)])}">`)
   const frase = d.super ? 'Todas as reuniões da Secretaria.' : d.chefia ? 'As reuniões do seu setor e dos que ficam abaixo dele.' : d.tem_setor ? 'As reuniões do seu setor.' : 'Você ainda não tem setor no Sigabio: aqui aparecem só as reuniões que você marcou.'
   document.getElementById('re-topo').innerHTML = `<div class="re-topo"><p class="re-frase">${frase}</p>
-    <div class="re-acoes">${d.reunioes.length ? `<button type="button" class="btn btn-secondary" data-re="baixar">${bico('download')} Baixar relatório</button>` : ''}${d.cria ? `<a class="btn btn-primary" id="re-marcar" href="tarefas.html?nova=reuniao">${bico('calendar')} Marcar reunião</a>` : ''}</div></div>
+    <div class="re-acoes">${d.reunioes.length ? `<button type="button" class="btn btn-secondary" data-re="baixar">${bico('download')} Baixar relatório</button>` : ''}${d.cria ? `<button type="button" class="btn btn-primary" data-re="nova">${bico('calendar')} Nova reunião</button>` : ''}</div></div>
     ${d.reunioes.length ? `<div class="re-filtros">${sel('re-per', 'Período', Object.entries(REU_PERIODOS))}${f.per === 'datas' ? data('re-de', 'De') + data('re-ate', 'Até') : ''}
       ${reVarios(d) ? sel('re-setor', 'Setor que organizou', [['', 'Todos'], ...d.setores.map(s => [s.id, s.sigla]), ...(reSemSetor(d) ? [[REU_SEM, 'Sem setor']] : [])]) : ''}${(d.projetos || []).length ? sel('re-projeto', 'Projeto', [['', 'Todos'], ...d.projetos.map(p => [p, p]), [REU_SEM, 'Sem projeto']]) : ''}</div>` : ''}`
 }
@@ -53,14 +53,16 @@ function reMudou(ev) {
   if (id === 'per') { reTopo(); document.getElementById('re-per').focus() }
 }
 function reClique(ev) {
-  const t = ev.target.closest('[data-re], [data-re-ver], [data-re-medida], [data-re-setor]')
+  const t = ev.target.closest('[data-re], [data-re-ver], [data-re-medida], [data-re-setor], [data-re-abrir]')
   if (!t) return
   const x = t.dataset
   if (x.re === 'de-novo') { document.getElementById('re-corpo').innerHTML = skeletonBlocoHTML(8); reCarregar(); return }
   if (x.re === 'baixar') { reBaixar(); return }
+  if (x.re === 'nova') { if (TF.apoio) tfNova(true); else toast('As tarefas ainda não carregaram. Tente de novo em instantes.', 'warning'); return }
+  if (x.reAbrir) { if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); tfAbrirNaLista(x.reAbrir); return }   // com Ctrl, o link abre noutra guia
   if (x.re === 'limpar') { RE.f = reuFiltro({}, RE.d); reFiltrar({}); reTopo(); return }
   if (x.re === 'todas') { RE.todas = true; reTabela(); const a = document.querySelectorAll('#re-lista tbody a')[RE_MOSTRA]; if (a) a.focus(); return }
-  if (x.reVer) reFiltrar({ ver: RE.f.ver === x.reVer ? '' : x.reVer })
+  if (x.reVer) reFiltrar({ pede: RE.f.pede === x.reVer ? '' : x.reVer })
   else if (x.reMedida) { RE.medida = x.reMedida; rePintar() }
   else if ('reSetor' in x) { const v = x.reSetor || REU_SEM; reFiltrar({ setor: RE.f.setor === v ? '' : v }); reTopo() }
   const de = document.getElementById(t.id)   // a parte foi refeita: o foco volta ao mesmo botão
@@ -93,7 +95,7 @@ function rePintar() {
       reKpi(c.realizadas, c.realizadas === 1 ? 'reunião realizada' : 'reuniões realizadas', [c.marcadas && `mais ${reuQtd(c.marcadas, 'marcada', 'marcadas')}`, c.canceladas && reuQtd(c.canceladas, 'cancelada', 'canceladas')].filter(Boolean).join(' e ')),
       reKpi(c.presencas, c.presencas === 1 ? 'presença' : 'presenças', c.presencas ? `de cerca de ${reuQtd(c.pessoas, 'pessoa', 'pessoas')}` : ''), reKpi(c.comparecimento == null ? '—' : c.comparecimento + '%', 'dos chamados compareceram', c.comparecimento == null ? 'ninguém assinou a lista' : ''),
       reKpi(c.concluidas == null ? '—' : c.concluidas + '%', 'das tarefas concluídas', c.tarefas ? `de ${reuQtd(c.tarefas, 'que saiu', 'que saíram')} das reuniões` : 'nenhuma saiu das reuniões')].join('')}</div>` : ''}
-    ${reCaixa('Pede atenção', c.realizadas ? '' : 'Nenhuma reunião aconteceu ainda neste período.', `<div class="re-atencao">${Object.entries(REU_ATENCAO).map(([k, a]) => { const n = l.filter(a.vale).length; return `<button type="button" id="re-ver-${k}" data-re-ver="${k}" class="${n ? 'tem' : ''}" aria-pressed="${f.ver === k}"${n || f.ver === k ? '' : ' disabled'}><b>${n}</b> <span>${a.frase[n === 1 ? 0 : 1]}</span></button>` }).join('')}</div>`)}
+    ${reCaixa('Pede atenção', c.realizadas ? '' : 'Nenhuma reunião aconteceu ainda neste período.', `<div class="re-atencao">${Object.entries(REU_ATENCAO).map(([k, a]) => { const n = l.filter(a.vale).length; return `<button type="button" id="re-ver-${k}" data-re-ver="${k}" class="${n ? 'tem' : ''}" aria-pressed="${f.pede === k}"${n || f.pede === k ? '' : ' disabled'}><b>${n}</b> <span>${a.frase[n === 1 ? 0 : 1]}</span></button>` }).join('')}</div>`)}
     ${c.realizadas ? `${col.length > 1 ? `<div class="re-dois">${reCaixa(col[0].chave.length === 4 ? 'Reuniões por ano' : 'Reuniões por mês', 'Quantas aconteceram', reColunas(col, 'reunioes'))}${reCaixa(col[0].chave.length === 4 ? 'Presenças por ano' : 'Presenças por mês', 'Quem assinou a lista, da SEMA e de fora', reColunas(col, 'presencas'))}</div>` : ''}
     <div class="re-dois">${varios ? reSetores() : ''}${reOrigens(l, c)}</div>
     ${d.super || d.chefia ? `<div id="re-publico">${reCaixa('Quem participou', '', skeletonBlocoHTML(4))}</div>` : ''}
@@ -135,15 +137,15 @@ async function rePublico() {
 // ── A lista ─────────────────────────────────────────────────────────
 const RE_MOSTRA = 10
 function reTabela() {
-  const { d, f } = RE, a = REU_ATENCAO[f.ver], l = reuFiltrar(d, f).filter(r => !a || a.vale(r)), mostra = RE.todas || a ? l : l.slice(0, RE_MOSTRA), varios = reVarios(d)
+  const { d, f } = RE, a = REU_ATENCAO[f.pede], l = reuFiltrar(d, f).filter(r => !a || a.vale(r)), mostra = RE.todas || a ? l : l.slice(0, RE_MOSTRA), varios = reVarios(d)
   const cel = (rotulo, html, cls = '') => `<td data-r="${rotulo}" class="${cls}${html === '—' ? ' re-nada' : ''}">${html}</td>`
   const linha = r => {
     const [s, pede] = reuSituacao(r), feita = r.estado === 'realizada', n = r.feitas + r.abertas
-    return `<tr><td class="re-dia">${reuBr(r.dia).slice(0, 5)}${r.dia.slice(0, 4) === d.hoje.slice(0, 4) ? '' : '/' + r.dia.slice(0, 4)}</td><td class="re-tit"><a class="imt-link" href="tarefas.html?item=${esc(r.id)}">${esc(r.titulo)}</a>${r.restrita ? ' <span class="imt-meta">restrita</span>' : ''}</td>
+    return `<tr><td class="re-dia">${reuBr(r.dia).slice(0, 5)}${r.dia.slice(0, 4) === d.hoje.slice(0, 4) ? '' : '/' + r.dia.slice(0, 4)}</td><td class="re-tit"><a class="imt-link" href="tarefas.html?item=${esc(r.id)}" data-re-abrir="${esc(r.id)}">${esc(r.titulo)}</a>${r.restrita ? ' <span class="imt-meta">restrita</span>' : ''}</td>
       ${varios ? cel('Setor', esc(reuSigla(d, r.setor))) : ''}${cel('Projeto', esc(r.projeto || '—'))}${cel('Vieram', !feita ? '—' : r.presencas.length ? `${reuDaLista(r)} de ${r.chamados}` : '<span class="re-pede">sem lista</span>', 'num')}${cel('De fora', feita && r.presencas.length ? reuDeFora(r) : '—', 'num')}
       ${cel('Situação', pede ? `<span class="re-pede">${s}</span>` : s)}${cel('Tarefas', `${reuTarefas(r)}${r.vencidas ? ` <span class="re-pede">${reuQtd(r.vencidas, 'vencida', 'vencidas')}</span>` : ''}`)}</tr>`
   }
-  document.getElementById('re-lista').innerHTML = reCaixa(a ? `Reuniões que ${a.frase[1]}` : 'Todas as reuniões', `${mostra.length < l.length ? `As ${mostra.length} mais recentes de ${l.length}` : reuQtd(l.length, 'reunião', 'reuniões')}. O nome abre a ficha, em Tarefas.`,
+  document.getElementById('re-lista').innerHTML = reCaixa(a ? `Reuniões que ${a.frase[1]}` : 'Todas as reuniões', `${mostra.length < l.length ? `As ${mostra.length} mais recentes de ${l.length}` : reuQtd(l.length, 'reunião', 'reuniões')}. O nome abre a ficha.`,
     `<div class="table-wrap"><table class="re-tab"><thead><tr><th>Dia</th><th>Reunião</th>${varios ? '<th>Setor</th>' : ''}<th>Projeto</th><th class="num">Vieram</th><th class="num">De fora</th><th>Situação</th><th>Tarefas feitas</th></tr></thead><tbody>${mostra.map(linha).join('')}</tbody></table></div>
     ${mostra.length < l.length ? `<button type="button" class="btn btn-secondary re-mais" data-re="todas">Mostrar todas</button>` : ''}`)
 }

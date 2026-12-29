@@ -259,7 +259,6 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     'painel-ucs':               { svg: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>', cor: '#86efac', bg: 'rgba(134,239,172,0.22)' },
     'painel-gestor':            { svg: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><circle cx="18" cy="5" r="3" fill="currentColor"/>', cor: '#818cf8', bg: 'rgba(129,140,248,0.22)' },
     'pesquisas':                { svg: '<path d="M9 2H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 2v20m0 0h10a2 2 0 0 0 2-2V8M9 22H5a2 2 0 0 1-2-2V8m0 0h18"/>', cor: '#38bdf8', bg: 'rgba(56,189,248,0.22)' },
-    'dashboard-executivo':      { svg: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>', cor: '#4ade80', bg: 'rgba(74,222,128,0.22)' },
     'brigadas':                 { svg: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><line x1="12" y1="16" x2="12" y2="22"/><line x1="9" y1="19" x2="15" y2="19"/>', cor: '#f87171', bg: 'rgba(248,113,113,0.22)' },
     'brigada-app':              { svg: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>', cor: '#fb923c', bg: 'rgba(251,146,60,0.22)' },
     'admin-brigadas':           { svg: '<circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/><line x1="19" y1="11" x2="19" y2="17"/><line x1="16" y1="14" x2="22" y2="14"/>', cor: '#f87171', bg: 'rgba(248,113,113,0.18)' },
@@ -318,11 +317,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       id: 'principal', label: 'Principal',
       itens: [
         { id: 'dashboard',           href: '../pages/dashboard.html',           label: t('nav.dashboard') },
-        { id: 'dashboard-executivo', href: '../pages/dashboard-executivo.html', label: 'Dashboard Executivo' },
-        { id: 'mapa',                href: '../pages/mapa.html',                label: t('nav.mapa') },
-        { id: 'unidades',            href: '../pages/unidades.html',            label: t('nav.unidades') },
-        { id: 'tarefas',             href: '../pages/tarefas.html',             label: 'Tarefas', modulo: 'tarefas' },
-        { id: 'reunioes',            href: '../pages/reunioes.html',            label: 'Reuniões', modulo: 'tarefas' },
+        { id: 'tarefas',             href: '../pages/tarefas.html',             label: 'Tarefas e Reuniões', modulo: 'tarefas' },
         { id: 'pulso',               href: '../pages/pulso.html',               label: 'Pulso da Equipe', modulo: 'pulso' },
       ]
     },
@@ -362,6 +357,10 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       // tela Monitoramento, e também libera o CAR e as demandas ao IMAC.
       id: 'gestao', label: 'DEUC — Departamento de Unidades de Conservação', super: 'Diretoria Técnica',
       itens: [
+        // Vieram de Principal (decisão do dono, 29/12/2026). Sem `modulo` de propósito: quem não é do DEUC continua vendo os dois, e
+        // para essa pessoa o grupo aparece só com eles.
+        { id: 'mapa',               href: '../pages/mapa.html',               label: t('nav.mapa') },
+        { id: 'unidades',           href: '../pages/unidades.html',           label: t('nav.unidades') },
         { id: 'painel-gestor',      href: '../pages/painel-gestor.html',      label: 'Painel do Gestor', modulo: 'monitoramento' },
         { id: 'painel-ucs',         href: '../pages/painel-ucs.html',         label: 'Painel das UCs', modulo: 'monitoramento' },
         // Entrada própria (decisão do dono): cobre o Acre todo e os
@@ -390,7 +389,8 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       ]
     },
     {
-      id: 'biomonitor', label: 'Biomonitor', super: 'Diretoria Técnica',
+      // Só o rótulo mudou (decisão do dono, 29/12/2026): no organograma e nos relatórios o setor segue "Departamento de Biodiversidade".
+      id: 'biomonitor', label: 'Coordenação de Biodiversidade', super: 'Diretoria Técnica',
       // modulo: chave em `modulos` (minhas_permissoes/nivel_efetivo) que
       // governa o grupo inteiro — o catálogo não discrimina item por
       // item dentro do Biomonitor (migration 263), então o gate é do

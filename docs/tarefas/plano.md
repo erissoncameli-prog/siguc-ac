@@ -58,15 +58,21 @@ ficam guardados **sem ligação com a pessoa**, só em totais. O que lá sai por
 - O endereço no pé vem de Configurações (nº 906). O modelo diz 856: **falta o dono confirmar qual está certo**. O texto da autorização **merece uma leitura do Jurídico**.
 - Menor de 18 anos não autoriza sozinho. Uso de imagem continua opcional e separado.
 
+## Uma tela só: Tarefas e Reuniões (29/12/2026)
+
+O dono pediu para juntar as duas telas no mesmo dia em que o painel entrou no ar. A página **Reuniões** virou uma aba de `pages/tarefas.html`, e o endereço antigo leva a ela
+(`vercel.json`). Decisões: nome "Tarefas e Reuniões" no menu; quatro abas (Tarefas, Agenda, Reuniões, Comunicados), com a lista e o quadro como dois jeitos de ver a aba Tarefas.
+O que se ganhou: clicar numa reunião do painel abre a ficha ali mesmo, e o painel relê quando algo muda.
+
 ## Painel de reuniões (migration 458, 29/12/2026)
 
-Página **Reuniões**, abaixo de Tarefas no menu: o que pede atenção, reuniões e presenças por mês e por setor, de onde são os participantes, gênero, cor e idade,
+Aba **Reuniões**: o que pede atenção, reuniões e presenças por mês e por setor, de onde são os participantes, gênero, cor e idade,
 o que saiu das reuniões (tarefas concluídas, em andamento e vencidas) e a lista. Filtra por período, setor e projeto, e baixa o relatório do filtro em PDF ou
 Excel. Nada é digitado para o painel: tudo sai da lista de presença e das tarefas.
 
 Decisões do dono, sobre a maquete:
 
-- **Página própria**, e não uma quinta aba de Tarefas.
+- **Página própria**, e não uma quinta aba de Tarefas. *Mudou depois: hoje é uma aba (ver acima).*
 - **Cada setor vê o seu; a chefia, também o que fica abaixo; o Super Admin, tudo.** Reunião de outro setor em que a pessoa só foi chamada fica em Tarefas e não
   entra aqui: um pedaço do outro setor pareceria o setor inteiro.
 - **Gênero, cor e idade só para a chefia e o Super Admin.** O Super Admin passa a ver o que não via nas reuniões de outros setores.

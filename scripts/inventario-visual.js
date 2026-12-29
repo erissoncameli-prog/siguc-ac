@@ -29,7 +29,7 @@ const ONDAS = {
   A: ['usuarios', 'configuracoes', 'historico-acessos', 'saude-sistema', 'meus-dados', 'socio-questionarios',
       'agua-conferencia', 'agua-laudos', 'agua-pontos', 'agua-relatorios', 'agua-mapa', 'rh-bacias', 'rh-estacoes',
       'rh-boletim', 'ar-qualidade'],
-  B: ['dashboard', 'dashboard-executivo', 'painel-gestor', 'painel-fogo-desmatamento',
+  B: ['dashboard', 'painel-gestor', 'painel-fogo-desmatamento',
       'relatorios', 'unidades', 'pesquisas', 'estrutura-organizacional',
       'brigadas'],
   C: ['frota-abastecimentos', 'frota-administrar', 'frota-contratos', 'frota-dashboard', 'frota-desempenho',

@@ -39,5 +39,5 @@ for (let parte = 0; parte < PARTES; parte++) {
 }
 
 test('as seis telas que ficavam abertas estão na lista conferida', () => {
-  expect(PAGINAS).toEqual(expect.arrayContaining(['asl.html', 'dashboard-executivo.html', 'fundo-amazonia.html', 'painel-fogo-desmatamento.html', 'painel-gestor.html', 'painel-ucs.html']))
+  expect(PAGINAS).toEqual(expect.arrayContaining(['asl.html', 'dashboard.html', 'fundo-amazonia.html', 'painel-fogo-desmatamento.html', 'painel-gestor.html', 'painel-ucs.html']))
 })

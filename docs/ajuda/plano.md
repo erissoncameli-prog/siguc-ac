@@ -88,7 +88,7 @@ Cada fase vai à produção sozinha e já serve a quem usa aquele setor.
 | Fase | Entrega | Telas |
 |---|---|---|
 | 0 | Motor corrigido, gaveta, busca, passeio "Conhecer o SIGUC" na Visão Geral e **piloto no Painel do Gestor**. O dono testa antes de seguir. **Pronta** | 2 |
-| 1 | Principal e DEUC: Dashboard Executivo, Mapa das UCs, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas. **Pronta** | 7 |
+| 1 | Principal e DEUC: Dashboard Executivo (hoje parte da Visão Geral), Mapa das UCs, Unidades, Painel das UCs, Fogo e Desmate, CAR nas UCs, Pesquisas. **Pronta** | 7 |
 | 2 | Frota: Minhas Tarefas, Solicitar Viagem, Agenda, Painel, Administrar e as 6 abas dela. **Pronta** | 11 |
 | 3 | Brigadas (3; `brigadas.html` ficou fora, nenhuma tela leva até ela) e Biomonitor (7). **Pronta** | 10 |
 | 4 | Água convertida para a gaveta (5), Bacias, Plataformas, Boletim e Ar (4), Socioeconômico, Fundo Amazônia, Sistema (6). **Pronta** | 17 |

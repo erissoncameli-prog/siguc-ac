@@ -3363,9 +3363,7 @@ o que ela fazia, e o endereço antigo é redirecionado no `vercel.json` (`redire
   das UCs pareceria só das UCs (decisão do dono). O rótulo é curto porque o menu corta por volta de 22 letras.
 - **Etapa 1 (feita)**: saíram Monitoramento e Netflora (nunca tiveram registro; tabelas mantidas, telas no histórico do git) e a
   tela Documentos repetida (`documentos.html` → aba de Unidades). `relatorios.html` = "CAR nas UCs", sem "Visão geral"; a aba
-  "Solicitações ao IMAC" virou "Modelos de fundamentação" (`#sol`) — o acompanhamento é no Painel do Gestor. Dashboard Executivo
-  mostrava 0 alertas (pedia `status`/`detectado_em`, que não existem): agora conta os últimos 30 dias por `data_referencia`, em
-  páginas de 1.000, e consulta que falha AVISA. Guarda: `tests/dashboard-executivo.test.js`, `tests/sidebar-grupos.test.js`.
+  "Solicitações ao IMAC" virou "Modelos de fundamentação" (`#sol`) — o acompanhamento é no Painel do Gestor. Guarda: `tests/sidebar-grupos.test.js`.
 - **Etapa 2 (feita, migration 392)**: Alertas Ambientais e Ocorrências saíram; tudo no **Mapa das UCs** (endereços antigos →
   `mapa.html?tema=alertas|ocorrencias`; `?ocorrencia=<id>` abre o balão dela).
   - **Alertas**: período 7/15/30 dias (padrão 30) pela data do EVENTO (`data_referencia`), nunca pela de chegada
@@ -3403,6 +3401,18 @@ detentor nem nome do imóvel).
 - Balões do mapa abrem depois da coluna de botões e abaixo da "Linha do Tempo" (`_wgFolgaPopups`).
 - Guardas: `tests/mapa-asv.test.js` (5), `supabase/tests/mapa/50_asv.sql`.
 
+## Regra do sistema — menu e Visão Geral (decisões do dono, 29/12/2026)
+- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Pulso da Equipe. Tela de um assunto fica no grupo do departamento.
+- **Mapa das UCs e Unidades ficam no DEUC, sem `modulo:`**: quem não é do DEUC (11 das 22 contas de mesa) continua vendo os dois, e para essa pessoa o grupo aparece só com eles.
+- **"Coordenação de Biodiversidade" é só o rótulo do menu.** O id do grupo segue `biomonitor`, e no organograma e nos relatórios o setor segue "Departamento de Biodiversidade (DEBIO)".
+- **Uma tela inicial** (`pages/dashboard.html`, `js/visao-geral.js`, prefixo `vg`): juntou a Visão Geral e o Dashboard Executivo. Abre nas estaduais; filtro no endereço (`?esfera=`).
+  - Consulta que falha mostra "—" e diz o que faltou, **nunca zero** (o Executivo pedia coluna que não existe e mostrou 0 alertas por meses). O que está zerado vira uma linha em
+    "Pede atenção", e coluna só de traços não aparece. Quadro novo só entra se disser algo com o dado de hoje.
+  - Uma conta só: ocorrência aberta = não resolvida nem arquivada; crítica = só a crítica; alerta conta pela data em que aconteceu.
+  - "Para você" usa `tarResumo` e `tarProxima` (`js/tarefas.js`), os mesmos números da tela de Tarefas.
+  - A situação das unidades saiu porque as 21 estão como "Criada". Volta quando o DEUC atualizar o cadastro.
+- Guardas: `tests/visao-geral.test.js` (21), `tests/sidebar-grupos.test.js`.
+
 ## Regra do sistema — aviso vai para o departamento dono do módulo, nunca por perfil (migration 391, 25/12/2026)
 Os alertas de ninho iam a todo `perfil` gestor/super_admin (13 a 16 pessoas por alerta, a maioria do DEUC). Perfil não diz
 departamento: quem diz é `modulo_unidades` + `usuario_unidades()`.
@@ -3410,9 +3420,9 @@ departamento: quem diz é `modulo_unidades` + `usuario_unidades()`.
   coordenador ativo do grupo; lista vazia ⇒ super_admin (alerta nunca se perde). Usada em `quelonio_emitir_notificacoes` e na cautela
   pendente. Vencimento de cautela e ocorrência de equipamento seguem com validador + super_admin.
 - Quem entra ou sai do DEBIO: mudar a lotação em Estrutura Organizacional, nunca a função.
-- **O que é aviso do DEUC = `AVISOS_DEUC` (`js/avisos-deuc.js`)**, usado no Painel do Gestor e no "SLA Vencidos" do Dashboard
-  Executivo. É lista do que ENTRA: aviso de outro departamento fica fora sozinho; aviso novo do DEUC precisa entrar nela.
-- Guardas: `supabase/tests/biomonitor/10_avisos_debio.sql`, `tests/painel-gestor-avisos.test.js` e `tests/dashboard-executivo.test.js`.
+- **O que é aviso do DEUC = `AVISOS_DEUC` (`js/avisos-deuc.js`)**, usado no Painel do Gestor e no "prazo vencido" da Visão
+  Geral. É lista do que ENTRA: aviso de outro departamento fica fora sozinho; aviso novo do DEUC precisa entrar nela.
+- Guardas: `supabase/tests/biomonitor/10_avisos_debio.sql`, `tests/painel-gestor-avisos.test.js` e `tests/visao-geral.test.js`.
 
 ## Regra do sistema — sidebar de mesa (grupos recolhíveis)
 A sidebar (`js/layout.js`, `gerarLayout()`, usado pelas 45 páginas de
@@ -3431,8 +3441,8 @@ acordeão de 2 níveis, sem tocar nenhuma das 45 páginas (só
   class="nav-super">` antes do primeiro grupo daquela leva — a função
   compara `grupo.super` com o super do grupo anterior renderizado, só
   imprime de novo quando muda. Frota — Transporte é o único grupo em
-  `'Administrativo'`; DEUC (com Brigadas)/Biomonitor/DERHQA ficam em
-  `'Diretoria Técnica'`. `Principal` (Dashboard/Mapa/Unidades) e
+  `'Administrativo'`; DEUC (com Brigadas)/Coordenação de Biodiversidade/DERHQA
+  ficam em `'Diretoria Técnica'`. `Principal` (só o que é de todos os setores) e
   `Sistema` (Usuários/Estrutura Org./Configurações/Saúde do Sistema,
   renomeado de "Administração" nesta entrega) ficam SEM `super` —
   blocos fixos no topo e no fim. Não confundir os dois "administra":
@@ -3832,8 +3842,6 @@ C) Painel do Gestor (Inbox de notificações)
 D) Gestão de Pesquisa (13 etapas)
    Submissão → triagem → análise → AAP (PDF+QR) → execução → relatórios
    Integração SISBIO/SISGEN. Bloqueio por inadimplência.
-
-E) Dashboard Executivo por nível (UC / Diretoria / Secretaria)
 
 ## Versionamento (OBRIGATÓRIO — vale para TODA sessão)
 - `pwa/sw.js` é um único arquivo compartilhado pelos PWAs (Brigadas,
@@ -6431,7 +6439,10 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   - Menor de 18 conta como "não". A autorização nunca vem marcada, nem para quem tem conta (o resto vem preenchido). O perfil vem ligado; quem organiza desliga em reunião interna.
   - PDF, Excel e folha em branco em `js/tarefas-presenca.js`; o pé da folha usa o endereço de Configurações. As opções são as mesmas nas duas telas e no banco (o teste confere).
   - Textos com versão (`presenca_autorizacoes`, `presenca_termos`) não se editam: texto novo é linha nova. Contato na tela só para quem organiza e a chefia.
-- **Painel de reuniões** (458, `pages/reunioes.html`, sem módulo próprio: usa `tarefas`), nenhuma tabela nova. `reunioes_painel()` manda uma linha por reunião, **sem nome**
+- **Uma tela só, "Tarefas e Reuniões"** (`pages/tarefas.html`, decisão do dono, 29/12/2026), com quatro abas: Tarefas, Agenda, Reuniões, Comunicados. Lista e Quadro são dois jeitos de ver a aba
+  Tarefas (`TF.modo`; no endereço, `?ver=quadro`). Quatro abas é o que cabe no celular sem rolar: parte nova entra dentro de uma delas. Ir para uma aba é `tfIr`; abrir uma ficha de
+  outra aba é `tfAbrirNaLista`. O que muda em Tarefas marca `RE.velho`, e o painel relê quando a aba abre.
+- **Painel de reuniões** (458, aba Reuniões, sem módulo próprio: usa `tarefas`; o filtro "pede atenção" é `?pede=`), nenhuma tabela nova. `reunioes_painel()` manda uma linha por reunião, **sem nome**
   (a pessoa vira um número que só vale naquela chamada), e a tela faz as contas (`js/reunioes.js`, prefixo `reu`; tela `re`; arquivo em `js/reunioes-relatorio.js`).
   - Quais reuniões entram e em quais a pessoa vê o público = `_reunioes_visiveis`, única conta disso. Chamado de outro setor não entra: seria um pedaço do outro setor.
   - **Gênero, cor e idade só por `reunioes_publico`**: chefia (do setor que chefia) e Super Admin, já somados e com a trava de 5. Nunca mandar por reunião para a tela somar. Cis e

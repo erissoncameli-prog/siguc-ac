@@ -57,6 +57,7 @@ const RPCS = {
   tarefas_lista: TF.COM_REUNIOES.lista, tarefa_detalhe: { __por: 'p_tarefa', ...TF.COM_REUNIOES.detalhes }, tarefa_apoio: TF.DADOS.apoio,
   comunicados_lista: TF.DADOS.comunicados, comunicado_abrir: { __por: 'p_comunicado', ...Object.fromEntries(Object.values(TF.DADOS.comunicados.detalhes).map(d => [d.id, d])) },
   pulso_lista: PU.DADOS.lista, pulso_detalhe: { __por: 'p_ciclo', ...PU.DADOS.detalhes },   // __por: a resposta depende deste argumento
+  sino_resumo: { nao_lidas: 1, avisos: [] },   // sem resposta o sino fica escondido, e o passeio pula o passo dele
   reunioes_painel: RE.DADOS.diretora, reunioes_publico: RE.DADOS.publico.tudo,
   painel_ucs_dados: PAINEL,
   pesq_painel: [{ id: 'p1', numero: 'PESQ/1', titulo: 'Aves', tipo: 'fauna', etapa: 'submetida', uc: UC.nome, uc_id: 'uc1', pesquisador: 'Pessoa', vez: [{ nome: 'Pessoa', tarefa: 'Conferir os documentos', eu: true }] }], minha_posicao: [{ nivel: 'chefe_deuc' }],
@@ -70,7 +71,7 @@ const RPCS = {
   socio_indicadores: { minimo: 5, suprimido: true, n_fichas: 2, n_recusas: 0, n_aguardando: 0, por_municipio: [] },
 }
 const TELAS = {
-  'dashboard-executivo': '.nivel-tabs', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'tarefas': '#tar-grupos .imt-linha', 'reunioes': '#re-lista tbody tr', 'painel-ucs': '#pucs-ranking',
+  'dashboard': '#vg-lista tbody tr', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'tarefas': '#tar-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
   'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#fcoc-grupos .imt-linha',

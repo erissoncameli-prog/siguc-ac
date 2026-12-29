@@ -1,4 +1,4 @@
-/* Painel de reuniões (pages/reunioes.html). Prefixo re-. Só tokens da mesa, mais as cores dos gráficos, conferidas para daltonismo nos dois temas. */
+/* Painel de reuniões (aba Reuniões de pages/tarefas.html). Prefixo re-. Só tokens da mesa, mais as cores dos gráficos, conferidas para daltonismo nos dois temas. */
 body.mesa { --re-barra: #2F7D57; --re-trilho: #E4EAE6; --re-mulher: #5B57B5; --re-homem: #C9772B; --re-outro: #1F7A52; --re-cinza: #A9B4AD; --re-vencida: #B3261E; --re-sobre: #FFFFFF; --re-sobre-homem: #0B120E; --re-sobre-cinza: #14211A; }
 html[data-tema="escuro"] body.mesa { --re-barra: #4FAE82; --re-trilho: #26362D; --re-mulher: #8B86E0; --re-homem: #D08A3C; --re-outro: #2F9E77; --re-cinza: #5D6D64; --re-vencida: #F08A80; --re-sobre: #0B120E; --re-sobre-homem: #0B120E; --re-sobre-cinza: #FFFFFF; }
 
