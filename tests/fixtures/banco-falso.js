@@ -17,7 +17,7 @@ async function abrir(page, tela, { tab = {}, fontes = {}, rpc = () => ({}), erro
   await page.clock.setFixedTime(new Date(AGORA))
   await page.route('**/*', r => {
     const u = new URL(r.request().url()), lib = /unpkg\.com\/leaflet(?:-draw)?@[^/]+\/dist\/(leaflet(?:\.draw)?\.(?:js|css))$/.exec(u.href)
-    if (/foto-falsa/.test(u.href)) return r.fulfill({ path: path.join(__dirname, 'agua-teste.jpg'), contentType: 'image/jpeg' })
+    if (/foto-falsa/.test(u.href)) return r.fulfill({ path: path.join(__dirname, 'agua-teste.jpg'), contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } })
     if (lib) return r.fulfill({ path: path.join(__dirname, 'vendor', lib[1]) })
     return u.origin === new URL(BASE).origin && !u.pathname.startsWith('/api/') ? r.continue() : r.abort()
   })

@@ -43,6 +43,7 @@ body.mesa .chm-regra { margin: 0 0 12px; font-size: 13.5px; }
 .chm-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .chm-seg label { position: relative; display: grid; place-items: center; min-height: 40px; padding: 4px 6px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); font: 500 14px var(--font-sans); color: var(--txt); text-align: center; }
 body.mesa #chm-a-prev { margin: 12px 0 0; font-size: 13.5px; }
 .chm-equip { display: flex; align-items: flex-start; min-height: 40px; padding: 6px 0; font-size: 13.5px; } .chm-equip input { margin-top: 3px; } .chm-equip .imt-meta { display: block; }
+.chm-qr { margin-top: 8px; } .chm-plaq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .chm-plaq .chm-qr { margin: 0; }
 .chm-achar { display: flex; gap: 8px; } .chm-achar .form-control { flex: 1; min-width: 0; }
 .chm-achei { display: grid; gap: 10px; margin: 12px 0 0; } .chm-achei .imt-meta { display: block; }
 .chm-escolha { display: grid; gap: 4px; } .chm-escolha .imt-check { min-height: 32px; }
@@ -56,7 +57,7 @@ body.mesa #chm-a-prev { margin: 12px 0 0; font-size: 13.5px; }
 label.btn:has(#che-arq) { position: relative; margin-top: 8px; cursor: pointer; } label.btn:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
 
 @media (max-width: 700px) {
-  .chm-comentar .btn, .chm-opcoes .btn, .chm-achar .btn, .imt-det .imt-docs .btn, .imt-det .cad-itens .btn, .chm-form .chm-anexar .btn, .imt-form .chm-anexar .btn { min-height: 44px; } .imt-det .cad-itens .btn { min-width: 44px; justify-content: center; }
+  .chm-comentar .btn, .chm-opcoes .btn, .chm-achar .btn, .chm-qr, .imt-det .imt-docs .btn, .imt-det .cad-itens .btn, .chm-form .chm-anexar .btn, .imt-form .chm-anexar .btn { min-height: 44px; } .imt-det .cad-itens .btn { min-width: 44px; justify-content: center; }
   .chm-seg label { min-height: 44px; } .chm-equip, .chm-escolha .imt-check, .chm-comentar .imt-check { min-height: 44px; } .chm-equip { padding: 10px 0; } .chm-lk { min-height: 32px; }
   .chm-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chm-cats label { align-items: center; align-content: center; min-height: 48px; } .chm-cats span { display: none; }
 }

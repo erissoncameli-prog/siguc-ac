@@ -186,6 +186,7 @@ body.mesa .imt-btn-ouro:hover { background: var(--destaque-2); border-color: var
 .imt-opc { font-weight: 400; color: var(--txt-2); }
 .imt-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
 .imt-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--txt); cursor: pointer; }
+.imt-check.etb-op { display: flex; align-items: flex-start; min-height: 36px; padding: 6px 0; line-height: 1.4; } .etb-op input { margin-top: 2px; }   /* js/etiqueta-bem.js */
 .imt-curto { max-width: 140px; }
 .imt-mt { margin-top: 12px; }
 .imt-sub { margin: 0; color: var(--txt-2); font-size: 13px; max-width: 760px; line-height: 1.5; }

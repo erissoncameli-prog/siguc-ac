@@ -61,7 +61,7 @@ function _qrScannerGarantirDOM() {
 
   const style = document.createElement('style')
   style.textContent = `
-    .qrscan-overlay { display:none; position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.7); align-items:center; justify-content:center; }
+    .qrscan-overlay { display:none; position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.7) !important; align-items:center; justify-content:center; }
     .qrscan-overlay.aberto { display:flex; }
     .qrscan-card { background:#fff; border-radius:14px; padding:16px; width:100%; max-width:360px; margin:16px; display:flex; flex-direction:column; gap:10px; }
     .qrscan-titulo { font-size:15px; font-weight:700; color:#111827; margin:0; }
@@ -76,14 +76,14 @@ function _qrScannerGarantirDOM() {
   document.head.appendChild(style)
 
   const overlay = document.createElement('div')
-  overlay.className = 'qrscan-overlay'
+  overlay.className = 'qrscan-overlay mesa-ov'   // na mesa, js/janelas.js cuida do Esc e do Tab: fecha o leitor, nunca o formulário de trás
   overlay.innerHTML = `
     <div class="qrscan-card">
       <p class="qrscan-titulo" id="qrscan-titulo">Escanear QR</p>
       <div class="qrscan-video-wrap"><video id="qrscan-video" autoplay playsinline muted></video><div class="qrscan-mira"></div></div>
       <p class="qrscan-dica" id="qrscan-dica">Aponte a câmera para o QR da etiqueta.</p>
       <p class="qrscan-erro" id="qrscan-erro" hidden></p>
-      <button type="button" class="qrscan-fechar" id="qrscan-fechar">Cancelar</button>
+      <button type="button" class="qrscan-fechar" id="qrscan-fechar" data-fechar>Cancelar</button>
     </div>`
   document.body.appendChild(overlay)
   _qrScannerOverlay = overlay

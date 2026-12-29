@@ -1,4 +1,4 @@
-// ── Chamados de TI: tela da mesa (migration 466; js/chamados*.js) ──
+// ── Chamados de TI: tela da mesa (migrations 466 e 469; js/chamados*.js). O QR Code: tests/chamado-qr.test.js ──
 // Executar: npx playwright test tests/chamados.test.js   (servidor estático na raiz, porta 5500)
 //
 // Página REAL, com os dados de tests/fixtures/chamados.json, que saem das funções de verdade (supabase/tests/chamados/local/rodar.sh --exemplo).
@@ -185,7 +185,7 @@ test.describe('Ações', () => {
     expect((await ultima(page, 'chamado_acao')).p.para).toBe(P(16))
     await abre(page, { busca: `?item=${ID(2)}`, dados: { lista: { ...DADOS.ti.lista, equipe: [{ id: P(15), nome: 'Téo Técnico' }] } } })
     await acao(page, 'passar').click()
-    await aviso(page, 'Ninguém mais está registrado na TI')
+    await aviso(page, 'Quem atende é o responsável pela DITEC, o substituto dele e o Super Admin')
   })
   test('mudar a prioridade mostra o prazo de cada uma', async ({ page }) => {
     await abre(page, { busca: `?item=${ID(2)}` })
@@ -276,11 +276,12 @@ test.describe('Ações', () => {
     const { p } = await ultima(page, 'chamado_equipamento_salvar')
     expect([p.chamado, p.tipo, p.descricao, p.tombamento]).toEqual([ID(8), 'monitor', 'Monitor Samsung', '7788'])
   })
-  test('expediente: a chefia da TI confirma; o técnico só lê', async ({ page }) => {
-    await abre(page)
-    await expect(page.locator('#chm-regra')).toHaveText('O prazo está contando de segunda a sexta, das 8h às 12h e das 14h às 18h. A chefia da TI ainda precisa conferir este horário.')
+  test('expediente: quem atende confirma; quem pede não vê', async ({ page }) => {
+    await abre(page, { quem: 'pessoa' })
+    await expect(page.locator('#chm-regra')).toBeHidden()
     await expect(page.getByRole('button', { name: 'Expediente' })).toHaveCount(0)
-    await abre(page, { quem: 'chefe_ti' })
+    await abre(page)
+    await expect(page.locator('#chm-regra')).toHaveText('O prazo está contando de segunda a sexta, das 8h às 12h e das 14h às 18h. Confira se é este o horário da TI em Expediente.')
     await page.locator('#chm-regra').getByRole('button', { name: 'Expediente' }).click()
     await expect(janela(page)).toContainText('Responder em 1 h, resolver em 4 h')
     await page.fill('#chm-mi', '07:00'); await page.fill('#chm-mf', '13:00'); await page.fill('#chm-ti', ''); await page.fill('#chm-tf', '')

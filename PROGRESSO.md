@@ -5,24 +5,29 @@
 
 ## Estado atual — 29/12/2026
 
-- **Ajustar a foto de perfil (29/12, no ramo `claude/hopeful-gauss-bte5ar`; falta o "sim" do dono para a `main`)**: ao escolher uma foto no computador, abre a janela para arrastar, aproximar e girar até o rosto
+- **Ajustar a foto de perfil (29/12, na `main` com o "sim" do dono)**: ao escolher uma foto no computador, abre a janela para arrastar, aproximar e girar até o rosto
   caber no círculo. Botão "Ajustar posição" em Meu perfil, Usuários, brigadistas, motoristas, servidores sem conta e no envio de várias fotos. A foto inteira fica guardada junto. Regra no `CLAUDE.md`.
   Sem migration e sem mudar versão de app. **Falta**: levar aos 4 apps de campo, na próxima versão de cada um (hoje cortam no meio); ajustar a foto do secretário na tela Usuários.
+- **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
+  pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:
+  66 funções iguais às testadas, caminho inteiro com contas reais e com visitante sem conta numa transação desfeita. Pesquisa em campo 8 → 9 (só o leitor de QR); nenhum APK.
+  **Só o dono pode**: registrar quem chefia a DITEC, com a conta dessa pessoa (hoje ninguém: só o Super Admin atende). Etapas 3 e 4 (painel, vida do equipamento) esperam novo "sim".
+- **Organograma em PDF (29/12, etapa 3 e última; na `main` com o "sim" do dono)**: botão "Baixar PDF" no Organograma: A3 com o desenho inteiro, folha de um setor (A4) e caderno com sumário, com ou sem
+  fotos. Regra no `CLAUDE.md`. Sem banco e sem app de campo. As três etapas da proposta estão prontas.
+  **Só o dono pode**: imprimir um A3 e dizer se a letra está boa na parede.
 - **Servidores sem conta no organograma (29/12, etapa 2; na `main` com o "sim" do dono)**: aba nova em Estrutura Organizacional, só para o Super Admin. Cadastro um a um, planilha (Excel ou CSV,
   com prévia e modelo para baixar) e várias fotos de uma vez. Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
   **Migration 468 JÁ aplicada** e conferida: 11 funções iguais às testadas, caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio.
   **Só o dono pode**: trazer a planilha da SEMA (nome, função, setor) e as fotos de quem autorizou.
 - **Chamados de TI, etapa 1 (29/12, na `main` com o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no expediente, conversa com foto, aprovação da chefia para
-  equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI. **Migration 466 JÁ aplicada** (seis partes) e conferida
+  equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. **Migration 466 JÁ aplicada** (seis partes) e conferida
   com contas de verdade numa transação desfeita. **A TI é a DITEC**, confirmado. Nenhum app de campo mudou de versão.
-  **Só o dono pode**: registrar quem trabalha e quem chefia a DITEC (hoje ninguém: só o Super Admin atende e recebe os avisos), dizer o expediente da TI (está 8h–12h e 14h–18h, a
-  conferir) e mandar um exemplo da planilha de bens do Estado. Etapas 2 a 4 (QR Code sem conta, painel, vida do equipamento) esperam novo "sim".
+  **Só o dono pode**: dizer o expediente da TI (está 8h–12h e 14h–18h, a conferir) e mandar um exemplo da planilha de bens do Estado.
 - **Organograma novo, com fotos e a função de cada setor (29/12, etapa 1; na `main` com o "sim" do dono)**: página "Organograma" no menu Principal, aberta a todos os perfis de mesa, no
   lugar da aba antiga de Estrutura Organizacional. Explorar, Ver tudo e Pessoas; busca; "Funções a aprovar". Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
   **Migration 465 JÁ aplicada** (`465_organograma_1_estrutura` e `_2_textos`) e conferida: igual à testada, cada perfil com o acesso certo, visitante sem nada, aprovação de verdade numa
   transação desfeita. São 86 textos: 10 de documento, 76 rascunhos.
   **Só o dono pode**: aprovar (ou pedir às chefias) os 76 textos; dizer o setor das 4 contas que não aparecem; pedir as fotos (1 de 22 contas tem).
-  **Etapa 3**, depois da 2: PDF em A3 e uma folha por setor (já tem o "sim" do dono).
 - **Patrimônio, etapa 3 (29/12, no banco e na `main` com o "sim" do dono)**: veículos da Frota e equipamentos do Biomonitor, das Brigadas e da Água apontam para o bem. Cadastra uma vez, no
   Patrimônio, e o módulo completa o que é dele. Nenhum app de campo muda de versão. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`. **Migration 467 JÁ aplicada** e conferida
   (368 peças iguais às testadas, caminho inteiro com contas reais numa transação desfeita). Nos módulos há 1 equipamento sem ficha, do Biomonitor. Os computadores dos Chamados de TI

@@ -185,7 +185,7 @@ function orgFuncaoForm(s) {
 function orgAlto() {
   const o = ORG.o, n = orgPendentes(o).length, eu = o.P.get(ORG.eu.id), meu = eu && o.S.get((eu.setores || [])[0]), vagas = o.setores.filter(s => s.situacao === 'vago').length
   orgE('org-frase').textContent = [imtQtd(o.setores.filter(s => s.tipo !== 'colegiado').length, 'setor', 'setores'), imtQtd(o.pessoas.length, 'pessoa', 'pessoas'), ...(appState.perfil === 'super_admin' ? [imtQtd(vagas, 'chefia vaga', 'chefias vagas')] : [])].join(' · ')
-  orgE('org-atalhos').innerHTML = `${n ? `<button type="button" class="btn btn-secondary" data-org="proximo">${bico('clipboard')} Funções a aprovar <span class="org-n">${n}</span></button>` : ''}${meu ? `<button type="button" class="btn btn-secondary" data-org-setor="${esc(meu.id)}">${bico('home')} Meu setor</button>` : ''}${eu && !eu.foto ? `<button type="button" class="btn btn-secondary" data-org="foto">${bico('camera')} Pôr minha foto</button>` : ''}`
+  orgE('org-atalhos').innerHTML = `${n ? `<button type="button" class="btn btn-secondary" data-org="proximo">${bico('clipboard')} Funções a aprovar <span class="org-n">${n}</span></button>` : ''}${meu ? `<button type="button" class="btn btn-secondary" data-org-setor="${esc(meu.id)}">${bico('home')} Meu setor</button>` : ''}${eu && !eu.foto ? `<button type="button" class="btn btn-secondary" data-org="foto">${bico('camera')} Pôr minha foto</button>` : ''}<button type="button" class="btn btn-secondary" data-org="pdf">${bico('download')} Baixar PDF</button>`
 }
 function orgAchados(q) {
   const r = orgBuscar(ORG.o, q), cx = orgE('org-achados')
@@ -274,5 +274,5 @@ function orgClique(ev) {
   if (d.orgSetor) orgIr(d.orgSetor)
   else if (d.orgPessoa) { orgLimparBusca(); orgPessoa(d.orgPessoa) }
   else if (d.orgZoom) { if (d.orgZoom === '0') orgCaber(); else orgZoom(ORG.zoom * (d.orgZoom === '1' ? 1.25 : .8)) }
-  else ({ 'de-novo': orgCarregar, foto: orgMinhaFoto, funcao: () => orgFuncaoForm(ORG.foco), aprovar: () => orgSalvar(b, ORG.foco, ORG.foco.funcao, true), proximo: () => { const s = orgProximo(ORG.o, ORG.foco.id); if (s) orgIr(s.id) } })[d.org]()
+  else ({ 'de-novo': orgCarregar, pdf: orpJanela, foto: orgMinhaFoto, funcao: () => orgFuncaoForm(ORG.foco), aprovar: () => orgSalvar(b, ORG.foco, ORG.foco.funcao, true), proximo: () => { const s = orgProximo(ORG.o, ORG.foco.id); if (s) orgIr(s.id) } })[d.org]()
 }
