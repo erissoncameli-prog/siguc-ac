@@ -3655,14 +3655,17 @@ Pessoas chave:
 - Secretário: Leonardo das Neves Carvalho
 - Diretor DIMA: Erisson Cameli Santiago
 
-### Organograma em vigor (migrations 460 a 462, 29/12/2026)
-O organograma da SEMA está cadastrado inteiro: 85 caixas, lista em `462_estrutura_organograma_sema.sql`. O cadastro é a tela; migration não se edita.
+### Organograma em vigor (Portaria SEMA nº 287/2026, DOE nº 14.425 de 29/12/2026; migrations 460 a 464)
+O organograma da SEMA está cadastrado inteiro. O cadastro é a tela; migration não se edita.
+- **Vale o texto do art. 2º da portaria**, não o desenho (arts. 3º e 8º). Nome e sigla são os dela (art. 6º), sem corrigir. Conferência item por item:
+  `supabase/tests/estrutura/20_portaria_287.sql` (nenhuma linha = igual). Portaria nova = migration nova e essa lista refeita.
+- Fora do texto e ativas: DIAA (só no desenho, mantida por decisão do dono) e a UGAI do Antimary, na DIGAIS. OUV e PRES/SIMAMC são siglas nossas: a portaria não dá.
 - **Setor que muda de nome é o mesmo registro, renomeado**: chefia, lotação, telas e histórico ficam. O nome antigo vai sozinho para `anteriores` e continua
   achando o setor na busca e na lista de presença. DEBIO virou CBIO, DITLOG virou SETLOG, DUC virou DIVGUC, e `SECRETARIA` virou `SEMA`.
 - **O que conta como setor em Tarefas, Pulso, Comunicados e Reuniões = `_unidade_e_setor()`**, única conta disso: secretaria, gabinete, diretoria, centro,
-  departamento, coordenadoria e a assessoria ligada direto à Secretaria. Divisão, setorial, núcleo e assessoria de diretoria são do setor de cima. Colegiado nunca conta.
+  departamento, coordenadoria e a assessoria ligada à Secretaria ou a um gabinete. Divisão, setorial, núcleo e assessoria de diretoria são do setor de cima. Colegiado nunca conta.
 - Regra que precisa de um setor pela sigla (`_pesq_titular('CBIO')`, `'DEUC'`, `'DIMA'`, `'SEMA'`): trocar a sigla exige trocar a função junto. A tela não deixa mudar sigla.
-- Diretorias, CIGMA e assessorias são ligadas à Secretaria, não ao Gabinete do Adjunto (decisão do dono). A UGAI do Antimary não está no desenho e fica na DIGAIS.
+- Diretorias e CIGMA são ligados à Secretaria; assessorias, Controle Interno e Ouvidorias, ao GABIN. Nada disso fica abaixo do Gabinete do Adjunto.
 - NUFERG cuida de três UCs (Mogno, Liberdade, Gregório); o gestor de cada UC continua sendo `unidades_conservacao.gestor_id`.
 - GABIN, COORD/CIGMA, OUV, REGAR, SIMAMC, FEMAF e CEMAF só agrupam: o cargo de chefia deles fica inativo. A chefia do CIGMA se registra no CIGMA.
 - Guardas: `supabase/tests/estrutura/` (compara o acesso de cada pessoa antes e depois), `supabase/tests/tarefas/local/60_o_que_e_setor.sql`, `tests/cadastros-mesa.test.js`.
