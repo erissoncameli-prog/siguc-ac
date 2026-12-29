@@ -1,12 +1,14 @@
-// Painel de Tarefas — a reunião por dentro: quem vai, pauta, lista de presença por QR Code, e a agenda do mês. Prefixo tr. Migrations 450 e 451.
+// Painel de Tarefas — a reunião por dentro: quem vai, pauta, lista de presença por QR Code, e a agenda do mês. Prefixo tr. Migrations 450, 451 e 457.
+// O arquivo da lista (PDF, Excel e a folha em branco) fica em js/tarefas-presenca.js.
 // Quando abre, quem assina e quem cuida da lista vêm prontos do banco (d.presenca).
 
 const TR_RESPOSTA = { vou: ['Vai', 'feito'], nao_vou: ['Não vai', 'neutro'] }
 const TR_PERFIL = {
-  sexo: ['Sexo', { mulher: 'Mulher', homem: 'Homem', outro: 'Outro', nao_disse: 'Prefiro não dizer' }],
-  raca: ['Cor ou raça', { branca: 'Branca', preta: 'Preta', parda: 'Parda', amarela: 'Amarela', indigena: 'Indígena', nao_disse: 'Prefiro não dizer' }],
-  idade: ['Idade', { ate_17: 'Até 17 anos', '18_29': '18 a 29', '30_44': '30 a 44', '45_59': '45 a 59', '60_mais': '60 ou mais', nao_disse: 'Prefiro não dizer' }],
+  raca: ['Cor ou raça', { branca: 'Branca', preta: 'Preta', parda: 'Parda', indigena: 'Indígena', amarela: 'Amarela', nao_disse: 'Prefiro não dizer' }],
+  idade: ['Idade', { menos_18: 'Menos de 18', '18_29': '18 a 29', '30_50': '30 a 50', mais_50: 'Mais de 50', nao_disse: 'Prefiro não dizer' }],
+  genero: ['Gênero', { mulher_cis: 'Mulher cis', mulher_trans: 'Mulher trans', homem_cis: 'Homem cis', homem_trans: 'Homem trans', outro: 'Outro', nao_disse: 'Prefiro não dizer' }],
 }
+const TR_COMPARTILHA = { sim: 'autorizou compartilhar', nao: 'não autorizou compartilhar', retirada: 'retirou a autorização de compartilhar' }
 const TR_IMAGEM = { sim: 'autorizou imagem', nao: 'não autorizou imagem', retirada: 'retirou a autorização de imagem' }
 const trLink = p => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}presenca.html?l=${p.token}`
 // Reunião é sempre na hora do Acre, mesmo que o computador esteja em outra
@@ -32,25 +34,28 @@ function trPresenca(d) {
   const estado = p.estado === 'aberta' ? `Aberta até as ${trHoraDe(p.fecha)}.` : p.estado === 'antes' ? `Abre em ${tarDia(d.dados.dia, imtDia())}, às ${trHoraDe(p.abre)}, 15 minutos antes da reunião.` : 'Encerrada.'
   const resumo = n ? ` ${tarQtd(n, 'pessoa assinou', 'pessoas assinaram')}${chamados < n ? `, ${n - chamados} de fora da lista de chamados` : ''}.` : p.estado === 'antes' ? '' : ' Ninguém assinou ainda.'
   const linha = a => {
-    const meta = [a.contato, a.origem === 'manual' && 'incluída por quem organiza', a.imagem && TR_IMAGEM[a.imagem]].filter(Boolean).join(' · ')
+    const meta = [a.email, a.telefone, a.origem === 'manual' && 'incluída por quem organiza', TR_COMPARTILHA[a.compartilha], TR_IMAGEM[a.imagem]].filter(Boolean).join(' · ')
     return `<li><span><b>${esc(a.nome)}</b> <span class="imt-meta">${esc(a.de_onde)}${meta ? `<br>${esc(meta)}` : ''}</span></span>${p.gere ? `<button type="button" class="btn btn-sm btn-ghost" data-tr="corrigir" data-id="${esc(a.id)}" aria-label="Corrigir a assinatura de ${esc(a.nome)}">${bico('edit')}</button>` : ''}</li>`
   }
-  const perguntas = [p.perfil && 'sexo, cor ou raça e idade', p.imagem && 'uso de imagem'].filter(Boolean).join(' e ')
-  const botoes = !p.gere ? '' : [p.estado === 'aberta' && (tarPasso(d, TF.eu) || {}).acao !== 'qr' && b('qr', 'qr', 'Mostrar o QR Code'), p.estado !== 'antes' && d.situacao !== 'cancelada' && b('incluir', 'plus', 'Incluir quem está sem celular'), !n && p.estado !== 'encerrada' && b('perguntas', 'list', 'Escolher as perguntas'),
+  const perguntas = [p.perfil && 'cor ou raça, idade e gênero', p.imagem && 'uso de imagem'].filter(Boolean).join(' e ')
+  const botoes = !p.gere ? '' : [p.estado === 'aberta' && (tarPasso(d, TF.eu) || {}).acao !== 'qr' && b('qr', 'qr', 'Mostrar o QR Code'), p.estado !== 'antes' && d.situacao !== 'cancelada' && b('incluir', 'plus', 'Incluir quem está sem celular'), !n && p.estado !== 'encerrada' && b('perguntas', 'list', 'Escolher as perguntas'), p.estado !== 'encerrada' && b('branco', 'printer', 'Lista em branco para imprimir'),
     n && b('baixar', 'download', 'Baixar a lista'), p.estado === 'aberta' && b('encerrar', 'x', 'Encerrar a lista'), p.estado === 'encerrada' && d.situacao !== 'cancelada' && b('reabrir', 'refresh-cw', 'Abrir por 2 horas')].filter(Boolean).join('')
   return imtSec('Lista de presença', `<p class="imt-nota imt-nota-1">${esc(estado + resumo)}${p.gere && perguntas ? ` Pergunta também ${perguntas}.` : ''}</p>
     ${n ? `<ul class="tr-assinaturas">${p.lista.map(linha).join('')}</ul>` : ''}
     ${p.estado !== 'antes' && n && p.faltaram.length ? `<p class="imt-nota">Chamados que não assinaram: ${esc(p.faltaram.join(', '))}.</p>` : ''}${trPerfil(p)}
     ${botoes ? `<div class="imt-docs">${botoes}</div>` : ''}`)
 }
-// Totais, nunca por pessoa: a resposta não fica ligada ao nome
+// Na tela, só totais. Cor, idade e gênero ao lado do nome, de quem autorizou, só no arquivo (js/tarefas-presenca.js).
 function trPerfilLinhas(p) {
-  return Object.entries(TR_PERFIL).map(([k, [rotulo, nomes]]) => [rotulo, Object.entries(nomes).filter(([v]) => p.totais[k][v]).map(([v, nome]) => [nome, p.totais[k][v]])])
+  return Object.entries(TR_PERFIL).map(([k, [rotulo, nomes]]) => [rotulo, Object.entries(nomes).filter(([v]) => p.totais[k][v]).map(([v, nome]) => [v === 'nao_disse' ? 'Não informado' : nome, p.totais[k][v]])])
+}
+function trPerfilFora(p) {
+  const n = p.totais.fora
+  return n ? `${tarMaiuscula(tarQtd(n, 'resposta', 'respostas'))} de quem não autorizou ${n > 1 ? 'estão' : 'está'} fora destes totais. Essas respostas entram sem o nome quando a lista fecha, se forem 5 ou mais.` : ''
 }
 function trPerfil(p) {
-  if (!p.totais) return ''
-  return p.totais.n < 5 ? '<p class="imt-nota">O perfil do público aparece com 5 respostas ou mais, sempre em totais.</p>'
-    : `<div class="tr-perfil">${imtDl(trPerfilLinhas(p).map(([r, l]) => [r, esc(l.map(([nome, n]) => `${nome} ${n}`).join(', '))]))}</div>`
+  if (!p.totais || !(p.totais.n + p.totais.fora)) return ''
+  return `<div class="tr-perfil">${p.totais.n ? imtDl(trPerfilLinhas(p).map(([r, l]) => [r, esc(l.map(([nome, n]) => `${nome} ${n}`).join(', '))])) : ''}${p.totais.fora ? `<p class="imt-nota">${trPerfilFora(p)}</p>` : ''}</div>`
 }
 
 // ── Ações ───────────────────────────────────────────────────────────
@@ -61,89 +66,57 @@ const TR_ACAO = {
   agenda: d => { arqBaixar(tarIcs(d), arqNome(d.titulo, 'ics'), 'text/calendar;charset=utf-8'); toast('Arquivo baixado. Abra para pôr a reunião no calendário.', 'success') },
   assinar: trAssinar,
   qr: d => qrProjetar({
-    link: trLink(d.presenca), titulo: d.titulo, n: d.presenca.lista.length, passos: ['Aponte a câmera do celular para o código.', 'Toque no endereço que aparecer.', 'Escreva seu nome e de onde você é. Pronto.'],
+    link: trLink(d.presenca), titulo: d.titulo, n: d.presenca.lista.length, passos: ['Aponte a câmera do celular para o código.', 'Toque no endereço que aparecer.', 'Preencha os seus dados e toque em Assinar presença.'],
     frase: n => n === 1 ? 'pessoa já assinou' : 'pessoas já assinaram', contar: () => tfRpc('presenca_contagem', { p_tarefa: d.id }).then(r => r.data), aoFechar: () => tfReler(d.id) }),
 }
 function trClique(a, d, b) {
   if (TR_ACAO[a]) return TR_ACAO[a](d, b)
   if (a === 'encerrar' || a === 'reabrir') return imtGravar(b, () => tfRpc('presenca_lista', { p_tarefa: d.id, p_acao: a }), a === 'encerrar' ? 'Lista encerrada.' : 'Lista aberta por 2 horas.').then(ok => ok && tfReler(d.id))
   if (a === 'corrigir') return trCorrigir(d, d.presenca.lista.find(x => x.id === b.dataset.id))
-  return { incluir: trIncluir, perguntas: trPerguntas, baixar: trBaixar }[a](d)
+  return { incluir: trIncluir, perguntas: trPerguntas, baixar: trBaixar, branco: trBranco }[a](d)
 }
 const _trEnviar = (d, j, chamada, certo) => j.ok.addEventListener('click', async () => { if (await imtGravar(j.ok, chamada, certo)) { j.fechar(); tfReler(d.id) } })
 
-const trPerfilCampos = () => Object.entries(TR_PERFIL).map(([k, [rotulo, nomes]]) => `${imtRot('tr-' + k, rotulo)}<select id="tr-${k}" class="form-control"><option value="">Escolher…</option>${Object.entries(nomes).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>`).join('')
-async function trAssinar(d, b) {
-  const p = d.presenca, certo = 'Presença registrada.'
-  if (!p.perfil && !p.imagem) { if (await imtGravar(b, () => tfRpc('presenca_assinar', { p_tarefa: d.id, p_dados: {} }), certo)) tfReler(d.id); return }
-  const j = TF.tela.formulario('Assinar presença', `${p.imagem ? `<details class="tf-mais"><summary>${bico('chevron-right')}Ler o termo de uso de imagem</summary><p class="tf-fala">${esc(p.termo.texto)}</p></details>
-    <div role="radiogroup" aria-label="Uso da minha imagem"><label class="imt-check tr-op"><input type="radio" name="tr-imagem" value="true"> Autorizo o uso da minha imagem</label><label class="imt-check tr-op"><input type="radio" name="tr-imagem" value="false"> Não autorizo</label></div>` : ''}
-    ${p.perfil ? `<p class="imt-nota">As três respostas abaixo não ficam ligadas ao seu nome. Só aparecem em totais.</p>${trPerfilCampos()}` : ''}`, 'Assinar')
-  const v = id => (j.el.querySelector('#tr-' + id) || {}).value
-  _trEnviar(d, j, () => tfRpc('presenca_assinar', { p_tarefa: d.id, p_dados: { ...(p.perfil ? { sexo: v('sexo'), raca: v('raca'), idade: v('idade') } : {}), ...(p.imagem ? { imagem: (j.el.querySelector('[name=tr-imagem]:checked') || {}).value, termo: p.termo.versao } : {}) } }), certo)
+const _trCampos = { email: ['E-mail', 'type="email" inputmode="email"'], telefone: ['Telefone', 'type="tel" inputmode="tel" placeholder="Com o DDD"'] }
+const _trCampo = (id, valor = '') => `${imtRot('tr-' + id, _trCampos[id][0], true)}<input id="tr-${id}" class="form-control" maxlength="120" autocomplete="off" ${_trCampos[id][1]} value="${esc(valor || '')}">`
+const _trPerfilCampos = (meu, vazio) => Object.entries(TR_PERFIL).map(([k, [rotulo, nomes]]) => `${imtRot('tr-' + k, rotulo, vazio !== 'Escolher…')}<select id="tr-${k}" class="form-control"><option value="">${vazio}</option>${Object.entries(nomes).map(([v, n]) => `<option value="${v}"${meu[k] === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`).join('')
+const _trSimNao = (nome, titulo, rotulo, texto) => `<div class="tr-aut"><p class="imt-rot" id="tr-r-${nome}">${titulo}</p><details class="tf-mais"><summary>${bico('chevron-right')}${rotulo}</summary><p class="tf-fala">${esc(texto)}</p></details>
+  <div role="radiogroup" aria-labelledby="tr-r-${nome}"><label class="imt-check tr-op"><input type="radio" name="tr-${nome}" value="true"> Sim</label><label class="imt-check tr-op"><input type="radio" name="tr-${nome}" value="false"> Não</label></div></div>`
+const _trValores = (j, ids) => Object.fromEntries(ids.map(id => [id, j.el.querySelector('#tr-' + id).value.trim()]))
+const TR_PERFIL_IDS = Object.keys(TR_PERFIL)
+
+// Nome e lotação são os da conta. Contato e perfil vêm da última lista em que a pessoa autorizou; a autorização ela escolhe de novo.
+function trAssinar(d) {
+  const p = d.presenca, meu = p.meu || {}
+  const j = TF.tela.formulario('Assinar presença', `${_trCampo('email', meu.email)}${_trCampo('telefone', meu.telefone)}${p.perfil ? _trPerfilCampos(meu, 'Escolher…') : ''}
+    <div id="tr-autoriza">${_trSimNao('compartilha', 'Autoriza compartilhar os seus dados?', 'Ler com quem e para quê', p.autorizacao.texto)}
+    <p class="imt-nota">Com “Não”, a presença vale do mesmo jeito${p.perfil ? ', e a cor, a idade e o gênero não ficam ligados ao seu nome' : ''}.</p>${p.imagem ? _trSimNao('imagem', 'Autoriza o uso da sua imagem?', 'Ler o termo', p.termo.texto) : ''}</div>
+    <p class="imt-nota" id="tr-menor" hidden>Menor de idade não autoriza sozinho. A presença vale, e a cor, a idade e o gênero não ficam ligados ao nome.</p>`, 'Assinar')
+  const idade = j.el.querySelector('#tr-idade'), menor = () => !!idade && idade.value === 'menos_18', marcado = n => (j.el.querySelector(`[name=tr-${n}]:checked`) || {}).value
+  const mostrar = () => { j.el.querySelector('#tr-autoriza').hidden = menor(); j.el.querySelector('#tr-menor').hidden = !menor() }
+  if (idade) idade.addEventListener('change', mostrar)
+  mostrar()
+  _trEnviar(d, j, () => tfRpc('presenca_assinar', { p_tarefa: d.id, p_dados: { ..._trValores(j, ['email', 'telefone', ...(p.perfil ? TR_PERFIL_IDS : [])]),
+    ...(menor() ? {} : { compartilha: marcado('compartilha'), autorizacao: p.autorizacao.versao, ...(p.imagem ? { imagem: marcado('imagem'), termo: p.termo.versao } : {}) }) } }), 'Presença registrada.')
 }
 function trIncluir(d) {
-  const j = TF.tela.formulario('Incluir quem está sem celular', `${imtRot('tr-nome', 'Nome e sobrenome')}<input id="tr-nome" class="form-control" maxlength="120" autocomplete="off">${imtRot('tr-de', 'De onde é')}<input id="tr-de" class="form-control" maxlength="120" placeholder="Setor, instituição ou comunidade" autocomplete="off">
-    ${imtRot('tr-contato', 'Telefone ou e-mail', true)}<input id="tr-contato" class="form-control" maxlength="120" autocomplete="off">`, 'Incluir'), v = id => j.el.querySelector('#tr-' + id).value
-  _trEnviar(d, j, () => tfRpc('presenca_incluir', { p_tarefa: d.id, p_dados: { nome: v('nome'), de_onde: v('de'), contato: v('contato') } }), 'Incluída na lista.')
+  const p = d.presenca, j = TF.tela.formulario('Incluir quem está sem celular', `<p class="imt-nota imt-nota-1">Escreva só o que a pessoa disse ou marcou no papel. O que ela não respondeu fica em branco.</p>
+    ${imtRot('tr-nome', 'Nome e sobrenome')}<input id="tr-nome" class="form-control" maxlength="120" autocomplete="off">${imtRot('tr-de_onde', 'Lotação')}<input id="tr-de_onde" class="form-control" maxlength="120" placeholder="Setor, instituição ou comunidade" autocomplete="off">
+    ${_trCampo('email')}${_trCampo('telefone')}${p.perfil ? _trPerfilCampos({}, 'Não respondeu') : ''}
+    ${imtRot('tr-compartilha', 'Autorizou compartilhar os dados?', true)}<select id="tr-compartilha" class="form-control"><option value="">Não foi perguntado</option><option value="true">Sim</option><option value="false">Não</option></select>
+    <p class="imt-nota">Sem o “Sim” da pessoa, o contato${p.perfil ? ', a cor, a idade e o gênero não vão' : ' não vai'} para o arquivo.</p>`, 'Incluir')
+  _trEnviar(d, j, () => tfRpc('presenca_incluir', { p_tarefa: d.id, p_dados: _trValores(j, ['nome', 'de_onde', 'email', 'telefone', 'compartilha', ...(p.perfil ? TR_PERFIL_IDS : [])]) }), 'Incluída na lista.')
 }
 function trPerguntas(d) {
   const p = d.presenca, op = (id, on, titulo, texto) => `<label class="imt-check tr-op"><input type="checkbox" id="tr-p-${id}"${on ? ' checked' : ''}> <span><b>${titulo}</b><br>${texto}</span></label>`
-  const j = TF.tela.formulario('O que a lista pergunta', `<p class="imt-nota imt-nota-1">Nome e de onde a pessoa é são sempre perguntados. Ligue o resto só se for usar. Depois da primeira assinatura, não muda mais.</p>
-    ${op('perfil', p.perfil, 'Perfil do público', 'Sexo, cor ou raça e idade. Não ficam ligados ao nome: você vê só os totais.')}${op('imagem', p.imagem, 'Uso de imagem', 'Cada pessoa autoriza ou não o uso de fotos e vídeos em que aparece.')}`, 'Salvar'), v = id => j.el.querySelector('#tr-p-' + id).checked
+  const j = TF.tela.formulario('O que a lista pergunta', `<p class="imt-nota imt-nota-1">Nome, lotação, contato e autorização são sempre perguntados. O resto você escolhe. Depois da primeira assinatura, não muda mais.</p>
+    ${op('perfil', p.perfil, 'Perfil do público', 'Cor ou raça, idade e gênero, como no modelo da SEMA. Ao lado do nome, só de quem autorizar. Em reunião interna, pode desligar.')}${op('imagem', p.imagem, 'Uso de imagem', 'Cada pessoa autoriza ou não o uso de fotos e vídeos em que aparece.')}`, 'Salvar'), v = id => j.el.querySelector('#tr-p-' + id).checked
   _trEnviar(d, j, () => tfRpc('presenca_perguntas', { p_tarefa: d.id, p_perfil: v('perfil'), p_imagem: v('imagem') }), 'Salvo.')
 }
 function trCorrigir(d, a) {
-  const imagem = a.imagem === 'sim', j = TF.tela.formulario(`Corrigir: ${a.nome}`, `<div role="radiogroup" aria-label="O que fazer"><label class="imt-check tr-op"><input type="radio" name="tr-c" value="tirar" checked> Tirar da lista (nome errado ou repetido)</label>${imagem ? '<label class="imt-check tr-op"><input type="radio" name="tr-c" value="imagem"> A pessoa retirou a autorização de uso de imagem</label>' : ''}</div>
+  const op = (v, texto) => `<label class="imt-check tr-op"><input type="radio" name="tr-c" value="${v}"${v === 'tirar' ? ' checked' : ''}> ${texto}</label>`, j = TF.tela.formulario(`Corrigir: ${a.nome}`, `<div role="radiogroup" aria-label="O que fazer">${op('tirar', 'Tirar da lista (nome errado ou repetido)')}${a.compartilha === 'sim' ? op('compartilhar', 'A pessoa retirou a autorização de compartilhar os dados') : ''}${a.imagem === 'sim' ? op('imagem', 'A pessoa retirou a autorização de uso de imagem') : ''}</div>
     ${imtRot('tr-motivo', 'Motivo')}<input id="tr-motivo" class="form-control" maxlength="300">`, 'Salvar', true)
   _trEnviar(d, j, () => tfRpc('presenca_corrigir', { p_assinatura: a.id, p_acao: j.el.querySelector('[name=tr-c]:checked').value, p_motivo: j.el.querySelector('#tr-motivo').value }), 'Salvo.')
-}
-
-// ── Baixar a lista ──────────────────────────────────────────────────
-function trBaixar(d) {
-  const j = TF.tela.formulario('Baixar a lista de presença', '<div role="radiogroup" aria-label="Formato"><label class="imt-check tr-op"><input type="radio" name="tr-f" value="pdf" checked> <span><b>PDF</b>, para arquivar e enviar</span></label><label class="imt-check tr-op"><input type="radio" name="tr-f" value="xlsx"> <span><b>Excel</b>, para somar com outras listas</span></label></div><p class="imt-nota">O download fica no histórico da reunião.</p>', 'Baixar')
-  j.ok.addEventListener('click', async () => {
-    const f = j.el.querySelector('input:checked').value
-    if (await imtGravar(j.ok, async () => {
-      await arqLibs(f)
-      const r = await tfRpc('presenca_exportar', { p_tarefa: d.id, p_formato: f })
-      if (!r.error) await (f === 'pdf' ? trPdf : trXlsx)(r.data)
-      return r
-    }, 'Arquivo baixado.')) { j.fechar(); tfReler(d.id) }
-  })
-}
-const _trOnde = x => [x.local, x.link && (x.local ? 'chamada pela internet' : 'Chamada pela internet')].filter(Boolean).join(' e ')
-const _trColunas = d => ['Nome', 'De onde é', 'Telefone ou e-mail', 'Assinou em', ...(d.presenca.imagem ? ['Uso de imagem'] : [])]
-const _trLinhas = d => d.presenca.lista.map(a => [a.nome, a.de_onde, a.contato || '', `${trDataHora(a.assinada_em)}${a.origem === 'manual' ? ' (por quem organizou)' : ''}`, ...(d.presenca.imagem ? [{ sim: 'Autorizou', nao: 'Não autorizou', retirada: 'Retirou' }[a.imagem] || 'Não perguntado'] : [])])
-async function trPdf(d) {
-  await _agpdfCarregarLibs()
-  const x = d.dados, p = d.presenca, cab = { ...await getCabecalhoRelatorio(), diretoria: 'Lista de presença', siglaDiret: 'Lista de presença', departamento: d.setor || '' }
-  const pdf = _agpdfNovoDocumento(), ctx = _agpdfCtx(pdf, cab, d.codigo), logos = { gov: await _agpdfBuscarDataURL(cab.logoGoverno), secr: await _agpdfBuscarDataURL(cab.logoSecr) }
-  ctx.linhaModulo = 'reuniões'
-  ctx.y = 36
-  pdf.setFont('DMSans', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...AGPDF_COR.texto)
-  const t = pdf.splitTextToSize(d.titulo, ctx.W - AGPDF_M * 2)
-  pdf.text(t, AGPDF_M, ctx.y); ctx.y += t.length * 6 + 1
-  _agpdfParagrafo(ctx, `${tarMaiuscula(tarSemana(x.dia))}, ${x.dia.split('-').reverse().join('/')}, ${tarHoras(x)}. ${_trOnde(x)}.`)
-  _agpdfParagrafo(ctx, `Organizada por ${d.criador ? d.criador.nome : 'conta apagada'}. ${tarMaiuscula(tarQtd(p.lista.length, 'pessoa assinou', 'pessoas assinaram'))}.`)
-  if (x.pauta) { _agpdfTitulo(ctx, 'Pauta'); _agpdfParagrafo(ctx, x.pauta) }
-  _agpdfTitulo(ctx, 'Quem participou')
-  _agpdfTabela(ctx, { head: [['Nº', ..._trColunas(d)]], body: _trLinhas(d).map((l, i) => [i + 1, ...l]), columnStyles: { 0: { cellWidth: 9 } } })
-  if (p.faltaram.length) _agpdfParagrafo(ctx, `Chamados que não assinaram: ${p.faltaram.join(', ')}.`)
-  if (p.totais && p.totais.n >= 5) { _agpdfTitulo(ctx, 'Perfil do público'); for (const [r, l] of trPerfilLinhas(p)) _agpdfParagrafo(ctx, `${r}: ${l.map(([nome, n]) => `${nome.toLowerCase()} ${n}`).join(', ')}.`) }
-  const fim = trDecisao(d)
-  if (fim) { _agpdfTitulo(ctx, 'O que foi decidido'); _agpdfParagrafo(ctx, fim.texto) }
-  _agpdfParagrafo(ctx, `Baixado por ${d.exportado_por} em ${trDataHora(d.exportado_em)}.${p.totais ? ' O perfil não fica ligado ao nome de quem respondeu.' : ''}`, { muted: true })
-  _agpdfAplicarCabecalhoRodapeGlobal(ctx, logos)
-  arqBaixar(pdf.output('arraybuffer'), arqNome(`presenca ${d.titulo}`, 'pdf'))
-}
-async function trXlsx(d) {
-  const wb = new ExcelJS.Workbook(), x = d.dados, p = d.presenca
-  wb.creator = 'Sigabio'
-  arqAba(wb, 'Presenças', _trColunas(d).map((c, i) => [c, [40, 34, 30, 30, 18][i]]), _trLinhas(d))
-  arqAba(wb, 'Reunião', [['Item', 26], ['Valor', 90]], [['Reunião', d.titulo], ['Dia', x.dia.split('-').reverse().join('/')], ['Hora', tarHoras(x)], ['Onde', _trOnde(x)], ['Organizada por', d.criador ? d.criador.nome : ''], ['Assinaram', p.lista.length], ['Chamados que não assinaram', p.faltaram.join(', ')], ['Baixado por', `${d.exportado_por}, ${trDataHora(d.exportado_em)}`]])
-  if (p.totais && p.totais.n >= 5) arqAba(wb, 'Perfil do público', [['Pergunta', 20], ['Resposta', 24], ['Quantas', 10]], trPerfilLinhas(p).flatMap(([r, l]) => l.map(([nome, n]) => [r, nome, n])))
-  arqBaixar(await wb.xlsx.writeBuffer(), arqNome(`presenca ${d.titulo}`, 'xlsx'))
 }
 
 // ── Agenda: reuniões e prazos do mês, com os filtros da lista ───────

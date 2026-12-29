@@ -1,12 +1,12 @@
-// Lista de presença — a página que o QR da reunião abre, sem conta (migration 451). Prefixo pr. Depois de js/pagina-qr.js.
+// Lista de presença — a página que o QR da reunião abre, sem conta (migrations 451 e 457), com os campos do modelo de papel da SEMA. Prefixo pr. Depois de js/pagina-qr.js.
 // Nada fica guardado no aparelho: ele pode ser emprestado para outra pessoa assinar em seguida.
 
 const PR = { token: new URLSearchParams(location.search).get('l') || '', lista: null }
 // Os mesmos valores e nomes de TR_PERFIL (js/tarefas-reuniao.js)
 const PR_PERFIL = {
-  sexo: ['Sexo', { mulher: 'Mulher', homem: 'Homem', outro: 'Outro', nao_disse: 'Prefiro não dizer' }],
-  raca: ['Cor ou raça', { branca: 'Branca', preta: 'Preta', parda: 'Parda', amarela: 'Amarela', indigena: 'Indígena', nao_disse: 'Prefiro não dizer' }],
-  idade: ['Idade', { ate_17: 'Até 17 anos', '18_29': '18 a 29', '30_44': '30 a 44', '45_59': '45 a 59', '60_mais': '60 ou mais', nao_disse: 'Prefiro não dizer' }],
+  raca: ['Cor ou raça', { branca: 'Branca', preta: 'Preta', parda: 'Parda', indigena: 'Indígena', amarela: 'Amarela', nao_disse: 'Prefiro não dizer' }],
+  idade: ['Idade', { menos_18: 'Menos de 18', '18_29': '18 a 29', '30_50': '30 a 50', mais_50: 'Mais de 50', nao_disse: 'Prefiro não dizer' }],
+  genero: ['Gênero', { mulher_cis: 'Mulher cis', mulher_trans: 'Mulher trans', homem_cis: 'Homem cis', homem_trans: 'Homem trans', outro: 'Outro', nao_disse: 'Prefiro não dizer' }],
 }
 
 async function prAbrir() {
@@ -20,30 +20,41 @@ async function prAbrir() {
   prForm()
 }
 
-const prCampo = (id, rotulo, mais, opcional) => `<label class="pr-campo"><span>${rotulo}${opcional ? ' (opcional)' : ''}</span><input id="pr-${id}" type="text" maxlength="120" ${mais}></label>`
+const prCampo = (id, rotulo, mais, opcional) => `<label class="pr-campo"><span>${rotulo}${opcional ? ' (se tiver)' : ''}</span><input id="pr-${id}" maxlength="120" ${mais}></label>`
+const prEscolha = (nome, titulo, opcoes, dica = '') => `<fieldset class="pr-grupo"><legend>${titulo}</legend>${dica}<div class="pr-chips">${Object.entries(opcoes).map(([v, n]) => `<label><input type="radio" name="${nome}" value="${v}"><span>${n}</span></label>`).join('')}</div></fieldset>`
+const PR_SIM_NAO = { true: 'Sim', false: 'Não' }
+const prTermo = (rotulo, t) => `<details><summary>${rotulo}</summary><p>${prEsc(t.texto)}</p></details>`
+const prMarcado = nome => (prEl.querySelector(`[name=${nome}]:checked`) || {}).value || ''
+const prMenor = () => prMarcado('idade') === 'menos_18'   // menor de idade não autoriza sozinho: o banco grava "não"
+
 function prForm() {
   const l = PR.lista
   prEl.innerHTML = `<form class="pr-cartao" novalidate><h1 tabindex="-1">${prEsc(l.titulo)}</h1><p>${prEsc(l.quando)}${l.local ? `<br>${prEsc(l.local)}` : ''}</p>
-    ${prCampo('nome', 'Seu nome e sobrenome', 'autocomplete="name" autocapitalize="words"')}${prCampo('de_onde', 'De onde você é', 'autocomplete="organization" placeholder="Setor, instituição ou comunidade"')}${prCampo('contato', 'Telefone ou e-mail', 'autocomplete="off"', true)}
-    ${l.imagem ? `<fieldset class="pr-grupo"><legend>Uso da sua imagem</legend><details><summary>Ler o termo</summary><p>${prEsc(l.termo.texto)}</p></details>
-      <label class="pr-marca"><input type="radio" name="imagem" value="true"> Autorizo o uso da minha imagem</label><label class="pr-marca"><input type="radio" name="imagem" value="false"> Não autorizo</label></fieldset>` : ''}
-    ${l.perfil ? `<fieldset class="pr-grupo"><legend>Sobre você</legend><p class="pr-dica">Estas três respostas não ficam ligadas ao seu nome. Só aparecem somadas às das outras pessoas.</p>
-      ${Object.entries(PR_PERFIL).map(([k, [rotulo, nomes]]) => `<label class="pr-campo"><span>${rotulo}</span><select id="pr-${k}"><option value="">Escolher…</option>${Object.entries(nomes).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`).join('')}</fieldset>` : ''}
+    ${prCampo('nome', 'Seu nome e sobrenome', 'type="text" autocomplete="name" autocapitalize="words"')}${prCampo('de_onde', 'Lotação', 'type="text" autocomplete="organization" placeholder="Setor, instituição ou comunidade"')}
+    ${prCampo('email', 'E-mail', 'type="email" inputmode="email" autocomplete="email"', true)}${prCampo('telefone', 'Telefone', 'type="tel" inputmode="tel" autocomplete="tel" placeholder="Com o DDD"', true)}
+    ${l.perfil ? Object.entries(PR_PERFIL).map(([k, [rotulo, nomes]]) => prEscolha(k, rotulo, nomes, k === 'genero' ? '<p class="pr-dica">Cis é quem se identifica com o gênero designado ao nascer.</p>' : '')).join('') : ''}
+    <div id="pr-autoriza">${prEscolha('compartilha', 'Autoriza compartilhar os seus dados?', PR_SIM_NAO, prTermo('Ler com quem e para quê', l.autorizacao))}
+      <p class="pr-dica pr-nao">Com “Não”, a sua presença vale do mesmo jeito${l.perfil ? ', e a cor, a idade e o gênero não ficam ligados ao seu nome' : ''}.</p>
+      ${l.imagem ? prEscolha('imagem', 'Autoriza o uso da sua imagem?', PR_SIM_NAO, prTermo('Ler o termo', l.termo)) : ''}</div>
+    <p class="pr-dica" id="pr-menor" hidden>Menor de idade não autoriza sozinho. Sua presença vale, e a cor, a idade e o gênero não ficam ligados ao seu nome.</p>
     <p class="pr-erro" role="alert" id="pr-erro"></p><button type="submit" class="btn btn-primary">Assinar presença</button>
-    <p class="pr-dica pr-aviso">Seu nome e de onde você é ficam no registro da reunião. O contato, só quem organiza e a chefia do setor veem.</p></form>`
+    <p class="pr-dica pr-aviso">Seu nome e a lotação ficam no registro da reunião. E-mail e telefone, só quem organiza e a chefia do setor veem. Para fora da SEMA, só vão se você autorizar.</p></form>`
   scrollTo(0, 0)
   prEl.querySelector('h1').focus({ preventScroll: true })
 }
 
 async function prAssinar(b) {
-  const l = PR.lista, v = id => { const e = document.getElementById('pr-' + id); return e ? e.value.trim() : '' }, erro = t => { document.getElementById('pr-erro').textContent = t }
-  const falta = [[!/\S{2,}\s+\S/.test(v('nome')), 'nome', 'Escreva seu nome e sobrenome.'], [v('de_onde').length < 2, 'de_onde', 'Diga de onde você é: setor, instituição ou comunidade.'], [l.imagem && !prEl.querySelector('[name=imagem]:checked'), '', 'Diga se autoriza ou não o uso da sua imagem.'],
-    ...(l.perfil ? Object.entries(PR_PERFIL).map(([k, [r]]) => [!v(k), k, `Falta responder: ${r.toLowerCase()}. Pode escolher “Prefiro não dizer”.`]) : [])].find(x => x[0])
-  if (falta) { erro(falta[2]); (falta[1] ? document.getElementById('pr-' + falta[1]) : prEl.querySelector('[name=imagem]')).focus(); return }
+  const l = PR.lista, v = id => document.getElementById('pr-' + id).value.trim(), erro = t => { document.getElementById('pr-erro').textContent = t }, menor = prMenor()
+  const falta = [[!/\S{2,}\s+\S/.test(v('nome')), 'nome', 'Escreva seu nome e sobrenome.'], [v('de_onde').length < 2, 'de_onde', 'Escreva a sua lotação: setor, instituição ou comunidade.'],
+    [v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')), 'email', 'Confira o e-mail. Se não tem, deixe em branco.'], [v('telefone') && !/^(\D*\d){8,13}\D*$/.test(v('telefone')), 'telefone', 'Confira o telefone, com o DDD. Se não tem, deixe em branco.'],
+    ...(l.perfil ? Object.entries(PR_PERFIL).map(([k, [r]]) => [!prMarcado(k), '=' + k, `Falta responder: ${r.toLowerCase()}. Pode marcar “Prefiro não dizer”.`]) : []),
+    [!menor && !prMarcado('compartilha'), '=compartilha', 'Diga se autoriza ou não compartilhar os seus dados.'], [l.imagem && !menor && !prMarcado('imagem'), '=imagem', 'Diga se autoriza ou não o uso da sua imagem.']].find(x => x[0])
+  if (falta) { erro(falta[2]); (falta[1][0] === '=' ? prEl.querySelector(`[name=${falta[1].slice(1)}]`) : document.getElementById('pr-' + falta[1])).focus(); return }
   b.disabled = true; b.textContent = 'Enviando…'; erro('')
   try {
-    await prApi('rpc/presenca_publica_assinar', { p_token: PR.token, p_dados: { nome: v('nome'), de_onde: v('de_onde'), contato: v('contato'),
-      ...(l.imagem ? { imagem: prEl.querySelector('[name=imagem]:checked').value, termo: l.termo.versao } : {}), ...(l.perfil ? { sexo: v('sexo'), raca: v('raca'), idade: v('idade') } : {}) } })
+    await prApi('rpc/presenca_publica_assinar', { p_token: PR.token, p_dados: { nome: v('nome'), de_onde: v('de_onde'), email: v('email'), telefone: v('telefone'),
+      ...(l.perfil ? { raca: prMarcado('raca'), idade: prMarcado('idade'), genero: prMarcado('genero') } : {}),
+      ...(menor ? {} : { compartilha: prMarcado('compartilha'), autorizacao: l.autorizacao.versao, ...(l.imagem ? { imagem: prMarcado('imagem'), termo: l.termo.versao } : {}) }) } })
     prFim('Presença registrada', 'Obrigado por participar. Pode fechar esta página ou emprestar o aparelho para outra pessoa assinar.', 'Assinar por outra pessoa')
   } catch (e) {
     if (e.dica === 'fechada') return prAbrir()
@@ -52,6 +63,7 @@ async function prAssinar(b) {
   }
 }
 
+prEl.addEventListener('change', ev => { if (ev.target.name === 'idade') { document.getElementById('pr-autoriza').hidden = prMenor(); document.getElementById('pr-menor').hidden = !prMenor() } })
 prEl.addEventListener('submit', ev => { ev.preventDefault(); prAssinar(ev.target.querySelector('[type=submit]')) })
 prEl.addEventListener('click', ev => { if (ev.target.closest('[data-de-novo]')) prAbrir() })
 prAbrir()

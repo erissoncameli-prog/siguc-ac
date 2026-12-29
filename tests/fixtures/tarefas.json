@@ -1455,7 +1455,11 @@
                 "imagem": true,
                 "perfil": true,
                 "quando": "28/12/2026, das 9h30 às 12h",
-                "titulo": "Oficina do plano de manejo da APA Lago do Amapá"
+                "titulo": "Oficina do plano de manejo da APA Lago do Amapá",
+                "autorizacao": {
+                    "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                    "versao": 1
+                }
             },
             "encerrada": {
                 "abre": "07:45",
@@ -1577,6 +1581,7 @@
                 "conversa": [
                 ],
                 "presenca": {
+                    "meu": null,
                     "abre": "2027-01-05T13:45:00+00:00",
                     "gere": true,
                     "fecha": "2027-01-05T17:30:00+00:00",
@@ -1587,15 +1592,28 @@
                     "token": "exemplo14",
                     "estado": "antes",
                     "imagem": false,
-                    "perfil": false,
-                    "totais": null,
+                    "perfil": true,
+                    "totais": {
+                        "n": 0,
+                        "fora": 0,
+                        "raca": {
+                        },
+                        "idade": {
+                        },
+                        "genero": {
+                        }
+                    },
                     "assinei": false,
                     "faltaram": [
                         "Diana Prado",
                         "Gilda Rocha",
                         "Pessoa de Teste",
                         "Tiago Melo"
-                    ]
+                    ],
+                    "autorizacao": {
+                        "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                        "versao": 1
+                    }
                 },
                 "restrita": false,
                 "situacao": "a_fazer",
@@ -1750,6 +1768,7 @@
                 "conversa": [
                 ],
                 "presenca": {
+                    "meu": null,
                     "abre": "2026-12-29T18:45:00+00:00",
                     "gere": false,
                     "fecha": "2026-12-29T23:00:00+00:00",
@@ -1760,14 +1779,18 @@
                     "token": null,
                     "estado": "antes",
                     "imagem": false,
-                    "perfil": false,
+                    "perfil": true,
                     "totais": null,
                     "assinei": false,
                     "faltaram": [
                         "Beto Nunes",
                         "Bia Castro",
                         "Pessoa de Teste"
-                    ]
+                    ],
+                    "autorizacao": {
+                        "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                        "versao": 1
+                    }
                 },
                 "restrita": false,
                 "situacao": "a_fazer",
@@ -1919,6 +1942,13 @@
                 "conversa": [
                 ],
                 "presenca": {
+                    "meu": {
+                        "raca": null,
+                        "email": "carlos@exemplo.invalid",
+                        "idade": null,
+                        "genero": null,
+                        "telefone": "68 90000-0002"
+                    },
                     "abre": "2026-12-28T14:15:00+00:00",
                     "gere": true,
                     "fecha": "2026-12-28T19:00:00+00:00",
@@ -1926,62 +1956,74 @@
                         {
                             "id": "00000000-0000-4000-9600-000000001601",
                             "nome": "Ana Exemplo da Silva",
+                            "email": null,
                             "imagem": "sim",
                             "origem": "qr",
-                            "contato": "68 90000-0001",
                             "de_onde": "Comunidade Lago do Amapá",
+                            "telefone": "68 90000-0001",
                             "convidado": false,
-                            "assinada_em": "2026-12-28T14:32:00+00:00"
+                            "assinada_em": "2026-12-28T14:32:00+00:00",
+                            "compartilha": "sim"
                         },
                         {
                             "id": "00000000-0000-4000-9600-000000001602",
                             "nome": "Francisca Exemplo",
+                            "email": null,
                             "imagem": "nao",
                             "origem": "qr",
-                            "contato": null,
                             "de_onde": "Comunidade Lago do Amapá",
+                            "telefone": "68 90000-0003",
                             "convidado": false,
-                            "assinada_em": "2026-12-28T14:34:00+00:00"
+                            "assinada_em": "2026-12-28T14:34:00+00:00",
+                            "compartilha": "nao"
                         },
                         {
                             "id": "00000000-0000-4000-9600-000000001603",
                             "nome": "José Exemplo Souza",
+                            "email": null,
                             "imagem": "sim",
                             "origem": "qr",
-                            "contato": null,
                             "de_onde": "Colônia de Pescadores",
+                            "telefone": null,
                             "convidado": false,
-                            "assinada_em": "2026-12-28T14:36:00+00:00"
+                            "assinada_em": "2026-12-28T14:36:00+00:00",
+                            "compartilha": "sim"
                         },
                         {
                             "id": "00000000-0000-4000-9600-000000001604",
                             "nome": "Marta Exemplo",
+                            "email": "marta@exemplo.invalid",
                             "imagem": "sim",
                             "origem": "qr",
-                            "contato": "marta@exemplo.invalid",
                             "de_onde": "Universidade Federal do Acre",
+                            "telefone": null,
                             "convidado": false,
-                            "assinada_em": "2026-12-28T14:38:00+00:00"
+                            "assinada_em": "2026-12-28T14:38:00+00:00",
+                            "compartilha": "sim"
                         },
                         {
                             "id": "00000000-0000-4000-9600-000000001605",
                             "nome": "Sebastião Exemplo",
+                            "email": null,
                             "imagem": null,
                             "origem": "manual",
-                            "contato": null,
                             "de_onde": "Ramal do Aquiri",
+                            "telefone": null,
                             "convidado": false,
-                            "assinada_em": "2026-12-28T14:40:00+00:00"
+                            "assinada_em": "2026-12-28T14:40:00+00:00",
+                            "compartilha": null
                         },
                         {
                             "id": "00000000-0000-4000-9600-000000001606",
                             "nome": "Tiago Melo",
+                            "email": "tiago@exemplo.invalid",
                             "imagem": "sim",
                             "origem": "painel",
-                            "contato": null,
                             "de_onde": "DEUC",
+                            "telefone": null,
                             "convidado": true,
-                            "assinada_em": "2026-12-28T14:42:00+00:00"
+                            "assinada_em": "2026-12-28T14:42:00+00:00",
+                            "compartilha": "sim"
                         }
                     ],
                     "posso": true,
@@ -1994,28 +2036,34 @@
                     "imagem": true,
                     "perfil": true,
                     "totais": {
-                        "n": 5,
+                        "n": 4,
+                        "fora": 1,
                         "raca": {
-                            "parda": 2,
+                            "parda": 1,
                             "preta": 1,
                             "branca": 1,
                             "indigena": 1
                         },
-                        "sexo": {
-                            "homem": 2,
-                            "mulher": 3
-                        },
                         "idade": {
-                            "30_44": 2,
-                            "45_59": 2,
-                            "60_mais": 1
+                            "18_29": 1,
+                            "30_50": 2,
+                            "mais_50": 1
+                        },
+                        "genero": {
+                            "homem_cis": 2,
+                            "nao_disse": 1,
+                            "mulher_cis": 1
                         }
                     },
                     "assinei": false,
                     "faltaram": [
                         "Gilda Rocha",
                         "Pessoa de Teste"
-                    ]
+                    ],
+                    "autorizacao": {
+                        "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                        "versao": 1
+                    }
                 },
                 "restrita": false,
                 "situacao": "a_fazer",
@@ -2167,6 +2215,7 @@
                 "conversa": [
                 ],
                 "presenca": {
+                    "meu": null,
                     "abre": "2026-12-22T12:45:00+00:00",
                     "gere": true,
                     "fecha": "2026-12-22T16:00:00+00:00",
@@ -2174,22 +2223,26 @@
                         {
                             "id": "00000000-0000-4000-9600-000000001701",
                             "nome": "Raimundo Exemplo",
+                            "email": null,
                             "imagem": null,
                             "origem": "qr",
-                            "contato": null,
                             "de_onde": "Associação de Moradores",
+                            "telefone": null,
                             "convidado": false,
-                            "assinada_em": "2026-12-22T13:02:00+00:00"
+                            "assinada_em": "2026-12-22T13:02:00+00:00",
+                            "compartilha": "sim"
                         },
                         {
                             "id": "00000000-0000-4000-9600-000000001702",
                             "nome": "Tiago Melo",
+                            "email": null,
                             "imagem": null,
                             "origem": "painel",
-                            "contato": null,
                             "de_onde": "DEUC",
+                            "telefone": null,
                             "convidado": true,
-                            "assinada_em": "2026-12-22T13:04:00+00:00"
+                            "assinada_em": "2026-12-22T13:04:00+00:00",
+                            "compartilha": "sim"
                         }
                     ],
                     "posso": true,
@@ -2203,7 +2256,11 @@
                     "faltaram": [
                         "Gilda Rocha",
                         "Pessoa de Teste"
-                    ]
+                    ],
+                    "autorizacao": {
+                        "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                        "versao": 1
+                    }
                 },
                 "restrita": false,
                 "situacao": "a_fazer",
@@ -2447,6 +2504,7 @@
                     }
                 ],
                 "presenca": {
+                    "meu": null,
                     "abre": "2026-12-15T14:45:00+00:00",
                     "gere": false,
                     "fecha": "2026-12-15T18:30:00+00:00",
@@ -2478,7 +2536,11 @@
                     "assinei": true,
                     "faltaram": [
                         "Beto Nunes"
-                    ]
+                    ],
+                    "autorizacao": {
+                        "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                        "versao": 1
+                    }
                 },
                 "restrita": false,
                 "situacao": "concluida",
@@ -2744,6 +2806,7 @@
                 "conversa": [
                 ],
                 "presenca": {
+                    "meu": null,
                     "abre": "2027-01-19T14:45:00+00:00",
                     "gere": false,
                     "fecha": "2027-01-19T19:00:00+00:00",
@@ -2754,14 +2817,18 @@
                     "token": null,
                     "estado": "antes",
                     "imagem": false,
-                    "perfil": false,
+                    "perfil": true,
                     "totais": null,
                     "assinei": false,
                     "faltaram": [
                         "Beto Nunes",
                         "Diana Prado",
                         "Pessoa de Teste"
-                    ]
+                    ],
+                    "autorizacao": {
+                        "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                        "versao": 1
+                    }
                 },
                 "restrita": false,
                 "situacao": "a_fazer",
@@ -2804,6 +2871,142 @@
                 ],
                 "atualizado_em": "2026-12-28T14:00:00+00:00"
             }
+        },
+        "baixada16": {
+            "presenca": {
+                "meu": {
+                    "raca": null,
+                    "email": "carlos@exemplo.invalid",
+                    "idade": null,
+                    "genero": null,
+                    "telefone": "68 90000-0002"
+                },
+                "abre": "2026-12-28T14:15:00+00:00",
+                "gere": true,
+                "fecha": "2026-12-28T19:00:00+00:00",
+                "lista": [
+                    {
+                        "id": "00000000-0000-4000-9600-000000001601",
+                        "nome": "Ana Exemplo da Silva",
+                        "raca": "preta",
+                        "email": null,
+                        "idade": "30_50",
+                        "genero": "mulher_cis",
+                        "imagem": "sim",
+                        "origem": "qr",
+                        "de_onde": "Comunidade Lago do Amapá",
+                        "telefone": "68 90000-0001",
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:32:00+00:00",
+                        "compartilha": "sim"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001602",
+                        "nome": "Francisca Exemplo",
+                        "imagem": "nao",
+                        "origem": "qr",
+                        "de_onde": "Comunidade Lago do Amapá",
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:34:00+00:00",
+                        "compartilha": "nao"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001603",
+                        "nome": "José Exemplo Souza",
+                        "raca": "indigena",
+                        "email": null,
+                        "idade": "mais_50",
+                        "genero": "homem_cis",
+                        "imagem": "sim",
+                        "origem": "qr",
+                        "de_onde": "Colônia de Pescadores",
+                        "telefone": null,
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:36:00+00:00",
+                        "compartilha": "sim"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001604",
+                        "nome": "Marta Exemplo",
+                        "raca": "branca",
+                        "email": "marta@exemplo.invalid",
+                        "idade": "18_29",
+                        "genero": "nao_disse",
+                        "imagem": "sim",
+                        "origem": "qr",
+                        "de_onde": "Universidade Federal do Acre",
+                        "telefone": null,
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:38:00+00:00",
+                        "compartilha": "sim"
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001605",
+                        "nome": "Sebastião Exemplo",
+                        "imagem": null,
+                        "origem": "manual",
+                        "de_onde": "Ramal do Aquiri",
+                        "convidado": false,
+                        "assinada_em": "2026-12-28T14:40:00+00:00",
+                        "compartilha": null
+                    },
+                    {
+                        "id": "00000000-0000-4000-9600-000000001606",
+                        "nome": "Tiago Melo",
+                        "raca": "parda",
+                        "email": "tiago@exemplo.invalid",
+                        "idade": "30_50",
+                        "genero": "homem_cis",
+                        "imagem": "sim",
+                        "origem": "painel",
+                        "de_onde": "DEUC",
+                        "telefone": null,
+                        "convidado": true,
+                        "assinada_em": "2026-12-28T14:42:00+00:00",
+                        "compartilha": "sim"
+                    }
+                ],
+                "posso": true,
+                "termo": {
+                    "texto": "Autorizo a Secretaria de Estado do Meio Ambiente do Acre (SEMA) a usar, sem pagamento, fotos e vídeos desta reunião em que eu apareço.\n\nPara quê: relatórios e prestação de contas da Secretaria, e divulgação do trabalho no site, nas redes sociais e em materiais da SEMA.\n\nO que não será feito: venda, propaganda comercial ou de partido, nem uso que prejudique a minha honra ou a minha imagem.\n\nSe eu não autorizar, a minha presença é registrada do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nMeus dados são tratados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, art. 7º, I).",
+                    "versao": 1
+                },
+                "token": "exemplo16",
+                "estado": "aberta",
+                "imagem": true,
+                "perfil": true,
+                "totais": {
+                    "n": 4,
+                    "fora": 1,
+                    "raca": {
+                        "parda": 1,
+                        "preta": 1,
+                        "branca": 1,
+                        "indigena": 1
+                    },
+                    "idade": {
+                        "18_29": 1,
+                        "30_50": 2,
+                        "mais_50": 1
+                    },
+                    "genero": {
+                        "homem_cis": 2,
+                        "nao_disse": 1,
+                        "mulher_cis": 1
+                    }
+                },
+                "assinei": false,
+                "faltaram": [
+                    "Gilda Rocha",
+                    "Pessoa de Teste"
+                ],
+                "autorizacao": {
+                    "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                    "versao": 1
+                }
+            },
+            "exportado_em": "2026-12-28T15:00:00+00:00",
+            "exportado_por": "Pessoa de Teste"
         },
         "participante16": {
             "id": "00000000-0000-4000-9000-000000000016",
@@ -2914,6 +3117,7 @@
             "conversa": [
             ],
             "presenca": {
+                "meu": null,
                 "abre": "2026-12-28T14:15:00+00:00",
                 "gere": false,
                 "fecha": "2026-12-28T19:00:00+00:00",
@@ -2981,7 +3185,11 @@
                 "faltaram": [
                     "Gilda Rocha",
                     "Pessoa de Teste"
-                ]
+                ],
+                "autorizacao": {
+                    "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                    "versao": 1
+                }
             },
             "restrita": false,
             "situacao": "a_fazer",
@@ -3133,6 +3341,7 @@
             "conversa": [
             ],
             "presenca": {
+                "meu": null,
                 "abre": "2026-12-22T12:45:00+00:00",
                 "gere": false,
                 "fecha": "2026-12-22T16:00:00+00:00",
@@ -3165,7 +3374,11 @@
                 "faltaram": [
                     "Gilda Rocha",
                     "Pessoa de Teste"
-                ]
+                ],
+                "autorizacao": {
+                    "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
+                    "versao": 1
+                }
             },
             "restrita": false,
             "situacao": "a_fazer",
@@ -5041,7 +5254,7 @@
         ],
         "setores": [
             {
-                "id": "a6493fcf-f0b4-4c0a-a458-26e173bd7878",
+                "id": "2f70c3a8-75f2-4993-8e67-a5033c1bc8bf",
                 "nome": "Departamento de UCs",
                 "sigla": "DEUC"
             }
@@ -5106,7 +5319,7 @@
                 "para_pessoas": [
                 ],
                 "para_setores": [
-                    "a6493fcf-f0b4-4c0a-a458-26e173bd7878"
+                    "2f70c3a8-75f2-4993-8e67-a5033c1bc8bf"
                 ],
                 "retificado_por": null
             },
@@ -5135,7 +5348,7 @@
                 "para_pessoas": [
                 ],
                 "para_setores": [
-                    "a6493fcf-f0b4-4c0a-a458-26e173bd7878"
+                    "2f70c3a8-75f2-4993-8e67-a5033c1bc8bf"
                 ],
                 "retificado_por": null
             },

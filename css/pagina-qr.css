@@ -32,7 +32,12 @@
 .pr-campo { display: block; margin: 0 0 14px; } .pr-campo span { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; color: var(--txt); }
 .pr-campo :is(input, select) { display: block; width: 100%; min-height: 50px; padding: 0 12px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font: 400 16px/1.4 var(--font-sans); } .pr-campo input::placeholder { color: var(--txt-2); opacity: 1; }
 .pr-grupo { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; } .pr-grupo legend { margin-bottom: 8px; padding: 0; font-size: 17px; font-weight: 650; } .pr-grupo details { margin-bottom: 4px; font-size: 14px; line-height: 1.55; } .pr-grupo summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--pri-600); text-decoration: underline; cursor: pointer; } .pr-grupo details p { white-space: pre-line; }
-.pr-marca { display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 16px; } .pr-marca input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--pri-600); } .pr .pr-aviso { margin: 14px 0 0; }
+.pr-chips { display: flex; flex-wrap: wrap; gap: 8px; } .pr-chips label { position: relative; display: flex; cursor: pointer; }
+.pr-chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }   /* o toque e o foco são do botão de verdade */
+.pr-chips span { display: flex; align-items: center; justify-content: center; min-width: 64px; min-height: 48px; padding: 6px 14px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font-weight: 500; line-height: 1.3; }
+.pr-chips input:checked + span { border-color: var(--pri-700); background: var(--pri-700); color: var(--no-pri); }
+.pr-chips input:focus-visible + span { outline: 3px solid var(--pri-600); outline-offset: 2px; }
+.pr .pr-nao { margin: 10px 0 0; } .pr .pr-aviso { margin: 14px 0 0; }
 .pr .pr-erro { min-height: 24px; margin: 8px 0 0; color: var(--erro); font-weight: 600; font-size: 15px; }
 .pr-pe { display: flex; gap: 10px; margin-top: 8px; } .pr-pe .btn { flex: 1; }
 .pr .pr-dica { font-size: 14px; } .pr .pr-centro { padding: 48px 0; text-align: center; } .pr-fim p:last-child { margin: 0; }

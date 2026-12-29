@@ -1,4 +1,5 @@
 -- O que o Painel de Tarefas usa além do que o Pulso já montou: organograma com chefia, credenciamento, assuntos e arquivos.
+ALTER TABLE usuarios ADD COLUMN email text, ADD COLUMN telefone text;   -- a lista de presença já vem preenchida com eles
 CREATE TABLE usuario_lotacoes (usuario_id uuid, unidade_org_id uuid, principal boolean DEFAULT true);
 CREATE TABLE cargos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), unidade_org_id uuid, ativo boolean DEFAULT true);
 CREATE TABLE cargo_ocupacoes (cargo_id uuid, usuario_id uuid, data_inicio date DEFAULT current_date - 30, data_fim date);

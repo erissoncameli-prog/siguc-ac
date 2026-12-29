@@ -74,7 +74,7 @@ CREATE FUNCTION as_(q text) RETURNS void LANGUAGE sql AS $$ SELECT set_config('t
 CREATE FUNCTION reuniao(de int, titulo text, com int[], dados jsonb, mais jsonb DEFAULT '{}') RETURNS uuid LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(de);
   RETURN tarefa_criar(jsonb_build_object('titulo', titulo, 'tipo', 'reuniao', 'dados', dados, 'observadores', (SELECT jsonb_agg(p(x) ORDER BY o) FROM unnest(com) WITH ORDINALITY z(x, o))) || mais); END $$;
 CREATE FUNCTION responde(q int, t int, r text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(q), tarefa_responder(n(t), r); END $$;
-CREATE FUNCTION assina(t int, nome text, de text, mais jsonb DEFAULT '{}') RETURNS void LANGUAGE sql AS $$ SELECT presenca_publica_assinar((SELECT token FROM presenca_listas WHERE tarefa_id = n(t)), jsonb_build_object('nome', nome, 'de_onde', de) || mais) $$;
+CREATE FUNCTION assina(t int, nome text, de text, mais jsonb DEFAULT '{}') RETURNS void LANGUAGE sql AS $$ SELECT presenca_publica_assinar((SELECT token FROM presenca_listas WHERE tarefa_id = n(t)), jsonb_build_object('nome', nome, 'de_onde', de, 'compartilha', true, 'autorizacao', 1) || mais) $$;
 
 -- 14 marcada, sou eu que organizo · 15 fui chamado e falta responder · 16 acontecendo agora, com perfil e imagem · 17 terminou e falta escrever o que foi decidido · 18 realizada · 19 e 20 nasceram da 18
 SELECT as_('2026-12-14 09:00-05') \g /dev/null
@@ -84,21 +84,23 @@ SELECT reuniao(5, 'Combinar a soltura dos filhotes de quelônio', '{2,6}', '{"di
 SELECT reuniao(2, 'Oficina do plano de manejo da APA Lago do Amapá', '{3,4}', '{"dia": "2026-12-28", "hora": "09:30", "ate": "12:00", "formato": "Presencial", "local": "Associação de Moradores"}', uc(1)) \g /dev/null
 SELECT responde(3, 16, 'vou'), responde(4, 16, 'vou'), eu(2), presenca_perguntas(n(16), true, true) \g /dev/null
 SELECT reuniao(2, 'Acertar a escala de fim de ano', '{3,4}', '{"dia": "2026-12-22", "hora": "08:00", "ate": "09:00", "formato": "Presencial", "local": "Sala do DEUC"}') \g /dev/null
+UPDATE usuarios SET email = 'carlos@exemplo.invalid', telefone = '68 90000-0002' WHERE id = p(2);
+SELECT presenca_perguntas(n(17), false, false) \g /dev/null
 SELECT reuniao(1, 'Reunião de dezembro da DIMA', '{2,5}', '{"dia": "2026-12-15", "hora": "10:00", "ate": "11:30", "formato": "Dos dois jeitos", "local": "Sala da diretoria", "link": "https://meet.google.com/xyz-abcd-efg", "pauta": "Fechamento do ano"}') \g /dev/null
-SELECT responde(2, 18, 'vou'), responde(5, 18, 'vou') \g /dev/null
+SELECT responde(2, 18, 'vou'), responde(5, 18, 'vou'), eu(1), presenca_perguntas(n(18), false, false) \g /dev/null
 SELECT as_('2026-12-15 10:10-05') \g /dev/null
-SELECT eu(1), presenca_assinar(n(18)), eu(2), presenca_assinar(n(18)) \g /dev/null
+SELECT eu(1), presenca_assinar(n(18), '{"compartilha": false, "autorizacao": 1}'), eu(2), presenca_assinar(n(18), '{"compartilha": true, "autorizacao": 1, "email": "carlos@exemplo.invalid", "telefone": "68 90000-0002"}') \g /dev/null
 SELECT as_('2026-12-15 11:40-05') \g /dev/null
 SELECT faz(1, 18, 'concluir', E'1. O relatório anual fecha dia 28.\n2. O DEUC pede ao INCRA a base dos assentamentos.\n3. Nova reunião em janeiro.') \g /dev/null
 SELECT nova(2, 'Pedir ao INCRA a base dos assentamentos', '{3}', jsonb_build_object('tipo', 'diligencia', 'prazo', '2027-01-11', 'origem', n(18), 'dados', '{"destinatario": "INCRA, Superintendência do Acre", "documento": "Ofício 214/2026"}'::jsonb)) \g /dev/null
 SELECT reuniao(1, 'Reunião de janeiro da DIMA', '{2,5}', '{"dia": "2027-01-19", "hora": "10:00", "formato": "Presencial", "local": "Sala da diretoria"}', jsonb_build_object('origem', n(18))) \g /dev/null
 SELECT responde(2, 20, 'vou') \g /dev/null
 SELECT as_('2026-12-22 08:05-05') \g /dev/null
-SELECT eu(3), presenca_assinar(n(17)), assina(17, 'Raimundo Exemplo', 'Associação de Moradores') \g /dev/null
+SELECT eu(3), presenca_assinar(n(17), '{"compartilha": true, "autorizacao": 1}'), assina(17, 'Raimundo Exemplo', 'Associação de Moradores') \g /dev/null
 SELECT as_('2026-12-28 09:40-05') \g /dev/null
-SELECT eu(3), presenca_assinar(n(16), jsonb_build_object('sexo', 'homem', 'raca', 'parda', 'idade', '30_44', 'imagem', true, 'termo', 1)) \g /dev/null
-SELECT assina(16, nome, de, jsonb_build_object('sexo', s, 'raca', r, 'idade', i, 'imagem', im, 'termo', 1, 'contato', ct)) FROM (VALUES ('Ana Exemplo da Silva', 'Comunidade Lago do Amapá', 'mulher', 'preta', '45_59', true, '68 90000-0001'), ('Francisca Exemplo', 'Comunidade Lago do Amapá', 'mulher', 'parda', '60_mais', false, ''),
-  ('José Exemplo Souza', 'Colônia de Pescadores', 'homem', 'indigena', '45_59', true, ''), ('Marta Exemplo', 'Universidade Federal do Acre', 'mulher', 'branca', '30_44', true, 'marta@exemplo.invalid')) z(nome, de, s, r, i, im, ct) \g /dev/null
+SELECT eu(3), presenca_assinar(n(16), jsonb_build_object('genero', 'homem_cis', 'raca', 'parda', 'idade', '30_50', 'imagem', true, 'termo', 1, 'compartilha', true, 'autorizacao', 1, 'email', 'tiago@exemplo.invalid')) \g /dev/null
+SELECT assina(16, nome, de, jsonb_build_object('genero', g, 'raca', r, 'idade', i, 'imagem', im, 'termo', 1, 'compartilha', cp, 'telefone', fone, 'email', email)) FROM (VALUES ('Ana Exemplo da Silva', 'Comunidade Lago do Amapá', 'mulher_cis', 'preta', '30_50', true, true, '68 90000-0001', ''), ('Francisca Exemplo', 'Comunidade Lago do Amapá', 'mulher_cis', 'parda', 'mais_50', false, false, '68 90000-0003', ''),
+  ('José Exemplo Souza', 'Colônia de Pescadores', 'homem_cis', 'indigena', 'mais_50', true, true, '', ''), ('Marta Exemplo', 'Universidade Federal do Acre', 'nao_disse', 'branca', '18_29', true, true, '', 'marta@exemplo.invalid')) z(nome, de, g, r, i, im, cp, fone, email) \g /dev/null
 SELECT eu(2), presenca_incluir(n(16), '{"nome": "Sebastião Exemplo", "de_onde": "Ramal do Aquiri"}') \g /dev/null
 SELECT as_('') \g /dev/null
 CREATE TABLE termos_ab AS SELECT jsonb_build_object('aberta', presenca_publica((SELECT token FROM presenca_listas WHERE tarefa_id = n(16))), 'antes', presenca_publica((SELECT token FROM presenca_listas WHERE tarefa_id = n(14))), 'encerrada', presenca_publica((SELECT token FROM presenca_listas WHERE tarefa_id = n(17)))) j;
@@ -133,6 +135,8 @@ CREATE FUNCTION comunicado(q int, i int) RETURNS jsonb LANGUAGE plpgsql AS $$ BE
 CREATE TABLE agenda AS SELECT jsonb_build_object('participante16', visto(3, 16), 'participante17', visto(3, 17)) j;
 SELECT eu(2) \g /dev/null
 UPDATE agenda SET j = j || jsonb_build_object('lista', tarefas_lista(), 'detalhes', (SELECT jsonb_object_agg(id, tarefa_detalhe(id)) FROM tarefas WHERE numero > 13), 'publica', (SELECT x.j FROM termos_ab x));
+-- só o que muda do detalhe para o arquivo
+UPDATE agenda SET j = j || jsonb_build_object('baixada16', (SELECT jsonb_build_object('presenca', x->'presenca', 'exportado_por', x->'exportado_por', 'exportado_em', x->'exportado_em') FROM presenca_exportar(n(16), 'pdf') x));
 CREATE TABLE avisos_ AS SELECT comunicados_lista() || jsonb_build_object('detalhes', (SELECT jsonb_object_agg(i, comunicado_abrir(c(i))) FROM generate_series(1, 6) i)) j;
 \pset format unaligned
 \pset tuples_only on
