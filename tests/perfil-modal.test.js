@@ -158,8 +158,9 @@ test('trocar a foto chama a RPC perfil_atualizar_foto, nunca UPDATE direto em us
     const file = new File([blob], 'foto.png', { type: 'image/png' });
     const dt = new DataTransfer(); dt.items.add(file);
     document.getElementById('pf-file').files = dt.files;
-    await perfilFotoEscolhida(document.getElementById('pf-file'));
+    perfilFotoEscolhida(document.getElementById('pf-file'));   // sem await: espera a pessoa usar a foto
   });
+  await page.getByRole('button', { name: 'Usar esta foto' }).click();
 
   // procura pelo nome: o sino do topo (js/sino.js) também chama o banco ao abrir a tela
   await expect.poll(() => chamadas.rpcs.filter(r => r.nome === 'perfil_atualizar_foto').length).toBeGreaterThan(0);

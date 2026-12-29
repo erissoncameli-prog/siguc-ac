@@ -71,7 +71,7 @@ function fmoTela(el, acoes, eu) {
     },
     linha: m => ({ titulo: m.nome, meta: esc([FMO_VINCULO[m.vinculo], fveSetor(m.setor_id).sigla].filter(Boolean).join(' · ')), sit: fmoPendencia(m) === 'acesso' ? 'Sem acesso ao app' : fmoPendencia(m) === 'fora' ? (m.ativo ? 'Inativo' : 'Retirado do cadastro') : fmoFrase(m), nivel: FMO_COR[fmoPendencia(m)], extra: m.status === 'ativo' ? '' : esc(FMO_SITUACAO[m.status]) }),
     titulo: m => m.nome, sub: m => esc([FMO_VINCULO[m.vinculo], m.matricula && 'matrícula ' + m.matricula, fveSetor(m.setor_id).sigla].filter(Boolean).join(' · ')), sit: m => [FMO_PENDENCIA[fmoPendencia(m)].rotulo, FMO_COR[fmoPendencia(m)]],
-    foto: m => FVE.edita ? cadFotoHTML({ nome: m.nome }) : '', aoDesenhar: f => { const m = FVE.T.motoristas.det; if (FVE.edita) cadFotoLigar(f, { url: m.foto_url, certo: m.usuario_id ? '' : 'Foto trocada.' }, b => fmoFoto(m, b), () => fveCarregar(m.id)) },
+    foto: m => FVE.edita ? cadFotoHTML({ nome: m.nome }) : '', aoDesenhar: f => { const m = FVE.T.motoristas.det; if (FVE.edita) cadFotoLigar(f, { nome: m.nome, url: m.foto_url, certo: m.usuario_id ? '' : 'Foto trocada.' }, x => fmoFoto(m, x), () => fveCarregar(m.id)) },
     passo: fmoPasso, corpo: fmoCorpo, acao: fmoAcao, clique: ev => { if (ev.target.closest('[data-fmo-todos]')) fmoTodosAcessos() },
   })
 }
@@ -128,16 +128,8 @@ async function fmoAcao(acao, m, botao) {
   }
 }
 // Quem tem conta: a foto é a da conta e vale em todos os apps. Sem conta: fica só no cadastro do motorista.
-async function fmoFoto(m, blob) {
-  if (m.usuario_id) return cadFotoDaConta(m.usuario_id, blob)
-  let url = null
-  if (blob) {
-    const caminho = `${m.id}/${Date.now()}.jpg`, { error } = await db.storage.from('frota-motoristas').upload(caminho, blob, { contentType: 'image/jpeg' })
-    if (error) return { error }
-    url = db.storage.from('frota-motoristas').getPublicUrl(caminho).data.publicUrl
-  }
-  return cadTabela('frota_motoristas', m, { foto_url: url })
-}
+const fmoFoto = (m, foto) => m.usuario_id ? cadFotoDaConta(m.usuario_id, foto, m.foto_url)
+  : cadFotoGravar('frota-motoristas', `${m.id}/${Date.now()}`, foto, url => cadTabela('frota_motoristas', m, { foto_url: url }), m.foto_url)
 async function fmoTodosAcessos() {
   const l = fmoSemAcesso(), sem = l.filter(m => !m.cpf).length
   if (!(await sigucConfirmar({ titulo: 'Criar acesso ao app', texto: `${l.length === 1 ? '1 motorista vai' : `${l.length} motoristas vão`} receber acesso pelo CPF, com senha provisória criada pelo sistema.${sem ? `\n\n${imtQtd(sem, 'está', 'estão')} sem CPF no cadastro e ${sem === 1 ? 'fica' : 'ficam'} de fora.` : ''}`, ok: 'Criar' }))) return

@@ -176,7 +176,7 @@ async function abrIniciar() {
     completar: async p => { const r = await db.from('brigadistas').select('*,conta:usuarios!brigadistas_usuario_id_fkey(ativo,email)').eq('id', p.id).maybeSingle(); return { data: r.data, error: r.error } },
     titulo: p => p.nome_completo, sub: p => esc([abrFuncao(p.funcao), abrNome(p.brigada_id)].join(' · ')),
     sit: p => ({ sem: ['Sem acesso ao app', 'erro'], vencido: ['Contrato terminado', 'alerta'], ativo: ['Em atividade', 'feito'], parado: [ABR_SITUACAO[p.status], 'alerta'], encerrado: ['Encerrado', 'neutro'] })[abrVezPessoa(p)],
-    foto: p => cadFotoHTML({ nome: p.nome_completo }), aoDesenhar: f => { const p = T.pessoas.det; cadFotoLigar(f, { url: p.foto_url, certo: p.usuario_id ? '' : 'Foto trocada.' }, b => abrFoto(p, b), () => abrCarregar(p.id)) },
+    foto: p => cadFotoHTML({ nome: p.nome_completo }), aoDesenhar: f => { const p = T.pessoas.det; cadFotoLigar(f, { nome: p.nome_completo, url: p.foto_url, certo: p.usuario_id ? '' : 'Foto trocada.' }, x => abrFoto(p, x), () => abrCarregar(p.id)) },
     passo: abrPessoaPasso, corpo: abrPessoaCorpo, acao: abrPessoaAcao, clique: ev => { if (ev.target.closest('[data-abr-todos]')) abrTodosAcessos() } })
   T.diario = cadTela({ ...comum, id: 'abrd', el: onde('diario'), chave: 'siguc_brigadas_diario_tela', um: 'atividade', varios: 'atividades', fem: true, buscar: 'Buscar atividade ou lugar…', vazia: 'Nenhuma atividade lançada. Use para o que não veio pelo app: treinamento, reunião, manutenção.',
     def: abrDefs.diario, lista: () => ABR.diario, agrupar: { brigada: 'Brigada', tipo: 'Tipo' }, novo: { rotulo: 'Lançar atividade', abrir: () => abrDiarioForm() },
@@ -319,16 +319,8 @@ async function abrPessoaAcao(acao, p) {
   }
 }
 // Quem tem conta: a foto é a da conta e vale em todos os apps. Sem conta: fica só no cadastro do brigadista.
-async function abrFoto(p, blob) {
-  if (p.usuario_id) return cadFotoDaConta(p.usuario_id, blob)
-  let url = null
-  if (blob) {
-    const caminho = `${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`, { error } = await db.storage.from('brigadistas').upload(caminho, blob, { contentType: 'image/jpeg' })
-    if (error) return { error }
-    url = db.storage.from('brigadistas').getPublicUrl(caminho).data.publicUrl
-  }
-  return cadTabela('brigadistas', p, { foto_url: url })
-}
+const abrFoto = (p, foto) => p.usuario_id ? cadFotoDaConta(p.usuario_id, foto, p.foto_url)
+  : cadFotoGravar('brigadistas', `${Date.now()}_${Math.random().toString(36).slice(2)}`, foto, url => cadTabela('brigadistas', p, { foto_url: url }), p.foto_url)
 async function abrTodosAcessos() {
   const n = abrSemAcesso().length
   if (!(await sigucConfirmar({ titulo: 'Criar acesso ao app', texto: `${n === 1 ? '1 pessoa ativa vai' : `${n} pessoas ativas vão`} receber acesso, com senha provisória criada pelo sistema.`, ok: 'Criar' }))) return

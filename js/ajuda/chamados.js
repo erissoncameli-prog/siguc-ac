@@ -68,7 +68,7 @@
         { slug: 'chamado-painel', titulo: 'Ler o painel da TI', icone: 'bar-chart', versao: 1, soMostrar: true, requer: SO_TI, passos: [
           { titulo: 'O que pede atenção', alvo: '.re-atencao', dentro: PAINEL, texto: 'É sempre sobre agora, seja qual for o período. Clique num número para ver quais são, na lista do fim da página.' },
           { titulo: 'O período', alvo: '[data-chp-f="per"]', dentro: PAINEL, texto: '**Chegaram** conta pelo dia do pedido. Prazo, tempo e nota contam pelo dia em que ficou pronto.' },
-          { titulo: 'Os quatro números', alvo: '.re-kpis', dentro: PAINEL, texto: '**Para resolver** é o tempo do meio: metade dos chamados levou menos que isso. Só conta o expediente, sem o que ficou parado esperando alguém.' },
+          { titulo: 'Quanto tempo leva', alvo: '.re-kpis .kpi-card:nth-child(3)', dentro: PAINEL, texto: '**Para resolver** é o tempo do meio: metade dos chamados levou menos que isso. Só conta o expediente, sem o que ficou parado esperando alguém.' },
           { titulo: 'Compare', alvo: '.chp-seg', dentro: PAINEL, texto: 'Por assunto, setor, prioridade, quem atendeu ou como pediram. O clique num nome filtra a página toda, e outro clique desfaz.' },
           { titulo: 'O que mais quebra', alvo: '.chp-equips', dentro: PAINEL, texto: 'Equipamento que volta muitas vezes pode valer a troca. A ficha mostra o que já foi feito nele.' },
           { titulo: 'Para levar adiante', alvo: '[data-chp="baixar"]', dentro: PAINEL, texto: 'O PDF serve para enviar; o Excel, para fazer outras contas. Nenhum dos dois leva o nome de quem pediu.' },

@@ -125,16 +125,12 @@ const SRV_CAMPOS = [
 ]
 const srvRpc = async (fn, p) => { const { data, error } = await db.rpc(fn, p); return { data, error: error && { message: String(error.message || error).replace(/^servidores:\s*/, '') } } }
 async function srvApagarArquivo(url) {
-  const r = url && fotoRef(url)
-  if (!r) return
-  const { error } = await db.storage.from(r.bucket).remove([r.path])
-  if (error) toast('A foto saiu do organograma, mas o arquivo antigo não foi apagado. Avise quem cuida do sistema.', 'warning')
+  if ((await fotoApagar(url)).error) toast('A foto saiu do organograma, mas o arquivo antigo não foi apagado. Avise quem cuida do sistema.', 'warning')
 }
-async function srvEnviarFoto(s, blob) {
-  const caminho = `${s.id}/${Date.now()}.jpg`, up = await db.storage.from('servidores').upload(caminho, blob, { contentType: 'image/jpeg', upsert: false })
-  if (up.error) return { error: up.error }
-  const url = db.storage.from('servidores').getPublicUrl(caminho).data.publicUrl, r = await srvRpc('servidor_foto', { p_id: s.id, p_url: url, p_autorizou: true })
-  await srvApagarArquivo(r.error ? url : r.data)
+async function srvEnviarFoto(s, p) {
+  let antes = null
+  const r = await fotoGuardar('servidores', `${s.id}/${Date.now()}`, p, async url => { const x = await srvRpc('servidor_foto', { p_id: s.id, p_url: url, p_autorizou: true }); antes = x.data; return x })
+  if (!r.error) await srvApagarArquivo(antes)
   return r
 }
 
@@ -146,7 +142,7 @@ function srvTela(comum, el) {
     mais: e => b(e, 'planilha', 'upload', 'Trazer planilha') + (EST.serv.length ? b(e, 'fotos', 'camera', 'Várias fotos') : ''), clique: ev => { const x = ev.target.closest('[data-srv]'); if (x) ({ planilha: srvPlanilha, fotos: srvFotos })[x.dataset.srv]() },
     linha: s => ({ titulo: s.nome, meta: esc([s.funcao, srvSigla(s)].filter(Boolean).join(' · ')), sit: SRV_SIT[srvSit(s)].curto || SRV_SIT[srvSit(s)].rotulo, nivel: { conta: 'alerta', setor: 'erro', ok: 'feito', ligado: 'info' }[srvSit(s)] || 'neutro', extra: s.chefia ? 'Chefia' : '' }),
     foto: s => s.ativo ? cadFotoHTML({ nome: s.nome }) : '',
-    aoDesenhar: f => { const s = EST.T.servidores.det; if (s && s.ativo) cadFotoLigar(f, { url: s.foto_url, certo: 'Foto guardada. Já aparece no organograma.' }, async blob => await srvAutorizou() ? srvEnviarFoto(s, blob) : { error: 'falta a autorização da pessoa.' }, () => estCarregar(s.id)) },
+    aoDesenhar: f => { const s = EST.T.servidores.det; if (s && s.ativo) cadFotoLigar(f, { nome: s.nome, url: s.foto_url, certo: 'Foto guardada. Já aparece no organograma.' }, async p => await srvAutorizou() ? srvEnviarFoto(s, p) : { error: 'falta a autorização da pessoa.' }, () => estCarregar(s.id)) },
     titulo: s => s.nome, sub: s => esc([s.funcao, srvSigla(s)].filter(Boolean).join(' · ')), sit: s => [SRV_SIT[srvSit(s)].um || SRV_SIT[srvSit(s)].rotulo, { conta: 'alerta', setor: 'erro', ok: 'feito', ligado: 'info' }[srvSit(s)] || 'neutro'], passo: srvPasso, corpo: srvCorpo, acao: srvAcao })
 }
 const srvAutorizou = () => sigucConfirmar({ titulo: 'A pessoa autorizou?', texto: 'A foto aparece no organograma para quem usa o Sigabio. Ela é opcional: envie só com a autorização da pessoa.', ok: 'Autorizou, enviar' })
@@ -281,29 +277,40 @@ function srvFotos() {
     fotos.forEach((f, i) => { const e = q(`[data-srv-foto="${i}"]`), p = pessoa(f); if (!e) return
       e.className = f.foi ? 'foi' : ''
       e.querySelector('p').textContent = f.erro || (f.foi ? 'Enviada' : repetida(f) ? 'Esta pessoa já está em outra foto' : p && p.foto ? 'Troca a foto que já existe' : f.de && f.achei === f.de ? 'Reconheci pelo nome do arquivo' : f.de ? '' : f.tinha ? `${f.tinha} já tem foto. Escolha o nome para trocar.` : 'De quem é esta foto?')
-      e.querySelector('p').classList.toggle('imt-erro', !!f.erro || !!repetida(f)); if (f.foi) e.querySelector('select').disabled = true })
+      e.querySelector('p').classList.toggle('imt-erro', !!f.erro || !!repetida(f)); if (f.foi) e.querySelectorAll('select, button').forEach(x => { x.disabled = true }) })
   }
-  const desenhar = () => { q('#srv-f-lista').innerHTML = fotos.map((f, i) => `<div data-srv-foto="${i}">${f.url ? `<img src="${f.url}" alt="">` : '<span class="srv-sem"></span>'}<div><small>${esc(f.nome)}</small><select class="form-control" aria-label="Pessoa da foto ${esc(f.nome)}"${f.blob ? '' : ' disabled'}><option value="">Ninguém: não enviar</option>${gente.map(g => `<option value="${esc(g.v)}"${g.v === f.de ? ' selected' : ''}>${esc(g.nome)} (${esc(g.sigla)})${g.foto ? ' · já tem foto' : ''}</option>`).join('')}</select><p></p></div></div>`).join(''); conta() }
+  const desenhar = () => { q('#srv-f-lista').innerHTML = fotos.map((f, i) => `<div data-srv-foto="${i}">${f.url ? `<img src="${f.url}" alt="">` : '<span class="srv-sem"></span>'}<div><small>${esc(f.nome)}</small><select class="form-control" aria-label="Pessoa da foto ${esc(f.nome)}"${f.pacote ? '' : ' disabled'}><option value="">Ninguém: não enviar</option>${gente.map(g => `<option value="${esc(g.v)}"${g.v === f.de ? ' selected' : ''}>${esc(g.nome)} (${esc(g.sigla)})${g.foto ? ' · já tem foto' : ''}</option>`).join('')}</select><p></p>${f.pacote ? `<button type="button" class="btn btn-sm btn-secondary" data-srv-ajustar="${i}" aria-label="Ajustar a posição da foto ${esc(f.nome)}">Ajustar posição</button>` : ''}</div></div>`).join(''); conta() }
+  const enquadrar = (f, p) => { f.pacote = p; if (f.url) URL.revokeObjectURL(f.url); f.url = URL.createObjectURL(p.foto) }
   j.ok.disabled = true
   q('#srv-fotos').addEventListener('change', async ev => {
     const novos = [...ev.target.files]
     ev.target.value = ''
     q('#srv-f-resumo').textContent = 'Abrindo as fotos…'
     for (const arq of novos.slice(0, 200 - fotos.length)) {
-      const blob = await avatarFotoReduzir(arq, 512), leu = blob !== arq, g = leu && srvFotoDe(arq.name, gente)
+      const lida = await fotoDeArquivo(arq), leu = !lida.erro, g = leu && srvFotoDe(arq.name, gente)
       // quem já tem foto não é trocado sozinho: a pessoa pode ter escolhido a dela
       const de = g && !g.foto ? g.v : ''
-      fotos.push({ nome: arq.name, blob: leu ? blob : null, url: leu ? URL.createObjectURL(blob) : '', de, achei: de, tinha: g && g.foto ? g.nome : '', erro: leu ? '' : 'Não abriu. Salve como JPG ou PNG e tente de novo.' })
+      const f = { nome: arq.name, pacote: null, url: '', de, achei: de, tinha: g && g.foto ? g.nome : '', erro: lida.erro || '' }
+      if (leu) enquadrar(f, await fotoPacote(lida))
+      fotos.push(f)
     }
     desenhar()
   })
   q('#srv-f-lista').addEventListener('change', ev => { const f = fotos[ev.target.closest('[data-srv-foto]').dataset.srvFoto]; f.de = ev.target.value; f.erro = ''; conta() })
+  q('#srv-f-lista').addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-srv-ajustar]'), i = b && b.dataset.srvAjustar, f = b && fotos[i]
+    if (!f || f.foi) return
+    const p = await fotoAjustar(await fotoDePacote(f.pacote), { nome: (pessoa(f) || {}).nome })
+    if (!p) return
+    enquadrar(f, p)
+    q(`[data-srv-foto="${i}"] img`).src = f.url
+  })
   q('#srv-f-ok').addEventListener('change', conta)
   j.ok.addEventListener('click', async () => {
     const l = prontas(), volta = btnEspera(j.ok)
     let feitas = 0
     const fila = [...l], um = async () => { for (let f; (f = fila.shift());) {
-      const p = pessoa(f), r = await Promise.resolve(p.conta ? cadFotoDaConta(p.id, f.blob) : srvEnviarFoto(p, f.blob)).catch(e => ({ error: e }))
+      const p = pessoa(f), r = await Promise.resolve(p.conta ? cadFotoDaConta(p.id, f.pacote, p.foto) : srvEnviarFoto(p, f.pacote)).catch(e => ({ error: e }))
       if (r.error) f.erro = 'Não foi: ' + (r.error.message || r.error); else { f.foi = true; f.erro = ''; feitas++ }
       q('#srv-f-resumo').textContent = `Enviando: ${feitas} de ${l.length}`
     } }
