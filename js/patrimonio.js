@@ -1,4 +1,4 @@
-// Patrimônio — rótulos, grupos, frases e contas (puros, sem tela nem banco). Prefixo pat. Migration 460.
+// Patrimônio — rótulos, grupos, frases e contas (puros, sem tela nem banco). Prefixo pat. Migration 463.
 // Quem vê e quem pode o quê vêm prontos do banco (_pat_papel, pat_bem.pode): aqui só se escreve.
 
 const PAT_VEZ = {

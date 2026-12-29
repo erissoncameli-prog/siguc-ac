@@ -1,4 +1,4 @@
-// Patrimônio — Meus bens: o que a pessoa tem para aceitar, o que está com ela e o que já devolveu. Prefixo pam. Migration 460.
+// Patrimônio — Meus bens: o que a pessoa tem para aceitar, o que está com ela e o que já devolveu. Prefixo pam. Migration 463.
 // Pensada para o celular: é aonde o sino leva. Aceitar pede a senha dela na hora (js/reautenticar.js), e o banco confere.
 const PAM = { d: null }
 

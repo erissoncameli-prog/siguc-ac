@@ -1,4 +1,4 @@
--- 460 — Patrimônio: cadastro de bens ligado aos projetos, entrega e devolução (29/12/2026). Veio do DIMA (mesmo autor). Regras em docs/patrimonio/plano.md.
+-- 463 — Patrimônio: cadastro de bens ligado aos projetos, entrega e devolução (29/12/2026). Veio do DIMA (mesmo autor). Regras em docs/patrimonio/plano.md.
 --
 -- DUAS LIGAÇÕES DO BEM COM PROJETO (decisão do dono), que nunca se misturam:
 --   · "comprado": quem pagou. Uma só por bem, com o item do plano. Não muda; só a chefia corrige, com motivo.
@@ -246,9 +246,11 @@ VALUES ('patrimonio', 'Patrimônio', 'Patrimônio', 'patrimonio', '../pages/patr
 INSERT INTO perfil_permissoes_padrao (perfil, modulo_id, nivel)
 SELECT v.perfil::perfil_usuario, m.id, v.nivel::nivel_acesso FROM modulos m CROSS JOIN (VALUES ('super_admin', 'editar'), ('secretario', 'visualizar')) AS v(perfil, nivel)
  WHERE m.chave = 'patrimonio' ON CONFLICT (perfil, modulo_id) DO NOTHING;
-INSERT INTO modulo_unidades (modulo_id, unidade_org_id, nivel_concedido)
-SELECT m.id, u.id, 'editar' FROM modulos m, unidades_organizacionais u WHERE m.chave = 'patrimonio' AND u.sigla = 'DAF'
-   AND NOT EXISTS (SELECT 1 FROM modulo_unidades x WHERE x.modulo_id = m.id AND x.unidade_org_id = u.id);
+-- A DAF pode ter mudado de sigla (reforma do organograma, 462): vale também a sigla anterior. Sem achar, para aqui.
+DO $$ DECLARE v uuid := (SELECT id FROM unidades_organizacionais u WHERE ativo AND (sigla = 'DAF' OR to_jsonb(u)->'anteriores' ? 'DAF') ORDER BY sigla = 'DAF' DESC LIMIT 1); BEGIN
+  IF v IS NULL THEN RAISE EXCEPTION '463: não achei a Diretoria de Administração (DAF) no organograma'; END IF;
+  INSERT INTO modulo_unidades (modulo_id, unidade_org_id, nivel_concedido) SELECT m.id, v, 'editar' FROM modulos m WHERE m.chave = 'patrimonio' AND NOT EXISTS (SELECT 1 FROM modulo_unidades x WHERE x.modulo_id = m.id AND x.unidade_org_id = v);
+END $$;
 
 -- ── Peças internas (sem EXECUTE para ninguém) ───────────────
 CREATE OR REPLACE FUNCTION _pat_hoje() RETURNS date LANGUAGE sql STABLE SET search_path = public AS $$ SELECT (now() AT TIME ZONE 'America/Rio_Branco')::date $$;
@@ -939,7 +941,7 @@ END $$;
 -- ── Sino: o aviso leva ao bem ou ao termo ───────────────────
 DO $$ DECLARE d text := pg_get_functiondef('public.sino_resumo(integer)'::regprocedure); BEGIN
   IF d LIKE '%termo_id%' THEN RETURN; END IF;
-  IF d NOT LIKE '%''comunicado_id'', m.meta->>''comunicado_id'')%' THEN RAISE EXCEPTION '460: sino_resumo não é a que esta migration conhece'; END IF;
+  IF d NOT LIKE '%''comunicado_id'', m.meta->>''comunicado_id'')%' THEN RAISE EXCEPTION '463: sino_resumo não é a que esta migration conhece'; END IF;
   EXECUTE replace(d, '''comunicado_id'', m.meta->>''comunicado_id'')', '''comunicado_id'', m.meta->>''comunicado_id'', ''bem_id'', m.meta->>''bem_id'', ''termo_id'', m.meta->>''termo_id'')');
 END $$;
 
@@ -959,5 +961,5 @@ SELECT 'TRAT-031', 'Patrimônio: guarda de bens', 'nucleo', ARRAY['pat_bens', 'p
   'coleta_direta', 'Cadastrado pelo gestor do patrimônio; aceite e devolução feitos pela própria pessoa.', false, false, false,
   'Uso interno: a própria pessoa, o setor dela, quem cuida do projeto que comprou o bem, o gestor do patrimônio e o Super Admin. A relação de bens de um projeto pode ir ao financiador, sem nome de pessoa. Operadores: Supabase e Vercel.', true,
   'Enquanto o bem existir e pelo prazo da prestação de contas do projeto.',
-  'Migration 460. Nenhuma leitura direta das tabelas; nota e fotos em bucket privado. A etiqueta não leva nome nem valor.'
+  'Migration 463. Nenhuma leitura direta das tabelas; nota e fotos em bucket privado. A etiqueta não leva nome nem valor.'
 WHERE NOT EXISTS (SELECT 1 FROM lgpd_tratamentos WHERE codigo = 'TRAT-031');

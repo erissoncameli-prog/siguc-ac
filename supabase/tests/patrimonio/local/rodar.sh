@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o Patrimônio (migration 460) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa o Patrimônio (migration 463) num Postgres 16 local e descartável. Nada toca a produção.
 # rodar.sh --exemplo > tests/fixtures/patrimonio.json refaz os dados inventados dos testes de tela.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -14,7 +14,7 @@ export PGOPTIONS="-c client_min_messages=warning"
 for m in 448_tarefas 450_tarefas_atividades 451_reunioes_presenca 452_comunicados; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/00_stub.sql" -f "$M/384_fundo_amazonia.sql" -f "$M/418_asl.sql" -f "$M/429_asl_temas.sql" -f "$DIR/05_dados.sql"
 # duas vezes: rodar de novo não pode quebrar nem duplicar
-for m in 460_patrimonio 460_patrimonio; do "${PSQL[@]}" -f "$M/$m.sql"; done
+for m in 463_patrimonio 463_patrimonio; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/06_apoio.sql"
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
 export PGOPTIONS="-c client_min_messages=notice"

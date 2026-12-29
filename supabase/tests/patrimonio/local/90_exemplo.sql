@@ -46,7 +46,7 @@ SELECT eu(14), pat_bem_anular(bem(10), 'Lançado duas vezes por engano'), eu(15)
 -- datas fixas, em ordem
 UPDATE pat_bens SET criado_em = '2026-12-01 09:00-05', atualizado_em = '2026-12-15 09:00-05', pedido = CASE WHEN pedido IS NULL THEN NULL ELSE pedido || '{"em": "2026-12-15T09:00:00-05:00"}' END;
 UPDATE pat_termos SET criado_em = '2026-12-02 09:00-05'::timestamptz + numero * interval '1 day', decidido_em = CASE WHEN decidido_em IS NULL THEN NULL ELSE '2026-12-02 11:30-05'::timestamptz + numero * interval '1 day' END;
-UPDATE pat_devolucoes SET criado_em = '2026-12-12 15:00-05';
+UPDATE pat_devolucoes SET criado_em = '2026-12-12 15:00-05', hash = repeat('e4a1496f8b5f0a26', 4);   -- o id e o hash nascem do relógio: fixos, para o arquivo não mudar a cada geração
 WITH e AS (SELECT id, row_number() OVER (ORDER BY criado_em, id) AS k FROM pat_eventos) UPDATE pat_eventos x SET criado_em = '2026-12-01 09:00-05'::timestamptz + e.k * interval '6 hours' FROM e WHERE e.id = x.id;
 
 CREATE FUNCTION tudo(q int) RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE d jsonb; BEGIN PERFORM eu(q); d := pat_dados();
@@ -56,5 +56,5 @@ CREATE TABLE saida AS SELECT jsonb_build_object('gestora', tudo(15), 'chefia', t
 SELECT eu(15) \g /dev/null
 \pset format unaligned
 \pset tuples_only on
-SELECT jsonb_pretty(j || jsonb_build_object('itens', pat_itens(), 'pessoas', pat_pessoas(), 'relacao', jsonb_build_object('tudo', rel(NULL), 'fundo-amazonia', rel('fundo-amazonia'), 'asl-fase-2', rel('asl-fase-2')),
-  'documentos', (SELECT jsonb_object_agg(id, pat_documento('termo', id)) FROM pat_termos) || (SELECT jsonb_object_agg(id, pat_documento('devolucao', id)) FROM pat_devolucoes))) FROM saida;
+SELECT replace(jsonb_pretty(j || jsonb_build_object('itens', pat_itens(), 'pessoas', pat_pessoas(), 'relacao', jsonb_build_object('tudo', rel(NULL), 'fundo-amazonia', rel('fundo-amazonia'), 'asl-fase-2', rel('asl-fase-2')),
+  'documentos', (SELECT jsonb_object_agg(id, pat_documento('termo', id)) FROM pat_termos) || (SELECT jsonb_object_agg(id, pat_documento('devolucao', id)) FROM pat_devolucoes))), c('td')::text, '00000000-0000-4000-c000-000000000001') FROM saida;

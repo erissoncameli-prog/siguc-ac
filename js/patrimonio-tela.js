@@ -1,4 +1,4 @@
-// Patrimônio — Controle de bens, tela da mesa (migration 460). Prefixo pat. Lista e ficha na peça comum (js/lista-detalhe.js), formulários em
+// Patrimônio — Controle de bens, tela da mesa (migration 463). Prefixo pat. Lista e ficha na peça comum (js/lista-detalhe.js), formulários em
 // js/cadastro.js, rótulos e frases em js/patrimonio.js, entrada pela nota em js/patrimonio-entrada.js, PDF, Excel e etiquetas em js/patrimonio-arquivos.js.
 // Quem vê e quem pode o quê é decidido no banco: a tela só deixa de oferecer o que ele recusaria.
 

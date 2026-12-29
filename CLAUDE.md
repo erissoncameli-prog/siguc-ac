@@ -6455,6 +6455,24 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
+## Regra do sistema — Patrimônio (migration 463, 29/12/2026)
+Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
+- **REPOSITÓRIO PÚBLICO: nota, valor, fornecedor, série e nome reais só no banco.** Os testes usam dado inventado.
+- Nenhuma tabela `pat_*` nem `projetos_institucionais` tem policy ou GRANT: tudo por função, erro `patrimonio: texto`. **Quem vê** = `_pat_papel` e **quem vê valor** =
+  `_pat_ve_valor`, as únicas contas disso; a tela só desenha o que `pat_dados` e `pat_bem` devolvem (`pode`).
+- Gestor = nível `editar` no módulo `patrimonio` (credenciamento feito pelo Super Admin). Corrigir valor, corrigir quem pagou e anular = `_pat_chefia`.
+- **Bem em uso tem responsável, e vice-versa** (CHECK). O responsável só muda por termo aceito (`pat_termo_decidir`) ou devolução (`pat_devolver`), os dois com a senha digitada nos
+  últimos 5 minutos: na tela, `reautenticar({ sempre: true })`. O gestor nunca aceita por outra pessoa nem recebe o próprio bem. O aceite leva a impressão digital do termo lido.
+- **Quem pagou × quem usa** = `pat_vinculos.papel` (`comprado` | `usado`). A ligação é com o código do item, porque a planilha do ASL é trocada inteira.
+- **O que falta cadastrar** sai de `_pat_plano()` (itens com `fa_itens.gera_bem` e subitens de equipamento do ASL), nunca de conta na tela. Projeto novo = linha em
+  `projetos_institucionais`; com plano próprio dentro do Sigabio, também um ramo em `_pat_plano` e `pat_itens`.
+- Total de projeto = `patSoma`: bem comprado por outro projeto fica fora da soma. A relação de um projeto não leva nome de pessoa; a etiqueta não leva nome nem valor.
+- Bucket privado `patrimonio`, `<id da entrada ou do bem>/<uuid>`. Nota e fotos sobem antes, na pasta da entrada; o id nasce no navegador e repetir o envio não duplica.
+- Telas: `pages/patrimonio.html` (`js/patrimonio-tela.js`, `-entrada.js`, `-arquivos.js`, regras puras em `js/patrimonio.js`) e `pages/meus-bens.html` (`js/patrimonio-meus.js`, prefixo `pam`).
+  Dentro do Fundo Amazônia (aba Bens) e do ASL: `js/patrimonio-projeto.js`; sem acesso ou sem rede, a tela do projeto continua inteira.
+- Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (160), `tests/patrimonio.test.js` (34). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
 - **`{ scope: 'local' }`** na saída pedida pela pessoa, no "esqueci o PIN" e na limpeza de sessão (conta que não é deste app, senha provisória).

@@ -512,7 +512,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       ]
     },
     {
-      // Patrimônio (migration 460). Sem `modulo:` de propósito: cada setor vê os bens dele, e quem decide é _pat_papel, no banco. Conta de
+      // Patrimônio (migration 463). Sem `modulo:` de propósito: cada setor vê os bens dele, e quem decide é _pat_papel, no banco. Conta de
       // campo e de pesquisador não entra: nas equipes, quem responde pelo bem é o responsável por ela.
       id: 'patrimonio', label: 'Patrimônio', super: 'Administrativo', menos: ['brigadista', 'pesquisador_externo'],
       itens: [

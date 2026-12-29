@@ -2574,7 +2574,7 @@
                         "pessoa": "Tiago Melo",
                         "situacao": "aceito",
                         "criado_em": "2026-12-06T14:00:00+00:00",
-                        "devolucao": "1e6cd967-aa34-4616-8353-6b2070e59b05",
+                        "devolucao": "00000000-0000-4000-c000-000000000001",
                         "devolucao_codigo": "TD-0001"
                     }
                 ],
@@ -4274,7 +4274,7 @@
                         "pessoa": "Tiago Melo",
                         "situacao": "aceito",
                         "criado_em": "2026-12-06T14:00:00+00:00",
-                        "devolucao": "1e6cd967-aa34-4616-8353-6b2070e59b05",
+                        "devolucao": "00000000-0000-4000-c000-000000000001",
                         "devolucao_codigo": "TD-0001"
                     }
                 ],
@@ -6088,7 +6088,7 @@
             ],
             "devolvidos": [
                 {
-                    "id": "1e6cd967-aa34-4616-8353-6b2070e59b05",
+                    "id": "00000000-0000-4000-c000-000000000001",
                     "bens": [
                         {
                             "id": "00000000-0000-4000-a000-000000000020",
@@ -6100,7 +6100,7 @@
                             "condicao_volta": "bom"
                         }
                     ],
-                    "hash": "e4a1496f8b5f0a26a07ae52f4d3eea8cb92e4d053e6dbf93cd52b89ab0adba64",
+                    "hash": "e4a1496f8b5f0a26e4a1496f8b5f0a26e4a1496f8b5f0a26e4a1496f8b5f0a26",
                     "local": "Depósito da sede",
                     "codigo": "TD-0001",
                     "pessoa": "Tiago Melo",
@@ -6710,8 +6710,8 @@
             "devolver_ate": "2026-12-20",
             "encerrado_em": null
         },
-        "1e6cd967-aa34-4616-8353-6b2070e59b05": {
-            "id": "1e6cd967-aa34-4616-8353-6b2070e59b05",
+        "00000000-0000-4000-c000-000000000001": {
+            "id": "00000000-0000-4000-c000-000000000001",
             "bens": [
                 {
                     "id": "00000000-0000-4000-a000-000000000020",
@@ -6723,7 +6723,7 @@
                     "condicao_volta": "bom"
                 }
             ],
-            "hash": "e4a1496f8b5f0a26a07ae52f4d3eea8cb92e4d053e6dbf93cd52b89ab0adba64",
+            "hash": "e4a1496f8b5f0a26e4a1496f8b5f0a26e4a1496f8b5f0a26e4a1496f8b5f0a26",
             "local": "Depósito da sede",
             "codigo": "TD-0001",
             "pessoa": "Tiago Melo",

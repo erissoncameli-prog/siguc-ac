@@ -5,6 +5,10 @@
 
 ## Estado atual — 29/12/2026
 
+- **Patrimônio, etapas 1 e 2 (29/12, NO RAMO `claude/funny-meitner-1v7blp`, FORA DO AR)**: pedido do dono; proposta aprovada ("pode fazer as etapas 1 e 2 juntas, como recomendado").
+  Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel.
+  **Migration 463 NÃO aplicada.** Próximo passo: o dono ver as telas e dizer "sim"; aí aplicar a 463, conferir numa transação desfeita e juntar à `main`. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`.
+  **Só o dono pode**: indicar os gestores do patrimônio, dizer de quem são os bens de cada projeto e pedir à contabilidade a vida útil.
 - **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
