@@ -81,5 +81,7 @@ SELECT eu(1), presenca_perguntas(c('dima'), false, false), chega('dima', 'Diana 
 SELECT eu(7), ok(pub() @> '{"n": 10}', 'o Super Admin também'), ok(pub('') @> '{"n": 0, "presencas": 0}', 'sem setor');
 SELECT eu(6), reuniao_projeto(c('debio'), 'ASL Fase 2'), eu(1), ok(pub(NULL, 'ASL Fase 2') @> '{"n": 10, "presencas": 10}' AND pub(NULL, '') @> '{"n": 0, "presencas": 5}' AND pub(NULL, 'Fundo Amazônia') @> '{"presencas": 0}', 'por projeto');
 SELECT ok((pub(NULL, NULL, _tarefa_hoje() - 1)->>'presencas')::int < 15 AND pub(NULL, NULL, _tarefa_hoje() - 9) @> '{"presencas": 15}', 'por período'), ok(pub(NULL, NULL, NULL, _tarefa_hoje() - 400) @> '{"n": 0, "presencas": 0}', 'e até quando');
-SELECT eu(12), ok(pub() @> '{"n": 10}', 'a substituta da chefia também vê o público do setor');
+-- a substituta da chefia do DEBIO trabalha na DAF: vê as reuniões das duas, e o público só do DEBIO
+SELECT eu(11), presenca_perguntas(c('daf'), true, false), varios('daf', 6, 'mulher_cis', true), eu(12), ok(tem() = 'daf,debio' AND pub() @> '{"n": 10, "presencas": 10}' AND jsonb_array_length(pub()->'por_setor') = 1, 'chefia de um setor e colega de outro: o público só de onde é chefia');
+SELECT eu(7), ok(pub() @> '{"n": 16}', 'e o Super Admin soma os dois');
 SELECT 'TUDO CERTO';

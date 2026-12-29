@@ -6404,7 +6404,7 @@ Questionário curto e anônimo aberto por QR Code, vindo do DIMA (mesmo autor). 
 - Área clara dentro de janela (`.mesa-ov`): a `.mesa-claro` vai num elemento de DENTRO; na mesma tag, o tema escuro vence e o texto some.
 - Aviso de convite no sino: `sistema` / `pulso_convite` (`meta.pulso_id`). LGPD: TRAT-027.
 
-## Regra do sistema — Painel de Tarefas (migrations 448 a 452 e 457, 28 e 29/12/2026)
+## Regra do sistema — Painel de Tarefas (migrations 448 a 452, 457 e 458, 28 e 29/12/2026)
 Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/tarefas/plano.md`.
 - Nenhuma tabela `tarefa*` tem policy nem GRANT: tudo por função, e o visitante não executa nenhuma. **Quem vê** = `_tarefa_papel_com` (`_tarefa_papel` é o atalho) e **de quem é a vez**
   = `_tarefa_vez`, as únicas contas disso; a tela só desenha o que `tarefas_lista` e `tarefa_detalhe` devolvem (`pode`, `vez`), nunca decide.
@@ -6431,6 +6431,14 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   - Menor de 18 conta como "não". A autorização nunca vem marcada, nem para quem tem conta (o resto vem preenchido). O perfil vem ligado; quem organiza desliga em reunião interna.
   - PDF, Excel e folha em branco em `js/tarefas-presenca.js`; o pé da folha usa o endereço de Configurações. As opções são as mesmas nas duas telas e no banco (o teste confere).
   - Textos com versão (`presenca_autorizacoes`, `presenca_termos`) não se editam: texto novo é linha nova. Contato na tela só para quem organiza e a chefia.
+- **Painel de reuniões** (458, `pages/reunioes.html`, sem módulo próprio: usa `tarefas`), nenhuma tabela nova. `reunioes_painel()` manda uma linha por reunião, **sem nome**
+  (a pessoa vira um número que só vale naquela chamada), e a tela faz as contas (`js/reunioes.js`, prefixo `reu`; tela `re`; arquivo em `js/reunioes-relatorio.js`).
+  - Quais reuniões entram e em quais a pessoa vê o público = `_reunioes_visiveis`, única conta disso. Chamado de outro setor não entra: seria um pedaço do outro setor.
+  - **Gênero, cor e idade só por `reunioes_publico`**: chefia (do setor que chefia) e Super Admin, já somados e com a trava de 5. Nunca mandar por reunião para a tela somar. Cis e
+    trans não saem dali nem aparecem na ficha, só no arquivo da lista.
+  - Reunião em que ninguém assinou fica fora do comparecimento, nunca 0%.
+  - Projeto da reunião = campo `projeto` do tipo `reuniao`; projeto novo é opção nova em `tarefa_tipos.campos`, sem mudar a tela. Encerrada muda por `reuniao_projeto`.
+  - Lotação escrita à mão vira setor em `_presenca_lotacao`. As sugestões vão para a página pública: lugar escrito por menos de 3 pessoas não entra nelas.
 - **Comunicados** (452): a chefia envia ao próprio setor, o Super Admin a todos. Enviado não muda; corrigir é outro, ligado por `retifica_id`. Ciência só na plataforma.
 - Mesa das partes novas: `js/tarefas-reuniao.js` (`tr`: ficha, presença, agenda), `js/tarefas-presenca.js` (`tr`: arquivos da lista) e `js/tarefas-comunicados.js` (`tc`). Sino: `reuniao_*` e `comunicado_*`.
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.

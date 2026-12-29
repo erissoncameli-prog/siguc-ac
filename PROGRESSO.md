@@ -5,9 +5,11 @@
 
 ## Estado atual — 29/12/2026
 
-- **Painel de reuniões (29/12, só a proposta, esperando as respostas do dono; nada programado)**: página "Reuniões" abaixo de Tarefas, com o que pede atenção, gráficos por
-  mês, setor, lotação, gênero, cor e idade, tarefas que saíram das reuniões, tabela e relatório. Maquete no artifact "Painel de reuniões, proposta". Seis decisões: onde fica, quem vê,
-  quem vê o perfil, gênero agrupado, sugestões na lotação e projeto da reunião. **Não programar antes do "sim".** Produção tem 1 reunião e 2 assinaturas.
+- **Painel de reuniões (29/12, pronto no ramo `claude/blissful-clarke-uzmevo`, FORA do ar: falta o "sim" do dono para publicar)**: página "Reuniões" abaixo de Tarefas, com as seis
+  decisões aprovadas: o que pede atenção, gráficos por mês, setor, lotação, gênero, cor e idade, o que saiu das reuniões, tabela, PDF e Excel. Sugestões ao digitar a lotação e projeto da
+  reunião (ASL Fase 2, Fundo Amazônia). Regra no `CLAUDE.md`; decisões em `docs/tarefas/plano.md`. Nenhum app de campo muda de versão.
+  **Migration 458 JÁ aplicada** e conferida (funções iguais às testadas, visitante só com as duas públicas, Super Admin, chefia e técnico numa transação desfeita); a página que está no ar
+  continua funcionando com ela. Testes: `tests/reunioes.test.js` e `supabase/tests/tarefas/local/50_painel.sql`. O painel começa quase vazio: produção tem 1 reunião e 4 assinaturas.
 - **Lista de presença no modelo de papel da SEMA (29/12, na `main` com o "sim" do dono)**: as nove colunas do papel no celular, na ficha da reunião, no PDF deitado e no Excel, e a
   lista em branco para imprimir. Cor, idade e gênero ao lado do nome só de quem autorizar o compartilhamento. Decisões em `docs/tarefas/plano.md`; regra no `CLAUDE.md`.
   **Migration 457 JÁ aplicada** e conferida (funções iguais às testadas, tabelas fechadas, caminho inteiro numa transação desfeita). As duas assinaturas antigas continuam valendo, com a

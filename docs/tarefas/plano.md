@@ -58,6 +58,29 @@ ficam guardados **sem ligação com a pessoa**, só em totais. O que lá sai por
 - O endereço no pé vem de Configurações (nº 906). O modelo diz 856: **falta o dono confirmar qual está certo**. O texto da autorização **merece uma leitura do Jurídico**.
 - Menor de 18 anos não autoriza sozinho. Uso de imagem continua opcional e separado.
 
+## Painel de reuniões (migration 458, 29/12/2026)
+
+Página **Reuniões**, abaixo de Tarefas no menu: o que pede atenção, reuniões e presenças por mês e por setor, de onde são os participantes, gênero, cor e idade,
+o que saiu das reuniões (tarefas concluídas, em andamento e vencidas) e a lista. Filtra por período, setor e projeto, e baixa o relatório do filtro em PDF ou
+Excel. Nada é digitado para o painel: tudo sai da lista de presença e das tarefas.
+
+Decisões do dono, sobre a maquete:
+
+- **Página própria**, e não uma quinta aba de Tarefas.
+- **Cada setor vê o seu; a chefia, também o que fica abaixo; o Super Admin, tudo.** Reunião de outro setor em que a pessoa só foi chamada fica em Tarefas e não
+  entra aqui: um pedaço do outro setor pareceria o setor inteiro.
+- **Gênero, cor e idade só para a chefia e o Super Admin.** O Super Admin passa a ver o que não via nas reuniões de outros setores.
+- **Mulheres, homens e outro**: cis e trans só no arquivo da lista. Vale também para a ficha da reunião, onde "mulher trans: 1" apontaria a pessoa.
+- **Lotação com sugestões** na página do QR e em "Incluir quem está sem celular": os setores, dez instituições comuns e os lugares já escritos por 3 pessoas ou
+  mais. Quem é de outro lugar continua escrevendo. O que já foi escrito à mão ("Deuc", "Diretoria de Adm e financas") conta no setor certo.
+- **Projeto da reunião**: ASL Fase 2, Fundo Amazônia ou nenhum. Em reunião encerrada, muda por "Pôr num projeto", sem reabrir e sem avisar ninguém.
+
+Escolhas desta entrega, que não estavam na maquete: o período abre em **últimos 12 meses** (com "este ano", o painel amanheceria vazio em 1º de janeiro); entrou o
+aviso de reunião em que **ninguém assinou a lista**, porque ela fica fora do comparecimento; e o assunto de reunião restrita não vai para o arquivo.
+
+**Quem não autorizou** entra no público em bloco, só com a lista fechada e 5 ou mais respostas dessas na mesma reunião, como já era na ficha: trocar os filtros não
+isola ninguém. Quem autorizou entra sempre, mas nada aparece com menos de 5 respostas no filtro.
+
 ## Quem entra
 
 Todos os perfis de mesa: gestor, técnico, financeiro, secretário, diretor, chefe de departamento, gestor de UC e assistente criam e recebem; o visualizador
@@ -84,6 +107,6 @@ A tela "Minhas Tarefas" da Frota (avisos do transporte) passou a se chamar **"Av
 ## Testes
 
 - Banco: `bash supabase/tests/tarefas/local/rodar.sh` (Postgres local descartável; nada toca a produção).
-- Tela: `npx playwright test tests/tarefas.test.js tests/tarefas-reunioes.test.js`. Os dados vêm das funções de verdade: mudou o formato, refazer com
-  `rodar.sh --exemplo > tests/fixtures/tarefas.json`.
+- Tela: `npx playwright test tests/tarefas.test.js tests/tarefas-reunioes.test.js tests/reunioes.test.js`. Os dados vêm das funções de verdade: mudou o formato, refazer com
+  `rodar.sh --exemplo > tests/fixtures/tarefas.json` e `rodar.sh --painel > tests/fixtures/reunioes.json`.
 - Medido no Postgres local com 2.000 tarefas em aberto: a lista responde em 0,7 s para uma chefia que vê 1.300 e em 1,2 s para o Super Admin, que vê todas.
