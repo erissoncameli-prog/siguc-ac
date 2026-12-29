@@ -105,7 +105,7 @@ async function fotoGuardar(balde, base, p, gravar, antiga) {
 // Nunca gravar direto no balde ou na tabela de um módulo: a troca ficaria presa num app só.
 async function fotoGuardarMinha(p, antiga) {
   const { data, error } = await sigucDb().auth.getUser()
-  if (!data?.user?.id) return { error: error || new Error('entre de novo no app.') }
+  if (!data?.user?.id) return { error: error || new Error('sua sessão terminou. Entre de novo.') }
   let url = null
   const r = await fotoGuardar('avatares', `${data.user.id}/${Date.now()}`, p, u => { url = u; return sigucDb().rpc('perfil_atualizar_foto', { p_url: u }) }, antiga)
   return r.error ? r : { error: null, url }
