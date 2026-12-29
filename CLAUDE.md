@@ -3421,7 +3421,7 @@ detentor nem nome do imóvel).
 ## Regra do sistema — menu e Visão Geral (decisões do dono, 29/12/2026)
 - **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Pulso da Equipe. Tela de um assunto fica no grupo do departamento.
 - **Mapa das UCs e Unidades ficam no DEUC, sem `modulo:`**: quem não é do DEUC (11 das 22 contas de mesa) continua vendo os dois, e para essa pessoa o grupo aparece só com eles.
-- **"Coordenação de Biodiversidade" é só o rótulo do menu.** O id do grupo segue `biomonitor`, e no organograma e nos relatórios o setor é "Coordenadoria de Biodiversidade (CBIO)".
+- O grupo do Biomonitor se chama "Coordenadoria de Biodiversidade", como no organograma (CBIO). O id do grupo segue `biomonitor`.
 - **Uma tela inicial** (`pages/dashboard.html`, `js/visao-geral.js`, prefixo `vg`): juntou a Visão Geral e o Dashboard Executivo. Abre nas estaduais; filtro no endereço (`?esfera=`).
   - Consulta que falha mostra "—" e diz o que faltou, **nunca zero** (o Executivo pedia coluna que não existe e mostrou 0 alertas por meses). O que está zerado vira uma linha em
     "Pede atenção", e coluna só de traços não aparece. Quadro novo só entra se disser algo com o dado de hoje.
@@ -3458,7 +3458,7 @@ acordeão de 2 níveis, sem tocar nenhuma das 45 páginas (só
   class="nav-super">` antes do primeiro grupo daquela leva — a função
   compara `grupo.super` com o super do grupo anterior renderizado, só
   imprime de novo quando muda. Frota — Transporte é o único grupo em
-  `'Administrativo'`; DEUC (com Brigadas)/Coordenação de Biodiversidade/DERHQA
+  `'Administrativo'`; DEUC (com Brigadas)/Coordenadoria de Biodiversidade/DERHQA
   ficam em `'Diretoria Técnica'`. `Principal` (só o que é de todos os setores) e
   `Sistema` (Usuários/Estrutura Org./Configurações/Saúde do Sistema,
   renomeado de "Administração" nesta entrega) ficam SEM `super` —
