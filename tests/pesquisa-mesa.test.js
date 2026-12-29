@@ -51,7 +51,7 @@ async function abrir(page, detalhe, { largura = 1366, tema = 'claro', resposta =
         if (fn in resposta) return Promise.resolve(resposta[fn])
         return o.rpc(fn, args)
       }
-      if (k === 'storage') return { from: () => ({ download: async () => ({ data: new Blob([arquivo], { type: 'application/pdf' }), error: null }), getPublicUrl: () => ({ data: { publicUrl: '' } }), createSignedUrl: async () => ({ data: { signedUrl: '' } }) }) }
+      if (k === 'storage') return { from: () => ({ download: async () => ({ data: new Blob([arquivo], { type: 'application/pdf' }), error: null }), getPublicUrl: () => ({ data: { publicUrl: '' } }), createSignedUrl: async () => ({ data: { signedUrl: '' } }), createSignedUrls: async l => ({ data: l.map(path => ({ path, signedUrl: `${location.origin}/pwa/icons/icon-pesquisa-192.png?${path.split('/')[1]}` })) }) }) }
       return o[k]
     } })
   }, [painel, detalhe, tema, resposta, arquivo])
@@ -186,7 +186,8 @@ test('dossiê traz todos os arquivos, inclusive a versão antiga, com os código
 
 test('em campo: responder a ida, conferir coleta e acervo com pacote do SiBBr', async ({ page }) => {
   const campo = { idas: [{ id: 'i1', inicio: '2027-01-20', fim: '2027-01-22', local: 'Trilha norte', atividades: 'Coleta', situacao: 'pedida', quem: ['Pessoa Um'] }], equipe_pendente: [{ id: 'e9', nome: 'Pessoa Nova', funcao: 'bolsista' }],
-    credenciais: [{ id: 'c1', numero: 'AAP-01', nome: 'Pessoa Um', funcao: 'responsavel', situacao: 'valida', token: 't' }], coletas: [{ id: 'k1', nome_cientifico: 'Astyanax sp.', material: 'animal', quantidade: 2, unidade: 'exemplar', lat: -9.9, lng: -67.8, coletado_em: '2027-01-20T12:00:00Z', coletor: 'Pessoa Um' }],
+    credenciais: [{ id: 'c1', numero: 'AAP-01', nome: 'Pessoa Um', funcao: 'responsavel', situacao: 'valida', token: 't' }], coletas: [{ id: 'k1', nome_cientifico: 'Astyanax sp.', material: 'animal', quantidade: 2, unidade: 'exemplar', lat: -9.9, lng: -67.8, coletado_em: '2027-01-20T12:00:00Z', coletor: 'Pessoa Um',
+      fotos: [{ caminho: '0011/foto-coleta_u_aa.jpg' }, { caminho: '0011/foto-coleta_u_bb.jpg' }], correcao: { vezes: 2, em: '2027-01-21T12:00:00Z', campos: ['quantidade', 'lat', 'lng'] } }],
     abordagens: [{ em: '2027-01-21T12:00:00Z', regular: true, nome: 'Pessoa Um', por: 'Gestor' }] }
   const acervo = { ucs: [{ id: 'u', nome: 'Parque' }], estudos: [{ id: 'e1', titulo: 'Aves do parque', autores: 'Autora', ano: 2020, ucs: ['u'] }, { id: 'e2', titulo: 'Peixes do lago', autores: 'Autor', ano: 2011, ucs: ['u'], referencia: 'Revista, v. 1', link: 'https://x.org/a', acesso: 'aberto', assuntos: ['aguas'] }], pesquisas: [] }
   await abrir(page, { ...ficha('em_campo', { pesquisa: { aap_numero: 'AAP/1', aap_validade: '2027-08-31' } }, { conferir: true }), campo }, { id: '?pesquisa=0011', resposta: {
@@ -196,7 +197,11 @@ test('em campo: responder a ida, conferir coleta e acervo com pacote do SiBBr', 
   await page.locator('.imt-btn-ouro[data-ps-campo="ida"]').click(); await page.getByRole('radio', { name: /Tem risco/ }).check(); await page.locator('[name=t]').fill('Trecho com corredeira'); await page.locator('[data-ok]').click()
   await expect(page.locator('#ps-ficha .imt-form')).toHaveCount(0)
   expect(await chamadas(page, 'pesq_ida_responder')).toEqual([{ p_ida: 'i1', p_resposta: 'falta_termo', p_texto: 'Trecho com corredeira' }])
-  await page.locator('[data-ps-campo="coleta"]').click(); await page.getByRole('radio', { name: 'Confere', exact: true }).check(); await page.locator('[data-ok]').click()
+  // a foto e o que foi corrigido aparecem na lista e na hora de conferir
+  await expect(page.locator('.ps-fotos img')).toHaveCount(2); await expect.poll(() => page.locator('.ps-fotos img').last().evaluate(i => i.naturalWidth)).toBeGreaterThan(0)
+  await expect(page.locator('#ps-ficha')).toContainText(/Corrigida 2 vezes, a última em .*: quantidade, ponto/)
+  await page.locator('.ps-fotos a').first().click(); await expect(page.locator('.imt-visor')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('.imt-visor')).toHaveCount(0)
+  await page.locator('[data-ps-campo="coleta"]').click(); await expect(page.locator('.imt-form .imt-fotos a[href*="foto-coleta_u_bb"]')).toHaveCount(1); await foto(page, 'conferir-coleta'); await page.getByRole('radio', { name: 'Confere', exact: true }).check(); await page.locator('[data-ok]').click()
   await expect(page.locator('#ps-ficha .imt-form')).toHaveCount(0); expect((await chamadas(page, 'pesq_coleta_conferir'))[0].p_confere).toBe(true)
   
   await page.getByRole('button', { name: 'Estudos publicados' }).click(); await expect(page.locator('[data-lista] li')).toHaveCount(2)

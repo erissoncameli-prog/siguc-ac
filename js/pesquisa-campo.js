@@ -1,9 +1,10 @@
 // ── Pesquisa em campo (Fase 4 de docs/pesquisa/plano.md) · pages/pesquisa-campo.html ──
 // Um app para o pesquisador (credencial, entrada e saída, coleta) e para o gestor da UC (conferir a credencial).
+// Coletas (formulário, fotos, correção) em js/pesquisa-campo-coletas.js.
 // NADA IMPEDE O TRABALHO DE CAMPO: cada registro é gravado no aparelho no toque e a fila envia depois. As funções do
 // banco (403) são idempotentes: mandar de novo nunca duplica. O gestor só tem o resumo (SHA-256) do código do QR.
-const PQ_VERSAO = '1.0.0', PQ_VELHO_DIAS = 3
-const App = { usuario: null, pinModo: 'abrir', esqueceuPin: false, pacote: null, watch: null }
+const PQ_VERSAO = '1.1.0', PQ_VELHO_DIAS = 3
+const App = { volta: null, usuario: null, pinModo: 'abrir', esqueceuPin: false, pacote: null, pacoteEm: 0, watch: null }
 const $ = id => document.getElementById(id)
 const icones = r => { if (typeof bIconsAplicar === 'function') bIconsAplicar(r || document) }
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16))
@@ -18,15 +19,28 @@ function aviso(msg) {
 let _db = null
 function abrirBanco() {
   return _db ? Promise.resolve(_db) : new Promise((ok, er) => {
-    const r = indexedDB.open('siguc_pesquisa_v1', 1)
-    r.onupgradeneeded = () => { r.result.createObjectStore('config'); r.result.createObjectStore('fila', { keyPath: 'uuid' }) }
-    r.onsuccess = () => ok(_db = r.result); r.onerror = () => er(r.error)
+    const r = indexedDB.open('siguc_pesquisa_v1', 2)      // mudança aqui só ACRESCENTA: há registro de campo guardado
+    r.onupgradeneeded = ev => {
+      if (ev.oldVersion < 1) { r.result.createObjectStore('config'); r.result.createObjectStore('fila', { keyPath: 'uuid' }) }
+      if (ev.oldVersion < 2) r.result.createObjectStore('fotos', { keyPath: 'caminho' })
+    }
+    r.onblocked = () => aviso('Feche as outras janelas deste app para continuar.')
+    r.onsuccess = () => { _db = r.result; _db.onversionchange = () => { _db.close(); _db = null }; ok(_db) }
+    r.onerror = () => er(r.error)
   })
 }
 const tx = (st, modo, fn) => abrirBanco().then(d => new Promise((ok, er) => { const t = d.transaction(st, modo), r = fn(t.objectStore(st)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => er(t.error) }))
 const cfg = k => tx('config', 'readonly', s => s.get(k)), gravaCfg = (k, v) => tx('config', 'readwrite', s => s.put(v, k))
 const fila = () => tx('fila', 'readonly', s => s.getAll()).then(l => (l || []).sort((a, b) => a.criado_em.localeCompare(b.criado_em)))
 const gravaFila = x => tx('fila', 'readwrite', s => s.put(x))
+// Lê e grava na mesma transação. fn devolve o registro novo, ou nada para deixar como está. Resposta: gravou ou não.
+const mudaFila = (id, fn) => abrirBanco().then(d => new Promise((ok, er) => {
+  const t = d.transaction('fila', 'readwrite'), s = t.objectStore('fila'), g = s.get(id); let sim = false
+  g.onsuccess = () => { const n = g.result && fn(g.result); if (n) { sim = true; s.put(n) } }
+  t.oncomplete = () => ok(sim); t.onerror = t.onabort = () => er(t.error)
+}))
+// Resultado do envio: só vale se a pessoa não corrigiu o registro enquanto ele estava indo.
+const fecha = (x, m) => mudaFila(x.uuid, a => (a.rev || 0) === (x.rev || 0) ? Object.assign(a, m) : null)
 
 // ── Envio ───────────────────────────────────────────────────
 async function temConexao() {      // navigator.onLine mente: pergunta ao servidor
@@ -37,34 +51,62 @@ async function temConexao() {      // navigator.onLine mente: pergunta ao servid
 async function sessaoOk() {
   try { const { data: { session } } = await db.auth.getSession(); return !!session && session.user.id === App.usuario?.id } catch (_) { return false }
 }
-let _enviando = false
+// Toda chamada tem prazo: com sinal fraco, uma resposta que não vem não pode prender a fila. Repetir é seguro.
+async function chama(fn, ms) {
+  let t
+  try { return await Promise.race([fn(), new Promise((_, er) => { t = setTimeout(() => er(new Error('prazo')), ms) })]) } catch (e) { return { error: { message: String(e && e.message || e) } } } finally { clearTimeout(t) }
+}
+// O servidor recusou o conteúdo (fica no aparelho com o motivo) ou foi a rede (tenta na próxima)?
+const recusa = e => /^pesquisa:/.test(e.message || '') ? psqMsg(e) : /^2[23]/.test(e.code || '') ? 'O servidor não aceitou este registro. Confira o que foi preenchido.' : ''
+let _enviando = false, _denovo = false
 async function enviar({ tambemErros = false } = {}) {
-  if (_enviando) return
+  if (_enviando) { _denovo = true; return }
   _enviando = true
+  let foi = false
+  const vai = x => x.estado !== 'enviado' && x.dono === App.usuario?.id && (x.estado !== 'erro' || tambemErros)
   try {
     if (!await temConexao() || !await sessaoOk()) return false
-    for (const x of await fila()) {
-      if (x.estado === 'enviado' || x.dono !== App.usuario.id || (x.estado === 'erro' && !tambemErros)) continue
-      const { error } = await db.rpc(x.fn, x.args)
-      if (!error) { x.estado = 'enviado'; x.enviado_em = new Date().toISOString(); x.erro = null }
-      else if (/^pesquisa:/.test(error.message || '')) { x.estado = 'erro'; x.erro = psqMsg(error) }     // conteúdo: fica no aparelho com o motivo
-      else break                                                                                          // rede ou sessão: tenta na próxima
-      await gravaFila(x)
+    for (const x of await fila()) {                       // 1º os dados de todos, que são leves
+      if (!vai(x) || x.dados_ok) continue
+      const { error } = await chama(() => db.rpc(x.fn, x.args), 30000)
+      if (!error) { foi = true; await fecha(x, x.fotos?.some(f => !f.ok) ? { estado: 'pendente', dados_ok: true, erro: null } : { estado: 'enviado', dados_ok: true, enviado_em: new Date().toISOString(), erro: null }); continue }
+      const m = recusa(error); if (!m) return true        // rede ou sessão: para aqui, nada se perde
+      await fecha(x, { estado: 'erro', erro: m })
+    }
+    for (const x of await fila()) {                       // depois as fotos, uma por uma
+      if (!vai(x) || !x.dados_ok) continue
+      let erro = ''
+      for (const f of x.fotos) {
+        if (f.ok) continue
+        const r = await enviarFoto(x.args.p.uuid, f)      // js/pesquisa-campo-coletas.js
+        if (r === 'rede') return true
+        if (r) { erro = r; continue }
+        f.ok = foi = true
+        if (!await fecha(x, { fotos: x.fotos })) { erro = 'mudou'; break }
+        await tx('fotos', 'readwrite', s => s.delete(f.caminho))
+      }
+      if (erro === 'mudou') continue
+      await fecha(x, erro ? { estado: 'erro', erro } : { estado: 'enviado', enviado_em: new Date().toISOString(), erro: null })
     }
     return true
-  } finally { _enviando = false; badge(); if (!$('tela-fila').hidden) telaFila() }
+  } finally {
+    _enviando = false; badge()
+    if (!$('tela-fila').hidden) telaFila()
+    if (foi) baixar().then(telaColetasAtualizar)          // a lista de coletas passa a ser a do servidor
+    if (_denovo) { _denovo = false; enviar() }            // algo foi guardado enquanto isto rodava
+  }
 }
-async function guardar(fn, args, titulo) {
-  await gravaFila({ uuid: uuid(), fn, args, titulo, estado: 'pendente', dono: App.usuario.id, criado_em: new Date().toISOString() })
+async function guardar(fn, args, titulo, mais) {
+  await gravaFila({ uuid: uuid(), fn, args, titulo, estado: 'pendente', dono: App.usuario.id, criado_em: new Date().toISOString(), ...mais })
   badge(); enviar()
 }
 async function badge() { const n = (await fila()).filter(x => x.estado !== 'enviado').length; $('badge-fila').textContent = n; $('badge-fila').hidden = !n }
 async function baixar(avisar) {
   const on = await temConexao(); conexao(on)
   if (!on || !await sessaoOk()) { if (avisar) aviso(on ? 'Entre de novo com a senha para atualizar.' : 'Sem internet agora.'); return }
-  const { data, error } = await db.rpc('pesq_app_pacote')
-  if (error || !data) { if (avisar) aviso('Não foi possível atualizar agora.'); return }
-  App.pacote = data; await gravaCfg('pacote', { dono: App.usuario.id, data })
+  const quando = Date.now(), { data, error } = await chama(() => db.rpc('pesq_app_pacote'), 30000)
+  if (error || !data || !App.usuario) { if (avisar) aviso('Não foi possível atualizar agora.'); return }
+  App.pacote = data; App.pacoteEm = quando; await gravaCfg('pacote', { dono: App.usuario.id, data, quando })
   if (!$('tela-home').hidden) telaHome()
   if (avisar) aviso('Atualizado.')
 }
@@ -77,6 +119,7 @@ async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/pwa/sw.js', { scope: '/pages/pesquisa-campo.html' }).catch(console.warn)
   await abrirBanco(); navigator.storage?.persist?.(); icones()
   for (const x of await fila()) if (x.estado === 'enviado' && Date.now() - Date.parse(x.enviado_em) > 60 * 864e5) await tx('fila', 'readwrite', s => s.delete(x.uuid))
+  await faxinaFotos()
   const u = await cfg('usuario')
   if (u && await cfg('pin_hash') && await cfg('pin_dono') === u.id) { App.usuario = u; return abrirPin('abrir') }
   try { const { data: { session } } = await db.auth.getSession(); if (session) return await autenticado(session) } catch (_) { }
@@ -141,7 +184,7 @@ async function teclaPin(v) {
   } finally { _pinOcupado = false }
 }
 async function home() {
-  const g = await cfg('pacote'); App.pacote = g?.dono === App.usuario.id ? g.data : null
+  const g = await cfg('pacote'); App.pacote = g?.dono === App.usuario.id ? g.data : null; App.pacoteEm = App.pacote ? g.quando || Date.parse(g.data.em) : 0
   tela('tela-home')
   if (typeof guiaDefinir === 'function' && !App.guias) { App.guias = true; guiaDefinir(PESQUISA_GUIAS); guiaConvite({ container: '#tela-home', guia: 'antes-de-ir', texto: 'Um guia curto mostra o que fazer antes de sair.' }); guiaBotaoFlutuante() }
   badge(); await baixar(); enviar()
@@ -161,7 +204,7 @@ function tela(id) {
   if (id === 'tela-home') telaHome(); if (id === 'tela-fila') telaFila()
   if (id === 'tela-config') { $('cfg-nome').textContent = App.usuario.nome; $('cfg-versao').textContent = PQ_VERSAO }
 }
-function detalhe(titulo, html) { $('det-tit').textContent = titulo; $('det').innerHTML = html; icones($('det')); tela('tela-det') }
+function detalhe(titulo, html, volta) { pararGps(); App.volta = volta; $('det-tit').textContent = titulo; $('det').innerHTML = html; icones($('det')); tela('tela-det') }
 // a situação foi calculada quando o app baixou: a validade é conferida de novo hoje
 const situacao = (c, p) => c.situacao === 'valida' && psqDias(p.validade) < 0 ? 'expirada' : c.situacao
 const marcadas = async () => Object.fromEntries((await fila()).filter(x => x.fn === 'pesq_ida_marcar' && x.estado !== 'erro').map(x => [x.args.p_ida + x.args.p_tipo, x.args.p_em]))
@@ -172,12 +215,13 @@ async function telaHome() {
   const k = App.pacote
   $('home-dados').textContent = k ? 'Dados de ' + psqDataHora(k.em) : 'Ainda sem dados neste aparelho'
   $('home-aviso').innerHTML = !k ? '<p class="faixa faixa-aviso" style="margin-top:12px">Com internet, toque em Atualizar antes de ir a campo.</p>' : Date.now() - Date.parse(k.em) > PQ_VELHO_DIAS * 864e5 ? '<p class="faixa faixa-aviso" style="margin-top:12px">Os dados têm mais de 3 dias. Uma credencial suspensa depois disso ainda aparece como válida.</p>' : ''
-  const minhas = k?.minhas || [], conf = k?.confiro || [], m = await marcadas()
+  const minhas = k?.minhas || [], conf = k?.confiro || [], m = await marcadas(), col = {}
+  for (const p of minhas) col[p.id] = await coletasDe(p.id)
   $('btn-conferir').hidden = !conf.length
   $('home-minhas').innerHTML = minhas.length ? '<h2 class="secao-tit">Minhas pesquisas</h2>' + minhas.map(p => {
     const idas = (p.campo?.idas || []).filter(i => i.situacao === 'confirmada' && psqDias(i.fim) >= -7 && !i.saida_em).sort((a, b) => a.inicio.localeCompare(b.inicio))
     return `<article class="card"><p class="pq-tit">${esc(p.titulo)}</p><p class="card-sub">${esc(p.uc)} · ${esc(p.aap_numero)} · ${psqDias(p.validade) < 0 ? 'vencida em' : 'válida até'} ${psqData(p.validade)}</p>
-      ${p.suspensa ? '<p class="faixa faixa-erro">Autorização suspensa. Não vá a campo.</p>' : ''}<div class="btn-linha">${btn('credencial', p.id, 'Credencial', 'user', true)}${p.coleta ? btn('coleta', p.id, 'Coleta', 'edit') : ''}</div>
+      ${p.suspensa ? '<p class="faixa faixa-erro">Autorização suspensa. Não vá a campo.</p>' : ''}<div class="btn-linha">${btn('credencial', p.id, 'Credencial', 'user', true)}${p.coleta ? btn('coleta', p.id, 'Nova coleta', 'edit') : ''}${col[p.id].length ? btn('coletas', p.id, `Ver coletas (${col[p.id].length})`, 'list') : ''}</div>${coletasAlerta(col[p.id])}
       ${idas.map(i => { const e = i.entrada_em || m[i.id + 'entrada'], s = m[i.id + 'saida']; return `<div class="pq-ida"><p><b>${psqData(i.inicio)} a ${psqData(i.fim)}</b> · ${esc(i.local)}</p>${s ? `<p>Saída registrada em ${psqDataHora(s)}</p>` : e ? `<p>Entrada registrada em ${psqDataHora(e)}</p>${btn('saida', i.id, 'Saímos da UC', 'logout')}` : psqDias(i.inicio) <= 0 ? btn('entrada', i.id, 'Entramos na UC', 'pin') : '<p class="card-sub">Confirmada pela UC</p>'}</div>` }).join('')}</article>`
   }).join('') : k && !conf.length ? '<p class="vazio">Nenhuma pesquisa em campo na sua conta. A credencial aparece aqui depois que a autorização é emitida.</p>' : ''
   $('home-confiro').innerHTML = conf.length ? '<h2 class="secao-tit">Pesquisas na sua UC</h2>' + conf.map(p => `<article class="card"><p class="pq-tit">${esc(p.titulo)}</p><p class="card-sub">${esc(p.uc)} · ${esc(p.responsavel)}${p.suspensa ? ' · suspensa' : ''}</p>
@@ -208,36 +252,6 @@ async function marcar(tipo, ida, b) {
   const volta = btnEspera(b), em = new Date().toISOString(), p = await umPonto()      // sem GPS também registra
   await guardar('pesq_ida_marcar', { p_ida: ida, p_tipo: tipo, p_em: em, p_ponto: p }, tipo === 'entrada' ? 'Entrada na UC' : 'Saída da UC')
   volta(); aviso(tipo === 'entrada' ? 'Entrada registrada.' : 'Saída registrada.'); telaHome()
-}
-async function telaColeta(pid) {
-  const p = minha(pid), c = (r, x, d) => `<label class="pq-campo">${r}${x}${d ? `<small>${d}</small>` : ''}</label>`, u = await cfg('coletor') || App.usuario.nome
-  detalhe('Registrar coleta', `<form id="f-coleta" data-p="${esc(pid)}">
-    ${c('Nome comum', '<input name="nome_comum" autocomplete="off">')}${c('Nome científico', '<input name="nome_cientifico" autocomplete="off" autocapitalize="sentences">', 'Preencha pelo menos um dos dois nomes.')}
-    ${c('Grupo (táxon)', '<input name="taxon" autocomplete="off" placeholder="Ex.: Characidae">')}
-    <div class="pq-dupla">${c('Material', `<select name="material">${Object.entries(PSQ_MATERIAL).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`)}${c('Quantidade', '<input name="quantidade" type="number" inputmode="decimal" min="0" step="any" value="1">')}</div>
-    ${c('Quem coletou', `<input name="coletor" value="${esc(u)}">`)}${c('Número de tombamento (se já tiver)', '<input name="tombamento" autocomplete="off">')}
-    <label class="pq-marca"><input type="checkbox" name="ameacada"> Espécie ameaçada</label>
-    <div class="card" style="margin-top:12px"><h2>Ponto da coleta</h2><p class="pq-dica" id="col-gps" role="status">Procurando a sua posição…</p>
-      <div class="pq-dupla">${c('Latitude', '<input name="lat" inputmode="text" autocomplete="off">')}${c('Longitude', '<input name="lng" inputmode="text" autocomplete="off">')}</div></div>
-    ${c('Observação', '<textarea name="observacao" rows="3"></textarea>')}<p class="pq-erro" role="alert" hidden></p>
-    <button class="btn btn-prim btn-larg" type="submit" data-icon="check">Guardar coleta</button></form>`)
-  const f = $('f-coleta'); let mao = false
-  f.addEventListener('input', ev => { if (['lat', 'lng'].includes(ev.target.name)) mao = true })
-  iniciarGps(g => { if (!$('col-gps') || mao) return
-    if (!g) return $('col-gps').textContent = 'Sem posição do aparelho. Digite as coordenadas do seu GPS.'
-    f.elements.lat.value = g.lat; f.elements.lng.value = g.lng; $('col-gps').textContent = `Precisão de ${g.precisao} m.${g.precisao > 50 ? ' Espere melhorar, se puder.' : ''}` })
-  f.addEventListener('submit', async ev => {
-    ev.preventDefault()
-    const v = Object.fromEntries(new FormData(f)), er = f.querySelector('.pq-erro'), num = t => { const n = parseFloat(String(t).replace(',', '.')); return Number.isFinite(n) ? n : null }
-    const lat = num(v.lat), lng = num(v.lng), q = num(v.quantidade)
-    const falta = !v.nome_comum.trim() && !v.nome_cientifico.trim() ? 'Informe o nome comum ou o científico.' : v.coletor.trim().length < 3 ? 'Informe quem coletou.' : !(q > 0) ? 'Confira a quantidade.' : lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180 ? 'Falta o ponto da coleta.' : ''
-    er.hidden = !falta; er.textContent = falta; if (falta) return er.scrollIntoView({ block: 'center' })
-    const b = f.querySelector('[type=submit]'); if (b.disabled) return; b.disabled = true
-    const ida = (p.campo.idas || []).find(i => i.situacao === 'confirmada' && psqDias(i.inicio) <= 0 && psqDias(i.fim) >= 0)
-    await gravaCfg('coletor', v.coletor.trim())
-    await guardar('pesq_coleta_salvar', { p: { ...v, uuid: uuid(), pesquisa_id: pid, ida_id: ida?.id || null, quantidade: q, lat, lng, precisao: mao ? null : _fix?.precisao ?? null, ameacada: !!v.ameacada, coletado_em: new Date().toISOString() } }, 'Coleta: ' + (v.nome_cientifico || v.nome_comum).trim())
-    aviso('Coleta guardada.'); tela('tela-home')
-  })
 }
 
 // ── Conferir (gestor) ───────────────────────────────────────
@@ -279,8 +293,9 @@ function telaEquipe(id) {
 async function telaFila() {
   const l = (await fila()).reverse(), n = l.filter(x => x.estado !== 'enviado').length
   $('fila-sub').textContent = n ? `${n} no aparelho, a enviar` : 'Tudo enviado'
-  $('fila-lista').innerHTML = l.map(x => `<div class="card"><div class="pq-linha"><p class="pq-tit">${esc(x.titulo)}</p><span class="selo ${x.estado === 'enviado' ? 'selo-ok' : x.estado === 'erro' ? 'selo-erro' : 'selo-aviso'}">${x.estado === 'enviado' ? 'Enviado' : x.estado === 'erro' ? 'Não aceito' : 'A enviar'}</span></div>
-    <p class="card-sub" style="margin:0">${psqDataHora(x.criado_em)}</p>${x.erro ? `<p class="pq-erro">${esc(x.erro)}</p>` : ''}</div>`).join('') || '<p class="vazio">Nada registrado neste aparelho ainda.</p>'
+  $('fila-lista').innerHTML = l.map(x => `<div class="card"><div class="pq-linha"><p class="pq-tit">${esc(x.titulo)}</p><span class="selo ${x.estado === 'enviado' ? 'selo-ok' : x.estado === 'erro' ? 'selo-erro' : 'selo-aviso'}">${x.estado === 'enviado' ? 'Enviado' : x.estado === 'erro' ? 'Não aceito' : x.dados_ok ? fotosFaltam(x) : 'A enviar'}</span></div>
+    <p class="card-sub" style="margin:0">${psqDataHora(x.criado_em)}</p>${x.erro ? `<p class="pq-erro">${esc(x.erro)}</p>` : ''}${filaAcoes(x)}</div>`).join('') || '<p class="vazio">Nada registrado neste aparelho ainda.</p>'
+  icones($('fila-lista'))
 }
 async function sair(ev) {
   const b = ev.currentTarget
@@ -295,7 +310,7 @@ $('form-login').addEventListener('submit', entrar)
 $('pin-keypad').addEventListener('click', ev => { const b = ev.target.closest('.pin-key'); if (b) teclaPin(b.dataset.v || (b.id === 'pin-apagar' ? 'apagar' : 'ok')) })
 $('btn-esqueci-pin').addEventListener('click', () => { App.esqueceuPin = true; tela('tela-login') })
 document.querySelectorAll('.pill-btn').forEach(b => b.addEventListener('click', () => tela(b.dataset.tela)))
-$('btn-voltar').addEventListener('click', () => tela('tela-home'))
+$('btn-voltar').addEventListener('click', () => App.volta ? App.volta() : tela('tela-home'))
 $('btn-atualizar').addEventListener('click', async ev => { const v = btnEspera(ev.currentTarget); try { await baixar(true); await enviar() } finally { v() } })
 $('btn-conferir').addEventListener('click', telaConferir)
 $('btn-enviar-agora').addEventListener('click', async ev => { const v = btnEspera(ev.currentTarget); try { if (await enviar({ tambemErros: true }) === false) aviso('Sem internet, ou a senha precisa ser digitada de novo.') } finally { v() } })
@@ -306,7 +321,7 @@ document.addEventListener('change', ev => { if (ev.target.id === 'cr-quem') tela
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-a]'); if (!b) return
   const { a, id } = b.dataset
-  if (a === 'credencial') telaCredencial(id); if (a === 'coleta') telaColeta(id); if (a === 'entrada' || a === 'saida') marcar(a, id, b)
+  if (a === 'credencial') telaCredencial(id); if (a === 'coleta') telaColeta(id); if (a === 'coletas') telaColetas(id); if (a === 'corrigir') telaColeta(b.dataset.p, id); if (a === 'descartar') descartar(id, b); if (a === 'entrada' || a === 'saida') marcar(a, id, b)
   if (a === 'equipe') telaEquipe(id); if (a === 'resultado') telaResultado(achar(c => c.id === id))
 })
 addEventListener('online', () => { if (App.usuario) baixar().then(() => enviar()) }); addEventListener('offline', () => conexao(false))

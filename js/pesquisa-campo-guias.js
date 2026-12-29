@@ -11,10 +11,17 @@ const PESQUISA_GUIAS = {
       { titulo: 'Abra a credencial', icone: 'user', alvo: '#home-minhas', texto: 'Toque em **Credencial** e escolha a pessoa. Ela abre até sem internet.' },
       { titulo: 'Leve um documento', icone: 'check', texto: 'A credencial vale junto com o documento de identidade.' },
     ] },
-    { slug: 'coleta', titulo: 'Registrar uma coleta', icone: 'edit', versao: 1, resumo: 'Com o ponto e a hora.', passos: [
-      { titulo: 'Toque em Coleta', icone: 'edit', alvo: '#home-minhas', texto: 'Preencha o nome comum ou o científico e quem coletou. O ponto vem do GPS.' },
+    { slug: 'coleta', titulo: 'Registrar uma coleta', icone: 'edit', versao: 2, resumo: 'Com o ponto, a hora e a foto.', passos: [
+      { titulo: 'Toque em Nova coleta', icone: 'edit', alvo: '#home-minhas', texto: 'Preencha o nome comum ou o científico e quem coletou. O ponto vem do GPS.' },
+      { titulo: 'Fotografe', icone: 'camera', texto: 'Mostre o material coletado, sem pessoas. Cabem até 5 fotos. Se o celular fechar o app, o que você digitou continua lá.' },
       { titulo: 'Espécie ameaçada', icone: 'alert-triangle', texto: 'Marque a opção. O ponto exato nunca é divulgado.' },
-      { titulo: 'Guarde', icone: 'check', texto: 'Fica no aparelho e vai para a SEMA quando houver internet. Veja em **Envios** o que ainda falta.' },
+      { titulo: 'Guarde', icone: 'check', texto: 'Fica no aparelho e vai para a SEMA quando houver internet. Com sinal fraco, os dados vão primeiro e as fotos depois. Veja em **Envios** o que ainda falta.' },
+    ] },
+    { slug: 'corrigir-coleta', titulo: 'Corrigir uma coleta', icone: 'edit', versao: 1, resumo: 'Até a SEMA conferir.', passos: [
+      { titulo: 'Abra a lista', icone: 'list', alvo: '#home-minhas', texto: 'Toque em **Ver coletas**. A que precisa de correção mostra o motivo em vermelho.' },
+      { titulo: 'Corrija', icone: 'edit', texto: 'Toque em **Corrigir**, mude o que estiver errado e guarde. O ponto só muda se você digitar outro.' },
+      { titulo: 'Quando trava', icone: 'check', texto: 'Depois que a SEMA confere, a coleta não muda mais. Fale com o gestor da UC.' },
+      { titulo: 'Registrou por engano?', icone: 'trash', texto: 'No fim da tela de correção, use **Excluir esta coleta** e diga o motivo.' },
     ] },
     { slug: 'conferir', titulo: 'Conferir uma equipe', icone: 'search', versao: 1, resumo: 'Para o gestor da UC.', passos: [
       { titulo: 'Leia o QR', icone: 'search', alvo: '#btn-conferir', texto: 'Toque em **Conferir credencial** e aponte a câmera. Se não ler, digite o número que está embaixo do QR.' },

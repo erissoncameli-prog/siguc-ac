@@ -52,7 +52,7 @@ async function psmIniciar() {
       antigas: (n, aberto) => aberto ? 'Esconder as encerradas e arquivadas' : `Ver as encerradas e arquivadas (${n})`,
     },
     topoAcoes: estreita => !psmPodeNova() ? '' : `<button type="button" class="${estreita ? 'imt-cab-b' : 'btn btn-primary'}" onclick="abrirModalNova()"${estreita ? ' aria-label="Nova pesquisa"' : ''}>${bico('plus')}${estreita ? '' : ' Nova pesquisa'}</button>`,
-    linha: psmLinhaLista, buscar: psmBuscar, msg: psqMsg, cabeca: d => d.pesquisa.numero_processo || 'Pesquisa', topo: psmTopoHTML, passo: psmProximo, corpo: psmCorpoHTML,
+    linha: psmLinhaLista, buscar: psmBuscar, msg: psqMsg, cabeca: d => d.pesquisa.numero_processo || 'Pesquisa', topo: psmTopoHTML, passo: psmProximo, corpo: psmCorpoHTML, aoDesenhar: imtAssinar,
     aoAbrir: id => history.replaceState(null, '', location.pathname + '?pesquisa=' + encodeURIComponent(id)), aoFechar: () => history.replaceState(null, '', location.pathname),
   })
   const [ucs, us] = await Promise.all([
@@ -166,6 +166,9 @@ function psmDocsHTML(d) {
     ${q.conferir && !fechado ? `<div class="imt-docs">${psmBtn('anexar', bico('paperclip') + ' Anexar documento')}</div>` : ''}`
 }
 // Em campo (migration 403): equipe, credenciais, idas, coletas e o que foi conferido lá
+const PSM_CORRIGIDO = { nome_comum: 'nome comum', nome_cientifico: 'nome científico', taxon: 'grupo', material: 'material', quantidade: 'quantidade', unidade: 'unidade', coletor: 'quem coletou', tombamento: 'tombamento', ameacada: 'espécie ameaçada', coletado_em: 'data', lat: 'ponto', lng: 'ponto', observacao: 'observação', fotos: 'fotos' }
+const psmFotosColeta = k => imtFotos((k.fotos || []).map((f, i) => [`Foto ${i + 1}`, `/storage/v1/object/public/${PSQ_BUCKET}/${f.caminho}`]))
+const psmCorrecao = k => k.correcao ? `Corrigida ${k.correcao.vezes > 1 ? k.correcao.vezes + ' vezes, a última' : ''} em ${psqDataHora(k.correcao.em)}: ${[...new Set(k.correcao.campos.map(x => PSM_CORRIGIDO[x] || x))].join(', ')}`.replace(/ +/g, ' ') : ''
 function psmCampoHTML(d) {
   const c = d.campo, conf = d.posso?.conferir && ['em_campo', 'relatorios'].includes(d.pesquisa.etapa)
   if (!c) return ''
@@ -175,8 +178,8 @@ function psmCampoHTML(d) {
     PSQ_IDA[i.situacao], { confirmada: 'aceito', recusada: 'recusado', pedida: 'enviado', falta_termo: 'falta' }[i.situacao] || '', conf && i.situacao === 'pedida' ? b('ida', i.id, 'Responder') : '')).join('')
   const pend = (c.equipe_pendente || []).map(e => item(esc(e.nome), esc(PSQ_FUNCOES[e.funcao] || e.funcao), 'Quer entrar na equipe', 'enviado', conf ? b('equipe', e.id, 'Aceitar') : '')).join('')
   const cred = (c.credenciais || []).map(k => item(esc(k.nome), esc(k.numero), PSQ_SIT_CRED[k.situacao], k.situacao === 'valida' ? 'aceito' : 'recusado')).join('')
-  const col = (c.coletas || []).map(k => item(esc(k.nome_cientifico || k.nome_comum), `${esc(PSQ_MATERIAL[k.material])}, ${k.quantidade} ${esc(k.unidade)} · ${psqDataHora(k.coletado_em)} · ${esc(k.coletor)}${k.ameacada ? ' · espécie ameaçada' : ''}${k.conferencia_obs ? '<br>' + esc(k.conferencia_obs) : ''}`,
-    k.conferida == null ? 'Sem conferir' : k.conferida ? 'Confere' : 'Não confere', k.conferida == null ? 'enviado' : k.conferida ? 'aceito' : 'recusado', conf && k.conferida == null ? b('coleta', k.id, 'Conferir') : '')).join('')
+  const col = (c.coletas || []).map(k => item(esc(k.nome_cientifico || k.nome_comum), `${esc(PSQ_MATERIAL[k.material])}, ${k.quantidade} ${esc(k.unidade)} · ${psqDataHora(k.coletado_em)} · ${esc(k.coletor)}${k.ameacada ? ' · espécie ameaçada' : ''}${k.observacao ? '<br>' + esc(k.observacao) : ''}${k.conferencia_obs ? '<br>Conferência: ' + esc(k.conferencia_obs) : ''}${k.correcao ? '<br>' + esc(psmCorrecao(k)) : ''}`,
+    k.conferida == null ? 'Sem conferir' : k.conferida ? 'Confere' : 'Não confere', k.conferida == null ? 'enviado' : k.conferida ? 'aceito' : 'recusado', conf && k.conferida == null ? b('coleta', k.id, 'Conferir') : '') + ((k.fotos || []).length ? `<li class="ps-fotos">${psmFotosColeta(k)}</li>` : '')).join('')
   const ab = (c.abordagens || []).map(a => item(`${esc(a.nome || '')}`, `${psqDataHora(a.em)} · ${esc(a.por)}${a.observacao ? '<br>' + esc(a.observacao) : ''}`, a.regular ? 'Regular' : 'Irregular', a.regular ? 'aceito' : 'recusado')).join('')
   const ul = x => x ? `<ul class="ps-docs">${x}</ul>` : ''
   return imtSec('Idas a campo', ul(idas)) + imtSec('Equipe e credenciais', ul(pend + cred) + (conf && (c.credenciais || []).some(k => k.token) ? `<div class="imt-docs">${b('imprimir', '', 'Imprimir credenciais')}</div>` : ''))
@@ -190,8 +193,8 @@ const PSM_CAMPO = {
       fn: v => v.a ? psmRpc('pesq_ida_responder', { p_ida: id, p_resposta: v.a, p_texto: v.t }) : 'Escolha a resposta.' }) },
   equipe: id => psmForm({ titulo: 'Aceitar na equipe', ok: 'Aceitar e emitir a credencial', corpo: '<p>Confira antes se o Termo de Compromisso assinado por essa pessoa foi aceito, na lista de documentos.</p>', fn: () => psmRpc('pesq_equipe_aceitar', { p_equipe: id }) }),
   coleta: id => { const c = PSM.ficha.campo.coletas.find(x => x.id === id)
-    return psmForm({ titulo: 'Conferir a coleta', ok: 'Registrar', corpo: `<p><b>${esc(c.nome_cientifico || c.nome_comum)}</b>, ${c.quantidade} ${esc(c.unidade)}. Ponto: ${c.lat}, ${c.lng}.</p>
-      <fieldset class="ps-escolha"><legend>O material é este?</legend><label><input type="radio" name="a" value="1"> Confere</label><label><input type="radio" name="a" value="0"> Não confere</label></fieldset>${psmArea('t', 'Observação', 'Obrigatória se não confere.', 2)}`,
+    return psmForm({ titulo: 'Conferir a coleta', ok: 'Registrar', corpo: `<p><b>${esc(c.nome_cientifico || c.nome_comum)}</b>, ${c.quantidade} ${esc(c.unidade)}. Ponto: ${c.lat}, ${c.lng}.</p>${c.correcao ? `<p>${esc(psmCorrecao(c))}.</p>` : ''}${psmFotosColeta(c)}
+      <fieldset class="ps-escolha"><legend>O material é este?</legend><label><input type="radio" name="a" value="1"> Confere</label><label><input type="radio" name="a" value="0"> Não confere</label></fieldset>${psmArea('t', 'Observação', 'Obrigatória se não confere. O pesquisador lê e pode corrigir.', 2)}`,
       fn: v => v.a === undefined ? 'Diga se confere.' : psmRpc('pesq_coleta_conferir', { p_id: id, p_confere: v.a === '1', p_obs: v.t }) }) },
   imprimir: () => { if (!psqImprimirCredenciais(PSM.ficha, PSM.ficha.campo.credenciais)) toast('O navegador bloqueou a janela de impressão', 'warning') },
   csv: () => psqBaixar(`coletas-${PSM.ficha.pesquisa.aap_numero.replace(/\W+/g, '-')}.csv`, psqColetasCSV(PSM.ficha.campo.coletas), 'text/csv'),
@@ -246,7 +249,7 @@ function psmCorpoHTML(d) {
 // Mesmo combinado da janela: fn devolve texto de erro (o formulário continua aberto) ou nada (fecha e atualiza).
 function psmForm({ titulo, corpo, ok, perigo, fn }) {
   const j = PSM.tela.formulario(titulo, corpo + '<p class="ps-erro" role="alert" hidden></p>', ok, perigo), er = j.el.querySelector('.ps-erro')
-  j.el.classList.add('ps-form')
+  j.el.classList.add('ps-form'); imtAssinar(j.el)
   j.ok?.addEventListener('click', async () => {
     const volta = btnEspera(j.ok)
     let msg

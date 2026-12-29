@@ -37,7 +37,9 @@ async function abrirApp(page, { pacote = PACOTE, erros = {}, qr = null } = {}) {
     const linha = t => ({ select: () => linha(t), eq: () => linha(t), maybeSingle: async () => ({ data: t === 'pesquisadores' ? { nome_completo: 'Pessoa Um', ativo: true } : null }) })
     window.supabase = { createClient: () => ({ from: linha,
       auth: { getSession: async () => ({ data: { session: logado ? sessao : null } }), signInWithPassword: async () => { logado = true; sessionStorage.setItem('log', '1'); return { data: { session: sessao }, error: null } }, signOut: async () => { logado = false; sessionStorage.removeItem('log'); return {} }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
-      rpc: async (fn, args) => { if (fn === 'pesq_app_pacote') return { data: pacote, error: null }; window.__rpc.push([fn, args]); return erros[fn] ? { data: null, error: { message: erros[fn] } } : { data: 'ok', error: null } } }) }
+      storage: { from: b => ({ upload: async (c, blob, o) => { if (window.__semFoto) return { data: null, error: { message: window.__semFoto } }; window.__rpc.push(['subir', { bucket: b, caminho: c, tipo: o.contentType, sha: [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('') }]); return { data: {}, error: null } },
+        createSignedUrls: async l => ({ data: l.map(c => ({ signedUrl: `${location.origin}/pwa/icons/icon-pesquisa-192.png?${c.length}` })) }) }) },
+      rpc: async (fn, args) => { if (fn === 'pesq_app_pacote') return { data: window.__pacote || pacote, error: null }; window.__rpc.push([fn, JSON.parse(JSON.stringify(args))]); if (window.__segura) await window.__segura; return erros[fn] ? { data: null, error: { message: erros[fn] } } : { data: 'ok', error: null } } }) }
     if (qr) { window.BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code'] } async detect() { return [{ rawValue: qr }] } }; navigator.mediaDevices.getUserMedia = async () => new MediaStream() }
   }, [pacote, erros, qr])
   await page.goto(`${BASE}/pages/pesquisa-campo.html`)
@@ -113,6 +115,121 @@ test('QR de fora não vale, credencial vence sozinha no aparelho e sair apaga os
   await page.locator('#btn-voltar').click(); await page.locator('[data-tela="tela-config"]').click(); await page.locator('#btn-sair').click(); await page.locator('#btn-sair').click()
   await expect(page.locator('#tela-login')).toBeVisible()
   expect(await page.evaluate(() => cfg('pacote'))).toBeNull()
+})
+
+// ── coleta: foto e correção (453) ──
+const retrato = (page, n) => page.screenshot({ type: 'jpeg', quality: 70, clip: { x: 0, y: n * 20, width: 300, height: 200 } })
+const anexar = async (page, buf, quantas) => { await page.locator('[data-fonte="gal"]').setInputFiles({ name: 'f.jpg', mimeType: 'image/jpeg', buffer: buf }); await expect(page.locator('#col-fotos li')).toHaveCount(quantas) }
+const COLETA = { id: 'k1', uuid_cliente: 'u-1', material: 'animal', nome_cientifico: 'Astyanax sp.', nome_comum: null, quantidade: 2, unidade: 'lote', coletor: 'Pessoa Um', coletado_em: new Date(Date.now() - 36e5).toISOString(), lat: -9.1, lng: -67.1, precisao_m: 4, ameacada: false, observacao: null, conferida: false, conferencia_obs: 'A quantidade não bate', fotos: [{ caminho: 'p1/foto-coleta_u-1_aaaa.jpg' }] }
+const comColetas = l => ({ ...PACOTE, confiro: null, minhas: [{ ...PACOTE.minhas[0], campo: { ...PACOTE.minhas[0].campo, coletas: l } }] })
+const enviarTudo = async page => { await page.locator('[data-tela="tela-fila"]').click(); await page.locator('#btn-enviar-agora').click() }
+const itens = page => page.evaluate(async () => (await fila()).map(x => ({ fn: x.fn, estado: x.estado, dados_ok: !!x.dados_ok, fotos: (x.fotos || []).length, titulo: x.titulo })))
+
+test('foto na coleta: fica no aparelho, vai depois do dado e não se repete', async ({ page }) => {
+  const erros = []; page.on('pageerror', e => erros.push(e.message))
+  const rede = await abrirApp(page), a = await retrato(page, 1), b = await retrato(page, 9)
+  rede.on = false
+  await page.locator('[data-a="coleta"]').click(); await page.locator('[name=nome_comum]').fill('Piaba')
+  await anexar(page, a, 1); await expect(page.locator('#col-fotos img')).toBeVisible()
+  await page.locator('[data-fonte="gal"]').setInputFiles({ name: 'g.jpg', mimeType: 'image/jpeg', buffer: a }); await expect(page.locator('#col-foto-av')).toHaveText('Essa foto já está na coleta.')
+  await page.locator('[data-fonte="gal"]').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nada') }); await expect(page.locator('#col-foto-av')).toBeEmpty()     // sem conseguir abrir, vai o arquivo como veio
+  await page.locator('[data-foto-tira="1"]').click(); await anexar(page, b, 2)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await foto(page, 'app-coleta-foto')
+  await page.locator('#f-coleta [type=submit]').click(); await expect(page.locator('#badge-fila')).toHaveText('1')
+  rede.on = true; await page.evaluate(() => { window.__semFoto = 'Failed to fetch' }); await enviarTudo(page)
+  await expect(page.locator('#fila-lista .selo')).toHaveText('Faltam 2 fotos')     // sinal fraco: o dado chegou, a foto espera
+  expect((await chamadas(page)).map(x => x[0])).toEqual(['pesq_coleta_salvar'])
+  await page.evaluate(() => { window.__semFoto = '' }); await page.locator('#btn-enviar-agora').click(); await expect(page.locator('#fila-sub')).toHaveText('Tudo enviado')
+  const c = await chamadas(page), uid = c[0][1].p.uuid
+  expect(c.map(x => x[0])).toEqual(['pesq_coleta_salvar', 'subir', 'pesq_coleta_foto', 'subir', 'pesq_coleta_foto'])
+  for (const i of [1, 3]) { expect(c[i][1]).toMatchObject({ bucket: 'pesquisa-documentos', tipo: 'image/jpeg', caminho: `p1/foto-coleta_${uid}_${c[i][1].sha.slice(0, 16)}.jpg` }); expect(c[i + 1][1].p).toEqual({ uuid: uid, caminho: c[i][1].caminho, sha256: c[i][1].sha }) }
+  await page.locator('#btn-enviar-agora').click(); expect(await chamadas(page)).toHaveLength(5)
+  const guardadas = () => page.evaluate(() => tx('fotos', 'readonly', s => s.count()))
+  expect(await guardadas()).toBe(1); await page.reload(); await expect(page.locator('#pin-dica')).toContainText('Digite seu PIN'); expect(await guardadas()).toBe(0)     // enviada sai na hora; a que foi tirada antes de guardar, ao abrir o app
+  expect(erros).toEqual([])
+})
+
+test('foto recusada não some com a coleta: fica o motivo e dá para tirar a foto', async ({ page }) => {
+  await abrirApp(page, { erros: { pesq_coleta_foto: 'pesquisa: cada coleta leva até 5 fotos.' } })
+  await page.locator('[data-a="coleta"]').click(); await page.locator('[name=nome_comum]').fill('Piaba'); await anexar(page, await retrato(page, 1), 1)
+  await page.locator('#f-coleta [type=submit]').click(); await page.locator('[data-tela="tela-fila"]').click()
+  await expect(page.locator('#fila-lista .pq-erro')).toHaveText('Cada coleta leva até 5 fotos.')
+  await page.locator('#fila-lista [data-a="corrigir"]').click(); await page.locator('[data-foto-tira]').click(); await page.locator('#f-coleta [type=submit]').click()
+  await expect.poll(() => itens(page)).toEqual([{ fn: 'pesq_coleta_salvar', estado: 'enviado', dados_ok: true, fotos: 0, titulo: 'Coleta: Piaba' }])
+})
+
+test('correção do que ainda está no aparelho entra no mesmo registro, mesmo no meio do envio', async ({ page }) => {
+  const rede = await abrirApp(page); rede.on = false
+  await page.locator('[data-a="coleta"]').click(); await expect(page.locator('[name=lat]')).toHaveValue('-9.975'); await page.locator('[name=nome_comum]').fill('Piaba'); await page.locator('#f-coleta [type=submit]').click()
+  await page.locator('[data-a="coletas"]').click(); await expect(page.locator('.pq-coleta .selo')).toHaveText('A enviar')
+  await page.locator('[data-a="corrigir"]').click(); await expect(page.locator('[name=nome_comum]')).toHaveValue('Piaba')
+  await page.locator('[name=quantidade]').fill('5'); await page.locator('#f-coleta [type=submit]').click(); await expect(page.locator('.pq-coleta')).toHaveCount(1); await expect(page.locator('.pq-coleta')).toContainText('Animal, 5')
+  // o servidor demora: a pessoa corrige de novo antes da resposta
+  await page.evaluate(() => { window.__segura = new Promise(ok => { window.__solta = ok }) }); rede.on = true
+  await page.evaluate(() => { enviar() }); await expect.poll(async () => (await chamadas(page)).length).toBe(1)
+  await page.locator('[data-a="corrigir"]').click(); await page.locator('[name=quantidade]').fill('7'); await page.locator('#f-coleta [type=submit]').click(); await expect(page.locator('.pq-coleta')).toContainText('Animal, 7')
+  await page.evaluate(() => { window.__segura = null; window.__solta() })
+  await expect.poll(async () => (await chamadas(page)).map(x => x[1].p.quantidade)).toEqual([5, 7])
+  const [a, b] = (await chamadas(page)).map(x => x[1].p); expect(b.uuid).toBe(a.uuid); expect(b.correcao).toBeTruthy(); expect(b.correcao).not.toBe(a.correcao); expect(b).toMatchObject({ lat: -9.975, precisao: 6 })
+  await expect.poll(async () => (await itens(page)).map(x => x.estado)).toEqual(['enviado'])
+})
+
+test('correção do que a SEMA já tem: mantém ponto, hora e unidade, tira a foto e trava depois de conferida', async ({ page }) => {
+  const boa = { ...COLETA, id: 'k2', uuid_cliente: 'u-2', nome_cientifico: 'Hoplias sp.', conferida: true, conferencia_obs: null, fotos: [] }
+  await abrirApp(page, { pacote: comColetas([COLETA, boa]) })
+  await expect(page.locator('.pq-alerta')).toContainText('1 coleta precisa de correção')
+  await page.locator('[data-a="coletas"]').click(); await foto(page, 'app-coletas')
+  await expect(page.locator('.pq-coleta', { hasText: 'Hoplias' })).toContainText('já conferiu'); await expect(page.locator('[data-a="corrigir"]')).toHaveCount(1)
+  await expect(page.locator('.pq-coleta', { hasText: 'Astyanax' })).toContainText('A quantidade não bate')
+  await page.locator('[data-a="corrigir"]').click(); await expect(page.locator('#col-fotos img')).toBeVisible(); await foto(page, 'app-corrigir')
+  await page.waitForTimeout(300); await expect(page.locator('[name=lat]')).toHaveValue('-9.1')     // a posição de agora não entra no lugar da que valia
+  await page.locator('[name=quantidade]').fill('3'); await page.locator('[data-foto-tira]').click(); await page.locator('#f-coleta [type=submit]').click()
+  await expect.poll(async () => (await chamadas(page))[0]?.[1].p).toMatchObject({ uuid: 'u-1', quantidade: 3, unidade: 'lote', lat: -9.1, precisao: 4, coletado_em: COLETA.coletado_em, fotos_tirar: ['p1/foto-coleta_u-1_aaaa.jpg'], fotos_novas: 0 })
+  await expect(page.locator('.pq-coleta', { hasText: 'Astyanax' }).locator('.selo')).toHaveText('Não confere')     // a lista volta a ser a do servidor
+})
+
+test('correção recusada: mostra o motivo e dá para descartar', async ({ page }) => {
+  await abrirApp(page, { pacote: comColetas([{ ...COLETA, conferida: null }]), erros: { pesq_coleta_salvar: 'pesquisa: a SEMA já conferiu esta coleta.' } })
+  await page.locator('[data-a="coletas"]').click(); await page.locator('[data-a="corrigir"]').click(); await page.locator('[name=quantidade]').fill('9'); await page.locator('#f-coleta [type=submit]').click()
+  await expect(page.locator('#badge-fila')).toHaveText('1'); await page.locator('#btn-voltar').click(); await page.locator('[data-a="coletas"]').click()
+  await expect(page.locator('.pq-coleta .pq-erro')).toHaveText('A SEMA já conferiu esta coleta.'); await expect(page.locator('.pq-coleta')).toContainText('Animal, 9')
+  await page.locator('[data-a="descartar"]').click(); await page.locator('[data-a="descartar"]').click()
+  await expect(page.locator('.pq-coleta')).toContainText('Animal, 2'); await expect(page.locator('.pq-coleta .selo')).toHaveText('Enviada'); expect(await itens(page)).toEqual([])
+})
+
+test('o celular fechou o app para abrir a câmera: o que foi digitado, a foto e o ponto voltam', async ({ page }) => {
+  await abrirApp(page)
+  await page.locator('[data-a="coleta"]').click(); await expect(page.locator('[name=lat]')).toHaveValue('-9.975')
+  await page.locator('[name=nome_comum]').fill('Piaba'); await page.locator('[name=ameacada]').check(); await anexar(page, await retrato(page, 1), 1)
+  await page.waitForTimeout(600); await page.context().setGeolocation({ latitude: -10.5, longitude: -68.5, accuracy: 5 })
+  await page.reload(); await expect(page.locator('#pin-dica')).toContainText('Digite seu PIN'); await pin(page); await expect(page.locator('#home-dados')).toContainText('Dados de')
+  await page.locator('[data-a="coleta"]').click(); await expect(page.locator('.pq-retoma')).toContainText('Continuamos')
+  await expect(page.locator('[name=nome_comum]')).toHaveValue('Piaba'); await expect(page.locator('[name=ameacada]')).toBeChecked(); await expect(page.locator('#col-fotos img')).toBeVisible()
+  await page.waitForTimeout(400); await expect(page.locator('[name=lat]')).toHaveValue('-9.975'); await foto(page, 'app-retoma')
+  await page.locator('#f-coleta [type=submit]').click(); await expect.poll(async () => (await chamadas(page))[0]?.[1].p).toMatchObject({ lat: -9.975, precisao: 6, ameacada: true })
+  await page.locator('[data-a="coleta"]').click(); await expect(page.locator('.pq-retoma')).toHaveCount(0); await expect(page.locator('[name=nome_comum]')).toHaveValue(''); await expect(page.locator('[name=lat]')).toHaveValue('-10.5')
+  await page.locator('[name=nome_comum]').fill('Outro'); await page.waitForTimeout(600); await page.locator('#btn-voltar').click(); await page.locator('[data-a="coleta"]').click(); await page.locator('#col-zera').click(); await expect(page.locator('[name=nome_comum]')).toHaveValue('')
+})
+
+test('tirar da lista: com motivo se a SEMA já tem, direto se ainda está no aparelho', async ({ page }) => {
+  const rede = await abrirApp(page, { pacote: comColetas([COLETA]) }); rede.on = false
+  await page.locator('[data-a="coleta"]').click(); await expect(page.locator('[name=lat]')).toHaveValue('-9.975'); await page.locator('[name=nome_comum]').fill('Engano'); await page.locator('#f-coleta [type=submit]').click()
+  await page.locator('[data-a="coletas"]').click(); await expect(page.locator('.pq-coleta')).toHaveCount(2)
+  await page.locator('.pq-coleta', { hasText: 'Engano' }).locator('[data-a="corrigir"]').click(); await page.locator('.pq-tirar summary').click(); await expect(page.locator('#col-motivo')).toHaveCount(0); await page.locator('#col-tirar').click()
+  await expect(page.locator('.pq-coleta')).toHaveCount(1); expect(await itens(page)).toEqual([])
+  await page.locator('[data-a="corrigir"]').click(); await page.locator('.pq-tirar summary').click(); await page.locator('#col-tirar').click(); await expect(page.locator('.pq-tirar .pq-erro')).toContainText('motivo')
+  await page.locator('#col-motivo').fill('Registrei duas vezes'); await page.locator('#col-tirar').click(); await expect(page.locator('.pq-coleta')).toHaveCount(0)
+  await page.evaluate(() => { window.__pacote = null }); rede.on = true; await page.locator('#btn-voltar').click(); await enviarTudo(page)
+  await expect.poll(() => chamadas(page)).toEqual([['pesq_coleta_retirar', { p_id: 'u-1', p_motivo: 'Registrei duas vezes' }]])
+})
+
+test('quem já usava o app não perde o que estava na fila', async ({ page }) => {
+  await page.goto(`${BASE}/pwa/manifest-pesquisa.json`)
+  await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('siguc_pesquisa_v1', 1); r.onupgradeneeded = () => { r.result.createObjectStore('config'); r.result.createObjectStore('fila', { keyPath: 'uuid' }) }
+    r.onsuccess = () => { const t = r.result.transaction('fila', 'readwrite'); t.objectStore('fila').put({ uuid: 'q1', fn: 'pesq_coleta_salvar', args: { p: { uuid: 'v1', pesquisa_id: 'p1', nome_comum: 'Antiga', material: 'animal', quantidade: 1, coletado_em: new Date().toISOString() } }, titulo: 'Coleta: Antiga', estado: 'pendente', dono: 'u1', criado_em: new Date().toISOString() }); t.oncomplete = () => { r.result.close(); ok() } } }))
+  await abrirApp(page); await expect.poll(async () => (await chamadas(page)).map(x => x[1].p.nome_comum)).toEqual(['Antiga'])
+  await expect.poll(async () => (await itens(page)).map(x => x.estado)).toEqual(['enviado'])
 })
 
 // ── página pública e QR da credencial ──

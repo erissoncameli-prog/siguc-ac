@@ -120,7 +120,7 @@ test('relatórios: a declaração da coleção vai antes do relatório final', a
 })
 
 const CAMPO = { primeira_ida: '2027-01-04', primeira_ida_alojamento: '2027-01-10', idas: [{ id: 'i1', inicio: '2027-01-20', fim: '2027-01-22', local: 'Trilha', situacao: 'falta_termo', resposta: 'Trecho com corredeira', quem: ['Pessoa'] }], equipe_pendente: null,
-  coletas: [{ id: 'k', nome_cientifico: '=1+1', material: 'animal', quantidade: 1, unidade: 'exemplar', lat: -9.9, lng: -67.8, coletado_em: '2027-01-20T12:00:00Z', coletor: 'Pessoa' }],
+  coletas: [{ id: 'k', nome_cientifico: '=1+1', material: 'animal', quantidade: 1, unidade: 'exemplar', lat: -9.9, lng: -67.8, coletado_em: '2027-01-20T12:00:00Z', coletor: 'Pessoa', conferida: false }],
   credenciais: [{ id: 'c1', numero: 'AAP-01', nome: 'Pessoa', funcao: 'responsavel', situacao: 'valida', token: 'tok' }, { id: 'c2', numero: 'AAP-02', nome: 'Dois', funcao: 'bolsista', situacao: 'valida', token: 'tok2', equipe_id: 'e2' }] }
 const EM_CAMPO = { ...DETALHE, pesquisa: { ...DETALHE.pesquisa, etapa: 'em_campo', aap_numero: 'AAP', aap_validade: '2027-08-31', coleta_biologica: true, pesquisador_nome: 'Pessoa <b>Um</b>' } }
 
@@ -130,6 +130,7 @@ test('em campo: pede a ida com seguro e pessoas; termo, credencial e planilha sa
   await expect(termo.locator('h1')).toHaveText('Termo de Assunção de Riscos'); expect(await termo.locator('p b').first().textContent()).toBe('Pessoa <b>Um</b>')
   const [cred] = await Promise.all([page.waitForEvent('popup'), page.locator('[data-imp="credenciais"]').click()])
   await expect(cred.locator('.cr-qr svg')).toHaveCount(2)
+  await expect(page.locator('#ac-coletas')).toContainText('1 não confere, segundo a SEMA'); await expect(page.locator('#ac-coletas a')).toHaveAttribute('href', 'pesquisa-campo.html')
   const [csv] = await Promise.all([page.waitForEvent('download'), page.locator('[data-imp="coletas"]').click()])
   expect(fs.readFileSync(await csv.path(), 'utf8')).toContain(`"'=1+1"`)
   await page.getByText('Pedir uma ida a campo').click()
@@ -249,7 +250,10 @@ test('pedido: o que falta no cadastro pode ser preenchido e volta para o cadastr
 
 // Padrão visual: tokens do sistema, sem emoji, letra de 13 px ou mais, sem rolagem de lado, nos dois temas
 // ── Política de Privacidade da Área do Pesquisador (migration 422): o texto testado é o da própria migration ──
-const TEXTO = fs.readFileSync(path.join(__dirname, '../supabase/migrations/422_politica_privacidade_pesquisador.sql'), 'utf8').split('$md$')[1]
+// com as trocas da 454 (versão 1.1) já feitas
+const migra = f => fs.readFileSync(path.join(__dirname, '../supabase/migrations', f), 'utf8')
+const TEXTO = [...migra('454_pesquisa_privacidade_foto.sql').split('-- política da área do pesquisador')[1].matchAll(/troca\(t, '([^']+)', ((?:'[^']*'|E'\\n'|[\s|])+)\);/g)]
+  .reduce((t, [, de, para]) => { if (!t.includes(de)) throw new Error('454 não acha: ' + de); return t.replaceAll(de, [...para.matchAll(/(E?)'([^']*)'/g)].map(m => m[1] ? '\n' : m[2]).join('')) }, migra('422_politica_privacidade_pesquisador.sql').split('$md$')[1])
 const SEC = { nome: 'Secretaria', email: 'secretaria@x.invalid', telefone: '(68) 0000-0000', endereco: 'Rua Um' }
 const POLITICA = { 'from:vw_lgpd_documentos_vigentes': { tipo: 'politica_pesquisa', titulo: 'Política', versao: '1.0', vigente_desde: '2026-12-26', conteudo_md: TEXTO, hash_sha256: 'a'.repeat(64) }, 'from:config_sistema': { dados: { secretaria: SEC } } }
 test.describe(() => {
@@ -281,6 +285,9 @@ test('política: com Encarregado designado, o contato é o dele; sem o texto, a 
 test('política: diz a verdade sobre o que o sistema mostra, e as páginas do pesquisador levam a ela', () => {
   const ler = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')
   for (const f of ['js/portal.js', 'pages/cadastro-pesquisador.html', 'pages/perfil-pesquisador.html', 'pages/pesquisa-publica.html', 'pages/pesquisa-campo.html']) expect(ler(f), f).toContain('privacidade-pesquisador.html')
+  // o app de campo guarda foto da coleta e a versão anterior de uma corrigida (453): o texto diz isso, e o aviso do portal também
+  for (const t of [TEXTO, migra('454_pesquisa_privacidade_foto.sql').split('-- política da área')[0]]) { expect(t).toMatch(/foto da coleta/i); expect(t).toMatch(/guarda também a versão anterior/) }
+  expect(TEXTO).not.toContain('SIGUC')
   // serviço de fora chamado pelas páginas tem de estar no texto
   const fora = { 'viacep.com.br': 'ViaCEP', 'fonts.googleapis.com': 'Google Fonts', 'cdn.jsdelivr.net': 'jsDelivr' }
   const codigo = [...PAGINAS.map(p => `pages/${p}.html`), 'pages/pesquisa-campo.html', ...fs.readdirSync(path.join(__dirname, '../js')).filter(f => /^(portal|pesquisa|env-loader)/.test(f)).map(f => 'js/' + f)].map(ler).join('\n')
