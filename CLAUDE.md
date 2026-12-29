@@ -6592,7 +6592,7 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
     e aba em `js/patrimonio-inventario.js` (`pin`); PDF e planilha, sem valor, em `js/patrimonio-inventario-arquivos.js`. A posição do celular não é lida.
   - Câmera que lê um atrás do outro = `qrScannerSeguido` (`js/qr-scanner.js`, que está no app da Pesquisa: mudou, sobe `VERSOES.pesquisa`).
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; `patrimonio_inventario`, ao inventário; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
-- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (416), `tests/patrimonio.test.js` (34), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (25) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (416), `tests/patrimonio.test.js` (35), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (27) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
