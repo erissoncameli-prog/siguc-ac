@@ -133,8 +133,21 @@ function _ctmPaleta(botao) {
   if (aberta) return
   botao.setAttribute('aria-expanded', 'true')
   const padrao = CAR_SITUACOES.find(s => s.k === k), cores = [[padrao.cor, 'Cor padrão'], ...AP_CORES], atual = _carCor(k).toLowerCase()
-  linha.insertAdjacentHTML('afterend', `<div class="ctm-paleta ap-cores" role="group" aria-label="Cor de ${padrao.nome}">${cores.map(([c, n]) => `<button type="button" class="ap-cor${c.toLowerCase() === atual ? ' sel' : ''}" style="background:${c}" data-ctm="escolher" data-v="${k}" data-cor="${c}" title="${n}" aria-label="${n}" aria-pressed="${c.toLowerCase() === atual}"></button>`).join('')}
-    <label class="ap-cor-outra" title="Outra cor"><span>Outra</span><input type="color" value="${atual}" data-ctm-outra="${k}"></label></div>`)
+  // com createElement, sem HTML em texto (como a paleta das UCs, js/mapa-uc-tipos.js)
+  const caixa = document.createElement('div')
+  caixa.className = 'ctm-paleta ap-cores'; caixa.setAttribute('role', 'group'); caixa.setAttribute('aria-label', 'Cor de ' + padrao.nome)
+  cores.forEach(([c, n]) => {
+    const b = document.createElement('button'), sel = c.toLowerCase() === atual
+    b.type = 'button'; b.className = 'ap-cor' + (sel ? ' sel' : ''); b.style.background = c; b.title = n
+    b.dataset.ctm = 'escolher'; b.dataset.v = k; b.dataset.cor = c
+    b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', sel)
+    caixa.append(b)
+  })
+  const outra = document.createElement('label'), rotulo = document.createElement('span'), campo = document.createElement('input')
+  outra.className = 'ap-cor-outra'; outra.title = 'Outra cor'; rotulo.textContent = 'Outra'
+  campo.type = 'color'; campo.value = atual; campo.dataset.ctmOutra = k
+  outra.append(rotulo, campo); caixa.append(outra)
+  linha.after(caixa)
 }
 
 document.addEventListener('click', e => {
