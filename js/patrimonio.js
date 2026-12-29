@@ -1,27 +1,45 @@
-// Patrimônio — rótulos, grupos, frases e contas (puros, sem tela nem banco). Prefixo pat. Migrations 463 e 467.
+// Patrimônio — rótulos, grupos, frases e contas (puros, sem tela nem banco). Prefixo pat. Migrations 463, 467 e 470.
 // Quem vê e quem pode o quê vêm prontos do banco (_pat_papel, pat_bem.pode): aqui só se escreve.
 
 const PAT_VEZ = {
+  baixa:    { rotulo: 'Baixa para a chefia decidir', curto: 'Baixas', urgente: true },
+  ocorrencia: { rotulo: 'Ocorrências abertas', curto: 'Ocorrências', urgente: true },
   pedido:   { rotulo: 'Avisos de quem está com o bem', curto: 'Avisos', urgente: true },
   atrasado: { rotulo: 'Empréstimo atrasado', curto: 'Atrasados', urgente: true },
   aceite:   { rotulo: 'Esperando a pessoa aceitar', curto: 'Esperando aceite' },
+  conserto: { rotulo: 'No conserto', curto: 'No conserto' },
   sem:      { rotulo: 'Sem responsável', curto: 'Sem responsável' },
   plano:    { rotulo: 'Comprado e sem ficha', curto: 'Sem ficha' },
   avulso:   { rotulo: 'Nos outros módulos, sem ficha', curto: 'Dos módulos', dica: 'Frota, Biomonitor, Brigadas e Água' },
   uso:      { rotulo: 'Com responsável', curto: 'Com responsável' },
   guardado: { rotulo: 'Guardados', curto: 'Guardados' },
   fora:     { rotulo: 'Não são patrimônio', curto: 'Fora' },
+  baixado:  { rotulo: 'Com baixa', curto: 'Com baixa' },
   anulado:  { rotulo: 'Cadastros anulados', curto: 'Anulados' },
 }
 const PAT_SITUACAO = {
   sem_destino: { rotulo: 'Sem responsável', nivel: 'alerta' }, guardado: { rotulo: 'Guardado', nivel: 'neutro' }, em_uso: { rotulo: 'Em uso', nivel: 'feito' },
-  emprestado: { rotulo: 'Emprestado', nivel: 'info' }, anulado: { rotulo: 'Anulado', nivel: 'neutro' },
+  emprestado: { rotulo: 'Emprestado', nivel: 'info' }, baixado: { rotulo: 'Com baixa', nivel: 'neutro' }, anulado: { rotulo: 'Anulado', nivel: 'neutro' },
 }
 const PAT_CONDICAO = { novo: 'Novo', bom: 'Bom', regular: 'Regular', ruim: 'Ruim', inservivel: 'Sem uso possível' }
 const PAT_ORIGEM = { projeto: 'Compra de projeto', sema: 'Compra da própria SEMA', doacao: 'Doação', cessao: 'Cessão de outro órgão', outra: 'Outra origem' }
 const PAT_DONO = { a_confirmar: 'A confirmar no contrato', sema: 'Da SEMA desde a compra', executora: 'De quem executa o projeto, até a doação' }
 const PAT_FOTO = { frente: 'De frente', placa: 'Placa ou série', detalhe: 'Detalhe' }
 const PAT_TERMO = { aguardando: 'esperando aceite', aceito: 'aceito', recusado: 'recusado', cancelado: 'cancelado', encerrado: 'encerrado, tudo devolvido' }
+
+// Ocorrência, conserto e baixa (migration 470)
+const PAT_OCORRENCIA = {
+  defeito:  { nome: 'Defeito ou dano', curto: 'Com defeito', nivel: 'alerta' },
+  acidente: { nome: 'Acidente, incêndio ou alagamento', curto: 'Acidente', nivel: 'alerta' },
+  extravio: { nome: 'Não foi encontrado', curto: 'Não encontrado', nivel: 'erro' },
+  furto:    { nome: 'Furto ou roubo', curto: 'Furtado', nivel: 'erro' },
+}
+const PAT_DESFECHO = { resolvido: 'resolvida', continua: 'o bem fica como está', consertado: 'consertado', encontrado: 'o bem foi encontrado', engano: 'registrada por engano', baixa: 'terminou em baixa' }
+const PAT_BAIXA = {
+  inservivel: 'Sem uso possível, ou não compensa consertar', furto: 'Furto ou roubo', extravio: 'Não foi encontrado', acidente: 'Perda total em acidente',
+  doacao: 'Doação a outro órgão ou entidade', leilao: 'Leilão ou venda', devolvido: 'Devolvido a quem é o dono',
+}
+const PAT_BAIXA_SIT = { pedida: 'esperando a decisão', aprovada: 'aprovada', recusada: 'recusada', cancelada: 'pedido retirado' }
 
 // O módulo em que o bem é usado no dia a dia: como se escreve e os endereços do cadastro lá (abrir um, completar o que chegou)
 const PAT_MODULO = {
@@ -31,7 +49,8 @@ const PAT_MODULO = {
   agua:       { nome: 'Qualidade da Água', em: 'na Qualidade da Água', de: 'da Qualidade da Água', para: 'para a Qualidade da Água', abrir: id => `agua-pontos.html?ver=sondas&item=${id}`, completar: id => `agua-pontos.html?ver=sondas&bem=${id}` },
 }
 const patQtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
-const patDia = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : ''
+// Com hora junto, o dia é o do Acre: cortar o texto dá o dia de Londres, que depois das 19h já é o seguinte
+const patDia = s => !s ? '' : /T/.test(s) ? new Date(s).toLocaleDateString('pt-BR', { timeZone: 'America/Rio_Branco' }) : String(s).split('-').reverse().join('/')
 const patQuando = s => new Date(s).toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco', dateStyle: 'short', timeStyle: 'short' })   // documento: hora do Acre e ano com 4 números
 const patBRL = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 // "1.234,56", "1234.56" ou "1234,5" → número. NaN = não dá para ler.
@@ -44,18 +63,25 @@ const patProjeto = v => v ? v.nome + (v.item ? `, item ${v.item}` : '') : ''
 // O total de um projeto só conta o que ELE pagou; bem de outra origem usado nele é dito à parte.
 function patSoma(rel) {
   const seus = rel.projeto ? rel.bens.filter(b => b.compra && b.compra.projeto === rel.projeto.codigo) : rel.bens, soma = k => seus.reduce((s, b) => s + Number(b[k] || 0), 0), outros = rel.bens.length - seus.length
-  return { n: seus.length, outros, valor: soma('valor'), hoje: soma('valor_hoje'), texto: patQtd(seus.length, 'bem', 'bens') + (rel.projeto ? (seus.length === 1 ? ' comprado' : ' comprados') + ' pelo projeto' : ''), tambem: outros ? `O projeto também usa ${patQtd(outros, 'bem', 'bens')} de outra origem, fora desta soma.` : '' }
+  return { n: seus.length, outros, valor: soma('valor'), hoje: soma('valor_hoje'), texto: patQtd(seus.length, 'bem', 'bens') + (rel.projeto ? (seus.length === 1 ? ' comprado' : ' comprados') + ' pelo projeto' : ''), baixados: seus.filter(b => b.situacao === 'baixado').length, tambem: outros ? `O projeto também usa ${patQtd(outros, 'bem', 'bens')} de outra origem, fora desta soma.` : '' }
 }
 const patNome = d => [d.descricao, d.marca, d.modelo].filter(Boolean).join(' ')
 
 // ── Grupo de cada linha: o que fazer primeiro. Cada bem cai em um só. ──
 const patDoPlano = d => d.tipo === 'plano'
 const patAvulso = d => d.tipo === 'avulso'   // cadastro de outro módulo que ainda não aponta para um bem
+const patVivo = d => d.situacao !== 'anulado' && d.situacao !== 'baixado'
+const patSumiu = d => !!d.ocorrencia && ['furto', 'extravio'].includes(d.ocorrencia.tipo)
+// Nada em andamento com o bem: pode ser entregue, recebido ou separado. O banco confere de novo (_pat_preso).
+const patSolto = d => patVivo(d) && !d.termo && !d.conserto && !d.baixa && !patSumiu(d)
 const patFora = d => !!(d.uso && d.uso.com)   // retirado no aplicativo ou em viagem: vale sobre "guardado"
 function patVez(d, hoje) {
   if (patDoPlano(d)) return 'plano'
   if (patAvulso(d)) return d.fora ? 'fora' : 'avulso'
-  if (d.situacao === 'anulado') return 'anulado'
+  if (!patVivo(d)) return d.situacao
+  if (d.baixa) return 'baixa'
+  if (d.conserto) return 'conserto'
+  if (d.ocorrencia) return 'ocorrencia'
   if (d.pedido) return 'pedido'
   if (d.situacao === 'emprestado' && d.devolver_ate < hoje) return 'atrasado'
   if (d.termo) return 'aceite'
@@ -83,6 +109,9 @@ function patDica(p, plano) {
 function patSit(d, hoje) {
   if (patDoPlano(d)) return { rotulo: d.quantidade == null ? 'Conferir nas notas' : patQuanto(d) + ' sem ficha', nivel: 'alerta' }
   if (patAvulso(d)) return d.fora ? { rotulo: 'Não é patrimônio', nivel: 'neutro' } : { rotulo: d.quantidade > 1 ? `${d.quantidade} unidades sem ficha` : 'Sem ficha', nivel: 'alerta' }
+  if (patVivo(d) && d.baixa) return { rotulo: 'Baixa pedida', nivel: 'info' }
+  if (d.conserto) return d.conserto.ate < hoje ? { rotulo: 'Conserto atrasado', nivel: 'erro' } : { rotulo: 'No conserto', nivel: 'info' }
+  if (d.ocorrencia) return { rotulo: PAT_OCORRENCIA[d.ocorrencia.tipo].curto, nivel: PAT_OCORRENCIA[d.ocorrencia.tipo].nivel }
   if (d.termo && !d.responsavel) return { rotulo: 'Esperando aceite', nivel: 'info' }
   if (d.situacao === 'emprestado' && d.devolver_ate < hoje) return { rotulo: 'Devolução atrasada', nivel: 'erro' }
   if (patFora(d)) return { rotulo: d.uso.modulo === 'frota' ? 'Em viagem' : 'Com um monitor', nivel: 'info' }
@@ -104,13 +133,33 @@ function patDef(hoje) {
       local: { titulo: 'Lugar', todos: 'Todos', valor: d => d.local_id, nome: d => d.local, sem: 'Sem lugar' },
     },
     marcas: {
-      nota: { rotulo: 'Falta a nota fiscal', vale: d => !!d.nota_pendente && d.situacao !== 'anulado' },
-      serie: { rotulo: 'Falta o número de série', vale: d => !!d.pede_serie && !d.serie && d.situacao !== 'anulado' },
+      nota: { rotulo: 'Falta a nota fiscal', vale: d => !!d.nota_pendente && patVivo(d) },
+      serie: { rotulo: 'Falta o número de série', vale: d => !!d.pede_serie && !d.serie && patVivo(d) },
     },
-    texto: d => [d.codigo, d.detalhe, d.uso && d.uso.detalhe, d.uso && d.uso.com, d.descricao, d.marca, d.modelo, d.serie, d.tombamento, d.categoria_nome, d.local, d.setor, d.responsavel && d.responsavel.nome, d.termo && d.termo.pessoa, ...projs(d).flatMap(v => [v.nome, v.item])].filter(Boolean).join(' '),
-    antiga: d => d.situacao === 'anulado' || !!d.fora,
+    texto: d => [d.codigo, d.detalhe, d.uso && d.uso.detalhe, d.uso && d.uso.com, d.descricao, d.marca, d.modelo, d.serie, d.tombamento, d.categoria_nome, d.local, d.setor, d.responsavel && d.responsavel.nome, d.termo && d.termo.pessoa, d.conserto && d.conserto.oficina, d.ocorrencia && d.ocorrencia.codigo, d.baixa && d.baixa.codigo, ...projs(d).flatMap(v => [v.nome, v.item])].filter(Boolean).join(' '),
+    antiga: d => !patVivo(d) || !!d.fora,
     ordenar: l => patDoPlano(l[0] || {}) || patAvulso(l[0] || {}) ? l : [...l].sort((a, b) => (a.devolver_ate || '9').localeCompare(b.devolver_ate || '9') || String(a.codigo || '').localeCompare(String(b.codigo || ''))),
   }
+}
+
+// Bem com ocorrência aberta: consertar, achar o boletim ou pedir a baixa
+const patHojeISO = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Rio_Branco' })
+function patPassoOcorrencia(d, p) {
+  const o = d.ocorrencia, frase = `${PAT_OCORRENCIA[o.tipo].nome}, em ${patDia(o.em)}.`, sumiu = patSumiu(d), perto = (d.consertos || [])[0]
+  const encerrar = p.encerrar ? { outra: ['encerrar', sumiu ? 'Foi encontrado' : 'Encerrar sem conserto'] } : {}
+  if (o.tipo === 'furto' && !o.boletim_ok) return { texto: `${frase} Falta o boletim de ocorrência: sem ele não dá para pedir a baixa.`, ...(p.completar ? { acao: 'completar', rotulo: 'Pôr o boletim' } : {}), ...encerrar }
+  if (sumiu) return { texto: `${frase} Se não aparecer, peça a baixa.`, ...(p.pedir_baixa ? { acao: 'pedir-baixa', rotulo: 'Pedir a baixa' } : {}), ...encerrar }
+  const perdeu = d.condicao === 'inservivel' || (perto && perto.resultado === 'sem_conserto')
+  if (perdeu && p.pedir_baixa) return { texto: `${frase} O bem está sem uso possível.`, acao: 'pedir-baixa', rotulo: 'Pedir a baixa', ...encerrar }
+  const garantia = d.garantia_ate && d.garantia_ate >= patHojeISO() ? ` Ainda está na garantia, até ${patDia(d.garantia_ate)}.` : ''
+  if (p.consertar) return { texto: frase + garantia, acao: 'consertar', rotulo: 'Mandar para o conserto', ...encerrar }
+  return { texto: frase + (d.uso && d.uso.registro && d.uso.modulo === 'frota' ? ' A manutenção do veículo é aberta na Frota.' : ''), ...encerrar }
+}
+// Por que motivos este bem pode ter baixa agora. Vazio = está com alguém e precisa voltar antes.
+function patMotivosBaixa(d) {
+  const o = d.ocorrencia && d.ocorrencia.tipo
+  if (patSumiu(d)) return [o]
+  return [...(o === 'acidente' ? ['acidente'] : []), ...(d.responsavel || patFora(d) ? [] : ['inservivel', 'doacao', 'leilao', 'devolvido'])]
 }
 
 // Próximo passo: uma frase e um botão. Quem só consulta lê a frase, sem botão.
@@ -125,6 +174,10 @@ function patPasso(d, gere) {
   }
   const p = d.pode || {}, com = d.responsavel && d.responsavel.nome
   if (d.situacao === 'anulado') return { texto: 'Este cadastro foi anulado. O número não volta a ser usado.' }
+  if (d.situacao === 'baixado') return { texto: `Baixa ${d.baixa.codigo} em ${patDia(d.baixa.em)}: ${PAT_BAIXA[d.baixa.motivo].toLowerCase()}. O número não volta a ser usado em outro bem.`, acao: 'termo-baixa', rotulo: 'Baixar o termo de baixa' }
+  if (d.baixa) return { texto: `${d.baixa.por} pediu a baixa ${d.baixa.codigo} em ${patDia(d.baixa.em)}: ${PAT_BAIXA[d.baixa.motivo].toLowerCase()}.${p.decidir ? '' : ' Quem decide é outra pessoa da chefia.'}`, ...(p.decidir ? { acao: 'decidir', rotulo: 'Ler o pedido e decidir' } : p.retirar_baixa ? { outra: ['retirar-baixa', 'Retirar o pedido'] } : {}) }
+  if (d.conserto) return { texto: `Em ${d.conserto.oficina} desde ${patDia(d.conserto.desde)}. A volta ${d.conserto.ate < patHojeISO() ? 'era' : 'é'} para ${patDia(d.conserto.ate)}.`, ...(p.voltar ? { acao: 'voltar', rotulo: 'Registrar a volta' } : {}) }
+  if (d.ocorrencia) return patPassoOcorrencia(d, p)
   if (d.pedido) return { texto: `${com} ${d.pedido.tipo === 'devolver' ? 'quer devolver' : 'avisou um problema'}: "${d.pedido.texto}"`, ...(!gere ? {} : d.pedido.tipo === 'devolver' && p.receber ? { acao: 'receber', rotulo: 'Receber de volta', outra: ['responder', 'Só responder'] } : { acao: 'responder', rotulo: 'Responder' }) }
   if (d.termo) return { texto: `O termo ${d.termo.codigo} espera ${d.termo.pessoa} aceitar desde ${patDia(d.termo.desde)}.`, ...(gere ? { acao: 'termo', rotulo: 'Ver o termo' } : {}) }
   const agora = patFora(d) ? `${d.uso.com} ${d.uso.modulo === 'frota' ? 'está em viagem com ele' : 'retirou pelo aplicativo do Biomonitor'}${d.uso.ate ? `, até ${patDia(d.uso.ate)}` : ''}.` : ''
@@ -155,4 +208,4 @@ const patHoje = u => u && u.com ? `${u.com}${u.ate ? `, até ${patDia(u.ate)}` :
 // Cada unidade com o próprio número: "SEMA-000012" → posição do bem na lista, ou o código vindo do QR
 const patCodigo = t => { const m = /SEMA-?0*(\d+)/i.exec(String(t || '')); return m ? 'SEMA-' + m[1].padStart(6, '0') : '' }
 
-if (typeof module !== 'undefined') module.exports = { PAT_VEZ, PAT_SITUACAO, PAT_MODULO, patLinhasAvulsas, patAvulsoDaLinha, patHoje, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }
+if (typeof module !== 'undefined') module.exports = { patMotivosBaixa, patSolto, PAT_OCORRENCIA, PAT_BAIXA, PAT_VEZ, PAT_SITUACAO, PAT_MODULO, patLinhasAvulsas, patAvulsoDaLinha, patHoje, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }

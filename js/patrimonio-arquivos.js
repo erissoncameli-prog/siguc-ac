@@ -33,9 +33,9 @@ const _patPagou = b => b.compra ? patProjeto(b.compra) : PAT_ORIGEM[b.origem]
 async function patRelacaoXlsx(rel) {
   const wb = new ExcelJS.Workbook(), valor = rel.bens.some(b => b.valor != null), pj = !!rel.projeto
   const ws = arqAba(wb, 'Bens', [['Número', 14], ['Tombamento', 16], ['Bem', 38], ['Marca', 16], ['Modelo', 18], ['Série', 20], ['Categoria', 26], ['Quem pagou', 34], ['Usado também por', 28], ['Situação', 16], ['Estado', 12], ['Setor', 12], ['Lugar', 26], ['Unidade', 26], ['Usado em', 30], ...(pj ? [] : [['Com quem está', 26]]), ['Chegou em', 12], ['Em uso desde', 12],
-    ...(valor ? [['Valor (R$)', 14], ['Hoje vale (R$)', 14], ['Nota fiscal', 14], ['Data da nota', 12], ['Fornecedor', 30], ['Empenho', 16]] : [])],
-    rel.bens.map(b => [b.codigo, b.tombamento, b.descricao, b.marca, b.modelo, b.serie, b.categoria_nome, _patPagou(b), b.usos.map(patProjeto).join('; '), PAT_SITUACAO[b.situacao].rotulo, PAT_CONDICAO[b.condicao], b.setor, b.local, b.uc, b.uso ? [PAT_MODULO[b.uso.modulo].nome, b.uso.detalhe || 'falta completar lá'].join(', ') : '', ...(pj ? [] : [b.responsavel ? b.responsavel.nome : '']), patDia(b.adquirido_em), patDia(b.uso_desde),
-      ...(valor ? [_patValor(b.valor), _patValor(b.valor_hoje), b.nf_numero, patDia(b.nf_data), b.fornecedor, b.empenho] : [])]))
+    ...(valor ? [['Valor (R$)', 14], ['Hoje vale (R$)', 14], ['Nota fiscal', 14], ['Data da nota', 12], ['Fornecedor', 30], ['Empenho', 16]] : []), ['Baixa', 40]],
+    rel.bens.map(b => [b.codigo, b.tombamento, b.descricao, b.marca, b.modelo, b.serie, b.categoria_nome, _patPagou(b), b.usos.map(patProjeto).join('; '), patSit(b, patHojeISO()).rotulo, PAT_CONDICAO[b.condicao], b.setor, b.local, b.uc, b.uso ? [PAT_MODULO[b.uso.modulo].nome, b.uso.detalhe || 'falta completar lá'].join(', ') : '', ...(pj ? [] : [b.responsavel ? b.responsavel.nome : '']), patDia(b.adquirido_em), patDia(b.uso_desde),
+      ...(valor ? [_patValor(b.valor), _patValor(b.valor_hoje), b.nf_numero, patDia(b.nf_data), b.fornecedor, b.empenho] : []), patVivo(b) ? '' : `${b.baixa.codigo}, ${patDia(b.baixa.em)}: ${PAT_BAIXA[b.baixa.motivo].toLowerCase()}`]))
   if (valor) { const c = pj ? 18 : 19; [c, c + 1].forEach(i => { ws.getColumn(i).numFmt = '#,##0.00' }) }
   if (rel.plano.length) arqAba(wb, 'Plano', [['Item', 10], ['O que é', 46], ['Previsto', 12], ['Com ficha', 12], ['Falta', 10], ['Previsto (R$)', 16], ['Pago (R$)', 16], ['Observação', 40]], rel.plano.map(p => [p.item, p.nome, p.quantidade, p.com_ficha, p.quantidade == null ? '' : patFalta(p), _patValor(p.previsto), _patValor(p.pago), p.fechado ? 'Nada mais a cadastrar: ' + p.fechado : p.comprado ? '' : 'Ainda não comprado']))
   arqAba(wb, 'Sobre', [['Relatório', 26], ['', 80]], [['Título', _patTitulo(rel)], ['Emitido por', rel.por], ['Emitido em', patQuando(rel.em)], ['Hoje vale', 'Depreciação em linha reta, por mês fechado, desde o início do uso. Vida útil da referência federal, a conferir com a contabilidade.']])
@@ -57,9 +57,9 @@ const _patFim = (ctx, nome) => { _agpdfAplicarCabecalhoRodapeGlobal(ctx, ctx.log
 async function patRelacaoPdf(rel) {
   const ctx = await _patFolha('Relação de bens', 'BENS-' + imtDia().replace(/-/g, ''), true), valor = rel.bens.some(b => b.valor != null), pj = !!rel.projeto, t = patSoma(rel)
   _patTituloPdf(ctx, _patTitulo(rel))
-  _agpdfParagrafo(ctx, [t.texto + (valor ? `, por ${patBRL(t.valor)}; hoje valem ${patBRL(t.hoje)}` : ''), t.tambem.replace(/\.$/, ''), rel.projeto && rel.projeto.contrato && `Contrato ${rel.projeto.contrato}`, rel.projeto && `Titularidade: ${PAT_DONO[rel.projeto.titularidade].toLowerCase()}`].filter(Boolean).join('. ') + '.')
+  _agpdfParagrafo(ctx, [t.texto + (valor ? `, por ${patBRL(t.valor)}; hoje valem ${patBRL(t.hoje)}` : ''), t.baixados && `${patQtd(t.baixados, 'já teve', 'já tiveram')} baixa`, t.tambem.replace(/\.$/, ''), rel.projeto && rel.projeto.contrato && `Contrato ${rel.projeto.contrato}`, rel.projeto && `Titularidade: ${PAT_DONO[rel.projeto.titularidade].toLowerCase()}`].filter(Boolean).join('. ') + '.')
   _agpdfTabela(ctx, { head: [['Número', 'Bem', 'Série', pj ? 'Item do plano' : 'Quem pagou', 'Situação', 'Setor e lugar', ...(pj ? [] : ['Com quem está']), ...(valor ? ['Nota', 'Valor', 'Hoje vale'] : [])]],
-    body: rel.bens.map(b => [b.codigo + (b.tombamento ? `\n${b.tombamento}` : ''), patNome(b), b.serie || '', pj ? (b.compra && b.compra.projeto === rel.projeto.codigo ? b.compra.item || '' : 'usado pelo projeto') : _patPagou(b), `${PAT_SITUACAO[b.situacao].rotulo}, ${PAT_CONDICAO[b.condicao].toLowerCase()}`, [b.setor, b.local].filter(Boolean).join(', '), ...(pj ? [] : [b.responsavel ? b.responsavel.nome : '']), ...(valor ? [b.nf_numero || '', patBRL(b.valor), patBRL(b.valor_hoje)] : [])]),
+    body: rel.bens.map(b => [b.codigo + (b.tombamento ? `\n${b.tombamento}` : ''), patNome(b), b.serie || '', pj ? (b.compra && b.compra.projeto === rel.projeto.codigo ? b.compra.item || '' : 'usado pelo projeto') : _patPagou(b), patVivo(b) ? `${patSit(b, patHojeISO()).rotulo}, ${PAT_CONDICAO[b.condicao].toLowerCase()}` : `Com baixa em ${patDia(b.baixa.em)}, ${PAT_BAIXA[b.baixa.motivo].toLowerCase()} (${b.baixa.codigo})`, [b.setor, b.local].filter(Boolean).join(', '), ...(pj ? [] : [b.responsavel ? b.responsavel.nome : '']), ...(valor ? [b.nf_numero || '', patBRL(b.valor), patBRL(b.valor_hoje)] : [])]),
     rowPageBreak: 'avoid', columnStyles: { 0: { cellWidth: 26 } } })
   const falta = rel.plano.filter(p => patFalta(p) > 0)
   if (falta.length) {
@@ -78,7 +78,7 @@ async function patDocumento(tipo, id, botao) {
     if (r.error) return r
     if (!r.data) return { error: { message: 'documento não encontrado.' } }
     await arqLibs('pdf')
-    await (tipo === 'termo' ? patTermoPdf : patDevolucaoPdf)(r.data)
+    await { termo: patTermoPdf, devolucao: patDevolucaoPdf, baixa: patBaixaPdf }[tipo](r.data)
     return {}
   }, 'Arquivo baixado.')
 }
@@ -111,9 +111,28 @@ async function patDevolucaoPdf(d) {
   _patFim(ctx, `Devolução ${d.codigo}`)
 }
 
+// Termo de baixa. Quem não consulta todos os bens recebe só os que lhe dizem respeito, sem o que não pode ver.
+async function patBaixaPdf(x) {
+  const ctx = await _patFolha('Termo de baixa', x.codigo), valor = x.bens.some(b => b.valor != null), bo = x.bens.some(b => b.boletim), com = x.bens.some(b => b.responsavel), parte = x.total - x.bens.length
+  _patTituloPdf(ctx, `Termo de baixa ${x.codigo}`)
+  if (x.situacao !== 'aprovada') _agpdfParagrafo(ctx, x.situacao === 'pedida' ? 'AINDA NÃO VALE: espera a decisão da chefia.' : `NÃO VALE: ${PAT_BAIXA_SIT[x.situacao]}${x.resposta ? `. ${x.resposta}` : ''}`, { bold: true })
+  _agpdfParagrafo(ctx, [`Motivo: ${PAT_BAIXA[x.motivo].toLowerCase()}`, x.destino && `Destino: ${x.destino}`, x.processo && `Processo: ${x.processo}`].filter(Boolean).join('. ') + '.')
+  _agpdfParagrafo(ctx, x.justificativa)
+  _agpdfTitulo(ctx, patQtd(x.bens.length, 'bem', 'bens'))
+  if (parte) _agpdfParagrafo(ctx, `Este termo tem ${patQtd(x.total, 'bem', 'bens')}; aqui ${x.bens.length === 1 ? 'aparece só o que diz' : 'aparecem só os que dizem'} respeito a quem baixou o arquivo.`, { muted: true })
+  _agpdfTabela(ctx, { head: [['Número', 'Bem', 'Série', 'Estado', ...(com ? ['Quem respondia'] : []), ...(bo ? ['Boletim'] : []), ...(valor ? ['Valor da compra', 'Valor no dia'] : [])]],
+    body: x.bens.map(b => [b.codigo, b.descricao + (b.desfeita_em ? `\nVoltou ao patrimônio em ${patDia(b.desfeita_em)}: ${b.desfeita_motivo}` : ''), b.serie || '', PAT_CONDICAO[b.condicao], ...(com ? [b.responsavel || ''] : []), ...(bo ? [b.boletim || ''] : []), ...(valor ? [patBRL(b.valor), b.valor_hoje == null ? '' : patBRL(b.valor_hoje)] : [])]), rowPageBreak: 'avoid' })
+  const vale = x.situacao === 'aprovada'
+  _patAssinaturas(ctx, [['Pediu', x.por, `Pediu com a própria conta em ${patQuando(x.pedido_em)}`], ['Aprovou', x.decidido_por && vale ? x.decidido_por : '', vale ? `Aprovou com a senha em ${patQuando(x.decidido_em)}. Código de verificação ${_patVerifica(x.hash)}` : 'Ainda não aprovado']])
+  if (vale && x.resposta) _agpdfParagrafo(ctx, `Observação de quem aprovou: ${x.resposta}`)
+  if (vale) _agpdfParagrafo(ctx, x.integro ? 'O código de verificação confere com o pedido guardado no Sigabio.' : 'ATENÇÃO: o código de verificação não confere com o pedido guardado no Sigabio.', { muted: x.integro, bold: !x.integro })
+  _agpdfParagrafo(ctx, 'Este termo registra a baixa no controle de bens da Secretaria. Quando a norma exigir ato ou processo próprio do Estado, ele não o substitui.', { muted: true })
+  _patFim(ctx, `Baixa ${x.codigo}`)
+}
+
 // ── Etiquetas: a folha e a janela estão em js/etiqueta-bem.js ──
 function patEtiquetas(bens) {
-  const irmaos = bens.length === 1 && bens[0].entrada ? PAT.d.bens.filter(b => b.compra && bens[0].compra && patProjeto(b.compra) === patProjeto(bens[0].compra) && b.situacao !== 'anulado') : []
+  const irmaos = bens.length === 1 && bens[0].entrada ? PAT.d.bens.filter(b => b.compra && bens[0].compra && patProjeto(b.compra) === patProjeto(bens[0].compra) && patVivo(b)) : []
   const base = location.origin + location.pathname.replace(/[^/]*$/, 'patrimonio.html')
   const frase = b => { const p = b.compra && PAT.d.projetos.find(x => x.codigo === b.compra.projeto); return p ? p.frase_etiqueta || `Adquirido com recursos do projeto ${p.nome}` : '' }
   etbJanela({

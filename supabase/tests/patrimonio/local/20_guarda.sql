@@ -46,8 +46,8 @@ SELECT eu(0); SELECT ok(pat_lembretes() = 2 AND avisos(6, 'patrimonio_prazo') = 
 UPDATE pat_bens SET devolver_ate = _pat_hoje() - 1 WHERE id = bem(4); UPDATE pat_bens SET devolver_ate = _pat_hoje() + 10 WHERE id = bem(5); UPDATE notificacoes SET criado_em = criado_em - interval '2 days';
 SELECT ok(pat_lembretes() = 1 AND avisos(6, 'patrimonio_prazo') = 3 AND avisos(15, 'patrimonio_atraso') = 1, 'atrasou: avisa a pessoa e o gestor');
 -- ── aviso de quem está com o bem ──
-SELECT eu(4); SELECT recusa('SELECT pat_pedir(bem(1), ''problema'', ''Tela quebrou'')', 'Só quem está', 'colega não avisa pelo outro');
-SELECT eu(3); SELECT pat_pedir(bem(1), 'problema', 'A tela quebrou'); SELECT eu(15); SELECT ok(f(1)->'pedido'->>'texto' = 'A tela quebrou' AND avisos(15, 'patrimonio_pedido') = 1 AND avisos(7, 'patrimonio_pedido') = 1 AND avisos(11, 'patrimonio_pedido') = 0, 'o problema chega a quem cuida do patrimônio');
+SELECT eu(4); SELECT recusa('SELECT pat_pedir(bem(1), ''devolver'', ''Tela quebrou'')', 'Só quem está', 'colega não avisa pelo outro');
+SELECT eu(3); SELECT pat_pedir(bem(1), 'devolver', 'Mudei de sala'); SELECT eu(15); SELECT ok(f(1)->'pedido'->>'texto' = 'Mudei de sala' AND avisos(15, 'patrimonio_pedido') = 1 AND avisos(7, 'patrimonio_pedido') = 1 AND avisos(11, 'patrimonio_pedido') = 0, 'o aviso chega a quem cuida do patrimônio');
 SELECT pat_pedido_resolver(bem(1), 'Levar à informática'); SELECT ok(f(1)->'pedido' = 'null' AND avisos(3, 'patrimonio_resposta') = 1, 'resposta volta à pessoa');
 -- ── devolução ──
 CREATE FUNCTION dev(bens int[], cond text DEFAULT 'bom') RETURNS uuid LANGUAGE sql AS $$ SELECT pat_devolver(jsonb_build_object('bens', (SELECT jsonb_agg(jsonb_build_object('id', bem(x), 'condicao', cond)) FROM unnest(bens) x), 'local_id', c('sala'), 'observacao', 'Com carregador')) $$;

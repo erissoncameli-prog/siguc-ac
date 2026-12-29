@@ -6,8 +6,14 @@
 ## Estado atual — 29/12/2026
 
 - **Ajustar a foto de perfil (29/12)**: ao escolher uma foto, abre a janela para arrastar, aproximar e girar até o rosto caber no círculo; "Ajustar posição" muda depois. A foto inteira fica guardada
-  junto. Regra no `CLAUDE.md`. Sem migration. **No computador: já na `main`.** **Nos 4 apps de campo: pronto no ramo `claude/hopeful-gauss-bte5ar`, esperando o "sim" do dono** (Brigadas 292,
-  Biomonitor 98, Frota 144, Água 67: ir à `main` gera os quatro APKs). Os quatro pacotes de telas foram montados e conferidos. **Só o dono pode**: ajustar a foto do secretário em Usuários.
+  junto. Regra no `CLAUDE.md`. Sem migration. No computador e nos 4 apps de campo, na `main` com o "sim" do dono (Brigadas 292,
+  Biomonitor 98, Frota 144, Água 67: os quatro ganham APK novo). Os quatro pacotes de telas foram montados e conferidos. **Só o dono pode**: ajustar a foto do secretário em Usuários.
+- **Patrimônio, etapa 4 (29/12, na `main` com o "sim" do dono)**: registrar defeito, acidente, bem que sumiu e furto (em Controle de bens, em Meus bens e nas telas da Frota, do Biomonitor, das
+  Brigadas e da Água); mandar para o conserto e receber; pedir a baixa, que outra pessoa da chefia aprova com a senha; termo de baixa em PDF. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
+  **Migration 470 JÁ aplicada** (cinco partes) e conferida: 648 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. Nenhum app de campo muda de versão. O computador com
+  baixa também sai da lista da TI. O cadastro continua vazio. Resta a etapa 5 (inventário), com novo "sim".
+  **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). Hoje só os dois Super Admins aprovam baixa: se um pede, o outro decide.
+  **Para os Chamados de TI**: adesivo de computador com baixa, lido sem conta, ainda diz "não é de informática" (`chamado_publico_equipamento`).
 - **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
   pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:
   66 funções iguais às testadas, caminho inteiro com contas reais e com visitante sem conta numa transação desfeita. Pesquisa em campo 8 → 9 (só o leitor de QR); nenhum APK.
