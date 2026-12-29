@@ -389,8 +389,8 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       ]
     },
     {
-      // Rótulo do menu escolhido pelo dono (29/12/2026). No organograma e nos relatórios o setor é "Coordenadoria de Biodiversidade" (CBIO).
-      id: 'biomonitor', label: 'Coordenação de Biodiversidade', super: 'Diretoria Técnica',
+      // O nome do setor no organograma (CBIO). O id do grupo segue `biomonitor`: é a preferência de acordeão salva no aparelho.
+      id: 'biomonitor', label: 'Coordenadoria de Biodiversidade', super: 'Diretoria Técnica',
       // modulo: chave em `modulos` (minhas_permissoes/nivel_efetivo) que
       // governa o grupo inteiro — o catálogo não discrimina item por
       // item dentro do Biomonitor (migration 263), então o gate é do
