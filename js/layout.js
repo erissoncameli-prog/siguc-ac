@@ -389,7 +389,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       ]
     },
     {
-      // Só o rótulo mudou (decisão do dono, 29/12/2026): no organograma e nos relatórios o setor segue "Departamento de Biodiversidade".
+      // Rótulo do menu escolhido pelo dono (29/12/2026). No organograma e nos relatórios o setor é "Coordenadoria de Biodiversidade" (CBIO).
       id: 'biomonitor', label: 'Coordenação de Biodiversidade', super: 'Diretoria Técnica',
       // modulo: chave em `modulos` (minhas_permissoes/nivel_efetivo) que
       // governa o grupo inteiro — o catálogo não discrimina item por
@@ -486,7 +486,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       // `perfis:` (pré-organograma) MAS ganham `modulo: 'frota'` também
       // — os arrays sozinhos não bastam mais: incluem 'tecnico'/'gestor'
       // em geral, sem olhar lotação, então qualquer tecnico (ex.: um
-      // lotado no DEBIO) ou gestor fora do DITLOG continuava vendo os
+      // lotado na CBIO) ou gestor fora do SETLOG continuava vendo os
       // 3, mesmo já sem `editar`/`visualizar` de verdade na RLS depois
       // que exige_lotacao foi ligado em 'frota' (achado testando com
       // Dima, 2026-08-16). Os dois filtros valem juntos (mais
@@ -498,9 +498,9 @@ function gerarLayout(tituloPagina, paginaAtiva) {
         { id: 'frota-solicitar', href: '../pages/frota-solicitar.html', label: 'Solicitar Viagem' },
         { id: 'frota-viagens',   href: '../pages/frota-viagens.html',   label: 'Agenda de Viagens', modulo: 'frota',
           // 'tecnico' entrou por decisão do usuário (2026-08-16): quem é
-          // do DITLOG aprova viagem mesmo sendo tecnico, não só gestão.
+          // do SETLOG aprova viagem mesmo sendo tecnico, não só gestão.
           // O `modulo: 'frota'` acima é quem impede isso vazar pra
-          // tecnico de outro setor — sem lotação no DITLOG, sem_acesso
+          // tecnico de outro setor — sem lotação no SETLOG, sem_acesso
           // barra antes de chegar no array de perfis.
           perfis: ['super_admin','diretor','chefe_departamento','gestor','assistente_admin','tecnico'] },
         { id: 'frota-dashboard', href: '../pages/frota-dashboard.html', label: 'Painel de Frota', modulo: 'frota',

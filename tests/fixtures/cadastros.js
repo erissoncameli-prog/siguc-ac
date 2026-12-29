@@ -71,6 +71,18 @@ const estrutura = (page, op = {}) => B.abrir(page, 'estrutura-organizacional', {
   fontes: { cargos_atuais: 'cargos', cargos: 'cargosTodos', usuarios: 'gente', cargo_ocupacoes: 'ocup', delegacoes_temporarias: 'subst', unidades_organizacionais: 'setores', vw_lotacoes_vigentes: 'lotacoes', usuario_lotacoes: 'lotacoes', modulos: 'modulos', vw_modulo_unidades: 'donos', modulo_unidades: 'donos', vw_credenciamentos: 'cred', credenciamentos: 'cred' },
   ...op, tab: { ...organograma(op.perfil || 'super_admin'), ...op.tab } })
 
+// A Secretaria inteira, lida da migration do organograma (só nomes de setor; as pessoas são inventadas)
+function sema() {
+  const sql = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../supabase/migrations/462_estrutura_organograma_sema.sql'), 'utf8')
+  const t = '(NULL|\'[^\']*\')', v = x => x === 'NULL' ? null : x.slice(1, -1)
+  const caixas = [...sql.matchAll(new RegExp(`^    \\(${Array(6).fill(t).join(', ')}\\)[,;]`, 'gm'))].map(m => m.slice(1).map(v))
+  const pela = Object.fromEntries(caixas.map(c => [c[1], 'x-' + c[1]])), o = organograma('super_admin'), dora = o.gente.find(p => p.id === 'p4')
+  const setores = caixas.map(([antiga, sigla, nome, tipo, pai]) => setor(pela[sigla], sigla, nome, tipo, pai && pela[pai], { anteriores: antiga && antiga !== sigla ? [antiga] : [] }))
+  const cargos = caixas.filter(c => c[5] !== '-').map(c => cargo(setores.find(s => s.sigla === c[1]), c[1] === 'CBIO' ? dora : null))
+  return { ...o, setores, cargos, lotacoes: [], donos: [], cred: [], subst: [], ocup: [] }
+}
+const estruturaSema = (page, op = {}) => estrutura(page, { ...op, tab: { ...sema(), ...op.tab } })
+
 // ── Brigadas ──
 const brig = (id, nome, x = {}) => ({ id, nome, uc_id: 'u1', unidades_conservacao: { nome: uc1.nome, sigla: 'FA' }, regional: 'purus', tipo: 'mista', fonte_recurso: 'rem', vagas_previstas: 10, temporada_inicio: dia(-200), temporada_fim: dia(20), numero_contrato: null, chefe_id: null,
   coordenador_contato: null, observacoes: null, ativa: true, ...x })
@@ -155,4 +167,4 @@ function porTabela(tela) {
   return { ...o.tab, ...Object.fromEntries(Object.entries(o.fontes).map(([t, k]) => [t, o.tab[k]])) }
 }
 
-module.exports = { ...B, porTabela, brigadas, biomonitor, bercarios, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura }
+module.exports = { ...B, porTabela, brigadas, biomonitor, bercarios, servidor, pessoa, gente, usuarios, uc, doc, acervo, unidades, organograma, estrutura, estruturaSema }

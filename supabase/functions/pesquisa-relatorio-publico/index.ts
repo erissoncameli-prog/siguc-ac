@@ -1,5 +1,5 @@
 // Link de 5 minutos para o relatório final que o PRÓPRIO pesquisador liberou (migration 404) ou para o PDF de estudo publicado,
-// confirmado pelo DEBIO e com a publicação ligada (migration 417, { estudo }).
+// confirmado pela CBIO e com a publicação ligada (migration 417, { estudo }).
 // Sem login de propósito: quem decide se existe caminho é pesquisa_relatorio_publico_caminho; sem liberação, 404.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 

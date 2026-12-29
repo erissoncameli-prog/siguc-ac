@@ -5,13 +5,19 @@
 
 ## Estado atual — 29/12/2026
 
-- **Painel do imóvel do CAR no Mapa das UCs refeito (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, FALTA o "sim" do dono para ir à `main`)**: o dono aprovou as cinco
-  recomendações da proposta. Três abas, no formato do "Neste ponto"; zona de manejo na mesma moldura. Corrigidos no painel e no PDF: focos (o PDF saía sempre com zero), "Dentro da
-  UC: Não" ao carregar por município, busca do cadastro que não terminava, base de autorizações, situação, pequena propriedade, falha do INPE que virava "sem desmatamento".
-  Regra no `CLAUDE.md`. Sem banco e sem app de campo.
-  **Só o dono pode**: mandar `docs/car/textos-para-o-juridico.md` ao Jurídico.
+- **Painel do imóvel do CAR no Mapa das UCs refeito (29/12, na `main` com o "sim" do dono)**: três abas, no formato do "Neste ponto"; zona de manejo na mesma moldura.
+  Corrigidos no painel e no PDF: focos (o PDF saía sempre com zero), "Dentro da UC: Não" ao carregar por município, busca do cadastro que não terminava, base de autorizações,
+  situação, pequena propriedade, falha do INPE que virava "sem desmatamento". Embargos do IBAMA e do IMAC no painel. CPF com parte escondida também no PDF, no mesmo formato do
+  CAR na UC. Regra no `CLAUDE.md`. Sem banco e sem app de campo.
+  **Só o dono pode**: mandar `docs/car/textos-para-o-juridico.md` ao Jurídico; conferir com a conta dele.
   **Etapa 2, com novo "sim"**: janelas Consultar, Configurar e Gerar relatório, e o painel de análise de alerta (visual antigo; a Consultar ainda mostra a situação da planilha).
-  **Achado, não mudado**: o laudo em PDF mostra o CPF inteiro do titular; no resto do sistema ele sai com parte escondida.
+  **Achado, não mudado**: `car_consultar_local` manda o CPF inteiro ao navegador, que o esconde na tela; no CAR na UC quem esconde é o banco.
+- **Organograma da SEMA cadastrado (29/12, banco e telas na `main`, com o "sim" do dono)**: a partir da imagem do organograma, com as
+  decisões do dono (já em vigor; diretorias direto na Secretaria; Bioeconomia virou DIPBIO no DEFBIO; colegiados com tipo próprio). 26 dos 28 setores que existiam foram aproveitados, 61 são novos.
+  **Migrations 460, 461 e 462 JÁ aplicadas** e conferidas (2.698 comparações de acesso, antes e depois). Regra no `CLAUDE.md`. Biomonitor passa à versão 97 (gera APK): o PDF de campo lê o nome do setor no cadastro.
+  Mudou de acesso só quem chefia a antiga Divisão de Bioeconomia (saiu da Biodiversidade: sem Biomonitor nem acervo de pesquisas), com o "sim" do dono.
+  **Só o dono pode**: dizer quem chefia (58 dos 73 cargos estão vagos) e onde trabalha cada servidor (14 têm lotação); confirmar as siglas que o desenho não traz (CEA, OUV, PRES/SIMAMC); avisar quem
+  desenhou que a legenda soma 82 e há 85 caixas; dizer se o menu "Coordenação de Biodiversidade" passa a "Coordenadoria".
 - **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
