@@ -1,4 +1,4 @@
-/* Painel de reuniões (aba Reuniões de pages/tarefas.html). Prefixo re-. Só tokens da mesa, mais as cores dos gráficos, conferidas para daltonismo nos dois temas. */
+/* Painéis com números: reuniões (aba de pages/tarefas.html) e Chamados de TI (aba de pages/chamados.html). Prefixo re-. Só tokens da mesa, mais as cores dos gráficos, conferidas para daltonismo nos dois temas. */
 body.mesa { --re-barra: #2F7D57; --re-trilho: #E4EAE6; --re-mulher: #5B57B5; --re-homem: #C9772B; --re-outro: #1F7A52; --re-cinza: #A9B4AD; --re-vencida: #B3261E; --re-sobre: #FFFFFF; --re-sobre-homem: #0B120E; --re-sobre-cinza: #14211A; }
 html[data-tema="escuro"] body.mesa { --re-barra: #4FAE82; --re-trilho: #26362D; --re-mulher: #8B86E0; --re-homem: #D08A3C; --re-outro: #2F9E77; --re-cinza: #5D6D64; --re-vencida: #F08A80; --re-sobre: #0B120E; --re-sobre-homem: #0B120E; --re-sobre-cinza: #FFFFFF; }
 
@@ -6,7 +6,7 @@ html[data-tema="escuro"] body.mesa { --re-barra: #4FAE82; --re-trilho: #26362D; 
 .re-frase { flex: 1 1 260px; margin: 0; font-size: 14px; color: var(--txt-2); } .re-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .re-filtros { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 16px; }
 .re-campo { display: grid; gap: 4px; font-size: 12.5px; color: var(--txt-2); } .re-campo .form-control { min-width: 170px; }
-#re-corpo { display: grid; gap: 14px; } #re-corpo > div:empty { display: none; }
+.re-corpo { display: grid; gap: 14px; } .re-corpo > div:empty { display: none; }
 
 .re-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 body.mesa .re-kpis .kpi-valor { font-size: 32px; line-height: 1.1; } body.mesa .re-kpis .kpi-label { margin: 4px 0 0; font-size: 14px; color: var(--txt); } body.mesa .re-kpis .kpi-sub { margin: 2px 0 0; font-size: 12.5px; }

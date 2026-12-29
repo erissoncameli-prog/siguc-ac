@@ -1,5 +1,6 @@
 // Painel de reuniões — filtros e contas (puros, sem tela nem banco). Prefixo reu. Migration 458.
 // O banco manda uma linha por reunião (reunioes_painel), sem nome de ninguém: presencas = [pessoa, de onde, foi chamada].
+// O período e as contas soltas (reuPeriodo, reuMes, reuPct…) servem também ao painel dos Chamados de TI (js/chamados-painel.js).
 // Quem vê cada reunião e o público (gênero, cor e idade) é decidido no banco.
 
 const REU_PERIODOS = { mes: 'Este mês', '3m': 'Últimos 3 meses', '12m': 'Últimos 12 meses', ano: 'Este ano', passado: 'Ano passado', tudo: 'Desde o começo', datas: 'Escolher as datas' }
@@ -108,4 +109,4 @@ function reuSituacao(r) {
   return r.decidida ? ['decisões registradas', false] : ['falta registrar as decisões', true]
 }
 
-if (typeof module !== 'undefined') module.exports = { REU_PERIODOS, REU_ATENCAO, REU_PUBLICO, reuPeriodo, reuPeriodoNome, reuFiltro, reuFiltrar, reuParametros, reuContas, reuComparecimento, reuSetores, reuColunas, reuOrigens, reuPublicoTexto, reuPublicoLinhas, reuSituacao }
+if (typeof module !== 'undefined') module.exports = { REU_MESES, reuMes, reuBr, reuSoma, reuPct, reuQtd, REU_PERIODOS, REU_ATENCAO, REU_PUBLICO, reuPeriodo, reuPeriodoNome, reuFiltro, reuFiltrar, reuParametros, reuContas, reuComparecimento, reuSetores, reuColunas, reuOrigens, reuPublicoTexto, reuPublicoLinhas, reuSituacao }
