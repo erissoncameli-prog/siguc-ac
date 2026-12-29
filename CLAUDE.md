@@ -907,9 +907,30 @@ são do Acre.
 - **Foco da linha do tempo = `vw_focos_linha_tempo`**, definição única:
   série histórica (`dentro_acre`) + FIRMS diário (`focos_calor`) nos
   anos que a série não cobre. Do diário entram só os MESMOS sensores da
-  série (VIIRS S-NPP `'N'` + MODIS Terra/Aqua) — NOAA-20 e BDQueimadas
-  ficam fora, senão o ano recente pareceria pior só por ter mais
-  satélite (ou a mesma detecção contada duas vezes).
+  série (UM VIIRS por vez + MODIS Terra/Aqua): dois VIIRS juntos ou o
+  BDQueimadas contariam o mesmo fogo de novo.
+- **O VIIRS é o do Suomi NPP (`'N'`) até 1º/11/2026 e o do NOAA-20 (`'N20'`)
+  desde 02/11/2026** (decisão do dono; migration 471): a NOAA aposentou o
+  Suomi NPP. Os dois veem quase o mesmo no Acre (menos de 5% de diferença em
+  três temporadas). A data mora em `focos_viirs_troca()`; no cliente, só em
+  `cpnFocoDaSerie` (`js/mapa-car-dados.js`). Ano já publicado não muda.
+- **Coleta diária (`ingest-focos`) grava só por `focos_firms_gravar()`, por DIA
+  inteiro** (UTC) e por satélite: ela tira apenas o que a NASA não confirma no
+  mesmo período e mantém o id de quem fica (o aviso dos projetos do mapa se
+  guia por ele). Nunca voltar a "apagar as últimas N horas": a coleta apagava
+  72 h e pedia três dias, e a tarde do dia mais antigo sumia todo dia — a
+  temporada de 2026 mostrava 1.390 focos e teve 19.285. Resposta sem o cabeçalho
+  do CSV é falha, não "nenhum foco". Guardas: `tests/ingest-focos.test.js` e
+  `bash supabase/tests/focos/local/rodar.sh`.
+- **Buscar um período de novo**: `focos_recarga_pedir(de, ate)` → esperar →
+  `focos_recarga_ler(8)` repetido até `faltam = 0` → `focos_resumo_ano_atualizar()`
+  e `focos_mun_atualizar()`. O que havia antes da recarga de 2026 está em
+  `focos_calor_copia_471` (apagar depois de conferido).
+- **Satélite que para avisa**: a NASA responde 200 com a lista vazia quando o
+  satélite não existe mais. `focos_satelites` guarda até que dia cada um foi
+  publicado; mais de 3 dias parado ⇒ aviso no sino do Super Admin e "Parado" em
+  Saúde do Sistema. Satélite novo ou aposentado = linha nessa tabela, `SENSORES`
+  (`supabase/functions/ingest-focos/focos.ts`) e `focos_viirs_troca()`.
 - Totais em `focos_resumo_ano` (pg_cron diário 09:45 UTC, depois do
   `ingest-focos`) e `prodes_resumo_ano` (WFS do TerraBrasilis, mesma
   camada que a tela desenha; pg_net em 2 passos — `prodes_resumo_solicitar`
@@ -931,8 +952,8 @@ são do Acre.
 - **Série completada pelo próprio banco** (migrations 341/341b): o FIRMS
   responde via pg_net (o proxy das sessões de desenvolvimento bloqueia;
   o banco não). `focos_serie_verificar` → `focos_serie_solicitar` →
-  `focos_serie_coletar`, mesmos produtos (MODIS_SP + VIIRS_SNPP_SP),
-  mesmas 27 janelas de 5 dias, mesma chave única — reimportar é
+  `focos_serie_coletar`, mesmos produtos (MODIS_SP + VIIRS_SNPP_SP; o
+  VIIRS_NOAA20_SP desde a troca, `_focos_serie_satelites`), mesmas 27 janelas de 5 dias, mesma chave única — reimportar é
   idempotente. Validado antes de gravar: a janela 11–15/08/2024
   reimportada casou 1.214/1.214 (MODIS) e 4.230/4.230 (VIIRS) com a
   série. 2025 entrou assim: 22.098 focos no bbox, 14.527 no Acre.
@@ -3115,7 +3136,7 @@ motoristas`, `biomonitor-fotos`) e trocavam a foto gravando DIRETO lá
 + direto na própria tabela — a troca ficava presa naquele app, nunca
 voltava para `usuarios` nem para os outros dois. Corrigido: os 3 apps
 agora sobem para `avatares` e chamam `perfil_atualizar_foto` (helper
-único `avatarSincronizarFotoPropria`, `js/avatar-foto.js`) — e SÓ
+único `fotoGuardarMinha`, `js/foto-ajuste.js`) — e SÓ
 DEPOIS disso, opcionalmente, também atualizam a própria linha direto
 (idempotente com o que a RPC já fez; é o que sustenta um cadastro de
 campo sem `usuario_id` — PIN-only —, caso em que a RPC não tem o que
@@ -3123,7 +3144,7 @@ propagar). Os buckets antigos continuam existindo (fotos já gravadas
 antes desta entrega), só não recebem upload novo do fluxo de troca de
 foto própria.
 
-**Moldura + menu "Ver foto / Trocar foto" únicos**
+**Moldura + menu "Ver foto / Ajustar posição / Trocar foto" únicos**
 (`js/avatar-foto.js` + `css/avatar-foto.css`): anel dourado afastado
 da borda sólida branca, sem glow/gradiente animado — de propósito,
 para não parecer o clichê visual de "gerado por IA". Tocar a foto abre
@@ -3163,7 +3184,7 @@ query e em `App.coletor` (cacheado offline junto); `agAtualizarAvatar()`
 pinta os dois avatares via `fotoUrlAssinada`; `agRegistrarAvatarMenu()`
 liga os dois ao menu Ver/Trocar (`avatarFotoClicar`/`avatarFotoRegistrar`
 de `js/avatar-foto.js`) — chamado em `entrarHome()` e `carregarConfig()`.
-Troca sobe pelo MESMO `avatarSincronizarFotoPropria` dos outros 3 apps,
+Troca sobe pelo MESMO `fotoGuardarMinha` dos outros 3 apps,
 mas aqui sem gravação redundante na própria tabela: Água NÃO tem tabela
 de identidade própria (migration 261) — o "coletor" É a linha de
 `usuarios`, então a RPC `perfil_atualizar_foto` já grava a única linha
@@ -3171,6 +3192,19 @@ que existe. `pwa/sw.js`: agua 17→18 (`js/avatar-foto.js` +
 `css/avatar-foto.css` no shell). `app-agua/scripts/build-www.mjs`
 atualizado em paralelo (mesmo sem o APK ser gerado ainda) para não
 divergir do que os outros 3 `build-www.mjs` já fazem.
+
+### Enquadrar a foto antes de guardar (29/12/2026, mesa e os 4 apps de campo)
+Todo retrato do sistema é um círculo com o meio da foto; em foto em pé, isso cortava a cabeça. `js/foto-ajuste.js` (prefixo `fja`, estilo em `css/foto-ajuste.css`) é a
+única janela de enquadrar: Meu perfil, Usuários, brigadistas, motoristas, servidores sem conta (também no envio de várias fotos) e a foto da própria pessoa nos apps.
+- **A foto sobe já enquadrada**, por isso nenhuma tela que mostra retrato muda. Tela nova que receba foto de pessoa usa `fotoAjustar` + `fotoGuardar`, nunca envia o arquivo cru.
+- **Dois arquivos por foto**: `<base>-<x>-<y>-<lado>.jpg` (o endereço no banco) e `<base>-inteira.jpg`, para ajustar de novo sem escolher o arquivo. Os números do nome são
+  onde o círculo estava. Trocar ou remover apaga os dois, sempre por `fotoApagar`; foto antiga, sem esse nome, é um arquivo só.
+- Abre no alto quando a foto é em pé, e aproximar mantém o círculo no alto. Se gravar falhar, a janela continua aberta e o que subiu é tirado.
+- **Apps de campo usam a mesma janela** (`.fja-app`; na mesa ela usa `.modal`): cada app declara só `--fja-cor` (e a Frota as cores dos dois temas e `--fja-z`) no próprio CSS. A foto da própria
+  pessoa sobe sempre por `fotoGuardarMinha`, e o app guarda o endereço novo no aparelho, porque o arquivo antigo é apagado. Erro aparece dentro da janela: o aviso de cada app ficaria atrás dela.
+  Botão voltar: `fotoAjusteVoltar` em `_fmVoltarPara` e `_agVoltarPara`. Aparelho com versão antiga do app ainda corta no meio.
+- "Ajustar posição" no menu do retrato: a tela registra `ajustar` em `avatarFotoRegistrar`. As Brigadas têm menu próprio (`#avatar-menu`).
+- Guardas: `tests/foto-ajuste.test.js` (16, mesa) e `tests/foto-ajuste-apps.test.js` (20, página real dos 4 apps); conferem a cor do que foi gravado.
 
 ## LGPD — governança de dados pessoais
 Plano em 5 fases; 0 a 2 entregues. Migrations 209–212.
@@ -3427,7 +3461,7 @@ detentor nem nome do imóvel).
 - Guardas: `tests/mapa-asv.test.js` (5), `supabase/tests/mapa/50_asv.sql`.
 
 ## Regra do sistema — menu e Visão Geral (decisões do dono, 29/12/2026)
-- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Chamados de TI, Pulso da Equipe, Organograma. Tela de um assunto fica no grupo do departamento.
+- **Principal só tem o que é de todos os setores**: Visão Geral, Tarefas e Reuniões, Pulso da Equipe, Organograma. Tela de um assunto fica no grupo do departamento.
 - **Mapa das UCs e Unidades ficam no DEUC, sem `modulo:`**: quem não é do DEUC (11 das 22 contas de mesa) continua vendo os dois, e para essa pessoa o grupo aparece só com eles.
 - O grupo do Biomonitor se chama "Coordenadoria de Biodiversidade", como no organograma (CBIO). O id do grupo segue `biomonitor`.
 - **Uma tela inicial** (`pages/dashboard.html`, `js/visao-geral.js`, prefixo `vg`): juntou a Visão Geral e o Dashboard Executivo. Abre nas estaduais; filtro no endereço (`?esfera=`).
@@ -3635,9 +3669,9 @@ vazão) da ANA/estado/terceiros. Plano completo em
   Importar planilha: hora escrita é a do Acre, ponto com menos de três casas é decimal, e leitura de estação que a planilha não identifica fica de fora, dita na tela.
   As cotas de estiagem aparecem na ficha; o aviso automático segue só para as de cheia.
 - **O dia é o do Acre** (migration 436): `rh_relatorio_diario` e o Boletim contam da meia-noite à meia-noite daqui. Guarda: `supabase/tests/rh/10_relatorio_diario.sql`.
-- **Boletim do Tempo**: focos e chuva são lidos inteiros (`rhBoletimTudo`), e o período do texto começa no primeiro dia de focos que o SIGUC tem (03/07/2026).
-  Focos = só `fonte = 'FIRMS'`, todos os satélites (decisão do dono, 29/12/2026); consulta e texto da fonte (tela e PDF) saem de `RH_BOLETIM_FOCOS`. O número não é o do Painel de Fogo
-  (sem o NOAA-20) nem o oficial do INPE. Guarda: `tests/rh-boletim.test.js`.
+- **Boletim do Tempo**: a chuva é lida inteira (`rhBoletimTudo`) e os focos vêm contados do banco por município (`rh_boletim_focos`, desde 01/01/2026).
+  Focos = só `fonte = 'FIRMS'`, todos os satélites (decisão do dono, 29/12/2026); mudou a função, muda `RH_BOLETIM_FOCOS_FONTE`, o texto da tela e do PDF. O número não é o do Painel
+  de Fogo (um VIIRS por vez, só a temporada) nem o oficial do INPE. Guarda: `tests/rh-boletim.test.js`.
 - Guarda: `tests/rh-estacoes.test.js` (22) — cota nunca calculada no cliente, sem-cota nunca vira
   "normal", planilha nunca inventa data.
 - `pwa/sw.js`: agua v20 → v21 (`agua-relatorio-dados.js`,
@@ -6511,23 +6545,30 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
-## Regra do sistema — Chamados de TI (migration 466, 29/12/2026)
+## Regra do sistema — Chamados de TI (migrations 466 e 469, 29/12/2026)
 Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos equipamentos. Decisões do dono e etapas em `docs/chamados/plano.md`.
 - **REPOSITÓRIO PÚBLICO: pessoa, plaqueta e planilha reais só no banco.** Ideias do GLPI, do Snipe-IT e do Frappe Helpdesk; nenhum código deles (GPL e AGPL).
 - Nenhuma tabela (`chamado*`, `ti_equip*`) tem policy ou GRANT: tudo por função, erro `chamado: texto`. As únicas contas são `_ch_papel` (quem vê), `_ch_vez` (de quem é a vez), `_ch_prazos`
   (os dois prazos) e `chamado_detalhe.pode`; a tela só desenha.
-- **TI = `_ch_ti`**: lotado ou com cargo na unidade dona do módulo (`modulo_unidades`, hoje a DITEC) ou abaixo dela, credenciado com "editar", e o Super Admin. Mudou de divisão = trocar a
-  linha, nunca a função. Sem ninguém na TI, o aviso vai ao Super Admin (`_ch_plantao`).
-- `visualizar` no módulo **abre** chamado: é o de toda conta de mesa. A anotação interna e a foto dela, só a TI.
+- **Todos pedem; só atendem o responsável pela DITEC, o substituto dele e o Super Admin** (decisão do dono). É a conta de `_ch_ti`: quem ocupa o cargo da unidade dona do módulo (`modulo_unidades`). Estar lotado lá
+  ou ter "editar" no módulo não basta. Mudou de divisão = trocar a linha, nunca a função. Sem responsável, o aviso vai ao Super Admin (`_ch_plantao`).
+- `visualizar` no módulo **abre** chamado, também para brigadista; de fora, só o pesquisador externo. A anotação interna e a foto dela, só quem atende.
+- Menu: Administrativo › Tecnologia da Informação (Solicitar chamado e Chamados de TI).
 - **Prazo só conta no expediente** (`chamado_expediente`, sem feriado nacional) e para enquanto depende de quem pediu, de peça ou da assistência. A resposta de quem pediu faz voltar sozinho.
 - **Equipamento novo passa pela chefia do setor**; a TI só vê depois. Setor sem chefe: sobe até achar um; sem nenhum, o Super Admin. O pedido da própria chefia já entra aprovado.
 - **`ti_equipamentos` é a ficha técnica, não um segundo patrimônio**: com `bem_id`, nome, série, plaqueta, setor e responsável são lidos de `pat_bens` na hora. `_ch_sincronizar` traz o que é de informática e liga pela
   plaqueta ou pela série o que a TI já tinha. Valor, nota e fornecedor nunca saem por aqui, e quem procura pelo número vê o que é, nunca com quem está.
 - Planilha: a conferência não grava; o que já existe só recebe campo vazio. Procurar por linha dentro do laço passou do tempo limite (20 s em 500 linhas): os índices são montados uma vez.
+- **QR Code** (469): o adesivo abre `pages/chamado-qr.html` (`js/chamado-qr.js`, prefixo `cq`, sobre `js/pagina-qr.js`), sem conta. O visitante só executa as quatro `chamado_publico_*`.
+  - O adesivo da TI leva um código sorteado (`ti_equipamentos.qr`, `?e=`); o do Patrimônio (`?bem=SEMA-…`) também serve. **Plaqueta e série não valem sem conta**: daria para varrer o cadastro. A página diz só o tipo e o número.
+  - Quem pede sem conta não é `solicitante_id`: é `chamados.nome`, com `origem = 'qr'`, e `de_fora` nas mensagens e no histórico. Não recebe aviso; acompanha por `chamados.acompanhar` (`?c=`), que não mostra nome, telefone
+    nem anotação interna e vale até 30 dias depois de encerrado. Limites no banco: 3 abertos por equipamento, 30 por hora, 40 mensagens. No aparelho fica só o código do link.
+  - Sem foto na página sem conta: visitante não grava no Storage.
+- Folha de etiquetas = `js/etiqueta-bem.js` (`etb`), a mesma do Patrimônio. Ler com a câmera = `js/qr-scanner.js`; `chmLerCodigo` diz o que o QR lido quer dizer.
 - Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
-- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (175), `tests/chamados.test.js` (43). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
+- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (225), `tests/chamados.test.js` (43), `tests/chamado-qr.test.js` (18). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
 
-## Regra do sistema — Patrimônio (migrations 463 e 467, 29/12/2026)
+## Regra do sistema — Patrimônio (migrations 463, 467 e 470, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nota, valor, fornecedor, série e nome reais só no banco.** Os testes usam dado inventado.
 - Nenhuma tabela `pat_*` nem `projetos_institucionais` tem policy ou GRANT: tudo por função, erro `patrimonio: texto`. **Quem vê** = `_pat_papel` e **quem vê valor** =
@@ -6549,8 +6590,18 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
   - **Quem está com o bem agora** = retirada aberta no Biomonitor ou viagem em andamento (`pat_registros.com`); quem responde é quem aceitou o termo. Nesses dois casos não se recebe de volta.
   - Cada unidade é um bem: linha de brigada com 5 unidades vira 5 linhas. O valor da compra fica só no Patrimônio (a tabela da brigada é lida por todos).
   - Telas dos módulos: `js/patrimonio-modulo.js` (`pmo`), que some sem erro se o banco não responder. Módulo novo com equipamento = ramo na visão, em `_pat_modulo_tabela`, no gatilho e em `PAT_MODULO`.
+- **Ocorrência, conserto e baixa (470)**: `pat_bens.situacao` só ganhou `baixado` (final). Furtado, no conserto e com baixa pedida saem de `pat_ocorrencias`, `pat_consertos` e `pat_baixas`:
+  nunca criar outra situação para isso. **O que impede de mexer num bem agora = `_pat_preso`** (termo, conserto, baixa pedida, bem sumido); função nova que mova bem chama ela.
+  - Registra ocorrência = `_pat_avisa` (gestor, quem responde, quem edita o módulo dele). Uma aberta por bem. Furto só vai para baixa com número e arquivo do boletim.
+  - **Baixa = duas pessoas**: o gestor pede (`pat_baixa_pedir`), a chefia decide com a senha (`pat_baixa_decidir`), nunca quem pediu nem quem responde pelo bem; a tabela também recusa.
+    O bem baixado conta como ficha e como compra do projeto, vale zero, e só `pat_bem_reaver` o traz de volta.
+  - Baixa aqui = baixado no módulo (`_pat_modulo_marcar`). No módulo, cadastro com ficha não é baixado direto (`pmoSemBaixa`). **Gravação que venha de celular nunca dá erro por isso**: o gatilho mantém
+    "baixado" em silêncio. Conserto de veículo é na Frota.
+  - Lista nova que leia `pat_bens` exclui `anulado` **e** `baixado` (a 470 já trocou nos Chamados de TI).
+  - Relato, boletim e fotos (`pat_arquivos.tipo = 'documento'`) não saem para colega de setor nem para quem acompanha o projeto; por isso o histórico nunca leva o relato.
+  - Telas: `js/patrimonio-aviso.js` (`pav`: registrar e completar, em qualquer tela) e `js/patrimonio-baixa.js` (`pab`: gestor e chefia).
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
-- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (213), `tests/patrimonio.test.js` (34) e `tests/patrimonio-modulos.test.js` (20). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (325), `tests/patrimonio.test.js` (34), `tests/patrimonio-modulos.test.js` (20) e `tests/patrimonio-baixa.test.js` (25). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

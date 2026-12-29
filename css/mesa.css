@@ -196,6 +196,9 @@ body.mesa :is(.modal-overlay, .perfil-overlay, .mesa-ov) { background: rgba(6, 1
    Sem .mesa-gaveta o painel herdava o véu translúcido acima e ficava transparente (Netflora, ajuda da
    Estrutura Organizacional e gaveta do Mapa da Água, achado em 20/12). */
 body.mesa .mesa-ov.mesa-gaveta { background: var(--sup); color: var(--txt); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* avisos do Meu perfil: o azul do global.css sumia no tema escuro */
+body.mesa .pf-nota { background: var(--info-bg); border-color: var(--info-borda); color: var(--info-txt); }
+body.mesa .pf-nota.aviso { background: var(--alerta-bg); border-color: var(--alerta-borda); color: var(--alerta-txt); }
 body.mesa .modal { background: var(--sup); color: var(--txt); border-radius: var(--r-xl); box-shadow: var(--sh-2); }
 body.mesa :is(.modal-header, .modal-footer) { border-color: var(--lin); }
 body.mesa .modal-footer { background: var(--sup-2); }

@@ -56,5 +56,26 @@ CREATE FUNCTION tudo() RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb; BEG
   r := jsonb_build_object('pessoa', visao(3), 'chefe', visao(2), 'ti', visao(15), 'chefe_ti', visao(16) - 'detalhes' - 'apoio');
   PERFORM eu(15);
   RETURN r || jsonb_build_object('equipamentos', chamado_equipamentos(), 'equip_detalhes', (SELECT jsonb_object_agg(id, chamado_equipamento(id)) FROM ti_equipamentos WHERE ativo)); END $$;
+-- O QR Code: o que a página sem conta recebe em cada momento, e o mesmo chamado visto na mesa. Fica fora das listas acima.
+CREATE FUNCTION passo(quando text, coluna text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN
+  EXECUTE format('UPDATE chamados SET atualizado_em = $1%s WHERE id = n(11)', CASE WHEN coluna <> '' THEN format(', %I = $1', coluna) ELSE '' END) USING ac(quando);
+  UPDATE chamado_mensagens SET criado_em = ac(quando) WHERE chamado_id = n(11) AND criado_em > ac('2026-12-28 12:00'); UPDATE chamado_eventos SET criado_em = ac(quando) WHERE chamado_id = n(11) AND criado_em > ac('2026-12-28 12:00');
+END $$;
+CREATE FUNCTION publico() RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb := '{}'; k text := repeat('0123456789abcdef', 2); q text := (SELECT qr FROM ti_equipamentos WHERE id = e(2)); BEGIN
+  PERFORM eu(0); r := jsonb_build_object('equipamento', chamado_publico_equipamento(q), 'patrimonio', chamado_publico_equipamento((SELECT codigo FROM pat_bens LIMIT 1)));
+  PERFORM chamado_publico_abrir(q, jsonb_build_object('id', n(11), 'categoria', 'impressora', 'titulo', 'Papel preso na bandeja', 'descricao', 'Já desliguei e liguei.', 'impede', 1, 'afeta', 1, 'nome', 'Zélia Visitante', 'contato', '(68) 90000-0011', 'local', 'Recepção'));
+  UPDATE chamados SET acompanhar = k, criado_em = ac('2026-12-28 08:40'), inicio_em = ac('2026-12-28 08:40') WHERE id = n(11); PERFORM _ch_prazos(n(11)), passo('2026-12-28 08:40', '');
+  r := r || jsonb_build_object('recebido', chamado_publico_ver(k)); PERFORM eu(15); r := r || jsonb_build_object('mesa', chamado_detalhe(n(11)), 'link', k);
+  PERFORM chamado_acao(n(11), 'assumir'), passo('2026-12-28 09:00', 'respondido_em');
+  PERFORM chamado_acao(n(11), 'parar', '{"motivo": "pessoa", "texto": "Aparece algum número no visor?"}'), passo('2026-12-28 09:10', 'parado_em');
+  PERFORM eu(0); r := r || jsonb_build_object('pergunta', chamado_publico_ver(k));
+  PERFORM chamado_publico_agir(k, 'responder', '{"texto": "Aparece E-04."}'), passo('2026-12-28 09:20', '');
+  UPDATE chamados SET pausado_min = 10 WHERE id = n(11); PERFORM _ch_prazos(n(11));   -- o tempo parado é medido pelo relógio de verdade
+  PERFORM eu(15); r := r || jsonb_build_object('mesa_respondeu', chamado_detalhe(n(11)));
+  PERFORM chamado_acao(n(11), 'resolver', '{"texto": "Rolo de papel limpo e testado com dez folhas."}'); UPDATE chamados SET comecou_em = ac('2026-12-28 09:30') WHERE id = n(11); PERFORM passo('2026-12-28 09:40', 'resolvido_em');
+  PERFORM eu(0); r := r || jsonb_build_object('resolvido', chamado_publico_ver(k));
+  PERFORM chamado_publico_agir(k, 'confirmar', '{"nota": 5}'), passo('2026-12-28 09:50', 'encerrado_em');
+  RETURN r || jsonb_build_object('encerrado', chamado_publico_ver(k)); END $$;
 \pset format unaligned
-SELECT tudo();
+UPDATE ti_equipamentos SET qr = right(id::text, 12);
+SELECT tudo() || jsonb_build_object('qr', publico());

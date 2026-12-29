@@ -1,4 +1,5 @@
-// Chamados de TI — rótulos, grupos, prazos e frases (puros, sem tela nem banco). Prefixo chm. Migration 466.
+// Chamados de TI — rótulos, grupos, prazos e frases (puros, sem tela nem banco). Prefixo chm. Migrations 466 e 469.
+// Usado pela mesa e pela página que o QR Code abre sem conta (js/chamado-qr.js).
 // De quem é a vez, quem vê, a prioridade, o prazo e o que cada um pode vêm prontos do banco (_ch_vez, _ch_papel, _ch_prazos,
 // chamado_detalhe.pode): aqui só se escreve.
 
@@ -151,13 +152,20 @@ function chmOutras(d, eu, agora = new Date()) {
   por('ajustar', 'edit', 'Mudar assunto ou prioridade', p.ajustar)
   por('reabrir', 'refresh-cw', 'Reabrir', p.reabrir)
   por('link', 'link', 'Copiar o link', true)
+  por('link-fora', 'link', 'Copiar o link de quem pediu', !!d.acompanhar && !chmEncerrado(d))
   por('cancelar', 'x', 'Cancelar o chamado', p.cancelar)
   return l
 }
 
 // ── Equipamento, como aparece em qualquer lugar ──
+const CHM_TIPO = { computador: 'Computador', notebook: 'Notebook', monitor: 'Monitor', impressora: 'Impressora ou scanner', rede: 'Roteador ou switch', energia: 'Nobreak ou estabilizador', celular: 'Celular ou tablet', servidor: 'Servidor', outro: 'Outro' }
 const chmEquipNome = e => [e.descricao, e.modelo && !String(e.descricao).toLowerCase().includes(e.modelo.toLowerCase()) ? e.modelo : ''].filter(Boolean).join(' ')
 const chmEquipNum = e => e.tombamento ? `plaqueta ${e.tombamento}` : e.codigo || 'sem plaqueta'
+// O que o QR lido quer dizer: o adesivo da TI leva ?e=, o do Patrimônio ?bem=. Outro texto vale como número digitado.
+function chmLerCodigo(texto) {
+  const t = String(texto || '').trim(), m = /[?&](?:e|bem)=([^&#]+)/.exec(t)
+  return (m ? decodeURIComponent(m[1]) : /^https?:/i.test(t) ? '' : t).slice(0, 80)
+}
 function chmExpediente(x) {
   const h = t => { const [a, b] = t.split(':'); return `${+a}h${b === '00' ? '' : b}` }
   return `segunda a sexta, das ${h(x.manha_ini)} às ${h(x.manha_fim)}${x.tarde_ini ? ` e das ${h(x.tarde_ini)} às ${h(x.tarde_fim)}` : ''}`
@@ -171,4 +179,4 @@ const CHM_ARQUIVOS = {
 const CHM_MB = 15
 const chmExt = nome => (String(nome).match(/\.([a-z0-9]{1,5})$/i) || ['', ''])[1].toLowerCase()
 
-if (typeof module !== 'undefined') module.exports = { CHM_VEZ, CHM_SITUACAO, CHM_ARQUIVOS, chmDef, chmFaixa, chmPrazoTexto, chmPrazoRegra, chmQuando, chmFases, chmPasso, chmOutras, chmFrase, chmResumo, chmSit, chmExt, chmEquipNome, chmEquipNum, chmExpediente, chmPrioridadeDe, chmPorque }
+if (typeof module !== 'undefined') module.exports = { CHM_VEZ, CHM_SITUACAO, CHM_TIPO, CHM_ARQUIVOS, chmLerCodigo, chmDef, chmFaixa, chmPrazoTexto, chmPrazoRegra, chmQuando, chmFases, chmPasso, chmOutras, chmFrase, chmResumo, chmSit, chmExt, chmEquipNome, chmEquipNum, chmExpediente, chmPrioridadeDe, chmPorque }

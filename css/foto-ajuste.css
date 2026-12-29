@@ -1,0 +1,44 @@
+/* Janela "Ajustar foto" (js/foto-ajuste.js).
+   Na mesa usa .modal/.btn do sistema e abre por cima do Meu perfil (240) e das janelas das telas em colunas (300).
+   Nos apps de campo (.fja-app) o estilo é todo daqui; cada app declara só as cores e a camada no CSS dele, sempre lidas com reserva:
+   --fja-cor (botão), --fja-papel, --fja-fundo (pé), --fja-tinta, --fja-tinta2, --fja-lin, --fja-aviso, --fja-erro, --fja-z. */
+.modal-overlay.fja-ov { z-index: 320; }
+.fja { max-width: 440px; }
+.fja .modal-body { padding: 0; }
+.fja-quadro { position: relative; height: 300px; overflow: hidden; background: #0E1A13; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.fja-quadro:active { cursor: grabbing; }
+.fja-quadro:focus-visible { outline: 3px solid #F4D35E; outline-offset: -4px; }
+.fja-quadro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fja-lente { position: absolute; left: 50%; top: 50%; width: 256px; height: 256px; margin: -128px; border-radius: 50%; box-shadow: 0 0 0 999px rgba(9, 18, 13, .66), inset 0 0 0 3px #F4D35E; pointer-events: none; }
+.fja-ctl { display: flex; align-items: center; gap: 8px; padding: 14px 18px 6px; }
+.fja-ctl button { flex: none; justify-content: center; width: 44px; height: 44px; padding: 0; }
+.fja-ctl svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fja-ctl input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--pri-600, var(--fja-cor, #24704A)); cursor: pointer; }
+.fja-pe { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 0 18px 14px; }
+.fja-pe p { flex: 1; margin: 0; font-size: 14px; line-height: 1.4; color: var(--txt-2, var(--fja-tinta2, #4E5D54)); }
+.fja-pe p.fja-aviso { color: var(--alerta-txt, var(--fja-aviso, #6B4200)); font-weight: 600; }
+.fja-pe p.fja-erro { color: var(--erro-txt, var(--fja-erro, #7A1A12)); font-weight: 600; }
+.fja-pe canvas { flex: none; width: 56px; height: 56px; border-radius: 50%; }
+.fja-pe canvas + canvas { width: 36px; height: 36px; }
+.fja .modal-footer .btn { min-height: 44px; }
+.fja .modal-close { flex: none; width: 44px; height: 44px; margin-left: 12px; }
+@media (max-height: 620px) { .fja-quadro { height: 260px; } .fja-pe { min-height: 64px; padding-bottom: 8px; } }
+.pf-foto-acoes { flex-wrap: wrap; }   /* três botões no Meu perfil, no celular */
+
+/* ── Apps de campo ── */
+.fja-app { position: fixed; inset: 0; z-index: var(--fja-z, 2300); display: flex; align-items: center; justify-content: center; background: rgba(6, 14, 10, .62); overscroll-behavior: contain;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); font-family: 'DM Sans', system-ui, sans-serif; }
+.fja-app .fja { display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow: hidden; border-radius: 22px; background: var(--fja-papel, #fff); color: var(--fja-tinta, #0E1A13); box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
+.fja-cab { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 4px 18px; }
+.fja-tit { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.fja-x { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; color: var(--fja-tinta, #0E1A13); font: 400 18px/1 system-ui, sans-serif; cursor: pointer; }
+.fja-corpo { min-height: 0; overflow-y: auto; }
+.fja-fim { display: flex; flex: none; gap: 10px; padding: 10px 18px 14px; }
+.fja-b { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid var(--fja-lin, #A9B5AD); border-radius: 12px; background: var(--fja-papel, #fff); color: var(--fja-tinta, #0E1A13); font: 600 16px/1.2 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.fja-fim .fja-b { flex: 1; padding: 0 12px; }
+.fja-fim .fja-b1 { flex: 1.5; border-color: transparent; background: var(--fja-cor, #1D5A3C); color: #fff; }
+.fja-b:active { opacity: .85; }
+.fja-b:disabled { opacity: .6; }
+.fja-app .fja-ctl .fja-b { width: 48px; height: 48px; padding: 0; }
+.fja-app .fja-pe p { font-size: 15px; }
+.fja-app :is(.fja-b, .fja-x, input):focus-visible { outline: 3px solid var(--fja-cor, #1D5A3C); outline-offset: 2px; }

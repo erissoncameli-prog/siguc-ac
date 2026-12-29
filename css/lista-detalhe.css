@@ -186,6 +186,7 @@ body.mesa .imt-btn-ouro:hover { background: var(--destaque-2); border-color: var
 .imt-opc { font-weight: 400; color: var(--txt-2); }
 .imt-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
 .imt-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--txt); cursor: pointer; }
+.imt-check.etb-op { display: flex; align-items: flex-start; min-height: 36px; padding: 6px 0; line-height: 1.4; } .etb-op input { margin-top: 2px; }   /* js/etiqueta-bem.js */
 .imt-curto { max-width: 140px; }
 .imt-mt { margin-top: 12px; }
 .imt-sub { margin: 0; color: var(--txt-2); font-size: 13px; max-width: 760px; line-height: 1.5; }
@@ -266,6 +267,9 @@ p + .cad-grade { margin-top: 12px; }
 .pmo-espera { margin-bottom: 14px; padding: 14px 18px 8px; border: 1px solid var(--lin); border-radius: var(--r-card); background: var(--sup); }
 .pmo-espera h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--txt); }
 .pmo-espera .btn { min-height: 34px; }
+/* Escolher arquivos dentro de um formulário (js/patrimonio-aviso.js) */
+.pav-arq .btn { position: relative; max-width: 100%; min-height: 40px; cursor: pointer; white-space: normal; } .pav-arq .btn:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.pav-arq .imt-nota { overflow-wrap: anywhere; } .pav-arq .imt-nota:empty { display: none; }
 .cad-itens { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--txt); }
 .cad-itens li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--lin); }
 .cad-itens li:last-child { border-bottom: 0; }

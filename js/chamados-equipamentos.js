@@ -1,7 +1,7 @@
 // Chamados de TI — equipamentos (aba da TI). Prefixo che. Ficha técnica: configuração, onde está e o que já foi consertado.
 // O bem que está no Patrimônio é lido de lá pelo banco; aqui a TI só muda a parte técnica dele.
 
-const CHE_TIPO = { computador: 'Computador', notebook: 'Notebook', monitor: 'Monitor', impressora: 'Impressora ou scanner', rede: 'Roteador ou switch', energia: 'Nobreak ou estabilizador', celular: 'Celular ou tablet', servidor: 'Servidor', outro: 'Outro' }
+const CHE_TIPO = typeof CHM_TIPO !== 'undefined' ? CHM_TIPO : require('./chamados.js').CHM_TIPO   // o require é dos testes, fora do navegador
 const CHE_ESTADO = { em_uso: { rotulo: 'Em uso', nivel: 'neutro' }, reserva: { rotulo: 'Guardado, pronto para usar', nivel: 'info' }, conserto: { rotulo: 'Em conserto', nivel: 'alerta' }, fora: { rotulo: 'Fora de uso', nivel: 'neutro' } }
 const CHE_TECNICO = { processador: 'Processador', memoria: 'Memória', disco: 'Disco', sistema: 'Sistema', nome_rede: 'Nome na rede' }
 const CHE_VEZ = {
@@ -88,8 +88,8 @@ function cheCriar() {
       lista: 'Lista de equipamentos', buscar: 'Buscar plaqueta, pessoa ou modelo…', buscarRotulo: 'Buscar equipamento', detalhe: 'Equipamento', todos: 'Todos', semFiltro: 'Nenhum equipamento com esses filtros.', escolha: 'Escolha um equipamento na lista.', detalheVazio: '',
       naoAchou: 'Este equipamento não está mais no cadastro.', antigas: (n, aberto) => aberto ? 'Esconder os que estão fora de uso' : `Mostrar ${n === 1 ? 'o que está fora de uso' : `os ${n} fora de uso`}`, vazia: () => 'Nenhum equipamento cadastrado. Traga a planilha de bens ou cadastre o primeiro.',
     },
-    topoAcoes: estreita => estreita ? `<button type="button" class="imt-cab-b" data-che="planilha" aria-label="Trazer planilha">${bico('upload')}</button><button type="button" class="imt-cab-b" data-che="novo" aria-label="Cadastrar equipamento">${bico('plus')}</button>`
-      : `<button type="button" class="btn btn-secondary" data-che="planilha">${bico('upload')} Trazer planilha</button><button type="button" class="btn btn-primary" data-che="novo">${bico('plus')} Cadastrar equipamento</button>`,
+    topoAcoes: estreita => estreita ? `${qrScannerSuportado() ? `<button type="button" class="imt-cab-b" data-che="qr" aria-label="Ler o QR Code">${bico('qr')}</button>` : ''}<button type="button" class="imt-cab-b" data-che="planilha" aria-label="Trazer planilha">${bico('upload')}</button><button type="button" class="imt-cab-b" data-che="novo" aria-label="Cadastrar equipamento">${bico('plus')}</button>`
+      : `${qrScannerSuportado() ? `<button type="button" class="btn btn-secondary" data-che="qr">${bico('qr')} Ler QR Code</button>` : ''}<button type="button" class="btn btn-secondary" data-che="etiquetas">${bico('printer')} Etiquetas</button><button type="button" class="btn btn-secondary" data-che="planilha">${bico('upload')} Trazer planilha</button><button type="button" class="btn btn-primary" data-che="novo">${bico('plus')} Cadastrar equipamento</button>`,
     linha: e => ({ nome: chmEquipNome(e), titulo: chmEquipNome(e), meta: esc([chmMaiuscula(chmEquipNum(e)), e.setor].filter(Boolean).join(' · ')), sit: e.abertos ? `${e.abertos} ${e.abertos === 1 ? 'chamado aberto' : 'chamados abertos'}` : CHE_ESTADO[e.estado].rotulo, nivel: e.abertos ? 'alerta' : CHE_ESTADO[e.estado].nivel, extra: esc(e.pessoa || e.local || '') }),
     buscar: id => chmRpc('chamado_equipamento', { p_id: id }), cabeca: e => e.codigo || chmMaiuscula(chmEquipNum(e)), topo: cheTopo, corpo: cheCorpo, passo: chePasso, acao: cheAcao, clique: cheClique, aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
   })
@@ -123,7 +123,7 @@ function cheCorpo(e) {
   <div class="imt-lado">${imtSec('Configuração', imtDl(Object.entries(CHE_TECNICO).map(([k, r]) => [r, esc(e.tecnico[k] || '')])) || '<p class="imt-nota imt-nota-1">Ainda não informada.</p>')}
     ${imtSec('Onde está', imtDl([['Com quem', esc(e.pessoa || '')], ['Setor', esc(e.setor || '')], ['Lugar', esc(e.local || '')]]) || '<p class="imt-nota imt-nota-1">Não informado.</p>')}
     ${imtSec('Cadastro', imtDl([['Plaqueta', esc(e.tombamento || '')], ['Marca', esc(e.marca || '')], ['Modelo', esc(e.modelo || '')], ['Série', esc(e.serie || '')], ['Garantia até', e.garantia_ate ? esc(e.garantia_ate.split('-').reverse().join('/')) : ''], ['No Patrimônio', e.bem_id ? esc(e.codigo) : 'Ainda não']]))}
-    ${imtSec('Mais opções', `<div class="imt-docs chm-opcoes">${[['editar', 'edit', 'Editar'], ['abrir', 'plus', 'Abrir chamado para ele'], ...(e.bem_id ? [] : [['tirar', 'trash', 'Tirar do cadastro']])].map(([a, i, r]) => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${a}">${bico(i)} ${r}</button>`).join('')}</div>`)}
+    ${imtSec('Mais opções', `<div class="imt-docs chm-opcoes">${[['editar', 'edit', 'Editar'], ['etiqueta', 'qr', 'Etiqueta com QR'], ['abrir', 'plus', 'Abrir chamado para ele'], ...(e.bem_id ? [] : [['tirar', 'trash', 'Tirar do cadastro']])].map(([a, i, r]) => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${a}">${bico(i)} ${r}</button>`).join('')}</div>`)}
     ${chmHistoricoHTML(e.historico)}</div>`
 }
 async function cheChamado(id) { if (await CHM.abas.ir('chamados')) { chmComEncerrados(id); CHM.tela.pintar(); CHM.tela.abrir(id) } }
@@ -133,6 +133,24 @@ function cheClique(ev) {
   if (t.dataset.cheChamado) cheChamado(t.dataset.cheChamado)
   else if (t.dataset.che === 'novo') cheNovo()
   else if (t.dataset.che === 'planilha') chePlanilha()
+  else if (t.dataset.che === 'qr') cheLerQr()
+  else if (t.dataset.che === 'etiquetas') cheEtiquetas(CHE.tela.grupos.flatMap(g => g.itens).filter((e, i, l) => l.findIndex(x => x.id === e.id) === i))
+}
+// Aponta a câmera para o adesivo e abre a ficha. Vale o adesivo da TI e o do Patrimônio.
+async function cheLerQr() {
+  const lido = await chmLerQr()
+  if (!lido) return
+  const { data, error } = await chmRpc('chamado_equipamento_achar', { p_numero: lido })
+  if (error) { toast(error.message, 'error'); return }
+  if (!data) { sigucAviso({ titulo: 'Não achei este equipamento', texto: 'O código não está no cadastro da TI. Se o adesivo é do Patrimônio, confira se o bem é de informática.' }); return }
+  if (await CHE.tela.podeDescartar()) cheCarregar(data.id)
+}
+// O adesivo da TI: quem ler com a câmera do celular pede ajuda sem precisar de conta (pages/chamado-qr.html)
+function cheEtiquetas(l) {
+  if (!l.length) { toast('Nenhum equipamento com estes filtros.', 'warning'); return }
+  const base = location.origin + location.pathname.replace(/[^/]*$/, 'chamado-qr.html')
+  etbJanela({ modulo: 'chamados', nota: `${l.length === 1 ? '' : `${l.length} etiquetas, com os filtros da tela. `}Quem apontar a câmera do celular pede ajuda para este equipamento, mesmo sem conta. A etiqueta não diz com quem ele está.`,
+    itens: () => l.map(e => ({ url: `${base}?e=${e.qr}`, codigo: e.tombamento ? `Nº ${e.tombamento}` : e.codigo || e.qr, nome: chmEquipNome(e), frase: 'Precisa de ajuda da TI? Aponte a câmera do celular.', convite: true })) })
 }
 
 // ── Cadastrar e editar ──
@@ -172,6 +190,7 @@ async function cheNovo(pre = {}) {
 async function cheAcao(a, e) {
   if (a === 'ver-chamado') { cheChamado(cheAbertos(e)[0].id); return }
   if (a === 'abrir') { chmAbrir({ equipamento: e }); return }
+  if (a === 'etiqueta') { cheEtiquetas([e]); return }
   if (a === 'editar') {
     const j = CHE.tela.formulario('Editar o equipamento', cheCampos(e, !!e.bem_id), 'Salvar')
     cheLigarCampos(j.el)

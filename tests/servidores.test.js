@@ -79,14 +79,14 @@ test('recusa do banco: a frase aparece e o que foi escrito fica', async ({ page 
 
 test('foto de uma pessoa: pergunta a autorização, sobe na pasta dela e apaga a antiga', async ({ page }) => {
   await abrir(page, { busca: '?ver=servidores&item=v1' })
-  const trocar = async () => { await page.locator('#srv-ficha .avatar-foto-wrap').click(); await page.getByRole('button', { name: /Trocar/ }).first().click(); await page.setInputFiles('#cad-foto-arq', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: jpg }) }
-  await trocar(); await page.locator('.modal-overlay.aberto, .mesa-ov').getByRole('button', { name: 'Cancelar' }).click()
+  const trocar = async () => { await page.locator('#srv-ficha .avatar-foto-wrap').click(); await page.getByRole('button', { name: /Trocar/ }).first().click(); await page.setInputFiles('#cad-foto-arq', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: jpg }) }, usar = () => page.getByRole('button', { name: 'Usar esta foto' }).click()
+  await trocar(); await usar(); await page.locator('.jan-dialogo').getByRole('button', { name: 'Cancelar' }).click()
   await expect(page.getByText('A foto não foi salva: falta a autorização da pessoa.')).toBeVisible()
   expect(await args(page, 'storage.upload')).toEqual([])
-  await trocar(); await page.getByRole('button', { name: 'Autorizou, enviar' }).click()
+  await usar(); await page.getByRole('button', { name: 'Autorizou, enviar' }).click()   // a janela continua aberta, com o enquadramento
   await expect(page.getByText('Foto guardada. Já aparece no organograma.')).toBeVisible()
   const [up] = await args(page, 'storage.upload'), [f] = await args(page, 'servidor_foto')
-  expect(up).toMatchObject({ balde: 'servidores' }); expect(up.caminho).toMatch(/^v1\/\d+\.jpg$/)
+  expect(up).toMatchObject({ balde: 'servidores' }); expect(up.caminho).toMatch(/^v1\/\d+-\d+-\d+-\d+\.jpg$/)
   expect(f).toMatchObject({ p_id: 'v1', p_autorizou: true }); expect(f.p_url).toContain('/public/servidores/v1/')
   expect(await args(page, 'storage.remove')).toEqual([['v1/a.jpg']])
 })
@@ -154,7 +154,7 @@ test('várias fotos: reconhece pelo nome, não troca foto sozinha, exige a autor
   await expect(ok).toHaveText('Enviar 1 foto'); await ok.click()   // só a que faltou vai de novo
   await expect(page.locator('.imt-janela')).toHaveCount(0)
   const up = await args(page, 'storage.upload')
-  expect(up.map(u => u.balde + '/' + u.caminho.replace(/\d+\.jpg/, 'N')).sort()).toEqual(['avatares/p4/N', 'avatares/p4/N', 'servidores/v1/N', 'servidores/v2/N'])
+  expect(up.map(u => u.balde + '/' + u.caminho.replace(/\d+(-\d+-\d+-\d+|-inteira)\.jpg/, 'N')).sort()).toEqual(['avatares/p4/N', 'avatares/p4/N', 'avatares/p4/N', 'avatares/p4/N', 'servidores/v1/N', 'servidores/v1/N', 'servidores/v2/N', 'servidores/v2/N'])
   expect((await args(page, 'servidor_foto')).every(a => a.p_autorizou === true)).toBe(true)
   await expect(page.locator('#est-setores, #srv-grupos').last()).toContainText('Oto Melo')
 })

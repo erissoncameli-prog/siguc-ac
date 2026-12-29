@@ -5,9 +5,24 @@
 
 ## Estado atual — 29/12/2026
 
-- **Boletim do Tempo: focos com a fonte certa (29/12, no ramo `claude/dreamy-fermi-0dti3l`, ainda fora da `main`)**: o boletim conta só a NASA/FIRMS, todos os satélites (escolha do dono), e a tela e o
-  PDF dizem isso; antes o PDF escrevia "INPE, AQUA Tarde" e, nos dois últimos dias, podia somar o BDQueimadas. Os totais de hoje não mudam (2.699 focos desde 03/07). Sem banco e sem app de campo.
-  **Achado, não mudado**: o Suomi NPP não traz foco desde 01/11/2026 (o NOAA-20 segue trazendo). O Painel de Fogo não usa o NOAA-20: se o satélite não voltar, a temporada de 2027 sai baixa nele.
+- **Focos de calor corrigidos (29/12, na `main` com o "sim" do dono)**: a coleta diária perdia a tarde do dia mais antigo, todo dia. A temporada de 2026 mostrava 1.390 focos e teve **19.285** (2025: 14.527).
+  2026 foi buscado de novo na NASA desde 1º de janeiro (o que havia antes está em `focos_calor_copia_471`, sem acesso pelo sistema: apagar depois de conferido). O satélite Suomi NPP foi aposentado
+  pela NOAA em 02/11/2026; o NOAA-20 entra no lugar dele a partir daí, e os anos publicados não mudam (decisão do dono). Satélite que para agora avisa no sino e em Saúde do Sistema.
+  O **Boletim do Tempo** conta só a NASA/FIRMS, todos os satélites (decisão do dono), e diz isso na tela e no PDF. Regra no `CLAUDE.md`. **Migration 471 JÁ aplicada.** Nenhum app de campo muda.
+  **Achado, fora desta entrega**: as imagens diárias da NASA no mapa não carregam (o endereço que usamos é recusado).
+- **Ajustar a foto de perfil (29/12)**: ao escolher uma foto, abre a janela para arrastar, aproximar e girar até o rosto caber no círculo; "Ajustar posição" muda depois. A foto inteira fica guardada
+  junto. Regra no `CLAUDE.md`. Sem migration. No computador e nos 4 apps de campo, na `main` com o "sim" do dono (Brigadas 292,
+  Biomonitor 98, Frota 144, Água 67: os quatro ganham APK novo). Os quatro pacotes de telas foram montados e conferidos. **Só o dono pode**: ajustar a foto do secretário em Usuários.
+- **Patrimônio, etapa 4 (29/12, na `main` com o "sim" do dono)**: registrar defeito, acidente, bem que sumiu e furto (em Controle de bens, em Meus bens e nas telas da Frota, do Biomonitor, das
+  Brigadas e da Água); mandar para o conserto e receber; pedir a baixa, que outra pessoa da chefia aprova com a senha; termo de baixa em PDF. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
+  **Migration 470 JÁ aplicada** (cinco partes) e conferida: 648 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. Nenhum app de campo muda de versão. O computador com
+  baixa também sai da lista da TI. O cadastro continua vazio. Resta a etapa 5 (inventário), com novo "sim".
+  **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). Hoje só os dois Super Admins aprovam baixa: se um pede, o outro decide.
+  **Para os Chamados de TI**: adesivo de computador com baixa, lido sem conta, ainda diz "não é de informática" (`chamado_publico_equipamento`).
+- **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
+  pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:
+  66 funções iguais às testadas, caminho inteiro com contas reais e com visitante sem conta numa transação desfeita. Pesquisa em campo 8 → 9 (só o leitor de QR); nenhum APK.
+  **Só o dono pode**: registrar quem chefia a DITEC, com a conta dessa pessoa (hoje ninguém: só o Super Admin atende). Etapas 3 e 4 (painel, vida do equipamento) esperam novo "sim".
 - **Organograma em PDF (29/12, etapa 3 e última; na `main` com o "sim" do dono)**: botão "Baixar PDF" no Organograma: A3 com o desenho inteiro, folha de um setor (A4) e caderno com sumário, com ou sem
   fotos. Regra no `CLAUDE.md`. Sem banco e sem app de campo. As três etapas da proposta estão prontas.
   **Só o dono pode**: imprimir um A3 e dizer se a letra está boa na parede.
@@ -16,10 +31,9 @@
   **Migration 468 JÁ aplicada** e conferida: 11 funções iguais às testadas, caminho inteiro com contas reais numa transação desfeita. O cadastro começa vazio.
   **Só o dono pode**: trazer a planilha da SEMA (nome, função, setor) e as fotos de quem autorizou.
 - **Chamados de TI, etapa 1 (29/12, na `main` com o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no expediente, conversa com foto, aprovação da chefia para
-  equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI. **Migration 466 JÁ aplicada** (seis partes) e conferida
+  equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. **Migration 466 JÁ aplicada** (seis partes) e conferida
   com contas de verdade numa transação desfeita. **A TI é a DITEC**, confirmado. Nenhum app de campo mudou de versão.
-  **Só o dono pode**: registrar quem trabalha e quem chefia a DITEC (hoje ninguém: só o Super Admin atende e recebe os avisos), dizer o expediente da TI (está 8h–12h e 14h–18h, a
-  conferir) e mandar um exemplo da planilha de bens do Estado. Etapas 2 a 4 (QR Code sem conta, painel, vida do equipamento) esperam novo "sim".
+  **Só o dono pode**: dizer o expediente da TI (está 8h–12h e 14h–18h, a conferir) e mandar um exemplo da planilha de bens do Estado.
 - **Organograma novo, com fotos e a função de cada setor (29/12, etapa 1; na `main` com o "sim" do dono)**: página "Organograma" no menu Principal, aberta a todos os perfis de mesa, no
   lugar da aba antiga de Estrutura Organizacional. Explorar, Ver tudo e Pessoas; busca; "Funções a aprovar". Regra no `CLAUDE.md`. Nenhum app de campo muda de versão.
   **Migration 465 JÁ aplicada** (`465_organograma_1_estrutura` e `_2_textos`) e conferida: igual à testada, cada perfil com o acesso certo, visitante sem nada, aprovação de verdade numa

@@ -210,8 +210,8 @@ async function beqAcao(acao, x, botao) {
   }
   // tratar
   const e = BEQ.equip.find(i => i.id === d.equipamento_id), fora = beqComMonitor(e)
-  const j = T.formulario('Resolver o problema', `${imtRot('beq-fica', 'Como fica o equipamento')}<select class="form-control" id="beq-fica"><option value="">Continua como está</option>${fora ? '' : '<option value="disponivel">Disponível</option>'}<option value="manutencao">Vai para manutenção</option><option value="baixado">Baixar (perda ou extravio confirmado)</option></select>
-    ${fora ? `<p class="imt-nota">Ele ainda está com ${esc(e.com_monitor || 'o monitor')}. Para ficar disponível, registre a devolução na cautela.</p>` : ''}`, 'Marcar como resolvido')
+  const j = T.formulario('Resolver o problema', `${imtRot('beq-fica', 'Como fica o equipamento')}<select class="form-control" id="beq-fica"><option value="">Continua como está</option>${fora ? '' : '<option value="disponivel">Disponível</option>'}<option value="manutencao">Vai para manutenção</option>${pmoSemBaixa(e) ? '' : '<option value="baixado">Baixar (perda ou extravio confirmado)</option>'}</select>
+    ${pmoSemBaixa(e) ? '<p class="imt-nota">Este equipamento tem ficha no Patrimônio. Se foi perdido, a baixa é pedida lá.</p>' : ''}${fora ? `<p class="imt-nota">Ele ainda está com ${esc(e.com_monitor || 'o monitor')}. Para ficar disponível, registre a devolução na cautela.</p>` : ''}`, 'Marcar como resolvido')
   j.ok.addEventListener('click', async () => {
     if (await imtGravar(j.ok, () => db.rpc('biomonitor_tratar_ocorrencia_equipamento', { p_ocorrencia_id: d.id, p_novo_status: 'resolvida', p_novo_status_equipamento: j.el.querySelector('#beq-fica').value || null }), 'Problema resolvido.')) { j.fechar(); depois() }
   })
@@ -234,6 +234,7 @@ function beqProximoCat(e) {
   const c = beqCautelaDe(e)
   if (e.status === 'em_cautela') return { texto: `Está com ${e.com_monitor || 'um monitor'}${c && c.data_prevista_devolucao ? `, até ${formatData(c.data_prevista_devolucao)}` : ''}.`, ...(c ? { acao: 'ver-cautela', rotulo: 'Abrir a cautela' } : {}) }
   if (beqComMonitor(e)) return { texto: `${e.status === 'baixado' ? 'Foi baixado' : 'Vai para manutenção'}, mas ainda está na cautela de ${e.com_monitor || 'um monitor'}. Registre a devolução quando ele voltar.`, acao: 'ver-cautela', rotulo: 'Abrir a cautela' }
+  if (e.status === 'manutencao' && pmoConserto(e)) return { texto: `No conserto pelo Patrimônio, em ${pmoConserto(e).oficina}. Fica disponível quando a volta for registrada lá, prevista para ${patDia(pmoConserto(e).ate)}.` }
   if (e.status === 'manutencao') return { texto: 'Quando voltar do conserto, libere para os monitores.', acao: 'liberar', rotulo: 'Deixar disponível' }
   return null
 }
@@ -276,7 +277,7 @@ function beqJanela(e, bem) {
       ${doBem ? '' : `<div>${imtRot('eq-fornecedor', 'Fornecedor', true)}<input class="form-control" id="eq-fornecedor" value="${val('fornecedor')}"></div>`}</div>
     <div class="imt-2col" id="eq-espec"></div>
     ${imtRot('eq-foto', 'Foto', true)}<input class="form-control" type="file" accept="image/*" id="eq-foto"><div id="eq-foto-previa" class="beq-previa">${e && e.foto_url ? `<img ${_imtFoto(e.foto_url)} alt="Foto atual">` : ''}</div>
-    ${fora ? `<p class="imt-nota">Está com ${esc(e.com_monitor || 'um monitor')}. Registre a devolução antes de mudar a situação.</p>` : `${imtRot('eq-status', 'Situação')}<select class="form-control" id="eq-status">${ops({ disponivel: 'Disponível', manutencao: 'Em manutenção', baixado: 'Baixado' }, (e && e.status) || 'disponivel')}</select>`}
+    ${fora ? `<p class="imt-nota">Está com ${esc(e.com_monitor || 'um monitor')}. Registre a devolução antes de mudar a situação.</p>` : `${imtRot('eq-status', 'Situação')}<select class="form-control" id="eq-status">${ops({ ...(e && pmoConserto(e) ? {} : { disponivel: 'Disponível' }), manutencao: 'Em manutenção', ...(e && pmoSemBaixa(e) ? {} : { baixado: 'Baixado' }) }, (e && e.status) || 'disponivel')}</select>`}
     ${imtRot('eq-observacoes', 'Observação', true)}<textarea class="form-control" id="eq-observacoes" rows="2">${val('observacoes')}</textarea>
     ${iguais ? `<label class="imt-check"><input type="checkbox" id="eq-todos" checked> <span>Cadastrar também ${iguais === 1 ? 'o outro igual' : `os outros ${iguais} iguais`}, com os mesmos dados</span></label>` : ''}
     ${e ? '' : '<p class="imt-nota">O código é criado sozinho.</p>'}`, 'Salvar', 640)

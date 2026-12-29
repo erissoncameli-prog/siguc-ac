@@ -137,6 +137,7 @@ function _fmVoltarPara() {
   if (!q('#fm-pin-tela').hidden) return _fPinModo.startsWith('troca') ? fPinCancelarTroca : null
   if (!q('#tela-login-frota').hidden || !q('#fm-abertura').hidden) return null
   if (typeof guiaEstaAberto === 'function' && guiaEstaAberto()) return guiaFechar
+  if (q('.fja-ov')) return fotoAjusteVoltar
   if (q('.avatar-viewer-overlay.aberto')) return _avatarViewerFechar
   if (q('.avatar-menu-overlay.aberto')) return _avatarMenuFechar
   const lgpd = q('#lgpd-campo-ov')

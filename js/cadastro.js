@@ -97,7 +97,7 @@ function cadErro(e) {
   if (e.code === '23503' || /violates foreign key/.test(m)) return { message: 'este cadastro está sendo usado em outro lugar do sistema.' }
   if (e.code === '23P01' || /exclusion constraint/.test(m)) return { message: 'já existe outro registro para esse mesmo período.' }
   if (e.code === '42501' || /row-level security|permission denied/.test(m)) return { message: 'você não pode mudar este cadastro.' }
-  return { message: m }
+  return { message: m.replace(/^patrimonio:\s*/, '') }   // cadastro ligado a um bem: a frase vem do Patrimônio
 }
 // Grava na tabela: muda só as colunas alteradas ou cria a linha. Devolve { id, error }.
 async function cadTabela(tabela, d, dados) {
@@ -171,39 +171,34 @@ function cadEscolhido(botao) {
   return s.value
 }
 
-// ── Foto da pessoa ── moldura e menu de js/avatar-foto.js. o: { nome, url }
-const cadFotoHTML = o => `<div class="avatar-foto-wrap" onclick="avatarFotoClicar('cad-foto')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();avatarFotoClicar('cad-foto')}" role="button" tabindex="0" aria-label="Ver ou trocar a foto de ${esc(o.nome)}" title="Ver ou trocar a foto"><div class="avatar-foto-anel"></div><div class="avatar-foto">${esc(iniciais(o.nome))}</div></div>`
-// trocar(arquivo já reduzido) → { error }; aoTrocar() depois de gravar
+// ── Foto da pessoa ── moldura e menu de js/avatar-foto.js; o enquadramento é de js/foto-ajuste.js. o: { nome, url, certo }
+const cadFotoHTML = o => `<div class="avatar-foto-wrap" onclick="avatarFotoClicar('cad-foto')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();avatarFotoClicar('cad-foto')}" role="button" tabindex="0" aria-label="Ver, ajustar ou trocar a foto de ${esc(o.nome)}" title="Ver, ajustar ou trocar a foto"><div class="avatar-foto-anel"></div><div class="avatar-foto">${esc(iniciais(o.nome))}</div></div>`
+// trocar(pacote de fotoPacote) → { error }; aoTrocar() depois de gravar
 async function cadFotoLigar(ficha, o, trocar, aoTrocar) {
   const img = ficha.querySelector('.avatar-foto')
-  avatarFotoRegistrar('cad-foto', { temFoto: () => !!o.url, verFoto: () => fotoUrlAssinada(o.url), trocarFoto: () => {
+  const ajustar = async foto => {
+    if (!await fotoAjustar(await foto, { nome: o.nome, gravar: trocar })) return
+    toast(o.certo || 'Foto trocada. Vale para todos os apps que a pessoa usa.', 'success')
+    aoTrocar()
+  }
+  avatarFotoRegistrar('cad-foto', { temFoto: () => !!o.url, verFoto: () => fotoUrlAssinada(o.url), ajustar: () => ajustar(fotoDeUrl(o.url)), trocarFoto: () => {
     const i = document.createElement('input')
     Object.assign(i, { type: 'file', accept: 'image/*', id: 'cad-foto-arq', hidden: true })
-    i.addEventListener('change', async () => {
-      const arq = i.files[0]
-      i.remove()
-      if (!arq) return
-      if (arq.size > 5 * 1024 * 1024 || (arq.type && !/^image\//.test(arq.type))) { toast('Escolha uma imagem de até 5 MB.', 'warning'); return }
-      const { error } = await trocar(await avatarFotoReduzir(arq, 512))
-      if (error) { toast('A foto não foi salva: ' + (error.message || error), 'error'); return }
-      toast(o.certo || 'Foto trocada. Vale para todos os apps que a pessoa usa.', 'success')
-      aoTrocar()
-    })
+    i.addEventListener('change', () => { const arq = i.files[0]; i.remove(); if (arq) ajustar(fotoDeArquivo(arq)) })
     document.body.appendChild(i); i.click()
   } })
   const url = o.url ? await fotoUrlAssinada(o.url) : null
   if (url && img) { img.style.backgroundImage = `url("${url}")`; img.textContent = '' }
 }
-// Quem tem conta tem UMA foto só: a função do banco leva para todos os cadastros da pessoa (migration 289). url null = tirar.
-async function cadFotoDaConta(usuarioId, blob) {
-  let url = null
-  if (blob) {
-    const caminho = `${usuarioId}/${Date.now()}.jpg`, { error } = await db.storage.from('avatares').upload(caminho, blob, { contentType: 'image/jpeg', upsert: false })
-    if (error) return { error }
-    url = db.storage.from('avatares').getPublicUrl(caminho).data.publicUrl
-  }
-  return db.rpc('admin_atualizar_foto_usuario', { p_usuario_id: usuarioId, p_url: url })
+// Põe (p) ou tira (p nulo) a foto. gravar(url | null) → { error }; antiga: endereço que sai.
+async function cadFotoGravar(balde, base, p, gravar, antiga) {
+  if (p) return fotoGuardar(balde, base, p, gravar, antiga)
+  const r = await gravar(null)
+  if (!r.error) await fotoApagar(antiga)
+  return r
 }
+// Quem tem conta tem UMA foto só: a função do banco leva para todos os cadastros da pessoa (migration 289).
+const cadFotoDaConta = (usuarioId, p, antiga) => cadFotoGravar('avatares', `${usuarioId}/${Date.now()}`, p, url => db.rpc('admin_atualizar_foto_usuario', { p_usuario_id: usuarioId, p_url: url }), antiga)
 
 // Edge Function com a sessão de quem está logado. Devolve o que o servidor respondeu ou { error }.
 async function cadServidor(funcao, corpo) {

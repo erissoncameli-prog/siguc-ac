@@ -16,6 +16,8 @@
   --sa-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --ca-abas: 82px;
   --ca-fonte: 'DM Sans', system-ui, sans-serif;
+  /* janela Ajustar foto (css/foto-ajuste.css): acima das folhas (1100), abaixo da abertura e do PIN (2900) */
+  --fja-z: 1250; --fja-cor: var(--ca-marca); --fja-papel: var(--ca-papel); --fja-tinta: var(--ca-tinta); --fja-tinta2: var(--ca-tinta2); --fja-lin: var(--ca-borda); --fja-aviso: var(--ca-aviso); --fja-erro: var(--ca-erro);
   /* js/frota-passageiros.js é usado também na mesa, com letra menor. */
   --fp-tx: var(--ca-tinta); --fp-fraco: var(--ca-tinta2); --fp-lin: var(--ca-lin); --fp-papel: var(--ca-papel); --fp-sup: var(--ca-sup);
   --fp-ok: var(--ca-forte); --fp-erro: var(--ca-erro); --fp-aviso-bg: var(--ca-aviso-bg); --fp-aviso-tx: var(--ca-aviso-tx); --fp-f1: 15.5px; --fp-f2: 14px; --fp-toque: 44px; --fp-folga: 12px 14px;

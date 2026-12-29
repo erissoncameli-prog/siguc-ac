@@ -32,7 +32,7 @@ test.describe('regras (sem tela)', () => {
     const t = P.patSoma(DADOS.relacao['fundo-amazonia'])
     expect([t.n, t.outros, t.valor]).toEqual([7, 1, 38100])   // o drone é do ASL
     expect(t.tambem).toContain('1 bem de outra origem')
-    expect(P.patSoma(DADOS.relacao.tudo).n).toBe(9)
+    expect([P.patSoma(DADOS.relacao.tudo).n, P.patSoma(DADOS.relacao.tudo).baixados]).toEqual([15, 1])
   })
   test('valor escrito de vários jeitos; número da etiqueta; item sugerido só sem dúvida', () => {
     expect(['1.234,56', 'R$ 10', '1234.5', '0,99'].map(P.patNumero)).toEqual([1234.56, 10, 1234.5, 0.99])
@@ -47,10 +47,10 @@ test.describe('regras (sem tela)', () => {
 test.describe('Controle de bens', () => {
   test('a lista abre pelo que precisa de alguém, e o número de cada grupo é o das linhas', async ({ page }) => {
     await abrir(page, 'patrimonio')
-    await expect(page.locator('#pat-frase')).toHaveText('5 unidades compradas e sem ficha, 2 cadastros de outros módulos sem ficha, 3 bens sem responsável, 1 empréstimo atrasado.')
-    expect(await page.locator('[data-imt-grupo]').evaluateAll(l => l.map(b => b.dataset.imtGrupo))).toEqual(['pedido', 'atrasado', 'aceite', 'sem', 'plano', 'avulso', 'uso', 'guardado'])
-    await expect(page.locator('#patl-grupos .imt-linha')).toHaveCount(15)   // 9 bens, 4 compras e 2 cadastros de módulos; o anulado e a lanterna ficam escondidos
-    await expect(page.locator('#pat-ficha')).toContainText('quer devolver')
+    await expect(page.locator('#pat-frase')).toHaveText('1 baixa para a chefia decidir, 3 ocorrências abertas, 5 unidades compradas e sem ficha, 2 cadastros de outros módulos sem ficha, 3 bens sem responsável, 1 empréstimo atrasado.')
+    expect(await page.locator('[data-imt-grupo]').evaluateAll(l => l.map(b => b.dataset.imtGrupo))).toEqual(['baixa', 'ocorrencia', 'pedido', 'atrasado', 'aceite', 'conserto', 'sem', 'plano', 'avulso', 'uso', 'guardado'])
+    await expect(page.locator('#patl-grupos .imt-linha')).toHaveCount(20)   // 14 bens, 4 compras e 2 cadastros de módulos; o anulado, o que teve baixa e a lanterna ficam escondidos
+    await expect(page.locator('#pat-ficha')).toContainText('Paula Patrimônio pediu a baixa BX-0002')
     expect(erros(page)).toEqual([])
   })
   test('o QR da etiqueta abre a ficha, com quem pagou, com quem está, valor e nota', async ({ page }) => {
@@ -93,7 +93,7 @@ test.describe('Controle de bens', () => {
     await expect.poll(async () => (await pedidos(page, 'pat_termo_criar')).map(r => r.args.p)).toEqual([{ bens: [BEM(3).id, BEM(7).id], pessoa: DADOS.pessoas.find(x => x.nome === 'Gilda Rocha').id, tipo: 'emprestimo', devolver_ate: '2027-01-10', local_id: null, observacao: null }])
   })
   test('receber de volta pede a senha toda vez; senha errada ou desistência não grava', async ({ page }) => {
-    await abrir(page, 'patrimonio')
+    await abrir(page, 'patrimonio', { busca: '?bem=SEMA-000006' })
     await page.evaluate(() => sessionStorage.setItem(REAUT_CHAVE, JSON.stringify({ uid: appState.usuario.id, ate: Date.now() + 1e7 })))   // a senha da sessão não basta
     await acao(page, 'receber')
     await page.selectOption('[data-cad="condicao"]', 'regular')
@@ -244,13 +244,13 @@ test.describe('Meus bens', () => {
     await senha(page)
     await expect.poll(async () => (await pedidos(page, 'pat_termo_decidir')).map(r => r.args)).toEqual([{ p_termo: t.id, p_aceita: true, p_motivo: null, p_hash: t.hash }])
   })
-  test('recusar, querer devolver e avisar problema pedem o texto', async ({ page }) => {
+  test('recusar e querer devolver pedem o texto', async ({ page }) => {
     await abrir(page, 'meus-bens', { quem: 'tecnico', busca: '?termo=' + DADOS.tecnico.meus.termos[0].id })
     await page.locator('[data-pam="recusar"]').click(); await page.fill('#pam-texto', 'Não recebi'); await salvar(page)
     await expect.poll(async () => (await pedidos(page, 'pat_termo_decidir')).map(r => [r.args.p_aceita, r.args.p_motivo])).toEqual([[false, 'Não recebi']])
     await expect(page.locator('.pam-bem', { hasText: 'Cadeira' }).locator('[data-pam="devolver"]')).toHaveCount(0)   // já avisou
-    await page.locator('.pam-bem', { hasText: 'Notebook' }).locator('[data-pam="problema"]').click(); await page.fill('#pam-texto', 'A tela piscou'); await salvar(page)
-    await expect.poll(async () => (await pedidos(page, 'pat_pedir')).map(r => r.args)).toEqual([{ p_bem: BEM(1).id, p_tipo: 'problema', p_texto: 'A tela piscou' }])
+    await page.locator('.pam-bem', { hasText: 'Notebook' }).locator('[data-pam="devolver"]').click(); await page.fill('#pam-texto', 'Na sexta, à tarde'); await salvar(page)
+    await expect.poll(async () => (await pedidos(page, 'pat_pedir')).map(r => r.args)).toEqual([{ p_bem: BEM(1).id, p_tipo: 'devolver', p_texto: 'Na sexta, à tarde' }])
     expect(erros(page)).toEqual([])
   })
   test('conserto de informática leva ao chamado da TI, com o número do bem; móvel não', async ({ page }) => {
@@ -303,9 +303,10 @@ test.describe('arquivos', () => {
     await abrir(page, 'patrimonio')
     for (const [m, folhas] of [['placa', 2], ['media', 2], ['pequena', 1]]) {
       await page.locator('[data-pat="baixar"]').click(); await page.check('[name="pat-op"][value="etiquetas"]'); await salvar(page)
-      await page.fill('#pat-pular', m === 'placa' ? '3' : '1')
-      const [, c] = await escolher(page, m), t = await texto(c)
-      expect((t.match(/SEMA-0000\d\d/g) || []).length, m).toBe(9)
+      await page.fill('#etb-pular', m === 'placa' ? '3' : '1')
+      await page.check(`[name="etb-tamanho"][value="${m}"]`)
+      const [, c] = await baixar(page, () => salvar(page)), t = await texto(c)
+      expect((t.match(/SEMA-0000\d\d/g) || []).length, m).toBe(14)
       expect((t.match(/-- \d+ of \d+ --/g) || []).length, m).toBe(folhas)
       expect(t).toContain('Adquirido com recursos do Fundo Amazônia')
       expect(t).not.toMatch(/Tiago|Bia|R\$/)

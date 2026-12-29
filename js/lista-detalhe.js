@@ -609,7 +609,7 @@ async function imtGravar(botao, chamada, certo) {
   let error, desistiu
   try { ({ error, desistiu } = await chamada()) } catch (e) { error = e } finally { volta() }
   if (desistiu) return false   // a pessoa fechou a confirmação
-  if (error) { toast('Não foi salvo: ' + (error.message || error), 'error'); return false }
+  if (error) { toast('Não foi salvo: ' + String(error.message || error).replace(/^patrimonio:\s*/, ''), 'error'); return false }
   toast(certo, 'success')
   return true
 }
