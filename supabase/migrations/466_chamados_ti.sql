@@ -1,4 +1,4 @@
--- 465 — Chamados de TI: equipamentos e chamados (29/12/2026). Proposta aprovada pelo dono; regras e decisões em docs/chamados/plano.md.
+-- 466 — Chamados de TI: equipamentos e chamados (29/12/2026). Proposta aprovada pelo dono; regras e decisões em docs/chamados/plano.md.
 --
 -- QUEM FAZ O QUÊ:
 --   · Abre chamado: qualquer conta da mesa. A TI pode abrir em nome de outra pessoa.
@@ -198,7 +198,7 @@ INSERT INTO perfil_permissoes_padrao (perfil, modulo_id, nivel)
 SELECT p, m.id, (CASE WHEN p = 'super_admin' THEN 'editar' WHEN p::text IN ('brigadista', 'biologo', 'pesquisador_externo', 'validador_brigada', 'validador_fauna') THEN 'sem_acesso' ELSE 'visualizar' END)::nivel_acesso
   FROM modulos m, unnest(enum_range(NULL::perfil_usuario)) p WHERE m.chave = 'chamados' ON CONFLICT (perfil, modulo_id) DO NOTHING;
 DO $$ DECLARE v uuid := (SELECT id FROM unidades_organizacionais u WHERE ativo AND (sigla = 'DITEC' OR to_jsonb(u)->'anteriores' ? 'DITEC') ORDER BY sigla = 'DITEC' DESC LIMIT 1); BEGIN
-  IF v IS NULL THEN RAISE EXCEPTION '465: não achei a Divisão de Tecnologia da Informação (DITEC) no organograma'; END IF;
+  IF v IS NULL THEN RAISE EXCEPTION '466: não achei a Divisão de Tecnologia da Informação (DITEC) no organograma'; END IF;
   INSERT INTO modulo_unidades (modulo_id, unidade_org_id, nivel_concedido) SELECT m.id, v, 'editar' FROM modulos m WHERE m.chave = 'chamados' AND NOT EXISTS (SELECT 1 FROM modulo_unidades x WHERE x.modulo_id = m.id);
 END $$;
 
@@ -825,7 +825,7 @@ END $$;
 -- ── Sino: o aviso leva ao chamado ───────────────────────────
 DO $$ DECLARE d text := pg_get_functiondef('public.sino_resumo(integer)'::regprocedure); BEGIN
   IF d LIKE '%chamado_id%' THEN RETURN; END IF;
-  IF d NOT LIKE '%''termo_id'', m.meta->>''termo_id'')%' THEN RAISE EXCEPTION '465: sino_resumo não é a que esta migration conhece'; END IF;
+  IF d NOT LIKE '%''termo_id'', m.meta->>''termo_id'')%' THEN RAISE EXCEPTION '466: sino_resumo não é a que esta migration conhece'; END IF;
   EXECUTE replace(d, '''termo_id'', m.meta->>''termo_id'')', '''termo_id'', m.meta->>''termo_id'', ''chamado_id'', m.meta->>''chamado_id'')');
 END $$;
 
@@ -840,5 +840,5 @@ SELECT 'TRAT-032', 'Chamados de TI', 'nucleo', ARRAY['chamados', 'chamado_mensag
   'coleta_direta', 'Escrito pela própria pessoa, pela TI ou trazido da planilha de bens do Estado.', false, false, false,
   'Uso interno: quem pediu, a chefia do setor e a TI. A anotação interna, só a TI. Operadores: Supabase e Vercel.', true,
   'Enquanto o registro do atendimento for útil à gestão do equipamento.',
-  'Migration 465. Nenhuma leitura direta das tabelas; arquivos em bucket privado. Quem procura um equipamento pelo número vê só o que ele é, nunca com quem está.'
+  'Migration 466. Nenhuma leitura direta das tabelas; arquivos em bucket privado. Quem procura um equipamento pelo número vê só o que ele é, nunca com quem está.'
 WHERE NOT EXISTS (SELECT 1 FROM lgpd_tratamentos WHERE codigo = 'TRAT-032');

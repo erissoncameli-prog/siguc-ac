@@ -64,6 +64,6 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 
 ## Para colocar a etapa 1 no ar
 
-1. Aplicar a migration 465 (depende da 463, já no ar).
+1. Aplicar a migration 466 (depende da 463, já no ar).
 2. Conferir as funções e o caminho inteiro numa transação desfeita, com contas de verdade.
 3. Juntar à `main`. Nenhum app de campo muda de versão.

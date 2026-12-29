@@ -14,7 +14,7 @@ const WV_MAX = 30
 // Chaves do aparelho copiadas para a conta (preferencias_mapa.dados.chaves). Chave nova de preferência
 // do mapa que deva valer em outro aparelho entra aqui.
 const WV_CHAVES_CONTA = ['siguc_mapa_ultima', 'siguc_mapa_vistas', 'siguc_mapa_ordem', 'siguc_mapa_vista',
-  'siguc_meio_fisico', 'siguc_zee', 'siguc_areas_sec', 'siguc_resumo_alertas', 'siguc_resumo_largura']
+  'siguc_meio_fisico', 'siguc_zee', 'siguc_areas_sec', 'siguc_resumo_alertas', 'siguc_resumo_largura', 'siguc_car_aparencia']
 const WV_FORA = ['acre', 'car']        // o limite do Acre sempre volta; o CAR vai pela área (car=)
 const _wv = { aplicando: false, timer: null }
 

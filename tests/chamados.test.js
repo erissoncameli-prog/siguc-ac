@@ -1,4 +1,4 @@
-// ── Chamados de TI: tela da mesa (migration 465; js/chamados*.js) ──
+// ── Chamados de TI: tela da mesa (migration 466; js/chamados*.js) ──
 // Executar: npx playwright test tests/chamados.test.js   (servidor estático na raiz, porta 5500)
 //
 // Página REAL, com os dados de tests/fixtures/chamados.json, que saem das funções de verdade (supabase/tests/chamados/local/rodar.sh --exemplo).
@@ -72,7 +72,7 @@ test.describe('Regras puras', () => {
     const d = C.chmDef([], () => AGORA)
     expect(d.ordenar(DADOS.ti.lista.chamados.filter(x => x.vez === 'chegou')).map(x => x.codigo)).toEqual(['TI-0008', 'TI-0001'])
     expect(d.ordenar(DADOS.ti.lista.chamados.filter(x => x.vez === 'encerrada')).map(x => x.codigo)).toEqual(['TI-0007', 'TI-0009'])
-    const sql = fs.readFileSync(path.join(RAIZ, 'supabase/migrations/465_chamados_ti.sql'), 'utf8')
+    const sql = fs.readFileSync(path.join(RAIZ, 'supabase/migrations/466_chamados_ti.sql'), 'utf8')
     expect(sql).toContain("CASE WHEN p_impede + p_afeta >= 4 THEN 'critica' WHEN p_impede + p_afeta >= 2 THEN 'alta' WHEN p_impede + p_afeta = 1 THEN 'normal' ELSE 'baixa' END")
     expect([0, 1, 2].flatMap(i => [0, 1, 2].map(a => C.chmPrioridadeDe(i, a)))).toEqual(['baixa', 'normal', 'alta', 'normal', 'alta', 'alta', 'alta', 'alta', 'critica'])
     const bucket = sql.match(/'chamados', 'chamados', false, 15728640, ARRAY\[([\s\S]*?)\]\)/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1)).sort()

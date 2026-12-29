@@ -158,14 +158,13 @@ function mapaCatalogoRegistrar(mapa) {
   C.registrar({
     id: 'car', grupo: 'car', nome: 'CAR — imóveis rurais', fonte: 'SICAR',
     ligada: () => !!_carLayer,
-    ligar: on => { const el = caixa('car-toggle', on); if (el) return toggleCamadaCAR(el) },
+    ligar: on => { caixa('car-toggle', on); return toggleCamadaCAR({ checked: !!on }) },     // vale também com o painel do CAR fechado
     camadas: () => [_carLayer],
     // uma linha por situação, na cor em que o imóvel é desenhado (o painel do CAR troca as cores)
     legenda: () => {
       const n = {}
       _carLayer.eachLayer(l => { const k = _carStatusKey(l.feature?.properties?.condicao); n[k] = (n[k] || 0) + 1 })
-      return [['ativo', 'Ativo'], ['aguardando', 'Aguardando análise'], ['analise', 'Em análise'], ['cancelado', 'Cancelado'], ['outro', 'Outra situação']]
-        .filter(([k]) => n[k]).map(([k, r]) => ({ simbolo: 'rect', cor: _carCor(k), opacidade: _carGlobal.fillOpacity, label: 'CAR — ' + r, valor: n[k], unidade: 'n' }))
+      return CAR_SITUACOES.filter(s => n[s.k]).map(({ k, nome: r }) => ({ simbolo: 'rect', cor: _carCor(k), opacidade: _carGlobal.fillOpacity, label: 'CAR — ' + r, valor: n[k], unidade: 'n' }))
     },
   })
   C.registrar({

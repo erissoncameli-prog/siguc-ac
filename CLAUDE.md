@@ -2354,7 +2354,8 @@ Os 4 opcionais do plano (`docs/mapa-ucs/plano-webgis.md`, etapa 7), todos escolh
   Pendente: foto na anotação de campo e o aviso de privacidade próprio (`lgpd_documentos`, `app = 'projetos'`).
 
 ## Regra do sistema — painel do imóvel do CAR no Mapa das UCs (29/12/2026)
-Clicar num imóvel abre o painel no lugar do "Neste ponto", com três abas (Imóvel, Análise, Marcados). O da zona de manejo usa a mesma moldura.
+Clicar num imóvel abre o painel no lugar do "Neste ponto", com três abas (Imóvel, Análise, Marcados). O da zona de manejo e o do alerta usam a mesma moldura, um de cada vez
+(`cpnFecharOutros`).
 - **Uma fonte para a tela e para o PDF: `js/mapa-car-dados.js`** (prefixo `cpn`): situação, UC, focos, autorizações, desmatamento, frases e recomendação.
   `js/relatorio-car.js` só monta as folhas. Tela em `js/mapa-car-painel.js`; zona em `js/mapa-zona-painel.js` (`zp`); estilo em `css/mapa-car-painel.css`.
 - **Falha de consulta nunca vira zero nem "não há"**: o `/api/prodes-proxy` devolve 200 com a lista vazia e `_error` quando o INPE falha, e a RLS de `sinaflor_asv` devolve
@@ -2367,8 +2368,15 @@ Clicar num imóvel abre o painel no lugar do "Neste ponto", com três abas (Imó
   número, juntos, mostrariam ele inteiro.
 - O nome do titular só é pedido quando vai ser mostrado (aba Imóvel e relatório): cada consulta fica registrada. Marcados é uma lista só, de todos: tirar todos pergunta antes.
 - Aparência é prévia (`cpnPrevia`, lida por `_estiloCAR`) até salvar. Desenho da análise no mapa entra no catálogo (`car-analise`, `zona-analise`), que faz a legenda.
-- O painel de análise de ALERTA ainda é o antigo e usa `_htmlFocosSection`/`_fetchFocosCAR` (retângulo).
-- Guarda: `tests/mapa-car-painel.test.js` (19; contrafactual conferido).
+- **CAR no Catálogo = `js/mapa-car-tema.js`** (`ctm`): situação e cor (`CAR_SITUACOES`, usada também na legenda), aparência guardada na conta. O painel da gaveta é refeito a cada
+  abertura: estado sai de variável, nunca do que está marcado na tela. "Analisado, aguardando…" é "Já analisado", não "Aguardando análise".
+- **Por município = o município que o SICAR informa**, nunca o retângulo em volta (Rio Branco dava 17.670 imóveis; são 8.454).
+- **Consultar = `js/mapa-car-consulta.js`** (`ccs`). Nome e documento na planilha (`car_buscar_local`, migration 465: sem acento, palavras em qualquer ordem, até 500), situação sempre do
+  SICAR. Busca por pedaço do número só pede o titular até 10 resultados: cada pedido fica registrado como acesso.
+- **Alerta = `js/mapa-alerta-painel.js`** (`alp`): "No alerta" lê dentro do desenho do DETER (`alertas_ambientais.poligono`); "Em volta", 5 km. A UC inteira se lê no Painel de Fogo.
+- Janela do CAR = `.modal-overlay.mesa-ov.car-ov` (z 700, acima do mapa em tela cheia).
+- Guardas: `tests/mapa-car-painel.test.js` (19), `tests/mapa-car-consulta.test.js` (11), `tests/mapa-alerta-painel.test.js` (7), com a página de teste em `tests/fixtures/mapa-car.js`;
+  `supabase/tests/car/35_busca_car.sql`. Contrafactual conferido.
 
 ## Regra do sistema — painéis na tela cheia do mapa
 Em `pages/mapa.html`, TODO painel do nível do `<body>` (CAR, PRODES,
@@ -6485,7 +6493,7 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
-## Regra do sistema — Chamados de TI (migration 465, 29/12/2026)
+## Regra do sistema — Chamados de TI (migration 466, 29/12/2026)
 Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos equipamentos. Decisões do dono e etapas em `docs/chamados/plano.md`.
 - **REPOSITÓRIO PÚBLICO: pessoa, plaqueta e planilha reais só no banco.** Ideias do GLPI, do Snipe-IT e do Frappe Helpdesk; nenhum código deles (GPL e AGPL).
 - Nenhuma tabela (`chamado*`, `ti_equip*`) tem policy ou GRANT: tudo por função, erro `chamado: texto`. As únicas contas são `_ch_papel` (quem vê), `_ch_vez` (de quem é a vez), `_ch_prazos`

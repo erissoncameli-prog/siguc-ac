@@ -7,9 +7,13 @@
 
 - **Chamados de TI, etapa 1 (29/12, pronta no ramo `claude/ecstatic-mendel-zxh9p9`, FORA do ar, esperando o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no
   expediente, conversa com foto, aprovação da chefia para equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI.
-  **Migration 465 NÃO aplicada.** Para pôr no ar: aplicar a 465, conferir o caminho inteiro numa transação desfeita e só então juntar à `main`. Nenhum app de campo muda de versão.
+  **Migration 466 NÃO aplicada.** Para pôr no ar: aplicar a 466, conferir o caminho inteiro numa transação desfeita e só então juntar à `main`. Nenhum app de campo muda de versão.
   **Só o dono pode**: registrar quem trabalha e quem chefia a DITEC (hoje ninguém: os avisos vão ao Super Admin), dizer o expediente da TI (está 8h–12h e 14h–18h, a conferir) e mandar
   um exemplo da planilha de bens do Estado. Etapas 2 a 4 (QR Code sem conta, painel, vida do equipamento) esperam novo "sim".
+- **CAR no mapa, 2ª etapa (29/12, na `main` com o "sim" do dono)**: Consultar, Gerar relatório, lista das zonas e análise de alerta no
+  formato das outras telas; "Configurar" saiu e virou parte do painel do CAR no Catálogo. Regra no `CLAUDE.md`. **Migration 465 JÁ aplicada** (busca sem acento, no banco com o nome `463_car_busca_sem_acento`; a tela antiga segue
+  funcionando). Corrigido junto: situação da planilha na consulta, município que trazia os vizinhos, UC inteira pelo retângulo no alerta, INPE fora do ar lido como "nenhum desmatamento".
+  `docs/car/textos-para-o-juridico.md` ganhou os textos do alerta. **Fica com o visual antigo**: resumo dos alertas, painel de alertas no Catálogo e janela Nova camada.
 - **Patrimônio, etapas 1 e 2 (29/12, no banco e na `main` com o "sim" do dono)**: Controle de bens e Meus bens no menu Administrativo; cadastro pela nota fiscal; bens ligados ao
   Fundo Amazônia e ao ASL; entrega e devolução com senha; etiquetas com QR; relação em PDF e Excel. Regra no `CLAUDE.md`; plano em `docs/patrimonio/plano.md`. Nenhum app de campo muda de versão.
   **Migration 463 JÁ aplicada**, em cinco partes (`463_patrimonio_1_tabelas` a `_5_leitura_arquivos_permissoes`), e conferida: 318 peças iguais às testadas, tabelas fechadas, visitante
@@ -26,7 +30,6 @@
   situação, pequena propriedade, falha do INPE que virava "sem desmatamento". Embargos do IBAMA e do IMAC no painel. CPF com parte escondida também no PDF, no mesmo formato do
   CAR na UC. Regra no `CLAUDE.md`. Sem banco e sem app de campo.
   **Só o dono pode**: mandar `docs/car/textos-para-o-juridico.md` ao Jurídico; conferir com a conta dele.
-  **Etapa 2, com novo "sim"**: janelas Consultar, Configurar e Gerar relatório, e o painel de análise de alerta (visual antigo; a Consultar ainda mostra a situação da planilha).
   **Achado, não mudado**: `car_consultar_local` manda o CPF inteiro ao navegador, que o esconde na tela; no CAR na UC quem esconde é o banco.
 - **Menu mais curto e uma tela inicial só (29/12, na `main` com o "sim" do dono)**: as sete decisões da proposta, com
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;

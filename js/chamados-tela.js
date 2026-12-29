@@ -1,4 +1,4 @@
-// Chamados de TI — tela da mesa (migration 465). Prefixo chm. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
+// Chamados de TI — tela da mesa (migration 466). Prefixo chm. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
 // js/chamados.js; abrir em js/chamados-abrir.js; equipamentos em js/chamados-equipamentos.js.
 // Quem vê e quem pode o quê é decidido no banco: a tela só deixa de oferecer o que ele recusaria.
 

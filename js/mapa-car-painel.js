@@ -42,8 +42,15 @@ function cpnMoldura(id, rotulo) {
   return el
 }
 const cpnParte = (id, parte) => _cpnEl(id)?.querySelector('.cpn-' + parte) || null
-const cpnAberto = id => !!_cpnEl(id)?.classList.contains('aberto')
-const cpnAlgumAberto = () => cpnAberto('car-det-panel') || cpnAberto('zona-prodes-panel')
+// funções declaradas, não const: a página as chama (Esc, resumo) mesmo que este arquivo tenha parado no meio
+function cpnAberto(id) { return !!document.getElementById(id)?.classList.contains('aberto') }
+function cpnAlgumAberto() { return !!document.querySelector('.cpn.aberto') }
+// Um painel por vez à direita: imóvel, zona ou alerta. Fecha os outros (ou todos).
+function cpnFecharOutros(menos) {
+  if (menos !== 'car') fecharDetalhesCAR()
+  if (menos !== 'zona' && typeof fecharProdesZona === 'function') fecharProdesZona()
+  if (menos !== 'alerta' && typeof fecharAnaliseAlertaMapa === 'function') fecharAnaliseAlertaMapa()
+}
 function cpnMostrar(id, on) {
   const el = _cpnEl(id); if (!el) return
   el.hidden = !on
@@ -81,6 +88,7 @@ function _cpnAlca(alca) {
 function cpnMontar() {
   const el = cpnMoldura('car-det-panel', 'Imóvel do CAR')
   if (typeof zpMontar === 'function') zpMontar()
+  if (typeof alpMontar === 'function') alpMontar()
   _cpnLarguraPor(_cpnLarguraLer())
   el.querySelector('.cpn-corpo').setAttribute('role', 'tabpanel')
   el.addEventListener('click', _cpnClique)
@@ -96,7 +104,7 @@ function cpnMontar() {
     if (e.key !== 'Escape' || e.defaultPrevented || !cpnAlgumAberto()) return
     if (document.querySelector('.modal-overlay.aberto, .mesa-ov.aberto, #rel-modal-overlay, #rel-preview-overlay')) return
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '') && !e.target.closest('.cpn')) return
-    fecharDetalhesCAR(); if (typeof fecharProdesZona === 'function') fecharProdesZona()   // a tela cheia só sai na tecla seguinte (pages/mapa.html)
+    cpnFecharOutros()                          // a tela cheia só sai na tecla seguinte (pages/mapa.html)
   })
   if (typeof MapaCatalogo !== 'undefined') MapaCatalogo.registrar({
     id: 'car-analise', grupo: 'car', nome: 'Análise do imóvel aberto', fonte: 'PRODES/INPE e FIRMS/NASA', tipo: 'temporaria',
@@ -116,7 +124,7 @@ function cpnMontar() {
 function abrirDetalhesCAR(f) {
   if (!f || !_cpnEl('car-det-panel')) return
   _cpnLargarPrevia(); _cpnLimparCamadas()
-  if (typeof fecharProdesZona === 'function') fecharProdesZona()
+  cpnFecharOutros('car')
   _carAbertoFeat = f; _carAbertoCod = cpnCod(f)
   _cpn.sobre = null; _cpn.todos = false; _cpn.perguntando = false
   if (_cpn.aba === 'ma') _cpn.aba = 'im'
@@ -450,12 +458,23 @@ function irParaCAR(cod) {
   _carLayer?.eachLayer(x => { if (!l && cpnCod(x.feature) === cod) l = x })
   if (!l) {
     const carregado = (_carFeatures || []).some(f => cpnCod(f) === cod)
-    toast(carregado ? 'Este imóvel está escondido pelo filtro de situação do CAR.' : 'Este imóvel não está carregado. Procure o código na busca do mapa.', 'warning'); return
+    toast(carregado ? 'A situação deste imóvel está desmarcada no painel do CAR.' : 'Este imóvel não está carregado. Procure o código na busca do mapa.', 'warning'); return
   }
-  const largo = window.matchMedia('(min-width: 769px)').matches
-  try { mapaL.fitBounds(l.getBounds(), { maxZoom: 17, paddingTopLeft: [40, 60], paddingBottomRight: [largo ? _cpnLarguraLer() + 40 : 30, 60] }) } catch (e) { }
+  cpnEnquadrar(l.getBounds(), 17, true)
   _selecionarCAR(l.feature, l)
 }
+// Enquadra no pedaço do mapa que está à vista: nem atrás da gaveta, nem atrás do painel (à direita; no celular, embaixo)
+function cpnEnquadrar(limites, maxZoom = 17, comPainel = cpnAlgumAberto()) {
+  const t = mapaL.getSize(), largo = window.matchMedia('(min-width: 769px)').matches
+  let esq = largo && _cpnEl('wg')?.classList.contains('wg-aberta') ? 470 : largo ? 110 : 30
+  let dir = largo && comPainel ? _cpnLarguraLer() + 40 : 40
+  const baixo = !largo && comPainel ? Math.round(t.y * .66) + 20 : 60
+  const leg = _cpnEl('mapa-legenda')?.offsetHeight > t.y * .3 ? _cpnEl('mapa-legenda').offsetWidth + 10 : 0      // legenda aberta também cobre
+  if (largo && t.x - esq - dir - leg >= 260) dir += leg
+  if (t.x - esq - dir < 220) esq = Math.max(30, t.x - dir - 220)       // janela estreita: melhor um pouco atrás da gaveta do que sem lugar
+  try { mapaL.fitBounds(limites, { maxZoom, paddingTopLeft: [esq, 60], paddingBottomRight: [dir, Math.min(baixo, t.y - 160)] }) } catch (e) { }
+}
+const carEnquadrar = () => { if (_carLayer) cpnEnquadrar(_carLayer.getBounds()) }
 
 // ── Vários de uma vez ───────────────────────────────────────────────────
 let _analiseLoteCancel = false
