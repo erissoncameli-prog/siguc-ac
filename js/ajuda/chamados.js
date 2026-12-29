@@ -1,0 +1,66 @@
+// Ajuda — Chamados de TI (js/chamados*.js). Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
+;(function () {
+  const { aba, ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
+  const LISTA = aba('chm', 'chamados'), FICHA = ficha('chml', 'chm-ficha'), NOVO = { ...nova('chm', '#chm-a-titulo'), abrir: '[data-chm="abrir"]' }
+  const CHEGOU = { ...FICHA, abrir: '.imt-grupo:has([data-imt-grupo="chegou"]) .imt-abre' }
+  const EQUIP = aba('chm', 'equipamentos'), EQ_NOVO = { ...nova('che', '#che-tipo'), abrir: '[data-che="novo"]' }, PLANILHA = { ...nova('che', '#che-arq'), abrir: '[data-che="planilha"]', janela: '.imt-janela label:has(#che-arq)' }
+  const SO_TI = '[data-modo="equipamentos"]'
+
+  SigucAjuda.registrar({ telas: {
+    'chamados': {
+      titulo: 'Chamados de TI', escopo: 'chamados-mesa',
+      resumo: 'Peça ajuda com computador, impressora, internet, senha ou programa, e acompanhe até ficar pronto.',
+      partes: [
+        { titulo: 'De quem é a vez', alvo: '#chml-grupos', dentro: LISTA, texto: '**Sua vez** é o que espera por você: responder uma pergunta da TI ou confirmar que ficou bom. **Com a TI** é o que ela está cuidando.' },
+        { titulo: 'As fases', alvo: '.chm-fases', dentro: FICHA, texto: '**Recebido**, **Em análise**, **Em atendimento**, **Resolvido** e **Encerrado**, com o dia e a hora de cada uma.' },
+        { titulo: 'Conversa', alvo: '#chm-comentar', dentro: FICHA, texto: 'Escreva para a TI aqui, com foto se ajudar. A resposta chega no sino.' },
+        { titulo: 'Quem decide que acabou', texto: 'Você. A TI avisa que resolveu e você confirma e dá uma nota. Sem resposta em 5 dias úteis, o chamado encerra sozinho. Se o problema voltar, use **Reabrir** em até 30 dias.' },
+        { titulo: 'Equipamento novo', texto: 'Compra e troca passam primeiro pela chefia do setor. Conserto vai direto para a TI.' },
+        { titulo: 'Quem vê', texto: 'Você, a chefia do seu setor e a TI. O que a TI marca com **Só a TI vê** não aparece para mais ninguém.' },
+        { titulo: 'Equipamentos (só a TI)', alvo: '#chel-grupos', dentro: EQUIP, texto: 'A ficha de cada computador, impressora ou roteador: configuração, onde está e o que já foi consertado. O que está no Patrimônio aparece aqui sozinho.' },
+      ],
+      palavras: ['plaqueta', 'prioridade_ti', 'expediente_ti'],
+      guias: [
+        { slug: 'chamado-abrir', titulo: 'Pedir ajuda à TI', icone: 'plus', versao: 1, passos: [
+          { titulo: 'Comece aqui', alvo: '[data-chm="abrir"]', dentro: LISTA, acao: 'clique', texto: 'Um pedido por problema: fica mais fácil acompanhar.', faca: 'clique em **Abrir chamado**.' },
+          { titulo: 'Sobre o que é', alvo: '.chm-cats', dentro: NOVO, texto: 'Escolha o assunto. Na dúvida, use **Outro assunto**: a TI ajusta.' },
+          { titulo: 'O que está acontecendo', alvo: '#chm-a-titulo', dentro: NOVO, acao: 'escrever', texto: 'Uma frase curta, do jeito que você contaria por telefone.', faca: 'escreva o que está acontecendo.' },
+          { titulo: 'Mostre o problema', alvo: '.chm-form .chm-anexar label', dentro: NOVO, texto: 'Uma foto da tela ou do aparelho costuma resolver mais rápido que uma explicação longa.' },
+          { titulo: 'Qual equipamento', alvo: '#chm-a-equip', dentro: NOVO, texto: 'Marque o seu, se ele aparecer, ou digite o número da **plaqueta** colada nele. Não achou? Pode seguir sem isso.' },
+          { titulo: 'As duas perguntas', alvo: '.chm-seg', dentro: NOVO, texto: 'Se impede o trabalho e quem é afetado. É daí que sai a prioridade e o prazo.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: NOVO, texto: 'Confira e clique em **Abrir chamado**.', nota: 'O guia não envia por você. Para desistir, feche no X.' },
+        ] },
+        { slug: 'chamado-acompanhar', titulo: 'Acompanhar um pedido', icone: 'eye', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Veja o que espera por você', alvo: '#chml-grupos', dentro: LISTA, texto: 'O grupo **Sua vez** vem primeiro. Clique num chamado para abrir.' },
+          { titulo: 'O próximo passo', alvo: '#chml-passo', dentro: FICHA, texto: 'Diz em que pé está e o que falta. Quando é a sua vez, aparece um botão amarelo.' },
+          { titulo: 'Em que fase está', alvo: '.chm-fases', dentro: FICHA, texto: 'A bolinha marcada é a fase de agora.' },
+          { titulo: 'Converse com a TI', alvo: '#chm-mensagem', dentro: FICHA, texto: 'Escreva aqui para completar o pedido ou responder uma pergunta. Enquanto a TI espera a sua resposta, o prazo fica parado.' },
+        ] },
+        { slug: 'chamado-atender', titulo: 'Atender um chamado', icone: 'check', versao: 1, soMostrar: true, requer: SO_TI, passos: [
+          { titulo: 'O que chegou', alvo: '#chml-grupos', dentro: LISTA, texto: '**Chegaram agora** são os que ninguém assumiu. O que vence antes vem primeiro.' },
+          { titulo: 'Assumir ou passar', alvo: '#chml-passo', dentro: CHEGOU, texto: '**Assumir** diz a quem pediu que é você quem atende. **Passar para um colega** serve para distribuir.' },
+          { titulo: 'Anotação da equipe', alvo: '#chm-interna', dentro: CHEGOU, texto: 'Marque **Só a TI vê** para anotar algo que não é para quem pediu.' },
+          { titulo: 'Quando depende de alguém', texto: 'Use **Avisar que parou** e escolha: a resposta de quem pediu, uma peça ou a assistência. O prazo para de contar.' },
+          { titulo: 'Ao terminar', texto: 'Clique em **Está resolvido** e escreva o que foi feito. Quem pediu lê, confirma e dá a nota. O texto fica na ficha do equipamento, para a próxima vez.' },
+        ] },
+        { slug: 'chamado-equipamento', titulo: 'Cadastrar um equipamento', icone: 'monitor', versao: 1, requer: SO_TI, passos: [
+          { titulo: 'Comece aqui', alvo: '[data-che="novo"]', dentro: EQUIP, acao: 'clique', texto: 'Antes, busque pela plaqueta para ver se ele já existe.', faca: 'clique em **Cadastrar equipamento**.' },
+          { titulo: 'O que é', alvo: '#che-descricao', dentro: EQ_NOVO, texto: 'Escreva como a equipe chama: "Computador Dell", "Impressora HP".' },
+          { titulo: 'A plaqueta', alvo: '#che-tombamento', dentro: EQ_NOVO, texto: 'O número do Estado, colado no aparelho. É por ele que se acha o equipamento e se evita cadastrar duas vezes.' },
+          { titulo: 'Com quem está', alvo: '#che-pessoa', dentro: EQ_NOVO, texto: 'A pessoa vai ver o equipamento na lista dela ao abrir um chamado.' },
+          { titulo: 'Configuração', alvo: '#che-config', dentro: EQ_NOVO, texto: 'Processador, memória, disco e sistema. Pode completar depois.' },
+          { titulo: 'Agora é com você', alvo: SALVAR, dentro: EQ_NOVO, texto: 'Confira e clique em **Cadastrar**.', nota: 'O guia não cadastra por você. Para desistir, feche no X.' },
+        ] },
+        { slug: 'chamado-planilha', titulo: 'Trazer a planilha de bens', icone: 'upload', versao: 1, soMostrar: true, requer: SO_TI, passos: [
+          { titulo: 'Para começar o cadastro', alvo: '[data-che="planilha"]', dentro: EQUIP, texto: 'Se o sistema do Estado exporta os bens em planilha, não é preciso digitar um por um.' },
+          { titulo: 'Escolha o arquivo', alvo: 'label:has(#che-arq)', dentro: PLANILHA, texto: 'Em .xlsx ou .csv. O Sigabio descobre sozinho qual coluna é a plaqueta e qual é a descrição, e você pode corrigir.' },
+          { titulo: 'Confira antes de gravar', alvo: SALVAR, dentro: PLANILHA, texto: 'Aparece quantos são novos, quantos já existem e que linhas não entram. Só depois do seu clique alguma coisa é gravada.', nota: 'O que a TI já escreveu nunca é trocado pela planilha.' },
+        ] },
+      ],
+    },
+  }, palavras: {
+    plaqueta: { nome: 'Plaqueta', texto: 'A etiqueta de metal ou de papel com o número do bem no patrimônio do Estado. Também chamada de tombamento.' },
+    prioridade_ti: { nome: 'Prioridade', texto: 'Sai das suas respostas. **Crítica**: impede o trabalho do prédio todo. **Alta**, **normal** e **baixa** têm prazos cada vez maiores. A TI pode mudar, e o motivo fica no histórico.' },
+    expediente_ti: { nome: 'Expediente da TI', texto: 'O horário em que o prazo conta, de segunda a sexta. Noite, fim de semana e feriado nacional não contam.' },
+  } })
+})()

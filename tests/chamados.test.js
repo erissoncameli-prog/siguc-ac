@@ -1,0 +1,433 @@
+// ── Chamados de TI: tela da mesa (migration 465; js/chamados*.js) ──
+// Executar: npx playwright test tests/chamados.test.js   (servidor estático na raiz, porta 5500)
+//
+// Página REAL, com os dados de tests/fixtures/chamados.json, que saem das funções de verdade (supabase/tests/chamados/local/rodar.sh --exemplo).
+// Quem vê, quem pode, o prazo e as fases são testados no banco (10_chamados.sql e 20_equipamentos.sql).
+//
+// O QUE ESTE TESTE TRAVA
+// 1. Frases, prazo, fases e próximo passo de cada situação, para a TI, para quem pediu e para a chefia.
+// 2. Abrir: o que a pessoa marcou é o que vai ao banco; falta de resposta não envia; queda da internet não duplica.
+// 3. Um botão principal por chamado, e cada ação manda a ação certa. Anotação interna sai marcada como interna.
+// 4. Arquivo recusado não grava nada; arquivo que falhou depois é dito.
+// 5. Equipamentos: cadastro, bem do Patrimônio só na parte técnica, planilha conferida antes de gravar.
+// 6. Quem não é da TI não vê a aba nem o cadastro.
+// 7. Contraste, letra, alvo de toque e nada rolando de lado, no claro e no escuro.
+const { test, expect } = require('@playwright/test')
+const fs = require('node:fs')
+const path = require('node:path')
+const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
+if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
+test.use({ timezoneId: 'America/Rio_Branco' })
+process.env.TZ = 'America/Rio_Branco'   // as funções puras rodam no Node
+const { DADOS, ID, EQ, P, chamados } = require('./fixtures/chamados.js')
+const textosRuins = require('./fixtures/contraste.js')
+const C = Object.assign(global, require('../js/chamados.js')) && require('../js/chamados.js')
+const E = require('../js/chamados-equipamentos.js')
+const RAIZ = path.join(__dirname, '..')
+
+const chamadas = (page, nome) => page.evaluate(n => window.__RPC.filter(x => x[0] === n).map(x => x[1]), nome)
+const ultima = async (page, nome) => (await chamadas(page, nome)).pop()
+const passo = page => page.locator('#chml-passo')
+const acao = (page, a) => page.locator(`#chm-ficha [data-imt-acao="${a}"]`)
+const janela = page => page.locator('.imt-janela')
+const aviso = (page, texto) => expect(page.locator('body')).toContainText(texto)
+const abre = async (page, o) => { await chamados(page, o); await page.locator('#chm-ficha .imt-det-topo').waitFor() }
+const foto = { name: 'tela.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }
+
+test.describe('Regras puras', () => {
+  const AGORA = new Date('2026-12-28T10:00:00-05:00'), T = DADOS.ti.detalhes, U = DADOS.pessoa.detalhes, X = DADOS.chefe.detalhes
+  const p = (d, eu) => { const x = C.chmPasso(d, eu, AGORA); return x && [x.acao, x.outra && x.outra.acao] }
+  test('próximo passo de cada situação, para cada lado', () => {
+    expect([1, 2, 3, 4, 5, 7, 10].map(n => p(T[ID(n)], P(15)))).toEqual([['assumir', 'passar'], ['resolver', 'parar'], ['retomar', undefined], [undefined, undefined], [undefined, undefined], null, ['retomar', undefined]])
+    expect([1, 3, 5, 7].map(n => p(U[ID(n)], P(3)))).toEqual([[undefined, undefined], ['responder', undefined], ['confirmar', 'reabrir'], null])
+    expect(p(X[ID(6)], P(2))).toEqual(['aprovar', 'recusar'])
+    expect(C.chmPasso(U[ID(1)], P(3), AGORA).texto).toBe('A TI recebeu. Alguém responde até hoje às 11h30.')
+    expect(C.chmPasso(U[ID(3)], P(3), AGORA).texto).toBe('Téo perguntou: “Acontece com qualquer papel ou só com o reciclado?”')
+    // vencido: quem pediu não recebe promessa que já passou; a TI vê que venceu
+    expect(C.chmPasso({ ...U[ID(1)], prazo_resposta: '2026-12-28T09:00:00-05:00' }, P(3), AGORA).texto).toBe('A TI recebeu.')
+    expect(C.chmPasso(T[ID(8)], P(15), AGORA).texto).toBe('Ninguém assumiu ainda. O prazo venceu 23/12 às 16h.')
+  })
+  test('os outros botões não repetem os do próximo passo nem oferecem o que o banco recusa', () => {
+    for (const [v, eu] of [['ti', P(15)], ['pessoa', P(3)], ['chefe', P(2)]]) for (const d of Object.values(DADOS[v].detalhes)) {
+      const x = C.chmPasso(d, eu, AGORA) || {}, l = C.chmOutras(d, eu, AGORA).map(o => o.acao)
+      expect(l.filter(a => a === x.acao || (x.outra && a === x.outra.acao)), d.codigo).toEqual([])
+      for (const a of l.filter(a => a !== 'link')) expect(d.pode[a], `${d.codigo} ${a}`).toBe(true)
+      for (const a of [x.acao, x.outra && x.outra.acao].filter(a => a && a !== 'responder')) expect(d.pode[a === 'recusar' ? 'aprovar' : a], `${d.codigo} ${a}`).toBe(true)
+    }
+  })
+  test('prazo: responder antes de alguém assumir, resolver depois, nada quando parou', () => {
+    expect([1, 2, 3, 5, 7, 8].map(n => [C.chmFaixa(T[ID(n)], AGORA), C.chmPrazoTexto(T[ID(n)], AGORA)])).toEqual([['hoje', 'responder até hoje às 11h30'], ['hoje', 'resolver até hoje às 14h10'], ['sem', 'parado desde 22/12 às 9h45'], ['sem', 'resolvido 23/12 às 10h45'], ['sem', 'encerrado 14/12 às 9h30'], ['venceu', 'responder venceu 23/12 às 16h']])
+    expect([C.chmQuando('2026-12-27T08:00:00-05:00', AGORA), C.chmQuando('2026-12-29T14:05:00-05:00', AGORA), C.chmQuando('2027-01-04T16:00:00-05:00', AGORA)]).toEqual(['ontem às 8h', 'amanhã às 14h05', '04/01/2027 às 16h'])
+    expect([C.chmPrazoRegra(60, 0), C.chmPrazoRegra(90, 0), C.chmPrazoRegra(0, 1), C.chmPrazoRegra(0, 7)]).toEqual(['1 h', '1 h 30 min', '1 dia útil', '7 dias úteis'])
+  })
+  test('fases: as que passaram, a de agora e as que faltam', () => {
+    const f = d => C.chmFases(d).map(x => `${x.id}:${x.estado}`).join(' ')
+    expect(f(T[ID(2)])).toBe('recebido:feito analise:feito atendimento:agora resolvido:falta encerrado:falta')
+    expect(f(X[ID(6)])).toBe('aprovacao:agora recebido:falta analise:falta atendimento:falta resolvido:falta encerrado:falta')
+    expect(f(T[ID(7)])).toBe('recebido:feito analise:feito atendimento:feito resolvido:feito encerrado:feito')
+    expect(f(T[ID(9)])).toBe('')
+    expect(C.chmFases(T[ID(1)]).filter(x => x.em).length).toBe(1)
+  })
+  test('ordem: o que vence antes; e a prévia da prioridade é a do banco', () => {
+    const d = C.chmDef([], () => AGORA)
+    expect(d.ordenar(DADOS.ti.lista.chamados.filter(x => x.vez === 'chegou')).map(x => x.codigo)).toEqual(['TI-0008', 'TI-0001'])
+    expect(d.ordenar(DADOS.ti.lista.chamados.filter(x => x.vez === 'encerrada')).map(x => x.codigo)).toEqual(['TI-0007', 'TI-0009'])
+    const sql = fs.readFileSync(path.join(RAIZ, 'supabase/migrations/465_chamados_ti.sql'), 'utf8')
+    expect(sql).toContain("CASE WHEN p_impede + p_afeta >= 4 THEN 'critica' WHEN p_impede + p_afeta >= 2 THEN 'alta' WHEN p_impede + p_afeta = 1 THEN 'normal' ELSE 'baixa' END")
+    expect([0, 1, 2].flatMap(i => [0, 1, 2].map(a => C.chmPrioridadeDe(i, a)))).toEqual(['baixa', 'normal', 'alta', 'normal', 'alta', 'alta', 'alta', 'alta', 'critica'])
+    const bucket = sql.match(/'chamados', 'chamados', false, 15728640, ARRAY\[([\s\S]*?)\]\)/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1)).sort()
+    expect([...new Set(Object.values(C.CHM_ARQUIVOS))].sort()).toEqual(bucket)
+  })
+  test('planilha: acha o cabeçalho, as colunas e as repetidas', () => {
+    const l = E.cheCsv('Governo do Estado do Acre;;;\nRelação de bens;;;\nNº Tombamento;Descrição do Bem;Nº de Série;Unidade Administrativa;Responsável\n000451;"MICROCOMPUTADOR; HP";AB1;DEUC;Fulano\n451;Repetido;;;\n;;;;\n0777;Cadeira;;DAF;\n'), a = E.cheColunas(l)
+    expect(a).toEqual({ cabeca: 2, mapa: { tombamento: 0, descricao: 1, serie: 2, setor: 3, pessoa: 4 } })
+    expect(E.cheLinhas(l, a.cabeca, a.mapa)).toEqual({ repetidas: 1, linhas: [{ n: 4, tombamento: '000451', descricao: 'MICROCOMPUTADOR; HP', serie: 'AB1', setor: 'DEUC', pessoa: 'Fulano' }, { n: 6, tombamento: '0777', descricao: 'Cadeira', setor: 'DAF' }] })
+    for (const [t, k] of [['PATRIMÔNIO', 'tombamento'], ['Nº Patrimônio', 'tombamento'], ['Plaqueta', 'tombamento'], ['Tombo', 'tombamento'], ['Material', 'descricao'], ['Fabricante', 'marca'], ['Serial Number', 'serie'], ['Localização', 'local'], ['Detentor da carga', 'pessoa'], ['Lotação', 'setor']]) expect(E.cheColunas([[t, k === 'descricao' ? 'Marca' : 'Descrição']]).mapa[k], t).toBe(0)
+    expect(E.cheColunas([['Nome', 'Telefone'], ['Ana', '99']])).toBe(null)
+    expect([E.cheCelula({ richText: [{ text: 'No' }, { text: 'te' }] }), E.cheCelula({ formula: 'A1', result: 451 }), E.cheCelula(null), E.cheCelula(12)]).toEqual(['Note', '451', '', '12'])
+  })
+})
+
+test.describe('Lista e ficha', () => {
+  test('a TI começa pelo que chegou; encerrados só a pedido', async ({ page }) => {
+    await abre(page)
+    await expect(page.locator('.imt-grupo-h button > span:nth-child(2)')).toHaveText(['Chegaram agora', 'Sua vez', 'Com colegas da TI', 'Parados', 'Esperando quem pediu confirmar'])
+    await expect(page.locator('#chm-frase')).toHaveText('2 chamados sem ninguém atendendo e 1 chamado na sua vez. 1 passou do prazo.')
+    await expect(page.locator('#chm-n-chamados')).toHaveText('3')
+    await expect(page.locator('#chm-ficha .imt-btn-ouro')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Mostrar os 2 encerrados' }).click()
+    await expect(page.locator('.imt-grupo-h button > span:nth-child(2)').last()).toHaveText('Encerrados')
+  })
+  test('busca pela plaqueta do equipamento; link de encerrado abre com a lista mostrando os encerrados', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(7)}` })
+    await expect(page.locator('#chm-ficha .imt-det-tit')).toHaveText('Teclado com teclas presas')
+    await expect(page.locator('.imt-linha.sel')).toContainText('Teclado com teclas presas')
+    await expect(page.locator('#chm-ficha')).toContainText('5 de 5 (ótimo)')
+    await page.fill('#chml-busca', '000788')
+    await expect(page.locator('#chml .imt-linha')).toHaveCount(1)
+    await expect(page.locator('#chml .imt-linha')).toContainText('A impressora puxa duas folhas')
+  })
+  test('quem pediu: sem abas, sem equipamentos da TI, sem anotação interna', async ({ page }) => {
+    await abre(page, { quem: 'pessoa' })
+    await expect(page.locator('.imt-modos')).toBeHidden()
+    await expect(page.locator('#chm-interna')).toHaveCount(0)
+    await expect(page.locator('#chm-regra')).toBeHidden()
+    await expect(page.locator('#chm-frase')).toHaveText('2 chamados na sua vez.')
+    expect(await chamadas(page, 'chamado_equipamentos')).toEqual([])
+    // endereço da aba da TI não abre nada para ele
+    await page.goto(page.url().replace(/\?.*/, '') + '?ver=equipamentos')
+    await page.locator('#chm-ficha .imt-det-topo').waitFor()
+    expect(await chamadas(page, 'chamado_equipamentos')).toEqual([])
+  })
+  test('sem chamado nenhum: convida a abrir; sem acesso: diz por quê', async ({ page }) => {
+    const vazia = { ...DADOS.pessoa.lista, chamados: [] }
+    await chamados(page, { quem: 'pessoa', dados: { lista: vazia } })
+    await aviso(page, 'Você ainda não pediu ajuda à TI')
+    await expect(page.getByRole('button', { name: 'Abrir chamado' })).toBeVisible()
+    await chamados(page, { quem: 'pessoa', respostas: { chamados_lista: { erro: 'chamado: Seu acesso não inclui os Chamados de TI.' } } })
+    await expect(page.locator('.alert-danger')).toHaveText('Seu acesso não inclui os Chamados de TI.')
+  })
+  test('o texto escrito por alguém nunca vira código na página', async ({ page }) => {
+    const mal = '<img src=x onerror="window.__XSS=1">', d = { ...DADOS.ti.detalhes[ID(2)], titulo: mal, descricao: mal, local: mal, contato: mal, mensagens: [{ id: 'm', tipo: 'mensagem', texto: mal, interna: false, autor: { id: 'x', nome: mal }, criado_em: '2026-12-28T10:00:00Z' }], anexos: [{ id: 'a', caminho: `${ID(2)}/x.pdf`, nome: mal, mensagem: null }] }
+    const lista = { ...DADOS.ti.lista, chamados: DADOS.ti.lista.chamados.map(c => c.id === ID(2) ? { ...c, titulo: mal } : c) }
+    await abre(page, { busca: `?item=${ID(2)}`, dados: { lista, detalhes: { ...DADOS.ti.detalhes, [ID(2)]: d } } })
+    await expect(page.locator('#chm-ficha .imt-det-tit')).toHaveText(mal)
+    expect(await page.evaluate(() => window.__XSS)).toBeUndefined()
+  })
+})
+
+test.describe('Ações', () => {
+  test('assumir e resolver: a ação certa, o texto e as fotos na mensagem', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(1)}` })
+    await passo(page).getByRole('button', { name: 'Assumir' }).click()
+    await aviso(page, 'O chamado é seu')
+    expect(await ultima(page, 'chamado_acao')).toEqual({ p_chamado: ID(1), p_acao: 'assumir', p: {} })
+    await page.locator('.imt-abre', { hasText: 'Sem internet no prédio' }).click()
+    await passo(page).getByRole('button', { name: 'Está resolvido' }).click()
+    await page.fill('#chm-texto', 'Roteador reiniciado e cabo trocado.')
+    await page.setInputFiles('#chm-ac-arq', foto)
+    await passo(page).getByRole('button', { name: 'Avisar que está resolvido' }).click()
+    await aviso(page, 'Quem pediu foi avisado para confirmar')
+    expect(await ultima(page, 'chamado_acao')).toEqual({ p_chamado: ID(2), p_acao: 'resolver', p: { texto: 'Roteador reiniciado e cabo trocado.' } })
+    expect((await ultima(page, 'chamado_anexar')).p_mensagem).toBe('mensagem-nova')
+    expect((await page.evaluate(() => window.__SUBIU))[0].slice(0, 1)).toEqual(['chamados'])
+  })
+  test('avisar que parou: o motivo muda a pergunta e vai junto', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(2)}` })
+    await acao(page, 'parar').click()
+    await expect(page.locator('#chm-rot')).toHaveText('O que você precisa saber')
+    await page.getByText('Uma peça ou uma compra').click()
+    await expect(page.locator('#chm-rot')).toHaveText('O que está faltando')
+    await page.fill('#chm-texto', 'Cabo de rede de 20 metros')
+    await passo(page).getByRole('button', { name: 'Avisar' }).click()
+    await aviso(page, 'O prazo parou de contar')
+    expect((await ultima(page, 'chamado_acao')).p).toEqual({ motivo: 'peca', texto: 'Cabo de rede de 20 metros' })
+  })
+  test('passar para um colega; sozinho na TI, diz o que fazer', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(1)}` })
+    await acao(page, 'passar').click()
+    await passo(page).getByRole('button', { name: 'Passar', exact: true }).click()
+    await aviso(page, 'Escolha quem vai atender')
+    await page.selectOption('#chm-para', { label: 'Tina da TI' })
+    await passo(page).getByRole('button', { name: 'Passar', exact: true }).click()
+    await aviso(page, 'O colega foi avisado')
+    expect((await ultima(page, 'chamado_acao')).p.para).toBe(P(16))
+    await abre(page, { busca: `?item=${ID(2)}`, dados: { lista: { ...DADOS.ti.lista, equipe: [{ id: P(15), nome: 'Téo Técnico' }] } } })
+    await acao(page, 'passar').click()
+    await aviso(page, 'Ninguém mais está registrado na TI')
+  })
+  test('mudar a prioridade mostra o prazo de cada uma', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(2)}` })
+    await acao(page, 'ajustar').click()
+    await expect(page.locator('#chm-pri option').nth(1)).toHaveText('Alta: responder em 2 h, resolver em 1 dia útil')
+    await page.selectOption('#chm-pri', 'alta'); await page.fill('#chm-texto', 'Só um bloco')
+    await passo(page).getByRole('button', { name: 'Salvar' }).click()
+    await aviso(page, 'O prazo segue a prioridade nova')
+    expect((await ultima(page, 'chamado_acao')).p).toEqual({ categoria: 'rede', prioridade: 'alta', texto: 'Só um bloco' })
+  })
+  test('quem pediu confirma com nota, ou diz que não resolveu', async ({ page }) => {
+    await abre(page, { quem: 'pessoa', busca: `?item=${ID(5)}` })
+    await passo(page).getByRole('button', { name: 'Sim, está resolvido' }).click()
+    await page.locator('.chm-notas label').nth(3).click()
+    await passo(page).getByRole('button', { name: 'Encerrar o chamado' }).click()
+    await aviso(page, 'Obrigado por confirmar')
+    expect(await ultima(page, 'chamado_acao')).toEqual({ p_chamado: ID(5), p_acao: 'confirmar', p: { nota: 4, texto: '' } })
+    await acao(page, 'reabrir').click()
+    await expect(passo(page)).toContainText('O que ainda falta?')
+  })
+  test('a chefia aprova ou não aprova', async ({ page }) => {
+    await abre(page, { quem: 'chefe', busca: `?item=${ID(6)}` })
+    await acao(page, 'recusar').click()
+    await page.fill('#chm-texto', 'Sem verba agora.')
+    await passo(page).getByRole('button', { name: 'Não aprovar' }).click()
+    await aviso(page, 'Quem pediu foi avisado')
+    expect(await ultima(page, 'chamado_acao')).toEqual({ p_chamado: ID(6), p_acao: 'recusar', p: { texto: 'Sem verba agora.' } })
+  })
+  test('erro do banco: diz a frase e mantém o que foi escrito', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(2)}`, respostas: { chamado_acao: { erro: 'chamado: Escreva o que foi feito, com pelo menos 10 letras.' } } })
+    await acao(page, 'resolver').click()
+    await page.fill('#chm-texto', 'ok')
+    await passo(page).getByRole('button', { name: 'Avisar que está resolvido' }).click()
+    await aviso(page, 'Não foi salvo: Escreva o que foi feito, com pelo menos 10 letras.')
+    await expect(page.locator('#chm-texto')).toHaveValue('ok')
+  })
+  test('conversa: responder leva ao campo; interna vai marcada; o que foi começado volta', async ({ page }) => {
+    await abre(page, { quem: 'pessoa', busca: `?item=${ID(3)}` })
+    await passo(page).getByRole('button', { name: 'Responder' }).click()
+    await expect(page.locator('#chm-mensagem')).toBeFocused()
+    await page.fill('#chm-mensagem', 'Só com o reciclado.')
+    await page.locator('.imt-abre', { hasText: 'O computador não liga' }).click()
+    await page.locator('.imt-abre', { hasText: 'A impressora puxa' }).click()
+    await expect(page.locator('#chm-mensagem')).toHaveValue('Só com o reciclado.')
+    await page.locator('#chm-comentar [type=submit]').click()
+    await aviso(page, 'Mensagem enviada')
+    expect(await ultima(page, 'chamado_comentar')).toEqual({ p_chamado: ID(3), p_texto: 'Só com o reciclado.', p_interna: false })
+    await abre(page, { busca: `?item=${ID(2)}` })
+    await expect(page.locator('.chm-conversa .interna')).toContainText('Só a TI vê')
+    await page.fill('#chm-mensagem', 'Trocar o cabo depois'); await page.check('#chm-interna')
+    await page.locator('#chm-comentar [type=submit]').click()
+    await aviso(page, 'Anotado. Só a TI vê.')
+    expect((await ultima(page, 'chamado_comentar')).p_interna).toBe(true)
+  })
+  test('arquivo recusado não grava; arquivo que falhou depois é dito', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(2)}`, falhaArquivo: true })
+    await page.fill('#chm-mensagem', 'Segue o programa')
+    await page.setInputFiles('#chm-msg-arq', { name: 'jogo.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('x') })
+    await page.locator('#chm-comentar [type=submit]').click()
+    await aviso(page, '"jogo.exe" não é um tipo aceito')
+    expect(await chamadas(page, 'chamado_comentar')).toEqual([])
+    await page.setInputFiles('#chm-msg-arq', { name: 'nota.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') })
+    await page.locator('#chm-comentar [type=submit]').click()
+    await aviso(page, 'O texto foi salvo, mas o arquivo não foi enviado: nota.pdf (sem rede)')
+    expect(await chamadas(page, 'chamado_anexar')).toEqual([])
+  })
+  test('ligar equipamento pelo número; tirar', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(2)}` })
+    await acao(page, 'ligar-equip').click()
+    await page.fill('#chm-num', '451'); await page.keyboard.press('Enter')
+    await expect(page.locator('#chm-achado')).toContainText('Computador Dell OptiPlex 3080')
+    await page.getByRole('button', { name: 'Ligar este' }).click()
+    await aviso(page, 'Equipamento ligado ao chamado')
+    expect(await ultima(page, 'chamado_equipamento_ligar')).toEqual({ p_chamado: ID(2), p_equipamento: EQ(1), p_ligar: true })
+    await page.locator('.imt-abre', { hasText: 'O computador não liga' }).click()
+    await page.getByRole('button', { name: /Tirar deste chamado/ }).click()
+    await aviso(page, 'Equipamento tirado do chamado')
+    expect((await ultima(page, 'chamado_equipamento_ligar')).p_ligar).toBe(false)
+  })
+  test('número que não está no cadastro: a TI cadastra de dentro do chamado', async ({ page }) => {
+    await abre(page, { busca: `?item=${ID(8)}` })
+    await page.getByRole('button', { name: 'Cadastrar o 7788' }).click()
+    await expect(page.locator('#che-tombamento')).toHaveValue('7788')
+    await expect(page.locator('#che-setor')).toHaveValue(DADOS.equipamentos.setores.find(s => s.sigla === 'DEBIO').id)
+    await page.selectOption('#che-tipo', 'monitor'); await page.fill('#che-descricao', 'Monitor Samsung')
+    await janela(page).getByRole('button', { name: 'Cadastrar e ligar' }).click()
+    await aviso(page, 'Cadastrado e ligado ao chamado')
+    const { p } = await ultima(page, 'chamado_equipamento_salvar')
+    expect([p.chamado, p.tipo, p.descricao, p.tombamento]).toEqual([ID(8), 'monitor', 'Monitor Samsung', '7788'])
+  })
+  test('expediente: a chefia da TI confirma; o técnico só lê', async ({ page }) => {
+    await abre(page)
+    await expect(page.locator('#chm-regra')).toHaveText('O prazo está contando de segunda a sexta, das 8h às 12h e das 14h às 18h. A chefia da TI ainda precisa conferir este horário.')
+    await expect(page.getByRole('button', { name: 'Expediente' })).toHaveCount(0)
+    await abre(page, { quem: 'chefe_ti' })
+    await page.locator('#chm-regra').getByRole('button', { name: 'Expediente' }).click()
+    await expect(janela(page)).toContainText('Responder em 1 h, resolver em 4 h')
+    await page.fill('#chm-mi', '07:00'); await page.fill('#chm-mf', '13:00'); await page.fill('#chm-ti', ''); await page.fill('#chm-tf', '')
+    await janela(page).getByRole('button', { name: 'Confirmar o horário' }).click()
+    await aviso(page, 'Expediente salvo')
+    expect((await ultima(page, 'chamado_expediente_salvar')).p).toEqual({ manha_ini: '07:00', manha_fim: '13:00', tarde_ini: '', tarde_fim: '' })
+  })
+})
+
+test.describe('Abrir', () => {
+  const preencher = async page => { await page.locator('.chm-cats label', { hasText: 'Impressora' }).click(); await page.fill('#chm-a-titulo', 'Não imprime'); await page.locator('#chm-a-impede-r + .chm-seg label').nth(2).click(); await page.locator('#chm-a-afeta-r + .chm-seg label').nth(1).click() }
+  const enviar = page => janela(page).getByRole('button', { name: 'Abrir chamado' }).click()
+  test('o que foi marcado é o que vai; a prioridade aparece antes', async ({ page }) => {
+    await chamados(page, { quem: 'pessoa', busca: '?abrir=1' })
+    await enviar(page); await aviso(page, 'Escolha sobre o que é o chamado')
+    await preencher(page)
+    await expect(page.locator('#chm-a-prev')).toHaveText('Prioridade alta: a TI deve responder em 2 h, resolver em 1 dia útil, no expediente dela.')
+    await page.locator('.chm-equip', { hasText: 'Computador Dell' }).click()
+    await page.fill('#chm-a-plaq', '788'); await expect(page.locator('#chm-a-achado')).toHaveText('É: Impressora HP M404.')
+    await page.setInputFiles('#chm-a-arq', foto)
+    await enviar(page)
+    await aviso(page, 'Chamado aberto. Acompanhe por aqui e pelo sino.')
+    const { p } = await ultima(page, 'chamado_abrir'), anexo = await ultima(page, 'chamado_anexar')
+    expect({ ...p, id: 0 }).toEqual({ id: 0, categoria: 'impressora', titulo: 'Não imprime', descricao: '', impede: 2, afeta: 1, local: '', contato: '(68) 90000-0003', plaqueta: '788', equipamentos: [EQ(1)] })
+    expect([anexo.p_chamado, anexo.p_mensagem]).toEqual([p.id, null])
+    await expect(janela(page)).toHaveCount(0)
+  })
+  test('falta uma resposta: não envia e leva até ela', async ({ page }) => {
+    await chamados(page, { quem: 'pessoa', busca: '?abrir=1' })
+    await page.locator('.chm-cats label', { hasText: 'Computador' }).click(); await page.fill('#chm-a-titulo', 'Lento')
+    await enviar(page); await aviso(page, 'Responda se isso impede você de trabalhar')
+    await expect(page.locator('[name="chm-a-impede"]').first()).toBeFocused()
+    expect(await chamadas(page, 'chamado_abrir')).toEqual([])
+  })
+  test('caiu a internet: tentar de novo manda o mesmo número, sem abrir dois', async ({ page }) => {
+    await chamados(page, { quem: 'pessoa', busca: '?abrir=1', respostas: { chamado_abrir: { fila: [{ erro: 'Failed to fetch' }, ID(1)] } } })
+    await preencher(page); await enviar(page)
+    await aviso(page, 'Não foi salvo'); await expect(page.locator('#chm-a-titulo')).toHaveValue('Não imprime')
+    await enviar(page); await aviso(page, 'Chamado aberto')
+    const l = await chamadas(page, 'chamado_abrir')
+    expect([l.length, l[0].p.id === l[1].p.id]).toEqual([2, true])
+  })
+  test('senha não pergunta equipamento; equipamento novo avisa da chefia', async ({ page }) => {
+    await chamados(page, { quem: 'pessoa', busca: '?abrir=1' })
+    await preencher(page)
+    await page.locator('.chm-cats label', { hasText: 'Senha ou acesso' }).click()
+    await expect(page.locator('#chm-a-equip')).toBeHidden()
+    await page.locator('.chm-cats label', { hasText: 'Equipamento novo' }).click()
+    await expect(page.locator('#chm-a-prev')).toContainText('O prazo começa quando a chefia do setor aprovar.')
+    await enviar(page); await aviso(page, 'A chefia do setor decide primeiro')
+  })
+  test('a TI abre em nome de quem ligou, com os equipamentos dessa pessoa', async ({ page }) => {
+    await abre(page)
+    await page.getByRole('button', { name: 'Abrir chamado' }).first().click()
+    await expect(page.locator('#chm-a-para option')).not.toHaveCount(1)
+    await page.selectOption('#chm-a-para', P(6))
+    await expect.poll(async () => (await ultima(page, 'chamado_apoio')).p_pessoa).toBe(P(6))
+    await preencher(page); await enviar(page); await aviso(page, 'Chamado aberto')
+    expect((await ultima(page, 'chamado_abrir')).p.para).toBe(P(6))
+  })
+  test('fechar com algo escrito pergunta antes', async ({ page }) => {
+    await chamados(page, { quem: 'pessoa', busca: '?abrir=1' })
+    await page.fill('#chm-a-titulo', 'Não pode sumir'); await page.keyboard.press('Escape')
+    await aviso(page, 'Descartar o que foi digitado?')
+    await page.getByRole('button', { name: 'Continuar digitando' }).click()
+    await expect(page.locator('#chm-a-titulo')).toHaveValue('Não pode sumir')
+  })
+})
+
+test.describe('Equipamentos', () => {
+  const abreEquip = async (page, n, o = {}) => { await chamados(page, { busca: `?equipamento=${EQ(n)}`, ...o }); await page.locator('#che-ficha .imt-det-topo').waitFor() }
+  test('grupos pelo que falta; do equipamento ao chamado e de volta', async ({ page }) => {
+    await abreEquip(page, 1)
+    await expect(page.locator('#chel-grupos .imt-grupo-h button > span:nth-child(2)')).toHaveText(['Com chamado aberto', 'Falta a plaqueta', 'Falta dizer onde está', 'Em ordem'])
+    await expect(page.locator('#che-ficha')).toContainText('Teclado trocado por um novo.')
+    await page.locator('#chel-passo').getByRole('button', { name: 'Ver o chamado' }).click()
+    await expect(page.locator('#chm-ficha .imt-det-tit')).toHaveText('O computador não liga')
+    await page.locator('[data-chm-equip]').click()
+    await expect(page.locator('#che-ficha .imt-det-tit')).toHaveText('Computador Dell OptiPlex 3080')
+  })
+  test('editar manda a versão; pessoa sem conta vai pelo nome', async ({ page }) => {
+    await abreEquip(page, 1)
+    await page.locator('#che-ficha [data-imt-acao="editar"]').click()
+    await expect(page.locator('#che-pessoa')).toHaveValue(P(3))
+    await page.selectOption('#che-pessoa', 'outra'); await page.fill('#che-pessoa_nome', 'Estagiária nova'); await page.fill('#che-t-memoria', '16 GB')
+    await page.locator('#chel-passo').getByRole('button', { name: 'Salvar' }).click()
+    await aviso(page, 'Salvo.')
+    const x = await ultima(page, 'chamado_equipamento_salvar')
+    expect([x.p.id, x.p.pessoa_id, x.p.pessoa_nome, x.p.tecnico.memoria, x.p.tecnico.disco, x.p_versao]).toEqual([EQ(1), null, 'Estagiária nova', '16 GB', 'SSD 256 GB', DADOS.equip_detalhes[EQ(1)].versao])
+  })
+  test('bem do Patrimônio: só a parte técnica, e não se tira daqui', async ({ page }) => {
+    await abreEquip(page, 7)
+    await expect(page.locator('#che-ficha [data-imt-acao="tirar"]')).toHaveCount(0)
+    await page.locator('#che-ficha [data-imt-acao="editar"]').click()
+    await expect(page.locator('#che-descricao')).toHaveCount(0)
+    await expect(page.locator('#che-ficha')).toContainText('vêm do Patrimônio e se mudam lá')
+  })
+  test('sem cadastro: convida a trazer a planilha', async ({ page }) => {
+    await chamados(page, { busca: '?ver=equipamentos', respostas: { chamado_equipamentos: { ...DADOS.equipamentos, equipamentos: [] } } })
+    await aviso(page, 'Traga a planilha de bens ou cadastre o primeiro.')
+  })
+  const RESPOSTA = { novos: 1, completados: 1, iguais: 0, fora: 1, problemas: [{ n: 6, motivo: 'sem plaqueta e sem número de série' }], setores_sem: ['Almoxarifado antigo'], tipos: {} }
+  const csv = { name: 'bens.csv', mimeType: 'text/csv', buffer: Buffer.from('Tombamento;Descrição;Setor\n1001;Notebook Acer;Almoxarifado antigo\n0451;Computador;DEUC\n1003;Cadeira;DEUC\n1001;Notebook Acer;DEUC\n;Monitor;DEUC\n', 'latin1') }
+  test('planilha: confere sem gravar, mostra o que vai acontecer e só então grava', async ({ page }) => {
+    await chamados(page, { busca: '?ver=equipamentos', respostas: { chamado_equipamentos_importar: RESPOSTA } })
+    await page.locator('#chel-grupos .imt-linha').first().waitFor()
+    await page.getByRole('button', { name: 'Trazer planilha' }).first().click()
+    await expect(janela(page).locator('[data-ok]')).toBeDisabled()
+    await page.setInputFiles('#che-arq', csv)
+    await expect(page.locator('#che-conta')).toContainText('1 equipamento novo')
+    await expect(page.locator('#che-conta')).toContainText('1 linha repetida na planilha')
+    await expect(page.locator('#che-conta')).toContainText('Almoxarifado antigo')
+    let l = await chamadas(page, 'chamado_equipamentos_importar')
+    expect(l.map(x => [x.p_gravar, x.p_outros, x.p_linhas.length])).toEqual([[false, false, 4]])
+    expect(l[0].p_linhas[0]).toEqual({ n: 2, tombamento: '1001', descricao: 'Notebook Acer', setor: 'Almoxarifado antigo' })
+    await page.check('#che-outros')
+    await expect.poll(async () => (await chamadas(page, 'chamado_equipamentos_importar')).length).toBe(2)
+    await janela(page).getByRole('button', { name: 'Cadastrar 2' }).click()
+    await aviso(page, 'Planilha cadastrada')
+    l = await chamadas(page, 'chamado_equipamentos_importar')
+    expect(l.map(x => [x.p_gravar, x.p_outros])).toEqual([[false, false], [false, true], [true, true]])
+  })
+  test('planilha: Excel de verdade; arquivo que não serve diz o que fazer', async ({ page }) => {
+    await chamados(page, { busca: '?ver=equipamentos', respostas: { chamado_equipamentos_importar: RESPOSTA } })
+    await page.locator('#chel-grupos .imt-linha').first().waitFor()
+    await page.getByRole('button', { name: 'Trazer planilha' }).first().click()
+    await page.setInputFiles('#che-arq', { name: 'bens.xls', mimeType: 'application/vnd.ms-excel', buffer: Buffer.from('x') })
+    await aviso(page, 'salve como .xlsx ou .csv')
+    await page.setInputFiles('#che-arq', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('Nome;Telefone\nAna;99\n') })
+    await aviso(page, 'Não achei uma lista de bens nesta planilha')
+    const b64 = await page.evaluate(async () => {
+      const lib = await _cheExcel(), wb = new lib.Workbook(), a = wb.addWorksheet('Capa'), b = wb.addWorksheet('Bens')
+      a.addRow(['Relação de bens']); b.addRow(['Inventário 2026']); b.addRow([]); b.addRow(['Nº PATRIMÔNIO', 'DESCRIÇÃO DO BEM', 'MARCA']); b.addRow([451, 'Computador', 'Dell']); b.addRow([452, 'Monitor', 'LG'])
+      const u = new Uint8Array(await wb.xlsx.writeBuffer()); let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s)
+    })
+    await page.setInputFiles('#che-arq', { name: 'bens.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(b64, 'base64') })
+    await expect.poll(async () => ((await ultima(page, 'chamado_equipamentos_importar')) || {}).p_linhas).toEqual([{ n: 4, tombamento: '451', descricao: 'Computador', marca: 'Dell' }, { n: 5, tombamento: '452', descricao: 'Monitor', marca: 'LG' }])
+  })
+})
+
+test.describe('Aparência', () => {
+  const CASOS = [['ti', ''], ['ti', `?item=${ID(2)}`, 'parar'], ['ti', `?item=${ID(10)}`], ['ti', `?item=${ID(8)}`, 'ajustar'], ['pessoa', `?item=${ID(3)}`], ['pessoa', `?item=${ID(5)}`, 'confirmar'], ['chefe', `?item=${ID(6)}`], ['pessoa', '?abrir=1'], ['ti', '?ver=equipamentos'], ['ti', `?equipamento=${EQ(1)}`, 'editar']]
+  for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) test(`${tema}, ${largura} px: contraste, letra, toque e largura`, async ({ page }) => {
+    test.setTimeout(90000)
+    for (const [quem, busca, a] of CASOS) {
+      const caso = `${quem} ${busca} ${a || ''}`
+      await chamados(page, { quem, tema, largura, busca })
+      await page.locator('.imt-linha').filter({ visible: true }).first().waitFor()
+      if (/item|equipamento=/.test(busca)) await page.locator('.imt-det-topo').filter({ visible: true }).first().waitFor()
+      if (a) await page.locator(`.imt-det [data-imt-acao="${a}"]`).filter({ visible: true }).first().click()
+      if (/abrir/.test(busca)) await page.locator('.chm-equip').first().waitFor()
+      await page.waitForTimeout(260)
+      expect.soft(await textosRuins(page, ':is(.fade-in, .imt-gaveta, .imt-ov) *:not(:disabled, :disabled *)'), caso).toEqual([])
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${caso} rola de lado`).toBeLessThanOrEqual(0)
+      expect.soft(await page.evaluate(() => [...document.querySelectorAll('.imt-janela, .imt-det')].filter(e => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map(e => e.className)), `${caso}: a ficha rola de lado`).toEqual([])
+      if (largura >= 700) continue
+      const baixos = await page.locator(':is(.imt-gaveta.aberta, .imt-janela) :is(button, summary, select, input:not([type=checkbox]):not([type=radio]):not([type=file]), .btn, .chm-seg label, .chm-cats label, .chm-notas label)').evaluateAll(l => l.filter(e => e.getClientRects().length).map(e => [e.textContent.trim().slice(0, 30) || e.id || e.className, Math.round(e.getBoundingClientRect().height)]).filter(([, h]) => h < 32))
+      expect.soft(baixos, `${caso}: baixo demais para o dedo`).toEqual([])
+    }
+  })
+})

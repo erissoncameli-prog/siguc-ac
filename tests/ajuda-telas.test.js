@@ -38,6 +38,7 @@ const SO = require('./fixtures/socio-mesa.js').tabelas()
 const PU = require('./fixtures/pulso.js')
 const TF = require('./fixtures/tarefas.js')
 const RE = require('./fixtures/reunioes.js')
+const CH = require('./fixtures/chamados.js').DADOS
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
@@ -56,6 +57,7 @@ const DA_TELA = {
 const RPCS = {
   tarefas_lista: TF.COM_REUNIOES.lista, tarefa_detalhe: { __por: 'p_tarefa', ...TF.COM_REUNIOES.detalhes }, tarefa_apoio: TF.DADOS.apoio,
   comunicados_lista: TF.DADOS.comunicados, comunicado_abrir: { __por: 'p_comunicado', ...Object.fromEntries(Object.values(TF.DADOS.comunicados.detalhes).map(d => [d.id, d])) },
+  chamados_lista: CH.ti.lista, chamado_detalhe: { __por: 'p_chamado', ...CH.ti.detalhes }, chamado_apoio: CH.ti.apoio, chamado_equipamentos: CH.equipamentos, chamado_equipamento: { __por: 'p_id', ...CH.equip_detalhes },
   pulso_lista: PU.DADOS.lista, pulso_detalhe: { __por: 'p_ciclo', ...PU.DADOS.detalhes },   // __por: a resposta depende deste argumento
   sino_resumo: { nao_lidas: 1, avisos: [] },   // sem resposta o sino fica escondido, e o passeio pula o passo dele
   reunioes_painel: RE.DADOS.diretora, reunioes_publico: RE.DADOS.publico.tudo,
@@ -71,7 +73,7 @@ const RPCS = {
   socio_indicadores: { minimo: 5, suprimido: true, n_fichas: 2, n_recusas: 0, n_aguardando: 0, por_municipio: [] },
 }
 const TELAS = {
-  'dashboard': '#vg-lista tbody tr', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'tarefas': '#tar-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
+  'dashboard': '#vg-lista tbody tr', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'tarefas': '#tar-grupos .imt-linha', 'chamados': '#chml-grupos .imt-linha', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
   'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#fcoc-grupos .imt-linha',
@@ -128,7 +130,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
       const c = base(...a)
       return new Proxy(c, { get(o, k) {
         if (k === 'rpc') return (fn, args) => {
-          if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach/.test(fn)) window.__GRAVOU.push(fn)
+          if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach|importar|chamado_(abrir|acao|comentar|anexar)/.test(fn)) window.__GRAVOU.push(fn)
           if (!(fn in rpcs)) return o.rpc(fn, args)
           const v = rpcs[fn], r = { data: structuredClone(v && v.__por ? v[args[v.__por]] : v), error: null }
           return Object.assign(Promise.resolve(r), { range: async de => de ? { ...r, data: [] } : r })

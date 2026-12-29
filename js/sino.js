@@ -54,6 +54,7 @@
         if (/^(tarefa|reuniao)_/.test(sub) && n.tarefa_id) return p + 'tarefas.html?item=' + encodeURIComponent(n.tarefa_id);
         if (sub === 'reuniao_fora') return p + 'tarefas.html?ver=agenda';   // quem saiu da reunião pode não ter mais acesso a ela
         if (sub.indexOf('comunicado_') === 0 && n.comunicado_id) return p + 'tarefas.html?comunicado=' + encodeURIComponent(n.comunicado_id);
+        if (sub.indexOf('chamado_') === 0) return p + 'chamados.html' + (n.chamado_id ? '?item=' + encodeURIComponent(n.chamado_id) : '');
         if (sub === 'pesquisa_autores') return p + 'pesquisas.html?autores=1';
         if (sub.indexOf('pesquisa_') === 0) return p + 'pesquisas.html' + (n.pesquisa_id ? '?pesquisa=' + encodeURIComponent(n.pesquisa_id) : '');
         if (sub === 'resposta_solicitacao') return p + 'meus-dados.html';
