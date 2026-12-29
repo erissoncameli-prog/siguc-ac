@@ -14,7 +14,6 @@
   2026 foi buscado de novo na NASA desde 1º de janeiro (o que havia antes está em `focos_calor_copia_471`, sem acesso pelo sistema: apagar depois de conferido). O satélite Suomi NPP foi aposentado
   pela NOAA em 02/11/2026; o NOAA-20 entra no lugar dele a partir daí, e os anos publicados não mudam (decisão do dono). Satélite que para agora avisa no sino e em Saúde do Sistema.
   O **Boletim do Tempo** conta só a NASA/FIRMS, todos os satélites (decisão do dono), e diz isso na tela e no PDF. Regra no `CLAUDE.md`. **Migration 471 JÁ aplicada.** Nenhum app de campo muda.
-  **Achado, fora desta entrega**: as imagens diárias da NASA no mapa não carregam (o endereço que usamos é recusado).
 - **Chamados de TI, etapa 3 (29/12, na `main` com o "sim" do dono)**: aba Painel para quem atende, com relatório em PDF e Excel. **Migration 472 JÁ aplicada** (o 471 ficou com os focos de calor, de outra
   sessão) e conferida: as três funções iguais às testadas e o caminho com contas reais numa transação desfeita. A numeração voltou ao começo: o primeiro chamado sai TI-0001. Nenhum app de campo muda de versão.
   As peças de gráfico do Painel de reuniões viraram arquivos comuns (`js/painel-pecas.js`, `js/painel-pdf.js`), sem mudar o que ele mostra. A comparação por quem atendeu ficou, por decisão do dono. Resta a
