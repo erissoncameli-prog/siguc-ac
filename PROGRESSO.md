@@ -5,6 +5,11 @@
 
 ## Estado atual — 29/12/2026
 
+- **Patrimônio, etapa 5, inventário (29/12, na `main` com o "sim" do dono)**: o gestor abre em Controle de bens › Inventários; a comissão confere pelo celular com a câmera (funciona sem sinal),
+  responde pelos que faltam e assina com a senha; o que não foi achado vira ocorrência; relatório em PDF e planilha. **Migration 473 JÁ aplicada** (cinco partes; há outra 473, da Frota: são coisas diferentes). Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
+  Conferida em produção: 794 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. O cadastro continua vazio e a numeração, no começo (INV-0001). As cinco etapas do plano estão
+  no ar. Só o app Pesquisa em campo muda de versão (10), porque usa o mesmo leitor de QR.
+  **Só o dono pode**: dizer quem participa da comissão, perguntar à DAF se ela precisa de portaria e testar a câmera num celular de verdade.
 - **Alertas e focos no mapa, 3ª etapa (29/12, na `main` com o "sim" do dono)**: painel de Alertas do Catálogo e Resumo refeitos no formato das outras telas. Regra no `CLAUDE.md`. Sem migration e
   sem app de campo. A coleta de focos foi consertada e 2026 recarregado pela outra sessão (item abaixo); aqui só se conferiu: de 10 a 14/09 o Suomi NPP tem 1.562 focos no banco, o mesmo que na NASA.
 - **Imagens da NASA e janela Nova camada no mapa (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, ESPERA o "sim" do dono)**: foto, focos e temperatura do solo de qualquer dia desde 2000 voltaram a carregar; os anos
@@ -26,9 +31,8 @@
 - **Patrimônio, etapa 4 (29/12, na `main` com o "sim" do dono)**: registrar defeito, acidente, bem que sumiu e furto (em Controle de bens, em Meus bens e nas telas da Frota, do Biomonitor, das
   Brigadas e da Água); mandar para o conserto e receber; pedir a baixa, que outra pessoa da chefia aprova com a senha; termo de baixa em PDF. Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
   **Migration 470 JÁ aplicada** (cinco partes) e conferida: 648 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. Nenhum app de campo muda de versão. O computador com
-  baixa também sai da lista da TI. O cadastro continua vazio. Resta a etapa 5 (inventário), com novo "sim".
+  baixa também sai da lista da TI. O cadastro continua vazio.
   **Só o dono pode**: perguntar à DAF que ato a baixa exige no Estado (comissão, laudo, processo). Hoje só os dois Super Admins aprovam baixa: se um pede, o outro decide.
-  Adesivo de computador com baixa, lido sem conta, ainda diz "não é de informática": já corrigido na etapa 3 dos Chamados de TI, que espera o "sim".
 - **Chamados de TI, etapa 2 (29/12, na `main` com o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor de QR na mesa e folha de etiquetas. No mesmo
   pacote: menu Administrativo › Tecnologia da Informação; toda conta da Secretaria pede; só atendem o responsável pela DITEC, o substituto dele e o Super Admin. **Migration 469 JÁ aplicada** e conferida:
   66 funções iguais às testadas, caminho inteiro com contas reais e com visitante sem conta numa transação desfeita. Pesquisa em campo 8 → 9 (só o leitor de QR); nenhum APK.
@@ -78,11 +82,11 @@
   as opções recomendadas. "Tarefas e Reuniões" numa tela, com quatro abas; Visão Geral e Dashboard Executivo numa tela, com a faixa "Para você"; Mapa das UCs e Unidades no grupo DEUC;
   grupo Biomonitor virou "Coordenação de Biodiversidade" (só no menu). Regra no `CLAUDE.md`. Endereços antigos levam às telas novas (`vercel.json`). Sem banco e sem app de campo.
   **Só o dono pode**: o DEUC atualizar a situação das 21 unidades.
-- **Frota: cadastros de teste apagados (29/12, FEITO em produção, a pedido do dono)**: saíram os 5 veículos, os 4 motoristas e a autorização que ligava um ao outro (viagens, abastecimentos
-  e manutenção já tinham saído em 26/12). As contas de usuário dos motoristas continuam. Com novo "sim" do dono, saíram também o contrato 002 e as 6 fontes de recurso.
-  Ficaram as sugestões de peças e o checklist, que são catálogo. **Migration 459 JÁ aplicada**; cópia em `frota_cadastro_copia` (sem acesso pelo app). Voltar: `SELECT _frota_cadastros_desfazer();` e só depois, se for o caso,
-  `SELECT _frota_limpeza_desfazer();`. Teste: `bash supabase/tests/frota/limpeza/rodar.sh` (41). Nenhum app muda de versão.
-  **Falta**: cadastrar as fontes, os contratos, os veículos e os motoristas de verdade (sem contrato não se valida abastecimento); daqui a uns 30 dias, apagar as duas cópias (têm dado pessoal) e as 16 fotos de teste do Storage.
+- **Frota zerada, sem volta (29/12, FEITO em produção, a pedido do dono)**: saíram veículos, motoristas, contrato 002 e as 6 fontes de recurso de teste (viagens, abastecimentos e manutenção
+  já tinham saído em 26/12). As cópias de segurança e as 16 fotos de teste também foram apagadas: não há mais como voltar. As contas de usuário dos motoristas continuam. Ficaram as sugestões
+  de peças e o checklist, que são catálogo. **Migrations 459 e 473 JÁ aplicadas** (a 473 apagou as cópias e as funções da limpeza). Nenhum app muda de versão.
+  A Edge Function temporária `frota-fotos-teste-temporaria` está desativada (responde 410): pode ser apagada no painel do Supabase.
+  **Falta**: cadastrar as fontes, os contratos, os motoristas e os veículos de verdade (sem contrato não se valida abastecimento) e abrir com internet os celulares usados nos testes.
 - **Painel de reuniões (29/12, na `main` com o "sim" do dono)**: página "Reuniões" abaixo de Tarefas, com as seis
   decisões aprovadas: o que pede atenção, gráficos por mês, setor, lotação, gênero, cor e idade, o que saiu das reuniões, tabela, PDF e Excel. Sugestões ao digitar a lotação e projeto da
   reunião (ASL Fase 2, Fundo Amazônia). Regra no `CLAUDE.md`; decisões em `docs/tarefas/plano.md`. Nenhum app de campo muda de versão.
@@ -385,12 +389,8 @@
   celular**; daí em diante o app se atualiza sozinho. Conferido num Android de verdade na nuvem, quatro vezes. Falta: ver a primeira atualização
   sozinha num celular real; conta do Firebase (o dono vai criar) para aviso com o app fechado.
   Regra em `CLAUDE.md`, "App Frota: atualização sem APK, erros e avisos".
-- **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409 (o 408 é de outra sessão, Água) e chamada
-  com conferência. Saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço, 2 planos, 935 avisos e o veículo
-  de teste; ficaram 5 veículos com medidor em zero (o app aceita a próxima leitura como a primeira), 4 motoristas e o contrato com saldo cheio.
-  Cópia em `frota_limpeza_copia` (sem acesso pelo app) e 11 fotos no Storage; `SELECT _frota_limpeza_desfazer();` volta tudo até o primeiro
-  abastecimento ou ordem de serviço de verdade. Teste: `bash supabase/tests/frota/limpeza/rodar.sh` (24). Falta: km de painel dos 5 veículos,
-  recriar os planos de manutenção, abrir com internet os celulares usados nos testes e, daqui a uns 30 dias, apagar a cópia e as fotos.
+- **Limpeza dos testes da Frota (26/12): FEITA em produção, com o "sim" do dono.** Migration 409: saíram 50 viagens, 11 abastecimentos, 7 defeitos, 16 conferências, 9 ordens de serviço,
+  2 planos, 935 avisos e o veículo de teste. Completada em 29/12, quando a cópia também foi apagada (ver acima).
 - **App Frota, luz da barra de volta (26/12, na `main`)**: a luz que corre de
   uma aba para outra, com arrasto do dedo, na barra nova. `pwa/sw.js` frota 133 → 134 (APK novo). Corrigido junto: na
   troca de aba a barra alargava por um instante no celular. Conferir no aparelho real.

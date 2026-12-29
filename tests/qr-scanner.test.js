@@ -58,6 +58,28 @@ for (const caso of ['sem BarcodeDetector', 'BarcodeDetector sem QR']) {
   });
 }
 
+// qrScannerSeguido: a câmera fica na página e lê um atrás do outro (inventário do Patrimônio).
+test('leitura seguida: QR parado na frente conta uma vez, o próximo conta, e parar desliga a câmera', async ({ page }) => {
+  await page.goto(`${BASE}/tests/fixtures/qr-scanner-harness.html`);
+  const r = await page.evaluate(async () => {
+    let agora = 'SEMA-000001'; const lidos = [], espera = ms => new Promise(ok => setTimeout(ok, ms));
+    window.BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code']; } async detect() { return agora ? [{ rawValue: agora }] : []; } };
+    const cv = document.createElement('canvas'); cv.getContext('2d'); const st = cv.captureStream(10); navigator.mediaDevices.getUserMedia = async () => st;
+    const video = document.body.appendChild(Object.assign(document.createElement('video'), { muted: true }));
+    Object.defineProperty(video, 'readyState', { value: 4 }); Object.defineProperty(video, 'videoWidth', { value: 640 }); Object.defineProperty(video, 'videoHeight', { value: 480 });
+    const parar = await qrScannerSeguido(video, t => lidos.push(t));
+    await espera(900); const parado = lidos.length; agora = 'SEMA-000002'; await espera(500); parar(); agora = 'SEMA-000003'; await espera(400);
+    return [parado, lidos, st.getTracks()[0].readyState];
+  });
+  expect(r).toEqual([1, ['SEMA-000001', 'SEMA-000002'], 'ended']);
+});
+
+test('leitura seguida: câmera negada vira uma frase, sem travar', async ({ page }) => {
+  await page.goto(`${BASE}/tests/fixtures/qr-scanner-harness.html`);
+  const r = await page.evaluate(async () => { navigator.mediaDevices.getUserMedia = async () => { throw Object.assign(new Error('x'), { name: 'NotAllowedError' }); }; try { await qrScannerSeguido(document.createElement('video'), () => {}); return 'ligou'; } catch (e) { return e.message; } });
+  expect(r).toMatch(/Permissão de câmera negada/);
+});
+
 test('cancelar enquanto a câmera ainda abre desliga a câmera', async ({ page }) => {
   await page.goto(`${BASE}/tests/fixtures/qr-scanner-harness.html`);
   const r = await page.evaluate(async () => {

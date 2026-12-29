@@ -17,6 +17,11 @@
 //   qrScannerAbrir({ titulo, dica }) → Promise<string|null>
 //     resolve com o texto lido, ou null se o usuário cancelar/fechar
 //     sem ler nada (erro de câmera incluso — nunca rejeita a Promise).
+//   qrScannerSeguido(video, aoLer) → Promise<parar()>
+//     para ler um atrás do outro (inventário): a câmera fica aberta no
+//     <video> da própria página e aoLer(texto) é chamado a cada leitura.
+//     O mesmo QR parado na frente conta uma vez só. Rejeita com a frase
+//     pronta em e.message.
 
 const _QR_JSQR = new URL('vendor/jsqr-1.4.0.js', document.currentScript.src).href
 
@@ -115,7 +120,7 @@ function qrScannerAbrir(opts = {}) {
     try {
       const leitor = _qrScannerLeitor()
       leitor.catch(() => {})   // o erro aparece no await abaixo
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } })
+      const stream = await _qrScannerCamera()
       if (fim) { stream.getTracks().forEach(t => t.stop()); return }   // cancelou enquanto a câmera abria
       _qrScannerStream = stream
       video.srcObject = stream
@@ -137,12 +142,44 @@ function qrScannerAbrir(opts = {}) {
     } catch (e) {
       if (fim) return
       elErro.hidden = false
-      elErro.textContent = e.name === 'NotAllowedError'
-        ? 'Permissão de câmera negada — habilite nas configurações do navegador.'
-        : e.name === 'NotFoundError' ? 'Nenhuma câmera encontrada neste aparelho.'
-        : e.name === 'LeitorIndisponivel' ? 'O leitor não carregou. Confira a internet e tente de novo.'
-        : 'Não foi possível acessar a câmera.'
+      elErro.textContent = _qrScannerFrase(e)
       setTimeout(() => finalizar(null), 2500)
     }
   })
+}
+
+const _qrScannerCamera = () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } })
+const _qrScannerFrase = e => e.name === 'NotAllowedError' ? 'Permissão de câmera negada — habilite nas configurações do navegador.'
+  : e.name === 'NotFoundError' ? 'Nenhuma câmera encontrada neste aparelho.'
+  : e.name === 'LeitorIndisponivel' ? 'O leitor não carregou. Confira a internet e tente de novo.'
+  : 'Não foi possível acessar a câmera.'
+
+async function qrScannerSeguido(video, aoLer) {
+  let stream, fim = false, quadro = 0, ultimo = '', visto = 0
+  try {
+    if (!qrScannerSuportado()) throw Object.assign(new Error(), { name: 'NotFoundError' })
+    const leitor = _qrScannerLeitor()
+    leitor.catch(() => {})
+    stream = await _qrScannerCamera()
+    video.srcObject = stream
+    video.play().catch(() => {})   // nunca aguardar: ver qrScannerAbrir
+    const lerQuadro = await leitor
+    const tick = async () => {
+      if (fim) return
+      try {
+        const lido = await lerQuadro(video), agora = performance.now()
+        if (lido && !fim) {
+          const repetido = lido === ultimo && agora - visto < 2500
+          ultimo = lido; visto = agora
+          if (!repetido) aoLer(lido)
+        }
+      } catch (_) { /* quadro ilegível */ }
+      if (!fim) quadro = requestAnimationFrame(tick)
+    }
+    tick()
+  } catch (e) {
+    if (stream) stream.getTracks().forEach(t => t.stop())
+    throw new Error(_qrScannerFrase(e))
+  }
+  return () => { fim = true; cancelAnimationFrame(quadro); stream.getTracks().forEach(t => t.stop()); video.srcObject = null }
 }
