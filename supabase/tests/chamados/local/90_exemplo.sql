@@ -5,6 +5,7 @@
 CREATE FUNCTION faixa(t text, s regclass) RETURNS uuid LANGUAGE sql AS $$ SELECT ('00000000-0000-4000-' || t || '-' || lpad(nextval(s)::text, 12, '0'))::uuid $$;
 CREATE SEQUENCE s1; CREATE SEQUENCE s2; CREATE SEQUENCE s3; CREATE SEQUENCE s4;
 ALTER TABLE ti_equipamentos ALTER id SET DEFAULT faixa('9100', 's1'); ALTER TABLE chamado_mensagens ALTER id SET DEFAULT faixa('9200', 's2'); ALTER TABLE chamado_anexos ALTER id SET DEFAULT faixa('9300', 's3'); ALTER TABLE pat_bens ALTER id SET DEFAULT faixa('9400', 's4');
+CREATE SEQUENCE s6; ALTER TABLE ti_consertos ALTER id SET DEFAULT faixa('9600', 's6'); ALTER TABLE pat_consertos ALTER id SET DEFAULT faixa('9600', 's6');
 CREATE FUNCTION n(i int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('00000000-0000-4000-9000-' || lpad(i::text, 12, '0'))::uuid $$;
 CREATE FUNCTION e(i int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('00000000-0000-4000-9100-' || lpad(i::text, 12, '0'))::uuid $$;
 CREATE FUNCTION novo(i int, de int, titulo text, cat text, im int, af int, mais jsonb DEFAULT '{}') RETURNS void LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(de), chamado_abrir(jsonb_build_object('id', n(i), 'titulo', titulo, 'categoria', cat, 'impede', im, 'afeta', af) || mais); END $$;
@@ -15,7 +16,8 @@ SELECT equipa(jsonb_build_object('tipo', 'computador', 'descricao', 'Computador 
 SELECT equipa(jsonb_build_object('tipo', 'impressora', 'descricao', 'Impressora HP', 'marca', 'HP', 'modelo', 'M404', 'tombamento', '000788', 'setor_id', md5('DEUC')::uuid, 'local', 'Corredor')) \g /dev/null
 SELECT equipa(jsonb_build_object('tipo', 'notebook', 'descricao', 'Notebook Lenovo', 'serie', 'LNV-77', 'setor_id', md5('DEBIO')::uuid, 'pessoa_nome', 'Estagiária do setor')) \g /dev/null
 SELECT equipa('{"tipo": "monitor", "descricao": "Monitor LG 22", "tombamento": "1200"}') \g /dev/null
-SELECT equipa(jsonb_build_object('tipo', 'energia', 'descricao', 'Nobreak SMS 1200VA', 'tombamento', '1310', 'setor_id', md5('DAF')::uuid, 'estado', 'conserto')) \g /dev/null
+SELECT equipa(jsonb_build_object('tipo', 'energia', 'descricao', 'Nobreak SMS 1200VA', 'tombamento', '1310', 'setor_id', md5('DAF')::uuid)) \g /dev/null
+INSERT INTO ti_consertos (equipamento_id, oficina, servico, saiu_em, previsto_para, criado_por) VALUES (e(5), 'Assistência Exemplo', 'Trocar as baterias', '2026-12-21', '2027-01-08', p(15));
 SELECT equipa('{"tipo": "computador", "descricao": "Computador antigo", "tombamento": "0099", "estado": "fora", "local": "Depósito"}') \g /dev/null
 SELECT bem('b1', 'Notebook Acer Aspire', 'informatica', jsonb_build_object('tombamento', '2001', 'serie', 'ACR-1', 'marca', 'Acer', 'setor', md5('DEUC')::uuid)) \g /dev/null
 
@@ -91,5 +93,32 @@ CREATE FUNCTION historico() RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN
    FROM (SELECT i, (ARRAY['computador', 'rede', 'computador', 'impressora', 'acesso', 'programa', 'computador', 'outro'])[1 + i % 8] AS cat, (ARRAY['normal', 'alta', 'normal', 'baixa'])[1 + i % 4] AS pri, (ARRAY['DEUC', 'DEBIO', 'DEUC', 'DAF', 'DIMA'])[1 + i % 5] AS setor, ac('2026-01-12 09:00') + make_interval(days => i * 6) AS em, 10 + (i * 37) % 300 AS res, 30 + (i * i * 53) % 2600 AS sol FROM generate_series(1, 54) i) z;
   INSERT INTO chamado_bens (chamado_id, equipamento_id, criado_em) SELECT n(100 + i), e(CASE WHEN i % 8 IN (0, 2, 6) THEN 1 WHEN i % 8 = 3 THEN 2 ELSE 5 END), ac('2026-01-01 08:00') FROM generate_series(1, 54) i WHERE i % 8 IN (0, 2, 3, 6) OR i % 16 = 7;
   PERFORM eu(16); RETURN jsonb_build_object('tudo', chamados_painel(), 'desde_2025', chamados_painel('2025-01-01')); END $$;
-CREATE FUNCTION em_ordem() RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb := tudo(); BEGIN r := r || jsonb_build_object('qr', publico()); RETURN r || jsonb_build_object('painel', historico()); END $$;
+-- A vida do equipamento (474): conserto, garantia, dados apagados e equipamento novo. Fica fora das listas acima, como o QR Code e o painel.
+-- 12 na garantia, em atendimento · 13 no conserto, atrasado · 14 equipamento novo, em cada passo da entrega · 15 pedido do Patrimônio para apagar os dados
+CREATE FUNCTION acerta() RETURNS void LANGUAGE plpgsql AS $$ DECLARE lim timestamptz := ac('2026-12-28 12:00'); BEGIN
+  UPDATE chamado_mensagens SET criado_em = ac('2026-12-28 09:00') WHERE criado_em > lim; UPDATE chamado_eventos SET criado_em = ac('2026-12-28 09:00') WHERE criado_em > lim; UPDATE ti_equipamento_eventos SET criado_em = ac('2026-12-28 09:00') WHERE criado_em > lim;
+  UPDATE pat_bens SET criado_em = ac('2026-12-01 08:00') WHERE criado_em > lim; UPDATE ti_equipamentos SET criado_em = least(criado_em, ac('2026-12-01 08:00')), dados_em = CASE WHEN dados_em > lim THEN ac('2026-12-28 09:00') ELSE dados_em END; UPDATE pat_termos SET criado_em = ac('2026-12-28 09:10') WHERE criado_em > lim;
+  UPDATE chamado_bens SET criado_em = ac('2026-12-28 09:05') WHERE criado_em > lim;
+  UPDATE chamados SET criado_em = ac('2026-12-28 08:20'), inicio_em = CASE WHEN inicio_em IS NOT NULL THEN ac('2026-12-28 08:30') END, respondido_em = CASE WHEN respondido_em IS NOT NULL THEN ac('2026-12-28 08:40') END, comecou_em = CASE WHEN comecou_em IS NOT NULL THEN ac('2026-12-28 08:45') END, parado_em = CASE WHEN parado_em IS NOT NULL THEN ac('2026-12-28 09:00') END, atualizado_em = ac('2026-12-28 09:00'), pausado_min = 0 WHERE id >= n(12) AND id < n(100);
+  PERFORM _ch_prazos(id) FROM chamados WHERE id >= n(12) AND id < n(100); END $$;
+CREATE FUNCTION ti(k text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM ti_equipamentos WHERE bem_id = c(k) $$;
+CREATE FUNCTION olha(quem int, i int) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM acerta(); PERFORM eu(quem); RETURN chamado_detalhe(n(i)); END $$;
+CREATE FUNCTION termo(sim boolean) RETURNS void LANGUAGE plpgsql AS $$ DECLARE v uuid := (SELECT id FROM pat_termos WHERE situacao = 'aguardando'); BEGIN PERFORM eu(4); PERFORM pat_termo_decidir(v, sim, CASE WHEN NOT sim THEN 'Veio sem o carregador' END, pat_documento('termo', v)->>'hash'); END $$;
+CREATE FUNCTION vida() RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb; f jsonb := '{}'; g jsonb := '{}'; v uuid; BEGIN
+  INSERT INTO cred VALUES (p(18), 'patrimonio', 'editar'); CREATE SEQUENCE s5; ALTER TABLE pat_termos ALTER id SET DEFAULT faixa('9500', 's5');
+  UPDATE pat_bens SET garantia_ate = '2027-02-15' WHERE id = c('b1');
+  PERFORM bem('hp', 'Computador HP', 'informatica', '{"tombamento": "2002"}'), bem('n1', 'Notebook Lenovo', 'informatica', '{"tombamento": "2003", "marca": "Lenovo"}'), bem('n2', 'Notebook Positivo', 'informatica', '{"tombamento": "2004"}'), bem('sv', 'Servidor de arquivos', 'informatica', '{"tombamento": "2005"}');
+  UPDATE pat_bens SET situacao = 'em_uso', responsavel_id = p(3), setor_id = md5('DEUC')::uuid WHERE id IN (c('hp'), c('b1')); PERFORM eu(15), chamado_equipamentos(); PERFORM equipa('{"tipo": "monitor", "descricao": "Monitor de reserva", "tombamento": "1400", "estado": "reserva", "garantia_ate": "2027-06-30"}'); UPDATE ti_equipamentos SET qr = right(id::text, 12);
+  PERFORM novo(12, 3, 'O notebook desliga sozinho', 'computador', 1, 0, jsonb_build_object('equipamentos', jsonb_build_array(ti('b1')))), anda(15, 12, 'assumir'), anda(15, 12, 'comecar');
+  PERFORM novo(13, 3, 'O computador apita e não abre', 'computador', 2, 0, jsonb_build_object('equipamentos', jsonb_build_array(ti('hp')))), anda(15, 13, 'assumir'), anda(15, 13, 'comecar'), anda(15, 13, 'parar', jsonb_build_object('motivo', 'assistencia', 'texto', 'Trocar a placa-mãe', 'oficina', 'Oficina Exemplo', 'saiu_em', '2026-12-14', 'previsto_para', '2026-12-23', 'equipamentos', jsonb_build_array(ti('hp'))));
+  PERFORM novo(14, 4, 'Notebook para a equipe de campo', 'novo', 1, 0), anda(2, 14, 'aprovar'), anda(15, 14, 'assumir'); f := f || jsonb_build_object('escolher', olha(15, 14));
+  PERFORM eu(18); v := pat_dados_pedir(c('sv')); UPDATE chamados SET criado_em = ac('2026-12-28 08:20'), inicio_em = ac('2026-12-28 08:30'), atualizado_em = ac('2026-12-28 08:30') WHERE id = v; PERFORM _ch_prazos(v), acerta(), eu(15);
+  r := jsonb_build_object('detalhes', jsonb_build_object(n(12), olha(15, 12), n(13), olha(15, 13), n(14), olha(15, 14), v, chamado_detalhe(v)), 'apagar', v, 'lista', (SELECT l || jsonb_build_object('chamados', (SELECT jsonb_agg(x || jsonb_build_object('atualizado_em', ac('2026-12-28 09:00')) ORDER BY x->>'codigo') FROM jsonb_array_elements(l->'chamados') x WHERE (x->>'id')::uuid IN (n(12), n(13), n(14), v))) FROM chamados_lista() l), 'equipamentos', chamado_equipamentos());
+  r := r || jsonb_build_object('equip_detalhes', (SELECT jsonb_object_agg(id, chamado_equipamento(id)) FROM ti_equipamentos WHERE ativo), 'ids', jsonb_build_object('garantia', ti('b1'), 'conserto', ti('hp'), 'livre', ti('n1'), 'outro', ti('n2')));
+  PERFORM eu(15), chamado_entregar(n(14), ti('n1')); f := f || jsonb_build_object('gestor', olha(15, 14)); g := g || jsonb_build_object('gestor', olha(4, 14));
+  PERFORM eu(18), pat_termo_criar(jsonb_build_object('bens', jsonb_build_array(c('n1')), 'pessoa', p(4), 'tipo', 'uso')); f := f || jsonb_build_object('termo', olha(15, 14)); g := g || jsonb_build_object('termo', olha(4, 14));
+  PERFORM termo(false); f := f || jsonb_build_object('recusado', olha(15, 14)); PERFORM eu(15), chamado_entregar(n(14), ti('n2'));
+  PERFORM eu(18), pat_termo_criar(jsonb_build_object('bens', jsonb_build_array(c('n2')), 'pessoa', p(4), 'tipo', 'uso')); PERFORM termo(true); f := f || jsonb_build_object('entregue', olha(15, 14));
+  RETURN replace((r || jsonb_build_object('entrega', f, 'entrega_pessoa', g))::text, v::text, n(15)::text)::jsonb; END $$;
+CREATE FUNCTION em_ordem() RETURNS jsonb LANGUAGE plpgsql AS $$ DECLARE r jsonb := tudo(); BEGIN r := r || jsonb_build_object('qr', publico()); r := r || jsonb_build_object('painel', historico()); RETURN r || jsonb_build_object('vida', vida()); END $$;
 SELECT em_ordem();

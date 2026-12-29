@@ -1,149 +1,3 @@
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
 {
     "fundo": {
         "meus": {
@@ -195,6 +49,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "projeto",
@@ -218,6 +73,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -242,6 +98,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "projeto",
@@ -275,6 +132,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -296,6 +154,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "projeto",
@@ -323,6 +182,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -344,6 +204,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "projeto",
@@ -367,6 +228,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -388,6 +250,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "projeto",
@@ -415,6 +278,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -436,6 +300,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "projeto",
@@ -463,6 +328,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -487,6 +353,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "projeto",
@@ -510,6 +377,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -548,6 +416,7 @@
                         }
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Base do Lago do Amapá",
                     "marca": null,
                     "papel": "projeto",
@@ -571,6 +440,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000003",
+                    "separado": null,
                     "situacao": "emprestado",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -810,6 +680,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -858,6 +729,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "informatica",
                 "consertos": [
@@ -934,6 +806,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -992,6 +865,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "informatica",
                 "consertos": [
@@ -1059,6 +933,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -1111,6 +986,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "informatica",
                 "consertos": [
@@ -1184,6 +1060,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -1232,6 +1109,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "guardado",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -1299,6 +1177,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -1351,6 +1230,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "guardado",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -1430,6 +1310,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -1482,6 +1363,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -1564,6 +1446,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -1612,6 +1495,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -1690,6 +1574,7 @@
                     }
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg"
                 },
@@ -1738,6 +1623,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000003",
+                "separado": null,
                 "situacao": "emprestado",
                 "categoria": "audio_video",
                 "consertos": [
@@ -1896,6 +1782,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -1919,6 +1810,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -1943,6 +1835,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -1976,6 +1873,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -1997,6 +1895,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -2024,6 +1927,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2045,6 +1949,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2068,6 +1973,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2089,6 +1995,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2116,6 +2023,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2137,6 +2045,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2164,6 +2073,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2188,6 +2098,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2211,6 +2122,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2249,6 +2161,7 @@
                         }
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Base do Lago do Amapá",
                     "marca": null,
                     "papel": "gestor",
@@ -2272,6 +2185,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000003",
+                    "separado": null,
                     "situacao": "emprestado",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2305,6 +2219,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2321,6 +2240,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2342,6 +2262,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2358,6 +2279,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "anulado",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2379,6 +2301,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2395,6 +2318,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2425,6 +2349,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2441,6 +2366,7 @@
                     "condicao": "ruim",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2468,6 +2394,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2488,6 +2415,7 @@
                         "oficina": "Assistência Exemplo"
                     },
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2525,6 +2453,7 @@
                         "motivo": "inservivel",
                         "pedida": true
                     },
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2541,6 +2470,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "maquinas",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2569,6 +2499,7 @@
                         "motivo": "furto",
                         "pedida": false
                     },
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2585,6 +2516,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "baixado",
                     "categoria": "comunicacao",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2606,6 +2538,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -2622,6 +2555,7 @@
                     "condicao": "inservivel",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -2940,6 +2874,11 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": {
+                    "falta": true,
+                    "guarda": true,
+                    "chamado": null
+                },
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -2997,6 +2936,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "informatica",
                 "consertos": [
@@ -3073,6 +3013,11 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": {
+                    "falta": true,
+                    "guarda": true,
+                    "chamado": null
+                },
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -3140,6 +3085,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "informatica",
                 "consertos": [
@@ -3207,6 +3153,11 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": {
+                    "falta": true,
+                    "guarda": true,
+                    "chamado": null
+                },
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -3268,6 +3219,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "informatica",
                 "consertos": [
@@ -3341,6 +3293,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -3389,6 +3342,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "guardado",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -3456,6 +3410,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -3517,6 +3472,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "guardado",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -3596,6 +3552,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -3657,6 +3614,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -3739,6 +3697,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -3787,6 +3746,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -3865,6 +3825,7 @@
                     }
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg"
                 },
@@ -3922,6 +3883,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000003",
+                "separado": null,
                 "situacao": "emprestado",
                 "categoria": "audio_video",
                 "consertos": [
@@ -4019,6 +3981,11 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": {
+                    "falta": true,
+                    "guarda": true,
+                    "chamado": null
+                },
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg"
                 },
@@ -4060,6 +4027,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "guardado",
                 "categoria": "informatica",
                 "consertos": [
@@ -4143,6 +4111,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg"
                 },
@@ -4184,6 +4153,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "anulado",
                 "categoria": "informatica",
                 "consertos": [
@@ -4251,6 +4221,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -4301,6 +4272,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "audio_video",
                 "consertos": [
@@ -4409,6 +4381,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -4450,6 +4423,7 @@
                 "condicao": "ruim",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "audio_video",
                 "consertos": [
@@ -4548,6 +4522,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -4602,6 +4577,7 @@
                     "oficina": "Assistência Exemplo"
                 },
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "informatica",
                 "consertos": [
@@ -4736,6 +4712,7 @@
                     "motivo": "inservivel",
                     "pedida": true
                 },
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -4821,6 +4798,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "maquinas",
                 "consertos": [
@@ -4895,6 +4873,7 @@
                     "motivo": "furto",
                     "pedida": false
                 },
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -4979,6 +4958,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "baixado",
                 "categoria": "comunicacao",
                 "consertos": [
@@ -5101,6 +5081,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -5142,6 +5123,7 @@
                 "condicao": "inservivel",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "audio_video",
                 "consertos": [
@@ -5289,6 +5271,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -5312,6 +5299,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5336,6 +5324,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -5369,6 +5362,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5390,6 +5384,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -5417,6 +5416,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5438,6 +5438,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5461,6 +5462,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5482,6 +5484,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5509,6 +5512,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5530,6 +5534,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5557,6 +5562,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5581,6 +5587,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5604,6 +5611,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5642,6 +5650,7 @@
                         }
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Base do Lago do Amapá",
                     "marca": null,
                     "papel": "gestor",
@@ -5665,6 +5674,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000003",
+                    "separado": null,
                     "situacao": "emprestado",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5698,6 +5708,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5714,6 +5729,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5735,6 +5751,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5751,6 +5768,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "anulado",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5772,6 +5790,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5788,6 +5807,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5818,6 +5838,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5834,6 +5855,7 @@
                     "condicao": "ruim",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5861,6 +5883,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5881,6 +5904,7 @@
                         "oficina": "Assistência Exemplo"
                     },
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5918,6 +5942,7 @@
                         "motivo": "inservivel",
                         "pedida": true
                     },
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5934,6 +5959,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "maquinas",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5962,6 +5988,7 @@
                         "motivo": "furto",
                         "pedida": false
                     },
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -5978,6 +6005,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "baixado",
                     "categoria": "comunicacao",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -5999,6 +6027,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -6015,6 +6044,7 @@
                     "condicao": "inservivel",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -6333,6 +6363,11 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": {
+                    "falta": true,
+                    "guarda": true,
+                    "chamado": null
+                },
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -6390,6 +6425,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "informatica",
                 "consertos": [
@@ -6466,6 +6502,11 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": {
+                    "falta": true,
+                    "guarda": true,
+                    "chamado": null
+                },
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -6533,6 +6574,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "informatica",
                 "consertos": [
@@ -6600,6 +6642,11 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": {
+                    "falta": true,
+                    "guarda": true,
+                    "chamado": null
+                },
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -6661,6 +6708,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "informatica",
                 "consertos": [
@@ -6734,6 +6782,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -6782,6 +6831,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "guardado",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -6849,6 +6899,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -6910,6 +6961,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "guardado",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -6989,6 +7041,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -7050,6 +7103,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -7132,6 +7186,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -7180,6 +7235,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -7258,6 +7314,7 @@
                     }
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000003/2b35a1bf-ef47-93f4-b75c-72ac6cd6c896.jpg"
                 },
@@ -7315,6 +7372,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000003",
+                "separado": null,
                 "situacao": "emprestado",
                 "categoria": "audio_video",
                 "consertos": [
@@ -7412,6 +7470,11 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": {
+                    "falta": true,
+                    "guarda": true,
+                    "chamado": null
+                },
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg"
                 },
@@ -7453,6 +7516,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "guardado",
                 "categoria": "informatica",
                 "consertos": [
@@ -7536,6 +7600,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000004/7cc5ca42-2bb5-aaea-7bb3-868292dfebf6.jpg"
                 },
@@ -7577,6 +7642,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "anulado",
                 "categoria": "informatica",
                 "consertos": [
@@ -7644,6 +7710,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -7694,6 +7761,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "audio_video",
                 "consertos": [
@@ -7802,6 +7870,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -7843,6 +7912,7 @@
                 "condicao": "ruim",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "audio_video",
                 "consertos": [
@@ -7941,6 +8011,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -7995,6 +8066,7 @@
                     "oficina": "Assistência Exemplo"
                 },
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "informatica",
                 "consertos": [
@@ -8129,6 +8201,7 @@
                     "motivo": "inservivel",
                     "pedida": true
                 },
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -8214,6 +8287,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "maquinas",
                 "consertos": [
@@ -8288,6 +8362,7 @@
                     "motivo": "furto",
                     "pedida": false
                 },
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -8372,6 +8447,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "baixado",
                 "categoria": "comunicacao",
                 "consertos": [
@@ -8494,6 +8570,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -8535,6 +8612,7 @@
                 "condicao": "inservivel",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "sem_destino",
                 "categoria": "audio_video",
                 "consertos": [
@@ -8733,6 +8811,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -8758,6 +8841,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -8787,6 +8871,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -8822,6 +8911,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -8848,6 +8938,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -8877,6 +8972,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -8903,6 +8999,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -8928,6 +9025,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -8954,6 +9052,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -8983,6 +9082,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9009,6 +9109,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9038,6 +9139,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9067,6 +9169,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9092,6 +9195,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9135,6 +9239,7 @@
                         }
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Base do Lago do Amapá",
                     "marca": null,
                     "papel": "gestor",
@@ -9160,6 +9265,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000003",
+                    "separado": null,
                     "situacao": "emprestado",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9198,6 +9304,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9216,6 +9327,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9242,6 +9354,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9260,6 +9373,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9295,6 +9409,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9313,6 +9428,7 @@
                     "condicao": "ruim",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9345,6 +9461,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9367,6 +9484,7 @@
                         "oficina": "Assistência Exemplo"
                     },
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9409,6 +9527,7 @@
                         "motivo": "inservivel",
                         "pedida": true
                     },
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9427,6 +9546,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "maquinas",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9460,6 +9580,7 @@
                         "motivo": "furto",
                         "pedida": false
                     },
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9478,6 +9599,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "baixado",
                     "categoria": "comunicacao",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9504,6 +9626,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9522,6 +9645,7 @@
                     "condicao": "inservivel",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9581,6 +9705,7 @@
                         }
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Base do Lago do Amapá",
                     "marca": null,
                     "papel": "gestor",
@@ -9606,6 +9731,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000003",
+                    "separado": null,
                     "situacao": "emprestado",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9668,6 +9794,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -9693,6 +9824,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9722,6 +9854,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -9757,6 +9894,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9783,6 +9921,11 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": {
+                        "falta": true,
+                        "guarda": true,
+                        "chamado": null
+                    },
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "gestor",
@@ -9812,6 +9955,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9838,6 +9982,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9863,6 +10008,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9889,6 +10035,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9918,6 +10065,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "guardado",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -9944,6 +10092,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -9973,6 +10122,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10002,6 +10152,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "gestor",
@@ -10027,6 +10178,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "sem_destino",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10070,6 +10222,7 @@
                         }
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Base do Lago do Amapá",
                     "marca": null,
                     "papel": "gestor",
@@ -10095,6 +10248,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000003",
+                    "separado": null,
                     "situacao": "emprestado",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10206,6 +10360,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "responsavel",
@@ -10233,6 +10388,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10258,6 +10414,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "responsavel",
@@ -10289,6 +10446,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10333,6 +10491,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "responsavel",
@@ -10353,6 +10512,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10481,6 +10641,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Sala 3, sede",
                     "marca": "Marca A",
                     "papel": "responsavel",
@@ -10504,6 +10665,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000002",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "informatica",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10528,6 +10690,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "responsavel",
@@ -10555,6 +10718,7 @@
                     "condicao": "novo",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "mobiliario",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10579,6 +10743,7 @@
                     "usos": [
                     ],
                     "baixa": null,
+                    "dados": null,
                     "local": "Depósito da sede",
                     "marca": null,
                     "papel": "responsavel",
@@ -10595,6 +10760,7 @@
                     "condicao": "bom",
                     "conserto": null,
                     "local_id": "00000000-0000-4000-a000-000000000001",
+                    "separado": null,
                     "situacao": "em_uso",
                     "categoria": "audio_video",
                     "criado_em": "2026-12-01T14:00:00+00:00",
@@ -10775,6 +10941,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000001/53aa8f85-b5ec-ae64-5daf-bf30d9fb69ae.jpg"
                 },
@@ -10813,6 +10980,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000002",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "informatica",
                 "consertos": [
@@ -10889,6 +11057,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000002/2c52c6cb-90a0-941b-4f63-6f6e71a0e965.jpg"
                 },
@@ -10931,6 +11100,7 @@
                 "condicao": "novo",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "mobiliario",
                 "consertos": [
@@ -11013,6 +11183,7 @@
                 "usos": [
                 ],
                 "baixa": null,
+                "dados": null,
                 "fotos": {
                     "frente": "00000000-0000-4000-b000-000000000005/a0e0f25a-6aab-7941-67e3-8b290219e95c.jpg"
                 },
@@ -11044,6 +11215,7 @@
                 "condicao": "bom",
                 "conserto": null,
                 "local_id": "00000000-0000-4000-a000-000000000001",
+                "separado": null,
                 "situacao": "em_uso",
                 "categoria": "audio_video",
                 "consertos": [

@@ -102,11 +102,11 @@ CREATE OR REPLACE FUNCTION _ch_dados_do_bem(b pat_bens) RETURNS jsonb LANGUAGE s
       CASE WHEN b.categoria IN ('informatica', 'comunicacao') AND _ch_guarda(_ch_tipo(b.descricao), b.categoria) THEN '{"guarda": true, "falta": true}'::jsonb ELSE '{"guarda": false, "falta": false}'::jsonb END) AS j) x
 $$;
 
--- Livre para entregar a alguém: guardado, sem nada em curso e sem estar separado em outro pedido
+-- Livre para entregar a alguém: guardado, sem nada em curso, sem estar separado em outro pedido e sem espera de baixa
 CREATE OR REPLACE FUNCTION _ch_livre(e ti_equipamentos) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT _ch_equip_vale(e) AND e.estado <> 'fora' AND _ch_conserto(e.id, e.bem_id) IS NULL
     AND CASE WHEN e.bem_id IS NULL THEN e.estado = 'reserva' ELSE EXISTS (SELECT 1 FROM pat_bens b WHERE b.id = e.bem_id AND b.situacao IN ('sem_destino', 'guardado') AND b.modulo IS NULL AND _pat_preso(b.id) IS NULL) END
-    AND NOT EXISTS (SELECT 1 FROM chamado_bens x JOIN chamados c ON c.id = x.chamado_id WHERE x.equipamento_id = e.id AND x.ativo AND x.entrega AND c.situacao IN ('recebido', 'analise', 'atendimento'))
+    AND NOT EXISTS (SELECT 1 FROM chamado_bens x JOIN chamados c ON c.id = x.chamado_id WHERE x.equipamento_id = e.id AND x.ativo AND (x.entrega OR c.para = 'dados') AND c.situacao IN ('recebido', 'analise', 'atendimento'))
 $$;
 -- Em que pé está a entrega: gestor (falta mandar o termo) | termo (falta aceitar) | recusado | entregue
 CREATE OR REPLACE FUNCTION _ch_entrega(c chamados, e ti_equipamentos, p_desde timestamptz) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -127,9 +127,10 @@ CREATE OR REPLACE FUNCTION _ch_equips(c chamados, p_ti boolean) RETURNS jsonb LA
 $$;
 
 SELECT pg_temp.trocar('chamado_detalhe(uuid)', $a$'aprovar', _ch_aprova(c, e)));$a$, $a$'aprovar', _ch_aprova(c, e), 'entregar', e.ti AND v_tem AND c.categoria = 'novo' AND c.solicitante_id IS NOT NULL),
-    'equipamentos', _ch_equips(c, e.ti)) || CASE WHEN e.ti THEN jsonb_build_object('para', c.para, 'gere_bens', nivel_efetivo(e.eu, 'patrimonio') = 'editar') ELSE '{}' END;$a$);
+    'equipamentos', _ch_equips(c, e.ti)) || CASE WHEN e.ti THEN jsonb_build_object('para', c.para, 'gere_bens', nivel_efetivo(e.eu, 'patrimonio') = 'editar',
+      'oficinas', (SELECT coalesce(jsonb_agg(DISTINCT z.oficina), '[]') FROM (SELECT oficina FROM pat_consertos UNION SELECT oficina FROM ti_consertos) z)) ELSE '{}' END;$a$);
 SELECT pg_temp.trocar('chamado_equipamentos()', $a$'chamados', coalesce(n.todos, 0))$a$, $a$'chamados', coalesce(n.todos, 0), 'livre', _ch_livre(q))$a$);
-SELECT pg_temp.trocar('chamado_equipamento(uuid)', $a$'versao', q.versao, 'criado_em', q.criado_em,$a$, $a$'versao', q.versao, 'criado_em', q.criado_em, 'estado_ti', q.estado, 'dados', _ch_dados(q),
+SELECT pg_temp.trocar('chamado_equipamento(uuid)', $a$'versao', q.versao, 'criado_em', q.criado_em,$a$, $a$'versao', q.versao, 'criado_em', q.criado_em, 'estado_ti', q.estado, 'dados', _ch_dados(q), 'dados_com', _ch_dados_com(q),
     -- o custo do que está no Patrimônio só se lê lá
     'consertos', (SELECT coalesce(jsonb_agg(jsonb_build_object('oficina', z.oficina, 'servico', z.servico, 'saiu_em', z.saiu_em, 'previsto_para', z.previsto_para, 'voltou_em', z.voltou_em, 'resultado', z.resultado, 'custo', z.custo, 'texto', z.texto) ORDER BY z.saiu_em DESC, z.criado_em DESC), '[]') FROM (
       SELECT s.oficina, s.servico, s.saiu_em, s.previsto_para, s.voltou_em, s.resultado, NULL::numeric AS custo, s.texto, s.criado_em FROM pat_consertos s WHERE s.bem_id = q.bem_id
@@ -300,6 +301,10 @@ SELECT pg_temp.trocar('chamado_equipamento_salvar(jsonb, integer)', $a$('observa
 SELECT pg_temp.trocar('chamado_equipamento_salvar(jsonb, integer)', $a$observacao = q.observacao, versao$a$, $a$observacao = q.observacao, garantia_ate = q.garantia_ate, dados_em = CASE WHEN a.bem_id IS NULL AND q.estado = 'em_uso' AND (a.estado <> 'em_uso' OR q.pessoa_id IS DISTINCT FROM a.pessoa_id OR q.pessoa_nome IS DISTINCT FROM a.pessoa_nome) THEN NULL ELSE a.dados_em END, versao$a$);
 
 -- ── Dados apagados ──────────────────────────────────────────
+-- Com alguém usando, confirmar não adianta: volta a ter dados. Bem com ocorrência aberta (acidente) é a exceção. Devolve o nome de quem está com ele.
+CREATE OR REPLACE FUNCTION _ch_dados_com(e ti_equipamentos) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT CASE WHEN e.bem_id IS NULL THEN CASE WHEN e.estado = 'em_uso' THEN _ch_equip(e)->>'pessoa' END ELSE (SELECT _ch_nome(b.responsavel_id) FROM pat_bens b WHERE b.id = e.bem_id AND b.responsavel_id IS NOT NULL AND (_pat_ocorrencia_de(b.id)).id IS NULL) END
+$$;
 -- p_como: apagado | disco (retirado ou destruído) | sem_dados (explique)
 CREATE OR REPLACE FUNCTION chamado_equipamento_dados(p_id uuid, p_como text, p_texto text DEFAULT NULL) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE e ch_escopo := _ch_eu(true); q ti_equipamentos; b pat_bens; c chamados; v_txt text := left(_ch_txt(p_texto), 300); v_oque text; v_com text;
@@ -310,8 +315,7 @@ BEGIN
   IF coalesce(p_como, '') NOT IN ('apagado', 'disco', 'sem_dados') THEN RAISE EXCEPTION 'chamado: Diga o que foi feito.'; END IF;
   IF p_como = 'sem_dados' AND length(coalesce(v_txt, '')) < 5 THEN RAISE EXCEPTION 'chamado: Explique por que não há dados.'; END IF;
   SELECT * INTO b FROM pat_bens WHERE id = q.bem_id;
-  -- com alguém usando, confirmar não adianta: volta a ter dados. Bem com ocorrência aberta (acidente) é a exceção.
-  v_com := CASE WHEN q.bem_id IS NULL THEN CASE WHEN q.estado = 'em_uso' THEN _ch_equip(q)->>'pessoa' END WHEN b.responsavel_id IS NOT NULL AND (_pat_ocorrencia_de(b.id)).id IS NULL THEN _ch_nome(b.responsavel_id) END;
+  v_com := _ch_dados_com(q);
   IF v_com IS NOT NULL THEN RAISE EXCEPTION 'chamado: Ainda está com %. Confirme depois que o equipamento voltar.', v_com; END IF;
   UPDATE ti_equipamentos SET dados_em = now(), dados_por = e.eu, dados_como = p_como, dados_texto = v_txt, atualizado_em = now() WHERE id = q.id;
   v_oque := CASE p_como WHEN 'apagado' THEN 'os dados foram apagados' WHEN 'disco' THEN 'o disco foi retirado ou destruído' ELSE 'não há dados gravados' END;
@@ -351,6 +355,8 @@ BEGIN
   IF c.categoria <> 'novo' OR c.situacao NOT IN ('analise', 'atendimento') OR c.solicitante_id IS NULL THEN RAISE EXCEPTION 'chamado: Só vale para pedido de equipamento novo que já está em atendimento.'; END IF;
   SELECT * INTO q FROM ti_equipamentos WHERE id = p_equipamento FOR UPDATE;
   IF NOT FOUND OR NOT _ch_livre(q) THEN RAISE EXCEPTION 'chamado: Este equipamento não está mais livre. Escolha outro.'; END IF;
+  -- o que a pessoa recusou sai do chamado quando outro é escolhido
+  UPDATE chamado_bens x SET ativo = false, entrega = false FROM ti_equipamentos y WHERE x.chamado_id = c.id AND x.ativo AND x.entrega AND y.id = x.equipamento_id AND y.id <> q.id AND _ch_entrega(c, y, x.criado_em)->>'fase' = 'recusado';
   INSERT INTO chamado_bens (chamado_id, equipamento_id, entrega) VALUES (c.id, q.id, true) ON CONFLICT (chamado_id, equipamento_id) DO UPDATE SET ativo = true, entrega = true, criado_em = clock_timestamp();
   IF c.parado = 'peca' THEN PERFORM _ch_voltar(c); END IF;   -- esperava a compra
   IF q.bem_id IS NULL THEN

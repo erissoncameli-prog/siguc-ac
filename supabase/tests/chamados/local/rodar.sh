@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa os Chamados de TI (migrations 466, 469 e 472) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa os Chamados de TI (migrations 466, 469, 472 e 474) num Postgres 16 local e descartável. Nada toca a produção.
 # rodar.sh --exemplo > tests/fixtures/chamados.json refaz os dados inventados dos testes de tela.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -17,8 +17,8 @@ for m in 384_fundo_amazonia 418_asl 429_asl_temas 463_patrimonio; do "${PSQL[@]}
 "${PSQL[@]}" -f "$DIR/05_dados.sql"
 # duas vezes: rodar de novo não pode quebrar nem duplicar
 # a ordem de produção: a 467 e a 470 do Patrimônio entram no meio
-# (as pessoas 17 a 19 de lá têm outro número aqui, onde já são outras)
-sed -E "s/0000000000(1[789])'/0000000090\1'/g" "$T/patrimonio/local/07_modulos.sql" | "${PSQL[@]}" -f - -f "$M/467_patrimonio_modulos.sql"
+# (sem as pessoas de lá, que aqui já são outras)
+perl -0pe 's/^INSERT INTO (usuarios|cred) .*?;\n//msg' "$T/patrimonio/local/07_modulos.sql" | "${PSQL[@]}" -f - -f "$M/467_patrimonio_modulos.sql"
 for m in 466_chamados_ti 466_chamados_ti 469_chamados_qr 469_chamados_qr 470_patrimonio_ocorrencia_baixa 472_chamados_painel 472_chamados_painel 473_patrimonio_inventario 474_chamados_vida_equipamento 474_chamados_vida_equipamento; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/06_apoio.sql"
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
