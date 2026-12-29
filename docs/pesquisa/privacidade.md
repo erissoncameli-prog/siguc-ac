@@ -17,6 +17,7 @@ público tem de publicar isso em veículo de fácil acesso, de preferência no s
 | Participantes da pesquisa (entrevistados) | Controlador é o pesquisador e a instituição; a SEMA pede só o parecer do comitê de ética | LGPD arts. 5º, VI, e 6º, III |
 | Menor de 18 anos na equipe | Falar com a SEMA antes de incluir | LGPD art. 14 |
 | Equipe incluída por outra pessoa | Quem inclui avisa antes; mesmos direitos sem conta | LGPD arts. 6º, VI, 9º e 18 |
+| Equipe no aplicativo de campo (política 1.2, migration 456) | Conta própria, convite do responsável e CPF do pedido. Vê colegas (nome e função), idas e coletas com ponto e foto daquela pesquisa; nunca documentos, CPF ou contato | LGPD arts. 6º, III e VII, e 46 |
 | Bloqueio de pedido novo por relatório atrasado | Decisão automática, com revisão | LGPD art. 20; IN SEMAPI 1/2021, art. 11, § 1º |
 | Dados fora do Brasil | Necessário à política pública, com publicidade | LGPD art. 33, VII; Res. CD/ANPD 19/2024 |
 | Guarda do processo | Sem prazo para apagar; eliminação só com o arquivo público | LGPD art. 16, I; Lei 8.159/1991, arts. 8º a 10 |

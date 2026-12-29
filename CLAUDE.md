@@ -6494,7 +6494,7 @@ monitor para aquele `auth.uid()`. Achado em produção com 1 monitor
   `tests/biomonitor-admin.test.js` (campos do formulário × colunas
   pedidas ao banco).
 
-## Regra do sistema — Gestão de Pesquisa (migrations 396 a 405, 25/12/2026)
+## Regra do sistema — Gestão de Pesquisa (migrations 396 a 405, 25/12/2026; app de campo, 453 a 456)
 Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/plano.md`. Norma: IN SEMAPI nº 1/2021; os prazos ficam em
 `pesquisa_prazos_regras` (`conferido = false` até comparar com o DOE nº 13.117).
 - **Quem pode = `pesquisa_pode` e `_pesq_papel`; de quem é a vez = `_pesq_vez`** (fontes únicas). A tela só lê `posso` e `vez`. O próprio
@@ -6508,11 +6508,18 @@ Plano, decisões, ordem de publicação e o que ficou de fora em `docs/pesquisa/
 - Bucket `pesquisa-documentos`: `<pesquisa_id>/<arquivo>`. O código de acompanhamento mostra o andamento; documento só com a conta.
 - **App `pages/pesquisa-campo.html`** (`VERSOES.pesquisa`, sem APK): grava no aparelho e a fila envia. Função chamada pela fila tem de ser
   idempotente (`uuid`). O gestor recebe o SHA-256 do código do QR, nunca o código. Mudou `css/socio-app.css` ⇒ subir também `VERSOES.pesquisa`.
+- **No app, cada um vê o que é seu (migration 455, 29/12/2026; decisões do dono)**. Tudo vem de `pesq_app_dados()`; `pesq_app_pacote` só existe para o app antigo.
+  - **De quem é a vez = `agoraDe()`** (`js/pesquisa-campo-pesquisas.js`), função pura; fora do campo ela usa `psqVezPesquisador`, a mesma do portal. Frase nova entra ali, nunca na tela.
+  - **Equipe**: conta própria ligada a `pesquisa_equipe.user_id` pelo convite do responsável (8 letras, uma vez, 7 dias; no banco só o SHA-256) e pelo CPF do pedido. Não ganha `ver` em `pesquisa_pode`:
+    sem documentos, pareceres, CPF, e-mail nem código de acompanhamento. Só tem o QR da própria credencial. Leitura nova para a equipe entra em `pesq_app_dados`/`pesq_campo`, nunca em policy.
+  - Vê as coletas de todos daquela pesquisa e **corrige só as que registrou** (`_pesq_autor`; `possoMudar` na tela). O responsável corrige todas.
+  - Quem é da equipe nunca confere, dá parecer nem decide aquela pesquisa, mesmo sendo servidor (`_pesq_impedido`).
+  - **Conferir credencial = aba própria**, só para o gestor da UC e quem analisa o pedido (`_pesq_confere_campo`). O resto do DEUC acompanha pela mesa.
 - **Coleta: foto e correção (migration 453, 29/12/2026)**, em `js/pesquisa-campo-coletas.js`. O dado vai antes da foto: sinal fraco não prende o registro por causa da imagem.
   - A coleta tem um `uuid` só. O que não saiu do aparelho é corrigido no mesmo registro da fila (`rev`: resultado de envio antigo não apaga a correção); o que já saiu vira
     correção com código próprio (`correcao`). Reenvio sem esse código nunca muda nada.
   - Corrige-se até a SEMA dizer que confere. "Não confere" volta para a conferência quando corrigida. A versão anterior fica em `pesquisa_coleta_correcoes`; foto e coleta retiradas não se apagam.
-  - Foto: até 5, JPEG, bucket `pesquisa-documentos`, nome `foto-coleta_<uuid>_<16 do SHA-256>`. A de espécie ameaçada segue a regra do ponto: só o pesquisador e quem confere (`pesquisa_arquivo_pode`).
+  - Foto: até 5, JPEG, bucket `pesquisa-documentos`, nome `foto-coleta_<uuid>_<16 do SHA-256>`. A de espécie ameaçada segue a regra do ponto: só o pesquisador, a equipe dele e quem confere (`pesquisa_arquivo_pode`).
   - Abrir a câmera pode fazer o celular fechar o app: o formulário guarda rascunho (7 dias) com o ponto já lido, que a posição de agora não substitui.
 - **Câmera**: o `vercel.json` a bloqueia no site todo (`camera=()`); página que lê QR precisa de bloco próprio, como a do app.
 - **Público** (`pesquisa_banco_publico`, `pages/pesquisas-publicas.html`): sem nome do pesquisador e sem ponto de coleta. Relatório só com

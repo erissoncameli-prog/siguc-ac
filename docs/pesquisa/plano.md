@@ -33,15 +33,25 @@ Lida numa versão em Word com marcas de revisão. **Conferir com o DOE nº 13.11
 **Foto na coleta e correção (29/12/2026, migrations 453 e 454)**: até 5 fotos por coleta, lista de coletas no app, corrigir e excluir até a SEMA conferir. A mesa mostra as fotos e
 o que foi corrigido; o portal avisa a coleta que não confere. No ar, com as duas migrations aplicadas.
 
-## App que se adapta à pesquisa (proposta de 29/12/2026, sem código)
+## App que se adapta à pesquisa (aprovado pelo dono em 29/12/2026)
 
-- **Cada um vê o que é seu**: responsável e equipe, em todas as fases, com a situação, de quem é a vez e o prazo. Hoje só o responsável entra, e só depois da autorização.
 - **Ficha é dado, não tela**: cadastro com versão, lido pelo motor que já existe (`js/socio-regras.js`, `js/socio-form.js`). Duas partes: lugar ou sessão (esforço) e registro.
 - **Padrões lidos na fonte**: `tdwg/camtrap-dp` (MIT) e a extensão Humboldt, `tdwg/hc` (CC BY 4.0). Nenhuma biblioteca de formulário nova. Fichas de parcela, trilha e água ainda precisam
   ser conferidas pelo DEBIO com os protocolos do Monitora (ICMBio) e do PPBio.
-- Etapas: 1) cada um vê o que é seu e entrada da equipe; 2) parcela, trilha e armadilha fotográfica; 3) água, entrevistas, captura e ajuste das fichas na mesa; 4) espécies e relatório.
-- **Falta o dono decidir**: conta própria para a equipe; equipe vê os registros dos colegas; conferência só pelo gestor da UC e por quem analisa; dado de observação fica com o pesquisador
-  até o relatório; entrevista sem nome.
+
+**Decisões do dono**
+1. A equipe entra com **conta própria**, ligada à pesquisa pelo código que o responsável mostra e pelo CPF que está no pedido.
+2. A equipe **vê os registros dos colegas**, só daquela pesquisa. Cada um corrige o que fez; o responsável corrige tudo.
+3. No app, **conferir credencial é só do gestor da UC e de quem analisa o pedido**. O resto do DEUC acompanha pelo computador.
+4. O dado de observação fica com o pesquisador até o relatório: a SEMA vê a quantidade e a área.
+5. Entrevista sem nome: só um código, sem CPF, foto nem ponto da casa.
+
+| Etapa | Entrega | Situação |
+|---|---|---|
+| 1 | Cada um vê o que é seu, em todas as etapas, com de quem é a vez e o prazo; entrada da equipe; conferência em aba própria | Pronta (455, 456, app 1.2.0). Falta publicar |
+| 2 | Fichas de parcela, trilha e armadilha fotográfica | Espera um "sim" e o DEBIO conferir os campos |
+| 3 | Água, entrevistas, captura e ajuste das fichas na mesa | Depois da 2 |
+| 4 | Espécies e relatório | Depois da 3 |
 
 ## Acesso aos estudos publicados
 

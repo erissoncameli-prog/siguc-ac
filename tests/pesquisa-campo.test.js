@@ -43,6 +43,7 @@ async function abrirApp(page, { pacote = PACOTE, erros = {}, qr = null, busca = 
     if (qr) { window.BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code'] } async detect() { return [{ rawValue: qr }] } }; navigator.mediaDevices.getUserMedia = async () => new MediaStream() }
   }, [pacote, erros, qr])
   await page.goto(`${BASE}/pages/pesquisa-campo.html${busca}`)
+  if (busca) { await expect(page.locator('#login-convite')).toBeVisible(); await foto(page, 'login-convite') } else await expect(page.locator('#login-convite')).toBeHidden()
   await page.locator('#login-email').fill('p@x.invalid'); await page.locator('#login-senha').fill('x'); await page.locator('#btn-login').click()
   await expect(page.locator('#pin-dica')).toContainText('Crie um PIN')
   await pin(page); await expect(page.locator('#pin-dica')).toContainText('de novo'); await pin(page)
