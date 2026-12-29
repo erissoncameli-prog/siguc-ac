@@ -12,7 +12,7 @@
   **Só o dono pode**: dizer quem participa da comissão, perguntar à DAF se ela precisa de portaria e testar a câmera num celular de verdade.
 - **Alertas e focos no mapa, 3ª etapa (29/12, na `main` com o "sim" do dono)**: painel de Alertas do Catálogo e Resumo refeitos no formato das outras telas. Regra no `CLAUDE.md`. Sem migration e
   sem app de campo. A coleta de focos foi consertada e 2026 recarregado pela outra sessão (item abaixo); aqui só se conferiu: de 10 a 14/09 o Suomi NPP tem 1.562 focos no banco, o mesmo que na NASA.
-- **Imagens da NASA e janela Nova camada no mapa (29/12, no ramo `claude/vigilant-hypatia-soj5wv`, ESPERA o "sim" do dono)**: foto, focos e temperatura do solo de qualquer dia desde 2000 voltaram a carregar; os anos
+- **Imagens da NASA e janela Nova camada no mapa (29/12, na `main` com o "sim" do dono)**: foto, focos e temperatura do solo de qualquer dia desde 2000 voltaram a carregar; os anos
   até 2016 da Linha do Tempo usam o mosaico do INPE; o dia conta os focos dele mesmo. Nova camada refeita, com aviso de coluna com dado de pessoa. Regra no `CLAUDE.md`. Sem migration e sem app de campo.
   O ambiente da nuvem ganhou acesso a `gibs.earthdata.nasa.gov`, com o "sim" do dono. **Fica com o visual antigo**: a barra da Linha do Tempo e os painéis do Catálogo de áreas, bacias e brigadas.
 - **Focos de calor corrigidos (29/12, na `main` com o "sim" do dono)**: a coleta diária perdia a tarde do dia mais antigo, todo dia. A temporada de 2026 mostrava 1.390 focos e teve **19.285** (2025: 14.527).
