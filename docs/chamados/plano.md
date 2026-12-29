@@ -77,6 +77,21 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 - Dá para comparar por quem atendeu, com prazo e nota de cada pessoa. É dado de desempenho de servidor: o dono foi avisado e manteve (29/12/2026).
 - O relatório não leva quem pediu nem o texto do pedido, só o número do chamado.
 
+## Etapa 4: proposta (29/12/2026, esperando o "sim" do dono; nada programado)
+
+O Patrimônio (470) já faz a entrega com termo, a devolução, o conserto e a baixa. Conferido no código, o que falta entre ele e os chamados:
+
+| Falha | Proposta |
+|---|---|
+| Computador no conserto do Patrimônio continua "Em uso" na TI, e chamado "na assistência" não registra conserto lá (`_pat_modulo_marcar` não conhece `ti_equipamentos`) | Um registro só: a TI manda para a assistência de dentro do chamado (para onde, o que fazer, volta prevista) e vale nos dois; a volta também |
+| A garantia só aparece dentro da ficha do equipamento | Aviso no chamado de equipamento na garantia, e no sino da TI 60 dias antes de ela acabar |
+| A baixa de computador não pergunta pelos dados gravados nele | A TI confirma que os dados foram apagados (quem e quando); sem isso a baixa por doação, leilão, devolução ou sem uso não anda. Furto e extravio ficam fora |
+| O pedido de equipamento novo termina só em texto | A TI escolhe o bem entregue, o chamado fica ligado a ele e o gestor do patrimônio recebe o termo pronto para mandar |
+
+Regra que muda: a TI passa a registrar saída e volta de conserto dos bens de informática, o que hoje é só do gestor do patrimônio, que recebe o aviso.
+Fica para depois de alguns meses de uso: revisão preventiva com data marcada e a lista do que vale a pena trocar (idade, chamados, consertos).
+A conferência anual fica na etapa 5 do Patrimônio, com a câmera, para todos os bens de uma vez: não fazer uma segunda só da TI.
+
 ## O que falta do dono
 
 1. Registrar quem chefia a DITEC, em Estrutura Organizacional, com a conta dessa pessoa: chefe cadastrado como servidor sem conta aparece no organograma, mas não atende. Até lá, só o Super Admin atende e recebe os avisos.
