@@ -1,4 +1,4 @@
-// O Patrimônio nas telas dos módulos: Frota, Biomonitor, Brigadas e Água. Prefixo pmo. Migration 466.
+// O Patrimônio nas telas dos módulos: Frota, Biomonitor, Brigadas e Água. Prefixo pmo. Migration 467.
 // O bem é cadastrado uma vez, no Patrimônio. Aqui a tela mostra o que chegou de lá para completar, trava o que vem do bem e diz quem responde por ele.
 // Precisa só de js/lista-detalhe.js. Sem resposta do banco, PMO fica vazio e a tela funciona como sempre.
 

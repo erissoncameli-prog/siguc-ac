@@ -1,4 +1,4 @@
--- 466 — Patrimônio, etapa 3: equipamentos da Frota, do Biomonitor, das Brigadas e da Água apontam para o bem.
+-- 467 — Patrimônio, etapa 3: equipamentos da Frota, do Biomonitor, das Brigadas e da Água apontam para o bem.
 -- Plano em docs/patrimonio/plano.md. Precisa da 463. Rodar de novo não muda nada.
 --
 -- O Patrimônio diz o que é o bem, de onde veio e quem responde por ele. O dia a dia (placa, viagem, retirada no aplicativo, brigada, coleta) continua no módulo.
@@ -236,7 +236,7 @@ DECLARE d text := pg_get_functiondef(f); n int;
 BEGIN
   IF position(para IN d) > 0 THEN RETURN; END IF;
   n := (length(d) - length(replace(d, de, ''))) / length(de);
-  IF n <> 1 THEN RAISE EXCEPTION '466: % não é a que esta migration conhece (trecho achado % vezes)', f, n; END IF;
+  IF n <> 1 THEN RAISE EXCEPTION '467: % não é a que esta migration conhece (trecho achado % vezes)', f, n; END IF;
   EXECUTE replace(d, de, para);
 END $$;
 SELECT pg_temp.trocar('_pat_linha(pat_bens, text)', $a$'pedido', b.pedido,$a$, $a$'pedido', b.pedido, 'uso', _pat_uso(b.id, b.modulo),$a$);
@@ -276,5 +276,5 @@ END $$;
 -- ── LGPD: a ficha do bem passa a mostrar quem retirou no aplicativo ──
 UPDATE lgpd_tratamentos SET tabelas = tabelas || ARRAY['pat_fora'], categorias_titulares = categorias_titulares || ARRAY['monitores e motoristas que retiram o bem no dia a dia'],
   categorias_dados = categorias_dados || ARRAY['quem retirou e devolveu o equipamento no aplicativo, e o problema que avisou'],
-  observacoes = observacoes || ' Migration 466: a ficha do bem lê as retiradas do Biomonitor e a viagem em andamento da Frota; nada é copiado.'
+  observacoes = observacoes || ' Migration 467: a ficha do bem lê as retiradas do Biomonitor e a viagem em andamento da Frota; nada é copiado.'
 WHERE codigo = 'TRAT-031' AND NOT 'pat_fora' = ANY (tabelas);

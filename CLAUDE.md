@@ -6493,7 +6493,7 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
-## Regra do sistema — Patrimônio (migrations 463 e 466, 29/12/2026)
+## Regra do sistema — Patrimônio (migrations 463 e 467, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nota, valor, fornecedor, série e nome reais só no banco.** Os testes usam dado inventado.
 - Nenhuma tabela `pat_*` nem `projetos_institucionais` tem policy ou GRANT: tudo por função, erro `patrimonio: texto`. **Quem vê** = `_pat_papel` e **quem vê valor** =
@@ -6508,7 +6508,7 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
 - Bucket privado `patrimonio`, `<id da entrada ou do bem>/<uuid>`. Nota e fotos sobem antes, na pasta da entrada; o id nasce no navegador e repetir o envio não duplica.
 - Telas: `pages/patrimonio.html` (`js/patrimonio-tela.js`, `-entrada.js`, `-arquivos.js`, regras puras em `js/patrimonio.js`) e `pages/meus-bens.html` (`js/patrimonio-meus.js`, prefixo `pam`).
   Dentro do Fundo Amazônia (aba Bens) e do ASL: `js/patrimonio-projeto.js`; sem acesso ou sem rede, a tela do projeto continua inteira.
-- **Equipamento dos módulos aponta para o bem** (466): `bem_id` em `frota_veiculos`, `biomonitor_equipamentos`, `equipamentos_brigada` e `agua_equipamentos`. O gestor separa
+- **Equipamento dos módulos aponta para o bem** (467): `bem_id` em `frota_veiculos`, `biomonitor_equipamentos`, `equipamentos_brigada` e `agua_equipamentos`. O gestor separa
   (`pat_bens.modulo`; veículo já nasce separado para a Frota) e quem cuida do módulo completa na tela dele. Os quatro cadastros são lidos por uma visão só, `pat_registros`.
   - **O que é do bem vem do bem**: marca, modelo, série e data da compra são copiados por gatilho (`_pat_registro_antes`) a cada gravação. A tela trava esses campos (`pmoCampos`); mudar é na
     ficha do bem. Coluna nova que venha do bem entra no gatilho e em `PMO_VEM`.

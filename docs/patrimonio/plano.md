@@ -7,7 +7,7 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 |---|---|---|
 | 1 | Cadastro pela nota fiscal, ligação com projetos, o que foi comprado e não tem ficha, etiquetas com QR, relação para a prestação de contas | no ar desde 29/12/2026 |
 | 2 | Entrega, empréstimo e devolução com senha, Meus bens, avisos no sino | no ar desde 29/12/2026 |
-| 3 | Equipamentos do Biomonitor, das Brigadas, da Água e veículos da Frota ligados ao Patrimônio | pronta no ramo, esperando o "sim" para ir ao ar |
+| 3 | Equipamentos do Biomonitor, das Brigadas, da Água e veículos da Frota ligados ao Patrimônio | no ar desde 29/12/2026 |
 | 4 | Ocorrência, conserto e baixa | a fazer, com novo "sim" |
 | 5 | Inventário (conferir tudo com a câmera) | a fazer, com novo "sim" |
 
@@ -61,6 +61,6 @@ apresentada antes de programar; o dono aprovou "pode fazer as etapas 1 e 2 junta
 
 ## Para colocar no ar
 
-1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463 já está aplicada; a da etapa 3 é a 466.
+1. Aplicar a migration da etapa antes das telas (as telas novas chamam as funções dela). A 463 e a 467 já estão aplicadas.
 2. Conferir as funções e o caminho inteiro numa transação desfeita, com contas de verdade.
 3. Juntar à `main`. Nenhum app de campo muda de versão.
