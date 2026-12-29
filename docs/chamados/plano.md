@@ -26,7 +26,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 - **Um cadastro de bens só**: o do Patrimônio (migration 463), feito no mesmo dia por outra sessão. A TI tem a ficha técnica (configuração, onde está, o que já foi consertado), que se liga ao
   bem pela plaqueta ou pela série e lê de lá nome, setor e responsável. Existe à parte porque o Patrimônio começa vazio e só recebe bem com foto, valor e gestor credenciado; a
   TI precisa atender hoje o computador que ainda não está lá. Chamado e equipamento são N para N.
-- **Acesso**: cada pessoa vê os seus, a chefia os do setor, a TI todos; anotação interna só a TI. Tudo por função no banco, como em Tarefas.
+- **Acesso**: cada pessoa vê os seus, a chefia os do setor, quem atende todos; anotação interna só quem atende. Tudo por função no banco, como em Tarefas.
 - **Reaproveita**: `js/lista-detalhe.js`, `js/pagina-qr.js`, `js/qr-scanner.js`, `js/etiqueta-termica.js`, `js/foto-otimizar.js`, sino, dias úteis (`_tarefa_dia_util`), setor e chefia do organograma.
 - **Não é um tipo de Tarefa**: lá só a chefia passa tarefa a outro setor, e não há prazo em horas nem pedido sem conta.
 - Página sem conta grava nome e telefone: tratamento novo no registro da LGPD.
@@ -34,13 +34,15 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 ## Etapas (cada uma só vai ao ar com o "sim" do dono)
 
 1. Equipamento e chamado: cadastro, importação, abrir, fila, ficha, fases, prazos, conversa, fotos, sino.
-2. QR Code: etiqueta, página sem conta, leitura pela câmera.
+2. QR Code: etiqueta, página sem conta, leitura pela câmera. **Pronta no ramo, fora do ar.**
 3. Painel e relatórios: indicadores, nota, PDF e Excel.
 4. Vida do equipamento: entrega com termo, devolução, manutenção, garantia, conferência anual.
 
 ## Decisões do dono (29/12/2026)
 
 1. **A TI é a DITEC** (Divisão de Tecnologia da Informação, DAF), confirmado pelo dono. A DITINF (CIGMA) não atende chamados. Trocar é uma linha em `modulo_unidades`.
+   - **Quem atende** (pedido do dono, 29/12): só o responsável pela DITEC e o Super Admin; todos os outros pedem. O substituto designado, dentro do prazo, conta como responsável. Quem trabalha na DITEC sem chefiar pede, mas não atende.
+   - **Menu**: Administrativo › Tecnologia da Informação.
 2. Cadastro pronto para todos os bens, começando por TI: atendido pelo Patrimônio.
 3. Pedido sem conta pelo QR Code: sim (etapa 2).
 4. Prazos da lista acima: aceitos.
@@ -55,9 +57,17 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 - Reabrir vale até 30 dias depois de encerrado, e o prazo recomeça.
 - Da planilha entram só os itens de informática, a menos que se marque o contrário, e ela nunca troca o que a TI já escreveu.
 
+## Etapa 2: o que decidi e o dono pode mudar
+
+- Um equipamento, um adesivo: o do Patrimônio também abre a página de ajuda. A TI imprime o dela para o que ainda não está no Patrimônio.
+- Sem conta, a pessoa deixa nome e telefone ou ramal, não manda foto e não pede equipamento novo. Foto exigiria abrir o armazenamento a visitantes.
+- Ela não recebe aviso: acompanha por um link, que vale até 30 dias depois de encerrado. Quem atende liga ou manda o link.
+- Limites contra abuso: 3 pedidos abertos por equipamento, 30 por hora no total e 40 mensagens por chamado.
+- "Todos os usuários" inclui brigadista, biólogo e validadores. Ficou de fora só o pesquisador externo, que não é da Secretaria.
+
 ## O que falta do dono
 
-1. Registrar quem trabalha e quem chefia a DITEC, em Estrutura Organizacional. Até lá, só o Super Admin atende e recebe os avisos.
+1. Registrar quem chefia a DITEC, em Estrutura Organizacional. Até lá, só o Super Admin atende e recebe os avisos.
 2. Dizer o expediente da TI.
 3. Um exemplo da planilha que o sistema de patrimônio do Estado exporta. A importação já reconhece os nomes de coluna mais comuns e deixa corrigir na tela.
 
@@ -66,3 +76,10 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 1. Migration 466 aplicada em seis partes (`466_chamados_ti_1` a `_6`), por causa do tamanho. As 57 funções e as colunas de produção foram comparadas com as do banco de teste: iguais.
 2. Caminho inteiro conferido com contas de verdade numa transação desfeita, com uma pessoa posta na DITEC só ali. A numeração foi devolvida ao começo.
 3. Nenhum app de campo mudou de versão.
+
+## Para colocar a etapa 2 no ar
+
+1. Conferir se o número 468 continua livre e aplicar `468_chamados_qr.sql` (depende da 466).
+2. Conferir numa transação desfeita: o visitante pede, a TI responde, o visitante confirma; quem não chefia a DITEC não atende.
+3. Juntar à `main`. O app Pesquisa em campo sobe da 8 para a 9 (só o leitor de QR mudou). Nenhum APK.
+4. A tela antiga funciona com o banco novo; a nova, não funciona com o banco antigo. Por isso o banco vai primeiro.

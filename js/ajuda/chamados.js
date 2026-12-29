@@ -3,7 +3,7 @@
   const { aba, ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
   const LISTA = aba('chm', 'chamados'), FICHA = ficha('chml', 'chm-ficha'), NOVO = { ...nova('chm', '#chm-a-titulo'), abrir: '[data-chm="abrir"]' }
   const CHEGOU = { ...FICHA, abrir: '.imt-grupo:has([data-imt-grupo="chegou"]) .imt-abre' }
-  const EQUIP = aba('chm', 'equipamentos'), EQ_NOVO = { ...nova('che', '#che-tipo'), abrir: '[data-che="novo"]' }, PLANILHA = { ...nova('che', '#che-arq'), abrir: '[data-che="planilha"]', janela: '.imt-janela label:has(#che-arq)' }
+  const EQUIP = aba('chm', 'equipamentos'), EQ_FICHA = ficha('chel', 'che-ficha'), EQ_NOVO = { ...nova('che', '#che-tipo'), abrir: '[data-che="novo"]' }, PLANILHA = { ...nova('che', '#che-arq'), abrir: '[data-che="planilha"]', janela: '.imt-janela label:has(#che-arq)' }
   const SO_TI = '[data-modo="equipamentos"]'
 
   SigucAjuda.registrar({ telas: {
@@ -16,17 +16,19 @@
         { titulo: 'Conversa', alvo: '#chm-comentar', dentro: FICHA, texto: 'Escreva para a TI aqui, com foto se ajudar. A resposta chega no sino.' },
         { titulo: 'Quem decide que acabou', texto: 'Você. A TI avisa que resolveu e você confirma e dá uma nota. Sem resposta em 5 dias úteis, o chamado encerra sozinho. Se o problema voltar, use **Reabrir** em até 30 dias.' },
         { titulo: 'Equipamento novo', texto: 'Compra e troca passam primeiro pela chefia do setor. Conserto vai direto para a TI.' },
-        { titulo: 'Quem vê', texto: 'Você, a chefia do seu setor e a TI. O que a TI marca com **Só a TI vê** não aparece para mais ninguém.' },
+        { titulo: 'Quem vê', texto: 'Você, a chefia do seu setor e quem atende. O que a TI marca com **Só a TI vê** não aparece para mais ninguém.' },
+        { titulo: 'Quem atende', texto: 'O responsável pela DITEC, o substituto dele e o Super Admin. Todos os outros pedem e acompanham.' },
+        { titulo: 'O adesivo com QR Code', texto: 'Aponte a câmera do celular para o adesivo do equipamento e peça ajuda na hora, mesmo sem conta. Quem pede assim acompanha por um link.' },
         { titulo: 'Equipamentos (só a TI)', alvo: '#chel-grupos', dentro: EQUIP, texto: 'A ficha de cada computador, impressora ou roteador: configuração, onde está e o que já foi consertado. O que está no Patrimônio aparece aqui sozinho.' },
       ],
       palavras: ['plaqueta', 'prioridade_ti', 'expediente_ti'],
       guias: [
-        { slug: 'chamado-abrir', titulo: 'Pedir ajuda à TI', icone: 'plus', versao: 1, passos: [
+        { slug: 'chamado-abrir', titulo: 'Pedir ajuda à TI', icone: 'plus', versao: 2, passos: [
           { titulo: 'Comece aqui', alvo: '[data-chm="abrir"]', dentro: LISTA, acao: 'clique', texto: 'Um pedido por problema: fica mais fácil acompanhar.', faca: 'clique em **Abrir chamado**.' },
           { titulo: 'Sobre o que é', alvo: '.chm-cats', dentro: NOVO, texto: 'Escolha o assunto. Na dúvida, use **Outro assunto**: a TI ajusta.' },
           { titulo: 'O que está acontecendo', alvo: '#chm-a-titulo', dentro: NOVO, acao: 'escrever', texto: 'Uma frase curta, do jeito que você contaria por telefone.', faca: 'escreva o que está acontecendo.' },
           { titulo: 'Mostre o problema', alvo: '.chm-form .chm-anexar label', dentro: NOVO, texto: 'Uma foto da tela ou do aparelho costuma resolver mais rápido que uma explicação longa.' },
-          { titulo: 'Qual equipamento', alvo: '#chm-a-equip', dentro: NOVO, texto: 'Marque o seu, se ele aparecer, ou digite o número da **plaqueta** colada nele. Não achou? Pode seguir sem isso.' },
+          { titulo: 'Qual equipamento', alvo: '#chm-a-equip', dentro: NOVO, texto: 'Marque o seu, se ele aparecer, ou digite o número da **plaqueta** colada nele. No celular, dá para **ler o QR Code** do adesivo. Não achou? Pode seguir sem isso.' },
           { titulo: 'As duas perguntas', alvo: '.chm-seg', dentro: NOVO, texto: 'Se impede o trabalho e quem é afetado. É daí que sai a prioridade e o prazo.' },
           { titulo: 'Agora é com você', alvo: SALVAR, dentro: NOVO, texto: 'Confira e clique em **Abrir chamado**.', nota: 'O guia não envia por você. Para desistir, feche no X.' },
         ] },
@@ -50,6 +52,11 @@
           { titulo: 'Com quem está', alvo: '#che-pessoa', dentro: EQ_NOVO, texto: 'A pessoa vai ver o equipamento na lista dela ao abrir um chamado.' },
           { titulo: 'Configuração', alvo: '#che-config', dentro: EQ_NOVO, texto: 'Processador, memória, disco e sistema. Pode completar depois.' },
           { titulo: 'Agora é com você', alvo: SALVAR, dentro: EQ_NOVO, texto: 'Confira e clique em **Cadastrar**.', nota: 'O guia não cadastra por você. Para desistir, feche no X.' },
+        ] },
+        { slug: 'chamado-etiqueta', titulo: 'Colar o QR Code nos equipamentos', icone: 'qr', versao: 1, soMostrar: true, requer: SO_TI, passos: [
+          { titulo: 'Escolha os equipamentos', alvo: '#chel-grupos', dentro: EQUIP, texto: 'Use a busca e os filtros para separar um setor ou um tipo. No computador, o botão **Etiquetas**, acima da lista, faz a folha com tudo o que está na tela.' },
+          { titulo: 'Ou só a de um', alvo: '[data-imt-acao="etiqueta"]', dentro: EQ_FICHA, texto: 'Na ficha do equipamento. Escolha o tamanho do adesivo e imprima em tamanho real. A etiqueta não diz com quem ele está.' },
+          { titulo: 'O que acontece depois', texto: 'Quem apontar a câmera do celular cai numa página simples, conta o problema e deixa nome e telefone. O chamado chega na sua fila marcado como **pelo QR Code**. Essa pessoa não recebe aviso: ligue ou mande o link do chamado.' },
         ] },
         { slug: 'chamado-planilha', titulo: 'Trazer a planilha de bens', icone: 'upload', versao: 1, soMostrar: true, requer: SO_TI, passos: [
           { titulo: 'Para começar o cadastro', alvo: '[data-che="planilha"]', dentro: EQUIP, texto: 'Se o sistema do Estado exporta os bens em planilha, não é preciso digitar um por um.' },

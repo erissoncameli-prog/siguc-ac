@@ -71,7 +71,7 @@ test('grupo da página ativa nasce aberto; os demais, fechados', async ({ page }
   await expect(page.locator('a.nav-item.ativo > span:last-child')).toHaveText('Agenda de Viagens');
 });
 
-test('superbloco "Administrativo" cerca Frota e Patrimônio; "Diretoria Técnica" cerca os 4 outros', async ({ page }) => {
+test('superbloco "Administrativo" cerca Frota, TI e Patrimônio; "Diretoria Técnica" cerca os 4 outros', async ({ page }) => {
   await montarSidebar(page, 'dashboard');
 
   const rotulos = await page.evaluate(() => {
@@ -93,7 +93,7 @@ test('superbloco "Administrativo" cerca Frota e Patrimônio; "Diretoria Técnica
   expect(ordem).toEqual([
     'principal', 'socio', 'projetos',
     'super:Diretoria Técnica', 'gestao', 'biomonitor', 'derhqa',
-    'super:Administrativo', 'frota', 'patrimonio',
+    'super:Administrativo', 'frota', 'ti', 'patrimonio',
     'sistema',
   ]);
 });
@@ -291,7 +291,7 @@ test('DEUC e Brigadas têm permissões separadas; o mapa e as unidades continuam
 // Decisões do dono, 29/12/2026: telas parecidas juntas, mapa e unidades no DEUC, nome novo do grupo do Biomonitor
 test('Principal só tem o que é de todos os setores; o mapa abre o grupo DEUC; Coordenadoria de Biodiversidade', async ({ page }) => {
   await montarSidebar(page, 'mapa', { perfil: 'super_admin' });
-  await expect(page.locator('.nav-grupo[data-grupo="principal"] .nav-item > span:last-child')).toHaveText(['Visão Geral', 'Tarefas e Reuniões', 'Chamados de TI', 'Pulso da Equipe', 'Organograma']);
+  await expect(page.locator('.nav-grupo[data-grupo="principal"] .nav-item > span:last-child')).toHaveText(['Visão Geral', 'Tarefas e Reuniões', 'Pulso da Equipe', 'Organograma']);
   await expect(page.locator('.nav-grupo[data-grupo="gestao"]')).toHaveClass(/aberto/);
   await expect(page.locator('a.nav-item.ativo > span:last-child')).toHaveText('Mapa das UCs');
   await expect(page.locator('.nav-grupo[data-grupo="biomonitor"] .nav-section')).toHaveText('Coordenadoria de Biodiversidade');
@@ -397,4 +397,13 @@ test('subgrupo colapsa por grid-template-rows e lembra a escolha, como o grupo',
 
   const salvo = await page.evaluate(() => JSON.parse(localStorage.getItem('siguc_nav_grupos') || '{}'));
   expect(salvo.agua).toBe(true);
+});
+
+test('Tecnologia da Informação: toda conta com acesso solicita e acompanha; sem acesso, o grupo some', async ({ page }) => {
+  await montarSidebar(page, 'chamados');
+  await expect(page.locator('.nav-grupo[data-grupo="ti"] .nav-item > span:last-child')).toHaveText(['Solicitar chamado', 'Chamados de TI']);
+  await expect(page.locator('.nav-grupo[data-grupo="ti"] .nav-item').first()).toHaveAttribute('href', '../pages/chamados.html?abrir=1');
+  await expect(page.locator('.nav-grupo[data-grupo="ti"] .nav-item.ativo > span:last-child')).toHaveText('Chamados de TI');
+  await montarSidebar(page, 'dashboard', { perfil: 'tecnico', permissoes: { chamados: 'sem_acesso' } });
+  await expect(page.locator('.nav-grupo[data-grupo="ti"]')).toHaveCount(0);
 });

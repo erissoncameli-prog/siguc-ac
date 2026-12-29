@@ -1,4 +1,4 @@
-// O que as páginas abertas por QR Code, sem conta, têm em comum: Pulso da Equipe e lista de presença. Prefixo pr.
+// O que as páginas abertas por QR Code, sem conta, têm em comum: Pulso da Equipe, lista de presença e ajuda da TI. Prefixo pr.
 // Sem supabase-js e sem registro de uso: cada página pede ao banco só as funções públicas dela.
 
 const prEsc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

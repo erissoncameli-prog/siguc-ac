@@ -5,6 +5,9 @@
 
 ## Estado atual — 29/12/2026
 
+- **Chamados de TI, etapa 2 (29/12, pronta no ramo `claude/ecstatic-mendel-zxh9p9`, FORA do ar, esperando o "sim" do dono)**: adesivo com QR Code, página para pedir ajuda sem conta e acompanhar por link, leitor
+  de QR na mesa e folha de etiquetas. No mesmo pacote, a pedido do dono: Chamados de TI foi para Administrativo › Tecnologia da Informação, todos pedem e só atendem o responsável pela DITEC e o Super Admin.
+  **Migration 468 NÃO aplicada**; o banco vai antes da tela. Passos em `docs/chamados/plano.md`.
 - **Chamados de TI, etapa 1 (29/12, na `main` com o "sim" do dono)**: abrir chamado, fila da TI, fases com hora, prazo no expediente, conversa com foto, aprovação da chefia para
   equipamento novo, cadastro de equipamentos (ligado ao Patrimônio) e importação de planilha. Menu Principal › Chamados de TI. **Migration 466 JÁ aplicada** (seis partes) e conferida
   com contas de verdade numa transação desfeita. **A TI é a DITEC**, confirmado. Nenhum app de campo mudou de versão.
