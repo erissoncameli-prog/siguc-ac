@@ -115,7 +115,7 @@ async function rhBoletimMontarPdf(b, ctxDados, cab, protocolo) {
     })
   }
 
-  // ── Focos de calor (automático — FIRMS + PIP por município) ──────
+  // ── Focos de calor (automático — rh_boletim_focos) ────────────────
   const focosMensal = ctxDados.focosMensal
   const focosAnual = ctxDados.focosAnual
   if (focosMensal || focosAnual) {
@@ -140,7 +140,7 @@ async function rhBoletimMontarPdf(b, ctxDados, cab, protocolo) {
         })
       }
     }
-    _agpdfParagrafo(ctx, RH_BOLETIM_FOCOS.texto, { muted: true })
+    _agpdfParagrafo(ctx, RH_BOLETIM_FOCOS_FONTE, { muted: true })
   }
 
   // ── Risco de fogo — estado e UCs ─────────────────────────────────

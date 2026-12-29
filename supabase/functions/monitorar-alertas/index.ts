@@ -79,7 +79,7 @@ async function bdqFocosAcre(): Promise<any[]> {
 // ── Busca FIRMS (focos de calor) ────────────────────────────
 
 async function buscarFIRMS(): Promise<any[]> {
-  const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${FIRMS_KEY}/VIIRS_SNPP_NRT/${ACRE_BBOX}/1`
+  const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${FIRMS_KEY}/VIIRS_NOAA20_NRT/${ACRE_BBOX}/1`
   const res = await fetch(url)
   if (!res.ok) throw new Error(`FIRMS HTTP ${res.status}`)
   const csv = await res.text()
@@ -126,7 +126,7 @@ async function buscarBDQueimadas(): Promise<any[]> {
 // ── Diagnóstico das fontes (dry-run: testa sem inserir) ─────
 
 async function checarFIRMS() {
-  const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${FIRMS_KEY}/VIIRS_SNPP_NRT/${ACRE_BBOX}/1`
+  const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${FIRMS_KEY}/VIIRS_NOAA20_NRT/${ACRE_BBOX}/1`
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
     const txt = await res.text()

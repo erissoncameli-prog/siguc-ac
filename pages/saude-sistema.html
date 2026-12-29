@@ -273,6 +273,20 @@ function formatarUptime(seg) {
   return `${m}m`;
 }
 
+// ── Satélites dos focos de calor (migration 471). A coleta diária confere e avisa no sino; aqui é a situação de cada um ──
+const diaBR = d => String(d).slice(0, 10).split('-').reverse().join('/');
+async function carregarSatelites() {
+  const { data, error } = await db.rpc('focos_satelites_situacao');
+  if (error || !data?.length) return;
+  document.getElementById('saude-satelites-card').hidden = false;
+  document.getElementById('saude-satelites').innerHTML = data.map(s => {
+    const [cor, rotulo] = s.encerrado_em ? ['load', 'Aposentado'] : s.parado ? ['fora', 'Parado'] : ['ok', 'Em dia'];
+    const texto = s.encerrado_em ? `Último dia: ${diaBR(s.encerrado_em)}. ${s.nota || ''}`
+      : `Dados da NASA até ${s.ultimo_dia ? diaBR(s.ultimo_dia) : 'data desconhecida'} · última coleta certa em ${s.coletado_em ? quando(s.coletado_em) : 'data desconhecida'}${s.erro ? ' · ' + s.erro : ''}`;
+    return `<div class="saude-linha"><span class="saude-dot st-${cor} saude-dot-parado"></span><span class="saude-nome">${esc(s.nome)}<small>${esc(texto)}</small></span><span class="saude-pill pill-${cor}">${rotulo}</span></div>`;
+  }).join('');
+}
+
 // ── Erros dos aplicativos de campo (migration 411; quem envia é js/app-erros.js) ──
 const APP_NOME = { frota: 'Frota', brigadas: 'Brigadas', biomonitor: 'Biomonitor', agua: 'Água', socio: 'Socioeconômico', projetos: 'Projetos', pesquisa: 'Pesquisa' };
 const conta = (n, um, varios) => `${formatNum(n)} ${Number(n) === 1 ? um : varios}`;
@@ -359,6 +373,14 @@ function alternarAuto(ativo) {
         </div>
       </div>
 
+      <div class="card" id="saude-satelites-card" hidden>
+        <div class="saude-secao-titulo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/></svg>
+          Satélites dos focos de calor
+        </div>
+        <div id="saude-satelites" class="saude-lista"></div>
+      </div>
+
       <div class="card">
         <div class="saude-secao-titulo">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -381,6 +403,7 @@ function alternarAuto(ativo) {
 
   carregarLogosSidebar();
   carregarErros();
+  carregarSatelites();
   await rodarVerificacoes();
   alternarAuto(true);
 })();
