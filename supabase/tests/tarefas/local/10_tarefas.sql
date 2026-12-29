@@ -28,7 +28,7 @@ DO $$ DECLARE r record; BEGIN
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname ~ '^_?tarefa' AND has_function_privilege('anon', oid, 'EXECUTE')), 'visitante não executa nada');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname LIKE '\_tarefa\_%' AND has_function_privilege('authenticated', oid, 'EXECUTE')), 'peças internas fechadas a quem entrou');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname ~ '^_?tarefa' AND NOT coalesce(array_to_string(proconfig, ',') LIKE '%search_path%', false)), 'search_path fixo em todas');
-  PERFORM ok((SELECT count(*) FROM modulos WHERE chave = 'tarefas') = 1 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-028') = 1 AND (SELECT count(*) FROM tarefa_tipos) = 6, 'rodar duas vezes não duplica');
+  PERFORM ok((SELECT count(*) FROM modulos WHERE chave = 'tarefas') = 1 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-028') = 1 AND (SELECT count(*) FROM tarefa_tipos) = 10, 'rodar duas vezes não duplica');
   PERFORM ok((SELECT array_agg(perfil::text ORDER BY perfil::text) FROM perfil_permissoes_padrao q JOIN modulos m ON m.id = q.modulo_id WHERE m.chave = 'tarefas' AND q.nivel = 'editar')
     = ARRAY['assistente_admin', 'chefe_departamento', 'diretor', 'financeiro', 'gestor', 'gestor_uc', 'secretario', 'super_admin', 'tecnico'], 'aberto a quem trabalha na mesa');
   PERFORM ok((SELECT array_agg(perfil::text || ' ' || q.nivel ORDER BY perfil::text) FROM perfil_permissoes_padrao q JOIN modulos m ON m.id = q.modulo_id WHERE m.chave = 'tarefas' AND q.nivel <> 'editar')
