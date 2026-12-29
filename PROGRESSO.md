@@ -9,6 +9,11 @@
   tela só; Mapa das UCs no grupo DEUC; grupo Biomonitor vira "Coordenação de Biodiversidade". Maquete no artifact "Menu e tela inicial, proposta", com sete decisões.
   Medido em produção: 14 dos 29 quadros das duas telas mostram zero ou uma fatia só (0 ocorrências, 21 de 21 UCs como "criada", 3 pesquisas arquivadas, 6 projetos sem UC); 11 das 22
   contas de mesa veem o mapa e as unidades, mas nenhuma outra tela do DEUC. As duas telas contam ocorrência aberta e crítica de jeitos diferentes. **Não programar antes do "sim".**
+- **Frota: cadastros de teste apagados (29/12, FEITO em produção, a pedido do dono)**: saíram os 5 veículos, os 4 motoristas e a autorização que ligava um ao outro (viagens, abastecimentos
+  e manutenção já tinham saído em 26/12). As contas de usuário dos motoristas continuam. Com novo "sim" do dono, saíram também o contrato 002 e as 6 fontes de recurso.
+  Ficaram as sugestões de peças e o checklist, que são catálogo. **Migration 459 JÁ aplicada**; cópia em `frota_cadastro_copia` (sem acesso pelo app). Voltar: `SELECT _frota_cadastros_desfazer();` e só depois, se for o caso,
+  `SELECT _frota_limpeza_desfazer();`. Teste: `bash supabase/tests/frota/limpeza/rodar.sh` (41). Nenhum app muda de versão.
+  **Falta**: cadastrar as fontes, os contratos, os veículos e os motoristas de verdade (sem contrato não se valida abastecimento); daqui a uns 30 dias, apagar as duas cópias (têm dado pessoal) e as 16 fotos de teste do Storage.
 - **Painel de reuniões (29/12, na `main` com o "sim" do dono)**: página "Reuniões" abaixo de Tarefas, com as seis
   decisões aprovadas: o que pede atenção, gráficos por mês, setor, lotação, gênero, cor e idade, o que saiu das reuniões, tabela, PDF e Excel. Sugestões ao digitar a lotação e projeto da
   reunião (ASL Fase 2, Fundo Amazônia). Regra no `CLAUDE.md`; decisões em `docs/tarefas/plano.md`. Nenhum app de campo muda de versão.
