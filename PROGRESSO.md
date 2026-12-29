@@ -3,8 +3,13 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 28/12/2026
+## Estado atual — 29/12/2026
 
+- **Reuniões, atividades, lista de presença e comunicados no Painel de Tarefas (29/12, no ramo `claude/funny-edison-3je1tn`, AINDA FORA DO AR)**: pedido do dono ("as
+  tarefas têm que gerar reuniões e outras atividades, conforme no DIMA"). Reunião com resposta de quem foi chamado, lembrete no sino, arquivo para o calendário e o que foi
+  decidido; tarefa ou reunião criada a partir de outra; Agenda; presença por QR Code com PDF e Excel; comunicados com ciência. Regras no `CLAUDE.md` e em `docs/tarefas/plano.md`.
+  **Para pôr no ar, com o "sim" do dono**: aplicar as migrations 450, 451 e 452, nesta ordem, conferir e publicar na `main`. Nenhum app de campo muda de versão.
+  Sem e-mail por enquanto (etapa 4): quem é de fora recebe o convite que quem organiza copia e manda.
 - **Pulso e Tarefas abertos a todos os setores, cada um só com o dele (28/12, na `main`, pedido do dono)**: o colega do setor lê e comenta, sem mudar; outro setor não
   vê; só o Super Admin vê tudo, também as tarefas restritas. As 22 contas de mesa entram nos dois. A página do QR diz, antes de responder, quem vai ver o resultado.
   **Migration 449 JÁ aplicada** e conferida: as 69 funções são iguais às testadas e o caminho com contas de verdade passou numa transação desfeita; nada ficou gravado.

@@ -6396,14 +6396,15 @@ Questionário curto e anônimo aberto por QR Code, vindo do DIMA (mesmo autor). 
   mudou quem vê, muda `js/pulso-responder.js` junto, e nunca para questionário que já tem resposta. Evolução mostra um setor por vez.
 - Módulo `pulso`, grupo Principal, aberto a todos os perfis de mesa. Brigadista, monitor e motorista respondem pelo QR, sem tela.
 - Perguntas são dado do questionário (`pulso_ciclos.perguntas`) e travam, com título e prazo, na 1ª resposta. A `chave` liga a mesma pergunta de um mês ao outro.
-- Página do QR (`pages/pulso-responder.html`, `js/pulso-responder.js`): pública, sem supabase-js nem registro de uso; no aparelho fica só um número sorteado.
+- Página do QR (`pages/pulso-responder.html`, `js/pulso-responder.js` sobre `js/pagina-qr.js`): pública, sem supabase-js nem registro de uso; no aparelho fica só um número sorteado.
   Os rótulos da escala são os mesmos de `js/pulso.js` (o teste confere).
-- Mesa: `js/pulso-tela.js` (lista e ficha na peça comum), `pulso-editar.js`, `pulso-qr.js`, `pulso-exportar.js`. Todo arquivo baixado sai de `pulso_exportar`,
+- Mesa: `js/pulso-tela.js` (lista e ficha na peça comum), `pulso-editar.js`, `pulso-exportar.js`; QR em tela cheia por `js/qr-projetar.js` e arquivos por
+  `js/baixar-arquivo.js`, os dois comuns com a lista de presença. Todo arquivo baixado sai de `pulso_exportar`,
   que registra em `pulso_exportacoes`. No PDF, `ctx.linhaModulo` é obrigatório: sem ele o timbre comum escreve "Qualidade da Água".
 - Área clara dentro de janela (`.mesa-ov`): a `.mesa-claro` vai num elemento de DENTRO; na mesma tag, o tema escuro vence e o texto some.
 - Aviso de convite no sino: `sistema` / `pulso_convite` (`meta.pulso_id`). LGPD: TRAT-027.
 
-## Regra do sistema — Painel de Tarefas (migrations 448 e 449, 28/12/2026)
+## Regra do sistema — Painel de Tarefas (migrations 448 a 452, 28 e 29/12/2026)
 Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/tarefas/plano.md`.
 - Nenhuma tabela `tarefa*` tem policy nem GRANT: tudo por função, e o visitante não executa nenhuma. **Quem vê** = `_tarefa_papel_com` (`_tarefa_papel` é o atalho) e **de quem é a vez**
   = `_tarefa_vez`, as únicas contas disso; a tela só desenha o que `tarefas_lista` e `tarefa_detalhe` devolvem (`pode`, `vez`), nunca decide.
@@ -6417,6 +6418,19 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
 - Mesa: `js/tarefas.js` (regras puras), `tarefas-tela.js` (lista, ficha, quadro na peça comum) e `tarefas-form.js`. Aviso no sino: `sistema` / `tarefa_*`
   (`meta.tarefa_id`). LGPD: TRAT-028. As tarefas dos projetos do Mapa (`mapa_projeto_tarefas`) seguem à parte até a etapa 5.
 - `frota-tarefas.html` não é daqui: são os avisos da Frota, e no menu se chama "Avisos do transporte".
+- **Campos por tipo**: `tarefa_tipos.campos` descreve o que o tipo pede e `tarefas.dados` guarda; `_tarefa_dados` confere e a tela desenha dali (`tfCampoTipo`).
+  Tipo novo com campo é linha na tabela, sem mudar a tela. `tarefas.origem_id` liga a atividade à que a gerou.
+- **Reunião é uma tarefa `tipo = 'reuniao'`** (450): quem organiza é o único responsável, quem foi chamado é `observador` com `resposta`, e pode ser de qualquer
+  setor. `a_fazer` quer dizer marcada; só conclui (com o que foi decidido), reabre ou cancela. Hora sempre a do Acre (`dados.dia/hora/ate`, UTC-5). Remarcar
+  pede motivo e zera as respostas. Lembretes no sino por `_tarefa_lembrar`, cron `tarefas-lembretes`, a cada 5 minutos. Fica fora do Quadro; aparece na Agenda.
+- **Lista de presença** (451): uma por reunião, abre 15 minutos antes e fecha 2 horas depois. Página `pages/presenca.html` (`js/presenca-assinar.js`), sem conta: o
+  visitante só executa `presenca_publica` e `presenca_publica_assinar`. **Sexo, cor ou raça e idade ficam em `presenca_perfis`, sem nome, hora nem ligação com a
+  assinatura: não acrescentar coluna que ligue os dois**; só saem em totais, com 5 respostas ou mais. Os valores são os mesmos nas duas telas (o teste confere).
+  Termo de imagem tem versão (`presenca_termos`) e não se edita: texto novo é linha nova. Contato só para quem organiza e a chefia. Baixar passa por `presenca_exportar`.
+- **Comunicados** (452): a chefia envia ao próprio setor, o Super Admin a todos. Enviado não muda; corrigir é outro, ligado por `retifica_id`. Ciência só na plataforma.
+- Mesa das partes novas: `js/tarefas-reuniao.js` (`tr`: ficha, presença, agenda) e `js/tarefas-comunicados.js` (`tc`). Sino: `reuniao_*` e `comunicado_*`.
+  LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
+- Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

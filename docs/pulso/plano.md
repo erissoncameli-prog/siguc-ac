@@ -20,7 +20,7 @@ o dono aprovou "pode iniciar pelo pulso com suas recomendações". **Cada etapa 
    antes: a tarefa só para quem está nela e a chefia, e o resultado do Pulso só para quem criou e os convidados. Nenhum questionário tinha resposta ainda.
 4. No Pulso, muda e encerra quem criou e até 5 pessoas convidadas por ele, do setor ou de fora.
 5. **Brigadistas, monitores e motoristas entram só no Pulso, pelo QR Code.**
-6. Reuniões, presença e comunicados ficam para o fim.
+6. Reuniões, presença e comunicados: adiantados a pedido do dono em 28/12/2026, sem a parte que depende de e-mail. Estão em `docs/tarefas/plano.md`.
 
 ## Pulso: o que mudou em relação ao DIMA, e por quê
 

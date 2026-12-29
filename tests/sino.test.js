@@ -176,7 +176,7 @@ test('para onde cada aviso leva e o "99+"', async ({ page }) => {
       fichaDevolvida: L({ tipo: 'sistema', subtipo: 'ficha_devolvida' }),
       titular: ['super_admin', 'gestor'].map(p => { const antes = appState.perfil; appState.perfil = p; const r = ['solicitacao_titular', 'credenciamento_vencimento'].map(subtipo => L({ tipo: 'sistema', subtipo })); appState.perfil = antes; return r }),
       pulso: L({ tipo: 'sistema', subtipo: 'pulso_convite', pulso_id: 'q1' }),
-      tarefa: L({ tipo: 'sistema', subtipo: 'tarefa_aprovar', tarefa_id: 't1' }), tarefaDoMapa: L({ tipo: 'sistema', subtipo: 'tarefa_projeto', projeto_id: 'p9' }),
+      tarefa: L({ tipo: 'sistema', subtipo: 'tarefa_aprovar', tarefa_id: 't1' }), reuniao: L({ tipo: 'sistema', subtipo: 'reuniao_nova', tarefa_id: 't2' }), reuniaoFora: L({ tipo: 'sistema', subtipo: 'reuniao_fora' }), comunicado: L({ tipo: 'sistema', subtipo: 'comunicado_novo', comunicado_id: 'c1' }), tarefaDoMapa: L({ tipo: 'sistema', subtipo: 'tarefa_projeto', projeto_id: 'p9' }),
       semTela: L({ tipo: 'sistema', subtipo: 'outro' }),
       c5: window.SigucSino.sinoContagem(5), c150: window.SigucSino.sinoContagem(150),
     }
@@ -195,7 +195,7 @@ test('para onde cada aviso leva e o "99+"', async ({ page }) => {
     fichaDevolvida: '../pages/socio-app.html',
     titular: [['../pages/configuracoes.html', '../pages/estrutura-organizacional.html?ver=credenciamentos'], [null, null]],   // só o Super Admin abre o menu Sistema
     pulso: '../pages/pulso.html?item=q1',
-    tarefa: '../pages/tarefas.html?item=t1', tarefaDoMapa: '../pages/mapa.html?projeto=p9',
+    tarefa: '../pages/tarefas.html?item=t1', reuniao: '../pages/tarefas.html?item=t2', reuniaoFora: '../pages/tarefas.html?ver=agenda', comunicado: '../pages/tarefas.html?comunicado=c1', tarefaDoMapa: '../pages/mapa.html?projeto=p9',
     semTela: null,
     c5: '5', c150: '99+',
   })

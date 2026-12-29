@@ -1,5 +1,11 @@
 // ── SIGUC-AC · Layout compartilhado ───────────────────────────
 
+// Ícones só da mesa. Ficam aqui, e não em js/config.js, porque aquele está nos apps de campo: mudar lá pede versão nova de todos eles.
+if (typeof BICON_PATHS !== 'undefined') Object.assign(BICON_PATHS, {
+  calendar:     '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  megaphone:    '<path d="M3 11v3a1 1 0 0 0 1 1h3l8 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M19 9a4 4 0 0 1 0 7"/>',
+});   // o ponto e vírgula é preciso: a linha de baixo começa com parêntese
+
 (function(){
   if (!document.querySelector('link[href*="sidebar.css"]')) {
     const link = document.createElement('link');
