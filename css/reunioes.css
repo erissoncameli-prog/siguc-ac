@@ -29,7 +29,7 @@ body.mesa .re-cx { min-width: 0; padding: 16px 18px; } .re-cx h3 { margin: 0; fo
 .re-seg { display: inline-flex; max-width: 100%; margin: 0 0 8px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); overflow: hidden; }
 .re-seg button { min-height: 34px; padding: 0 12px; border: 0; background: none; color: var(--txt-2); font: 500 13px var(--font-sans); cursor: pointer; } .re-seg button:hover { color: var(--txt); } .re-seg [aria-pressed="true"] { background: var(--txt); color: var(--sup); }
 .re-seg button:focus-visible { outline-offset: -3px; }
-.re-colunas { display: flex; align-items: flex-end; gap: 4px; } .re-colunas li { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--txt-2); white-space: nowrap; }
+.re-colunas { display: flex; align-items: flex-end; gap: 4px; } .re-cx:has(> .re-colunas) { display: flex; flex-direction: column; } .re-cx > .re-colunas { margin-top: auto; } .re-colunas li { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--txt-2); white-space: nowrap; }
 .re-colunas b { font-weight: 650; color: var(--txt); font-variant-numeric: tabular-nums; } .re-colunas i { width: min(32px, 74%); border-radius: 4px 4px 0 0; background: var(--re-barra); } .re-colunas span { min-height: 38px; padding-top: 4px; line-height: 1.35; border-top: 1px solid var(--lin-forte); width: 100%; text-align: center; }
 
 .re .re-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; font-size: 12.5px; color: var(--txt-2); } .re-legenda i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }

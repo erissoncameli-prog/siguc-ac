@@ -20,7 +20,7 @@ async function chamados(page, { quem = 'ti', largura = 1366, altura = 860, tema 
   await page.route('**/*', r => new URL(r.request().url()).origin === new URL(BASE).origin ? r.continue() : r.abort())
   await page.addInitScript(eu => { window.__USUARIO_TESTE = { id: eu, nome_completo: 'Pessoa de Teste', email: 'teste@exemplo.invalid', perfil: 'tecnico', ativo: true } }, QUEM[quem])
   await page.addInitScript({ path: path.join(__dirname, 'supabase-falso.js') })
-  await page.addInitScript(([tema, v, eq, eqDet, respostas, falhaArquivo]) => {
+  await page.addInitScript(([tema, v, eq, eqDet, respostas, falhaArquivo, painel]) => {
     localStorage.setItem('siguc_tema', tema)
     localStorage.setItem('siguc_ajuda_convite', '1')
     window.__RPC = []; window.__SUBIU = []
@@ -30,7 +30,7 @@ async function chamados(page, { quem = 'ti', largura = 1366, altura = 860, tema 
         if (!/^chamado/.test(fn)) return o.rpc(fn, args)
         window.__RPC.push([fn, args])
         const achado = eq.equipamentos.find(e => e.tombamento && e.tombamento.replace(/^0+/, '') === String(args.p_numero || '').replace(/^0+/, ''))
-        const r = { chamados_lista: v.lista, chamado_detalhe: v.detalhes[args.p_chamado] || null, chamado_apoio: v.apoio, chamado_equipamentos: eq, chamado_equipamento: eqDet[args.p_id] || null, chamado_equipamento_achar: achado || null,
+        const r = { chamados_lista: v.lista, chamado_detalhe: v.detalhes[args.p_chamado] || null, chamado_apoio: v.apoio, chamado_equipamentos: eq, chamado_equipamento: eqDet[args.p_id] || null, chamado_equipamento_achar: achado || null, chamados_painel: args.p_de ? painel.desde_2025 : painel.tudo,
           chamado_abrir: args.p && args.p.id, chamado_acao: 'mensagem-nova', chamado_comentar: 'mensagem-nova', chamado_equipamento_salvar: '00000000-0000-4000-9100-000000000001', ...respostas }
         let x = fn in r ? r[fn] : null
         if (x && x.fila) x = x.fila[Math.min(fila[fn] = (fila[fn] ?? -1) + 1, x.fila.length - 1)]   // uma resposta por vez
@@ -48,7 +48,7 @@ async function chamados(page, { quem = 'ti', largura = 1366, altura = 860, tema 
         createSignedUrl: async caminho => ({ data: { signedUrl: `${location.origin}/assinado/${caminho}` }, error: null }) }) }
       return o[k]
     } })
-  }, [tema, v, DADOS.equipamentos, DADOS.equip_detalhes, respostas, falhaArquivo])
+  }, [tema, v, DADOS.equipamentos, DADOS.equip_detalhes, respostas, falhaArquivo, DADOS.painel])
   await page.goto(`${BASE}/pages/chamados.html${busca}`)
 }
 module.exports = { BASE, DADOS, ID, EQ, P, QUEM, chamados }
