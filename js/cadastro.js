@@ -97,7 +97,7 @@ function cadErro(e) {
   if (e.code === '23503' || /violates foreign key/.test(m)) return { message: 'este cadastro está sendo usado em outro lugar do sistema.' }
   if (e.code === '23P01' || /exclusion constraint/.test(m)) return { message: 'já existe outro registro para esse mesmo período.' }
   if (e.code === '42501' || /row-level security|permission denied/.test(m)) return { message: 'você não pode mudar este cadastro.' }
-  return { message: m }
+  return { message: m.replace(/^patrimonio:\s*/, '') }   // cadastro ligado a um bem: a frase vem do Patrimônio
 }
 // Grava na tabela: muda só as colunas alteradas ou cria a linha. Devolve { id, error }.
 async function cadTabela(tabela, d, dados) {

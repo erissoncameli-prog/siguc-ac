@@ -1,6 +1,7 @@
-// O Patrimônio nas telas dos módulos: Frota, Biomonitor, Brigadas e Água. Prefixo pmo. Migration 467.
+// O Patrimônio nas telas dos módulos: Frota, Biomonitor, Brigadas e Água. Prefixo pmo. Migrations 467 e 470.
 // O bem é cadastrado uma vez, no Patrimônio. Aqui a tela mostra o que chegou de lá para completar, trava o que vem do bem e diz quem responde por ele.
-// Precisa só de js/lista-detalhe.js. Sem resposta do banco, PMO fica vazio e a tela funciona como sempre.
+// A baixa é pedida no Patrimônio: aqui a tela não oferece "Baixado" para cadastro ligado a um bem (pmoSemBaixa), e quem cuida do módulo avisa que quebrou ou sumiu.
+// Precisa de js/lista-detalhe.js e, para o aviso, de js/cadastro.js, js/patrimonio.js e js/patrimonio-aviso.js. Sem resposta do banco, PMO fica vazio e a tela funciona como sempre.
 
 const PMO = { modulo: '', ok: false, gere: false, edita: false, ligados: {}, espera: [] }
 const PMO_NOME = { frota: ['na Frota', 'da Frota'], biomonitor: ['no Biomonitor', 'do Biomonitor'], brigadas: ['nas Brigadas', 'das Brigadas'], agua: ['na Qualidade da Água', 'da Qualidade da Água'] }
@@ -18,6 +19,8 @@ async function pmoCarregar(modulo) {
   if (r && !r.error && r.data && r.data.ligados) Object.assign(PMO, r.data, { ok: true })
 }
 const pmoDe = d => (d && PMO.ligados[d.id]) || null
+const pmoSemBaixa = d => { const b = pmoDe(d); return !!b && b.situacao !== 'baixado' }   // a baixa deste cadastro é pedida no Patrimônio
+const pmoConserto = d => { const b = pmoDe(d); return (b && b.agora && b.agora.conserto) || null }
 const pmoBem = id => PMO.espera.find(b => b.id === id)
 const pmoNome = b => [b.descricao, b.marca, b.modelo].filter(Boolean).join(' ')
 // Os outros da mesma compra, iguais a este: costumam entrar com os mesmos dados
@@ -72,12 +75,15 @@ const _pmoBtn = (acao, rotulo) => `<button type="button" class="btn btn-sm btn-s
 function pmoSecao(d) {
   if (!PMO.ok) return ''
   const b = pmoDe(d), link = (id, r) => `<a class="btn btn-sm btn-secondary" target="_top" href="patrimonio.html?item=${encodeURIComponent(id)}">${r}</a>`
-  if (b) return imtSec('Patrimônio', imtDl([['Número do bem', esc(b.codigo)], ['Quem responde', esc(b.responsavel || 'Ninguém ainda')], ['Setor', esc(b.setor || '')]]) + `<div class="imt-docs">${b.ve ? link(b.id, 'Abrir no Patrimônio') : ''}${PMO.edita || PMO.gere ? _pmoBtn('pmo-desligar', 'Não é este bem') : ''}</div>`)
+  const a = (b && b.agora) || {}, vivo = b && b.situacao !== 'baixado'
+  const agora = !b ? '' : !vivo ? `Com baixa em ${patDia(a.baixa && a.baixa.em)}` : a.baixa ? 'Baixa pedida, esperando a decisão' : a.conserto ? `No conserto em ${a.conserto.oficina}, volta prevista para ${patDia(a.conserto.ate)}` : a.ocorrencia ? `${PAT_OCORRENCIA[a.ocorrencia.tipo].nome} (${a.ocorrencia.codigo})` : ''
+  if (b) return imtSec('Patrimônio', imtDl([['Número do bem', esc(b.codigo)], ['Quem responde', vivo ? esc(b.responsavel || 'Ninguém ainda') : ''], ['Setor', esc(b.setor || '')], ['No Patrimônio', esc(agora)]]) + `<div class="imt-docs">${b.ve ? link(b.id, 'Abrir no Patrimônio') : ''}${vivo && !a.ocorrencia && (PMO.edita || PMO.gere) ? _pmoBtn('pmo-avisar', 'Avisar um problema') : ''}${vivo && (PMO.edita || PMO.gere) ? _pmoBtn('pmo-desligar', 'Não é este bem') : ''}</div>${vivo && PMO.edita ? '<p class="imt-nota">A baixa deste cadastro é pedida no Patrimônio.</p>' : ''}`)
   const pode = PMO.edita && PMO.espera.length > 0 && !(d.quantidade > 1)
   return imtSec('Patrimônio', `<p class="imt-nota imt-nota-1">${PMO.gere ? 'Sem ficha no Patrimônio.' : 'Sem ficha no Patrimônio. Quem cadastra é o gestor do patrimônio.'}</p>` + (pode || PMO.gere ? `<div class="imt-docs">${PMO.gere ? link(`modulo:${PMO.modulo}:${d.id}`, 'Cadastrar no Patrimônio') : ''}${pode ? _pmoBtn('pmo-ligar', 'Ligar a um bem que chegou') : ''}</div>` : ''))
 }
 // Devolve true quando a ação era daqui. T: a tela (peça comum); fim(id): recarregar
 function pmoAcao(acao, d, T, fim) {
+  if (acao === 'pmo-avisar') { const b = pmoDe(d); pavRegistrar({ T, id: b.id, nome: b.codigo, fim: () => fim(d.id) }); return true }
   if (acao !== 'pmo-ligar' && acao !== 'pmo-desligar') return false
   const ligar = acao === 'pmo-ligar'
   const j = T.formulario(ligar ? 'Ligar a um bem que chegou' : 'Não é este bem', ligar

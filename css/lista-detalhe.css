@@ -267,6 +267,9 @@ p + .cad-grade { margin-top: 12px; }
 .pmo-espera { margin-bottom: 14px; padding: 14px 18px 8px; border: 1px solid var(--lin); border-radius: var(--r-card); background: var(--sup); }
 .pmo-espera h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--txt); }
 .pmo-espera .btn { min-height: 34px; }
+/* Escolher arquivos dentro de um formulário (js/patrimonio-aviso.js) */
+.pav-arq .btn { position: relative; max-width: 100%; min-height: 40px; cursor: pointer; white-space: normal; } .pav-arq .btn:focus-within { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.pav-arq .imt-nota { overflow-wrap: anywhere; } .pav-arq .imt-nota:empty { display: none; }
 .cad-itens { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--txt); }
 .cad-itens li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--lin); }
 .cad-itens li:last-child { border-bottom: 0; }

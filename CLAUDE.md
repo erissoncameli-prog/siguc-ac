@@ -6547,7 +6547,7 @@ Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos eq
 - Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
 - Guardas: `bash supabase/tests/chamados/local/rodar.sh` (248), `tests/chamados.test.js` (43), `tests/chamado-qr.test.js` (18), `tests/chamados-painel.test.js` (25). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
 
-## Regra do sistema — Patrimônio (migrations 463 e 467, 29/12/2026)
+## Regra do sistema — Patrimônio (migrations 463, 467 e 470, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nota, valor, fornecedor, série e nome reais só no banco.** Os testes usam dado inventado.
 - Nenhuma tabela `pat_*` nem `projetos_institucionais` tem policy ou GRANT: tudo por função, erro `patrimonio: texto`. **Quem vê** = `_pat_papel` e **quem vê valor** =
@@ -6569,8 +6569,18 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
   - **Quem está com o bem agora** = retirada aberta no Biomonitor ou viagem em andamento (`pat_registros.com`); quem responde é quem aceitou o termo. Nesses dois casos não se recebe de volta.
   - Cada unidade é um bem: linha de brigada com 5 unidades vira 5 linhas. O valor da compra fica só no Patrimônio (a tabela da brigada é lida por todos).
   - Telas dos módulos: `js/patrimonio-modulo.js` (`pmo`), que some sem erro se o banco não responder. Módulo novo com equipamento = ramo na visão, em `_pat_modulo_tabela`, no gatilho e em `PAT_MODULO`.
+- **Ocorrência, conserto e baixa (470)**: `pat_bens.situacao` só ganhou `baixado` (final). Furtado, no conserto e com baixa pedida saem de `pat_ocorrencias`, `pat_consertos` e `pat_baixas`:
+  nunca criar outra situação para isso. **O que impede de mexer num bem agora = `_pat_preso`** (termo, conserto, baixa pedida, bem sumido); função nova que mova bem chama ela.
+  - Registra ocorrência = `_pat_avisa` (gestor, quem responde, quem edita o módulo dele). Uma aberta por bem. Furto só vai para baixa com número e arquivo do boletim.
+  - **Baixa = duas pessoas**: o gestor pede (`pat_baixa_pedir`), a chefia decide com a senha (`pat_baixa_decidir`), nunca quem pediu nem quem responde pelo bem; a tabela também recusa.
+    O bem baixado conta como ficha e como compra do projeto, vale zero, e só `pat_bem_reaver` o traz de volta.
+  - Baixa aqui = baixado no módulo (`_pat_modulo_marcar`). No módulo, cadastro com ficha não é baixado direto (`pmoSemBaixa`). **Gravação que venha de celular nunca dá erro por isso**: o gatilho mantém
+    "baixado" em silêncio. Conserto de veículo é na Frota.
+  - Lista nova que leia `pat_bens` exclui `anulado` **e** `baixado` (a 470 já trocou nos Chamados de TI).
+  - Relato, boletim e fotos (`pat_arquivos.tipo = 'documento'`) não saem para colega de setor nem para quem acompanha o projeto; por isso o histórico nunca leva o relato.
+  - Telas: `js/patrimonio-aviso.js` (`pav`: registrar e completar, em qualquer tela) e `js/patrimonio-baixa.js` (`pab`: gestor e chefia).
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
-- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (213), `tests/patrimonio.test.js` (34) e `tests/patrimonio-modulos.test.js` (20). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (325), `tests/patrimonio.test.js` (34), `tests/patrimonio-modulos.test.js` (20) e `tests/patrimonio-baixa.test.js` (25). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
