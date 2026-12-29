@@ -76,7 +76,7 @@ function tfCamposReuniao(d, pre) {
     ${um('formato')}${um('local', { obrigatorio: true })}${um('link', { obrigatorio: true })}
     ${d ? `<div id="tf-porque" hidden>${imtRot('tf-motivo', 'Por que mudou de dia ou de hora')}<textarea id="tf-motivo" class="form-control" rows="2" maxlength="500"></textarea><p class="imt-nota">Todos são avisados e dizem de novo se vão.</p></div>` : ''}
     ${tfPessoasHTML('tf-obs', 'Quem participa, além de você', _tfIds(x.observadores), { setores: true })}<p class="imt-nota">De qualquer setor. Cada pessoa recebe o aviso no sino e diz se vai.</p>
-    ${um('pauta')}
+    ${um('projeto')}${um('pauta')}
     <details class="tf-mais"${v.de_fora || x.uc_id || x.assunto_tipo ? ' open' : ''}><summary>${bico('chevron-right')}Convidados de fora, unidade e assunto</summary>
       ${um('de_fora')}${tfExtras(d, x)}${tfRestrita(d, 'nela')}
     </details>`

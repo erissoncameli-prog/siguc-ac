@@ -1,0 +1,54 @@
+/* Painel de reuniões (pages/reunioes.html). Prefixo re-. Só tokens da mesa, mais as cores dos gráficos, conferidas para daltonismo nos dois temas. */
+body.mesa { --re-barra: #2F7D57; --re-trilho: #E4EAE6; --re-mulher: #5B57B5; --re-homem: #C9772B; --re-outro: #1F7A52; --re-cinza: #A9B4AD; --re-vencida: #B3261E; --re-sobre: #FFFFFF; --re-sobre-homem: #0B120E; --re-sobre-cinza: #14211A; }
+html[data-tema="escuro"] body.mesa { --re-barra: #4FAE82; --re-trilho: #26362D; --re-mulher: #8B86E0; --re-homem: #D08A3C; --re-outro: #2F9E77; --re-cinza: #5D6D64; --re-vencida: #F08A80; --re-sobre: #0B120E; --re-sobre-homem: #0B120E; --re-sobre-cinza: #FFFFFF; }
+
+.re-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.re-frase { flex: 1 1 260px; margin: 0; font-size: 14px; color: var(--txt-2); } .re-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.re-filtros { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 16px; }
+.re-campo { display: grid; gap: 4px; font-size: 12.5px; color: var(--txt-2); } .re-campo .form-control { min-width: 170px; }
+#re-corpo { display: grid; gap: 14px; } #re-corpo > div:empty { display: none; }
+
+.re-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+body.mesa .re-kpis .kpi-valor { font-size: 32px; line-height: 1.1; } body.mesa .re-kpis .kpi-label { margin: 4px 0 0; font-size: 14px; color: var(--txt); } body.mesa .re-kpis .kpi-sub { margin: 2px 0 0; font-size: 12.5px; }
+.re-dois { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 14px; } .re-dois > div { display: grid; } .re-dois > [hidden] { display: none; }
+.re-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 18px 28px; }
+body.mesa .re-cx { min-width: 0; padding: 16px 18px; } .re-cx h3 { margin: 0; font: 650 15px/1.35 var(--font-sans); color: var(--txt); } .re-cx h4 { margin: 0 0 4px; font: 650 13.5px/1.35 var(--font-sans); color: var(--txt); }
+.re-sub { margin: 2px 0 12px; font-size: 13px; line-height: 1.45; color: var(--txt-2); } .re-cx .re-barras + h4 { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--lin); }
+
+.re-atencao { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.re-atencao button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font: 500 13.5px/1.3 var(--font-sans); text-align: left; cursor: pointer; }
+.re-atencao b { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--txt-2); } .re-atencao .tem b { color: var(--erro); } .re-atencao button:disabled { color: var(--txt-2); background: none; border-color: var(--lin); cursor: default; }
+.re-atencao [aria-pressed="true"] { border-color: var(--pri-600); box-shadow: inset 0 0 0 1px var(--pri-600); } .re-atencao button:not(:disabled):hover { background: var(--sup-2); }
+
+.re :is(.re-barras, .re-colunas, .re-pilhas, .re-legenda) { margin: 0; padding: 0; list-style: none; }
+.re-barras > li, .re-cliques button { display: grid; grid-template-columns: minmax(84px, 34%) minmax(0, 1fr) 42px; gap: 10px; align-items: center; min-height: 28px; font-size: 13.5px; color: var(--txt); }
+.re-barras b { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; } .re-nome { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.re-trilho { height: 13px; border-radius: 4px; background: var(--re-trilho); overflow: hidden; } .re-trilho i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--re-barra); }
+.re-barras.re-cliques > li { display: block; } .re-cliques button { width: calc(100% + 12px); margin: 0 -6px; padding: 2px 6px; border: 0; border-radius: 6px; background: none; font-family: var(--font-sans); text-align: left; cursor: pointer; }
+.re-cliques button:hover { background: var(--sup-2); } .re-cliques [aria-pressed="true"] { font-weight: 650; } .re-cliques .fraco i { opacity: .45; }
+.re-seg { display: inline-flex; max-width: 100%; margin: 0 0 8px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); overflow: hidden; }
+.re-seg button { min-height: 34px; padding: 0 12px; border: 0; background: none; color: var(--txt-2); font: 500 13px var(--font-sans); cursor: pointer; } .re-seg button:hover { color: var(--txt); } .re-seg [aria-pressed="true"] { background: var(--txt); color: var(--sup); }
+.re-seg button:focus-visible { outline-offset: -3px; }
+.re-colunas { display: flex; align-items: flex-end; gap: 4px; } .re-colunas li { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--txt-2); white-space: nowrap; }
+.re-colunas b { font-weight: 650; color: var(--txt); font-variant-numeric: tabular-nums; } .re-colunas i { width: min(32px, 74%); border-radius: 4px 4px 0 0; background: var(--re-barra); } .re-colunas span { min-height: 38px; padding-top: 4px; line-height: 1.35; border-top: 1px solid var(--lin-forte); width: 100%; text-align: center; }
+
+.re .re-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; font-size: 12.5px; color: var(--txt-2); } .re-legenda i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+.re-pilhas > li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 32px; font-size: 13.5px; color: var(--txt); }
+.re-pilha { display: flex; gap: 2px; height: 24px; } .re-pilha i { flex: 1 1 0; min-width: 4px; overflow: hidden; border-radius: 3px; font: 600 12px/24px var(--font-sans); text-align: center; font-variant-numeric: tabular-nums; } .re-vazio { font-size: 12.5px; color: var(--txt-2); }
+i.re-mulher { background: var(--re-mulher); color: var(--re-sobre); } i.re-homem { background: var(--re-homem); color: var(--re-sobre-homem); } i:is(.re-outro, .re-feitas) { background: var(--re-outro); color: var(--re-sobre); }
+i:is(.re-nao_disse, .re-andam) { background: var(--re-cinza); color: var(--re-sobre-cinza); } i.re-vencidas { background: var(--re-vencida); color: var(--re-sobre); }
+
+.re-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--txt); } .re-tab :is(th, td) { padding: 10px 14px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--lin); }
+body.mesa .re-tab thead th { font-size: 12.5px; font-weight: 600; color: var(--txt-2); background: none; text-transform: none; letter-spacing: 0; white-space: nowrap; } .re-tab .num { text-align: right; } .re-tab td:not(.re-tit) { white-space: nowrap; font-variant-numeric: tabular-nums; } .re-tab .re-tit { min-width: 200px; font-weight: 600; }
+.re-pede { font-weight: 600; color: var(--erro); } .re-mais { margin-top: 12px; }
+
+@media (max-width: 768px) {
+  .re-campo { flex: 1 1 140px; } .re-campo .form-control { width: 100%; min-width: 0; min-height: 44px; } .re-acoes, .re-acoes .btn, .re-atencao button { flex: 1 1 100%; } .re-acoes .btn { flex-basis: 45%; min-height: 44px; justify-content: center; } .re-atencao button { min-height: 44px; }
+  .re-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } body.mesa .re-kpis .kpi-card { padding: 12px 14px; } body.mesa .re-cx { padding: 14px; }
+  .re-seg { display: flex; } .re-seg button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; } .re-cliques button { min-height: 44px; } .re-colunas { gap: 1px; }
+  .re-pilhas > li { grid-template-columns: 72px minmax(0, 1fr); }
+  /* cada reunião vira um cartão: a tabela larga esconderia o que pede atenção */
+  .re .table-wrap { overflow: visible; } .re-tab, .re-tab tbody { display: block; } .re-tab thead { display: none; }
+  .re-tab tr { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--lin); } .re-tab td, .re-tab .num { padding: 0; border: 0; text-align: left; } .re-tab td:not(.re-tit) { white-space: normal; }
+  .re-tab .re-tit { order: -1; flex: 1 1 100%; min-width: 0; } .re-tab .re-tit a { display: inline-block; min-height: 24px; } .re-tab .re-nada { display: none; } .re-tab td[data-r]::before { content: attr(data-r) ": "; color: var(--txt-2); } .re-mais { width: 100%; min-height: 44px; justify-content: center; }
+}

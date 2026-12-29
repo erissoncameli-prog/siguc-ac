@@ -73,6 +73,16 @@
                         "tipo": "textarea",
                         "chave": "de_fora",
                         "rotulo": "Convidados de fora do Sigabio"
+                    },
+                    {
+                        "dica": "Para separar o público e o relatório de cada projeto",
+                        "tipo": "select",
+                        "chave": "projeto",
+                        "opcoes": [
+                            "ASL Fase 2",
+                            "Fundo Amazônia"
+                        ],
+                        "rotulo": "Projeto"
                     }
                 ],
                 "codigo": "reuniao"
@@ -1456,6 +1466,76 @@
                 "perfil": true,
                 "quando": "28/12/2026, das 9h30 às 12h",
                 "titulo": "Oficina do plano de manejo da APA Lago do Amapá",
+                "lotacoes": [
+                    [
+                        "DAF",
+                        "Diretoria de Administração"
+                    ],
+                    [
+                        "DEBIO",
+                        "Departamento de Biodiversidade"
+                    ],
+                    [
+                        "DEUC",
+                        "Departamento de UCs"
+                    ],
+                    [
+                        "DIMA",
+                        "Diretoria de Meio Ambiente"
+                    ],
+                    [
+                        "DUC",
+                        "Divisão de UCs"
+                    ],
+                    [
+                        "SECRETARIA",
+                        "Secretaria"
+                    ],
+                    [
+                        "UC-009",
+                        "Núcleo Lago do Amapá"
+                    ],
+                    [
+                        "Corpo de Bombeiros",
+                        ""
+                    ],
+                    [
+                        "Embrapa Acre",
+                        ""
+                    ],
+                    [
+                        "Funai",
+                        ""
+                    ],
+                    [
+                        "Ibama",
+                        ""
+                    ],
+                    [
+                        "ICMBio",
+                        ""
+                    ],
+                    [
+                        "Ifac",
+                        ""
+                    ],
+                    [
+                        "IMAC",
+                        ""
+                    ],
+                    [
+                        "Incra",
+                        ""
+                    ],
+                    [
+                        "Ministério Público do Acre",
+                        ""
+                    ],
+                    [
+                        "Ufac",
+                        ""
+                    ]
+                ],
                 "autorizacao": {
                     "texto": "Autorizo a SEMA a compartilhar os dados que preenchi nesta lista (nome, lotação, e-mail, telefone, cor ou raça, idade e gênero) com os órgãos e projetos que financiam, fiscalizam ou são parceiros desta atividade, para comprovar a participação.\n\nOs dados não serão vendidos nem usados em propaganda.\n\nSe eu não autorizar, a minha presença vale do mesmo jeito.\n\nPosso mudar de ideia quando quiser, sem custo, avisando quem organizou a reunião ou a SEMA. A mudança vale dali em diante.\n\nLei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 7º, I, e art. 11, I.",
                     "versao": 1
@@ -1550,6 +1630,16 @@
                         "tipo": "textarea",
                         "chave": "de_fora",
                         "rotulo": "Convidados de fora do Sigabio"
+                    },
+                    {
+                        "dica": "Para separar o público e o relatório de cada projeto",
+                        "tipo": "select",
+                        "chave": "projeto",
+                        "opcoes": [
+                            "ASL Fase 2",
+                            "Fundo Amazônia"
+                        ],
+                        "rotulo": "Projeto"
                     }
                 ],
                 "codigo": "T-0014",
@@ -1738,6 +1828,16 @@
                         "tipo": "textarea",
                         "chave": "de_fora",
                         "rotulo": "Convidados de fora do Sigabio"
+                    },
+                    {
+                        "dica": "Para separar o público e o relatório de cada projeto",
+                        "tipo": "select",
+                        "chave": "projeto",
+                        "opcoes": [
+                            "ASL Fase 2",
+                            "Fundo Amazônia"
+                        ],
+                        "rotulo": "Projeto"
                     }
                 ],
                 "codigo": "T-0015",
@@ -1911,6 +2011,16 @@
                         "tipo": "textarea",
                         "chave": "de_fora",
                         "rotulo": "Convidados de fora do Sigabio"
+                    },
+                    {
+                        "dica": "Para separar o público e o relatório de cada projeto",
+                        "tipo": "select",
+                        "chave": "projeto",
+                        "opcoes": [
+                            "ASL Fase 2",
+                            "Fundo Amazônia"
+                        ],
+                        "rotulo": "Projeto"
                     }
                 ],
                 "codigo": "T-0016",
@@ -2184,6 +2294,16 @@
                         "tipo": "textarea",
                         "chave": "de_fora",
                         "rotulo": "Convidados de fora do Sigabio"
+                    },
+                    {
+                        "dica": "Para separar o público e o relatório de cada projeto",
+                        "tipo": "select",
+                        "chave": "projeto",
+                        "opcoes": [
+                            "ASL Fase 2",
+                            "Fundo Amazônia"
+                        ],
+                        "rotulo": "Projeto"
                     }
                 ],
                 "codigo": "T-0017",
@@ -2383,6 +2503,16 @@
                         "tipo": "textarea",
                         "chave": "de_fora",
                         "rotulo": "Convidados de fora do Sigabio"
+                    },
+                    {
+                        "dica": "Para separar o público e o relatório de cada projeto",
+                        "tipo": "select",
+                        "chave": "projeto",
+                        "opcoes": [
+                            "ASL Fase 2",
+                            "Fundo Amazônia"
+                        ],
+                        "rotulo": "Projeto"
                     }
                 ],
                 "codigo": "T-0018",
@@ -2772,6 +2902,16 @@
                         "tipo": "textarea",
                         "chave": "de_fora",
                         "rotulo": "Convidados de fora do Sigabio"
+                    },
+                    {
+                        "dica": "Para separar o público e o relatório de cada projeto",
+                        "tipo": "select",
+                        "chave": "projeto",
+                        "opcoes": [
+                            "ASL Fase 2",
+                            "Fundo Amazônia"
+                        ],
+                        "rotulo": "Projeto"
                     }
                 ],
                 "codigo": "T-0020",
@@ -3086,6 +3226,16 @@
                     "tipo": "textarea",
                     "chave": "de_fora",
                     "rotulo": "Convidados de fora do Sigabio"
+                },
+                {
+                    "dica": "Para separar o público e o relatório de cada projeto",
+                    "tipo": "select",
+                    "chave": "projeto",
+                    "opcoes": [
+                        "ASL Fase 2",
+                        "Fundo Amazônia"
+                    ],
+                    "rotulo": "Projeto"
                 }
             ],
             "codigo": "T-0016",
@@ -3310,6 +3460,16 @@
                     "tipo": "textarea",
                     "chave": "de_fora",
                     "rotulo": "Convidados de fora do Sigabio"
+                },
+                {
+                    "dica": "Para separar o público e o relatório de cada projeto",
+                    "tipo": "select",
+                    "chave": "projeto",
+                    "opcoes": [
+                        "ASL Fase 2",
+                        "Fundo Amazônia"
+                    ],
+                    "rotulo": "Projeto"
                 }
             ],
             "codigo": "T-0017",
@@ -5254,7 +5414,7 @@
         ],
         "setores": [
             {
-                "id": "2f70c3a8-75f2-4993-8e67-a5033c1bc8bf",
+                "id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
                 "nome": "Departamento de UCs",
                 "sigla": "DEUC"
             }
@@ -5319,7 +5479,7 @@
                 "para_pessoas": [
                 ],
                 "para_setores": [
-                    "2f70c3a8-75f2-4993-8e67-a5033c1bc8bf"
+                    "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
                 ],
                 "retificado_por": null
             },
@@ -5348,7 +5508,7 @@
                 "para_pessoas": [
                 ],
                 "para_setores": [
-                    "2f70c3a8-75f2-4993-8e67-a5033c1bc8bf"
+                    "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
                 ],
                 "retificado_por": null
             },

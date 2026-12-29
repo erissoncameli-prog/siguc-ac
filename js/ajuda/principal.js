@@ -21,6 +21,7 @@
   const TF_LISTA = naAba('tf', 'lista'), TF_FICHA = ficha('tar', 'tf-ficha'), TF_NOVA = { ...nova('tar', '#tf-titulo'), abrir: '[data-tf="nova"]' }
   const TF_SUA = { ...TF_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="sua"]) .imt-abre', janela: '#tf-ficha .tf-comentar' }, TF_APROVAR = { ...TF_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="conferir"]) .imt-abre', janela: '#tf-ficha [data-imt-acao="devolver"]' }
   const TF_REUNIAO = { ...nova('tar', '#tf-d-dia'), abrir: '[data-tf="nova-reuniao"]' }, TF_COM = naAba('tf', 'comunicados'), TF_COM_NOVO = { ...nova('com', '#tc-titulo'), abrir: '[data-tc="novo"]' }
+  const RE_BAIXAR = { abrir: '[data-re="baixar"]', janela: '.imt-janela [name="re-formato"]', fechar: '.imt-janela .modal-close' }
   const PU_LISTA = naAba('pu', 'lista'), PU_EVOL = naAba('pu', 'evolucao'), PU_FICHA = ficha('pul', 'pu-ficha'), PU_ABERTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="aberto"]) .imt-abre', janela: '#pu-ficha [data-imt-acao="link"]' }, PU_PRONTO = { ...PU_FICHA, abrir: '.imt-grupo:has([data-imt-grupo="pronto"]) .imt-abre', janela: '#pu-ficha .pu-kpis' }, PU_NOVO = { ...nova('pul', '#pu-titulo'), abrir: '[data-pu="novo"]' }
 
   SigucAjuda.registrar({ telas: {
@@ -153,7 +154,7 @@
         { titulo: 'De quem é a vez', alvo: '#tar-grupos', dentro: TF_LISTA, texto: '**Sua vez** é o que você precisa fazer. **Para você aprovar** é o que alguém entregou. **Esperando outra pessoa** é o que você passou ou já entregou. **Outras tarefas** são as do seu setor em que você não está. Para escondê-las, marque **Só as minhas** nos filtros.' },
         { titulo: 'O próximo passo', alvo: '#tar-passo', dentro: TF_FICHA, texto: 'O botão amarelo mostra o que fazer agora: começar, enviar para revisão, aprovar ou cobrar.' },
         { titulo: 'Quadro', alvo: '#tf-quadro', dentro: naAba('tf', 'quadro'), texto: 'As mesmas tarefas em colunas, da que não começou à que está parada. Reunião não entra aqui: fica na Agenda.' },
-        { titulo: 'Reuniões', texto: 'Você marca dia, hora e lugar e chama pessoas de qualquer setor. Cada uma responde se vai. O sino lembra um dia e uma hora antes. Quem é de fora não recebe aviso: use **Copiar o convite** e mande por mensagem.' },
+        { titulo: 'Reuniões', texto: 'Você marca dia, hora e lugar e chama pessoas de qualquer setor. Cada uma responde se vai. O sino lembra um dia e uma hora antes. Quem é de fora não recebe aviso: use **Copiar o convite** e mande por mensagem. Se ela é de um projeto, escolha o **Projeto**: o painel **Reuniões**, no menu, soma tudo por setor e por projeto.' },
         { titulo: 'Lista de presença', texto: 'Abre sozinha 15 minutos antes da reunião. Quem organiza mostra o QR Code e cada pessoa assina no próprio celular, mesmo sem conta no Sigabio. A lista segue o modelo da SEMA e sai em PDF ou Excel; o contato, a cor, a idade e o gênero vão só de quem autorizar. Para lugar sem internet, imprima a **lista em branco**.' },
         { titulo: 'Uma puxa a outra', texto: 'Terminou a reunião? Escreva o que foi decidido e use **Criar tarefa a partir desta**. As duas ficam ligadas. De uma tarefa também dá para marcar uma reunião.' },
         { titulo: 'Agenda', alvo: '#tf-agenda', dentro: naAba('tf', 'agenda'), texto: 'O mês com as reuniões, de contorno verde, e os prazos das tarefas. Vencido aparece em vermelho.' },
@@ -197,6 +198,35 @@
           { titulo: 'O que chegou', alvo: '.imt-grupo:has([data-imt-grupo="conferir"])', dentro: TF_LISTA, texto: 'Em **Para você aprovar** estão as tarefas que você criou e alguém já entregou.' },
           { titulo: 'Leia a entrega', alvo: '#tar-passo', dentro: TF_APROVAR, texto: '**Aprovar** encerra a tarefa. **Devolver para ajuste** pede que você diga o que falta.' },
           { titulo: 'Veja os arquivos', alvo: '#tf-ficha .tf-arquivos', dentro: TF_APROVAR, texto: 'Clique no nome para abrir.' },
+        ] },
+      ],
+    },
+
+    'reunioes': {
+      titulo: 'Reuniões', escopo: 'tarefas-mesa',
+      resumo: 'O que as reuniões do setor renderam: quantas foram, quem participou, o que ficou pendente. Tudo sai sozinho da lista de presença e das tarefas.',
+      partes: [
+        { titulo: 'Pede atenção', alvo: '.re-atencao', texto: 'O que falta resolver: escrever o que foi decidido, tarefa vencida, lista sem ninguém e convite sem resposta. Clique num deles e a lista do fim da página mostra quais são.' },
+        { titulo: 'Os filtros', alvo: '.re-filtros', texto: 'Período, setor e projeto valem para a página toda e para o relatório. O endereço da página guarda o filtro: dá para mandar o link.' },
+        { titulo: 'Compareceram', alvo: '.re-kpis', texto: 'De cada 100 pessoas **chamadas**, quantas assinaram a lista. Quem veio sem ser chamado conta nas presenças, não aqui. Reunião em que ninguém assinou fica fora da conta.' },
+        { titulo: 'Presença não é pessoa', texto: 'Quem foi a três reuniões conta três presenças. O número de pessoas é aproximado, porque quem é de fora é reconhecido só pelo nome.' },
+        { titulo: 'Por setor', alvo: '.re-cliques', texto: 'Compara quem organizou. Escolha reuniões, presenças ou comparecimento. O clique num setor filtra o painel; outro clique tira.' },
+        { titulo: 'De onde são', texto: 'O setor de quem é da SEMA e a instituição ou comunidade de quem é de fora, como cada um escreveu na lista. “Deuc” e “Departamento de Unidades de Conservação” contam juntos.' },
+        { titulo: 'Quem participou', alvo: '#re-publico', texto: 'Gênero, cor e idade, só para a chefia e o Super Admin. Aparece com 5 respostas ou mais, sempre em totais. A resposta de quem não autorizou só entra se a mesma reunião teve 5 ou mais delas.' },
+        { titulo: 'Quem vê o quê', texto: 'Você vê as reuniões do seu setor e as que marcou. A chefia vê também as dos setores abaixo. Reunião de outro setor em que você foi chamado fica em Tarefas, e não aqui.' },
+      ],
+      palavras: ['uc'],
+      guias: [
+        { slug: 'reunioes-pendencias', titulo: 'Resolver o que ficou pendente', icone: 'check', versao: 1, soMostrar: true, requer: '.re-atencao', passos: [
+          { titulo: 'O que falta', alvo: '.re-atencao', texto: 'O número vermelho diz quantas reuniões pedem alguma coisa. Clique e só elas ficam na lista.' },
+          { titulo: 'Abra a reunião', alvo: '#re-lista', texto: 'O nome abre a ficha, em Tarefas. Lá você escreve o que foi decidido, inclui quem não assinou ou cobra a tarefa.' },
+          { titulo: 'Volte para cá', texto: 'Use o botão de voltar do navegador: o filtro continua como estava.' },
+        ] },
+        { slug: 'reunioes-relatorio', titulo: 'Baixar o relatório de um projeto', icone: 'download', versao: 1, requer: '[data-re="baixar"]', passos: [
+          { titulo: 'Escolha o projeto', alvo: '#re-projeto', texto: 'Só entram as reuniões marcadas com aquele projeto. Faltou alguma? Na ficha dela, use **Pôr num projeto**.' },
+          { titulo: 'Escolha o período', alvo: '#re-per', texto: 'Para o período exato da prestação de contas, use **Escolher as datas**.' },
+          { titulo: 'Baixe', alvo: '[data-re="baixar"]', acao: 'clique', texto: 'O arquivo sai com estes filtros escritos.', faca: 'clique em **Baixar relatório**.' },
+          { titulo: 'PDF ou Excel', alvo: SALVAR, dentro: RE_BAIXAR, texto: 'O PDF traz os gráficos; o Excel, os números. Nenhum dos dois leva o nome de quem participou.', nota: 'O guia não baixa por você. Para desistir, feche no X.' },
         ] },
       ],
     },

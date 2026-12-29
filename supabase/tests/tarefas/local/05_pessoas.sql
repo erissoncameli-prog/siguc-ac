@@ -3,6 +3,7 @@ TRUNCATE unidades_organizacionais, usuarios CASCADE;
 -- Organograma: SEMA > DIMA > (DEUC > DUC > UC-009, DEBIO); SEMA > DAF
 INSERT INTO unidades_organizacionais (sigla, nome, tipo) VALUES ('SECRETARIA', 'Secretaria', 'secretaria'), ('DIMA', 'Diretoria de Meio Ambiente', 'diretoria'), ('DAF', 'Diretoria de Administração', 'diretoria'),
   ('DEUC', 'Departamento de UCs', 'departamento'), ('DEBIO', 'Departamento de Biodiversidade', 'departamento'), ('DUC', 'Divisão de UCs', 'divisao'), ('UC-009', 'Núcleo Lago do Amapá', 'nucleo');
+UPDATE unidades_organizacionais SET id = md5(sigla)::uuid;   -- sempre os mesmos, para os dados de exemplo não mudarem a cada geração
 UPDATE unidades_organizacionais u SET pai_id = p.id FROM unidades_organizacionais p WHERE (u.sigla, p.sigla) IN (('DIMA', 'SECRETARIA'), ('DAF', 'SECRETARIA'), ('DEUC', 'DIMA'), ('DEBIO', 'DIMA'), ('DUC', 'DEUC'), ('UC-009', 'DUC'));
 INSERT INTO cargos (unidade_org_id) SELECT id FROM unidades_organizacionais;
 -- 1 diretora DIMA · 2 chefe DEUC · 3 técnico DEUC · 4 gestor da UC-009 (núcleo do DEUC) · 5 chefe DEBIO · 6 técnica DEBIO · 7 super admin sem setor · 8 técnico DEUC sem acesso ao painel

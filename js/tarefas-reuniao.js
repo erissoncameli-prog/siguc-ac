@@ -1,4 +1,4 @@
-// Painel de Tarefas — a reunião por dentro: quem vai, pauta, lista de presença por QR Code, e a agenda do mês. Prefixo tr. Migrations 450, 451 e 457.
+// Painel de Tarefas — a reunião por dentro: quem vai, pauta, lista de presença por QR Code, e a agenda do mês. Prefixo tr. Migrations 450, 451, 457 e 458.
 // O arquivo da lista (PDF, Excel e a folha em branco) fica em js/tarefas-presenca.js.
 // Quando abre, quem assina e quem cuida da lista vêm prontos do banco (d.presenca).
 
@@ -18,7 +18,7 @@ const trHoraDe = iso => tarHora(new Date(iso).toLocaleTimeString('pt-BR', { hour
 // ── Ficha ───────────────────────────────────────────────────────────
 function trDados(d) {
   const x = d.dados, link = x.link ? `<a class="imt-link" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir a chamada</a>` : ''
-  return [['Quando', `${tarMaiuscula(tarSemana(x.dia))}, ${tarDia(x.dia, imtDia())}, ${tarHoras(x)}`], ['Local', esc(x.local || '')], ['Chamada', link], ['De fora', x.de_fora ? `<span class="tf-fala">${esc(x.de_fora)}</span>` : '']]
+  return [['Quando', `${tarMaiuscula(tarSemana(x.dia))}, ${tarDia(x.dia, imtDia())}, ${tarHoras(x)}`], ['Local', esc(x.local || '')], ['Chamada', link], ['Projeto', esc(x.projeto || '')], ['De fora', x.de_fora ? `<span class="tf-fala">${esc(x.de_fora)}</span>` : '']]
 }
 // O que foi decidido vem no alto, e não de novo na conversa
 const trDecisao = d => tarReuniao(d) && d.situacao === 'concluida' ? d.conversa.filter(c => c.tipo === 'conclusao').pop() : undefined
@@ -55,7 +55,11 @@ function trPerfilFora(p) {
 }
 function trPerfil(p) {
   if (!p.totais || !(p.totais.n + p.totais.fora)) return ''
-  return `<div class="tr-perfil">${p.totais.n ? imtDl(trPerfilLinhas(p).map(([r, l]) => [r, esc(l.map(([nome, n]) => `${nome} ${n}`).join(', '))])) : ''}${p.totais.fora ? `<p class="imt-nota">${trPerfilFora(p)}</p>` : ''}</div>`
+  const total = l => l.reduce((s, k) => s + (p.totais.genero[k] || 0), 0)
+  // cis e trans só no arquivo: numa reunião pequena, o número apontaria a pessoa
+  const genero = Object.entries({ Mulheres: ['mulher_cis', 'mulher_trans'], Homens: ['homem_cis', 'homem_trans'], Outro: ['outro'], 'Não informado': ['nao_disse'] }).map(([nome, l]) => [nome, total(l)]).filter(x => x[1])
+  const linhas = trPerfilLinhas(p).map(([r, l]) => [r, r === TR_PERFIL.genero[0] ? genero : l])
+  return `<div class="tr-perfil">${p.totais.n ? imtDl(linhas.map(([r, l]) => [r, esc(l.map(([nome, n]) => `${nome} ${n}`).join(', '))])) : ''}${p.totais.fora ? `<p class="imt-nota">${trPerfilFora(p)}</p>` : ''}</div>`
 }
 
 // ── Ações ───────────────────────────────────────────────────────────
@@ -64,7 +68,7 @@ const TR_ACAO = {
   vou: _trResponder('vou'), nao_vou: _trResponder('nao_vou'),
   convite: (d, b) => imtCopiar(tarConvite(d), b),
   agenda: d => { arqBaixar(tarIcs(d), arqNome(d.titulo, 'ics'), 'text/calendar;charset=utf-8'); toast('Arquivo baixado. Abra para pôr a reunião no calendário.', 'success') },
-  assinar: trAssinar,
+  assinar: trAssinar, projeto: trProjeto,
   qr: d => qrProjetar({
     link: trLink(d.presenca), titulo: d.titulo, n: d.presenca.lista.length, passos: ['Aponte a câmera do celular para o código.', 'Toque no endereço que aparecer.', 'Preencha os seus dados e toque em Assinar presença.'],
     frase: n => n === 1 ? 'pessoa já assinou' : 'pessoas já assinaram', contar: () => tfRpc('presenca_contagem', { p_tarefa: d.id }).then(r => r.data), aoFechar: () => tfReler(d.id) }),
@@ -100,11 +104,19 @@ function trAssinar(d) {
 }
 function trIncluir(d) {
   const p = d.presenca, j = TF.tela.formulario('Incluir quem está sem celular', `<p class="imt-nota imt-nota-1">Escreva só o que a pessoa disse ou marcou no papel. O que ela não respondeu fica em branco.</p>
-    ${imtRot('tr-nome', 'Nome e sobrenome')}<input id="tr-nome" class="form-control" maxlength="120" autocomplete="off">${imtRot('tr-de_onde', 'Lotação')}<input id="tr-de_onde" class="form-control" maxlength="120" placeholder="Setor, instituição ou comunidade" autocomplete="off">
+    ${imtRot('tr-nome', 'Nome e sobrenome')}<input id="tr-nome" class="form-control" maxlength="120" autocomplete="off">${imtRot('tr-de_onde', 'Lotação')}<input id="tr-de_onde" class="form-control" maxlength="120" placeholder="Setor, instituição ou comunidade" autocomplete="off" list="tr-lugares"><datalist id="tr-lugares"></datalist>
     ${_trCampo('email')}${_trCampo('telefone')}${p.perfil ? _trPerfilCampos({}, 'Não respondeu') : ''}
     ${imtRot('tr-compartilha', 'Autorizou compartilhar os dados?', true)}<select id="tr-compartilha" class="form-control"><option value="">Não foi perguntado</option><option value="true">Sim</option><option value="false">Não</option></select>
     <p class="imt-nota">Sem o “Sim” da pessoa, o contato${p.perfil ? ', a cor, a idade e o gênero não vão' : ' não vai'} para o arquivo.</p>`, 'Incluir')
+  // a sugestão é só ajuda: sem ela, escreve-se como sempre
+  tfRpc('presenca_lotacoes').then(({ data }) => { j.el.querySelector('#tr-lugares').innerHTML = (data || []).map(([v, nome]) => `<option value="${esc(v)}">${esc(nome)}</option>`).join('') })
   _trEnviar(d, j, () => tfRpc('presenca_incluir', { p_tarefa: d.id, p_dados: _trValores(j, ['nome', 'de_onde', 'email', 'telefone', 'compartilha', ...(p.perfil ? TR_PERFIL_IDS : [])]) }), 'Incluída na lista.')
+}
+// Reunião encerrada não se edita; o projeto muda sem reabrir e sem avisar ninguém
+function trProjeto(d) {
+  const c = tfTipo('reuniao').campos.find(x => x.chave === 'projeto'), j = TF.tela.formulario('Projeto da reunião', `${imtRot('tr-projeto', 'Projeto', true)}<select id="tr-projeto" class="form-control"><option value="">Nenhum</option>${c.opcoes.map(o => `<option${o === d.dados.projeto ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
+    <p class="imt-nota">Serve para separar o público e o relatório no painel Reuniões.</p>`, 'Salvar')
+  _trEnviar(d, j, () => tfRpc('reuniao_projeto', { p_tarefa: d.id, p_projeto: j.el.querySelector('#tr-projeto').value }), 'Salvo.')
 }
 function trPerguntas(d) {
   const p = d.presenca, op = (id, on, titulo, texto) => `<label class="imt-check tr-op"><input type="checkbox" id="tr-p-${id}"${on ? ' checked' : ''}> <span><b>${titulo}</b><br>${texto}</span></label>`

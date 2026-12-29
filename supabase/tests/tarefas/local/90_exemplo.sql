@@ -68,7 +68,7 @@ CREATE TABLE base AS SELECT jsonb_build_object('lista', tarefas_lista(), 'detalh
 -- ── Reuniões, presença, atividades ligadas e comunicados (chave "agenda"): as 13 de cima e estas ──
 -- O banco usa a hora de verdade; aqui, agora() é a hora que o exemplo disser (28/12/2026 às 10h, se não disser)
 CREATE FUNCTION agora() RETURNS timestamptz LANGUAGE sql STABLE AS $$ SELECT coalesce(nullif(current_setting('t.agora', true), ''), '2026-12-28 10:00-05')::timestamptz $$;
-DO $$ DECLARE f regprocedure; BEGIN FOR f IN SELECT oid FROM pg_proc WHERE proname ~ '^_?(tarefa|presenca|comunicado)' AND prosrc ~ '\mnow\(\)' LOOP EXECUTE replace(pg_get_functiondef(f), 'now()', 'agora()'); END LOOP; END $$;
+DO $$ DECLARE f regprocedure; BEGIN FOR f IN SELECT oid FROM pg_proc WHERE proname ~ '^_?(tarefa|presenca|comunicado|reuni)' AND prosrc ~ '\mnow\(\)' LOOP EXECUTE replace(pg_get_functiondef(f), 'now()', 'agora()'); END LOOP; END $$;
 CREATE OR REPLACE FUNCTION _tarefa_hoje() RETURNS date LANGUAGE sql STABLE SET search_path = public AS $$ SELECT (agora() AT TIME ZONE 'America/Rio_Branco')::date $$;
 CREATE FUNCTION as_(q text) RETURNS void LANGUAGE sql AS $$ SELECT set_config('t.agora', q, false) $$;
 CREATE FUNCTION reuniao(de int, titulo text, com int[], dados jsonb, mais jsonb DEFAULT '{}') RETURNS uuid LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(de);

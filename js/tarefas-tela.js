@@ -41,9 +41,11 @@ async function tfIniciar() {
     if (b) { await TF.abas.ir('lista'); TF.tela.abrir(b.dataset.tfAbrir) } else if (a && a.dataset.tf === 'limpar') TF.tela.filtrar({})
     else if (a) tfClique(ev)
   })
-  const { ver, item, comunicado } = imtLerEndereco()
+  const { ver, item, comunicado, nova } = imtLerEndereco()
   await TF.abas.ir(comunicado ? 'comunicados' : item ? 'lista' : ver)
   await Promise.all([tfCarregar(item), tcCarregar(comunicado)])
+  // o botão "Marcar reunião" do Painel de reuniões chega aqui; some do endereço para não abrir de novo ao recarregar
+  if (nova === 'reuniao') { imtEndereco({ nova: '' }); if (TF.apoio && TF.apoio.cria) tfNova(true) }
 }
 const tfBotoesNovos = () => `<button type="button" class="btn btn-secondary" data-tf="nova-reuniao">${bico('calendar')} Nova reunião</button><button type="button" class="btn btn-primary" data-tf="nova">${bico('plus')} Nova tarefa</button>`
 

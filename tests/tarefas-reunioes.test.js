@@ -1,4 +1,4 @@
-// ── Painel de Tarefas: reuniões, presença por QR Code, agenda, atividades ligadas e comunicados (migrations 450 a 452 e 457) ──
+// ── Painel de Tarefas: reuniões, presença por QR Code, agenda, atividades ligadas e comunicados (migrations 450 a 452, 457 e 458) ──
 // Executar: npx playwright test tests/tarefas-reunioes.test.js   (servidor estático na raiz, porta 5500)
 //
 // Páginas REAIS (pages/tarefas.html e pages/presenca.html) com o que as funções do banco devolvem (tests/fixtures/tarefas.json).
@@ -187,8 +187,12 @@ test.describe('Lista de presença na mesa', () => {
   })
   test('quem organiza vê contato e autorizações, e o perfil só em totais; a hora é a do Acre', async ({ page }) => {
     await reuniao(page, 16); const f = page.locator('#tf-ficha')
-    for (const t of ['Aberta até as 14h.', '6 pessoas assinaram, 5 de fora da lista de chamados', '68 90000-0001', 'Mulher cis 1, Homem cis 2, Não informado 1', '1 resposta de quem não autorizou está fora destes totais', 'incluída por quem organiza', 'Chamados que não assinaram: Gilda Rocha, Pessoa de Teste.']) await expect(f).toContainText(t)
+    for (const t of ['Aberta até as 14h.', '6 pessoas assinaram, 5 de fora da lista de chamados', '68 90000-0001', 'Mulheres 1, Homens 2, Não informado 1', '1 resposta de quem não autorizou está fora destes totais', 'incluída por quem organiza', 'Chamados que não assinaram: Gilda Rocha, Pessoa de Teste.']) await expect(f).toContainText(t)
     await expect(f.locator('.tr-assinaturas li', { hasText: 'Francisca' })).toContainText('68 90000-0003 · não autorizou compartilhar'); await expect(f.locator('.tr-assinaturas')).not.toContainText(/Parda|Preta|18 a 29|Mulher/)
+  })
+  test('cis e trans não aparecem na tela, só no arquivo', async ({ page }) => {
+    await reuniao(page, 16, { dados: muda(16, { presenca: { ...d16.presenca, totais: { n: 6, fora: 0, raca: { parda: 6 }, idade: { '30_50': 6 }, genero: { mulher_cis: 2, mulher_trans: 1, homem_trans: 1, outro: 2 } } } }) })
+    await expect(page.locator('.tr-perfil')).toContainText('Mulheres 3, Homens 1, Outro 2'); await expect(page.locator('#tf-ficha')).not.toContainText(/\bcis\b|\btrans\b/)
   })
   test('quem só participa vê nome e lotação, sem contato, sem perfil e sem botão de mudar', async ({ page }) => {
     await reuniao(page, 16, { eu: TIAGO, dados: { ...COM_REUNIOES, detalhes: { ...COM_REUNIOES.detalhes, [ID(16)]: DADOS.agenda.participante16 } } }); const f = page.locator('#tf-ficha')
@@ -252,6 +256,33 @@ test.describe('Lista de presença na mesa', () => {
     const { text, pages } = await texto(arquivo); expect(pages.length).toBe(3); expect(text).not.toMatch(/Ana Exemplo|90000/)
     for (const p of pages) { const t = p.text.replace(/\s+/g, ' '); for (const x of ['REUNIÃO: Oficina do plano', 'Autorizo a SEMA a compartilhar', 'Menor de 18 anos não autoriza sozinho']) expect(t).toContain(x); for (const [x, n] of [['Branca', 9], ['Menos de 18', 9], ['Mulher trans', 9], ['Sim', 9]]) expect(p.text.split(x).length - 1).toBe(n) }
     await reuniao(page, 17); await expect(tr(page, 'branco')).toHaveCount(0)   // já encerrou
+  })
+})
+
+test.describe('Projeto da reunião e sugestões de lotação (migration 458)', () => {
+  test('marcar com projeto; a ficha mostra', async ({ page }) => {
+    await mesa(page); await page.locator('[data-tf="nova-reuniao"]').click(); await expect(page.locator('#tf-d-projeto option')).toHaveText(['', 'ASL Fase 2', 'Fundo Amazônia'])
+    await page.fill('#tf-titulo', 'Conselho da APA'); await page.fill('#tf-d-dia', '2027-01-04'); await page.fill('#tf-d-hora', '10:00'); await page.fill('#tf-d-local', 'DEUC'); await page.selectOption('#tf-obs-sel', TIAGO); await page.selectOption('#tf-d-projeto', 'ASL Fase 2'); await salvar(page).click()
+    await expect.poll(async () => (await ultima(page, 'tarefa_criar') || {}).p).toMatchObject({ dados: { projeto: 'ASL Fase 2' } })
+    await reuniao(page, 14, { dados: muda(14, { dados: { ...d14.dados, projeto: 'Fundo Amazônia' } }) }); await expect(page.locator('#tf-ficha .imt-dl')).toContainText('Fundo Amazônia'); await expect(acao(page, 'projeto')).toHaveCount(0)   // aberta: muda em Editar
+  })
+  test('encerrada: o projeto muda sem reabrir, só para quem cuida da reunião', async ({ page }) => {
+    const d18 = DADOS.agenda.detalhes[ID(18)], com18 = x => muda(18, { presenca: { ...d18.presenca, gere: true }, ...x })
+    await reuniao(page, 18, { dados: com18() }); await expect(acao(page, 'projeto')).toHaveText(/Pôr num projeto/); await acao(page, 'projeto').click(); await page.selectOption('#tr-projeto', 'ASL Fase 2'); await salvar(page).click(); await aviso(page, 'Salvo.')
+    expect(await ultima(page, 'reuniao_projeto')).toEqual({ p_tarefa: ID(18), p_projeto: 'ASL Fase 2' })
+    await reuniao(page, 18, { dados: com18({ dados: { ...d18.dados, projeto: 'ASL Fase 2' } }) }); await expect(acao(page, 'projeto')).toHaveText(/Mudar o projeto/)
+    await reuniao(page, 18, { dados: muda(18, { presenca: { ...d18.presenca, gere: false } }) }); await expect(acao(page, 'link')).toHaveCount(1); await expect(acao(page, 'projeto')).toHaveCount(0)
+  })
+  test('o botão do painel Reuniões abre o formulário, uma vez só; quem só vê não abre', async ({ page }) => {
+    await mesa(page, { busca: '?nova=reuniao' }); await expect(page.locator('.imt-janela .modal-title')).toHaveText('Nova reunião'); expect(new URL(page.url()).search).toBe('')
+    await mesa(page, { busca: '?nova=reuniao', dados: { ...COM_REUNIOES, apoio: { ...DADOS.apoio, cria: false } } }); await expect(page.locator('#tar-grupos .imt-linha').first()).toBeVisible(); await expect(page.locator('.imt-janela')).toHaveCount(0)
+  })
+  test('lotação com sugestões na ficha e na página do QR; sem elas, escreve-se igual', async ({ page }) => {
+    const lugares = [['DEUC', 'Departamento de UCs'], ['Ufac', '']]
+    await reuniao(page, 16, { respostas: { presenca_lotacoes: lugares } }); await tr(page, 'incluir').click(); await expect(page.locator('#tr-lugares option')).toHaveCount(2); await expect(page.locator('#tr-de_onde')).toHaveAttribute('list', 'tr-lugares')
+    await reuniao(page, 16, { respostas: { presenca_lotacoes: { erro: 'sem rede' } } }); await tr(page, 'incluir').click(); await page.fill('#tr-nome', 'Rosa Exemplo'); await page.fill('#tr-de_onde', 'Ramal'); await salvar(page).click(); await aviso(page, 'Incluída na lista.')
+    await page.unrouteAll({ behavior: 'ignoreErrors' }); const p = await page.context().newPage()
+    await assinar(p, { lista: { ...DADOS.agenda.publica.aberta, lotacoes: [...lugares, ['<b>x', '"y']] } }); await expect(p.locator('#pr-lugares option')).toHaveCount(3); expect(await p.locator('#pr-lugares option').evaluateAll(l => l.map(o => [o.value, o.textContent]))).toEqual([...lugares, ['<b>x', '"y']]); await expect(p.locator('#pr-de_onde')).toHaveAttribute('list', 'pr-lugares')
   })
 })
 

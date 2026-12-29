@@ -105,6 +105,6 @@ SELECT eu(3), tarefa_situacao(c('r1'), 'reabrir', 'Faltou um ponto'), ok(sit('r1
 TRUNCATE notificacoes;
 SELECT tarefa_situacao(c('volta'), 'cancelar', 'Sem quórum');
 SELECT ok((SELECT titulo FROM notificacoes WHERE destinatario_id = p(4)) = 'Reunião cancelada: Reunião volta', 'cancelar avisa quem ia');
-SELECT ok(jsonb_array_length(tarefa_apoio()->'tipos'->0->'campos') = 0 AND EXISTS (SELECT 1 FROM jsonb_array_elements(tarefa_apoio()->'tipos') x WHERE x->>'codigo' = 'reuniao' AND jsonb_array_length(x->'campos') = 8), 'a tela recebe os campos de cada tipo');
+SELECT ok(jsonb_array_length(tarefa_apoio()->'tipos'->0->'campos') = 0 AND EXISTS (SELECT 1 FROM jsonb_array_elements(tarefa_apoio()->'tipos') x WHERE x->>'codigo' = 'reuniao' AND jsonb_array_length(x->'campos') = 9), 'a tela recebe os campos de cada tipo');
 SELECT ok((SELECT count(*) FROM jsonb_array_elements(tarefas_lista()) x WHERE x ? 'reuniao') >= 2, 'a lista traz as reuniões');
 SELECT 'TUDO CERTO';

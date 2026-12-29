@@ -1,4 +1,4 @@
-// Lista de presença — a página que o QR da reunião abre, sem conta (migrations 451 e 457), com os campos do modelo de papel da SEMA. Prefixo pr. Depois de js/pagina-qr.js.
+// Lista de presença — a página que o QR da reunião abre, sem conta (migrations 451, 457 e 458), com os campos do modelo de papel da SEMA. Prefixo pr. Depois de js/pagina-qr.js.
 // Nada fica guardado no aparelho: ele pode ser emprestado para outra pessoa assinar em seguida.
 
 const PR = { token: new URLSearchParams(location.search).get('l') || '', lista: null }
@@ -30,7 +30,8 @@ const prMenor = () => prMarcado('idade') === 'menos_18'   // menor de idade não
 function prForm() {
   const l = PR.lista
   prEl.innerHTML = `<form class="pr-cartao" novalidate><h1 tabindex="-1">${prEsc(l.titulo)}</h1><p>${prEsc(l.quando)}${l.local ? `<br>${prEsc(l.local)}` : ''}</p>
-    ${prCampo('nome', 'Seu nome e sobrenome', 'type="text" autocomplete="name" autocapitalize="words"')}${prCampo('de_onde', 'Lotação', 'type="text" autocomplete="organization" placeholder="Setor, instituição ou comunidade"')}
+    ${prCampo('nome', 'Seu nome e sobrenome', 'type="text" autocomplete="name" autocapitalize="words"')}${prCampo('de_onde', 'Lotação', 'type="text" autocomplete="organization" list="pr-lugares" placeholder="Setor, instituição ou comunidade"')}
+    <datalist id="pr-lugares">${(l.lotacoes || []).map(([v, nome]) => `<option value="${prEsc(v)}">${prEsc(nome)}</option>`).join('')}</datalist>
     ${prCampo('email', 'E-mail', 'type="email" inputmode="email" autocomplete="email"', true)}${prCampo('telefone', 'Telefone', 'type="tel" inputmode="tel" autocomplete="tel" placeholder="Com o DDD"', true)}
     ${l.perfil ? Object.entries(PR_PERFIL).map(([k, [rotulo, nomes]]) => prEscolha(k, rotulo, nomes, k === 'genero' ? '<p class="pr-dica">Cis é quem se identifica com o gênero designado ao nascer.</p>' : '')).join('') : ''}
     <div id="pr-autoriza">${prEscolha('compartilha', 'Autoriza compartilhar os seus dados?', PR_SIM_NAO, prTermo('Ler com quem e para quê', l.autorizacao))}

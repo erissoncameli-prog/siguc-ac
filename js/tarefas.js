@@ -172,6 +172,7 @@ function tarOutras(d, eu, cria = false, agora = Date.now()) {
     por('concluir', 'check', 'Escrever o que foi decidido', p.aprovar && d.situacao === 'a_fazer' && comecou)
     por('gerar-tarefa', 'plus', 'Criar tarefa a partir desta', cria && vale)
     por('gerar-reuniao', 'calendar', 'Marcar a próxima reunião', cria && vale)
+    por('projeto', 'layers', d.dados && d.dados.projeto ? 'Mudar o projeto' : 'Pôr num projeto', tarEncerrada(d) && vale && x.gere)   // aberta, muda em Editar
     por('reabrir', 'refresh-cw', 'Reabrir', tarEncerrada(d) && p.aprovar)
     por('link', 'link', 'Copiar o link', true)
     por('cancelar', 'x', 'Cancelar a reunião', p.gerir)

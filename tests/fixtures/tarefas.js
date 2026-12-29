@@ -26,7 +26,7 @@ async function mesa(page, { largura = 1366, altura = 860, tema = 'claro', busca 
     const base = window.supabase.createClient, fila = {}
     window.supabase.createClient = (...a) => new Proxy(base(...a), { get(o, k) {
       if (k === 'rpc') return (fn, args = {}) => {
-        if (!/^(tarefa|presenca|comunicado)/.test(fn)) return o.rpc(fn, args)
+        if (!/^(tarefa|presenca|comunicado|reuni)/.test(fn)) return o.rpc(fn, args)
         window.__RPC.push([fn, args])
         const r = { tarefas_lista: dados.lista, tarefa_detalhe: dados.detalhes[args.p_tarefa] || null, tarefa_apoio: dados.apoio, tarefa_assuntos: (dados.assuntos[args.p_tipo] || []).filter(x => !args.p_id || x.id === args.p_id),
           tarefa_criar: '00000000-0000-4000-9000-000000000004', tarefa_comentar: 'comentario-novo', tarefa_situacao: 'comentario-novo',

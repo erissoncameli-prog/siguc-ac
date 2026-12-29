@@ -245,6 +245,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     mapa:         { svg: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', cor: '#2dd4bf', bg: 'rgba(45,212,191,0.22)' },
     unidades:     { svg: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>', cor: '#34d399', bg: 'rgba(52,211,153,0.22)' },
     tarefas:      { svg: '<rect x="3" y="4" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>', cor: '#a3e635', bg: 'rgba(163,230,53,0.20)' },
+    reunioes:     { svg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', cor: '#7dd3fc', bg: 'rgba(125,211,252,0.20)' },
     pulso:        { svg: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M7 10h2.5l1.5-3 2 6 1.5-3H17"/>', cor: '#f472b6', bg: 'rgba(244,114,182,0.22)' },
     ocorrencias:  { svg: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', cor: '#fb7185', bg: 'rgba(251,113,133,0.22)' },
     documentos:   { svg: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', cor: '#fbbf24', bg: 'rgba(251,191,36,0.22)' },
@@ -321,6 +322,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
         { id: 'mapa',                href: '../pages/mapa.html',                label: t('nav.mapa') },
         { id: 'unidades',            href: '../pages/unidades.html',            label: t('nav.unidades') },
         { id: 'tarefas',             href: '../pages/tarefas.html',             label: 'Tarefas', modulo: 'tarefas' },
+        { id: 'reunioes',            href: '../pages/reunioes.html',            label: 'Reuniões', modulo: 'tarefas' },
         { id: 'pulso',               href: '../pages/pulso.html',               label: 'Pulso da Equipe', modulo: 'pulso' },
       ]
     },
