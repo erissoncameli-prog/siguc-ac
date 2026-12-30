@@ -592,6 +592,47 @@ test('parecer FIRMS: a entrada do VIIRS (2012) nunca vira alta — comparações
   expect(r2.texto).toContain('média de 2008 a 2019');
 });
 
+// Só VIIRS (migration 476). O total segue sendo VIIRS + MODIS; a parte do VIIRS vem na mesma linha, em `viirs`.
+test('fonte só VIIRS: troca o número em toda conta, não existe antes de 2012 e não mexe no total', async ({ page }) => {
+  await carregar(page);
+  const r = await page.evaluate(() => {
+    const l = (ano, uc_id, cd_ibge, focos, viirs) => ({ ano, mes: 8, uc_id, cd_ibge, focos, viirs });
+    const linhas = [l(2011, 'A', '1', 50, 0), l(2012, 'A', '1', 100, 80), l(2012, null, '2', 300, 240), l(2013, 'A', '1', 200, 150)];
+    const d = { ucs: [{ id: 'A', nome: 'UC A', esfera: 'federal' }], municipios: [{ cd_ibge: '1', nome: 'Um' }, { cd_ibge: '2', nome: 'Dois' }],
+      focosUcMes: linhas, focosMunMes: linhas, focosResumo: [2011, 2012, 2013].map(ano => ({ ano, origem: 'serie_historica' })) };
+    const f = (fonte, mais) => ({ tipo: 'queimada', escopo: '', anoIni: 2011, anoFim: 2013, hoje: new Date('2020-01-10T12:00:00'), fonte, ...mais });
+    const tudo = fonte => ({ ano: pfdFocosPorAno(d, f(fonte)).map(p => p.n), mes: pfdFocosPorMes(d, f(fonte))[1].n, mun: pfdFocosPorAno(d, f(fonte, { escopo: 'mun:1' })).map(p => p.n),
+      uc: pfdRankingUC(d, f(fonte), 'queimada')[0].valor, rankMun: pfdRankingMun(d, f(fonte), 'queimada').map(x => x.valor), rosca: pfdDentroFora(d, f(fonte), 'queimada').map(x => x.n), esfera: pfdPorEsfera(d, f(fonte), 'queimada')[0].n });
+    const antes = JSON.stringify(linhas), viirs = tudo('viirs');
+    return { viirs, firms: tudo('firms'), intacto: JSON.stringify(linhas) === antes };
+  });
+  expect(r.viirs).toEqual({ ano: [null, 320, 150], mes: 470, mun: [null, 80, 150], uc: 230, rankMun: [240, 230], rosca: [230, 240], esfera: 230 });
+  expect(r.firms).toEqual({ ano: [50, 400, 200], mes: 650, mun: [50, 100, 200], uc: 350, rankMun: [350, 300], rosca: [350, 300], esfera: 350 });
+  expect(r.intacto).toBe(true);
+});
+
+test('quando o MODIS acabar: o total para de ser comparado, e a fonte só VIIRS segue inteira', async ({ page }) => {
+  await carregar(page);
+  const r = await page.evaluate(() => {
+    const ate = (modisFim, fonte) => { const c = pfdAnosComparaveis({ modisFim }, { fonte }); return [c.de, c.ate] };
+    // Mesmo fogo todo ano: o VIIRS vê 800; o MODIS via mais 200, até acabar em setembro de 2027
+    const anos = Array.from({ length: 19 }, (_, i) => 2012 + i);
+    const linhas = anos.map((ano, i) => ({ ano, mes: 8, uc_id: null, viirs: 800 + (i % 3), focos: 800 + (i % 3) + (ano < 2027 ? 200 : ano === 2027 ? 90 : 0) }));
+    const d = { ucs: [], municipios: [], clima: [], enso: [], prodesAno: [], focosUcMes: linhas, focosResumo: anos.map(ano => ({ ano, origem: 'serie_historica' })), modisFim: '2027-09-15' };
+    const le = (dados, fonte) => pfdParecer(dados, { tipo: 'queimada', escopo: '', fonte, anoIni: 2012, anoFim: 2030, hoje: new Date('2031-01-10T12:00:00') }).blocos.map(b => b.frases.join(' ')).join(' ');
+    return { hoje: ate(null, 'firms'), set: ate('2027-09-15', 'firms'), dez: ate('2027-12-01', 'firms'), viirs: ate('2027-09-15', 'viirs'), bdq: ate('2027-09-15', 'bdq')[0],
+      total: le(d, 'firms'), soViirs: le(d, 'viirs'), semRegistro: le({ ...d, modisFim: null }, 'firms') };
+  });
+  expect([r.hoje, r.set, r.dez, r.viirs, r.bdq]).toEqual([[2012, Infinity], [2012, 2026], [2012, 2027], [2012, Infinity], 0]);
+  expect(r.semRegistro).toContain('17% abaixo da média');       // o defeito: queda que é do satélite, não do fogo
+  expect(r.total).toContain('Comparações até 2026');
+  expect(r.total).toContain('Em 2026, ');
+  expect(r.total).not.toContain('abaixo da média');
+  expect(r.soViirs).toContain('Em 2030, ');
+  expect(r.soViirs).not.toContain('Comparações');
+  expect(r.soViirs).not.toContain('abaixo da média');
+});
+
 // ── Página real (cliente Supabase simulado) ───────────────────────
 // Mesmo contorno de tests/agua-conferencia-filtros.test.js: sem bloquear
 // o CDN, o supabase-js real sobrescreve o stub e a página cai no login.
@@ -603,11 +644,11 @@ const TABELAS = {
     { id: 'B', nome: 'Parque Estadual Chandless', sigla: 'PEC', categoria: 'PI', grupo: 'protecao_integral', esfera: 'estadual' },
   ],
   focos_uc_mes: [
-    { ano: 2023, mes: 8, uc_id: 'A', focos: 300, origem: 'serie_historica' },
-    { ano: 2023, mes: 9, uc_id: null, focos: 3000, origem: 'serie_historica' },
-    { ano: 2024, mes: 8, uc_id: 'A', focos: 100, origem: 'serie_historica' },
-    { ano: 2024, mes: 9, uc_id: 'B', focos: 10, origem: 'serie_historica' },
-    { ano: 2024, mes: 9, uc_id: null, focos: 900, origem: 'serie_historica' },
+    { ano: 2023, mes: 8, uc_id: 'A', focos: 300, viirs: 240, origem: 'serie_historica' },
+    { ano: 2023, mes: 9, uc_id: null, focos: 3000, viirs: 2400, origem: 'serie_historica' },
+    { ano: 2024, mes: 8, uc_id: 'A', focos: 100, viirs: 80, origem: 'serie_historica' },
+    { ano: 2024, mes: 9, uc_id: 'B', focos: 10, viirs: 8, origem: 'serie_historica' },
+    { ano: 2024, mes: 9, uc_id: null, focos: 900, viirs: 700, origem: 'serie_historica' },
   ],
   focos_resumo_ano: [
     { ano: 2023, focos: 3300, origem: 'serie_historica', periodo_ini: '2023-07-01', periodo_fim: '2023-11-04' },
@@ -642,10 +683,10 @@ const TABELAS = {
   ],
   municipios_acre: [{ cd_ibge: '1200302', nome: 'Feijó' }, { cd_ibge: '1200401', nome: 'Rio Branco' }],
   focos_mun_mes: [
-    { ano: 2023, mes: 8, cd_ibge: '1200401', focos: 1000, origem: 'serie_historica' },
-    { ano: 2023, mes: 9, cd_ibge: '1200302', focos: 2300, origem: 'serie_historica' },
-    { ano: 2024, mes: 8, cd_ibge: '1200401', focos: 300, origem: 'serie_historica' },
-    { ano: 2024, mes: 9, cd_ibge: '1200302', focos: 710, origem: 'serie_historica' },
+    { ano: 2023, mes: 8, cd_ibge: '1200401', focos: 1000, viirs: 800, origem: 'serie_historica' },
+    { ano: 2023, mes: 9, cd_ibge: '1200302', focos: 2300, viirs: 1840, origem: 'serie_historica' },
+    { ano: 2024, mes: 8, cd_ibge: '1200401', focos: 300, viirs: 240, origem: 'serie_historica' },
+    { ano: 2024, mes: 9, cd_ibge: '1200302', focos: 710, viirs: 548, origem: 'serie_historica' },
   ],
   focos_bdq_mun_mes: [
     { ano: 2023, mes: 9, cd_ibge: '1200401', focos: 262 },
@@ -723,6 +764,7 @@ async function abrirPainel(page, hash = '') {
             const cd = (args.p_escopo || '').startsWith('mun:') ? args.p_escopo.slice(4) : null;
             return { data: { ...geo, alvo: cd ? geo.municipios.filter(m => m.cd === cd).map(m => m.g) : [] }, error: null };
           }
+          if (nome === 'focos_modis_fim') return { data: window.__modisFim || null, error: null };
           return { data: null, error: null };
         },
         from: (tabela) => consulta(tabela),
@@ -858,6 +900,33 @@ test('página: fonte BDQueimadas troca a série de focos, e some em "Só desmata
   await expect(page.locator('.pfd-aviso')).toContainText('o INPE só publica o ano');
   await page.click('.pfd-seg button:has-text("Só desmatamento")');
   await expect(page.locator('#pfd-campo-fonte')).toBeHidden();
+});
+
+test('página: fonte só VIIRS troca os números, diz de quando é e vai no endereço', async ({ page }) => {
+  await abrirPainel(page);
+  await expect(page.locator('.pfd-kpi').first()).toContainText('4.310');      // o total publicado, igual a antes
+  await page.selectOption('#pfd-fonte', 'viirs');
+  await expect(page.locator('.pfd-kpi').first()).toContainText('3.428');
+  await expect(page.locator('.pfd-kpi').first()).toContainText('FIRMS/NASA, só VIIRS');
+  await expect(page.locator('.pfd-secao-titulo').first()).toContainText('só VIIRS');
+  await expect(page.locator('.pfd-aviso')).toContainText('O VIIRS começou em 2012');
+  await expect(page.locator('.pfd-aviso')).not.toContainText('Aqua');         // o fim dele ainda não foi registrado
+  expect(await page.evaluate(() => location.hash)).toContain('fonte=viirs');
+  await page.selectOption('#pfd-ini', '2023');
+  await expect(page.locator('.pfd-secao-titulo').first()).toContainText('2023 a');
+  await expect(page.locator('body')).not.toContainText('O VIIRS começou em 2012');
+  await page.reload();
+  await expect(page.locator('#pfd-fonte')).toHaveValue('viirs');
+});
+
+test('página: com o fim do Aqua registrado, o total avisa e a tendência para antes', async ({ page }) => {
+  await page.addInitScript(() => { window.__modisFim = '2024-09-15' });
+  await abrirPainel(page, '#de=2023&ate=2024');
+  await expect(page.locator('.pfd-aviso')).toContainText('O satélite Aqua acabou em 15/09/2024');
+  await expect(page.locator('.pfd-aviso')).toContainText('de 2024 em diante o total cai sem ter havido menos fogo');
+  await expect(page.locator('.pfd-card h3', { hasText: 'Tendência dos focos de calor (2023 a 2023)' })).toBeVisible();
+  await page.selectOption('#pfd-fonte', 'viirs');
+  await expect(page.locator('body')).not.toContainText('O satélite Aqua acabou');
 });
 
 test('página: saldo desmatado × floresta que resta segue o local e o "Até"', async ({ page }) => {

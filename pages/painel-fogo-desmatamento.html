@@ -62,9 +62,9 @@ async function _pfdTudo(montar) {
 
 async function pfdCarregar() {
   const [ucs, focosUcMes, focosResumo, prodesAno, prodesUcAno, bdqUcMes, bdqResumo, cobertura,
-         municipios, focosMunMes, bdqMunMes, prodesMunAno, clima, enso, terraclass, tcClasses, terraclassUc, prodesTaxa] = await Promise.all([
+         municipios, focosMunMes, bdqMunMes, prodesMunAno, clima, enso, terraclass, tcClasses, terraclassUc, prodesTaxa, modisFim] = await Promise.all([
     _pfdTudo(() => db.from('unidades_conservacao').select('id,nome,sigla,categoria,grupo,esfera').eq('ativo', true).order('nome')),
-    _pfdTudo(() => db.from('focos_uc_mes').select('ano,mes,uc_id,focos,origem').order('ano')),
+    _pfdTudo(() => db.from('focos_uc_mes').select('ano,mes,uc_id,focos,viirs,origem').order('ano')),
     _pfdTudo(() => db.from('focos_resumo_ano').select('ano,focos,origem,periodo_ini,periodo_fim').order('ano')),
     _pfdTudo(() => db.from('prodes_resumo_ano').select('ano,poligonos,area_ha').order('ano')),
     _pfdTudo(() => db.from('prodes_uc_ano').select('ano,uc_id,poligonos,area_ha').order('ano')),
@@ -72,7 +72,7 @@ async function pfdCarregar() {
     _pfdTudo(() => db.from('focos_bdq_resumo_ano').select('ano,focos,arquivo').order('ano')),
     _pfdTudo(() => db.from('prodes_cobertura').select('classe,ano,uc_id,cd_ibge,area_ha').order('ano')),
     _pfdTudo(() => db.from('municipios_acre').select('cd_ibge,nome').order('nome')),
-    _pfdTudo(() => db.from('focos_mun_mes').select('ano,mes,cd_ibge,focos,origem').order('ano')),
+    _pfdTudo(() => db.from('focos_mun_mes').select('ano,mes,cd_ibge,focos,viirs,origem').order('ano')),
     _pfdTudo(() => db.from('focos_bdq_mun_mes').select('ano,mes,cd_ibge,focos').order('ano')),
     _pfdTudo(() => db.from('prodes_mun_ano').select('ano,cd_ibge,poligonos,area_ha').order('ano')),
     // Clima e ENSO (migration 346) alimentam só o parecer: se falharem,
@@ -87,9 +87,11 @@ async function pfdCarregar() {
     // Taxa oficial do INPE (migration 361): só o card próprio; falhou, o
     // card some e o resto do painel segue.
     _pfdTudo(() => db.from('prodes_taxa_ano').select('uf,ano,km2,tipo,km2_estimado,divulgado_em').eq('uf', 'AC').order('ano')).catch(() => []),
+    // Dia em que o MODIS acabou (migration 476); vazio enquanto o Aqua funcionar.
+    db.rpc('focos_modis_fim').then(r => typeof r.data === 'string' ? r.data : null, () => null),
   ])
   return { ucs, focosUcMes, focosResumo, prodesAno, prodesUcAno, bdqUcMes, bdqResumo, cobertura,
-           municipios, focosMunMes, bdqMunMes, prodesMunAno, clima, enso, terraclass, tcClasses, terraclassUc, prodesTaxa }
+           municipios, focosMunMes, bdqMunMes, prodesMunAno, clima, enso, terraclass, tcClasses, terraclassUc, prodesTaxa, modisFim }
 }
 
 function pfdSincEscopo() {
@@ -141,6 +143,7 @@ function pfdFiltrosHTML(dados) {
   <label class="pfd-campo" id="pfd-campo-fonte" ${f.tipo === 'desmatamento' ? 'hidden' : ''}><span>Fonte dos focos</span>
     <select class="form-control" id="pfd-fonte" onchange="pfdSetFiltro('fonte', this.value)">
       <option value="firms" ${f.fonte === 'firms' ? 'selected' : ''}>FIRMS/NASA — temporada (jul–nov)</option>
+      <option value="viirs" ${f.fonte === 'viirs' ? 'selected' : ''}>FIRMS/NASA, só VIIRS — temporada, desde ${PFD_FIRMS_VIIRS_DESDE}</option>
       <option value="bdq" ${f.fonte === 'bdq' ? 'selected' : ''}>BDQueimadas/INPE — ano inteiro</option>
     </select></label>
   <label class="pfd-campo"><span>De</span>
@@ -255,7 +258,7 @@ function pfdLerHash() {
   if (f.nivel === 'mun' && d.municipios.some(m => m.cd_ibge === p.get('mun'))) f.mun = p.get('mun')
   if (f.nivel === 'uc' && PFD_ESFERAS.some(e => e.chave === p.get('esfera'))) f.esfera = p.get('esfera')
   if (f.nivel === 'uc' && d.ucs.some(u => u.id === p.get('uc') && (!f.esfera || u.esfera === f.esfera))) f.uc = p.get('uc')
-  if (p.get('fonte') === 'bdq') f.fonte = 'bdq'
+  if (['viirs', 'bdq'].includes(p.get('fonte'))) f.fonte = p.get('fonte')
   const de = +p.get('de'), ate = +p.get('ate')
   if (de >= PFD_ANO_MIN && de <= PFD_ANO_ATUAL) f.anoIni = de
   if (ate >= PFD_ANO_MIN && ate <= PFD_ANO_ATUAL) f.anoFim = ate
@@ -275,7 +278,7 @@ function _pfdNomeEscopo() {
 function pfdRender() {
   const d = _pfd.dados, f = _pfd.f
   const mostraFogo = f.tipo !== 'desmatamento', mostraDesm = f.tipo !== 'queimada'
-  const bdq = f.fonte === 'bdq'
+  const bdq = f.fonte === 'bdq', viirs = f.fonte === 'viirs', comp = pfdAnosComparaveis(d, f)
   const k = pfdKpis(d, f)
   const onde = _pfdNomeEscopo()
   const tEscopo = pfdEscopoTipo(f.escopo)
@@ -286,7 +289,7 @@ function pfdRender() {
   const kpis = []
   if (mostraFogo) {
     kpis.push(`<div class="pfd-kpi fogo"><div class="pfd-kpi-val">${n(k.focos)}</div><div class="pfd-kpi-lbl">Focos de calor</div>
-      <div class="pfd-kpi-sub">${bdq ? 'BDQueimadas/INPE' : 'FIRMS/NASA'} · ${k.anosFoco} ${janela} com registro${k.anoParcial ? ` · ${k.anoParcial} parcial` : ''}</div></div>`)
+      <div class="pfd-kpi-sub">${PFD_FONTES[f.fonte]} · ${k.anosFoco} ${janela} com registro${k.anoParcial ? ` · ${k.anoParcial} parcial` : ''}</div></div>`)
     kpis.push(`<div class="pfd-kpi fogo"><div class="pfd-kpi-val">${k.anoPicoFoco ? k.anoPicoFoco.ano : '—'}</div><div class="pfd-kpi-lbl">Ano com mais focos</div>
       <div class="pfd-kpi-sub">${k.anoPicoFoco ? n(k.anoPicoFoco.n) + ' focos' : 'sem registro no período'}</div></div>`)
   }
@@ -301,11 +304,14 @@ function pfdRender() {
   if (mostraFogo && k.anosSemFoco.length) {
     // BDQueimadas: o ano corrente só entra quando o INPE publicar o arquivo
     // anual do satélite de referência — dizer isso, não "sem registro".
-    const semAtual = bdq ? k.anosSemFoco.filter(a => a !== PFD_ANO_ATUAL) : k.anosSemFoco
+    const semAtual = k.anosSemFoco.filter(a => bdq ? a !== PFD_ANO_ATUAL : !viirs || a >= PFD_FIRMS_VIIRS_DESDE)
+    if (viirs && f.anoIni < PFD_FIRMS_VIIRS_DESDE) avisos.push(`O VIIRS começou em ${PFD_FIRMS_VIIRS_DESDE}: esta fonte não tem focos antes disso.`)
     if (semAtual.length) avisos.push(`Sem registro de focos ${bdq ? 'do BDQueimadas ' : ''}no sistema para: ${pfdFaixasAnos(semAtual)}.`)
     if (bdq && k.anosSemFoco.includes(PFD_ANO_ATUAL)) avisos.push(`BDQueimadas ${PFD_ANO_ATUAL}: o INPE só publica o ano do satélite de referência depois que ele fecha — use a fonte FIRMS para acompanhar o ano em curso.`)
   }
-  if (mostraFogo && !bdq && f.anoIni < PFD_FIRMS_VIIRS_DESDE && f.anoFim >= PFD_FIRMS_VIIRS_DESDE)
+  if (mostraFogo && f.anoFim > comp.ate)
+    avisos.push(`O satélite Aqua acabou em ${formatData(d.modisFim)}. Ele era de 15% a 20% dos focos de cada ano, então de ${comp.ate + 1} em diante o total cai sem ter havido menos fogo. A tendência e as comparações param em ${comp.ate}; para comparar os anos seguintes, escolha a fonte "só VIIRS".`)
+  if (mostraFogo && !bdq && !viirs && f.anoIni < PFD_FIRMS_VIIRS_DESDE && f.anoFim >= PFD_FIRMS_VIIRS_DESDE)
     avisos.push(`FIRMS: a alta de 2011 para ${PFD_FIRMS_VIIRS_DESDE} é do satélite, não do fogo — o VIIRS entra na série em ${PFD_FIRMS_VIIRS_DESDE} e detecta muito mais focos pequenos. A tendência dos focos começa em ${PFD_FIRMS_VIIRS_DESDE}; para comparar anos anteriores, use a fonte BDQueimadas.`)
   const taxa = mostraDesm ? pfdTaxaOficial(d, f) : null
   if (mostraDesm && k.anosSemDesm.length) {
@@ -353,15 +359,15 @@ function pfdRender() {
     const meses = pfdFocosPorMes(d, f).map(p => ({ rotulo: PFD_MESES[p.mes], rotuloLongo: PFD_MESES[p.mes] + ' (' + periodo + ')', valor: p.n }))
     const subAno = bdq
       ? 'BDQueimadas/INPE, satélite de referência, ano inteiro (jan a dez).'
-      : 'Temporada de fogo (1º/jul a 4/nov). Ponto vazado = ano em curso, ainda parcial.'
-    html += `<h2 class="pfd-secao-titulo"><span class="pfd-dot" style="background:${PFD_COR.queimada}"></span>Queimadas — ${esc(onde)}, ${esc(periodo)} · ${bdq ? 'BDQueimadas/INPE' : 'FIRMS/NASA'}</h2>
+      : (viirs ? 'Só os focos vistos pelo sensor VIIRS. ' : '') + 'Temporada de fogo (1º/jul a 4/nov). Ponto vazado = ano em curso, ainda parcial.'
+    html += `<h2 class="pfd-secao-titulo"><span class="pfd-dot" style="background:${PFD_COR.queimada}"></span>Queimadas — ${esc(onde)}, ${esc(periodo)} · ${PFD_FONTES[f.fonte]}</h2>
     <div class="pfd-grade">
       <div class="pfd-card"><h3>Focos de calor por ano</h3><p class="pfd-sub">${subAno}</p>
         ${pfdLinhaHTML(serie, { cor: PFD_COR.queimada, unidade: 'focos', rotulo: 'Focos de calor por ano' })}</div>
       <div class="pfd-card"><h3>Focos por mês${bdq ? '' : ' da temporada'}</h3><p class="pfd-sub">Soma de todos os anos do período.</p>
         ${pfdBarrasHTML(meses, { cor: PFD_COR.queimada, unidade: 'focos', rotulo: 'Focos por mês' })}</div>
-      ${cardTendencia(bdq ? serie : serie.filter(p => p.ano >= PFD_FIRMS_VIIRS_DESDE), PFD_COR.queimada, 'focos',
-          'Tendência dos focos de calor' + (!bdq && f.anoIni < PFD_FIRMS_VIIRS_DESDE ? ` (desde ${PFD_FIRMS_VIIRS_DESDE})` : ''), subTend)}
+      ${cardTendencia(serie.filter(p => p.ano >= comp.de && p.ano <= comp.ate), PFD_COR.queimada, 'focos',
+          'Tendência dos focos de calor' + (f.anoFim > comp.ate ? ` (${Math.max(f.anoIni, comp.de)} a ${comp.ate})` : f.anoIni < comp.de ? ` (desde ${comp.de})` : ''), subTend)}
       <div class="pfd-card"><h3>${recorte ? `Focos: ${esc(nesta)} × restante do Acre` : 'Focos dentro × fora de UCs'}</h3><p class="pfd-sub">Total do Acre no período.</p>
         ${pfdRoscaHTML(pfdDentroFora(d, f, 'queimada'), { unidade: 'focos', rotulo: 'Focos dentro e fora do recorte' })}</div>
       ${porEsfera ? `<div class="pfd-card"><h3>Focos em UCs por esfera</h3><p class="pfd-sub">Federal × estadual × municipal, no período.</p>
@@ -403,10 +409,13 @@ function pfdRender() {
       aposentado, e o do NOAA-20 depois. Os dois veem quase o mesmo no Acre: em três temporadas, a diferença foi de menos de 5%.
       O Terra foi encerrado pela NASA em 01/12/2026: a partir da temporada de 2027 o MODIS é só o do Aqua. O Terra respondia por 1% a 3% dos focos de cada ano. Até ${_pfdUltimaSerie()} vêm do
       arquivo definitivo do FIRMS/NASA; o ano em curso vem do registro diário e é parcial.</li>
+    <li><strong>Focos — FIRMS/NASA, só VIIRS</strong>: a parte do FIRMS vista pelo sensor VIIRS, cerca de 80% do total, desde ${PFD_FIRMS_VIIRS_DESDE}.
+      É a série que continua comparável quando o MODIS acabar: a NASA prevê o fim do Aqua para setembro de 2027, e ele é de 15% a 20% dos
+      focos de cada ano. Nesse dia o total passa a cair sem ter havido menos fogo.</li>
     <li><strong>Focos — BDQueimadas/INPE</strong>: série oficial do INPE pelo satélite de referência (AQUA, tarde), ano civil
       inteiro, de ${_pfdBdqPrimeiro()} em diante. Um satélite só é o que mantém os anos comparáveis entre si. O número é menor que o do
       FIRMS porque conta um satélite só. O ano entra quando o INPE publica o arquivo anual.</li>
-    <li>As duas séries de focos <strong>nunca são somadas</strong>: satélites e janelas diferentes contariam o mesmo fogo duas vezes.</li>
+    <li>As fontes de focos <strong>nunca são somadas</strong>: contariam o mesmo fogo duas vezes.</li>
     <li><strong>Desmatamento</strong>: PRODES/INPE, disponível a partir de 2008. Os gráficos de área usam os <strong>polígonos</strong>
       do PRODES: o total do Acre é a soma dos polígonos publicados pelo INPE; a área por UC e por município é o cruzamento desses
       polígonos com o limite de cada um, calculado no sistema.</li>

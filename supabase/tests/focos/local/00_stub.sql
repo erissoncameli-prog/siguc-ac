@@ -21,6 +21,11 @@ INSERT INTO focos_calor_ac (lat, lon, acq_date, ano, source, dentro_acre) VALUES
 CREATE TABLE focos_serie_pedidos (request_id bigint PRIMARY KEY, tipo text NOT NULL, ano int, produto text, inicio date, solicitado_em timestamptz NOT NULL DEFAULT now());
 CREATE VIEW vw_focos_linha_tempo AS SELECT ano, lat::float8 lat, lon::float8 lon, source, frp::float8 frp, acq_date, 'serie_historica'::text origem, uc_id, cd_mun FROM focos_calor_ac;
 CREATE FUNCTION focos_resumo_ano_atualizar() RETURNS int LANGUAGE sql AS 'SELECT 0';
+CREATE TABLE focos_resumo_ano (ano int PRIMARY KEY, focos int, origem text, periodo_ini date, periodo_fim date, atualizado_em timestamptz DEFAULT now());
+CREATE TABLE focos_uc_mes (ano int, mes int, uc_id uuid, origem text, focos int);
+CREATE TABLE focos_mun_mes (ano smallint, mes smallint, cd_ibge text, origem text, focos int);
+CREATE TABLE focos_bdq_mun_mes (ano smallint, mes smallint, cd_ibge text, focos int);
+CREATE TABLE focos_bdq_ref (ano smallint, data_hora timestamptz, cd_mun text);
 CREATE FUNCTION _focos_firms_chave() RETURNS text LANGUAGE sql IMMUTABLE AS $$ SELECT 'chave' $$;
 
 CREATE TABLE firms_falso (produto text, sat text, lat float8, lon float8, dia date, hora text, tipo text DEFAULT '0');

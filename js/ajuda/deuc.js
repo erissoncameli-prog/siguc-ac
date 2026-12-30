@@ -112,7 +112,7 @@
         { titulo: 'Filtros', alvo: '#pfd-filtros', texto: 'Escolha o que mostrar, onde e de que ano a que ano. Tudo na tela acompanha a escolha.' },
         { titulo: 'Leitura do período', alvo: '.pfd-parecer', texto: 'Um resumo em texto do que subiu ou caiu e do que o clima diz sobre isso. É montado por regras fixas, sem inteligência artificial.' },
         { titulo: 'Fogo e desmatamento separados', texto: 'Nunca são somados. O fogo é contado em **focos** e o desmatamento em **hectares**, em meses diferentes do ano.' },
-        { titulo: 'Duas fontes de focos', alvo: '#pfd-campo-fonte', texto: '**FIRMS/NASA** serve para acompanhar o ano atual. **BDQueimadas/INPE** é a série oficial, com o ano inteiro. Os números são diferentes e não se misturam.' },
+        { titulo: 'De onde vêm os focos', alvo: '#pfd-campo-fonte', texto: '**FIRMS/NASA** serve para acompanhar o ano atual. **Só VIIRS** é a parte dele que continua comparável quando o satélite Aqua acabar. **BDQueimadas/INPE** é a série oficial, com o ano inteiro. Os números são diferentes e não se misturam.' },
         { titulo: 'Ponto vazado no gráfico', texto: 'O ano ainda não terminou. O número vai mudar.' },
       ],
       palavras: ['prodes', 'foco', 'tendencia', 'esfera', 'uc'],

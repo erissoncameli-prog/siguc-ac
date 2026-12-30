@@ -1,4 +1,4 @@
--- Migrations 471 e 475. Cada "ok" é uma conferência; a primeira que falha para tudo.
+-- Migrations 471, 475 e 476. Cada "ok" é uma conferência; a primeira que falha para tudo.
 CREATE FUNCTION confere(nome text, tem anyelement, quer anyelement) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF tem IS DISTINCT FROM quer THEN RAISE EXCEPTION 'FALHOU: % (deu %, esperado %)', nome, tem, quer; END IF; RAISE NOTICE 'ok  %', nome; END $$;
 CREATE FUNCTION foco(l float8, q text, s text DEFAULT 'N20') RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_build_object('lat', l, 'lon', -68, 'data_hora', q, 'satelite', s, 'frp', 1.5, 'confianca', 'n') $$;
@@ -82,6 +82,26 @@ UPDATE net._http_response SET content = replace(content, '2026-11-30', '2027-11-
 SELECT confere('2027 só com MODIS e NOAA-20', focos_serie_solicitar(2027), 54);
 SELECT confere('2025 segue com o Suomi NPP inteiro', (SELECT string_agg(produto || ' ' || ate, ', ' ORDER BY produto) FROM _focos_serie_satelites(2025)), 'MODIS_SP 2025-11-04, VIIRS_SNPP_SP 2025-11-04');
 
+-- O MODIS acaba no meio da temporada de 2027: a série pede o que existe e o ano entra; 2028 já não espera por ele
+SELECT confere('MODIS em uso: sem data de fim', focos_modis_fim(), NULL::date);
+UPDATE focos_satelites SET encerrado_em = '2027-09-15' WHERE codigo = 'Aqua';
+SELECT confere('o fim é o do último satélite do MODIS, não o do Terra', focos_modis_fim(), '2027-09-15'::date);
+SELECT confere('2027: MODIS até o fim dele', (SELECT string_agg(produto || ' ' || de || ' ' || ate, ', ' ORDER BY produto) FROM _focos_serie_satelites(2027)), 'MODIS_SP 2027-07-01 2027-09-15, VIIRS_NOAA20_SP 2027-07-01 2027-11-04');
+SELECT confere('2028: só o VIIRS', (SELECT string_agg(produto, ', ') FROM _focos_serie_satelites(2028)), 'VIIRS_NOAA20_SP');
+SELECT confere('ano publicado não muda', (SELECT string_agg(produto || ' ' || ate, ', ' ORDER BY produto) FROM _focos_serie_satelites(2025)), 'MODIS_SP 2025-11-04, VIIRS_SNPP_SP 2025-11-04');
+DELETE FROM focos_serie_pedidos WHERE tipo = 'janela';
+UPDATE net._http_response SET content = E'data_id,min_date,max_date\nMODIS_SP,2000-11-01,2027-09-15\nVIIRS_NOAA20_SP,2018-04-01,2027-11-30' WHERE id = 900001;
+SELECT confere('2027 entra sem esperar o MODIS: 17 janelas dele (7 em julho, 7 em agosto, 3 até 15/09) e 27 do NOAA-20', focos_serie_solicitar(2027), 44);
+DELETE FROM focos_serie_pedidos WHERE tipo = 'janela';
+UPDATE focos_satelites SET encerrado_em = NULL WHERE codigo = 'Aqua';
+
+-- Só VIIRS: contado à parte, sem mexer no total
+SELECT focos_resumo_ano_atualizar(), focos_mun_atualizar();
+SELECT confere('o total de cada ano é o da visão', (SELECT string_agg(ano || ':' || n, ' ' ORDER BY ano) FROM (SELECT ano, sum(focos) n FROM focos_uc_mes GROUP BY 1) a), (SELECT string_agg(ano || ':' || n, ' ' ORDER BY ano) FROM (SELECT ano, count(*) n FROM vw_focos_linha_tempo GROUP BY 1) b));
+SELECT confere('viirs = total menos MODIS, por UC', (SELECT sum(focos - viirs) FROM focos_uc_mes), (SELECT count(*) FROM vw_focos_linha_tempo WHERE source = 'MODIS'));
+SELECT confere('e por município', (SELECT sum(focos - viirs) FROM focos_mun_mes), (SELECT count(*) FROM vw_focos_linha_tempo WHERE source = 'MODIS'));
+SELECT confere('os dois VIIRS entram na conta', (SELECT sum(viirs) FROM focos_uc_mes WHERE ano = 2026) > 0 AND (SELECT count(DISTINCT source) FROM vw_focos_linha_tempo WHERE ano = 2026 AND source LIKE 'VIIRS%') = 2, true);
+
 -- 6. Aviso: uma vez por parada, só ao Super Admin, e o aposentado não conta
 INSERT INTO usuarios (perfil, ativo) VALUES ('super_admin', true), ('super_admin', false), ('gestor', true);
 UPDATE focos_satelites SET ultimo_dia = current_date, coletado_em = now() WHERE encerrado_em IS NULL;
@@ -117,8 +137,8 @@ BEGIN
 END $$;
 
 -- 7. Permissões
-SELECT confere('visitante não executa nada', (SELECT string_agg(proname, ',') FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname ~ '^_?(focos|rh_boletim_focos)' AND proname NOT IN ('focos_resumo_ano_atualizar', '_focos_firms_chave') AND has_function_privilege('anon', oid, 'EXECUTE')), NULL::text);
-SELECT confere('quem entra só lê', (SELECT string_agg(proname, ',' ORDER BY proname) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname ~ '^_?(focos|rh_boletim_focos)' AND proname NOT IN ('focos_resumo_ano_atualizar', '_focos_firms_chave') AND has_function_privilege('authenticated', oid, 'EXECUTE')),
-  'focos_linha_tempo_em,focos_satelites_situacao,focos_viirs_troca,rh_boletim_focos');
+SELECT confere('visitante não executa nada', (SELECT string_agg(proname, ',') FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname ~ '^_?(focos|rh_boletim_focos)' AND proname <> '_focos_firms_chave' AND has_function_privilege('anon', oid, 'EXECUTE')), NULL::text);
+SELECT confere('quem entra só lê', (SELECT string_agg(proname, ',' ORDER BY proname) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname ~ '^_?(focos|rh_boletim_focos)' AND proname <> '_focos_firms_chave' AND has_function_privilege('authenticated', oid, 'EXECUTE')),
+  'focos_linha_tempo_em,focos_modis_fim,focos_satelites_situacao,focos_viirs_troca,rh_boletim_focos');
 SELECT confere('tabelas novas fechadas', (SELECT string_agg(t, ',') FROM unnest(ARRAY['focos_satelites', 'focos_recarga_pedidos', 'focos_calor_copia_471']) t WHERE has_table_privilege('authenticated', t, 'SELECT') OR has_table_privilege('anon', t, 'SELECT') OR NOT (SELECT relrowsecurity FROM pg_class WHERE relname = t)), NULL::text);
 DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;

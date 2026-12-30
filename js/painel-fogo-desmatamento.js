@@ -97,11 +97,25 @@ function pfdEscopoTipo(escopo) {
   if (escopo.startsWith('mun:')) return 'mun'
   return 'uc'
 }
+// Fontes de focos (f.fonte), uma por vez, nunca somadas. 'viirs' é a parte
+// do FIRMS vista pelo VIIRS (coluna `viirs`, migration 476): já está em
+// `focos`, então as contas de baixo recebem a linha com o número trocado.
+const PFD_FONTES = { firms: 'FIRMS/NASA', viirs: 'FIRMS/NASA, só VIIRS', bdq: 'BDQueimadas/INPE' }
+const _pfdSoViirs = new WeakMap()
+function _pfdLinhasViirs(linhas) {
+  if (!_pfdSoViirs.has(linhas)) _pfdSoViirs.set(linhas, linhas.map(r => ({ ...r, focos: Number(r.viirs) || 0 })))
+  return _pfdSoViirs.get(linhas)
+}
 // Linhas e meses da fonte de focos escolhida. Recorte por município lê as
 // tabelas por município (cd_ibge); os demais, as por UC (uc_id). As duas
 // somam o MESMO total do estado (conferido: 2024 = 47.805 nas duas).
 function _pfdFogo(dados, f, porMun) {
   const mun = porMun ?? pfdEscopoTipo(f.escopo) === 'mun'
+  if (f.fonte === 'viirs') {
+    // antes do VIIRS não há registro desta fonte: ano sem número, nunca zero
+    const r = _pfdFogo(dados, { ...f, fonte: 'firms' }, mun)
+    return { ...r, linhas: _pfdLinhasViirs(r.linhas), resumo: r.resumo.filter(x => x.ano >= PFD_FIRMS_VIIRS_DESDE) }
+  }
   return f.fonte === 'bdq'
     ? { linhas: (mun ? dados.bdqMunMes : dados.bdqUcMes) || [], resumo: dados.bdqResumo || [], meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], parcialAtual: false }
     : { linhas: (mun ? dados.focosMunMes : dados.focosUcMes) || [], resumo: dados.focosResumo || [], meses: [7, 8, 9, 10, 11], parcialAtual: true }
@@ -545,6 +559,14 @@ const PFD_SECA_DIAS = 122   // jun–set completo
 // dessa virada inventa alta. Tendência e comparações do FIRMS começam aqui;
 // o BDQueimadas (um satélite só) não tem essa quebra.
 const PFD_FIRMS_VIIRS_DESDE = 2012
+// Na outra ponta, o fim do MODIS (dados.modisFim, vazio enquanto o Aqua
+// funcionar) tira do total uns 15% a 20% dos focos sem ter havido menos fogo.
+// A temporada em que ele acabar já não se compara; a fonte 'viirs' não muda.
+function pfdAnosComparaveis(dados, f) {
+  if (f.fonte === 'bdq') return { de: 0, ate: Infinity }
+  const fim = f.fonte === 'viirs' ? null : dados.modisFim
+  return { de: PFD_FIRMS_VIIRS_DESDE, ate: fim ? Number(fim.slice(0, 4)) - (fim.slice(5, 10) < '11-04' ? 1 : 0) : Infinity }
+}
 
 // Clima do recorte: município → o próprio; qualquer outro → estado ('AC').
 function pfdClimaDoRecorte(dados, f) {
@@ -648,9 +670,11 @@ function pfdParecer(dados, f) {
   const nomeClima = clima.fonte === 'municipio' ? 'no município' : 'no Acre (média ponderada dos 22 municípios)'
 
   if (mostraFogo) {
-    const corteViirs = f.fonte !== 'bdq' && f.anoIni < PFD_FIRMS_VIIRS_DESDE
-    const fech = focos.filter(p => p.n != null && !p.parcial && (f.fonte === 'bdq' || p.ano >= PFD_FIRMS_VIIRS_DESDE))
+    const corteViirs = f.fonte !== 'bdq' && f.fonte !== 'viirs' && f.anoIni < PFD_FIRMS_VIIRS_DESDE
+    const comp = pfdAnosComparaveis(dados, f), compara = t => t.ano >= comp.de && t.ano <= comp.ate
+    const fech = focos.filter(p => p.n != null && !p.parcial && compara(p))
     const frases = []
+    if (f.anoFim > comp.ate) frases.push(`Comparações até ${comp.ate}: depois disso o total não tem mais o satélite Aqua, e a queda que ele deixa não é de menos fogo. Para comparar os anos seguintes, escolha a fonte "só VIIRS".`)
     if (corteViirs) frases.push(`Comparações a partir de ${PFD_FIRMS_VIIRS_DESDE}: antes disso a série FIRMS não tinha o satélite VIIRS, que detecta muito mais focos pequenos — misturar os dois períodos mostraria uma alta que é do satélite, não do fogo. Para olhar antes de ${PFD_FIRMS_VIIRS_DESDE}, use a fonte BDQueimadas.`)
     if (fech.length < 2) {
       frases.push('Período com menos de dois anos fechados de focos — não há comparação a fazer.')
@@ -693,8 +717,7 @@ function pfdParecer(dados, f) {
       }
 
       // Associação no período
-      const noCorte = t => f.fonte === 'bdq' || t.ano >= PFD_FIRMS_VIIRS_DESDE
-      const pares = tabela.filter(t => t.focos != null && !t.parcial && noCorte(t) && t.clima && t.clima.completo)
+      const pares = tabela.filter(t => t.focos != null && !t.parcial && compara(t) && t.clima && t.clima.completo)
       const rDias = pfdSpearman(pares.map(t => t.clima.diasSecos), pares.map(t => t.focos))
       const rChuva = pfdSpearman(pares.map(t => t.clima.chuvaSeca), pares.map(t => t.focos))
       const r = rDias && rChuva ? (Math.abs(rDias.rho) >= Math.abs(rChuva.rho) ? { ...rDias, var: 'dias sem chuva' } : { ...rChuva, var: 'chuva da estação seca' }) : null
@@ -707,7 +730,7 @@ function pfdParecer(dados, f) {
         }
       }
       if (mostraDesm) {
-        const pd = tabela.filter(t => t.focos != null && !t.parcial && noCorte(t) && t.desmHa != null)
+        const pd = tabela.filter(t => t.focos != null && !t.parcial && compara(t) && t.desmHa != null)
         const rd = pfdSpearman(pd.map(t => t.desmHa), pd.map(t => t.focos))
         if (rd && rd.p < 0.05) frases.push(`Focos e desmatamento andaram juntos no período (Spearman ρ = ${_pfdNum(rd.rho, 2)}, ${rd.n} anos): na Amazônia, boa parte do fogo é a queima do material derrubado.`)
         else if (rd) frases.push(`Focos e desmatamento não andaram juntos de forma clara no período (Spearman ρ = ${_pfdNum(rd.rho, 2)}, ${rd.n} anos).`)
@@ -1154,7 +1177,7 @@ if (typeof window !== 'undefined') {
     PFD_COR, PFD_MESES, pfdFocosPorAno, pfdFocosPorMes, pfdDesmatPorAno, pfdAcumulado,
     PFD_ESFERAS, PFD_TEND_MIN_ANOS, pfdCobertura, pfdEmpilhadaHTML, pfdEscopoTipo, pfdPorEsfera, pfdTendencia, pfdTendencias,
     pfdTendenciaHTML, pfdTendenciaFrase, pfdTendenciaResumoHTML,
-    pfdRankingUC, pfdRankingMun, pfdDentroFora, PFD_FIRMS_VIIRS_DESDE, PFD_USO, pfdUsoSolo, pfdUsoBarraHTML, pfdMiniMapaSVG, pfdParecer, pfdParecerHTML, pfdSpearman, pfdEnsoDoAno, pfdClimaDoRecorte, pfdKpis, pfdFaixasAnos,
+    pfdRankingUC, pfdRankingMun, pfdDentroFora, PFD_FIRMS_VIIRS_DESDE, PFD_FONTES, pfdAnosComparaveis, PFD_USO, pfdUsoSolo, pfdUsoBarraHTML, pfdMiniMapaSVG, pfdParecer, pfdParecerHTML, pfdSpearman, pfdEnsoDoAno, pfdClimaDoRecorte, pfdKpis, pfdFaixasAnos,
     pfdLinhaHTML, pfdAreaHTML, pfdBarrasHTML, pfdRankingHTML, pfdRoscaHTML, pfdTaxaOficial, pfdTaxaCardHTML,
   })
 }
