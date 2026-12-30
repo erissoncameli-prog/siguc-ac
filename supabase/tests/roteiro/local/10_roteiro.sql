@@ -1,7 +1,3 @@
-CREATE FUNCTION passo(n int, k text) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN (SELECT x FROM jsonb_array_elements(roteiro_passos()->'passos') x WHERE x->>'passo' = k); END $$;
-CREATE FUNCTION abertos(n int) RETURNS text LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN (SELECT string_agg(x->>'passo', ' ') FROM jsonb_array_elements(roteiro_passos()->'passos') x WHERE NOT (x->>'feito')::boolean); END $$;
-CREATE FUNCTION chefiar(n int, s text, d date DEFAULT current_date - 1) RETURNS void LANGUAGE sql AS $$ INSERT INTO cargo_ocupacoes (cargo_id, usuario_id, data_inicio) SELECT c.id, p(n), d FROM cargos c JOIN unidades_organizacionais u ON u.id = c.unidade_org_id WHERE u.sigla = s $$;
-CREATE FUNCTION deixar(s text) RETURNS void LANGUAGE sql AS $$ DELETE FROM cargo_ocupacoes o USING cargos c, unidades_organizacionais u WHERE c.id = o.cargo_id AND u.id = c.unidade_org_id AND u.sigla = s $$;
 
 -- ── Quem vê ─────────────────────────────────────────────────
 SELECT ok(abertos(7) = 'setor chefia-transporte chefia-ti gestor-patrimonio chefias servidores fonte contrato veiculo motorista licenciamento revisao compras donos vida-util expediente computadores', 'o Super Admin vê os 17 passos, na ordem');

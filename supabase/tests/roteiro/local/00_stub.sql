@@ -59,8 +59,14 @@ UPDATE brigadas SET ativa = false WHERE nome = 'Desativada';
 INSERT INTO equipes_brigada (brigada_id, nome) VALUES (md5('B1')::uuid, 'A');
 INSERT INTO brigadistas (id, brigada_id, nome_completo, funcao, data_fim) VALUES (md5('p1')::uuid, md5('B1')::uuid, 'Um', 'chefe_brigada', current_date - 20), (md5('p2')::uuid, md5('B1')::uuid, 'Dois', 'brigadista', current_date - 20),
   (md5('p3')::uuid, md5('B1')::uuid, 'Três', 'brigadista', current_date), (md5('p4')::uuid, md5('B2')::uuid, 'Quatro', 'brigadista', NULL);
+UPDATE monitores_biodiversidade SET status = 'encerrado';
 INSERT INTO monitores_biodiversidade (nome_completo, usuario_id, status) VALUES ('M1', NULL, 'ativo'), ('M2', md5('x')::uuid, 'ativo'), ('M3', NULL, 'encerrado');
 INSERT INTO rh_estacoes (nome, tipo) VALUES ('E1', 'fluviopluviometrica'), ('E2', 'fluviometrica'), ('E3', 'pluviometrica');
 INSERT INTO agua_pontos_coleta (nome) VALUES ('P1'), ('P2'); INSERT INTO agua_campanhas (ano) VALUES (2026);
 INSERT INTO unidades_conservacao (nome, esfera, tem_plano_manejo) VALUES ('U1', 'estadual', true), ('U2', 'estadual', false), ('U3', 'federal', true);
 INSERT INTO car_fundamentacao_modelos (chave, versao, situacao) VALUES ('a', 1, 'minuta'), ('b', 1, 'validado'), ('b', 2, 'minuta');
+-- ── Apoio dos testes ──
+CREATE FUNCTION passo(n int, k text) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN (SELECT x FROM jsonb_array_elements(roteiro_passos()->'passos') x WHERE x->>'passo' = k); END $$;
+CREATE FUNCTION abertos(n int) RETURNS text LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN (SELECT string_agg(x->>'passo', ' ') FROM jsonb_array_elements(roteiro_passos()->'passos') x WHERE NOT (x->>'feito')::boolean); END $$;
+CREATE FUNCTION chefiar(n int, s text, d date DEFAULT current_date - 1) RETURNS void LANGUAGE sql AS $$ INSERT INTO cargo_ocupacoes (cargo_id, usuario_id, data_inicio) SELECT c.id, p(n), d FROM cargos c JOIN unidades_organizacionais u ON u.id = c.unidade_org_id WHERE u.sigla = s $$;
+CREATE FUNCTION deixar(s text) RETURNS void LANGUAGE sql AS $$ DELETE FROM cargo_ocupacoes o USING cargos c, unidades_organizacionais u WHERE c.id = o.cargo_id AND u.id = c.unidade_org_id AND u.sigla = s $$;
