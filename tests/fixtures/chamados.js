@@ -11,9 +11,12 @@ const P = n => '00000000-0000-0000-0000-0000000000' + String(n).padStart(2, '0')
 const QUEM = { ti: P(15), pessoa: P(3), chefe: P(2), chefe_ti: P(16) }
 const AGORA = '2026-12-28T10:00:00-05:00'
 
+// vida: os casos da etapa 4 (12 na garantia, 13 no conserto e atrasado, 14 equipamento novo, 15 apagar os dados); o texto escolhe em que passo está a entrega do 14:
+// escolher | gestor | termo | recusado | entregue
 // quem: ti | pessoa | chefe | chefe_ti. window.__RPC guarda o que a tela pediu; respostas troca o que uma função devolve; __SUBIU guarda os arquivos enviados
-async function chamados(page, { quem = 'ti', largura = 1366, altura = 860, tema = 'claro', busca = '', respostas = {}, dados = {}, falhaArquivo = false } = {}) {
-  const v = { ...DADOS.ti, ...DADOS[quem], ...dados }
+async function chamados(page, { quem = 'ti', largura = 1366, altura = 860, tema = 'claro', busca = '', respostas = {}, dados = {}, falhaArquivo = false, vida = null } = {}) {
+  const v = { ...DADOS.ti, ...DADOS[quem], ...dados }, V = DADOS.vida
+  if (vida) Object.assign(v, { lista: V.lista, detalhes: { ...V.detalhes, ...(V.entrega[vida] ? { [ID(14)]: V.entrega[vida] } : {}) } })
   await page.clock.setFixedTime(new Date(AGORA))
   await page.setViewportSize({ width: largura, height: altura })
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -48,7 +51,7 @@ async function chamados(page, { quem = 'ti', largura = 1366, altura = 860, tema 
         createSignedUrl: async caminho => ({ data: { signedUrl: `${location.origin}/assinado/${caminho}` }, error: null }) }) }
       return o[k]
     } })
-  }, [tema, v, DADOS.equipamentos, DADOS.equip_detalhes, respostas, falhaArquivo, DADOS.painel])
+  }, [tema, v, vida ? V.equipamentos : DADOS.equipamentos, vida ? V.equip_detalhes : DADOS.equip_detalhes, respostas, falhaArquivo, DADOS.painel])
   await page.goto(`${BASE}/pages/chamados.html${busca}`)
 }
 module.exports = { BASE, DADOS, ID, EQ, P, QUEM, chamados }

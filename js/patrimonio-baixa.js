@@ -1,4 +1,4 @@
-// Patrimônio — o que o gestor e a chefia fazem com um bem que quebrou, sumiu ou não serve mais: encerrar a ocorrência, conserto e baixa. Prefixo pab. Migration 470.
+// Patrimônio — o que o gestor e a chefia fazem com um bem que quebrou, sumiu ou não serve mais: encerrar a ocorrência, conserto e baixa. Prefixo pab. Migrations 470 e 474.
 // Usado em Controle de bens, depois de js/patrimonio-aviso.js. O gestor pede a baixa; quem decide é outra pessoa da chefia, com a senha. O banco confere tudo de novo.
 
 // ── Na ficha ──
@@ -16,6 +16,13 @@ function pabSecoes(d) {
     + imtSec('Consertos', (cons ? `<ul class="cad-itens">${cons}</ul>${caro ? `<p class="mesa-nota pab-caro">Os consertos somam ${patBRL(custo)}, mais do que o bem vale hoje.</p>` : ''}` : '') + (!d.ocorrencia && p.consertar && cons ? patBotoes([['consertar', 'Mandar para o conserto', 'wrench']]) : ''))
     + imtSec('Baixa', bxs ? `<ul class="cad-itens">${bxs}</ul>` : '')
 }
+// O que a TI já disse sobre os dados do equipamento. Só o gestor recebe, e só quando há o que dizer.
+function pabDados(d) {
+  const x = d.dados
+  if (!x || (x.falta && !x.chamado)) return ''
+  return x.falta ? `Pedido à TI, no chamado ${pabChamado(x.chamado)}` : esc(`${{ apagado: 'Apagados', disco: 'Disco retirado ou destruído', sem_dados: 'Não tem' }[x.como]}, confirmado por ${x.por || 'alguém da TI'} em ${patDia(x.em)}`)
+}
+const pabChamado = c => `<a class="imt-link" href="chamados.html?item=${encodeURIComponent(c.id)}">${esc(c.codigo)}</a>`
 // O que não é o próximo passo, mas pode ser feito
 const pabMais = d => [d.pode.consertar && !d.ocorrencia && !(d.consertos || []).length && ['consertar', 'Mandar para o conserto', 'wrench'], d.pode.pedir_baixa && (patPasso(d, true) || {}).acao !== 'pedir-baixa' && ['pedir-baixa', 'Pedir a baixa'], d.pode.reaver && ['reaver', 'O bem voltou', 'refresh-cw']]
 
@@ -49,8 +56,13 @@ const PAB_ACAO = {
   'pedir-baixa'(d) {
     const motivos = patMotivosBaixa(d), perda = v => ['furto', 'extravio', 'acidente'].includes(v), destino = v => ['doacao', 'leilao', 'devolvido'].includes(v), id = crypto.randomUUID()
     if (!motivos.length) { toast(d.responsavel ? `Está com ${d.responsavel.nome}. Receba de volta antes, ou registre a ocorrência se sumiu ou foi furtado.` : 'O bem está em uso agora. Registre a volta antes.', 'info'); return }
+    if (patFaltaTI(d)) {
+      const j = PAT.tela.formulario('Antes da baixa, a TI', `<p class="imt-nota imt-nota-1">Este equipamento guarda dados. A baixa só anda depois que a TI confirmar que eles foram apagados.</p>${d.dados.chamado ? `<p class="imt-nota">O pedido já está com a TI, no chamado ${pabChamado(d.dados.chamado)}. Você recebe um aviso quando ela confirmar.</p>` : '<p class="imt-nota">Isso abre um chamado no seu nome, já ligado a este bem. Você recebe um aviso quando a TI confirmar.</p>'}`, d.dados.chamado ? '' : 'Pedir à TI')
+      if (!d.dados.chamado) j.ok.addEventListener('click', async () => { if (await imtGravar(j.ok, () => patRpc('pat_dados_pedir', { p_bem: d.id }), 'Pedido enviado à TI.')) { j.fechar(); patReler(d.id) } })
+      return
+    }
     // vão juntos os que podem sair pelo mesmo motivo: iguais primeiro, depois os que estão ruins
-    const junto = PAT.d.bens.filter(b => b.id !== d.id && patVivo(b) && !b.termo && !b.conserto && !b.baixa && patMotivosBaixa(b).some(m => motivos.includes(m))).sort((a, b) => pabPerto(b, d) - pabPerto(a, d)).slice(0, 40)
+    const junto = PAT.d.bens.filter(b => b.id !== d.id && patVivo(b) && !b.termo && !b.conserto && !b.baixa && !patFaltaTI(b) && patMotivosBaixa(b).some(m => motivos.includes(m))).sort((a, b) => pabPerto(b, d) - pabPerto(a, d)).slice(0, 40)
     const j = cadAbrir({ T: PAT.tela, titulo: 'Pedir a baixa', dentro: true, pref: 'pi', rotulo: 'Pedir a baixa', certo: 'Pedido enviado. O bem só sai quando a chefia aprovar.', antes: `<p>Outra pessoa da chefia lê e decide com a senha.</p>${d.compra && d.titularidade !== 'sema' ? `<p>Comprado pelo projeto ${esc(d.compra.nome)}. ${d.titularidade === 'executora' ? 'O bem é de quem executa o projeto' : 'Ainda falta conferir no contrato de quem é o bem'}: veja se o financiador precisa autorizar.</p>` : ''}`, campos: [
       { k: 'motivo', r: 'Motivo', t: 'escolha', obr: true, largo: true, novo: motivos.length === 1 ? motivos[0] : '', ops: motivos.map(m => [m, PAT_BAIXA[m]]) }, { k: 'destino', r: 'Para quem vai', obr: true, largo: true, se: ['motivo', destino] },
       { k: 'justificativa', r: 'Explique para quem vai decidir', t: 'area', linhas: 4, obr: true, confere: v => v.length < 20 ? 'Explique um pouco mais: é o que a chefia vai ler.' : '' }, { k: 'processo', r: 'Número do processo', largo: true, dica: 'Se já houver processo aberto no SEI.' },

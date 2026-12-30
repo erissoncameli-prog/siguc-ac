@@ -1875,7 +1875,7 @@ Ideia do jurema-webgis, sem código dele.
   temperatura) e o dia; o satélite sai da lista, na ordem, e passa ao seguinte quando não tem imagem do dia. **Nunca fixar um satélite na tela**: o Suomi NPP parou em 02/11/2026 e o Terra em 1º/12/2026.
   - O endereço leva o nível da grade (`GoogleMapsCompatible_Level9`); sem ele a NASA devolve erro 400, e era por isso que nada aparecia. Focos são desenho, não grade: vêm do WMS.
   - Terra e Aqua deixam faixas pretas sobre o Acre em parte dos dias; VIIRS, não. A foto de hoje só entra depois das 20h (antes vem preta).
-- **Linha do Tempo**: ano anterior a 2017 usa o mosaico anual do INPE; foto de um dia não serve para representar um ano. No modo Dias, focos e DETER são pedidos daquele dia (`_tlDoDia`): o painel de Alertas só
+- **Linha do Tempo**: ano anterior a 2017 usa o mosaico anual do INPE; foto de um dia não serve para representar um ano. O dia da régua é o do Acre (`altDia`), nunca o do relógio do computador. No modo Dias, focos e DETER são pedidos daquele dia (`_tlDoDia`): o painel de Alertas só
   guarda o período dele, e fora dele o dia saía com zero.
 - Painel "Imagens e desmatamento": cada bloco é `_vegCard`; marcado e opacidade saem da camada que está no mapa, porque o painel é refeito a cada abertura.
 - **Nova camada, nome/UC e excluir = `js/mapa-camada-nova.js`** (`ncm`). Primeiro o arquivo, depois o resto; a UC vem da posição do desenho. Tudo confere a linha devolvida: recusa da RLS volta sem erro.
@@ -6539,7 +6539,7 @@ Tarefas entre pessoas da equipe, vindo do DIMA (mesmo autor). Plano, decisões d
   LGPD: TRAT-029 (presença) e TRAT-030 (comunicados). Aviso por e-mail não existe ainda (etapa 4): quem é de fora recebe o convite copiado por quem organiza.
 - Ícone só da mesa entra em `js/layout.js`, não em `js/config.js` (que está nos apps de campo e pede versão nova de todos).
 
-## Regra do sistema — Chamados de TI (migrations 466, 469 e 472, 29/12/2026)
+## Regra do sistema — Chamados de TI (migrations 466, 469, 472 e 474, 29/12/2026)
 Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos equipamentos. Decisões do dono e etapas em `docs/chamados/plano.md`.
 - **REPOSITÓRIO PÚBLICO: pessoa, plaqueta e planilha reais só no banco.** Ideias do GLPI, do Snipe-IT e do Frappe Helpdesk; nenhum código deles (GPL e AGPL).
 - Nenhuma tabela (`chamado*`, `ti_equip*`) tem policy ou GRANT: tudo por função, erro `chamado: texto`. As únicas contas são `_ch_papel` (quem vê), `_ch_vez` (de quem é a vez), `_ch_prazos`
@@ -6562,9 +6562,17 @@ Pedido de suporte à TI, do pedido à confirmação de quem pediu, ligado aos eq
   `-relatorio.js`). O tempo é medido pelo gatilho `_ch_medir` quando acontece e fica gravado: nunca recalcular na leitura.
   - "Chegaram" vale pelo dia do pedido; prazo, tempo e nota, pelo dia em que ficou pronto. "Pede atenção" não olha o período. Menos de 5 = "3 de 4", nunca porcentagem. Tempo = mediana.
   - Peças de painel com números (cartão, barras, colunas, barra dividida) = `js/painel-pecas.js`; no PDF, `js/painel-pdf.js`; estilo em `css/reunioes.css`. São as mesmas do Painel de reuniões: painel novo usa essas.
+- **Vida do equipamento (474)**, em `js/chamados-vida.js` (prefixo `chv`):
+  - **Um conserto, um registro**: `pat_consertos` para o que está no Patrimônio, `ti_consertos` para o que só a TI tem; `_ch_conserto` lê os dois. A TI registra a saída (dentro de "Avisar que parou") e a volta, e o gestor é
+    avisado. Se quem manda é o gestor, o chamado aberto para sozinho. Mudou a regra do conserto = `_pat_conserto_abrir`/`_fechar`, que servem aos dois lados.
+  - "Em conserto" nunca se marca à mão. Com ficha no Patrimônio, a situação vem de lá; a TI só diz "Fora de uso".
+  - **Computador, notebook, servidor, celular (e "outro" de informática) só têm baixa depois que a TI confirma que os dados foram apagados** (`_ch_dados`, a única conta). Furto e extravio não esperam. Alguém recebeu o bem
+    depois: a confirmação não vale mais. O gestor pede por `pat_dados_pedir`, que abre um chamado (`chamados.para = 'dados'`).
+  - Equipamento novo: a TI escolhe entre os livres (`_ch_livre`) e o bem só muda de mãos pelo termo do Patrimônio (`_ch_entrega` diz em que pé está). O que só a TI tem muda na hora.
+  - Garantia: aviso no sino 60 dias antes, uma vez por data (`garantia_avisada`). Garantia, conserto e dados não vão para quem pediu; o custo do conserto de um bem só se lê no Patrimônio.
 - Folha de etiquetas = `js/etiqueta-bem.js` (`etb`), a mesma do Patrimônio. Ler com a câmera = `js/qr-scanner.js`; `chmLerCodigo` diz o que o QR lido quer dizer.
 - Telas: `js/chamados.js` (regras puras, prefixo `chm`), `-tela.js`, `-abrir.js` e `-equipamentos.js` (`che`). `?abrir=1&numero=` vem de Meus bens. Sino: `sistema` / `chamado_*`. Rotina `chamados-rotina`. LGPD: TRAT-032.
-- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (252), `tests/chamados.test.js` (43), `tests/chamado-qr.test.js` (18), `tests/chamados-painel.test.js` (25). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
+- Guardas: `bash supabase/tests/chamados/local/rodar.sh` (341), `tests/chamados.test.js` (43), `tests/chamados-vida.test.js` (21), `tests/chamado-qr.test.js` (18), `tests/chamados-painel.test.js` (25). `rodar.sh --exemplo` refaz `tests/fixtures/chamados.json`.
 
 ## Regra do sistema — Patrimônio (migrations 463, 467, 470 e 473, 29/12/2026)
 Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões do dono e etapas em `docs/patrimonio/plano.md`.
@@ -6597,6 +6605,7 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
     "baixado" em silêncio. Conserto de veículo é na Frota.
   - Lista nova que leia `pat_bens` exclui `anulado` **e** `baixado` (a 470 já trocou nos Chamados de TI).
   - Relato, boletim e fotos (`pat_arquivos.tipo = 'documento'`) não saem para colega de setor nem para quem acompanha o projeto; por isso o histórico nunca leva o relato.
+  - **Computador e celular**: a baixa espera a TI confirmar que os dados foram apagados, e a TI também registra conserto (474, ver Chamados de TI).
   - Telas: `js/patrimonio-aviso.js` (`pav`: registrar e completar, em qualquer tela) e `js/patrimonio-baixa.js` (`pab`: gestor e chefia).
 - **Inventário (473)**: o gestor abre, a lista fica como estava naquele dia e **só a comissão confere** (2 a 10 pessoas; a primeira preside). Quem responde pelo bem não confere o próprio. Um bem não fica em
   dois inventários ao mesmo tempo.
@@ -6609,7 +6618,7 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
     e aba em `js/patrimonio-inventario.js` (`pin`); PDF e planilha, sem valor, em `js/patrimonio-inventario-arquivos.js`. A posição do celular não é lida.
   - Câmera que lê um atrás do outro = `qrScannerSeguido` (`js/qr-scanner.js`, que está no app da Pesquisa: mudou, sobe `VERSOES.pesquisa`).
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; `patrimonio_inventario`, ao inventário; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
-- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (416), `tests/patrimonio.test.js` (35), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (27) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+- Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (423), `tests/patrimonio.test.js` (35), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (29) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

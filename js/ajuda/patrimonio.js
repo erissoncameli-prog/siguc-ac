@@ -47,9 +47,9 @@
             { titulo: 'Onde estão', alvo: '#pe-local', dentro: NOVO, texto: 'Escolha um lugar da lista ou escreva um novo.' },
             { titulo: 'Agora é com você', alvo: SALVAR, dentro: NOVO, texto: 'Confira e clique em **Cadastrar**. O próximo passo é entregar a quem vai responder.', nota: 'O guia não cadastra por você. Para desistir, feche no X.' },
           ] },
-          { slug: 'bens-entregar', titulo: 'Entregar, emprestar e receber de volta', icone: 'user', versao: 1, soMostrar: true, requer: '[data-pat="novo"]', passos: [
+          { slug: 'bens-entregar', titulo: 'Entregar, emprestar e receber de volta', icone: 'user', versao: 2, soMostrar: true, requer: '[data-pat="novo"]', passos: [
             { titulo: 'Abra o bem', alvo: '#patl-grupos .imt-linha', dentro: LISTA, texto: 'Procure em **Sem responsável** ou em **Guardados**.' },
-            { titulo: 'Entregue', alvo: '#patl-passo', dentro: FICHA, texto: 'O botão amarelo vira **Entregar a alguém**. Escolha a pessoa e, se for empréstimo, a data para devolver.' },
+            { titulo: 'Entregue', alvo: '#patl-passo', dentro: FICHA, texto: 'O botão amarelo vira **Entregar a alguém**. Escolha a pessoa e, se for empréstimo, a data para devolver. Quando a TI separou o equipamento para alguém, o nome já vem escolhido.' },
             { titulo: 'A pessoa aceita', texto: 'Ela recebe um aviso no sino e aceita com a senha dela, no computador ou no celular. Só então o bem fica no nome dela.' },
             { titulo: 'Receba de volta', texto: 'Na ficha, use **Receber de volta**: diga como o bem voltou e onde vai ficar. A sua senha vale como assinatura, e a pessoa recebe o comprovante.' },
           ] },
@@ -66,9 +66,10 @@
             { titulo: 'Furto ou bem que sumiu', texto: 'O bem continua no nome de quem responde por ele. No furto, ponha o número e o arquivo do boletim. Se aparecer, use **Foi encontrado**. Se não, peça a baixa.' },
             { titulo: 'Veículo', texto: 'O conserto do veículo é na Frota, em Manutenção. Aqui ficam o acidente, o furto e a baixa.' },
           ] },
-          { slug: 'bens-baixa', titulo: 'Pedir e aprovar a baixa', icone: 'check', versao: 1, soMostrar: true, requer: '[data-pat="novo"]', passos: [
+          { slug: 'bens-baixa', titulo: 'Pedir e aprovar a baixa', icone: 'check', versao: 2, soMostrar: true, requer: '[data-pat="novo"]', passos: [
             { titulo: 'Abra o bem', alvo: '#patl-grupos .imt-linha', dentro: LISTA, texto: 'O pedido parte da ficha. Se o bem está com alguém e não sumiu, receba de volta antes.' },
             { titulo: 'Peça', alvo: '#pat-ficha', dentro: FICHA, texto: 'Use **Pedir a baixa**, no botão amarelo ou em **Mais opções**. Escolha o motivo, explique e mande a foto, o laudo ou o documento. Bens iguais podem ir no mesmo pedido.' },
+            { titulo: 'Computador, celular e servidor', texto: 'Antes da baixa, a TI precisa confirmar que os dados foram apagados. O próprio **Pedir a baixa** oferece **Pedir à TI**, e você recebe um aviso quando ela confirmar. Furto e sumiço não esperam.' },
             { titulo: 'Outra pessoa decide', texto: 'A chefia recebe um aviso, lê o pedido em **Baixa para a chefia decidir** e aprova com a senha, ou recusa dizendo por quê. Quem pediu e quem responde pelo bem não decidem.' },
             { titulo: 'Depois', texto: 'O bem sai da lista e do nome da pessoa, e o termo de baixa fica na ficha. No cadastro da Frota, do Biomonitor, da brigada ou da Água ele também aparece como baixado.' },
             { titulo: 'O bem apareceu', texto: 'A chefia abre a ficha e usa **O bem voltou**. Ele volta guardado, com o mesmo número.' },

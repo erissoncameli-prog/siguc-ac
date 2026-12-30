@@ -36,7 +36,7 @@ SELECT eu(21), recusa('SELECT chamados_lista()', 'não inclui', 'pesquisador de 
 BEGIN; SELECT eu(13), abre('brigada'), ok(d('brigada')->>'situacao' = 'recebido' AND NOT (chamados_lista()->'eu'->>'ti')::boolean, 'brigadista também pede'), eu(19), abre('cred'), ok(d('cred')->>'papel' = 'solicitante', 'e quem tem "editar" no módulo'); ROLLBACK; ALTER TABLE chamados ALTER numero RESTART;
 SELECT ok(_ch_ti(p(15)) AND _ch_ti(p(16)) AND _ch_ti(p(17)) AND _ch_ti(p(7)), 'atendem: o responsável pela DITEC, o substituto, o adjunto e o Super Admin');
 SELECT ok(NOT _ch_ti(p(14)) AND NOT _ch_ti(p(18)) AND NOT _ch_ti(p(3)) AND NOT _ch_ti(p(19)) AND NOT _ch_ti(p(20)) AND NOT _ch_ti(NULL), 'não atendem: a diretoria acima, quem é credenciado e quem só trabalha na DITEC');
-BEGIN; UPDATE delegacoes_temporarias SET data_fim = current_date - 1 WHERE delegado_id = p(15); SELECT ok(NOT _ch_ti(p(15)), 'o substituto deixa de atender quando o prazo acaba'); ROLLBACK;
+BEGIN; UPDATE delegacoes_temporarias SET data_fim = _tarefa_hoje() - 1 WHERE delegado_id = p(15); SELECT ok(NOT _ch_ti(p(15)), 'o substituto deixa de atender quando o prazo acaba'); ROLLBACK;
 SELECT ok(_ch_plantao() @> ARRAY[p(15), p(16), p(17)] AND NOT p(7) = ANY (_ch_plantao()), 'havendo TI, o Super Admin não recebe o aviso');
 
 -- ── abrir ──
@@ -172,7 +172,7 @@ SELECT ok(chamados_rotina() = 0 OR extract(hour FROM now() AT TIME ZONE 'America
 
 -- quem atendia saiu da TI
 SELECT eu(3), abre('saiu'), eu(17), faz('saiu', 'assumir'), faz('saiu', 'resolver', txt('Programa instalado de novo.'));
-UPDATE cargo_ocupacoes SET data_fim = current_date - 1 WHERE usuario_id = p(17);
+UPDATE cargo_ocupacoes SET data_fim = _tarefa_hoje() - 1 WHERE usuario_id = p(17);
 SELECT eu(17), ok(d('saiu') IS NULL, 'quem deixou a TI deixa de ver'), eu(3), faz('saiu', 'reabrir', txt('O programa sumiu.'));
 SELECT ok(d('saiu')->>'situacao' = 'recebido' AND d('saiu')->'atendente' = 'null' AND (SELECT prazo_resposta > now() FROM chamados WHERE id = c('saiu')), 'e o reaberto volta para a fila, com prazo de resposta');
 UPDATE cargo_ocupacoes SET data_fim = NULL WHERE usuario_id = p(17);

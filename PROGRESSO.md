@@ -3,8 +3,13 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 29/12/2026
+## Estado atual — 30/12/2026
 
+- **Chamados de TI, etapa 4 (30/12, na `main` com o "sim" do dono)**: conserto num registro só para a TI e o Patrimônio; aviso de garantia; baixa de computador só depois de a TI confirmar que os dados foram apagados;
+  equipamento novo escolhido pela TI, com o termo pronto para o gestor. **Migration 474 JÁ aplicada** (quatro partes; o ramo da Linha do Tempo do mapa também tem um arquivo 474, ainda não aplicado: é outra coisa e precisa de
+  outro número). Regra no `CLAUDE.md`; decisões em `docs/chamados/plano.md`. Conferida em produção: 223 funções iguais às testadas e o caminho inteiro com contas reais em transações desfeitas. O cadastro continua vazio e a
+  numeração, no começo (TI-0001). Nenhum app de campo muda de versão. As quatro etapas do plano estão no ar.
+  **Só o dono pode**: registrar quem chefia a DITEC, dizer quem cuida do Patrimônio (hoje os avisos ao gestor vão só ao Super Admin), confirmar o expediente da TI e trazer um exemplo da planilha do sistema do Estado.
 - **Patrimônio, etapa 5, inventário (29/12, na `main` com o "sim" do dono)**: o gestor abre em Controle de bens › Inventários; a comissão confere pelo celular com a câmera (funciona sem sinal),
   responde pelos que faltam e assina com a senha; o que não foi achado vira ocorrência; relatório em PDF e planilha. **Migration 473 JÁ aplicada** (cinco partes; há outra 473, da Frota: são coisas diferentes). Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
   Conferida em produção: 794 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. O cadastro continua vazio e a numeração, no começo (INV-0001). As cinco etapas do plano estão
@@ -14,6 +19,8 @@
   sem app de campo. A coleta de focos foi consertada e 2026 recarregado pela outra sessão (item abaixo); aqui só se conferiu: de 10 a 14/09 o Suomi NPP tem 1.562 focos no banco, o mesmo que na NASA.
 - **Imagens da NASA e janela Nova camada no mapa (29/12, na `main` com o "sim" do dono)**: foto, focos e temperatura do solo de qualquer dia desde 2000 voltaram a carregar; os anos
   até 2016 da Linha do Tempo usam o mosaico do INPE; o dia conta os focos dele mesmo. Nova camada refeita, com aviso de coluna com dado de pessoa. Regra no `CLAUDE.md`. Sem migration e sem app de campo.
+  Conferido por outra sessão com as imagens reais da NASA (30/12): foto, focos e temperatura aparecem. A régua por dia abria sem foto em computador fora da hora do Acre: corrigido, na
+  `main` com o "sim" do dono.
   O ambiente da nuvem ganhou acesso a `gibs.earthdata.nasa.gov`, com o "sim" do dono. **Fica com o visual antigo**: a barra da Linha do Tempo e os painéis do Catálogo de áreas, bacias e brigadas.
 - **Focos de calor corrigidos (29/12, na `main` com o "sim" do dono)**: a coleta diária perdia a tarde do dia mais antigo, todo dia. A temporada de 2026 mostrava 1.390 focos e teve **19.285** (2025: 14.527).
   2026 foi buscado de novo na NASA desde 1º de janeiro (o que havia antes está em `focos_calor_copia_471`, sem acesso pelo sistema: apagar depois de conferido). O satélite Suomi NPP foi aposentado

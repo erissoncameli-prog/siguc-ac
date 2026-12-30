@@ -1,5 +1,5 @@
-// Chamados de TI — tela da mesa (migrations 466 e 469). Prefixo chm. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
-// js/chamados.js; abrir em js/chamados-abrir.js; equipamentos em js/chamados-equipamentos.js; painel em js/chamados-painel*.js.
+// Chamados de TI — tela da mesa (migrations 466, 469 e 474). Prefixo chm. Lista e ficha na peça comum (js/lista-detalhe.js); rótulos e frases em
+// js/chamados.js; abrir em js/chamados-abrir.js; equipamentos em js/chamados-equipamentos.js; conserto, dados e entrega em js/chamados-vida.js; painel em js/chamados-painel*.js.
 // Quem vê e quem pode o quê é decidido no banco: a tela só deixa de oferecer o que ele recusaria.
 
 if (typeof BICON_PATHS !== 'undefined') Object.assign(BICON_PATHS, {
@@ -8,7 +8,8 @@ if (typeof BICON_PATHS !== 'undefined') Object.assign(BICON_PATHS, {
 })
 
 // rascunho: mensagem começada, por chamado
-const CHM = { eu: null, d: null, lista: [], tela: null, abas: null, rascunho: new Map() }
+// velho: mudou algo na aba Equipamentos; a ficha do chamado é relida ao voltar para ela
+const CHM = { eu: null, d: null, lista: [], tela: null, abas: null, rascunho: new Map(), velho: false }
 const chmRpc = (nome, dados) => db.rpc(nome, dados).then(r => r.error ? { ...r, error: { ...r.error, message: String(r.error.message || r.error).replace(/^chamado:\s*/, '') } } : r)
 const chmTI = () => !!(CHM.d && CHM.d.eu.ti)
 const chmCat = c => (CHM.d.categorias.find(x => x.codigo === c) || { nome: c }).nome
@@ -45,9 +46,11 @@ async function chmIniciar() {
     CHM.tela.mostrar(id === 'chamados')
     if (chmTI()) { CHE.tela.mostrar(id === 'equipamentos'); if (id === 'equipamentos') cheAbrirAba(); else if (id === 'painel') chpMostrar() }
     chmFraseTela(id)
+    if (id === 'chamados' && CHM.velho) { CHM.velho = false; chmReler(CHM.tela.sel) }
   })
-  const { ver, item, abrir, equipamento, numero } = imtLerEndereco()
-  imtEndereco({ abrir: '', equipamento: '', numero: '' })
+  const { ver, item, abrir, equipamento, numero, garantia } = imtLerEndereco()
+  imtEndereco({ abrir: '', equipamento: '', numero: '', garantia: '' })
+  if (garantia && chmTI()) CHE.tela.filtro.garantia = 'acabando'   // vem do aviso do sino
   CHE.pedido = equipamento || ''
   await CHM.abas.ir(equipamento && chmTI() ? 'equipamentos' : item ? 'chamados' : ver)
   chmComEncerrados(item)
@@ -113,7 +116,7 @@ function chmCorpo(d) {
     const autor = m.autor ? (m.autor.id === CHM.eu ? 'Você' : m.autor.nome) : 'Conta apagada', rot = m.interna ? 'Só a TI vê' : CHM_FALA[m.tipo]
     return `<li class="${m.interna ? 'interna' : m.da_ti ? 'da-ti' : ''}"><p class="imt-meta">${esc(autor)}${m.da_ti && !m.interna ? ' (TI)' : ''} · ${imtDataHora(m.criado_em)}${rot ? ` · <b>${rot}</b>` : ''}</p><p class="chm-fala">${esc(m.texto)}</p>${chmAnexosHTML(d.anexos.filter(x => x.mensagem === m.id))}</li>`
   }).join('')
-  const equip = d.equipamentos.map(e => `<li><span>${chmTI() ? `<button type="button" class="imt-link chm-lk" data-chm-equip="${esc(e.id)}">${esc(chmEquipNome(e))}</button>` : `<b>${esc(chmEquipNome(e))}</b>`}<span class="imt-meta">${esc(chmMaiuscula(chmEquipNum(e)))}</span></span>${p.equipamento ? `<button type="button" class="btn btn-sm btn-ghost" data-chm-soltar="${esc(e.id)}" aria-label="Tirar deste chamado: ${esc(chmEquipNome(e))}">${bico('x')}</button>` : ''}</li>`).join('')
+  const equip = d.equipamentos.map(e => `<li><span>${chmTI() ? `<button type="button" class="imt-link chm-lk" data-chm-equip="${esc(e.id)}">${esc(chmEquipNome(e))}</button>` : `<b>${esc(chmEquipNome(e))}</b>`}<span class="imt-meta">${esc(chmMaiuscula(chmEquipNum(e)))}</span>${chvLinhas(e)}</span>${p.equipamento ? `<button type="button" class="btn btn-sm btn-ghost" data-chm-soltar="${esc(e.id)}" aria-label="Tirar deste chamado: ${esc(chmEquipNome(e))}">${bico('x')}</button>` : ''}</li>`).join('')
   const nota = d.nota ? `${d.nota} de 5 (${CHM_NOTA[d.nota].toLowerCase()})` : ''
   return `<div class="imt-resto">
     ${fases.length ? `<ol class="chm-fases" aria-label="Fases do chamado">${fases.map(f => `<li class="${f.estado}"${f.estado === 'agora' ? ' aria-current="step"' : ''}><span class="chm-bola">${f.estado === 'feito' ? bico('check') : ''}</span><b>${f.rotulo}</b><span>${f.em ? esc(chmQuando(f.em)) : ''}</span></li>`).join('')}</ol>` : ''}
@@ -182,12 +185,18 @@ async function chmAcao(a, d, b) {
     })
     return
   }
+  if (a in CHV_ACAO) { CHV_ACAO[a](d, b); return }
   if (a === 'parar') {
-    const j = T.formulario('O que o chamado está esperando?', `<div class="chm-escolha" role="radiogroup" aria-label="O que está esperando">${Object.entries(CHM_PARADO).map(([k, x], i) => `<label class="imt-check"><input type="radio" name="chm-motivo" value="${k}"${i ? '' : ' checked'}> ${x.escolha}</label>`).join('')}</div>
-      <div id="chm-rot">${imtRot('chm-texto', CHM_PARADO.pessoa.campo)}</div><textarea id="chm-texto" class="form-control" rows="3" maxlength="4000"></textarea><p class="imt-nota">${d.origem === 'qr' ? `${esc(d.solicitante.nome)} não tem conta e não recebe aviso: ligue para ${esc(d.contato)} ou mande o link do chamado.` : 'Quem pediu recebe este texto.'} O prazo para de contar até você retomar. Se a espera é pela resposta, ele volta sozinho quando ela chega.</p>`, 'Avisar')
+    const chute = d.categoria === 'novo' ? 'peca' : 'pessoa'
+    const j = T.formulario('O que o chamado está esperando?', `<div class="chm-escolha" role="radiogroup" aria-label="O que está esperando">${Object.entries(CHM_PARADO).map(([k, x], i) => `<label class="imt-check"><input type="radio" name="chm-motivo" value="${k}"${k === chute ? ' checked' : ''}> ${x.escolha}</label>`).join('')}</div>
+      ${chvSaidaHTML(d)}<div id="chm-rot">${imtRot('chm-texto', CHM_PARADO[chute].campo)}</div><textarea id="chm-texto" class="form-control" rows="3" maxlength="4000"></textarea><p class="imt-nota">${d.origem === 'qr' ? `${esc(d.solicitante.nome)} não tem conta e não recebe aviso: ligue para ${esc(d.contato)} ou mande o link do chamado.` : 'Quem pediu recebe este texto.'} O prazo para de contar até você retomar. Se a espera é pela resposta, ele volta sozinho quando ela chega.</p>`, 'Avisar')
     const motivo = () => j.el.querySelector('[name=chm-motivo]:checked').value
-    j.el.querySelector('.chm-escolha').addEventListener('change', () => { j.el.querySelector('#chm-rot label').textContent = CHM_PARADO[motivo()].campo })
-    j.ok.addEventListener('click', async () => { if (await imtGravar(j.ok, () => chmFazer(d, a, { motivo: motivo(), texto: j.el.querySelector('#chm-texto').value }), 'Avisado. O prazo parou de contar.')) { j.fechar(); chmReler(d.id) } })
+    const pintar = () => { j.el.querySelector('#chm-rot label').textContent = chvSaidaPintar(j.el, d, motivo() === 'assistencia') ? 'O que precisa ser feito' : CHM_PARADO[motivo()].campo }
+    j.el.addEventListener('change', pintar); pintar()
+    j.ok.addEventListener('click', async () => {
+      const saida = motivo() === 'assistencia' ? chvSaidaLer(j.el) : {}
+      if (saida && await imtGravar(j.ok, () => chmFazer(d, a, { motivo: motivo(), texto: j.el.querySelector('#chm-texto').value, ...saida }), saida.equipamentos ? 'Saída para o conserto registrada. O prazo parou de contar.' : 'Avisado. O prazo parou de contar.')) { j.fechar(); chmReler(d.id) }
+    })
     return
   }
   if (a === 'ajustar') {

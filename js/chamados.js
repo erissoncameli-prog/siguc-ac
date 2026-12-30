@@ -1,4 +1,4 @@
-// Chamados de TI — rótulos, grupos, prazos e frases (puros, sem tela nem banco). Prefixo chm. Migrations 466 e 469.
+// Chamados de TI — rótulos, grupos, prazos e frases (puros, sem tela nem banco). Prefixo chm. Migrations 466, 469 e 474.
 // Usado pela mesa e pela página que o QR Code abre sem conta (js/chamado-qr.js).
 // De quem é a vez, quem vê, a prioridade, o prazo e o que cada um pode vêm prontos do banco (_ch_vez, _ch_papel, _ch_prazos,
 // chamado_detalhe.pode): aqui só se escreve.
@@ -123,6 +123,40 @@ function chmFases(d) {
 }
 function chmPorque(d) { return `${['Não impede o trabalho', 'Impede o trabalho em parte', 'Impede o trabalho'][d.impede]} e afeta ${['uma pessoa', 'o setor', 'o prédio todo'][d.afeta]}` }
 
+// ── A vida do equipamento (474): garantia, conserto, dados e entrega ──
+const CHM_CONDICAO = { novo: 'Novo', bom: 'Bom', regular: 'Regular', ruim: 'Ruim', inservivel: 'Sem uso possível' }
+const CHM_DADOS = { apagado: 'Apaguei os dados', disco: 'Retirei ou destruí o disco', sem_dados: 'Não há dados gravados nele' }
+const CHM_DADOS_FEITO = { apagado: 'Os dados foram apagados', disco: 'O disco foi retirado ou destruído', sem_dados: 'Não há dados gravados' }
+const CHM_ENTREGA = { gestor: { rotulo: 'Separado, falta o termo do Patrimônio', nivel: 'alerta' }, termo: { rotulo: 'Falta aceitar o termo', nivel: 'alerta' }, recusado: { rotulo: 'Termo recusado', nivel: 'erro' }, entregue: { rotulo: 'Entregue', nivel: 'feito' } }
+const chmDMA = iso => String(iso || '').slice(0, 10).split('-').reverse().join('/')
+// Dia puro (AAAA-MM-DD): a conta é entre dias, nunca com hora
+function chmGarantia(ate, agora = new Date()) {
+  if (!ate) return null
+  const dias = Math.round((Date.parse(ate) - Date.parse(chmDia(agora))) / 864e5)
+  return dias < 0 ? { id: 'vencida', texto: `Garantia vencida em ${chmDMA(ate)}`, nivel: 'neutro' } : dias <= 60 ? { id: 'acabando', texto: `A garantia acaba em ${chmDMA(ate)}`, nivel: 'alerta' } : { id: 'vale', texto: `Na garantia até ${chmDMA(ate)}`, nivel: 'info' }
+}
+const chmConserto = (s, agora = new Date()) => `Em ${s.oficina} desde ${chmDMA(s.saiu_em)}. A volta ${s.previsto_para < chmDia(agora) ? 'era' : 'é'} para ${chmDMA(s.previsto_para)}.`
+// Os que saíram para o conserto por este chamado, os que faltam apagar e os que a TI separou para quem pediu
+const chmNoConserto = d => d.equipamentos.filter(e => e.conserto && e.conserto.chamado_id === d.id)
+const chmPorApagar = d => d.para === 'dados' ? d.equipamentos.filter(e => e.dados && e.dados.falta) : []
+const chmSeparados = d => d.equipamentos.filter(e => e.entrega)
+const _chmAberto = d => ['recebido', 'analise', 'atendimento'].includes(d.situacao)
+// Pedido de equipamento novo, depois da chefia: escolher, mandar o termo, aceitar, resolver
+function _chmPassoNovo(d, eu, quem, p) {
+  const l = chmSeparados(d), falta = l.find(e => e.entrega.fase !== 'entregue'), nome = falta && chmEquipNome(falta), fase = falta && falta.entrega.fase
+  if (d.solicitante && d.solicitante.id === eu && !p.entregar) return fase === 'termo' ? { texto: `Seu equipamento está separado: ${nome}. Aceite o termo em Meus bens, com a sua senha.`, acao: 'meus-bens', rotulo: 'Ir para Meus bens' }
+    : fase === 'gestor' ? { texto: `Seu equipamento está separado: ${nome}. Falta o gestor do patrimônio mandar o termo.` } : null
+  if (!p.entregar) return null
+  const parar = { acao: 'parar', rotulo: 'Falta comprar' }
+  if (!l.length) return d.parado === 'peca' ? { texto: `Esperando a compra: “${d.parado_texto}”`, acao: 'entregar', rotulo: 'Chegou, escolher o equipamento', outra: { acao: 'retomar', rotulo: 'Retomar' } }
+    : d.parado ? null : { texto: `Escolha o equipamento que vai para ${quem}. Se não há nenhum livre, avise que falta comprar.`, acao: 'entregar', rotulo: 'Escolher o equipamento', outra: parar }
+  if (d.parado) return null
+  if (fase === 'gestor') return { texto: `${nome} está separado para ${quem}. ${d.gere_bens ? 'Falta mandar o termo.' : 'Falta o gestor do patrimônio mandar o termo. Ele já foi avisado.'}`, ...(d.gere_bens ? { acao: 'termo', rotulo: 'Mandar o termo' } : {}) }
+  if (fase === 'termo') return { texto: `Falta ${quem} aceitar o termo de ${nome}, em Meus bens.` }
+  if (fase === 'recusado') return { texto: `${quem} recusou o termo de ${nome}: “${falta.entrega.motivo || 'sem motivo escrito'}”`, acao: 'entregar', rotulo: 'Escolher outro' }
+  return { texto: `${quem} já recebeu ${chmE(l.map(chmEquipNome))}. Falta marcar como resolvido.`, acao: 'resolver', rotulo: 'Está resolvido', outra: { acao: 'entregar', rotulo: 'Entregar mais um' } }
+}
+
 // Próximo passo: uma frase e um botão principal. `outra` = o segundo caminho.
 function chmPasso(d, eu, agora = new Date()) {
   const p = d.pode, quem = d.solicitante ? d.solicitante.nome.split(' ')[0] : 'quem pediu', da = chmPrimeiro(d.atendente, eu), ate = (chmRelogio(d) || {}).ate, venceu = ate && new Date(ate) < agora
@@ -132,6 +166,11 @@ function chmPasso(d, eu, agora = new Date()) {
     : { texto: d.aprovam && d.aprovam.length ? `Falta a chefia aprovar: ${chmE(d.aprovam)}. Depois, vai para a TI.` : 'Falta a aprovação. O setor não tem chefia registrada, por isso quem decide é o Super Admin.' }
   if (p.confirmar) return { texto: `${chmMaiuscula(da)} avisou que resolveu. Está tudo certo?`, acao: 'confirmar', rotulo: 'Sim, está resolvido', outra: { acao: 'reabrir', rotulo: 'Ainda não resolveu' } }
   if (d.parado === 'pessoa' && d.solicitante && d.solicitante.id === eu) return { texto: `${chmMaiuscula(da)} perguntou: “${d.parado_texto}”`, acao: 'responder', rotulo: 'Responder' }
+  if (chmPorApagar(d).length && _chmAberto(d)) return { texto: 'O Patrimônio vai dar baixa neste equipamento. Apague os dados, ou retire o disco, e confirme aqui.', acao: 'dados', rotulo: 'Confirmar que foi feito', ...(p.assumir ? { outra: { acao: 'assumir', rotulo: 'Assumir' } } : {}) }
+  const fora = d.parado === 'assistencia' && p.retomar ? chmNoConserto(d) : []
+  if (fora.length) return { texto: `${chmConserto(fora[0].conserto, agora)}${fora.length > 1 ? ` São ${fora.length} equipamentos.` : ''} O prazo não está contando.`, acao: 'voltou', rotulo: 'Registrar a volta', outra: { acao: 'retomar', rotulo: 'Retomar sem esperar' } }
+  const novo = d.categoria === 'novo' && ['analise', 'atendimento'].includes(d.situacao) && _chmPassoNovo(d, eu, quem, p)
+  if (novo) return novo
   if (d.parado) return p.retomar ? { texto: `${CHM_PARADO[d.parado].rotulo}: “${d.parado_texto}” O prazo não está contando.${d.parado === 'pessoa' ? ' Quando a resposta chegar, volta sozinho.' : ''}`, acao: 'retomar', rotulo: 'Retomar' }
     : { texto: `${CHM_PARADO[d.parado].rotulo}: “${d.parado_texto}”` }
   if (p.assumir) return { texto: `Ninguém assumiu ainda.${prazo}`, acao: 'assumir', rotulo: 'Assumir', outra: { acao: 'passar', rotulo: 'Passar para um colega' } }
@@ -148,6 +187,8 @@ function chmOutras(d, eu, agora = new Date()) {
   por('comecar', 'check', 'Começar o atendimento', p.comecar)
   por('resolver', 'check', 'Está resolvido', p.resolver)
   por('parar', 'clock', 'Avisar que parou', p.parar)
+  por('voltou', 'wrench', 'Registrar a volta do conserto', p.resolver && chmNoConserto(d).length > 0)
+  por('entregar', 'monitor', chmSeparados(d).length ? 'Escolher mais um equipamento' : 'Escolher o equipamento', p.entregar)
   por('passar', 'swap', 'Passar para um colega', p.passar)
   por('ajustar', 'edit', 'Mudar assunto ou prioridade', p.ajustar)
   por('reabrir', 'refresh-cw', 'Reabrir', p.reabrir)
@@ -179,4 +220,4 @@ const CHM_ARQUIVOS = {
 const CHM_MB = 15
 const chmExt = nome => (String(nome).match(/\.([a-z0-9]{1,5})$/i) || ['', ''])[1].toLowerCase()
 
-if (typeof module !== 'undefined') module.exports = { CHM_VEZ, CHM_SITUACAO, CHM_TIPO, CHM_ARQUIVOS, chmLerCodigo, chmDef, chmFaixa, chmPrazoTexto, chmPrazoRegra, chmQuando, chmFases, chmPasso, chmOutras, chmFrase, chmResumo, chmSit, chmExt, chmEquipNome, chmEquipNum, chmExpediente, chmPrioridadeDe, chmPorque }
+if (typeof module !== 'undefined') module.exports = { chmGarantia, chmConserto, chmNoConserto, chmPorApagar, chmDMA, CHM_VEZ, CHM_SITUACAO, CHM_TIPO, CHM_ARQUIVOS, chmLerCodigo, chmDef, chmFaixa, chmPrazoTexto, chmPrazoRegra, chmQuando, chmFases, chmPasso, chmOutras, chmFrase, chmResumo, chmSit, chmExt, chmEquipNome, chmEquipNum, chmExpediente, chmPrioridadeDe, chmPorque }
