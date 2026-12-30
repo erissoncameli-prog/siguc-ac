@@ -5,9 +5,12 @@
 
 ## Estado atual — 30/12/2026
 
+- **Linha do Tempo do mapa (30/12, pronta no ramo `claude/vigilant-hypatia-soj5wv`, falta o "sim" para a `main`)**: um cartão só, com as barras de cada ano para desmatamento e focos; ano a ano ou dia a dia. O mapa
+  do ano leva todos os focos (eram só os primeiros 1.000) e o desmatamento de 2025 voltou a aparecer (o INPE passou a exigir o período no pedido; vale também para o painel de imagens e o comparador). Entra na legenda e
+  na folha impressa. Regra no `CLAUDE.md`. **Migration 477 ainda NÃO aplicada**: aplicar junto com a publicação. Nenhum app de campo muda. **Fica com o visual antigo**: os painéis do Catálogo de áreas, bacias e brigadas.
 - **Deploy das Edge Functions (30/12, na `main` com o "sim" do dono)**: a rotina caía às vezes por limite de pedidos do GitHub; a versão da CLI do Supabase ficou fixa em 3.8.0 (`deploy.yml` diz como atualizar).
 - **Chamados de TI, etapa 4 (30/12, na `main` com o "sim" do dono)**: conserto num registro só para a TI e o Patrimônio; aviso de garantia; baixa de computador só depois de a TI confirmar que os dados foram apagados;
-  equipamento novo escolhido pela TI, com o termo pronto para o gestor. **Migration 474 JÁ aplicada** (quatro partes; o ramo da Linha do Tempo do mapa também tem um arquivo 474, ainda não aplicado: é outra coisa e precisa de
+  equipamento novo escolhido pela TI, com o termo pronto para o gestor. **Migration 474 JÁ aplicada** (quatro partes; o ramo da Linha do Tempo do mapa também tinha um arquivo 474, hoje 477, ainda não aplicado: é outra coisa e precisa de
   outro número). Regra no `CLAUDE.md`; decisões em `docs/chamados/plano.md`. Conferida em produção: 223 funções iguais às testadas e o caminho inteiro com contas reais em transações desfeitas. O cadastro continua vazio e a
   numeração, no começo (TI-0001). Nenhum app de campo muda de versão. As quatro etapas do plano estão no ar.
   **Só o dono pode**: registrar quem chefia a DITEC, dizer quem cuida do Patrimônio (hoje os avisos ao gestor vão só ao Super Admin), confirmar o expediente da TI e trazer um exemplo da planilha do sistema do Estado.

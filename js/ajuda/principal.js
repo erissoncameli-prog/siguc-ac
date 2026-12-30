@@ -33,7 +33,7 @@
         { titulo: 'Legenda', alvo: '#mapa-legenda', texto: 'Explica as cores do que está ligado no mapa. Muda sozinha quando você liga ou desliga uma camada.' },
         { titulo: 'Clicar no mapa', texto: 'Clique numa área para ver **Neste ponto**: tudo o que está ligado naquele lugar. Num ponto, como um alerta, abre um balão com os dados.' },
         { titulo: 'Clicar num imóvel do CAR', texto: 'Abre à direita o painel do imóvel. **Imóvel**: situação no SICAR, UC, titular e outros CARs no mesmo lugar. **Análise**: desmatamento, focos, embargos e autorizações. **Marcados**: a lista para o relatório em conjunto.' },
-        { titulo: 'Imagens antigas', alvo: '#tl-fab', texto: 'A **Linha do Tempo** mostra o desmatamento e os focos ano a ano. Em **Ferramentas**, **Comparar imagens** põe duas datas lado a lado, com fotos de satélite de 2017 até hoje.' },
+        { titulo: 'Imagens antigas', alvo: '#tl-fab', texto: 'A **Linha do Tempo** mostra o desmatamento e os focos ano a ano ou dia a dia: clique numa barra para ir até lá. Em **Ferramentas**, **Comparar imagens** põe duas datas lado a lado, com fotos de satélite de 2017 até hoje.' },
         { titulo: 'Barra de baixo', alvo: '#wg-status', texto: 'Mostra a coordenada do cursor, a escala e a data da imagem de satélite.' },
       ],
       palavras: ['uc', 'car', 'prodes', 'deter', 'foco', 'zee', 'embargo', 'severidade'],

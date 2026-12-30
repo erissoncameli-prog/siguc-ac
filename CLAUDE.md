@@ -937,9 +937,7 @@ são do Acre.
   dom 10:00 → `prodes_resumo_coletar` dom 10:20 UTC). Conferido: os 18
   anos 2008–2025 do WFS batem com as constantes antigas. **Ano ainda
   não publicado pelo INPE nunca grava zero** — fica sem linha.
-- Texto do painel em `js/mapa-linha-tempo.js` (`tlDescreverAno`): ano
-  corrente sai como PARCIAL com o período; ano sem dado DIZ que não há
-  dado, nunca "—" mudo. Guarda: `tests/mapa-linha-tempo.test.js`.
+- Ano ou dia sem dado DIZ que não há dado e por quê, nunca "—" mudo nem zero: ver "imagens da NASA e janela Nova camada".
 - ⚠️ **`h.ano::int` na view desligava o índice** (filtro virava
   `(ano)::integer = N`, seq scan de 953 mil linhas, 3,9 s por clique).
   A coluna fica `smallint`, e o ramo do FIRMS é que converte (340b);
@@ -1875,13 +1873,18 @@ Ideia do jurema-webgis, sem código dele.
   temperatura) e o dia; o satélite sai da lista, na ordem, e passa ao seguinte quando não tem imagem do dia. **Nunca fixar um satélite na tela**: o Suomi NPP parou em 02/11/2026 e o Terra em 1º/12/2026.
   - O endereço leva o nível da grade (`GoogleMapsCompatible_Level9`); sem ele a NASA devolve erro 400, e era por isso que nada aparecia. Focos são desenho, não grade: vêm do WMS.
   - Terra e Aqua deixam faixas pretas sobre o Acre em parte dos dias; VIIRS, não. A foto de hoje só entra depois das 20h (antes vem preta).
-- **Linha do Tempo**: ano anterior a 2017 usa o mosaico anual do INPE; foto de um dia não serve para representar um ano. O dia da régua é o do Acre (`altDia`), nunca o do relógio do computador. No modo Dias, focos e DETER são pedidos daquele dia (`_tlDoDia`): o painel de Alertas só
-  guarda o período dele, e fora dele o dia saía com zero.
+- **Linha do Tempo = `js/mapa-linha-tempo.js` (o que se diz de cada ano e dia, funções puras) + `js/mapa-linha-tempo-tela.js` (`_tl`)**, um cartão só. Ano anterior a 2017 usa o mosaico anual do INPE; foto de
+  um dia não serve para representar um ano. O dia é sempre o do Acre (`altDia`), nunca o do relógio do computador.
+  - **Todos os focos do ano, em quadrados de 5 km** (`mapa_focos_ano`, migration 477): pela API vinham só os primeiros 1.000. De perto (zoom 12), um por um. Ponto pequeno de longe: maior que 4 px vira um tapete sobre o desmatamento.
+  - Por dia, os números vêm de `mapa_tempo_dias`: `null` = o Sigabio não tem aquele dia (sombra na barra e o motivo escrito), nunca zero.
+  - O que ela desenha é `temporaria` no catálogo e entra na legenda e na folha impressa.
+- **PRODES no mapa = `mapaProdesLayer`, sempre com o período no pedido**: sem ele o INPE desenha só até o ano que deixou como padrão, e o ano mais novo sai em branco. `cor` repinta na cor da legenda (tela e folha):
+  o INPE dá um amarelo claro diferente a cada ano, que some no satélite.
 - Painel "Imagens e desmatamento": cada bloco é `_vegCard`; marcado e opacidade saem da camada que está no mapa, porque o painel é refeito a cada abertura.
 - **Nova camada, nome/UC e excluir = `js/mapa-camada-nova.js`** (`ncm`). Primeiro o arquivo, depois o resto; a UC vem da posição do desenho. Tudo confere a linha devolvida: recusa da RLS volta sem erro.
   - **Coluna com dado de pessoa que o gatilho da 367 não reconhece pelo nome (Morador, Telefone, CPF em outra coluna) nasce desmarcada e não é enviada** se a pessoa não marcar. `NCM_GUARDADA` é a mesma lista do banco (o teste compara).
   - Coordenada em metros (shapefile sem `.prj`) é recusada; desenho fora do Acre só avisa.
-- Guardas: `tests/mapa-nasa.test.js` (9), `tests/mapa-camada-nova.test.js` (13), `tests/mapa-camadas-kml.test.js`, `tests/validacoes-mesa.test.js`.
+- Guardas: `tests/mapa-tempo.test.js` (19), `tests/mapa-linha-tempo.test.js`, `tests/mapa-nasa.test.js` (6), `tests/mapa-camada-nova.test.js` (13), `tests/mapa-camadas-kml.test.js`, `tests/validacoes-mesa.test.js`.
 
 ## Regra do sistema — camadas enviadas: popup, cor por atributo e dado pessoal (24/10/2026)
 Fase 3 do plano em `docs/mapa-ucs/plano-medicao-comparacao.md`. Fonte única

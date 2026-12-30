@@ -211,7 +211,7 @@ test('dias: a consulta do período falhou, os números saem do que veio para o m
 })
 
 test('abrir, arrastar, voltar ao lugar e fechar; a comparação de imagens toma o lugar', async ({ page }) => {
-  await abrirTempo(page)
+  await abrirTempo(page); await irPara(page, 2024)      // cartão já na altura final
   const caixa = () => page.locator('#timeline-bar').boundingBox(), a = await caixa()
   await page.mouse.move(a.x + 420, a.y + 26); await page.mouse.down(); await page.mouse.move(a.x + 380, a.y - 120, { steps: 5 }); await page.mouse.up()
   const b = await caixa(); expect(Math.round(a.y - b.y)).toBeGreaterThan(100)
