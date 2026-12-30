@@ -3,7 +3,7 @@
 // desmatamento e os focos daquele momento. As barras mostram a série inteira; o ano ou dia escolhido fica em cor cheia.
 //
 // - O que dizer de cada ano e dia: js/mapa-linha-tempo.js (funções puras). Endereço das imagens: js/mapa-camadas.js.
-// - Focos do ano vêm TODOS, somados em quadrados de 5 km (mapa_focos_ano, migration 477); de perto (TL_ZOOM_PONTOS), um por
+// - Focos do ano vêm TODOS, somados em quadrados de 5 km (mapa_focos_ano, migration 478); de perto (TL_ZOOM_PONTOS), um por
 //   um. Antes o mapa desenhava só os primeiros 1.000 do ano, sem dizer.
 // - A imagem anterior só sai quando a nova chega, e a reprodução espera a imagem do passo.
 // - O que ela desenha entra no catálogo como 'temporaria': vai para a legenda e para a folha impressa.
@@ -70,7 +70,9 @@ function _tlMontar() {
   _tlEl('tl-slider').addEventListener('input', () => { tlParar(); tlOnSlide() })
   _tlPlayIc(); _tlRecolher(false)
   _tlArrastar(el)
-  new ResizeObserver(_tlMedir).observe(el)
+  // o crédito das imagens muda de largura quando a imagem troca
+  const ro = new ResizeObserver(_tlMedir), credito = document.querySelector('#mapa .leaflet-control-attribution')
+  ro.observe(el); if (credito) ro.observe(credito)
 }
 
 function toggleTimeline() {
@@ -213,7 +215,7 @@ async function _tlDesenhar() {
   clearTimeout(gira)
   if (!vale()) return
   _tlEl('tl-gira').hidden = true
-  _tlPintar(); _atualizarLegendaMapa(); _tlMedir()      // o crédito das imagens muda de largura
+  _tlPintar(); _atualizarLegendaMapa()
 }
 
 // Troca sem piscar: a imagem anterior só sai quando a nova chega (ou em 6 s). `chave` vazia = tirar

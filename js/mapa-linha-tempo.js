@@ -3,11 +3,11 @@
 //
 // Regra: o que o Sigabio não tem sai como "—" com o motivo, nunca como zero; consulta que falhou diz que falhou.
 //   anos  focos_resumo_ano (temporada de fogo, 1º/07 a 04/11) e prodes_resumo_ano (ano do INPE, de agosto a julho)
-//   dias  mapa_tempo_dias (migration 477): focos do dia e alertas do DETER
+//   dias  mapa_tempo_dias (migration 478): focos do dia e alertas do DETER
 
 const TL_PRODES_DESDE = 2008     // antes disso o INPE só publicou o acumulado até 2007
 const TL_VIIRS_DESDE = 2012      // o VIIRS vê muito mais focos pequenos: a contagem de antes não se compara com a de depois
-const TL_DETER_DESDE = '2024-08-01', TL_FOCO_DIA_DESDE = '2026-01-01'      // as mesmas datas da migration 477
+const TL_DETER_DESDE = '2024-08-01', TL_FOCO_DIA_DESDE = '2026-01-01'      // as mesmas datas da migration 478
 
 const _tlN = (v, casas = 0) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: casas })
 const _tlQtd = (n, um, varios) => `${_tlN(n)} ${Number(n) === 1 ? um : varios}`

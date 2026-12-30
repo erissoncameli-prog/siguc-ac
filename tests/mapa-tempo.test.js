@@ -94,8 +94,7 @@ test('na vista do estado o ponto cabe no quadrado de 5 km (4 px): maior que isso
   const r = await page.evaluate(() => { mapaL.setView([-9.5, -70], 7, { animate: false }); const longe = [1, 14, 57].map(_tlRaio); mapaL.setView([-9.5, -70], 10, { animate: false }); return { longe, perto: _tlRaio(14) } })
   expect(r.longe[1]).toBeLessThan(2); expect(r.longe[2]).toBeLessThan(3); expect(r.longe[0]).toBeGreaterThan(.5); expect(r.perto).toBeGreaterThan(4)
   // o crédito das imagens não fica debaixo do cartão
-  const [c, a] = await page.evaluate(() => ['#timeline-bar', '.leaflet-control-attribution'].map(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom] }))
-  expect(a[2] <= c[0] || a[0] >= c[2] || a[3] <= c[1] || a[1] >= c[3]).toBe(true)
+  await expect.poll(() => page.evaluate(() => { const [c, a] = ['#timeline-bar', '.leaflet-control-attribution'].map(q => document.querySelector(q).getBoundingClientRect()); return a.right <= c.left || a.left >= c.right || a.bottom <= c.top || a.top >= c.bottom })).toBe(true)
 })
 
 test('de perto, os focos saem um por um, com dia e satélite; de longe voltam os quadrados', async ({ page }) => {

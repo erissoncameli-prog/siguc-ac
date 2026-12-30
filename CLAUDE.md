@@ -1875,7 +1875,7 @@ Ideia do jurema-webgis, sem código dele.
   - Terra e Aqua deixam faixas pretas sobre o Acre em parte dos dias; VIIRS, não. A foto de hoje só entra depois das 20h (antes vem preta).
 - **Linha do Tempo = `js/mapa-linha-tempo.js` (o que se diz de cada ano e dia, funções puras) + `js/mapa-linha-tempo-tela.js` (`_tl`)**, um cartão só. Ano anterior a 2017 usa o mosaico anual do INPE; foto de
   um dia não serve para representar um ano. O dia é sempre o do Acre (`altDia`), nunca o do relógio do computador.
-  - **Todos os focos do ano, em quadrados de 5 km** (`mapa_focos_ano`, migration 477): pela API vinham só os primeiros 1.000. De perto (zoom 12), um por um. Ponto pequeno de longe: maior que 4 px vira um tapete sobre o desmatamento.
+  - **Todos os focos do ano, em quadrados de 5 km** (`mapa_focos_ano`, migration 478): pela API vinham só os primeiros 1.000. De perto (zoom 12), um por um. Ponto pequeno de longe: maior que 4 px vira um tapete sobre o desmatamento.
   - Por dia, os números vêm de `mapa_tempo_dias`: `null` = o Sigabio não tem aquele dia (sombra na barra e o motivo escrito), nunca zero.
   - O que ela desenha é `temporaria` no catálogo e entra na legenda e na folha impressa.
 - **PRODES no mapa = `mapaProdesLayer`, sempre com o período no pedido**: sem ele o INPE desenha só até o ano que deixou como padrão, e o ano mais novo sai em branco. `cor` repinta na cor da legenda (tela e folha):

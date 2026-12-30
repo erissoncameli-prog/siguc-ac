@@ -9,6 +9,6 @@ su postgres -c "$BIN/pg_ctl -D $TMP/data -o '-p $PORTA -k $TMP -c jit=off -c fsy
 PSQL=(psql -h "$TMP" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -X -t)
 export PGOPTIONS="-c client_min_messages=warning"
 # duas vezes: rodar de novo não pode quebrar nem duplicar
-"${PSQL[@]}" -f "$DIR/00_stub.sql" -f "$M/471_focos_satelites.sql" -f "$M/471_focos_satelites.sql" -f "$M/477_mapa_linha_do_tempo.sql" -f "$M/477_mapa_linha_do_tempo.sql"
+"${PSQL[@]}" -f "$DIR/00_stub.sql" -f "$M/471_focos_satelites.sql" -f "$M/471_focos_satelites.sql" -f "$M/478_mapa_linha_do_tempo.sql" -f "$M/478_mapa_linha_do_tempo.sql"
 export PGOPTIONS="-c client_min_messages=notice"
 "${PSQL[@]}" -f "$DIR/10_focos.sql" -f "$DIR/20_linha_do_tempo.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
