@@ -5,9 +5,11 @@
 
 ## Estado atual — 30/12/2026
 
-- **Primeiros cadastros, etapa 2 (30/12, pronta no ramo `claude/adoring-hamilton-jiho70`, espera o "sim" do dono para ir ao ar)**: mais 18 passos (Brigadas, Biomonitor, estações, Água, unidades, modelos do IMAC e
-  Diagnóstico). **Migration 479 AINDA NÃO aplicada**; as contas foram conferidas em produção numa transação desfeita. Ordem: primeiro a `main`, depois a migration. Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.
+- **Primeiros cadastros, etapa 2 (30/12, na `main` com o "sim" do dono)**: mais 18 passos (Brigadas, Biomonitor, estações, Água, unidades, modelos do IMAC e
+  Diagnóstico). **Migration 479 JÁ aplicada** e conferida: as seis funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com todas as contas de mesa numa transação desfeita. Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.
   Achado nos dados: 48 contratos de brigadista venceram em 10/12 e as cinco temporadas acabam em 31/12; em uma brigada, quem chefia está cadastrado em outra, e em outra tem a função Brigadista.
+  Etapa 3 (foto e telefone, o que vence todo ano, quem recebe o relatório dos rios, prazos da norma de pesquisa) espera novo "sim".
+  **Só o dono pode**: pedir ao DEUC que diga quem continua nas brigadas e corrija em Administrar Brigadas as duas chefias trocadas.
 - **Linha do Tempo do mapa (30/12, na `main` com o "sim" do dono)**: um cartão só, com as barras de cada ano para desmatamento e focos; ano a ano ou dia a dia. O mapa
   do ano leva todos os focos (eram só os primeiros 1.000) e o desmatamento de 2025 voltou a aparecer (o INPE passou a exigir o período no pedido; vale também para o painel de imagens e o comparador). Entra na legenda e
   na folha impressa. Regra no `CLAUDE.md`. **Migration 478 JÁ aplicada** (o 475 e o 477 são de outra sessão, sobre os satélites) e conferida com a permissão de uma conta comum: os totais batem por ano e dia a dia. Nenhum app de campo muda. **Fica com o visual antigo**: os painéis do Catálogo de áreas, bacias e brigadas.
@@ -15,7 +17,6 @@
   aviso na Visão Geral, item no menu e faixa no alto da Frota, do Patrimônio e dos Chamados. 17 passos: pessoas e setores, Frota, Patrimônio e TI. Regra no `CLAUDE.md`; quadro em `docs/roteiro/plano.md`.
   **Migration 476 JÁ aplicada** (duas partes) e conferida: 12 funções iguais às do arquivo e o caminho com contas reais numa transação desfeita. Nenhum passo gravado como feito ainda. Nenhum app de campo muda de versão.
   Achado: a produção é Postgres 17 e o teste local, 16. Variável `record` esvaziada com `NULL` e lida depois passa no 16 e dá erro no 17: usar variáveis simples, e testar sempre em produção com a transação desfeita.
-  Etapas 2 (DEUC, Brigadas, Biomonitor, Água, Plataformas, Diagnóstico) e 3 (foto e telefone, o que vence todo ano) esperam novo "sim".
   **Só o dono pode**: dizer quem chefia o SETLOG e a DITEC e quem cuida do patrimônio. Até lá, os passos desses módulos ficam todos com os dois Super Admins.
 - **Deploy das Edge Functions (30/12, na `main` com o "sim" do dono)**: a rotina caía às vezes por limite de pedidos do GitHub; a versão da CLI do Supabase ficou fixa em 3.8.0 (`deploy.yml` diz como atualizar).
 - **Chamados de TI, etapa 4 (30/12, na `main` com o "sim" do dono)**: conserto num registro só para a TI e o Patrimônio; aviso de garantia; baixa de computador só depois de a TI confirmar que os dados foram apagados;
