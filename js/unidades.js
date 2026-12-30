@@ -73,7 +73,7 @@ const UNI_CAMPOS = [
   { k: 'municipios', r: 'Municípios', t: 'lista', largo: true, dica: 'Separe por vírgula.', ph: 'Rio Branco, Senador Guiomard' },
   { k: 'regional', r: 'Regional da SEMA', t: 'escolha', vazio: 'Não definida', ops: cadPares(UNI_REGIONAL) },
   { k: 'telefone_contato', r: 'Telefone da unidade', t: 'tel', dica: 'Qualquer pessoa pode ver: só telefone e e-mail de trabalho.', confere: v => v && v.length > 20 ? 'Escreva um telefone só.' : '' },
-  { k: 'email_contato', r: 'E-mail da unidade', t: 'email' },
+  { k: 'email_contato', r: 'E-mail da unidade', t: 'email', confere: v => v && !/^\S+@\S+\.\S+$/.test(v) ? 'Confira o e-mail da unidade.' : '' },
   // "Não" não aparece na ficha: nas UCs de outros órgãos ninguém informou
   { k: 'tem_plano_manejo', r: 'Tem plano de manejo', rf: 'Plano de manejo', t: 'sim', ver: u => u.tem_plano_manejo ? `Sim${u.plano_manejo_ano ? `, de ${esc(u.plano_manejo_ano)}` : '. Falta o ano'}` : '' },
   { k: 'plano_manejo_ano', r: 'Ano do plano de manejo', t: 'numero', passo: 1, ver: false, confere: v => v && (!Number.isInteger(v) || v < 1980 || v > new Date().getFullYear() + 1) ? 'Confira o ano do plano de manejo.' : '' },

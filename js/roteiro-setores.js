@@ -11,6 +11,9 @@ async function rotBrigadas() {
 const _rotBrigadistas = vale => ABR.pessoas.filter(vale).map(p => ({ id: p.id, nome: p.nome_completo, meta: abrFuncao(p.funcao), g: abrNome(p.brigada_id), d: p }))
 const _rotAtivas = vale => ABR.brigadas.filter(b => b.ativa && vale(b))
 const _rotNaTela = (href, rotulo) => `<a class="imt-link" href="${href}">${rotulo}</a>`
+// Só o que mudou vai para o banco, como nas telas de origem
+const _rotGrava = (tabela, l, v) => cadTabela(tabela, l.d, Object.fromEntries(Object.entries(v).filter(([k, x]) => (l.d[k] ?? null) !== x)))
+const _rotEmail = v => v && !/^\S+@\S+\.\S+$/.test(v) ? `Confira o e-mail: ${v}` : ''
 const _rotAlgum = el => [...el.querySelectorAll('[data-cad]')].some(i => i.value.trim())
 // Quem continua: até o fim da temporada nova da brigada, se ela já tem uma
 const _rotAte = b => { const f = (abrBrigada(b) || {}).temporada_fim; return f && f > ROT.d.hoje ? f : '' }
@@ -24,7 +27,7 @@ const ROT_RIOS = ['rh-hidro', 'cadastro-mapa', 'rh-estacoes'], _rotTelaRios = _r
 // ── Unidades ──
 async function rotUnidades() { const [l] = await rotLer(db.from('unidades_conservacao').select('id,codigo,nome,status,telefone_contato,email_contato,tem_plano_manejo,plano_manejo_ano').eq('ativo', true).eq('esfera', 'estadual').order('codigo')); return l }
 const _rotUcs = (x, vale) => x.filter(vale).map(u => ({ id: u.id, nome: u.nome, meta: u.codigo, d: u }))
-const _rotUnidade = (vale, ks, mais) => ({ arq: ['unidades'], carregar: rotUnidades, linhas: x => _rotUcs(x, vale), campos: () => ks.map(k => _rotCampo(UNI_CAMPOS, k, mais)), pronta: _rotAlgum, gravar: (l, v) => cadTabela('unidades_conservacao', l.d, v) })
+const _rotUnidade = (vale, ks, mais) => ({ arq: ['unidades'], carregar: rotUnidades, linhas: x => _rotUcs(x, vale), campos: () => ks.map(k => _rotCampo(UNI_CAMPOS, k, mais)), pronta: _rotAlgum, gravar: (l, v) => _rotGrava('unidades_conservacao', l, v) })
 
 Object.assign(ROT_FAZER, {
   temporada: {
@@ -32,7 +35,7 @@ Object.assign(ROT_FAZER, {
     linhas: () => _rotAtivas(b => rotAcaba(b.temporada_fim, ROT.d.hoje)).map(b => ({ id: b.id, nome: b.nome, meta: b.temporada_fim ? `${b.temporada_fim < ROT.d.hoje ? 'Terminou' : 'Termina'} em ${rotDia(b.temporada_fim)}` : 'Sem datas', d: b })),
     campos: l => { const n = rotTemporada(l.d.temporada_inicio, l.d.temporada_fim, ROT.d.hoje); return [_rotCampo(ABR_CAMPOS_BRIGADA, 'temporada_inicio', { r: 'Começa em', obr: true, valor: () => n.inicio }),
       { k: 'temporada_fim', r: 'Termina em', t: 'data', obr: true, valor: () => n.fim, confere: (v, d) => v < d.temporada_inicio ? 'O fim da temporada vem antes do início.' : rotAcaba(v, ROT.d.hoje) ? 'Esta temporada termina em menos de 30 dias. Informe a próxima.' : '' }] },
-    pronta: _rotAlgum, gravar: (l, v) => cadTabela('brigadas', l.d, v),
+    pronta: _rotAlgum, gravar: (l, v) => _rotGrava('brigadas', l, v),
   },
   'contratos-brigada': {
     arq: ['admin-brigadas'], carregar: rotBrigadas, parte: 'Brigada', antes: () => '<p>Quem saiu deixa as listas, mas ainda entra no aplicativo até o Super Admin desativar a conta.</p>',
@@ -50,27 +53,27 @@ Object.assign(ROT_FAZER, {
     arq: ['admin-brigadas'], carregar: rotBrigadas, parte: 'Brigada', uma: true,
     linhas: () => _rotBrigadistas(p => !p.equipe_id && p.funcao === 'brigadista' && abrOpEquipes(p.brigada_id).length),
     campos: l => [{ k: 'equipe_id', r: `Equipe de ${l.nome}`, t: 'escolha', vazio: 'Sem equipe', ops: () => abrOpEquipes(l.d.brigada_id) }],
-    todos: l => [{ k: 'equipe_id', r: 'Equipe para todos', t: 'escolha', vazio: 'Escolha…', ops: () => abrOpEquipes(l.d.brigada_id) }], pronta: _rotAlgum, gravar: (l, v) => cadTabela('brigadistas', l.d, v),
+    todos: l => [{ k: 'equipe_id', r: 'Equipe para todos', t: 'escolha', vazio: 'Escolha…', ops: () => abrOpEquipes(l.d.brigada_id) }], pronta: _rotAlgum, gravar: (l, v) => _rotGrava('brigadistas', l, v),
   },
   'contato-emergencia': {
     arq: ['admin-brigadas'], carregar: rotBrigadas, parte: 'Brigada', linhas: () => _rotBrigadistas(p => !String(p.contato_emergencia_telefone || '').trim()),
     campos: () => [_rotCampo(ABR_CAMPOS_PESSOA, 'contato_emergencia_nome', { r: 'Nome' }), _rotCampo(ABR_CAMPOS_PESSOA, 'contato_emergencia_telefone', { r: 'Telefone', obr: true }), _rotCampo(ABR_CAMPOS_PESSOA, 'tipo_sanguineo', { vazio: 'Não sei' })],
-    pronta: _rotAlgum, gravar: (l, v) => cadTabela('brigadistas', l.d, v),
+    pronta: _rotAlgum, gravar: (l, v) => _rotGrava('brigadistas', l, v),
   },
   'acesso-brigada': {
     arq: ['admin-brigadas'], carregar: rotBrigadas, salvar: 'Criar os acessos', nada: 'Marque quem vai receber o acesso.', linhas: () => _rotBrigadistas(p => !p.usuario_id).map(l => ({ ...l, meta: `${l.meta} · ${l.g}` })),
-    campos: () => [{ k: 'criar', r: 'Criar o acesso', t: 'sim', valor: () => true }, { k: 'email', r: 'E-mail', t: 'email', dica: 'Sem e-mail, a pessoa entra com o CPF.' }], pronta: el => el.querySelector('[data-cad="criar"]').checked,
+    campos: () => [{ k: 'criar', r: 'Criar o acesso', t: 'sim', valor: () => true }, { k: 'email', r: 'E-mail', t: 'email', confere: _rotEmail, dica: 'Sem e-mail, a pessoa entra com o CPF.' }], pronta: el => el.querySelector('[data-cad="criar"]').checked,
     gravar: async (l, v) => { const r = await cadServidor('gerar-login-brigadista', { brigadista_id: l.id, email: v.email }); return r.error ? r : { cred: r } },
   },
   'acesso-monitor': {
     arq: ['biomonitor-especies', 'admin-biomonitor'], salvar: 'Criar os acessos', uma: true, nada: 'Escreva o e-mail de pelo menos uma pessoa.', antes: () => `<p>Quem não é mais monitor: encerre o vínculo em ${_rotNaTela('admin-biomonitor.html?roteiro=1', 'Administrar Biomonitor')}.</p>`,
     carregar: async () => { const [m, g] = await rotLer(db.from('monitores_biodiversidade').select('id,nome_completo,email,grupo_id,funcao').eq('status', 'ativo').is('usuario_id', null).order('nome_completo'), db.from('grupos_biomonitor').select('id,nome')); return m.map(x => ({ ...x, grupo: (g.find(y => y.id === x.grupo_id) || {}).nome })) },
-    linhas: x => x.map(m => ({ id: m.id, nome: m.nome_completo, meta: [BAM_FUNCAO[m.funcao], m.grupo].filter(Boolean).join(' · '), d: m })), campos: l => [{ k: 'email', r: `E-mail de ${l.nome}`, t: 'email', ph: 'nome@exemplo.com' }], pronta: _rotAlgum,
+    linhas: x => x.map(m => ({ id: m.id, nome: m.nome_completo, meta: [BAM_FUNCAO[m.funcao], m.grupo].filter(Boolean).join(' · '), d: m })), campos: l => [{ k: 'email', r: `E-mail de ${l.nome}`, t: 'email', ph: 'nome@exemplo.com', confere: _rotEmail }], pronta: _rotAlgum,
     gravar: async (l, v) => { const r = await cadServidor('gerar-login-monitor', { monitor_id: l.id, email: v.email }); return r.error ? r : { cred: { ...r, login: r.email } } },
   },
   cotas: {
     arq: ROT_RIOS, carregar: rotRios, linhas: () => RHE.estacoes.filter(e => e.tipo !== 'pluviometrica' && rheSemCota(e)).map(e => ({ id: e.id, nome: e.nome, meta: rheSub(e), d: e })),
-    campos: () => RHE_COTAS.filter(c => c.sec === RHE_CHEIA), pronta: _rotAlgum, gravar: (l, v) => cadTabela('rh_estacoes', l.d, v), nada: 'Informe a cota de pelo menos uma estação.',
+    campos: () => RHE_COTAS.filter(c => c.sec === RHE_CHEIA), pronta: _rotAlgum, gravar: (l, v) => _rotGrava('rh_estacoes', l, v), nada: 'Informe a cota de pelo menos uma estação.',
   },
   'lugar-estacao': {
     arq: ROT_RIOS, carregar: rotRios, antes: () => `<p>Prefere clicar no mapa? Abra a estação em ${_rotTelaRios}.</p>`, linhas: () => RHE.estacoes.filter(e => !rheOnde(e)).map(e => ({ id: e.id, nome: e.nome, meta: rheSub(e), d: e })),

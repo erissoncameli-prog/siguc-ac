@@ -30,12 +30,13 @@ const semErro = page => expect(page.__erros).toEqual([])
 
 test.describe('Regras', () => {
   test('banco, textos e tela têm os mesmos passos, na mesma ordem', () => {
-    const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/476_roteiro_cadastros.sql'), 'utf8'), cat = sql.slice(sql.indexOf('FUNCTION _rot_catalogo'), sql.indexOf('FUNCTION _rot_gente'))
+    const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/479_roteiro_etapa2.sql'), 'utf8'), cat = sql.slice(sql.indexOf('FUNCTION _rot_catalogo'), sql.indexOf('FUNCTION _rot_pode'))
     const l = [...cat.matchAll(/\('([a-z-]+)', (\d+), '([a-z-]+)', (true|false), (NULL|'[a-z-]+')\)/g)].map(m => ({ passo: m[1], ordem: +m[2], quem: m[3], depende: m[5].replace(/'/g, '') }))
     expect(l.map(p => p.passo)).toEqual(Object.keys(ROT_PASSOS)); expect(l.map(p => p.ordem)).toEqual([...l.map(p => p.ordem)].sort((a, b) => a - b))
     for (const p of l) { expect(ROT_GRUPO[p.quem], p.passo).toBeTruthy(); expect(sql, p.passo).toContain(`WHEN '${p.passo}' THEN`); if (p.depende !== 'NULL') expect(l.findIndex(x => x.passo === p.depende)).toBeLessThan(l.indexOf(p)) }
     const tela = fs.readFileSync(path.join(__dirname, '../js/roteiro-tela.js'), 'utf8'), fazer = tela.slice(tela.indexOf('const ROT_FAZER'), tela.indexOf('// ── Página'))
-    expect([...fazer.matchAll(/^  '?([a-z-]+)'?: (?:\{|_rotChefia)/gm)].map(m => m[1])).toEqual(Object.keys(ROT_PASSOS))
+    const setores = fs.readFileSync(path.join(__dirname, '../js/roteiro-setores.js'), 'utf8'), nomes = t => [...t.matchAll(/^  '?([a-z-]+)'?: (?:\{|_rotChefia|_rotUnidade)/gm)].map(m => m[1])
+    expect([...nomes(fazer), ...nomes(setores.slice(setores.indexOf('Object.assign(ROT_FAZER')))]).toEqual(Object.keys(ROT_PASSOS))
   })
   const p = (passo, x = {}) => ({ passo, quem: 'super', trava: false, feito: false, espera: null, adiado: null, meu: true, lembrar: true, gente: [], falta: 1, ...x })
   test('o próximo: o que trava, depois o que lembra, por fim o adiado; nunca o que espera nem o de outra pessoa', () => {
@@ -54,14 +55,14 @@ test.describe('Regras', () => {
 test.describe('Tela', () => {
   test('abre no primeiro; várias linhas de uma vez, salvando só as preenchidas', async ({ page }) => {
     await roteiro(page); await expect(tit(page)).toHaveText('Em que setor trabalha cada pessoa?'); await expect(page.locator('.rot-l b')).toHaveText(['Ana Lima', 'Bruno Reis'])   // brigadista e quem já tem setor ficam de fora
-    await expect(page.locator('.rot-frase')).toHaveText('0 de 17 feitos, contando os de todos os setores'); await expect(noMenu(page).locator('.nav-n')).toHaveText('17')
+    await expect(page.locator('.rot-frase')).toHaveText('0 de 35 feitos, contando os de todos os setores'); await expect(noMenu(page).locator('.nav-n')).toHaveText('35')
     await acao(page, 'salvar').click(); await expect(avisou(page)).toContainText('Preencha pelo menos uma linha'); expect(await pedidos(page, 'usuario_lotacoes.insert')).toEqual([])
     await page.getByLabel('Setor de Ana Lima').selectOption(ID(100)); await acao(page, 'salvar').click()
     await expect(aviso(page)).toHaveText('Salvo. Ainda falta: setor de 1 pessoa.'); await expect(page.locator('.rot-l b')).toHaveText(['Bruno Reis']); await expect(passo(page, 'setor')).toHaveAttribute('aria-current', 'true')
     expect((await pedidos(page, 'usuario_lotacoes.insert'))[0].args).toEqual({ usuario_id: ID(2), unidade_org_id: ID(100), principal: true, data_inicio: '2026-12-16', criado_por: EU })
     await page.getByLabel('Setor de Bruno Reis').selectOption(ID(101)); await acao(page, 'salvar').click()
     await expect(aviso(page)).toHaveText('Setor de cada pessoa: feito. O Sigabio não pergunta mais.'); await expect(tit(page)).toHaveText('Quem chefia o setor de transporte?'); await expect(tit(page)).toBeFocused(); await expect(passo(page, 'setor')).toHaveCount(0)
-    await expect(page.locator('.rot-frase b')).toHaveText('1 de 17'); await expect(noMenu(page).locator('.nav-n')).toHaveText('16'); semErro(page)
+    await expect(page.locator('.rot-frase b')).toHaveText('1 de 35'); await expect(noMenu(page).locator('.nav-n')).toHaveText('34'); semErro(page)
   })
   test('linha recusada pelo banco fica na tela com o motivo; as outras não se perdem', async ({ page }) => {
     await roteiro(page, { falha: { 'usuario_lotacoes.insert': 'duplicate key value' } }); await page.getByLabel('Setor de Ana Lima').selectOption(ID(100)); await acao(page, 'salvar').click()
@@ -76,7 +77,7 @@ test.describe('Tela', () => {
     await acao(page, 'salvar').click(); await expect(avisou(page)).toContainText('Falta preencher: Quem chefia')
     await campo(page, 'usuario_id').selectOption(ID(4)); await campo(page, 'data_inicio').fill('2026-12-01'); await acao(page, 'salvar').click()
     await expect(page.locator('#rot-passo')).toContainText('Carla Consulta já está na chefia, mas a conta só consulta'); await expect(page.locator('#rot-passo a.btn-primary')).toHaveAttribute('href', `usuarios.html?item=${ID(4)}&roteiro=1`)
-    expect((await pedidos(page, 'cargo_ocupacoes.insert'))[0].args).toEqual({ cargo_id: ID(300), usuario_id: ID(4), data_inicio: '2026-12-01', portaria: null }); await expect(page.locator('.rot-frase b')).toHaveText('0 de 17'); semErro(page)
+    expect((await pedidos(page, 'cargo_ocupacoes.insert'))[0].args).toEqual({ cargo_id: ID(300), usuario_id: ID(4), data_inicio: '2026-12-01', portaria: null }); await expect(page.locator('.rot-frase b')).toHaveText('0 de 35'); semErro(page)
   })
   test('sem conta: cria ali mesmo, com os campos de Usuários, e a pessoa nova já vem escolhida', async ({ page }) => {
     await roteiro(page); await page.route('**/functions/v1/admin-criar-usuario', async r => { await page.evaluate(id => window.__TAB.usuarios.push({ id, nome_completo: 'Nova Pessoa', email: 'n@exemplo.invalid', perfil: 'tecnico', ativo: true }), ID(9)); r.fulfill({ json: { id: ID(9) }, headers: { 'access-control-allow-origin': '*' } }) })
@@ -118,8 +119,9 @@ test.describe('Tela', () => {
     expect((await pedidos(page, 'chamado_expediente_salvar'))[0].args).toEqual({ p: { manha_ini: '08:00', manha_fim: '12:00', tarde_ini: '14:00', tarde_fim: '17:30' } }); semErro(page)
   })
   test('todo passo abre sem erro, com o botão que resolve', async ({ page }) => {
-    await roteiro(page, { x: { feitos: feitos('fonte', 'veiculo'), fontes: [{ id: 'f1', codigo: 'F', descricao: 'Fonte', tipo: 'orcamentaria', ativo: true }], veiculos: [{ id: 'v1', placa: 'AAA1A11', modelo: 'Hilux', ativo: true, status: 'disponivel' }] } })
-    for (const k of Object.keys(ROT_PASSOS).filter(k => !['fonte', 'veiculo'].includes(k))) {
+    const JA = ['fonte', 'veiculo', 'temporada', 'contratos-brigada', 'questionario', 'campanha-socio']
+    await roteiro(page, { x: { feitos: feitos(...JA), fontes: [{ id: 'f1', codigo: 'F', descricao: 'Fonte', tipo: 'orcamentaria', ativo: true }], veiculos: [{ id: 'v1', placa: 'AAA1A11', modelo: 'Hilux', ativo: true, status: 'disponivel' }] } })
+    for (const k of Object.keys(ROT_PASSOS).filter(k => !JA.includes(k))) {
       await passo(page, k).click(); await expect(page.locator('#rot-passo .rot-acoes .btn-primary'), k).toBeVisible(); await expect(tit(page), k).toHaveText(ROT_PASSOS[k].pergunta); await expect(page.locator('#rot-passo .alert'), k).toHaveCount(0); expect(new URL(page.url()).searchParams.get('passo')).toBe(k)
     }
     semErro(page)
@@ -129,7 +131,7 @@ test.describe('Tela', () => {
 test.describe('Depois, não se aplica, passar adiante', () => {
   test('deixar para depois: sai do aviso por 7 dias e continua na lista', async ({ page }) => {
     await roteiro(page); await acao(page, 'adiar').click(); await expect(aviso(page)).toHaveText('Setor de 2 pessoas: fica para depois. Volta a ser lembrado em 23/12/2026.'); await expect(tit(page)).toHaveText('Quem chefia o setor de transporte?')
-    await expect(passo(page, 'setor')).toContainText('para depois, até 23/12/2026'); await expect(noMenu(page).locator('.nav-n')).toHaveText('16'); await passo(page, 'setor').click(); await expect(page.locator('.rot-l')).toHaveCount(2); await expect(acao(page, 'adiar')).toHaveCount(0)
+    await expect(passo(page, 'setor')).toContainText('para depois, até 23/12/2026'); await expect(noMenu(page).locator('.nav-n')).toHaveText('34'); await passo(page, 'setor').click(); await expect(page.locator('.rot-l')).toHaveCount(2); await expect(acao(page, 'adiar')).toHaveCount(0)
   })
   test('não se aplica pede o motivo, vale como feito, e o Super Admin pode perguntar de novo', async ({ page }) => {
     await roteiro(page); await passo(page, 'servidores').click(); await acao(page, 'nao').click(); await page.locator('#rn-motivo').fill('abc'); await page.locator('.imt-janela [data-ok]').click(); await expect(avisou(page)).toContainText('de 5 a 300 letras')
@@ -150,7 +152,7 @@ test.describe('Depois, não se aplica, passar adiante', () => {
 test.describe('Quem vê e onde aparece', () => {
   test('chefia do transporte só vê a Frota; o Super Admin vê com quem está e não é cobrado por isso', async ({ page }) => {
     await roteiro(page, { x: TRANSPORTE, perfil: 'gestor' }); await expect(page.locator('.rot-item')).toHaveCount(6); await expect(page.locator('.rot-frase')).toHaveText('0 de 6 feitos')
-    await roteiro(page, { x: { gente: [{ quem: 'frota', id: ID(3), nome: 'Bruno Reis' }] } }); await expect(passo(page, 'fonte')).toContainText('com Bruno Reis'); await expect(noMenu(page).locator('.nav-n')).toHaveText('11'); await abre(page, 'fonte', '#ro-codigo'); await expect(page.locator('#rot-passo')).toContainText('Está com Bruno Reis. Você também pode fazer.'); await expect(acao(page, 'passar')).toHaveText('Lembrar quem cuida')
+    await roteiro(page, { x: { gente: [{ quem: 'frota', id: ID(3), nome: 'Bruno Reis' }] } }); await expect(passo(page, 'fonte')).toContainText('com Bruno Reis'); await expect(noMenu(page).locator('.nav-n')).toHaveText('29'); await abre(page, 'fonte', '#ro-codigo'); await expect(page.locator('#rot-passo')).toContainText('Está com Bruno Reis. Você também pode fazer.'); await expect(acao(page, 'passar')).toHaveText('Lembrar quem cuida')
   })
   test('terminou tudo: a tela diz, e o aviso, o item do menu e a faixa somem', async ({ page }) => {
     const tudo = { feitos: feitos(...Object.keys(ROT_PASSOS)) }
@@ -164,7 +166,7 @@ test.describe('Quem vê e onde aparece', () => {
     await roteiro(page, { ...nada, tela: 'chamados' }); await expect(page.locator('#sidebar')).toBeVisible(); await page.waitForTimeout(400); expect(await pedidos(page, 'roteiro_passos')).toEqual([]); await expect(noMenu(page)).toBeHidden()
   })
   test('Visão Geral mostra o aviso e leva ao roteiro', async ({ page }) => {
-    await roteiro(page, { tela: 'dashboard' }); await expect(page.locator('.vg-rot')).toContainText('Faltam 17 cadastros seus'); await expect(page.locator('.vg-rot')).toContainText('O próximo: setor de 2 pessoas.'); await expect(noMenu(page)).toBeVisible(); await expect(page.locator('.vg-rot a')).toHaveAttribute('href', 'primeiros-cadastros.html')
+    await roteiro(page, { tela: 'dashboard' }); await expect(page.locator('.vg-rot')).toContainText('Faltam 35 cadastros seus'); await expect(page.locator('.vg-rot')).toContainText('O próximo: setor de 2 pessoas.'); await expect(noMenu(page)).toBeVisible(); await expect(page.locator('.vg-rot a')).toHaveAttribute('href', 'primeiros-cadastros.html')
   })
   test('faixa no módulo que ainda não dá para usar: avisa, não bloqueia, e "Agora não" fecha', async ({ page }) => {
     await roteiro(page, { tela: 'frota-administrar', x: { feitos: feitos(...SUPER) } }); await expect(page.locator('#rot-faixa')).toContainText('Frota: faltam 4 cadastros para usar tudo.'); await page.locator('#fa-tab-contratos').click(); await expect(page.locator('#fa-tab-contratos')).toHaveAttribute('aria-selected', 'true')
