@@ -157,6 +157,8 @@ function patPassoOcorrencia(d, p) {
   if (p.consertar) return { texto: frase + garantia, acao: 'consertar', rotulo: 'Mandar para o conserto', ...encerrar }
   return { texto: frase + (d.uso && d.uso.registro && d.uso.modulo === 'frota' ? ' A manutenção do veículo é aberta na Frota.' : ''), ...encerrar }
 }
+// Computador, celular ou servidor: a baixa espera a TI confirmar que os dados foram apagados (474). O que sumiu não espera.
+const patFaltaTI = d => !!(d.dados && d.dados.falta) && !patSumiu(d)
 // Por que motivos este bem pode ter baixa agora. Vazio = está com alguém e precisa voltar antes.
 function patMotivosBaixa(d) {
   const o = d.ocorrencia && d.ocorrencia.tipo
@@ -182,6 +184,7 @@ function patPasso(d, gere) {
   if (d.ocorrencia) return patPassoOcorrencia(d, p)
   if (d.pedido) return { texto: `${com} ${d.pedido.tipo === 'devolver' ? 'quer devolver' : 'avisou um problema'}: "${d.pedido.texto}"`, ...(!gere ? {} : d.pedido.tipo === 'devolver' && p.receber ? { acao: 'receber', rotulo: 'Receber de volta', outra: ['responder', 'Só responder'] } : { acao: 'responder', rotulo: 'Responder' }) }
   if (d.termo) return { texto: `O termo ${d.termo.codigo} espera ${d.termo.pessoa} aceitar desde ${patDia(d.termo.desde)}.`, ...(gere ? { acao: 'termo', rotulo: 'Ver o termo' } : {}) }
+  if (p.entregar && d.separado && !(d.recusa && d.recusa.motivo)) return { texto: `A TI separou para ${d.separado.pessoa}, no chamado ${d.separado.chamado}.`, acao: 'entregar', rotulo: 'Mandar o termo' }
   const agora = patFora(d) ? `${d.uso.com} ${d.uso.modulo === 'frota' ? 'está em viagem com ele' : 'retirou pelo aplicativo do Biomonitor'}${d.uso.ate ? `, até ${patDia(d.uso.ate)}` : ''}.` : ''
   if (p.entregar) return { texto: agora ? `${agora} Ninguém responde pelo bem.` : d.recusa && d.recusa.motivo ? `${d.recusa.pessoa} recusou: "${d.recusa.motivo}"` : d.situacao === 'guardado' ? `Guardado em ${d.local}.` : 'Ninguém responde por este bem.', acao: 'entregar', rotulo: 'Entregar a alguém', ...(p.guardar && !agora ? { outra: ['guardar', 'Deixar guardado'] } : {}) }
   if (d.nota_pendente && p.editar) return { texto: `Está com ${com}. Falta a nota fiscal desta compra.`, acao: 'nota', rotulo: 'Anexar a nota fiscal' }
@@ -210,4 +213,4 @@ const patHoje = u => u && u.com ? `${u.com}${u.ate ? `, até ${patDia(u.ate)}` :
 // Cada unidade com o próprio número: "SEMA-000012" → posição do bem na lista, ou o código vindo do QR
 const patCodigo = t => { const m = /SEMA-?0*(\d+)/i.exec(String(t || '')); return m ? 'SEMA-' + m[1].padStart(6, '0') : '' }
 
-if (typeof module !== 'undefined') module.exports = { patQtd, PAT_CONDICAO, patMotivosBaixa, patSolto, PAT_OCORRENCIA, PAT_BAIXA, PAT_VEZ, PAT_SITUACAO, PAT_MODULO, patLinhasAvulsas, patAvulsoDaLinha, patHoje, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }
+if (typeof module !== 'undefined') module.exports = { patFaltaTI, patQtd, PAT_CONDICAO, patMotivosBaixa, patSolto, PAT_OCORRENCIA, PAT_BAIXA, PAT_VEZ, PAT_SITUACAO, PAT_MODULO, patLinhasAvulsas, patAvulsoDaLinha, patHoje, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }

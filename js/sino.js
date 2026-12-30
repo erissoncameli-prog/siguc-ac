@@ -54,6 +54,7 @@
         if (/^(tarefa|reuniao)_/.test(sub) && n.tarefa_id) return p + 'tarefas.html?item=' + encodeURIComponent(n.tarefa_id);
         if (sub === 'reuniao_fora') return p + 'tarefas.html?ver=agenda';   // quem saiu da reunião pode não ter mais acesso a ela
         if (sub.indexOf('comunicado_') === 0 && n.comunicado_id) return p + 'tarefas.html?comunicado=' + encodeURIComponent(n.comunicado_id);
+        if (sub === 'chamado_garantia') return p + 'chamados.html?ver=equipamentos&garantia=1';
         if (sub.indexOf('chamado_') === 0) return p + 'chamados.html' + (n.chamado_id ? '?item=' + encodeURIComponent(n.chamado_id) : '');
         if (/^patrimonio_(termo|cancelado|devolucao|resposta|prazo)$/.test(sub)) return p + 'meus-bens.html' + (n.termo_id ? '?termo=' + encodeURIComponent(n.termo_id) : '');
         if (sub === 'patrimonio_inventario') return p + (n.inventario_id ? 'patrimonio-inventario.html?inv=' + encodeURIComponent(n.inventario_id) : 'meus-bens.html');
