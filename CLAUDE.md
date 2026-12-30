@@ -1875,7 +1875,7 @@ Ideia do jurema-webgis, sem código dele.
   temperatura) e o dia; o satélite sai da lista, na ordem, e passa ao seguinte quando não tem imagem do dia. **Nunca fixar um satélite na tela**: o Suomi NPP parou em 02/11/2026 e o Terra em 1º/12/2026.
   - O endereço leva o nível da grade (`GoogleMapsCompatible_Level9`); sem ele a NASA devolve erro 400, e era por isso que nada aparecia. Focos são desenho, não grade: vêm do WMS.
   - Terra e Aqua deixam faixas pretas sobre o Acre em parte dos dias; VIIRS, não. A foto de hoje só entra depois das 20h (antes vem preta).
-- **Linha do Tempo**: ano anterior a 2017 usa o mosaico anual do INPE; foto de um dia não serve para representar um ano. No modo Dias, focos e DETER são pedidos daquele dia (`_tlDoDia`): o painel de Alertas só
+- **Linha do Tempo**: ano anterior a 2017 usa o mosaico anual do INPE; foto de um dia não serve para representar um ano. O dia da régua é o do Acre (`altDia`), nunca o do relógio do computador. No modo Dias, focos e DETER são pedidos daquele dia (`_tlDoDia`): o painel de Alertas só
   guarda o período dele, e fora dele o dia saía com zero.
 - Painel "Imagens e desmatamento": cada bloco é `_vegCard`; marcado e opacidade saem da camada que está no mapa, porque o painel é refeito a cada abertura.
 - **Nova camada, nome/UC e excluir = `js/mapa-camada-nova.js`** (`ncm`). Primeiro o arquivo, depois o resto; a UC vem da posição do desenho. Tudo confere a linha devolvida: recusa da RLS volta sem erro.
