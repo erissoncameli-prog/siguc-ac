@@ -352,6 +352,21 @@ test('campo: validar com veredito e observação; motivo obrigatório para corre
   await expect.poll(() => atual(page)).toEqual(['r2'])
 })
 
+test('campo: a imagem da NASA abre no dia do registro, com o satélite que respondeu', async ({ page }) => {
+  await V.campo(page)
+  const pedidos = []
+  await page.route('**/gibs.earthdata.nasa.gov/**', r => { const u = r.request().url(); pedidos.push(u); return /NOAA20/.test(u) ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>' }) })
+  await abrirItem(page, 'r3')
+  await page.locator('.vcm-mais summary').click()
+  await expect(page.locator('#vcm-nasa-dia')).toHaveValue('2026-12-13')
+  await page.getByLabel('O que o satélite viu no dia (NASA)').check()
+  await expect(page.locator('#vcm-nasa-aviso')).toHaveText('Satélite NOAA-21.')       // o primeiro não tinha imagem
+  expect(pedidos.at(-1)).toContain('LAYERS=VIIRS_NOAA21_Thermal_Anomalies_375m_All')
+  expect(pedidos.at(-1)).toContain('TIME=2026-12-13')
+  await page.getByLabel('O que o satélite viu no dia (NASA)').uncheck()
+  await expect(page.locator('#vcm-nasa-aviso')).toHaveText('')
+})
+
 test('campo: contorno corrigido vai com a decisão, e sair antes dela pergunta', async ({ page }) => {
   await V.campo(page)
   await abrirItem(page, 'r3')

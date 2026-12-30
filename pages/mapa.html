@@ -79,6 +79,7 @@
 <script src="../js/mapa-zona-painel.js"></script>
 <script src="../js/mapa-alerta-painel.js"></script>
 <script src="../js/mapa-alertas-tema.js"></script>
+<script src="../js/mapa-camada-nova.js"></script>
 <script src="../js/mapa-alertas-resumo.js"></script>
 <script src="../js/mapa-car-tema.js"></script>
 <script src="../js/mapa-car-consulta.js"></script>
@@ -88,58 +89,6 @@
 <body class="mesa">
 <div id="app"><div style="display:flex;align-items:center;justify-content:center;height:100vh"><div class="spinner"></div></div></div>
 
-<!-- Modal Nova Camada -->
-<div id="modal-nova-camada" onclick="if(event.target===this)fecharModalNovaCamada()">
-  <div class="nc-modal">
-    <div class="nc-header">
-      <span style="font-size:20px">📐</span>
-      <h3>Nova Camada Personalizada</h3>
-      <button onclick="fecharModalNovaCamada()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">✕</button>
-    </div>
-    <div class="nc-body">
-      <div class="nc-field">
-        <label class="nc-label">Nome da camada</label>
-        <input id="nc-nome" class="nc-input" type="text" placeholder="Ex: Zonas de Amortecimento, Hidrografia...">
-      </div>
-      <div class="nc-field">
-        <label class="nc-label">Unidade de Conservação <span style="color:var(--cinza-300)">(opcional)</span></label>
-        <select id="nc-uc" class="nc-input">
-          <option value="">— Camada geral / não vinculada a uma UC —</option>
-        </select>
-      </div>
-      <div style="display:flex;gap:10px">
-        <div class="nc-field" style="flex:1">
-          <label class="nc-label">Cor padrão</label>
-          <input id="nc-cor" class="nc-input" type="color" value="#16a34a" style="height:38px;cursor:pointer">
-        </div>
-      </div>
-      <div class="nc-field">
-        <label class="nc-label">Arquivo</label>
-        <div class="nc-drop-area" id="nc-drop-area"
-          onclick="document.getElementById('nc-arquivo').click()"
-          ondragover="event.preventDefault();this.classList.add('hover')"
-          ondragleave="this.classList.remove('hover')"
-          ondrop="event.preventDefault();this.classList.remove('hover');onNovaCamadaArquivo(event.dataTransfer.files[0])">
-          <div class="nc-drop-icon">📂</div>
-          <div class="nc-drop-txt">Clique ou arraste o arquivo aqui</div>
-          <div class="nc-drop-tipos">Aceita: <strong>.geojson</strong> · <strong>.json</strong> · <strong>.zip</strong> (Shapefile) · <strong>.kml</strong> · <strong>.kmz</strong></div>
-        </div>
-        <input type="file" id="nc-arquivo" accept=".geojson,.json,.zip,.kml,.kmz" style="display:none"
-          onchange="onNovaCamadaArquivo(this.files[0])">
-        <div id="nc-arquivo-status" style="font-size:11px;color:var(--cinza-400);margin-top:5px">Nenhum arquivo selecionado</div>
-      </div>
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:11px;color:#92400e;line-height:1.5">
-        <strong>Shapefile:</strong> compacte os arquivos <code>.shp</code>, <code>.dbf</code> e <code>.prj</code> em um único <code>.zip</code>.<br>
-        <strong>GeoJSON:</strong> envie o arquivo <code>.geojson</code> ou <code>.json</code> diretamente.<br>
-        <strong>KML/KMZ</strong> (Google Earth): envie o arquivo diretamente. A cor é a escolhida acima; imagens sobrepostas e links para KML na internet não são importados.
-      </div>
-    </div>
-    <div class="nc-footer">
-      <button onclick="fecharModalNovaCamada()" class="btn btn-secondary" style="flex:1">Cancelar</button>
-      <button id="btn-salvar-nova-camada" onclick="salvarNovaCamada()" class="btn btn-primary" style="flex:2">Salvar camada</button>
-    </div>
-  </div>
-</div>
 
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -180,9 +129,9 @@ function _reaplicarTiles(){
 const HIDRO_WMS_URL    = 'https://geoservicos.ibge.gov.br/geoserver/ows';
 const HIDRO_WMS_LAYERS = 'CCAR:BC250_Massa_Dagua_A,CCAR:BC250_Trecho_Drenagem_L';
 
-// Nome de cada camada do painel Cobertura Vegetal, para o aviso da comparação de imagens
+// Nome de cada camada do painel Imagens e desmatamento, para o aviso da comparação de imagens
 const _CMP_ROTULO_VEG = { mapbiomas:'MapBiomas', prodes:'PRODES anual', prodes_hist:'PRODES acumulado',
-  hidrografia:'Hidrografia IBGE', gibs:'NASA GIBS', planet:'Planet / NICFI', sentinel:'Sentinel-2' };
+  hidrografia:'Hidrografia IBGE', gibs:'Imagem do dia (NASA)', planet:'Planet / NICFI', sentinel:'Sentinel-2' };
 const VEG_LAYERS = {
   // Coleção 11, ano mais recente. O endereço antigo (collection-8/.../{z}/{x}/{y}.png
   // direto no bucket) não existe — a camada vinha vazia. Ver js/mapa-camadas.js.
@@ -194,9 +143,11 @@ const VEG_LAYERS = {
   // Hidrografia oficial IBGE (BC250, GeoServer CCAR). Renderiza como imagem
   // (img-src https: já liberado). Se o nome da camada mudar, ajuste HIDRO_WMS_*.
   hidrografia:{ layer:null, make(op){ return L.tileLayer.wms(HIDRO_WMS_URL,{layers:HIDRO_WMS_LAYERS,format:'image/png',transparent:true,version:'1.1.1',attribution:'Hidrografia · IBGE (BC250)',opacity:op/100,maxZoom:22,maxNativeZoom:16,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}); } },
-  gibs: { layer:null, make(op, data, camada){ return L.tileLayer(
-    `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${camada}/default/${data}/GoogleMapsCompatible/{z}/{y}/{x}.jpg`,
-    {attribution:'NASA GIBS / Earthdata',opacity:op/100,maxZoom:9,maxNativeZoom:9}); }
+  // `gibs` é a imagem do dia da NASA: o id segue o antigo porque vai nos links e nas vistas guardadas
+  gibs: { layer:null, make(op){
+    const c = mapaNasaLayer(L, { ..._nasa, opacidade: op });
+    c.on('nasa', e => { if(VEG_LAYERS.gibs.layer === c){ _nasaDizer(e.satelite); _atualizarLegendaMapa(); } });
+    return c; }
   },
   planet: { layer:null, make(op){
     const m = document.getElementById('planet-mosaico')?.value || _planetMosaicoSel;
@@ -235,12 +186,7 @@ async function _planetPopularSeletor(){
 }
 function planetAlterarMosaico(){
   _planetMosaicoSel = document.getElementById('planet-mosaico')?.value || _planetMosaicoSel;
-  const cfg = VEG_LAYERS.planet; if(!cfg?.layer) return;
-  const op = parseInt(document.getElementById('veg-planet-opacity')?.value||80);
-  mapaL.removeLayer(cfg.layer);
-  cfg.layer = cfg.make(op);
-  if(cfg.layer){ cfg.layer.addTo(mapaL); cfg.layer.setZIndex(150); }
-  _atualizarLegendaMapa();
+  if(VEG_LAYERS.planet?.layer) _vegTrocar('planet');
 }
 
 // Avisa no cartão do MapBiomas quando os arquivos da fonte não abrem.
@@ -288,12 +234,7 @@ async function _sentinelPopularSeletor(){
 }
 function sentinelAlterarData(){
   _sentinelDataSel = document.getElementById('sentinel-data')?.value || _sentinelDataSel;
-  const cfg = VEG_LAYERS.sentinel; if(!cfg?.layer) return;
-  const op = parseInt(document.getElementById('veg-sentinel-opacity')?.value||80);
-  mapaL.removeLayer(cfg.layer);
-  cfg.layer = cfg.make(op);
-  if(cfg.layer){ cfg.layer.addTo(mapaL); cfg.layer.setZIndex(150); }
-  _atualizarLegendaMapa();
+  if(VEG_LAYERS.sentinel?.layer) _vegTrocar('sentinel');
 }
 function sentinelAlterarNuvem(){
   const el = document.getElementById('sentinel-nuvem-val');
@@ -301,65 +242,61 @@ function sentinelAlterarNuvem(){
   sentinelAlterarData();
 }
 
-const GIBS_CAMADAS = [
-  { id:'MODIS_Terra_CorrectedReflectance_TrueColor', fmt:'jpg', label:'MODIS Terra — Cor Real',         desc:'250m · revisita diária' },
-  { id:'VIIRS_SNPP_CorrectedReflectance_TrueColor',  fmt:'jpg', label:'VIIRS SNPP — Cor Real',          desc:'375m · mais detalhes' },
-  { id:'MODIS_Terra_Thermal_Anomalies_Day',           fmt:'png', label:'MODIS — Anomalias Térmicas',     desc:'Focos de calor em vermelho' },
-  { id:'VIIRS_SNPP_Fires_375m_Day',                  fmt:'png', label:'VIIRS FIRMS — Focos 375m',       desc:'Alta resolução · focos do dia' },
-  { id:'MODIS_Terra_Land_Surface_Temp_Day',           fmt:'png', label:'MODIS — Temperatura Superfície', desc:'Escala de cores °C' },
-];
-
-function _gibsDataDefault(){
-  // GIBS tem delay de ~1-2 dias — usa anteontem como padrão seguro
-  const d = new Date(); d.setDate(d.getDate() - 2);
-  return d.toISOString().slice(0, 10);
+// ── Imagem do dia (NASA) — o que ver e o dia; o satélite quem escolhe é js/mapa-camadas.js ──
+const _nasa = { produto: 'cor', dia: mapaNasaOntem() };
+function _nasaDizer(satelite){
+  const el = document.getElementById('nasa-status'); if(!el) return;
+  el.textContent = satelite === undefined ? '' : satelite ? `Satélite ${satelite}.` : 'A NASA não tem imagem deste dia ou não respondeu. Tente outro dia.';
+  el.className = 'cpn-peq' + (satelite === null ? ' cpn-er' : '');
+}
+function nasaMudar(produto, dia){
+  const ultimo = mapaNasaUltimoDia();
+  if(MAPA_NASA[produto]) _nasa.produto = produto;
+  if(dia) _nasa.dia = dia > ultimo ? ultimo : dia < MAPA_NASA_PRIMEIRO_DIA ? MAPA_NASA_PRIMEIRO_DIA : dia;
+  _nasaPainel(); _nasaDizer();
+  if(VEG_LAYERS.gibs.layer) _vegTrocar('gibs');
+}
+const nasaPasso = n => nasaMudar(null, new Date(Date.parse(_nasa.dia + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10));
+function _nasaPainel(){
+  const el = id => document.getElementById(id), d = el('nasa-dia'); if(!d) return;
+  const ultimo = mapaNasaUltimoDia();
+  el('nasa-produto').value = _nasa.produto; d.value = _nasa.dia; d.max = ultimo;
+  el('nasa-seg').disabled = _nasa.dia >= ultimo; el('nasa-ant').disabled = _nasa.dia <= MAPA_NASA_PRIMEIRO_DIA;
+  el('nasa-nota').textContent = MAPA_NASA[_nasa.produto].nota + (_nasa.produto === 'cor' && _nasa.dia < '2015-11-24' ? ' Antes de 24/11/2015 a foto tem faixas pretas em parte dos dias.' : '');
 }
 
-function _gibsMake(op, data, camadaId){
-  const cfg = GIBS_CAMADAS.find(c => c.id === camadaId) || GIBS_CAMADAS[0];
-  return L.tileLayer(
-    `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${cfg.id}/default/${data}/GoogleMapsCompatible/{z}/{y}/{x}.${cfg.fmt}`,
-    { attribution:'NASA GIBS / Earthdata', opacity:op/100, maxZoom:9, maxNativeZoom:9, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' }
-  );
+// Opacidade (0 a 100) de uma imagem: a que está no mapa ou a inicial
+const _vegOpacidade = id => Math.round((VEG_LAYERS[id]?.layer?.options?.opacity ?? (['gibs','planet','sentinel'].includes(id) ? 0.8 : 0.7)) * 100);
+// Refaz a camada ligada com a escolha nova, sem mexer na opacidade
+function _vegTrocar(id){
+  const cfg = VEG_LAYERS[id], op = _vegOpacidade(id);
+  mapaL.removeLayer(cfg.layer);
+  cfg.layer = cfg.make(op);
+  if(cfg.layer){ cfg.layer.addTo(mapaL); cfg.layer.setZIndex(150); }
+  _atualizarLegendaMapa();
 }
-
 function toggleCamadaVeg(id, ativo){
   const cfg = VEG_LAYERS[id]; if(!cfg) return;
   if(ativo){
-    const op = parseInt(document.getElementById('veg-'+id+'-opacity')?.value||70);
-    if(id === 'gibs'){
-      const data   = document.getElementById('gibs-data')?.value   || _gibsDataDefault();
-      const camada = document.getElementById('gibs-camada')?.value || GIBS_CAMADAS[0].id;
-      cfg.layer = _gibsMake(op, data, camada);
-    } else {
-      cfg.layer = cfg.make(op);
-    }
+    if(cfg.layer) return;
+    cfg.layer = cfg.make(parseInt(document.getElementById('veg-'+id+'-opacity')?.value||_vegOpacidade(id)));
     if(!cfg.layer){
-      toast?.(id === 'sentinel' ? 'Selecione uma data de cena Sentinel-2' : 'Selecione um mês do mosaico Planet');
+      const chk = document.getElementById(`veg-${id}-chk`); if(chk) chk.checked = false;
+      toast(id === 'sentinel' ? 'Escolha a data da cena do Sentinel-2.' : 'Escolha o mês da imagem Planet.', 'warning');
       return;
     }
     cfg.layer.addTo(mapaL); cfg.layer.setZIndex(150);
   } else {
     if(cfg.layer){ mapaL.removeLayer(cfg.layer); cfg.layer=null; }
+    if(id === 'gibs') _nasaDizer();
   }
   _atualizarLegendaMapa();
 }
 function atualizarOpacidadeVeg(id){
-  const cfg = VEG_LAYERS[id]; if(!cfg?.layer) return;
-  const op = parseInt(document.getElementById('veg-'+id+'-opacity')?.value||70);
-  cfg.layer.setOpacity(op/100);
+  const r = document.getElementById('veg-'+id+'-opacity'); if(!r) return;
+  if(r.nextElementSibling) r.nextElementSibling.textContent = r.value + '%';
+  VEG_LAYERS[id]?.layer?.setOpacity(parseInt(r.value)/100);
 }
-function gibsAlterarData(){
-  const cfg = VEG_LAYERS.gibs; if(!cfg?.layer) return;
-  const op     = parseInt(document.getElementById('veg-gibs-opacity')?.value||80);
-  const data   = document.getElementById('gibs-data')?.value   || _gibsDataDefault();
-  const camada = document.getElementById('gibs-camada')?.value || GIBS_CAMADAS[0].id;
-  mapaL.removeLayer(cfg.layer);
-  cfg.layer = _gibsMake(op, data, camada);
-  cfg.layer.addTo(mapaL); cfg.layer.setZIndex(150);
-  _atualizarLegendaMapa();
-}
-
 // ══════════════════════════════════════════════════════════════
 // PIP — Ponto dentro de polígono (ray-casting)
 // ══════════════════════════════════════════════════════════════
@@ -513,8 +450,8 @@ function renderPagina(){
             </div>
             <div class="tl-filtro">
               <button class="on" id="tl-f-ambos" onclick="tlSetFiltro('ambos')">Ambos</button>
-              <button id="tl-f-focos" onclick="tlSetFiltro('focos')">🔥 Focos</button>
-              <button id="tl-f-desmat" onclick="tlSetFiltro('desmat')">🌳 Desmat.</button>
+              <button id="tl-f-focos" onclick="tlSetFiltro('focos')">Focos</button>
+              <button id="tl-f-desmat" onclick="tlSetFiltro('desmat')">Desmate</button>
             </div>
             <button class="tl-play" id="tl-play" onclick="tlTogglePlay()" title="Reproduzir">
               <svg id="tl-play-ic" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -649,7 +586,7 @@ function renderPagina(){
               <button type="button" class="mlb-tab" id="mlb-btn-brigadas" onclick="toggleLayerBar('brigadas')" data-busca="Registros de campo e área evitada">${bico('users')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Brigadas Comunitárias</span><small>Registros de campo e área evitada</small></span><span class="mlb-badge" id="brigadas-count-badge" style="display:none">0</span></button>
               <button type="button" class="mlb-tab" id="mlb-btn-hidro" onclick="toggleLayerBar('hidro')" data-busca="Estações hidrometeorológicas e cotas">${bico('droplet')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Recursos Hídricos</span><small>Estações hidrometeorológicas e cotas</small></span><span class="mlb-badge" id="hidro-count-badge" style="display:none">0</span></button>
               <div class="wg-cat-grupo">Imagens e cobertura vegetal</div>
-              <button type="button" class="mlb-tab" id="mlb-btn-veg" onclick="toggleLayerBar('veg')" data-busca="PRODES, MapBiomas, Sentinel-2, Planet, imagem do dia, rios">${bico('leaf')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Cobertura Vegetal</span><small>PRODES, MapBiomas, Sentinel-2, Planet, imagem do dia, rios</small></span></button>
+              <button type="button" class="mlb-tab" id="mlb-btn-veg" onclick="toggleLayerBar('veg')" data-busca="PRODES, MapBiomas, Sentinel-2, Planet, imagem do dia, rios">${bico('leaf')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Imagens e desmatamento</span><small>PRODES, MapBiomas, Sentinel-2, Planet, imagem do dia, rios</small></span></button>
               <div class="wg-cat-grupo">Planejamento e meio físico</div>
               <button type="button" class="mlb-tab" id="mlb-btn-zee" onclick="toggleLayerBar('zee')" data-busca="Zoneamento Ecológico-Econômico, fases II e III">${bico('map')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">ZEE</span><small>Zoneamento Ecológico-Econômico, fases II e III</small></span><span class="mlb-badge" id="zee-count-badge" style="display:none">0</span></button>
               <button type="button" class="mlb-tab" id="mlb-btn-meio" onclick="toggleLayerBar('meio')" data-busca="Geologia, solos, relevo, vegetação, clima, bacias">${bico('layers')}<span class="mlb-tab-txt"><span class="mlb-tab-nome">Meio Físico</span><small>Geologia, solos, relevo, vegetação, clima, bacias</small></span><span class="mlb-badge" id="meio-count-badge" style="display:none">0</span></button>
@@ -667,8 +604,7 @@ function renderPagina(){
           <div class="filtro-bloco">
             <div class="filtro-bloco-header" onclick="toggleBloco('bloco-oc')">
               <h4>Ocorrências</h4>
-              <span id="oc-count-lbl" style="font-size:10px;color:var(--cinza-400)"></span>
-              <span style="font-size:11px;color:var(--cinza-300)">▾</span>
+              <span id="oc-count-lbl" class="cml-n"></span><span class="cml-chv">${bico('chevron-down')}</span>
             </div>
             <div class="filtro-bloco-body" id="bloco-oc" style="display:none">
               <div id="moc-painel" class="moc-painel"></div>
@@ -693,9 +629,8 @@ function renderPagina(){
           <!-- Zonas de Manejo das UCs -->
           <div class="filtro-bloco">
             <div class="filtro-bloco-header" onclick="toggleBloco('bloco-zonas')">
-              <h4>🗂 Zonas de Manejo</h4>
-              <span id="zonas-count-badge" style="font-size:10px;color:var(--cinza-400)"></span>
-              <span style="font-size:11px;color:var(--cinza-300)">▾</span>
+              <h4>Zonas de manejo</h4>
+              <span id="zonas-count-badge" class="cml-n"></span><span class="cml-chv">${bico('chevron-down')}</span>
             </div>
             <div class="filtro-bloco-body" id="bloco-zonas">
               <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:8px">
@@ -717,12 +652,7 @@ function renderPagina(){
                 <div style="font-size:10px;font-weight:700;color:var(--cinza-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Tipo de zona:</div>
                 <div id="zonas-tipos-lista" style="display:flex;flex-direction:column;gap:3px"></div>
                 <div id="zonas-extras-lista"></div>
-                <button id="zonas-analisar-prodes" onclick="analisarProdesZonasLote()"
-                  style="margin-top:9px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--raio);font-size:12px;font-weight:600;color:#dc2626;cursor:pointer;font-family:inherit;transition:background .15s"
-                  onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='#fef2f2'"
-                  title="Roda a análise PRODES/INPE de todas as zonas visíveis e gera um relatório consolidado com ranking de desmatamento">
-                  🌳 Analisar PRODES das zonas visíveis
-                </button>
+                <button type="button" id="zonas-analisar-prodes" class="btn btn-secondary cml-nova" onclick="analisarProdesZonasLote()" title="Desmatamento do PRODES em todas as zonas que estão no mapa">${bico('target')}Desmatamento nas zonas</button>
               </div>
               <div id="zonas-stat" style="font-size:10px;color:var(--cinza-400);margin-top:6px"></div>
             </div>
@@ -731,13 +661,11 @@ function renderPagina(){
           <!-- Camadas personalizadas -->
           <div class="filtro-bloco">
             <div class="filtro-bloco-header" onclick="toggleBloco('bloco-camadas')" style="cursor:pointer">
-              <h4>📐 Camadas</h4>
-              <button id="btn-add-camada" onclick="event.stopPropagation();abrirModalNovaCamada()" title="Adicionar camada"
-                style="display:none;background:#1F4E2C;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:14px;cursor:pointer;line-height:1;padding:0;flex-shrink:0">＋</button>
-              <span id="chevron-bloco-camadas" style="font-size:11px;color:var(--cinza-300)">▾</span>
+              <h4>Camadas enviadas</h4><span class="cml-chv">${bico('chevron-down')}</span>
             </div>
             <div class="filtro-bloco-body" id="bloco-camadas">
-              <div id="bloco-camadas-lista" style="max-height:320px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2D6A4F #f3f4f6">Carregando...</div>
+              <button type="button" id="btn-add-camada" class="btn btn-secondary cml-nova" onclick="abrirModalNovaCamada()" hidden>${bico('upload')}Nova camada</button>
+              <div id="bloco-camadas-lista">${skeletonBlocoHTML(3)}</div>
             </div>
           </div>
 
@@ -1121,13 +1049,12 @@ function toggleLayerBar(id){
   if(id === 'meio' && typeof mfLigarPainel === 'function') mfLigarPainel(document.getElementById('mf-painel'));
   if(id === 'car') ctmMontar();
   if(id === 'zee' && typeof zeeLigarPainel === 'function') zeeLigarPainel(document.getElementById('zee-painel'));
-  // Cobertura Vegetal: carrega os mosaicos Planet/NICFI e as datas Sentinel-2.
+  // Imagens e desmatamento: carrega os mosaicos Planet/NICFI e as datas Sentinel-2.
   if(id === 'veg'){
-    const chk = document.getElementById('veg-planet-chk');
-    if(chk) chk.checked = !!VEG_LAYERS.planet?.layer;
+    _nasaPainel();
+    const n = VEG_LAYERS.gibs.layer?.nasa();
+    if(n) _nasaDizer(n.fim ? n.satelite : undefined);
     _planetPopularSeletor();
-    const chkS = document.getElementById('veg-sentinel-chk');
-    if(chkS) chkS.checked = !!VEG_LAYERS.sentinel?.layer;
     _sentinelPopularSeletor();
     _mapbiomasAvisar();
   }
@@ -1189,99 +1116,29 @@ function _renderDropdown(id){
       + sec('pa', 'Projetos de Assentamento', 'togglePA(this.checked)', typeof paSecaoHTML==='function'?paSecaoHTML():'')
       + foot;
   }
-  if(id==='veg') return hdr('Cobertura Vegetal e Desmatamento') + `
-    ${_vegCard('mapbiomas','MapBiomas Coleção 11','Uso e cobertura do solo. Resolução 30m. Ano 2025 — outros anos em Comparar imagens.','#16a34a')}
-    ${_vegCard('prodes','PRODES — Desmatamento Anual','INPE/TerraBrasilis · Desmatamento incremental por ano.','#dc2626')}
-    ${_vegCard('prodes_hist','PRODES — Desmatamento Acumulado','INPE · Desmatamento acumulado até 2008.','#d97706')}
-    ${_vegCard('hidrografia','Hidrografia — IBGE (BC250)','Rios e massas d\'água. IBGE · Base Cartográfica 1:250.000.','#2563eb')}
-    <div style="border:1px solid #fed7aa;border-radius:var(--raio);padding:10px 12px;background:#fff7ed">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-        <div style="width:14px;height:14px;border-radius:3px;background:#f97316;flex-shrink:0"></div>
-        <label style="font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;flex:1">
-          <input type="checkbox" id="veg-gibs-chk" style="accent-color:#f97316;width:13px;height:13px" onchange="toggleCamadaVeg('gibs',this.checked)">
-          🛰 NASA GIBS — Satélite Diário
-        </label>
-      </div>
-      <p style="font-size:10px;color:#92400e;margin:0 0 8px">Earthdata · delay de ~2 dias. Zoom máximo: 9. Reduza o zoom se não aparecer.</p>
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <div>
-          <div style="font-size:10px;font-weight:700;color:#78350f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">Camada</div>
-          <select id="gibs-camada" style="width:100%;font-size:11px;padding:4px 6px;border:1px solid #fed7aa;border-radius:var(--raio);font-family:inherit;background:#fff" onchange="gibsAlterarData()">
-            ${GIBS_CAMADAS.map(c=>`<option value="${c.id}">${c.label} — ${c.desc}</option>`).join('')}
-          </select>
-        </div>
-        <div>
-          <div style="font-size:10px;font-weight:700;color:#78350f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">Data</div>
-          <div style="display:flex;gap:5px;align-items:center">
-            <input type="date" id="gibs-data" value="${_gibsDataDefault()}"
-              max="${new Date().toISOString().slice(0,10)}"
-              style="flex:1;font-size:11px;padding:4px 6px;border:1px solid #fed7aa;border-radius:var(--raio);font-family:inherit"
-              onchange="gibsAlterarData()">
-            <button onclick="document.getElementById('gibs-data').value=_gibsDataDefault();gibsAlterarData()"
-              style="font-size:10px;padding:4px 8px;background:#f97316;color:#fff;border:none;border-radius:var(--raio);cursor:pointer;font-weight:600;white-space:nowrap">Recente</button>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:10px;color:#92400e;flex-shrink:0">Opacidade:</span>
-          <input type="range" id="veg-gibs-opacity" min="0" max="100" value="80" style="flex:1;accent-color:#f97316" oninput="atualizarOpacidadeVeg('gibs')">
-          <span style="font-size:10px;color:#92400e;width:28px">80%</span>
-        </div>
-      </div>
-    </div>
-    <div id="veg-planet-bloco" hidden style="border:1px solid #bfdbfe;border-radius:var(--raio);padding:10px 12px;background:#eff6ff;margin-top:10px">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-        <div style="width:14px;height:14px;border-radius:3px;background:#2563eb;flex-shrink:0"></div>
-        <label style="font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;flex:1">
-          <input type="checkbox" id="veg-planet-chk" style="accent-color:#2563eb;width:13px;height:13px" onchange="toggleCamadaVeg('planet',this.checked)">
-          🛰 Planet / NICFI — Mosaico Mensal
-        </label>
-      </div>
-      <p style="font-size:10px;color:#1e40af;margin:0 0 8px">Imagem de satélite ~4,77 m/px. Programa NICFI (uso não-comercial). Chave protegida no servidor.</p>
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <div>
-          <div style="font-size:10px;font-weight:700;color:#1e3a8a;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">Mês</div>
-          <select id="planet-mosaico" style="width:100%;font-size:11px;padding:4px 6px;border:1px solid #bfdbfe;border-radius:var(--raio);font-family:inherit;background:#fff" onchange="planetAlterarMosaico()">
-            <option value="">carregando…</option>
-          </select>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:10px;color:#1e40af;flex-shrink:0">Opacidade:</span>
-          <input type="range" id="veg-planet-opacity" min="0" max="100" value="80" style="flex:1;accent-color:#2563eb" oninput="atualizarOpacidadeVeg('planet')">
-          <span style="font-size:10px;color:#1e40af;width:28px">80%</span>
-        </div>
-        <div id="planet-status" style="font-size:10px;color:#1e40af"></div>
-      </div>
-    </div>
-    <div style="border:1px solid #a7f3d0;border-radius:var(--raio);padding:10px 12px;background:#ecfdf5;margin-top:10px">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-        <div style="width:14px;height:14px;border-radius:3px;background:#059669;flex-shrink:0"></div>
-        <label style="font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;flex:1">
-          <input type="checkbox" id="veg-sentinel-chk" style="accent-color:#059669;width:13px;height:13px" onchange="toggleCamadaVeg('sentinel',this.checked)">
-          🛰 Sentinel-2 — Cena de Data Exata
-        </label>
-      </div>
-      <p style="font-size:10px;color:#065f46;margin:0 0 8px">Copernicus/ESA · 10 m · o satélite passa a cada ~5 dias. Só aparecem datas com imagem. Cena mais nublada que o limite abaixo não é desenhada.</p>
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <div>
-          <div style="font-size:10px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">Data da cena</div>
-          <select id="sentinel-data" style="width:100%;font-size:11px;padding:4px 6px;border:1px solid #a7f3d0;border-radius:var(--raio);font-family:inherit;background:#fff" onchange="sentinelAlterarData()">
-            <option value="">carregando…</option>
-          </select>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:10px;color:#065f46;flex-shrink:0">Nuvem máx.:</span>
-          <input type="range" id="sentinel-nuvem" min="0" max="100" step="5" value="30" style="flex:1;accent-color:#059669" oninput="sentinelAlterarNuvem()">
-          <span style="font-size:10px;color:#065f46;width:28px" id="sentinel-nuvem-val">30%</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:10px;color:#065f46;flex-shrink:0">Opacidade:</span>
-          <input type="range" id="veg-sentinel-opacity" min="0" max="100" value="80" style="flex:1;accent-color:#059669" oninput="atualizarOpacidadeVeg('sentinel')">
-          <span style="font-size:10px;color:#065f46;width:28px">80%</span>
-        </div>
-        <div id="sentinel-status" style="font-size:10px;color:#065f46"></div>
-      </div>
-    </div>
-  ` + foot;
+  if(id==='veg') return hdr('Imagens e desmatamento') + `<div class="veg">
+    ${_vegCard('prodes','Desmatamento por ano (PRODES)','O que o INPE marcou desde 2008.')}
+    ${_vegCard('prodes_hist','Desmatamento até 2007 (PRODES)','Tudo o que já estava desmatado antes da série anual.')}
+    ${_vegCard('mapbiomas','Uso do solo (MapBiomas)','Coleção 11, ano de 2025, 30 m por ponto. Outros anos em Ferramentas, Comparar imagens.')}
+    ${_vegCard('hidrografia','Rios e lagos (IBGE)','Base cartográfica 1:250.000.')}
+    ${_vegCard('sentinel','Foto de satélite com data (Sentinel-2)','10 m por ponto. O satélite passa a cada 5 dias, e só aparecem as datas com imagem no centro do mapa.', `
+      <label class="ctm-rot" for="sentinel-data">Data</label>
+      <select id="sentinel-data" class="form-control" onchange="sentinelAlterarData()"><option value="">Carregando…</option></select>
+      <label class="cpn-faixa"><span>Nuvem até</span><input type="range" id="sentinel-nuvem" min="0" max="100" step="5" value="30" oninput="sentinelAlterarNuvem()"><output id="sentinel-nuvem-val">30%</output></label>
+      <p id="sentinel-status" class="cpn-peq" role="status"></p>`)}
+    ${_vegCard('gibs','Imagem do dia (NASA)','O que os satélites viram em qualquer dia desde 2000.', `
+      <label class="ctm-rot" for="nasa-produto">O que ver</label>
+      <select id="nasa-produto" class="form-control" onchange="nasaMudar(this.value)">${Object.entries(MAPA_NASA).map(([k,x]) => `<option value="${k}">${x.nome}</option>`).join('')}</select>
+      <label class="ctm-rot" for="nasa-dia">Dia</label>
+      <div class="veg-dia"><button type="button" class="btn btn-secondary" id="nasa-ant" onclick="nasaPasso(-1)" aria-label="Dia anterior">${bico('chevron-left')}</button>
+        <input type="date" id="nasa-dia" class="form-control" min="${MAPA_NASA_PRIMEIRO_DIA}" onchange="nasaMudar(null,this.value)">
+        <button type="button" class="btn btn-secondary" id="nasa-seg" onclick="nasaPasso(1)" aria-label="Dia seguinte">${bico('chevron-right')}</button></div>
+      <p id="nasa-nota" class="cpn-peq"></p><p id="nasa-status" class="cpn-peq" role="status"></p>`)}
+    ${_vegCard('planet','Imagem do mês (Planet)','Cerca de 5 m por ponto.', `
+      <label class="ctm-rot" for="planet-mosaico">Mês</label>
+      <select id="planet-mosaico" class="form-control" onchange="planetAlterarMosaico()"><option value="">Carregando…</option></select>
+      <p id="planet-status" class="cpn-peq" role="status"></p>`, true)}
+  </div>` + foot;
   if(id==='hidro') return hdr('Recursos Hídricos — Estações') + `
     <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer">
       <input type="checkbox" id="hidro-toggle" style="accent-color:#0891b2;width:14px;height:14px" onchange="toggleCamadaHidro(this)">
@@ -1497,21 +1354,15 @@ function _renderDropdown(id){
   return '<div style="padding:16px;color:var(--cinza-500)">Em desenvolvimento</div>';
 }
 
-function _vegCard(id, titulo, desc, cor){
-  return `<div style="border:1px solid var(--borda);border-radius:var(--raio);padding:10px 12px">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-      <div style="width:14px;height:14px;border-radius:3px;background:${cor};flex-shrink:0"></div>
-      <label style="font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;flex:1">
-        <input type="checkbox" style="accent-color:${cor};width:13px;height:13px" onchange="toggleCamadaVeg('${id}',this.checked)"> ${escHtml(titulo)}
-      </label>
-    </div>
-    <p style="font-size:10px;color:var(--cinza-500);margin:0 0 8px">${escHtml(desc)}</p>
-    <p id="veg-${id}-aviso" role="status" hidden style="font-size:11px;color:var(--erro);margin:0 0 8px"></p>
-    <div style="display:flex;align-items:center;gap:8px">
-      <span style="font-size:10px;color:var(--cinza-500);flex-shrink:0">Opacidade:</span>
-      <input type="range" id="veg-${id}-opacity" min="0" max="100" value="70" style="flex:1;accent-color:${cor}" oninput="atualizarOpacidadeVeg('${id}')">
-    </div>
-  </div>`;
+// Um bloco por imagem. O painel é refeito a cada abertura: marcado e opacidade saem da camada que está no mapa.
+function _vegCard(id, titulo, desc, extra, oculto){
+  const op = _vegOpacidade(id);
+  return `<section class="veg-bloco" id="veg-${id}-bloco"${oculto ? ' hidden' : ''}>
+    <label class="ctm-chk ctm-liga"><input type="checkbox" id="veg-${id}-chk"${VEG_LAYERS[id]?.layer ? ' checked' : ''} onchange="toggleCamadaVeg('${id}',this.checked)"><span>${escHtml(titulo)}</span></label>
+    <p class="cpn-peq">${escHtml(desc)}</p>
+    <p id="veg-${id}-aviso" class="cpn-peq cpn-er" role="status" hidden></p>${extra || ''}
+    <label class="cpn-faixa"><span>Opacidade</span><input type="range" id="veg-${id}-opacity" min="0" max="100" step="5" value="${op}" oninput="atualizarOpacidadeVeg('${id}')"><output>${op}%</output></label>
+  </section>`;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -1586,10 +1437,10 @@ function _renderizarCamada(c){
 function renderCamadasHtml(){
   const ehAdmin = appState.perfil==='super_admin'||appState.perfil==='gestor';
   const btnAdd = document.getElementById('btn-add-camada');
-  if(btnAdd) btnAdd.style.display = ehAdmin ? 'flex' : 'none';
+  if(btnAdd) btnAdd.hidden = !ehAdmin;
   const el = document.getElementById('bloco-camadas-lista'); if(!el) return;
   if(!camadas.length){
-    el.innerHTML = `<div style="font-size:11px;color:var(--cinza-400);padding:4px 0">${ehAdmin?'Nenhuma camada. Clique em ＋ para adicionar.':'Nenhuma camada disponível.'}</div>`;
+    el.innerHTML = '<p class="cml-vazio">Nenhuma camada enviada ainda.</p>';
     return;
   }
 
@@ -1602,7 +1453,7 @@ function renderCamadasHtml(){
     : camadas.filter(c => !c.unidades_conservacao || ucNomesVisiveis.has(c.unidades_conservacao.nome));
 
   if(!camadasVisiveis.length){
-    el.innerHTML = `<div style="font-size:11px;color:var(--cinza-400);padding:4px 0">Nenhuma camada para as UCs selecionadas.</div>`;
+    el.innerHTML = '<p class="cml-vazio">Nenhuma camada das UCs que estão no mapa.</p>';
     return;
   }
 
@@ -1662,20 +1513,15 @@ function renderCamadasHtml(){
             oninput="_onCamadaStyle('${c.id}','strokeWidth',parseFloat(this.value));this.nextElementSibling.textContent=this.value+'px'">
           <span class="camada-style-val">${sw}px</span></div>
         <button id="btn-ssc-${c.id}" onclick="salvarStyleCamada('${c.id}')"
-          class="btn btn-primary" style="font-size:11px;padding:5px 0;margin-top:4px;width:100%">💾 Salvar estilo</button>
+          class="btn btn-secondary cml-nova">Salvar a aparência</button>
       </div>`:'';
     return `
     <div class="camada-row-outer">
       <div class="camada-row">
-        <input type="checkbox" ${c.visivel?'checked':''} style="accent-color:var(--verde-c);width:13px;height:13px;cursor:pointer;flex-shrink:0"
-          onchange="toggleCamada('${c.id}',this.checked)">
-        <div style="width:12px;height:12px;border-radius:2px;background:${c.cor};flex-shrink:0"></div>
-        <span style="font-size:12px;color:var(--cinza-700);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
-          title="${escHtml(c.nome)}">${escHtml(c.nome)}</span>
-        ${ehAdmin?`<button class="btn-camada-exp" title="Renomear camada" onclick="renomearCamada('${c.id}')">✏</button>`:''}
-        ${ehAdmin?`<button id="btn-exp-${c.id}" class="btn-camada-exp" title="Configurar estilo" onclick="toggleExpandirCamada('${c.id}')">⚙</button>`:''}
-        ${ehAdmin?`<button onclick="removerCamada('${c.id}')" title="Remover"
-          style="font-size:11px;padding:1px 5px;border:1px solid #FCA5A5;border-radius:4px;background:#FEF2F2;color:#DC2626;cursor:pointer;flex-shrink:0">✕</button>`:''}
+        <label class="cml-nome" title="${escHtml(c.nome)}"><input type="checkbox" ${c.visivel?'checked':''} onchange="toggleCamada('${c.id}',this.checked)"><i style="background:${c.cor}"></i><span>${escHtml(c.nome)}</span></label>
+        ${ehAdmin?`<button type="button" class="btn-camada-exp" title="Nome e UC" aria-label="Nome e UC de ${escHtml(c.nome)}" onclick="renomearCamada('${c.id}')">${bico('edit')}</button>
+        <button type="button" id="btn-exp-${c.id}" class="btn-camada-exp" title="Aparência e balão" aria-label="Aparência e balão de ${escHtml(c.nome)}" aria-expanded="false" onclick="toggleExpandirCamada('${c.id}')">${bico('sliders')}</button>
+        <button type="button" class="btn-camada-exp excluir" title="Excluir" aria-label="Excluir ${escHtml(c.nome)}" onclick="removerCamada('${c.id}')">${bico('trash')}</button>`:''}
       </div>
       ${ehAdmin?`<div id="camada-expand-${c.id}" class="camada-expand-body" style="display:none">${featRowsHtml}${typeof ccfEditorHTML==='function'?ccfEditorHTML(c):''}${styleHtml}</div>`:''}
     </div>`;
@@ -1683,8 +1529,7 @@ function renderCamadasHtml(){
 
   el.innerHTML = gruposOrdenados.map(([key, grupo]) => {
     const uc = grupo.uc;
-    const sigla = uc?.sigla || (key==='_geral'?'—':uc?.nome?.substring(0,4)||'UC');
-    const nomeGrupo = uc?.nome || 'Camadas Gerais';
+    const nomeGrupo = uc?.nome || 'Camadas gerais';
     const grupoId = `cg-${key.replace(/[^a-z0-9]/gi,'_')}`;
     const totalGrupo = grupo.camadas.length;
     const ativasGrupo = grupo.camadas.filter(c=>c.visivel).length;
@@ -1692,12 +1537,11 @@ function renderCamadasHtml(){
     return `
     <div class="camada-grupo">
       <div class="camada-grupo-header" onclick="_toggleGrupoCamada('${grupoId}')">
-        <input type="checkbox" ${todasAtivas?'checked':''} style="accent-color:#2D6A4F;width:12px;height:12px;cursor:pointer;flex-shrink:0"
+        <input type="checkbox" ${todasAtivas?'checked':''} aria-label="Todas as camadas de ${escHtml(nomeGrupo)}"
           onclick="event.stopPropagation()" onchange="_toggleTodasCamadasGrupo('${grupoId}',this.checked)">
-        <span class="camada-grupo-sigla">${escHtml(sigla)}</span>
         <span class="camada-grupo-nome" title="${escHtml(nomeGrupo)}">${escHtml(nomeGrupo)}</span>
-        <span style="font-size:9px;color:var(--cinza-400);flex-shrink:0">${ativasGrupo}/${totalGrupo}</span>
-        <span class="camada-grupo-chevron" id="${grupoId}-chv">▾</span>
+        <span class="cml-n">${ativasGrupo} de ${totalGrupo}</span>
+        <span class="camada-grupo-chevron" id="${grupoId}-chv">${bico('chevron-down')}</span>
       </div>
       <div class="camada-grupo-body" id="${grupoId}">${grupo.camadas.map(_renderCamadaRow).join('')}</div>
     </div>`;
@@ -1741,7 +1585,7 @@ function toggleExpandirCamada(id){
   if(!body) return;
   const aberto=body.style.display!=='none';
   body.style.display=aberto?'none':'block';
-  if(btn) btn.classList.toggle('ativo',!aberto);
+  if(btn){ btn.classList.toggle('ativo',!aberto); btn.setAttribute('aria-expanded',String(!aberto)); }
 }
 
 function _onFeatVis(id,nome,visivel){
@@ -1791,150 +1635,7 @@ function _buscarCamadaOuExtra(id){
   return camadas.find(x=>x.id===id) || _zonasExtras.find(x=>x.id===id);
 }
 
-async function renomearCamada(id){
-  const c=_buscarCamadaOuExtra(id); if(!c) return;
-  const novoNome=prompt('Novo nome para a camada:',c.nome);
-  if(!novoNome||novoNome.trim()===''||novoNome.trim()===c.nome) return;
-  const nome=novoNome.trim();
-  const {error}=await db.from('camadas_mapa').update({nome}).eq('id',id);
-  if(error){ toast('Erro ao renomear: '+error.message,'error'); return; }
-  c.nome=nome;
-  renderCamadasHtml();
-  _zonasConstruirPainel();
-  toast('Camada renomeada com sucesso!','success');
-}
-
-async function removerCamada(id){
-  if(!confirm('Remover esta camada permanentemente?')) return;
-  const c=camadas.find(x=>x.id===id);
-  if(c?.layer) mapaL.removeLayer(c.layer);
-  camadas=camadas.filter(x=>x.id!==id);
-  const eraExtraZona = _zonasExtras.some(x=>x.id===id);
-  _zonasExtras=_zonasExtras.filter(x=>x.id!==id);
-  renderCamadasHtml(); _atualizarLegendaMapa();
-  if(eraExtraZona){ _zonasConstruirPainel(); if(_zonasAtivo) _renderizarZonas(); }
-  await db.from('camadas_mapa').delete().eq('id',id);
-}
-
-let _novaCamadaGeoJson=null;
-let _ucOpcoes=[];
-
-async function _carregarUCsNoSelect(){
-  if(_ucOpcoes.length) return;
-  const {data}=await db.from('unidades_conservacao').select('id,nome,sigla,categoria').order('nome');
-  _ucOpcoes=data||[];
-  const sel=document.getElementById('nc-uc');
-  if(!sel) return;
-  _ucOpcoes.forEach(uc=>{
-    const opt=document.createElement('option');
-    opt.value=uc.id;
-    opt.textContent=`${uc.sigla?uc.sigla+' — ':''}${uc.nome}`;
-    sel.appendChild(opt);
-  });
-}
-
-function abrirModalNovaCamada(){
-  _novaCamadaGeoJson=null;
-  document.getElementById('nc-nome').value='';
-  document.getElementById('nc-cor').value='#16a34a';
-  document.getElementById('nc-uc').value='';
-  document.getElementById('nc-arquivo-status').textContent='Nenhum arquivo selecionado';
-  document.getElementById('nc-arquivo-status').style.color='var(--cinza-400)';
-  document.getElementById('nc-arquivo').value='';
-  document.getElementById('modal-nova-camada').style.display='flex';
-  _carregarUCsNoSelect();
-}
-function fecharModalNovaCamada(){
-  document.getElementById('modal-nova-camada').style.display='none';
-  _novaCamadaGeoJson=null;
-}
-function onNovaCamadaArquivo(file){
-  if(!file) return;
-  const statusEl=document.getElementById('nc-arquivo-status');
-  statusEl.textContent='Processando…'; statusEl.style.color='var(--cinza-500)';
-  const nomeArq=file.name.toLowerCase();
-  if(/\.km[lz]$/.test(nomeArq)){
-    if(typeof kmlLerArquivo!=='function'){ statusEl.textContent='Leitor de KML não carregado — recarregue a página.'; statusEl.style.color='#dc2626'; return; }
-    kmlLerArquivo(file).then(r=>{
-      const count=r.geojson.features.length;
-      const ign=kmlTextoIgnorados(r.ignorados);
-      if(!count){ statusEl.textContent='Nenhuma geometria encontrada no KML.'+(ign?' ('+ign+')':''); statusEl.style.color='#dc2626'; return; }
-      _novaCamadaGeoJson=r.geojson;
-      const nomeEl=document.getElementById('nc-nome');
-      if(nomeEl&&!nomeEl.value.trim()&&r.nomeDocumento) nomeEl.value=r.nomeDocumento.replace(/\.km[lz]$/i,'');
-      statusEl.textContent=`✓ KML carregado — ${count} geometria${count>1?'s':''}`+(ign?` · ${ign}`:'');
-      statusEl.style.color='#16a34a';
-    }).catch(err=>{ statusEl.textContent='Erro no KML: '+err.message; statusEl.style.color='#dc2626'; });
-    return;
-  }
-  const isZip=nomeArq.endsWith('.zip');
-  if(isZip){
-    const reader=new FileReader();
-    reader.onload=async e=>{
-      try{
-        const zip=await JSZip.loadAsync(e.target.result);
-        const allFiles=Object.keys(zip.files).filter(f=>!zip.files[f].dir);
-        const shpFiles=allFiles.filter(f=>f.toLowerCase().endsWith('.shp'));
-        if(!shpFiles.length){ statusEl.textContent='Nenhum .shp encontrado.'; statusEl.style.color='#dc2626'; return; }
-        const allFeatures=[];
-        for(const shpPath of shpFiles){
-          const baseLower=shpPath.toLowerCase().replace(/\.shp$/,'');
-          const dbfPath=allFiles.find(f=>f.toLowerCase().replace(/\.dbf$/,'')===baseLower&&f.toLowerCase().endsWith('.dbf'));
-          const prjPath=allFiles.find(f=>f.toLowerCase().replace(/\.prj$/,'')===baseLower&&f.toLowerCase().endsWith('.prj'));
-          if(!dbfPath) continue;
-          const fileName=shpPath.split('/').pop().replace(/\.shp$/i,'');
-          const flatZip=new JSZip();
-          flatZip.file(fileName+'.shp',await zip.files[shpPath].async('arraybuffer'));
-          flatZip.file(fileName+'.dbf',await zip.files[dbfPath].async('arraybuffer'));
-          if(prjPath) flatZip.file(fileName+'.prj',await zip.files[prjPath].async('arraybuffer'));
-          const flatBuf=await flatZip.generateAsync({type:'arraybuffer'});
-          const result=await shp(flatBuf);
-          const feats=Array.isArray(result)?result.flatMap(g=>g.features||[]):(result.features||[]);
-          allFeatures.push(...feats);
-        }
-        if(!allFeatures.length){ statusEl.textContent='Nenhuma geometria encontrada.'; statusEl.style.color='#dc2626'; return; }
-        _novaCamadaGeoJson={type:'FeatureCollection',features:allFeatures};
-        const count=allFeatures.length;
-        statusEl.textContent=`✓ ${count} geometria${count>1?'s':''} processada${count>1?'s':''} com sucesso`;
-        statusEl.style.color='#16a34a';
-      }catch(err){ statusEl.textContent='Erro: '+err.message; statusEl.style.color='#dc2626'; }
-    };
-    reader.readAsArrayBuffer(file);
-  } else {
-    const reader=new FileReader();
-    reader.onload=e=>{
-      try{
-        _novaCamadaGeoJson=JSON.parse(e.target.result);
-        const count=(_novaCamadaGeoJson.features||[]).length||1;
-        statusEl.textContent=`✓ GeoJSON carregado — ${count} geometria${count>1?'s':''}`;
-        statusEl.style.color='#16a34a';
-      }catch(err){ statusEl.textContent='GeoJSON inválido: '+err.message; statusEl.style.color='#dc2626'; }
-    };
-    reader.readAsText(file,'utf-8');
-  }
-}
-async function salvarNovaCamada(){
-  const nome=document.getElementById('nc-nome').value.trim();
-  const cor=document.getElementById('nc-cor').value;
-  if(!nome){ toast('Informe um nome para a camada.','error'); return; }
-  if(!_novaCamadaGeoJson){ toast('Selecione um arquivo GeoJSON, Shapefile .zip ou KML/KMZ.','error'); return; }
-  const btn=document.getElementById('btn-salvar-nova-camada');
-  btn.disabled=true; btn.textContent='Salvando…';
-  const uc_id=document.getElementById('nc-uc').value||null;
-  const {data,error}=await db.from('camadas_mapa').insert({
-    nome, cor, geojson:_novaCamadaGeoJson, visivel:true,
-    uc_id, uploaded_by:appState.usuario?.id||null
-  }).select().single();
-  btn.disabled=false; btn.textContent='Salvar camada';
-  if(error){ toast('Erro ao salvar: '+error.message,'error'); return; }
-  fecharModalNovaCamada();
-  const novaCamada={...data,layer:null};
-  camadas.push(novaCamada);
-  _renderizarCamada(novaCamada);
-  if(novaCamada.layer) try{ mapaL.fitBounds(novaCamada.layer.getBounds(),{padding:[20,20]}); }catch(_){}
-  renderCamadasHtml(); _atualizarLegendaMapa();
-  toast(`Camada "${nome}" adicionada com sucesso!`,'success');
-}
+// Nova camada, nome e UC, e excluir: js/mapa-camada-nova.js
 
 // ══════════════════════════════════════════════════════════════
 // LEGENDA CARTOGRÁFICA — atualiza dinamicamente conforme camadas
@@ -1955,13 +1656,12 @@ function _atualizarLegendaMapa(){
   } else if(VEG_LAYERS.sentinel?.layer && _sentinelDataSel){
     const info = _sentinelDatas?.datas?.find(d=>d.data===_sentinelDataSel);
     const nuvem = info ? ` · nuvens ${info.nuvem.toFixed(0)}%` : '';
-    CART.imagemDataAtualizar(`🛰 Sentinel-2 · ${_fmtDataBR(_sentinelDataSel)}${nuvem}`);
+    CART.imagemDataAtualizar(`Sentinel-2 · ${_fmtDataBR(_sentinelDataSel)}${nuvem}`);
   } else if(VEG_LAYERS.gibs?.layer){
-    const data = document.getElementById('gibs-data')?.value || _gibsDataDefault();
-    CART.imagemDataAtualizar(`🛰 NASA GIBS · ${_fmtDataBR(data)}`);
+    CART.imagemDataAtualizar(`NASA${VEG_LAYERS.gibs.layer.nasa().satelite ? ' ' + VEG_LAYERS.gibs.layer.nasa().satelite : ''} · ${_fmtDataBR(_nasa.dia)}`);
   } else if(VEG_LAYERS.planet?.layer){
     const pm = _planetMosaicos?.mosaicos?.find(m=>m.name===_planetMosaicoSel);
-    CART.imagemDataAtualizar(`🛰 Planet/NICFI · ${pm ? pm.label : 'mosaico mensal'}`);
+    CART.imagemDataAtualizar(`Planet · ${pm ? pm.label : 'mosaico mensal'}`);
   } else {
     CART.imagemDataAtualizar(null);
   }
@@ -2396,9 +2096,10 @@ let _tlFiltro = 'ambos', _tlDiasJanela = 30, _tlCustom = null
 const TL_ANO_MIN = 2001, TL_ANO_MAX = new Date().getFullYear()
 let _tlFocosLayer = null, _tlGibsLayer = null, _tlProdesLayer = null, _tlDeterLayer = null
 let _tlPlanetLayer = null      // imagem Planet/NICFI (alta resolução) da linha do tempo
-let _tlS2Layer = null          // composição anual Sentinel-2 (época seca, 10 m)
+let _tlS2Layer = null          // imagem anual: Sentinel-2 (época seca, 10 m) ou, antes de 2017, mosaico do INPE
 let _tlImgLabel = null         // rótulo da imagem exibida (p/ CART.imagemDataAtualizar)
 let _tlAnoAtual = null         // ano selecionado no modo Anos
+let _tlDiaAtual = null         // dia selecionado no modo Dias
 const _tlMesSel = {}           // mês escolhido por ano (name do mosaico Planet)
 const _tlFocosCacheAno = {}
 
@@ -2490,6 +2191,7 @@ function tlSetModo(m) {
   } else {
     const r = _tlDiasRange(), tot = _tlDiasTotal()
     s.min = 0; s.max = tot; s.value = tot
+    if (tot > 1 && altDia(_tlDiaSel(tot).getTime() + 432e5) > mapaNasaUltimoDia()) s.value = tot - 1      // abre no último dia com foto
     document.getElementById('tl-cap').textContent = 'Data'
     document.getElementById('tlp-cap').textContent = 'Data'
     const fmt = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
@@ -2515,14 +2217,17 @@ function tlOnSlide() {
 
 function _tlSetGibs(dateStr) {
   if (_tlGibsLayer) { mapaL.removeLayer(_tlGibsLayer); _tlGibsLayer = null }
-  _tlGibsLayer = _gibsMake(100, dateStr, 'MODIS_Terra_CorrectedReflectance_TrueColor')
+  _tlGibsLayer = mapaNasaLayer(L, { produto: 'cor', dia: dateStr, opacidade: 100 })
+  const c = _tlGibsLayer
+  c.on('nasa', e => { if (_tlGibsLayer === c) { _tlImgLabel = e.satelite ? `NASA ${e.satelite} · ${_fmtDataBR(dateStr)}` : null; _atualizarLegendaMapa() } })
   _tlGibsLayer.addTo(mapaL); _tlGibsLayer.setZIndex(140)
 }
 
 // ── Imagem de satélite da linha do tempo ──────────────────────────────────
 // Anos com mosaico Planet/NICFI (2015/2016+) usam imagem de ~4,77 m em
 // opacidade total — substitui visualmente o mapa base, estilo Google Earth.
-// Anos anteriores caem para o MODIS/GIBS (250 m, único gratuito da época).
+// Anos anteriores a 2017 usam o mosaico anual do INPE (30 m). A foto de um dia da NASA
+// não serve para eles: naqueles anos ela sai com faixa preta e fumaça sobre o Acre.
 function _tlRemoverSat() {
   if (_tlGibsLayer)   { mapaL.removeLayer(_tlGibsLayer);   _tlGibsLayer = null }
   if (_tlPlanetLayer) { mapaL.removeLayer(_tlPlanetLayer); _tlPlanetLayer = null }
@@ -2533,7 +2238,7 @@ function _tlSetPlanet(mos) {
   _tlRemoverSat()
   _tlPlanetLayer = mapaPlanetLayer(L, mos.name, 100)
   _tlPlanetLayer.addTo(mapaL); _tlPlanetLayer.setZIndex(140)
-  _tlImgLabel = `🛰 Planet/NICFI · ${mos.label} · ~4,7 m`
+  _tlImgLabel = `Planet · ${mos.label} · 5 m`
 }
 
 // Composição anual Sentinel-2 (época seca) — usada quando a conta Planet
@@ -2543,7 +2248,7 @@ function _tlSetSentinelAno(ano) {
   _tlRemoverSat()
   _tlS2Layer = mapaSentinelLayer(L, { ano, opacidade: 100 })
   _tlS2Layer.addTo(mapaL); _tlS2Layer.setZIndex(140)
-  _tlImgLabel = `🛰 Sentinel-2 · época seca ${ano} · 10 m`
+  _tlImgLabel = `Sentinel-2 · época seca de ${ano} · 10 m`
 }
 
 // Agrupa mosaicos Planet por ano (primeiro AAAA-MM do nome)
@@ -2596,16 +2301,17 @@ async function _tlSetSatelite(ano) {
     _tlRenderMeses(ano, lista, sel.name)
     return 'planet'
   }
-  // Sem mosaico Planet → composição anual Sentinel-2 (2017+), depois MODIS
+  // Sem mosaico Planet → composição anual Sentinel-2 (2017+) ou mosaico do INPE
   _tlRenderMeses(ano, null, null)
   if (ano >= TL_S2_ANO_MIN) {
     _tlSetSentinelAno(ano)
     return 'sentinel'
   }
   _tlRemoverSat()
-  _tlSetGibs(`${ano}-08-15`)
-  _tlImgLabel = `🛰 NASA/MODIS · ago/${ano} · 250 m`
-  return 'gibs'
+  _tlS2Layer = mapaInpeMosaicoLayer(L, { ano, opacidade: 100, zIndex: 140 })
+  _tlS2Layer.addTo(mapaL)
+  _tlImgLabel = `Mosaico do INPE · ${ano} · 30 m`
+  return 'inpe'
 }
 function _tlSetProdes(ano) {
   if (_tlProdesLayer) { mapaL.removeLayer(_tlProdesLayer); _tlProdesLayer = null }
@@ -2633,21 +2339,28 @@ function _tlPlotFocos(items) {
   })
   _tlFocosLayer.addTo(mapaL)
 }
-function _tlPlotDeter(dia) {
+// O que houve naquele dia (do Acre), pedido ao banco: o painel de Alertas só guarda o período dele, e fora
+// dele o dia aparecia com zero. null = a consulta falhou. Focos com um VIIRS por vez, como na série de anos.
+const _tlDiaCache = {}
+async function _tlDoDia(ds) {
+  if (_tlDiaCache[ds]) return _tlDiaCache[ds]
+  await _geoPrepararRecorte()
+  const de = Date.parse(ds + 'T05:00:00Z'), iso = ms => new Date(ms).toISOString()     // meia-noite do Acre (UTC-5)
+  const [f, d] = await Promise.all([
+    _buscarTudo(() => db.from('focos_calor').select('id,lat,lon,data_hora,satelite,fonte,frp').eq('fonte', 'FIRMS').gte('data_hora', iso(de)).lt('data_hora', iso(de + 864e5)).order('id')),
+    _buscarTudo(() => db.from('alertas_ambientais').select('id,severidade,area_ha,geom').eq('ativo', true).eq('tipo', 'desmatamento').eq('data_referencia', ds).order('id')),
+  ])
+  const r = {
+    focos: f.error ? null : (f.data || []).filter(x => cpnFocoDaSerie(x) && geoNoAcre(x.lat, x.lon)),
+    deter: d.error ? null : (d.data || []).map(a => ({ ...a, ll: geoLatLngDeGeom(a.geom) })).filter(a => a.ll && geoNoAcre(a.ll[0], a.ll[1])),
+  }
+  if (r.focos && r.deter && ds < altDia(Date.now())) _tlDiaCache[ds] = r
+  return r
+}
+function _tlPlotDeter(lista) {
   if (_tlDeterLayer) { mapaL.removeLayer(_tlDeterLayer); _tlDeterLayer = null }
-  if (!_mostraDesmat()) return { n: 0, ha: 0 }
-  const lista = (_alertasMapa || []).filter(a => a.tipo === 'desmatamento' && (a.data_referencia || '') === dia)
-  let ha = 0
-  _tlDeterLayer = L.layerGroup()
-  lista.forEach(a => {
-    let lat, lng
-    if (typeof a.geom === 'object' && a.geom?.coordinates) { lng = a.geom.coordinates[0]; lat = a.geom.coordinates[1] }
-    else { const m = String(a.geom).match(/POINT\(([^ ]+) ([^ )]+)\)/); if (m) { lng = parseFloat(m[1]); lat = parseFloat(m[2]) } }
-    ha += Number(a.area_ha) || 0
-    if (lat && lng) L.marker([lat, lng], { icon: _alertaMarkerIcon('desmatamento', a.severidade, lista.length <= 200) }).addTo(_tlDeterLayer)
-  })
-  _tlDeterLayer.addTo(mapaL)
-  return { n: lista.length, ha: Math.round(ha) }
+  if (!_mostraDesmat()) return
+  _tlDeterLayer = L.layerGroup(lista.map(a => L.marker(a.ll, { icon: _alertaMarkerIcon('desmatamento', a.severidade, lista.length <= 200) }))).addTo(mapaL)
 }
 
 async function _tlRenderAno(ano) {
@@ -2677,31 +2390,30 @@ async function _tlRenderAno(ano) {
   _tlPainel(d.desmatN, d.areaHa, d.focosN)
   const st = document.getElementById('tl-stat')
   if (st) st.textContent = d.avisos.join(' · ') + ' · '
-    + (fonteImg === 'planet'   ? `Imagem Planet/NICFI ~4,7 m — dê zoom para ver detalhes da cobertura`
-     : fonteImg === 'sentinel' ? `Imagem Sentinel-2 10 m (composição da época seca) — dê zoom para ver detalhes`
-     :                           `Satélite NASA/MODIS 250 m (alta resolução disponível a partir de ${TL_S2_ANO_MIN})`)
+    + (fonteImg === 'planet'   ? 'Imagem Planet, 5 m. Aproxime para ver os detalhes'
+     : fonteImg === 'sentinel' ? 'Imagem Sentinel-2 da época seca, 10 m. Aproxime para ver os detalhes'
+     :                           'Imagem anual do INPE, 30 m, em cor falsa: verde é vegetação, rosa é área aberta, e o tom muda de um ano para outro')
   _atualizarLegendaMapa()
 }
 
 async function _tlRenderDia(ds) {
-  _tlRemoverSat() // Planet/Sentinel são mensais/anuais; modo Dias usa MODIS diário
+  _tlRemoverSat() // as outras imagens são do mês ou do ano; no modo Dias, a da NASA
   _tlRenderMeses(null, null, null)
-  _tlSetGibs(ds)
-  _tlImgLabel = `🛰 NASA/MODIS · ${_fmtDataBR(ds)} · 250 m`
+  _tlImgLabel = null
+  if (ds <= mapaNasaUltimoDia()) _tlSetGibs(ds)
   if (_tlProdesLayer) { mapaL.removeLayer(_tlProdesLayer); _tlProdesLayer = null } // PRODES é anual
-  if (!_focosNrtMapa.length) await _carregarFocos()
-  if (_mostraDesmat() && !(_alertasMapa && _alertasMapa.length)) await _carregarAlertas()
-  if (!_tlAberta || _tlModo !== 'dias') return
-  const focos = _focosNrtMapa.filter(f => f.fonte === 'FIRMS' && (f.data_hora || '').slice(0, 10) === ds)   // uma fonte só, a da série de anos
-  _tlPlotFocos(focos.map(f => ({
-    lat: f.lat, lon: f.lon, frp: f.frp, satelite: f.satelite, data_hora: f.data_hora,
-    cor: _FOCO_FONTE_COR[f.fonte] || '#ea580c'
-  })))
-  const det = _tlPlotDeter(ds)
-  _tlPainel(det.n, det.ha, focos.length)
-  const st = document.getElementById('tl-stat')
-  if (st) st.textContent = `${focos.length} foco(s) e ${det.n} desmatamento(s) em ${ds} · satélite NASA do dia`
-    + (focos.length === 0 ? ' · sem focos NRT nesta data (histórico recente é curto)' : '')
+  const st = document.getElementById('tl-stat'), dia = _fmtDataBR(ds)
+  if (st) st.textContent = `Buscando ${dia}…`
+  _tlDiaAtual = ds
+  const r = await _tlDoDia(ds)
+  if (!_tlAberta || _tlModo !== 'dias' || _tlDiaAtual !== ds) return      // a régua já andou
+  const n = r.focos?.length ?? null, d = r.deter?.length ?? null
+  _tlPlotFocos((r.focos || []).map(f => ({ lat: f.lat, lon: f.lon, frp: f.frp, satelite: altSatelite(f.satelite), data_hora: f.data_hora, cor: _FOCO_FONTE_COR.FIRMS })))
+  _tlPlotDeter(r.deter || [])
+  _tlPainel(d, r.deter && Math.round(r.deter.reduce((s, a) => s + (Number(a.area_ha) || 0), 0)), n)
+  if (st) st.textContent = [_mostraFocos() && (n == null ? 'Os focos não carregaram' : `${cpnPlural(n, 'foco de calor', 'focos de calor')} em ${dia}`),
+    _mostraDesmat() && (d == null ? 'Os alertas de desmatamento não carregaram' : cpnPlural(d, 'alerta de desmatamento', 'alertas de desmatamento') + ' do DETER'),
+    ds > mapaNasaUltimoDia() ? 'A foto de hoje ainda não saiu' : 'Foto do dia da NASA, 250 m'].filter(Boolean).join(' · ')
   _atualizarLegendaMapa()
 }
 
@@ -2717,9 +2429,9 @@ function _tlPainel(desmatN, areaHa, focosN) {
 }
 function _animNum(el, alvo) {
   if (!el) return
+  clearInterval(el._anim)
   if (alvo == null) { el.textContent = '—'; el.dataset.v = '0'; return }
   const ini = parseFloat(el.dataset.v || '0'), fim = Number(alvo), t0 = performance.now(), dur = 600
-  clearInterval(el._anim)
   el._anim = setInterval(() => {
     const p = Math.min(1, (performance.now() - t0) / dur)
     const val = Math.round(ini + (fim - ini) * (1 - Math.pow(1 - p, 3)))
@@ -3648,9 +3360,8 @@ function _zonasRenderExtrasLista(){
       <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--cinza-700);padding:2px 0">
         <div style="width:10px;height:10px;border-radius:2px;background:${c.cor};flex-shrink:0"></div>
         <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(c.nome)}">${escHtml(c.nome)}</span>
-        <button class="btn-camada-exp" title="Renomear" onclick="renomearCamada('${c.id}')">✏</button>
-        <button onclick="removerCamada('${c.id}')" title="Remover"
-          style="font-size:11px;padding:1px 5px;border:1px solid #FCA5A5;border-radius:4px;background:#FEF2F2;color:#DC2626;cursor:pointer;flex-shrink:0">✕</button>
+        <button type="button" class="btn-camada-exp" title="Nome e UC" aria-label="Nome e UC de ${escHtml(c.nome)}" onclick="renomearCamada('${c.id}')">${bico('edit')}</button>
+        <button type="button" class="btn-camada-exp excluir" title="Excluir" aria-label="Excluir ${escHtml(c.nome)}" onclick="removerCamada('${c.id}')">${bico('trash')}</button>
       </div>`).join('');
 }
 

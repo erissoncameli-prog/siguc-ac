@@ -3,7 +3,7 @@
 // (servidor estático na raiz do repo — http://localhost:5500)
 //
 // Página REAL (pages/mapa.html), banco falso; arquivo entregue pelo próprio
-// <input type=file> do modal "Nova camada". Trava:
+// <input type=file> da janela "Nova camada". Trava:
 // - .kml e .kmz entram (KMZ com doc.kml + KML interno referenciado);
 // - altitude descartada, polígono com furo e MultiGeometry preservados;
 // - tabela HTML da descrição vira atributo (é o que deixa o gatilho da
@@ -84,7 +84,7 @@ async function abrir(page) {
     if (!L.markerClusterGroup) L.markerClusterGroup = () => L.layerGroup();
     iniciarMapa();
     window._inserts = [];
-    db = { from: () => ({ insert: row => { window._inserts.push(row); const d = { id: 'nova', ...row }; return { select: () => ({ single: async () => ({ data: d, error: null }) }) } } }), rpc: async () => ({ data: [], error: null }) };
+    db = { from: () => ({ insert: row => { window._inserts.push(row); const d = { id: 'nova', ...row }; return { select: async () => ({ data: [d], error: null }) } } }), rpc: async () => ({ data: [], error: null }) };
     camadas = [];
     abrirModalNovaCamada();
   });
@@ -92,8 +92,9 @@ async function abrir(page) {
 
 async function enviar(page, name, buffer, mimeType) {
   await page.locator('#nc-arquivo').setInputFiles({ name, mimeType, buffer });
-  await expect(page.locator('#nc-arquivo-status')).toContainText(/✓|Erro|Nenhuma/, { timeout: 10000 });
-  return page.locator('#nc-arquivo-status').innerText();
+  // lido: o cartão do arquivo; recusado: a frase de erro
+  await expect(page.locator('#ncm-lido:not([hidden]), #nc-arquivo-status.cpn-er').first()).toBeVisible({ timeout: 10000 });
+  return (await page.locator('#ncm-lido').innerText()) + (await page.locator('#nc-arquivo-status').innerText());
 }
 
 test('o campo de arquivo aceita .kml e .kmz', async ({ page }) => {
@@ -105,13 +106,14 @@ test('o campo de arquivo aceita .kml e .kmz', async ({ page }) => {
 test('KML: geometria 2D, furo, MultiGeometry, tabela da descrição e o que ficou de fora', async ({ page }) => {
   await abrir(page);
   const status = await enviar(page, 'lotes.kml', Buffer.from(KML), 'application/vnd.google-earth.kml+xml');
-  expect(status).toContain('2 geometrias');
-  expect(status).toContain('1 imagem sobreposta');
+  expect(status).toContain('1 área, 103 ha');
+  expect(status).toContain('1 desenho misto');
+  expect(status).toContain('Ficou de fora: 1 imagem sobreposta');
   expect(status).toContain('1 link para KML externo');
   expect(status).toContain('1 marcador sem geometria');
   expect(await page.locator('#nc-nome').inputValue()).toBe('Lotes do Afluente');
 
-  const g = await page.evaluate(() => _novaCamadaGeoJson);
+  const g = await page.evaluate(() => _ncm.gj);
   const [lote, trilha] = g.features;
   expect(lote.geometry.type).toBe('Polygon');
   expect(lote.geometry.coordinates).toHaveLength(2); // contorno + furo
@@ -131,7 +133,7 @@ test('HTML da descrição nunca é interpretado, nem na leitura nem no popup', a
   await abrir(page);
   await enviar(page, 'lotes.kml', Buffer.from(KML), 'application/vnd.google-earth.kml+xml');
   const r = await page.evaluate(async () => {
-    const c = { id: 'k', nome: 'K', cor: '#16a34a', visivel: true, layer: null, feature_colors: {}, style_config: {}, geojson: _novaCamadaGeoJson };
+    const c = { id: 'k', nome: 'K', cor: '#16a34a', visivel: true, layer: null, feature_colors: {}, style_config: {}, geojson: _ncm.gj };
     camadas = [c]; _renderizarCamada(c);
     c.layer.getLayers()[1].openPopup?.();
     await new Promise(r => setTimeout(r, 300));
@@ -149,9 +151,9 @@ test('KMZ: doc.kml + KML interno do pacote, e salvar grava o GeoJSON convertido'
   z.file('doc.kml', DOC_KMZ); z.file('files/interno.kml', KML_INTERNO);
   const buf = await z.generateAsync({ type: 'nodebuffer' });
   const status = await enviar(page, 'pacote.kmz', buf, 'application/vnd.google-earth.kmz');
-  expect(status).toContain('2 geometrias');
-  expect(status).not.toContain('não importado'); // link interno não é "ignorado"
-  const nomes = await page.evaluate(() => _novaCamadaGeoJson.features.map(f => f.properties.name));
+  expect(status).toContain('2 pontos');
+  expect(status).not.toContain('Ficou de fora'); // link interno não é "ignorado"
+  const nomes = await page.evaluate(() => _ncm.gj.features.map(f => f.properties.name));
   expect(nomes).toEqual(['Ponto principal', 'Ponto interno']);
   expect(await page.locator('#nc-nome').inputValue()).toBe('Pacote');
 
@@ -165,6 +167,6 @@ test('KMZ: doc.kml + KML interno do pacote, e salvar grava o GeoJSON convertido'
 test('KML inválido diz o motivo e não deixa nada pronto para salvar', async ({ page }) => {
   await abrir(page);
   const status = await enviar(page, 'quebrado.kml', Buffer.from('<kml><Document><Placemark>'), 'application/vnd.google-earth.kml+xml');
-  expect(status).toContain('Erro no KML');
-  expect(await page.evaluate(() => _novaCamadaGeoJson)).toBeNull();
+  expect(status).toContain('Não foi possível ler o arquivo');
+  expect(await page.evaluate(() => _ncm.gj)).toBeNull();
 });

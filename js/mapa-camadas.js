@@ -1,20 +1,88 @@
 // ── SIGUC — Camadas de mapa compartilhadas ────────────────────
-// Base de satélite + camadas diárias do NASA GIBS (cor real e focos
-// de calor). Usado na validação de campo (e reutilizável no mapa).
-// Requer Leaflet (L) já carregado.
+// Fonte única do endereço de cada imagem: base de satélite, NASA, Planet,
+// Sentinel-2, INPE, PRODES, MapBiomas e Esri. Requer Leaflet (L) já carregado.
 
-const MAPA_GIBS_CAMADAS = [
-  { id: 'VIIRS_SNPP_CorrectedReflectance_TrueColor', fmt: 'jpg', label: 'VIIRS — Cor real (375m)' },
-  { id: 'MODIS_Terra_CorrectedReflectance_TrueColor', fmt: 'jpg', label: 'MODIS Terra — Cor real (250m)' },
-  { id: 'VIIRS_NOAA20_Thermal_Anomalies_375m_Day',    fmt: 'png', label: 'VIIRS — Anomalias térmicas (focos)' },
-  { id: 'MODIS_Terra_Thermal_Anomalies_Day',          fmt: 'png', label: 'MODIS — Anomalias térmicas (focos)' },
-];
+// ── NASA (GIBS): o que os satélites viram em cada dia ────────────────
+// A pessoa escolhe o que quer ver e o dia; o satélite é escolhido aqui, na ordem da lista. Se ele não tem imagem
+// daquele dia (dia sem dado, ou satélite aposentado), a camada passa sozinha para o seguinte. Nunca um satélite fixo:
+// o Suomi NPP parou em 02/11/2026 e o Terra em 1º/12/2026.
+// VIIRS (NOAA e Suomi NPP) cobre o Acre inteiro todo dia; Terra e Aqua deixam faixas pretas entre uma passagem e outra.
+// `nivel` é o último da grade da NASA e faz parte do endereço: `GoogleMapsCompatible` sem ele devolve erro 400.
+const MAPA_NASA = {
+  cor: {
+    nome: 'Foto do dia', nota: 'Cor real, 250 m por ponto. Nuvem aparece branca e fumaça, cinza: vá de dia em dia até achar um dia limpo.',
+    grade: { nivel: 9, fmt: 'jpg' }, simbolo: { simbolo: 'rect', cor: '#6B7280', opacidade: 0.7 },
+    satelites: [
+      ['NOAA-20', 'VIIRS_NOAA20_CorrectedReflectance_TrueColor', '2018-01-05'],
+      ['NOAA-21', 'VIIRS_NOAA21_CorrectedReflectance_TrueColor', '2024-02-29'],
+      ['Suomi NPP', 'VIIRS_SNPP_CorrectedReflectance_TrueColor', '2015-11-24'],
+      ['Terra', 'MODIS_Terra_CorrectedReflectance_TrueColor', '2000-02-24'],
+      ['Aqua', 'MODIS_Aqua_CorrectedReflectance_TrueColor', '2002-07-03'],
+    ],
+  },
+  focos: {
+    nome: 'Focos de calor do dia', nota: 'Os pontos vermelhos que a NASA publicou, de dia e de noite. Para contar focos e cruzar com as UCs, use o painel Alertas.',
+    simbolo: { simbolo: 'circle', cor: '#F02828' },      // publicado como desenho, sem grade pronta: vem do WMS
+    satelites: [
+      ['NOAA-20', 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', '2020-01-01'],
+      ['NOAA-21', 'VIIRS_NOAA21_Thermal_Anomalies_375m_All', '2024-02-29'],
+      ['Suomi NPP', 'VIIRS_SNPP_Thermal_Anomalies_375m_All', '2012-01-20'],
+      ['Terra e Aqua', 'MODIS_Combined_Thermal_Anomalies_All', '2002-07-04'],
+      ['Terra', 'MODIS_Terra_Thermal_Anomalies_All', '2000-11-01'],
+    ],
+  },
+  temperatura: {
+    nome: 'Temperatura do solo', nota: 'Temperatura da superfície durante o dia, não a do ar. Onde havia nuvem não há medida.',
+    grade: { nivel: 7, fmt: 'png' },
+    simbolo: { simbolo: 'degrade', cores: ['#b3ff00', '#d7ff00', '#f4ff00', '#fff100', '#ffd600', '#ffbe00', '#ffa600', '#ff8800', '#ff7000'], min: '15 °C', max: '55 °C' },
+    satelites: [
+      ['NOAA-20', 'VIIRS_NOAA20_Land_Surface_Temp_Day', '2018-01-05'],
+      ['Aqua', 'MODIS_Aqua_Land_Surface_Temp_Day', '2002-07-03'],
+      ['Terra', 'MODIS_Terra_Land_Surface_Temp_Day', '2000-02-24'],
+    ],
+  },
+};
+const MAPA_NASA_PRIMEIRO_DIA = '2000-02-24';
+const _mapaNasaDia = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Rio_Branco' });
+const mapaNasaOntem = () => _mapaNasaDia(Date.now() - 864e5);
+// O satélite passa no começo da tarde e a NASA publica algumas horas depois: antes das 20h do Acre, a foto de hoje
+// existe, mas vem preta.
+function mapaNasaUltimoDia() {
+  const h = Number(new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Rio_Branco', hour: '2-digit' }));
+  return h >= 20 && h < 24 ? _mapaNasaDia(Date.now()) : mapaNasaOntem();
+}
 
-// GIBS tem atraso de ~1–2 dias; usa anteontem como padrão seguro.
-function mapaGibsDataSegura() {
-  const d = new Date();
-  d.setDate(d.getDate() - 2);
-  return d.toISOString().slice(0, 10);
+// Camada de um dia. Avisa pelo evento 'nasa' quem respondeu: { satelite } ou { satelite: null } (nenhum tem imagem do dia).
+function mapaNasaLayer(L, { produto = 'cor', dia, opacidade, ...extra } = {}) {
+  const p = MAPA_NASA[produto] || MAPA_NASA.cor, d = dia || mapaNasaOntem(), sats = p.satelites.filter(s => s[2] <= d);
+  const BASE = 'https://gibs.earthdata.nasa.gov/', LADO = 40075016.68557849;
+  let i = 0, achou = false, fim = false;
+  const Camada = L.TileLayer.extend({
+    // também é chamado pela folha impressa (js/mapa-folha.js), já com o satélite que respondeu
+    getTileUrl(c) {
+      const s = sats[i]; if (!s) return MAPA_TILE_VAZIO;
+      const z = this._getZoomForUrl();
+      if (p.grade) return `${BASE}wmts/epsg3857/best/${s[1]}/default/${d}/GoogleMapsCompatible_Level${p.grade.nivel}/${z}/${c.y}/${c.x}.${p.grade.fmt}`;
+      const t = LADO / 2 ** z, x = -LADO / 2 + c.x * t, y = LADO / 2 - c.y * t;
+      return `${BASE}wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=${s[1]}&STYLES=&FORMAT=image/png&TRANSPARENT=true`
+        + `&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&TIME=${d}&BBOX=${[x, y - t, x + t, y].map(v => v.toFixed(2)).join(',')}`;
+    },
+    createTile(c, pronto) { const t = L.TileLayer.prototype.createTile.call(this, c, pronto); t._nasa = i; return t; },
+    nasa: () => ({ produto, dia: d, satelite: achou ? sats[i][0] : null, fim }),
+  });
+  const camada = new Camada('', {
+    attribution: 'NASA EOSDIS GIBS', opacity: (opacidade ?? 80) / 100,
+    maxZoom: 22, maxNativeZoom: p.grade ? p.grade.nivel : 14, errorTileUrl: MAPA_TILE_VAZIO, ...extra,
+  });
+  const avisar = () => camada.fire('nasa', { satelite: achou ? sats[i][0] : null });
+  camada.on('tileload', e => { if (!achou && e.tile._nasa === i && !/^data:/.test(e.tile.src)) { achou = fim = true; avisar(); } });
+  // Só troca de satélite enquanto nenhum quadro dele chegou: um quadro perdido no meio é queda de rede
+  camada.on('tileerror', e => {
+    if (achou || fim || e.tile._nasa !== i) return;
+    if (i < sats.length - 1) { i++; setTimeout(() => { if (camada._map) camada.redraw(); }, 0); } else { fim = true; avisar(); }
+  });
+  if (!sats.length) camada.on('add', () => setTimeout(() => { fim = true; avisar(); }, 0));
+  return camada;
 }
 
 // Base de satélite de alta resolução. Usa a MESMA fonte do mapa.html
@@ -177,21 +245,6 @@ function mapaProdesLayer(L, { ano, ate, acumulado, opacidade, ...extra } = {}) {
     o.attribution = 'PRODES/INPE';
   } else if (ano && !acumulado) o.CQL_FILTER = `year=${ano}`;
   return L.tileLayer.wms(MAPA_PRODES_WMS, o);
-}
-
-// Camada diária do GIBS (cor real ou focos), para uma data YYYY-MM-DD.
-function mapaGibsLayer(L, camadaId, data, opacidade) {
-  const cfg = MAPA_GIBS_CAMADAS.find(c => c.id === camadaId) || MAPA_GIBS_CAMADAS[0];
-  const dt  = data || mapaGibsDataSegura();
-  return L.tileLayer(
-    `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${cfg.id}/default/${dt}/GoogleMapsCompatible/{z}/{y}/{x}.${cfg.fmt}`,
-    {
-      attribution: 'NASA GIBS / Earthdata',
-      opacity: (opacidade ?? 70) / 100,
-      maxZoom: 21, maxNativeZoom: 9,
-      errorTileUrl: MAPA_TILE_VAZIO,
-    }
-  );
 }
 
 // ── MapBiomas — uso e cobertura do solo POR ANO (Coleção 11) ────────

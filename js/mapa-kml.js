@@ -1,6 +1,6 @@
 // ── Mapa das UCs · leitura de KML/KMZ para camada enviada (prefixo kml) ──
 // Fonte única da conversão KML → GeoJSON do modal "Nova camada"
-// (pages/mapa.html, onNovaCamadaArquivo). A página só chama
+// (js/mapa-camada-nova.js). A janela só chama
 // `kmlLerArquivo(file)`; o resultado segue o MESMO caminho do GeoJSON e do
 // Shapefile (insert em camadas_mapa → _renderizarCamada).
 //
@@ -153,11 +153,11 @@ async function kmlLerArquivo(file) {
   return { geojson: { type: 'FeatureCollection', features: res.features }, ignorados: res.ignorados, nomeDocumento: res.nomeDocumento };
 }
 
-// Texto curto do que ficou de fora, para a linha de status do modal.
+// Texto curto do que ficou de fora, para a janela Nova camada.
 function kmlTextoIgnorados(ig) {
   const p = [];
   if (ig?.imagem) p.push(`${ig.imagem} imagem${ig.imagem > 1 ? 'ns' : ''} sobreposta${ig.imagem > 1 ? 's' : ''}`);
   if (ig?.link) p.push(`${ig.link} link${ig.link > 1 ? 's' : ''} para KML externo`);
   if (ig?.sem_geometria) p.push(`${ig.sem_geometria} marcador${ig.sem_geometria > 1 ? 'es' : ''} sem geometria`);
-  return p.length ? `não importado: ${p.join(', ')}` : '';
+  return p.join(', ');
 }
