@@ -1,4 +1,4 @@
-// Ajuda — Tarefas e Reuniões, Pulso da Equipe, Organograma, Mapa das UCs e Unidades (as duas últimas ficam no grupo DEUC do menu). A Visão Geral está em geral.js.
+// Ajuda — Primeiros cadastros, Tarefas e Reuniões, Pulso da Equipe, Organograma, Mapa das UCs e Unidades (as duas últimas ficam no grupo DEUC do menu). A Visão Geral está em geral.js.
 // Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
   // Mapa: lista de temas, temas abertos e vistas da gaveta
@@ -242,6 +242,29 @@
           { titulo: 'Os números', alvo: '#pu-ficha .imt-lado', dentro: PU_PRONTO, texto: 'Comece por aqui. Embaixo dos números há uma frase que explica o que eles dizem juntos.' },
           { titulo: 'Cada pergunta', alvo: '#pu-ficha .imt-resto', dentro: PU_PRONTO, texto: 'Nas barras, laranja é quem discorda e azul é quem concorda. **Opiniões divididas** é bom assunto para a conversa.' },
           { titulo: 'Leve à equipe', alvo: '#pul-passo', dentro: PU_PRONTO, texto: 'O PowerPoint sai pronto para projetar. Combinem até 3 mudanças, com responsável e prazo.' },
+        ] },
+      ],
+    },
+
+    'primeiros-cadastros': {
+      titulo: 'Primeiros cadastros', escopo: 'geral-mesa',
+      resumo: 'O que ainda falta cadastrar para usar todos os módulos, uma pergunta por vez.',
+      partes: [
+        { titulo: 'O que falta', alvo: '.rot-lista', texto: 'Em **Para começar** está o que impede algum módulo de funcionar. O que está em **Pode esperar** melhora o sistema, mas não impede nada. Clique em qualquer um para abrir.' },
+        { titulo: 'A pergunta', alvo: '#rot-passo', texto: 'Os campos são os mesmos da tela do módulo. O que você salvar aqui aparece lá, e o contrário também.' },
+        { titulo: 'Como o passo termina', texto: 'O Sigabio olha os cadastros. Quando o dado existe, o passo some para todos e não volta. Não há nada para marcar.' },
+        { titulo: 'Deixar para depois', alvo: '#rot-passo [data-rot="adiar"]', texto: 'O aviso some por 7 dias, só para você.' },
+        { titulo: 'Não se aplica', alvo: '#rot-passo [data-rot="nao"]', texto: 'O Sigabio deixa de perguntar, para todos. O motivo e o seu nome ficam guardados. O Super Admin pode voltar atrás em **Feitos**.' },
+        { titulo: 'Passar para outra pessoa', texto: 'O botão aparece quando mais alguém pode fazer aquele cadastro. A pessoa recebe uma tarefa.' },
+        { titulo: 'Quem vê o quê', texto: 'Cada pessoa vê só os cadastros que pode fazer. O Super Admin vê todos e, nos que já têm responsável, vê com quem estão.' },
+      ],
+      palavras: ['lotacao', 'fonte'],
+      guias: [
+        { slug: 'roteiro-usar', titulo: 'Fazer os primeiros cadastros', icone: 'clipboard', versao: 1, soMostrar: true, passos: [
+          { titulo: 'Escolha por onde começar', alvo: '.rot-lista', texto: 'A ordem é a recomendada. O que está mais claro espera outro cadastro, dito logo abaixo do nome.' },
+          { titulo: 'Leia a pergunta', alvo: '#rot-passo', texto: 'Embaixo dela está o motivo: o que passa a funcionar depois.' },
+          { titulo: 'Não sabe responder agora?', alvo: '#rot-passo [data-rot="adiar"]', texto: '**Deixar para depois** leva ao próximo e lembra você em 7 dias.' },
+          { titulo: 'Quando terminar', alvo: '.rot-topo', texto: 'Aqui aparece quantos já foram feitos. Com tudo pronto, o item sai do menu e o aviso sai da Visão Geral.' },
         ] },
       ],
     },

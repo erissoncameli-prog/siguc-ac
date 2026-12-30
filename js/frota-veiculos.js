@@ -62,7 +62,7 @@ const FVE_V = 'Veículo', FVE_U = 'Uso', FVE_E = 'Equipamentos e observações'
 const fveOpSetores = () => FVE.setores.filter(s => s.ativo).map(s => [s.id, `${s.sigla} — ${s.nome}`])
 const fveAno = { t: 'numero', min: 1950, max: 2100, passo: 1, ver: false, confere: v => v == null || (v >= 1950 && v <= 2100) ? '' : 'Confira o ano.' }
 const fvePlaca = p => String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, '')   // como o banco guarda
-const fveUso = (k, r, un, medidor, casas) => ({ sec: FVE_U, k, r, t: 'numero', min: 0, un, casas, novo: 0, se: ['medidor', v => v === medidor], dica: 'O app atualiza sozinho a cada saída e chegada.', confere: v => v == null || v < 0 ? 'Informe quanto o medidor marca hoje.' : '' })
+const fveUso = (k, r, un, medidor, casas) => ({ sec: FVE_U, k, r, t: 'numero', obr: true, min: 0, un, casas, se: ['medidor', v => v === medidor], dica: 'O app atualiza sozinho a cada saída e chegada.', confere: v => v < 0 ? 'Informe quanto o medidor marca hoje.' : '' })
 const FVE_CAMPOS = [
   { sec: FVE_V, k: 'placa', r: 'Placa ou nº de inscrição', obr: true, maiusculas: true, ph: 'ABC1D23', confere: (v, _, d) => {
     const x = FVE.veiculos.find(o => fvePlaca(o.placa) === fvePlaca(v) && o.id !== (d && d.id))
@@ -195,16 +195,19 @@ function fveCorpo(v) {
 }
 
 // ── Ações ───────────────────────────────────────────────────────────
+// Veículo novo: barco conta horas; os outros, quilômetros. Usada também pelo roteiro (js/roteiro-tela.js).
+function fveLigarTipo(el, pref) {
+  el.querySelector(`#${pref}-tipo`).addEventListener('change', ev => {
+    const m = el.querySelector(`#${pref}-medidor`)
+    m.value = ev.target.value === 'embarcacao' ? 'horimetro' : 'hodometro'
+    m.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+}
 // bem: o que chegou do Patrimônio. Marca, modelo e chassi vêm dele; placa, medidor e o resto são daqui.
 function fveForm(v, bem) {
   const tipo = bem && Object.keys(FVE_TIPO).find(k => imtNorm(bem.descricao).includes(imtNorm(FVE_TIPO[k]))), campos = pmoCampos(FVE_CAMPOS, bem, v).map(c => c.k === 'tipo' && tipo ? { ...c, novo: tipo } : c.k === 'medidor' && tipo === 'embarcacao' ? { ...c, novo: 'horimetro' } : c)
   cadAbrir({ T: FVE.T.veiculos, titulo: v ? 'Editar o veículo' : bem ? 'Completar o cadastro na Frota' : 'Novo veículo', antes: bem ? `<p>${esc(pmoNome(bem))}, ${esc(bem.codigo)}.</p>` : '', campos, d: v, pref: 'vei', janela: 720, certo: v ? 'Veículo atualizado.' : 'Veículo cadastrado.', fim: fveCarregar,
-    ligar: el => el.querySelector('#vei-tipo').addEventListener('change', ev => {
-      if (v) return
-      const m = el.querySelector('#vei-medidor')
-      m.value = ev.target.value === 'embarcacao' ? 'horimetro' : 'hodometro'
-      m.dispatchEvent(new Event('change', { bubbles: true }))
-    }),
+    ligar: el => { if (!v) fveLigarTipo(el, 'vei') },
     gravar: x => bem ? pmoGravar(bem, false, x, y => fveGravar(null, y)) : fveGravar(v, x) })
 }
 async function fveGravar(v, x) {

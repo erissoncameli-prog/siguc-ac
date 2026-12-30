@@ -8,6 +8,12 @@
 - **Linha do Tempo do mapa (30/12, na `main` com o "sim" do dono)**: um cartão só, com as barras de cada ano para desmatamento e focos; ano a ano ou dia a dia. O mapa
   do ano leva todos os focos (eram só os primeiros 1.000) e o desmatamento de 2025 voltou a aparecer (o INPE passou a exigir o período no pedido; vale também para o painel de imagens e o comparador). Entra na legenda e
   na folha impressa. Regra no `CLAUDE.md`. **Migration 478 JÁ aplicada** (o 475 e o 477 são de outra sessão, sobre os satélites) e conferida com a permissão de uma conta comum: os totais batem por ano e dia a dia. Nenhum app de campo muda. **Fica com o visual antigo**: os painéis do Catálogo de áreas, bacias e brigadas.
+- **Primeiros cadastros, etapa 1 (30/12, na `main` com o "sim" do dono)**: a tela que pergunta o que falta para usar os módulos, um por vez, e some quando está feito;
+  aviso na Visão Geral, item no menu e faixa no alto da Frota, do Patrimônio e dos Chamados. 17 passos: pessoas e setores, Frota, Patrimônio e TI. Regra no `CLAUDE.md`; quadro em `docs/roteiro/plano.md`.
+  **Migration 476 JÁ aplicada** (duas partes) e conferida: 12 funções iguais às do arquivo e o caminho com contas reais numa transação desfeita. Nenhum passo gravado como feito ainda. Nenhum app de campo muda de versão.
+  Achado: a produção é Postgres 17 e o teste local, 16. Variável `record` esvaziada com `NULL` e lida depois passa no 16 e dá erro no 17: usar variáveis simples, e testar sempre em produção com a transação desfeita.
+  Etapas 2 (DEUC, Brigadas, Biomonitor, Água, Plataformas, Diagnóstico) e 3 (foto e telefone, o que vence todo ano) esperam novo "sim".
+  **Só o dono pode**: dizer quem chefia o SETLOG e a DITEC e quem cuida do patrimônio. Até lá, os passos desses módulos ficam todos com os dois Super Admins.
 - **Deploy das Edge Functions (30/12, na `main` com o "sim" do dono)**: a rotina caía às vezes por limite de pedidos do GitHub; a versão da CLI do Supabase ficou fixa em 3.8.0 (`deploy.yml` diz como atualizar).
 - **Chamados de TI, etapa 4 (30/12, na `main` com o "sim" do dono)**: conserto num registro só para a TI e o Patrimônio; aviso de garantia; baixa de computador só depois de a TI confirmar que os dados foram apagados;
   equipamento novo escolhido pela TI, com o termo pronto para o gestor. **Migration 474 JÁ aplicada** (quatro partes; o ramo da Linha do Tempo do mapa também tinha um arquivo 474, hoje 478, ainda não aplicado: é outra coisa e precisa de

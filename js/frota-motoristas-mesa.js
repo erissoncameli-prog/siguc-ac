@@ -94,16 +94,18 @@ function fmoCorpo(m) {
 }
 
 // ── Ações ───────────────────────────────────────────────────────────
+// Cadastra e, se pedido, já cria o acesso. `cred`: a senha provisória, que só aparece uma vez. Usada também pelo roteiro (js/roteiro-tela.js).
+async function fmoCriar({ acesso, ...x }) {
+  const r = await cadTabela('frota_motoristas', null, x)
+  if (r.error || x.usuario_id || !acesso) return r
+  const cred = await cadServidor('gerar-login-motorista', { motorista_id: r.id })
+  return cred.error ? { id: r.id, aviso: `Cadastrado, mas o acesso ao app não foi criado: ${cred.error.message}` } : { ...r, cred }
+}
 function fmoNovo() {
   let cred = null
   cadAbrir({ T: FVE.T.motoristas, titulo: 'Novo motorista', campos: FMO_CAMPOS, pref: 'mot', janela: 720, certo: 'Motorista cadastrado.',
-    gravar: async ({ acesso, ...x }) => {
-      const r = await cadTabela('frota_motoristas', null, x)
-      if (r.error || x.usuario_id || !acesso) return r
-      cred = await cadServidor('gerar-login-motorista', { motorista_id: r.id })
-      return cred.error ? { id: r.id, aviso: `Cadastrado, mas o acesso ao app não foi criado: ${cred.error.message}` } : r
-    },
-    fim: id => { if (cred && !cred.error) cadAcessos([cred]); fveCarregar(id) } })
+    gravar: async x => { const r = await fmoCriar(x); cred = r.cred; return r },
+    fim: id => { if (cred) cadAcessos([cred]); fveCarregar(id) } })
 }
 async function fmoAcao(acao, m, botao) {
   const T = FVE.T.motoristas, comum = { T, pref: 'mot', fim: () => fveCarregar(m.id) }
