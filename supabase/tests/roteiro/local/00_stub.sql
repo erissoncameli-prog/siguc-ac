@@ -22,3 +22,45 @@ INSERT INTO lgpd_tratamentos (codigo, nome, finalidade, base_legal, base_legal_d
 -- como nasce a produção: nada na Frota, ninguém no SETLOG nem na DITEC, só o Super Admin (7) cuida do Patrimônio
 DELETE FROM cred; TRUNCATE frota_viagens, frota_veiculos, frota_motoristas CASCADE;
 DELETE FROM cargo_ocupacoes o USING cargos c, unidades_organizacionais u WHERE c.id = o.cargo_id AND u.id = c.unidade_org_id AND u.sigla = 'DAF';
+
+-- ── Etapa 2: DEUC, Brigadas, Biomonitor, Água, Plataformas e Diagnóstico ──
+CREATE TYPE status_brigadista AS ENUM ('ativo', 'afastado', 'encerrado', 'suspenso');
+CREATE TYPE funcao_brigadista AS ENUM ('chefe_brigada', 'brigadista', 'motorista', 'apoio_administrativo', 'cozinheiro', 'gestor');
+CREATE TYPE rh_tipo_estacao AS ENUM ('fluviometrica', 'pluviometrica', 'fluviopluviometrica');
+CREATE TYPE status_uc AS ENUM ('criada', 'regularizada', 'em_regularizacao', 'decreto_suspenso', 'em_revisao');
+CREATE TABLE IF NOT EXISTS brigadas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text NOT NULL);
+ALTER TABLE brigadas ADD COLUMN IF NOT EXISTS temporada_inicio date, ADD COLUMN IF NOT EXISTS temporada_fim date, ADD COLUMN IF NOT EXISTS chefe_id uuid, ADD COLUMN IF NOT EXISTS ativa boolean NOT NULL DEFAULT true;
+CREATE TABLE IF NOT EXISTS brigadistas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), brigada_id uuid);
+ALTER TABLE brigadistas ADD COLUMN IF NOT EXISTS nome_completo text, ADD COLUMN IF NOT EXISTS funcao funcao_brigadista DEFAULT 'brigadista', ADD COLUMN IF NOT EXISTS status status_brigadista DEFAULT 'ativo', ADD COLUMN IF NOT EXISTS data_fim date,
+  ADD COLUMN IF NOT EXISTS usuario_id uuid, ADD COLUMN IF NOT EXISTS equipe_id uuid, ADD COLUMN IF NOT EXISTS contato_emergencia_telefone text;
+CREATE TABLE IF NOT EXISTS equipes_brigada (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), brigada_id uuid, nome text, ativa boolean NOT NULL DEFAULT true);
+CREATE TABLE IF NOT EXISTS monitores_biodiversidade (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome_completo text);
+ALTER TABLE monitores_biodiversidade ADD COLUMN IF NOT EXISTS usuario_id uuid, ADD COLUMN IF NOT EXISTS status text DEFAULT 'ativo';
+CREATE TABLE rh_estacoes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, tipo rh_tipo_estacao NOT NULL, cota_atencao_cm int, cota_alerta_cm int, cota_inundacao_cm int, geom text, ativo boolean NOT NULL DEFAULT true);
+CREATE TABLE agua_pontos_coleta (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, coordenada_conferida boolean NOT NULL DEFAULT false, ativo boolean NOT NULL DEFAULT true);
+CREATE TABLE agua_campanhas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), ano int, data_inicio date);
+CREATE TABLE IF NOT EXISTS unidades_conservacao (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text);
+ALTER TABLE unidades_conservacao ADD COLUMN IF NOT EXISTS esfera text, ADD COLUMN IF NOT EXISTS status status_uc DEFAULT 'criada', ADD COLUMN IF NOT EXISTS telefone_contato text, ADD COLUMN IF NOT EXISTS email_contato text,
+  ADD COLUMN IF NOT EXISTS tem_plano_manejo boolean DEFAULT false, ADD COLUMN IF NOT EXISTS plano_manejo_ano int, ADD COLUMN IF NOT EXISTS ativo boolean NOT NULL DEFAULT true;
+CREATE TABLE car_fundamentacao_modelos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), chave text, versao int, situacao text);
+CREATE TABLE socio_instrumentos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), codigo text, ativo boolean NOT NULL DEFAULT true, gestor uuid);
+CREATE TABLE socio_questionarios (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), instrumento_id uuid, status text);
+CREATE TABLE socio_campanhas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), instrumento_id uuid);
+CREATE TABLE socio_campanha_aplicadores (campanha_id uuid, usuario_id uuid, ativo boolean NOT NULL DEFAULT true);
+CREATE FUNCTION fn_socio_pode_de(p_uid uuid, p_instrumento uuid, p_acao text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT EXISTS (SELECT 1 FROM socio_instrumentos WHERE id = p_instrumento AND gestor = p_uid AND p_acao = 'gerir') $$;
+-- quem trabalha no setor dono das estações (em produção, a lotação no DERHQA)
+CREATE TABLE do_setor (usuario_id uuid, modulo text);
+CREATE FUNCTION alcance_por_lotacao(p_usuario uuid, p_modulo_chave text) RETURNS nivel_acesso LANGUAGE sql STABLE AS $$ SELECT CASE WHEN EXISTS (SELECT 1 FROM do_setor WHERE usuario_id = p_usuario AND modulo = p_modulo_chave) THEN 'editar'::nivel_acesso ELSE 'sem_acesso' END $$;
+INSERT INTO modulos (chave, nome) VALUES ('brigadas', 'Brigadas'), ('biomonitor', 'Biomonitor'), ('bacias', 'Bacias'), ('agua', 'Água'), ('unidades', 'Unidades'), ('monitoramento', 'Monitoramento') ON CONFLICT DO NOTHING;
+-- como está a produção: temporada no fim, contratos vencidos, estações sem cota, unidades todas "Criada"
+DELETE FROM brigadistas; DELETE FROM brigadas; DELETE FROM unidades_conservacao;
+INSERT INTO brigadas (id, nome, temporada_inicio, temporada_fim) VALUES (md5('B1')::uuid, 'Brigada 1', current_date - 200, current_date + 1), (md5('B2')::uuid, 'Brigada 2', current_date - 200, current_date + 31), (md5('B3')::uuid, 'Desativada', NULL, NULL);
+UPDATE brigadas SET ativa = false WHERE nome = 'Desativada';
+INSERT INTO equipes_brigada (brigada_id, nome) VALUES (md5('B1')::uuid, 'A');
+INSERT INTO brigadistas (id, brigada_id, nome_completo, funcao, data_fim) VALUES (md5('p1')::uuid, md5('B1')::uuid, 'Um', 'chefe_brigada', current_date - 20), (md5('p2')::uuid, md5('B1')::uuid, 'Dois', 'brigadista', current_date - 20),
+  (md5('p3')::uuid, md5('B1')::uuid, 'Três', 'brigadista', current_date), (md5('p4')::uuid, md5('B2')::uuid, 'Quatro', 'brigadista', NULL);
+INSERT INTO monitores_biodiversidade (nome_completo, usuario_id, status) VALUES ('M1', NULL, 'ativo'), ('M2', md5('x')::uuid, 'ativo'), ('M3', NULL, 'encerrado');
+INSERT INTO rh_estacoes (nome, tipo) VALUES ('E1', 'fluviopluviometrica'), ('E2', 'fluviometrica'), ('E3', 'pluviometrica');
+INSERT INTO agua_pontos_coleta (nome) VALUES ('P1'), ('P2'); INSERT INTO agua_campanhas (ano) VALUES (2026);
+INSERT INTO unidades_conservacao (nome, esfera, tem_plano_manejo) VALUES ('U1', 'estadual', true), ('U2', 'estadual', false), ('U3', 'federal', true);
+INSERT INTO car_fundamentacao_modelos (chave, versao, situacao) VALUES ('a', 1, 'minuta'), ('b', 1, 'validado'), ('b', 2, 'minuta');

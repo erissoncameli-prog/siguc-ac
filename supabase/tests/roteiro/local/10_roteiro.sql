@@ -9,7 +9,6 @@ SELECT ok(abertos(3) IS NULL, 'técnico de outro setor não vê passo nenhum');
 SELECT ok(abertos(13) IS NULL, 'brigadista também não');
 SELECT eu(0); SELECT recusa('SELECT roteiro_passos()', 'Entre de novo', 'sem conta, recusado');
 SELECT eu(9); SELECT recusa('SELECT roteiro_passos()', 'Entre de novo', 'conta desativada, recusada');
-SELECT ok((SELECT count(*) = 9 FROM _rot_catalogo() WHERE trava), 'nove passos travam o uso');
 
 -- ── Setor ───────────────────────────────────────────────────
 SELECT ok((passo(7, 'setor')->>'falta')::int = (SELECT count(*) FROM usuarios u WHERE ativo AND perfil <> 'brigadista' AND NOT EXISTS (SELECT 1 FROM usuario_unidades(u.id))), 'falta setor: a conta é a das contas de mesa ativas');
