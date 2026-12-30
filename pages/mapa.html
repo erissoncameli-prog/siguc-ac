@@ -2170,12 +2170,13 @@ function tlCustomRange() {
 // Janela de dias selecionada (presets ou intervalo personalizado)
 function _tlDiasRange() {
   if (_tlCustom) return { ini: new Date(_tlCustom.ini + 'T00:00:00'), fim: new Date(_tlCustom.fim + 'T00:00:00') }
-  const fim = new Date(); fim.setHours(0, 0, 0, 0)
+  const fim = new Date(altDia(Date.now()) + 'T00:00:00')      // hoje no Acre, qualquer que seja a hora do computador
   const ini = new Date(fim); ini.setDate(ini.getDate() - _tlDiasJanela)
   return { ini, fim }
 }
 function _tlDiasTotal() { const r = _tlDiasRange(); return Math.max(1, Math.round((r.fim - r.ini) / 86400000)) }
 function _tlDiaSel(v) { const d = new Date(_tlDiasRange().ini); d.setDate(d.getDate() + v); return d }
+const _tlDiaIso = v => _tlDiaSel(v).toLocaleDateString('en-CA')
 
 function tlSetModo(m) {
   _tlModo = m
@@ -2191,7 +2192,7 @@ function tlSetModo(m) {
   } else {
     const r = _tlDiasRange(), tot = _tlDiasTotal()
     s.min = 0; s.max = tot; s.value = tot
-    if (tot > 1 && altDia(_tlDiaSel(tot).getTime() + 432e5) > mapaNasaUltimoDia()) s.value = tot - 1      // abre no último dia com foto
+    if (tot > 1 && _tlDiaIso(tot) > mapaNasaUltimoDia()) s.value = tot - 1      // abre no último dia com foto
     document.getElementById('tl-cap').textContent = 'Data'
     document.getElementById('tlp-cap').textContent = 'Data'
     const fmt = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
@@ -2211,7 +2212,7 @@ function tlOnSlide() {
   clearTimeout(_tlDeb)
   _tlDeb = setTimeout(() => {
     if (_tlModo === 'anos') _tlRenderAno(TL_ANO_MIN + v)
-    else _tlRenderDia(_tlDiaSel(v).toISOString().slice(0, 10))
+    else _tlRenderDia(_tlDiaIso(v))
   }, 170)
 }
 

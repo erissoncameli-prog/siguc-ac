@@ -120,6 +120,22 @@ test('Linha do Tempo por dia: conta os focos daquele dia, com um VIIRS só, mesm
   expect(pedidos.some(u => u.includes(`/default/${dia(25)}/`))).toBe(true)
 })
 
+// Às 19h30 do Acre já é o dia seguinte em Londres: a régua abria num dia sem foto
+for (const fuso of ['America/Rio_Branco', 'UTC', 'Asia/Tokyo']) test.describe(fuso, () => {
+  test.use({ timezoneId: fuso })
+  test('Linha do Tempo por dia: a régua usa o dia do Acre e abre no último dia com foto', async ({ page }) => {
+    await page.clock.setFixedTime('2026-12-30T00:30:00Z')
+    const pedidos = await abrir(page)
+    await page.evaluate(() => { toggleTimeline(); tlSetModo('dias') })
+    await expect.poll(() => pedidos.find(u => /gibs/.test(u)) || '').toContain('/default/2026-12-28/')
+    await expect(page.locator('#tl-val')).toHaveText('28/12/2026')
+    await expect(page.locator('#tl-stat')).toContainText('em 28/12/2026')
+    await page.evaluate(() => { const s = document.getElementById('tl-slider'); s.value = s.max; tlOnSlide() })
+    await expect(page.locator('#tl-val')).toHaveText('29/12/2026')
+    await expect(page.locator('#tl-stat')).toContainText('A foto de hoje ainda não saiu')
+  })
+})
+
 test('Linha do Tempo por dia: consulta que falha diz que falhou, nunca zero', async ({ page }) => {
   await abrir(page, undefined, { falha: ['FIRMS'] })
   await page.evaluate(() => { toggleTimeline(); tlSetModo('dias') })
