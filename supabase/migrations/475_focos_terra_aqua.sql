@@ -13,7 +13,8 @@ DO $$ BEGIN
     UPDATE public.focos_satelites SET produto = codigo,
            codigo = CASE codigo WHEN 'VIIRS_NOAA20' THEN 'N20' WHEN 'VIIRS_SNPP' THEN 'N' WHEN 'MODIS' THEN 'Aqua' ELSE codigo END,
            nome   = CASE codigo WHEN 'MODIS' THEN 'Aqua' ELSE nome END,
-           nota   = CASE codigo WHEN 'MODIS' THEN 'A NASA prevê o fim dele para setembro de 2027, e a data pode mudar.' ELSE nota END;
+           nota   = CASE codigo WHEN 'MODIS' THEN 'A NASA prevê o fim dele para setembro de 2027, e a data pode mudar.' ELSE nota END
+     WHERE true;
     ALTER TABLE public.focos_satelites ALTER COLUMN produto SET NOT NULL;
     INSERT INTO public.focos_satelites (codigo, produto, nome, encerrado_em, nota, ultimo_dia, definitivo_ate)
     SELECT 'Terra', 'MODIS', 'Terra', '2026-12-01', 'Encerrado pela NASA. O Aqua, do mesmo sensor, continua.', '2026-12-01', definitivo_ate
