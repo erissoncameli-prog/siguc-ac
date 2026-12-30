@@ -5,6 +5,7 @@
 
 ## Estado atual — 30/12/2026
 
+- **Deploy das Edge Functions (30/12, na `main` com o "sim" do dono)**: a rotina caía às vezes por limite de pedidos do GitHub; a versão da CLI do Supabase ficou fixa em 3.8.0 (`deploy.yml` diz como atualizar).
 - **Chamados de TI, etapa 4 (30/12, na `main` com o "sim" do dono)**: conserto num registro só para a TI e o Patrimônio; aviso de garantia; baixa de computador só depois de a TI confirmar que os dados foram apagados;
   equipamento novo escolhido pela TI, com o termo pronto para o gestor. **Migration 474 JÁ aplicada** (quatro partes; o ramo da Linha do Tempo do mapa também tem um arquivo 474, ainda não aplicado: é outra coisa e precisa de
   outro número). Regra no `CLAUDE.md`; decisões em `docs/chamados/plano.md`. Conferida em produção: 223 funções iguais às testadas e o caminho inteiro com contas reais em transações desfeitas. O cadastro continua vazio e a
