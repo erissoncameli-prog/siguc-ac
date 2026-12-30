@@ -174,6 +174,21 @@ test('dias: a série do período, os marcadores do dia e o período escolhido', 
   await expect(page.locator('#tl-val')).toHaveText(dia(1).split('-').reverse().join('/'))      // o dia escolhido continua
 })
 
+// Às 19h30 do Acre já é o dia seguinte em Londres: a régua abria num dia sem foto
+for (const fuso of ['America/Rio_Branco', 'UTC', 'Asia/Tokyo']) test.describe(fuso, () => {
+  test.use({ timezoneId: fuso })
+  test('dias: a régua usa o dia do Acre e abre no último dia com foto', async ({ page }) => {
+    await page.clock.setFixedTime('2026-12-30T00:30:00Z')
+    const pedidos = await abrirTempo(page)
+    await page.evaluate(() => tlSetModo('dias'))
+    await expect.poll(() => pedidos.find(u => /gibs/.test(u)) || '').toContain('/default/2026-12-28/')
+    await expect(page.locator('#tl-val')).toHaveText('28/12/2026')
+    await irPara(page, '2026-12-29')
+    await expect(det(page, 'focos')).toHaveText('Até agora, hoje'); await expect(nota(page)).toContainText('A foto de hoje ainda não saiu.')
+    expect(await page.evaluate(() => _tl.serie.at(-1).chave)).toBe('2026-12-29')
+  })
+})
+
 test('dias: escolher datas de outro ano, com os erros ditos na tela', async ({ page }) => {
   await abrirTempo(page, { perto: [{ ano: 2023, lat: -9.97, lon: -67.8, source: 'VIIRS_SNPP_SP', frp: 4.2, acq_date: '2023-09-10' }] })
   await page.evaluate(() => tlSetModo('dias')); await page.locator('#tl-periodo').selectOption('datas')

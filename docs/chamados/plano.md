@@ -36,7 +36,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 1. Equipamento e chamado: cadastro, importação, abrir, fila, ficha, fases, prazos, conversa, fotos, sino.
 2. QR Code: etiqueta, página sem conta, leitura pela câmera. **No ar em 29/12/2026.**
 3. Painel e relatórios: indicadores, nota, PDF e Excel. **No ar em 29/12/2026.**
-4. Vida do equipamento: entrega com termo, devolução, manutenção, garantia, conferência anual.
+4. Vida do equipamento: conserto, garantia, dados apagados antes da baixa e entrega de equipamento novo. **No ar.** Termo, devolução e conferência anual são do Patrimônio.
 
 ## Decisões do dono (29/12/2026)
 
@@ -77,6 +77,32 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 - Dá para comparar por quem atendeu, com prazo e nota de cada pessoa. É dado de desempenho de servidor: o dono foi avisado e manteve (29/12/2026).
 - O relatório não leva quem pediu nem o texto do pedido, só o número do chamado.
 
+## Etapa 4: a vida do equipamento (migration 474; o dono aprovou os quatro itens em 29/12/2026)
+
+O Patrimônio (470) já fazia a entrega com termo, a devolução, o conserto e a baixa. O que faltava entre ele e os chamados:
+
+| Falha | O que foi feito |
+|---|---|
+| Computador no conserto do Patrimônio continua "Em uso" na TI, e chamado "na assistência" não registra conserto lá (`_pat_modulo_marcar` não conhece `ti_equipamentos`) | Um registro só: a TI manda para a assistência de dentro do chamado (para onde, o que fazer, volta prevista) e vale nos dois; a volta também |
+| A garantia só aparece dentro da ficha do equipamento | Aviso no chamado de equipamento na garantia, e no sino da TI 60 dias antes de ela acabar |
+| A baixa de computador não pergunta pelos dados gravados nele | A TI confirma que os dados foram apagados (quem e quando); sem isso a baixa por doação, leilão, devolução ou sem uso não anda. Furto e extravio ficam fora |
+| O pedido de equipamento novo termina só em texto | A TI escolhe o bem entregue, o chamado fica ligado a ele e o gestor do patrimônio recebe o termo pronto para mandar |
+
+Regra que muda, com o "sim" do dono: a TI registra saída e volta de conserto dos bens de informática, o que era só do gestor do patrimônio. Ele recebe o aviso.
+
+O que decidi e o dono pode mudar:
+
+- **O que guarda dados**: computador, notebook, servidor, celular, tablet e o que a TI não conseguiu classificar. Impressora, monitor, roteador e nobreak ficam fora. Acidente também espera a TI; furto e sumiço, não.
+- A TI confirma de três jeitos: apagou os dados, retirou ou destruiu o disco, ou não há dados (com a explicação). Se alguém voltar a usar o equipamento, precisa confirmar de novo.
+- O pedido do gestor do patrimônio à TI é um chamado comum, no nome dele, e encerra sozinho quando a TI confirma.
+- Mandar para a assistência sem marcar equipamento continua valendo (o técnico que vem à SEMA): aí nada vai para o Patrimônio.
+- "Sem conserto" deixa o equipamento "Fora de uso" na TI. A baixa continua sendo pedida pelo gestor e decidida pela chefia.
+- Garantia: um aviso só, 60 dias antes, a quem atende. Conserto que passou do dia combinado também avisa, uma vez.
+- Equipamento separado para alguém, ou com pedido de apagar os dados, não aparece como livre para outro pedido. Se a pessoa recusa o termo, a TI escolhe outro e o recusado sai do chamado.
+
+Fica para depois de alguns meses de uso: revisão preventiva com data marcada e a lista do que vale a pena trocar (idade, chamados, consertos).
+A conferência anual fica na etapa 5 do Patrimônio, com a câmera, para todos os bens de uma vez: não fazer uma segunda só da TI.
+
 ## O que falta do dono
 
 1. Registrar quem chefia a DITEC, em Estrutura Organizacional, com a conta dessa pessoa: chefe cadastrado como servidor sem conta aparece no organograma, mas não atende. Até lá, só o Super Admin atende e recebe os avisos.
@@ -99,3 +125,10 @@ campo subiu da 8 para a 9, porque usa o mesmo leitor de QR. Nenhum APK.
 Migration 472 aplicada antes da tela. O número 471 já estava com os focos de calor, de outra sessão. As três funções de produção são iguais às do banco de teste. Conferido numa transação desfeita: abrir, assumir,
 ligar o equipamento, resolver, reabrir e resolver com contas de verdade; gestor de outro setor e visitante recusados no painel; adesivo antes e depois da baixa. A numeração foi devolvida ao começo.
 Nenhum app de campo mudou de versão.
+
+## Como a etapa 4 foi ao ar (30/12/2026)
+
+Migration 474 aplicada antes das telas, em quatro partes (`474_chamados_vida_equipamento_1_tabelas_leitura`, `_2_conserto`, `_3_garantia_dados`, `_4_entrega_avisos`): as telas antigas funcionam com o banco novo; o contrário, não.
+Antes de aplicar, as 22 funções que ela altera eram iguais às do banco de teste; depois, as 223 de Chamados e Patrimônio também. Conferido em transações desfeitas, com contas de verdade: quem não é da TI recusado; conserto
+registrado pelo chamado e pelo Patrimônio parando e soltando o chamado; equipamento novo do pedido ao termo, com recusa; aceite sem a senha recusado; baixa parada até a TI confirmar os dados; aviso de garantia uma vez só.
+Os avisos de segurança do Supabase não têm item novo além do padrão do módulo (tabela fechada, acesso por função). A numeração foi devolvida ao começo. Nenhum app de campo mudou de versão.

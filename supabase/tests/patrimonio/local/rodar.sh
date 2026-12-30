@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o Patrimônio (migrations 463, 467, 470 e 473) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa o Patrimônio (migrations 463, 467, 470, 473 e o que a 474 dos Chamados muda nele) num Postgres 16 local e descartável. Nada toca a produção.
 # rodar.sh --exemplo > tests/fixtures/patrimonio.json refaz os dados inventados dos testes de tela.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -16,9 +16,9 @@ for m in 448_tarefas 450_tarefas_atividades 451_reunioes_presenca 452_comunicado
 # duas vezes: rodar de novo não pode quebrar nem duplicar
 for m in 463_patrimonio 463_patrimonio; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/07_modulos.sql"; for m in 467_patrimonio_modulos 467_patrimonio_modulos; do "${PSQL[@]}" -f "$M/$m.sql"; done
-# os Chamados de TI leem o bem: a 470 mexe em duas funções deles, e a 472 (deles) vem depois
-"${PSQL[@]}" -c "INSERT INTO unidades_organizacionais (id, sigla, nome, tipo, pai_id) SELECT md5('DITEC')::uuid, 'DITEC', 'Divisão de Tecnologia da Informação', 'divisao', id FROM unidades_organizacionais WHERE sigla = 'DAF'" -f "$M/457_presenca_modelo_sema.sql" -f "$M/458_painel_reunioes.sql" -f "$M/461_estrutura_o_que_e_setor.sql" -f "$M/466_chamados_ti.sql"
-for m in 470_patrimonio_ocorrencia_baixa 470_patrimonio_ocorrencia_baixa 472_chamados_painel 473_patrimonio_inventario 473_patrimonio_inventario; do "${PSQL[@]}" -f "$M/$m.sql"; done
+# os Chamados de TI leem o bem: a 470 mexe em duas funções deles, a 472 e a 474 (deles) vêm depois
+"${PSQL[@]}" -c "INSERT INTO unidades_organizacionais (id, sigla, nome, tipo, pai_id) SELECT md5('DITEC')::uuid, 'DITEC', 'Divisão de Tecnologia da Informação', 'divisao', id FROM unidades_organizacionais WHERE sigla = 'DAF'" -f "$M/457_presenca_modelo_sema.sql" -f "$M/458_painel_reunioes.sql" -f "$M/461_estrutura_o_que_e_setor.sql" -f "$M/466_chamados_ti.sql" -f "$M/469_chamados_qr.sql"
+for m in 470_patrimonio_ocorrencia_baixa 470_patrimonio_ocorrencia_baixa 472_chamados_painel 473_patrimonio_inventario 473_patrimonio_inventario 474_chamados_vida_equipamento 474_chamados_vida_equipamento; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/06_apoio.sql"
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
 export PGOPTIONS="-c client_min_messages=notice"

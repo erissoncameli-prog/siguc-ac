@@ -17,12 +17,12 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@ab058987d8d6c725971f6cf9d0b5c98467e30bd1  # branch v1 em 03/09/2026
         with:
-          version: latest
-        env:
-          # Autentica a resolução do "latest" release na API do GitHub
-          # (60 → 5000 req/h) para evitar a falha intermitente
-          # "Failed to resolve latest Supabase CLI release: rate limit exceeded".
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Versão fixa de propósito. Com "latest" a action pergunta à API do GitHub qual é a última e, no limite de
+          # pedidos ("rate limit exceeded"), o deploy cai sem publicar as funções (8 vezes de 21 a 30/12/2026). Com o
+          # número ela baixa o arquivo direto, sem consultar a API.
+          # Para atualizar: `npm view supabase version` diz a última estável; trocar o número aqui e conferir o job
+          # `deploy` depois do push. Na 4.x o `--project-ref` do passo abaixo deixa de existir (vira `--remote=<ref>`).
+          version: 3.8.0
 
       - name: Deploy Edge Functions
         # --yes: a CLI passou a pedir confirmação ("Deploy N Functions?") e o robô não responde; sem isso

@@ -1,4 +1,4 @@
-// Patrimônio, etapa 4 (migration 470): ocorrência, conserto e baixa em Controle de bens, em Meus bens e nas telas dos módulos.
+// Patrimônio, etapa 4 (migration 470, e o que a 474 dos Chamados de TI mudou): ocorrência, conserto e baixa em Controle de bens, em Meus bens e nas telas dos módulos.
 // Dados inventados, feitos pelas funções do banco: 11 furtada sem boletim · 12 com defeito, na garantia · 13 no conserto, atrasado · 14 baixa pedida · 15 com baixa · 16 sem conserto.
 // As regras do banco têm teste próprio: supabase/tests/patrimonio/local/40_ocorrencia.sql. PATRIMONIO_SAIDA=<pasta> guarda os PDF.
 const { test, expect } = require('@playwright/test')
@@ -120,6 +120,26 @@ test.describe('baixa', () => {
     await expect(page.locator('#pi-destino')).toBeHidden(); await page.selectOption('#pi-motivo', 'doacao'); await expect(page.locator('#pi-destino')).toBeVisible()
     await salvar(page); await avisou(page, 'Falta preencher: Para quem vai')
     await abrir(page, 'patrimonio', { busca: b(1) }); await acao(page, 'pedir-baixa'); await avisou(page, 'Está com Tiago Melo. Receba de volta antes'); await expect(page.locator('.imt-form')).toHaveCount(0)
+  })
+  // 474: computador, celular e servidor esperam a TI confirmar que os dados foram apagados. 3 = notebook guardado, sem ninguém
+  test('computador: antes da baixa, o pedido vai à TI; pedido feito, leva ao chamado; o que sumiu não espera', async ({ page }) => {
+    const falta = (x, dados) => D => { for (const v of [D.gestora.detalhes[BEM(x).id], D.gestora.dados.bens.find(z => z.id === BEM(x).id)]) v.dados = dados }
+    await abrir(page, 'patrimonio', { busca: b(16), mudar: falta(16, { guarda: true, falta: true, chamado: null }) })
+    await acao(page, 'pedir-baixa'); await expect(page.locator('.imt-form')).toContainText('A baixa só anda depois que a TI confirmar'); await expect(page.locator('#pi-motivo')).toHaveCount(0)
+    await salvar(page); await expect.poll(() => args(page, 'pat_dados_pedir', 'p_bem')).toEqual([BEM(16).id])
+    await abrir(page, 'patrimonio', { busca: b(16), mudar: falta(16, { guarda: true, falta: true, chamado: { id: 'c1', codigo: 'TI-0007' } }) })
+    await expect(ficha(page)).toContainText('Pedido à TI, no chamado TI-0007'); await acao(page, 'pedir-baixa'); await expect(page.locator('.imt-form a')).toHaveAttribute('href', 'chamados.html?item=c1'); await expect(page.locator('.imt-form [data-ok]')).toHaveCount(0)
+    await abrir(page, 'patrimonio', { busca: b(16), mudar: falta(16, { guarda: true, falta: false, por: 'Téo Técnico', em: '2026-12-14T10:00:00-05:00', como: 'disco', chamado: null }) })
+    await expect(ficha(page)).toContainText('Disco retirado ou destruído, confirmado por Téo Técnico em 14/12/2026'); await acao(page, 'pedir-baixa'); await expect(page.locator('#pi-motivo')).toBeVisible()
+    // o projetor que ainda guarda dados não entra junto no pedido de outro
+    await abrir(page, 'patrimonio', { busca: b(16), mudar: falta(12, { guarda: true, falta: true, chamado: null }) }); await acao(page, 'pedir-baixa'); await expect(page.locator('#pi-motivo')).toBeVisible(); await expect(page.locator('.cad-marcas')).not.toContainText('Projetor')
+    expect(P.patFaltaTI({ ...det(11), dados: { guarda: true, falta: true } })).toBe(false)
+  })
+  test('a TI separou para alguém: o botão manda o termo, já com o nome', async ({ page }) => {
+    const pessoa = DADOS.pessoas[1], n = DADOS.gestora.dados.bens.find(x => DADOS.gestora.detalhes[x.id].pode.entregar && !x.recusa)
+    await abrir(page, 'patrimonio', { busca: '?item=' + n.id, mudar: D => { for (const v of [D.gestora.detalhes[n.id], D.gestora.dados.bens.find(z => z.id === n.id)]) v.separado = { pessoa_id: pessoa.id, pessoa: pessoa.nome, chamado: 'TI-0004' } } })
+    await expect(ficha(page)).toContainText(`A TI separou para ${pessoa.nome}, no chamado TI-0004.`); await acao(page, 'entregar'); await expect(page.locator('#pt-pessoa')).toHaveValue(pessoa.id); await salvar(page)
+    await expect.poll(async () => (await args(page, 'pat_termo_criar', 'p')).map(x => [x.pessoa, x.bens])).toEqual([[pessoa.id, [n.id]]])
   })
   test('a chefia lê o pedido, com as provas, e aprova com a senha; quem pediu só pode retirar', async ({ page }) => {
     await abrir(page, 'patrimonio', { quem: 'chefia', busca: b(14) })
