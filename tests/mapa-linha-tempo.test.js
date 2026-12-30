@@ -1,96 +1,64 @@
-// ── Mapa das UCs · linha do tempo por ano ────────────────────────
-// Executar: npx playwright test tests/mapa-linha-tempo.test.js
-// (não precisa de servidor — carrega js/mapa-linha-tempo.js direto)
+// Linha do Tempo do Mapa das UCs: o que se diz de cada ano e de cada dia (js/mapa-linha-tempo.js, funções puras; não precisa
+// de servidor). A tela é conferida em tests/mapa-tempo.test.js.
 //
-// POR QUE ESTE TESTE EXISTE: o slider da linha do tempo vai até o ano
-// corrente, mas os totais eram constantes no código paradas em 2024 —
-// 2025 e 2026 apareciam como "—" sem explicação nenhuma. Agora os
-// totais vêm do banco (migration 340) e js/mapa-linha-tempo.js decide o
-// que mostrar. O que este teste trava:
-//  - ano com dado mostra os números do banco, não de constante;
-//  - ano sem foco nenhum no sistema DIZ isso (nunca "—" mudo);
-//  - ano corrente aparece como PARCIAL, com o período coberto;
-//  - PRODES não publicado diz "ainda não publicado", nunca vira zero;
-//  - antes de 2008 continua dizendo que o PRODES anual começa em 2008;
-//  - resposta vazia/erro do banco (fail-open) não quebra nada.
+// O QUE ESTE TESTE TRAVA:
+//  - o que o Sigabio não tem sai como "—" com o motivo, nunca como zero; consulta que falhou diz que falhou;
+//  - ano corrente sai como temporada em curso só até 4 de novembro;
+//  - zero de verdade (nenhum foco no dia) continua sendo zero;
+//  - nas barras, trecho sem dado sai sombreado, e o centro da barra cai no lugar da bolinha da régua.
+const path = require('node:path')
+const { test, expect } = require('@playwright/test')
+const M = {}
+test.beforeAll(() => { global.window = M; require(path.join(__dirname, '..', 'js', 'mapa-linha-tempo.js')); delete global.window })
 
-const fs = require('node:fs');
-const path = require('node:path');
-const { test, expect } = require('@playwright/test');
+const HOJE = new Date('2026-09-23T12:00:00')
+const F = { 2010: { ano: 2010, focos: 10393, periodo_fim: '2010-11-04' }, 2024: { ano: 2024, focos: 47805, periodo_fim: '2024-11-04' }, 2026: { ano: 2026, focos: 1660, periodo_fim: '2026-09-23' } }
+const P = { 2024: { ano: 2024, poligonos: 5699, area_ha: '41135' }, 2025: { ano: 2025, poligonos: 5096, area_ha: '27546' } }
+const ano = (a, o) => M.tlDescreverAno(a, F[a], P[a], { hoje: HOJE, ...o })
 
-const CHROMIUM_PATH = '/opt/pw-browsers/chromium';
-if (fs.existsSync(CHROMIUM_PATH)) {
-  test.use({ launchOptions: { executablePath: CHROMIUM_PATH } });
-}
+test('ano fechado: os números do banco e o período de cada um', () => {
+  const d = ano(2024)
+  expect(d.desmat).toEqual({ n: 41135, texto: '41.135 ha', detalhe: '5.699 áreas, 08/2023 a 07/2024' })
+  expect(d.focos).toEqual({ n: 47805, texto: '47.805', detalhe: 'Temporada de 01/07 a 04/11' })
+  expect(d.avisos).toEqual([])
+})
 
-const ARQ = path.join(__dirname, '..', 'js', 'mapa-linha-tempo.js');
-const HOJE = '2026-09-23T12:00:00';
+test('sem dado: diz o motivo, e falha de consulta não vira "ainda não publicou"', () => {
+  expect(ano(2025).focos).toEqual({ n: null, texto: '—', detalhe: 'Sem registro neste ano' })
+  expect(ano(2026).desmat).toEqual({ n: null, texto: '—', detalhe: 'O INPE ainda não publicou' })
+  expect(ano(2005).desmat.detalhe).toBe('O INPE conta por ano desde 2008')
+  const e = ano(2025, { erroFocos: true, erroProdes: true })
+  expect(e.focos.detalhe).toBe('Não foi possível consultar'); expect(e.desmat.texto).toBe('27.546 ha')
+  expect(M.tlDescreverAno(2026, null, null, { erroProdes: true }).desmat.detalhe).toBe('Não foi possível consultar')
+})
 
-async function carregar(page) {
-  await page.setContent('<html><body></body></html>');
-  await page.addScriptTag({ path: ARQ });
-}
+test('temporada em curso só até 4 de novembro; antes de 2012, o aviso de que não se compara', () => {
+  expect(ano(2026).focos.detalhe).toBe('Temporada em curso, até 23/09')
+  expect(ano(2026, { hoje: new Date('2026-11-05T08:00:00') }).focos.detalhe).toBe('Temporada de 01/07 a 04/11')
+  expect(ano(2010).avisos.join(' ')).toContain('não compare os focos com os de 2012 em diante')
+})
 
-const FOCOS = [
-  { ano: 2024, focos: 47805, origem: 'serie_historica', periodo_ini: '2024-07-01', periodo_fim: '2024-11-04' },
-  { ano: 2026, focos: 1660,  origem: 'firms_diario',    periodo_ini: '2026-07-03', periodo_fim: '2026-09-23' },
-];
-const PRODES = [
-  { ano: 2024, poligonos: 5699, area_ha: '41135' },
-  { ano: 2025, poligonos: 5096, area_ha: '27546' },
-];
+test('dia: zero é zero, e o que falta diz por quê', () => {
+  const dia = (chave, s, o) => M.tlDescreverDia({ chave, focos: null, alertas: null, desmat: null, ...s }, { hoje: '2026-12-29', ...o })
+  expect(dia('2026-12-10', { focos: 0, alertas: 0, desmat: 0 })).toMatchObject({ desmat: { n: 0, texto: '0 ha', detalhe: 'Nenhum alerta do DETER' }, focos: { n: 0, texto: '0', detalhe: 'Nenhum neste dia' } })
+  expect(dia('2026-12-10', { focos: 3, alertas: 1, desmat: 12.5 })).toMatchObject({ desmat: { texto: '12,5 ha', detalhe: '1 alerta do DETER' }, focos: { texto: '3' } })
+  expect(dia('2026-12-28', { focos: 1 }).desmat.detalhe).toBe('O INPE ainda não publicou este dia')
+  expect(dia('2023-03-10').desmat.detalhe).toBe('Por dia, só desde 08/2024')
+  expect(dia('2023-03-10').focos).toMatchObject({ texto: '—', detalhe: 'Antes de 2026, só de 01/07 a 04/11' })
+  expect(dia('2026-12-29', { focos: 0 }).focos.detalhe).toBe('Até agora, hoje')
+  expect(dia('2026-12-10', {}, { erro: true }).focos.detalhe).toBe('Não foi possível consultar')
+})
 
-async function descrever(page, ano) {
-  return page.evaluate(({ ano, FOCOS, PRODES, HOJE }) => {
-    const f = tlIndexarPorAno(FOCOS), p = tlIndexarPorAno(PRODES);
-    return tlDescreverAno(ano, f[ano], p[ano], new Date(HOJE));
-  }, { ano, FOCOS, PRODES, HOJE });
-}
-
-test('ano fechado com os dois dados: números vêm do banco', async ({ page }) => {
-  await carregar(page);
-  const d = await descrever(page, 2024);
-  expect(d.focosN).toBe(47805);
-  expect(d.desmatN).toBe(5699);
-  expect(d.areaHa).toBe(41135);
-  expect(d.avisos.join(' ')).toContain('01/07/2024 a 04/11/2024');
-  expect(d.avisos.join(' ')).not.toMatch(/parcia/i);
-});
-
-test('2025 sem focos no sistema: diz isso, e mostra o PRODES que existe', async ({ page }) => {
-  await carregar(page);
-  const d = await descrever(page, 2025);
-  expect(d.focosN).toBeNull();
-  expect(d.avisos.join(' ')).toContain('Sem registro de focos para 2025');
-  expect(d.desmatN).toBe(5096);
-  expect(d.areaHa).toBe(27546);
-});
-
-test('ano corrente: focos parciais com período, PRODES "ainda não publicado"', async ({ page }) => {
-  await carregar(page);
-  const d = await descrever(page, 2026);
-  expect(d.focosN).toBe(1660);
-  const txt = d.avisos.join(' ');
-  expect(txt).toContain('Focos parciais de 2026');
-  expect(txt).toContain('03/07/2026 a 23/09/2026');
-  expect(d.desmatN).toBeNull();
-  expect(d.areaHa).toBeNull();
-  expect(txt).toContain('PRODES 2026 ainda não publicado');
-});
-
-test('antes de 2008: aviso de início do PRODES anual', async ({ page }) => {
-  await carregar(page);
-  const d = await descrever(page, 2005);
-  expect(d.avisos.join(' ')).toContain('PRODES anual disponível a partir de 2008');
-});
-
-test('fail-open: resumo vazio ou nulo não quebra', async ({ page }) => {
-  await carregar(page);
-  const d = await page.evaluate(() => {
-    const f = tlIndexarPorAno(null), p = tlIndexarPorAno(undefined);
-    return tlDescreverAno(2024, f[2024], p[2024]);
-  });
-  expect(d.focosN).toBeNull();
-  expect(d.desmatN).toBeNull();
-  expect(d.avisos.length).toBe(2);
-});
+test('séries e barras: sem dado é null e sai sombreado; o centro da barra segue a régua', () => {
+  const s = M.tlSerieAnos(2001, 2026, { focos: F, prodes: P }, HOJE)
+  expect(s).toHaveLength(26)
+  expect(s[23]).toMatchObject({ chave: 2024, desmat: 41135, focos: 47805, antigo: false }); expect(s[25]).toMatchObject({ desmat: null, focos: 1660, aberto: true }); expect(s[9].antigo).toBe(true)
+  const h = M.tlBarrasHTML(s, 'desmat', x => x.rotulo).split('</span>')
+  expect(h[0]).toContain('tl-nulo'); expect(h[0]).not.toContain('<i'); expect(h[23]).toContain('height:100.0%')
+  expect(h[23]).toContain(`left:${+(23 / 25 * 100).toFixed(3)}%`)
+  expect(M.tlMarcas(s, 'anos').map(m => m.texto)).toEqual(['2001', '2005', '2010', '2015', '2020', '2026'])
+  const d = M.tlSerieDias('2026-12-01', '2026-12-05', [['2026-12-01', 0, null, null], ['2026-12-03', 4, 2, 31.5]])
+  expect(d.map(x => x.focos)).toEqual([0, null, 4, null, null]); expect(d[2]).toMatchObject({ rotulo: '03/12/2026', alertas: 2, desmat: 31.5 })
+  expect(M.tlBarrasHTML(d, 'focos', () => '').split('</span>')[0]).toContain('height:0%')       // zero não é sombreado
+  expect(M.tlSerieAnos(2001, 2003, null).every(x => x.focos === null && x.desmat === null)).toBe(true)
+})

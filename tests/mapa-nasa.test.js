@@ -1,13 +1,12 @@
-// Imagem do dia da NASA e imagens da Linha do Tempo no Mapa das UCs (js/mapa-camadas.js, pages/mapa.html).
+// Imagem do dia da NASA no Mapa das UCs (js/mapa-camadas.js). A Linha do Tempo é conferida em tests/mapa-tempo.test.js.
 // Página real, banco e servidores de imagem falsos.
 //
 // O QUE ESTE TESTE TRAVA:
 //  - o endereço leva o nível da grade (sem ele a NASA devolve erro 400 e nada aparecia);
 //  - satélite aposentado ou sem imagem no dia passa a vez ao seguinte, e um quadro perdido não troca de satélite;
-//  - sem imagem nenhuma, a tela diz; o painel reaberto mostra o que está no mapa;
-//  - na Linha do Tempo, ano antigo usa o mosaico do INPE, e o dia conta os focos do próprio dia, nunca zero por falta de resposta.
+//  - sem imagem nenhuma, a tela diz; o painel reaberto mostra o que está no mapa.
 const { test, expect } = require('@playwright/test')
-const { abrirAlertas, alerta, foco, PONTO, dia } = require('./fixtures/mapa-alertas.js')
+const { abrirAlertas, dia } = require('./fixtures/mapa-alertas.js')
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
 
 // `responde(url)` diz se aquele quadro existe; guarda o que foi pedido
@@ -96,35 +95,6 @@ test('dia anterior e seguinte, limites, e o painel reaberto mostra o que está n
   await irPara(page, '1999-05-01'); await expect(page.locator('#nasa-dia')).toHaveValue('2000-02-24')
   await page.locator('#nasa-produto').selectOption('cor')
   await expect(page.locator('#nasa-nota')).toContainText('faixas pretas')
-})
-
-test('Linha do Tempo: ano antigo usa o mosaico do INPE, não a foto de um dia', async ({ page }) => {
-  const pedidos = await abrir(page)
-  await page.evaluate(() => { toggleTimeline(); document.getElementById('tl-slider').value = 2010 - TL_ANO_MIN; tlOnSlide() })
-  await expect.poll(() => pedidos.some(u => /temporal_mosaic_amz_biome/.test(u) && /2010-01-01/.test(decodeURIComponent(u)))).toBe(true)
-  await expect(page.locator('#tl-stat')).toContainText('Imagem anual do INPE, 30 m')
-  await expect(page.locator('#wg-status')).toContainText('Mosaico do INPE · 2010')
-  expect(pedidos.filter(u => /gibs/.test(u))).toEqual([])
-})
-
-// Focos ao meio-dia do Acre, `n` dias atrás
-const meioDia = (n, onde, sat) => { const f = foco('FIRMS', 0, onde, sat); f.data_hora = new Date(Date.parse(dia(n) + 'T17:00:00Z')).toISOString(); return f }
-
-test('Linha do Tempo por dia: conta os focos daquele dia, com um VIIRS só, mesmo fora do período dos Alertas', async ({ page }) => {
-  const pedidos = await abrir(page, undefined, { firms: [meioDia(25, PONTO.fora), meioDia(25, PONTO.federal), meioDia(25, PONTO.fora, 'N'), meioDia(24, PONTO.fora)], deter: [alerta('desmatamento', 'baixa', 12, 25, PONTO.fora)] })
-  await page.evaluate(() => { toggleTimeline(); tlSetModo('dias') })
-  await expect.poll(() => pedidos.some(u => /gibs/.test(u))).toBe(true)      // abre num dia que tem foto
-  await page.evaluate(n => { const s = document.getElementById('tl-slider'); s.value = Number(s.max) - n; tlOnSlide() }, 25)
-  const br = dia(25).split('-').reverse().join('/'), sat = dia(25) >= '2026-11-02' ? 2 : 1
-  await expect(page.locator('#tl-stat')).toHaveText(`${sat} ${sat === 1 ? 'foco' : 'focos'} de calor em ${br} · 1 alerta de desmatamento do DETER · Foto do dia da NASA, 250 m`)
-  expect(pedidos.some(u => u.includes(`/default/${dia(25)}/`))).toBe(true)
-})
-
-test('Linha do Tempo por dia: consulta que falha diz que falhou, nunca zero', async ({ page }) => {
-  await abrir(page, undefined, { falha: ['FIRMS'] })
-  await page.evaluate(() => { toggleTimeline(); tlSetModo('dias') })
-  await expect(page.locator('#tl-stat')).toContainText('Os focos não carregaram')
-  await expect(page.locator('#tlp-focos-n')).toHaveText('—')
 })
 
 test('folha impressa: a imagem da NASA entra, com a data na legenda', async ({ page }) => {

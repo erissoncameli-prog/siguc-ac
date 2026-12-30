@@ -26,8 +26,8 @@ async function abrir(page, context, { permitir = true, pos = { latitude: -10.0, 
   if (permitir) await context.grantPermissions(['geolocation'], { origin: BASE });
   await context.setGeolocation(pos);
   await page.addInitScript(() => {
-    window._rpcs = 0;
-    const mk = pend => { const f = function () {}; const p = new Proxy(f, { get(t, k) { if (k === 'then') return pend ? () => {} : r => r({ data: null, error: null }); if (k === 'auth') return mk(true); if (k === 'rpc') window._rpcs++; return mk(pend) }, apply() { return p } }); return p };
+    window._rpcs = 0;      // o sino de avisos consulta o banco por conta própria: não conta
+    const mk = pend => { const f = function () {}; const p = new Proxy(f, { get(t, k) { if (k === 'then') return pend ? () => {} : r => r({ data: null, error: null }); if (k === 'auth') return mk(true); if (k === 'rpc') return nome => { if (!/^sino_/.test(nome)) window._rpcs++; return mk(pend) }; return mk(pend) }, apply() { return p } }); return p };
     window.supabase = { createClient: () => mk(false) };
   });
   await page.route('**/cdn.jsdelivr.net/**', r => r.abort());
