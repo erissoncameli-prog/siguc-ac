@@ -188,7 +188,7 @@ function chmOutras(d, eu, agora = new Date()) {
   por('resolver', 'check', 'Está resolvido', p.resolver)
   por('parar', 'clock', 'Avisar que parou', p.parar)
   por('voltou', 'wrench', 'Registrar a volta do conserto', p.resolver && chmNoConserto(d).length > 0)
-  por('entregar', 'monitor', 'Escolher o equipamento', p.entregar)
+  por('entregar', 'monitor', chmSeparados(d).length ? 'Escolher mais um equipamento' : 'Escolher o equipamento', p.entregar)
   por('passar', 'swap', 'Passar para um colega', p.passar)
   por('ajustar', 'edit', 'Mudar assunto ou prioridade', p.ajustar)
   por('reabrir', 'refresh-cw', 'Reabrir', p.reabrir)

@@ -40,6 +40,7 @@ test.describe('regras (sem tela)', () => {
     expect(p({ ...V.entrega.escolher, parado: 'peca', parado_texto: 'Compra em andamento' }, P(15))).toEqual(['entregar', 'retomar'])
     expect(p(V.entrega_pessoa.termo, P(4))).toEqual(['meus-bens', undefined])
     expect(C.chmPasso(V.entrega_pessoa.gestor, P(4), AGORA).texto).toBe('Seu equipamento está separado: Notebook Lenovo. Falta o gestor do patrimônio mandar o termo.')
+    expect(C.chmOutras(V.entrega.termo, P(15), AGORA).find(o => o.acao === 'entregar').rotulo).toBe('Escolher mais um equipamento')
     expect(C.chmPasso(V.entrega.recusado, P(15), AGORA).texto).toBe('Gilda recusou o termo de Notebook Lenovo: “Veio sem o carregador”')
   })
   test('quem pediu não recebe garantia, conserto nem dados do equipamento', () => {
