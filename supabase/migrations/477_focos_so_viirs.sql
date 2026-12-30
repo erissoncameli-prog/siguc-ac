@@ -1,4 +1,4 @@
--- 476_focos_so_viirs.sql (30/12/2026)
+-- 477_focos_so_viirs.sql (30/12/2026)
 -- Focos de calor: uma série só do VIIRS, ao lado do total (decisão do dono, 30/12/2026).
 --
 -- O MODIS vai acabar: o Terra parou em 01/12/2026 e a NASA prevê o fim do Aqua para setembro de 2027. O Aqua é de 15% a 20% dos

@@ -592,7 +592,7 @@ test('parecer FIRMS: a entrada do VIIRS (2012) nunca vira alta — comparações
   expect(r2.texto).toContain('média de 2008 a 2019');
 });
 
-// Só VIIRS (migration 476). O total segue sendo VIIRS + MODIS; a parte do VIIRS vem na mesma linha, em `viirs`.
+// Só VIIRS (migration 477). O total segue sendo VIIRS + MODIS; a parte do VIIRS vem na mesma linha, em `viirs`.
 test('fonte só VIIRS: troca o número em toda conta, não existe antes de 2012 e não mexe no total', async ({ page }) => {
   await carregar(page);
   const r = await page.evaluate(() => {

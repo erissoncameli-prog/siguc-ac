@@ -98,7 +98,7 @@ function pfdEscopoTipo(escopo) {
   return 'uc'
 }
 // Fontes de focos (f.fonte), uma por vez, nunca somadas. 'viirs' é a parte
-// do FIRMS vista pelo VIIRS (coluna `viirs`, migration 476): já está em
+// do FIRMS vista pelo VIIRS (coluna `viirs`, migration 477): já está em
 // `focos`, então as contas de baixo recebem a linha com o número trocado.
 const PFD_FONTES = { firms: 'FIRMS/NASA', viirs: 'FIRMS/NASA, só VIIRS', bdq: 'BDQueimadas/INPE' }
 const _pfdSoViirs = new WeakMap()

@@ -1,4 +1,4 @@
--- Migrations 471, 475 e 476. Cada "ok" é uma conferência; a primeira que falha para tudo.
+-- Migrations 471, 475 e 477. Cada "ok" é uma conferência; a primeira que falha para tudo.
 CREATE FUNCTION confere(nome text, tem anyelement, quer anyelement) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF tem IS DISTINCT FROM quer THEN RAISE EXCEPTION 'FALHOU: % (deu %, esperado %)', nome, tem, quer; END IF; RAISE NOTICE 'ok  %', nome; END $$;
 CREATE FUNCTION foco(l float8, q text, s text DEFAULT 'N20') RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_build_object('lat', l, 'lon', -68, 'data_hora', q, 'satelite', s, 'frp', 1.5, 'confianca', 'n') $$;

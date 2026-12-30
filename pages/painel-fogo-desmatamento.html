@@ -87,7 +87,7 @@ async function pfdCarregar() {
     // Taxa oficial do INPE (migration 361): só o card próprio; falhou, o
     // card some e o resto do painel segue.
     _pfdTudo(() => db.from('prodes_taxa_ano').select('uf,ano,km2,tipo,km2_estimado,divulgado_em').eq('uf', 'AC').order('ano')).catch(() => []),
-    // Dia em que o MODIS acabou (migration 476); vazio enquanto o Aqua funcionar.
+    // Dia em que o MODIS acabou (migration 477); vazio enquanto o Aqua funcionar.
     db.rpc('focos_modis_fim').then(r => typeof r.data === 'string' ? r.data : null, () => null),
   ])
   return { ucs, focosUcMes, focosResumo, prodesAno, prodesUcAno, bdqUcMes, bdqResumo, cobertura,
