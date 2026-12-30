@@ -25,6 +25,7 @@
 //             chave + ligado + alternar(on) quando a classe pode ser ligada e desligada pela legenda.
 //             Sem `ocultas`, só o que está desenhado; com `ocultas: true`, também as classes desmarcadas.
 //   camadas() camadas do Leaflet que a desenham (para enquadrar e ler feições)
+//   consultar true = imagem de servidor numa camada 'temporaria' que também responde ao clique ("Neste ponto")
 //   ordem     posição na lista (padrão: ordem de registro = ordem da legenda)
 // Família = função que devolve várias definições na hora (camadas enviadas pelo usuário).
 

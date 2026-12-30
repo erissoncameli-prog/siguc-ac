@@ -228,8 +228,21 @@ function mapaInpeMosaicoAnos() {
 // = camada do acumulado até 2007; { ate:N } = TUDO o que foi desmatado até
 // o ano N (acumulado 2007 + anuais <= N, CQL por camada separado por ';').
 // Mesma camada que prodes_resumo_ano lê.
+// O pedido leva sempre o período: sem ele, o INPE desenha só até o ano que ele deixou como padrão (2024 em 12/2026),
+// e o ano mais novo, já publicado, saía em branco.
+// `cor` repinta o desenho numa cor só, a da legenda: o INPE dá um amarelo claro diferente a cada ano, que some no satélite.
+const MAPA_PRODES_PERIODO = '2007-01-01/2100-01-01';
+function _mapaTinta(cor) {
+  const id = 'mapa-tinta-' + String(cor).replace(/[^0-9a-z]/gi, '');
+  if (!document.getElementById(id)) {
+    const e = document.createElement('div');
+    e.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood flood-color="${cor}"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg><style>.${id} img.leaflet-tile{filter:url(#${id})}</style>`;
+    document.body.append(...e.childNodes);
+  }
+  return id;
+}
 const MAPA_PRODES_WMS = 'https://terrabrasilis.dpi.inpe.br/geoserver/prodes-amazon-nb/wms';
-function mapaProdesLayer(L, { ano, ate, acumulado, opacidade, ...extra } = {}) {
+function mapaProdesLayer(L, { ano, ate, acumulado, opacidade, cor, ...extra } = {}) {
   const o = {
     layers: acumulado ? 'prodes-amazon-nb:accumulated_deforestation_2007_biome'
                       : 'prodes-amazon-nb:yearly_deforestation_biome',
@@ -237,6 +250,7 @@ function mapaProdesLayer(L, { ano, ate, acumulado, opacidade, ...extra } = {}) {
     attribution: acumulado ? 'PRODES/INPE Acumulado' : 'PRODES/INPE',
     opacity: (opacidade ?? 70) / 100,
     maxZoom: 22, maxNativeZoom: 15,
+    ...(acumulado ? {} : { time: MAPA_PRODES_PERIODO }),
     ...extra,
   };
   if (ate) {
@@ -244,7 +258,10 @@ function mapaProdesLayer(L, { ano, ate, acumulado, opacidade, ...extra } = {}) {
     o.CQL_FILTER = `INCLUDE;year<=${Number(ate)}`;
     o.attribution = 'PRODES/INPE';
   } else if (ano && !acumulado) o.CQL_FILTER = `year=${ano}`;
-  return L.tileLayer.wms(MAPA_PRODES_WMS, o);
+  const camada = L.tileLayer.wms(MAPA_PRODES_WMS, o);
+  // depois de criada: o que vai nas opções do WMS vira parte do endereço
+  if (cor) { camada.options.className = _mapaTinta(cor); camada.options.tinta = cor; }      // `tinta` é lida pela folha impressa (js/mapa-folha.js)
+  return camada;
 }
 
 // ── MapBiomas — uso e cobertura do solo POR ANO (Coleção 11) ────────

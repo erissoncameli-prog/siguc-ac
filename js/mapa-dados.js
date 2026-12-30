@@ -194,7 +194,7 @@ function _wdTesteNoPonto(latlng) {
 function _wdConsultarServidores(latlng, sessao) {
   const m = _wd.mapa, p = m.latLngToContainerPoint(latlng), r = 5
   const sw = m.containerPointToLatLng([p.x - r, p.y + r]), ne = m.containerPointToLatLng([p.x + r, p.y - r])
-  MapaCatalogo.lista({ ligadas: true }).filter(d => d.tipo === 'imagem').forEach(d => {
+  MapaCatalogo.lista({ ligadas: true }).filter(d => d.tipo === 'imagem' || d.consultar).forEach(d => {
     ;(MapaCatalogo.camadasLeaflet(d.id) || []).filter(l => L.TileLayer.WMS && l instanceof L.TileLayer.WMS).forEach(l => {
       const w = l.wmsParams || {}
       const q = new URLSearchParams()

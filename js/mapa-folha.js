@@ -151,7 +151,8 @@ function _folImg(url) {
 }
 // v em mm; ppm = pixels por mm da imagem. fonte(x,y,z) → endereço do ladrilho.
 // Devolve dataURL ou null (nenhum ladrilho, ou o servidor não liberou a leitura).
-async function folQuadroTiles(v, fonte, { maxZ = 18, cor = null, formato = 'image/jpeg', ppm = 6 } = {}) {
+// `tinta`: repinta o que veio numa cor só, como a camada faz na tela
+async function folQuadroTiles(v, fonte, { maxZ = 18, cor = null, tinta = null, formato = 'image/jpeg', ppm = 6 } = {}) {
   const W = Math.round(v.W * ppm), H = Math.round(v.H * ppm)
   let z = Math.ceil(Math.log2(W / (v.dx * 256)))
   z = Math.max(2, Math.min(maxZ, z))
@@ -176,6 +177,7 @@ async function folQuadroTiles(v, fonte, { maxZ = 18, cor = null, formato = 'imag
     ctx.drawImage(img, a, b, w + 0.6, h + 0.6)
   }
   if (!ok) return null
+  if (tinta) { ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = tinta; ctx.fillRect(0, 0, W, H) }
   try { return cv.toDataURL(formato, 0.84) } catch (e) { return null }   // sem CORS: canvas contaminado
 }
 function folFonteUrl(modelo, sub = ['a', 'b', 'c']) {
@@ -271,7 +273,8 @@ function folLerMapa(bbox, { mapa } = {}) {
   const dentro = l => { try { return l.getBounds ? b.intersects(l.getBounds()) : b.contains(l.getLatLng()) } catch (e) { return false } }
   MapaCatalogo.lista({ ligadas: true }).forEach(def => {
     const camadas = MapaCatalogo.camadasLeaflet(def.id)
-    if (def.tipo === 'imagem') {
+    // temporária feita só de imagem (a foto e o PRODES da Linha do Tempo) entra como imagem
+    if (def.tipo === 'imagem' || (def.tipo === 'temporaria' && camadas.length && camadas.every(l => l instanceof L.TileLayer))) {
       camadas.forEach(l => { if (l instanceof L.TileLayer && (l.options.opacity ?? 1) > 0) out.imagens.push({ def, camada: l }) })
       return
     }
@@ -582,7 +585,7 @@ async function folMontar(opts) {
   if (opts.comImagens !== false) {
     for (const im of lido.imagens) {
       let url = null
-      try { url = await folQuadroTiles(v, folFonteLeaflet(im.camada), { maxZ: im.camada.options.maxNativeZoom ?? im.camada.options.maxZoom ?? 18, formato: 'image/png' }) } catch (e) {}
+      try { url = await folQuadroTiles(v, folFonteLeaflet(im.camada), { maxZ: im.camada.options.maxNativeZoom ?? im.camada.options.maxZoom ?? 18, tinta: im.camada.options.tinta, formato: 'image/png' }) } catch (e) {}
       if (url) { imgsSvg.push(`<image href="${url}" x="${_folF(mx0)}" y="${_folF(my0)}" width="${_folF(mw)}" height="${_folF(mh)}" preserveAspectRatio="none" opacity="${im.camada.options.opacity ?? 1}"/>`); if (!imagensOk.includes(im.def)) imagensOk.push(im.def) }
       else avisos.push(`${im.def.nome} não entrou na folha (o servidor não liberou a imagem para impressão).`)
     }

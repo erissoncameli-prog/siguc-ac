@@ -30,10 +30,7 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
 .wg #cart-imgdata-ctrl, .wg #cart-info-strip { display: none !important; }
 /* Painéis que moram dentro do mapa: andam com a gaveta e ficam acima da barra de status */
 .wg #acre-editor { top: 54px; left: var(--wg-esq); }
-.wg #tl-fab { top: 54px; left: calc(var(--wg-esq) + 44px); transition: left .2s ease; }
 .wg #auto-badge { top: auto; right: auto; bottom: calc(var(--wg-status) + 10px); left: calc(var(--wg-esq) + (100% - var(--wg-esq) - var(--wg-dir)) / 2); transform: translateX(-50%); }
-.wg #timeline-bar { left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); bottom: calc(var(--wg-status) + 10px); width: min(820px, calc(100% - var(--wg-esq) - 12px)); }
-.wg #tl-painel { top: 54px; left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); }
 .wg .cmp-painel { left: calc(var(--wg-esq) + (100% - var(--wg-esq)) / 2); bottom: calc(var(--wg-status) + 10px); width: min(560px, calc(100% - var(--wg-esq) - 12px)); }
 
 /* ── Superfícies flutuantes ── */
@@ -200,15 +197,14 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
   .wg .leaflet-top { top: 56px; }
   .wg-busca { flex: 1; }
   .wg-busca kbd { display: none; }
-  .wg #tl-fab { left: calc(var(--wg-m) + 44px); }
-  .wg #timeline-bar, .wg .cmp-painel { left: 50%; width: calc(100% - 12px); }
+  .wg .cmp-painel { left: 50%; width: calc(100% - 12px); }
   .wg #auto-badge { left: 50%; }
 }
 /* ── Etapa 2: "Neste ponto" (direita), tabela de atributos (embaixo), vistas (js/mapa-dados.js, js/mapa-vista.js) ── */
 .wg { --wg-det: 344px; --wg-dir: var(--wg-m); --wg-tab-h: min(300px, 40%); }
 .wg.wg-det-aberto { --wg-dir: calc(var(--wg-det) + var(--wg-m) * 2); }
 .wg.wg-det-aberto .leaflet-right { right: calc(var(--wg-det) + var(--wg-m)); }
-.wg.wg-tab-aberta .leaflet-bottom, .wg.wg-tab-aberta #timeline-bar, .wg.wg-tab-aberta .cmp-painel, .wg.wg-tab-aberta #auto-badge { bottom: calc(var(--wg-status) + var(--wg-tab-h) + 20px); }
+.wg.wg-tab-aberta .leaflet-bottom, .wg.wg-tab-aberta .cmp-painel, .wg.wg-tab-aberta #auto-badge { bottom: calc(var(--wg-status) + var(--wg-tab-h) + 20px); }
 .wg-detalhes, .wg-tabela, .wt-menu { background: var(--sup); color: var(--txt); border: 1px solid var(--lin); box-shadow: 0 6px 22px rgba(10, 24, 16, .16); }
 
 .wg-detalhes { position: absolute; z-index: 12; right: var(--wg-m); top: 54px; bottom: calc(var(--wg-status) + var(--wg-m)); width: var(--wg-det); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; box-sizing: border-box; animation: wg-entra-dir .18s ease; }
@@ -298,7 +294,7 @@ body.mesa .page-body:has(.mapa-wrapper) > :not(.mapa-wrapper) { flex-shrink: 0; 
 
 @media (prefers-reduced-motion: reduce) {
   .wg-gaveta { animation: none; }
-  .wg .leaflet-top.leaflet-left, .wg .leaflet-bottom.leaflet-left, .wg-topo, .wg #tl-fab { transition: none; }
+  .wg .leaflet-top.leaflet-left, .wg .leaflet-bottom.leaflet-left, .wg-topo { transition: none; }
 }
 /* O botão "?" da ajuda (se houver) não cobre a barra de status nem o trilho do celular */
 body:has(.wg) #ajuda-btn { bottom: calc(26px + 14px); }

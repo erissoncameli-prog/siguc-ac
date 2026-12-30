@@ -1,75 +1,88 @@
-// ── Linha do tempo do Mapa das UCs · dados por ano ───────────────
-// Fonte única do que a linha do tempo (pages/mapa.html, modo "Anos")
-// mostra para cada ano: de onde vêm os focos, os totais do painel e o
-// aviso quando o dado é parcial ou ainda não existe.
+// ── Mapa das UCs · Linha do Tempo: o que se diz de cada ano e de cada dia ──
+// Funções puras (sem Leaflet nem Supabase), testadas em tests/mapa-linha-tempo.test.js. A tela é js/mapa-linha-tempo-tela.js.
 //
-// Antes os totais eram constantes no código (TL_FOCOS_ANO /
-// TL_PRODES_ANO), paradas em 2024 — e o slider, que vai até o ano
-// corrente, mostrava 2025/2026 vazios sem explicar por quê. Os totais
-// agora vêm do banco (migration 340): focos_resumo_ano (lido de
-// vw_focos_linha_tempo, a definição única de "foco da linha do tempo")
-// e prodes_resumo_ano (WFS do INPE, atualizado por pg_cron).
-//
-// Funções puras (sem Leaflet, sem Supabase) — testadas em
-// tests/mapa-linha-tempo.test.js.
+// Regra: o que o Sigabio não tem sai como "—" com o motivo, nunca como zero; consulta que falhou diz que falhou.
+//   anos  focos_resumo_ano (temporada de fogo, 1º/07 a 04/11) e prodes_resumo_ano (ano do INPE, de agosto a julho)
+//   dias  mapa_tempo_dias (migration 474): focos do dia e alertas do DETER
 
-// A série é da TEMPORADA DE FOGO (1º/jul a 4/nov), não do ano inteiro —
-// sempre foi (scripts/importar_focos_calor.py, MESES_FOGO), e o diário
-// é recortado na mesma janela (migration 341) para os anos baterem.
-const TL_ORIGEM_ROTULO = {
-  serie_historica: 'temporada de fogo · satélites MODIS + VIIRS',
-  firms_diario:    'temporada de fogo · registro diário FIRMS, satélites MODIS + VIIRS',
-}
+const TL_PRODES_DESDE = 2008     // antes disso o INPE só publicou o acumulado até 2007
+const TL_VIIRS_DESDE = 2012      // o VIIRS vê muito mais focos pequenos: a contagem de antes não se compara com a de depois
+const TL_DETER_DESDE = '2024-08-01', TL_FOCO_DIA_DESDE = '2026-01-01'      // as mesmas datas da migration 474
 
-function _tlFmtDataCurta(iso) {
-  if (!iso) return ''
-  const [a, m, d] = String(iso).slice(0, 10).split('-')
-  return `${d}/${m}/${a}`
-}
+const _tlN = (v, casas = 0) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: casas })
+const _tlQtd = (n, um, varios) => `${_tlN(n)} ${Number(n) === 1 ? um : varios}`
+const _tlDM = iso => String(iso || '').slice(5, 10).split('-').reverse().join('/')
+const tlDiaBR = iso => String(iso || '').slice(0, 10).split('-').reverse().join('/')
 
-// Linhas do banco → { ano: linha }. Aceita null/erro (fail-open: sem
-// resumo, a tela só mostra "—", nunca quebra).
+// Linhas do banco → { ano: linha }
 function tlIndexarPorAno(linhas) {
   const idx = {}
   ;(linhas || []).forEach(l => { if (l && l.ano != null) idx[Number(l.ano)] = l })
   return idx
 }
 
-// Descreve um ano para o painel e a linha de status.
-//   focos  = linha de focos_resumo_ano (ou undefined)
-//   prodes = linha de prodes_resumo_ano (ou undefined)
-// Devolve { focosN, desmatN, areaHa, avisos[] } — null = sem dado.
-function tlDescreverAno(ano, focos, prodes, hoje) {
-  const agora = hoje instanceof Date ? hoje : new Date()
-  const anoAtual = agora.getFullYear()
+// A temporada ainda não fechou: o número vai mudar
+const tlAnoAberto = (ano, hoje) => { const h = hoje instanceof Date ? hoje : new Date(); return ano === h.getFullYear() && h < new Date(ano, 10, 5) }
+
+// { desmat, focos: { n, texto, detalhe }, avisos }; n null = sem dado, e `detalhe` diz por quê
+function tlDescreverAno(ano, focos, prodes, { hoje, erroFocos, erroProdes } = {}) {
   const avisos = []
-
-  let focosN = null
+  let d, f
+  if (prodes) d = { n: Number(prodes.area_ha), texto: _tlN(prodes.area_ha) + ' ha', detalhe: `${_tlQtd(prodes.poligonos, 'área', 'áreas')}, 08/${ano - 1} a 07/${ano}` }
+  else d = { n: null, texto: '—', detalhe: erroProdes ? 'Não foi possível consultar' : ano < TL_PRODES_DESDE ? `O INPE conta por ano desde ${TL_PRODES_DESDE}` : 'O INPE ainda não publicou' }
   if (focos) {
-    focosN = Number(focos.focos)
-    const origem = TL_ORIGEM_ROTULO[focos.origem] || focos.origem
-    const periodo = `${_tlFmtDataCurta(focos.periodo_ini)} a ${_tlFmtDataCurta(focos.periodo_fim)}`
-    avisos.push(ano >= anoAtual
-      ? `Focos parciais de ${ano} (${periodo}, ${origem})`
-      : `Focos de ${periodo} (${origem})`)
-  } else {
-    avisos.push(`Sem registro de focos para ${ano} no sistema`)
-  }
-
-  let desmatN = null, areaHa = null
-  if (prodes) {
-    desmatN = Number(prodes.poligonos)
-    areaHa = Math.round(Number(prodes.area_ha))
-  } else if (ano < 2008) {
-    avisos.push('PRODES anual disponível a partir de 2008')
-  } else {
-    avisos.push(`PRODES ${ano} ainda não publicado pelo INPE (o dado anual costuma sair no fim do ano)`)
-  }
-
-  return { focosN, desmatN, areaHa, avisos }
+    const aberto = tlAnoAberto(ano, hoje)
+    f = { n: Number(focos.focos), texto: _tlN(focos.focos), detalhe: aberto ? `Temporada em curso, até ${_tlDM(focos.periodo_fim)}` : 'Temporada de 01/07 a 04/11' }
+    if (ano < TL_VIIRS_DESDE) avisos.push(`Até ${TL_VIIRS_DESDE - 1} havia menos satélites: não compare os focos com os de ${TL_VIIRS_DESDE} em diante.`)
+  } else f = { n: null, texto: '—', detalhe: erroFocos ? 'Não foi possível consultar' : 'Sem registro neste ano' }
+  return { desmat: d, focos: f, avisos }
 }
 
-if (typeof window !== 'undefined') {
-  window.tlIndexarPorAno = tlIndexarPorAno
-  window.tlDescreverAno = tlDescreverAno
+// s = { chave: 'AAAA-MM-DD', focos, alertas, desmat (hectares) }; `erro` = a consulta do período falhou
+function tlDescreverDia(s, { hoje, erro } = {}) {
+  const dia = s.chave, h = hoje || new Date().toLocaleDateString('en-CA', { timeZone: 'America/Rio_Branco' })
+  const d = s.alertas == null ? { n: null, texto: '—', detalhe: erro ? 'Não foi possível consultar' : dia < TL_DETER_DESDE ? 'Por dia, só desde 08/2024' : 'O INPE ainda não publicou este dia' }
+    : { n: Number(s.desmat || 0), texto: _tlN(s.desmat || 0, 1) + ' ha', detalhe: s.alertas ? _tlQtd(s.alertas, 'alerta do DETER', 'alertas do DETER') : 'Nenhum alerta do DETER' }
+  const f = s.focos == null ? { n: null, texto: '—', detalhe: erro ? 'Não foi possível consultar' : dia < TL_FOCO_DIA_DESDE ? 'Antes de 2026, só de 01/07 a 04/11' : 'Sem registro neste dia' }
+    : { n: Number(s.focos), texto: _tlN(s.focos), detalhe: dia === h ? 'Até agora, hoje' : s.focos ? 'Neste dia, no Acre' : 'Nenhum neste dia' }
+  return { desmat: d, focos: f, avisos: [] }
 }
+
+// ── As duas séries, no formato das barras: [{ chave, rotulo, desmat, focos, … }] ──
+function tlSerieAnos(min, max, resumo, hoje) {
+  return Array.from({ length: max - min + 1 }, (_, i) => {
+    const ano = min + i, p = resumo?.prodes?.[ano], f = resumo?.focos?.[ano]
+    return { chave: ano, rotulo: String(ano), desmat: p ? Number(p.area_ha) : null, focos: f ? Number(f.focos) : null, aberto: !!f && tlAnoAberto(ano, hoje), antigo: ano < TL_VIIRS_DESDE }
+  })
+}
+// `linhas` = resposta de mapa_tempo_dias; sem ela, os dias do período saem todos sem dado
+function tlSerieDias(de, ate, linhas) {
+  const v = new Map((linhas || []).map(l => [l[0], l])), out = []
+  for (let t = Date.parse(de + 'T12:00:00Z'); t <= Date.parse(ate + 'T12:00:00Z'); t += 864e5) {
+    const dia = new Date(t).toISOString().slice(0, 10), l = v.get(dia) || []
+    out.push({ chave: dia, rotulo: tlDiaBR(dia), focos: l[1] ?? null, alertas: l[2] ?? null, desmat: l[3] ?? null })
+  }
+  return out
+}
+
+// Escolha dos rótulos da régua: pontas e, no meio, os anos redondos ou quatro divisões do período
+function tlMarcas(serie, modo) {
+  const n = serie.length, ult = n - 1
+  if (n < 2) return serie.map((s, i) => ({ i, texto: s.rotulo }))
+  const idx = modo === 'anos' ? serie.map((s, i) => i).filter(i => i === 0 || i === ult || (serie[i].chave % 5 === 0 && i > 2 && ult - i > 2))
+    : [...new Set([0, 1, 2, 3, 4].map(k => Math.round(k * ult / 4)))]
+  return idx.map(i => ({ i, texto: modo === 'anos' ? serie[i].rotulo : _tlDM(serie[i].chave) }))
+}
+
+// Barras de uma série (`campo` = 'desmat' | 'focos'). O centro da barra i fica em i/(n−1), o mesmo lugar da bolinha da régua.
+// Trecho sem dado sai sombreado (`tl-nulo`), para não parecer zero. `ler(s)` = o texto de cada barra ao passar o mouse.
+function tlBarrasHTML(serie, campo, ler) {
+  const n = serie.length, max = Math.max(...serie.map(s => s[campo] || 0), 0), passo = n > 1 ? 100 / (n - 1) : 100
+  return serie.map((s, i) => {
+    const v = s[campo], cls = ['tl-c', v == null && 'tl-nulo', campo === 'focos' && s.antigo && 'tl-antigo', campo === 'focos' && s.aberto && 'tl-aberto'].filter(Boolean).join(' ')
+    const alt = v == null ? 0 : max ? v / max * 100 : 0
+    return `<span class="${cls}" style="left:${n > 1 ? +(i * passo).toFixed(3) : 50}%;width:${+passo.toFixed(3)}%" title="${ler(s)}">${v == null ? '' : `<i style="height:${v ? Math.max(alt, 4).toFixed(1) : 0}%"></i>`}</span>`
+  }).join('')
+}
+
+if (typeof window !== 'undefined') Object.assign(window, { tlIndexarPorAno, tlDescreverAno, tlDescreverDia, tlSerieAnos, tlSerieDias, tlMarcas, tlBarrasHTML, tlDiaBR })

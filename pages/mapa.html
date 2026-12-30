@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="../css/mapa-webgis.css">
 <link rel="stylesheet" href="../css/mapa-projetos.css">
 <link rel="stylesheet" href="../css/mapa-car-painel.css">
+<link rel="stylesheet" href="../css/mapa-linha-tempo.css">
 <link rel="stylesheet" href="../css/mapa-folha.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/observability.js"></script>
@@ -52,6 +53,7 @@
 <script src="../js/mapa-uc-tipos.js"></script>
 <script src="../js/mapa-assentamentos.js"></script>
 <script src="../js/mapa-linha-tempo.js"></script>
+<script src="../js/mapa-linha-tempo-tela.js"></script>
 <script src="../js/mapa-camadas.js"></script>
 <script src="../js/mapa-medicao.js"></script>
 <script src="../js/mapa-gps.js"></script>
@@ -138,8 +140,8 @@ const VEG_LAYERS = {
   mapbiomas: { layer:null, make(op){ return mapaMapbiomasLayer(L, { opacidade: op }); } },
   // PRODES, Planet e Sentinel: fábricas únicas em js/mapa-camadas.js (as
   // mesmas da linha do tempo e da comparação de imagens).
-  prodes:    { layer:null, make(op){ return mapaProdesLayer(L, { opacidade: op }); } },
-  prodes_hist:{ layer:null, make(op){ return mapaProdesLayer(L, { acumulado: true, opacidade: op }); } },
+  prodes:    { layer:null, make(op){ return mapaProdesLayer(L, { opacidade: op, cor: '#dc2626' }); } },
+  prodes_hist:{ layer:null, make(op){ return mapaProdesLayer(L, { acumulado: true, opacidade: op, cor: '#b45309' }); } },
   // Hidrografia oficial IBGE (BC250, GeoServer CCAR). Renderiza como imagem
   // (img-src https: já liberado). Se o nome da camada mudar, ajuste HIDRO_WMS_*.
   hidrografia:{ layer:null, make(op){ return L.tileLayer.wms(HIDRO_WMS_URL,{layers:HIDRO_WMS_LAYERS,format:'image/png',transparent:true,version:'1.1.1',attribution:'Hidrografia · IBGE (BC250)',opacity:op/100,maxZoom:22,maxNativeZoom:16,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}); } },
@@ -406,75 +408,15 @@ function renderPagina(){
       <!-- MAPA -->
       <div id="mapa" style="position:relative">
 
-        <!-- Botão flutuante: Linha do Tempo -->
-        <button id="tl-fab" onclick="toggleTimeline()" title="Linha do tempo — focos e cobertura por data">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-          <span>Linha do Tempo</span>
-        </button>
+        <!-- Linha do Tempo: js/mapa-linha-tempo-tela.js -->
+        <button type="button" id="tl-fab" onclick="toggleTimeline()" aria-pressed="false" title="Ver o mapa ano a ano ou dia a dia">${bico('clock')}<span>Linha do Tempo</span></button>
+        <section id="timeline-bar" class="tl" aria-label="Linha do tempo" hidden></section>
 
         <!-- Selo de auto-atualização (aparece com Alertas e Focos ligado) -->
         <div id="auto-badge" style="display:none">
           <span class="auto-pulse" id="auto-pulse"></span>
           <span id="auto-lbl">Atualizado agora</span>
           <span class="auto-sw" id="auto-sw" onclick="toggleAutoRefresh()" title="Auto-atualizar focos/alertas"></span>
-        </div>
-
-        <!-- Painel grande de destaque (indicadores da linha do tempo) -->
-        <div id="tl-painel" style="display:none">
-          <div class="tlp-card">
-            <div class="tlp-data"><span id="tlp-cap">Ano</span><strong id="tlp-val">—</strong></div>
-            <div class="tlp-metricas">
-              <div class="tlp-m" id="tlp-box-desmat">
-                <div class="tlp-ic">🌳</div>
-                <div><div class="tlp-num" id="tlp-desmat-n" data-v="0">—</div><div class="tlp-lbl">desmatamentos</div></div>
-              </div>
-              <div class="tlp-m" id="tlp-box-area">
-                <div class="tlp-ic">📐</div>
-                <div><div class="tlp-num" id="tlp-area-n" data-v="0">—</div><div class="tlp-lbl">hectares</div></div>
-              </div>
-              <div class="tlp-m" id="tlp-box-focos">
-                <div class="tlp-ic">🔥</div>
-                <div><div class="tlp-num" id="tlp-focos-n" data-v="0">—</div><div class="tlp-lbl">focos de calor</div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Linha do tempo -->
-        <div id="timeline-bar" style="display:none">
-          <div id="tl-drag-handle" title="Arrastar · duplo clique para redefinir posição"><svg width="28" height="10" viewBox="0 0 28 10" fill="currentColor"><circle cx="9" cy="3" r="1.3"/><circle cx="14" cy="3" r="1.3"/><circle cx="19" cy="3" r="1.3"/><circle cx="9" cy="7" r="1.3"/><circle cx="14" cy="7" r="1.3"/><circle cx="19" cy="7" r="1.3"/></svg></div>
-          <div class="tl-top">
-            <div class="tl-modo">
-              <button class="on" id="tl-m-anos" onclick="tlSetModo('anos')">Anos</button>
-              <button id="tl-m-dias" onclick="tlSetModo('dias')">Dias</button>
-            </div>
-            <div class="tl-filtro">
-              <button class="on" id="tl-f-ambos" onclick="tlSetFiltro('ambos')">Ambos</button>
-              <button id="tl-f-focos" onclick="tlSetFiltro('focos')">Focos</button>
-              <button id="tl-f-desmat" onclick="tlSetFiltro('desmat')">Desmate</button>
-            </div>
-            <button class="tl-play" id="tl-play" onclick="tlTogglePlay()" title="Reproduzir">
-              <svg id="tl-play-ic" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            </button>
-            <div class="tl-lbl"><small id="tl-cap">Ano</small><span id="tl-val">—</span></div>
-            <div class="tl-vel">Velocidade
-              <select id="tl-vel"><option value="1400">Lenta</option><option value="800" selected>Média</option><option value="400">Rápida</option></select>
-            </div>
-            <button class="tl-close" onclick="toggleTimeline()" title="Fechar linha do tempo">✕</button>
-          </div>
-          <div class="tl-periodo" id="tl-periodo" style="display:none">
-            <span class="tl-per-lbl">Período:</span>
-            <button data-dias="7"  onclick="tlSetDias(7)">7d</button>
-            <button data-dias="15" onclick="tlSetDias(15)">15d</button>
-            <button data-dias="30" class="on" onclick="tlSetDias(30)">30d</button>
-            <button data-dias="60" onclick="tlSetDias(60)">60d</button>
-            <button data-dias="90" onclick="tlSetDias(90)">90d</button>
-            <span class="tl-custom">ou <input type="date" id="tl-ini" onchange="tlCustomRange()"> a <input type="date" id="tl-fim" onchange="tlCustomRange()"></span>
-          </div>
-          <input type="range" id="tl-slider" min="0" max="23" value="23" oninput="tlOnSlide()">
-          <div class="tl-ticks" id="tl-ticks"></div>
-          <div class="tl-meses" id="tl-meses" style="display:none"></div>
-          <div class="tl-stat" id="tl-stat"></div>
         </div>
 
         <!-- Editor de delimitação do Acre -->
@@ -922,8 +864,8 @@ function iniciarMapa(){
     // Comparação nunca mexe no painel (decisão do usuário): só avisa o que ficou por baixo
     camadasPorBaixo: () => Object.entries(VEG_LAYERS).filter(([,c]) => c.layer && mapaL.hasLayer(c.layer)).map(([k]) => _CMP_ROTULO_VEG[k] || k),
     prodesAnos: async () => Object.keys((await _tlCarregarResumo()).prodes || {}).map(Number),
-    // a gaveta da moldura cobre o lado esquerdo da cortina: fecha ao comparar
-    aoAbrir: () => { if(typeof wgFechar === 'function') wgFechar(); },
+    // a gaveta cobre o lado esquerdo da cortina e a linha do tempo ocupa o mesmo lugar embaixo: fecham ao comparar
+    aoAbrir: () => { if(typeof wgFechar === 'function') wgFechar(); if(_tlAberta) toggleTimeline(); },
   });
   clusters = L.markerClusterGroup({ maxClusterRadius:40, disableClusteringAtZoom:14 });
   mapaL.addLayer(clusters);
@@ -932,11 +874,11 @@ function iniciarMapa(){
   mapaL.on('click', onMapaClick);
   lgmMontar();
   _iniciarLayerbar();
-  _iniciarDragTimeline();
   // Elementos cartográficos obrigatórios
   CART.init(mapaL);
   // Catálogo único de camadas (js/mapa-catalogo*.js): a legenda sai dele.
   mapaCatalogoRegistrar(mapaL);
+  tlMontarCatalogo();
   // Moldura WebGIS: trilho, gaveta, camadas ativas, busca e barra de status (js/mapa-webgis.js)
   if(typeof wgMontar === 'function') wgMontar(mapaL);
   // Painéis do imóvel do CAR e da zona de manejo (js/mapa-car-painel.js) — antes do "Neste ponto", que os vigia
@@ -1651,8 +1593,8 @@ function _atualizarLegendaMapa(){
   if(typeof lgmAtualizar === 'function') lgmAtualizar();
 
   // Rótulo fixo com a data da imagem de satélite ativa (a mais precisa primeiro).
-  if(_tlAberta && _tlImgLabel){
-    CART.imagemDataAtualizar(_tlImgLabel);
+  if(_tlAberta && _tl.rotulo){
+    CART.imagemDataAtualizar(_tl.rotulo);
   } else if(VEG_LAYERS.sentinel?.layer && _sentinelDataSel){
     const info = _sentinelDatas?.datas?.find(d=>d.data===_sentinelDataSel);
     const nuvem = info ? ` · nuvens ${info.nuvem.toFixed(0)}%` : '';
@@ -2087,372 +2029,6 @@ async function _autoTick() {
 }
 function toggleAutoRefresh() { _autoOn = !_autoOn; _autoCtrl() }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) _autoBadgeUpdate() })
-
-// ══════════════════════════════════════════════════════════════
-// LINHA DO TEMPO — focos + cobertura por data (dias) / ano (anos)
-// ══════════════════════════════════════════════════════════════
-let _tlAberta = false, _tlModo = 'anos', _tlPlaying = false, _tlTimer = null, _tlDeb = null
-let _tlFiltro = 'ambos', _tlDiasJanela = 30, _tlCustom = null
-const TL_ANO_MIN = 2001, TL_ANO_MAX = new Date().getFullYear()
-let _tlFocosLayer = null, _tlGibsLayer = null, _tlProdesLayer = null, _tlDeterLayer = null
-let _tlPlanetLayer = null      // imagem Planet/NICFI (alta resolução) da linha do tempo
-let _tlS2Layer = null          // imagem anual: Sentinel-2 (época seca, 10 m) ou, antes de 2017, mosaico do INPE
-let _tlImgLabel = null         // rótulo da imagem exibida (p/ CART.imagemDataAtualizar)
-let _tlAnoAtual = null         // ano selecionado no modo Anos
-let _tlDiaAtual = null         // dia selecionado no modo Dias
-const _tlMesSel = {}           // mês escolhido por ano (name do mosaico Planet)
-const _tlFocosCacheAno = {}
-
-// Totais por ano (Acre) — vêm do banco (migration 340), nunca de
-// constante no código: as antigas TL_FOCOS_ANO/TL_PRODES_ANO pararam em
-// 2024 e deixavam 2025/2026 vazios. Ver js/mapa-linha-tempo.js.
-let _tlResumo = null   // { focos: {ano: linha}, prodes: {ano: linha} }
-async function _tlCarregarResumo() {
-  if (_tlResumo) return _tlResumo
-  const [f, p] = await Promise.all([
-    db.from('focos_resumo_ano').select('ano,focos,origem,periodo_ini,periodo_fim'),
-    db.from('prodes_resumo_ano').select('ano,poligonos,area_ha'),
-  ])
-  if (f.error) console.warn('[linha do tempo] focos_resumo_ano:', f.error.message)
-  if (p.error) console.warn('[linha do tempo] prodes_resumo_ano:', p.error.message)
-  const r = { focos: tlIndexarPorAno(f.data), prodes: tlIndexarPorAno(p.data) }
-  // Só cacheia o que deu certo — falha de rede tenta de novo no próximo ano.
-  if (!f.error && !p.error) _tlResumo = r
-  return r
-}
-
-function toggleTimeline() {
-  _tlAberta = !_tlAberta
-  document.getElementById('timeline-bar').style.display = _tlAberta ? 'block' : 'none'
-  document.getElementById('tl-painel').style.display = _tlAberta ? 'block' : 'none'
-  document.getElementById('tl-fab')?.classList.toggle('ativo', _tlAberta)
-  if (_tlAberta) {
-    if (_focosNrtLayer) { mapaL.removeLayer(_focosNrtLayer); _focosNrtLayer = null }
-    if (_alertasLayer)  { mapaL.removeLayer(_alertasLayer);  _alertasLayer = null }
-    tlSetModo(_tlModo)
-  } else {
-    _tlStop(); _tlLimpar()
-    if (_alertasAtivo) { renderAlertasMapa(); renderFocosMapa() }
-  }
-  _autoCtrl()
-  _atualizarLegendaMapa()
-}
-
-function _tlLimpar() {
-  ;[_tlFocosLayer, _tlGibsLayer, _tlProdesLayer, _tlDeterLayer, _tlPlanetLayer, _tlS2Layer].forEach(l => { if (l) mapaL.removeLayer(l) })
-  _tlFocosLayer = _tlGibsLayer = _tlProdesLayer = _tlDeterLayer = _tlPlanetLayer = _tlS2Layer = null
-  _tlImgLabel = null
-  const tm = document.getElementById('tl-meses'); if (tm) tm.style.display = 'none'
-}
-
-const _mostraFocos  = () => _tlFiltro === 'ambos' || _tlFiltro === 'focos'
-const _mostraDesmat = () => _tlFiltro === 'ambos' || _tlFiltro === 'desmat'
-
-function tlSetFiltro(f) {
-  _tlFiltro = f
-  ;['ambos','focos','desmat'].forEach(x => document.getElementById('tl-f-'+x)?.classList.toggle('on', x === f))
-  tlOnSlide()
-}
-function tlSetDias(n) {
-  _tlDiasJanela = n; _tlCustom = null
-  document.querySelectorAll('.tl-periodo button[data-dias]').forEach(b => b.classList.toggle('on', +b.dataset.dias === n))
-  const i = document.getElementById('tl-ini'), f = document.getElementById('tl-fim'); if (i) i.value = ''; if (f) f.value = ''
-  if (_tlModo === 'dias') tlSetModo('dias')
-}
-function tlCustomRange() {
-  const ini = document.getElementById('tl-ini')?.value, fim = document.getElementById('tl-fim')?.value
-  if (!ini || !fim || ini > fim) return
-  _tlCustom = { ini, fim }
-  document.querySelectorAll('.tl-periodo button[data-dias]').forEach(b => b.classList.remove('on'))
-  tlSetModo('dias')
-}
-
-// Janela de dias selecionada (presets ou intervalo personalizado)
-function _tlDiasRange() {
-  if (_tlCustom) return { ini: new Date(_tlCustom.ini + 'T00:00:00'), fim: new Date(_tlCustom.fim + 'T00:00:00') }
-  const fim = new Date(); fim.setHours(0, 0, 0, 0)
-  const ini = new Date(fim); ini.setDate(ini.getDate() - _tlDiasJanela)
-  return { ini, fim }
-}
-function _tlDiasTotal() { const r = _tlDiasRange(); return Math.max(1, Math.round((r.fim - r.ini) / 86400000)) }
-function _tlDiaSel(v) { const d = new Date(_tlDiasRange().ini); d.setDate(d.getDate() + v); return d }
-
-function tlSetModo(m) {
-  _tlModo = m
-  document.getElementById('tl-m-anos').classList.toggle('on', m === 'anos')
-  document.getElementById('tl-m-dias').classList.toggle('on', m === 'dias')
-  document.getElementById('tl-periodo').style.display = m === 'dias' ? 'flex' : 'none'
-  const s = document.getElementById('tl-slider')
-  if (m === 'anos') {
-    s.min = 0; s.max = TL_ANO_MAX - TL_ANO_MIN; s.value = s.max
-    document.getElementById('tl-cap').textContent = 'Ano'
-    document.getElementById('tlp-cap').textContent = 'Ano'
-    document.getElementById('tl-ticks').innerHTML = `<span>${TL_ANO_MIN}</span><span>${Math.round((TL_ANO_MIN + TL_ANO_MAX) / 2)}</span><span>${TL_ANO_MAX}</span>`
-  } else {
-    const r = _tlDiasRange(), tot = _tlDiasTotal()
-    s.min = 0; s.max = tot; s.value = tot
-    if (tot > 1 && altDia(_tlDiaSel(tot).getTime() + 432e5) > mapaNasaUltimoDia()) s.value = tot - 1      // abre no último dia com foto
-    document.getElementById('tl-cap').textContent = 'Data'
-    document.getElementById('tlp-cap').textContent = 'Data'
-    const fmt = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
-    const meio = new Date(r.ini); meio.setDate(meio.getDate() + Math.round(tot / 2))
-    document.getElementById('tl-ticks').innerHTML = `<span>${fmt(r.ini)}</span><span>${fmt(meio)}</span><span>${fmt(r.fim)}</span>`
-  }
-  tlOnSlide()
-}
-
-function tlOnSlide() {
-  const v = +document.getElementById('tl-slider').value
-  let label
-  if (_tlModo === 'anos') label = String(TL_ANO_MIN + v)
-  else label = _tlDiaSel(v).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
-  document.getElementById('tl-val').textContent = label
-  document.getElementById('tlp-val').textContent = label
-  clearTimeout(_tlDeb)
-  _tlDeb = setTimeout(() => {
-    if (_tlModo === 'anos') _tlRenderAno(TL_ANO_MIN + v)
-    else _tlRenderDia(_tlDiaSel(v).toISOString().slice(0, 10))
-  }, 170)
-}
-
-function _tlSetGibs(dateStr) {
-  if (_tlGibsLayer) { mapaL.removeLayer(_tlGibsLayer); _tlGibsLayer = null }
-  _tlGibsLayer = mapaNasaLayer(L, { produto: 'cor', dia: dateStr, opacidade: 100 })
-  const c = _tlGibsLayer
-  c.on('nasa', e => { if (_tlGibsLayer === c) { _tlImgLabel = e.satelite ? `NASA ${e.satelite} · ${_fmtDataBR(dateStr)}` : null; _atualizarLegendaMapa() } })
-  _tlGibsLayer.addTo(mapaL); _tlGibsLayer.setZIndex(140)
-}
-
-// ── Imagem de satélite da linha do tempo ──────────────────────────────────
-// Anos com mosaico Planet/NICFI (2015/2016+) usam imagem de ~4,77 m em
-// opacidade total — substitui visualmente o mapa base, estilo Google Earth.
-// Anos anteriores a 2017 usam o mosaico anual do INPE (30 m). A foto de um dia da NASA
-// não serve para eles: naqueles anos ela sai com faixa preta e fumaça sobre o Acre.
-function _tlRemoverSat() {
-  if (_tlGibsLayer)   { mapaL.removeLayer(_tlGibsLayer);   _tlGibsLayer = null }
-  if (_tlPlanetLayer) { mapaL.removeLayer(_tlPlanetLayer); _tlPlanetLayer = null }
-  if (_tlS2Layer)     { mapaL.removeLayer(_tlS2Layer);     _tlS2Layer = null }
-}
-
-function _tlSetPlanet(mos) {
-  _tlRemoverSat()
-  _tlPlanetLayer = mapaPlanetLayer(L, mos.name, 100)
-  _tlPlanetLayer.addTo(mapaL); _tlPlanetLayer.setZIndex(140)
-  _tlImgLabel = `Planet · ${mos.label} · 5 m`
-}
-
-// Composição anual Sentinel-2 (época seca) — usada quando a conta Planet
-// não tem os mosaicos NICFI. 10 m/px, cenas menos nubladas de mai–out.
-const TL_S2_ANO_MIN = 2017
-function _tlSetSentinelAno(ano) {
-  _tlRemoverSat()
-  _tlS2Layer = mapaSentinelLayer(L, { ano, opacidade: 100 })
-  _tlS2Layer.addTo(mapaL); _tlS2Layer.setZIndex(140)
-  _tlImgLabel = `Sentinel-2 · época seca de ${ano} · 10 m`
-}
-
-// Agrupa mosaicos Planet por ano (primeiro AAAA-MM do nome)
-async function _tlMosaicosPorAno() {
-  const info = await _planetCarregarMosaicos()
-  if (!info?.disponivel || !info.mosaicos?.length) return null
-  const porAno = {}
-  info.mosaicos.forEach(m => {
-    const ano = parseInt((m.data || '').slice(0, 4), 10)
-    if (!ano) return
-    ;(porAno[ano] = porAno[ano] || []).push(m)
-  })
-  Object.values(porAno).forEach(l => l.sort((a, b) => a.data.localeCompare(b.data)))
-  return porAno
-}
-
-// Melhor mosaico do ano: prioriza a época seca no Acre (jun–set, menos
-// nuvem); sem mosaico nesses meses, usa o mais recente disponível do ano.
-function _tlEscolherMosaico(lista) {
-  const seco = lista.filter(m => { const mm = parseInt(m.data.slice(5, 7), 10); return mm >= 6 && mm <= 9 })
-  if (seco.length) return seco[seco.length - 1]
-  return lista[lista.length - 1]
-}
-
-// Renderiza os chips de mês do ano selecionado (zoom mensal da régua)
-function _tlRenderMeses(ano, lista, selName) {
-  const el = document.getElementById('tl-meses')
-  if (!el) return
-  if (!lista || lista.length <= 1) { el.style.display = 'none'; el.innerHTML = ''; return }
-  el.style.display = 'flex'
-  el.innerHTML = '<span class="tl-meses-lbl">Mês:</span>' + lista.map(m =>
-    `<button class="tl-mes${m.name === selName ? ' on' : ''}" onclick="tlSelMes('${escHtml(m.name)}')" title="${escHtml(m.label)}">${escHtml(m.label.split('/')[0])}</button>`
-  ).join('')
-}
-
-function tlSelMes(name) {
-  if (_tlAnoAtual == null) return
-  _tlMesSel[_tlAnoAtual] = name
-  _tlSetSatelite(_tlAnoAtual)
-}
-
-async function _tlSetSatelite(ano) {
-  _tlAnoAtual = ano
-  const porAno = await _tlMosaicosPorAno()
-  if (!_tlAberta || _tlModo !== 'anos' || _tlAnoAtual !== ano) return null
-  const lista = porAno?.[ano]
-  if (lista?.length) {
-    const sel = lista.find(m => m.name === _tlMesSel[ano]) || _tlEscolherMosaico(lista)
-    _tlSetPlanet(sel)
-    _tlRenderMeses(ano, lista, sel.name)
-    return 'planet'
-  }
-  // Sem mosaico Planet → composição anual Sentinel-2 (2017+) ou mosaico do INPE
-  _tlRenderMeses(ano, null, null)
-  if (ano >= TL_S2_ANO_MIN) {
-    _tlSetSentinelAno(ano)
-    return 'sentinel'
-  }
-  _tlRemoverSat()
-  _tlS2Layer = mapaInpeMosaicoLayer(L, { ano, opacidade: 100, zIndex: 140 })
-  _tlS2Layer.addTo(mapaL)
-  _tlImgLabel = `Mosaico do INPE · ${ano} · 30 m`
-  return 'inpe'
-}
-function _tlSetProdes(ano) {
-  if (_tlProdesLayer) { mapaL.removeLayer(_tlProdesLayer); _tlProdesLayer = null }
-  if (!_mostraDesmat()) return
-  _tlProdesLayer = mapaProdesLayer(L, { ano, opacidade: 85 })
-  _tlProdesLayer.addTo(mapaL); _tlProdesLayer.setZIndex(160)
-}
-function _tlPlotFocos(items) {
-  if (_tlFocosLayer) { mapaL.removeLayer(_tlFocosLayer); _tlFocosLayer = null }
-  if (!items.length || !_mostraFocos()) return
-  const animar = items.length <= 200
-  _tlFocosLayer = L.layerGroup()
-  items.forEach(f => {
-    const dt = f.data_hora ? new Date(f.data_hora).toLocaleDateString('pt-BR', { timeZone: 'America/Rio_Branco' }) : '—'
-    L.marker([f.lat, f.lon], { icon: _focoFogoIcon(f.cor, animar) })
-      .bindPopup(`<div class="camada-popup">
-        <div class="cp-header" style="background:${f.cor}">Foco de Calor</div>
-        <div class="cp-layer">
-          ${f.satelite ? `<div class="cp-row"><strong>Satélite</strong><span>${escHtml(f.satelite)}</span></div>` : ''}
-          <div class="cp-row"><strong>Data</strong><span>${dt}</span></div>
-          ${f.frp != null ? `<div class="cp-row"><strong>FRP</strong><span>${Number(f.frp).toLocaleString('pt-BR')} MW</span></div>` : ''}
-          <div style="margin-top:4px;font-size:10px;color:#9CA3AF">📍 ${Number(f.lat).toFixed(5)}, ${Number(f.lon).toFixed(5)}</div>
-        </div>
-      </div>`, { maxWidth: 230 }).addTo(_tlFocosLayer)
-  })
-  _tlFocosLayer.addTo(mapaL)
-}
-// O que houve naquele dia (do Acre), pedido ao banco: o painel de Alertas só guarda o período dele, e fora
-// dele o dia aparecia com zero. null = a consulta falhou. Focos com um VIIRS por vez, como na série de anos.
-const _tlDiaCache = {}
-async function _tlDoDia(ds) {
-  if (_tlDiaCache[ds]) return _tlDiaCache[ds]
-  await _geoPrepararRecorte()
-  const de = Date.parse(ds + 'T05:00:00Z'), iso = ms => new Date(ms).toISOString()     // meia-noite do Acre (UTC-5)
-  const [f, d] = await Promise.all([
-    _buscarTudo(() => db.from('focos_calor').select('id,lat,lon,data_hora,satelite,fonte,frp').eq('fonte', 'FIRMS').gte('data_hora', iso(de)).lt('data_hora', iso(de + 864e5)).order('id')),
-    _buscarTudo(() => db.from('alertas_ambientais').select('id,severidade,area_ha,geom').eq('ativo', true).eq('tipo', 'desmatamento').eq('data_referencia', ds).order('id')),
-  ])
-  const r = {
-    focos: f.error ? null : (f.data || []).filter(x => cpnFocoDaSerie(x) && geoNoAcre(x.lat, x.lon)),
-    deter: d.error ? null : (d.data || []).map(a => ({ ...a, ll: geoLatLngDeGeom(a.geom) })).filter(a => a.ll && geoNoAcre(a.ll[0], a.ll[1])),
-  }
-  if (r.focos && r.deter && ds < altDia(Date.now())) _tlDiaCache[ds] = r
-  return r
-}
-function _tlPlotDeter(lista) {
-  if (_tlDeterLayer) { mapaL.removeLayer(_tlDeterLayer); _tlDeterLayer = null }
-  if (!_mostraDesmat()) return
-  _tlDeterLayer = L.layerGroup(lista.map(a => L.marker(a.ll, { icon: _alertaMarkerIcon('desmatamento', a.severidade, lista.length <= 200) }))).addTo(mapaL)
-}
-
-async function _tlRenderAno(ano) {
-  const fonteImg = await _tlSetSatelite(ano)
-  _tlSetProdes(ano)
-  const resumo = await _tlCarregarResumo()
-  const rf = resumo.focos[ano], rp = resumo.prodes[ano]
-  let pts = _tlFocosCacheAno[ano]
-  if (!pts && _mostraFocos() && rf) {
-    // vw_focos_linha_tempo é a definição única de "foco da linha do
-    // tempo" (migration 340): série histórica só dentro_acre + FIRMS
-    // diário nos anos que a série não cobre. O filtro no servidor faz
-    // os 1.000 pontos serem todos do Acre (antes metade vinha de AM/RO/
-    // Peru/Bolívia e sumia no recorte do cliente). O recorte aqui
-    // continua como segunda camada, barato.
-    const { data } = await db.from('vw_focos_linha_tempo').select('lat,lon,source,frp,acq_date').eq('ano', ano).limit(1000)
-    await geoAcreCarregar()
-    pts = (data || []).filter(p => geoNoAcre(Number(p.lat), Number(p.lon)))
-    _tlFocosCacheAno[ano] = pts
-  }
-  if (!_tlAberta || _tlModo !== 'anos' || _tlAnoAtual !== ano) return
-  _tlPlotFocos((pts || []).map(p => ({
-    lat: p.lat, lon: p.lon, frp: p.frp, satelite: p.source, data_hora: p.acq_date,
-    cor: (p.source || '').includes('VIIRS') ? '#7c3aed' : '#ea580c'
-  })))
-  const d = tlDescreverAno(ano, rf, rp)
-  _tlPainel(d.desmatN, d.areaHa, d.focosN)
-  const st = document.getElementById('tl-stat')
-  if (st) st.textContent = d.avisos.join(' · ') + ' · '
-    + (fonteImg === 'planet'   ? 'Imagem Planet, 5 m. Aproxime para ver os detalhes'
-     : fonteImg === 'sentinel' ? 'Imagem Sentinel-2 da época seca, 10 m. Aproxime para ver os detalhes'
-     :                           'Imagem anual do INPE, 30 m, em cor falsa: verde é vegetação, rosa é área aberta, e o tom muda de um ano para outro')
-  _atualizarLegendaMapa()
-}
-
-async function _tlRenderDia(ds) {
-  _tlRemoverSat() // as outras imagens são do mês ou do ano; no modo Dias, a da NASA
-  _tlRenderMeses(null, null, null)
-  _tlImgLabel = null
-  if (ds <= mapaNasaUltimoDia()) _tlSetGibs(ds)
-  if (_tlProdesLayer) { mapaL.removeLayer(_tlProdesLayer); _tlProdesLayer = null } // PRODES é anual
-  const st = document.getElementById('tl-stat'), dia = _fmtDataBR(ds)
-  if (st) st.textContent = `Buscando ${dia}…`
-  _tlDiaAtual = ds
-  const r = await _tlDoDia(ds)
-  if (!_tlAberta || _tlModo !== 'dias' || _tlDiaAtual !== ds) return      // a régua já andou
-  const n = r.focos?.length ?? null, d = r.deter?.length ?? null
-  _tlPlotFocos((r.focos || []).map(f => ({ lat: f.lat, lon: f.lon, frp: f.frp, satelite: altSatelite(f.satelite), data_hora: f.data_hora, cor: _FOCO_FONTE_COR.FIRMS })))
-  _tlPlotDeter(r.deter || [])
-  _tlPainel(d, r.deter && Math.round(r.deter.reduce((s, a) => s + (Number(a.area_ha) || 0), 0)), n)
-  if (st) st.textContent = [_mostraFocos() && (n == null ? 'Os focos não carregaram' : `${cpnPlural(n, 'foco de calor', 'focos de calor')} em ${dia}`),
-    _mostraDesmat() && (d == null ? 'Os alertas de desmatamento não carregaram' : cpnPlural(d, 'alerta de desmatamento', 'alertas de desmatamento') + ' do DETER'),
-    ds > mapaNasaUltimoDia() ? 'A foto de hoje ainda não saiu' : 'Foto do dia da NASA, 250 m'].filter(Boolean).join(' · ')
-  _atualizarLegendaMapa()
-}
-
-// Atualiza o painel grande com contagem animada e respeita o filtro
-function _tlPainel(desmatN, areaHa, focosN) {
-  const boxD = document.getElementById('tlp-box-desmat'), boxA = document.getElementById('tlp-box-area'), boxF = document.getElementById('tlp-box-focos')
-  boxD.classList.toggle('off', !_mostraDesmat())
-  boxA.classList.toggle('off', !_mostraDesmat())
-  boxF.classList.toggle('off', !_mostraFocos())
-  _animNum(document.getElementById('tlp-desmat-n'), _mostraDesmat() ? desmatN : null)
-  _animNum(document.getElementById('tlp-area-n'),   _mostraDesmat() ? areaHa  : null)
-  _animNum(document.getElementById('tlp-focos-n'),  _mostraFocos()  ? focosN  : null)
-}
-function _animNum(el, alvo) {
-  if (!el) return
-  clearInterval(el._anim)
-  if (alvo == null) { el.textContent = '—'; el.dataset.v = '0'; return }
-  const ini = parseFloat(el.dataset.v || '0'), fim = Number(alvo), t0 = performance.now(), dur = 600
-  el._anim = setInterval(() => {
-    const p = Math.min(1, (performance.now() - t0) / dur)
-    const val = Math.round(ini + (fim - ini) * (1 - Math.pow(1 - p, 3)))
-    el.textContent = val.toLocaleString('pt-BR')
-    if (p >= 1) { clearInterval(el._anim); el.textContent = fim.toLocaleString('pt-BR'); el.dataset.v = String(fim) }
-  }, 30)
-}
-
-function tlTogglePlay() { _tlPlaying = !_tlPlaying; _tlPlayIc(); if (_tlPlaying) _tlStep(); else _tlStop() }
-function _tlPlayIc() {
-  document.getElementById('tl-play-ic').innerHTML = _tlPlaying
-    ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
-    : '<polygon points="6 4 20 12 6 20 6 4"/>'
-}
-function _tlStop() { _tlPlaying = false; if (_tlTimer) { clearTimeout(_tlTimer); _tlTimer = null } _tlPlayIc() }
-function _tlStep() {
-  const s = document.getElementById('tl-slider')
-  let v = +s.value + 1; if (v > +s.max) v = +s.min
-  s.value = v; tlOnSlide()
-  _tlTimer = setTimeout(_tlStep, +document.getElementById('tl-vel').value)
-}
 
 // ══════════════════════════════════════════════════════════════
 // UNIDADES DE CONSERVAÇÃO — GeoJSON + PostGIS
@@ -3021,62 +2597,6 @@ function _layerbarPosicionarDropdown(){
   const larg = dd.offsetWidth;
   const x = Math.max(0, Math.min(rt.left - rl.left, rl.width - larg));
   dd.style.left = x + 'px';
-}
-
-// ─── Drag da linha do tempo ───────────────────────────────────────────────────
-function _iniciarDragTimeline(){
-  const tl = document.getElementById('timeline-bar');
-  const handle = document.getElementById('tl-drag-handle');
-  if(!tl || !handle) return;
-  const LS = 'siguc_tl_pos';
-  let drag=false, sx=0, sy=0, ox=0, oy=0;
-
-  function getPar(){ return tl.offsetParent || document.getElementById('mapa') || document.body; }
-
-  function aplicarPos(x,y){
-    const par=getPar();
-    tl.style.left  = Math.max(0,Math.min(x, par.clientWidth -tl.offsetWidth ))+'px';
-    tl.style.top   = Math.max(0,Math.min(y, par.clientHeight-tl.offsetHeight))+'px';
-    tl.style.bottom='auto'; tl.style.transform='none';
-  }
-
-  function ancoramentoInicial(){
-    const r=tl.getBoundingClientRect(), pr=getPar().getBoundingClientRect();
-    ox=r.left-pr.left; oy=r.top-pr.top;
-    tl.style.left=ox+'px'; tl.style.top=oy+'px'; tl.style.bottom='auto'; tl.style.transform='none';
-  }
-
-  try{
-    const s=JSON.parse(localStorage.getItem(LS)||'null');
-    if(s){ tl.style.left=s.x+'px'; tl.style.top=s.y+'px'; tl.style.bottom='auto'; tl.style.transform='none'; }
-  }catch(e){}
-
-  handle.addEventListener('mousedown', e=>{
-    if(e.button!==0) return;
-    ancoramentoInicial(); drag=true; sx=e.clientX; sy=e.clientY;
-    ox=parseFloat(tl.style.left)||0; oy=parseFloat(tl.style.top)||0;
-    handle.style.cursor='grabbing'; e.preventDefault(); e.stopPropagation();
-  });
-  handle.addEventListener('touchstart', e=>{
-    const t=e.touches[0]; ancoramentoInicial(); drag=true; sx=t.clientX; sy=t.clientY;
-    ox=parseFloat(tl.style.left)||0; oy=parseFloat(tl.style.top)||0; e.preventDefault();
-  },{passive:false});
-
-  document.addEventListener('mousemove', e=>{ if(!drag) return; aplicarPos(ox+(e.clientX-sx), oy+(e.clientY-sy)); });
-  document.addEventListener('touchmove', e=>{ if(!drag) return; const t=e.touches[0]; aplicarPos(ox+(t.clientX-sx), oy+(t.clientY-sy)); e.preventDefault(); },{passive:false});
-
-  function fimDrag(){
-    if(!drag) return; drag=false; handle.style.cursor='grab';
-    try{ localStorage.setItem(LS, JSON.stringify({x:parseFloat(tl.style.left),y:parseFloat(tl.style.top)})); }catch(e){}
-    _prefsAgendarSalvamento();
-  }
-  document.addEventListener('mouseup', fimDrag);
-  document.addEventListener('touchend', fimDrag);
-
-  handle.addEventListener('dblclick', ()=>{
-    tl.style.left='50%'; tl.style.top=''; tl.style.bottom='16px'; tl.style.transform='translateX(-50%)';
-    try{ localStorage.removeItem(LS); }catch(e){}
-  });
 }
 
 // ══════════════════════════════════════════════════════════════
