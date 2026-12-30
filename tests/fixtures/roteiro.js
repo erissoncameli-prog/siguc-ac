@@ -53,7 +53,7 @@ const rpc = (T, achar, EU) => {
     'lugar-ponto': () => n(T.pontos, p => !p.coordenada_conferida), 'campanha-agua': () => um(T.campanhas), 'situacao-uc': () => [T.ucs.every(u => u.status === 'criada') ? T.ucs.length : 0, T.ucs.length], 'contato-uc': () => n(T.ucs, u => !u.telefone_contato && !u.email_contato), 'plano-manejo': () => n(T.ucs.filter(u => u.tem_plano_manejo), u => !u.plano_manejo_ano),
     'modelos-imac': () => [1, 2], questionario: () => [T.socio.q ? 0 : 1, 1], 'campanha-socio': () => [T.socio.k ? 0 : 1, 1], aplicadores: () => [T.socio.a ? 0 : 1, 1],
   }
-  const padroes = () => { for (const l of [T.fontes, T.contratos, T.veiculos, T.motoristas]) for (const d of l) d.ativo ??= true }   // o que o banco preenche sozinho
+  const padroes = () => { for (const l of [T.fontes, T.contratos, T.veiculos, T.motoristas]) for (const d of l) d.ativo ??= true; for (const e of T.estacoes) if (e.geom && e.lat == null) [e.lng, e.lat] = e.geom.match(/-?[\d.]+/g).slice(1).map(Number) }   // o que o banco preenche sozinho
   const passos = () => (padroes(), CAT.filter(([, q]) => eu.quem.includes(q) || (eu.so || []).includes(q)).map(([passo, quem, trava, dep]) => {
     let f = T.feitos.find(x => x.passo === passo), n = [null, null], espera = null
     if (!f) { if (dep && !T.feitos.some(x => x.passo === dep)) espera = dep; else { n = conta[passo](); if (!n[0]) T.feitos.push(f = { passo, como: 'dado', em: HOJE + 'T12:00:00Z' }) } }

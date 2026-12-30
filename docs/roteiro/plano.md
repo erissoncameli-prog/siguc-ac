@@ -6,7 +6,7 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 | Etapa | O que entrega | Situação |
 |---|---|---|
 | 1 | A tela Primeiros cadastros, o aviso na Visão Geral, o item do menu, a faixa no módulo e os 17 passos de pessoas, Frota, Patrimônio e TI | no ar desde 30/12/2026 |
-| 2 | Os passos do DEUC, das Brigadas, do Biomonitor, da Água, das Plataformas de Coleta e do Diagnóstico | não começou |
+| 2 | Os 18 passos do DEUC, das Brigadas, do Biomonitor, da Água, das Plataformas de Coleta e do Diagnóstico | pronta no ramo, espera o "sim" para ir ao ar |
 | 3 | Último passo de cada pessoa (foto e telefone) e o que vence todo ano, com aviso no sino 30 dias antes | não começou |
 
 ## Decisões do dono
@@ -43,7 +43,36 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 | Horário de atendimento da TI | TI | | conferido |
 | Computadores e impressoras | TI | | há pelo menos um |
 
-A conta exata de cada um está em `_rot_conta` (migration 476). O texto está em `js/roteiro.js`.
+A conta exata de cada um está em `_rot_conta` (migrations 476 e 479). O texto está em `js/roteiro.js`.
+
+## Os 18 passos da etapa 2
+
+| Passo | Quem faz | Trava | Está feito quando |
+|---|---|---|---|
+| Temporada das brigadas | quem edita Brigadas | sim | nenhuma brigada em uso tem temporada que já acabou ou acaba em 30 dias |
+| Contrato dos brigadistas | Brigadas | sim | nenhuma pessoa ativa com contrato vencido: continua, com data nova, ou saiu (depois da temporada) |
+| Chefe de cada brigada | Brigadas | sim | toda brigada em uso tem chefe (depois dos contratos, como os três seguintes) |
+| Equipe de cada brigadista | Brigadas | | todos com a função Brigadista têm equipe |
+| Contato de emergência | Brigadas | | todos têm o telefone |
+| Acesso ao aplicativo das Brigadas | Brigadas | | todos têm conta |
+| Acesso ao aplicativo do Biomonitor | quem edita o Biomonitor | sim | todo monitor ativo tem conta |
+| Cotas de cheia | quem é do DERHQA | sim | toda estação que mede nível tem ao menos uma cota |
+| Lugar das estações | DERHQA | | todas têm posição |
+| Lugar dos pontos de coleta | quem edita a Água | | todos com a posição conferida em campo |
+| Datas da próxima campanha | Água | | há uma campanha com datas |
+| Situação das unidades estaduais | quem edita Unidades | | ao menos uma saiu de "Criada" (é como todas vieram na carga) |
+| Telefone das unidades | Unidades | | toda estadual tem telefone ou e-mail de trabalho |
+| Ano dos planos de manejo | Unidades | | toda estadual com plano tem o ano |
+| Modelos de pedido ao IMAC | quem edita o CAR | sim | a versão mais nova de cada modelo foi validada pelo Jurídico |
+| Questionário publicado | quem cuida do questionário | sim | há um publicado |
+| Campanha com período e lugar | quem cuida do questionário | sim | há uma (depois do questionário) |
+| Quem vai aplicar | quem cuida do questionário | sim | há alguém na equipe (depois da campanha) |
+
+- **Estações**: todo gestor e técnico pode editá-las, mas o roteiro só pergunta a quem trabalha no DERHQA. Para os outros seria cobrança errada.
+- **Diagnóstico**: nem o Super Admin preenche; ele vê com quem está. Se ninguém cuida, o passo leva a Questionários para indicar alguém.
+- **Quem chefia a brigada passa a ter a função Chefe de brigada**: sem ela, o aplicativo não mostra os registros de toda a brigada.
+- **Ficou de fora**: quem recebe o relatório diário dos rios (nenhum e-mail automático sai ainda e não há leituras) e os prazos da norma de pesquisa (não há tela
+  para conferir). Os dois voltam na etapa 3.
 
 ## Como funciona
 
@@ -58,13 +87,17 @@ A conta exata de cada um está em `_rot_conta` (migration 476). O texto está em
 
 ## Passo novo
 
-1. Linha em `_rot_catalogo`, conta em `_rot_conta` e, se for outro grupo de pessoas, `_rot_gente`, em migration nova.
-2. Texto em `ROT_PASSOS` (`js/roteiro.js`) e o que a tela faz em `ROT_FAZER` (`js/roteiro-tela.js`).
+1. Linha em `_rot_catalogo`, conta em `_rot_conta` e, se for outro grupo de pessoas, `_rot_pode`, em migration nova.
+2. Texto em `ROT_PASSOS` (`js/roteiro.js`) e o que a tela faz em `ROT_FAZER` (`js/roteiro-tela.js` ou `js/roteiro-setores.js`).
 3. O teste compara as três listas e reprova se faltar uma.
 
 ## Testes
 
-`bash supabase/tests/roteiro/local/rodar.sh` (banco, dados inventados) e `tests/roteiro.test.js` (página real).
+`bash supabase/tests/roteiro/local/rodar.sh` (banco, dados inventados) `tests/roteiro.test.js` e `tests/roteiro-setores.test.js` (página real).
+
+## Pôr no ar
+
+Primeiro o site, depois a migration: a tela antiga não conhece os passos novos e não abriria.
 
 ## Só o dono pode
 

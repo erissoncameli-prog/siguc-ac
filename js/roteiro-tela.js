@@ -218,7 +218,7 @@ function rotLinhasHTML(f, x) {
   if (!l.length) return '<p>Não há mais nada para preencher aqui. Atualize a página.</p>'
   if (partes.length && !partes.includes(ROT.parte)) ROT.parte = partes[0]
   const vis = l.map((i, k) => [i, k]).filter(([i]) => !partes.length || i.g === ROT.parte), todos = f.todos && vis.length > 1 ? f.todos(vis[0][0], x) : []
-  const linha = (l2, at, classe, campos, d, pref) => `<div class="rot-l${classe}"${at}><p><b>${esc(l2.nome)}</b>${l2.meta ? `<small>${esc(l2.meta)}</small>` : ''}</p><div class="rot-l-c">${campos.map(c => cadCampo(c, d, pref)).join('')}</div><p class="imt-erro rot-l-erro" role="alert" hidden></p></div>`
+  const linha = (l2, at, classe, campos, d, pref) => `<div class="rot-l${classe}" role="group" aria-label="${esc(l2.nome)}"${at}><p><b>${esc(l2.nome)}</b>${l2.meta ? `<small>${esc(l2.meta)}</small>` : ''}</p><div class="rot-l-c">${campos.map(c => cadCampo(c, d, pref)).join('')}</div><p class="imt-erro rot-l-erro" role="alert" hidden></p></div>`
   return `${partes.length > 1 ? `<div class="rot-parte">${imtRot('ro-parte', f.parte)}<select class="form-control" id="ro-parte" data-rot-parte>${partes.map(g => `<option value="${esc(g)}"${g === ROT.parte ? ' selected' : ''}>${esc(g)} (${n(g)})</option>`).join('')}</select></div>` : ''}
     <div class="rot-linhas${f.uma ? ' uma' : ''}">${todos.length ? linha({ nome: 'Preencher todos', meta: 'Depois mude só quem for diferente.' }, '', ' rot-todos', todos, null, 'ro-t') : ''}${vis.map(([i, k]) => linha(i, ` data-i="${k}"`, '', f.campos(i, x), i.d, 'ro-' + k)).join('')}</div>`
 }

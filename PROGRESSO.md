@@ -5,6 +5,9 @@
 
 ## Estado atual — 30/12/2026
 
+- **Primeiros cadastros, etapa 2 (30/12, pronta no ramo `claude/adoring-hamilton-jiho70`, espera o "sim" do dono para ir ao ar)**: mais 18 passos (Brigadas, Biomonitor, estações, Água, unidades, modelos do IMAC e
+  Diagnóstico). **Migration 479 AINDA NÃO aplicada**; as contas foram conferidas em produção numa transação desfeita. Ordem: primeiro a `main`, depois a migration. Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.
+  Achado nos dados: 48 contratos de brigadista venceram em 10/12 e as cinco temporadas acabam em 31/12; em uma brigada, quem chefia está cadastrado em outra, e em outra tem a função Brigadista.
 - **Linha do Tempo do mapa (30/12, na `main` com o "sim" do dono)**: um cartão só, com as barras de cada ano para desmatamento e focos; ano a ano ou dia a dia. O mapa
   do ano leva todos os focos (eram só os primeiros 1.000) e o desmatamento de 2025 voltou a aparecer (o INPE passou a exigir o período no pedido; vale também para o painel de imagens e o comparador). Entra na legenda e
   na folha impressa. Regra no `CLAUDE.md`. **Migration 478 JÁ aplicada** (o 475 e o 477 são de outra sessão, sobre os satélites) e conferida com a permissão de uma conta comum: os totais batem por ano e dia a dia. Nenhum app de campo muda. **Fica com o visual antigo**: os painéis do Catálogo de áreas, bacias e brigadas.

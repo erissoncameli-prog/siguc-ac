@@ -16,8 +16,8 @@ const _rotGrava = (tabela, l, v) => cadTabela(tabela, l.d, Object.fromEntries(Ob
 const _rotEmail = v => v && !/^\S+@\S+\.\S+$/.test(v) ? `Confira o e-mail: ${v}` : ''
 const _rotAlgum = el => [...el.querySelectorAll('[data-cad]')].some(i => i.value.trim())
 // Quem continua: até o fim da temporada nova da brigada, se ela já tem uma
-const _rotAte = b => { const f = (abrBrigada(b) || {}).temporada_fim; return f && f > ROT.d.hoje ? f : '' }
-const _rotContrato = b => [{ k: 'fica', r: 'Continua?', t: 'escolha', vazio: 'Ainda não sei', valor: () => '', ops: [['sim', 'Continua'], ['nao', 'Saiu da brigada']] },
+const _rotAte = b => { const f = (abrBrigada(b) || {}).temporada_fim; return rotAcaba(f, ROT.d.hoje) ? '' : f }
+const _rotContrato = b => [{ k: 'fica', r: 'Continua?', t: 'escolha', obr: true, vazio: 'Ainda não sei', valor: () => '', ops: [['sim', 'Continua'], ['nao', 'Saiu da brigada']] },
   { k: 'ate', r: 'Contrato até', t: 'data', obr: true, se: ['fica', v => v === 'sim'], valor: () => _rotAte(b), novo: _rotAte(b), confere: v => v < ROT.d.hoje ? 'A data do contrato já passou.' : '' }]
 
 // ── Estações e água ──
@@ -77,7 +77,7 @@ Object.assign(ROT_FAZER, {
   },
   'lugar-estacao': {
     arq: ROT_RIOS, carregar: rotRios, antes: () => `<p>Prefere clicar no mapa? Abra a estação em ${_rotTelaRios}.</p>`, linhas: () => RHE.estacoes.filter(e => !rheOnde(e)).map(e => ({ id: e.id, nome: e.nome, meta: rheSub(e), d: e })),
-    campos: () => cadLugar(rheOnde, { obr: false }), pronta: _rotAlgum, gravar: (l, v) => cadTabela('rh_estacoes', l.d, cadLugarGeom(v)),
+    campos: () => cadLugar(rheOnde, { obr: true }), pronta: _rotAlgum, gravar: (l, v) => cadTabela('rh_estacoes', l.d, cadLugarGeom(v)),
   },
   'lugar-ponto': {
     carregar: async () => (await rotLer(db.from('agua_pontos_coleta').select('id,nome,rio,municipio').eq('ativo', true).eq('coordenada_conferida', false).order('nome')))[0], link: ['agua-pontos.html?roteiro=1', 'Abrir os pontos'],
