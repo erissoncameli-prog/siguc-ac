@@ -1,5 +1,5 @@
 // Linha do Tempo do Mapa das UCs: totais por ano (públicos, copiados do banco em 30/12/2026) e respostas inventadas das duas
-// funções da migration 474, por cima de tests/fixtures/mapa-alertas.js.
+// funções da migration 477, por cima de tests/fixtures/mapa-alertas.js.
 const { abrirAlertas, dia } = require('./mapa-alertas.js')
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
 

@@ -28,5 +28,5 @@ BEGIN
   BEGIN PERFORM mapa_tempo_dias('2025-01-01', '2026-12-01'); RAISE EXCEPTION 'aceitou'; EXCEPTION WHEN raise_exception THEN PERFORM confere('dias: mais de um ano é recusado', sqlerrm, 'mapa: escolha um período de até um ano.'); END;
   PERFORM confere('visitante sem conta não executa', has_function_privilege('anon', 'mapa_focos_ano(int)', 'EXECUTE') OR has_function_privilege('anon', 'mapa_tempo_dias(date,date)', 'EXECUTE'), false);
   PERFORM confere('quem entrou executa', has_function_privilege('authenticated', 'mapa_focos_ano(int)', 'EXECUTE') AND has_function_privilege('authenticated', 'mapa_tempo_dias(date,date)', 'EXECUTE'), true);
-  RAISE NOTICE 'TUDO CERTO (474)';
+  RAISE NOTICE 'TUDO CERTO (477)';
 END $$;

@@ -1,4 +1,4 @@
--- 474_mapa_linha_do_tempo.sql (29/12/2026)
+-- 477_mapa_linha_do_tempo.sql (29/12/2026)
 -- Linha do Tempo do Mapa das UCs: duas leituras. Nenhuma tabela muda.
 --
 -- 1) O mapa de cada ano desenhava só os primeiros 1.000 focos (limite da API) e não dizia: 2024 tem 47.805. Agora vêm todos,

@@ -3,13 +3,13 @@
 // desmatamento e os focos daquele momento. As barras mostram a série inteira; o ano ou dia escolhido fica em cor cheia.
 //
 // - O que dizer de cada ano e dia: js/mapa-linha-tempo.js (funções puras). Endereço das imagens: js/mapa-camadas.js.
-// - Focos do ano vêm TODOS, somados em quadrados de 5 km (mapa_focos_ano, migration 474); de perto (TL_ZOOM_PONTOS), um por
+// - Focos do ano vêm TODOS, somados em quadrados de 5 km (mapa_focos_ano, migration 477); de perto (TL_ZOOM_PONTOS), um por
 //   um. Antes o mapa desenhava só os primeiros 1.000 do ano, sem dizer.
 // - A imagem anterior só sai quando a nova chega, e a reprodução espera a imagem do passo.
 // - O que ela desenha entra no catálogo como 'temporaria': vai para a legenda e para a folha impressa.
 // - Desmatamento e focos nunca são somados nem dividem o mesmo gráfico: período e unidade diferentes.
 
-const TL_ANO_MIN = 2001, TL_ANO_MAX = new Date().getFullYear()
+const TL_ANO_MIN = 2001, TL_ANO_MAX = +new Date().toLocaleDateString('en-CA', { timeZone: 'America/Rio_Branco' }).slice(0, 4)      // o ano no Acre
 const TL_COR = { prodes: '#dc2626', focos: '#EA580C', deter: '#166534' }      // no mapa; as barras seguem css/mapa-linha-tempo.css
 const TL_S2_ANO_MIN = 2017        // antes disso, o mosaico anual do INPE
 const TL_ZOOM_PONTOS = 12         // daqui para perto, os focos do ano saem um por um
@@ -197,7 +197,7 @@ function _tlPintar() {
 }
 function _tlNota(d) {
   const t = [...d.avisos, ..._tl.aviso]
-  if (_tl.modo === 'anos' && _tl.liga.focos && d.focos.n && !_tl.aviso.length) t.push(_tl.vista ? 'Focos um por um.' : 'Cada círculo soma os focos de um quadrado de 5 km: aproxime para ver um por um.')
+  if (_tl.modo === 'anos' && _tl.liga.focos && d.focos.n && !_tl.aviso.length) t.push(_tl.vista ? 'Focos um por um.' : 'Cada ponto soma os focos de um quadrado de 5 km: aproxime para ver um por um.')
   if (_tl.imagem) t.push(_tl.imagem)
   _tlEl('tl-stat').textContent = t.join(' ')
 }
@@ -213,7 +213,7 @@ async function _tlDesenhar() {
   clearTimeout(gira)
   if (!vale()) return
   _tlEl('tl-gira').hidden = true
-  _tlPintar(); _atualizarLegendaMapa()
+  _tlPintar(); _atualizarLegendaMapa(); _tlMedir()      // o crédito das imagens muda de largura
 }
 
 // Troca sem piscar: a imagem anterior só sai quando a nova chega (ou em 6 s). `chave` vazia = tirar
@@ -289,8 +289,11 @@ function _tlFocosAno(ano) {
     return data
   })()
 }
-const _tlRaio = n => Math.min(1.5 + Math.sqrt(n) * .5, 10) * Math.max(1, 1 + (mapaL.getZoom() - 7) * .22)
-const _tlCirculo = (lat, lon, raio) => L.circleMarker([lat, lon], { pane: 'tlPane', renderer: _tl.svg, radius: raio, color: '#fff', weight: .6, fillColor: TL_COR.focos, fillOpacity: .75 })
+// Área do ponto = nº de focos, na mesma escala em todos os anos. De longe os quadrados quase se encostam (5 km ≈ 4 px no
+// zoom 7): ponto maior que isso vira um tapete que esconde o desmatamento e a imagem
+const _tlRaio = n => Math.min(Math.max(.8, .34 * Math.sqrt(n)) * 1.55 ** (mapaL.getZoom() - 7), 24)
+const _tlBorda = () => ({ stroke: mapaL.getZoom() >= 9 })
+const _tlCirculo = (lat, lon, raio, o) => L.circleMarker([lat, lon], { pane: 'tlPane', renderer: _tl.svg, radius: raio, color: '#fff', weight: .8, fillColor: TL_COR.focos, fillOpacity: .8, raioMinFolha: .15, ...o })
 
 async function _tlFocosDoAno(vale) {
   _tlTirar('deterL')
@@ -302,7 +305,7 @@ async function _tlFocosDoAno(vale) {
   if (!vale()) return
   _tlTirar('focosL'); _tl.vista = null
   if (!d) { _tl.aviso.push('Os focos não carregaram no mapa.'); return }
-  _tl.focosL = L.featureGroup(d.quadras.map(([lat, lon, n]) => Object.assign(_tlCirculo(lat, lon, _tlRaio(n)), { _tlN: n })))
+  _tl.focosL = L.featureGroup(d.quadras.map(([lat, lon, n]) => Object.assign(_tlCirculo(lat, lon, _tlRaio(n), _tlBorda()), { _tlN: n })))
     .bindPopup(l => `<div class="camada-popup alp-balao"><div class="cp-layer"><h3>${cpnPlural(l._tlN, 'foco', 'focos')} de calor</h3><p>Em ${ano}, num quadrado de 5 km</p><div class="cp-row">Aproxime o mapa para ver um por um.</div></div></div>`, { maxWidth: 250 }).addTo(mapaL)
 }
 // De perto: os focos daquele pedaço, um por um, com dia e satélite. Devolve true se desenhou
@@ -324,7 +327,7 @@ function _tlMoveu() {
   if (_tl.modo !== 'anos' || !_tl.liga.focos) return
   const perto = mapaL.getZoom() >= TL_ZOOM_PONTOS
   if (perto ? !(_tl.vista && _tl.vista.b.contains(mapaL.getBounds())) : !!_tl.vista) { clearTimeout(_tl.deb); _tl.deb = setTimeout(() => { _tl.desenho = _tlDesenhar() }, 250) }
-  else if (!perto && _tl.focosL) _tl.focosL.eachLayer(c => c.setRadius(_tlRaio(c._tlN)))
+  else if (!perto && _tl.focosL) { const b = _tlBorda(); _tl.focosL.eachLayer(c => { c.setStyle(b); c.setRadius(_tlRaio(c._tlN)) }) }
 }
 
 // ── Focos e alertas do dia ──────────────────────────────────────────────

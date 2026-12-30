@@ -2,6 +2,7 @@
 //
 // O QUE ESTE TESTE TRAVA:
 //  - o mapa do ano leva TODOS os focos (somados em quadrados), e o total do mapa é o mesmo do cartão; antes eram só os primeiros 1.000;
+//  - de longe, os pontos não escondem o desmatamento nem a imagem;
 //  - o desmatamento é pedido com o período (sem ele o INPE devolve 2025 em branco) e pintado na cor da legenda;
 //  - o que está no mapa entra na legenda e na folha impressa;
 //  - a imagem anterior só sai quando a nova chega; a reprodução espera a imagem, para no fim e recomeça;
@@ -25,7 +26,7 @@ test('ano: números, barras, todos os focos no mapa e a imagem certa', async ({ 
   await expect(n(page, 'focos')).toHaveText('47.805')
   expect(await noMapa(page)).toBe(FOCOS[2024])
   expect(pedidos.some(u => /api\/sentinel\?.*ano=2024/.test(u))).toBe(true)
-  await expect(nota(page)).toContainText('Cada círculo soma os focos de um quadrado de 5 km')
+  await expect(nota(page)).toContainText('Cada ponto soma os focos de um quadrado de 5 km')
   await expect(page.locator('#tl-slider')).toHaveAttribute('aria-valuetext', '2024, desmatamento 41.135 ha, focos de calor 47.805')
   await expect(page.locator('#tl-g-focos .tl-c')).toHaveCount(26)
   expect(await page.locator('#tl-g-focos .tl-c').nth(23).getAttribute('title')).toBe('2024: 47.805 focos')
@@ -88,6 +89,15 @@ test('desligar uma série tira do mapa e da legenda, sem pedir a imagem de novo'
   expect(pedidos.length).toBe(antes)
 })
 
+test('na vista do estado o ponto cabe no quadrado de 5 km (4 px): maior que isso vira um tapete sobre o desmatamento', async ({ page }) => {
+  await abrirTempo(page)
+  const r = await page.evaluate(() => { mapaL.setView([-9.5, -70], 7, { animate: false }); const longe = [1, 14, 57].map(_tlRaio); mapaL.setView([-9.5, -70], 10, { animate: false }); return { longe, perto: _tlRaio(14) } })
+  expect(r.longe[1]).toBeLessThan(2); expect(r.longe[2]).toBeLessThan(3); expect(r.longe[0]).toBeGreaterThan(.5); expect(r.perto).toBeGreaterThan(4)
+  // o crédito das imagens não fica debaixo do cartão
+  const [c, a] = await page.evaluate(() => ['#timeline-bar', '.leaflet-control-attribution'].map(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom] }))
+  expect(a[2] <= c[0] || a[0] >= c[2] || a[3] <= c[1] || a[1] >= c[3]).toBe(true)
+})
+
 test('de perto, os focos saem um por um, com dia e satélite; de longe voltam os quadrados', async ({ page }) => {
   const perto = [{ ano: 2022, lat: -9.97, lon: -67.8, source: 'VIIRS_SNPP_SP', frp: 4.2, acq_date: '2022-09-27' }, { ano: 2022, lat: -9.98, lon: -67.81, source: 'MODIS_SP', frp: 31, acq_date: '2022-08-02' }, { ano: 2022, lat: -8, lon: -72, source: 'MODIS_SP', frp: 9, acq_date: '2022-08-02' }]
   await abrirTempo(page, { perto })
@@ -100,7 +110,7 @@ test('de perto, os focos saem um por um, com dia e satélite; de longe voltam os
   await expect(page.locator('.leaflet-popup')).toContainText('27/09/2022'); await expect(page.locator('.leaflet-popup')).toContainText('VIIRS'); await expect(page.locator('.leaflet-popup')).toContainText('4,2 MW')
   await page.evaluate(() => { mapaL.closePopup(); mapaL.setView([-9.5, -70], 7, { animate: false }) })
   await expect.poll(() => noMapa(page)).toBe(FOCOS[2022])
-  await expect(nota(page)).toContainText('Cada círculo soma')
+  await expect(nota(page)).toContainText('Cada ponto soma')
 })
 
 test('a imagem de antes só sai quando a nova chega', async ({ page }) => {
@@ -121,14 +131,14 @@ test('a imagem de antes só sai quando a nova chega', async ({ page }) => {
 })
 
 test('reproduzir: espera a imagem de cada ano, para no fim e recomeça do início', async ({ page }) => {
-  await abrirTempo(page, { demora: 700 })
+  await abrirTempo(page, { demora: 1500 })
   await page.locator('#tl-vel').selectOption('600')
   await irPara(page, 2024)
   const t0 = Date.now()
   await page.locator('#tl-play').click()
   await expect(page.locator('#tl-play')).toHaveAttribute('aria-label', 'Parar')
   await expect(page.locator('#tl-val')).toHaveText('2026', { timeout: 15000 })
-  expect(Date.now() - t0).toBeGreaterThan(1300)
+  expect(Date.now() - t0).toBeGreaterThan(1950)      // sem esperar a imagem (1,5 s), dois passos levariam 1,4 s
   await expect(page.locator('#tl-play')).toHaveAttribute('aria-label', 'Reproduzir', { timeout: 10000 })
   await expect(page.locator('#tl-val')).toHaveText('2026')
   await page.locator('#tl-play').click()

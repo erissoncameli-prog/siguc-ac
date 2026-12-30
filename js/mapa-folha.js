@@ -250,7 +250,7 @@ function folDesenhoDeLeaflet(l) {
   if (!geom) return null
   if (l instanceof L.CircleMarker || l instanceof L.Circle) {
     return { tipo: 'ponto', geom, cor: o.color || '#1D4ED8', preenchimento: o.fillColor || o.color || '#1D4ED8', opacidade: o.fillOpacity ?? 0.9,
-      raio: Math.max(0.7, (o.radius || 5) * _folPxMm), espessura: Math.max(0.12, (o.weight ?? 1) * _folPxMm) }
+      raio: Math.max(o.raioMinFolha ?? 0.7, (o.radius || 5) * _folPxMm), espessura: o.stroke === false ? 0 : Math.max(0.12, (o.weight ?? 1) * _folPxMm) }
   }
   if (l instanceof L.Marker) return { tipo: 'ponto', geom, cor: '#FFFFFF', preenchimento: _folCorMarcador(l), opacidade: 1, raio: 1.4, espessura: 0.3 }
   if (!(l instanceof L.Path)) return null
