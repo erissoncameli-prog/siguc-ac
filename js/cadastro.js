@@ -47,7 +47,7 @@ function cadForm(campos, d, pref) {
 }
 
 function cadLigarSe(raiz, campos) {
-  const grade = raiz.querySelector('.cad-grade'), pega = k => grade.querySelector(`[data-cad="${k}"]`)
+  const grade = raiz.querySelector('.cad-grade') || raiz, pega = k => grade.querySelector(`[data-cad="${k}"]`)
   const pintar = () => campos.forEach(c => { const e = c.se && pega(c.k), dono = c.se && pega(c.se[0]); if (e && dono) e.closest('[data-cad-caixa]').hidden = !c.se[1](dono.value) })
   pintar()
   grade.addEventListener('change', pintar)

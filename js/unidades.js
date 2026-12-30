@@ -72,6 +72,11 @@ const UNI_CAMPOS = [
   { k: 'ato_criacao', r: 'Ato de criação', largo: true, ph: 'Decreto nº 12.345, de 01/01/2000' },
   { k: 'municipios', r: 'Municípios', t: 'lista', largo: true, dica: 'Separe por vírgula.', ph: 'Rio Branco, Senador Guiomard' },
   { k: 'regional', r: 'Regional da SEMA', t: 'escolha', vazio: 'Não definida', ops: cadPares(UNI_REGIONAL) },
+  { k: 'telefone_contato', r: 'Telefone da unidade', t: 'tel', dica: 'Qualquer pessoa pode ver: só telefone e e-mail de trabalho.', confere: v => v && v.length > 20 ? 'Escreva um telefone só.' : '' },
+  { k: 'email_contato', r: 'E-mail da unidade', t: 'email' },
+  // "Não" não aparece na ficha: nas UCs de outros órgãos ninguém informou
+  { k: 'tem_plano_manejo', r: 'Tem plano de manejo', rf: 'Plano de manejo', t: 'sim', ver: u => u.tem_plano_manejo ? `Sim${u.plano_manejo_ano ? `, de ${esc(u.plano_manejo_ano)}` : '. Falta o ano'}` : '' },
+  { k: 'plano_manejo_ano', r: 'Ano do plano de manejo', t: 'numero', passo: 1, ver: false, confere: v => v && (!Number.isInteger(v) || v < 1980 || v > new Date().getFullYear() + 1) ? 'Confira o ano do plano de manejo.' : '' },
   UNI_GESTOR,
   { k: 'observacoes', r: 'Observações', t: 'area' },
 ]
@@ -127,7 +132,7 @@ async function uniIr(aba, item) { if (await UNI.abas.ir(aba)) (aba === 'unidades
 async function uniCarregar(item) {
   const [uc, dc, det, pes, vis] = await Promise.all([
     // colunas citadas (nunca '*'): o limite e o zoneamento pesam e não são usados aqui
-    db.from('unidades_conservacao').select('id,codigo,nome,sigla,categoria,grupo,esfera,status,area_ha,ato_criacao,data_criacao,municipios,regional,observacoes,centroide,gestor_id,gestor:usuarios!unidades_conservacao_gestor_id_fkey(id,nome_completo,ativo,email,telefone)').eq('ativo', true).order('codigo'),
+    db.from('unidades_conservacao').select('id,codigo,nome,sigla,categoria,grupo,esfera,status,area_ha,ato_criacao,data_criacao,municipios,regional,observacoes,telefone_contato,email_contato,tem_plano_manejo,plano_manejo_ano,centroide,gestor_id,gestor:usuarios!unidades_conservacao_gestor_id_fkey(id,nome_completo,ativo,email,telefone)').eq('ativo', true).order('codigo'),
     imtTudo(() => db.from('documentos').select('*,unidades_conservacao(id,nome,codigo)').order('titulo').order('id')),
     fetch('../data/uc_detalhes.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
     UNI.edita ? db.from('usuarios').select('id,nome_completo,perfil').eq('ativo', true).neq('perfil', 'brigadista').order('nome_completo') : { data: [] },

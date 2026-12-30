@@ -4,11 +4,12 @@
 //
 // ROT_FAZER[passo]: { arq: arquivos, carregar() → x, e um destes jeitos:
 //   campos(x) + gravar(dados, x)            um cadastro; curtos = os que aparecem, o resto fica em "Mais campos"; outro: "Salvar e cadastrar outro"
-//   linhas(x) → [{ id, nome, meta, d }] + campos(linha, x) + pronta(el) + gravar(linha, dados, x)   várias linhas de uma vez; salva só as preenchidas
+//   linhas(x) → [{ id, nome, meta, d, g }] + campos(linha, x) + pronta(el) + gravar(linha, dados, x)   várias linhas de uma vez; salva só as preenchidas
+//     parte: rótulo da lista que separa as linhas por l.g (uma brigada por vez); todos(linha): campos que preenchem todas; nada: aviso se nenhuma foi preenchida
 //   corpo(x) + link                         o cadastro é na tela dele; aqui fica o que falta e o caminho }
 // gravar devolve { error, aviso, cred }.
 
-const ROT = { d: null, sel: '', x: null, sujo: false, outro: '', ult: '', vez: 0 }
+const ROT = { d: null, sel: '', x: null, sujo: false, outro: '', ult: '', vez: 0, parte: '' }
 const rotDe = k => ROT.d.passos.find(p => p.passo === k)
 const rotDia = d => formatData(String(d).slice(0, 10))
 async function rotRpc(nome, args) {
@@ -132,7 +133,7 @@ async function rotIniciar() {
   cadMontar(gerarLayout('Primeiros cadastros', 'primeiros-cadastros'), `<div class="rot" id="rot">${skeletonBlocoHTML(8)}</div>`)
   const el = document.getElementById('rot')
   el.addEventListener('click', rotClique)
-  el.addEventListener('input', () => { ROT.sujo = true })
+  el.addEventListener('input', ev => { if (!ev.target.matches('[data-rot-parte]')) ROT.sujo = true })
   // voltou pelo botão do navegador depois de cadastrar em outra tela: confere de novo
   addEventListener('pageshow', ev => { if (ev.persisted) rotReler(ROT.sel) })
   await rotReler(imtLerEndereco().passo)
@@ -169,6 +170,7 @@ function rotLinha(p) {
 async function rotAbrir(k, foco) {
   const p = rotDe(k), f = ROT_FAZER[k], t = ROT_PASSOS[k], el = document.getElementById('rot-passo'), vez = ++ROT.vez
   ROT.sel = k; ROT.sujo = false; ROT.x = null
+  if (ROT.parteDe !== k) { ROT.parteDe = k; ROT.parte = '' }
   imtEndereco({ passo: k })
   for (const b of document.querySelectorAll('.rot-item')) b.setAttribute('aria-current', String(b.dataset.p === k))
   const topo = `<p class="rot-de">${esc(ROT_GRUPO[p.quem])}</p><h3 id="rot-tit" tabindex="-1">${esc(ROT.outro ? 'Quer cadastrar outro?' : t.pergunta)}</h3><p class="rot-porque">${esc(ROT.outro ? 'O passo já está feito. Pode seguir quando quiser.' : t.porque)}</p>`
@@ -176,8 +178,8 @@ async function rotAbrir(k, foco) {
   if (foco) { el.querySelector('#rot-tit').focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }
   let corpo
   try {
-    for (const a of f.arq || []) await rotArquivo(a)
-    const x = f.carregar ? await f.carregar() : null
+    for (const a of p.pode === false ? [] : f.arq || []) await rotArquivo(a)
+    const x = f.carregar && p.pode !== false ? await f.carregar() : null
     if (vez !== ROT.vez) return   // a pessoa já abriu outro
     ROT.x = x
     corpo = rotCorpo(p, f, x)
@@ -189,27 +191,57 @@ async function rotAbrir(k, foco) {
   el.innerHTML = topo + corpo
   if (tit) el.querySelector('#rot-tit').focus({ preventScroll: true })
   const g = el.querySelector('.cad-grade')
+  if (f.linhas) rotLigarLinhas()
   if (f.campos && !f.linhas && g) { cadLigarSe(el, f.campos(ROT.x).filter(c => !f.curtos || f.curtos.includes(c.k))); if (f.ligar) f.ligar(el) }
 }
 function rotCorpo(p, f, x) {
   const b = (acao, rotulo, classe = 'btn-secondary') => `<button type="button" class="btn ${classe}" data-rot="${acao}">${rotulo}</button>`
   const resto = ROT.outro ? b('seguir', 'Seguir para o próximo') : (p.adiado ? '' : b('adiar', 'Deixar para depois')) + b('nao', 'Não se aplica') + (p.gente.length && (appState.permissoes || {}).tarefas !== 'sem_acesso' ? b('passar', p.meu ? 'Passar para outra pessoa' : 'Lembrar quem cuida') : '')
   const pe = principal => `<div class="rot-acoes">${principal}${resto}</div>`
-  const avisos = (p.adiado ? `<p class="imt-nota imt-nota-1">Você deixou para depois. Volta a ser lembrado em ${esc(rotDia(p.adiado))}.</p>` : '') + (p.meu ? '' : `<p class="imt-nota imt-nota-1">Está com ${esc(p.gente.map(g => g.nome).join(', '))}. Você também pode fazer.</p>`)
+  const avisos = (p.adiado ? `<p class="imt-nota imt-nota-1">Você deixou para depois. Volta a ser lembrado em ${esc(rotDia(p.adiado))}.</p>` : '') + (p.meu ? '' : `<p class="imt-nota imt-nota-1">Está com ${esc(p.gente.map(g => g.nome).join(', '))}. ${p.pode === false ? 'Só quem cuida do questionário pode fazer.' : 'Você também pode fazer.'}</p>`)
+  if (p.pode === false) return `${avisos}${p.gente.length ? '' : '<p>Ninguém cuida deste levantamento ainda. Em Questionários, diga quem é o gestor: a partir daí o passo é dessa pessoa.</p>'}${pe(p.gente.length ? '' : '<a class="btn btn-primary" href="socio-questionarios.html?roteiro=1">Abrir Questionários</a>')}`
   if (p.aviso) return `${avisos}<p class="alert alert-warning">${esc(p.aviso.nome)} já está na chefia, mas a conta só consulta. Mude o perfil para Gestor ou Técnico, e a pessoa passa a poder cadastrar.</p>${pe(`<a class="btn btn-primary" href="usuarios.html?item=${encodeURIComponent(p.aviso.id)}&roteiro=1">Abrir a conta de ${esc(p.aviso.nome)}</a>`)}`
   if (f.impede && f.impede(x)) return `${avisos}<p class="alert alert-warning">${f.impede(x)}</p>${pe('')}`
   const antes = avisos + (f.antes ? f.antes(x) : ''), salvar = b('salvar', f.salvar || 'Salvar e seguir', 'btn-primary')
   if (f.link) return `${antes}${f.corpo(x)}${pe(`<a class="btn btn-primary" href="${f.link[0]}">${esc(f.link[1])}</a>`)}`
   if (f.linhas) return `${antes}${f.marcar ? `<label class="imt-check rot-todas"><input type="checkbox" data-rot-todas> <span>${esc(f.marcar)}</span></label>` : ''}
-    <div class="rot-linhas${f.uma ? ' uma' : ''}">${f.linhas(x).map((l, i) => `<div class="rot-l" data-i="${i}"><p><b>${esc(l.nome)}</b>${l.meta ? `<small>${esc(l.meta)}</small>` : ''}</p><div class="rot-l-c">${f.campos(l, x).map(c => cadCampo(c, l.d, 'ro-' + i)).join('')}</div><p class="imt-erro rot-l-erro" role="alert" hidden></p></div>`).join('')}</div>${pe(salvar)}`
+    <div id="rot-linhas">${rotLinhasHTML(f, x)}</div>${pe(salvar)}`
   if (f.proprio) return `${antes}${f.proprio(x)}${pe(salvar + (f.confere ? b('corrigir', 'Corrigir') : ''))}`
   const campos = f.campos(x), dentro = f.curtos ? campos.filter(c => f.curtos.includes(c.k)) : campos, mais = campos.filter(c => !dentro.includes(c))
   return `${antes}${cadForm(dentro, null, 'ro')}${mais.length ? `<details class="rot-mais"><summary>Mais campos (opcional)</summary>${cadForm(mais, null, 'ro')}</details>` : ''}
     ${f.conta ? `<p class="imt-nota">A pessoa não tem conta? <button type="button" class="imt-link rot-lk" data-rot="conta">Criar a conta agora</button></p>` : ''}${pe(salvar + (f.outro ? b('salvar-outro', 'Salvar e cadastrar outro') : ''))}`
 }
 
+// Muitas linhas com `parte`: uma brigada por vez. A primeira linha, "Preencher todos", só copia para as outras o que a pessoa escolher.
+function rotLinhasHTML(f, x) {
+  const l = f.linhas(x), partes = f.parte ? [...new Set(l.map(i => i.g))] : [], n = g => l.filter(i => i.g === g).length
+  if (!l.length) return '<p>Não há mais nada para preencher aqui. Atualize a página.</p>'
+  if (partes.length && !partes.includes(ROT.parte)) ROT.parte = partes[0]
+  const vis = l.map((i, k) => [i, k]).filter(([i]) => !partes.length || i.g === ROT.parte), todos = f.todos && vis.length > 1 ? f.todos(vis[0][0], x) : []
+  const linha = (l2, at, classe, campos, d, pref) => `<div class="rot-l${classe}"${at}><p><b>${esc(l2.nome)}</b>${l2.meta ? `<small>${esc(l2.meta)}</small>` : ''}</p><div class="rot-l-c">${campos.map(c => cadCampo(c, d, pref)).join('')}</div><p class="imt-erro rot-l-erro" role="alert" hidden></p></div>`
+  return `${partes.length > 1 ? `<div class="rot-parte">${imtRot('ro-parte', f.parte)}<select class="form-control" id="ro-parte" data-rot-parte>${partes.map(g => `<option value="${esc(g)}"${g === ROT.parte ? ' selected' : ''}>${esc(g)} (${n(g)})</option>`).join('')}</select></div>` : ''}
+    <div class="rot-linhas${f.uma ? ' uma' : ''}">${todos.length ? linha({ nome: 'Preencher todos', meta: 'Depois mude só quem for diferente.' }, '', ' rot-todos', todos, null, 'ro-t') : ''}${vis.map(([i, k]) => linha(i, ` data-i="${k}"`, '', f.campos(i, x), i.d, 'ro-' + k)).join('')}</div>`
+}
+function rotLigarLinhas() {
+  const f = ROT_FAZER[ROT.sel], l = f.linhas(ROT.x)
+  for (const e of document.querySelectorAll('#rot-linhas .rot-l')) { const i = l[+(e.dataset.i || 0)], c = e.dataset.i ? f.campos(i, ROT.x) : f.todos(i, ROT.x); if (c.some(z => z.se)) cadLigarSe(e, c) }
+}
+
 // ── Ações ───────────────────────────────────────────────────────────
-document.addEventListener('change', ev => { if (ev.target.matches('[data-rot-todas]')) for (const c of document.querySelectorAll('.rot-l [type="checkbox"]')) c.checked = ev.target.checked })
+document.addEventListener('change', async ev => {
+  const a = ev.target
+  if (a.matches('[data-rot-todas]')) for (const c of document.querySelectorAll('.rot-l [type="checkbox"]')) c.checked = a.checked
+  else if (a.matches('.rot-todos [data-cad]')) for (const c of document.querySelectorAll(`.rot-l[data-i] [data-cad="${a.dataset.cad}"]`)) { c.value = a.value; c.dispatchEvent(new Event('change', { bubbles: true })) }
+  else if (a.matches('[data-rot-parte]')) {
+    const quer = a.value
+    a.value = ROT.parte
+    if (ROT.sujo && !(await sigucConfirmar(IMT_DESCARTAR))) return
+    ROT.parte = quer; ROT.sujo = false
+    document.getElementById('rot-linhas').innerHTML = rotLinhasHTML(ROT_FAZER[ROT.sel], ROT.x)
+    rotLigarLinhas()
+    document.getElementById('ro-parte').focus()
+  }
+})
 async function rotClique(ev) {
   const b = ev.target.closest('[data-rot]')
   if (!b) return
@@ -248,22 +280,24 @@ async function rotSalvar(b, outro) {
 }
 // Salva só as linhas preenchidas, uma a uma: o que o banco recusar fica na tela com o motivo.
 async function rotSalvarLinhas(b, k, f, x, el) {
-  const linhas = f.linhas(x), prontas = [...el.querySelectorAll('.rot-l')].filter(f.pronta)
-  if (!prontas.length) { toast(f.marcar ? 'Marque pelo menos uma linha.' : 'Preencha pelo menos uma linha.', 'warning'); return }
+  const linhas = f.linhas(x), prontas = [...el.querySelectorAll('.rot-l[data-i]')].filter(f.pronta)
+  if (!prontas.length) { toast(f.nada || (f.marcar ? 'Marque pelo menos uma linha.' : 'Preencha pelo menos uma linha.'), 'warning'); return }
   const dados = []
   for (const e of prontas) { const l = linhas[+e.dataset.i], v = cadLer(e, f.campos(l, x), null); if (!v) return; dados.push([e, l, v]) }
-  const volta = btnEspera(b)
+  const volta = btnEspera(b), acessos = []
   let certo = 0, erros = 0
   for (const [e, l, v] of dados) {
     let r
     try { r = await f.gravar(l, v, x) } catch (er) { r = { error: er } }
+    if (r && r.cred) acessos.push(r.cred)   // senha provisória: aparece uma vez, mesmo se outra linha falhar
     const m = e.querySelector('.rot-l-erro')
     m.hidden = !(r && r.error); m.textContent = r && r.error ? 'Não foi salvo: ' + (r.error.message || r.error) : ''
     if (r && r.error) erros++; else { certo++; e.remove() }   // salva sai da tela: um segundo clique não grava de novo
   }
   volta()
   if (erros) toast(`${rotQtd(certo, 'linha salva', 'linhas salvas')} e ${rotQtd(erros, 'recusada', 'recusadas')}. Veja o motivo em cada uma.`, 'error')
-  else { toast(certo === 1 ? '1 linha salva.' : `${certo} linhas salvas.`, 'success'); await rotDepois(k) }
+  else { toast(certo === 1 ? '1 linha salva.' : `${certo} linhas salvas.`, 'success'); try { await rotDepois(k) } catch (e) { /* a senha abaixo não pode se perder */ } }
+  if (acessos.length) cadAcessos(acessos)
 }
 // Gravou: o banco diz se o passo terminou. Terminou, abre o próximo; não terminou, continua nele com o que ainda falta.
 async function rotDepois(k, outro) {

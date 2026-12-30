@@ -35,6 +35,7 @@ const abrDaBrigada = id => ABR.pessoas.filter(p => p.brigada_id === id && p.stat
 const abrFuncao = f => ABR_FUNCAO[f] || (f === 'gestor' ? 'Gestor (uso do app)' : f)
 const abrUC = b => (b.unidades_conservacao || {})
 const abrVez = b => !b.ativa ? 'inativa' : !b.chefe_id ? 'chefe' : b.temporada_fim && b.temporada_fim < imtDia() ? 'fim' : 'ok'
+const abrEmDia = b => b.temporada_inicio && b.temporada_inicio > imtDia() ? `Começa em ${formatData(b.temporada_inicio)}` : 'Em atividade'
 function abrVezPessoa(p) {
   if (p.status !== 'ativo') return p.status === 'encerrado' ? 'encerrado' : 'parado'
   return p.data_fim && p.data_fim < imtDia() ? 'vencido' : p.usuario_id ? 'ativo' : 'sem'
@@ -167,9 +168,9 @@ async function abrIniciar() {
   const T = ABR.T, onde = id => document.getElementById('abr-' + id), comum = { acoes: onde('acoes'), eu: eu.id }
   T.brigadas = cadTela({ ...comum, id: 'abrb', el: onde('brigadas'), chave: 'siguc_brigadas_tela', um: 'brigada', varios: 'brigadas', fem: true, buscar: 'Buscar brigada, UC ou chefe…',
     def: abrDefs.brigadas, lista: () => ABR.brigadas, agrupar: { vez: 'O que fazer', regional: 'Regional' }, novo: { rotulo: 'Nova brigada', abrir: () => abrBrigadaForm() },
-    linha: b => { const q = abrVez(b), c = abrPessoa(b.chefe_id); return { titulo: b.nome, meta: esc([abrUC(b).sigla || abrUC(b).nome, ABR_REGIONAL[b.regional]].filter(Boolean).join(' · ')), sit: { chefe: 'Sem chefe', fim: `Terminou em ${formatData(b.temporada_fim)}`, ok: 'Em atividade', inativa: 'Desativada' }[q], nivel: { chefe: 'erro', fim: 'alerta', ok: 'feito', inativa: 'neutro' }[q], extra: esc(`${abrDaBrigada(b.id).length}${b.vagas_previstas ? ` de ${b.vagas_previstas}` : ''} ${b.vagas_previstas ? 'vagas' : 'pessoas'}${c ? ' · ' + c.nome_completo : ''}`) } },
+    linha: b => { const q = abrVez(b), c = abrPessoa(b.chefe_id); return { titulo: b.nome, meta: esc([abrUC(b).sigla || abrUC(b).nome, ABR_REGIONAL[b.regional]].filter(Boolean).join(' · ')), sit: { chefe: 'Sem chefe', fim: `Terminou em ${formatData(b.temporada_fim)}`, ok: abrEmDia(b), inativa: 'Desativada' }[q], nivel: { chefe: 'erro', fim: 'alerta', ok: 'feito', inativa: 'neutro' }[q], extra: esc(`${abrDaBrigada(b.id).length}${b.vagas_previstas ? ` de ${b.vagas_previstas}` : ''} ${b.vagas_previstas ? 'vagas' : 'pessoas'}${c ? ' · ' + c.nome_completo : ''}`) } },
     titulo: b => b.nome, sub: b => esc([abrUC(b).nome, ABR_REGIONAL[b.regional]].filter(Boolean).join(' · ')),
-    sit: b => ({ chefe: ['Sem chefe', 'erro'], fim: [`Temporada terminada em ${formatData(b.temporada_fim)}`, 'alerta'], ok: ['Em atividade', 'feito'], inativa: ['Desativada', 'neutro'] })[abrVez(b)], passo: abrBrigadaPasso, corpo: abrBrigadaCorpo, acao: abrBrigadaAcao })
+    sit: b => ({ chefe: ['Sem chefe', 'erro'], fim: [`Temporada terminada em ${formatData(b.temporada_fim)}`, 'alerta'], ok: [abrEmDia(b), 'feito'], inativa: ['Desativada', 'neutro'] })[abrVez(b)], passo: abrBrigadaPasso, corpo: abrBrigadaCorpo, acao: abrBrigadaAcao })
   T.pessoas = cadTela({ ...comum, id: 'abrp', el: onde('pessoas'), chave: 'siguc_brigadas_pessoas_tela', um: 'brigadista', varios: 'brigadistas', buscar: 'Buscar nome, CPF ou brigada…',
     def: abrDefs.pessoas, lista: () => ABR.pessoas, agrupar: { vez: 'O que fazer', brigada: 'Brigada' }, novo: { rotulo: 'Novo brigadista', abrir: abrPessoaNova },
     pe: () => { const n = abrSemAcesso().length; return n ? `<div class="imt-pe-texto"><p>${n === 1 ? '1 pessoa ativa está' : `${n} pessoas ativas estão`} sem acesso ao app.</p><button type="button" class="btn btn-sm btn-secondary" data-abr-todos>${bico('key')} Criar ${n === 1 ? 'o acesso' : 'todos os acessos'}</button></div>` : '' },
@@ -245,6 +246,12 @@ function abrBrigadaCorpo(b) {
       return [esc('Equipe ' + e.nome), esc([imtQtd(n, 'pessoa', 'pessoas'), l ? 'líder: ' + l.nome_completo : 'sem líder'].join(' · ')), cadBtn('equipe', 'Mudar', ` data-id="${esc(e.id)}" aria-label="Mudar a equipe ${esc(e.nome)}"`) + cadBtn('tirar-equipe', 'Excluir', ` data-id="${esc(e.id)}" aria-label="Excluir a equipe ${esc(e.nome)}"`)]
     }), 'Nenhuma equipe.') + `<div class="imt-docs">${cadBtn('nova-equipe', 'Nova equipe')}</div>`)
 }
+// Quem chefia precisa da função Chefe de brigada: é por ela que o app mostra a brigada inteira (is_chefe_brigada). Usada também em Primeiros cadastros.
+async function abrChefeGravar(b, id) {
+  const p = abrPessoa(id)
+  if (p.funcao !== 'chefe_brigada') { const r = await cadTabela('brigadistas', p, { funcao: 'chefe_brigada' }); if (r.error) return r }
+  return cadTabela('brigadas', b, { chefe_id: id })
+}
 function abrBrigadaForm(b) {
   cadAbrir({ T: ABR.T.brigadas, titulo: b ? 'Editar a brigada' : 'Nova brigada', campos: ABR_CAMPOS_BRIGADA, d: b, pref: 'br', certo: b ? 'Brigada atualizada.' : 'Brigada criada, com as equipes A, B e C.', janela: 720,
     ligar: el => el.querySelector('#br-uc_id').addEventListener('change', ev => { const u = ABR.ucs.find(x => x.id === ev.target.value); if (u && u.regional) el.querySelector('#br-regional').value = u.regional }),
@@ -254,7 +261,7 @@ async function abrBrigadaAcao(acao, b, botao) {
   if (acao === 'editar') abrBrigadaForm(b)
   else if (acao === 'qr') abrQR(b)
   else if (acao === 'pessoas') { if (await ABR.abas.ir('pessoas')) ABR.T.pessoas.filtrar({ brigada: b.id }) }
-  else if (acao === 'chefe') { const id = cadEscolhido(botao); if (id) abrFeito(await cadTabela('brigadas', b, { chefe_id: id }), 'Chefe definido.', b.id) }
+  else if (acao === 'chefe') { const id = cadEscolhido(botao); if (id) abrFeito(await abrChefeGravar(b, id), 'Chefe definido.', b.id) }
   else {
     const e = ABR.equipes.find(x => x.id === botao.dataset.id) || null
     if (acao === 'tirar-equipe') {
