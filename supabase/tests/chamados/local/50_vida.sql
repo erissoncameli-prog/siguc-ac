@@ -100,5 +100,8 @@ SELECT chamado_entregar(c('qw1'), c('qe3')); SELECT ok(fe('qe3')->>'estado' = 'e
 UPDATE pat_bens SET modulo = 'biomonitor' WHERE id = c('qe2'); SELECT ok(NOT _ch_livre((SELECT q FROM ti_equipamentos q WHERE id = ti('qe2'))), 'separado para um módulo não está livre'); UPDATE pat_bens SET modulo = NULL WHERE id = c('qe2');
 
 SELECT ok((SELECT count(*) FROM trilha WHERE tabela = 'ti_consertos') >= 4, 'a trilha registra os consertos da TI');
-SELECT ok(chamados_rotina() >= 0, 'a rotina roda inteira');
+-- a rotina de verdade, com o expediente posto em volta de agora: só avisa dentro dele
+BEGIN; DELETE FROM notificacoes; UPDATE ti_equipamentos SET garantia_avisada = NULL; UPDATE pat_bens SET garantia_ate = hoje(30) WHERE id = c('qg1'); SELECT eu(0);
+CREATE OR REPLACE FUNCTION _ch_periodos(p_dia date) RETURNS TABLE (ini timestamptz, fim timestamptz) LANGUAGE sql STABLE AS 'SELECT now() + interval ''1 hour'', now() + interval ''2 hours'''; SELECT ok(chamados_rotina() = 0 AND avisos(15, 'chamado_garantia') = 0, 'fora do expediente, ninguém é avisado');
+CREATE OR REPLACE FUNCTION _ch_periodos(p_dia date) RETURNS TABLE (ini timestamptz, fim timestamptz) LANGUAGE sql STABLE AS 'SELECT now() - interval ''1 hour'', now() + interval ''2 hours'''; SELECT ok(chamados_rotina() > 0 AND avisos(15, 'chamado_garantia') = 1, 'dentro dele, a rotina também avisa da garantia'); ROLLBACK;
 DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;

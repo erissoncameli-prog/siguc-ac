@@ -12,6 +12,7 @@ CREATE FUNCTION novo(i int, de int, titulo text, cat text, im int, af int, mais 
 CREATE FUNCTION anda(de int, i int, acao text, p jsonb DEFAULT '{}') RETURNS uuid LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(de); RETURN chamado_acao(n(i), acao, p); END $$;
 CREATE FUNCTION equipa(x jsonb) RETURNS void LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(15), chamado_equipamento_salvar(x); END $$;
 
+UPDATE delegacoes_temporarias SET data_inicio = '2026-12-01', data_fim = '2036-12-31';   -- a data do exemplo fica parada: o substituto da TI não pode começar "ontem"
 SELECT equipa(jsonb_build_object('tipo', 'computador', 'descricao', 'Computador Dell', 'marca', 'Dell', 'modelo', 'OptiPlex 3080', 'tombamento', '000451', 'serie', 'ABC123', 'setor_id', md5('DEUC')::uuid, 'pessoa_id', p(3), 'local', 'Sala 4', 'tecnico', '{"processador": "Intel i5", "memoria": "8 GB", "disco": "SSD 256 GB", "sistema": "Windows 11"}'::jsonb)) \g /dev/null
 SELECT equipa(jsonb_build_object('tipo', 'impressora', 'descricao', 'Impressora HP', 'marca', 'HP', 'modelo', 'M404', 'tombamento', '000788', 'setor_id', md5('DEUC')::uuid, 'local', 'Corredor')) \g /dev/null
 SELECT equipa(jsonb_build_object('tipo', 'notebook', 'descricao', 'Notebook Lenovo', 'serie', 'LNV-77', 'setor_id', md5('DEBIO')::uuid, 'pessoa_nome', 'Estagiária do setor')) \g /dev/null

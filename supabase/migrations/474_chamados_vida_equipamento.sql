@@ -59,12 +59,15 @@ DO $$ BEGIN
 END $$;
 
 -- ── Ler o equipamento ───────────────────────────────────────
+-- As que rodam uma vez por linha de lista são plpgsql de propósito: guardam o plano entre as chamadas (com mil bens, a lista do Patrimônio triplicava de tempo).
 -- O conserto em aberto, esteja ele no Patrimônio ou só na TI
-CREATE OR REPLACE FUNCTION _ch_conserto(p_equip uuid, p_bem uuid) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT to_jsonb(z) FROM (
-    SELECT s.id, s.chamado_id, s.oficina, s.servico, s.saiu_em, s.previsto_para FROM pat_consertos s WHERE s.bem_id = p_bem AND s.voltou_em IS NULL
-    UNION ALL SELECT s.id, s.chamado_id, s.oficina, s.servico, s.saiu_em, s.previsto_para FROM ti_consertos s WHERE s.equipamento_id = p_equip AND s.voltou_em IS NULL) z LIMIT 1
-$$;
+CREATE OR REPLACE FUNCTION _ch_conserto(p_equip uuid, p_bem uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+DECLARE r jsonb;
+BEGIN
+  IF p_bem IS NOT NULL THEN SELECT jsonb_build_object('id', s.id, 'chamado_id', s.chamado_id, 'oficina', s.oficina, 'servico', s.servico, 'saiu_em', s.saiu_em, 'previsto_para', s.previsto_para) INTO r FROM pat_consertos s WHERE s.bem_id = p_bem AND s.voltou_em IS NULL; END IF;
+  IF r IS NULL THEN SELECT jsonb_build_object('id', s.id, 'chamado_id', s.chamado_id, 'oficina', s.oficina, 'servico', s.servico, 'saiu_em', s.saiu_em, 'previsto_para', s.previsto_para) INTO r FROM ti_consertos s WHERE s.equipamento_id = p_equip AND s.voltou_em IS NULL; END IF;
+  RETURN r;
+END $$;
 -- estado: com ficha no Patrimônio, quem diz é ele (conserto, livre, com alguém); a TI só marca "fora de uso"
 CREATE OR REPLACE FUNCTION _ch_equip(e ti_equipamentos) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT jsonb_build_object('id', e.id, 'bem_id', b.id, 'codigo', b.codigo, 'qr', e.qr, 'tipo', e.tipo, 'descricao', coalesce(b.descricao, e.descricao), 'marca', CASE WHEN b.id IS NULL THEN e.marca ELSE coalesce(b.marca, e.marca) END,
@@ -89,25 +92,31 @@ CREATE OR REPLACE FUNCTION _ch_guarda(p_tipo text, p_categoria text) RETURNS boo
   SELECT p_tipo IN ('computador', 'notebook', 'servidor', 'celular') OR (p_tipo = 'outro' AND coalesce(p_categoria = 'informatica', false))
 $$;
 -- A única conta sobre os dados gravados. A confirmação cai se alguém aceitou um termo do bem depois dela.
-CREATE OR REPLACE FUNCTION _ch_dados(e ti_equipamentos) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT jsonb_build_object('guarda', g.v, 'falta', g.v AND NOT o.v, 'em', CASE WHEN o.v THEN e.dados_em END, 'por', CASE WHEN o.v THEN _ch_nome(e.dados_por) END, 'como', CASE WHEN o.v THEN e.dados_como END, 'texto', CASE WHEN o.v THEN e.dados_texto END)
-    FROM (SELECT _ch_guarda(e.tipo, (SELECT categoria FROM pat_bens WHERE id = e.bem_id)) AS v) g,
-      LATERAL (SELECT e.dados_em IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pat_termo_itens i JOIN pat_termos t ON t.id = i.termo_id WHERE i.bem_id = e.bem_id AND t.situacao IN ('aceito', 'encerrado') AND t.decidido_em > e.dados_em) AS v) o
-$$;
+CREATE OR REPLACE FUNCTION _ch_dados(e ti_equipamentos) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NOT _ch_guarda(e.tipo, (SELECT categoria FROM pat_bens WHERE id = e.bem_id)) THEN RETURN '{"guarda": false, "falta": false}'; END IF;
+  IF e.dados_em IS NULL OR EXISTS (SELECT 1 FROM pat_termo_itens i JOIN pat_termos t ON t.id = i.termo_id WHERE i.bem_id = e.bem_id AND t.situacao IN ('aceito', 'encerrado') AND t.decidido_em > e.dados_em) THEN RETURN '{"guarda": true, "falta": true}'; END IF;
+  RETURN jsonb_build_object('guarda', true, 'falta', false, 'em', e.dados_em, 'por', _ch_nome(e.dados_por), 'como', e.dados_como, 'texto', e.dados_texto);
+END $$;
 -- O mesmo, visto do bem: vale também para o que a TI ainda não abriu
-CREATE OR REPLACE FUNCTION _ch_dados_do_bem(b pat_bens) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT CASE WHEN (x.j->>'guarda')::boolean THEN x.j || jsonb_build_object('chamado', (SELECT jsonb_build_object('id', c.id, 'codigo', _ch_codigo(c.numero)) FROM ti_equipamentos q JOIN chamado_bens y ON y.equipamento_id = q.id AND y.ativo JOIN chamados c ON c.id = y.chamado_id
-      WHERE q.bem_id = b.id AND c.para = 'dados' AND c.situacao NOT IN ('resolvido', 'encerrado', 'cancelado') ORDER BY c.numero DESC LIMIT 1)) END
-    FROM (SELECT coalesce((SELECT _ch_dados(q) FROM ti_equipamentos q WHERE q.bem_id = b.id),
-      CASE WHEN b.categoria IN ('informatica', 'comunicacao') AND _ch_guarda(_ch_tipo(b.descricao), b.categoria) THEN '{"guarda": true, "falta": true}'::jsonb ELSE '{"guarda": false, "falta": false}'::jsonb END) AS j) x
-$$;
+CREATE OR REPLACE FUNCTION _ch_dados_do_bem(b pat_bens) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+DECLARE q ti_equipamentos; r jsonb;
+BEGIN
+  SELECT * INTO q FROM ti_equipamentos WHERE bem_id = b.id;
+  IF NOT FOUND THEN RETURN CASE WHEN b.categoria IN ('informatica', 'comunicacao') AND _ch_guarda(_ch_tipo(b.descricao), b.categoria) THEN '{"guarda": true, "falta": true, "chamado": null}'::jsonb END; END IF;
+  r := _ch_dados(q);
+  IF NOT (r->>'guarda')::boolean THEN RETURN NULL; END IF;
+  RETURN r || jsonb_build_object('chamado', CASE WHEN (r->>'falta')::boolean THEN (SELECT jsonb_build_object('id', c.id, 'codigo', _ch_codigo(c.numero)) FROM chamado_bens y JOIN chamados c ON c.id = y.chamado_id
+    WHERE y.equipamento_id = q.id AND y.ativo AND c.para = 'dados' AND c.situacao IN ('recebido', 'analise', 'atendimento') ORDER BY c.numero DESC LIMIT 1) END);
+END $$;
 
 -- Livre para entregar a alguém: guardado, sem nada em curso, sem estar separado em outro pedido e sem espera de baixa
-CREATE OR REPLACE FUNCTION _ch_livre(e ti_equipamentos) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT _ch_equip_vale(e) AND e.estado <> 'fora' AND _ch_conserto(e.id, e.bem_id) IS NULL
-    AND CASE WHEN e.bem_id IS NULL THEN e.estado = 'reserva' ELSE EXISTS (SELECT 1 FROM pat_bens b WHERE b.id = e.bem_id AND b.situacao IN ('sem_destino', 'guardado') AND b.modulo IS NULL AND _pat_preso(b.id) IS NULL) END
-    AND NOT EXISTS (SELECT 1 FROM chamado_bens x JOIN chamados c ON c.id = x.chamado_id WHERE x.equipamento_id = e.id AND x.ativo AND (x.entrega OR c.para = 'dados') AND c.situacao IN ('recebido', 'analise', 'atendimento'))
-$$;
+CREATE OR REPLACE FUNCTION _ch_livre(e ti_equipamentos) RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF e.estado = 'fora' OR (e.bem_id IS NULL AND e.estado <> 'reserva') OR (e.bem_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pat_bens b WHERE b.id = e.bem_id AND b.situacao IN ('sem_destino', 'guardado') AND b.modulo IS NULL)) THEN RETURN false; END IF;
+  RETURN _ch_equip_vale(e) AND _ch_conserto(e.id, e.bem_id) IS NULL AND (e.bem_id IS NULL OR _pat_preso(e.bem_id) IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM chamado_bens x JOIN chamados c ON c.id = x.chamado_id WHERE x.equipamento_id = e.id AND x.ativo AND (x.entrega OR c.para = 'dados') AND c.situacao IN ('recebido', 'analise', 'atendimento'));
+END $$;
 -- Em que pé está a entrega: gestor (falta mandar o termo) | termo (falta aceitar) | recusado | entregue
 CREATE OR REPLACE FUNCTION _ch_entrega(c chamados, e ti_equipamentos, p_desde timestamptz) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT CASE WHEN e.bem_id IS NULL OR b.responsavel_id = c.solicitante_id THEN '{"fase": "entregue"}'::jsonb
@@ -115,10 +124,12 @@ CREATE OR REPLACE FUNCTION _ch_entrega(c chamados, e ti_equipamentos, p_desde ti
     FROM (SELECT 1) z LEFT JOIN pat_bens b ON b.id = e.bem_id LEFT JOIN LATERAL (SELECT y.situacao, y.criado_em, y.motivo FROM pat_termos y JOIN pat_termo_itens i ON i.termo_id = y.id WHERE i.bem_id = e.bem_id AND y.pessoa_id = c.solicitante_id AND y.criado_em >= p_desde AND y.situacao <> 'cancelado' ORDER BY y.numero DESC LIMIT 1) t ON true
 $$;
 -- O bem que a TI separou para alguém, visto pelo gestor do patrimônio: o termo já abre com o nome
-CREATE OR REPLACE FUNCTION _ch_separado(b pat_bens) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT jsonb_build_object('pessoa_id', c.solicitante_id, 'pessoa', _ch_nome(c.solicitante_id), 'chamado', _ch_codigo(c.numero)) FROM ti_equipamentos q JOIN chamado_bens x ON x.equipamento_id = q.id AND x.ativo AND x.entrega JOIN chamados c ON c.id = x.chamado_id
-   WHERE q.bem_id = b.id AND b.situacao IN ('sem_destino', 'guardado') AND c.situacao IN ('analise', 'atendimento') ORDER BY c.numero DESC LIMIT 1
-$$;
+CREATE OR REPLACE FUNCTION _ch_separado(b pat_bens) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF b.situacao NOT IN ('sem_destino', 'guardado') THEN RETURN NULL; END IF;
+  RETURN (SELECT jsonb_build_object('pessoa_id', c.solicitante_id, 'pessoa', _ch_nome(c.solicitante_id), 'chamado', _ch_codigo(c.numero)) FROM ti_equipamentos q JOIN chamado_bens x ON x.equipamento_id = q.id AND x.ativo AND x.entrega JOIN chamados c ON c.id = x.chamado_id
+    WHERE q.bem_id = b.id AND c.situacao IN ('analise', 'atendimento') ORDER BY c.numero DESC LIMIT 1);
+END $$;
 -- Os equipamentos do chamado: quem pediu vê em que pé está a entrega; quem atende vê também garantia, conserto e dados
 CREATE OR REPLACE FUNCTION _ch_equips(c chamados, p_ti boolean) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT coalesce(jsonb_agg(_ch_equip_curto(q) || CASE WHEN x.entrega THEN jsonb_build_object('entrega', _ch_entrega(c, q, x.criado_em), 'bem_id', q.bem_id) ELSE '{}' END
