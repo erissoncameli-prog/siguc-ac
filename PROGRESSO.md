@@ -3,13 +3,13 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 29/12/2026
+## Estado atual — 30/12/2026
 
-- **Chamados de TI, etapa 4 (30/12, PRONTA NO RAMO `claude/ecstatic-mendel-zxh9p9`, esperando o "sim" do dono)**: conserto num registro só para a TI e o Patrimônio; aviso de garantia; baixa de computador só depois de a TI
-  confirmar que os dados foram apagados; equipamento novo escolhido pela TI, com o termo pronto para o gestor. Regra no `CLAUDE.md`; decisões em `docs/chamados/plano.md`. **Migration 474 NÃO aplicada**: aplicar antes das telas, em
-  partes, e conferir a numeração (`main` e produção) antes. As 22 funções que ela altera foram comparadas em 30/12: produção igual ao banco de teste. Depois do teste com contas reais, devolver `chamados_numero_seq` ao começo se
-  não houver chamado nenhum. Nenhum app de campo muda de versão.
-  **Só o dono pode**: registrar quem chefia a DITEC, dizer quem cuida do Patrimônio (hoje os avisos ao gestor vão só ao Super Admin) e confirmar o expediente da TI.
+- **Chamados de TI, etapa 4 (30/12, na `main` com o "sim" do dono)**: conserto num registro só para a TI e o Patrimônio; aviso de garantia; baixa de computador só depois de a TI confirmar que os dados foram apagados;
+  equipamento novo escolhido pela TI, com o termo pronto para o gestor. **Migration 474 JÁ aplicada** (quatro partes; o ramo da Linha do Tempo do mapa também tem um arquivo 474, ainda não aplicado: é outra coisa e precisa de
+  outro número). Regra no `CLAUDE.md`; decisões em `docs/chamados/plano.md`. Conferida em produção: 223 funções iguais às testadas e o caminho inteiro com contas reais em transações desfeitas. O cadastro continua vazio e a
+  numeração, no começo (TI-0001). Nenhum app de campo muda de versão. As quatro etapas do plano estão no ar.
+  **Só o dono pode**: registrar quem chefia a DITEC, dizer quem cuida do Patrimônio (hoje os avisos ao gestor vão só ao Super Admin), confirmar o expediente da TI e trazer um exemplo da planilha do sistema do Estado.
 - **Patrimônio, etapa 5, inventário (29/12, na `main` com o "sim" do dono)**: o gestor abre em Controle de bens › Inventários; a comissão confere pelo celular com a câmera (funciona sem sinal),
   responde pelos que faltam e assina com a senha; o que não foi achado vira ocorrência; relatório em PDF e planilha. **Migration 473 JÁ aplicada** (cinco partes; há outra 473, da Frota: são coisas diferentes). Regra no `CLAUDE.md`; quadro em `docs/patrimonio/plano.md`.
   Conferida em produção: 794 peças iguais às testadas e o caminho inteiro com contas reais numa transação desfeita. O cadastro continua vazio e a numeração, no começo (INV-0001). As cinco etapas do plano estão

@@ -36,7 +36,7 @@ Se a TI precisar de inventário automático dos computadores da rede, a recomend
 1. Equipamento e chamado: cadastro, importação, abrir, fila, ficha, fases, prazos, conversa, fotos, sino.
 2. QR Code: etiqueta, página sem conta, leitura pela câmera. **No ar em 29/12/2026.**
 3. Painel e relatórios: indicadores, nota, PDF e Excel. **No ar em 29/12/2026.**
-4. Vida do equipamento: conserto, garantia, dados apagados antes da baixa e entrega de equipamento novo. **Pronta no ramo, esperando o "sim" do dono para ir ao ar.** Termo, devolução e conferência anual são do Patrimônio.
+4. Vida do equipamento: conserto, garantia, dados apagados antes da baixa e entrega de equipamento novo. **No ar.** Termo, devolução e conferência anual são do Patrimônio.
 
 ## Decisões do dono (29/12/2026)
 
@@ -125,3 +125,10 @@ campo subiu da 8 para a 9, porque usa o mesmo leitor de QR. Nenhum APK.
 Migration 472 aplicada antes da tela. O número 471 já estava com os focos de calor, de outra sessão. As três funções de produção são iguais às do banco de teste. Conferido numa transação desfeita: abrir, assumir,
 ligar o equipamento, resolver, reabrir e resolver com contas de verdade; gestor de outro setor e visitante recusados no painel; adesivo antes e depois da baixa. A numeração foi devolvida ao começo.
 Nenhum app de campo mudou de versão.
+
+## Como a etapa 4 foi ao ar (30/12/2026)
+
+Migration 474 aplicada antes das telas, em quatro partes (`474_chamados_vida_equipamento_1_tabelas_leitura`, `_2_conserto`, `_3_garantia_dados`, `_4_entrega_avisos`): as telas antigas funcionam com o banco novo; o contrário, não.
+Antes de aplicar, as 22 funções que ela altera eram iguais às do banco de teste; depois, as 223 de Chamados e Patrimônio também. Conferido em transações desfeitas, com contas de verdade: quem não é da TI recusado; conserto
+registrado pelo chamado e pelo Patrimônio parando e soltando o chamado; equipamento novo do pedido ao termo, com recusa; aceite sem a senha recusado; baixa parada até a TI confirmar os dados; aviso de garantia uma vez só.
+Os avisos de segurança do Supabase não têm item novo além do padrão do módulo (tabela fechada, acesso por função). A numeração foi devolvida ao começo. Nenhum app de campo mudou de versão.
