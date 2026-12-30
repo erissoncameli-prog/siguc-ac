@@ -249,7 +249,7 @@ function estChefiar(s, c) {
     antes: atual ? `<p>Hoje é ${esc(c.titular_nome)}. Essa chefia termina na véspera da nova.</p>` : '',
     gravar: async x => {
       if (atual) { const r = await cadTabela('cargo_ocupacoes', atual, { data_fim: estAntes(x.data_inicio, 1) }); if (r.error) return r }
-      const r = await cadTabela('cargo_ocupacoes', null, { cargo_id: c.cargo_id, ...x })
+      const r = await estChefiarGravar(c.cargo_id, x)
       if (r.error && atual) await cadTabela('cargo_ocupacoes', atual, { data_fim: atual.data_fim || null })
       return r
     } })
@@ -281,14 +281,18 @@ async function estPessoaAcao(acao, p, botao) {
     estFeito(await cadTabela('usuario_lotacoes', l, { data_fim: estAntes(imtDia(), 1) }), 'Lotação encerrada.', p.id)
   }
 }
+// As três gravações abaixo também são do roteiro de primeiros cadastros (js/roteiro-tela.js)
+async function estLotarGravar(pessoa, x) {
+  const r = await cadTabela('usuario_lotacoes', null, { usuario_id: pessoa, ...x, criado_por: EST.eu.id })
+  return r.error && /já existe um cadastro/.test(r.error.message) ? { error: { message: 'esta pessoa já trabalha neste setor, ou já tem um setor principal. Encerre o anterior ou desmarque “principal”.' } } : r
+}
+const estChefiarGravar = (cargo, x) => cadTabela('cargo_ocupacoes', null, { cargo_id: cargo, ...x })
+const estCredGravar = ({ prazo, ...x }, renova) => cadTabela('credenciamentos', null, { ...x, data_fim: estAntes(imtDia(), -Number(prazo)), concedido_por: EST.eu.id, renovado_de: renova || null })
 function estLotar(p) {
   const temPrincipal = p && EST.lotacoes.some(l => l.usuario_id === p.id && l.principal)
   cadAbrir({ T: EST.T.pessoas, titulo: p ? 'Dizer onde trabalha' : 'Nova lotação', dentro: !!p, pref: 'lot', certo: 'Lotação registrada.', fim: () => estCarregar(p && p.id),
     campos: p ? EST_CAMPOS_LOTACAO.filter(x => x.k !== 'usuario_id').map(x => x.k === 'principal' ? { ...x, novo: !temPrincipal } : x) : EST_CAMPOS_LOTACAO,
-    gravar: async x => {
-      const r = await cadTabela('usuario_lotacoes', null, { usuario_id: p ? p.id : x.usuario_id, ...x, criado_por: EST.eu.id })
-      return r.error && /já existe um cadastro/.test(r.error.message) ? { error: 'esta pessoa já trabalha neste setor, ou já tem um setor principal. Encerre o anterior ou desmarque “principal”.' } : r
-    } })
+    gravar: x => estLotarGravar(p ? p.id : x.usuario_id, x) })
 }
 
 // ── Acesso por setor e credenciamentos ──────────────────────────────
@@ -312,7 +316,7 @@ function estCredCorpo(c) {
 function estCredenciar(c) {
   cadAbrir({ T: EST.T.credenciamentos, titulo: c ? 'Renovar credenciamento' : 'Conceder credenciamento', dentro: !!c, pref: 'cred', rotulo: c ? 'Renovar' : 'Conceder', certo: c ? 'Credenciamento renovado.' : 'Credenciamento concedido.', fim: estCarregar,
     campos: c ? EST_CAMPOS_CRED.filter(x => !['usuario_id', 'modulo_id'].includes(x.k)).map(x => x.k === 'nivel' ? { ...x, novo: c.nivel } : x) : EST_CAMPOS_CRED,
-    gravar: ({ prazo, ...x }) => cadTabela('credenciamentos', null, { usuario_id: c ? c.usuario_id : x.usuario_id, modulo_id: c ? c.modulo_id : x.modulo_id, ...x, data_fim: estAntes(imtDia(), -Number(prazo)), concedido_por: EST.eu.id, renovado_de: c ? c.id : null }) })
+    gravar: x => estCredGravar(c ? { usuario_id: c.usuario_id, modulo_id: c.modulo_id, ...x } : x, c && c.id) })
 }
 function estCredAcao(acao, c) {
   if (acao === 'renovar') { estCredenciar(c); return }

@@ -37,7 +37,7 @@ function cadCampo(c, d, pref) {
   const tipo = { numero: 'number', data: 'date', datahora: 'datetime-local', email: 'email', tel: 'tel', senha: 'password' }[c.t] || 'text'
   const mais = `${c.t === 'numero' ? ` step="${c.passo || 'any'}"${c.min !== undefined ? ` min="${c.min}"` : ''}${c.max !== undefined ? ` max="${c.max}"` : ''}` : ''}${c.t === 'senha' ? ' autocomplete="new-password"' : ''}`
   const sug = c.sug ? [...new Set(c.sug().filter(Boolean))].sort((x, y) => x.localeCompare(y, 'pt-BR')) : []
-  return caixa(`${rot}<input class="form-control" type="${tipo}"${mais} ${at}${sug.length ? ` list="${id}-sug"` : ''} placeholder="${esc(c.ph || '')}" value="${esc(c.t === 'lista' ? (v || []).join(', ') : c.t === 'data' ? String(v || '').slice(0, 10) : c.t === 'datahora' ? (v ? imtDiaHora(new Date(v)) : '') : v ?? '')}">${sug.length ? `<datalist id="${id}-sug">${sug.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`)
+  return caixa(`${rot}<input class="form-control" type="${tipo}"${mais} ${at}${sug.length ? ` list="${id}-sug"` : ''} placeholder="${esc(c.ph || '')}" value="${esc(c.t === 'lista' ? (v || []).join(', ') : c.t === 'data' ? String(v || '').slice(0, 10) : c.t === 'datahora' ? (v ? imtDiaHora(new Date(v)) : '') : String(v ?? ''))}">${sug.length ? `<datalist id="${id}-sug">${sug.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`)
 }
 // Formulário comprido ganha o título de cada seção
 function cadForm(campos, d, pref) {
