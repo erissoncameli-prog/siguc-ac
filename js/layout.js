@@ -75,6 +75,20 @@ if (!_SIGUC_SEM_MENU && !window.SigucSino && !document.querySelector('script[src
   (document.head || document.documentElement).appendChild(s);
 }
 
+// Primeiros cadastros (js/roteiro-aviso.js): item do menu e aviso, só enquanto falta algo para a pessoa. ?roteiro=1 = veio de lá;
+// lido já aqui porque algumas telas reescrevem o endereço ao abrir.
+if (!_SIGUC_SEM_MENU && !window.SigucRoteiro && !document.querySelector('script[src*="roteiro-aviso.js"]')) {
+  window._SIGUC_ROTEIRO = new URLSearchParams(location.search).has('roteiro');
+  const s = document.createElement('script');
+  const base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/layout\.js(\?.*)?$/, '') : '../js/';
+  s.src = base + 'roteiro-aviso.js';
+  (document.head || document.documentElement).appendChild(s);
+}
+// O que js/roteiro-aviso.js guardou da última vez, para o item já nascer certo no menu
+function _sigucRoteiroGuardado() {
+  try { const c = JSON.parse(localStorage.getItem('siguc_roteiro') || 'null'); return c && appState.usuario && c.uid === appState.usuario.id ? c : null; } catch (e) { return null; }
+}
+
 // Ajuda da tela (js/ajuda.js): botão Ajuda, gaveta e guias. ?guia=<slug> é lido já aqui
 // porque algumas telas reescrevem o endereço ao abrir.
 if (!_SIGUC_SEM_MENU && !window.SigucAjuda && !document.querySelector('script[src$="/ajuda.js"]')) {
@@ -247,6 +261,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     mapa:         { svg: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', cor: '#2dd4bf', bg: 'rgba(45,212,191,0.22)' },
     unidades:     { svg: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>', cor: '#34d399', bg: 'rgba(52,211,153,0.22)' },
     tarefas:      { svg: '<rect x="3" y="4" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>', cor: '#a3e635', bg: 'rgba(163,230,53,0.20)' },
+    'primeiros-cadastros': { svg: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/>', cor: '#facc15', bg: 'rgba(250,204,21,0.20)' },
     reunioes:     { svg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', cor: '#7dd3fc', bg: 'rgba(125,211,252,0.20)' },
     chamados:     { svg: '<path d="M3 12v-1a9 9 0 0 1 18 0v1"/><rect x="2" y="12" width="5" height="7" rx="2"/><rect x="17" y="12" width="5" height="7" rx="2"/><path d="M20 19v0a3 3 0 0 1-3 3h-3"/>', cor: '#60a5fa', bg: 'rgba(96,165,250,0.22)' },
     'chamados-abrir': { svg: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>', cor: '#22d3ee', bg: 'rgba(34,211,238,0.22)' },
@@ -324,6 +339,8 @@ function gerarLayout(tituloPagina, paginaAtiva) {
       id: 'principal', label: 'Principal',
       itens: [
         { id: 'dashboard',           href: '../pages/dashboard.html',           label: t('nav.dashboard') },
+        // só aparece enquanto falta algum cadastro para a pessoa (migration 476)
+        { id: 'primeiros-cadastros', href: '../pages/primeiros-cadastros.html', label: 'Primeiros cadastros', roteiro: true },
         { id: 'tarefas',             href: '../pages/tarefas.html',             label: 'Tarefas e Reuniões', modulo: 'tarefas' },
         { id: 'pulso',               href: '../pages/pulso.html',               label: 'Pulso da Equipe', modulo: 'pulso' },
         { id: 'organograma',         href: '../pages/organograma.html',         label: 'Organograma', modulo: 'organograma' },
@@ -576,6 +593,10 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     .map(item => {
       const ativo   = paginaAtiva === item.id ? ' ativo' : '';
       const target  = item.target ? ` target="${item.target}" rel="noopener"` : '';
+      if (item.roteiro) {
+        const r = _sigucRoteiroGuardado(), n = r ? r.n : 0;
+        return `<a href="${item.href}" class="nav-item${ativo}" title="${esc(item.label)}"${ativo || (r && r.abertos) ? '' : ' hidden'}>${renderPill(item.id, 26)}<span>${item.label} <b class="nav-n"${n ? '' : ' hidden'}>${n || ''}</b></span></a>`;
+      }
       return `<a href="${item.href}"${target} class="nav-item${ativo}" title="${esc(item.label)}">${renderPill(item.id, 26)}<span>${item.label}</span></a>`;
     }).join('');
 

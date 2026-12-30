@@ -6643,6 +6643,20 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; `patrimonio_inventario`, ao inventário; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
 - Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (423), `tests/patrimonio.test.js` (35), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (29) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
+## Regra do sistema — Primeiros cadastros (migration 476, 29/12/2026)
+O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os 17 passos da etapa 1 em `docs/roteiro/plano.md`.
+- **Feito é o que o dado diz, nunca a pessoa.** A conta de cada passo é `_rot_conta`, e quem pode fazer é `_rot_gente`, que usa a regra do próprio módulo; a tela só desenha o que `roteiro_passos()` devolve.
+  Terminou uma vez, fica em `roteiro_feitos` e não volta a ser perguntado, mesmo que o cadastro fique vazio depois (decisão do dono).
+- **Nenhum formulário próprio**: `ROT_FAZER` (`js/roteiro-tela.js`) carrega os arquivos da tela de origem na hora e usa os campos e a gravação dela (`FVE_CAMPOS`, `fveGravar`, `estLotarGravar`…). Mudou o nome de um
+  deles ⇒ conferir o roteiro. Arquivo de tela de cadastro não se inicia sozinho: quem chama `xxxIniciar()` é a página.
+- Passo novo = `_rot_catalogo` + `_rot_conta` (migration nova), `ROT_PASSOS` (`js/roteiro.js`) e `ROT_FAZER`. O teste compara as três listas.
+- **Avisa, nunca bloqueia.** `js/roteiro-aviso.js` (`SigucRoteiro`), carregado pelo `layout.js`, cuida do item do menu, da faixa no alto do módulo e do evento `roteiro`, que a Visão Geral escuta. Quem não tem nada a
+  fazer não vê nada; o resumo fica no aparelho (`siguc_roteiro`) para não perguntar ao banco a cada página.
+- Tela aberta pelo roteiro leva `?roteiro=1` e mostra "Voltar ao roteiro".
+- O que vence todo ano não entra aqui: é aviso no sino (etapa 3).
+- **A produção é Postgres 17, o teste local é 16**: `record` esvaziado com `NULL` e lido depois passa no 16 e quebra no 17. Usar variáveis simples; toda migration com função passa pelo caminho real em produção, em transação desfeita, antes da `main`.
+- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` e `tests/roteiro.test.js` (30).
+
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
 - **`{ scope: 'local' }`** na saída pedida pela pessoa, no "esqueci o PIN" e na limpeza de sessão (conta que não é deste app, senha provisória).

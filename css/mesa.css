@@ -287,3 +287,10 @@ html[data-tema="escuro"] .mesa-tema button[aria-pressed="true"] { background: #2
 .reaut-mudancas { font-size: 13px; margin: 0 0 14px; padding-left: 18px; }
 .reaut-mudancas:empty { display: none; }
 .reaut-erro { font-size: 12.5px; color: var(--erro); }
+
+/* ── Primeiros cadastros (js/roteiro-aviso.js): o item do menu e a faixa no alto do módulo ── */
+.sidebar .nav-item[hidden] { display: none; }
+.sidebar .nav-n { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 9px; background: #F0CB6A; color: #14211A; font: 700 12px/19px var(--font-sans); text-align: center; }
+.sidebar .nav-n[hidden] { display: none; }
+.rot-faixa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--pri-600); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font-size: 13.5px; line-height: 1.45; }
+.rot-faixa span { flex: 1 1 260px; min-width: 0; }

@@ -92,9 +92,10 @@ function usrCorpo(u) {
 }
 
 // ── Ações ───────────────────────────────────────────────────────────
+// A conta nasce no servidor. Usada também pelo roteiro de primeiros cadastros (js/roteiro-tela.js).
+const usrCriar = async d => { const r = await cadServidor('admin-criar-usuario', d); return r.error ? r : { id: r.id, aviso: r.aviso } }
 function usrNovo() {
-  cadAbrir({ titulo: 'Novo usuário', campos: USR_CAMPOS, pref: 'us', certo: 'Conta criada. A pessoa troca a senha na primeira entrada.', fim: usrCarregar,
-    gravar: async d => { const r = await cadServidor('admin-criar-usuario', d); return r.error ? r : { id: r.id, aviso: r.aviso } } })
+  cadAbrir({ titulo: 'Novo usuário', campos: USR_CAMPOS, pref: 'us', certo: 'Conta criada. A pessoa troca a senha na primeira entrada.', fim: usrCarregar, gravar: usrCriar })
 }
 async function usrAcao(acao, u) {
   const T = USR.tela

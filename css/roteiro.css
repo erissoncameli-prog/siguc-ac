@@ -1,0 +1,57 @@
+/* Primeiros cadastros (pages/primeiros-cadastros.html). Prefixo rot-. Só tokens da mesa; formulário e listas vêm de css/lista-detalhe.css. */
+.rot { display: grid; gap: 14px; max-width: 1180px; }
+.rot > * { min-width: 0; }
+body.mesa .rot .card { margin: 0; }
+.rot-frase, .rot-ult { margin: 0; font-size: 14px; color: var(--txt-2); }
+.rot-frase b { color: var(--txt); }
+.rot-ult:empty { display: none; }
+.rot-ult { margin-top: 8px; color: var(--ok-txt); font-weight: 600; }
+.rot-barra { height: 10px; margin-top: 8px; border-radius: 5px; background: var(--bg-2); overflow: hidden; }
+.rot-barra span { display: block; height: 100%; border-radius: 5px; background: var(--pri-600); }
+
+.rot-cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.rot-lista { padding: 6px 0 8px; }
+@media (min-width: 861px) { .rot-lista { position: sticky; top: 74px; max-height: calc(100vh - 92px); overflow-y: auto; } }   /* a lista é comprida: rola nela mesma, e o passo fica à vista */
+.rot-lista h3 { margin: 0; padding: 12px 16px 6px; font: 700 13px/1.35 var(--font-sans); color: var(--txt-2); }
+.rot-lista ul { list-style: none; margin: 0; padding: 0; }
+.rot-item { display: block; width: 100%; min-height: 48px; padding: 8px 16px; border: 0; border-top: 1px solid var(--lin); background: none; color: var(--txt); font: 500 14px/1.35 var(--font-sans); text-align: left; cursor: pointer; }
+.rot-item small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--txt-2); }
+.rot-item:hover:not(:disabled) { background: var(--sup-2); }
+.rot-item[aria-current="true"] { background: var(--pri-50); font-weight: 650; }
+.rot-item[aria-current="true"] small { font-weight: 400; }
+.rot-item:focus-visible { outline-offset: -3px; }
+.rot-item:disabled { cursor: default; color: var(--txt-2); opacity: 1; }
+
+.rot-passo, .rot-fim { padding: 20px 22px 22px; scroll-margin-top: 74px; }
+.rot-passo h3, .rot-fim h3 { margin: 0 0 6px; font: 700 21px/1.25 var(--font-sans); letter-spacing: -.01em; color: var(--txt); text-wrap: balance; }
+.rot-passo h3:focus, .rot-fim h3:focus { outline: 0; }   /* recebe o foco só para o leitor de tela anunciar o passo novo */
+.rot-de { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--pri-600); }
+.rot-porque { margin: 0 0 16px; max-width: 68ch; font-size: 14px; line-height: 1.5; color: var(--txt-2); }
+.rot-passo p { max-width: 68ch; }
+.rot-fim p { margin: 0 0 14px; max-width: 60ch; font-size: 14px; color: var(--txt-2); }
+.rot-passo .alert { display: block; max-width: none; }
+.rot-valor { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); font-size: 16px; font-weight: 600; color: var(--txt); }
+.rot-lk { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.rot-mais { margin-top: 14px; }
+.rot-mais summary, .rot-feitos summary { min-height: 32px; padding: 5px 0; font-size: 14px; font-weight: 600; color: var(--txt); cursor: pointer; }
+.rot-feitos { padding: 10px 18px 12px; }
+.rot-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--lin); }
+
+/* Várias linhas de uma vez */
+.rot-l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2px 18px; align-items: center; padding: 10px 0; border-top: 1px solid var(--lin); }
+.rot-l:first-child { border-top: 0; }
+.rot-linhas:not(.uma) .rot-l { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); }
+.rot-l > p { margin: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.rot-l small { display: block; font-size: 12.5px; color: var(--txt-2); }
+.rot-l-c { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 12px; align-items: end; }
+.rot-l-c .cad-largo { grid-column: auto; }
+.rot-l-c .form-control { width: 100%; }
+.rot-l-c .imt-check { min-height: 38px; }
+.rot-l .rot-l-erro { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; }
+.rot-l .rot-l-erro[hidden] { display: none; }
+.rot-linhas.uma .imt-rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* o nome já está na linha; o rótulo fica para o leitor de tela */
+.rot-linhas.uma .rot-l-c { position: relative; }
+.rot-todas { margin-bottom: 6px; min-height: 36px; font-weight: 600; }
+
+@media (max-width: 860px) { .rot-cols { grid-template-columns: minmax(0, 1fr); } .rot-passo { order: -1; } }
+@media (max-width: 560px) { .rot-passo, .rot-fim { padding: 16px 14px; } .rot-linhas .rot-l, .rot-linhas:not(.uma) .rot-l { grid-template-columns: minmax(0, 1fr); gap: 6px; } .rot-acoes .btn { flex: 1 1 100%; min-height: 44px; justify-content: center; } }

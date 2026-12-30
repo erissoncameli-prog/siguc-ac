@@ -11,6 +11,9 @@ body.mesa .vg .card { margin: 0; } body.mesa .vg-cx { padding: 16px 18px; } .vg 
 .vg-esferas button { min-height: 36px; padding: 0 14px; border: 0; background: none; color: var(--txt-2); font: 600 13px var(--font-sans); cursor: pointer; } .vg-esferas button:hover { color: var(--txt); } .vg-esferas span { font-weight: 500; font-variant-numeric: tabular-nums; }
 .vg-esferas [aria-pressed="true"] { background: var(--txt); color: var(--sup); } .vg-esferas button:focus-visible { outline-offset: -3px; }
 
+/* Primeiros cadastros: some quando não falta nada */
+body.mesa .vg-rot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 18px; border-color: var(--pri-600); } .vg-rot > div { flex: 1 1 260px; min-width: 0; } .vg-rot .vg-nota { margin-top: 2px; }
+
 /* Para você e Pede atenção: cada um leva à tela onde se resolve */
 body.mesa .vg-voce { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 18px; min-height: 64px; } #vg-voce-itens, .vg-itens { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; } #vg-voce-itens { flex: 1; } .vg-itens { margin-top: 10px; } #vg-atencao .vg-nota { margin-top: 8px; }
 .vg :is(#vg-voce-itens a, .vg-itens > *) { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 12px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); background: var(--sup); color: var(--txt); font: 500 13.5px/1.3 var(--font-sans); text-decoration: none; overflow-wrap: anywhere; }
