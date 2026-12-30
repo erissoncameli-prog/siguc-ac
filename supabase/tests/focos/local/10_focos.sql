@@ -1,4 +1,4 @@
--- Migration 471. Cada "ok" é uma conferência; a primeira que falha para tudo.
+-- Migrations 471 e 475. Cada "ok" é uma conferência; a primeira que falha para tudo.
 CREATE FUNCTION confere(nome text, tem anyelement, quer anyelement) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF tem IS DISTINCT FROM quer THEN RAISE EXCEPTION 'FALHOU: % (deu %, esperado %)', nome, tem, quer; END IF; RAISE NOTICE 'ok  %', nome; END $$;
 CREATE FUNCTION foco(l float8, q text, s text DEFAULT 'N20') RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_build_object('lat', l, 'lon', -68, 'data_hora', q, 'satelite', s, 'frp', 1.5, 'confianca', 'n') $$;
@@ -40,6 +40,7 @@ BEGIN
   PERFORM focos_recarga_pedir('2026-09-28', '2026-11-04');
   PERFORM confere('nada é pedido do Suomi NPP depois do fim dele', (SELECT max(inicio + dias - 1) FROM focos_recarga_pedidos WHERE produto = 'VIIRS_SNPP'), '2026-11-02'::date);
   PERFORM confere('janela não mistura definitivo e diário', (SELECT count(*) FROM focos_recarga_pedidos p JOIN focos_satelites s USING (produto) WHERE definitivo AND inicio + dias - 1 > s.definitivo_ate), 0::bigint);
+  PERFORM confere('o MODIS, que são dois satélites, é pedido uma vez por dia', (SELECT sum(dias) FROM focos_recarga_pedidos WHERE produto = 'MODIS'), 38::bigint);
   PERFORM confere('todo dia do NOAA-20 é pedido uma vez', (SELECT sum(dias) FROM focos_recarga_pedidos WHERE produto = 'VIIRS_NOAA20'), 38::bigint);
   LOOP SELECT * INTO r FROM focos_recarga_ler(6); k := k + 1; EXIT WHEN r.faltam = 0 OR k > 20; END LOOP;
   PERFORM confere('lê até acabar', r.faltam, 0);
@@ -85,17 +86,35 @@ SELECT confere('2025 segue com o Suomi NPP inteiro', (SELECT string_agg(produto 
 INSERT INTO usuarios (perfil, ativo) VALUES ('super_admin', true), ('super_admin', false), ('gestor', true);
 UPDATE focos_satelites SET ultimo_dia = current_date, coletado_em = now() WHERE encerrado_em IS NULL;
 SELECT confere('tudo em dia: nenhum aviso', focos_satelites_registrar(jsonb_build_array(jsonb_build_object('produto', 'VIIRS_NOAA20', 'ultimo_dia', current_date, 'coletou', true))), 0);
-UPDATE focos_satelites SET ultimo_dia = current_date - 4 WHERE produto = 'VIIRS_NOAA20';
+UPDATE focos_satelites SET ultimo_dia = current_date - 4 WHERE codigo = 'N20';
 SELECT confere('NASA sem dia novo há 4 dias: avisa', focos_satelites_registrar('[]'), 1);
 SELECT confere('só o Super Admin ativo recebe', (SELECT count(*) FROM notificacoes WHERE meta->>'subtipo' = 'focos_satelite'), 1::bigint);
 SELECT confere('não repete no dia seguinte', focos_satelites_registrar('[]'), 0);
 SELECT confere('voltou: fica pronto para avisar de novo', focos_satelites_registrar(jsonb_build_array(jsonb_build_object('produto', 'VIIRS_NOAA20', 'ultimo_dia', current_date, 'coletou', true))), 0);
-UPDATE focos_satelites SET coletado_em = now() - interval '4 days' WHERE produto = 'MODIS';
+UPDATE focos_satelites SET coletado_em = now() - interval '4 days' WHERE codigo = 'Aqua';
 SELECT confere('nossa coleta falhando há 4 dias também avisa', focos_satelites_registrar(jsonb_build_array(jsonb_build_object('produto', 'MODIS', 'ultimo_dia', current_date, 'coletou', false, 'erro', 'HTTP 500'))), 1);
+SELECT confere('a coleta anterior, por produto, não mexe no Terra encerrado', (SELECT ultimo_dia || coalesce(erro, '') FROM focos_satelites WHERE codigo = 'Terra'), '2026-12-01');
 SELECT set_config('t.super', 'sim', false);
-SELECT confere('a tela mostra cada um', (SELECT string_agg(nome || ' ' || parado || coalesce(' ' || encerrado_em, '') || coalesce(' ' || erro, ''), ' | ') FROM focos_satelites_situacao()), 'NOAA-20 false | Terra e Aqua true HTTP 500 | Suomi NPP false 2026-11-02');
+SELECT confere('a tela mostra cada um', (SELECT string_agg(nome || ' ' || parado || coalesce(' ' || encerrado_em, '') || coalesce(' ' || erro, ''), ' | ') FROM focos_satelites_situacao()), 'Aqua true HTTP 500 | NOAA-20 false | Suomi NPP false 2026-11-02 | Terra false 2026-12-01');
 SELECT set_config('t.super', '', false);
 DO $$ BEGIN PERFORM * FROM focos_satelites_situacao(); RAISE EXCEPTION 'aceitou'; EXCEPTION WHEN insufficient_privilege THEN PERFORM confere('outra pessoa não vê', true, true); END $$;
+
+-- Terra e Aqua: cada um por si. Com os dois em uso, para um só, e a data que a NASA publica é do produto (continua em dia)
+DO $$
+DECLARE hoje jsonb := jsonb_build_array(jsonb_build_object('codigo', 'N20', 'produto', 'VIIRS_NOAA20', 'ultimo_dia', current_date, 'coletou', true),
+    jsonb_build_object('codigo', 'Terra', 'produto', 'MODIS', 'coletou', true), jsonb_build_object('codigo', 'Aqua', 'produto', 'MODIS', 'ultimo_dia', current_date, 'coletou', true),
+    jsonb_build_object('produto', 'MODIS', 'definitivo_ate', '2026-11-30'), jsonb_build_object('produto', 'VIIRS_SNPP', 'definitivo_ate', '2026-11-02'), jsonb_build_object('produto', 'LANDSAT', 'definitivo_ate', '2026-11-02'));
+BEGIN
+  DELETE FROM notificacoes;
+  PERFORM confere('Terra encerrado e Aqua em dia: nenhum aviso', focos_satelites_registrar(hoje), 0);
+  PERFORM confere('o definitivo anda também para o aposentado', (SELECT string_agg(codigo || ' ' || definitivo_ate, ', ' ORDER BY codigo) FROM focos_satelites), 'Aqua 2026-11-30, N 2026-11-02, N20 2026-09-30, Terra 2026-11-30');
+  UPDATE focos_satelites SET encerrado_em = NULL, ultimo_dia = current_date - 4 WHERE codigo = 'Terra';
+  PERFORM confere('só um dos dois para: avisa', focos_satelites_registrar(hoje), 1);
+  PERFORM confere('e diz qual', (SELECT string_agg(titulo || ' ' || (meta->>'satelite'), ',') FROM notificacoes), 'Satélite sem focos de calor: Terra Terra');
+  PERFORM confere('o outro segue em dia', (SELECT _focos_satelite_parado(s) FROM focos_satelites s WHERE codigo = 'Aqua'), false);
+  PERFORM confere('uma vez só', focos_satelites_registrar(hoje), 0);
+  UPDATE focos_satelites SET encerrado_em = '2026-12-01', ultimo_dia = '2026-12-01', avisado_em = NULL WHERE codigo = 'Terra';
+END $$;
 
 -- 7. Permissões
 SELECT confere('visitante não executa nada', (SELECT string_agg(proname, ',') FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname ~ '^_?(focos|rh_boletim_focos)' AND proname NOT IN ('focos_resumo_ano_atualizar', '_focos_firms_chave') AND has_function_privilege('anon', oid, 'EXECUTE')), NULL::text);

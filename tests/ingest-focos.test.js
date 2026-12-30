@@ -3,7 +3,7 @@
 // O QUE ESTE TESTE TRAVA: a coleta apagava as últimas 72 horas e pedia de volta três dias, então a tarde do dia mais antigo saía
 // todo dia (em 2026 sumiram 9 de cada 10 focos). O que é apagado tem de ser exatamente o que foi pedido.
 const { test, expect } = require('@playwright/test')
-const { SENSORES, DIAS, diasDaColeta, focosDoCSV, publicadoAte } = require('../supabase/functions/ingest-focos/focos.ts')
+const { SENSORES, DIAS, diasDaColeta, focosDoCSV, publicadoAte, vistoAte, paraRegistrar } = require('../supabase/functions/ingest-focos/focos.ts')
 const sim = () => true
 const CAB = 'latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_ti5,frp,daynight'
 
@@ -44,8 +44,27 @@ test('até quando a NASA publicou cada satélite', () => {
   expect(publicadoAte('<html>fora do ar</html>')).toEqual({})
 })
 
-test('nenhuma coleta pede o Suomi NPP, aposentado em 02/11/2026', () => {
-  expect(SENSORES.map(s => s.produto)).toEqual(['VIIRS_NOAA20', 'MODIS'])
+test('Terra e Aqua no mesmo arquivo: para um deles, o outro segue, e a data do produto não esconde a parada', () => {
+  const sul = [['Terra', '2026-11-30'], ['Aqua', '2026-11-30'], ['Terra', '2026-12-01'], ['Aqua', '2026-12-02'], ['Aqua', '2026-12-01']]
+  const vistos = { MODIS: vistoAte([CAB, ...sul.map(([s, d]) => `-20.5,-50.1,300,1,1,${d},512,${s},MODIS,60,6.1NRT,280,1.28,N`)].join('\n')) }
+  expect(vistos.MODIS).toEqual({ Terra: '2026-12-01', Aqua: '2026-12-02' })
+  const ate = publicadoAte('data_id,min_date,max_date\nMODIS_NRT,2026-11-01,2026-12-03\nMODIS_SP,2000-11-01,2026-10-31\nVIIRS_NOAA20_NRT,2026-10-01,2026-12-03\nVIIRS_SNPP_SP,2012-01-20,2026-09-30')
+  const c = (codigo, produto, erro = null) => ({ codigo, produto, coletou: !erro, erro })
+  const r = paraRegistrar([c('N20', 'VIIRS_NOAA20'), c('Terra', 'MODIS'), c('Aqua', 'MODIS')], ate, vistos)
+  expect(r.filter(x => x.codigo).map(x => [x.codigo, x.ultimo_dia])).toEqual([['N20', '2026-12-03'], ['Terra', '2026-12-01'], ['Aqua', '2026-12-02']])
+  // o definitivo vai por produto, também o do satélite aposentado
+  expect(r.filter(x => !x.codigo)).toEqual([{ produto: 'MODIS', definitivo_ate: '2026-10-31' }, { produto: 'VIIRS_SNPP', definitivo_ate: '2026-09-30' }])
+  // sumiu dos três dias pedidos: vai sem dia novo, mesmo com a NASA dizendo que o MODIS está em dia
+  expect(paraRegistrar([c('Terra', 'MODIS')], ate, { MODIS: { Aqua: '2026-12-03' } })[0].ultimo_dia).toBeUndefined()
+  // a consulta grande falhou: isso é falha nossa, vale a data do produto
+  expect(paraRegistrar([c('Aqua', 'MODIS', 'HTTP 500')], ate, {})[0]).toEqual({ codigo: 'Aqua', produto: 'MODIS', coletou: false, erro: 'HTTP 500', ultimo_dia: '2026-12-03' })
+  expect(() => vistoAte('Exceeding allowed transaction limit.')).toThrow('resposta inesperada')
+})
+
+test('nenhuma coleta pede satélite aposentado: Suomi NPP (02/11/2026) e Terra (01/12/2026)', () => {
+  expect(SENSORES.map(s => [s.produto, ...s.satelites])).toEqual([['VIIRS_NOAA20', 'N20'], ['MODIS', 'Aqua']])
+  // produto que já trouxe mais de um satélite: a data dele não prova nada, tem de olhar um por um
+  expect(SENSORES.find(s => s.produto === 'MODIS').juntos).toBe(true)
   const fs = require('node:fs')
   for (const f of ['ingest-focos/index.ts', 'monitorar-alertas/index.ts']) expect(fs.readFileSync(`supabase/functions/${f}`, 'utf8')).not.toContain('VIIRS_SNPP_NRT')
 })

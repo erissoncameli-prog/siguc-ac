@@ -10,7 +10,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { carregarLimiteAcre, noAcre } from '../_shared/acre.ts'
-import { SENSORES, DIAS, diasDaColeta, csvParaObjetos, focosDoCSV, publicadoAte } from './focos.ts'
+import { SENSORES, DIAS, AMERICA_DO_SUL, diasDaColeta, csvParaObjetos, focosDoCSV, publicadoAte, vistoAte, paraRegistrar } from './focos.ts'
 
 // Chave FIRMS: mesma já usada (e pública) em /api/focos-proxy.js.
 // Pode ser sobrescrita pelo secret FIRMS_MAP_KEY.
@@ -67,8 +67,9 @@ Deno.serve(async () => {
   // FIRMS (NASA): cada satélite por si. O que falhou não apaga nada e é pedido de novo amanhã.
   let inseridos = 0
   const dias = diasDaColeta(new Date())
-  const satelites: any[] = []
-  for (const { produto, satelites: codigos } of SENSORES) {
+  const coletas: any[] = []
+  const vistos: Record<string, Record<string, string>> = {}
+  for (const { produto, satelites: codigos, juntos } of SENSORES) {
     let erro: string | null = null
     try {
       const focos = focosDoCSV(await texto(`${FIRMS}/area/csv/${FIRMS_KEY}/${produto}_NRT/${ACRE_BBOX}/${DIAS}/${dias[0].dia}`), noAcre)
@@ -78,13 +79,16 @@ Deno.serve(async () => {
         inseridos += data ?? 0
       }
     } catch (e) { erro = String((e as Error).message ?? e); erros.push(`${produto}: ${erro}`) }
-    satelites.push({ produto, coletou: !erro, erro })
+    for (const codigo of codigos) coletas.push({ codigo, produto, coletou: !erro, erro })
+    if (!juntos) continue
+    try { vistos[produto] = vistoAte(await texto(`${FIRMS}/area/csv/${FIRMS_KEY}/${produto}_NRT/${AMERICA_DO_SUL}/${DIAS}/${dias[0].dia}`, 45000)) }
+    catch (e) { erros.push(`${produto}, satélites em operação: ${String((e as Error).message ?? e)}`) }
   }
   let avisos: number | null = null
-  try {
-    const ate = publicadoAte(await texto(`${FIRMS}/data_availability/csv/${FIRMS_KEY}/ALL`))
-    satelites.forEach(x => Object.assign(x, ate[x.produto]))
-  } catch (e) { erros.push('disponibilidade: ' + String((e as Error).message ?? e)) }
+  let ate: ReturnType<typeof publicadoAte> = {}
+  try { ate = publicadoAte(await texto(`${FIRMS}/data_availability/csv/${FIRMS_KEY}/ALL`)) }
+  catch (e) { erros.push('disponibilidade: ' + String((e as Error).message ?? e)) }
+  const satelites = paraRegistrar(coletas, ate, vistos)
   const reg = await db.rpc('focos_satelites_registrar', { p: satelites })
   if (reg.error) erros.push('satélites: ' + reg.error.message)
   else avisos = reg.data

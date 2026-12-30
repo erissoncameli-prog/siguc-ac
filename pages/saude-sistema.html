@@ -273,7 +273,7 @@ function formatarUptime(seg) {
   return `${m}m`;
 }
 
-// ── Satélites dos focos de calor (migration 471). A coleta diária confere e avisa no sino; aqui é a situação de cada um ──
+// ── Satélites dos focos de calor (migrations 471 e 475). A coleta diária confere e avisa no sino; aqui é a situação de cada um ──
 const diaBR = d => String(d).slice(0, 10).split('-').reverse().join('/');
 async function carregarSatelites() {
   const { data, error } = await db.rpc('focos_satelites_situacao');
@@ -282,7 +282,7 @@ async function carregarSatelites() {
   document.getElementById('saude-satelites').innerHTML = data.map(s => {
     const [cor, rotulo] = s.encerrado_em ? ['load', 'Aposentado'] : s.parado ? ['fora', 'Parado'] : ['ok', 'Em dia'];
     const texto = s.encerrado_em ? `Último dia: ${diaBR(s.encerrado_em)}. ${s.nota || ''}`
-      : `Dados da NASA até ${s.ultimo_dia ? diaBR(s.ultimo_dia) : 'data desconhecida'} · última coleta certa em ${s.coletado_em ? quando(s.coletado_em) : 'data desconhecida'}${s.erro ? ' · ' + s.erro : ''}`;
+      : `Dados da NASA até ${s.ultimo_dia ? diaBR(s.ultimo_dia) : 'data desconhecida'} · última coleta certa em ${s.coletado_em ? quando(s.coletado_em) : 'data desconhecida'}${s.erro ? ' · ' + s.erro : ''}${s.nota ? '. ' + s.nota : ''}`;
     return `<div class="saude-linha"><span class="saude-dot st-${cor} saude-dot-parado"></span><span class="saude-nome">${esc(s.nome)}<small>${esc(texto)}</small></span><span class="saude-pill pill-${cor}">${rotulo}</span></div>`;
   }).join('');
 }

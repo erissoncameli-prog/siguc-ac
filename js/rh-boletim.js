@@ -105,7 +105,7 @@ const rhBoletimFim = dia => dia + 'T23:59:59.999-05:00'
 
 // Só o FIRMS (NASA), todos os satélites: escolha do dono em 29/12/2026. Quem filtra é rh_boletim_focos; mudou lá, muda este texto
 // (sai na tela e no PDF). O BDQueimadas (INPE) dos últimos dias está na mesma tabela e vê o mesmo fogo: nunca entra na soma.
-const RH_BOLETIM_FOCOS_FONTE = 'Fonte: NASA/FIRMS (satélites NOAA-20, Terra e Aqua; Suomi NPP até 02/11/2026). O mesmo fogo pode ser visto por mais de um satélite: ' +
+const RH_BOLETIM_FOCOS_FONTE = 'Fonte: NASA/FIRMS (satélites NOAA-20 e Aqua; Suomi NPP até 02/11/2026 e Terra até 01/12/2026). O mesmo fogo pode ser visto por mais de um satélite: ' +
   'o total é maior que o do satélite de referência do INPE e não se compara com ele.'
 
 // Focos do ano e do mês até o dia `data`. O texto só promete o período que o SIGUC tem guardado (`desde`).

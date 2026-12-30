@@ -98,22 +98,25 @@ test('quem não administra o sistema não vê o cartão', async ({ page }) => {
   await expect(page.locator('#saude-erros-card')).toBeHidden()
 })
 
-// Satélites dos focos de calor (migration 471)
+// Satélites dos focos de calor (migrations 471 e 475)
 for (const [tema, largura] of [['claro', 1280], ['escuro', 390]]) test(`Saúde do Sistema (${tema}, ${largura} px): satélite em dia, parado e aposentado`, async ({ page }) => {
   await page.setViewportSize({ width: largura, height: 900 })
   await page.addInitScript(() => { window.__satelites = [
     { nome: 'NOAA-20', encerrado_em: null, nota: null, ultimo_dia: '2026-12-29', coletado_em: '2026-12-29T14:15:00Z', erro: null, parado: false },
-    { nome: 'Terra e Aqua', encerrado_em: null, nota: null, ultimo_dia: '2026-12-20', coletado_em: '2026-12-20T14:15:00Z', erro: 'HTTP 500 <b>', parado: true },
+    { nome: 'Aqua', encerrado_em: null, nota: 'A NASA prevê o fim dele para setembro de 2027.', ultimo_dia: '2026-12-20', coletado_em: '2026-12-20T14:15:00Z', erro: 'HTTP 500 <b>', parado: true },
+    { nome: 'Terra', encerrado_em: '2026-12-01', nota: 'Encerrado pela NASA. O Aqua, do mesmo sensor, continua.', ultimo_dia: '2026-12-01', coletado_em: null, erro: null, parado: false },
     { nome: 'Suomi NPP', encerrado_em: '2026-11-02', nota: 'Aposentado pela NOAA. O NOAA-20 entrou no lugar dele.', ultimo_dia: '2026-11-02', coletado_em: null, erro: null, parado: false }] })
   await saude(page, tema, null)
   const l = page.locator('#saude-satelites .saude-linha')
-  await expect(l).toHaveCount(3)
+  await expect(l).toHaveCount(4)
   await expect(l.nth(0)).toContainText('Dados da NASA até 29/12/2026')
   await expect(l.nth(0)).toContainText('Em dia')
-  await expect(l.nth(1)).toContainText('HTTP 500 <b>')
+  await expect(l.nth(1)).toContainText('HTTP 500 <b>. A NASA prevê o fim dele para setembro de 2027.')
   await expect(l.nth(1).locator('.saude-pill')).toHaveText('Parado')
-  await expect(l.nth(2)).toContainText('Último dia: 02/11/2026. Aposentado pela NOAA.')
+  await expect(l.nth(2)).toContainText('Último dia: 01/12/2026. Encerrado pela NASA. O Aqua')     // o Terra parado não se esconde atrás do Aqua
   await expect(l.nth(2).locator('.saude-pill')).toHaveText('Aposentado')
+  await expect(l.nth(3)).toContainText('Último dia: 02/11/2026. Aposentado pela NOAA.')
+  await expect(l.nth(3).locator('.saude-pill')).toHaveText('Aposentado')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   if (process.env.FOTOS) await page.locator('#saude-satelites-card').screenshot({ path: `${process.env.FOTOS}/satelites-${tema}.png` })
 })

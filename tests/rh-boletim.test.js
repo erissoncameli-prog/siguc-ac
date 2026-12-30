@@ -57,7 +57,7 @@ test('na tela e no PDF: focos e chuva do mês somam tudo o que há, com a fonte 
   await expect(page.locator('#rhb-auto-focos')).toContainText('total de 1.300 foco(s)')
   await expect(page.locator('#rhb-auto-focos')).toContainText('Rio Branco lidera')
   await expect(page.locator('#rhb-auto-chuva')).toContainText('Ponte de Teste: 1.200')
-  await expect(page.locator('.rhb-bloco', { has: page.locator('#rhb-auto-focos') })).toContainText('Fonte: NASA/FIRMS (satélites NOAA-20, Terra e Aqua; Suomi NPP até 02/11/2026)')
+  await expect(page.locator('.rhb-bloco', { has: page.locator('#rhb-auto-focos') })).toContainText('Fonte: NASA/FIRMS (satélites NOAA-20 e Aqua; Suomi NPP até 02/11/2026 e Terra até 01/12/2026)')
   // O PDF de verdade, anotando cada parágrafo escrito na seção de focos
   const escrito = await page.evaluate(async () => {
     const tudo = [], titulo = _agpdfTitulo, paragrafo = _agpdfParagrafo
@@ -72,6 +72,7 @@ test('na tela e no PDF: focos e chuva do mês somam tudo o que há, com a fonte 
   if (process.env.BOLETIM_SAIDA) fs.writeFileSync(process.env.BOLETIM_SAIDA, Buffer.from(escrito.arquivo, 'base64'))
   expect(escrito.focos[0]).toContain('total de 36.100 foco(s)')
   expect(escrito.focos.at(-1)).toContain('Fonte: NASA/FIRMS')
+  expect(escrito.focos.at(-1)).toContain('Terra até 01/12/2026')
   expect(escrito.focos.join(' ')).not.toContain('BDQueimadas')
   expect(erros).toEqual([])
 })

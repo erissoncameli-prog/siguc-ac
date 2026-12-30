@@ -400,11 +400,12 @@ function pfdRender() {
   html += `<div class="pfd-notas"><strong>Sobre os dados</strong><ul>
     <li><strong>Focos — FIRMS/NASA</strong>: satélites MODIS (Terra/Aqua) e VIIRS, só dentro do Acre, na temporada de fogo
       (1º/jul a 4/nov) — a mesma janela em todos os anos, para a comparação ser justa. O VIIRS é o do Suomi NPP até 1º/11/2026, quando ele foi
-      aposentado, e o do NOAA-20 depois. Os dois veem quase o mesmo no Acre: em três temporadas, a diferença foi de menos de 5%. Até ${_pfdUltimaSerie()} vêm do
+      aposentado, e o do NOAA-20 depois. Os dois veem quase o mesmo no Acre: em três temporadas, a diferença foi de menos de 5%.
+      O Terra foi encerrado pela NASA em 01/12/2026: a partir da temporada de 2027 o MODIS é só o do Aqua. O Terra respondia por 1% a 3% dos focos de cada ano. Até ${_pfdUltimaSerie()} vêm do
       arquivo definitivo do FIRMS/NASA; o ano em curso vem do registro diário e é parcial.</li>
     <li><strong>Focos — BDQueimadas/INPE</strong>: série oficial do INPE pelo satélite de referência (AQUA, tarde), ano civil
       inteiro, de ${_pfdBdqPrimeiro()} em diante. Um satélite só é o que mantém os anos comparáveis entre si. O número é menor que o do
-      FIRMS porque conta um satélite, não três. O ano entra quando o INPE publica o arquivo anual.</li>
+      FIRMS porque conta um satélite só. O ano entra quando o INPE publica o arquivo anual.</li>
     <li>As duas séries de focos <strong>nunca são somadas</strong>: satélites e janelas diferentes contariam o mesmo fogo duas vezes.</li>
     <li><strong>Desmatamento</strong>: PRODES/INPE, disponível a partir de 2008. Os gráficos de área usam os <strong>polígonos</strong>
       do PRODES: o total do Acre é a soma dos polígonos publicados pelo INPE; a área por UC e por município é o cruzamento desses
