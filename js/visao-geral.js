@@ -57,7 +57,7 @@ async function vgIniciar() {
   const usuario = await carregarUsuario()
   if (!usuario) { location.href = '../index.html'; return }
   const cartao = '<div class="kpi-card neutro"><div class="kpi-valor">—</div><div class="kpi-label">&nbsp;</div><div class="kpi-sub">&nbsp;</div></div>'
-  document.getElementById('app').innerHTML = `${gerarLayout('Visão Geral', 'dashboard')}<div class="vg">
+  document.getElementById('app').innerHTML = `${gerarLayout('Visão Geral', 'dashboard')}<div class="vg"><div id="vg-roteiro"></div>
     ${(appState.permissoes || {}).tarefas === 'sem_acesso' ? '' : '<section class="card vg-voce" id="vg-voce" aria-label="Para você"><h2>Para você</h2><div id="vg-voce-itens"><span class="vg-nota">Procurando tarefas e reuniões…</span></div></section>'}
     <div class="vg-topo"><p class="vg-nota" id="vg-quando">&nbsp;</p><div class="vg-esferas" id="vg-esferas" role="group" aria-label="Quais unidades"></div></div>
     <div id="vg-falhas"></div>
@@ -70,6 +70,8 @@ async function vgIniciar() {
   const pediu = imtLerEndereco().esfera
   if (pediu === 'todas') VG.esfera = ''; else if (pediu in VG_ESFERA) VG.esfera = pediu
   document.querySelector('.vg').addEventListener('click', vgClique)
+  document.addEventListener('roteiro', ev => vgRoteiro(ev.detail))
+  if (window.SigucRoteiro && SigucRoteiro.atual) vgRoteiro(SigucRoteiro.atual)
   await Promise.all([vgCarregar(), vgVoce(usuario.id)])
   _sigucBarCompleta()
 }
@@ -146,6 +148,12 @@ function vgTabela(c) {
     <div class="table-wrap"><table class="vg-tab"><thead><tr><th>Unidade</th><th class="num">Alertas</th>${extras.map(x => `<th class="num">${x[1]}</th>`).join('')}<th class="num">Área (ha)</th></tr></thead>
     <tbody>${l.map(u => `<tr><td><a class="vg-link" href="unidades.html?item=${esc(u.id)}">${esc(u.nome)}</a><span>${esc([t('categorias.' + u.categoria), !VG.esfera && { estadual: 'estadual', federal: 'federal', municipal: 'municipal', privada: 'privada' }[u.esfera]].filter(Boolean).join(', '))}</span></td><td class="num">${num(u.alertas)}</td>${extras.map(([k]) => `<td class="num">${num(u[k])}</td>`).join('')}<td class="num">${u.area_ha ? Math.round(u.area_ha).toLocaleString('pt-BR') : '—'}</td></tr>`).join('')}</tbody></table></div>
     ${falta ? `<button type="button" class="btn btn-secondary vg-mais" data-vg="todas">Mostrar as ${c.linhas.length}</button>` : ''}`
+}
+
+// ── Primeiros cadastros: só enquanto falta algum para a pessoa (js/roteiro-aviso.js avisa; js/roteiro.js escreve) ─
+function vgRoteiro(r) {
+  const el = document.getElementById('vg-roteiro'), f = rotFrase(r)
+  if (el) el.innerHTML = f ? `<section class="card vg-rot" aria-label="Primeiros cadastros"><div><h2>${esc(f.titulo)}</h2><p class="vg-nota">${esc(f.texto)}</p></div><a class="btn btn-primary" href="primeiros-cadastros.html">${f.botao}</a></section>` : ''
 }
 
 // ── Para você: as tarefas e a próxima reunião, do Painel de Tarefas ─

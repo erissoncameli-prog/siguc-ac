@@ -18,7 +18,7 @@
 
   // tela → arquivo de conteúdo (toda tela de mesa; tests/ajuda.test.js reprova a que faltar)
   const TELAS = {
-    'dashboard': 'geral', 'mapa': 'principal', 'unidades': 'principal', 'pulso': 'principal', 'tarefas': 'principal', 'organograma': 'principal',
+    'dashboard': 'geral', 'primeiros-cadastros': 'principal', 'mapa': 'principal', 'unidades': 'principal', 'pulso': 'principal', 'tarefas': 'principal', 'organograma': 'principal',
     'chamados': 'chamados',
     'painel-gestor': 'deuc', 'painel-ucs': 'deuc', 'painel-fogo-desmatamento': 'deuc', 'relatorios': 'deuc', 'pesquisas': 'deuc',
     'frota-tarefas': 'frota', 'frota-solicitar': 'frota', 'frota-viagens': 'frota', 'frota-dashboard': 'frota', 'frota-administrar': 'frota',
@@ -90,7 +90,7 @@
   // ── Quem vê o quê ───────────────────────────────────────────────────────────
   // Tela: a que está no menu da pessoa (o menu já aplica as permissões). Guia: `nivel: 'editar'`
   // some para quem só visualiza. Sem a informação, mostra (a tela e o banco é que decidem).
-  const telaLiberada = t => t === TELA || t === 'meus-dados' || !!document.querySelector(`#sidebar .nav-item[href$="/${DENTRO[t] || t}.html"]`)
+  const telaLiberada = t => t === TELA || t === 'meus-dados' || !!document.querySelector(`#sidebar .nav-item:not([hidden])[href$="/${DENTRO[t] || t}.html"]`)
   function guiaLiberado(g) {
     if (g.nivel !== 'editar' || !g.modulo || typeof appState === 'undefined') return true
     if (appState.perfil === 'super_admin' || (appState.usuario && appState.usuario.perfil === 'super_admin')) return true

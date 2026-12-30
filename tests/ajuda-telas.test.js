@@ -41,6 +41,7 @@ const RE = require('./fixtures/reunioes.js')
 const CH = require('./fixtures/chamados.js').DADOS
 const OR = require('./fixtures/organograma.js')
 const PT = require('./fixtures/patrimonio.js').DADOS
+const RO = require('./fixtures/roteiro.js')
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
   'frota-tarefas': { notificacoes: [F.aviso('n1', 'viagem_solicitada', { meta: { para: 'chefe', viagem_id: 'a1' } })] },
@@ -77,7 +78,7 @@ const RPCS = {
   socio_indicadores: { minimo: 5, suprimido: true, n_fichas: 2, n_recusas: 0, n_aguardando: 0, por_municipio: [] },
 }
 const TELAS = {
-  'dashboard': '#vg-lista tbody tr', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'tarefas': '#tar-grupos .imt-linha', 'chamados': '#chml-grupos .imt-linha', 'organograma': '.org-foco', 'painel-ucs': '#pucs-ranking',
+  'primeiros-cadastros': '#rot-passo .rot-acoes', 'dashboard': '#vg-lista tbody tr', 'unidades': '#unic-grupos .imt-linha', 'pulso': '#pul-grupos .imt-linha', 'tarefas': '#tar-grupos .imt-linha', 'chamados': '#chml-grupos .imt-linha', 'organograma': '.org-foco', 'painel-ucs': '#pucs-ranking',
   'painel-fogo-desmatamento': '.pfd-parecer', 'relatorios': '#caruc-uc option[value="uc1"]', 'pesquisas': '#ps-grupos .imt-linha', 'mapa': '.wg-trilho',
   'frota-tarefas': '#fta-grupos .imt-linha', 'frota-solicitar': '#f-destino', 'frota-viagens': '#fvg-grupos .imt-linha', 'frota-dashboard': '.rank-tabbar',
   'frota-administrar': '.mesa-abas', 'frota-manutencao': '#fmn-grupos .imt-linha', 'frota-abastecimentos': '#fab-grupos .imt-linha', 'frota-contratos': '#fcoc-grupos .imt-linha',
@@ -154,7 +155,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
         return o[k]
       } })
     }
-  }, [tema, { ...TABELAS, ...DA_TELA[tela], ...(usuario && { usuarios: [usuario] }) }, RPCS])
+  }, [tema, { ...TABELAS, ...DA_TELA[tela], ...(usuario && { usuarios: [usuario] }) }, tela === 'primeiros-cadastros' ? { ...RPCS, roteiro_passos: RO.rpc(RO.dados(), null, RO.EU).roteiro_passos() } : RPCS])
   await page.goto(`${BASE}/pages/${tela}.html`)
   await page.locator(TELAS[tela]).first().waitFor({ state: 'attached', timeout: 20000 })
   if (tela === 'mapa') await page.waitForFunction(() => typeof _wg !== 'undefined' && _wg.mapa && document.querySelector('[data-moc="nova"]'), null, { timeout: 20000 })
