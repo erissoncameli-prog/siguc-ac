@@ -18,8 +18,7 @@ CREATE TABLE IF NOT EXISTS roteiro_adiados (
 );
 ALTER TABLE roteiro_feitos ENABLE ROW LEVEL SECURITY; ALTER TABLE roteiro_adiados ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON roteiro_feitos, roteiro_adiados FROM PUBLIC, anon, authenticated;
-DROP TRIGGER IF EXISTS trg_trilha_roteiro_feitos ON roteiro_feitos;
-CREATE TRIGGER trg_trilha_roteiro_feitos AFTER INSERT OR UPDATE OR DELETE ON roteiro_feitos FOR EACH ROW EXECUTE FUNCTION trilha_auditoria_registrar('passo');
+CREATE OR REPLACE TRIGGER trg_trilha_roteiro_feitos AFTER INSERT OR UPDATE OR DELETE ON roteiro_feitos FOR EACH ROW EXECUTE FUNCTION trilha_auditoria_registrar('passo');
 
 -- Os passos, na ordem. quem = quem pode fazer (_rot_gente); trava = sem ele o módulo não funciona; depende = só aparece depois do outro.
 -- O texto de cada um está em js/roteiro.js (ROT_PASSOS); o teste confere se as duas listas são iguais.
@@ -99,18 +98,18 @@ END $$;
 
 -- O que falta para quem está chamando. Passo que chega a zero é gravado como feito aqui mesmo e não é mais calculado.
 CREATE OR REPLACE FUNCTION roteiro_passos() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE eu uuid := _rot_eu(); sou boolean := _rot_super(auth.uid()); h date := _tarefa_hoje(); r record; f roteiro_feitos; n record; g uuid[]; v_meu boolean; v_ate date; v_quem text := ''; v_feitos text[] := '{}'; v jsonb := '[]'; espera text; aviso jsonb; ch record;
+DECLARE eu uuid := _rot_eu(); sou boolean := _rot_super(auth.uid()); h date := _tarefa_hoje(); r record; f roteiro_feitos; n_falta integer; n_total integer; g uuid[]; v_meu boolean; v_ate date; v_quem text := ''; v_feitos text[] := '{}'; v jsonb := '[]'; espera text; aviso jsonb; ch record;
 BEGIN
   FOR r IN SELECT * FROM _rot_catalogo() ORDER BY ordem LOOP
     IF r.quem <> v_quem THEN g := _rot_gente(r.quem); v_quem := r.quem; END IF;
     CONTINUE WHEN NOT eu = ANY (g);
     SELECT * INTO f FROM roteiro_feitos WHERE passo = r.passo;
-    espera := NULL; aviso := NULL; n := NULL;
+    espera := NULL; aviso := NULL; n_falta := NULL; n_total := NULL;   -- dois números, e não um record: vazio, ele dá erro no Postgres de produção
     IF f.passo IS NULL THEN
       IF r.depende IS NOT NULL AND NOT r.depende = ANY (v_feitos) THEN espera := r.depende;
       ELSE
-        SELECT * INTO n FROM _rot_conta(r.passo);
-        IF n.falta = 0 THEN
+        SELECT c.falta, c.total INTO n_falta, n_total FROM _rot_conta(r.passo) c;
+        IF n_falta = 0 THEN
           INSERT INTO roteiro_feitos (passo, como) VALUES (r.passo, 'dado') ON CONFLICT (passo) DO NOTHING;
           SELECT * INTO f FROM roteiro_feitos WHERE passo = r.passo;
         ELSIF r.passo IN ('chefia-transporte', 'chefia-ti') THEN   -- alguém chefia, mas a conta dele só consulta
@@ -123,7 +122,7 @@ BEGIN
     -- o Super Admin pode fazer tudo, mas só é lembrado do que ninguém mais faz
     v_meu := NOT sou OR r.quem = 'super' OR NOT EXISTS (SELECT 1 FROM unnest(g) x WHERE NOT _rot_super(x));
     v_ate := (SELECT a.ate FROM roteiro_adiados a WHERE a.usuario_id = eu AND a.passo = r.passo AND a.ate > h);
-    v := v || jsonb_build_object('passo', r.passo, 'quem', r.quem, 'trava', r.trava, 'falta', CASE WHEN f.passo IS NULL AND espera IS NULL THEN n.falta END, 'total', CASE WHEN f.passo IS NULL AND espera IS NULL THEN n.total END,
+    v := v || jsonb_build_object('passo', r.passo, 'quem', r.quem, 'trava', r.trava, 'falta', CASE WHEN f.passo IS NULL THEN n_falta END, 'total', CASE WHEN f.passo IS NULL THEN n_total END,
       'feito', f.passo IS NOT NULL, 'como', f.como, 'em', f.em, 'motivo', f.motivo, 'por', (SELECT nome_completo FROM usuarios WHERE id = f.por), 'espera', espera, 'aviso', aviso,
       'adiado', v_ate, 'meu', v_meu, 'lembrar', f.passo IS NULL AND espera IS NULL AND v_meu AND v_ate IS NULL,
       'gente', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', u.id, 'nome', u.nome_completo) ORDER BY u.nome_completo), '[]') FROM usuarios u WHERE u.id = ANY (g) AND u.id <> eu AND (NOT sou OR r.quem = 'super' OR NOT _rot_super(u.id))));

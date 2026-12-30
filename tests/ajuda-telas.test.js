@@ -136,7 +136,7 @@ async function abrir(page, tela, { largura = 1366, tema = 'claro', usuario = nul
       const c = base(...a)
       return new Proxy(c, { get(o, k) {
         if (k === 'rpc') return (fn, args) => {
-          if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach|importar|chamado_(abrir|acao|comentar|anexar)/.test(fn)) window.__GRAVOU.push(fn)
+          if (/salvar|criar|enviar|mudar|remover|excluir|aprovar|despach|importar|chamado_(abrir|acao|comentar|anexar|entregar|conserto_voltar|equipamento_dados)|pat_dados_pedir/.test(fn)) window.__GRAVOU.push(fn)
           if (!(fn in rpcs)) return o.rpc(fn, args)
           const v = rpcs[fn], r = { data: structuredClone(v && v.__por ? v[args[v.__por]] : v), error: null }
           return Object.assign(Promise.resolve(r), { range: async de => de ? { ...r, data: [] } : r })

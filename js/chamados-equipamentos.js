@@ -16,7 +16,9 @@ const cheDef = () => ({
     tipo: { titulo: 'Tipo', opcoes: Object.fromEntries(Object.entries(CHE_TIPO).map(([k, rotulo]) => [k, { rotulo }])), valor: e => e.tipo },
     cadastro: { titulo: 'Cadastro', opcoes: { patrimonio: { rotulo: 'No Patrimônio' }, ti: { rotulo: 'Só na TI' } }, valor: e => e.bem_id ? 'patrimonio' : 'ti' },
     setor: { titulo: 'Setor', todos: 'Todos os setores', valor: e => e.setor, nome: e => e.setor, sem: 'Sem setor' },
+    garantia: { titulo: 'Garantia', opcoes: { acabando: { rotulo: 'Acaba em até 60 dias' }, vale: { rotulo: 'Na garantia' }, vencida: { rotulo: 'Vencida' } }, valor: e => (chmGarantia(e.garantia_ate) || {}).id || '' },
   },
+  marcas: { livre: { rotulo: 'Livres para entregar', vale: e => !!e.livre } },
   texto: e => [e.descricao, e.marca, e.modelo, e.serie, e.tombamento, e.codigo, e.pessoa, e.setor, e.local].filter(Boolean).join(' '),
   antiga: e => cheVez(e) === 'fora',
   ordenar: l => [...l].sort((a, b) => chmEquipNome(a).localeCompare(chmEquipNome(b), 'pt-BR') || String(a.tombamento).localeCompare(String(b.tombamento))),
@@ -90,7 +92,7 @@ function cheCriar() {
     },
     topoAcoes: estreita => estreita ? `${qrScannerSuportado() ? `<button type="button" class="imt-cab-b" data-che="qr" aria-label="Ler o QR Code">${bico('qr')}</button>` : ''}<button type="button" class="imt-cab-b" data-che="planilha" aria-label="Trazer planilha">${bico('upload')}</button><button type="button" class="imt-cab-b" data-che="novo" aria-label="Cadastrar equipamento">${bico('plus')}</button>`
       : `${qrScannerSuportado() ? `<button type="button" class="btn btn-secondary" data-che="qr">${bico('qr')} Ler QR Code</button>` : ''}<button type="button" class="btn btn-secondary" data-che="etiquetas">${bico('printer')} Etiquetas</button><button type="button" class="btn btn-secondary" data-che="planilha">${bico('upload')} Trazer planilha</button><button type="button" class="btn btn-primary" data-che="novo">${bico('plus')} Cadastrar equipamento</button>`,
-    linha: e => ({ nome: chmEquipNome(e), titulo: chmEquipNome(e), meta: esc([chmMaiuscula(chmEquipNum(e)), e.setor].filter(Boolean).join(' · ')), sit: e.abertos ? `${e.abertos} ${e.abertos === 1 ? 'chamado aberto' : 'chamados abertos'}` : CHE_ESTADO[e.estado].rotulo, nivel: e.abertos ? 'alerta' : CHE_ESTADO[e.estado].nivel, extra: esc(e.pessoa || e.local || '') }),
+    linha: e => ({ nome: chmEquipNome(e), titulo: chmEquipNome(e), meta: esc([chmMaiuscula(chmEquipNum(e)), e.setor].filter(Boolean).join(' · ')), sit: e.conserto ? CHE_ESTADO.conserto.rotulo : e.abertos ? `${e.abertos} ${e.abertos === 1 ? 'chamado aberto' : 'chamados abertos'}` : CHE_ESTADO[e.estado].rotulo, nivel: e.abertos ? 'alerta' : CHE_ESTADO[e.estado].nivel, extra: esc(e.pessoa || e.local || '') }),
     buscar: id => chmRpc('chamado_equipamento', { p_id: id }), cabeca: e => e.codigo || chmMaiuscula(chmEquipNum(e)), topo: cheTopo, corpo: cheCorpo, passo: chePasso, acao: cheAcao, clique: cheClique, aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
   })
 }
@@ -113,16 +115,18 @@ const cheTopo = e => `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc
 const cheAbertos = e => e.chamados.filter(c => !['encerrado', 'cancelado', 'resolvido'].includes(c.situacao))
 function chePasso(e) {
   const a = cheAbertos(e), v = cheVez({ ...e, abertos: 0 })
+  if (e.conserto) return { texto: chmConserto(e.conserto), acao: 'voltou', rotulo: 'Registrar a volta' }
   if (a.length) return { texto: `${a.length === 1 ? 'Há um chamado aberto' : `Há ${a.length} chamados abertos`} para este equipamento.`, acao: 'ver-chamado', rotulo: 'Ver o chamado' }
   if (v === 'plaqueta') return e.bem_id ? { texto: 'Está no Patrimônio, ainda sem o número do Estado. Quando ele chegar lá, aparece aqui.' } : { texto: 'Falta a plaqueta. É por ela que se acha o equipamento e se evita cadastrar duas vezes.', acao: 'editar', rotulo: 'Completar o cadastro' }
   return v === 'onde' ? { texto: 'Falta dizer onde ele está ou com quem.', acao: 'editar', rotulo: 'Completar o cadastro' } : null
 }
 function cheCorpo(e) {
   const chamados = e.chamados.map(c => `<li><span><button type="button" class="imt-link chm-lk" data-che-chamado="${esc(c.id)}">${esc(c.titulo)}</button><span class="imt-meta">${esc(c.codigo)} · ${esc(CHM_SITUACAO[c.situacao].rotulo)} · ${esc(chmQuando(c.criado_em))}</span>${c.solucao ? `<span class="chm-solucao">${esc(c.solucao)}</span>` : ''}</span></li>`).join('')
-  return `<div class="imt-resto">${imtSec(`Chamados deste equipamento (${e.chamados.length})`, chamados ? `<ul class="cad-itens">${chamados}</ul>` : '<p class="imt-nota imt-nota-1">Nenhum até agora.</p>')}${e.observacao ? imtSec('Observação', `<p class="chm-fala">${esc(e.observacao)}</p>`) : ''}</div>
+  return `<div class="imt-resto">${chvConsertosHTML(e)}${imtSec(`Chamados deste equipamento (${e.chamados.length})`, chamados ? `<ul class="cad-itens">${chamados}</ul>` : '<p class="imt-nota imt-nota-1">Nenhum até agora.</p>')}${e.observacao ? imtSec('Observação', `<p class="chm-fala">${esc(e.observacao)}</p>`) : ''}</div>
   <div class="imt-lado">${imtSec('Configuração', imtDl(Object.entries(CHE_TECNICO).map(([k, r]) => [r, esc(e.tecnico[k] || '')])) || '<p class="imt-nota imt-nota-1">Ainda não informada.</p>')}
     ${imtSec('Onde está', imtDl([['Com quem', esc(e.pessoa || '')], ['Setor', esc(e.setor || '')], ['Lugar', esc(e.local || '')]]) || '<p class="imt-nota imt-nota-1">Não informado.</p>')}
-    ${imtSec('Cadastro', imtDl([['Plaqueta', esc(e.tombamento || '')], ['Marca', esc(e.marca || '')], ['Modelo', esc(e.modelo || '')], ['Série', esc(e.serie || '')], ['Garantia até', e.garantia_ate ? esc(e.garantia_ate.split('-').reverse().join('/')) : ''], ['No Patrimônio', e.bem_id ? esc(e.codigo) : 'Ainda não']]))}
+    ${imtSec('Cadastro', imtDl([['Plaqueta', esc(e.tombamento || '')], ['Marca', esc(e.marca || '')], ['Modelo', esc(e.modelo || '')], ['Série', esc(e.serie || '')], ['Garantia', chvGarantiaHTML(e.garantia_ate)], ['No Patrimônio', e.bem_id ? esc(e.codigo) : 'Ainda não']]))}
+    ${chvDadosHTML(e)}
     ${imtSec('Mais opções', `<div class="imt-docs chm-opcoes">${[['editar', 'edit', 'Editar'], ['etiqueta', 'qr', 'Etiqueta com QR'], ['abrir', 'plus', 'Abrir chamado para ele'], ...(e.bem_id ? [] : [['tirar', 'trash', 'Tirar do cadastro']])].map(([a, i, r]) => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${a}">${bico(i)} ${r}</button>`).join('')}</div>`)}
     ${chmHistoricoHTML(e.historico)}</div>`
 }
@@ -159,9 +163,10 @@ function cheCampos(e = {}, fixo) {
   const sel = (id, l, atual) => `<select id="${id}" class="form-control">${l.map(([k, r]) => `<option value="${esc(k)}"${k === (atual || '') ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`
   const setores = CHE.d.setores, outra = !e.pessoa_id && e.pessoa
   return `<div class="cad-grade">
-    <div>${imtRot('che-tipo', 'Tipo')}${sel('che-tipo', Object.entries(CHE_TIPO), e.tipo || 'computador')}</div><div>${imtRot('che-estado', 'Situação')}${sel('che-estado', Object.entries(CHE_ESTADO).map(([k, x]) => [k, x.rotulo]), e.estado || 'em_uso')}</div>
-    ${fixo ? '<p class="cad-largo imt-nota">Nome, marca, série, plaqueta, setor e responsável vêm do Patrimônio e se mudam lá.</p>' : `<div class="cad-largo">${imtRot('che-descricao', 'O que é')}<input id="che-descricao" class="form-control" maxlength="200" value="${v('descricao')}" placeholder="Ex.: Computador Dell" autocomplete="off"></div>
+    <div>${imtRot('che-tipo', 'Tipo')}${sel('che-tipo', Object.entries(CHE_TIPO), e.tipo || 'computador')}</div><div>${imtRot('che-estado', 'Situação')}${sel('che-estado', fixo ? [['em_uso', 'A do Patrimônio'], ['fora', CHE_ESTADO.fora.rotulo]] : Object.entries(CHE_ESTADO).filter(([k]) => k !== 'conserto' || e.estado_ti === k).map(([k, x]) => [k, x.rotulo]), e.estado_ti || 'em_uso')}</div>
+    ${fixo ? '<p class="cad-largo imt-nota">Nome, marca, série, plaqueta, garantia, setor e responsável vêm do Patrimônio e se mudam lá.</p>' : `<div class="cad-largo">${imtRot('che-descricao', 'O que é')}<input id="che-descricao" class="form-control" maxlength="200" value="${v('descricao')}" placeholder="Ex.: Computador Dell" autocomplete="off"></div>
     ${campo('che-tombamento', 'Plaqueta (tombamento)', 40)}${campo('che-serie', 'Número de série', 80)}${campo('che-marca', 'Marca', 80)}${campo('che-modelo', 'Modelo', 120)}
+    <div>${imtRot('che-garantia_ate', 'Garantia até', true)}<input id="che-garantia_ate" type="date" class="form-control" value="${v('garantia_ate')}"></div>
     <h3 class="cad-sec cad-largo">Onde está</h3><div>${imtRot('che-pessoa', 'Com quem', true)}${sel('che-pessoa', [['', 'Ninguém em especial'], ...CHE.d.pessoas.map(p => [p.id, p.nome]), ...(e.pessoa_id && !CHE.d.pessoas.some(p => p.id === e.pessoa_id) ? [[e.pessoa_id, e.pessoa]] : []), ['outra', 'Pessoa sem conta no Sigabio…']], outra ? 'outra' : e.pessoa_id)}
       <input id="che-pessoa_nome" class="form-control chm-abaixo" maxlength="120" value="${outra ? v('pessoa') : ''}" placeholder="Nome da pessoa" aria-label="Nome da pessoa"${outra ? '' : ' hidden'}></div>
     <div>${imtRot('che-setor', 'Setor', true)}${sel('che-setor', [['', 'Não informado'], ...setores.map(s => [s.id, `${s.sigla} · ${s.nome}`]), ...(e.setor_id && !setores.some(s => s.id === e.setor_id) ? [[e.setor_id, e.setor]] : [])], e.setor_id)}</div>
@@ -172,7 +177,7 @@ function cheCampos(e = {}, fixo) {
 function cheLigarCampos(r) { const s = r.querySelector('#che-pessoa'), n = r.querySelector('#che-pessoa_nome'); if (s) s.addEventListener('change', () => { n.hidden = s.value !== 'outra'; if (!n.hidden) n.focus() }) }
 function cheLer(r) {
   const v = k => (r.querySelector('#che-' + k) || {}).value, outra = v('pessoa') === 'outra'
-  return { tipo: v('tipo'), estado: v('estado'), descricao: v('descricao'), tombamento: v('tombamento'), serie: v('serie'), marca: v('marca'), modelo: v('modelo'), local: v('local'), setor_id: v('setor') || null, pessoa_id: outra ? null : v('pessoa') || null, pessoa_nome: outra ? v('pessoa_nome') : null,
+  return { tipo: v('tipo'), estado: v('estado'), descricao: v('descricao'), tombamento: v('tombamento'), serie: v('serie'), marca: v('marca'), modelo: v('modelo'), garantia_ate: v('garantia_ate'), local: v('local'), setor_id: v('setor') || null, pessoa_id: outra ? null : v('pessoa') || null, pessoa_nome: outra ? v('pessoa_nome') : null,
     tecnico: Object.fromEntries(Object.keys(CHE_TECNICO).map(k => [k, v('t-' + k)])), observacao: v('observacao') }
 }
 // pre: { tombamento, chamado, setor } = cadastrado de dentro de um chamado, já sai ligado a ele
@@ -187,7 +192,11 @@ async function cheNovo(pre = {}) {
     if (pre.chamado) { CHE.velho = true; chmReler(pre.chamado) } else { CHE.tela.filtrar({}); cheCarregar(id) }
   })
 }
+// Mudou o equipamento e talvez o chamado dele
+function cheMudou(id) { CHM.velho = true; cheCarregar(id); chmAtualizar() }
 async function cheAcao(a, e) {
+  if (a === 'voltou') { chvVoltouForm(CHE.tela, [e], () => cheMudou(e.id)); return }
+  if (a === 'dados') { chvDadosForm(CHE.tela, e, () => cheMudou(e.id)); return }
   if (a === 'ver-chamado') { cheChamado(cheAbertos(e)[0].id); return }
   if (a === 'abrir') { chmAbrir({ equipamento: e }); return }
   if (a === 'etiqueta') { cheEtiquetas([e]); return }

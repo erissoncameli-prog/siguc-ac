@@ -5,7 +5,7 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 
 | Etapa | O que entrega | Situação |
 |---|---|---|
-| 1 | A tela Primeiros cadastros, o aviso na Visão Geral, o item do menu, a faixa no módulo e os 17 passos de pessoas, Frota, Patrimônio e TI | pronta no ramo, espera o "sim" |
+| 1 | A tela Primeiros cadastros, o aviso na Visão Geral, o item do menu, a faixa no módulo e os 17 passos de pessoas, Frota, Patrimônio e TI | no ar desde 30/12/2026 |
 | 2 | Os passos do DEUC, das Brigadas, do Biomonitor, da Água, das Plataformas de Coleta e do Diagnóstico | não começou |
 | 3 | Último passo de cada pessoa (foto e telefone) e o que vence todo ano, com aviso no sino 30 dias antes | não começou |
 

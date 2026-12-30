@@ -17,7 +17,7 @@ for m in 463_patrimonio 463_patrimonio; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$P/07_modulos.sql"; for m in 467_patrimonio_modulos 467_patrimonio_modulos; do "${PSQL[@]}" -f "$M/$m.sql"; done
 # os Chamados de TI leem o bem: a 470 mexe em duas funções deles, e a 472 (deles) vem depois
 "${PSQL[@]}" -c "INSERT INTO unidades_organizacionais (id, sigla, nome, tipo, pai_id) SELECT md5('DITEC')::uuid, 'DITEC', 'Divisão de Tecnologia da Informação', 'divisao', id FROM unidades_organizacionais WHERE sigla = 'DAF'" -f "$M/457_presenca_modelo_sema.sql" -f "$M/458_painel_reunioes.sql" -f "$M/461_estrutura_o_que_e_setor.sql" -f "$M/466_chamados_ti.sql" -f "$M/469_chamados_qr.sql"
-for m in 470_patrimonio_ocorrencia_baixa 470_patrimonio_ocorrencia_baixa 472_chamados_painel 473_patrimonio_inventario 473_patrimonio_inventario; do "${PSQL[@]}" -f "$M/$m.sql"; done
+for m in 470_patrimonio_ocorrencia_baixa 470_patrimonio_ocorrencia_baixa 472_chamados_painel 473_patrimonio_inventario 473_patrimonio_inventario 474_chamados_vida_equipamento; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$P/06_apoio.sql"
 "${PSQL[@]}" -f "$DIR/00_stub.sql"
 for m in 476_roteiro_cadastros 476_roteiro_cadastros; do "${PSQL[@]}" -f "$M/$m.sql"; done
