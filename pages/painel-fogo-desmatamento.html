@@ -143,7 +143,7 @@ function pfdFiltrosHTML(dados) {
   <label class="pfd-campo" id="pfd-campo-fonte" ${f.tipo === 'desmatamento' ? 'hidden' : ''}><span>Fonte dos focos</span>
     <select class="form-control" id="pfd-fonte" onchange="pfdSetFiltro('fonte', this.value)">
       <option value="firms" ${f.fonte === 'firms' ? 'selected' : ''}>FIRMS/NASA — temporada (jul–nov)</option>
-      <option value="viirs" ${f.fonte === 'viirs' ? 'selected' : ''}>FIRMS/NASA, só VIIRS — temporada, desde ${PFD_FIRMS_VIIRS_DESDE}</option>
+      <option value="viirs" ${f.fonte === 'viirs' ? 'selected' : ''}>Só VIIRS — FIRMS/NASA, temporada, desde ${PFD_FIRMS_VIIRS_DESDE}</option>
       <option value="bdq" ${f.fonte === 'bdq' ? 'selected' : ''}>BDQueimadas/INPE — ano inteiro</option>
     </select></label>
   <label class="pfd-campo"><span>De</span>

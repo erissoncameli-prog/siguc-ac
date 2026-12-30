@@ -927,10 +927,24 @@ são do Acre.
   e `focos_mun_atualizar()`. O que havia antes da recarga de 2026 está em
   `focos_calor_copia_471` (apagar depois de conferido).
 - **Satélite que para avisa**: a NASA responde 200 com a lista vazia quando o
-  satélite não existe mais. `focos_satelites` guarda até que dia cada um foi
-  publicado; mais de 3 dias parado ⇒ aviso no sino do Super Admin e "Parado" em
-  Saúde do Sistema. Satélite novo ou aposentado = linha nessa tabela, `SENSORES`
-  (`supabase/functions/ingest-focos/focos.ts`) e `focos_viirs_troca()`.
+  satélite não existe mais. `focos_satelites` tem uma linha por SATÉLITE
+  (`codigo` = a coluna `satellite` do FIRMS; migration 475) e guarda até que dia
+  cada um funcionou; mais de 3 dias parado ⇒ aviso no sino do Super Admin e
+  "Parado" em Saúde do Sistema. Satélite novo ou aposentado = linha nessa
+  tabela, `SENSORES` (`supabase/functions/ingest-focos/focos.ts`) e, se for
+  VIIRS, `focos_viirs_troca()`.
+- **Terra e Aqua vêm no mesmo produto (MODIS)**, e a data que a NASA publica é
+  do produto: com um parado, ela continua andando. Quem diz qual parou é haver
+  foco dele na América do Sul (`AMERICA_DO_SUL`, `juntos: true`); no Acre o Aqua
+  passa semanas sem foco fora da seca, e isso não é parada.
+- **O Terra acabou em 01/12/2026.** O Aqua deve acabar em setembro de 2027
+  (previsão da NASA; a do Terra foi antecipada). Decisão do dono (30/12/2026): o
+  total continua VIIRS + MODIS e a série só do VIIRS fica ao lado dele (ver Painel
+  de Fogo). **Quando o Aqua acabar**: `encerrado_em` e `nota` dele em
+  `focos_satelites` (daí `focos_modis_fim()` responde sozinha: o Painel de Fogo
+  para de comparar o total e a série histórica não espera mais o MODIS); tirar o
+  MODIS de `SENSORES`; mudar o texto do Boletim; e resolver o que ainda compara o
+  total entre anos: Painel das UCs, Linha do Tempo e `/v1/resumo-anual`.
 - Totais em `focos_resumo_ano` (pg_cron diário 09:45 UTC, depois do
   `ingest-focos`) e `prodes_resumo_ano` (WFS do TerraBrasilis, mesma
   camada que a tela desenha; pg_net em 2 passos — `prodes_resumo_solicitar`
@@ -953,7 +967,7 @@ são do Acre.
   responde via pg_net (o proxy das sessões de desenvolvimento bloqueia;
   o banco não). `focos_serie_verificar` → `focos_serie_solicitar` →
   `focos_serie_coletar`, mesmos produtos (MODIS_SP + VIIRS_SNPP_SP; o
-  VIIRS_NOAA20_SP desde a troca, `_focos_serie_satelites`), mesmas 27 janelas de 5 dias, mesma chave única — reimportar é
+  VIIRS_NOAA20_SP desde a troca e o MODIS só até o fim dele, `_focos_serie_satelites`), mesmas 27 janelas de 5 dias, mesma chave única — reimportar é
   idempotente. Validado antes de gravar: a janela 11–15/08/2024
   reimportada casou 1.214/1.214 (MODIS) e 4.230/4.230 (VIIRS) com a
   série. 2025 entrou assim: 22.098 focos no bbox, 14.527 no Acre.
@@ -1044,6 +1058,15 @@ período. Gráficos de linha, barra, área, rosca e ranking, em SVG à mão.
   Estado = campo `estado` do próprio INPE (para bater com o número
   oficial). Conferido: 2024 jul–nov = 8.442 × 8.590 do MODIS Aqua da NASA
   (mesmo satélite, outro processamento).
+  O satélite de referência é o Aqua: quando ele acabar, o INPE troca de
+  satélite e essa série também muda.
+- **Fonte "Só VIIRS"** (migration 477, decisão do dono em 30/12/2026): coluna
+  `viirs` em `focos_uc_mes` e `focos_mun_mes`, que JÁ está dentro de `focos` (nunca
+  somar as duas). Começa em 2012; antes disso a fonte não tem ano, nunca zero.
+  Quem diz quais anos se comparam é `pfdAnosComparaveis` (de 2012 até a última
+  temporada com o MODIS inteiro), usada na tendência, na leitura do período e no
+  aviso: conta nova que compare anos passa por ela. O Aqua é de 15% a 20% dos
+  focos de cada ano; as duas séries dão hoje a mesma tendência.
 - Importação: Edge Function `importar-bdq-referencia` (arquivos .zip —
   o banco não descompacta), UM ano por chamada (limite de CPU), só ano
   FECHADO e AUSENTE — chamar de novo é no-op, por isso é segura mesmo
@@ -1197,7 +1220,7 @@ período. Gráficos de linha, barra, área, rosca e ranking, em SVG à mão.
   × área geodésica × depois de make_valid × união × soma das
   interseções com os 22 municípios) — é a investigação dos +1,4%, sem
   gravar nada.
-- Guarda: `tests/painel-fogo-desmatamento.test.js` (38), inclusive
+- Guarda: `tests/painel-fogo-desmatamento.test.js` (42), inclusive
   página sem rolagem lateral em 390px.
 - `pwa/sw.js`: frota 112 → 113 (`js/layout.js` está no shell do Frota).
 

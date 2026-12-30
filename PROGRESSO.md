@@ -5,6 +5,12 @@
 
 ## Estado atual — 30/12/2026
 
+- **Satélites dos focos de calor: Terra e Aqua separados e fonte "Só VIIRS" (30/12, no ramo `claude/laughing-archimedes-9ltye5`, falta o "sim" do dono para a `main`)**: a NASA encerrou o Terra em
+  01/12/2026 e o sistema seguia dizendo "Terra e Aqua: Em dia". Agora cada um tem a própria linha em Saúde do Sistema, o fim do Terra está registrado, e a coleta avisa quando só um dos dois parar. O
+  Boletim e o Painel de Fogo dizem que o Terra acabou. **Decisão do dono**: o total fica como está, e o Painel de Fogo ganha a fonte "Só VIIRS, desde 2012", que continua comparável quando o Aqua acabar
+  (previsão da NASA: setembro de 2027). **Migrations 475 e 477 JÁ aplicadas** e conferidas (o 476 é de outra sessão): os 26 anos publicados não mudaram. A coleta que está no ar funciona com o banco
+  novo; a nova só entra com a `main`. Nenhum app de campo muda. O que fazer no dia em que o Aqua acabar está no `CLAUDE.md`, em "linha do tempo do mapa lê o banco".
+  **Fica para esse dia**: Painel das UCs, Linha do Tempo do mapa e a API do DIMA ainda comparam o total entre anos.
 - **Deploy das Edge Functions (30/12, na `main` com o "sim" do dono)**: a rotina caía às vezes por limite de pedidos do GitHub; a versão da CLI do Supabase ficou fixa em 3.8.0 (`deploy.yml` diz como atualizar).
 - **Chamados de TI, etapa 4 (30/12, na `main` com o "sim" do dono)**: conserto num registro só para a TI e o Patrimônio; aviso de garantia; baixa de computador só depois de a TI confirmar que os dados foram apagados;
   equipamento novo escolhido pela TI, com o termo pronto para o gestor. **Migration 474 JÁ aplicada** (quatro partes; o ramo da Linha do Tempo do mapa também tem um arquivo 474, ainda não aplicado: é outra coisa e precisa de
