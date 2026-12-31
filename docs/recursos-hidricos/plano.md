@@ -322,9 +322,9 @@ publicá-lo desligado, esperando a credencial.
   toggle do CAR — checkbox liga/desliga, carrega uma vez e cacheia,
   círculos coloridos por `rhCotaCor`, popup com nível/variação/link
   para a tela dedicada, entrada na legenda geral do mapa quando ativa.
-- **Configurações › Qualidade da Água** ganhou o campo "Relatório
-  diário de rios — destinatários" (`config_sistema.dados.hidro.emails`,
-  textarea de e-mails) — lido pela Edge Function
+- **Quem recebe o relatório diário**: tabela fechada `rh_relatorio_emails`
+  (migration 480; antes ficava em `config_sistema`, que é lida sem login),
+  no botão "Quem recebe" do relatório por rio — lida pela Edge Function
   `hidro-relatorio-diario`. Lista vazia é decisão válida: sem e-mail,
   o aviso de cota segue chegando por notificação.
 
