@@ -3655,9 +3655,10 @@ vazão) da ANA/estado/terceiros. Plano completo em
   (`js/rh-relatorio-pdf.js`, reaproveita os primitivos de
   `js/agua-relatorio-pdf.js` — `linhaModulo` parametrizado pra sair
   "Recursos Hídricos" no timbre), CSV e e-mail diário
-  (`hidro-relatorio-diario`, destinatários em Configurações › Qualidade
-  da Água, `config_sistema.dados.hidro.emails` — lista vazia é decisão
-  válida, o aviso de cota segue por notificação mesmo sem e-mail).
+  (`hidro-relatorio-diario`, destinatários na tabela fechada
+  `rh_relatorio_emails`, botão "Quem recebe" no relatório por rio —
+  lista vazia é decisão válida, o aviso de cota segue por notificação
+  mesmo sem e-mail).
 - **Notificação de cota** (`rh_checar_cotas`, cron de HORA em hora —
   não 1×/dia como o resto do projeto, porque cheia é rápido; dedupe por
   `ref` evita spam) para super_admin/gestor/diretor/chefe_departamento/
@@ -6641,7 +6642,7 @@ O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some q
 - Passo que ainda não tem utilidade volta `oculto` e não é perguntado (relatório dos rios sem leitura das estações).
 - Quem recebe o relatório dos rios fica em `rh_relatorio_emails` (fechada), nunca em `config_sistema`. Prazos da norma de pesquisa mudam só por `pesq_prazo_conferir`.
 - **A produção é Postgres 17, o teste local é 16**: `record` esvaziado com `NULL` e lido depois passa no 16 e quebra no 17. Usar variáveis simples; toda migration com função passa pelo caminho real em produção, em transação desfeita, antes da `main`.
-- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (118), `tests/roteiro.test.js` (30), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
+- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (119), `tests/roteiro.test.js` (30), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
