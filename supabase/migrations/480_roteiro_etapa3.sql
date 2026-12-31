@@ -204,7 +204,7 @@ CREATE OR REPLACE FUNCTION _renova_itens(h date) RETURNS TABLE (item text, quem 
     FROM temporadas_biomonitor t WHERE t.is_atual AND t.data_fim BETWEEN h - 30 AND h + 30 AND NOT EXISTS (SELECT 1 FROM temporadas_biomonitor n WHERE n.programa_id = t.programa_id AND n.data_fim > t.data_fim)
   UNION ALL SELECT 'contrato', 'frota', c.id::text, c.vigencia_fim, 'contrato de combustível ' || c.numero, 'Cadastre o novo: sem contrato, ninguém valida abastecimento.'
     FROM frota_contratos_combustivel c WHERE c.ativo AND c.vigencia_fim BETWEEN h - 30 AND h + 30 AND NOT EXISTS (SELECT 1 FROM frota_contratos_combustivel n WHERE n.ativo AND n.vigencia_fim > c.vigencia_fim)
-  UNION ALL SELECT 'substituicao', 'super', d.id::text, d.data_fim, 'substituição em ' || c.denominacao, 'Se vai continuar, registre a nova em Estrutura Organizacional.'
+  UNION ALL SELECT 'substituicao', 'super', d.id::text, d.data_fim, 'substituição em ' || coalesce(c.denominacao, 'cargo de chefia'), 'Se vai continuar, registre a nova em Estrutura Organizacional.'
     FROM delegacoes_temporarias d JOIN cargos c ON c.id = d.cargo_id WHERE d.ativa AND d.data_fim BETWEEN h - 30 AND h + 30
   UNION ALL SELECT 'campanha-agua', 'agua', k.ano || '-' || k.ordem, NULL, 'Falta marcar a campanha de coleta de ' || CASE k.ordem::text WHEN 'primeira' THEN 'março' WHEN 'segunda' THEN 'junho' WHEN 'terceira' THEN 'setembro' ELSE 'dezembro' END || ' de ' || k.ano, 'Informe os dias de campo.'
     FROM _agua_campanha_da_data(h + 30) k WHERE NOT EXISTS (SELECT 1 FROM agua_campanhas a WHERE a.ano = k.ano AND a.ordem = k.ordem AND a.data_inicio IS NOT NULL)
