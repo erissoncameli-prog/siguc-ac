@@ -211,7 +211,7 @@ function rheImportar(e) {
 function rheMontarDia() {
   const hoje = imtDia(new Date())
   document.getElementById('rhe-dia').innerHTML = `<section class="card rhe-cartao"><div class="rhe-dia-alto"><div>${imtRot('rhe-data', 'Dia')}<input type="date" class="form-control" id="rhe-data" value="${hoje}" max="${hoje}"></div>
-    <div class="imt-docs"><button type="button" class="btn btn-secondary" id="rhe-dia-pdf">${bico('file-text')} Baixar o PDF</button><button type="button" class="btn btn-secondary" id="rhe-dia-csv">${bico('table')} Baixar a planilha</button></div></div>
+    <div class="imt-docs"><button type="button" class="btn btn-secondary" id="rhe-dia-pdf">${bico('file-text')} Baixar o PDF</button><button type="button" class="btn btn-secondary" id="rhe-dia-csv">${bico('table')} Baixar a planilha</button>${RHE.edita ? '<a class="btn btn-secondary" href="primeiros-cadastros.html?rever=relatorio-rios">Quem recebe</a>' : ''}</div></div>
     <div id="rhe-diario" aria-live="polite">${skeletonBlocoHTML(4)}</div></section>`
   document.getElementById('rhe-data').addEventListener('change', rheDia)
   document.getElementById('rhe-dia-pdf').addEventListener('click', ev => rhePdf(ev.currentTarget))

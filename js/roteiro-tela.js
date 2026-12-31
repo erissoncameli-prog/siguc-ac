@@ -137,7 +137,7 @@ async function rotIniciar() {
   // voltou pelo botão do navegador depois de cadastrar em outra tela: confere de novo
   addEventListener('pageshow', ev => { if (ev.persisted) rotReler(ROT.sel) })
   const e = imtLerEndereco()
-  if (ROT_REVER[e.rever]) ROT.rever = e.rever
+  if (Object.hasOwn(ROT_REVER, e.rever || '')) ROT.rever = e.rever
   document.addEventListener('perfil-fechou', () => { if (ROT.sel === 'perfil') rotReler('perfil', true) })
   await rotReler(e.passo)
 }
@@ -166,9 +166,7 @@ async function rotRever() {
 }
 function rotDesenhar() {
   const l = ROT.d.passos, feitos = l.filter(p => p.feito), pc = l.length ? feitos.length / l.length * 100 : 0
-  document.getElementById('rot').innerHTML = !l.length
-    ? '<section class="card rot-fim"><h3 id="rot-tit" tabindex="-1">Nada para você preencher</h3><p>Os cadastros que faltam são de outras pessoas. Quando houver algum seu, ele aparece aqui e na Visão Geral.</p><a class="btn btn-primary" href="dashboard.html">Ir para a Visão Geral</a></section>'
-    : `<div class="rot-topo"><p class="rot-frase"><b>${feitos.length} de ${l.length}</b> feitos${ROT.d.super ? ', contando os de todos os setores' : ''}</p><div class="rot-barra" role="img" aria-label="${feitos.length} de ${l.length} feitos"><span style="width:${pc.toFixed(1)}%"></span></div><p class="rot-ult" role="status">${esc(ROT.ult)}</p></div>
+  document.getElementById('rot').innerHTML = `<div class="rot-topo"><p class="rot-frase"><b>${feitos.length} de ${l.length}</b> feitos${ROT.d.super ? ', contando os de todos os setores' : ''}</p><div class="rot-barra" role="img" aria-label="${feitos.length} de ${l.length} feitos"><span style="width:${pc.toFixed(1)}%"></span></div><p class="rot-ult" role="status">${esc(ROT.ult)}</p></div>
       ${feitos.length === l.length && !ROT.outro ? `<section class="card rot-fim"><h3 id="rot-tit" tabindex="-1">Tudo pronto</h3><p>Não há mais nada a perguntar${ROT.d.super ? '' : ' a você'}. Este item sai do menu, e o aviso sai da Visão Geral.</p><a class="btn btn-primary" href="dashboard.html">Ir para a Visão Geral</a></section>`
       : `<div class="rot-cols"><nav class="card rot-lista" aria-label="O que falta">${rotGrupos(l).map(([t, ps]) => `<h3>${t}</h3><ul>${ps.map(rotLinha).join('')}</ul>`).join('')}</nav>
         <section class="card rot-passo" id="rot-passo" aria-labelledby="rot-tit">${ROT.sel ? '' : '<h3 id="rot-tit" tabindex="-1">Por agora é só</h3><p>O que resta está com outras pessoas ou espera outro passo.</p>'}</section></div>`}

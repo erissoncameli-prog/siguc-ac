@@ -40,7 +40,7 @@ async function psmIniciar() {
   if (!await carregarUsuario()) { location.href = '../index.html'; return }
   document.getElementById('app').innerHTML = gerarLayout('Pesquisas', 'pesquisas') + `<div class="fade-in">
     <div class="imt-alto"><p class="imt-sub">Pedidos de pesquisa nas UCs, do envio ao relatório final (IN SEMAPI nº 1/2021). Para conferir credencial na UC, abra no celular o <a href="pesquisa-campo.html">app de campo</a>.</p>
-      <div class="ps-alto"><button type="button" class="btn btn-secondary" data-ps="acervo">Estudos publicados</button><div id="ps-acoes"></div></div></div>
+      <div class="ps-alto"><button type="button" class="btn btn-secondary" data-ps="acervo">Estudos publicados</button>${(appState.permissoes || {}).pesquisas === 'editar' ? '<a class="btn btn-secondary" href="primeiros-cadastros.html?rever=prazos-pesquisa">Prazos da norma</a>' : ''}<div id="ps-acoes"></div></div></div>
     <div id="ps-raiz"></div></div></div></div></div>`
   document.addEventListener('click', psmClique)
   PSM.tela = imtCriar({
