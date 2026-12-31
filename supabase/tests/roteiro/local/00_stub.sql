@@ -83,3 +83,6 @@ CREATE FUNCTION _pesq_no_setor(p uuid, s text) RETURNS boolean LANGUAGE sql STAB
 CREATE FUNCTION _agua_campanha_da_data(d date, OUT ano smallint, OUT ordem ordem_campanha_agua) LANGUAGE sql IMMUTABLE AS $$ SELECT (extract(year FROM d) - CASE WHEN extract(month FROM d) = 1 THEN 1 ELSE 0 END)::smallint,
   (CASE WHEN m < 200 OR m > 1115 THEN 'quarta' WHEN m <= 520 THEN 'primeira' WHEN m < 800 THEN 'segunda' ELSE 'terceira' END)::ordem_campanha_agua FROM (SELECT extract(month FROM d) * 100 + extract(day FROM d) AS m) x $$;
 ALTER TYPE status_notificacao ADD VALUE IF NOT EXISTS 'visualizada';
+CREATE TABLE config_sistema (id int PRIMARY KEY, dados jsonb); INSERT INTO config_sistema VALUES (1, '{"hidro": {"emails": [" Antigo@B.gov.br ", "torto"], "x": 1}, "logos": {}}');
+DO $$ DECLARE c text; BEGIN FOR c IN SELECT column_name FROM information_schema.columns WHERE table_name = 'lgpd_tratamentos' AND is_nullable = 'NO' AND column_name NOT IN ('id', 'codigo') LOOP EXECUTE format('ALTER TABLE lgpd_tratamentos ALTER COLUMN %I DROP NOT NULL', c); END LOOP; END $$;
+ALTER TABLE lgpd_tratamentos ADD COLUMN IF NOT EXISTS tabelas text[], ADD COLUMN IF NOT EXISTS categorias_dados text[], ADD COLUMN IF NOT EXISTS atualizado_em timestamptz; INSERT INTO lgpd_tratamentos (codigo, tabelas, categorias_dados) VALUES ('TRAT-016', '{notificacoes}', '{e-mail}');

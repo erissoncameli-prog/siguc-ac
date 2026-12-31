@@ -18,6 +18,7 @@ DELETE FROM roteiro_feitos; UPDATE monitores_biodiversidade SET usuario_id = NUL
 SELECT ok(passo(5, 'contratos-monitor')->>'falta' = '1' AND passo(5, 'acesso-monitor')->>'espera' = 'contratos-monitor', 'primeiro quem continua, depois o acesso');
 UPDATE monitores_biodiversidade SET status = 'encerrado' WHERE nome_completo = 'M1'; SELECT ok((passo(5, 'contratos-monitor')->>'feito')::boolean AND passo(5, 'acesso-monitor')->>'falta' = '1', 'encerrado não precisa de acesso');
 
+SELECT ok((SELECT array_agg(email) = ARRAY['antigo@b.gov.br'] FROM rh_relatorio_emails) AND (SELECT dados = '{"hidro": {"x": 1}, "logos": {}}' FROM config_sistema) AND (SELECT count(*) = 1 FROM lgpd_tratamentos WHERE codigo = 'TRAT-016' AND tabelas = '{notificacoes,rh_relatorio_emails}'), 'os endereços saem do lugar público, e o registro de tratamento diz onde estão'); DELETE FROM rh_relatorio_emails; DELETE FROM roteiro_feitos WHERE passo = 'relatorio-rios';
 -- ── Relatório dos rios ──────────────────────────────────────
 SELECT ok((passo(8, 'relatorio-rios')->>'oculto')::boolean AND NOT (passo(8, 'relatorio-rios')->>'lembrar')::boolean, 'sem leitura das estações, ninguém é perguntado');
 INSERT INTO rh_medicoes VALUES (1); SELECT ok(NOT (passo(8, 'relatorio-rios')->>'oculto')::boolean AND (passo(8, 'relatorio-rios')->>'lembrar')::boolean, 'com leitura, pergunta');
