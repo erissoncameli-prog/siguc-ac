@@ -3,10 +3,14 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 30/12/2026
+## Estado atual — 31/12/2026
 
-- **Primeiros cadastros, etapa 3 (31/12, só no ramo `claude/adoring-hamilton-jiho70`; espera o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores,
-  prazos da norma de pesquisa, quem recebe o relatório dos rios e o aviso no sino do que vence todo ano. **Migration 480 NÃO aplicada.** Ordem: site, depois a migration.
+- **Primeiros cadastros, etapa 3 e última (31/12, na `main` com o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores, prazos da norma de pesquisa, quem recebe o
+  relatório dos rios e o aviso no sino do que vence todo ano (rotina diária `renovacoes-diario`, 05h47 no Acre). **Migration 480 JÁ aplicada** e conferida: as 13 funções iguais às do arquivo, nenhuma
+  aberta a visitante, e o caminho com as 22 contas de mesa numa transação desfeita. A lista de e-mails dos rios saiu de Configurações, que era lida sem login (estava vazia). Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.
+  Seis contratos de monitor terminam em 31/12: a cobrança começa em 01/01, no sino ou em Primeiros cadastros.
+  **Fica para depois**: `tests/tela-inicial.test.js` ("as logos ficam soltas") falha desde antes, porque pede duas imagens de `scripts/filme-pesquisa/` que não estão no repositório.
+  **Só o dono pode**: cadastrar a `RESEND_API_KEY` (sem ela nenhum e-mail automático sai) e o que está pedido nas etapas 1 e 2, abaixo.
 - **Primeiros cadastros, etapa 2 (30/12, na `main` com o "sim" do dono)**: mais 18 passos (Brigadas, Biomonitor, estações, Água, unidades, modelos do IMAC e
   Diagnóstico). **Migration 479 JÁ aplicada** e conferida: as seis funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com todas as contas de mesa numa transação desfeita. Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.
   Achado nos dados: 48 contratos de brigadista venceram em 10/12 e as cinco temporadas acabam em 31/12; em uma brigada, quem chefia está cadastrado em outra, e em outra tem a função Brigadista.
