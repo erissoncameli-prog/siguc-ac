@@ -1,5 +1,5 @@
 -- Etapa 2 (migration 479). Roda antes do 10_roteiro.sql mexer nas pessoas. 3 = DEUC · 5 = CBIO · 8 = DERHQA · 12 = Diagnóstico · 7 = Super Admin.
-SELECT ok((SELECT count(*) = 35 AND count(*) FILTER (WHERE trava) = 18 FROM _rot_catalogo()), '35 passos, 18 travam o uso');
+SELECT ok((SELECT count(*) = 39 AND count(*) FILTER (WHERE trava) = 19 FROM _rot_catalogo()), '39 passos, 19 travam o uso');
 SELECT ok((SELECT bool_and(d.ordem < c.ordem AND d.quem = c.quem) FROM _rot_catalogo() c JOIN _rot_catalogo() d ON d.passo = c.depende), 'quem espera vem depois, e é das mesmas pessoas');
 SELECT ok(array_length(string_to_array(abertos(7), ' '), 1) = 35, 'o Super Admin vê os 35');
 SELECT ok((passo(7, 'temporada')->>'meu')::boolean AND (passo(7, 'temporada')->>'lembrar')::boolean, 'sem ninguém no setor, é dele');

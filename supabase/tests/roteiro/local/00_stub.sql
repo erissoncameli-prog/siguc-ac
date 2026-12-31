@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS monitores_biodiversidade (id uuid PRIMARY KEY DEFAULT
 ALTER TABLE monitores_biodiversidade ADD COLUMN IF NOT EXISTS usuario_id uuid, ADD COLUMN IF NOT EXISTS status text DEFAULT 'ativo';
 CREATE TABLE rh_estacoes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, tipo rh_tipo_estacao NOT NULL, cota_atencao_cm int, cota_alerta_cm int, cota_inundacao_cm int, geom text, ativo boolean NOT NULL DEFAULT true);
 CREATE TABLE agua_pontos_coleta (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text, coordenada_conferida boolean NOT NULL DEFAULT false, ativo boolean NOT NULL DEFAULT true);
-CREATE TABLE agua_campanhas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), ano int, data_inicio date);
+CREATE TYPE ordem_campanha_agua AS ENUM ('primeira', 'segunda', 'terceira', 'quarta');
+CREATE TABLE agua_campanhas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), ano smallint, ordem ordem_campanha_agua, data_inicio date);
 CREATE TABLE IF NOT EXISTS unidades_conservacao (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text);
 ALTER TABLE unidades_conservacao ADD COLUMN IF NOT EXISTS esfera text, ADD COLUMN IF NOT EXISTS status status_uc DEFAULT 'criada', ADD COLUMN IF NOT EXISTS telefone_contato text, ADD COLUMN IF NOT EXISTS email_contato text,
   ADD COLUMN IF NOT EXISTS tem_plano_manejo boolean DEFAULT false, ADD COLUMN IF NOT EXISTS plano_manejo_ano int, ADD COLUMN IF NOT EXISTS ativo boolean NOT NULL DEFAULT true;
@@ -67,6 +68,18 @@ INSERT INTO unidades_conservacao (nome, esfera, tem_plano_manejo) VALUES ('U1', 
 INSERT INTO car_fundamentacao_modelos (chave, versao, situacao) VALUES ('a', 1, 'minuta'), ('b', 1, 'validado'), ('b', 2, 'minuta');
 -- ── Apoio dos testes ──
 CREATE FUNCTION passo(n int, k text) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN (SELECT x FROM jsonb_array_elements(roteiro_passos()->'passos') x WHERE x->>'passo' = k); END $$;
-CREATE FUNCTION abertos(n int) RETURNS text LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN (SELECT string_agg(x->>'passo', ' ') FROM jsonb_array_elements(roteiro_passos()->'passos') x WHERE NOT (x->>'feito')::boolean); END $$;
+CREATE FUNCTION abertos(n int) RETURNS text LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN (SELECT string_agg(x->>'passo', ' ') FROM jsonb_array_elements(roteiro_passos()->'passos') x WHERE NOT (x->>'feito')::boolean AND NOT coalesce((x->>'oculto')::boolean, false)); END $$;
 CREATE FUNCTION chefiar(n int, s text, d date DEFAULT current_date - 1) RETURNS void LANGUAGE sql AS $$ INSERT INTO cargo_ocupacoes (cargo_id, usuario_id, data_inicio) SELECT c.id, p(n), d FROM cargos c JOIN unidades_organizacionais u ON u.id = c.unidade_org_id WHERE u.sigla = s $$;
 CREATE FUNCTION deixar(s text) RETURNS void LANGUAGE sql AS $$ DELETE FROM cargo_ocupacoes o USING cargos c, unidades_organizacionais u WHERE c.id = o.cargo_id AND u.id = c.unidade_org_id AND u.sigla = s $$;
+
+-- ── Etapa 3 ──
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_url text, ADD COLUMN IF NOT EXISTS telefone text; UPDATE usuarios SET foto_url = 'f', telefone = '1';   -- quem não tem é testado no 30_etapa3.sql
+ALTER TABLE monitores_biodiversidade ADD COLUMN IF NOT EXISTS data_fim date; ALTER TABLE cargos ADD COLUMN IF NOT EXISTS denominacao text; ALTER TABLE delegacoes_temporarias ADD COLUMN IF NOT EXISTS id uuid DEFAULT gen_random_uuid();
+ALTER TABLE frota_contratos_combustivel ADD COLUMN IF NOT EXISTS vigencia_fim date; ALTER TABLE notificacoes ADD COLUMN IF NOT EXISTS resolvido_em timestamptz;
+CREATE TABLE rh_medicoes (id int); CREATE TABLE temporadas_biomonitor (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), programa_id int, nome text, data_fim date, is_atual boolean);
+CREATE TABLE pesquisa_prazos_regras (chave text PRIMARY KEY, dias int NOT NULL, uteis boolean NOT NULL, base text, conferido boolean NOT NULL DEFAULT true); INSERT INTO pesquisa_prazos_regras VALUES ('analise', 30, false, 'art. 7º'), ('ida_campo', 5, true, 'art. 14');
+INSERT INTO modulos (chave, nome) VALUES ('pesquisas', 'Pesquisas') ON CONFLICT DO NOTHING;
+CREATE FUNCTION _pesq_no_setor(p uuid, s text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT EXISTS (SELECT 1 FROM do_setor WHERE usuario_id = p AND modulo = s) $$;
+CREATE FUNCTION _agua_campanha_da_data(d date, OUT ano smallint, OUT ordem ordem_campanha_agua) LANGUAGE sql IMMUTABLE AS $$ SELECT (extract(year FROM d) - CASE WHEN extract(month FROM d) = 1 THEN 1 ELSE 0 END)::smallint,
+  (CASE WHEN m < 200 OR m > 1115 THEN 'quarta' WHEN m <= 520 THEN 'primeira' WHEN m < 800 THEN 'segunda' ELSE 'terceira' END)::ordem_campanha_agua FROM (SELECT extract(month FROM d) * 100 + extract(day FROM d) AS m) x $$;
+ALTER TYPE status_notificacao ADD VALUE IF NOT EXISTS 'visualizada';
