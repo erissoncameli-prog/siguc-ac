@@ -1,9 +1,9 @@
 // Primeiros cadastros: o texto e a ordem dos passos. Prefixo rot. Só regras puras, sem banco (tests/roteiro.test.js).
-// Quem decide o que falta, quem pode fazer e o que lembrar é o banco (roteiro_passos, migrations 476 e 479): aqui nada é recalculado.
+// Quem decide o que falta, quem pode fazer e o que lembrar é o banco (roteiro_passos, migrations 476, 479 e 480): aqui nada é recalculado.
 // Passo novo = linha em _rot_catalogo e _rot_conta (SQL), entrada em ROT_PASSOS e em ROT_FAZER (js/roteiro-tela.js; DEUC, Brigadas, Biomonitor, Água, estações e Diagnóstico em js/roteiro-setores.js).
 
 const ROT_GRUPO = { super: 'Pessoas e setores', frota: 'Frota', patrimonio: 'Patrimônio', 'patrimonio-chefia': 'Patrimônio', ti: 'Chamados de TI',
-  brigadas: 'Brigadas', biomonitor: 'Biomonitor', bacias: 'Estações dos rios', agua: 'Qualidade da Água', unidades: 'Unidades de conservação', monitoramento: 'Pedidos ao IMAC', socio: 'Diagnóstico Socioeconômico' }
+  brigadas: 'Brigadas', biomonitor: 'Biomonitor', bacias: 'Estações dos rios', agua: 'Qualidade da Água', unidades: 'Unidades de conservação', monitoramento: 'Pedidos ao IMAC', socio: 'Diagnóstico Socioeconômico', pesquisa: 'Pesquisas', todos: 'Você' }
 const rotQtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
 // nome(p): como aparece na lista; sem p.falta (passo feito ou que ainda espera outro), sem o número.
@@ -31,18 +31,30 @@ const ROT_PASSOS = {
   'equipe-brigada': { nome: p => p.falta ? `Equipe de ${rotQtd(p.falta, 'brigadista', 'brigadistas')}` : 'Equipe de cada brigadista', pergunta: 'Qual é a equipe de cada brigadista?', porque: 'A equipe já vem preenchida nos registros do aplicativo, e os relatórios comparam uma com a outra.' },
   'contato-emergencia': { nome: p => p.falta ? `Contato de emergência de ${rotQtd(p.falta, 'brigadista', 'brigadistas')}` : 'Contato de emergência', pergunta: 'Quem avisar se acontecer algo em campo?', porque: 'O nome e o telefone de alguém da família. O tipo sanguíneo ajuda no socorro; se não souber, deixe em branco.' },
   'acesso-brigada': { nome: p => p.falta ? `Acesso de ${rotQtd(p.falta, 'brigadista', 'brigadistas')}` : 'Acesso ao aplicativo das Brigadas', pergunta: 'Criar o acesso ao aplicativo das Brigadas?', porque: 'Sem ele, a pessoa não registra nada em campo. A senha provisória aparece uma vez só, para você entregar.' },
+  'contratos-monitor': { nome: p => p.falta ? `Contrato de ${rotQtd(p.falta, 'monitor', 'monitores')}` : 'Contrato dos monitores', pergunta: 'Quem continua como monitor?', porque: 'O contrato destas pessoas já terminou, mas elas ainda contam como ativas.' },
   'acesso-monitor': { nome: p => p.falta ? `Acesso de ${rotQtd(p.falta, 'monitor', 'monitores')}` : 'Acesso ao aplicativo do Biomonitor', pergunta: 'Qual é o e-mail de cada monitor?', porque: 'É com ele que a pessoa entra no aplicativo. A senha provisória aparece uma vez só, para você entregar.' },
   cotas: { nome: p => p.falta ? `Cota de cheia de ${rotQtd(p.falta, 'estação', 'estações')}` : 'Cotas de cheia', pergunta: 'Em que nível cada rio vira risco de cheia?', porque: 'O Sigabio avisa quando o rio passa da cota. Use o valor oficial, em centímetros. Uma das três já serve; sem o valor oficial, deixe em branco.' },
   'lugar-estacao': { nome: p => p.falta ? `Lugar de ${rotQtd(p.falta, 'estação', 'estações')}` : 'Lugar das estações', pergunta: 'Onde fica cada estação?', porque: 'É o que põe a estação no mapa. A latitude e a longitude estão no cadastro da ANA.' },
+  'relatorio-rios': { nome: () => 'Quem recebe o relatório dos rios', pergunta: 'Quem recebe o relatório diário dos rios?', porque: 'Sai toda manhã por e-mail, com o nível e a chuva de cada rio. O aviso de cheia no sino não depende desta lista.' },
   'lugar-ponto': { nome: p => p.falta ? `Lugar de ${rotQtd(p.falta, 'ponto de coleta', 'pontos de coleta')}` : 'Lugar dos pontos de coleta', pergunta: 'Alguém já conferiu estes pontos em campo?', porque: 'A posição deles veio de planilha. Abra cada um, veja no mapa se está na margem certa e confirme. A tela pede a sua senha.' },
   'campanha-agua': { nome: () => 'Datas da próxima campanha', pergunta: 'Quando é a próxima campanha de coleta?', porque: 'Com as datas, a tela Campanha mostra quanto falta e o que está atrasado. Entram todos os pontos em uso.' },
   'situacao-uc': { nome: () => 'Situação das unidades estaduais', pergunta: 'Qual é a situação de cada unidade estadual?', porque: 'Todas estão como “Criada”, que é como vieram na carga. Mude as que já avançaram e deixe as outras. Ao salvar, o passo termina.' },
   'contato-uc': { nome: p => p.falta ? `Telefone de ${rotQtd(p.falta, 'unidade', 'unidades')}` : 'Telefone das unidades', pergunta: 'Como falar com cada unidade estadual?', porque: 'Só telefone e e-mail de trabalho: qualquer pessoa pode ver. Um dos dois já serve.' },
   'plano-manejo': { nome: p => p.falta ? `Ano de ${rotQtd(p.falta, 'plano de manejo', 'planos de manejo')}` : 'Ano dos planos de manejo', pergunta: 'De que ano é cada plano de manejo?', porque: 'O ano em que foi aprovado. Aparece em Unidades.' },
   'modelos-imac': { nome: p => p.falta ? `${rotQtd(p.falta, 'modelo', 'modelos')} de pedido ao IMAC` : 'Modelos de pedido ao IMAC', pergunta: 'O Jurídico já revisou os textos dos pedidos ao IMAC?', porque: 'Enquanto o texto é minuta, o pedido sai com uma faixa dizendo isso. Peça a revisão, corrija os trechos marcados e registre o parecer.' },
+  'prazos-pesquisa': { nome: p => p.falta ? rotQtd(p.falta, 'prazo de pesquisa a conferir', 'prazos de pesquisa a conferir') : 'Prazos da norma de pesquisa', pergunta: 'Os prazos da pesquisa estão como na norma?', porque: 'São eles que o Sigabio cobra do pesquisador e da equipe. Compare com a IN SEMAPI nº 1/2021, no Diário Oficial nº 13.117.' },
   questionario: { nome: () => 'Questionário publicado', pergunta: 'Quais são as perguntas do levantamento?', porque: 'Escreva as perguntas e publique. Depois de publicado, o texto não muda: uma correção vira outra versão.' },
   'campanha-socio': { nome: () => 'Campanha com período e lugar', pergunta: 'Quando e onde o questionário vai ser aplicado?', porque: 'O aplicativo só aceita fichas dentro do período e do lugar da campanha.' },
   aplicadores: { nome: () => 'Quem vai aplicar', pergunta: 'Quem vai a campo aplicar o questionário?', porque: 'Só quem está na equipe da campanha recebe o questionário no aplicativo.' },
+  perfil: { nome: () => 'Sua foto e seu telefone', pergunta: 'Quer pôr sua foto e seu telefone?', porque: 'Ajudam os colegas a achar você no organograma e nas tarefas. É opcional.' },
+}
+// O que vence de novo abre pela mesma pergunta, mesmo depois de feita: primeiros-cadastros.html?rever=<passo> (aviso do sino e telas dos módulos)
+const ROT_REVER = {
+  temporada: 'As datas abaixo são as da última temporada, um ano depois. Mude só o que for diferente.',
+  'contratos-brigada': 'Aparece quem tem contrato que já terminou ou termina em 30 dias.',
+  'contratos-monitor': 'Aparece quem tem contrato que já terminou ou termina em 30 dias.',
+  'relatorio-rios': 'Sai toda manhã por e-mail, com o nível e a chuva de cada rio. Lista vazia: ninguém recebe.',
+  'prazos-pesquisa': 'São os prazos que o Sigabio cobra. Mude só se a norma mudar.',
 }
 const rotNome = p => (ROT_PASSOS[p.passo] || { nome: () => p.passo }).nome(p)
 
@@ -73,4 +85,4 @@ function rotFrase(r) {
   return { titulo: r.n === 1 ? 'Falta 1 cadastro seu' : `Faltam ${r.n} cadastros seus`, texto: `${r.feitos ? `${r.feitos} de ${r.total} já ${r.feitos === 1 ? 'feito' : 'feitos'}. ` : ''}O próximo: ${rotNome(r.proximo).replace(/^./, c => c.toLowerCase())}.`, botao: r.feitos ? 'Continuar' : 'Começar' }
 }
 
-if (typeof module !== 'undefined') module.exports = { ROT_GRUPO, ROT_PASSOS, rotNome, rotGrupos, rotProximo, rotNota, rotFrase, rotAcaba, rotTemporada }
+if (typeof module !== 'undefined') module.exports = { ROT_GRUPO, ROT_PASSOS, ROT_REVER, rotNome, rotGrupos, rotProximo, rotNota, rotFrase, rotAcaba, rotTemporada }

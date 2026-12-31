@@ -28,6 +28,9 @@
   let _timer = null;
   let _ligado = false;
 
+  const RENOVA = { temporada: 'primeiros-cadastros.html?rever=temporada', 'contratos-brigada': 'primeiros-cadastros.html?rever=contratos-brigada', 'contratos-monitor': 'primeiros-cadastros.html?rever=contratos-monitor',
+    'temporada-monitor': 'admin-biomonitor.html?ver=temporadas', contrato: 'frota-contratos.html', substituicao: 'estrutura-organizacional.html', 'campanha-agua': 'agua-campanha.html', inventario: 'patrimonio.html?ver=inventarios' };
+
   // ── Para onde cada aviso leva (função pura; testada em tests/sino.test.js) ──
   function sinoLink(n) {
     if (!n) return null;
@@ -65,6 +68,7 @@
         if (sub === 'solicitacao_titular' || sub === 'lgpd_revisao_anual') return appState.perfil === 'super_admin' ? p + 'configuracoes.html' : null;   // só ele abre o menu Sistema
         if (sub === 'ficha_devolvida') return p + 'socio-app.html';                 // Socioeconômico: quem corrige é o entrevistador, no app
         if (/^acesso_(pedido|sem_gestor|aprovado|recusado|revogado)$/.test(sub)) return p + 'socio-questionarios.html?ver=pedidos';
+        if (sub.indexOf('renova_') === 0) return RENOVA[sub.slice(7)] ? p + RENOVA[sub.slice(7)] : null;   // o que vence todo ano (migration 480)
         if (sub === 'focos_satelite') return appState.perfil === 'super_admin' ? p + 'saude-sistema.html' : null;
         if (sub === 'credenciamento_vencimento') return appState.perfil === 'super_admin' ? p + 'estrutura-organizacional.html?ver=credenciamentos' : null;
         return null;

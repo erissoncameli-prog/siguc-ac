@@ -7,7 +7,7 @@
   const TELA = (location.pathname.split('/').pop() || '').replace(/\.html$/, '')
   // Os passos que travam cada módulo e as telas em que isso é dito
   const TRAVA = { frota: ['chefia-transporte', 'fonte', 'contrato', 'veiculo', 'motorista'], patrimonio: ['gestor-patrimonio', 'compras'], ti: ['chefia-ti'],
-    brigadas: ['temporada', 'contratos-brigada', 'chefe-brigada'], biomonitor: ['acesso-monitor'], bacias: ['cotas'], socio: ['questionario', 'campanha-socio', 'aplicadores'] }
+    brigadas: ['temporada', 'contratos-brigada', 'chefe-brigada'], biomonitor: ['contratos-monitor', 'acesso-monitor'], bacias: ['cotas'], socio: ['questionario', 'campanha-socio', 'aplicadores'] }
   const NOME = { frota: 'Frota', patrimonio: 'Patrimônio', ti: 'Chamados de TI', brigadas: 'Brigadas', biomonitor: 'Biomonitor', bacias: 'Plataformas de Coleta', socio: 'Diagnóstico Socioeconômico' }
   const MODULO = { 'frota-administrar': 'frota', 'frota-viagens': 'frota', 'frota-dashboard': 'frota', patrimonio: 'patrimonio', chamados: 'ti',
     'admin-brigadas': 'brigadas', 'admin-biomonitor': 'biomonitor', 'rh-estacoes': 'bacias', 'socio-questionarios': 'socio' }[TELA]
@@ -18,7 +18,7 @@
   }
   // dados = o que roteiro_passos devolveu
   function guardar(dados) {
-    const p = dados.passos, meus = p.filter(x => x.meu), pend = meus.filter(x => !x.feito && !x.adiado), prox = p.find(x => x.lembrar && x.trava) || p.find(x => x.lembrar)
+    const p = dados.passos.filter(x => !x.oculto), meus = p.filter(x => x.meu), pend = meus.filter(x => !x.feito && !x.adiado), prox = p.find(x => x.lembrar && x.trava) || p.find(x => x.lembrar)
     const r = { uid: eu().id, em: Date.now(), n: prox ? pend.length : 0, abertos: meus.filter(x => !x.feito).length, feitos: meus.filter(x => x.feito).length, total: meus.length,
       proximo: prox ? { passo: prox.passo, falta: prox.falta } : null, trava: Object.fromEntries(Object.entries(TRAVA).map(([m, l]) => [m, pend.filter(x => l.includes(x.passo)).length])) }
     try { localStorage.setItem(CHAVE, JSON.stringify(r)) } catch (e) { /* sem armazenamento: pergunta de novo na próxima página */ }

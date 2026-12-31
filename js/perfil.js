@@ -133,6 +133,7 @@ function fecharPerfil() {
   ov.innerHTML = ''
   document.body.style.overflow = ''
   document.removeEventListener('keydown', _perfilEsc)
+  document.dispatchEvent(new Event('perfil-fechou'))   // Primeiros cadastros confere de novo
 }
 
 function _perfilEsc(e) { if (e.key === 'Escape') fecharPerfil() }

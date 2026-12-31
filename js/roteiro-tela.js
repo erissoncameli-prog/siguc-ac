@@ -6,15 +6,15 @@
 //   campos(x) + gravar(dados, x)            um cadastro; curtos = os que aparecem, o resto fica em "Mais campos"; outro: "Salvar e cadastrar outro"
 //   linhas(x) → [{ id, nome, meta, d, g }] + campos(linha, x) + pronta(el) + gravar(linha, dados, x)   várias linhas de uma vez; salva só as preenchidas
 //     parte: rótulo da lista que separa as linhas por l.g (uma brigada por vez); todos(linha): campos que preenchem todas; nada: aviso se nenhuma foi preenchida
-//   corpo(x) + link                         o cadastro é na tela dele; aqui fica o que falta e o caminho }
+//   corpo(x) + link                         o cadastro é na tela dele; aqui fica o que falta e o caminho (botao + fazer(): a janela é aberta aqui mesmo) }
 // gravar devolve { error, aviso, cred }.
 
-const ROT = { d: null, sel: '', x: null, sujo: false, outro: '', ult: '', vez: 0, parte: '' }
+const ROT = { d: null, sel: '', x: null, sujo: false, outro: '', ult: '', vez: 0, parte: '', rever: '' }
 const rotDe = k => ROT.d.passos.find(p => p.passo === k)
 const rotDia = d => formatData(String(d).slice(0, 10))
 async function rotRpc(nome, args) {
   const { data, error } = await db.rpc(nome, args)
-  return { data, error: error && { message: String(error.message).replace(/^(roteiro|patrimonio|chamado|tarefa):\s*/, '') } }
+  return { data, error: error && { message: String(error.message).replace(/^(roteiro|patrimonio|chamado|tarefa|pesquisa):\s*/, '') } }
 }
 // Leitura que falhou interrompe o passo e é dita na tela: lista curta não pode parecer "não há".
 const rotLer = async (...q) => (await Promise.all(q)).map(r => { if (r.error) throw r.error; return r.data })
@@ -136,20 +136,33 @@ async function rotIniciar() {
   el.addEventListener('input', ev => { if (!ev.target.matches('[data-rot-parte]')) ROT.sujo = true })
   // voltou pelo botão do navegador depois de cadastrar em outra tela: confere de novo
   addEventListener('pageshow', ev => { if (ev.persisted) rotReler(ROT.sel) })
-  await rotReler(imtLerEndereco().passo)
+  const e = imtLerEndereco()
+  if (ROT_REVER[e.rever]) ROT.rever = e.rever
+  document.addEventListener('perfil-fechou', () => { if (ROT.sel === 'perfil') rotReler('perfil', true) })
+  await rotReler(e.passo)
 }
 // Lê o que falta e desenha. `quero`: passo a abrir; sem ele, ou se já está feito, o próximo.
 async function rotReler(quero, foco, lido) {
   const { data, error } = lido || await rotRpc('roteiro_passos'), el = document.getElementById('rot')
   if (error || !data || !data.passos) { el.innerHTML = `<p class="alert alert-danger">Não foi possível ver o que falta. Atualize a página. ${esc(error ? error.message : '')}</p>`; return }
+  data.passos = data.passos.filter(p => !p.oculto || p.passo === ROT.rever)
   ROT.d = data
   if (window.SigucRoteiro) SigucRoteiro.guardar(data); else window._SIGUC_ROTEIRO_DADOS = data   // js/roteiro-aviso.js ainda está chegando: ele lê daqui
+  if (ROT.rever) { await rotRever(); return }
   const q = quero && rotDe(quero), prox = rotProximo(data.passos)
   ROT.outro = q && q.feito && ROT.outro === quero ? quero : ''
   ROT.sel = q && (!q.feito || ROT.outro) ? quero : prox ? prox.passo : ''
   rotDesenhar()
   if (ROT.sel) await rotAbrir(ROT.sel, foco)
   else if (foco) (el.querySelector('#rot-tit') || el).focus({ preventScroll: true })
+}
+// Uma pergunta só, sem a lista: o que vence todo ano, ou o que se corrige depois de feito
+async function rotRever() {
+  const p = rotDe(ROT.rever), el = document.getElementById('rot')
+  if (!p || p.pode === false) { el.innerHTML = '<section class="card rot-fim"><h3 id="rot-tit" tabindex="-1">Este cadastro é de outra pessoa</h3><p>Quem cuida do assunto recebe o aviso no sino.</p><a class="btn btn-primary" href="dashboard.html">Ir para a Visão Geral</a></section>'; return }
+  Object.assign(p, { adiado: null, aviso: null, meu: true })
+  el.innerHTML = '<section class="card rot-passo rot-so" id="rot-passo" aria-labelledby="rot-tit"></section>'
+  await rotAbrir(ROT.rever)
 }
 function rotDesenhar() {
   const l = ROT.d.passos, feitos = l.filter(p => p.feito), pc = l.length ? feitos.length / l.length * 100 : 0
@@ -159,7 +172,7 @@ function rotDesenhar() {
       ${feitos.length === l.length && !ROT.outro ? `<section class="card rot-fim"><h3 id="rot-tit" tabindex="-1">Tudo pronto</h3><p>Não há mais nada a perguntar${ROT.d.super ? '' : ' a você'}. Este item sai do menu, e o aviso sai da Visão Geral.</p><a class="btn btn-primary" href="dashboard.html">Ir para a Visão Geral</a></section>`
       : `<div class="rot-cols"><nav class="card rot-lista" aria-label="O que falta">${rotGrupos(l).map(([t, ps]) => `<h3>${t}</h3><ul>${ps.map(rotLinha).join('')}</ul>`).join('')}</nav>
         <section class="card rot-passo" id="rot-passo" aria-labelledby="rot-tit">${ROT.sel ? '' : '<h3 id="rot-tit" tabindex="-1">Por agora é só</h3><p>O que resta está com outras pessoas ou espera outro passo.</p>'}</section></div>`}
-      ${feitos.length ? `<details class="card rot-feitos"><summary>Feitos (${feitos.length})</summary>${cadLinhas(feitos.map(p => [esc(rotNome(p)), p.como === 'dado' ? `Cadastrado. Conferido em ${esc(rotDia(p.em))}` : `Não se aplica: ${esc(p.motivo)}${p.por ? ` (${esc(p.por)}, ${esc(rotDia(p.em))})` : ''}`, ROT.d.super && p.como !== 'dado' ? `<button type="button" class="btn btn-sm btn-secondary" data-rot="reabrir" data-p="${p.passo}" aria-label="Perguntar de novo: ${esc(rotNome(p))}">Perguntar de novo</button>` : '']), '')}</details>` : ''}`
+      ${feitos.length ? `<details class="card rot-feitos"><summary>Feitos (${feitos.length})</summary>${cadLinhas(feitos.map(p => [esc(rotNome(p)), p.como === 'dado' ? `Cadastrado. Conferido em ${esc(rotDia(p.em))}` : `Não se aplica: ${esc(p.motivo)}${p.por ? ` (${esc(p.por)}, ${esc(rotDia(p.em))})` : ''}`, (ROT.d.super || p.quem === 'todos') && p.como !== 'dado' ? `<button type="button" class="btn btn-sm btn-secondary" data-rot="reabrir" data-p="${p.passo}" aria-label="Perguntar de novo: ${esc(rotNome(p))}">Perguntar de novo</button>` : '']), '')}</details>` : ''}`
 }
 function rotLinha(p) {
   const nota = rotNota(p, rotDia)
@@ -171,9 +184,9 @@ async function rotAbrir(k, foco) {
   const p = rotDe(k), f = ROT_FAZER[k], t = ROT_PASSOS[k], el = document.getElementById('rot-passo'), vez = ++ROT.vez
   ROT.sel = k; ROT.sujo = false; ROT.x = null
   if (ROT.parteDe !== k) { ROT.parteDe = k; ROT.parte = '' }
-  imtEndereco({ passo: k })
+  if (!ROT.rever) imtEndereco({ passo: k })
   for (const b of document.querySelectorAll('.rot-item')) b.setAttribute('aria-current', String(b.dataset.p === k))
-  const topo = `<p class="rot-de">${esc(ROT_GRUPO[p.quem])}</p><h3 id="rot-tit" tabindex="-1">${esc(ROT.outro ? 'Quer cadastrar outro?' : t.pergunta)}</h3><p class="rot-porque">${esc(ROT.outro ? 'O passo já está feito. Pode seguir quando quiser.' : t.porque)}</p>`
+  const topo = `<p class="rot-de">${esc(ROT_GRUPO[p.quem])}</p><h3 id="rot-tit" tabindex="-1">${esc(ROT.outro ? 'Quer cadastrar outro?' : t.pergunta)}</h3><p class="rot-porque">${esc(ROT.rever ? ROT_REVER[k] : ROT.outro ? 'O passo já está feito. Pode seguir quando quiser.' : t.porque)}</p>`
   el.innerHTML = topo + skeletonBlocoHTML(4)
   if (foco) { el.querySelector('#rot-tit').focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }
   let corpo
@@ -196,14 +209,16 @@ async function rotAbrir(k, foco) {
 }
 function rotCorpo(p, f, x) {
   const b = (acao, rotulo, classe = 'btn-secondary') => `<button type="button" class="btn ${classe}" data-rot="${acao}">${rotulo}</button>`
-  const resto = ROT.outro ? b('seguir', 'Seguir para o próximo') : (p.adiado ? '' : b('adiar', 'Deixar para depois')) + b('nao', 'Não se aplica') + (p.gente.length && (appState.permissoes || {}).tarefas !== 'sem_acesso' ? b('passar', p.meu ? 'Passar para outra pessoa' : 'Lembrar quem cuida') : '')
+  const resto = ROT.rever ? '' : ROT.outro ? b('seguir', 'Seguir para o próximo') : (p.adiado ? '' : b('adiar', 'Deixar para depois')) + b('nao', f.nao || 'Não se aplica') + (p.gente.length && (appState.permissoes || {}).tarefas !== 'sem_acesso' ? b('passar', p.meu ? 'Passar para outra pessoa' : 'Lembrar quem cuida') : '')
   const pe = principal => `<div class="rot-acoes">${principal}${resto}</div>`
   const avisos = (p.adiado ? `<p class="imt-nota imt-nota-1">Você deixou para depois. Volta a ser lembrado em ${esc(rotDia(p.adiado))}.</p>` : '') + (p.meu ? '' : `<p class="imt-nota imt-nota-1">Está com ${esc(p.gente.map(g => g.nome).join(', '))}. ${p.pode === false ? 'Só quem cuida do questionário pode fazer.' : 'Você também pode fazer.'}</p>`)
   if (p.pode === false) return `${avisos}${p.gente.length ? '' : '<p>Ninguém cuida deste levantamento ainda. Em Questionários, diga quem é o gestor: a partir daí o passo é dessa pessoa.</p>'}${pe(p.gente.length ? '' : '<a class="btn btn-primary" href="socio-questionarios.html?roteiro=1">Abrir Questionários</a>')}`
   if (p.aviso) return `${avisos}<p class="alert alert-warning">${esc(p.aviso.nome)} já está na chefia, mas a conta só consulta. Mude o perfil para Gestor ou Técnico, e a pessoa passa a poder cadastrar.</p>${pe(`<a class="btn btn-primary" href="usuarios.html?item=${encodeURIComponent(p.aviso.id)}&roteiro=1">Abrir a conta de ${esc(p.aviso.nome)}</a>`)}`
   if (f.impede && f.impede(x)) return `${avisos}<p class="alert alert-warning">${f.impede(x)}</p>${pe('')}`
   const antes = avisos + (f.antes ? f.antes(x) : ''), salvar = b('salvar', f.salvar || 'Salvar e seguir', 'btn-primary')
+  if (f.botao) return `${antes}${f.corpo(x)}${pe(b('fazer', f.botao, 'btn-primary'))}`
   if (f.link) return `${antes}${f.corpo(x)}${pe(`<a class="btn btn-primary" href="${f.link[0]}">${esc(f.link[1])}</a>`)}`
+  if (f.linhas && ROT.rever && !f.linhas(x).length) return `${antes}<p>Nada para renovar agora.</p>`
   if (f.linhas) return `${antes}${f.marcar ? `<label class="imt-check rot-todas"><input type="checkbox" data-rot-todas> <span>${esc(f.marcar)}</span></label>` : ''}
     <div id="rot-linhas">${rotLinhasHTML(f, x)}</div>${pe(salvar)}`
   if (f.proprio) return `${antes}${f.proprio(x)}${pe(salvar + (f.confere ? b('corrigir', 'Corrigir') : ''))}`
@@ -255,6 +270,8 @@ async function rotClique(ev) {
   } else if (a === 'salvar' || a === 'salvar-outro') rotSalvar(b, a === 'salvar-outro')
   else if (a === 'corrigir') { document.getElementById('rot-horas').hidden = false; document.getElementById('rot-valor').hidden = true; b.hidden = true; b.parentElement.querySelector('[data-rot="salvar"]').textContent = 'Salvar e seguir'; document.querySelector('#rot-horas input').focus() }
   else if (a === 'conta') rotConta()
+  else if (a === 'fazer') ROT_FAZER[k].fazer()
+  else if (a === 'nao' && k === 'perfil') { if (await imtGravar(b, () => rotRpc('roteiro_nao_se_aplica', { p_passo: k, p_motivo: null }), 'Certo. O Sigabio não pergunta mais.')) { ROT.ult = 'Quando quiser, foto e telefone ficam em Meu perfil, na sua foto no alto da tela.'; rotReler('', true) } }
   else if (a === 'adiar') {
     if (ROT.sujo && !(await sigucConfirmar(IMT_DESCARTAR))) return
     let ate
@@ -301,6 +318,7 @@ async function rotSalvarLinhas(b, k, f, x, el) {
 }
 // Gravou: o banco diz se o passo terminou. Terminou, abre o próximo; não terminou, continua nele com o que ainda falta.
 async function rotDepois(k, outro) {
+  if (ROT.rever) { await rotReler('', true); return }
   const lido = await rotRpc('roteiro_passos')
   const p = !lido.error && lido.data && lido.data.passos.find(z => z.passo === k), nome = p && rotNome(p)
   ROT.ult = !p ? '' : p.feito ? `${nome}: feito. O Sigabio não pergunta mais.` : p.aviso ? '' : ROT_FAZER[k].linhas ? `Salvo. Ainda falta: ${nome.replace(/^./, c => c.toLowerCase())}.` : 'Salvo, mas a conta escolhida ainda não pode cadastrar. Confira o perfil da pessoa em Usuários.'

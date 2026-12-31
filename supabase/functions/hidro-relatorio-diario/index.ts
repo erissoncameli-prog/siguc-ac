@@ -3,8 +3,8 @@
 // Lê a RPC rh_relatorio_diario (a MESMA que a tela usa — nenhuma
 // agregação nova aqui) e envia o resumo por e-mail via RESEND.
 //
-// Destinatários: config_sistema.dados.hidro.emails, editável em
-// Configurações › Qualidade da Água (campo "Relatório diário de rios").
+// Destinatários: tabela rh_relatorio_emails (fechada; migration 480), editável
+// em Plataformas de Coleta › Quem recebe (primeiros-cadastros.html?rever=relatorio-rios).
 // Lista vazia = não envia e-mail nenhum. Isso é decisão válida, não
 // erro: o aviso de cota atingida continua chegando pelas notificações
 // do sistema (rh_checar_cotas), que não dependem desta lista.
@@ -82,7 +82,7 @@ function montarHtml(linhas: any[], dataTxt: string): string {
       Cotas de atenção, alerta e inundação são valores cadastrados por estação; a classificação é feita
       pelo banco comparando a leitura com essas cotas. Estação sem cota cadastrada não é classificada —
       e isso não significa nível normal.<br>
-      Mensagem automática do Sigabio. Para alterar quem recebe, use Configurações › Qualidade da Água.</p>
+      Mensagem automática do Sigabio. Para alterar quem recebe, use Plataformas de Coleta › Quem recebe.</p>
   </div>`
 }
 
@@ -97,8 +97,9 @@ Deno.serve(async () => {
     const { data: linhas, error } = await db.rpc('rh_relatorio_diario', { p_data: dataISO })
     if (error) throw error
 
-    const { data: cfg } = await db.from('config_sistema').select('dados').eq('id', 1).single()
-    const emails: string[] = (cfg?.dados?.hidro?.emails ?? []).filter((e: string) => /.+@.+\..+/.test(e))
+    const { data: quem, error: semLista } = await db.from('rh_relatorio_emails').select('email')
+    if (semLista) throw semLista
+    const emails: string[] = (quem ?? []).map((q: any) => q.email)
 
     if (!emails.length) {
       return Response.json({ ok: true, enviado: false, motivo: 'sem-destinatarios', rios: linhas?.length ?? 0 })
