@@ -6623,8 +6623,8 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; `patrimonio_inventario`, ao inventário; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
 - Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (423), `tests/patrimonio.test.js` (35), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (29) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
-## Regra do sistema — Primeiros cadastros (migrations 476 e 479, 30/12/2026)
-O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os 17 passos da etapa 1 em `docs/roteiro/plano.md`.
+## Regra do sistema — Primeiros cadastros (migrations 476, 479 e 480, 31/12/2026)
+O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.
 - **Feito é o que o dado diz, nunca a pessoa.** A conta de cada passo é `_rot_conta`, e quem pode fazer é `_rot_pode`, que usa a regra do próprio módulo; a tela só desenha o que `roteiro_passos()` devolve.
   Terminou uma vez, fica em `roteiro_feitos` e não volta a ser perguntado, mesmo que o cadastro fique vazio depois (decisão do dono).
 - **Nenhum formulário próprio**: `ROT_FAZER` (`js/roteiro-tela.js`) carrega os arquivos da tela de origem na hora e usa os campos e a gravação dela (`FVE_CAMPOS`, `fveGravar`, `estLotarGravar`…). Mudou o nome de um
@@ -6635,9 +6635,13 @@ O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some q
 - Tela aberta pelo roteiro leva `?roteiro=1` e mostra "Voltar ao roteiro".
 - Muita gente de uma vez = `linhas` com `parte` (uma brigada por vez) e `todos` ("Preencher todos"). Linha vazia nunca é gravada, e só vai ao banco o que mudou.
 - Chefe de brigada se grava por `abrChefeGravar` (`js/admin-brigadas.js`): dá também a função Chefe de brigada, que é a que o aplicativo lê.
-- O que vence todo ano não entra aqui: é aviso no sino (etapa 3).
+- **O que vence todo ano é aviso no sino, nunca passo novo**: `_renova_itens` diz o que é e `renovacoes_rotina` (diária) avisa 30 dias antes e no vencimento. Só entra ali o que não tem rotina própria. Item novo = ramo em
+  `_renova_itens` + linha em `RENOVA` (`js/sino.js`). O aviso abre `primeiros-cadastros.html?rever=<passo>`: a mesma pergunta, mesmo já feita (`ROT_REVER`).
+- **Foto e telefone (`quem = 'todos'`) são de cada pessoa**: a conta não vai para `roteiro_feitos`, senão a resposta de um valeria para todos.
+- Passo que ainda não tem utilidade volta `oculto` e não é perguntado (relatório dos rios sem leitura das estações).
+- Quem recebe o relatório dos rios fica em `rh_relatorio_emails` (fechada), nunca em `config_sistema`. Prazos da norma de pesquisa mudam só por `pesq_prazo_conferir`.
 - **A produção é Postgres 17, o teste local é 16**: `record` esvaziado com `NULL` e lido depois passa no 16 e quebra no 17. Usar variáveis simples; toda migration com função passa pelo caminho real em produção, em transação desfeita, antes da `main`.
-- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (81), `tests/roteiro.test.js` (30) e `tests/roteiro-setores.test.js` (13).
+- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (118), `tests/roteiro.test.js` (30), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

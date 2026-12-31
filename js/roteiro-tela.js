@@ -213,7 +213,7 @@ function rotCorpo(p, f, x) {
   if (p.pode === false) return `${avisos}${p.gente.length ? '' : '<p>Ninguém cuida deste levantamento ainda. Em Questionários, diga quem é o gestor: a partir daí o passo é dessa pessoa.</p>'}${pe(p.gente.length ? '' : '<a class="btn btn-primary" href="socio-questionarios.html?roteiro=1">Abrir Questionários</a>')}`
   if (p.aviso) return `${avisos}<p class="alert alert-warning">${esc(p.aviso.nome)} já está na chefia, mas a conta só consulta. Mude o perfil para Gestor ou Técnico, e a pessoa passa a poder cadastrar.</p>${pe(`<a class="btn btn-primary" href="usuarios.html?item=${encodeURIComponent(p.aviso.id)}&roteiro=1">Abrir a conta de ${esc(p.aviso.nome)}</a>`)}`
   if (f.impede && f.impede(x)) return `${avisos}<p class="alert alert-warning">${f.impede(x)}</p>${pe('')}`
-  const antes = avisos + (f.antes ? f.antes(x) : ''), salvar = b('salvar', f.salvar || 'Salvar e seguir', 'btn-primary')
+  const antes = avisos + (f.antes ? f.antes(x) : ''), salvar = b('salvar', ROT.rever ? 'Salvar' : f.salvar || 'Salvar e seguir', 'btn-primary')
   if (f.botao) return `${antes}${f.corpo(x)}${pe(b('fazer', f.botao, 'btn-primary'))}`
   if (f.link) return `${antes}${f.corpo(x)}${pe(`<a class="btn btn-primary" href="${f.link[0]}">${esc(f.link[1])}</a>`)}`
   if (f.linhas && ROT.rever && !f.linhas(x).length) return `${antes}<p>Nada para renovar agora.</p>`

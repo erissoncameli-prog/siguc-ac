@@ -7,7 +7,7 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 |---|---|---|
 | 1 | A tela Primeiros cadastros, o aviso na Visão Geral, o item do menu, a faixa no módulo e os 17 passos de pessoas, Frota, Patrimônio e TI | no ar desde 30/12/2026 |
 | 2 | Os 18 passos do DEUC, das Brigadas, do Biomonitor, da Água, das Plataformas de Coleta e do Diagnóstico | no ar desde 30/12/2026 |
-| 3 | Último passo de cada pessoa (foto e telefone) e o que vence todo ano, com aviso no sino 30 dias antes | não começou |
+| 3 | Foto e telefone de cada pessoa, contrato dos monitores, prazos da norma de pesquisa, quem recebe o relatório dos rios e o aviso no sino do que vence todo ano | pronta e testada; espera o "sim" para ir ao ar |
 
 ## Decisões do dono
 
@@ -71,8 +71,38 @@ A conta exata de cada um está em `_rot_conta` (migrations 476 e 479). O texto e
 - **Estações**: todo gestor e técnico pode editá-las, mas o roteiro só pergunta a quem trabalha no DERHQA. Para os outros seria cobrança errada.
 - **Diagnóstico**: nem o Super Admin preenche; ele vê com quem está. Se ninguém cuida, o passo leva a Questionários para indicar alguém.
 - **Quem chefia a brigada passa a ter a função Chefe de brigada**: sem ela, o aplicativo não mostra os registros de toda a brigada.
-- **Ficou de fora**: quem recebe o relatório diário dos rios (nenhum e-mail automático sai ainda e não há leituras) e os prazos da norma de pesquisa (não há tela
-  para conferir). Os dois voltam na etapa 3.
+
+## Os 4 passos da etapa 3
+
+| Passo | Quem faz | Trava | Termina quando |
+|---|---|---|---|
+| Contrato dos monitores | Biomonitor | sim | nenhum monitor ativo tem contrato vencido (vem antes do acesso ao aplicativo) |
+| Quem recebe o relatório dos rios | DERHQA | | há um e-mail na lista. **Só aparece quando houver leitura das estações** |
+| Prazos da norma de pesquisa | DEUC que edita Pesquisas | | os 12 prazos foram conferidos |
+| Sua foto e seu telefone | cada pessoa | | tem os dois, ou respondeu "Não quero informar" |
+
+- **Foto e telefone são de cada um**: a conta é feita na hora e nunca entra em `roteiro_feitos`. "Não quero informar" não pede motivo e vale só para a pessoa.
+- **E-mails do relatório** saíram de `config_sistema`, que qualquer visitante lê, para a tabela fechada `rh_relatorio_emails`. O e-mail só sai quando a chave do serviço de
+  envio (`RESEND_API_KEY`) for cadastrada no Supabase.
+
+## O que vence todo ano
+
+Rotina diária `renovacoes_rotina()` (cron `renovacoes-diario`, 5h47 no Acre). Avisa no sino 30 dias antes e de novo quando vence, uma vez cada; para um mês depois.
+
+| O que | Quem recebe | Para onde o aviso leva |
+|---|---|---|
+| Temporada das brigadas | Brigadas | a mesma pergunta do roteiro |
+| Contrato dos brigadistas e dos monitores | Brigadas, Biomonitor | a mesma pergunta, só com quem vence |
+| Temporada do Biomonitor sem a próxima | Biomonitor | Administrar Biomonitor |
+| Contrato de combustível sem outro depois | Frota | Contratos |
+| Campanha de coleta sem datas | Água | Campanha |
+| Substituição de chefia | Super Admin | Estrutura Organizacional |
+| Inventário dos bens (um ano) | Patrimônio | Inventários |
+
+- O Super Admin só recebe quando ninguém mais cuida do assunto. Renovou, o aviso sai do sino sozinho.
+- Enquanto o roteiro ainda pergunta aquele cadastro, a rotina se cala.
+- Já tinham aviso próprio e ficaram de fora: documento de veículo, CNH, credenciamento, autorização de pesquisa, garantia, devolução de bem e revisão anual da LGPD.
+- `primeiros-cadastros.html?rever=<passo>` abre uma pergunta só, mesmo já feita (`ROT_REVER`, em `js/roteiro.js`).
 
 ## Como funciona
 
@@ -93,7 +123,7 @@ A conta exata de cada um está em `_rot_conta` (migrations 476 e 479). O texto e
 
 ## Testes
 
-`bash supabase/tests/roteiro/local/rodar.sh` (banco, dados inventados) `tests/roteiro.test.js` e `tests/roteiro-setores.test.js` (página real).
+`bash supabase/tests/roteiro/local/rodar.sh` (banco, dados inventados), `tests/roteiro.test.js`, `tests/roteiro-setores.test.js` e `tests/roteiro-renova.test.js` (página real).
 
 ## Pôr no ar
 

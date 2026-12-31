@@ -238,3 +238,16 @@ DO $$ DECLARE f regprocedure; BEGIN
   FOR f IN SELECT oid::regprocedure FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND (proname LIKE 'roteiro\_%' OR proname IN ('rh_relatorio_emails_lista', 'rh_relatorio_emails_salvar', 'pesq_prazo_conferir')) LOOP EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f); END LOOP;
   IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN PERFORM cron.schedule('renovacoes-diario', '47 10 * * *', 'SELECT public.renovacoes_rotina()'); END IF;
 END $$;
+
+-- ── LGPD: os endereços saem do lugar público e entram no registro de tratamentos ──
+DO $$ BEGIN
+  IF to_regclass('config_sistema') IS NOT NULL THEN
+    INSERT INTO rh_relatorio_emails (email) SELECT DISTINCT lower(btrim(e)) FROM config_sistema c, jsonb_array_elements_text(CASE WHEN jsonb_typeof(c.dados->'hidro'->'emails') = 'array' THEN c.dados->'hidro'->'emails' ELSE '[]' END) e
+      WHERE btrim(e) ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' AND length(btrim(e)) <= 120 ON CONFLICT DO NOTHING;
+    UPDATE config_sistema SET dados = dados #- '{hidro,emails}' WHERE dados->'hidro' ? 'emails';
+  END IF;
+  IF to_regclass('lgpd_tratamentos') IS NOT NULL THEN
+    UPDATE lgpd_tratamentos SET tabelas = tabelas || ARRAY['rh_relatorio_emails'], categorias_dados = categorias_dados || ARRAY['e-mail de quem recebe o relatório diário dos rios'], atualizado_em = now()
+     WHERE codigo = 'TRAT-016' AND NOT ('rh_relatorio_emails' = ANY (coalesce(tabelas, '{}')));
+  END IF;
+END $$;

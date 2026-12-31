@@ -5,10 +5,11 @@
 
 ## Estado atual — 30/12/2026
 
+- **Primeiros cadastros, etapa 3 (31/12, só no ramo `claude/adoring-hamilton-jiho70`; espera o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores,
+  prazos da norma de pesquisa, quem recebe o relatório dos rios e o aviso no sino do que vence todo ano. **Migration 480 NÃO aplicada.** Ordem: site, depois a migration.
 - **Primeiros cadastros, etapa 2 (30/12, na `main` com o "sim" do dono)**: mais 18 passos (Brigadas, Biomonitor, estações, Água, unidades, modelos do IMAC e
   Diagnóstico). **Migration 479 JÁ aplicada** e conferida: as seis funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com todas as contas de mesa numa transação desfeita. Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.
   Achado nos dados: 48 contratos de brigadista venceram em 10/12 e as cinco temporadas acabam em 31/12; em uma brigada, quem chefia está cadastrado em outra, e em outra tem a função Brigadista.
-  Etapa 3 (foto e telefone, o que vence todo ano, quem recebe o relatório dos rios, prazos da norma de pesquisa) espera novo "sim".
   **Só o dono pode**: pedir ao DEUC que diga quem continua nas brigadas e corrija em Administrar Brigadas as duas chefias trocadas.
 - **Linha do Tempo do mapa (30/12, na `main` com o "sim" do dono)**: um cartão só, com as barras de cada ano para desmatamento e focos; ano a ano ou dia a dia. O mapa
   do ano leva todos os focos (eram só os primeiros 1.000) e o desmatamento de 2025 voltou a aparecer (o INPE passou a exigir o período no pedido; vale também para o painel de imagens e o comparador). Entra na legenda e

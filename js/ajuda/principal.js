@@ -256,6 +256,8 @@
         { titulo: 'Como o passo termina', texto: 'O Sigabio olha os cadastros. Quando o dado existe, o passo some para todos e não volta. Não há nada para marcar.' },
         { titulo: 'Deixar para depois', alvo: '#rot-passo [data-rot="adiar"]', texto: 'O aviso some por 7 dias, só para você.' },
         { titulo: 'Não se aplica', alvo: '#rot-passo [data-rot="nao"]', texto: 'O Sigabio deixa de perguntar, para todos. O motivo e o seu nome ficam guardados. O Super Admin pode voltar atrás em **Feitos**.' },
+        { titulo: 'Sua foto e seu telefone', texto: 'É a última pergunta de cada pessoa, e é opcional. **Não quero informar** vale só para você. Dá para mudar quando quiser em **Meu perfil**, na sua foto no alto da tela.' },
+        { titulo: 'O que vence todo ano', texto: 'Temporada, contratos e campanha não voltam para esta lista. Trinta dias antes de terminar, quem cuida recebe um aviso no sino, que já abre a pergunta certa.' },
         { titulo: 'Passar para outra pessoa', texto: 'O botão aparece quando mais alguém pode fazer aquele cadastro. A pessoa recebe uma tarefa.' },
         { titulo: 'Quem vê o quê', texto: 'Cada pessoa vê só os cadastros que pode fazer. O Super Admin vê todos e, nos que já têm responsável, vê com quem estão. No Diagnóstico Socioeconômico, só quem cuida do questionário preenche.' },
       ],
