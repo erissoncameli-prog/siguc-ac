@@ -5,13 +5,12 @@
 
 ## Estado atual — 02/01/2027
 
-- **Quadro de pessoal, etapas 1 e 2 (02/01): construídas, só no ramo `claude/gallant-fermi-2t8r5m`. Nada aplicado em produção, nada na `main`.** Uma lista só para quem tem e quem não tem conta, com vínculo, portaria, gratificação,
-  contratos de terceirização e planilha; o que é fechado só aparece para Super Admin, secretário e diretores. Regra no `CLAUDE.md`; as 8 decisões do dono em `docs/pessoal/plano.md`. A aba "Servidores sem conta" virou esta tela.
-  **Próximo passo, com o "sim" do dono**: passar a migration 482 em produção numa transação desfeita, aplicar, e só então juntar à `main`. Nenhum app de campo muda de versão.
-  **Só o dono pode**: dizer quem da DIGEP vai cadastrar (hoje nenhuma conta tem lotação lá). **Cargos ficam como estão**: toda a gestão será nomeada de novo (dono, 02/01), então não registrar nem cobrar adjunto e diretores agora.
-  Depois, a etapa 3 (avisos do que vence e relatórios).
-  Acrescentado em 02/01, também só no ramo: tabela de cargos e faixas da reforma de 2027 (valores do PLC nº 33/2026, a conferir quando a lei sair no Diário Oficial), cargo em comissão de quem é efetivo, auxílio ASE, fonte e valores do contrato, e leitura da planilha de
-  terceirizados do dono, com contratos e pessoas na mesma aba. A planilha não foi gravada: entra pela tela, depois de publicar. Pesquisa e fontes em `docs/pessoal/plano.md`.
+- **Quadro de pessoal, etapas 1 e 2 (02/01, na `main` com o "sim" do dono)**: uma lista só para quem tem e quem não tem conta, com vínculo, portaria, gratificação, contratos de terceirização, cargos da lei e planilha; o que é fechado só
+  aparece para Super Admin, secretário e diretores. Regra no `CLAUDE.md`; as 8 decisões do dono, a pesquisa da reforma e as fontes em `docs/pessoal/plano.md`. **Migration 482 JÁ aplicada** e conferida: as 49 funções iguais às do arquivo,
+  as 13 tabelas fechadas, nada aberto a visitante, e o caminho com as 22 contas de mesa numa transação desfeita (2 abrem). Cinco vínculos vieram da antiga lista da Equipe. Nenhum app de campo muda de versão.
+  **Só o dono pode**: dizer quem da DIGEP vai cadastrar (hoje nenhuma conta tem lotação lá), enviar a planilha de terceirizados pela tela (ela não foi gravada) e conferir os valores dos cargos quando a lei sair no Diário Oficial (até
+  31/12/2026 não tinha saído; as FCPE precisam de confirmação). **Cargos ficam como estão**: toda a gestão será nomeada de novo (dono, 02/01), então não registrar nem cobrar adjunto e diretores agora.
+  Próxima: etapa 3 (avisos do que vence e relatórios), só com novo "sim".
 - **Consultas ao banco aprovadas sozinhas (02/01, pedido do dono)**: só leitura, e o próprio banco recusa gravar. Regra no `CLAUDE.md`. Vale nas sessões que tiverem o `.claude/settings.json` da `main`.
 - **Todos os projetos, etapa 1 (02/01, na `main` com o "sim" do dono)**: painel com os cinco projetos, ficha por entregas ou por metas do ano, prazos, equipe, documentos e avisos no
   sino. Regra no `CLAUDE.md`; decisões e etapas em `docs/projetos/plano.md`. **Migration 481 JÁ aplicada** e conferida: as 33 funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com as contas reais numa transação desfeita
