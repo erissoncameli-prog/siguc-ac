@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o roteiro de primeiros cadastros (migrations 476, 479, 480, 485 e 486) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa o roteiro de primeiros cadastros (migrations 476, 479, 480, 485, 486 e 487) num Postgres 16 local e descartável. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; P="$T/patrimonio/local"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA="${PORTA:-54374}"
@@ -30,4 +30,8 @@ modulos() {
 }
 { "${PSQL[@]}" -f "$DIR/20_etapa2.sql" -f "$DIR/10_roteiro.sql" -f "$DIR/30_etapa3.sql" -f "$M/485_roteiro_pausa.sql" -f "$M/485_roteiro_pausa.sql" -f "$DIR/40_pausa.sql"
   modulos
-  "${PSQL[@]}" -f "$M/486_roteiro_contratos_projetos.sql" -f "$M/486_roteiro_contratos_projetos.sql" -f "$DIR/50_contratos_projetos.sql"; } 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
+  "${PSQL[@]}" -f "$M/486_roteiro_contratos_projetos.sql" -f "$M/486_roteiro_contratos_projetos.sql" -f "$DIR/50_contratos_projetos.sql"
+  # a 487 com a Frota como está em produção, no lugar das duas tabelas resumidas do stub
+  PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -c "DROP TABLE frota_contratos_combustivel, frota_fontes_recurso" -f "$T/contratos/local/06_frota.sql"
+  for m in 487_contratos_ligacoes 487_contratos_ligacoes; do PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -1 -f "$M/$m.sql"; done
+  "${PSQL[@]}" -f "$DIR/60_combustivel.sql"; } 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

@@ -90,14 +90,14 @@ const ROT_FAZER = {
     linhas: x => x.l.map(p => ({ id: p.id, nome: p.nome, meta: p.financiador || '' })), campos: (l, x) => [{ k: 'responsavel_id', r: `Quem responde por ${l.nome}`, t: 'escolha', vazio: 'Ainda não sei', ops: x.ops }],
     pronta: el => !!el.querySelector('select').value, gravar: (l, v) => rotRpc('prj_salvar', { p_codigo: l.id, p: v }),
   },
-  'contratos-vigentes': { link: ['contratos.html?roteiro=1', 'Abrir Contratos'], corpo: () => '<p>Use <b>Trazer planilha</b> para trazer todos de uma vez, ou <b>Novo contrato</b> para cadastrar um por um. Com o primeiro, o passo termina, e você continua os outros lá. O de combustível fica na Frota.</p>' },
+  'contratos-vigentes': { link: ['contratos.html?roteiro=1', 'Abrir Contratos'], corpo: () => '<p>Use <b>Trazer planilha</b> para trazer todos de uma vez, ou <b>Novo contrato</b> para cadastrar um por um. Com o primeiro, o passo termina, e você continua os outros lá. O de combustível da frota e os de terceirização também aparecem nessa lista, mas não terminam este passo.</p>' },
   fonte: {
     arq: ['frota-mesa', 'frota-contratos'], outro: true, carregar: async () => { [FCO.fontes] = await rotLer(db.from('frota_fontes_recurso').select('*').order('codigo')) },
     campos: () => FCO_CAMPOS_FONTE, gravar: v => cadTabela('frota_fontes_recurso', null, v),
   },
   contrato: {
     arq: ['frota-mesa', 'frota-contratos'], carregar: async () => { [FCO.fontes] = await rotLer(db.from('frota_fontes_recurso').select('*').order('codigo')) },
-    campos: () => FCO_CAMPOS, curtos: ['numero', 'fornecedor', 'fonte_recurso_id', 'vigencia_inicio', 'vigencia_fim', 'valor_global'], gravar: v => fcoGravar(null, v),
+    campos: () => FCO_CAMPOS, curtos: ['numero', 'fornecedor', 'fonte_recurso_id', 'vigencia_inicio', 'vigencia_fim', 'valor_global', 'usado_antes'], gravar: v => fcoGravar(null, v),
   },
   veiculo: {
     arq: ROT_FROTA, outro: true, carregar: rotFrota, curtos: ['placa', 'tipo', 'marca', 'modelo', 'capacidade_passageiros', 'medidor', 'hodometro_km', 'horimetro_horas'],

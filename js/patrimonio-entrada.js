@@ -10,12 +10,20 @@ const _pateAvulso = a => ({ registro: _pateChave(a), descricao: a.o_que || a.nom
 const _pateAvulsos = () => patLinhasAvulsas(PAT.d.avulsos).filter(a => !a.fora)
 const _pateDoRegistro = l => l.registro ? _pateAvulsos().find(a => _pateChave(a) === l.registro) : null
 
-// pre: item do plano de onde a pessoa veio; avulso: cadastro de outro módulo; achado: bem sem ficha que a comissão do inventário encontrou (opcionais)
-async function patEntrada(pre, avulso, achado) {
+// A entrega de um contrato (487): a linha já nasce com item, quantidade, valor e quem paga. Na dúvida sobre o item do projeto, a pessoa escolhe.
+function _pateDaEntrega(e, itens) {
+  const um = e.quem_paga.length === 1 ? e.quem_paga[0] : '', proj = PAT.d.projetos.find(p => p.codigo === um)
+  return e.itens.filter(i => i.falta > 0).map(i => {
+    const s = proj && proj.itens && patSugerir({ descricao: i.descricao, quantidade: i.chegaram }, PAT.d.plano.filter(p => p.projeto === um))
+    return _pateLinha({ contrato_item: i.item, descricao: i.descricao, quantidade: String(i.falta), valor: i.preco == null ? '' : (i.preco * i.falta).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), destino: um === 'sema' ? PATE_BEM : !proj ? '' : !proj.itens ? `${um}|` : s ? `${s.projeto}|${s.item}` : '' })
+  })
+}
+// pre: item do plano de onde a pessoa veio; avulso: cadastro de outro módulo; achado: bem sem ficha que a comissão do inventário encontrou; entrega: chegou por um contrato (opcionais)
+async function patEntrada(pre, avulso, achado, entrega) {
   const itens = await patCarregar(null, patItens)
   if (!itens) return
   const destino = pre ? `${pre.projeto}|${pre.item}` : ''
-  PATE = { id: crypto.randomUUID(), pre, itens, origem: achado ? 'sema' : 'projeto', arquivo: null, lida: null, enviados: new Map(), linhas: [_pateLinha({ destino, descricao: pre ? pre.nome : '', quantidade: pre ? String(patFalta(pre)) : '', ...(avulso ? _pateAvulso(avulso) : {}), ...(achado ? { destino: PATE_BEM, descricao: achado.descricao, quantidade: '1', achado: achado.id } : {}) })] }
+  PATE = { id: crypto.randomUUID(), pre, itens, entrega, origem: achado || (entrega && entrega.quem_paga.join() === 'sema') ? 'sema' : 'projeto', arquivo: null, lida: null, enviados: new Map(), linhas: entrega ? _pateDaEntrega(entrega, itens) : [_pateLinha({ destino, descricao: pre ? pre.nome : '', quantidade: pre ? String(patFalta(pre)) : '', ...(avulso ? _pateAvulso(avulso) : {}), ...(achado ? { destino: PATE_BEM, descricao: achado.descricao, quantidade: '1', achado: achado.id } : {}) })] }
   const hoje = imtDia(), campo = (id, rotulo, html, dica) => `<div>${imtRot(id, rotulo[0], rotulo[1])}${html}${dica ? `<p class="imt-nota">${dica}</p>` : ''}</div>`
   const lista = (id, l) => `<datalist id="${id}">${l.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>`
   const j = imtJanela('Cadastrar bens', `<div class="pat-ent">
@@ -26,6 +34,7 @@ async function patEntrada(pre, avulso, achado) {
       ${campo('pe-origem', ['De onde vieram'], `<select class="form-control" id="pe-origem">${Object.entries(PAT_ORIGEM).map(([k, r]) => `<option value="${k}">${r}</option>`).join('')}</select>`)}
       <div id="pe-detalhe-caixa" hidden>${imtRot('pe-detalhe', 'Quem doou ou cedeu, e o documento')}<input class="form-control" id="pe-detalhe" maxlength="300"></div>
       ${campo('pe-numero', ['Número da nota', 1], '<input class="form-control" id="pe-numero" maxlength="40">')}${campo('pe-data', ['Data da nota', 1], `<input class="form-control" type="date" id="pe-data" max="${hoje}">`)}
+      ${!entrega && (PAT.d.contratos || []).length ? campo('pe-contrato', ['Contrato', 1], `<select class="form-control" id="pe-contrato"><option value="">Sem contrato, ou não sei</option>${PAT.d.contratos.map(c => `<option value="${esc(c.id)}">${esc(`${c.numero}, ${c.empresa}`)}</option>`).join('')}</select>`) : ''}
       ${campo('pe-fornecedor', ['Fornecedor', 1], '<input class="form-control" id="pe-fornecedor" maxlength="160">')}${campo('pe-empenho', ['Empenho', 1], '<input class="form-control" id="pe-empenho" maxlength="60">')}</div>
     <h5 class="cad-sec">Os bens</h5><div id="pe-linhas"></div><button type="button" class="btn btn-sm btn-secondary" data-pe="mais">${bico('plus')} Outra linha</button>
     <h5 class="cad-sec">Onde e desde quando</h5><div class="cad-grade">
@@ -39,6 +48,7 @@ async function patEntrada(pre, avulso, achado) {
     const c = ev.target
     if (c.id === 'pe-arq') _pateLer(c.files[0])
     else if (c.id === 'pe-origem') { PATE.origem = c.value; for (const l of PATE.linhas) l.destino = c.value === 'projeto' ? '' : l.destino === PATE_CONSUMO ? PATE_CONSUMO : PATE_BEM; j.el.querySelector('#pe-detalhe-caixa').hidden = ['projeto', 'sema'].includes(c.value); _pateLinhas() }
+    else if (c.id === 'pe-contrato') { const k = PAT.d.contratos.find(x => x.id === c.value), f = j.el.querySelector('#pe-fornecedor'); if (k && !f.value) f.value = k.empresa }
     else if (c.dataset.pfoto) _pateFoto(c)
     else if (c.dataset.pk === 'registro') { const l = _pateDe(c), a = _pateDoRegistro(l); if (a) for (const [k, v] of Object.entries(_pateAvulso(a))) if (!l[k] || k === 'quantidade') l[k] = v; _pateLinhas(c.id) }
     else if (c.dataset.pk === 'destino' || c.dataset.pk === 'categoria') _pateLinhas(c.id)
@@ -53,8 +63,26 @@ async function patEntrada(pre, avulso, achado) {
   if (avulso && avulso.comprado) j.el.querySelector('#pe-chegada').value = avulso.comprado
   _pateLinhas()
   if (achado) { j.el.querySelector('#pe-origem').value = 'sema'; j.el.querySelector('#pe-local').value = achado.local; j.el.querySelector('#pe-lida').innerHTML = `<p class="imt-nota">Achado no inventário ${esc(achado.inventario)}, em ${esc(achado.local)}.${achado.observacao ? ` ${esc(achado.observacao)}.` : ''} Sem a nota, use o valor de avaliação e a data em que se sabe que ele já estava aqui.</p>` }
+  if (entrega) _pateAbrirEntrega(entrega)
   if (achado && achado.foto) _pateFotoDoModulo(patUrl(achado.foto))
   if (avulso && avulso.foto) _pateFotoDoModulo(avulso.foto)
+}
+// O alto do formulário com o que o contrato já diz, e a nota que o fiscal guardou lá
+async function _pateAbrirEntrega(e) {
+  const E = PATE, q = s => E.j.el.querySelector(s), lugar = PAT.d.locais.find(l => l.ativo && imtNorm(l.nome).trim() === imtNorm(e.local || '').trim())
+  q('#pe-origem').value = E.origem
+  for (const [id, v] of [['numero', e.nota], ['chegada', e.data], ['fornecedor', e.empresa], ['empenho', e.empenhos.length === 1 ? e.empenhos[0].empenho : ''], ['local', lugar && lugar.nome]]) if (v) q('#pe-' + id).value = v
+  const de = `Entrega de ${patDia(e.data)}, contrato ${esc(e.numero)}, ${esc(e.empresa)}.`, falta = [!e.quem_paga.length ? 'O contrato não diz quem paga: escolha em cada linha.' : e.quem_paga.length > 1 && 'Mais de um recurso paga este contrato: escolha em cada linha.', e.empenhos.length > 1 && `O contrato tem mais de um empenho: ${e.empenhos.map(k => esc(k.empenho)).join(', ')}. Escreva o desta nota.`].filter(Boolean).join(' ')
+  const diz = h => { if (E === PATE) q('#pe-lida').innerHTML = `<p class="imt-nota">${[de, falta, h].filter(Boolean).join(' ')}</p>` }
+  diz(e.arquivo ? 'Trazendo a nota guardada no contrato…' : 'Falta a nota fiscal: escolha o arquivo, ou anexe depois.')
+  if (!e.arquivo) return
+  try {
+    const { data, error } = await db.storage.from('contratos').createSignedUrl(e.arquivo.caminho, 300), r = !error && await fetch(data.signedUrl), corpo = r && r.ok && await r.blob()
+    if (!corpo || E !== PATE || E.arquivo) return corpo || diz('A nota do contrato não abriu: escolha o arquivo.')
+    E.arquivo = new File([corpo], e.arquivo.nome, { type: /\.xml$/.test(e.arquivo.caminho) ? 'text/xml' : 'application/pdf' })
+    q('.pat-arq span').textContent = e.arquivo.nome
+    await _pateLer(E.arquivo)
+  } catch (_) { diz('A nota do contrato não abriu: escolha o arquivo.') }
 }
 // A foto que o módulo já tem poupa outra. Sem acesso a ela, a pessoa tira ou escolhe uma.
 async function _pateFotoDoModulo(url) {
@@ -126,10 +154,11 @@ async function _pateLer(arq) {
   diz('Lendo a nota…')
   let nf
   try { nf = await PatNF.lerArquivo(arq) } catch (e) { diz(esc(e.message || 'Não consegui ler esta nota.') + ' Ela será anexada; preencha as linhas à mão.', 'imt-alerta'); return }
-  if (nf.chave) { const r = await patRpc('pat_nota_usada', { p_chave: nf.chave }); if (r.data) { diz(`Esta nota já foi cadastrada: ${esc(r.data)}.`, 'imt-erro'); E.arquivo = null; return } }
+  if (nf.chave) { const r = await patRpc('pat_nota_usada', { p_chave: nf.chave }); if (r.data && E.entrega) nf = { ...nf, chave: '' }; else if (r.data) { diz(`Esta nota já foi cadastrada: ${esc(r.data)}.`, 'imt-erro'); E.arquivo = null; return } }
   if (E !== PATE) return
   E.lida = nf
   for (const [id, v] of [['numero', nf.numero], ['data', nf.emissao], ['fornecedor', nf.emitente], ['chegada', nf.emissao]]) if (v && !q('#pe-' + id).value) q('#pe-' + id).value = v
+  if (E.entrega) { diz(`Nota ${esc(nf.numero || 'sem número')} anexada. As linhas são as da entrega de ${patDia(E.entrega.data)}, contrato ${esc(E.entrega.numero)}: confira e ponha as fotos.`); return }
   if (nf.itens.length) {
     const digitou = E.linhas.some(l => (l.valor && !l.registro) || Object.values(l.fotos).some(f => !f.doModulo))
     if (!digitou || await sigucConfirmar({ titulo: 'Trocar as linhas pelas da nota?', texto: 'O que você já preencheu nas linhas será substituído.', ok: 'Trocar' })) {
@@ -178,10 +207,11 @@ async function _pateGravar() {
     for (const l of bens) {
       const fotos = {}, [projeto, item] = E.origem === 'projeto' ? l.destino.split('|') : []
       for (const k of Object.keys(PAT_FOTO)) if (l.fotos[k]) fotos[k] = await subir(l.fotos[k].arquivo, true)
-      linhas.push({ descricao: l.descricao, categoria: l.categoria, quantidade: _pateN(l), valor: patNumero(l.valor), marca: l.marca, modelo: l.modelo, garantia_ate: l.garantia_ate, series: l.series.split('\n'), projeto, item, fotos, ...(l.registro ? { registro: { modulo: l.registro.split(':')[0], id: l.registro.split(':')[1] } } : {}), ...(l.achado ? { achado: l.achado } : {}) })
+      linhas.push({ descricao: l.descricao, categoria: l.categoria, quantidade: _pateN(l), valor: patNumero(l.valor), marca: l.marca, modelo: l.modelo, garantia_ate: l.garantia_ate, series: l.series.split('\n'), projeto, item, fotos, ...(l.registro ? { registro: { modulo: l.registro.split(':')[0], id: l.registro.split(':')[1] } } : {}), ...(l.achado ? { achado: l.achado } : {}), ...(l.contrato_item ? { contrato_item: l.contrato_item } : {}) })
     }
     const consumo = E.linhas.filter(l => l.destino === PATE_CONSUMO).map(l => ({ descricao: l.descricao, quantidade: l.quantidade, valor: patNumero(l.valor) || 0 }))
-    r = await patRpc('pat_entrada', { p: { id: E.id, origem: E.origem, origem_detalhe: v('detalhe'), fornecedor: v('fornecedor'), empenho: v('empenho'), adquirido_em: v('chegada'), uso_desde: v('uso'), local_id, linhas,
+    const contrato = E.j.el.querySelector('#pe-contrato')
+    r = await patRpc('pat_entrada', { p: { ...(E.entrega ? { entrega: E.entrega.entrega } : contrato && contrato.value ? { contrato: contrato.value } : {}), id: E.id, origem: E.origem, origem_detalhe: v('detalhe'), fornecedor: v('fornecedor'), empenho: v('empenho'), adquirido_em: v('chegada'), uso_desde: v('uso'), local_id, linhas,
       leitura: E.lida || consumo.length ? { origem: E.lida ? E.lida.origem : 'manual', consumo } : null, nota: { numero: v('numero'), data: v('data'), chave: E.lida ? E.lida.chave : '', caminho, nome: E.arquivo ? E.arquivo.name : '' } } })
     return r
   }, 'Bens cadastrados.')

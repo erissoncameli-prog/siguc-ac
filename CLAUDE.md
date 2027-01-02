@@ -6643,7 +6643,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - Tela: `js/projetos.js` (contas e frases puras) e `js/projetos-tela.js`. Bucket privado `projetos`, `<código>/<uuid>.ext`. LGPD: TRAT-034.
 - Guardas: `bash supabase/tests/projetos/local/rodar.sh` (114), `tests/projetos.test.js` (28). `rodar.sh --exemplo` refaz `tests/fixtures/projetos.json`.
 
-## Regra do sistema — Contratos (migrations 484 e 485, 02/01/2027)
+## Regra do sistema — Contratos (migrations 484, 485 e 487, 02/01/2027)
 `pages/contratos.html` (Administrativo › Contratos): todo contrato da Secretaria, com vigência, saldo, entregas, gestor e fiscal. Decisões do dono e etapas em `docs/projetos/plano.md`.
 - **REPOSITÓRIO PÚBLICO: número, empresa, valor e nome reais só no banco.** Os testes usam dados inventados. CPF de contratado não se registra.
 - Nenhuma tabela `ct_*` tem policy nem GRANT: tudo por função, erro `contratos: texto`. **Quem vê o quê = `_ct_papel`** (gere | cuida | ler | resumo), a única conta disso. `resumo` é toda a equipe: lista, vigência, saldo e nome de
@@ -6668,8 +6668,16 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
   Subtipos `ct_*`, com `contrato_id`.
 - Planilha (`js/contratos-planilha.js`, prefixo `ctp`, baixada no clique) usa o leitor de `js/pessoal-planilha.js`; `ct_importar` grava todos ou nenhum, e o que já existe só recebe o que está vazio.
 - Tela: `js/contratos.js` (frases puras, prefixo `ctr`) e `js/contratos-tela.js`. Bucket privado `contratos`, `<id>/<uuid>.ext`. LGPD: TRAT-036.
-- O contrato de combustível da Frota (`frota_contratos_combustivel`) ainda é à parte: entra na etapa 4.
-- Guardas: `bash supabase/tests/contratos/local/rodar.sh` (221), `tests/contratos.test.js` (38) e `tests/contratos-execucao.test.js` (39). `rodar.sh --exemplo` refaz `tests/fixtures/contratos.json`.
+- **Ligações (487)**:
+  - **Combustível é o MESMO contrato da Frota** (`frota_contratos_combustivel`, mesmo `id`, `ct_contratos.combustivel`), com gatilhos nos dois sentidos, como a terceirização. Tem um item só, em reais, do valor do contrato, e o
+    uso é a soma dos abastecimentos validados, feita só em `_ct_movimentos`. `saldo_atual` da Frota é conta: nunca gravar. Cadastra-se num lado ou no outro; depois do primeiro uso, prazo, valor e encerramento só em Contratos.
+    Da Frota são a fonte de recurso e as observações. O abastecimento não diz o combustível nos carros flex, por isso não há conta por litro de cada um.
+  - **Bem nasce da entrega**: item com `vira_bem` (ligado sozinho na entrega única que não é reforma). O fiscal registra a entrega, o gestor do patrimônio é avisado e a entrada abre preenchida (`patEntrada`, 4º parâmetro).
+    `pat_entradas` guarda contrato e entrega; `pat_bens.contrato_item_id`, o item. O que falta = `_ct_entrega_bens`, a única conta disso. Entrega com ficha não se anula. O gestor do patrimônio abre a nota da entrega, e nada mais.
+  - **Contratos do projeto** = `_ct_do_projeto`, na ficha do projeto. O pago de um projeto, quando mais de um paga o contrato, sai do empenho (`_ct_pago_por`); pagamento que não diz de quem é deixa a conta "incompleta", e isso é dito.
+  - **Relatório** (`js/contratos-relatorio.js`, prefixo `crl`, baixado no clique): PDF e Excel, de todos ou de quem paga, e a ficha de um contrato. Tudo sai de `ct_exportar`, que só leva o que a pessoa vê por inteiro e registra quem
+    baixou (`ct_exportacoes`). Total incompleto leva `*` ou `**`, com a explicação embaixo; o teste confere que a lista de pagamentos fecha com o pago do banco.
+- Guardas: `bash supabase/tests/contratos/local/rodar.sh` (294), `tests/contratos.test.js` (38), `tests/contratos-execucao.test.js` (39) e `tests/contratos-ligacoes.test.js` (28). `rodar.sh --exemplo` refaz `tests/fixtures/contratos.json`; `--exemplo-ligacoes`, `contratos-ligacoes.json`.
 
 ## Regra do sistema — Quadro de pessoal (migrations 482, 483 e 488, 02/01/2027)
 `pages/quadro-pessoal.html` (Administrativo › Gestão de Pessoas): todos que trabalham na Secretaria, com ou sem conta, e o vínculo de cada um. Plano e as 8 decisões do dono em `docs/pessoal/plano.md`.
@@ -6729,7 +6737,7 @@ O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some q
   - **A trava recusa**: módulo ou tabela nova sem decisão não vai para a `main` (`.claude/hooks/antes-de-publicar.mjs`, antes do envio; `scripts/guardrails.sh`, item 10, no GitHub). Coluna nova não trava, mas aparece em
     `node scripts/roteiro-decisoes.js --lista`. Nunca pôr uma decisão só para passar: o motivo é lido na ronda.
   - Sem API paga: o agente roda dentro da sessão e gasta o limite do plano. Entrega em que tudo nasce do uso (histórico, arquivo, contador) não precisa dele: a própria sessão anota `nada`, com o motivo.
-- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (150), `tests/roteiro-decisoes.test.js` (23), `tests/roteiro.test.js` (37), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
+- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (161), `tests/roteiro-decisoes.test.js` (23), `tests/roteiro.test.js` (37), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

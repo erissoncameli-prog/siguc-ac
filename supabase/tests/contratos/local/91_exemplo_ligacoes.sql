@@ -1,0 +1,24 @@
+-- Dados INVENTADOS da etapa 4, por cima de 90_exemplo.sql: combustível, compra que vira bem, contrato pago por dois e o relatório. Arquivo próprio para não mexer nos testes das etapas 2 e 3.
+DO $$ DECLARE f uuid; p_ uuid; BEGIN
+PERFORM eu(30);
+f := ct_salvar(NULL, '{"numero": "060/2026", "empresa": "Posto Exemplo", "objeto": "Combustível para a frota", "tipo": "consumo", "combustivel": true, "inicio": "2026-08-01", "fim": "2027-07-31", "valor": 90000, "quem_paga": ["sema"]}');
+UPDATE ct_contratos SET criado_em = '2026-10-01 12:00-05' WHERE id = f; UPDATE ct_itens SET criado_em = '2026-10-01 12:00-05' WHERE contrato_id = f;
+PERFORM ct_usado_antes(f, jsonb_build_object((SELECT id FROM ct_itens WHERE contrato_id = f AND ativo), 12000)), ct_pessoa_incluir(f, jsonb_build_object('papel', 'fiscal', 'usuario_id', p(11))), ct_pessoa_incluir(f, '{"papel": "gestor", "nome": "Gilda Sem Conta"}');
+UPDATE frota_contratos_combustivel SET fonte_recurso_id = md5('fonte')::uuid WHERE id = f;
+INSERT INTO frota_abastecimentos (data_hora, litros, valor_total, status, contrato_id) SELECT d, l, l * 7, 'validado', f FROM (VALUES ('2026-10-08 10:00-05'::timestamptz, 480), ('2026-10-20 10:00-05', 520), ('2026-11-12 10:00-05', 610.5), ('2026-12-03 10:00-05', 300), ('2026-12-18 10:00-05', 410)) x(d, l);
+p_ := ct_salvar(NULL, '{"numero": "070/2026", "empresa": "Computadores Exemplo", "cnpj": "55666777000188", "objeto": "Notebooks e projetores", "tipo": "unica", "inicio": "2026-11-03", "fim": "2027-05-02", "entrega_ate": "2027-01-20", "valor": 61000, "quem_paga": ["rem", "sema"], "sei": "0001.000070/2026-11"}');
+PERFORM ct_itens_varios(p_, '[{"descricao": "Notebook", "quantidade": 10, "preco": 4500, "usado_antes": 0}, {"descricao": "Projetor", "quantidade": 4, "preco": 3500, "usado_antes": 0}, {"descricao": "Mochila", "quantidade": 10, "preco": 200, "usado_antes": 0}]');
+PERFORM ct_item_salvar((SELECT id FROM ct_itens WHERE contrato_id = p_ AND descricao = 'Mochila'), NULL, '{"vira_bem": false}'), ct_pessoa_incluir(p_, jsonb_build_object('papel', 'fiscal', 'usuario_id', p(11))), ct_pessoa_incluir(p_, '{"papel": "gestor", "nome": "Gilda Sem Conta"}');
+PERFORM ct_empenho(p_, '{"empenho": "9900010901/2026", "valor": 45000, "paga": "rem"}'), ct_empenho(p_, '{"empenho": "9900010902/2026", "valor": 16000, "paga": "sema"}');
+PERFORM eu(11); PERFORM ct_entregar(md5('pc1')::uuid, p_, jsonb_build_object('data', '2026-12-15', 'nota', '8801', 'local', 'Almoxarifado', 'itens', (SELECT jsonb_object_agg(id, CASE descricao WHEN 'Projetor' THEN 1 ELSE 3 END) FROM ct_itens WHERE contrato_id = p_ AND ativo))), ct_entregar(md5('pc2')::uuid, p_, jsonb_build_object('data', '2026-12-22', 'nota', '8850', 'itens', jsonb_build_object((SELECT id FROM ct_itens WHERE contrato_id = p_ AND descricao = 'Projetor'), 2)));
+INSERT INTO storage.objects (bucket_id, name) VALUES ('contratos', p_ || '/33333333-3333-3333-3333-333333333333.pdf');
+PERFORM ct_arquivo_guardar(p_, p_ || '/33333333-3333-3333-3333-333333333333.pdf', 'nota-8801.pdf', 'nota', md5('pc1')::uuid);
+-- o gestor do patrimônio já cadastrou os dois projetores da segunda entrega
+INSERT INTO pat_locais (nome) SELECT 'Almoxarifado' WHERE NOT EXISTS (SELECT 1 FROM pat_locais WHERE nome = 'Almoxarifado');
+PERFORM eu(15); PERFORM pat_entrada(jsonb_build_object('id', md5('pe')::uuid, 'origem', 'projeto', 'adquirido_em', '2026-12-22', 'local_id', (SELECT id FROM pat_locais WHERE nome = 'Almoxarifado'), 'nota', '{"numero": "8850"}'::jsonb, 'entrega', md5('pc2')::uuid,
+  'linhas', jsonb_build_array(linha(md5('pe')::uuid, 'Projetor', 'informatica', 2, 7000, 'rem', NULL, jsonb_build_object('contrato_item', (SELECT id FROM ct_itens WHERE contrato_id = p_ AND descricao = 'Projetor'))))));
+PERFORM eu(30); PERFORM ct_sicaf('{"exercicio": 2026, "fonte": "17000000", "periodo_fim": "2026-12-30", "arquivo": "pagamentos.pdf", "lidos": 12, "pagamentos": [{"nota": "9900020001/2026", "data": "2026-12-21", "empenho": "9900010901/2026", "valor": 13500}]}'), ct_pagamento(md5('p4')::uuid, p_, '{"data": "2026-12-28", "valor": 3500, "nota": "8801"}'), ct_salvar(p_, '{"pago_antes": 0, "pago_ate": "2026-11-03"}');
+END $$;
+SELECT eu(30); SELECT ct_exportar('xlsx', '{"projeto": "rem"}') IS NOT NULL;
+SELECT fixo(jsonb_build_object('super', tudo(7), 'gere', tudo(30), 'frota', tudo(17), 'patrimonio', tudo(15), 'exportar', (SELECT ct_exportar('pdf', '{}') FROM (SELECT eu(30)) z), 'exportar_rem', (SELECT ct_exportar('pdf', '{"projeto": "rem"}') FROM (SELECT eu(30)) z),
+  'entregas', (SELECT pat_dados()->'entregas' FROM (SELECT eu(15)) z), 'bem', (SELECT pat_bem((SELECT id FROM pat_bens WHERE entrada_id = md5('pe')::uuid ORDER BY codigo LIMIT 1)) FROM (SELECT eu(15)) z), 'lista_contratos', (SELECT prj_detalhe('rem')->'lista_contratos' FROM (SELECT eu(7)) z)));

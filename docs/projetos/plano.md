@@ -1,6 +1,6 @@
 # Projetos e contratos — plano e decisões (02/01/2027)
 
-**Situação: etapas 1 (projetos), 2 (contratos) e 3 (recebimento, pagamento e aditivo) no ar em 02/01/2027, com o "sim" do dono. Falta a etapa 4.**
+**Situação: as quatro etapas (projetos; contratos; recebimento, pagamento e aditivo; ligações e relatórios) no ar em 02/01/2027, com o "sim" do dono.**
 A proposta com a maquete está no artifact "Projetos e contratos, proposta". Regras permanentes no `CLAUDE.md`.
 
 ## Decisões do dono (02/01/2027)
@@ -46,12 +46,29 @@ A proposta com a maquete está no artifact "Projetos e contratos, proposta". Reg
 - **Passos da prorrogação**: previsão no edital, aceite da empresa, preço vantajoso, crédito, certidões e parecer jurídico. Depois, o termo assinado antes de vencer.
 - Encerrar mostra o que ficou pendente e guarda como foi a empresa.
 
+## O que foi decidido ao construir a etapa 4
+
+- **O contrato de combustível é um só**, em Contratos e na Frota. O setor de transporte ainda pode cadastrar o dele; prorrogar, aumentar e encerrar passa a ser em Contratos, porque é o termo que conta no limite da lei.
+  Os botões "Prorrogar", "Registrar aditivo", "Encerrar" e "Acertar o saldo" saíram da tela da Frota.
+- **O saldo do combustível é em reais**, pelo valor do contrato. Por litro de cada combustível não dá: o abastecimento não diz se o carro flex usou gasolina ou etanol.
+- **Um aviso de vencimento, não dois**: o de combustível saía pelos Primeiros cadastros, 30 dias antes. Agora é o de Contratos, 120, 60 e 30 dias antes, e vai também para quem cuida da Frota.
+- **O bem nasce da entrega, não do contrato**: o fiscal diz o que chegou, e só isso vai para o Patrimônio. Na compra de entrega única o item já vem marcado como bem; reforma, não.
+- **A ficha do bem continua sendo do gestor do patrimônio**: o contrato preenche nota, fornecedor, quantidade, valor e quem paga; a pessoa confere, põe a foto e o lugar. Se mais de um recurso paga, ela escolhe.
+- **Projeto pago em parte**: valor e recebido são do contrato inteiro, e o pago é só a parte do projeto, pelo empenho. O que não diz de quem é fica fora da soma, e o relatório avisa.
+- **Relatório**: PDF para enviar, Excel para fazer contas, e a ficha de cada contrato. Leva o nome de gestor e fiscal, que é ato público. Fica registrado quem baixou, para o Super Admin.
+- **Portal nacional de contratações (PNCP), testado em 02/01/2027, só leitura**: a SEMA aparece. O Estado publica com um CNPJ só (63606479000124), e a Secretaria é a unidade 23, "Secretaria de Meio Ambiente".
+  - 86 registros de 2025 e 2026 (72 contratos, 13 empenhos e 1 adesão); 24 terminam depois de hoje. 2023 vazio; 2024 só em parte, porque a consulta deles falhou.
+  - **Vem**: número, processo, empresa e CNPJ, objeto, valor, assinatura, início e fim, compra de origem com os itens e o PDF do contrato. **Não vem**: termo aditivo (nenhum dos 72 tem), gestor, fiscal, entrega, pagamento e saldo.
+    Por isso a data de fim do portal pode estar velha: 48 dos 72 parecem vencidos, e pode haver prorrogado entre eles.
+  - Serve para **começar o cadastro** com o que já é público e para **avisar de contrato novo**, sempre com alguém conferindo antes de gravar. Não substitui a planilha. Não foi construído: só com o pedido do dono.
+  - Consulta: `/api/consulta/v1/contratos` com `cnpjOrgao` e `codigoUnidadeAdministrativa=23`. Lenta (até 35 s por ano), com falhas 500: pedir por ano, com repetição. O site recusa a busca feita por programa; a interface de consulta aceita.
+
 ## Etapas (cada uma só vai ao ar com o "sim" do dono)
 
 1. **Todos os projetos**: painel, ficha, entregas, metas, prazos, equipe, documentos, avisos no sino. **No ar em 02/01/2027.**
 2. **Contratos**: ficha, itens, vigência, gestor e fiscal, entregas, saldo, previsão de quando acaba, avisos, importação da planilha atual. **No ar em 02/01/2027 (migration 484).**
 3. **Recebimento, pagamento e aditivo**: conferência do mês, ocorrências, pagamento pelo relatório do SICAF, limite de acréscimo, passos da prorrogação, encerramento. **No ar em 02/01/2027 (migration 485).**
-4. **Ligações e relatórios**: bem que nasce do contrato, combustível da Frota, contratos por projeto, PDF e planilha.
+4. **Ligações e relatórios**: bem que nasce do contrato, combustível da Frota, contratos por projeto, PDF e planilha. **No ar em 02/01/2027 (migration 487).**
 
 ## Só o dono pode
 

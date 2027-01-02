@@ -8,6 +8,10 @@
 - **Lei da reforma no Quadro de pessoal (02/01, no ramo, esperando o "sim" do dono)**: a Lei Complementar nº 528/2027 saiu no Diário Oficial nº 14.428. Os valores batem com os do sistema e ficam conferidos; as funções de confiança (FCPE) ficam sem
   valor a partir de 06/01, porque a lei trocou o anexo delas; entra o vínculo "Empregado público". **Migration 488 NÃO aplicada.** Detalhes em `docs/pessoal/plano.md`. Nenhum app de campo muda de versão.
   **Só o dono pode**: registrar o secretário e o adjunto nomeados e rever a conta de quem saiu, em Estrutura Organizacional e em Usuários.
+- **Contratos, etapa 4 e última (no ar em 02/01, com o "sim" do dono)**: bem do Patrimônio que nasce da entrega, contrato de combustível igual ao da Frota, contratos na ficha do projeto, relatório em PDF e Excel. Regra no `CLAUDE.md`,
+  decisões em `docs/projetos/plano.md`. **Migration 487 JÁ aplicada** e conferida: as 97 funções iguais às do arquivo pela impressão digital, 19 tabelas fechadas, nada aberto a visitante, e o caminho inteiro numa transação desfeita (22 contas
+  abrem; 20 só veem o resumo, sem valor). Nenhum app de campo mudou de versão. **Na Frota**, prorrogar, aumentar e encerrar contrato passou a ser em Contratos.
+  **Só o dono pode**: escolher quem cuida dos contratos (hoje só os 2 Super Admins cadastram), enviar a planilha e dizer se quer a busca no portal nacional de contratações: testado, a SEMA aparece, sem os termos aditivos.
 - **Agente dos Primeiros cadastros, etapa 3, a ronda de segunda-feira (na `main` em 02/01, com o "sim" do dono)**: a tarefa "Ronda dos Primeiros cadastros" existe nesta conta (segundas, 6h33 no Acre;
   primeira em 04/01) e segue a seção "Ronda" do agente. **Só o dono pode**: na página da tarefa (claude.ai/code/routines), ligar o repositório e o conector do Supabase. Sem migration; nenhuma tela muda.
 - **Agente dos Primeiros cadastros, etapa 2 (no ar em 02/01, com o "sim" do dono)**: três perguntas novas (quem cuida dos contratos, quais contratos estão valendo, quem responde por cada projeto) e quatro antigas acertadas.

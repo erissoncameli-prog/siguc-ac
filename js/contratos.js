@@ -78,7 +78,7 @@ function ctrResta(d) {
   if (d.tipo === 'unica') return d.pct >= 100 ? 'Recebido' : d.pct > 0 ? `${ctrNum(d.pct, 0)}% recebido` : 'Nada recebido ainda'
   if (ctrAcabou(d)) return 'Nada a receber'
   if (d.sem_usado) return 'Saldo a confirmar'
-  return d.um && !d.um.por_valor ? `${Number(d.um.saldo) === 1 ? 'Resta' : 'Restam'} ${ctrQtd(d.um, d.um.saldo)}` : `Resta ${ctrNum(100 - d.pct, 0)}%`
+  return d.um && !d.um.por_valor ? `${Number(d.um.saldo) === 1 ? 'Resta' : 'Restam'} ${ctrQtd(d.um, d.um.saldo)}` : `Resta ${ctrNum(Math.max(0, 100 - d.pct), 0)}%`
 }
 const CTR_NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 const ctrMaiuscula = s => s.charAt(0).toUpperCase() + s.slice(1)
@@ -95,6 +95,8 @@ function ctrMesesAcabados(d, h) {
   }
   return r
 }
+// O que uma entrega deve ao Patrimônio. [texto, cor]; nulo quando nada dela vira bem
+const ctrBens = b => !b ? null : b.falta > 0 ? [`${b.falta === 1 ? 'Falta 1 ficha' : `Faltam ${b.falta} fichas`} no Patrimônio`, 'alerta'] : b.fora ? [`Não vira ficha no Patrimônio: ${b.fora}`, 'neutro'] : [`${ctrN(Number(b.com_ficha), 'bem com ficha', 'bens com ficha')} no Patrimônio`, 'feito']
 const ctrEm = n => n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`
 // [texto, cor] no canto da linha
 function ctrSelo(d, h) {
@@ -124,7 +126,7 @@ function ctrDef(hoje, projetos) {
       fiscal: { titulo: 'Fiscal', todos: 'Todos', valor: d => d.fiscais || [], nome: (d, v) => v || d.fiscais[0], sem: 'Sem fiscal' },
       setor: { titulo: 'Setor', todos: 'Todos', valor: d => d.setor, nome: d => d.setor, sem: 'Sem setor' },
     },
-    marcas: { meus: { rotulo: 'Sou gestor ou fiscal', vale: d => !!d.meu }, problema: { rotulo: 'Com problema em aberto', vale: d => d.problemas > 0 }, terceirizado: { rotulo: 'De terceirização', vale: d => !!d.terceirizado } },
+    marcas: { meus: { rotulo: 'Sou gestor ou fiscal', vale: d => !!d.meu }, problema: { rotulo: 'Com problema em aberto', vale: d => d.problemas > 0 }, terceirizado: { rotulo: 'De terceirização', vale: d => !!d.terceirizado }, combustivel: { rotulo: 'Combustível da frota', vale: d => !!d.combustivel } },
     texto: d => [d.numero, d.empresa, d.objeto, d.setor, ...(d.fiscais || []), ...(d.gestores || [])].filter(Boolean).join(' '),
     antiga: d => ctrEncerrado(d, hoje()),
     ordenar: l => [...l].sort((a, b) => (ctrFim(a) || '9').localeCompare(ctrFim(b) || '9') || ctrNome(a).localeCompare(ctrNome(b), 'pt-BR')),
@@ -134,7 +136,7 @@ function ctrDef(hoje, projetos) {
 // Uma frase e um botão principal. Só oferece o que a pessoa pode fazer.
 function ctrPasso(d, h) {
   const p = d.pode || {}, v = ctrVez(d, h), se = (pode, acao, rotulo) => pode ? { acao, rotulo } : {}, resta = (d.pct || 0) < 100
-  const entregar = se(p.registrar && d.itens && resta, 'entregar', 'Registrar entrega')
+  const entregar = d.combustivel ? se(d.frota && d.frota.abre, 'frota', 'Ver os abastecimentos') : se(p.registrar && d.itens && resta, 'entregar', 'Registrar entrega')   // combustível: o uso vem da Frota
   if (v === 'encerrado') return { texto: `Encerrado em ${ctrDia(d.encerrado_em)}. Continua aqui para consulta.` }
   if (v === 'vencido') return { texto: `Venceu em ${ctrDia(d.fim)}.${p.gerir ? ' Se o termo foi assinado antes de vencer, registre. Se acabou, encerre.' : ''}`, ...se(p.gerir, 'termo', 'Registrar o termo') }
   if (v === 'atraso') return { texto: `O prazo de entrega era ${ctrDia(d.entrega_ate)}. Se já chegou, registre. Se não, cobre a empresa.`, ...(d.itens ? entregar : se(p.gerir, 'novo-item', 'Cadastrar o item')) }
@@ -217,4 +219,4 @@ function ctrColar(texto) {
   return { itens, erros }
 }
 
-if (typeof module !== 'undefined') module.exports = { CTR_TIPO, CTR_ARQUIVOS, CTR_JANELA, CTR_FALTA, ctrLer, ctrNum, ctrReais, ctrUn, ctrQtd, ctrVez, ctrSelo, ctrResta, ctrPasso, ctrFrase, ctrFaixa, ctrColar, ctrDias, ctrDef, CTR_MES, CTR_PASSOS, CTR_PROBLEMA, CTR_DECISAO, CTR_FORA, ctrMes, ctrMesesEntre, ctrMesesAcabados, ctrDinheiro, ctrLimite, ctrTermo, ctrCabe }
+if (typeof module !== 'undefined') module.exports = { CTR_TIPO, CTR_ARQUIVOS, CTR_JANELA, CTR_FALTA, ctrLer, ctrNum, ctrReais, ctrUn, ctrQtd, ctrVez, ctrSelo, ctrResta, ctrPasso, ctrFrase, ctrFaixa, ctrColar, ctrDias, ctrDef, CTR_MES, CTR_PASSOS, CTR_PROBLEMA, CTR_DECISAO, CTR_FORA, ctrMes, ctrMesesEntre, ctrMesesAcabados, ctrDinheiro, ctrLimite, ctrTermo, ctrCabe, ctrBens, ctrPaga, ctrDia, ctrN, ctrEncerrado, ctrNome, ctrMaiuscula, ctrCnpj }

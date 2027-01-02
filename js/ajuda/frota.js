@@ -192,8 +192,8 @@
       titulo: 'Contratos de Combustível', escopo: 'frota-mesa',
       resumo: 'Os contratos com os postos e a fonte de recurso que paga cada um.',
       partes: [
-        { titulo: 'Contratos', alvo: '#fcoc-grupos', dentro: fco('contratos'), texto: 'Primeiro os que terminaram e os que estão com o saldo no fim. O **saldo** é o valor global menos o que já foi validado.' },
-        { titulo: 'Aditivo', texto: 'Na ficha, **Registrar aditivo** pede o novo valor total. O saldo muda junto.' },
+        { titulo: 'Contratos', alvo: '#fcoc-grupos', dentro: fco('contratos'), texto: 'Primeiro os que terminaram e os que estão com o saldo no fim. O **saldo** é conta do Sigabio: o valor do contrato menos o que já foi validado.' },
+        { titulo: 'O mesmo de Contratos', texto: 'Cada contrato daqui é o mesmo da tela **Contratos**. Aqui ficam a fonte de recurso e os abastecimentos. Prorrogar, aumentar e encerrar é lá, pelo termo.' },
         { titulo: 'Fontes de recurso', alvo: '#fcof-grupos', dentro: fco('fontes'), texto: 'De onde vem o dinheiro. Cadastre a fonte antes do contrato.' },
         { titulo: 'Filtros', texto: FILTROS },
       ],
@@ -204,14 +204,13 @@
           { titulo: 'Número', alvo: '#con-numero', dentro: CONTRATO, acao: 'escrever', texto: 'Como está no documento. Ao lado, o nome do posto.', faca: 'escreva o número.' },
           { titulo: 'Fonte de recurso', alvo: '#con-fonte_recurso_id', dentro: CONTRATO, texto: 'Escolha de onde vem o dinheiro.' },
           { titulo: 'Vigência', alvo: '#con-vigencia_inicio', dentro: CONTRATO, texto: 'As datas de início e fim. O Sigabio mostra quando estiver acabando.' },
-          { titulo: 'Valor global', alvo: '#con-valor_global', dentro: CONTRATO, texto: 'Se você informar, o Sigabio desconta cada abastecimento validado e mostra o saldo.' },
+          { titulo: 'Valor do contrato', alvo: '#con-valor_global', dentro: CONTRATO, texto: 'O Sigabio desconta cada abastecimento validado e mostra o saldo. Se o contrato já estava em uso, diga também quanto já tinha sido gasto.' },
           { titulo: 'Agora é com você', alvo: P.salvar, dentro: CONTRATO, texto: 'Confira e clique em **Salvar**.', nota: NAO_SALVA },
         ] },
-        { slug: 'frota-contrato-fim', titulo: 'Contrato terminando ou sem saldo', icone: 'clock', versao: 1, ...EDITA, soMostrar: true, passos: [
+        { slug: 'frota-contrato-fim', titulo: 'Contrato terminando ou sem saldo', icone: 'clock', versao: 2, ...EDITA, soMostrar: true, passos: [
           { titulo: 'Veja quais são', alvo: '#fcoc-grupos', dentro: fco('contratos'), texto: 'Os grupos do alto mostram vigência terminada, saldo no fim e os que acabam em 60 dias.' },
-          { titulo: 'Prorrogou?', alvo: '#fcoc-ficha', dentro: P.ficha('fcoc'), texto: 'Na ficha, **Prorrogar** pede só a nova data de fim.' },
-          { titulo: 'Teve aditivo de valor?', texto: '**Registrar aditivo** pede o novo valor total do contrato, não só o acréscimo.' },
-          { titulo: 'Acabou mesmo?', texto: '**Encerrar** tira o contrato da lista de quem valida os abastecimentos. O histórico fica guardado e dá para reabrir.' },
+          { titulo: 'Prorrogou ou aumentou?', alvo: '#fcoc-ficha', dentro: P.ficha('fcoc'), texto: 'Na ficha, **Abrir em Contratos** leva ao lugar certo: quem cuida dos contratos registra o termo, e o prazo, o valor e o saldo mudam aqui também.' },
+          { titulo: 'Acabou mesmo?', texto: 'Encerrar também é em Contratos. O contrato sai da lista de quem valida os abastecimentos, e o histórico fica guardado.' },
         ] },
         { slug: 'frota-fonte', titulo: 'Cadastrar uma fonte de recurso', icone: 'plus', versao: 2, ...EDITA, requer: '[data-cad-novo="fcof"]', passos: [
           { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="fcof"]', dentro: fco('fontes'), acao: 'clique', texto: 'Veja antes se a fonte já não está na lista.', faca: 'clique em **Nova fonte**.' },

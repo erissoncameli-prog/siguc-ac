@@ -1,4 +1,4 @@
-// Contratos — mês a mês, problema, recebido e pago, termo aditivo, prorrogação e como terminou (migration 485). Prefixo cex.
+// Contratos — mês a mês, problema, recebido e pago, termo aditivo, prorrogação e como terminou (migration 485); combustível da Frota e bens do Patrimônio (487). Prefixo cex.
 // Partes da ficha e formulários de js/contratos-tela.js. As contas vêm do banco; as frases, de js/contratos.js. Quem só vê o resumo não recebe nada disto.
 
 const cexLista = (l, linha, n = 6, rotulo = 'Ver os anteriores') => `<ul class="cad-itens ctr-entregas">${l.slice(0, n).map(linha).join('')}</ul>${l.length > n ? `<details class="ctr-mais"><summary>${rotulo} (${l.length - n})</summary><ul class="cad-itens ctr-entregas">${l.slice(n).map(linha).join('')}</ul></details>` : ''}`
@@ -36,6 +36,20 @@ function cexArquivo(rotulo, varios) {
     enviar: async (d, id, tipo) => { let n = 0; for (const f of pega()) if ((await ctrSubir(d, f, /^image\//.test(CTR_ARQUIVOS[ctrExt(f.name)]) ? 'foto' : tipo, id)).error) n++; return n ? { aviso: 'Gravado, mas o arquivo não foi enviado. Guarde em Documentos.' } : {} } }
 }
 
+// ── Combustível: o uso são os abastecimentos validados na Frota ─────
+function cexFrota(d) {
+  const f = d.frota
+  const linha = m => `<li><span><b>${esc(ctrMaiuscula(ctrMes(m.mes)))}</b><span class="imt-meta">${esc([ctrReais(m.valor), ctrN(Number(m.vezes), 'abastecimento', 'abastecimentos'), `${ctrNum(m.litros, 1)} litros`].join(' · '))}</span></span></li>`
+  return imtSec('Abastecimentos', `${f.meses.length ? cexLista(f.meses, linha, 6, 'Ver os meses anteriores') : '<p class="imt-nota imt-nota-1">Nenhum abastecimento validado neste contrato ainda.</p>'}
+    <p class="imt-nota">O saldo cai sozinho quando o abastecimento é validado na Frota.${f.fonte ? ` Fonte de recurso lá: ${esc(f.fonte)}.` : ''}</p>${f.abre && !cexNoAlto(d, 'frota') ? `<div class="imt-docs">${cadBtn('frota', 'Ver os abastecimentos')}</div>` : ''}`)
+}
+// ── Bens: o que chegou e já tem ficha no Patrimônio ─────────────────
+function cexBensDaEntrega(d, n) {
+  const b = ctrBens(n.bens)
+  return b ? `<span class="imt-${b[1]}">${esc(b[0])}</span>${d.bens.gere && n.bens.falta > 0 ? `<span class="cex-botoes">${cadLink(`patrimonio.html?entrega=${encodeURIComponent(n.id)}`, 'Cadastrar os bens')}</span>` : ''}` : ''
+}
+const cexBens = d => d.bens && Number(d.bens.n) ? imtSec('Patrimônio', `<p class="imt-nota imt-nota-1">${ctrN(Number(d.bens.n), 'bem cadastrado', 'bens cadastrados')} por este contrato, no valor de ${ctrReais(d.bens.valor)}.</p>${d.bens.abre ? `<div class="imt-docs">${cadLink(`patrimonio.html?contrato=${encodeURIComponent(d.id)}`, 'Ver no Patrimônio')}</div>` : ''}`) : ''
+
 // ── Problemas ───────────────────────────────────────────────────────
 function cexProblemas(d) {
   const p = d.pode, l = d.ocorrencias, h = ctrHoje()
@@ -57,7 +71,7 @@ function cexProblemaForm(d) {
 // ── Recebido e pago ─────────────────────────────────────────────────
 function cexDinheiro(d) {
   const m = d.dinheiro, p = d.pode, v = d.valor, f = ctrDinheiro(d), barra = (rotulo, n, cor, sub) => `<li><span class="ctr-item-n"><b>${rotulo}</b><span class="imt-meta">${ctrReais(n)}</span></span>${v > 0 ? ctrBarra(n / v * 100, cor) : ''}${sub ? `<span class="ctr-item-t"><span class="imt-meta">${esc(sub)}</span></span>` : ''}</li>`
-  const so = d.tipo === 'mensal' && !m.inteiro && m.recebido != null ? 'Só os meses conferidos aqui.' : d.tipo !== 'mensal' && m.recebido != null && d.sem_usado ? 'Sem contar o que foi usado antes de entrar aqui.' : ''
+  const so = d.tipo === 'mensal' && !m.inteiro && m.recebido != null ? 'Só os meses conferidos aqui.' : d.tipo !== 'mensal' && m.recebido != null && d.sem_usado ? 'Sem contar o que foi usado antes de entrar aqui.' : d.combustivel ? 'Os abastecimentos validados na Frota.' : ''
   const nada = m.recebido == null && !d.pagamentos.length && !d.empenhado.length && d.pago_antes == null
   const origem = { sicaf: 'SICAF', fa: 'SICAF, pelo Fundo Amazônia', mao: 'Registrado à mão' }
   const pago = g => `<li><span><b>${ctrReais(g.valor)}</b><span class="imt-meta">${esc([ctrDia(g.data), g.nota && `nota ${g.nota}`, origem[g.origem], g.observacao].filter(Boolean).join(' · '))}</span>${g.ja_contado ? `<span class="imt-meta">Já está no que foi pago até ${ctrDia(d.pago_ate)}</span>` : ''}${g.repetido ? '<span class="imt-alerta">Parece o mesmo que veio do SICAF: confira e anule</span>' : ''}</span>${cexDir([p.gerir && g.origem === 'mao' && cadBtn('anular-pago', 'Anular', ` data-v="${esc(g.id)}" aria-label="Anular o pagamento de ${ctrDia(g.data)}"`)])}</li>`
