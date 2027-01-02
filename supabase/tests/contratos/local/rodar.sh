@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa os Contratos (migrations 484, 485 e 487) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa os Contratos (migrations 484, 485, 487 e 488) num Postgres 16 local e descartável. Nada toca a produção.
 # rodar.sh --exemplo > tests/fixtures/contratos.json refaz os dados inventados dos testes de tela; --exemplo-ligacoes > tests/fixtures/contratos-ligacoes.json, os da etapa 4.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -22,8 +22,9 @@ for m in 448_tarefas 450_tarefas_atividades 451_reunioes_presenca 452_comunicado
 "${PSQL[@]}" -c "SET check_function_bodies = off; $(sed -n '/^CREATE OR REPLACE FUNCTION _renova_itens/,/^\$\$;/p' "$M/480_roteiro_etapa3.sql")"
 for m in 484_contratos 485_contratos_execucao 485_contratos_execucao; do "${PSQL[@]}" -1 -f "$M/$m.sql"; done
 "${PSQL[@]}" -1 -c "SET check_function_bodies = off" -f "$M/487_contratos_ligacoes.sql"; "${PSQL[@]}" -1 -f "$M/487_contratos_ligacoes.sql"
+for m in 488_contratos_portal 488_contratos_portal; do "${PSQL[@]}" -1 -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$T/patrimonio/local/06_apoio.sql"
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
 if [ "${1:-}" = "--exemplo-ligacoes" ]; then "${PSQL[@]}" -o /dev/null -f "$DIR/90_exemplo.sql"; "${PSQL[@]}" -f "$DIR/91_exemplo_ligacoes.sql" | tail -n 2 | grep '^ *{'; exit; fi
 export PGOPTIONS="-c client_min_messages=notice"
-"${PSQL[@]}" -f "$DIR/10_contratos.sql" -f "$DIR/20_execucao.sql" -f "$DIR/30_ligacoes.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
+"${PSQL[@]}" -f "$DIR/10_contratos.sql" -f "$DIR/20_execucao.sql" -f "$DIR/30_ligacoes.sql" -f "$DIR/40_portal.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

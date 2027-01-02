@@ -39,6 +39,17 @@ PERFORM ct_prorrogar(b, 'prorrogar', NULL), ct_prorroga_passo(b, 'edital', true,
 -- a água cresceu por termo
 PERFORM ct_termo(md5('t1')::uuid, a, jsonb_build_object('numero', '1º termo aditivo', 'data', '2026-11-20', 'itens', jsonb_build_object((SELECT id FROM ct_itens WHERE contrato_id = a), 100)));
 PERFORM ct_salvar(a, '{"pago_antes": 0, "pago_ate": "2026-07-01"}'), ct_pagamento(md5('p2')::uuid, a, '{"data": "2026-10-15", "valor": 8000, "nota": "4100"}');
+-- o que a rotina achou no portal nacional: um que já está aqui, quatro valendo, um que venceu e um deixado de fora
+PERFORM eu(0); PERFORM _ct_portal_gravar((SELECT jsonb_agg(jsonb_build_object('controle', '00000000000000-2-' || lpad(n::text, 6, '0') || '/2026', 'numero', num, 'empresa', emp, 'cnpj', NULL, 'objeto', obj, 'servico', serv, 'origem', ori, 'lei', '14133', 'valor', val, 'valor_mensal', men, 'inicio', ini, 'fim', fi, 'mudou_la', '1', 'itens', it)) FROM (VALUES
+  (1, (SELECT numero FROM ct_contratos WHERE id = a), (SELECT empresa FROM ct_contratos WHERE id = a), 'Água mineral', false, 'Pregão eletrônico 9/2026', 1000, NULL::numeric, '2026-07-01', '2027-06-30', '[]'::jsonb),
+  (2, '301/2026', 'Café do Exemplo Ltda', 'Contratação de pessoa jurídica para aquisição de material de consumo, consistente em café torrado e moído, destinado ao atendimento das necessidades da Secretaria', false, 'Dispensa 13/2026', 2400, NULL, '2026-09-24', '2027-09-24', '[{"descricao": "Café torrado e moído", "unidade": "pacote", "quantidade": 100, "preco": 24, "servico": false}]'),
+  (3, '302/2026', 'Satélite Exemplo S.A.', 'Contratação de empresa especializada na prestação de serviços de acesso à internet via satélite, para atender as unidades de conservação', true, 'Pregão eletrônico 43/2026', 36000, 3000, '2026-03-04', '2027-03-04', '[]'),
+  (4, '303/2026', 'Uniformes do Exemplo Ltda', 'UNIFORMES DO EXEMPLO LTDA', false, 'Dispensa 15/2026', 7900, NULL, '2026-12-17', '2027-12-17', '[{"descricao": "Camisa", "unidade": "und", "quantidade": 65, "preco": 100, "servico": false}, {"descricao": "Calça", "unidade": "und", "quantidade": 14, "preco": 100, "servico": false}]'),
+  (5, '304/2026', 'Estudos do Exemplo', 'Prestação de serviços técnicos, de apoio, avaliação e estruturação de projetos de concessão', true, 'Inexigibilidade 3/2026', NULL, NULL, '2026-08-10', '2030-02-11', '[]'),
+  (6, '210/2025', 'Limpeza Antiga Exemplo', 'Contratação de empresa para prestação de serviços terceirizados e continuados de apoio técnico, administrativo e operacional, com disponibilização de mão de obra', true, 'Pregão eletrônico 30/2025', 120000, 10000, '2025-11-01', '2026-10-31', '[]'),
+  (7, '305/2026', 'Banco do Exemplo', 'O presente instrumento tem por objeto regular a abertura de conta de depósito', true, NULL, NULL, NULL, '2026-06-22', '2031-06-22', '[]')
+) z(n, num, emp, obj, serv, ori, val, men, ini, fi, it)), false);
+PERFORM eu(30); PERFORM ct_portal_trazer('{"fora": ["00000000000000-2-000007/2026"]}');
 END $$;
 -- códigos e horas sempre iguais, para o arquivo não mudar a cada geração
 CREATE FUNCTION fixo(x jsonb) RETURNS jsonb LANGUAGE plpgsql AS $$
@@ -48,4 +59,4 @@ DECLARE t text := x::text; r record; n int := 0; BEGIN
   END LOOP;
   RETURN regexp_replace(t, '"em": "[^"]*T[^"]*"', '"em": "2027-01-02T10:00:00+00:00"', 'g')::jsonb; END $$;
 CREATE FUNCTION tudo(n int) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN jsonb_build_object('dados', ct_dados(), 'contas', CASE WHEN n IN (7, 30) THEN ct_contas() ELSE '[]' END, 'fichas', (SELECT jsonb_object_agg(id, ct_detalhe(id)) FROM ct_contratos WHERE ativo)); END $$;
-SELECT fixo(jsonb_build_object('super', tudo(7), 'gere', tudo(30), 'fiscal', tudo(11), 'setor', tudo(3), 'resumo', tudo(10)));
+SELECT fixo(jsonb_build_object('super', tudo(7), 'gere', tudo(30), 'fiscal', tudo(11), 'setor', tudo(3), 'resumo', tudo(10), 'portal', (SELECT ct_portal_lista() FROM (SELECT eu(30)) z)));

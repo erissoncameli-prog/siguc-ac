@@ -18,6 +18,7 @@ const CHROMIUM_PATH = '/opt/pw-browsers/chromium'
 if (fs.existsSync(CHROMIUM_PATH)) test.use({ launchOptions: { executablePath: CHROMIUM_PATH } })
 const { roteiro, dados, ID, EU } = require('./fixtures/roteiro.js')
 const { pedidos } = require('./fixtures/banco-falso.js')
+const { contratos } = require('./fixtures/contratos.js')
 const textosRuins = require('./fixtures/contraste.js')
 const { ROT_PASSOS, ROT_GRUPO, rotNome, rotGrupos, rotProximo, rotNota, rotFrase } = require('../js/roteiro.js')
 
@@ -197,6 +198,18 @@ test.describe('Quem vê e onde aparece', () => {
   test('contratos: quem cuida não vê a escolha, e a pergunta já vem aberta', async ({ page }) => {
     await roteiro(page, { perfil: 'tecnico', x: { eu: [{ super: false, quem: ['contratos'] }], usuarios: COMPLETO, cuida: [EU] } }); await expect(tit(page)).toHaveText('Quais contratos estão valendo hoje?'); await expect(passo(page, 'cuida-contratos')).toHaveCount(0); await expect(passo(page, 'contratos-vigentes')).not.toContainText('depois de')
     await expect(page.locator('#rot-passo')).toContainText('O de combustível da frota e os de terceirização também aparecem nessa lista, mas não terminam este passo.')
+  })
+  test('contratos: com contrato esperando no portal nacional, o passo diz quantos e abre a lista de lá', async ({ page }) => {
+    const x = { eu: [{ super: false, quem: ['contratos'] }], usuarios: COMPLETO, cuida: [EU] }, p = page.locator('#rot-passo'), vai = p.locator('.rot-acoes a.btn-primary')
+    await roteiro(page, { perfil: 'tecnico', x: { ...x, portal: 24 } }); await expect(p).toContainText('O Sigabio achou 24 contratos da Secretaria valendo no portal nacional de contratações. Confira o nome de cada um e traga com um clique'); await expect(p).toContainText('Contrato prorrogado aparece lá como vencido')
+    await expect(vai).toHaveText('Abrir a lista do portal'); await expect(vai).toHaveAttribute('href', 'contratos.html?roteiro=1&portal=1'); await expect(p).not.toContainText('não terminam este passo'); semErro(page)
+    await roteiro(page, { perfil: 'tecnico', x: { ...x, portal: 1 } }); await expect(p).toContainText('achou 1 contrato da Secretaria valendo no portal nacional de contratações. Confira o nome dele')
+    // nada esperando lá, ou a leitura falhou: o caminho de antes, sem falar do portal
+    for (const o of [{ x: { ...x, portal: 0 } }, { x: { ...x, portal: 24 }, erros: { ct_dados: 'contratos: fora do ar' } }]) { await roteiro(page, { perfil: 'tecnico', ...o }); await expect(vai).toHaveText('Abrir Contratos'); await expect(vai).toHaveAttribute('href', 'contratos.html?roteiro=1'); await expect(p).toContainText('Use Trazer planilha'); await expect(p).not.toContainText('portal'); await expect(p.locator('.alert')).toHaveCount(0) }
+  })
+  test('contratos: do passo para a lista do portal, com a volta no alto da tela', async ({ page }) => {
+    await contratos(page, { busca: '?roteiro=1&portal=1' }); await expect(page.locator('#cpo .ctp-resumo')).toContainText('valendo que ainda não estão aqui'); await expect(page).toHaveURL(/contratos\.html\?roteiro=1$/)
+    await page.locator('.imt-janela .modal-close').click(); await expect(page.locator('#cpo')).toHaveCount(0); await expect(page.locator('#rot-faixa a')).toHaveText('Voltar ao roteiro'); await expect(page.locator('#rot-faixa a')).toHaveAttribute('href', 'primeiros-cadastros.html')
   })
   test('conta criada na hora entra na lista de quem pode cuidar dos contratos', async ({ page }) => {
     await roteiro(page, { x: { feitos: feitos('setor', 'chefia-transporte', 'chefia-ti', 'gestor-patrimonio') } }); await page.route('**/functions/v1/admin-criar-usuario', async r => { await page.evaluate(id => window.__TAB.usuarios.push({ id, nome_completo: 'Nina Nova', email: 'n@exemplo.invalid', perfil: 'visualizador', ativo: true }), ID(9)); r.fulfill({ json: { id: ID(9) }, headers: { 'access-control-allow-origin': '*' } }) })

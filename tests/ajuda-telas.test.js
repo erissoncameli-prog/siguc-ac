@@ -76,7 +76,7 @@ const RPCS = {
     itens: [{ codigo: '1.1', produto: 'P1', ordem: 1, rubrica: 'Serviços', descricao: 'Serviço de teste', quantidade: 1, unidade: 'un', valor: 10000, situacao: 'nao_iniciado', pago_anterior: 0 }],
     processos: [], empenhos: [], pagamentos: [], importacoes: [], prazos: [], textos: [], evidencias: [] },
   prj_dados: PJ.dados, prj_detalhe: { __por: 'p_codigo', ...PJ.fichas }, prj_contas: PJ.contas,
-  ct_dados: CT.dados, ct_detalhe: { __por: 'p_id', ...CT.fichas }, ct_contas: CT.contas,
+  ct_dados: CT.dados, ct_detalhe: { __por: 'p_id', ...CT.fichas }, ct_contas: CT.contas, ct_portal_lista: require('./fixtures/contratos.js').DADOS.portal,
   asl_dados: { pode_editar: true, nomes: {}, pendencias: [], anterior: null, planilha: { id: 'a', nome: 'teste.xlsx', enviada_em: '2026-01-01T12:00:00Z', demandas: [
     { c: '0001', nome: 'Demanda de teste', atividade: 'Teste', planejado: 1000, realizado: 100, linha: '1', inicio: '', fim: '', situacao: 'Em andamento', docs: [['TDR', 'N/A']], espera: '', itens: [] }] } },
   socio_catalogo: [SO.cat[0]], socio_meus_departamentos: SO.deps, socio_campanhas_resumo: SO.camps, socio_pessoas_do_departamento: SO.pessoas, socio_campanha_equipe: SO.equipe,

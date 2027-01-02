@@ -60,8 +60,22 @@ A proposta com a maquete está no artifact "Projetos e contratos, proposta". Reg
   - 86 registros de 2025 e 2026 (72 contratos, 13 empenhos e 1 adesão); 24 terminam depois de hoje. 2023 vazio; 2024 só em parte, porque a consulta deles falhou.
   - **Vem**: número, processo, empresa e CNPJ, objeto, valor, assinatura, início e fim, compra de origem com os itens e o PDF do contrato. **Não vem**: termo aditivo (nenhum dos 72 tem), gestor, fiscal, entrega, pagamento e saldo.
     Por isso a data de fim do portal pode estar velha: 48 dos 72 parecem vencidos, e pode haver prorrogado entre eles.
-  - Serve para **começar o cadastro** com o que já é público e para **avisar de contrato novo**, sempre com alguém conferindo antes de gravar. Não substitui a planilha. Não foi construído: só com o pedido do dono.
-  - Consulta: `/api/consulta/v1/contratos` com `cnpjOrgao` e `codigoUnidadeAdministrativa=23`. Lenta (até 35 s por ano), com falhas 500: pedir por ano, com repetição. O site recusa a busca feita por programa; a interface de consulta aceita.
+  - Consulta: `/api/consulta/v1/contratos` com `cnpjOrgao` e `codigoUnidadeAdministrativa=23`. O site recusa a busca feita por programa; a interface de consulta aceita.
+
+## O que foi decidido ao construir a busca no portal nacional (migration 488)
+
+Pedida pelo dono em 02/01/2027, depois do teste acima.
+
+- **Nada entra sozinho.** Toda segunda-feira uma rotina do GitHub consulta o portal e guarda o que achou (`ct_portal`); alguém confere na tela e traz. Quem cuida dos contratos é avisado no sino quando aparece contrato novo.
+- **Por que no GitHub, e não no banco**: o portal leva de 2 a 40 segundos por pergunta e às vezes falha. A rotina pergunta de três em três meses, repete, e diz quando a consulta veio incompleta. Consulta que falha não apaga nada.
+- **82 contratos** de 2024 a 2026 (sem contar nota de empenho), **24 valendo** em 02/01/2027.
+- **O que venceu pela data do portal só entra com a data nova**, informada por quem traz, porque lá não há termo aditivo. Fica escrito no histórico do contrato que o fim foi informado à mão.
+- **Itens só quando a conta fecha.** O portal liga item à compra, não ao contrato, e uma ata serve a vários contratos. Entram quando o que a empresa ganhou soma o valor do contrato: 9 dos 24. Nos outros, a ficha pergunta.
+- **Terceirização e combustível** já vêm com a marca sugerida pelo texto oficial, porque esses contratos aparecem também no Quadro de pessoal e na Frota.
+- **O nome curto é sugestão**: o texto oficial é comprido e começa sempre igual. O oficial fica na observação do contrato.
+- **Nota de empenho fica de fora** (compra pequena, sem contrato assinado). Acordo sem custo aparece sem valor.
+- Mudou no portal depois de trazido: o cadastro daqui não muda. Anulou aqui: volta para a lista.
+- CPF nunca é guardado, nem o que vem no nome do microempreendedor.
 
 ## Etapas (cada uma só vai ao ar com o "sim" do dono)
 
@@ -69,6 +83,7 @@ A proposta com a maquete está no artifact "Projetos e contratos, proposta". Reg
 2. **Contratos**: ficha, itens, vigência, gestor e fiscal, entregas, saldo, previsão de quando acaba, avisos, importação da planilha atual. **No ar em 02/01/2027 (migration 484).**
 3. **Recebimento, pagamento e aditivo**: conferência do mês, ocorrências, pagamento pelo relatório do SICAF, limite de acréscimo, passos da prorrogação, encerramento. **No ar em 02/01/2027 (migration 485).**
 4. **Ligações e relatórios**: bem que nasce do contrato, combustível da Frota, contratos por projeto, PDF e planilha. **No ar em 02/01/2027 (migration 487).**
+5. **Busca no portal nacional de contratações**: rotina semanal, conferência e aviso de contrato novo. **Pronta no ramo (migration 488), à espera do "sim".**
 
 ## Só o dono pode
 

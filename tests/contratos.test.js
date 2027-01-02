@@ -89,8 +89,8 @@ test.describe('a lista', () => {
     await expect(page.locator('#ctr-grupos')).toContainText('Passagens aéreas')
   })
   test('lista vazia diz o que fazer', async ({ page }) => {
-    await contratos(page, { mudar: v => { v.dados.contratos = [] } })
-    await expect(page.locator('#ctr-lista')).toContainText('Traga a planilha dos que estão valendo ou cadastre o primeiro')
+    await contratos(page, { mudar: v => { v.dados.contratos = []; v.dados.portal = 0 } })
+    await expect(page.locator('#ctr-lista')).toContainText('Nenhum contrato ainda. Traga a planilha dos que estão valendo ou cadastre o primeiro')
   })
   test('sem acesso, a tela diz a frase do banco', async ({ page }) => {
     await contratos(page, { respostas: { ct_dados: { erro: 'contratos: Seu acesso não inclui os contratos.' } } })

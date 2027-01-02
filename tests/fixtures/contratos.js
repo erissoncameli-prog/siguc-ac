@@ -19,7 +19,7 @@ async function contratos(page, { quem = 'gere', largura = 1366, altura = 860, te
   await page.route('**/*', r => new URL(r.request().url()).origin === new URL(BASE).origin ? r.continue() : r.abort())
   await page.addInitScript(eu => { window.__USUARIO_TESTE = { id: eu, nome_completo: 'Pessoa de Teste', email: 'teste@exemplo.invalid', perfil: 'tecnico', ativo: true } }, v.dados.eu.id)
   await page.addInitScript({ path: path.join(__dirname, 'supabase-falso.js') })
-  await page.addInitScript(([tema, v, respostas, falhaArquivo, exportar]) => {
+  await page.addInitScript(([tema, v, respostas, falhaArquivo, exportar, portal]) => {
     localStorage.setItem('siguc_tema', tema)
     localStorage.setItem('siguc_ajuda_convite', '1')
     window.__RPC = []; window.__SUBIU = []
@@ -28,7 +28,7 @@ async function contratos(page, { quem = 'gere', largura = 1366, altura = 860, te
       if (k === 'rpc') return (fn, args = {}) => {
         if (!/^ct_/.test(fn)) return o.rpc(fn, args)
         window.__RPC.push([fn, args])
-        const r = { ct_dados: v.dados, ct_detalhe: v.fichas[args.p_id] || null, ct_contas: v.contas, ct_salvar: args.p_id || (v.dados.contratos[0] || {}).id, ct_itens_varios: (args.p || []).length, ct_entregar: args.p_id, ct_importar: { contratos: (args.p || []).length, novos: 1, itens: 0 },
+        const r = { ct_dados: v.dados, ct_detalhe: v.fichas[args.p_id] || null, ct_contas: v.contas, ct_salvar: args.p_id || (v.dados.contratos[0] || {}).id, ct_itens_varios: (args.p || []).length, ct_entregar: args.p_id, ct_portal_lista: portal, ct_portal_trazer: { contratos: 1, itens: 0 }, ct_importar: { contratos: (args.p || []).length, novos: 1, itens: 0 },
           ct_exportar: fn === 'ct_exportar' && (args.p.contrato ? { ...exportar[''], projeto: null, contratos: exportar[''].contratos.filter(c => c.id === args.p.contrato) } : exportar[args.p.projeto || '']), ...respostas }
         const x = fn in r ? r[fn] : null
         return Promise.resolve(x && x.erro ? { data: null, error: { message: x.erro } } : { data: x, error: null })
@@ -38,7 +38,7 @@ async function contratos(page, { quem = 'gere', largura = 1366, altura = 860, te
         createSignedUrl: async caminho => ({ data: { signedUrl: `${location.origin}/assinado/${caminho}` }, error: null }) }) }
       return o[k]
     } })
-  }, [tema, v, respostas, falhaArquivo, exportar])
+  }, [tema, v, respostas, falhaArquivo, exportar, DADOS.portal])
   await page.goto(`${BASE}/pages/contratos.html${busca}`)
 }
 module.exports = { BASE, DADOS, LIGACOES, contratos, id }

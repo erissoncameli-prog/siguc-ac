@@ -1,5 +1,5 @@
-// Contratos — tela da mesa (migrations 484 a 487). Prefixo ctr. Lista e ficha em js/lista-detalhe.js, formulários em js/cadastro.js, frases em js/contratos.js; mês, problema, pagamento e termo em js/contratos-execucao.js;
-// planilha em js/contratos-planilha.js, SICAF em js/contratos-sicaf.js e relatório em js/contratos-relatorio.js (baixados no clique).
+// Contratos — tela da mesa (migrations 484 a 488). Prefixo ctr. Lista e ficha em js/lista-detalhe.js, formulários em js/cadastro.js, frases em js/contratos.js; mês, problema, pagamento e termo em js/contratos-execucao.js;
+// planilha em js/contratos-planilha.js, portal nacional em js/contratos-portal.js, SICAF em js/contratos-sicaf.js e relatório em js/contratos-relatorio.js (baixados no clique).
 // Contrato de terceirização é o mesmo do Quadro de pessoal, e o de combustível é o mesmo da Frota: o que se muda aqui vale lá. Postos, salário e custo, e cada abastecimento, só lá.
 
 const CTR = { d: null, contas: null, tela: null }
@@ -21,25 +21,26 @@ async function ctrIniciar() {
   CTR.tela = cadTela({
     id: 'ctr', el: document.getElementById('ctr-lista'), acoes: document.getElementById('ctr-acoes'), chave: 'siguc_contratos_tela', eu: data.eu.id, um: 'contrato', varios: 'contratos', fichaLarga: true,
     def: ctrDef(ctrHoje, ctrProjetos), lista: () => CTR.d.contratos, agrupar: { vez: 'O que fazer', vence: 'Quando vence', tipo: 'Tipo', setor: 'Setor', empresa: 'Empresa' }, buscar: 'Buscar número, empresa, objeto ou fiscal…',
-    vazia: gere ? 'Nenhum contrato ainda. Traga a planilha dos que estão valendo ou cadastre o primeiro.' : 'Nenhum contrato cadastrado ainda.',
+    vazia: gere ? `Nenhum contrato ainda. ${data.portal ? `Comece pelo portal nacional: ${ctrN(data.portal, 'contrato está valendo', 'contratos estão valendo')} lá. Ou traga` : 'Traga'} a planilha dos que estão valendo ou cadastre o primeiro.` : 'Nenhum contrato cadastrado ainda.',
     antigas: (n, aberto) => aberto ? 'Esconder os encerrados' : `Mostrar ${ctrN(n, 'encerrado', 'encerrados')}`,
     novo: gere && { rotulo: 'Novo contrato', abrir: ctrNovo },
-    mais: estreita => (data.contratos.some(c => c.papel !== 'resumo') ? ctrTopoBtn(estreita, 'relatorio', 'download', 'Baixar') : '') + (gere ? ctrTopoBtn(estreita, 'sicaf', 'file-text', 'Ler o SICAF') + ctrTopoBtn(estreita, 'planilha', 'upload', 'Trazer planilha') : '') + (data.eu.super ? ctrTopoBtn(estreita, 'cuida', 'key', 'Quem cuida') : ''),
-    clique: ev => { const b = ev.target.closest('[data-ctr]'); if (b) ({ cuida: ctrCuida, sicaf: ctrSicaf, planilha: ctrPlanilha, relatorio: x => ctrRelatorio(x) })[b.dataset.ctr](b) },
+    mais: estreita => (data.contratos.some(c => c.papel !== 'resumo') ? ctrTopoBtn(estreita, 'relatorio', 'download', 'Baixar') : '') + (gere ? ctrTopoBtn(estreita, 'sicaf', 'file-text', 'Ler o SICAF') + ctrTopoBtn(estreita, 'portal', 'building', 'Portal nacional', CTR.d.portal) + ctrTopoBtn(estreita, 'planilha', 'upload', 'Trazer planilha') : '') + (data.eu.super ? ctrTopoBtn(estreita, 'cuida', 'key', 'Quem cuida') : ''),
+    clique: ev => { const b = ev.target.closest('[data-ctr]'); if (b) ({ cuida: ctrCuida, sicaf: ctrSicaf, planilha: ctrPlanilha, portal: ctrPortal, relatorio: x => ctrRelatorio(x) })[b.dataset.ctr](b) },
     linha: d => { const s = ctrSelo(d, ctrHoje()); return { nome: ctrNome(d), titulo: ctrNome(d), meta: esc([d.objeto && d.empresa, d.numero].filter(Boolean).join(' · ')), sit: s[0], nivel: s[1], extra: esc(ctrEncerrado(d, ctrHoje()) ? '' : ctrResta(d)) } },
     completar: d => ctrRpc('ct_detalhe', { p_id: d.id }),
     cabeca: d => `Contrato ${d.numero}`, titulo: ctrNome, sub: d => esc([d.objeto && d.empresa, CTR_TIPO[d.tipo].rotulo].filter(Boolean).join(' · ')), sit: d => ['ok', 'falta', 'fiscal', 'mes'].includes(ctrVez(d, ctrHoje())) ? null : ctrSelo(d, ctrHoje()),
     passo: d => ctrPasso(d, ctrHoje()), corpo: ctrCorpo, acao: ctrAcao,
   })
   ctrTopo()
-  const { item, projeto, baixar } = imtLerEndereco()
-  if (baixar) imtEndereco({ baixar: '' })
+  const { item, projeto, baixar, portal } = imtLerEndereco()
+  if (baixar || portal) imtEndereco({ baixar: '', portal: '' })
   if (projeto && data.projetos.some(p => p.id === projeto)) CTR.tela.filtro.paga = projeto
   if (item && data.contratos.some(c => c.id === item && ctrEncerrado(c, data.hoje))) CTR.tela.filtro.todas = true
   CTR.tela.desenhar(item)
   if (baixar) ctrRelatorio(null)   // da ficha do projeto, para a prestação de contas
+  if (portal && gere) ctrPortal(null)   // do aviso no sino
 }
-const ctrTopoBtn = (estreita, acao, icone, rotulo) => estreita ? `<button type="button" class="imt-cab-b" data-ctr="${acao}" aria-label="${rotulo}">${bico(icone)}</button>` : `<button type="button" class="btn btn-secondary" data-ctr="${acao}">${bico(icone)} ${rotulo}</button>`
+const ctrTopoBtn = (estreita, acao, icone, rotulo, n) => estreita ? `<button type="button" class="imt-cab-b" data-ctr="${acao}" aria-label="${rotulo}${n ? `, ${ctrN(n, 'contrato espera', 'contratos esperam')}` : ''}">${bico(icone)}</button>` : `<button type="button" class="btn btn-secondary" data-ctr="${acao}">${bico(icone)} ${rotulo}${n ? ` (${n})` : ''}</button>`
 function ctrTopo() { document.getElementById('ctr-frase').textContent = ctrFrase(CTR.d.contratos, ctrHoje()) }
 // Depois de gravar: relê tudo e o mesmo contrato, sem voltar ao topo
 async function ctrReler(id) {
@@ -96,7 +97,7 @@ function ctrCorpo(d) {
     return `<div class="imt-resto">${como}</div><div class="imt-lado">${quem}<p class="mesa-nota ctr-so">Valores, entregas e documentos aparecem para o gestor, o fiscal, o setor do contrato, quem cuida do projeto que paga e a chefia.</p></div>`
   }
   const conta = imtDl([['Número', esc(d.numero)], ['Empresa', esc(d.empresa)], ['CNPJ', esc(ctrCnpj(d.cnpj))], ['Valor total', d.valor == null ? '' : formatBRL(d.valor)], ['Valor por mês', d.valor_mensal == null ? '' : formatBRL(d.valor_mensal)], ['Quem paga', esc(d.quem_paga.map(k => ctrPaga(k, ctrProjetos())).join(', '))], ['Fonte', esc(d.fonte || '')],
-    ['Prazo de entrega', ctrDia(d.entrega_ate)], ['Setor', esc(d.setor || '')], ['Processo SEI', esc(d.sei || '')], ['Origem', esc(d.origem || '')], ['Lei que vale', d.lei ? CTR_LEI[d.lei] : ''], ['Valor inicial', d.valor_inicial == null ? '' : ctrReais(d.valor_inicial)], ['Observação', d.observacao ? `<span class="cad-texto">${esc(d.observacao)}</span>` : '']])
+    ['Prazo de entrega', ctrDia(d.entrega_ate)], ['Setor', esc(d.setor || '')], ['Processo SEI', esc(d.sei || '')], ['Origem', `${esc(d.origem || '')}${d.portal ? `${d.origem ? ' · ' : ''}<a href="${esc(ctrNoPortal(d.portal))}" target="_blank" rel="noopener noreferrer">Ver no portal nacional</a>` : ''}`], ['Lei que vale', d.lei ? CTR_LEI[d.lei] : ''], ['Valor inicial', d.valor_inicial == null ? '' : ctrReais(d.valor_inicial)], ['Observação', d.observacao ? `<span class="cad-texto">${esc(d.observacao)}</span>` : '']])
   const soma = l.length && l.every(i => i.preco != null) ? l.reduce((t, i) => t + i.quantidade * i.preco, 0) : null
   const dados = imtSec('O contrato', `${conta}${soma != null && d.valor != null && Math.abs(soma - d.valor) >= 0.01 * l.length ? `<p class="imt-nota imt-alerta">Os itens somam ${formatBRL(soma)}, e o valor do contrato é ${formatBRL(d.valor)}.</p>` : ''}
     ${p.gerir ? `<div class="imt-docs">${cadBtn('editar', `${bico('edit')} Mudar o cadastro`)}${vivo ? cadBtn('vigencia', d.fim ? 'Corrigir a vigência' : 'Dizer a vigência') + cadBtn('encerrar', 'Encerrar') : cadBtn('reabrir', 'Reabrir')}${cadBtn('baixar-ficha', `${bico('download')} Baixar a ficha`)}</div>${!d.tem_entrega && !d.termos.length && !d.pagamentos.length ? `<p class="ctr-tirar">${ctrLk('Tirar da lista, cadastrado por engano', 'tirar', d.id)}</p>` : ''}` : `<div class="imt-docs">${cadBtn('baixar-ficha', `${bico('download')} Baixar a ficha`)}</div>`}`)
@@ -277,6 +278,12 @@ async function ctrSicaf(b) {
 async function ctrRelatorio(b, d) {
   const volta = b ? btnEspera(b) : () => {}
   try { await _arqLib('../js/contratos-relatorio.js'); await (d ? crlFicha(d) : crlAbrir()) } catch (e) { toast(e.message, 'error') } finally { volta() }
+}
+// O que a rotina de segunda-feira achou no portal nacional. O jeito de cada contrato é sugerido pela mesma regra da planilha.
+async function ctrPortal(b) {
+  const volta = b ? btnEspera(b) : () => {}
+  try { for (const a of ['pessoal-planilha', 'contratos-planilha', 'contratos-portal']) await _arqLib(`../js/${a}.js`) } catch (e) { toast(e.message, 'error'); return } finally { volta() }
+  cpoAbrir()
 }
 // A leitura da planilha é a do Quadro de pessoal; o que é de contrato fica num arquivo próprio. Os dois só no clique.
 async function ctrPlanilha(b) {

@@ -6,7 +6,7 @@
 //   campos(x) + gravar(dados, x)            um cadastro; curtos = os que aparecem, o resto fica em "Mais campos"; outro: "Salvar e cadastrar outro"
 //   linhas(x) → [{ id, nome, meta, d, g }] + campos(linha, x) + pronta(el) + gravar(linha, dados, x)   várias linhas de uma vez; salva só as preenchidas
 //     parte: rótulo da lista que separa as linhas por l.g (uma brigada por vez); todos(linha): campos que preenchem todas; nada: aviso se nenhuma foi preenchida
-//   corpo(x) + link                         o cadastro é na tela dele; aqui fica o que falta e o caminho (botao + fazer(): a janela é aberta aqui mesmo) }
+//   corpo(x) + link (ou link(x))            o cadastro é na tela dele; aqui fica o que falta e o caminho (botao + fazer(): a janela é aberta aqui mesmo) }
 // gravar devolve { error, aviso, cred }.
 
 const ROT = { d: null, sel: '', x: null, sujo: false, outro: '', ult: '', vez: 0, parte: '', rever: '' }
@@ -90,7 +90,15 @@ const ROT_FAZER = {
     linhas: x => x.l.map(p => ({ id: p.id, nome: p.nome, meta: p.financiador || '' })), campos: (l, x) => [{ k: 'responsavel_id', r: `Quem responde por ${l.nome}`, t: 'escolha', vazio: 'Ainda não sei', ops: x.ops }],
     pronta: el => !!el.querySelector('select').value, gravar: (l, v) => rotRpc('prj_salvar', { p_codigo: l.id, p: v }),
   },
-  'contratos-vigentes': { link: ['contratos.html?roteiro=1', 'Abrir Contratos'], corpo: () => '<p>Use <b>Trazer planilha</b> para trazer todos de uma vez, ou <b>Novo contrato</b> para cadastrar um por um. Com o primeiro, o passo termina, e você continua os outros lá. O de combustível da frota e os de terceirização também aparecem nessa lista, mas não terminam este passo.</p>' },
+  'contratos-vigentes': {
+    // x = quantos contratos valendo o portal nacional tem e ainda não estão aqui (ct_dados, migration 488). Zero, leitura que falhou ou banco sem a 488: ficam a planilha e o cadastro à mão.
+    carregar: async () => { const { data } = await rotRpc('ct_dados'); return (data && data.portal) || 0 },
+    link: x => x ? ['contratos.html?roteiro=1&portal=1', 'Abrir a lista do portal'] : ['contratos.html?roteiro=1', 'Abrir Contratos'],
+    corpo: x => x ? `<div class="rot-texto"><p>O Sigabio achou <b>${rotQtd(x, 'contrato', 'contratos')}</b> da Secretaria valendo no portal nacional de contratações. Confira o nome ${x === 1 ? 'dele' : 'de cada um'} e traga com um clique: o passo termina aí.</p>
+      <p>Contrato prorrogado aparece lá como vencido: marque e diga até quando vai. O que não estiver na lista entra por <b>Trazer planilha</b> ou <b>Novo contrato</b>.</p>
+      <p>O fiscal e quem paga, a ficha pergunta depois. Se algum for de combustível da frota, marque isso nela. Trazer só os de terceirização não termina este passo.</p></div>`
+      : '<p>Use <b>Trazer planilha</b> para trazer todos de uma vez, ou <b>Novo contrato</b> para cadastrar um por um. Com o primeiro, o passo termina, e você continua os outros lá. O de combustível da frota e os de terceirização também aparecem nessa lista, mas não terminam este passo.</p>',
+  },
   fonte: {
     arq: ['frota-mesa', 'frota-contratos'], outro: true, carregar: async () => { [FCO.fontes] = await rotLer(db.from('frota_fontes_recurso').select('*').order('codigo')) },
     campos: () => FCO_CAMPOS_FONTE, gravar: v => cadTabela('frota_fontes_recurso', null, v),
@@ -231,7 +239,8 @@ function rotCorpo(p, f, x) {
   if (f.impede && f.impede(x)) return `${avisos}<p class="alert alert-warning">${f.impede(x)}</p>${pe('')}`
   const antes = avisos + (f.antes ? f.antes(x) : ''), salvar = b('salvar', ROT.rever ? 'Salvar' : f.salvar || 'Salvar e seguir', 'btn-primary')
   if (f.botao) return `${antes}${f.corpo(x)}${pe(b('fazer', f.botao, 'btn-primary'))}`
-  if (f.link) return `${antes}${f.corpo(x)}${pe(`<a class="btn btn-primary" href="${f.link[0]}">${esc(f.link[1])}</a>`)}`
+  const link = typeof f.link === 'function' ? f.link(x) : f.link
+  if (link) return `${antes}${f.corpo(x)}${pe(`<a class="btn btn-primary" href="${link[0]}">${esc(link[1])}</a>`)}`
   if (f.linhas && ROT.rever && !f.linhas(x).length) return `${antes}<p>Nada para renovar agora.</p>`
   if (f.linhas) return `${antes}${f.marcar ? `<label class="imt-check rot-todas"><input type="checkbox" data-rot-todas> <span>${esc(f.marcar)}</span></label>` : ''}
     <div id="rot-linhas">${rotLinhasHTML(f, x)}</div>${pe(salvar)}`

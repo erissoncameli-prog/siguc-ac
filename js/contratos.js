@@ -45,6 +45,8 @@ function ctrLer(t) {
   const n = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s
   return /^\d+(\.\d+)?$/.test(n) ? Number(n) : NaN
 }
+// Endereço do contrato no site do Portal Nacional de Contratações Públicas, pelo número de controle de lá
+const ctrNoPortal = c => { const m = /^(\d{14})-\d+-(\d+)\/(\d{4})$/.exec(c || ''); return m ? `https://pncp.gov.br/app/contratos/${m[1]}/${m[3]}/${+m[2]}` : '' }
 const ctrCnpj = v => (v || '').replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')
 const ctrExt = nome => (String(nome).split('.').pop() || '').toLowerCase()
 
@@ -219,4 +221,4 @@ function ctrColar(texto) {
   return { itens, erros }
 }
 
-if (typeof module !== 'undefined') module.exports = { CTR_TIPO, CTR_ARQUIVOS, CTR_JANELA, CTR_FALTA, ctrLer, ctrNum, ctrReais, ctrUn, ctrQtd, ctrVez, ctrSelo, ctrResta, ctrPasso, ctrFrase, ctrFaixa, ctrColar, ctrDias, ctrDef, CTR_MES, CTR_PASSOS, CTR_PROBLEMA, CTR_DECISAO, CTR_FORA, ctrMes, ctrMesesEntre, ctrMesesAcabados, ctrDinheiro, ctrLimite, ctrTermo, ctrCabe, ctrBens, ctrPaga, ctrDia, ctrN, ctrEncerrado, ctrNome, ctrMaiuscula, ctrCnpj }
+if (typeof module !== 'undefined') module.exports = { CTR_TIPO, CTR_ARQUIVOS, CTR_JANELA, CTR_FALTA, ctrLer, ctrNum, ctrReais, ctrUn, ctrQtd, ctrVez, ctrSelo, ctrResta, ctrPasso, ctrFrase, ctrFaixa, ctrColar, ctrDias, ctrDef, CTR_MES, CTR_PASSOS, CTR_PROBLEMA, CTR_DECISAO, CTR_FORA, ctrMes, ctrMesesEntre, ctrMesesAcabados, ctrDinheiro, ctrLimite, ctrTermo, ctrCabe, ctrBens, ctrPaga, ctrDia, ctrN, ctrEncerrado, ctrNome, ctrMaiuscula, ctrCnpj, ctrNoPortal }

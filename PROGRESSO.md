@@ -5,10 +5,13 @@
 
 ## Estado atual — 02/01/2027
 
+- **Contratos, busca no portal nacional de contratações (02/01, pronta no ramo `claude/funny-edison-qq40j7`, à espera do "sim" do dono)**: pedida pelo dono. Rotina de segunda-feira no GitHub guarda o que a SEMA publicou; quem cuida
+  confere em "Portal nacional" e traz. Testada sem gravar: 82 contratos, 24 valendo. Regra no `CLAUDE.md`, decisões em `docs/projetos/plano.md`. **Migration 488 AINDA NÃO aplicada.** Nenhum app de campo muda de versão.
+  **Para publicar**: site na `main`, depois a migration, depois rodar a rotina uma vez à mão (Actions › Contratos no portal nacional › grava) e conferir a contagem.
 - **Contratos, etapa 4 e última (no ar em 02/01, com o "sim" do dono)**: bem do Patrimônio que nasce da entrega, contrato de combustível igual ao da Frota, contratos na ficha do projeto, relatório em PDF e Excel. Regra no `CLAUDE.md`,
   decisões em `docs/projetos/plano.md`. **Migration 487 JÁ aplicada** e conferida: as 97 funções iguais às do arquivo pela impressão digital, 19 tabelas fechadas, nada aberto a visitante, e o caminho inteiro numa transação desfeita (22 contas
   abrem; 20 só veem o resumo, sem valor). Nenhum app de campo mudou de versão. **Na Frota**, prorrogar, aumentar e encerrar contrato passou a ser em Contratos.
-  **Só o dono pode**: escolher quem cuida dos contratos (hoje só os 2 Super Admins cadastram), enviar a planilha e dizer se quer a busca no portal nacional de contratações: testado, a SEMA aparece, sem os termos aditivos.
+  **Só o dono pode**: escolher quem cuida dos contratos (hoje só os 2 Super Admins cadastram) e enviar a planilha.
 - **Agente dos Primeiros cadastros, etapa 3, a ronda de segunda-feira (na `main` em 02/01, com o "sim" do dono)**: a tarefa "Ronda dos Primeiros cadastros" existe nesta conta (segundas, 6h33 no Acre;
   primeira em 04/01) e segue a seção "Ronda" do agente. **Só o dono pode**: na página da tarefa (claude.ai/code/routines), ligar o repositório e o conector do Supabase. Sem migration; nenhuma tela muda.
 - **Agente dos Primeiros cadastros, etapa 2 (no ar em 02/01, com o "sim" do dono)**: três perguntas novas (quem cuida dos contratos, quais contratos estão valendo, quem responde por cada projeto) e quatro antigas acertadas.

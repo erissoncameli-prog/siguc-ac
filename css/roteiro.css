@@ -28,6 +28,7 @@ body.mesa .rot .card { margin: 0; }
 .rot-de { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--pri-600); }
 .rot-porque { margin: 0 0 16px; max-width: 68ch; font-size: 14px; line-height: 1.5; color: var(--txt-2); }
 .rot-passo p { max-width: 68ch; }
+.rot-texto p + p { margin-top: 10px; }
 .rot-fim p { margin: 0 0 14px; max-width: 60ch; font-size: 14px; color: var(--txt-2); }
 .rot-passo .alert { display: block; max-width: none; }
 .rot-valor { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--lin-forte); border-radius: var(--r-ctl); font-size: 16px; font-weight: 600; color: var(--txt); }

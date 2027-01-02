@@ -12,7 +12,7 @@ DO $$ DECLARE r record; BEGIN
   FOR r IN SELECT relname, relrowsecurity FROM pg_class WHERE relname ~ '^ct_' AND relkind = 'r' LOOP
     PERFORM ok(r.relrowsecurity AND NOT has_table_privilege('anon', r.relname, 'SELECT,INSERT,UPDATE,DELETE') AND NOT has_table_privilege('authenticated', r.relname, 'SELECT,INSERT,UPDATE,DELETE'), 'tabela fechada: ' || r.relname);
   END LOOP;
-  PERFORM ok((SELECT count(*) FROM pg_class WHERE relname ~ '^ct_' AND relkind = 'r') = 19, 'dezenove tabelas');
+  PERFORM ok((SELECT count(*) FROM pg_class WHERE relname ~ '^ct_' AND relkind = 'r') = 21, 'vinte e uma tabelas');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE (proname ~ '^_?ct_' OR proname LIKE '\_terc\_%') AND has_function_privilege('anon', oid, 'EXECUTE')), 'visitante não executa nada');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE (proname LIKE '\_ct\_%' OR proname IN ('ct_rotina', '_terc_antes', '_terc_para_contratos', '_pes_renova', '_frota_gasto', '_frota_contrato_antes', '_frota_para_contratos', '_pat_entregas')) AND has_function_privilege('authenticated', oid, 'EXECUTE')), 'peças internas e a rotina fechadas a quem entrou');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname ~ '^_?ct_' AND NOT coalesce(array_to_string(proconfig, ',') LIKE '%search_path%', false)), 'search_path fixo em todas');

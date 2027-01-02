@@ -1,0 +1,49 @@
+-- Contratos no portal nacional de contratações (488): o que o script guarda, a lista, trazer, deixar de fora e o aviso. Dados inventados.
+\set ON_ERROR_STOP 1
+CREATE FUNCTION pn(ctl text, num text, emp text, doc text, obj text, ini date, fi date, mais jsonb DEFAULT '{}') RETURNS jsonb LANGUAGE sql AS $$
+  SELECT jsonb_build_object('controle', ctl, 'numero', num, 'empresa', emp, 'cnpj', doc, 'objeto', obj, 'servico', true, 'valor', 1000, 'inicio', ini, 'fim', fi, 'mudou_la', 'v1', 'itens', '[]'::jsonb) || mais $$;
+CREATE FUNCTION np(ctl text) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN RETURN (SELECT x FROM jsonb_array_elements(ct_portal_lista()->'lista') x WHERE x->>'controle' = ctl); END $$;
+UPDATE ct_contratos SET cnpj = '11222333000505' WHERE id = c('agua') AND cnpj IS NULL;
+SELECT eu(0);
+SELECT ok(_ct_portal_gravar(jsonb_build_array(
+  pn('1-2-000001/2026', '501/2026', 'Café Exemplo Ltda', '11222333000181', 'Contratação de empresa para fornecimento de café torrado e moído', hoje(-30), hoje(300), '{"valor": 2500, "servico": false, "origem": "Dispensa 13/2026", "lei": "14133", "processo": "0000.000000.00001/2026-11", "itens": [{"descricao": "Café em pó", "unidade": "pacote", "quantidade": 100, "preco": 20, "servico": false}, {"descricao": "Filtro", "unidade": "caixa", "quantidade": 50, "preco": 10, "servico": false}]}'),
+  pn('1-2-000002/2026', '502/2026', 'Apoio Exemplo Ltda', '11222333000262', 'Serviços continuados de apoio administrativo', hoje(-30), hoje(330), '{"valor": 12000, "valor_mensal": 1000, "itens": [{"descricao": "Posto", "unidade": "mês", "quantidade": 12, "preco": 1000, "servico": true}]}'),
+  pn('1-2-000003/2025', '503/2025', 'Estudos Exemplo', NULL, 'Estudo ' || repeat('técnico ', 60), hoje(-400), hoje(-35)),
+  pn('1-2-000004/2026', '504/2026', 'Estudos Exemplo', '11222333000343', 'Coleta e análise de água', hoje(-10), hoje(200), '{"valor": 500, "itens": [{"descricao": "Análise", "unidade": "unidade", "quantidade": 5, "preco": 100, "servico": true}]}'),
+  pn('1-2-000005/2026', (SELECT numero FROM ct_contratos WHERE id = c('agua')), 'NOME DIFERENTE NO PORTAL', (SELECT cnpj FROM ct_contratos WHERE id = c('agua')), 'Água mineral', hoje(-10), hoje(200)),
+  pn('1-2-000007/2026', '507/2026', 'Posto Exemplo Ltda', '11222333000696', 'Fornecimento de combustível', hoje(-10), hoje(200), '{"valor": 9000, "itens": [{"descricao": "Gasolina", "unidade": "litro", "quantidade": 1000, "preco": 9, "servico": false}]}'),
+  pn('1-2-000006/2026', '506/2026', 'Banco Exemplo', '11222333000424', 'Abertura de conta', hoje(-10), hoje(1800), '{"valor": null}')
+), false) @> '{"chegaram": 7, "novos": 7}', 'o script guarda o que achou');
+SELECT ok(avisos(30, 'ct_portal') = 1 AND (SELECT titulo FROM notificacoes WHERE destinatario_id = p(30) AND meta->>'subtipo' = 'ct_portal') LIKE '% contratos novos no portal nacional', 'quem cuida dos contratos é avisado uma vez, com a conta');
+SELECT ok((_ct_portal_gravar('[]', true)->>'avisados')::int = 0 AND avisos(30, 'ct_portal') = 1, 'sem novidade, não avisa de novo');
+SELECT eu(10); SELECT recusa('SELECT ct_portal_lista()', 'Só quem cuida', 'quem só vê o resumo não abre a lista'); SELECT recusa('SELECT ct_portal_trazer(''{}'')', 'Só quem cuida', 'nem traz'); SELECT ok(ct_dados()->>'portal' IS NULL, 'nem vê o número');
+SELECT eu(30);
+SELECT ok(ct_portal_lista() @> '{"incompleta": true}' AND (ct_portal_lista()->>'em') IS NOT NULL, 'a lista diz quando foi a última consulta e se veio incompleta');
+SELECT ok(np('1-2-000001/2026') @> '{"itens": 2, "valor": 2500, "fora": false}' AND np('1-2-000003/2025') IS NOT NULL, 'vêm os que valem e os que já venceram pela data do portal');
+SELECT ok(np('1-2-000005/2026') IS NULL AND (d(c('agua'))->>'portal') = '1-2-000005/2026', 'o que já está no cadastro não aparece, mesmo com a empresa escrita de outro jeito: vale o CNPJ');
+SELECT ok((ct_dados()->>'portal')::int = (SELECT count(*) FROM _ct_portal_esperam()) AND (ct_dados()->>'portal')::int >= 4, 'o botão mostra quantos esperam; o vencido não conta');
+SELECT ok(ct_portal_trazer('{"trazer": [{"controle": "1-2-000001/2026", "objeto": "Café torrado e moído", "tipo": "consumo", "terceirizado": true}, {"controle": "1-2-000002/2026", "tipo": "mensal", "terceirizado": true}, {"controle": "1-2-000004/2026", "tipo": "unica", "fim": "2099-01-01"}], "fora": ["1-2-000006/2026"]}') = '{"contratos": 3, "itens": 3}', 'traz os escolhidos e dispensa o que não interessa');
+SELECT recusa($q$ SELECT ct_portal_trazer('{"trazer": [{"controle": "1-2-000003/2025", "tipo": "unica"}]}') $q$, 'já venceu pela data do portal', 'o vencido não entra sem a data nova');
+SELECT recusa($q$ SELECT ct_portal_trazer(jsonb_build_object('trazer', jsonb_build_array(jsonb_build_object('controle', '1-2-000003/2025', 'tipo', 'unica', 'fim', hoje(-1))))) $q$, 'já venceu pela data do portal', 'nem com uma data que já passou');
+SELECT ok(ct_portal_trazer(jsonb_build_object('trazer', jsonb_build_array(jsonb_build_object('controle', '1-2-000003/2025', 'tipo', 'unica', 'fim', hoje(90))))) @> '{"contratos": 1}', 'com a data, entra');
+INSERT INTO t SELECT 'cafe', id FROM ct_contratos WHERE numero = '501/2026'; INSERT INTO t SELECT 'apoio', id FROM ct_contratos WHERE numero = '502/2026'; INSERT INTO t SELECT 'estudo', id FROM ct_contratos WHERE numero = '503/2025'; INSERT INTO t SELECT 'analise', id FROM ct_contratos WHERE numero = '504/2026';
+SELECT ok(d(c('cafe')) @> '{"objeto": "Café torrado e moído", "tipo": "consumo", "valor": 2500, "cnpj": "11222333000181", "origem": "Dispensa 13/2026", "sei": "0000.000000.00001/2026-11", "portal": "1-2-000001/2026", "itens": 2, "observacao": "No portal nacional: Contratação de empresa para fornecimento de café torrado e moído"}', 'o contrato entra com o nome curto, e o texto oficial fica na observação');
+SELECT ok(i(c('cafe'), 'Café em pó') @> '{"quantidade": 100, "preco": 20, "usado": 0}' AND i(c('cafe'), 'Café em pó')->>'usado_antes' IS NULL AND d(c('cafe'))->'faltas' ? 'usado', 'os itens vêm com quantidade e preço, e o já usado continua sendo perguntado');
+SELECT ok((d(c('apoio'))->>'valor_mensal')::numeric = 1000 AND (d(c('apoio'))->>'itens')::int = 0, 'o de todo mês traz a parcela, não o item');
+SELECT ok(EXISTS (SELECT 1 FROM terc_contratos WHERE id = c('apoio')) AND NOT EXISTS (SELECT 1 FROM terc_contratos WHERE id = c('cafe')), 'o de terceirização aparece também no Quadro de pessoal; a marca só vale para contrato de todo mês');
+SELECT ok(length(d(c('estudo'))->>'objeto') <= 400 AND (d(c('estudo'))->>'cnpj') IS NULL AND (d(c('estudo'))->>'fim')::date = hoje(90) AND EXISTS (SELECT 1 FROM ct_eventos WHERE contrato_id = c('estudo') AND texto LIKE 'trouxe os dados do portal%informado à mão'), 'o prorrogado vale até a data informada, e o histórico diz isso');
+SELECT ok(NOT (i(c('analise'), 'Análise')->>'vira_bem')::boolean AND (d(c('analise'))->>'fim')::date = hoje(200), 'serviço não vira bem do Patrimônio; quem vale fica com a data do portal');
+SELECT ok(EXISTS (SELECT 1 FROM ct_eventos WHERE contrato_id = c('cafe') AND texto = 'trouxe os dados do portal nacional de contratações'), 'e fica no histórico');
+SELECT ok(ct_portal_trazer('{"trazer": [{"controle": "1-2-000001/2026", "tipo": "consumo"}]}') = '{"contratos": 0, "itens": 0}' AND (SELECT count(*) FROM ct_contratos WHERE numero = '501/2026') = 1, 'duas pessoas ao mesmo tempo: não duplica');
+SELECT ct_portal_trazer('{"trazer": [{"controle": "1-2-000007/2026", "objeto": "Combustível", "tipo": "consumo", "combustivel": true}]}'); INSERT INTO t SELECT 'postoportal', id FROM ct_contratos WHERE numero = '507/2026';
+SELECT ok((d(c('postoportal'))->>'combustivel')::boolean AND EXISTS (SELECT 1 FROM frota_contratos_combustivel WHERE id = c('postoportal') AND valor_global = 9000) AND NOT EXISTS (SELECT 1 FROM ct_itens WHERE contrato_id = c('postoportal') AND descricao = 'Gasolina'), 'o de combustível aparece também na Frota, controlado em reais');
+SELECT recusa($q$ SELECT ct_portal_trazer('{"trazer": [{"controle": "9-9-999999/2026", "tipo": "consumo"}]}') $q$, 'não está mais na lista', 'o que não existe no portal');
+SELECT ok((np('1-2-000006/2026')->>'fora')::boolean AND NOT EXISTS (SELECT 1 FROM _ct_portal_esperam() WHERE controle = '1-2-000006/2026'), 'o dispensado sai da conta, mas continua à mão');
+SELECT ct_portal_trazer('{"voltar": ["1-2-000006/2026"]}'); SELECT ok(EXISTS (SELECT 1 FROM _ct_portal_esperam() WHERE controle = '1-2-000006/2026'), 'e dá para voltar atrás');
+SELECT ct_salvar(c('cafe'), '{"numero": "0501-A/2026", "motivo": "número do papel"}'); SELECT ok(np('1-2-000001/2026') IS NULL AND d(c('cafe'))->>'portal' = '1-2-000001/2026', 'mudou o número aqui: continua ligado');
+SELECT eu(0); SELECT _ct_portal_gravar(jsonb_build_array(pn('1-2-000001/2026', '501/2026', 'Café Exemplo Ltda', '11222333000181', 'Outro texto', hoje(-30), hoje(900), '{"mudou_la": "v2"}')), false);
+SELECT eu(30); SELECT ok((d(c('cafe'))->>'fim')::date = hoje(300) AND (SELECT fim = hoje(900) AND contrato_id = c('cafe') FROM ct_portal WHERE controle = '1-2-000001/2026'), 'mudou no portal: o cadastro não muda sozinho');
+SELECT ct_anular(c('analise'), 'trouxe por engano'); SELECT ok(np('1-2-000004/2026') IS NOT NULL, 'anulado aqui, volta para a lista');
+SELECT eu(10); SELECT ok(NOT d(c('cafe')) ? 'portal', 'quem só vê o resumo não recebe o endereço');
+SELECT ok(NOT has_function_privilege('authenticated', '_ct_portal_gravar(jsonb,boolean)', 'EXECUTE') AND NOT has_function_privilege('anon', 'ct_portal_lista()', 'EXECUTE') AND has_function_privilege('authenticated', 'ct_portal_trazer(jsonb)', 'EXECUTE') AND has_function_privilege('authenticated', 'ct_dados()', 'EXECUTE') AND NOT has_table_privilege('authenticated', 'ct_portal', 'SELECT'), 'só a rotina grava, e a tabela é fechada');
+DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;

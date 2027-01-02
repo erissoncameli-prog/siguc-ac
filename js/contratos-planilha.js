@@ -21,8 +21,8 @@ function ctpTipo(texto, objeto) {
   if (/unica|aquisicao|compra|obra/.test(t)) return 'unica'
   if (/mens|continu|servico/.test(t)) return 'mensal'
   if (/limpeza|vigilan|internet|telefon|locac|alugue|manutenc|copeir|motorista|suporte|assinatura|energia|link|hospedagem de site|licenca|terceiriz/.test(o)) return 'mensal'
-  if (/agua mineral|papel|combust|gasolina|diesel|material de|genero|aliment|expediente|passage|\bgas\b|cartucho|toner|insumo|pneu|eventos/.test(o)) return 'consumo'
-  return /aquisicao|compra|veicul|caminhonet|drone|equipament|\bobra|construc|reforma|estudo|consultoria|computador|notebook|mobiliari/.test(o) ? 'unica' : 'mensal'
+  if (/agua mineral|papel|combust|gasolina|diesel|material de|genero|aliment|expediente|passage|\bgas\b|cartucho|toner|insumo|pneu|eventos|grafic|analise laborat/.test(o)) return 'consumo'
+  return /aquisicao|compra|veicul|caminhonet|drone|equipament|\bobra|construc|reforma|estudo|consultoria|computador|notebook|mobiliari|uniforme|seminario|\bcurso|capacitac|corrida/.test(o) ? 'unica' : 'mensal'
 }
 // abas: [[linhas]]. Uma linha por contrato ou uma por item, com os dados do contrato só na primeira. Devolve null se não achar os títulos.
 function ctpLer(abas, { projetos = [], contas = [], setores = [] } = {}) {

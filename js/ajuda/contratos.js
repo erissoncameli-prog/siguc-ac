@@ -2,6 +2,7 @@
 ;(function () {
   const { ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
   const FICHA = ficha('ctr'), NOVO = nova('ctr', '#ctn-numero'), PL = { abrir: '[data-ctr="planilha"]', janela: '#ctp-arq', fechar: '.imt-janela .modal-close' }
+  const PN = { abrir: '[data-ctr="portal"]', janela: '#cpo', fechar: '.imt-janela .modal-close' }
   const SI = { abrir: '[data-ctr="sicaf"]', janela: '#cts-arq', fechar: '.imt-janela .modal-close' }
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
@@ -11,6 +12,7 @@
       'saldo-contrato': { nome: 'Saldo', texto: 'O que foi contratado menos o que já chegou. Cai sozinho quando o fiscal registra uma entrega.' },
       'termo-aditivo': { nome: 'Termo aditivo', texto: 'O documento que muda o contrato: prazo, quantidade ou valor. Para prorrogar, precisa ser assinado **antes** de o contrato vencer.' },
       'empenho': { nome: 'Empenho', texto: 'A reserva do dinheiro no orçamento para pagar o contrato. Tem 10 números e o ano. É por ele que o Sigabio sabe de que contrato é cada pagamento do SICAF.' },
+      'portal-nacional': { nome: 'Portal nacional', texto: 'O **Portal Nacional de Contratações Públicas**, onde a lei manda publicar todo contrato. O Sigabio consulta toda segunda-feira o que a Secretaria publicou. Ele não mostra termo aditivo, gestor, fiscal nem entrega.' },
       'limite-aditivo': { nome: 'Limite do aditivo', texto: 'Pela lei, o contrato pode crescer ou encolher até **25%** do valor inicial. Na reforma, o acréscimo vai a 50%. O período novo de uma prorrogação não entra nessa conta.' },
     },
     telas: {
@@ -32,7 +34,7 @@
           { titulo: 'Baixar', texto: 'O relatório sai em PDF ou Excel, de todos os contratos ou só dos que um projeto paga, para a prestação de contas. Cada ficha também se baixa sozinha.' },
           { titulo: 'Quem vê o quê', texto: 'Toda a equipe vê a lista, a vigência e o saldo. Valores, entregas e documentos, só o gestor, o fiscal, o setor do contrato, quem cuida do projeto que paga, quem cuida dos contratos e a chefia.' },
         ],
-        palavras: ['gestor-contrato', 'saldo-contrato', 'termo-aditivo', 'limite-aditivo', 'empenho'],
+        palavras: ['gestor-contrato', 'saldo-contrato', 'termo-aditivo', 'limite-aditivo', 'empenho', 'portal-nacional'],
         guias: [
           { slug: 'ctr-entrega', titulo: 'Registrar o que chegou', icone: 'check', versao: 2, soMostrar: true, passos: [
             { titulo: 'Abra o contrato', alvo: '#ctr-grupos', texto: 'Procure pelo nome da empresa ou do que foi comprado. Em **Filtros**, marque **Sou gestor ou fiscal** para ver só os seus.' },
@@ -64,6 +66,13 @@
             { titulo: 'Como ele funciona', alvo: '#ctn-tipo', dentro: NOVO, texto: 'É o que decide o que a ficha acompanha: o saldo, o vencimento ou o prazo de entrega.' },
             { titulo: 'Início e fim', alvo: '#ctn-fim', dentro: NOVO, texto: 'O fim já com os aditivos. É por ele que saem os avisos.' },
             { titulo: 'Agora é com você', alvo: SALVAR, dentro: NOVO, texto: 'Depois de cadastrar, a ficha mostra o que falta: os itens, o fiscal e quanto já foi usado. ' + NAO_SALVA },
+          ] },
+          { slug: 'ctr-portal', titulo: 'Trazer do portal nacional', icone: 'building', versao: 1, requer: '[data-ctr="portal"]', soMostrar: true, passos: [
+            { titulo: 'Abra a janela', alvo: '[data-ctr="portal"]', texto: 'O número ao lado diz quantos contratos valem no portal e ainda não estão aqui.' },
+            { titulo: 'Confira', alvo: '#cpo', dentro: PN, texto: 'O nome é uma sugestão tirada do texto oficial: deixe como a equipe conhece. Veja também como cada contrato funciona.' },
+            { titulo: 'O que não interessa', texto: 'Desmarque para decidir depois, ou clique em **Não é para trazer** para ele sair da conta. Dá para voltar atrás no fim da lista.' },
+            { titulo: 'Os que já venceram', texto: 'O portal não mostra termo aditivo. Se um deles foi prorrogado, marque e diga até quando vai.' },
+            { titulo: 'Depois de trazer', texto: 'A ficha pergunta o que o portal não tem: o fiscal, quem paga e quanto já foi usado.' },
           ] },
           { slug: 'ctr-planilha', titulo: 'Trazer a planilha de contratos', icone: 'upload', versao: 1, requer: '[data-ctr="planilha"]', soMostrar: true, passos: [
             { titulo: 'Abra a janela', alvo: '[data-ctr="planilha"]', texto: 'Serve para trazer de uma vez os contratos que estão valendo.' },
