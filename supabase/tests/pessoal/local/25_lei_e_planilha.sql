@@ -2,8 +2,8 @@
 CREATE FUNCTION simb(c text) RETURNS jsonb LANGUAGE sql AS $$ SELECT x FROM jsonb_array_elements(pessoal_quadro()->'simbolos') x WHERE x->>'codigo' = c $$;
 
 -- ── a tabela ──
-SELECT eu(13), ok(jsonb_array_length(pessoal_quadro()->'simbolos') = 33 AND (SELECT count(*) FROM servidor_simbolos) = 33, 'os 13 símbolos de cargo, as 9 faixas do auxílio e as 11 funções de confiança, sem repetir ao aplicar de novo');
-SELECT ok(simb('CDAS-2')->>'valor' = '7167.93' AND simb('CDAS-2')->>'conferido' = 'false' AND simb('NES-1')->'valor' = 'null' AND simb('NES-1')->>'nota' LIKE '90%%' AND simb('ASE-6')->>'quem' = 'Secretário' AND simb('ASE-7')->>'quem' = 'Governo do Estado' AND simb('CDAE-3')->>'uso' = 'Diretoria' AND simb('FCPE-11')->>'valor' = '2500.00', 'nasce a conferir; o que a lei diz em porcentagem fica sem valor em reais');
+SELECT eu(13), ok(jsonb_array_length(pessoal_quadro()->'simbolos') = 33 AND (SELECT count(*) FROM servidor_simbolos) = 44, 'os 13 símbolos de cargo, as 9 faixas do auxílio e as 11 funções de confiança, sem repetir ao aplicar de novo');
+SELECT ok(simb('CDAS-2')->>'valor' = '7167.93' AND simb('CDAS-2')->>'conferido' = 'true' AND simb('CDAS-2')->>'fonte' LIKE 'Lei Complementar nº 528/2027%%' AND simb('NES-1')->'valor' = 'null' AND simb('NES-1')->>'nota' LIKE '90%%' AND simb('ASE-6')->>'quem' = 'Secretário' AND simb('ASE-7')->>'quem' = 'Governo do Estado' AND simb('CDAE-3')->>'uso' = 'Diretoria', 'conferida com a lei publicada; o que a lei diz em porcentagem fica sem valor em reais');
 SELECT eu(1), ok(simb('ASE-1') IS NOT NULL, 'a diretora lê a tabela'), recusa('SELECT pessoal_simbolos(''{"desde":"2027-01-06","linhas":[{"codigo":"ASE-1","valor":"1"}]}'')', 'e não muda', 'Só quem cuida');
 SELECT eu(13), recusa('SELECT pessoal_simbolos(''{"linhas":[{"codigo":"ASE-1","valor":"1"}]}'')', 'valor sem data', 'desde quando'), recusa('SELECT pessoal_simbolos(''{"desde":"2027-01-06","conferido":true,"linhas":[{"codigo":"ASE-1","valor":"1"}]}'')', 'conferido sem dizer a lei', 'qual lei'),
   recusa('SELECT pessoal_simbolos(''{"desde":"2027-01-06","linhas":[{"codigo":"CD 1/2","valor":"1"}]}'')', 'símbolo fora do formato', 'Confira o símbolo'), recusa('SELECT pessoal_simbolos(''{"desde":"2027-01-06","linhas":[{"codigo":"FG-1","valor":"1"}]}'')', 'símbolo novo sem nome', 'Diga o nome'),
@@ -14,7 +14,7 @@ SELECT pessoal_simbolos('{"desde":"2099-01-01","fonte":"Lei futura","linhas":[{"
 SELECT ok((_pes_simbolo('cdas-2', '2027-02-01')).valor = 7000 AND (_pes_simbolo('CDAS-2', '2099-06-01')).valor = 8000 AND (_pes_simbolo('CDAS-2', '2026-12-01')).valor = 7000 AND (_pes_simbolo('XX-1', '2027-02-01')).codigo IS NULL, 'reajuste vale na data dele; antes da lei, mostra o que vai valer');
 
 -- ── efetivo em cargo em comissão ──
-SELECT recusa(format('SELECT pessoal_funcao(%L)', jsonb_build_object('servidor', p(8), 'especie', 'comissao', 'nome', 'Assessor')), 'terceirizado em cargo em comissão', 'efetivo ou cedido'), recusa(format('SELECT pessoal_funcao(%L)', jsonb_build_object('servidor', p(4), 'especie', 'comissao')), 'cargo sem nome', 'o cargo'),
+SELECT recusa(format('SELECT pessoal_funcao(%L)', jsonb_build_object('servidor', p(8), 'especie', 'comissao', 'nome', 'Assessor')), 'terceirizado em cargo em comissão', 'empregado público ou cedido'), recusa(format('SELECT pessoal_funcao(%L)', jsonb_build_object('servidor', p(4), 'especie', 'comissao')), 'cargo sem nome', 'o cargo'),
   recusa(format('SELECT pessoal_funcao(%L)', jsonb_build_object('servidor', p(4), 'especie', 'bico')), 'espécie que não existe', 'Diga se é'), recusa(format('SELECT pessoal_funcao(%L)', jsonb_build_object('servidor', p(4), 'especie', 'comissao', 'nome', 'Assessor', 'recebe', 'tudo')), 'como recebe fora da lista', 'Como recebe');
 SELECT pessoal_funcao(jsonb_build_object('servidor', p(4), 'especie', 'comissao', 'nome', 'Assessora', 'simbolo', 'cdas-2', 'recebe', 'efetivo', 'valor', '123', 'desde', '2026-12-01'));
 SELECT ok(f->'vinculo'->>'tipo' = 'efetivo' AND f->'comissoes'->0->>'simbolo' = 'CDAS-2' AND f->'comissoes'->0->>'recebe' = 'efetivo' AND f->'comissoes'->0->'valor' = 'null' AND f->'comissoes'->0->'tabela' = 'null', 'continua efetivo, com o cargo ao lado, e o salário não é guardado nem mostrado') FROM pessoal_ficha(p(4)) f;
@@ -25,7 +25,7 @@ SELECT recusa(format('SELECT pessoal_funcao(%L)', jsonb_build_object('servidor',
 
 -- ── auxílio da lei ──
 SELECT pessoal_funcao(jsonb_build_object('servidor', p(4), 'especie', 'gratificacao', 'nome', 'qualquer', 'simbolo', 'ase-2', 'valor', '9999', 'portaria', 'Portaria nº 5/2027', 'desde', '2026-12-02'));
-SELECT ok(g->>'nome' = 'Auxílio de Serviço Especial' AND g->>'simbolo' = 'ASE-2' AND g->'valor' = 'null' AND g->'tabela' = '{"valor": 606.41, "conferido": false}', 'nome e valor vêm da tabela, com o aviso de que falta conferir') FROM (SELECT pessoal_ficha(p(4))->'gratificacoes'->0 AS g) z;
+SELECT ok(g->>'nome' = 'Auxílio de Serviço Especial' AND g->>'simbolo' = 'ASE-2' AND g->'valor' = 'null' AND g->'tabela' = '{"valor": 606.41, "conferido": true}', 'nome e valor vêm da tabela, já conferidos') FROM (SELECT pessoal_ficha(p(4))->'gratificacoes'->0 AS g) z;
 SELECT recusa(format('SELECT pessoal_funcao(%L)', jsonb_build_object('servidor', p(4), 'especie', 'gratificacao', 'simbolo', 'ASE-5')), 'duas faixas ao mesmo tempo', 'Já recebe o ASE-2');
 SELECT pessoal_funcao(jsonb_build_object('servidor', p(4), 'especie', 'gratificacao', 'nome', 'Insalubridade', 'valor', '200'));
 SELECT ok(pessoal_funcao(jsonb_build_object('servidor', p(4), 'especie', 'gratificacao', 'simbolo', 'FCPE-3')) IS NOT NULL, 'auxílio e função de confiança podem andar juntos'); DELETE FROM servidor_funcoes WHERE simbolo = 'FCPE-3';

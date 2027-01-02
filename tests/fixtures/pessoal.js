@@ -3,7 +3,8 @@ const B = require('./banco-falso.js')
 const DADOS = require('./pessoal.json')
 const copia = x => JSON.parse(JSON.stringify(x))
 // visao: admin (Super Admin) | digep (quem cuida) | diretora
-const tab = (visao = 'admin') => ({ v: [copia(DADOS[visao])], perms: [{ chave: 'pessoal', nivel: visao === 'diretora' ? 'visualizar' : 'editar' }, { chave: 'organograma', nivel: 'visualizar' }] })
+// simbolos: troca linhas da tabela da lei (s => campos novos, ou nada)
+const tab = (visao = 'admin', simbolos) => { const v = copia(DADOS[visao]); if (simbolos) v.quadro.simbolos.forEach(s => Object.assign(s, simbolos(s))); return ({ v: [v], perms: [{ chave: 'pessoal', nivel: visao === 'diretora' ? 'visualizar' : 'editar' }, { chave: 'organograma', nivel: 'visualizar' }] }) }
 const rpc = T => {
   const v = T.v[0], pessoa = id => v.quadro.pessoas.find(p => p.id === id || p.usuario_id === id), ficha = id => { const p = pessoa(id); return p && v.fichas[p.id] }
   return {
@@ -24,5 +25,5 @@ const rpc = T => {
     servidor_foto: () => null, servidor_conta: () => null, admin_atualizar_foto_usuario: a => a.p_url,
   }
 }
-const abrir = (page, { visao = 'admin', busca = '', minha, ...op } = {}) => B.abrir(page, 'quadro-pessoal', { rpc, fontes: { minhas_permissoes: 'perms' }, perfil: visao === 'admin' ? 'super_admin' : visao === 'diretora' ? 'gestor' : 'tecnico', busca, ...op, tab: { ...tab(visao), ...op.tab } })
+const abrir = (page, { visao = 'admin', busca = '', minha, simbolos, ...op } = {}) => B.abrir(page, 'quadro-pessoal', { rpc, fontes: { minhas_permissoes: 'perms' }, perfil: visao === 'admin' ? 'super_admin' : visao === 'diretora' ? 'gestor' : 'tecnico', busca, ...op, tab: { ...tab(visao, simbolos), ...op.tab } })
 module.exports = { ...B, DADOS, abrir, abrir2: B.abrir, rpc, tab }

@@ -59,7 +59,7 @@ function srvLerContratos(linhas, i) {
   return r
 }
 // O que está escrito na coluna Vínculo → o tipo do cadastro. Não reconheceu: null, e a pessoa entra sem o vínculo.
-const SRV_VINCULOS = [['comissionado', /comiss/], ['terceirizado', /terceir/], ['cedido', /cedid|disposicao|requisit/], ['temporario', /temporari|seletivo|provisori/], ['estagiario', /estagi/], ['bolsista', /bolsi|consult/], ['efetivo', /efetiv|estatut|concurs|quadro permanente/], ['outro', /volunt|outro/]]
+const SRV_VINCULOS = [['comissionado', /comiss/], ['terceirizado', /terceir/], ['cedido', /cedid|disposicao|requisit/], ['temporario', /temporari|seletivo|provisori/], ['empregado', /empreg\w* publ|celetista/], ['estagiario', /estagi/], ['bolsista', /bolsi|consult/], ['efetivo', /efetiv|estatut|concurs|quadro permanente/], ['outro', /volunt|outro/]]
 const srvVinculo = t => { const x = _srvLimpa(t), a = x && SRV_VINCULOS.find(([, r]) => r.test(x)); return a ? a[0] : null }
 // Data do Excel, dd/mm/aaaa ou aaaa-mm-dd → aaaa-mm-dd
 function srvData(v) {
