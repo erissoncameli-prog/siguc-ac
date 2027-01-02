@@ -5,8 +5,8 @@
 
 ## Estado atual — 02/01/2027
 
-- **Contratos, etapa 2 (02/01, pronta no ramo `claude/funny-edison-qq40j7`, esperando o "sim" do dono)**: lista com vigência e saldo, ficha, itens, entregas com foto ou nota, gestor e fiscal, avisos e planilha. Regra no `CLAUDE.md`; decisões em
-  `docs/projetos/plano.md`. O contrato de terceirização do Quadro de pessoal é o mesmo registro. **Migration 484 NÃO aplicada.** Ao publicar: primeiro a migration, depois a `main`. Nenhum app de campo muda de versão.
+- **Contratos, etapa 2 (no ar em 02/01, com o "sim" do dono)**: lista com vigência e saldo, ficha, itens, entregas com foto ou nota, gestor e fiscal, avisos e planilha. Regra no `CLAUDE.md`; decisões em
+  `docs/projetos/plano.md`. O contrato de terceirização do Quadro de pessoal é o mesmo registro. Migration 484 aplicada e conferida em produção (o ensaio rodou antes numa transação desfeita). Nenhum app de campo mudou de versão. Próxima: etapa 3 (recebimento, pagamento, aditivo), só quando o dono pedir.
   **Só o dono pode**: dizer quem cuida dos contratos (uma ou duas pessoas) e enviar a planilha pela tela.
 - **Vídeo de apresentação do Sigabio (02/01, no ramo)**: 4 minutos, 16 cenas, com a voz do dono (decisão dele). Roteiro no documento (aba "Roteiro de 4 minutos"); código e como refazer em `scripts/filme-sigabio/README.md`.
   Voz gravada em 02/01 (2.403 créditos). Três versões: horizontal e vertical de 4 minutos e resumida de 150 segundos, entregues na conversa. Vídeo, voz e telas não ficam no repositório. **Falta o dono** ouvir a pronúncia e dizer o que corrigir.
