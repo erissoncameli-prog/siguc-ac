@@ -31,8 +31,9 @@ const semErro = page => expect(page.__erros).toEqual([])
 
 test.describe('Regras', () => {
   test('banco, textos e tela têm os mesmos passos, na mesma ordem', () => {
-    const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/480_roteiro_etapa3.sql'), 'utf8'), cat = sql.slice(sql.indexOf('FUNCTION _rot_catalogo'), sql.indexOf('FUNCTION _rot_pode'))
-    const l = [...cat.matchAll(/\('([a-z-]+)', (\d+), '([a-z-]+)', (true|false), (NULL|'[a-z-]+')\)/g)].map(m => ({ passo: m[1], ordem: +m[2], quem: m[3], depende: m[5].replace(/'/g, '') }))
+    // A 480 tem o catálogo inteiro; as seguintes só acrescentam linhas, trocando o trecho da função (lá a aspa vem dobrada)
+    const dir = path.join(__dirname, '../supabase/migrations'), sql = fs.readdirSync(dir).filter(f => parseInt(f) >= 480).sort().map(f => fs.readFileSync(path.join(dir, f), 'utf8')).map((t, i) => i ? t.replace(/''/g, "'") : t).join('\n')
+    const l = [...sql.matchAll(/\('([a-z-]+)', (\d+), '([a-z-]+)', (true|false), (NULL|'[a-z-]+')\)/g)].map(m => ({ passo: m[1], ordem: +m[2], quem: m[3], depende: m[5].replace(/'/g, '') })).sort((a, b) => a.ordem - b.ordem)
     expect(l.map(p => p.passo)).toEqual(Object.keys(ROT_PASSOS)); expect(l.map(p => p.ordem)).toEqual([...l.map(p => p.ordem)].sort((a, b) => a - b))
     for (const p of l) { expect(ROT_GRUPO[p.quem], p.passo).toBeTruthy(); if (p.quem !== 'todos') expect(sql, p.passo).toContain(`WHEN '${p.passo}' THEN`); if (p.depende !== 'NULL') expect(l.findIndex(x => x.passo === p.depende)).toBeLessThan(l.indexOf(p)) }
     const tela = fs.readFileSync(path.join(__dirname, '../js/roteiro-tela.js'), 'utf8'), fazer = tela.slice(tela.indexOf('const ROT_FAZER'), tela.indexOf('// ── Página'))
@@ -173,6 +174,15 @@ test.describe('Quem vê e onde aparece', () => {
     await roteiro(page, { tela: 'frota-administrar', x: { feitos: feitos(...SUPER) } }); await expect(page.locator('#rot-faixa')).toContainText('Frota: faltam 4 cadastros para usar tudo.'); await page.locator('#fa-tab-contratos').click(); await expect(page.locator('#fa-tab-contratos')).toHaveAttribute('aria-selected', 'true')
     await page.locator('#rot-faixa button').click(); await expect(page.locator('#rot-faixa')).toHaveCount(0)
   })
+  test('passo pausado: ninguém é cobrado, o motivo aparece e o Super Admin volta a perguntar', async ({ page }) => {
+    const x = { feitos: [{ passo: 'chefias', como: 'pausado', motivo: 'Espera as portarias.', em: '2026-12-15T12:00:00Z' }] }
+    await roteiro(page, { x }); await expect(passo(page, 'chefias')).toHaveCount(0); await expect(page.locator('.rot-frase b')).toHaveText('1 de 37')   // sai do total, e não entra nos feitos
+    await expect(page.locator('.rot-feitos:not(.rot-pausados) summary')).toHaveText('Feitos (1)'); const r = JSON.parse(await page.evaluate(() => localStorage.getItem('siguc_roteiro'))); expect([r.feitos, r.abertos + r.feitos === r.total]).toEqual([1, true])
+    await page.locator('.rot-pausados summary').click(); await expect(page.locator('.rot-pausados')).toContainText('Espera as portarias. Pausado em 15/12/2026.')
+    await page.getByRole('button', { name: 'Perguntar de novo: Chefia dos outros setores' }).click(); await expect(passo(page, 'chefias')).toHaveAttribute('aria-current', 'true'); await expect(page.locator('.rot-pausados')).toHaveCount(0); semErro(page)
+    const t = { eu: [{ super: false, quem: ['frota'] }], feitos: [{ passo: 'fonte', como: 'pausado', motivo: 'Espera o edital.', em: '2026-12-15T12:00:00Z' }] }
+    await roteiro(page, { x: t }); await page.locator('.rot-pausados summary').click(); await expect(page.locator('.rot-pausados')).toContainText('Espera o edital.'); await expect(page.locator('.rot-pausados button')).toHaveCount(0)
+  })
   test('veio do roteiro: a faixa leva de volta', async ({ page }) => { await roteiro(page, { tela: 'chamados', busca: '?roteiro=1', x: { feitos: feitos('chefia-ti') } }); await expect(page.locator('#rot-faixa')).toContainText('Você veio de Primeiros cadastros'); await expect(page.locator('#rot-faixa a')).toHaveText('Voltar ao roteiro') })
   test('banco fora do ar: a tela diz, e as outras seguem sem aviso', async ({ page }) => {
     await roteiro(page, { erros: { roteiro_passos: 'roteiro: fora do ar' } }); await expect(page.locator('#rot .alert')).toContainText('Não foi possível ver o que falta. Atualize a página. fora do ar')
@@ -181,8 +191,8 @@ test.describe('Quem vê e onde aparece', () => {
 })
 
 for (const tema of ['claro', 'escuro']) for (const largura of [1366, 768, 320]) test(`aparência ${tema} ${largura}px: contraste, largura e alvo de toque`, async ({ page }) => {
-  await roteiro(page, { tema, largura, x: { gente: [{ quem: 'ti', id: ID(3), nome: 'Bruno Reis' }], feitos: [{ passo: 'servidores', como: 'nao_se_aplica', motivo: 'Teste', por: 'Pessoa', em: '2026-12-10T12:00:00Z' }] } })
-  await page.locator('.rot-feitos summary').click()
+  await roteiro(page, { tema, largura, x: { gente: [{ quem: 'ti', id: ID(3), nome: 'Bruno Reis' }], feitos: [{ passo: 'servidores', como: 'nao_se_aplica', motivo: 'Teste', por: 'Pessoa', em: '2026-12-10T12:00:00Z' }, { passo: 'chefias', como: 'pausado', motivo: 'Espera as portarias.', em: '2026-12-15T12:00:00Z' }] } })
+  for (const d of await page.locator('.rot-feitos summary').all()) await d.click()
   for (const k of ['setor', 'chefia-transporte', 'veiculo', 'compras', 'vida-util', 'expediente']) {
     await passo(page, k).click(); await page.locator('#rot-passo .rot-acoes').waitFor(); const m = page.locator('.rot-mais summary'); if (await m.count()) await m.click(); await page.waitForTimeout(280)
     expect.soft(await textosRuins(page, '.fade-in *:not(:disabled, :disabled *)'), k).toEqual([]); expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${k} rola de lado`).toBeLessThanOrEqual(0)

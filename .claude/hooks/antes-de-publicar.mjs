@@ -8,7 +8,9 @@ import { pathToFileURL } from 'node:url'
 
 // O comando envia para a main? `ramo` = o ramo aberto agora
 export function vaiParaMain(comando, ramo) {
-  const c = String(comando || '').replace(/\\\r?\n/g, ' ')
+  // Texto citado não é envio: tira o corpo dos heredocs e as frases entre aspas (mensagem de commit, teste). O ramo entre aspas fica.
+  const c = String(comando || '').replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?\n[ \t]*\2(?=\s|$)/g, ' $3\n').replace(/\\\r?\n/g, ' ')
+    .replace(/'[^']*'|"(?:[^"\\]|\\.)*"/g, q => /\s/.test(q) ? 'X' : q)
   if (/\bgh\s+pr\s+merge\b/.test(c) || /\bgh\s+api\b[^|;&\n]*(\/pulls\/\d+\/merge\b|\/merges\b)/.test(c)) return true
   for (const [, resto] of c.matchAll(/\bgit\b(?:\s+-{1,2}\S+(?:[ =](?!push\b)[^\s-]\S*)?)*\s+push\b([^|;&\n]*)/g)) {
     const p = resto.replace(/\d?>\S*/g, ' ').replace(/['"]/g, '').trim().split(/\s+/).filter(Boolean)

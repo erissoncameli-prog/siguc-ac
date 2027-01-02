@@ -4042,6 +4042,7 @@ caracteres, com a versão legível em comentário ao lado
   completo só roda no CI.
 
 ## Regras de desenvolvimento
+- FUNÇÃO NOVA: antes de pedir o "sim" do dono, chamar o agente `primeiros-cadastros` — ver "Regra do sistema — Primeiros cadastros".
 - VERSIONAMENTO: a cada implementação concluída, subir a versão do cache
   do(s) app(s) afetado(s) em `pwa/sw.js` (vN → vN+1) — ver seção
   "Versionamento" acima.
@@ -6692,7 +6693,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`), `-planilha.js` (`srv`) e `-relatorio.js` (`prl`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-035.
 - Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (220) e `tests/pessoal.test.js` (61). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
 
-## Regra do sistema — Primeiros cadastros (migrations 476, 479 e 480, 31/12/2026)
+## Regra do sistema — Primeiros cadastros (migrations 476, 479, 480 e 485, 02/01/2027)
 O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.
 - **Feito é o que o dado diz, nunca a pessoa.** A conta de cada passo é `_rot_conta`, e quem pode fazer é `_rot_pode`, que usa a regra do próprio módulo; a tela só desenha o que `roteiro_passos()` devolve.
   Terminou uma vez, fica em `roteiro_feitos` e não volta a ser perguntado, mesmo que o cadastro fique vazio depois (decisão do dono).
@@ -6710,7 +6711,15 @@ O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some q
 - Passo que ainda não tem utilidade volta `oculto` e não é perguntado (relatório dos rios sem leitura das estações).
 - Quem recebe o relatório dos rios fica em `rh_relatorio_emails` (fechada), nunca em `config_sistema`. Prazos da norma de pesquisa mudam só por `pesq_prazo_conferir`.
 - **A produção é Postgres 17, o teste local é 16**: `record` esvaziado com `NULL` e lido depois passa no 16 e quebra no 17. Usar variáveis simples; toda migration com função passa pelo caminho real em produção, em transação desfeita, antes da `main`.
-- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (119), `tests/roteiro.test.js` (30), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
+- **Pausar uma pergunta** (o dono mandou esperar) = linha em `roteiro_feitos` com `como = 'pausado'` e o motivo, por migration. Ninguém é cobrado, nem no sino, e o Super Admin volta a perguntar com um clique. As
+  chefias estão assim desde 02/01/2027, até saírem as portarias.
+- **Agente `primeiros-cadastros`** (`.claude/agents/primeiros-cadastros.md`; decisões do dono em `docs/roteiro/agente.md`): **chamar antes de pedir o "sim" do dono** em toda entrega que crie ou mude módulo, tabela, tela de cadastro ou regra de quem
+  pode o quê, e quando uma decisão dele mudar o que se cobra das pessoas. Ele decide (pergunta, aviso no sino, nada ou pendente), ajusta, testa e anota em `docs/roteiro/decisoes.json`. **Nunca publica**: o ajuste vai no mesmo "sim" da entrega.
+  - Sessão aberta antes de o arquivo existir não acha o agente pelo nome: usar `general-purpose` com "leia e siga `.claude/agents/primeiros-cadastros.md`".
+  - **A trava recusa**: módulo ou tabela nova sem decisão não vai para a `main` (`.claude/hooks/antes-de-publicar.mjs`, antes do envio; `scripts/guardrails.sh`, item 10, no GitHub). Coluna nova não trava, mas aparece em
+    `node scripts/roteiro-decisoes.js --lista`. Nunca pôr uma decisão só para passar: o motivo é lido na ronda.
+  - Sem API paga: o agente roda dentro da sessão, e a trava é um script comum.
+- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (129), `tests/roteiro-decisoes.test.js` (17), `tests/roteiro.test.js` (31), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

@@ -1,0 +1,38 @@
+# Agente dos Primeiros cadastros
+
+Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça o ajuste necessário nos cadastros iniciais. Proposta aprovada no mesmo dia, "com as opções recomendadas".
+
+**Por que existe**: nos dois dias depois de o roteiro ficar pronto, entraram no ar três módulos (Projetos, Quadro de pessoal e Contratos) e nenhum criou pergunta no roteiro.
+
+| Etapa | O que entrega | Situação |
+|---|---|---|
+| 1 | O agente, a lista de decisões, a trava e a pausa das chefias | pronta; espera o "sim" para ir ao ar |
+| 2 | Primeiro trabalho do agente: as perguntas de Contratos, Projetos e Quadro de pessoal | |
+| 3 | A ronda de segunda-feira | |
+
+## Decisões do dono
+
+1. O agente prepara tudo e espera o "sim". Nunca publica sozinho.
+2. A trava recusa o envio para o site, não só avisa.
+3. A ronda é semanal, às segundas-feiras, só numa das contas.
+4. A cobrança das chefias fica pausada até saírem as portarias. As perguntas "quem chefia o transporte" e "quem chefia a TI" continuam, porque sem elas a Frota e os Chamados ficam só com o Super Admin.
+5. Sem API paga: o agente roda dentro da sessão do Claude e gasta o limite do plano. As revisões por IA do GitHub continuam desligadas.
+
+## As peças
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| Agente | `.claude/agents/primeiros-cadastros.md` | decide, ajusta o roteiro, testa e anota |
+| Decisões | `docs/roteiro/decisoes.json` | uma linha por módulo ou tabela nova: `passo`, `aviso`, `nada` ou `pendente`, com o motivo |
+| Conferência | `scripts/roteiro-decisoes.js` | compara a lista com o que as migrations criam desde a 481 |
+| Trava no envio | `.claude/hooks/antes-de-publicar.mjs` | recusa o envio para a `main` sem decisão; ramo de trabalho passa |
+| Trava no GitHub | `scripts/guardrails.sh`, item 10 | a segunda conferência, para quem enviar por outro caminho |
+| Pausa | migration 485 | `roteiro_feitos.como = 'pausado'`, com o motivo |
+
+- A conferência também acusa migration que apague ou renomeie algo numa tabela que o roteiro lê (`muda:<tabela>`): isso derrubaria a tela de Primeiros cadastros de todos.
+- Coluna nova não trava, mas aparece na lista: "quem responde por cada projeto" nasceu como coluna.
+- Conferência com defeito não segura o trabalho no computador; o GitHub confere de novo.
+
+## Testes
+
+`tests/roteiro-decisoes.test.js` (a conferência e as duas travas), `tests/roteiro.test.js` (a pausa na tela) e `bash supabase/tests/roteiro/local/rodar.sh` (a pausa no banco).

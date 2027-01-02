@@ -29,7 +29,7 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 | Quem chefia o transporte | Super Admin | sim | a unidade dona da Frota tem titular que não é só de consulta |
 | Quem chefia a TI | Super Admin | sim | o mesmo, na dona dos Chamados |
 | Quem cuida do patrimônio | Super Admin | sim | alguém além do Super Admin edita o Patrimônio |
-| Chefia dos outros setores | Super Admin | | nenhum cargo de chefia vago |
+| Chefia dos outros setores | Super Admin | | nenhum cargo de chefia vago ; **pausada** em 02/01/2027, até saírem as portarias |
 | Servidores sem conta | Super Admin | | há pelo menos um cadastrado, sem contar quem tem conta (482); é no Quadro de pessoal |
 | Fonte de recurso | Transporte | sim | há uma ativa |
 | Contrato de combustível | Transporte | sim | há um ativo (depois da fonte) |
@@ -117,7 +117,9 @@ Rotina diária `renovacoes_rotina()` (cron `renovacoes-diario`, 5h47 no Acre). A
 
 ## Passo novo
 
-1. Linha em `_rot_catalogo`, conta em `_rot_conta` e, se for outro grupo de pessoas, `_rot_pode`, em migration nova.
+Quem decide e faz é o agente `primeiros-cadastros` (`docs/roteiro/agente.md`). Os lugares:
+
+1. Linha em `_rot_catalogo`, conta em `_rot_conta` e, se for outro grupo de pessoas, `_rot_pode`, em migration nova. Troque só o trecho, a partir do que está no banco: a 482 e a 483 mudaram pedaços dessas funções.
 2. Texto em `ROT_PASSOS` (`js/roteiro.js`) e o que a tela faz em `ROT_FAZER` (`js/roteiro-tela.js` ou `js/roteiro-setores.js`).
 3. O teste compara as três listas e reprova se faltar uma.
 
