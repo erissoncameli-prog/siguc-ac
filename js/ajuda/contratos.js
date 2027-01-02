@@ -2,6 +2,7 @@
 ;(function () {
   const { ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
   const FICHA = ficha('ctr'), NOVO = nova('ctr', '#ctn-numero'), PL = { abrir: '[data-ctr="planilha"]', janela: '#ctp-arq', fechar: '.imt-janela .modal-close' }
+  const SI = { abrir: '[data-ctr="sicaf"]', janela: '#cts-arq', fechar: '.imt-janela .modal-close' }
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
   SigucAjuda.registrar({
@@ -9,27 +10,50 @@
       'gestor-contrato': { nome: 'Gestor e fiscal', texto: 'O **fiscal** confere no dia a dia se o que foi contratado chegou. O **gestor** cuida do contrato como um todo: prazo, prorrogação, problemas com a empresa. Os dois são indicados por portaria.' },
       'saldo-contrato': { nome: 'Saldo', texto: 'O que foi contratado menos o que já chegou. Cai sozinho quando o fiscal registra uma entrega.' },
       'termo-aditivo': { nome: 'Termo aditivo', texto: 'O documento que muda o contrato: prazo, quantidade ou valor. Para prorrogar, precisa ser assinado **antes** de o contrato vencer.' },
+      'empenho': { nome: 'Empenho', texto: 'A reserva do dinheiro no orçamento para pagar o contrato. Tem 10 números e o ano. É por ele que o Sigabio sabe de que contrato é cada pagamento do SICAF.' },
+      'limite-aditivo': { nome: 'Limite do aditivo', texto: 'Pela lei, o contrato pode crescer ou encolher até **25%** do valor inicial. Na reforma, o acréscimo vai a 50%. O período novo de uma prorrogação não entra nessa conta.' },
     },
     telas: {
       'contratos': {
         titulo: 'Contratos', escopo: 'contratos-mesa',
         resumo: 'Todos os contratos da Secretaria, da água mineral às grandes compras: quanto resta, quando vence e quem cuida.',
         partes: [
-          { titulo: 'A lista', alvo: '#ctr-grupos', texto: 'Vem primeiro o que pede atenção: vencido, entrega atrasada, saldo acabando, perto de vencer e sem fiscal.' },
+          { titulo: 'A lista', alvo: '#ctr-grupos', texto: 'Vem primeiro o que pede atenção: vencido, entrega atrasada, problema fora do prazo, saldo acabando, perto de vencer, sem fiscal e mês por conferir.' },
           { titulo: 'A ficha', alvo: '#ctr-ficha', dentro: FICHA, texto: 'O alto diz o que fazer agora. Embaixo, o tempo do contrato e o saldo de cada item.' },
           { titulo: 'Três jeitos de contrato', texto: '**Vai sendo usado**: água, papel, combustível. **Todo mês**: limpeza, internet, aluguel. **Entrega única**: veículo, obra, estudo.' },
+          { titulo: 'Mês a mês', texto: 'No contrato de todo mês, o fiscal diz se o serviço foi feito em cada mês que acaba, com o valor a pagar. O Sigabio cobra a partir do mês em que o contrato entrou aqui.' },
+          { titulo: 'Recebido e pago', texto: 'O recebido sai das entregas e dos meses conferidos. O pago vem do relatório do **SICAF**, pelo empenho, ou é registrado à mão. Quando falta informação de um dos lados, a ficha diz o que falta em vez de comparar.' },
+          { titulo: 'Problemas', texto: 'Atraso, qualidade, pessoal que faltou: fica registrado com a providência e o prazo. Nada se apaga: resolve-se ou anula-se, com motivo.' },
           { titulo: 'Quando o saldo acaba', texto: 'A previsão usa o ritmo desde o início do contrato e aparece depois de 30 dias. Quando ele entrou aqui já em andamento, é preciso dizer quanto já tinha sido usado.' },
-          { titulo: 'Os avisos', texto: 'Gestor, fiscal e quem cuida dos contratos recebem no **sino**: 120, 60 e 30 dias antes de vencer, quando o saldo vai acabar antes da hora e quando a entrega atrasa.' },
+          { titulo: 'Os avisos', texto: 'Gestor, fiscal e quem cuida dos contratos recebem no **sino**: 120, 60 e 30 dias antes de vencer, quando o saldo vai acabar antes da hora, quando a entrega atrasa, quando um mês fica sem conferência e quando vence o prazo de um problema.' },
           { titulo: 'Terceirização', texto: 'É o mesmo contrato do **Quadro de pessoal**: mudou a data num lado, muda no outro. Postos, salário e custo ficam só lá.' },
           { titulo: 'Quem vê o quê', texto: 'Toda a equipe vê a lista, a vigência e o saldo. Valores, entregas e documentos, só o gestor, o fiscal, o setor do contrato, quem cuida do projeto que paga, quem cuida dos contratos e a chefia.' },
         ],
-        palavras: ['gestor-contrato', 'saldo-contrato', 'termo-aditivo'],
+        palavras: ['gestor-contrato', 'saldo-contrato', 'termo-aditivo', 'limite-aditivo', 'empenho'],
         guias: [
-          { slug: 'ctr-entrega', titulo: 'Registrar o que chegou', icone: 'check', versao: 1, soMostrar: true, passos: [
+          { slug: 'ctr-entrega', titulo: 'Registrar o que chegou', icone: 'check', versao: 2, soMostrar: true, passos: [
             { titulo: 'Abra o contrato', alvo: '#ctr-grupos', texto: 'Procure pelo nome da empresa ou do que foi comprado. Em **Filtros**, marque **Sou gestor ou fiscal** para ver só os seus.' },
             { titulo: 'Registre', alvo: '#ctr-ficha', dentro: FICHA, texto: 'Clique em **Registrar entrega**. Diga quando chegou e quanto de cada item. Dá para juntar a foto ou a nota fiscal.' },
-            { titulo: 'O saldo muda na hora', alvo: '#ctr-ficha .ctr-itens', dentro: FICHA, texto: 'Mais do que resta não entra: se o contrato cresceu, quem cuida dos contratos corrige o item antes.' },
+            { titulo: 'O saldo muda na hora', alvo: '#ctr-ficha .ctr-itens', dentro: FICHA, texto: 'Mais do que resta não entra: se o contrato cresceu, quem cuida dos contratos registra o termo antes.' },
             { titulo: 'Errou?', texto: 'Em **Entregas**, clique em **Anular** e diga por quê. A quantidade volta para o saldo, e a entrega continua na lista, riscada.' },
+          ] },
+          { slug: 'ctr-mes', titulo: 'Conferir o mês', icone: 'calendar', versao: 1, soMostrar: true, passos: [
+            { titulo: 'Abra o contrato', alvo: '#ctr-grupos', texto: 'Os que esperam por você ficam em **Mês por conferir**. O sino também avisa no começo do mês.' },
+            { titulo: 'Diga se foi feito', alvo: '#ctr-ficha', dentro: FICHA, texto: 'Em **Mês a mês**, clique em **Conferir**. Escolha se o serviço foi feito por completo, com alguma falta ou não foi feito, e o valor a pagar.' },
+            { titulo: 'Se faltou algo', texto: 'Conte o que faltou e desconte do valor. Se a empresa precisa resolver, registre também em **Problemas**, com prazo.' },
+            { titulo: 'Errou?', texto: 'Clique em **Corrigir** e diga por quê. A conferência de antes fica guardada.' },
+          ] },
+          { slug: 'ctr-termo', titulo: 'Prorrogar ou aumentar um contrato', icone: 'edit', versao: 1, requer: '[data-cad-novo="ctr"]', soMostrar: true, passos: [
+            { titulo: 'Decida a tempo', alvo: '#ctr-ficha', dentro: FICHA, texto: 'A 120 dias do fim, a ficha pergunta: prorrogar, fazer nova compra ou deixar acabar.' },
+            { titulo: 'Os passos', texto: 'Ao escolher prorrogar, aparecem os seis passos que a lei pede. Marque cada um com o número do documento.' },
+            { titulo: 'Registre o termo', texto: 'Com o termo assinado, clique em **Registrar termo** e diga o que ele muda: prazo, quantidade, valor ou reajuste. O contrato muda na hora.' },
+            { titulo: 'O limite', texto: 'A ficha mostra até onde o contrato pode ir. Passou do limite, o Sigabio pede a justificativa, com o parecer.' },
+          ] },
+          { slug: 'ctr-sicaf', titulo: 'Trazer os pagamentos do SICAF', icone: 'file-text', versao: 1, requer: '[data-ctr="sicaf"]', soMostrar: true, passos: [
+            { titulo: 'Abra a janela', alvo: '[data-ctr="sicaf"]', texto: 'Serve para trazer de uma vez o que foi pago em todos os contratos.' },
+            { titulo: 'O relatório', alvo: '.ctp-arq', dentro: SI, texto: 'Emita no SICAF o **Pagamentos de Empenhos**, em PDF, um por fonte de recurso. Ele é lido no seu computador.' },
+            { titulo: 'Confira o contrato', texto: 'O que já está ligado entra sozinho. Quando o nome da empresa é parecido, o Sigabio sugere o contrato: confira antes de gravar.' },
+            { titulo: 'Pode repetir', texto: 'Ler um relatório mais novo só acrescenta o que mudou. Diárias e quem não tem contrato não são guardados.' },
           ] },
           { slug: 'ctr-novo', titulo: 'Cadastrar um contrato', icone: 'plus', versao: 1, requer: '[data-cad-novo="ctr"]', passos: [
             { titulo: 'Abra o cadastro', alvo: '[data-cad-novo="ctr"]', acao: 'clique', texto: 'O número e a empresa bastam para começar.', faca: 'clique em **Novo contrato**.' },

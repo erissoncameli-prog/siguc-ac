@@ -76,12 +76,17 @@
     },
     {
      "acaba": null,
+     "empenhos": [
+      "9900010801/2026"
+     ],
      "empresa": "Limpa Exemplo Serviços",
      "encerrado_em": null,
      "entrega_ate": null,
+     "faltas": [],
      "fim": "2027-02-12",
      "fiscais": [
-      "Ivo Infraestrutura"
+      "Ivo Infraestrutura",
+      "Fábio Fiscal"
      ],
      "gestores": [
       "Gilda Sem Conta"
@@ -89,10 +94,22 @@
      "id": "00000000-0000-4000-8000-000000000002",
      "inicio": "2025-02-13",
      "itens": 0,
+     "mes_falta": "2026-12-01",
+     "meses_falta": 1,
+     "meu": true,
      "numero": "002/2025",
      "objeto": "Limpeza e conservação da sede",
-     "papel": "resumo",
+     "papel": "cuida",
      "pct": null,
+     "problema_prazo": "2027-01-15",
+     "problemas": 1,
+     "prorroga": {
+      "decisao": "prorrogar",
+      "faltam": 4
+     },
+     "quem_paga": [
+      "sema"
+     ],
      "sem_usado": 0,
      "setor": null,
      "terceirizado": true,
@@ -103,6 +120,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Papelaria Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -119,11 +137,16 @@
      "id": "00000000-0000-4000-8000-000000000005",
      "inicio": "2026-03-01",
      "itens": 2,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": true,
      "numero": "021/2026",
      "objeto": "Material de expediente",
      "papel": "cuida",
      "pct": 0.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -137,6 +160,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Veículos Exemplo S.A.",
      "encerrado_em": null,
      "entrega_ate": "2026-12-28",
@@ -151,11 +175,16 @@
      "id": "00000000-0000-4000-8000-000000000006",
      "inicio": "2026-10-09",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": true,
      "numero": "031/2026",
      "objeto": "Caminhonete 4x4, cabine dupla",
      "papel": "cuida",
      "pct": 0.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "asl-fase-2"
      ],
@@ -208,6 +237,7 @@
       "em": "2027-02-18",
       "item": "Galão de 20 litros"
      },
+     "empenhos": [],
      "empresa": "Águas do Exemplo Ltda.",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -222,11 +252,16 @@
      "id": "00000000-0000-4000-8000-000000000004",
      "inicio": "2026-07-01",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": true,
      "numero": "010/2026",
      "objeto": "Água mineral em galões de 20 litros",
      "papel": "cuida",
      "pct": 80.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -278,6 +313,48 @@
      "nome": "Fundo Clima"
     }
    ],
+   "regras": [
+    {
+     "codigo": "cresce",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto o contrato pode crescer, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "cresce_reforma",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode crescer na reforma de prédio ou equipamento, em %",
+     "por": null,
+     "valor": 50.0
+    },
+    {
+     "codigo": "encolhe",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode encolher, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "anos",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 107",
+     "nome": "Tempo máximo de serviço ou fornecimento contínuo, em anos",
+     "por": null,
+     "valor": 10.0
+    },
+    {
+     "codigo": "anos_8666",
+     "conferido_em": null,
+     "fonte": "Lei 8.666/1993, art. 57",
+     "nome": "Tempo máximo na lei antiga, em anos",
+     "por": null,
+     "valor": 5.0
+    }
+   ],
    "setores": null
   },
   "fichas": {
@@ -312,35 +389,343 @@
    },
    "00000000-0000-4000-8000-000000000002": {
     "acaba": null,
+    "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
+    "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": 216000.0,
+     "inteiro": false,
+     "pago": 378000.0,
+     "pago_antes": 342000.0,
+     "recebido": 35100.0,
+     "sabe_antes": true
+    },
+    "empenhado": [
+     {
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000030",
+      "paga": "sema",
+      "pago": 36000.0,
+      "valor": 216000.0
+     }
+    ],
+    "empenhos": [
+     "9900010801/2026"
+    ],
     "empresa": "Limpa Exemplo Serviços",
     "encerrado_em": null,
     "entrega_ate": null,
+    "entregas": [],
+    "equipe": {
+     "abre": false,
+     "pessoas": 0
+    },
+    "faltas": [],
     "fim": "2027-02-12",
     "fiscais": [
-     "Ivo Infraestrutura"
+     "Ivo Infraestrutura",
+     "Fábio Fiscal"
     ],
+    "fonte": null,
     "gestores": [
      "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cumpriu na prorrogação: aceite da empresa, Ofício 12/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cumpriu na prorrogação: previsão no edital ou no contrato, Cláusula 5ª"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "começou a prorrogação (fim em 12/02/2027)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "registrou o pagamento de 15/11/2026, R$ 18.000,00, nota 210"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "leu o SICAF até 20/12/2026: 2 pagamentos novos ou corrigidos, R$ 36.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "mudou o já pago até 30/09/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "ligou o empenho 9900010801/2026, de R$ 216.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "resolveu o problema de 09/11/2026: A empresa mandou substituta e descontou os dias."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou um problema de 15/12/2026: Falta a guia do FGTS de novembro."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou um problema de 09/11/2026: Uma servente faltou por cinco dias e não houve substituição."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "conferiu novembro de 2026: feito com ressalva, R$ 17.100,00, nota 231. Faltou uma pessoa por cinco dias."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "conferiu outubro de 2026: serviço feito, R$ 18.000,00, nota 210"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal substituto(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Ivo Infraestrutura como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
     ],
     "id": "00000000-0000-4000-8000-000000000002",
     "inicio": "2025-02-13",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 432000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2035-02-12",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 108000.0,
+     "pode_menos": 108000.0,
+     "suposto": true
+    },
     "lista": [],
+    "mes_falta": "2026-12-01",
+    "meses": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "id": "00000000-0000-4000-8000-000000000029",
+      "mes": "2026-11-01",
+      "meu": true,
+      "nota": "231",
+      "observacao": "Faltou uma pessoa por cinco dias.",
+      "por": "Fábio Fiscal",
+      "situacao": "ressalva",
+      "valor": 17100.0
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "id": "00000000-0000-4000-8000-000000000028",
+      "mes": "2026-10-01",
+      "meu": true,
+      "nota": "210",
+      "observacao": null,
+      "por": "Fábio Fiscal",
+      "situacao": "ok",
+      "valor": 18000.0
+     }
+    ],
+    "meses_falta": 1,
+    "meses_pendentes": [
+     "2026-12-01"
+    ],
+    "meu": true,
     "numero": "002/2025",
     "objeto": "Limpeza e conservação da sede",
-    "papel": "resumo",
+    "observacao": null,
+    "ocorrencias": [
+     {
+      "data": "2026-12-15",
+      "descricao": "Falta a guia do FGTS de novembro.",
+      "id": "2d387ab9-8437-e5f5-28a8-7b031a086256",
+      "meu": true,
+      "por": "Fábio Fiscal",
+      "prazo": "2027-01-15",
+      "providencia": "Pedida por e-mail",
+      "resolucao": null,
+      "resolvida_em": null,
+      "tipo": "documento"
+     },
+     {
+      "data": "2026-11-09",
+      "descricao": "Uma servente faltou por cinco dias e não houve substituição.",
+      "id": "f1584b99-5a47-7098-6ad7-5bb8d29e9734",
+      "meu": true,
+      "por": "Fábio Fiscal",
+      "prazo": "2026-11-20",
+      "providencia": "Ofício pedindo a substituição",
+      "resolucao": "A empresa mandou substituta e descontou os dias.",
+      "resolvida_em": "2026-11-17",
+      "tipo": "pessoal"
+     }
+    ],
+    "origem": null,
+    "pagamentos": [
+     {
+      "data": "2026-11-15",
+      "empenho": null,
+      "id": "00000000-0000-4000-8000-000000000031",
+      "ja_contado": false,
+      "nota": "210",
+      "observacao": null,
+      "origem": "mao",
+      "repetido": true,
+      "valor": 18000.0
+     },
+     {
+      "data": "2026-11-12",
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000034",
+      "ja_contado": false,
+      "nota": "9900010002/2026",
+      "observacao": null,
+      "origem": "sicaf",
+      "repetido": false,
+      "valor": 18000.0
+     },
+     {
+      "data": "2026-09-10",
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000033",
+      "ja_contado": true,
+      "nota": "9900010001/2026",
+      "observacao": null,
+      "origem": "sicaf",
+      "repetido": false,
+      "valor": 18000.0
+     }
+    ],
+    "pago_antes": 342000.0,
+    "pago_ate": "2026-09-30",
+    "papel": "cuida",
     "pct": null,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000016",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000014",
+      "nome": "Ivo Infraestrutura",
+      "papel": "fiscal",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000015",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal_sub",
+      "portaria": null
+     }
+    ],
     "pode": {
      "corrigir": false,
      "gerir": false,
-     "registrar": false
+     "registrar": true
     },
+    "problema_prazo": "2027-01-15",
+    "problemas": 1,
+    "prorroga": {
+     "decisao": "prorrogar",
+     "faltam": 4
+    },
+    "prorrogacao": {
+     "decisao": "prorrogar",
+     "em": "2027-01-02T10:00:00+00:00",
+     "fim": "2027-02-12",
+     "motivo": null,
+     "passos": {
+      "edital": {
+       "em": "2027-01-02T10:00:00+00:00",
+       "nota": "Cláusula 5ª",
+       "por": "Lia Contratos"
+      },
+      "empresa": {
+       "em": "2027-01-02T10:00:00+00:00",
+       "nota": "Ofício 12/2026",
+       "por": "Lia Contratos"
+      }
+     },
+     "por": "Lia Contratos"
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "reforma": false,
+    "sei": null,
     "sem_usado": 0,
     "setor": null,
+    "setor_id": null,
+    "sicaf_ate": "2026-12-20",
+    "tem_entrega": true,
     "terceirizado": true,
+    "termos": [],
     "tipo": "mensal",
     "ultima": null,
     "um": null,
+    "valor": 432000.0,
+    "valor_inicial": null,
+    "valor_mensal": 18000.0,
+    "versao": 2,
     "zerados": 0
    },
    "00000000-0000-4000-8000-000000000003": {
@@ -384,7 +769,7 @@
       "caminho": "00000000-0000-4000-8000-000000000004/11111111-1111-1111-1111-111111111111.pdf",
       "em": "2027-01-02T10:00:00+00:00",
       "entrega": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
-      "id": "00000000-0000-4000-8000-000000000026",
+      "id": "00000000-0000-4000-8000-000000000027",
       "meu": true,
       "nome": "nota-4630.pdf",
       "por": "Fábio Fiscal",
@@ -394,14 +779,30 @@
       "caminho": "00000000-0000-4000-8000-000000000004/22222222-2222-2222-2222-222222222222.pdf",
       "em": "2027-01-02T10:00:00+00:00",
       "entrega": null,
-      "id": "00000000-0000-4000-8000-000000000025",
+      "id": "00000000-0000-4000-8000-000000000026",
       "meu": false,
       "nome": "contrato-010-2026.pdf",
       "por": "Lia Contratos",
       "tipo": "contrato"
      }
     ],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": "11222333000144",
+    "cresce": {
+     "00000000-0000-4000-8000-000000000009": 175.0
+    },
+    "dinheiro": {
+     "a_pagar": 1600.0,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 8000.0,
+     "pago_antes": 0.0,
+     "recebido": 9600.0,
+     "sabe_antes": true
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Águas do Exemplo Ltda.",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -482,6 +883,24 @@
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
       "quem": "Lia Contratos",
+      "texto": "registrou o pagamento de 15/10/2026, R$ 8.000,00, nota 4100"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "mudou o já pago até 01/07/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "registrou o 1º termo aditivo, assinado em 20/11/2026: mais 100 galões de Galão de 20 litros; acréscimo de R$ 1.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
       "texto": "guardou o documento \"contrato-010-2026.pdf\""
      },
      {
@@ -530,7 +949,7 @@
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
       "quem": "Lia Contratos",
-      "texto": "cadastrou o item Galão de 20 litros, 1.200 galões"
+      "texto": "cadastrou o item Galão de 20 litros, 1.100 galões"
      },
      {
       "em": "2027-01-02T10:00:00+00:00",
@@ -542,6 +961,20 @@
     "id": "00000000-0000-4000-8000-000000000004",
     "inicio": "2026-07-01",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 11000.0,
+     "conferido": false,
+     "cresceu": 1000.0,
+     "encolheu": 0.0,
+     "fim_max": "2036-06-30",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 1750.0,
+     "pode_menos": 2750.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": "2027-02-18",
@@ -555,14 +988,34 @@
       "unidade": "galões",
       "usado": 960.0,
       "usado_antes": 880.0,
-      "versao": 1
+      "versao": 2
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": true,
     "numero": "010/2026",
     "objeto": "Água mineral em galões de 20 litros",
     "observacao": null,
+    "ocorrencias": [],
     "origem": "Pregão nº 3/2026",
+    "pagamentos": [
+     {
+      "data": "2026-10-15",
+      "empenho": null,
+      "id": "00000000-0000-4000-8000-000000000032",
+      "ja_contado": false,
+      "nota": "4100",
+      "observacao": null,
+      "origem": "mao",
+      "repetido": false,
+      "valor": 8000.0
+     }
+    ],
+    "pago_antes": 0.0,
+    "pago_ate": "2026-07-01",
     "papel": "cuida",
     "pct": 80.0,
     "pessoas": [
@@ -570,7 +1023,7 @@
       "ate": null,
       "conta": false,
       "desde": "2026-07-05",
-      "id": "00000000-0000-4000-8000-000000000018",
+      "id": "00000000-0000-4000-8000-000000000019",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": "Portaria nº 5/2026"
@@ -579,7 +1032,7 @@
       "ate": null,
       "conta": true,
       "desde": "2026-07-05",
-      "id": "00000000-0000-4000-8000-000000000017",
+      "id": "00000000-0000-4000-8000-000000000018",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": "Portaria nº 5/2026"
@@ -590,15 +1043,48 @@
      "gerir": false,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": "0000.000010/2026-10",
     "sem_usado": 0,
     "setor": "DEUC",
     "setor_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "sicaf_ate": null,
     "tem_entrega": true,
     "terceirizado": false,
+    "termos": [
+     {
+      "acrescimo": 1000.0,
+      "anulado": null,
+      "data": "2026-11-20",
+      "fim": null,
+      "fim_antes": null,
+      "fora": [],
+      "id": "83f1535f-99ab-0bf4-e9d0-2dfd85d3e3f7",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 100.0,
+        "unidade": "galões"
+       }
+      ],
+      "justificativa": null,
+      "numero": "1º termo aditivo",
+      "observacao": null,
+      "por": "Lia Contratos",
+      "reajuste": 0.0,
+      "supressao": 0.0,
+      "valor_mensal": null,
+      "valor_prazo": 0.0
+     }
+    ],
     "tipo": "consumo",
     "ultima": "2026-12-22",
     "um": {
@@ -607,14 +1093,32 @@
      "unidade": "galões"
     },
     "valor": 12000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
-    "versao": 1,
+    "versao": 3,
     "zerados": 0
    },
    "00000000-0000-4000-8000-000000000005": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {
+     "00000000-0000-4000-8000-000000000010": 75.0,
+     "00000000-0000-4000-8000-000000000011": 250.0
+    },
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": 0.0,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Papelaria Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -666,6 +1170,20 @@
     "id": "00000000-0000-4000-8000-000000000005",
     "inicio": "2026-03-01",
     "itens": 2,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 9000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2036-02-29",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 2250.0,
+     "pode_menos": 2250.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": null,
@@ -696,11 +1214,19 @@
       "versao": 1
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": true,
     "numero": "021/2026",
     "objeto": "Material de expediente",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "cuida",
     "pct": 0.0,
     "pessoas": [
@@ -708,7 +1234,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000020",
+      "id": "00000000-0000-4000-8000-000000000021",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -717,7 +1243,7 @@
       "ate": null,
       "conta": true,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000019",
+      "id": "00000000-0000-4000-8000-000000000020",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": null
@@ -728,19 +1254,27 @@
      "gerir": false,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 2,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "consumo",
     "ultima": null,
     "um": null,
     "valor": 9000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -748,7 +1282,23 @@
    "00000000-0000-4000-8000-000000000006": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {
+     "00000000-0000-4000-8000-000000000012": 0.25
+    },
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": 0.0,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Veículos Exemplo S.A.",
     "encerrado_em": null,
     "entrega_ate": "2026-12-28",
@@ -792,6 +1342,20 @@
     "id": "00000000-0000-4000-8000-000000000006",
     "inicio": "2026-10-09",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 240000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": null,
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 60000.0,
+     "pode_menos": 60000.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": null,
@@ -808,11 +1372,19 @@
       "versao": 1
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": true,
     "numero": "031/2026",
     "objeto": "Caminhonete 4x4, cabine dupla",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "cuida",
     "pct": 0.0,
     "pessoas": [
@@ -820,7 +1392,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000022",
+      "id": "00000000-0000-4000-8000-000000000023",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -829,7 +1401,7 @@
       "ate": null,
       "conta": true,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000021",
+      "id": "00000000-0000-4000-8000-000000000022",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": null
@@ -840,15 +1412,22 @@
      "gerir": false,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "asl-fase-2"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "unica",
     "ultima": null,
     "um": {
@@ -857,6 +1436,7 @@
      "unidade": "unidades"
     },
     "valor": 240000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -1051,6 +1631,7 @@
    "contratos": [
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Gás do Exemplo",
      "encerrado_em": "2026-01-09",
      "entrega_ate": null,
@@ -1061,11 +1642,16 @@
      "id": "00000000-0000-4000-8000-000000000001",
      "inicio": "2025-01-10",
      "itens": 0,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "001/2025",
      "objeto": "Gás de cozinha",
      "papel": "gere",
      "pct": null,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -1079,6 +1665,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Impressoras Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -1093,11 +1680,16 @@
      "id": "00000000-0000-4000-8000-000000000003",
      "inicio": "2024-12-21",
      "itens": 0,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "007/2024",
      "objeto": "Locação de impressoras",
      "papel": "gere",
      "pct": null,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -1111,6 +1703,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Internet Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -1124,11 +1717,16 @@
      "id": "00000000-0000-4000-8000-000000000007",
      "inicio": "2026-09-15",
      "itens": 0,
+     "mes_falta": "2026-09-01",
+     "meses_falta": 4,
      "meu": false,
      "numero": "044/2026",
      "objeto": "Internet das unidades",
      "papel": "gere",
      "pct": null,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -1142,13 +1740,17 @@
     },
     {
      "acaba": null,
+     "empenhos": [
+      "9900010801/2026"
+     ],
      "empresa": "Limpa Exemplo Serviços",
      "encerrado_em": null,
      "entrega_ate": null,
      "faltas": [],
      "fim": "2027-02-12",
      "fiscais": [
-      "Ivo Infraestrutura"
+      "Ivo Infraestrutura",
+      "Fábio Fiscal"
      ],
      "gestores": [
       "Gilda Sem Conta"
@@ -1156,11 +1758,19 @@
      "id": "00000000-0000-4000-8000-000000000002",
      "inicio": "2025-02-13",
      "itens": 0,
+     "mes_falta": "2026-12-01",
+     "meses_falta": 1,
      "meu": false,
      "numero": "002/2025",
      "objeto": "Limpeza e conservação da sede",
      "papel": "gere",
      "pct": null,
+     "problema_prazo": "2027-01-15",
+     "problemas": 1,
+     "prorroga": {
+      "decisao": "prorrogar",
+      "faltam": 4
+     },
      "quem_paga": [
       "sema"
      ],
@@ -1174,6 +1784,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Papelaria Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -1190,11 +1801,16 @@
      "id": "00000000-0000-4000-8000-000000000005",
      "inicio": "2026-03-01",
      "itens": 2,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "021/2026",
      "objeto": "Material de expediente",
      "papel": "gere",
      "pct": 0.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -1208,6 +1824,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Veículos Exemplo S.A.",
      "encerrado_em": null,
      "entrega_ate": "2026-12-28",
@@ -1222,11 +1839,16 @@
      "id": "00000000-0000-4000-8000-000000000006",
      "inicio": "2026-10-09",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "031/2026",
      "objeto": "Caminhonete 4x4, cabine dupla",
      "papel": "gere",
      "pct": 0.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "asl-fase-2"
      ],
@@ -1247,6 +1869,7 @@
       "em": "2028-04-25",
       "item": "Passagens aéreas"
      },
+     "empenhos": [],
      "empresa": "Viagens Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -1261,11 +1884,16 @@
      "id": "00000000-0000-4000-8000-000000000008",
      "inicio": "2026-06-01",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "050/2026",
      "objeto": "Passagens aéreas",
      "papel": "gere",
      "pct": 31.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "rem",
       "sema"
@@ -1285,6 +1913,7 @@
       "em": "2027-02-18",
       "item": "Galão de 20 litros"
      },
+     "empenhos": [],
      "empresa": "Águas do Exemplo Ltda.",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -1299,11 +1928,16 @@
      "id": "00000000-0000-4000-8000-000000000004",
      "inicio": "2026-07-01",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "010/2026",
      "objeto": "Água mineral em galões de 20 litros",
      "papel": "gere",
      "pct": 80.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -1353,6 +1987,48 @@
      "ativo": true,
      "id": "fundo-clima",
      "nome": "Fundo Clima"
+    }
+   ],
+   "regras": [
+    {
+     "codigo": "cresce",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto o contrato pode crescer, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "cresce_reforma",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode crescer na reforma de prédio ou equipamento, em %",
+     "por": null,
+     "valor": 50.0
+    },
+    {
+     "codigo": "encolhe",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode encolher, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "anos",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 107",
+     "nome": "Tempo máximo de serviço ou fornecimento contínuo, em anos",
+     "por": null,
+     "valor": 10.0
+    },
+    {
+     "codigo": "anos_8666",
+     "conferido_em": null,
+     "fonte": "Lei 8.666/1993, art. 57",
+     "nome": "Tempo máximo na lei antiga, em anos",
+     "por": null,
+     "valor": 5.0
     }
    ],
    "setores": [
@@ -1417,7 +2093,21 @@
    "00000000-0000-4000-8000-000000000001": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": "boa",
+    "avaliacao_texto": "Entregou sempre no dia.",
     "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": null,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Gás do Exemplo",
     "encerrado_em": "2026-01-09",
     "entrega_ate": null,
@@ -1445,12 +2135,34 @@
     "id": "00000000-0000-4000-8000-000000000001",
     "inicio": "2025-01-10",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 3000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2035-01-09",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 750.0,
+     "pode_menos": 750.0,
+     "suposto": true
+    },
     "lista": [],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "001/2025",
     "objeto": "Gás de cozinha",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": null,
     "pessoas": [],
@@ -1459,19 +2171,27 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "consumo",
     "ultima": null,
     "um": null,
     "valor": 3000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 2,
     "zerados": 0
@@ -1479,7 +2199,31 @@
    "00000000-0000-4000-8000-000000000002": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": 216000.0,
+     "inteiro": false,
+     "pago": 378000.0,
+     "pago_antes": 342000.0,
+     "recebido": 35100.0,
+     "sabe_antes": true
+    },
+    "empenhado": [
+     {
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000030",
+      "paga": "sema",
+      "pago": 36000.0,
+      "valor": 216000.0
+     }
+    ],
+    "empenhos": [
+     "9900010801/2026"
+    ],
     "empresa": "Limpa Exemplo Serviços",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -1491,13 +2235,92 @@
     "faltas": [],
     "fim": "2027-02-12",
     "fiscais": [
-     "Ivo Infraestrutura"
+     "Ivo Infraestrutura",
+     "Fábio Fiscal"
     ],
     "fonte": null,
     "gestores": [
      "Gilda Sem Conta"
     ],
     "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cumpriu na prorrogação: aceite da empresa, Ofício 12/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cumpriu na prorrogação: previsão no edital ou no contrato, Cláusula 5ª"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "começou a prorrogação (fim em 12/02/2027)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "registrou o pagamento de 15/11/2026, R$ 18.000,00, nota 210"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "leu o SICAF até 20/12/2026: 2 pagamentos novos ou corrigidos, R$ 36.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "mudou o já pago até 30/09/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "ligou o empenho 9900010801/2026, de R$ 216.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "resolveu o problema de 09/11/2026: A empresa mandou substituta e descontou os dias."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou um problema de 15/12/2026: Falta a guia do FGTS de novembro."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou um problema de 09/11/2026: Uma servente faltou por cinco dias e não houve substituição."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "conferiu novembro de 2026: feito com ressalva, R$ 17.100,00, nota 231. Faltou uma pessoa por cinco dias."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "conferiu outubro de 2026: serviço feito, R$ 18.000,00, nota 210"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal substituto(a)"
+     },
      {
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
@@ -1520,12 +2343,118 @@
     "id": "00000000-0000-4000-8000-000000000002",
     "inicio": "2025-02-13",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 432000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2035-02-12",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 108000.0,
+     "pode_menos": 108000.0,
+     "suposto": true
+    },
     "lista": [],
+    "mes_falta": "2026-12-01",
+    "meses": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "id": "00000000-0000-4000-8000-000000000029",
+      "mes": "2026-11-01",
+      "meu": false,
+      "nota": "231",
+      "observacao": "Faltou uma pessoa por cinco dias.",
+      "por": "Fábio Fiscal",
+      "situacao": "ressalva",
+      "valor": 17100.0
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "id": "00000000-0000-4000-8000-000000000028",
+      "mes": "2026-10-01",
+      "meu": false,
+      "nota": "210",
+      "observacao": null,
+      "por": "Fábio Fiscal",
+      "situacao": "ok",
+      "valor": 18000.0
+     }
+    ],
+    "meses_falta": 1,
+    "meses_pendentes": [
+     "2026-12-01"
+    ],
     "meu": false,
     "numero": "002/2025",
     "objeto": "Limpeza e conservação da sede",
     "observacao": null,
+    "ocorrencias": [
+     {
+      "data": "2026-12-15",
+      "descricao": "Falta a guia do FGTS de novembro.",
+      "id": "2d387ab9-8437-e5f5-28a8-7b031a086256",
+      "meu": false,
+      "por": "Fábio Fiscal",
+      "prazo": "2027-01-15",
+      "providencia": "Pedida por e-mail",
+      "resolucao": null,
+      "resolvida_em": null,
+      "tipo": "documento"
+     },
+     {
+      "data": "2026-11-09",
+      "descricao": "Uma servente faltou por cinco dias e não houve substituição.",
+      "id": "f1584b99-5a47-7098-6ad7-5bb8d29e9734",
+      "meu": false,
+      "por": "Fábio Fiscal",
+      "prazo": "2026-11-20",
+      "providencia": "Ofício pedindo a substituição",
+      "resolucao": "A empresa mandou substituta e descontou os dias.",
+      "resolvida_em": "2026-11-17",
+      "tipo": "pessoal"
+     }
+    ],
     "origem": null,
+    "pagamentos": [
+     {
+      "data": "2026-11-15",
+      "empenho": null,
+      "id": "00000000-0000-4000-8000-000000000031",
+      "ja_contado": false,
+      "nota": "210",
+      "observacao": null,
+      "origem": "mao",
+      "repetido": true,
+      "valor": 18000.0
+     },
+     {
+      "data": "2026-11-12",
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000034",
+      "ja_contado": false,
+      "nota": "9900010002/2026",
+      "observacao": null,
+      "origem": "sicaf",
+      "repetido": false,
+      "valor": 18000.0
+     },
+     {
+      "data": "2026-09-10",
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000033",
+      "ja_contado": true,
+      "nota": "9900010001/2026",
+      "observacao": null,
+      "origem": "sicaf",
+      "repetido": false,
+      "valor": 18000.0
+     }
+    ],
+    "pago_antes": 342000.0,
+    "pago_ate": "2026-09-30",
     "papel": "gere",
     "pct": null,
     "pessoas": [
@@ -1533,7 +2462,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000015",
+      "id": "00000000-0000-4000-8000-000000000016",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -1546,34 +2475,86 @@
       "nome": "Ivo Infraestrutura",
       "papel": "fiscal",
       "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000015",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal_sub",
+      "portaria": null
      }
     ],
     "pode": {
-     "corrigir": true,
+     "corrigir": false,
      "gerir": true,
      "registrar": true
+    },
+    "problema_prazo": "2027-01-15",
+    "problemas": 1,
+    "prorroga": {
+     "decisao": "prorrogar",
+     "faltam": 4
+    },
+    "prorrogacao": {
+     "decisao": "prorrogar",
+     "em": "2027-01-02T10:00:00+00:00",
+     "fim": "2027-02-12",
+     "motivo": null,
+     "passos": {
+      "edital": {
+       "em": "2027-01-02T10:00:00+00:00",
+       "nota": "Cláusula 5ª",
+       "por": "Lia Contratos"
+      },
+      "empresa": {
+       "em": "2027-01-02T10:00:00+00:00",
+       "nota": "Ofício 12/2026",
+       "por": "Lia Contratos"
+      }
+     },
+     "por": "Lia Contratos"
     },
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
-    "tem_entrega": false,
+    "sicaf_ate": "2026-12-20",
+    "tem_entrega": true,
     "terceirizado": true,
+    "termos": [],
     "tipo": "mensal",
     "ultima": null,
     "um": null,
     "valor": 432000.0,
+    "valor_inicial": null,
     "valor_mensal": 18000.0,
-    "versao": 1,
+    "versao": 2,
     "zerados": 0
    },
    "00000000-0000-4000-8000-000000000003": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": null,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Impressoras Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -1605,12 +2586,34 @@
     "id": "00000000-0000-4000-8000-000000000003",
     "inicio": "2024-12-21",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 60000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2034-12-20",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 15000.0,
+     "pode_menos": 15000.0,
+     "suposto": true
+    },
     "lista": [],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "007/2024",
     "objeto": "Locação de impressoras",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": null,
     "pessoas": [
@@ -1618,7 +2621,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000016",
+      "id": "00000000-0000-4000-8000-000000000017",
       "nome": "Ivo Infraestrutura",
       "papel": "fiscal",
       "portaria": null
@@ -1629,19 +2632,27 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "mensal",
     "ultima": null,
     "um": null,
     "valor": 60000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -1656,7 +2667,7 @@
       "caminho": "00000000-0000-4000-8000-000000000004/11111111-1111-1111-1111-111111111111.pdf",
       "em": "2027-01-02T10:00:00+00:00",
       "entrega": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
-      "id": "00000000-0000-4000-8000-000000000026",
+      "id": "00000000-0000-4000-8000-000000000027",
       "meu": false,
       "nome": "nota-4630.pdf",
       "por": "Fábio Fiscal",
@@ -1666,14 +2677,30 @@
       "caminho": "00000000-0000-4000-8000-000000000004/22222222-2222-2222-2222-222222222222.pdf",
       "em": "2027-01-02T10:00:00+00:00",
       "entrega": null,
-      "id": "00000000-0000-4000-8000-000000000025",
+      "id": "00000000-0000-4000-8000-000000000026",
       "meu": true,
       "nome": "contrato-010-2026.pdf",
       "por": "Lia Contratos",
       "tipo": "contrato"
      }
     ],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": "11222333000144",
+    "cresce": {
+     "00000000-0000-4000-8000-000000000009": 175.0
+    },
+    "dinheiro": {
+     "a_pagar": 1600.0,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 8000.0,
+     "pago_antes": 0.0,
+     "recebido": 9600.0,
+     "sabe_antes": true
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Águas do Exemplo Ltda.",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -1754,6 +2781,24 @@
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
       "quem": "Lia Contratos",
+      "texto": "registrou o pagamento de 15/10/2026, R$ 8.000,00, nota 4100"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "mudou o já pago até 01/07/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "registrou o 1º termo aditivo, assinado em 20/11/2026: mais 100 galões de Galão de 20 litros; acréscimo de R$ 1.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
       "texto": "guardou o documento \"contrato-010-2026.pdf\""
      },
      {
@@ -1802,7 +2847,7 @@
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
       "quem": "Lia Contratos",
-      "texto": "cadastrou o item Galão de 20 litros, 1.200 galões"
+      "texto": "cadastrou o item Galão de 20 litros, 1.100 galões"
      },
      {
       "em": "2027-01-02T10:00:00+00:00",
@@ -1814,6 +2859,20 @@
     "id": "00000000-0000-4000-8000-000000000004",
     "inicio": "2026-07-01",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 11000.0,
+     "conferido": false,
+     "cresceu": 1000.0,
+     "encolheu": 0.0,
+     "fim_max": "2036-06-30",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 1750.0,
+     "pode_menos": 2750.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": "2027-02-18",
@@ -1827,14 +2886,34 @@
       "unidade": "galões",
       "usado": 960.0,
       "usado_antes": 880.0,
-      "versao": 1
+      "versao": 2
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "010/2026",
     "objeto": "Água mineral em galões de 20 litros",
     "observacao": null,
+    "ocorrencias": [],
     "origem": "Pregão nº 3/2026",
+    "pagamentos": [
+     {
+      "data": "2026-10-15",
+      "empenho": null,
+      "id": "00000000-0000-4000-8000-000000000032",
+      "ja_contado": false,
+      "nota": "4100",
+      "observacao": null,
+      "origem": "mao",
+      "repetido": false,
+      "valor": 8000.0
+     }
+    ],
+    "pago_antes": 0.0,
+    "pago_ate": "2026-07-01",
     "papel": "gere",
     "pct": 80.0,
     "pessoas": [
@@ -1842,7 +2921,7 @@
       "ate": null,
       "conta": false,
       "desde": "2026-07-05",
-      "id": "00000000-0000-4000-8000-000000000018",
+      "id": "00000000-0000-4000-8000-000000000019",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": "Portaria nº 5/2026"
@@ -1851,7 +2930,7 @@
       "ate": null,
       "conta": true,
       "desde": "2026-07-05",
-      "id": "00000000-0000-4000-8000-000000000017",
+      "id": "00000000-0000-4000-8000-000000000018",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": "Portaria nº 5/2026"
@@ -1862,15 +2941,48 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": "0000.000010/2026-10",
     "sem_usado": 0,
     "setor": "DEUC",
     "setor_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "sicaf_ate": null,
     "tem_entrega": true,
     "terceirizado": false,
+    "termos": [
+     {
+      "acrescimo": 1000.0,
+      "anulado": null,
+      "data": "2026-11-20",
+      "fim": null,
+      "fim_antes": null,
+      "fora": [],
+      "id": "83f1535f-99ab-0bf4-e9d0-2dfd85d3e3f7",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 100.0,
+        "unidade": "galões"
+       }
+      ],
+      "justificativa": null,
+      "numero": "1º termo aditivo",
+      "observacao": null,
+      "por": "Lia Contratos",
+      "reajuste": 0.0,
+      "supressao": 0.0,
+      "valor_mensal": null,
+      "valor_prazo": 0.0
+     }
+    ],
     "tipo": "consumo",
     "ultima": "2026-12-22",
     "um": {
@@ -1879,14 +2991,32 @@
      "unidade": "galões"
     },
     "valor": 12000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
-    "versao": 1,
+    "versao": 3,
     "zerados": 0
    },
    "00000000-0000-4000-8000-000000000005": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {
+     "00000000-0000-4000-8000-000000000010": 75.0,
+     "00000000-0000-4000-8000-000000000011": 250.0
+    },
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": 0.0,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Papelaria Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -1938,6 +3068,20 @@
     "id": "00000000-0000-4000-8000-000000000005",
     "inicio": "2026-03-01",
     "itens": 2,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 9000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2036-02-29",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 2250.0,
+     "pode_menos": 2250.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": null,
@@ -1968,11 +3112,19 @@
       "versao": 1
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "021/2026",
     "objeto": "Material de expediente",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": 0.0,
     "pessoas": [
@@ -1980,7 +3132,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000020",
+      "id": "00000000-0000-4000-8000-000000000021",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -1989,7 +3141,7 @@
       "ate": null,
       "conta": true,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000019",
+      "id": "00000000-0000-4000-8000-000000000020",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": null
@@ -2000,19 +3152,27 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 2,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "consumo",
     "ultima": null,
     "um": null,
     "valor": 9000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -2020,7 +3180,23 @@
    "00000000-0000-4000-8000-000000000006": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {
+     "00000000-0000-4000-8000-000000000012": 0.25
+    },
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": 0.0,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Veículos Exemplo S.A.",
     "encerrado_em": null,
     "entrega_ate": "2026-12-28",
@@ -2064,6 +3240,20 @@
     "id": "00000000-0000-4000-8000-000000000006",
     "inicio": "2026-10-09",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 240000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": null,
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 60000.0,
+     "pode_menos": 60000.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": null,
@@ -2080,11 +3270,19 @@
       "versao": 1
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "031/2026",
     "objeto": "Caminhonete 4x4, cabine dupla",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": 0.0,
     "pessoas": [
@@ -2092,7 +3290,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000022",
+      "id": "00000000-0000-4000-8000-000000000023",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -2101,7 +3299,7 @@
       "ate": null,
       "conta": true,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000021",
+      "id": "00000000-0000-4000-8000-000000000022",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": null
@@ -2112,15 +3310,22 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "asl-fase-2"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "unica",
     "ultima": null,
     "um": {
@@ -2129,6 +3334,7 @@
      "unidade": "unidades"
     },
     "valor": 240000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -2136,7 +3342,21 @@
    "00000000-0000-4000-8000-000000000007": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": null,
+     "sabe_antes": true
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Internet Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -2161,12 +3381,39 @@
     "id": "00000000-0000-4000-8000-000000000007",
     "inicio": "2026-09-15",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 38400.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2036-09-14",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 9600.0,
+     "pode_menos": 9600.0,
+     "suposto": false
+    },
     "lista": [],
+    "mes_falta": "2026-09-01",
+    "meses": [],
+    "meses_falta": 4,
+    "meses_pendentes": [
+     "2026-09-01",
+     "2026-10-01",
+     "2026-11-01",
+     "2026-12-01"
+    ],
     "meu": false,
     "numero": "044/2026",
     "objeto": "Internet das unidades",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": null,
     "pessoas": [],
@@ -2175,20 +3422,28 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "mensal",
     "ultima": null,
     "um": null,
     "valor": 38400.0,
-    "valor_mensal": null,
+    "valor_inicial": null,
+    "valor_mensal": 3200.0,
     "versao": 1,
     "zerados": 0
    },
@@ -2198,7 +3453,23 @@
      "item": "Passagens aéreas"
     },
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {
+     "00000000-0000-4000-8000-000000000013": 50000.0
+    },
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": 62000.0,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Viagens Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -2242,6 +3513,20 @@
     "id": "00000000-0000-4000-8000-000000000008",
     "inicio": "2026-06-01",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 200000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2036-05-31",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 50000.0,
+     "pode_menos": 50000.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": "2028-04-25",
@@ -2258,11 +3543,19 @@
       "versao": 1
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "050/2026",
     "objeto": "Passagens aéreas",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": 31.0,
     "pessoas": [
@@ -2270,7 +3563,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000024",
+      "id": "00000000-0000-4000-8000-000000000025",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -2279,7 +3572,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000023",
+      "id": "00000000-0000-4000-8000-000000000024",
       "nome": "Ivo Infraestrutura",
       "papel": "fiscal",
       "portaria": null
@@ -2290,22 +3583,30 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "rem",
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "consumo",
     "ultima": null,
     "um": {
      "por_valor": true
     },
     "valor": 200000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -2394,7 +3695,8 @@
      "entrega_ate": null,
      "fim": "2027-02-12",
      "fiscais": [
-      "Ivo Infraestrutura"
+      "Ivo Infraestrutura",
+      "Fábio Fiscal"
      ],
      "gestores": [
       "Gilda Sem Conta"
@@ -2574,6 +3876,48 @@
      "nome": "Fundo Clima"
     }
    ],
+   "regras": [
+    {
+     "codigo": "cresce",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto o contrato pode crescer, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "cresce_reforma",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode crescer na reforma de prédio ou equipamento, em %",
+     "por": null,
+     "valor": 50.0
+    },
+    {
+     "codigo": "encolhe",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode encolher, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "anos",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 107",
+     "nome": "Tempo máximo de serviço ou fornecimento contínuo, em anos",
+     "por": null,
+     "valor": 10.0
+    },
+    {
+     "codigo": "anos_8666",
+     "conferido_em": null,
+     "fonte": "Lei 8.666/1993, art. 57",
+     "nome": "Tempo máximo na lei antiga, em anos",
+     "por": null,
+     "valor": 5.0
+    }
+   ],
    "setores": null
   },
   "fichas": {
@@ -2613,7 +3957,8 @@
     "entrega_ate": null,
     "fim": "2027-02-12",
     "fiscais": [
-     "Ivo Infraestrutura"
+     "Ivo Infraestrutura",
+     "Fábio Fiscal"
     ],
     "gestores": [
      "Gilda Sem Conta"
@@ -2991,7 +4336,8 @@
      "entrega_ate": null,
      "fim": "2027-02-12",
      "fiscais": [
-      "Ivo Infraestrutura"
+      "Ivo Infraestrutura",
+      "Fábio Fiscal"
      ],
      "gestores": [
       "Gilda Sem Conta"
@@ -3106,6 +4452,7 @@
       "em": "2027-02-18",
       "item": "Galão de 20 litros"
      },
+     "empenhos": [],
      "empresa": "Águas do Exemplo Ltda.",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -3120,11 +4467,16 @@
      "id": "00000000-0000-4000-8000-000000000004",
      "inicio": "2026-07-01",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "010/2026",
      "objeto": "Água mineral em galões de 20 litros",
      "papel": "ler",
      "pct": 80.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -3176,6 +4528,48 @@
      "nome": "Fundo Clima"
     }
    ],
+   "regras": [
+    {
+     "codigo": "cresce",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto o contrato pode crescer, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "cresce_reforma",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode crescer na reforma de prédio ou equipamento, em %",
+     "por": null,
+     "valor": 50.0
+    },
+    {
+     "codigo": "encolhe",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode encolher, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "anos",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 107",
+     "nome": "Tempo máximo de serviço ou fornecimento contínuo, em anos",
+     "por": null,
+     "valor": 10.0
+    },
+    {
+     "codigo": "anos_8666",
+     "conferido_em": null,
+     "fonte": "Lei 8.666/1993, art. 57",
+     "nome": "Tempo máximo na lei antiga, em anos",
+     "por": null,
+     "valor": 5.0
+    }
+   ],
    "setores": null
   },
   "fichas": {
@@ -3215,7 +4609,8 @@
     "entrega_ate": null,
     "fim": "2027-02-12",
     "fiscais": [
-     "Ivo Infraestrutura"
+     "Ivo Infraestrutura",
+     "Fábio Fiscal"
     ],
     "gestores": [
      "Gilda Sem Conta"
@@ -3282,7 +4677,7 @@
       "caminho": "00000000-0000-4000-8000-000000000004/11111111-1111-1111-1111-111111111111.pdf",
       "em": "2027-01-02T10:00:00+00:00",
       "entrega": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
-      "id": "00000000-0000-4000-8000-000000000026",
+      "id": "00000000-0000-4000-8000-000000000027",
       "meu": false,
       "nome": "nota-4630.pdf",
       "por": "Fábio Fiscal",
@@ -3292,14 +4687,30 @@
       "caminho": "00000000-0000-4000-8000-000000000004/22222222-2222-2222-2222-222222222222.pdf",
       "em": "2027-01-02T10:00:00+00:00",
       "entrega": null,
-      "id": "00000000-0000-4000-8000-000000000025",
+      "id": "00000000-0000-4000-8000-000000000026",
       "meu": false,
       "nome": "contrato-010-2026.pdf",
       "por": "Lia Contratos",
       "tipo": "contrato"
      }
     ],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": "11222333000144",
+    "cresce": {
+     "00000000-0000-4000-8000-000000000009": 175.0
+    },
+    "dinheiro": {
+     "a_pagar": 1600.0,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 8000.0,
+     "pago_antes": 0.0,
+     "recebido": 9600.0,
+     "sabe_antes": true
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Águas do Exemplo Ltda.",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -3380,6 +4791,24 @@
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
       "quem": "Lia Contratos",
+      "texto": "registrou o pagamento de 15/10/2026, R$ 8.000,00, nota 4100"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "mudou o já pago até 01/07/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "registrou o 1º termo aditivo, assinado em 20/11/2026: mais 100 galões de Galão de 20 litros; acréscimo de R$ 1.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
       "texto": "guardou o documento \"contrato-010-2026.pdf\""
      },
      {
@@ -3428,7 +4857,7 @@
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
       "quem": "Lia Contratos",
-      "texto": "cadastrou o item Galão de 20 litros, 1.200 galões"
+      "texto": "cadastrou o item Galão de 20 litros, 1.100 galões"
      },
      {
       "em": "2027-01-02T10:00:00+00:00",
@@ -3440,6 +4869,20 @@
     "id": "00000000-0000-4000-8000-000000000004",
     "inicio": "2026-07-01",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 11000.0,
+     "conferido": false,
+     "cresceu": 1000.0,
+     "encolheu": 0.0,
+     "fim_max": "2036-06-30",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 1750.0,
+     "pode_menos": 2750.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": "2027-02-18",
@@ -3453,14 +4896,34 @@
       "unidade": "galões",
       "usado": 960.0,
       "usado_antes": 880.0,
-      "versao": 1
+      "versao": 2
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "010/2026",
     "objeto": "Água mineral em galões de 20 litros",
     "observacao": null,
+    "ocorrencias": [],
     "origem": "Pregão nº 3/2026",
+    "pagamentos": [
+     {
+      "data": "2026-10-15",
+      "empenho": null,
+      "id": "00000000-0000-4000-8000-000000000032",
+      "ja_contado": false,
+      "nota": "4100",
+      "observacao": null,
+      "origem": "mao",
+      "repetido": false,
+      "valor": 8000.0
+     }
+    ],
+    "pago_antes": 0.0,
+    "pago_ate": "2026-07-01",
     "papel": "ler",
     "pct": 80.0,
     "pessoas": [
@@ -3468,7 +4931,7 @@
       "ate": null,
       "conta": false,
       "desde": "2026-07-05",
-      "id": "00000000-0000-4000-8000-000000000018",
+      "id": "00000000-0000-4000-8000-000000000019",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": "Portaria nº 5/2026"
@@ -3477,7 +4940,7 @@
       "ate": null,
       "conta": true,
       "desde": "2026-07-05",
-      "id": "00000000-0000-4000-8000-000000000017",
+      "id": "00000000-0000-4000-8000-000000000018",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": "Portaria nº 5/2026"
@@ -3488,15 +4951,48 @@
      "gerir": false,
      "registrar": false
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": "0000.000010/2026-10",
     "sem_usado": 0,
     "setor": "DEUC",
     "setor_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "sicaf_ate": null,
     "tem_entrega": true,
     "terceirizado": false,
+    "termos": [
+     {
+      "acrescimo": 1000.0,
+      "anulado": null,
+      "data": "2026-11-20",
+      "fim": null,
+      "fim_antes": null,
+      "fora": [],
+      "id": "83f1535f-99ab-0bf4-e9d0-2dfd85d3e3f7",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 100.0,
+        "unidade": "galões"
+       }
+      ],
+      "justificativa": null,
+      "numero": "1º termo aditivo",
+      "observacao": null,
+      "por": "Lia Contratos",
+      "reajuste": 0.0,
+      "supressao": 0.0,
+      "valor_mensal": null,
+      "valor_prazo": 0.0
+     }
+    ],
     "tipo": "consumo",
     "ultima": "2026-12-22",
     "um": {
@@ -3505,8 +5001,9 @@
      "unidade": "galões"
     },
     "valor": 12000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
-    "versao": 1,
+    "versao": 3,
     "zerados": 0
    },
    "00000000-0000-4000-8000-000000000005": {
@@ -3807,6 +5304,7 @@
    "contratos": [
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Gás do Exemplo",
      "encerrado_em": "2026-01-09",
      "entrega_ate": null,
@@ -3817,11 +5315,16 @@
      "id": "00000000-0000-4000-8000-000000000001",
      "inicio": "2025-01-10",
      "itens": 0,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "001/2025",
      "objeto": "Gás de cozinha",
      "papel": "gere",
      "pct": null,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -3835,6 +5338,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Impressoras Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -3849,11 +5353,16 @@
      "id": "00000000-0000-4000-8000-000000000003",
      "inicio": "2024-12-21",
      "itens": 0,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "007/2024",
      "objeto": "Locação de impressoras",
      "papel": "gere",
      "pct": null,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -3867,6 +5376,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Internet Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -3880,11 +5390,16 @@
      "id": "00000000-0000-4000-8000-000000000007",
      "inicio": "2026-09-15",
      "itens": 0,
+     "mes_falta": "2026-09-01",
+     "meses_falta": 4,
      "meu": false,
      "numero": "044/2026",
      "objeto": "Internet das unidades",
      "papel": "gere",
      "pct": null,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -3898,13 +5413,17 @@
     },
     {
      "acaba": null,
+     "empenhos": [
+      "9900010801/2026"
+     ],
      "empresa": "Limpa Exemplo Serviços",
      "encerrado_em": null,
      "entrega_ate": null,
      "faltas": [],
      "fim": "2027-02-12",
      "fiscais": [
-      "Ivo Infraestrutura"
+      "Ivo Infraestrutura",
+      "Fábio Fiscal"
      ],
      "gestores": [
       "Gilda Sem Conta"
@@ -3912,11 +5431,19 @@
      "id": "00000000-0000-4000-8000-000000000002",
      "inicio": "2025-02-13",
      "itens": 0,
+     "mes_falta": "2026-12-01",
+     "meses_falta": 1,
      "meu": false,
      "numero": "002/2025",
      "objeto": "Limpeza e conservação da sede",
      "papel": "gere",
      "pct": null,
+     "problema_prazo": "2027-01-15",
+     "problemas": 1,
+     "prorroga": {
+      "decisao": "prorrogar",
+      "faltam": 4
+     },
      "quem_paga": [
       "sema"
      ],
@@ -3930,6 +5457,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Papelaria Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -3946,11 +5474,16 @@
      "id": "00000000-0000-4000-8000-000000000005",
      "inicio": "2026-03-01",
      "itens": 2,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "021/2026",
      "objeto": "Material de expediente",
      "papel": "gere",
      "pct": 0.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -3964,6 +5497,7 @@
     },
     {
      "acaba": null,
+     "empenhos": [],
      "empresa": "Veículos Exemplo S.A.",
      "encerrado_em": null,
      "entrega_ate": "2026-12-28",
@@ -3978,11 +5512,16 @@
      "id": "00000000-0000-4000-8000-000000000006",
      "inicio": "2026-10-09",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "031/2026",
      "objeto": "Caminhonete 4x4, cabine dupla",
      "papel": "gere",
      "pct": 0.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "asl-fase-2"
      ],
@@ -4003,6 +5542,7 @@
       "em": "2028-04-25",
       "item": "Passagens aéreas"
      },
+     "empenhos": [],
      "empresa": "Viagens Exemplo",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -4017,11 +5557,16 @@
      "id": "00000000-0000-4000-8000-000000000008",
      "inicio": "2026-06-01",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "050/2026",
      "objeto": "Passagens aéreas",
      "papel": "gere",
      "pct": 31.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "rem",
       "sema"
@@ -4041,6 +5586,7 @@
       "em": "2027-02-18",
       "item": "Galão de 20 litros"
      },
+     "empenhos": [],
      "empresa": "Águas do Exemplo Ltda.",
      "encerrado_em": null,
      "entrega_ate": null,
@@ -4055,11 +5601,16 @@
      "id": "00000000-0000-4000-8000-000000000004",
      "inicio": "2026-07-01",
      "itens": 1,
+     "mes_falta": null,
+     "meses_falta": 0,
      "meu": false,
      "numero": "010/2026",
      "objeto": "Água mineral em galões de 20 litros",
      "papel": "gere",
      "pct": 80.0,
+     "problema_prazo": null,
+     "problemas": 0,
+     "prorroga": null,
      "quem_paga": [
       "sema"
      ],
@@ -4115,6 +5666,48 @@
      "ativo": true,
      "id": "fundo-clima",
      "nome": "Fundo Clima"
+    }
+   ],
+   "regras": [
+    {
+     "codigo": "cresce",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto o contrato pode crescer, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "cresce_reforma",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode crescer na reforma de prédio ou equipamento, em %",
+     "por": null,
+     "valor": 50.0
+    },
+    {
+     "codigo": "encolhe",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 125",
+     "nome": "Até quanto pode encolher, em %",
+     "por": null,
+     "valor": 25.0
+    },
+    {
+     "codigo": "anos",
+     "conferido_em": null,
+     "fonte": "Lei 14.133/2021, art. 107",
+     "nome": "Tempo máximo de serviço ou fornecimento contínuo, em anos",
+     "por": null,
+     "valor": 10.0
+    },
+    {
+     "codigo": "anos_8666",
+     "conferido_em": null,
+     "fonte": "Lei 8.666/1993, art. 57",
+     "nome": "Tempo máximo na lei antiga, em anos",
+     "por": null,
+     "valor": 5.0
     }
    ],
    "setores": [
@@ -4179,7 +5772,21 @@
    "00000000-0000-4000-8000-000000000001": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": "boa",
+    "avaliacao_texto": "Entregou sempre no dia.",
     "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": null,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Gás do Exemplo",
     "encerrado_em": "2026-01-09",
     "entrega_ate": null,
@@ -4207,12 +5814,34 @@
     "id": "00000000-0000-4000-8000-000000000001",
     "inicio": "2025-01-10",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 3000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2035-01-09",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 750.0,
+     "pode_menos": 750.0,
+     "suposto": true
+    },
     "lista": [],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "001/2025",
     "objeto": "Gás de cozinha",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": null,
     "pessoas": [],
@@ -4221,19 +5850,27 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "consumo",
     "ultima": null,
     "um": null,
     "valor": 3000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 2,
     "zerados": 0
@@ -4241,7 +5878,31 @@
    "00000000-0000-4000-8000-000000000002": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": 216000.0,
+     "inteiro": false,
+     "pago": 378000.0,
+     "pago_antes": 342000.0,
+     "recebido": 35100.0,
+     "sabe_antes": true
+    },
+    "empenhado": [
+     {
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000030",
+      "paga": "sema",
+      "pago": 36000.0,
+      "valor": 216000.0
+     }
+    ],
+    "empenhos": [
+     "9900010801/2026"
+    ],
     "empresa": "Limpa Exemplo Serviços",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -4253,13 +5914,92 @@
     "faltas": [],
     "fim": "2027-02-12",
     "fiscais": [
-     "Ivo Infraestrutura"
+     "Ivo Infraestrutura",
+     "Fábio Fiscal"
     ],
     "fonte": null,
     "gestores": [
      "Gilda Sem Conta"
     ],
     "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cumpriu na prorrogação: aceite da empresa, Ofício 12/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cumpriu na prorrogação: previsão no edital ou no contrato, Cláusula 5ª"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "começou a prorrogação (fim em 12/02/2027)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "registrou o pagamento de 15/11/2026, R$ 18.000,00, nota 210"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "leu o SICAF até 20/12/2026: 2 pagamentos novos ou corrigidos, R$ 36.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "mudou o já pago até 30/09/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "ligou o empenho 9900010801/2026, de R$ 216.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "resolveu o problema de 09/11/2026: A empresa mandou substituta e descontou os dias."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou um problema de 15/12/2026: Falta a guia do FGTS de novembro."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou um problema de 09/11/2026: Uma servente faltou por cinco dias e não houve substituição."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "conferiu novembro de 2026: feito com ressalva, R$ 17.100,00, nota 231. Faltou uma pessoa por cinco dias."
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "conferiu outubro de 2026: serviço feito, R$ 18.000,00, nota 210"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal substituto(a)"
+     },
      {
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
@@ -4282,12 +6022,118 @@
     "id": "00000000-0000-4000-8000-000000000002",
     "inicio": "2025-02-13",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 432000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2035-02-12",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 108000.0,
+     "pode_menos": 108000.0,
+     "suposto": true
+    },
     "lista": [],
+    "mes_falta": "2026-12-01",
+    "meses": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "id": "00000000-0000-4000-8000-000000000029",
+      "mes": "2026-11-01",
+      "meu": false,
+      "nota": "231",
+      "observacao": "Faltou uma pessoa por cinco dias.",
+      "por": "Fábio Fiscal",
+      "situacao": "ressalva",
+      "valor": 17100.0
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "id": "00000000-0000-4000-8000-000000000028",
+      "mes": "2026-10-01",
+      "meu": false,
+      "nota": "210",
+      "observacao": null,
+      "por": "Fábio Fiscal",
+      "situacao": "ok",
+      "valor": 18000.0
+     }
+    ],
+    "meses_falta": 1,
+    "meses_pendentes": [
+     "2026-12-01"
+    ],
     "meu": false,
     "numero": "002/2025",
     "objeto": "Limpeza e conservação da sede",
     "observacao": null,
+    "ocorrencias": [
+     {
+      "data": "2026-12-15",
+      "descricao": "Falta a guia do FGTS de novembro.",
+      "id": "2d387ab9-8437-e5f5-28a8-7b031a086256",
+      "meu": false,
+      "por": "Fábio Fiscal",
+      "prazo": "2027-01-15",
+      "providencia": "Pedida por e-mail",
+      "resolucao": null,
+      "resolvida_em": null,
+      "tipo": "documento"
+     },
+     {
+      "data": "2026-11-09",
+      "descricao": "Uma servente faltou por cinco dias e não houve substituição.",
+      "id": "f1584b99-5a47-7098-6ad7-5bb8d29e9734",
+      "meu": false,
+      "por": "Fábio Fiscal",
+      "prazo": "2026-11-20",
+      "providencia": "Ofício pedindo a substituição",
+      "resolucao": "A empresa mandou substituta e descontou os dias.",
+      "resolvida_em": "2026-11-17",
+      "tipo": "pessoal"
+     }
+    ],
     "origem": null,
+    "pagamentos": [
+     {
+      "data": "2026-11-15",
+      "empenho": null,
+      "id": "00000000-0000-4000-8000-000000000031",
+      "ja_contado": false,
+      "nota": "210",
+      "observacao": null,
+      "origem": "mao",
+      "repetido": true,
+      "valor": 18000.0
+     },
+     {
+      "data": "2026-11-12",
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000034",
+      "ja_contado": false,
+      "nota": "9900010002/2026",
+      "observacao": null,
+      "origem": "sicaf",
+      "repetido": false,
+      "valor": 18000.0
+     },
+     {
+      "data": "2026-09-10",
+      "empenho": "9900010801/2026",
+      "id": "00000000-0000-4000-8000-000000000033",
+      "ja_contado": true,
+      "nota": "9900010001/2026",
+      "observacao": null,
+      "origem": "sicaf",
+      "repetido": false,
+      "valor": 18000.0
+     }
+    ],
+    "pago_antes": 342000.0,
+    "pago_ate": "2026-09-30",
     "papel": "gere",
     "pct": null,
     "pessoas": [
@@ -4295,7 +6141,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000015",
+      "id": "00000000-0000-4000-8000-000000000016",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -4308,6 +6154,15 @@
       "nome": "Ivo Infraestrutura",
       "papel": "fiscal",
       "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000015",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal_sub",
+      "portaria": null
      }
     ],
     "pode": {
@@ -4315,27 +6170,70 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": "2027-01-15",
+    "problemas": 1,
+    "prorroga": {
+     "decisao": "prorrogar",
+     "faltam": 4
+    },
+    "prorrogacao": {
+     "decisao": "prorrogar",
+     "em": "2027-01-02T10:00:00+00:00",
+     "fim": "2027-02-12",
+     "motivo": null,
+     "passos": {
+      "edital": {
+       "em": "2027-01-02T10:00:00+00:00",
+       "nota": "Cláusula 5ª",
+       "por": "Lia Contratos"
+      },
+      "empresa": {
+       "em": "2027-01-02T10:00:00+00:00",
+       "nota": "Ofício 12/2026",
+       "por": "Lia Contratos"
+      }
+     },
+     "por": "Lia Contratos"
+    },
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
-    "tem_entrega": false,
+    "sicaf_ate": "2026-12-20",
+    "tem_entrega": true,
     "terceirizado": true,
+    "termos": [],
     "tipo": "mensal",
     "ultima": null,
     "um": null,
     "valor": 432000.0,
+    "valor_inicial": null,
     "valor_mensal": 18000.0,
-    "versao": 1,
+    "versao": 2,
     "zerados": 0
    },
    "00000000-0000-4000-8000-000000000003": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": null,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Impressoras Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -4367,12 +6265,34 @@
     "id": "00000000-0000-4000-8000-000000000003",
     "inicio": "2024-12-21",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 60000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2034-12-20",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 15000.0,
+     "pode_menos": 15000.0,
+     "suposto": true
+    },
     "lista": [],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "007/2024",
     "objeto": "Locação de impressoras",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": null,
     "pessoas": [
@@ -4380,7 +6300,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000016",
+      "id": "00000000-0000-4000-8000-000000000017",
       "nome": "Ivo Infraestrutura",
       "papel": "fiscal",
       "portaria": null
@@ -4391,19 +6311,27 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "mensal",
     "ultima": null,
     "um": null,
     "valor": 60000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -4418,7 +6346,7 @@
       "caminho": "00000000-0000-4000-8000-000000000004/11111111-1111-1111-1111-111111111111.pdf",
       "em": "2027-01-02T10:00:00+00:00",
       "entrega": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
-      "id": "00000000-0000-4000-8000-000000000026",
+      "id": "00000000-0000-4000-8000-000000000027",
       "meu": false,
       "nome": "nota-4630.pdf",
       "por": "Fábio Fiscal",
@@ -4428,14 +6356,30 @@
       "caminho": "00000000-0000-4000-8000-000000000004/22222222-2222-2222-2222-222222222222.pdf",
       "em": "2027-01-02T10:00:00+00:00",
       "entrega": null,
-      "id": "00000000-0000-4000-8000-000000000025",
+      "id": "00000000-0000-4000-8000-000000000026",
       "meu": false,
       "nome": "contrato-010-2026.pdf",
       "por": "Lia Contratos",
       "tipo": "contrato"
      }
     ],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": "11222333000144",
+    "cresce": {
+     "00000000-0000-4000-8000-000000000009": 175.0
+    },
+    "dinheiro": {
+     "a_pagar": 1600.0,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 8000.0,
+     "pago_antes": 0.0,
+     "recebido": 9600.0,
+     "sabe_antes": true
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Águas do Exemplo Ltda.",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -4516,6 +6460,24 @@
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
       "quem": "Lia Contratos",
+      "texto": "registrou o pagamento de 15/10/2026, R$ 8.000,00, nota 4100"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "mudou o já pago até 01/07/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "registrou o 1º termo aditivo, assinado em 20/11/2026: mais 100 galões de Galão de 20 litros; acréscimo de R$ 1.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
       "texto": "guardou o documento \"contrato-010-2026.pdf\""
      },
      {
@@ -4564,7 +6526,7 @@
       "em": "2027-01-02T10:00:00+00:00",
       "motivo": null,
       "quem": "Lia Contratos",
-      "texto": "cadastrou o item Galão de 20 litros, 1.200 galões"
+      "texto": "cadastrou o item Galão de 20 litros, 1.100 galões"
      },
      {
       "em": "2027-01-02T10:00:00+00:00",
@@ -4576,6 +6538,20 @@
     "id": "00000000-0000-4000-8000-000000000004",
     "inicio": "2026-07-01",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 11000.0,
+     "conferido": false,
+     "cresceu": 1000.0,
+     "encolheu": 0.0,
+     "fim_max": "2036-06-30",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 1750.0,
+     "pode_menos": 2750.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": "2027-02-18",
@@ -4589,14 +6565,34 @@
       "unidade": "galões",
       "usado": 960.0,
       "usado_antes": 880.0,
-      "versao": 1
+      "versao": 2
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "010/2026",
     "objeto": "Água mineral em galões de 20 litros",
     "observacao": null,
+    "ocorrencias": [],
     "origem": "Pregão nº 3/2026",
+    "pagamentos": [
+     {
+      "data": "2026-10-15",
+      "empenho": null,
+      "id": "00000000-0000-4000-8000-000000000032",
+      "ja_contado": false,
+      "nota": "4100",
+      "observacao": null,
+      "origem": "mao",
+      "repetido": false,
+      "valor": 8000.0
+     }
+    ],
+    "pago_antes": 0.0,
+    "pago_ate": "2026-07-01",
     "papel": "gere",
     "pct": 80.0,
     "pessoas": [
@@ -4604,7 +6600,7 @@
       "ate": null,
       "conta": false,
       "desde": "2026-07-05",
-      "id": "00000000-0000-4000-8000-000000000018",
+      "id": "00000000-0000-4000-8000-000000000019",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": "Portaria nº 5/2026"
@@ -4613,7 +6609,7 @@
       "ate": null,
       "conta": true,
       "desde": "2026-07-05",
-      "id": "00000000-0000-4000-8000-000000000017",
+      "id": "00000000-0000-4000-8000-000000000018",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": "Portaria nº 5/2026"
@@ -4624,15 +6620,48 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": "0000.000010/2026-10",
     "sem_usado": 0,
     "setor": "DEUC",
     "setor_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "sicaf_ate": null,
     "tem_entrega": true,
     "terceirizado": false,
+    "termos": [
+     {
+      "acrescimo": 1000.0,
+      "anulado": null,
+      "data": "2026-11-20",
+      "fim": null,
+      "fim_antes": null,
+      "fora": [],
+      "id": "83f1535f-99ab-0bf4-e9d0-2dfd85d3e3f7",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 100.0,
+        "unidade": "galões"
+       }
+      ],
+      "justificativa": null,
+      "numero": "1º termo aditivo",
+      "observacao": null,
+      "por": "Lia Contratos",
+      "reajuste": 0.0,
+      "supressao": 0.0,
+      "valor_mensal": null,
+      "valor_prazo": 0.0
+     }
+    ],
     "tipo": "consumo",
     "ultima": "2026-12-22",
     "um": {
@@ -4641,14 +6670,32 @@
      "unidade": "galões"
     },
     "valor": 12000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
-    "versao": 1,
+    "versao": 3,
     "zerados": 0
    },
    "00000000-0000-4000-8000-000000000005": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {
+     "00000000-0000-4000-8000-000000000010": 75.0,
+     "00000000-0000-4000-8000-000000000011": 250.0
+    },
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": 0.0,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Papelaria Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -4700,6 +6747,20 @@
     "id": "00000000-0000-4000-8000-000000000005",
     "inicio": "2026-03-01",
     "itens": 2,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 9000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2036-02-29",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 2250.0,
+     "pode_menos": 2250.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": null,
@@ -4730,11 +6791,19 @@
       "versao": 1
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "021/2026",
     "objeto": "Material de expediente",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": 0.0,
     "pessoas": [
@@ -4742,7 +6811,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000020",
+      "id": "00000000-0000-4000-8000-000000000021",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -4751,7 +6820,7 @@
       "ate": null,
       "conta": true,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000019",
+      "id": "00000000-0000-4000-8000-000000000020",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": null
@@ -4762,19 +6831,27 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 2,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "consumo",
     "ultima": null,
     "um": null,
     "valor": 9000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -4782,7 +6859,23 @@
    "00000000-0000-4000-8000-000000000006": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {
+     "00000000-0000-4000-8000-000000000012": 0.25
+    },
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": 0.0,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Veículos Exemplo S.A.",
     "encerrado_em": null,
     "entrega_ate": "2026-12-28",
@@ -4826,6 +6919,20 @@
     "id": "00000000-0000-4000-8000-000000000006",
     "inicio": "2026-10-09",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 240000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": null,
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 60000.0,
+     "pode_menos": 60000.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": null,
@@ -4842,11 +6949,19 @@
       "versao": 1
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "031/2026",
     "objeto": "Caminhonete 4x4, cabine dupla",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": 0.0,
     "pessoas": [
@@ -4854,7 +6969,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000022",
+      "id": "00000000-0000-4000-8000-000000000023",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -4863,7 +6978,7 @@
       "ate": null,
       "conta": true,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000021",
+      "id": "00000000-0000-4000-8000-000000000022",
       "nome": "Fábio Fiscal",
       "papel": "fiscal",
       "portaria": null
@@ -4874,15 +6989,22 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "asl-fase-2"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "unica",
     "ultima": null,
     "um": {
@@ -4891,6 +7013,7 @@
      "unidade": "unidades"
     },
     "valor": 240000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0
@@ -4898,7 +7021,21 @@
    "00000000-0000-4000-8000-000000000007": {
     "acaba": null,
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {},
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": false,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": null,
+     "sabe_antes": true
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Internet Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -4923,12 +7060,39 @@
     "id": "00000000-0000-4000-8000-000000000007",
     "inicio": "2026-09-15",
     "itens": 0,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 38400.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2036-09-14",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 9600.0,
+     "pode_menos": 9600.0,
+     "suposto": false
+    },
     "lista": [],
+    "mes_falta": "2026-09-01",
+    "meses": [],
+    "meses_falta": 4,
+    "meses_pendentes": [
+     "2026-09-01",
+     "2026-10-01",
+     "2026-11-01",
+     "2026-12-01"
+    ],
     "meu": false,
     "numero": "044/2026",
     "objeto": "Internet das unidades",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": null,
     "pessoas": [],
@@ -4937,20 +7101,28 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "mensal",
     "ultima": null,
     "um": null,
     "valor": 38400.0,
-    "valor_mensal": null,
+    "valor_inicial": null,
+    "valor_mensal": 3200.0,
     "versao": 1,
     "zerados": 0
    },
@@ -4960,7 +7132,23 @@
      "item": "Passagens aéreas"
     },
     "arquivos": [],
+    "avaliacao": null,
+    "avaliacao_texto": null,
     "cnpj": null,
+    "cresce": {
+     "00000000-0000-4000-8000-000000000013": 50000.0
+    },
+    "dinheiro": {
+     "a_pagar": null,
+     "empenhado": null,
+     "inteiro": true,
+     "pago": 0,
+     "pago_antes": null,
+     "recebido": 62000.0,
+     "sabe_antes": false
+    },
+    "empenhado": [],
+    "empenhos": [],
     "empresa": "Viagens Exemplo",
     "encerrado_em": null,
     "entrega_ate": null,
@@ -5004,6 +7192,20 @@
     "id": "00000000-0000-4000-8000-000000000008",
     "inicio": "2026-06-01",
     "itens": 1,
+    "lei": null,
+    "limite": {
+     "anos": 10.0,
+     "base": 200000.0,
+     "conferido": false,
+     "cresceu": 0,
+     "encolheu": 0,
+     "fim_max": "2036-05-31",
+     "pct": 25.0,
+     "pct_menos": 25.0,
+     "pode": 50000.0,
+     "pode_menos": 50000.0,
+     "suposto": true
+    },
     "lista": [
      {
       "acaba_em": "2028-04-25",
@@ -5020,11 +7222,19 @@
       "versao": 1
      }
     ],
+    "mes_falta": null,
+    "meses": [],
+    "meses_falta": 0,
+    "meses_pendentes": [],
     "meu": false,
     "numero": "050/2026",
     "objeto": "Passagens aéreas",
     "observacao": null,
+    "ocorrencias": [],
     "origem": null,
+    "pagamentos": [],
+    "pago_antes": null,
+    "pago_ate": null,
     "papel": "gere",
     "pct": 31.0,
     "pessoas": [
@@ -5032,7 +7242,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000024",
+      "id": "00000000-0000-4000-8000-000000000025",
       "nome": "Gilda Sem Conta",
       "papel": "gestor",
       "portaria": null
@@ -5041,7 +7251,7 @@
       "ate": null,
       "conta": false,
       "desde": "2027-01-02",
-      "id": "00000000-0000-4000-8000-000000000023",
+      "id": "00000000-0000-4000-8000-000000000024",
       "nome": "Ivo Infraestrutura",
       "papel": "fiscal",
       "portaria": null
@@ -5052,22 +7262,30 @@
      "gerir": true,
      "registrar": true
     },
+    "problema_prazo": null,
+    "problemas": 0,
+    "prorroga": null,
+    "prorrogacao": null,
     "quem_paga": [
      "rem",
      "sema"
     ],
+    "reforma": false,
     "sei": null,
     "sem_usado": 0,
     "setor": null,
     "setor_id": null,
+    "sicaf_ate": null,
     "tem_entrega": false,
     "terceirizado": false,
+    "termos": [],
     "tipo": "consumo",
     "ultima": null,
     "um": {
      "por_valor": true
     },
     "valor": 200000.0,
+    "valor_inicial": null,
     "valor_mensal": null,
     "versao": 1,
     "zerados": 0

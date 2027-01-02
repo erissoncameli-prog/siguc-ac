@@ -3,7 +3,7 @@
 
 // O título da coluna diz o que ela é. A ordem importa: "Fiscal do contrato" é fiscal, "Objeto do contrato" é objeto; só o que sobra é o número.
 const CTP_COLUNAS = [
-  ['cnpj', /cnpj/], ['valor_mensal', /mensal|por mes/], ['preco', /unitario|valor unit|preco/], ['usado_antes', /usado|consumid|executad|utilizad|recebid/], ['entrega_ate', /prazo (de|da|para) entrega|entrega ate/],
+  ['cnpj', /cnpj/], ['empenhos', /empenho/], ['lei', /^lei|regime/], ['valor_inicial', /valor (inicial|original)/], ['pago_antes', /\bpago\b|ja pag/], ['valor_mensal', /mensal|por mes/], ['preco', /unitario|valor unit|preco/], ['usado_antes', /usado|consumid|executad|utilizad|recebid/], ['entrega_ate', /prazo (de|da|para) entrega|entrega ate/],
   ['valor', /valor|global|total/], ['sei', /\bsei\b|processo/], ['origem', /pregao|licitac|modalidade|\bata\b|dispensa|origem/], ['fonte', /fonte|recurso|quem paga/], ['fiscal', /fiscal/], ['gestor', /gestor/],
   ['inicio', /inicio|assinatura/], ['fim', /termino|^fim|final|vencimento|vigencia|validade/], ['setor', /setor|demandante|requisitante|departamento/], ['tipo', /^tipo|natureza/], ['quantidade', /quant|^qtd/], ['unidade', /^unid|^und|^un$|medida/],
   ['objeto', /objeto/], ['item', /^item|^itens|produto|especificacao|descricao/], ['empresa', /empresa|contratad|fornecedor|credor|razao social/], ['numero', /contrato|^n$|^no$|^numero/],
@@ -45,6 +45,7 @@ function ctpLer(abas, { projetos = [], contas = [], setores = [] } = {}) {
           numero: m ? m[0].replace(/\s/g, '') : numero.slice(0, 40), empresa: srvNome(empresa).slice(0, 160), cnpj: cnpj && cnpj.length <= 14 && cnpj.length > 11 ? cnpj.padStart(14, '0') : null, objeto: v(l, 'objeto').slice(0, 400) || null, tipo: ctpTipo(v(l, 'tipo'), v(l, 'objeto') || v(l, 'item')),
           sei: v(l, 'sei').slice(0, 60) || null, origem: v(l, 'origem').slice(0, 120) || null, fonte: fonte.slice(0, 80) || null, quem_paga: paga, valor: num(l, 'valor'), valor_mensal: num(l, 'valor_mensal'),
           inicio: srvData(cru(l, 'inicio')) || (vig.length > 1 ? vig[0] : null), fim: srvData(cru(l, 'fim')) || vig[vig.length - 1] || null, entrega_ate: srvData(cru(l, 'entrega_ate')) || null, setor_id: v(l, 'setor') ? srvSetor(v(l, 'setor'), ss) : null,
+          empenhos: [...v(l, 'empenhos').matchAll(/(\d{10})\s*\/?\s*(\d{4})(?!\d)/g)].map(m => `${m[1]}/${m[2]}`), lei: /8\.?666/.test(v(l, 'lei')) ? '8666' : /14\.?133/.test(v(l, 'lei')) ? '14133' : null, valor_inicial: num(l, 'valor_inicial') || null, pago_antes: num(l, 'pago_antes'),
           fiscal: f ? null : srvNome(v(l, 'fiscal')).slice(0, 120) || null, fiscal_id: f ? f.id : null, gestor: g ? null : srvNome(v(l, 'gestor')).slice(0, 120) || null, gestor_id: g ? g.id : null, itens: [],
         })
       }
@@ -63,7 +64,7 @@ function ctpVai(c, contratos, hoje, comVencidos) {
 function ctpAvisos(c, hoje) {
   const soma = c.itens.length && c.itens.every(i => i.preco != null) ? c.itens.reduce((t, i) => t + i.quantidade * i.preco, 0) : null
   return [!c.fim && 'sem data de fim', c.inicio && c.fim && c.fim < c.inicio && 'o fim é antes do início: corrija na planilha', c.fim && c.fim < hoje && `venceu em ${ctrDia(c.fim)}`, !c.fiscal && !c.fiscal_id && 'sem fiscal', c.fiscal && `o fiscal, ${c.fiscal}, não tem conta: entra só o nome`,
-    soma != null && c.valor && Math.abs(soma - c.valor) > 0.01 * c.itens.length && `os itens somam ${ctrReais(soma)}`, c.itens.some(i => i.usado_antes > i.quantidade) && 'há item com mais usado do que contratado: corrija na planilha'].filter(Boolean)
+    soma != null && c.valor && Math.abs(soma - c.valor) > 0.01 * c.itens.length && `os itens somam ${ctrReais(soma)}`, c.itens.some(i => i.usado_antes > i.quantidade) && 'há item com mais usado do que contratado: corrija na planilha', c.pago_antes > c.valor && c.valor && 'o pago é maior do que o valor'].filter(Boolean)
 }
 const ctpErrado = c => (c.inicio && c.fim && c.fim < c.inicio) || c.itens.some(i => i.usado_antes > i.quantidade)
 
@@ -72,8 +73,8 @@ async function ctpModelo(botao) {
   try {
     await arqLibs('xlsx')
     const wb = new ExcelJS.Workbook()
-    arqAba(wb, 'Contratos', [['Nº do contrato', 14], ['Empresa', 26], ['CNPJ', 20], ['Objeto', 34], ['Tipo', 16], ['Início', 12], ['Término', 12], ['Valor total', 14], ['Fonte', 20], ['Fiscal', 24], ['Gestor', 24], ['Processo SEI', 20], ['Setor', 10], ['Item', 26], ['Unidade', 12], ['Quantidade', 12], ['Preço unitário', 14], ['Já usado', 12]],
-      [['10/2026', 'Empresa Exemplo', '', 'Água mineral', 'Consumo', '01/07/2026', '30/06/2027', '12.000,00', 'Tesouro Estadual', 'Nome do Fiscal', 'Nome do Gestor', '', 'DAF', 'Galão de 20 litros', 'galões', 1200, '10,00', 960], ['11/2026', 'Papelaria Exemplo', '', 'Material de expediente', 'Consumo', '01/03/2026', '28/02/2027', '9.000,00', 'Tesouro Estadual', '', '', '', 'DAF', 'Resma A4', 'resmas', 300, '25,00', 100],
+    arqAba(wb, 'Contratos', [['Nº do contrato', 14], ['Empresa', 26], ['CNPJ', 20], ['Objeto', 34], ['Tipo', 16], ['Início', 12], ['Término', 12], ['Valor total', 14], ['Fonte', 20], ['Fiscal', 24], ['Gestor', 24], ['Processo SEI', 20], ['Setor', 10], ['Item', 26], ['Unidade', 12], ['Quantidade', 12], ['Preço unitário', 14], ['Já usado', 12], ['Empenhos', 18], ['Já pago', 12]],
+      [['10/2026', 'Empresa Exemplo', '', 'Água mineral', 'Consumo', '01/07/2026', '30/06/2027', '12.000,00', 'Tesouro Estadual', 'Nome do Fiscal', 'Nome do Gestor', '', 'DAF', 'Galão de 20 litros', 'galões', 1200, '10,00', 960, '0000000000/2026', '9.600,00'], ['11/2026', 'Papelaria Exemplo', '', 'Material de expediente', 'Consumo', '01/03/2026', '28/02/2027', '9.000,00', 'Tesouro Estadual', '', '', '', 'DAF', 'Resma A4', 'resmas', 300, '25,00', 100],
         ['', '', '', '', '', '', '', '', '', '', '', '', '', 'Caneta azul', 'unidades', 1000, '1,50', 0], ['12/2026', 'Internet Exemplo', '', 'Internet das unidades', 'Mensal', '15/09/2026', '14/09/2027', '38.400,00', 'Tesouro Estadual', '', '', '', 'DITEC', '', '', '', '', ''], ['13/2026', 'Veículos Exemplo', '', 'Caminhonete 4x4', 'Entrega única', '09/11/2026', '08/03/2027', '240.000,00', 'ASL Fase 2', '', '', '', 'DAF', 'Caminhonete 4x4', 'unidades', 1, '240.000,00', 0]])
     arqBaixar(await wb.xlsx.writeBuffer(), 'sigabio-modelo-contratos.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   } catch (e) { toast('O modelo não foi montado: ' + e.message, 'error') } finally { volta() }
@@ -81,7 +82,7 @@ async function ctpModelo(botao) {
 
 function ctpAbrir() {
   let lido = [], comVencidos = false
-  const j = imtJanela('Trazer planilha', `<p class="imt-nota imt-nota-1">Excel (.xlsx) ou CSV, com uma linha por contrato ou uma por item. Só <b>número do contrato</b> e <b>empresa</b> são obrigatórios; vigência, valor, fiscal, gestor e itens são lidos se estiverem lá. Nada é gravado antes de você conferir.</p>
+  const j = imtJanela('Trazer planilha', `<p class="imt-nota imt-nota-1">Excel (.xlsx) ou CSV, com uma linha por contrato ou uma por item. Só <b>número do contrato</b> e <b>empresa</b> são obrigatórios; vigência, valor, fiscal, gestor, itens, empenhos e o já pago são lidos se estiverem lá. Nada é gravado antes de você conferir.</p>
     <div class="ctp-arq"><label class="btn btn-secondary" for="ctp-arq">${bico('upload')} Escolher o arquivo</label><input type="file" id="ctp-arq" class="ctp-esconde" accept=".xlsx,.csv,.txt"><button type="button" class="btn btn-secondary" id="ctp-modelo">${bico('download')} Baixar um modelo</button></div><div id="ctp-previa" role="status"></div>`, 'Gravar', 980, { soConsulta: true })
   const cx = j.el.querySelector('#ctp-previa'), vai = c => ctpVai(c, CTR.d.contratos, ctrHoje(), comVencidos), vale = () => lido.filter(c => vai(c) !== 'vencido'), SIT = { novo: ['Entra', 'feito'], completa: ['Já está: recebe só o que falta', 'info'], vencido: ['Já venceu: fica de fora', 'neutro'] }
   j.ok.disabled = true

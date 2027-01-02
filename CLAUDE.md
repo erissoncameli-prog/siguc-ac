@@ -6642,7 +6642,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - Tela: `js/projetos.js` (contas e frases puras) e `js/projetos-tela.js`. Bucket privado `projetos`, `<código>/<uuid>.ext`. LGPD: TRAT-034.
 - Guardas: `bash supabase/tests/projetos/local/rodar.sh` (114), `tests/projetos.test.js` (28). `rodar.sh --exemplo` refaz `tests/fixtures/projetos.json`.
 
-## Regra do sistema — Contratos (migration 484, 02/01/2027)
+## Regra do sistema — Contratos (migrations 484 e 485, 02/01/2027)
 `pages/contratos.html` (Administrativo › Contratos): todo contrato da Secretaria, com vigência, saldo, entregas, gestor e fiscal. Decisões do dono e etapas em `docs/projetos/plano.md`.
 - **REPOSITÓRIO PÚBLICO: número, empresa, valor e nome reais só no banco.** Os testes usam dados inventados. CPF de contratado não se registra.
 - Nenhuma tabela `ct_*` tem policy nem GRANT: tudo por função, erro `contratos: texto`. **Quem vê o quê = `_ct_papel`** (gere | cuida | ler | resumo), a única conta disso. `resumo` é toda a equipe: lista, vigência, saldo e nome de
@@ -6652,14 +6652,23 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
   dois. Postos, salário e custo continuam só lá. O aviso de vencimento sai só por aqui (a 484 tirou do `_pes_renova`).
 - **Três tipos**: `consumo` (saldo), `mensal` (não deixar vencer) e `unica` (prazo de entrega). Usado, saldo, ritmo e quando acaba = `_ct_itens`, só no banco; a tela só faz a frase.
 - **`usado_antes` nulo quer dizer "ninguém informou"**: o saldo é "no máximo" e não há previsão. Nunca tratar como zero.
-- Entrega acima do saldo é recusada; o acréscimo entra antes, no item, com motivo. O id da entrega nasce no navegador (repetir não duplica). Entrega não se apaga: anula-se, com motivo.
+- Entrega acima do saldo é recusada; o acréscimo entra antes, pelo termo. O id da entrega nasce no navegador (repetir não duplica). Entrega não se apaga: anula-se, com motivo.
 - Valor, vigência e quem paga, depois de informados, só mudam com motivo; com entrega registrada, valor, quantidade e quem paga, só a chefia da DAF, a da Secretaria e o Super Admin.
 - Quem paga (`quem_paga`) usa os códigos de `projetos_institucionais` e `sema`. A ficha do projeto leva a `contratos.html?projeto=`.
-- Avisos por `ct_rotina` (diária): vigência a 120, 60 e 30 dias e vencido por quatro semanas; saldo que acaba mais de 30 dias antes do contrato; entrega única atrasada. Subtipos `ct_*`, com `contrato_id`.
+- **Execução (485)**, com a ficha em `js/contratos-execucao.js` (prefixo `cex`):
+  - **Prazo, quantidade, valor e reajuste mudam por termo** (`ct_termo`). `ct_salvar` e `ct_item_salvar` só corrigem erro de digitação. Só o último termo se anula.
+  - **Limite e prazo máximo = `_ct_limite`**, com os números de `ct_regras`, que são referência até a DAF ou a chefia conferir. Passar deles não é proibido: pede a justificativa. Período novo não gasta o limite; acréscimo e redução não se compensam.
+  - **Recebido e pago = `_ct_dinheiro`**. `a_pagar` sai nulo quando um dos lados não é conhecido por inteiro: a tela diz o que falta, nunca compara pela metade. `pago_antes` vale até `pago_ate`, e só soma pagamento de depois.
+  - **Pagamento é do EMPENHO** (`0000000000/0000`, com o ano, como no SICAF). O relatório é lido no navegador pelo leitor do Fundo Amazônia (`js/contratos-sicaf.js`, prefixo `cts`) e só o que é de empenho ligado a contrato vai para o
+    banco. **Nunca guardar o nome do credor nem o histórico**: o relatório traz diária e folha. O que o Fundo Amazônia já leu aparece sozinho (`_ct_pagos`).
+  - **Mês a mês**: só mês que acabou, cobrado a partir do mês em que o contrato entrou aqui. Corrigir guarda a linha de antes.
+  - Passo novo da prorrogação = `_ct_passos` e `CTR_PASSOS` (o teste compara).
+- Avisos por `ct_rotina` (diária): vigência a 120, 60 e 30 dias (com o que falta para prorrogar) e vencido por quatro semanas; saldo que acaba mais de 30 dias antes do contrato; entrega única atrasada; mês por conferir; prazo de problema.
+  Subtipos `ct_*`, com `contrato_id`.
 - Planilha (`js/contratos-planilha.js`, prefixo `ctp`, baixada no clique) usa o leitor de `js/pessoal-planilha.js`; `ct_importar` grava todos ou nenhum, e o que já existe só recebe o que está vazio.
 - Tela: `js/contratos.js` (frases puras, prefixo `ctr`) e `js/contratos-tela.js`. Bucket privado `contratos`, `<id>/<uuid>.ext`. LGPD: TRAT-036.
 - O contrato de combustível da Frota (`frota_contratos_combustivel`) ainda é à parte: entra na etapa 4.
-- Guardas: `bash supabase/tests/contratos/local/rodar.sh` (126), `tests/contratos.test.js` (38). `rodar.sh --exemplo` refaz `tests/fixtures/contratos.json`.
+- Guardas: `bash supabase/tests/contratos/local/rodar.sh` (221), `tests/contratos.test.js` (38) e `tests/contratos-execucao.test.js` (39). `rodar.sh --exemplo` refaz `tests/fixtures/contratos.json`.
 
 ## Regra do sistema — Quadro de pessoal (migrations 482 e 483, 02/01/2027)
 `pages/quadro-pessoal.html` (Administrativo › Gestão de Pessoas): todos que trabalham na Secretaria, com ou sem conta, e o vínculo de cada um. Plano e as 8 decisões do dono em `docs/pessoal/plano.md`.

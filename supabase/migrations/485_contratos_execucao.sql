@@ -14,7 +14,8 @@ ALTER TABLE ct_contratos
   ADD COLUMN IF NOT EXISTS lei             text CHECK (lei IN ('14133', '8666')),       -- nulo = ninguém informou: vale a conta da 14.133
   ADD COLUMN IF NOT EXISTS reforma         boolean NOT NULL DEFAULT false,              -- reforma de prédio ou equipamento: limite maior
   ADD COLUMN IF NOT EXISTS valor_inicial   numeric(14,2) CHECK (valor_inicial > 0),     -- com os reajustes e sem os aditivos, quando entrou aqui; nulo = supõe-se que não havia aditivo
-  ADD COLUMN IF NOT EXISTS pago_antes      numeric(14,2) CHECK (pago_antes >= 0),       -- pago que não aparece na lista de pagamentos; nulo = ninguém informou
+  ADD COLUMN IF NOT EXISTS pago_antes      numeric(14,2) CHECK (pago_antes >= 0),       -- quanto já tinha sido pago até pago_ate; nulo = ninguém informou
+  ADD COLUMN IF NOT EXISTS pago_ate        date,                                        -- só conta pagamento depois deste dia: senão o SICAF somaria de novo o que já está em pago_antes
   ADD COLUMN IF NOT EXISTS avaliacao       text CHECK (avaliacao IN ('boa', 'regular', 'ruim')),
   ADD COLUMN IF NOT EXISTS avaliacao_texto text CHECK (length(avaliacao_texto) <= 600);
 COMMENT ON COLUMN ct_contratos.pago_antes IS 'Nulo = ninguém informou: a tela não compara recebido com pago. Nunca tratar como zero.';
@@ -74,7 +75,7 @@ CREATE INDEX IF NOT EXISTS idx_ct_ocorrencias ON ct_ocorrencias (contrato_id, da
 CREATE TABLE IF NOT EXISTS ct_empenhos (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   contrato_id uuid NOT NULL REFERENCES ct_contratos(id),
-  empenho     text NOT NULL CHECK (empenho ~ '^\d{10}$'),
+  empenho     text NOT NULL CHECK (empenho ~ '^\d{10}/\d{4}$'),   -- como sai no SICAF, com o ano
   valor       numeric(14,2) CHECK (valor > 0),
   paga        text,                                            -- código de projetos_institucionais ou 'sema'
   ativo       boolean NOT NULL DEFAULT true,
@@ -201,7 +202,7 @@ $$;
 CREATE OR REPLACE FUNCTION _ct_dinheiro(c ct_contratos) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
 DECLARE v_rec numeric; v_pago numeric; v_inteiro boolean; v_sabe boolean := c.pago_antes IS NOT NULL OR coalesce(c.inicio >= _ct_entrou(c), false);
 BEGIN
-  SELECT coalesce(c.pago_antes, 0) + coalesce(sum(liquido), 0) INTO v_pago FROM _ct_pagos(c);
+  SELECT coalesce(c.pago_antes, 0) + coalesce(sum(liquido), 0) INTO v_pago FROM _ct_pagos(c) WHERE data > coalesce(c.pago_ate, '-infinity');
   IF c.tipo = 'mensal' THEN
     SELECT sum(valor), count(*) = count(valor) INTO v_rec, v_inteiro FROM ct_meses WHERE contrato_id = c.id AND anulado_em IS NULL;
     v_inteiro := v_inteiro AND c.inicio IS NOT NULL AND NOT EXISTS (SELECT 1 FROM _ct_meses_acabados(c) WHERE NOT feito);
@@ -242,7 +243,7 @@ CREATE OR REPLACE FUNCTION _ct_andamento(c ct_contratos) RETURNS jsonb LANGUAGE 
 $$;
 -- O que entra na ficha, para quem não é só resumo
 CREATE OR REPLACE FUNCTION _ct_execucao(c ct_contratos, e ct_escopo) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT jsonb_build_object('lei', c.lei, 'reforma', c.reforma, 'valor_inicial', c.valor_inicial, 'pago_antes', c.pago_antes, 'avaliacao', c.avaliacao, 'avaliacao_texto', c.avaliacao_texto, 'dinheiro', _ct_dinheiro(c), 'limite', _ct_limite(c),
+  SELECT jsonb_build_object('lei', c.lei, 'reforma', c.reforma, 'valor_inicial', c.valor_inicial, 'pago_antes', c.pago_antes, 'pago_ate', c.pago_ate, 'avaliacao', c.avaliacao, 'avaliacao_texto', c.avaliacao_texto, 'dinheiro', _ct_dinheiro(c), 'limite', _ct_limite(c),
     'cresce', (SELECT coalesce(jsonb_object_agg(i.id, trunc(_ct_item_cresce(i, (_ct_limite(c)->>'pct')::numeric), 3)), '{}') FROM ct_itens i WHERE i.contrato_id = c.id AND i.ativo),
     'meses_pendentes', (SELECT coalesce(jsonb_agg(x), '[]') FROM _ct_meses_faltam(c) x),
     'meses', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'mes', m.mes, 'situacao', m.situacao, 'valor', m.valor, 'nota', m.nota, 'observacao', m.observacao, 'por', (SELECT nome_completo FROM usuarios WHERE id = m.por), 'em', m.criado_em, 'meu', m.por = e.eu) ORDER BY m.mes DESC), '[]')
@@ -250,7 +251,7 @@ CREATE OR REPLACE FUNCTION _ct_execucao(c ct_contratos, e ct_escopo) RETURNS jso
     'ocorrencias', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'data', o.data, 'tipo', o.tipo, 'descricao', o.descricao, 'providencia', o.providencia, 'prazo', o.prazo, 'resolvida_em', o.resolvida_em, 'resolucao', o.resolucao, 'por', (SELECT nome_completo FROM usuarios WHERE id = o.por), 'meu', o.por = e.eu)
       || CASE WHEN o.anulada_em IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('anulada', coalesce(o.anulada_motivo, '')) END ORDER BY (o.resolvida_em IS NOT NULL OR o.anulada_em IS NOT NULL), o.data DESC, o.criado_em DESC), '[]') FROM ct_ocorrencias o WHERE o.contrato_id = c.id),
     'empenhado', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', k.id, 'empenho', k.empenho, 'valor', k.valor, 'paga', k.paga, 'pago', (SELECT coalesce(sum(g.liquido), 0) FROM _ct_pagos(c) g WHERE g.empenho = k.empenho)) ORDER BY k.criado_em), '[]') FROM ct_empenhos k WHERE k.contrato_id = c.id AND k.ativo),
-    'pagamentos', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'origem', g.origem, 'nota', g.nota, 'data', g.data, 'empenho', g.empenho, 'valor', g.liquido, 'observacao', g.observacao,
+    'pagamentos', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'origem', g.origem, 'nota', g.nota, 'data', g.data, 'empenho', g.empenho, 'valor', g.liquido, 'observacao', g.observacao, 'ja_contado', coalesce(g.data <= c.pago_ate, false),
         'repetido', g.origem = 'mao' AND EXISTS (SELECT 1 FROM _ct_pagos(c) z WHERE z.origem <> 'mao' AND z.liquido = g.liquido AND abs(z.data - g.data) <= 15)) ORDER BY g.data DESC, g.nota DESC), '[]') FROM _ct_pagos(c) g),
     'sicaf_ate', (SELECT max(m.periodo_fim) FROM ct_importacoes m WHERE m.id IN (SELECT g.importacao_id FROM ct_pagamentos g JOIN ct_empenhos k ON k.empenho = g.empenho AND k.ativo WHERE k.contrato_id = c.id AND g.origem = 'sicaf')),
     'termos', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'numero', t.numero, 'data', t.data, 'fim_antes', t.fim_antes, 'fim', t.fim, 'valor_prazo', t.valor_prazo, 'acrescimo', t.acrescimo, 'supressao', t.supressao, 'reajuste', t.reajuste, 'valor_mensal', t.valor_mensal, 'fora', to_jsonb(t.fora), 'justificativa', t.justificativa,
@@ -288,7 +289,7 @@ BEGIN
   END IF;
   INSERT INTO ct_meses (contrato_id, mes, situacao, valor, nota, observacao, por) VALUES (c.id, m.mes, m.situacao, m.valor, m.nota, m.observacao, e.eu) RETURNING id INTO m.id;
   UPDATE ct_arquivos SET de = m.id WHERE de = a.id;
-  PERFORM _ct_evento(c.id, CASE WHEN a.id IS NULL THEN 'conferiu ' ELSE 'corrigiu a conferência de ' END || _ct_mes_nome(m.mes) || ': ' || CASE m.situacao WHEN 'ok' THEN 'serviço feito' WHEN 'ressalva' THEN 'feito com ressalva' ELSE 'não foi feito' END || coalesce(', R$ ' || _ct_num(m.valor, 2), '') || coalesce(', nota ' || m.nota, ''), coalesce(v_motivo, m.observacao));
+  PERFORM _ct_evento(c.id, CASE WHEN a.id IS NULL THEN 'conferiu ' ELSE 'corrigiu a conferência de ' END || _ct_mes_nome(m.mes) || ': ' || CASE m.situacao WHEN 'ok' THEN 'serviço feito' WHEN 'ressalva' THEN 'feito com ressalva' ELSE 'não foi feito' END || coalesce(', R$ ' || _ct_num(m.valor, 2), '') || coalesce(', nota ' || m.nota, '') || coalesce('. ' || left(m.observacao, 300), ''), v_motivo);
   RETURN m.id;
 END $$;
 
@@ -353,9 +354,9 @@ END $$;
 -- ── Gravar: empenho e pagamento (só quem cuida dos contratos) ──
 -- Um empenho é de um contrato só. Repetir completa o valor e quem paga.
 CREATE OR REPLACE FUNCTION ct_empenho(p_contrato uuid, p jsonb) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE e ct_escopo := _ct_eu(true); c ct_contratos := _ct_exigir(p_contrato, e); v_emp text := regexp_replace(split_part(coalesce(p->>'empenho', ''), '/', 1), '\D', '', 'g'); v_valor numeric := _ct_numero(p->>'valor', 'Valor empenhado'); v_paga text := nullif(p->>'paga', ''); o ct_contratos; v uuid;
+DECLARE e ct_escopo := _ct_eu(true); c ct_contratos := _ct_exigir(p_contrato, e); v_emp text := regexp_replace(regexp_replace(coalesce(p->>'empenho', ''), '\D', '', 'g'), '^(\d{10})(\d{4})$', '\1/\2'); v_valor numeric := _ct_numero(p->>'valor', 'Valor empenhado'); v_paga text := nullif(p->>'paga', ''); o ct_contratos; v uuid;
 BEGIN
-  IF v_emp !~ '^\d{10}$' THEN RAISE EXCEPTION 'contratos: O empenho tem 10 números, como aparece no SICAF.'; END IF;
+  IF v_emp !~ '^\d{10}/\d{4}$' THEN RAISE EXCEPTION 'contratos: Escreva o empenho como no SICAF: 10 números, barra e o ano.'; END IF;
   IF v_valor = 0 THEN v_valor := NULL; END IF;
   IF v_paga IS NOT NULL AND v_paga <> 'sema' AND NOT EXISTS (SELECT 1 FROM projetos_institucionais WHERE codigo = v_paga) THEN RAISE EXCEPTION 'contratos: Escolha quem paga na lista.'; END IF;
   SELECT z.* INTO o FROM ct_empenhos k JOIN ct_contratos z ON z.id = k.contrato_id WHERE k.empenho = v_emp AND k.ativo;
@@ -540,7 +541,7 @@ BEGIN
   IF NOT FOUND THEN RAISE EXCEPTION 'contratos: A prorrogação não foi começada.'; END IF;
   IF (q.passos ? p_passo) = p_feito AND (NOT p_feito OR v IS NOT DISTINCT FROM q.passos->p_passo->>'nota') THEN RETURN; END IF;
   UPDATE ct_prorrogacoes SET passos = CASE WHEN p_feito THEN passos || jsonb_build_object(p_passo, jsonb_build_object('em', now(), 'por', e.eu, 'nota', v)) ELSE passos - p_passo END WHERE contrato_id = c.id AND fim = c.fim;
-  PERFORM _ct_evento(c.id, CASE WHEN p_feito THEN 'cumpriu na prorrogação: ' ELSE 'desmarcou na prorrogação: ' END || _ct_passo_nome(p_passo), v);
+  PERFORM _ct_evento(c.id, CASE WHEN p_feito THEN 'cumpriu na prorrogação: ' ELSE 'desmarcou na prorrogação: ' END || _ct_passo_nome(p_passo) || coalesce(', ' || v, ''));
 END $$;
 CREATE OR REPLACE FUNCTION _ct_passo_nome(p text) RETURNS text LANGUAGE sql IMMUTABLE SET search_path = public AS $$
   SELECT CASE p WHEN 'edital' THEN 'previsão no edital ou no contrato' WHEN 'empresa' THEN 'aceite da empresa' WHEN 'preco' THEN 'preço vantajoso' WHEN 'credito' THEN 'crédito no orçamento' WHEN 'regular' THEN 'certidões da empresa' ELSE 'parecer jurídico' END
@@ -576,15 +577,18 @@ DO $$ BEGIN
   PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', '  IF p ? ''valor'' THEN', '  IF p ? ''lei'' THEN c.lei := nullif(p->>''lei'', ''''); IF c.lei NOT IN (''14133'', ''8666'') THEN RAISE EXCEPTION ''contratos: Escolha a lei na lista.''; END IF; END IF;
   IF p ? ''reforma'' THEN c.reforma := coalesce((p->>''reforma'')::boolean, false); END IF;
   IF p ? ''valor_inicial'' THEN c.valor_inicial := nullif(_ct_numero(p->>''valor_inicial'', ''Valor inicial''), 0); END IF;
-  IF p ? ''pago_antes'' THEN c.pago_antes := _ct_numero(p->>''pago_antes'', ''Pago antes''); END IF;
+  IF p ? ''pago_antes'' THEN c.pago_antes := _ct_numero(p->>''pago_antes'', ''Já pago''); END IF;
+  IF p ? ''pago_ate'' THEN c.pago_ate := _ct_data(p->>''pago_ate'', ''Pago até''); END IF;
+  c.pago_ate := CASE WHEN c.pago_antes IS NOT NULL THEN coalesce(c.pago_ate, _tarefa_hoje()) END;
+  IF c.pago_ate > _tarefa_hoje() THEN RAISE EXCEPTION ''contratos: O dia até quando foi pago não pode ser no futuro.''; END IF;
   IF p ? ''valor'' THEN');
-  PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'INSERT INTO ct_contratos (numero,', 'INSERT INTO ct_contratos (lei, reforma, valor_inicial, pago_antes, numero,');
-  PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'VALUES (c.numero,', 'VALUES (c.lei, c.reforma, c.valor_inicial, c.pago_antes, c.numero,');
-  PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'UPDATE ct_contratos SET numero = c.numero,', 'UPDATE ct_contratos SET lei = c.lei, reforma = c.reforma, valor_inicial = c.valor_inicial, pago_antes = c.pago_antes, numero = c.numero,');
+  PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'INSERT INTO ct_contratos (numero,', 'INSERT INTO ct_contratos (lei, reforma, valor_inicial, pago_antes, pago_ate, numero,');
+  PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'VALUES (c.numero,', 'VALUES (c.lei, c.reforma, c.valor_inicial, c.pago_antes, c.pago_ate, c.numero,');
+  PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'UPDATE ct_contratos SET numero = c.numero,', 'UPDATE ct_contratos SET lei = c.lei, reforma = c.reforma, valor_inicial = c.valor_inicial, pago_antes = c.pago_antes, pago_ate = c.pago_ate, numero = c.numero,');
   PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'IF v_dinheiro AND NOT e.chefe AND _ct_tem_entrega(c.id) THEN RAISE EXCEPTION ''contratos: Já há entrega registrada. Valor e quem paga, agora, só', 'IF v_dinheiro AND NOT e.chefe AND _ct_recebeu(c.id) THEN RAISE EXCEPTION ''contratos: Já há entrega ou mês conferido. Se foi aditivo, registre o termo. Para corrigir valor e quem paga, só');
-  PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'IF (v_dinheiro OR v_vigencia) AND', 'IF (v_dinheiro OR v_vigencia OR (a.valor_inicial IS NOT NULL AND c.valor_inicial IS DISTINCT FROM a.valor_inicial) OR (a.pago_antes IS NOT NULL AND c.pago_antes IS DISTINCT FROM a.pago_antes)) AND');
+  PERFORM pg_temp.troca485('ct_salvar(uuid,jsonb,integer)', 'IF (v_dinheiro OR v_vigencia) AND', 'IF (v_dinheiro OR v_vigencia OR (a.valor_inicial IS NOT NULL AND c.valor_inicial IS DISTINCT FROM a.valor_inicial) OR (a.pago_antes IS NOT NULL AND (c.pago_antes, c.pago_ate) IS DISTINCT FROM (a.pago_antes, a.pago_ate))) AND');
   PERFORM pg_temp.troca485('_ct_diferenca(ct_contratos, ct_contratos)', 'CASE WHEN c.observacao IS DISTINCT FROM a.observacao THEN ''a observação'' END]', 'CASE WHEN c.observacao IS DISTINCT FROM a.observacao THEN ''a observação'' END, CASE WHEN c.lei IS DISTINCT FROM a.lei THEN ''a lei que vale'' END, CASE WHEN c.reforma <> a.reforma THEN ''se é reforma'' END,
-    CASE WHEN c.valor_inicial IS DISTINCT FROM a.valor_inicial THEN ''o valor inicial'' || coalesce('', antes R$ '' || _ct_num(a.valor_inicial, 2), '''') END, CASE WHEN c.pago_antes IS DISTINCT FROM a.pago_antes THEN ''o pago antes'' || coalesce('', antes R$ '' || _ct_num(a.pago_antes, 2), '''') END]');
+    CASE WHEN c.valor_inicial IS DISTINCT FROM a.valor_inicial THEN ''o valor inicial'' || coalesce('', antes R$ '' || _ct_num(a.valor_inicial, 2), '''') END, CASE WHEN (c.pago_antes, c.pago_ate) IS DISTINCT FROM (a.pago_antes, a.pago_ate) THEN ''o já pago'' || coalesce('' até '' || _ct_br(c.pago_ate), '''') || coalesce('', antes R$ '' || _ct_num(a.pago_antes, 2), '''') END]');
   PERFORM pg_temp.troca485('ct_item_salvar(uuid,uuid,jsonb,integer)', 'Este item já tem entrega. Quantidade e preço, agora, só', 'Este item já tem entrega. Se foi aditivo, registre o termo. Para corrigir quantidade e preço, só');
   PERFORM pg_temp.troca485('ct_anular(uuid,text)', 'IF _ct_tem_entrega(c.id) THEN RAISE EXCEPTION ''contratos: Este contrato já tem entrega registrada.', 'IF _ct_recebeu(c.id) OR EXISTS (SELECT 1 FROM ct_termos WHERE contrato_id = c.id AND anulado_em IS NULL) OR EXISTS (SELECT 1 FROM _ct_pagos(c)) THEN RAISE EXCEPTION ''contratos: Este contrato já tem entrega, mês conferido, termo ou pagamento.');
   PERFORM pg_temp.troca485('ct_reabrir(uuid,text)', 'SET encerrado_em = NULL,', 'SET encerrado_em = NULL, avaliacao = NULL, avaliacao_texto = NULL,');
