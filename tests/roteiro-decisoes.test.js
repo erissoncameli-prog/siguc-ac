@@ -31,6 +31,14 @@ test.describe('o que conta como novidade', () => {
     expect(novidades('DROP TABLE IF EXISTS frota_veiculos;', lidas).itens).toEqual(['muda:frota_veiculos'])
     expect(novidades('ALTER TABLE frota_veiculos ALTER COLUMN placa DROP NOT NULL; ALTER TABLE frota_veiculos RENAME CONSTRAINT a TO b; ALTER TABLE outra DROP COLUMN x;', lidas).itens).toEqual([])
   })
+  test('linha nova no que o roteiro conta e função do roteiro trocada aparecem, sem travar', () => {
+    const r = novidades("INSERT INTO frota_veiculos (placa) VALUES ('x'); INSERT INTO outra VALUES (1); SELECT pg_get_functiondef('_rot_conta(text)'::regprocedure);", new Set(['frota_veiculos']))
+    expect(r.itens).toEqual([]); expect(r.mexe).toEqual(['linhas em frota_veiculos', '_rot_conta'])
+  })
+  test('as tabelas lidas por uma função que a conta chama também valem', () => {
+    const l = tabelasLidas([{ nome: '463_p.sql', sql: 'CREATE OR REPLACE FUNCTION _pat_plano() RETURNS int AS $$ SELECT 1 FROM asl_nomes $$;' }, { nome: '476_r.sql', sql: 'CREATE OR REPLACE FUNCTION _rot_conta(p text) RETURNS int AS $$ SELECT count(*) FROM _pat_plano() x JOIN cargos c ON true $$;' }])
+    expect([...l].sort()).toEqual(['asl_nomes', 'cargos'])
+  })
   test('as tabelas lidas saem da versão mais nova da função', () => {
     expect([...tabelasLidas([CONTA])].sort()).toEqual(['brigadas', 'frota_veiculos'])
     expect([...tabelasLidas([CONTA, { nome: '480_y.sql', sql: 'CREATE OR REPLACE FUNCTION _rot_conta(p text) RETURNS int AS $$ SELECT 1 FROM setores -- JOIN nada\n $$;' }])]).toEqual(['setores'])
@@ -44,11 +52,16 @@ test.describe('a decisão', () => {
     expect(conf([], [CONTA, { ...NOVA, nome: '470_x.sql' }]).faltam).toEqual([])
     expect(conf([], [CONTA, { ...NOVA, nome: 'sem_numero.sql' }]).faltam).toHaveLength(1)
   })
-  test('as quatro saídas valem', () => {
+  test('as cinco saídas valem', () => {
     const r = conf([dec(['x_bens'], { saida: 'passo', passos: ['veiculo'], motivo: undefined }), dec(['x_usos'], { saida: 'aviso', rotina: 'ct_rotina' })])
-    expect(r.faltam).toEqual([]); expect(r.erros).toEqual([]); expect(r.pendentes).toEqual([])
-    const p = conf([dec(['x_bens', 'x_usos'], { saida: 'pendente', motivo: 'Espera o dono dizer quem cuida.' })])
-    expect(p.faltam).toEqual([]); expect(p.erros).toEqual([]); expect(p.pendentes).toHaveLength(1)
+    expect(r.faltam).toEqual([]); expect(r.erros).toEqual([]); expect(r.abertas).toEqual([])
+    const p = conf([dec(['x_bens'], { saida: 'pendente', motivo: 'Espera o dono dizer quem cuida.' }), dec(['x_usos'], { saida: 'proposta', motivo: 'Quem cuida? Ao Super Admin.' })])
+    expect(p.faltam).toEqual([]); expect(p.erros).toEqual([]); expect(p.abertas.map(x => x.saida)).toEqual(['pendente', 'proposta'])
+  })
+  test('coluna nova não trava; com decisão, sai da lista', () => {
+    const m = [CONTA, { nome: '490_x.sql', sql: 'ALTER TABLE usuarios ADD COLUMN apelido text, ADD COLUMN ramal text;' }]
+    expect(conf([], m)).toMatchObject({ faltam: [], erros: [], colunas: [{ de: '490_x', colunas: ['usuarios.apelido', 'usuarios.ramal'] }] })
+    expect(conf([dec(['usuarios.ramal'])], m)).toMatchObject({ faltam: [], erros: [], colunas: [{ de: '490_x', colunas: ['usuarios.apelido'] }] })
   })
   for (const [nome, x, frase] of [
     ['pergunta que não existe', { saida: 'passo', passos: ['inventada'] }, 'não existe em ROT_PASSOS'], ['passo sem dizer qual', { saida: 'passo' }, 'diga em "passos"'], ['sem motivo', { motivo: 'não' }, 'escreva o motivo'],

@@ -1,18 +1,19 @@
 // A trava dos Primeiros cadastros: todo módulo e toda tabela nova precisa de uma decisão em docs/roteiro/decisoes.json.
-// Decisão = virou pergunta (passo), virou aviso no sino, não precisa de nada, ou espera (pendente). Quem decide é o agente .claude/agents/primeiros-cadastros.md.
+// Decisão = virou pergunta (passo), virou aviso no sino, não precisa de nada, falta programar (proposta) ou espera o dono (pendente).
+// Quem decide é o agente .claude/agents/primeiros-cadastros.md.
 //   node scripts/roteiro-decisoes.js           confere; sai com 1 se faltar decisão
-//   node scripts/roteiro-decisoes.js --lista   mostra também o que espera e as colunas novas, para o agente olhar
+//   node scripts/roteiro-decisoes.js --lista   mostra também o que está em aberto, as colunas novas e o que mexe no roteiro, para o agente olhar
 // Roda em scripts/guardrails.sh (GitHub) e em .claude/hooks/antes-de-publicar.mjs (antes do envio para a main).
 const fs = require('node:fs')
 const path = require('node:path')
-const SAIDAS = ['passo', 'aviso', 'nada', 'pendente']
+const SAIDAS = ['passo', 'aviso', 'nada', 'proposta', 'pendente']
 const num = nome => +(/^\d+/.exec(nome) || [Infinity])[0]   // migration sem número conta como nova
 const limpo = sql => sql.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n\r]*/g, ' ')
 const achar = (s, re) => [...s.matchAll(re)]
 
 // O que uma migration traz de novo. `lidas` = tabelas que o roteiro consulta: apagar ou renomear algo nelas quebra a tela de todos.
 function novidades(sql, lidas = new Set()) {
-  const s = limpo(sql), itens = new Set(), colunas = []
+  const s = limpo(sql), itens = new Set(), colunas = [], mexe = new Set()
   for (const m of achar(s, /\bCREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:public\.)?"?(\w+)/gi)) itens.add(m[1].toLowerCase())
   for (const m of achar(s, /\bINSERT\s+INTO\s+(?:public\.)?modulos\s*\(\s*(\w+)[^)]*\)\s*(?:VALUES\s*([\s\S]*?)|SELECT\s+([\s\S]*?));/gi)) {
     if (m[1].toLowerCase() !== 'chave') continue
@@ -24,23 +25,32 @@ function novidades(sql, lidas = new Set()) {
     if (lidas.has(t) && /\bDROP\s+COLUMN\b|\bRENAME\s+(?:COLUMN|TO)\b/i.test(m[2])) itens.add('muda:' + t)
   }
   for (const m of achar(s, /\bDROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:public\.)?"?(\w+)/gi)) if (lidas.has(m[1].toLowerCase())) itens.add('muda:' + m[1].toLowerCase())
-  return { itens: [...itens], colunas }
+  // Não trava, mas o agente olha: linha nova em tabela que o roteiro conta muda o que falta, e a função do roteiro pode ter sido trocada
+  for (const m of achar(s, /\bINSERT\s+INTO\s+(?:public\.)?"?(\w+)/gi)) if (lidas.has(m[1].toLowerCase())) mexe.add(`linhas em ${m[1].toLowerCase()}`)
+  for (const m of achar(s, /(?<!\w)(_rot_\w+|roteiro_passos|_renova_itens|renovacoes_rotina|_pes_renova)(?!\w)/g)) mexe.add(m[1])
+  return { itens: [...itens], colunas, mexe: [...mexe] }
 }
 
-// Tabelas que a conta dos passos e a dos avisos leem: a última versão escrita por inteiro de cada função
+// Tabelas que a conta dos passos e a dos avisos leem, também pelas funções que elas chamam: a última versão escrita por inteiro de cada uma
 function tabelasLidas(migrations) {
-  const lidas = new Set()
-  for (const f of ['_rot_conta', '_renova_itens']) {
-    const re = new RegExp(`CREATE OR REPLACE FUNCTION ${f}\\([\\s\\S]*?AS (\\$\\w*\\$)([\\s\\S]*?)\\1`, 'i')
-    const corpo = migrations.map(m => re.exec(m.sql)).filter(Boolean).pop()
-    if (corpo) for (const t of achar(limpo(corpo[2]), /\b(?:FROM|JOIN)\s+([a-z]\w+)/gi)) lidas.add(t[1].toLowerCase())
+  const lidas = new Set(), vistas = new Set(), fila = ['_rot_conta', '_renova_itens', '_pes_renova']
+  while (fila.length) {
+    const f = fila.pop()
+    if (vistas.has(f)) continue
+    vistas.add(f)
+    const re = new RegExp(`CREATE OR REPLACE FUNCTION (?:public\\.)?${f}\\s*\\([\\s\\S]*?AS (\\$\\w*\\$)([\\s\\S]*?)\\1`, 'i')
+    const corpo = migrations.map(m => m.sql.includes(f) ? re.exec(m.sql) : null).filter(Boolean).pop()
+    if (!corpo) continue
+    const c = limpo(corpo[2])
+    for (const t of achar(c, /\b(?:FROM|JOIN)\s+([a-z]\w+)(?!\w|\s*\()/gi)) lidas.add(t[1].toLowerCase())
+    for (const x of achar(c, /(?<!\w)(_\w+)\s*\(/g)) fila.push(x[1])
   }
   return lidas
 }
 
 // migrations: [{ nome, sql }] · passos: nomes em ROT_PASSOS · d: o conteúdo de decisoes.json
 function conferir({ migrations, passos, d }) {
-  const erros = [], faltam = [], colunas = [], lidas = tabelasLidas(migrations), dono = new Map(), tudo = migrations.map(m => m.sql).join('\n')
+  const erros = [], faltam = [], colunas = [], mexe = [], lidas = tabelasLidas(migrations), dono = new Map(), tudo = migrations.map(m => m.sql).join('\n')
   const novas = migrations.filter(m => num(m.nome) > d.desde).map(m => ({ nome: m.nome.replace(/\.sql$/, ''), ...novidades(m.sql, lidas) }))
   for (const x of d.decisoes) {
     const onde = `${x.de}: ${(x.itens || []).join(', ')}`
@@ -57,10 +67,12 @@ function conferir({ migrations, passos, d }) {
   for (const m of novas) {
     const sem = m.itens.filter(i => { const k = `${m.nome}|${i}`; usados.add(k); return !dono.has(k) })
     if (sem.length) faltam.push({ de: m.nome, itens: sem })
-    if (m.colunas.length) colunas.push({ de: m.nome, colunas: m.colunas })
+    const soltas = m.colunas.filter(c => { const k = `${m.nome}|${c}`; usados.add(k); return !dono.has(k) })   // coluna pode ter decisão, mas não é obrigada
+    if (soltas.length) colunas.push({ de: m.nome, colunas: soltas })
+    if (m.mexe.length) mexe.push({ de: m.nome, mexe: m.mexe })
   }
   for (const k of dono.keys()) if (!usados.has(k)) erros.push(`${k.replace('|', ': ')} — está na lista, mas essa migration não cria isto (nome errado?)`)
-  return { faltam, erros, colunas, pendentes: d.decisoes.filter(x => x.saida === 'pendente') }
+  return { faltam, erros, colunas, mexe, abertas: d.decisoes.filter(x => ['proposta', 'pendente'].includes(x.saida)) }
 }
 
 function ler(raiz) {
@@ -80,10 +92,11 @@ if (require.main === module) {
   for (const f of r.faltam) console.log(`Sem decisão em ${f.de}: ${f.itens.join(', ')}`)
   for (const e of r.erros) console.log(`Decisão com erro: ${e}`)
   if (r.faltam.length || r.erros.length) console.log('Chame o agente primeiros-cadastros (.claude/agents/primeiros-cadastros.md). Ele decide, ajusta o roteiro e escreve em docs/roteiro/decisoes.json.')
-  if (r.pendentes.length) console.log(`Esperando: ${r.pendentes.length} ${r.pendentes.length === 1 ? 'decisão' : 'decisões'} em aberto${lista ? ':' : ' (node scripts/roteiro-decisoes.js --lista).'}`)
+  if (r.abertas.length) console.log(`Em aberto: ${r.abertas.length} ${r.abertas.length === 1 ? 'decisão' : 'decisões'}${lista ? '' : ' (node scripts/roteiro-decisoes.js --lista)'}.`)
   if (lista) {
-    for (const p of r.pendentes) console.log(`  ${p.de}: ${p.itens.join(', ')} — ${p.motivo}`)
+    for (const p of r.abertas) console.log(`  ${p.saida === 'proposta' ? 'Falta programar' : 'Espera o dono'} · ${p.de}: ${p.itens.join(', ')} — ${p.motivo}`)
     for (const c of r.colunas) console.log(`Colunas novas em ${c.de}: ${c.colunas.join(', ')}`)
+    for (const m of r.mexe) console.log(`Mexe no roteiro, ${m.de}: ${m.mexe.join(', ')}`)
   }
   process.exit(r.faltam.length || r.erros.length ? 1 : 0)
 }

@@ -23,7 +23,7 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 | Peça | Onde | O que faz |
 |---|---|---|
 | Agente | `.claude/agents/primeiros-cadastros.md` | decide, ajusta o roteiro, testa e anota |
-| Decisões | `docs/roteiro/decisoes.json` | uma linha por módulo ou tabela nova: `passo`, `aviso`, `nada` ou `pendente`, com o motivo |
+| Decisões | `docs/roteiro/decisoes.json` | uma linha por módulo ou tabela nova: `passo`, `aviso`, `nada`, `proposta` (falta programar) ou `pendente` (espera o dono), com o motivo |
 | Conferência | `scripts/roteiro-decisoes.js` | compara a lista com o que as migrations criam desde a 481 |
 | Trava no envio | `.claude/hooks/antes-de-publicar.mjs` | recusa o envio para a `main` sem decisão; ramo de trabalho passa |
 | Trava no GitHub | `scripts/guardrails.sh`, item 10 | a segunda conferência, para quem enviar por outro caminho |
@@ -36,3 +36,13 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 ## Testes
 
 `tests/roteiro-decisoes.test.js` (a conferência e as duas travas), `tests/roteiro.test.js` (a pausa na tela) e `bash supabase/tests/roteiro/local/rodar.sh` (a pausa no banco).
+
+## A primeira prova (02/01/2027)
+
+O agente analisou os três módulos novos só com o arquivo de instruções. Chegou às mesmas decisões da sessão principal, achou o que ela não tinha visto e apontou defeitos nas instruções e na conferência, já corrigidos. Para a etapa 2:
+
+- **Perguntas novas, prontas para programar**: quem vai cuidar dos contratos (Super Admin), quais contratos estão valendo hoje (quem cuida) e quem responde por cada projeto (quem gere; só os projetos sem tela própria).
+- **Esperam**: quem vai cuidar do Quadro de pessoal (precisa haver conta com lotação na DIGEP) e se os valores dos cargos estão como na lei (precisa a lei sair no Diário Oficial).
+- **Perguntas antigas a ajustar**: `servidores` passa a ser de quem cuida do pessoal e diz que a planilha traz os contratos; `donos` conta só projeto que já comprou algo; `contrato` avisa que o combustível ainda se cadastra na Frota; `acesso-monitor` não pede
+  acesso de quem está com o contrato vencido.
+- **Fora do roteiro, no Quadro de pessoal**: a lista ainda cobra a portaria das chefias, e a janela de Cargos da lei conta como não conferidos dois símbolos sem valor, que ela não deixa conferir.

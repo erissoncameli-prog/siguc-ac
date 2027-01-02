@@ -6714,12 +6714,12 @@ O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some q
 - **Pausar uma pergunta** (o dono mandou esperar) = linha em `roteiro_feitos` com `como = 'pausado'` e o motivo, por migration. Ninguém é cobrado, nem no sino, e o Super Admin volta a perguntar com um clique. As
   chefias estão assim desde 02/01/2027, até saírem as portarias.
 - **Agente `primeiros-cadastros`** (`.claude/agents/primeiros-cadastros.md`; decisões do dono em `docs/roteiro/agente.md`): **chamar antes de pedir o "sim" do dono** em toda entrega que crie ou mude módulo, tabela, tela de cadastro ou regra de quem
-  pode o quê, e quando uma decisão dele mudar o que se cobra das pessoas. Ele decide (pergunta, aviso no sino, nada ou pendente), ajusta, testa e anota em `docs/roteiro/decisoes.json`. **Nunca publica**: o ajuste vai no mesmo "sim" da entrega.
+  pode o quê, e quando uma decisão dele mudar o que se cobra das pessoas. Ele decide (pergunta, aviso no sino, nada, proposta ou pendente), ajusta, testa e anota em `docs/roteiro/decisoes.json`. **Nunca publica**: o ajuste vai no mesmo "sim" da entrega.
   - Sessão aberta antes de o arquivo existir não acha o agente pelo nome: usar `general-purpose` com "leia e siga `.claude/agents/primeiros-cadastros.md`".
   - **A trava recusa**: módulo ou tabela nova sem decisão não vai para a `main` (`.claude/hooks/antes-de-publicar.mjs`, antes do envio; `scripts/guardrails.sh`, item 10, no GitHub). Coluna nova não trava, mas aparece em
     `node scripts/roteiro-decisoes.js --lista`. Nunca pôr uma decisão só para passar: o motivo é lido na ronda.
-  - Sem API paga: o agente roda dentro da sessão, e a trava é um script comum.
-- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (129), `tests/roteiro-decisoes.test.js` (17), `tests/roteiro.test.js` (31), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
+  - Sem API paga: o agente roda dentro da sessão e gasta o limite do plano. Entrega em que tudo nasce do uso (histórico, arquivo, contador) não precisa dele: a própria sessão anota `nada`, com o motivo.
+- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (129), `tests/roteiro-decisoes.test.js` (20), `tests/roteiro.test.js` (31), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:
