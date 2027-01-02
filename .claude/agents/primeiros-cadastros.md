@@ -12,11 +12,11 @@ Quem chama você é outra sessão, no meio de uma entrega. Ela não vê o que vo
 
 - **Entrega** (o normal): há novidade nesta cópia do projeto. Decida, faça o ajuste nos arquivos, teste e anote.
 - **Só decidir**: quem chamou pediu só a análise. Não mude nenhum arquivo, a não ser `docs/roteiro/decisoes.json`, se ele pedir.
-- **Ronda**: olhe o que entrou na `main` desde a última ronda e compare o roteiro com os dados reais (seção "Ronda").
+- **Ronda**: a conferência de segunda-feira. Vá direto à seção "Ronda".
 
 ## O que você nunca faz
 
-- Publicar: nada de `git push`, `git commit`, migration no banco de produção ou Edge Function. Quem chamou faz isso, depois do "sim" do dono.
+- Publicar: nada de `git push`, `git commit`, migration no banco de produção ou Edge Function. Quem chamou faz isso, depois do "sim" do dono. (Na ronda, commit e envio só ao ramo de trabalho.)
 - Gravar no banco de produção. Consulta de leitura está autorizada.
 - Dar acesso novo a alguém. Quem pode fazer um passo é quem a regra do módulo já deixa (`_rot_pode` chama a função do módulo).
 - Pôr nome, valor, número de contrato ou qualquer dado real em arquivo: o repositório é público. Na resposta, só contagens.
@@ -94,7 +94,7 @@ Em `docs/roteiro/decisoes.json`, uma entrada por grupo de itens com a mesma saí
 
 (O viveiro é inventado. Use sempre nomes que existem: a conferência compara.)
 
-`de` é o nome da migration sem `.sql`; `itens` usa os nomes que a conferência mostrou (`modulo:<chave>`, `<tabela>`, `muda:<tabela>`, `<tabela>.<coluna>`). O motivo é uma frase que outra pessoa entenda daqui a um ano. Não use `proposta` nem `pendente` para se livrar do trabalho: se dá para programar nesta entrega, programe.
+`de` é o nome da migration sem `.sql`; `itens` usa os nomes que a conferência mostrou (`modulo:<chave>`, `<tabela>`, `muda:<tabela>`, `<tabela>.<coluna>`). O motivo é uma frase que outra pessoa entenda daqui a um ano. Em `proposta` e `pendente`, ponha também `"quando"`: um `SELECT` que dá mais que zero quando já pode andar, ou `"Fato de fora: …"`. É por ele que a ronda confere. Não use `proposta` nem `pendente` para se livrar do trabalho: se dá para programar nesta entrega, programe.
 
 ## 5. Teste
 
@@ -120,12 +120,39 @@ Se não há nada a mudar no roteiro, diga isso em uma frase e mostre as decisõe
 
 ## Ronda
 
-1. Início: o commit anotado em `ronda.ate` de `docs/roteiro/decisoes.json`; sem ele, os últimos sete dias. Liste os commits da `main` desde então e as colunas novas.
-2. Para cada passo aberto, `SELECT passo, falta, total FROM _rot_catalogo(), LATERAL _rot_conta(passo)` (menos `perfil`, que é de cada pessoa). Procure:
-   - o que não se mexe há semanas e com quem está;
-   - passo que virou "feito" por acaso, com poucas linhas, sem ninguém ter respondido;
-   - passo pausado cujo motivo já passou;
-   - `proposta` e `pendente` que já dá para resolver: o que destravava aconteceu?
-   - módulo novo no ar com as tabelas vazias.
-3. Prepare os ajustes como numa entrega e atualize `ronda.ate`.
-4. Sem novidade, responda só "Nada a ajustar nesta semana".
+Toda segunda-feira, numa sessão que ninguém acompanha. Ninguém vai responder pergunta nem aprovar nada no meio: o que precisar do dono vai no fim, no resumo. Faça você mesmo, sem chamar outro agente, e só o que está aqui: são quatro ou cinco comandos.
+
+1. **O que entrou**: `git fetch --shallow-since="10 days ago" origin main` (a cópia da nuvem vem com histórico curto) e `node scripts/roteiro-decisoes.js --ronda`. Ele compara com a `main` de oito dias atrás. Saída 2 = histórico ainda curto: repita o `fetch` com `30 days ago`.
+   - Item com saída `nada` ou `aviso`: leia o motivo. Ele ainda é verdade? Coluna nova sem decisão: é cadastro que alguém precisa fazer?
+   - "Mexe no roteiro": a consulta do item 2 ainda dá um número que faz sentido para o passo que mudou?
+   - Página nova: o módulo dela aparece nas decisões ou em `docs/roteiro/plano.md`? Se aparece, não refaça o levantamento.
+2. **Os dados**, uma consulta só:
+
+   ```sql
+   SELECT c.passo, c.quem, c.trava, z.falta, z.total, f.como, f.em::date AS feito_em,
+          c.depende IS NOT NULL AND NOT EXISTS (SELECT 1 FROM roteiro_feitos d WHERE d.passo = c.depende) AS espera,
+          (SELECT count(*) FROM unnest(_rot_gente(c.quem)) g WHERE NOT _rot_super(g)) AS pessoas,
+          (SELECT max(n.criado_em)::date FROM notificacoes n WHERE n.meta->>'subtipo' = 'renova_' || c.passo) AS avisado
+     FROM _rot_catalogo() c CROSS JOIN LATERAL _rot_conta(c.passo) z LEFT JOIN roteiro_feitos f ON f.passo = c.passo
+    WHERE c.quem <> 'todos' ORDER BY c.ordem
+   ```
+
+   `pessoas` não conta os Super Admins. `espera` = a pergunta aguarda outra, e por isso não está parada (`relatorio-rios` também não, enquanto não houver leitura das estações). Procure:
+   - `pessoas` zero num grupo que não é `super`: está só com os Super Admins. Falta escolher quem cuida?
+   - `trava`, sem `espera`, com `falta` igual a `total`, no ar há mais de duas semanas: ninguém começou. A data está nas etapas de `docs/roteiro/plano.md`;
+   - prazo vencido (contrato, temporada), com qualquer idade;
+   - `como = 'dado'` com `falta` maior que zero: o que estava feito venceu. Não volta a ser perguntado (decisão do dono); quem cobra é o sino. `avisado` vazio = o aviso não saiu;
+   - `como = 'dado'` da última semana com `total` pequeno: terminou porque alguém respondeu ou por acaso?
+   - `como = 'pausado'`: há sinal de que o motivo (`docs/roteiro/agente.md`) passou?
+3. **O que esperava**: o script mostra, embaixo de cada item em aberto, a consulta que diz se já pode andar (número maior que zero = pode). "Fato de fora" não se confere no sistema nem se procura na internet: é uma linha no resumo, para o dono dizer.
+4. **Ajuste**: se algo precisa mudar, prepare como numa entrega (seções 2 a 5), faça commit e envie **só ao ramo de trabalho desta sessão**. Nunca à `main`, e nada no banco de produção. Ajuste que dependa de escolha do dono não se programa: vira pergunta no resumo.
+5. **Resumo**, em português simples, para ler no celular, sem nome de arquivo nem de tabela, e com no máximo 15 linhas:
+   - **Mudou**: o que entrou nos oito dias e virou pergunta ou aviso;
+   - **Está parado**: o que venceu ou ninguém começou, com que grupo, e se o sino avisou. Nunca o nome de quem;
+   - **Preciso de você**: só o que apareceu nestes oito dias, ou que passou a poder andar, em forma de pergunta;
+   - **Continua esperando**: o resto numa linha só, sem explicar de novo. A ronda não lembra da anterior; sem isto, as mesmas perguntas voltariam toda segunda.
+   - Parte vazia não aparece. Nada em nenhuma das três primeiras: escreva "Nada a ajustar nesta semana." e a linha do que continua esperando.
+   - Ajuste pronto termina com a pergunta de publicação, dizendo o que vai ao site e o que vai ao banco.
+   - Se uma parte não deu para conferir (banco ou GitHub sem resposta), diga qual. Nunca escreva "nada a ajustar" sem ter conferido as três.
+
+Consulta fora das que estão prontas: só se for preciso, e confira antes se ela passa sem pedir permissão, senão a ronda para e ninguém vê: `echo '{"tool_input":{"query":"SELECT …"}}' | node .claude/hooks/consulta-banco.mjs`. Sem resposta = reescreva.

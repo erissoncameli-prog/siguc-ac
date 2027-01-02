@@ -8,7 +8,7 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 |---|---|---|
 | 1 | O agente, a lista de decisões, a trava e a pausa das chefias | no ar desde 02/01/2027 |
 | 2 | Primeiro trabalho do agente: as perguntas de Contratos e Projetos e o acerto de quatro antigas | no ar desde 02/01/2027 |
-| 3 | A ronda de segunda-feira | |
+| 3 | A ronda de segunda-feira | no ar desde 02/01/2027; falta o dono ligar o repositório e o Supabase na tarefa |
 
 ## Decisões do dono
 
@@ -29,15 +29,19 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 | Conferência | `scripts/roteiro-decisoes.js` | compara a lista com o que as migrations criam desde a 481 |
 | Trava no envio | `.claude/hooks/antes-de-publicar.mjs` | recusa o envio para a `main` sem decisão; ramo de trabalho passa |
 | Trava no GitHub | `scripts/guardrails.sh`, item 10 | a segunda conferência, para quem enviar por outro caminho |
+| Ronda | tarefa agendada "Ronda dos Primeiros cadastros" (segundas, 6h33 no Acre) + `node scripts/roteiro-decisoes.js --ronda` | segue a seção "Ronda" do agente, numa sessão nova, e manda o resumo ao dono |
 | Pausa | migration 485 (`485_roteiro_pausa`) | `roteiro_feitos.como = 'pausado'`, com o motivo |
 
 - A conferência também acusa migration que apague ou renomeie algo numa tabela que o roteiro lê (`muda:<tabela>`): isso derrubaria a tela de Primeiros cadastros de todos.
 - Coluna nova não trava, mas aparece na lista: "quem responde por cada projeto" nasceu como coluna.
+- **A ronda** compara com a `main` de oito dias atrás, pela data: não guarda nada entre uma semana e outra. Envia ajuste só ao ramo de trabalho da sessão dela. Mudou o que ela faz = mudar a seção "Ronda" do agente, não o texto da tarefa agendada.
+  - A tarefa só funciona com o repositório e o conector do Supabase ligados nela. Uma sessão não consegue ligar os dois: é na página da tarefa, em claude.ai/code/routines. Se ela for criada de novo, ligar outra vez.
+  - Consulta pronta mora no agente (a da semana) e em `quando`, em `decisoes.json` (uma por decisão em aberto). O teste confere que todas passam sem pedir permissão: sem ninguém por perto, um pedido de permissão para a ronda.
 - Conferência com defeito não segura o trabalho no computador; o GitHub confere de novo.
 
 ## Testes
 
-`tests/roteiro-decisoes.test.js` (a conferência e as duas travas), `tests/roteiro.test.js` (a pausa na tela) e `bash supabase/tests/roteiro/local/rodar.sh` (a pausa no banco).
+`tests/roteiro-decisoes.test.js` (a conferência, a ronda e as duas travas), `tests/roteiro.test.js` (a pausa na tela) e `bash supabase/tests/roteiro/local/rodar.sh` (a pausa no banco).
 
 ## A primeira prova (02/01/2027)
 
@@ -49,3 +53,13 @@ O agente analisou os três módulos novos só com o arquivo de instruções. Che
   acesso de quem está com o contrato vencido.
 - **Fora do roteiro, no Quadro de pessoal**: a janela de Cargos da lei conta como não conferidos dois símbolos sem valor, que ela não deixa conferir.
 - **O que o teste ensinou**: uma pergunta pode esperar a de outro grupo de pessoas. Quem não vê a primeira ficava esperando para sempre; `roteiro_passos` agora confere a outra pergunta também para essa pessoa.
+
+## A prova da ronda (02/01/2027)
+
+Um agente que nunca viu este trabalho seguiu a seção "Ronda", só lendo. Achou o que importava e apontou o que faltava nas instruções, já corrigido:
+
+- contava os Super Admins como se fossem gente do setor, e nada aparecia como "sem ninguém para cuidar";
+- confundia pergunta que espera outra com pergunta que ninguém começou;
+- traria as mesmas perguntas toda segunda: agora o que já foi dito vira uma linha só;
+- não dizia o que fazer com o que venceu depois de feito (contrato dos monitores) nem com fato de fora do sistema (lei publicada);
+- parou num pedido de permissão no meio: numa segunda-feira sem ninguém, teria ficado parado.
