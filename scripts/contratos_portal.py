@@ -15,6 +15,7 @@ nome do microempreendedor.
 
   python scripts/contratos_portal.py [--seco]      python scripts/contratos_portal.py --autoteste
 """
+import collections
 import concurrent.futures as cf
 import datetime as dt
 import json
@@ -31,6 +32,7 @@ COMPRAS = 'https://pncp.gov.br/api/pncp/v1'
 CNPJ, UNIDADE = '63606479000124', '23'
 DESDE = dt.date(2024, 1, 1)   # antes disso o Estado não publicava lá
 MIUDAS = {'a', 'as', 'o', 'os', 'e', 'de', 'da', 'das', 'do', 'dos', 'em', 'na', 'no', 'para', 'por', 'com'}
+FALHAS = collections.Counter()   # por que a pergunta sobre uma compra não teve resposta: só o tipo do erro, nunca o endereço
 SIGLAS = {'me', 'epp', 'mei', 's/a', 's.a', 's.a.', 'sa', 'ti', 'rh', 'bndes'}
 
 
@@ -140,7 +142,8 @@ def detalhar(x, hoje):
                             for k in pedir(f"{base}/{i['numeroItem']}/resultados", 2, 20) or []:
                                 if re.sub(r'\D', '', k.get('niFornecedor') or '') == x.get('niFornecedor'):
                                     itens.append((i, k))
-        except RuntimeError:
+        except RuntimeError as e:
+            FALHAS[str(e)] += 1
             return {**linha(x, h, []), 'mudou_la': ''}   # entra do mesmo jeito, sem os itens, e na próxima semana se pergunta de novo
     return linha(x, h, itens)
 
@@ -211,6 +214,8 @@ def principal(seco):
         linhas = list(ex.map(lambda x: detalhar(x, hoje.isoformat()), novos))
     valendo = [l for l in linhas if (l['fim'] or '') >= hoje.isoformat()]
     print(f"{len(linhas)} novos ou mudados; {len(valendo)} valendo pela data do portal; {sum(1 for l in valendo if l['itens'])} com itens que fecham com o valor")
+    if FALHAS:
+        print('::warning::compras sem resposta do portal (entram sem itens, e na próxima semana se pergunta de novo):', dict(FALHAS))
     if seco:
         return
     corpo = json.dumps(linhas, ensure_ascii=False)
