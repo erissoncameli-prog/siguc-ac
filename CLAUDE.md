@@ -6624,6 +6624,20 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; `patrimonio_inventario`, ao inventário; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
 - Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (423), `tests/patrimonio.test.js` (35), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (29) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
+## Regra do sistema — Todos os projetos (migration 481, 02/01/2027)
+O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contratos vêm depois) em `docs/projetos/plano.md`. Não confundir com os projetos do Mapa das UCs (`projetos_analise`, `projeto_*`, `pj`): aqui é tudo `prj`.
+- **REPOSITÓRIO PÚBLICO: valor, documento e nome reais só no banco.** Os testes usam dado inventado.
+- **A lista é uma só: `projetos_institucionais`** (a do Patrimônio). Encerrar num lado vale no outro, e o campo "Projeto" das reuniões é refeito por gatilho, também quando o nome muda. Projeto novo nunca pede programação.
+- Nenhuma tabela `prj_*` tem policy nem GRANT: tudo por função, erro `projetos: texto`. **Quem vê o quê = `_prj_papel`** (gere | cuida | ler | resumo), a única conta disso. `resumo` é toda a equipe de mesa: nome, vigência,
+  setor, responsável e andamento. Valor, entrega, prazo, documento e histórico não saem do banco para ela.
+- **Cada projeto se mede do seu jeito** (`medida`): entregas ou metas do ano, as duas em `prj_itens` (meta tem `ano`). Trava na primeira cadastrada. Meta `concluida` = cumprida por nós; `certificada` = o financiador confirmou.
+- **Fundo Amazônia e ASL só são lidos** (`_prj_andamento`, `_prj_prazos_abertos`), e só para quem abre a tela deles. Nunca copiar número nem avisar prazo deles por aqui.
+- **Barra = o que já foi concluído.** O que não diz isso (ASL) fica sem barra.
+- Avisos por `prj_rotina` (diária): prazo e entrega a 60, 30, 7 e 1 dia, vencido por quatro semanas; fim do projeto a 120, 60 e 30. Subtipos `prj_*`, com `projeto_codigo`.
+- Quem cuida ou acompanha um projeto vê os bens dele no Patrimônio (`_pat_escopo`).
+- Tela: `js/projetos.js` (contas e frases puras) e `js/projetos-tela.js`. Bucket privado `projetos`, `<código>/<uuid>.ext`. LGPD: TRAT-034.
+- Guardas: `bash supabase/tests/projetos/local/rodar.sh` (114), `tests/projetos.test.js` (28). `rodar.sh --exemplo` refaz `tests/fixtures/projetos.json`.
+
 ## Regra do sistema — Primeiros cadastros (migrations 476, 479 e 480, 31/12/2026)
 O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.
 - **Feito é o que o dado diz, nunca a pessoa.** A conta de cada passo é `_rot_conta`, e quem pode fazer é `_rot_pode`, que usa a regra do próprio módulo; a tela só desenha o que `roteiro_passos()` devolve.
