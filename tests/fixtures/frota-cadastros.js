@@ -35,10 +35,10 @@ async function veiculos(page, { respostas, nivel = 'editar', ...op } = {}) {
 
 // ── Contratos ──
 const fonte = (id, codigo, x = {}) => ({ id, codigo, tipo: 'orcamentaria', descricao: 'Fundo de teste ' + codigo, ativo: true, ...x })
-const contrato = (id, numero, fornecedor, x = {}) => ({ id, numero, fornecedor, fonte_recurso_id: 'f1', vigencia_inicio: dia(-200), vigencia_fim: dia(165), valor_global: 10000, saldo_atual: 6000, ativo: true, observacoes: null, ...x })
+const contrato = (id, numero, fornecedor, x = {}) => ({ id, numero, fornecedor, fonte_recurso_id: 'f1', vigencia_inicio: dia(-200), vigencia_fim: dia(165), valor_global: 10000, usado_antes: 0, saldo_atual: 6000, ativo: true, observacoes: null, ...x })
 const gasto = (id, contrato_id, valor_final, x = {}) => ({ id, contrato_id, status: 'validado', data_hora: em(-Number(id.slice(1))), valor_final, litros_final: valor_final / 6.5, veiculo_placa: 'TST1A01', posto_nome: 'Posto Modelo', ...x })
 const dinheiro = () => ({
-  contratos: [contrato('c1', '012/2026', "Posto D'Água"), contrato('c2', '013/2026', 'Posto Terminado', { vigencia_fim: dia(-3), saldo_atual: 10000 }), contrato('c3', '014/2026', 'Posto no Fim', { valor_global: 5000, saldo_atual: 200, fonte_recurso_id: 'f2' }), contrato('c4', '015/2026', 'Posto Sem Valor', { valor_global: null, saldo_atual: null, vigencia_fim: dia(40) }), contrato('c5', '001/2024', 'Posto Encerrado', { ativo: false })],
+  contratos: [contrato('c1', '012/2026', "Posto D'Água"), contrato('c2', '013/2026', 'Posto Terminado', { vigencia_fim: dia(-3), saldo_atual: 10000 }), contrato('c3', '014/2026', 'Posto no Fim', { valor_global: 5000, saldo_atual: 200, fonte_recurso_id: 'f2' }), contrato('c4', '015/2026', 'Posto Sem Valor', { valor_global: null, usado_antes: null, saldo_atual: null, vigencia_fim: dia(40) }), contrato('c6', '016/2026', 'Posto Sem Fonte', { fonte_recurso_id: null, usado_antes: null, saldo_atual: 10000 }), contrato('c5', '001/2024', 'Posto Encerrado', { ativo: false })],
   fontes: [fonte('f1', 'FR-1'), fonte('f2', 'FR-2', { tipo: 'nao_orcamentaria' }), fonte('f3', 'FR-3', { ativo: false })],
   gastos: [gasto('g1', 'c1', 1500), gasto('g2', 'c1', 2500), gasto('g3', 'c3', 4800), gasto('g4', 'c4', 700)],
 })

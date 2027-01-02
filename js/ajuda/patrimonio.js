@@ -26,6 +26,7 @@
         partes: [
           { titulo: 'A lista', alvo: '#patl-grupos', dentro: LISTA, texto: 'Vem primeiro o que precisa de alguém: baixas para decidir, ocorrências, avisos, empréstimos atrasados, bens sem responsável e compras que ainda não têm ficha.' },
           { titulo: 'Comprado e sem ficha', texto: 'O Sigabio olha o que o Fundo Amazônia e o ASL já compraram e mostra o que falta cadastrar. Some da lista quando todas as unidades têm ficha.' },
+          { titulo: 'O que chegou por contrato', texto: 'Quando o fiscal registra a entrega de um equipamento em **Contratos**, ela aparece em **Comprado e sem ficha**. O cadastro abre com a nota, o fornecedor, a quantidade e o valor preenchidos: faltam as fotos e o lugar.' },
           { titulo: 'Nos outros módulos, sem ficha', texto: 'Equipamento que a Frota, o Biomonitor, uma brigada ou a Água já cadastrou e ainda não está no Patrimônio. Cadastre, ligue a um bem que já existe ou diga que não é patrimônio.' },
           { titulo: 'No dia a dia', texto: 'A ficha mostra em que módulo o bem é usado e com quem está agora: a retirada no aplicativo do Biomonitor ou a viagem em andamento. Quem responde pelo bem continua sendo quem aceitou o termo.' },
           { titulo: 'Quem vê o quê', texto: 'Cada setor vê os bens dele. Quem cuida de um projeto vê os bens do projeto, com o valor. O gestor do patrimônio vê todos.' },

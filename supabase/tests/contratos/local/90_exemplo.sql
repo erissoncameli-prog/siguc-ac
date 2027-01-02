@@ -1,5 +1,6 @@
 -- Dados INVENTADOS dos testes de tela: o que as funções devolvem para quem gere, o fiscal, o setor e quem só vê o resumo.
 CREATE OR REPLACE FUNCTION _tarefa_hoje() RETURNS date LANGUAGE sql STABLE AS $$ SELECT DATE '2027-01-02' $$;
+DELETE FROM frota_abastecimentos; DELETE FROM frota_contratos_combustivel; DELETE FROM ct_eventos; DELETE FROM ct_itens; DELETE FROM ct_contratos;   -- os dois da 06_frota.sql são só para o teste do banco
 DO $$ DECLARE a uuid; b uuid; c_ uuid; d uuid; f uuid; g uuid; h uuid; k uuid; BEGIN
 PERFORM eu(7); PERFORM ct_cuidador(p(30), true);
 UPDATE usuarios SET nome_completo = 'Fábio Fiscal' WHERE id = p(11);

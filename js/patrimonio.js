@@ -70,13 +70,15 @@ const patNome = d => [d.descricao, d.marca, d.modelo].filter(Boolean).join(' ')
 // ── Grupo de cada linha: o que fazer primeiro. Cada bem cai em um só. ──
 const patDoPlano = d => d.tipo === 'plano'
 const patAvulso = d => d.tipo === 'avulso'   // cadastro de outro módulo que ainda não aponta para um bem
+const patDaEntrega = d => d.tipo === 'entrega'   // chegou por um contrato (487) e ainda não tem ficha
+const patSemFicha = d => patDoPlano(d) || patAvulso(d) || patDaEntrega(d)
 const patVivo = d => d.situacao !== 'anulado' && d.situacao !== 'baixado'
 const patSumiu = d => !!d.ocorrencia && ['furto', 'extravio'].includes(d.ocorrencia.tipo)
 // Nada em andamento com o bem: pode ser entregue, recebido ou separado. O banco confere de novo (_pat_preso).
 const patSolto = d => patVivo(d) && !d.termo && !d.conserto && !d.baixa && !patSumiu(d)
 const patFora = d => !!(d.uso && d.uso.com)   // retirado no aplicativo ou em viagem: vale sobre "guardado"
 function patVez(d, hoje) {
-  if (patDoPlano(d)) return 'plano'
+  if (patDoPlano(d) || patDaEntrega(d)) return 'plano'
   if (patAvulso(d)) return d.fora ? 'fora' : 'avulso'
   if (!patVivo(d)) return d.situacao
   if (d.baixa) return 'baixa'
@@ -94,6 +96,13 @@ const patIdPlano = p => `plano:${p.projeto}:${p.item}`
 // As compras que ainda não têm todas as fichas entram na mesma lista dos bens
 const patLinhasPlano = plano => plano.filter(p => patFalta(p) > 0).map(p => ({ ...p, id: patIdPlano(p), tipo: 'plano', descricao: p.nome, compra: { projeto: p.projeto, nome: p.projeto_nome, item: p.item }, usos: [] }))
 const patLinhasAvulsas = l => (l || []).map(a => ({ ...a, id: `modulo:${a.modulo}:${a.registro}`, tipo: 'avulso', descricao: a.nome, usos: [], uso: { modulo: a.modulo } }))
+// Uma linha por entrega: a nota costuma cobrir todos os itens. projetos: [{ codigo, nome }]
+function patLinhasEntregas(l, projetos) {
+  return (l || []).map(e => {
+    const faltam = e.itens.filter(i => i.falta > 0), um = e.quem_paga.length === 1 && projetos.find(p => p.codigo === e.quem_paga[0])
+    return { ...e, id: `entrega:${e.entrega}`, tipo: 'entrega', nome: faltam[0].descricao + (faltam.length > 1 ? ` e mais ${patQtd(faltam.length - 1, 'item', 'itens')}` : ''), falta: faltam.reduce((s, i) => s + i.falta, 0), descricao: faltam.map(i => i.descricao).join(' '), detalhe: [e.numero, e.empresa, e.nota && `nota ${e.nota}`].filter(Boolean).join(' '), contrato: { id: e.contrato, numero: e.numero, empresa: e.empresa }, compra: um ? { projeto: um.codigo, nome: um.nome } : null, usos: [] }
+  })
+}
 const patQuanto = p => p.quantidade == null ? (p.com_ficha ? `${patQtd(p.com_ficha, 'ficha', 'fichas')}` : 'nenhuma ficha') : patQtd(patFalta(p), 'unidade', 'unidades')
 
 // Pago acima do previsto e item vizinho sem pagamento: a mesma nota deve cobrir os dois
@@ -107,6 +116,7 @@ function patDica(p, plano) {
 }
 
 function patSit(d, hoje) {
+  if (patDaEntrega(d)) return { rotulo: `${patQtd(d.falta, 'unidade', 'unidades')} sem ficha`, nivel: 'alerta' }
   if (patDoPlano(d)) return { rotulo: d.quantidade == null ? 'Conferir nas notas' : patQuanto(d) + ' sem ficha', nivel: 'alerta' }
   if (patAvulso(d)) return d.fora ? { rotulo: 'Não é patrimônio', nivel: 'neutro' } : { rotulo: d.quantidade > 1 ? `${d.quantidade} unidades sem ficha` : 'Sem ficha', nivel: 'alerta' }
   if (patVivo(d) && d.baixa) return { rotulo: 'Baixa pedida', nivel: 'info' }
@@ -118,8 +128,8 @@ function patSit(d, hoje) {
   return PAT_SITUACAO[d.situacao]
 }
 
-// inventariou: já houve inventário; antes disso o filtro diria "nunca" de todos
-function patDef(hoje, inventariou) {
+// inventariou: já houve inventário; antes disso o filtro diria "nunca" de todos. contratou: há bem ou entrega ligada a contrato
+function patDef(hoje, inventariou, contratou) {
   const vez = d => patVez(d, hoje()), projs = d => [d.compra, ...(d.usos || [])].filter(Boolean)
   const PV = Object.fromEntries(Object.entries(PAT_VEZ).map(([k, v]) => [k, v]))
   return {
@@ -132,7 +142,8 @@ function patDef(hoje, inventariou) {
       pessoa: { titulo: 'Com quem', todos: 'Todos', valor: d => d.responsavel && d.responsavel.id, nome: d => d.responsavel && d.responsavel.nome, sem: 'Com ninguém' },
       modulo: { titulo: 'Usado em', todos: 'Todos', valor: d => d.uso && d.uso.modulo, nome: d => PAT_MODULO[d.uso.modulo].nome, sem: 'Nenhum módulo' },
       local: { titulo: 'Lugar', todos: 'Todos', valor: d => d.local_id, nome: d => d.local, sem: 'Sem lugar' },
-      ...(inventariou ? { inventario: { titulo: 'Inventário', todos: 'Todos', valor: d => patDoPlano(d) || patAvulso(d) ? 'nao_se_aplica' : !d.conferido_em ? 'nunca' : d.conferido_em >= String(Number(hoje().slice(0, 4)) - 1) + hoje().slice(4) ? 'ano' : 'antigo', nome: (d, v) => ({ ano: 'Conferidos há menos de 1 ano', antigo: 'Conferidos há mais de 1 ano', nunca: 'Nunca conferidos', nao_se_aplica: 'Ainda sem ficha' }[v]) } } : {}),
+      ...(contratou ? { contrato: { titulo: 'Contrato', todos: 'Todos', valor: d => d.contrato && d.contrato.id, nome: d => `${d.contrato.numero}, ${d.contrato.empresa}`, sem: 'Nenhum contrato' } } : {}),
+      ...(inventariou ? { inventario: { titulo: 'Inventário', todos: 'Todos', valor: d => patSemFicha(d) ? 'nao_se_aplica' : !d.conferido_em ? 'nunca' : d.conferido_em >= String(Number(hoje().slice(0, 4)) - 1) + hoje().slice(4) ? 'ano' : 'antigo', nome: (d, v) => ({ ano: 'Conferidos há menos de 1 ano', antigo: 'Conferidos há mais de 1 ano', nunca: 'Nunca conferidos', nao_se_aplica: 'Ainda sem ficha' }[v]) } } : {}),
     },
     marcas: {
       nota: { rotulo: 'Falta a nota fiscal', vale: d => !!d.nota_pendente && patVivo(d) },
@@ -140,7 +151,7 @@ function patDef(hoje, inventariou) {
     },
     texto: d => [d.codigo, d.detalhe, d.uso && d.uso.detalhe, d.uso && d.uso.com, d.descricao, d.marca, d.modelo, d.serie, d.tombamento, d.categoria_nome, d.local, d.setor, d.responsavel && d.responsavel.nome, d.termo && d.termo.pessoa, d.conserto && d.conserto.oficina, d.ocorrencia && d.ocorrencia.codigo, d.baixa && d.baixa.codigo, ...projs(d).flatMap(v => [v.nome, v.item])].filter(Boolean).join(' '),
     antiga: d => !patVivo(d) || !!d.fora,
-    ordenar: l => patDoPlano(l[0] || {}) || patAvulso(l[0] || {}) ? l : [...l].sort((a, b) => (a.devolver_ate || '9').localeCompare(b.devolver_ate || '9') || String(a.codigo || '').localeCompare(String(b.codigo || ''))),
+    ordenar: l => patSemFicha(l[0] || {}) ? l : [...l].sort((a, b) => (a.devolver_ate || '9').localeCompare(b.devolver_ate || '9') || String(a.codigo || '').localeCompare(String(b.codigo || ''))),
   }
 }
 
@@ -168,6 +179,7 @@ function patMotivosBaixa(d) {
 
 // Próximo passo: uma frase e um botão. Quem só consulta lê a frase, sem botão.
 function patPasso(d, gere) {
+  if (patDaEntrega(d)) return { texto: `Chegou em ${patDia(d.data)} pelo contrato ${d.numero}. ${d.falta === 1 ? 'Falta a ficha de 1 unidade.' : `Faltam as fichas de ${d.falta} unidades.`}`, ...(gere ? { acao: 'cadastrar', rotulo: 'Cadastrar os bens' } : {}) }
   if (patDoPlano(d)) {
     const q = d.quantidade == null ? `${patQtd(d.com_ficha, 'bem já tem ficha', 'bens já têm ficha')}. Confira nas notas o que ainda falta.` : d.com_ficha ? `${d.com_ficha} de ${d.quantidade} já têm ficha.` : `Nenhuma das ${d.quantidade} unidades tem ficha.`
     return { texto: d.quantidade == null && !d.com_ficha ? 'Nenhum bem desta demanda tem ficha.' : d.quantidade === 1 && !d.com_ficha ? 'Esta compra ainda não tem ficha.' : q, ...(gere ? { acao: 'cadastrar', rotulo: 'Cadastrar pela nota fiscal' } : {}) }
@@ -213,4 +225,4 @@ const patHoje = u => u && u.com ? `${u.com}${u.ate ? `, até ${patDia(u.ate)}` :
 // Cada unidade com o próprio número: "SEMA-000012" → posição do bem na lista, ou o código vindo do QR
 const patCodigo = t => { const m = /SEMA-?0*(\d+)/i.exec(String(t || '')); return m ? 'SEMA-' + m[1].padStart(6, '0') : '' }
 
-if (typeof module !== 'undefined') module.exports = { patFaltaTI, patQtd, PAT_CONDICAO, patMotivosBaixa, patSolto, PAT_OCORRENCIA, PAT_BAIXA, PAT_VEZ, PAT_SITUACAO, PAT_MODULO, patLinhasAvulsas, patAvulsoDaLinha, patHoje, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }
+if (typeof module !== 'undefined') module.exports = { patFaltaTI, patQtd, PAT_CONDICAO, patMotivosBaixa, patSolto, PAT_OCORRENCIA, PAT_BAIXA, PAT_VEZ, PAT_SITUACAO, PAT_MODULO, patLinhasAvulsas, patLinhasEntregas, patAvulsoDaLinha, patHoje, patNumero, patVez, patFalta, patLinhasPlano, patDica, patSit, patDef, patPasso, patSoma, patSugerir, patCodigo, patQuanto, patBRL, patDia }

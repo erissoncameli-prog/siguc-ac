@@ -4,7 +4,7 @@
 
 const PAT = { d: null, itens: null, pessoas: null, tela: null, abas: null }
 const patGere = () => !!(PAT.d && PAT.d.eu.gere)
-const patLinhas = () => [...patLinhasPlano(PAT.d.plano), ...patLinhasAvulsas(PAT.d.avulsos), ...PAT.d.bens]
+const patLinhas = () => [...patLinhasEntregas(PAT.d.entregas, PAT.d.projetos), ...patLinhasPlano(PAT.d.plano), ...patLinhasAvulsas(PAT.d.avulsos), ...PAT.d.bens]
 const patLocais = () => PAT.d.locais.filter(l => l.ativo).map(l => l.nome)
 // Lugar escrito: o que já existe ou um novo
 async function patLocalId(nome) {
@@ -31,7 +31,7 @@ async function patIniciar() {
   casca(imtAbasHTML('pat', 'O que ver', [{ id: 'bens', rotulo: 'Bens', icone: 'list' }, ...(data.eu.geral ? [{ id: 'inventarios', rotulo: 'Inventários', icone: 'clipboard' }] : []), ...(tudo ? [{ id: 'projetos', rotulo: 'Projetos', icone: 'layers' }] : []), ...(data.eu.geral ? [{ id: 'listas', rotulo: 'Lugares e categorias', icone: 'map-pin' }] : [])]))
   PAT.tela = imtCriar({
     id: 'patl', ficha: 'pat-ficha', el: document.getElementById('pat-bens'), acoes: document.getElementById('pat-acoes'), chave: 'siguc_patrimonio_tela', eu: () => PAT.d.eu.id,
-    def: patDef(imtDia, data.bens.some(b => b.conferido_em)), lista: patLinhas, fichaLarga: true, vaziaInteira: true, agrupar: { vez: 'O que fazer', compra: 'Quem pagou', setor: 'Setor', local: 'Lugar' },
+    def: patDef(imtDia, data.bens.some(b => b.conferido_em), data.bens.some(b => b.contrato) || (data.entregas || []).length > 0), lista: patLinhas, fichaLarga: true, vaziaInteira: true, agrupar: { vez: 'O que fazer', compra: 'Quem pagou', setor: 'Setor', local: 'Lugar' },
     textos: {
       lista: 'Lista de bens', buscar: 'Buscar bem, número, série ou pessoa…', buscarRotulo: 'Buscar bem', detalhe: 'Bem', todos: 'Todos', semFiltro: 'Nenhum bem com esses filtros.', escolha: 'Escolha um bem na lista.', detalheVazio: '', naoAchou: 'Bem não encontrado ou fora do seu acesso.',
       antigas: (n, aberto) => { const l = [PAT.d.bens.some(b => b.situacao === 'baixado') && 'com baixa', PAT.d.bens.some(b => b.situacao === 'anulado') && 'com cadastro anulado', (PAT.d.avulsos || []).some(a => a.fora) && 'fora do patrimônio'].filter(Boolean), q = l.length > 1 ? `${l.slice(0, -1).join(', ')} ou ${l[l.length - 1]}` : l[0]; return aberto ? `Esconder o que está ${q}` : `Mostrar ${n} ${q}` },
@@ -39,7 +39,7 @@ async function patIniciar() {
     },
     topoAcoes: estreita => estreita ? `<button type="button" class="imt-cab-b" data-pat="baixar" aria-label="Baixar">${bico('download')}</button>${patGere() ? `<button type="button" class="imt-cab-b" data-pat="novo" aria-label="Cadastrar bens">${bico('plus')}</button>` : ''}`
       : `<button type="button" class="btn btn-secondary" data-pat="baixar">${bico('download')} Baixar</button>${patGere() ? `<button type="button" class="btn btn-primary" data-pat="novo">${bico('plus')} Cadastrar bens</button>` : ''}`,
-    linha: patLinha, buscar: patBuscar, cabeca: d => d.codigo || (patAvulso(d) ? `Cadastro ${PAT_MODULO[d.modulo].de}` : 'Comprado e sem ficha'), topo: patTopo, corpo: patCorpo, acao: patAcao, clique: patClique,
+    linha: patLinha, buscar: patBuscar, cabeca: d => d.codigo || (patDaEntrega(d) ? `Contrato ${d.numero}` : patAvulso(d) ? `Cadastro ${PAT_MODULO[d.modulo].de}` : 'Comprado e sem ficha'), topo: patTopo, corpo: patCorpo, acao: patAcao, clique: patClique,
     passo: d => { const p = patPasso(d, patGere()); return p && { ...p, html: p.outra ? `<button type="button" class="btn btn-secondary pat-outra" data-imt-acao="${p.outra[0]}">${esc(p.outra[1])}</button>` : '' } },
     aoDesenhar: patAoDesenhar, aoAbrir: id => imtEndereco({ item: id }), aoFechar: () => imtEndereco({ item: '' }),
   })
@@ -49,16 +49,18 @@ async function patIniciar() {
     patInventarios(); patProjetos(); patListas()
   })
   for (const aba of ['inventarios', 'projetos', 'listas']) { const e = document.getElementById('pat-' + aba); if (e) e.addEventListener('click', patClique) }
-  const { ver, item, bem, projeto, cadastrar, achado, inv } = imtLerEndereco()
-  imtEndereco({ bem: '', projeto: '', cadastrar: '', achado: '', inv: '' })
+  const { ver, item, bem, projeto, cadastrar, achado, inv, contrato, entrega } = imtLerEndereco()
+  imtEndereco({ bem: '', projeto: '', cadastrar: '', achado: '', inv: '', contrato: '', entrega: '' })
   // o QR da etiqueta traz o número; o endereço das outras telas, o id
   const alvo = item || (bem ? (PAT.d.bens.find(b => b.codigo === patCodigo(bem)) || { id: 'fora' }).id : '')
   if (projeto && PAT.d.projetos.some(p => p.codigo === projeto)) PAT.tela.filtro.projeto = projeto
-  await PAT.abas.ir(alvo ? 'bens' : ver)
+  if (contrato && patLinhas().some(d => d.contrato && d.contrato.id === contrato)) PAT.tela.filtro.contrato = contrato
+  await PAT.abas.ir(alvo || contrato || entrega ? 'bens' : ver)
   patFrase()
   if (alvo && PAT.d.bens.some(b => b.id === alvo && !patVivo(b))) PAT.tela.filtro.todas = true
   PAT.tela.desenhar(alvo)
   if (cadastrar && patGere()) patEntrada(PAT.d.plano.find(p => `${p.projeto}:${p.item}` === cadastrar))
+  if (entrega && patGere()) { const d = patLinhas().find(x => x.id === `entrega:${entrega}`); if (d) patEntrada(null, null, null, d); else toast('Os bens desta entrega já têm ficha.', 'info') }
   if (achado && inv && patGere()) patDoInventario(inv, achado)
 }
 
@@ -71,7 +73,7 @@ async function patDoInventario(inv, id) {
 function patFrase() {
   const hoje = imtDia(), n = v => PAT.d.bens.filter(d => patVez(d, hoje) === v).length, falta = PAT.d.plano.reduce((s, p) => s + (p.quantidade == null ? 0 : patFalta(p)), 0), sem = n('sem')
   const soltos = (PAT.d.avulsos || []).filter(a => !a.fora).length
-  const l = [n('baixa') && `${patQtd(n('baixa'), 'baixa', 'baixas')} para a chefia decidir`, n('ocorrencia') && `${patQtd(n('ocorrencia'), 'ocorrência aberta', 'ocorrências abertas')}`, falta && `${patQtd(falta, 'unidade comprada', 'unidades compradas')} e sem ficha`, soltos && `${patQtd(soltos, 'cadastro', 'cadastros')} de outros módulos sem ficha`, sem && `${patQtd(sem, 'bem', 'bens')} sem responsável`, n('atrasado') && `${patQtd(n('atrasado'), 'empréstimo atrasado', 'empréstimos atrasados')}`].filter(Boolean)
+  const l = [n('baixa') && `${patQtd(n('baixa'), 'baixa', 'baixas')} para a chefia decidir`, n('ocorrencia') && `${patQtd(n('ocorrencia'), 'ocorrência aberta', 'ocorrências abertas')}`, (PAT.d.entregas || []).length && `${patQtd(PAT.d.entregas.length, 'entrega de contrato', 'entregas de contrato')} sem ficha`, falta && `${patQtd(falta, 'unidade comprada', 'unidades compradas')} e sem ficha`, soltos && `${patQtd(soltos, 'cadastro', 'cadastros')} de outros módulos sem ficha`, sem && `${patQtd(sem, 'bem', 'bens')} sem responsável`, n('atrasado') && `${patQtd(n('atrasado'), 'empréstimo atrasado', 'empréstimos atrasados')}`].filter(Boolean)
   document.getElementById('pat-frase').textContent = !patGere() ? (PAT.d.eu.geral ? 'Todos os bens da Secretaria, para consulta.' : PAT.d.eu.projetos.length ? 'Os bens do seu setor e dos projetos que você acompanha.' : 'Os bens do seu setor.') : l.length ? l.join(', ') + '.' : 'Nada pendente agora.'
   imtContar('pat-n-bens', PAT.d.bens.filter(patVivo).length, 'Bens cadastrados')
   imtContar('pat-n-inventarios', (PAT.d.inventarios || []).filter(i => ['aberto', 'assinatura'].includes(i.situacao)).length, 'Inventários em andamento')
@@ -90,23 +92,31 @@ async function patReler(id) {
 // ── Lista ───────────────────────────────────────────────────────────
 function patLinha(d) {
   const s = patSit(d, imtDia())
+  if (patDaEntrega(d)) return { nome: d.nome, titulo: d.nome, meta: esc(`Contrato ${d.numero} · chegou em ${patDia(d.data)}`), sit: s.rotulo, nivel: s.nivel, extra: '' }
   if (patDoPlano(d)) return { nome: d.nome, titulo: d.nome, meta: esc(patProjeto(d.compra)), sit: s.rotulo, nivel: s.nivel, extra: d.com_ficha ? `${d.com_ficha} com ficha` : '' }
   if (patAvulso(d)) return { nome: d.nome, titulo: d.nome, meta: esc([PAT_MODULO[d.modulo].nome, d.detalhe].filter(Boolean).join(' · ')), sit: s.rotulo, nivel: s.nivel, extra: '' }
   return { nome: d.descricao, titulo: patNome(d), meta: `<span class="imt-prot">${esc(d.codigo)}</span>${d.compra ? ' · ' + esc(patProjeto(d.compra)) : ''}`, sit: s.rotulo, nivel: s.nivel, extra: esc(d.conserto ? d.conserto.oficina : patFora(d) ? d.uso.com : d.responsavel ? d.responsavel.nome : d.termo ? d.termo.pessoa : d.local || '') }
 }
 async function patBuscar(id) {
-  const solto = /^(plano|modulo):/.test(id), p = solto && patLinhas().find(x => x.id === id)
+  const solto = /^(plano|modulo|entrega):/.test(id), p = solto && patLinhas().find(x => x.id === id)
   return p ? { data: p } : solto || id === 'fora' ? { data: null } : patRpc('pat_bem', { p_bem: id })
 }
 
 // ── Ficha ───────────────────────────────────────────────────────────
 function patTopo(d) {
-  const s = patSit(d, imtDia()), plano = patDoPlano(d), solto = patAvulso(d)
-  return `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(plano || solto ? d.nome : patNome(d))}</h4><p class="imt-meta">${esc(plano ? patProjeto(d.compra) : solto ? d.detalhe : [d.categoria_nome, d.serie ? 'série ' + d.serie : '', d.tombamento ? 'tombamento ' + d.tombamento : ''].filter(Boolean).join(' · '))}</p>
+  const s = patSit(d, imtDia()), plano = patDoPlano(d), solto = patAvulso(d) || patDaEntrega(d)
+  return `<header class="imt-det-topo"><h4 class="imt-det-tit">${esc(plano || solto ? d.nome : patNome(d))}</h4><p class="imt-meta">${esc(plano ? patProjeto(d.compra) : patDaEntrega(d) ? `${d.empresa}, contrato ${d.numero}` : solto ? d.detalhe : [d.categoria_nome, d.serie ? 'série ' + d.serie : '', d.tombamento ? 'tombamento ' + d.tombamento : ''].filter(Boolean).join(' · '))}</p>
     <p class="imt-det-sit"><span class="imt-${s.nivel}">${esc(s.rotulo)}</span></p></header>`
 }
 const patBotoes = l => { const h = l.filter(Boolean).map(([acao, rotulo, icone]) => `<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="${acao}">${icone ? bico(icone) + ' ' : ''}${esc(rotulo)}</button>`).join(''); return h ? `<div class="imt-docs">${h}</div>` : '' }
 
+// Entrega de um contrato: o que chegou, quanto já tem ficha e de onde vem o que a entrada preenche sozinha
+function patCorpoEntrega(d) {
+  const projs = d.quem_paga.map(k => k === 'sema' ? 'Recurso da Secretaria' : (PAT.d.projetos.find(p => p.codigo === k) || { nome: k }).nome)
+  return `<div class="imt-resto">${imtSec('O que chegou', `<ul class="cad-itens">${d.itens.map(i => `<li><span><b>${esc(i.descricao)}</b><span class="imt-meta">${i.com_ficha} de ${i.chegaram} com ficha${i.preco == null ? '' : ` · ${patBRL(i.preco)} cada`}</span></span></li>`).join('')}</ul>`)}
+    ${patGere() ? imtSec('Não vira ficha?', `<p class="imt-nota imt-nota-1">Se é material de consumo, se voltou para a empresa ou se o bem já estava cadastrado, tire esta entrega da lista.</p>${patBotoes([['entrega-fora', 'Tirar da lista']])}`) : ''}</div>
+  <div class="imt-lado">${imtSec('O contrato', imtDl([['Número', esc(d.numero)], ['Empresa', esc(d.empresa)], ['Chegou em', patDia(d.data)], ['Nota fiscal', esc(d.nota || '')], ['Onde foi entregue', esc(d.local || '')], ['Quem paga', esc(projs.join(', ') || 'Não informado')], ['Empenho', esc(d.empenhos.map(k => k.empenho).join(', '))]]) + `<div class="imt-docs"><a class="btn btn-sm btn-secondary" href="contratos.html?item=${encodeURIComponent(d.contrato.id)}">Abrir o contrato</a></div>`)}</div>`
+}
 function patCorpoPlano(d) {
   const p = PAT.d.plano.find(x => patIdPlano(x) === d.id), dica = patDica(p, PAT.d.plano), bens = PAT.d.bens.filter(b => b.compra && b.compra.projeto === d.projeto && b.compra.item === d.item && b.situacao !== 'anulado')
 const compra = imtSec('A compra', imtDl([['Projeto', esc(d.projeto_nome)], [d.quantidade == null ? 'Demanda' : 'Item do plano', esc(`${d.item} ${d.nome}`)], ['Previsto', d.quantidade == null ? '' : `${patQtd(d.quantidade, 'unidade', 'unidades')}, ${patBRL(d.previsto)}`],
@@ -136,6 +146,7 @@ function patUsoHTML(d) {
 }
 
 function patCorpo(d) {
+  if (patDaEntrega(d)) return patCorpoEntrega(d)
   if (patDoPlano(d)) return patCorpoPlano(d)
   if (patAvulso(d)) return patCorpoAvulso(d)
   const p = d.pode, n = d.entrada, c = d.contas, fotos = Object.keys(PAT_FOTO).map(k => patFotoHTML(d, k)).join(''), usos = d.usos.map(v => `<li><span><b>${esc(patProjeto(v))}</b><span class="imt-meta">desde ${patDia(v.desde)}</span></span>${p.editar ? `<span class="cad-dir"><button type="button" class="btn btn-sm btn-ghost" data-pat="desligar" data-v="${esc(v.id)}">Desligar</button></span>` : ''}</li>`).join('')
@@ -152,7 +163,7 @@ function patCorpo(d) {
   <div class="imt-lado"><section class="imt-sec"><h4>Fotos</h4><div class="imt-fotos pat-fotos">${fotos}</div></section>
     ${imtSec('O bem', imtDl([['Número', esc(d.codigo)], ['Tombamento', esc(d.tombamento || (p.editar ? 'Ainda sem o do Estado' : ''))], ['Série', esc(d.serie || (d.pede_serie ? 'Falta informar' : ''))], ['Estado', PAT_CONDICAO[d.condicao]], ['Detalhes', esc(d.especificacao || '')], ['Garantia até', patDia(d.garantia_ate)], ['Dados gravados', pabDados(d)], ['Observação', esc(d.observacao || '')]]) + patBotoes([p.editar && ['editar', 'Editar', 'edit'], patVivo(d) && ['etiqueta', 'Etiqueta', 'qr']]))}
     ${c ? imtSec('A compra', imtDl([['Valor', patBRL(d.valor)], ['Hoje vale', `${patBRL(c.hoje)}${d.uso_desde || !patVivo(d) ? '' : ' (ainda sem uso)'}`], ['Chegou em', patDia(d.adquirido_em)], ['Em uso desde', patDia(d.uso_desde)], ['Vida útil', `${c.vida_util_meses % 12 ? `${c.vida_util_meses} meses` : patQtd(c.vida_util_meses / 12, 'ano', 'anos')}${c.conferida ? '' : ' (a conferir com a contabilidade)'}`],
-      ['Fornecedor', esc(n.fornecedor || '')], ['Empenho', esc(n.empenho || '')], ['Nota fiscal', n.nf_numero ? `${esc(n.nf_numero)}${n.nf_data ? ` de ${patDia(n.nf_data)}` : ''}` : d.nota_pendente ? '<span class="imt-alerta">Falta anexar</span>' : ''], ['Mesma nota', n.junto ? `${n.faixa}` : '']])
+      ['Contrato', d.contrato ? `<a class="pat-lk" href="contratos.html?item=${encodeURIComponent(d.contrato.id)}">${esc(d.contrato.numero)}</a>` : ''], ['Fornecedor', esc(n.fornecedor || '')], ['Empenho', esc(n.empenho || '')], ['Nota fiscal', n.nf_numero ? `${esc(n.nf_numero)}${n.nf_data ? ` de ${patDia(n.nf_data)}` : ''}` : d.nota_pendente ? '<span class="imt-alerta">Falta anexar</span>' : ''], ['Mesma nota', n.junto ? `${n.faixa}` : '']])
       + `<div class="imt-docs">${n.nf_caminho ? `<button type="button" class="btn btn-sm btn-secondary" data-pat="abrir" data-v="${esc(n.nf_caminho)}">${bico('file-text')} Abrir a nota</button>` : d.nota_pendente && p.editar ? '<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="nota">Anexar a nota</button>' : ''}${p.corrigir ? '<button type="button" class="btn btn-sm btn-secondary" data-imt-acao="corrigir">Corrigir valor ou datas</button>' : ''}</div>`) : ''}
     ${imtSec('Mais opções', patBotoes([['link', 'Copiar o link', 'link'], ...pabMais(d), p.anular && ['anular', 'Anular o cadastro', 'trash']]))}</div>`
 }
@@ -189,7 +200,8 @@ async function patCarregar(b, fn) {
 const patAssinar = motivo => reautenticar({ motivo, justificativa: false, sempre: true })
 
 const PAT_ACAO = {
-  cadastrar: d => patAvulso(d) ? patEntrada(null, d) : patEntrada(PAT.d.plano.find(p => patIdPlano(p) === d.id)),
+  'entrega-fora': d => cadAbrir({ T: PAT.tela, titulo: 'Tirar da lista', dentro: true, pref: 'pk', rotulo: 'Tirar da lista', certo: 'Entrega fora da lista. A ficha do contrato guarda o motivo.', campos: [{ k: 'motivo', r: 'Por quê', t: 'area', linhas: 2, obr: true, ph: 'Material de consumo' }], fim: () => patReler(), gravar: v => patRpc('pat_entrega_fora', { p_entrega: d.entrega, p_motivo: v.motivo }) }),
+  cadastrar: d => patDaEntrega(d) ? patEntrada(null, null, null, d) : patAvulso(d) ? patEntrada(null, d) : patEntrada(PAT.d.plano.find(p => patIdPlano(p) === d.id)),
   'voltar-avulso': (d, b) => imtGravar(b, () => patRpc('pat_modulo_fora', { p_modulo: d.modulo, p_registro: d.registro, p_motivo: null }), 'De volta à lista.').then(ok => { if (ok) patReler(d.id) }),
   fora: d => cadAbrir({ T: PAT.tela, titulo: 'Não é patrimônio', dentro: true, pref: 'pz', rotulo: 'Tirar da lista', certo: 'Fora da lista do Patrimônio.', campos: [{ k: 'motivo', r: 'Por quê', t: 'area', linhas: 2, obr: true, ph: 'Material de consumo' }], fim: () => patReler(), gravar: v => patRpc('pat_modulo_fora', { p_modulo: d.modulo, p_registro: d.registro, p_motivo: v.motivo }) }),
   'ligar-avulso'(d) {

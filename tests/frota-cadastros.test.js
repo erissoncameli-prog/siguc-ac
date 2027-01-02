@@ -251,65 +251,71 @@ test('motoristas: a foto de quem tem conta vale em todos os apps; sem conta, fic
 })
 
 // ── Contratos ───────────────────────────────────────────────────────
-test('contratos: o terminado vem primeiro e pede para prorrogar', async ({ page }) => {
+test('contratos: o terminado vem primeiro e leva a Contratos, onde se prorroga e encerra', async ({ page }) => {
   await C.contratos(page)
   await expect(linha(page, 'c2')).toContainText('Terminou em 13/12/2026')
-  expect((await grupos(page)).map(t => t.replace(/ (Prorrogar|Resta).*/, ''))).toEqual(['Vigência terminada 1', 'Saldo no fim 1', 'Termina em 60 dias 1', 'Em vigor 1'])
-  await expect(page.locator('#fco-frase')).toHaveText(/4 contratos ativos · R\$\s16\.200,00 de saldo · 2 fontes em uso/)
-  await acao(page, 'prorrogar').click()
-  await page.fill('#con-vigencia_fim', '2026-12-01')
+  expect((await grupos(page)).map(t => t.replace(/ (Registrar|Resta|Fonte).*/, ''))).toEqual(['Vigência terminada 1', 'Saldo no fim 1', 'Falta completar 2', 'Em vigor 1'])
+  await expect(page.locator('#fco-frase')).toHaveText(/5 contratos ativos · R\$\s26\.200,00 de saldo · 2 fontes em uso/)
+  await expect(acao(page, 'contrato')).toHaveText('Abrir em Contratos')
+  for (const a of ['prorrogar', 'aditivo', 'encerrar', 'reabrir', 'acertar']) await expect(acao(page, a)).toHaveCount(0)
+  await abrirItem(page, 'c1')
+  await expect(page.locator('#fcoc-ficha').getByRole('link', { name: 'Abrir em Contratos' })).toHaveAttribute('href', 'contratos.html?item=c1')
+  await acao(page, 'contrato').count().then(n => expect(n).toBe(0))   // em dia, não há o que pedir
+})
+
+test('contratos: em uso, prazo e valor ficam travados; sem uso, corrigem-se aqui', async ({ page }) => {
+  await C.contratos(page)
+  await abrirItem(page, 'c3')
+  await acao(page, 'editar').click()
+  for (const k of ['vigencia_inicio', 'vigencia_fim', 'valor_global', 'usado_antes']) await expect(page.locator('#con-' + k)).toBeDisabled()
+  await expect(page.locator('#con-valor_global-dica')).toContainText('muda pelo termo, em Contratos')
+  await page.fill('#con-observacoes', 'Cartão do posto')
   await ok(page).click()
-  await toast(page, 'Precisa ser depois de 13/12/2026')
+  await toast(page, 'Contrato atualizado')
+  expect(await args(page, 'frota_contratos_combustivel.update')).toEqual([{ observacoes: 'Cartão do posto' }])
+  await abrirItem(page, 'c2')
+  await acao(page, 'editar').click()
   await page.fill('#con-vigencia_fim', '2027-12-13')
   await ok(page).click()
-  await toast(page, 'Vigência prorrogada')
-  expect(await args(page, 'frota_contratos_combustivel.update')).toEqual([{ vigencia_fim: '2027-12-13' }])
+  await toast(page, 'Contrato atualizado')
+  expect((await args(page, 'frota_contratos_combustivel.update'))[1]).toEqual({ vigencia_fim: '2027-12-13' })
 })
 
-test('contratos: o aditivo aumenta o saldo na mesma medida', async ({ page }) => {
+test('contratos: o que falta é cobrado, e o saldo nunca é digitado', async ({ page }) => {
   await C.contratos(page)
-  await abrirItem(page, 'c3')
-  await acao(page, 'aditivo').click()
-  await page.fill('#con-valor_global', '8000')
+  await abrirItem(page, 'c6')
+  await expect(page.locator('#fcoc-ficha')).toContainText('Falta dizer a fonte de recurso e quanto já tinha sido gasto antes.')
+  await expect(page.locator('#fcoc-ficha')).toContainText(/R\$\s10\.000,00, no máximo/)
+  await acao(page, 'editar').click()
+  await page.fill('#con-usado_antes', '20000')
+  await page.selectOption('#con-fonte_recurso_id', 'f1')
   await ok(page).click()
-  await toast(page, 'Aditivo registrado')
-  expect(await args(page, 'frota_contratos_combustivel.update')).toEqual([{ valor_global: 8000, saldo_atual: 3200 }])      // 8.000 − 4.800 já gastos
-  await expect(page.locator('#fcoc-ficha')).toContainText(/Saldo\s*R\$\s3\.200,00/)
-})
-
-test('contratos: se alguém validou no meio, o aditivo não passa por cima', async ({ page }) => {
-  await C.contratos(page)
-  await abrirItem(page, 'c3')
-  await acao(page, 'aditivo').click()
-  await page.fill('#con-valor_global', '8000')
-  // outra pessoa valida um abastecimento entre a leitura do saldo e a gravação
-  await page.evaluate(() => { const c = window.__TAB.contratos.find(x => x.id === 'c3'); let n = c.saldo_atual, lidas = 0; Object.defineProperty(c, 'saldo_atual', { enumerable: true, get: () => ++lidas === 1 ? n : 100, set: v => { n = v } }) })
+  await toast(page, 'Passa do valor do contrato')
+  await page.fill('#con-usado_antes', '1200')
   await ok(page).click()
-  await toast(page, 'o saldo mudou agora há pouco')
-  await expect(page.locator('#con-valor_global')).toHaveValue('8000')
-})
-
-test('contratos: ganhar valor pela primeira vez desconta o que já foi gasto', async ({ page }) => {
-  await C.contratos(page)
+  await toast(page, 'Contrato atualizado')
+  expect(await args(page, 'frota_contratos_combustivel.update')).toEqual([{ fonte_recurso_id: 'f1', usado_antes: 1200 }])
   await abrirItem(page, 'c4')
+  await expect(page.locator('#fcoc-ficha')).toContainText('Falta dizer o valor do contrato.')
   await acao(page, 'editar').click()
   await page.fill('#con-valor_global', '1000')
   await ok(page).click()
   await toast(page, 'Contrato atualizado')
-  expect(await args(page, 'frota_contratos_combustivel.update')).toEqual([{ valor_global: 1000, saldo_atual: 300 }, { saldo_atual: 300 }])
+  expect((await args(page, 'frota_contratos_combustivel.update'))[1]).toEqual({ valor_global: 1000 })   // o banco refaz o saldo
 })
 
-test('contratos: encerrar pergunta; a fonte desativada não aparece em contrato novo', async ({ page }) => {
+test('contratos: novo aparece também em Contratos; a fonte desativada não é oferecida', async ({ page }) => {
   await C.contratos(page)
-  await abrirItem(page, 'c1')
-  await acao(page, 'encerrar').click()
-  await responder(page, 'Encerrar')
-  await toast(page, 'Contrato encerrado')
-  expect(await args(page, 'frota_contratos_combustivel.update')).toEqual([{ ativo: false }])
   await novo(page).click()
   await expect(page.locator('#con-fonte_recurso_id option')).toHaveCount(3)      // Escolha…, FR-1 e FR-2
   await okJanela(page).click()
   await toast(page, 'Falta preencher: Número')
+  for (const [k, v] of Object.entries({ numero: '020/2026', fornecedor: 'Posto Novo', vigencia_inicio: '2026-12-01', vigencia_fim: '2027-11-30', valor_global: '5000' })) await page.fill('#con-' + k, v)
+  await page.selectOption('#con-fonte_recurso_id', 'f1')
+  await okJanela(page).click()
+  await toast(page, 'Ele também aparece em Contratos')
+  const [x] = await args(page, 'frota_contratos_combustivel.insert')
+  expect(x).toMatchObject({ numero: '020/2026', valor_global: 5000, usado_antes: null }); expect('saldo_atual' in x).toBe(false)
 })
 
 test('contratos: só o setor de transporte entra', async ({ page }) => {
@@ -363,7 +369,7 @@ test('administrar: do veículo para a revisão dele, sem sair da página', async
 
 // ── Aparência ───────────────────────────────────────────────────────
 const CASOS = [['veiculos', '?item=v1', null], ['veiculos', '?item=v3', 'editar'], ['veiculos', '?item=v6', 'multa-pendente'], ['veiculos', '', 'novo'], ['veiculos', '?ver=motoristas&item=m1', null], ['veiculos', '?ver=motoristas&item=m3', 'acesso'], ['veiculos', '?ver=motoristas', 'novo'],
-  ['contratos', '?item=c3', null], ['contratos', '?item=c3', 'aditivo'], ['contratos', '', 'novo'], ['contratos', '?ver=fontes&item=f1', null], ['inspecoes', '?item=i2', null], ['inspecoes', '?ver=itens&item=q2', 'editar'], ['inspecoes', '?ver=itens', 'novo']]
+  ['contratos', '?item=c3', null], ['contratos', '?item=c6', 'editar'], ['contratos', '', 'novo'], ['contratos', '?ver=fontes&item=f1', null], ['inspecoes', '?item=i2', null], ['inspecoes', '?ver=itens&item=q2', 'editar'], ['inspecoes', '?ver=itens', 'novo']]
 for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) {
   test(`letra, contraste, largura e alvo de toque — ${largura}px ${tema}`, async ({ page }) => { test.setTimeout(120000); await aparencia(page, C, CASOS, { tema, largura }) })
 }
