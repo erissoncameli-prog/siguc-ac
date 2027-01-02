@@ -164,13 +164,15 @@ async function rotRever() {
   el.innerHTML = '<section class="card rot-passo rot-so" id="rot-passo" aria-labelledby="rot-tit"></section>'
   await rotAbrir(ROT.rever)
 }
+const rotDeNovo = p => `<button type="button" class="btn btn-sm btn-secondary" data-rot="reabrir" data-p="${p.passo}" aria-label="Perguntar de novo: ${esc(rotNome(p))}">Perguntar de novo</button>`
 function rotDesenhar() {
-  const l = ROT.d.passos, feitos = l.filter(p => p.feito), pc = l.length ? feitos.length / l.length * 100 : 0
+  const pausa = ROT.d.passos.filter(p => p.como === 'pausado'), l = ROT.d.passos.filter(p => p.como !== 'pausado'), feitos = l.filter(p => p.feito), pc = l.length ? feitos.length / l.length * 100 : 0
   document.getElementById('rot').innerHTML = `<div class="rot-topo"><p class="rot-frase"><b>${feitos.length} de ${l.length}</b> feitos${ROT.d.super ? ', contando os de todos os setores' : ''}</p><div class="rot-barra" role="img" aria-label="${feitos.length} de ${l.length} feitos"><span style="width:${pc.toFixed(1)}%"></span></div><p class="rot-ult" role="status">${esc(ROT.ult)}</p></div>
       ${feitos.length === l.length && !ROT.outro ? `<section class="card rot-fim"><h3 id="rot-tit" tabindex="-1">Tudo pronto</h3><p>Não há mais nada a perguntar${ROT.d.super ? '' : ' a você'}. Este item sai do menu, e o aviso sai da Visão Geral.</p><a class="btn btn-primary" href="dashboard.html">Ir para a Visão Geral</a></section>`
       : `<div class="rot-cols"><nav class="card rot-lista" aria-label="O que falta">${rotGrupos(l).map(([t, ps]) => `<h3>${t}</h3><ul>${ps.map(rotLinha).join('')}</ul>`).join('')}</nav>
         <section class="card rot-passo" id="rot-passo" aria-labelledby="rot-tit">${ROT.sel ? '' : '<h3 id="rot-tit" tabindex="-1">Por agora é só</h3><p>O que resta está com outras pessoas ou espera outro passo.</p>'}</section></div>`}
-      ${feitos.length ? `<details class="card rot-feitos"><summary>Feitos (${feitos.length})</summary>${cadLinhas(feitos.map(p => [esc(rotNome(p)), p.como === 'dado' ? `Cadastrado. Conferido em ${esc(rotDia(p.em))}` : `Não se aplica: ${esc(p.motivo)}${p.por ? ` (${esc(p.por)}, ${esc(rotDia(p.em))})` : ''}`, (ROT.d.super || p.quem === 'todos') && p.como !== 'dado' ? `<button type="button" class="btn btn-sm btn-secondary" data-rot="reabrir" data-p="${p.passo}" aria-label="Perguntar de novo: ${esc(rotNome(p))}">Perguntar de novo</button>` : '']), '')}</details>` : ''}`
+      ${feitos.length ? `<details class="card rot-feitos"><summary>Feitos (${feitos.length})</summary>${cadLinhas(feitos.map(p => [esc(rotNome(p)), p.como === 'dado' ? `Cadastrado. Conferido em ${esc(rotDia(p.em))}` : `Não se aplica: ${esc(p.motivo)}${p.por ? ` (${esc(p.por)}, ${esc(rotDia(p.em))})` : ''}`, (ROT.d.super || p.quem === 'todos') && p.como !== 'dado' ? rotDeNovo(p) : '']), '')}</details>` : ''}
+      ${pausa.length ? `<details class="card rot-feitos rot-pausados"><summary>Pausados (${pausa.length})</summary>${cadLinhas(pausa.map(p => [esc(rotNome(p)), `${esc(p.motivo)} Pausado em ${esc(rotDia(p.em))}.`, ROT.d.super ? rotDeNovo(p) : '']), '')}</details>` : ''}`
 }
 function rotLinha(p) {
   const nota = rotNota(p, rotDia)

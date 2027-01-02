@@ -9,6 +9,9 @@
   Regra no `CLAUDE.md`, decisões em `docs/projetos/plano.md`. **Migration 485 JÁ aplicada** e conferida: arquivo igual pela impressão digital, 18 tabelas fechadas, nada aberto a visitante, e o caminho inteiro com contas reais numa transação
   desfeita (22 contas abrem; quem só vê o resumo não recebe mês, problema, pagamento nem termo). Nenhum app de campo mudou de versão.
   **Só o dono pode**: pedir à DAF que confira as cinco regras da lei ("Conferir as regras", na ficha, em "Termos aditivos") e ler um relatório real do SICAF para ver se os valores batem. Próxima: etapa 4, só quando ele pedir.
+- **Agente dos Primeiros cadastros, etapa 1 (02/01, na `main` com o "sim" do dono)**: agente que decide o que cada função nova muda no roteiro, lista de decisões, trava que recusa o envio para a `main` sem decisão, e
+  pausa da cobrança das chefias. Regra no `CLAUDE.md`; decisões do dono e o que fica para a etapa 2 em `docs/roteiro/agente.md`. **Migration 485 JÁ aplicada** e conferida. Nenhum app de campo muda de versão.
+  **Sessão já aberta** precisa baixar a `main` e ser reaberta para ter o agente e a trava. Próxima: etapa 2, as perguntas de Contratos e Projetos, só quando o dono pedir.
 - **Contratos, etapa 2 (no ar em 02/01, com o "sim" do dono)**: lista com vigência e saldo, ficha, itens, entregas com foto ou nota, gestor e fiscal, avisos e planilha. Regra no `CLAUDE.md`; decisões em
   `docs/projetos/plano.md`. O contrato de terceirização do Quadro de pessoal é o mesmo registro. Migration 484 aplicada e conferida em produção (o ensaio rodou antes numa transação desfeita). Nenhum app de campo mudou de versão.
   **Só o dono pode**: dizer quem cuida dos contratos (uma ou duas pessoas) e enviar a planilha pela tela.

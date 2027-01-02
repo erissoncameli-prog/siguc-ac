@@ -18,7 +18,7 @@
   }
   // dados = o que roteiro_passos devolveu
   function guardar(dados) {
-    const p = dados.passos.filter(x => !x.oculto), meus = p.filter(x => x.meu), pend = meus.filter(x => !x.feito && !x.adiado), prox = p.find(x => x.lembrar && x.trava) || p.find(x => x.lembrar)
+    const p = dados.passos.filter(x => !x.oculto && x.como !== 'pausado'), meus = p.filter(x => x.meu), pend = meus.filter(x => !x.feito && !x.adiado), prox = p.find(x => x.lembrar && x.trava) || p.find(x => x.lembrar)
     const r = { uid: eu().id, em: Date.now(), n: prox ? pend.length : 0, abertos: meus.filter(x => !x.feito).length, feitos: meus.filter(x => x.feito).length, total: meus.length,
       proximo: prox ? { passo: prox.passo, falta: prox.falta } : null, trava: Object.fromEntries(Object.entries(TRAVA).map(([m, l]) => [m, pend.filter(x => l.includes(x.passo)).length])) }
     try { localStorage.setItem(CHAVE, JSON.stringify(r)) } catch (e) { /* sem armazenamento: pergunta de novo na próxima página */ }
