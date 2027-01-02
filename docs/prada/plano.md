@@ -60,7 +60,8 @@ Ficaram de fora do guia o orçamento e os valores, que são do convênio. O bras
 
 Quem define a forma do PRADA é o IMAC (Decreto 9.025, art. 3º, § 3º). Em 29/12/2026 saiu a **IN IMAC nº 7/2026**, que mudou regras do CAR e do PRADA.
 Só lemos a notícia da Agência do Acre (30/12/2026): até 4 módulos, o Estado apoia um PRADA simplificado; acima disso, o projeto vai ao IMAC em 60 dias.
-**Falta ler a norma** e ver se ela traz modelo.
+**Falta ler a norma** e ver se ela traz modelo. Em 02/01/2027, o site do IMAC não tinha nem a norma nem modelo de PRADA, e `car.ac.gov.br` não respondia.
+A norma está no Diário Oficial do Estado de 29/12/2026.
 
 ## Mapas
 
