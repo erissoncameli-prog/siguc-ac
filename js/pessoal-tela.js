@@ -1,5 +1,5 @@
 // Quadro de pessoal (Administrativo): a lista de todos, a ficha e os formulários. Regras em js/pessoal.js, contratos em js/pessoal-contratos.js,
-// cargos e faixas da lei em js/pessoal-cargos.js, planilha e fotos em js/pessoal-planilha.js. Prefixo pes. Tudo por função do banco (migration 482).
+// cargos e faixas da lei em js/pessoal-cargos.js, planilha e fotos em js/pessoal-planilha.js, relatórios em js/pessoal-relatorio.js. Prefixo pes. Tudo por função do banco (migration 482).
 
 const PES = { q: null, contratos: [], T: {}, eu: null }
 const pesSetor = id => PES.q.setores.find(s => s.id === id)
@@ -31,7 +31,7 @@ async function pesIniciar() {
   if (r.data) PES.q = r.data
   const q = PES.q || { cadastra: false, tudo: false, pessoas: [], setores: [], tipos: [] }
   PES.q = q
-  cadMontar(gerarLayout('Quadro de pessoal', 'quadro-pessoal'), imtAbasHTML('pes', 'O que ver', [{ id: 'pessoas', rotulo: 'Pessoas', icone: 'users' }, ...(q.tudo ? [{ id: 'contratos', rotulo: 'Contratos', icone: 'file-text' }] : [])]))
+  cadMontar(gerarLayout('Quadro de pessoal', 'quadro-pessoal'), imtAbasHTML('pes', 'O que ver', [{ id: 'pessoas', rotulo: 'Pessoas', icone: 'users' }, ...(q.tudo ? [{ id: 'contratos', rotulo: 'Contratos', icone: 'file-text' }] : []), { id: 'relatorio', rotulo: 'Relatórios', icone: 'bar-chart' }]))
   const comum = { acoes: document.getElementById('pes-acoes'), eu: eu.id }, T = PES.T
   comum.clique = ev => { const x = ev.target.closest('[data-srv]'); if (x) ({ planilha: srvPlanilha, fotos: srvFotos, tabela: pcgTabela, cuida: pesCuida })[x.dataset.srv]() }
   const b = (e, acao, icone, rotulo) => e ? `<button type="button" class="imt-cab-b" data-srv="${acao}" aria-label="${rotulo}">${bico(icone)}</button>` : `<button type="button" class="btn btn-secondary" data-srv="${acao}">${bico(icone)} ${rotulo}</button>`
@@ -46,7 +46,7 @@ async function pesIniciar() {
     aoDesenhar: f => { const p = T.pessoas.det; if (p && p.nome && pesMudaFoto(p)) cadFotoLigar(f, { nome: p.nome, url: p.foto, certo: 'Foto guardada. Já aparece no organograma.' }, x => pesTrocarFoto(p, x), () => pesCarregar(p.id)) },
     titulo: p => p.nome, sub: p => esc([p.funcao, pesSiglas(p)].filter(Boolean).join(' · ')), sit: p => { const k = pesSit(p); return [PES_SIT[k].um || PES_SIT[k].rotulo, PES_NIVEL[k]] }, passo: pesPasso, corpo: pesCorpo, acao: pesAcao })
   if (q.tudo) T.contratos = pecTela({ ...comum, mais: e => q.cadastra ? b(e, 'planilha', 'upload', 'Trazer planilha') : '' }, document.getElementById('pes-contratos'))
-  PES.abas = cadAbas(T)
+  PES.abas = cadAbas(T, { relatorio: prlMostrar, pessoas: prlLimpaEndereco, contratos: prlLimpaEndereco })
   const { ver, item } = imtLerEndereco()
   await PES.abas.ir(ver)
   await pesCarregar(item, r)
@@ -60,6 +60,8 @@ async function pesCarregar(item, pronto) {
   document.getElementById('pes-frase').innerHTML = [imtQtd(vivos.length, 'pessoa', 'pessoas'), n('portaria') ? `${n('portaria')} sem portaria` : '', n('vinculo') ? `${n('vinculo')} sem vínculo` : '', q.tudo ? '' : 'Você vê as pessoas da sua diretoria', '<a href="organograma.html">Ver o organograma</a>'].filter(Boolean).join(' · ')
   imtContar('pes-n-pessoas', q.cadastra ? q.pessoas.filter(p => PES_SIT[pesSit(p)].urgente).length : 0, 'Pedem atenção')
   imtContar('pes-n-contratos', q.cadastra ? PES.contratos.filter(x => pecSit(x) === 'vencido').length : 0, 'Vencidos, com gente')
+  const on = pronto && document.querySelector('.imt-modo.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' })   // os números alargaram as abas
+  if (!pronto) { PRL.velho = true; if (PES.abas.atual === 'relatorio') prlMostrar() }
   for (const [k, T] of Object.entries(PES.T)) T.desenhar(PES.abas.atual === k ? (k === 'pessoas' && item ? (pesPessoa(item) || {}).id : item) : undefined)
 }
 async function pesIr(aba, item) { if (await PES.abas.ir(aba)) PES.T[aba].abrir(item) }

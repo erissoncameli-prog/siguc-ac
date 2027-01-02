@@ -6642,7 +6642,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - Tela: `js/projetos.js` (contas e frases puras) e `js/projetos-tela.js`. Bucket privado `projetos`, `<código>/<uuid>.ext`. LGPD: TRAT-034.
 - Guardas: `bash supabase/tests/projetos/local/rodar.sh` (114), `tests/projetos.test.js` (28). `rodar.sh --exemplo` refaz `tests/fixtures/projetos.json`.
 
-## Regra do sistema — Quadro de pessoal (migration 482, 02/01/2027)
+## Regra do sistema — Quadro de pessoal (migrations 482 e 483, 02/01/2027)
 `pages/quadro-pessoal.html` (Administrativo › Gestão de Pessoas): todos que trabalham na Secretaria, com ou sem conta, e o vínculo de cada um. Plano e as 8 decisões do dono em `docs/pessoal/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nome, CPF, salário, empresa, contrato e portaria reais só no banco.** Os testes usam dados inventados.
 - Nenhuma tabela (`servidores`, `servidor_*`, `terc_*`, `pessoal_*`) tem policy ou GRANT: tudo por função, erro `pessoal: texto`.
@@ -6665,8 +6665,13 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - Abrir ficha e baixar portaria ficam em `pessoal_acessos` (só o Super Admin vê). A portaria vai no bucket fechado `pessoal`, e o caminho só sai por `pessoal_arquivo`.
 - "Saiu da Secretaria" encerra o vínculo e **não** desativa a conta: avisa o Super Admin. A própria pessoa vê a ficha em Meus dados (`pessoal_minha`), sem o custo do posto.
 - O que falta em cada ficha = `_pes_falta`, única conta disso; a tela só escolhe o grupo (`PES_SIT`).
-- Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`) e `-planilha.js` (`srv`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-035.
-- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (176) e `tests/pessoal.test.js` (49). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
+- **Relatórios** (483, aba da tela): `pessoal_relatorio()` manda uma linha por pessoa, **sem nome**, e a tela faz as contas (`js/pessoal-relatorio.js`, prefixo `prl`; arquivo em `-relatorio-arquivo.js`). Cada pessoa conta num setor só, e cada linha
+  da tabela é o total depois do clique. Valor mensal e vagas, só para quem vê todos.
+  - **O PDF nunca leva nome; a planilha leva a relação, sem CPF nem salário**, e só sai por `pessoal_exportar`, que registra quem baixou (`pessoal_exportacoes`).
+- **O que vence avisa no sino** por `_pes_renova`, dentro da rotina que já existe (`_renova_itens`): contrato a 120, 60 e 30 dias e quando termina; prazo de vínculo a 60 e 30. Vai para quem cuida do pessoal; sem ninguém, para o Super Admin.
+  **Aviso nunca leva nome de pessoa** (gestor lê os dos outros), e a chave leva a data: contrato renovado avisa de novo na data nova. A janela de 120 dias da tela (`PRL_JANELA`) é a mesma (o teste compara).
+- Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`), `-planilha.js` (`srv`) e `-relatorio.js` (`prl`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-035.
+- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (220) e `tests/pessoal.test.js` (61). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
 
 ## Regra do sistema — Primeiros cadastros (migrations 476, 479 e 480, 31/12/2026)
 O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.

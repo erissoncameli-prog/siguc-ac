@@ -8,6 +8,7 @@ const rpc = T => {
   const v = T.v[0], pessoa = id => v.quadro.pessoas.find(p => p.id === id || p.usuario_id === id), ficha = id => { const p = pessoa(id); return p && v.fichas[p.id] }
   return {
     pessoal_quadro: () => v.quadro, pessoal_contratos: () => v.contratos, pessoal_ficha: a => ficha(a.p_id) || null, pessoal_minha: () => (T.minha || [])[0] || null,
+    pessoal_relatorio: () => v.relatorio, pessoal_exportar: a => ({ pessoas: v.linhas.length, linhas: a.p_formato === 'xlsx' ? v.linhas : null }),
     pessoal_salvar: a => { const p = a.p, x = p.id && pessoa(p.id); if (x) { Object.assign(x, p); Object.assign(v.fichas[x.id], p, p.cpf ? { cpf: '***.456.789-**' } : {}); return x.id }
       const n = { conta_ativa: false, usuario_id: null, ativo: true, tipo: null, chefias: [], falta: [{ c: 'vinculo', t: 'Falta o vínculo' }], foto: null, setores: [p.unidade_id], parecida: null, texto: null, saiu_em: null, tem_cpf: !!p.cpf, ...p, id: 'nova1' }; delete n.cpf
       v.quadro.pessoas.push(n); v.fichas.nova1 = { ...n, cpf: p.cpf ? '***.456.789-**' : null, vinculo: null, anteriores: [], chefias: [], comissoes: [], gratificacoes: [], terminadas: [], acessos: [] }; return 'nova1' },

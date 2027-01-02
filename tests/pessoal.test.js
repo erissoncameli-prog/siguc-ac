@@ -335,11 +335,79 @@ test('o endereço antigo da aba leva para cá', async ({ page }) => {
   await Promise.all([page.waitForRequest(/quadro-pessoal\.html\?item=x1/), require('./fixtures/cadastros.js').estrutura(page, { busca: '?ver=servidores&item=x1' })])
 })
 
+// ── Relatórios ──────────────────────────────────────────────────────
+const kpis = page => page.locator('.prl .kpi-card').evaluateAll(l => l.map(e => e.innerText.replace(/\s+/g, ' ').trim()))
+const celula = (page, linha, col) => page.locator('.prl-tab tbody tr', { hasText: linha }).first().locator(`td[data-r="${col}"]`).innerText()
+const relatorio = async (page, op = {}) => { await P.abrir(page, { ...op, busca: '?ver=relatorio' + (op.busca || '') }); await page.locator('.prl .re-kpis').waitFor() }
+const baixar = async (page, formato) => { await page.locator('[data-prl="baixar"]').click(); await page.check(`[name="prl-formato"][value="${formato}"]`); const [b] = await Promise.all([page.waitForEvent('download'), page.locator('.imt-janela [data-ok]').click()]); return [b.suggestedFilename(), fs.readFileSync(await b.path())] }
+
+test('regras dos relatórios: a soma dos setores fecha, o setor leva o que está abaixo, e o que vence sai em ordem', async ({ page }) => {
+  await relatorio(page)
+  const r = await page.evaluate(() => {
+    const S = [['r', null, 'SEC'], ['a', 'r', 'DAF'], ['b', 'r', 'DIMA'], ['b1', 'b', 'DEUC'], ['b2', 'b1', 'DUC']].map(([id, pai_id, sigla]) => ({ id, pai_id, sigla, nome: 'Setor ' + sigla })), q = { setores: S, meus: [], tipos: [{ codigo: 'efetivo', nome: 'Efetivo' }, { codigo: 'terceirizado', nome: 'Terceirizado' }, { codigo: 'cedido', nome: 'Cedido' }] }
+    const p = (id, setor, tipo, x) => ({ id, setor, tipo, prazo: null, contrato: null, custo: null, em_dia: true, ...x }), R = { hoje: '2026-12-16', tudo: true, pessoas: [p(1, 'r', 'efetivo'), p(2, 'b', 'efetivo'), p(3, 'b2', 'terceirizado', { contrato: 'c1', custo: 4000 }), p(4, 'a', 'terceirizado', { contrato: 'c1', custo: 4100.5 }), p(5, 'a', 'terceirizado', { contrato: 'c2' }), p(6, 'b1', 'cedido', { prazo: '2027-04-15' }), p(7, 'a', 'cedido', { prazo: '2027-04-16' }), p(8, null, null, { em_dia: false })],
+      contratos: [{ id: 'c1', numero: '1', empresa: 'A', fim: '2026-12-15', vagas: 3, valor_mensal: 12000, custo_previsto: 12100.5 }, { id: 'c2', numero: '2', empresa: 'B', fim: '2026-12-17', vagas: 1, valor_mensal: 10, custo_previsto: 10.01 }, { id: 'c3', numero: '3', empresa: 'C', fim: '2026-12-01', vagas: 1, valor_mensal: null, custo_previsto: null }] }
+    const partes = (f, m) => prlContas(R, f, { ...q, meus: m || [] }).partes.map(x => x.sigla + ':' + x.gente.length).join(' '), c = prlContas(R, { setor: '', tipo: '' }, q), v = f => prlContas(R, f, q).vence
+    return { raiz: partes({}), dima: partes({ setor: 'b' }), deuc: partes({ setor: 'b1' }), duc: partes({ setor: 'b2' }), soma: c.partes.reduce((t, x) => t + x.gente.length, 0), custo: c.custo, dif: c.contratos.map(x => x.diferenca), livres: c.contratos.map(x => x.livres),
+      vence: c.vence.perto.map(x => (x.contrato ? 'c' + x.contrato.numero : 'p' + x.pessoa.id) + prlQuando(x.dias)), depois: c.vence.depois.pessoa.id, noSetor: v({ setor: 'b' }).perto.map(x => x.contrato ? 'c' + x.contrato.numero + ':' + x.n : 'p' + x.pessoa.id), cedidos: v({ tipo: 'cedido' }).perto.length,
+      diretor: (() => { const d = { ...R, tudo: false, pessoas: R.pessoas.filter(p => ['b', 'b1', 'b2'].includes(p.setor)) }; return prlContas(d, {}, { ...q, meus: ['b', 'b1', 'b2'] }).partes.map(x => x.sigla + ':' + x.gente.length).join(' ') })() }
+  })
+  expect(r).toEqual({ raiz: 'SEC:1 DAF:3 DIMA:3 Sem setor:1', dima: 'DIMA:1 DEUC:2', deuc: 'DEUC:1 DUC:1', duc: 'DUC:1', soma: 8, custo: { total: 8100.5, sem: 1 }, dif: [100.5, null, null], livres: [1, 0, 1],
+    vence: ['c1Venceu ontem', 'c2Vence amanhã', 'p6Faltam 120 dias'], depois: 7, noSetor: ['c1:1', 'p6'], cedidos: 1, diretor: 'DIMA:1 DEUC:2' })
+})
+
+test('a janela de 120 dias da tela é a mesma do aviso do contrato', () => {
+  const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/483_pessoal_relatorios.sql'), 'utf8')
+  expect(sql).toContain(`c.fim BETWEEN h - 30 AND h + ${require('../js/pessoal-relatorio.js').PRL_JANELA}`)
+})
+
+test('relatório: o número de cada linha é o total depois do clique, e a trilha volta', async ({ page }) => {
+  await relatorio(page)
+  expect(await kpis(page)).toEqual(['18 pessoas', '2 de 18 com a ficha completa o que falta está na aba Pessoas', 'R$ 8.410 por mês com terceirizados 2 pessoas', '2 vencidos ou a vencer em 120 dias 2 já venceram'])
+  for (const t of ['efetivo', 'terceirizado', 'nenhum']) { const b = page.locator('#prl-t-' + t), n = await b.locator('b').innerText(); await b.click(); await expect(b).toHaveAttribute('aria-pressed', 'true'); await expect(b).toBeFocused(); expect((await kpis(page))[0]).toMatch(new RegExp(`^${n} pessoas?`)); await b.click() }
+  const n = await celula(page, 'DIMA', 'Pessoas'); await page.getByRole('button', { name: 'DIMA', exact: true }).click()
+  expect((await kpis(page))[0]).toBe(`${n} pessoas`); expect(page.url()).toContain('setor=DIMA'); await expect(page.locator('.prl-trilha')).toContainText('Toda a Secretaria')
+  expect((await page.locator('.prl-tab').first().locator('td[data-r="Pessoas"]').allInnerTexts()).reduce((a, b) => a + +b, 0)).toBe(+n)
+  await page.locator('.prl-trilha').getByRole('button', { name: 'Toda a Secretaria' }).click(); expect((await kpis(page))[0]).toBe('18 pessoas')
+  expect(page.__erros).toEqual([])
+})
+
+test('relatório: contrato e pessoa levam à ficha; o endereço abre no mesmo filtro e se limpa ao sair', async ({ page }) => {
+  await relatorio(page, { busca: '&setor=DAF&vinculo=terceirizado' }); expect((await kpis(page))[0]).toBe('2 pessoas Terceirizado'); await expect(page.locator('.prl-tab thead').nth(1)).not.toContainText('Vagas')
+  await page.selectOption('#prl-f-setor', ''); await expect(page.locator('.prl-tab thead').nth(1)).toContainText('Vagas'); expect(await celula(page, '10/2025', 'Livres')).toBe('3')
+  await page.locator('.prl-gente summary').click(); await expect(page.locator('.prl-gente li')).toHaveCount(2); await page.locator('.prl-gente').getByText('Marta Rios').click()
+  await expect(ficha(page)).toContainText('Limpa Tudo Ltda.'); expect(page.url()).not.toMatch(/vinculo|setor=/)
+  await page.locator('[data-modo="relatorio"]').click(); await page.locator('.prl-vence').getByRole('button', { name: 'Contrato 4/2024' }).click(); await expect(page.locator('#pec-ficha')).toContainText('Asseio Bom')
+  expect((await P.pedidos(page, 'pessoal_relatorio')).length).toBe(1)
+})
+
+test('relatório da diretora: só a diretoria dela, sem contratos nem quem baixou; falha é dita', async ({ page }) => {
+  await relatorio(page, { visao: 'diretora' })
+  expect((await kpis(page))[0]).toBe('9 pessoas'); await expect(page.locator('#prl-f-setor')).toContainText('Toda a diretoria'); await expect(page.locator('#prl-f-setor')).not.toContainText('DAF')
+  await expect(page.locator('#prl-corpo')).not.toContainText(/Valor mensal|Quem baixou/); await expect(page.locator('.prl-tab').first()).toContainText('direto no setor')
+  await P.abrir(page, { visao: 'diretora', busca: '?ver=relatorio', erros: { pessoal_relatorio: 'pessoal: Tempo esgotado.' } }); await expect(page.locator('#prl-corpo')).toContainText('O relatório não carregou'); await expect(page.locator('#prl-corpo')).not.toContainText('0 pessoas')
+})
+
+test('arquivos: o PDF sai sem nome de ninguém; a planilha leva a relação, sem CPF nem salário, e o pedido diz o filtro', async ({ page }) => {
+  await relatorio(page, { busca: '&setor=DAF' })
+  const [nome, pdf] = await baixar(page, 'pdf'); expect(nome).toBe('sigabio-quadro-de-pessoal-2026-12-16.pdf')
+  if (process.env.PDF_SAIDA) fs.writeFileSync(process.env.PDF_SAIDA, pdf)
+  const { PDFParse } = require('pdf-parse'), leitor = new PDFParse({ data: pdf }), t = (await leitor.getText()).text.replace(/\s+/g, ' '); await leitor.destroy()
+  for (const x of ['Quadro de pessoal', 'com tudo abaixo dele', 'POR VÍNCULO', 'POR SETOR', '10/2025 · Limpa Tudo Ltda.', 'O QUE VENCE', 'Contrato 4/2024, Asseio Bom 1 31/10/2026 Venceu há 46 dias']) expect(t).toContain(x)
+  for (const p of quadro.pessoas) expect(t).not.toContain(p.nome); expect(t).not.toContain('Qualidade da Água')
+  const [, xlsx] = await baixar(page, 'xlsx'), abas = await page.evaluate(async b64 => { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer); return Object.fromEntries(wb.worksheets.map(w => [w.name, w.getSheetValues().slice(1).map(l => l.slice(1))])) }, xlsx.toString('base64'))
+  expect(Object.keys(abas)).toEqual(['Resumo', 'Pessoas', 'Por vínculo', 'Por setor', 'Contratos', 'O que vence'])
+  const tudo = JSON.stringify(abas); expect(abas.Contratos.length).toBe(3); expect(tudo).toContain('Marta Rios'); expect(tudo).not.toMatch(/\*\*\*|1650|1\.650/)
+  expect(await args(page, 'pessoal_exportar')).toEqual([{ p_formato: 'pdf', p_setor: uni('DAF'), p_tipo: null }, { p_formato: 'xlsx', p_setor: uni('DAF'), p_tipo: null }])
+  expect(page.__erros).toEqual([])
+})
+
 // ── Aparência ───────────────────────────────────────────────────────
 const JANELAS = { planilha: page => planilha(page, 'Nome;Setor;Vínculo\nMaria da Silva;DAF;Efetivo\nPedro Reis;Compras;PJ'), 'planilha de contratos': page => planilha(page, DUAS), fotos: page => imagens(page, 'Marta Rios.jpg', 'a.heic'), 'tabela da lei': page => page.locator('[data-srv="tabela"]:visible').first().click(), 'quem cuida': page => page.locator('[data-srv="cuida"]:visible').first().click() }
 for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) {
   const i = n => '?item=' + pes(n), c = n => '?ver=contratos&item=' + con(n).id
   test(`aparência das fichas — ${largura}px ${tema}`, ({ page }) => aparencia(page, { q: P.abrir }, [['q', ''], ['q', i('Marta Rios')], ['q', i('Diana Prado')], ['q', i('Rosa Pio')], ['q', i('Tiago Melo')], ['q', c('10/2025')]], { tema, largura }))
+  test(`aparência dos relatórios — ${largura}px ${tema}`, ({ page }) => aparencia(page, { q: P.abrir }, [['q', '?ver=relatorio'], ['q', '?ver=relatorio&setor=DIMA'], ['q', '?ver=relatorio&vinculo=terceirizado']], { tema, largura }))
   test(`aparência dos formulários — ${largura}px ${tema}`, ({ page }) => aparencia(page, { q: P.abrir }, [['q', i('Marta Rios'), 'corrigir'], ['q', i('Carlos Lima'), 'chefia'], ['q', i('Rosa Pio'), 'comissao'], ['q', i('Rosa Pio'), 'grat-editar'], ['q', '', 'novo'], ['q', c('10/2025'), 'valor'], ['q', c('4/2024'), 'trocar']], { tema, largura }))
   test(`aparência das janelas — ${largura}px ${tema}`, async ({ page }) => {
     for (const [caso, faz] of Object.entries(JANELAS)) {

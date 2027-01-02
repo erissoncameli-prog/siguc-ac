@@ -1,6 +1,6 @@
 # Quadro de pessoal — plano e decisões
 
-**Situação (02/01/2027): etapas 1 e 2 no ar, com a migration 482 aplicada e conferida.** Falta a etapa 3 (avisos do que vence e relatórios), só com novo "sim" do dono.
+**Situação (02/01/2027): etapas 1 e 2 no ar, com a migration 482 aplicada e conferida.** Etapa 3 construída no ramo `claude/gallant-fermi-2t8r5m`, com os testes passando: falta o "sim" do dono para aplicar a migration 483 e ir para a `main`.
 Maquete clicável no artifact "Quadro de pessoal, proposta".
 
 ## Pedido do dono
@@ -44,6 +44,13 @@ salário e custo) e outros. Quem chefia, a portaria; quem tem gratificação, qu
 6. **A própria pessoa** vê a ficha dela em Meus dados, sem poder mudar.
 7. **Brigadistas e monitores** ficam nos módulos deles.
 8. Etapas 1 e 2 juntas.
+
+## Etapa 3: o que foi decidido ao construir
+
+- **Relatórios** numa aba da própria tela: por vínculo, por setor (com tudo abaixo dele), por contrato e o que vence em 120 dias. Diretor vê só a diretoria dele.
+- **PDF sem nomes**, para enviar; **planilha com a relação**, sem CPF nem salário. Fica registrado quem baixou, e só o Super Admin vê.
+- **Avisos no sino** para quem cuida do pessoal (hoje ninguém, então vão para o Super Admin). Contrato com 120 dias de antecedência, porque renovar ou licitar leva tempo; prazo de vínculo com 60.
+- Sem e-mail e sem aviso para o secretário ou o diretor da DAF. Se o dono quiser, é uma linha em `_pes_renova`.
 
 ## Ao aplicar
 

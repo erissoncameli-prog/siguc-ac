@@ -29,7 +29,8 @@
   let _ligado = false;
 
   const RENOVA = { temporada: 'primeiros-cadastros.html?rever=temporada', 'contratos-brigada': 'primeiros-cadastros.html?rever=contratos-brigada', 'contratos-monitor': 'primeiros-cadastros.html?rever=contratos-monitor',
-    'temporada-monitor': 'admin-biomonitor.html?ver=temporadas', contrato: 'frota-contratos.html', substituicao: 'estrutura-organizacional.html', 'campanha-agua': 'agua-campanha.html', inventario: 'patrimonio.html?ver=inventarios' };
+    'temporada-monitor': 'admin-biomonitor.html?ver=temporadas', contrato: 'frota-contratos.html', substituicao: 'estrutura-organizacional.html', 'campanha-agua': 'agua-campanha.html', inventario: 'patrimonio.html?ver=inventarios',
+    'contrato-terceirizado': 'quadro-pessoal.html?ver=contratos', 'prazo-vinculo': 'quadro-pessoal.html?ver=relatorio' };
 
   // ── Para onde cada aviso leva (função pura; testada em tests/sino.test.js) ──
   function sinoLink(n) {

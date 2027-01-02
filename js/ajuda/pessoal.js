@@ -1,7 +1,7 @@
 // Ajuda — Quadro de pessoal. Regras de texto em docs/ajuda/plano.md (§4). Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
   const { aba, ficha, nova, salvar: SALVAR } = SigucAjuda.pecas
-  const GENTE = aba('pes', 'pessoas'), CONTRATOS = aba('pes', 'contratos'), FICHA = ficha('pesl'), F_CON = ficha('pec')
+  const GENTE = aba('pes', 'pessoas'), CONTRATOS = aba('pes', 'contratos'), RELATO = aba('pes', 'relatorio'), FICHA = ficha('pesl'), F_CON = ficha('pec')
   const N_PE = nova('pesl', '#pes-nome'), N_CO = nova('pec', '#pec-empresa')
   const PL = { abrir: '[data-srv="planilha"]', janela: '#srv-arq', fechar: '.imt-janela .modal-close' }, TA = { abrir: '[data-srv="tabela"]', janela: '#pcg-ok', fechar: '.imt-janela .modal-close' }, FO = { abrir: '[data-srv="fotos"]', janela: '#srv-fotos', fechar: '.imt-janela .modal-close' }
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
@@ -23,6 +23,8 @@
           { titulo: 'Quem vê o que é fechado', texto: 'Super Admin, secretário, adjunto e quem cuida do pessoal veem todos. Cada diretor vê a própria diretoria, e o de Administração vê todos. Cada ficha aberta fica registrada.' },
           { titulo: 'A própria ficha', texto: 'Cada pessoa vê a dela em **Meus dados**, sem poder mudar.' },
           { titulo: 'Contratos', alvo: '#pes-contratos', dentro: CONTRATOS, texto: 'As empresas terceirizadas, os postos de cada contrato, o salário, o custo e quem está em cada um.' },
+          { titulo: 'Relatórios', alvo: '#pes-relatorio', dentro: RELATO, texto: 'Quantas pessoas por vínculo, por setor e por contrato, e o que **vence** nos próximos 120 dias. Dá para baixar em PDF ou Excel.' },
+          { titulo: 'Os avisos', texto: 'Quem cuida do pessoal recebe no **sino** o contrato que termina em 120, 60 e 30 dias, e o prazo de cedido, temporário e estagiário em 60 e 30 dias. Corrigiu a data, o aviso some.' },
           { titulo: 'O que não muda aqui', texto: 'Nome, função, setor e foto de quem tem conta mudam em Usuários. Quem chefia se registra em Estrutura Org.; aqui entra a portaria.' },
         ],
         palavras: ['vinculo', 'simbolo', 'posto', 'custo-posto', 'lotacao'],
@@ -54,8 +56,14 @@
             { titulo: 'Número e vigência', alvo: '#pec-numero', dentro: N_CO, texto: 'Com o fim da vigência, a lista avisa quando o contrato terminar e ainda houver gente nele.' },
             { titulo: 'Agora é com você', alvo: SALVAR, dentro: N_CO, texto: 'Clique em **Salvar**. Na ficha do contrato, cadastre cada **posto**, com o salário e o custo.', nota: NAO_SALVA },
           ] },
-          { slug: 'pessoal-empresa', titulo: 'Mudar a equipe de empresa', icone: 'swap', versao: 1, soMostrar: true, modulo: 'pessoal', nivel: 'editar', requer: '[data-cad-novo="pec"], [data-modo="contratos"]', passos: [
-            { titulo: 'Cadastre o novo contrato', texto: 'Com os postos. Sem eles, não há para onde passar a equipe.' },
+          { slug: 'pessoal-relatorio', titulo: 'Tirar um relatório', icone: 'bar-chart', versao: 1, soMostrar: true, modulo: 'pessoal', requer: '[data-modo="relatorio"]', passos: [
+            { titulo: 'Escolha o setor', alvo: '#prl-f-setor', dentro: RELATO, texto: 'Vem com tudo que há **abaixo** dele. Na tabela **Por setor**, o nome também abre o setor.' },
+            { titulo: 'Clique num vínculo', alvo: '#prl-corpo .re-cliques', dentro: RELATO, texto: 'A página passa a contar só aquele vínculo. Clique de novo para voltar.' },
+            { titulo: 'Veja o que vence', alvo: '.prl-vence, #prl-corpo', dentro: RELATO, texto: 'O nome abre a ficha ou o contrato, para corrigir a data ou registrar a saída.' },
+            { titulo: 'Baixe', alvo: '[data-prl="baixar"]', dentro: RELATO, texto: 'O **PDF** sai sem o nome de ninguém, para enviar. A **planilha** leva a relação das pessoas, sem CPF nem salário. Fica registrado quem baixou.' },
+          ] },
+          { slug: 'pessoal-empresa', titulo: 'Mudar a equipe de empresa', icone: 'swap', versao: 2, soMostrar: true, modulo: 'pessoal', nivel: 'editar', requer: '[data-cad-novo="pec"], [data-modo="contratos"]', passos: [
+            { titulo: 'Cadastre o novo contrato', alvo: '[data-cad-novo="pec"]', dentro: CONTRATOS, texto: 'Na aba **Contratos**, com os postos. Sem eles, não há para onde passar a equipe.' },
             { titulo: 'Abra o contrato antigo', alvo: '#pec-ficha', dentro: F_CON, texto: 'Use **Trocou a empresa: passar a equipe**. Diga o primeiro dia e para que posto vai cada um.' },
             { titulo: 'O que acontece', texto: 'Cada pessoa ganha o vínculo novo. O antigo fica guardado na ficha, com as datas.' },
           ] },

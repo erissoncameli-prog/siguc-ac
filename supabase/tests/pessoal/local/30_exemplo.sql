@@ -41,7 +41,7 @@ SELECT pessoal_funcao(jsonb_build_object('servidor', srv('Rosa Pio'), 'especie',
 SELECT eu(1), pessoal_ficha(p(3)); SELECT eu(7);
 UPDATE pessoal_acessos SET ultima = '2026-12-15T14:00:00Z', dia = '2026-12-15'; UPDATE pessoal_cadastradores SET desde = '2026-12-01T13:00:00Z';
 CREATE FUNCTION fichas() RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_object_agg(x->>'id', pessoal_ficha((x->>'id')::uuid) || CASE WHEN pessoal_nivel() = 'editar' AND (SELECT perfil FROM usuarios WHERE id = auth.uid()) = 'super_admin' THEN jsonb_build_object('acessos', CASE WHEN x->>'nome' = 'Tiago Melo' THEN '[{"nome":"Diana Prado","o_que":"ficha","ultima":"2026-12-15T14:00:00Z","vezes":1}]' ELSE '[]' END::jsonb) ELSE '{}' END) FROM jsonb_array_elements(pessoal_quadro()->'pessoas') x $$;
-CREATE FUNCTION visao(n int) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN jsonb_build_object('quadro', pessoal_quadro(), 'contratos', pessoal_contratos(), 'fichas', fichas()); END $$;
+CREATE FUNCTION visao(n int) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN jsonb_build_object('quadro', pessoal_quadro(), 'contratos', pessoal_contratos(), 'fichas', fichas(), 'relatorio', pessoal_relatorio(), 'linhas', pessoal_exportar('xlsx')->'linhas'); END $$;
 CREATE FUNCTION minha(n int) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN PERFORM eu(n); RETURN pessoal_minha(); END $$;
 \pset format unaligned
 \echo EXEMPLO

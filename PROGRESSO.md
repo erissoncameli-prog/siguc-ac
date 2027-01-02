@@ -10,7 +10,9 @@
   as 13 tabelas fechadas, nada aberto a visitante, e o caminho com as 22 contas de mesa numa transação desfeita (2 abrem). Cinco vínculos vieram da antiga lista da Equipe. Nenhum app de campo muda de versão.
   **Só o dono pode**: dizer quem da DIGEP vai cadastrar (hoje nenhuma conta tem lotação lá), enviar a planilha de terceirizados pela tela (ela não foi gravada) e conferir os valores dos cargos quando a lei sair no Diário Oficial (até
   31/12/2026 não tinha saído; as FCPE precisam de confirmação). **Cargos ficam como estão**: toda a gestão será nomeada de novo (dono, 02/01), então não registrar nem cobrar adjunto e diretores agora.
-  Próxima: etapa 3 (avisos do que vence e relatórios), só com novo "sim".
+- **Quadro de pessoal, etapa 3 (02/01): construída, só no ramo `claude/gallant-fermi-2t8r5m`. Migration 483 NÃO aplicada, nada na `main`.** Aba Relatórios (vínculo, setor, contrato, o que vence), PDF sem nomes, planilha com a relação e quem
+  baixou registrado, e avisos no sino do contrato e do prazo que termina. Regra no `CLAUDE.md`; decisões em `docs/pessoal/plano.md`.
+  **Próximo passo, com o "sim" do dono**: ensaiar a 483 em produção numa transação desfeita, aplicar e juntar à `main`. Nenhum app de campo muda de versão.
 - **Consultas ao banco aprovadas sozinhas (02/01, pedido do dono)**: só leitura, e o próprio banco recusa gravar. Regra no `CLAUDE.md`. Vale nas sessões que tiverem o `.claude/settings.json` da `main`.
 - **Todos os projetos, etapa 1 (02/01, na `main` com o "sim" do dono)**: painel com os cinco projetos, ficha por entregas ou por metas do ano, prazos, equipe, documentos e avisos no
   sino. Regra no `CLAUDE.md`; decisões e etapas em `docs/projetos/plano.md`. **Migration 481 JÁ aplicada** e conferida: as 33 funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com as contas reais numa transação desfeita

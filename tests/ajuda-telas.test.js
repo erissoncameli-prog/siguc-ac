@@ -67,7 +67,7 @@ const RPCS = {
   sino_resumo: { nao_lidas: 1, avisos: [] },   // sem resposta o sino fica escondido, e o passeio pula o passo dele
   reunioes_painel: RE.DADOS.diretora, reunioes_publico: RE.DADOS.publico.tudo,
   organograma_dados: OR.dados({ adm: true }), servidores_lista: [C.semConta('v1', 'Neide Alves', 's3')],
-  pessoal_quadro: PS.admin.quadro, pessoal_contratos: PS.admin.contratos, pessoal_ficha: { __por: 'p_id', ...PS.admin.fichas },
+  pessoal_quadro: PS.admin.quadro, pessoal_contratos: PS.admin.contratos, pessoal_relatorio: PS.admin.relatorio, pessoal_ficha: { __por: 'p_id', ...PS.admin.fichas },
   painel_ucs_dados: PAINEL,
   pat_dados: PT.gestora.dados, pat_bem: { __por: 'p_bem', ...PT.gestora.detalhes }, pat_itens: PT.itens, pat_pessoas: PT.pessoas, pat_meus: { ...PT.tecnico.meus, inventarios: PT.inventario.aberto_tecnico_resumo }, pat_inventario: PT.inventario.aberto_tecnico, pat_relacao: PT.relacao['fundo-amazonia'],
   pesq_painel: [{ id: 'p1', numero: 'PESQ/1', titulo: 'Aves', tipo: 'fauna', etapa: 'submetida', uc: UC.nome, uc_id: 'uc1', pesquisador: 'Pessoa', vez: [{ nome: 'Pessoa', tarefa: 'Conferir os documentos', eu: true }] }], minha_posicao: [{ nivel: 'chefe_deuc' }],

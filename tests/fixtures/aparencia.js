@@ -7,7 +7,7 @@ module.exports = async (page, V, casos, { tema, largura, semLista = /^$/ }) => {
     const caso = `${tela} ${busca} ${a || ''}`
     await V[tela](page, { tema, largura, busca })
     const ver = s => page.locator(s).filter({ visible: true }).first()
-    if (!busca || !semLista.test(busca)) await ver('.imt-linha, .imt-det-topo').waitFor()
+    if (!busca || !semLista.test(busca)) await ver('.imt-linha, .imt-det-topo, .re-kpis').waitFor()
     if (a === 'novo') await ver('[data-cad-novo]').click()
     else if (a) {
       if (!/item=/.test(busca) && largura < 700) await ver('.imt-abre').click()

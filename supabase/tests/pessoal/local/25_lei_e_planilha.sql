@@ -47,4 +47,3 @@ SELECT ok((SELECT count(*) FROM terc_contratos WHERE _terc_numero(numero) = '15/
 SELECT recusa('SELECT pessoal_contrato(''{"empresa":"Serviços Exemplo","numero":"Nº 15/2024"}'')', 'o mesmo contrato escrito de outro jeito', 'já está cadastrado');
 SELECT recusa('SELECT pessoal_importar_contratos(''[{"empresa":"Entra Não","numero":"9/2026"},{"empresa":"Ruim","numero":"8/2026","postos":[{"nome":"Vigia","quantidade":0}]}]'')', 'posto sem ninguém', 'quantas pessoas'); SELECT ok(contrato('9/2026') IS NULL, 'e nada fica pela metade');
 SELECT ok(_terc_numero('Contrato nº 091/2024 - sede') = '91/2024' AND _terc_numero('sem número') = 'sem numero' AND _terc_numero('CT-5') <> _terc_numero('CT-6'), 'número do contrato comparado do jeito certo');
-DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;
